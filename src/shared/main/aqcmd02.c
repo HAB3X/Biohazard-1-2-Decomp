@@ -44,8 +44,8 @@ int CngNet_MSG_ReadU8();
 u32 CngNet_MSG_ReadU32();
 int CngNet_MSG_Read();
 void *memcpy(void *, const void *, u32);
-AQNODE *find_first_inactive_fixed_slot_in_network_channel_pool(AQLIST *l);
-s32 compare_two_channel_descriptor_bytes_selected_by_flag_80_candidate(AQUNIT *u, u8 flag);
+AQNODE *find_free_net_channel_slot(AQLIST *l);
+s32 compare_channel_desc_bytes(AQUNIT *u, u8 flag);
 
 void AQQuickSortSub(AQNODE **v, int lo, int hi);
 
@@ -60,7 +60,7 @@ void CngNetAQcommandSort(AQLIST *l);
 
 // src: MH1 0x0022F430
 /* The first free node of the list's pool, 0 when there is none. */
-AQNODE *find_first_inactive_fixed_slot_in_network_channel_pool(AQLIST *l) {
+AQNODE *find_free_net_channel_slot(AQLIST *l) {
     u8 *p = l->base;
     int i;
     int n = l->max;
@@ -77,7 +77,6 @@ AQNODE *find_first_inactive_fixed_slot_in_network_channel_pool(AQLIST *l) {
 
 /* Reads one received command from m into a free node of the list the mode's top bit picks; 0 when it is full. */
 // src: mh1-xbox CngNetAQdataToObj
-/* likely: CngNetAQdataToObj (high; mh1-xbox's code) */
 int CngNetAQdataToObj(AQUNIT *w, void *m, u8 mode) {
     AQNODE *n;
     AQLIST *l;
@@ -90,10 +89,10 @@ int CngNetAQdataToObj(AQUNIT *w, void *m, u8 mode) {
     } else {
         l = &w->a;
     }
-    if (compare_two_channel_descriptor_bytes_selected_by_flag_80_candidate(w, mode) == 0) {
+    if (compare_channel_desc_bytes(w, mode) == 0) {
         return 0;
     }
-    n = find_first_inactive_fixed_slot_in_network_channel_pool(l);
+    n = find_free_net_channel_slot(l);
     if (n == 0) {
         return 0;
     }
@@ -124,6 +123,8 @@ int CngNetAQdataToObj(AQUNIT *w, void *m, u8 mode) {
     return 1;
 }
 
+/* Takes the next queued command that is due from list a or b (b when bit 7 of mode is set) and returns its data,
+   or 0 when none is due. */
 u8 *CngNetAQcommandExec(AQUNIT *w, u8 mode, u32 now) {
     AQLIST *l;
     AQNODE *n;
@@ -154,7 +155,7 @@ u8 *CngNetAQcommandExec(AQUNIT *w, u8 mode, u32 now) {
 
 // src: MH1 0x0022F4F0
 /* 1 while the list the packet's top flag bit picks has room. */
-s32 compare_two_channel_descriptor_bytes_selected_by_flag_80_candidate(AQUNIT *u, u8 flag) {
+s32 compare_channel_desc_bytes(AQUNIT *u, u8 flag) {
     AQLIST *l = (flag & 0x80) ? &u->b : &u->a;
 
     if (l->count < l->max) {
@@ -163,6 +164,7 @@ s32 compare_two_channel_descriptor_bytes_selected_by_flag_80_candidate(AQUNIT *u
     return 0;
 }
 
+/* Sorts a command list into order. */
 void CngNetAQcommandSort(AQLIST *l) {
     AQNODE *v[0x100];
 
@@ -205,6 +207,7 @@ void UpdateAQcommandList(AQLIST *l, AQNODE **v) {
     }
 }
 
+/* Quick-sorts an array of command nodes. */
 void AQQuickSort(AQNODE **v, int n) {
     if (n > 1) {
         AQQuickSortSub(v, 0, n - 1);

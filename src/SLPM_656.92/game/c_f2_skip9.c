@@ -54,7 +54,7 @@ void func_005B7E40(Thing *t) {
         break;
     case 5:
         if (t->act[1] == 0) {
-            t->unkE = sample_difficulty_selector_timer_scale_by_actor_parameter_and_global_factor_candidate(t, FIELD(t, u8, 0xC47));
+            t->unkE = sample_difficulty_selector_timer_scale_by_actor_parameter_and_global_factor_candidate(t, t->unkC2A);
         }
         break;
     }
@@ -76,7 +76,7 @@ void start_owned_resource_action_nine_and_request_remote_actor_voice_then_cleanu
     switch (o->act[0]) {
     case 0:
         o->act[0]++;
-        FIELD(o, u8, 0x80) = FIELD(p, u8, 0xC8F);
+        FIELD(o, u8, 0x80) = p->unkC7F;
         func_00588650(FIELD(o, u8, 0x80));
         if (is_idle() == 1) {
             if (p->kind != 0) {

@@ -14,6 +14,8 @@ extern BitRec D_0048AFB4[];
 
 void Script_SkipFalseIf(void);
 
+/* Script condition: skips the following block unless a bit of the byte flag bank is set (or clear, if negated);
+   returns 2 when it skips. */
 s32 script_op_condition_byte_flag_bank(u32 *args) {
     u32 n = args[0];
     s32 v = args[1];
@@ -33,7 +35,9 @@ s32 script_op_condition_byte_flag_bank(u32 *args) {
     return 0;
 }
 
-s32 script_op_condition_strided_halfword_bank_plus4(u32 *args) {
+/* Script condition: skips the following block unless a bit of a table entry is set (or clear, if negated); returns
+   2 when it skips. */
+s32 script_op_condition_strided_plus4(u32 *args) {
     s32 n = args[0];
     s32 bit = args[1];
     s32 v = args[2];

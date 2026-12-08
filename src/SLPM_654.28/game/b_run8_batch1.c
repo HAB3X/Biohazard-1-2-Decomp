@@ -11,7 +11,7 @@ typedef struct {
     s16 tab[1][10];
 } RouteTabView;
 
-void save_actor_6c_state_and_dispatch_variant_default_action_candidate(Thing *t);
+void save_actor_6c_state(Thing *t);
 void initialize_actor_6c_action_timers_and_saved_yaw_parameter_candidate(Thing *t);
 
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
@@ -36,7 +36,7 @@ extern List3 D_0023AE50;
 extern List2 D_0023AE58;
 extern List2 D_0023AE5C;
 s32 choose_random_predicate_admitted_u16_from_ffff_terminated_list_candidate(Thing *t, void *list);
-void request_spatial_actor_sound_in_bank_twelve_candidate(Thing *t, s32 a, s32 b);
+void request_spatial_actor_sound_bank12(Thing *t, s32 a, s32 b);
 
 typedef struct {
     u8 pad0[2];
@@ -69,8 +69,8 @@ extern u32 D_0048AD90[];
 void Npc_WalkTo(void *n, f32 *to);
 f32 Char_GetDistance(void *o, f32 *pos);
 void pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(void *o, u8 kind);
-void advance_class64_script_phase_and_clear_local_subphase_state_candidate(Thing *t);
-void advance_demo_room_script_phase_and_clear_local_subphase_state_candidate(Thing *t);
+void advance_class64_script_phase(Thing *t);
+void advance_demo_room_script_phase(Thing *t);
 void route_encoded_interaction_id_to_kind0_or_kind1_actor_placement(u8 a, Thing *t);
 void reqqueue_enqueue_16(void *q, s32 n);
 extern u8 D_0070C180[];
@@ -114,11 +114,11 @@ extern u16 D_0070BF30[];
 u16 func_001ADEF0(s32 n);
 u8 Nav_NeighbourToward(u8 *route, f32 *pos, s8 from, s32 a, s8 group, s16 ang);
 
-void select_motion_nine_and_advance_class64_phase_near_target_candidate(Thing *t);
-void steer_motion_seven_to_indexed_class64_script_position_and_advance_candidate(Thing *t, s32 index);
-void start_random_motion_c_variant_then_advance_phase_on_fcc_zero_candidate(Thing *t, s32 index);
+void select_motion_nine(Thing *t);
+void steer_motion_seven(Thing *t, s32 index);
+void start_random_motion_c_variant(Thing *t, s32 index);
 void repeat_motion_c_variant_one_after_nearby_target_fcc_completion_candidate(Thing *t);
-void steer_motion_two_to_fixed_script_position_and_advance_candidate(Thing *t);
+void steer_motion_two(Thing *t);
 void recompute_near_fixed_position_motion_e_state_and_stage_second_point_candidate(Thing *t);
 void start_motion_eight_when_114c_enabled_then_idle_after_fcc_completion_candidate(Thing *t);
 
@@ -140,9 +140,9 @@ void func_00604750(Thing *t, f32 c, s32 a, f32 d, s32 b);
 void func_0069BBE0(Thing *t);
 void func_00658630(Thing *t);
 void *memset(void *, int, int);
-void force_actor_6ce_height_minus_1280_when_ba5_is_99_candidate(u8 *o);
-void enqueue_work_pointer_with_tags2_7_when_54a_bit4_clear_candidate(Thing *t);
-void forward_actor_6f18a0_transition_code_in_session_mode_one_candidate_0069BD60(Thing *t);
+void force_actor_6ce_height_minus_1280(u8 *o);
+void enqueue_work_pointer_with_tags2_7(Thing *t);
+void forward_actor_6f18a0_transition_one(Thing *t);
 
 typedef struct {
     u8 pad0[0xC44];
@@ -165,7 +165,7 @@ extern Vec3 D_006FBAE8;
 extern Vec3 D_006FBAF8;
 extern u32 D_00477970[][0x10E0 / 4];
 void advance_room_route_script_phase_and_clear_local_subphase_state_candidate(Thing *t);
-void save_actor_6d6de0_transform_and_sequence_to_record_candidate_00690620(void);
+void save_actor_6d6de0_transform(void);
 
 void Thing_RotateVector(Thing *t, f32 *v, f32 *out);
 void Zone_Trigger(f32 r, f32 *pos, Thing *o, s32 kind);
@@ -174,17 +174,19 @@ s32 select_actor_height_and_related_flag_action_transition_candidate(Thing *t);
 
 extern u8 D_0023BF7C;
 
-void choose_actor_6c_path_action_by_selected_route_value_and_alignment_candidate(Thing *t) {
+/* When the actor has a target, picks its next action from a route table: saves its state when the route entry is a
+   plain one, otherwise moves it to action 1. */
+void choose_actor_6c_path_action(Thing *t) {
     RouteTabView *v = (RouteTabView *)t;
 
     if (t->target != NULL) {
         FIELD(t, u8, 0xBE8) = t->act[0];
         FIELD(t, u8, 0xBE9) = t->act[1];
-        if (v->tab[FIELD(t, u8, 0xC25)][FIELD(t, u8, 0xC26)] < 0xFA) {
-            save_actor_6c_state_and_dispatch_variant_default_action_candidate(t);
+        if (v->tab[FIELD(t, u8, 0xC25)][t->unkC26] < 0xFA) {
+            save_actor_6c_state(t);
             return;
         }
-        if (FIELD(t, u8, 0xBA3) == 1) {
+        if (t->unkBA3 == 1) {
             v->sel = 3;
         } else {
             v->sel = 2;
@@ -194,10 +196,12 @@ void choose_actor_6c_path_action_by_selected_route_value_and_alignment_candidate
         t->act[2] = 0;
         t->act[3] = 0;
         initialize_actor_6c_action_timers_and_saved_yaw_parameter_candidate(t);
-        FIELD(t, s8, 0xC36) = 1;
+        t->unkC36 = 1;
     }
 }
 
+/* Ticks the actor's animation and, when its wait runs out, sends it on to a route handler or to action 7, by the
+   endpoint of its linked proxy. */
 void func_006741A0(Thing *t) {
     LinkView *v = (LinkView *)t;
     s16 n;
@@ -207,7 +211,7 @@ void func_006741A0(Thing *t) {
 
     FIELD(t, s16, 0x54A) = 0xF;
     t->unk32 = 0xFF;
-    FIELD(t, s32, 0xC94) |= 0x201;
+    t->unkC94 |= 0x201;
     tick_actor_animation_tracks_candidate(t, 1.0f);
     n = t->unkE - 1;
     t->unkE = n;
@@ -224,6 +228,7 @@ void func_006741A0(Thing *t) {
     }
 }
 
+/* Picks the actor's next substate at random from one of two lists. */
 void func_00679490(Thing *t) {
     List3 a;
     List3 b;
@@ -243,7 +248,9 @@ void func_00679490(Thing *t) {
     t->act[3] = r;
 }
 
-s32 script_op_disarm_type33_records_in_two_pools(u8 *args) {
+/* Script command: disarms every type 0x33 slot and kills every type 0x33 actor that belongs to the given owner id;
+   returns 0. */
+s32 script_op_disarm_type33_records(u8 *args) {
     u8 id;
     s32 i;
     Slot60 *s;
@@ -260,7 +267,7 @@ s32 script_op_disarm_type33_records_in_two_pools(u8 *args) {
         }
     }
     for (i = 0, t = D_003FFCA0; i < 0x32; i++, t++) {
-        if (t->active != 0 && FIELD(t, u8, 0xC2B) == id && t->kind == 0x33 && t->unkBAC[0] != 0) {
+        if (t->active != 0 && t->unkC2B == id && t->kind == 0x33 && t->unkBAC[0] != 0) {
             t->hp = 0;
             t->unkBAC[0] = 0;
             t->act[0] = 0;
@@ -269,7 +276,9 @@ s32 script_op_disarm_type33_records_in_two_pools(u8 *args) {
     return 0;
 }
 
-s32 script_op_arm_type35_records_in_two_pools(s32 *args) {
+/* Script command: arms every type 0x35 slot and actor that belongs to the given owner id with a health and two
+   values; returns 0. */
+s32 script_op_arm_type35_records(s32 *args) {
     u8 id;
     s16 hp;
     s32 b;
@@ -294,7 +303,7 @@ s32 script_op_arm_type35_records_in_two_pools(s32 *args) {
             }
         }
         for (i = 0, t = D_003FFCA0; i < 0x32; i++, t++) {
-            if (t->active != 0 && FIELD(t, u8, 0xC2B) == id && t->kind == 0x35 && t->unkBAC[0] == 0) {
+            if (t->active != 0 && t->unkC2B == id && t->kind == 0x35 && t->unkBAC[0] == 0) {
                 t->hp = hp;
                 t->unkBAC[0] = 1;
                 FIELD(t, s8, 0xBAD) = a;
@@ -305,7 +314,9 @@ s32 script_op_arm_type35_records_in_two_pools(s32 *args) {
     return 0;
 }
 
-void wait_global4_then_resolve_target_enqueue_s28_demo1_bank_and_advance_candidate(Thing *t) {
+/* Keeps the actor hidden until a global flag is set, then places it at its saved position, queues a request and
+   moves the demo script on. */
+void wait_global4_then_resolve_target_enqueue(Thing *t) {
     GoalView *g = (GoalView *)t;
 
     if (!(FIELD(t, s32, 0xBA0) & 0x80000)) {
@@ -325,15 +336,17 @@ void wait_global4_then_resolve_target_enqueue_s28_demo1_bank_and_advance_candida
         *(Vec3 *)t->pos = g->saved;
         t->rot[1] = g->savedYaw;
         reqqueue_enqueue_16(D_0070C180, 0xC);
-        advance_demo_room_script_phase_and_clear_local_subphase_state_candidate(t);
+        advance_demo_room_script_phase(t);
         return;
     }
     t->visible = 0;
 }
 
-void advance_actor_animation_and_route_interaction_status_zero_through_six_candidate(Thing *t) {
+/* Ticks the actor's animation and, by the state of its interaction slot, moves it to a waiting step or a result
+   step. */
+void advance_actor_animation(Thing *t) {
     tick_actor_animation_tracks_candidate(t, 1.0f);
-    switch (classify_interaction_status_from_room_masks_and_scene_slot_state_candidate(D_0071A054[FIELD(t, u8, 0xB98)].v)) {
+    switch (classify_interaction_status_from_room_masks_and_scene_slot_state_candidate(D_0071A054[t->set].v)) {
     case 1:
     case 6:
         t->act[2] = 1;
@@ -355,6 +368,7 @@ void advance_actor_animation_and_route_interaction_status_zero_through_six_candi
     }
 }
 
+/* Picks the actor's next substate at random from one of two lists and plays a sound. */
 void func_00679510(Thing *t) {
     List2 a;
     List2 b;
@@ -386,11 +400,12 @@ void func_00679510(Thing *t) {
     }
     t->act[1] = d;
     t->act[3] = v;
-    if (FIELD(t, u8, VER(0x13E, 0x13E)) == 0) {
-        request_spatial_actor_sound_in_bank_twelve_candidate(t, 0xA, 0);
+    if (t->parts[74] == 0) {
+        request_spatial_actor_sound_bank12(t, 0xA, 0);
     }
 }
 
+/* Reads the next script command and its arguments from a byte stream. */
 void func_00665240(StreamView *v) {
     v->op = *v->cursor++;
     switch (v->op) {
@@ -420,6 +435,8 @@ void func_00665240(StreamView *v) {
     }
 }
 
+/* Picks the actor's next substate from a pattern table (switching to a random pattern at its end), with a random
+   hold time and a route neighbour. */
 void select_actor_state_five_pattern_and_random_route_hold(Thing *t) {
     PatternView *v = (PatternView *)t;
 
@@ -437,10 +454,10 @@ void select_actor_state_five_pattern_and_random_route_hold(Thing *t) {
         v->step = 0;
     }
     FIELD(t, u16, 0xC) = D_0070BF30[func_001ADEF0(1) & 7];
-    FIELD(t, u8, 0xC9B) = Nav_NeighbourToward((u8 *)t + 0xC44, t->pos, FIELD(t, s8, 0xC9A), 0, FIELD(t, s8, 0xB9D), t->rot[1]);
+    t->unkC9B = Nav_NeighbourToward((u8 *)t + 0xC44, t->pos, FIELD(t, s8, 0xC9A), 0, FIELD(t, s8, 0xB9D), t->rot[1]);
 }
 
-void dispatch_class64_script_phases_or_generic_114c_action_candidate(Thing *t) {
+void dispatch_class64_script_phases(Thing *t) {
     u32 phase;
 
     if (FIELD(t, u16, 0xBB4) == 0x64) {
@@ -451,27 +468,27 @@ void dispatch_class64_script_phases_or_generic_114c_action_candidate(Thing *t) {
         case 6:
         case 9:
         case 12:
-            select_motion_nine_and_advance_class64_phase_near_target_candidate(t);
+            select_motion_nine(t);
             return;
         case 1:
         case 4:
         case 7:
         case 10:
         case 13:
-            steer_motion_seven_to_indexed_class64_script_position_and_advance_candidate(t, (s32)(phase - 1) / 3);
+            steer_motion_seven(t, (s32)(phase - 1) / 3);
             return;
         case 2:
         case 5:
         case 8:
         case 11:
-            start_random_motion_c_variant_then_advance_phase_on_fcc_zero_candidate(t, (s32)(phase - 2) / 3);
+            start_random_motion_c_variant(t, (s32)(phase - 2) / 3);
             return;
         case 14:
             repeat_motion_c_variant_one_after_nearby_target_fcc_completion_candidate(t);
             return;
         case 20:
             FIELD(t, s32, 0xBA0) |= 0x400000;
-            steer_motion_two_to_fixed_script_position_and_advance_candidate(t);
+            steer_motion_two(t);
             return;
         case 21:
             FIELD(t, s32, 0xBA0) |= 0x400000;
@@ -491,11 +508,11 @@ void func_0069A200(Thing *t) {
         t->unk54A |= 5;
     }
     t->unk32 = 0;
-    FIELD(t, s8, 0xC36) = 0;
+    t->unkC36 = 0;
     FIELD(t, s8, 0xC37) = 0;
-    FIELD(t, s32, 0xC94) &= ~0x201;
+    t->unkC94 &= ~0x201;
     FIELD(t, s8, 0xBA5) = 0x63;
-    FIELD(t, u8, 0xC82) = 0;
+    t->unkC82 = 0;
     *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
     *(Rot4 *)t->prevRot = *(Rot4 *)t->rot;
     t->unk4E4[2] = 0;
@@ -503,10 +520,10 @@ void func_0069A200(Thing *t) {
     t->unk4E4[0] = 0;
     FIELD(t, s8, 0xCE8) = 0;
     if ((D_0023BFAC = t->target) != NULL) {
-        FIELD(t, f32, 0xBD4) = Thing_GetPlayerDistance(t, FIELD(D_0023BFAC, s8, 3));
+        t->unkBD4 = Thing_GetPlayerDistance(t, FIELD(D_0023BFAC, s8, 3));
     }
-    func_00604750(t, FIELD(t, f32, 0xBCC), FIELD(t, s32, 0xC8C), FIELD(t, f32, 0xBD0), 0);
-    if (FIELD(t, u8, 0x13F) != 0) {
+    func_00604750(t, t->unkBCC, t->unkC8C, t->unkBD0, 0);
+    if (t->parts[75] != 0) {
         func_0069BBE0(t);
     }
     if (t->unk4 != 0) {
@@ -519,7 +536,7 @@ void func_0069A200(Thing *t) {
     } else {
         memset((u8 *)t + 0xC0, 0, 0xC);
     }
-    force_actor_6ce_height_minus_1280_when_ba5_is_99_candidate((u8 *)t);
+    force_actor_6ce_height_minus_1280((u8 *)t);
     if (((CoolView *)t)->cool0 > 0) {
         FIELD(t, s16, 0xCE4) = ((CoolView *)t)->cool0 - 1;
     } else {
@@ -530,8 +547,8 @@ void func_0069A200(Thing *t) {
     } else {
         FIELD(t, s16, 0xCE6) = 0;
     }
-    enqueue_work_pointer_with_tags2_7_when_54a_bit4_clear_candidate(t);
-    forward_actor_6f18a0_transition_code_in_session_mode_one_candidate_0069BD60(t);
+    enqueue_work_pointer_with_tags2_7(t);
+    forward_actor_6f18a0_transition_one(t);
 }
 
 void func_00667370(Thing *t) {
@@ -546,7 +563,7 @@ void func_00667370(Thing *t) {
 
     p = t->target;
     t->act[2]++;
-    FIELD(t, f32, 0xC40) = 1.5f;
+    t->unkC40 = 1.5f;
     from = *(Vec3 *)t->pos;
     to = *(Vec3 *)p->pos;
     from.y += 20.0f;
@@ -557,7 +574,7 @@ void func_00667370(Thing *t) {
         d = func_00346C50(t->pos, (f32 *)((u8 *)t + 0xC44));
     } else {
         FIELD(t, s8, 0xC39) = 0;
-        d = FIELD(t, s16, 0xBD8) + t->rot[1] + D_006E5330[FIELD(t, s16, 0xC)];
+        d = t->unkBD8 + t->rot[1] + D_006E5330[FIELD(t, s16, 0xC)];
     }
     FIELD(t, s16, 0x10) = d;
     diff = FIELD(t, s16, 0x10) - t->rot[1];
@@ -570,13 +587,15 @@ void func_00667370(Thing *t) {
         activate_actor_animation_track_banks(t);
         FIELD(t, s8, 0xC37) = 1;
     }
-    col = (FIELD(t, s16, 0xE) >> 8) & 7;
-    row = FIELD(t, u8, 0xBA7);
+    col = (t->unkE >> 8) & 7;
+    row = t->unkBA7;
     FIELD(t, s16, 0xC) = D_006E5230[col + row * 8];
-    FIELD(t, s16, 0xE) = (u8)FIELD(t, s16, 0xE);
+    t->unkE = (u8)t->unkE;
 }
 
-void approach_fixed_exit_then_deactivate_and_relocate_actor_to_room_two_candidate(Thing *t) {
+/* Walks the NPC to a fixed exit and, once it is within 50 units, hides it, moves it away and moves the room script
+   on. */
+void approach_fixed_exit_then_deactivate(Thing *t) {
     ExitView *g = (ExitView *)t;
     Vec3 goal;
     Vec3 dest;
@@ -605,11 +624,12 @@ void approach_fixed_exit_then_deactivate_and_relocate_actor_to_room_two_candidat
         t->rot[1] = -0x4000;
         advance_room_route_script_phase_and_clear_local_subphase_state_candidate(t);
         FIELD(t, s32, 0x1150) = 0;
-        save_actor_6d6de0_transform_and_sequence_to_record_candidate_00690620();
+        save_actor_6d6de0_transform();
     }
 }
 
-void probe_forward_proxy_guard_and_on_animation_boundary_try_related_actor_action(Thing *t) {
+/* Probes a spot ahead of the actor and moves it to action 7 when it touches a zone, otherwise routes it on. */
+void probe_forward_proxy_guard(Thing *t) {
     f32 v[3];
     f32 r[3];
 
@@ -642,7 +662,7 @@ void probe_forward_proxy_guard_and_on_animation_boundary_try_related_actor_actio
     }
 }
 
-void probe_forward_class_one_and_seed_directional_motion_wait(Thing *t) {
+void probe_forward_class_one(Thing *t) {
     f32 v[3];
     f32 r[3];
     s8 dir;
@@ -659,7 +679,7 @@ void probe_forward_class_one_and_seed_directional_motion_wait(Thing *t) {
         switch (FIELD(t, u8, 0xAB9)) {
         case 7:
             t->act[2]++;
-            dir = FIELD(t, s8, 0xD45);
+            dir = t->unkD45;
             if (dir == 1) {
                 t->act[3] = 1;
                 func_00678E60(t, 0xC, 0);

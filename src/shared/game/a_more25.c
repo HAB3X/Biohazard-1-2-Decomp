@@ -42,10 +42,10 @@ typedef struct RouteCursor {
 
 s32 is_session_submode_1_or_2(void);
 void func_001AF000(s32 kind, u8 *buf, s32 a, s32 size);
-u8 *encode_float_xyz_as_three18bit_integer_fields_candidate(f32 *v, u8 *p, s8 bit, s8 *end);
+u8 *encode_float_xyz(f32 *v, u8 *p, s8 bit, s8 *end);
 s8 find_nearest_route_point_index_for_neighbor_filters_candidate(f32 *pos, s8 to, s8 a, s8 b);
 s8 sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(f32 *pos, s8 to, s8 a, s8 b, s32 c);
-void write_record2a_and_optionally_send_type32_event_candidate(NetRecord *rec, u8 value);
+void write_record2a_and_optionally_send(NetRecord *rec, u8 value);
 
 void apply_record_state_to_entity_when_record_room_matches_candidate(void *entity, NetRecord *rec);
 extern u8 D_003FFCA0[][0xD90];
@@ -73,7 +73,7 @@ void write_record_position(NetRecord *rec, f32 *pos) {
         D_0071A001[0] = 0xC;
         D_0071A003[0] = rec->id;
         end = 0;
-        encode_float_xyz_as_three18bit_integer_fields_candidate(pos, D_0071A004, 0, &end);
+        encode_float_xyz(pos, D_0071A004, 0, &end);
         func_001AF000(8, D_0071A000, 0, 4);
     }
     rec->pos[0] = pos[0];
@@ -94,7 +94,7 @@ void write_record_position_flag(NetRecord *rec, f32 *pos, u8 value) {
         D_0071A001[0] = 0xC;
         D_0071A003[0] = rec->id;
         end = 0;
-        encode_float_xyz_as_three18bit_integer_fields_candidate(pos, D_0071A004, 0, &end);
+        encode_float_xyz(pos, D_0071A004, 0, &end);
         D_0071A00B[0] = value;
         func_001AF000(8, D_0071A000, 0, 4);
     }
@@ -116,7 +116,7 @@ void write_record_pose(NetRecord *rec, f32 *pos, s16 a, u8 b, u8 c) {
         D_0071A001[0] = 0x10;
         D_0071A003[0] = rec->id;
         end = 0;
-        encode_float_xyz_as_three18bit_integer_fields_candidate(pos, D_0071A004, 0, &end);
+        encode_float_xyz(pos, D_0071A004, 0, &end);
         D_0071A00C[0] = a;
         D_0071A00E[0] = b;
         D_0071A00B[0] = c;
@@ -142,7 +142,7 @@ void write_record_position_flags(NetRecord *rec, f32 *pos, u8 a, u8 b) {
         D_0071A001[0] = 0xE;
         D_0071A003[0] = rec->id;
         end = 0;
-        encode_float_xyz_as_three18bit_integer_fields_candidate(pos, D_0071A004, 0, &end);
+        encode_float_xyz(pos, D_0071A004, 0, &end);
         D_0071A00B[0] = a;
         *(u8 *)D_0071A00C = b;
         func_001AF000(8, D_0071A000, 0, 4);
@@ -175,7 +175,7 @@ void prepare_route_cursor(NetRecord *rec, RouteCursor *w, s32 publish) {
         if (publish) {
             write_record_position_flag(rec, pos, 0);
         } else {
-            write_record2a_and_optionally_send_type32_event_candidate(rec, 0);
+            write_record2a_and_optionally_send(rec, 0);
         }
     }
     w->unk18 = 0;
@@ -193,7 +193,7 @@ void write_record_pose_dirty(NetRecord *rec, f32 *pos, s16 a, u8 b, u8 c) {
         D_0071A001[0] = 0x10;
         D_0071A003[0] = rec->id;
         end = 0;
-        encode_float_xyz_as_three18bit_integer_fields_candidate(pos, D_0071A004, 0, &end);
+        encode_float_xyz(pos, D_0071A004, 0, &end);
         D_0071A00C[0] = a;
         D_0071A00E[0] = b;
         D_0071A00B[0] = c;
@@ -221,7 +221,7 @@ void send_explicit_xyz_record_event(NetRecord *rec, s32 node, f32 *pos, s32 valu
         end = 0;
         D_0071A004[0] = node;
         D_0071A005[0] = value;
-        encode_float_xyz_as_three18bit_integer_fields_candidate(pos, D_0071A006, 0, &end);
+        encode_float_xyz(pos, D_0071A006, 0, &end);
         func_001AF000(8, D_0071A000, 0, 4);
         rec->pos[0] = pos[0];
         rec->pos[1] = pos[1];

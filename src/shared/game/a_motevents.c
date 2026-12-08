@@ -11,8 +11,9 @@ void MotEvent_Sound(s32 frame, DrawObjFull *o, s32 a, s32 b, f32 speed);
 void MotEvent_Attack(s32 frame, DrawObjFull *o, s32 a, s32 b, f32 speed);
 void spawn_node41_effect_on_bank_one_animation_crossing_candidate(s32 frame, DrawObjFull *o, s32 a, f32 speed);
 
-void dispatch_four_paired_motion_kind2_audio_schedule_sets_candidate(DrawObjFull *o, f32 speed) {
-    switch (FIELD(o, u16, 0x212)) {
+/* For four pairs of motions, plays the footstep sounds that go with each. */
+void dispatch_four_paired_motion_kind2_audio(DrawObjFull *o, f32 speed) {
+    switch (o->unk212) {
     case 1:
     case 0x33:
         MotEvent_Footstep(0x106, o, 2, speed);
@@ -34,8 +35,9 @@ void dispatch_four_paired_motion_kind2_audio_schedule_sets_candidate(DrawObjFull
     }
 }
 
-void motion1_2_kind2_audio_at_variant_frame_candidate(DrawObjFull *o, f32 speed) {
-    switch (FIELD(o, u16, 0x212)) {
+/* For motions 1 and 2 (and their paired motions), plays a footstep sound. */
+void motion1_2_kind2_audio_at_variant_frame(DrawObjFull *o, f32 speed) {
+    switch (o->unk212) {
     case 1:
     case 0x33:
         MotEvent_Footstep(0x24, o, 2, speed);
@@ -47,8 +49,9 @@ void motion1_2_kind2_audio_at_variant_frame_candidate(DrawObjFull *o, f32 speed)
     }
 }
 
-void motion1_4_node_a_effect_profile1_schedules_candidate(DrawObjFull *o, f32 speed) {
-    switch (FIELD(o, u16, 0x212)) {
+/* For motions 1 and 4 (and their paired motions), schedules an effect on a node. */
+void motion1_4_node_effect_profile1_schedules(DrawObjFull *o, f32 speed) {
+    switch (o->unk212) {
     case 1:
     case 0x33:
         MotEvent_Effect(0x4C, o, 0, 0xA, 1, speed);
@@ -60,8 +63,9 @@ void motion1_4_node_a_effect_profile1_schedules_candidate(DrawObjFull *o, f32 sp
     }
 }
 
-void motion1_2_paired_kind2_audio_and_effect41_candidate(DrawObjFull *o, f32 speed) {
-    switch (FIELD(o, u16, 0x212)) {
+/* For motions 1 and 2 and their paired motions, plays a footstep sound and starts a node effect. */
+void motion1_2_paired_kind2_audio(DrawObjFull *o, f32 speed) {
+    switch (o->unk212) {
     case 1:
     case 2:
         MotEvent_Footstep(0x16, o, 2, speed);
@@ -75,8 +79,9 @@ void motion1_2_paired_kind2_audio_and_effect41_candidate(DrawObjFull *o, f32 spe
     }
 }
 
-void dispatch_four_paired_motion_node14_and_random_audio_schedules_candidate(DrawObjFull *o, f32 speed) {
-    switch (FIELD(o, u16, 0x212)) {
+/* For four pairs of motions, starts the effect or sound that goes with each on node 0x14. */
+void dispatch_four_paired_motion_node14(DrawObjFull *o, f32 speed) {
+    switch (o->unk212) {
     case 1:
     case 0x33:
         MotEvent_Effect(0xA, o, 0, 0x14, 1, speed);
@@ -96,8 +101,9 @@ void dispatch_four_paired_motion_node14_and_random_audio_schedules_candidate(Dra
     }
 }
 
-void scenario1c_motion64a64b_kind0_audio_sequences_candidate(DrawObjFull *o, f32 speed) {
-    switch (FIELD(o, u16, 0x212)) {
+/* In scenario 0x1C, plays the footstep sounds of motions 0x64A and 0x64B. */
+void scenario1c_motion64a64b_kind0_audio(DrawObjFull *o, f32 speed) {
+    switch (o->unk212) {
     case 0:
         break;
     case 0x64A:
@@ -115,8 +121,9 @@ void scenario1c_motion64a64b_kind0_audio_sequences_candidate(DrawObjFull *o, f32
     }
 }
 
-void dispatch_three_paired_motion_node_and_audio_schedule_variants_candidate(DrawObjFull *o, f32 speed) {
-    switch (FIELD(o, u16, 0x212)) {
+/* For three pairs of motions, plays the attack, effect and sound events that go with each. */
+void dispatch_three_paired_motion_node(DrawObjFull *o, f32 speed) {
+    switch (o->unk212) {
     case 2:
     case 0x34:
         MotEvent_Sound(0x32, o, 2, 3, speed);
@@ -137,8 +144,9 @@ void dispatch_three_paired_motion_node_and_audio_schedule_variants_candidate(Dra
     }
 }
 
-void dispatch_five_paired_motion_node15_and_flag_schedules_candidate(DrawObjFull *o, f32 speed) {
-    switch (FIELD(o, u16, 0x212)) {
+/* For five pairs of motions, starts the effects that go with each on node 0x15. */
+void dispatch_five_paired_motion_node15(DrawObjFull *o, f32 speed) {
+    switch (o->unk212) {
     case 1:
     case 0x33:
         MotEvent_Effect(0x38, o, 0, 0x15, 1, speed);
@@ -163,8 +171,9 @@ void dispatch_five_paired_motion_node15_and_flag_schedules_candidate(DrawObjFull
     }
 }
 
-void dispatch_six_paired_motion_node_audio_effect_schedules_candidate(DrawObjFull *o, f32 speed) {
-    switch (FIELD(o, u16, 0x212)) {
+/* For six pairs of motions, plays the sound, attack and effect events that go with each. */
+void dispatch_six_paired_motion_node_audio(DrawObjFull *o, f32 speed) {
+    switch (o->unk212) {
     case 4:
     case 0x36:
         MotEvent_Sound(0, o, 2, 3, speed);

@@ -180,6 +180,7 @@ extern s32 D_0023BAC8;          /* the biggest converted mesh part so far (bytes
 extern u8 *D_003065DC;          /* Options.unk4C: work memory */
 
 // src: MH1-SYM 0x0018F0B0
+/* Returns the start of a motion (AAN) file, which is its header. */
 static Chunk *GetFileHeadAAN(void *p) {
     return p;
 }
@@ -200,6 +201,7 @@ MotionFileTrack *GetModelHeadAAN(void *p, s32 n) {
 
 /* The loop time (0 and 0 when the motions don't loop). */
 // src: MH1 0x0018F180
+/* Reports whether a motion file loops and, if it does, gives its loop frame. */
 s32 plGetLoopInfoAan(void *p, f32 *loop) {
     MotionFile *f = (MotionFile *)GetFileHeadAAN(p);
 
@@ -217,6 +219,7 @@ s32 plGetLoopInfoAan(void *p, f32 *loop) {
 
 /* The bytes the loaded motions take. */
 // src: MH1 0x0018F1D0
+/* Adds up the bytes a motion file's models need once loaded: a header per model plus its tracks. */
 s32 plGetMotionSetSizeFromAAN(void *p) {
     MotionFileTrack *m;
     s32 i;
@@ -378,6 +381,8 @@ void plCreateMotionFromAANSub_SRT(void *p, MotionAnim *a, MotionFileTrack *m, s3
 
 /* A track's keys, by kind. */
 // src: MH1 0x0018F9F0
+/* Copies one track's keys out of a motion file, using the copier for the track's key format (linear, hermite or
+   complex; 32-bit or 16-bit). */
 void plCreateFcurveDataAAN(MotionFileTrack *t, MotionTrack *k) {
     switch ((t->type & 0xFF0000) >> 16) {
     case 0x21:
@@ -403,6 +408,7 @@ void plCreateFcurveDataAAN(MotionFileTrack *t, MotionTrack *k) {
 
 /* Keys of two floats. */
 // src: MH1 0x0018FAC0
+/* Copies a track's 32-bit linear keys (time and value) into newly allocated key memory. */
 void plCreateFcurveDataAAN_Linear(MotionFileTrack *t, MotionTrack *k) {
     f32 *src = (f32 *)((u8 *)t + 0xC);
     f32 *dst;
@@ -424,6 +430,7 @@ void plCreateFcurveDataAAN_Linear(MotionFileTrack *t, MotionTrack *k) {
 
 /* Keys of four floats. */
 // src: MH1 0x0018FB70
+/* Copies a track's 32-bit hermite keys (four floats each) into newly allocated key memory. */
 void plCreateFcurveDataAAN_Hermite(MotionFileTrack *t, MotionTrack *k) {
     f32 *src = (f32 *)((u8 *)t + 0xC);
     f32 *dst;
@@ -447,6 +454,7 @@ void plCreateFcurveDataAAN_Hermite(MotionFileTrack *t, MotionTrack *k) {
 
 /* Keys of a word and four floats. */
 // src: MH1 0x0018FC30
+/* Copies a track's 32-bit complex keys (five words each) into newly allocated key memory. */
 void plCreateFcurveDataAAN_Complex(MotionFileTrack *t, MotionTrack *k) {
     f32 *src = (f32 *)((u8 *)t + 0xC);
     f32 *dst;
@@ -471,6 +479,7 @@ void plCreateFcurveDataAAN_Complex(MotionFileTrack *t, MotionTrack *k) {
 
 /* Keys of two halves. */
 // src: MH1 0x0018FD00
+/* Copies a track's 16-bit linear keys into newly allocated key memory. */
 void plCreateFcurveDataAAN_LinearShort(MotionFileTrack *t, MotionTrack *k) {
     u16 *src = (u16 *)((u8 *)t + 0xC);
     u16 *dst;
@@ -492,6 +501,7 @@ void plCreateFcurveDataAAN_LinearShort(MotionFileTrack *t, MotionTrack *k) {
 
 /* Keys of four halves. */
 // src: MH1 0x0018FDB0
+/* Copies a track's 16-bit hermite keys into newly allocated key memory. */
 void plCreateFcurveDataAAN_HermiteShort(MotionFileTrack *t, MotionTrack *k) {
     u16 *src = (u16 *)((u8 *)t + 0xC);
     u16 *dst;
@@ -515,6 +525,7 @@ void plCreateFcurveDataAAN_HermiteShort(MotionFileTrack *t, MotionTrack *k) {
 
 /* Keys of a word and four halves. */
 // src: MH1 0x0018FE70
+/* Copies a track's 16-bit complex keys into newly allocated key memory. */
 void plCreateFcurveDataAAN_ComplexShort(MotionFileTrack *t, MotionTrack *k) {
     u16 *src = (u16 *)((u8 *)t + 0xC);
     u16 *dst;
@@ -539,6 +550,7 @@ void plCreateFcurveDataAAN_ComplexShort(MotionFileTrack *t, MotionTrack *k) {
 
 /* The motion's last key time over its tracks. */
 // src: MH1 0x0018FF40
+/* Returns the latest end time among a motion's tracks. */
 f32 plAANGetMotionEndTime(MotionAnim *a) {
     f32 t = 0.0f;
     f32 v;
@@ -555,6 +567,7 @@ f32 plAANGetMotionEndTime(MotionAnim *a) {
 
 /* Its first key time. */
 // src: MH1 0x0018FFE0
+/* Returns the earliest start time among a motion's tracks. */
 f32 plAANGetMotionStartTime(MotionAnim *a) {
     f32 t = D_00239E08;
     f32 v;
@@ -570,12 +583,14 @@ f32 plAANGetMotionStartTime(MotionAnim *a) {
 }
 
 // src: MH1 0x00190080
+/* Returns how many models a motion file animates. */
 s32 plAANGetModelNum(void *p) {
     return GetFileHeadAAN(p)->count;
 }
 
 /* Chunk count. */
 // src: MH1 0x001900A0
+/* Returns how many models a skeleton (AHI) file holds, not counting its trailing marker chunk. */
 s32 plAHIGetModelNum(void *p) {
     ChunkFile *f = GetFileHeadAHI(p);
     s32 n = f->count;
@@ -588,6 +603,7 @@ s32 plAHIGetModelNum(void *p) {
 
 /* Root count. */
 // src: MH1 0x001900E0
+/* Returns how many bone trees a skeleton file holds. */
 s32 plAHIGetTreeNum(ChunkFile *f) {
     Chunk *c = GetDataHeadAHI(f, 0);
 
@@ -599,6 +615,7 @@ s32 plAHIGetTreeNum(ChunkFile *f) {
 
 /* Root n's bone. */
 // src: MH1 0x00190110
+/* Returns the model number at the root of bone tree n, or -1 when there is none. */
 s32 plAHIGetTreeRootModel(ChunkFile *f, u32 n) {
     Chunk *c = GetDataHeadAHI(f, 0);
 
@@ -610,11 +627,13 @@ s32 plAHIGetTreeRootModel(ChunkFile *f, u32 n) {
 
 /* The size of root n's tree. */
 // src: MH1 0x00190170
+/* Counts the models in bone tree n. */
 static s32 plAHIGetTreeModelNum(ChunkFile *f, u32 n) {
     return plAHIGetTreeModelNum2(f, plAHIGetTreeRootModel(f, n));
 }
 
 // src: MH1 0x001901A0
+/* Counts the models in the tree below one bone. */
 static s32 plAHIGetTreeModelNum2(ChunkFile *f, s32 bone) {
     tree_model_num = 0;
     GetTreeModelNum(f, bone);
@@ -622,6 +641,7 @@ static s32 plAHIGetTreeModelNum2(ChunkFile *f, s32 bone) {
 }
 
 // src: MH1 0x001901C0
+/* Adds one for this bone, then walks its child and sibling links. */
 static void GetTreeModelNum(ChunkFile *f, s32 bone) {
     s32 *b;
 
@@ -636,12 +656,14 @@ static void GetTreeModelNum(ChunkFile *f, s32 bone) {
 }
 
 // src: MH1-SYM 0x00190230
+/* Returns the start of a skeleton (AHI) file, which is its header. */
 static ChunkFile *GetFileHeadAHI(void *p) {
     return p;
 }
 
 /* The first chunk of this type. */
 // src: MH1-SYM 0x00190240
+/* Finds the first chunk of the given type in a skeleton file; NULL when there is none. */
 Chunk *GetDataHeadAHI(ChunkFile *f, s32 type) {
     u32 i;
     u32 n = GetFileHeadAHI(f)->count;
@@ -658,6 +680,7 @@ Chunk *GetDataHeadAHI(ChunkFile *f, s32 type) {
 
 /* The n-th chunk that isn't a type 0 one. */
 // src: MH1-SYM 0x001902B0
+/* Finds model chunk n, counting only the chunks whose type is not 0. */
 Chunk *GetModelDataHeadAHI(ChunkFile *f, u32 n) {
     u32 k = 0;
     u32 i;
@@ -680,6 +703,7 @@ Chunk *GetModelDataHeadAHI(ChunkFile *f, u32 n) {
 
 /* Bone n's data. */
 // src: MH1 0x00190340
+/* Returns the data of model chunk n, or NULL. */
 static void *GetModelDataAHI(ChunkFile *f, u32 n) {
     Chunk *c = GetModelDataHeadAHI(f, n);
 
@@ -691,6 +715,7 @@ static void *GetModelDataAHI(ChunkFile *f, u32 n) {
 
 /* The size of root's skeleton (0x10 + 0x40 per bone). */
 // src: MH1 0x00190370
+/* Returns the bytes the initial pose of one bone tree needs: 0x40 per model plus a 0x10-byte header. */
 static s32 plGetInitMotionSetSizeFromAHI(ChunkFile *f, s32 root) {
     if (root >= plAHIGetTreeNum(f)) {
         return 0;
@@ -755,6 +780,8 @@ s32 plCreateInitMotionSetFromAHI(Qword *hdr, Skeleton *out, ChunkFile *f, s32 ro
 
 /* Mesh n's material (0x48 bytes; version 0x1xxxx). */
 // src: MH1 0x00190720
+/* Copies a model's 18-word attribute block out of an AMO file; -1 when the model has none, -2 when its version is
+   not 1. */
 s32 plAMOGetModelAttribute(u32 *out, void *p, u32 n) {
     WChunk *c = plAMOGetModelHead(p, n);
     u32 *src;
@@ -794,6 +821,7 @@ s32 plAMOGetModelAttribute(u32 *out, void *p, u32 n) {
 
 /* Mesh count. */
 // src: MH1 0x00190850
+/* Returns how many models an AMO file holds. */
 s32 plAMOGetModelNum(void *p) {
     WChunkFile *f = GetFileHeadAMO(p);
     WChunk *c;
@@ -810,6 +838,7 @@ s32 plAMOGetModelNum(void *p) {
 
 /* Table 9's count. */
 // src: MH1 0x00190970
+/* Returns how many materials an AMO file holds. */
 s32 plAMOGetMaterialNum(void *p) {
     WChunkFile *f = GetFileHeadAMO(p);
     WChunk *c;
@@ -825,6 +854,7 @@ s32 plAMOGetMaterialNum(void *p) {
 }
 
 // src: PAL-SERVER 0x0019A110 GUESS (confidence: medium)
+/* Returns the data of material n of an AMO file, or NULL when there is none. */
 void *tlv_entryA_payload_ptr(void *p, u32 n) {
     WChunk *c = plAMOGetMaterialHead(p, n);
 
@@ -834,6 +864,7 @@ void *tlv_entryA_payload_ptr(void *p, u32 n) {
     return c->data;
 }
 
+/* Returns the pixel data of texture n in a model file, or NULL when it is missing. */
 // src: MH1-SYM 0x00190C70
 void *plAMOGetTextureData(void *p, u32 n) {
     WChunk *c = plAMOGetTextureHead(p, n);
@@ -859,6 +890,7 @@ s32 plAMOGetMaterialListNum(void *p, u32 n) {
     return c->count;
 }
 
+/* Returns the file header of a model file (the file itself). */
 // src: MH1-SYM 0x00190E20
 static WChunkFile *GetFileHeadAMO(void *p) {
     return p;
@@ -1179,8 +1211,6 @@ static s32 *GetWeightAMOModelMesh(WChunkFile *m, s32 n, s32 k) {
 
 #ifdef NON_MATCHING /* not matching: register use or instruction order differ; same calls, offsets and constants */
 /* Mesh n of the file, converted (only type 4 meshes; 3, 6, 7, 8 are skipped). */
-/* likely: plAMOCreateClayFromImage (medium; Monster Hunter 1 and 2 list this run of model readers in the same
-   order, between GetWeightAMOModelMesh and ConvertModelMeshAMO) */
 // src: PAL-SERVER 0x0019AAF0 GUESS (confidence: medium)
 s32 resource_entry_lookup_typed(MeshOut *out, void *p, u32 n) {
     WChunk *c;
@@ -1212,6 +1242,7 @@ s32 resource_entry_lookup_typed(MeshOut *out, void *p, u32 n) {
 }
 #endif
 
+/* Converts a model mesh to mesh output data, as a plain or a weighted (skinned) model. */
 static s32 ConvertModelMeshAMO(MeshOut *out, WChunkFile *m) {
     if (SearchDirectoryAMO(m, 0xC0000) != 0) {
         return ConvertModelMeshAMO_NormalModel(out, m);

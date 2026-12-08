@@ -212,6 +212,7 @@ s16 flFCVSeekFcurveKeyLinear(MotionChannel *c, f32 **a, f32 **b, s16 at, f32 fra
     }
 }
 
+/* Finds the two float keys around a frame in a Hermite curve, starting the search from the last position. */
 // src: MH1 0x00170940
 s16 flFCVSeekFcurveKeyHermite(MotionChannel *c, f32 **a, f32 **b, s16 at, f32 frame) {
     KeyF2 *k = (KeyF2 *)(c->keys + (u32)D_0023BA10);
@@ -255,6 +256,7 @@ s16 flFCVSeekFcurveKeyHermite(MotionChannel *c, f32 **a, f32 **b, s16 at, f32 fr
     }
 }
 
+/* Finds the two float keys around a frame in a complex curve, starting the search from the last position. */
 // src: MH1 0x00170AA0
 s16 flFCVSeekFcurveKeyComplex(MotionChannel *c, f32 **a, f32 **b, s16 at, f32 frame) {
     KeyF3 *k = (KeyF3 *)(c->keys + (u32)D_0023BA10);
@@ -298,6 +300,7 @@ s16 flFCVSeekFcurveKeyComplex(MotionChannel *c, f32 **a, f32 **b, s16 at, f32 fr
     }
 }
 
+/* Finds the two 16-bit keys around a frame in a linear curve, starting the search from the last position. */
 // src: MH1 0x00170C10
 s16 flFCVSeekFcurveKeyLinearShort(MotionChannel *c, s16 **a, s16 **b, s16 at, f32 frame) {
     KeyS1 *k = (KeyS1 *)(c->keys + (u32)D_0023BA10);
@@ -341,6 +344,7 @@ s16 flFCVSeekFcurveKeyLinearShort(MotionChannel *c, s16 **a, s16 **b, s16 at, f3
     }
 }
 
+/* Finds the two 16-bit keys around a frame in a Hermite curve, starting the search from the last position. */
 // src: MH1 0x00170DA0
 s16 flFCVSeekFcurveKeyHermiteShort(MotionChannel *c, s16 **a, s16 **b, s16 at, f32 frame) {
     KeyS2 *k = (KeyS2 *)(c->keys + (u32)D_0023BA10);
@@ -384,6 +388,7 @@ s16 flFCVSeekFcurveKeyHermiteShort(MotionChannel *c, s16 **a, s16 **b, s16 at, f
     }
 }
 
+/* Finds the two 16-bit keys around a frame in a complex curve, starting the search from the last position. */
 // src: MH1 0x00170F30
 s16 flFCVSeekFcurveKeyComplexShort(MotionChannel *c, s16 **a, s16 **b, s16 at, f32 frame) {
     KeyS3 *k = (KeyS3 *)(c->keys + (u32)D_0023BA10);

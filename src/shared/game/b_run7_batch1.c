@@ -4,7 +4,8 @@
 #include "ver.h"
 #include "thing.h"
 
-void *append_item_message_sprite_geometry_and_optional_uv_pointer_candidate(u8 *p, s32 *s, void **uv) {
+/* Writes the drawing packet of an item message sprite from its geometry and returns the end of the packet. */
+void *append_item_message_sprite_geometry(u8 *p, s32 *s, void **uv) {
     ((u64 *)p)[0] = 0x8001 | ((u64)0x64000000 << 32);
     ((u64 *)p)[1] = 0x535310;
     ((u64 *)p)[2] = 0x156;
@@ -25,7 +26,8 @@ typedef struct {
 } MapView;
 extern s32 D_00720B18[];
 extern MapView D_00720AA0;
-s32 project_integer_world_xz_to_selected_map_coordinates_candidate(u8 *a, s32 x, s32 z, f32 *out) {
+/* Projects a world position into the map view's units; returns 0 when the map view is off. */
+s32 project_integer_world_xz(u8 *a, s32 x, s32 z, f32 *out) {
     MapView *m = &D_00720AA0;
     u8 *e;
     s16 t;

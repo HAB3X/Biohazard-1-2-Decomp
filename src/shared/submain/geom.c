@@ -5,7 +5,7 @@
 
 /* Headings between points. */
 
-f32 atan2_float_tail_adapter_candidate(f32 y, f32 x);
+f32 atan2_float_tail_adapter(f32 y, f32 x);
 u32 flConvertRtoS(f32 rad);
 extern f32 D_00239CE4;      /* (a tiny x, so the heading of straight up/down is defined) */
 
@@ -22,7 +22,7 @@ s16 func_00346C50(const f32 *a, const f32 *b) {
         d[0] = D_00239CE4;
     }
     /* match: reading d[2] through a u8 keeps d in memory, as the original does (reloaded after the stores) */
-    return flConvertRtoS(atan2_float_tail_adapter_candidate(d[0], d[k]));
+    return flConvertRtoS(atan2_float_tail_adapter(d[0], d[k]));
 }
 
 f32 func_00191B60(f32 x);   /* sin */
@@ -62,8 +62,8 @@ void func_00346CD0(s16 *ang, const f32 *from, const f32 *to) {
     if (h == 0.0f) {
         h = D_00239CE4;
     }
-    a.y = flConvertRtoS(atan2_float_tail_adapter_candidate(p[0], p[2]));
-    a.x = flConvertRtoS(atan2_float_tail_adapter_candidate(p[1], h));
+    a.y = flConvertRtoS(atan2_float_tail_adapter(p[0], p[2]));
+    a.x = flConvertRtoS(atan2_float_tail_adapter(p[1], h));
     a.z = 0;
     *(Ang *)ang = a;
 }
@@ -130,7 +130,7 @@ u16 func_00340140(const f32 *a, const f32 *b) {
     if (z == 0.0f) {
         z = D_00239CE4;
     }
-    return flConvertRtoS(atan2_float_tail_adapter_candidate(x, z));
+    return flConvertRtoS(atan2_float_tail_adapter(x, z));
 }
 
 f32 sqrt_abs(f32 x);
@@ -147,7 +147,7 @@ u16 get_pitch_between_points(const f32 *a, const f32 *b) {
     if (h == 0.0f) {
         h = D_00239CE4;
     }
-    return flConvertRtoS(atan2_float_tail_adapter_candidate(d[1], h));
+    return flConvertRtoS(atan2_float_tail_adapter(d[1], h));
 }
 
 /* The effect models loaded. */
@@ -218,33 +218,33 @@ void func_00341A70(void) {
 }
 
 void clr_eft_work(void);
-void register_unique_render_callback_up_to_eight(void (*fn)(void));
-void clear_ui_render_state_and_register_callback_candidate(void);
+void register_unique_render_callback_up(void (*fn)(void));
+void clear_ui_render_state_and_register(void);
 void draw_message_screen(void);
 
-void initialize_render_state_if_flag_clear_candidate(void);
+void initialize_render_state_if_flag_clear(void);
 void drain_ordering_table_callback_work(void);
-void draw_gated_ui_overlay_blocks_candidate(void);
+void draw_gated_ui_overlay_blocks(void);
 
 /* The per-frame work while a message is up (installed by func_00341B20/func_00341B50). */
 void draw_message_screen(void) {
-    initialize_render_state_if_flag_clear_candidate();
+    initialize_render_state_if_flag_clear();
     drain_ordering_table_callback_work();
-    draw_gated_ui_overlay_blocks_candidate();
+    draw_gated_ui_overlay_blocks();
 }
 
 /* Starts the message screen: clears the effects and installs draw_message_screen as its per-frame render callback. */
 void func_00341B20(void) {
     clr_eft_work();
-    register_unique_render_callback_up_to_eight(draw_message_screen);
-    clear_ui_render_state_and_register_callback_candidate();
+    register_unique_render_callback_up(draw_message_screen);
+    clear_ui_render_state_and_register();
 }
 
 /* The same, when a message comes up (compiles to the same code as func_00341B20). */
 void func_00341B50(void) {
     clr_eft_work();
-    register_unique_render_callback_up_to_eight(draw_message_screen);
-    clear_ui_render_state_and_register_callback_candidate();
+    register_unique_render_callback_up(draw_message_screen);
+    clear_ui_render_state_and_register();
 }
 
 void flvecCopy(f32 *dst, const f32 *src);
@@ -261,7 +261,7 @@ void func_00340FC0(f32 s, const f32 *dir, const f32 *p, f32 *out) {
     out[2] = p[2] + d[2] * s;
 }
 
-f32 cosine_vu0_tail_adapter_candidate(f32 x);
+f32 cosine_vu0_tail_adapter(f32 x);
 extern f32 D_00239CD4;          /* 2 pi / 65536 */
 
 f32 func_00191B60(f32 x);
@@ -273,7 +273,7 @@ f32 func_003400C0(u16 a) {
 
 /* The cosine of a 16-bit angle. */
 f32 func_00340100(u16 a) {
-    return cosine_vu0_tail_adapter_candidate(D_00239CD4 * (u32)a);
+    return cosine_vu0_tail_adapter(D_00239CD4 * (u32)a);
 }
 
 /* The point on the line through a and b nearest p. */
@@ -796,7 +796,7 @@ u16 get_matrix_yaw(const f32 *m) {
     flvecNormalize(axis);
     one = 1.0f;
     c = one * flvecInnerProduct(out, axis);
-    return flConvertRtoS(atan2_float_tail_adapter_candidate(sqrt_abs(one - c * c), c));
+    return flConvertRtoS(atan2_float_tail_adapter(sqrt_abs(one - c * c), c));
 }
 
 /* Passes on to func_001CF5A0, which sets render state 4 from D_00320A34. */

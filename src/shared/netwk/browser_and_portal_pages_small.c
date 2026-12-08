@@ -311,8 +311,8 @@ s32 func_0058E1D0(void);
 void func_0058D720(s32);
 void func_0058D730(void);
 extern s32 D_0068C61C[];
-void func_001A8B70(void);
-void func_001A8B40(void);
+void load_overlay_5_and_record(void);
+void load_overlay_4_and_record(void);
 
 s32 func_005897F0(s32 mode) {
     s32 done = 0;
@@ -323,13 +323,13 @@ s32 func_005897F0(s32 mode) {
             func_0058D720(0);
             func_0058D730();
             D_0068C61C[0] = 0;
-            func_001A8B70();
+            load_overlay_5_and_record();
             break;
         case 1:
             func_0058D720(0);
             func_0058D730();
             D_0068C61C[0] = 0;
-            func_001A8B40();
+            load_overlay_4_and_record();
             break;
         case 2:
             break;

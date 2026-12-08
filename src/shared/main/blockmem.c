@@ -41,6 +41,7 @@ extern BlockMem sysmemmgr;
 extern MemBlock D_00282290[0x1000];
 void flInitPhaseStarted(void);
 
+/* Sets up a block allocator over a memory range with a table of block records. */
 // src: MH1 0x0018D940
 void plmemInit(BlockMem *mem, MemBlock *blocks, s32 count, u32 base, u32 size, s32 align, s32 upwards) {
     mem->count = count;
@@ -60,6 +61,7 @@ void plmemInit(BlockMem *mem, MemBlock *blocks, s32 count, u32 base, u32 size, s
     fill_signed_count_bytes_with_low_byte(blocks, 0, count * 16);
 }
 
+/* Reserves a block of the given size at the allocator's default alignment and returns its handle. */
 // src: MH1 0x0018D9C0
 s32 plmemRegister(BlockMem *mem, u32 size) {
     return plmemRegisterAlign(mem, size, mem->align);
@@ -83,6 +85,7 @@ u32 plmemTemporaryUse(BlockMem *mem, u32 size) {
     return mem->base - mem->size;
 }
 
+/* Returns the address of the block with the given handle, or 0 when the handle is invalid. */
 // src: MH1 0x0018DF10
 u32 plmemRetrieve(BlockMem *mem, s32 handle) {
     s32 i = handle - 1;
@@ -92,6 +95,7 @@ u32 plmemRetrieve(BlockMem *mem, s32 handle) {
     return mem->blocks[i].addr;
 }
 
+/* Frees the block with the given handle; returns 0 when the handle is invalid or the block is not in use. */
 // src: MH1 0x0018DF50
 s32 plmemRelease(BlockMem *mem, s32 handle) {
     u32 size;
@@ -110,6 +114,7 @@ s32 plmemRelease(BlockMem *mem, s32 handle) {
     return 1;
 }
 
+/* Returns the bytes still free in the allocator, counting up or down depending on its direction. */
 // src: MH1 0x0018E1B0
 u32 plmemGetFreeSpace(BlockMem *mem) {
     if (mem->upwards) {
@@ -118,6 +123,7 @@ u32 plmemGetFreeSpace(BlockMem *mem) {
     return mem->cur - (mem->base - mem->size) - mem->reserved;
 }
 
+/* Returns the index of the first unused block record, cleared, or the no-block value when all are in use. */
 s32 Heap_NewRecord(BlockMem *mem) {
     s32 i;
 
@@ -130,6 +136,7 @@ s32 Heap_NewRecord(BlockMem *mem) {
     return NO_BLOCK;
 }
 
+/* Clears size bytes of memory starting at dst. */
 // src: MH1 0x0018E430
 void flpad_ram_clear(u32 *dst, s32 size) {
     s32 i;
@@ -147,30 +154,37 @@ void flpad_ram_clear(u32 *dst, s32 size) {
     }
 }
 
+/* Sets up the system allocator over a memory range, with 0x1000 block records. */
 void mflInit(u32 base, u32 size, s32 align) {
     plmemInit(&sysmemmgr, D_00282290, 0x1000, base, size, align, 1);
 }
 
+/* Takes a block of the given size from the system heap and returns its handle. */
 s32 mflRegisterS(u32 size) {
     return Heap_Alloc(&sysmemmgr, size);
 }
 
+/* Reserves a block of the given size in the system allocator and returns its handle. */
 s32 mflRegister(u32 size) {
     return plmemRegister(&sysmemmgr, size);
 }
 
+/* Takes temporary memory from the system allocator. */
 u32 mflTemporaryUse(u32 size) {
     return plmemTemporaryUse(&sysmemmgr, size);
 }
 
+/* Returns the address of a block in the system allocator. */
 u32 mflRetrieve(s32 handle) {
     return plmemRetrieve(&sysmemmgr, handle);
 }
 
+/* Frees a block of the system allocator. */
 s32 mflRelease(s32 handle) {
     return plmemRelease(&sysmemmgr, handle);
 }
 
+/* Compacts the system allocator and returns its free space. */
 u32 mflCompact(void) {
     return Heap_Compact(&sysmemmgr);
 }

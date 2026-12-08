@@ -55,18 +55,18 @@ void construct_actor_attached_type32_effect_unless_definition_excludes_candidate
 void func_00679370(Thing *t, s32 motion, s8 mode);
 void func_00678E60(Thing *t, s32 motion, s8 mode);
 void create_three_model_works(Thing *t, s32 n);
-void choose_actor_category_six_control_from_indexed_runtime_bit_candidate(Thing *t);
+void choose_actor_category_six_control(Thing *t);
 void *memset(void *p, s32 c, u32 n);
 void func_00679280(Thing *t, s32 motion, s8 mode, f32 frame);
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 void activate_actor_animation_track_banks(Thing *t);
-void animate_random_start_flag_wait_then_step_back_and_hide(Thing *t);
+void animate_random_start_flag_wait(Thing *t);
 void clear_actor_c2b_and_publish_position_dependent_action_record_candidate(Thing *t, s32 a);
 void save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(Thing *t, s32 act, s32 step);
 s32 is_session_submode_1_or_2(void);
 
 /* An enemy's request (2, 7) for this frame, unless 0x54A bit 2 says not. */
-void enqueue_work_pointer_with_tags2_7_when_54a_bit4_clear_candidate(Thing *t) {
+void enqueue_work_pointer_with_tags2_7(Thing *t) {
     if (!(t->unk54A & 4)) {
         append_work_pointer_and_halfword_tags_to_bounded32_queue_candidate(t, 2, 7);
         return;
@@ -104,7 +104,7 @@ void func_00664570(Thing *t) {
 }
 
 /* Counts unkC2E down on every other frame, to 0. */
-void decrement_actor_c2e_timer_when_global_tick_bit_is_set_candidate(Thing *t) {
+void decrement_actor_c2e_timer(Thing *t) {
     if (t->unkC2E != 0 && (D_0048BF60.unk18 & 1)) {
         t->unkC2E--;
         if (t->unkC2E <= 0) {
@@ -115,7 +115,7 @@ void decrement_actor_c2e_timer_when_global_tick_bit_is_set_candidate(Thing *t) {
 
 /* One enemy's frame: keeps the position, runs the bookkeeping, the handler of its action
    (D_006E49E0) and the movement, and sends it to action 5 step 0x11 when its set's room isn't ours. */
-void tick_actor_696300_pose_contact_state_motion_and_room_exit_pipeline(Thing *t) {
+void tick_actor_696300_pose_contact_state(Thing *t) {
     f32 p[3];
     u8 kind;
 
@@ -127,7 +127,7 @@ void tick_actor_696300_pose_contact_state_motion_and_room_exit_pipeline(Thing *t
     t->unk32 = 0;
     t->unkC36 = 0;
     Thing_UpdateTargetRelation(t, t->target);
-    decrement_actor_c2e_timer_when_global_tick_bit_is_set_candidate(t);
+    decrement_actor_c2e_timer(t);
     if (t->parts[0x13F - 0xF4] != 0 && func_00678750(t, 0) != 0) {
         func_006782F0(t);
         if (t->unkB9C == 0) {
@@ -166,7 +166,7 @@ void tick_actor_696300_pose_contact_state_motion_and_room_exit_pipeline(Thing *t
     if (t->unkC82 == 0) {
         build_rotated_actor_displacement_candidate_0062CA30(t);
     }
-    enqueue_work_pointer_with_tags2_7_when_54a_bit4_clear_candidate(t);
+    enqueue_work_pointer_with_tags2_7(t);
     func_00577870(t, D_006E4C78, t->unkD1C);
     Enemy_ApplyPushes(t);
     conditionally_encode_actor_action_and_flush_changed_record_candidate(t, t->unkC36);
@@ -370,7 +370,7 @@ void func_00664600(Thing *t) {
         }
         t->unkBA3 = 0;
         if (t->unk4 == 6) {
-            choose_actor_category_six_control_from_indexed_runtime_bit_candidate(t);
+            choose_actor_category_six_control(t);
             return;
         }
         if (t->unk4 == 9) {
@@ -393,7 +393,7 @@ done:
 }
 
 /* State 5 of D_006E49E0's kind: by its step (D_006E4B60), then flags 0x100. */
-void dispatch_primary_five_secondary_state_then_set_c94_flag_100(Thing *t) {
+void dispatch_primary_five_secondary_state(Thing *t) {
     D_006E4B60[t->act[1]](t);
     t->unkC94 |= 0x100;
 }
@@ -402,7 +402,7 @@ void dispatch_primary_five_secondary_state_then_set_c94_flag_100(Thing *t) {
    (motion 0x58 from a random frame) until the flag is set, then starts motion 0x25 or 0x10 (or,
    in step 2, walks out of view); with the flag already set it stays hidden. */
 #ifdef NON_MATCHING   /* the event flag tests (the original masks the flag number first) */
-void animate_random_start_flag_wait_then_step_back_and_hide(Thing *t) {
+void animate_random_start_flag_wait(Thing *t) {
     Vec3f d;
 
     t->unk54A = 5;
@@ -456,7 +456,7 @@ void animate_random_start_flag_wait_then_step_back_and_hide(Thing *t) {
 
 /* An enemy held in motion 0x38 until its set's 0x2E: then, after its set's 0x41 seconds, it
    goes to action 4 step 5. */
-void hold_motion_38_until_roster_trigger_then_delay_state_four_five(Thing *t) {
+void hold_motion_38_until_roster_trigger(Thing *t) {
     t->unk54A = 5;
     t->unkBA5 = 1;
     t->unk32 = 0xFF;
@@ -485,7 +485,7 @@ void hold_motion_38_until_roster_trigger_then_delay_state_four_five(Thing *t) {
     }
 }
 
-/* Like hold_motion_38_until_roster_trigger_then_delay_state_four_five, idling in motion 0x61 (from a random frame), then to action 4 step 4. */
+/* Like hold_motion_38_until_roster_trigger, idling in motion 0x61 (from a random frame), then to action 4 step 4. */
 void func_00670410(Thing *t) {
     t->unk54A = 5;
     t->unkBA5 = 1;

@@ -46,7 +46,7 @@ void func_005D9490(ActorD *a);
 void func_005D95D0(ActorD *a);
 void func_005D9440(ActorD *a);
 void func_005D9860(ActorD *a, s32 x, s32 y);
-s32 is_locally_controlled_actor_candidate(ActorD *a);
+s32 is_locally_controlled_actor(ActorD *a);
 void switch_actor_motion_with_state_dependent_blend_or_tick_existing_candidate(ActorD *a, s32 motion, f32 start);
 s16 Thing_GetPlayerBackAngle(ActorD *a, s32 kind);
 void select_health_and_runtime_slot_flag_terminal_transition_candidate(ActorD *a);
@@ -64,12 +64,12 @@ void func_005E90D0(ActorD *a, s32 x, s32 y);
 void PlayerFlag_Put(s32 id, s32 on, u8 player);
 void clear_and_seed_actor_state_countdowns_then_choose_action_variant_candidate(ActorD *a);
 void func_1AEDF0(void);
-void func_1AEC20(void);
+void release_room_resources(void);
 void func_1B7A10(void);
 void flPS2VramFullClear(void);
-void clear_float_overlay_state_and_status_candidate(void);
-void cancel_profile_fade_and_clear_fullscreen_fade_candidate(void);
-void start_letterbox_alpha_ramp_with_selected_direction_candidate(s32 a, s32 b);
+void clear_float_overlay_state_and_status(void);
+void cancel_profile_fade_clear_fullscreen(void);
+void start_letterbox_alpha_ramp(s32 a, s32 b);
 void func_005CE9A0(void);
 void func_005CE8C0(void);
 void clr_shell_work(void);
@@ -79,15 +79,15 @@ void clr_item_work(void);
    ones, and the video memory. */
 void f2_func_005CE900(void) {
     func_1AEDF0();
-    clear_float_overlay_state_and_status_candidate();
-    cancel_profile_fade_and_clear_fullscreen_fade_candidate();
-    initialize_cutscene_keyed_fullscreen_color_and_clear_track_pointer_candidate(0);
-    start_letterbox_alpha_ramp_with_selected_direction_candidate(1, 1);
+    clear_float_overlay_state_and_status();
+    cancel_profile_fade_clear_fullscreen();
+    init_cutscene_fullscreen_color(0);
+    start_letterbox_alpha_ramp(1, 1);
     func_005CE9A0();
     D_00306590.unkB = 0;
     if (D_00306590.online == 1) {
         func_005CE8C0();
-        func_1AEC20();
+        release_room_resources();
         func_1B7A10();
     } else {
         clr_shell_work();
@@ -437,7 +437,7 @@ void func_006173E0(ActorD *a) {
         a->unk115 |= 1;
         a->unk544 &= ~1;
         a->unkBA8 = 0;
-        if (is_locally_controlled_actor_candidate(a) == 1) {
+        if (is_locally_controlled_actor(a) == 1) {
             a->unkFBA = 0;
             a->unkFB8 = 0;
         }

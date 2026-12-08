@@ -32,7 +32,7 @@ s32 func_005CCA80(TalkCond *c, DrawObjFull *me);
 s32 func_005CCC30(TalkCond *c, DrawObjFull *me);
 void func_005E1D20(DrawObjFull *o);
 void func_0062B5F0(DrawObjFull *o);
-s32 route_actor_phase2_3_request_release_to_phase5_or_action2f_candidate_00605050(DrawObjFull *o);
+s32 route_actor_phase2_3_request_release(DrawObjFull *o);
 s32 func_00605260(DrawObjFull *o);
 
 s32 func_005CCA80(TalkCond *c, DrawObjFull *me) {
@@ -47,8 +47,8 @@ s32 func_005CCA80(TalkCond *c, DrawObjFull *me) {
     found = 0;
     for (i = 0; i < 8; i++, p++) {
         if ((p->active & p->visible) && p != me && me->unk1E2 == p->unk1E2) {
-            dx = FIELD(p, f32, 0x38) - FIELD(me, f32, 0x38);
-            dz = FIELD(p, f32, 0x40) - FIELD(me, f32, 0x40);
+            dx = p->unk38[0] - me->unk38[0];
+            dz = p->unk38[2] - me->unk38[2];
             d = func_00341860(dx * dx + dz * dz);
             switch (c->not) {
             case 0:
@@ -102,8 +102,8 @@ s32 func_005CCC30(TalkCond *c, DrawObjFull *me) {
     found = 0;
     for (i = 0; i < 8; i++, p++) {
         if ((p->active & p->visible) && p != me && me->unk1E2 == p->unk1E2) {
-            dx = FIELD(p, f32, 0x38) - FIELD(me, f32, 0x38);
-            dz = FIELD(p, f32, 0x40) - FIELD(me, f32, 0x40);
+            dx = p->unk38[0] - me->unk38[0];
+            dz = p->unk38[2] - me->unk38[2];
             d = func_00341860(dx * dx + dz * dz);
             switch (c->not) {
             case 0:
@@ -223,7 +223,8 @@ void func_0062B5F0(DrawObjFull *o) {
     }
 }
 
-s32 route_actor_phase2_3_request_release_to_phase5_or_action2f_candidate_00605050(DrawObjFull *o) {
+/* Lets the actor leave a held action when the control is released: moves it on, or sends its state to the others. */
+s32 route_actor_phase2_3_request_release(DrawObjFull *o) {
     u32 f;
 
     if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
@@ -251,6 +252,7 @@ s32 route_actor_phase2_3_request_release_to_phase5_or_action2f_candidate_0060505
     return 0;
 }
 
+/* Lets the actor leave a held action when the control is released: moves it on, or sends its state to the others. */
 s32 func_00605260(DrawObjFull *o) {
     u32 f;
 

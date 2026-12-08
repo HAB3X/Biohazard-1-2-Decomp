@@ -7,6 +7,7 @@ extern u8 InetSys[0x40];
 
 int InetDisconnectAll();
 
+/* Runs one step of the connection routine. */
 // src: MH1 0x002399A0
 int prot_02(s8 *a, s8 *b, s8 *c, s16 *d, s16 *e, s16 *f, s16 *g, s8 *h) {
     InetSys[0xD] = (InetSys[0xD] < InetSys[0xC]) ? InetSys[0xD] + 1 : InetSys[0xC];

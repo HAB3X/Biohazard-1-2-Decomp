@@ -3,6 +3,7 @@
 
 s32 f2_func_00688010(void *arg0);
 
+/* Tells whether the actor's slot is in state 1, once its countdown is at or below zero. */
 s32 f2_func_00688010(void *arg0) {
     if (*(s16 *)((u8 *)arg0 + 0x540) > 0) {
         return 0;

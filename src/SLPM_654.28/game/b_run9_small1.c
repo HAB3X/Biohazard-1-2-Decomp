@@ -117,7 +117,7 @@ void func_00668200(Thing *t) {
     }
     func_00678E60(t, 5, 0);
     activate_actor_animation_track_banks(t);
-    FIELD(t, u8, 0xC37) = 0;
+    t->unkC37 = 0;
 }
 
 /* Wait tick of a scene-interaction actor: runs its animation and, by the scene slot's interaction status, starts
@@ -150,6 +150,7 @@ void func_00674260(Thing *t) {
     }
 }
 
+/* Returns v. */
 static inline f32 F32Val(f32 v) {
     return v;
 }

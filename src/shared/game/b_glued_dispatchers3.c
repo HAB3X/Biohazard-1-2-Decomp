@@ -64,7 +64,8 @@ void func_006BBB60(Thing *t, s32 a, s32 b);
 #ifdef VERSION_F2
 extern void (*jtbl_006FC180[])(Thing *);
 #endif
-void mark_actor_6c_record_reaction_bit_and_dispatch_secondary_sequence_candidate(Thing *t) {
+/* Marks the actor's record and runs the handler for its current phase. */
+void mark_actor_6c_record_reaction_bit(Thing *t) {
     SlotView *v = (SlotView *)t;
 
     D_0071A075[v->slot * 0x60] |= 0x10;
@@ -75,6 +76,7 @@ void mark_actor_6c_record_reaction_bit_and_dispatch_secondary_sequence_candidate
 #endif
 }
 
+/* Plays motions 0x12 and 0x13 one after the other, then moves the actor on. */
 void func_00695D10(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -97,13 +99,15 @@ void func_00695D10(Thing *t) {
     }
 }
 
-void mark_roster_reaction_flag_and_dispatch_secondary_recovery_motions(Thing *t) {
+/* Flags the actor's slot and runs the handler for its current substate. */
+void mark_roster_reaction_flag(Thing *t) {
     SlotView *v = (SlotView *)t;
 
     D_0071A075[v->slot * 0x60] |= 0x10;
     jtbl_006E4AF0[t->act[1]](t);
 }
 
+/* Flags the actor's slot, remembers its value at 0x11C and runs the handler for its current substate. */
 void func_0068D7F0(Thing *t) {
     SlotView *v = (SlotView *)t;
 
@@ -112,14 +116,16 @@ void func_0068D7F0(Thing *t) {
     jtbl_006FB8C0[t->act[1]](t);
 }
 
-void dispatch_actor_6c_fade_secondary_with_merged_inactive_fade_handler_candidate(Thing *t) {
-    FIELD(t, u16, VER(0x54A, 0x546)) |= 4;
+/* Sets the actor's flags, clears its target and runs the handler for its current substate. */
+void dispatch_actor_6c_fade_secondary(Thing *t) {
+    t->unk54A |= 4;
     t->unk32 = 0xFF;
-    FIELD(t, s32, VER(0xC94, 0xCB0)) |= VER(1, 0x201);
+    t->unkC94 |= VER(1, 0x201);
     jtbl_006FC1B0[t->act[1]](t);
 }
 
-void save_actor_6c_state_and_dispatch_variant_default_action_candidate(Thing *t) {
+/* Saves the actor's action and substate, resets the rest and runs the handler for its variant. */
+void save_actor_6c_state(Thing *t) {
     FIELD(t, u8, VER(0xBE8, 0xBFC)) = t->act[0];
     FIELD(t, u8, VER(0xBE9, 0xBFD)) = t->act[1];
     t->act[2] = 0;
@@ -127,6 +133,7 @@ void save_actor_6c_state_and_dispatch_variant_default_action_candidate(Thing *t)
     D_0023B070[t->unk4](t);
 }
 
+/* Flags the actor's slot and runs the handler for its current substate. */
 void func_006BB970(Thing *t) {
     SlotView *v = (SlotView *)t;
 
@@ -134,6 +141,7 @@ void func_006BB970(Thing *t) {
     D_0023B250[t->act[1]](t);
 }
 
+/* Flags the actor's slot, remembers its value at 0x11C and runs the handler for its current substate. */
 void func_006C3BD0(Thing *t) {
     SlotView *v = (SlotView *)t;
 
@@ -142,6 +150,7 @@ void func_006C3BD0(Thing *t) {
     jtbl_00707B20[t->act[1]](t);
 }
 
+/* Flags the actor's slot, remembers its value at 0x11C and runs the handler for its current substate. */
 void func_006D3320(Thing *t) {
     SlotView *v = (SlotView *)t;
 
@@ -150,6 +159,8 @@ void func_006D3320(Thing *t) {
     jtbl_00709270[t->act[1]](t);
 }
 
+/* Picks the actor's next mode (at random unless it came from certain states), puts it in action 1 and sets its
+   timers. */
 void func_00697430(Thing *t) {
     InitModeView *v = (InitModeView *)t;
 
@@ -168,6 +179,8 @@ void func_00697430(Thing *t) {
     v->event = 1;
 }
 
+/* Binds the actor's cached target and plays the motion its parameter names, then routes the actor on when the
+   animation ends. */
 void func_0066D890(Thing *t) {
     ReactView *v = (ReactView *)t;
 
@@ -188,6 +201,8 @@ void func_0066D890(Thing *t) {
     }
 }
 
+/* Starts motion 0xA and a flag, then moves the actor to action 4 or action 1 by a flag in its record when the
+   animation ends. */
 void func_006BB9C0(Thing *t) {
     LeaveView *v = (LeaveView *)t;
 

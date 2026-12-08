@@ -10,6 +10,7 @@ extern u8 D_0071A075[];
 extern void (*jtbl_24A3E4[2])(Thing *);
 void func_006F18C0(Thing *t);
 
+/* Flags the actor's slot and runs the handler for its current substate. */
 void func_006F18C0(Thing *t) {
     SlotView *v = (SlotView *)t;
 

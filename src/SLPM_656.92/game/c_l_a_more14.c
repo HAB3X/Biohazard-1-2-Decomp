@@ -13,9 +13,10 @@
 #include "task.h"
 
 static void func_005B9B60(Thing *t);
-static void variant_e_transition_field_reads_without_state_mutation_candidate_006979A0(Thing *t);
+static void variant_e_transition_field_reads(Thing *t);
 static void func_006F70A0(Thing *t);
 
+/* Reads the actor's phase byte when it has a target and is in action 1 (no effect on the game). */
 static void func_005B9B60(Thing *t) {
     if (FIELD(t, s32, 0x24) != 0) {
         if (t->act[0] == 1) {
@@ -24,7 +25,8 @@ static void func_005B9B60(Thing *t) {
     }
 }
 
-static void variant_e_transition_field_reads_without_state_mutation_candidate_006979A0(Thing *t) {
+/* Reads the actor's phase byte when it has a target and is in action 1 (no effect on the game). */
+static void variant_e_transition_field_reads(Thing *t) {
     if (FIELD(t, s32, 0x24) != 0) {
         if (t->act[0] == 1) {
             *(volatile u8 *)&t->act[2];
@@ -32,6 +34,7 @@ static void variant_e_transition_field_reads_without_state_mutation_candidate_00
     }
 }
 
+/* Reads the actor's phase byte when it has a target and is in action 1 (no effect on the game). */
 static void func_006F70A0(Thing *t) {
     if (FIELD(t, s32, 0x24) != 0) {
         if (t->act[0] == 1) {

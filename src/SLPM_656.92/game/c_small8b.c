@@ -60,7 +60,7 @@ void func_005B0640(Thing *o, s32 bone, f32 scale) {
     }
 }
 
-void request_scenario_remapped_bank_two_sound_with_optional_position_candidate(f32 *pos, s32 id);
+void request_bank2_sound_remapped(f32 *pos, s32 id);
 void clear_pose_work_active_and_render_flags_then_return_pool_record(void *w);
 u16 func_001ADEF0(s32 a);
 
@@ -90,7 +90,7 @@ void func_005541A0(SoundFx *fx) {
     }
     if (fx->trigger != 0) {
         fx->trigger = 0;
-        request_scenario_remapped_bank_two_sound_with_optional_position_candidate(fx->pos, (func_001ADEF0(1) & 1) + 0x88);
+        request_bank2_sound_remapped(fx->pos, (func_001ADEF0(1) & 1) + 0x88);
     }
     if (fx->trigger != 0 || --fx->timer <= 0) {
         fx->flags |= 1;
@@ -241,7 +241,7 @@ void func_005A3A60(PoseView *o) {
 }
 
 extern u8 D_006DE480[];
-void count_down_effect_callback_delay_then_install_and_run_standard_sampler(Obj250L *e);
+void count_down_effect_callback_delay(Obj250L *e);
 
 /* Starts child effect id (mask from D_006DE480) at ofs from matrix m, or at the origin; with a life it counts down
    before running its sampler. */
@@ -253,7 +253,7 @@ void func_005B2910(s32 id, Mat44 *m, f32 *ofs, s16 life) {
         ofs = zero;
     }
     fx = create_child_render_work_and_optional_parent_matrix_candidate(m, ofs, D_006DE480[id], id, 0, 0x1A193,
-        life != 0 ? (void *)count_down_effect_callback_delay_then_install_and_run_standard_sampler : (void *)update_effect_with_random_yaw);
+        life != 0 ? (void *)count_down_effect_callback_delay : (void *)update_effect_with_random_yaw);
     if (fx != NULL) {
         fx->unkC = life;
     }

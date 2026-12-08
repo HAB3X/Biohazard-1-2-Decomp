@@ -24,11 +24,11 @@ extern SubpageView D_00720BE0;
 extern u8 D_00723FA0[];
 extern u8 D_0023BF7C;
 extern s32 D_0048FFFC[];
-void append_consecutive_item_icon_uploads_and_sprites_candidate(s32 id, s32 b, s32 n, s32 x, s32 y, s32 mode);
+void append_consecutive_item_icon_uploads(s32 id, s32 b, s32 n, s32 x, s32 y, s32 mode);
 void func_006B42E0(s32 id, s32 b, s32 n, s32 x, s32 y, s32 mode);
 void advance_actor_6d6de0_scenario_sequence_clear_substates(ActorF2 *a, s32 flags);
 void reset_ui_state_for_previous_subpage(void);
-void request_bank_zero_sound_event_two_candidate(void);
+void request_bank_zero_sound_event_two(void);
 f32 func_00341860(f32 x);
 
 /* Hides the actor and presets its counter at 0x546 and its byte at 0x32. */
@@ -81,7 +81,7 @@ void func_006CCC80(ActorF2 *a) {
 }
 
 /* For an entry in use whose record names an icon (its byte 1 is not 0xFF): draws that icon with
-   append_consecutive_item_icon_uploads_and_sprites_candidate, or with func_006B42E0 when the entry's byte 0x4D is set. */
+   append_consecutive_item_icon_uploads, or with func_006B42E0 when the entry's byte 0x4D is set. */
 void func_006B4400(s32 unused, s32 x, s32 y, IconEntry *e, s32 unused2, s32 mode) {
     u8 *d;
     s32 id;
@@ -96,7 +96,7 @@ void func_006B4400(s32 unused, s32 x, s32 y, IconEntry *e, s32 unused2, s32 mode
                 b = d[0];
                 n = d[2];
                 if (e->alternate == 0) {
-                    append_consecutive_item_icon_uploads_and_sprites_candidate(id, b, n + 1, x, y, mode);
+                    append_consecutive_item_icon_uploads(id, b, n + 1, x, y, mode);
                 } else {
                     func_006B42E0(id, b, n + 1, x, y, mode);
                 }
@@ -124,7 +124,7 @@ void tick_actor_6d6de0_scenario16_wait_for_flag_candidate(ActorF2 *a) {
 }
 
 /* Stores the launch speed and the gravity step and sets the frame count of the arc: (v + sqrt(v*v + 2*g*h)) / g, at least 1. */
-void derive_actor_6d_ballistic_timer_from_height_and_velocity_candidate_006A15A0(ActorF2 *a, f32 h, f32 v) {
+void derive_actor_6d_ballistic_timer(ActorF2 *a, f32 h, f32 v) {
     f32 g;
 
     g = (f32)(u32)D_0023BF7C;
@@ -137,7 +137,7 @@ void derive_actor_6d_ballistic_timer_from_height_and_velocity_candidate_006A15A0
 }
 
 /* Steps the current sub-page forward (input 1) or back (input 2) with wrap-around over 0..2. */
-void cycle_ui_subpage_candidate(void) {
+void cycle_ui_subpage(void) {
     SubpageView *v = &D_00720BE0;
 
     switch (D_00723FA0[0]) {
@@ -151,7 +151,7 @@ void cycle_ui_subpage_candidate(void) {
             v->cur++;
         }
         reset_ui_state_for_previous_subpage();
-        request_bank_zero_sound_event_two_candidate();
+        request_bank_zero_sound_event_two();
         break;
     case 2:
         v->prev = v->cur;
@@ -161,7 +161,7 @@ void cycle_ui_subpage_candidate(void) {
             v->cur--;
         }
         reset_ui_state_for_previous_subpage();
-        request_bank_zero_sound_event_two_candidate();
+        request_bank_zero_sound_event_two();
         break;
     }
     v->unk33C0 = 0;

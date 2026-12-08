@@ -72,20 +72,20 @@ void flSetMotionEx(void *anim, s32 id, u16 layer);
 void func_00192BD0(void *anim, f32 frame, u16 layer); /* frame before layer: the order the original's call sites evaluate them in */
 void copy_track_specific_model_node_transforms_to_secondary_bank_candidate(DrawObjFull *o, u16 layer);
 void consume_model_root_translation_delta(DrawObjFull *o, ObjAnim *a);
-u8 blend_actor_animation_track_and_root_motion_candidate_0055C190(DrawObjFull *o, u16 layer);
+u8 blend_actor_animation_track(DrawObjFull *o, u16 layer);
 void *memset(void *p, s32 c, u32 n);
 s32 configure_actor_animation_track_candidate(DrawObjFull *o, MotionSet *ms, s32 motion, u16 layer, f32 start, f32 blend);
 void flBlendMotionEx(void *anim, void *other, u16 layer, f32 w, f32 inv);
 void dispatch_actor_two_motion_banks_audio_and_effect_frame_schedules_candidate(DrawObjFull *o, f32 speed);
-void dispatch_alternate_actor_two_motion_bank_frame_schedules_candidate(DrawObjFull *o, f32 speed);
+void dispatch_alternate_actor_two_motion_bank(DrawObjFull *o, f32 speed);
 void emit_motion212_specific_frame_events_set_a_candidate(DrawObjFull *o, f32 speed);
-void dispatch_ce_three_motion_indexed_surface_audio_and_effect_frame_events_candidate(DrawObjFull *o, f32 speed);
-void dispatch_ce_four_motion_indexed_surface_audio_and_effect_frame_events_candidate(DrawObjFull *o, f32 speed);
-void dispatch_ce_five_motion_events_with_action_byte_selected_effect_candidate(DrawObjFull *o, f32 speed);
-void dispatch_ce_six_primary_and_secondary_motion_frame_events_candidate(DrawObjFull *o, f32 speed);
-void emit_motion212_specific_frame_events_set_b_candidate(DrawObjFull *o, f32 speed);
-void dispatch_ce_eight_motion_surface_and_kind_four_event_schedule_candidate(DrawObjFull *o, f32 speed);
-void dispatch_ce_nine_motion_indexed_surface_and_resource_frame_events_candidate(DrawObjFull *o, f32 speed);
+void dispatch_ce_three_motion_indexed_surface(DrawObjFull *o, f32 speed);
+void dispatch_ce_four_motion_indexed_surface(DrawObjFull *o, f32 speed);
+void dispatch_ce_five_motion_events(DrawObjFull *o, f32 speed);
+void dispatch_ce_six_primary(DrawObjFull *o, f32 speed);
+void emit_motion212_specific_frame_events_set(DrawObjFull *o, f32 speed);
+void dispatch_ce_eight_motion_surface(DrawObjFull *o, f32 speed);
+void dispatch_ce_nine_motion_indexed_surface(DrawObjFull *o, f32 speed);
 void dispatch_scenario_specific_motion_audio_callback_candidate(DrawObjFull *o, f32 speed);
 void dispatch_extended_actor_ce_effect_sparse_types_to_fifteen_handlers(DrawObjFull *o, f32 speed);
 void dispatch_twenty_three_active_entity_category_callbacks_candidate(DrawObjFull *o, f32 speed);
@@ -195,7 +195,7 @@ s32 configure_actor_animation_track_candidate(DrawObjFull *o, MotionSet *ms, s32
         }
         *(Vec3f *)&R(o)[3] = *(Vec3f *)&R(o)[0];
     }
-    blend_actor_animation_track_and_root_motion_candidate_0055C190(o, layer);
+    blend_actor_animation_track(o, layer);
     l->unk4 = flGetMotionSetTime(id);
     l->unkC = flGetMotionSetLoopInfo(id, &l->unk8);
     if (l->unk8 < 0.0f) {
@@ -224,7 +224,7 @@ void blend_actor_primary_and_secondary_channel_nodes_candidate(DrawObjFull *o, u
 /* Advances layer's blend: mixes the motion in (and, on layer 0, the root position). Returns the
    blend frames left (0 when not blending). */
 #ifdef NON_MATCHING   /* where the layer pointer is formed; the else branch's multiply order */
-u8 blend_actor_animation_track_and_root_motion_candidate_0055C190(DrawObjFull *o, u16 layer) {
+u8 blend_actor_animation_track(DrawObjFull *o, u16 layer) {
     ObjLayer *l;
     void **m;
     f32 w;
@@ -310,7 +310,7 @@ void or_primary_animation_track_flags_82(DrawObjFull *o) {
 }
 
 /* A character's own step for its current motion's set (another character's: dispatch_extended_actor_ce_effect_sparse_types_to_fifteen_handlers). */
-void dispatch_actor_ce_effect_by_normal_eleven_types_or_ff_extended_family(DrawObjFull *o, f32 speed) {
+void dispatch_actor_ce_effect(DrawObjFull *o, f32 speed) {
     switch (o->unkCE0) {
     case 0:
         break;
@@ -323,31 +323,31 @@ void dispatch_actor_ce_effect_by_normal_eleven_types_or_ff_extended_family(DrawO
         dispatch_actor_two_motion_banks_audio_and_effect_frame_schedules_candidate(o, speed);
         break;
     case 1:
-        dispatch_alternate_actor_two_motion_bank_frame_schedules_candidate(o, speed);
+        dispatch_alternate_actor_two_motion_bank(o, speed);
         break;
     case 2:
         emit_motion212_specific_frame_events_set_a_candidate(o, speed);
         break;
     case 3:
-        dispatch_ce_three_motion_indexed_surface_audio_and_effect_frame_events_candidate(o, speed);
+        dispatch_ce_three_motion_indexed_surface(o, speed);
         break;
     case 4:
-        dispatch_ce_four_motion_indexed_surface_audio_and_effect_frame_events_candidate(o, speed);
+        dispatch_ce_four_motion_indexed_surface(o, speed);
         break;
     case 5:
-        dispatch_ce_five_motion_events_with_action_byte_selected_effect_candidate(o, speed);
+        dispatch_ce_five_motion_events(o, speed);
         break;
     case 6:
-        dispatch_ce_six_primary_and_secondary_motion_frame_events_candidate(o, speed);
+        dispatch_ce_six_primary(o, speed);
         break;
     case 7:
-        emit_motion212_specific_frame_events_set_b_candidate(o, speed);
+        emit_motion212_specific_frame_events_set(o, speed);
         break;
     case 8:
-        dispatch_ce_eight_motion_surface_and_kind_four_event_schedule_candidate(o, speed);
+        dispatch_ce_eight_motion_surface(o, speed);
         break;
     case 9:
-        dispatch_ce_nine_motion_indexed_surface_and_resource_frame_events_candidate(o, speed);
+        dispatch_ce_nine_motion_indexed_surface(o, speed);
         break;
     case 10:
         dispatch_scenario_specific_motion_audio_callback_candidate(o, speed);
@@ -358,7 +358,7 @@ void dispatch_actor_ce_effect_by_normal_eleven_types_or_ff_extended_family(DrawO
 /* Before the motions advance: characters' and things' own step. */
 void dispatch_actor_category_cleanup_candidate(DrawObjFull *o, f32 speed) {
     if (o->type == 0 || o->type == 1) {
-        dispatch_actor_ce_effect_by_normal_eleven_types_or_ff_extended_family(o, speed);
+        dispatch_actor_ce_effect(o, speed);
     } else if (o->type == 2) {
         dispatch_twenty_three_active_entity_category_callbacks_candidate(o, speed);
     }
@@ -465,7 +465,7 @@ s32 advance_actor_animation_track_and_extract_motion_candidate(DrawObjFull *o, u
             (*m)->root->delta.x = 0.0f;
             (*m)->root->delta.y = 0.0f;
             (*m)->root->delta.z = 0.0f;
-            blend_actor_animation_track_and_root_motion_candidate_0055C190(o, layer);
+            blend_actor_animation_track(o, layer);
             return r;
         }
         R(o)[9] = 0.0f;
@@ -476,7 +476,7 @@ s32 advance_actor_animation_track_and_extract_motion_candidate(DrawObjFull *o, u
     if (layer == 0) {
         consume_model_root_translation_delta(o, *m);
     }
-    blend_actor_animation_track_and_root_motion_candidate_0055C190(o, layer);
+    blend_actor_animation_track(o, layer);
     return r;
 }
 
@@ -500,7 +500,7 @@ s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed) {
     }
     if (o->type == 0) {
         if (o->unkCE3 != 0) {
-            o->unkCE2 = (FIELD(o, f32, 0x1E4) >= (f32)(u32)o->unkCE3) ? 0x80 : 0;
+            o->unkCE2 = (o->unk1E4 >= (f32)(u32)o->unkCE3) ? 0x80 : 0;
             if (o->kind == D_0048BF60.unk1D) {
                 o->unkCE2 |= (u8)((FIELD(o, s32, VER(0xF80, 0xF90)) & 0xF3F) ? 0x40 : 0);
             }
@@ -581,7 +581,7 @@ s32 animation_event_crosses_frame_candidate_00543460(DrawObjFull *o, u8 layer, f
     return 0;
 }
 
-void dispatch_ce_three_motion_indexed_surface_audio_and_effect_frame_events_candidate(DrawObjFull *o, f32 speed) {
+void dispatch_ce_three_motion_indexed_surface(DrawObjFull *o, f32 speed) {
     switch (o->unk212) {
     case 0x65:
         MotEvent_Footstep(0x22, o, 0, speed);
@@ -658,7 +658,7 @@ void dispatch_ce_three_motion_indexed_surface_audio_and_effect_frame_events_cand
 }
 
 /* The same for another item's motions. */
-void dispatch_ce_nine_motion_indexed_surface_and_resource_frame_events_candidate(DrawObjFull *o, f32 speed) {
+void dispatch_ce_nine_motion_indexed_surface(DrawObjFull *o, f32 speed) {
     switch (o->unk212) {
     case 0x65:
         MotEvent_Footstep(0x1A, o, 0, speed);
@@ -707,7 +707,7 @@ void dispatch_ce_nine_motion_indexed_surface_and_resource_frame_events_candidate
 
 /* Player motions' timed events (sounds and effects at frames), by the second motion (unk1F2)
    and the motion (unk212); then dispatch_additional_bank_one_motion_audio_and_effect_schedules_candidate's. */
-void dispatch_alternate_actor_two_motion_bank_frame_schedules_candidate(DrawObjFull *o, f32 speed) {
+void dispatch_alternate_actor_two_motion_bank(DrawObjFull *o, f32 speed) {
     switch (o->unk1F2) {
     case 0xA0:
         MotEvent_Footstep0(0x26, o, 0, speed);
@@ -1862,7 +1862,7 @@ void initialize_each_bank_track_and_store_motion_selector_candidate(DrawObjFull 
 
 /* A frame of o's motion with two layers at speed: both layers advance, layer 0 is mixed in by
    its blend position, and the pose is rebuilt; the result is layer 0's. */
-u8 tick_related_actor_blended_motion_and_consume_root_delta_candidate_005F2C80(DrawObjFull *o, f32 speed) {
+u8 tick_related_actor_blended_motion(DrawObjFull *o, f32 speed) {
     u8 r;
 
     dispatch_actor_category_cleanup_candidate(o, speed);
@@ -1876,7 +1876,7 @@ u8 tick_related_actor_blended_motion_and_consume_root_delta_candidate_005F2C80(D
 
 /* Starts motion set ms on anim's layer 0 at frame start and fills layer l: the start, the
    motion's length, its loop frame (not below 0) and loop flag. */
-void initialize_scalar_frame_record_bind_motion_and_cache_duration_loop_start(void *anim, ObjLayer *l, s32 ms, f32 start) {
+void initialize_scalar_frame_record_bind(void *anim, ObjLayer *l, s32 ms, f32 start) {
     l->start = start;
     flSetMotionEx(anim, ms, 0);
     func_00192BD0(anim, l->start, 0);
@@ -1887,7 +1887,7 @@ void initialize_scalar_frame_record_bind_motion_and_cache_duration_loop_start(vo
     }
 }
 
-/* The same as tick_related_actor_blended_motion_and_consume_root_delta_candidate_005F2C80. */
+/* The same as tick_related_actor_blended_motion. */
 u8 tick_related_actor_blended_motion_and_consume_root_delta_candidate_00580E50(DrawObjFull *o, f32 speed) {
     u8 r;
 

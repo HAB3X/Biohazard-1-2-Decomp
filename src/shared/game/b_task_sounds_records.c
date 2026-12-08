@@ -13,7 +13,8 @@ typedef struct {
 
 extern EntityRecord D_003614F0[];
 
-void initialize_actor_6ed9c0_record_flags_and_command_one_candidate(Thing *t) {
+/* Flags the actor's entity record, clears its counters and puts it in action 0. */
+void initialize_actor_6ed9c0_record_flags(Thing *t) {
     EntityRecord *r = &D_003614F0[FIELD(t, u8, VER(0xFB5, 0xFD1))];
 
     r->flags |= 9;

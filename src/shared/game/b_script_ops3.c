@@ -35,11 +35,11 @@ extern RoomEntity D_003614F0[];
 extern ObjectPair D_0048A010[0x80][4];
 
 s32 Npc_UnplaceModel(u32 model);
-void unregister_first_room_entity_matching_kind_and_signed_id(u8 type, s32 id);
+void unregister_first_room_entity_matching(u8 type, s32 id);
 void *resolve_scenario_callback_pointer(u8 id);
 LinkedTask *func_00543600(s32 last);
 
-s32 script_op_object_release_and_notify_candidate(u32 *args) {
+s32 script_op_object_release_and_notify(u32 *args) {
     u32 model = args[0];
     RoomEntity *e;
     s32 i;
@@ -50,7 +50,7 @@ s32 script_op_object_release_and_notify_candidate(u32 *args) {
     Npc_UnplaceModel(model);
     for (i = 0, e = D_003614F0; i < 0x40; i++, e++) {
         if (e->model == model) {
-            unregister_first_room_entity_matching_kind_and_signed_id(1, i);
+            unregister_first_room_entity_matching(1, i);
             break;
         }
     }
@@ -73,6 +73,7 @@ s32 script_op_remove_object_pairs_all_rows(u32 *args) {
     return 0;
 }
 
+/* Script command: creates a type 5 linked task with the scenario's callback for the given id; returns 0. */
 s32 script_op_create_linked_task_type_five(u32 *args) {
     void *cb;
     u8 id = args[0];

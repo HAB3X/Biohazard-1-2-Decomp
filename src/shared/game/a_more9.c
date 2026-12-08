@@ -19,7 +19,7 @@ s32 resume_substate0c_phase_one_from_f80_bit1(DrawObjFull *o);
 s32 resume_substate09_phase_one_from_f80_bit2(DrawObjFull *o);
 void Char_SaveStart(DrawObjFull *o);
 
-s32 actor_action_one_primary_state0c_priorities(DrawObjFull *o) {
+s32 actor_action_one_primary_state0c(DrawObjFull *o) {
     if (o->type == 0 && enter_substate_b7_from_flag80_and_f78_bit20(o)) {
         return 1;
     }
@@ -44,7 +44,7 @@ s32 actor_action_one_primary_state0c_priorities(DrawObjFull *o) {
     return 0;
 }
 
-s32 actor_action_one_primary_state09_priorities(DrawObjFull *o) {
+s32 actor_action_one_primary_state09(DrawObjFull *o) {
     if (o->type == 0 && enter_substate_b7_from_flag80_and_f78_bit20(o)) {
         return 1;
     }
@@ -72,7 +72,7 @@ s32 actor_action_one_primary_state09_priorities(DrawObjFull *o) {
     return 0;
 }
 
-s32 actor_action_one_primary_states_0d_0e_priorities(DrawObjFull *o) {
+s32 actor_action_one_primary_states_0d_0e(DrawObjFull *o) {
     if (o->type == 0 && enter_substate_b7_from_flag80_and_f78_bit20(o)) {
         return 1;
     }
@@ -100,7 +100,7 @@ s32 actor_action_one_primary_states_0d_0e_priorities(DrawObjFull *o) {
     return 0;
 }
 
-s32 actor_action_one_primary_states_0a_0b_priorities(DrawObjFull *o) {
+s32 actor_action_one_primary_states_0a_0b(DrawObjFull *o) {
     if (o->type == 0 && enter_substate_b7_from_flag80_and_f78_bit20(o)) {
         return 1;
     }
@@ -131,7 +131,7 @@ s32 actor_action_one_primary_states_0a_0b_priorities(DrawObjFull *o) {
     return 0;
 }
 
-s32 prioritize_short_control_chain_with_state5a_edge_and_bit2_release_candidate(DrawObjFull *o) {
+s32 prioritize_short_control_chain(DrawObjFull *o) {
     u32 f;
 
     if (o->type == 0 && Char_CheckObstacle(o)) {
@@ -176,7 +176,7 @@ s32 transition_directional_substate_from_f78_edge_bits_candidate(DrawObjFull *o,
 s32 gate_control_request_consumption_by_local_input_candidate(DrawObjFull *o);
 s32 transition_directional_substate_phase_one_for_flag2000(DrawObjFull *o, u8 dir);
 
-s32 preempt_actor_control_chain_or_select_secondary74_when_f80_maskc_clear_candidate(DrawObjFull *o) {
+s32 preempt_actor_control_chain(DrawObjFull *o) {
     if (o->type == 0 && actor_primary_transition_disabled_zero_stub_e950(o)) {
         return 1;
     }
@@ -195,7 +195,7 @@ s32 preempt_actor_control_chain_or_select_secondary74_when_f80_maskc_clear_candi
     if (o->type == 0 && transition_directional_substate_from_f78_edge_bits_candidate(o, 2)) {
         return 1;
     }
-    if (!(FIELD(o, u32, VER(0xF80, 0xF90)) & 0xC)) {
+    if (!(o->ctrl.cur & 0xC)) {
         o->act[0] = 1;
         o->act[1] = 0x74;
         o->act[2] = 0;
@@ -206,7 +206,7 @@ s32 preempt_actor_control_chain_or_select_secondary74_when_f80_maskc_clear_candi
     return 0;
 }
 
-s32 preempt_actor_control_chain_or_select_secondary74_or77_by_f80_bit1_candidate(DrawObjFull *o) {
+s32 preempt_actor_control_chain_or_select(DrawObjFull *o) {
     if (o->type == 0 && actor_primary_transition_disabled_zero_stub_e950(o)) {
         return 1;
     }
@@ -234,7 +234,7 @@ s32 preempt_actor_control_chain_or_select_secondary74_or77_by_f80_bit1_candidate
     if (o->type == 0 && Char_CheckTurn(o, 2)) {
         return 1;
     }
-    if (FIELD(o, u32, VER(0xF80, 0xF90)) & 1) {
+    if (o->ctrl.cur & 1) {
         o->act[0] = 1;
         o->act[1] = 0x77;
         o->act[2] = 1;
@@ -245,7 +245,7 @@ s32 preempt_actor_control_chain_or_select_secondary74_or77_by_f80_bit1_candidate
     return 0;
 }
 
-s32 prioritize_short_control_chain_then_enter_state53_on_bit2_hold_candidate(DrawObjFull *o) {
+s32 prioritize_short_control_chain_then_hold(DrawObjFull *o) {
     if (o->type == 0 && Char_CheckObstacle(o)) {
         return 1;
     }
@@ -286,7 +286,7 @@ s32 prioritize_short_control_chain_then_enter_state53_on_bit2_hold_candidate(Dra
 s32 Char_CheckRun(DrawObjFull *o, u8 set);
 s32 Char_CheckBackAway(DrawObjFull *o, u8 set);
 
-s32 prioritize_actor_controls_then_return_idle_when_f80_direction_pair_clear_candidate(DrawObjFull *o) {
+s32 prioritize_actor_controls(DrawObjFull *o) {
     if (o->type == 0 && actor_primary_transition_disabled_zero_stub_e950(o)) {
         return 1;
     }
@@ -330,7 +330,7 @@ s32 prioritize_actor_controls_then_return_idle_when_f80_direction_pair_clear_can
     return 0;
 }
 
-s32 prioritize_actor_controls_then_idle_on_f80_bit1_release_candidate(DrawObjFull *o) {
+s32 prioritize_actor_controls_then_idle(DrawObjFull *o) {
     if (o->type == 0 && actor_primary_transition_disabled_zero_stub_e950(o)) {
         return 1;
     }
@@ -374,7 +374,7 @@ s32 prioritize_actor_controls_then_idle_on_f80_bit1_release_candidate(DrawObjFul
     return 0;
 }
 
-s32 prioritize_actor_controls_then_enter_state4d_phase0_on_single_hold_candidate(DrawObjFull *o) {
+s32 prioritize_actor_controls_then_enter(DrawObjFull *o) {
     u32 f;
 
     if (o->type == 0 && actor_primary_transition_disabled_zero_stub_e950(o)) {
@@ -425,7 +425,7 @@ s32 prioritize_actor_controls_then_enter_state4d_phase0_on_single_hold_candidate
     return 0;
 }
 
-s32 prioritize_actor_controls_then_enter_state4d_phase1_on_f80_hold_candidate(DrawObjFull *o) {
+s32 prioritize_actor_controls_then_hold(DrawObjFull *o) {
     if (o->type == 0 && actor_primary_transition_disabled_zero_stub_e950(o)) {
         return 1;
     }
@@ -481,7 +481,7 @@ s32 actor_primary_transition_disabled_zero_stub_fb70(DrawObjFull *o);
 s32 actor_primary_transition_disabled_zero_stub_fb80(DrawObjFull *o);
 s32 actor_primary_transition_disabled_zero_stub_dcf0(DrawObjFull *o, u8 a);
 
-s32 prioritize_actor_controls_then_escalate_combined_hold_to_state50_candidate(DrawObjFull *o) {
+s32 prioritize_actor_controls_then_escalate(DrawObjFull *o) {
     u32 f;
 
     if (o->type == 0 && actor_primary_transition_disabled_zero_stub_e950(o)) {
@@ -541,7 +541,7 @@ s32 prioritize_actor_controls_then_escalate_combined_hold_to_state50_candidate(D
     return 0;
 }
 
-s32 actor_action_one_primary_state32_priorities(DrawObjFull *o) {
+s32 actor_action_one_primary_state32(DrawObjFull *o) {
     if (o->type == 0 && Char_CheckObstacle(o)) {
         return 1;
     }
@@ -582,14 +582,14 @@ s32 actor_action_one_primary_state32_priorities(DrawObjFull *o) {
 }
 
 extern u8 D_0048BF7E[];
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+s32 is_locally_controlled_actor(DrawObjFull *o);
 s32 actor_primary_transition_disabled_zero_stub_f680(DrawObjFull *o);
 
-s32 preempt_actor_category_zero_control_chain_or_select_secondary_de_candidate(DrawObjFull *o) {
+s32 preempt_actor_category_zero_control(DrawObjFull *o) {
     if (o->type != 0) {
         return 0;
     }
-    if (is_locally_controlled_actor_candidate(o) == 1 && D_0048BF7E[0] == o->kind + 1) {
+    if (is_locally_controlled_actor(o) == 1 && D_0048BF7E[0] == o->kind + 1) {
         return 0;
     }
     if (actor_primary_transition_disabled_zero_stub_f680(o)) {
@@ -607,7 +607,7 @@ s32 preempt_actor_category_zero_control_chain_or_select_secondary_de_candidate(D
     if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
         return 1;
     }
-    if (FIELD(o, u32, VER(0xF80, 0xF90)) & 2) {
+    if (o->ctrl.cur & 2) {
         o->act[0] = 1;
         o->act[1] = 0xDE;
         o->act[2] = 0;

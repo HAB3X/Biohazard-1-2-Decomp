@@ -19,7 +19,7 @@ extern void (*D_0074C890[])(Thing *);
 void func_00638EE0(Thing *t) {
     if ((*(s8 *)0x4912C8) == 0) {
         if ((*(u8 *)0x4912D3) % 30 == 0) {
-            if (FIELD(t, u8, 3) == (*(u8 *)0x4912BD)) {
+            if (t->kind == (*(u8 *)0x4912BD)) {
                 if (func_00638BB0(t) != 0) {
                     serialize_actor_state_message_candidate(t, 2);
                 }
@@ -55,6 +55,8 @@ void func_006D2760(Thing *t) {
     }
 }
 
+/* Runs the handler for the actor's current substate and sets a player flag unless a scene range (0x15 to 0x17) is
+   active. */
 void func_006D0E20(Thing *t) {
     D_0074C890[t->act[1]](t);
     if ((*(u16 *)0x3137BA) < 0x15 || (*(u16 *)0x3137BA) > 0x17) {

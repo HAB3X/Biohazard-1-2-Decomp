@@ -24,6 +24,8 @@ void choose_actor_6d_peer_interaction_state_from_alignment_policy_candidate(Thin
 void choose_actor_6d_random_primary_one_substate_candidate(Thing *t);
 s32 Thing_PickTarget(Thing *t, s32 range);
 
+/* While the actor has a target, plays motion 9, then chooses its next peer interaction; at frame 16 spawns an
+   effect from the model. */
 void func_0069DEA0(Thing *t) {
     Vec3 v;
     u8 step;
@@ -35,15 +37,15 @@ void func_0069DEA0(Thing *t) {
         case 0:
             t->act[2] = step + 1;
             select_actor_6d_motion_descriptor_with_exit_yaw_and_conditional_blend_candidate(t, 9, 0.0f);
-            FIELD(t, u8, 0x115) &= 0xFE;
+            t->parts[33] &= 0xFE;
             break;
         case 1:
-            row = FIELD(t, u8, VER(0xBA1, 0xBB9));
+            row = t->unkBA1;
             if (tick_actor_animation_tracks_candidate(t, D_006F4DC8[row].speed) > 0) {
                 choose_actor_6d_peer_interaction_state_from_alignment_policy_candidate(t);
-                FIELD(t, s16, 0x12) = 0x12C / D_0023BF7C;
+                t->unk12 = 0x12C / D_0023BF7C;
             }
-            if (FIELD(t, f32, 0x1E4) == 16.0f) {
+            if (t->layers[0].unk0 == 16.0f) {
                 v = D_006FD158;
                 flvecApplyMat33_2(&v.x, t->mtx);
                 func_003404F0(&v.x, &v.x, (f32 *)(FIELD(t->model, s32, 0x860) + 0x30));
@@ -54,7 +56,9 @@ void func_0069DEA0(Thing *t) {
     }
 }
 
-void advance_actor_6d_descriptor_eleven_response_and_exact_frame_effect_candidate(Thing *t) {
+/* While the actor has a target, plays motion 0xB, then chooses its next peer interaction; at frame 30 spawns an
+   effect from the model. */
+void advance_actor_6d_descriptor_eleven(Thing *t) {
     Vec3 v;
     u8 step;
     u8 row;
@@ -65,15 +69,15 @@ void advance_actor_6d_descriptor_eleven_response_and_exact_frame_effect_candidat
         case 0:
             t->act[2] = step + 1;
             select_actor_6d_motion_descriptor_with_exit_yaw_and_conditional_blend_candidate(t, 0xB, 0.0f);
-            FIELD(t, u8, 0x115) &= 0xFE;
+            t->parts[33] &= 0xFE;
             break;
         case 1:
-            row = FIELD(t, u8, VER(0xBA1, 0xBB9));
+            row = t->unkBA1;
             if (tick_actor_animation_tracks_candidate(t, D_006F4DC8[row].speed) > 0) {
                 choose_actor_6d_peer_interaction_state_from_alignment_policy_candidate(t);
-                FIELD(t, s16, 0x12) = 0x12C / D_0023BF7C;
+                t->unk12 = 0x12C / D_0023BF7C;
             }
-            if (FIELD(t, f32, 0x1E4) == 30.0f) {
+            if (t->layers[0].unk0 == 30.0f) {
                 v = D_006FD168;
                 flvecApplyMat33_2(&v.x, t->mtx);
                 func_003404F0(&v.x, &v.x, (f32 *)(FIELD(t->model, s32, 0x860) + 0x30));
@@ -84,7 +88,8 @@ void advance_actor_6d_descriptor_eleven_response_and_exact_frame_effect_candidat
     }
 }
 
-void advance_actor_6cf0c0_idle_wait_on_animation_result_two_candidate(Thing *t) {
+/* Plays the idle motion, counts down the actor's wait and reacts when a target appears. */
+void advance_actor_6cf0c0_idle_wait(Thing *t) {
     u8 step;
     s16 n;
 
@@ -111,7 +116,9 @@ void advance_actor_6cf0c0_idle_wait_on_animation_result_two_candidate(Thing *t) 
     }
 }
 
-void advance_actor_6cf0c0_random_direction_turn_wait_candidate(Thing *t) {
+/* Plays a turning motion and turns the actor a fixed step each frame, then chooses its next state when the wait
+   ends. */
+void advance_actor_6cf0c0_random_direction(Thing *t) {
     u8 step;
     s16 n;
 

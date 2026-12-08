@@ -89,15 +89,15 @@ s32 query_owner_bound_segment_against_scene_and_actor_regions_with_contact_effec
 s32 query_cached_owner_point_sweep_with_radius_against_actors_and_scene_candidate(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done);
 s32 query_owner_bound_segment_with_actor_region_margin_and_scene_effects_candidate(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done);
 s32 query_owner_bound_angular_contact_volume_with_scene_length_clipping_candidate(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done);
-void restore_packet_response_serial_and_clear_primary_related_contact_identity_pairs_candidate(Hit *h);
-void route_packed_sound_byte_through_actor_or_class_nine_child_candidate(u8 *o, u8 sound);
-s32 test_related_actor_class_specific_flag_clear_candidate(u8 *o);
-void apply_pending_route_edge_values_and_serialize_up_to_ten_updates(void);
+void restore_packet_response_serial(Hit *h);
+void route_packed_sound_byte(u8 *o, u8 sound);
+s32 test_related_actor_flag_clear(u8 *o);
+void apply_pending_route_edge_values(void);
 void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
 
 /* Once a frame. */
-#ifdef NON_MATCHING /* first draft; File 1: 205 instructions differ (original: 405), File 2: 351 instructions differ (original: 445) */
-void service_linked_contact_packets_dispatch_four_shapes_and_route_contact_events_candidate(void) {
+#ifdef NON_MATCHING /* not matching: File 1: 205 instructions differ (original: 405), File 2: 351 instructions differ (original: 445) */
+void service_linked_contact_packets_dispatch(void) {
     Hit *h = D_0023BDA0;
     Hit *next;
     u8 *o;
@@ -167,14 +167,14 @@ void service_linked_contact_packets_dispatch_four_shapes_and_route_contact_event
             continue;
         }
         if (h->result != 0) {
-            restore_packet_response_serial_and_clear_primary_related_contact_identity_pairs_candidate(h);
+            restore_packet_response_serial(h);
         }
         if (done == 0) {
             h = h->next;
             continue;
         }
         if (h->result == 1) {
-            route_packed_sound_byte_through_actor_or_class_nine_child_candidate(o, h->def2->hitSound);
+            route_packed_sound_byte(o, h->def2->hitSound);
         }
         if (r != 0) {
             if (o != NULL) {
@@ -196,14 +196,14 @@ void service_linked_contact_packets_dispatch_four_shapes_and_route_contact_event
                         break;
                     }
                 default:
-                    if (test_first_room_owner_by_session_mode_candidate(D_0048BF60.unk1D) != 0) {
+                    if (test_first_room_owner_by_session_mode(D_0048BF60.unk1D) != 0) {
                         ADD_DAMAGE(h, k, 5.0f);
                     }
                     break;
                 }
             }
-        } else if (h->result == 0 && test_related_actor_class_specific_flag_clear_candidate(o) != 0) {
-            route_packed_sound_byte_through_actor_or_class_nine_child_candidate(o, h->def2->missSound);
+        } else if (h->result == 0 && test_related_actor_flag_clear(o) != 0) {
+            route_packed_sound_byte(o, h->def2->missSound);
         }
         if (h->def2->hits < h->hits) {
             next = h->next;
@@ -214,7 +214,7 @@ void service_linked_contact_packets_dispatch_four_shapes_and_route_contact_event
         h->wait = h->def2->interval;
         h = h->next;
     }
-    apply_pending_route_edge_values_and_serialize_up_to_ten_updates();
+    apply_pending_route_edge_values();
     D_0023BE08 = 0;
 }
 #endif

@@ -10,10 +10,10 @@ extern f32 D_00249198, D_002491EC;   /* match: float literals in small data, kep
 extern u8 f2_D_005E5730[];
 extern char D_005FCFC0[];
 int sprintf(char *, const char *, ...);
-void initialize_render_state_if_flag_clear_candidate(void);
-void publish_combined_render_mode_from_two_lookup_tables(s32, s32);
+void initialize_render_state_if_flag_clear(void);
+void publish_combined_render_mode(s32, s32);
 void flSetRenderState(s32, s32);
-void tail_alias_texture_palette_residency_list_admission_candidate(s32, s32 *);
+void admit_texture_palette_residency(s32, s32 *);
 void func_00594900(u8 *, f32);
 s32 func_005898A0(void);
 void func_0058D740(s32);
@@ -25,10 +25,10 @@ void func_001BA7A0(s32);
 void empty_stub_f1a0(void);
 void Ncm_spr_TITLE_set(void);
 void Ncm_spr_set_diarog_m(void);
-void register_unique_render_callback_up_to_eight(void *);
-void unregister_first_render_callback_and_compact(void *);
-void configure_stream_channel_level_ramp_candidate(s32, s32, s32);
-void cancel_profile_fade_and_clear_fullscreen_fade_candidate(void);
+void register_unique_render_callback_up(void *);
+void unregister_render_callback(void *);
+void configure_stream_channel_level_ramp(s32, s32, s32);
+void cancel_profile_fade_clear_fullscreen(void);
 void func_005BC160(void);
 s32 func_005BC170(void);
 void func_0058DD20(s32);
@@ -37,7 +37,7 @@ s32 func_0058D530(void);
 s32 input_bit200_check_act_v2(void);
 void redraw_flags_hide_transition(s32, s32);
 void func_005C99A0(void);
-s32 load_network_card_icon_asset_and_prepare_manifest_candidate(u8 *);
+s32 load_network_card_icon_asset(u8 *);
 s32 func_005CADF0(void);
 void McActMain(void);
 extern u8 D_0035E270[];      /* the settings file in memory */
@@ -120,15 +120,15 @@ void func_005C9870(void) {
         if (D_0024B4E4->scroll1 >= 512.0f) {
             D_0024B4E4->scroll1 -= 512.0f;
         }
-        initialize_render_state_if_flag_clear_candidate();
+        initialize_render_state_if_flag_clear();
         flSetRenderState(0xD, 0);
         flSetRenderState(0x5F, 5);
         flSetRenderState(0x60, 0);
         flSetRenderState(0x63, 0);
         flSetRenderState(0x6C, 0);
-        tail_alias_texture_palette_residency_list_admission_candidate(1, &tex);
+        admit_texture_palette_residency(1, &tex);
         flSetRenderState(4, tex);
-        publish_combined_render_mode_from_two_lookup_tables(4, 5);
+        publish_combined_render_mode(4, 5);
         func_00594900(f2_D_005E5730, D_0024B4E4->scroll0);
         func_00594900(f2_D_005E5730, D_0024B4E4->scroll1);
     }
@@ -190,7 +190,7 @@ s32 func_005CA0E0(void) {
         Ncm_spr_TITLE_set();
         Ncm_spr_set_diarog_m();
         D_0024B4E4->unk6 = 0xA;
-        register_unique_render_callback_up_to_eight(func_005C99A0);
+        register_unique_render_callback_up(func_005C99A0);
         break;
     case 1:
         if (--D_0024B4E4->unk6 == 0) {
@@ -473,15 +473,15 @@ s32 f2_func_005CA910(void) {
         break;
     case 1:
         if (--D_0024B4E4->unk6 == 0) {
-            unregister_first_render_callback_and_compact(func_005C99A0);
-            configure_stream_channel_level_ramp_candidate(0, 0, 8);
+            unregister_render_callback(func_005C99A0);
+            configure_stream_channel_level_ramp(0, 0, 8);
             D_0024B4E4->unk6 = 0xA;
             D_0024B4E4->step++;
         }
         break;
     case 2:
         if (--D_0024B4E4->unk6 == 0) {
-            cancel_profile_fade_and_clear_fullscreen_fade_candidate();
+            cancel_profile_fade_clear_fullscreen();
             func_0058D730();
             if (D_0024B4E4->mode == 0x28) {
                 func_005BC160();
@@ -583,7 +583,7 @@ void func_005CAC90(s32 x) {
 }
 #pragma pop
 
-/* Steps the card write: starts load_network_card_icon_asset_and_prepare_manifest_candidate when unk168 is 0, waits for func_005CADF0; 1 while McActMain runs. */
+/* Steps the card write: starts load_network_card_icon_asset when unk168 is 0, waits for func_005CADF0; 1 while McActMain runs. */
 s32 func_005CAD30(void) {
     s8 *step = (s8 *)&D_0024B4E4->unk160;
 
@@ -597,7 +597,7 @@ s32 func_005CAD30(void) {
         default:
             return 0;
         }
-        D_0024B4E4->unk17C = load_network_card_icon_asset_and_prepare_manifest_candidate(D_0024B4E4->unk178);
+        D_0024B4E4->unk17C = load_network_card_icon_asset(D_0024B4E4->unk178);
         break;
     case 1:
         if (func_005CADF0() == 0) {

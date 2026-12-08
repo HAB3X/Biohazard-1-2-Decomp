@@ -9,4 +9,3 @@
 
 void CngNet_MSG_ReadTop(CCnNetMsg *);
 
-/* likely: CCnNetMsg_CnReadTop (high; same code as the mh1-xbox function; MH1 symbol neighbours) */

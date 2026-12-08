@@ -182,7 +182,7 @@ void construct_type1a_effect_copying_parent_matrix_candidate(DrawObjFull *o) {
     }
 }
 
-void request_scenario_remapped_bank_two_sound_with_optional_position_candidate(f32 *pos, s32 a);
+void request_bank2_sound_remapped(f32 *pos, s32 a);
 void Job_Clear(void *j);
 
 void sequence_audio35_36_after_flag2000_with_twenty_tick_gap_candidate(s8 *job) {
@@ -197,12 +197,12 @@ void sequence_audio35_36_after_flag2000_with_twenty_tick_gap_candidate(s8 *job) 
     case 1:
         job[4] = step + 1;
         job[5] = 0x14;
-        request_scenario_remapped_bank_two_sound_with_optional_position_candidate(NULL, 0x35);
+        request_bank2_sound_remapped(NULL, 0x35);
         break;
     case 2:
         if (--job[5] <= 0) {
             job[4]++;
-            request_scenario_remapped_bank_two_sound_with_optional_position_candidate(NULL, 0x36);
+            request_bank2_sound_remapped(NULL, 0x36);
         }
         break;
     case 3:
@@ -264,7 +264,7 @@ void seed_actor_action_variant_from_rng_or_cached_bearing_sign_candidate(DrawObj
 
 void spawn_actor_effect82_with_mode_selected_multiplicity_candidate(DrawObjFull *o, s32 mode);
 void func_005524F0(Thing *t, f32 *m, f32 *pos, s16 *rot, s32 a, s32 b);
-void request_spatial_actor_sound_in_bank_twelve_candidate(DrawObjFull *o, s32 a, s32 b);
+void request_spatial_actor_sound_bank12(DrawObjFull *o, s32 a, s32 b);
 
 /* match: the countdown byte is read through FIELD and written back through an integer address (one address register otherwise). */
 void tick_actor_5fa_state_dependent_effect_timer_and_emit_model_channel_candidate(DrawObjFull *o) {
@@ -294,12 +294,12 @@ void tick_actor_5fa_state_dependent_effect_timer_and_emit_model_channel_candidat
         *(s8 *)((s32)o + 0xD31) = timer;
         spawn_actor_effect82_with_mode_selected_multiplicity_candidate(o, mode);
         func_005524F0((Thing *)o, (f32 *)((u8 *)o + 0x50), (f32 *)(*(u8 **)((u8 *)o->model + 0x82C) + 0x30), (s16 *)((u8 *)o + 0x90), 5, 0);
-        request_spatial_actor_sound_in_bank_twelve_candidate(o, 8, 0);
+        request_spatial_actor_sound_bank12(o, 8, 0);
     }
 }
 
 extern DrawObjFull D_00476DD0[];
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+s32 is_locally_controlled_actor(DrawObjFull *o);
 void func_0034B7D0(s32 a, s32 b, s32 c);
 
 s32 admit_snapshot_response_mode_by_entity_class_state_and_record_flag_candidate(u8 *a, u8 *b, u8 cls) {
@@ -350,7 +350,7 @@ s32 admit_snapshot_response_mode_by_entity_class_state_and_record_flag_candidate
 void record_local_owner_resource_effect_event_candidate(ItemSlot *it, s32 mode, DrawObjFull *p) {
     s32 id;
 
-    if (is_locally_controlled_actor_candidate(&D_00476DD0[FIELD(it, u16, 0x28) - 1])) {
+    if (is_locally_controlled_actor(&D_00476DD0[FIELD(it, u16, 0x28) - 1])) {
         if (*(u16 *)((s32)it + 0x28) - 1 != p->kind) {
             func_0034B7D0(0x1F, p->unkB98, 0);
             return;
@@ -391,11 +391,11 @@ void consume_session_flag_with_one_in_sixteen_audio_response_candidate(s8 *job) 
             if (r == 1) {
                 job[4]++;
                 if (FIELD(job, s32, 0x70) == 8) {
-                    request_scenario_remapped_bank_two_sound_with_optional_position_candidate(NULL, 0x85 + ((u16)func_001ADEF0(1) & 1));
+                    request_bank2_sound_remapped(NULL, 0x85 + ((u16)func_001ADEF0(1) & 1));
                     PlayerFlag_Put(0x32, 1, FIELD(job, u8, 0x100));
                 }
                 if (*(s32 *)((s32)job + 0x70) == 0x12) {
-                    request_scenario_remapped_bank_two_sound_with_optional_position_candidate(NULL, 0x85 + ((u16)func_001ADEF0(1) & 1));
+                    request_bank2_sound_remapped(NULL, 0x85 + ((u16)func_001ADEF0(1) & 1));
                     PlayerFlag_Put(0x33, 1, FIELD(job, u8, 0x100));
                 }
             } else {
@@ -418,7 +418,7 @@ extern u8 D_0048BF7D[];
 void start_item_action_nine(s32 slot);
 s32 is_idle(void);
 void request_mode2_spk_text_with_sixty_lifetime_and_priority_one(s32 text);
-s32 request_actor_voice_stream_when_loaded_and_channel_two_admits_candidate(DrawObjFull *who, s32 a, s32 b);
+s32 request_actor_voice_stream(DrawObjFull *who, s32 a, s32 b);
 void ItemSlot_RemoveObj(u8 i);
 s32 func_005436F0(void *p);
 
@@ -437,11 +437,11 @@ void start_owned_resource_action_nine_and_request_remote_actor_voice_then_cleanu
         if (is_idle() == 1) {
             if (p->kind != 0) {
                 request_mode2_spk_text_with_sixty_lifetime_and_priority_one(0);
-                request_actor_voice_stream_when_loaded_and_channel_two_admits_candidate(p, 0, voices.v[p->unkB98]);
+                request_actor_voice_stream(p, 0, voices.v[p->unkB98]);
             }
         } else if (p->kind != D_0048BF7D[0]) {
             request_mode2_spk_text_with_sixty_lifetime_and_priority_one(0);
-            request_actor_voice_stream_when_loaded_and_channel_two_admits_candidate(p, 0, voices.v[p->unkB98]);
+            request_actor_voice_stream(p, 0, voices.v[p->unkB98]);
         }
         break;
     case 1:

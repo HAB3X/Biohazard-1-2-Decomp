@@ -72,7 +72,7 @@ void Char_AddExtraItem(DrawObjFull *p, u8 slot) {
 
 /* Tidies p's slots: unkC84 (4: those with flag 0x20000 first, no repeats, packed) and unkC88
    (from 1: flag 0x20000 first, packed; character 7: sorted into her pouches). */
-#ifdef NON_MATCHING /* first draft; 115 instructions differ (original: 285) */
+#ifdef NON_MATCHING /* not matching: 115 instructions differ (original: 285) */
 void Char_TidyItems(DrawObjFull *p) {
     u8 a[5];
     u8 b[0x21];

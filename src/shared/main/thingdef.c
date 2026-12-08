@@ -43,18 +43,21 @@ extern s32 D_00394F14[];    /* [0]: reverb depth (0: 0x300) */
 extern u8 D_00394F13[];     /* [0]: reverb delay */
 extern u8 D_00394F18[];     /* [0]: reverb feedback */
 s32 flSndSetRev(u32 core, u32 mode, s32 depth, s32 delay, s32 feedback);
-void attenuate_spatial_sound_then_request_or_change_candidate(s32 bank, s32 id, s32 unused, f32 *pos, s32 k, s32 once, s32 flag);
-s32 copy_sound_source_position_by_runtime_object_class_candidate(void *obj, f32 *pos);
+void attenuate_spatial_sound_and_request(s32 bank, s32 id, s32 unused, f32 *pos, s32 k, s32 once, s32 flag);
+s32 copy_sound_source_position(void *obj, f32 *pos);
 
-s32 test_actor_resource_record_byte_six_nonzero_candidate(Thing *t) {
+/* Tells whether byte 6 of the actor's resource definition is set. */
+s32 test_actor_resource_byte6_nonzero(Thing *t) {
     return D_00357500[t->kind].defs[t->def].unk6 != 0;
 }
 
-s8 read_actor_resource_record_signed_byte_seven_candidate(Thing *t) {
+/* Returns the variant byte of the actor's resource definition. */
+s8 read_actor_resource_signed_byte7(Thing *t) {
     return D_00357500[t->kind].defs[t->def].variant;
 }
 
-s32 initialize_four_room_sound_records_and_enqueue_room_cue_candidate(void) {
+/* Clears the four ambient sound records of the room and starts their cue. */
+s32 init_room_sound_records_and_cue(void) {
     RoomSound *s;
     RoomSoundDef *d;
     s32 depth;
@@ -92,7 +95,7 @@ s32 initialize_four_room_sound_records_and_enqueue_room_cue_candidate(void) {
 }
 
 /* Once a frame: the room's sounds. */
-void service_each_active_room_sound_record_callback_candidate(void) {
+void service_active_room_sounds(void) {
     RoomSound *s;
     s32 i;
 
@@ -103,12 +106,13 @@ void service_each_active_room_sound_record_callback_candidate(void) {
     }
 }
 
-void clear_one_room_sound_work_record_candidate(void *p) {
+/* Clears one 0x3C-byte room sound work record. */
+void clear_one_room_sound_work_record(void *p) {
     memset(p, 0, 0x3C);
 }
 
 /* Leaving the room: the sounds that don't loop play their end, then all are cleared. */
-void request_room_sound_final_variants_then_clear_work_pool_candidate(void) {
+void request_room_sound_variants_clear_pool(void) {
     f32 pos[4];
     s32 i;
     RoomSound *s;
@@ -120,15 +124,15 @@ void request_room_sound_final_variants_then_clear_work_pool_candidate(void) {
             k = s->kind;
             if (k == 0) {
                 if (s->def != NULL) {
-                    attenuate_spatial_sound_then_request_or_change_candidate(2, s->unk2 + 1, 0, s->def->pos, 1, 0, 0);
+                    attenuate_spatial_sound_and_request(2, s->unk2 + 1, 0, s->def->pos, 1, 0, 0);
                 } else {
-                    attenuate_spatial_sound_then_request_or_change_candidate(2, s->unk2 + 1, 0, s->pos, 1, 0, 0);
+                    attenuate_spatial_sound_and_request(2, s->unk2 + 1, 0, s->pos, 1, 0, 0);
                 }
             } else if ((s8)k == 2) {
-                if (copy_sound_source_position_by_runtime_object_class_candidate(s->def, pos) != 0) {
-                    attenuate_spatial_sound_then_request_or_change_candidate(2, s->unk2 + 1, 0, pos, 1, 0, 0);
+                if (copy_sound_source_position(s->def, pos) != 0) {
+                    attenuate_spatial_sound_and_request(2, s->unk2 + 1, 0, pos, 1, 0, 0);
                 } else {
-                    attenuate_spatial_sound_then_request_or_change_candidate(2, s->unk2 + 1, 0, NULL, 1, 0, 0);
+                    attenuate_spatial_sound_and_request(2, s->unk2 + 1, 0, NULL, 1, 0, 0);
                 }
             }
         }
@@ -137,7 +141,7 @@ void request_room_sound_final_variants_then_clear_work_pool_candidate(void) {
 }
 
 /* Where an object is, by its type: the position of types 0-3 and 9, type 5's at 0x70; 0 (and zeros) for the rest. */
-s32 copy_sound_source_position_by_runtime_object_class_candidate(void *obj, f32 *pos) {
+s32 copy_sound_source_position(void *obj, f32 *pos) {
     DrawObjFull *o = obj;
     s32 found = 1;
 

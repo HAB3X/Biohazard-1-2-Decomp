@@ -128,7 +128,7 @@ int __cnet_SendReq_RoomCreate(int arg0) {
 }
 
 // src: MH1 0x005A93E0
-void _cnet_RecvFromLbs_AnswerLobbyMatchEntryUser(void) {
+void _cnet_RecvFromLbs(void) {
     if (CNW(s8, 0xFEC) == 0) {
         GetRecvData16(CNWP(0x302F4), GetRecvData16(CNWP(0x302F2), GetRecvData16(CNWP(0x302F0), &recv_work)));
     }

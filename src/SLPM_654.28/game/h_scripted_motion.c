@@ -27,14 +27,18 @@ void configure_actor_motion_with_node_layout_admission_candidate(f32 blend, Draw
 void advance_actor_motion_with_temporary_node_track_ids_candidate(f32 tick, DrawObjFull *o);
 s32 configure_actor_animation_track_candidate(DrawObjFull *o, void *ms, s32 motion, u16 layer, f32 start, f32 blend);
 
+/* Returns the animation speed factor: 1 normally, 0.5 when the actor's flag is set. */
 static f32 select_scripted_animation_tick_factor_one_or_half_from_b40(DrawObjFull *o) {
     return o->unkB40 == 0 ? 1.0f : 0.5f;
 }
 
+/* Returns the blend length factor: 1 normally, 2 when the actor's flag is set. */
 static f32 select_scripted_blend_duration_factor_one_or_two_from_b40(DrawObjFull *o) {
     return o->unkB40 == 0 ? 1.0f : 2.0f;
 }
 
+/* Starts a scripted actor's motion on its first step and advances it afterwards, applying a pending second track
+   motion. */
 void initialize_or_advance_scripted_actor_motion_and_apply_pending_track_two_motion(DrawObjFull *o) {
     s32 pending;
     ScriptedView *v = (ScriptedView *)o;

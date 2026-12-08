@@ -12,7 +12,7 @@ prove it ourselves.
   this) comes from some object linked into the ELF, probably a runtime/library object, not the game code.
 - `-O4,p` (DMC3's setting) **rules out 3.0b38, 3.0b50 and 3.0b52** for File 1: they schedule `actor_update.c`
   differently. `-O3` and `-O4,s` match with all of them, so flags aren't pinned yet either.
-- **Then the main ELF's disc helper `func_001A8300` ruled out every 3.0.1 build:** only 3.0b38, 3.0b50 and
+- **Then the main ELF's disc helper `get_file_length` ruled out every 3.0.1 build:** only 3.0b38, 3.0b50 and
   3.0b52 compile it correctly, with `-O3`, `-O3,s` or `-O4,s`.
 - **Current default: `mwcps2-3.0b52-030722` with `-O3`** (`config/versions.json`), the build Capcom used for
   DMC3. All 10 decompiled functions (main ELF and `game` overlay) match with it. b38/b50 and the `,s`

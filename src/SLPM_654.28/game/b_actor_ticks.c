@@ -10,7 +10,7 @@ s16 S16_ClampAbs(s16 v, s16 lim);
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 void route_actor_authority_to_category_control_handler_or_local_default_state_candidate_00677260(Thing *t);
 void select_actor_action_one_variant_from_session_mode_zero_candidate(Thing *t);
-void emit_type_one_visual_effect_at_variant_model_node_plus_rotated_forward_offset(Thing *t);
+void emit_type_one_visual_effect(Thing *t);
 s16 sample_factor_scaled_actor_timer_from_eight_value_row_candidate(u8 row);
 void save_actor_prior_state_then_route_initial_authority_bank_candidate(Thing *t);
 
@@ -40,10 +40,11 @@ void decay_two_actor_incline_response_halves_toward_zero_by_sign_mode_candidate(
 extern f32 D_006F4DC8[][3];
 
 s32 Thing_TakeCandidateTarget(Thing *t);
-void request_spatial_actor_sound_in_bank_twelve_candidate(Thing *t, s32 sound, s32 a);
+void request_spatial_actor_sound_bank12(Thing *t, s32 sound, s32 a);
 
-void tick_positive_turn_clip_apply_bounded_yaw_and_reselect_on_direction_exit(Thing *t) {
-    u8 profile = FIELD(t, u8, 0xBA1);
+/* Ticks a turning animation and turns the actor by a limited step each frame, handing it on when the turn ends. */
+void tick_positive_turn_clip_apply_bounded(Thing *t) {
+    u8 profile = t->unkBA1;
     s32 step;
     s16 turn;
 
@@ -52,21 +53,23 @@ void tick_positive_turn_clip_apply_bounded_yaw_and_reselect_on_direction_exit(Th
             route_actor_authority_to_category_control_handler_or_local_default_state_candidate_00677260(t);
         }
     } else {
-        if (FIELD(t, u8, 0xC37) != 0) {
-            step = FIELD(t, s16, 0xBDA);
+        if (t->unkC37 != 0) {
+            step = t->unkBDA;
         } else {
-            turn = FIELD(t, s16, 0xBDA);
+            turn = t->unkBDA;
             step = turn / 2;
         }
-        t->rot[1] += S16_ClampAbs(FIELD(t, s16, 0xBD8), step);
-        if (FIELD(t, s8, 0xD45) != 1) {
+        t->rot[1] += S16_ClampAbs(t->unkBD8, step);
+        if (t->unkD45 != 1) {
             route_actor_authority_to_category_control_handler_or_local_default_state_candidate_00677260(t);
         }
     }
 }
 
-void tick_negative_turn_clip_apply_bounded_yaw_and_reselect_on_direction_exit(Thing *t) {
-    u8 profile = FIELD(t, u8, 0xBA1);
+/* Ticks the opposite turning animation and turns the actor by a limited step each frame, handing it on when the
+   turn ends. */
+void tick_negative_turn_clip_apply_bounded(Thing *t) {
+    u8 profile = t->unkBA1;
     s32 step;
     s16 turn;
 
@@ -75,23 +78,25 @@ void tick_negative_turn_clip_apply_bounded_yaw_and_reselect_on_direction_exit(Th
             route_actor_authority_to_category_control_handler_or_local_default_state_candidate_00677260(t);
         }
     } else {
-        if (FIELD(t, u8, 0xC37) != 0) {
-            step = FIELD(t, s16, 0xBDA);
+        if (t->unkC37 != 0) {
+            step = t->unkBDA;
         } else {
-            turn = FIELD(t, s16, 0xBDA);
+            turn = t->unkBDA;
             step = turn / 2;
         }
-        t->rot[1] += S16_ClampAbs(FIELD(t, s16, 0xBD8), step);
-        if (FIELD(t, s8, 0xD45) != -1) {
+        t->rot[1] += S16_ClampAbs(t->unkBD8, step);
+        if (t->unkD45 != -1) {
             route_actor_authority_to_category_control_handler_or_local_default_state_candidate_00677260(t);
         }
     }
 }
 
-void finish_first_paired_clip_or_apply_once_frame_threshold_health_reduction_and_effect(Thing *t) {
+/* Ticks the animation; at its mark takes 500 health off the actor (leaving at least 1) and shows an effect; moves
+   on when it ends. */
+void finish_first_paired_clip(Thing *t) {
     MarkView *v = (MarkView *)t;
 
-    FIELD(t, u16, 0x54A) &= 0xFFDF;
+    t->unk54A &= 0xFFDF;
     if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
         select_actor_action_one_variant_from_session_mode_zero_candidate(t);
         return;
@@ -102,12 +107,13 @@ void finish_first_paired_clip_or_apply_once_frame_threshold_health_reduction_and
         if (t->hp <= 0) {
             t->hp = 1;
         }
-        emit_type_one_visual_effect_at_variant_model_node_plus_rotated_forward_offset(t);
+        emit_type_one_visual_effect(t);
     }
 }
 
-void tick_motion_b_until_timer_flag_or_zero_direction_reselection(Thing *t) {
-    u8 profile = FIELD(t, u8, 0xBA1);
+/* Ticks motion 0xB and moves the actor on when its wait runs out or its turn flag is set. */
+void tick_motion_b_until_timer_flag(Thing *t) {
+    u8 profile = t->unkBA1;
     s32 step;
 
     if (tick_actor_animation_tracks_candidate(t, D_006F4DC0[profile][0]) == 2) {
@@ -115,21 +121,23 @@ void tick_motion_b_until_timer_flag_or_zero_direction_reselection(Thing *t) {
             save_actor_prior_state_then_route_initial_authority_bank_candidate(t);
         }
     } else {
-        if (FIELD(t, s32, 0xC94) & 0x800) {
+        if (t->unkC94 & 0x800) {
             t->act[2]++;
-            FIELD(t, s16, 0xC) = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(FIELD(t, u8, 0xC86));
+            FIELD(t, s16, 0xC) = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(t->unkC86);
             return;
         }
-        if (FIELD(t, s8, 0xD45) == 0) {
+        if (t->unkD45 == 0) {
             save_actor_prior_state_then_route_initial_authority_bank_candidate(t);
         }
     }
 }
 
-void finish_second_paired_clip_or_apply_once_frame_threshold_health_reduction_and_effect(Thing *t) {
+/* Ticks the animation; at its mark takes 500 health off the actor (leaving at least 1) and shows an effect; moves
+   on when it ends. */
+void finish_second_paired_clip(Thing *t) {
     MarkView *v = (MarkView *)t;
 
-    FIELD(t, u16, 0x54A) &= 0xFFDF;
+    t->unk54A &= 0xFFDF;
     if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
         select_actor_action_one_variant_from_session_mode_zero_candidate(t);
         return;
@@ -140,12 +148,13 @@ void finish_second_paired_clip_or_apply_once_frame_threshold_health_reduction_an
         if (t->hp <= 0) {
             t->hp = 1;
         }
-        emit_type_one_visual_effect_at_variant_model_node_plus_rotated_forward_offset(t);
+        emit_type_one_visual_effect(t);
     }
 }
 
-void tick_motion_d_until_timer_flag_or_zero_direction_reselection(Thing *t) {
-    u8 profile = FIELD(t, u8, 0xBA1);
+/* Ticks motion 0xD and moves the actor on when its wait runs out or its turn flag is set. */
+void tick_motion_d_until_timer_flag(Thing *t) {
+    u8 profile = t->unkBA1;
     s32 step;
 
     if (tick_actor_animation_tracks_candidate(t, D_006F4DC0[profile][0]) == 2) {
@@ -153,18 +162,20 @@ void tick_motion_d_until_timer_flag_or_zero_direction_reselection(Thing *t) {
             save_actor_prior_state_then_route_initial_authority_bank_candidate(t);
         }
     } else {
-        if (FIELD(t, s32, 0xC94) & 0x800) {
+        if (t->unkC94 & 0x800) {
             t->act[2]++;
-            FIELD(t, s16, 0xC) = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(FIELD(t, u8, 0xC86));
+            FIELD(t, s16, 0xC) = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(t->unkC86);
             return;
         }
-        if (FIELD(t, s8, 0xD45) == 0) {
+        if (t->unkD45 == 0) {
             save_actor_prior_state_then_route_initial_authority_bank_candidate(t);
         }
     }
 }
 
-void maintain_first_paired_exit_offset_until_result_one_then_motion_52(Thing *t) {
+/* Keeps the actor at a fixed offset from its partner, rotated by its facing, and at the end of its animation moves
+   it to phase 6. */
+void maintain_first_paired_exit_offset(Thing *t) {
     Thing *other = t->target;
     Vec3 off = D_006E5480;
 
@@ -177,7 +188,9 @@ void maintain_first_paired_exit_offset_until_result_one_then_motion_52(Thing *t)
     }
 }
 
-void maintain_second_paired_exit_offset_until_result_one_then_motion_52(Thing *t) {
+/* Keeps the actor at a second fixed offset from its partner, rotated by its facing, and at the end of its
+   animation moves it to phase 6. */
+void maintain_second_paired_exit_offset(Thing *t) {
     Thing *other = t->target;
     Vec3 off = D_006E54E0;
 
@@ -190,63 +203,67 @@ void maintain_second_paired_exit_offset_until_result_one_then_motion_52(Thing *t
     }
 }
 
-void play_motion_36_with_initial_held_tick_then_clear_pose_mode_and_return(Thing *t) {
+/* Starts motion 0x36 and clears the actor's owner mark, then returns it to action 1 when the animation ends. */
+void play_motion_36_with_initial_held_tick(Thing *t) {
     SlotView *v = (SlotView *)t;
 
     FIELD(t, s16, 0x54A) = 4;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        FIELD(t, u8, 0xBA3) = 1;
+        t->unkBA3 = 1;
         func_00679370(t, 0x36, 0);
         tick_actor_animation_tracks_candidate(t, 0.0f);
         D_00386310[v->slot] = 0xFF;
-        FIELD(t, s16, 0xC2E) = 0;
+        t->unkC2E = 0;
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
-            FIELD(t, u8, 0xBA3) = 0;
+            t->unkBA3 = 0;
             save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(t, 1, 0);
-        } else if (FIELD(t, s8, 0xD45) != 0 && !(t->layers[0].unk0 <= 50.0f)) {
+        } else if (t->unkD45 != 0 && !(t->layers[0].unk0 <= 50.0f)) {
             decay_two_actor_incline_response_halves_toward_zero_by_sign_mode_candidate(t);
         }
         break;
     }
 }
 
-void play_motion_36_with_zero_start_blend_then_clear_pose_mode_and_return(Thing *t) {
+/* Starts motion 0x36 and clears the actor's owner mark, then returns it to action 1 when the animation ends. */
+void play_motion_36_with_zero_start_blend(Thing *t) {
     SlotView *v = (SlotView *)t;
 
     FIELD(t, s16, 0x54A) = 4;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        FIELD(t, u8, 0xBA3) = 1;
+        t->unkBA3 = 1;
         func_00678E60(t, 0x36, 0);
         tick_actor_animation_tracks_candidate(t, 0.0f);
         D_00386310[v->slot] = 0xFF;
-        FIELD(t, s16, 0xC2E) = 0;
+        t->unkC2E = 0;
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
-            FIELD(t, u8, 0xBA3) = 0;
+            t->unkBA3 = 0;
             save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(t, 1, 0);
-        } else if (FIELD(t, s8, 0xD45) != 0 && !(t->layers[0].unk0 <= 50.0f)) {
+        } else if (t->unkD45 != 0 && !(t->layers[0].unk0 <= 50.0f)) {
             decay_two_actor_incline_response_halves_toward_zero_by_sign_mode_candidate(t);
         }
         break;
     }
 }
 
-void tick_profile_reaction_then_route_or_admit_related_target_and_select_action_two_variant(Thing *t) {
-    u8 profile = FIELD(t, u8, 0xBA1);
+/* Steps the animation at its profile's rate; at the end picks the next action, otherwise reacts when a target is
+   found. */
+void tick_profile_reaction_then_route(Thing *t) {
+    u8 profile = t->unkBA1;
 
     if (tick_actor_animation_tracks_candidate(t, D_006F4DC8[profile][0]) > 0) {
         select_actor_action_one_variant_from_session_mode_zero_candidate(t);
         return;
     }
-    if (FIELD(t, u8, 0xB1E) == 1 && Thing_TakeCandidateTarget(t) != 0) {
-        request_spatial_actor_sound_in_bank_twelve_candidate(t, 0xE, 0);
+    if (t->unkB1E == 1 && Thing_TakeCandidateTarget(t) != 0) {
+        request_spatial_actor_sound_bank12(t, 0xE, 0);
         if (FIELD(t, u8, 0xB1F) == 0) {
             save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(t, 2, 0);
             return;
@@ -255,15 +272,17 @@ void tick_profile_reaction_then_route_or_admit_related_target_and_select_action_
     }
 }
 
-void finish_half_turn_reaction_at_profile_third_rate_or_related_target_action(Thing *t) {
-    u8 profile = FIELD(t, u8, 0xBA1);
+/* Steps the animation at its profile's rate; at the end picks the next action, otherwise reacts when a target is
+   found. */
+void finish_half_turn_reaction(Thing *t) {
+    u8 profile = t->unkBA1;
 
     if (tick_actor_animation_tracks_candidate(t, D_006F4DC8[profile][0]) > 0) {
         select_actor_action_one_variant_from_session_mode_zero_candidate(t);
         return;
     }
-    if (FIELD(t, u8, 0xB1E) == 1 && Thing_TakeCandidateTarget(t) != 0) {
-        request_spatial_actor_sound_in_bank_twelve_candidate(t, 0xE, 0);
+    if (t->unkB1E == 1 && Thing_TakeCandidateTarget(t) != 0) {
+        request_spatial_actor_sound_bank12(t, 0xE, 0);
         if (FIELD(t, u8, 0xB1F) == 0) {
             save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(t, 2, 0);
             return;

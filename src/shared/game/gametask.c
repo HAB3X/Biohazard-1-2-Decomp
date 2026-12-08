@@ -256,20 +256,20 @@ extern Pool11A0 *D_00360104[];
 extern char D_0070A7A0[];
 
 void clear_two_scene_state_blocks(void);
-void route_session_operation_to_overlay_entry_8101D0_or_811BB0(s32 a);
-void initialize_model_part_record_arena_candidate(s32 count);
-void set_resident_callback_slot_cleanup_function_candidate(s16 slot, void (*onKill)(void));
-void clear_float_overlay_state_and_status_candidate(void);
+void route_session_op_8101D0_or_811BB0(s32 a);
+void initialize_model_part_record_arena(s32 count);
+void set_callback_slot_cleanup(s16 slot, void (*onKill)(void));
+void clear_float_overlay_state_and_status(void);
 void func_005CD880(void);
-void initialize_seven_hundred_model_pointer_cache_slots_to_minus_one(void);
-void initialize_sixty_four_motion_token_cache_slots_to_minus_one(void);
+void init_model_pointer_cache_700(void);
+void init_motion_token_cache_64(void);
 void func_001B0230(void);
 void func_001B02B0(void);
-void zero_global_motion_resource_stores_and_reset_id_map_candidate(void);
+void zero_motion_stores_reset_id_map(void);
 void func_001B1360(void);
 void func_001B13D0(void);
-void set_rgb_palette_entry_and_publish_opaque_color(s32 i);
-void initialize_cached_render_mode_and_default_parameters(s32 i);
+void set_palette_entry_opaque(s32 i);
+void init_cached_render_mode(s32 i);
 void clear_room_owned_entity_registry_and_pending_message_buffers(void);
 void clear_all_eight_primary_actor_slots_8700_bytes_candidate(void);
 void func_00651040(void);
@@ -290,10 +290,10 @@ void clear_single_room_navigation_banks(void);
 void clear_sixty_four_auxiliary_actor_persistent_descriptors(void);
 void func_00651E10(s32 a);
 void clear_cutscene_transition_tables_and_counts_candidate(void);
-void clear_all_four_room_sound_work_records_candidate(void);
-void route_enabled_session_operation_to_810200_or_811DE0(void);
-void route_enabled_session_operation_to_810840_or_812920(void);
-void advance_queued_text_lifetimes_fades_and_gameplay_ui_gate_candidate(void);
+void clear_all_four_room_sound_work_records(void);
+void route_session_op_810200_or_811DE0(void);
+void route_session_op_810840_or_812920(void);
+void advance_queued_text_lifetimes(void);
 void teardown_scenario_services_and_choose_runtime_mode_specific_callback_install_candidate(void);
 void sequence_scenario_initial_primary_zero_mode_and_restore_admission_candidate(void);
 void load_scenario_stage_resources_then_enter_active_primary_two_candidate(void);
@@ -314,12 +314,12 @@ void reset_pools_initialize_roster_and_session_actor_flags_candidate(void);
 void prepare_current_scenario_resource_subsystems_candidate(void);
 void func_005BA9D0(void);
 void func_0034E9E0(void);
-void start_owned_e3_mix_adx_on_channel_zero_candidate(s32 a);
-s32 query_prepared_stream_channel_start_readiness_candidate(s32 a);
+void start_owned_e3_mix_adx_on_channel_zero(s32 a);
+s32 query_stream_channel_start_ready(s32 a);
 void func_00349D00(void);
 s32 func_0034A290(void);
 s32 func_0034A2F0(void);
-void conditionally_release_stream_start_wait_candidate(s32 a);
+void conditionally_release_stream_start_wait(s32 a);
 void func_00349E20(void);
 void Script_RunRoomStart(void);
 void func_005D2920(s16 a);
@@ -329,80 +329,80 @@ void func_00349B40(void);
 void func_005BDC80(void);
 s32 get_session_mode_byte(void);
 void route_registry_member_state_type_one_notice(s32 a);
-void cancel_profile_fade_and_clear_fullscreen_fade_candidate(void);
+void cancel_profile_fade_clear_fullscreen(void);
 void refresh_room_selection_and_four_actor_room_ids_candidate(void);
 int flSetRenderState(int state, u32 value);
-void emit_textured_sprite_from_signed_halfword_descriptor_candidate(SpriteQuad *q);
+void emit_textured_sprite_from_desc(SpriteQuad *q);
 void net_flps0004(SpriteBox *b);
 
 /* After an event: everything in the room is set up again (the characters, the scenario's
    tables, the script's routine 1, the enemies...). */
-void read_shared_vblank_counter_without_advancing_game_state(void);
+void read_vblank_counter(void);
 
-void load_voice_archive_slot_and_publish_loaded_identifier_byte_candidate(s32 player, u8 kind);
+void load_voice_archive_slot(s32 player, u8 kind);
 void initialize_scene_stream_stage_once_using_flag43fe_candidate(void);
 void compact_resource_heap_around_two_resource_setup_stages_candidate(void);
 void func_005BA810(void);
-void load_actor_selected_weapon_sound_bank_synchronously_candidate(DrawObjFull *obj);
-void load_actor_character_voice_bank_into_slot_four_plus_actor_candidate(DrawObjFull *obj);
+void load_actor_weapon_sound_bank_sync(DrawObjFull *obj);
+void load_actor_voice_bank_slot4_plus(DrawObjFull *obj);
 void func_001AFBB0(void);
 void reset_actor_progression_modifiers_for_configured_actor_count_candidate(void);
 void initialize_scenario_resource_records_tables_and_actor_grants_candidate(void);
 void func_0067B2C0(void);
 void Script_RunRoomRoutine1(void);
 void cache_ten_localized_resource_strings_in_bounded_slots_candidate(void);
-void load_scenario_message_binary_with_optional_u_variant_candidate(void);
-void load_current_scenario_rtp_file_into_shared_route_buffer_candidate(void);
-void load_scenario_enemy_placement_epp_or_write_minus_one_marker_candidate(void);
+void load_scenario_message_binary(void);
+void load_scenario_rtp_route_buffer(void);
+void load_scenario_enemy_placement_epp(void);
 void func_001D5200(void);
 void clear_sixty_four_position_record_pool_candidate(void);
 void func_0060DE80(void);
-void draw_status_sprite_three_passes_after_frame_drain_candidate(void);
-void load_current_selection_texture_list_at_key_2000_candidate(void);
-void load_default_texture_list_at_key_2500_candidate(void);
+void draw_status_sprite_three_passes(void);
+void load_selection_texture_list_key_2000(void);
+void load_default_texture_list_at_key_2500(void);
 s32 is_session_submode_1_or_2(void);
 s32 func_00347340(DrawObjFull *obj, s32 a, u8 kind);
 void func_00347580(DrawObjFull *obj, u8 kind);
-void load_common_player_motion_once_and_reset_pair_cursors_candidate(void);
-void load_scenario_numbered_motion_table_into_sparse_bank_candidate(u8 room);
+void load_common_player_motion_once(void);
+void load_scenario_motion_table(u8 room);
 void libsnap_send_op04_create_slot(void);
 void queue_stream_request_2a00_if_online(u16 room);
-void construct_scenario_object_bank_under_texture_key_2a00_candidate(u8 room);
+void construct_object_bank_key_2A00(u8 room);
 void reset_active_actor_progression_and_temporary_modifiers_from_runtime_category_table_candidate(DrawObjFull *obj);
 
 /* Entering a room: its data, then everything in it. */
-void close_pending_sound_bank_loader_and_reset_queue_context_candidate(void);
+void close_sound_bank_loader(void);
 
 void Script_StartIdleThreads(void);
 void ensure_room_resources_for_cache_key(u8 room, u8 a, u8 b);
-void refresh_selected_spk_and_spm_actor_and_common_resource_tables_candidate(void);
+void refresh_spk_spm_resource_tables(void);
 void ensure_actor_model_resource_slot_candidate(s32 slot, DrawObjFull *obj);
-void reload_common_and_character_motion_banks_when_room_selector_changes(void);
+void reload_motion_banks_on_room_change(void);
 void func_001B1E70(void);
-void reconcile_mode_one_asset_caches_against_two_requested_room_lists_candidate(void);
+void reconcile_mode1_asset_caches(void);
 void broadcast_state2_members(void);
 void instantiate_enabled_auxiliary_actor_descriptors_for_room_policy(void);
 void clear_contact_registry_and_auxiliary_collision_boundary_candidate(void);
-void load_relocate_and_dispatch_room_sections_through_owned_callback_table_candidate(void);
+void load_relocate_dispatch_room_sections(void);
 void apply_pending_actor_bound_scene_transition_control_candidate(void);
 void Players_RoomStart(void);
 void ItemObj_RemakeRoom(void);
 void RoomObj_SetUpRoom(void);
 void initialize_scene_texture_color_and_render_program_workers_candidate(void);
-void initialize_four_room_sound_records_and_enqueue_room_cue_candidate(void);
-void invoke_overlay_810F40_only_in_session_mode1(void);
+void init_room_sound_records_and_cue(void);
+void invoke_overlay_810F40_in_mode1(void);
 #ifdef VERSION_F2
 void admit_map_room_and_mark_its_door_record_groups_candidate(u16 room);
 #else
 void admit_map_room_and_mark_its_door_record_groups_candidate(u16 a);
 #endif
-void request_room_sound_final_variants_then_clear_work_pool_candidate(void);
-void configure_stream_channel_level_ramp_candidate(s32 n, s32 a, s32 b);
-s32 start_float_overlay_rise_with_session_shifted_duration_candidate(s16 frames, u32 color);
-void service_deferred_actor_interaction_room_flag_clears_candidate(void);
-s32 test_float_overlay_status_equals_63_candidate(void);
-void pause_ADXT_channel_and_set_engine_pause_flag_candidate(s32 n);
-void stop_stream_channel_and_clear_engine_flag_candidate(s32 n);
+void request_room_sound_variants_clear_pool(void);
+void configure_stream_channel_level_ramp(s32 n, s32 a, s32 b);
+s32 start_float_overlay_rise(s16 frames, u32 color);
+void service_deferred_room_flag_clears(void);
+s32 test_float_overlay_status_equals_63(void);
+void pause_ADXT_channel(s32 n);
+void stop_stream_channel(s32 n);
 void service_scenario_gameplay_workers_with_signed_control_flag_and_late_phase_gate_candidate(void);
 void func_00348DA0(void);
 void collect_roster_for_cutscene_and_begin_scene_transition_candidate(void);
@@ -414,21 +414,21 @@ void apply_pose_work_to_visible_transition_actor_sets_candidate(void);
 void service_active_category_ten_model_records_in_fixed_sixteen_slot_bank(void);
 void func_005BCBF0(void);
 void release_actor_model_resource_slot_candidate(s32 slot, DrawObjFull *obj);
-void release_motion_family_zero_and_clear_global_flag_candidate(void);
-void clear_text_queue_and_unregister_message_draw_callback_candidate(void);
+void release_motion_family0(void);
+void clear_text_queue_and_unregister(void);
 void func_003419C0(void);
 void Enemy_SaveRoomToSets(void);
 void func_00652360(void);
 void release_two_scene_models_and_resource_range_candidate(void);
 void release_npc_models_and_reload_range(s32 keep);
 void release_linked_scene_models_and_select_primary_resource_range_candidate(s32 keep);
-void clear_motion_and_scene_resource_selectors_and_reset_id_arrays(void);
-void trim_inactive_model_part_arena_tail_after_highest_marked_span(void);
+void clear_resource_selectors_reset_ids(void);
+void trim_model_part_arena_tail(void);
 void reload_current_room_resources_and_publish_room_group_under_loading_gate_candidate(void);
 s32 func_005BC430(void);
 void func_005BC690(void);
 void initialize_temporary_scene_actor_storage_candidate(void);
-void start_letterbox_alpha_ramp_with_selected_direction_candidate(s32 a, s32 b);
+void start_letterbox_alpha_ramp(s32 a, s32 b);
 s32 func_005BCD80(void);
 void func_005903A0(void);
 void clear_thirty_two_cutscene_light_start_end_record_pairs(void);
@@ -438,19 +438,19 @@ void release_special_mode_scene_models_and_reset_three_ids_candidate(void);
 void func_005BF950(void);
 void load_model_motion_pair(void);
 void load_demo_motion_triple(s32 room, s32 a, s32 b, s32 who);
-void load_indexed_cutscene_texture_list_at_key_3000_plus_eight_index_candidate(u8 i, u16 id);
+void load_cutscene_texture_list_key_3000(u8 i, u16 id);
 void send_op0b_small(void *t, u8 i, u16 id);
 void load_demo_bg_motion(s32 room, s32 a, s32 b, s32 who);
 void func_0064A6F0(s32 id, s32 a, s32 x, s32 y);
-void load_current_selection_texture_list_at_key_2400_candidate(void);
+void load_selection_texture_list_key_2400(void);
 void build_and_send_list_screen_msg(void);
 void func_005BC7D0(void);
 void prepare_current_scene_adx_stream_from_scenario_name_table_candidate(void);
 void select_scene_list_adx_entries_and_restart_stream_candidate(void);
 s32 func_005C0C60(void);
 void func_00349DE0(void);
-void restore_channel_current_level_clear_pause_flag_and_unpause_candidate(s32 n);
-void stop_stream_channel_after_backend_noop_candidate(s32 n);
+void restore_channel_level_and_unpause(s32 n);
+void stop_stream_channel_after_backend_noop(s32 n);
 void func_005C0E10(void);
 void interpolate_cutscene_light_position_colors_radius_and_mirror_kind_two_candidate(s8 i);
 void MsgCam_UpdateCut(void);
@@ -468,7 +468,7 @@ void *func_005C0C00(s32 id);
 void install_camera_chunk_channels(void *p, s32 flag, f32 a, f32 b);
 void optionally_send_scene_ack_tuple_then_apply_local_ack_candidate(s16 *m);
 void rescache_alloc_load_variantA(s32 id, void *buf);
-void initialize_render_state_if_flag_clear_candidate(void);
+void initialize_render_state_if_flag_clear(void);
 void func_005D1D50(void *pic, SpriteAt *at, s32 n, u32 color, s32 a);
 void bind_requested_timeline_motion_update_pose_and_rebuild_model_node_tree(u8 *j);
 void func_001CFC50(void);
@@ -515,7 +515,7 @@ void func_005BA390(void) {
     func_00651E10(0xFF);
     memset(D_0070E4D0, 0xFF, sizeof(D_0070E4D0));
     clear_cutscene_transition_tables_and_counts_candidate();
-    clear_all_four_room_sound_work_records_candidate();
+    clear_all_four_room_sound_work_records();
     D_0048BF60.bgm[2] = -1;
     D_0048BF60.bgm[1] = -1;
     D_0048BF60.bgm[0] = -1;
@@ -523,9 +523,9 @@ void func_005BA390(void) {
 
 /* Clears the game's state for a new game. */
 void func_005BA2B0(void) {
-    initialize_seven_hundred_model_pointer_cache_slots_to_minus_one();
-    initialize_sixty_four_motion_token_cache_slots_to_minus_one();
-    zero_global_motion_resource_stores_and_reset_id_map_candidate();
+    init_model_pointer_cache_700();
+    init_motion_token_cache_64();
+    zero_motion_stores_reset_id_map();
     func_001B0230();
     func_001B02B0();
     func_001B1360();
@@ -547,8 +547,8 @@ void func_005BA2B0(void) {
     memset(&D_0048BF60, 0, sizeof(D_0048BF60));
 #endif
     func_005BA390();
-    set_rgb_palette_entry_and_publish_opaque_color(0);
-    initialize_cached_render_mode_and_default_parameters(0);
+    set_palette_entry_opaque(0);
+    init_cached_render_mode(0);
     flCompact();
     clear_room_owned_entity_registry_and_pending_message_buffers();
 }
@@ -559,11 +559,11 @@ void initialize_scenario_service_state_model_arena_and_cleanup_callback_candidat
     D_00306590.unk0 = 1;
     D_0023BB94 = 0;
     set_scenario_primary_and_clear_three_subphases_and_timer_candidate(0);
-    initialize_model_part_record_arena_candidate(0x12C0);
-    clear_float_overlay_state_and_status_candidate();
+    initialize_model_part_record_arena(0x12C0);
+    clear_float_overlay_state_and_status();
     D_00306590.unk10[2] = 0;
-    route_session_operation_to_overlay_entry_8101D0_or_811BB0(0);
-    set_resident_callback_slot_cleanup_function_candidate(4, func_005CD880);
+    route_session_op_8101D0_or_811BB0(0);
+    set_callback_slot_cleanup(4, func_005CD880);
     D_00306659[0] = 1;
 }
 
@@ -580,11 +580,11 @@ void func_005D3D80(void);
 void f2_func_005CE900(void);
 #endif
 void dispatch_scenario_phase(void) {
-    route_enabled_session_operation_to_810200_or_811DE0();
+    route_session_op_810200_or_811DE0();
 #ifdef VERSION_F2
     if (func_1AC0A0() == 0) {
 #endif
-    advance_queued_text_lifetimes_fades_and_gameplay_ui_gate_candidate();
+    advance_queued_text_lifetimes();
     switch (D_0048BF60.state) {
     case 0:
         sequence_scenario_initial_primary_zero_mode_and_restore_admission_candidate();
@@ -662,7 +662,7 @@ void dispatch_scenario_phase(void) {
     }
     func_1AC0F0();
 #endif
-    route_enabled_session_operation_to_810840_or_812920();
+    route_session_op_810840_or_812920();
 }
 
 /* The next room on the way from room `from` to `to` (scenario table D_006D8EB0): a direct link
@@ -796,10 +796,10 @@ void func_005D2A90(void) {
         }
         g->timer = 0;
         g->step++;
-        start_owned_e3_mix_adx_on_channel_zero_candidate(1);
+        start_owned_e3_mix_adx_on_channel_zero(1);
         break;
     case 2:
-        if (query_prepared_stream_channel_start_readiness_candidate(0) != 0) {
+        if (query_stream_channel_start_ready(0) != 0) {
             D_00306590.unk3C = 1;
             func_00349D00();
             g->step++;
@@ -807,7 +807,7 @@ void func_005D2A90(void) {
         break;
     case 3:
         if (func_0034A290() == 2) {
-            conditionally_release_stream_start_wait_candidate(0);
+            conditionally_release_stream_start_wait(0);
             g->step++;
         }
         break;
@@ -822,7 +822,7 @@ void func_005D2A90(void) {
         if (g->unkA == 1) {
             D_00306590.unk3C = 0;
             func_00349E20();
-            stop_three_stream_channels_in_status_three_candidate();
+            stop_three_stream_channels();
             g->timer = 0x5A;
             g->step++;
         }
@@ -833,12 +833,12 @@ void func_005D2A90(void) {
     case 5:
         if (--g->timer == 0) {
             g->step++;
-            stop_three_stream_channels_in_status_three_candidate();
+            stop_three_stream_channels();
         }
         break;
     case 6:
         Script_RunRoomStart();
-        if (return_disabled_resident_feature_query_zero_candidate(0x62) == 0 && D_0023BD7C != D_0023BD78) {
+        if (disabled_feature_query_zero(0x62) == 0 && D_0023BD7C != D_0023BD78) {
             func_005D2920(D_0023BD7C);
             g->step++;
             break;
@@ -852,7 +852,7 @@ void func_005D2A90(void) {
         g->unkC = 5;
         break;
     case 7:
-        if (query_prepared_stream_channel_start_readiness_candidate(1) != 0) {
+        if (query_stream_channel_start_ready(1) != 0) {
             D_00306590.unk3C = 1;
             if (D_0023BD7C != D_0023BD78) {
                 Msg_ShowNext(D_0023BD7C);
@@ -869,12 +869,12 @@ void func_005D2A90(void) {
             g->unk28 = 0;
             g->unkCA = 0;
             func_00349E20();
-            stop_three_stream_channels_in_status_three_candidate();
-            clear_resident_text_queue_work_only_candidate();
+            stop_three_stream_channels();
+            clear_resident_text_queue_work_only();
             break;
         }
         if (g->step2 == 0 && func_0034A290() == 2) {
-            conditionally_release_stream_start_wait_candidate(1);
+            conditionally_release_stream_start_wait(1);
             g->step2 = 1;
         }
         func_005BDC80();
@@ -887,12 +887,12 @@ void func_005D2A90(void) {
             }
             if (n == D_0023BE14) {
                 func_00349E20();
-                stop_three_stream_channels_in_status_three_candidate();
+                stop_three_stream_channels();
                 break;
             }
         } else if (g->unkC != 0) {
             func_00349E20();
-            stop_three_stream_channels_in_status_three_candidate();
+            stop_three_stream_channels();
             break;
         }
         if (D_003064D0[0] & 0x8000) {
@@ -906,7 +906,7 @@ void func_005D2A90(void) {
     case 9:
         func_001BA7A0(6);
         if (--g->unkC == 0) {
-            cancel_profile_fade_and_clear_fullscreen_fade_candidate();
+            cancel_profile_fade_clear_fullscreen();
             refresh_room_selection_and_four_actor_room_ids_candidate();
             set_scenario_primary_and_clear_three_subphases_and_timer_candidate(1);
         }
@@ -939,13 +939,13 @@ loop: {
         qp = &q;
         if (tex != 0) {
             if (opaque == 0) {
-                publish_combined_render_mode_from_two_lookup_tables(4, 5);
+                publish_combined_render_mode(4, 5);
             } else {
-                publish_combined_render_mode_from_two_lookup_tables(4, 1);
+                publish_combined_render_mode(4, 1);
             }
             flSetRenderState(0x63, 0x10000);
             flSetRenderState(0x6C, 0);
-            tail_alias_texture_palette_residency_list_admission_candidate(1, &tex);
+            admit_texture_palette_residency(1, &tex);
             flSetRenderState(4, tex);
             qp->x = s->x;
             qp->y = s->y;
@@ -963,10 +963,10 @@ loop: {
                 qp->v0 = d->v;
                 qp->v1 = d->v + d->h - 1;
             }
-            emit_textured_sprite_from_signed_halfword_descriptor_candidate(qp);
+            emit_textured_sprite_from_desc(qp);
         }
     } else {
-        publish_combined_render_mode_from_two_lookup_tables(4, 5);
+        publish_combined_render_mode(4, 5);
         b.x0 = s->x;
         b.y0 = s->y;
         b.x1 = b.x0 + s->w;
@@ -1010,21 +1010,21 @@ void func_005D2920(s16 a) {
     switch (D_00306590.unk1A) {
     case 1:
         if (func_005D2860() == 0) {
-            prepare_stream_channel_afs_start_with_armed_start_wait_candidate(1, 0, (s32)D_006DA350[D_00476DD0[D_0048BF60.unk1D].unkB98], 0);
+            prepare_stream_channel_afs_start(1, 0, (s32)D_006DA350[D_00476DD0[D_0048BF60.unk1D].unkB98], 0);
         } else {
-            prepare_stream_channel_afs_start_with_armed_start_wait_candidate(1, 0, (s32)D_006DA370[D_00476DD0[D_0048BF60.unk1D].unkB98], 0);
+            prepare_stream_channel_afs_start(1, 0, (s32)D_006DA370[D_00476DD0[D_0048BF60.unk1D].unkB98], 0);
         }
         break;
     case 2:
         break;
     case 0x1C:
-        prepare_stream_channel_afs_start_with_armed_start_wait_candidate(1, 0, (s32)D_0070AEA0, 0);
+        prepare_stream_channel_afs_start(1, 0, (s32)D_0070AEA0, 0);
         break;
     case 0x23:
-        prepare_stream_channel_afs_start_with_armed_start_wait_candidate(1, 0, (s32)D_0070AEC0, 0);
+        prepare_stream_channel_afs_start(1, 0, (s32)D_0070AEC0, 0);
         break;
     case 0x29:
-        prepare_stream_channel_afs_start_with_armed_start_wait_candidate(1, 0, (s32)D_0070AEE0, 0);
+        prepare_stream_channel_afs_start(1, 0, (s32)D_0070AEE0, 0);
         break;
     }
 }
@@ -1057,11 +1057,11 @@ void func_005BA9D0(void) {
     DrawObjFull *obj;
 
     D_00306590.unk10[2] = 2;
-    read_shared_vblank_counter_without_advancing_game_state();
+    read_vblank_counter();
     for (i = 0, obj = D_00476DD0; i < (s32)D_0023BE14; i++, obj++) {
-        load_voice_archive_slot_and_publish_loaded_identifier_byte_candidate(i, obj->unkB98);
+        load_voice_archive_slot(i, obj->unkB98);
     }
-    set_rgb_palette_entry_and_publish_opaque_color(0);
+    set_palette_entry_opaque(0);
     initialize_scene_stream_stage_once_using_flag43fe_candidate();
     for (i = 0, obj = D_00476DD0; i < (s32)D_0023BE14; i++, obj++) {
         obj->kind = i;
@@ -1069,44 +1069,44 @@ void func_005BA9D0(void) {
     compact_resource_heap_around_two_resource_setup_stages_candidate();
     func_005BA810();
     for (i = 0, obj = D_00476DD0; i < (s32)D_0023BE14; i++, obj++) {
-        load_actor_selected_weapon_sound_bank_synchronously_candidate(obj);
-        load_actor_character_voice_bank_into_slot_four_plus_actor_candidate(obj);
+        load_actor_weapon_sound_bank_sync(obj);
+        load_actor_voice_bank_slot4_plus(obj);
     }
     func_001AFBB0();
     reset_actor_progression_modifiers_for_configured_actor_count_candidate();
     initialize_scenario_resource_records_tables_and_actor_grants_candidate();
     func_0067B2C0();
-    decode_nested_npc_set_file_into_at_most_sixty_four_spawn_records_candidate();
+    decode_npc_set_file_to_spawns();
     load_scenario_emd_records_and_expand_selected_spawn_group_candidate();
     load_asset_with_callback();
     Script_RunRoomRoutine1();
-    load_single_mode_navigation_resource_and_initialize_owned_overlay_consumers_candidate();
+    load_single_mode_navigation_resource();
     cache_ten_localized_resource_strings_in_bounded_slots_candidate();
-    load_scenario_message_binary_with_optional_u_variant_candidate();
-    load_current_scenario_rtp_file_into_shared_route_buffer_candidate();
-    load_scenario_enemy_placement_epp_or_write_minus_one_marker_candidate();
-    release_first_matching_asset_for_each_key_in_range_candidate(0x2600, 2);
+    load_scenario_message_binary();
+    load_scenario_rtp_route_buffer();
+    load_scenario_enemy_placement_epp();
+    release_assets_by_key_range(0x2600, 2);
     func_001D5200();
     flCompact();
     load_scenario_door_records_and_initialize_admission_bytes_candidate();
     clear_sixty_four_position_record_pool_candidate();
     func_0060DE80();
-    read_shared_vblank_counter_without_advancing_game_state();
+    read_vblank_counter();
     D_00306590.unk10[2] = 0;
     D_00306590.unk3E = 0;
 }
 
 void initialize_scene_stream_stage_once_using_flag43fe_candidate(void) {
     if (D_00306590.unk3E == 0) {
-        draw_status_sprite_three_passes_after_frame_drain_candidate();
+        draw_status_sprite_three_passes();
         D_00306590.unk3E = 1;
     }
 }
 
 void compact_resource_heap_around_two_resource_setup_stages_candidate(void) {
     flCompact();
-    load_current_selection_texture_list_at_key_2000_candidate();
-    load_default_texture_list_at_key_2500_candidate();
+    load_selection_texture_list_key_2000();
+    load_default_texture_list_at_key_2500();
     flCompact();
 }
 
@@ -1140,13 +1140,13 @@ void func_005BA810(void) {
         }
     }
     flCompact();
-    load_common_player_motion_once_and_reset_pair_cursors_candidate();
-    load_scenario_numbered_motion_table_into_sparse_bank_candidate(D_00306590.unk1A);
+    load_common_player_motion_once();
+    load_scenario_motion_table(D_00306590.unk1A);
     flCompact();
     libsnap_send_op04_create_slot();
     flCompact();
     queue_stream_request_2a00_if_online(D_00306590.unk1A);
-    construct_scenario_object_bank_under_texture_key_2a00_candidate(D_00306590.unk1A);
+    construct_object_bank_key_2A00(D_00306590.unk1A);
     flCompact();
 }
 
@@ -1169,17 +1169,17 @@ void reload_current_scene_and_reinitialize_roster_actor_bindings_candidate(void)
     s32 i;
     DrawObjFull *obj;
 
-    close_pending_sound_bank_loader_and_reset_queue_context_candidate();
-    read_shared_vblank_counter_without_advancing_game_state();
+    close_sound_bank_loader();
+    read_vblank_counter();
     initialize_scene_stream_stage_once_using_flag43fe_candidate();
-    load_common_player_motion_once_and_reset_pair_cursors_candidate();
+    load_common_player_motion_once();
     Script_StartIdleThreads();
     ensure_room_resources_for_cache_key(D_00306590.unk1A, D_00306590.unk1C, D_00306590.unk1E);
-    refresh_selected_spk_and_spm_actor_and_common_resource_tables_candidate();
+    refresh_spk_spm_resource_tables();
     for (i = 0, obj = D_00476DD0; i < (s32)D_0023BE14; i++, obj++) {
         ensure_actor_model_resource_slot_candidate(i, obj);
     }
-    read_shared_vblank_counter_without_advancing_game_state();
+    read_vblank_counter();
 }
 
 #ifdef VERSION_F2
@@ -1210,16 +1210,16 @@ void finalize_room_loading_and_recreate_actor_resource_instances_candidate(void)
     s32 i;
 
 #endif
-    read_shared_vblank_counter_without_advancing_game_state();
+    read_vblank_counter();
     flCompact();
-    reload_common_and_character_motion_banks_when_room_selector_changes();
+    reload_motion_banks_on_room_change();
     flCompact();
 #ifdef VERSION_F2
     func_1B2B20();
 #else
     func_001B1E70();
 #endif
-    reconcile_mode_one_asset_caches_against_two_requested_room_lists_candidate();
+    reconcile_mode1_asset_caches();
 #ifdef VERSION_F2
     func_006965E0();
 #else
@@ -1236,7 +1236,7 @@ void finalize_room_loading_and_recreate_actor_resource_instances_candidate(void)
     rebuild_target_distance_bearing_admission_caches_and_sorted_lists_candidate();
     clear_contact_registry_and_auxiliary_collision_boundary_candidate();
     func_006897A0();
-    load_relocate_and_dispatch_room_sections_through_owned_callback_table_candidate();
+    load_relocate_dispatch_room_sections();
     apply_pending_actor_bound_scene_transition_control_candidate();
     flCompact();
 #ifdef VERSION_F2
@@ -1271,10 +1271,10 @@ void finalize_room_loading_and_recreate_actor_resource_instances_candidate(void)
         }
     }
 #else
-    initialize_four_room_sound_records_and_enqueue_room_cue_candidate();
+    init_room_sound_records_and_cue();
 #endif
-    read_shared_vblank_counter_without_advancing_game_state();
-    invoke_overlay_810F40_only_in_session_mode1();
+    read_vblank_counter();
+    invoke_overlay_810F40_in_mode1();
 #ifdef VERSION_F2
     func_006BA8C0();
 #endif
@@ -1291,10 +1291,10 @@ void load_scenario_stage_resources_then_enter_active_primary_two_candidate(void)
     finalize_room_loading_and_recreate_actor_resource_instances_candidate();
     D_0048BF60.unk64 = 0;
     func_00345480();
-    start_float_overlay_fall_with_session_shifted_duration_candidate(0x10, 0xFF000000);
+    start_float_overlay_fall(0x10, 0xFF000000);
     set_scenario_primary_and_clear_three_subphases_and_timer_candidate(2);
     AdxDelete__Fv();
-    select_font_six_then_reset_text_render_workspace_and_register_draw_callback();
+    select_font6_reset_text_workspace();
     D_00306590.unk10[2] = 0;
 }
 
@@ -1304,7 +1304,7 @@ void hide_roster_and_teardown_room_resources_by_transition_flags_candidate(void)
     s32 i;
     DrawObjFull *o;
 
-    clear_text_queue_and_unregister_message_draw_callback_candidate();
+    clear_text_queue_and_unregister();
     func_003419C0();
     for (i = 0, o = D_00476DD0; i < (s32)D_0023BE14; i++, o++) {
         o->visible = 0;
@@ -1322,14 +1322,14 @@ void hide_roster_and_teardown_room_resources_by_transition_flags_candidate(void)
         }
         if (D_0048BF60.unk28 != 0) {
             release_linked_scene_models_and_select_primary_resource_range_candidate(0);
-            clear_motion_and_scene_resource_selectors_and_reset_id_arrays();
+            clear_resource_selectors_reset_ids();
             release_npc_models_and_reload_range(0);
         } else {
             release_linked_scene_models_and_select_primary_resource_range_candidate(1);
             release_npc_models_and_reload_range(1);
         }
     }
-    trim_inactive_model_part_arena_tail_after_highest_marked_span();
+    trim_model_part_arena_tail();
     func_00551DB0();
     func_005A9740();
     func_00590B60();
@@ -1392,7 +1392,7 @@ s32 func_005BC430(void) {
     func_005903A0();
     clear_thirty_two_cutscene_light_start_end_record_pairs();
     clear_camera_curve_channel_state_108_bytes_candidate();
-    initialize_cutscene_keyed_fullscreen_color_and_clear_track_pointer_candidate(0xFF000000);
+    init_cutscene_fullscreen_color(0xFF000000);
     func_0064A670();
     D_00306590.unk1A = D_0035FFD0.room2[0];
     D_00306590.unk1C = D_0035FFD0.room2[1];
@@ -1407,7 +1407,7 @@ s32 func_005BC430(void) {
     initialize_scene_texture_color_and_render_program_workers_candidate();
     load_demo_motion_triple(D_00306590.unk1A, D_0035FFD0.a, D_0035FFD0.b, D_0035FFD0.who);
     for (i = 0, t = D_0035FFD0.things; i < D_0035FFD0.unk18; i++, t += 0x11A0) {
-        load_indexed_cutscene_texture_list_at_key_3000_plus_eight_index_candidate(i, *(u16 *)(t + 0x1180));
+        load_cutscene_texture_list_key_3000(i, *(u16 *)(t + 0x1180));
         send_op0b_small(t, i, *(u16 *)(t + 0x1180));
         for (j = 0; j < 8; j++) {
             t[8 + j] = 1;
@@ -1419,20 +1419,20 @@ s32 func_005BC430(void) {
             func_0064A6F0(D_0035FFD0.sets[j].id, D_0035FFD0.a, D_0035FFD0.sets[j].a[i][0], D_0035FFD0.sets[j].b[i][0]);
         }
     }
-    load_current_selection_texture_list_at_key_2400_candidate();
+    load_selection_texture_list_key_2400();
     build_and_send_list_screen_msg();
-    load_scenario_dm_event_file_into_selected_workspace_candidate(0);
+    load_scenario_dm_event_file(0);
     return 0;
 }
 
 /* The demo stream (1) resumes. */
 void call_stream_channel_operation1adf50_for_channel_one_candidate(void) {
-    restore_channel_current_level_clear_pause_flag_and_unpause_candidate(1);
+    restore_channel_level_and_unpause(1);
 }
 
 /* The demo stream (1) is let go. */
 void stop_stream_channel_one_adapter_candidate(void) {
-    stop_stream_channel_after_backend_noop_candidate(1);
+    stop_stream_channel_after_backend_noop(1);
 }
 
 #pragma push
@@ -1801,17 +1801,17 @@ void func_005BD690(void) {
         break;
     case 1:
         if (D_0023BE7C->kind == 1) {
-            if (D_0048BF60.unk3B == 1 && query_prepared_stream_channel_start_readiness_candidate(1) == 0) {
+            if (D_0048BF60.unk3B == 1 && query_stream_channel_start_ready(1) == 0) {
                 break;
             }
-        } else if (query_prepared_stream_channel_start_readiness_candidate(1) == 0) {
+        } else if (query_stream_channel_start_ready(1) == 0) {
             break;
         }
         if (D_0023BE7C->kind == 0) {
             D_0023BE7C->sub = 3;
-            conditionally_release_stream_start_wait_candidate(1);
-            start_float_overlay_fall_with_session_shifted_duration_candidate(1, 0xFF000000);
-            initialize_cutscene_keyed_fullscreen_color_and_clear_track_pointer_candidate(0xFF000000);
+            conditionally_release_stream_start_wait(1);
+            start_float_overlay_fall(1, 0xFF000000);
+            init_cutscene_fullscreen_color(0xFF000000);
         } else {
             func_00349B40();
             D_0023BE7C->sub++;
@@ -1825,13 +1825,13 @@ void func_005BD690(void) {
         if (func_0034A290() == 2) {
             D_0023BE7C->sub++;
             if (D_0048BF60.unk3B == 1) {
-                conditionally_release_stream_start_wait_candidate(1);
+                conditionally_release_stream_start_wait(1);
             }
             if (D_0048BF60.unk3B > 1) {
                 call_stream_channel_operation1adf50_for_channel_one_candidate();
             }
-            initialize_cutscene_keyed_fullscreen_color_and_clear_track_pointer_candidate(0xFF000000);
-            start_float_overlay_fall_with_session_shifted_duration_candidate(1, 0xFF000000);
+            init_cutscene_fullscreen_color(0xFF000000);
+            start_float_overlay_fall(1, 0xFF000000);
         }
         break;
     case 3:
@@ -1848,9 +1848,9 @@ void func_005BD690(void) {
             D_0023BE7C->sub = 0;
             D_0023BE7C->sub2 = 0;
             D_0048BF60.unk3D[1] = 0;
-            clear_resident_text_queue_work_only_candidate();
-            stop_stream_channel_and_clear_engine_flag_candidate(1);
-            stop_stream_channel_and_clear_engine_flag_candidate(2);
+            clear_resident_text_queue_work_only();
+            stop_stream_channel(1);
+            stop_stream_channel(2);
             flSndAllStop();
             if (D_0023BE7C->kind != 0) {
                 func_00349DE0();
@@ -1869,10 +1869,10 @@ void func_005BD690(void) {
             D_0023BE7C->sub = 0;
             D_0023BE7C->sub2 = 0;
             D_0048BF60.unk3D[1] = 0;
-            stop_stream_channel_and_clear_engine_flag_candidate(1);
-            stop_stream_channel_and_clear_engine_flag_candidate(2);
+            stop_stream_channel(1);
+            stop_stream_channel(2);
             flSndAllStop();
-            clear_resident_text_queue_work_only_candidate();
+            clear_resident_text_queue_work_only();
         } else {
             for (i = 0; i < 0x10; i++) {
                 D_006D8A70[i]();
@@ -1916,19 +1916,19 @@ s32 func_005BDA70(void) {
             r = 1;
             break;
         }
-        start_float_overlay_rise_with_session_shifted_duration_candidate(1, 0xFF000000);
-        set_rgb_palette_entry_and_publish_opaque_color(0);
+        start_float_overlay_rise(1, 0xFF000000);
+        set_palette_entry_opaque(0);
         D_0023BE7C->step++;
         D_0023BE7C->sub = 0;
         D_0023BE7C->sub2 = 0;
         D_0023BE7C->sub3 = 0;
         break;
     case 3:
-        if (test_float_overlay_status_equals_63_candidate() == 0) {
+        if (test_float_overlay_status_equals_63() == 0) {
             break;
         }
-        stop_stream_channel_and_clear_engine_flag_candidate(1);
-        stop_stream_channel_and_clear_engine_flag_candidate(2);
+        stop_stream_channel(1);
+        stop_stream_channel(2);
         Msg_ShowNext();
         if (D_0035FFD0.item == 0) {
             D_0035FFD0.owner = 0;
@@ -1948,7 +1948,7 @@ s32 func_005BDA70(void) {
         D_0023BE7C->sub = 0;
         D_0023BE7C->sub2 = 0;
         D_0023BE7C->sub3 = 0;
-        select_font_six_then_reset_text_render_workspace_and_register_draw_callback();
+        select_font6_reset_text_workspace();
         break;
     }
     return r;
@@ -2033,9 +2033,9 @@ void collect_roster_for_cutscene_and_begin_scene_transition_candidate(void) {
         D_0048BF60.unk28 = 0;
         D_0048BF60.unkCA = 0;
     }
-    start_float_overlay_fall_with_session_shifted_duration_candidate(1, 0xFF000000);
-    start_letterbox_alpha_ramp_with_selected_direction_candidate(1, 0);
-    select_font_six_then_reset_text_render_workspace_and_register_draw_callback();
+    start_float_overlay_fall(1, 0xFF000000);
+    start_letterbox_alpha_ramp(1, 0);
+    select_font6_reset_text_workspace();
 }
 #endif
 
@@ -2051,26 +2051,26 @@ void sequence_six_phase_scenario_shutdown_restore_and_actor_reload_candidate(voi
     switch (D_0048BF60.step) {
     case 0:
         g->timer = 0;
-        request_room_owner_by_session_mode_candidate(D_0048BF60.unk1D);
-        close_pending_sound_bank_loader_and_reset_queue_context_candidate();
+        request_room_owner_by_session_mode(D_0048BF60.unk1D);
+        close_sound_bank_loader();
         if ((s8)g->unk65 != 0) {
             g->step = 2;
             break;
         }
-        request_room_sound_final_variants_then_clear_work_pool_candidate();
-        configure_stream_channel_level_ramp_candidate(0, 0, 10);
-        configure_stream_channel_level_ramp_candidate(1, 0, 10);
-        start_float_overlay_rise_with_session_shifted_duration_candidate(0x10, 0xFF000000);
-        service_deferred_actor_interaction_room_flag_clears_candidate();
+        request_room_sound_variants_clear_pool();
+        configure_stream_channel_level_ramp(0, 0, 10);
+        configure_stream_channel_level_ramp(1, 0, 10);
+        start_float_overlay_rise(0x10, 0xFF000000);
+        service_deferred_room_flag_clears();
         g->step++;
         break;
     case 1:
-        if (test_float_overlay_status_equals_63_candidate() != 0) {
-            set_rgb_palette_entry_and_publish_opaque_color(0);
+        if (test_float_overlay_status_equals_63() != 0) {
+            set_palette_entry_opaque(0);
             func_00341B20();
-            pause_ADXT_channel_and_set_engine_pause_flag_candidate(0);
-            stop_stream_channel_and_clear_engine_flag_candidate(1);
-            stop_stream_channel_and_clear_engine_flag_candidate(2);
+            pause_ADXT_channel(0);
+            stop_stream_channel(1);
+            stop_stream_channel(2);
             flSndAllStop();
             g->step++;
             break;
@@ -2078,24 +2078,24 @@ void sequence_six_phase_scenario_shutdown_restore_and_actor_reload_candidate(voi
         service_scenario_gameplay_workers_with_signed_control_flag_and_late_phase_gate_candidate();
         break;
     case 2:
-        pause_ADXT_channel_and_set_engine_pause_flag_candidate(0);
-        stop_stream_channel_and_clear_engine_flag_candidate(1);
-        stop_stream_channel_and_clear_engine_flag_candidate(2);
+        pause_ADXT_channel(0);
+        stop_stream_channel(1);
+        stop_stream_channel(2);
         flSndAllStop();
-        request_room_sound_final_variants_then_clear_work_pool_candidate();
+        request_room_sound_variants_clear_pool();
         func_00348DA0();
         collect_roster_for_cutscene_and_begin_scene_transition_candidate();
         if (D_0048BF88[0] == 0) {
-            start_float_overlay_rise_with_session_shifted_duration_candidate(0x10, 0xFF000000);
+            start_float_overlay_rise(0x10, 0xFF000000);
             g->step = 4;
             break;
         }
-        select_font_six_then_reset_text_render_workspace_and_register_draw_callback();
+        select_font6_reset_text_workspace();
         g->step++;
         break;
     case 3:
         if (func_005BDA70() != 0) {
-            start_float_overlay_rise_with_session_shifted_duration_candidate(1, 0xFF000000);
+            start_float_overlay_rise(1, 0xFF000000);
             g->step++;
         }
         if (D_0035FFFF[0] != 1) {
@@ -2119,9 +2119,9 @@ void sequence_six_phase_scenario_shutdown_restore_and_actor_reload_candidate(voi
             g->unkA6 = 1;
             g->unkA7 = 0;
             D_00306590.unk1A = D_0035FFFB[0];
-            route_session_operation_to_overlay_entry_810AC0_or_812B80();
+            route_session_op_810AC0_or_812B80();
             set_scenario_primary_and_clear_three_subphases_and_timer_candidate(0xC);
-            stop_port_zero_controller_vibration_candidate();
+            stop_port_zero_controller_vibration();
             break;
         }
         if (g->unkA7 != 0) {
@@ -2129,13 +2129,13 @@ void sequence_six_phase_scenario_shutdown_restore_and_actor_reload_candidate(voi
             g->unkA6 = 1;
             g->unk29 = 1;
             D_00306590.unk1A = D_0035FFFB[0];
-            route_session_operation_to_overlay_entry_810AC0_or_812B80();
+            route_session_op_810AC0_or_812B80();
             set_scenario_primary_and_clear_three_subphases_and_timer_candidate(0xC);
-            stop_port_zero_controller_vibration_candidate();
+            stop_port_zero_controller_vibration();
             break;
         }
         func_00341B20();
-        set_rgb_palette_entry_and_publish_opaque_color(0);
+        set_palette_entry_opaque(0);
         g->step++;
         break;
     case 5:
@@ -2143,7 +2143,7 @@ void sequence_six_phase_scenario_shutdown_restore_and_actor_reload_candidate(voi
         for (p = D_00476DD0, i = 0; i < 8; p++, i++) {
             release_actor_model_resource_slot_candidate(i, p);
         }
-        release_motion_family_zero_and_clear_global_flag_candidate();
+        release_motion_family0();
         hide_roster_and_teardown_room_resources_by_transition_flags_candidate();
         func_005BCBF0();
         D_0048BF50[0] = 0;
@@ -2159,16 +2159,16 @@ void sequence_six_phase_scenario_shutdown_restore_and_actor_reload_candidate(voi
         reload_current_room_resources_and_publish_room_group_under_loading_gate_candidate();
         D_00306590.unk18 = 0;
         for (p = D_00476DD0, i = 0; i < 8; p++, i++) {
-            load_actor_selected_weapon_sound_bank_synchronously_candidate(p);
+            load_actor_weapon_sound_bank_sync(p);
         }
         Players_Update();
         func_006897A0();
         func_00346900();
         func_00346990();
-        start_float_overlay_fall_with_session_shifted_duration_candidate(0x10, 0xFF000000);
+        start_float_overlay_fall(0x10, 0xFF000000);
         set_scenario_primary_and_clear_three_subphases_and_timer_candidate(2);
         AdxDelete__Fv();
-        select_font_six_then_reset_text_render_workspace_and_register_draw_callback();
+        select_font6_reset_text_workspace();
         ItemSlot_ClearAllReservations();
         service_room_entity_owner_changes_and_flush_queued_payloads();
         break;
@@ -2326,17 +2326,17 @@ void func_005CEBF0(void) {
 
     tex = rescache_lookup_current(0x4000);
     if (tex != 0) {
-        set_rgb_palette_entry_and_publish_opaque_color(0);
-        initialize_render_state_if_flag_clear_candidate();
+        set_palette_entry_opaque(0);
+        initialize_render_state_if_flag_clear();
         flSetRenderState(0xD, 0);
         flSetRenderState(0x5F, 5);
         flSetRenderState(0x60, 0);
         flSetRenderState(0x63, 0);
         flSetRenderState(0x6C, 0);
-        tail_alias_texture_palette_residency_list_admission_candidate(1, &tex);
+        admit_texture_palette_residency(1, &tex);
         flSetRenderState(4, tex);
-        publish_combined_render_mode_from_two_lookup_tables(4, 5);
-        emit_textured_sprite_from_signed_halfword_descriptor_candidate(&D_006D8F60);
+        publish_combined_render_mode(4, 5);
+        emit_textured_sprite_from_desc(&D_006D8F60);
     }
 }
 
@@ -2383,14 +2383,14 @@ void initialize_category_ten_work_matrix_then_service_state_one_model_update(u8 
     }
 }
 
-/* release_actor_model_resource_slot_candidate for the four players, then release_motion_family_zero_and_clear_global_flag_candidate. */
+/* release_actor_model_resource_slot_candidate for the four players, then release_motion_family0. */
 void func_005BFF40(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
         release_actor_model_resource_slot_candidate(i, &D_00476DD0[i]);
     }
-    release_motion_family_zero_and_clear_global_flag_candidate();
+    release_motion_family0();
 }
 
 /* The first free slot of D_00360104's 16 (not in use, unk1198 clear): made type 10 and taken. */

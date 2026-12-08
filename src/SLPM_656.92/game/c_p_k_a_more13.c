@@ -15,6 +15,7 @@ s32 func_005454A0(void *a, void *b, u8 x, u8 y);
 s32 func_0070AD40(void *a, void *b, u8 x, u8 y);
 s32 func_0070ADD0(void *a, void *b, u8 x, u8 y);
 
+/* Runs the record route setup for the given record kind and variant; returns its result. */
 s32 func_00545410(void *a, void *b, u8 x, u8 y) {
     s32 r = 0;
 
@@ -35,6 +36,7 @@ s32 func_00545410(void *a, void *b, u8 x, u8 y) {
     return r;
 }
 
+/* Runs the record route setup for the given record kind and variant; returns its result. */
 s32 func_005454A0(void *a, void *b, u8 x, u8 y) {
     s32 r = 0;
 
@@ -55,6 +57,7 @@ s32 func_005454A0(void *a, void *b, u8 x, u8 y) {
     return r;
 }
 
+/* Runs the record route setup for the given record kind and variant; returns its result. */
 s32 func_0070AD40(void *a, void *b, u8 x, u8 y) {
     s32 r = 0;
 
@@ -75,6 +78,7 @@ s32 func_0070AD40(void *a, void *b, u8 x, u8 y) {
     return r;
 }
 
+/* Runs the record route setup for the given record kind and variant; returns its result. */
 s32 func_0070ADD0(void *a, void *b, u8 x, u8 y) {
     s32 r = 0;
 

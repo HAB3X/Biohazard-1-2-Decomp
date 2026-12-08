@@ -12,6 +12,7 @@ extern QNet gQNet;
 #ifdef VERSION_F2
 extern u8 D_00720BE4[];
 #endif
+/* Tells whether the quest network state is running. */
 s32 QuestNet_IsRunning(void) {
 #ifdef VERSION_F2
     return D_00720BE4[0] == QNET_STATE_RUN;

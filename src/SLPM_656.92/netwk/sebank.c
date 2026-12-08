@@ -10,5 +10,5 @@
 void func_0058AD50(void);
 
 void func_0058AD50(void) {
-    request_stream_identifier_or_begin_prior_stream_transition_candidate(0, 10, 0);
+    request_stream_or_prior_transition(0, 10, 0);
 }

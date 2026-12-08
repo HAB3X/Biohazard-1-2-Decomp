@@ -9,6 +9,7 @@
 
 void func_006F7430(Thing *t, u8 k);
 
+/* Puts the actor in action 3 and picks its substate from the given kind and whether it has a flag set. */
 void func_006F7430(Thing *t, u8 k) {
     t->act[0] = 3;
     t->act[2] = 0;

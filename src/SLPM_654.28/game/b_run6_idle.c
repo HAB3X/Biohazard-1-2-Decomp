@@ -29,8 +29,9 @@ typedef struct {
 } IdleView;
 
 void advance_room_route_script_phase_and_clear_local_subphase_state_candidate(void *o);
-void save_actor_6d6de0_transform_and_sequence_to_record_candidate_00690620(void);
+void save_actor_6d6de0_transform(void);
 
+/* Takes the next of 32 small records, clears it, stores an id in it and returns it, or NULL when all are used. */
 s8 *func_00663240(s8 id) {
     s8 *e;
 
@@ -44,12 +45,13 @@ s8 *func_00663240(s8 id) {
     return e;
 }
 
-void wait_global400_then_advance_and_save_room_route_phase_candidate(Thing *t) {
+/* Waits for a global flag and then moves the room script on; resets the actor while its flag is clear. */
+void wait_global400_then_advance(Thing *t) {
     IdleView *v = (IdleView *)t;
 
     if (*(s32 *)0x48AD94 & 0x400) {
         advance_room_route_script_phase_and_clear_local_subphase_state_candidate(t);
-        save_actor_6d6de0_transform_and_sequence_to_record_candidate_00690620();
+        save_actor_6d6de0_transform();
         return;
     }
     if (!(v->bits & 0x80000)) {

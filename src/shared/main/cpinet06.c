@@ -27,6 +27,7 @@ int Ave_DhcpRequestNb();
 
 int Ave_DhcpGetGateway();
 
+/* Finishes the PPP connection and sets the interface status to 5. */
 // src: MH1 (mh1-xbox cpinet06.c)
 s16 CpInetPppFinish(void) {
     s16 r = Ave_PppFinish();
@@ -35,6 +36,7 @@ s16 CpInetPppFinish(void) {
     return r;
 }
 
+/* Releases the PPP module and clears its initialised flag. */
 // src: MH1 (mh1-xbox cpinet06.c)
 s16 CpInetPppCleanup(void) {
     s16 r = Ave_PppDisp();
@@ -43,6 +45,7 @@ s16 CpInetPppCleanup(void) {
     return r;
 }
 
+/* Starts the negotiation (NDG) module and sets its initialised flag. */
 // src: MH1 (mh1-xbox cpinet06.c)
 s16 CpInetNdgInitialize(void) {
     s16 r = Ave_NdgInit();
@@ -51,11 +54,13 @@ s16 CpInetNdgInitialize(void) {
     return r;
 }
 
+/* Polls the negotiation module. */
 // src: MH1 (mh1-xbox cpinet06.c)
 s16 CpInetNdgPolling(void) {
     return Ave_NdgPolling();
 }
 
+/* Finishes negotiation and sets the interface status to 5. */
 // src: MH1 0x00236560
 s16 CpInetNdgFinish(void) {
     s16 r = Ave_NdgFinish();
@@ -64,6 +69,7 @@ s16 CpInetNdgFinish(void) {
     return r;
 }
 
+/* Releases the negotiation module and clears its initialised flag. */
 // src: MH1 0x00236590
 s16 CpInetNdgCleanup(void) {
     s16 r = Ave_NdgDisp();
@@ -72,6 +78,7 @@ s16 CpInetNdgCleanup(void) {
     return r;
 }
 
+/* Starts the DHCP module and sets its initialised flag. */
 // src: MH1 (mh1-xbox cpinet06.c)
 s16 CpInetDhcpInitialize(void) {
     s16 r = Ave_DhcpInit();
@@ -80,16 +87,19 @@ s16 CpInetDhcpInitialize(void) {
     return r;
 }
 
+/* Starts a DHCP request without waiting. */
 // src: MH1 (mh1-xbox cpinet06.c)
 s16 CpInetDhcpRequestNb(void) {
     return Ave_DhcpRequestNb();
 }
 
+/* Returns the gateway address that DHCP assigned. */
 // src: MH1 (mh1-xbox cpinet06.c)
 s16 CpInetDhcpGetGateway(void) {
     return Ave_DhcpGetGateway();
 }
 
+/* Resets the count of TCP sockets closing with a delay. */
 // src: MH1 0x002368B0
 void CpInetTcpDelayCloseReset(void) {
     tcp_delay_close_num[0] = 0;

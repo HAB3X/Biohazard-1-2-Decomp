@@ -16,25 +16,28 @@ typedef struct {
     s16 timer;
 } TimerView;
 
-void count_region_sequence_motion_cycles_then_select_motion_36(Thing *t) {
+/* Counts each completed cycle of the animation and, after the last, moves to the next phase and starts motion
+   0x36. */
+void count_region_sequence_motion_cycles(Thing *t) {
     if (tick_actor_animation_tracks_candidate(t, 1.0f) == 2) {
-        s16 n = FIELD(t, s16, 0xE) - 1;
-        FIELD(t, s16, 0xE) = n;
+        s16 n = t->unkE - 1;
+        t->unkE = n;
         if (n <= 0) {
-            FIELD(t, u8, 0xA)++;
+            t->act[2]++;
             func_00678E60(t, 0x36, 0);
             activate_actor_animation_track_banks(t);
         }
     }
 }
 
-void expire_interaction_flag_delay_into_phase_three_motion_eight_and_binding(Thing *t) {
+/* Ticks the actor's animation and, when its delay ends, starts motion 8 and a 60-frame wait. */
+void expire_interaction_flag_delay(Thing *t) {
     TimerView *v = (TimerView *)t;
     s16 n;
 
     FIELD(t, s16, 0x54A) = 0xF;
-    FIELD(t, u8, 0x32) = 0xFF;
-    FIELD(t, s32, 0xC94) |= 0x201;
+    t->unk32 = 0xFF;
+    t->unkC94 |= 0x201;
     tick_actor_animation_tracks_candidate(t, 1.0f);
     n = v->timer - 1;
     v->timer = n;

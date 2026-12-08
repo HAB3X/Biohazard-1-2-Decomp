@@ -9,12 +9,14 @@ extern void (*D_006FE3A0[])(Thing *);
 extern u32 D_006E5940[][17];
 extern u8 D_0048C01A[];
 
-void enqueue_work_pointer_with_tags2_7_when_54a_bit4_clear_candidate(Thing *t);
+void enqueue_work_pointer_with_tags2_7(Thing *t);
 void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s8 code);
 
-void update_actor_6d75d0_response_state_dispatch_candidate(Thing *t) {
+/* Runs the actor's response handler for its action and queues it for drawing unless it has no target or no health
+   left. */
+void update_actor_6d75d0_response_state(Thing *t) {
     t->unk54A = 0x13;
-    FIELD(t, u8, 0xBA5) = 1;
+    t->unkBA5 = 1;
     D_006FE370[t->act[0]](t);
     if (t->unk1A8 == NULL) {
         t->unk54A |= 4;
@@ -22,10 +24,11 @@ void update_actor_6d75d0_response_state_dispatch_candidate(Thing *t) {
     if (t->hp <= 0) {
         t->unk54A |= 4;
     }
-    enqueue_work_pointer_with_tags2_7_when_54a_bit4_clear_candidate(t);
+    enqueue_work_pointer_with_tags2_7(t);
 }
 
-void initialize_actor_6d75d0_variant_zero_interval_candidate(Thing *t) {
+/* Shows the actor and sets its timer from the player count. */
+void initialize_actor_6d75d0_variant_zero(Thing *t) {
     t->visible = 1;
     t->shadow = 0;
     switch (D_0048C01A[0]) {
@@ -44,10 +47,11 @@ void initialize_actor_6d75d0_variant_zero_interval_candidate(Thing *t) {
     }
 }
 
-void tick_actor_6d75d0_active_variant_and_health_response_candidate(Thing *t) {
+/* Runs the actor's active handler for its variant and, when its health is gone, switches it to action 2. */
+void tick_actor_6d75d0_active_variant(Thing *t) {
     t->unk32 = 0;
     D_006FE390[t->unk4](t);
-    if (FIELD(t, u8, 0x13F) != 0) {
+    if (t->parts[75] != 0) {
         D_006FE3A0[t->unk4](t);
     }
     if (t->hp <= 0) {
@@ -58,11 +62,12 @@ void tick_actor_6d75d0_active_variant_and_health_response_candidate(Thing *t) {
     }
 }
 
-void admit_actor_6d75d0_resource_flag10_terminal_response_candidate(Thing *t) {
+/* Kills the actor and publishes the change when its part flags say it is out of bounds. */
+void admit_actor_6d75d0_resource_flag10(Thing *t) {
     u8 k;
 
     if (FIELD(t, s32, 0x138) > 0) {
-        k = FIELD(t, u8, 0x142);
+        k = t->parts[78];
         if (k < 0x3F && (D_006E5940[k][0] & 0x10)) {
             t->hp = 0;
             conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 8);

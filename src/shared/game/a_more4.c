@@ -575,7 +575,7 @@ void play_reaction_motion21_until_completion_then_enter_primary4_secondary0(Draw
 void Char_Recover(DrawObjFull *o, s32 cond);
 void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b);
 void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
-void request_actor_surface_sound_with_random_variant_and_optional_second_layer_candidate(DrawObjFull *o, s32 a);
+void request_actor_surface_sound(DrawObjFull *o, s32 a);
 void set_actor_action_one_secondary_b6_snapshot_and_publish_selector_1(void *o);
 void set_actor_action_one_secondary_b8_snapshot_and_publish_selector_1(void *o);
 void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
@@ -624,7 +624,7 @@ typedef struct {
 s32 route_actor_f78_flag_to_d10_mode_and_optional_secondary6e_candidate(ActorF78 *o) {
     if (o->unkF78 != 0) {
         o->unkD10 = 5;
-        request_actor_surface_sound_with_random_variant_and_optional_second_layer_candidate((DrawObjFull *)o, 0);
+        request_actor_surface_sound((DrawObjFull *)o, 0);
     } else {
         o->unkD10 = 1;
     }

@@ -7,6 +7,7 @@
 extern u8 D_00476DD0[];
 extern u8 D_0048BF7D[];
 
+/* Script command: stores a target position and facing in an actor (4 means the selected one). */
 s32 script_op_set_actor_target_transform(u32 *args) {
     s32 id;
     u8 *t;

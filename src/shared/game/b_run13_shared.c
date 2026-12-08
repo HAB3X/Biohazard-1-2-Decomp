@@ -139,7 +139,7 @@ typedef struct {
 
 u16 func_001ADEF0(s32 n);
 s16 func_00603480(s32 a);
-void randomize_actor_6d_phase_b_for_state_one_two_candidate_0069F560(Thing *t);
+void randomize_actor_6d_phase_b(Thing *t);
 
 typedef struct {
     s16 a;
@@ -625,7 +625,7 @@ void init_action_wait_timers(Thing *t) {
         }
         break;
     }
-    randomize_actor_6d_phase_b_for_state_one_two_candidate_0069F560(t);
+    randomize_actor_6d_phase_b(t);
 }
 
 /* Starts the motion a table row names on every animation track of the actor that has no active bank. */

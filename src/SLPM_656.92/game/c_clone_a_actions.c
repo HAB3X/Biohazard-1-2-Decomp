@@ -14,8 +14,9 @@ extern void (*D_00751090[])(DrawObjFull *o);
 void func_006FD2F0(DrawObjFull *o);
 void func_00710E20(DrawObjFull *o);
 void func_00714760(DrawObjFull *o);
-void randomize_actor_6d_phase_b_for_state_one_two_candidate_0069F560(DrawObjFull *o);
+void randomize_actor_6d_phase_b(DrawObjFull *o);
 
+/* Runs the actor's idle handler when the game is idle and the actor has its flag, otherwise its normal handler. */
 void func_006FD2F0(DrawObjFull *o) {
     if (is_idle() == 1 && FIELD(o, u8, 0x100) != 0) {
         D_0074FDB0[o->type](o);
@@ -24,6 +25,7 @@ void func_006FD2F0(DrawObjFull *o) {
     }
 }
 
+/* Runs the actor's idle handler when the game is idle and the actor has its flag, otherwise its normal handler. */
 void func_00710E20(DrawObjFull *o) {
     if (is_idle() == 1 && FIELD(o, u8, 0x100) != 0) {
         D_00750B30[o->type](o);
@@ -32,6 +34,7 @@ void func_00710E20(DrawObjFull *o) {
     }
 }
 
+/* Runs the actor's idle handler when the game is idle and the actor has its flag, otherwise its normal handler. */
 void func_00714760(DrawObjFull *o) {
     if (is_idle() == 1 && FIELD(o, u8, 0x100) != 0) {
         D_007510B0[o->type](o);
@@ -40,7 +43,8 @@ void func_00714760(DrawObjFull *o) {
     }
 }
 
-void randomize_actor_6d_phase_b_for_state_one_two_candidate_0069F560(DrawObjFull *o) {
+/* Picks a random 0 or 1 for the actor when it is in action 1, substate 2. */
+void randomize_actor_6d_phase_b(DrawObjFull *o) {
     if (o->act[0] == 1) {
         /* match: a one-case switch gives the original's beq-over-jump layout; an if gives a short branch. */
         switch (o->act[1]) {

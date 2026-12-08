@@ -16,6 +16,7 @@ typedef struct {
     f32 z;
 } CallbackTask;
 
+/* Script command: starts a positional sound task at the given position; returns 0. */
 s32 script_op_create_callback_task_5d93f0(u32 *args) {
     CallbackTask *task;
 

@@ -11,9 +11,11 @@ extern u16 D_003065AC[];
 s32 is_idle(void);
 void query_or_execute_single_cross_room_action_candidate(DrawObjFull *o, s32 a);
 
+/* For an auxiliary actor, runs its cross-room action and, when it is in another room, hides it and clears its
+   state. */
 void execute_admitted_aux_actor_cross_room_action_then_reset_flags_and_state_candidate(DrawObjFull *o) {
-    if (is_idle() != 0 && FIELD(o, u8, 0xABA) != 0 && o->type == 0 && o->kind != 0) {
-        FIELD(o, u8, 0xBE8) = 0;
+    if (is_idle() != 0 && o->unkABA != 0 && o->type == 0 && o->kind != 0) {
+        o->unkBD0 = 0;
         query_or_execute_single_cross_room_action_candidate(o, 1);
         if (o->unk1E2 != D_003065AC[0]) {
             o->visible = 0;

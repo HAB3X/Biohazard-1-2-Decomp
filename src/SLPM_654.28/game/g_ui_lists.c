@@ -81,19 +81,19 @@ extern s32 D_00723EBC[];
 extern s32 D_00723EC0[];
 extern u8 D_0070DE08[];
 
-s32 count_cbyte_ui_descriptors_until_negative_first_halfword_candidate(UiSprite *s);
+s32 count_cbyte_ui_descriptors(UiSprite *s);
 void draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(UiSprite *s, s32 n, u32 color);
-void set_active_font_line_and_glyph_advance_size_candidate(s32 n);
-void set_active_font_packed_rgba_candidate(u32 rgba);
-void set_active_font_cursor_xy_candidate(s32 x, s32 y);
+void set_font_line_and_advance_size(s32 n);
+void set_active_font_packed_rgba(u32 rgba);
+void set_active_font_cursor_xy(s32 x, s32 y);
 void append_file_icon_upload_and_sprite_candidate(s32 n);
-void enqueue_file_icon_packet_then_swap_second_buffers_candidate(void);
+void enqueue_file_icon_packet(void);
 void func_006B6330(void *a, u8 *src, s32 from, s32 to);
 void func_1B43C0(void *text);
-s32 return_disabled_resident_feature_query_zero_candidate(s32 id);
+s32 disabled_feature_query_zero(s32 id);
 s32 test_byte_bank_flag_unbounded(u32 n);
 void flSetRenderState(s32 cmd, u32 arg);
-void publish_combined_render_mode_from_two_lookup_tables(s32 a, s32 b);
+void publish_combined_render_mode(s32 a, s32 b);
 void tick_item_message_background_and_enqueue_selected_packet_candidate(s32 n);
 s32 rescache_lookup_current(s32 id);
 f32 Player_GetVirusPercent(void);
@@ -105,16 +105,16 @@ void draw_four_sixteen_pixel_ui_border_rectangles_candidate(void);
 u8 *func_006AB9D0(s32 id);
 u8 *func_006ABA20(s32 id);
 void func_006AB960(void *src, void *dst);
-void set_active_font_draw_order_word78_candidate(s32 n);
-void set_active_font_palette_index_word_candidate(s32 n);
+void set_active_font_draw_order_word78(s32 n);
+void set_active_font_palette_index_word(s32 n);
 s32 func_006AEF40(void);
 void func_006AE930(void);
 s32 func_006B6C00(void);
 void func_006B69D0(s32 n);
 void DemoCameraRequest(s32 id, s32 bank);
-void request_bank_zero_sound_event_zero_candidate(void);
-void request_bank_zero_sound_event_one_candidate(void);
-void request_bank_zero_sound_event_two_candidate(void);
+void request_bank_zero_sound_event_zero(void);
+void request_bank_zero_sound_event_one(void);
+void request_bank_zero_sound_event_two(void);
 
 /* Draws the open file's text page: the title, the page counter, then the page body with its line breaks and the
    <c0> and <c1> colour tags, and the arrows for the neighbouring pages. */
@@ -156,19 +156,19 @@ void draw_file_text_page(void) {
     start = entry[0];
     len = end - start;
     if (len < 0x100) {
-        set_active_font_draw_order_word78_candidate(-2);
-        set_active_font_packed_rgba_candidate(0x80808080);
-        set_active_font_palette_index_word_candidate(0);
-        set_active_font_line_and_glyph_advance_size_candidate(height);
-        set_active_font_cursor_xy_candidate(0x90, 0x88);
+        set_active_font_draw_order_word78(-2);
+        set_active_font_packed_rgba(0x80808080);
+        set_active_font_palette_index_word(0);
+        set_font_line_and_advance_size(height);
+        set_active_font_cursor_xy(0x90, 0x88);
         sprintf(line, D_0070DDF8, ((ListView *)D_0023BFBC)->title);
         func_1B43C0(line);
         if (D_00306590.unk3D == 0) {
-            set_active_font_line_and_glyph_advance_size_candidate(height);
+            set_font_line_and_advance_size(height);
             x = 0x1D8;
             y = 0x80;
         } else {
-            set_active_font_line_and_glyph_advance_size_candidate(height - 2);
+            set_font_line_and_advance_size(height - 2);
             x = 0x1D8;
             y = 0x78;
         }
@@ -177,11 +177,11 @@ void draw_file_text_page(void) {
         if (n > 0) {
             x -= n * (height / 2);
         }
-        set_active_font_cursor_xy_candidate(x, y);
+        set_active_font_cursor_xy(x, y);
         func_1B43C0(line);
         memcpy(line, (u8 *)(start + (s32)base), len);
         line[len] = 0;
-        set_active_font_line_and_glyph_advance_size_candidate(height);
+        set_font_line_and_advance_size(height);
         tx = 0x80;
         if (D_00306590.unk3D == 0) {
             tx = 0x8C;
@@ -190,8 +190,8 @@ void draw_file_text_page(void) {
             ty = 0xB8;
         }
         func_006AB960(line, text);
-        set_active_font_cursor_xy_candidate(tx, ty);
-        set_active_font_packed_rgba_candidate(0x80808080);
+        set_active_font_cursor_xy(tx, ty);
+        set_active_font_packed_rgba(0x80808080);
         src = text;
         line[0] = 0;
         dst = line;
@@ -201,7 +201,7 @@ void draw_file_text_page(void) {
                 *dst = 0;
                 func_1B43C0(line);
                 ty += height;
-                set_active_font_cursor_xy_candidate(tx, ty);
+                set_active_font_cursor_xy(tx, ty);
                 line[0] = 0;
                 dst = line;
                 src++;
@@ -212,9 +212,9 @@ void draw_file_text_page(void) {
                     line[0] = 0;
                     dst = line;
                     if (src[2] == 0x30) {
-                        set_active_font_packed_rgba_candidate(0x80808080);
+                        set_active_font_packed_rgba(0x80808080);
                     } else {
-                        set_active_font_packed_rgba_candidate(0x80008000);
+                        set_active_font_packed_rgba(0x80008000);
                     }
                     src += 4;
                 } else {
@@ -255,26 +255,26 @@ void func_006B66F0(void) {
     s32 i;
     s32 count;
 
-    set_active_font_line_and_glyph_advance_size_candidate(0x14);
-    set_active_font_packed_rgba_candidate(0x80808080);
+    set_font_line_and_advance_size(0x14);
+    set_active_font_packed_rgba(0x80808080);
     q = D_006FEAD0;
-    i = count_cbyte_ui_descriptors_until_negative_first_halfword_candidate(q) - 1;
+    i = count_cbyte_ui_descriptors(q) - 1;
     draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(q, i, -1);
     q += i;
     s = *q;
     s.x = D_0023B20C;
     draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(&s, 1, -1);
-    draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(D_006FF060, count_cbyte_ui_descriptors_until_negative_first_halfword_candidate(D_006FF060), -1);
+    draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(D_006FF060, count_cbyte_ui_descriptors(D_006FF060), -1);
     if (D_00720BE0[0] == 3) {
         append_file_icon_upload_and_sprite_candidate(((ListView *)D_0023BFBC)->unk3108);
-        enqueue_file_icon_packet_then_swap_second_buffers_candidate();
+        enqueue_file_icon_packet();
         draw_file_text_page();
         return;
     }
     p = (s32 *)D_0023BFB4;
     base = (u8 *)p;
     if (p != NULL) {
-        set_active_font_line_and_glyph_advance_size_candidate(0x14);
+        set_font_line_and_advance_size(0x14);
         count = p[0];
         ys = D_006FF160;
         shown = 0;
@@ -283,13 +283,13 @@ void func_006B66F0(void) {
         p++;
         for (; i < count; i++) {
             size = *p;
-            if (return_disabled_resident_feature_query_zero_candidate(0x5B) != 0 || test_byte_bank_flag_unbounded(i) != 0) {
+            if (disabled_feature_query_zero(0x5B) != 0 || test_byte_bank_flag_unbounded(i) != 0) {
                 if (shown >= ((ListView *)D_0023BFBC)->scroll) {
                     if (shown > ((ListView *)D_0023BFBC)->scroll + 5) {
                         break;
                     }
                     func_006B6330(text, base, p[2], p[3]);
-                    set_active_font_cursor_xy_candidate(0x90, *ys++);
+                    set_active_font_cursor_xy(0x90, *ys++);
                     func_1B43C0(text);
                     if (shown == ((ListView *)D_0023BFBC)->row + ((ListView *)D_0023BFBC)->scroll) {
                         for (j = 0; j < 3; j++) {
@@ -335,7 +335,7 @@ void func_006B7020(void) {
             tick_item_message_background_and_enqueue_selected_packet_candidate(1);
         }
         flSetRenderState(0x6C, 0);
-        publish_combined_render_mode_from_two_lookup_tables(4, 5);
+        publish_combined_render_mode(4, 5);
         D_00723EB4[0] = rescache_lookup_current(0x2600);
         D_00723EB8[0] = rescache_lookup_current(0x2601);
         D_00723EBC[0] = rescache_lookup_current(0x2602);
@@ -445,13 +445,13 @@ void func_006B32D0(void) {
                 row_ptr = &list->row;
                 if (list->row != 0) {
                     *row_ptr = list->row - 1;
-                    request_bank_zero_sound_event_two_candidate();
+                    request_bank_zero_sound_event_two();
                     return;
                 }
                 scroll_ptr = &list->scroll;
                 if (list->scroll != 0) {
                     *scroll_ptr = list->scroll - 1;
-                    request_bank_zero_sound_event_two_candidate();
+                    request_bank_zero_sound_event_two();
                     return;
                 }
             }
@@ -461,14 +461,14 @@ void func_006B32D0(void) {
                 if (list2->row != 5) {
                     if (list2->row != list2->count - 1) {
                         *row_ptr2 = list2->row + 1;
-                        request_bank_zero_sound_event_two_candidate();
+                        request_bank_zero_sound_event_two();
                         return;
                     }
                 } else {
                     scroll_ptr2 = &list2->scroll;
                     if (list2->scroll + 5 != list2->count - 1) {
                         *scroll_ptr2 = list2->scroll + 1;
-                        request_bank_zero_sound_event_two_candidate();
+                        request_bank_zero_sound_event_two();
                         return;
                     }
                 }
@@ -481,7 +481,7 @@ void func_006B32D0(void) {
                 ((ListView *)D_0023BFBC)->page = 0;
                 menu->step++;
                 func_006B69D0(((ListView *)D_0023BFBC)->row + ((ListView *)D_0023BFBC)->scroll);
-                request_bank_zero_sound_event_zero_candidate();
+                request_bank_zero_sound_event_zero();
                 return;
             }
             break;
@@ -492,7 +492,7 @@ void func_006B32D0(void) {
             }
             if (menu->pressed & 0x10) {
                 menu->step--;
-                request_bank_zero_sound_event_one_candidate();
+                request_bank_zero_sound_event_one();
                 return;
             }
             if (menu->repeat & 8) {
@@ -526,32 +526,32 @@ void func_006B8670(void) {
     s32 j;
     s16 *ys;
 
-    set_active_font_line_and_glyph_advance_size_candidate(0x14);
-    set_active_font_packed_rgba_candidate(0x80808080);
+    set_font_line_and_advance_size(0x14);
+    set_active_font_packed_rgba(0x80808080);
     q = D_006FEAD0;
-    count = count_cbyte_ui_descriptors_until_negative_first_halfword_candidate(q) - 1;
+    count = count_cbyte_ui_descriptors(q) - 1;
     draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(q, count, -1);
     q += count;
     s = *q;
     s.x = D_0023B20A;
     draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(&s, 1, -1);
-    draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(D_006FF060, count_cbyte_ui_descriptors_until_negative_first_halfword_candidate(D_006FF060), -1);
+    draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(D_006FF060, count_cbyte_ui_descriptors(D_006FF060), -1);
     if (D_00720BE0[0] == 3) {
         id = ((ListView *)D_0023BFBC)->row + ((ListView *)D_0023BFBC)->scroll;
-        if (return_disabled_resident_feature_query_zero_candidate(0x5B) == 0) {
+        if (disabled_feature_query_zero(0x5B) == 0) {
             id = D_0048BE02[id];
         }
-        set_active_font_line_and_glyph_advance_size_candidate(0x14);
-        set_active_font_packed_rgba_candidate(0x80808080);
-        set_active_font_cursor_xy_candidate(0x8C, 0x8C);
+        set_font_line_and_advance_size(0x14);
+        set_active_font_packed_rgba(0x80808080);
+        set_active_font_cursor_xy(0x8C, 0x8C);
         func_1B43C0(func_006AB9D0(id));
-        set_active_font_cursor_xy_candidate(0x8C, 0xB4);
+        set_active_font_cursor_xy(0x8C, 0xB4);
         func_1B43C0(func_006ABA20(id));
     } else {
         if (((ListView *)D_0023BFBC)->count == 0) {
             return;
         }
-        set_active_font_line_and_glyph_advance_size_candidate(0x14);
+        set_font_line_and_advance_size(0x14);
         ys = D_006FF160;
         k = 0;
         count = ((ListView *)D_0023BFBC)->count;
@@ -559,8 +559,8 @@ void func_006B8670(void) {
         py = &s.y;
         for (; i < count; k++, i++) {
             if (k < 6 && i < count) {
-                set_active_font_cursor_xy_candidate(0x90, *ys++);
-                if (return_disabled_resident_feature_query_zero_candidate(0x5B) != 0) {
+                set_active_font_cursor_xy(0x90, *ys++);
+                if (disabled_feature_query_zero(0x5B) != 0) {
                     func_1B43C0(func_006AB9D0(i));
                 } else {
                     func_1B43C0(func_006AB9D0(*(u16 *)((u8 *)&D_0048AC10 + (i << 1) + 0x11F2)));
@@ -583,5 +583,5 @@ void func_006B8670(void) {
     }
     draw_four_sixteen_pixel_ui_border_rectangles_candidate();
     flSetRenderState(0x6C, 1);
-    publish_combined_render_mode_from_two_lookup_tables(4, 5);
+    publish_combined_render_mode(4, 5);
 }

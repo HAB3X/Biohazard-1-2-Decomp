@@ -17,7 +17,8 @@ typedef struct {
     u8 unk26[0x10];
 } PosHeadingMessage;
 
-void route_auxiliary_descriptor_position_and_heading_type_seven_message(u8 *d) {
+/* Sends the position and heading of an auxiliary descriptor to the other players. */
+void route_auxiliary_descriptor_position(u8 *d) {
     PosHeadingMessage m;
 
     m.type = 7;

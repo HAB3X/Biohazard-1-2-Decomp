@@ -12,6 +12,7 @@ void func_005E9140(Thing *t);
 s32 func_0065AC00(void);
 extern u8 D_003614F0[][0x78];
 
+/* Runs a step for the actor in action 1, substate 0xBA or action 4, substate 9. */
 void func_005A39E0(Thing *t) {
     switch (t->act[0]) {
     case 1:
@@ -31,6 +32,7 @@ void func_005A39E0(Thing *t) {
     }
 }
 
+/* Saves the actor's action and moves it to action 1, substate 0 or 3, by whether its room owner is this player. */
 void func_005E8E70(Thing *t) {
     FIELD(t, u8, 0xBFC) = t->act[0];
     FIELD(t, u8, 0xBFD) = t->act[1];
@@ -48,6 +50,8 @@ void func_005E8E70(Thing *t) {
     }
 }
 
+/* Moves the actor to action 1, substate 0xD when it is far from a fixed x, otherwise to substate 0 when its check
+   passes. */
 void func_00658BA0(Thing *t) {
     if ((f32)0x2CE0 - t->pos[0] > 50.0f) {
         t->act[0] = 1;
@@ -60,6 +64,7 @@ void func_00658BA0(Thing *t) {
     }
 }
 
+/* Clears flag 1 on the persistent descriptor with the given ids; returns 1 if found. */
 s32 func_00663960(s32 a, s32 b) {
     u8 i;
 

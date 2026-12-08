@@ -17,7 +17,7 @@ s8 sample_first_route_point_with_unrestricted_following_node_candidate(f32 *pos,
 s8 lookup_direct_or_recursive_route_neighbor_and_edge_candidate(s8 from, s32 to, u8 *next);
 s8 find_nearest_route_point_index_for_neighbor_filters_candidate(f32 *pos, s32 to, s8 a, s8 b);
 s8 sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(f32 *pos, s32 to, s8 a, s8 b, s32 c);
-void seed_record_route_work_timer_from_ten_times_parameter_candidate(u8 *rec, void *place);
+void seed_record_route_work_timer(u8 *rec, void *place);
 void send_type3a_record_state_auxiliary_position_event_candidate(void *e, s32 to, s32 edge, s16 r);
 void write_record40_and_optionally_send_type39_event_candidate(u8 *rec, u8 value);
 typedef struct {
@@ -29,10 +29,10 @@ typedef struct {
 } LightDef;
 extern LightDef D_006EC1B0;
 void *create_callback_task(void *owner, void *fn);
-s32 allocate_lighting_primary_record_with_optional_payload_and_two_tags_candidate(LightDef *def, u8 group, u8 kind);
+s32 allocate_lighting_primary_record(LightDef *def, u8 group, u8 kind);
 void func_005A7D70(void);
 extern LightDef D_006EC1F0;
-s32 allocate_lighting_auxiliary_record_and_optionally_copy_52_byte_payload_candidate(LightDef *def, u8 group);
+s32 allocate_lighting_auxiliary_record(LightDef *def, u8 group);
 f32 query_floor_height_and_return_class_with_local_scratch_candidate(const f32 *p, u8 *sub, s32 want);
 void func_005A7B30(void);
 extern LightDef D_006EC130;
@@ -43,8 +43,8 @@ typedef struct {
 extern LightDef D_006EC0F0;
 void request_actor_sound_on_primary_animation_frame_crossing_candidate(s32 frame, Thing *t, s32 sound, s32 range, f32 speed);
 s32 crossing_gated_collision_flag_and_descriptor_update_candidate(s32 frame, Thing *t, s32 mode, s32 sound, f32 speed);
-void wait_global4_then_resolve_target_enqueue_s28_demo1_bank_and_advance_candidate(Thing *t);
-void start_motion_six_then_wait_fcc_and_bank_status_before_phase_advance_candidate(Thing *t);
+void wait_global4_then_resolve_target_enqueue(Thing *t);
+void start_motion_six_then_wait_fcc(Thing *t);
 void func_00692560(Thing *t);
 void func_00692820(Thing *t);
 void func_00692A20(Thing *t);
@@ -69,7 +69,7 @@ extern u8 D_006FFD00[];
 extern u8 D_006FFD68[];
 extern u8 D_006FFDD0[];
 void flSetRenderState(s32 state, void *value);
-void emit_full_viewport_colored_primitive_packet_candidate(s32 a, s32 b);
+void emit_full_viewport_color_packet(s32 a, s32 b);
 void func_00345800(void);
 void func_00345740(void);
 void func_006B6CA0(u8 *out, u8 *src, s32 flag, s32 c);
@@ -94,13 +94,13 @@ extern Row60 D_0071A073[];
 extern Row60 D_0071A075[];
 RelocRecord *lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(u16 a, u16 b, u16 n);
 void save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(Thing *t, s32 act, s32 step);
-void initialize_actor_6d6de0_command_fields_candidate(void);
-void start_actor_6d6de0_related_record_retry_candidate(void);
-void tick_actor_6d6de0_normal_or_command_transition_candidate(void);
-void actor_6d6de0_command_transition_poll_adapter_candidate(void);
-void actor_6d6de0_saved_transform_restore_adapter_candidate(void);
-void actor_6d6de0_route_transfer_adapter_candidate(void);
-void actor_6d6de0_related_record_retry_adapter_candidate(void);
+void initialize_actor_6d6de0_command_fields(void);
+void start_actor_6d6de0_related_record_retry(void);
+void tick_actor_6d6de0_normal(void);
+void actor_6d6de0_command_transition_poll(void);
+void actor_6d6de0_saved_transform_restore(void);
+void actor_6d6de0_route_transfer_adapter(void);
+void actor_6d6de0_related_record_retry(void);
 void actor_6d6de0_primary_four_original_noop(void);
 void service_actor_resource_and_pose_helpers_without_action_dispatch_candidate(Thing *t);
 void flush_queued_actor_control_publication_candidate(Thing *t);
@@ -110,7 +110,7 @@ void actor_command_post_update_original_noop(Thing *t);
 /* Steps a record's route to the next node for the target, samples the next route point into the place (first and
    then jittered endpoint), restarts its work timer and publishes the type 3A and 39 state events; returns 0 when no
    neighbour exists. */
-s32 advance_record_route_segment_and_publish_state_candidate(u8 *rec, PlaceView *place, s32 to, s8 *seq) {
+s32 advance_record_route_segment(u8 *rec, PlaceView *place, s32 to, s8 *seq) {
     u8 edge;
     f32 pos[3];
     s8 from;
@@ -130,7 +130,7 @@ s32 advance_record_route_segment_and_publish_state_candidate(u8 *rec, PlaceView 
         place->unk10 = find_nearest_route_point_index_for_neighbor_filters_candidate(pos, to, a, from);
         place->unk16 = sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(pos, to, a, from, (s8)place->unk10);
     }
-    seed_record_route_work_timer_from_ten_times_parameter_candidate(rec, place);
+    seed_record_route_work_timer(rec, place);
     send_type3a_record_state_auxiliary_position_event_candidate(rec, (u8)to, edge, func_001ADEF0(1) & 7);
     write_record40_and_optionally_send_type39_event_candidate(rec, rec[0x40]);
     return 1;
@@ -138,13 +138,13 @@ s32 advance_record_route_segment_and_publish_state_candidate(u8 *rec, PlaceView 
 
 /* Builds a light from the preset at D_006EC1B0 placed at pos, binds it to the actor's surface group (byte 0x175)
    and creates the callback task that holds the light record and the actor. */
-void construct_actor_surface_tagged_orange_primary_light_with_ungated_curve_callback_candidate(Thing *t, f32 *pos) {
+void construct_actor_surface_tagged_orange(Thing *t, f32 *pos) {
     LightDef l = D_006EC1B0;
     u8 *task;
 
     *(Vec3 *)l.pos = *(Vec3 *)pos;
     if ((task = create_callback_task(0, func_005A7D70)) != NULL) {
-        *(s32 *)(task + 0x28) = allocate_lighting_primary_record_with_optional_payload_and_two_tags_candidate(&l, FIELD(t, u8, 0x175), 0);
+        *(s32 *)(task + 0x28) = allocate_lighting_primary_record(&l, FIELD(t, u8, 0x175), 0);
         *(Thing **)(task + 0x24) = t;
     }
 }
@@ -159,8 +159,8 @@ void construct_dual_pool_blue_tinted_transient_light_from_surface_query_candidat
     *(Vec3 *)l.pos = *(Vec3 *)pos;
     if ((task = create_callback_task(0, func_005A7B30)) != NULL) {
         query_floor_height_and_return_class_with_local_scratch_candidate(pos, &sub, 0xFF);
-        *(s32 *)(task + 0x28) = allocate_lighting_primary_record_with_optional_payload_and_two_tags_candidate(&l, sub, 0);
-        *(s32 *)(task + 0x24) = allocate_lighting_auxiliary_record_and_optionally_copy_52_byte_payload_candidate(&l, sub);
+        *(s32 *)(task + 0x28) = allocate_lighting_primary_record(&l, sub, 0);
+        *(s32 *)(task + 0x24) = allocate_lighting_auxiliary_record(&l, sub);
     }
 }
 
@@ -173,21 +173,21 @@ void construct_dual_pool_white_transient_light_from_point_surface_query_candidat
     *(Vec3 *)l.pos = *(Vec3 *)pos;
     if ((task = create_callback_task(0, func_005A7B30)) != NULL) {
         query_floor_height_and_return_class_with_local_scratch_candidate(pos, &sub, 0xFF);
-        *(s32 *)(task + 0x28) = allocate_lighting_primary_record_with_optional_payload_and_two_tags_candidate(&l, sub, 0);
-        *(s32 *)(task + 0x24) = allocate_lighting_auxiliary_record_and_optionally_copy_52_byte_payload_candidate(&l, sub);
+        *(s32 *)(task + 0x28) = allocate_lighting_primary_record(&l, sub, 0);
+        *(s32 *)(task + 0x24) = allocate_lighting_auxiliary_record(&l, sub);
     }
 }
 
 /* Builds a light from the preset at D_006EC0F0 placed at pos and creates the callback task holding its primary and
    auxiliary records for the actor's surface group (byte 0x175). */
-void construct_positioned_dual_pool_transient_light_using_actor_surface_candidate(Thing *t, f32 *pos) {
+void construct_positioned_dual_pool_transient(Thing *t, f32 *pos) {
     LightDef l = D_006EC0F0;
     u8 *task;
 
     *(Vec3 *)l.pos = *(Vec3 *)pos;
     if ((task = create_callback_task(0, func_005A7B30)) != NULL) {
-        *(s32 *)(task + 0x28) = allocate_lighting_primary_record_with_optional_payload_and_two_tags_candidate(&l, ((GroupView *)t)->group, 0);
-        *(s32 *)(task + 0x24) = allocate_lighting_auxiliary_record_and_optionally_copy_52_byte_payload_candidate(&l, FIELD(t, u8, 0x175));
+        *(s32 *)(task + 0x28) = allocate_lighting_primary_record(&l, ((GroupView *)t)->group, 0);
+        *(s32 *)(task + 0x24) = allocate_lighting_auxiliary_record(&l, FIELD(t, u8, 0x175));
     }
 }
 
@@ -218,16 +218,16 @@ void dispatch_actor_6edec0_motion_timed_sounds_and_collision_events_candidate(Th
 }
 
 /* Room 8 runs one of four demo phase steps by the phase word at 0x1150; room 11 runs its waypoint cycle step. */
-void dispatch_room8_four_demo_phases_or_room_b_waypoint_cycle_candidate(Thing *t) {
-    u16 room = FIELD(t, u16, 0x1E2);
+void dispatch_room8_four_demo_phases(Thing *t) {
+    u16 room = t->scenario;
 
     if (room == 8) {
         switch (FIELD(t, s32, 0x1150)) {
         case 0:
-            wait_global4_then_resolve_target_enqueue_s28_demo1_bank_and_advance_candidate(t);
+            wait_global4_then_resolve_target_enqueue(t);
             return;
         case 1:
-            start_motion_six_then_wait_fcc_and_bank_status_before_phase_advance_candidate(t);
+            start_motion_six_then_wait_fcc(t);
             return;
         case 2:
             func_00692560(t);
@@ -247,7 +247,7 @@ void func_006A4F80(Thing *t) {
     func_00340310(t->rot[0], t->rot[1], t->rot[2], t->mtx);
     flmatSetTrans(t->pos[0], t->pos[1], t->pos[2], t->mtx);
     t->unk32 = 0xFF;
-    FIELD(t, s32, 0xC94) |= 0x1707;
+    t->unkC94 |= 0x1707;
     *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
     *(Rot4 *)t->prevRot = *(Rot4 *)t->rot;
     FIELD(t, s8, 0x551) = 0;
@@ -260,7 +260,7 @@ void func_006A4F80(Thing *t) {
     D_006FE380[t->unk4](t);
     FIELD(t, s32, 0x1A8) = D_0023B1A0[FIELD(t, u8, 0xBAF)];
     FIELD(t, s32, 0x1D8) = D_006FE498[FIELD(t, u8, 0xBAE)];
-    if (FIELD(t, s16, 0x544) <= 0) {
+    if (t->hp <= 0) {
         t->act[0] = 3;
         t->act[3] = 0;
         t->act[2] = 0;
@@ -328,7 +328,7 @@ void func_006B6F00(void) {
         }
         if (sel[0] != 0) {
             flSetRenderState(0x6C, (void *)1);
-            emit_full_viewport_colored_primitive_packet_candidate(0, 0);
+            emit_full_viewport_color_packet(0, 0);
             func_00345800();
             flSetRenderState(0x63, 0);
             flSetRenderState(0x67, (void *)-1);
@@ -345,14 +345,14 @@ void func_006B6F00(void) {
 
 /* Flags the actor as relocating and hides it; when its roster row has no owner (0xFF) it looks up the room
    relocation record, restores position, heading and health from it and enters action 0xA with the record's state. */
-void lookup_room_relocation_when_unowned_restore_pose_health_and_enter_primary_a(Thing *t) {
+void lookup_room_relocation(Thing *t) {
     RowView *v = (RowView *)t;
     RelocRecord *r;
 
-    FIELD(t, u16, 0x54A) |= 1;
+    t->unk54A |= 1;
     t->visible = 0;
     if (D_00386310[v->row] == 0xFF) {
-        r = lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(FIELD(t, u16, 0x1E2), D_0048AEB0[FIELD(t, u16, 0x1E2)], FIELD(t, u8, 0xBB5));
+        r = lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(t->scenario, D_0048AEB0[t->scenario], FIELD(t, u8, 0xBB5));
         if (r != NULL) {
             D_0071A075[v->row].v = 0;
             D_0071A073[v->row].v = r->unk1;
@@ -360,7 +360,7 @@ void lookup_room_relocation_when_unowned_restore_pose_health_and_enter_primary_a
             t->pos[1] = r->pos[1];
             t->pos[2] = r->pos[2];
             t->rot[1] = r->yaw;
-            FIELD(t, s16, 0x544) = FIELD(t, s16, 0x546);
+            t->hp = t->maxHp;
             FIELD(t, s8, 0xD7B) = 0;
             FIELD(t, s8, 0xBA5) = 1;
             save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(t, 0xA, r->state);
@@ -373,25 +373,25 @@ void lookup_room_relocation_when_unowned_restore_pose_health_and_enter_primary_a
 void update_actor_6d6de0_primary_command_dispatch_candidate(Thing *t) {
     switch (FIELD(t, s8, 0xFCF)) {
     case 0:
-        initialize_actor_6d6de0_command_fields_candidate();
+        initialize_actor_6d6de0_command_fields();
         break;
     case 1:
-        start_actor_6d6de0_related_record_retry_candidate();
+        start_actor_6d6de0_related_record_retry();
         break;
     case 2:
-        tick_actor_6d6de0_normal_or_command_transition_candidate();
+        tick_actor_6d6de0_normal();
         break;
     case 3:
-        actor_6d6de0_command_transition_poll_adapter_candidate();
+        actor_6d6de0_command_transition_poll();
         break;
     case 5:
-        actor_6d6de0_saved_transform_restore_adapter_candidate();
+        actor_6d6de0_saved_transform_restore();
         break;
     case 6:
-        actor_6d6de0_route_transfer_adapter_candidate();
+        actor_6d6de0_route_transfer_adapter();
         break;
     case 7:
-        actor_6d6de0_related_record_retry_adapter_candidate();
+        actor_6d6de0_related_record_retry();
         break;
     case 4:
         actor_6d6de0_primary_four_original_noop();

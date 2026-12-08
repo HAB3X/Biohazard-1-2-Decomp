@@ -40,14 +40,14 @@ s8 Item_Combine(u8 ia, u8 ib);
 void ItemSlot_PutAway(u8 slot);
 void Char_TidyItems(DrawObjFull *o);
 void DemoCameraRequest(s32 id, s32 bank);
-void mark_selected_actor_context_notification_bit80_candidate(DrawObjFull *o);
+void mark_selected_actor_context_notification(DrawObjFull *o);
 void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
-void request_bank_zero_sound_event_three_candidate(void);
-void request_bank_zero_sound_event_zero_candidate(void);
+void request_bank_zero_sound_event_three(void);
+void request_bank_zero_sound_event_zero(void);
 s32 rescache_lookup_current(s32 id);
-void tail_alias_texture_palette_residency_list_admission_candidate(s32 n, s32 *handles);
+void admit_texture_palette_residency(s32 n, s32 *handles);
 void flSetRenderState(s32 cmd, u32 arg);
-s32 emit_textured_sprite_from_signed_halfword_descriptor_candidate(Sprite2D *s);
+s32 emit_textured_sprite_from_desc(Sprite2D *s);
 extern DrawObjFull D_00476DD0[];
 extern u8 D_00720B81[];
 extern u8 D_00755218[];
@@ -61,12 +61,12 @@ extern u8 D_00723F94[];
 extern s16 D_0023B208;
 s32 classify_inventory_detail_admission_from_flags_and_content_id_candidate(s32 flags, u16 content);
 void func_006B5440(s32 n);
-s32 count_cbyte_ui_descriptors_until_negative_first_halfword_candidate(UiSprite *s);
+s32 count_cbyte_ui_descriptors(UiSprite *s);
 void func_006B5B60(s32 player, s32 slot);
 void draw_inventory_action_popup_from_ff_terminated_numeric_action_list_candidate(void);
-void enqueue_item_icon_map_packets_then_swap_draw_buffers_candidate(void);
+void enqueue_item_icon_map_packets(void);
 void func_006B4C70(void);
-void draw_and_count_down_inventory_transient_message_candidate(void);
+void draw_and_count_down_inventory_transient(void);
 void func_006B7020(void);
 void func_006B6F00(void);
 s32 sprintf(u8 *buf, u8 *fmt, ...);
@@ -112,7 +112,7 @@ void func_006B42E0(u32 id, s32 b, s32 n, s32 x, s32 y, s32 mode) {
 
     tex = rescache_lookup_current(0x2604);
     if (tex != 0) {
-        tail_alias_texture_palette_residency_list_admission_candidate(1, &tex);
+        admit_texture_palette_residency(1, &tex);
         flSetRenderState(4, tex);
         if (mode == 1) {
             s.color = -1;
@@ -127,7 +127,7 @@ void func_006B42E0(u32 id, s32 b, s32 n, s32 x, s32 y, s32 mode) {
         s.v0 = (id / 5) * 0x30;
         s.u1 = s.u0 + 0x30;
         s.v1 = s.v0 + 0x30;
-        emit_textured_sprite_from_signed_halfword_descriptor_candidate(&s);
+        emit_textured_sprite_from_desc(&s);
     }
 }
 
@@ -138,16 +138,16 @@ void func_006B3000(DrawObjFull *o, u8 *slot) {
     o->unkDA3 = o->unkC88[D_0038AE32[0]];
     switch (Item_Combine(*slot, o->unkC88[D_0038AE32[0]])) {
     case 0:
-        request_bank_zero_sound_event_three_candidate();
+        request_bank_zero_sound_event_three();
         break;
     case 1:
         DemoCameraRequest(5, 0);
-        mark_selected_actor_context_notification_bit80_candidate(o);
+        mark_selected_actor_context_notification(o);
         if (o->unkD92 != 0) {
             serialize_actor_state_message_candidate(o, 7);
             o->unkD92 = 0;
         }
-        request_bank_zero_sound_event_zero_candidate();
+        request_bank_zero_sound_event_zero();
         break;
     case 2:
         DemoCameraRequest(5, 0);
@@ -160,12 +160,12 @@ void func_006B3000(DrawObjFull *o, u8 *slot) {
         o->unkC88[0x1C] = o->unkC88[D_0038AE32[0]];
         o->unkC88[D_0038AE32[0]] = 0;
         Char_TidyItems(o);
-        mark_selected_actor_context_notification_bit80_candidate(o);
+        mark_selected_actor_context_notification(o);
         if (o->unkD92 != 0) {
             serialize_actor_state_message_candidate(o, 7);
             o->unkD92 = 0;
         }
-        request_bank_zero_sound_event_zero_candidate();
+        request_bank_zero_sound_event_zero();
         break;
     case 3:
         DemoCameraRequest(5, 0);
@@ -180,12 +180,12 @@ void func_006B3000(DrawObjFull *o, u8 *slot) {
             *slot = 0;
         }
         Char_TidyItems(o);
-        mark_selected_actor_context_notification_bit80_candidate(o);
+        mark_selected_actor_context_notification(o);
         if (o->unkD92 != 0) {
             serialize_actor_state_message_candidate(o, 7);
             o->unkD92 = 0;
         }
-        request_bank_zero_sound_event_zero_candidate();
+        request_bank_zero_sound_event_zero();
         break;
     }
 }
@@ -218,9 +218,9 @@ void func_006B60E0(void) {
                 draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(&s, 1, -1);
             }
         }
-        draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(D_006FE9F0, count_cbyte_ui_descriptors_until_negative_first_halfword_candidate(D_006FE9F0), -1);
+        draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(D_006FE9F0, count_cbyte_ui_descriptors(D_006FE9F0), -1);
         q = D_006FEAD0;
-        n = count_cbyte_ui_descriptors_until_negative_first_halfword_candidate(q) - 1;
+        n = count_cbyte_ui_descriptors(q) - 1;
         draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(q, n, -1);
         q += n;
         s = *q;
@@ -233,10 +233,10 @@ void func_006B60E0(void) {
             }
         }
         draw_inventory_action_popup_from_ff_terminated_numeric_action_list_candidate();
-        enqueue_item_icon_map_packets_then_swap_draw_buffers_candidate();
+        enqueue_item_icon_map_packets();
         func_006B54B0(D_0048BF7D[0]);
         func_006B4C70();
-        draw_and_count_down_inventory_transient_message_candidate();
+        draw_and_count_down_inventory_transient();
         func_006B7020();
         if (D_00723F94[0] != 0) {
             func_006B6F00();

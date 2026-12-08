@@ -66,7 +66,7 @@ typedef struct {
 } PosRecordBytes;
 
 extern PosRecord D_00724030[];
-void deactivate_first_position_record_by_byte_id_candidate(s32 id);
+void deactivate_first_position_record(s32 id);
 
 extern u8 D_0048BF7D[];
 extern u8 *D_0023BFBC;
@@ -76,7 +76,7 @@ ItemInfo *ItemSlot_GetInfo(u8 id);
 void func_006ADE30(u8 *a, StorageCell *out);
 
 /* Copies the local player's thirty-two storage items into the panel's cells, with their item information. */
-void snapshot_local_actor_thirty_two_storage_item_slots_candidate(StorageOwner *owner) {
+void snapshot_local_actor_thirty_two_storage(StorageOwner *owner) {
     StorageCell *cell;
     s32 i;
     ItemInfo *info;
@@ -112,7 +112,7 @@ void snapshot_local_actor_thirty_two_storage_item_slots_candidate(StorageOwner *
 }
 
 /* Tells whether the two inventory entries hold the same content in a way that lets them stack or pair up. */
-s32 test_same_content_inventory_pair_for_stack_or_special_admission_candidate(InvEntry *a, InvEntry *b) {
+s32 test_same_content_inventory_pair(InvEntry *a, InvEntry *b) {
     s32 id;
 
     if (b->used == 0) {
@@ -141,7 +141,7 @@ s32 test_same_content_inventory_pair_for_stack_or_special_admission_candidate(In
 }
 
 /* Frees every type-four record, then packs the pool so that the used records come first. */
-void deactivate_type_four_position_records_and_compact_once_candidate(void) {
+void deactivate_type_four_position_records(void) {
     PosRecord *src;
     PosRecord *dst;
     PosRecordBytes *entry;
@@ -156,7 +156,7 @@ void deactivate_type_four_position_records_and_compact_once_candidate(void) {
     entry = (PosRecordBytes *)D_00724030;
     for (i = 0; i < 0x40; i++, entry++) {
         if ((entry->type & 0x80) && (entry->type & 0x7F) == 4) {
-            deactivate_first_position_record_by_byte_id_candidate(entry->id);
+            deactivate_first_position_record(entry->id);
         }
     }
     slot = D_00724030;

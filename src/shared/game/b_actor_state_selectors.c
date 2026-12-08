@@ -10,10 +10,11 @@ s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 void initialize_actor_6c_action_timers_and_saved_yaw_parameter_candidate(Thing *t);
 void configure_all_animation_tracks_from_category_motion_descriptor_candidate(Thing *t, s16 motion, f32 a, f32 b);
 
-void tick_actor_6edec0_delayed_near_link_transition_candidate(Thing *t) {
+/* Counts down the actor's wait and, when it ends and a target is within 500 units, starts its reaction. */
+void tick_actor_6edec0_delayed_near_link(Thing *t) {
     if (t->unkE <= 0) {
         t->unkE = 0;
-        if (Thing_PickTarget(t, 0xFA) != 0 && t->target != NULL && FIELD(t, f32, VER(0xBD4, 0xBEC)) <= 500.0f) {
+        if (Thing_PickTarget(t, 0xFA) != 0 && t->target != NULL && t->unkBD4 <= 500.0f) {
             func_006BBB60(t, 2, 0);
         }
     } else {
@@ -21,7 +22,8 @@ void tick_actor_6edec0_delayed_near_link_transition_candidate(Thing *t) {
     }
 }
 
-void choose_actor_6c_primary_one_secondary_e_and_reset_timers_candidate(Thing *t) {
+/* Puts the actor in action 1, substate 0xE and resets its timers. */
+void choose_actor_6c_primary_one_secondary_e(Thing *t) {
     t->unkBA0 = 0xE;
     t->act[0] = 1;
     t->act[1] = t->unkBA0;
@@ -32,7 +34,8 @@ void choose_actor_6c_primary_one_secondary_e_and_reset_timers_candidate(Thing *t
 #ifdef VERSION_F2
 void func_0057CB50(Thing *t, s16 motion, f32 a, f32 b);
 #endif
-void ensure_actor_6c_motion_without_blend_then_advance_one_step_candidate(Thing *t, s32 motion, f32 start) {
+/* Starts the given motion without a blend when it is not playing, then ticks the animation. */
+void ensure_actor_6c_motion_without_blend(Thing *t, s32 motion, f32 start) {
     if (t->unk520 != motion) {
 #ifdef VERSION_F2
         func_0057CB50(t, motion, start, 0.0f);

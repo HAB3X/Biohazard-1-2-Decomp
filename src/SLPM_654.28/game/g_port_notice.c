@@ -67,11 +67,11 @@ u8 *find_four_entry_scene_record_by_first_byte_candidate(u8 id);
 s32 func_006AC490(void);
 void func_006AB960(u8 *src, u8 *dst);
 s32 func_006AAFC0(s32 id);
-char *get_default_character_name_unchecked_candidate(s32 a);
-char *get_alternate_character_name_with_ninety_entry_check_candidate(s32 a);
-void configure_actor_ui_text_from_type_pointer_table_candidate(void *p);
-void create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(s32 a, s32 x, s32 y, s32 color, s32 size, u8 *text);
-void deactivate_all_queued_messages_matching_text_candidate(u8 *text);
+char *get_default_character_name_unchecked(s32 a);
+char *get_alternate_character_name(s32 a);
+void configure_actor_ui_text(void *p);
+void create_text_message_unless_suppressed(s32 a, s32 x, s32 y, s32 color, s32 size, u8 *text);
+void deactivate_queued_messages_by_text(u8 *text);
 
 /* Looks up the name of an item number in the scene or default tables and returns it decoded in a shared buffer. */
 s8 *resolve_and_decode_item_name_for_obtained_notification_candidate(s32 itemId) {
@@ -259,10 +259,10 @@ void func_006ACE70(s32 itemId, u8 slot, u8 isGuest) {
         return;
     }
     if (strlen((char *)D_00720890) != 0) {
-        deactivate_all_queued_messages_matching_text_candidate(D_00720890);
+        deactivate_queued_messages_by_text(D_00720890);
     }
     if (strlen((char *)D_00720910) != 0) {
-        deactivate_all_queued_messages_matching_text_candidate(D_00720910);
+        deactivate_queued_messages_by_text(D_00720910);
     }
     D_00720890[0] = 0;
     D_00720910[0] = 0;
@@ -318,43 +318,43 @@ void func_006ACE70(s32 itemId, u8 slot, u8 isGuest) {
     func_006AB960(srcText, itemName);
     slotOff = slot * 0x10E0;
     if (*(u16 *)(D_00477984 + slotOff) == 0) {
-        strcpy((char *)playerName, get_default_character_name_unchecked_candidate(D_00477968[slotOff]));
+        strcpy((char *)playerName, get_default_character_name_unchecked(D_00477968[slotOff]));
     } else {
         charId = func_006AAFC0(*(u16 *)(D_00477984 + slotOff) - 1);
         if (charId >= 0) {
-            strcpy((char *)playerName, get_alternate_character_name_with_ninety_entry_check_candidate(charId));
+            strcpy((char *)playerName, get_alternate_character_name(charId));
         } else {
             playerName[0] = 0;
         }
     }
     if (isGuest == 0) {
         if (D_00306590.unk3D == 0) {
-            sprintf((char *)D_00720890, (char *)D_0070DC28, playerName, get_inventory_action_help_text_unchecked_candidate(0x19));
-            sprintf((char *)D_00720910, (char *)D_0070DC30, itemName, get_inventory_action_help_text_unchecked_candidate(0x17));
+            sprintf((char *)D_00720890, (char *)D_0070DC28, playerName, get_inventory_action_help_text_unchecked(0x19));
+            sprintf((char *)D_00720910, (char *)D_0070DC30, itemName, get_inventory_action_help_text_unchecked(0x17));
             len = strlen((char *)D_00720910) - 8;
             textX = (0x280 - len * 5 * 2) / 2;
-            create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(6, textX, 0x17C, 0x5A, 0x14, D_00720890);
-            create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(6, textX, 0x192, 0x5A, 0x14, D_00720910);
+            create_text_message_unless_suppressed(6, textX, 0x17C, 0x5A, 0x14, D_00720890);
+            create_text_message_unless_suppressed(6, textX, 0x192, 0x5A, 0x14, D_00720910);
         } else {
-            sprintf((char *)D_00720890, (char *)D_0070DC50, get_default_character_name_unchecked_candidate(D_00477968[slotOff]), itemName);
+            sprintf((char *)D_00720890, (char *)D_0070DC50, get_default_character_name_unchecked(D_00477968[slotOff]), itemName);
             len = strlen((char *)D_00720890);
             textX = (0x280 - len * 5 * 2) / 2;
-            create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(6, textX, 0x17C, 0x5A, 0x14, D_00720890);
+            create_text_message_unless_suppressed(6, textX, 0x17C, 0x5A, 0x14, D_00720890);
         }
-        configure_actor_ui_text_from_type_pointer_table_candidate(D_00476DD0 + slotOff);
+        configure_actor_ui_text(D_00476DD0 + slotOff);
     } else {
         if (D_00306590.unk3D == 0) {
-            sprintf((char *)D_00720890, (char *)D_0070DC28, playerName, get_inventory_action_help_text_unchecked_candidate(0x1A));
-            sprintf((char *)D_00720910, (char *)D_0070DC30, itemName, get_inventory_action_help_text_unchecked_candidate(0x18));
+            sprintf((char *)D_00720890, (char *)D_0070DC28, playerName, get_inventory_action_help_text_unchecked(0x1A));
+            sprintf((char *)D_00720910, (char *)D_0070DC30, itemName, get_inventory_action_help_text_unchecked(0x18));
             len = strlen((char *)D_00720910) - 8;
             textX = (0x280 - len * 5 * 2) / 2;
-            create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(6, textX, 0x17C, 0x5A, 0x14, D_00720890);
-            create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(6, textX, 0x192, 0x5A, 0x14, D_00720910);
+            create_text_message_unless_suppressed(6, textX, 0x17C, 0x5A, 0x14, D_00720890);
+            create_text_message_unless_suppressed(6, textX, 0x192, 0x5A, 0x14, D_00720910);
         } else {
-            sprintf((char *)D_00720890, (char *)D_0070DC50, get_default_character_name_unchecked_candidate(D_00477968[slotOff]), itemName);
+            sprintf((char *)D_00720890, (char *)D_0070DC50, get_default_character_name_unchecked(D_00477968[slotOff]), itemName);
             len = strlen((char *)D_00720890);
             textX = (0x280 - len * 5 * 2) / 2;
-            create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(6, textX, 0x17C, 0x5A, 0x14, D_00720890);
+            create_text_message_unless_suppressed(6, textX, 0x17C, 0x5A, 0x14, D_00720890);
         }
     }
 }

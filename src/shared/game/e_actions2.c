@@ -355,7 +355,7 @@ void Char_StepDoorAlign(DrawObjFull *o) {
 extern u8 D_006DC188[];
 s16 Char_GetTurnSpeed(DrawObjFull *o);
 /* Steers the character left or right while it plays the turn-in-place motion. */
-void steer_states75_76_and_hold_descriptor2de_candidate(DrawObjFull *o) {
+void steer_states75_76_and_hold_descriptor2de(DrawObjFull *o) {
     o->unk54A |= 0x14;
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
@@ -405,7 +405,7 @@ void steer_states75_76_and_hold_descriptor2de_candidate(DrawObjFull *o) {
 #ifdef NON_MATCHING /* scheduling: the original loads the motion call constants after the descriptor row */
 extern u8 D_006DC270[];
 /* Walks to the door spot, then plays the motion for the alignment and starts the next state. */
-void align_states8e_8f_and_play_visual33_entry_descriptor_candidate(DrawObjFull *o) {
+void align_states8e_8f(DrawObjFull *o) {
     u16 base;
     u16 extra;
     u16 row;
@@ -477,7 +477,7 @@ void Char_StartWalkMotion(DrawObjFull *o, u8 n);
 void Char_StepWalkLayer(DrawObjFull *o);
 s16 Char_GetTurnSpeed(DrawObjFull *o);
 /* Turns the character while it walks forward, with the walk motion running at its own speed. */
-void actor_action_one_states_09_0a_0b_motion2004_candidate(DrawObjFull *o) {
+void actor_action_one_states_09_0a_0b(DrawObjFull *o) {
     f32 probe[3];
     u8 floorAhead;
 

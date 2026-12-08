@@ -25,7 +25,7 @@ void select_render_work_resource_variant_candidate(Obj250L *p, u16 id, s16 varia
 void resolve_global_scene_track_header_and_relative_group_pointer(s32 unused, void **out, s32 n);
 void initialize_render_work_child_matrix_records_candidate(Obj250L *p, void *def, void *parts, s32 mask);
 void update_delayed_sampled_effect_with_restart_release_or_hold_completion_modes(Obj250L *p);
-f32 fractional_part_discarding_integer_component(f32 x);
+f32 fractional_part(f32 x);
 
 extern u16 D_003065AA[];
 extern u16 D_003065AC[];
@@ -338,7 +338,7 @@ void update_z_crossing_sound_effect(Obj250L *p) {
         pos[1] += target->pos.y;
         pos[2] += target->pos.z;
         if (target->pos.z > 0.0f && ((EffectFollow *)p)->lastPos.z <= 0.0f) {
-            request_scenario_remapped_bank_two_sound_with_optional_position_candidate(pos, 0x72);
+            request_bank2_sound_remapped(pos, 0x72);
         }
         ((EffectFollow *)p)->lastPos = target->pos;
         break;
@@ -376,9 +376,9 @@ void update_periodic_sound_effect(Obj250L *p) {
         if (p->unkC == 0) {
             if (pos[1] < (f32)0x45D) {
                 if (func_001ADEF0(1) & 1) {
-                    request_scenario_remapped_bank_two_sound_with_optional_position_candidate(pos, 0x2E);
+                    request_bank2_sound_remapped(pos, 0x2E);
                 } else {
-                    request_scenario_remapped_bank_two_sound_with_optional_position_candidate(pos, 0x2F);
+                    request_bank2_sound_remapped(pos, 0x2F);
                 }
                 p->unkC = 0x3C;
             }
@@ -520,10 +520,10 @@ void sample_texture_offsets(Obj250L *p, TextureOffsets *uv, u16 track, s32 group
         keys = data + c->keys;
         switch (c->kind) {
         case 9:
-            uv->u = fractional_part_discarding_integer_component(Key_Interpolate(keys, p->unk10, c->count) / 4096.0f);
+            uv->u = fractional_part(Key_Interpolate(keys, p->unk10, c->count) / 4096.0f);
             break;
         case 10:
-            uv->v = fractional_part_discarding_integer_component(Key_Interpolate(keys, p->unk10, c->count) / 4096.0f);
+            uv->v = fractional_part(Key_Interpolate(keys, p->unk10, c->count) / 4096.0f);
             break;
         }
     }

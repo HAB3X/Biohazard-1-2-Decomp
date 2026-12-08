@@ -630,14 +630,14 @@ void func_0055EE70(DrawObjFull *o) {
 }
 
 extern u8 D_00472F10[];
-void request_bank_one_sound_with_optional_position_and_zero_owner_candidate(void *p, s32 a);
+void request_bank1_sound_no_owner(void *p, s32 a);
 
 #ifdef VERSION_F2
 s32 func_00543FD0(u8 a, u8 b);
 #endif
 #ifdef VERSION_F2
 void emit_model_node_audio_selected_by_kind_and_surface_table_candidate(DrawObjFull *o, s32 kind) {
-    request_bank_one_sound_with_optional_position_and_zero_owner_candidate((u8 *)*(void **)((u8 *)o->model + 0x85C) + 0x30, func_00543FD0(FIELD(o, u8, 0xABB), kind));
+    request_bank1_sound_no_owner((u8 *)*(void **)((u8 *)o->model + 0x85C) + 0x30, func_00543FD0(FIELD(o, u8, 0xABB), kind));
 #else
 void emit_model_node_audio_selected_by_kind_and_surface_table_candidate(DrawObjFull *o, u16 kind) {
     s32 snd = 0;
@@ -660,7 +660,7 @@ void emit_model_node_audio_selected_by_kind_and_surface_table_candidate(DrawObjF
         break;
     }
     if (snd != 0) {
-        request_bank_one_sound_with_optional_position_and_zero_owner_candidate((u8 *)*(void **)((u8 *)o->model + 0x85C) + 0x30, snd);
+        request_bank1_sound_no_owner((u8 *)*(void **)((u8 *)o->model + 0x85C) + 0x30, snd);
     }
 }
 #endif
@@ -751,15 +751,15 @@ extern u16 D_385494[][200];
 extern u16 D_3844F4[][200];
 s32 test_actor_room_owner_authority_when_session_submode_requires_it_candidate(DrawObjFull *t);
 void conditionally_encode_actor_action_and_flush_changed_record_candidate(DrawObjFull *t, s32 a);
-void create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
+void create_text_message_unless_suppressed(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 s32 is_session_submode_1_or_2(void);
 void func_001AF000(s32 type, void *msg, s32 a, s32 b);
 
 void str_play_sub(s32 *tbl, u16 msg, u8 n, s32 a) {
     if (n--) {
-        create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(a, 0x50, 0x17C, msg, 0x18, tbl[0]);
+        create_text_message_unless_suppressed(a, 0x50, 0x17C, msg, 0x18, tbl[0]);
         if (n) {
-            create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(a, 0x50, 0x198, msg, 0x18, tbl[1]);
+            create_text_message_unless_suppressed(a, 0x50, 0x198, msg, 0x18, tbl[1]);
         }
     }
 }
@@ -909,10 +909,10 @@ extern u8 D_003967D6[];
 extern u8 D_0048C027[];
 void set_actor_action_one_secondary_b6_snapshot_and_publish_selector_1(DrawObjFull *o);
 void set_actor_action_one_secondary_b8_snapshot_and_publish_selector_1(DrawObjFull *o);
-void request_distance_and_room_gated_bank_one_actor_sound_candidate(DrawObjFull *o, s32 a);
+void request_gated_bank1_actor_sound(DrawObjFull *o, s32 a);
 s16 Item_FindCombine(ItemSlot *a, ItemSlot *b, s16 *arg);
 void ItemSlot_SetItem(ItemSlot *e, s16 id);
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+s32 is_locally_controlled_actor(DrawObjFull *o);
 void func_0034B330(s32 type, s32 slot);
 void remove_actor_inventory_reference_and_detach_selected_instances_candidate(DrawObjFull *o, s32 slot);
 void Char_TidyItems(DrawObjFull *o);
@@ -924,11 +924,11 @@ void request_off_room_actor_numeric_channel_mode_zero_or_action_two_pair_candida
     if (FIELD(o, u16, 0x1E2) != D_003065AC[0]) {
         switch (mode) {
         case 0:
-            request_distance_and_room_gated_bank_one_actor_sound_candidate(o, 0);
+            request_gated_bank1_actor_sound(o, 0);
             break;
         case 1:
             if (o->act[0] == 2 && o->act[1] == 2) {
-                request_distance_and_room_gated_bank_one_actor_sound_candidate(o, 1);
+                request_gated_bank1_actor_sound(o, 1);
             }
             break;
         }
@@ -1126,7 +1126,7 @@ s32 select_actor_5fa_primary_three_reaction_from_140_and_ba3_candidate(DrawObjFu
 
 extern u8 D_0048BF7D[];
 extern u8 D_0071A05E[];
-s32 get_first_room_owner_with_local_room_fallback_candidate(u16 slot);
+s32 get_first_room_owner(u16 slot);
 s32 Thing_PickTarget(DrawObjFull *t, s32 range);
 u8 sample_actor_category_cdd_reduction_at_global_byte_cadence_candidate(DrawObjFull *o);
 ItemInfo *ItemSlot_TypeInfo(ItemSlot *a);
@@ -1135,7 +1135,7 @@ s32 admit_room_owned_actor_record_flag_then_select_related_target_by_score(DrawO
     u8 mine = D_0048BF7D[0];
     s32 r = 0;
 
-    if (mine != get_first_room_owner_with_local_room_fallback_candidate(FIELD(o, u16, 0x1E2))) {
+    if (mine != get_first_room_owner(FIELD(o, u16, 0x1E2))) {
         return 0;
     }
     if (D_0071A05E[o->unkB98 * 0x60] == 0) {
@@ -1339,7 +1339,7 @@ s32 Char_TakeMotionChange(DrawObjFull *o);
 s32 Char_CheckObstacle(DrawObjFull *o);
 s32 Char_CheckZonesAndIdle(DrawObjFull *o);
 s32 Char_CheckTurn(DrawObjFull *o, u8 set);
-void request_room_owner_by_session_mode_candidate(s32 id);
+void request_room_owner_by_session_mode(s32 id);
 s32 Npc_GetLifeState(void *n);
 void tick_actor_related_record_retry_sequence_candidate(void *n, void *b);
 void publish_zero_actor_transition_payload_candidate(u8 slot);
@@ -1367,7 +1367,7 @@ void hide_zero_health_actor_without_authority_event_zero_publication_candidate(D
         FIELD(o, s32, 0x4E8) = 0;
         FIELD(o, s32, 0x4EC) = 0;
         if (o->type == 0) {
-            request_room_owner_by_session_mode_candidate(o->kind);
+            request_room_owner_by_session_mode(o->kind);
         }
         break;
     case 1:
@@ -1474,7 +1474,7 @@ void expire_resource_visual_task_when_timer_or_owner_action_gate_fails_candidate
 extern u8 D_0023BF7C;
 s32 actor_primary_transition_disabled_zero_stub_e950(DrawObjFull *o);
 s32 transition_directional_substate_phase_one_for_flag2000(DrawObjFull *o, u8 dir);
-s32 test_first_room_owner_by_session_mode_candidate(u8 player);
+s32 test_first_room_owner_by_session_mode(u8 player);
 s32 adjust_actor_signed_health_with_mode_clamp_and_zero_result_candidate(DrawObjFull *o, s32 delta, s32 mode);
 void refresh_actor_b9b_class_from_flags_and_percentage_candidate(DrawObjFull *o);
 u16 func_001ADEF0(s32 n);
@@ -1549,7 +1549,7 @@ s8 gate_actor_health_adjustment_and_refresh_remote_class_candidate(DrawObjFull *
         }
         break;
     case 1:
-        if (is_session_submode_1_or_2() == 1 && test_first_room_owner_by_session_mode_candidate(D_0048BF7D[0]) == 0) {
+        if (is_session_submode_1_or_2() == 1 && test_first_room_owner_by_session_mode(D_0048BF7D[0]) == 0) {
             return 0;
         }
         break;
@@ -1571,7 +1571,7 @@ void hide_c37_actor_and_periodically_request_state_e_under_room_owner_gate_candi
         if (!(o->act[0] == 1 && o->act[1] == 0xD)) {
             o->visible = 0;
             o->unk31[1] = 0xFF;
-            if (D_0048BF7D[0] == get_first_room_owner_with_local_room_fallback_candidate(FIELD(o, u16, 0x1E2))) {
+            if (D_0048BF7D[0] == get_first_room_owner(FIELD(o, u16, 0x1E2))) {
                 /* match: integer-address access to the counter so the later store doesn't share an address register */
                 n = *(s16 *)((s32)o + 0x12) - 1;
                 *(s16 *)((s32)o + 0x12) = n;
@@ -1645,7 +1645,7 @@ void collision_proxy_mark_kind_zero_scene_slot_and_actor_transition_flag_candida
 
     switch (a->type) {
     case 0:
-        if (is_locally_controlled_actor_candidate(a)) {
+        if (is_locally_controlled_actor(a)) {
             D_0048AFB2[D_003065AC[0]][0] |= (u16)(1 << *(s32 *)(z + 0x40));
             a->unkBA4 |= 0x20000;
         }

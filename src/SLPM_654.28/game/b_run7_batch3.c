@@ -7,10 +7,10 @@
 extern f32 Char_GetDistance(void *o, void *p);
 void func_005F3C90(Thing *n);
 void pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(void *o, u8 kind);
-void advance_class64_script_phase_and_clear_local_subphase_state_candidate(Thing *n);
+void advance_class64_script_phase(Thing *n);
 void publish_selected_notification_ID_duration_and_active_record_candidate(u8 n, u16 v);
-void advance_demo_room_script_phase_and_clear_local_subphase_state_candidate(Thing *n);
-s32 query_named_sound_bank_request_absent_pending_or_installed_candidate(s32 id);
+void advance_demo_room_script_phase(Thing *n);
+s32 query_sound_bank_request_state(s32 id);
 
 typedef struct {
     u8 pad[0xFB7];
@@ -25,7 +25,9 @@ typedef struct {
     Thing *other;
 } PhaseView;
 
-void select_motion_nine_and_advance_class64_phase_near_target_candidate(Thing *t) {
+/* Puts the actor in action 2, mode 9 and, when its partner is within 300 units, tells the others and moves the
+   script on. */
+void select_motion_nine(Thing *t) {
     PhaseView *pv = (PhaseView *)t;
     u8 phase;
     Thing *p;
@@ -49,13 +51,14 @@ void select_motion_nine_and_advance_class64_phase_near_target_candidate(Thing *t
         p = pv->other;
         if (p != NULL && !(300.0f <= Char_GetDistance(t, &p->pos[0]))) {
             pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(t, 1);
-            advance_class64_script_phase_and_clear_local_subphase_state_candidate(t);
+            advance_class64_script_phase(t);
         }
         break;
     }
 }
 
-void start_motion_six_then_wait_fcc_and_bank_status_before_phase_advance_candidate(Thing *t) {
+/* Starts mode 6 and a notification, then waits for a sound bank and moves the demo script on. */
+void start_motion_six_then_wait_fcc(Thing *t) {
     PhaseView *pv = (PhaseView *)t;
     u8 phase;
 
@@ -78,9 +81,9 @@ void start_motion_six_then_wait_fcc_and_bank_status_before_phase_advance_candida
         t->visible = 1;
         publish_selected_notification_ID_duration_and_active_record_candidate(7, 0xFFFF);
     case 1:
-        if (pv->fcc == 0 && query_named_sound_bank_request_absent_pending_or_installed_candidate(0xC) >= 0) {
+        if (pv->fcc == 0 && query_sound_bank_request_state(0xC) >= 0) {
             pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(t, 1);
-            advance_demo_room_script_phase_and_clear_local_subphase_state_candidate(t);
+            advance_demo_room_script_phase(t);
         }
         break;
     }

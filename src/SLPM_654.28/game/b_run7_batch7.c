@@ -22,7 +22,7 @@ typedef struct {
     s8 flag1155;
 } ScenarioView;
 
-void initialize_actor_6c_command_phase_and_rearm_on_fcc_zero_candidate(Thing *t) {
+void initialize_actor_6c_command_phase(Thing *t) {
     ScenarioView *v = (ScenarioView *)t;
     u8 phase;
 
@@ -73,7 +73,7 @@ void initialize_actor_6c_command_phase_and_rearm_on_fcc_zero_candidate(Thing *t)
     }
 }
 
-void tick_actor_scenario_1c_repeated_numeric_motion_request_until_flag_candidate(Thing *t) {
+void tick_actor_scenario_1c_repeated_numeric(Thing *t) {
     ScenarioView *v = (ScenarioView *)t;
     u8 phase;
 
@@ -143,9 +143,9 @@ typedef struct {
 u16 func_001ADEF0(s32 n);
 void func_005F3C90(Thing *t);
 void pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(void *o, u8 kind);
-void advance_class64_script_phase_and_clear_local_subphase_state_candidate(Thing *t);
+void advance_class64_script_phase(Thing *t);
 
-void start_random_motion_c_variant_then_advance_phase_on_fcc_zero_candidate(Thing *t) {
+void start_random_motion_c_variant(Thing *t) {
     RandomView *v = (RandomView *)t;
     u8 phase;
 
@@ -184,7 +184,7 @@ void start_random_motion_c_variant_then_advance_phase_on_fcc_zero_candidate(Thin
     case 2:
         if (v->fcc == 0) {
             pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(t, 1);
-            advance_class64_script_phase_and_clear_local_subphase_state_candidate(t);
+            advance_class64_script_phase(t);
         }
         break;
     }

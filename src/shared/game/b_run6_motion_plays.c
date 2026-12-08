@@ -27,7 +27,7 @@ void func_00679370(Thing *t, s32 motion, s8 mode);
 void save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(Thing *t, s32 act, s32 step);
 void decay_two_actor_incline_response_halves_toward_zero_by_sign_mode_candidate(Thing *t);
 
-void play_motion_37_then_clear_pose_mode_and_return_to_primary_one(Thing *t) {
+void play_motion_37_then_clear_pose_mode(Thing *t) {
     SlotStepView *v = (SlotStepView *)t;
 
 #ifdef VERSION_F2
@@ -47,9 +47,9 @@ void play_motion_37_then_clear_pose_mode_and_return_to_primary_one(Thing *t) {
 #endif
         D_00386310[v->slot] = 0xFF;
 #ifdef VERSION_F2
-        FIELD(t, s16, 0xC4C) = 0;
+        t->unkC2E = 0;
 #else
-        FIELD(t, s16, 0xC2E) = 0;
+        t->unkC2E = 0;
 #endif
         break;
     case 1:
@@ -63,9 +63,9 @@ void play_motion_37_then_clear_pose_mode_and_return_to_primary_one(Thing *t) {
             break;
         }
 #ifdef VERSION_F2
-        if (FIELD(t, s8, 0xD5D) != 0 && !(FIELD(t, f32, 0x1E4) <= 90.0f)) {
+        if (t->unkD45 != 0 && !(t->layers[0].unk0 <= 90.0f)) {
 #else
-        if (FIELD(t, s8, 0xD45) != 0 && !(FIELD(t, f32, 0x1E4) <= 50.0f)) {
+        if (t->unkD45 != 0 && !(t->layers[0].unk0 <= 50.0f)) {
 #endif
             decay_two_actor_incline_response_halves_toward_zero_by_sign_mode_candidate(t);
         }

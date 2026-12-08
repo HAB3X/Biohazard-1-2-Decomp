@@ -22,7 +22,7 @@ extern s32 D_0024955C;
 #endif
 
 extern f32 D_003181F4[], D_00239C90;
-int func_001C9320(void);
+int mcsls_app_que_send(void);
 
 #define MCSLS_ERR_SYNC()                                                                                               \
     do {                                                                                                               \
@@ -44,12 +44,12 @@ int CCnNetMsg_CnWriteU16();
 int CCnNetMsg_CnWrite();
 int CCnNetMsg_CnWriteU8();
 void func_001CAB50(CNMSG *dst, CNMSG *src);
-void func_001CA8D0(u8 *data, int n, int tag);
+void mcsls_send_command_app_data(u8 *data, int n, int tag);
 int CCnNetMsg_CnReadTop();
 int CCnNetMsg_CnReadU8();
 int CCnNetMsg_CnClear();
 void mcsls_syssend_command_drop2(int a, int b);
-int func_001CA540(CNMSG *q);
+int mcsls_send_size_get(CNMSG *q);
 int CpInetTcpSend();
 void *memmove(void *, void *, u32);
 void *memcpy(void *, const void *, u32);
@@ -74,6 +74,7 @@ int mcsls_check_syncflag(int flag);
 
 void mcsls_set_status(int st);
 
+/* Waits at the start of an online session until the sync command has gone out and the players are ready. */
 // src: MH1 0x00231050
 void mcsls_r0_wait_start(void) {
     switch (mcsls_w.x07) {
@@ -90,20 +91,23 @@ void mcsls_r0_wait_start(void) {
     }
 }
 
+/* Clears the start flag and moves the session to status 5. */
 // src: MH1 0x002310D0
 void mcsls_r0_start_init(void) {
     mcsls_w.x151 = 0;
     mcsls_set_status(5);
 }
 
-void func_001C9150(void) {
+/* Once a timer passes its limit, runs a check and resets the timer when the check succeeds. */
+void send_queued_app_data_on_timer(void) {
     if (D_003181F4[0] >= D_00239C90) {
-        if (func_001C9320() != 0) {
+        if (mcsls_app_que_send() != 0) {
             D_003181F4[0] = 0.0f;
         }
     }
 }
 
+/* Tells whether the send queue has room for n bytes of application data. */
 // src: MH1 0x00231160
 int mcsls_app_push_is_ready(int n) {
     if (mcsls_w.state == 5 && CCnNetMsg_CnGetMsgSize(&app_send_que) > 0xC8) {
@@ -142,8 +146,7 @@ void mcsls_app_push(int data, int n) {
 /* Moves waiting app messages (up to 0xC8 bytes, splitting a longer one into fragments) into app data packets,
    when the send window and our own queue have room. */
 // src: mh1-xbox mcsls_app_que_send
-/* likely: mcsls_app_que_send (high; mh1-xbox's matched C builds the same code) */
-int func_001C9320(void) {
+int mcsls_app_que_send(void) {
     CNMSG q;
     s16 head;
     f32 d;
@@ -191,7 +194,7 @@ int func_001C9320(void) {
         }
         if (len != 0) {
             if (over != 0) {
-                func_001CA8D0(app_send_que.buf, len, 0x50);
+                mcsls_send_command_app_data(app_send_que.buf, len, 0x50);
                 rest = app_send_que.size - len;
                 memmove(app_send_que.buf + 2, app_send_que.buf + len, rest);
                 app_send_que.size = rest + 2;
@@ -199,7 +202,7 @@ int func_001C9320(void) {
                 head = (over & 0xFFF) | 0xF000;
                 memcpy(app_send_que.buf, &head, 2);
             } else {
-                func_001CA8D0(app_send_que.buf, len, 0x40);
+                mcsls_send_command_app_data(app_send_que.buf, len, 0x40);
                 CCnNetMsg_CnPurgeData(&app_send_que, len);
             }
         }
@@ -208,6 +211,7 @@ int func_001C9320(void) {
     return 0;
 }
 
+/* Tells whether any live player has received data waiting. */
 // src: MH1 0x00231570
 int mcsls_app_que_recv_is_stock(void) {
     int i;
@@ -220,6 +224,7 @@ int mcsls_app_que_recv_is_stock(void) {
     return 0;
 }
 
+/* Returns the index of the first live player, who acts as the master, or -1. */
 // src: MH1 0x002315D0
 int mcsls_calc_master_id(void) {
     int i;
@@ -236,8 +241,7 @@ int mcsls_calc_master_id(void) {
 /* Moves the next packet of each player's received queue to the game's queue, joining a fragmented one, and drops a
    player who left once its last packet is taken; 0 when nothing is ready or a packet is broken. */
 // src: mh1-xbox mcsls_app_que_recv_rot
-/* likely: mcsls_app_que_recv_rot (high; mh1-xbox's matched C) */
-int func_001C9680(void) {
+int mcsls_app_que_recv_rot(void) {
     int i;
     int j;
     int len0;
@@ -336,6 +340,7 @@ int func_001C9680(void) {
     return 1;
 }
 
+/* Reads one tagged piece of application data from the receive queue; returns 0 when it is empty. */
 // src: MH1 0x00231AC0
 int mcsls_app_pull(s32 *data, s32 *tag) {
     int h;
@@ -352,25 +357,28 @@ int mcsls_app_pull(s32 *data, s32 *tag) {
     return n;
 }
 
+/* Discards everything in the receive queue. */
 // src: MH1 0x00231B60
 void mcsls_app_purge(void) {
     CCnNetMsg_CnPurgeData(&app_recv_que, -1);
 }
 
+/* Empty handler for a player dropping out. */
 void mcsls_r0_user_drop(void) {
 }
 
+/* Empty handler for an error. */
 void mcsls_r0_error(void) {
 }
 
+/* Empty handler for closing the session. */
 void mcsls_r0_close(void) {
 }
 
-/* Sends the queued bytes to the server, as many whole packets as func_001CA540 allows; a keep-alive packet first
+/* Sends the queued bytes to the server, as many whole packets as mcsls_send_size_get allows; a keep-alive packet first
    when nothing has gone out for a second or the server asked for one. */
 // src: mh1-xbox mcsls_send
-/* likely: mcsls_send (high; mh1-xbox's matched C builds the same code) */
-void func_001C9B90(void) {
+void mcsls_send(void) {
     int n;
     int r;
     f32 d;
@@ -384,7 +392,7 @@ void func_001C9B90(void) {
         CCnNetMsg_CnWriteU8(&tcp_send_buff, ((mcsls_w.me & 0xF) | 0xF0) & 0xFF);
         send_health_ans = 0;
     }
-    while ((n = func_001CA540(&tcp_send_buff)) != 0) {
+    while ((n = mcsls_send_size_get(&tcp_send_buff)) != 0) {
         if (n != 0) {
             r = CpInetTcpSend(mcsls_w.sock, tcp_send_buff.buf, (s16)n);
             if (r < -1) {

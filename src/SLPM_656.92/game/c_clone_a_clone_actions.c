@@ -5,6 +5,7 @@
 extern u8 D_0071A05A[];
 void func_006F6B80(DrawObjFull *o);
 
+/* Hides the actor and sets the flags and values that keep it out of play. */
 void func_006F6B80(DrawObjFull *o) {
     o->visible = 0;
     o->unk54A = 0x1F;

@@ -19,7 +19,7 @@ s8 Player_GetHealthLevel(s32 player);
 s8 Player_GetVirusLevel(s32 player);
 
 /* Sets a player's pose icon, health level and virus level from the actor's status bits. */
-void refresh_player_ui_status_bytes_from_actor_flags_candidate(s32 player) {
+void refresh_player_ui_status_bytes(s32 player) {
     PlayerRecord *rec;
     u32 flags;
     s32 pose;

@@ -60,7 +60,7 @@ s32 func_0058EBD0(void);
 void EvFlag_PutAsOurs(s32 id, s32 on);
 s32 animation_event_crosses_frame_candidate_00543460(Thing *t, s32 layer, f32 frame, f32 speed);
 void func_1B85B0(Thing *t, s32 id, s32 arg);
-void request_class_zero_actor_sound_from_identity_bank_candidate(Thing *t, s32 id);
+void request_class0_actor_sound(Thing *t, s32 id);
 s16 func_001ADEF0(s32 n);
 s16 sample_difficulty_selector_timer_scale_by_actor_parameter_and_global_factor_candidate(Thing *t, u8 id);
 
@@ -211,7 +211,7 @@ void func_005542A0(FlagFx *e) {
 void func_0056AB70(s32 frame, Thing *t, s32 id, s32 arg, f32 speed) {
     if (animation_event_crosses_frame_candidate_00543460(t, 1, (f32)frame, speed) != 0) {
         func_1B85B0(t, (s8)id, arg);
-        request_class_zero_actor_sound_from_identity_bank_candidate(t, (u16)func_001ADEF0(1) % 2 + 0xC);
+        request_class0_actor_sound(t, (u16)func_001ADEF0(1) % 2 + 0xC);
     }
 }
 
@@ -219,6 +219,6 @@ void func_0056AB70(s32 frame, Thing *t, s32 id, s32 arg, f32 speed) {
 void func_0056AC10(s32 frame, Thing *t, s32 id, s32 arg, f32 speed) {
     if (animation_event_crosses_frame_candidate_00543460(t, 0, (f32)frame, speed) != 0) {
         func_1B85B0(t, (s8)id, arg);
-        request_class_zero_actor_sound_from_identity_bank_candidate(t, (u16)func_001ADEF0(1) % 2 + 0xC);
+        request_class0_actor_sound(t, (u16)func_001ADEF0(1) % 2 + 0xC);
     }
 }

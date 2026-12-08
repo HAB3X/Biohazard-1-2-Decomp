@@ -4,6 +4,7 @@
 
 void flSetRenderState(s32 cmd, u32 arg);
 
+/* Adds a value to a colour component and clamps the result to 0 to 255. */
 static inline s16 clamp_color(s16 c, s16 add) {
     s16 v;
 
@@ -11,7 +12,7 @@ static inline s16 clamp_color(s16 c, s16 add) {
     return v < 0 ? 0 : v > 0xFF ? 0xFF : v;
 }
 
-/* As GAME's publish_scene_secondary_color_adjusted_light_and_fog_blocks_candidate (mode 2), with all three lights always handed over unmoved. */
+/* As GAME's publish_scene_secondary_color_adjusted (mode 2), with all three lights always handed over unmoved. */
 void func_00548690(void) {
     s16 r;
     s16 g;

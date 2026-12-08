@@ -43,7 +43,7 @@ extern s32 D_00720AB8[];
 extern s32 D_00720ABC[];
 extern s32 D_00720AE4[];
 extern u8 D_0048C00C[];
-u32 *append_item_icon_clut_upload_reference_packets_candidate(u8 *o, u32 *p);
+u32 *append_item_icon_clut_upload_reference(u8 *o, u32 *p);
 
 /* Lays out the item icon upload buffer from `base` and fills in the packet lists that upload the icon colour tables
    (halving their alpha first when the display mode asks for it); returns the first free address after it. */
@@ -100,7 +100,7 @@ void *func_006A5CB0(s32 unused, s32 base, s32 clutBase) {
         ((u64 *)list)[7] = 0x42;
         ((u64 *)list)[8] = 5;
         ((u64 *)list)[9] = 8;
-        buf->packetEnd[i] = (u8 *)append_item_icon_clut_upload_reference_packets_candidate((u8 *)buf, list + 0x14);
+        buf->packetEnd[i] = (u8 *)append_item_icon_clut_upload_reference((u8 *)buf, list + 0x14);
     }
     buf->unk30 = 0;
     buf->unk34 = (s32)buf->packetEnd[0];
@@ -174,10 +174,10 @@ void func_00554600(HitThing *t, s32 n);
 void Net_ReportHit(HitThing *t);
 void enter_actor_primary_three_alternate_response_from_type_and_byte140_candidate(HitThing *t);
 s8 enter_hit_response_state(HitThing *t);
-void enter_actor_primary_four_response_from_category_health_and_roster_candidate(HitThing *t);
+void enter_actor_primary_four_response(HitThing *t);
 s32 test_actor_primary_three_substates_two_three_four_six_eight_candidate(HitThing *t);
 s32 test_actor_primary_three_initial_substates_against_byte140_candidate(HitThing *t);
-s32 test_actor_primary_four_substates_zero_two_ten_eleven_candidate(HitThing *t);
+s32 test_actor_primary_four_substates_zero(HitThing *t);
 s32 test_actor_primary_four_motion_frame_transition_windows_candidate(HitThing *t);
 s32 test_actor_nonpositive_health_and_roster_status_one_candidate(HitThing *t);
 void refresh_actor_control_and_store_explicit_substate_candidate(HitThing *t, u8 motion);
@@ -303,9 +303,9 @@ s32 func_00678750(HitThing *t) {
         }
         break;
     case 4:
-        if (test_actor_primary_four_substates_zero_two_ten_eleven_candidate(t) != 0) {
+        if (test_actor_primary_four_substates_zero(t) != 0) {
             if (result == 1) {
-                enter_actor_primary_four_response_from_category_health_and_roster_candidate(t);
+                enter_actor_primary_four_response(t);
             } else {
                 initialize_two_twenty_byte_slots_from_one_of_four_byte_pairs_candidate(&D_0023AD28, t->slots);
             }
@@ -318,10 +318,10 @@ s32 func_00678750(HitThing *t) {
                 initialize_two_twenty_byte_slots_from_one_of_four_byte_pairs_candidate(&D_0023AD28, t->slots);
             }
         } else if (result != 0) {
-            enter_actor_primary_four_response_from_category_health_and_roster_candidate(t);
+            enter_actor_primary_four_response(t);
             finished = 1;
         } else if (t->unk140 == 2) {
-            enter_actor_primary_four_response_from_category_health_and_roster_candidate(t);
+            enter_actor_primary_four_response(t);
             hardHit = 1;
             finished = 1;
         } else {
@@ -678,7 +678,7 @@ extern s16 D_006FFC80[][2];     /* where each player's item list starts (x, y) *
 extern u8 D_00720B80[];
 extern u16 D_003065AA[];
 extern DrawObjFull D_00476DD0[];
-s32 test_any_room_owner_by_session_mode_candidate(s32 player);
+s32 test_any_room_owner_by_session_mode(s32 player);
 
 #define LIST_X(n) ((s16)(D_006FFC80[n][0] - 2))
 #define LIST_Y(n) ((s16)(D_006FFC80[n][1] + 0x30))
@@ -705,7 +705,7 @@ void func_006AEA40(s32 entry, u8 *outEntry, u8 player, s32 which, s32 second) {
             if (p == D_0048BF60.unk1D) {
                 continue;
             }
-            if (test_any_room_owner_by_session_mode_candidate(p) == 1 && D_003065AA[1] == D_00476DD0[p].unk1E2) {
+            if (test_any_room_owner_by_session_mode(p) == 1 && D_003065AA[1] == D_00476DD0[p].unk1E2) {
                 before++;
             }
             if (p == player) {
@@ -965,7 +965,7 @@ extern u8 D_00470090[];
 void bind_model_slot_to_external_pose_and_copy_current_pose(s32 slot, void *pose);
 void unbind_model_slot_and_clear_external_pose_pointer(s32 slot);
 void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
-void request_scenario_remapped_bank_two_sound_with_optional_position_candidate(f32 *pos, s32 a);
+void request_bank2_sound_remapped(f32 *pos, s32 a);
 extern u8 D_0030659C[];
 
 #define SLOT_MATRIX(slot) ((f32 *)(D_00470090 + ((slot) << 6) + 0xB20))
@@ -990,7 +990,7 @@ static void slide_along_keys(SlotTask *t, MoveKey **moves) {
             t->pose[i] = SLOT_MATRIX(t->slot)[i];
         }
         bind_model_slot_to_external_pose_and_copy_current_pose(t->slot, t->pose);
-        request_scenario_remapped_bank_two_sound_with_optional_position_candidate(&SLOT_MATRIX(t->slot)[12], 0x19);
+        request_bank2_sound_remapped(&SLOT_MATRIX(t->slot)[12], 0x19);
         break;
     case 1:
     case 3:
@@ -1024,7 +1024,7 @@ static void slide_along_keys(SlotTask *t, MoveKey **moves) {
             if (t->owner != NULL) {
                 t->owner->done++;
             }
-            request_scenario_remapped_bank_two_sound_with_optional_position_candidate(&SLOT_MATRIX(t->slot)[12], 0x1A);
+            request_bank2_sound_remapped(&SLOT_MATRIX(t->slot)[12], 0x1A);
             t->step++;
             t->time = 0;
             t->key = 0;
@@ -1184,7 +1184,7 @@ typedef struct {
 extern ShotReplacement D_006D5610[6];
 void construct_type1a_effect_copying_parent_matrix_candidate(PoseShot *o);
 void flvecApplyMat33_2(f32 *out, const f32 *m);
-void route_packed_sound_byte_through_actor_or_class_nine_child_candidate(PoseShot *o, u8 sound);
+void route_packed_sound_byte(PoseShot *o, u8 sound);
 void attach_contact_descriptor_from_three_banks_to_owner_packet(PoseShot *o, s32 descriptor, s32 mode);
 void construct_dual_pool_white_transient_light_from_point_surface_query_candidate(f32 *pos);
 void clear_pose_work_active_and_render_flags_then_return_pool_record(PoseShot *o);
@@ -1228,7 +1228,7 @@ void advance_fifty_unit_pose_projectile_then_select_contact_replacement_and_rele
             if (o->unk5 == D_006D5610[i].match) {
                 if (o->unk117[0] == 0xFF && o->unk117[1] == 0xFF && o->unk117[2] == 0xFF && o->unk117[3] == 0xFF
                     && o->unk188 == 0 && (o->unk116 == 1 || o->unk116 == 2)) {
-                    route_packed_sound_byte_through_actor_or_class_nine_child_candidate(o, D_006D5610[i].sound);
+                    route_packed_sound_byte(o, D_006D5610[i].sound);
                 }
                 i = D_006D5610[i].next;
                 break;
@@ -1273,10 +1273,10 @@ extern u8 D_00720B82;           /* the chosen row */
 extern u8 D_00720BA0;           /* the popup is open */
 extern u8 D_00720BA1;           /* which action menu */
 void draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(UiSprite *s, s32 n, u32 color);
-void set_active_font_cursor_xy_candidate(s32 x, s32 y);
-void set_active_font_line_and_glyph_advance_size_candidate(s32 size);
-void set_active_font_packed_rgba_candidate(u32 rgba);
-u8 *get_inventory_action_menu_label_unchecked_candidate(s32 n);
+void set_active_font_cursor_xy(s32 x, s32 y);
+void set_font_line_and_advance_size(s32 size);
+void set_active_font_packed_rgba(u32 rgba);
+u8 *get_inventory_menu_label(s32 n);
 void func_001B43C0(u8 *text);
 
 /* Draws the item action popup: a background and a label for each action of the open menu, and a highlight behind the
@@ -1297,8 +1297,8 @@ void draw_inventory_action_popup_from_ff_terminated_numeric_action_list_candidat
     if (action == NULL || *(u8 *)((u8 *)D_0023BFBC + 0x3038) >= 5) {
         return;
     }
-    set_active_font_line_and_glyph_advance_size_candidate(0x10);
-    set_active_font_packed_rgba_candidate(0x80808080);
+    set_font_line_and_advance_size(0x10);
+    set_active_font_packed_rgba(0x80808080);
     row = D_006FED70;
     highlight = D_006FED7C;
     for (i = 0; *action != 0xFF; i++, action++) {
@@ -1312,11 +1312,11 @@ void draw_inventory_action_popup_from_ff_terminated_numeric_action_list_candidat
             highlight.y = y;
             draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(&highlight, 1, -1);
         }
-        set_active_font_cursor_xy_candidate(x + 0x12, y + 4);
+        set_active_font_cursor_xy(x + 0x12, y + 4);
         if (D_00720BA1 == 9 && *action == 4) {
-            func_001B43C0(get_inventory_action_menu_label_unchecked_candidate(0xB));
+            func_001B43C0(get_inventory_menu_label(0xB));
         } else {
-            func_001B43C0(get_inventory_action_menu_label_unchecked_candidate(*action - 1));
+            func_001B43C0(get_inventory_menu_label(*action - 1));
         }
     }
 }
@@ -1344,7 +1344,7 @@ extern BgSprite D_006FFAC8;
 extern s16 D_0023B208[];        /* the x of each of the three columns */
 extern u8 D_00723F9E;           /* the chosen column */
 void func_006A9E20(BgSprite *spr);
-void write_item_message_background_uv_scroll_pair_candidate(BgBlock *bg, s32 slot);
+void write_item_message_background_uv_scroll(BgBlock *bg, s32 slot);
 
 /* Draws the item message window's three column backgrounds, then the chosen column's highlight, and updates the
    background's scrolling picture. */
@@ -1365,7 +1365,7 @@ void func_006AA100(void) {
     spr.x = D_0023B208[D_00723F9E] + 7;
     spr.y = 0x1C;
     func_006A9E20(&spr);
-    write_item_message_background_uv_scroll_pair_candidate(bg, bg->slots[bg->uvSlot]);
+    write_item_message_background_uv_scroll(bg, bg->slots[bg->uvSlot]);
 }
 #endif
 
@@ -1417,9 +1417,9 @@ extern u8 D_006D6D70[];         /* per zone kind: its motion */
 extern f32 D_006D7740[][3];
 extern f32 D_006D7760[][3];
 extern u16 D_003065AA[];
-s32 is_locally_controlled_actor_candidate(void *o);
+s32 is_locally_controlled_actor(void *o);
 void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
-void set_missing_session_flag_or_notify_missing_primary_flag_candidate(s32 kind, s32 number);
+void set_missing_session_flag(s32 kind, s32 number);
 void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
 void func_003404F0(f32 *out, const f32 *a, const f32 *b);
 
@@ -1438,7 +1438,7 @@ void collision_proxy_publish_kind_one_interaction_and_optional_room_transition_c
         a->atDoor = 1;
         a->motion = D_006D6D70[z->kind];
         a->unkABA = 1;
-        if (is_locally_controlled_actor_candidate(a) != 0) {
+        if (is_locally_controlled_actor(a) != 0) {
             D_0048BF60.unk35 = z->id2;
             D_0048BF60.unk37 = 2;
             D_003065AA[3] = D_003065AA[0];
@@ -1502,7 +1502,7 @@ void collision_proxy_publish_kind_one_interaction_and_optional_room_transition_c
 
     if (a->type == 0 && a->kind == D_0048BF60.unk1D && z->unk88 == 1) {
         z->unk88 = -1;
-        set_missing_session_flag_or_notify_missing_primary_flag_candidate((s32)(z->flagRef & 0xF000) >> 12, z->flagRef & 0x1FF);
+        set_missing_session_flag((s32)(z->flagRef & 0xF000) >> 12, z->flagRef & 0x1FF);
     }
 }
 #endif
@@ -1567,7 +1567,7 @@ void DoorZone_TouchPrompt(DoorProxyZone *z) {
         if (a->kind != D_0048BF60.unk1D) {
             return;
         }
-        if (is_locally_controlled_actor_candidate(a) != 0) {
+        if (is_locally_controlled_actor(a) != 0) {
             D_003065AA[3] = D_003065AA[0];
             D_003065AA[4] = door->room2;
             D_0048BF60.unk35 = door->id2;
@@ -1588,7 +1588,7 @@ void DoorZone_TouchPrompt(DoorProxyZone *z) {
     a->doorModel = door->model;
     if (a->type == 0 && a->kind == D_0048BF60.unk1D && door->call == 1) {
         door->call = -1;
-        set_missing_session_flag_or_notify_missing_primary_flag_candidate((s32)(door->flagRef & 0xF000) >> 12, door->flagRef & 0x1FF);
+        set_missing_session_flag((s32)(door->flagRef & 0xF000) >> 12, door->flagRef & 0x1FF);
     }
 }
 #endif
@@ -1612,9 +1612,9 @@ typedef struct {
 
 extern u8 *D_0030660C[];
 extern u8 *D_00306608[];
-u8 *get_resident_interaction_prompt_string_unchecked_candidate(s32 n);
-void deactivate_all_queued_messages_matching_text_candidate(u8 *text);
-void create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(s32 a, s32 x, s32 y, s32 color, s32 size, u8 *text);
+u8 *get_interaction_prompt_string(s32 n);
+void deactivate_queued_messages_by_text(u8 *text);
+void create_text_message_unless_suppressed(s32 a, s32 x, s32 y, s32 color, s32 size, u8 *text);
 
 /* Shows every line of a text request one below the other, from the pack its bank names; returns the entry's line
    offsets (0 for a single prompt string). */
@@ -1633,8 +1633,8 @@ s32 *draw_resolved_text_bank_entries_with_per_entry_vertical_spacing_candidate(T
         pack = D_00306608[0];
         break;
     case 2:
-        create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(
-            mode, r->x, r->y, r->color, r->size, get_resident_interaction_prompt_string_unchecked_candidate(r->entry));
+        create_text_message_unless_suppressed(
+            mode, r->x, r->y, r->color, r->size, get_interaction_prompt_string(r->entry));
         return NULL;
     default:
         return NULL;
@@ -1642,7 +1642,7 @@ s32 *draw_resolved_text_bank_entries_with_per_entry_vertical_spacing_candidate(T
     entry = &((TextPackEntry *)(pack + 4))[r->entry];
     offsets = (s32 *)(pack + entry->offset);
     for (i = 0; i < entry->count; i++) {
-        create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(
+        create_text_message_unless_suppressed(
             mode, r->x, r->y + i * r->lineStep, r->color, r->size, pack + offsets[i]);
     }
     return offsets;
@@ -1665,7 +1665,7 @@ void clean_text_bank_entries_or_single_resolved_text_key_candidate(s32 bank, s32
         pack = D_00306608[0];
         break;
     case 2:
-        deactivate_all_queued_messages_matching_text_candidate(get_resident_interaction_prompt_string_unchecked_candidate(entry));
+        deactivate_queued_messages_by_text(get_interaction_prompt_string(entry));
         return;
     default:
         return;
@@ -1673,7 +1673,7 @@ void clean_text_bank_entries_or_single_resolved_text_key_candidate(s32 bank, s32
     e = &((TextPackEntry *)(pack + 4))[entry];
     offsets = (s32 *)(pack + e->offset);
     for (i = 0; i < e->count; i++) {
-        deactivate_all_queued_messages_matching_text_candidate(pack + offsets[i]);
+        deactivate_queued_messages_by_text(pack + offsets[i]);
     }
 }
 #endif
@@ -1734,7 +1734,7 @@ extern u8 D_0071A000[];
 extern u8 D_006DC780[];
 extern EnemySet D_0071A030[];
 s32 is_session_submode_1_or_2();
-void encode_float_xyz_as_three18bit_integer_fields_candidate(f32 *xyz, u8 *out, s32 a, u8 *b);
+void encode_float_xyz(f32 *xyz, u8 *out, s32 a, u8 *b);
 void publish_shared_actor_message_after_owner_admission_candidate(Thing *t);
 
 /* Records a change to an enemy's set entry (its new room, and for kind 0x33 the position it was last at) in the
@@ -1759,7 +1759,7 @@ void update_actor_record_state_and_optional_type33_payload_candidate(Thing *t, s
         D_0071A000[4] = room;
         D_0071A000[5] = 0;
         spare[0] = 0;
-        encode_float_xyz_as_three18bit_integer_fields_candidate(pos, &D_0071A000[6], 0, spare);
+        encode_float_xyz(pos, &D_0071A000[6], 0, spare);
     }
     rec->room = room;
     rec->unk23[1] = 0;
@@ -1902,7 +1902,7 @@ extern u32 D_0048ADD0[];
 extern void *D_0023A7A0[];      /* per kind: the curve channels */
 void *create_callback_task(void *arg, void *fn);
 void EvFlag_PutAsOurs(s32 id, s32 on);
-void request_bank_one_sound_with_optional_position_and_zero_owner_candidate(f32 *pos, s32 sound);
+void request_bank1_sound_no_owner(f32 *pos, s32 sound);
 void tick_delayed_ten_channel_matrix_curve_task_and_conditional_commit_candidate(void *t);
 
 /* The first time a player enters one of the listed room pairs, raises its event flag and starts the scene's matrix
@@ -1938,7 +1938,7 @@ s8 admit_room_pair_policy_once_and_spawn_scene_matrix_text_work_candidate(s8 roo
         bind_model_slot_to_external_pose_and_copy_current_pose(task->slot, task->pose);
         task->channels = D_0023A7A0[kind];
         task->delay = 0;
-        request_bank_one_sound_with_optional_position_and_zero_owner_candidate(&task->pose[12], kind + 0x29);
+        request_bank1_sound_no_owner(&task->pose[12], kind + 0x29);
     }
     return kind;
 }
@@ -2122,7 +2122,7 @@ void tick_actor_variant_local_z_curve_matrix_task_and_cleanup_candidate_006841A0
             t->pose[14] += step[2];
             sounds = schedules[owner->variant + t->set * 2];
             if (sounds != NULL && t->soundKey != -1 && sounds[t->soundKey].frame < t->time) {
-                request_scenario_remapped_bank_two_sound_with_optional_position_candidate(&t->pose[12], sounds[t->soundKey].sound);
+                request_bank2_sound_remapped(&t->pose[12], sounds[t->soundKey].sound);
                 t->soundKey = sounds[t->soundKey + 1].frame == -1 ? -1 : t->soundKey + 1;
             }
             t->time++;
@@ -2226,7 +2226,7 @@ void tick_ten_channel_scene_curve_matrix_task_and_release_bound_slot_candidate(S
                 chan[i] = (k[1].offset - k->offset) * (f32)(t->time - k->frame) / (f32)(k[1].frame - k->frame) + k->offset;
             }
             if (i == 9 && t->time == k->frame) {
-                request_scenario_remapped_bank_two_sound_with_optional_position_candidate(&t->pose[12], (s32)chan[9]);
+                request_bank2_sound_remapped(&t->pose[12], (s32)chan[9]);
             }
         }
         t->time++;
@@ -2302,7 +2302,7 @@ void tick_actor_variant_yaw_curve_matrix_task_with_owner_and_binding_cleanup_can
             t->time++;
             sounds = schedules[owner->variant + t->set * 2];
             if (sounds != NULL && t->soundKey != -1 && sounds[t->soundKey].frame < t->time) {
-                request_scenario_remapped_bank_two_sound_with_optional_position_candidate(&t->pose[12], sounds[t->soundKey].sound);
+                request_bank2_sound_remapped(&t->pose[12], sounds[t->soundKey].sound);
                 t->soundKey = sounds[t->soundKey + 1].frame == -1 ? -1 : t->soundKey + 1;
             }
             if (key[1].frame < t->time) {
@@ -2355,7 +2355,7 @@ s32 DemoCameraRequest(s32 kind, s32 arg);
 void display_indexed_task_message_without_extra_parameter_candidate(s32 msg, u16 color);
 void display_at_most_two_resource_pointer_lines_at_coordinates_candidate(u8 **lines, u16 color, u8 n, s32 x, s32 y);
 void rewrite_code_line(DigitEntry *j);
-void write_four_digit_template_glyphs_and_selection_markers_candidate(DigitEntry *j);
+void write_four_digit_template_glyphs(DigitEntry *j);
 
 #ifdef NON_MATCHING /* STATIC-HELPER, 30 words off (measured with the body written into the function; 104 against 104 instructions), confidence high: asm of both functions read in full and identical except the redraw call; next: write the body out in each function and try the digit update as a pointer */
 /* Reads the pad for a four-digit entry (up and down change the digit under the cursor, left and right move it, one
@@ -2394,7 +2394,7 @@ void edit_four_digit_task_values_and_cursor_from_input_candidate(DigitEntry *j, 
 }
 
 void edit_four_task_digits_and_cursor_with_repeat_and_confirm_candidate(DigitEntry *j, s32 max, s32 cancelStep, s32 msg) {
-    edit_digits(j, max, cancelStep, msg, write_four_digit_template_glyphs_and_selection_markers_candidate);
+    edit_digits(j, max, cancelStep, msg, write_four_digit_template_glyphs);
 }
 #endif
 
@@ -2424,7 +2424,7 @@ void tick_four_mode_axis_rotation_curve_task_with_packed_sound_and_commit_candid
             t->pose[i] = SLOT_MATRIX(t->slot)[i];
         }
         if (PACKED_SOUND(D_006EF070[t->moveIndex][0].frame) != 0) {
-            request_scenario_remapped_bank_two_sound_with_optional_position_candidate(&t->pose[12], PACKED_SOUND(D_006EF070[t->moveIndex][0].frame));
+            request_bank2_sound_remapped(&t->pose[12], PACKED_SOUND(D_006EF070[t->moveIndex][0].frame));
         }
         /* fall through */
     case 1:
@@ -2448,7 +2448,7 @@ void tick_four_mode_axis_rotation_curve_task_with_packed_sound_and_commit_candid
             if (key[1].frame < t->time) {
                 t->key++;
                 if (PACKED_SOUND(key[1].frame) != 0) {
-                    request_scenario_remapped_bank_two_sound_with_optional_position_candidate(&t->pose[12], PACKED_SOUND(key[1].frame));
+                    request_bank2_sound_remapped(&t->pose[12], PACKED_SOUND(key[1].frame));
                 }
                 if (key[2].frame == -1) {
                     t->step = 2;
@@ -2640,7 +2640,7 @@ void tick_bound_model_slot_fixed_vertical_curve_with_audio_aa_candidate(SlotTask
             t->pose[i] = SLOT_MATRIX(t->slot)[i];
         }
         bind_model_slot_to_external_pose_and_copy_current_pose(t->slot, t->pose);
-        request_scenario_remapped_bank_two_sound_with_optional_position_candidate(NULL, 0xAA);
+        request_bank2_sound_remapped(NULL, 0xAA);
         break;
     case 1:
         steps = D_0030659C[0] + 1;
@@ -2692,7 +2692,7 @@ void tick_bound_model_slot_radian_yaw_curve_with_scene_flag_candidate(SlotTask *
         t->key = 0;
         t->moveIndex = 3;
         EvFlag_PutAsOurs(0x86, 1);
-        request_scenario_remapped_bank_two_sound_with_optional_position_candidate(NULL, 0xA7);
+        request_bank2_sound_remapped(NULL, 0xA7);
         for (i = 0; i < 16; i++) {
             t->pose[i] = SLOT_MATRIX(t->slot)[i];
         }
@@ -2786,7 +2786,7 @@ void animate_y_translation_child_and_set_selector_scenario_flag_candidate(DropTa
             if (key[1].frame < 0) {
                 t->step++;
                 EvFlag_PutAsOurs(t->flagId, 1);
-                request_scenario_remapped_bank_two_sound_with_optional_position_candidate(NULL, 0x82);
+                request_bank2_sound_remapped(NULL, 0x82);
             }
             t->pose[12] = SLOT_MATRIX(t->slot)[12];
             t->pose[13] = SLOT_MATRIX(t->slot)[13] - drop;

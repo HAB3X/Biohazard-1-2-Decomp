@@ -17,7 +17,7 @@ extern s32 D_00723EC4[];
 extern s8 D_00723FA2[];
 extern u8 *D_24B230;
 u8 *find_four_entry_scene_record_by_first_byte_candidate(u8 id);
-void decode_ff_xor_message_string_to_destination_candidate(u8 *src, s8 *dst);
+void decode_ff_xor_message_string(u8 *src, s8 *dst);
 /* Looks up the name of an item number in the scene or default tables and returns it decoded in a shared buffer. */
 s8 *resolve_and_decode_item_name_for_obtained_notification_candidate(s32 itemId) {
     s32 itemNo = itemId & 0xFFFF;
@@ -80,7 +80,7 @@ s8 *resolve_and_decode_item_name_for_obtained_notification_candidate(s32 itemId)
     if (srcText == NULL) {
         return name;
     }
-    decode_ff_xor_message_string_to_destination_candidate(srcText, name);
+    decode_ff_xor_message_string(srcText, name);
     return D_00723FA2;
 }
 

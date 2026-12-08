@@ -13,7 +13,7 @@ void create_modal_with_choice_cursor(s32, void *);
 void func_00543610(u8 *, s32, s32);
 s32 input_pressed_L(void);
 s32 input_pressed_R(void);
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_bank12_sound_by_event(s32);
 void request_modal_close_by_id_or_all_marker(s32);
 s32 func_005AB210(void *, char *, char *);
 void func_00542E30(void);
@@ -56,11 +56,11 @@ s32 room_join_by_name_sm(NetF2Work *w, NetF2Dialog *d) {
             d->step++;
             w->unk43F = 1;
             d->timer = 8;
-            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            request_bank12_sound_by_event(1);
         } else if (input_pressed_R() != 0) {
             d->state = 2;
             d->step = 0;
-            request_bank_twelve_sound_by_event_second_entry_candidate(2);
+            request_bank12_sound_by_event(2);
             request_modal_close_by_id_or_all_marker(0x20);
         }
         break;

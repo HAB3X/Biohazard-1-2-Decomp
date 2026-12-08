@@ -10,7 +10,9 @@ void func_006BBB60(Thing *t, s32 a, s32 b);
 int is_session_submode_1_or_2(void);
 void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s8 code);
 
-void tick_actor_6edec0_link_interaction_substate_dispatch_candidate(Thing *t) {
+/* Runs the handler for the actor's current phase, and ends the interaction when its partner leaves the linked
+   state. */
+void tick_actor_6edec0_link_interaction(Thing *t) {
     u8 *target = t->target;
 
     t->unk54A = 0x2C;
@@ -20,7 +22,8 @@ void tick_actor_6edec0_link_interaction_substate_dispatch_candidate(Thing *t) {
     D_006FFFD0[t->act[2]](t);
 }
 
-void select_actor_6ce_primary_one_variant_secondary_candidate(Thing *t) {
+/* Puts the actor in action 1 with substate 0 or 1, by its variant. */
+void select_actor_6ce_primary_one_variant(Thing *t) {
     if (t->unk4 == 0) {
         t->act[0] = 1;
         t->act[1] = 0;
@@ -34,7 +37,8 @@ void select_actor_6ce_primary_one_variant_secondary_candidate(Thing *t) {
     }
 }
 
-void select_actor_6ce_variant_primary_one_or_two_candidate(Thing *t) {
+/* Puts the actor in action 1 (substate 0) or action 2 (substate 1), by its variant. */
+void select_actor_6ce_variant_primary_one(Thing *t) {
     if (t->unk4 == 0) {
         t->act[0] = 1;
         t->act[1] = 0;
@@ -48,25 +52,29 @@ void select_actor_6ce_variant_primary_one_or_two_candidate(Thing *t) {
     }
 }
 
-void forward_actor_6f18a0_transition_code_in_session_mode_one_candidate_0068EAB0(Thing *t) {
+/* In an online session, sends the actor's current action record. */
+void forward_actor_6f18a0_transition_code_one(Thing *t) {
     if (is_session_submode_1_or_2() == 1) {
-        conditionally_encode_actor_action_and_flush_changed_record_candidate(t, FIELD(t, s8, 0xC36));
+        conditionally_encode_actor_action_and_flush_changed_record_candidate(t, t->unkC36);
     }
 }
 
-void dispatch_actor_6c_secondary_restore_handler_then_mark_flag100_candidate(Thing *t) {
+/* Runs the actor's secondary restore handler for its current state and marks it with flag 0x100. */
+void dispatch_actor_6c_secondary_restore(Thing *t) {
     D_006FC1C0[t->act[1]](t);
-    FIELD(t, s32, 0xC94) |= 0x100;
+    t->unkC94 |= 0x100;
 }
 
-void forward_actor_6f18a0_transition_code_in_session_mode_one_candidate_0069BD60(Thing *t) {
+/* In an online session, sends the actor's current action record. */
+void forward_actor_6f18a0_transition_one(Thing *t) {
     if (is_session_submode_1_or_2() == 1) {
-        conditionally_encode_actor_action_and_flush_changed_record_candidate(t, FIELD(t, s8, 0xC36));
+        conditionally_encode_actor_action_and_flush_changed_record_candidate(t, t->unkC36);
     }
 }
 
-void forward_actor_6f18a0_transition_code_in_session_mode_one_candidate_006C42C0(Thing *t) {
+/* In an online session, sends the actor's current action record. */
+void forward_actor_6f18a0_one(Thing *t) {
     if (is_session_submode_1_or_2() == 1) {
-        conditionally_encode_actor_action_and_flush_changed_record_candidate(t, FIELD(t, s8, 0xC36));
+        conditionally_encode_actor_action_and_flush_changed_record_candidate(t, t->unkC36);
     }
 }

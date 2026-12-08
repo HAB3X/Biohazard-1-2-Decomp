@@ -17,7 +17,7 @@ typedef struct {
 
 extern F2Fields *D_0023C050;
 u32 strlen(const char *);
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_bank12_sound_by_event(s32);
 
 /* Keeps the longer of the field being typed and its kept length, then keeps the second text's length. */
 void func_005A1540(void) {
@@ -34,5 +34,5 @@ void func_005A1540(void) {
     }
     D_0023C050->unk30 = strlen((char *)D_0023C050->text1);
     D_0023C050->unk2C = 0;
-    request_bank_twelve_sound_by_event_second_entry_candidate(1);
+    request_bank12_sound_by_event(1);
 }

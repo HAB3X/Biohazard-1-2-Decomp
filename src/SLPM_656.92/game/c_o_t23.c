@@ -8,8 +8,9 @@
 
 u8 *func_0063E0D0(u8 id);
 
+/* Tells whether the actor's linked object is gone, or is a type 2 object with its flag set. */
 s32 f2_func_00557EC0(Thing *t) {
-    u8 *p = func_0063E0D0(FIELD(t, u8, 0xCE4));
+    u8 *p = func_0063E0D0(t->color[0]);
 
     if (p == NULL) {
         return 1;

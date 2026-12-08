@@ -9,6 +9,7 @@ extern DrawObjFull D_00476DD0[];
 extern u8 D_47BD33[];
 void func_006927D0(u8 *p, s32 kind, s32 slot);
 
+/* Stores a record's tables in the slots of a player and indexes the player's slot. */
 void func_006927D0(u8 *p, s32 kind, s32 slot) {
     if (kind == 0) {
         D_007604CC[slot] = p + *(s32 *)(p + 0x10);

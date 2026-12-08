@@ -32,10 +32,10 @@ void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b);
 
 /* Runs the actor's timed fade-out action: it starts the motion, counts down, then starts the colour fade. */
 void func_0063FC40(DrawObjFull *o) {
-    FIELD(o, u16, 0x546) |= 0x1F;
+    o->unk54A |= 0x1F;
     o->unkBA4 |= 0x10000;
     FIELD(o, u8, 0x32) = 0xFF;
-    FIELD(o, u8, 0x54F) = 0;
+    o->unk553 = 0;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
@@ -46,13 +46,13 @@ void func_0063FC40(DrawObjFull *o) {
         Char_SaveStart(o);
         o->unkBA8 = 1.0f;
         o->act[2]++;
-        if (FIELD(o, u8, 0xABA) != 0 && o->type == 0) {
-            request_room_owner_by_session_mode_candidate(o->kind);
+        if (o->unkABA != 0 && o->type == 0) {
+            request_room_owner_by_session_mode(o->kind);
         }
         o->unkBA0 |= 0x2000000;
     case 1:
         o->act[2]++;
-        o->unkC = D_006E78FC[FIELD(o, u8, 0xAB9) * 4];
+        o->unkC = D_006E78FC[o->unkAB9 * 4];
         o->unkC = o->unkC / (s16)(D_0030659C[0] ? 2 : 1);
         or_primary_animation_track_flags_82(o);
         if (o->act[1] == 0x44) {

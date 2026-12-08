@@ -18,27 +18,27 @@ update_single_actor_observations_goal_and_action_candidate = 0x007E99D0; // type
 // src: TWIN File 2 twin of File 1 RoomCam_SetRail: the same C builds both (a hand-made list line gave it the File 1 placeholder)
 RoomCam_SetRail = 0x00595520; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
-resolve_resource_byte_id_table16_00550750 = 0x00550750; // type:func
+resolve_resource_byte_id_table16 = 0x00550750; // type:func guess
 // src: COMMUNITY unverified community label (high)
 select_all_track_motion_from_actor_bank51c_adapter_candidate_0055E740 = 0x0055E740; // type:func
 // src: COMMUNITY unverified community label (probable)
-set_first_matching_record2e_and_emit_actor_index_notification_candidate_0057D660 = 0x0057D660; // type:func
+set_first_matching_record2e = 0x0057D660; // type:func guess
 // src: COMMUNITY unverified community label (high)
-apply_owned_resource_quantity_policy_and_classify_depletion_candidate = 0x00586500; // type:func
+apply_owned_resource_quantity_policy = 0x00586500; // type:func guess
 // src: COMMUNITY unverified community label (probable)
-initialize_actor_request_task_and_set_actor_action5_candidate = 0x0058FE70; // type:func
+initialize_actor_request_task = 0x0058FE70; // type:func guess
 // src: COMMUNITY unverified community label (probable)
-route_matching_actor_event_record_to_request_completion_candidate_005906B0 = 0x005906B0; // type:func
+route_matching_actor_event_record = 0x005906B0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)
 load_relative_collision_proxy_records_and_type_specific_room_state_candidate = 0x005975C0; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 select_variant_f_motion_or_tick_when_already_selected_candidate_005BCC30 = 0x005BCC30; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-pack_actor_health_d14_and_ba0_status_with_thresholds_four_hundred_six_hundred_candidate_005CD350 = 0x005CD350; // type:func
+pack_actor_health_d14_and_ba0_status = 0x005CD350; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)
-pack_actor_health_d14_and_ba0_status_with_thresholds_two_hundred_eight_hundred_candidate_005CD410 = 0x005CD410; // type:func
+pack_actor_health_d14 = 0x005CD410; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)
-pack_actor_health_d14_and_ba0_status_with_thresholds_four_hundred_eight_hundred_candidate_005CD4D0 = 0x005CD4D0; // type:func
+pack_actor_health_d14_and_ba0_hundred = 0x005CD4D0; // type:func guess
 // src: COMMUNITY unverified community label (high)
 sequence_eight_phase_scenario_room_destination_resource_transition_candidate_005CF3D0 = 0x005CF3D0; // type:func
 // src: COMMUNITY unverified community label (high)
@@ -50,7 +50,7 @@ transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005FC950 
 // src: COMMUNITY unverified community label (high)
 request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40 = 0x005FEA40; // type:func
 // src: COMMUNITY unverified community label (high)
-route_actor_phase2_3_request_release_to_phase5_or_action2f_candidate_00605050 = 0x00605050; // type:func
+route_actor_phase2_3_request_release = 0x00605050; // type:func guess
 // src: COMMUNITY unverified community label (high)
 dispatch_current_resource_use_by_actor_class_locality_and_eligibility_candidate = 0x006322F0; // type:func
 // src: COMMUNITY unverified community label (high)
@@ -58,9 +58,9 @@ reset_actor_four_target_selection_bytes_to_ff_candidate_00688060 = 0x00688060; /
 // src: COMMUNITY unverified community label (high)
 tick_actor_variant_local_z_curve_matrix_task_and_cleanup_candidate_00692020 = 0x00692020; // type:func
 // src: COMMUNITY unverified community label (high)
-dispatch_actor_6cf0c0_primary_one_alignment_route_candidate_006AD1F0 = 0x006AD1F0; // type:func
+dispatch_actor_6cf0c0_primary_one = 0x006AD1F0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)
-clear_auxiliary_collision_boundary_work_40_bytes_candidate_006CE410 = 0x006CE410; // type:func
+clear_auxiliary_collision_boundary_work = 0x006CE410; // type:func guess
 // bodies glued behind jump-table dispatchers (the table's entry 0)
 func_006757F0 = 0x006757F0; // type:func
 func_00675CC0 = 0x00675CC0; // type:func

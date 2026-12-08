@@ -11,7 +11,9 @@ s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 void clear_actor_c2b_and_publish_position_dependent_action_record_candidate(Thing *t, s32 a);
 void save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(Thing *t, s32 act, s32 step);
 
-void hold_motion_38_until_roster_trigger_then_delay_state_four_five(Thing *t) {
+/* Plays motion 0x16 and waits for the roster trigger, then counts down a wait and moves the actor to action 4,
+   substate 5. */
+void hold_motion_38_until_roster_trigger(Thing *t) {
     t->unk54A = 5;
     t->unkBA5 = 1;
     t->unk32 = 0xFF;

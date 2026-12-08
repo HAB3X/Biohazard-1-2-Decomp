@@ -21,7 +21,7 @@ s32 sprintf(u8 *buf, u8 *fmt, ...);
 void *memset(void *dst, s32 c, u32 n);
 s32 strcmp(const s8 *a, const s8 *b);
 s8 *strcpy(s8 *dst, const s8 *src);
-s32 lookup_scene_adx_basename_by_scenario_and_scene_key_candidate(u8 *key);
+s32 lookup_scene_adx_basename_by_scenario(u8 *key);
 void flmatInit(f32 *m);
 void Job_Clear(void *j);
 s16 *func_005521C0(s32 a, f32 *m, Vec3 *pos, s32 id);
@@ -33,10 +33,10 @@ void func_006B49C0(void) {
     s32 id;
 
     sprintf(name, D_00754FA8, D_00361810[0], D_00361811[0], D_00361812[0]);
-    if ((id = lookup_scene_adx_basename_by_scenario_and_scene_key_candidate(name)) != 0) {
+    if ((id = lookup_scene_adx_basename_by_scenario(name)) != 0) {
         memset(path, 0, 0x80);
         sprintf(path, D_00754FB8, D_00754FC8, id);
-        prepare_stream_channel_afs_start_with_armed_start_wait_candidate(0, 0, (s32)path, 0);
+        prepare_stream_channel_afs_start(0, 0, (s32)path, 0);
     }
 }
 

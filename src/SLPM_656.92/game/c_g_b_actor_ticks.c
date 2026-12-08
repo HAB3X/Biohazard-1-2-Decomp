@@ -21,6 +21,7 @@ void func_0067E430(Thing *t);
 void func_00679C40(Thing *t);
 void func_0067A520(Thing *t);
 
+/* Starts motion 0x14 and clears the actor's owner mark, then returns it to action 1 when the animation ends. */
 void f2_func_0067D8B0(Thing *t) {
     SlotView *v = (SlotView *)t;
 
@@ -28,23 +29,24 @@ void f2_func_0067D8B0(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        FIELD(t, u8, 0xBBB) = 1;
+        t->unkBA3 = 1;
         func_00679370(t, 0x14, 0);
         tick_actor_animation_tracks_candidate(t, 0.0f);
         D_00386310[v->slot] = 0xFF;
-        FIELD(t, s16, 0xC4C) = 0;
+        t->unkC2E = 0;
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
-            FIELD(t, u8, 0xBBB) = 0;
+            t->unkBA3 = 0;
             save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(t, 1, 0);
-        } else if (FIELD(t, s8, 0xD5D) != 0 && !(t->layers[0].unk0 <= 90.0f)) {
+        } else if (t->unkD45 != 0 && !(t->layers[0].unk0 <= 90.0f)) {
             decay_two_actor_incline_response_halves_toward_zero_by_sign_mode_candidate(t);
         }
         break;
     }
 }
 
+/* Starts motion 0x14 and clears the actor's owner mark, then returns it to action 1 when the animation ends. */
 void func_0067E430(Thing *t) {
     SlotView *v = (SlotView *)t;
 
@@ -52,23 +54,24 @@ void func_0067E430(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        FIELD(t, u8, 0xBBB) = 1;
+        t->unkBA3 = 1;
         func_00678E60(t, 0x14, 0);
         tick_actor_animation_tracks_candidate(t, 0.0f);
         D_00386310[v->slot] = 0xFF;
-        FIELD(t, s16, 0xC4C) = 0;
+        t->unkC2E = 0;
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
-            FIELD(t, u8, 0xBBB) = 0;
+            t->unkBA3 = 0;
             save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(t, 1, 0);
-        } else if (FIELD(t, s8, 0xD5D) != 0 && !(t->layers[0].unk0 <= 90.0f)) {
+        } else if (t->unkD45 != 0 && !(t->layers[0].unk0 <= 90.0f)) {
             decay_two_actor_incline_response_halves_toward_zero_by_sign_mode_candidate(t);
         }
         break;
     }
 }
 
+/* Snaps the actor to a spot beside its target while its animation plays, then starts motion 0x2E. */
 void func_00679C40(Thing *t) {
     Thing *other = t->target;
     Vec3 off = D_00726A90;
@@ -82,6 +85,7 @@ void func_00679C40(Thing *t) {
     }
 }
 
+/* Snaps the actor to a spot beside its target while its animation plays, then starts motion 0x2E. */
 void func_0067A520(Thing *t) {
     Thing *other = t->target;
     Vec3 off = D_00726AE0;

@@ -5,6 +5,7 @@ extern DrawObjFull D_00476DD0[];
 extern u8 D_0048BF7D[];
 s32 func_00671DE0(u32 *args);
 
+/* Script command: flags a player's actor (or the local one for 4); returns 0. */
 s32 func_00671DE0(u32 *args) {
     u32 n = args[0];
 

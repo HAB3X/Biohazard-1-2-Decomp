@@ -57,7 +57,7 @@ void func_00656A00(Thing *t) {
         break;
     case 1:
         if (!(((CmpView *)t)->a < ((CmpView *)t)->b)) {
-            FIELD(t, u8, 0x115) |= 1;
+            t->parts[33] |= 1;
             if (t->act[0] == 1) {
                 select_actor_state_one_pattern_with_health_weighted_rejection(t);
                 return;
@@ -102,7 +102,7 @@ void func_00658420(Thing *t) {
 /* Scripted relocation: phase 0 holds the actor (action bytes cleared) and starts its turn, phase 1 waits for the
    0xFCC flag to drop and hides it, phase 2 moves it to the fixed position D_006FBB68 with heading -0x4370 and
    mirrors that into its D_003614F0 record (kind 0x4C). */
-void rotate_then_relocate_actor_and_write_room4c_slot_record_candidate(Thing *t) {
+void rotate_then_relocate_actor(Thing *t) {
     Vec3 dest = D_006FBB68;
     ScenView *v = (ScenView *)t;
     NpcRec78 *r = &D_003614F0[FIELD(t, u8, 0xFB5)];

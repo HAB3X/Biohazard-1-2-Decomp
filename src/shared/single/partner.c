@@ -2678,7 +2678,7 @@ void Char_AddItem(DrawObjFull *obj, u8 slot);
 void Char_AddExtraItem(DrawObjFull *obj, u8 slot);
 u8 Char_GetItemPlace(DrawObjFull *obj, u8 slot);
 void ItemSlot_PutAway(u8 slot);
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+s32 is_locally_controlled_actor(DrawObjFull *o);
 void func_0034B7D0(s32 a, u16 b, s32 c);
 extern u16 D_0038968E[];        /* (file notes) items taken from others */
 extern u16 D_00389690[];        /* items given */
@@ -2702,7 +2702,7 @@ s8 acquire_or_replace_single_inventory_item(DrawObjFull *obj, u8 item, u8 at) {
                 p = &D_00476DD0[own - 1];
                 remove_actor_inventory_reference_and_detach_selected_instances_candidate(p, item);
                 Char_TidyItems(p);
-                if (is_locally_controlled_actor_candidate(p) == 1) {
+                if (is_locally_controlled_actor(p) == 1) {
                     D_0038968E[0]++;
                     func_0034B7D0(10, D_003967D0[item].unk6, obj->unkB98);
                 }
@@ -2740,7 +2740,7 @@ s8 acquire_or_replace_single_inventory_item(DrawObjFull *obj, u8 item, u8 at) {
             obj->unkDA2 = item;
             obj->unkDA3 = at;
             obj->unkDA4 = own;
-            if (is_locally_controlled_actor_candidate(&D_00476DD0[own - 1]) == 1) {
+            if (is_locally_controlled_actor(&D_00476DD0[own - 1]) == 1) {
                 D_0038968E[0]++;
                 func_0034B7D0(10, D_003967D0[at].unk6, obj->unkB98);
                 D_00389690[0]++;
@@ -11114,7 +11114,7 @@ s32 acquire_char6_extra_item(DrawObjFull *obj, u8 item, u8 at) {
             obj->unkD92 |= 1;
             obj->unkDA2 = item;
             obj->unkDA3 = own;
-            if (is_locally_controlled_actor_candidate(p) == 1) {
+            if (is_locally_controlled_actor(p) == 1) {
                 D_0038968E[0]++;
 #ifdef VERSION_F2   /* File 2 notes the character and model */
                 func_0034B7D0(10, D_003967D0[item].unk6, (u16)((obj->unkB98 & 0xF) << 12 | (obj->unkBB4 & 0xFFF)));
@@ -11146,7 +11146,7 @@ s32 combine_item_with_partner(DrawObjFull *obj, u8 item, u8 at) {
             p = &D_00476DD0[own - 1];
             remove_actor_inventory_reference_and_detach_selected_instances_candidate(p, item);
             Char_TidyItems(p);
-            if (is_locally_controlled_actor_candidate(p) == 1) {
+            if (is_locally_controlled_actor(p) == 1) {
                 D_0038968E[0]++;
 #ifdef VERSION_F2   /* File 2 notes the character and model */
                 func_0034B7D0(10, D_003967D0[item].unk6, (u16)((obj->unkB98 & 0xF) << 12 | (obj->unkBB4 & 0xFFF)));

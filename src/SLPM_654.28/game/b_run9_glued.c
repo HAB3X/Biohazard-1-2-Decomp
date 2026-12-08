@@ -49,11 +49,11 @@ s32 unpack_linked_interaction_proxy_endpoint_bank_and_id_candidate(s32 id, u8 *b
 s32 resolve_interaction_pose_through_two_id_banks_candidate(s32 id, Thing *t, Vec3 *pos, s32 *yaw, s32 z);
 void attach_contact_descriptor_from_three_banks_to_owner_packet(Thing *t, u8 sound, s32 a);
 void func_003404F0(Vec3 *out, Vec3 *a, Vec3 *b);
-void request_spatial_actor_sound_in_bank_twelve_candidate(Thing *t, s32 id, s32 a);
+void request_spatial_actor_sound_bank12(Thing *t, s32 id, s32 a);
 void select_actor_6c_motion_with_state_dependent_blend_or_advance_existing_candidate(Thing *t, s32 motion, f32 start);
 s32 test_entity_reference_descriptor_resolves_to_object_candidate(Thing *t);
 s32 trace_actor_6c_pitch_yaw_offset_ray_for_surface_normal_and_point_candidate(Thing *t, Vec3 *a, Vec3 *b, s32 c, f32 d);
-void ensure_actor_6c_motion_without_blend_then_advance_one_step_candidate(Thing *t, s32 m, f32 d);
+void ensure_actor_6c_motion_without_blend(Thing *t, s32 m, f32 d);
 void select_actor_6c_primary_one_variant_default_four_or_e_candidate(Thing *t);
 s16 S16_ClampAbs(s16 v, s16 lim);
 extern Vec3 D_006FC240;
@@ -62,7 +62,7 @@ extern s32 D_0048BF78[];
 void construct_actor_attached_type32_effect_unless_definition_excludes_candidate(Thing *t, s32 a);
 void set_actor_6ce_descriptor_after_track_count_scan_candidate(f32 f, Thing *t, s32 a, s32 b, s32 c);
 void clear_active_byte_zero_for_both_actor_animation_track_banks(Thing *t);
-void reset_actor_6ce_route_shape_and_variant_color_defaults_candidate(Thing *t);
+void reset_actor_6ce_route_shape(Thing *t);
 typedef struct {
     u8 pad0[0xCE4];
     s16 wait;
@@ -97,7 +97,7 @@ extern s16 D_0023C000;
 extern void *D_0023BFF4;
 extern DrawObjFull D_00476DD0[];
 s8 resolve_next_snapshot_route_edge_to_interaction_pose_outputs_candidate(Thing *t, u8 *id, s32 *yaw, Vec3 *pos);
-u8 resolve_actor_route_goal_with_trace_fallback_four_arg_candidate(Thing *t, Vec3 *goal, Vec3 *from, f32 *pos);
+u8 resolve_actor_route_goal_with_trace(Thing *t, Vec3 *goal, Vec3 *from, f32 *pos);
 s8 gate_related_actor_admission_by_room_owner_authority_candidate(Thing *t, void *p, s32 a, s32 b, f32 c);
 s32 func_006C0950(Thing *t);
 void func_006C4730(Thing *t, s32 a, s32 b);
@@ -443,7 +443,7 @@ void func_00695660(Thing *t) {
             if (test_entity_reference_descriptor_resolves_to_object_candidate(t)) {
                 t->act[2]++;
                 FIELD(t, u8, 0x115) |= 1;
-                request_spatial_actor_sound_in_bank_twelve_candidate(t, 8, 0);
+                request_spatial_actor_sound_bank12(t, 8, 0);
                 select_actor_6c_motion_with_state_dependent_blend_or_advance_existing_candidate(t, 0xC, 0.0f);
             } else if (--t->unkE <= 0 ||
                     trace_actor_6c_pitch_yaw_offset_ray_for_surface_normal_and_point_candidate(t, &hit, &normal, 0, 50.0f)) {
@@ -455,7 +455,7 @@ void func_00695660(Thing *t) {
         case 4:
             if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
                 t->rot[1] += (s16)0x8000;
-                ensure_actor_6c_motion_without_blend_then_advance_one_step_candidate(t, 2, 48.0f);
+                ensure_actor_6c_motion_without_blend(t, 2, 48.0f);
                 select_actor_6c_primary_one_variant_default_four_or_e_candidate(t);
             }
             break;
@@ -521,7 +521,7 @@ void func_0069ACD0(Thing *t) {
         t->pos[1] += FIELD(t, f32, 0xCDC);
         FIELD(t, f32, 0xC4) += t->unkD0;
         if (t->pos[1] <= -1380.0f) {
-            reset_actor_6ce_route_shape_and_variant_color_defaults_candidate(t);
+            reset_actor_6ce_route_shape(t);
             tv->wait = 0x78 / D_0023BF7C;
             tv->wait += (s16)(func_001ADEF0(1) & 0x3F);
         }
@@ -688,7 +688,7 @@ void func_006C2B40(Thing *t) {
         g->goal = v->saved;
         t->unkE = 0x258 / D_0023BF7C;
         t->unkC9A = t->unkC9B;
-        t->unkC9B = resolve_actor_route_goal_with_trace_fallback_four_arg_candidate(t, &g->goal, &v->saved, t->pos);
+        t->unkC9B = resolve_actor_route_goal_with_trace(t, &g->goal, &v->saved, t->pos);
         if (Thing_IsInView(t, (f32 *)&g->goal, 0x7FF8) == 0) {
             t->act[2] = 2;
             func_006C4300(t, 7, 0, 0.0f, 10.0f);
@@ -739,7 +739,7 @@ void func_006C2B40(Thing *t) {
             return;
         }
         t->unkC9A = t->unkC9B;
-        t->unkC9B = resolve_actor_route_goal_with_trace_fallback_four_arg_candidate(t, &g->goal, &v->saved, t->pos);
+        t->unkC9B = resolve_actor_route_goal_with_trace(t, &g->goal, &v->saved, t->pos);
         t->unkE = 0x258 / D_0023BF7C;
     }
     if (t->unkC83 != 0) {

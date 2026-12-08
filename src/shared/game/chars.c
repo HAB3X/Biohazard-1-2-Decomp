@@ -85,19 +85,19 @@ extern u8 D_0070E4D4[];         /* D_0070E4D0.slot */
 
 extern DrawObjFull *D_0023BDF4;     /* the things in use */
 
-void set_current_asset_registry_key_candidate(s32 base);
-void destroy_model_resources_nodes_and_part_array_candidate(Slot1468 *m);
-void release_active_model_record_and_clear_active_flag_candidate(u8 *held);
-void release_and_clear_character_motion_resource_record_candidate(u8 *p);
-void initialize_or_restore_actor_slot_models_statistics_collision_programs_and_pose_candidate(DrawObjFull *obj, u8 kind);
-void select_actor_texture_list_by_model_mode_identity_and_variant_candidate(DrawObjFull *obj, u8 kind, u8 costume);
-void prepare_actor_main_model_record_and_asset_registry_key_candidate(DrawObjFull *obj, u8 kind, u8 costume);
+void set_current_asset_registry_key(s32 base);
+void destroy_model_nodes_and_parts(Slot1468 *m);
+void release_active_model_record(u8 *held);
+void release_char_motion_record(u8 *p);
+void initialize_or_restore_actor_slot_models(DrawObjFull *obj, u8 kind);
+void select_actor_texture_list(DrawObjFull *obj, u8 kind, u8 costume);
+void prepare_actor_main_model_record(DrawObjFull *obj, u8 kind, u8 costume);
 void func_001D4E00(u8 kind);
-void load_actor_nbd_bundle_textures_and_model_resources_candidate(s32 slot, DrawObjFull *obj);
+void load_actor_nbd_textures_and_model(s32 slot, DrawObjFull *obj);
 void reset_single_actor_ai_session_state_candidate(DrawObjFull *obj);
-void release_model_parts_auxiliary_and_part_array_keep_motion_candidate(void *m);
-void func_001D5110(u8 room, u8 a, u8 b);
-void load_room_object_resources_candidate(u8 room, u8 a, u8 b);
+void release_model_parts_keep_motion(void *m);
+void load_room_geometry_files(u8 room, u8 a, u8 b);
+void load_room_object_resources(u8 room, u8 a, u8 b);
 void load_room_script_and_event_data(u8 room, u8 a, u8 b);
 void func_001A97A0(u8 room, u8 a, u8 b);
 void room_collision_load_adapter(u8 room, u8 a, u8 b);
@@ -109,38 +109,42 @@ s32 refresh_actor_b9b_class_from_flags_and_percentage_candidate(DrawObjFull *obj
 void func_005A5FC0(DrawObjFull *obj);
 u8 select_actor_collision_numeric_mask_by_category_and_session_mode_candidate(DrawObjFull *obj);
 void release_actor_model_resource_slot_candidate(s32 slot, DrawObjFull *obj);
-void release_model_and_conditionally_release_node_ownership_candidate(void *model);
-void release_six_motion_store_pairs_and_reset_id_map_candidate(void);
+void release_model_and_node_ownership(void *model);
+void release_motion_store_pairs(void);
 void func_005BB110(s32 a, s32 b);
 
-void release_actor_model_and_group_candidate(s32 slot, DrawObjFull *obj, s32 tex) {
+/* Frees an actor slot's model nodes and its asset key range, hides the actor and clears its buffer. */
+void release_actor_model_and_group(s32 slot, DrawObjFull *obj, s32 tex) {
     u8 **buf = &D_0047FCD8[slot].buf;
 
     if (*buf != NULL) {
-        destroy_model_resources_nodes_and_part_array_candidate(&D_0047F4D0[slot]);
+        destroy_model_nodes_and_parts(&D_0047F4D0[slot]);
     }
     if (tex == 0x1100) {
-        release_active_model_record_and_clear_active_flag_candidate(D_003BB520[slot]);
-        release_first_matching_asset_for_each_key_in_range_candidate(slot * 8 + 0x1100, 8);
+        release_active_model_record(D_003BB520[slot]);
+        release_assets_by_key_range(slot * 8 + 0x1100, 8);
     } else {
-        release_first_matching_asset_for_each_key_in_range_candidate(slot * 8 + 0x1000, 8);
+        release_assets_by_key_range(slot * 8 + 0x1000, 8);
     }
     obj->visible = 0;
     *buf = NULL;
 }
 
-void release_character_resource_record_tail_adapter_candidate(s32 kind) {
-    release_and_clear_character_motion_resource_record_candidate(D_004A8180[kind]);
+/* Releases the motion record of one character kind. */
+void release_character_resource_record_tail(s32 kind) {
+    release_char_motion_record(D_004A8180[kind]);
 }
 
-void initialize_actor_resource_bundle_candidate(s32 slot, DrawObjFull *obj) {
-    set_current_asset_registry_key_candidate(slot * 8 + 0x1000);
-    select_actor_texture_list_by_model_mode_identity_and_variant_candidate(obj, obj->unkB98, obj->costume);
-    prepare_actor_main_model_record_and_asset_registry_key_candidate(obj, obj->unkB98, obj->costume);
-    initialize_or_restore_actor_slot_models_statistics_collision_programs_and_pose_candidate(obj, obj->unkB98);
+/* Sets the asset key for an actor's slot, picks its texture list and prepares its main model. */
+void initialize_actor_resource_bundle(s32 slot, DrawObjFull *obj) {
+    set_current_asset_registry_key(slot * 8 + 0x1000);
+    select_actor_texture_list(obj, obj->unkB98, obj->costume);
+    prepare_actor_main_model_record(obj, obj->unkB98, obj->costume);
+    initialize_or_restore_actor_slot_models(obj, obj->unkB98);
 }
 
-void conditionally_prepare_character_resource_candidate(DrawObjFull *obj) {
+/* Prepares a character's resources unless the session flag is set. */
+void conditionally_prepare_character_resource(DrawObjFull *obj) {
     if (D_0048BF60.unk28 == 0) {
         func_001D4E00(obj->unkB98);
     }
@@ -170,23 +174,23 @@ void ensure_actor_model_resource_slot_candidate(s32 slot, DrawObjFull *obj) {
             } else {
                 tex = 0x1000;
             }
-            release_actor_model_and_group_candidate(slot, obj, tex);
-            release_character_resource_record_tail_adapter_candidate(*kind);
+            release_actor_model_and_group(slot, obj, tex);
+            release_character_resource_record_tail(*kind);
             flCompact();
         } else {
-            initialize_or_restore_actor_slot_models_statistics_collision_programs_and_pose_candidate(obj, obj->unkB98);
+            initialize_or_restore_actor_slot_models(obj, obj->unkB98);
             return;
         }
     }
     if (D_00306590.unk17 == 0) {
-        initialize_actor_resource_bundle_candidate(slot, obj);
+        initialize_actor_resource_bundle(slot, obj);
         if (shared == 0) {
-            conditionally_prepare_character_resource_candidate(obj);
+            conditionally_prepare_character_resource(obj);
         }
     } else {
-        load_actor_nbd_bundle_textures_and_model_resources_candidate(slot, obj);
+        load_actor_nbd_textures_and_model(slot, obj);
         if (shared == 0) {
-            conditionally_prepare_character_resource_candidate(obj);
+            conditionally_prepare_character_resource(obj);
         }
     }
     *kind = obj->unkB98;
@@ -194,6 +198,7 @@ void ensure_actor_model_resource_slot_candidate(s32 slot, DrawObjFull *obj) {
     flCompact();
 }
 
+/* Resets an active actor's progress and temporary modifiers from its category table and, offline, its AI state. */
 void reset_active_actor_progression_and_temporary_modifiers_from_runtime_category_table_candidate(DrawObjFull *obj) {
     if (obj->active != 0) {
         obj->unkD2C = -1;
@@ -208,22 +213,24 @@ void reset_active_actor_progression_and_temporary_modifiers_from_runtime_categor
     }
 }
 
+/* Loads the room's models, objects, script and events when the loaded room, or its two sub-ids, differs from the
+   requested one. */
 void ensure_room_resources_for_cache_key(u8 room, u8 a, u8 b) {
     LoadedChars *p;
 
     p = &D_0070E4D0;
     if (D_0070E4D0.room != room || p->sub1 != a || p->sub2 != b) {
-        release_model_parts_auxiliary_and_part_array_keep_motion_candidate(D_004700F0);
-        release_model_parts_auxiliary_and_part_array_keep_motion_candidate(D_0038E774);
-        release_first_matching_asset_for_each_key_in_range_candidate(0x1800, 0x800);
+        release_model_parts_keep_motion(D_004700F0);
+        release_model_parts_keep_motion(D_0038E774);
+        release_assets_by_key_range(0x1800, 0x800);
         flCompact();
         p->room = room;
         p->sub1 = a;
         p->sub2 = b;
         if (D_00306590.unk17 == 0) {
-            func_001D5110(room, a, b);
+            load_room_geometry_files(room, a, b);
             flCompact();
-            load_room_object_resources_candidate(room, a, b);
+            load_room_object_resources(room, a, b);
             flCompact();
             load_room_script_and_event_data(room, a, b);
             flCompact();
@@ -236,8 +243,8 @@ void ensure_room_resources_for_cache_key(u8 room, u8 a, u8 b) {
     }
 }
 
-#ifdef NON_MATCHING /* first draft; File 1: 163 instructions differ (original: 318), File 2: 171 instructions differ (original: 340) */
-void initialize_or_restore_actor_slot_models_statistics_collision_programs_and_pose_candidate(DrawObjFull *obj, u8 kind) {
+#ifdef NON_MATCHING /* not matching: File 1: 163 instructions differ (original: 318), File 2: 171 instructions differ (original: 340) */
+void initialize_or_restore_actor_slot_models(DrawObjFull *obj, u8 kind) {
     u8 slot = obj->kind;
     f32 *p;
     u16 i;
@@ -341,6 +348,7 @@ void initialize_or_restore_actor_slot_models_statistics_collision_programs_and_p
 }
 #endif
 
+/* Sets the actor's health class (0 to 3) from its flags and its health percentage; returns 0. */
 s32 refresh_actor_b9b_class_from_flags_and_percentage_candidate(DrawObjFull *obj) {
     u8 i;
     f32 r;
@@ -367,6 +375,7 @@ s32 refresh_actor_b9b_class_from_flags_and_percentage_candidate(DrawObjFull *obj
     return 0;
 }
 
+/* Returns the collision mask number for an actor by its type, kind and whether the game is idle. */
 u8 select_actor_collision_numeric_mask_by_category_and_session_mode_candidate(DrawObjFull *obj) {
     Bytes8 t = D_0023B280;
     u8 r = 0;
@@ -394,6 +403,7 @@ u8 select_actor_collision_numeric_mask_by_category_and_session_mode_candidate(Dr
 }
 
 #ifdef NON_MATCHING /* the original keeps the base and slot*2 apart and adds them again after the call (36 vs 42) */
+/* Releases the model and resource record held in an actor slot and marks the slot empty. */
 void release_actor_model_resource_slot_candidate(s32 slot, DrawObjFull *obj) {
     u8 *base = (u8 *)&D_0070E4D0;
     s32 o = slot * 2;
@@ -409,9 +419,9 @@ void release_actor_model_resource_slot_candidate(s32 slot, DrawObjFull *obj) {
             } else {
                 t = 0x1000;
             }
-            release_actor_model_and_group_candidate(slot, obj, t);
+            release_actor_model_and_group(slot, obj, t);
             kind = (u8 *)(o + (s32)base) + 4;
-            release_character_resource_record_tail_adapter_candidate(*kind);
+            release_character_resource_record_tail(*kind);
             *kind = 0xFF;
             *high = 0xFF;
         } else {
@@ -421,26 +431,26 @@ void release_actor_model_resource_slot_candidate(s32 slot, DrawObjFull *obj) {
 }
 #endif
 
-/* With a 1 and b 1 or -1, release_model_and_conditionally_release_node_ownership_candidate for every thing's model; then release_six_motion_store_pairs_and_reset_id_map_candidate between two
+/* With a 1 and b 1 or -1, release_model_and_node_ownership for every thing's model; then release_motion_store_pairs between two
    func_00687E90. */
-void conditionally_release_linked_actor_models_then_reset_pools_candidate(s32 a, s32 b) {
+void conditionally_release_linked_actor(s32 a, s32 b) {
     DrawObjFull *o = D_0023BDF4;
 
     if (a == 1 && (b == 1 || b == -1)) {
         for (; o != NULL; o = o->next) {
             if (o->model != NULL) {
-                release_model_and_conditionally_release_node_ownership_candidate(o->model);
+                release_model_and_node_ownership(o->model);
             }
         }
     }
     func_00687E90();
-    release_six_motion_store_pairs_and_reset_id_map_candidate();
+    release_motion_store_pairs();
     func_00687E90();
 }
 
-/* conditionally_release_linked_actor_models_then_reset_pools_candidate (1, -1), then func_005BB110 with 4 (a 0) or 1. */
+/* conditionally_release_linked_actor (1, -1), then func_005BB110 with 4 (a 0) or 1. */
 void release_linked_scene_models_and_select_primary_resource_range_candidate(s32 a) {
-    conditionally_release_linked_actor_models_then_reset_pools_candidate(1, -1);
+    conditionally_release_linked_actor(1, -1);
     if (a == 0) {
         func_005BB110(4, 1);
     } else {

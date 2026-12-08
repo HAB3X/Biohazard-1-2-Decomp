@@ -32,18 +32,19 @@ typedef struct {
     s16 timer;
 } TimerView;
 
-void show_motion_eight_then_hold_control_override_with_continuous_animation(Thing *t) {
+/* Shows the actor, starts motion 8 and then holds it. */
+void show_motion_eight(Thing *t) {
     StepView *v = (StepView *)t;
 
     FIELD(t, s16, VER(0x54A, 0x546)) = 5;
     FIELD(t, s8, VER(0xBA5, 0xBBD)) = 1;
-    FIELD(t, u8, 0x32) = 0xFF;
-    FIELD(t, s32, VER(0xC94, 0xCB0)) |= 0x201;
-    FIELD(t, s32, VER(0xC94, 0xCB0)) |= 8;
+    t->unk32 = 0xFF;
+    t->unkC94 |= 0x201;
+    t->unkC94 |= 8;
     switch (v->step) {
     case 0:
         v->step++;
-        FIELD(t, s8, 1) = 1;
+        t->visible = 1;
         func_00678E60(t, VER(8, 3), 0);
         activate_actor_animation_track_banks(t);
         return;
@@ -54,17 +55,19 @@ void show_motion_eight_then_hold_control_override_with_continuous_animation(Thin
     }
 }
 
-void tick_slow_turn_route_recheck_and_route_on_nonpositive_timer(Thing *t) {
+/* Ticks the actor's animation while turning it toward its route goal at a slow rate, then routes it on when its
+   wait ends. */
+void tick_slow_turn_route_recheck_and_route(Thing *t) {
     TimerView *v = (TimerView *)t;
     s16 n;
 
-    tick_actor_animation_tracks_candidate(t, D_006F4DC0[FIELD(t, u8, VER(0xBA1, 0xBB9))].speed);
+    tick_actor_animation_tracks_candidate(t, D_006F4DC0[t->unkBA1].speed);
     refresh_heading_selected_route_goal_on_initialize_or_arrival_candidate(t, 1, FIELD(t, s8, VER(0xB9D, 0xBB5)));
     turn_actor_toward_world_position_with_bounded_step_candidate(t, (f32 *)((u8 *)t + VER(0xC44, 0xC60)), 0x40);
     n = v->timer - 1;
     v->timer = n;
     if (n <= 0) {
-        if (FIELD(t, s32, VER(0xC94, 0xCB0)) & 0x800) {
+        if (t->unkC94 & 0x800) {
             route_actor_authority_to_alternate_control_bank_or_local_default_candidate(t);
             return;
         }
@@ -72,29 +75,32 @@ void tick_slow_turn_route_recheck_and_route_on_nonpositive_timer(Thing *t) {
     }
 }
 
-void face_target_or_enter_state_two_five_when_close_and_admitted(Thing *t) {
+/* Moves the actor to action 2, substate 5 when its target is close, otherwise turns it toward the target. */
+void face_target_or_enter_state_two_five(Thing *t) {
     Thing *target = FIELD(t, Thing *, 0x24);
 
-    if (FIELD(t, f32, VER(0xBD4, 0xBEC)) < 150.0f && (FIELD(t, s32, VER(0xC94, 0xCB0)) & 0x800) && target != NULL && FIELD(target, u8, VER(0x54F, 0x54B)) != 0x90) {
+    if (t->unkBD4 < 150.0f && (t->unkC94 & 0x800) && target != NULL && FIELD(target, u8, VER(0x54F, 0x54B)) != 0x90) {
         save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(t, 2, 5);
     } else {
-        FIELD(t, s16, 0x92) += S16_ClampAbs(FIELD(t, s16, VER(0xBD8, 0xBF4)), FIELD(t, s16, VER(0xBDA, 0xBF6)));
+        t->rot[1] += S16_ClampAbs(t->unkBD8, t->unkBDA);
     }
-    tick_actor_animation_tracks_candidate(t, D_006F4DC0[FIELD(t, u8, VER(0xBA1, 0xBB9))].speed);
+    tick_actor_animation_tracks_candidate(t, D_006F4DC0[t->unkBA1].speed);
 }
 
-void tick_timed_motion_until_expiry_or_close_target_recheck(Thing *t) {
+/* Ticks the actor's animation and counts down its wait, then routes it on; moves it to its next step when it has a
+   target within 300 units. */
+void tick_timed_motion_until_expiry(Thing *t) {
     s16 n;
 
     tick_actor_animation_tracks_candidate(t, 1.0f);
-    n = FIELD(t, s16, 0xE) - 1;
-    FIELD(t, s16, 0xE) = n;
+    n = t->unkE - 1;
+    t->unkE = n;
     if (n <= 0) {
         save_actor_prior_state_then_route_initial_authority_bank_candidate(t);
         return;
     }
-    if ((FIELD(t, s32, VER(0xC94, 0xCB0)) & 0x800) && FIELD(t, s32, 0x24) != 0 && FIELD(t, f32, VER(0xBD4, 0xBEC)) <= 300.0f) {
-        FIELD(t, u8, 0xA)++;
-        FIELD(t, s16, 0xC) = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(FIELD(t, u8, VER(0xC86, 0xCA2)));
+    if ((t->unkC94 & 0x800) && FIELD(t, s32, 0x24) != 0 && t->unkBD4 <= 300.0f) {
+        t->act[2]++;
+        FIELD(t, s16, 0xC) = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(t->unkC86);
     }
 }

@@ -9,6 +9,8 @@
 extern Thing D_003FFCA0[50];
 s32 activate_first_type1e_primary_five_pool_record_at_position_yaw_countdown_candidate(f32 *pos, s16 yaw, s16 countdown);
 
+/* Takes the first matching kind 0x1E actor from the pool and puts it at a position and facing with a countdown;
+   returns 1 if found. */
 s32 activate_first_type1e_primary_five_pool_record_at_position_yaw_countdown_candidate(f32 *pos, s16 yaw, s16 countdown) {
     s32 found = 0;
     s32 i;

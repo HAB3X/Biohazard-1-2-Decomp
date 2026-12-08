@@ -117,7 +117,7 @@ s32 gfx_decode_image_dispatch(char *name, void *buf, s32 flags, s32 unused);
 void lz_decompress_halfwords(void *src, void *dst);
 void rescache_alloc_load_variantA(s32 id, void *data);
 s32 rescache_lookup_current(s32 id);
-void set_current_asset_registry_key_candidate(s32 id);
+void set_current_asset_registry_key(s32 id);
 void func_006BA8C0(void);
 void func_006AB4E0(s32 a);
 
@@ -131,7 +131,7 @@ void load_single_textures(void) {
     PackPair *entry;
     s32 n;
 
-    set_current_asset_registry_key_candidate(0x2600);
+    set_current_asset_registry_key(0x2600);
     file = (u8 *)D_003137FC[0];
     out = (u8 *)(D_003137FC[0] + 0x100000);
     strcpy(path, D_007F2650);

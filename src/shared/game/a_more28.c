@@ -16,7 +16,7 @@ void func_005BA250(Obj250L *p);
 void update_effect_with_random_yaw(Obj250L *e);
 void set_render_work_and_children_three_float_parameter_override_candidate(Obj250L *p, f32 r, f32 g, f32 b);
 void delay_sampled_effect_then_hold_and_fade_child_scalars_before_release(Obj250L *e);
-void request_scenario_remapped_bank_two_sound_with_optional_position_candidate(f32 *pos, s32 a);
+void request_bank2_sound_remapped(f32 *pos, s32 a);
 /* The model slots' pose matrices (from 0xB20). */
 typedef struct PoseTable {
     u8 unk0[0xB20];
@@ -32,7 +32,7 @@ void flmatInit(f32 *m);
 void flvecApplyMat33(f32 *out, f32 *in, f32 *m);
 void func_3404F0(f32 *out, f32 *a, f32 *b);
 void queue_camera_mode_five_task_parameters_and_clear_phase_candidate(s16 a, u8 b, s16 c, f32 d);
-void request_port_zero_vibration_pattern_with_saved_option_gate_candidate(s32 pattern);
+void request_port0_vibration_gated(s32 pattern);
 void apply_x_displacement_to_bound_pose_and_linked_entity_candidate(void *o);
 DrawObjFull *func_00651300(s32 i);
 void ItemSlot_MakeArea(ItemSlot *item);
@@ -42,7 +42,7 @@ f32 flvecInnerProduct(const f32 *a, const f32 *b);
 f32 flvecCalcDistance(const f32 *a, const f32 *b);
 Obj250L *create_child_render_work_with_default_callback_tail_adapter_candidate(Mat44 *m, f32 *ofs, s32 mask, s32 id, s32 variant, s32 flags);
 void func_00340310(s16 rx, s16 ry, s16 rz, Mat44 *m);
-s32 test_actor_below_surface_type81_query_height_candidate(DrawObjFull *o);
+s32 test_actor_below_surface_type81_query(DrawObjFull *o);
 s16 func_003426E0(s32 id);
 void flmatRotY33(Mat44 *m, f32 a);
 void flmatSetTrans(Mat44 *m, f32 x, f32 y, f32 z);
@@ -228,7 +228,7 @@ void spawn_scaled_effect_by_table(f32 *pos, s32 index, f32 scale) {
         }
     }
     if (soundId != -1) {
-        request_scenario_remapped_bank_two_sound_with_optional_position_candidate(pos, soundId);
+        request_bank2_sound_remapped(pos, soundId);
     }
 }
 
@@ -249,7 +249,7 @@ void spawn_fade_effect51(s32 id, s16 frames) {
         at.x += pose->m[3][0];
         at.y += pose->m[3][1];
         at.z += pose->m[3][2];
-        request_scenario_remapped_bank_two_sound_with_optional_position_candidate(&at.x, 0xC3);
+        request_bank2_sound_remapped(&at.x, 0xC3);
     }
 }
 
@@ -311,10 +311,10 @@ void slide_door_to_stop(Slider *s) {
         s->speedLimit = 0;
         s->accel = 0;
         s->timer = 20;
-        request_scenario_remapped_bank_two_sound_with_optional_position_candidate(&s->x, 0x7B);
+        request_bank2_sound_remapped(&s->x, 0x7B);
         if (s->shake != 0) {
             queue_camera_mode_five_task_parameters_and_clear_phase_candidate(0, 0, 10, 5.0f);
-            request_port_zero_vibration_pattern_with_saved_option_gate_candidate(1);
+            request_port0_vibration_gated(1);
             s->shake = 0;
         }
     }
@@ -401,7 +401,7 @@ void spawn_yaw_effects_72_73_74(DrawObjFull *o) {
 void create_random_surface_mark(DrawObjFull *o) {
     Obj250L *e;
 
-    if (test_actor_below_surface_type81_query_height_candidate(o) == 0) {
+    if (test_actor_below_surface_type81_query(o) == 0) {
         if ((e = create_render_work_for_resolved_resource_candidate(6)) != NULL) {
             e->unk0 = 1;
             e->unk2 = 6;

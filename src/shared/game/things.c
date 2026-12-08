@@ -120,11 +120,11 @@ extern u8 D_0023AC78[8];
 
 void *memset(void *p, s32 c, u32 n);
 void func_001D5100(u8 n, u8 slot, u8 type, u8 def);
-void construct_room_descriptor_model_with_cache_flags_and_part_rollback_candidate(u8 n, u8 slot, u8 type, u8 def, s32 shared);
-void assign_six_slot_enemy_motion_bank_and_optional_second_bank_candidate(u8 slot, u8 type, u8 def);
-s32 test_scene_record_type_and_room_group_against_either_active_group(EnemySet *e);
-s32 test_actor_resource_record_byte_six_nonzero_candidate(Thing *t);
-s8 read_actor_resource_record_signed_byte_seven_candidate(Thing *t);
+void construct_room_descriptor_model(u8 n, u8 slot, u8 type, u8 def, s32 shared);
+void assign_enemy_motion_banks(u8 slot, u8 type, u8 def);
+s32 test_scene_record_in_active_group(EnemySet *e);
+s32 test_actor_resource_byte6_nonzero(Thing *t);
+s8 read_actor_resource_signed_byte7(Thing *t);
 void Thing_SetUpFromSet(Thing *t, EnemySet *e);
 void initialize_actor_four_priority_selectors_from_emd_policy_candidate(Thing *t);
 void clear_entity_control_and_assign_category_reset_code_candidate(Thing *t);
@@ -221,10 +221,10 @@ void load_descriptor_selected_actor_texture_model_and_sound_resources_candidate(
         func_001D5100(n, slot, type, def);
     }
     if (defs[n].model != 0xFF) {
-        construct_room_descriptor_model_with_cache_flags_and_part_rollback_candidate(n, slot, type, def, shared);
+        construct_room_descriptor_model(n, slot, type, def, shared);
     }
     if (defs[n].unk2 != 0xFF) {
-        assign_six_slot_enemy_motion_bank_and_optional_second_bank_candidate(slot, type, def);
+        assign_enemy_motion_banks(slot, type, def);
     }
 }
 
@@ -265,7 +265,7 @@ void instantiate_current_room_and_admitted_remote_emd_actor_nodes_and_sound_set_
         if (e->type == 0x3D && (D_0048BF60.unkC6 & 1)) {
             continue;
         }
-        if (return_disabled_resident_feature_query_zero_candidate(0x46) == 0) {
+        if (disabled_feature_query_zero(0x46) == 0) {
             if (e->type == 0xA && e->unk2F[0] == 0xFF) {
                 continue;
             }
@@ -305,20 +305,20 @@ void instantiate_current_room_and_admitted_remote_emd_actor_nodes_and_sound_set_
         initialize_actor_four_priority_selectors_from_emd_policy_candidate(t);
         t->scenario = D_00306590.unk1C;
         if (t->kind == 1 || t->kind == 0x11 || t->kind == 0x25) {
-            if (test_actor_resource_record_byte_six_nonzero_candidate(t) == 0) {
+            if (test_actor_resource_byte6_nonzero(t) == 0) {
                 t->unk554 = group + 2;
                 group++;
             } else {
                 t->unk554 = group + 0x21;
             }
-            t->variant = read_actor_resource_record_signed_byte_seven_candidate(t);
+            t->variant = read_actor_resource_signed_byte7(t);
             if (t->kind == 1) {
                 seen[t->kind] = t->variant;
             }
         } else {
             t->unk554 = 0;
             if (seen[t->kind] == 0) {
-                t->variant = read_actor_resource_record_signed_byte_seven_candidate(t);
+                t->variant = read_actor_resource_signed_byte7(t);
                 seen[t->kind] = t->variant;
             } else {
                 t->variant = seen[t->kind];
@@ -339,7 +339,7 @@ void instantiate_current_room_and_admitted_remote_emd_actor_nodes_and_sound_set_
         t->unk524 = t->anims->per;
     }
     for (j = 0, e = D_0071A030; j < D_0048BF60.unkBE; j++, e++) {
-        if (return_disabled_resident_feature_query_zero_candidate(0x46) == 0) {
+        if (disabled_feature_query_zero(0x46) == 0) {
             if (e->type == 0xA && e->unk2F[0] == 0xFF) {
                 continue;
             }
@@ -363,7 +363,7 @@ void instantiate_current_room_and_admitted_remote_emd_actor_nodes_and_sound_set_
         if (!BIT(D_0048AC10.flags, e->flag)) {
             continue;
         }
-        if (test_scene_record_type_and_room_group_against_either_active_group(e) == 0) {
+        if (test_scene_record_in_active_group(e) == 0) {
             continue;
         }
         t = Thing_Alloc(1);
@@ -389,20 +389,20 @@ void instantiate_current_room_and_admitted_remote_emd_actor_nodes_and_sound_set_
         initialize_actor_four_priority_selectors_from_emd_policy_candidate(t);
         t->scenario = D_00306590.unk1C;
         if (t->kind == 1 || t->kind == 0x11 || t->kind == 0x25) {
-            if (test_actor_resource_record_byte_six_nonzero_candidate(t) == 0) {
+            if (test_actor_resource_byte6_nonzero(t) == 0) {
                 t->unk554 = group + 2;
                 group++;
             } else {
                 t->unk554 = group + 0x21;
             }
-            t->variant = read_actor_resource_record_signed_byte_seven_candidate(t);
+            t->variant = read_actor_resource_signed_byte7(t);
             if (t->kind == 1) {
                 seen[t->kind] = t->variant;
             }
         } else {
             t->unk554 = 0;
             if (seen[t->kind] == 0) {
-                t->variant = read_actor_resource_record_signed_byte_seven_candidate(t);
+                t->variant = read_actor_resource_signed_byte7(t);
                 seen[t->kind] = t->variant;
             } else {
                 t->variant = seen[t->kind];
@@ -755,7 +755,7 @@ s8 classify_floor_basis_up_heading_relative_to_work_yaw_candidate(Thing *t, f32 
     if (n[0] == 0.0f) {
         n[0] = D_00239CE4;
     }
-    d = (s16)flAbs((s16)(t->rot[1] - (s16)flConvertRtoS(atan2_float_tail_adapter_candidate(n[0], n[2])))) & 0xFFFF;
+    d = (s16)flAbs((s16)(t->rot[1] - (s16)flConvertRtoS(atan2_float_tail_adapter(n[0], n[2])))) & 0xFFFF;
     for (i = 0; i < 2; i++) {
         if (d < D_0023AC80[i]) {
             break;

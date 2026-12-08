@@ -68,6 +68,8 @@ void flPS2MakeClipProjection(Mat44 *m) {
     flPS2CLIPPROJ.m[1][1] = 2.0f * flPS2CLIPPROJ.m[1][1] / (flViewportLY / (0.5f * flViewportDH));
 }
 
+/* Builds the projection matrix for a slot, with its clip version, from the near and far planes, field of view and
+   aspect ratio. */
 void flmatrMakeProjection(f32 a, f32 b, f32 fov, f32 aspect, s32 slot) {
     Mat44 *m = &((Mat44 *)PS2_SPR(0x70003700))[slot];
 
@@ -165,7 +167,7 @@ void flmatrMakeViewport(s32 slot, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
 }
 
 /* Inverts a rotation + translation matrix in place. */
-void invert_rigid_transform_candidate(Mat44 *m) {
+void invert_rigid_transform(Mat44 *m) {
     Vec3 t;
 
     t.x = -m->m[3][0];
@@ -176,7 +178,7 @@ void invert_rigid_transform_candidate(Mat44 *m) {
 }
 
 /* Moves a matrix by (x, y, z). */
-void add_matrix_translation_xyz_from_float_arguments(Mat44 *m, f32 x, f32 y, f32 z) {
+void add_matrix_translation_xyz(Mat44 *m, f32 x, f32 y, f32 z) {
     m->m[3][0] += x;
     m->m[3][1] += y;
     m->m[3][2] += z;

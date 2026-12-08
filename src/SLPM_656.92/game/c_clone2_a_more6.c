@@ -11,6 +11,7 @@ void activate_actor_animation_track_banks(Thing *t);
 void activate_actor_animation_track_banks(Thing *t);
 void func_006F6550(Thing *t);
 
+/* Plays motion 0x15 on the actor and restarts it when told to. */
 void func_006F6550(Thing *t) {
     switch (t->act[2]) {
     case 0:

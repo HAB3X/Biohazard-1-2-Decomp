@@ -23,11 +23,11 @@ extern DrawObjFull D_00476DD0[8];
 extern DrawObjFull D_00476DD0[];
 s32 is_session_submode_1_or_2(void);
 void func_001AF000(s32 to, NetMsg *m, s32 kind, s32 a3);
-void send_or_apply_scenario_flag_owner_byte_update_candidate(s32 id, u8 on, s32 player);
-void send_or_apply_scenario_flag_owner_byte_update_candidate(s32 id, u8 on, s32 player);
+void send_or_apply_scenario_flag_owner_byte(s32 id, u8 on, s32 player);
+void send_or_apply_scenario_flag_owner_byte(s32 id, u8 on, s32 player);
 
 /* Records which player owns a scenario flag and, in a network game, tells the other players. */
-void send_or_apply_scenario_flag_owner_byte_update_candidate(s32 id, u8 on, s32 player) {
+void send_or_apply_scenario_flag_owner_byte(s32 id, u8 on, s32 player) {
     FlagMsg m;
 
     if (D_00476DD0[D_0048BF60.unk1D].unkBA0 & 0x1B0) {

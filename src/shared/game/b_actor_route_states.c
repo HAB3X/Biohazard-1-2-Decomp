@@ -37,10 +37,11 @@ void select_actor_state_five_pattern_and_random_route_hold(Thing *t);
 s32 pulse_and_reset_actor_c39_counter_after_clock_scaled_threshold_candidate(Thing *t);
 u16 func_001ADEF0(s32 n);
 
+/* Looks for a target and starts the pattern for it, otherwise runs the handler for the actor's current phase. */
 void func_00656330(Thing *t) {
     s32 r;
 
-    FIELD(t, u8, 0x115) |= 1;
+    t->parts[33] |= 1;
     r = Thing_PickTarget(t, 0xFA);
     if (r != 0) {
         ((PatternView *)t)->pattern = 0;
@@ -51,10 +52,11 @@ void func_00656330(Thing *t) {
     }
 }
 
+/* Sets the actor's flags, runs the handler for its current phase and flags its record at the end of a timer. */
 void func_00657A40(Thing *t) {
     t->unk32 = 0xFF;
-    FIELD(t, u8, 0x115) |= 1;
-    FIELD(t, s32, VER(0xC94, 0xCB0)) |= 0x201;
+    t->parts[33] |= 1;
+    t->unkC94 |= 0x201;
     D_0023BF24 = FIELD(t, s32, 0x11C);
     D_006E0550[t->act[1]](t);
     if (pulse_and_reset_actor_c39_counter_after_clock_scaled_threshold_candidate(t) != 0) {

@@ -32,6 +32,7 @@ void rpc_initialize();
 
 int sceSifSearchModuleByName();
 
+/* Unloads any loaded network driver and loads the one for the selected device type. */
 // src: MH1 0x00233420
 int DeviceLoadDriver2(void) {
     int r;

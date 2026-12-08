@@ -51,14 +51,14 @@ void func_0062AAB0(DrawObjFull *o) {
         o->unkE = t;
         if (t < 0) {
             select_actor_target_response_then_adjust_approach_turn_and_restore_phase(o);
-        } else if (FIELD(o, f32, 0xBEC) < FIELD(o, f32, 0xBD4)) {
+        } else if (FIELD(o, f32, 0xBEC) < o->unkBB0) {
             select_actor_target_response_then_adjust_approach_turn_and_restore_phase(o);
         } else {
             if (D_24B128 > 0) {
-                o->unk92 += S16_ClampAbs((s16)func_00346C50(o->unk38, (f32 *)((u8 *)o + 0xC60)) - o->unk92, FIELD(o, s16, 0xBF6));
+                o->unk92 += S16_ClampAbs((s16)func_00346C50(o->unk38, (f32 *)((u8 *)o + 0xC60)) - o->unk92, o->unkBDC[1]);
                 maintain_target_chase_goal_with_periodic_proxy_and_ray_admission_candidate(o, 1);
             } else {
-                o->unk92 += S16_ClampAbs(FIELD(o, s16, 0xBF4), FIELD(o, s16, 0xBF6));
+                o->unk92 += S16_ClampAbs(o->unkBDC[0], o->unkBDC[1]);
             }
             func_0062FA30(o);
         }
@@ -92,14 +92,14 @@ void func_0062AC70(DrawObjFull *o) {
         o->unkE = t;
         if (t < 0) {
             select_actor_target_response_then_adjust_approach_turn_and_restore_phase(o);
-        } else if (FIELD(o, f32, 0xBEC) < FIELD(o, f32, 0xBD4)) {
+        } else if (FIELD(o, f32, 0xBEC) < o->unkBB0) {
             select_actor_target_response_then_adjust_approach_turn_and_restore_phase(o);
         } else {
             if (D_24B128 > 0) {
                 o->unk92 += S16_ClampAbs((s16)func_00346C50(o->unk38, (f32 *)((u8 *)o + 0xC60)) - o->unk92, FIELD(o, s16, 0xBF8));
                 maintain_target_chase_goal_with_periodic_proxy_and_ray_admission_candidate(o, 1);
             } else {
-                o->unk92 += S16_ClampAbs(FIELD(o, s16, 0xBF4), FIELD(o, s16, 0xBF8));
+                o->unk92 += S16_ClampAbs(o->unkBDC[0], FIELD(o, s16, 0xBF8));
             }
             func_0062FA30(o);
         }

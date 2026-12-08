@@ -14,7 +14,8 @@ typedef struct {
 extern PlayerRequest D_00476DD0[];
 extern u8 D_0048BF7D[];
 
-s32 script_op_queue_selected_actor_request_default(u32 *args) {
+/* Script command: queues a request with an argument for the selected player actor. */
+s32 script_op_queue_selected_actor_request(u32 *args) {
     u8 v = args[0];
     s32 n = D_0048BF7D[0];
 
@@ -24,7 +25,8 @@ s32 script_op_queue_selected_actor_request_default(u32 *args) {
     return 0;
 }
 
-s32 script_op_queue_selected_actor_request_parameter(u32 *args) {
+/* Script command: queues a request with an argument and a parameter for the selected player actor. */
+s32 script_op_queue_selected_actor_parameter(u32 *args) {
     u8 v = args[0];
     s32 n = D_0048BF7D[0];
 

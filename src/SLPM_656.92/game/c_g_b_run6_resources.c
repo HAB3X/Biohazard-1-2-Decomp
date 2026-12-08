@@ -26,6 +26,8 @@ extern ResRecord D_003967D0[];
 s32 func_0066D4F0(u16 *args);
 s32 func_0066D590(u16 *args);
 
+/* Script command: finds the live kind 0x80 node with the given key and sets its mode to 1 with three values;
+   returns 0. */
 s32 func_0066D4F0(u16 *args) {
     ResRecord *rec;
     u16 a;
@@ -56,6 +58,8 @@ s32 func_0066D4F0(u16 *args) {
     return 0;
 }
 
+/* Script command: finds the live kind 0x80 node with the given key and sets its mode to 2 with three values;
+   returns 0. */
 s32 func_0066D590(u16 *args) {
     ResRecord *rec;
     u16 a;

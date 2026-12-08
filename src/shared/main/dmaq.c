@@ -18,6 +18,7 @@ extern u128 D_00212360;         /* VIF code MSKPATH3 0 */
 #define GS_INTC 0
 void start_dma_send(void);
 
+/* Sets up a two-buffer DMA queue of the given size with its interrupt handler. */
 void flPS2DmaInitControl(DmaQueue *q, s32 size, s32 (*handler)(s32)) {
     s32 i;
 
@@ -199,6 +200,7 @@ static inline void send_entry(DmaQueue *q, sceDmaChan *chan, u32 entry, s32 inIn
 }
 
 #ifdef NON_MATCHING   /* about 110 words off: the interrupt handler's inlined send is not written like the original yet */
+/* Handles the DMA channel's interrupt and starts the next queued list. */
 s32 flPS2DmaInterrupt(s32 channel) {
     DmaQueue *q = &flPs2VIF1Control;
     u32 chcr;
@@ -287,6 +289,7 @@ s32 flPS2DmaWait(void) {
 extern s32 D_0024AC1C;
 #endif
 
+/* Waits for the queued DMA lists of the current frame to finish; returns 0 when none were queued. */
 s32 flPS2DmaTerminate(void) {
     if (flPs2VIF1Control.count[0] == 0 && flPs2VIF1Control.count[1] == 0) {
         return 0;

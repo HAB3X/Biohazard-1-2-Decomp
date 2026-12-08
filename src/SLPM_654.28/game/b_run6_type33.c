@@ -47,7 +47,7 @@ s32 script_op_set_armed_type33_toggle(u8 *args) {
     t = D_003FFCA0;
     i = 0;
     do {
-        if (t->active != 0 && FIELD(t, u8, 0xC2B) == id && t->kind == 0x33 && FIELD(t, u8, 0xBAC) != 0) {
+        if (t->active != 0 && t->unkC2B == id && t->kind == 0x33 && FIELD(t, u8, 0xBAC) != 0) {
             if (on != 0) {
                 FIELD(t, s8, 0xBAF) = 1;
             } else {

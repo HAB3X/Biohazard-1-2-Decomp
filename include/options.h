@@ -25,7 +25,7 @@ typedef struct {
     u8 unk10[5];
     u8 unk15;           /* 0x15: 1 runs SUBMAIN's func_349EC0 each frame */
     u8 unk16;           /* 0x16 */
-    s8 unk17;           /* 0x17: 1 (always, set in initialize_dvd_filesystem_movie_cri_error_callback_and_nested_archives): files come from the AFS archives by name; 0: loose files under data/rom (development) */
+    s8 unk17;           /* 0x17: 1 (always, set in init_dvd_fs_movie_error_callback): files come from the AFS archives by name; 0: loose files under data/rom (development) */
     u8 unk18;
     u8 unk19;
     u16 unk1A;          /* 0x1A: the room (r%03d files) */
@@ -78,7 +78,7 @@ typedef struct {
     u8 unk80[0x84 - 0x80];
     u8 *unk84;          /* 0x84: 0xA8 entries of 0x70 bytes */
 #ifdef VERSION_F2
-    u8 *roomBuf;        /* File 2: the word before File 1's offset + 0x10 (func_001A9510) */
+    u8 *roomBuf;        /* File 2: the word before File 1's offset + 0x10 (select_room_archive) */
     u8 f2_unk9C[4];
 #else
     u8 unk88[0x8C - 0x88];

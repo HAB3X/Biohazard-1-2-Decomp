@@ -67,7 +67,7 @@ extern char D_005EB1C0[];
 extern char D_005FB2C0[];
 extern s32 D_0023B838;
 s32 snap_socket_send_retry(char *path, s32 argLen, char *args, s32 *result, s32 tries);
-void empty_adjacent_archive_startup_hook_candidate(void);
+void empty_adjacent_archive_startup_hook(void);
 
 /* Loads the two network configuration modules and starts netcnfif on a memory card thread, with a work area at
    work + 0x197C0 for its results; -1 if the first result is an error. */
@@ -89,7 +89,7 @@ s32 load_netcnf_modules(u8 *work) {
         return -1;
     }
     sceNetcnfifSetFNoDecode(0);
-    empty_adjacent_archive_startup_hook_candidate();
+    empty_adjacent_archive_startup_hook();
     return 0;
 }
 

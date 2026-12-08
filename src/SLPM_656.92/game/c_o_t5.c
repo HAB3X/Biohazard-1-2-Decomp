@@ -20,6 +20,7 @@ extern u8 D_00395720[][0x40];
 s32 Thing_PickTarget(Thing *t, s32 a);
 extern u8 D_00760669[];
 
+/* Builds a bone tree from a skeleton, with scale type 1. */
 s32 func_00610390(void *bones, s32 handle, s32 unused) {
     return Bone_InitTree(bones, handle, unused, 1);
 }
@@ -60,6 +61,7 @@ void func_00688410(Thing *t) {
 }
 #pragma pop
 
+/* Script command: sets a byte on every player's actor record; returns 0. */
 s32 func_0066E6D0(u8 *p) {
     s32 i;
     u8 v = *p;
@@ -71,6 +73,7 @@ s32 func_0066E6D0(u8 *p) {
     return 0;
 }
 
+/* Clears the actor's three angle pairs, or applies them to the node matrix of its model. */
 void func_0069FA50(Thing *t) {
     if (FIELD(t, s8, 0xD69) == 0) {
         FIELD(t, s16, 0xD44) = 0;
@@ -82,10 +85,12 @@ void func_0069FA50(Thing *t) {
     }
 }
 
+/* Combines a value with a table entry picked by the current scene and an index. */
 u32 func_00543FD0(u8 a, u8 b) {
     return b | D_006FC680[(*(u16 *)0x3137BA)][D_00472F10[a]];
 }
 
+/* Script command: runs the action for the given id (ids of 200 and up go through a table); returns 0. */
 s32 func_0066EF40(u32 *p) {
     u32 id = p[0];
 
@@ -96,6 +101,7 @@ s32 func_0066EF40(u32 *p) {
     return 0;
 }
 
+/* Script command: clears four entries of a three-byte table; returns 0. */
 s32 func_0066E940(void) {
     u32 i;
     u8 *e;
@@ -109,13 +115,15 @@ s32 func_0066E940(void) {
     return 0;
 }
 
+/* Moves to the next phase, starts motion 0 and sets a state byte. */
 void func_00683480(Thing *t) {
     t->act[2]++;
     func_00678E60(t, 0, 0);
     activate_actor_animation_track_banks(t);
-    FIELD(t, u8, 0xC55) = 1;
+    t->unkC37 = 1;
 }
 
+/* Sets one of four bits in an active room slot. */
 void func_0068AA40(u8 idx, u8 bit) {
     u8 *e = D_00395720[idx & 0x1F];
 
@@ -124,6 +132,7 @@ void func_0068AA40(u8 idx, u8 bit) {
     }
 }
 
+/* Clears one of four bits in an active room slot. */
 void func_0068AA90(u8 idx, u8 bit) {
     u8 *e = D_00395720[idx & 0x1F];
 
@@ -132,8 +141,9 @@ void func_0068AA90(u8 idx, u8 bit) {
     }
 }
 
+/* Returns 0 when the actor's slot is flagged, otherwise picks the actor's target. */
 s32 func_00630940(Thing *t) {
-    if (D_00760669[FIELD(t, u8, 0xBB0) * 0x60] != 0) {
+    if (D_00760669[t->set * 0x60] != 0) {
         return 0;
     }
     return Thing_PickTarget(t, 0xFA);

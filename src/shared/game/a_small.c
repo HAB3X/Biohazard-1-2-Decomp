@@ -27,7 +27,7 @@ void Char_SaveStart(DrawObjFull *o);
 void Char_DropHeldItems(DrawObjFull *o, s32 a);
 s32 sample_joint_effect_children_and_advance_two_step_render_counters(DrawObjFull *o);
 void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
-void release_first_matching_asset_for_each_key_in_range_candidate(s32 first, s32 n);
+void release_assets_by_key_range(s32 first, s32 n);
 void flCompact(void);
 void func_006AB4E0(s32 a);
 void initialize_or_advance_scripted_actor_motion_and_apply_pending_track_two_motion(DrawObjFull *o);
@@ -67,7 +67,7 @@ s32 animation_event_crosses_frame_candidate_00543460(DrawObjFull *o, s32 layer, 
 void spawn_effect41_at_actor_node_xz_and_actor_height_candidate(DrawObjFull *o);
 void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c);
 void EvFlag_PutAsOurs(s32 id, s32 on);
-void request_scenario_remapped_bank_two_sound_with_optional_position_candidate(f32 *pos, s32 a);
+void request_bank2_sound_remapped(f32 *pos, s32 a);
 
 extern u8 D_0048AC10[];
 extern u8 D_003AEF52[];
@@ -90,13 +90,13 @@ s32 is_session_submode_1_or_2(void);
 void conditionally_encode_actor_action_and_flush_changed_record_candidate(DrawObjFull *t, s8 n);
 void *create_child_render_work_and_optional_parent_matrix_candidate(void *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update);
 void update_effect_with_random_yaw(Obj250L *p);
-void release_model_parts_auxiliary_and_part_array_keep_motion_candidate(void *m);
+void release_model_parts_keep_motion(void *m);
 
 extern u8 D_0048BF89[];
 extern u8 D_0048BF8B[];
 extern u8 *D_0023BEC0;
 s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
-void route_session_operation_to_overlay_entry_810AC0_or_812B80(void);
+void route_session_op_810AC0_or_812B80(void);
 void set_scenario_primary_and_clear_three_subphases_and_timer_candidate(s8 state);
 void flSetRenderState(int state, u32 value);
 void clear_actor_transient_command_and_restore_saved_word_candidate(DrawObjFull *o);
@@ -125,9 +125,9 @@ extern s8 D_006E78A0[];
 
 extern u8 D_0048C007[];
 s32 Char_TakeMotionChange(DrawObjFull *o);
-void request_room_owner_by_session_mode_candidate(s32 id);
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
-void request_class_zero_actor_sound_from_identity_bank_candidate(DrawObjFull *o, s32 a);
+void request_room_owner_by_session_mode(s32 id);
+s32 is_locally_controlled_actor(DrawObjFull *o);
+void request_class0_actor_sound(DrawObjFull *o, s32 a);
 
 s32 choose_actor_5fa_directional_reaction_motion_from_attacker_yaw_and_height_candidate(DrawObjFull *o);
 void request_actor_5fa_motion_if_different_with_primary_dependent_blend_candidate(DrawObjFull *o, s32 motion);
@@ -321,12 +321,12 @@ void enter_variant_f_saved_transform_interpolation_without_initializer_candidate
 }
 
 void func_005CEBC0(void) {
-    release_first_matching_asset_for_each_key_in_range_candidate(0x4000, 1);
+    release_assets_by_key_range(0x4000, 1);
     flCompact();
 }
 
 void func_005D2240(void) {
-    release_first_matching_asset_for_each_key_in_range_candidate(0x2600, 1);
+    release_assets_by_key_range(0x2600, 1);
     flCompact();
 }
 
@@ -702,7 +702,7 @@ void finish_sliding_cycle_reset_action_and_optional_scenario_flag_candidate(Draw
         EvFlag_PutAsOurs(0x60, 0);
     }
     o->act[0] = 1;
-    request_scenario_remapped_bank_two_sound_with_optional_position_candidate((f32 *)((u8 *)o + 0x38), 0x7B);
+    request_bank2_sound_remapped((f32 *)((u8 *)o + 0x38), 0x7B);
 }
 
 void set_actor_d90_target_xyz_and_clear_delta_fields_candidate(DrawObjFull *o, f32 *pos, s32 frames) {
@@ -848,9 +848,9 @@ void variant_f_hide_and_suppress_motion_terminal_action_candidate(DrawObjFull *o
 }
 
 void release_two_scene_models_and_resource_range_candidate(void) {
-    release_model_parts_auxiliary_and_part_array_keep_motion_candidate(D_004700F0);
-    release_model_parts_auxiliary_and_part_array_keep_motion_candidate(D_0038E774);
-    release_first_matching_asset_for_each_key_in_range_candidate(0x1800, 0x800);
+    release_model_parts_keep_motion(D_004700F0);
+    release_model_parts_keep_motion(D_0038E774);
+    release_assets_by_key_range(0x1800, 0x800);
 }
 
 void set_actor_action_one_secondary_1d_snapshot_and_publish_selector_3(DrawObjFull *o) {
@@ -951,7 +951,7 @@ void request_actor_motion_without_blend_or_advance_when_already_current_candidat
 void request_scenario_exit_primary_c_when_control_byte_f9_set_candidate(void) {
     if ((s8)D_0048BF89[0] != 0) {
         D_0048BF8B[0] = 1;
-        route_session_operation_to_overlay_entry_810AC0_or_812B80();
+        route_session_op_810AC0_or_812B80();
         set_scenario_primary_and_clear_three_subphases_and_timer_candidate(0xC);
     }
 }
@@ -1521,11 +1521,11 @@ void hide_zero_health_actor_and_publish_authority_event_zero_for_action_four_var
         FIELD(o, u32, 0x4E8) = 0;
         FIELD(o, u32, 0x4EC) = 0;
         if (o->type == 0) {
-            request_room_owner_by_session_mode_candidate(o->kind);
+            request_room_owner_by_session_mode(o->kind);
         }
-        if (is_locally_controlled_actor_candidate(o) == 1) {
+        if (is_locally_controlled_actor(o) == 1) {
             D_0048C007[0] = 1;
-            request_class_zero_actor_sound_from_identity_bank_candidate(o, 0);
+            request_class0_actor_sound(o, 0);
         }
         break;
     case 1:
@@ -1551,11 +1551,11 @@ void hide_zero_health_actor_and_publish_authority_event_zero_second_entry_candid
         FIELD(o, u32, 0x4E8) = 0;
         FIELD(o, u32, 0x4EC) = 0;
         if (o->type == 0) {
-            request_room_owner_by_session_mode_candidate(o->kind);
+            request_room_owner_by_session_mode(o->kind);
         }
-        if (is_locally_controlled_actor_candidate(o) == 1) {
+        if (is_locally_controlled_actor(o) == 1) {
             D_0048C007[0] = 1;
-            request_class_zero_actor_sound_from_identity_bank_candidate(o, 0);
+            request_class0_actor_sound(o, 0);
         }
         break;
     case 1:
@@ -1582,11 +1582,11 @@ void hide_zero_health_actor_and_publish_authority_event_zero_third_entry_candida
         FIELD(o, u32, 0x4E8) = 0;
         FIELD(o, u32, 0x4EC) = 0;
         if (o->type == 0) {
-            request_room_owner_by_session_mode_candidate(o->kind);
+            request_room_owner_by_session_mode(o->kind);
         }
-        if (is_locally_controlled_actor_candidate(o) == 1) {
+        if (is_locally_controlled_actor(o) == 1) {
             D_0048C007[0] = 1;
-            request_class_zero_actor_sound_from_identity_bank_candidate(o, 0);
+            request_class0_actor_sound(o, 0);
         }
         break;
     case 1:

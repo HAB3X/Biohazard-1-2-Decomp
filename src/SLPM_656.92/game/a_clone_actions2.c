@@ -5,8 +5,8 @@
 #include "object.h"
 #include "game.h"
 void func_005A35F0(DrawObjFull *o);
-void request_room_owner_by_session_mode_candidate(s32 id);
-void request_class_zero_actor_sound_from_identity_bank_candidate(DrawObjFull *o, s32 a);
+void request_room_owner_by_session_mode(s32 id);
+void request_class0_actor_sound(DrawObjFull *o, s32 a);
 void func_005A3510(DrawObjFull *o);
 extern u8 D_00717958[];
 extern u8 D_00717968[];
@@ -24,7 +24,7 @@ s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
 void switch_actor_60bd20_motion_with_zero_offset_and_state_blend_candidate(DrawObjFull *o, s32 motion);
 void spawn_linked_effects_72_73_74(DrawObjFull *o);
 void save_actor_60bd20_previous_state_and_reset_seed_transition_candidate(DrawObjFull *t, s32 act, s32 step);
-s32 is_locally_controlled_actor_candidate(void *o);
+s32 is_locally_controlled_actor(void *o);
 extern u8 D_00717390[];
 extern u8 D_00717398[];
 extern u8 D_0071DD18[];
@@ -131,6 +131,7 @@ void f2_func_0055C520(DrawObjFull *o) {
     }
 }
 
+/* Plays one motion of action 0x25 and ticks its animation. */
 void func_0054D8A0(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     o->unk553 = 0;
@@ -158,6 +159,7 @@ void func_0054D8A0(DrawObjFull *o) {
     }
 }
 
+/* Plays another motion of action 0x25 and ticks its animation. */
 void func_0054D990(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     o->unk553 = 0;
@@ -235,6 +237,7 @@ void func_0055C870(DrawObjFull *o) {
     }
 }
 
+/* Plays one motion of action 0x30 and ticks its animation. */
 void func_0055D440(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     o->unkBA4 |= 0x40;
@@ -264,6 +267,7 @@ void func_0055D440(DrawObjFull *o) {
     }
 }
 
+/* Plays another motion of action 0x30 and ticks its animation. */
 void func_0055D830(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     o->unkBA4 |= 0x40;
@@ -293,6 +297,8 @@ void func_0055D830(DrawObjFull *o) {
     }
 }
 
+/* Plays motion 3, then at each loop either picks the next state, or counts down a wait while it looks for a
+   target. */
 void func_005B6080(DrawObjFull *o) {
     s16 t;
 
@@ -331,6 +337,8 @@ void func_005B6080(DrawObjFull *o) {
     }
 }
 
+/* Plays motion 4, then at each loop either picks the next state, or counts down a wait while it looks for a
+   target. */
 void func_005B61E0(DrawObjFull *o) {
     s16 t;
 
@@ -369,6 +377,7 @@ void func_005B61E0(DrawObjFull *o) {
     }
 }
 
+/* Starts motion 0x10 with linked effects, then moves the actor to action 4, substate 3 when the animation ends. */
 void func_005E3240(DrawObjFull *o) {
     o->unk31[1] = 0xFF;
     FIELD(o, u32, 0xcb0) |= 0x201;
@@ -386,6 +395,7 @@ void func_005E3240(DrawObjFull *o) {
     }
 }
 
+/* Starts motion 0x13 with linked effects, then moves the actor to action 4, substate 7 when the animation ends. */
 void func_005E34F0(DrawObjFull *o) {
     o->unk31[1] = 0xFF;
     FIELD(o, u32, 0xcb0) |= 0x201;
@@ -403,6 +413,7 @@ void func_005E34F0(DrawObjFull *o) {
     }
 }
 
+/* Starts motion 0x2A and clears the actor's counters, then picks its next action when the animation ends. */
 void func_005FB4F0(DrawObjFull *o) {
     o->unk54A |= 4;
     switch (o->act[2]) {
@@ -424,6 +435,7 @@ void func_005FB4F0(DrawObjFull *o) {
     }
 }
 
+/* Starts motion 0x2E and clears the actor's counters, then picks its next action when the animation ends. */
 void func_005FB940(DrawObjFull *o) {
     o->unk54A |= 4;
     switch (o->act[2]) {
@@ -445,6 +457,7 @@ void func_005FB940(DrawObjFull *o) {
     }
 }
 
+/* Plays the looping motion of action 0x31 and ticks its animation. */
 void func_00607050(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     o->unk553 = 0;
@@ -550,6 +563,8 @@ void func_0064BF20(DrawObjFull *o) {
     }
 }
 
+/* Sets up an actor whose health is gone: flags it, stops its motion, requests its room owner and plays its death
+   sound. */
 void func_005A3510(DrawObjFull *o) {
     FIELD(o, u16, 0x546) |= 0x1F;
     o->unk31[1] = 0xFF;
@@ -568,11 +583,11 @@ void func_005A3510(DrawObjFull *o) {
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
         if (o->type == 0) {
-            request_room_owner_by_session_mode_candidate(FIELD(o, u8, 3));
+            request_room_owner_by_session_mode(FIELD(o, u8, 3));
         }
-        if (is_locally_controlled_actor_candidate(o) == 1) {
+        if (is_locally_controlled_actor(o) == 1) {
             D_0048BF60.unkA7 = 1;
-            request_class_zero_actor_sound_from_identity_bank_candidate(o, 0);
+            request_class0_actor_sound(o, 0);
         }
         break;
     case 1:
@@ -580,6 +595,8 @@ void func_005A3510(DrawObjFull *o) {
     }
 }
 
+/* Sets up an actor whose health is gone: flags it, stops its motion, requests its room owner and plays its death
+   sound. */
 void func_005A35F0(DrawObjFull *o) {
     FIELD(o, u16, 0x546) |= 0x1F;
     o->unk31[1] = 0xFF;
@@ -598,11 +615,11 @@ void func_005A35F0(DrawObjFull *o) {
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
         if (o->type == 0) {
-            request_room_owner_by_session_mode_candidate(FIELD(o, u8, 3));
+            request_room_owner_by_session_mode(FIELD(o, u8, 3));
         }
-        if (is_locally_controlled_actor_candidate(o) == 1) {
+        if (is_locally_controlled_actor(o) == 1) {
             D_0048BF60.unkA7 = 1;
-            request_class_zero_actor_sound_from_identity_bank_candidate(o, 0);
+            request_class0_actor_sound(o, 0);
         }
         break;
     case 1:

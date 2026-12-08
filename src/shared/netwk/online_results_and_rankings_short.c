@@ -47,8 +47,8 @@ s32 SoftKeyboard_move();
 s32 func_005A8E20(char *);
 void read_local_room_wait_duration_halfword();
 void SoftKeyboard_exit(void);
-void request_bank_one_sound_with_optional_position_and_zero_owner_candidate(s32, s32);
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_bank1_sound_no_owner(s32, s32);
+void request_bank12_sound_by_event(s32);
 s32 input_pressed(s32);
 void *memset(void *, int, unsigned int);
 unsigned strlen(const char *);
@@ -66,7 +66,7 @@ s32 func_005A7CE0(void) {
             memset(D_0062E778, 0, 0x80);
             SoftKeyboard_pos_set(76.0f, 0x118);
             func_00553470(0, 0, 0x24, D_0062E778);
-            request_bank_one_sound_with_optional_position_and_zero_owner_candidate(0, 0x42);
+            request_bank1_sound_no_owner(0, 0x42);
         } else {
             if (!SoftKeyboard_alive_check()) {
                 D_0062E243[0] = 0;
@@ -100,13 +100,13 @@ s32 func_005A7CE0(void) {
     if (input_pressed(0x100) != 0) {
         D_0062E777[0] ^= 1;
         if (D_0062E777[0] == 0) {
-            request_bank_twelve_sound_by_event_second_entry_candidate(2);
+            request_bank12_sound_by_event(2);
         } else {
-            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            request_bank12_sound_by_event(1);
         }
     } else if (D_0062E777[0] != 0 && input_pressed(0x10) != 0) {
         D_0062E777[0] = 0;
-        request_bank_twelve_sound_by_event_second_entry_candidate(2);
+        request_bank12_sound_by_event(2);
         return 1;
     }
     return D_0062E777[0];
@@ -181,7 +181,7 @@ void func_005A98C0(void) {
 void init_dir3_room_frontend(void);
 void request_modal_close_by_id_or_all_marker(s32);
 
-u8 *allocate_first_free_overlay_callback_slot();
+u8 *allocate_first_free_overlay_callback();
 void func_005ABC90(NetWidget *o);
 extern s8 D_0062DCBE[];
 extern u8 D_0062E677[];
@@ -190,7 +190,7 @@ void spawn_room_header_widget(s32);
 void enable_special_black_overlay_pass(void);
 
 void func_005ABC10(void) {
-    u8 *t = allocate_first_free_overlay_callback_slot();
+    u8 *t = allocate_first_free_overlay_callback();
 
     if (t != 0) {
         t[0] = 1;
@@ -890,7 +890,7 @@ void create_predefined_modal_text_callback(s32);
 int cnLBS_Read_RoomAllocation();
 void consume_room_browse_results();
 s32 input_pressed(s32);
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_bank12_sound_by_event(s32);
 /* Opens the plaza list: clears the 30 entries, numbers them and asks the server for them. */
 #ifdef VERSION_F2
 void init_dir3_browse_phases(s8 *w) {
@@ -1063,7 +1063,7 @@ void cycle_scenario_choices(u8 *w) {
             }
         }
         if (*(s16 *)(w + BY_GAME(0x520, 0x534)) != row) {
-            request_bank_twelve_sound_by_event_second_entry_candidate(0);
+            request_bank12_sound_by_event(0);
         }
         *(s16 *)(w + BY_GAME(0x520, 0x534)) = row;
     } else if (input_pressed(0x80008) != 0) {
@@ -1082,7 +1082,7 @@ void cycle_scenario_choices(u8 *w) {
             }
         }
         if (*(s16 *)(w + BY_GAME(0x520, 0x534)) != row) {
-            request_bank_twelve_sound_by_event_second_entry_candidate(0);
+            request_bank12_sound_by_event(0);
         }
         *(s16 *)(w + BY_GAME(0x520, 0x534)) = row;
     }

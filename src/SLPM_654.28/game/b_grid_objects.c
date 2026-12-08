@@ -31,7 +31,8 @@ typedef struct {
 extern GridObject D_00395720[32];
 extern GridType D_00716000[];
 
-void increment_room_grid_object_capacity_counter_candidate(u8 id) {
+/* Adds one to a room grid object's count while it is below its type's capacity. */
+void increment_room_grid_object_capacity(u8 id) {
     GridObject *g = &D_00395720[id & 0x1F];
 
     if (g->active != 0 && g->count < D_00716000[g->type].capacity) {
@@ -39,7 +40,8 @@ void increment_room_grid_object_capacity_counter_candidate(u8 id) {
     }
 }
 
-void decrement_room_grid_object_capacity_counter_if_positive_candidate(u8 id) {
+/* Takes one off a room grid object's count while it is above zero. */
+void decrement_room_grid_object_capacity(u8 id) {
     GridObject *g = &D_00395720[id & 0x1F];
 
     if (g->active != 0 && g->count > 0) {
@@ -47,6 +49,7 @@ void decrement_room_grid_object_capacity_counter_if_positive_candidate(u8 id) {
     }
 }
 
+/* Tells whether a room grid object is active, not changing and below its type's capacity. */
 s32 test_room_grid_object_counter_below_capacity_and_not_transitioning_candidate(u8 id) {
     GridObject *g = &D_00395720[id & 0x1F];
 

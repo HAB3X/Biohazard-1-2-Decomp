@@ -314,7 +314,7 @@ typedef struct {
     u16 unkF48;         /* 0x0F48: D_0048BDE0 */
     u8 unkF4A[0x20];    /* 0x0F4A: D_0048BDE2 */
     u8 unkF6A[0x10];    /* 0x0F6A: D_0048BE02 */
-    s8 unkF7A[0x80][4];         /* 0x0F7A: per room and entry: select_single_resource_variant_and_reset_active_actor_state_candidate's n (-1: leave) */
+    s8 unkF7A[0x80][4];         /* 0x0F7A: per room and entry: select_single_resource_variant's n (-1: leave) */
     u16 unk117A[0x80];          /* 0x117A: per room: a bit per RoomTimers.unk0 to set */
     s8 unk127A[0x80][8];        /* 0x127A: per room: RoomTimers.unk20, in 0x100s (0 as 1, negative as 0) */
     u8 unk167A[2];
@@ -375,7 +375,7 @@ extern f32 D_00359B60[];            /* per D_0048BF60.unkBA % 4 */
 extern u32 D_003896A0[];            /* (inside D_00389650) the points scored */
 extern u8 D_0048AEA9[];             /* facts collected */
 extern f32 D_00359B40[];            /* per flags: unk44 and unk45 still clear */
-f32 fractional_part_discarding_integer_component(f32 x);
+f32 fractional_part(f32 x);
 f32 get_play_time_factor(u8 mode, u8 k);
 extern f32 D_00359B50[];            /* per D_0048BF60.unkBA % 4 */
 extern f32 D_00359B70[];            /* per how many of players 1 and 2 are down (3 alone, 4 off) */
@@ -494,7 +494,7 @@ s32 func_0034CAD0(u8 k) {
     rate = (D_0048BF60.unkC6 & 1) ? D_00239CF0 : 1.0f;
     total = rate * (share * (time * (scale * (group * (extra + (points + facts))))));
     score = total;
-    if (!(fractional_part_discarding_integer_component(total) < 0.5f)) {
+    if (!(fractional_part(total) < 0.5f)) {
         score++;
     }
     return score;
@@ -530,7 +530,7 @@ s32 calc_scenario_score(u8 k) {
     time = get_play_time_factor(0, k);
     total = D_00359B40[flags] * (time * (scale * (extra + (points + facts))));
     score = total;
-    if (!(fractional_part_discarding_integer_component(total) < 0.5f)) {
+    if (!(fractional_part(total) < 0.5f)) {
         score++;
     }
     return score;
@@ -1036,8 +1036,8 @@ extern u8 D_0048BF28[];
 extern u8 D_0048BF38[];
 s32 Char_GetHeldWeaponKind(DrawObjFull *o);
 void select_single_actor_weight_profile_candidate(DrawObjFull *o, s32 mode);
-void select_single_resource_variant_and_reset_active_actor_state_candidate(s32 room, s32 entry, s32 n);  /* SINGLE.BIN */
-void copy_entire_room_entity_registry_state_to_or_from_caller(void *saved, s32 a);
+void select_single_resource_variant(s32 room, s32 entry, s32 n);  /* SINGLE.BIN */
+void copy_entire_room_entity_registry_state(void *saved, s32 a);
 void func_006AB0C0(void *saved);
 
 /* Takes the records, the first three players, D_0048BF00's blocks and the rooms' entry states and timers
@@ -1106,13 +1106,13 @@ void func_0034F050(void) {
     memcpy(D_0048BF18, m->unk18, 0x10);
     memcpy(D_0048BF28, m->unk28, 0x10);
     memcpy(D_0048BF38, m->unk38, sizeof(m->unk38));
-    copy_entire_room_entity_registry_state_to_or_from_caller(&D_002FAD60.enemy[0x100], 1);
+    copy_entire_room_entity_registry_state(&D_002FAD60.enemy[0x100], 1);
     func_006AB0C0(D_002FAD60.unk6548);
     g = &D_002FAD60;
     for (i = 0; i < 0x80; i++) {
         for (j = 0; j < 4; j++) {
             if (g->unkF7A[i][j] != -1) {
-                select_single_resource_variant_and_reset_active_actor_state_candidate(i, j, g->unkF7A[i][j]);
+                select_single_resource_variant(i, j, g->unkF7A[i][j]);
             }
         }
     }
@@ -1294,7 +1294,7 @@ void capture_game_state(void) {
         se->unk13 = e->unk40;
         se->unk14 = e->unk45 & 7;
     }
-    copy_entire_room_entity_registry_state_to_or_from_caller(&D_002FAD60.enemy[0x100], 0);
+    copy_entire_room_entity_registry_state(&D_002FAD60.enemy[0x100], 0);
     for (it = D_003967D0, si = D_002FAD60.item, i = 0; i < 0x100; i++, it++, si++) {
         si->unk0 = it->active;
         si->unk1 = it->unk1;

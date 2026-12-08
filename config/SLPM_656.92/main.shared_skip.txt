@@ -47,26 +47,25 @@ _fs_version  # link: multiple definition of `_fs_version'; build/SLPM_656.92/mai
 _lf_version  # link: first defined here
 _lseek_r  # link: uses a discarded function
 _sceSifLoadElfPart  # link: multiple definition of `_sceSifLoadElfPart'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_sony_l
-advance_queued_text_lifetimes_fades_and_gameplay_ui_gate_candidate  # link: undefined reference to `func_006AE930'
-allocate_clay_render_resource_copy_optional_source_and_initialize_candidate  # link: undefined reference to `U32Val'
+advance_queued_text_lifetimes  # link: undefined reference to `func_006AE930'
+alloc_clay_render_resource  # link: undefined reference to `U32Val'
+apply_stereo_mono_option  # link: undefined reference to `func_001ADDB0'
 ascii2sjis_sce  # link: undefined reference to `D_00216C50'
 begin_filename_AFS_load_using_shared_aligned_scratch_mode_zero  # link: multiple definition of `begin_filename_AFS_load_using_shared_aligned_scratch_mode_zero'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_lib_dw4_cri_ad
 clr_item_work  # link: undefined reference to `screen_gfx_reset'
-create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate  # link: undefined reference to `func_006AC490'
-draw_gated_ui_overlay_blocks_candidate  # link: uses a discarded function
+create_text_message_unless_suppressed  # link: undefined reference to `func_006AC490'
+draw_frame  # link: uses a discarded function
+draw_gated_ui_overlay_blocks  # link: uses a discarded function
 dvCiExecServer  # link: multiple definition of `dvCiExecServer'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_dvci.c
 dvCiGetNumTr  # link: uses a discarded function
 dvCiGetStat  # link: multiple definition of `dvCiGetStat'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_dvci.c.o:
 dvci_call_errfn  # link: multiple definition of `dvci_call_errfn'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_dvci.
+enter_light_render_mode  # link: undefined reference to `func_00341B20'
 flAllocMemoryS  # link: multiple definition of `flAllocMemoryS'; build/SLPM_656.92/main/c/src_shared_main_memory.c.o:(.text.
 flPS2ReleaseSystemMemory  # link: uses a discarded function
 flmatMakeViewport  # link: undefined reference to `D_0023BA4C'
 flmatrMakeViewport  # link: undefined reference to `func_00196C20'
 func_001AFBB0  # link: undefined reference to `D_00476DD0'
-func_001B6D70  # link: undefined reference to `func_001ADDB0'
-func_001B91A0  # link: uses a discarded function
-func_001B91F0  # link: uses a discarded function
-func_001B9240  # link: uses a discarded function
 func_001BC6C0  # try.py: 194 of 2 instructions differ (194 here)
 func_001CF7B0  # link: undefined reference to `func_00349E20'
 func_001D4E00  # try.py: 36 of 36 instructions differ (2 here)
@@ -80,12 +79,12 @@ htCiOpen  # link: uses a discarded function
 htci_get_finf  # link: uses a discarded function
 iDisableIntc  # link: multiple definition of `iDisableIntc'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_lib_ico_sce_lib
 iEnableIntc  # link: multiple definition of `iEnableIntc'; build/SLPM_656.92/main/c/src_shared_main_lib_ico_sce_libkernl_
-initialize_slot_four_with_external57f1f0_then_request_primary_one_candidate  # link: undefined reference to `screen_gfx_reset'
+init_slot4_and_request_primary  # link: undefined reference to `screen_gfx_reset'
 libsnap_send_op04_create_slot  # link: undefined reference to `D_00389750'
-load_enemy_motion_group_variant_into_free_cache_slot_candidate  # try.py: 1 of 50 instructions differ
-load_missing_sixteen_lobby_texture_keys_from_owned_filename_table_candidate  # link: undefined reference to `func_5998C0'
-load_room_object_resources_candidate  # link: undefined reference to `D_00470090'
-load_single_mode_navigation_resource_and_initialize_owned_overlay_consumers_candidate  # link: undefined reference to `D_008534C0'
+load_enemy_motion_variant  # try.py: 1 of 50 instructions differ
+load_missing_lobby_textures  # link: undefined reference to `func_5998C0'
+load_room_object_resources  # link: undefined reference to `D_00470090'
+load_single_mode_navigation_resource  # link: undefined reference to `D_008534C0'
 m2v_GetErrInf  # link: uses a discarded function
 m2v_SetErrFunc  # link: uses a discarded function
 mwPlyGetNumSkipDisp  # link: multiple definition of `mwPlyGetNumSkipDisp'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_lib_dw4_
@@ -106,14 +105,14 @@ mwsst_IsActive  # link: multiple definition of `mwsst_IsActive'; build/SLPM_656.
 mwsst_Pause  # link: multiple definition of `mwsst_Pause'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_mwsfsst.c
 mwsst_Start  # link: multiple definition of `mwsst_Start'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_mwsfsst.c
 mwsst_Stop  # link: multiple definition of `mwsst_Stop'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_mwsfsst.c.
-precompute_per_root_skeleton_matrix_caches_candidate  # try.py: 143 of 139 instructions differ (148 here)
+precompute_root_matrix_caches  # try.py: 143 of 139 instructions differ (148 here)
 prepare_area_member_update_aux  # link: undefined reference to `D_003BB520'
-read_actor_resource_record_signed_byte_seven_candidate  # try.py: 1 of 11 instructions differ
-release_scene_motion_resources_when_special_mode_active_candidate  # link: undefined reference to `D_0048D990'
-request_distance_and_room_gated_bank_one_actor_sound_candidate  # link: undefined reference to `func_584790'
+read_actor_resource_signed_byte7  # try.py: 1 of 11 instructions differ
+release_scene_motion_resources  # link: undefined reference to `D_0048D990'
+request_gated_bank1_actor_sound  # link: undefined reference to `func_584790'
 rescache_alloc_load_type4  # link: undefined reference to `func_0034A380'
-route_enabled_session_operation_to_810200_or_811DE0  # link: undefined reference to `func_00820200'
-route_enabled_session_operation_to_810840_or_812920  # link: undefined reference to `func_00820820'
+route_session_op_810200_or_811DE0  # link: undefined reference to `func_00820200'
+route_session_op_810840_or_812920  # link: undefined reference to `func_00820820'
 sceChdir  # link: multiple definition of `sceChdir'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_sony_libkernl_fi
 sceDeci2Close  # link: multiple definition of `sceDeci2Close'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_sony_libker
 sceDeci2GrpClose  # link: multiple definition of `sceDeci2GrpClose'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_sony_lib
@@ -145,7 +144,8 @@ sceSifSearchModuleByAddress  # link: multiple definition of `sceSifSearchModuleB
 sceSifSearchModuleByName  # link: multiple definition of `sceSifSearchModuleByName'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_
 sceSifUnloadModule  # link: multiple definition of `sceSifUnloadModule'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_sony_l
 sceUmount  # link: multiple definition of `sceUmount'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_sony_libkernl_f
-service_deferred_resource_root_switch_with_twenty_call_delay_and_result_latch  # link: undefined reference to `func_00349E20'
+service_after_frame  # link: uses a discarded function
+service_resource_root_switch  # link: undefined reference to `func_00349E20'
 sfd_FinishModules  # link: uses a discarded function
 sfhds_GetHd  # link: uses a discarded function
 sfmps_GetHd  # link: uses a discarded function
@@ -154,10 +154,10 @@ sfply_ExecOne  # link: undefined reference to `func_0017E5B0'
 sfvom_ChkPrepFlg  # link: multiple definition of `sfvom_ChkPrepFlg'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_lib_dw4_cri
 sfvom_ChkTermFlg  # link: multiple definition of `sfvom_ChkTermFlg'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_sfdo
 sfxcnv_MakeTable  # bytes: links, but differs
+start_session_options  # link: uses a discarded function
 strtok  # link: undefined reference to `func_0010C558'
-test_actor_region_sound_selector_low_byte_not_one_candidate  # link: undefined reference to `func_005445D0'
-test_actor_resource_record_byte_six_nonzero_candidate  # try.py: 1 of 12 instructions differ
-test_any_room_owner_by_session_mode_candidate  # link: undefined reference to `func_00821C80'
-test_first_room_owner_by_session_mode_candidate  # link: undefined reference to `func_00821C30'
-test_related_actor_class_specific_flag_clear_candidate  # try.py: 1 of 48 instructions differ
-transition_to_lightweight_render_and_release_scene_services_candidate  # link: undefined reference to `func_00341B20'
+test_actor_resource_byte6_nonzero  # try.py: 1 of 12 instructions differ
+test_actor_sound_selector_not_one  # link: undefined reference to `func_005445D0'
+test_any_room_owner_by_session_mode  # link: undefined reference to `func_00821C80'
+test_first_room_owner_by_session_mode  # link: undefined reference to `func_00821C30'
+test_related_actor_flag_clear  # try.py: 1 of 48 instructions differ

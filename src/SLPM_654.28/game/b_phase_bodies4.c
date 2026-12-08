@@ -65,6 +65,7 @@ typedef struct {
     s16 motion;
 } MotionView;
 
+/* Shows the actor at its saved position and starts the walking motion for its slope. */
 void func_006759F0(Thing *t) {
     IdxView *v = (IdxView *)t;
     s8 dir;
@@ -92,6 +93,7 @@ void func_006759F0(Thing *t) {
     t->unkE = D_006E56E0[D_0071A06E[v->idx].v];
 }
 
+/* Takes the next point of the actor's route table as its goal, checks the path and starts the walking motion. */
 void func_00668BE0(Thing *t) {
     TableDestView *v = (TableDestView *)t;
     Rec0A *r;
@@ -122,6 +124,7 @@ void func_00668BE0(Thing *t) {
     FIELD(t, u8, 0xC37) = 1;
 }
 
+/* Picks the actor's next motion from a table and starts it. */
 void func_00666C40(Thing *t) {
     MotionView *m = (MotionView *)t;
     u16 v;

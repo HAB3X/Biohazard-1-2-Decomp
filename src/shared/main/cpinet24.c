@@ -7,6 +7,7 @@ extern u8 InetSys[0x40];
 
 int InetConnectAllCore();
 
+/* Runs the whole network connection routine over the connection state fields. */
 // src: MH1 0x00237EF0
 void InetConnectAll(void) {
     InetConnectAllCore(&InetSys[1], &InetSys[2], &InetSys[3], &InetSys[4], &InetSys[6], &InetSys[8], &InetSys[10],

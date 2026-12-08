@@ -11,16 +11,16 @@
 #include "gamedecl.h"
 #include "vu0.h"
 
-s32 pack_actor_health_d14_and_ba0_status_with_thresholds_four_hundred_six_hundred_candidate_005CD350(Thing *t);
-s32 pack_actor_health_d14_and_ba0_status_with_thresholds_two_hundred_eight_hundred_candidate_005CD410(Thing *t);
-s32 pack_actor_health_d14_and_ba0_status_with_thresholds_four_hundred_eight_hundred_candidate_005CD4D0(Thing *t);
+s32 pack_actor_health_d14_and_ba0_status(Thing *t);
+s32 pack_actor_health_d14(Thing *t);
+s32 pack_actor_health_d14_and_ba0_hundred(Thing *t);
 
-s32 pack_actor_health_d14_and_ba0_status_with_thresholds_four_hundred_six_hundred_candidate_005CD350(Thing *t) {
+s32 pack_actor_health_d14_and_ba0_status(Thing *t) {
     s32 r;
     s32 pct;
     u32 w;
 
-    pct = (s32)(100.0f * ((f32)t->hp / (f32)FIELD(t, s16, 0x542)));
+    pct = (s32)(100.0f * ((f32)t->hp / (f32)t->maxHp));
     if (FIELD(t, u16, 0xD18) < 400) {
         r = 0x100;
     } else if (FIELD(t, u16, 0xD18) < 600) {
@@ -48,12 +48,12 @@ s32 pack_actor_health_d14_and_ba0_status_with_thresholds_four_hundred_six_hundre
     return r;
 }
 
-s32 pack_actor_health_d14_and_ba0_status_with_thresholds_two_hundred_eight_hundred_candidate_005CD410(Thing *t) {
+s32 pack_actor_health_d14(Thing *t) {
     s32 r;
     s32 pct;
     u32 w;
 
-    pct = (s32)(100.0f * ((f32)t->hp / (f32)FIELD(t, s16, 0x542)));
+    pct = (s32)(100.0f * ((f32)t->hp / (f32)t->maxHp));
     if (FIELD(t, u16, 0xD18) < 200) {
         r = 0x200;
     } else if (FIELD(t, u16, 0xD18) < 800) {
@@ -81,12 +81,12 @@ s32 pack_actor_health_d14_and_ba0_status_with_thresholds_two_hundred_eight_hundr
     return r;
 }
 
-s32 pack_actor_health_d14_and_ba0_status_with_thresholds_four_hundred_eight_hundred_candidate_005CD4D0(Thing *t) {
+s32 pack_actor_health_d14_and_ba0_hundred(Thing *t) {
     s32 r;
     s32 pct;
     u32 w;
 
-    pct = (s32)(100.0f * ((f32)t->hp / (f32)FIELD(t, s16, 0x542)));
+    pct = (s32)(100.0f * ((f32)t->hp / (f32)t->maxHp));
     if (FIELD(t, u16, 0xD18) < 400) {
         r = 0x300;
     } else if (FIELD(t, u16, 0xD18) < 800) {

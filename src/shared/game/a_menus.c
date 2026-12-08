@@ -32,7 +32,7 @@ extern DrawObjFull D_00476DD0[];
 extern u8 D_006D6570[][4];      /* the codes */
 extern u8 *D_0070E2A4[];
 
-s32 test_selected_player_BA0_mask20000_or_control_gate_candidate(void);
+s32 test_selected_player_BA0_mask20000(void);
 void publish_actor_pending_interaction_code_candidate(void *o, u8 code);
 void publish_selected_notification_ID_duration_and_active_record_candidate(u8 n, u16 v);
 void initialize_confirmation_selection_and_register_draw_callback_candidate(CodeJob *j, s8 side);
@@ -41,11 +41,11 @@ void display_indexed_task_message_without_extra_parameter_candidate(s32 msg, u16
 void display_indexed_task_message_and_two_confirmation_strings_candidate(s32 msg, u16 color);
 void display_at_most_two_resource_pointer_lines_at_coordinates_candidate(u8 **lines, u16 color, u8 n, s32 x, s32 y);
 void edit_selected_halfword_digit_with_wrapping_and_four_column_cursor_candidate(CodeJob *j, s32 a, s32 b, s32 msg);
-s32 compare_four_task_digit_bytes_against_code_candidate_00586C20(CodeJob *task, u8 *code);
+s32 compare_four_task_digit_bytes_code(CodeJob *task, u8 *code);
 void func_00586E40(CodeJob *j);
 void EvFlag_PutAsOurs(u32 flag, s32 on);
 void request_mode0_spk_text_with_explicit_lifetime_priority_one(s32 a, s32 d);
-void request_scenario_remapped_bank_two_sound_with_optional_position_candidate(f32 *pos, s32 a);
+void request_bank2_sound_remapped(f32 *pos, s32 a);
 void Job_Clear(CodeJob *j);
 
 extern u8 D_003AEF55[];
@@ -57,13 +57,13 @@ extern struct {
 
 #define OUR_ACTOR (&D_00476DD0[D_0048BF60.unk1D])
 
-void tick_four_decimal_digit_code_menu_with_unlock_and_cleanup_candidate(CodeJob *j) {
+void tick_four_decimal_digit_code_menu(CodeJob *j) {
     s32 kind;
     s32 flags;
     s16 t;
     s32 n;
 
-    if (test_selected_player_BA0_mask20000_or_control_gate_candidate() != 0) {
+    if (test_selected_player_BA0_mask20000() != 0) {
         j->step = 6;
     } else {
         D_0048BF60.unkB9 = 3;
@@ -112,13 +112,13 @@ void tick_four_decimal_digit_code_menu_with_unlock_and_cleanup_candidate(CodeJob
         if (flags & 0x40000000) {
             kind = 2;
         }
-        if (compare_four_task_digit_bytes_against_code_candidate_00586C20(j, D_006D6570[kind]) == 1) {
+        if (compare_four_task_digit_bytes_code(j, D_006D6570[kind]) == 1) {
             EvFlag_PutAsOurs(j->args[1], 1);
             j->args[3] = 3;
             publish_selected_notification_ID_duration_and_active_record_candidate(j->args[3], 0xFFFF);
             j->step = 4;
             j->time = 0x78;
-            request_scenario_remapped_bank_two_sound_with_optional_position_candidate(0, 0x4F);
+            request_bank2_sound_remapped(0, 0x4F);
             return;
         }
         j->step = 5;
@@ -145,14 +145,14 @@ void tick_four_decimal_digit_code_menu_with_unlock_and_cleanup_candidate(CodeJob
     }
 }
 
-void tick_four_alphanumeric_code_menu_with_three_unlock_outcomes_candidate(CodeJob *j) {
+void tick_four_alphanumeric_code_menu(CodeJob *j) {
     s32 kind;
     s32 flags;
     s32 which;
     u16 n;
     u32 flag;
 
-    if (test_selected_player_BA0_mask20000_or_control_gate_candidate() != 0) {
+    if (test_selected_player_BA0_mask20000() != 0) {
         j->step = 4;
     } else {
         D_0048BF60.unkB9 = 3;
@@ -194,13 +194,13 @@ void tick_four_alphanumeric_code_menu_with_three_unlock_outcomes_candidate(CodeJ
         }
         which = -1;
         n = 6;
-        if (compare_four_task_digit_bytes_against_code_candidate_00586C20(j, D_006D6570[kind]) == 1) {
+        if (compare_four_task_digit_bytes_code(j, D_006D6570[kind]) == 1) {
             which = 0;
         }
-        if (compare_four_task_digit_bytes_against_code_candidate_00586C20(j, D_006D6570[kind + 3]) == 1) {
+        if (compare_four_task_digit_bytes_code(j, D_006D6570[kind + 3]) == 1) {
             which = 1;
         }
-        if (compare_four_task_digit_bytes_against_code_candidate_00586C20(j, D_006D6570[9]) == 1) {
+        if (compare_four_task_digit_bytes_code(j, D_006D6570[9]) == 1) {
             if (D_0048AD90[0] & 0x80000) {
                 which = 2;
             } else {
@@ -212,7 +212,7 @@ void tick_four_alphanumeric_code_menu_with_three_unlock_outcomes_candidate(CodeJ
             n = 5;
             if (!FlagTest(D_0048AD90, flag)) {
                 EvFlag_PutAsOurs(flag, 1);
-                request_scenario_remapped_bank_two_sound_with_optional_position_candidate(0, 0x4F);
+                request_bank2_sound_remapped(0, 0x4F);
                 n = which + 2;
             }
         }

@@ -10,7 +10,7 @@
 #include "object.h"
 #include "sprite2d.h"
 
-void draw_three_colored_unit_axes_under_supplied_transform_and_scale(u32 m, f32 scale);
+void draw_unit_axes(u32 m, f32 scale);
 
 typedef struct {
     f32 v0[3], v1[3];
@@ -23,7 +23,7 @@ typedef struct {
 extern AxisLine D_00216930[3];      /* the unit axes */
 void flSetRenderState(u32 state, u32 value);
 void copy_scratchpad_matrix_slot(Mat44 *dst, s32 n);
-s32 project_two_colored_points_and_emit_admitted_gouraud_line_candidate(WorldLine *l);
+s32 project_and_emit_gouraud_line(WorldLine *l);
 
 extern f32 D_0023BB60;
 extern s32 D_0023BB64;
@@ -31,34 +31,34 @@ extern u16 D_0023BBA4;
 extern u16 D_0023BBA8;
 extern u16 D_0023BBAC;
 s32 flInitialize(s32 w, s32 h);
-double func_001A8570(void);
-void transition_to_lightweight_render_and_release_scene_services_candidate(void);
+double get_frame_seconds(void);
+void enter_light_render_mode(void);
 s32 constant_zero_leaf_1AF5C0(void);
-void func_001B63C0(void);
+void run_frame_tasks(void);
 void Tsk_Execute(void (*fn)(Task *), s16 slot);
 void func_001B9140(s32 frames);
-void func_001B94E0(void);
-void func_001B97D0(void);
-void dispatch_two_stage_frontend_transition_task_candidate(Task *t);
+void allocate_game_system_memory(void);
+void start_boot_systems(void);
+void run_frontend_transition_task(Task *t);
 
 extern s32 D_0023BAF4;          /* a movie is playing (CRI Sofdec runs the frame) */
 void ADXM_ExecVint(s32 unused);  /* CRI ADX v-blank server */
 void mwPlySwitchToIdle(void);        /* CRI Sofdec: wait for the next frame */
 s32 flSndControll(s32 nowait);
 s32 flFlip(s32 unused);
-s32 read_shared_vblank_counter_without_advancing_game_state(void);
+s32 read_vblank_counter(void);
 extern s32 D_003065C4[];   /* (Options) */
-void initialize_render_state_if_flag_clear_candidate(void);
+void initialize_render_state_if_flag_clear(void);
 void func_001B97C0(void);
-void func_001B4C50(void);
+void send_frame_draw_lists(void);
 void func_001B28C0(void);
-void func_001BA6C0(void);
+void draw_screen_effects(void);
 void render_end(void);
-void service_three_stream_status_flags_and_quantized_volume_ramps_candidate(void);
+void service_stream_volume_ramps(void);
 void func_001B28A0(void);
-void func_001A10F0(void);
-void func_001B9760(void);
-void delegate_named_sound_bank_queue_load_install_ack_service(void);
+void copy_port0_pad_state(void);
+void update_all_controllers(void);
+void service_sound_bank_queue(void);
 void func_001CF550(void);
 s32 flPS2DmaWait(void);
 void start_dma_send(void);
@@ -74,11 +74,11 @@ extern u32 flPs2FBA;
 s32 DmaQueue_AddChain(s32 mode, u32 entry, u32 *tag, DmaQueue *q);
 u32 flPS2GetSystemTmpBuff(u32 size, s32 align);
 void copy_quadwords_forward_nonzero_count(void *src, void *dst, s32 n);
-void set_nonzero_render_resource_binding_in_two_slot_arrays(u32 n, s32 i, s32 tex);
+void set_render_resource_binding(u32 n, s32 i, s32 tex);
 extern u16 D_003065E4[];
 extern s32 D_0029CC80[];
 s32 vsprintf(char *buf, const char *fmt, va_list ap);
-void append_debug_ascii_glyph_packets_with_wrap_newline_and_budget(char *s);
+void append_debug_glyph_packets(char *s);
 extern char D_0029B480[];
 extern char D_0029BC80[];
 extern u8 D_00239F68[2]; /* the debug text's font sizes (width, height) */
@@ -86,25 +86,25 @@ extern u8 D_00239F69[2];
 extern char D_0029C480[];
 
 /* The per-frame system step: on the first call it sets the system up, after that it runs once a frame. */
-s32 func_001B9070(void) {
+s32 run_system_frame_step(void) {
     switch (D_0023BB64) {
     case 0:
         while (flInitialize(640, 448) == 0) {
         }
-        func_001B94E0();
-        func_001B97D0();
-        Tsk_Execute(dispatch_two_stage_frontend_transition_task_candidate, 0);
+        allocate_game_system_memory();
+        start_boot_systems();
+        Tsk_Execute(run_frontend_transition_task, 0);
         D_0023BB64++;
         break;
     case 1:
         func_001B9140(1);
         D_0023BBA8 = D_0023BBAC;
         D_0023BBA4++;
-        D_0023BB60 = func_001A8570();
+        D_0023BB60 = get_frame_seconds();
         if (constant_zero_leaf_1AF5C0() != 0) {
-            transition_to_lightweight_render_and_release_scene_services_candidate();
+            enter_light_render_mode();
         }
-        func_001B63C0();
+        run_frame_tasks();
         break;
     }
     return 0;
@@ -114,7 +114,7 @@ void mwPlyFinishSfdFx(void);
 void ADXM_ShutdownThrd(void);
 
 /* Ends movie playback: finishes Sofdec and stops the file system's threads if they are up. */
-void func_001A8430(void) {
+void end_movie_playback(void) {
     mwPlyFinishSfdFx();
     if (D_0023BAF4 != 0) {
         ADXM_ShutdownThrd();
@@ -122,7 +122,8 @@ void func_001A8430(void) {
     }
 }
 
-void func_001A8470(void) {
+/* Runs the ADX sound manager's vertical blank work when it is active. */
+void service_adx_vblank(void) {
     if (D_0023BAF4 != 0) {
         ADXM_ExecVint(0);
     }
@@ -132,14 +133,15 @@ void func_001A8470(void) {
    its v-blank budget). */
 #ifdef VERSION_F2
 void func_001AC140(s32 a);     /* File 2's sound control (stubs.c) */
-void func_001A8960(void);      /* File 2: asks for the swap unless D_0024AC1C counts down (own1.c) */
+void tick_sync_counter(void);      /* File 2: asks for the swap unless D_0024AC1C counts down (own1.c) */
 
+/* Waits for the screen's vertical blank and swaps the displayed frame. */
 void flmwFlip(void) {
     func_001AC140(1);
     if (flPs2State.vcount <= flPs2State.swapWait) {
         u64 csr = HW_REG64(GS_CSR);
         flPs2State.vsync = (csr >> 13) & 1;
-        func_001A8960();
+        tick_sync_counter();
         do {
             if (D_0023BAF4 != 0) {
                 mwPlySwitchToIdle();
@@ -148,7 +150,7 @@ void flmwFlip(void) {
             }
         } while (flPs2State.swapRequest != 0);
     } else {
-        func_001A8960();
+        tick_sync_counter();
         if (D_0023BAF4 != 0) {
             mwPlySwitchToIdle();
         } else {
@@ -157,6 +159,7 @@ void flmwFlip(void) {
     }
 }
 #else
+/* Waits for the screen's vertical blank and swaps the displayed frame. */
 void flmwFlip(void) {
     flSndControll(1);
     if (flPs2State.vcount <= flPs2State.swapWait) {
@@ -181,17 +184,18 @@ void flmwFlip(void) {
 }
 #endif
 
+/* Returns 0. */
 s32 constant_zero_leaf_1AF5C0(void) {
     return 0;
 }
 
 /* Seconds the last frame took (always 0 in this build) */
-double func_001A8570(void) {
+double get_frame_seconds(void) {
     return 0.0;
 }
 
 /* A printf-style stub: returns 1 and prints nothing. */
-s32 disabled_positioned_debug_text_sink_candidate(s32 a, s32 b, s32 c, ...) {
+s32 disabled_positioned_debug_text_sink(s32 a, s32 b, s32 c, ...) {
     return 1;
 }
 
@@ -211,7 +215,7 @@ void func_001B9140(s32 frames) {
 #endif
         flFlip(0);
     }
-    D_003065C4[0] = read_shared_vblank_counter_without_advancing_game_state();
+    D_003065C4[0] = read_vblank_counter();
 }
 
 /* Before the frame is sent */
@@ -219,13 +223,14 @@ void func_001B9140(s32 frames) {
 void func_001AC0E0(void);
 #endif
 
-void func_001B91F0(void) {
+/* Draws one frame: sets the render state, sends the draw lists, draws the screen effects and ends the frame. */
+void draw_frame(void) {
     if (D_0023BB64 != 0) {
-        initialize_render_state_if_flag_clear_candidate();
+        initialize_render_state_if_flag_clear();
         func_001B97C0();
-        func_001B4C50();
+        send_frame_draw_lists();
         func_001B28C0();
-        func_001BA6C0();
+        draw_screen_effects();
         render_end();
 #ifdef VERSION_F2
         func_001AC0E0();
@@ -234,20 +239,20 @@ void func_001B91F0(void) {
 }
 
 /* After the frame is sent */
-void func_001B91A0(void) {
+void service_after_frame(void) {
     if (D_0023BB64 != 0) {
-        service_three_stream_status_flags_and_quantized_volume_ramps_candidate();
+        service_stream_volume_ramps();
         func_001B28A0();
-        func_001A10F0();
-        func_001B9760();
-        delegate_named_sound_bank_queue_load_install_ack_service();
+        copy_port0_pad_state();
+        update_all_controllers();
+        service_sound_bank_queue();
         func_001CF550();
     }
 }
 
 /* One frame: finish the game's work on it, wait for the last one to be drawn and flipped, then send it. */
 s32 flFlip(s32 unused) {
-    func_001B91F0();
+    draw_frame();
     flPS2DmaWait();
     flmwFlip();
     HW_REG32(T0_MODE) = 0x83; /* timer 0: bus clock / 256, counting */
@@ -259,17 +264,20 @@ s32 flFlip(s32 unused) {
     flPS2DrawPreparation();
     flPs2State.unk3F0 = 0;
     flPs2State.unk3EC = -1;
-    func_001B91A0();
+    service_after_frame();
     return 1;
 }
 
-s32 read_shared_vblank_counter_without_advancing_game_state(void) {
+/* Returns the number of vertical blanks counted so far. */
+s32 read_vblank_counter(void) {
     return ps2_v_counter;
 }
 
+/* Empty function. */
 void func_001B97C0(void) {
 }
 
+/* Empty function. */
 void func_001B28C0(void) {
 }
 
@@ -302,10 +310,12 @@ void flPS2DrawPreparation(void) {
 }
 #endif
 
-void delegate_nonzero_render_resource_binding_to_two_slot_arrays(u32 n, s32 i, s32 tex) {
-    set_nonzero_render_resource_binding_in_two_slot_arrays(n, i, tex);
+/* Binds texture tex to entry i of render resource list n. */
+void bind_render_resource_in_arrays(u32 n, s32 i, s32 tex) {
+    set_render_resource_binding(n, i, tex);
 }
 
+/* Sets the cell width and height of the debug text, once its font exists. */
 void set_debug_font_cell_width_and_height(s32 a, s32 b) {
     if (D_003065E4[0] != 0) {
         D_0029CC80[0] = a;
@@ -314,22 +324,23 @@ void set_debug_font_cell_width_and_height(s32 a, s32 b) {
 }
 
 /* The clear colour from an RGBA word (halved channels, red and blue swapped), when D_003065E4 is set. */
-void convert_and_store_debug_text_color_when_font_texture_handle_nonzero(u32 c) {
+void set_debug_text_color(u32 c) {
     if (D_003065E4[0] != 0) {
         D_0029CC80[5] = ((c >> 16 & 0xFF) >> 1) |
                         (((c >> 8 & 0xFF) >> 1) << 8 | ((((c >> 24) & 0x80) << 24) | (((c & 0xFF) >> 1) << 16)));
     }
 }
 
-void set_debug_text_grid_cursor_when_font_texture_handle_nonzero(s32 a, s32 b) {
+/* Sets the position of the debug text cursor, once its font exists. */
+void set_debug_text_cursor(s32 a, s32 b) {
     if (D_003065E4[0] != 0) {
         D_0029CC80[2] = a;
         D_0029CC80[3] = b;
     }
 }
 
-/* printf to the screen's debug text (append_debug_ascii_glyph_packets_with_wrap_newline_and_budget). */
-void format_variadic_debug_text_on_stack_then_append_glyphs(const char *fmt, ...) {
+/* printf to the screen's debug text (append_debug_glyph_packets). */
+void format_debug_text(const char *fmt, ...) {
     char buf[0x80];
     char *p;
     va_list ap;
@@ -338,11 +349,11 @@ void format_variadic_debug_text_on_stack_then_append_glyphs(const char *fmt, ...
     p = buf;
     p += vsprintf(p, fmt, ap);
     *p = 0;
-    append_debug_ascii_glyph_packets_with_wrap_newline_and_budget(buf);
+    append_debug_glyph_packets(buf);
 }
 
 /* Draws the three axes of model matrix m, scale long, in red, green and blue. */
-void draw_three_colored_unit_axes_under_supplied_transform_and_scale(u32 m, f32 scale) {
+void draw_unit_axes(u32 m, f32 scale) {
     WorldLine l;
     Mat44 world;
     u32 i;
@@ -368,58 +379,58 @@ void draw_three_colored_unit_axes_under_supplied_transform_and_scale(u32 m, f32 
             break;
         }
         l.color[1] |= 0x7F7F7F;
-        project_two_colored_points_and_emit_admitted_gouraud_line_candidate(&l);
+        project_and_emit_gouraud_line(&l);
     }
     flSetRenderState(0x1A, (u32)&world);
 }
 
-/* Runs draw_three_colored_unit_axes_under_supplied_transform_and_scale with 20.0f on each of the model's entries. */
-void draw_twenty_unit_debug_axes_for_every_model_node_of_actor(DrawObjFull *o) {
+/* Runs draw_unit_axes with 20.0f on each of the model's entries. */
+void draw_actor_node_axes(DrawObjFull *o) {
     u32 i;
     u32 n = *(u16 *)((u8 *)o->model + 0x816);
 
     for (i = 0; i < n; i++) {
-        draw_three_colored_unit_axes_under_supplied_transform_and_scale(*(u32 *)((u8 *)o->model + i * 4 + 0x820), 20.0f);
+        draw_unit_axes(*(u32 *)((u8 *)o->model + i * 4 + 0x820), 20.0f);
     }
 }
 
 /* printf at (x, y) in color, in the debug text's 8x12 font (then back to 8x8 and white). */
-void format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(s32 x, s32 y, s32 color, const char *fmt, ...) {
+void draw_debug_text_colored(s32 x, s32 y, s32 color, const char *fmt, ...) {
     va_list ap;
 
     va_start(ap, fmt);
     vsprintf(D_0029B480, fmt, ap);
-    convert_and_store_debug_text_color_when_font_texture_handle_nonzero(color);
+    set_debug_text_color(color);
     set_debug_font_cell_width_and_height(8, 12);
-    set_debug_text_grid_cursor_when_font_texture_handle_nonzero(x, y);
-    format_variadic_debug_text_on_stack_then_append_glyphs(D_0029B480);
+    set_debug_text_cursor(x, y);
+    format_debug_text(D_0029B480);
     set_debug_font_cell_width_and_height(8, 8);
-    convert_and_store_debug_text_color_when_font_texture_handle_nonzero(-1);
+    set_debug_text_color(-1);
 }
 
 /* printf at (x, y) in color in font size `size` (then back to 8x8 and white). */
-void func_001B26D0(s32 x, s32 y, s32 size, s32 color, const char *fmt, ...) {
+void printf_at_in_color(s32 x, s32 y, s32 size, s32 color, const char *fmt, ...) {
     va_list ap;
 
     va_start(ap, fmt);
     vsprintf(D_0029BC80, fmt, ap);
-    convert_and_store_debug_text_color_when_font_texture_handle_nonzero(color);
+    set_debug_text_color(color);
     set_debug_font_cell_width_and_height(D_00239F68[size * 2], D_00239F69[size * 2]);
-    set_debug_text_grid_cursor_when_font_texture_handle_nonzero(x, y);
-    format_variadic_debug_text_on_stack_then_append_glyphs(D_0029BC80);
+    set_debug_text_cursor(x, y);
+    format_debug_text(D_0029BC80);
     set_debug_font_cell_width_and_height(8, 8);
-    convert_and_store_debug_text_color_when_font_texture_handle_nonzero(-1);
+    set_debug_text_color(-1);
 }
 
 /* printf at (x, y) in the 8x12 font, white. */
-void format_and_draw_white_debug_text_at_grid_cursor(s32 x, s32 y, const char *fmt, ...) {
+void draw_debug_text_at_cursor(s32 x, s32 y, const char *fmt, ...) {
     va_list ap;
 
     va_start(ap, fmt);
     vsprintf(D_0029C480, fmt, ap);
-    convert_and_store_debug_text_color_when_font_texture_handle_nonzero(-1);
+    set_debug_text_color(-1);
     set_debug_font_cell_width_and_height(8, 12);
-    set_debug_text_grid_cursor_when_font_texture_handle_nonzero(x, y);
-    format_variadic_debug_text_on_stack_then_append_glyphs(D_0029C480);
+    set_debug_text_cursor(x, y);
+    format_debug_text(D_0029C480);
     set_debug_font_cell_width_and_height(8, 8);
 }

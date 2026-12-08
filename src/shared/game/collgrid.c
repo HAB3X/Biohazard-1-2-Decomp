@@ -35,13 +35,14 @@ typedef struct {
 
 extern CollGrids D_003938A8;
 
-void initialize_and_relocate_collision_grid_a_in_place_candidate(CollFile *f);
+void initialize_and_relocate_collision_grid(CollFile *f);
 
 #pragma push
 
 #pragma optimization_level 4
 
-void initialize_and_relocate_collision_grid_a_in_place_candidate(CollFile *f) {
+/* Reads the first collision grid from a file: copies its header and turns its cell offsets into pointers. */
+void initialize_and_relocate_collision_grid(CollFile *f) {
     u8 *base = (u8 *)&f->unk8;
     u32 y;
     u32 x;
@@ -76,7 +77,8 @@ void initialize_and_relocate_collision_grid_a_in_place_candidate(CollFile *f) {
 
 #pragma optimization_level 4
 
-void initialize_and_relocate_floor_grid_b_in_place_candidate(CollFile *f) {
+/* Reads the second collision grid from a file: copies its header and turns its cell offsets into pointers. */
+void initialize_and_relocate_floor_grid_b(CollFile *f) {
     u8 *base = (u8 *)&f->unk8;
     u32 y;
     u32 x;
@@ -105,6 +107,7 @@ void initialize_and_relocate_floor_grid_b_in_place_candidate(CollFile *f) {
 
 #pragma pop
 
+/* Resets the collision grid's current index and cell. */
 void func_005E8600(void) {
     D_0023BEC4 = 0;
     D_0070E6D0[0] = -1;

@@ -8,10 +8,11 @@
 void DemoCameraRequest();
 
 /* Outbreak's own: demo camera 0 */
-void request_card_confirmation_sound_event_zero_bank_zero_candidate(void) {
+void request_card_confirm_sound(void) {
     DemoCameraRequest(0, 0);
 }
 
+/* Requests camera mode 2 on bank 0 after the player returns. */
 // src: MH1 0x00225EE0
 void PlComebackCameraRequest(void) {
     DemoCameraRequest(2, 0);

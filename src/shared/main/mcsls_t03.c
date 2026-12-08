@@ -14,6 +14,7 @@ int CCnNetMsg_CnWriteU16();
 
 void mcsls_set_error(int a, int b, int c);
 
+/* Puts a player-drop message into the receive queue as if the system had sent it. */
 // src: MH1 0x00232A90
 void mcsls_syssend_command_drop2(int a, int b) {
     CCnNetMsg_CnWriteU16(&app_recv_que, 0xF003);
@@ -22,6 +23,7 @@ void mcsls_syssend_command_drop2(int a, int b) {
     CCnNetMsg_CnWriteU8(&app_recv_que, b);
 }
 
+/* Returns the session's error or status code, offset by 0x64 when the second code is set. */
 // src: MH1 0x00232B50
 int func_001CAAE0(void) {
     if (D_00318334[0] != 0) {
@@ -30,15 +32,18 @@ int func_001CAAE0(void) {
     return D_00318330[0];
 }
 
+/* Records a critical session error with the given code. */
 void mcsls_critical_error(int code) {
     mcsls_set_error(6, code, 0);
     mcsls_w.crit = code;
 }
 
+/* Copies 0x14 bytes from src to dst. */
 void func_001CAB60(void *dst, void *src) {
     memcpy(dst, src, 0x14);
 }
 
+/* Copies 0x14 bytes from src to dst (calls func_001CAB60). */
 void func_001CAB50(void *dst, void *src) {
     func_001CAB60(dst, src);
 }

@@ -33,7 +33,7 @@ extern ItemMsgPiece D_006FFAC8;
 extern s16 D_0023B208[];
 extern u8 D_00723F9E;
 void func_006A9E20(ItemMsgPiece *piece);
-void write_item_message_background_uv_scroll_pair_candidate(ItemMsgWork *work, void *slot);
+void write_item_message_background_uv_scroll(ItemMsgWork *work, void *slot);
 
 /* REWRITE | 61 words off (75 vs 66) | confidence high | next: the original keeps the work pointer in t9 across the calls
    (the callees leave it alone); the 36-byte copy is a word loop, so copy through s32 pointers.
@@ -54,7 +54,7 @@ void func_006AA100(void) {
     piece.x = D_0023B208[D_00723F9E] + 7;
     piece.y = 0x1C;
     func_006A9E20(&piece);
-    write_item_message_background_uv_scroll_pair_candidate(work, work->table[work->selected]);
+    write_item_message_background_uv_scroll(work, work->table[work->selected]);
 }
 
 extern u8 D_00720BE4;
@@ -73,7 +73,7 @@ void func_006B7020(void);
 /* REWRITE | 45 words off (78 vs 89) | confidence high | next: the original tests the four resources one after another and
    dispatches on the page byte with an if-chain; write the compares out in that order.
    Draws the current item-window page once its four resources are loaded. */
-void registered_ui_render_callback_acquire_resources_and_dispatch_current_page_candidate(void) {
+void registered_ui_render_callback_acquire(void) {
     if (D_00720BE4 != 5) {
         func_006B9390();
     }
@@ -314,9 +314,9 @@ typedef struct ItemMenuInput {
 extern ItemMenuState *D_24B22C;
 extern ItemMenuInput D_00720BE0;
 extern s8 D_00720BA4;
-void set_active_font_line_and_glyph_advance_size_candidate(s32 a);
-void set_active_font_packed_rgba_candidate(u32 color);
-void set_active_font_cursor_xy_candidate(s32 x, s32 y);
+void set_font_line_and_advance_size(s32 a);
+void set_active_font_packed_rgba(u32 color);
+void set_active_font_cursor_xy(s32 x, s32 y);
 void draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(UiRect *rect, s32 n, u32 color);
 char *func_001C1740(s32 n);
 s32 measure_text_width(char *s);
@@ -339,8 +339,8 @@ void draw_inventory_action_popup_from_ff_terminated_numeric_action_list_candidat
     if (action == NULL || D_24B22C->unk3038 >= 5) {
         return;
     }
-    set_active_font_line_and_glyph_advance_size_candidate(0x10);
-    set_active_font_packed_rgba_candidate(0x80808080);
+    set_font_line_and_advance_size(0x10);
+    set_active_font_packed_rgba(0x80808080);
     box = D_0073FB80;
     highlight = D_0073FB8C;
     for (i = 0; *action != 0xFF; i++, action++) {
@@ -357,21 +357,21 @@ void draw_inventory_action_popup_from_ff_terminated_numeric_action_list_candidat
             highlight.y = y;
             draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(&highlight, 1, -1);
         }
-        set_active_font_cursor_xy_candidate(x + 0x12, y + 4);
+        set_active_font_cursor_xy(x + 0x12, y + 4);
         if (D_00720BA1 == 9 && *action == 4) {
             name = func_001C1740(0xB);
         } else {
             name = func_001C1740(*action - 1);
         }
         offset = (0x70 - measure_text_width(name) * 8) / 2;
-        set_active_font_cursor_xy_candidate(x + offset, y + 4);
+        set_active_font_cursor_xy(x + offset, y + 4);
         func_001B43C0(name);
     }
 }
 
-void request_bank_zero_sound_event_two_candidate(void);
-void request_bank_zero_sound_event_one_candidate(void);
-void request_bank_zero_sound_event_zero_candidate(void);
+void request_bank_zero_sound_event_two(void);
+void request_bank_zero_sound_event_one(void);
+void request_bank_zero_sound_event_zero(void);
 void func_006AE930(void);
 s32 func_006AEF40(void);
 s32 func_006B6C00(void);
@@ -424,12 +424,12 @@ void func_006C2D90(void) {
         if (in->repeated & 1) {
             if (D_24B22C->unk3076 != 0) {
                 D_24B22C->unk3076--;
-                request_bank_zero_sound_event_two_candidate();
+                request_bank_zero_sound_event_two();
                 return;
             }
             if (D_24B22C->unk307C != 0) {
                 D_24B22C->unk307C--;
-                request_bank_zero_sound_event_two_candidate();
+                request_bank_zero_sound_event_two();
                 return;
             }
         }
@@ -437,12 +437,12 @@ void func_006C2D90(void) {
             if (D_24B22C->unk3076 != 5) {
                 if (D_24B22C->unk3076 != D_24B22C->unk307A - 1) {
                     D_24B22C->unk3076++;
-                    request_bank_zero_sound_event_two_candidate();
+                    request_bank_zero_sound_event_two();
                     return;
                 }
             } else if (D_24B22C->unk307C + 5 != D_24B22C->unk307A - 1) {
                 D_24B22C->unk307C++;
-                request_bank_zero_sound_event_two_candidate();
+                request_bank_zero_sound_event_two();
                 return;
             }
         }
@@ -454,7 +454,7 @@ void func_006C2D90(void) {
             D_24B22C->unk307F = 0;
             in->step++;
             func_006C6520(D_24B22C->unk3076 + D_24B22C->unk307C);
-            request_bank_zero_sound_event_zero_candidate();
+            request_bank_zero_sound_event_zero();
         }
         break;
     case 3:
@@ -464,7 +464,7 @@ void func_006C2D90(void) {
         }
         if (in->pressed & 0x10) {
             in->step--;
-            request_bank_zero_sound_event_one_candidate();
+            request_bank_zero_sound_event_one();
             return;
         }
         if (in->repeated & 8) {
@@ -517,7 +517,7 @@ extern s16 D_00740A90[];
 extern s16 D_00740A92[];
 extern ActorSlot D_00476DD0[];
 extern u32 D_24AFCC;
-s32 test_any_room_owner_by_session_mode_candidate(s32 player);
+s32 test_any_room_owner_by_session_mode(s32 player);
 
 /* REWRITE | 226 words off (259 vs 266) | confidence high | next: the original keeps the slot flag pointer and both coordinates across the three
    layout loops (one loop copy per mode), and each coordinate step is a separate s16 truncation.
@@ -540,7 +540,7 @@ void func_006BE460(s8 count, s8 *out, s32 who, s32 mode, s32 which) {
             if (player == *(u8 *)0x4912BD) {
                 continue;
             }
-            if (test_any_room_owner_by_session_mode_candidate(player) == 1 && *(u16 *)0x3137BC == D_00476DD0[player].unk1E2) {
+            if (test_any_room_owner_by_session_mode(player) == 1 && *(u16 *)0x3137BC == D_00476DD0[player].unk1E2) {
                 rank++;
             }
             if (player == who) {
@@ -621,8 +621,8 @@ void func_006BE460(s8 count, s8 *out, s32 who, s32 mode, s32 which) {
     *out = count;
 }
 
-void deactivate_all_queued_messages_matching_text_candidate(char *text);
-char *get_resident_interaction_prompt_string_unchecked_candidate(s32 id);
+void deactivate_queued_messages_by_text(char *text);
+char *get_interaction_prompt_string(s32 id);
 void adapt_text_bank_layout_parameters_then_apply_auxiliary_flags_candidate(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 s32 func_005436F0(void *task);
 
@@ -653,7 +653,7 @@ void clean_text_bank_entries_or_single_resolved_text_key_candidate(s32 kind, s32
     s32 i;
 
     if (kind == 2) {
-        deactivate_all_queued_messages_matching_text_candidate(get_resident_interaction_prompt_string_unchecked_candidate(entry));
+        deactivate_queued_messages_by_text(get_interaction_prompt_string(entry));
         return;
     }
     if (kind == 0) {
@@ -667,7 +667,7 @@ void clean_text_bank_entries_or_single_resolved_text_key_candidate(s32 kind, s32
     count = header[1];
     keys = (s32 *)(bank + header[0]);
     for (i = 0; i < count; i++) {
-        deactivate_all_queued_messages_matching_text_candidate((char *)bank + keys[i]);
+        deactivate_queued_messages_by_text((char *)bank + keys[i]);
     }
 }
 
@@ -701,7 +701,7 @@ void tick_delayed_spk_text_display_then_cancel_or_delete_task_candidate(TextShow
     }
 }
 
-void create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(s32 a, s32 b, s32 c, s32 d, s32 e, char *text);
+void create_text_message_unless_suppressed(s32 a, s32 b, s32 c, s32 d, s32 e, char *text);
 
 /* A request to draw the texts of one bank entry: which bank, the entry and the message parameters. */
 typedef struct TextBankDraw {
@@ -725,9 +725,9 @@ s32 draw_resolved_text_bank_entries_with_per_entry_vertical_spacing_candidate(Te
     s32 i;
 
     if (req->kind == 2) {
-        create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(
+        create_text_message_unless_suppressed(
             owner, req->unk8, req->unkC, req->unk10, req->unk14,
-            get_resident_interaction_prompt_string_unchecked_candidate(req->entry));
+            get_interaction_prompt_string(req->entry));
         return 0;
     }
     if (req->kind == 0) {
@@ -741,7 +741,7 @@ s32 draw_resolved_text_bank_entries_with_per_entry_vertical_spacing_candidate(Te
     count = header[1];
     keys = (s32 *)(bank + header[0]);
     for (i = 0; i < count; i++) {
-        create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(
+        create_text_message_unless_suppressed(
             owner, req->unk8, req->unkC + i * req->spacing, req->unk10, req->unk14, (char *)bank + keys[i]);
     }
     return (s32)keys;
@@ -1083,7 +1083,7 @@ extern u8 D_00470090[];
 extern u8 D_00472F10[];
 extern CurveKey *D_249F50[];
 extern CurveCue **D_249F60[];
-void request_scenario_remapped_bank_two_sound_with_optional_position_candidate(f32 *pos, s32 id);
+void request_bank2_sound_remapped(f32 *pos, s32 id);
 void unbind_model_slot_and_clear_external_pose_pointer(u8 slot);
 void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
 
@@ -1128,7 +1128,7 @@ void tick_actor_variant_local_z_curve_matrix_task_and_cleanup_candidate_00692020
             if (cues[owner->unkBB1 + t->track * 2] != NULL && t->cueIndex != -1) {
                 cue = cues[owner->unkBB1 + t->track * 2] + t->cueIndex;
                 if (cue->frame < t->frame) {
-                    request_scenario_remapped_bank_two_sound_with_optional_position_candidate(&t->mat[12], cue->id);
+                    request_bank2_sound_remapped(&t->mat[12], cue->id);
                     if (cue[1].frame == -1) {
                         t->cueIndex = -1;
                     } else {
@@ -1233,7 +1233,7 @@ void tick_ten_channel_scene_curve_matrix_task_and_release_bound_slot_candidate(C
                 value[ch] = (key[1].value - key[0].value) * (f32)(t->frame - key[0].frame) / (f32)(key[1].frame - key[0].frame) + key[0].value;
             }
             if (ch == 9 && t->frame == key[0].frame) {
-                request_scenario_remapped_bank_two_sound_with_optional_position_candidate(&t->mat[12], (s32)value[9]);
+                request_bank2_sound_remapped(&t->mat[12], (s32)value[9]);
             }
         }
         t->frame++;
@@ -1309,7 +1309,7 @@ void tick_actor_variant_yaw_curve_matrix_task_with_owner_and_binding_cleanup_can
             if (cues[owner->unkBB1 + t->track * 2] != NULL && t->cueIndex != -1) {
                 cue = cues[owner->unkBB1 + t->track * 2] + t->cueIndex;
                 if (cue->frame < t->frame) {
-                    request_scenario_remapped_bank_two_sound_with_optional_position_candidate(&t->mat[12], cue->id);
+                    request_bank2_sound_remapped(&t->mat[12], cue->id);
                     if (cue[1].frame == -1) {
                         t->cueIndex = -1;
                     } else {
@@ -1388,7 +1388,7 @@ s32 is_idle(void);
 s32 ItemSlot_TestFlags(u8 item, s32 flag);
 s32 Item_LoadTypes(s32 *p);
 s32 Item_LoadSpots(s32 *p);
-s32 copy_counted_resource_property_rows_candidate(s32 *p);
+s32 copy_counted_resource_property_rows(s32 *p);
 s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
 s32 load_current_scenario_member_by_name(const char *name, void *buf);
 
@@ -1445,7 +1445,7 @@ void func_00565E60(u16 room) {
         Item_LoadSpots((s32 *)(*(u8 **)0x313810 + header[2]));
     }
     if (header[4] != 0 && header[5] != 0) {
-        copy_counted_resource_property_rows_candidate((s32 *)(*(u8 **)0x313810 + header[4]));
+        copy_counted_resource_property_rows((s32 *)(*(u8 **)0x313810 + header[4]));
     }
 }
 
@@ -1508,8 +1508,8 @@ typedef struct PlayerFlagsView {
     u16 unkD96; /* 0xD96 */
 } PlayerFlagsView;
 
-s32 is_locally_controlled_actor_candidate(PlayerFlagsView *a);
-void request_room_owner_by_session_mode_candidate(u8 player);
+s32 is_locally_controlled_actor(PlayerFlagsView *a);
+void request_room_owner_by_session_mode(u8 player);
 void Char_SaveStart(void *a);
 void send_local_player_actor_full_or_auxiliary_state_event_candidate(PlayerFlagsView *a, s32 kind);
 void Char_DropHeldItems(PlayerFlagsView *a, s32 flag);
@@ -1525,12 +1525,12 @@ void publish_authority_actor_terminal_snapshot_with_temporary_room_zero_and_acti
     u8 act3;
     u16 room;
 
-    if (is_locally_controlled_actor_candidate(a) == 0) {
+    if (is_locally_controlled_actor(a) == 0) {
         return;
     }
     a->unkBB8 |= 0x200;
     a->unkBBC |= 0x20000000;
-    request_room_owner_by_session_mode_candidate(a->kind);
+    request_room_owner_by_session_mode(a->kind);
     flags = a->unkBB8;
     act0 = a->act[0];
     act1 = a->act[1];
@@ -1691,7 +1691,7 @@ void play_actor_6c_surface_transition_then_restore_saved_secondary_and_motion_ca
 
 u16 func_001ADEF0(s32 n);
 s16 func_00603480(void);
-void variant_e_transition_field_reads_without_state_mutation_candidate_006979A0(Actor6c *a);
+void variant_e_transition_field_reads(Actor6c *a);
 
 /* REWRITE | 119 words off (148 vs 174) | confidence high | next: the original tests the second byte with a compare chain (16, 15, 11, 14, 8, 4, 1, 0) and writes the 15 and 16 blocks out twice.
    Sets the two timers of a 0x6C-kind actor starting an action of kind 1: the wait (random or fixed, in frames at the game's
@@ -1741,7 +1741,7 @@ void initialize_actor_6c_action_timers_and_saved_yaw_parameter_candidate(Actor6c
             break;
         }
     }
-    variant_e_transition_field_reads_without_state_mutation_candidate_006979A0(a);
+    variant_e_transition_field_reads(a);
 }
 
 void route_encoded_interaction_id_to_kind0_or_kind1_actor_placement(u8 a, ActorSaved *b);
@@ -1962,10 +1962,10 @@ typedef struct ProxyRec {
 
 extern u8 D_00718E30[];
 ProxyRec *func_00590BF0(s32 a);
-ProxyRec *create_type84_proxy_by_extending_model_local_depth_sides_candidate(ProxyRec *p);
-ProxyRec *create_inactive_type85_proxy_with_model_local_depth_plus_minus_sixty_candidate(ProxyRec *p);
+ProxyRec *create_type84_proxy(ProxyRec *p);
+ProxyRec *create_inactive_type85_proxy(ProxyRec *p);
 void reset_collision_proxy_type_five_contact_status_fields_candidate(ProxyRec *p);
-void reproject_only_proxy_corners_one_and_two_through_selected_model_basis_candidate(ProxyRec *p);
+void reproject_only_proxy_corners_one(ProxyRec *p);
 
 /* JUMP-TABLE | 145 words off (213 vs 224) | confidence high | next: the original tests the type through a 14-entry jump table whose cases 11 to 13 share one store with case 8; keep the switch dense.
    Creates a collision proxy for each record of a room's proxy list (kinds 0 to 10 set their own state, kinds 0 and 2 also build the
@@ -1996,7 +1996,7 @@ void load_relative_collision_proxy_records_and_type_specific_room_state_candidat
             proxy->unk3C = 1;
             proxy->unk6C = -1;
             D_00470090[proxy->unk40 * 0x60 + 0x4F54] = *(s32 *)rec;
-            create_type84_proxy_by_extending_model_local_depth_sides_candidate(proxy);
+            create_type84_proxy(proxy);
             break;
         case 1:
             proxy->unk3C = 1;
@@ -2011,7 +2011,7 @@ void load_relative_collision_proxy_records_and_type_specific_room_state_candidat
             D_00470090[proxy->unk44 + 0x2E80] = proxy->unk54;
             proxy->unk6C = -1;
             D_00470090[proxy->unk40 * 0x60 + 0x4F54] = *(s32 *)rec;
-            create_inactive_type85_proxy_with_model_local_depth_plus_minus_sixty_candidate(proxy);
+            create_inactive_type85_proxy(proxy);
             proxy->unk3C = 1;
             if (*(u16 *)0x3137BA == 1 && *(u16 *)0x3137BC == 1) {
                 proxy->unk3C = 0;
@@ -2031,7 +2031,7 @@ void load_relative_collision_proxy_records_and_type_specific_room_state_candidat
         case 6:
             proxy->unk3C = 1;
             proxy->unk60 = table[proxy->unk40 + 0x20];
-            reproject_only_proxy_corners_one_and_two_through_selected_model_basis_candidate(proxy);
+            reproject_only_proxy_corners_one(proxy);
             break;
         case 7:
             proxy->unk3C = 1;
@@ -2134,7 +2134,7 @@ extern f32 D_24918C;
 u8 func_00633B30(void *actor);
 Obj250L *create_child_render_work_and_optional_parent_matrix_candidate(void *m, f32 *ofs, s32 a, s32 id, s32 b, s32 c, void *update);
 void release_render_work_child_matrix_records_candidate(void *task);
-void request_class_zero_actor_sound_from_identity_bank_candidate(void *actor, s32 id);
+void request_class0_actor_sound(void *actor, s32 id);
 void func_00628840(void *task);
 
 /* The target of the effect task, as the task reads it (File 2 layout), named by offset. */
@@ -2195,7 +2195,7 @@ void periodically_emit_effect7_at_owner_floor_when_status_and_room_admit(EffectT
         effect->unkF0 = D_24918C;
     }
     task->timer = (func_001ADEF0(1) & 7) + 0x1E;
-    request_class_zero_actor_sound_from_identity_bank_candidate(target, 0x16);
+    request_class0_actor_sound(target, 0x16);
 }
 
 extern char D_007514B0[];
@@ -2636,13 +2636,13 @@ void tick_actor_60f710_primary_five_scene_bit_and_timer_activation_candidate(Act
 
 extern GameState D_0048BF60;
 extern u8 D_0048AEB0[];
-void clear_resident_text_queue_work_only_candidate(void);
-void zero_scene_auxiliary_sixteen_record_pool_and_two_pointer_banks_candidate(void);
-s32 start_float_overlay_rise_with_session_shifted_duration_candidate(s16 frames, u32 color);
-void configure_stream_channel_level_ramp_candidate(s32 a, s32 b, s32 c);
+void clear_resident_text_queue_work_only(void);
+void zero_scene_auxiliary_sixteen_record_pool(void);
+s32 start_float_overlay_rise(s16 frames, u32 color);
+void configure_stream_channel_level_ramp(s32 a, s32 b, s32 c);
 s32 func_1BB080(void);
-void set_rgb_palette_entry_and_publish_opaque_color(s32 a);
-void pause_ADXT_channel_and_set_engine_pause_flag_candidate(s32 n);
+void set_palette_entry_opaque(s32 a);
+void pause_ADXT_channel(s32 n);
 void flSndAllStop(void);
 void func_1B90E0(void);
 void func_1B82A0(s32 a);
@@ -2653,11 +2653,11 @@ void reload_current_scene_and_reinitialize_roster_actor_bindings_candidate(void)
 void finalize_room_loading_and_recreate_actor_resource_instances_candidate(void);
 void func_00345480(void);
 void flCompact(void);
-s32 start_float_overlay_fall_with_session_shifted_duration_candidate(s16 frames, u32 color);
+s32 start_float_overlay_fall(s16 frames, u32 color);
 void set_scenario_primary_and_clear_three_subphases_and_timer_candidate(s8 state);
 void AdxDelete__Fv(void);
 void func_006ABBA0(void);
-void select_font_six_then_reset_text_render_workspace_and_register_draw_callback(void);
+void select_font6_reset_text_workspace(void);
 
 /* REWRITE | 111 words off (140 vs 128) | confidence high | next: the original tests the phase with a jump table and gives case 5 and 6 the same increment as two separate stores.
    Eight-phase room change: fade out and start the sound level ramps, wait for the fade, stop sound and tear down the old room, switch to the
@@ -2665,22 +2665,22 @@ void select_font_six_then_reset_text_render_workspace_and_register_draw_callback
 void sequence_eight_phase_scenario_room_destination_resource_transition_candidate_005CF3D0(void) {
     switch (*(s8 *)0x4912A1) {
     case 0:
-        clear_resident_text_queue_work_only_candidate();
-        zero_scene_auxiliary_sixteen_record_pool_and_two_pointer_banks_candidate();
-        start_float_overlay_rise_with_session_shifted_duration_candidate(0x20, 0xFF000000);
+        clear_resident_text_queue_work_only();
+        zero_scene_auxiliary_sixteen_record_pool();
+        start_float_overlay_rise(0x20, 0xFF000000);
         D_0048BF60.step++;
-        configure_stream_channel_level_ramp_candidate(0, 0, 0xA);
-        configure_stream_channel_level_ramp_candidate(0, 0, 0xA);
+        configure_stream_channel_level_ramp(0, 0, 0xA);
+        configure_stream_channel_level_ramp(0, 0, 0xA);
     case 1:
         if (func_1BB080() != 0) {
-            set_rgb_palette_entry_and_publish_opaque_color(0);
+            set_palette_entry_opaque(0);
             D_0048BF60.step++;
             *(s8 *)0x3137B2 = 1;
         }
         break;
     case 2:
-        pause_ADXT_channel_and_set_engine_pause_flag_candidate(0);
-        pause_ADXT_channel_and_set_engine_pause_flag_candidate(0);
+        pause_ADXT_channel(0);
+        pause_ADXT_channel(0);
         flSndAllStop();
         func_1B90E0();
         func_1B82A0(0);
@@ -2710,12 +2710,12 @@ void sequence_eight_phase_scenario_room_destination_resource_transition_candidat
         break;
     case 7:
         func_1B82A0(1);
-        start_float_overlay_fall_with_session_shifted_duration_candidate(0x78, 0xFF000000);
+        start_float_overlay_fall(0x78, 0xFF000000);
         set_scenario_primary_and_clear_three_subphases_and_timer_candidate(2);
         *(s8 *)0x3137B8 = 0;
         AdxDelete__Fv();
         func_006ABBA0();
-        select_font_six_then_reset_text_render_workspace_and_register_draw_callback();
+        select_font6_reset_text_workspace();
         break;
     }
 }
@@ -2797,8 +2797,8 @@ typedef struct EffectFollowed {
 } EffectFollowed;
 
 void request_actor_bank_twelve_sound_at_explicit_position_when_actor_tags_present(EffectFollowed *t, s32 id, f32 *pos);
-void request_class_one_actor_sound_in_bank_thirteen_candidate(EffectFollowed *t, s32 id);
-void attenuate_spatial_sound_then_request_or_change_candidate(s32 a, s32 b, s32 c, f32 *pos, s32 e, s32 f, s32 g);
+void request_class1_actor_sound_bank13(EffectFollowed *t, s32 id);
+void attenuate_spatial_sound_and_request(s32 a, s32 b, s32 c, f32 *pos, s32 e, s32 f, s32 g);
 s8 sample_child_transform_into_matrix_work_candidate(EffectChild *e, s32 part, s16 id);
 void delay_effect_sampling_and_fire_variant_specific_parent_sound_once(EffectChild *e);
 
@@ -2859,13 +2859,13 @@ void delay_effect_sampling_and_fire_variant_specific_parent_sound_once(EffectChi
                 break;
             case 1:
                 target = e->target;
-                attenuate_spatial_sound_then_request_or_change_candidate(target->kind + 8, e->soundId, target->kind, target->pos, 1, 0, 0);
+                attenuate_spatial_sound_and_request(target->kind + 8, e->soundId, target->kind, target->pos, 1, 0, 0);
                 break;
             case 2:
                 request_actor_bank_twelve_sound_at_explicit_position_when_actor_tags_present(e->target, e->soundId, e->pos);
                 break;
             case 3:
-                request_class_one_actor_sound_in_bank_thirteen_candidate(e->target, e->soundId);
+                request_class1_actor_sound_bank13(e->target, e->soundId);
                 break;
             }
             e->sounded = 1;

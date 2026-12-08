@@ -9,6 +9,7 @@ void func_005774F0(Thing *t, f32 x);
 void func_00578840(Thing *t, f32 x);
 void func_00578900(Thing *t, f32 x);
 
+/* Spawns the pair of effects that go with the actor's current motion. */
 void func_005774F0(Thing *t, f32 x) {
     switch (FIELD(t, u16, 0x212)) {
     case 1:
@@ -24,6 +25,7 @@ void func_005774F0(Thing *t, f32 x) {
     }
 }
 
+/* Spawns the pair of effects that go with the actor's current motion. */
 void func_00578840(Thing *t, f32 x) {
     switch (FIELD(t, u16, 0x212)) {
     case 1:
@@ -39,6 +41,7 @@ void func_00578840(Thing *t, f32 x) {
     }
 }
 
+/* Spawns the pair of effects that go with the actor's current motion. */
 void func_00578900(Thing *t, f32 x) {
     switch (FIELD(t, u16, 0x212)) {
     case 1:

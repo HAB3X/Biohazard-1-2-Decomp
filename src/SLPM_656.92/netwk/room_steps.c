@@ -46,7 +46,7 @@ void func_005D35E0(NetResult res);
 void func_005D3770();
 void timeout_counter_reset(void);
 void timeout_counter_tick(void);
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_bank12_sound_by_event(s32);
 void SoftKeyboard_exit(void);
 void init_dir3_room_frontend(void);
 void reset_to_frontend_mode_11(NetF2Work *);
@@ -196,7 +196,7 @@ void lobby_state0_area_select(NetF2Work *w) {
 
                 w->unkC = id[w->unk4 * sizeof(NetListEntry)];
             }
-            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            request_bank12_sound_by_event(1);
         } else {
             cursor_nav_byte(&w->unk4, (u8)(w->unkA - 1), 1);
         }
@@ -236,7 +236,7 @@ void roomlist_select_scan(NetF2Work *w) {
             w->unkF = 3;
             w->unk10 = 0;
             w->unk45A = 0;
-            request_bank_twelve_sound_by_event_second_entry_candidate(0xB);
+            request_bank12_sound_by_event(0xB);
             return;
         }
     }
@@ -322,16 +322,16 @@ void func_005D2880(NetF2Work *w) {
                 w->unk10 = 0;
                 w->unk445 = 1;
                 w->unk45A = 0;
-                request_bank_twelve_sound_by_event_second_entry_candidate(1);
+                request_bank12_sound_by_event(1);
             }
         } else if (input_pressed(0x10) != 0) {
             if (w->unk456 < 4) {
                 if (w->unk444 == 0) {
-                    request_bank_twelve_sound_by_event_second_entry_candidate(2);
+                    request_bank12_sound_by_event(2);
                 }
                 w->unk444 = 1;
             } else {
-                request_bank_twelve_sound_by_event_second_entry_candidate(5);
+                request_bank12_sound_by_event(5);
             }
         }
         break;
@@ -364,7 +364,7 @@ void f2_func_005D29E0(NetF2Work *w) {
         break;
     case 2:
         w->unk13F7 = 0;
-        request_bank_twelve_sound_by_event_second_entry_candidate(0xA);
+        request_bank12_sound_by_event(0xA);
         if (w->unk98F == 1) {
             init_dir3_room_frontend();
         } else if (w->unk98F == 2) {

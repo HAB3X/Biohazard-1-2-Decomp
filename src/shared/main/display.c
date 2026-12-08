@@ -21,7 +21,7 @@ void Gs_ResetState(void);
 #define GIF_TAG_LO(nloop, eop, nreg) ((u64)(nloop) | ((u64)(eop) << 15) | ((u64)(nreg) << 60))
 extern s32 ps2_v_counter;
 void Gs_ShowFrame(s32 buffer, s32 inInterrupt);
-s32 func_001A8470(void);
+s32 service_adx_vblank(void);
 s32 flPS2DmaWait(void);
 #define DISPFB(fbp, fbw, psm) ((u64)((fbp) >> 5) | ((u64)(fbw) << 9) | ((u64)(psm) << 15))
 
@@ -70,6 +70,6 @@ s32 flPS2VSyncCallback(s32 cause) {
         flPs2State.dispBuffer ^= 1;
         Gs_ShowFrame(flPs2State.dispBuffer, 0);
     }
-    func_001A8470();
+    service_adx_vblank();
     SYNC_EI();
 }

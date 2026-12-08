@@ -29,6 +29,7 @@ extern Task *D_24AFAC;
 
 Task *func_006958A0(s32 last);
 
+/* Takes a task record from the free list, clears it and links it at the front or back of the list. */
 Task *func_006958A0(s32 last) {
     Task *t;
 

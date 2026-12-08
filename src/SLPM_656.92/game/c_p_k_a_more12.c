@@ -51,6 +51,7 @@ s32 func_0055BB60(DrawObjFull *o) {
     return 0;
 }
 
+/* Waits while another player is in one of a few states, then moves the actor's step on. */
 s32 func_0055BA70(DrawObjFull *o) {
     u8 i;
 

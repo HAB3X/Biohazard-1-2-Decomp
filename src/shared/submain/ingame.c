@@ -30,7 +30,7 @@ void func_00345740(void);
 void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
 void build_orthonormal_basis_from_zy_inputs_candidate(Mat44 *m, Vec3 *dir, Vec3 *up);
 void Mtx_Mul(Mat44 *out, Mat44 *a, Mat44 *b);
-void invert_rigid_transform_candidate(Mat44 *m);
+void invert_rigid_transform(Mat44 *m);
 
 f32 turn65536_units_to_radians_single_wrap(u32 a);
 void flmatRotXYZ33(Mat44 *m, f32 rx, f32 ry, f32 rz);
@@ -124,7 +124,7 @@ void build_view_matrix(void) {
     look.m[3][1] = D_00306320.pos.y;
     look.m[3][2] = D_00306320.pos.z;
     Mtx_Mul(&D_003062E0, &rot, &look);
-    invert_rigid_transform_candidate(&D_003062E0);
+    invert_rigid_transform(&D_003062E0);
 }
 
 /* Hands the camera to the renderer. */
@@ -188,16 +188,17 @@ void func_00345480(void) {
 #endif
 
 void clr_eft_work(void);
-void register_unique_render_callback_up_to_eight(void (*fn)(void));
-void clear_ui_render_state_and_register_callback_candidate(void);
+void register_unique_render_callback_up(void (*fn)(void));
+void clear_ui_render_state_and_register(void);
 void func_00341B80(void);
 
-/* Starts the in-game screen's per-frame work. */
+/* Clears the effect work and starts the in-game screen's per-frame work: registers its render callbacks and resets the
+   user interface. */
 void AdxDelete__Fv(void) {
     clr_eft_work();
     clear_queued_effects();
-    register_unique_render_callback_up_to_eight(func_00341B80);
-    clear_ui_render_state_and_register_callback_candidate();
+    register_unique_render_callback_up(func_00341B80);
+    clear_ui_render_state_and_register();
     func_00345480();
 }
 
@@ -219,10 +220,10 @@ extern u8 D_00476DD0[8][0x10E0];
 extern s8 D_0048BF88[];
 extern u8 *D_00360104[];        /* [0]: 16 objects of 0x11A0 bytes */
 
-void initialize_render_state_if_flag_clear_candidate(void);
-void select_cached_render_pipeline_mode_candidate(s32 a);
+void initialize_render_state_if_flag_clear(void);
+void select_cached_render_pipeline_mode(s32 a);
 void func_001966F0(s32 a);
-s32 return_disabled_resident_feature_query_zero_candidate(s32 slot);
+s32 disabled_feature_query_zero(s32 slot);
 void func_00341EB0(void *obj);
 void draw_object_shadow(void *obj);
 void draw_enemy_shadow(void *obj);
@@ -230,16 +231,16 @@ void func_003479E0(void);
 void set_model_render_defaults(void);
 void draw_other_player_effects(void);
 void draw_character_and_held_item(void *obj);
-void draw_visible_auxiliary_actor_callbacks_and_optional_scene_attachment(void);
-void walk_actor_list_tail_to_head_and_gate_render_callbacks_candidate(void);
-void render_or_enqueue_active_resource_instances_with_owner_state_candidate(void);
+void draw_visible_auxiliary_actor_callbacks(void);
+void walk_actor_list_tail_to_head(void);
+void render_or_enqueue_active_resource(void);
 void func_00552030(void);
 void run_enabled_secondary_task_callbacks(void);
-void enqueue_both_render_work_banks_candidate(void);
+void enqueue_both_render_work_banks(void);
 void drain_ordering_table_callback_work(void);
 void func_003419D0(void);
-void draw_brightness_adjustment_fullscreen_tint_candidate(void);
-void draw_gated_ui_overlay_blocks_candidate(void);
+void draw_brightness_tint(void);
+void draw_gated_ui_overlay_blocks(void);
 
 #ifdef NON_MATCHING   /* a constant add is folded and registers differ */
 void func_00341B80(void) {
@@ -248,22 +249,22 @@ void func_00341B80(void) {
     u8 *p;
     s8 i;
 
-    initialize_render_state_if_flag_clear_candidate();
+    initialize_render_state_if_flag_clear();
     D_0023BCC4 = D_00306590.unk4C + 0x2BF000 + 0x10000;
     D_0023BCC8 = 0;
     memset((void *)D_0023BCC4, 0, 0x6000);
     D_0023BCC0 = 0;
-    select_cached_render_pipeline_mode_candidate(0);
+    select_cached_render_pipeline_mode(0);
     func_00345740();
     func_001966F0(0xE);
-    select_cached_render_pipeline_mode_candidate(1);
+    select_cached_render_pipeline_mode(1);
     flSetRenderState(0x6C, 1);
-    if (D_00470090.active != 0 && D_00470090.visible != 0 && return_disabled_resident_feature_query_zero_candidate(0x1C) == 0) {
+    if (D_00470090.active != 0 && D_00470090.visible != 0 && disabled_feature_query_zero(0x1C) == 0) {
         func_00341EB0(&D_00470090);
     }
     flSetRenderState(0x5E, 0x32);
     flSetRenderState(0xD, 0);
-    select_cached_render_pipeline_mode_candidate(2);
+    select_cached_render_pipeline_mode(2);
     flSetRenderState(0x6C, 1);
     if (D_0048BF88[0] == 0) {
         b = D_0023BDF4;
@@ -288,13 +289,13 @@ void func_00341B80(void) {
         draw_character_and_held_item(D_00476DD0[i]);
     }
     flSetRenderState(0x6C, 1);
-    draw_visible_auxiliary_actor_callbacks_and_optional_scene_attachment();
+    draw_visible_auxiliary_actor_callbacks();
     flSetRenderState(0x6C, 1);
-    walk_actor_list_tail_to_head_and_gate_render_callbacks_candidate();
+    walk_actor_list_tail_to_head();
     flSetRenderState(0x5F, 5);
     flSetRenderState(0x60, 0);
     set_model_render_defaults();
-    render_or_enqueue_active_resource_instances_with_owner_state_candidate();
+    render_or_enqueue_active_resource();
     func_00345740();
     func_00552030();
     run_enabled_secondary_task_callbacks();
@@ -313,14 +314,14 @@ void func_00341B80(void) {
     flSetRenderState(0x5E, 0x32);
     flSetRenderState(0x5F, 5);
     flSetRenderState(0x60, 0);
-    select_cached_render_pipeline_mode_candidate(1);
-    enqueue_both_render_work_banks_candidate();
+    select_cached_render_pipeline_mode(1);
+    enqueue_both_render_work_banks();
     drain_ordering_table_callback_work();
     func_003419D0();
     if (D_00306590.unk15 == 0) {
-        draw_brightness_adjustment_fullscreen_tint_candidate();
+        draw_brightness_tint();
     }
-    draw_gated_ui_overlay_blocks_candidate();
+    draw_gated_ui_overlay_blocks();
     flSetRenderState(0x5E, 1);
 }
 #endif
@@ -372,8 +373,8 @@ extern u8 D_005E4800[];         /* (GAME.BIN) */
 extern u8 D_005A04C0[];         /* (GAME.BIN) */
 
 void flmatGetTrans(f32 *v, u32 a);
-void select_top_two_eligible_lights_for_position_and_publish_parameters_candidate(f32 *p, s32 group);
-void draw_twenty_unit_debug_axes_for_every_model_node_of_actor(void *obj);
+void select_top_two_eligible_lights(f32 *p, s32 group);
+void draw_actor_node_axes(void *obj);
 void func_003435F0(void *obj, u8 *shown, AnimEntry *anim, void (*extra)(void *, s32), u32 color);
 void func_00663350(void *obj, u16 i, AnimEntry *anim);
 void evaluate_six_node_rotation_translation_curves_and_queue_each_instance(void *obj, u16 i, AnimEntry *anim);
@@ -385,7 +386,7 @@ extern RoomObjModel D_0039A3D0;
 extern u8 D_004BEEF0[][0x4C];
 void flmatMul33(f32 *out, const f32 *a, const f32 *b);
 void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
-s32 func_0018BC50(u32 n, s32 unused);
+s32 draw_packet_group(u32 n, s32 unused);
 void reset_world_matrix(void);
 
 /* Draws an item thing: its bones (into world matrices from the room's object model's poses),
@@ -428,7 +429,7 @@ void func_003424B0(void *obj) {
     for (k = 0; k < part->nmats; k++) {
         flSetRenderState((u8)(k + 0x3A), (u32)D_004BEEF0[((Slot1468 *)&D_0039A3D0)->ids[part->mats[k]]]);
     }
-    func_0018BC50(part->group, 0);
+    draw_packet_group(part->group, 0);
 }
 #endif
 
@@ -448,8 +449,8 @@ void get_env_map_offsets(f32 *pos, s16 *rot, f32 *m, f32 *u, f32 *v);
 void set_env_map_world_matrix_at(f32 *pos, s16 *rot, f32 *m);
 void reset_world_matrix(void);
 void flSetSkinTransMatrixList(s32 h, u32 a);
-void build_node_matrix_palette_in_fixed_scratchpad(u32 a);
-void gather_indexed_palette_matrices_into_scratchpad(void *p, s32 h);
+void build_node_matrix_palette(u32 a);
+void gather_palette_matrices(void *p, s32 h);
 void flmatMakeTrans(Mat44 *m, f32 x, f32 y, f32 z);
 
 extern f32 D_00239CEC;
@@ -468,8 +469,8 @@ void func_00345800(void) {
     flSetRenderState(0x16, (u32)&m);
 }
 void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
-s32 enqueue_callback_work_by_camera_distance_candidate(void *fn, void *arg, f32 *pos);
-s32 func_0018BC50(u32 n, s32 unused);
+s32 enqueue_callback_work_by_camera_distance(void *fn, void *arg, f32 *pos);
+s32 draw_packet_group(u32 n, s32 unused);
 extern u8 D_004BEEF0[][0x4C];
 void draw_sorted_part(DrawCb *cb);
 void draw_sorted_skinned_part(DrawCb *cb);
@@ -499,7 +500,7 @@ void func_003435F0(void *obj, u8 *shown, AnimEntry *anim, void (*extra)(void *, 
     if (model->unk818 != NULL) {
         flSetSkinTransMatrixList(h, *model->unk0);
     } else {
-        build_node_matrix_palette_in_fixed_scratchpad(*model->unk0);
+        build_node_matrix_palette(*model->unk0);
     }
     for (i = 0; i < model->nparts; i++) {
         part = &((ModelPart *)model->buf)[i];
@@ -532,7 +533,7 @@ void func_003435F0(void *obj, u8 *shown, AnimEntry *anim, void (*extra)(void *, 
                 SORTED.envV = 0;
                 SORTED.envU = 0;
             }
-            enqueue_callback_work_by_camera_distance_candidate(draw_sorted_part, &SORTED, pos);
+            enqueue_callback_work_by_camera_distance(draw_sorted_part, &SORTED, pos);
             D_0023BCC8++;
             continue;
         }
@@ -561,7 +562,7 @@ void func_003435F0(void *obj, u8 *shown, AnimEntry *anim, void (*extra)(void *, 
                 SORTED.envV = 0;
                 SORTED.envU = 0;
             }
-            enqueue_callback_work_by_camera_distance_candidate(draw_sorted_skinned_part, &SORTED, pos);
+            enqueue_callback_work_by_camera_distance(draw_sorted_skinned_part, &SORTED, pos);
             D_0023BCC8++;
             continue;
         }
@@ -588,9 +589,9 @@ void func_003435F0(void *obj, u8 *shown, AnimEntry *anim, void (*extra)(void *, 
             extra(o, i);
         }
         if (model->unk818 != NULL) {
-            gather_indexed_palette_matrices_into_scratchpad(model->unk818 + i * 0x42, h);
+            gather_palette_matrices(model->unk818 + i * 0x42, h);
         }
-        func_0018BC50(((ModelPart *)model->buf)[i].group, 0);
+        draw_packet_group(((ModelPart *)model->buf)[i].group, 0);
     }
     if (glowed) {
         D_0023BCC0++;
@@ -644,7 +645,7 @@ void func_00343E10(s8 *held, void *tbl, void *obj) {
                 SORTED.envV = 0;
                 SORTED.envU = 0;
             }
-            enqueue_callback_work_by_camera_distance_candidate(draw_sorted_part, &SORTED, pos);
+            enqueue_callback_work_by_camera_distance(draw_sorted_part, &SORTED, pos);
             D_0023BCC8++;
         }
     }
@@ -665,7 +666,7 @@ void func_00341EB0(void *obj) {
     switch (o->type) {
     case 0:
         flmatGetTrans(m, o->model->unk82C);
-        select_top_two_eligible_lights_for_position_and_publish_parameters_candidate(m, o->unk175);
+        select_top_two_eligible_lights(m, o->unk175);
         if (o->unk54D == 1) {
             anim = &D_003559A0[o->unkB98];
         }
@@ -673,7 +674,7 @@ void func_00341EB0(void *obj) {
         break;
     case 1:
         flmatGetTrans(m, o->model->unk82C);
-        select_top_two_eligible_lights_for_position_and_publish_parameters_candidate(m, o->unk175);
+        select_top_two_eligible_lights(m, o->unk175);
         if (o->unk54D == 1) {
             anim = &D_00355A40[o->unkBB4];
         }
@@ -681,9 +682,9 @@ void func_00341EB0(void *obj) {
         break;
     case 2:
         flmatGetTrans(m, o->model->unk828);
-        select_top_two_eligible_lights_for_position_and_publish_parameters_candidate(m, o->unk175);
-        if (return_disabled_resident_feature_query_zero_candidate(0x38) != 0) {
-            draw_twenty_unit_debug_axes_for_every_model_node_of_actor(o);
+        select_top_two_eligible_lights(m, o->unk175);
+        if (disabled_feature_query_zero(0x38) != 0) {
+            draw_actor_node_axes(o);
         }
         if (o->unk54D == 1) {
             tbl = D_00356850[o->kind];
@@ -722,7 +723,7 @@ void func_00341EB0(void *obj) {
         draw_object(o);
         break;
     case 8:
-        select_top_two_eligible_lights_for_position_and_publish_parameters_candidate((f32 *)o->unk200, o->unk241);
+        select_top_two_eligible_lights((f32 *)o->unk200, o->unk241);
         func_003424B0(o);
         break;
     case 13:
@@ -740,7 +741,7 @@ void reset_world_matrix(void) {
     flmatInit(&D_0035C7D0);
     flSetRenderState(0x19, (u32)&D_0035C7D0);
 }
-void scan_sixty_four_auxiliary_lights_for_strict_highest_positive_score_then_publish_candidate(f32 *v, s32 group);
+void scan_sixty_four_auxiliary_lights(f32 *v, s32 group);
 void flmatAddTrans2(Mat44 *m, f32 *v);
 /* The renderer state a room part is drawn with (and the texture word a, -1 without). */
 void get_room_part_render_state(RoomPart *p, s32 *a) {
@@ -789,7 +790,7 @@ void draw_room_parts(void *obj) {
     model = (RoomModel *)&r->unk20[0x40];
     reset_world_matrix();
     for (g = 0; g < r->nGroups; g++) {
-        scan_sixty_four_auxiliary_lights_for_strict_highest_positive_score_then_publish_candidate((f32 *)&D_00470090.groupPos[g], D_00470090.groupArg[g]);
+        scan_sixty_four_auxiliary_lights((f32 *)&D_00470090.groupPos[g], D_00470090.groupArg[g]);
         first = &r->groupFirst[g];
         count = &r->groupCount[g];
         for (j = 0; j < *count; j++) {
@@ -814,7 +815,7 @@ void draw_room_parts(void *obj) {
             for (k = 0; k < model->parts[part].nTex; k++) {
                 flSetRenderState((u8)(k + 0x3A), (u32)D_004BEEF0[model->texId[model->parts[part].tex[k]]]);
             }
-            func_0018BC50(model->parts[part].model, 0);
+            draw_packet_group(model->parts[part].model, 0);
         }
     }
 }
@@ -828,7 +829,7 @@ s8 func_005902F0(f32 *pos, s8 range);
 #else
 s32 func_005902F0(f32 *pos, s8 range);  /* as the original declared it here (s8 in GAME.BIN) */
 #endif
-void choose_actor_auxiliary_geometry_or_ground_effect_by_four_packed_policies_candidate(DrawObjFull *o);
+void choose_actor_auxiliary_geometry(DrawObjFull *o);
 #ifdef VERSION_F2
 s32 func_00596B10(f32 *pos, s8 range, s32 alive);  /* (File 2, GAME.BIN) */
 #endif
@@ -840,16 +841,16 @@ void draw_object_shadow(void *obj) {
     if (!(o->active & o->visible) || o->unk553 == 0) {
         goto end;
     }
-    if (return_disabled_resident_feature_query_zero_candidate(0x14) != 0 && o->kind == 0) {
+    if (disabled_feature_query_zero(0x14) != 0 && o->kind == 0) {
         goto end;
     }
-    if (return_disabled_resident_feature_query_zero_candidate(0x15) != 0 && o->kind == 1) {
+    if (disabled_feature_query_zero(0x15) != 0 && o->kind == 1) {
         goto end;
     }
-    if (return_disabled_resident_feature_query_zero_candidate(0x19) != 0 && o->kind == 2) {
+    if (disabled_feature_query_zero(0x19) != 0 && o->kind == 2) {
         goto end;
     }
-    if (return_disabled_resident_feature_query_zero_candidate(0x1A) != 0 && o->kind == 3) {
+    if (disabled_feature_query_zero(0x1A) != 0 && o->kind == 3) {
         goto end;
     }
     if (o->type == 0) {
@@ -868,7 +869,7 @@ void draw_object_shadow(void *obj) {
     } else if (D_0048AEA3[0] != 0 || func_005902F0(o->unk38, 1) != 0) {
         goto end;
     }
-    choose_actor_auxiliary_geometry_or_ground_effect_by_four_packed_policies_candidate(o);
+    choose_actor_auxiliary_geometry(o);
 end:
     return;
 }
@@ -886,13 +887,13 @@ void draw_enemy_shadow(void *obj) {
 #else
         func_005902F0(o->unk38, D_00357500[o->kind].defs[o->unk54D].unkC) == 0) {
 #endif
-        choose_actor_auxiliary_geometry_or_ground_effect_by_four_packed_policies_candidate(o);
+        choose_actor_auxiliary_geometry(o);
     }
 }
 
 #include "effect.h"
 
-void publish_combined_render_mode_from_two_lookup_tables(s32 a, s32 b);
+void publish_combined_render_mode(s32 a, s32 b);
 extern f32 D_00306338[3];       /* the camera */
 
 void flmatMul2(Mat44 *a, const Mat44 *b);
@@ -931,15 +932,15 @@ void func_00345960(Vec3 *pts, const Vec3 *center, s32 n, const f32 *angles, s32 
 }
 #pragma pop
 
-void emit_float_screen_sprite_with_shared_rgbq_candidate(void *p);
-void emit_float_textured_screen_sprite_with_endpoint_st_products_candidate(void *p);
-void project_two_points_and_emit_shared_color_sprite_candidate(void *p);
-void project_textured_sprite_endpoints_and_pack_reciprocal_weighted_st_candidate(void *p);
-void project_three_colored_textured_vertices_to_triangle_packet_candidate(void *p);
+void emit_float_screen_sprite(void *p);
+void emit_float_textured_sprite(void *p);
+void project_and_emit_flat_sprite(void *p);
+void project_and_emit_textured_sprite(void *p);
+void project_textured_triangle_packet(void *p);
 void func_003419E0(void *p);
 void SetFilterMode(s32 mode);
 s32 rescache_lookup_current(s32 id);
-void tail_alias_texture_palette_residency_list_admission_candidate(s32 n, s32 *handles);
+void admit_texture_palette_residency(s32 n, s32 *handles);
 
 /* Draws the picture p, textured with resource tex when its kind is 2 or 3. */
 void draw_picture_with_texture(u8 *p, s32 tex) {
@@ -947,39 +948,39 @@ void draw_picture_with_texture(u8 *p, s32 tex) {
 
     SetFilterMode((p[0] & 0x20) / 32);
     if (p[1] != 0) {
-        publish_combined_render_mode_from_two_lookup_tables(4, 1);
+        publish_combined_render_mode(4, 1);
     } else {
-        publish_combined_render_mode_from_two_lookup_tables(4, 5);
+        publish_combined_render_mode(4, 5);
     }
     if (p[0] & 4) {
         func_003419E0(p);
-        project_three_colored_textured_vertices_to_triangle_packet_candidate(p + 8);
+        project_textured_triangle_packet(p + 8);
         return;
     }
     switch (p[0] & 3) {
     case 0:
-        emit_float_screen_sprite_with_shared_rgbq_candidate(p + 8);
+        emit_float_screen_sprite(p + 8);
         break;
     case 1:
-        project_two_points_and_emit_shared_color_sprite_candidate(p + 8);
+        project_and_emit_flat_sprite(p + 8);
         break;
     case 2:
         h[0] = rescache_lookup_current(tex);
         if (h[0] != 0) {
-            tail_alias_texture_palette_residency_list_admission_candidate(1, h);
+            admit_texture_palette_residency(1, h);
             flSetRenderState(4, h[0]);
-            emit_float_textured_screen_sprite_with_endpoint_st_products_candidate(p + 8);
+            emit_float_textured_sprite(p + 8);
         }
         break;
     case 3:
         h[0] = rescache_lookup_current(tex);
         if (h[0] != 0) {
-            tail_alias_texture_palette_residency_list_admission_candidate(1, h);
+            admit_texture_palette_residency(1, h);
             flSetRenderState(4, h[0]);
             if (p[0] & 0x10) {
-                project_three_colored_textured_vertices_to_triangle_packet_candidate(p + 8);
+                project_textured_triangle_packet(p + 8);
             } else {
-                project_textured_sprite_endpoints_and_pack_reciprocal_weighted_st_candidate(p + 8);
+                project_and_emit_textured_sprite(p + 8);
             }
         }
         break;
@@ -987,7 +988,7 @@ void draw_picture_with_texture(u8 *p, s32 tex) {
 }
 
 void func_00345E50(void *o);
-void enqueue_callback_work_by_supplied_distance_candidate(void *fn, void *arg, f32 z);
+void enqueue_callback_by_distance(void *fn, void *arg, f32 z);
 void PointToPoint(f32 *out, const f32 *a, const f32 *b);
 void func_00340FC0(f32 s, const f32 *dir, const f32 *p, f32 *out);
 
@@ -1006,7 +1007,7 @@ void func_00345D00(Obj250L *o) {
         o->unk1E4[0] = o->pos.x;
         o->unk1E4[1] = o->pos.y;
         o->unk1E4[2] = o->pos.z;
-        enqueue_callback_work_by_supplied_distance_candidate(func_00345E50, o, o->pos.z);
+        enqueue_callback_by_distance(func_00345E50, o, o->pos.z);
         break;
     case 1:
     case 3:
@@ -1022,7 +1023,7 @@ void func_00345D00(Obj250L *o) {
             pos[2] = o->unk1E4[2] = o->pos.z;
         }
         pos[3] = 1.0f;
-        enqueue_callback_work_by_camera_distance_candidate(func_00345E50, o, pos);
+        enqueue_callback_work_by_camera_distance(func_00345E50, o, pos);
         break;
     }
 }
@@ -1421,16 +1422,16 @@ void draw_character_and_held_item(void *obj) {
     if (!(o->active & o->visible)) {
         goto end;
     }
-    if (return_disabled_resident_feature_query_zero_candidate(0x14) != 0 && o->kind == 0) {
+    if (disabled_feature_query_zero(0x14) != 0 && o->kind == 0) {
         goto end;
     }
-    if (return_disabled_resident_feature_query_zero_candidate(0x15) != 0 && o->kind == 1) {
+    if (disabled_feature_query_zero(0x15) != 0 && o->kind == 1) {
         goto end;
     }
-    if (return_disabled_resident_feature_query_zero_candidate(0x19) != 0 && o->kind == 2) {
+    if (disabled_feature_query_zero(0x19) != 0 && o->kind == 2) {
         goto end;
     }
-    if (return_disabled_resident_feature_query_zero_candidate(0x1A) != 0 && o->kind == 3) {
+    if (disabled_feature_query_zero(0x1A) != 0 && o->kind == 3) {
         goto end;
     }
     if (o->kind == D_003AEF74[0]) {
@@ -1483,7 +1484,7 @@ f32 sqrt_abs(f32 x) {
 extern Slot1468 D_00389750;     /* the shadow model */
 extern s16 D_0038A774[][16];    /* (0x20 bytes each) [0]: the model part */
 extern f32 D_00239D14;          /* the shadow's least size */
-void rebuild_actor_horizontal_collision_summary_from_shape_descriptor_candidate(DrawObjFull *o);
+void rebuild_actor_horizontal_collision(DrawObjFull *o);
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 void flmatScaleFactor33(Mat44 *m, f32 sx, f32 sy, f32 sz);
 s16 func_003426E0(s32 n);
@@ -1510,7 +1511,7 @@ void func_00343340(DrawCb *cb) {
     s32 k;
     ModelPart *part;
 
-    rebuild_actor_horizontal_collision_summary_from_shape_descriptor_candidate(o);
+    rebuild_actor_horizontal_collision(o);
     p[0] = o->unk19C;
     p[2] = o->unk1A0;
     p[1] = 50.0f + o->unk38[1];
@@ -1539,7 +1540,7 @@ void func_00343340(DrawCb *cb) {
         set_model_render_defaults();
     }
     flSetRenderState(0x6C, 0);
-    func_0018BC50(part->group, 0);
+    draw_packet_group(part->group, 0);
     flSetRenderState(0x6C, 1);
 }
 #endif
@@ -1597,19 +1598,19 @@ typedef struct {
 extern f32 D_00470910[4];       /* the room's offset */
 extern f32 D_00306338[3];       /* the camera */
 void flmatSetTrans(f32 x, f32 y, f32 z, Mat44 *m);
-void add_matrix_translation_xyz_from_float_arguments(Mat44 *m, f32 x, f32 y, f32 z);
+void add_matrix_translation_xyz(Mat44 *m, f32 x, f32 y, f32 z);
 void flmatRotX33(f32 a, Mat44 *m);
 void flmatRotY33(f32 a, Mat44 *m);
 void flmatInvert(Mat44 *out, const Mat44 *m);
 void flmatCopy(Mat44 *dst, const Mat44 *src);
 void flmatMul33_2(Mat44 *a, const Mat44 *b);
-void compose_basis_diagonal_scale_from_vector_candidate(Mat44 *m, const f32 *s);
+void compose_basis_diagonal_scale_from_vector(Mat44 *m, const f32 *s);
 u16 func_00340140(const f32 *a, const f32 *b);
 u16 get_pitch_between_points(const f32 *a, const f32 *b);
 void *memcpy(void *dst, const void *src, u32 n);
-void publish_combined_render_mode_from_two_lookup_tables(s32 a, s32 b);
-void delegate_nonzero_render_resource_binding_to_two_slot_arrays(s32 model, s32 i, s32 tex);
-void route_global_light_publication_or_select_auxiliary_light_at_indexed_anchor_candidate(u8 a, s32 b);
+void publish_combined_render_mode(s32 a, s32 b);
+void bind_render_resource_in_arrays(s32 model, s32 i, s32 tex);
+void route_global_light_publication(u8 a, s32 b);
 
 void func_00342740(void *e0);
 #ifdef NON_MATCHING   /* not matching yet */
@@ -1633,7 +1634,7 @@ void func_00342740(void *e0) {
     f32 cam[3];
     f32 p[3];
 
-    select_cached_render_pipeline_mode_candidate(1);
+    select_cached_render_pipeline_mode(1);
     reset_world_matrix();
     def = e->def;
     md = def->model;
@@ -1650,9 +1651,9 @@ void func_00342740(void *e0) {
     }
     flSetRenderState(0x19, (u32)&m3);
     if (e->flags & 0x400) {
-        publish_combined_render_mode_from_two_lookup_tables(4, 1);
+        publish_combined_render_mode(4, 1);
     } else {
-        publish_combined_render_mode_from_two_lookup_tables(4, 5);
+        publish_combined_render_mode(4, 5);
     }
     if (e->active == 0 || e->visible == 0 || !(e->flags & 0x8000)) {
         return;
@@ -1688,7 +1689,7 @@ void func_00342740(void *e0) {
         }
         flSetRenderState((u8)(i + 0x3A), (u32)&mat);
         if (mat.tex != 0) {
-            delegate_nonzero_render_resource_binding_to_two_slot_arrays(pt->model, i, mat.tex);
+            bind_render_resource_in_arrays(pt->model, i, mat.tex);
         }
     }
     p[0] = 0.0f;
@@ -1721,11 +1722,11 @@ void func_00342740(void *e0) {
             flmatInit(&m2);
         }
         flmatInit(&m);
-        compose_basis_diagonal_scale_from_vector_candidate(&m, e->scale);
+        compose_basis_diagonal_scale_from_vector(&m, e->scale);
         func_00340210(e->rot[0], e->rot[1], e->rot[2], &m);
         flmatMul33_2(&m, &m2);
-        add_matrix_translation_xyz_from_float_arguments(&m, e->pos[0], e->pos[1], e->pos[2]);
-        add_matrix_translation_xyz_from_float_arguments(&m, p[0], p[1], p[2]);
+        add_matrix_translation_xyz(&m, e->pos[0], e->pos[1], e->pos[2]);
+        add_matrix_translation_xyz(&m, p[0], p[1], p[2]);
         if ((e->flags & 0x800) && (e->flags & 0x1000)) {
             flmatInvert(&m3, &m);
             flmatGetTrans(v, (u32)&m);
@@ -1757,33 +1758,33 @@ void func_00342740(void *e0) {
             flmatCopy(&m2, e->mtx);
             flmatGetTrans(p, (u32)&m2);
         }
-        compose_basis_diagonal_scale_from_vector_candidate(&m, e->scale);
+        compose_basis_diagonal_scale_from_vector(&m, e->scale);
         func_00340210(e->rot[0], e->rot[1], e->rot[2], &m);
         flmatMul33_2(&m, &m2);
-        add_matrix_translation_xyz_from_float_arguments(&m, e->pos[0], e->pos[1], e->pos[2]);
-        add_matrix_translation_xyz_from_float_arguments(&m, p[0], p[1], p[2]);
+        add_matrix_translation_xyz(&m, e->pos[0], e->pos[1], e->pos[2]);
+        add_matrix_translation_xyz(&m, p[0], p[1], p[2]);
     }
     if (e->flags & 0x4000) {
         flmatAddTrans2(&m, D_00470910);
     }
     flSetRenderState(0x1A, (u32)&m);
     if (pt->unk90[0] == 2) {
-        route_global_light_publication_or_select_auxiliary_light_at_indexed_anchor_candidate(e->unk238, 1);
+        route_global_light_publication(e->unk238, 1);
     } else {
-        route_global_light_publication_or_select_auxiliary_light_at_indexed_anchor_candidate(e->unk238, 0);
+        route_global_light_publication(e->unk238, 0);
     }
     if (!(e->flags & 0x4000)) {
         if (e->flags & 0x10000) {
             flSetRenderState(0x6C, (u32)NULL);
-            func_0018BC50(pt->model, 0);
+            draw_packet_group(pt->model, 0);
             flSetRenderState(0x6C, 1);
             return;
         }
         flSetRenderState(0x6C, 1);
-        func_0018BC50(pt->model, 0);
+        draw_packet_group(pt->model, 0);
         return;
     }
-    func_0018BC50(pt->model, 0);
+    draw_packet_group(pt->model, 0);
 }
 #endif
 
@@ -1816,7 +1817,7 @@ void func_00343030(DrawCb *cb) {
     Mat44 m3;
     EffMat mat;
 
-    select_cached_render_pipeline_mode_candidate(1);
+    select_cached_render_pipeline_mode(1);
     p = cb->arg;
     e = p->eff;
     reset_world_matrix();
@@ -1828,9 +1829,9 @@ void func_00343030(DrawCb *cb) {
     flmatMakeTrans(&m3, p->uv[0], p->uv[1], 0.0f);
     flSetRenderState(0x19, (u32)&m3);
     if (p->flags & 0x400) {
-        publish_combined_render_mode_from_two_lookup_tables(4, 1);
+        publish_combined_render_mode(4, 1);
     } else {
-        publish_combined_render_mode_from_two_lookup_tables(4, 5);
+        publish_combined_render_mode(4, 5);
     }
     if (e->active != 0 && e->visible != 0 && (p->flags & 0x8000)) {
         k = ((s16 (*)[16])(def->model + 0x1024))[p->frame][p->part];    /* the frame's part numbers */
@@ -1853,17 +1854,17 @@ void func_00343030(DrawCb *cb) {
             compose_child_matrix_from_parent_camera_flags_and_pose_candidate(e, p, p->flags, &m2);
             flSetRenderState(0x1A, (u32)&m2);
             if ((*(RoomPart **)(md + 0x808))[k].unk90[0] == 2) {
-                route_global_light_publication_or_select_auxiliary_light_at_indexed_anchor_candidate(e->unk238, 1);
+                route_global_light_publication(e->unk238, 1);
             } else {
-                route_global_light_publication_or_select_auxiliary_light_at_indexed_anchor_candidate(e->unk238, 0);
+                route_global_light_publication(e->unk238, 0);
             }
             if (p->flags & 0x10000) {
                 flSetRenderState(0x6C, (u32)NULL);
-                func_0018BC50((*(RoomPart **)(md + 0x808))[k].model, 0);
+                draw_packet_group((*(RoomPart **)(md + 0x808))[k].model, 0);
                 flSetRenderState(0x6C, 1);
             } else {
                 flSetRenderState(0x6C, 1);
-                func_0018BC50((*(RoomPart **)(md + 0x808))[k].model, 0);
+                draw_packet_group((*(RoomPart **)(md + 0x808))[k].model, 0);
             }
         }
     }
@@ -1896,7 +1897,7 @@ void set_world_matrix_translation(f32 *pos) {
 }
 
 u16 get_matrix_yaw(const f32 *m);
-f32 fractional_part_discarding_integer_component(f32 x);
+f32 fractional_part(f32 x);
 extern f32 D_00306344[3];       /* the camera's target */
 
 /* The texture offsets (u, v) for an environment map seen on a surface at pos with normal angles rot
@@ -1917,9 +1918,9 @@ void get_env_map_offsets(f32 *pos, s16 *rot, f32 *mat, f32 *u, f32 *v) {
     func_00340140(pos, D_00306338);
     get_pitch_between_points(pos, D_00306338);
     ofs = (f32)(s32)(u16)((0x10000 - a) << 2) / 65536.0f;
-    *u = fractional_part_discarding_integer_component(ofs + (x + c));
+    *u = fractional_part(ofs + (x + c));
     ofs = 0.0f;
-    *v = fractional_part_discarding_integer_component(ofs + (y + d));
+    *v = fractional_part(ofs + (y + d));
 }
 
 /* Sets the world matrix to a translation to the camera's environment map offsets for angles rot. */
@@ -1939,8 +1940,8 @@ void set_env_map_world_matrix(f32 *pos, s16 *rot) {
     c *= 5.0f;
     y *= 5.0f;
     d *= 5.0f;
-    u = fractional_part_discarding_integer_component(x + c);
-    flmatMakeTrans(&m, u, fractional_part_discarding_integer_component(y + d), 0.0f);
+    u = fractional_part(x + c);
+    flmatMakeTrans(&m, u, fractional_part(y + d), 0.0f);
     flmatSetXYZ33(&m, 0.0f, 0.0f, 0.0f);
     flSetRenderState(0x19, (u32)&m);
 }
@@ -1970,7 +1971,7 @@ void draw_sorted_part(DrawCb *cb) {
     f32 pos[4];
     s32 i;
 
-    select_cached_render_pipeline_mode_candidate(2);
+    select_cached_render_pipeline_mode(2);
     s = cb->arg;
     o = s->obj;
     model = s->model;
@@ -1978,12 +1979,12 @@ void draw_sorted_part(DrawCb *cb) {
     case 0:
     case 1:
         flmatGetTrans(pos, o->model->unk82C);
-        select_top_two_eligible_lights_for_position_and_publish_parameters_candidate(pos, o->unk175);
+        select_top_two_eligible_lights(pos, o->unk175);
         break;
     case 2:
         *(Vec3 *)pos = *(Vec3 *)o->unk38;
         pos[1] += 100.0f;
-        select_top_two_eligible_lights_for_position_and_publish_parameters_candidate(pos, o->unk175);
+        select_top_two_eligible_lights(pos, o->unk175);
         break;
     }
     /* match: the part's offset is a named local, which the compiler puts first in the sum */
@@ -2008,7 +2009,7 @@ void draw_sorted_part(DrawCb *cb) {
     }
     flSetRenderState(0x1A, (u32)&s->m);
     flSetRenderState(0x6C, 1);
-    func_0018BC50(((ModelPart *)model->buf)[s->part].group, 0);
+    draw_packet_group(((ModelPart *)model->buf)[s->part].group, 0);
 }
 #pragma pop
 
@@ -2024,7 +2025,7 @@ void draw_sorted_skinned_part(DrawCb *cb) {
     f32 pos[4];
     s32 i;
 
-    select_cached_render_pipeline_mode_candidate(2);
+    select_cached_render_pipeline_mode(2);
     s = cb->arg;
     o = s->obj;
     model = s->model;
@@ -2032,12 +2033,12 @@ void draw_sorted_skinned_part(DrawCb *cb) {
     case 0:
     case 1:
         flmatGetTrans(pos, o->model->unk82C);
-        select_top_two_eligible_lights_for_position_and_publish_parameters_candidate(pos, o->unk175);
+        select_top_two_eligible_lights(pos, o->unk175);
         break;
     case 2:
         *(Vec3 *)pos = *(Vec3 *)o->unk38;
         pos[1] += 100.0f;
-        select_top_two_eligible_lights_for_position_and_publish_parameters_candidate(pos, o->unk175);
+        select_top_two_eligible_lights(pos, o->unk175);
         break;
     }
     off = s->part * sizeof(ModelPart);
@@ -2058,8 +2059,8 @@ void draw_sorted_skinned_part(DrawCb *cb) {
     for (i = 0; i < ((ModelPart *)model->buf)[s->part].nmats; i++) {
         flSetRenderState((u8)(i + 0x3A), (u32)D_004BEEF0[model->ids[((ModelPart *)model->buf)[s->part].mats[i]]]);
     }
-    gather_indexed_palette_matrices_into_scratchpad(model->unk818 + s->part * 0x42, func_00344AB0(s->glow));
-    func_0018BC50(((ModelPart *)model->buf)[s->part].group, 0);
+    gather_palette_matrices(model->unk818 + s->part * 0x42, func_00344AB0(s->glow));
+    draw_packet_group(((ModelPart *)model->buf)[s->part].group, 0);
 }
 #pragma pop
 
@@ -2082,9 +2083,9 @@ typedef struct {
 
 void draw_object_model_cb(DrawCb *cb);
 void draw_object_model(void *obj);
-s32 enqueue_callback_work_by_camera_distance_candidate(void *fn, void *arg, f32 *pos);
+s32 enqueue_callback_work_by_camera_distance(void *fn, void *arg, f32 *pos);
 
-void sample_position_sector_then_select_two_light_parameters_candidate(f32 *pos);
+void sample_position_sector(f32 *pos);
 void flSetSkinTransMatrixList(s32 h, u32 a);
 
 /* Draws o: sorted (by its third block's place, or its own) when a shown part has a render block. */
@@ -2113,7 +2114,7 @@ void draw_object(void *obj) {
         } else {
             *(Vec3 *)pos = *(Vec3 *)o->pos;
         }
-        enqueue_callback_work_by_camera_distance_candidate(draw_object_model_cb, o, pos);
+        enqueue_callback_work_by_camera_distance(draw_object_model_cb, o, pos);
     } else {
         draw_object_model(o);
     }
@@ -2131,14 +2132,14 @@ void draw_object_model(void *obj) {
     s32 h;
     s32 j;
 
-    select_cached_render_pipeline_mode_candidate(2);
+    select_cached_render_pipeline_mode(2);
     m = (Slot1468 *)o->slot;
     if (o->bones[0]->nbones >= 2) {
         flmatGetTrans(pos, (u32)o->bones[2]);
     } else {
         *(Vec3 *)pos = *(Vec3 *)o->pos;
     }
-    sample_position_sector_then_select_two_light_parameters_candidate(pos);
+    sample_position_sector(pos);
     flmatMakeTrans(&mat, 0.0f, 0.0f, 0.0f);
     flmatSetXYZ33(&mat, 0.0f, 0.0f, 0.0f);
     flSetRenderState(0x19, (u32)&mat);
@@ -2159,12 +2160,12 @@ void draw_object_model(void *obj) {
             } else {
                 set_model_render_defaults();
             }
-            gather_indexed_palette_matrices_into_scratchpad(m->unk818 + i * 0x42, h);
+            gather_palette_matrices(m->unk818 + i * 0x42, h);
             if ((u8)((ModelPart *)m->buf)[i].lit != 0) {
                 flmatGetTrans(pos, (u32)o->bones[2]);
                 set_env_map_world_matrix(pos, rot);
             }
-            func_0018BC50(((ModelPart *)m->buf)[i].group, 0);
+            draw_packet_group(((ModelPart *)m->buf)[i].group, 0);
         }
     }
 }

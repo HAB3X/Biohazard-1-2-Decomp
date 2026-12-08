@@ -4,11 +4,11 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
    declaration here. */
-#define func_0017EE70 release_eight_character_motion_resource_stores_candidate
-#define func_0017FD90 release_ten_additional_motion_resource_stores_candidate
-#define func_00180580 release_three_global_motion_resource_stores_candidate
-#define func_00180C50 release_six_motion_store_pairs_and_reset_id_map_candidate
-#define func_00180FA0 release_scene_motion_resources_when_special_mode_active_candidate
+#define func_0017EE70 release_char_motion_stores
+#define func_0017FD90 release_extra_motion_stores
+#define func_00180580 release_global_motion_stores
+#define func_00180C50 release_motion_store_pairs
+#define func_00180FA0 release_scene_motion_resources
 #include "pes6/m2c.h"
 M2C_UNK func_0017EE70();
 M2C_UNK func_0017FD90();

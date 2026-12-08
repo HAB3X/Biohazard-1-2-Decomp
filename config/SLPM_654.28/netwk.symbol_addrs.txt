@@ -1909,7 +1909,7 @@ __cnet_Recv_WordWord = 0x00558A40; // type:func
 // src: MH1 0x005ADE50
 __cnet_Recv_WordLong = 0x00558A80; // type:func
 // src: MH1 0x005A6E20
-__cnet_CallBack_Result_Plaza_NumOfPlaza_005A6E20 = 0x00559450; // type:func
+__cnet_CallBack_Result_Plaza_NumOfPlaza = 0x00559450; // type:func guess
 // src: MH1 0x005A3890
 __cnet_bgProg_RegistPersonalData = 0x00559490; // type:func
 // src: MH1 0x005A3CF0
@@ -1971,7 +1971,7 @@ __cnet_SendReq_PieceCount = 0x0055E1B0; // type:func
 // src: MH1 0x005A9180
 __cnet_SendReq_RoomCreate = 0x0055E7B0; // type:func
 // src: MH1 0x005A93E0
-_cnet_RecvFromLbs_AnswerLobbyMatchEntryUser = 0x0055EA10; // type:func
+_cnet_RecvFromLbs = 0x0055EA10; // type:func guess
 // src: MH1 0x005A9460
 _cnet_RecvFromLbs_BothAnnexJoinUser = 0x0055ED00; // type:func
 // src: MH1 0x005A9900
@@ -2617,7 +2617,7 @@ cnLBS_Read_RoomExplain = 0x0055AA80; // type:func
 // src: MH1-SYM 0x005A5830
 _cnet_RecvFromLbs_AnswerSetRoomProperty = 0x0055B310; // type:func
 // src: MH1-SYM 0x005A6E60
-_cnet_CallBack_Result_Plaza_PlazaStatus_005A6E60 = 0x0055C820; // type:func
+_cnet_CallBack_Result_Plaza_PlazaStatus = 0x0055C820; // type:func guess
 // src: MH1-SYM 0x005A7240
 _cnet_CallBack_Result_LobbyCount = 0x0055CBC0; // type:func
 // src: MH1-SYM 0x005A7280
@@ -2776,7 +2776,7 @@ draw_system_menu_and_help = 0x00547AC0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 clear_overlay_callback_pool = 0x00548020; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
-allocate_first_free_overlay_callback_slot = 0x00548050; // type:func guess
+allocate_first_free_overlay_callback = 0x00548050; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 release_overlay_callback_record = 0x005480D0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
@@ -2986,7 +2986,7 @@ reset_browser_request_slot = 0x0056D330; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 reset_browser_cache_node = 0x0056D890; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
-drain_used_browser_decoded_resource_cache_list = 0x0056E5B0; // type:func guess
+drain_used_browser_decoded_resource = 0x0056E5B0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 decode_browser_resource_payload_with_cache_eviction_retry = 0x0056E600; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
@@ -3012,7 +3012,7 @@ run_browser_draw_callbacks = 0x00576720; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 draw_browser_atlas_skin_piece_or_composite_by_selector = 0x00576B50; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
-draw_browser_dynamic_graphic_rectangle_from_handle_tables = 0x00577960; // type:func guess
+draw_browser_dynamic_graphic_rectangle = 0x00577960; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 emit_scaled_browser_textured_sprite_packet_with_caller_depth = 0x00598DC0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
@@ -3108,7 +3108,7 @@ cycle_scenario_choices = 0x005AD480; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 dispatch_room_join_frontend_seven_phases = 0x005AD5D0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
-check_selected_room_region_and_show_incompatibility_prompt = 0x005AE300; // type:func guess
+check_selected_room_region = 0x005AE300; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 check_room_mode_compat = 0x005AE450; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
@@ -3120,7 +3120,7 @@ dispatch_room_leave_modal = 0x005AEB10; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 schedule_leave_after_error = 0x005AEB80; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
-acknowledge_room_error_and_restore_saved_frontend_phase = 0x005AEC50; // type:func guess
+acknowledge_room_error = 0x005AEC50; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 alloc_room_browser_rows = 0x005AEE70; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)

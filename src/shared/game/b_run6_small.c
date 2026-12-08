@@ -19,6 +19,8 @@ typedef struct {
     u8 phaseD;
 } FourPhaseView;
 
+/* Steps the actor's phase counters, clearing its target selection when a phase wraps, and holds the animation at
+   its start. */
 void func_0066F290(Thing *t) {
     FourPhaseView *v = (FourPhaseView *)t;
     u8 n;

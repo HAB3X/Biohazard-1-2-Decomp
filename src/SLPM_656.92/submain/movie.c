@@ -16,11 +16,11 @@ extern Movie *D_0024AEB0;       /* the player in use */
 extern u8 D_003137DC[];         /* movie kind (File 1's D_003065CC) */
 extern char D_0035F720[], D_0035F890[], D_0035F8A0[], D_0035F8B0[], D_0035F8C8[], D_0035F8E0[], D_0035F938[];
 
-s32 lookup_sound_archive_name_in_422_entry_complemented_table_candidate(const char *name);
-s32 return_disabled_resident_feature_query_zero_candidate(s32 slot);
-void resolve_named_AFS_member_start_archive_three_and_unpause_candidate(s32 a, const char *name);
-void pause_ADXT_channel_and_set_engine_pause_flag_candidate(s32 n);
-void set_rgb_palette_entry_and_publish_opaque_color(s32 a);
+s32 lookup_sound_archive_name(const char *name);
+s32 disabled_feature_query_zero(s32 slot);
+void start_named_AFS_member(s32 a, const char *name);
+void pause_ADXT_channel(s32 n);
+void set_palette_entry_opaque(s32 a);
 void create_movie_player(s32 w, s32 h);
 void func_00349E20(void);
 
@@ -28,7 +28,7 @@ void func_00349E20(void);
 void play_game_over_movie(void) {
     s32 fid;
 
-    if (return_disabled_resident_feature_query_zero_candidate(0xE) == 0) {
+    if (disabled_feature_query_zero(0xE) == 0) {
         D_003137DC[0] = 0;
         D_0024AEB0 = &D_003209B0;
         if (D_0024AEB0->ply == NULL) {
@@ -37,7 +37,7 @@ void play_game_over_movie(void) {
                 return;
             }
         }
-        fid = lookup_sound_archive_name_in_422_entry_complemented_table_candidate(D_0035F890);
+        fid = lookup_sound_archive_name(D_0035F890);
         if (fid == -1) {
             func_00349E20();
         } else {
@@ -46,9 +46,9 @@ void play_game_over_movie(void) {
             mwPlyStartSeamless(D_0024AEB0->ply);
             mwPlyReleaseSeamless(D_0024AEB0->ply);
         }
-        resolve_named_AFS_member_start_archive_three_and_unpause_candidate(0, D_0035F8A0);
-        pause_ADXT_channel_and_set_engine_pause_flag_candidate(0);
-        set_rgb_palette_entry_and_publish_opaque_color(0);
+        start_named_AFS_member(0, D_0035F8A0);
+        pause_ADXT_channel(0);
+        set_palette_entry_opaque(0);
     }
 }
 
@@ -56,7 +56,7 @@ void play_game_over_movie(void) {
 void play_continue_movie(void) {
     s32 fid;
 
-    if (return_disabled_resident_feature_query_zero_candidate(0xE) == 0) {
+    if (disabled_feature_query_zero(0xE) == 0) {
         D_003137DC[0] = 0;
         D_0024AEB0 = &D_003209B0;
         if (D_0024AEB0->ply == NULL) {
@@ -65,7 +65,7 @@ void play_continue_movie(void) {
                 return;
             }
         }
-        fid = lookup_sound_archive_name_in_422_entry_complemented_table_candidate(D_0035F720);
+        fid = lookup_sound_archive_name(D_0035F720);
         if (fid == -1) {
             func_00349E20();
         } else {
@@ -74,9 +74,9 @@ void play_continue_movie(void) {
             mwPlyStartSeamless(D_0024AEB0->ply);
             mwPlyReleaseSeamless(D_0024AEB0->ply);
         }
-        resolve_named_AFS_member_start_archive_three_and_unpause_candidate(0, D_0035F8B0);
-        pause_ADXT_channel_and_set_engine_pause_flag_candidate(0);
-        set_rgb_palette_entry_and_publish_opaque_color(0);
+        start_named_AFS_member(0, D_0035F8B0);
+        pause_ADXT_channel(0);
+        set_palette_entry_opaque(0);
     }
 }
 
@@ -84,7 +84,7 @@ void play_continue_movie(void) {
 void play_survivor_movie(void) {
     s32 fid;
 
-    if (return_disabled_resident_feature_query_zero_candidate(0xE) == 0) {
+    if (disabled_feature_query_zero(0xE) == 0) {
         D_003137DC[0] = 2;
         D_0024AEB0 = &D_003209B0;
         if (D_0024AEB0->ply == NULL) {
@@ -93,7 +93,7 @@ void play_survivor_movie(void) {
                 return;
             }
         }
-        fid = lookup_sound_archive_name_in_422_entry_complemented_table_candidate(D_0035F8C8);
+        fid = lookup_sound_archive_name(D_0035F8C8);
         if (fid == -1) {
             func_00349E20();
         } else {
@@ -102,9 +102,9 @@ void play_survivor_movie(void) {
             mwPlyStartSeamless(D_0024AEB0->ply);
             mwPlyReleaseSeamless(D_0024AEB0->ply);
         }
-        resolve_named_AFS_member_start_archive_three_and_unpause_candidate(0, D_0035F8E0);
-        pause_ADXT_channel_and_set_engine_pause_flag_candidate(0);
-        set_rgb_palette_entry_and_publish_opaque_color(0);
+        start_named_AFS_member(0, D_0035F8E0);
+        pause_ADXT_channel(0);
+        set_palette_entry_opaque(0);
     }
 }
 
@@ -112,7 +112,7 @@ void play_survivor_movie(void) {
 void func_0034E310(void) {
     s32 fid;
 
-    if (return_disabled_resident_feature_query_zero_candidate(0xE) == 0) {
+    if (disabled_feature_query_zero(0xE) == 0) {
         D_003137DC[0] = 2;
         D_0024AEB0 = &D_003209B0;
         if (D_0024AEB0->ply == NULL) {
@@ -122,7 +122,7 @@ void func_0034E310(void) {
                 return;
             }
         }
-        if ((fid = lookup_sound_archive_name_in_422_entry_complemented_table_candidate(D_0035F938)) == -1) {
+        if ((fid = lookup_sound_archive_name(D_0035F938)) == -1) {
             func_00349E20();
             return;
         }
@@ -147,7 +147,7 @@ void play_title_movie(void) {
     s32 first;
     s32 rest;
 
-    if (return_disabled_resident_feature_query_zero_candidate(0xE) != 0) {
+    if (disabled_feature_query_zero(0xE) != 0) {
         return;
     }
     D_003137DC[0] = 2;
@@ -159,8 +159,8 @@ void play_title_movie(void) {
             return;
         }
     }
-    first = lookup_sound_archive_name_in_422_entry_complemented_table_candidate(D_0035F900);
-    rest = lookup_sound_archive_name_in_422_entry_complemented_table_candidate(D_0035BC38);
+    first = lookup_sound_archive_name(D_0035F900);
+    rest = lookup_sound_archive_name(D_0035BC38);
     if (first == -1 || rest == -1) {
         func_00349E20();
         return;
@@ -193,7 +193,7 @@ void func_0034D220(void) {
     u8 speaker;
     s32 replaced;
 
-    if (return_disabled_resident_feature_query_zero_candidate(0xE) != 0) {
+    if (disabled_feature_query_zero(0xE) != 0) {
         return;
     }
     resumed = 0;
@@ -249,7 +249,7 @@ again:
     mwPlyStartSeamless(D_0024AEB0->ply);
     mwPlyReleaseSeamless(D_0024AEB0->ply);
     D_0024AEB0->unk91 = 0;
-    set_rgb_palette_entry_and_publish_opaque_color(0);
+    set_palette_entry_opaque(0);
 }
 #endif
 
@@ -262,7 +262,7 @@ void play_ending_movie(s32 n) {
     char path[0x100];
     s32 fid;
 
-    if (return_disabled_resident_feature_query_zero_candidate(0xE) != 0) {
+    if (disabled_feature_query_zero(0xE) != 0) {
         return;
     }
     D_003137DC[0] = 2;
@@ -279,9 +279,9 @@ void play_ending_movie(s32 n) {
     }
     if (n != 0) {
         sprintf(path, D_0035F860, D_0035F878, n - 1);
-        fid = lookup_sound_archive_name_in_422_entry_complemented_table_candidate(path);
+        fid = lookup_sound_archive_name(path);
     } else {
-        fid = lookup_sound_archive_name_in_422_entry_complemented_table_candidate(D_0035F880);
+        fid = lookup_sound_archive_name(D_0035F880);
     }
     if (fid == -1) {
         func_00349E20();
@@ -292,7 +292,7 @@ void play_ending_movie(s32 n) {
     mwPlyStartSeamless(D_0024AEB0->ply);
     mwPlyReleaseSeamless(D_0024AEB0->ply);
     D_0024AEB0->unk91 = 0;
-    set_rgb_palette_entry_and_publish_opaque_color(0);
+    set_palette_entry_opaque(0);
     if (n != 0) {
         D_0024B044 = 0;
     }

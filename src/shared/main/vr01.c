@@ -42,6 +42,7 @@ void flPS2PushVramWork(VRC *w);
 
 void flPS2ChainVramWork(VRC *after, VRC *w);
 
+/* Adds a texture's video memory record to the list after the given record. */
 // src: MH1 0x0018B5F0
 int flPS2AddVramList(VRC *after, TEXH *t) {
     VRC *w;
@@ -74,6 +75,7 @@ int flPS2AddVramList(VRC *after, TEXH *t) {
     return 1;
 }
 
+/* Rewrites a video memory record for a texture, taking a new one when none is given. */
 // src: MH1 0x0018B6F0
 int flPS2RewriteVramList(VRC *at, TEXH *t) {
     if (at == 0) {
@@ -106,6 +108,7 @@ int flPS2RewriteVramList(VRC *at, TEXH *t) {
     return 1;
 }
 
+/* Searches the video memory list for a gap of the given length and alignment. */
 // src: MH1 0x0018BA00
 VRC *flPS2SearchVramSpace(u32 len, int align) {
     /* match: goto-shaped loop, kept as matched; no natural loop form has been shown to match. */

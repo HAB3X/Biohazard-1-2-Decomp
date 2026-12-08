@@ -6,7 +6,8 @@
 void func_006782F0(Thing *t);
 void publish_actor_category_dependent_c36_event_selector_candidate(Thing *t, s32 a);
 
-void choose_actor_initial_substate_from_nonzero_d60_candidate(Thing *t) {
+/* Puts the actor in action 1 with substate 1 or 0xA, by a flag, and publishes the choice. */
+void choose_actor_initial_substate(Thing *t) {
     if (FIELD(t, s16, 0xD60) != 0) {
         t->unkBA0 = 1;
     } else {
@@ -18,8 +19,9 @@ void choose_actor_initial_substate_from_nonzero_d60_candidate(Thing *t) {
     publish_actor_category_dependent_c36_event_selector_candidate(t, 0);
 }
 
-void select_actor_substate_from_signed_incline_mode_candidate(Thing *t) {
-    s8 mode = FIELD(t, s8, 0xD45);
+/* Picks the actor's substate (7, 8 or 4) from its mode byte. */
+void select_actor_substate(Thing *t) {
+    s8 mode = t->unkD45;
 
     if (mode == 1) {
         t->act[1] = 7;

@@ -13,7 +13,7 @@ typedef struct { u8 unk0[8]; s8 on; u8 unk9; s16 frames; } F2Timer;
 extern F2Timer f2_D_006AE420[50];
 
 s32 func_005CE760(u8 *, s32);
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_bank12_sound_by_event(s32);
 
 extern u32 D_0062E210[];
 extern u8 f2_D_005F1370[];
@@ -126,7 +126,7 @@ void clock_widget_cb(void) {
 s32 stub_return_zero(void);
 void func_0058D720(s32);
 void func_0058D730(void);
-void func_001A8B70(void);
+void load_overlay_5_and_record(void);
 void f2_func_001A9030(s32);
 extern s32 D_0068C61C[];
 s32 func_00552470(s32);
@@ -159,7 +159,7 @@ s32 net_conn_start_stop(s32 mode) {
             func_0058D720(0);
             func_0058D730();
             D_0068C61C[0] = 0;
-            func_001A8B70();
+            load_overlay_5_and_record();
             break;
         case 1:
             f2_func_001A9030(0);
@@ -203,10 +203,10 @@ void func_005A1410(void) {
         }
     }
     D_0023C050[0x2C] = 0;
-    request_bank_twelve_sound_by_event_second_entry_candidate(1);
+    request_bank12_sound_by_event(1);
 }
 
-NetWidget *allocate_first_free_overlay_callback_slot(void);
+NetWidget *allocate_first_free_overlay_callback(void);
 void update_chat_row_markers(NetWidget *);
 /* Makes the chat log's line widgets: 10, 5 or 11 by side. */
 void chatlog_spawn_line_objs(s32 side) {
@@ -226,7 +226,7 @@ void chatlog_spawn_line_objs(s32 side) {
         break;
     }
     for (i = 0; i < n; i++) {
-        w = allocate_first_free_overlay_callback_slot();
+        w = allocate_first_free_overlay_callback();
         if (w == 0) {
             break;
         }
@@ -552,7 +552,7 @@ void func_005D0CF0(NetFrontWork *w) {
     }
 }
 
-NetWidget *allocate_first_free_overlay_callback_slot(void);
+NetWidget *allocate_first_free_overlay_callback(void);
 void func_005D3890(NetWidget *);
 void func_005D39F0(NetWidget *);
 extern volatile s16 D_0062E234[];  /* match: read again for each member */
@@ -647,7 +647,7 @@ void room_ui_build_tasks(void *owner) {
     NetWidget *w;
     s32 i;
 
-    w = allocate_first_free_overlay_callback_slot();
+    w = allocate_first_free_overlay_callback();
     if (w != 0) {
         w->unk0 = 1;
         w->unk1 = 1;
@@ -656,7 +656,7 @@ void room_ui_build_tasks(void *owner) {
         w->unk10 = owner;
         w->unk34 = -0x1F;
         for (i = 0; i < 2; i++) {
-            w = allocate_first_free_overlay_callback_slot();
+            w = allocate_first_free_overlay_callback();
             w->unk0 = 1;
             w->unk1 = 1;
             w->unk2 = i;

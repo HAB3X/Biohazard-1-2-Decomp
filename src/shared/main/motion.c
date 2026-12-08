@@ -14,6 +14,7 @@ extern u32 D_0023BACC;          /* the motions' base address */
 
 f32 plGetFcurveEndTime(MotionTrack *t);
 
+/* Sets the base address of the animation curve data. */
 // src: MH1-SYM 0x00192E30
 void plFCVSetBaseAddress(u32 base) {
     D_0023BACC = base;
@@ -70,6 +71,7 @@ f32 plGetFcurveStartTime(MotionTrack *t) {
     return f;
 }
 
+/* Returns the end time of an animation curve. */
 // src: MH1-SYM 0x00192FA0
 f32 plGetFcurveTime(MotionTrack *t) {
     return plGetFcurveEndTime(t);

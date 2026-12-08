@@ -14,6 +14,7 @@ u16 func_001ADEF0(s32 n);
 void func_006D35A0(Thing *t, s8 a, void *b);
 void func_00707740(Thing *t, s8 a, void *b);
 
+/* Moves the actor's record along its route to the next point and updates its position. */
 void func_006D35A0(Thing *t, s8 a, void *b) {
     void *seq;
     Vec3 pt;
@@ -26,6 +27,7 @@ void func_006D35A0(Thing *t, s8 a, void *b) {
     update_actor_record_position_from_resolved_interaction_descriptor_candidate(t, b, 0x23, (s16)(func_001ADEF0(1) & 7));
 }
 
+/* Moves the actor's record along its route to the next point and updates its position. */
 void func_00707740(Thing *t, s8 a, void *b) {
     void *seq;
     Vec3 pt;

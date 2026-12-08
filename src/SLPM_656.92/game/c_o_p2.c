@@ -10,10 +10,10 @@ void ItemSlot_UseUp(s32 slot);
 s32 func_00586CC0(ItemSlot *it, s32 mode);
 s32 func_00586940(ItemSlot *it, void *o);
 s32 func_00586DD0(ItemSlot *it, void *o);
-s32 is_locally_controlled_actor_candidate(void *o);
+s32 is_locally_controlled_actor(void *o);
 void func_0034B330(u16 id);
 
-s8 apply_owned_resource_quantity_policy_and_classify_depletion_candidate(s32 slot, s32 mode) {
+s8 apply_owned_resource_quantity_policy(s32 slot, s32 mode) {
     s32 tf;
     s16 cnt;
     s32 r = 0;
@@ -80,7 +80,7 @@ s8 apply_owned_resource_effect_by_exact_template_mask_candidate(s32 slot, void *
                     it->unk24 = cnt - 1;
                 }
                 res = 1;
-                if (is_locally_controlled_actor_candidate(o) == 1) {
+                if (is_locally_controlled_actor(o) == 1) {
                     func_0034B330(it->unk6);
                 }
                 if (it->unk24 <= 0 && (tf & 0x40000)) {

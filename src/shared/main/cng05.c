@@ -35,32 +35,38 @@ int CngNet_MSG_Init();
 
 void CngNetMcsP2PInit(CNGP2P *p);
 
+/* Tells whether this machine hosts the session. */
 // src: MH1 0x0022E860
 s8 CngIsHost(CNGP2P *s) {
     return s->host;
 }
 
+/* Returns this machine's connection id. */
 // src: MH1 0x0022E870
 int CngGetConnectID(CNGP2P *s) {
     return s->id;
 }
 
+/* Returns a pointer to the session's join count. */
 // src: MH1 0x0022E880
 // src: MH1-SYM 0x0022E880
 u8 *CngGetSessionInfo(CNGP2P *s) {
     return (u8 *)&s->count;
 }
 
+/* Copies the host's IP address string into the session. */
 // src: MH1 0x0022E890
 void CngHostIPSet(CNGP2P *s, char *ip) {
     strcpy(s->ip, ip);
 }
 
+/* Returns the session's current time. */
 // src: MH1 0x0022E8A0
 f32 CngSessionTimeGet(CNGP2P *s) {
     return s->t1;
 }
 
+/* Sets up the receive and send messages and the peer-to-peer session of a command queue. */
 // src: MH1 0x0022E8B0
 void CngNetAQInit(CNGAQ *q) {
     q->x1CC = 0;
@@ -71,7 +77,6 @@ void CngNetAQInit(CNGAQ *q) {
 
 /* Appends a command to the receive packet buffer; 0 when it is empty or does not fit. */
 // src: mh1-xbox CngNetAQDataPut
-/* likely: CngNetAQDataPut (high; mh1-xbox's code) */
 int copy_packet_into_fixed_slot_send_queue(CNGAQ *q, AQPKT *pkt) {
     AQPKT *slot = (AQPKT *)q->rcur;
     u8 *dst = (u8 *)slot + 0xC;
@@ -125,7 +130,6 @@ int copy_packet_into_fixed_slot_send_queue(CNGAQ *q, AQPKT *pkt) {
 /* Builds the packet to send from the buffered commands: all of them when they fit, else the most urgent first;
    urgent ones that do not fit stay for next time. */
 // src: mh1-xbox CngNetAQPacketMake
-/* likely: CngNetAQPacketMake (high; mh1-xbox's code) */
 int CngNetAQPacketMake(CNGAQ *q) {
     int pri;
     int moved = 0;
@@ -200,7 +204,6 @@ int CngNetAQPacketMake(CNGAQ *q) {
 
 /* Seconds since the first call, from the hardware timer 1 (started on the first call, counting H-blanks / 16). */
 // src: mh1-xbox CngNetTimeGet
-/* likely: CngNetTimeGet (high; mh1-xbox's, with its timer constants) */
 f32 func_001CC130(void) {
     s32 now;
     s32 d;

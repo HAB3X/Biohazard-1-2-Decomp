@@ -18,6 +18,7 @@ int Ave_SifCallRpcSemaSignal();
 
 #define W32(o) (*(s32 *)(SifRpcWork + (o)))
 
+/* Reads up to len bytes (at most 0x3CA at a time) from a TCP socket into buf and returns the count. */
 // src: MH1 0x002343D0
 int Ave_TcpRecv(s16 sock, void *buf, int len) {
     int r;

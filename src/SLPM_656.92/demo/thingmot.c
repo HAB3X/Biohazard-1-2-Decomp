@@ -2,6 +2,7 @@
 #include "common.h"
 #include "thing.h"
 
+/* Puts the actor in action 13, substate 0. */
 void func_00552BF0(Thing *t) {
     t->act[0] = 0xD;
     t->act[1] = 0;

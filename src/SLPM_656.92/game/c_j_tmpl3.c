@@ -93,8 +93,8 @@ void func_00584F80(Thing *t) {
 
 void func_005E8CB0(Thing *t) {
     FIELD(t, s16, 0x546) = 5;
-    FIELD(t, u8, 0xBBD) = 1;
-    FIELD(t, u8, 0x32) = 0xFF;
+    t->unkBA5 = 1;
+    t->unk32 = 0xFF;
     FIELD(t, u32, 0xCB0) |= 0x209;
     switch (t->act[2]) {
     case 0:

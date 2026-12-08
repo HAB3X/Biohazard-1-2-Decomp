@@ -65,8 +65,7 @@ s32 Net_ClearHostCache(void) {
 /* Resolves name to an address, a step a call: a dotted address or one of the last eight looked up at once, else a
    DNS query. *state and *timer are the caller's; 1 with *addr set, 0 while waiting, -1 on failure. */
 // src: mh1-xbox InetDnsGetIPAddress
-/* likely: InetDnsGetIPAddress (high; mh1-xbox's code, our cache) */
-s32 func_001CD0D0(s8 *state, s16 *timer, u32 *addr, char *name) {
+s32 resolve_host_name_step(s8 *state, s16 *timer, u32 *addr, char *name) {
     s32 ip;
     s32 i;
     HostEntry *e;
@@ -124,6 +123,7 @@ s32 func_001CD0D0(s8 *state, s16 *timer, u32 *addr, char *name) {
     return 0;
 }
 
+/* Polls the Ethernet device's link events; returns 0 for other device types. */
 s32 NetDev_CheckLink(void) {
     s32 event[1];
     s32 status[1];

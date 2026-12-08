@@ -122,7 +122,7 @@ void func_006705B0(Thing *t) {
 
 /* Like the motion 0 version but starting with motion 1; it ends by routing the actor to its category's control
    handler. */
-void hide_motion_one_until_triggered_delay_then_timed_motion_eight_and_authority_route(Thing *t) {
+void hide_motion_one_until_triggered_delay(Thing *t) {
     s16 secs;
     u8 set;
 
@@ -166,7 +166,7 @@ void hide_motion_one_until_triggered_delay_then_timed_motion_eight_and_authority
 
 /* Hides the actor until its record row is set and the row's seconds pass, then plays motion 0xA for four cycles and
    enters state 4/0xC. */
-void hide_until_roster_trigger_delay_then_play_four_motion_a_cycles(Thing *t) {
+void hide_until_roster_trigger_delay(Thing *t) {
     s16 secs;
     u8 set;
 
@@ -206,7 +206,7 @@ void hide_until_roster_trigger_delay_then_play_four_motion_a_cycles(Thing *t) {
 
 /* Keeps the actor hidden until its record row is set and the row's seconds pass, then shows it and routes to the
    initial authority bank. */
-void force_hidden_actor_until_triggered_delay_then_reenable_and_authority_reset(Thing *t) {
+void force_hidden_actor_until_triggered_delay(Thing *t) {
     s16 secs;
     u8 set;
 
@@ -237,7 +237,7 @@ void force_hidden_actor_until_triggered_delay_then_reenable_and_authority_reset(
 
 /* Hides the actor until its record row is set and the row's seconds pass, then plays motion 0x36 and motion 0x68
    and enters state 4/0xC. */
-void hide_for_triggered_delay_then_motion_36_and_68_to_state_four_c(Thing *t) {
+void hide_for_triggered_delay_then_motion_36(Thing *t) {
     s16 secs;
     u8 set;
 
@@ -283,7 +283,7 @@ void hide_for_triggered_delay_then_motion_36_and_68_to_state_four_c(Thing *t) {
 /* Hidden-actor wait with motion 0 (act[2] 0 to 3): hides the actor until its record row is set, waits the row's
    seconds, shows it playing motion 8 for byte +0xBB1 times 10 frames, then saves the state and routes to the
    initial authority bank. */
-void hide_motion_zero_until_trigger_delay_then_timed_motion_eight_and_initial_authority(Thing *t) {
+void hide_motion_zero_until_trigger_delay(Thing *t) {
     s16 secs;
     u8 set;
 

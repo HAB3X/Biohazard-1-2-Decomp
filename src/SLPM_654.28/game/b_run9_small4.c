@@ -21,7 +21,7 @@ typedef struct {
 } Row60S;
 extern Row60S D_0071A04C[];
 void Player_CountHit(DrawObjFull *o);
-void set_flag28_only_for_scenario23_and_room20_candidate(s32 on);
+void set_flag28_only_for_scenario23(s32 on);
 extern Thing *D_0023BF28;
 extern void (*D_006E0570[])(Thing *t);
 s32 Thing_IsPlayerHidden(Thing *t, s8 kind);
@@ -47,7 +47,7 @@ void func_006578A0(Thing *t) {
         FIELD(t, DrawObjFull *, 0x11C) = D_0023BF24;
         func_00659BF0(t);
         t->act[2] = 1;
-        for (D_0023BF30 = 0; D_0023BF30 < FIELD(t->anims, u8, 1); D_0023BF30++) {
+        for (D_0023BF30 = 0; D_0023BF30 < t->anims->per; D_0023BF30++) {
             FIELD((u8 *)t + (D_0023BF30 << 5), u8, 0x1FF) = 0;
         }
         if (FIELD(t, u8, 0xD1A) == 1) {
@@ -85,12 +85,12 @@ void func_00657CD0(Thing *t) {
     case 0:
         func_00659BF0(t);
         Player_CountHit(D_0023BF24);
-        set_flag28_only_for_scenario23_and_room20_candidate(1);
+        set_flag28_only_for_scenario23(1);
         t->act[2] = 1;
         t->unkC39 = 0;
         t->hp = -1;
         D_0071A04C[t->set].v = -1;
-        for (D_0023BF30 = 0; D_0023BF30 < FIELD(t->anims, u8, 1); D_0023BF30++) {
+        for (D_0023BF30 = 0; D_0023BF30 < t->anims->per; D_0023BF30++) {
             FIELD((u8 *)t + (D_0023BF30 << 5), u8, 0x1FF) = 0;
         }
         func_00658760(t, 0x13, 0, 0.0f, 7.0f);

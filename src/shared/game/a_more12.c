@@ -16,14 +16,14 @@ s32 test_selected_resource_template_flag_one_is_absent_candidate(DrawObjFull *o,
 void DemoCameraRequest(s32 id, s32 bank);
 extern u8 D_003065C2[];
 void clear_session_byte_3243CD(void);
-void clear_float_overlay_state_and_status_candidate(void);
-void cancel_profile_fade_and_clear_fullscreen_fade_candidate(void);
-void initialize_cutscene_keyed_fullscreen_color_and_clear_track_pointer_candidate(s32 a);
-void start_letterbox_alpha_ramp_with_selected_direction_candidate(s32 a, s32 b);
+void clear_float_overlay_state_and_status(void);
+void cancel_profile_fade_clear_fullscreen(void);
+void init_cutscene_fullscreen_color(s32 a);
+void start_letterbox_alpha_ramp(s32 a, s32 b);
 void func_005CD880(void);
 void load_two_item_message_tables_then_scenario_map_at_aligned_buffer_tail_candidate(void);
-void release_scene_caches_and_auxiliary_services_variant_candidate(void);
-void replace_slot_four_with_external5ba1f0_then_request_modes_three_eight_candidate(void);
+void release_scene_caches_variant(void);
+void replace_slot4_5BA1F0_request_modes(void);
 void clr_shell_work(void);
 void clr_item_work(void);
 extern DrawObjFull D_00476DD0[];
@@ -59,7 +59,7 @@ void animate_follow_variant_six_scalar_y_scale_and_two_looped_parameter_curves(O
 void animate_follow_variant_seven_scalar_y_scale_and_shorter_first_curve_loop(Obj250L *p, f32 *v);
 s32 func_00620530(Obj250L *p);
 s32 Char_TakeMotionChange(DrawObjFull *o);
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+s32 is_locally_controlled_actor(DrawObjFull *o);
 void toggle_camera_override_mode_one_to_zero_other_modes_to_three_candidate(void);
 void choose_actor_gauge_flag(DrawObjFull *o);
 s32 actor_action_three_default_zero_stub(DrawObjFull *o);
@@ -105,17 +105,17 @@ s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused
 s32 load_current_scenario_member_by_name(const char *name, void *buf);
 s32 func_005C08C0(u8 *p);
 s32 rescache_lookup_current(s32 id);
-void set_rgb_palette_entry_and_publish_opaque_color(s32 i);
-void initialize_render_state_if_flag_clear_candidate(void);
+void set_palette_entry_opaque(s32 i);
+void initialize_render_state_if_flag_clear(void);
 void flSetRenderState(int state, u32 value);
-void tail_alias_texture_palette_residency_list_admission_candidate(s32 n, u32 *tex);
-void publish_combined_render_mode_from_two_lookup_tables(s32 a, s32 b);
-void emit_textured_sprite_from_signed_halfword_descriptor_candidate(void *d);
+void admit_texture_palette_residency(s32 n, u32 *tex);
+void publish_combined_render_mode(s32 a, s32 b);
+void emit_textured_sprite_from_desc(void *d);
 s32 get_session_mode_byte(void);
-void set_active_font_line_and_glyph_advance_size_candidate(s32 a);
-s32 set_active_font_palette_index_word_candidate(s32 a);
-void set_active_font_cursor_xy_candidate(s32 x, s32 y);
-void set_active_font_packed_rgba_candidate(u32 a);
+void set_font_line_and_advance_size(s32 a);
+s32 set_active_font_palette_index_word(s32 a);
+void set_active_font_cursor_xy(s32 x, s32 y);
+void set_active_font_packed_rgba(u32 a);
 void func_1B43C0(char *s);
 void func_3404F0(f32 *out, f32 *a, f32 *b);
 void Char_StartMotion(DrawObjFull *o, s32 id, f32 a, f32 b);
@@ -150,7 +150,7 @@ extern u8 D_006D9540[][12];
 extern u32 D_006D9524[];
 void func_005D1B20(void *s, s32 n, u32 color, s32 opaque);
 void draw_ui_background_then_fixed_border_candidate(void);
-void set_active_font_draw_order_word78_candidate(s32 a);
+void set_active_font_draw_order_word78(s32 a);
 
 typedef struct {
     u32 flags;
@@ -237,10 +237,10 @@ extern u8 D_0048D994[];
 extern u8 D_0048CD04[];
 extern u8 D_0048C074[];
 void release_npc_models_and_reload_range(s32 a);
-void release_asset_key_range_from_pair_table_candidate(s32 a);
-void release_model_and_conditionally_release_node_ownership_candidate(void *m);
+void release_asset_key_range_from_pair_table(s32 a);
+void release_model_and_node_ownership(void *m);
 void flReleaseMotionSetHandle(u16 h);
-void release_all_character_motion_families_and_deactivate_stores_candidate(void);
+void release_all_char_motion_families(void);
 void zero_init_block_0x640(void *p);
 void func_00651040(void);
 void func_00687E90(void);
@@ -253,7 +253,7 @@ void func_006200C0(void);
 void func_00543580(void);
 void clear_four_large_callback_records(void);
 void clear_contact_registry_and_auxiliary_collision_boundary_candidate(void);
-void trim_inactive_model_part_arena_tail_after_highest_marked_span(void);
+void trim_model_part_arena_tail(void);
 void flCompact(void);
 extern u32 D_0048AC18[];
 extern u8 D_47B150[];
@@ -294,7 +294,7 @@ s32 check_inventory_content_198_and_remove_inactive_first_match(DrawObjFull *o);
 extern u8 D_0071A05E[];
 extern u8 D_0071A071[];
 extern u8 D_0023BF7C;
-s32 get_first_room_owner_with_local_room_fallback_candidate(u16 slot);
+s32 get_first_room_owner(u16 slot);
 void save_previous_primary_secondary_and_reset_actor_state_then_seed_timers_candidate(DrawObjFull *o, s32 a, s32 b);
 void select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(DrawObjFull *o, s32 id);
 void request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(DrawObjFull *o, s32 id, f32 blend);
@@ -325,8 +325,8 @@ void publish_actor_pending_interaction_code_candidate(void *o, u8 code);
 void PlayerFlag_Put(s32 id, s32 on, u8 player);
 extern u32 D_006E6C70[];
 void Char_RunAction(DrawObjFull *o);
-void request_room_owner_by_session_mode_candidate(s32 id);
-void request_class_zero_actor_sound_from_identity_bank_candidate(DrawObjFull *o, s32 a);
+void request_room_owner_by_session_mode(s32 id);
+void request_class0_actor_sound(DrawObjFull *o, s32 a);
 void set_variant_f_action_state_and_initialize_counters_candidate(DrawObjFull *t, s32 a, s32 b);
 void func_00829830(DrawObjFull *o, s32 a);
 extern u8 D_0071A054[];
@@ -351,7 +351,7 @@ extern u8 D_0070AA30[];
 extern u8 D_0070AA60[];
 extern u8 D_0070AA90[];
 extern s32 D_006DA2F0[];
-void set_current_asset_registry_key_candidate(s32 base);
+void set_current_asset_registry_key(s32 base);
 void lz_decompress_halfwords(void *src, void *dst);
 void rescache_alloc_load_variantA(s32 id, void *buf);
 void func_006AB4E0(s32 a);
@@ -455,7 +455,7 @@ void func_005CF940(void) {
     s32 *slot;
     s32 i;
 
-    set_current_asset_registry_key_candidate(0x2600);
+    set_current_asset_registry_key(0x2600);
     buf = D_003065DC[0];
     end = (u8 *)((u32)buf + 0x100000);
     if (gfx_decode_image_dispatch((const char *)D_0070AA00, buf, 1, 0)) {
@@ -949,24 +949,24 @@ void func_005D2270(void) {
 
     tex = rescache_lookup_current(0x2600);
     if (tex != 0) {
-        set_rgb_palette_entry_and_publish_opaque_color(0);
-        initialize_render_state_if_flag_clear_candidate();
+        set_palette_entry_opaque(0);
+        initialize_render_state_if_flag_clear();
         flSetRenderState(0xD, 0);
         flSetRenderState(0x5F, 5);
         flSetRenderState(0x60, 0);
         flSetRenderState(0x63, 0);
         flSetRenderState(0x6C, 0);
-        tail_alias_texture_palette_residency_list_admission_candidate(1, &tex);
+        admit_texture_palette_residency(1, &tex);
         flSetRenderState(4, tex);
-        publish_combined_render_mode_from_two_lookup_tables(4, 5);
-        emit_textured_sprite_from_signed_halfword_descriptor_candidate(D_006DA330);
+        publish_combined_render_mode(4, 5);
+        emit_textured_sprite_from_desc(D_006DA330);
         if (get_session_mode_byte() == 1) {
             if (D_0048BF60.unkA6 == 0 || D_0048BF60.unkA7 == 0) {
                 if (D_008B90A3[0] == 0) {
-                    set_active_font_line_and_glyph_advance_size_candidate(0x14);
-                    set_active_font_palette_index_word_candidate(0);
-                    set_active_font_cursor_xy_candidate(0x46, 0x168);
-                    set_active_font_packed_rgba_candidate(0x80008000);
+                    set_font_line_and_advance_size(0x14);
+                    set_active_font_palette_index_word(0);
+                    set_active_font_cursor_xy(0x46, 0x168);
+                    set_active_font_packed_rgba(0x80008000);
                     func_1B43C0(D_0023AAC8);
                     func_1B43C0(D_0023AACC);
                 }
@@ -1008,18 +1008,18 @@ void func_005BC690(void) {
     s32 h;
 
     release_npc_models_and_reload_range(0);
-    release_asset_key_range_from_pair_table_candidate(0x10);
+    release_asset_key_range_from_pair_table(0x10);
     p = D_00360104[0];
     for (i = 0; i < 16; i++, p += 0x11A0) {
         if (FIELD(p, s32, 0x878) != 0) {
-            release_model_and_conditionally_release_node_ownership_candidate(p + 0x70);
+            release_model_and_node_ownership(p + 0x70);
             h = FIELD(p, u16, 0x1170);
             if (h != 0) {
                 flReleaseMotionSetHandle(h);
             }
         }
     }
-    release_all_character_motion_families_and_deactivate_stores_candidate();
+    release_all_char_motion_families();
     zero_init_block_0x640(D_0048D994);
     D_0048D990[0] = 0;
     D_0048D990[1] = 0;
@@ -1040,7 +1040,7 @@ void func_005BC690(void) {
     func_00543580();
     clear_four_large_callback_records();
     clear_contact_registry_and_auxiliary_collision_boundary_candidate();
-    trim_inactive_model_part_arena_tail_after_highest_marked_span();
+    trim_model_part_arena_tail();
     flCompact();
 }
 
@@ -1126,13 +1126,13 @@ void func_005D0370(void) {
     func_005D1B20(D_006D9688, 2, 0xFFB712FF, 0);
     func_005D1B20(D_006D96A0, 0xA, -1, 0);
     func_005D1B20(D_006D9540[FIELD(D_0023BEA4, s32, 0x1CC)], 1, -1, 1);
-    set_active_font_draw_order_word78_candidate(-2);
-    set_active_font_line_and_glyph_advance_size_candidate(0x12);
-    set_active_font_palette_index_word_candidate(0);
-    set_active_font_packed_rgba_candidate(D_006D9524[0]);
-    set_active_font_cursor_xy_candidate(D_0023AAA0[0], D_0023AAA0[1]);
+    set_active_font_draw_order_word78(-2);
+    set_font_line_and_advance_size(0x12);
+    set_active_font_palette_index_word(0);
+    set_active_font_packed_rgba(D_006D9524[0]);
+    set_active_font_cursor_xy(D_0023AAA0[0], D_0023AAA0[1]);
     func_1B43C0((char *)D_0023BEA4 + 0x320);
-    set_active_font_cursor_xy_candidate(D_0023AAA0[2], D_0023AAA0[3]);
+    set_active_font_cursor_xy(D_0023AAA0[2], D_0023AAA0[3]);
     func_1B43C0((char *)D_0023BEA4 + 0x360);
 }
 
@@ -1146,7 +1146,7 @@ void func_005D74E0(DrawObjFull *o) {
         o->visible = 0;
         break;
     case 1:
-        if (D_0048BF7D[0] == get_first_room_owner_with_local_room_fallback_candidate(o->unk1E2)) {
+        if (D_0048BF7D[0] == get_first_room_owner(o->unk1E2)) {
             if (D_0071A05E[o->unkB98 * 0x60] != 0) {
                 o->act[2]++;
                 o->unkE = (s16)D_0071A071[o->unkB98 * 0x60] * 60 / D_0023BF7C;
@@ -1489,11 +1489,11 @@ void enter_zero_health_action_four_and_publish_authority_event_zero_once_candida
             FIELD(o, u32, 0x4E8) = 0;
             FIELD(o, u32, 0x4EC) = 0;
             if (o->type == 0) {
-                request_room_owner_by_session_mode_candidate(o->kind);
+                request_room_owner_by_session_mode(o->kind);
             }
-            if (is_locally_controlled_actor_candidate(o) == 1) {
+            if (is_locally_controlled_actor(o) == 1) {
                 D_0048BF60.unkA7 = 1;
-                request_class_zero_actor_sound_from_identity_bank_candidate(o, 0);
+                request_class0_actor_sound(o, 0);
             }
             break;
         case 1:
@@ -1635,7 +1635,7 @@ s32 actor_action_five_primary_dispatch(DrawObjFull *o) {
         o->unkBA4 |= 4;
         return r;
     }
-    if (is_locally_controlled_actor_candidate(o) == 1) {
+    if (is_locally_controlled_actor(o) == 1) {
         toggle_camera_override_mode_one_to_zero_other_modes_to_three_candidate();
     }
     if (o->act[2] == 0) {
@@ -1770,7 +1770,7 @@ void actor_action_four_secondary_dispatch(DrawObjFull *o) {
     if (!(o->unkBA4 & 0x2000000)) {
         Char_DropHeldItems(o, 0);
     }
-    if (o->act[1] != 7 && o->act[1] > 0 && o->act[2] == 0 && is_locally_controlled_actor_candidate(o) == 1) {
+    if (o->act[1] != 7 && o->act[1] > 0 && o->act[2] == 0 && is_locally_controlled_actor(o) == 1) {
         func_34B7D0(0x26, 0, 0);
     }
     switch (o->act[1]) {
@@ -1827,10 +1827,10 @@ void actor_action_four_secondary_dispatch(DrawObjFull *o) {
 void func_005D2390(void) {
     switch (FIELD(D_0023AAD0, s8, 1)) {
     case 0:
-        clear_float_overlay_state_and_status_candidate();
-        cancel_profile_fade_and_clear_fullscreen_fade_candidate();
-        initialize_cutscene_keyed_fullscreen_color_and_clear_track_pointer_candidate(0);
-        start_letterbox_alpha_ramp_with_selected_direction_candidate(1, 1);
+        clear_float_overlay_state_and_status();
+        cancel_profile_fade_clear_fullscreen();
+        init_cutscene_fullscreen_color(0);
+        start_letterbox_alpha_ramp(1, 1);
         func_1CFC50();
         FIELD(D_0023AAD0, s8, 1)++;
         break;
@@ -1874,7 +1874,7 @@ void func_005D2390(void) {
         break;
     case 7:
         if (--FIELD(D_0023AAD0, s8, 2) == 0) {
-            cancel_profile_fade_and_clear_fullscreen_fade_candidate();
+            cancel_profile_fade_clear_fullscreen();
             func_005D2240();
             FIELD(D_0023AAD0, s8, 2) = 0xA;
             FIELD(D_0023AAD0, s8, 1)++;
@@ -1890,15 +1890,15 @@ void func_005D2390(void) {
 
 void teardown_scenario_services_and_choose_runtime_mode_specific_callback_install_candidate(void) {
     clear_session_byte_3243CD();
-    clear_float_overlay_state_and_status_candidate();
-    cancel_profile_fade_and_clear_fullscreen_fade_candidate();
-    initialize_cutscene_keyed_fullscreen_color_and_clear_track_pointer_candidate(0);
-    start_letterbox_alpha_ramp_with_selected_direction_candidate(1, 1);
+    clear_float_overlay_state_and_status();
+    cancel_profile_fade_clear_fullscreen();
+    init_cutscene_fullscreen_color(0);
+    start_letterbox_alpha_ramp(1, 1);
     func_005CD880();
     if (D_003065C2[0] == 1) {
         load_two_item_message_tables_then_scenario_map_at_aligned_buffer_tail_candidate();
-        release_scene_caches_and_auxiliary_services_variant_candidate();
-        replace_slot_four_with_external5ba1f0_then_request_modes_three_eight_candidate();
+        release_scene_caches_variant();
+        replace_slot4_5BA1F0_request_modes();
     } else {
         clr_shell_work();
         clr_item_work();

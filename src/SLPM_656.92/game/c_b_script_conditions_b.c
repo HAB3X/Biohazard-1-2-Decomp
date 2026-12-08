@@ -10,6 +10,8 @@ void Script_SkipFalseIf(void);
 
 s32 script_op_condition_flag_bank_4b9a80(u32 *args);
 
+/* Script condition: skips the following block unless a bit of the flag bank is set (or clear, if negated); returns
+   2 when it skips. */
 s32 script_op_condition_flag_bank_4b9a80(u32 *args) {
     u32 n = args[0];
     s32 v = args[1];

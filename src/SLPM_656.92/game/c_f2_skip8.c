@@ -28,21 +28,21 @@ void func_001AFBB0(void);
 void reset_actor_progression_modifiers_for_configured_actor_count_candidate(void);
 void func_00565A20(void);
 void func_00688BC0(void);
-void decode_nested_npc_set_file_into_at_most_sixty_four_spawn_records_candidate(void);
+void decode_npc_set_file_to_spawns(void);
 void load_scenario_emd_records_and_expand_selected_spawn_group_candidate(void);
 void load_asset_with_callback(void);
 void Script_RunRoomRoutine1(void);
-void load_single_mode_navigation_resource_and_initialize_owned_overlay_consumers_candidate(void);
+void load_single_mode_navigation_resource(void);
 void cache_ten_localized_resource_strings_in_bounded_slots_candidate(void);
-void load_scenario_message_binary_with_optional_u_variant_candidate(void);
-void load_current_scenario_rtp_file_into_shared_route_buffer_candidate(void);
-void load_scenario_enemy_placement_epp_or_write_minus_one_marker_candidate(void);
+void load_scenario_message_binary(void);
+void load_scenario_rtp_route_buffer(void);
+void load_scenario_enemy_placement_epp(void);
 void func_1D8EC0(void);
 void func_006BAD50(void);
 void func_006C9550(void);
 void func_1B9C10(s32 slot, s32 n);
-void set_rgb_palette_entry_and_publish_opaque_color(s32 n);
-void release_first_matching_asset_for_each_key_in_range_candidate(s32 key, s32 n);
+void set_palette_entry_opaque(s32 n);
+void release_assets_by_key_range(s32 key, s32 n);
 void load_costume_asset_31b0(DrawObjFull *o);
 void load_stage_asset_variant(DrawObjFull *o);
 
@@ -53,7 +53,7 @@ f32 func_003400C0(s16 a);
 f32 func_00340100(s16 a);
 void func_005AE270(f32 radius, f32 *pos, DrawObjFull *o, s32 kind);
 void dispatch_first_proxy_outside_polygon(f32 *p, DrawObjFull *o, u8 area);
-void read_shared_vblank_counter_without_advancing_game_state(void);
+void read_vblank_counter(void);
 
 void func_006BA8C0(void);
 void flCompact(void);
@@ -131,8 +131,8 @@ void func_005BA9D0(void) {
     DrawObjFull *obj;
 
     D_00306590.unk10[2] = 2;
-    read_shared_vblank_counter_without_advancing_game_state();
-    set_rgb_palette_entry_and_publish_opaque_color(0);
+    read_vblank_counter();
+    set_palette_entry_opaque(0);
     initialize_scene_stream_stage_once_using_flag43fe_candidate();
     for (obj = D_00476DD0, i = 0; i < (s32)D_0023BE14; i++, obj++) {
         obj->kind = i;
@@ -147,16 +147,16 @@ void func_005BA9D0(void) {
     reset_actor_progression_modifiers_for_configured_actor_count_candidate();
     func_00565A20();
     func_00688BC0();
-    decode_nested_npc_set_file_into_at_most_sixty_four_spawn_records_candidate();
+    decode_npc_set_file_to_spawns();
     load_scenario_emd_records_and_expand_selected_spawn_group_candidate();
     load_asset_with_callback();
     Script_RunRoomRoutine1();
-    load_single_mode_navigation_resource_and_initialize_owned_overlay_consumers_candidate();
+    load_single_mode_navigation_resource();
     cache_ten_localized_resource_strings_in_bounded_slots_candidate();
-    load_scenario_message_binary_with_optional_u_variant_candidate();
-    load_current_scenario_rtp_file_into_shared_route_buffer_candidate();
-    load_scenario_enemy_placement_epp_or_write_minus_one_marker_candidate();
-    release_first_matching_asset_for_each_key_in_range_candidate(0x2600, 2);
+    load_scenario_message_binary();
+    load_scenario_rtp_route_buffer();
+    load_scenario_enemy_placement_epp();
+    release_assets_by_key_range(0x2600, 2);
     func_1D8EC0();
     flCompact();
     func_006BA8C0();
@@ -175,7 +175,7 @@ void func_005BA9D0(void) {
         }
     }
     func_1B9C10(4, 8);
-    read_shared_vblank_counter_without_advancing_game_state();
+    read_vblank_counter();
     D_00306590.unk10[2] = 0;
     D_00306590.unk3E = 0;
 }

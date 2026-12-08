@@ -12,8 +12,9 @@ void PADDeviceDestroy(void);
 
 void ps2PADWorkClear(void);
 
-void func_001BB190(void);
+void start_system_after_save_check(void);
 
+/* Clears the pad work and shuts the pad device down. */
 // src: MH1 0x00194DF0
 void tarPADDestroy(void) {
     ps2PADWorkClear();

@@ -40,7 +40,7 @@ void Rel_SortByDistance(f32 *dist, s32 n, u8 *ids) {
     }
 }
 
-#ifdef NON_MATCHING /* first draft; File 1: 510 instructions differ (original: 711), File 2: 539 instructions differ (original: 716) */
+#ifdef NON_MATCHING /* not matching: File 1: 510 instructions differ (original: 711), File 2: 539 instructions differ (original: 716) */
 void rebuild_target_distance_bearing_admission_caches_and_sorted_lists_candidate(void) {
     f32 rows[68][68];
     f32 cols[68][68];

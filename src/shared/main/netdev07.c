@@ -23,6 +23,7 @@ typedef struct {
 extern DEVREC D_002186D0[];
 extern DEVREC D_00218740[];
 
+/* Sends a command to the device search RPC server and returns its result, or -1 on failure. */
 // src: MH1 0x00233130
 int search_sif_call_rpc(int cmd) {
     int r;
@@ -37,8 +38,7 @@ int search_sif_call_rpc(int cmd) {
 /* Fills dev from the table entry for this USB vendor and product (the Ethernet adapters, then the modems), with
    the given status; all 0xFF and -1 when neither table has it. */
 // src: mh1-xbox set_device_no
-/* likely: set_device_no (high; mh1-xbox's, searching our two tables) */
-s32 func_001CB280(DEVREC *out, s32 vendor, s32 product, s32 unused, s32 status) {
+s32 set_device_no(DEVREC *out, s32 vendor, s32 product, s32 unused, s32 status) {
     DEVREC *p;
     s32 i;
 

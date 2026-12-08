@@ -82,7 +82,7 @@ typedef struct {
     s32 group;          /* 0x00: its packet group (-1: none) */
     s32 nmats;          /* 0x04 */
     s32 mats[0x20];     /* 0x08: indices into the model's material ids */
-    s8 lit;             /* 0x88: it has a render block (func_001D5B40) */
+    s8 lit;             /* 0x88: it has a render block (write_part_render_commands) */
     s8 unk89;           /* 0x89: from the block's 0x2C, 0x30, 0x34 */
     s8 unk8A;
     s8 unk8B;

@@ -11,8 +11,9 @@ typedef struct {
     f32 v[3];
 } V3;
 extern void (*D_0073F160[])(Thing *);
-void enqueue_work_pointer_with_tags2_7_when_54a_bit4_clear_candidate(Thing *t);
+void enqueue_work_pointer_with_tags2_7(Thing *t);
 
+/* Tells whether the record's byte is one of eleven values. */
 s32 func_007140B0(u16 idx) {
     s32 r = 0;
 
@@ -34,15 +35,16 @@ s32 func_007140B0(u16 idx) {
     return r;
 }
 
+/* Runs the handler for the actor's action, flags it when it is dead or has no model, and queues it for drawing. */
 void func_006B4CA0(Thing *t) {
-    FIELD(t, u16, 0x546) = 0x13;
-    FIELD(t, u8, 0xBBD) = 1;
+    t->unk54A = 0x13;
+    t->unkBA5 = 1;
     D_0073F160[t->act[0]](t);
     if (FIELD(t, u32, 0x1A8) == 0) {
         (*(u16 *)((s32)t + 0x546)) |= 4;
-    } else if (FIELD(t, s16, 0x540) <= 0) {
+    } else if (t->hp <= 0) {
         (*(u16 *)((s32)t + 0x546)) |= 4;
     }
-    enqueue_work_pointer_with_tags2_7_when_54a_bit4_clear_candidate(t);
+    enqueue_work_pointer_with_tags2_7(t);
     *(V3 *)t->pos = *(V3 *)((u8 *)t + 0x44);
 }

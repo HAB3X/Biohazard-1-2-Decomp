@@ -20,11 +20,13 @@ s32 Char_FindItemSlot(DrawObjFull *o, u16 id);
 void route_resource_operation_state_message_candidate(u16 a, u8 b, u8 c);
 void func_00589150(DrawObjFull *o, u16 slot);
 
+/* Runs the handler for the actor's part type with code 0x1D and clears a value of the player. */
 void func_00659BF0(Thing *t) {
-    ((void (*)(Thing *, u8))D_006F74F0[FIELD(t, u8, 0x141)])(t, 0x1D);
+    ((void (*)(Thing *, u8))D_006F74F0[t->parts[77]])(t, 0x1D);
     clear_class_zero_actor_d2c_word_candidate(D_24B17C);
 }
 
+/* Runs the callback for a visible object's kind, if the kind has one. */
 void dispatch_twenty_three_active_entity_category_callbacks_candidate(Thing *t, f32 speed) {
     void (*f)(Thing *);
 
@@ -36,7 +38,8 @@ void dispatch_twenty_three_active_entity_category_callbacks_candidate(Thing *t, 
     }
 }
 
-void destroy_first_matching_inventory_content_with_class6_secondary_scan_candidate(DrawObjFull *o, u16 item) {
+/* Takes the first copy of an item out of an actor's inventory, tells the others and frees its slot. */
+void destroy_first_matching_inventory_content(DrawObjFull *o, u16 item) {
     u8 slot;
 
     if (o != NULL) {

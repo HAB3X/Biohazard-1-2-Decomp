@@ -29,7 +29,8 @@ typedef struct {
 } PatchRec;
 
 #ifdef NON_MATCHING   /* register allocation: the original keeps both blocks' addresses in saved registers */
-void func_001D9810(s32 id) {
+/* Copies the patch data for overlay id into place once the patch set is loaded. */
+void apply_overlay_patch(s32 id) {
     s32 n;
     u8 *p;
     s32 i;

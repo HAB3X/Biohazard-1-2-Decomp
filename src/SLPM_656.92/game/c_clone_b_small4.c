@@ -8,6 +8,7 @@ void select_actor_6d_motion_descriptor_with_exit_yaw_and_conditional_blend_candi
 void choose_actor_6d_peer_interaction_state_from_alignment_policy_candidate(Thing *t);
 void f2_func_006AD690(Thing *t);
 
+/* Starts motion 0 on its first phase and, once its countdown ends, picks the actor's next interaction state. */
 void f2_func_006AD690(Thing *t) {
     switch (t->act[2]) {
     case 0:

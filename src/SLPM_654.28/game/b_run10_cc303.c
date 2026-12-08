@@ -6,7 +6,7 @@
 #include "thing.h"
 
 /* An action request (kind 1) for action 0xA2 or 0xAD: 3 when the actor's byte 0x54F is not 0x16 (0x3B) or it already runs that action, else 1; 0 for every other request. */
-s32 classify_actor_action_A2_or_AD_exceptions_from_request_pair(Thing *t, u8 *req) {
+s32 classify_actor_action_A2(Thing *t, u8 *req) {
     s32 r = 1;
 
     switch (req[0]) {

@@ -83,7 +83,7 @@ extern u16 *D_00317370;
 extern W5OffTbl *D_00317374;
 extern RangeTbl *D_00317378; /* table pointer, also read by MsGetExcelDataNum */
 extern s32 D_0031737C;
-extern s8 *D_003173D0; /* DEBT(TYPE): pointer to an unknown struct; asm reads bytes +1 (func_001B3AD0) and +9 (loop test before func_001ACEA0) */
+extern s8 *D_003173D0; /* DEBT(TYPE): pointer to an unknown struct; asm reads bytes +1 (func_001B3AD0) and +9 (loop test before init_audio_streams) */
 extern s32 D_003173EC;
 extern u8 D_003173F4;
 extern u8 D_003173F7;

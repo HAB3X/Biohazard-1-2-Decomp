@@ -12,6 +12,7 @@ void func_005F0DD0(Thing *t);
 void select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(Thing *t, s32 m);
 void activate_actor_animation_track_banks(Thing *t);
 
+/* Saves the actor's action and moves it to action 1, substate 0 or 3, by whether its room owner is this player. */
 void set_actor_60f710_primary_one_secondary_three_and_reseed_candidate(Thing *t) {
     FIELD(t, u8, 0xBFC) = t->act[0];
     FIELD(t, u8, 0xBFD) = t->act[1];
@@ -29,6 +30,7 @@ void set_actor_60f710_primary_one_secondary_three_and_reseed_candidate(Thing *t)
     }
 }
 
+/* Starts motion 8, 9 or 0 by the actor's response kind. */
 void map_signed_response_kind_to_motion8_9_or_zero_and_activate(Thing *t, s8 k) {
     switch (k) {
     case 2:

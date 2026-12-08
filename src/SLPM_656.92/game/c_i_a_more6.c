@@ -40,6 +40,8 @@ void tick_actor_61c3e0_primary_one_secondary_eight_motion_completion_selection_c
 void tick_actor_61c3e0_primary_one_secondary_four_target_bearing_alignment_candidate(Thing *t);
 void tick_actor_61c3e0_primary_one_secondary_zero_idle_loop_candidate(Thing *t);
 
+/* Starts motion 1, walks the actor backwards while turning it toward its target, and moves it on when its wait
+   ends. */
 void tick_actor_60f710_secondary_eight_backstep_toward_required_target_candidate(Thing *t) {
     Thing *tgt = t->target;
 
@@ -51,7 +53,7 @@ void tick_actor_60f710_secondary_eight_backstep_toward_required_target_candidate
         activate_actor_animation_track_banks(t);
         break;
     case 1:
-        FIELD(t, u8, 0xC9E) = 1;
+        t->unkC82 = 1;
         t->pos[0] -= 5.0f * func_003400C0(t->rot[1]);
         t->pos[2] -= 5.0f * func_00340100(t->rot[1]);
         turn_actor_60f710_toward_position_by_signed_halfword_limit_candidate(t, tgt->pos, 0x600);
@@ -61,11 +63,12 @@ void tick_actor_60f710_secondary_eight_backstep_toward_required_target_candidate
     }
 }
 
+/* Starts motion 0 or 1 by the actor's mode, then chooses its next action when the animation ends. */
 void tick_actor_61c3e0_primary_one_secondary_eight_motion_completion_selection_candidate(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        switch (FIELD(t, u8, 0xBBB)) {
+        switch (t->unkBA3) {
         case 0:
             request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(t, 0, 0.0f);
             break;
@@ -89,14 +92,16 @@ void tick_actor_61c3e0_primary_one_secondary_eight_motion_completion_selection_c
     }
 }
 
+/* Starts a turning motion toward the target, turns the actor each frame and moves it on when it faces the target
+   or its wait ends. */
 void tick_actor_61c3e0_primary_one_secondary_four_target_bearing_alignment_candidate(Thing *t) {
     s16 n;
 
-    FIELD(t, u8, 0xC9E) = 1;
+    t->unkC82 = 1;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        if (FIELD(t, s16, 0xBF4) < 0) {
+        if (t->unkBD8 < 0) {
             request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(t, 0xD, 0.0f);
         } else {
             request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(t, 0xC, 0.0f);
@@ -107,10 +112,10 @@ void tick_actor_61c3e0_primary_one_secondary_four_target_bearing_alignment_candi
     case 1:
         n = t->unkE - 1;
         t->unkE = n;
-        if (n < 0 || (FIELD(t, s16, 0xBF4) < 0x800 && FIELD(t, s16, 0xBF4) > -0x800)) {
+        if (n < 0 || (t->unkBD8 < 0x800 && t->unkBD8 > -0x800)) {
             transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005FC950(t, 1, t->act[3]);
         } else {
-            t->rot[1] += S16_ClampAbs(FIELD(t, s16, 0xBF4), FIELD(t, s16, 0x9A));
+            t->rot[1] += S16_ClampAbs(t->unkBD8, FIELD(t, s16, 0x9A));
         }
         tick_actor_animation_tracks_candidate(t, 1.0f);
         break;
@@ -121,13 +126,14 @@ void tick_actor_61c3e0_primary_one_secondary_four_target_bearing_alignment_candi
     }
 }
 
+/* Plays the actor's idle motion, counts its wait at each loop and reacts when a target appears. */
 void tick_actor_61c3e0_primary_one_secondary_zero_idle_loop_candidate(Thing *t) {
     s16 n;
 
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        switch (FIELD(t, u8, 0xBBB)) {
+        switch (t->unkBA3) {
         case 0:
             request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(t, 0, 0.0f);
             break;

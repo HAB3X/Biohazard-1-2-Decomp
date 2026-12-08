@@ -9,6 +9,7 @@ extern u32 filter_mode_265[2];
 
 void flSetRenderState(int, u32);
 
+/* Sets the texture filter mode, applying it only when it changes. */
 // src: MH1 0x00161500
 void SetFilterMode(int mode) {
     if (D_00306590.filter != mode) {

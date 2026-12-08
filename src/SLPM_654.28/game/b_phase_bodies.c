@@ -19,6 +19,7 @@ extern Rec0A *D_0023AD68[2];
 
 void route_actor_authority_to_category_control_handler_or_local_default_state_candidate_00677260(Thing *t);
 
+/* Moves to the next phase, starts motion 0xB and clears a state byte. */
 void func_00665D90(Thing *t) {
     t->act[2]++;
     func_00678E60(t, 0xB, 0);
@@ -26,6 +27,7 @@ void func_00665D90(Thing *t) {
     FIELD(t, s8, 0xC37) = 0;
 }
 
+/* Moves to the next phase, starts motion 0xD and clears a state byte. */
 void func_00665F70(Thing *t) {
     t->act[2]++;
     func_00678E60(t, 0xD, 0);
@@ -33,6 +35,7 @@ void func_00665F70(Thing *t) {
     FIELD(t, s8, 0xC37) = 0;
 }
 
+/* Moves to the next phase, starts motion 4 and sets a state byte. */
 void func_006748D0(Thing *t) {
     t->act[2]++;
     func_00678E60(t, 4, 0);
@@ -40,11 +43,12 @@ void func_006748D0(Thing *t) {
     FIELD(t, s8, 0xC37) = 1;
 }
 
+/* Saves the target facing and starts motion 0x71 for a large turn or 0x6D for a small one. */
 void func_0066D150(Thing *t) {
     s16 yaw;
 
-    FIELD(t, s16, 0x10) = FIELD(t, s16, 0xBD8) + t->rot[1];
-    yaw = FIELD(t, s16, 0xBD8);
+    FIELD(t, s16, 0x10) = t->unkBD8 + t->rot[1];
+    yaw = t->unkBD8;
     if (yaw >= 0x5000 || yaw < -0x4FFF) {
         t->act[2]++;
         func_00678E60(t, 0x71, 0);
@@ -52,15 +56,16 @@ void func_0066D150(Thing *t) {
         t->act[2] += 3;
         func_00678E60(t, 0x6D, 0);
     }
-    FIELD(t, u8, 0x115) &= 0xFE;
-    FIELD(t, s32, 0xC94) &= ~0x20;
+    t->parts[33] &= 0xFE;
+    t->unkC94 &= ~0x20;
 }
 
+/* Saves the target facing and starts motion 0x71 for a large turn or 0x73 for a small one. */
 void func_0066D610(Thing *t) {
     s16 yaw;
 
-    FIELD(t, s16, 0x10) = FIELD(t, s16, 0xBD8) + t->rot[1];
-    yaw = FIELD(t, s16, 0xBD8);
+    FIELD(t, s16, 0x10) = t->unkBD8 + t->rot[1];
+    yaw = t->unkBD8;
     if (yaw >= 0x5000 || yaw < -0x4FFF) {
         t->act[2]++;
         func_00678E60(t, 0x71, 0);
@@ -68,10 +73,11 @@ void func_0066D610(Thing *t) {
         t->act[2] += 3;
         func_00678E60(t, 0x73, 0);
     }
-    FIELD(t, u8, 0x115) &= 0xFE;
-    FIELD(t, s32, 0xC94) &= ~0x20;
+    t->parts[33] &= 0xFE;
+    t->unkC94 &= ~0x20;
 }
 
+/* Loads the actor's timers from its record in the table; hands the actor on when it has no record. */
 void func_00668E60(Thing *t) {
     Rec0A *r;
     s8 slot;
@@ -89,8 +95,9 @@ void func_00668E60(Thing *t) {
     activate_actor_animation_track_banks(t);
 }
 
+/* Starts motion 0xF, then moves the actor to action 4 by its health when the animation ends. */
 void func_0069EA80(Thing *t) {
-    FIELD(t, s32, 0xC94) |= 0x201;
+    t->unkC94 |= 0x201;
     t->unk54A |= 4;
     switch (t->act[2]) {
     case 0:

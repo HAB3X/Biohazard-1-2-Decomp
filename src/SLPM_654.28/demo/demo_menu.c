@@ -3,7 +3,7 @@
 #include "syssave.h"
 #include "demopages.h"
 
-/* File 1's demo menus: text items drawn with draw_collection_layout_sprites_or_solid_rectangles. */
+/* File 1's demo menus: text items drawn with draw_collection_layout_sprites. */
 
 typedef struct {
     s16 id;             /* 0x0: the picture (font entry) */
@@ -31,26 +31,27 @@ typedef struct {
     u32 c[1];
 } Box2D;
 
-void draw_collection_layout_sprites_or_solid_rectangles(MenuText *t, MenuFont *font, s32 n, u32 color);
+void draw_collection_layout_sprites(MenuText *t, MenuFont *font, s32 n, u32 color);
 s32 rescache_lookup_current(s32 id);
-void publish_combined_render_mode_from_two_lookup_tables(s32 a, s32 b);
+void publish_combined_render_mode(s32 a, s32 b);
 void flSetRenderState(s32 cmd, u32 arg);
-void tail_alias_texture_palette_residency_list_admission_candidate(s32 n, s32 *handles);
-s32 emit_textured_sprite_from_signed_halfword_descriptor_candidate(Sprite2D *s);
+void admit_texture_palette_residency(s32 n, s32 *handles);
+s32 emit_textured_sprite_from_desc(Sprite2D *s);
 void net_flps0004(Box2D *b);
-void create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(s32 a, s32 x, s32 y, s32 b, s32 c, const char *text);
+void create_text_message_unless_suppressed(s32 a, s32 x, s32 y, s32 b, s32 c, const char *text);
 
 extern MenuFont D_0055CA80[];
 extern MenuText D_0055CE00[];     /* the menus' texts */
 extern char *D_0055FAA0[];
 
+/* Draws the collection menu's background sprites and its heading text. */
 void draw_collection_background_and_heading(void *m) {
-    draw_collection_layout_sprites_or_solid_rectangles(&D_0055CE00[1], D_0055CA80, 5, -1);
-    create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0x140, 0x2A, 1, 0x18, D_0055FAA0[0]);
+    draw_collection_layout_sprites(&D_0055CE00[1], D_0055CA80, 5, -1);
+    create_text_message_unless_suppressed(0, 0x140, 0x2A, 1, 0x18, D_0055FAA0[0]);
 }
 
 /* A menu cursor's reset: state 2, step 2, frame 0. */
-void return_collection_to_interactive_catalogue_state(u8 *c) {
+void return_collection_to_interactive(u8 *c) {
     c[1] = 2;
     c[2] = 2;
     c[3] = 0;
@@ -62,7 +63,7 @@ typedef struct {
 } MenuNum;
 
 /* value as decimal digits (strings 0x15 on), right to left from D_0055CF08's place. */
-void draw_collection_reward_points_decimal_digits(MenuNum *m) {
+void draw_collection_reward_points_decimal(MenuNum *m) {
     MenuText t = D_0055CE00[22];
     s32 v;
     s16 *x = &t.x;
@@ -73,14 +74,14 @@ void draw_collection_reward_points_decimal_digits(MenuNum *m) {
     }
     do {
         t.id = v % 10 + 0x15;
-        draw_collection_layout_sprites_or_solid_rectangles(&t, D_0055CA80, 1, -1);
+        draw_collection_layout_sprites(&t, D_0055CA80, 1, -1);
         *x -= 0x10;
         v /= 10;
     } while (v > 0);
 }
 
 /* Draws n menu items: pictures from font, or boxes, in color. */
-void draw_collection_layout_sprites_or_solid_rectangles(MenuText *t, MenuFont *font, s32 n, u32 color) {
+void draw_collection_layout_sprites(MenuText *t, MenuFont *font, s32 n, u32 color) {
     s32 tex;
     Box2D b;
     Sprite2D s;
@@ -100,10 +101,10 @@ void draw_collection_layout_sprites_or_solid_rectangles(MenuText *t, MenuFont *f
             if (tex == 0) {
                 continue;
             }
-            publish_combined_render_mode_from_two_lookup_tables(4, 5);
+            publish_combined_render_mode(4, 5);
             flSetRenderState(0x63, 0x10000);
             flSetRenderState(0x6C, 0);
-            tail_alias_texture_palette_residency_list_admission_candidate(1, &tex);
+            admit_texture_palette_residency(1, &tex);
             flSetRenderState(4, tex);
             sp->x = t->x;
             sp->y = t->y;
@@ -121,7 +122,7 @@ void draw_collection_layout_sprites_or_solid_rectangles(MenuText *t, MenuFont *f
                 sp->v0 = f->v;
                 sp->v1 = f->v + f->h - 1;
             }
-            emit_textured_sprite_from_signed_halfword_descriptor_candidate(sp);
+            emit_textured_sprite_from_desc(sp);
         } else {
             b.r[0] = t->x;
             *y0 = t->y;
@@ -134,12 +135,13 @@ void draw_collection_layout_sprites_or_solid_rectangles(MenuText *t, MenuFont *f
 }
 
 extern void *D_0023BE40;        /* the demo work */
-void stop_three_stream_channels_in_status_three_candidate(void);
-void request_bank_twelve_sound_by_event_candidate(s32 id);
+void stop_three_stream_channels(void);
+void request_bank_twelve_sound_by_event(s32 id);
 
+/* Clears the music stream pointer and stops the three stream channels. */
 void func_0054BFE0(void) {
     D_0023BE40 = NULL;
-    stop_three_stream_channels_in_status_three_candidate();
+    stop_three_stream_channels();
 }
 
 /* A menu cursor moved by up (4) or down (8) step at a time within 0..max-1; a sound when it moves. */
@@ -153,21 +155,22 @@ s32 func_0054A700(u16 keys, s32 cur, s32 max, s32 step) {
         cur += step;
     }
     if (cur != old) {
-        request_bank_twelve_sound_by_event_candidate(2);
+        request_bank_twelve_sound_by_event(2);
     }
     return cur;
 }
 
-/* A menu's per-frame step: state D_005A4420[0] 0 runs dispatch_collection_state_and_cycle_background_audio on it, 1 advances c[1]. */
+/* A menu's per-frame step: state D_005A4420[0] 0 runs dispatch_collection_state on it, 1 advances c[1]. */
 extern u8 D_005A4420[];
-void dispatch_collection_state_and_cycle_background_audio(u8 *s);
-void clear_resident_text_queue_work_only_candidate(void);
+void dispatch_collection_state(u8 *s);
+void clear_resident_text_queue_work_only(void);
 
-void run_collection_menu_task_until_completion(s8 *c) {
-    clear_resident_text_queue_work_only_candidate();
+/* Collection menu task: clears the text queue and runs the menu's current state. */
+void run_collection_menu_task(s8 *c) {
+    clear_resident_text_queue_work_only();
     switch (D_005A4420[0]) {
     case 0:
-        dispatch_collection_state_and_cycle_background_audio(D_005A4420);
+        dispatch_collection_state(D_005A4420);
         break;
     case 1:
         c[1]++;
@@ -186,13 +189,13 @@ typedef struct {
     s16 unk6;           /* 0x06: the entry picked */
     s16 wait;           /* 0x08: frames left */
     u8 unkA[0xC - 0xA];
-    s32 value;          /* 0x0C: the number shown (draw_collection_reward_points_decimal_digits) */
+    s32 value;          /* 0x0C: the number shown (draw_collection_reward_points_decimal) */
     s16 unk10;          /* 0x10: the first entry of the page shown */
     s16 unk12;          /* 0x12: frames left (stops at 0) */
     u8 unk14[4];
     s32 low;            /* 0x18: value counts down to this */
     s32 rate;           /* 0x1C */
-    s16 unk20;          /* 0x20: the pages in all the records seen (build_purchased_picture_page_counts_and_initial_selection) */
+    s16 unk20;          /* 0x20: the pages in all the records seen (build_purchased_picture_page_counts) */
     s16 unk22;          /* 0x22: the page shown, among those */
     s16 unk24;          /* 0x24: the record shown */
     s16 unk26;          /* 0x26: its page */
@@ -265,18 +268,18 @@ extern u32 D_0023A44C;
 s32 strlen(const char *s);
 extern void *D_0023BE40;        /* the demo work */
 void func_0054BFF0(MenuText *t, s32 n, u32 color);
-void set_active_font_line_and_glyph_advance_size_candidate(s32 a);
-void set_active_font_cursor_xy_candidate(s32 x, s32 y);
-void set_active_font_draw_order_word78_candidate(s32 a);
-void set_active_font_palette_index_word_candidate(s32 a);
-void set_active_font_packed_rgba_candidate(u32 color);
+void set_font_line_and_advance_size(s32 a);
+void set_active_font_cursor_xy(s32 x, s32 y);
+void set_active_font_draw_order_word78(s32 a);
+void set_active_font_palette_index_word(s32 a);
+void set_active_font_packed_rgba(u32 color);
 void func_001B43C0(char *s);
 void func_0034ABE0(void);
 void func_00549AC0(void);
-void func_001BC600(s32 install);
+void switch_file_source_hdd_or_disc(s32 install);
 void func_001BA7A0(s32 n);
-void stop_three_stream_channels_in_status_three_candidate(void);
-void request_bank_twelve_sound_by_event_candidate(s32 id);
+void stop_three_stream_channels(void);
+void request_bank_twelve_sound_by_event(s32 id);
 extern MenuPos D_0055A4A0[];        /* where each line's text goes */
 extern MenuText D_0055A4B0[];       /* the boxes (6, one lit, the rest) */
 extern MenuText D_0055A4F8[];
@@ -308,7 +311,7 @@ void func_0054BCE0(void *unused, u16 pressed) {
     switch (w->step) {
     case 0:
         func_0034ABE0();
-        stop_three_stream_channels_in_status_three_candidate();
+        stop_three_stream_channels();
         SET_->unk15C = 0;
         SET_->timer = 10;
         func_001BA7A0(10);
@@ -321,17 +324,17 @@ void func_0054BCE0(void *unused, u16 pressed) {
         break;
     case 2:
         if (pressed & 0x10) {
-            request_bank_twelve_sound_by_event_candidate(1);
-            func_001BC600(D_00306647[0]);
+            request_bank_twelve_sound_by_event(1);
+            switch_file_source_hdd_or_disc(D_00306647[0]);
             SET_->step = 3;
         } else if (pressed & 8) {
             if (D_00306647[0] == 1) {
-                request_bank_twelve_sound_by_event_candidate(2);
+                request_bank_twelve_sound_by_event(2);
                 D_00306647[0] = 0;
             }
         } else if (pressed & 4) {
             if (D_00306647[0] == 0) {
-                request_bank_twelve_sound_by_event_candidate(2);
+                request_bank_twelve_sound_by_event(2);
                 D_00306647[0] = 1;
             }
         }
@@ -356,10 +359,10 @@ void func_0054BCE0(void *unused, u16 pressed) {
         func_0054BFF0(D_0055A510, 1, -1);
     }
     func_0054BFF0(D_0055A51C, 0xA, -1);
-    set_active_font_draw_order_word78_candidate(-2);
-    set_active_font_line_and_glyph_advance_size_candidate(0x18);
-    set_active_font_palette_index_word_candidate(0);
-    set_active_font_packed_rgba_candidate(0x80808080);
+    set_active_font_draw_order_word78(-2);
+    set_font_line_and_advance_size(0x18);
+    set_active_font_palette_index_word(0);
+    set_active_font_packed_rgba(0x80808080);
     for (i = 0; i < 4; i++) {
         if (D_00306647[0] == 1 && i == 1) {
             continue;
@@ -367,11 +370,11 @@ void func_0054BCE0(void *unused, u16 pressed) {
         if (D_00306647[0] != 1 && i == 2) {
             continue;
         }
-        set_active_font_cursor_xy_candidate(D_0055A4A0[i].x, D_0055A4A0[i].y);
+        set_active_font_cursor_xy(D_0055A4A0[i].x, D_0055A4A0[i].y);
         func_001B43C0(D_0055B1E0[i]);
     }
-    set_active_font_line_and_glyph_advance_size_candidate(0x14);
-    set_active_font_cursor_xy_candidate(0x88, 0xD4);
+    set_font_line_and_advance_size(0x14);
+    set_active_font_cursor_xy(0x88, 0xD4);
     func_001B43C0(D_0055B1F0[D_00306647[0]][0]);
     func_001B43C0(D_0055B1F4[D_00306647[0]][0]);
 }
@@ -396,11 +399,11 @@ void func_00552410(void) {
             func_0054BFF0(&box, 1, D_0023A448);
         }
     }
-    set_active_font_draw_order_word78_candidate(-2);
-    set_active_font_line_and_glyph_advance_size_candidate(0x18);
-    set_active_font_palette_index_word_candidate(0);
-    set_active_font_packed_rgba_candidate(0x80808080);
-    set_active_font_cursor_xy_candidate(D_0055A5A0[0].x, D_0055A5A0[0].y);
+    set_active_font_draw_order_word78(-2);
+    set_font_line_and_advance_size(0x18);
+    set_active_font_palette_index_word(0);
+    set_active_font_packed_rgba(0x80808080);
+    set_active_font_cursor_xy(D_0055A5A0[0].x, D_0055A5A0[0].y);
     func_001B43C0(D_0055A5D0[0]);
     for (i = 1; i < 3; i++) {
         char **line;
@@ -410,36 +413,40 @@ void func_00552410(void) {
         line = &D_0055A5D0[i];
         w = strlen(*line);
         x += (0x140 - w * 12) / 2;
-        set_active_font_cursor_xy_candidate(x, y);
+        set_active_font_cursor_xy(x, y);
         func_001B43C0(*line);
     }
-    set_active_font_cursor_xy_candidate(D_0055A5A0[6].x, D_0055A5A0[6].y);
+    set_active_font_cursor_xy(D_0055A5A0[6].x, D_0055A5A0[6].y);
     func_001B43C0(D_0055A5D0[6]);
 }
 
+/* Clears the collection menu's state. */
 void clear_collection_menu_context(void) {
     memset(D_005A4420, 0, sizeof(MenuState));
 }
 
 /* Steps of the menu's state machine. */
-void begin_collection_catalogue_ten_update_delay(MenuState *m) {
+void begin_collection_catalogue_ten_update(MenuState *m) {
     m->step++;
     m->wait = 10;
 }
 
+/* Counts a wait down and moves the collection menu to its next step when it ends. */
 void finish_collection_catalogue_delay(MenuState *m) {
     if (--m->wait <= 0) {
         m->step++;
     }
 }
 
-void initialize_collection_purchase_dialogue_delay(MenuState *m) {
+/* Moves the collection menu to the next step and sets a one-frame wait. */
+void initialize_collection_purchase_dialogue(MenuState *m) {
     m->step++;
     m->wait = 1;
     m->unk35 = 0;
 }
 
-void finish_collection_purchase_delay_defaulting_no(MenuState *m) {
+/* Counts a wait down and, when it ends, moves the purchase dialogue on with "no" as the default answer. */
+void finish_collection_purchase_delay(MenuState *m) {
     if (--m->wait <= 0) {
         m->step++;
         m->sub = 0;
@@ -447,13 +454,15 @@ void finish_collection_purchase_delay_defaulting_no(MenuState *m) {
     }
 }
 
-void finish_collection_insufficient_points_notice_delay(MenuState *m) {
+/* Counts a wait down and then returns the menu to step 3 once the not-enough-points notice has been shown. */
+void finish_collection_insufficient_points(MenuState *m) {
     if (--m->wait <= 0) {
         m->step = 3;
         m->unk36 = 0;
     }
 }
 
+/* Counts a wait down and moves the purchase dialogue on to its next step. */
 void finish_collection_purchase_close_delay(MenuState *m) {
     if (--m->wait <= 0) {
         m->step++;
@@ -461,6 +470,7 @@ void finish_collection_purchase_close_delay(MenuState *m) {
     }
 }
 
+/* Counts the cursor's blink timer down to zero. */
 void tick_collection_cursor_blink_countdown(MenuState *m) {
     if (m->unk12 != 0) {
         if (--m->unk12 <= 0) {
@@ -491,7 +501,7 @@ u8 animate_collection_modal_open_or_close(MenuFade *f, s32 in) {
             f->wait = 0;
             f->alpha = 0;
             f->mode = 1;
-            request_bank_twelve_sound_by_event_candidate(6);
+            request_bank_twelve_sound_by_event(6);
             break;
         case 1:
             if (f->alpha >= 0xDF) {
@@ -523,7 +533,7 @@ u8 animate_collection_modal_open_or_close(MenuFade *f, s32 in) {
             f->wait = 3;
             f->alpha = 0xFF;
             f->mode = 0;
-            request_bank_twelve_sound_by_event_candidate(5);
+            request_bank_twelve_sound_by_event(5);
             break;
         case 1:
             if (--f->hold <= 0) {
@@ -552,7 +562,7 @@ u8 animate_collection_modal_open_or_close(MenuFade *f, s32 in) {
     return done;
 }
 
-/* Draws n menu items like draw_collection_layout_sprites_or_solid_rectangles, with the title's fonts (D_00559690, textures from the demo work's list
+/* Draws n menu items like draw_collection_layout_sprites, with the title's fonts (D_00559690, textures from the demo work's list
    at 0x18; entry 2 is left out while its 0x15C is set). */
 extern MenuFont D_00559690[];
 
@@ -582,10 +592,10 @@ void func_0054BFF0(MenuText *t, s32 n, u32 color) {
             if (tex == 0) {
                 continue;
             }
-            publish_combined_render_mode_from_two_lookup_tables(4, 5);
+            publish_combined_render_mode(4, 5);
             flSetRenderState(0x63, 0x10000);
             flSetRenderState(0x6C, 0);
-            tail_alias_texture_palette_residency_list_admission_candidate(1, &tex);
+            admit_texture_palette_residency(1, &tex);
             flSetRenderState(4, tex);
             sp->x = t->x;
             sp->y = t->y;
@@ -603,7 +613,7 @@ void func_0054BFF0(MenuText *t, s32 n, u32 color) {
                 sp->v0 = f->v;
                 sp->v1 = f->v + f->h - 1;
             }
-            emit_textured_sprite_from_signed_halfword_descriptor_candidate(sp);
+            emit_textured_sprite_from_desc(sp);
         } else {
             b.r[0] = t->x;
             *y0 = t->y;
@@ -618,11 +628,11 @@ void func_0054BFF0(MenuText *t, s32 n, u32 color) {
 extern DemoPages *D_0023BE44;
 extern MenuText D_0055A250[];
 extern char *D_0023A780;        /* the page's heading */
-void set_active_font_line_and_glyph_advance_size_candidate(s32 a);
-void set_active_font_cursor_xy_candidate(s32 x, s32 y);
-void set_active_font_draw_order_word78_candidate(s32 a);
-void set_active_font_palette_index_word_candidate(s32 a);
-void set_active_font_packed_rgba_candidate(u32 color);
+void set_font_line_and_advance_size(s32 a);
+void set_active_font_cursor_xy(s32 x, s32 y);
+void set_active_font_draw_order_word78(s32 a);
+void set_active_font_palette_index_word(s32 a);
+void set_active_font_packed_rgba(u32 color);
 void func_001B43C0(char *s);
 s32 strlen(const char *s);
 
@@ -645,7 +655,7 @@ void func_001BA7A0(s32 n);
 void func_001D6CE0(void);
 void func_001D6CD0(void);
 void flSndAllStop(void);
-void cancel_profile_fade_and_clear_fullscreen_fade_candidate(void);
+void cancel_profile_fade_clear_fullscreen(void);
 void clear_session_byte_3243CD(void);
 void func_005403B0(DemoTask *w);
 void func_0054BFE0(void);
@@ -671,7 +681,7 @@ typedef struct {
 
 extern u8 D_003065A1[];
 extern u8 D_0030665C[];
-s32 return_disabled_resident_feature_query_zero_candidate(s32 id);
+s32 disabled_feature_query_zero(s32 id);
 void func_001C0940(s32 a, s32 b);
 s32 func_001C0C20(void);
 void func_00349E20(void);
@@ -697,7 +707,7 @@ void func_00549690(DemoTask *w) {
         OPT->unk18 = w->tex[0];
         OPT->unk1C = w->tex[1];
         OPT->unk20 = w->tex[3];
-        if (return_disabled_resident_feature_query_zero_candidate(0x52) != 0) {
+        if (disabled_feature_query_zero(0x52) != 0) {
             OPT->unk168 = 6;
         } else if (D_003065A1[0] >= 2) {
             OPT->unk168 = 7;
@@ -710,7 +720,7 @@ void func_00549690(DemoTask *w) {
         break;
     case 1:
         func_00549B00(w, pressed, held);
-        if (return_disabled_resident_feature_query_zero_candidate(0x52) == 0) {
+        if (disabled_feature_query_zero(0x52) == 0) {
             if (OPT->unk15C != 0) {
                 OPT->unk17C++;
                 switch (OPT->unk180) {
@@ -775,7 +785,7 @@ void func_0054CBB0(DemoTask *w) {
     case 1:
         if (--((MenuWork *)D_0023BE40)->wait == 0) {
             func_001D6CE0();
-            request_bank_twelve_sound_by_event_candidate(0);
+            request_bank_twelve_sound_by_event(0);
             D_0023BE44 = (DemoPages *)D_003065DC[0];
             memset(D_0023BE44, 0, 0x30);
             w->sub++;
@@ -796,7 +806,7 @@ void func_0054CBB0(DemoTask *w) {
     case 4:
         if (--((MenuWork *)D_0023BE40)->wait == 0) {
             flSndAllStop();
-            cancel_profile_fade_and_clear_fullscreen_fade_candidate();
+            cancel_profile_fade_clear_fullscreen();
             func_001D6CD0();
             clear_session_byte_3243CD();
             func_005403B0(w);
@@ -830,12 +840,12 @@ void func_0054CDD0(void) {
             func_0054BFF0(t, 1, -1);
         }
     }
-    set_active_font_draw_order_word78_candidate(-2);
-    set_active_font_line_and_glyph_advance_size_candidate(0x18);
-    set_active_font_palette_index_word_candidate(0);
-    set_active_font_packed_rgba_candidate(0x80808080);
+    set_active_font_draw_order_word78(-2);
+    set_font_line_and_advance_size(0x18);
+    set_active_font_palette_index_word(0);
+    set_active_font_packed_rgba(0x80808080);
     width = strlen(D_0023A780);
-    set_active_font_cursor_xy_candidate((0x280 - width * 12) / 2, 0x32);
+    set_active_font_cursor_xy((0x280 - width * 12) / 2, 0x32);
     func_001B43C0(D_0023A780);
 }
 
@@ -848,7 +858,7 @@ extern MenuText D_0055A3D0[];
 extern f32 D_00239CC8;
 extern PagePos D_0023A450[2];
 extern char *D_0023A784;
-char **get_hdd_install_message_pointer_group_unchecked_candidate(s32 a);
+char **get_hdd_install_msg_group(s32 a);
 void func_0054D050(void);
 
 /* A page of the demo: its boxes, the bar (page 10 has none), the two prompts and the heading. */
@@ -860,10 +870,10 @@ void func_0054CEC0(void) {
     s32 width;
     char **msg;
 
-    set_active_font_draw_order_word78_candidate(-2);
-    set_active_font_line_and_glyph_advance_size_candidate(0x12);
-    set_active_font_palette_index_word_candidate(0);
-    set_active_font_packed_rgba_candidate(0x80808080);
+    set_active_font_draw_order_word78(-2);
+    set_font_line_and_advance_size(0x12);
+    set_active_font_palette_index_word(0);
+    set_active_font_packed_rgba(0x80808080);
     func_0054BFF0(D_0055A310, 0xF, -1);
     if (D_0023BE44->page != 10) {
         len = D_0023BE44->percent;
@@ -877,15 +887,15 @@ void func_0054CEC0(void) {
         bar.w = D_00239CC8 * len;
         func_0054BFF0(&bar, 1, -1);
         func_0054D050();
-        msg = get_hdd_install_message_pointer_group_unchecked_candidate(9);
-        set_active_font_cursor_xy_candidate(D_0023A450[0].x, D_0023A450[0].y);
+        msg = get_hdd_install_msg_group(9);
+        set_active_font_cursor_xy(D_0023A450[0].x, D_0023A450[0].y);
         func_001B43C0(msg[0]);
-        set_active_font_cursor_xy_candidate(D_0023A450[1].x, D_0023A450[1].y);
+        set_active_font_cursor_xy(D_0023A450[1].x, D_0023A450[1].y);
         func_001B43C0(msg[1]);
     }
-    set_active_font_line_and_glyph_advance_size_candidate(0x18);
+    set_font_line_and_advance_size(0x18);
     width = strlen(D_0023A784);
-    set_active_font_cursor_xy_candidate((0x280 - width * 12) / 2, 0x32);
+    set_active_font_cursor_xy((0x280 - width * 12) / 2, 0x32);
     func_001B43C0(D_0023A784);
 }
 
@@ -961,8 +971,8 @@ extern char D_005618B0[];
 extern char D_005618C0[];
 char *strcpy(char *to, const char *from);
 s32 sprintf(char *s, const char *f, ...);
-char *decode_indexed_event_list_text_into_shared_buffer_candidate(s32 file, s32 item);  /* an item's name */
-char *decode_indexed_special_item_text_into_shared_buffer_candidate(s32 n);                /* a description's name */
+char *decode_event_list_text(s32 file, s32 item);  /* an item's name */
+char *decode_special_item_text(s32 n);                /* a description's name */
 void func_0034D2B0(u8 n, u8 *out);
 void func_0034D3C0(u8 n, u8 *out);
 void func_0034D120(u8 n, u8 *out);
@@ -981,7 +991,7 @@ u8 func_0034D4C0(u8 n);
     for (j = (first); j < (first) + 20; j++) {                                      \
         if (FOUND(j)) {                                                             \
             line++;                                                                 \
-            sprintf(D_00563F80[line], D_005613A0, decode_indexed_special_item_text_into_shared_buffer_candidate(j));                \
+            sprintf(D_00563F80[line], D_005613A0, decode_special_item_text(j));                \
         }                                                                           \
     }
 
@@ -1035,6 +1045,7 @@ static inline s32 PlayPage(s32 file) {
     return 27;
 }
 
+/* Returns the first play-record page (calls PlayPage with 1). */
 s32 func_0054D8D0(void) {
     return PlayPage(1);
 }
@@ -1092,7 +1103,7 @@ static inline s32 ScenarioPage(s32 file) {
             line++;
             for (j = 0; j < 0x40; j++) {
                 if (D_00301D60.itemBits[i][j >> 5] & (1 << (j & 0x1F))) {
-                    sprintf(D_00563F80[line], D_005613A0, decode_indexed_event_list_text_into_shared_buffer_candidate(i, j));
+                    sprintf(D_00563F80[line], D_005613A0, decode_event_list_text(i, j));
                     line++;
                 }
             }
@@ -1102,7 +1113,8 @@ static inline s32 ScenarioPage(s32 file) {
     return line;
 }
 
-s32 format_single_play_scenario_clear_and_secret_records(void) {
+/* Returns the single-player scenario clear records page. */
+s32 format_single_play_scenario_clear(void) {
     return ScenarioPage(1);
 }
 
@@ -1132,7 +1144,8 @@ static inline s32 ItemPage(s32 file) {
     return 22;
 }
 
-s32 format_single_play_battle_and_cooperation_records(void) {
+/* Returns the single-player battle records page. */
+s32 format_single_play_battle(void) {
     return ItemPage(1);
 }
 
@@ -1194,7 +1207,7 @@ extern char D_00561790[];
 
 /* Page 4 of file 1's records: the scenarios with either set of flags, their four times and four
    amounts. */
-s32 format_single_play_special_achievement_records(void) {
+s32 format_single_play_special_achievement(void) {
     s32 line;
     s32 i;
     u32 t;
@@ -1240,7 +1253,7 @@ static inline s32 FoundPage(s32 file) {
             first = i * 20 + 160;
             for (j = first; j < first + 20; j++) {
                 if (FOUND(j)) {
-                    sprintf(D_00563F80[line], D_005613A0, decode_indexed_special_item_text_into_shared_buffer_candidate(j));
+                    sprintf(D_00563F80[line], D_005613A0, decode_special_item_text(j));
                     line++;
                 }
             }
@@ -1267,7 +1280,8 @@ static inline s32 FoundPage(s32 file) {
     return line + 1;
 }
 
-s32 format_single_play_special_item_collection_records(void) {
+/* Returns the single-player special item records page. */
+s32 format_single_play_special_item(void) {
     return FoundPage(1);
 }
 
@@ -1279,11 +1293,13 @@ s32 func_0054F660(void) {
 }
 #pragma pop
 
-s32 format_network_play_scenario_clear_and_secret_records(void) {
+/* Returns the network-play scenario clear records page. */
+s32 format_network_play_scenario_clear(void) {
     return ScenarioPage(0);
 }
 
-s32 format_network_play_battle_and_cooperation_records(void) {
+/* Returns the network-play battle records page. */
+s32 format_network_play_battle(void) {
     return ItemPage(0);
 }
 
@@ -1304,8 +1320,8 @@ extern char D_00561BF0[];
 extern char D_00561C30[];
 extern char D_00561C70[];
 
-/* Page 4 of file 0's records: as format_single_play_special_achievement_records, with each time and amount in two columns. */
-s32 format_network_play_special_records_by_mode_and_difficulty(void) {
+/* Page 4 of file 0's records: as format_single_play_special_achievement, with each time and amount in two columns. */
+s32 format_network_play_special_records(void) {
     s32 line;
     s32 i;
     u32 t;
@@ -1340,7 +1356,8 @@ s32 format_network_play_special_records_by_mode_and_difficulty(void) {
     return line + 1;
 }
 
-s32 format_network_play_special_item_collection_records(void) {
+/* Returns the network-play special item records page. */
+s32 format_network_play_special_item(void) {
     return FoundPage(0);
 }
 
@@ -1376,7 +1393,7 @@ s32 test_collection_entry_available_bit(s8 who, u16 bit);
 /* The records list's controls: up and down move the entry (a page of 16 from unk10), left and right jump
    eight, L1 and R1 change the list; 0x20 opens the record seen or the one bought (a window of its own per
    list), 0x10 leaves. */
-void handle_collection_grid_category_and_confirm_navigation(MenuState *m) {
+void handle_collection_grid_category(MenuState *m) {
     s16 to;
     s16 top;
     u16 n;
@@ -1387,7 +1404,7 @@ void handle_collection_grid_category_and_confirm_navigation(MenuState *m) {
         if (--m->unk6 < 0) {
             m->unk6 = 0;
         } else {
-            request_bank_twelve_sound_by_event_candidate(0);
+            request_bank_twelve_sound_by_event(0);
         }
         if (m->unk10 > m->unk6) {
             m->unk10 -= 8;
@@ -1396,7 +1413,7 @@ void handle_collection_grid_category_and_confirm_navigation(MenuState *m) {
         if (++m->unk6 >= D_0055B2F0[m->unk4]) {
             m->unk6 = D_0055B2F0[m->unk4] - 1;
         } else {
-            request_bank_twelve_sound_by_event_candidate(0);
+            request_bank_twelve_sound_by_event(0);
         }
         if (m->unk10 + 0x10 <= m->unk6) {
             m->unk10 += 8;
@@ -1408,10 +1425,10 @@ void handle_collection_grid_category_and_confirm_navigation(MenuState *m) {
             if (m->unk6 / 8 * 8 == 0) {
                 to = m->unk6;
             } else {
-                request_bank_twelve_sound_by_event_candidate(0);
+                request_bank_twelve_sound_by_event(0);
             }
         } else {
-            request_bank_twelve_sound_by_event_candidate(0);
+            request_bank_twelve_sound_by_event(0);
         }
         m->unk6 = to;
         if (m->unk10 > m->unk6) {
@@ -1425,17 +1442,17 @@ void handle_collection_grid_category_and_confirm_navigation(MenuState *m) {
             if (to / 8 * 8 == m->unk6 / 8 * 8) {
                 to = m->unk6;
             } else {
-                request_bank_twelve_sound_by_event_candidate(0);
+                request_bank_twelve_sound_by_event(0);
             }
         } else {
-            request_bank_twelve_sound_by_event_candidate(0);
+            request_bank_twelve_sound_by_event(0);
         }
         m->unk6 = to;
         if (m->unk10 + 0x10 <= m->unk6) {
             m->unk10 += 8;
         }
     } else if (D_003063E0[0] & 0x800) {
-        request_bank_twelve_sound_by_event_candidate(2);
+        request_bank_twelve_sound_by_event(2);
         if (--m->unk4 < 0) {
             m->unk4 = 4;
         }
@@ -1458,7 +1475,7 @@ void handle_collection_grid_category_and_confirm_navigation(MenuState *m) {
             }
         }
     } else if (D_003063E0[0] & 0x400) {
-        request_bank_twelve_sound_by_event_candidate(2);
+        request_bank_twelve_sound_by_event(2);
         if (++m->unk4 > 4) {
             m->unk4 = 0;
         }
@@ -1505,11 +1522,11 @@ void handle_collection_grid_category_and_confirm_navigation(MenuState *m) {
             m->step = 0;
             m->sub = 0;
         }
-        request_bank_twelve_sound_by_event_candidate(1);
+        request_bank_twelve_sound_by_event(1);
     } else if (D_003063E0[0] & 0x10) {
         m->unk1 = 8;
         m->step = 0;
-        request_bank_twelve_sound_by_event_candidate(7);
+        request_bank_twelve_sound_by_event(7);
     }
 }
 
@@ -1525,21 +1542,21 @@ typedef struct {
 } RecordPage;
 extern RecordPics *D_0055CA30[];
 extern RecordPage D_005A4082[];
-void play_collection_audio_descriptor_by_cue_stream_or_voice_archive_route_candidate(s32 pic);
+void play_collection_audio_descriptor(s32 pic);
 void draw_collection_sixteen_entry_grid_with_lock_and_price_state(MenuState *m);
 void build_purchased_sound_collection_rows(MenuState *m);
-void draw_collection_sound_browser_track_rows_and_controls(MenuState *m);
-void draw_collection_animated_modal_frame_rectangle(MenuFade *f, u8 k);
+void draw_collection_sound_browser_track_rows(MenuState *m);
+void draw_collection_animated_modal_frame(MenuFade *f, u8 k);
 u8 animate_collection_modal_open_or_close(MenuFade *f, s32 in);
-void request_bank_twelve_sound_by_event_candidate(s32 id);
-void start_ADXT_archive_member_and_unpause_engine_channel_candidate(s32 a, s32 b, s32 c);
-void configure_stream_channel_level_ramp_candidate(s32 a, s32 b, s32 c);
+void request_bank_twelve_sound_by_event(s32 id);
+void start_ADXT_archive_member(s32 a, s32 b, s32 c);
+void configure_stream_channel_level_ramp(s32 a, s32 b, s32 c);
 extern s32 D_003063E0[];
 extern s32 D_003063F8[];
 
 /* The record window: opens, picks a record (unk2D from unk2E) and turns its pages (D_005A4082), shows one
    (a movie or a picture) with 0x20, and closes. */
-void run_collection_purchased_soundtrack_and_voice_browser(MenuState *m) {
+void run_collection_purchased_soundtrack(MenuState *m) {
     s32 pad;
     RecordPics *r;
 
@@ -1576,7 +1593,7 @@ void run_collection_purchased_soundtrack_and_voice_browser(MenuState *m) {
             if (pad & 1) {
                 if (m->cursor > 0) {
                     m->cursor--;
-                    request_bank_twelve_sound_by_event_candidate(0);
+                    request_bank_twelve_sound_by_event(0);
                 } else {
                     m->cursor = 0;
                 }
@@ -1588,7 +1605,7 @@ void run_collection_purchased_soundtrack_and_voice_browser(MenuState *m) {
             } else if (pad & 2) {
                 if (m->cursor < m->lines - 1) {
                     m->cursor++;
-                    request_bank_twelve_sound_by_event_candidate(0);
+                    request_bank_twelve_sound_by_event(0);
                 } else {
                     m->cursor = m->lines - 1;
                 }
@@ -1599,30 +1616,30 @@ void run_collection_purchased_soundtrack_and_voice_browser(MenuState *m) {
             r = D_0055CA30[(s16)D_005A4080[m->cursor].id];
             pad = D_003063E0[0] | D_003063F8[0];
             if (pad & 4) {
-                request_bank_twelve_sound_by_event_candidate(2);
+                request_bank_twelve_sound_by_event(2);
                 if (--D_005A4082[m->cursor].page < 0) {
                     D_005A4082[m->cursor].page = r->pages - 1;
                 }
             } else if (pad & 8) {
-                request_bank_twelve_sound_by_event_candidate(2);
+                request_bank_twelve_sound_by_event(2);
                 if (++D_005A4082[m->cursor].page >= r->pages) {
                     D_005A4082[m->cursor].page = 0;
                 }
             }
             if (D_003063E0[0] & 0x20) {
-                request_bank_twelve_sound_by_event_candidate(1);
+                request_bank_twelve_sound_by_event(1);
                 m->unk30[4] = 1;
                 r = D_0055CA30[(s16)D_005A4080[m->cursor].id];
                 if (r->moves == 0) {
                     m->sub++;
                     m->unk39 = 1;
-                    configure_stream_channel_level_ramp_candidate(0, 0, 0xA);
+                    configure_stream_channel_level_ramp(0, 0, 0xA);
                     m->wait = 0xF;
                 } else {
-                    play_collection_audio_descriptor_by_cue_stream_or_voice_archive_route_candidate(r->pic[D_005A4082[m->cursor].page]);
+                    play_collection_audio_descriptor(r->pic[D_005A4082[m->cursor].page]);
                 }
             } else if (D_003063E0[0] & 0x10) {
-                request_bank_twelve_sound_by_event_candidate(7);
+                request_bank_twelve_sound_by_event(7);
                 m->step++;
                 m->sub = 0;
                 m->wait = 5;
@@ -1631,14 +1648,14 @@ void run_collection_purchased_soundtrack_and_voice_browser(MenuState *m) {
         case 1:
             if (--m->wait <= 0) {
                 m->sub++;
-                play_collection_audio_descriptor_by_cue_stream_or_voice_archive_route_candidate(D_0055CA30[(s16)D_005A4080[m->cursor].id]->pic[D_005A4082[m->cursor].page]);
+                play_collection_audio_descriptor(D_0055CA30[(s16)D_005A4080[m->cursor].id]->pic[D_005A4082[m->cursor].page]);
             }
             break;
         case 2:
             if (D_003063E0[0] & 0x30) {
                 m->sub++;
                 m->wait = 0xF;
-                configure_stream_channel_level_ramp_candidate(0, 0, 0x14);
+                configure_stream_channel_level_ramp(0, 0, 0x14);
             }
             break;
         case 3:
@@ -1654,7 +1671,7 @@ void run_collection_purchased_soundtrack_and_voice_browser(MenuState *m) {
             m->step++;
             m->sub = 0;
             if (m->unk30[4]) {
-                play_collection_audio_descriptor_by_cue_stream_or_voice_archive_route_candidate(0);
+                play_collection_audio_descriptor(0);
             }
         }
         break;
@@ -1665,17 +1682,17 @@ void run_collection_purchased_soundtrack_and_voice_browser(MenuState *m) {
         }
         if (animate_collection_modal_open_or_close((MenuFade *)m, 1)) {
             if (m->unk30[4]) {
-                start_ADXT_archive_member_and_unpause_engine_channel_candidate(0, 0x43, 0);
+                start_ADXT_archive_member(0, 0x43, 0);
             }
-            return_collection_to_interactive_catalogue_state((u8 *)m);
+            return_collection_to_interactive((u8 *)m);
         }
         break;
     }
     draw_collection_background_and_heading(m);
     draw_collection_sixteen_entry_grid_with_lock_and_price_state(m);
-    draw_collection_reward_points_decimal_digits((MenuNum *)m);
-    draw_collection_sound_browser_track_rows_and_controls(m);
-    draw_collection_animated_modal_frame_rectangle((MenuFade *)m, 4);
+    draw_collection_reward_points_decimal((MenuNum *)m);
+    draw_collection_sound_browser_track_rows(m);
+    draw_collection_animated_modal_frame((MenuFade *)m, 4);
 }
 
 extern s16 D_0055C410[][5];     /* per record id: for bits below 0xC a bit and its byte in D_00301D60.unk4; else
@@ -1687,14 +1704,14 @@ typedef struct {
 } SaveWords;
 
 void func_001D6CD0(void);
-void cancel_profile_fade_and_clear_fullscreen_fade_candidate(void);
-void unregister_first_render_callback_and_compact(void (*fn)(void));
-void draw_admitted_queued_messages_after_priority_suppression_candidate(void);
+void cancel_profile_fade_clear_fullscreen(void);
+void unregister_render_callback(void (*fn)(void));
+void draw_queued_messages(void);
 void func_001C0940(s32 a, s32 b);
 s32 func_001C0C20(void);
 
 /* Leaving the records: marks what the records seen unlock (the second and fifth lists), then saves. */
-void apply_purchased_collection_unlocks_and_optional_save_exit(MenuState *m) {
+void apply_purchased_collection_unlocks(MenuState *m) {
     RecordEntry *list;
     u16 *bit;
     RecordEntry *e;
@@ -1752,10 +1769,10 @@ void apply_purchased_collection_unlocks_and_optional_save_exit(MenuState *m) {
             m->step = 3;
         }
         m->wait = 0xA;
-        stop_three_stream_channels_in_status_three_candidate();
+        stop_three_stream_channels();
         func_001D6CD0();
-        unregister_first_render_callback_and_compact(draw_admitted_queued_messages_after_priority_suppression_candidate);
-        cancel_profile_fade_and_clear_fullscreen_fade_candidate();
+        unregister_render_callback(draw_queued_messages);
+        cancel_profile_fade_clear_fullscreen();
         break;
     case 1:
         if (--m->wait == 0) {
@@ -1800,6 +1817,7 @@ typedef struct {
 } Box4;
 void emit_four_color_screen_rectangle_as_gouraud_triangle_strip(Box4 *b);
 
+/* Draws a coloured rectangle for each of n menu text boxes. */
 void func_00557AF0(MenuText *t, MenuFont *unused, s32 n, u32 c0, u32 c1, u32 c2, u32 c3) {
     Box4 b;
     s32 i;
@@ -1833,31 +1851,32 @@ typedef struct {
 extern MenuRect D_0055FBC0[];
 
 /* The yes/no window over the records (unk35 2: with the cursor and the question). */
-void draw_collection_return_to_main_menu_confirmation(MenuState *m) {
+void draw_collection_return(MenuState *m) {
     MenuText t;
 
     switch ((u8)m->unk35) {
     case 1:
-        draw_collection_layout_sprites_or_solid_rectangles(&D_0055CE00[116], D_0055CA80, 9, -1);
+        draw_collection_layout_sprites(&D_0055CE00[116], D_0055CA80, 9, -1);
         break;
     case 2:
-        draw_collection_layout_sprites_or_solid_rectangles(&D_0055CE00[116], D_0055CA80, 9, -1);
+        draw_collection_layout_sprites(&D_0055CE00[116], D_0055CA80, 9, -1);
         t = D_0055CE00[63];
         t.y = 0xDC;
         if (m->unk5 != 0) {
             t.x += 0x80;
         }
-        draw_collection_layout_sprites_or_solid_rectangles(&t, D_0055CA80, 1, -1);
-        create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0x80, 0xC8, 1, 0x14, D_0055FAA0[2]);
-        create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0xEE, 0xDC, 1, 0x14, D_0055FAA0[3]);
-        create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0x16E, 0xDC, 1, 0x14, D_0055FAA0[4]);
+        draw_collection_layout_sprites(&t, D_0055CA80, 1, -1);
+        create_text_message_unless_suppressed(0, 0x80, 0xC8, 1, 0x14, D_0055FAA0[2]);
+        create_text_message_unless_suppressed(0, 0xEE, 0xDC, 1, 0x14, D_0055FAA0[3]);
+        create_text_message_unless_suppressed(0, 0x16E, 0xDC, 1, 0x14, D_0055FAA0[4]);
         break;
     }
 }
 
-void draw_collection_animated_modal_frame_rectangle(MenuFade *f, u8 k);
+void draw_collection_animated_modal_frame(MenuFade *f, u8 k);
 #ifdef NON_MATCHING   /* register allocation and the width test's block order differ (the original keeps the width in a1 across both arms) */
-void draw_collection_animated_modal_frame_rectangle(MenuFade *f, u8 k) {
+/* Draws the collection screen's popup frame, growing it from a thin line to its full size as it opens. */
+void draw_collection_animated_modal_frame(MenuFade *f, u8 k) {
     MenuText t;
     u16 cw;
     u16 ch;
@@ -1888,7 +1907,7 @@ void draw_collection_animated_modal_frame_rectangle(MenuFade *f, u8 k) {
         t.id = 0;
         t.kind = 1;
         t.flip = 0;
-        draw_collection_layout_sprites_or_solid_rectangles(&t, D_0055CA80, 1, (f->alpha << 24) | 0xFFFFFF);
+        draw_collection_layout_sprites(&t, D_0055CA80, 1, (f->alpha << 24) | 0xFFFFFF);
     }
 }
 #endif
@@ -1903,12 +1922,13 @@ typedef struct {
     f32 step;           /* 0x174 */
 } MenuList;
 s32 func_0054D8D0(void);
-s32 format_single_play_battle_and_cooperation_records(void);
-s32 format_single_play_scenario_clear_and_secret_records(void);
-s32 format_single_play_special_achievement_records(void);
-s32 format_single_play_special_item_collection_records(void);
+s32 format_single_play_battle(void);
+s32 format_single_play_scenario_clear(void);
+s32 format_single_play_special_achievement(void);
+s32 format_single_play_special_item(void);
 
-void build_single_play_record_page_and_scrollbar_metrics(MenuList *l, s32 kind) {
+/* Builds the records page of a single-play category and sets its scroll bar from the number of lines. */
+void build_single_play_record_page(MenuList *l, s32 kind) {
     s32 n;
     f32 r;
 
@@ -1917,16 +1937,16 @@ void build_single_play_record_page_and_scrollbar_metrics(MenuList *l, s32 kind) 
         n = func_0054D8D0();
         break;
     case 1:
-        n = format_single_play_battle_and_cooperation_records();
+        n = format_single_play_battle();
         break;
     case 2:
-        n = format_single_play_scenario_clear_and_secret_records();
+        n = format_single_play_scenario_clear();
         break;
     case 3:
-        n = format_single_play_special_achievement_records();
+        n = format_single_play_special_achievement();
         break;
     case 4:
-        n = format_single_play_special_item_collection_records();
+        n = format_single_play_special_item();
         break;
     }
     if (n <= 13) {
@@ -1947,7 +1967,8 @@ void build_single_play_record_page_and_scrollbar_metrics(MenuList *l, s32 kind) 
 /* A list's scroll bar: n = shown - total lines (at least 1) pieces of text 103, 8 apart, from y plus pos's
    share of the free height. */
 
-void draw_collection_segmented_scrollbar_from_integer_range(void *w, s16 x, s16 y, s16 shown, s16 total, s16 pos, s16 height) {
+/* Draws the collection screen's scrollbar as a stack of segments at the scroll position. */
+void draw_collection_segmented_scrollbar(void *w, s16 x, s16 y, s16 shown, s16 total, s16 pos, s16 height) {
     MenuText t = D_0055CE00[103];
     s16 n;
     s16 i;
@@ -1962,7 +1983,7 @@ void draw_collection_segmented_scrollbar_from_integer_range(void *w, s16 x, s16 
     *ty = pos * ((f32)(height - n * 8) / total);
     *ty += y;
     for (i = 0; i < n; i++) {
-        draw_collection_layout_sprites_or_solid_rectangles(&t, D_0055CA80, 1, -1);
+        draw_collection_layout_sprites(&t, D_0055CA80, 1, -1);
         *ty += 8;
     }
 }
@@ -1994,10 +2015,10 @@ void draw_record_page_fraction(MenuState *m) {
     s16 *x;
     s16 x0;
 
-    draw_collection_layout_sprites_or_solid_rectangles(&D_0055DF90[D_0055C0A0[m->unk24].page[m->unk26].id], D_0055DCA0,
+    draw_collection_layout_sprites(&D_0055DF90[D_0055C0A0[m->unk24].page[m->unk26].id], D_0055DCA0,
                   D_0055C0A0[m->unk24].page[m->unk26].n, -1);
-    draw_collection_layout_sprites_or_solid_rectangles(&D_0055CE00[84], D_0055CA80, 2, -1);
-    draw_collection_layout_sprites_or_solid_rectangles(&D_0055CE00[86], D_0055CA80, 2, -1);
+    draw_collection_layout_sprites(&D_0055CE00[84], D_0055CA80, 2, -1);
+    draw_collection_layout_sprites(&D_0055CE00[86], D_0055CA80, 2, -1);
     t = D_0055CE00[102];
     x = &t.x;
     v = m->unk20;
@@ -2007,7 +2028,7 @@ void draw_record_page_fraction(MenuState *m) {
     }
     do {
         t.id = v % 10 + 0x15;
-        draw_collection_layout_sprites_or_solid_rectangles(&t, D_0055CA80, 1, -1);
+        draw_collection_layout_sprites(&t, D_0055CA80, 1, -1);
         *x -= 0x10;
         v /= 10;
     } while (v > 0);
@@ -2019,7 +2040,7 @@ void draw_record_page_fraction(MenuState *m) {
     }
     do {
         t.id = v % 10 + 0x15;
-        draw_collection_layout_sprites_or_solid_rectangles(&t, D_0055CA80, 1, -1);
+        draw_collection_layout_sprites(&t, D_0055CA80, 1, -1);
         *x -= 0x10;
         v /= 10;
     } while (v > 0);
@@ -2039,7 +2060,7 @@ char *strcat(char *to, const char *from);
 
 /* The record's window over the records (unk35 2: with the yes/no cursor, the question, the record's text and
    cost), and the not-enough-points message (unk36). */
-void draw_collection_purchase_yes_no_price_and_error_overlay(MenuState *m) {
+void draw_collection_purchase_yes_no_price(MenuState *m) {
     MenuText t;
     char tmp[0x100];
     char **line;
@@ -2050,25 +2071,25 @@ void draw_collection_purchase_yes_no_price_and_error_overlay(MenuState *m) {
 
     switch ((u8)m->unk35) {
     case 1:
-        draw_collection_layout_sprites_or_solid_rectangles(&D_0055CE00[48], D_0055CA80, 9, -1);
+        draw_collection_layout_sprites(&D_0055CE00[48], D_0055CA80, 9, -1);
         break;
     case 2:
-        draw_collection_layout_sprites_or_solid_rectangles(&D_0055CE00[48], D_0055CA80, 9, -1);
+        draw_collection_layout_sprites(&D_0055CE00[48], D_0055CA80, 9, -1);
         t = D_0055CE00[63];
         if (m->unk5) {
             t.x += 0x80;
         }
-        draw_collection_layout_sprites_or_solid_rectangles(&t, D_0055CA80, 1, -1);
-        create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0x80, 0xE8, 1, 0x14, D_0055FAA0[6]);
-        create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0xEE, 0xFC, 1, 0x14, D_0055FAA0[3]);
-        create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0x16E, 0xFC, 1, 0x14, D_0055FAA0[4]);
+        draw_collection_layout_sprites(&t, D_0055CA80, 1, -1);
+        create_text_message_unless_suppressed(0, 0x80, 0xE8, 1, 0x14, D_0055FAA0[6]);
+        create_text_message_unless_suppressed(0, 0xEE, 0xFC, 1, 0x14, D_0055FAA0[3]);
+        create_text_message_unless_suppressed(0, 0x16E, 0xFC, 1, 0x14, D_0055FAA0[4]);
         list = D_0055C080[m->unk4];
         for (line = D_0055F0B0[list[m->unk6].bit], y = 0xA8; *line != NULL; line++, y += 0x14) {
             strcpy(D_005A3F80, D_0055FB28[0]);
             strcat(D_005A3F80 + 4, *line);
-            create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0x78, y, 1, 0x14, D_005A3F80);
+            create_text_message_unless_suppressed(0, 0x78, y, 1, 0x14, D_005A3F80);
         }
-        create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0x1E0, 0xA8, 1, 0x14, D_0055FAA0[13]);
+        create_text_message_unless_suppressed(0, 0x1E0, 0xA8, 1, 0x14, D_0055FAA0[13]);
         cost = list[m->unk6].cost;
         x = 0x1CC;
         if (cost <= 0) {
@@ -2085,38 +2106,38 @@ void draw_collection_purchase_yes_no_price_and_error_overlay(MenuState *m) {
         strcpy(tmp, D_005A3F80);
         strcpy(D_005A3F80, D_0055FB28[0]);
         strcat(D_005A3F80, tmp);
-        create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, x, 0xA8, 0, 0x14, D_005A3F80);
+        create_text_message_unless_suppressed(0, x, 0xA8, 0, 0x14, D_005A3F80);
         break;
     }
     if (m->unk36) {
-        draw_collection_layout_sprites_or_solid_rectangles(&D_0055CE00[57], D_0055CA80, 6, -1);
-        create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0x148, 0x114, 1, 0x14, D_0055FAA0[1]);
+        draw_collection_layout_sprites(&D_0055CE00[57], D_0055CA80, 6, -1);
+        create_text_message_unless_suppressed(0, 0x148, 0x114, 1, 0x14, D_0055FAA0[1]);
     }
 }
 
 /* The record window drawn (unk35 1: without its text). */
-void draw_collection_costume_preview_and_description(MenuState *m) {
+void draw_collection_costume_preview(MenuState *m) {
     char **line;
     s16 y;
 
     switch ((u8)m->unk35) {
     case 1:
-        draw_collection_layout_sprites_or_solid_rectangles(&D_0055CE00[64], D_0055CA80, 0xB, -1);
-        draw_collection_layout_sprites_or_solid_rectangles(&D_0055CE00[129], D_0055CA80, 1, -1);
-        draw_collection_layout_sprites_or_solid_rectangles(&D_0055E400[m->unk6], D_0055E280, 1, -1);
+        draw_collection_layout_sprites(&D_0055CE00[64], D_0055CA80, 0xB, -1);
+        draw_collection_layout_sprites(&D_0055CE00[129], D_0055CA80, 1, -1);
+        draw_collection_layout_sprites(&D_0055E400[m->unk6], D_0055E280, 1, -1);
         break;
     case 2:
-        draw_collection_layout_sprites_or_solid_rectangles(&D_0055CE00[64], D_0055CA80, 0xB, -1);
-        draw_collection_layout_sprites_or_solid_rectangles(&D_0055CE00[129], D_0055CA80, 1, -1);
-        draw_collection_layout_sprites_or_solid_rectangles(&D_0055E400[m->unk6], D_0055E280, 1, -1);
+        draw_collection_layout_sprites(&D_0055CE00[64], D_0055CA80, 0xB, -1);
+        draw_collection_layout_sprites(&D_0055CE00[129], D_0055CA80, 1, -1);
+        draw_collection_layout_sprites(&D_0055E400[m->unk6], D_0055E280, 1, -1);
         for (line = D_0055F610[m->unk6], y = 0x74; *line != NULL; line++, y += 0x14) {
-            create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0x158, y, 1, 0x14, *line);
+            create_text_message_unless_suppressed(0, 0x158, y, 1, 0x14, *line);
         }
         for (line = D_0055F880[m->unk6], y = 0xEA; *line != NULL; line++, y += 0x14) {
-            create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0x158, y, 1, 0x14, *line);
+            create_text_message_unless_suppressed(0, 0x158, y, 1, 0x14, *line);
         }
         for (line = D_0055F900, y = 0x138; *line != NULL; line++, y += 0x14) {
-            create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0x158, y, 1, 0x14, *line);
+            create_text_message_unless_suppressed(0, 0x158, y, 1, 0x14, *line);
         }
         break;
     }
@@ -2126,7 +2147,7 @@ void draw_collection_costume_preview_and_description(MenuState *m) {
    four records with the number of times each was seen, and the prompts. */
 #pragma push
 #pragma opt_loop_invariants off
-void draw_collection_sound_browser_track_rows_and_controls(MenuState *m) {
+void draw_collection_sound_browser_track_rows(MenuState *m) {
     RecordLine *r;
     s16 total;
     MenuText t;
@@ -2139,10 +2160,10 @@ void draw_collection_sound_browser_track_rows_and_controls(MenuState *m) {
 
     switch ((u8)m->unk35) {
     case 1:
-        draw_collection_layout_sprites_or_solid_rectangles(&D_0055CE00[88], D_0055CA80, 0xB, -1);
+        draw_collection_layout_sprites(&D_0055CE00[88], D_0055CA80, 0xB, -1);
         break;
     case 2:
-        draw_collection_layout_sprites_or_solid_rectangles(&D_0055CE00[88], D_0055CA80, 3, -1);
+        draw_collection_layout_sprites(&D_0055CE00[88], D_0055CA80, 3, -1);
         if (m->unk39 == 0) {
             t = D_0055CE00[105];
             t.y += (s16)((m->cursor - m->first) * 24);
@@ -2151,12 +2172,12 @@ void draw_collection_sound_browser_track_rows_and_controls(MenuState *m) {
             t.y += (s16)((m->cursor - m->first) * 24);
             func_00557AF0(&t, D_0055CA80, 1, 0xFFFF0000, 0, 0xFFFF0000, 0);
         }
-        draw_collection_layout_sprites_or_solid_rectangles(&D_0055CE00[91], D_0055CA80, 8, -1);
+        draw_collection_layout_sprites(&D_0055CE00[91], D_0055CA80, 8, -1);
         total = m->lines - 4;
         if (total < 0) {
             total = 0;
         }
-        draw_collection_segmented_scrollbar_from_integer_range(m, 0x204, 0xB8, 7, total, m->first, 0x38);
+        draw_collection_segmented_scrollbar(m, 0x204, 0xB8, 7, total, m->first, 0x38);
         for (i = 0; i < 4; i++) {
             k = m->first + i;
             if (k >= m->lines) {
@@ -2164,7 +2185,7 @@ void draw_collection_sound_browser_track_rows_and_controls(MenuState *m) {
             }
             r = &D_005A4080[k];
             y = i * 24 + 0xA9;
-            create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0xAE, y, 1, 0x14, D_0055FA50[(s16)r->id]);
+            create_text_message_unless_suppressed(0, 0xAE, y, 1, 0x14, D_0055FA50[(s16)r->id]);
             n = r->unk2;
             x = 0x1AA;
             if (n < 0) {
@@ -2182,13 +2203,13 @@ void draw_collection_sound_browser_track_rows_and_controls(MenuState *m) {
             strcpy(num, D_005A3F80);
             strcpy(D_005A3F80, D_0055FB3C[0]);
             strcat(D_005A3F80, num);
-            create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, x, y, 0, 0x14, D_005A3F80);
+            create_text_message_unless_suppressed(0, x, y, 0, 0x14, D_005A3F80);
         }
-        draw_collection_layout_sprites_or_solid_rectangles(&D_0055CE00[110], D_0055CA80, 4, -1);
-        create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0x98, 0x108, 1, 0x12, D_0055FAA0[7]);
-        create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0x128, 0x108, 1, 0x12, D_0055FAA0[8]);
-        create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0xBC, 0x118, 1, 0x12, D_0055FAA0[18]);
-        create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0x154, 0x118, 1, 0x12, D_0055FAA0[10]);
+        draw_collection_layout_sprites(&D_0055CE00[110], D_0055CA80, 4, -1);
+        create_text_message_unless_suppressed(0, 0x98, 0x108, 1, 0x12, D_0055FAA0[7]);
+        create_text_message_unless_suppressed(0, 0x128, 0x108, 1, 0x12, D_0055FAA0[8]);
+        create_text_message_unless_suppressed(0, 0xBC, 0x118, 1, 0x12, D_0055FAA0[18]);
+        create_text_message_unless_suppressed(0, 0x154, 0x118, 1, 0x12, D_0055FAA0[10]);
         break;
     }
 }
@@ -2196,12 +2217,13 @@ void draw_collection_sound_browser_track_rows_and_controls(MenuState *m) {
 
 /* The same for the second set of pages. */
 s32 func_0054F660(void);
-s32 format_network_play_battle_and_cooperation_records(void);
-s32 format_network_play_scenario_clear_and_secret_records(void);
-s32 format_network_play_special_records_by_mode_and_difficulty(void);
-s32 format_network_play_special_item_collection_records(void);
+s32 format_network_play_battle(void);
+s32 format_network_play_scenario_clear(void);
+s32 format_network_play_special_records(void);
+s32 format_network_play_special_item(void);
 
-void build_network_play_record_page_and_scrollbar_metrics(MenuList *l, s32 kind) {
+/* Builds the records page of a network-play category and sets its scroll bar from the number of lines. */
+void build_network_play_record_page(MenuList *l, s32 kind) {
     s32 n;
     f32 r;
 
@@ -2210,16 +2232,16 @@ void build_network_play_record_page_and_scrollbar_metrics(MenuList *l, s32 kind)
         n = func_0054F660();
         break;
     case 1:
-        n = format_network_play_battle_and_cooperation_records();
+        n = format_network_play_battle();
         break;
     case 2:
-        n = format_network_play_scenario_clear_and_secret_records();
+        n = format_network_play_scenario_clear();
         break;
     case 3:
-        n = format_network_play_special_records_by_mode_and_difficulty();
+        n = format_network_play_special_records();
         break;
     case 4:
-        n = format_network_play_special_item_collection_records();
+        n = format_network_play_special_item();
         break;
     }
     if (n <= 13) {
@@ -2250,24 +2272,24 @@ void open_collection_purchase_modal_animation(MenuState *m) {
 }
 
 /* Fades out, then resets the cursor. */
-void close_collection_purchase_modal_and_return_to_grid(MenuState *m) {
+void close_collection_purchase_modal(MenuState *m) {
     if (m->sub == 0) {
         m->sub++;
         ((MenuFade *)m)->state = 0;
     }
     if (animate_collection_modal_open_or_close((MenuFade *)m, 1)) {
-        return_collection_to_interactive_catalogue_state((u8 *)m);
+        return_collection_to_interactive((u8 *)m);
     }
 }
 
 extern MenuText D_0055D3E8[];
 
 /* The help line: three texts and three button pictures. */
-void draw_collection_catalogue_navigation_prompts(MenuState *m) {
-    draw_collection_layout_sprites_or_solid_rectangles(D_0055D3E8, D_0055CA80, 3, -1);
-    create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0xC8, 0x1A8, 1, 0x12, D_0055FAA0[15]);
-    create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0x160, 0x1A8, 1, 0x12, D_0055FAA0[16]);
-    create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0x1B8, 0x1A8, 1, 0x12, D_0055FAA0[17]);
+void draw_collection_catalogue_navigation(MenuState *m) {
+    draw_collection_layout_sprites(D_0055D3E8, D_0055CA80, 3, -1);
+    create_text_message_unless_suppressed(0, 0xC8, 0x1A8, 1, 0x12, D_0055FAA0[15]);
+    create_text_message_unless_suppressed(0, 0x160, 0x1A8, 1, 0x12, D_0055FAA0[16]);
+    create_text_message_unless_suppressed(0, 0x1B8, 0x1A8, 1, 0x12, D_0055FAA0[17]);
 }
 
 extern void (*D_0055FB68[])(MenuState *m);
@@ -2280,7 +2302,7 @@ void draw_collection_sixteen_entry_grid_with_lock_and_price_state(MenuState *m);
 
 /* The record's page: its step, the menu's drawing, the record's text when it is bought or seen, a note
    when seen, and otherwise its cost in full width digits (up to six). */
-void update_collection_catalogue_and_draw_selected_entry_details(MenuState *m) {
+void update_collection_catalogue(MenuState *m) {
     char **line;
     RecordEntry *list;
     s16 y;
@@ -2294,18 +2316,18 @@ void update_collection_catalogue_and_draw_selected_entry_details(MenuState *m) {
     D_0055FB68[m->step](m);
     draw_collection_background_and_heading(m);
     draw_collection_sixteen_entry_grid_with_lock_and_price_state(m);
-    draw_collection_reward_points_decimal_digits((MenuNum *)m);
-    draw_collection_catalogue_navigation_prompts(m);
+    draw_collection_reward_points_decimal((MenuNum *)m);
+    draw_collection_catalogue_navigation(m);
     list = D_0055C080[m->unk4];
     line = D_0055F0B0[list[m->unk6].bit];
     if (!test_collection_entry_available_bit(list[m->unk6].who, list[m->unk6].bit) && !test_collection_entry_purchased_bit(list[m->unk6].who, list[m->unk6].bit)) {
         return;
     }
     for (y = 0x12C; *line != NULL; line++, y += 0x14) {
-        create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0x1C, y, 1, 0x14, *line);
+        create_text_message_unless_suppressed(0, 0x1C, y, 1, 0x14, *line);
     }
     if (test_collection_entry_purchased_bit(list[m->unk6].who, list[m->unk6].bit)) {
-        create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0x124, 0x168, 1, 0x14, D_0055FAB4[0]);
+        create_text_message_unless_suppressed(0, 0x124, 0x168, 1, 0x14, D_0055FAB4[0]);
     }
     cost = list[m->unk6].cost;
     for (limit = 1, i = 0; i < 6; i++) {
@@ -2324,27 +2346,27 @@ void update_collection_catalogue_and_draw_selected_entry_details(MenuState *m) {
         cost /= 10;
     } while (cost > 0);
     strcat(out, D_0055FAD8[0]);
-    create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, x, 0x12C, 1, 0x14, out);
+    create_text_message_unless_suppressed(0, x, 0x12C, 1, 0x14, out);
 }
 
-void clear_five_loaded_voice_archive_slot_bytes_candidate(void);
-void start_ADXT_archive_member_and_unpause_engine_channel_candidate(s32 a, s32 b, s32 c);
-void clear_ui_render_state_and_register_callback_candidate(void);
+void clear_voice_archive_slot_bytes(void);
+void start_ADXT_archive_member(s32 a, s32 b, s32 c);
+void clear_ui_render_state_and_register(void);
 void func_001BA7A0(s32 n);
 void func_0034AB10(void);
 void func_0034ABE0(void);
 void func_005549E0(void);
-void build_purchased_picture_page_counts_and_initial_selection(MenuState *m);
-void step_purchased_picture_pages_with_wrapping(MenuState *m, s32 up);
+void build_purchased_picture_page_counts(MenuState *m);
+void step_purchased_picture_pages(MenuState *m, s32 up);
 void draw_collection_sixteen_entry_grid_with_lock_and_price_state(MenuState *m);
-void draw_collection_purchase_yes_no_price_and_error_overlay(MenuState *m);
+void draw_collection_purchase_yes_no_price(MenuState *m);
 void draw_record_page_fraction(MenuState *m);
-void set_collection_entry_purchased_bit_for_group_or_all_three(s8 who, u16 bit);
-void draw_collection_animated_modal_frame_rectangle(MenuFade *f, u8 k);
+void set_collection_entry_purchased_bit(s8 who, u16 bit);
+void draw_collection_animated_modal_frame(MenuFade *f, u8 k);
 static s32 test_collection_entry_purchased_bit(s8 who, u16 bit);
 
 /* Runs the screen's step, and while it shows the records (screens 2-7) restarts the movie every 30 minutes. */
-void dispatch_collection_state_and_cycle_background_audio(u8 *s) {
+void dispatch_collection_state(u8 *s) {
     MenuState *m = (MenuState *)s;
 
     tick_collection_cursor_blink_countdown(m);
@@ -2370,14 +2392,14 @@ void dispatch_collection_state_and_cycle_background_audio(u8 *s) {
 }
 
 /* Screen 0: starts the records: 30 frames, the save's number, sound and movie. */
-void initialize_collection_menu_points_and_opening_delay(MenuState *m) {
+void initialize_collection_menu_points(MenuState *m) {
     m->unk1++;
     m->wait = 30;
     m->unk3A = 0;
     m->value = D_00301D60.value;
-    clear_five_loaded_voice_archive_slot_bytes_candidate();
-    start_ADXT_archive_member_and_unpause_engine_channel_candidate(0, 0x43, 0);
-    clear_ui_render_state_and_register_callback_candidate();
+    clear_voice_archive_slot_bytes();
+    start_ADXT_archive_member(0, 0x43, 0);
+    clear_ui_render_state_and_register();
     func_001BA7A0(8);
     func_0034AB10();
     m->music = 1;
@@ -2385,29 +2407,31 @@ void initialize_collection_menu_points_and_opening_delay(MenuState *m) {
 }
 
 /* Screen 1: draws while the wait runs. */
-void advance_collection_opening_delay_and_draw_catalogue(MenuState *m) {
+void advance_collection_opening_delay(MenuState *m) {
     if (--m->wait <= 0) {
         m->unk1++;
     }
     draw_collection_background_and_heading(m);
     draw_collection_sixteen_entry_grid_with_lock_and_price_state(m);
-    draw_collection_reward_points_decimal_digits((MenuNum *)m);
+    draw_collection_reward_points_decimal((MenuNum *)m);
     func_001BA7A0(8);
 }
 
-void dispatch_collection_purchase_dialogue_and_draw(MenuState *m) {
+/* Runs the purchase dialogue's current step and draws the menu: background, heading, entry grid, points and, from
+   step 2, the yes/no price box. */
+void dispatch_collection_purchase_dialogue(MenuState *m) {
     D_0055FB80[m->step](m);
     draw_collection_background_and_heading(m);
     draw_collection_sixteen_entry_grid_with_lock_and_price_state(m);
-    draw_collection_reward_points_decimal_digits((MenuNum *)m);
+    draw_collection_reward_points_decimal((MenuNum *)m);
     if (m->step >= 2) {
-        draw_collection_purchase_yes_no_price_and_error_overlay(m);
-        draw_collection_animated_modal_frame_rectangle((MenuFade *)m, 0);
+        draw_collection_purchase_yes_no_price(m);
+        draw_collection_animated_modal_frame((MenuFade *)m, 0);
     }
 }
 
 /* Counts value down to low (button 0x20 at once); then marks the record picked as seen. */
-void animate_collection_points_deduction_then_mark_purchase(MenuState *m) {
+void animate_collection_points_deduction(MenuState *m) {
     RecordEntry *e;
 
     if ((m->value -= m->rate) <= m->low || (D_003063E0[0] & 0x20)) {
@@ -2417,22 +2441,22 @@ void animate_collection_points_deduction_then_mark_purchase(MenuState *m) {
         m->value = m->low;
         /* match: the address as integers keeps the original's operand order. */
         e = (RecordEntry *)((s32)D_0055C080[m->unk4] + m->unk6 * (s32)sizeof(RecordEntry));
-        set_collection_entry_purchased_bit_for_group_or_all_three(e->who, e->bit);
+        set_collection_entry_purchased_bit(e->who, e->bit);
         m->unk3A = 1;
     }
-    request_bank_twelve_sound_by_event_candidate(3);
+    request_bank_twelve_sound_by_event(3);
 }
 
 void draw_collection_sixteen_entry_grid_with_lock_and_price_state(MenuState *m);
-void draw_collection_costume_preview_and_description(MenuState *m);
+void draw_collection_costume_preview(MenuState *m);
 u8 animate_collection_modal_open_or_close(MenuFade *f, s32 in);
 
 /* The records' buying question: left/right moves, 0x20 buys the entry when the points cover it
    (setting the count down's speed) or says they don't, 0x20 on "no" and 0x10 go back. */
-void handle_collection_purchase_yes_no_and_balance_check(MenuState *m) {
+void handle_collection_purchase_yes_no(MenuState *m) {
     if (D_003063E0[0] & 0xC) {
         m->unk5 ^= 1;
-        request_bank_twelve_sound_by_event_candidate(0);
+        request_bank_twelve_sound_by_event(0);
     }
     if (D_003063E0[0] & 0x20) {
         if (m->unk5 == 0) {
@@ -2448,24 +2472,24 @@ void handle_collection_purchase_yes_no_and_balance_check(MenuState *m) {
                 } else if (m->rate % 10 < 2) {
                     m->rate += 2;
                 }
-                request_bank_twelve_sound_by_event_candidate(1);
+                request_bank_twelve_sound_by_event(1);
             } else {
                 m->step += 2;
                 m->wait = 30;
                 m->unk36 = 1;
-                request_bank_twelve_sound_by_event_candidate(8);
+                request_bank_twelve_sound_by_event(8);
             }
         } else {
             m->step = 6;
             m->sub = 0;
             m->wait = 5;
-            request_bank_twelve_sound_by_event_candidate(7);
+            request_bank_twelve_sound_by_event(7);
         }
     } else if (D_003063E0[0] & 0x10) {
         m->step = 6;
         m->sub = 0;
         m->wait = 5;
-        request_bank_twelve_sound_by_event_candidate(7);
+        request_bank_twelve_sound_by_event(7);
     }
 }
 
@@ -2498,7 +2522,7 @@ void run_collection_costume_information_modal(MenuState *m) {
             m->step++;
             m->sub = 0;
             m->wait = 5;
-            request_bank_twelve_sound_by_event_candidate(7);
+            request_bank_twelve_sound_by_event(7);
         }
         break;
     case 4:
@@ -2513,28 +2537,28 @@ void run_collection_costume_information_modal(MenuState *m) {
             m->unk30[0] = 0;
         }
         if (animate_collection_modal_open_or_close((MenuFade *)m, 1)) {
-            return_collection_to_interactive_catalogue_state((u8 *)m);
+            return_collection_to_interactive((u8 *)m);
         }
         break;
     }
     draw_collection_background_and_heading(m);
     draw_collection_sixteen_entry_grid_with_lock_and_price_state(m);
-    draw_collection_reward_points_decimal_digits((MenuNum *)m);
-    draw_collection_costume_preview_and_description(m);
-    draw_collection_animated_modal_frame_rectangle((MenuFade *)m, 2);
+    draw_collection_reward_points_decimal((MenuNum *)m);
+    draw_collection_costume_preview(m);
+    draw_collection_animated_modal_frame((MenuFade *)m, 2);
 }
 
-void run_collection_prerecorded_movie_playback_lifecycle(MenuState *m);
+void run_collection_prerecorded_movie(MenuState *m);
 void draw_collection_sixteen_entry_grid_with_lock_and_price_state(MenuState *m);
-void build_purchased_movie_groups_and_selected_clip(MenuState *m);
+void build_purchased_movie_groups(MenuState *m);
 void draw_collection_movie_group_or_clip_list(MenuState *m);
-void draw_collection_return_to_main_menu_confirmation(MenuState *m);
-void draw_collection_animated_modal_frame_rectangle(MenuFade *f, u8 k);
+void draw_collection_return(MenuState *m);
+void draw_collection_animated_modal_frame(MenuFade *f, u8 k);
 u8 animate_collection_modal_open_or_close(MenuFade *f, s32 in);
-void request_bank_twelve_sound_by_event_candidate(s32 id);
+void request_bank_twelve_sound_by_event(s32 id);
 void func_001BA7A0(s32 n);
-void start_ADXT_archive_member_and_unpause_engine_channel_candidate(s32 a, s32 b, s32 c);
-void configure_stream_channel_level_ramp_candidate(s32 a, s32 b, s32 c);
+void start_ADXT_archive_member(s32 a, s32 b, s32 c);
+void configure_stream_channel_level_ramp(s32 a, s32 b, s32 c);
 s32 func_00549210(s32 id);
 s32 func_00549550(void);
 void func_00549640(void);
@@ -2559,7 +2583,7 @@ typedef struct {
 extern RecordGroup D_005A40C0[];
 extern char *D_0055F910[];      /* per record group: its name */
 extern char *D_0055F930[];      /* per record in a group: its name */
-void draw_collection_segmented_scrollbar_from_integer_range(void *w, s16 x, s16 y, s16 shown, s16 total, s16 pos, s16 height);
+void draw_collection_segmented_scrollbar(void *w, s16 x, s16 y, s16 shown, s16 total, s16 pos, s16 height);
 void func_00557AF0(MenuText *t, MenuFont *unused, s32 n, u32 c0, u32 c1, u32 c2, u32 c3);
 
 /* The grouped records' window (unk35 2): while picking a group (steps 3 and 10), four groups' names, the
@@ -2576,23 +2600,23 @@ void draw_collection_movie_group_or_clip_list(MenuState *m) {
 
     switch ((u8)m->unk35) {
     case 1:
-        draw_collection_layout_sprites_or_solid_rectangles(&D_0055CE00[99], D_0055CA80, 3, -1);
+        draw_collection_layout_sprites(&D_0055CE00[99], D_0055CA80, 3, -1);
         break;
     case 2:
-        draw_collection_layout_sprites_or_solid_rectangles(&D_0055CE00[99], D_0055CA80, 3, -1);
+        draw_collection_layout_sprites(&D_0055CE00[99], D_0055CA80, 3, -1);
         if (m->step == 3 || m->step == 0xA) {
             total = m->unk2C - 4;
             if (total < 0) {
                 total = 0;
             }
-            draw_collection_segmented_scrollbar_from_integer_range(m, 0x204, 0xB8, 7, total, m->unk2A, 0x38);
+            draw_collection_segmented_scrollbar(m, 0x204, 0xB8, 7, total, m->unk2A, 0x38);
             first = m->unk2A;
             for (i = 0; i < 4; i++) {
                 id = D_005A40C0[first + i].id;
                 if (id == -1) {
                     break;
                 }
-                create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0x12E, i * 24 + 0xA8, 1, 0x14, D_0055F910[(s16)id]);
+                create_text_message_unless_suppressed(0, 0x12E, i * 24 + 0xA8, 1, 0x14, D_0055F910[(s16)id]);
             }
             t = D_0055CE00[105];
             t.y += (s16)((m->unk28 - m->unk2A) * 24);
@@ -2600,22 +2624,22 @@ void draw_collection_movie_group_or_clip_list(MenuState *m) {
             t = D_0055CE00[125];
             t.y += (s16)((m->unk28 - m->unk2A) * 24);
             func_00557AF0(&t, D_0055CA80, 1, 0xFFFF0000, 0, 0xFFFF0000, 0);
-            draw_collection_layout_sprites_or_solid_rectangles(&D_0055CE00[106], D_0055CA80, 2, -1);
-            create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0x98, 0x108, 1, 0x14, D_0055FAA0[11]);
-            create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0x128, 0x108, 1, 0x14, D_0055FAA0[8]);
+            draw_collection_layout_sprites(&D_0055CE00[106], D_0055CA80, 2, -1);
+            create_text_message_unless_suppressed(0, 0x98, 0x108, 1, 0x14, D_0055FAA0[11]);
+            create_text_message_unless_suppressed(0, 0x128, 0x108, 1, 0x14, D_0055FAA0[8]);
         } else if (m->step == 8) {
             total = D_005A40C2[m->unk28].n - 4;
             if (total < 0) {
                 total = 0;
             }
-            draw_collection_segmented_scrollbar_from_integer_range(m, 0x204, 0xB8, 7, total, m->unk2B, 0x38);
+            draw_collection_segmented_scrollbar(m, 0x204, 0xB8, 7, total, m->unk2B, 0x38);
             from = m->unk2B;
             for (k = 0; k < 4; k++) {
                 n = from + k;
                 if (!(n < D_005A40C0[m->unk28].count)) {
                     break;
                 }
-                create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0x100, k * 24 + 0xA8, 1, 0x14, D_0055F930[D_005A40C0[m->unk28].line[n]]);
+                create_text_message_unless_suppressed(0, 0x100, k * 24 + 0xA8, 1, 0x14, D_0055F930[D_005A40C0[m->unk28].line[n]]);
             }
             t = D_0055CE00[105];
             t.y += (s16)((m->unk29 - m->unk2B) * 24);
@@ -2623,19 +2647,19 @@ void draw_collection_movie_group_or_clip_list(MenuState *m) {
             t = D_0055CE00[125];
             t.y += (s16)((m->unk29 - m->unk2B) * 24);
             func_00557AF0(&t, D_0055CA80, 1, 0xFFFF0000, 0, 0xFFFF0000, 0);
-            draw_collection_layout_sprites_or_solid_rectangles(&D_0055CE00[108], D_0055CA80, 4, -1);
-            create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0x98, 0x108, 1, 0x12, D_0055FAA0[7]);
-            create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0x128, 0x108, 1, 0x12, D_0055FAA0[12]);
-            create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0xE0, 0x118, 1, 0x12, D_0055FAA0[9]);
-            create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0x154, 0x118, 1, 0x12, D_0055FAA0[10]);
+            draw_collection_layout_sprites(&D_0055CE00[108], D_0055CA80, 4, -1);
+            create_text_message_unless_suppressed(0, 0x98, 0x108, 1, 0x12, D_0055FAA0[7]);
+            create_text_message_unless_suppressed(0, 0x128, 0x108, 1, 0x12, D_0055FAA0[12]);
+            create_text_message_unless_suppressed(0, 0xE0, 0x118, 1, 0x12, D_0055FAA0[9]);
+            create_text_message_unless_suppressed(0, 0x154, 0x118, 1, 0x12, D_0055FAA0[10]);
         }
         break;
     }
 }
 
 /* The records' list window: opens, picks a list (unk28, shown from unk2A), then one of its records
-   (unk29 from unk2B), plays it (run_collection_prerecorded_movie_playback_lifecycle), closes. */
-void run_collection_purchased_movie_group_and_clip_browser(MenuState *m) {
+   (unk29 from unk2B), plays it (run_collection_prerecorded_movie), closes. */
+void run_collection_purchased_movie_group(MenuState *m) {
     s32 pad;
 
     switch (m->step) {
@@ -2645,7 +2669,7 @@ void run_collection_purchased_movie_group_and_clip_browser(MenuState *m) {
         m->wait = 5;
         m->unk30[3] = 0;
         m->unk30[4] = 0;
-        build_purchased_movie_groups_and_selected_clip(m);
+        build_purchased_movie_groups(m);
         break;
     case 1:
         if (--m->wait <= 0) {
@@ -2668,7 +2692,7 @@ void run_collection_purchased_movie_group_and_clip_browser(MenuState *m) {
         if (pad & 1) {
             if (m->unk28 > 0) {
                 m->unk28--;
-                request_bank_twelve_sound_by_event_candidate(0);
+                request_bank_twelve_sound_by_event(0);
             } else {
                 m->unk28 = 0;
             }
@@ -2680,7 +2704,7 @@ void run_collection_purchased_movie_group_and_clip_browser(MenuState *m) {
         } else if (pad & 2) {
             if (m->unk28 < m->unk2C - 1) {
                 m->unk28++;
-                request_bank_twelve_sound_by_event_candidate(0);
+                request_bank_twelve_sound_by_event(0);
             } else {
                 m->unk28 = m->unk2C - 1;
             }
@@ -2692,9 +2716,9 @@ void run_collection_purchased_movie_group_and_clip_browser(MenuState *m) {
             m->step = 8;
             m->unk2B = 0;
             m->unk29 = 0;
-            request_bank_twelve_sound_by_event_candidate(1);
+            request_bank_twelve_sound_by_event(1);
         } else if (D_003063E0[0] & 0x10) {
-            request_bank_twelve_sound_by_event_candidate(7);
+            request_bank_twelve_sound_by_event(7);
             m->step = 10;
             m->sub = 0;
             m->wait = 5;
@@ -2705,7 +2729,7 @@ void run_collection_purchased_movie_group_and_clip_browser(MenuState *m) {
         if (pad & 1) {
             if (m->unk29 > 0) {
                 m->unk29--;
-                request_bank_twelve_sound_by_event_candidate(0);
+                request_bank_twelve_sound_by_event(0);
             } else {
                 m->unk29 = 0;
             }
@@ -2717,7 +2741,7 @@ void run_collection_purchased_movie_group_and_clip_browser(MenuState *m) {
         } else if (pad & 2) {
             if (m->unk29 < D_005A40C2[m->unk28].n - 1) {
                 m->unk29++;
-                request_bank_twelve_sound_by_event_candidate(0);
+                request_bank_twelve_sound_by_event(0);
             } else {
                 m->unk29 = D_005A40C2[m->unk28].n - 1;
             }
@@ -2729,15 +2753,15 @@ void run_collection_purchased_movie_group_and_clip_browser(MenuState *m) {
             m->step++;
             m->sub = 0;
             m->unk30[4] = 1;
-            request_bank_twelve_sound_by_event_candidate(1);
+            request_bank_twelve_sound_by_event(1);
         } else if (D_003063E0[0] & 0x10) {
             m->step = 3;
             m->sub = 0;
-            request_bank_twelve_sound_by_event_candidate(7);
+            request_bank_twelve_sound_by_event(7);
         }
         break;
     case 9:
-        run_collection_prerecorded_movie_playback_lifecycle(m);
+        run_collection_prerecorded_movie(m);
         break;
     case 10:
         if (--m->wait <= 0) {
@@ -2752,29 +2776,29 @@ void run_collection_purchased_movie_group_and_clip_browser(MenuState *m) {
         }
         if (animate_collection_modal_open_or_close((MenuFade *)m, 1)) {
             if (m->unk30[4] != 0) {
-                start_ADXT_archive_member_and_unpause_engine_channel_candidate(0, 0x43, 0);
+                start_ADXT_archive_member(0, 0x43, 0);
             }
-            return_collection_to_interactive_catalogue_state((u8 *)m);
+            return_collection_to_interactive((u8 *)m);
         }
         break;
     }
     if (m->step != 9) {
         draw_collection_background_and_heading(m);
         draw_collection_sixteen_entry_grid_with_lock_and_price_state(m);
-        draw_collection_reward_points_decimal_digits((MenuNum *)m);
+        draw_collection_reward_points_decimal((MenuNum *)m);
         draw_collection_movie_group_or_clip_list(m);
-        draw_collection_animated_modal_frame_rectangle((MenuFade *)m, 3);
+        draw_collection_animated_modal_frame((MenuFade *)m, 3);
     }
 }
 
 /* The records' sound and movie player: stops the menu's movie, plays record unk28/unk29's, waits
    for it (or buttons 0x10 or 0x20), then restarts the menu's movie, back at screen 8. */
-void run_collection_prerecorded_movie_playback_lifecycle(MenuState *m) {
+void run_collection_prerecorded_movie(MenuState *m) {
     s32 id = D_005A40C2[m->unk28].id[m->unk29];
 
     switch (m->sub) {
     case 0:
-        stop_three_stream_channels_in_status_three_candidate();
+        stop_three_stream_channels();
         func_0034ABE0();
         m->music = 0;
         m->frames = 0;
@@ -2862,27 +2886,27 @@ void run_collection_exit_yes_no_modal(MenuState *m) {
     case 3:
         if (D_003063E0[0] & 0xC) {
             m->unk5 ^= 1;
-            request_bank_twelve_sound_by_event_candidate(0);
+            request_bank_twelve_sound_by_event(0);
         }
         if (D_003063E0[0] & 0x20) {
             if (m->unk5 != 0) {
                 m->step++;
                 m->sub = 0;
                 m->wait = 5;
-                request_bank_twelve_sound_by_event_candidate(7);
+                request_bank_twelve_sound_by_event(7);
             } else {
                 m->step = 6;
                 m->sub = 0;
                 m->wait = 30;
-                configure_stream_channel_level_ramp_candidate(0, 0, 10);
-                request_bank_twelve_sound_by_event_candidate(1);
+                configure_stream_channel_level_ramp(0, 0, 10);
+                request_bank_twelve_sound_by_event(1);
                 func_001BA7A0(7);
             }
         } else if (D_003063E0[0] & 0x10) {
             m->step++;
             m->sub = 0;
             m->wait = 5;
-            request_bank_twelve_sound_by_event_candidate(7);
+            request_bank_twelve_sound_by_event(7);
         }
         break;
     case 4:
@@ -2897,7 +2921,7 @@ void run_collection_exit_yes_no_modal(MenuState *m) {
             m->unk30[0] = 0;
         }
         if (animate_collection_modal_open_or_close((MenuFade *)m, 1)) {
-            return_collection_to_interactive_catalogue_state((u8 *)m);
+            return_collection_to_interactive((u8 *)m);
         }
         break;
     case 6:
@@ -2911,9 +2935,9 @@ void run_collection_exit_yes_no_modal(MenuState *m) {
     }
     draw_collection_background_and_heading(m);
     draw_collection_sixteen_entry_grid_with_lock_and_price_state(m);
-    draw_collection_reward_points_decimal_digits((MenuNum *)m);
-    draw_collection_return_to_main_menu_confirmation(m);
-    draw_collection_animated_modal_frame_rectangle((MenuFade *)m, 1);
+    draw_collection_reward_points_decimal((MenuNum *)m);
+    draw_collection_return(m);
+    draw_collection_animated_modal_frame((MenuFade *)m, 1);
 }
 
 /* The records list: up (8) and down (4) move, 0x10 goes back. */
@@ -2921,18 +2945,18 @@ void run_collection_purchased_picture_viewer(MenuState *m) {
     switch (m->step) {
     case 0:
         m->step++;
-        build_purchased_picture_page_counts_and_initial_selection(m);
+        build_purchased_picture_page_counts(m);
         break;
     case 1:
         if (D_003063E0[0] & 8) {
-            request_bank_twelve_sound_by_event_candidate(4);
-            step_purchased_picture_pages_with_wrapping(m, 0);
+            request_bank_twelve_sound_by_event(4);
+            step_purchased_picture_pages(m, 0);
         } else if (D_003063E0[0] & 4) {
-            request_bank_twelve_sound_by_event_candidate(4);
-            step_purchased_picture_pages_with_wrapping(m, 1);
+            request_bank_twelve_sound_by_event(4);
+            step_purchased_picture_pages(m, 1);
         } else if (D_003063E0[0] & 0x10) {
-            request_bank_twelve_sound_by_event_candidate(7);
-            return_collection_to_interactive_catalogue_state((u8 *)m);
+            request_bank_twelve_sound_by_event(7);
+            return_collection_to_interactive((u8 *)m);
         }
         break;
     }
@@ -2940,7 +2964,7 @@ void run_collection_purchased_picture_viewer(MenuState *m) {
 }
 
 /* Marks record bit as seen by who (-1: all three). */
-void set_collection_entry_purchased_bit_for_group_or_all_three(s8 who, u16 bit) {
+void set_collection_entry_purchased_bit(s8 who, u16 bit) {
     u16 i;
 
     if (who == -1) {
@@ -2958,7 +2982,7 @@ extern RecordEntry D_0055B300[];
 
 /* Counts the pages of the records seen (unk20), and places the page shown (unk22) and record (unk24) on
    entry unk6, or on the first one seen. */
-void build_purchased_picture_page_counts_and_initial_selection(MenuState *m) {
+void build_purchased_picture_page_counts(MenuState *m) {
     u16 pages = 0;
     u16 before = 0;
     s32 here = 0;
@@ -2993,7 +3017,7 @@ void build_purchased_picture_page_counts_and_initial_selection(MenuState *m) {
 }
 
 /* Turns to the page before (up) or after, moving to the next record seen when the record's pages run out. */
-void step_purchased_picture_pages_with_wrapping(MenuState *m, s32 up) {
+void step_purchased_picture_pages(MenuState *m, s32 up) {
     RecordEntry *e;
     u16 k;
     s16 j;
@@ -3052,7 +3076,7 @@ extern RecordPlace D_0055C550[];
 
 /* Groups the unlocked entries of D_0055BA50, and places the cursor on entry unk6's line, four groups and
    four lines shown. */
-void build_purchased_movie_groups_and_selected_clip(MenuState *m) {
+void build_purchased_movie_groups(MenuState *m) {
     RecordEntry *e;
     u16 i;
     u16 k;
@@ -3158,14 +3182,14 @@ extern u8 D_0055FBAA[][2];      /* per list: the lit ones */
 extern u8 D_0055FBAB[][2];
 
 /* The list tabs: all five dim, then the picked list's two pictures lit. */
-void draw_collection_category_tabs_and_active_pair(MenuState *m) {
+void draw_collection_category_tabs(MenuState *m) {
     s8 i;
 
     for (i = 4; i >= 0; i--) {
-        draw_collection_layout_sprites_or_solid_rectangles(&D_0055CE00[D_0055FBA0[i][0]], D_0055CA80, 1, 0xFF808080);
-        draw_collection_layout_sprites_or_solid_rectangles(&D_0055CE00[D_0055FBA0[i][1]], D_0055CA80, 1, 0xFF808080);
+        draw_collection_layout_sprites(&D_0055CE00[D_0055FBA0[i][0]], D_0055CA80, 1, 0xFF808080);
+        draw_collection_layout_sprites(&D_0055CE00[D_0055FBA0[i][1]], D_0055CA80, 1, 0xFF808080);
     }
-    draw_collection_layout_sprites_or_solid_rectangles(&D_0055CE00[D_0055FBAA[m->unk4][0]], D_0055CA80, 1, -1);
-    draw_collection_layout_sprites_or_solid_rectangles(&D_0055CE00[D_0055FBAB[m->unk4][0]], D_0055CA80, 1, -1);
+    draw_collection_layout_sprites(&D_0055CE00[D_0055FBAA[m->unk4][0]], D_0055CA80, 1, -1);
+    draw_collection_layout_sprites(&D_0055CE00[D_0055FBAB[m->unk4][0]], D_0055CA80, 1, -1);
 }
 

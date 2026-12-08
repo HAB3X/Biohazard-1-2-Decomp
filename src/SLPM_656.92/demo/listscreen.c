@@ -17,20 +17,20 @@ int sprintf(char *s, const char *fmt, ...);
 s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
 void lz_decompress_halfwords(void *src, void *dst);
 void rescache_alloc_load_variantA(s32 id, void *data);
-void release_and_clear_character_motion_resource_record_candidate(void *p);
-void destroy_model_resources_nodes_and_part_array_candidate(void *p);
+void release_char_motion_record(void *p);
+void destroy_model_nodes_and_parts(void *p);
 void f2_func_001B1E30(void *p);
-void release_first_matching_asset_for_each_key_in_range_candidate(s32 id, s32 n);
+void release_assets_by_key_range(s32 id, s32 n);
 void flCompact(void);
 f32 flvecCalcDistance(const f32 *a, const f32 *b);
 void func_00549B70(s32 a, s32 b, s32 c);
-void request_bank_twelve_sound_by_event_candidate(s32 a);
+void request_bank_twelve_sound_by_event(s32 a);
 void func_0054BDB0(void *items, void *font, s32 n, u32 color);
-void set_active_font_line_and_glyph_advance_size_candidate(s32 a);
-void set_active_font_cursor_xy_candidate(s32 x, s32 y);
-void set_active_font_draw_order_word78_candidate(s32 a);
-void set_active_font_palette_index_word_candidate(s32 a);
-void set_active_font_packed_rgba_candidate(u32 color);
+void set_font_line_and_advance_size(s32 a);
+void set_active_font_cursor_xy(s32 x, s32 y);
+void set_active_font_draw_order_word78(s32 a);
+void set_active_font_palette_index_word(s32 a);
+void set_active_font_packed_rgba(u32 color);
 void func_001B43C0(char *s);
 
 /* A row of a list's 8-byte entries (D_00565520[list]). */
@@ -58,9 +58,9 @@ extern u8 D_0056887A[][2];
 extern u8 D_0056887B[][2];
 extern char D_0056BF10[];
 s32 measure_text_width(char *s);
-void register_unique_render_callback_up_to_eight(void (*fn)(void));
+void register_unique_render_callback_up(void (*fn)(void));
 void func_001BA7A0(s32 a);
-void decode_ff_xor_message_string_to_destination_candidate(char *s, char *out);
+void decode_ff_xor_message_string(char *s, char *out);
 void func_005445E0(s32 sel);
 void func_00544630(s32 sel);
 void func_00544650(ShopWork *w, s32 sel);
@@ -90,6 +90,7 @@ void func_0054D550(ShopWork *w, u16 pad);
 void func_0054DA50(ShopWork *w, u16 pad);
 void func_0054DCE0(ShopWork *w);
 
+/* Returns the id of entry i of a list. */
 static inline u16 ItemId(ShopItem *list, s32 i) {
     return list[i].id;
 }
@@ -118,17 +119,17 @@ extern s32 D_0024B07C;          /* the D_00567F00 entry being shown (-1) */
 extern u16 D_003137BA[];
 extern u8 D_003137A0[];
 s32 func_00549A20(s32 row, s32 n);
-void stop_three_stream_channels_in_status_three_candidate(void);
-void configure_stream_channel_level_ramp_candidate(s32 a, s32 b, s32 c);
-void unregister_first_render_callback_and_compact(void (*fn)(void));
+void stop_three_stream_channels(void);
+void configure_stream_channel_level_ramp(s32 a, s32 b, s32 c);
+void unregister_render_callback(void (*fn)(void));
 void func_001AEFE0(s32 a);
-void initialize_model_part_record_arena_candidate(s32 a);
-void draw_admitted_queued_messages_after_priority_suppression_candidate(void);
-void clear_resident_text_queue_work_only_candidate(void);
-void func_001B39B0(s32 a);
-void func_001A9510(u16 a);
-void func_001B9B00(s32 a, s32 b);
-void func_001BC200(void);
+void initialize_model_part_record_arena(s32 a);
+void draw_queued_messages(void);
+void clear_resident_text_queue_work_only(void);
+void load_font_and_start_text_list(s32 a);
+void select_room_archive(u16 a);
+void play_sound_table_entry(s32 a, s32 b);
+void draw_transition_panel_10(void);
 void func_001C2A50(s32 a, s32 b);
 s32 func_001C2E20(void);
 void func_005442B0(void);
@@ -165,7 +166,7 @@ extern char *D_0056848C[];
 extern char *D_00568498[];
 extern char *D_005684B4[];
 extern char D_0056BF60[];       /* the cost's format */
-void copy_multibyte_font_pairs_and_expand_single_bytes_through_selected_table_candidate(char *src, char *dst);
+void copy_multibyte_font_pairs(char *src, char *dst);
 
 /* Loads the screen's pictures (rescache 0x2600 on) from its packed file. */
 void func_005447E0(void) {
@@ -194,18 +195,18 @@ void func_005485F0(s32 keep) {
     s32 i;
 
     if (keep == 0) {
-        release_and_clear_character_motion_resource_record_candidate(D_0024B074->unk16C);
+        release_char_motion_record(D_0024B074->unk16C);
     }
     for (i = 0; i < 8; i++) {
         ModelSlot *slot = D_0024B074->slots + i;
 
         if (slot != NULL) {
-            destroy_model_resources_nodes_and_part_array_candidate(slot);
+            destroy_model_nodes_and_parts(slot);
             f2_func_001B1E30(D_0024B074->slots + i);
         }
     }
-    release_first_matching_asset_for_each_key_in_range_candidate(0x1000, 0x40);
-    release_first_matching_asset_for_each_key_in_range_candidate(0x1400, 0x40);
+    release_assets_by_key_range(0x1000, 0x40);
+    release_assets_by_key_range(0x1400, 0x40);
     flCompact();
 }
 
@@ -255,7 +256,7 @@ void func_00549C50(ShopWork *w) {
             w->n = D_0024B074->unk2254;
             break;
         }
-        register_unique_render_callback_up_to_eight(func_00549DA0);
+        register_unique_render_callback_up(func_00549DA0);
         w->draw = 1;
         func_001BA7A0(8);
         break;
@@ -306,15 +307,15 @@ void func_00549DA0(void) {
             case 2:
                 func_0054AD70(w);
                 if (w->unk2B8 != 0 || w->unk2BC != 0) {
-                    set_active_font_draw_order_word78_candidate(-2);
-                    set_active_font_palette_index_word_candidate(0);
-                    set_active_font_packed_rgba_candidate(0x80808080);
+                    set_active_font_draw_order_word78(-2);
+                    set_active_font_palette_index_word(0);
+                    set_active_font_packed_rgba(0x80808080);
                     if (measure_text_width(w->text[0]) != 0) {
-                        set_active_font_line_and_glyph_advance_size_candidate(0x10);
-                        set_active_font_cursor_xy_candidate(0x1C, 0x134);
+                        set_font_line_and_advance_size(0x10);
+                        set_active_font_cursor_xy(0x1C, 0x134);
                         func_001B43C0(w->text[0]);
                         if (w->unk10 != 1 && measure_text_width(w->text[1]) != 0) {
-                            set_active_font_cursor_xy_candidate(0x1C, 0x144);
+                            set_active_font_cursor_xy(0x1C, 0x144);
                             func_001B43C0(w->text[1]);
                         }
                         if (w->unk2BC != 0) {
@@ -325,13 +326,13 @@ void func_00549DA0(void) {
                                 x = 0x98;
                                 y = 0x178;
                             }
-                            set_active_font_packed_rgba_candidate(0x80000080);
-                            set_active_font_cursor_xy_candidate(x, y);
+                            set_active_font_packed_rgba(0x80000080);
+                            set_active_font_cursor_xy(x, y);
                             func_001B43C0(D_00568494[0]);
-                            set_active_font_packed_rgba_candidate(0x80808080);
+                            set_active_font_packed_rgba(0x80808080);
                         }
                         sprintf(buf, D_0056BF10, w->cost, D_005684B8[0]);
-                        set_active_font_cursor_xy_candidate(0x120, 0x134);
+                        set_active_font_cursor_xy(0x120, 0x134);
                         func_001B43C0(buf);
                     }
                 }
@@ -367,7 +368,7 @@ void func_00549DA0(void) {
 void func_0054A000(ShopWork *w, s32 next) {
     s32 t;
 
-    request_bank_twelve_sound_by_event_candidate(2);
+    request_bank_twelve_sound_by_event(2);
     if (next == 0) {
         w->unk10--;
         if (w->unk10 < 0) {
@@ -447,8 +448,8 @@ void func_0054A190(ShopWork *w) {
 
                     f += i;
 
-                    decode_ff_xor_message_string_to_destination_candidate(f->title, w->text[0]);
-                    decode_ff_xor_message_string_to_destination_candidate(f->text, w->text[1]);
+                    decode_ff_xor_message_string(f->title, w->text[0]);
+                    decode_ff_xor_message_string(f->text, w->text[1]);
                     w->cost = f->cost;
                     w->unk2B4 = id;
                     w->unk2B8 = a;
@@ -465,8 +466,8 @@ void func_0054A190(ShopWork *w) {
 
                     e += i;
 
-                    decode_ff_xor_message_string_to_destination_candidate(e->title, w->text[0]);
-                    decode_ff_xor_message_string_to_destination_candidate(e->text, w->text[1]);
+                    decode_ff_xor_message_string(e->title, w->text[0]);
+                    decode_ff_xor_message_string(e->text, w->text[1]);
                     w->cost = e->cost;
                     w->unk2B4 = id;
                     w->unk2B8 = a;
@@ -483,8 +484,8 @@ void func_0054A190(ShopWork *w) {
 
                     r += i;
 
-                    decode_ff_xor_message_string_to_destination_candidate(r->name, w->text[0]);
-                    decode_ff_xor_message_string_to_destination_candidate(r->text, w->text[1]);
+                    decode_ff_xor_message_string(r->name, w->text[0]);
+                    decode_ff_xor_message_string(r->text, w->text[1]);
                     w->cost = r->cost;
                     w->unk2B4 = id;
                     w->unk2B8 = a;
@@ -501,8 +502,8 @@ void func_0054A190(ShopWork *w) {
 
                     r += i;
 
-                    decode_ff_xor_message_string_to_destination_candidate(r->name, w->text[0]);
-                    decode_ff_xor_message_string_to_destination_candidate(r->text, w->text[1]);
+                    decode_ff_xor_message_string(r->name, w->text[0]);
+                    decode_ff_xor_message_string(r->text, w->text[1]);
                     w->cost = r->cost;
                     w->unk2B4 = id;
                     w->unk2B8 = a;
@@ -519,8 +520,8 @@ void func_0054A190(ShopWork *w) {
 
                     r += i;
 
-                    decode_ff_xor_message_string_to_destination_candidate(r->name, w->text[0]);
-                    decode_ff_xor_message_string_to_destination_candidate(r->text, w->text[1]);
+                    decode_ff_xor_message_string(r->name, w->text[0]);
+                    decode_ff_xor_message_string(r->text, w->text[1]);
                     w->cost = r->cost;
                     w->unk2B4 = id;
                     w->unk2B8 = a;
@@ -545,7 +546,7 @@ void func_0054A460(ShopWork *w, u16 pad) {
         if (--w->sel < 0) {
             w->sel = 0;
         } else {
-            request_bank_twelve_sound_by_event_candidate(0);
+            request_bank_twelve_sound_by_event(0);
         }
         if (w->top > w->sel) {
             w->top -= 8;
@@ -555,7 +556,7 @@ void func_0054A460(ShopWork *w, u16 pad) {
         if (++w->sel >= w->n) {
             w->sel = w->n - 1;
         } else {
-            request_bank_twelve_sound_by_event_candidate(0);
+            request_bank_twelve_sound_by_event(0);
         }
         if (w->top + 0x10 <= w->sel) {
             w->top += 8;
@@ -568,10 +569,10 @@ void func_0054A460(ShopWork *w, u16 pad) {
             if (w->sel / 8 * 8 == 0) {
                 i = w->sel;
             } else {
-                request_bank_twelve_sound_by_event_candidate(0);
+                request_bank_twelve_sound_by_event(0);
             }
         } else {
-            request_bank_twelve_sound_by_event_candidate(0);
+            request_bank_twelve_sound_by_event(0);
         }
         w->sel = i;
         if (w->top > w->sel) {
@@ -585,10 +586,10 @@ void func_0054A460(ShopWork *w, u16 pad) {
             if (i / 8 * 8 == w->sel / 8 * 8) {
                 i = w->sel;
             } else {
-                request_bank_twelve_sound_by_event_candidate(0);
+                request_bank_twelve_sound_by_event(0);
             }
         } else {
-            request_bank_twelve_sound_by_event_candidate(0);
+            request_bank_twelve_sound_by_event(0);
         }
         w->sel = i;
         if (w->top + 0x10 <= w->sel) {
@@ -605,19 +606,19 @@ void func_0054A460(ShopWork *w, u16 pad) {
             if (func_00549B40(w->unk10, id)) {
                 switch (w->unk10) {
                 case 0:
-                    request_bank_twelve_sound_by_event_candidate(1);
+                    request_bank_twelve_sound_by_event(1);
                     func_005445E0(w->sel);
                     return;
                 case 1:
-                    request_bank_twelve_sound_by_event_candidate(1);
+                    request_bank_twelve_sound_by_event(1);
                     func_00544630(w->sel);
                     return;
                 case 3:
-                    request_bank_twelve_sound_by_event_candidate(1);
+                    request_bank_twelve_sound_by_event(1);
                     func_00544670(w, w->sel);
                     return;
                 case 2:
-                    request_bank_twelve_sound_by_event_candidate(1);
+                    request_bank_twelve_sound_by_event(1);
                     func_00544650(w, w->sel);
                     return;
                 case 4:
@@ -625,7 +626,7 @@ void func_0054A460(ShopWork *w, u16 pad) {
                 }
             }
             if (func_00549B10(w->unk10, id)) {
-                request_bank_twelve_sound_by_event_candidate(1);
+                request_bank_twelve_sound_by_event(1);
                 w->next = 3;
                 w->sub = 0;
                 w->subStep = 0;
@@ -635,7 +636,7 @@ void func_0054A460(ShopWork *w, u16 pad) {
         if (D_003135F0[0] & 0x10) {
             w->next = 6;
             w->sub = 0;
-            request_bank_twelve_sound_by_event_candidate(7);
+            request_bank_twelve_sound_by_event(7);
         }
     }
 }
@@ -704,7 +705,7 @@ void func_0054A950(ShopWork *w, u16 pad) {
 
     if (pad & 0xC) {
         w->cursor ^= 1;
-        request_bank_twelve_sound_by_event_candidate(0);
+        request_bank_twelve_sound_by_event(0);
     }
     if (pad & 0x20) {
         if (w->cursor == 0) {
@@ -718,18 +719,18 @@ void func_0054A950(ShopWork *w, u16 pad) {
                 } else if (w->speed % 10 < 2) {
                     w->speed += 2;
                 }
-                request_bank_twelve_sound_by_event_candidate(1);
+                request_bank_twelve_sound_by_event(1);
             } else {
                 w->sub += 2;
                 w->timer = 30;
                 w->unk84 = 1;
-                request_bank_twelve_sound_by_event_candidate(8);
+                request_bank_twelve_sound_by_event(8);
             }
         } else {
             w->sub = 6;
             w->subStep = 0;
             w->timer = 5;
-            request_bank_twelve_sound_by_event_candidate(7);
+            request_bank_twelve_sound_by_event(7);
         }
         return;
     }
@@ -737,7 +738,7 @@ void func_0054A950(ShopWork *w, u16 pad) {
         w->sub = 6;
         w->subStep = 0;
         w->timer = 5;
-        request_bank_twelve_sound_by_event_candidate(7);
+        request_bank_twelve_sound_by_event(7);
     }
 }
 
@@ -752,7 +753,7 @@ void func_0054AAF0(ShopWork *w, u16 pressed) {
         func_00549B70(w->unk10, w->unk2B4, 1);
         w->done = 1;
     }
-    request_bank_twelve_sound_by_event_candidate(3);
+    request_bank_twelve_sound_by_event(3);
 }
 
 /* The window's opening (closing 0) or closing animation; 1 when done. */
@@ -767,7 +768,7 @@ s32 func_0054AB90(ShopWork *w, s32 closing) {
             w->unk74 = 0;
             w->unk78 = 0;
             w->unk80 = 1;
-            request_bank_twelve_sound_by_event_candidate(6);
+            request_bank_twelve_sound_by_event(6);
             break;
         case 1:
             if (w->unk78 >= 0xDF) {
@@ -799,7 +800,7 @@ s32 func_0054AB90(ShopWork *w, s32 closing) {
             w->unk74 = 3;
             w->unk78 = 0xFF;
             w->unk80 = 0;
-            request_bank_twelve_sound_by_event_candidate(5);
+            request_bank_twelve_sound_by_event(5);
             break;
         case 1:
             if (--w->unk70 <= 0) {
@@ -838,15 +839,15 @@ void func_0054AD70(ShopWork *w) {
 
     func_0054BDB0(D_00565FA4, D_00565540, 3, -1);
     prompt = D_005684BC;
-    set_active_font_draw_order_word78_candidate(-2);
-    set_active_font_palette_index_word_candidate(0);
-    set_active_font_packed_rgba_candidate(0x80808080);
-    set_active_font_line_and_glyph_advance_size_candidate(0x12);
-    set_active_font_cursor_xy_candidate(0xC8, 0x1A8);
+    set_active_font_draw_order_word78(-2);
+    set_active_font_palette_index_word(0);
+    set_active_font_packed_rgba(0x80808080);
+    set_font_line_and_advance_size(0x12);
+    set_active_font_cursor_xy(0xC8, 0x1A8);
     func_001B43C0(prompt[0]);
-    set_active_font_cursor_xy_candidate(0x160, 0x1A8);
+    set_active_font_cursor_xy(0x160, 0x1A8);
     func_001B43C0(prompt[1]);
-    set_active_font_cursor_xy_candidate(0x1B8, 0x1A8);
+    set_active_font_cursor_xy(0x1B8, 0x1A8);
     func_001B43C0(prompt[2]);
 }
 #pragma pop
@@ -894,15 +895,15 @@ void func_0054AF20(ShopWork *w) {
         }
         func_0054BDB0(&rec, D_00565540, 1, -1);
         msg = D_00568488;
-        set_active_font_draw_order_word78_candidate(-2);
-        set_active_font_palette_index_word_candidate(0);
-        set_active_font_packed_rgba_candidate(0x80808080);
-        set_active_font_line_and_glyph_advance_size_candidate(0x14);
-        set_active_font_cursor_xy_candidate((0x280 - measure_text_width(msg[0]) * 20 / 2) / 2, 0xC8);
+        set_active_font_draw_order_word78(-2);
+        set_active_font_palette_index_word(0);
+        set_active_font_packed_rgba(0x80808080);
+        set_font_line_and_advance_size(0x14);
+        set_active_font_cursor_xy((0x280 - measure_text_width(msg[0]) * 20 / 2) / 2, 0xC8);
         func_001B43C0(msg[0]);
-        set_active_font_cursor_xy_candidate(0xEE, 0xDC);
+        set_active_font_cursor_xy(0xEE, 0xDC);
         func_001B43C0(msg[1]);
-        set_active_font_cursor_xy_candidate(0x16E, 0xDC);
+        set_active_font_cursor_xy(0x16E, 0xDC);
         func_001B43C0(msg[2]);
         break;
     }
@@ -948,51 +949,51 @@ void func_0054B990(ShopWork *w) {
             rec.x += 0x80;
         }
         func_0054BDB0(&rec, D_00565540, 1, -1);
-        set_active_font_draw_order_word78_candidate(-2);
-        set_active_font_palette_index_word_candidate(0);
-        set_active_font_packed_rgba_candidate(0x80808080);
-        set_active_font_line_and_glyph_advance_size_candidate(0x14);
+        set_active_font_draw_order_word78(-2);
+        set_active_font_palette_index_word(0);
+        set_active_font_packed_rgba(0x80808080);
+        set_font_line_and_advance_size(0x14);
         msg = D_00568498;
-        set_active_font_cursor_xy_candidate((0x280 - measure_text_width(msg[0]) * 20 / 2) / 2, 0xE6);
+        set_active_font_cursor_xy((0x280 - measure_text_width(msg[0]) * 20 / 2) / 2, 0xE6);
         func_001B43C0(msg[0]);
         msg = D_0056848C;
-        set_active_font_cursor_xy_candidate(0xEE, 0xFA);
+        set_active_font_cursor_xy(0xEE, 0xFA);
         func_001B43C0(msg[0]);
-        set_active_font_cursor_xy_candidate(0x16E, 0xFA);
+        set_active_font_cursor_xy(0x16E, 0xFA);
         func_001B43C0(msg[1]);
-        set_active_font_line_and_glyph_advance_size_candidate(0x10);
+        set_font_line_and_advance_size(0x10);
         line = w->text[0];
         if (measure_text_width(line) != 0) {
             y = 0xA8;
-            set_active_font_packed_rgba_candidate(0x80008000);
-            set_active_font_cursor_xy_candidate(0x6E, y);
+            set_active_font_packed_rgba(0x80008000);
+            set_active_font_cursor_xy(0x6E, y);
             func_001B43C0(line);
         }
         if (w->unk10 != 1) {
             line = w->text[1];
             if (measure_text_width(line) != 0) {
-                set_active_font_packed_rgba_candidate(0x80008000);
-                set_active_font_cursor_xy_candidate(0x6E, (s16)((s16)y + 0x10));
+                set_active_font_packed_rgba(0x80008000);
+                set_active_font_cursor_xy(0x6E, (s16)((s16)y + 0x10));
                 func_001B43C0(line);
             }
         }
-        set_active_font_line_and_glyph_advance_size_candidate(0x14);
-        set_active_font_cursor_xy_candidate(0x1E0, 0xA8);
+        set_font_line_and_advance_size(0x14);
+        set_active_font_cursor_xy(0x1E0, 0xA8);
         func_001B43C0(D_005684B4[0]);
         cost = w->cost;
         if (cost <= 0) {
             cost = 0;
         }
         sprintf(text, D_0056BF60, cost);
-        copy_multibyte_font_pairs_and_expand_single_bytes_through_selected_table_candidate(text, conv);
-        set_active_font_cursor_xy_candidate(0x140, 0xA8);
+        copy_multibyte_font_pairs(text, conv);
+        set_active_font_cursor_xy(0x140, 0xA8);
         func_001B43C0(conv);
         break;
     }
-    set_active_font_packed_rgba_candidate(0x80808080);
+    set_active_font_packed_rgba(0x80808080);
     if (w->unk84 != 0) {
         func_0054BDB0(&D_005658C0[57], D_00565540, 6, -1);
-        set_active_font_cursor_xy_candidate(0x148, 0x114);
+        set_active_font_cursor_xy(0x148, 0x114);
         func_001B43C0(D_00568484[0]);
     }
 }
@@ -1128,7 +1129,7 @@ void func_0054C590(ShopWork *w, u16 pad) {
         if (pad & 1) {
             if (w->unk4C > 0) {
                 w->unk4C--;
-                request_bank_twelve_sound_by_event_candidate(0);
+                request_bank_twelve_sound_by_event(0);
             } else {
                 w->unk4C = 0;
             }
@@ -1140,7 +1141,7 @@ void func_0054C590(ShopWork *w, u16 pad) {
         } else if (pad & 2) {
             if (w->unk4C < w->unk5C - 1) {
                 w->unk4C++;
-                request_bank_twelve_sound_by_event_candidate(0);
+                request_bank_twelve_sound_by_event(0);
             } else {
                 w->unk4C = w->unk5C - 1;
             }
@@ -1152,9 +1153,9 @@ void func_0054C590(ShopWork *w, u16 pad) {
             w->sub = 8;
             w->unk58 = 0;
             w->unk50 = 0;
-            request_bank_twelve_sound_by_event_candidate(1);
+            request_bank_twelve_sound_by_event(1);
         } else if (D_003135F0[0] & 0x10) {
-            request_bank_twelve_sound_by_event_candidate(7);
+            request_bank_twelve_sound_by_event(7);
             w->sub = 10;
             w->subStep = 0;
             w->timer = 5;
@@ -1164,7 +1165,7 @@ void func_0054C590(ShopWork *w, u16 pad) {
         if (pad & 1) {
             if (w->unk50 > 0) {
                 w->unk50--;
-                request_bank_twelve_sound_by_event_candidate(0);
+                request_bank_twelve_sound_by_event(0);
             } else {
                 w->unk50 = 0;
             }
@@ -1176,7 +1177,7 @@ void func_0054C590(ShopWork *w, u16 pad) {
         } else if (pad & 2) {
             if (w->unk50 < w->groups[w->unk4C].n - 1) {
                 w->unk50++;
-                request_bank_twelve_sound_by_event_candidate(0);
+                request_bank_twelve_sound_by_event(0);
             } else {
                 w->unk50 = w->groups[w->unk4C].n - 1;
             }
@@ -1185,16 +1186,16 @@ void func_0054C590(ShopWork *w, u16 pad) {
             }
         }
         if (D_003135F0[0] & 0x20) {
-            unregister_first_render_callback_and_compact(func_005442B0);
-            unregister_first_render_callback_and_compact(func_00549DA0);
+            unregister_render_callback(func_005442B0);
+            unregister_render_callback(func_00549DA0);
             w->sub++;
             w->subStep = 0;
             w->unk7C = 1;
-            request_bank_twelve_sound_by_event_candidate(1);
+            request_bank_twelve_sound_by_event(1);
         } else if (D_003135F0[0] & 0x10) {
             w->sub = 3;
             w->subStep = 0;
-            request_bank_twelve_sound_by_event_candidate(7);
+            request_bank_twelve_sound_by_event(7);
         }
         break;
     case 9:
@@ -1233,7 +1234,7 @@ void func_0054C930(ShopWork *w, u16 pad) {
         func_005485F0(0);
         D_0024B07C = w->groups[w->unk4C].rows[w->unk50];
         func_001AEFE0(1);
-        stop_three_stream_channels_in_status_three_candidate();
+        stop_three_stream_channels();
         w->unk98 = 0;
         w->unk9C = 0;
         w->subStep++;
@@ -1273,8 +1274,8 @@ void func_0054C930(ShopWork *w, u16 pad) {
             w->timer = 10;
             w->subStep++;
         } else if ((D_0024B07C == 0 && D_0024B074->unk22E0 / 60 * 30 >= 0x1848) || (D_003135F0[0] & 0x30)) {
-            clear_resident_text_queue_work_only_candidate();
-            unregister_first_render_callback_and_compact(draw_admitted_queued_messages_after_priority_suppression_candidate);
+            clear_resident_text_queue_work_only();
+            unregister_render_callback(draw_queued_messages);
             func_0055C2F0();
             w->timer = 10;
             w->subStep++;
@@ -1301,17 +1302,17 @@ void func_0054C930(ShopWork *w, u16 pad) {
         break;
     case 6:
         if (--w->timer == 0) {
-            clear_resident_text_queue_work_only_candidate();
-            unregister_first_render_callback_and_compact(draw_admitted_queued_messages_after_priority_suppression_candidate);
-            func_001B39B0(7);
-            register_unique_render_callback_up_to_eight(func_005442B0);
-            register_unique_render_callback_up_to_eight(func_00549DA0);
+            clear_resident_text_queue_work_only();
+            unregister_render_callback(draw_queued_messages);
+            load_font_and_start_text_list(7);
+            register_unique_render_callback_up(func_005442B0);
+            register_unique_render_callback_up(func_00549DA0);
             D_003137BA[0] = 0xFFFF;
-            func_001A9510(D_003137BA[0]);
+            select_room_archive(D_003137BA[0]);
             w->sub = 8;
             w->subStep = 0;
             func_001AEFE0(0);
-            initialize_model_part_record_arena_candidate(0x400);
+            initialize_model_part_record_arena(0x400);
             D_0024B074->unkE8 = 0;
             func_00547C50(0);
             D_003137A0[0] = 0;
@@ -1321,6 +1322,7 @@ void func_0054C930(ShopWork *w, u16 pad) {
 }
 #pragma pop
 
+/* Returns halfword i of a table. */
 static inline s16 At16(s16 *p, s32 i) {
     return p[i];
 }
@@ -1362,7 +1364,7 @@ void func_0054CCB0(ShopWork *w, u16 pad) {
             if (pad & 1) {
                 if (w->pick > 0) {
                     w->pick--;
-                    request_bank_twelve_sound_by_event_candidate(0);
+                    request_bank_twelve_sound_by_event(0);
                 } else {
                     w->pick = 0;
                 }
@@ -1374,7 +1376,7 @@ void func_0054CCB0(ShopWork *w, u16 pad) {
             } else if (pad & 2) {
                 if (w->pick < w->nShown - 1) {
                     w->pick++;
-                    request_bank_twelve_sound_by_event_candidate(0);
+                    request_bank_twelve_sound_by_event(0);
                 } else {
                     w->pick = w->nShown - 1;
                 }
@@ -1384,30 +1386,30 @@ void func_0054CCB0(ShopWork *w, u16 pad) {
             }
             u = D_00568440[w->shown[w->pick].id];
             if (pad & 4) {
-                request_bank_twelve_sound_by_event_candidate(2);
+                request_bank_twelve_sound_by_event(2);
                 if (--w->shown[w->pick].unk2 < 0) {
                     w->shown[w->pick].unk2 = u[0] - 1;
                 }
             } else if (pad & 8) {
-                request_bank_twelve_sound_by_event_candidate(2);
+                request_bank_twelve_sound_by_event(2);
                 if (++w->shown[w->pick].unk2 >= u[0]) {
                     w->shown[w->pick].unk2 = 0;
                 }
             }
             if (D_003135F0[0] & 0x20) {
-                request_bank_twelve_sound_by_event_candidate(1);
+                request_bank_twelve_sound_by_event(1);
                 w->unk7C = 1;
                 u = D_00568440[w->shown[w->pick].id];
                 if (w->shown[w->pick].id < 6) {
                     w->subStep++;
                     w->unk90 = 1;
-                    configure_stream_channel_level_ramp_candidate(0, 0, 0xA);
+                    configure_stream_channel_level_ramp(0, 0, 0xA);
                     w->timer = 0xF;
                 } else {
-                    func_001B9B00(u[1], At16(u, w->shown[w->pick].unk2 + 2));
+                    play_sound_table_entry(u[1], At16(u, w->shown[w->pick].unk2 + 2));
                 }
             } else if (D_003135F0[0] & 0x10) {
-                request_bank_twelve_sound_by_event_candidate(7);
+                request_bank_twelve_sound_by_event(7);
                 w->sub++;
                 w->subStep = 0;
                 w->timer = 5;
@@ -1417,14 +1419,14 @@ void func_0054CCB0(ShopWork *w, u16 pad) {
             if (--w->timer <= 0) {
                 w->subStep++;
                 u = D_00568440[w->shown[w->pick].id];
-                func_001B9B00(u[1], At16(u, w->shown[w->pick].unk2 + 2));
+                play_sound_table_entry(u[1], At16(u, w->shown[w->pick].unk2 + 2));
             }
             break;
         case 2:
             if (D_003135F0[0] & 0x30) {
                 w->subStep++;
                 w->timer = 0xF;
-                configure_stream_channel_level_ramp_candidate(0, 0, 0x14);
+                configure_stream_channel_level_ramp(0, 0, 0x14);
             }
             break;
         case 3:
@@ -1440,7 +1442,7 @@ void func_0054CCB0(ShopWork *w, u16 pad) {
             w->sub++;
             w->subStep = 0;
             if (w->unk7C != 0) {
-                func_001B9B00(-1, 0);
+                play_sound_table_entry(-1, 0);
             }
         }
         break;
@@ -1470,10 +1472,10 @@ void func_0054D1B0(ShopWork *w) {
     s32 k;
     s32 idx;
 
-    set_active_font_draw_order_word78_candidate(-2);
-    set_active_font_palette_index_word_candidate(0);
-    set_active_font_packed_rgba_candidate(0x80808080);
-    set_active_font_line_and_glyph_advance_size_candidate(0x10);
+    set_active_font_draw_order_word78(-2);
+    set_active_font_palette_index_word(0);
+    set_active_font_packed_rgba(0x80808080);
+    set_font_line_and_advance_size(0x10);
     switch (w->unk80) {
     case 1:
         func_0054BDB0(&D_005658C0[88], D_00565540, 0xB, -1);
@@ -1504,7 +1506,7 @@ void func_0054D1B0(ShopWork *w) {
             width = measure_text_width(buf);
             if (width != 0) {
                 width = (0x280 - width * 8) / 2;
-                set_active_font_cursor_xy_candidate(width - 0x3C, i * 0x18 + 0xAA);
+                set_active_font_cursor_xy(width - 0x3C, i * 0x18 + 0xAA);
                 func_001B43C0(buf);
             }
             k = w->shown[idx].unk2;
@@ -1512,21 +1514,21 @@ void func_0054D1B0(ShopWork *w) {
                 k = 0;
             }
             sprintf(buf, D_0056BFD8, k + 1);
-            set_active_font_cursor_xy_candidate(0x186, i * 0x18 + 0xAA);
+            set_active_font_cursor_xy(0x186, i * 0x18 + 0xAA);
             func_001B43C0(buf);
         }
         func_0054BDB0(&D_005658C0[110], D_00565540, 4, -1);
         strcpy(buf, D_0056849C[0]);
-        set_active_font_cursor_xy_candidate(0xA2, 0x108);
+        set_active_font_cursor_xy(0xA2, 0x108);
         func_001B43C0(buf);
         strcpy(buf, D_005684A0[0]);
-        set_active_font_cursor_xy_candidate(0x128, 0x108);
+        set_active_font_cursor_xy(0x128, 0x108);
         func_001B43C0(buf);
         strcpy(buf, D_005684C8[0]);
-        set_active_font_cursor_xy_candidate(0xAA, 0x118);
+        set_active_font_cursor_xy(0xAA, 0x118);
         func_001B43C0(buf);
         strcpy(buf, D_005684A8[0]);
-        set_active_font_cursor_xy_candidate(0x154, 0x118);
+        set_active_font_cursor_xy(0x154, 0x118);
         func_001B43C0(buf);
         break;
     }
@@ -1559,27 +1561,27 @@ void func_0054D550(ShopWork *w, u16 pad) {
     case 3:
         if (D_003135F0[0] & 0xC) {
             w->cursor ^= 1;
-            request_bank_twelve_sound_by_event_candidate(0);
+            request_bank_twelve_sound_by_event(0);
         }
         if (D_003135F0[0] & 0x20) {
             if (w->cursor != 0) {
                 w->sub++;
                 w->subStep = 0;
                 w->timer = 5;
-                request_bank_twelve_sound_by_event_candidate(7);
+                request_bank_twelve_sound_by_event(7);
                 return;
             }
             w->sub = 6;
             w->subStep = 0;
             w->timer = 0x1E;
-            configure_stream_channel_level_ramp_candidate(0, 0, 0xA);
-            request_bank_twelve_sound_by_event_candidate(1);
+            configure_stream_channel_level_ramp(0, 0, 0xA);
+            request_bank_twelve_sound_by_event(1);
             func_001BA7A0(7);
         } else if (D_003135F0[0] & 0x10) {
             w->sub++;
             w->subStep = 0;
             w->timer = 5;
-            request_bank_twelve_sound_by_event_candidate(7);
+            request_bank_twelve_sound_by_event(7);
         }
         break;
     case 4:
@@ -1635,10 +1637,10 @@ void func_0054DA50(ShopWork *w, u16 pad) {
         }
         if (w->done != 0) {
             w->sub++;
-            unregister_first_render_callback_and_compact(func_00549DA0);
-            unregister_first_render_callback_and_compact(func_005442B0);
-            unregister_first_render_callback_and_compact(func_00544B50);
-            register_unique_render_callback_up_to_eight(func_001BC200);
+            unregister_render_callback(func_00549DA0);
+            unregister_render_callback(func_005442B0);
+            unregister_render_callback(func_00544B50);
+            register_unique_render_callback_up(draw_transition_panel_10);
             func_001BA7A0(8);
             w->timer = 0x10;
         } else {
@@ -1647,7 +1649,7 @@ void func_0054DA50(ShopWork *w, u16 pad) {
         break;
     case 1:
         if (--w->timer == 0) {
-            func_001B39B0(6);
+            load_font_and_start_text_list(6);
             func_001C2A50(1, 1);
             w->sub++;
         }
@@ -1661,7 +1663,7 @@ void func_0054DA50(ShopWork *w, u16 pad) {
         break;
     case 3:
         if (--w->timer <= 0) {
-            unregister_first_render_callback_and_compact(func_001BC200);
+            unregister_render_callback(draw_transition_panel_10);
             func_005445A0();
         }
         break;

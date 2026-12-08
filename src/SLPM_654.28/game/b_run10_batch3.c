@@ -25,7 +25,7 @@ extern GridObjEntry D_00395720[];
 extern Cap8 D_00716001[];
 extern f32 D_00395EA4[];
 s32 is_session_submode_1_or_2(void);
-void increment_room_grid_object_capacity_counter_candidate(s32 id);
+void increment_room_grid_object_capacity(s32 id);
 typedef struct {
     u8 state;
     u8 unk1;
@@ -41,8 +41,8 @@ typedef struct {
 } PlaceView;
 extern u8 D_0048AEB0[];
 s8 *lookup_record_route_sequence_for_type_bank_and_selector_candidate(u8 *rec);
-s8 find_signed_byte_in_negative_terminated_route_sequence_candidate(s8 room, s8 *list);
-void build_previous_current_next_route_node_triplet_candidate(u8 *o, s8 *ring, s8 at, s8 *out);
+s8 find_signed_byte(s8 room, s8 *list);
+void build_previous_current_next_route_node(u8 *o, s8 *ring, s8 at, s8 *out);
 RelocRecord *lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(u16 a, u16 b, u16 n);
 s8 find_nearest_route_point_index_for_neighbor_filters_candidate(f32 *pos, s8 to, s8 a, s8 b);
 s8 sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(f32 *pos, s8 to, s8 a, s8 b, s32 c);
@@ -75,7 +75,7 @@ extern Row20W D_00489C10[];
 extern Row20W D_00489C14[];
 extern Row20H D_00489C18[];
 extern Row20W D_00489C24[];
-void restore_actor_saved_transform_and_clear_root_delta_command_work(Thing *t);
+void restore_actor_saved_transform(Thing *t);
 typedef struct {
     Vec3 v[3];
 } Pos3;
@@ -103,7 +103,7 @@ s8 derive_room_grid_object_entry_half_height_and_conditionally_count_candidate(s
     }
     if (e->count < D_00716001[e->type].v) {
         if (is_session_submode_1_or_2() == 0) {
-            increment_room_grid_object_capacity_counter_candidate(id);
+            increment_room_grid_object_capacity(id);
         }
         d = e->base - (s8)((s32)(1.0f + (t->pos[1] - D_00395EA4[0])) / 50);
         r = d / 2;
@@ -114,7 +114,7 @@ s8 derive_room_grid_object_entry_half_height_and_conditionally_count_candidate(s
 /* Finds the record's node in its route sequence, takes the relocation descriptor for its room as the place
    position, picks the nearest route point and a jittered endpoint into the place, sets the wait counter (0x3C * 30)
    and writes the pose. */
-void initialize_record_route_from_selected_scene_placement_candidate(u8 *rec, PlaceView *place) {
+void initialize_record_route(u8 *rec, PlaceView *place) {
     s8 node[3];
     f32 pos[3];
     s8 *seq;
@@ -124,9 +124,9 @@ void initialize_record_route_from_selected_scene_placement_candidate(u8 *rec, Pl
     RelocRecord *r;
 
     if ((seq = lookup_record_route_sequence_for_type_bank_and_selector_candidate(rec)) != NULL) {
-        at = find_signed_byte_in_negative_terminated_route_sequence_candidate(rec[0x22], seq);
+        at = find_signed_byte(rec[0x22], seq);
         if (at >= 0) {
-            build_previous_current_next_route_node_triplet_candidate(rec, seq, at, node);
+            build_previous_current_next_route_node(rec, seq, at, node);
             r = lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(rec[0x22], D_0048AEB0[rec[0x22]], rec[0x38]);
             if (r != NULL) {
                 p2 = &node[2];
@@ -147,7 +147,7 @@ void initialize_record_route_from_selected_scene_placement_candidate(u8 *rec, Pl
 /* Checks that the record's route has an edge to the target node in both directions; when the wait counter at +0x12
    runs out it reloads it and publishes the edge's auxiliary value on both ends; returns 1 when neither edge bit is
    set on the target node. */
-s32 poll_record_bidirectional_route_edge_gate_and_publish_auxiliary_candidate(u8 *rec, TimerView *place, s8 to) {
+s32 poll_record_bidirectional_route_edge(u8 *rec, TimerView *place, s8 to) {
     u8 edgeFwd;
     u8 edgeBack;
     s16 aux;
@@ -179,7 +179,7 @@ s32 poll_record_bidirectional_route_edge_gate_and_publish_auxiliary_candidate(u8
 /* Script op: for actor args[0] (4 means the local player) either restores its saved transform (commands 0xF0 and
    0xF1, 0xF0 first copying the position from table D_00489C10 entry args[8]) or queues the (command, parameter)
    pair in D_0048AE90; flags the local player if the actor is theirs. */
-s32 script_op_queue_actor_control_or_position_candidate(u8 *args) {
+s32 script_op_queue_actor_control(u8 *args) {
     u8 who;
     u8 a;
     u8 b;
@@ -200,7 +200,7 @@ s32 script_op_queue_actor_control_or_position_candidate(u8 *args) {
         FIELD(t, f32, 0xAC4) = D_00489C14[b].v;
         FIELD(t, s32, 0xAC8) = D_00489C18[b].v;
     case 0xF1:
-        restore_actor_saved_transform_and_clear_root_delta_command_work(t);
+        restore_actor_saved_transform(t);
         break;
     default:
         D_0048AE90[who * 3] = 0;
@@ -215,7 +215,7 @@ s32 script_op_queue_actor_control_or_position_candidate(u8 *args) {
 }
 
 /* Same as the previous script op, but also marks the actor with mode byte args[0xC] (0xAD4 set, 0xAD5 = mode). */
-s32 script_op_queue_actor_control_with_mode_candidate(u8 *args) {
+s32 script_op_queue_actor_control_with_mode(u8 *args) {
     s32 who;
     u8 a;
     u8 b;
@@ -239,7 +239,7 @@ s32 script_op_queue_actor_control_with_mode_candidate(u8 *args) {
         FIELD(t, f32, 0xAC4) = D_00489C14[b].v;
         FIELD(t, s32, 0xAC8) = D_00489C18[b].v;
     case 0xF1:
-        restore_actor_saved_transform_and_clear_root_delta_command_work(t);
+        restore_actor_saved_transform(t);
         break;
     default:
         D_0048AE90[who * 3] = 0;

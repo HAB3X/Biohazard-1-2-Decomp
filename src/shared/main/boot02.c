@@ -45,6 +45,7 @@ int CpInetDnsInitialize();
 void InetDnsCacheInitialize();
 void CpInetHttpResolvCacheInitialize();
 
+/* Clears the network connection state and marks the socket as unset. */
 // src: MH1 0x0022FE70
 void InetConnectInitialize(void) {
     memset(InetSys, 0, 0x10);
@@ -55,6 +56,7 @@ void InetConnectInitialize(void) {
     *(s32 *)(ConnWork + 4) = -1;
 }
 
+/* Stores the lobby's socket for the online session and sets its TCP options. */
 // src: MH1 0x0022FF00
 void LobbyToMcsInitSocket(s32 sock) {
     s32 opt[2];
@@ -70,6 +72,7 @@ void LobbyToMcsInitSocket(s32 sock) {
 #ifdef VERSION_F2
 extern u8 D_0032CE82[];     /* File 2 keeps the counts after InetGame's two bytes apart */
 
+/* Starts the online session after the lobby: reads the PPP status for modem devices and sets up the session. */
 void LobbyToMcsInit(s8 a, s8 b, char *name) {
     *(s32 *)(PppStatusv + 8) = 0x1863C;
     switch (*CurDevice) {
@@ -94,6 +97,7 @@ void LobbyToMcsInit(s8 a, s8 b, char *name) {
     *(s16 *)(D_0032CE82 + 16) = *(s32 *)(PppStatusv + 8) / 100;
 }
 #else
+/* Starts the online session after the lobby: reads the PPP status for modem devices and sets up the session. */
 void LobbyToMcsInit(s8 a, s8 b, char *name) {
     *(s32 *)(PppStatusv + 8) = 0x1863C;
     switch (*CurDevice) {
@@ -165,6 +169,7 @@ void InetDnsSetAll(void) {
     }
 }
 
-s32 network_supervisor_readiness_probe_stub_return_one_001CCE30(void) {
+/* Returns 1: the network supervisor is always ready. */
+s32 net_supervisor_ready_stub_001CCE30(void) {
     return 1;
 }

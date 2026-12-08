@@ -216,6 +216,7 @@ static void func_006BBBB0(Thing *t) {
     }
 }
 
+/* Reads the actor's phase byte when it has a target (no effect on the game). */
 static void func_006CCC60(Thing *t) {
     if (t->target != NULL) {
         (void)*(volatile u8 *)&t->act[2];
@@ -313,7 +314,7 @@ s32 filter_kind_by_distance(Thing *t, s32 kind) {
 }
 
 /* Reads the state of an actor that has a target and is in state 1; the read has no effect. */
-void variant_e_transition_field_reads_without_state_mutation_candidate_006979A0(Thing *t) {
+void variant_e_transition_field_reads(Thing *t) {
     if (t->target != NULL && t->act[0] == 1) {
         (void)*(volatile u8 *)&t->act[2];
     }
@@ -326,7 +327,7 @@ typedef struct {
 
 extern s32 D_007195A4[];
 
-HistoryPair *find_or_claim_first_free_spk_history_halfword_pair_candidate(s32 id);
+HistoryPair *find_or_claim_first_free_spk_history(s32 id);
 
 /* Makes the new speech the current history key when it was used less, or as often with a lower key. */
 void choose_speech_history_key(s32 id) {
@@ -336,12 +337,12 @@ void choose_speech_history_key(s32 id) {
     s16 curCount;
 
     if (D_007195A4[0] < 0) {
-        find_or_claim_first_free_spk_history_halfword_pair_candidate(id);
+        find_or_claim_first_free_spk_history(id);
         D_007195A4[0] = id;
         return;
     }
-    cur = find_or_claim_first_free_spk_history_halfword_pair_candidate(D_007195A4[0]);
-    next = find_or_claim_first_free_spk_history_halfword_pair_candidate(id);
+    cur = find_or_claim_first_free_spk_history(D_007195A4[0]);
+    next = find_or_claim_first_free_spk_history(id);
     if (cur != NULL && next != NULL) {
         nextCount = next->count;
         curCount = cur->count;

@@ -5,7 +5,7 @@
    declaration here. */
 #define func_0017EE70 clr_set_work
 #define func_0017FD90 clr_eft_work
-#define func_00180580 func_001B4710
+#define func_00180580 free_image_buffer
 #define func_00180C50 clr_shell_work
 #define func_00180FA0 clr_item_work
 #include "pes6/m2c.h"

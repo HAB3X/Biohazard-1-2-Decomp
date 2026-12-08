@@ -511,7 +511,7 @@ void copy_bmp_rows_bottom_up(Image *img, u8 *dst, u8 *src, s32 depth, u16 w, u16
  * GS's CLUT order, from BGRA). */
 #ifdef VERSION_F2
 #define upload_bmp_palette_to_clut func_005BE110
-void release_registered_palette_index_without_local_graphics_drain_candidate(u32 no);
+void release_palette_index(u32 no);
 #endif
 u32 upload_bmp_palette_to_clut(s32 mode, u8 *bmp) {
     Image img;
@@ -538,7 +538,7 @@ u32 upload_bmp_palette_to_clut(s32 mode, u8 *bmp) {
     t->mem = Mem_Alloc(t->size, 2);
 #ifdef VERSION_F2
     if (t->mem == NULL) {
-        release_registered_palette_index_without_local_graphics_drain_candidate((handle & 0xFFFF0000) >> 16);
+        release_palette_index((handle & 0xFFFF0000) >> 16);
         return 0;
     }
 #endif
@@ -668,7 +668,7 @@ s32 func_005C6E40(u16 *block) {
 }
 
 extern s32 D_003065DC[];
-void func_001B9410(void);
+void apply_saved_options(void);
 extern u8 D_00306390[];
 extern u8 D_00306646[];
 extern u8 D_00306658[];
@@ -687,7 +687,7 @@ s32 func_005C6F00(void) {
         return -1;
     }
     memcpy(D_00306390, header + 8, 0x10);
-    func_001B9410();
+    apply_saved_options();
     D_00306646[0] = ((s8 *)header)[0x18];
     D_00306658[0] = ((s8 *)header)[0x19];
     memcpy(D_00301D60, data, 0x4234);

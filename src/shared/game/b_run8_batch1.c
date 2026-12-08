@@ -14,11 +14,11 @@ typedef struct {
 
 s8 *lookup_record_route_sequence_for_type_bank_and_selector_candidate(u8 *rec);
 void clear_record_route_cursor_and_publish_ff_candidate(u8 *rec);
-s8 find_signed_byte_in_negative_terminated_route_sequence_candidate(s8 room, s8 *list);
-void build_previous_current_next_route_node_triplet_candidate(u8 *o, s8 *ring, s8 at, s8 *out);
+s8 find_signed_byte(s8 room, s8 *list);
+void build_previous_current_next_route_node(u8 *o, s8 *ring, s8 at, s8 *out);
 s8 find_nearest_route_point_index_for_neighbor_filters_candidate(f32 *pos, s8 to, s8 a, s8 b);
 s8 sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(f32 *pos, s8 to, s8 a, s8 b, s32 c);
-void seed_record_route_work_timer_from_ten_times_parameter_candidate(u8 *rec, u8 *place);
+void seed_record_route_work_timer(u8 *rec, u8 *place);
 void write_record_position_flags(u8 *rec, f32 *pos, s32 a, s32 b);
 
 typedef struct {
@@ -28,7 +28,7 @@ typedef struct {
     s16 tab[1][10];
 } RouteTabView;
 
-void save_actor_6c_state_and_dispatch_variant_default_action_candidate(Thing *t);
+void save_actor_6c_state(Thing *t);
 void initialize_actor_6c_action_timers_and_saved_yaw_parameter_candidate(Thing *t);
 
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
@@ -53,7 +53,7 @@ extern List3 D_0023AE50;
 extern List2 D_0023AE58;
 extern List2 D_0023AE5C;
 s32 choose_random_predicate_admitted_u16_from_ffff_terminated_list_candidate(Thing *t, void *list);
-void request_spatial_actor_sound_in_bank_twelve_candidate(Thing *t, s32 a, s32 b);
+void request_spatial_actor_sound_bank12(Thing *t, s32 a, s32 b);
 
 extern s16 D_00707EBE[];
 void func_006C4300(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
@@ -104,7 +104,9 @@ void flvecRotY(f32 angle, f32 *v);
 void func_00678E60(Thing *t, s32 motion, s8 mode);
 void activate_actor_animation_track_banks(Thing *t);
 
-void initialize_record_route_from_integer_xyz_or_clear_cursor_candidate(u8 *rec, RouteEdgeWork *w) {
+/* Starts a record on its route: finds its node in the route list, picks its first point and publishes its
+   position. */
+void initialize_record_route_from_integer_xyz(u8 *rec, RouteEdgeWork *w) {
     f32 pos[3];
     s8 tri[3];
     s8 *seq;
@@ -116,29 +118,30 @@ void initialize_record_route_from_integer_xyz_or_clear_cursor_candidate(u8 *rec,
         clear_record_route_cursor_and_publish_ff_candidate(rec);
         return;
     }
-    at = find_signed_byte_in_negative_terminated_route_sequence_candidate((s8)rec[0x22], seq);
+    at = find_signed_byte((s8)rec[0x22], seq);
     if (at < 0) {
         clear_record_route_cursor_and_publish_ff_candidate(rec);
         return;
     }
-    build_previous_current_next_route_node_triplet_candidate(rec, seq, (s8)rec[0x40], tri);
+    build_previous_current_next_route_node(rec, seq, (s8)rec[0x40], tri);
     p1 = &tri[1];
     if (rec[0x22] == *p1) {
         at = (s8)rec[0x40];
     }
-    build_previous_current_next_route_node_triplet_candidate(rec, seq, at, tri);
+    build_previous_current_next_route_node(rec, seq, at, tri);
     p2 = &tri[2];
     pos[0] = *(s32 *)(rec + 0x10);
     pos[1] = *(s32 *)(rec + 0x14);
     pos[2] = *(s32 *)(rec + 0x18);
     w->unk10 = find_nearest_route_point_index_for_neighbor_filters_candidate(pos, *p1, *p2, tri[0]);
     w->unk16 = sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(pos, *p1, *p2, tri[0], (s8)w->unk10);
-    seed_record_route_work_timer_from_ten_times_parameter_candidate(rec, (u8 *)w);
+    seed_record_route_work_timer(rec, (u8 *)w);
     write_record_position_flags(rec, pos, 0, (u8)at);
     w->unk18 = 0;
 }
 
 extern u32 D_0048AD90[];
+/* Returns bit n of a flag array. */
 static inline u32 FlagTest(u32 *flags, s32 n) {
     u32 w = flags[n >> 5];
     return w & (1 << (n & 0x1F));
@@ -151,7 +154,8 @@ typedef struct {
     s16 v[4];
 } Rot4;
 
-void choose_actor_category_six_control_from_indexed_runtime_bit_candidate(Thing *t) {
+/* Saves the actor's action and moves it to action 1, substate 0x18 or action 2, substate 7, by a script flag. */
+void choose_actor_category_six_control(Thing *t) {
     FIELD(t, u8, VER(0xBE8, 0xBFC)) = t->act[0];
     FIELD(t, u8, VER(0xBE9, 0xBFD)) = t->act[1];
     t->act[2] = 0;
@@ -167,20 +171,23 @@ void choose_actor_category_six_control_from_indexed_runtime_bit_candidate(Thing 
     publish_actor_category_dependent_c36_event_selector_candidate(t, 0);
 }
 
-void tick_actor_parity_primary_dispatch_and_optional_post_collision_candidate(Thing *t) {
+/* Saves the actor's previous position and facing, runs the handler for its action (by parity), and builds its
+   displacement. */
+void tick_actor_parity_primary_dispatch(Thing *t) {
     *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
     *(Rot4 *)t->prevRot = *(Rot4 *)t->rot;
     FIELD(t, s16, VER(0x54A, 0x546)) = 0x14;
     FIELD(t, s8, VER(0xBA5, 0xBBD)) = 0;
     t->unk32 = 0xFF;
-    FIELD(t, s32, VER(0xC94, 0xCB0)) |= 0x301;
+    t->unkC94 |= 0x301;
     D_0023B018[t->act[0] & 1](t);
-    if (FIELD(t, u8, VER(0xC82, 0xC9E)) == 0) {
+    if (t->unkC82 == 0) {
         build_rotated_actor_displacement_candidate_0062CA30(t);
     }
 }
 
-void tick_actor_6f18a0_primary_three_fixed_descriptor_ten_candidate(Thing *t) {
+/* Plays the actor's motion 0x10, turns it around at frame 40 for one motion and moves it on when its flag is set. */
+void tick_actor_6f18a0_primary_three_fixed(Thing *t) {
     u8 step;
 
     t->unk32 = 0xFF;
@@ -189,22 +196,22 @@ void tick_actor_6f18a0_primary_three_fixed_descriptor_ten_candidate(Thing *t) {
     case 0:
     case 0xFF:
         if (D_00707EBE[0] == FIELD(t, u16, 0x1F2)) {
-            if (!(FIELD(t, f32, 0x1E4) < 40.0f)) {
+            if (!(t->layers[0].unk0 < 40.0f)) {
                 t->rot[1] = t->rot[1] - 0x8000;
                 flmatInit33((f32 *)(FIELD(t->model, s32, 0x824) + 0x40));
             }
         }
         func_006C4300(t, 0x10, 0, 0.0f, 10.0f);
         if (t->act[2] == 0xFF) {
-            FIELD(t, s8, VER(0xC36, 0xC54)) = 0x3E;
+            t->unkC36 = 0x3E;
         }
         t->act[2] = 1;
         break;
     case 1:
         tick_actor_animation_tracks_candidate(t, 1.0f);
         if (FIELD(t, s8, 0x1F1) & 0x40) {
-            if (FIELD(t, s32, VER(0xC94, 0xCB0)) & 0x20) {
-                FIELD(t, s8, VER(0xC36, 0xC54)) = 0x58;
+            if (t->unkC94 & 0x20) {
+                t->unkC36 = 0x58;
             }
             func_006C4410(t);
         }
@@ -212,7 +219,8 @@ void tick_actor_6f18a0_primary_three_fixed_descriptor_ten_candidate(Thing *t) {
     }
 }
 
-void randomize_actor_6d_phase_b_for_state_one_two_candidate_0069F560(Thing *t) {
+/* In action 1, substate 2, sets the actor's phase byte to a random 0 or 1. */
+void randomize_actor_6d_phase_b(Thing *t) {
     if (t->act[0] == 1) {
         switch (t->act[1]) {
         default:
@@ -224,12 +232,14 @@ void randomize_actor_6d_phase_b_for_state_one_two_candidate_0069F560(Thing *t) {
     }
 }
 
+/* Keeps the actor hidden until its record is active, then moves it to action 1, substate 9 with a timer in
+   seconds. */
 void func_00696F70(Thing *t) {
     s16 secs;
 
     FIELD(t, s16, VER(0x54A, 0x546)) = 5;
     t->unk32 = 0xFF;
-    FIELD(t, s32, VER(0xC94, 0xCB0)) |= 0x201;
+    t->unkC94 |= 0x201;
     FIELD(t, s8, VER(0xBA5, 0xBBD)) = 1;
     switch (t->act[2]) {
     default:
@@ -242,7 +252,7 @@ void func_00696F70(Thing *t) {
         t->act[1] = 9;
         t->act[2] = 0;
         t->act[3] = 0;
-        secs = D_0071A071[FIELD(t, u8, VER(0xB98, 0xBB0))].v;
+        secs = D_0071A071[t->set].v;
         t->unkE = secs * 0x3C / D_0023BF7C;
         FIELD(t, s8, VER(0xC2B, 0xC48)) = 0;
         Nav_GetNodePos((u8 *)t + VER(0xC44, 0xC60), flGetHierarchySI(t->pos, -1));
@@ -252,14 +262,16 @@ void func_00696F70(Thing *t) {
     }
 }
 
+/* Moves the actor along a circle about its saved position and ticks its entry animation, then starts its next
+   motion. */
 void func_0066CC60(Thing *t) {
     Vec3 v;
 
     v = D_006E5568;
     flvecRotY(D_00239E18 * (f32)(s32)FIELD(t, u16, 0x92) / 65536.0f, &v.x);
-    t->pos[0] = v.x + D_0071A040[FIELD(t, u8, VER(0xB98, 0xBB0))].v;
-    t->pos[2] = v.z + D_0071A048[FIELD(t, u8, VER(0xB98, 0xBB0))].v;
-    if (FIELD(t, u8, VER(0xB1E, 0xB36)) == 6) {
+    t->pos[0] = v.x + D_0071A040[t->set].v;
+    t->pos[2] = v.z + D_0071A048[t->set].v;
+    if (t->unkB1E == 6) {
         t->act[2] = 5;
         func_00678E60(t, VER(0x23, 0x3E), 0);
         t->unk32 = 0xFF;

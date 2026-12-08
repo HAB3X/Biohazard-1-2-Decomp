@@ -79,7 +79,7 @@ typedef struct {
     u8 entries[0x10][0x60];     /* 0x4730 */
 } AotWork;
 
-/* A kind-5 zone (a message where a player steps in) as collision_proxy_request_conditional_counter_indexed_event_and_optional_task_candidate sees it. */
+/* A kind-5 zone (a message where a player steps in) as collision_proxy_request_conditional sees it. */
 typedef struct {
     u8 unk0[0x34];
     DrawObjFull *who;   /* 0x34 */
@@ -101,7 +101,7 @@ typedef struct {
     s32 mode;           /* 0x74: -1 none, 0 EvFlag_PutAsOurs, 1 PlayerFlag_Put */
 } ZoneMsg;
 
-/* A kind-3 zone (a sound where a player steps in) as collision_proxy_set_policy_selected_flag_and_optional_event_candidate sees it. */
+/* A kind-3 zone (a sound where a player steps in) as collision_proxy_set_policy_selected_flag sees it. */
 typedef struct {
     u8 unk0[0x34];
     DrawObjFull *who;   /* 0x34 */
@@ -139,12 +139,12 @@ typedef struct {
     s32 key;            /* 0x6C: the item that opens it (-2: none) */
     u8 unk70[2];
     u8 linked;          /* 0x72: the other side follows */
-    s8 call;            /* 0x73: (1) set_missing_session_flag_or_notify_missing_primary_flag_candidate when gone through */
+    s8 call;            /* 0x73: (1) set_missing_session_flag when gone through */
     u16 callArg;        /* 0x74 */
 } DoorZone;
 
 #define DOOR_SEEN(z) \
-    if (is_locally_controlled_actor_candidate(o) != 0) { \
+    if (is_locally_controlled_actor(o) != 0) { \
         func_00590B40(1); \
         D_0048AFB0[D_00306590.unk1C][1] |= (u16)(1 << (z)->id); \
     }
@@ -171,16 +171,16 @@ extern u32 D_0048AC10[][0x10];
 
 void *memset(void *p, s32 c, u32 n);
 void *memcpy(void *d, const void *s, u32 n);
-Aot *create_type84_proxy_by_extending_model_local_depth_sides_candidate(Aot *a);
-Aot *create_inactive_type85_proxy_with_model_local_depth_plus_minus_sixty_candidate(Aot *a);
+Aot *create_type84_proxy(Aot *a);
+Aot *create_inactive_type85_proxy(Aot *a);
 void reset_collision_proxy_type_five_contact_status_fields_candidate(Aot *a);
-void reproject_only_proxy_corners_one_and_two_through_selected_model_basis_candidate(Aot *a);
+void reproject_only_proxy_corners_one(Aot *a);
 void func_00590D90(AotFile *f);
 void flmatGetTrans(f32 *out, const f32 *m);
 void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
 void func_00340560(f32 *out, const f32 *a, const f32 *b);
 void func_003404F0(f32 *out, const f32 *a, const f32 *b);
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+s32 is_locally_controlled_actor(DrawObjFull *o);
 void Map_ShowLevel(s32 n);
 s32 test_byte_bank_flag_unbounded(u16 id);
 void set_bounded_byte_bank_flag(u16 id);
@@ -189,18 +189,18 @@ void EvFlag_PutAsOurs(s32 id, s32 arg);
 void PlayerFlag_Put(s32 id, s32 arg, s32 arg2);
 void request_mode0_spk_text_with_explicit_lifetime_priority_and_zero_delay(u16 msg, s32 a, s32 b);
 void publish_selected_notification_ID_duration_and_active_record_candidate(u8 a, u16 b);
-void collision_proxy_set_policy_selected_flag_and_optional_event_candidate(ZoneSnd *z);
-void collision_proxy_request_conditional_counter_indexed_event_and_optional_task_candidate(ZoneMsg *z);
-void set_room_flag_channel_two_then_publish_type2_object_flag_event(u8 room, u8 id, s32 v);
-void route_eight_byte_type_seven_three_argument_message(u8 room, u8 id, s32 v);
-s32 select_object_scene_program_code_from_selector_and_slot_style_byte(u8 model, s32 a);
+void collision_proxy_set_policy_selected_flag(ZoneSnd *z);
+void collision_proxy_request_conditional(ZoneMsg *z);
+void set_room_flag_channel_two(u8 room, u8 id, s32 v);
+void route_eight_byte_type_seven_three(u8 room, u8 id, s32 v);
+s32 select_object_scene_program_code(u8 model, s32 a);
 s16 random_content_value_by_difficulty(s16 a, u8 item);
-void request_mode2_spk_text_with_explicit_delay_lifetime_priority_one(s32 a, s32 b, s32 c);
+void request_mode2_spk_text(s32 a, s32 b, s32 c);
 void request_mode0_spk_text_with_explicit_delay_lifetime_and_priority(s32 id, s32 a, s32 b, s32 c);
 void func_00590B40(s32 a);
-void consume_matching_primary_inventory_content_with_flag200_candidate(DrawObjFull *o, u16 item);
-void set_missing_session_flag_or_notify_missing_primary_flag_candidate(s32 a, s32 b);
-void request_bank_one_sound_with_optional_position_and_zero_owner_candidate(void *p, s32 a);
+void consume_matching_primary_inventory(DrawObjFull *o, u16 item);
+void set_missing_session_flag(s32 a, s32 b);
+void request_bank1_sound_no_owner(void *p, s32 a);
 Aot *func_00590BF0(s32 a);
 
 /* Takes zone a out of the list (prev at 0x28 towards D_0023BD90's end) into the free ones;
@@ -306,7 +306,7 @@ void func_00590D90(AotFile *f) {
             a->on = 1;
             a->p.w[0xB] = -1;                           /* 0x6C */
             D_00470090.entries[a->p.w[0]][0x14] = d->type;
-            create_type84_proxy_by_extending_model_local_depth_sides_candidate(a);
+            create_type84_proxy(a);
             break;
         case 1:
             a->on = 1;
@@ -321,7 +321,7 @@ void func_00590D90(AotFile *f) {
             D_00470090.flags[a->p.w[1]] = a->p.w[5];    /* 0x54 */
             a->p.w[0xB] = -1;
             D_00470090.entries[a->p.w[0]][0x14] = d->type;
-            create_inactive_type85_proxy_with_model_local_depth_plus_minus_sixty_candidate(a);
+            create_inactive_type85_proxy(a);
             a->on = 1;
             break;
         case 3:
@@ -338,7 +338,7 @@ void func_00590D90(AotFile *f) {
         case 6:
             a->on = 1;
             a->p.w[8] = st[a->p.w[0] + 0x20];           /* 0x60 */
-            reproject_only_proxy_corners_one_and_two_through_selected_model_basis_candidate(a);
+            reproject_only_proxy_corners_one(a);
             break;
         case 7:
             a->on = 1;
@@ -378,7 +378,7 @@ void func_00590D90(AotFile *f) {
    model's frame with its two corners nearest the model's plane pushed half its depth out and
    the other two four depths in. */
 #ifdef NON_MATCHING   /* first draft: same length, registers and stack differ */
-Aot *create_type84_proxy_by_extending_model_local_depth_sides_candidate(Aot *a) {
+Aot *create_type84_proxy(Aot *a) {
     f32 r[16];
     f32 loc[4][3];
     f32 p[4];
@@ -478,7 +478,7 @@ Aot *create_type84_proxy_by_extending_model_local_depth_sides_candidate(Aot *a) 
 
 #pragma optimization_level 4
 
-Aot *create_inactive_type85_proxy_with_model_local_depth_plus_minus_sixty_candidate(Aot *a) {
+Aot *create_inactive_type85_proxy(Aot *a) {
     f32 t[4];
     f32 v[4];
     f32 p[4];
@@ -540,7 +540,7 @@ void reset_collision_proxy_type_five_contact_status_fields_candidate(Aot *a) {
 }
 
 /* Type 6: corners 1 and 2 taken through model p.w[8]'s matrix (from its frame). */
-void reproject_only_proxy_corners_one_and_two_through_selected_model_basis_candidate(Aot *a) {
+void reproject_only_proxy_corners_one(Aot *a) {
     f32 t[4];
     f32 v[4];
     f32 p[4];
@@ -563,7 +563,7 @@ void reproject_only_proxy_corners_one_and_two_through_selected_model_basis_candi
 }
 
 /* A new item area (type 0x80): footprint c, heights top/bottom, for item slot index. */
-Aot *create_active_type80_proxy_with_owner_geometry_and_height_arguments_candidate(s32 index, s32 (*c)[2], s32 top, s32 bottom) {
+Aot *create_active_type80_proxy(s32 index, s32 (*c)[2], s32 top, s32 bottom) {
     Aot *a = func_00590BF0(0);
 
     if (a == NULL) {
@@ -584,7 +584,7 @@ Aot *create_active_type80_proxy_with_owner_geometry_and_height_arguments_candida
 }
 
 /* A room object's own area (type 0x81). */
-Aot *create_active_type81_proxy_with_owner_byte240_snapshot_candidate(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top) {
+Aot *create_active_type81_proxy(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top) {
     Aot *a = func_00590BF0(0);
 
     if (a == NULL) {
@@ -605,7 +605,7 @@ Aot *create_active_type81_proxy_with_owner_byte240_snapshot_candidate(ItemObj *o
 }
 
 /* A room object's side area (type 0x82; side 0 or 1). */
-Aot *create_active_type82_proxy_with_owner_snapshot_and_extra_byte_candidate(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top, s32 side) {
+Aot *create_active_type82_proxy(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top, s32 side) {
     Aot *a = func_00590BF0(0);
 
     if (a == NULL) {
@@ -627,7 +627,7 @@ Aot *create_active_type82_proxy_with_owner_snapshot_and_extra_byte_candidate(Ite
 }
 
 /* The area on top of a room object (type 0x83). */
-Aot *create_active_type83_proxy_with_contact_flag_one_candidate(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top) {
+Aot *create_active_type83_proxy(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top) {
     Aot *a = func_00590BF0(0);
 
     if (a == NULL) {
@@ -658,7 +658,7 @@ void dispatch_linked_collision_proxy_callback_from_type_high_bit_candidate(Aot *
 
 /* A kind-3 zone stepped in: its sound (and message), for whom it's meant. */
 #ifdef NON_MATCHING   /* registers: z and o swapped (s1/s2) */
-void collision_proxy_set_policy_selected_flag_and_optional_event_candidate(ZoneSnd *z) {
+void collision_proxy_set_policy_selected_flag(ZoneSnd *z) {
     DrawObjFull *o = z->who;
     s32 id;
 
@@ -683,12 +683,12 @@ void collision_proxy_set_policy_selected_flag_and_optional_event_candidate(ZoneS
         if (!is_idle()) {
             return;
         }
-        if (is_locally_controlled_actor_candidate(o)) {
+        if (is_locally_controlled_actor(o)) {
             return;
         }
         break;
     case 4:
-        if (!is_locally_controlled_actor_candidate(o)) {
+        if (!is_locally_controlled_actor(o)) {
             return;
         }
         break;
@@ -700,23 +700,23 @@ void collision_proxy_set_policy_selected_flag_and_optional_event_candidate(ZoneS
     case 1:
         if (is_idle() == 1) {
             PlayerFlag_Put(id, 1, o->kind);
-        } else if (is_locally_controlled_actor_candidate(o)) {
+        } else if (is_locally_controlled_actor(o)) {
             PlayerFlag_Put(id, 1, 0);
         }
         break;
     case 2:
         EvFlag_PutAsOurs(id, 1);
-        if (z->msg != 0xFFFF && is_locally_controlled_actor_candidate(o)) {
+        if (z->msg != 0xFFFF && is_locally_controlled_actor(o)) {
             request_mode0_spk_text_with_explicit_lifetime_priority_and_zero_delay(z->msg, 0x3C, 4);
         }
         break;
     case 3:
         if (is_idle() == 1) {
             PlayerFlag_Put(id, 1, o->kind);
-        } else if (is_locally_controlled_actor_candidate(o)) {
+        } else if (is_locally_controlled_actor(o)) {
             PlayerFlag_Put(id, 1, 0);
         }
-        if (z->msg != 0xFFFF && is_locally_controlled_actor_candidate(o)) {
+        if (z->msg != 0xFFFF && is_locally_controlled_actor(o)) {
             request_mode0_spk_text_with_explicit_lifetime_priority_and_zero_delay(z->msg, 0x3C, 4);
         }
         break;
@@ -727,7 +727,7 @@ void collision_proxy_set_policy_selected_flag_and_optional_event_candidate(ZoneS
 /* A kind-5 zone stepped in: its message (by flag, item or event; per character; following
    ones), a sound, and its value. */
 #ifdef NON_MATCHING   /* first draft: the player index's dead else, the count's sign extension, branch layout */
-void collision_proxy_request_conditional_counter_indexed_event_and_optional_task_candidate(ZoneMsg *z) {
+void collision_proxy_request_conditional(ZoneMsg *z) {
     DrawObjFull *o = z->who;
     u16 msg;
     u8 kind;
@@ -736,7 +736,7 @@ void collision_proxy_request_conditional_counter_indexed_event_and_optional_task
     if (o->type != 0) {
         return;
     }
-    if (is_locally_controlled_actor_candidate(o) == 0) {
+    if (is_locally_controlled_actor(o) == 0) {
         return;
     }
     kind = D_00476DD0[D_0048BF60.unk1D].unkB98;
@@ -853,7 +853,7 @@ void collision_proxy_classify_kind_zero_room_mask_contact_and_publish_target_can
                 FlagWord_SetTold(z->room2, z->id2, 3);
             }
             D_00476DC5[D_0048BF60.unk1D] = 1;
-            if (is_locally_controlled_actor_candidate(o) != 0) {
+            if (is_locally_controlled_actor(o) != 0) {
                 D_0048AFB0[D_00306590.unk1C][1] |= (u16)(1 << z->id);
             }
             goto stand;
@@ -872,7 +872,7 @@ void collision_proxy_classify_kind_zero_room_mask_contact_and_publish_target_can
                         o->unkAB9 = D_0023A8F0[z->type] + 0x21;
                         o->unkAB8 = 1;
                         z->lock = 200;
-                        if (is_locally_controlled_actor_candidate(o) != 0) {
+                        if (is_locally_controlled_actor(o) != 0) {
                             D_0048AFB0[D_00306590.unk1C][1] |= (u16)(1 << z->id);
                         }
                         clear_gameplay_ui_owner_gate_and_close_candidate();
@@ -880,9 +880,9 @@ void collision_proxy_classify_kind_zero_room_mask_contact_and_publish_target_can
                         goto msg;
                     }
                     if (z->key == it) {
-                        if (is_locally_controlled_actor_candidate(o) != 0) {
+                        if (is_locally_controlled_actor(o) != 0) {
                             func_00590B40(1);
-                            request_mode2_spk_text_with_explicit_delay_lifetime_priority_one(2, 0x28, 0x3C);
+                            request_mode2_spk_text(2, 0x28, 0x3C);
                             D_0048AFB0[D_00306590.unk1C][1] |= (u16)(1 << z->id);
                         }
                         o->unkAB9 = D_0023A8F0[z->type] + 3;
@@ -891,7 +891,7 @@ void collision_proxy_classify_kind_zero_room_mask_contact_and_publish_target_can
                         if (z->linked != 0) {
                             FlagWord_ClearTold(z->room2, z->id2, 0);
                         }
-                        consume_matching_primary_inventory_content_with_flag200_candidate(o, z->key);
+                        consume_matching_primary_inventory(o, z->key);
                         clear_gameplay_ui_owner_gate_and_close_candidate();
                     } else {
                         o->unkAB9 = 0;
@@ -908,8 +908,8 @@ void collision_proxy_classify_kind_zero_room_mask_contact_and_publish_target_can
                     if (z->lock <= 0) {
                         o->unkAB9 = D_0023A8F0[z->type] + 0x25;
                         FlagWord_ClearTold(D_00306590.unk1C, z->id, 0);
-                        if (is_locally_controlled_actor_candidate(o) != 0) {
-                            request_mode2_spk_text_with_explicit_delay_lifetime_priority_one(2, 0x28, 0x3C);
+                        if (is_locally_controlled_actor(o) != 0) {
+                            request_mode2_spk_text(2, 0x28, 0x3C);
                         }
                         if (z->linked != 0) {
                             FlagWord_ClearTold(z->room2, z->id2, 0);
@@ -918,15 +918,15 @@ void collision_proxy_classify_kind_zero_room_mask_contact_and_publish_target_can
                     } else {
                         o->unkAB9 = D_0023A8F0[z->type] + 0x23;
                         o->unkAB8 = 0;
-                        request_bank_one_sound_with_optional_position_and_zero_owner_candidate((u8 *)*(void **)((u8 *)o->model + 0x85C) + 0x30, select_object_scene_program_code_from_selector_and_slot_style_byte((u8)z->model, 1));
+                        request_bank1_sound_no_owner((u8 *)*(void **)((u8 *)o->model + 0x85C) + 0x30, select_object_scene_program_code((u8)z->model, 1));
                     }
                     break;
                 default:
                     DOOR_SEEN(z);
                     if (z->key == -2) {
                         o->unkAB9 = D_0023A8F0[z->type] + 9;
-                        if (is_locally_controlled_actor_candidate(o) != 0) {
-                            request_mode2_spk_text_with_explicit_delay_lifetime_priority_one(2, 0x28, 0x3C);
+                        if (is_locally_controlled_actor(o) != 0) {
+                            request_mode2_spk_text(2, 0x28, 0x3C);
                         }
                         FlagWord_ClearTold(D_00306590.unk1C, z->id, 0);
                         if (z->linked != 0) {
@@ -934,7 +934,7 @@ void collision_proxy_classify_kind_zero_room_mask_contact_and_publish_target_can
                         }
                     } else {
                         o->unkAB9 = D_0023A8F0[z->type] + 5;
-                        if (is_locally_controlled_actor_candidate(o) != 0) {
+                        if (is_locally_controlled_actor(o) != 0) {
                             if (z->sound != 0xFFFF) {
                                 request_mode0_spk_text_with_explicit_delay_lifetime_and_priority(z->sound, 0x14, 0x28, 3);
                             }
@@ -958,8 +958,8 @@ void collision_proxy_classify_kind_zero_room_mask_contact_and_publish_target_can
             DOOR_SEEN(z);
             if (D_0048AFB0[D_00306590.unk1C][3] & (1 << z->id)) {
                 o->unkAB9 = D_0023A8F0[z->type] + 0x27;
-                if (is_locally_controlled_actor_candidate(o) != 0) {
-                    request_mode2_spk_text_with_explicit_delay_lifetime_priority_one(1, 0x28, 0x3C);
+                if (is_locally_controlled_actor(o) != 0) {
+                    request_mode2_spk_text(1, 0x28, 0x3C);
                 }
             } else {
                 o->unkAB9 = D_0023A8F0[z->type] + 1;
@@ -978,14 +978,14 @@ void collision_proxy_classify_kind_zero_room_mask_contact_and_publish_target_can
             break;
         case 2:
             if (D_00470090.entries[z->id][1] == 0) {
-                route_eight_byte_type_seven_three_argument_message(room, z->id, 1);
-                set_room_flag_channel_two_then_publish_type2_object_flag_event(D_00306590.unk1C, z->id, 1);
-                route_eight_byte_type_seven_three_argument_message(z->room2, z->id2, 1);
+                route_eight_byte_type_seven_three(room, z->id, 1);
+                set_room_flag_channel_two(D_00306590.unk1C, z->id, 1);
+                route_eight_byte_type_seven_three(z->room2, z->id2, 1);
                 o->unkAB9 = 0x1D;
             } else {
-                route_eight_byte_type_seven_three_argument_message(room, z->id, 0);
-                set_room_flag_channel_two_then_publish_type2_object_flag_event(D_00306590.unk1C, z->id, 0);
-                route_eight_byte_type_seven_three_argument_message(z->room2, z->id2, 0);
+                route_eight_byte_type_seven_three(room, z->id, 0);
+                set_room_flag_channel_two(D_00306590.unk1C, z->id, 0);
+                route_eight_byte_type_seven_three(z->room2, z->id2, 0);
                 o->unkAB9 = 0x1E;
             }
             break;
@@ -1000,7 +1000,7 @@ void collision_proxy_classify_kind_zero_room_mask_contact_and_publish_target_can
         }
         o->unkAB8 = 1;
         o->unkAD1 = 0xFF;
-        if (o->unkABA != 0 && is_locally_controlled_actor_candidate(o) != 0) {
+        if (o->unkABA != 0 && is_locally_controlled_actor(o) != 0) {
             D_0048BF60.unk35 = z->id2;
             D_0048BF60.unk37 = 1;
             D_00306590.unk20 = D_00306590.unk1A;
@@ -1016,7 +1016,7 @@ void collision_proxy_classify_kind_zero_room_mask_contact_and_publish_target_can
         }
         if (z->call == 1 && o->unkABA == 1) {
             z->call = -1;
-            set_missing_session_flag_or_notify_missing_primary_flag_candidate((z->callArg & 0xF000) >> 12, z->callArg & 0x1FF);
+            set_missing_session_flag((z->callArg & 0xF000) >> 12, z->callArg & 0x1FF);
         }
         break;
     case 1:
@@ -1111,7 +1111,7 @@ void collision_proxy_classify_kind_zero_room_mask_contact_and_publish_target_can
    D_0048AC10's first row. */
 #pragma push
 #pragma optimization_level 4 /* match: -O4 for this function (the flag number and word index take the original's registers) */
-void set_missing_session_flag_or_notify_missing_primary_flag_candidate(s32 which, s32 n) {
+void set_missing_session_flag(s32 which, s32 n) {
     u32 w;
     s32 k;
     s32 i;
@@ -1161,7 +1161,7 @@ s32 func_00550E90(u8 id) {
 
 /* A new area of type 0x86 from func_00590BF0: src's 0x20 bytes at its start, b and c at 0x20
    and 0x24, 0x80 bytes cleared from 0x40, unk3C set. NULL when there is no room. */
-Aot *allocate_type86_quad_record_with_integer_height_span_candidate(void *src, s32 b, s32 c) {
+Aot *allocate_type86_quad_record(void *src, s32 b, s32 c) {
     Aot *a = func_00590BF0(0);
 
     if (a == NULL) {

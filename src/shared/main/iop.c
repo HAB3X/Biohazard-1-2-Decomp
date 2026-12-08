@@ -24,10 +24,10 @@ extern char D_00232160[];   /* "...PFS.IRX;1" */
 extern char D_00232180[];   /* "hdd0:" */
 extern char D_00217368[];   /* HDD.IRX args: "-o" "2" "-n" "3" */
 extern char D_00217380[];   /* PFS.IRX args: "-m" "2" "-n" "24" "-o" "8" */
-void func_001BB570(void);
-void func_001BB6F0(void);
-void func_001BB610(void *arg);
-void func_001BB6E0(void *sema);
+void start_power_off_thread(void);
+void check_game_file_sizes(void);
+void power_off_thread_body(void *arg);
+void power_off_callback(void *sema);
 extern char D_00232188[], D_00232190[], D_00232198[];
 extern s32 D_0023BBC0;
 void func_34A320(void);
@@ -39,7 +39,7 @@ extern s32 _gp;
 void *sceCdPOffCallback(void (*func)(void *), void *data);
 
 /* Load an IOP module from disc, retrying `tries` times (0: once, report failure). */
-void load_iop_module_once_or_bounded_retry_with_error_log_candidate(char *path, s32 argLen, char *args, s32 tries) {
+void load_iop_module_with_retry(char *path, s32 argLen, char *args, s32 tries) {
     s32 i;
 
     if (tries == 0) {
@@ -57,7 +57,7 @@ void load_iop_module_once_or_bounded_retry_with_error_log_candidate(char *path, 
 }
 
 /* Load and start an IOP module; -1 when the module ends right away (its device isn't there). */
-s32 func_001BB500(char *path, s32 argLen, char *args) {
+s32 load_and_start_iop_module(char *path, s32 argLen, char *args) {
     s32 result;
 
     while (sceSifLoadStartModule(path, argLen, args, &result) < 0) {
@@ -66,34 +66,34 @@ s32 func_001BB500(char *path, s32 argLen, char *args) {
 }
 
 /* HDD setup: load the HDD driver stack and check for the game's data on the HDD. */
-void func_001BB420(void) {
+void set_up_hdd_driver_stack(void) {
     D_00239FE0 = 3;
     D_0023BBB4 = 0;
     if (sceSifSearchModuleByName(D_002320F0) < 0) {
-        if (func_001BB500(D_00232100, 0, NULL) < 0) {
+        if (load_and_start_iop_module(D_00232100, 0, NULL) < 0) {
             return;
         }
     }
-    if (func_001BB500(D_00232120, 0, NULL) < 0) {
+    if (load_and_start_iop_module(D_00232120, 0, NULL) < 0) {
         return;
     }
-    if (func_001BB500(D_00232140, 10, D_00217368) < 0) {
+    if (load_and_start_iop_module(D_00232140, 10, D_00217368) < 0) {
         return;
     }
-    if (func_001BB500(D_00232160, 16, D_00217380) < 0) {
+    if (load_and_start_iop_module(D_00232160, 16, D_00217380) < 0) {
         return;
     }
-    func_001BB570();
+    start_power_off_thread();
     D_00239FE0 = sceDevctl(D_00232180, 0x4807, NULL, 0, NULL, 0);
 #ifdef VERSION_F2
     sceDevctl(D_00232180, 0x4803, &D_0024ADD0, 1, NULL, 0);
 #endif
-    func_001BB6F0();
+    check_game_file_sizes();
 }
 
-/* Starts the thread that waits for the console's power-off (func_001BB610, woken through the semaphore by the
+/* Starts the thread that waits for the console's power-off (power_off_thread_body, woken through the semaphore by the
    CD/DVD library's power-off callback). */
-void func_001BB570(void) {
+void start_power_off_thread(void) {
     struct SemaParam sp;
     struct ThreadParam tp;
 
@@ -104,12 +104,12 @@ void func_001BB570(void) {
     ChangeThreadPriority(GetThreadId(), 2);
     tp.stackSize = 0x2000;
     tp.gpReg = &_gp;
-    tp.entry = func_001BB610;
+    tp.entry = power_off_thread_body;
     tp.stack = D_003069D0;
     tp.initPriority = 1;
     D_00239FE8 = CreateThread(&tp);
     StartThread(D_00239FE8, (void *)D_00239FE4);
-    sceCdPOffCallback(func_001BB6E0, (void *)D_00239FE4);
+    sceCdPOffCallback(power_off_callback, (void *)D_00239FE4);
 }
 
 /* The power-off thread: once woken, sends devctls to pfs:, dev9x: and cdrom0: (the last two until they take)
@@ -120,7 +120,7 @@ extern char D_0023DF98[], D_0023DFA0[], D_0023DFB8[];
 extern s32 D_0024ADD4;         /* File 2: the power-off request's drive status */
 
 /* File 2 powers the console down itself: the hard disk idle (or shut), then the expansion bay off. */
-void func_001BB610(void *sema) {
+void power_off_thread_body(void *sema) {
     WaitSema((s32)sema);
     func_34DA60();
     if (sceSifSearchModuleByName(D_0023DF98) >= 0) {
@@ -148,7 +148,8 @@ void func_001BB610(void *sema) {
     }
 }
 #else
-void func_001BB610(void *sema) {
+/* Thread body that waits for its semaphore, then checks the hard disk and network devices. */
+void power_off_thread_body(void *sema) {
     WaitSema((s32)sema);
     func_34A320();
     sceDevctl(D_00232188, 0x5003, NULL, 0, NULL, 0);
@@ -164,12 +165,12 @@ void func_001BB610(void *sema) {
 #endif
 
 /* The CD/DVD library's power-off callback: wakes the thread. */
-void func_001BB6E0(void *sema) {
+void power_off_callback(void *sema) {
     iSignalSema((s32)sema);
 }
 
 /* Ends the power-off thread and its semaphore, and closes the HDD. */
-void func_001BBAD0(void) {
+void end_power_off_thread(void) {
     if (D_00239FE8 >= 0) {
         sceCdPOffCallback(NULL, NULL);
         TerminateThread(D_00239FE8);

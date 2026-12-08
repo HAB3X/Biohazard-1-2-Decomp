@@ -23,7 +23,7 @@ extern u8 D_00740B10[];
 extern u8 D_00740B78[];
 extern u8 D_00740BE0[];
 void flSetRenderState(s32 state, void *value);
-void emit_full_viewport_colored_primitive_packet_candidate(s32 a, s32 b);
+void emit_full_viewport_color_packet(s32 a, s32 b);
 void func_00348A60(void);
 void func_00345740(void);
 void func_006C6850(u8 *out, u8 *src, s32 flag, s32 c);
@@ -34,7 +34,7 @@ s8 sample_first_route_point_with_unrestricted_following_node_candidate(f32 *pos,
 s8 lookup_direct_or_recursive_route_neighbor_and_edge_candidate(s8 from, s32 to, u8 *next);
 s8 find_nearest_route_point_index_for_neighbor_filters_candidate(f32 *pos, s32 to, s8 a, s8 b);
 s8 sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(f32 *pos, s32 to, s8 a, s8 b, s32 c);
-void seed_record_route_work_timer_from_ten_times_parameter_candidate(u8 *rec, void *place);
+void seed_record_route_work_timer(u8 *rec, void *place);
 void send_type3a_record_state_auxiliary_position_event_candidate(void *e, s32 to, s32 edge, s16 r);
 void write_record40_and_optionally_send_type39_event_candidate(u8 *rec, u8 value);
 void request_actor_sound_on_primary_animation_frame_crossing_candidate(s32 frame, Thing *t, s32 sound, s32 range, f32 speed);
@@ -84,7 +84,7 @@ s32 func_006B3200(u16 buttons) {
 /* Steps a record's route to the next node for the target, samples the next route point into the place (first and
    then jittered endpoint), restarts its work timer and publishes the type 3A and 39 state events; returns 0 when no
    neighbour exists. */
-s32 advance_record_route_segment_and_publish_state_candidate(u8 *rec, PlaceView *place, s32 to, s8 *seq) {
+s32 advance_record_route_segment(u8 *rec, PlaceView *place, s32 to, s8 *seq) {
     u8 edge;
     f32 pos[3];
     s8 from;
@@ -104,7 +104,7 @@ s32 advance_record_route_segment_and_publish_state_candidate(u8 *rec, PlaceView 
         place->unk10 = find_nearest_route_point_index_for_neighbor_filters_candidate(pos, to, a, from);
         place->unk16 = sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(pos, to, a, from, (s8)place->unk10);
     }
-    seed_record_route_work_timer_from_ten_times_parameter_candidate(rec, place);
+    seed_record_route_work_timer(rec, place);
     send_type3a_record_state_auxiliary_position_event_candidate(rec, (u8)to, edge, func_001ADEF0(1) & 7);
     write_record40_and_optionally_send_type39_event_candidate(rec, rec[0x40]);
     return 1;
@@ -150,7 +150,7 @@ void func_006B6F00(void) {
         }
         if (sel[0] != 0) {
             flSetRenderState(0x6C, (void *)1);
-            emit_full_viewport_colored_primitive_packet_candidate(0, 0);
+            emit_full_viewport_color_packet(0, 0);
             func_00348A60();
             flSetRenderState(0x63, 0);
             flSetRenderState(0x67, (void *)-1);

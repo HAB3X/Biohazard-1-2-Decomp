@@ -24,10 +24,10 @@ s32 dialog_anim_seq();
 s32 dialog_result_branch();
 extern s32 f2_D_005F94A8[];
 extern s8 f2_D_0062E23F[];
-s32 set_rgb_palette_entry_and_publish_opaque_color(s32);
-s32 register_unique_render_callback_up_to_eight(s32 *);
-s32 draw_status_sprite_three_passes_after_frame_drain_candidate();
-s32 set_active_font_control_word_a0_candidate(s32);
+s32 set_palette_entry_opaque(s32);
+s32 register_unique_render_callback_up(s32 *);
+s32 draw_status_sprite_three_passes();
+s32 set_active_font_control_word_a0(s32);
 s32 func_00540080();
 s32 func_00540240();
 s32 func_00542840(void *);
@@ -35,7 +35,7 @@ s32 func_00542BF0(s16, s32, s32, s32 *);
 s32 func_00542DD0();
 s32 func_00542E90();
 s32 clear_overlay_callback_pool();
-void *allocate_first_free_overlay_callback_slot();
+void *allocate_first_free_overlay_callback();
 extern s32 draw_overlay_pool_and_avatars[];
 s32 init_lobby_avatar_workspace();
 s32 func_005491C0();
@@ -48,7 +48,7 @@ s32 func_005CB8F0();
 s32 func_005CF7E0(u8 *, s32);
 s32 func_005D05E0();
 s32 func_005D0B60();
-s32 func_1B4750();
+s32 load_image_into_big_buffer();
 s32 func_1BBD90();
 s32 memcpy(s32 *, s32, s32);
 s32 memset(s32 *, s32, s32);
@@ -82,16 +82,16 @@ void func_005431E0(void) {
     memset(D_0062E230, 0, 0x79F4);
     func_00542DD0();
     ui_sound_play_b(0, 1);
-    set_rgb_palette_entry_and_publish_opaque_color(0);
+    set_palette_entry_opaque(0);
     D_0062E237[0] = 1;
     init_lobby_avatar_workspace();
     clear_overlay_callback_pool();
     func_005491C0();
-    draw_status_sprite_three_passes_after_frame_drain_candidate();
+    draw_status_sprite_three_passes();
     func_00540240();
     reset_net_session_state();
     clr_eft_work();
-    register_unique_render_callback_up_to_eight(draw_overlay_pool_and_avatars);
+    register_unique_render_callback_up(draw_overlay_pool_and_avatars);
     func_00553450();
     func_0059A980();
     func_00542E90();
@@ -106,16 +106,16 @@ void func_005432B0(void) {
     memset(D_0062E230, 0, 0x79F4);
     func_00542DD0();
     ui_sound_play_b(0, 1);
-    set_rgb_palette_entry_and_publish_opaque_color(0);
+    set_palette_entry_opaque(0);
     D_0062E237[0] = 1;
     init_lobby_avatar_workspace();
     clear_overlay_callback_pool();
     func_005491C0();
-    draw_status_sprite_three_passes_after_frame_drain_candidate();
+    draw_status_sprite_three_passes();
     func_00540240();
     reset_net_session_state();
     clr_eft_work();
-    register_unique_render_callback_up_to_eight(draw_overlay_pool_and_avatars);
+    register_unique_render_callback_up(draw_overlay_pool_and_avatars);
     func_00553450();
     func_0059A980();
     func_005BC9E0();
@@ -201,14 +201,14 @@ void roster_set_selected_local(s32 arg0, s32 arg1) {
 
 void screen_gfx_reset(void) {
     func_00561350();
-    func_1B4750();
-    set_active_font_control_word_a0_candidate(1);
+    load_image_into_big_buffer();
+    set_active_font_control_word_a0(1);
 }
 
 void spawn_clock_widget(void) {
     void *temp_v0;
 
-    temp_v0 = allocate_first_free_overlay_callback_slot();
+    temp_v0 = allocate_first_free_overlay_callback();
     if (temp_v0 != NULL) {
         *(s8 *)((u8 *)temp_v0 + 0) = 1;
         *(s32 **)((u8 *)temp_v0 + 0xC) = clock_widget_cb;

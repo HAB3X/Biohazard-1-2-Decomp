@@ -21,22 +21,22 @@ extern char D_0056BC60[];       /* "COLLECTION MENU" */
 extern char D_0056BC70[];       /* "DATA CONVERT" */
 
 s32 Vram_AllocBlock(u32 size);
-void set_active_font_line_and_glyph_advance_size_candidate(s32 a);
-void set_active_font_cursor_xy_candidate(s32 x, s32 y);
-void set_active_font_draw_order_word78_candidate(s32 a);
-void set_active_font_palette_index_word_candidate(s32 a);
-void set_active_font_packed_rgba_candidate(u32 color);
+void set_font_line_and_advance_size(s32 a);
+void set_active_font_cursor_xy(s32 x, s32 y);
+void set_active_font_draw_order_word78(s32 a);
+void set_active_font_palette_index_word(s32 a);
+void set_active_font_packed_rgba(u32 color);
 void func_001B43C0(char *s);
 
 void clr_eft_work(void);
-void func_001B39B0(s32 mode);
-void unregister_first_render_callback_and_compact(void (*fn)(void));
-void register_unique_render_callback_up_to_eight(void (*fn)(void));
-void set_rgb_palette_entry_and_publish_opaque_color(s32 a);
-void release_first_matching_asset_for_each_key_in_range_candidate(s32 id, s32 n);
-void stop_three_stream_channels_in_status_three_candidate(void);
+void load_font_and_start_text_list(s32 mode);
+void unregister_render_callback(void (*fn)(void));
+void register_unique_render_callback_up(void (*fn)(void));
+void set_palette_entry_opaque(s32 a);
+void release_assets_by_key_range(s32 id, s32 n);
+void stop_three_stream_channels(void);
 void func_001AEFE0(s32 a);
-void func_0019C020(u16 id);
+void release_vram_block(u16 id);
 void flPS2ReleaseSystemMemory(void *p);
 void func_005442B0(void);
 void func_00549DA0(void);
@@ -109,19 +109,19 @@ extern u8 D_003137AC[];         /* 1: 30 frames a second */
 extern s32 *D_002496A0[2];
 s32 func_0054EE50(u8 *file, PackTable *t);
 s32 func_0054ED50(PackTable *src, PackTable *dst);
-void func_001C28B0(s32 a);
+void load_item_menu_list_entry(s32 a);
 void func_001C2920(void);
 void func_001C2930(void);
-void advance_queued_text_lifetimes_fades_and_gameplay_ui_gate_candidate(void);
-void clear_ui_render_state_and_register_callback_candidate(void);
-void clear_resident_text_queue_work_only_candidate(void);
-void draw_admitted_queued_messages_after_priority_suppression_candidate(void);
-void create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(s32 a, s32 b, u8 *c, s32 d, s32 e, u8 *f);
+void advance_queued_text_lifetimes(void);
+void clear_ui_render_state_and_register(void);
+void clear_resident_text_queue_work_only(void);
+void draw_queued_messages(void);
+void create_text_message_unless_suppressed(s32 a, s32 b, u8 *c, s32 d, s32 e, u8 *f);
 void *memset(void *p, s32 c, u32 n);
 void func_0054E9F0(s32 *out);
 void func_0054EA60(s32 a, s32 b, s32 c, s32 d);
 s32 rescache_lookup_current(s32 id);
-void emit_textured_sprite_from_signed_halfword_descriptor_candidate(SpriteBox *s);
+void emit_textured_sprite_from_desc(SpriteBox *s);
 char **func_001C1D40(void);
 
 /* match: func_005446C0 passes its screen to these, as the original does, so they have no prototypes here. */
@@ -132,18 +132,18 @@ void func_005459A0(void *w);
 void func_00544D10();
 int sprintf(char *s, const char *fmt, ...);
 extern char D_0056BC80[];       /* a text file's name from an entry's */
-u32 *append_gs_host_to_local_image_upload_dma_reference_packet_candidate(u32 *p, u8 *src, s32 dbp, s32 dbw, s32 psm, s32 x, s32 y, s32 w, s32 h);
+u32 *append_gs_image_upload_dma_packet(u32 *p, u8 *src, s32 dbp, s32 dbw, s32 psm, s32 x, s32 y, s32 w, s32 h);
 void func_00546870(u32 *p, void *arg);
 void func_0054A190(ShopWork *l);
-void initialize_render_state_if_flag_clear_candidate(void);
-void publish_combined_render_mode_from_two_lookup_tables(s32 a, s32 b);
+void initialize_render_state_if_flag_clear(void);
+void publish_combined_render_mode(s32 a, s32 b);
 void flSetRenderState(s32 cmd, u32 arg);
 extern u32 flPs2VIF1Control[];
 s32 flPS2DmaAddQueue(u32 entry, void *q);
 void flPS2DmaWait(void);
 s32 measure_text_width(char *s);
-void decode_ff_xor_message_string_to_destination_candidate(char *s, char *out);
-void *func_001A9770(char *name, s32 mode);
+void decode_ff_xor_message_string(char *s, char *out);
+void *open_archive_member_by_name(char *name, s32 mode);
 s32 ADXF_GetFsizeSct(void *adxf);
 s32 ADXF_ReadNw(void *adxf, s32 sectors, void *buf);
 s32 ADXF_GetStat(void *adxf);
@@ -156,7 +156,7 @@ void *Mem_Alloc(u32 size, s32 mode);
 u32 flPS2GetSystemBuffAdrs(void *handle);
 void func_005447E0(void);
 void func_00544B40(void);
-void initialize_model_part_record_arena_candidate(s32 a);
+void initialize_model_part_record_arena(s32 a);
 void func_00547C50(s32 a);
 
 /* Starts the Collection menu in the task's memory: the shop's work, then its own (D_0024B074) with the draw
@@ -216,11 +216,11 @@ void func_005448B0(u8 *w) {
     D_0024B074->unk22D8 = D_0024B074->unk2270;
     D_0024B074->unk22DC = (s32 *)((u32)D_0024B074->unk22D8 + 0x8000);
     D_0024B074->unk22BC = buf - (w + 0xB40);
-    initialize_model_part_record_arena_candidate(0x400);
+    initialize_model_part_record_arena(0x400);
     D_0024B074->unkE8 = 0;
     func_00547C50(0);
-    func_001B39B0(7);
-    clear_ui_render_state_and_register_callback_candidate();
+    load_font_and_start_text_list(7);
+    clear_ui_render_state_and_register();
 }
 
 extern u8 D_00568530[];
@@ -262,27 +262,27 @@ void func_00543C40(void) {
             flSetRenderState(0x60, 0);
             flSetRenderState(0x63, 0);
             flSetRenderState(0x6C, 0);
-            tail_alias_texture_palette_residency_list_admission_candidate(1, &tex);
+            admit_texture_palette_residency(1, &tex);
             flSetRenderState(4, tex);
-            publish_combined_render_mode_from_two_lookup_tables(4, 5);
+            publish_combined_render_mode(4, 5);
             for (p = D_005685E0, i = 0; i < 15; i++) {
                 s = *p;
                 p++;
                 s.u1 += s.u0;
                 s.v1 += s.v0;
-                emit_textured_sprite_from_signed_halfword_descriptor_candidate(&s);
+                emit_textured_sprite_from_desc(&s);
             }
         }
     }
     msg = func_001C1DA0();
-    set_active_font_draw_order_word78_candidate(-2);
-    set_active_font_line_and_glyph_advance_size_candidate(0x18);
-    set_active_font_palette_index_word_candidate(0);
-    set_active_font_packed_rgba_candidate(0x80808080);
+    set_active_font_draw_order_word78(-2);
+    set_font_line_and_advance_size(0x18);
+    set_active_font_palette_index_word(0);
+    set_active_font_packed_rgba(0x80808080);
     {
         s32 chars = measure_text_width(msg[4]);     /* match: a local, for the multiply's registers */
 
-        set_active_font_cursor_xy_candidate((0x280 - chars * 12) / 2, 0x32);
+        set_active_font_cursor_xy((0x280 - chars * 12) / 2, 0x32);
     }
     func_001B43C0(msg[4]);
     o = D_0024B074->unk22B0;
@@ -290,18 +290,18 @@ void func_00543C40(void) {
         return;
     }
     y = 0x130;
-    set_active_font_packed_rgba_candidate(0x80008080);
-    set_active_font_line_and_glyph_advance_size_candidate(0x14);
+    set_active_font_packed_rgba(0x80008080);
+    set_font_line_and_advance_size(0x14);
     lines = D_0024B074->sel == 0 ? &msg[5] : &msg[9];
     for (i = 0; i < 4; i++, y += 0x16) {
-        set_active_font_cursor_xy_candidate(0x74, y);
+        set_active_font_cursor_xy(0x74, y);
         func_001B43C0(*lines++);
     }
 }
 
 extern f32 D_0024B098, D_0024B09C;      /* the background's scroll */
 extern f32 D_00249198, D_002491EC;      /* its speeds */
-void request_bank_twelve_sound_by_event_candidate(s32 id);
+void request_bank_twelve_sound_by_event(s32 id);
 void func_001C2A50(s32 a, s32 b);
 s32 func_001C2E20(void);
 s32 McActResult(void);
@@ -325,11 +325,11 @@ void func_00543F50(s8 *w) {
     }
     switch (w[2]) {
     case 0:
-        func_001B39B0(7);
+        load_font_and_start_text_list(7);
         D_0024B074 = (CollectionWork *)(w + 0x228);
         memset(D_0024B074, 0, sizeof(CollectionWork));
-        register_unique_render_callback_up_to_eight(func_005442B0);
-        register_unique_render_callback_up_to_eight(func_00543C40);
+        register_unique_render_callback_up(func_005442B0);
+        register_unique_render_callback_up(func_00543C40);
         func_001BA7A0(8);
         D_0024B074->unk22B0 = w;
         D_0024B074->unk24 = 0x14;
@@ -344,19 +344,19 @@ void func_00543F50(s8 *w) {
         u16 pad = *(u16 *)(w + 0x58);
 
         if ((pad & 1) && D_0024B074->sel != 0) {
-            request_bank_twelve_sound_by_event_candidate(2);
+            request_bank_twelve_sound_by_event(2);
             D_0024B074->sel = 0;
         } else if ((pad & 2) && D_0024B074->sel == 0) {
-            request_bank_twelve_sound_by_event_candidate(2);
+            request_bank_twelve_sound_by_event(2);
             D_0024B074->sel = 1;
         } else {
             u16 hit = *(u16 *)(w + 0x52);
 
             if (hit & 0x20) {
-                request_bank_twelve_sound_by_event_candidate(4);
+                request_bank_twelve_sound_by_event(4);
                 w[2]++;
             } else if (hit & 0x10) {
-                request_bank_twelve_sound_by_event_candidate(1);
+                request_bank_twelve_sound_by_event(1);
                 func_001BA7A0(7);
                 D_0024B074->unk24 = 0x14;
                 w[2] = 0x63;
@@ -403,9 +403,9 @@ void func_00544690(u8 *w);
 void func_005448B0(u8 *w);
 void func_005403B0(void *w);
 void func_001DAC90(void);
-void clear_five_loaded_voice_archive_slot_bytes_candidate(void);
+void clear_voice_archive_slot_bytes(void);
 void func_001DAC60(void);
-void unregister_first_render_callback_and_compact(void (*fn)(void));
+void unregister_render_callback(void (*fn)(void));
 void func_00549BB0(s8 *w);      /* (the screens: some take no argument) */
 void func_005450A0(s8 *w);
 void func_00545B20(s8 *w);
@@ -433,9 +433,9 @@ void f2_func_00544370(s8 *w) {
         return;
     case 0:
         func_001DAC90();
-        clear_five_loaded_voice_archive_slot_bytes_candidate();
+        clear_voice_archive_slot_bytes();
         func_005448B0((u8 *)w + 0x228);
-        register_unique_render_callback_up_to_eight(func_005442B0);
+        register_unique_render_callback_up(func_005442B0);
         w[2]++;
         break;
     case 1:
@@ -477,35 +477,39 @@ void f2_func_00544370(s8 *w) {
     case 3:
         break;
     case 4:
-        func_001B39B0(6);
+        load_font_and_start_text_list(6);
         func_001DAC60();
-        unregister_first_render_callback_and_compact(func_005442B0);
+        unregister_render_callback(func_005442B0);
         func_00546420();
         func_005403B0(w);
         break;
     }
 }
 
+/* Clears the effect work, sets a collection menu field and loads font 6. */
 void func_005445A0(void) {
     clr_eft_work();
     ((s8 *)D_0024B074->unk22B0)[2] = 4;
-    func_001B39B0(6);
+    load_font_and_start_text_list(6);
 }
 
+/* Moves the collection menu to mode 2 with the given selection and removes its two draw callbacks. */
 void func_005445E0(s32 sel) {
     D_0024B074->mode = 2;
     D_0024B074->unk8 = 0;
     D_0024B074->sel = sel;
-    unregister_first_render_callback_and_compact(func_005442B0);
-    unregister_first_render_callback_and_compact(func_00549DA0);
+    unregister_render_callback(func_005442B0);
+    unregister_render_callback(func_00549DA0);
 }
 
+/* Moves the collection menu to mode 3 with the given selection. */
 void func_00544630(s32 sel) {
     D_0024B074->mode = 3;
     D_0024B074->unk8 = 0;
     D_0024B074->sel = sel;
 }
 
+/* Moves the collection menu to mode 1 with no selection and marks entry 0 of w as 2. */
 void func_00544690(u8 *w) {
     w[2] = 2;
     D_0024B074->mode = 1;
@@ -515,29 +519,30 @@ void func_00544690(u8 *w) {
 
 /* The menu: "COLLECTION" or "DATA CONVERT", the picked one highlighted. */
 void func_00544B50(void) {
-    set_active_font_draw_order_word78_candidate(-2);
-    set_active_font_line_and_glyph_advance_size_candidate(0x18);
-    set_active_font_palette_index_word_candidate(0);
-    set_active_font_packed_rgba_candidate(0x80808000);
-    set_active_font_cursor_xy_candidate(0x40, 0x20);
+    set_active_font_draw_order_word78(-2);
+    set_font_line_and_advance_size(0x18);
+    set_active_font_palette_index_word(0);
+    set_active_font_packed_rgba(0x80808000);
+    set_active_font_cursor_xy(0x40, 0x20);
     func_001B43C0(D_0056BC60);
-    set_active_font_line_and_glyph_advance_size_candidate(0x10);
-    set_active_font_cursor_xy_candidate(0x40, 0x38);
+    set_font_line_and_advance_size(0x10);
+    set_active_font_cursor_xy(0x40, 0x38);
     if (D_0024B074->sel == 0) {
-        set_active_font_packed_rgba_candidate(0x80008080);
+        set_active_font_packed_rgba(0x80008080);
     } else {
-        set_active_font_packed_rgba_candidate(0x80808080);
+        set_active_font_packed_rgba(0x80808080);
     }
     func_001B43C0(D_0056B9C8);
-    set_active_font_cursor_xy_candidate(0x40, 0x48);
+    set_active_font_cursor_xy(0x40, 0x48);
     if (D_0024B074->sel == 1) {
-        set_active_font_packed_rgba_candidate(0x80008080);
+        set_active_font_packed_rgba(0x80008080);
     } else {
-        set_active_font_packed_rgba_candidate(0x80808080);
+        set_active_font_packed_rgba(0x80808080);
     }
     func_001B43C0(D_0056BC70);
 }
 
+/* Sets up the collection screen's work area: clears its counters and reserves its video memory. */
 void func_00544C40(void) {
     D_0024B074->unk54 = 0;
     D_0024B074->unk50 = D_0024B074->unk54;
@@ -554,7 +559,7 @@ void func_00544C40(void) {
     D_0024B074->shown = 1.0f;
     D_0024B074->unk3D = 0;
     D_0024B074->unk3C = 0;
-    register_unique_render_callback_up_to_eight(func_005458B0);
+    register_unique_render_callback_up(func_005458B0);
 }
 
 /* L1 and R1 move between the screens 2 to 6: 1 when one was changed to. */
@@ -609,7 +614,7 @@ void func_00544DA0(s32 i) {
         e = (CollectionFile *)D_0024B074->entries;
         e += i;
         if (e->name[0] != 0) {
-            decode_ff_xor_message_string_to_destination_candidate(e->name, buf);
+            decode_ff_xor_message_string(e->name, buf);
             sprintf(D_0024B074->name, D_0056BC80, buf);
         }
     }
@@ -671,18 +676,20 @@ void func_00544EB0(void) {
 }
 #endif
 
+/* Moves the second collection list to the first one's selection and starts its draw callbacks. */
 void func_00544D10(void) {
     D_0024B078->sel = D_0024B074->sel;
     D_0024B078->top = D_0024B078->sel / 16 * 16;
     func_0054A190(D_0024B078);
-    unregister_first_render_callback_and_compact(func_005458B0);
-    register_unique_render_callback_up_to_eight(func_005442B0);
-    register_unique_render_callback_up_to_eight(func_00549DA0);
+    unregister_render_callback(func_005458B0);
+    register_unique_render_callback_up(func_005442B0);
+    register_unique_render_callback_up(func_00549DA0);
     D_0024B074->unk8 = 0;
-    func_0019C020(D_0024B074->unk2218);
+    release_vram_block(D_0024B074->unk2218);
     D_0024B074->unk2218 = 0;
 }
 
+/* Draws collection menu parts picked by its step. */
 void func_005458B0(void) {
     switch (D_0024B074->unk8) {
     case 1:
@@ -718,7 +725,7 @@ void func_0054BDB0(void *items, void *font, s32 n, u32 color);
    the frame's own x and y; otherwise x + 0x1D6 is added inside the loop. */
 static inline void DrawMenuLines(char **lines, s32 y, s32 x) {
     for (; *lines != NULL; lines++, y += 0x16) {
-        set_active_font_cursor_xy_candidate(x, y);
+        set_active_font_cursor_xy(x, y);
         func_001B43C0(*lines);
     }
 }
@@ -752,10 +759,10 @@ void func_00545700(s32 x, s32 y, s32 w, s32 h) {
         }
         func_0054BDB0(&b, D_00567250, 1, color);
     }
-    set_active_font_draw_order_word78_candidate(-2);
-    set_active_font_line_and_glyph_advance_size_candidate(0x10);
-    set_active_font_palette_index_word_candidate(0);
-    set_active_font_packed_rgba_candidate(0x80808080);
+    set_active_font_draw_order_word78(-2);
+    set_font_line_and_advance_size(0x10);
+    set_active_font_palette_index_word(0);
+    set_active_font_packed_rgba(0x80808080);
     DrawMenuLines(lines, y += 0x120, x += 0x1D6);
 }
 
@@ -767,7 +774,7 @@ extern MenuBox D_0056736E[];
 extern MenuBox D_00567380[];
 extern MenuBox D_0056738E[];
 void func_0054B0A0(ShopWork *w);
-void emit_full_viewport_colored_primitive_packet_candidate(s32 a, s32 b);
+void emit_full_viewport_color_packet(s32 a, s32 b);
 void func_00545EE0(void);
 
 /* Draws the collection menu: the list (func_0054B0A0), the frame, in step 4 its picture, and unless unk3D is 2
@@ -782,7 +789,7 @@ void func_00545F80(void) {
         func_00548CE0();
     }
     flSetRenderState(0x6C, 1);
-    emit_full_viewport_colored_primitive_packet_candidate(0, 0);
+    emit_full_viewport_color_packet(0, 0);
     flSetRenderState(0x6C, 0);
     if (D_0024B074->unk3D != 2) {
         func_0054BDB0(D_00567320, D_00567250, 3, -1);
@@ -807,6 +814,7 @@ void func_00545F80(void) {
     }
 }
 
+/* Sets up the collection menu's entry list and registers its draw callback. */
 void func_00545940(void) {
     D_0024B074->entries = D_0024B074->unk2248;
     D_0024B074->unk4C = D_0024B074->unk224C;
@@ -815,17 +823,18 @@ void func_00545940(void) {
     D_0024B074->unkE0 = 100;
     D_0024B074->unk3C = 0;
     D_0024B074->unk3D = 0;
-    register_unique_render_callback_up_to_eight(func_00545F80);
+    register_unique_render_callback_up(func_00545F80);
 }
 
+/* Moves the second collection list to the first one's selection and removes two draw callbacks. */
 void func_005459A0(void *w) {
     D_0024B078->sel = D_0024B074->sel;
     D_0024B078->top = D_0024B078->sel / 16 * 16;
     func_0054A190(D_0024B078);
-    unregister_first_render_callback_and_compact(func_00548CE0);
-    unregister_first_render_callback_and_compact(func_00545F80);
+    unregister_render_callback(func_00548CE0);
+    unregister_render_callback(func_00545F80);
     func_005485F0(1);
-    set_rgb_palette_entry_and_publish_opaque_color(0);
+    set_palette_entry_opaque(0);
     D_0024B074->unk8 = 0;
 }
 
@@ -916,7 +925,7 @@ void func_00545B20(s8 *w) {
             break;
         }
         D_0024B074->unk8 = 4;
-        set_rgb_palette_entry_and_publish_opaque_color(0);
+        set_palette_entry_opaque(0);
         D_0024B074->unk3C = 0;
     }
         /* fallthrough */
@@ -926,7 +935,7 @@ void func_00545B20(s8 *w) {
         s32 sel;
 
         if (func_005463F0() != 0) {
-            request_bank_twelve_sound_by_event_candidate(7);
+            request_bank_twelve_sound_by_event(7);
             func_005459A0(w);
             func_00544690((u8 *)w);
             break;
@@ -945,7 +954,7 @@ void func_00545B20(s8 *w) {
         }
         if (D_0024B074->pressed & 0x200) {
             D_0024B074->unk3D ^= 1;
-            request_bank_twelve_sound_by_event_candidate(0);
+            request_bank_twelve_sound_by_event(0);
         }
         sel = D_0024B074->sel;
         if (D_0024B074->pressed & 0x800) {
@@ -978,8 +987,8 @@ void func_00545B20(s8 *w) {
         if (sel != D_0024B074->sel) {
             D_0024B074->unk8 = 1;
             func_005485F0(1);
-            set_rgb_palette_entry_and_publish_opaque_color(0);
-            request_bank_twelve_sound_by_event_candidate(4);
+            set_palette_entry_opaque(0);
+            request_bank_twelve_sound_by_event(4);
         }
         break;
     }
@@ -998,12 +1007,12 @@ void func_00545EE0(void) {
     e += D_0024B074->sel;
 
     if (measure_text_width(e->text) != 0) {
-        set_active_font_draw_order_word78_candidate(-2);
-        set_active_font_line_and_glyph_advance_size_candidate(0x10);
-        set_active_font_palette_index_word_candidate(0);
-        set_active_font_packed_rgba_candidate(0x80808080);
-        set_active_font_cursor_xy_candidate(0x1A4, 0xA0);
-        decode_ff_xor_message_string_to_destination_candidate(e->text, buf);
+        set_active_font_draw_order_word78(-2);
+        set_font_line_and_advance_size(0x10);
+        set_active_font_palette_index_word(0);
+        set_active_font_packed_rgba(0x80808080);
+        set_active_font_cursor_xy(0x1A4, 0xA0);
+        decode_ff_xor_message_string(e->text, buf);
         func_001B43C0(buf);
     }
 }
@@ -1017,7 +1026,7 @@ void func_00546290(void) {
     case 0:
         break;
     case 1:
-        if ((D_0024B074->adxf = func_001A9770(D_0024B074->name, 1)) == NULL) {
+        if ((D_0024B074->adxf = open_archive_member_by_name(D_0024B074->name, 1)) == NULL) {
             D_0024B074->unk20F0 = 0;
             D_0024B074->unk2100[D_0024B074->unk20FC] = 0;
             break;
@@ -1085,13 +1094,13 @@ static void func_00546480(s32 slot) {
 /* Draws the picture's GS packet (two buffers in turn) when there is one. */
 void func_005466E0(void) {
     if (D_0024B074->unk2240 != 0) {
-        initialize_render_state_if_flag_clear_candidate();
+        initialize_render_state_if_flag_clear();
         flSetRenderState(0x63, 0);
         flSetRenderState(0x5F, 5);
         flSetRenderState(0x60, 0);
         flSetRenderState(0x6C, 0);
         flSetRenderState(0xD, 0);
-        publish_combined_render_mode_from_two_lookup_tables(4, 5);
+        publish_combined_render_mode(4, 5);
         flPS2DmaAddQueue(D_0024B074->queue[D_0024B074->queueSide] & 0x0FFFFFFF, flPs2VIF1Control);
         flSetRenderState(0x6C, 1);
         D_0024B074->queueSide ^= 1;
@@ -1099,6 +1108,7 @@ void func_005466E0(void) {
     }
 }
 
+/* Starts a request for a slot, unless one is already running. */
 s32 func_005461D0(s32 a, s32 slot, s32 c) {
     if (D_0024B074 == NULL) {
         return 1;
@@ -1115,6 +1125,7 @@ s32 func_005461D0(s32 a, s32 slot, s32 c) {
     return 0;
 }
 
+/* Returns the state of a slot's request: 0 loading, 1 loaded and -1 for none or unknown. */
 s32 func_00546240(s32 slot) {
     u8 s;
 
@@ -1131,6 +1142,7 @@ s32 func_00546240(s32 slot) {
     }
 }
 
+/* Tells whether the confirm button was pressed in the collection menu. */
 s32 func_005463F0(void) {
     if (D_0024B074 == NULL) {
         return 0;
@@ -1138,15 +1150,16 @@ s32 func_005463F0(void) {
     return (D_0024B074->pressed & 0x10) != 0;
 }
 
+/* Closes the collection menu: frees its memory, stops the music streams and resets its pointer. */
 void func_00546420(void) {
     D_00311D34[0] = D_0024B078->points;
     func_005485F0(0);
-    release_first_matching_asset_for_each_key_in_range_candidate(0x2600, 0x10);
+    release_assets_by_key_range(0x2600, 0x10);
     if (D_0024B074->unk40 != NULL) {
         flPS2ReleaseSystemMemory(D_0024B074->unk40);
     }
     D_0024B074 = NULL;
-    stop_three_stream_channels_in_status_three_candidate();
+    stop_three_stream_channels();
     func_001AEFE0(1);
 }
 
@@ -1157,14 +1170,14 @@ static inline s32 S32Val(s32 v) {
 
 /* The GS packet that sends the picture's 256-colour CLUT. */
 u32 *func_005467E0(u32 *p) {
-    return append_gs_host_to_local_image_upload_dma_reference_packet_candidate(p, D_0024B074->clut, S32Val(D_0024B074->unk2220), 1, 0, 0, 0, 16, 16);
+    return append_gs_image_upload_dma_packet(p, D_0024B074->clut, S32Val(D_0024B074->unk2220), 1, 0, 0, 0, 16, 16);
 }
 
 /* The GS packet that sends slot unk54's pixels (PSMT8). */
 u32 *func_00546820(u32 *p) {
     u32 w = D_0024B074->w[D_0024B074->unk54];
 
-    return append_gs_host_to_local_image_upload_dma_reference_packet_candidate(p, D_0024B074->pixels, D_0024B074->unk221C, w >> 6, 0x13, 0, 0, w,
+    return append_gs_image_upload_dma_packet(p, D_0024B074->pixels, D_0024B074->unk221C, w >> 6, 0x13, 0, 0, w,
                          D_0024B074->h[D_0024B074->unk54]);
 }
 
@@ -1204,6 +1217,7 @@ void func_00546590(void) {
     D_0024B074->unk2240 = 1;
 }
 
+/* Applies the same step to each of the two lists of the collection menu. */
 void func_005467A0(void *arg) {
     func_00546870(D_0024B074->unk2234[0], arg);
     func_00546870(D_0024B074->unk2234[1], arg);
@@ -1216,8 +1230,8 @@ void func_0054D140(u8 *w, u32 i) {
     if (i < D_0024B074->unk2264) {
         r = D_0024B074->unk2260;
         r += i;
-        decode_ff_xor_message_string_to_destination_candidate(r->name, (char *)w + 0xB0);
-        decode_ff_xor_message_string_to_destination_candidate(r->text, (char *)w + 0x1B0);
+        decode_ff_xor_message_string(r->name, (char *)w + 0xB0);
+        decode_ff_xor_message_string(r->text, (char *)w + 0x1B0);
     }
 }
 
@@ -1261,10 +1275,12 @@ void func_0054D7E0(u32 i) {
     }
 }
 
+/* Sets bit n of the second unlock byte. */
 void func_0054D8C0(s32 n) {
     D_00311D55[0] |= (u8)(1 << n);
 }
 
+/* Sets bits in the first unlock byte. */
 void func_0054D8F0(s32 bits) {
     D_00311D53[0] |= (u8)bits;
 }
@@ -1288,8 +1304,8 @@ void func_0054DC70(u8 *w, u32 i) {
     if (i < D_0024B074->unk225C) {
         r = D_0024B074->unk2258;
         r += i;
-        decode_ff_xor_message_string_to_destination_candidate(r->name, (char *)w + 0xB0);
-        decode_ff_xor_message_string_to_destination_candidate(r->text, (char *)w + 0x1B0);
+        decode_ff_xor_message_string(r->name, (char *)w + 0xB0);
+        decode_ff_xor_message_string(r->text, (char *)w + 0x1B0);
     }
 }
 
@@ -1350,7 +1366,7 @@ void func_0054EA60(s32 a, s32 b, s32 c, s32 d) {
         if (b == 1) {
             return;
         }
-        func_001C28B0(d);
+        load_item_menu_list_entry(d);
         D_0024B074->unk22D4 = 1;
     } else {
         D_0024B074->unk22D4 = 0;
@@ -1411,8 +1427,8 @@ void func_0054EA60(s32 a, s32 b, s32 c, s32 d) {
             func_0054E9F0(D_0024B074->unk22DC);
         }
     }
-    func_001B39B0(6);
-    clear_ui_render_state_and_register_callback_candidate();
+    load_font_and_start_text_list(6);
+    clear_ui_render_state_and_register();
 }
 #pragma pop
 #endif
@@ -1482,7 +1498,7 @@ void func_0054EED0(void) {
         return;
     }
     if ((s32)r == 2) {
-        advance_queued_text_lifetimes_fades_and_gameplay_ui_gate_candidate();
+        advance_queued_text_lifetimes();
         func_001C2930();
         return;
     }
@@ -1508,7 +1524,7 @@ void func_0054EED0(void) {
                 count = tab[D_0024B074->unk22C4 * 2 + 1];
                 entry = &D_002496A0[count] - 1;
                 for (i = 0; i < count; i++) {
-                    create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0, (u8 *)*entry + i * 0x16, D_0024B074->unk22C8, 0x18,
+                    create_text_message_unless_suppressed(0, 0, (u8 *)*entry + i * 0x16, D_0024B074->unk22C8, 0x18,
                                   file + ((s32 *)D_0024B074->unk22D0)[i]);
                 }
             }
@@ -1527,11 +1543,11 @@ void func_0054EED0(void) {
             D_0024B074->unk22C8--;
         }
         if (D_0024B074->unk22C8 == 0) {
-            clear_resident_text_queue_work_only_candidate();
-            unregister_first_render_callback_and_compact(draw_admitted_queued_messages_after_priority_suppression_candidate);
+            clear_resident_text_queue_work_only();
+            unregister_render_callback(draw_queued_messages);
         }
     } else {
-        advance_queued_text_lifetimes_fades_and_gameplay_ui_gate_candidate();
+        advance_queued_text_lifetimes();
     }
 }
 
@@ -1565,27 +1581,27 @@ void func_0054F480(CardMsgWork *w) {
 
     tex = rescache_lookup_current(0xC);
     if (tex != 0) {
-        initialize_render_state_if_flag_clear_candidate();
+        initialize_render_state_if_flag_clear();
         flSetRenderState(0xD, 0);
         flSetRenderState(0x5F, 5);
         flSetRenderState(0x60, 0);
         flSetRenderState(0x63, 0);
         flSetRenderState(0x6C, 0);
-        tail_alias_texture_palette_residency_list_admission_candidate(1, &tex);
+        admit_texture_palette_residency(1, &tex);
         flSetRenderState(4, tex);
-        publish_combined_render_mode_from_two_lookup_tables(4, 5);
+        publish_combined_render_mode(4, 5);
         for (p = D_00568AE0, i = 0; i < 15; i++) {
             s = *p;
             p++;
             s.u1 += s.u0;
             s.v1 += s.v0;
-            emit_textured_sprite_from_signed_halfword_descriptor_candidate(&s);
+            emit_textured_sprite_from_desc(&s);
         }
     }
-    set_active_font_line_and_glyph_advance_size_candidate(0x14);
-    set_active_font_palette_index_word_candidate(0);
-    set_active_font_packed_rgba_candidate(0x80808080);
-    set_active_font_cursor_xy_candidate(0x64, 0x14A);
+    set_font_line_and_advance_size(0x14);
+    set_active_font_palette_index_word(0);
+    set_active_font_packed_rgba(0x80808080);
+    set_active_font_cursor_xy(0x64, 0x14A);
     msg = func_001C1D40();
     if (w->unkC == 0) {
         func_001B43C0(msg[7]);

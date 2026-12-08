@@ -10,6 +10,7 @@ extern u8 D_3B3394[];
 extern f32 D_007177D0[];
 extern f32 D_007177D4[];
 
+/* Sets two values from a table by the record's kind, or clears them. */
 void func_005596B0(void) {
     u32 k = *(u16 *)(D_3B3394 + (*(u8 *)0x3B31D3) * 0x198);
 

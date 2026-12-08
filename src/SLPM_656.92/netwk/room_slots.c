@@ -19,15 +19,15 @@ extern char **D_005DCED8[];
 extern char *D_005DE358[];
 extern f32 D_002492E0;           /* match: the float literal in small data, kept as data */
 
-NetWidget *allocate_first_free_overlay_callback_slot(void);
+NetWidget *allocate_first_free_overlay_callback(void);
 void release_overlay_callback_record(void);
 void ui_task_anim_reset(NetWidget *);
 void ui_draw_set_size(s32);
 void ui_draw_set_color(s32);
 void func_00542BF0(s32, s32, s32, char *);
 int sprintf(char *, const char *, ...);
-char *get_second_default_character_name_table_unchecked_candidate(u8);
-char *get_alternate_character_name_with_ninety_entry_check_candidate(s32);
+char *get_default_char_name_table_2(u8);
+char *get_alternate_character_name(s32);
 s32 lookup_id_to_index(u8);
 f32 func_00191B60(f32);
 void func_005D3F20(NetWidget *w);
@@ -44,7 +44,7 @@ void func_005D3890(NetWidget *w) {
         if (D_0062E24A[D_0062E234[0]][0] == 0) {
             char *name;
 
-            if ((name = get_second_default_character_name_table_unchecked_candidate(D_0062E24C[D_0062E234[0]][0])) != NULL) {
+            if ((name = get_default_char_name_table_2(D_0062E24C[D_0062E234[0]][0])) != NULL) {
                 s8 n = D_0062E24B[D_0062E234[0]][0];
 
                 if (n != 0) {
@@ -60,7 +60,7 @@ void func_005D3890(NetWidget *w) {
             if (i >= 0) {
                 char *s;
 
-                if ((s = get_alternate_character_name_with_ninety_entry_check_candidate(i)) != NULL) {
+                if ((s = get_alternate_character_name(i)) != NULL) {
                     func_00542BF0(0x11C, 0xC4, 3, s);
                 }
             }
@@ -125,7 +125,7 @@ void func_005D3B70(void) {
     if (D_0062EE35[0] == 0) {
         D_0062EE35[0] = 1;
         for (i = 0; i < 3; i++) {
-            w = allocate_first_free_overlay_callback_slot();
+            w = allocate_first_free_overlay_callback();
             if (w == NULL) {
                 return;
             }
@@ -139,7 +139,7 @@ void func_005D3B70(void) {
             w->unk3 = i;
         }
         for (j = 0; j < 2; j++) {
-            w = allocate_first_free_overlay_callback_slot();
+            w = allocate_first_free_overlay_callback();
             if (w == NULL) {
                 return;
             }

@@ -41,19 +41,19 @@ void func_005E6180(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        FIELD(t, u8, 0x115) &= 0xFE;
+        t->parts[33] &= 0xFE;
         func_005E94F0(t, 3, 0);
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
             t->act[2]++;
-            FIELD(t, s16, 0x92) += -0x8000;
+            t->rot[1] += -0x8000;
             func_005E94F0(t, 4, 0);
         }
         break;
     case 2:
         if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
-            FIELD(t, u8, 0x115) |= 1;
+            t->parts[33] |= 1;
             func_005E90D0(t, 1, 2);
         }
         break;
@@ -62,7 +62,7 @@ void func_005E6180(Thing *t) {
 
 void func_00701AC0(Thing *t) {
     FIELD(t, s16, 0x546) = 4;
-    FIELD(t, u8, 0x32) = 0xFF;
+    t->unk32 = 0xFF;
     switch (t->act[2]) {
     case 0:
         dispatch_contact_effect_for_stored_reference_and_clear_target_class_word_candidate(t, t->kind);
@@ -72,7 +72,7 @@ void func_00701AC0(Thing *t) {
         }
         t->act[2] = 1;
         if (D_0071A0D4[0] == FIELD(t, u16, 0x1F2)) {
-            FIELD(t, s16, 0x92) += -0x8000;
+            t->rot[1] += -0x8000;
             flmatInit33((f32 *)(*(s32 *)(*(s32 *)((u8 *)t + 0x34) + 0x824) + 0x40));
         }
         func_00701F10(t, D_24A590[FIELD(t, u8, 0xB37)], 0, 0.0f, 15.0f);
@@ -87,7 +87,7 @@ void func_00701AC0(Thing *t) {
 
 void func_00707F10(Thing *t) {
     FIELD(t, s16, 0x546) = 4;
-    FIELD(t, u8, 0x32) = 0xFF;
+    t->unk32 = 0xFF;
     switch (t->act[2]) {
     case 0:
         dispatch_contact_effect_for_stored_reference_and_clear_target_class_word_candidate(t, t->kind);
@@ -97,7 +97,7 @@ void func_00707F10(Thing *t) {
         }
         t->act[2] = 1;
         if (D_0071A0D4[0] == FIELD(t, u16, 0x1F2)) {
-            FIELD(t, s16, 0x92) += -0x8000;
+            t->rot[1] += -0x8000;
             flmatInit33((f32 *)(*(s32 *)(*(s32 *)((u8 *)t + 0x34) + 0x824) + 0x40));
         }
         func_00708360(t, D_24A5C8[FIELD(t, u8, 0xB37)], 0, 0.0f, 10.0f);
@@ -140,7 +140,7 @@ void func_005D6F60(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        FIELD(t, u8, 0x115) &= 0xFE;
+        t->parts[33] &= 0xFE;
         func_005D9DB0(t, 0x11, 0.0f);
         if ((D_00306590.unk1A == 0x28 && D_00306590.unk1C == 0xC) || (D_00306590.unk1A >= 0x15 && D_00306590.unk1A < 0x18)) {
             attach_contact_descriptor_from_three_banks_to_owner_packet(t, 0xCD, 1);
@@ -150,7 +150,7 @@ void func_005D6F60(Thing *t) {
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
-            FIELD(t, u8, 0x115) |= 1;
+            t->parts[33] |= 1;
             func_005D8CF0(t);
         }
         break;
@@ -171,7 +171,7 @@ void func_0070C2B0(Thing *t) {
         }
         break;
     case 2:
-        FIELD(t, s16, 0x92) += -0x8000;
+        t->rot[1] += -0x8000;
         func_0070E6D0(t, 0, 0);
         if (!(s8)func_0070F9B0(t)) {
             func_0070DE40(t, 1, t->act[3]);

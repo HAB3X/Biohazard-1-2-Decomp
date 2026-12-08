@@ -8,7 +8,8 @@
 extern u32 D_00213720[];   /* 16-colour palette of the boot image */
 extern u8 D_00213760[];    /* boot image: 256x32, 4 bits per pixel */
 
-void initialize_bootstrap_graphics_and_expand_indexed_display_image_candidate(void) {
+/* Resets the graphics hardware, clears video memory and draws the boot image with its palette. */
+void init_boot_graphics_and_image(void) {
     sceGsDBuff db;
     sceGsLoadImage gp;
     s32 i;

@@ -144,6 +144,7 @@ s32 flPS2VIF1CalcLoadImageSize(u32 size) {
     return n << 7;
 }
 
+/* Returns the fixed size (0x40) of the packet that ends an image load. */
 // src: MH1 0x0016DC90
 s32 flPS2VIF1CalcEndLoadImageSize(u32 size) {
     return 0x40;
@@ -422,7 +423,7 @@ s32 flRetrieveTextureInfo(PixFormat *fmt, s32 handle) {
 /* Makes the textures and palettes of n handles resident in VRAM (uploading what isn't).
    Returns how many were uploaded. */
 #ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
-s32 ensure_packed_texture_palette_list_resident_and_queue_upload_flush_candidate(s32 n, s32 *handles) {
+s32 ensure_palette_list_resident(s32 n, s32 *handles) {
     FlTexture *last = NULL;
     FlTexture *t;
     FlTexture *pal;
@@ -473,8 +474,9 @@ s32 ensure_packed_texture_palette_list_resident_and_queue_upload_flush_candidate
 }
 #endif
 
-s32 tail_alias_texture_palette_residency_list_admission_candidate(s32 n, s32 *handles) {
-    return ensure_packed_texture_palette_list_resident_and_queue_upload_flush_candidate(n, handles);
+/* Makes sure the palettes of the listed textures are in VRAM. */
+s32 admit_texture_palette_residency(s32 n, s32 *handles) {
+    return ensure_palette_list_resident(n, handles);
 }
 
 /* Sets D_0023BA10 (the current motion's data). */
@@ -484,7 +486,7 @@ void flFCVSetBaseAddress(void *p) {
 }
 
 /* flReleasePaletteHandle without the wait for the DMA queue (MH1 calls its texture twin ..._NOWAITDMA). */
-s32 release_registered_palette_index_without_local_graphics_drain_candidate(u32 pal) {
+s32 release_palette_index(u32 pal) {
     FlTexture *t = &gPalRecs[pal - 1];
 
     if (pal == 0) {
@@ -510,7 +512,7 @@ u8 *plBMPGetPixelAddressFromImage(u8 *bmp);
 
 /* A texture from a 24-bit BMP file in memory (stored bottom-up, B G R); 0 for any other depth. */
 // src: sf3-3s-decomp flps2etc.c flCreateTextureFromBMP_mem
-u32 create_texture_from_bm_24bit_rows_reversed_bgr_to_rgb_candidate(u8 *bmp, u32 flag) {
+u32 create_texture_from_bm_24bit(u8 *bmp, u32 flag) {
     s32 x;
     s32 y;
     FlTexture *t;
@@ -554,7 +556,7 @@ u32 create_texture_from_bm_24bit_rows_reversed_bgr_to_rgb_candidate(u8 *bmp, u32
     return th;
 }
 
-s32 convert_image_channel_descriptors_with_palette_permutation_and_alpha_scale_candidate(PixFormat *lpSrc, PixFormat *lpDst, u32 direction, u32 type);
+s32 convert_image_channel_descs(PixFormat *lpSrc, PixFormat *lpDst, u32 direction, u32 type);
 
 char *mflTemporaryUse(s32 size);
 extern char D_00223A80[];   /* "Not supported texture bit depth @flPS2ConvertTextureFromContext" */
@@ -622,7 +624,7 @@ s32 flPS2ConvertTextureFromContext(PixFormat *lpcontext, FlTexture *t, u32 type)
             tcon.b.shift = 0xA;
             tcon.g.bits = 5;
             tcon.g.mask = 0x1F;
-            convert_image_channel_descriptors_with_palette_permutation_and_alpha_scale_candidate(lpcontext, &tcon, 0, type);
+            convert_image_channel_descs(lpcontext, &tcon, 0, type);
             break;
         case 1:
             tex_size = dw * dh * 4;
@@ -641,7 +643,7 @@ s32 flPS2ConvertTextureFromContext(PixFormat *lpcontext, FlTexture *t, u32 type)
             tcon.a.mask = 0;
             tcon.r.shift = 0;
             tcon.b.shift = 0x10;
-            convert_image_channel_descriptors_with_palette_permutation_and_alpha_scale_candidate(lpcontext, &tcon, 0, type);
+            convert_image_channel_descs(lpcontext, &tcon, 0, type);
             break;
         case 0:
             tex_size = dw * dh * 4;
@@ -660,7 +662,7 @@ s32 flPS2ConvertTextureFromContext(PixFormat *lpcontext, FlTexture *t, u32 type)
             tcon.a.mask = 0xFF;
             tcon.r.shift = 0;
             tcon.b.shift = 0x10;
-            convert_image_channel_descriptors_with_palette_permutation_and_alpha_scale_candidate(lpcontext, &tcon, 0, type);
+            convert_image_channel_descs(lpcontext, &tcon, 0, type);
             break;
         }
         dst_ptr = &dst_ptr[tex_size];
@@ -676,7 +678,7 @@ extern u8 D_00212CE0[32];   /* a 256-colour palette's entry order in GS memory (
 /* Converts a context's pixels to another's format: direction 0 to GS alpha (0-0x80), else back;
    type 1 reorders a 256-colour palette. */
 // src: sf3-3s-decomp flps2vram.c flPS2ConvertContext
-s32 convert_image_channel_descriptors_with_palette_permutation_and_alpha_scale_candidate(PixFormat *lpSrc, PixFormat *lpDst, u32 direction, u32 type) {
+s32 convert_image_channel_descs(PixFormat *lpSrc, PixFormat *lpDst, u32 direction, u32 type) {
     s32 x;
     s32 y;
     u32 r;

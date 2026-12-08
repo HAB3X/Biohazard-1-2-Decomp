@@ -17,6 +17,7 @@ typedef struct {
     s8 count;
 } RampView;
 
+/* Counts down and steps a value toward its limit, switching it off when it gets there. */
 void func_006BEDC0(Thing *t) {
     RampView *r = (RampView *)t;
     s8 v;

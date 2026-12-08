@@ -13,13 +13,13 @@ typedef struct {
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 void func_00678E60(Thing *t, s32 motion, s8 mode);
 
-void apply_signal_dependent_small_health_reduction_or_cycle_timeout_partner_release(Thing *t) {
+void apply_signal_dependent_small_health(Thing *t) {
     HealthView *v = (HealthView *)t;
     Thing *partner;
     u8 link;
     s16 n;
 
-    link = FIELD(t, u8, 0xB36);
+    link = t->unkB1E;
     partner = FIELD(t, Thing *, 0x24);
     if (link == 7) {
         v->step = 5;

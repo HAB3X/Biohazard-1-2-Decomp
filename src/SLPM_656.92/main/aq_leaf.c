@@ -5,6 +5,7 @@
 void *memcpy(void *, const void *, int);
 extern u8 D_00306390[];
 
-void func_001C6860(void *dst) {
+/* Copies the 0x10 saved option bytes to dst. */
+void copy_saved_option_bytes(void *dst) {
     memcpy(dst, D_00306390, 0x10);
 }

@@ -4,7 +4,7 @@
    block below gives each one the Outbreak name of its address. Everything else of the file is a
    declaration here. */
 
-#define func_00161E48 func_001D6D10
+#define func_00161E48 load_front_end_sound_bank
 #define func_00161FB8 func_001DAC60
 #define func_00161FD0 func_001DAC70
 #define func_00161FE8 func_001DAC80

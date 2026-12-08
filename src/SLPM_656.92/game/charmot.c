@@ -12,15 +12,15 @@
 #define LAYER(o, i) (((MotLayers2 *)(o))->l[i])
 
 s32 animation_event_crosses_frame_candidate_00543460(DrawObjFull *o, s32 layer, f32 frame, f32 speed);
-void request_class_one_actor_sound_in_bank_thirteen_candidate(DrawObjFull *o, s32 se);
+void request_class1_actor_sound_bank13(DrawObjFull *o, s32 se);
 
 /* Sound base (or one of the n from it). */
 void func_0056AD50(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed) {
     if (animation_event_crosses_frame_candidate_00543460(o, 1, frame, speed)) {
         if (n != 0) {
-            request_class_one_actor_sound_in_bank_thirteen_candidate(o, (u16)base + (u16)func_001ADEF0(1) % (u16)n);
+            request_class1_actor_sound_bank13(o, (u16)base + (u16)func_001ADEF0(1) % (u16)n);
         } else {
-            request_class_one_actor_sound_in_bank_thirteen_candidate(o, (u16)base);
+            request_class1_actor_sound_bank13(o, (u16)base);
         }
     }
 }

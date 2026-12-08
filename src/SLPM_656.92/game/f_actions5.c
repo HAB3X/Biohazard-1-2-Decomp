@@ -30,7 +30,7 @@ void save_actor_prior_state_then_route_initial_authority_bank_candidate(ActorF2 
 void route_actor_authority_to_category_control_handler_or_local_default_state_candidate_00677260(ActorF2 *a);
 s32 func_0057E600(ActorF2 *a);
 void save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(ActorF2 *a, s32 state, s32 x);
-void request_spatial_actor_sound_in_bank_twelve_candidate(ActorF2 *a, s32 sound, s32 x);
+void request_spatial_actor_sound_bank12(ActorF2 *a, s32 sound, s32 x);
 void func_00688950(RoomObjRec *r);
 
 /* Counts frames while func_00708350 holds and, after 30 of them, sets byte 0xC54 to 0x47 and restarts the count. */
@@ -156,7 +156,7 @@ void func_0067ACD0(ActorF2 *a) {
     if (a->unkB36 == 1 && func_0057E600(a) != 0) {
         save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(a, 2, 2);
         a->unkCB0 |= 0x2000;
-        request_spatial_actor_sound_in_bank_twelve_candidate(a, 0xE, 0);
+        request_spatial_actor_sound_bank12(a, 0xE, 0);
     }
 }
 

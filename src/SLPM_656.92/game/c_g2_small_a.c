@@ -24,6 +24,7 @@ void func_0068B8E0(void);
 void func_0068BBD0(u8 i);
 s32 func_006BB080(s32 a, s32 room);
 
+/* Clears two counters of every active room object. */
 void func_0068B8E0(void) {
     s32 i;
     Slot40 *s;
@@ -36,6 +37,7 @@ void func_0068B8E0(void) {
     }
 }
 
+/* Sets flag 0x80 on an active room slot. */
 void func_0068BBD0(u8 i) {
     Slot40 *s = &D_00395720[i & 0x1F];
 
@@ -44,6 +46,7 @@ void func_0068BBD0(u8 i) {
     }
 }
 
+/* Tells whether the map is loaded and has seen the given room. */
 s32 func_006BB080(s32 a, s32 room) {
     MapSeen *m = &D_00720990;
 

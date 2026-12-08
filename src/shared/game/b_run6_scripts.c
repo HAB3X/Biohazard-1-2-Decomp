@@ -29,6 +29,7 @@ extern InvOwner *D_0023BFBC;
 
 void instantiate_table_driven_render_effect_or_delayed_effect_spawner(s32 id, s32 on, f32 *pos, s16 *rot);
 
+/* Script command: adds a value to one of four (File 2: eight) counters; returns 0. */
 s32 script_op_add_counter_four(u32 *args) {
     u32 i = args[0];
     s32 v = args[1];
@@ -40,6 +41,7 @@ s32 script_op_add_counter_four(u32 *args) {
     return 0;
 }
 
+/* Script command: subtracts a value from one of four (File 2: eight) counters; returns 0. */
 s32 script_op_subtract_counter_four(u32 *args) {
     u32 i = args[0];
     s32 v = args[1];
@@ -51,7 +53,8 @@ s32 script_op_subtract_counter_four(u32 *args) {
     return 0;
 }
 
-s32 script_op_clear_strided_halfword_bank_plus_a(u32 *args) {
+/* Script command: clears one bit of a row of the strided halfword bank. */
+s32 script_op_clear_strided_halfword_bank(u32 *args) {
     s32 row = args[0];
     s32 bit = args[1];
 
@@ -59,7 +62,9 @@ s32 script_op_clear_strided_halfword_bank_plus_a(u32 *args) {
     return 0;
 }
 
-void retain_selected_inventory_player_or_fallback_to_local_candidate(void) {
+/* Keeps the inventory screen's owner on the selected player, unless the current owner is still one of its four
+   listed players. */
+void retain_selected_inventory_player(void) {
     u8 sel;
     s32 i;
     u8 *owner;
@@ -78,7 +83,8 @@ void retain_selected_inventory_player_or_fallback_to_local_candidate(void) {
     }
 }
 
-void tick_delayed_effect_spawner_using_predecrement_countdown(Thing *t) {
+/* Counts down a delay and, when it runs out, starts an effect at the actor's position and reloads the delay. */
+void tick_delayed_effect_spawner(Thing *t) {
     DelayedEffectView *v = (DelayedEffectView *)t;
     s16 n = v->count;
 

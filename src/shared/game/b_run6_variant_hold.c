@@ -28,7 +28,7 @@ void func_00678E60(Thing *t, s32 motion, s8 mode);
 void clear_actor_c2b_and_publish_position_dependent_action_record_candidate(Thing *t, s32 a);
 void save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(Thing *t, s32 act, s32 step);
 
-void hold_variant_motion_3a_or_3b_until_roster_trigger_then_state_four_six(Thing *t) {
+void hold_variant_motion_3a_or_3b(Thing *t) {
     VariantHoldView *v = (VariantHoldView *)t;
     s16 delay;
 

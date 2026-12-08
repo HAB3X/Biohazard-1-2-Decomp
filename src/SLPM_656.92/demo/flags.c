@@ -19,40 +19,48 @@ typedef struct {
 extern RecordRow D_00311E20[];
 extern u16 D_00311E48[];
 
+/* Tells whether bit n of a row of the first flag table is set. */
 s32 func_005499D0(s32 row, s32 n) {
     u32 w = D_003130D8[row][n / 32];
 
     return (w & (1 << (n & 0x1F))) != 0;
 }
 
+/* Tells whether bit n of a row of the second flag table is set. */
 s32 func_00549A20(s32 row, s32 n) {
     u32 w = D_0031313C[row][n / 32];
 
     return (w & (1 << (n & 0x1F))) != 0;
 }
 
+/* Sets bit n of a row of the second flag table. */
 void func_00549A70(s32 row, s32 n) {
     D_0031313C[row][n / 32] |= 1 << (n & 0x1F);
 }
 
+/* Clears bit n of a row of the second flag table. */
 void f2_func_00549AC0(s32 row, s32 n) {
     D_0031313C[row][n / 32] &= ~(1 << (n & 0x1F));
 }
 
+/* Returns bit n of a row of the third flag table. */
 u32 func_00551700(s32 row, s32 n) {
     u32 w = D_00311D80[row][n >> 5];
 
     return w & (1 << (n & 0x1F));
 }
 
+/* Returns a halfword from a flag record, picked by row, block, entry and index. */
 u16 func_00551740(s32 row, s32 block, s32 i, s32 k) {
     return *(u16 *)((u8 *)D_00311E48 + row * 0x964 + block * 0x90 + i * 8 + k * 2);
 }
 
+/* Returns a value from a flag record, picked by row, block and index. */
 u16 func_00551780(s32 row, s32 block, s32 i) {
     return D_00311E20[row].block[block].v[i];
 }
 
+/* Returns bit n of a flag array. */
 u32 func_005517C0(s32 n) {
     u32 w = D_00311D58[n / 32];
 

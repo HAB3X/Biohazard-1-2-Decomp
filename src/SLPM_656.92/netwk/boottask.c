@@ -3,12 +3,12 @@
 #include "task.h"
 /* The first task: started by the frame loop, it loads SUBMAIN.BIN and starts the game. */
 
-void func_001BACB0(Task *t);
+void start_front_end_transition(Task *t);
 void func_005940A0(Task *t);
-void forward_frontend_transition_task_to_substate_runner_candidate(Task *t);
+void forward_frontend_transition_task(Task *t);
 void Obj_FreeAll(Task *t);
 void em_erase(Task *t);
-void func_001B8D00(Task *t);
+void run_vibration_task(Task *t);
 
 void func_00594050(Task *t);
 void func_00594220(Task *t);
@@ -39,8 +39,8 @@ void func_00594220(Task *t) {
 extern u16 D_003065AA[];
 extern s16 D_0031F866[], D_0031F868[];
 extern s32 D_0023C270;
-void set_resident_callback_slot_cleanup_function_candidate(s32, void *);
-void func_001B39B0(s32);
+void set_callback_slot_cleanup(s32, void *);
+void load_font_and_start_text_list(s32);
 void configure_network_backend_mode_1_11(void);
 void func_008229F0(void);
 void func_00594390();
@@ -57,8 +57,8 @@ void func_00594270(Task *t) {
         t->sub++;
         D_003065AA[0] = 0xFFFF;
     case 1:
-        set_resident_callback_slot_cleanup_function_candidate(4, func_00594390);
-        func_001B39B0(7);
+        set_callback_slot_cleanup(4, func_00594390);
+        load_font_and_start_text_list(7);
         if (D_0023C270 == 0) {
             configure_network_backend_mode_1_11();
             D_0023C270 = 1;

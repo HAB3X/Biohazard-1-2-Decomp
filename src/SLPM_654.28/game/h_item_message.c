@@ -60,10 +60,10 @@ extern FileBgPart D_006FF7C0[];
 extern s32 D_00281DBC[];
 extern s32 D_00281DC0[];
 
-static void patch_guest_dma_and_direct_qword_count_header(u32 *p, u32 n);
+static void patch_guest_dma(u32 *p, u32 n);
 
 /* Sets the alpha blend for the item message: mode selects the clamp/test setup, blend (0 to 5) the ALPHA register value. */
-static u64 *append_item_message_alpha_mode_state_packet_candidate(u64 *p, u32 blend, s32 mode) {
+static u64 *append_item_message_alpha_mode_state(u64 *p, u32 blend, s32 mode) {
     switch (mode) {
     case 0:
         ((u32 *)p)[0] = 0x10000004;
@@ -146,7 +146,7 @@ static u64 *append_item_message_alpha_mode_state_packet_candidate(u64 *p, u32 bl
 
 /* Writes the TEX0 and TEX1 registers for a picture of width w and height h at texture base tbp, with its
    palette at cbp, optionally preceded by a texture flush; the log2 sizes are worked out from w and h. */
-static u64 *append_item_message_texture_and_clut_registers_candidate(u64 *p, s32 tbp, s32 cbp, s32 w, s32 h, s32 flush, s32 filter) {
+static u64 *append_item_message_texture(u64 *p, s32 tbp, s32 cbp, s32 w, s32 h, s32 flush, s32 filter) {
     s32 tw;
     s32 th;
     s32 tbw;
@@ -192,7 +192,8 @@ static u64 *append_item_message_texture_and_clut_registers_candidate(u64 *p, s32
     return p + 4;
 }
 
-static u64 *append_item_message_sprite_geometry_and_optional_uv_pointer_candidate(u64 *p, s32 *s, void **uv) {
+/* Appends the draw packet for one item message sprite's geometry and returns the next packet. */
+static u64 *append_item_message_sprite_geometry(u64 *p, s32 *s, void **uv) {
     p[0] = 0x8001 | ((u64)0x64000000 << 32);
     p[1] = 0x535310;
     p[2] = 0x156;
@@ -207,7 +208,8 @@ static u64 *append_item_message_sprite_geometry_and_optional_uv_pointer_candidat
     return p + 8;
 }
 
-static void patch_guest_dma_and_direct_qword_count_header(u32 *p, u32 n) {
+/* Fills in a DMA header for n quadwords: a cnt tag and a DIRECT command. */
+static void patch_guest_dma(u32 *p, u32 n) {
     p[0] = n | 0x10000000;
     p[1] = 0;
     p[2] = 0;
@@ -244,8 +246,8 @@ void func_006A9E20(FileBgSprite *spr) {
     if (bg->frame == 0) {
         prev->blend = spr->blend;
         prev->mode = 0;
-        body = (tag = append_item_message_alpha_mode_state_packet_candidate(p, spr->blend, 0)) + 2;
-        end = append_item_message_texture_and_clut_registers_candidate(body, tbp, cbp, w, h, spr->flush, 0);
+        body = (tag = append_item_message_alpha_mode_state(p, spr->blend, 0)) + 2;
+        end = append_item_message_texture(body, tbp, cbp, w, h, spr->flush, 0);
     } else {
         if (prev->mode == spr->mode) {
             mode = 1;
@@ -256,8 +258,8 @@ void func_006A9E20(FileBgSprite *spr) {
         }
         prev->blend = spr->blend;
         prev->mode = spr->mode;
-        body = (tag = append_item_message_alpha_mode_state_packet_candidate(p, spr->blend, mode)) + 2;
-        end = append_item_message_texture_and_clut_registers_candidate(body, tbp, cbp, w, h, spr->flush, 1);
+        body = (tag = append_item_message_alpha_mode_state(p, spr->blend, mode)) + 2;
+        end = append_item_message_texture(body, tbp, cbp, w, h, spr->flush, 1);
     }
     scale = (f32)D_00281DBC[0] / 640.0f;
     offX = (0x1000 - D_00281DBC[0]) / 2;
@@ -281,8 +283,8 @@ void func_006A9E20(FileBgSprite *spr) {
     if (uv != NULL) {
         uv += bg->uvSlot;
     }
-    end = append_item_message_sprite_geometry_and_optional_uv_pointer_candidate(end, box, uv);
-    patch_guest_dma_and_direct_qword_count_header((u32 *)tag, (u32)((u8 *)end - (u8 *)body) >> 4);
+    end = append_item_message_sprite_geometry(end, box, uv);
+    patch_guest_dma((u32 *)tag, (u32)((u8 *)end - (u8 *)body) >> 4);
     bg->cursor = end;
     bg->frame++;
 }

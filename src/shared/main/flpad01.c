@@ -6,6 +6,7 @@
 
 void tarPADDestroy(void);
 
+/* Shuts the pad system down. */
 // src: MH1 0x0018E5E0
 void flPADDestroy(void) {
     tarPADDestroy();

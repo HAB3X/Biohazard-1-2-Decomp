@@ -342,6 +342,6 @@ void _cnet_RecvFromLbs_NoticeRoomRemove(void);
 
 void _cnet_RecvFromLbs_AnswerRoomRestTime(void);
 
-void __cnet_CallBack_Result_Plaza_NumOfPlaza_005A6E20(CNET_RES res);
+void __cnet_CallBack_Result_Plaza_NumOfPlaza(CNET_RES res);
 
-void _cnet_CallBack_Result_Plaza_PlazaStatus_005A6E60(CNET_RES res);
+void _cnet_CallBack_Result_Plaza_PlazaStatus(CNET_RES res);

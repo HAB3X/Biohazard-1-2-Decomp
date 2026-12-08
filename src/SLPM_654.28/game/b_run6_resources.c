@@ -28,7 +28,9 @@ extern s16 D_0023BD88;
 extern ResNode *D_0023BD90;
 extern ResRecord D_003967D0[];
 
-s32 script_op_set_matching_resource_triplet_mode_one(u16 *args) {
+/* Script command: finds the live kind 0x80 node with the given key and sets its mode to 1 with three values;
+   returns 0. */
+s32 script_op_set_matching_resource_triplet(u16 *args) {
     ResRecord *rec;
     u16 a;
     u16 b;
@@ -58,7 +60,9 @@ s32 script_op_set_matching_resource_triplet_mode_one(u16 *args) {
     return 0;
 }
 
-s32 script_op_set_matching_resource_triplet_mode_two(u16 *args) {
+/* Script command: finds the live kind 0x80 node with the given key and sets its mode to 2 with three values;
+   returns 0. */
+s32 script_op_set_matching_resource_two(u16 *args) {
     ResRecord *rec;
     u16 a;
     u16 b;

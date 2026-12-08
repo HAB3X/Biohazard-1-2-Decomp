@@ -62,7 +62,7 @@ extern RoomScriptRef D_0084E344[];
 s32 Script_IsIfInstruction(u32 insn);
 void memcpy(void *dst, const void *src, s32 n);
 void func_006CCEE0(s32 t);
-s32 query_second_context_selected_script_flag_family(u32 n);
+s32 query_second_context_selected_script(u32 n);
 void EvFlag_PutAsOurs(s32 id, s32 on);
 void EvFlag_PutAsScene(s32 id, s32 on);
 void select_single_actor_weight_profile_candidate(DrawObjFull *p, s32 mode);   /* SINGLE.BIN */
@@ -71,14 +71,14 @@ void set_single_actor_action_and_clear_substates(DrawObjFull *obj, u16 v);    /*
 void Char_DropHeldItems(DrawObjFull *p, s32 a);
 void copy_single_room_node_xyz(f32 *out, s32 id, s32 place);
 s32 positions_not_strictly_within_radius(f32 r, f32 *pos, f32 *to);
-s32 script_op_1ab_deactivate_selected_single_actor_when_flag_matches_candidate(u32 *args);
-void select_single_resource_variant_and_reset_active_actor_state_candidate(s32 a, s32 b, s32 c);        /* SINGLE.BIN */
+s32 script_op_1ab_deactivate_selected_single(u32 *args);
+void select_single_resource_variant(s32 a, s32 b, s32 c);        /* SINGLE.BIN */
 Zone *Zone_FindDoorSub(u8 id, s32 which);
 void set_indexed_upper_scene_render_mask_bit_candidate(s32 n);
 void clear_indexed_upper_scene_render_mask_bit_candidate(s32 n);
 
-#ifdef NON_MATCHING   /* first draft: register use */
-void interpret_context_filtered_room_script_bank_candidate(s32 t) {
+#ifdef NON_MATCHING   /* not matching: register use */
+void interpret_context_filtered_room_script(s32 t) {
     u32 insn;
     s32 r;
     s32 skip;
@@ -148,7 +148,7 @@ one:
     D_0023C00C = 0;
     D_0023C008 = 0;
     D_0023C004 = 0;
-    interpret_context_filtered_room_script_bank_candidate(t);
+    interpret_context_filtered_room_script(t);
     return;
 all:
     memcpy(D_007246B0, D_0048AD90, 0x40);
@@ -168,7 +168,7 @@ all:
         D_0023C004 = o->kind + 1;
         memcpy(D_0048AD90, D_007246B0, 0x40);
         memcpy(D_0048ADD0, D_007246F0, 0x40);
-        interpret_context_filtered_room_script_bank_candidate(D_00708478[o->kind][0]);
+        interpret_context_filtered_room_script(D_00708478[o->kind][0]);
         for (i = 0; i < 0x10; i++) {
             D_00724530[p][i] = D_0048AC10.ev[i] & ~D_007246B0[i];
             D_00724530[p][i + 0x10] = D_0048AC10.ev2[i] & ~D_007246B0[i + 0x10];
@@ -190,7 +190,8 @@ all:
 }
 #endif
 
-static s32 query_first_context_selected_script_flag_family(u32 n) {
+/* Tests script flag n in the current script context. */
+static s32 query_first_context_selected_script_flag(u32 n) {
     s32 p = D_0023C004;
 
     if (p == 0) {
@@ -200,18 +201,18 @@ static s32 query_first_context_selected_script_flag_family(u32 n) {
 }
 
 /* Op 0xE3 online: if this player's event flag args[0] is args[1] */
-s32 script_op_e3_condition_first_context_flag_candidate(u32 *args) {
+s32 script_op_e3_condition_first_context(u32 *args) {
     u32 n = args[0];
     s32 v = args[1];
 
     D_0048BE70.unk78[(u8)D_0048BE70.cur]++;
     if (v != 0) {
-        if (query_first_context_selected_script_flag_family(n) == 0) {
+        if (query_first_context_selected_script_flag(n) == 0) {
             Script_SkipFalseIf();
             return 2;
         }
     } else {
-        if (query_first_context_selected_script_flag_family(n) != 0) {
+        if (query_first_context_selected_script_flag(n) != 0) {
             Script_SkipFalseIf();
             return 2;
         }
@@ -220,14 +221,14 @@ s32 script_op_e3_condition_first_context_flag_candidate(u32 *args) {
 }
 
 /* Op 0xED online: if this player's event flag args[0] is set and its second-set flag clear, is args[1] */
-s32 script_op_ed_condition_first_set_second_clear_context_flag_candidate(u32 *args) {
+s32 script_op_ed_condition_first_flag(u32 *args) {
     u32 n = args[0];
     s32 v = args[1];
 
     D_0048BE70.unk78[(u8)D_0048BE70.cur]++;
     if (v != 0) {
-        if (query_first_context_selected_script_flag_family(n) != 0) {
-            if (query_second_context_selected_script_flag_family(n) != 0) {
+        if (query_first_context_selected_script_flag(n) != 0) {
+            if (query_second_context_selected_script(n) != 0) {
                 Script_SkipFalseIf();
                 return 2;
             }
@@ -236,7 +237,7 @@ s32 script_op_ed_condition_first_set_second_clear_context_flag_candidate(u32 *ar
             return 2;
         }
     } else {
-        if (query_first_context_selected_script_flag_family(n) != 0 && query_second_context_selected_script_flag_family(n) == 0) {
+        if (query_first_context_selected_script_flag(n) != 0 && query_second_context_selected_script(n) == 0) {
             Script_SkipFalseIf();
             return 2;
         }
@@ -248,7 +249,7 @@ s32 script_op_ed_condition_first_set_second_clear_context_flag_candidate(u32 *ar
 #define CUR (*(u8 *)0x491291)
 #endif
 /* Op 0xEF online: if this player's second-set event flag args[0] is args[1] */
-s32 script_op_ef_condition_second_context_flag_candidate(u32 *args) {
+s32 script_op_ef_condition_second_context(u32 *args) {
     u32 n = args[0];
     s32 v = args[1];
 
@@ -258,12 +259,12 @@ s32 script_op_ef_condition_second_context_flag_candidate(u32 *args) {
     D_0048BE70.unk78[(u8)D_0048BE70.cur]++;
 #endif
     if (v != 0) {
-        if (query_second_context_selected_script_flag_family(n) == 0) {
+        if (query_second_context_selected_script(n) == 0) {
             Script_SkipFalseIf();
             return 2;
         }
     } else {
-        if (query_second_context_selected_script_flag_family(n) != 0) {
+        if (query_second_context_selected_script(n) != 0) {
             Script_SkipFalseIf();
             return 2;
         }
@@ -271,7 +272,8 @@ s32 script_op_ef_condition_second_context_flag_candidate(u32 *args) {
     return 0;
 }
 
-s32 query_second_context_selected_script_flag_family(u32 n) {
+/* Tests script flag n in the current second flag set. */
+s32 query_second_context_selected_script(u32 n) {
     s32 p = D_0023C004;
     u32 *w;
 
@@ -283,7 +285,8 @@ s32 query_second_context_selected_script_flag_family(u32 n) {
     return *w & (1 << (n & 0x1F));
 }
 
-void set_first_script_flag_in_selected_or_all_three_banks(u32 n) {
+/* Sets script flag n in the current first flag set (and in its mirror sets in the main context). */
+void set_first_script_flag_in_selected(u32 n) {
     s32 p = D_0023C004;
 
     if (p == 0) {
@@ -295,7 +298,8 @@ void set_first_script_flag_in_selected_or_all_three_banks(u32 n) {
     }
 }
 
-void set_second_script_flag_in_selected_or_all_three_banks(u32 n) {
+/* Sets script flag n in the current second flag set (and in its mirror sets in the main context). */
+void set_second_script_flag_in_selected(u32 n) {
     s32 p = D_0023C004;
 
     if (p == 0) {
@@ -307,7 +311,8 @@ void set_second_script_flag_in_selected_or_all_three_banks(u32 n) {
     }
 }
 
-void clear_first_script_flag_in_selected_or_all_three_banks(u32 n) {
+/* Clears script flag n in the current first flag set (and in its mirror sets in the main context). */
+void clear_first_script_flag_in_selected(u32 n) {
     s32 p = D_0023C004;
     u32 mask;
 
@@ -321,7 +326,8 @@ void clear_first_script_flag_in_selected_or_all_three_banks(u32 n) {
     }
 }
 
-void clear_second_script_flag_in_selected_or_all_three_banks(u32 n) {
+/* Clears script flag n in the current second flag set (and in its mirror sets in the main context). */
+void clear_second_script_flag_in_selected(u32 n) {
     s32 p = D_0023C004;
     u32 mask;
 
@@ -337,7 +343,7 @@ void clear_second_script_flag_in_selected_or_all_three_banks(u32 n) {
 
 /* Op 0x0B online: flag args[1] set (args[2]) as args[0] says: 0 an event flag (told as ours),
    1 a per-player flag, 2 an event flag (told as the scene's). */
-s32 script_op_route_global_or_context_flag_write_candidate(u32 *args) {
+s32 script_op_route_global(u32 *args) {
     s32 kind = args[0];
     s32 n = args[1];
     s32 on = (u8)args[2];
@@ -348,9 +354,9 @@ s32 script_op_route_global_or_context_flag_write_candidate(u32 *args) {
         break;
     case 1:
         if ((u8)on == 0) {
-            clear_first_script_flag_in_selected_or_all_three_banks(n);
+            clear_first_script_flag_in_selected(n);
         } else {
-            set_first_script_flag_in_selected_or_all_three_banks(n);
+            set_first_script_flag_in_selected(n);
         }
         break;
     case 2:
@@ -362,7 +368,7 @@ s32 script_op_route_global_or_context_flag_write_candidate(u32 *args) {
 
 /* Op 0x0C online: flag args[1] of the second event set on or off (args[2]), locally (args[0] 0) or
    told to the others too. */
-s32 script_op_route_second_context_or_scene_flag_write_candidate(u32 *args) {
+s32 script_op_route_second_context(u32 *args) {
     s32 shared = args[0];
     u32 n = args[1];
     s32 on = args[2];
@@ -374,16 +380,16 @@ s32 script_op_route_second_context_or_scene_flag_write_candidate(u32 *args) {
             D_0048ADD0[n >> 5] |= 1 << (n & 0x1F);
         }
     } else if (on == 0) {
-        clear_second_script_flag_in_selected_or_all_three_banks(n);
+        clear_second_script_flag_in_selected(n);
     } else {
-        set_second_script_flag_in_selected_or_all_three_banks(n);
+        set_second_script_flag_in_selected(n);
     }
     return 0;
 }
 
 /* Op 0x1A1 online: the partner AI mode args[2] for player args[1] (args[0] 0), or for the partners
    playing character args[1]. */
-s32 script_op_1a1_set_single_actor_weight_profile_by_slot_or_identity_candidate(u32 *args) {
+s32 script_op_1a1_set_single_actor_weight(u32 *args) {
     s32 who = args[1];
     s32 mode = args[2];
     DrawObjFull *p;
@@ -405,7 +411,7 @@ s32 script_op_1a1_set_single_actor_weight_profile_by_slot_or_identity_candidate(
 }
 
 /* Op 0x1A4 online: The partner script ops (offline): on player args[0] when it is a partner. */
-s32 script_op_1a4_set_active_single_actor_byte_ff1_candidate(u32 *args) {
+s32 script_op_1a4_set_active_single_actor(u32 *args) {
     s32 v = args[1];
     DrawObjFull *p = &D_00476DD0[args[0]];
 
@@ -424,7 +430,7 @@ s32 script_op_1a4_set_active_single_actor_byte_ff1_candidate(u32 *args) {
 }
 
 /* Op 0x1A5 online: Every partner: unk1034 = (args[0] == 1). */
-s32 script_op_1a5_set_eight_active_single_actor_word_1034_candidate(u32 *args) {
+s32 script_op_1a5_set_eight_active_single(u32 *args) {
     s32 i;
     s32 v = args[0];
     DrawObjFull *p;
@@ -443,7 +449,7 @@ s32 script_op_1a5_set_eight_active_single_actor_word_1034_candidate(u32 *args) {
 }
 
 /* Op 0x1A6 online. */
-s32 script_op_1a6_set_single_actor_navigation_target_and_state_candidate(u32 *args) {
+s32 script_op_1a6_set_single_actor(u32 *args) {
     s32 a = args[1];
     s32 k = args[2];
     DrawObjFull *p = &D_00476DD0[args[0]];
@@ -475,7 +481,7 @@ s32 script_op_1a6_set_single_actor_navigation_target_and_state_candidate(u32 *ar
 }
 
 /* Op 0x1A7 online. */
-s32 script_op_1a7_clear_single_actor_navigation_target_override_candidate(u32 *args) {
+s32 script_op_1a7_clear_single_actor(u32 *args) {
     DrawObjFull *p = &D_00476DD0[args[0]];
 
     if (p->active == 0 || p->isNpc == 0) {
@@ -489,7 +495,7 @@ s32 script_op_1a7_clear_single_actor_navigation_target_override_candidate(u32 *a
 }
 
 /* Op 0x1A8 online: Every partner: unk10A8 = args[0] (0-2). */
-s32 script_op_1a8_set_eight_active_single_actor_byte_10a8_candidate(u32 *args) {
+s32 script_op_1a8_set_eight_active_single(u32 *args) {
     s32 i;
     s32 v = args[0];
     DrawObjFull *p;
@@ -514,7 +520,7 @@ s32 script_op_1a8_set_eight_active_single_actor_byte_10a8_candidate(u32 *args) {
 }
 
 /* Op 0x1A9 online: Partner args[0] leaves. */
-s32 script_op_1a9_deactivate_single_actor_with_status_cleanup_candidate(u32 *args) {
+s32 script_op_1a9_deactivate_single_actor(u32 *args) {
     DrawObjFull *p = &D_00476DD0[args[0]];
 
     if (p->active == 0 || p->isNpc == 0) {
@@ -532,7 +538,7 @@ void func_7D7050(f32 *out, s32 id, s32 place);
 s32 func_7D6FE0(f32 r, f32 *pos, f32 *to);
 #endif
 /* Op 0x1AA online: if partner args[0] is player args[1] at place args[2] and within 30 of it */
-s32 script_op_1aa_condition_single_actor_at_room_entry_within_30_candidate(u32 *args) {
+s32 script_op_1aa_condition_single_actor(u32 *args) {
     s32 id = args[1];
     s32 place = args[2];
     DrawObjFull *p = &D_00476DD0[args[0]];
@@ -569,7 +575,7 @@ static inline s32 BitTest(u32 *a, u32 n) {
 
 /* Op 0x1AB online: Our partner leaves when event flag args[1] (args[0] 0: the shared one, else this player's)
    is args[2]. */
-s32 script_op_1ab_deactivate_selected_single_actor_when_flag_matches_candidate(u32 *args) {
+s32 script_op_1ab_deactivate_selected_single(u32 *args) {
     s32 which = args[0];
     u32 n = args[1];
     s32 v = args[2];
@@ -586,9 +592,9 @@ s32 script_op_1ab_deactivate_selected_single_actor_when_flag_matches_candidate(u
             hit = 1;
         }
     } else {
-        if (v != 0 && query_first_context_selected_script_flag_family(n) != 0) {
+        if (v != 0 && query_first_context_selected_script_flag(n) != 0) {
             hit = 1;
-        } else if (v == 0 && query_first_context_selected_script_flag_family(n) == 0) {
+        } else if (v == 0 && query_first_context_selected_script_flag(n) == 0) {
             hit = 1;
         }
     }
@@ -601,8 +607,8 @@ s32 script_op_1ab_deactivate_selected_single_actor_when_flag_matches_candidate(u
 }
 
 /* Op 0x1A0 online. */
-s32 script_op_1a0_select_single_resource_variant_candidate(u32 *args) {
-    select_single_resource_variant_and_reset_active_actor_state_candidate(args[0], args[1], args[2]);
+s32 script_op_1a0_select_single_resource(u32 *args) {
+    select_single_resource_variant(args[0], args[1], args[2]);
     return 0;
 }
 
@@ -657,7 +663,7 @@ s32 func_006CDA90(u32 *args) {
 }
 
 /* Op 0xF3 online: Sets the value (0x66) of the zone with id args[0] (kind 2: both of its halves) to args[1]. */
-s32 script_op_f3_set_scene_half_66_for_category_zero_or_pair_two_candidate(u32 *args) {
+s32 script_op_f3_set_scene_half_66(u32 *args) {
     s32 id = args[0];
     s32 v = (u16)args[1];
     Zone *z;
@@ -678,8 +684,8 @@ s32 script_op_f3_set_scene_half_66_for_category_zero_or_pair_two_candidate(u32 *
     return 0;
 }
 
-/* Op 0xF0 online: Clears what script_op_f1_set_room_mask_byte_and_live_mask_candidate marks. */
-s32 script_op_f0_clear_room_mask_byte_and_live_mask_candidate(u32 *args) {
+/* Op 0xF0 online: Clears what script_op_f1_set_room_mask_byte marks. */
+s32 script_op_f0_clear_room_mask_byte(u32 *args) {
     s32 n = args[0];
 
     if (D_0023C00C == 0) {
@@ -690,7 +696,7 @@ s32 script_op_f0_clear_room_mask_byte_and_live_mask_candidate(u32 *args) {
 }
 
 /* Op 0xF1 online: Marks id args[0] (in the scene: set_indexed_upper_scene_render_mask_bit_candidate's flag too) as done for this player. */
-s32 script_op_f1_set_room_mask_byte_and_live_mask_candidate(u32 *args) {
+s32 script_op_f1_set_room_mask_byte(u32 *args) {
     s32 n = args[0];
 
     if (D_0023C00C == 0) {
@@ -701,7 +707,7 @@ s32 script_op_f1_set_room_mask_byte_and_live_mask_candidate(u32 *args) {
 }
 
 /* Op 0xF6 online: Arms the kind-13 zones with id args[0], with args[1] (at 0x62). */
-s32 script_op_f6_activate_category_d_scene_record_with_parameter_candidate(u32 *args) {
+s32 script_op_f6_activate_category_d_scene(u32 *args) {
     s32 id;
     s16 v;
     Zone *z;
@@ -1090,5 +1096,5 @@ void func_006CCDE0(s32 room) {
     D_0023C00C = 2;
     D_0023C008 = room;
     D_0023C004 = 1;
-    interpret_context_filtered_room_script_bank_candidate(D_00708478[0][0]);
+    interpret_context_filtered_room_script(D_00708478[0][0]);
 }

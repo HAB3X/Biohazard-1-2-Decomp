@@ -285,6 +285,7 @@ s16 AveIf_GetOption(s32 option, s32 len, void *dst) {
     return callResult;
 }
 
+/* Starts a DHCP request without waiting for the answer. */
 s32 Ave_DhcpRequestNb(s32 a, s32 b) {
     s32 r;
     s32 *p;

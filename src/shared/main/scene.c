@@ -7,6 +7,7 @@
 void CngNet_MSG_Init(CNGMSG *m, u8 *buf, s32 cap);
 void CngNet_MSG_Clear(CNGMSG *m);
 
+/* Sets up a message over a buffer and empties it. */
 // src: MH2 0x00328920
 void tmplCCnNetMsg_CnClear(CNGMSG *m, u8 *buf, s32 cap) {
     CngNet_MSG_Init(m, buf, cap);

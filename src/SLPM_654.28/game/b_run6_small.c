@@ -7,6 +7,8 @@
 extern s8 D_0023BF3C;
 extern u8 D_00386BD0[][0x40];
 
+/* Takes the next of 32 records of 0x40 bytes, clears it, stores an id in it and returns it, or NULL when all are
+   used. */
 s8 *func_006632D0(s8 id) {
     s8 *e;
 

@@ -7,8 +7,8 @@ void lz_decompress_halfwords(void *src, void *dst);
 void rescache_alloc_load_variantA(s32 id, void *data);
 s32 rescache_lookup_current(s32 id);
 char *strcpy();
-void attenuate_spatial_sound_then_request_or_change_candidate(s32 a, s32 b, s32 c, f32 *pos, s32 e, s32 f, s32 g);
-s32 copy_sound_source_position_by_runtime_object_class_candidate(s32 obj, f32 *pos);
+void attenuate_spatial_sound_and_request(s32 a, s32 b, s32 c, f32 *pos, s32 e, s32 f, s32 g);
+s32 copy_sound_source_position(s32 obj, f32 *pos);
 
 extern u8 *D_003065DC[];
 extern char D_002478B0[];
@@ -16,7 +16,7 @@ extern char D_00247810[];
 
 #ifdef NON_MATCHING /* about 25 differ: the constant 0x100000 is built by lui v0,0x10 in the original, and the locals sit in other slots */
 /* Loads the pictures of the init.tex bundle into the resource cache: at most four, the last one under the id 0xA. */
-void func_001D9040(void) {
+void load_init_tex_pictures(void) {
     char path[0x100];
     u8 *buf = D_003065DC[0];
     u8 *out = buf + 0x100000;
@@ -45,9 +45,9 @@ void func_001D9040(void) {
 }
 #endif
 
-#ifdef NON_MATCHING /* 30 differ: as func_001D9040 */
+#ifdef NON_MATCHING /* 30 differ: as load_init_tex_pictures */
 /* The same bundle read for the ids 1 up: each picture's cache entry is stored in the array given. */
-void func_001D9170(s32 *entries) {
+void load_init_tex_pictures_by_id(s32 *entries) {
     char path[0x100];
     u8 *buf = D_003065DC[0];
     u8 *out = buf + 0x100000;
@@ -75,7 +75,7 @@ void func_001D9170(s32 *entries) {
 
 #ifdef NON_MATCHING /* 19 differ */
 
-s32 decode_fixed_length_xor_profile_container_and_check_halfword_sum_candidate(void *buf);
+s32 decode_profile_container(void *buf);
 
 /* Decodes a profile container in place: each halfword after the 16-byte header is xored with a running key (the key
    starts at the halfword at 2 and steps by x * 0xB0 mod 65363), and their sum has to equal the halfword at 4. 0 when
@@ -88,7 +88,7 @@ s32 func_001C7230(u8 *buf, s32 len, s32 mode) {
     s32 n;
 
     if (mode == 5) {
-        return decode_fixed_length_xor_profile_container_and_check_halfword_sum_candidate(buf);
+        return decode_profile_container(buf);
     }
     key = *(u16 *)(buf + 2);
     p = (u16 *)(buf + 0x10);
@@ -118,7 +118,8 @@ extern u8 D_4747E0[];
 extern u8 D_47BD25[];
 extern u8 D_47BD30[];
 
-void f2_func_001AFC60(void) {
+/* Once the game is idle, updates each player object that is flagged and clears its flag. */
+void update_flagged_player_objects(void) {
     u32 i;
     u8 cur;
 
@@ -141,8 +142,8 @@ void f2_func_001AFC60(void) {
 
 extern s32 D_00217080[];
 extern s8 D_00249429;
-void change_linked_sound_descriptor_events_candidate(s32 a, u8 b, s32 c, s32 d, s32 e, s32 f);
-s32 func_001B7B50(f32 *pos, s32 a, s32 *out1, s32 *out2);
+void change_linked_sound_descriptor_events(s32 a, u8 b, s32 c, s32 d, s32 e, s32 f);
+s32 compute_placed_sound_volume_pan(f32 *pos, s32 a, s32 *out1, s32 *out2);
 
 /* match: pos is f32[3] (8-aligned in the frame), the countdown is re-extended from a local (s16)t, and `default:` shares case 2's return. */
 void func_001B96E0(u8 *o) {
@@ -153,14 +154,14 @@ void func_001B96E0(u8 *o) {
     s32 t;
     s32 sel = D_00249429;
 
-    found = copy_sound_source_position_by_runtime_object_class_candidate(*(s32 *)(o + 0x24), pos);
+    found = copy_sound_source_position(*(s32 *)(o + 0x24), pos);
     switch (*(s8 *)(o + 4)) {
     case 0:
         *(s8 *)(o + 4) += 1;
         if (found != 0) {
-            attenuate_spatial_sound_then_request_or_change_candidate(2, o[2], 0, pos, 1, 0, 0);
+            attenuate_spatial_sound_and_request(2, o[2], 0, pos, 1, 0, 0);
         } else {
-            attenuate_spatial_sound_then_request_or_change_candidate(2, o[2], 0, NULL, 1, 0, 0);
+            attenuate_spatial_sound_and_request(2, o[2], 0, NULL, 1, 0, 0);
             *(s8 *)(o + 4) = 2;
         }
         *(s16 *)(o + 8) = 4;
@@ -170,8 +171,8 @@ void func_001B96E0(u8 *o) {
         *(s16 *)(o + 8) = t;
         if ((s16)t < 0) {
             *(s16 *)(o + 8) = 4;
-            if (func_001B7B50(pos, D_00217080[sel], &out1, &out2) != 0) {
-                change_linked_sound_descriptor_events_candidate(2, o[2], 0, out1, out2, 0x2000);
+            if (compute_placed_sound_volume_pan(pos, D_00217080[sel], &out1, &out2) != 0) {
+                change_linked_sound_descriptor_events(2, o[2], 0, out1, out2, 0x2000);
             }
         }
         /* fallthrough */
@@ -185,11 +186,11 @@ void func_001B96E0(u8 *o) {
 extern u16 D_003065AA[];
 extern s16 D_47C270[];
 extern s16 D_47C272[];
-void request_bank_one_sound_with_optional_position_and_zero_owner_candidate();
+void request_bank1_sound_no_owner();
 
 /* Asks for a sound effect from bank 0: 0x50 or 0x51 in three of the game's modes, else 0 or 1, plus 2 when the
    player's first counter is under 40 percent of the second. flag picks the variant of each pair. */
-void func_001B82A0(s32 flag, s32 unused, u8 who) {
+void request_bank0_event_sound(s32 flag, s32 unused, u8 who) {
     s32 snd;
     s32 off;
     s32 mode;
@@ -210,7 +211,7 @@ void func_001B82A0(s32 flag, s32 unused, u8 who) {
             snd += 2;
         }
     }
-    request_bank_one_sound_with_optional_position_and_zero_owner_candidate(0, snd, who);
+    request_bank1_sound_no_owner(0, snd, who);
 }
 
 #endif
@@ -249,7 +250,7 @@ s32 strcmp();
 /* Counts the character cells of a text: a lead byte of a two-byte character counts 2 with its trail byte, a line
    feed none, and the three-character tags <p> and <c> (the two strings at D_00231CB8 and D_00231CC0) none; every
    other byte counts 1. */
-s32 func_001B6220(u8 *text) {
+s32 count_text_cells(u8 *text) {
     char tag[8];
     char *mid = &tag[2];
     s32 n;
@@ -315,7 +316,7 @@ void *memset();
 
 /* Starts the position sound of each of the four active slots (a fixed place, the slot's own position or the
    position of the object it follows) and then clears the table. */
-void func_001B90E0(void) {
+void start_slot_position_sounds(void) {
     f32 pos[4];
     s32 i;
     F2SoundSlot *s;
@@ -327,16 +328,16 @@ void func_001B90E0(void) {
             k = s->unk3;
             if (k == 0) {
                 if (s->unk24 != 0) {
-                    attenuate_spatial_sound_then_request_or_change_candidate(2, s->unk2 + 1, 0, (f32 *)(s->unk24 + 8), 1, 0,
+                    attenuate_spatial_sound_and_request(2, s->unk2 + 1, 0, (f32 *)(s->unk24 + 8), 1, 0,
                                                                           0);
                 } else {
-                    attenuate_spatial_sound_then_request_or_change_candidate(2, s->unk2 + 1, 0, s->pos, 1, 0, 0);
+                    attenuate_spatial_sound_and_request(2, s->unk2 + 1, 0, s->pos, 1, 0, 0);
                 }
             } else if ((s8)k == 2) {
-                if (copy_sound_source_position_by_runtime_object_class_candidate(s->unk24, pos) != 0) {
-                    attenuate_spatial_sound_then_request_or_change_candidate(2, s->unk2 + 1, 0, pos, 1, 0, 0);
+                if (copy_sound_source_position(s->unk24, pos) != 0) {
+                    attenuate_spatial_sound_and_request(2, s->unk2 + 1, 0, pos, 1, 0, 0);
                 } else {
-                    attenuate_spatial_sound_then_request_or_change_candidate(2, s->unk2 + 1, 0, 0, 1, 0, 0);
+                    attenuate_spatial_sound_and_request(2, s->unk2 + 1, 0, 0, 1, 0, 0);
                 }
             }
         }
@@ -345,13 +346,13 @@ void func_001B90E0(void) {
 }
 
 s32 func_001ADEF0();
-void encode_fixed_length_save_payload_with_rng_seed_and_halfword_checksum_candidate();
+void encode_save_payload();
 
 #ifdef NON_MATCHING /* 33 differ: the original keeps buf in s1 and len in s0, here the other way round */
 /* Encodes a profile container in place (the decoder is func_001C7230): 16 random bytes, the header halfwords, then each
    halfword of the rest is added to the checksum at 4 and xored with a running key (the key at 2). Mode 5 has an encoder
    of its own. */
-void func_001C7050(u8 *buf, s32 len, s32 mode) {
+void encode_profile_container(u8 *buf, s32 len, s32 mode) {
     u8 *p = buf;
     u16 *w;
     u16 *sum;
@@ -361,7 +362,7 @@ void func_001C7050(u8 *buf, s32 len, s32 mode) {
     s32 n;
 
     if (mode == 5) {
-        encode_fixed_length_save_payload_with_rng_seed_and_halfword_checksum_candidate();
+        encode_save_payload();
         return;
     }
     for (k = 0; k < 0x10; k++) {
@@ -389,15 +390,15 @@ void func_001C7050(u8 *buf, s32 len, s32 mode) {
 extern s32 D_0021C954[];
 extern u8 D_48C001[];
 extern s16 D_47BF12[];
-s32 func_001B7B50();
-s32 query_stream_channel_status_level_or_control_field_candidate();
-s32 request_stream_identifier_or_begin_prior_stream_transition_candidate();
-void set_stream_channel_scaled_level_and_cancel_ramp_candidate();
+s32 compute_placed_sound_volume_pan();
+s32 query_stream_channel();
+s32 request_stream_or_prior_transition();
+void set_stream_channel_level();
 
 /* Starts the stream with this id on channel ch + 1 for the object o, from the stream slot the object names (4 when its
    byte 2 is set), and sets the channel's level from the object's distance, a third of it when the object's id at 0x1E2
    is not the player's. -1 when the slot is off, the id is negative or the channel is busy. */
-s32 func_001B98F0(u8 *o, s32 ch, s32 id) {
+s32 start_object_stream(u8 *o, s32 ch, s32 id) {
     s32 level;
     s32 pan;
     s32 st;
@@ -416,18 +417,18 @@ s32 func_001B98F0(u8 *o, s32 ch, s32 id) {
     if (id > 0xC7) {
         id = 0;
     }
-    st = query_stream_channel_status_level_or_control_field_candidate(ch + 1, 0);
+    st = query_stream_channel(ch + 1, 0);
     if (st == 1 || st == 2) {
         return -1;
     }
-    if (request_stream_identifier_or_begin_prior_stream_transition_candidate(ch + 1, id, slot + 5) == 0) {
-        if (func_001B7B50(o + 0x38, D_0021C954[0], &level, &pan) == 0) {
-            set_stream_channel_scaled_level_and_cancel_ramp_candidate(ch + 1, 0);
+    if (request_stream_or_prior_transition(ch + 1, id, slot + 5) == 0) {
+        if (compute_placed_sound_volume_pan(o + 0x38, D_0021C954[0], &level, &pan) == 0) {
+            set_stream_channel_level(ch + 1, 0);
         } else {
             if (*(u16 *)(o + 0x1E2) != *(u16 *)((u8 *)D_47BF12 + *(u8 *)0x4912BD * 0x1100)) {
                 level = level / 3;
             }
-            set_stream_channel_scaled_level_and_cancel_ramp_candidate(ch + 1, level);
+            set_stream_channel_level(ch + 1, level);
         }
     }
     return 0;
@@ -448,7 +449,7 @@ s32 sprintf();
 #ifdef NON_MATCHING /* about 40 differ: the saved registers of dst, the total and the entry pointer are allocated differently */
 /* Loads the last picture of one archive and the fourth of the language's own archive into the memory at dst
    (the second one 0x40-aligned after the first); the total size. */
-s32 func_001D6FE0(s32 dst) {
+s32 load_archive_pictures_to_memory(s32 dst) {
     char name[0x100];
     u8 *buf = D_003065DC[0];
     F2BundleEntry *e;

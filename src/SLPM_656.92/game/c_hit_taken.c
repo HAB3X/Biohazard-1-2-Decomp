@@ -23,16 +23,16 @@ void *memset(void *p, s32 c, u32 n);
 void Char_DropHeldItems(DrawObjFull *o, s32 a);
 void Char_SaveStart(DrawObjFull *o);
 s32 serialize_actor_state_message_candidate(void *, s32);
-s32 test_first_room_owner_by_session_mode_candidate(u8 player);
+s32 test_first_room_owner_by_session_mode(u8 player);
 void func_0034B7D0(s32 a, s32 b, s32 c);
 void set_actor_ba0_state_bit_and_initialize_mode_two_random_counters_candidate(DrawObjFull *o, s32 a);
 void clear_gameplay_ui_owner_gate_and_close_candidate(void);
 void clear_actor_action_latches_and_send_compact_sequenced_event_candidate(void *p, s32 a, u8 b);
 void remove_item_object_for_actor(DrawObjFull *o, s32 a, u8 b);
 s32 Char_FindItemSlot(DrawObjFull *o, u16 id);
-s32 return_disabled_resident_feature_query_zero_candidate(s32);
+s32 disabled_feature_query_zero(s32);
 s32 is_session_submode_1_or_2();
-s32 is_locally_controlled_actor_candidate(void *o);
+s32 is_locally_controlled_actor(void *o);
 void func_00631C50(DrawObjFull *o);
 void func_0063A420(void *o);
 void func_0063AAE0(void *o);
@@ -107,7 +107,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
     if (o->unkBA0 & 0x1008) {
         return;
     }
-    if (o->type == 1 && test_first_room_owner_by_session_mode_candidate(D_0048BF60.unk1D) == 0) {
+    if (o->type == 1 && test_first_room_owner_by_session_mode(D_0048BF60.unk1D) == 0) {
         return;
     }
     if (o->unkBD0 != 0 && hit->attackerKind == 0) {
@@ -145,7 +145,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
         hit->syncFlags |= 1;
         return;
     }
-    if (hit->attackerKind == 0 && is_locally_controlled_actor_candidate(o) == 1 && (D_00476DD0[hit->attackerSlot & 3].unkBA0 & 0x20)) {
+    if (hit->attackerKind == 0 && is_locally_controlled_actor(o) == 1 && (D_00476DD0[hit->attackerSlot & 3].unkBA0 & 0x20)) {
         func_0034B7D0(0x25, (u16)(((D_00476DD0[hit->attackerSlot].unkB98 & 0xF) << 12) | (D_00476DD0[hit->attackerSlot].unkBB4 & 0xFFF)), 0);
     }
     if ((hit->hitFlags & 2) && !(o->unkBA0 & 0x10000000)) {
@@ -172,7 +172,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
     o->unkC64 = 0;
     o->unkAB8 = 0;
     o->unkAD4 = 0;
-    if (is_locally_controlled_actor_candidate(o) == 1) {
+    if (is_locally_controlled_actor(o) == 1) {
         clear_gameplay_ui_owner_gate_and_close_candidate();
     }
     if (o->type == 0 && o->act[0] == 1 && o->act[1] == 0x16) {
@@ -203,14 +203,14 @@ void Char_TakePendingHit(DrawObjFull *o) {
     if (hit->gaugeChange != 0) {
         Char_ChangeVirusGauge(o, hit->gaugeChange, 0);
     }
-    if (return_disabled_resident_feature_query_zero_candidate(0xAD) == 0) {
-        if (is_locally_controlled_actor_candidate(o) == 1) {
+    if (disabled_feature_query_zero(0xAD) == 0) {
+        if (is_locally_controlled_actor(o) == 1) {
             func_006BC0C0();
         }
     }
     func_0063CA10(o);
     if (hit->reaction >= 0x80) {
-        if (is_locally_controlled_actor_candidate(o) == 1 && !(hit->hitFlags & 1)) {
+        if (is_locally_controlled_actor(o) == 1 && !(hit->hitFlags & 1)) {
             D_0038AE14[0] = 1;
         }
         if (o->unkBA0 & 0x2000) {
@@ -231,7 +231,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
     } else {
         hp = o->unk544;
         if (hit->damage > 0) {
-            if (is_locally_controlled_actor_candidate(o) == 1) {
+            if (is_locally_controlled_actor(o) == 1) {
                 D_0038AE14[0] = 1;
             }
             request_authority_actor_controller_vibration_pattern_from_selector_or_resource_candidate(o, 3);

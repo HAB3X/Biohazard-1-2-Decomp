@@ -19,7 +19,8 @@ extern u32 D_0048ABD0[][0x10];
 void Char_DropHeldItems(DrawObjFull *p, s32 a);
 s32 func_006D9870(u32 *args);
 
-static s32 query_first_context_selected_script_flag_family(u32 n) {
+/* Tests script flag n in the current script context. */
+static s32 query_first_context_selected_script_flag(u32 n) {
     s32 p = D_0023C004;
 
     if (p == 0) {
@@ -28,6 +29,7 @@ static s32 query_first_context_selected_script_flag_family(u32 n) {
     return (1 << (n & 0x1F)) & D_0048ABD0[p][n >> 5];
 }
 
+/* Script command: retires a character that is an NPC and drops what it holds; returns 0. */
 s32 func_006D9870(u32 *args) {
     DrawObjFull *p = &D_00476DD0[args[0]];
 

@@ -19,8 +19,8 @@ extern u8 D_00760607[];
 
 void send_once_actor_event_from_four_scenario_tables_candidate(ActorF2 *a, s32 mode);
 u8 *decode_three_signed18bit_xyz_fields_to_integer_words_candidate(s32 *out, u8 *src, s32 mode, u8 *flag);
-void destroy_first_matching_inventory_content_with_class6_secondary_scan_candidate(u8 *actor, u16 item);
-void request_spatial_actor_sound_in_bank_twelve_candidate(ActorF2 *a, s32 bank, s32 id);
+void destroy_first_matching_inventory_content(u8 *actor, u16 item);
+void request_spatial_actor_sound_bank12(ActorF2 *a, s32 bank, s32 id);
 void func_1B98F0(ActorF2 *a, s32 x, s32 y);
 s32 func_006AC490(void);
 void select_all_track_motion_from_actor_bank51c_adapter_candidate_0055E740(ActorF2 *a, s32 motion, f32 start, f32 blend);
@@ -77,7 +77,7 @@ s32 f2_func_00674260(s32 *args) {
     if (who == 4) {
         who = *(u8 *)0x4912BD;
     }
-    destroy_first_matching_inventory_content_with_class6_secondary_scan_candidate(D_00476DD0 + who * 0x1100, (u16)item);
+    destroy_first_matching_inventory_content(D_00476DD0 + who * 0x1100, (u16)item);
     return 0;
 }
 
@@ -122,7 +122,7 @@ void func_006A4E50(ActorF2 *a) {
 /* Requests sound 0xD in bank 12 and clears the pending field at 0xC once the value at 0x3C is at or below the value at 0xD60. */
 void func_006A89E0(ActorF2 *a) {
     if (a->unkC != 0 && a->pos[1] <= a->unkD60) {
-        request_spatial_actor_sound_in_bank_twelve_candidate(a, 0xD, 0);
+        request_spatial_actor_sound_bank12(a, 0xD, 0);
         a->unkC = 0;
     }
 }

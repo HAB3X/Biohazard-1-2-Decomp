@@ -23,27 +23,15 @@ void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
 void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
 void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
 void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
-void request_randomized_actor_sound_variant_for_class_zero_or_one_candidate(DrawObjFull *o);
+void request_random_actor_sound_variant(DrawObjFull *o);
 void *Char_Get(u8 type, u8 n);
 s32 func_00346C50(const f32 *a, const f32 *b);
-void request_randomized_actor_sound_variant_for_class_zero_or_one_candidate(DrawObjFull *o);
+void request_random_actor_sound_variant(DrawObjFull *o);
 void emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(DrawObjFull *o);
 void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
 void *Char_Get(u8 type, u8 n);
 s32 func_00346C50(const f32 *a, const f32 *b);
-void request_randomized_actor_sound_variant_for_class_zero_or_one_candidate(DrawObjFull *o);
-void emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(DrawObjFull *o);
-extern u8 D_00718EE0[];
-extern u8 D_00718F50[];
-extern u8 D_00718FD0[];
-extern u8 D_00719020[];
-extern u8 D_007190C0[];
-f32 flAbs(f32 x);
-void Char_DropHeldItems(DrawObjFull *o, s32 a);
-void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
-void *Char_Get(u8 type, u8 n);
-s32 func_00346C50(const f32 *a, const f32 *b);
-void request_randomized_actor_sound_variant_for_class_zero_or_one_candidate(DrawObjFull *o);
+void request_random_actor_sound_variant(DrawObjFull *o);
 void emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(DrawObjFull *o);
 extern u8 D_00718EE0[];
 extern u8 D_00718F50[];
@@ -55,7 +43,19 @@ void Char_DropHeldItems(DrawObjFull *o, s32 a);
 void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
 void *Char_Get(u8 type, u8 n);
 s32 func_00346C50(const f32 *a, const f32 *b);
-void request_randomized_actor_sound_variant_for_class_zero_or_one_candidate(DrawObjFull *o);
+void request_random_actor_sound_variant(DrawObjFull *o);
+void emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(DrawObjFull *o);
+extern u8 D_00718EE0[];
+extern u8 D_00718F50[];
+extern u8 D_00718FD0[];
+extern u8 D_00719020[];
+extern u8 D_007190C0[];
+f32 flAbs(f32 x);
+void Char_DropHeldItems(DrawObjFull *o, s32 a);
+void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
+void *Char_Get(u8 type, u8 n);
+s32 func_00346C50(const f32 *a, const f32 *b);
+void request_random_actor_sound_variant(DrawObjFull *o);
 void emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(DrawObjFull *o);
 f32 flAbs(f32 x);
 void Char_DropHeldItems(DrawObjFull *o, s32 a);
@@ -84,7 +84,7 @@ void func_0059F690(DrawObjFull *o) {
         p = Char_Get(FIELD(o, u8, 0x148), FIELD(o, u8, 0x149));
         if (p == NULL) {
             o->unk54F = 0;
-            FIELD(o, s16, 0x544) &= ~1;
+            o->unk548 &= ~1;
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
@@ -102,7 +102,7 @@ void func_0059F690(DrawObjFull *o) {
                 o->unk92 = yaw + 0x8000;
             }
             Char_StartMotionRef(o, 0.0f, 10.0f, D_00718EE0 + idx * 8);
-            request_randomized_actor_sound_variant_for_class_zero_or_one_candidate(o);
+            request_random_actor_sound_variant(o);
             emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
         }
         break;
@@ -113,7 +113,7 @@ void func_0059F690(DrawObjFull *o) {
         break;
     case 2:
         FIELD(o, u32, 0xBB8) |= 0x140;
-        FIELD(o, s16, 0x540) = 0;
+        o->unk544 = 0;
         Char_DropHeldItems(o, 0);
         o->unk54F = 0xA0;
         o->act[0] = 4;
@@ -148,7 +148,7 @@ void func_0059FE70(DrawObjFull *o) {
         p = Char_Get(FIELD(o, u8, 0x148), FIELD(o, u8, 0x149));
         if (p == NULL) {
             o->unk54F = 0;
-            FIELD(o, s16, 0x544) &= ~1;
+            o->unk548 &= ~1;
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
@@ -166,7 +166,7 @@ void func_0059FE70(DrawObjFull *o) {
                 o->unk92 = yaw + 0x8000;
             }
             Char_StartMotionRef(o, 0.0f, 10.0f, D_00718F50 + idx * 8);
-            request_randomized_actor_sound_variant_for_class_zero_or_one_candidate(o);
+            request_random_actor_sound_variant(o);
             emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
         }
         break;
@@ -177,7 +177,7 @@ void func_0059FE70(DrawObjFull *o) {
         break;
     case 2:
         FIELD(o, u32, 0xBB8) |= 0x140;
-        FIELD(o, s16, 0x540) = 0;
+        o->unk544 = 0;
         Char_DropHeldItems(o, 0);
         o->unk54F = 0xA0;
         o->act[0] = 4;
@@ -212,7 +212,7 @@ void f2_func_005A0720(DrawObjFull *o) {
         p = Char_Get(FIELD(o, u8, 0x148), FIELD(o, u8, 0x149));
         if (p == NULL) {
             o->unk54F = 0;
-            FIELD(o, s16, 0x544) &= ~1;
+            o->unk548 &= ~1;
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
@@ -230,7 +230,7 @@ void f2_func_005A0720(DrawObjFull *o) {
                 o->unk92 = yaw + 0x8000;
             }
             Char_StartMotionRef(o, 0.0f, 10.0f, D_00718FD0 + idx * 8);
-            request_randomized_actor_sound_variant_for_class_zero_or_one_candidate(o);
+            request_random_actor_sound_variant(o);
             emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
         }
         break;
@@ -241,7 +241,7 @@ void f2_func_005A0720(DrawObjFull *o) {
         break;
     case 2:
         FIELD(o, u32, 0xBB8) |= 0x140;
-        FIELD(o, s16, 0x540) = 0;
+        o->unk544 = 0;
         Char_DropHeldItems(o, 0);
         o->unk54F = 0xA0;
         o->act[0] = 4;
@@ -276,7 +276,7 @@ void func_005A1530(DrawObjFull *o) {
         p = Char_Get(FIELD(o, u8, 0x148), FIELD(o, u8, 0x149));
         if (p == NULL) {
             o->unk54F = 0;
-            FIELD(o, s16, 0x544) &= ~1;
+            o->unk548 &= ~1;
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
@@ -294,7 +294,7 @@ void func_005A1530(DrawObjFull *o) {
                 o->unk92 = yaw + 0x8000;
             }
             Char_StartMotionRef(o, 0.0f, 10.0f, D_00719020 + idx * 8);
-            request_randomized_actor_sound_variant_for_class_zero_or_one_candidate(o);
+            request_random_actor_sound_variant(o);
             emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
         }
         break;
@@ -305,7 +305,7 @@ void func_005A1530(DrawObjFull *o) {
         break;
     case 2:
         FIELD(o, u32, 0xBB8) |= 0x140;
-        FIELD(o, s16, 0x540) = 0;
+        o->unk544 = 0;
         Char_DropHeldItems(o, 0);
         o->unk54F = 0xA0;
         o->act[0] = 4;
@@ -340,7 +340,7 @@ void func_005A1C60(DrawObjFull *o) {
         p = Char_Get(FIELD(o, u8, 0x148), FIELD(o, u8, 0x149));
         if (p == NULL) {
             o->unk54F = 0;
-            FIELD(o, s16, 0x544) &= ~1;
+            o->unk548 &= ~1;
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
@@ -358,7 +358,7 @@ void func_005A1C60(DrawObjFull *o) {
                 o->unk92 = yaw + 0x8000;
             }
             Char_StartMotionRef(o, 0.0f, 10.0f, D_007190C0 + idx * 8);
-            request_randomized_actor_sound_variant_for_class_zero_or_one_candidate(o);
+            request_random_actor_sound_variant(o);
             emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
         }
         break;
@@ -369,7 +369,7 @@ void func_005A1C60(DrawObjFull *o) {
         break;
     case 2:
         FIELD(o, u32, 0xBB8) |= 0x140;
-        FIELD(o, s16, 0x540) = 0;
+        o->unk544 = 0;
         Char_DropHeldItems(o, 0);
         o->unk54F = 0xA0;
         o->act[0] = 4;

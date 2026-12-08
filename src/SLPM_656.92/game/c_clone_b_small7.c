@@ -15,11 +15,12 @@ typedef struct {
 extern SavedRec D_003614F0[];
 void func_00703A60(Thing *t);
 
+/* Saves the actor's position, facing, room and phase into its slot of the saved record table. */
 void func_00703A60(Thing *t) {
     SavedRec *r = &D_003614F0[FIELD(t, u8, VER(0xFB5, 0xFD1))];
 
     r->pos = *(Vec3 *)&t->pos[0];
-    r->yaw = FIELD(t, s16, 0x92);
-    r->room = FIELD(t, u16, 0x1E2);
+    r->yaw = t->rot[1];
+    r->room = t->scenario;
     r->phase = FIELD(t, s32, VER(0x1150, 0x1168));
 }

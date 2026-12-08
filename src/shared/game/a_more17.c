@@ -15,15 +15,15 @@ s32 lookup_resource_compatibility_type_and_extra_halfword_candidate(ItemSlot *it
 u8 select_actor_inventory_slot_by_type_and_positive_quantity_candidate(DrawObjFull *o, u8 mode, u16 id);
 ItemInfo *ItemSlot_TypeInfo(ItemSlot *a);
 s32 update_resource_quantity_cost_and_classify_use_result_candidate(ItemSlot *it, DrawObjFull *user);
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+s32 is_locally_controlled_actor(DrawObjFull *o);
 void func_34B330(u16 id);
 s32 apply_resource_health_status_effects_and_local_followups_candidate(ItemSlot *it, DrawObjFull *user);
 s32 deploy_owned_type3201_when_live_type3200_count_below_eleven_candidate(ItemSlot *it, DrawObjFull *user);
 s32 resource_effect_mask40_returns_zero(ItemSlot *it, DrawObjFull *user);
 void clear_gameplay_ui_owner_gate_and_close_candidate(void);
 void request_authority_actor_controller_vibration_pattern_from_selector_or_resource_candidate(DrawObjFull *o, s32 a);
-char *get_resident_interaction_prompt_string_unchecked_candidate(s32 id);
-void create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(s32 a, s32 b, s32 c, s32 d, s32 e, char *f);
+char *get_interaction_prompt_string(s32 id);
+void create_text_message_unless_suppressed(s32 a, s32 b, s32 c, s32 d, s32 e, char *f);
 void Char_Recover(DrawObjFull *o, s32 cond);
 void record_local_owner_resource_effect_event_candidate(ItemSlot *it, s32 mode, DrawObjFull *p);
 extern s16 D_006D62B8[];
@@ -77,7 +77,7 @@ void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 s32 func_00346C50(const f32 *a, const f32 *b);
 f32 flAbs(f32 x);
 void Char_KnockDown(DrawObjFull *o);
-void request_randomized_actor_sound_variant_for_class_zero_or_one_candidate(DrawObjFull *o);
+void request_random_actor_sound_variant(DrawObjFull *o);
 void emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(DrawObjFull *o);
 extern u8 D_006D6ED0[];
 extern f32 D_00239CDC;
@@ -225,7 +225,7 @@ DrawObjFull *user;
                 s->unk24--;
             }
             res = 1;
-            if (is_locally_controlled_actor_candidate(user) == 1) {
+            if (is_locally_controlled_actor(user) == 1) {
                 func_34B330(s->unk6);
             }
             if (s->unk24 <= 0 && (flags & 0x40000)) {
@@ -308,11 +308,11 @@ s32 apply_resource_health_status_effects_and_local_followups_candidate(ItemSlot 
         if (!(user->unkBA4 & 0x1000)) {
             user->unkBA4 |= 0x1000;
             ret = 1;
-            if (is_locally_controlled_actor_candidate(user) == 1) {
+            if (is_locally_controlled_actor(user) == 1) {
                 clear_gameplay_ui_owner_gate_and_close_candidate();
                 request_authority_actor_controller_vibration_pattern_from_selector_or_resource_candidate(user, 6);
-                create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0x50, 0x17C, 0x3C, 0x18, get_resident_interaction_prompt_string_unchecked_candidate(0x20));
-                create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0x50, 0x198, 0x3C, 0x18, get_resident_interaction_prompt_string_unchecked_candidate(0x21));
+                create_text_message_unless_suppressed(0, 0x50, 0x17C, 0x3C, 0x18, get_interaction_prompt_string(0x20));
+                create_text_message_unless_suppressed(0, 0x50, 0x198, 0x3C, 0x18, get_interaction_prompt_string(0x21));
             }
         }
     }
@@ -387,7 +387,7 @@ s32 adjust_actor_bac_progression_gauge_with_authority_modifier_and_cap_event_gat
         limit = D_006E6C70[o->unkB98];
         if ((u32)o->unkBAC >= limit) {
             o->unkBAC = limit;
-            if (is_locally_controlled_actor_candidate(o) == 1) {
+            if (is_locally_controlled_actor(o) == 1) {
                 if (!(o->unkBA4 & 0x10000000)) {
                     o->unkBA4 |= 0x10000000;
                     func_34B7D0(0x24, 0, 0);
@@ -633,7 +633,7 @@ void tick_related_actor_facing_motion_then_inverse_quarter_turn_response_candida
                 o->act[3] = 1;
             }
             Char_StartMotionRef(o, 0.0f, 10.0f, D_006D6ED0 + idx * 8);
-            request_randomized_actor_sound_variant_for_class_zero_or_one_candidate(o);
+            request_random_actor_sound_variant(o);
             emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
         }
         break;

@@ -12,7 +12,7 @@ void func_0068DF90(Thing *t, s32 mode);
 void dispatch_contact_effect_for_stored_reference_and_clear_target_class_word_candidate(Thing *t, u8 kind);
 void clear_active_byte_zero_for_both_actor_animation_track_banks(Thing *t);
 void select_actor_6c_motion_with_state_dependent_blend_or_advance_existing_candidate(Thing *t, s32 motion, f32 start);
-void save_actor_6c_state_and_dispatch_variant_default_action_candidate(Thing *t);
+void save_actor_6c_state(Thing *t);
 s32 Thing_PickTarget(Thing *t, s32 range);
 typedef struct {
     f32 speed;
@@ -31,15 +31,15 @@ void func_0068D900(Thing *t) {
     case 0xFF:
         func_0068DF20(t, 0xD, 0xA, 0, 0.0f);
         if (t->act[2] == 0xFF) {
-            FIELD(t, s8, VER(0xC36, 0xC54)) = 0x3E;
+            t->unkC36 = 0x3E;
         }
         t->act[2] = 1;
         break;
     case 1:
-        row = FIELD(t, u8, VER(0xBA1, 0xBB9));
+        row = t->unkBA1;
         tick_actor_animation_tracks_candidate(t, D_006F4DC0[row].speed);
         if (FIELD(t, s8, 0x1F1) & 0x40) {
-            if (FIELD(t, s16, VER(0xC2E, 0xC4C)) >= 0x3E8) {
+            if (t->unkC2E >= 0x3E8) {
                 t->act[2]++;
                 func_0068DF20(t, 2, 0xA, 0, 0.0f);
                 clear_active_byte_zero_for_both_actor_animation_track_banks(t);
@@ -49,7 +49,7 @@ void func_0068D900(Thing *t) {
         }
         break;
     case 2:
-        row = FIELD(t, u8, VER(0xBA1, 0xBB9));
+        row = t->unkBA1;
         tick_actor_animation_tracks_candidate(t, D_006F4DC0[row].speed);
         if (FIELD(t, s8, 0x1F1) & 0x40) {
             func_0068DF90(t, 0);
@@ -58,13 +58,13 @@ void func_0068D900(Thing *t) {
     }
 }
 
-void wait_actor_6c_policy_then_play_motion_two_for_scaled_record_timer_candidate(Thing *t) {
+void wait_actor_6c_policy(Thing *t) {
     u8 step;
     s16 n;
 
     FIELD(t, s16, VER(0x54A, 0x546)) = 5;
     t->unk32 = 0xFF;
-    FIELD(t, s32, VER(0xC94, 0xCB0)) |= 0x209;
+    t->unkC94 |= 0x209;
     step = t->act[2];
     switch (step) {
     case 0:
@@ -89,16 +89,16 @@ void wait_actor_6c_policy_then_play_motion_two_for_scaled_record_timer_candidate
         n = t->unkE - 1;
         t->unkE = n;
         if (n <= 0) {
-            save_actor_6c_state_and_dispatch_variant_default_action_candidate(t);
+            save_actor_6c_state(t);
         }
         break;
     }
 }
 
 s16 sample_factor_scaled_actor_timer_from_eight_value_row_candidate(u8 row);
-void choose_actor_6c_path_action_by_selected_route_value_and_alignment_candidate(Thing *t);
+void choose_actor_6c_path_action(Thing *t);
 
-void wait_actor_6c_motion_zero_cycles_then_delay_route_action_candidate(Thing *t) {
+void wait_actor_6c_motion_zero_cycles(Thing *t) {
     u8 step;
     s16 n;
 
@@ -114,12 +114,12 @@ void wait_actor_6c_motion_zero_cycles_then_delay_route_action_candidate(Thing *t
             n = t->unkE - 1;
             t->unkE = n;
             if (n < 0) {
-                save_actor_6c_state_and_dispatch_variant_default_action_candidate(t);
+                save_actor_6c_state(t);
             }
         } else {
             if (Thing_PickTarget(t, 0xFA) != 0) {
                 t->act[2]++;
-                FIELD(t, s16, 0xC) = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(FIELD(t, u8, VER(0xC86, 0xCA2)));
+                FIELD(t, s16, 0xC) = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(t->unkC86);
             }
         }
         break;
@@ -128,7 +128,7 @@ void wait_actor_6c_motion_zero_cycles_then_delay_route_action_candidate(Thing *t
         FIELD(t, s16, 0xC) = n;
         if (n < 0) {
             if (Thing_PickTarget(t, 0xFA) != 0) {
-                choose_actor_6c_path_action_by_selected_route_value_and_alignment_candidate(t);
+                choose_actor_6c_path_action(t);
             } else {
                 t->act[2] = 1;
             }

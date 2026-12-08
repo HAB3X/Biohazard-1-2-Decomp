@@ -194,7 +194,7 @@ s32 test_registry_kind_two_actor_id_owned_locally(Thing *t);
 void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
 void compose_actor_model_node_basis_from_signed16_angle_triple_candidate(Thing *t, u8 arg, Knock *k);
 void build_direction_pair_quaternion_from_normalized_sum_candidate(const f32 *a, const f32 *b, f32 *q);
-void quaternion_xyzw_multiply_candidate(const f32 *a, const f32 *b, f32 *out);
+void quaternion_xyzw_multiply(const f32 *a, const f32 *b, f32 *out);
 void func_003404F0(f32 *out, const f32 *a, const f32 *b);
 void flvecNormalize(f32 *v);
 void func_00577870(Thing *t, KnockDef *defs, Knock *ks);
@@ -235,7 +235,7 @@ s16 sample_difficulty_selector_timer_scale_by_actor_parameter_and_global_factor_
 void func_006BBF30(Thing *t, s32 motion);
 void func_006D3A80(Thing *t);
 void draw_difficulty_bucket_value_into_actor_owner_control_slot_candidate(Thing *t, u8 a);
-s32 get_first_room_owner_with_local_room_fallback_candidate(u16 slot);
+s32 get_first_room_owner(u16 slot);
 u8 *lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(u16 a, u16 b, u16 n);
 void func_006050D0(Thing *t);
 void select_actor_state_five_pattern_and_random_route_hold(Thing *t);
@@ -276,16 +276,16 @@ void dispatch_actor_6edec0_motion_timed_sounds_and_collision_events_candidate(Th
    frame of layer 0). */
 s32 animation_event_crosses_frame_candidate_00543460(Thing *t, s32 layer, f32 frame, f32 speed);
 
-void request_spatial_actor_sound_in_bank_twelve_candidate(Thing *t, s32 sound, s32 a);
+void request_spatial_actor_sound_bank12(Thing *t, s32 sound, s32 a);
 void func_005524F0(Thing *t, f32 *m, f32 *pos, s16 *rot, s32 a, s32 b);
 void attach_contact_descriptor_from_three_banks_to_owner_packet(Thing *t, u8 sound, s32 a);
 void select_actor_scene_matrix_program_argument_preserving_tail_adapter_candidate(Thing *t, u8 a);
-void request_actor_surface_sound_with_random_variant_and_optional_second_layer_candidate(Thing *t, s8 kind);
+void request_actor_surface_sound(Thing *t, s8 kind);
 void spawn_surface_effect89(u8 *at);
 void spawn_surface81_effect_at_query_height_with_optional_scale_candidate(u8 *at, f32 *size, s32 a);
 void spawn_node_surface_effect(Thing *t, s32 part, s32 a, f32 *size, s32 b, s32 c);
 void func_00578FA0(s32 frame, Thing *t, s32 kind, s32 unused, s32 part, f32 speed);
-s32 test_actor_region_sound_selector_low_byte_not_one_candidate(Thing *t);
+s32 test_actor_sound_selector_not_one(Thing *t);
 s32 Thing_PickTarget(Thing *t, s32 a);
 
 /* effects.c defines create_child_render_work_and_optional_parent_matrix_candidate with an s16 id; this file's callers pass the table's word as it
@@ -371,7 +371,7 @@ void initialize_two_twenty_byte_slots_from_one_of_four_byte_pairs_candidate(u8 *
     }
 }
 
-/* q for v by mode: 1 from v about D_006D61F0, 2 that times v about D_006D6200 (quaternion_xyzw_multiply_candidate),
+/* q for v by mode: 1 from v about D_006D61F0, 2 that times v about D_006D6200 (quaternion_xyzw_multiply),
    otherwise the identity (0, 0, 0, 1). */
 void build_up_alignment_quaternion_for_one_or_two_modes_candidate(f32 *q, f32 *v, s8 mode) {
     AxisVec a = D_006D61F0;
@@ -386,7 +386,7 @@ void build_up_alignment_quaternion_for_one_or_two_modes_candidate(f32 *q, f32 *v
     case 2:
         build_direction_pair_quaternion_from_normalized_sum_candidate(a.v, v, q1);
         build_direction_pair_quaternion_from_normalized_sum_candidate(v, b.v, q2);
-        quaternion_xyzw_multiply_candidate(q1, q2, q);
+        quaternion_xyzw_multiply(q1, q2, q);
         break;
     default:
         q[2] = 0.0f;
@@ -2227,7 +2227,7 @@ void refresh_actor_control_and_snapshot_current_substate_candidate(Thing *t) {
 
     if (is_session_submode_1_or_2() == 1) {
         me = D_0048BF60.unk1D;
-        if (me != get_first_room_owner_with_local_room_fallback_candidate(t->scenario)) {
+        if (me != get_first_room_owner(t->scenario)) {
             D_00386310[t->set] = D_006F7617[D_0048C01A[0] & 3][0];
             if (D_00386310[t->set] <= 0xFC) {
                 D_00386310[t->set] += 2;
@@ -2248,7 +2248,7 @@ void refresh_actor_control_and_store_explicit_substate_candidate(Thing *t, s32 s
 
     if (is_session_submode_1_or_2() == 1) {
         me = D_0048BF60.unk1D;
-        if (me != get_first_room_owner_with_local_room_fallback_candidate(t->scenario)) {
+        if (me != get_first_room_owner(t->scenario)) {
             D_00386310[t->set] = D_006F7617[D_0048C01A[0] & 3][0];
             if (D_00386310[t->set] <= 0xFC) {
                 D_00386310[t->set] += 2;
@@ -2738,7 +2738,7 @@ void request_actor_sound_on_primary_animation_frame_crossing_candidate(s32 frame
         if (range > 1) {
             sound += (func_001ADEF0(1) & 0xFFFF) % range;
         }
-        request_spatial_actor_sound_in_bank_twelve_candidate(t, sound, 0);
+        request_spatial_actor_sound_bank12(t, sound, 0);
     }
 }
 
@@ -2767,7 +2767,7 @@ PLAYED_T crossing_gated_actor_audio_variant_with_global_parity_or_rng_candidate(
             sound += func_001ADEF0(1) % vary;
             break;
         }
-        request_spatial_actor_sound_in_bank_twelve_candidate(t, sound, 0);
+        request_spatial_actor_sound_bank12(t, sound, 0);
         PLAYED(1);
     }
     PLAYED(0);
@@ -2781,9 +2781,9 @@ void crossing_gated_surface_audio_and_bank_one_variant_candidate(s32 frame, Thin
     if (animation_event_crosses_frame_candidate_00543460(t, 0, frame, speed)) {
         if (t->def != 9) {
             if (kind == 4) {
-                request_actor_surface_sound_with_random_variant_and_optional_second_layer_candidate(t, 2);
+                request_actor_surface_sound(t, 2);
             } else {
-                request_actor_surface_sound_with_random_variant_and_optional_second_layer_candidate(t, kind);
+                request_actor_surface_sound(t, kind);
             }
         }
         if (kind == 4) {
@@ -2793,7 +2793,7 @@ void crossing_gated_surface_audio_and_bank_one_variant_candidate(s32 frame, Thin
         } else {
             sound = (func_001ADEF0(1) & 1) + 2;
         }
-        request_spatial_actor_sound_in_bank_twelve_candidate(t, sound, 0);
+        request_spatial_actor_sound_bank12(t, sound, 0);
     }
 }
 
@@ -2842,15 +2842,15 @@ void func_00578FA0(s32 frame, Thing *t, s32 kind, s32 unused, s32 part, f32 spee
 }
 #endif
 
-/* Sound on frame: sound2 when test_actor_region_sound_selector_low_byte_not_one_candidate says so, else sound; with alt, every other two frames
+/* Sound on frame: sound2 when test_actor_sound_selector_not_one says so, else sound; with alt, every other two frames
    the next one. */
 void crossing_gated_actor_audio_by_predicate_and_global_bit_candidate(s32 frame, Thing *t, s32 sound2, s32 sound, s32 alt, f32 speed) {
     if (animation_event_crosses_frame_candidate_00543460(t, 0, frame, speed)) {
-        sound = test_actor_region_sound_selector_low_byte_not_one_candidate(t) == 0 ? sound : sound2;
+        sound = test_actor_sound_selector_not_one(t) == 0 ? sound : sound2;
         if (alt && (D_0048BF60.unk18 & 2)) {
             sound++;
         }
-        request_spatial_actor_sound_in_bank_twelve_candidate(t, sound, 0);
+        request_spatial_actor_sound_bank12(t, sound, 0);
     }
 }
 
@@ -2904,7 +2904,7 @@ void crossing_gated_position_audio_with_optional_random_range_candidate(s32 fram
         if (range > 1) {
             sound += (func_001ADEF0(1) & 0xFFFF) % range;
         }
-        request_scenario_remapped_bank_two_sound_with_optional_position_candidate(pos, sound);
+        request_bank2_sound_remapped(pos, sound);
     }
 }
 
@@ -3921,7 +3921,7 @@ s32 func_00655FD0(Thing *t) {
         return 0;
     }
     if (is_session_submode_1_or_2() == 1) {
-        who = get_first_room_owner_with_local_room_fallback_candidate(t->scenario);
+        who = get_first_room_owner(t->scenario);
         if (D_0048BF60.unk1D != who) {
             return 0;
         }

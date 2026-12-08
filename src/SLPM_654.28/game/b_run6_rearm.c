@@ -22,7 +22,8 @@ typedef struct {
     u8 slot;
 } SlotTimerView;
 
-void advance_actor_wait_then_rearm_interaction_motion_and_matrix_binding_candidate(Thing *t) {
+/* Steps the animation and counts a wait down; when it ends, moves to step 1 and starts motion 8. */
+void advance_actor_wait(Thing *t) {
     SlotTimerView *v = (SlotTimerView *)t;
     s16 n;
 

@@ -368,7 +368,7 @@ s8 SoftKeyboard_alive_check(void) {
 }
 
 void Lb_eat_to_eat(void);
-void func_001B5F90(s32);
+void set_second_font_clut(s32);
 
 // src: MH1-SYM 0x002620A0 (MH1's body, then two calls Outbreak added)
 void SoftKeyboard_exit(void) {
@@ -377,7 +377,7 @@ void SoftKeyboard_exit(void) {
         sk_skb_kill();
         SKS8(BY_GAME(0x32, 0x36)) = -1;
         Lb_eat_to_eat();
-        func_001B5F90(0);
+        set_second_font_clut(0);
     }
 }
 
@@ -452,7 +452,7 @@ int key_mask_check(KM *k);
 
 int mh_char_make_check(u8 *p);
 
-void request_bank_twelve_sound_by_event_second_entry_candidate(int);
+void request_bank12_sound_by_event(int);
 void func_00555BC0(void) {
     int snd = 5;
     s8 t = sk_daisyo_check(SKB(BY_GAME(0x1E, 0x22)));
@@ -491,7 +491,7 @@ void func_00555BC0(void) {
         SKB(BY_GAME(0x25, 0x29)) = y;
         sk_get_key_code();
     }
-    request_bank_twelve_sound_by_event_second_entry_candidate(snd);
+    request_bank12_sound_by_event(snd);
 #endif
 }
 
@@ -619,7 +619,7 @@ void sk_set_yn_kigou_f(void);
 // src: MH1 sk/f_sk.c kbd_plt1_move
 void kbd_plt1_move(c) u8 *c; {
     if (palette_ng_sub2(c[3], lpSKey + SKO(BY_GAME(0x1F, 0x23)), lpSKey + SKO(BY_GAME(0x1E, 0x22))) != 0) {
-        request_bank_twelve_sound_by_event_second_entry_candidate(5);
+        request_bank12_sound_by_event(5);
         return;
     }
     SKS8(BY_GAME(0x35, 0x39)) = 0;
@@ -662,7 +662,7 @@ void kbd_plt1_move(c) u8 *c; {
         func_00555BC0();
         break;
     }
-    request_bank_twelve_sound_by_event_second_entry_candidate(1);
+    request_bank12_sound_by_event(1);
 }
 
 void sk_cursor_mv_hold(s32, s32);
@@ -774,7 +774,7 @@ void sk_moji_input(u8 *key) {
 
     if (sk_yn_check() != 0) {
         if (yn_mask_char_check(a) != 0) {
-            request_bank_twelve_sound_by_event_second_entry_candidate(5);
+            request_bank12_sound_by_event(5);
             return;
         }
     } else {
@@ -784,7 +784,7 @@ void sk_moji_input(u8 *key) {
         case 5:
         case 2:
             if (*key == 0xE3) {
-                request_bank_twelve_sound_by_event_second_entry_candidate(5);
+                request_bank12_sound_by_event(5);
                 return;
             }
         }
@@ -799,7 +799,7 @@ void sk_moji_input(u8 *key) {
 ins:
         added = kbd_insert(lpSKey + SKX(0x44), buf, XU16(0x2A), XU16(0x3A));
         XU16(0x2A) = XU16(0x2A) + added;
-        request_bank_twelve_sound_by_event_second_entry_candidate(6);
+        request_bank12_sound_by_event(6);
         goto done;
     }
     strncpy(buf, (char *)key + 2, 2);
@@ -846,7 +846,7 @@ kak:
             XU16(0x2C) = XU16(0x2C) + added;
         }
     }
-    request_bank_twelve_sound_by_event_second_entry_candidate(6);
+    request_bank12_sound_by_event(6);
 done:
     if (added != 0) {
         XS8(0x28) = 0;
@@ -864,7 +864,7 @@ void sk_moji_input(u8 *key) {
 
     if (sk_yn_check() != 0) {
         if (yn_mask_char_check(a) != 0) {
-            request_bank_twelve_sound_by_event_second_entry_candidate(5);
+            request_bank12_sound_by_event(5);
             return;
         }
     }
@@ -878,7 +878,7 @@ void sk_moji_input(u8 *key) {
 ins:
         added = kbd_insert(lpSKey + SKO(0x44), buf, SKU16(0x2A), SKU16(0x3A));
         SKU16(0x2A) = SKU16(0x2A) + added;
-        request_bank_one_sound_with_optional_position_and_zero_owner_candidate(0, 0x40);
+        request_bank1_sound_no_owner(0, 0x40);
         goto done;
     }
     strncpy(buf, (char *)key + 2, 2);
@@ -921,7 +921,7 @@ dk_:
             SKU16(0x2C) = SKU16(0x2C) + added;
         }
     }
-    request_bank_one_sound_with_optional_position_and_zero_owner_candidate(0, 0x40);
+    request_bank1_sound_no_owner(0, 0x40);
 done:
     if (added != 0) {
         SKS8(0x28) = 0;
@@ -939,7 +939,7 @@ void func_005A5140();
 void func_005A0BB0(s32);
 void func_00552A00(void *, void *, int);
 void func_00554360();
-void func_001B5F90(s32);
+void set_second_font_clut(s32);
 void sceUsbKbClearRbuf(s32);
 s8 SoftKeyboard_move(char *out, s32 sw, s32 hold) {
     s32 k;
@@ -962,7 +962,7 @@ s8 SoftKeyboard_move(char *out, s32 sw, s32 hold) {
         }
     } else {
         *(s8 *)&f2_D_0024B308 -= 1;
-        func_001B5F90(0);
+        set_second_font_clut(0);
         return 0;
     }
     func_005A5140(out);
@@ -970,22 +970,22 @@ s8 SoftKeyboard_move(char *out, s32 sw, s32 hold) {
     if (k != 0 && K2S8(0x34) == 0) {
         sk_skb_exec();
         func_00553790(0, 0);
-        request_bank_twelve_sound_by_event_second_entry_candidate(1);
-        func_001B5F90(0);
+        request_bank12_sound_by_event(1);
+        set_second_font_clut(0);
         return 0;
     }
     if (k & 0xF000F) {
         f2_func_00553370(k, sw);
-        request_bank_twelve_sound_by_event_second_entry_candidate(0);
+        request_bank12_sound_by_event(0);
     }
     if (k & 0x20) {
         f = K2B(0x33);
         c = *(u8 **)(lpSKey + 8);
         if (f == 0) {
             if (K2S8(0x34) == 1 && K2B(0x2A) == 1) {
-                request_bank_twelve_sound_by_event_second_entry_candidate(5);
+                request_bank12_sound_by_event(5);
             } else if (*(u16 *)(c + 2) == 0) {
-                request_bank_twelve_sound_by_event_second_entry_candidate(5);
+                request_bank12_sound_by_event(5);
             } else {
                 u8 t = c[2];
                 switch (t) {
@@ -1008,7 +1008,7 @@ s8 SoftKeyboard_move(char *out, s32 sw, s32 hold) {
                         break;
                     case 3:
                         func_005544F0();
-                        request_bank_twelve_sound_by_event_second_entry_candidate(1);
+                        request_bank12_sound_by_event(1);
                         break;
                     }
                     break;
@@ -1030,15 +1030,15 @@ s8 SoftKeyboard_move(char *out, s32 sw, s32 hold) {
     } else {
         if (hold & 0x8000) {
             func_005544F0();
-            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            request_bank12_sound_by_event(1);
         } else if (k & 0x10) {
             func_00554360(0);
         } else if (hold & 0x100) {
             func_005A0BB0(1);
-            request_bank_twelve_sound_by_event_second_entry_candidate(0);
+            request_bank12_sound_by_event(0);
         } else if (hold & 0x200) {
             func_005544F0();
-            request_bank_twelve_sound_by_event_second_entry_candidate(8);
+            request_bank12_sound_by_event(8);
         } else if (K2B(0x33) == 0) {
             if (k & 0x400) {
                 func_00554530(0);
@@ -1070,7 +1070,7 @@ s8 SoftKeyboard_move(char *out, s32 sw, s32 hold) {
             sceUsbKbClearRbuf(0);
         }
     }
-    func_001B5F90(0);
+    set_second_font_clut(0);
     return K2S8(0x36);
 }
 /* Runs the soft keyboard for one frame: moves the cursor, presses keys and returns the result (0 while open). */
@@ -1097,19 +1097,19 @@ s8 SoftKeyboard_move(char *out, s32 sw, s32 hold) {
     if (k != 0 && SKS8(BY_GAME(0x30, 0x34)) == 0) {
         sk_skb_exec();
         sk_key_repeat(0, 0);
-        request_bank_twelve_sound_by_event_second_entry_candidate(1);
+        request_bank12_sound_by_event(1);
         return 0;
     }
     if (k & 0xF000F) {
         sk_cursor_mv(k, sw);
-        request_bank_twelve_sound_by_event_second_entry_candidate(0);
+        request_bank12_sound_by_event(0);
     }
     if (k & 0x20) {
         f = SKB(BY_GAME(0x2F, 0x33));
         c = SKP(8);
         if (f == 0) {
             if (*(u16 *)(c + 2) == 0) {
-                request_bank_twelve_sound_by_event_second_entry_candidate(5);
+                request_bank12_sound_by_event(5);
             } else {
                 u8 t = c[2];
                 switch (t) {
@@ -1132,7 +1132,7 @@ s8 SoftKeyboard_move(char *out, s32 sw, s32 hold) {
                         break;
                     case 3:
                         func_005544F0();
-                        request_bank_twelve_sound_by_event_second_entry_candidate(1);
+                        request_bank12_sound_by_event(1);
                         break;
                     }
                     break;
@@ -1154,15 +1154,15 @@ s8 SoftKeyboard_move(char *out, s32 sw, s32 hold) {
     } else {
         if (hold & 0x8000) {
             func_005544F0();
-            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            request_bank12_sound_by_event(1);
         } else if (k & 0x10) {
             func_00554360(0);
         } else if (hold & 0x100) {
             func_005A5C10(1);
-            request_bank_twelve_sound_by_event_second_entry_candidate(0);
+            request_bank12_sound_by_event(0);
         } else if (hold & 0x200) {
             func_005544F0();
-            request_bank_one_sound_with_optional_position_and_zero_owner_candidate(0, 0x40);
+            request_bank1_sound_no_owner(0, 0x40);
         } else if (SKB(BY_GAME(0x2F, 0x33)) == 0) {
             if (k & 0x400) {
                 sk_pltchange(0);
@@ -1187,7 +1187,7 @@ s8 SoftKeyboard_move(char *out, s32 sw, s32 hold) {
             sk_conv_init(out);
         }
     }
-    func_001B5F90(0);
+    set_second_font_clut(0);
     return SKS8(BY_GAME(0x32, 0x36));
 }
 #endif

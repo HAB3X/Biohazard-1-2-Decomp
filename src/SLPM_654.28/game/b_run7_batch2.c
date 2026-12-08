@@ -25,6 +25,8 @@ void Npc_WalkTo(void *n, f32 *to);
 f32 Char_GetDistance(void *o, f32 *pos);
 void advance_room_route_script_phase_and_clear_local_subphase_state_candidate(void *o);
 
+/* Waits for the partner to reach state 0xB0, then starts motion 0x6F at a spot beside it; times out to action 2,
+   substate 7. */
 void func_0066CB30(Thing *t) {
     Vec3 v;
     Thing *p;
@@ -36,8 +38,8 @@ void func_0066CB30(Thing *t) {
         func_00678E60(t, 0x6F, 0);
         v = D_006E5568;
         flvecRotY(D_00239E18 * (f32)(s32)FIELD(t, u16, 0x92) / 65536.0f, &v.x);
-        t->pos[0] = v.x + D_0071A040[FIELD(t, u8, 0xB98)].v;
-        t->pos[2] = v.z + D_0071A048[FIELD(t, u8, 0xB98)].v;
+        t->pos[0] = v.x + D_0071A040[t->set].v;
+        t->pos[2] = v.z + D_0071A048[t->set].v;
         FIELD(p, s8, 0xB1E) = 0x62;
         return;
     }
@@ -55,7 +57,8 @@ typedef struct {
     u8 padFB9[0x1124 - 0xFB9];
     Vec3 goal;
 } GoalView;
-void approach_scenario29_fixed_position_and_advance_within50_candidate(Thing *t) {
+/* Walks the NPC to a fixed position and, once it is within 50 units, moves the room script on. */
+void approach_scenario29_fixed_position(Thing *t) {
     GoalView *g = (GoalView *)t;
     Vec3 v;
 

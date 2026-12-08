@@ -9,7 +9,8 @@ extern u8 D_0048BF7D[];
 
 void Script_SkipFalseIf(void);
 
-s32 script_op_condition_selected_actor_flag80_clear(u32 *args) {
+/* Script condition: skips the false branch when the selected actor has flag 0x80 set. */
+s32 script_op_condition_selected_actor(u32 *args) {
     s32 v = args[0];
 
     D_0048BE70.unk78[(u8)D_0048BE70.cur]++;

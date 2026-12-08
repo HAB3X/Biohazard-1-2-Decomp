@@ -21,6 +21,7 @@ void func_00703740(u8 *arg0);
 void func_007039B0(void *arg0);
 void func_00713D00(u8 *arg0);
 
+/* Copies an actor's action and id into the outgoing message buffer. */
 void func_006EF530(void *arg0, void *arg1) {
     s16 temp_v1;
 
@@ -31,6 +32,7 @@ void func_006EF530(void *arg0, void *arg1) {
     D_0071A006[0] = temp_v1;
 }
 
+/* Creates an actor from a spawn record with its action, substate and id; returns it or NULL. */
 void *func_006EF560(void *arg0, void *arg1) {
     s16 temp_v1;
     void *temp_v0;
@@ -49,11 +51,13 @@ void *func_006EF560(void *arg0, void *arg1) {
     return temp_v0;
 }
 
+/* Sets the actor's mode to 2 and its first state byte to 1. */
 void func_007036D0(void *arg0) {
     *(s8 *)((u8 *)arg0 + 0xFEB) = 2;
     *(s8 *)((u8 *)arg0 + 1) = 1;
 }
 
+/* Runs the NPC's command sequence while it lives; when it is hurt or dead, sets its state and sends the change. */
 void func_00703740(u8 *arg0) {
     s32 temp_v0;
 
@@ -73,6 +77,8 @@ void func_00703740(u8 *arg0) {
     pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(arg0, 0);
 }
 
+/* Sets flag 0x4000 on the actor and clears bit 0 of its control value, then runs the next step when the actor is
+   idle. */
 void func_007039B0(void *arg0) {
     *(s32 *)((u8 *)arg0 + 0xBB8) = (s32)(*(s32 *)((u8 *)arg0 + 0xBB8) | 0x4000);
     *(u16 *)((u8 *)arg0 + 0x546) = (u16)(*(u16 *)((u8 *)arg0 + 0x546) & 0xFFFE);
@@ -82,6 +88,7 @@ void func_007039B0(void *arg0) {
     }
 }
 
+/* Runs the NPC's command sequence while it lives; when it is hurt or dead, sets its state and sends the change. */
 void func_00713D00(u8 *arg0) {
     s32 temp_v0;
 

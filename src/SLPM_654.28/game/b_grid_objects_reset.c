@@ -26,7 +26,9 @@ extern GridObject D_00395720[32];
 void RoomObj_UpdatePos(GridObject *g);
 void RoomObj_AddAllCollision(void);
 
-void reset_room_grid_object_request_state_and_republish_geometry_candidate(u8 id) {
+/* Clears a room grid object's request and direction, updates its position when it is in the current room and
+   rebuilds the collision. */
+void reset_room_grid_object_request_state(u8 id) {
     GridObject *g = &D_00395720[id];
 
     if (g->active != 0) {

@@ -24,6 +24,7 @@ extern char *D_0023B9D4;    /* the high-memory loader module's path */
         nop           \
     }
 
+/* Stops and unloads an IOP module, retrying each step until it succeeds. */
 s32 module_unload_00232D00(s32 id) {
     s32 r;
     s32 res;

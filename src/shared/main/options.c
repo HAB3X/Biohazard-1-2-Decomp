@@ -22,10 +22,10 @@ s32 func_008214A0(s32 player);
 s32 func_00821C80(s32 player);
 s32 func_008214F0(s32 player);
 s32 get_session_mode_byte(void);
-s32 set_stream_channel_scaled_level_and_cancel_ramp_candidate(s32 n, s32 vol);
+s32 set_stream_channel_level(s32 n, s32 vol);
 
-s32 return_disabled_resident_feature_query_zero_candidate(s32 id);
-s32 lookup_sound_archive_name_in_422_entry_complemented_table_candidate(const char *name);
+s32 disabled_feature_query_zero(s32 id);
+s32 lookup_sound_archive_name(const char *name);
 s32 ADXT_EntryAfs(void *adxt, s32 pt, s32 fid);
 
 extern u8 D_48C001[], D_48C002[], D_48C003[], D_48C004[], D_48C005[]; /* (SUBMAIN.BIN) */
@@ -65,21 +65,21 @@ extern AdxStream D_0029B060[3];
 extern void *D_0029B0A8[4];      /* work areas */
 extern void *D_0029B0B8[3];      /* ADXT handles */
 extern s32 D_00216570[];         /* volume (0-127) to ADX attenuation, x10 */
-void clear_all_four_room_sound_work_records_candidate(void);
+void clear_all_four_room_sound_work_records(void);
 extern u8 D_3938F0[0xF0];
 extern s32 D_0023BB10;   /* streams created */
 extern u32 D_0023BB18[];
 extern s8 D_00239F50[3]; /* channels per stream */
-void push_front_arena_checkpoint_into_eight_slot_tracker(u32 *mark);
-u32 allocate_front_arena_bytes_and_update_checkpoint_usage(u32 size);
+void push_front_arena_checkpoint(u32 *mark);
+u32 alloc_front_arena_bytes(u32 size);
 void ADXT_SetAutoRcvr(void *adxt, s32 n);
 
 /* ADXT_CALC_WORK for one stream: input buffer for 1.2 MB (stereo) or 0.6 MB (mono) a second,
    sector aligned, plus the output buffer. */
 #define ADX_WORK(nch, ibuf) ((nch) * 0x40C0 + (((ibuf) + 0x800) / 0x800) * 0x800 + 0x24 + 0x40)
 
-s32 lookup_sound_archive_name_in_422_entry_complemented_table_candidate(const char *name);
-s32 return_disabled_resident_feature_query_zero_candidate(s32 slot);
+s32 lookup_sound_archive_name(const char *name);
+s32 disabled_feature_query_zero(s32 slot);
 
 /* Stops stream n. */
 #ifdef VERSION_F2
@@ -127,22 +127,22 @@ extern u16 D_0023BBA0; /* random seed (game) */
 extern u16 D_0023BB9C; /* random seed (sounds, effects) */
 extern u8 D_0023BB28;
 extern s32 D_0048BFB4[]; /* the music on each stream */
-s32 start_ADXT_archive_member_and_unpause_engine_channel_candidate(s32 n, s32 fid, s32 ptid);
+s32 start_ADXT_archive_member(s32 n, s32 fid, s32 ptid);
 s32 ADXT_GetOutPan(ADXT adxt, s32 a);
 s32 ADXT_GetErrCode(ADXT adxt);
-s32 restore_channel_current_level_clear_pause_flag_and_unpause_candidate(s32 n);
-s32 request_stream_identifier_or_begin_prior_stream_transition_candidate(s32 n, s32 bgm, s32 c);
+s32 restore_channel_level_and_unpause(s32 n);
+s32 request_stream_or_prior_transition(s32 n, s32 bgm, s32 c);
 extern s32 *D_00217084[]; /* D_00217080[1] */
-s32 func_001B7B50(f32 *pos, s32 *tbl, s32 *vol, s32 *pan);
+s32 compute_placed_sound_volume_pan(f32 *pos, s32 *tbl, s32 *vol, s32 *pan);
 extern char D_00231B18[];
 extern char D_00231FB0[]; /* "vo001%02d.afs" */
-s32 request_formatted_voice_archive_member_and_poll_until_state_three_candidate(s32 player, s32 kind);
+s32 request_voice_archive_member(s32 player, s32 kind);
 extern s8 D_0023BB90;
-s32 test_raw_port_status_and_nonreserved_device_id_candidate(s32 pad);
+s32 test_port_status_and_device_id(s32 pad);
 extern s8 D_0023BB38[8]; /* per character: its pad */
 
 /* A sound at a place (an SE on bank 2, or music on stream 1): its volume and pan follow the
-   listener (func_001B7B50), eased over 4 frames. */
+   listener (compute_placed_sound_volume_pan), eased over 4 frames. */
 typedef struct {
     s8 unk0;
     s8 kind; /* 0x01: 0 an SE, else music */
@@ -173,10 +173,12 @@ void flSetRenderState(s32 cmd, u32 arg);
 void flvecrRotTransPers(f32 *out, const f32 *v);
 f32 flFloor(f32 x);
 f32 func_00341860(f32 x);
-s32 request_linked_sound_descriptor_events_candidate(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2, s32 flag);
-s32 change_linked_sound_descriptor_events_candidate(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2);
+s32 request_linked_sound_descriptor_events(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2, s32 flag);
+s32 change_linked_sound_descriptor_events(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2);
 
-void func_001AE0A0(void) {
+/* Puts each saved option back in range: an invalid button layout, sound or vibration flag, volume, screen offset
+   or brightness is reset. */
+void clamp_saved_options(void) {
     Options *o = &D_00306590;
 
     if (o->unk2C > 5) {
@@ -201,29 +203,34 @@ void func_001AE0A0(void) {
     }
 }
 
-void func_001ADFC0(void) {
+/* Resets the settings block that the save keeps to its defaults. */
+void reset_saved_settings(void) {
     memset(D_00306390, 0, sizeof(D_00306390));
     memcpy(D_00306390, D_00231B30, sizeof(D_00306390));
     func_001B6970();
 }
 
+/* Empty function. */
 void func_001B6970(void) {
 }
 
+/* Empty function. */
 void func_001B6990(s32 id) {
 }
 
-void store_two_graphics_words_with_second_low_bit_cleared_candidate(s32 x, s32 y) {
+/* Stores two display values, the second with its lowest bit cleared. */
+void store_two_gs_words(s32 x, s32 y) {
     D_0028216C[0] = x;
     D_00282170[0] = y & ~1;
 }
 
+/* Stores two GS words. */
 void tail_adapter_to_198C60(s32 x, s32 y) {
-    store_two_graphics_words_with_second_low_bit_cleared_candidate(x, y);
+    store_two_gs_words(x, y);
 }
 
 /* Sound effect master volume (ch -1) or one channel's; volume 0 mutes everything. */
-s32 func_001AC160(s32 ch, s32 vol) {
+s32 set_sound_effect_volume(s32 ch, s32 vol) {
     if (vol == 0) {
         if (SdrAllMute(1) < 0) {
             return -1;
@@ -241,25 +248,30 @@ s32 func_001AC160(s32 ch, s32 vol) {
     return SdrMasterVol(ch, vol);
 }
 
-void toggle_low_argument_bit_then_queue_sdr_boolean_command_42(s32 mono) {
+/* Sets the sound driver's output mode: stereo when mono is 0, mono otherwise. */
+void queue_sdr_toggle_command_42(s32 mono) {
     SdrSetOutputMode(mono ^ 1);
 }
 
-s32 forward_stream_parameter_and_return_zero_candidate(s32 unused) {
+/* Sets the music stream output to mono; returns 0. */
+s32 forward_stream_parameter_and_return_zero(s32 unused) {
     ADXT_SetOutputMono();
     return 0;
 }
 
-void func_001B6D70(s32 sound) {
-    toggle_low_argument_bit_then_queue_sdr_boolean_command_42(sound);
+/* Applies the stereo or mono option to the sound driver and to the music streams. */
+void apply_stereo_mono_option(s32 sound) {
+    queue_sdr_toggle_command_42(sound);
 #ifdef VERSION_F2
     func_001ADDB0(sound);       /* (File 2's stub of the pair, main/options.c) */
 #else
-    forward_stream_parameter_and_return_zero_candidate(sound);
+    forward_stream_parameter_and_return_zero(sound);
 #endif
 }
 
-s32 set_stream_channel_maximum_and_lower_current_level_candidate(s32 n, s32 vol) {
+/* Sets the output volume of music stream channel n from the volume table and lowers its current level to the new
+   maximum when it is above it. */
+s32 set_stream_channel_max_level(s32 n, s32 vol) {
     vol &= 0x7F;
     ADXT_SetOutVol(D_0029B0B8[n], D_00216570[vol] / 10);
     D_0029B060[n].target = vol;
@@ -274,49 +286,53 @@ s32 set_stream_channel_maximum_and_lower_current_level_candidate(s32 n, s32 vol)
 
 /* SE volume (0-7) */
 #ifdef VERSION_F2
-void func_001B6DA0(s32 vol) {
+void apply_se_volume(s32 vol) {
     s32 i;
 
     for (i = 1; i < 3; i++) {
-        set_stream_channel_maximum_and_lower_current_level_candidate(i, (s32)(127.0f * ((f32)vol / 7.0f)));
+        set_stream_channel_max_level(i, (s32)(127.0f * ((f32)vol / 7.0f)));
     }
 }
 
 /* BGM volume (0-7); File 2 sets the streams' volume here */
-void func_001B6E30(s32 vol) {
+void apply_bgm_volume(s32 vol) {
     f32 f = (f32)vol / 7.0f;
 
-    func_001AC160(-1, (s32)(256.0f * f));
-    set_stream_channel_maximum_and_lower_current_level_candidate(0, (s32)(127.0f * f));
+    set_sound_effect_volume(-1, (s32)(256.0f * f));
+    set_stream_channel_max_level(0, (s32)(127.0f * f));
 }
 #else
-void func_001B6DA0(s32 vol) {
+/* Applies a master volume of 0 to 7: the sound effects' master gain and the maximum level of stream channels 1 and
+   2. */
+void apply_se_volume(s32 vol) {
     f32 f = (f32)vol / 7.0f;
     s32 i;
 
-    func_001AC160(-1, (s32)(256.0f * f));
+    set_sound_effect_volume(-1, (s32)(256.0f * f));
     for (i = 1; i < 3; i++) {
-        set_stream_channel_maximum_and_lower_current_level_candidate(i, (s32)(127.0f * ((f32)vol / 7.0f)));
+        set_stream_channel_max_level(i, (s32)(127.0f * ((f32)vol / 7.0f)));
     }
 }
 
 /* BGM volume (0-7) */
-void func_001B6E30(s32 vol) {
-    set_stream_channel_maximum_and_lower_current_level_candidate(0, (s32)(127.0f * ((f32)vol / 7.0f)));
+void apply_bgm_volume(s32 vol) {
+    set_stream_channel_max_level(0, (s32)(127.0f * ((f32)vol / 7.0f)));
 }
 #endif
 
-void apply_saved_effect_gain_level_and_refresh_audio_subsystem_candidate(void) {
-    func_001AC160(-1, (s32)(256.0f * (D_00306590.seVol / 7.0f)));
-    clear_all_four_room_sound_work_records_candidate();
+/* Sets the sound effects' master gain from the saved effect volume and clears the room sound records. */
+void apply_saved_effect_gain(void) {
+    set_sound_effect_volume(-1, (s32)(256.0f * (D_00306590.seVol / 7.0f)));
+    clear_all_four_room_sound_work_records();
 }
 
-void clear_all_four_room_sound_work_records_candidate(void) {
+/* Clears the four room sound records. */
+void clear_all_four_room_sound_work_records(void) {
     memset(D_3938F0, 0, sizeof(D_3938F0));
 }
 
 /* Start a session's options from the saved ones. */
-void func_001B9240(void) {
+void start_session_options(void) {
 #ifdef VERSION_F2
     D_00306590.unkB5 = 1;
 #else
@@ -341,7 +357,7 @@ void func_001B9240(void) {
     D_00306590.adjustX = D_00306390[6];
     D_00306590.adjustY = D_00306390[7];
     D_00306590.brightness = D_00306390[5];
-    func_001AE0A0();
+    clamp_saved_options();
     D_00306590.online = 0;
     D_00306590.unk1A = 0xFFFF;
     D_00306590.unk18 = 0;
@@ -362,13 +378,13 @@ void func_001B9240(void) {
     func_001B6990(0x51);
     func_001B6990(0x54);
     tail_adapter_to_198C60(D_00306590.adjustX, D_00306590.adjustY);
-    func_001B6D70(D_00306590.sound);
-    func_001B6DA0(D_00306590.seVol);
-    func_001B6E30(D_00306590.bgmVol);
+    apply_stereo_mono_option(D_00306590.sound);
+    apply_se_volume(D_00306590.seVol);
+    apply_bgm_volume(D_00306590.bgmVol);
 }
 
 /* Takes the saved options into the running ones and applies the screen position and volumes. */
-void func_001B9410(void) {
+void apply_saved_options(void) {
     D_00306590.sound = D_00306390[0];
     D_00306590.bgmVol = D_00306390[1];
     D_00306590.seVol = D_00306390[2];
@@ -378,14 +394,13 @@ void func_001B9410(void) {
     D_00306590.adjustY = D_00306390[7];
     D_00306590.brightness = D_00306390[5];
     tail_adapter_to_198C60(D_00306590.adjustX, D_00306590.adjustY);
-    func_001B6D70(D_00306590.sound);
-    func_001B6DA0(D_00306590.seVol);
-    func_001B6E30(D_00306590.bgmVol);
+    apply_stereo_mono_option(D_00306590.sound);
+    apply_se_volume(D_00306590.seVol);
+    apply_bgm_volume(D_00306590.bgmVol);
 }
 
 /* Stop streams that are playing */
-/* likely: audioCleanupAllChannels (low; reof2 describes it so: stops the three streams) */
-void stop_three_stream_channels_in_status_three_candidate(void) {
+void stop_three_stream_channels(void) {
 #ifdef VERSION_F2
     void **h;
     s32 i = 0;
@@ -417,15 +432,15 @@ void stop_three_stream_channels_in_status_three_candidate(void) {
 }
 
 #ifdef NON_MATCHING   /* work-size arithmetic schedules differently */
-/* likely: initializeAudioChannels (low; reof2 describes it so: creates the three ADX streams) */
-s32 func_001ACEA0(void) {
+/* Sets up the three ADX audio streams and their buffers; stops them and returns -1 when they were already set up. */
+s32 init_audio_streams(void) {
     s32 i;
     AdxStream *s;
     s32 size;
 
     i = 2;
     if (D_0023BB10 != 0) {
-        stop_three_stream_channels_in_status_three_candidate();
+        stop_three_stream_channels();
         return -1;
     }
     do {
@@ -433,7 +448,7 @@ s32 func_001ACEA0(void) {
         i--;
     } while (i >= 0);
     memset(D_0029B060, 0, sizeof(D_0029B060));
-    push_front_arena_checkpoint_into_eight_slot_tracker(D_0023BB18);
+    push_front_arena_checkpoint(D_0023BB18);
     for (i = 0; i < 3; i++) {
         s = &D_0029B060[i];
         s->active = 0;
@@ -451,7 +466,7 @@ s32 func_001ACEA0(void) {
         } else {
             size = ADX_WORK(s->nch, s->nch * 600000 / 44 * 4);
         }
-        D_0029B0A8[i] = (void *)allocate_front_arena_bytes_and_update_checkpoint_usage(size);
+        D_0029B0A8[i] = (void *)alloc_front_arena_bytes(size);
         while ((D_0029B0B8[i] = ADXT_Create(s->nch, D_0029B0A8[i], size)) == NULL) {
         }
         if (s->nch == 2) {
@@ -466,13 +481,14 @@ s32 func_001ACEA0(void) {
 #endif
 
 /* Pauses stream n. */
-s32 pause_ADXT_channel_and_set_engine_pause_flag_candidate(s32 n) {
+s32 pause_ADXT_channel(s32 n) {
     D_0029B060[n].active = 1;
     ADXT_Pause(D_0029B0B8[n], 1);
     return 0;
 }
 
-s32 stop_stream_channel_and_clear_engine_flag_candidate(s32 n) {
+/* Stops music stream channel n and clears its active flag. */
+s32 stop_stream_channel(s32 n) {
     D_0029B060[n].active = 0;
 #ifdef VERSION_F2
     D_0029B063[n].started = 0;
@@ -482,8 +498,8 @@ s32 stop_stream_channel_and_clear_engine_flag_candidate(s32 n) {
 }
 
 /* Lets go of stream n. */
-void stop_stream_channel_after_backend_noop_candidate(s32 n) {
-    if (return_disabled_resident_feature_query_zero_candidate(0xE) == 0) {
+void stop_stream_channel_after_backend_noop(s32 n) {
+    if (disabled_feature_query_zero(0xE) == 0) {
         if (D_0029B0B8[n] != NULL) {
             ADXT_ReleaseSeamless(D_0029B0B8[n]);
             ADXT_Stop(D_0029B0B8[n]);
@@ -492,7 +508,7 @@ void stop_stream_channel_after_backend_noop_candidate(s32 n) {
 }
 
 /* Sets stream n's volume now (vol 0-127, scaled by its set volume), stopping any fade. */
-s32 set_stream_channel_scaled_level_and_cancel_ramp_candidate(s32 n, s32 vol) {
+s32 set_stream_channel_level(s32 n, s32 vol) {
     s32 v;
 
     v = (s32)(((f32)vol / 127.0f) * (f32)D_0029B060[n].target) & 0x7F;
@@ -503,37 +519,37 @@ s32 set_stream_channel_scaled_level_and_cancel_ramp_candidate(s32 n, s32 vol) {
     return 0;
 }
 
-/* The next start of stream n waits for release_stream_start_wait_and_restore_scaled_level_candidate. */
-void arm_stream_wait_for_play_start_and_clear_started_flag_candidate(s32 n) {
+/* The next start of stream n waits for release_stream_start_wait. */
+void arm_stream_start_wait(s32 n) {
     D_0029B060[n].wait = 1;
     ADXT_SetWaitPlayStart(D_0029B0B8[n], D_0029B060[n].wait);
     D_0029B060[n].started = 0;
 }
 
 /* Lets stream n play, at its set volume. */
-void release_stream_start_wait_and_restore_scaled_level_candidate(s32 n) {
+void release_stream_start_wait(s32 n) {
     D_0029B060[n].wait = 0;
     ADXT_SetWaitPlayStart(D_0029B0B8[n], D_0029B060[n].wait);
-    set_stream_channel_scaled_level_and_cancel_ramp_candidate(n, D_0029B060[n].target);
+    set_stream_channel_level(n, D_0029B060[n].target);
     D_0029B060[n].started = 0;
 }
 
-/* Starts an ADX file on stream n, paused until conditionally_release_stream_start_wait_candidate: by name from partition 3, or
+/* Starts an ADX file on stream n, paused until conditionally_release_stream_start_wait: by name from partition 3, or
    (byId) file `file` of partition ptid (0 if negative). */
-void prepare_stream_channel_afs_start_with_armed_start_wait_candidate(s32 n, s32 byId, s32 file, s32 ptid) {
+void prepare_stream_channel_afs_start(s32 n, s32 byId, s32 file, s32 ptid) {
     s32 fid;
     ADXT *h;
 
     if (byId == 0) {
-        fid = lookup_sound_archive_name_in_422_entry_complemented_table_candidate((const char *)file);
+        fid = lookup_sound_archive_name((const char *)file);
         if (fid < 0) {
             return;
         }
     }
     h = &D_0029B0B8[n];
-    if (*h != NULL && return_disabled_resident_feature_query_zero_candidate(0xE) == 0) {
-        set_stream_channel_scaled_level_and_cancel_ramp_candidate(n, D_0029B060[n].target);
-        arm_stream_wait_for_play_start_and_clear_started_flag_candidate(n);
+    if (*h != NULL && disabled_feature_query_zero(0xE) == 0) {
+        set_stream_channel_level(n, D_0029B060[n].target);
+        arm_stream_start_wait(n);
         if (byId == 1) {
             if (ptid < 0) {
                 ADXT_StartAfs(*h, 0, file);
@@ -549,8 +565,8 @@ void prepare_stream_channel_afs_start_with_armed_start_wait_candidate(s32 n, s32
 }
 
 /* Whether stream n is ready to start (1 when there's nothing to wait for). */
-s32 query_prepared_stream_channel_start_readiness_candidate(s32 n) {
-    if (return_disabled_resident_feature_query_zero_candidate(0xE) != 0) {
+s32 query_stream_channel_start_ready(s32 n) {
+    if (disabled_feature_query_zero(0xE) != 0) {
         return 1;
     }
     if (D_0029B0B8[n] == NULL) {
@@ -563,21 +579,21 @@ s32 query_prepared_stream_channel_start_readiness_candidate(s32 n) {
 }
 
 /* Starts stream n playing. */
-void conditionally_release_stream_start_wait_candidate(s32 n) {
-    if (return_disabled_resident_feature_query_zero_candidate(0xE) == 0 && D_0029B0B8[n] != NULL) {
-        release_stream_start_wait_and_restore_scaled_level_candidate(n);
+void conditionally_release_stream_start_wait(s32 n) {
+    if (disabled_feature_query_zero(0xE) == 0 && D_0029B0B8[n] != NULL) {
+        release_stream_start_wait(n);
     }
 }
 
-/* Queues the AFS file name on ADXT slot (partition 3) unless sound is off (return_disabled_resident_feature_query_zero_candidate(14)). */
-void select_stream_backend_afs_entry_by_name_candidate(s32 slot, const char *name) {
+/* Queues the AFS file name on ADXT slot (partition 3) unless sound is off (disabled_feature_query_zero(14)). */
+void select_stream_backend_afs_entry_by_name(s32 slot, const char *name) {
     void **h;
     s32 fid;
 
-    if (return_disabled_resident_feature_query_zero_candidate(0xE) == 0) {
+    if (disabled_feature_query_zero(0xE) == 0) {
         h = &D_0029B0B8[slot];
         if (*h != NULL) {
-            fid = lookup_sound_archive_name_in_422_entry_complemented_table_candidate(name);
+            fid = lookup_sound_archive_name(name);
             if (fid >= 0) {
                 ADXT_EntryAfs(*h, 3, fid);
             }
@@ -586,8 +602,7 @@ void select_stream_backend_afs_entry_by_name_candidate(s32 slot, const char *nam
 }
 
 /* Fades stream n's volume to limit (at most its set volume) over the given frames. */
-/* likely: audioFadeTransition (low; reof2 describes it so: starts a stream's volume fade) */
-void configure_stream_channel_level_ramp_candidate(s32 n, s32 limit, s32 frames) {
+void configure_stream_channel_level_ramp(s32 n, s32 limit, s32 frames) {
     if (D_0029B060[n].target < limit) {
         limit = D_0029B060[n].target;
     }
@@ -596,13 +611,14 @@ void configure_stream_channel_level_ramp_candidate(s32 n, s32 limit, s32 frames)
 }
 
 /* Whether stream n is fading. */
-s32 test_stream_channel_ramp_nonzero_candidate(s32 n) {
+s32 test_stream_channel_ramp_nonzero(s32 n) {
     if (D_0029B060[n].speed == 0.0f) {
         return 0;
     }
     return 1;
 }
 
+/* Returns the session mode that the options hold. */
 s32 get_session_mode_byte(void) {
     return D_00306590.online;
 }
@@ -619,12 +635,13 @@ s32 is_session_submode_1_or_2(void) {
 
 /* 1 offline (SINGLE.BIN), 0 online */
 // src: PAL-SERVER 0x001A8730 GUESS (confidence: medium)
+/* Whether the session mode is 0. */
 s32 is_idle(void) {
     return get_session_mode_byte() == 0;
 }
 
 /* Whether player o is played here: offline the first (the others are partners), online ours. */
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o) {
+s32 is_locally_controlled_actor(DrawObjFull *o) {
     if (o->type != 0) {
         return 0;
     }
@@ -652,7 +669,7 @@ s32 is_secondary_actor_in_mode_zero(DrawObjFull *o) {
 }
 
 /* The players whose reset is pending: offline all of them, online ours. */
-void service_deferred_actor_interaction_room_flag_clears_candidate(void) {
+void service_deferred_room_flag_clears(void) {
     u32 i;
     u8 k;
 
@@ -688,7 +705,7 @@ void func_001AF000(s32 to, void *msg, s32 kind, s32 a3) {
 }
 
 /* Player leaves the room (the others are told). */
-void request_room_owner_by_session_mode_candidate(s32 player) {
+void request_room_owner_by_session_mode(s32 player) {
     switch (get_session_mode_byte()) {
     case 0:
         func_00821B10(player, 0, 0);
@@ -703,7 +720,7 @@ void request_room_owner_by_session_mode_candidate(s32 player) {
 }
 
 /* The session is up (always, outside the network modes). */
-s32 func_001AF0A0(void) {
+s32 is_session_up(void) {
     switch (get_session_mode_byte()) {
     case 0:
         return func_00821750();
@@ -717,7 +734,7 @@ s32 func_001AF0A0(void) {
 }
 
 /* Player i is in the session. */
-s32 query_session_overlay_by_argument_or_test_zero(s32 i) {
+s32 query_session_overlay(s32 i) {
     switch (get_session_mode_byte()) {
     case 0:
         return func_00821D00(i);
@@ -731,7 +748,7 @@ s32 query_session_overlay_by_argument_or_test_zero(s32 i) {
 }
 
 /* Which player is in room (-1: nobody; outside the network modes, us when it's ours). */
-s32 get_first_room_owner_with_local_room_fallback_candidate(s32 room) {
+s32 get_first_room_owner(s32 room) {
     switch (get_session_mode_byte()) {
     case 0:
         return func_00821D20(room);
@@ -745,7 +762,7 @@ s32 get_first_room_owner_with_local_room_fallback_candidate(s32 room) {
 }
 
 /* Hands a call to the loaded game mode's overlay. */
-void route_session_operation_to_overlay_entry_8101D0_or_811BB0(s32 a) {
+void route_session_op_8101D0_or_811BB0(s32 a) {
     switch (get_session_mode_byte()) {
     case 0:
         func_008201D0(a);
@@ -760,7 +777,7 @@ void route_session_operation_to_overlay_entry_8101D0_or_811BB0(s32 a) {
 }
 
 /* Once a frame: the game mode overlay's work. */
-void route_enabled_session_operation_to_810200_or_811DE0(void) {
+void route_session_op_810200_or_811DE0(void) {
     if (D_00306590.unk3A == 0) {
         return;
     }
@@ -780,7 +797,7 @@ void route_enabled_session_operation_to_810200_or_811DE0(void) {
 }
 
 /* Once a frame, after the game's work: the game mode overlay's. */
-void route_enabled_session_operation_to_810840_or_812920(void) {
+void route_session_op_810840_or_812920(void) {
     if (D_00306590.unk3A == 0) {
         return;
     }
@@ -799,14 +816,15 @@ void route_enabled_session_operation_to_810840_or_812920(void) {
     }
 }
 
-void invoke_overlay_810F40_only_in_session_mode1(void) {
+/* Calls the overlay's entry at 0x820F30 when the session mode is 1. */
+void invoke_overlay_810F40_in_mode1(void) {
     if (get_session_mode_byte() == 1) {
         func_00820F30();
     }
 }
 
 /* A player is in the room now. */
-void route_session_operation_with_two_zero_arguments(u8 player) {
+void route_session_op_two_zero_args(u8 player) {
     switch (get_session_mode_byte()) {
     case 0:
         func_00821950(player, 0, 0);
@@ -820,7 +838,8 @@ void route_session_operation_with_two_zero_arguments(u8 player) {
     }
 }
 
-void route_session_operation_to_overlay_entry_810AC0_or_812B80(void) {
+/* Calls the overlay entry for the session mode (0: 0x820AA0, 1: 0x8229C0); modes 2 and 3 do nothing. */
+void route_session_op_810AC0_or_812B80(void) {
     switch (get_session_mode_byte()) {
     case 0:
         func_00820AA0();
@@ -835,7 +854,7 @@ void route_session_operation_to_overlay_entry_810AC0_or_812B80(void) {
 }
 
 /* Unpauses the three ADXT streams that are open. */
-void unpause_three_nonnull_stream_channels_candidate(void) {
+void unpause_three_nonnull_stream_channels(void) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
@@ -848,8 +867,7 @@ void unpause_three_nonnull_stream_channels_candidate(void) {
 #ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
 /* Volume fades of the three ADX streams, once a frame. */
-/* likely: updateAudioChannelFade (low; reof2 describes it so: steps the three streams' fades) */
-void service_three_stream_status_flags_and_quantized_volume_ramps_candidate(void) {
+void service_stream_volume_ramps(void) {
     s32 i;
     s32 j;
     void **h;
@@ -860,7 +878,7 @@ void service_three_stream_status_flags_and_quantized_volume_ramps_candidate(void
 
     D_00306590.adxBusy = 0;
     i = 0;
-    if (return_disabled_resident_feature_query_zero_candidate(0xE) == 0) {
+    if (disabled_feature_query_zero(0xE) == 0) {
         for (j = 0, h = D_0029B0B8; j < 3; j++, h++) {
             if (h != NULL) {
                 stat = ADXT_GetStat(*h);
@@ -931,7 +949,7 @@ u16 func_001ADEF0(s32 which) {
 
 /* What stream n is doing: 0 its ADXT status, 1 its volume, 2 / 3 two more of its handle's,
    4 whether it's in use. */
-s32 query_stream_channel_status_level_or_control_field_candidate(s32 n, s32 what) {
+s32 query_stream_channel(s32 n, s32 what) {
     s32 r = 0;
 
     switch (what) {
@@ -956,48 +974,48 @@ s32 query_stream_channel_status_level_or_control_field_candidate(s32 n, s32 what
 
 #ifdef VERSION_F2   /* File 2's callers go through its wrapper (stubs.c) */
 s32 func_001B98E0(s32 n, s32 fid, s32 ptid);
-#define start_ADXT_archive_member_and_unpause_engine_channel_candidate func_001B98E0
+#define start_ADXT_archive_member func_001B98E0
 #endif
 
 /* Plays music `bgm` on stream n; if it's already playing (paused), fades it back in. */
-s32 request_stream_identifier_or_begin_prior_stream_transition_candidate(s32 n, s32 bgm, s32 c) {
+s32 request_stream_or_prior_transition(s32 n, s32 bgm, s32 c) {
     s32 r;
     /* match: the id on the stream read into a local first gives the original's operand order in the compare. */
     s32 cur = D_0048BFB4[n];
 
     if (cur != bgm) {
         D_0048BFB4[n] = bgm;
-        start_ADXT_archive_member_and_unpause_engine_channel_candidate(n, bgm, c);
-    } else if (query_stream_channel_status_level_or_control_field_candidate(n, 4) != 0) {
-        r = query_stream_channel_status_level_or_control_field_candidate(n, 0);
+        start_ADXT_archive_member(n, bgm, c);
+    } else if (query_stream_channel(n, 4) != 0) {
+        r = query_stream_channel(n, 0);
         if (r == 0 || r == 5) {
-            start_ADXT_archive_member_and_unpause_engine_channel_candidate(n, bgm, c);
+            start_ADXT_archive_member(n, bgm, c);
         } else {
-            restore_channel_current_level_clear_pause_flag_and_unpause_candidate(n);
-            configure_stream_channel_level_ramp_candidate(n, 0x7F, 0x3C);
+            restore_channel_level_and_unpause(n);
+            configure_stream_channel_level_ramp(n, 0x7F, 0x3C);
             return 1;
         }
     } else {
-        start_ADXT_archive_member_and_unpause_engine_channel_candidate(n, bgm, c);
+        start_ADXT_archive_member(n, bgm, c);
     }
     return 0;
 }
 
 #ifdef VERSION_F2
-#undef start_ADXT_archive_member_and_unpause_engine_channel_candidate
+#undef start_ADXT_archive_member
 #endif
 
 /* Starts file `fid` of partition ptid (0 if negative) on stream n at its set volume. */
-s32 start_ADXT_archive_member_and_unpause_engine_channel_candidate(s32 n, s32 fid, s32 ptid) {
+s32 start_ADXT_archive_member(s32 n, s32 fid, s32 ptid) {
     ADXT *h;
 
-    if (return_disabled_resident_feature_query_zero_candidate(0xE) != 0) {
+    if (disabled_feature_query_zero(0xE) != 0) {
         return 0;
     }
-    if (return_disabled_resident_feature_query_zero_candidate(0xA) != 0 && n == 0) {
+    if (disabled_feature_query_zero(0xA) != 0 && n == 0) {
         return 0;
     }
-    set_stream_channel_scaled_level_and_cancel_ramp_candidate(n, D_0029B060[n].target);
+    set_stream_channel_level(n, D_0029B060[n].target);
     if (ptid < 0) {
         h = &D_0029B0B8[n];
         ADXT_StartAfs(*h, 0, fid);
@@ -1012,20 +1030,20 @@ s32 start_ADXT_archive_member_and_unpause_engine_channel_candidate(s32 n, s32 fi
 
 /* Starts stream n on file name from the voice archive's partition 3, paused (nothing for stream 0 while slot 10
    is playing, or any while slot 14 is). */
-s32 resolve_named_AFS_member_start_archive_three_and_unpause_candidate(s32 n, const char *name) {
-    s32 fid = lookup_sound_archive_name_in_422_entry_complemented_table_candidate(name);
+s32 start_named_AFS_member(s32 n, const char *name) {
+    s32 fid = lookup_sound_archive_name(name);
     ADXT *h;
 
     if (fid < 0) {
         return 0;
     }
-    if (return_disabled_resident_feature_query_zero_candidate(0xE) != 0) {
+    if (disabled_feature_query_zero(0xE) != 0) {
         return 0;
     }
-    if (return_disabled_resident_feature_query_zero_candidate(0xA) != 0 && n == 0) {
+    if (disabled_feature_query_zero(0xA) != 0 && n == 0) {
         return 0;
     }
-    set_stream_channel_scaled_level_and_cancel_ramp_candidate(n, D_0029B068[n].target);
+    set_stream_channel_level(n, D_0029B068[n].target);
     h = &D_0029B0B8[n];
     ADXT_StartAfs(*h, 3, fid);
     ADXT_Pause(*h, 0);
@@ -1034,7 +1052,7 @@ s32 resolve_named_AFS_member_start_archive_three_and_unpause_candidate(s32 n, co
 
 /* Says voice clip id for o on stream 2 (its character's archive, 5 for any but players), at the
    volume its distance gives (table 1); -1 if there's none or the stream is busy. */
-s32 request_actor_voice_stream_when_loaded_and_channel_two_admits_candidate(DrawObjFull *o, s32 unused, s32 id) {
+s32 request_actor_voice_stream(DrawObjFull *o, s32 unused, s32 id) {
     s32 vol;
     s32 pan;
     s32 c;
@@ -1050,21 +1068,22 @@ s32 request_actor_voice_stream_when_loaded_and_channel_two_admits_candidate(Draw
     if (D_0048BF60.unkA1[c] == 0) {
         return -1;
     }
-    c2 = query_stream_channel_status_level_or_control_field_candidate(2, 0);
+    c2 = query_stream_channel(2, 0);
     if (c2 == 1 || c2 == 2) {
         return -1;
     }
-    if (request_stream_identifier_or_begin_prior_stream_transition_candidate(2, id, c + 5) == 0) {
-        if (func_001B7B50(o->unk38, D_00217084[0], &vol, &pan) == 0) {
-            set_stream_channel_scaled_level_and_cancel_ramp_candidate(2, 0);
+    if (request_stream_or_prior_transition(2, id, c + 5) == 0) {
+        if (compute_placed_sound_volume_pan(o->unk38, D_00217084[0], &vol, &pan) == 0) {
+            set_stream_channel_level(2, 0);
             return 0;
         }
-        set_stream_channel_scaled_level_and_cancel_ramp_candidate(2, vol);
+        set_stream_channel_level(2, vol);
     }
     return 0;
 }
 
-void clear_five_loaded_voice_archive_slot_bytes_candidate(void) {
+/* Clears the five bytes that say which voice archives are loaded. */
+void clear_voice_archive_slot_bytes(void) {
     D_48C001[0] = 0;
     D_48C002[0] = 0;
     D_48C003[0] = 0;
@@ -1073,29 +1092,29 @@ void clear_five_loaded_voice_archive_slot_bytes_candidate(void) {
 }
 
 /* Starts the stream for an event on the BGM stream (paused until it is ready). */
-void start_owned_e3_mix_adx_on_channel_zero_candidate(void) {
+void start_owned_e3_mix_adx_on_channel_zero(void) {
     s32 fid;
 
     if (D_0029B0B8[0] == NULL) {
         return;
     }
-    set_stream_channel_scaled_level_and_cancel_ramp_candidate(0, D_0029B060[0].target);
-    arm_stream_wait_for_play_start_and_clear_started_flag_candidate(0);
+    set_stream_channel_level(0, D_0029B060[0].target);
+    arm_stream_start_wait(0);
     D_0029B060[0].started = 1;
     ADXT_Pause(D_0029B0B8[0], 0);
-    fid = lookup_sound_archive_name_in_422_entry_complemented_table_candidate(D_00231B18);
+    fid = lookup_sound_archive_name(D_00231B18);
     if (fid != -1) {
         ADXT_StartAfs(D_0029B0B8[0], 3, fid);
     }
 }
 
 /* Player p's voice archive (the name it builds is left unused). */
-void load_voice_archive_slot_and_publish_loaded_identifier_byte_candidate(s32 player, s32 kind) {
+void load_voice_archive_slot(s32 player, s32 kind) {
     char name[0x100];
 
     if (player < 5) {
         sprintf(name, D_00231FB0, kind);
-        if (request_formatted_voice_archive_member_and_poll_until_state_three_candidate(player, kind) != 0) {
+        if (request_voice_archive_member(player, kind) != 0) {
             D_0048BF60.unkA1[player] = kind + 1;
             return;
         }
@@ -1104,7 +1123,7 @@ void load_voice_archive_slot_and_publish_loaded_identifier_byte_candidate(s32 pl
 }
 
 /* Gives a character its pad. */
-void func_001AFB90(DrawObjFull *obj, s8 pad) {
+void set_object_pad(DrawObjFull *obj, s8 pad) {
     D_0023BB38[obj->kind] = pad;
 }
 
@@ -1115,11 +1134,11 @@ void func_001AFBB0(void) {
     DrawObjFull *obj;
 
     for (pad = 0, n = 0; pad < D_0023BB90; pad++) {
-        if (test_raw_port_status_and_nonreserved_device_id_candidate(pad) == 1) {
+        if (test_port_status_and_device_id(pad) == 1) {
             obj = &D_00476DD0[n];
             if (obj->active != 0) {
                 n++;
-                func_001AFB90(obj, pad);
+                set_object_pad(obj, pad);
             }
         }
     }
@@ -1127,7 +1146,7 @@ void func_001AFBB0(void) {
 
 /* A placed sound's volume (from tbl, one entry per 300 units, eased between) and pan (from where
    pos is on screen) as the camera hears it: 0 when out of range (4800) or silent. */
-s32 func_001B7B50(f32 *pos, s32 *tbl, s32 *vol, s32 *pan) {
+s32 compute_placed_sound_volume_pan(f32 *pos, s32 *tbl, s32 *vol, s32 *pan) {
     f32 d;
     f32 dx;
     f32 dy;
@@ -1177,7 +1196,8 @@ s32 func_001B7B50(f32 *pos, s32 *tbl, s32 *vol, s32 *pan) {
     return 1;
 }
 
-void service_room_sound_spatial_gain_pan_targets_with_four_call_ramps_candidate(PlacedSound *s) {
+/* Runs one positional room sound: plays it and adjusts its volume and pan as the player moves. */
+void service_room_sound_spatial(PlacedSound *s) {
     s32 k = D_00239F90[s->unk38];
     s32 r;
     s32 changed;
@@ -1187,22 +1207,22 @@ void service_room_sound_spatial_gain_pan_targets_with_four_call_ramps_candidate(
     switch (s->state) {
     case 0:
         s->state++;
-        r = func_001B7B50(s->pos, D_00217080[k], &s->vol, &s->pan);
+        r = compute_placed_sound_volume_pan(s->pos, D_00217080[k], &s->vol, &s->pan);
         s->curVol = s->vol;
         s->curPan = s->pan;
         if (s->kind == 0) {
-            request_linked_sound_descriptor_events_candidate(2, s->id, 0, s->vol, s->pan, -1, 0);
-            change_linked_sound_descriptor_events_candidate(2, s->id, 0, s->vol, s->pan, 0x2000);
-        } else if (request_stream_identifier_or_begin_prior_stream_transition_candidate(1, s->id, 4) == 0) {
+            request_linked_sound_descriptor_events(2, s->id, 0, s->vol, s->pan, -1, 0);
+            change_linked_sound_descriptor_events(2, s->id, 0, s->vol, s->pan, 0x2000);
+        } else if (request_stream_or_prior_transition(1, s->id, 4) == 0) {
             if (r == 0) {
-                set_stream_channel_scaled_level_and_cancel_ramp_candidate(1, 0);
+                set_stream_channel_level(1, 0);
             } else {
-                set_stream_channel_scaled_level_and_cancel_ramp_candidate(1, s->vol);
+                set_stream_channel_level(1, s->vol);
             }
         }
         s->tVol = 4;
     case 1:
-        func_001B7B50(s->pos, D_00217080[k], &vol, &pan);
+        compute_placed_sound_volume_pan(s->pos, D_00217080[k], &vol, &pan);
         if (s->vol != vol) {
             s->stepVol = (vol - s->curVol) / 4.0f;
             s->vol = vol;
@@ -1232,9 +1252,9 @@ void service_room_sound_spatial_gain_pan_targets_with_four_call_ramps_candidate(
         }
         if (changed) {
             if (s->kind == 0) {
-                change_linked_sound_descriptor_events_candidate(2, s->id, 0, s->curVol, s->curPan, 0x2000);
-            } else if (test_stream_channel_ramp_nonzero_candidate(1) == 0) {
-                set_stream_channel_scaled_level_and_cancel_ramp_candidate(1, s->curVol);
+                change_linked_sound_descriptor_events(2, s->id, 0, s->curVol, s->curPan, 0x2000);
+            } else if (test_stream_channel_ramp_nonzero(1) == 0) {
+                set_stream_channel_level(1, s->curVol);
             }
         }
         break;
@@ -1250,14 +1270,16 @@ typedef struct {
 extern AdxStreamVol D_0029B064[];
 
 /* Stops stream n: its volume re-set, marked inactive and paused. */
-s32 restore_channel_current_level_clear_pause_flag_and_unpause_candidate(s32 n) {
-    set_stream_channel_scaled_level_and_cancel_ramp_candidate(n, D_0029B064[n].vol);
+s32 restore_channel_level_and_unpause(s32 n) {
+    set_stream_channel_level(n, D_0029B064[n].vol);
     D_0029B060[n].active = 0;
     ADXT_Pause(D_0029B0B8[n], 0);
     return 0;
 }
 
-void remove_actor_room_owner_by_session_mode_candidate(s32 player) {
+/* Removes a player from the room's owners through the overlay entry for the session mode; modes 2 and 3 do
+   nothing. */
+void remove_actor_room_owner_by_session_mode(s32 player) {
     switch (get_session_mode_byte()) {
     case 0:
         func_00821B10(player, 0, 0);
@@ -1271,7 +1293,8 @@ void remove_actor_room_owner_by_session_mode_candidate(s32 player) {
     }
 }
 
-s32 test_first_room_owner_by_session_mode_candidate(s32 player) {
+/* Asks the overlay for the session mode whether the player is the first room owner; modes 2 and 3 answer 1. */
+s32 test_first_room_owner_by_session_mode(s32 player) {
     switch (get_session_mode_byte()) {
     case 0:
         return func_00821C30(player);
@@ -1284,7 +1307,8 @@ s32 test_first_room_owner_by_session_mode_candidate(s32 player) {
     }
 }
 
-s32 test_any_room_owner_by_session_mode_candidate(s32 player) {
+/* Asks the overlay for the session mode whether the player owns any room; modes 2 and 3 answer 1. */
+s32 test_any_room_owner_by_session_mode(s32 player) {
     switch (get_session_mode_byte()) {
     case 0:
         return func_00821C80(player);
@@ -1298,7 +1322,7 @@ s32 test_any_room_owner_by_session_mode_candidate(s32 player) {
 }
 
 /* Copies the settings the save keeps into D_00306390. */
-void func_001AE010(void) {
+void copy_saved_settings(void) {
     u8 a = D_00306590.sound;
     u8 b = D_00306590.bgmVol;
     u8 c = D_00306590.seVol;
@@ -1317,16 +1341,16 @@ void func_001AE010(void) {
 }
 
 /* Restarts stream n's playlist from its files, seamless, at its target volume. */
-void restart_retained_stream_backend_and_restore_level_candidate(s32 n) {
+void restart_stream_backend(s32 n) {
     void **h;
 
-    if (return_disabled_resident_feature_query_zero_candidate(0xE) == 0) {
+    if (disabled_feature_query_zero(0xE) == 0) {
         h = &D_0029B0B8[n];
         if (*h != NULL) {
             ADXT_GetNumFiles(*h);
             ADXT_SetSeamlessLp(*h, 0);
             ADXT_StartSeamless(*h);
-            set_stream_channel_scaled_level_and_cancel_ramp_candidate(n, D_0029B068[n].target);
+            set_stream_channel_level(n, D_0029B068[n].target);
         }
     }
 }

@@ -8,7 +8,8 @@ extern void (*D_006E54A0[])(Thing *t, Thing *p);
 
 void select_actor_action_one_variant_from_session_mode_zero_candidate(Thing *p);
 
-void dispatch_first_paired_motion_bank_with_partner_b0_admission(Thing *t) {
+/* Runs the handler for the actor's current phase, or hands it on when its partner has left the paired state. */
+void dispatch_first_paired_motion_bank(Thing *t) {
     Thing *p = FIELD(t, Thing *, 0x24);
     u8 phase;
 
@@ -23,7 +24,8 @@ void dispatch_first_paired_motion_bank_with_partner_b0_admission(Thing *t) {
     D_006E5440[t->act[2]](t, p);
 }
 
-void dispatch_second_paired_motion_bank_with_partner_b0_admission(Thing *t) {
+/* Runs the handler for the actor's current phase, or hands it on when its partner has left the paired state. */
+void dispatch_second_paired_motion_bank(Thing *t) {
     Thing *p = FIELD(t, Thing *, 0x24);
     u8 phase;
 

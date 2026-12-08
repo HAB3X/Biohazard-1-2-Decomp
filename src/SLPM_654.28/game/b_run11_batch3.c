@@ -6,7 +6,7 @@
 #include "thing.h"
 
 /* Sets the alpha blend for the item message: mode selects the clamp/test setup, blend (0 to 5) the ALPHA register value. */
-u64 *append_item_message_alpha_mode_state_packet_candidate(u64 *p, u32 blend, s32 mode) {
+u64 *append_item_message_alpha_mode_state(u64 *p, u32 blend, s32 mode) {
     switch (mode) {
     case 0:
         ((u32 *)p)[0] = 0x10000004;
@@ -89,7 +89,7 @@ u64 *append_item_message_alpha_mode_state_packet_candidate(u64 *p, u32 blend, s3
 
 /* Writes the TEX0 and TEX1 registers for a picture of width w and height h at texture base tbp, with its
    palette at cbp, optionally preceded by a texture flush; the log2 sizes are worked out from w and h. */
-u64 *append_item_message_texture_and_clut_registers_candidate(u64 *p, s32 tbp, s32 cbp, s32 w, s32 h, s32 flush, s32 filter) {
+u64 *append_item_message_texture(u64 *p, s32 tbp, s32 cbp, s32 w, s32 h, s32 flush, s32 filter) {
     s32 tw;
     s32 th;
     s32 tbw;

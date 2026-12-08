@@ -153,8 +153,8 @@ extern u8 D_24A3E0[8];
 extern Vec3 D_0074E0C0;
 extern PlayerRec D_00476DD0[];
 extern u32 D_0048AC10[];
-u8 *encode_float_xyz_as_three18bit_integer_fields_candidate(f32 *v, u8 *p, s8 bit, s8 *end);
-u8 *append_low_order_integer_bits_to_byte_stream_candidate(s32 value, u8 *p, s8 bit, s32 width, s8 *outBit);
+u8 *encode_float_xyz(f32 *v, u8 *p, s8 bit, s8 *end);
+u8 *append_low_order_integer_bits(s32 value, u8 *p, s8 bit, s32 width, s8 *outBit);
 void flmatInit(f32 *m);
 ActorF2 *func_006EFE00();
 void func_006EFF00(ActorF2 *a, s32 b);
@@ -169,7 +169,7 @@ void Job_Clear(void *j);
 s16 *func_005521C0(s32 a, f32 *m, Vec3 *pos, s32 id);
 void f2_func_005521B0(s32 a, f32 *m, Vec3 *pos, s32 id);
 void func_005B14E0(Vec3 *pos, s32 a, s32 b);
-void destroy_first_matching_inventory_content_with_class6_secondary_scan_candidate(PlayerRec *rec, s32 id);
+void destroy_first_matching_inventory_content(PlayerRec *rec, s32 id);
 
 /* Copies the actor's vector at 0xC60 as integers and its byte at 0xC48 into a network record, then encodes the vector into D_0071A004. */
 void func_006EB630(ActorF2 *a, NetRecord *rec) {
@@ -181,7 +181,7 @@ void func_006EB630(ActorF2 *a, NetRecord *rec) {
     rec->unk2A = a->unkC48;
     D_0071A00B[0] = a->unkC48;
     end = 0;
-    encode_float_xyz_as_three18bit_integer_fields_candidate(a->unkC60, D_0071A004, 0, &end);
+    encode_float_xyz(a->unkC60, D_0071A004, 0, &end);
 }
 
 /* Like func_006EB630, and also copies the actor's second action byte to the shared bytes at D_0071A00C. */
@@ -194,7 +194,7 @@ void func_006EFCF0(ActorF2 *a, NetRecord *rec) {
     rec->unk2A = a->unkC48;
     D_0071A00B[0] = a->unkC48;
     end = 0;
-    encode_float_xyz_as_three18bit_integer_fields_candidate(a->unkC60, D_0071A004, 0, &end);
+    encode_float_xyz(a->unkC60, D_0071A004, 0, &end);
     D_0071A00C[0] = a->act[1];
 }
 
@@ -291,7 +291,7 @@ void func_006E4480(EffectJob *job) {
 void func_006E71D0(ItemJob *job) {
     u32 id;
 
-    destroy_first_matching_inventory_content_with_class6_secondary_scan_candidate(&D_00476DD0[job->player], job->item);
+    destroy_first_matching_inventory_content(&D_00476DD0[job->player], job->item);
     id = job->flagBit;
     D_0048AC10[id >> 5] |= 1 << (id & 0x1F);
     Job_Clear(job);
@@ -810,8 +810,8 @@ void func_006ED330(ActorF2 *a, NetRecord *rec) {
     *(s16 *)D_0076060A = a->rot[1];
     D_00760614[0] = a->unkB36;
     end = 0;
-    next = encode_float_xyz_as_three18bit_integer_fields_candidate(a->pos, D_0071A00C, 0, &end);
-    append_low_order_integer_bits_to_byte_stream_candidate(a->unkB37, next, end, 2, &end);
+    next = encode_float_xyz(a->pos, D_0071A00C, 0, &end);
+    append_low_order_integer_bits(a->unkB37, next, end, 2, &end);
     D_00760615[0] = a->unkC43;
     target = (ActorF2 *)a->target;
     if (target != NULL && target->type == 1) {

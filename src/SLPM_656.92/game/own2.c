@@ -30,22 +30,22 @@ extern u8 D_4900F0[];
 extern u8 D_490190[];
 
 s32 f2_func_006A4680();
-s32 configure_stream_channel_level_ramp_candidate(s32, s32, s32);
+s32 configure_stream_channel_level_ramp(s32, s32, s32);
 s32 get_session_mode_byte();
 s32 is_session_submode_1_or_2();
-s32 set_active_font_line_and_glyph_advance_size_candidate(s32);
-s32 set_active_font_cursor_xy_candidate(s32, s32);
-s32 set_active_font_draw_order_word78_candidate(s32);
-s32 set_active_font_palette_index_word_candidate(s32);
-s32 set_active_font_packed_rgba_candidate(s32);
-s32 *get_plain_yes_no_label_unchecked_candidate(s32);
+s32 set_font_line_and_advance_size(s32);
+s32 set_active_font_cursor_xy(s32, s32);
+s32 set_active_font_draw_order_word78(s32);
+s32 set_active_font_palette_index_word(s32);
+s32 set_active_font_packed_rgba(s32);
+s32 *get_plain_yes_no_label_unchecked(s32);
 s32 set_bounded_byte_bank_flag(s32);
 s32 Map_ShowLevel(s32);
 s32 func_005479C0(s32);
 s32 func_00547A10(s32);
-s32 resolve_resource_byte_id_table16_00550750(u8);
+s32 resolve_resource_byte_id_table16(u8);
 s32 resolve_resource_byte_id_table32(u8);
-s32 enable_resource_alternate_create_candidate(s16);
+s32 enable_resource_alternate_create(s16);
 s32 conditionally_encode_actor_action_and_flush_changed_record_candidate(void *, s8);
 s32 build_up_alignment_quaternion_for_one_or_two_modes_candidate(u8 *, u8 *, s8);
 s32 route_resource_operation_state_message_candidate(s32, s32, s32);
@@ -79,7 +79,7 @@ s32 func_006A4660();
 s32 func_006A4670();
 s32 func_006A4690();
 s32 func_006A46A0();
-s32 initialize_actor_6d6de0_command_fields_candidate();
+s32 initialize_actor_6d6de0_command_fields();
 s32 func_006A4B00();
 s32 func_006A4B80();
 s32 func_006A4BA0();
@@ -103,7 +103,7 @@ s32 func_006B4580();
 s32 func_006B4590();
 s32 func_006B45A0();
 s32 func_006B45B0();
-s32 initialize_actor_6ed9c0_record_flags_and_command_one_candidate();
+s32 initialize_actor_6ed9c0_record_flags();
 s32 func_006CA670();
 s32 func_006CA690();
 s32 func_006CA6A0();
@@ -113,8 +113,8 @@ s32 func_006CA6D0();
 s32 func_006CA6E0();
 void *func_006EFE00();
 s32 func_1B5090(s32 *);
-s32 func_1C1B20();
-s32 func_1C1B70();
+s32 get_message_table_entry_text();
+s32 get_message_string_second();
 s32 **func_1C1DA0();
 s32 memset(s32 *, s32, s32);
 s32 strcpy(s8 *, s32);
@@ -198,6 +198,7 @@ void *func_006EEAE0(void *arg0, u8 *arg1);
 void *func_006EF0F0(void *arg0, void *arg1);
 void *func_006EF240(void *arg0, void *arg1);
 
+/* If the item slot is in use, passes operation 4 on for it and runs its next step. */
 void func_0058A830(s32 arg0) {
     s32 temp_a1;
     s32 temp_s0;
@@ -210,6 +211,7 @@ void func_0058A830(s32 arg0) {
     }
 }
 
+/* Toggles the pause-like flag on the pad button when the game is offline and not busy. */
 void func_005CED80(void) {
     if ((get_session_mode_byte() != 1) && (D_0024ADA8 == 0)) {
         if (*(u8 *)0x491367 == 1) {
@@ -234,26 +236,31 @@ void func_005CED80(void) {
     }
 }
 
+/* Script command: enables the alternate way an item resource is created. */
 s32 func_0066CBD0(s16 *arg0) {
-    enable_resource_alternate_create_candidate(*arg0);
+    enable_resource_alternate_create(*arg0);
     return 0;
 }
 
+/* Script command: sets a flag in the bounded byte bank. */
 s32 func_0066D6F0(s32 *arg0) {
     set_bounded_byte_bank_flag(*arg0);
     return 0;
 }
 
+/* Script command: shows a map level. */
 s32 func_0066DAC0(s32 *arg0) {
     Map_ShowLevel(*arg0);
     return 0;
 }
 
+/* Script command: stores a byte at an index in the session byte table. */
 s32 func_0066E210(void *arg0) {
     *(D_0048AEB0 + *(s32 *)((u8 *)arg0 + 0)) = (s8)*(s32 *)((u8 *)arg0 + 4);
     return 0;
 }
 
+/* Clears the entry of a three-byte table row given by the first byte of the argument when it was set. */
 s32 func_0066E730(u8 *arg0) {
     u8 *temp_v1;
 
@@ -264,31 +271,37 @@ s32 func_0066E730(u8 *arg0) {
     return 0;
 }
 
+/* Script command: sets a stream channel's level ramp to 0. */
 s32 func_0066EB50(s32 *arg0) {
-    configure_stream_channel_level_ramp_candidate(0, 0, *arg0);
+    configure_stream_channel_level_ramp(0, 0, *arg0);
     return 0;
 }
 
+/* Script command: sets a stream channel's level ramp to 0x7F. */
 s32 func_0066EB80(s32 *arg0) {
-    configure_stream_channel_level_ramp_candidate(0, 0x7F, *arg0);
+    configure_stream_channel_level_ramp(0, 0x7F, *arg0);
     return 0;
 }
 
+/* Script command: stores a byte at an index in a session byte table. */
 s32 func_0066F2A0(void *arg0) {
     *(D_490190 + *(s32 *)((u8 *)arg0 + 0)) = (s8)*(s32 *)((u8 *)arg0 + 4);
     return 0;
 }
 
+/* Script command: calls a scene routine with one parameter. */
 s32 func_0066FA80(s32 *arg0) {
     func_005479C0(*arg0);
     return 0;
 }
 
+/* Script command: calls a second scene routine with one parameter. */
 s32 func_0066FAA0(s32 *arg0) {
     func_00547A10(*arg0);
     return 0;
 }
 
+/* Script command: clears flag 0x80 of an actor's mapping entry. */
 s32 func_0066FC50(u8 *arg0) {
     u8 *temp_a0;
 
@@ -297,6 +310,7 @@ s32 func_0066FC50(u8 *arg0) {
     return 0;
 }
 
+/* Script command: sets flag 0x80 of an actor's mapping entry. */
 s32 func_0066FC90(u8 *arg0) {
     u8 *temp_a0;
 
@@ -305,47 +319,55 @@ s32 func_0066FC90(u8 *arg0) {
     return 0;
 }
 
+/* Script command: clears flag 0x80 of an actor's alternate mapping entry. */
 s32 func_0066FCD0(u8 *arg0) {
     u8 *temp_a0;
 
-    temp_a0 = D_475080 + (resolve_resource_byte_id_table16_00550750(*arg0) & 0xFF);
+    temp_a0 = D_475080 + (resolve_resource_byte_id_table16(*arg0) & 0xFF);
     *temp_a0 &= 0x7F;
     return 0;
 }
 
+/* Script command: sets flag 0x80 of an actor's alternate mapping entry. */
 s32 func_0066FD10(u8 *arg0) {
     u8 *temp_a0;
 
-    temp_a0 = D_475080 + (resolve_resource_byte_id_table16_00550750(*arg0) & 0xFF);
+    temp_a0 = D_475080 + (resolve_resource_byte_id_table16(*arg0) & 0xFF);
     *temp_a0 |= 0x80;
     return 0;
 }
 
+/* Script command: enables a room grid object and rebuilds the room's collision. */
 s32 func_006700C0(s8 *arg0) {
     enable_room_grid_object_by_id_and_rebuild_collision_candidate(*arg0);
     return 0;
 }
 
+/* Script command: disables a room grid object. */
 s32 func_006700E0(s8 *arg0) {
     disable_grid_object(*arg0);
     return 0;
 }
 
+/* Script command: clears one bit of the upper scene render mask. */
 s32 func_00671410(s32 *arg0) {
     clear_indexed_upper_scene_render_mask_bit_candidate(*arg0);
     return 0;
 }
 
+/* Script command: stores a halfword in a session value. */
 s32 func_00671690(s32 *arg0) {
     *(s16 *)0x475078 = (s16)*arg0;
     return 0;
 }
 
+/* Script command: stores a byte in a player's record. */
 s32 func_00671810(void *arg0) {
     *(D_47C279 + (*(s32 *)((u8 *)arg0 + 0) * 0x1100)) = (s8)*(s32 *)((u8 *)arg0 + 4);
     return 0;
 }
 
+/* Clears the four halfwords of a counter table. */
 s32 func_00672150(void) {
     u32 var_a0;
     void *temp_v0;
@@ -359,33 +381,39 @@ s32 func_00672150(void) {
     return 0;
 }
 
+/* Script command: stores a halfword in a session value. */
 s32 func_00672180(s32 *arg0) {
     *(s16 *)0x491190 = (s16)*arg0;
     return 0;
 }
 
+/* Moves to the next phase and sets a one-second wait scaled by the frame rate. */
 void func_006794E0(void *arg0) {
     *(u8 *)((u8 *)arg0 + 0xA) = (u8)(*(u8 *)((u8 *)arg0 + 0xA) + 1);
     *(s16 *)((u8 *)arg0 + 0x10) = (s16)(0x3C / (s32)D_0024B1D0);
     *(s8 *)((u8 *)arg0 + 0xC9E) = 1;
 }
 
+/* Moves to the next phase and sets a one-second wait scaled by the frame rate. */
 void func_00679DC0(void *arg0) {
     *(u8 *)((u8 *)arg0 + 0xA) = (u8)(*(u8 *)((u8 *)arg0 + 0xA) + 1);
     *(s16 *)((u8 *)arg0 + 0x10) = (s16)(0x3C / (s32)D_0024B1D0);
     *(s8 *)((u8 *)arg0 + 0xC9E) = 1;
 }
 
+/* Moves to the next phase and sets a one-second wait scaled by the frame rate. */
 void func_0067A7B0(void *arg0) {
     *(u8 *)((u8 *)arg0 + 0xA) = (u8)(*(u8 *)((u8 *)arg0 + 0xA) + 1);
     *(s16 *)((u8 *)arg0 + 0x10) = (s16)(0x3C / (s32)D_0024B1D0);
 }
 
+/* Moves to the next phase and sets a one-second wait scaled by the frame rate. */
 void func_0067B680(void *arg0) {
     *(u8 *)((u8 *)arg0 + 0xA) = (u8)(*(u8 *)((u8 *)arg0 + 0xA) + 1);
     *(s16 *)((u8 *)arg0 + 0x10) = (s16)(0x3C / (s32)D_0024B1D0);
 }
 
+/* Resets the actor's state for its next life: first byte cleared, control value 0x1F, flags set and a byte set. */
 void func_0067FEA0(void *arg0) {
     *(s8 *)((u8 *)arg0 + 1) = 0;
     *(s16 *)((u8 *)arg0 + 0x546) = 0x1F;
@@ -395,11 +423,13 @@ void func_0067FEA0(void *arg0) {
     *(s32 *)((u8 *)arg0 + 0xCB0) = (s32)(*(s32 *)((u8 *)arg0 + 0xCB0) | 8);
 }
 
+/* Puts the actor in action 1, substate 0x17. */
 void func_00684DD0(void *arg0) {
     *(s8 *)((u8 *)arg0 + 8) = 1;
     *(s8 *)((u8 *)arg0 + 9) = 0x17;
 }
 
+/* Sets four bytes of the actor to 0xFF. */
 void reset_actor_four_target_selection_bytes_to_ff_candidate_00688060(void *arg0) {
     *(u8 *)((u8 *)arg0 + 0xCE6) = 0xFF;
     *(u8 *)((u8 *)arg0 + 0xCE5) = 0xFF;
@@ -407,12 +437,14 @@ void reset_actor_four_target_selection_bytes_to_ff_candidate_00688060(void *arg0
     *(u8 *)((u8 *)arg0 + 0xCE7) = 0xFF;
 }
 
+/* Puts the actor in action 1, substate 0x25. */
 void func_006883F0(void *arg0) {
     *(s8 *)((u8 *)arg0 + 8) = 1;
     *(s8 *)((u8 *)arg0 + 9) = 0x25;
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
 }
 
+/* Clears two work tables and the five counters that go with them. */
 void func_00688840(void) {
     memset(D_00395720, 0, 0x400);
     memset(D_00395EA0, 0, 0x930);
@@ -423,6 +455,7 @@ void func_00688840(void) {
     D_0024B19C = 0;
 }
 
+/* Returns 1 for 0, or the bit mask for the given bit number. */
 s32 func_00697B70(s32 arg0) {
     s32 temp_v1;
 
@@ -433,6 +466,7 @@ s32 func_00697B70(s32 arg0) {
     return (1 << temp_v1) & 0xFFFF;
 }
 
+/* Puts the actor in action 1, substate 4 and copies its saved facing. */
 void func_0069C590(void *arg0) {
     *(s8 *)((u8 *)arg0 + 8) = 1;
     *(s8 *)((u8 *)arg0 + 9) = 4;
@@ -441,6 +475,7 @@ void func_0069C590(void *arg0) {
     *(s16 *)((u8 *)arg0 + 0x92) = (s16)*(s16 *)((u8 *)arg0 + 0xD78);
 }
 
+/* Tells whether the actor's two position vectors are equal. */
 s32 func_0069C5C0(void *arg0) {
     s32 var_v0;
 
@@ -457,6 +492,7 @@ s32 func_0069C5C0(void *arg0) {
     return var_v0 & 0xFF;
 }
 
+/* Resets the actor's state: first byte cleared, control value 0xF and a byte cleared. */
 void func_0069E1F0(void *arg0) {
     *(s8 *)((u8 *)arg0 + 1) = 0;
     *(s16 *)((u8 *)arg0 + 0x546) = 0xF;
@@ -464,6 +500,7 @@ void func_0069E1F0(void *arg0) {
     *(s8 *)((u8 *)arg0 + 0xC55) = 0;
 }
 
+/* Puts the actor in action 7, substate 0. */
 void func_0069E2E0(void *arg0) {
     *(s8 *)((u8 *)arg0 + 8) = 7;
     *(s8 *)((u8 *)arg0 + 9) = 0;
@@ -471,6 +508,7 @@ void func_0069E2E0(void *arg0) {
     *(s8 *)((u8 *)arg0 + 0xB) = 0;
 }
 
+/* Tells whether the actor's state byte is neither 0 nor 4. */
 s32 func_0069E4B0(void *arg0) {
     u8 temp_v0;
 
@@ -481,6 +519,7 @@ s32 func_0069E4B0(void *arg0) {
     return temp_v0 != 4;
 }
 
+/* Runs the handler for the NPC's current command state, then its common updates. */
 void func_006A07D0(void *arg0) {
     s8 temp_v0;
 
@@ -517,12 +556,14 @@ void func_006A07D0(void *arg0) {
     actor_command_post_update_original_noop(arg0);
 }
 
+/* In an online session, sends the actor's current action record. */
 void func_006A33C0(void *arg0) {
     if (is_session_submode_1_or_2() == 1) {
         conditionally_encode_actor_action_and_flush_changed_record_candidate(arg0, *(s8 *)((u8 *)arg0 + 0xC54));
     }
 }
 
+/* Puts the actor in action 5, substate 0. */
 void func_006A3800(void *arg0) {
     *(s8 *)((u8 *)arg0 + 8) = 5;
     *(s8 *)((u8 *)arg0 + 9) = 0;
@@ -530,6 +571,7 @@ void func_006A3800(void *arg0) {
     *(s8 *)((u8 *)arg0 + 0xB) = 0;
 }
 
+/* Puts the actor in action 1, substate 0x12, saves its start state and publishes the change. */
 void func_006A3EF0(void *arg0) {
     *(s8 *)((u8 *)arg0 + 8) = 1;
     *(s8 *)((u8 *)arg0 + 9) = 0x12;
@@ -539,6 +581,7 @@ void func_006A3EF0(void *arg0) {
     serialize_actor_state_message_candidate(arg0, 3);
 }
 
+/* Puts the actor in action 3, substate 0x13, saves its start state and publishes the change. */
 void func_006A3F40(void *arg0) {
     *(s8 *)((u8 *)arg0 + 8) = 3;
     *(s8 *)((u8 *)arg0 + 9) = 0x13;
@@ -548,6 +591,7 @@ void func_006A3F40(void *arg0) {
     serialize_actor_state_message_candidate(arg0, 3);
 }
 
+/* Runs the handler for the NPC's current command state, then its common updates. */
 void func_006A44C0(void *arg0) {
     s8 temp_v0;
 
@@ -584,6 +628,7 @@ void func_006A44C0(void *arg0) {
     actor_command_post_update_original_noop(arg0);
 }
 
+/* Runs the handler for the NPC's current command state, then its common updates. */
 void func_006A4A10(void *arg0) {
     s8 temp_v0;
 
@@ -620,6 +665,7 @@ void func_006A4A10(void *arg0) {
     actor_command_post_update_original_noop(arg0);
 }
 
+/* Runs the handler for the NPC's current command state, then its common updates. */
 void func_006A54C0(void *arg0) {
     s8 temp_v0;
 
@@ -656,6 +702,7 @@ void func_006A54C0(void *arg0) {
     actor_command_post_update_original_noop(arg0);
 }
 
+/* Resets the actor's state for its next life: first byte cleared, control value 0x1F, flags set and a byte set. */
 void func_006A9820(void *arg0) {
     *(s8 *)((u8 *)arg0 + 1) = 0;
     *(s16 *)((u8 *)arg0 + 0x546) = 0x1F;
@@ -665,6 +712,8 @@ void func_006A9820(void *arg0) {
     *(s32 *)((u8 *)arg0 + 0xCB0) = (s32)(*(s32 *)((u8 *)arg0 + 0xCB0) | 8);
 }
 
+/* In action 1, substate 7, copies the actor's position to a saved position, then aligns the actor to its ground
+   normal and commits its matrix. */
 void func_006ABD90(u8 *arg0) {
     if ((*(u8 *)((u8 *)arg0 + 8) == 1) && (*(u8 *)((u8 *)arg0 + 9) == 7)) {
         *(f32 *)((u8 *)arg0 + 0x80) = (f32)*(f32 *)((u8 *)arg0 + 0x38);
@@ -675,6 +724,8 @@ void func_006ABD90(u8 *arg0) {
     consume_actor_6c_alignment_local_world_deltas_and_commit_matrix_candidate(arg0);
 }
 
+/* In action 1, substate 7, copies the actor's position to a saved position, then aligns the actor to its ground
+   normal and commits its matrix. */
 void func_006B1770(u8 *arg0) {
     if ((*(u8 *)((u8 *)arg0 + 8) == 1) && (*(u8 *)((u8 *)arg0 + 9) == 7)) {
         *(f32 *)((u8 *)arg0 + 0x80) = (f32)*(f32 *)((u8 *)arg0 + 0x38);
@@ -685,6 +736,7 @@ void func_006B1770(u8 *arg0) {
     consume_actor_6d_alignment_local_and_world_deltas_and_commit_matrix_candidate_0069FC90(arg0);
 }
 
+/* Puts the actor in action 1, substate 8. */
 void func_006B18B0(void *arg0) {
     *(s8 *)((u8 *)arg0 + 8) = 1;
     *(s8 *)((u8 *)arg0 + 9) = 8;
@@ -692,6 +744,7 @@ void func_006B18B0(void *arg0) {
     *(s8 *)((u8 *)arg0 + 0xB) = 0;
 }
 
+/* Puts the actor in action 1 and resets its state, with a target value copied from a table. */
 void func_006B2F00(void *arg0) {
     *(s8 *)((u8 *)arg0 + 8) = 1;
     *(s8 *)((u8 *)arg0 + 1) = 0;
@@ -700,13 +753,14 @@ void func_006B2F00(void *arg0) {
     *(s32 *)((u8 *)arg0 + 0x1D8) = (s32)*(s32 *)0x24970C;
 }
 
+/* Runs the handler for the NPC's current command state, then its common updates. */
 void func_006B43B0(void *arg0) {
     s8 temp_v0;
 
     temp_v0 = *(s8 *)((u8 *)arg0 + 0xFEB);
     switch (temp_v0) {
     case 0:
-        initialize_actor_6d6de0_command_fields_candidate();
+        initialize_actor_6d6de0_command_fields();
         break;
     case 1:
         func_006B4540();
@@ -736,18 +790,21 @@ void func_006B43B0(void *arg0) {
     actor_command_post_update_original_noop(arg0);
 }
 
+/* Sets the actor's first state byte to 1. */
 void func_006B4F30(void *arg0) {
     *(s8 *)((u8 *)arg0 + 1) = 1;
 }
 
+/* Sets the actor's first state byte to 1. */
 void func_006B4F40(void *arg0) {
     *(s8 *)((u8 *)arg0 + 1) = 1;
 }
 
+/* Copies a message string into a buffer (or empties the buffer when there is none) and returns the buffer. */
 s8 *func_006BB160(void) {
     s32 temp_v0;
 
-    temp_v0 = func_1C1B20();
+    temp_v0 = get_message_table_entry_text();
     if (temp_v0 == 0) {
         D_00766DE0[0] = 0;
     } else {
@@ -756,10 +813,12 @@ s8 *func_006BB160(void) {
     return D_00766DE0;
 }
 
+/* Copies the second message string into a buffer (or empties the buffer when there is none) and returns the
+   buffer. */
 s8 *func_006BB1B0(void) {
     s32 temp_v0;
 
-    temp_v0 = func_1C1B70();
+    temp_v0 = get_message_string_second();
     if (temp_v0 == 0) {
         D_00766CF0[0] = 0;
     } else {
@@ -768,37 +827,39 @@ s8 *func_006BB1B0(void) {
     return D_00766CF0;
 }
 
+/* Draws a two-line question with a yes and no choice, highlighting the current answer. */
 void func_006CA1C0(void) {
-    set_active_font_draw_order_word78_candidate(-2);
-    set_active_font_line_and_glyph_advance_size_candidate(0x14);
-    set_active_font_palette_index_word_candidate(0);
-    set_active_font_packed_rgba_candidate(0x80808080);
-    set_active_font_cursor_xy_candidate(0x96, 0xB8);
+    set_active_font_draw_order_word78(-2);
+    set_font_line_and_advance_size(0x14);
+    set_active_font_palette_index_word(0);
+    set_active_font_packed_rgba(0x80808080);
+    set_active_font_cursor_xy(0x96, 0xB8);
     func_1B5090(*func_1C1DA0());
-    set_active_font_cursor_xy_candidate(0x96, 0xCC);
+    set_active_font_cursor_xy(0x96, 0xCC);
     func_1B5090(*(s32 **)((u8 *)(func_1C1DA0()) + 4));
     if (D_00720BE1[0] == 0) {
-        set_active_font_packed_rgba_candidate(0x80000080);
-        func_1B5090(get_plain_yes_no_label_unchecked_candidate(0));
-        set_active_font_packed_rgba_candidate(0x80808080);
+        set_active_font_packed_rgba(0x80000080);
+        func_1B5090(get_plain_yes_no_label_unchecked(0));
+        set_active_font_packed_rgba(0x80808080);
         func_1B5090(D_0070DDB0);
-        func_1B5090(get_plain_yes_no_label_unchecked_candidate(1));
+        func_1B5090(get_plain_yes_no_label_unchecked(1));
         return;
     }
-    set_active_font_packed_rgba_candidate(0x80808080);
-    func_1B5090(get_plain_yes_no_label_unchecked_candidate(0));
+    set_active_font_packed_rgba(0x80808080);
+    func_1B5090(get_plain_yes_no_label_unchecked(0));
     func_1B5090(D_0070DDB0);
-    set_active_font_packed_rgba_candidate(0x80000080);
-    func_1B5090(get_plain_yes_no_label_unchecked_candidate(1));
+    set_active_font_packed_rgba(0x80000080);
+    func_1B5090(get_plain_yes_no_label_unchecked(1));
 }
 
+/* Runs the handler for the NPC's current command state, then its common updates. */
 void func_006CA520(void *arg0) {
     s8 temp_v0;
 
     temp_v0 = *(s8 *)((u8 *)arg0 + 0xFEB);
     switch (temp_v0) {
     case 0:
-        initialize_actor_6ed9c0_record_flags_and_command_one_candidate();
+        initialize_actor_6ed9c0_record_flags();
         break;
     case 1:
         func_006CA670();
@@ -828,6 +889,7 @@ void func_006CA520(void *arg0) {
     actor_command_post_update_original_noop(arg0);
 }
 
+/* Tells whether the actor's two position vectors are equal. */
 s32 func_006D08F0(void *arg0) {
     s32 var_v0;
 
@@ -844,6 +906,7 @@ s32 func_006D08F0(void *arg0) {
     return var_v0 & 0xFF;
 }
 
+/* Tells whether the actor's saved position equals its target position. */
 s32 func_006D0950(void *arg0) {
     s32 var_v0;
 
@@ -860,6 +923,7 @@ s32 func_006D0950(void *arg0) {
     return var_v0 & 0xFF;
 }
 
+/* Flags one of the first three player actors (when it is in use) and returns 0. */
 s32 func_006D9C00(u32 *arg0) {
     u32 temp_a0;
     void *temp_a1;
@@ -877,6 +941,7 @@ s32 func_006D9C00(u32 *arg0) {
     return 0;
 }
 
+/* Puts the actor in action 1, substate 0xE1, saves its start state and publishes the change. */
 void func_006DEF10(void *arg0) {
     *(s8 *)((u8 *)arg0 + 8) = 1;
     *(u8 *)((u8 *)arg0 + 9) = 0xE1;
@@ -886,6 +951,7 @@ void func_006DEF10(void *arg0) {
     serialize_actor_state_message_candidate(arg0, 3);
 }
 
+/* Copies a second byte of the actor's data into a send buffer, taking it from one pair of fields or the other. */
 void func_006E9A60(void *arg0) {
     u8 var_a0;
     u8 var_a1;
@@ -902,6 +968,7 @@ void func_006E9A60(void *arg0) {
     }
 }
 
+/* Creates an actor from a spawn record, stores its id and clears its slot's owner mark; returns the actor or NULL. */
 void *func_006EA2E0(void *arg0, s16 *arg1) {
     void *temp_v0;
 
@@ -915,12 +982,14 @@ void *func_006EA2E0(void *arg0, s16 *arg1) {
     return temp_v0;
 }
 
+/* Copies two actor values into the record and the shared work bytes. */
 void func_006EA340(void *arg0, void *arg1) {
     *(u8 *)((u8 *)arg1 + 0x21) = (u8)*(u8 *)((u8 *)arg0 + 0xBB6);
     D_0071A004[0] = *(D_00386310 + *(u8 *)((u8 *)arg0 + 0xBB0));
     D_0071A005[0] = *(u8 *)((u8 *)arg0 + 0xBB6);
 }
 
+/* Copies an owner byte for an actor from a record, counts it up (not past 0xFE) and stores its second byte. */
 s32 func_006EA380(void *arg0, void *arg1) {
     u8 *temp_a2;
     u8 *temp_a2_2;
@@ -936,6 +1005,7 @@ s32 func_006EA380(void *arg0, void *arg1) {
     return 0;
 }
 
+/* Creates an actor at the given position in action 2, substate 3 and flags it. */
 void func_006EAFE0(s32 arg0, s16 *arg1) {
     void *temp_v0;
 
@@ -951,6 +1021,7 @@ void func_006EAFE0(s32 arg0, s16 *arg1) {
     }
 }
 
+/* Creates an actor in action 1 from a spawn record and stores its extra values; returns it or NULL. */
 void *func_006EB400(s32 arg0, void *arg1) {
     void *temp_v0;
 
@@ -967,6 +1038,7 @@ void *func_006EB400(s32 arg0, void *arg1) {
     return temp_v0;
 }
 
+/* Creates an actor from a spawn record: position, facing, ids and data bytes; returns it or NULL. */
 void *func_006EB560(s32 arg0, void *arg1) {
     void *temp_v0;
 
@@ -993,18 +1065,21 @@ void *func_006EB560(s32 arg0, void *arg1) {
     return temp_v0;
 }
 
+/* Copies two actor values into the shared work bytes and the record. */
 void func_006ED570(void *arg0, void *arg1) {
     D_0071A004[0] = *(u8 *)((u8 *)arg0 + 6);
     D_0071A005[0] = *(u8 *)((u8 *)arg0 + 0xC48);
     *(u8 *)((u8 *)arg1 + 0x2A) = (u8)D_0071A005[0];
 }
 
+/* Copies two actor values into the shared work bytes and the record. */
 void func_006ED6E0(void *arg0, void *arg1) {
     D_0071A004[0] = *(u8 *)((u8 *)arg0 + 6);
     D_0071A005[0] = *(D_00760669 + (*(u8 *)((u8 *)arg0 + 0xBB0) * 0x60));
     *(u8 *)((u8 *)arg1 + 0x39) = (u8)D_0071A005[0];
 }
 
+/* Creates an actor in action 2, substate 0 with an unset id; returns it or NULL. */
 void *func_006ED810(void *arg0) {
     void *temp_v0;
 
@@ -1022,11 +1097,13 @@ void *func_006ED810(void *arg0) {
     return temp_v0;
 }
 
+/* Copies two actor values into the shared work bytes. */
 void func_006ED940(void *arg0) {
     D_0071A004[0] = *(u8 *)((u8 *)arg0 + 0xCB7);
     D_0071A005[0] = *(u8 *)((u8 *)arg0 + 0xCB6);
 }
 
+/* Creates an actor and stores two bytes of its spawn data; returns it or NULL. */
 void *func_006ED960(s32 arg0, void *arg1) {
     void *temp_v0;
 
@@ -1039,15 +1116,18 @@ void *func_006ED960(s32 arg0, void *arg1) {
     return temp_v0;
 }
 
+/* Copies one actor value into the shared work byte. */
 void func_006ED9B0(void *arg0) {
     D_0071A004[0] = *(D_00760670 + (*(u8 *)((u8 *)arg0 + 0xBB0) * 0x60));
 }
 
+/* Script command: stores a byte in a record. */
 s32 func_006ED9E0(void *arg0, u8 *arg1) {
     *(u8 *)((u8 *)arg0 + 0x40) = (u8)*arg1;
     return 0;
 }
 
+/* Creates an actor from a spawn record, sets its flag and copies its id and data bytes; returns it or NULL. */
 void *func_006EE520(void *arg0, void *arg1) {
     void *temp_v0;
 
@@ -1068,6 +1148,7 @@ void *func_006EE520(void *arg0, void *arg1) {
     return temp_v0;
 }
 
+/* Creates an actor in action 4 with an unset id; returns it or NULL. */
 void *func_006EEAE0(void *arg0, u8 *arg1) {
     void *temp_v0;
 
@@ -1088,6 +1169,7 @@ void *func_006EEAE0(void *arg0, u8 *arg1) {
     return temp_v0;
 }
 
+/* Creates an actor from a spawn record, sets its flag and copies its id and data bytes; returns it or NULL. */
 void *func_006EF0F0(void *arg0, void *arg1) {
     void *temp_v0;
 
@@ -1108,6 +1190,8 @@ void *func_006EF0F0(void *arg0, void *arg1) {
     return temp_v0;
 }
 
+/* Creates an actor in action 4 at a position and copies its id and data bytes from a spawn record; returns it or
+   NULL. */
 void *func_006EF240(void *arg0, void *arg1) {
     void *temp_v0;
 

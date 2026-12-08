@@ -10,6 +10,7 @@ extern u8 D_003967F4[];
 s32 lookup_resource_compatibility_type_and_extra_halfword_candidate(ItemSlot *it, s16 id, s16 *out);
 u8 select_actor_inventory_slot_by_type_and_positive_quantity_candidate(DrawObjFull *o, u8 mode, u16 id);
 
+/* Finds an inventory slot that can combine with the given item; returns it, or 0xFF when there is none. */
 u8 select_actor_inventory_slot_compatible_with_resource_candidate(DrawObjFull *o, u8 slot, s16 kind) {
     s32 mode;
     s16 extra;

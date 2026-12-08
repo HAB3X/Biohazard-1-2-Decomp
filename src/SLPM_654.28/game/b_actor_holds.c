@@ -54,7 +54,8 @@ typedef struct {
 
 void func_00679370(Thing *t, s32 motion, s8 mode);
 
-void hold_motion_33_until_scaled_target_distance_then_delay_state_four_three(Thing *t) {
+/* Plays motion 0x33 and waits for the target to be near, then counts down a wait and moves the actor to action 4. */
+void hold_motion_33(Thing *t) {
     HoldView *v = (HoldView *)t;
     f32 reach;
     u8 delay;
@@ -91,7 +92,8 @@ void hold_motion_33_until_scaled_target_distance_then_delay_state_four_three(Thi
     }
 }
 
-void hold_motion_32_until_scaled_target_distance_then_delay_state_four_one(Thing *t) {
+/* Plays motion 0x32 and waits for the target to be near, then counts down a wait and moves the actor to action 4. */
+void hold_motion_32_until_scaled_target(Thing *t) {
     HoldView *v = (HoldView *)t;
     f32 reach;
     u8 delay;
@@ -128,7 +130,8 @@ void hold_motion_32_until_scaled_target_distance_then_delay_state_four_one(Thing
     }
 }
 
-void advance_actor_6d_zero_health_two_motion_hold_candidate(Thing *t) {
+/* Plays the two collapse motions (0x12, then 0x14) of an actor whose health is gone. */
+void advance_actor_6d_zero_health_two_motion(Thing *t) {
     ZeroHealthView *v = (ZeroHealthView *)t;
 
     t->unk32 = 0xFF;
@@ -160,7 +163,8 @@ void advance_actor_6d_zero_health_two_motion_hold_candidate(Thing *t) {
     }
 }
 
-void advance_actor_6d_zero_health_descriptors_nineteen_twentyone_hold_candidate(Thing *t) {
+/* Plays the two collapse motions (0x13, then 0x15) of an actor whose health is gone. */
+void advance_actor_6d_zero_health_descriptors(Thing *t) {
     ZeroHealthView *v = (ZeroHealthView *)t;
 
     t->unk32 = 0xFF;
@@ -192,6 +196,8 @@ void advance_actor_6d_zero_health_descriptors_nineteen_twentyone_hold_candidate(
     }
 }
 
+/* Plays motion 0x33, waits for the actor's record to be active and then for its timer, then moves the actor to
+   action 1, substate 0x22. */
 void func_00673970(Thing *t) {
     PairView *v = (PairView *)t;
     s16 delay;
@@ -225,6 +231,8 @@ void func_00673970(Thing *t) {
     }
 }
 
+/* Plays motion 0x32, waits for the actor's record to be active and then for its timer, then moves the actor to
+   action 1, substate 0x23. */
 void func_00673AC0(Thing *t) {
     PairView *v = (PairView *)t;
     s16 delay;

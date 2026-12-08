@@ -69,7 +69,9 @@ typedef struct {
     u8 slot;
 } FourView;
 
-void tick_route_walk_goal_turn_timer_and_motion_reactions(Thing *t) {
+/* Turns the actor toward its route goal while it walks; routes it on when its wait ends and may start another
+   motion. */
+void tick_route_walk_goal_turn_timer(Thing *t) {
     WalkView *v = (WalkView *)t;
     s16 n;
     s32 r;
@@ -80,14 +82,14 @@ void tick_route_walk_goal_turn_timer_and_motion_reactions(Thing *t) {
         save_actor_prior_state_then_route_initial_authority_bank_candidate(t);
     } else {
         refresh_heading_selected_route_goal_on_initialize_or_arrival_candidate(t, 1, FIELD(t, s8, 0xB9D));
-        turn_actor_toward_world_position_with_bounded_step_candidate(t, (f32 *)((u8 *)t + 0xC44), FIELD(t, s16, 0xBDA));
-        if (FIELD(t, s32, 0xC94) & 0x800) {
+        turn_actor_toward_world_position_with_bounded_step_candidate(t, (f32 *)((u8 *)t + 0xC44), t->unkBDA);
+        if (t->unkC94 & 0x800) {
             v->step++;
-            FIELD(t, s16, 0xC) = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(FIELD(t, u8, 0xC86));
+            FIELD(t, s16, 0xC) = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(t->unkC86);
         } else {
-            if (FIELD(t, s8, 0xD45) == 1) {
+            if (t->unkD45 == 1) {
                 save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(t, 1, 2);
-            } else if (FIELD(t, s8, 0xD45) == -1) {
+            } else if (t->unkD45 == -1) {
                 save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(t, 1, 3);
             } else if (v->timer == v->mark) {
                 r = func_00679460(t, 1);
@@ -98,10 +100,11 @@ void tick_route_walk_goal_turn_timer_and_motion_reactions(Thing *t) {
             }
         }
     }
-    tick_actor_animation_tracks_candidate(t, D_006F4DC0[FIELD(t, u8, 0xBA1)].speed);
+    tick_actor_animation_tracks_candidate(t, D_006F4DC0[t->unkBA1].speed);
 }
 
-void route_actor_interaction_status_to_wait_bind_or_flag_phase_candidate(Thing *t) {
+/* Moves the actor to a waiting or result step by the state of its interaction slot. */
+void route_actor_interaction_status(Thing *t) {
     StatusView *v = (StatusView *)t;
 
     switch (classify_interaction_status_from_room_masks_and_scene_slot_state_candidate(D_0071A054[v->slot * 0x60])) {
@@ -126,15 +129,15 @@ void route_actor_interaction_status_to_wait_bind_or_flag_phase_candidate(Thing *
     }
 }
 
-void advance_actor_four_motion_a_completions_then_primary_four_substate_c_candidate(Thing *t) {
+void advance_actor_four_motion_completions(Thing *t) {
     FourView *v = (FourView *)t;
     s16 n;
 
     FIELD(t, s16, 0x54A) = 5;
     FIELD(t, s8, 0xBA5) = 1;
-    FIELD(t, u8, 0x32) = 0xFF;
-    FIELD(t, s32, 0xC94) |= 0x201;
-    FIELD(t, s32, 0xC94) |= 8;
+    t->unk32 = 0xFF;
+    t->unkC94 |= 0x201;
+    t->unkC94 |= 8;
     switch (v->step) {
     case 0:
         v->step++;

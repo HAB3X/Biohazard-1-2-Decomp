@@ -47,13 +47,15 @@ extern DrawObjFull *D_0023BDE8;     /* 0xC0-byte objects in use */
 s8 func_005902F0(f32 *pos, s8 range);
 void func_00343E10(s8 *held, AnimEntry *anim, void *obj);
 u32 ItemObj_GetTypeFlags(void *o, u32 mask);   /* roomitems.c (an ItemObj) */
-void enqueue_callback_work_by_camera_distance_candidate(void (*fn)(void *), void *a, void *b);
+void enqueue_callback_work_by_camera_distance(void (*fn)(void *), void *a, void *b);
 void render_queued_resource_instance_with_position_state_candidate(void *e);
 void flSetRenderState(s32 cmd, u32 arg);
-void publish_base_lighting_block_with_shared_rgb_offset_saturation_candidate(void);
-void render_or_enqueue_active_resource_instances_with_owner_state_candidate(void);
+void publish_base_lighting_block(void);
+void render_or_enqueue_active_resource(void);
 
-void draw_visible_auxiliary_actor_callbacks_and_optional_scene_attachment(void) {
+/* Draws each visible auxiliary actor that is within range, with its held object, and marks the others as not
+   drawn. */
+void draw_visible_auxiliary_actor_callbacks(void) {
     DrawObjFull *o;
     s8 *held;
 
@@ -75,7 +77,8 @@ void draw_visible_auxiliary_actor_callbacks_and_optional_scene_attachment(void) 
 
 /* Drawing the things (0xD90-byte objects: doors, items in the room...). */
 
-void walk_actor_list_tail_to_head_and_gate_render_callbacks_candidate(void) {
+/* Draws each visible actor of the list that is within range and marks the others as not drawn. */
+void walk_actor_list_tail_to_head(void) {
     DrawObjFull *o;
     ThingDef *defs;
 
@@ -93,8 +96,8 @@ void walk_actor_list_tail_to_head_and_gate_render_callbacks_candidate(void) {
 
 /* Drawing the effects (0x250-byte objects). Some are lit by a white copy of the first light. */
 
-#ifdef NON_MATCHING /* first draft; 61 instructions differ (original: 130) */
-void render_or_enqueue_active_resource_instances_with_owner_state_candidate(void) {
+#ifdef NON_MATCHING /* not matching: 61 instructions differ (original: 130) */
+void render_or_enqueue_active_resource(void) {
     Light l;
     Effect *e;
     u16 p;
@@ -115,7 +118,7 @@ void render_or_enqueue_active_resource_instances_with_owner_state_candidate(void
             continue;
         }
         if (ItemObj_GetTypeFlags(e, 0x04000000) != 0) {
-            enqueue_callback_work_by_camera_distance_candidate(render_queued_resource_instance_with_position_state_candidate, e, e->unk200);
+            enqueue_callback_work_by_camera_distance(render_queued_resource_instance_with_position_state_candidate, e, e->unk200);
         } else if (e->flags & 0x20000) {
             p = D_003967D0[e->owner].player - 1;
             if (p < 4) {
@@ -135,14 +138,15 @@ void render_or_enqueue_active_resource_instances_with_owner_state_candidate(void
             }
             e->draw(e);
             if (e->flags & 0x1000) {
-                publish_base_lighting_block_with_shared_rgb_offset_saturation_candidate();
+                publish_base_lighting_block();
             }
         }
     }
-    publish_base_lighting_block_with_shared_rgb_offset_saturation_candidate();
+    publish_base_lighting_block();
 }
 #endif
 
+/* Draws each active, visible object of the list. */
 void func_00552030(void) {
     DrawObjFull *o;
 
@@ -153,6 +157,7 @@ void func_00552030(void) {
     }
 }
 
+/* Runs the draw callback of each active, visible object of the secondary list. */
 void run_enabled_secondary_task_callbacks(void) {
     DrawObjFull *o;
 

@@ -5,9 +5,9 @@
 #include "object.h"
 #include "talkcond.h"
 s32 pack_actor_health_d14_and_ba0_status_with_thresholds_three_hundred_seven_hundred_candidate(DrawObjFull *p);
-s32 pack_actor_health_d14_and_ba0_status_with_thresholds_four_hundred_six_hundred_candidate_005C8AB0(DrawObjFull *p);
-s32 pack_actor_health_d14_and_ba0_status_with_thresholds_two_hundred_eight_hundred_candidate_005C8B70(DrawObjFull *p);
-s32 pack_actor_health_d14_and_ba0_status_with_thresholds_four_hundred_eight_hundred_candidate_005C8C30(DrawObjFull *p);
+s32 pack_actor_health_d14_and_hundred(DrawObjFull *p);
+s32 pack_actor_health_d14_hundred(DrawObjFull *p);
+s32 pack_actor_health_hundred(DrawObjFull *p);
 
 s32 func_005CCFD0(TalkCond *c, DrawObjFull *p);
 s32 func_005CD0C0(TalkCond *c, DrawObjFull *p);

@@ -53,7 +53,7 @@ extern u8 D_00322590[];
 extern void *D_00322598[];
 extern s32 D_0023BC98;
 s32 usbKbConnectChk();
-s32 sceUsbKbRead(s32 no, void *data);     /* func_001D7E00, usbkbdm_Init, ... */
+s32 sceUsbKbRead(s32 no, void *data);     /* UsbKb_StepNext, usbkbdm_Init, ... */
 
 /* Start the library: done (0) if it can't or no keyboard can connect. */
 // src: MH1 0x0023D3C0
@@ -122,6 +122,7 @@ s32 usbkbdm_setting(s8 *step) {
     return 1;
 }
 
+/* Sets the USB keyboard's LED mode and moves to the next step once it takes effect. */
 // src: MH1 0x0023D5D0
 s32 usbkbdm_setLEDMD(s8 *step) {
     s32 r;
@@ -137,8 +138,7 @@ s32 usbkbdm_setLEDMD(s8 *step) {
 }
 
 /* Ready. */
-/* likely: UsbKb_StepDone (medium; same code and place in the step table as MH2 usb_kbd.c) */
-s32 func_001D8080(s8 *step) {
+s32 UsbKb_StepDone(s8 *step) {
     *step = 0;
     gUsbKbReady = 1;
     D_0023BC94 = 1;
@@ -148,7 +148,7 @@ s32 func_001D8080(s8 *step) {
 /* Reads the keyboard once it's set up (running the set-up step until then): returns its keys as
    {modifiers, LEDs, 7 key codes}, or 0.
    @bug: the seventh key code lands on the low byte of the pointer D_00322598. */
-u8 *func_001D80A0(void) {
+u8 *read_usb_keyboard(void) {
     s32 result;
     s32 i;
 
@@ -180,13 +180,14 @@ u8 *func_001D80A0(void) {
     return D_00322590;
 }
 
+/* Runs the current step of the USB keyboard start-up. */
 // src: MH1 0x0023D370
 s32 usbkbdm_init(void) {
     return jtbl_00219060[localTaskNum](&localTaskNum);
 }
 
-/* likely: UsbKb_StepNext (medium; MH2 usb_kbd.c; automodellista usbkbdm_irxLoad matches the same tiny code) */
-s32 func_001D7E00(s8 *step) {
+/* Moves the keyboard start-up to its next step. */
+s32 UsbKb_StepNext(s8 *step) {
     (*step)++;
     return 1;
 }

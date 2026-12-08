@@ -19,7 +19,8 @@ void save_previous_actor_state_enter_requested_state_and_initialize_parameters_c
 void configure_all_animation_tracks_from_category_motion_descriptor_candidate(Thing *t, s16 motion, f32 start, f32 blend);
 void activate_actor_animation_track_banks(Thing *t);
 
-void choose_actor_random_incline_initial_state_without_surface_probe_candidate(Thing *t) {
+/* Picks the actor's first mode at random (or by its slope), puts it in action 1 and publishes the change. */
+void choose_actor_random_incline_initial(Thing *t) {
     InclineView *v = (InclineView *)t;
     s8 slope;
 
@@ -41,7 +42,9 @@ void choose_actor_random_incline_initial_state_without_surface_probe_candidate(T
     publish_actor_category_dependent_c36_event_selector_candidate(t, 0);
 }
 
-void choose_actor_probe_or_random_incline_initial_state_candidate(Thing *t) {
+/* Sends the actor to action 1, substate 0x12 when a probe ahead of it hits something, otherwise picks a random
+   mode by its slope. */
+void choose_actor_probe(Thing *t) {
     InclineView *v = (InclineView *)t;
     f32 hit[3];
     f32 normal[3];
@@ -73,7 +76,9 @@ void choose_actor_probe_or_random_incline_initial_state_candidate(Thing *t) {
     publish_actor_category_dependent_c36_event_selector_candidate(t, 0);
 }
 
-void choose_actor_probe_or_random_incline_state_with_substate_a_default_candidate(Thing *t) {
+/* Sends the actor to action 1, substate 0x12 when a probe ahead of it hits something, otherwise picks a random
+   mode by its slope. */
+void choose_actor_probe_or_random_incline(Thing *t) {
     InclineView *v = (InclineView *)t;
     f32 hit[3];
     f32 normal[3];
@@ -105,7 +110,8 @@ void choose_actor_probe_or_random_incline_state_with_substate_a_default_candidat
     publish_actor_category_dependent_c36_event_selector_candidate(t, 0);
 }
 
-void select_actor_6d_base_motion_for_primary_four_response_candidate(Thing *t) {
+/* Starts motion 0x15 or 0x14 on all tracks in action 4, by substate, or the base motion otherwise. */
+void select_actor_6d_base_motion(Thing *t) {
     if (t->act[0] == 4) {
         if (t->act[1] == 2) {
             configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, 0x15, 0.0f, 0.0f);

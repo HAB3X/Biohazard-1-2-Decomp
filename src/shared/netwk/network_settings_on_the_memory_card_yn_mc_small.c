@@ -3,33 +3,33 @@
 #include "mh1/types.h"
 #include "mh1/lbnet_proto.h"
 
-int request_bank_zero_sound_event_two_candidate();
-int request_bank_zero_sound_event_zero_candidate();
-int request_bank_zero_sound_event_three_candidate();
-int request_bank_zero_sound_event_one_candidate();
+int request_bank_zero_sound_event_two();
+int request_bank_zero_sound_event_zero();
+int request_bank_zero_sound_event_three();
+int request_bank_zero_sound_event_one();
 
 void request_net_menu_sound_2a(void) {
-    request_bank_zero_sound_event_two_candidate();
+    request_bank_zero_sound_event_two();
 }
 
 void request_net_menu_sound_2b(void) {
-    request_bank_zero_sound_event_two_candidate();
+    request_bank_zero_sound_event_two();
 }
 
 void request_net_menu_sound_0a(void) {
-    request_bank_zero_sound_event_zero_candidate();
+    request_bank_zero_sound_event_zero();
 }
 
 void request_network_menu_sound_event_three(void) {
-    request_bank_zero_sound_event_three_candidate();
+    request_bank_zero_sound_event_three();
 }
 
 void request_network_menu_sound_event_one(void) {
-    request_bank_zero_sound_event_one_candidate();
+    request_bank_zero_sound_event_one();
 }
 
 void eft26_e(void) {
-    request_bank_zero_sound_event_zero_candidate();
+    request_bank_zero_sound_event_zero();
 }
 
 void skip_net_frontend_audio_init(void) {

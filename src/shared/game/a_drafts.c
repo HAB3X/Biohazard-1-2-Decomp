@@ -18,22 +18,23 @@ void flmatInit(f32 *m);
 void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
 void flvecApplyMat33(f32 *out, f32 *in, f32 *m);
 void EvFlag_PutAsOurs(s32 id, s32 on);
-void initialize_auxiliary_descriptor_route_request_timers_or_scenario_operation(u8 *o);
-void initialize_compact_resource_record_route_request_timers_or_scenario_operation(u8 *o);
+void initialize_auxiliary_descriptor_route(u8 *o);
+void initialize_compact_resource_record_route(u8 *o);
 void *memcpy(void *dst, const void *src, u32 n);
 void ItemSlot_SetItem(ItemSlot *e, s16 id);
 void ItemSlot_UseUp(u8 slot);
 s32 is_idle(void);
 s32 Char_CheckZonesAndIdle(DrawObjFull *o);
 s32 apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(void *o);
-s32 count_active_type3200_instances_with_active_resource_records_candidate(void);
+s32 count_active_type3200_instances(void);
 
 /* Reads a value through a call so the original's load order comes out (see the match notes). */
 static inline s32 S32Val(s32 v) { return v; }
 
 
 #ifdef NON_MATCHING   /* one instruction short: the original keeps the linked record test in the delay slot */
-void restore_packet_response_serial_and_clear_primary_related_contact_identity_pairs_candidate(u8 *p) {
+/* Copies the response serial of a packet into the actor (and its linked partner) and clears four related bytes. */
+void restore_packet_response_serial(u8 *p) {
     u8 *a = *(u8 **)(p + 8);
     u8 *b = NULL;
     u8 *linked = *(u8 **)(a + 0x28);
@@ -57,13 +58,14 @@ void restore_packet_response_serial_and_clear_primary_related_contact_identity_p
 }
 #endif
 
-void initialize_scene_record_request_by_target_bank_kind_one_or_two(DrawObjFull *o) {
+/* Runs the setup for a scene record by its type. */
+void initialize_scene_record_request(DrawObjFull *o) {
     switch (FIELD(o, u8, 1)) {
     case 1:
-        initialize_auxiliary_descriptor_route_request_timers_or_scenario_operation((u8 *)o);
+        initialize_auxiliary_descriptor_route((u8 *)o);
         break;
     case 2:
-        initialize_compact_resource_record_route_request_timers_or_scenario_operation((u8 *)o);
+        initialize_compact_resource_record_route((u8 *)o);
         break;
     case 0:
         break;
@@ -71,7 +73,8 @@ void initialize_scene_record_request_by_target_bank_kind_one_or_two(DrawObjFull 
 }
 
 #ifdef NON_MATCHING   /* one instruction short: the original keeps one more size term in a register */
-void copy_packed_three_span_scene_parameter_data_and_rebase_views_candidate(s32 *src, s32 *view, u8 *buf) {
+/* Copies a packed block of three spans into a buffer and points a view at the three spans. */
+void copy_packed_three_span_scene_parameter(s32 *src, s32 *view, u8 *buf) {
     s32 a = src[0];
     s32 b = src[1];
     s32 c = src[2];
@@ -83,6 +86,8 @@ void copy_packed_three_span_scene_parameter_data_and_rebase_views_candidate(s32 
 }
 #endif
 
+/* Counts a record's timer up and, once it passes its limit in seconds, sets the class's event flag and deactivates
+   the record. */
 s32 advance_record_work_timer_then_latch_class_selected_flag_and_clear_active_byte(u8 *owner, u8 *work) {
     (*(s16 *)(work + 0x14))++;
     if (*(s16 *)(work + 0x14) > work[8] * 30) {
@@ -92,7 +97,9 @@ s32 advance_record_work_timer_then_latch_class_selected_flag_and_clear_active_by
     return 0;
 }
 
-s32 consume_type19a_quantity_to_replace_target_content_candidate(ItemSlot *it, ItemSlot *target, s16 id) {
+/* Uses up one of a type 0x19A item, turning the target slot into the item given; returns 0, 1, or 2 when it was
+   used up. */
+s32 consume_type19a_quantity(ItemSlot *it, ItemSlot *target, s16 id) {
     s32 r = 0;
 
     if (it->unk6 != 0x19A) {
@@ -110,7 +117,8 @@ s32 consume_type19a_quantity_to_replace_target_content_candidate(ItemSlot *it, I
     return r;
 }
 
-s32 reject_room_1b_or_nonvariant_two_room20_in_mode_zero_candidate(u8 variant, u16 room) {
+/* Returns 1 for rooms 0x1B, and 0x20 for variants other than 2, when the game is idle. */
+s32 reject_room_1b_or_nonvariant_two_room20(u8 variant, u16 room) {
     if (!is_idle()) {
         return 0;
     }
@@ -126,7 +134,8 @@ s32 reject_room_1b_or_nonvariant_two_room20_in_mode_zero_candidate(u8 variant, u
 }
 
 #ifdef NON_MATCHING   /* a pct < 2 test: the original branches over a jump that carries the flag-word load in its delay slot */
-s32 pack_actor_health_d14_and_ba0_status_with_thresholds_four_hundred_six_hundred_candidate_005C8AB0(DrawObjFull *o) {
+/* Packs the actor's health band and a few flags into one code. */
+s32 pack_actor_health_d14_and_hundred(DrawObjFull *o) {
     s32 code;
     s32 pct;
 
@@ -157,7 +166,8 @@ s32 pack_actor_health_d14_and_ba0_status_with_thresholds_four_hundred_six_hundre
 #endif
 
 #ifdef NON_MATCHING   /* same pct < 2 branch layout as 005C8AB0 */
-s32 pack_actor_health_d14_and_ba0_status_with_thresholds_two_hundred_eight_hundred_candidate_005C8B70(DrawObjFull *o) {
+/* Packs the actor's health band and a few flags into one code (second variant). */
+s32 pack_actor_health_d14_hundred(DrawObjFull *o) {
     s32 code;
     s32 pct;
 
@@ -188,7 +198,8 @@ s32 pack_actor_health_d14_and_ba0_status_with_thresholds_two_hundred_eight_hundr
 #endif
 
 #ifdef NON_MATCHING   /* same pct < 2 branch layout as 005C8AB0 */
-s32 pack_actor_health_d14_and_ba0_status_with_thresholds_four_hundred_eight_hundred_candidate_005C8C30(DrawObjFull *o) {
+/* Packs the actor's health band and a few flags into one code (third variant). */
+s32 pack_actor_health_hundred(DrawObjFull *o) {
     s32 code;
     s32 pct;
 
@@ -243,7 +254,9 @@ typedef struct {
     u8 flag;            /* 0x45 */
 } GridProxy;
 
-void collision_proxy_publish_grid_object_interaction_mode_one_candidate(GridProxy *p) {
+/* Passes a grid proxy's mode and flag on to its owner, unless the room's counter is full or the owner already has
+   that mode. */
+void collision_proxy_publish_grid_object(GridProxy *p) {
     GridOwner *owner = p->owner;
 
     if ((s8)test_room_grid_object_counter_below_capacity_and_not_transitioning_candidate(p->mode)) {
@@ -268,7 +281,8 @@ extern u8 D_0023BF7C;
 extern DrawObjFull *D_0023BE04;
 
 #ifdef NON_MATCHING   /* the division's operand registers (v0/v1 swapped) and the order of the masks */
-s16 draw_signed_byte_row_value_divide_clock_factor_and_replace_zero_candidate(u8 row) {
+/* Returns a random entry of a row of a table divided by the frame rate factor, at least 1. */
+s16 draw_signed_byte_row_value_divide_clock(u8 row) {
     s16 v = D_006F7700[row][func_001ADEF0(1) & 7] / D_0023BF7C;
 
     if (v == 0) {
@@ -283,7 +297,7 @@ s32 func_005C7210(TalkCond *c) {
     DrawObjFull *p;
 
     for (p = D_0023BE04; p != NULL; p = p->next) {
-        if (FIELD(p, s8, 0) != 0 && p->unkBB4 == c->arg) {
+        if (p->active != 0 && p->unkBB4 == c->arg) {
             if (Char_IsOutOfGame(p, 0)) {
                 return c->not == 1;
             }
@@ -315,6 +329,8 @@ s32 test_related_actor_flag_admission_then_apply_request_8000_value_hundred(Thin
 }
 
 
+/* Tells whether the actor may break off its action: when idle in a zone, or when a control in mask 0x440 is
+   pressed and its policy allows it. */
 s32 allow_narrow_action_interrupt_only_when_ce2_bit80_and_control_mask440(u8 *o) {
     if (o[2] == 0 && Char_CheckZonesAndIdle((DrawObjFull *)o) != 0) {
         return 1;
@@ -331,6 +347,7 @@ s32 allow_narrow_action_interrupt_only_when_ce2_bit80_and_control_mask440(u8 *o)
 }
 
 #ifdef NON_MATCHING   /* the difference and its absolute value swap v0/a0 (15 words differ) */
+/* Returns the turn step from one angle toward another: one unit when close, the limit when far, 0 when equal. */
 s16 choose_unit_turn_step_inside_signed_limit_or_limit_step_outside_candidate(s16 from, s16 to, s16 limit) {
     s16 d = to - from;
     s16 ad;

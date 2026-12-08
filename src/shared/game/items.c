@@ -9,13 +9,13 @@
 extern ItemInfo D_00717580;     /* (for no type) */
 extern u8 *D_0023BDB8;
 
-s32 transform_resource_to_template_half_a_when_flag80000_candidate(DrawObjFull *o, u8 slot);
+s32 transform_resource_to_template_half(DrawObjFull *o, u8 slot);
 void route_resource_operation_state_message_candidate(u8 slot, s32 player, s32 value);
 void rebind_resource_instance_content_and_indexed_blocks_candidate(void *obj, u16 id);
 s16 ItemSlot_GetFullCount(u8 i);
 s32 is_session_submode_1_or_2(void);
 void func_001AF000(s32 cmd, u8 *data, s32 a, s32 size);
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+s32 is_locally_controlled_actor(DrawObjFull *o);
 s32 remove_actor_inventory_reference_and_detach_selected_instances_candidate(DrawObjFull *o, u8 slot);
 void Char_TidyItems(DrawObjFull *p);
 
@@ -80,7 +80,7 @@ ItemInfo *ItemSlot_GetInfo(u8 i) {
 }
 
 /* (Room 0x29) the timed items (id 0x3717) o has on it count down (0xC84; 0xC88 too for
-   character 6); one at 0 that transform_resource_to_template_half_a_when_flag80000_candidate takes goes through route_resource_operation_state_message_candidate. 1 when one did. */
+   character 6); one at 0 that transform_resource_to_template_half takes goes through route_resource_operation_state_message_candidate. 1 when one did. */
 #ifdef VERSION_F2
 s32 tick_room29_type3717_inventory_quantities_and_transform_at_zero_candidate(void) {
 #else
@@ -109,7 +109,7 @@ s32 tick_room29_type3717_inventory_quantities_and_transform_at_zero_candidate(Dr
                 }
                 if (it->unk24 == 0) {
                     s = *p;
-                    if ((s8)transform_resource_to_template_half_a_when_flag80000_candidate(o, s)) {
+                    if ((s8)transform_resource_to_template_half(o, s)) {
                         route_resource_operation_state_message_candidate(s, o->kind, 5);
                         r = 1;
                     }
@@ -128,7 +128,7 @@ s32 tick_room29_type3717_inventory_quantities_and_transform_at_zero_candidate(Dr
                     }
                     if (it->unk24 == 0) {
                         s = *p;
-                        if ((s8)transform_resource_to_template_half_a_when_flag80000_candidate(o, s)) {
+                        if ((s8)transform_resource_to_template_half(o, s)) {
                             route_resource_operation_state_message_candidate(s, o->kind, 5);
                             r = 1;
                         }
@@ -242,10 +242,10 @@ test:
 
 /* After combining (kind, giving item arg), the file notes it unlocks for o's character
    (func_0034B7D0): character 3's (kinds 15/16) and 4's (17-19), anyone's 0x19. */
-void record_local_actor_resource_recipe_events_candidate(s16 kind, s16 arg, s16 x, DrawObjFull *o) {
+void record_local_actor_resource_recipe(s16 kind, s16 arg, s16 x, DrawObjFull *o) {
     u8 c;
 
-    if (is_locally_controlled_actor_candidate(o) == 0) {
+    if (is_locally_controlled_actor(o) == 0) {
         return;
     }
     c = o->unkB98;
@@ -300,7 +300,7 @@ void record_local_actor_resource_recipe_events_candidate(s16 kind, s16 arg, s16 
 #endif
 
 /* Sets (on 0) or clears the top flag of item slot i's room object. */
-void set_resource_instance_high_flag_from_signed_byte_switch_candidate(u8 i, s8 on) {
+void set_resource_instance_high_flag(u8 i, s8 on) {
     ItemSlot *e = &D_003967D0[i];
     ItemObj *o;
 
@@ -351,7 +351,7 @@ void ItemSlot_UseOne(DrawObjFull *o, s32 slot) {
 }
 
 /* The byte at 0xA of item slot i's type when the type has flag 0x10; -1 otherwise. */
-s8 get_resource_template_signed_byte_a_when_flag10_candidate(u8 i) {
+s8 get_resource_template_signed_byte(u8 i) {
     ItemSlot *e = &D_003967D0[i];
 
     if (e->active == 0) {

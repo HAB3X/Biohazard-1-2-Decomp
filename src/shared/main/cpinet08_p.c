@@ -78,6 +78,7 @@ int CpInetTcpInitialize(int kind, int prov) {
     return r;
 }
 
+/* Starts the PPP module and sets its initialised flag. */
 // src: MH1 (mh1-xbox cpinet03.c)
 s16 CpInetPppInitialize(void) {
     s16 r = Ave_PppInit();
@@ -86,6 +87,7 @@ s16 CpInetPppInitialize(void) {
     return r;
 }
 
+/* Reads a TCP socket's two options into buf; returns the first error. */
 // src: MH1 (mh1-xbox cpinet09.c)
 int CpInetTcpGetOption(int sock, int buf) {
     int r;
@@ -99,6 +101,7 @@ int CpInetTcpGetOption(int sock, int buf) {
     return common_error((s16)Ave_GetOpt(sock, 0x2001, 4, buf + 4));
 }
 
+/* Sets a TCP socket's options from buf; returns the first error. */
 // src: MH1 (mh1-xbox cpinet09.c)
 int CpInetTcpSetOption(int sock, int buf) {
     int r;
@@ -166,6 +169,7 @@ int CpInetTcpGetStatus(int sock, s16 *st) {
    layouts are MH1's guesses from use. */
 // src: MH1 (mh1-xbox cpinet26.c)
 
+/* Reads the PPP connection's status into the output record. */
 int CpInetPppGetStatus(PPPOUT *o) {
     PPPSTX st;
     int r;

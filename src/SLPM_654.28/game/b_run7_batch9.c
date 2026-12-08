@@ -9,7 +9,9 @@ void save_previous_actor_state_enter_requested_state_and_initialize_parameters_c
 extern void (*D_006E5580[])(Thing *t);
 extern void (*D_006E54F0[])(Thing *t);
 
-void dispatch_roster_paired_bank_with_partner_b0_gate_and_control_override(Thing *t) {
+/* Runs the handler for the actor's current phase, or saves its state and enters a new one when its partner has
+   left the paired state. */
+void dispatch_roster_paired_bank(Thing *t) {
     Thing *p;
     u8 step;
 
@@ -25,7 +27,9 @@ void dispatch_roster_paired_bank_with_partner_b0_gate_and_control_override(Thing
     }
     D_006E5580[t->act[2]](t);
 }
-void dispatch_third_paired_bank_and_route_state_one_1c_on_partner_admission_loss(Thing *t) {
+/* Runs the handler for the actor's current phase, or saves its state and enters a new one when its partner has
+   left the paired state. */
+void dispatch_third_paired_bank(Thing *t) {
     Thing *p;
     u8 step;
 

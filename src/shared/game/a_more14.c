@@ -171,14 +171,14 @@ void update_cooperation_request_fields_and_optional_notify_candidate(DrawObjFull
 
 extern u8 D_003967D6[][0x3C];
 void func_34B330(u16 id);
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+s32 is_locally_controlled_actor(DrawObjFull *o);
 void remove_actor_inventory_reference_and_detach_selected_instances_candidate(DrawObjFull *o, u8 slot);
 void Char_TidyItems(DrawObjFull *o);
 void ItemSlot_UseUp(u8 i);
 
 void remove_compact_and_destroy_actor_resource_candidate(DrawObjFull *o, u16 slot) {
     if (o != NULL) {
-        if (is_locally_controlled_actor_candidate(o) == 1) {
+        if (is_locally_controlled_actor(o) == 1) {
             func_34B330(*(u16 *)D_003967D6[slot]);
         }
         remove_actor_inventory_reference_and_detach_selected_instances_candidate(o, slot);

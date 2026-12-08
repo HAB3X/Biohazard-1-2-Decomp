@@ -26,7 +26,7 @@ void activate_actor_animation_track_banks(Thing *t);
 void clear_actor_c2b_and_publish_position_dependent_action_record_candidate(Thing *t, s32 a);
 void save_actor_prior_state_then_route_initial_authority_bank_candidate(Thing *t);
 
-void choose_initial_motion_then_wait_roster_trigger_and_duration_before_authority_reset(Thing *t) {
+void choose_initial_motion(Thing *t) {
     StartView *v = (StartView *)t;
     s16 delay;
 

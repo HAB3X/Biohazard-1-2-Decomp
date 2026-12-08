@@ -35,6 +35,7 @@ typedef struct {
 } RoomExtraSlot;
 extern RoomExtraSlot D_00395720[16];
 
+/* Returns the room object with the given id, or NULL. */
 RoomExtraSlot *RoomObj_FindById(s8 id) {
     RoomExtraSlot *s;
     s32 i;

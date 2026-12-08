@@ -138,15 +138,15 @@ extern char D_0083B080[];
 extern char D_0083B090[];
 extern char D_0083B0A8[];
 
-s32 return_disabled_resident_feature_query_zero_candidate(s32 slot);
-void format_and_draw_white_debug_text_at_grid_cursor(s32 x, s32 line, const char *fmt, ...);
-void format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(s32 x, s32 line, s32 color, const char *fmt, ...);
-u32 read_shared_vblank_counter_without_advancing_game_state(void);
+s32 disabled_feature_query_zero(s32 slot);
+void draw_debug_text_at_cursor(s32 x, s32 line, const char *fmt, ...);
+void draw_debug_text_colored(s32 x, s32 line, s32 color, const char *fmt, ...);
+u32 read_vblank_counter(void);
 s32 activate_single_local_peer_zero(void);
 void drain_nine_single_local_channels(s32 which);
 void emit_single_room_owner_deltas(void);
-void decrement_remote_claim_timers_and_release_when_zero(void);
-void service_disconnected_timed_claim_owners_and_route_invalidations(void);
+void decrement_remote_claim_timers(void);
+void service_disconnected_timed_claim_owners(void);
 
 /* Once a frame while offline. */
 void func_00820200(void) {
@@ -156,17 +156,17 @@ void func_00820200(void) {
         return;
     }
     w = &D_0084E040;
-    if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
-        format_and_draw_white_debug_text_at_grid_cursor(0x1E, 1, D_0083B080, D_0084E040.unk58, D_0084E040.unk5C);
+    if (disabled_feature_query_zero(0) != 0 && disabled_feature_query_zero(0x68) != 0) {
+        draw_debug_text_at_cursor(0x1E, 1, D_0083B080, D_0084E040.unk58, D_0084E040.unk5C);
         if (D_0023C25C < w->unk28) {
             D_0023C25C = w->unk28;
         }
-        format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(0xF, 4, -1, D_0083B090, D_00306590.unk10[2], w->unk28, D_0023C25C);
-        format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(0x26, 3, 0xFFFF0000, D_0083B0A8, D_0083BD60[D_00306590.unk1C][0],
+        draw_debug_text_colored(0xF, 4, -1, D_0083B090, D_00306590.unk10[2], w->unk28, D_0023C25C);
+        draw_debug_text_colored(0x26, 3, 0xFFFF0000, D_0083B0A8, D_0083BD60[D_00306590.unk1C][0],
                       D_0083BD60[D_00306590.unk1C][1], D_0083BD60[D_00306590.unk1C][2],
                       D_0083BD60[D_00306590.unk1C][3]);
         if (D_0084E040.unk5 != 0) {
-            format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(0x26, 4, 0xFFFF0000, D_0083B0A8, D_0083BB60[D_00306590.unk1C][0],
+            draw_debug_text_colored(0x26, 4, 0xFFFF0000, D_0083B0A8, D_0083BB60[D_00306590.unk1C][0],
                           D_0083BB60[D_00306590.unk1C][1], D_0083BB60[D_00306590.unk1C][2],
                           D_0083BB60[D_00306590.unk1C][3]);
         }
@@ -180,7 +180,7 @@ void func_00820200(void) {
         break;
     case 2:
         if (D_0084E040.unk4 != 0) {
-            w->unk4C = read_shared_vblank_counter_without_advancing_game_state();
+            w->unk4C = read_vblank_counter();
             w->unk50 += w->unk40;
             w->unk54 += w->unk44;
             w->unk40 = 0;
@@ -205,8 +205,8 @@ void func_00820200(void) {
             emit_single_room_owner_deltas();
         }
         if (D_0048BF60.state != 0 && D_0048BF60.state != 7) {
-            decrement_remote_claim_timers_and_release_when_zero();
-            service_disconnected_timed_claim_owners_and_route_invalidations();
+            decrement_remote_claim_timers();
+            service_disconnected_timed_claim_owners();
         }
         break;
     case 3:
@@ -237,7 +237,7 @@ s32 activate_single_local_peer_zero(void) {
     D_0084E040.unk5 = 1;
     D_0084E040.state++;
     D_0084E040.unk3 = 5;
-    D_0084E040.unk48 = read_shared_vblank_counter_without_advancing_game_state();
+    D_0084E040.unk48 = read_vblank_counter();
     D_00306590.unk3B = 2;
     D_0048BF60.unk1D = D_0084E040.unk7;
     set_single_peer_prefix_flags_unbounded();
@@ -381,8 +381,8 @@ void flush_and_reset_single_peer_accumulators(void) {
             continue;
         }
         if (D_0084E040.unk3 < 2) {
-            if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
-                format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(0xF, 3, 0xFFFF0000, D_0083B150, D_0084E040.unk3);
+            if (disabled_feature_query_zero(0) != 0 && disabled_feature_query_zero(0x68) != 0) {
+                draw_debug_text_colored(0xF, 3, 0xFFFF0000, D_0083B150, D_0084E040.unk3);
             }
             break;
         }
@@ -392,8 +392,8 @@ void flush_and_reset_single_peer_accumulators(void) {
         m.unk3 = 0;
         memcpy(m.data, q->buf, q->count);
         wrap_and_append_single_outgoing_message(q->id, &m, 0, 4);
-        if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
-            format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(q->id % 4 * 6 + 0xD, q->id / 4 + 0xC, 0xFFFF0000, D_0083B188, q->id);
+        if (disabled_feature_query_zero(0) != 0 && disabled_feature_query_zero(0x68) != 0) {
+            draw_debug_text_colored(q->id % 4 * 6 + 0xD, q->id / 4 + 0xC, 0xFFFF0000, D_0083B188, q->id);
         }
     }
     for (j = 0; j < 4; j++) {
@@ -552,7 +552,7 @@ void set_single_actor_goal_and_clear_nested_state_candidate(DrawObjFull *obj, u1
 void set_single_actor_action_and_clear_substates(DrawObjFull *obj, u16 v);
 
 /* Sets the entry's unk8 to n (0-3) and makes every present partner think again. */
-void select_single_resource_variant_and_reset_active_actor_state_candidate(s32 a, s32 b, s32 n) {
+void select_single_resource_variant(s32 a, s32 b, s32 n) {
     s32 i;
     DrawObjFull *o;
 
@@ -743,7 +743,7 @@ void wrap_and_append_single_outgoing_message(s32 to, Msg *msg, s32 kind, s32 a3)
         return;
     }
     if (msg->len > 0xF0U) {
-        format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(0xD, 5, 0xFFFF0000, D_0083B0B8);
+        draw_debug_text_colored(0xD, 5, 0xFFFF0000, D_0083B0B8);
     } else {
         r.kind = a3;
         p = &r;
@@ -972,8 +972,8 @@ void func_00821170(s32 to, Msg *m, s32 kind, s32 a3) {
         return;
     }
     if (w->unk3 < 2) {
-        if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
-            format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(0xF, 3, 0xFFFF0000, D_0083B150, w->unk3);
+        if (disabled_feature_query_zero(0) != 0 && disabled_feature_query_zero(0x68) != 0) {
+            draw_debug_text_colored(0xF, 3, 0xFFFF0000, D_0083B150, w->unk3);
         }
         return;
     }
@@ -984,14 +984,14 @@ void func_00821170(s32 to, Msg *m, s32 kind, s32 a3) {
         n += (s16)(s32)c + 0x10;    /* match: the original re-extends the loaded count */
     }
     if (n >= 0x200) {
-        if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
-            format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(0xF, 3, 0xFFFF0000, D_0083B170, n);
+        if (disabled_feature_query_zero(0) != 0 && disabled_feature_query_zero(0x68) != 0) {
+            draw_debug_text_colored(0xF, 3, 0xFFFF0000, D_0083B170, n);
         }
         return;
     }
     wrap_and_append_single_outgoing_message(to, m, kind, a3);
-    if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
-        format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(to % 4 * 6 + 0xD, to / 4 + 0xC, 0xFFFF0000, D_0083B188, to);
+    if (disabled_feature_query_zero(0) != 0 && disabled_feature_query_zero(0x68) != 0) {
+        draw_debug_text_colored(to % 4 * 6 + 0xD, to / 4 + 0xC, 0xFFFF0000, D_0083B188, to);
     }
 }
 
@@ -1014,8 +1014,8 @@ void coalesce_single_outgoing_peer_message(s32 to, Msg *m, s32 kind) {
     n = (len + 3) / 4 * 4;
     if (q->id != -1 && q->id != to) {
         wrap_and_append_single_outgoing_message(to, m, kind, 4);
-        if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
-            format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(to % 4 * 6 + 0xD, to / 4 + 0xC, 0xFFFF0000, D_0083B188, to);
+        if (disabled_feature_query_zero(0) != 0 && disabled_feature_query_zero(0x68) != 0) {
+            draw_debug_text_colored(to % 4 * 6 + 0xD, to / 4 + 0xC, 0xFFFF0000, D_0083B188, to);
         }
     }
     total = D_0084E040.unk28;
@@ -1023,16 +1023,16 @@ void coalesce_single_outgoing_peer_message(s32 to, Msg *m, s32 kind) {
         total += (s16)(s32)q->count + 0x10;    /* match: the original re-extends the loaded count */
     }
     if (total >= 0x200) {
-        if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
-            format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(0xF, 3, 0xFFFF0000, D_0083B170, total);
+        if (disabled_feature_query_zero(0) != 0 && disabled_feature_query_zero(0x68) != 0) {
+            draw_debug_text_colored(0xF, 3, 0xFFFF0000, D_0083B170, total);
         }
         return;
     }
     q->id = to;
     c = q->count + n;
     if (c >= 0x6C) {
-        if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
-            format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(0xF, 3, 0xFFFF0000, D_0083B190, c);
+        if (disabled_feature_query_zero(0) != 0 && disabled_feature_query_zero(0x68) != 0) {
+            draw_debug_text_colored(0xF, 3, 0xFFFF0000, D_0083B190, c);
         }
         return;
     }
@@ -1112,22 +1112,22 @@ void func_00821950(s32 p, s32 obj, s32 take) {
 extern s32 D_0084E048[];
 extern s16 D_0023BBA0;
 extern u8 D_0023BB28;
-void format_and_draw_white_debug_text_at_grid_cursor(s32 x, s32 line, const char *fmt, ...);
+void draw_debug_text_at_cursor(s32 x, s32 line, const char *fmt, ...);
 void Net_RecvFlagMsg(u8 *m, s32 from);
 void single_peer_roster_update_noop(u8 a, u8 *p);
-void set_actor_room_object_reply_code_and_request_token_when_session_admitted(u8 a, u8 b, u8 c);
+void set_actor_room_object_reply_code(u8 a, u8 b, u8 c);
 void func_00821B10(s32 player, s32 room, s32 gone);
-void parse_type_zero_single_or_paired_room_entity_updates(u8 n, u8 *m, s32 a);
+void parse_type_zero_single(u8 n, u8 *m, s32 a);
 void decode_inbound_actor_snapshot_events_and_apply_resolved_entity_updates_candidate(s32 n, u8 *m, s32 a);
-void apply_auxiliary_actor_descriptor_messages_by_nine_case_numeric_kind(u8 *m, s32 a);
+void apply_auxiliary_actor_descriptor(u8 *m, s32 a);
 
 /* A message of kind n received (m[2]: who from). */
 void dispatch_single_gameplay_message(s32 n, u8 *m) {
     s32 from;
     s32 bit;
 
-    if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
-        format_and_draw_white_debug_text_at_grid_cursor(n % 4 * 6 + 0xD, n / 4 + 7, D_0083B0C0, n);
+    if (disabled_feature_query_zero(0) != 0 && disabled_feature_query_zero(0x68) != 0) {
+        draw_debug_text_at_cursor(n % 4 * 6 + 0xD, n / 4 + 7, D_0083B0C0, n);
     }
     if (n < 0) {
         return;
@@ -1201,7 +1201,7 @@ void dispatch_single_gameplay_message(s32 n, u8 *m) {
     case 7:
         switch (m[0]) {
         case 0:
-            set_actor_room_object_reply_code_and_request_token_when_session_admitted(m[4], m[5], m[6]);
+            set_actor_room_object_reply_code(m[4], m[5], m[6]);
             break;
         case 1:
             if (D_0084E045[0] == 0 && m[8] == D_0048BF60.unk1D) {
@@ -1231,14 +1231,14 @@ void dispatch_single_gameplay_message(s32 n, u8 *m) {
         break;
     case 8:
         if ((u8)from & 0x80) {
-            parse_type_zero_single_or_paired_room_entity_updates(n, m, 0);
+            parse_type_zero_single(n, m, 0);
         } else if (D_0048BF60.unkA6 == 0) {
             decode_inbound_actor_snapshot_events_and_apply_resolved_entity_updates_candidate(n, m, 0);
         }
         break;
     case 9:
         if (D_0048BF60.unkA6 == 0) {
-            apply_auxiliary_actor_descriptor_messages_by_nine_case_numeric_kind(m, 0);
+            apply_auxiliary_actor_descriptor(m, 0);
         }
         break;
     }
@@ -1257,8 +1257,8 @@ void sync_host_sub(FwdMsg *f, s32 to);
 /* Passes a received packet's message on (sync_host_sub) to its sender's slot, unless a. */
 void set_other_data(Packet *m, s32 a);
 void dispatch_single_control_channel(s32 n, Packet *m) {
-    if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
-        format_and_draw_white_debug_text_at_grid_cursor(n % 4 * 6 + 0xD, n / 4 + 7, D_0083B118, n);
+    if (disabled_feature_query_zero(0) != 0 && disabled_feature_query_zero(0x68) != 0) {
+        draw_debug_text_at_cursor(n % 4 * 6 + 0xD, n / 4 + 7, D_0083B118, n);
     }
     switch (n) {
     case 1:
@@ -1317,10 +1317,10 @@ s32 ItemSlot_IsReservedByOther(u8 item, u8 who);
 void ItemSlot_Reserve(u8 item, u8 who);
 void ItemSlot_Release(u8 item, u8 who);
 s32 claim_room_grid_object_secondary_direction_when_input_gate_allows_candidate(u8 item, u16 dir);
-void clear_room_grid_object_secondary_direction_claim_candidate(u8 item);
+void clear_room_grid_object_secondary(u8 item);
 s32 test_room_grid_object_counter_below_capacity_and_not_transitioning_candidate(u8 item);
-void increment_room_grid_object_capacity_counter_candidate(u8 item);
-void decrement_room_grid_object_capacity_counter_if_positive_candidate(u8 item);
+void increment_room_grid_object_capacity(u8 item);
+void decrement_room_grid_object_capacity(u8 item);
 
 /* The first byte of D_00476DD0's element unk1E2, which the original reaches through its own symbol D_00476FB2. */
 typedef struct {
@@ -1374,19 +1374,19 @@ void func_00821D60(FwdMsg *f, s32 to, s32 c) {
         enqueue_single_peer_action_result(to, r, req);
         break;
     case 4:
-        clear_room_grid_object_secondary_direction_claim_candidate(item);
+        clear_room_grid_object_secondary(item);
         enqueue_single_peer_action_result(to, 1, req);
         break;
     case 5:
         r = 2;
         if (test_room_grid_object_counter_below_capacity_and_not_transitioning_candidate(item) != 0 && ok != 0) {
-            increment_room_grid_object_capacity_counter_candidate(item);
+            increment_room_grid_object_capacity(item);
             r = 1;
         }
         enqueue_single_peer_action_result(to, r, req);
         break;
     case 6:
-        decrement_room_grid_object_capacity_counter_if_positive_candidate(item);
+        decrement_room_grid_object_capacity(item);
         break;
     }
 }

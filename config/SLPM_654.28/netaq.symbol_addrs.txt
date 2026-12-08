@@ -75,15 +75,15 @@ clear_session_auxiliary_record_12_bytes = 0x00824380; // type:func guess
 // src: COMMUNITY unverified community label (probable)
 count_nonempty_network_identity_entries = 0x008243B0; // type:func guess
 // called here, defined in game
-increment_room_grid_object_capacity_counter_candidate = 0x0067D060; // type:func
+increment_room_grid_object_capacity = 0x0067D060; // type:func guess
 // called here, defined in game
-decrement_room_grid_object_capacity_counter_if_positive_candidate = 0x0067D0C0; // type:func
+decrement_room_grid_object_capacity = 0x0067D0C0; // type:func guess
 // called here, defined in game
 test_room_grid_object_counter_below_capacity_and_not_transitioning_candidate = 0x0067D110; // type:func
 // called here, defined in game
 claim_room_grid_object_secondary_direction_when_input_gate_allows_candidate = 0x0067E0F0; // type:func
 // called here, defined in game
-clear_room_grid_object_secondary_direction_claim_candidate = 0x0067E290; // type:func
+clear_room_grid_object_secondary = 0x0067E290; // type:func guess
 // called here, defined in netwk
 lookup_obfuscated_record_label = 0x00599C80; // type:func guess
 poll_session_up = 0x00822330; // type:func guess

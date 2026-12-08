@@ -22,10 +22,11 @@ void tick_actor_61c3e0_intermediate_motion15_16_17_phases_candidate(Thing *t);
 void func_0057CC60(Thing *t, s32 motion, f32 start, f32 blend);
 void func_005B5380(Thing *t);
 void func_005ED1A0(Thing *t);
-void initialize_actor_61c3e0_motion_from_primary_four_recovery_state_candidate(Thing *t);
-void tick_actor_60f710_primary_three_secondary_eight_saved_probe_motion_exit_candidate(Thing *t);
-void tick_actor_61c3e0_primary_three_motion23_recoil_to_ground_candidate(Thing *t);
+void initialize_actor_61c3e0_motion(Thing *t);
+void tick_actor_60f710_primary_three(Thing *t);
+void tick_actor_61c3e0_primary_three_motion23(Thing *t);
 
+/* Starts motion 0, counts down the actor's wait, then chooses its next target action or turn. */
 void func_005B5380(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -46,6 +47,7 @@ void func_005B5380(Thing *t) {
     }
 }
 
+/* Starts motion 7 and runs the actor's idle animation, picking an idle variant when it becomes active. */
 void func_005ED1A0(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -66,7 +68,8 @@ void func_005ED1A0(Thing *t) {
     }
 }
 
-void initialize_actor_61c3e0_motion_from_primary_four_recovery_state_candidate(Thing *t) {
+/* Starts motion 0x2C or 0x30 in action 4, by substate, or motion 0 otherwise. */
+void initialize_actor_61c3e0_motion(Thing *t) {
     f32 z = 0.0f;
 
     if (t->act[0] == 4) {
@@ -81,7 +84,9 @@ void initialize_actor_61c3e0_motion_from_primary_four_recovery_state_candidate(T
     activate_actor_animation_track_banks(t);
 }
 
-void tick_actor_60f710_primary_three_secondary_eight_saved_probe_motion_exit_candidate(Thing *t) {
+/* Starts motion 0xA or 0xB, then sends the actor to a dying or recovery state by its health when the animation
+   ends. */
+void tick_actor_60f710_primary_three(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -100,7 +105,8 @@ void tick_actor_60f710_primary_three_secondary_eight_saved_probe_motion_exit_can
     }
 }
 
-void tick_actor_61c3e0_primary_three_motion23_recoil_to_ground_candidate(Thing *t) {
+/* Plays recoil motion 0x23 and, when it ends, moves the actor on to its ground state. */
+void tick_actor_61c3e0_primary_three_motion23(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;

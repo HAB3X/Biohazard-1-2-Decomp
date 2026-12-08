@@ -15,6 +15,7 @@ typedef struct {
 void func_005E7B80(Thing *t);
 void func_00682E20(Thing *t);
 
+/* Ticks the actor's animation and, when its wait ends, sends it on by the endpoint of its linked proxy. */
 void func_005E7B80(Thing *t) {
     LinkView *v = (LinkView *)t;
     s16 n;
@@ -24,7 +25,7 @@ void func_005E7B80(Thing *t) {
 
     FIELD(t, s16, 0x546) = 0xF;
     t->unk32 = 0xFF;
-    FIELD(t, s32, 0xCB0) |= 0x201;
+    t->unkC94 |= 0x201;
     tick_actor_animation_tracks_candidate(t, 1.0f);
     n = t->unkE - 1;
     t->unkE = n;
@@ -41,6 +42,7 @@ void func_005E7B80(Thing *t) {
     }
 }
 
+/* Ticks the actor's animation and, when its wait ends, sends it on by the endpoint of its linked proxy. */
 void func_00682E20(Thing *t) {
     LinkView *v = (LinkView *)t;
     s16 n;
@@ -50,7 +52,7 @@ void func_00682E20(Thing *t) {
 
     FIELD(t, s16, 0x546) = 0xF;
     t->unk32 = 0xFF;
-    FIELD(t, s32, 0xCB0) |= 0x201;
+    t->unkC94 |= 0x201;
     tick_actor_animation_tracks_candidate(t, 1.0f);
     n = t->unkE - 1;
     t->unkE = n;

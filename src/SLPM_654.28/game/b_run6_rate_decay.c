@@ -18,7 +18,8 @@ typedef struct {
     s8 exitDir;
 } RateView;
 
-void decay_motion_rate_to_one_and_wait_for_cycles_or_direction_change(Thing *t) {
+/* Slows the actor's animation rate toward 1 each call and routes it on when its wait runs out. */
+void decay_motion_rate_to_one_and_wait(Thing *t) {
     RateView *v = (RateView *)t;
     f32 rate;
     s16 n;

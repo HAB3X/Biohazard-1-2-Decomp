@@ -24,6 +24,7 @@ extern s32 Inet_http_static_sema[4];
 
 extern s32 Inet_http_thread_sema[4];
 
+/* Creates the HTTP module's semaphore the first time and starts the module. */
 // src: MH1 0x002377F0
 void CpInetHttpInitialize(void) {
     SEMAP sp;

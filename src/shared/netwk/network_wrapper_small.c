@@ -17,7 +17,7 @@ extern s32 D_0068C61C[];
 int McActMain();
 int McActResult();
 int McActCheckSet();
-int bind_optional_profile_asset_sections_and_compute_required_card_clusters_candidate();
+int compute_card_clusters_needed();
 extern s32 D_0023C0EC;
 extern s32 D_0023C0E8;
 int func_0034AA60();
@@ -39,10 +39,10 @@ s32 func_0058D530(void);
 void redraw_flags_hide_transition(s32);
 s32 input_bit200_check_act_v2(void);
 void Ncm_spr_kill_all_ex_BG(void);
-void configure_stream_channel_level_ramp_candidate(s32, s32, s32);
+void configure_stream_channel_level_ramp(s32, s32, s32);
 s32 func_0058D690(s16, s32, s16);
 int func_0058D650(void);
-void stop_three_stream_channels_in_status_three_candidate(void);
+void stop_three_stream_channels(void);
 int Ncm_spr_kill_all();
 
 /* The join screen's yes/no (net_common_w's cursor, 1 first): shows the dialog once ready, then moves
@@ -113,7 +113,7 @@ s32 screen_sm_join(void) {
             if (net_common_w.cursor == 0) {
                 Ncm_spr_kill_all_ex_BG();
                 net_common_w.step++;
-                configure_stream_channel_level_ramp_candidate(0, 0, 0xA);
+                configure_stream_channel_level_ramp(0, 0, 0xA);
                 func_0058D690(0, 0x14, 1);
             } else {
                 redraw_flags_hide_transition(0x400);
@@ -125,7 +125,7 @@ s32 screen_sm_join(void) {
         if (func_0058D650() != 0) {
             break;
         }
-        stop_three_stream_channels_in_status_three_candidate();
+        stop_three_stream_channels();
         net_common_w.step++;
         Ncm_spr_kill_all();
     case 5:
@@ -155,12 +155,12 @@ s32 func_0058D420(void) {
 
 /* The same code as _cnet_RecvFromLbs_AnswerSetRoomProperty, other symbols. */
 void func_0058D430(void) {
-    request_bank_twelve_sound_by_event_second_entry_candidate(0);
+    request_bank12_sound_by_event(0);
 }
 
 /* The same code as _cnet_RecvFromLbs_NoticeLobbyLeaver, other symbols. */
 void func_0058D440(void) {
-    request_bank_twelve_sound_by_event_second_entry_candidate(1);
+    request_bank12_sound_by_event(1);
 }
 
 s32 input_edge_flags_read(void) {
@@ -243,7 +243,7 @@ void func_0058D640(void) {
 
 /* match: int here, as screen_sm_join takes the result unextended; ui_sound_is_idle's file declares it s8 */
 int func_0058D650(void) {
-    D_0023C0D4 = is_fullscreen_fade_advancing_candidate();
+    D_0023C0D4 = is_fullscreen_fade_advancing();
     return (s8) D_0023C0D4;
 }
 
@@ -255,14 +255,14 @@ void func_0058D680(void) {
 }
 
 extern u32 D_0023B620[2];
-void begin_fullscreen_color_fade_with_reciprocal_step_candidate(s32, u32, s32);
+void begin_fullscreen_fade(s32, u32, s32);
 
 /* Starts the full-screen fade towards (in 1) or away from the colour D_0023B620[id], over half of `frames`. */
 s32 func_0058D690(s16 id, s32 frames, s16 in) {
     s32 color = D_0023B620[id];
     s32 half = frames / 2;
 
-    begin_fullscreen_color_fade_with_reciprocal_step_candidate(in, color, half);
+    begin_fullscreen_fade(in, color, half);
     return 1;
 }
 
@@ -495,7 +495,7 @@ void func_0058E230(void) {
 }
 
 extern s32 D_0068C700[];
-void tail_alias_texture_palette_residency_list_admission_candidate(s32, s32 *);
+void admit_texture_palette_residency(s32, s32 *);
 void func_00195970(s32, s32);
 
 s32 func_0058E7B0(s32 i) {
@@ -505,7 +505,7 @@ s32 func_0058E7B0(s32 i) {
     if (tex == 0) {
         return 0;
     }
-    tail_alias_texture_palette_residency_list_admission_candidate(1, &tex);
+    admit_texture_palette_residency(1, &tex);
     func_00195970(4, tex);
     return 1;
 }
@@ -559,7 +559,7 @@ s32 func_00596D80(void) {
 }
 
 extern u8 D_0068C5F1[], D_0068C5F2[];
-void empty_adjacent_archive_startup_hook_candidate(void);
+void empty_adjacent_archive_startup_hook(void);
 void clr_set_work(void);
 void func_00540190(void);
 s32 ObjAttach_FreeUnkept(void);
@@ -590,7 +590,7 @@ s32 func_00598740(void) {
     switch (D_0068C5F1[0]) {
     case 0:
         D_0068C5F1[0]++;
-        empty_adjacent_archive_startup_hook_candidate();
+        empty_adjacent_archive_startup_hook();
         break;
     case 1:
         if (--D_0068C5F2[0] == 0) {
@@ -624,7 +624,7 @@ void func_00598A90(void) {
     McActResult();
 }
 
-/* The same code as request_port_zero_vibration_pattern_with_saved_option_gate_candidate, other symbols. */
+/* The same code as request_port0_vibration_gated, other symbols. */
 void func_00598AC0(s32 n) {
     func_1BE830(0, n);
 }
@@ -648,16 +648,16 @@ void AdxVSyncCallBack__Fv(void) {
 }
 
 void func_00598B70(void) {
-    bind_optional_profile_asset_sections_and_compute_required_card_clusters_candidate();
+    compute_card_clusters_needed();
 }
 
 void func_005996A0();
 
 extern u8 D_005F80E0[], D_0035C580[];
-void load_named_nested_archive_partition_and_poll_ready_candidate(u8 *, u8 *, s32, s32);
+void load_nested_archive_partition(u8 *, u8 *, s32, s32);
 
 void halt_baddata_stub(void) {
-    load_named_nested_archive_partition_and_poll_ready_candidate(D_005F80E0, D_0035C580, 2, 1);
+    load_nested_archive_partition(D_005F80E0, D_0035C580, 2, 1);
 }
 
 void func_005995C0(); /* the task */
@@ -685,9 +685,9 @@ void StageObj_FreeUnkept(void);
 void func_00596CE0(void *);
 
 void set_session_byte_3243CD(void);
-void set_resident_callback_slot_cleanup_function_candidate(s32, u8 *);
-void func_001B39B0(s32);
-void reset_default_font_state_and_two_saved_resource_cursors_candidate(void);
+void set_callback_slot_cleanup(s32, u8 *);
+void load_font_and_start_text_list(s32);
+void reset_default_font_state(void);
 void load_named_assets_pair(void);
 void configure_network_backend_mode_1_11(void);
 void halt_baddata_stub(void);
@@ -703,9 +703,9 @@ extern u8 D_00306659[];
 void func_005995C0(u8 *t) {
     set_session_byte_3243CD();
     t[8]++;
-    set_resident_callback_slot_cleanup_function_candidate(4, Stream_Server);
-    func_001B39B0(7);
-    reset_default_font_state_and_two_saved_resource_cursors_candidate();
+    set_callback_slot_cleanup(4, Stream_Server);
+    load_font_and_start_text_list(7);
+    reset_default_font_state();
     load_named_assets_pair();
     if (D_0023C270 == 0) {
         configure_network_backend_mode_1_11();
@@ -762,8 +762,8 @@ void init_net_frontend_reentry(u8 *t) {
         D_003065AA[0] = 0xFFFF;
         memset(D_0068BA70, 0, 0xA28);
     case 1:
-        set_resident_callback_slot_cleanup_function_candidate(4, Stream_Server);
-        func_001B39B0(7);
+        set_callback_slot_cleanup(4, Stream_Server);
+        load_font_and_start_text_list(7);
         if (D_0023C270 == 0) {
             configure_network_backend_mode_1_11();
             D_0023C270 = 1;
@@ -784,14 +784,14 @@ void init_net_frontend_reentry(u8 *t) {
     }
 }
 
-void cancel_profile_fade_and_clear_fullscreen_fade_candidate(void);
+void cancel_profile_fade_clear_fullscreen(void);
 s32 LobbyDialog_GetGrow(void);
 s32 func_0034B0C0(s32);
 s32 get_selected_room_field(s32);
 s32 func_005BE100(void);
 s32 func_005BE130(void);
 void clr_eft_work(void);
-void replace_slot_four_with_external5fe360_then_select_secondary_by_query_candidate(void);
+void replace_slot4_5FE360_select_secondary(void);
 extern u8 D_002F88B0[];
 extern u8 D_002F88B2[], D_002F88B3[], D_002F88B6[], D_002F88B8[], D_002F88BC[];
 extern s16 D_002F88C0[];
@@ -804,7 +804,7 @@ s32 func_34E4F0(s32);
 void apply_option_flags(void);
 void func_005B65C0(void);
 void return_to_single_play_frontend(void) {
-    cancel_profile_fade_and_clear_fullscreen_fade_candidate();
+    cancel_profile_fade_clear_fullscreen();
     memset(D_002F88B0, 0, 0x36);
     D_002F88B6[0] = LobbyDialog_GetGrow();
     D_002F88B3[0] = func_34E4F0(LobbyDialog_GetGrow());
@@ -818,13 +818,13 @@ void return_to_single_play_frontend(void) {
     clr_eft_work();
     D_003065C2[0] = 1;
     D_0023BB98 = 0;
-    replace_slot_four_with_external5fe360_then_select_secondary_by_query_candidate();
+    replace_slot4_5FE360_select_secondary();
 }
 #else
 void return_to_single_play_frontend(void) {
     u8 *p;
 
-    cancel_profile_fade_and_clear_fullscreen_fade_candidate();
+    cancel_profile_fade_clear_fullscreen();
     p = D_002F88B0;
     memset(p, 0, 0x30);
     D_002F88B6[0] = LobbyDialog_GetGrow();
@@ -842,7 +842,7 @@ void return_to_single_play_frontend(void) {
     clr_eft_work();
     D_003065C2[0] = 1;
     D_0023BB98 = 0;
-    replace_slot_four_with_external5fe360_then_select_secondary_by_query_candidate();
+    replace_slot4_5FE360_select_secondary();
 }
 #endif
 
@@ -874,7 +874,7 @@ s32 func_00598970(void) {
         break;
     case 2:
         if (--D_0068C5F6[0] == 0) {
-            cancel_profile_fade_and_clear_fullscreen_fade_candidate();
+            cancel_profile_fade_clear_fullscreen();
             result = 1;
         }
         break;
@@ -961,7 +961,7 @@ s32 func_00598810(void) {
         break;
     case 2:
         if (--D_0068C5F6[0] == 0) {
-            cancel_profile_fade_and_clear_fullscreen_fade_candidate();
+            cancel_profile_fade_clear_fullscreen();
             func_0058D730();
             func_005BC160();
             D_0068C5F1[0]++;

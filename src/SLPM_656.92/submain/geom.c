@@ -4,18 +4,18 @@
 #include "model.h"
 #include "object.h"
 void clr_eft_work(void);
-void register_unique_render_callback_up_to_eight(void (*fn)(void));
-void register_unique_render_callback_up_to_eight(void (*fn)(void));
-void clear_ui_render_state_and_register_callback_candidate(void);
-void clear_ui_render_state_and_register_callback_candidate(void);
+void register_unique_render_callback_up(void (*fn)(void));
+void register_unique_render_callback_up(void (*fn)(void));
+void clear_ui_render_state_and_register(void);
+void clear_ui_render_state_and_register(void);
 void draw_message_screen(void);
 
 void func_00344C80(void);
 
 void func_00344C80(void) {
     clr_eft_work();
-    register_unique_render_callback_up_to_eight(draw_message_screen);
-    clear_ui_render_state_and_register_callback_candidate();
+    register_unique_render_callback_up(draw_message_screen);
+    clear_ui_render_state_and_register();
 }
 
 /* A 0x40-byte block of the room object model. */

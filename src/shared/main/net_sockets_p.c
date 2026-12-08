@@ -160,22 +160,27 @@ void net_clear_host_cache(void) {
     NetSock_Unlock();
 }
 
+/* Returns the address of the socket error number. */
 s32 *__sceNetGlueErrnoLoc(void) {
     return Err_no;
 }
 
+/* Returns the address of the host lookup error number. */
 s32 *__sceNetGlueHErrnoLoc(void) {
     return Err_hno;
 }
 
+/* Does nothing and returns -1: aborting a lookup is not supported. */
 s32 sceNetGlueAbortResolver(void) {
     return -1;
 }
 
+/* Does nothing and returns 0. */
 s32 sceNetGlueThreadInit(void) {
     return 0;
 }
 
+/* Does nothing and returns 0. */
 s32 sceNetGlueThreadTerminate(void) {
     return 0;
 }

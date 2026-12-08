@@ -152,7 +152,7 @@ f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 void emit_bounded_jittered_effect7b_burst_with_mode_selected_delay_candidate(void *a, f32 *pos, s32 count, s32 mode);
 void set_render_work_and_children_three_float_parameter_override_candidate(Obj250L *p, f32 r, f32 g, f32 b);
 void attach_contact_descriptor_from_three_banks_to_owner_packet(DrawObjFull *o, s32 a, s32 b);
-void request_scenario_remapped_bank_two_sound_with_optional_position_candidate(f32 *pos, s32 a);
+void request_bank2_sound_remapped(f32 *pos, s32 a);
 s32 Char_RunAction(DrawObjFull *o);
 s32 Char_DoZoneAction(DrawObjFull *o, u8 b);
 void serialize_actor_state_message_candidate(DrawObjFull *o, u8 kind);
@@ -250,7 +250,7 @@ void start_sliding(DrawObjFull *o) {
         v->unkC40->unk50 = 0;
         v->unkC40->unk4C = 0;
         v->unkC40->unk58 = D_006D5F38;
-        request_scenario_remapped_bank_two_sound_with_optional_position_candidate(o->unk38, 0x7A);
+        request_bank2_sound_remapped(o->unk38, 0x7A);
     }
 }
 
@@ -288,7 +288,7 @@ void play_proxy_center_sound(CollisionProxy *p) {
         pos[0] = (f32)(p->box[0] + p->box[2] + p->box[4] + p->box[6]) / 4.0f;
         pos[2] = (f32)(p->box[1] + p->box[3] + p->box[5] + p->box[7]) / 4.0f;
         pos[1] = (f32)(p->box[8] + p->box[9]) / 2.0f;
-        request_scenario_remapped_bank_two_sound_with_optional_position_candidate(pos, p->unk44);
+        request_bank2_sound_remapped(pos, p->unk44);
         p->unk3C = 0;
     }
 }
@@ -367,12 +367,12 @@ void tick_position_sounds(DrawObjFull *o) {
     switch (o->act[0]) {
     case 0:
         if (!(D_0048AD90[0] & 2)) {
-            request_scenario_remapped_bank_two_sound_with_optional_position_candidate((f32 *)&pos, 0x73);
+            request_bank2_sound_remapped((f32 *)&pos, 0x73);
             o->act[0]++;
         }
     case 1:
         if (D_0048AD90[0] & 2) {
-            request_scenario_remapped_bank_two_sound_with_optional_position_candidate((f32 *)&pos, 0x74);
+            request_bank2_sound_remapped((f32 *)&pos, 0x74);
             func_005436F0(o);
         }
     }

@@ -18,11 +18,11 @@ typedef struct {
 } RoomBlkRef;
 
 void memcpy(void *dst, const void *src, s32 n);
-void copy_packed_three_span_scene_parameter_data_and_rebase_views_candidate(RoomBlk *src, RoomBlkRef *out, u8 *dst);
+void copy_packed_three_span_scene_parameter(RoomBlk *src, RoomBlkRef *out, u8 *dst);
 
 /* Copies block src's tables to dst and points out at them. */
 #ifdef NON_MATCHING   /* a reload of out->t0 */
-void copy_packed_three_span_scene_parameter_data_and_rebase_views_candidate(RoomBlk *src, RoomBlkRef *out, u8 *dst) {
+void copy_packed_three_span_scene_parameter(RoomBlk *src, RoomBlkRef *out, u8 *dst) {
     s32 n0 = src->n0;
     s32 n1 = src->n1;
 

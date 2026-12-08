@@ -7,28 +7,28 @@
 #include "message.h"
 #include "gamedecl.h"
 
-void set_rgb_palette_entry_and_publish_opaque_color(s32 i);
+void set_palette_entry_opaque(s32 i);
 void sequence_scenario_initial_primary_zero_mode_and_restore_admission_candidate(void);
 static s8 *find_route_graph_node_list_by_signed_id_candidate(s8 from, s8 *tbl);
 
 void func_005BA9D0(void);
 
-void read_shared_vblank_counter_without_advancing_game_state(void);
-void load_voice_archive_slot_and_publish_loaded_identifier_byte_candidate(s32 player, u8 kind);
+void read_vblank_counter(void);
+void load_voice_archive_slot(s32 player, u8 kind);
 void initialize_scene_stream_stage_once_using_flag43fe_candidate(void);
 void compact_resource_heap_around_two_resource_setup_stages_candidate(void);
 void func_005BA810(void);
-void load_actor_selected_weapon_sound_bank_synchronously_candidate(DrawObjFull *obj);
-void load_actor_character_voice_bank_into_slot_four_plus_actor_candidate(DrawObjFull *obj);
+void load_actor_weapon_sound_bank_sync(DrawObjFull *obj);
+void load_actor_voice_bank_slot4_plus(DrawObjFull *obj);
 void func_001AFBB0(void);
 void reset_actor_progression_modifiers_for_configured_actor_count_candidate(void);
 void initialize_scenario_resource_records_tables_and_actor_grants_candidate(void);
 void func_0067B2C0(void);
 void Script_RunRoomRoutine1(void);
 void cache_ten_localized_resource_strings_in_bounded_slots_candidate(void);
-void load_scenario_message_binary_with_optional_u_variant_candidate(void);
-void load_current_scenario_rtp_file_into_shared_route_buffer_candidate(void);
-void load_scenario_enemy_placement_epp_or_write_minus_one_marker_candidate(void);
+void load_scenario_message_binary(void);
+void load_scenario_rtp_route_buffer(void);
+void load_scenario_enemy_placement_epp(void);
 void func_001D5200(void);
 void clear_sixty_four_position_record_pool_candidate(void);
 void func_0060DE80(void);
@@ -41,6 +41,7 @@ void reset_actor_progression_modifiers_for_configured_actor_count_candidate(void
 void sequence_scenario_initial_primary_zero_mode_and_restore_admission_candidate(void);
 void func_005BA9D0(void);
 
+/* Returns the node list of the route graph entry with the given id, or NULL. */
 static s8 *find_route_graph_node_list_by_signed_id_candidate(s8 v, s8 *strings) {
     s8 **list = (s8 **)strings;
     s8 *p;

@@ -38,6 +38,7 @@ void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
 u32 flConvertRtoS(f32 rad);
 u8 Char_FindItemSlot(void *o, s32 id);      /* inventory.c takes a u16; this caller passes id on as it is */
 
+/* Sets a vector's x, y and z. */
 // src: MH1 0x001207D0
 void SetVector(Vec3 *v, f32 x, f32 y, f32 z) {
     v->x = x;
@@ -45,7 +46,8 @@ void SetVector(Vec3 *v, f32 x, f32 y, f32 z) {
     v->z = z;
 }
 
-void initialize_sliding_wait_phase_and_zero_x_motion_fields(Unk575440 *p) {
+/* Resets an actor's fields for a sliding wait phase. */
+void initialize_sliding_wait_phase(Unk575440 *p) {
     p->unk9 = 1;
     p->unkC0 = 0;
     p->unkCC = 0;
@@ -54,11 +56,13 @@ void initialize_sliding_wait_phase_and_zero_x_motion_fields(Unk575440 *p) {
     p->unkC = 0;
 }
 
-s32 condition_compare_actor_motion_action_byte_to_literal_candidate(Unk5C7F90a *a, Unk5C7F90b *b) {
+/* Script condition: tests whether one record's byte equals another's. */
+s32 condition_compare_actor_motion_action(Unk5C7F90a *a, Unk5C7F90b *b) {
     return a->unk4 == b->unk54F;
 }
 
-void initialize_animation_channel_using_actor_secondary_resource51c_adapter(Unk55CB70 *p, s32 a, s32 b, s32 c) {
+/* Starts an animation channel on the actor's bank with the given values. */
+void initialize_animation_channel(Unk55CB70 *p, s32 a, s32 b, s32 c) {
     initialize_actor_animation_channel_in_selected_node_bank_candidate(p, p->unk51C, a, b, c);
 }
 
@@ -72,7 +76,7 @@ void build_variant_e_rotation_from_three_unsigned_turn_angles_candidate(s32 rx, 
 }
 
 /* The heading (0x10000 a turn) that matrix m turns the y axis to, seen from above. */
-u16 calculate_turn16_xz_bearing_of_transformed_matrix_y_axis_candidate(f32 *m) {
+u16 calculate_turn16_xz_bearing_transformed(f32 *m) {
     f32 v[3];
     f32 out[3];
 
@@ -80,7 +84,7 @@ u16 calculate_turn16_xz_bearing_of_transformed_matrix_y_axis_candidate(f32 *m) {
     v[0] = 0.0f;
     v[2] = 0.0f;
     flvecApplyMat33(out, v, m);
-    return flConvertRtoS(atan2_float_tail_adapter_candidate(out[2], out[0]));
+    return flConvertRtoS(atan2_float_tail_adapter(out[2], out[0]));
 }
 
 /* Whether o's unkCC2 is 1 or 5. */
@@ -92,6 +96,6 @@ s32 test_cached_primary_state_is_one_or_five_candidate(void *o) {
 }
 
 /* Whether o holds item id (Char_FindItemSlot finds a slot). */
-s32 test_inventory_resource_ID_low_byte_nonzero_candidate(void *o, s32 id) {
+s32 test_inventory_resource_ID_low_byte(void *o, s32 id) {
     return Char_FindItemSlot(o, id) != 0;
 }

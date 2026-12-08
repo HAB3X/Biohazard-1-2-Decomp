@@ -11,7 +11,7 @@ extern char D_005FD170[], D_005FD190[];
 s32 input_pressed(s32);
 s32 input_pressed_L(void);
 s32 input_pressed_R(void);
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_bank12_sound_by_event(s32);
 void request_modal_close_by_id_or_all_marker(s32);
 void create_predefined_modal_text_callback(s32);
 void create_modal_with_choice_cursor(s32, void *);
@@ -59,9 +59,9 @@ s32 room_password_entry_sm(NetF2Work *w, NetF2Dialog *d) {
             w->unk43F = 1;
             d->step++;
             d->timer = 8;
-            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            request_bank12_sound_by_event(1);
         } else if (input_pressed_R() != 0) {
-            request_bank_twelve_sound_by_event_second_entry_candidate(2);
+            request_bank12_sound_by_event(2);
             d->state = 2;
             d->step = 0;
             request_modal_close_by_id_or_all_marker(0x5D);
@@ -131,23 +131,23 @@ s32 name_entry_kbd_menu(NetF2Work *w, NetF2Dialog *d) {
     case 2:
         if (input_pressed(0x40004) != 0 || D_0062DCEA[0] == 0x50 || (D_0062DCEA[0] == 0x2B && (D_0062DCEB[0] & 0x22))) {
             if (w->unk43C != 0) {
-                request_bank_twelve_sound_by_event_second_entry_candidate(0);
+                request_bank12_sound_by_event(0);
             }
             w->unk43C = 0;
         } else if (input_pressed(0x80008) != 0 || D_0062DCEA[0] == 0x4F || D_0062DCEA[0] == 0x2B) {
             if (w->unk43C == 0) {
-                request_bank_twelve_sound_by_event_second_entry_candidate(0);
+                request_bank12_sound_by_event(0);
             }
             w->unk43C = 1;
         } else if (input_pressed_L() != 0) {
             d->step++;
             w->unk43F = 1;
             d->timer = 8;
-            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            request_bank12_sound_by_event(1);
         } else if (input_pressed_R() != 0) {
             d->state = 1;
             d->step = 0;
-            request_bank_twelve_sound_by_event_second_entry_candidate(2);
+            request_bank12_sound_by_event(2);
             request_modal_close_by_id_or_all_marker(0x4C);
         }
         break;
@@ -273,23 +273,23 @@ s32 name_entry_kbd_menu2(NetF2Work *w, NetF2Dialog *d) {
     case 2:
         if (input_pressed(0x40004) != 0 || D_0062DCEA[0] == 0x50 || (D_0062DCEA[0] == 0x2B && (D_0062DCEB[0] & 0x22))) {
             if (w->unk43C != 0) {
-                request_bank_twelve_sound_by_event_second_entry_candidate(0);
+                request_bank12_sound_by_event(0);
             }
             w->unk43C = 0;
         } else if (input_pressed(0x80008) != 0 || D_0062DCEA[0] == 0x4F || D_0062DCEA[0] == 0x2B) {
             if (w->unk43C == 0) {
-                request_bank_twelve_sound_by_event_second_entry_candidate(0);
+                request_bank12_sound_by_event(0);
             }
             w->unk43C = 1;
         } else if (input_pressed_L() != 0) {
             d->step++;
             w->unk43F = 1;
             d->timer = 8;
-            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            request_bank12_sound_by_event(1);
         } else if (input_pressed_R() != 0) {
             d->state = 1;
             d->step = 0;
-            request_bank_twelve_sound_by_event_second_entry_candidate(2);
+            request_bank12_sound_by_event(2);
             request_modal_close_by_id_or_all_marker(0x4C);
         }
         break;

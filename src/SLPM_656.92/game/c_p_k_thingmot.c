@@ -11,6 +11,8 @@ void func_006F6CE0(Thing *t);
 void func_006F70D0(Thing *t);
 void func_006F6E50(Thing *t);
 
+/* When the actor has a target, saves its state and picks a route action from a table, or sends it to action 1,
+   substate 7. */
 void func_006F6E50(Thing *t) {
     if (t->target == NULL) {
         return;

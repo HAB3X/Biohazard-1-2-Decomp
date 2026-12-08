@@ -20,6 +20,8 @@ typedef struct {
 
 s32 func_006A3750(Thing *t);
 
+/* Works out the distance and turn to the actor's saved target and which of two ranges it is in; returns 0 when it
+   is 500 or more away. */
 s32 func_006A3750(Thing *t) {
     NearView *v = (NearView *)t;
     f32 d;

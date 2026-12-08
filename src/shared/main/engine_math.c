@@ -1551,7 +1551,7 @@ void Quat_ToMatrix(f32 *quat, f32 (*mtx)[4]) {
 }
 
 /* out = a * b, quaternions (x, y, z, w). */
-void quaternion_xyzw_multiply_candidate(const f32 *a, const f32 *b, f32 *out) {
+void quaternion_xyzw_multiply(const f32 *a, const f32 *b, f32 *out) {
     out[3] = a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2];
     out[0] = a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1];
     out[1] = a[3] * b[1] + a[1] * b[3] + a[2] * b[0] - a[0] * b[2];

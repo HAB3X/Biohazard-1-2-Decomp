@@ -10,6 +10,7 @@ s32 common_error(s32 r);
 s32 CpInetTcpDelete(s32 *sock);
 void CpInetDelayThread(s32 ms);
 
+/* Aborts a TCP socket and converts any error code. */
 s32 CpInetTcpAbort(s32 sock) {
     return common_error((s16)Ave_TcpAbort((s16)sock));
 }
@@ -35,6 +36,7 @@ void http_wait_thread(void) {
     CpInetDelayThread(0x40);
 }
 
+/* Waits 64 ticks to let the HTTP thread run. */
 // src: MH1 (mh1-xbox cpinet21.c)
 void CpInetHttpSignalThread(void) {
     CpInetDelayThread(64);

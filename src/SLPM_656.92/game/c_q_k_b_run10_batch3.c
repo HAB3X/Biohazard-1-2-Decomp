@@ -21,7 +21,7 @@ extern Row20W D_48EC70[];
 extern Row20W D_48EC74[];
 extern Row20H D_48EC78[];
 extern Row20W D_48EC84[];
-void restore_actor_saved_transform_and_clear_root_delta_command_work(Thing *t);
+void restore_actor_saved_transform(Thing *t);
 s32 func_0066E9B0(u8 *args);
 
 s32 func_0066E9B0(u8 *args) {
@@ -48,7 +48,7 @@ s32 func_0066E9B0(u8 *args) {
         FIELD(t, f32, 0xAC4) = D_48EC74[b].v;
         FIELD(t, s32, 0xAC8) = D_48EC78[b].v;
     case 0xF1:
-        restore_actor_saved_transform_and_clear_root_delta_command_work(t);
+        restore_actor_saved_transform(t);
         break;
     default:
         D_4900F0[who * 3] = 0;

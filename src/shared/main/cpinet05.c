@@ -9,6 +9,7 @@ extern s32 Inet_interface_problem_status[4];
 
 extern s8 Initialized_flags[16];
 
+/* Marks the PPP interface as up (status 3). */
 // src: MH1 0x00236110
 int CpInetPppIfUp(void) {
     Inet_interface_problem_status[0] = 0;

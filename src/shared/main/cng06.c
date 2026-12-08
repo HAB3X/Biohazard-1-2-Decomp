@@ -3,7 +3,7 @@
    contributors; include/mh1/LICENSE): src/main/net/cng06.c. */
 #ifdef VERSION_F2   /* File 2's names for these */
 #define CngExitSession func_001CF860
-#define CngExitSession_online func_001CF870
+#define CngExitSession_online shut_down_online_network
 #endif
 #include "mh1/types.h"
 #include "cngnet.h"
@@ -19,6 +19,7 @@ void CngNetMcsP2PPoll(CNGP2P *p);
 void CngExitSession_online(CNGP2P *p);
 void CngExitSession(CNGP2P *p);
 
+/* Rewinds the send buffer, and the receive position when it was unset. */
 // src: MH1 0x0022ED30
 void CngNetAQSendBuffReset(CNGAQ *q) {
     if (q->rcur == 0) {
@@ -27,19 +28,23 @@ void CngNetAQSendBuffReset(CNGAQ *q) {
     q->scur = q->sbuf;
 }
 
+/* Starts the online session of a command queue. */
 // src: MH1 (mh1-xbox cng06.c), the three below
 void CngNetAQSessionInit_online(CNGAQ *q) {
     CngSessionStart_online(&q->p2p);
 }
 
+/* Leaves the session of a command queue. */
 void CngNetAQSessionExit(CNGAQ *q) {
     CngExitSession(&q->p2p);
 }
 
+/* Leaves the online session of a command queue. */
 void CngNetAQSessionExit_online(CNGAQ *q) {
     CngExitSession_online(&q->p2p);
 }
 
+/* Returns 1 when the session is running (status 3), and 0 otherwise. */
 // src: MH1 (mh1-xbox cng07.c)
 int CngNetAQSessionWait(CNGAQ *q) {
     /* match: the same goto as CngNetAQPoll below; a plain if/return folds into xori/sltiu */
@@ -51,6 +56,7 @@ stopped:
     return 0;
 }
 
+/* Checks whether the session is running (calls CngNetAQSessionWait). */
 int CngNetAQSessionCheck(CNGAQ *q) {
     return CngNetAQSessionWait(q);
 }

@@ -11,9 +11,9 @@ extern u16 D_003065AA[];
 s32 sprintf(char *dst, const char *fmt, ...);
 s32 strlen(const char *s);
 char *strupr(char *s);
-s32 find_normalized_archive_name_in_complemented_string_pointer_table_candidate(char **table, s32 n, const char *name);
-s32 find_data_archive_member_by_normalized_basename_candidate(const char *path);
-void load_default_data_archive_from_work_record_candidate(const char *name, RoomPart *part, s32 unused);
+s32 find_archive_name_in_table(char **table, s32 n, const char *name);
+s32 find_data_archive_member(const char *path);
+void load_default_data_archive(const char *name, RoomPart *part, s32 unused);
 s32 get_session_mode_byte(void);
 void func_822180(void);     /* NETAQ.BIN: keep the connection going while loading */
 
@@ -21,7 +21,7 @@ extern ADXF D_0023BB04;     /* file being read */
 
 #ifdef VERSION_F2
 #define OVL_NETAQ_FLAG 0xDA
-#define ONLINE_CHECK 9      /* func_001A8AD0's check for "online" (File 2 numbers them differently) */
+#define ONLINE_CHECK 9      /* is_overlay_loaded's check for "online" (File 2 numbers them differently) */
 #else
 #define OVL_NETAQ_FLAG 0xCA
 #define ONLINE_CHECK 7
@@ -61,20 +61,20 @@ extern char D_0022EDC0[];   /* "%sPL\\EP%02d_%02d.NBD" */
 extern Slot1468 D_0047F4D0[];
 extern u8 D_003BB520[][0x824];
 void lz_decompress_halfwords(void *src, void *dst);
-s32 retain_or_register_texture_bytes_with_current_key_fallback_candidate(u32 tim, s32 id);
-void set_current_asset_registry_key_candidate(s32 base);
+s32 register_texture_bytes(u32 tim, s32 id);
+void set_current_asset_registry_key(s32 base);
 void flCompact(void);
 void flMemcpy(void *dst, void *src, s32 size);
-void prepare_actor_main_model_record_and_asset_registry_key_candidate(DrawObjFull *obj, u8 kind, u8 costume);
+void prepare_actor_main_model_record(DrawObjFull *obj, u8 kind, u8 costume);
 void prepare_area_member_update_aux(DrawObjFull *obj, u8 kind);
-s32 construct_model_materials_parts_and_optional_skeleton_from_raw_sections_candidate(Slot1468 *m, s32 mode, void *model, void *motion, s16 *tex);
-void initialize_or_restore_actor_slot_models_statistics_collision_programs_and_pose_candidate(DrawObjFull *obj, u8 kind);
-void load_actor_nbd_bundle_textures_and_model_resources_candidate(s32 slot, DrawObjFull *obj);
+s32 build_model_from_raw_sections(Slot1468 *m, s32 mode, void *model, void *motion, s16 *tex);
+void initialize_or_restore_actor_slot_models(DrawObjFull *obj, u8 kind);
+void load_actor_nbd_textures_and_model(s32 slot, DrawObjFull *obj);
 extern char D_0022EDD8[]; /* ".NBD" */
 extern char D_0022EDE0[]; /* "%s.NBD" */
 extern char D_0022EDE8[]; /* "%s%s.NBD" */
-s32 get_current_asset_registry_key_candidate(void);
-char *func_001D0960(s32 id, u32 arg, s32 kind, s32 alt);
+s32 get_current_asset_registry_key(void);
+char *build_texture_file_name(s32 id, u32 arg, s32 kind, s32 alt);
 s32 load_current_scenario_member_by_name(const char *name, void *buf);
 char *strcpy(char *dst, const char *src);
 char *strcat(char *dst, const char *src);
@@ -106,10 +106,10 @@ extern Slot1468 D_0038E774;
 void flSetRenderState(s32 cmd, u32 arg);
 u8 *record_pool_reserve(s32 count, s32 owner);
 void func_001A97A0(u8 room, u8 a, u8 b);
-void load_nbd_texture_bundle_and_write_successful_resource_keys_candidate(const char *name, s16 *ids, s32 base);
+void load_nbd_texture_bundle(const char *name, s16 *ids, s32 base);
 
 /* Is overlay `id` loaded in range `slot` (0: 0x540000, 1: 0x820000, 2: 0x6C0000)? */
-s32 func_001A8AD0(s32 id, s32 slot) {
+s32 is_overlay_loaded(s32 id, s32 slot) {
     switch (slot) {
     case 0:
         if (D_00306590.ovl54 == id) {
@@ -142,7 +142,7 @@ s32 find_archive_member_index_by_name(RoomPart *pt, const char *name) {
 
     strcpy(up, name);
     if (pt->kind == 0) {
-        return find_normalized_archive_name_in_complemented_string_pointer_table_candidate(pt->names, pt->count, up);
+        return find_archive_name_in_table(pt->names, pt->count, up);
     }
     strupr(up);
     p = strrchr(up, '/');
@@ -187,7 +187,7 @@ s32 find_archive_member_index_by_name(RoomPart *pt, const char *name) {
 }
 
 /* While a file loads online, keep the connection serviced */
-void func_001AEF20(void) {
+void service_online_file_load(void) {
     s32 m;
 
     if (D_00306590.unk3A == 0) {
@@ -206,10 +206,10 @@ void func_001AEF20(void) {
 }
 
 /* Read a whole file into buf; returns its size (sectors * 2048), 0 if it isn't there. */
-s32 func_001A9270(RoomPart *pt, const char *name, void *buf, s32 byNumber) {
+s32 read_whole_file(RoomPart *pt, const char *name, void *buf, s32 byNumber) {
     s32 fid;
     s32 n;
-    s32 online = func_001A8AD0(ONLINE_CHECK, 1);
+    s32 online = is_overlay_loaded(ONLINE_CHECK, 1);
 
     if (byNumber == 0) {
         fid = find_archive_member_index_by_name(pt, name);
@@ -225,7 +225,7 @@ s32 func_001A9270(RoomPart *pt, const char *name, void *buf, s32 byNumber) {
     ADXF_ReadNw(D_0023BB04, n, buf);
     while (ADXF_GetStat(D_0023BB04) != 3) {
         if (online == 1) {
-            func_001AEF20();
+            service_online_file_load();
         }
     }
     ADXF_Close(D_0023BB04);
@@ -236,7 +236,7 @@ s32 func_001A9270(RoomPart *pt, const char *name, void *buf, s32 byNumber) {
 /* Make `room`'s archive the room partition (0xFFFF: the common room). */
 #pragma push
 #pragma optimization_level 4
-void func_001A9510(u32 room) {
+void select_room_archive(u32 room) {
     char path[0x100];
     s32 fid;
     s32 *h;
@@ -253,14 +253,14 @@ void func_001A9510(u32 room) {
         } else {
             sprintf(path, D_0022ECF0, D_0022ED08, room, room);
         }
-        load_default_data_archive_from_work_record_candidate(path, D_0023BB00, 0x6000);
+        load_default_data_archive(path, D_0023BB00, 0x6000);
         D_0023BB00->room = room;
         if (room == 0xFFFF) {
             sprintf(path, D_0022ED18, room);
         } else {
             sprintf(path, D_0022ED28, room);
         }
-        fid = find_data_archive_member_by_normalized_basename_candidate(path);
+        fid = find_data_archive_member(path);
         if (fid >= 0) {
             while ((D_0023BB04 = ADXF_OpenAfs(10, fid)) == NULL) {
             }
@@ -277,25 +277,26 @@ void func_001A9510(u32 room) {
     }
 }
 
+/* Empty function. */
 void func_001A96D0(void) {
 }
 
 /* Loads the room part file list, then reads name into buf by number. */
 void load_current_scenario_member_by_index(const char *name, void *buf) {
-    func_001A9510(D_003065AA[0]);
-    func_001A9270(D_0023BB00, name, buf, 1);
+    select_room_archive(D_003065AA[0]);
+    read_whole_file(D_0023BB00, name, buf, 1);
 }
 #pragma pop
 
 /* From the room's archive */
 s32 load_current_scenario_member_by_name(const char *name, void *buf) {
-    func_001A9510(D_00306590.unk1A);
-    return func_001A9270(D_0023BB00, name, buf, 0);
+    select_room_archive(D_00306590.unk1A);
+    return read_whole_file(D_0023BB00, name, buf, 0);
 }
 
 /* From ROMDATA.AFS */
-s32 read_default_archive_member_by_name_tail_adapter_candidate(const char *name, void *buf) {
-    return func_001A9270(D_0023BAFC, name, buf, 0);
+s32 read_default_archive_member(const char *name, void *buf) {
+    return read_whole_file(D_0023BAFC, name, buf, 0);
 }
 
 /* Load a file: flags 0x10000 from the room, else from ROMDATA.AFS. */
@@ -307,14 +308,14 @@ s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 byNumb
     if ((flags & 0xFFFF) == 0) {
         return 0;
     }
-    return read_default_archive_member_by_name_tail_adapter_candidate(name, buf);
+    return read_default_archive_member(name, buf);
 }
 
 /* A character's model file (the release: *.NBD in ROMDATA.AFS): its textures (LZ packed, ids
    0x1000 + 8 * kind, 0x1100 for the high detail), model, motion and what it holds. */
 #ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
-void load_actor_nbd_bundle_textures_and_model_resources_candidate(s32 slot, DrawObjFull *obj) {
+void load_actor_nbd_textures_and_model(s32 slot, DrawObjFull *obj) {
     char name[0x100];
     NbdHeader hdr;
     u8 *buf;
@@ -355,7 +356,7 @@ void load_actor_nbd_bundle_textures_and_model_resources_candidate(s32 slot, Draw
             break;
         }
     }
-    if (read_default_archive_member_by_name_tail_adapter_candidate(name, buf) <= 0) {
+    if (read_default_archive_member(name, buf) <= 0) {
         return;
     }
     memcpy(&hdr, buf, sizeof(hdr));
@@ -364,7 +365,7 @@ void load_actor_nbd_bundle_textures_and_model_resources_candidate(s32 slot, Draw
     } else {
         id = slot * 8 + 0x1000;
     }
-    set_current_asset_registry_key_candidate(id);
+    set_current_asset_registry_key(id);
     if (hdr.tex == 0) {
         return;
     }
@@ -373,7 +374,7 @@ void load_actor_nbd_bundle_textures_and_model_resources_candidate(s32 slot, Draw
     for (i = 0; i < hdr.ntex; i++) {
         size = *(s32 *)p;
         lz_decompress_halfwords(p + 4, out);
-        retain_or_register_texture_bytes_with_current_key_fallback_candidate((u32)out, id);
+        register_texture_bytes((u32)out, id);
         id++;
         p = p + 4 + size;
     }
@@ -381,10 +382,10 @@ void load_actor_nbd_bundle_textures_and_model_resources_candidate(s32 slot, Draw
     if (hdr.model == 0 || hdr.motion == 0) {
         return;
     }
-    prepare_actor_main_model_record_and_asset_registry_key_candidate(obj, obj->unkB98, obj->costume);
-    construct_model_materials_parts_and_optional_skeleton_from_raw_sections_candidate(&D_0047F4D0[obj->kind], 2, buf + hdr.model, buf + hdr.motion, NULL);
+    prepare_actor_main_model_record(obj, obj->unkB98, obj->costume);
+    build_model_from_raw_sections(&D_0047F4D0[obj->kind], 2, buf + hdr.model, buf + hdr.motion, NULL);
     flCompact();
-    initialize_or_restore_actor_slot_models_statistics_collision_programs_and_pose_candidate(obj, obj->unkB98);
+    initialize_or_restore_actor_slot_models(obj, obj->unkB98);
     if (obj->unkBB4 != 0) {
         return;
     }
@@ -399,7 +400,7 @@ void load_actor_nbd_bundle_textures_and_model_resources_candidate(s32 slot, Draw
         prepare_area_member_update_aux(obj, obj->unkB98);
         held = D_003BB520[obj->kind];
         if (held[0] == 1) {
-            construct_model_materials_parts_and_optional_skeleton_from_raw_sections_candidate((Slot1468 *)(held + 4), 2, buf + hdr.held, NULL, NULL);
+            build_model_from_raw_sections((Slot1468 *)(held + 4), 2, buf + hdr.held, NULL, NULL);
         }
     }
 }
@@ -429,18 +430,18 @@ void asset_load_named_or_indexed(const char *name, Slot1468 *m, s32 id, u32 flag
             n = load_current_scenario_member_by_name(path, buf);
         } else {
             sprintf(path, D_0022EDE8, D_0022ED70, name);
-            n = read_default_archive_member_by_name_tail_adapter_candidate(path, buf);
+            n = read_default_archive_member(path, buf);
         }
         if (n <= 0) {
             return;
         }
     } else {
         n = id;
-        id = get_current_asset_registry_key_candidate();
+        id = get_current_asset_registry_key();
         if (id == -1) {
             return;
         }
-        s = func_001D0960(id, n, 0, 0);
+        s = build_texture_file_name(id, n, 0, 0);
         if (s == NULL || strlen(s) == 0) {
             return;
         }
@@ -460,7 +461,7 @@ void asset_load_named_or_indexed(const char *name, Slot1468 *m, s32 id, u32 flag
         }
     }
     memcpy(&hdr, buf, 0x30);
-    set_current_asset_registry_key_candidate(id);
+    set_current_asset_registry_key(id);
     if (hdr.tex == 0) {
         return;
     }
@@ -469,28 +470,28 @@ void asset_load_named_or_indexed(const char *name, Slot1468 *m, s32 id, u32 flag
     for (i = 0; i < hdr.ntex; i++) {
         size = *(s32 *)p;
         lz_decompress_halfwords(p + 4, out);
-        retain_or_register_texture_bytes_with_current_key_fallback_candidate((u32)out, id);
+        register_texture_bytes((u32)out, id);
         id++;
         p = p + 4 + size;
     }
     flCompact();
     if (hdr.model != 0 && hdr.motion != 0) {
-        construct_model_materials_parts_and_optional_skeleton_from_raw_sections_candidate(m, flags & 0x7FFFFFFF, buf + hdr.model, buf + hdr.motion, NULL);
+        build_model_from_raw_sections(m, flags & 0x7FFFFFFF, buf + hdr.model, buf + hdr.motion, NULL);
         flCompact();
     }
 }
 #endif
 
 /* Reads file fid of the partition into buf. */
-void func_001A9380(RoomPart *pt, s32 fid, void *buf) {
-    s32 online = func_001A8AD0(ONLINE_CHECK, 1);
+void read_partition_file(RoomPart *pt, s32 fid, void *buf) {
+    s32 online = is_overlay_loaded(ONLINE_CHECK, 1);
 
     while ((D_0023BB04 = ADXF_OpenAfs(pt->ptid, fid)) == NULL) {
     }
     ADXF_ReadNw(D_0023BB04, ADXF_GetFsizeSct(D_0023BB04), buf);
     while (ADXF_GetStat(D_0023BB04) != 3) {
         if (online == 1) {
-            func_001AEF20();
+            service_online_file_load();
         }
     }
     ADXF_Close(D_0023BB04);
@@ -524,23 +525,23 @@ void func_001A97A0(u8 room, u8 a, u8 b) {
     n = *list++;
     id = (D_0023BE2C << 7) + 0x1800;
     for (i = 0; i < n; i++) {
-        func_001A9380(D_0023BB00, *list++, packed);
+        read_partition_file(D_0023BB00, *list++, packed);
         lz_decompress_halfwords(packed, out);
-        retain_or_register_texture_bytes_with_current_key_fallback_candidate((u32)out, id);
+        register_texture_bytes((u32)out, id);
         id++;
     }
     flCompact();
-    set_current_asset_registry_key_candidate((D_0023BE2C << 7) + 0x1800);
+    set_current_asset_registry_key((D_0023BE2C << 7) + 0x1800);
     m = &D_004700F0;
     m->buf = record_pool_reserve(0x80, 6);
     m->unk818 = NULL;
-    construct_model_materials_parts_and_optional_skeleton_from_raw_sections_candidate(m, 2, buf + hdr.model, buf + hdr.motion, NULL);
+    build_model_from_raw_sections(m, 2, buf + hdr.model, buf + hdr.motion, NULL);
     flCompact();
     for (i = 0; i < m->nparts; i++) {
         D_00470090[0x8A0 + i] = 1;
     }
     if (hdr.objModel != 0) {
-        set_current_asset_registry_key_candidate(D_0023BE2C * 0x30 + 0x2100);
+        set_current_asset_registry_key(D_0023BE2C * 0x30 + 0x2100);
         flSetRenderState(0x15, 0);
         flSetRenderState(1, 0);
         flSetRenderState(0x12, 0);
@@ -551,7 +552,7 @@ void func_001A97A0(u8 room, u8 a, u8 b) {
         om = &D_0038E774;
         om->buf = record_pool_reserve(0x400, 7);
         om->unk818 = NULL;
-        construct_model_materials_parts_and_optional_skeleton_from_raw_sections_candidate(om, 2, buf + hdr.objModel, buf + hdr.objMotion, NULL);
+        build_model_from_raw_sections(om, 2, buf + hdr.objModel, buf + hdr.objMotion, NULL);
     }
 }
 #endif
@@ -559,7 +560,7 @@ void func_001A97A0(u8 room, u8 a, u8 b) {
 /* The pictures of COMMON\name.NBD as textures from base; ids gets their ids (up to 7, -1
    ends). */
 #ifdef NON_MATCHING /* not matching: register use or instruction order differ; same calls, offsets and constants */
-void load_nbd_texture_bundle_and_write_successful_resource_keys_candidate(const char *name, s16 *ids, s32 base) {
+void load_nbd_texture_bundle(const char *name, s16 *ids, s32 base) {
     struct {
         s32 w0, off, w2, n, rest[8];
     } hdr;
@@ -578,11 +579,11 @@ void load_nbd_texture_bundle_and_write_successful_resource_keys_candidate(const 
     }
     buf = (u8 *)D_00306590.unk4C;
     sprintf(path, D_0022EDE8, D_0022ED70, name);
-    if (read_default_archive_member_by_name_tail_adapter_candidate(path, buf) <= 0) {
+    if (read_default_archive_member(path, buf) <= 0) {
         return;
     }
     memcpy(&hdr, buf, 0x30);
-    set_current_asset_registry_key_candidate(base);
+    set_current_asset_registry_key(base);
     n = hdr.n;
     if (hdr.off == 0) {
         return;
@@ -593,7 +594,7 @@ void load_nbd_texture_bundle_and_write_successful_resource_keys_candidate(const 
     for (i = 0; i < n; i++) {
         size = *(s32 *)p;
         lz_decompress_halfwords(p + 4, tim);
-        if (retain_or_register_texture_bytes_with_current_key_fallback_candidate((u32)tim, *id) != 0) {
+        if (register_texture_bytes((u32)tim, *id) != 0) {
             *ids = *id;
         }
         ids++;
@@ -610,7 +611,7 @@ void load_nbd_texture_bundle_and_write_successful_resource_keys_candidate(const 
    when asked (and not flags & 0x80). */
 #pragma push
 #pragma optimization_level 4
-void load_nbd_model_or_skeleton_sections_under_mode_flags_candidate(const char *name, Slot1468 *m, s16 *tex, s32 id, s32 mode, u32 flags, s32 motion) {
+void load_nbd_model_sections(const char *name, Slot1468 *m, s16 *tex, s32 id, s32 mode, u32 flags, s32 motion) {
     s32 hdr[12];
     char path[0x100];
     u8 *buf;
@@ -620,11 +621,11 @@ void load_nbd_model_or_skeleton_sections_under_mode_flags_candidate(const char *
     }
     buf = (u8 *)D_00306590.unk4C;
     sprintf(path, D_0022EDE8, D_0022ED70, name);
-    if (read_default_archive_member_by_name_tail_adapter_candidate(path, buf) <= 0) {
+    if (read_default_archive_member(path, buf) <= 0) {
         return;
     }
     memcpy(hdr, buf, 0x30);
-    set_current_asset_registry_key_candidate(id);
+    set_current_asset_registry_key(id);
     if ((s32)(flags & 0x7F) < 2) {
         if (motion == 0) {
             return;
@@ -633,7 +634,7 @@ void load_nbd_model_or_skeleton_sections_under_mode_flags_candidate(const char *
         if (hdr[5] == 0) {
             return;
         }
-        construct_model_materials_parts_and_optional_skeleton_from_raw_sections_candidate(m, mode, buf + hdr[5], NULL, tex);
+        build_model_from_raw_sections(m, mode, buf + hdr[5], NULL, tex);
         flCompact();
     }
     if (motion != 0 && !(flags & 0x80) && hdr[9] != 0) {
@@ -645,7 +646,7 @@ void load_nbd_model_or_skeleton_sections_under_mode_flags_candidate(const char *
 #pragma push
 #pragma optimization_level 4
 /* Sets up the model of an NBD file already in memory (no motion). */
-void construct_model_from_preloaded_nbd_header_sections_candidate(Slot1468 *m, void *buf, u8 mode, s16 *tex) {
+void build_model_from_nbd_header(Slot1468 *m, void *buf, u8 mode, s16 *tex) {
     u8 *data;
     NbdHeader hdr;
 
@@ -657,7 +658,7 @@ void construct_model_from_preloaded_nbd_header_sections_candidate(Slot1468 *m, v
     if (hdr.model == 0 || hdr.motion == 0) {
         return;
     }
-    construct_model_materials_parts_and_optional_skeleton_from_raw_sections_candidate(m, mode, data + hdr.model, NULL, tex);
+    build_model_from_raw_sections(m, mode, data + hdr.model, NULL, tex);
     flCompact();
 }
 #pragma pop

@@ -5,7 +5,7 @@
 
 int delete_netcnf_worker();
 int func_005C8890();
-int set_active_font_draw_order_second_entry_candidate();
+int set_active_font_draw_order_second_entry();
 int func_001B5F00();
 
 void func_005C8F60(void) {
@@ -23,7 +23,7 @@ void func_005CA8E0(s8 v) {
     request_network_menu_sound_event_one();
 }
 
-void set_active_font_horizontal_and_vertical_glyph_sizes_candidate(s32 a, s32 b);
+void set_font_glyph_sizes(s32 a, s32 b);
 
 s32 periph_async_poll_sm(u8 *);
 s32 yn_mc_get_current(u8 *);
@@ -79,11 +79,11 @@ void func_005CB4A0(void) {
 }
 
 void set_font_glyph_size_s16(s16 a, s16 b) {
-    set_active_font_horizontal_and_vertical_glyph_sizes_candidate(a, b);
+    set_font_glyph_sizes(a, b);
 }
 
 void forward_network_font_draw_order(void) {
-    set_active_font_draw_order_second_entry_candidate();
+    set_active_font_draw_order_second_entry();
 }
 
 void forward_net_font_scope(void) {

@@ -135,7 +135,7 @@ s32 query_cached_owner_point_sweep_with_radius_against_actors_and_scene_candidat
                 *hit = 1;
                 if (a->type == 9) {
                     if (kind == 0x81) {
-                        FIELD(a, u8, 0x188) = 1;
+                        a->unk188 = 1;
                     }
                 }
             }

@@ -31,6 +31,7 @@ void switch_actor_60bd20_motion_with_zero_offset_and_state_blend_candidate(Thing
 
 s32 func_006DE5A0(Thing *t);
 
+/* Saves the actor's action and moves it to the given action and substate with fresh counters. */
 void func_006BBB60(Thing *t, s32 act, s32 step) {
     t->unkBE8[0] = t->act[0];
     t->unkBE8[1] = t->act[1];
@@ -42,6 +43,7 @@ void func_006BBB60(Thing *t, s32 act, s32 step) {
     t->unkC36 = 1;
 }
 
+/* When the actor's check passes, puts it in action 5 with a random wait and returns 1. */
 s32 func_006D4380(Thing *t) {
     if ((u8)func_006DE5A0(t) == 0) {
         t->act[0] = 5;
@@ -55,6 +57,7 @@ s32 func_006D4380(Thing *t) {
     return 0;
 }
 
+/* Starts motion 0x11 when the actor is in action 4, otherwise motion 0. */
 void initialize_related_actor_default_or_action_four_motion_candidate(Thing *t) {
     if (t->act[0] == 4) {
         func_0057CC60(t, 0x11, 0.0f, 0.0f);
@@ -65,6 +68,7 @@ void initialize_related_actor_default_or_action_four_motion_candidate(Thing *t) 
     }
 }
 
+/* Picks the actor's target and checks its contact; returns 1 when either finds something. */
 u8 refresh_variant_f_contact_and_priority_target_returning_boolean_candidate(Thing *t) {
     u8 a = Thing_PickTarget(t, 0xFA);
     u8 b = func_005BCD40(t);
@@ -72,6 +76,7 @@ u8 refresh_variant_f_contact_and_priority_target_returning_boolean_candidate(Thi
     return a || b;
 }
 
+/* Starts motion 0xB at speed 50 in action 4, or motion 0 otherwise. */
 void reset_variant_f_base_motion_with_action4_special_case_candidate(Thing *t) {
     if (t->act[0] == 4) {
         func_0057CC60(t, 0xB, 50.0f, 0.0f);
@@ -81,6 +86,7 @@ void reset_variant_f_base_motion_with_action4_special_case_candidate(Thing *t) {
     }
 }
 
+/* Picks the actor's next substate by cycling through its table at random and puts it in action 1. */
 void rotate_variant_e_followup_state_using_category_cycle_candidate(Thing *t) {
     s8 i;
 
@@ -114,6 +120,8 @@ void rotate_variant_e_followup_state_using_category_cycle_candidate(Thing *t) {
     t->unkC36 = 1;
 }
 
+/* Starts the given motion on the related actor with a blend that fits its action, or ticks its animation when the
+   motion is already playing. */
 void select_related_actor_motion_or_tick_when_already_selected_candidate(Thing *t, s32 motion, f32 start) {
     f32 blend = 0.0f;
     s16 cur = t->unk520;
@@ -130,6 +138,8 @@ void select_related_actor_motion_or_tick_when_already_selected_candidate(Thing *
     }
 }
 
+/* Starts the given motion with a blend that fits the actor's action, or ticks its animation when the motion is
+   already playing. */
 void switch_actor_60bd20_motion_with_zero_offset_and_state_blend_candidate(Thing *t, s32 motion) {
     f32 blend = 0.0f;
     s16 cur = t->unk520;

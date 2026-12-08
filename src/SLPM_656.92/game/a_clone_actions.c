@@ -38,7 +38,7 @@ void apply_x_displacement_to_bound_pose_and_linked_entity_candidate(DrawObjFull 
 extern u8 D_0071A05A[];
 void set_variant_f_action_state_and_initialize_counters_candidate(DrawObjFull *o, s32 act, s32 step);
 void func_00346AD0(DrawObjFull *o);
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+s32 is_locally_controlled_actor(DrawObjFull *o);
 void initialize_related_actor_transition_counter_or_random_variant_candidate(DrawObjFull *o);
 s32 is_idle(void);
 extern void (*D_006D5300[])(DrawObjFull *o);
@@ -50,7 +50,7 @@ extern void (*D_006D65A0[])(DrawObjFull *o);
 void select_variant_f_motion_or_tick_when_already_selected_candidate_005BCC30(DrawObjFull *o, s32 motion, f32 start);
 void func_006050D0(DrawObjFull *o);
 void spawn_linked_effects_72_73_74(DrawObjFull *o);
-void request_spatial_actor_sound_in_bank_twelve_candidate(DrawObjFull *o, s32 a, s32 b);
+void request_spatial_actor_sound_bank12(DrawObjFull *o, s32 a, s32 b);
 
 void func_0054DA80(DrawObjFull *o);
 s32 func_00555A60(DrawObjFull *o);
@@ -108,6 +108,8 @@ void func_0054DA80(DrawObjFull *o) {
     }
 }
 
+/* Tells whether the actor may break off its action: when it is idle in a zone, or when a control in mask 0xB3F is
+   pressed and its policy allows it. */
 s32 func_00555A60(DrawObjFull *o) {
     if (o->type == 0) {
         if (Char_CheckZonesAndIdle(o)) {
@@ -124,6 +126,8 @@ s32 func_00555A60(DrawObjFull *o) {
     return 0;
 }
 
+/* Tells whether the actor may break off its action: when it is idle in a zone, or when a control in mask 0xB3F is
+   pressed and its policy allows it. */
 s32 func_00556590(DrawObjFull *o) {
     if (o->type == 0) {
         if (Char_CheckZonesAndIdle(o)) {
@@ -140,6 +144,8 @@ s32 func_00556590(DrawObjFull *o) {
     return 0;
 }
 
+/* Runs the callback for the actor's class: one table when the game is idle and the actor is flagged, another
+   otherwise. */
 void func_00559620(DrawObjFull *o) {
     if (is_idle() == 1 && FIELD(o, u8, 0x100) != 0) {
         D_00717870[o->type](o);
@@ -148,16 +154,19 @@ void func_00559620(DrawObjFull *o) {
     }
 }
 
+/* Sets an animation track of the actor from its resource and records the chosen motion on that layer. */
 void func_0055E5E0(DrawObjFull *o, s32 motion, u16 layer, f32 start, f32 blend) {
     configure_actor_animation_track_candidate(o, FIELD(o, void *, 0x518), motion, layer, start, blend);
     FIELD((u8 *)(layer << 5) + (s32)o, s16, 0x1F2) = motion;
 }
 
+/* Sets an animation track of the actor from its second resource and records the chosen motion on that layer. */
 void func_0055E640(DrawObjFull *o, s32 motion, u16 layer, f32 start, f32 blend) {
     configure_actor_animation_track_candidate(o, FIELD(o, void *, 0x51c), motion, layer, start, blend);
     FIELD((u8 *)(layer << 5) + (s32)o, s16, 0x1F2) = motion;
 }
 
+/* Starts the related actor's motion 0xE, then finishes its reaction by its health when the animation ends. */
 void func_00584D10(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
@@ -172,6 +181,7 @@ void func_00584D10(DrawObjFull *o) {
     }
 }
 
+/* Starts the related actor's motion 0xF, then finishes its reaction by its health when the animation ends. */
 void func_00584D90(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
@@ -186,6 +196,7 @@ void func_00584D90(DrawObjFull *o) {
     }
 }
 
+/* Hides the actor and sets its flags and opacity for the hidden state. */
 void func_005B9640(DrawObjFull *o) {
     o->visible = 0;
     o->unk54A = 0x1F;
@@ -196,6 +207,7 @@ void func_005B9640(DrawObjFull *o) {
     D_0071A05A[o->unkB98 * 96] = 3;
 }
 
+/* Starts motion 0xA with linked effects and a sound, then sends the actor to action 4 when the animation ends. */
 void func_005BBA40(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
@@ -203,7 +215,7 @@ void func_005BBA40(DrawObjFull *o) {
         select_variant_f_motion_or_tick_when_already_selected_candidate_005BCC30(o, 0xA, 0.0f);
         func_006050D0(o);
         spawn_linked_effects_72_73_74(o);
-        request_spatial_actor_sound_in_bank_twelve_candidate(o, 0xC, 0);
+        request_spatial_actor_sound_bank12(o, 0xC, 0);
         o->unk544 = 0;
         break;
     case 1:
@@ -214,6 +226,7 @@ void func_005BBA40(DrawObjFull *o) {
     }
 }
 
+/* Starts motion 0xB with linked effects and a sound, then sends the actor to action 4 when the animation ends. */
 void func_005BBAF0(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
@@ -221,7 +234,7 @@ void func_005BBAF0(DrawObjFull *o) {
         select_variant_f_motion_or_tick_when_already_selected_candidate_005BCC30(o, 0xb, 0.0f);
         func_006050D0(o);
         spawn_linked_effects_72_73_74(o);
-        request_spatial_actor_sound_in_bank_twelve_candidate(o, 0xC, 0);
+        request_spatial_actor_sound_bank12(o, 0xC, 0);
         o->unk544 = 0;
         break;
     case 1:
@@ -232,6 +245,7 @@ void func_005BBAF0(DrawObjFull *o) {
     }
 }
 
+/* Starts motion 2, then runs the actor's next step when the animation ends. */
 void func_005D5510(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
@@ -246,6 +260,7 @@ void func_005D5510(DrawObjFull *o) {
     }
 }
 
+/* Starts motion 0x1B, then runs the actor's next step when the animation ends. */
 void func_005DCC90(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
@@ -260,6 +275,7 @@ void func_005DCC90(DrawObjFull *o) {
     }
 }
 
+/* Starts motion 0x1C, then takes the health-based exit when the animation ends. */
 void func_005DCD10(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
@@ -274,6 +290,7 @@ void func_005DCD10(DrawObjFull *o) {
     }
 }
 
+/* Starts motion 0x22, then routes the actor by its health when the animation ends. */
 void func_005FAC20(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
@@ -288,6 +305,7 @@ void func_005FAC20(DrawObjFull *o) {
     }
 }
 
+/* Plays the looping motion of action 0x2D and ticks its animation. */
 void func_00606390(DrawObjFull *o) {
     FIELD(o, u16, 0x546) |= 0x14;
     o->unk31[1] = 0xFF;

@@ -2,6 +2,6 @@
 #include "common.h"
 
 /* Returns 1; nothing in the asm tells which library it belongs to. */
-s32 func_00188340(void) {
+s32 return_one_stub(void) {
     return 1;
 }

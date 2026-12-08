@@ -60,7 +60,7 @@ extern RoomExtraSlot D_00395720[16];
 extern RoomExtra D_397210;
 void *memcpy(void *d, const void *s, u32 n);
 void RoomLightSet_LightOff(u8 i);
-void *allocate_lighting_primary_record_with_optional_payload_and_two_tags_candidate(void *def, u8 group, u8 kind);
+void *allocate_lighting_primary_record(void *def, u8 group, u8 kind);
 s32 func_00680CA0(void *l);
 void build_room_grid_object_pair_of_offset_quads_candidate(RoomExtraSlot *s, s32 (*a)[2], s32 (*b)[2]);
 void RoomObj_AddCollision(RoomExtraSlot *s);
@@ -87,10 +87,11 @@ void RoomLightSet_LightOn(u8 i) {
     memcpy(l.pos, s->entries[i].pos, 0xC);
     l.range = s->entries[i].range;
     l.reach = s->entries[i].reach;
-    D_00712320[i] = allocate_lighting_primary_record_with_optional_payload_and_two_tags_candidate(&l, 0, 1);
+    D_00712320[i] = allocate_lighting_primary_record(&l, 0, 1);
     s->lit |= 1 << i;
 }
 
+/* Loads a room's extra grid definition into the work area and builds its blocked-cell grid. */
 void RoomObj_LoadGrid(RoomExtraDef *d) {
     s32 i;
     RoomExtraSlot *s;
@@ -122,6 +123,7 @@ void RoomObj_LoadGrid(RoomExtraDef *d) {
     }
 }
 
+/* Puts out light i of the selected room light set. */
 void RoomLightSet_LightOff(u8 i) {
     RoomSet *s = &D_003AD380[D_3134CE[0]];
 
@@ -143,6 +145,7 @@ void RoomObj_AddAllCollision(void) {
     }
 }
 
+/* Selects room light set n when it exists. */
 void RoomLightSet_Select(u8 n) {
     if (n < 4 && D_003AD380[n].unk0 != 0) {
         D_3134CE[0] = n;

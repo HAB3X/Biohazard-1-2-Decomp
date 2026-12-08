@@ -160,7 +160,7 @@ typedef struct {
     u8 *end;            /* 0x18: 0x80 bytes cleared after the file */
 } DoorData;
 
-/* What initialize_record_route_work_and_publish_pose_fields_candidate fills in. */
+/* What initialize_record_route_work fills in. */
 typedef struct {
     u8 unk0[0x10];
     s16 unk10;          /* 0x10 */
@@ -223,36 +223,37 @@ s32 get_session_mode_byte(void);
 void func_005BA390(void);
 s32 is_session_submode_1_or_2(void);
 void func_001AB970(u16 scenario);
-void load_current_scenario_common_sound_bank_into_slot_one_candidate(u16 scenario);
-void format_scenario_environment_archive_and_initialize_descriptor_candidate(s32 scenario);
-void format_current_movie_archive_and_initialize_descriptor_candidate(void);
+void load_scenario_common_sound_bank_slot1(u16 scenario);
+void format_scenario_env_archive_desc(s32 scenario);
+void format_movie_archive_desc(void);
 void func_0034B100(void);
 s32 sprintf(char *buf, const char *fmt, ...);
 u8 test_current_session_mode_equals_one_candidate(void);
-void resolve_emd_route_selector_into_signed_record_route_index_candidate(EnemySlot *s);
-void clear_scene_resource_group_trackers_and_all_four_current_previous_id_arrays(void);
+void resolve_emd_route_selector(EnemySlot *s);
+void clear_scene_resource_trackers(void);
 void ItemSlot_ClearAll(void);
 void Item_LoadPlacesOnline(u16 room);
 void Item_LoadPlacesOffline(u16 room);
 void Item_LoadRoomFile(u16 room);
 void Item_GiveNpcItems(void);
 s32 ItemSlot_TestFlags(u8 i, s32 mask);
-char *get_resident_interaction_prompt_string_unchecked_candidate(s32 id);
+char *get_interaction_prompt_string(s32 id);
 u32 strlen(const char *s);
-void display_at_most_two_indexed_resource_message_lines_candidate(s32 msg, u16 color, s32 mode);
-void display_two_cached_confirmation_strings_candidate(u16 color);
-void create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(s32 a, s32 x, s32 y, s32 color, s32 size, u8 *text);
+void display_at_most_two_indexed_resource(s32 msg, u16 color, s32 mode);
+void display_two_cached_confirmation_strings(u16 color);
+void create_text_message_unless_suppressed(s32 a, s32 x, s32 y, s32 color, s32 size, u8 *text);
 void func_00575030(SideJob *j);
 void Job_Hook(s32 a, SideJob *j, void (*fn)(SideJob *j));
 void DemoCameraRequest(s32 id, s32 bank);
-void unregister_first_room_entity_matching_kind_and_signed_id(u8 type, s32 id);
-void route_six_byte_type_six_two_argument_message(u8 i, s8 v);
+void unregister_first_room_entity_matching(u8 type, s32 id);
+void route_six_byte_type_six_two_argument(u8 i, s8 v);
 s8 find_nearest_route_point_index_for_neighbor_filters_candidate(f32 *pos, s8 a, s8 b, s8 c);
 s8 sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(f32 *pos, s8 a, s8 b, s8 c, s8 d);
 void write_record_pose(EnemyRec *e, f32 *pos, s32 a, s32 b, s8 c);
-void initialize_record_route_from_integer_xyz_or_clear_cursor_candidate(void);
+void initialize_record_route_from_integer_xyz(void);
 void net_flps0004(SpriteBox *b);
 
+/* Sets up the players from the selection screen's table: their characters, costumes, and whether they are NPCs. */
 void func_005BA5A0(void) {
     Options *opt = &D_00306590;
     GameState *g = &D_0048BF60;
@@ -284,7 +285,8 @@ void func_005BA5A0(void) {
     D_0023BB28 = func_001ADEF0(3) & 3;
 }
 
-void zero_scene_auxiliary_sixteen_record_pool_and_two_pointer_banks_candidate(void) {
+/* Clears the scene's auxiliary pool of sixteen records and its two lists. */
+void zero_scene_auxiliary_sixteen_record_pool(void) {
     s32 i;
     s32 j;
 
@@ -297,6 +299,7 @@ void zero_scene_auxiliary_sixteen_record_pool_and_two_pointer_banks_candidate(vo
     }
 }
 
+/* Clears the scene's work tables and each player's counters. */
 void func_00685280(void) {
     s32 i;
     PlayerDB0 *p;
@@ -304,7 +307,7 @@ void func_00685280(void) {
     u32 n;
 
     memset(&D_007194C0, 0, sizeof(D_007194C0));
-    zero_scene_auxiliary_sixteen_record_pool_and_two_pointer_banks_candidate();
+    zero_scene_auxiliary_sixteen_record_pool();
     for (i = 0x1F; i >= 0; i--) {
         D_007194C0.unkE4[i] = -1;
     }
@@ -333,13 +336,13 @@ void func_00685280(void) {
 }
 
 /* The same without clearing D_007194C0. */
-void reset_scene_auxiliary_work_pools_preserving_primary_state_block_candidate(void) {
+void reset_scene_auxiliary_work_pools(void) {
     s32 i;
     PlayerDB0 *p;
     u32 cnt;
     u32 n;
 
-    zero_scene_auxiliary_sixteen_record_pool_and_two_pointer_banks_candidate();
+    zero_scene_auxiliary_sixteen_record_pool();
     for (i = 0x1F; i >= 0; i--) {
         D_007194C0.unkE4[i] = -1;
     }
@@ -367,16 +370,18 @@ void reset_scene_auxiliary_work_pools_preserving_primary_state_block_candidate(v
     }
 }
 
-void clear_four_pending_command_slots_for_four_session_members(void) {
+/* Clears the four session members' pending command slots. */
+void clear_four_pending_command_slots(void) {
     memset(D_0048BE24, 0, sizeof(D_0048BE24));
 }
 
-void initialize_claim_owner_arrays_and_clear_pending_member_commands(void) {
+/* Clears the claim owner tables and the four pending command slots. */
+void initialize_claim_owner_arrays(void) {
     memset(D_0048AE20, 0xFF, sizeof(D_0048AE20));
     memset(D_0048AE30, 0, sizeof(D_0048AE30));
     memset(D_0048AE70, 0, sizeof(D_0048AE70));
     memset(D_0048AE50, -1, sizeof(D_0048AE50));
-    clear_four_pending_command_slots_for_four_session_members();
+    clear_four_pending_command_slots();
 }
 
 #ifdef VERSION_F2
@@ -385,6 +390,7 @@ void func_00692AA0(void);
 void func_0065FDB0(void);
 extern u8 D_24AF3C[3];
 #endif
+/* Resets the record pools and the roster, and sets the session's actor flags. */
 void reset_pools_initialize_roster_and_session_actor_flags_candidate(void) {
 #ifdef VERSION_F2
     s32 i;
@@ -403,7 +409,7 @@ void reset_pools_initialize_roster_and_session_actor_flags_candidate(void) {
     D_0048AEA4[0] = 0xFF;
     D_0023BD84 = 0;
     D_0023BD85 = 0;
-    initialize_claim_owner_arrays_and_clear_pending_member_commands();
+    initialize_claim_owner_arrays();
     is_session_submode_1_or_2();
 #endif
 }
@@ -418,22 +424,22 @@ void reset_pools_initialize_roster_and_session_actor_flags_candidate(void) {
 /* Per-scenario set-up. */
 void prepare_current_scenario_resource_subsystems_candidate(void) {
     func_001AB970(D_00306590.unk1A);
-    load_current_scenario_common_sound_bank_into_slot_one_candidate(D_00306590.unk1A);
-    format_scenario_environment_archive_and_initialize_descriptor_candidate(D_00306590.unk1A);
-    format_current_movie_archive_and_initialize_descriptor_candidate();
-    decode_nested_npc_set_file_into_at_most_sixty_four_spawn_records_candidate();
+    load_scenario_common_sound_bank_slot1(D_00306590.unk1A);
+    format_scenario_env_archive_desc(D_00306590.unk1A);
+    format_movie_archive_desc();
+    decode_npc_set_file_to_spawns();
     load_scenario_emd_records_and_expand_selected_spawn_group_candidate();
     load_asset_with_callback();
     func_0034B100();
-    if (return_disabled_resident_feature_query_zero_candidate(0x58) == 0) {
-        load_single_mode_navigation_resource_and_initialize_owned_overlay_consumers_candidate();
+    if (disabled_feature_query_zero(0x58) == 0) {
+        load_single_mode_navigation_resource();
     }
 }
 
 /* The scenario's enemy placements (em_set/e%03d.emd, or sgl_e%03d.emd offline): records of 0x60
    bytes for this difficulty and this game's variant (0-3), copied into D_0071A030 by room. */
 
-#ifdef NON_MATCHING /* first draft; File 1: 220 instructions differ (original: 369), File 2: 246 instructions differ (original: 383) */
+#ifdef NON_MATCHING /* not matching: File 1: 220 instructions differ (original: 369), File 2: 246 instructions differ (original: 383) */
 void load_scenario_emd_records_and_expand_selected_spawn_group_candidate(void) {
     char name[0x100];
     s32 *file;
@@ -568,15 +574,16 @@ void load_scenario_emd_records_and_expand_selected_spawn_group_candidate(void) {
         s->unk42 = slot8;
         slot8 = (slot8 + 1) & 7;
         if (s->unk26 != 0) {
-            resolve_emd_route_selector_into_signed_record_route_index_candidate(s);
+            resolve_emd_route_selector(s);
         }
     }
     D_0048C01E[0] = n;
-    clear_scene_resource_group_trackers_and_all_four_current_previous_id_arrays();
+    clear_scene_resource_trackers();
 }
 #endif
 
-u16 lookup_halfword_from_one_of_two_matching_type_banks_candidate(s8 type, s16 room) {
+/* Returns the value for a room from the table of the first matching type, or 0xFFFF when none matches. */
+u16 lookup_halfword_from_one_two_matching(s8 type, s16 room) {
     s8 i;
 
     for (i = 0; i < VER(2, 3); i++) {
@@ -587,8 +594,9 @@ u16 lookup_halfword_from_one_of_two_matching_type_banks_candidate(s8 type, s16 r
     return 0xFFFF;
 }
 
+/* Returns the route list of an enemy slot's type and room for the current scenario, or NULL when there is none. */
 s8 *lookup_record_route_sequence_for_type_bank_and_selector_candidate(EnemySlot *s) {
-    u16 m = lookup_halfword_from_one_of_two_matching_type_banks_candidate((s8)s->type, s->room);
+    u16 m = lookup_halfword_from_one_two_matching((s8)s->type, s->room);
     s8 **t;
     s8 *list;
 
@@ -609,7 +617,8 @@ s8 *lookup_record_route_sequence_for_type_bank_and_selector_candidate(EnemySlot 
     return list;
 }
 
-s8 find_signed_byte_in_negative_terminated_route_sequence_candidate(s8 room, s8 *list) {
+/* Returns the position of a room in a list that ends at a negative value, or -1 when it is not in it. */
+s8 find_signed_byte(s8 room, s8 *list) {
     s8 i;
     s8 r;
 
@@ -626,7 +635,7 @@ s8 find_signed_byte_in_negative_terminated_route_sequence_candidate(s8 room, s8 
 
 /* The rooms either side of `at` in ring (out[0] before, out[2] after, out[1] o's own 0x22), with
    wrap-around and 0 meaning o's own. */
-void build_previous_current_next_route_node_triplet_candidate(u8 *o, s8 *ring, s8 at, s8 *out) {
+void build_previous_current_next_route_node(u8 *o, s8 *ring, s8 at, s8 *out) {
     s8 i;
 
     out[1] = o[0x22];
@@ -651,12 +660,13 @@ void build_previous_current_next_route_node_triplet_candidate(u8 *o, s8 *ring, s
     }
 }
 
-void resolve_emd_route_selector_into_signed_record_route_index_candidate(EnemySlot *s) {
+/* Stores the position of the enemy's room in its route list, or -1 when it has no route. */
+void resolve_emd_route_selector(EnemySlot *s) {
     s8 *list;
     s8 r = -1;
 
     if ((list = lookup_record_route_sequence_for_type_bank_and_selector_candidate(s)) != NULL) {
-        r = find_signed_byte_in_negative_terminated_route_sequence_candidate(s->room, list);
+        r = find_signed_byte(s->room, list);
         if (r < 0) {
             r = -1;
         }
@@ -664,6 +674,8 @@ void resolve_emd_route_selector_into_signed_record_route_index_candidate(EnemySl
     s->unk40 = r;
 }
 
+/* Clears and reloads the scenario's item slots (offline or online), gives free items their count and gives the
+   NPCs their items. */
 void initialize_scenario_resource_records_tables_and_actor_grants_candidate(void) {
     u16 room = D_00306590.unk1A;
     s32 i;
@@ -687,6 +699,7 @@ void initialize_scenario_resource_records_tables_and_actor_grants_candidate(void
     Item_GiveNpcItems();
 }
 
+/* Copies ten of the interaction prompt strings into bounded slots, cutting each to 38 characters. */
 void cache_ten_localized_resource_strings_in_bounded_slots_candidate(void) {
     s32 n;
     s32 i;
@@ -695,7 +708,7 @@ void cache_ten_localized_resource_strings_in_bounded_slots_candidate(void) {
     char *dst;
 
     for (i = 0; i < VER(10, 0xB); i++) {
-        src = get_resident_interaction_prompt_string_unchecked_candidate(D_006D5F20[i]);
+        src = get_interaction_prompt_string(D_006D5F20[i]);
         n = strlen(src);
         if (n >= 0x27) {
             n = 0x26;
@@ -709,23 +722,23 @@ void cache_ten_localized_resource_strings_in_bounded_slots_candidate(void) {
     }
 }
 
-/* display_at_most_two_indexed_resource_message_lines_candidate in mode 0. */
+/* display_at_most_two_indexed_resource in mode 0. */
 void display_indexed_task_message_without_extra_parameter_candidate(s32 msg, u16 color) {
-    display_at_most_two_indexed_resource_message_lines_candidate(msg, color, 0);
+    display_at_most_two_indexed_resource(msg, color, 0);
 }
 
-/* display_at_most_two_indexed_resource_message_lines_candidate in mode 0, then display_two_cached_confirmation_strings_candidate. */
+/* display_at_most_two_indexed_resource in mode 0, then display_two_cached_confirmation_strings. */
 void display_indexed_task_message_and_two_confirmation_strings_candidate(s32 msg, u16 color) {
-    display_at_most_two_indexed_resource_message_lines_candidate(msg, color, 0);
-    display_two_cached_confirmation_strings_candidate(color);
+    display_at_most_two_indexed_resource(msg, color, 0);
+    display_two_cached_confirmation_strings(color);
 }
 
 /* Draws the first one or two of n text lines at x, y (the second 0x16 lower) in color. */
 void display_at_most_two_resource_pointer_lines_at_coordinates_candidate(u8 **lines, u16 color, u8 n, s32 x, s32 y) {
     if (n--) {
-        create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, x, y, color, 0x18, lines[0]);
+        create_text_message_unless_suppressed(0, x, y, color, 0x18, lines[0]);
         if (n) {
-            create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, x, y + 0x16, color, 0x18, lines[1]);
+            create_text_message_unless_suppressed(0, x, y + 0x16, color, 0x18, lines[1]);
         }
     }
 }
@@ -807,7 +820,7 @@ void load_scenario_door_records_and_initialize_admission_bytes_candidate(void) {
 
 /* Script op: enemy group args[0] back (its bit in D_0048BBC0 cleared; the marks of its enemies
    gone). */
-s32 script_op_clear_flag_and_notify_matching_scene_records(u32 *args) {
+s32 script_op_clear_flag(u32 *args) {
     EnemySlot *s = D_0071A030;
     u32 n = args[0];
     s32 i;
@@ -815,28 +828,28 @@ s32 script_op_clear_flag_and_notify_matching_scene_records(u32 *args) {
     D_0048BBC0[n >> 5] &= ~(1 << (n & 0x1F));
     for (i = 0; i < 0x100; i++, s++) {
         if (s->unk26 != 0 && s->unk4 == n) {
-            unregister_first_room_entity_matching_kind_and_signed_id(2, i);
+            unregister_first_room_entity_matching(2, i);
         }
     }
     return 0;
 }
 
 /* The enemy of group (its number sub in it): unk2E = v, told on. */
-void set_first_matching_record2e_and_emit_actor_index_notification_candidate_00578AA0(u8 group, u8 sub, s8 v) {
+void set_first_matching_record2e_and_emit(u8 group, u8 sub, s8 v) {
     s16 i;
     EnemySlot *s = D_0071A030;
 
     for (i = 0; i < D_0048BF60.unkBE; i++, s++) {
         if (s->unk4 == group && s->unk2D == sub) {
             s->unk2E = v;
-            route_six_byte_type_six_two_argument_message(i, v);
+            route_six_byte_type_six_two_argument(i, v);
             return;
         }
     }
 }
 
 /* Sets t's countdown (unk12) to ten times the slot's unk3C, or 150 when that is not positive. */
-void seed_record_route_work_timer_from_ten_times_parameter_candidate(EnemySlot *e, EnemyPlace *t) {
+void seed_record_route_work_timer(EnemySlot *e, EnemyPlace *t) {
     s16 n = e->unk3C * 10;
 
     t->unk12 = n;
@@ -862,7 +875,7 @@ s8 test_record_byte44_equals_one(EnemySlot *e) {
 
 /* Places t from record e: its unk10 and unk16 from the record's position and v (find_nearest_route_point_index_for_neighbor_filters_candidate,
    sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate), its countdown, then write_record_pose. */
-void initialize_record_route_work_and_publish_pose_fields_candidate(EnemyRec *e, EnemyPlace *t, s32 a, s32 b, s8 *v, s32 c) {
+void initialize_record_route_work(EnemyRec *e, EnemyPlace *t, s32 a, s32 b, s8 *v, s32 c) {
     f32 pos[3];
 
     pos[0] = e->pos[0];
@@ -870,13 +883,13 @@ void initialize_record_route_work_and_publish_pose_fields_candidate(EnemyRec *e,
     pos[2] = e->pos[2];
     t->unk10 = find_nearest_route_point_index_for_neighbor_filters_candidate(pos, v[1], v[2], v[0]);
     t->unk16 = sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(pos, v[1], v[2], v[0], (s8)t->unk10);
-    seed_record_route_work_timer_from_ten_times_parameter_candidate((EnemySlot *)e, t);
+    seed_record_route_work_timer((EnemySlot *)e, t);
     write_record_pose(e, pos, a, b, (s8)c);
     t->unk18 = 0;
 }
 
 /* Sets t's unk18 from record e: 8 when its unk2E is 0; 0x14 or 0x15 (by test_record_byte44_equals_one) with bit
-   0 of unk45, 0x16 with bit 1; otherwise 10 when D_0048BF88 is set, after initialize_record_route_from_integer_xyz_or_clear_cursor_candidate. */
+   0 of unk45, 0x16 with bit 1; otherwise 10 when D_0048BF88 is set, after initialize_record_route_from_integer_xyz. */
 s32 initialize_record_route_work_phase_from_flags_candidate(EnemyRec *e, EnemyPlace *t) {
     if (e->unk27[7] == 0) {
         t->unk18 = 8;
@@ -889,7 +902,7 @@ s32 initialize_record_route_work_phase_from_flags_candidate(EnemyRec *e, EnemyPl
     } else if (e->unk45[0] & 2) {
         t->unk18 = 0x16;
     } else {
-        initialize_record_route_from_integer_xyz_or_clear_cursor_candidate();
+        initialize_record_route_from_integer_xyz();
         if (D_0048BF88[0] != 0) {
             t->unk18 = 10;
         }
@@ -898,9 +911,9 @@ s32 initialize_record_route_work_phase_from_flags_candidate(EnemyRec *e, EnemyPl
 }
 
 /* Draws the two lines D_0070E280[0] and [1] at (0x188, 0x198) and (0x1D0, 0x198) in color. */
-void display_two_cached_confirmation_strings_candidate(u16 color) {
-    create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0x188, 0x198, color, 0x18, (u8 *)D_0070E280[0]);
-    create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0x1D0, 0x198, color, 0x18, (u8 *)D_0070E280[1]);
+void display_two_cached_confirmation_strings(u16 color) {
+    create_text_message_unless_suppressed(0, 0x188, 0x198, color, 0x18, (u8 *)D_0070E280[0]);
+    create_text_message_unless_suppressed(0, 0x1D0, 0x198, color, 0x18, (u8 *)D_0070E280[1]);
 }
 
 /* Steps e's unk40 through list; back to 0 at a negative entry. */
@@ -924,7 +937,7 @@ void emit_grid_sized_rectangle_from_signed_coordinates_candidate(s16 x, s16 y, s
 }
 
 /* Whether record e has bit 0 of unk45, unk44 at 1 and its set's timer off (0xFF). */
-s8 test_record_route_flag_and_unassigned_owner_slot_candidate(EnemyRec *e) {
+s8 test_record_route_flag(EnemyRec *e) {
     s8 r = 0;
 
     if ((e->unk45[0] & 1) && e->unk44 == 1 && D_00386310[e->unk0[0]] == 0xFF) {

@@ -41,7 +41,7 @@ extern u8 D_0062EBB0[];
 void cnLBS_Get_RecvMessage(char *, char *, char *);
 s32 find_first_name_row(u8 *, s32, char *);
 char *strncpy(char *, const char *, unsigned int);
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_bank12_sound_by_event(s32);
 
 /* a chat line as cnLBS_Get_ChatMessage fills it */
 typedef struct {
@@ -108,7 +108,7 @@ void func_0054CAC0(NetResult res) {
         if (D_0062EBB0[0] > 8) {
             D_0062EBB0[0] = 8;
         }
-        request_bank_twelve_sound_by_event_second_entry_candidate(3);
+        request_bank12_sound_by_event(3);
     }
 }
 

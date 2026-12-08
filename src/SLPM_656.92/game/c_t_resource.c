@@ -7,7 +7,7 @@
 
 ItemInfo *ItemSlot_TypeInfo(ItemSlot *e);
 s32 is_idle(void);
-s32 is_locally_controlled_actor_candidate(void *o);
+s32 is_locally_controlled_actor(void *o);
 void func_006340E0(void *o, s32 k);
 void func_0068FCB0(void *o, s32 k);
 void func_0058B220(ItemSlot *it, s32 mask, void *o);
@@ -91,7 +91,7 @@ s32 func_00586940(ItemSlot *it, DrawObjFull *o) {
         case 8: func_006340E0(o, 8); break;
         case 15: func_006340E0(o, 9); break;
         }
-        if (is_locally_controlled_actor_candidate(o) == 1 || is_idle() == 1) {
+        if (is_locally_controlled_actor(o) == 1 || is_idle() == 1) {
             if (it->owner - 1 != o->kind) {
                 if (bits == 2) {
                     func_0068FCB0(o, 2);

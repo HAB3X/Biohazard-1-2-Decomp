@@ -50,7 +50,7 @@ extern s8 D_00729028[];
 extern s8 D_00729030[];
 extern s8 D_00729058[];
 s32 Char_TakeMotionChange(DrawObjFull *o);
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+s32 is_locally_controlled_actor(DrawObjFull *o);
 s32 choose_actor_5fa_directional_reaction_motion_from_attacker_yaw_and_height_candidate(DrawObjFull *o);
 void activate_actor_animation_track_banks(DrawObjFull *o);
 #define ENTER_ACTION_ONE(o, kind) \

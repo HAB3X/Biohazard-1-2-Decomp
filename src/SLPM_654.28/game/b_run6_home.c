@@ -24,7 +24,8 @@ typedef struct {
     Vec3 home;
 } HomeView;
 
-void tick_direct_home_destination_until_arrival_or_admitted_action(Thing *t) {
+/* Sets the actor's home as its goal, steps the animation and turns toward it, ending when the actor is there. */
+void tick_direct_home_destination(Thing *t) {
     HomeView *v = (HomeView *)t;
     f32 dx;
     f32 dz;

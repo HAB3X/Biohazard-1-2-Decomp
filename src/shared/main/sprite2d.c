@@ -29,7 +29,7 @@ extern u16 D_0023BAA8;      /* the current texture */
 extern f32 D_002771E0[];    /* the third of the three matrices a 3D point goes through */
 
 s32 flPS2psAddQueue(u32 *pkt);
-u32 convert_packed_color_components_to_guest_half_intensity_range_candidate(u32 c, s32 alphaOnly);
+u32 convert_color_to_half_intensity(u32 c, s32 alphaOnly);
 s16 flPS2ConvScreenX(s16 x);
 s16 flPS2ConvScreenY(s16 y);
 f32 flPS2ConvScreenFX(f32 x);
@@ -53,6 +53,8 @@ void flPS2CheckUV(s16 *t, u16 *u, u16 *v);
 /* Queue a GS packet (DMA tag, VIF codes, GIF data) built in place: copied to the frame's packet buffer
    and sent through VIF1 DIRECT. */
 // src: MH1 0x00175120
+/* Closes a GS packet built in scratchpad (a flush and a direct-mode header), copies it to temporary memory and
+   queues it on the VIF1 DMA channel. */
 s32 flPS2psAddQueue(u32 *pkt) {
     s32 n = (pkt[0] & 0x7FFF) + 1;
     u32 dst = flPS2GetSystemTmpBuff(n * 16, 16);
@@ -66,7 +68,7 @@ s32 flPS2psAddQueue(u32 *pkt) {
 }
 
 /* Whether (x, y, z), after the screen offset, is on the 4096x4096 drawing area and in depth. */
-static s32 test_offset_xy_in_gs_coordinate_range_and_depth_bounds_candidate(f32 x, f32 y, f32 z) {
+static s32 test_offset_xy_in_gs_range(f32 x, f32 y, f32 z) {
     s32 lim = 0xFFF;
 
     x += (f32)D_00282154[0];
@@ -90,9 +92,10 @@ static s32 test_offset_xy_in_gs_coordinate_range_and_depth_bounds_candidate(f32 
 }
 
 /* A line, dropped when an end is off the drawing area. */
-/* likely: flps0002 (high; mh1-xbox's line handler, our clip test; packet PRIM is a line) */
 // src: mh1-xbox flps0.c flps0002
-s32 emit_colored_two_vertex_packet_from_signed_halfword_rectangle_candidate(Rect2D *r) {
+/* Queues a coloured two-vertex rectangle (screen corners x0,y0 and x1,y1); returns 0 when a corner is outside the
+   GS range, and 1 when drawing is off. */
+s32 emit_colored_two_vertex_packet(Rect2D *r) {
     u32 c;
     s32 x;
     s32 y;
@@ -101,17 +104,17 @@ s32 emit_colored_two_vertex_packet_from_signed_halfword_rectangle_candidate(Rect
         return 1;
     }
     copy_quadwords_forward_nonzero_count(D_002123C0, (u128 *)PS2_SPR(0x70000000), 3);
-    c = convert_packed_color_components_to_guest_half_intensity_range_candidate(r->color, 1);
+    c = convert_color_to_half_intensity(r->color, 1);
     *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, 1);
     x = flPS2ConvScreenX(r->x0);
     y = flPS2ConvScreenY(r->y0);
-    if (!test_offset_xy_in_gs_coordinate_range_and_depth_bounds_candidate((s16)x, (s16)y, 1.0f)) {
+    if (!test_offset_xy_in_gs_range((s16)x, (s16)y, 1.0f)) {
         return 0;
     }
     *(u64 *)PS2_SPR(0x70000030) = PRIM_XYZ(x, y);
     x = flPS2ConvScreenX(r->x1);
     y = flPS2ConvScreenY(r->y1);
-    if (!test_offset_xy_in_gs_coordinate_range_and_depth_bounds_candidate((s16)x, (s16)y, 1.0f)) {
+    if (!test_offset_xy_in_gs_range((s16)x, (s16)y, 1.0f)) {
         return 0;
     }
     *(u64 *)PS2_SPR(0x70000038) = PRIM_XYZ(x, y);
@@ -120,9 +123,10 @@ s32 emit_colored_two_vertex_packet_from_signed_halfword_rectangle_candidate(Rect
 }
 
 /* A textured sprite. */
-/* likely: flps0008 (medium; mh1-xbox's, without its UV clamp; packet PRIM is a textured sprite) */
 // src: mh1-xbox flps0.c flps0008
-s32 emit_textured_rectangle_from_signed_position_extent_and_uv_descriptor_candidate(Sprite2D *s) {
+/* Queues a textured rectangle from a sprite descriptor: texture corners (u0,v0) and (u1,v1) over the screen box at
+   x, y of size w by h. */
+s32 emit_textured_rect_from_desc(Sprite2D *s) {
     u32 c;
     s32 x;
     s32 y;
@@ -131,7 +135,7 @@ s32 emit_textured_rectangle_from_signed_position_extent_and_uv_descriptor_candid
         return 1;
     }
     copy_quadwords_forward_nonzero_count(D_00212400, (u128 *)PS2_SPR(0x70000000), 3);
-    c = convert_packed_color_components_to_guest_half_intensity_range_candidate(s->color, 0);
+    c = convert_color_to_half_intensity(s->color, 0);
     *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, 1);
     *(u64 *)PS2_SPR(0x70000030) = (s64)(s->u0 << 4) | ((s64)(s->v0 << 4) << 16);
     x = flPS2ConvScreenX(s->x);
@@ -146,9 +150,9 @@ s32 emit_textured_rectangle_from_signed_position_extent_and_uv_descriptor_candid
 }
 
 /* A flat triangle. */
-/* likely: flps0009 (high; mh1-xbox's matched C builds this code) */
 // src: mh1-xbox flps0.c flps0009
-s32 emit_three_vertex_screen_triangle_with_shared_color_candidate(FlatTri2D *t) {
+/* Queues a single-colour triangle from three screen points. */
+s32 emit_flat_screen_triangle(FlatTri2D *t) {
     u32 c;
     s32 x;
     s32 y;
@@ -157,7 +161,7 @@ s32 emit_three_vertex_screen_triangle_with_shared_color_candidate(FlatTri2D *t) 
         return 1;
     }
     copy_quadwords_forward_nonzero_count(D_00212450, (u128 *)PS2_SPR(0x70000000), 3);
-    c = convert_packed_color_components_to_guest_half_intensity_range_candidate(t->color, 1);
+    c = convert_color_to_half_intensity(t->color, 1);
     *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, 1);
     x = flPS2ConvScreenX(t->x0);
     y = flPS2ConvScreenY(t->y0);
@@ -173,9 +177,9 @@ s32 emit_three_vertex_screen_triangle_with_shared_color_candidate(FlatTri2D *t) 
 }
 
 /* A textured triangle of the current texture, its UVs kept inside it. */
-/* likely: flps000C (high; mh1-xbox's, with a fixed colour) */
 // src: mh1-xbox flps0.c flps000C
-s32 emit_textured_screen_triangle_with_texture_limited_uv_pairs_candidate(TexTri2D *t) {
+/* Queues a triangle of the current texture from three screen points, each with its (clamped) texture coordinates. */
+s32 emit_textured_screen_triangle(TexTri2D *t) {
     FlTexture *tex;
     s32 x;
     s32 y;
@@ -206,9 +210,8 @@ s32 emit_textured_screen_triangle_with_texture_limited_uv_pairs_candidate(TexTri
 }
 
 /* A sprite at screen-space float corners. */
-/* likely: flps0D00 (high; mh1-xbox's matched C builds this code) */
 // src: mh1-xbox flps0.c flps0D00
-s32 emit_float_screen_sprite_with_shared_rgbq_candidate(Sprite3D *l) {
+s32 emit_float_screen_sprite(Sprite3D *l) {
     u32 c;
     f32 x;
     f32 y;
@@ -218,7 +221,7 @@ s32 emit_float_screen_sprite_with_shared_rgbq_candidate(Sprite3D *l) {
         return 1;
     }
     copy_quadwords_forward_nonzero_count(D_00212500, (u128 *)PS2_SPR(0x70000000), 3);
-    c = convert_packed_color_components_to_guest_half_intensity_range_candidate(l->color, 1);
+    c = convert_color_to_half_intensity(l->color, 1);
     *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, *(u32 *)&l->q0);
     x = flPS2ConvScreenFX(l->x0);
     y = flPS2ConvScreenFY(l->y0);
@@ -233,9 +236,8 @@ s32 emit_float_screen_sprite_with_shared_rgbq_candidate(Sprite3D *l) {
 }
 
 /* A textured sprite at float corners, taken to GS screen space by hand. */
-/* likely: flps0F00 (high; mh1-xbox's matched C builds this code) */
 // src: mh1-xbox flps0.c flps0F00
-s32 emit_float_textured_screen_sprite_with_endpoint_st_products_candidate(TexSprite3D *s) {
+s32 emit_float_textured_sprite(TexSprite3D *s) {
     u32 c;
     f32 x;
     f32 y;
@@ -247,7 +249,7 @@ s32 emit_float_textured_screen_sprite_with_endpoint_st_products_candidate(TexSpr
         return 1;
     }
     copy_quadwords_forward_nonzero_count(D_00212540, (u128 *)PS2_SPR(0x70000000), 3);
-    c = convert_packed_color_components_to_guest_half_intensity_range_candidate(s->color, 0);
+    c = convert_color_to_half_intensity(s->color, 0);
     *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, *(u32 *)&s->q0);
     st = s->s0 * s->q0;
     tt = s->t0 * s->q0;
@@ -276,9 +278,8 @@ s32 emit_float_textured_screen_sprite_with_endpoint_st_products_candidate(TexSpr
 }
 
 /* A 3D line through the world, view and projection matrices, dropped when an end is clipped. */
-/* likely: flps1300 (low; mh1-xbox's sprite handler, with a clip test and a line packet) */
 // src: mh1-xbox flps0.c flps1300
-s32 project_two_colored_points_and_emit_admitted_gouraud_line_candidate(WorldLine *l) {
+s32 project_and_emit_gouraud_line(WorldLine *l) {
     u32 c;
     f32 x;
     f32 y;
@@ -294,23 +295,23 @@ s32 project_two_colored_points_and_emit_admitted_gouraud_line_candidate(WorldLin
     Mtx_Mul(m, m, D_002771E0);
     flvecApplyMatTrans(v, l->v0, m);
     v[3] = 1.0f / v[3];
-    c = convert_packed_color_components_to_guest_half_intensity_range_candidate(l->color[0], 1);
+    c = convert_color_to_half_intensity(l->color[0], 1);
     *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, *(u32 *)&v[3]);
     x = flPS2ConvScreenFX(v[0]);
     y = flPS2ConvScreenFY(v[1]);
     z = flPS2ConvScreenFZ(v[2]);
-    if (!test_offset_xy_in_gs_coordinate_range_and_depth_bounds_candidate(x, y, z)) {
+    if (!test_offset_xy_in_gs_range(x, y, z)) {
         return 0;
     }
     *(u64 *)PS2_SPR(0x70000030) = PRIM_XYZF(x, y, z);
     flvecApplyMatTrans(v, l->v1, m);
     v[3] = 1.0f / v[3];
-    c = convert_packed_color_components_to_guest_half_intensity_range_candidate(l->color[1], 1);
+    c = convert_color_to_half_intensity(l->color[1], 1);
     *(u64 *)PS2_SPR(0x70000038) = PRIM_RGBAQ(c, *(u32 *)&v[3]);
     x = flPS2ConvScreenFX(v[0]);
     y = flPS2ConvScreenFY(v[1]);
     z = flPS2ConvScreenFZ(v[2]);
-    if (!test_offset_xy_in_gs_coordinate_range_and_depth_bounds_candidate(x, y, z)) {
+    if (!test_offset_xy_in_gs_range(x, y, z)) {
         return 0;
     }
     *(u64 *)PS2_SPR(0x70000040) = PRIM_XYZF(x, y, z);
@@ -319,9 +320,8 @@ s32 project_two_colored_points_and_emit_admitted_gouraud_line_candidate(WorldLin
 }
 
 /* A 3D sprite through the matrices. */
-/* likely: flps1300 (high; mh1-xbox's matched C builds this code) */
 // src: mh1-xbox flps0.c flps1300
-s32 project_two_points_and_emit_shared_color_sprite_candidate(WorldSprite *l) {
+s32 project_and_emit_flat_sprite(WorldSprite *l) {
     u32 c;
     f32 x;
     f32 y;
@@ -337,7 +337,7 @@ s32 project_two_points_and_emit_shared_color_sprite_candidate(WorldSprite *l) {
     Mtx_Mul(m, m, D_002771E0);
     flvecApplyMatTrans(v, l->v0, m);
     v[3] = 1.0f / v[3];
-    c = convert_packed_color_components_to_guest_half_intensity_range_candidate(l->color, 1);
+    c = convert_color_to_half_intensity(l->color, 1);
     *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, *(u32 *)&v[3]);
     x = flPS2ConvScreenFX(v[0]);
     y = flPS2ConvScreenFY(v[1]);
@@ -354,9 +354,8 @@ s32 project_two_points_and_emit_shared_color_sprite_candidate(WorldSprite *l) {
 }
 
 /* A textured 3D sprite through the matrices. */
-/* likely: flps1400 (high; mh1-xbox's matched C builds this code) */
 // src: mh1-xbox flps0.c flps1400
-s32 project_textured_sprite_endpoints_and_pack_reciprocal_weighted_st_candidate(TexWorldSprite *s) {
+s32 project_and_emit_textured_sprite(TexWorldSprite *s) {
     u32 c;
     f32 x;
     f32 y;
@@ -372,7 +371,7 @@ s32 project_textured_sprite_endpoints_and_pack_reciprocal_weighted_st_candidate(
     copy_quadwords_forward_nonzero_count(D_00212620, (u128 *)PS2_SPR(0x70000000), 3);
     Mtx_Mul(m, (f32 *)PS2_SPR(0x70003700), (f32 *)PS2_SPR(0x70003F40));
     Mtx_Mul(m, m, D_002771E0);
-    c = convert_packed_color_components_to_guest_half_intensity_range_candidate(s->color, 0);
+    c = convert_color_to_half_intensity(s->color, 0);
     flvecApplyMatTrans(v, s->v0, m);
     v[3] = 1.0f / v[3];
     *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, *(u32 *)&v[3]);
@@ -397,9 +396,8 @@ s32 project_textured_sprite_endpoints_and_pack_reciprocal_weighted_st_candidate(
 }
 
 /* A Gouraud-shaded, textured 3D triangle through the matrices. */
-/* likely: flps1600 (high; mh1-xbox's matched C builds this code) */
 // src: mh1-xbox flps0.c flps1600
-s32 project_three_colored_textured_vertices_to_triangle_packet_candidate(WorldTri *t) {
+s32 project_textured_triangle_packet(WorldTri *t) {
     u32 c;
     f32 x;
     f32 y;
@@ -415,7 +413,7 @@ s32 project_three_colored_textured_vertices_to_triangle_packet_candidate(WorldTr
     copy_quadwords_forward_nonzero_count(D_00212670, (u128 *)PS2_SPR(0x70000000), 3);
     Mtx_Mul(m, (f32 *)PS2_SPR(0x70003700), (f32 *)PS2_SPR(0x70003F40));
     Mtx_Mul(m, m, D_002771E0);
-    c = convert_packed_color_components_to_guest_half_intensity_range_candidate(t->color[0], 0);
+    c = convert_color_to_half_intensity(t->color[0], 0);
     flvecApplyMatTrans(v, t->v0, m);
     v[3] = 1.0f / v[3];
     *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, *(u32 *)&v[3]);
@@ -426,7 +424,7 @@ s32 project_three_colored_textured_vertices_to_triangle_packet_candidate(WorldTr
     y = flPS2ConvScreenFY(v[1]);
     z = flPS2ConvScreenFZ(v[2]);
     *(u64 *)PS2_SPR(0x70000038) = PRIM_XYZF(x, y, z);
-    c = convert_packed_color_components_to_guest_half_intensity_range_candidate(t->color[1], 0);
+    c = convert_color_to_half_intensity(t->color[1], 0);
     flvecApplyMatTrans(v, t->v1, m);
     v[3] = 1.0f / v[3];
     *(u64 *)PS2_SPR(0x70000040) = PRIM_RGBAQ(c, *(u32 *)&v[3]);
@@ -437,7 +435,7 @@ s32 project_three_colored_textured_vertices_to_triangle_packet_candidate(WorldTr
     y = flPS2ConvScreenFY(v[1]);
     z = flPS2ConvScreenFZ(v[2]);
     *(u64 *)PS2_SPR(0x70000050) = PRIM_XYZF(x, y, z);
-    c = convert_packed_color_components_to_guest_half_intensity_range_candidate(t->color[2], 0);
+    c = convert_color_to_half_intensity(t->color[2], 0);
     flvecApplyMatTrans(v, t->v2, m);
     v[3] = 1.0f / v[3];
     *(u64 *)PS2_SPR(0x70000058) = PRIM_RGBAQ(c, *(u32 *)&v[3]);
@@ -453,7 +451,7 @@ s32 project_three_colored_textured_vertices_to_triangle_packet_candidate(WorldTr
 }
 
 /* PS2 alpha (0-128) from 0-255: the alpha only, or (all 0) every channel. */
-u32 convert_packed_color_components_to_guest_half_intensity_range_candidate(u32 c, s32 alphaOnly) {
+u32 convert_color_to_half_intensity(u32 c, s32 alphaOnly) {
     u8 b[4];
     s32 i;
 
@@ -516,7 +514,7 @@ s32 net_flps0004(Rect2D *r) {
     y0 += oy;
     y1 += oy;
     copy_quadwords_forward_nonzero_count((u128 *)D_00216460, (u128 *)PS2_SPR(0x70000000), 3);
-    c = convert_packed_color_components_to_guest_half_intensity_range_candidate(r->color, 1);
+    c = convert_color_to_half_intensity(r->color, 1);
     *(u64 *)PS2_SPR(0x70000028) = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) | ((u64)(c & 0xFF) << 16) |
                                    ((u64)((c >> 24) & 0xFF) << 24)) |
                                   ((u64)1 << 32);
@@ -528,7 +526,7 @@ s32 net_flps0004(Rect2D *r) {
 #endif
 
 /* Clear the screen to a colour: mode 0 with Z test, 1 without. */
-s32 emit_full_viewport_colored_primitive_packet_candidate(u8 mode, u32 c) {
+s32 emit_full_viewport_color_packet(u8 mode, u32 c) {
     switch (mode) {
     case 0:
         D_00213520[4] = 0x3200F;
@@ -551,7 +549,7 @@ s32 emit_full_viewport_colored_primitive_packet_candidate(u8 mode, u32 c) {
 /* A textured rectangle (the current texture) in 640x448 screen coordinates. */
 #ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
-s32 emit_textured_sprite_from_signed_halfword_descriptor_candidate(Sprite2D *s) {
+s32 emit_textured_sprite_from_desc(Sprite2D *s) {
     s32 ox;
     s32 oy;
     s32 x;
@@ -576,7 +574,7 @@ s32 emit_textured_sprite_from_signed_halfword_descriptor_candidate(Sprite2D *s) 
         x += ox * 16;
         y += oy * 16;
         copy_quadwords_forward_nonzero_count((u128 *)D_00216410, (u128 *)PS2_SPR(0x70000000), 3);
-        c = convert_packed_color_components_to_guest_half_intensity_range_candidate(s->color, 0);
+        c = convert_color_to_half_intensity(s->color, 0);
         *(u64 *)PS2_SPR(0x70000028) = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) |
                                        ((u64)(c & 0xFF) << 16) | ((u64)((c >> 24) & 0xFF) << 24)) |
                                       ((u64)1 << 32);
@@ -593,7 +591,7 @@ s32 emit_textured_sprite_from_signed_halfword_descriptor_candidate(Sprite2D *s) 
 /* A textured triangle (the current texture) in 640x448 screen coordinates. */
 #ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
-s32 emit_textured_screen_triangle_with_three_uv_pairs_and_single_color(Tri2D *t) {
+s32 emit_textured_triangle_three_uv(Tri2D *t) {
     s32 ox;
     s32 oy;
     s32 x0, x1, x2;
@@ -625,7 +623,7 @@ s32 emit_textured_screen_triangle_with_three_uv_pairs_and_single_color(Tri2D *t)
     y1 += oy;
     y2 += oy;
     copy_quadwords_forward_nonzero_count((u128 *)D_00216510, (u128 *)PS2_SPR(0x70000000), 3);
-    c = convert_packed_color_components_to_guest_half_intensity_range_candidate(t->color, 0);
+    c = convert_color_to_half_intensity(t->color, 0);
     *(u64 *)PS2_SPR(0x70000028) = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) | ((u64)(c & 0xFF) << 16) |
                                    ((u64)((c >> 24) & 0xFF) << 24)) |
                                   ((u64)1 << 32);

@@ -14,6 +14,7 @@ extern Thing *D_24B298;
 extern void (*D_0074DAA0[])(Thing *);
 void func_006D3980(Thing *t);
 
+/* Returns a distance for a room object (50 times a value), or 0 when it is unused or flagged. */
 f32 func_0068B270(u8 idx) {
     u8 *e = D_00395720[idx & 0x1F];
 

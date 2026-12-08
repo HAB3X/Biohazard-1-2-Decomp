@@ -15,7 +15,9 @@ void route_actor_authority_to_category_control_handler_or_local_default_state_ca
 s32 test_actor_related_target_vertical_and_state_action_admission_candidate(Thing *t);
 void select_actor_height_and_related_flag_action_transition_candidate(Thing *t);
 
-void tick_idle_hold_timers_then_conditionally_admit_target_action(Thing *t) {
+/* Counts the actor's hold and wait timers down; when the wait ends hands the actor on to its next action,
+   otherwise steps its animation. */
+void tick_idle_hold_timers(Thing *t) {
     TimerView *v = (TimerView *)t;
 
     if (--v->holdTimer <= 0) {
@@ -32,7 +34,9 @@ void tick_idle_hold_timers_then_conditionally_admit_target_action(Thing *t) {
     }
 }
 
-void tick_dual_wait_timers_and_gate_target_action_on_animation_result_two(Thing *t) {
+/* Counts the actor's hold and wait timers down; when the wait ends hands the actor on to its next action,
+   otherwise steps its animation. */
+void tick_dual_wait_timers(Thing *t) {
     TimerView *v = (TimerView *)t;
 
     if (--v->holdTimer <= 0) {

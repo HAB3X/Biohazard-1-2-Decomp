@@ -24,9 +24,9 @@ void save_actor_primary_state_replace_it_and_initialize_new_state_timer(DrawObjF
 void switch_actor_60bd20_motion_with_zero_offset_and_state_blend_candidate(DrawObjFull *o, s32 motion);
 void spawn_linked_effects_72_73_74(DrawObjFull *o);
 void save_actor_60bd20_previous_state_and_reset_seed_transition_candidate(DrawObjFull *t, s32 act, s32 step);
-void request_room_owner_by_session_mode_candidate(s32 id);
-s32 is_locally_controlled_actor_candidate(void *o);
-void request_class_zero_actor_sound_from_identity_bank_candidate(DrawObjFull *o, s32 a);
+void request_room_owner_by_session_mode(s32 id);
+s32 is_locally_controlled_actor(void *o);
+void request_class0_actor_sound(DrawObjFull *o, s32 a);
 extern u8 D_006D54B0[];
 extern u8 D_006D54B8[];
 extern u8 D_006DC1D8[];
@@ -52,7 +52,7 @@ void set_actor_family_primary_substate_and_reinitialize_phase_timer(DrawObjFull 
 s32 Thing_TakeCandidateTarget(DrawObjFull *o);
 extern u8 D_0071A05A[];
 extern u8 D_0071A05E[];
-s32 get_first_room_owner_with_local_room_fallback_candidate(u16 room);
+s32 get_first_room_owner(u16 room);
 void conditionally_encode_actor_action_and_flush_changed_record_candidate(DrawObjFull *o, s32 a);
 void set_variant_f_action_state_and_initialize_counters_candidate(DrawObjFull *o, s32 act, s32 step);
 void Char_RunKindStep(DrawObjFull *o);
@@ -62,7 +62,8 @@ void choose_variant_f_random_primary_one_state_zero_to_two_candidate(DrawObjFull
 s32 refresh_variant_f_contact_and_priority_target_returning_boolean_candidate(DrawObjFull *o);
 void choose_variant_f_target_action_or_turn_from_relationship_candidate(DrawObjFull *o);
 
-void hold_action30_descriptor7092c8_with_ba4_flag1000000(DrawObjFull *o) {
+/* Plays one motion of action 0x30 and ticks its animation. */
+void hold_action30_descriptor7092c8(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     o->unkBA4 |= 0x40;
     o->unkBA4 |= 0x1000000;
@@ -91,7 +92,8 @@ void hold_action30_descriptor7092c8_with_ba4_flag1000000(DrawObjFull *o) {
     }
 }
 
-void hold_action30_descriptor7092d8_with_ba4_flag1000000(DrawObjFull *o) {
+/* Plays another motion of action 0x30 and ticks its animation. */
+void hold_action30_descriptor7092d8(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     o->unkBA4 |= 0x40;
     o->unkBA4 |= 0x1000000;
@@ -120,7 +122,7 @@ void hold_action30_descriptor7092d8_with_ba4_flag1000000(DrawObjFull *o) {
     }
 }
 
-void play_visual34_descriptor16d_then_return_base_candidate(DrawObjFull *o) {
+void play_visual34_descriptor16d(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
@@ -159,7 +161,7 @@ void play_visual34_descriptor16d_then_return_base_candidate(DrawObjFull *o) {
     }
 }
 
-void play_visual34_descriptor16e_then_return_base_candidate(DrawObjFull *o) {
+void play_visual34_descriptor16e(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
@@ -198,7 +200,7 @@ void play_visual34_descriptor16e_then_return_base_candidate(DrawObjFull *o) {
     }
 }
 
-void play_action30_descriptor709288_then_cleanup_and_restore_idle(DrawObjFull *o) {
+void play_action30_descriptor709288(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
@@ -248,7 +250,7 @@ void play_action30_descriptor709288_then_cleanup_and_restore_idle(DrawObjFull *o
     }
 }
 
-void play_action30_descriptor709298_then_complete_matching_event_and_restore_idle(DrawObjFull *o) {
+void play_action30_descriptor709298(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
@@ -298,7 +300,8 @@ void play_action30_descriptor709298_then_complete_matching_event_and_restore_idl
     }
 }
 
-void tick_motion_twenty_one_then_enter_recovery_substate_zero_candidate(DrawObjFull *o) {
+/* Starts motion 0x21, then sends the actor to action 4 when the animation ends. */
+void tick_motion_twenty_one(DrawObjFull *o) {
     o->unk54A |= 4;
     switch (o->act[2]) {
     case 0:
@@ -313,7 +316,8 @@ void tick_motion_twenty_one_then_enter_recovery_substate_zero_candidate(DrawObjF
     }
 }
 
-void tick_motion_twenty_two_then_enter_recovery_substate_zero_candidate(DrawObjFull *o) {
+/* Starts motion 0x22, then sends the actor to action 4 when the animation ends. */
+void tick_motion_twenty_two(DrawObjFull *o) {
     o->unk54A |= 4;
     switch (o->act[2]) {
     case 0:
@@ -328,7 +332,8 @@ void tick_motion_twenty_two_then_enter_recovery_substate_zero_candidate(DrawObjF
     }
 }
 
-void tick_actor_60bd20_primary_four_secondary_two_motion10_and_linked_effect_candidate(DrawObjFull *o) {
+/* Starts motion 0x10 with linked effects, then moves the actor to action 4, substate 3 when the animation ends. */
+void tick_actor_60bd20_primary_four_effect(DrawObjFull *o) {
     o->unk31[1] = 0xFF;
     FIELD(o, u32, 0xC94) |= 0x201;
     switch (o->act[2]) {
@@ -345,7 +350,8 @@ void tick_actor_60bd20_primary_four_secondary_two_motion10_and_linked_effect_can
     }
 }
 
-void tick_actor_60bd20_primary_four_secondary_six_motion13_and_linked_effect_candidate(DrawObjFull *o) {
+/* Starts motion 0x13 with linked effects, then moves the actor to action 4, substate 7 when the animation ends. */
+void tick_actor_60bd20_primary_effect(DrawObjFull *o) {
     o->unk31[1] = 0xFF;
     FIELD(o, u32, 0xC94) |= 0x201;
     switch (o->act[2]) {
@@ -362,6 +368,8 @@ void tick_actor_60bd20_primary_four_secondary_six_motion13_and_linked_effect_can
     }
 }
 
+/* Sets up an actor whose health is gone: flags it, stops its motion, requests its room owner and plays its death
+   sound. */
 void enter_zero_health_terminal_actor_and_request_authority_sound_zero_variant_candidate(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     o->unk31[1] = 0xFF;
@@ -380,11 +388,11 @@ void enter_zero_health_terminal_actor_and_request_authority_sound_zero_variant_c
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
         if (o->type == 0) {
-            request_room_owner_by_session_mode_candidate(FIELD(o, u8, 3));
+            request_room_owner_by_session_mode(FIELD(o, u8, 3));
         }
-        if (is_locally_controlled_actor_candidate(o) == 1) {
+        if (is_locally_controlled_actor(o) == 1) {
             D_0048BF60.unkA7 = 1;
-            request_class_zero_actor_sound_from_identity_bank_candidate(o, 0);
+            request_class0_actor_sound(o, 0);
         }
         break;
     case 1:
@@ -392,6 +400,8 @@ void enter_zero_health_terminal_actor_and_request_authority_sound_zero_variant_c
     }
 }
 
+/* Sets up an actor whose health is gone: flags it, stops its motion, requests its room owner and plays its death
+   sound. */
 void enter_zero_health_terminal_actor_and_request_authority_sound_zero_second_variant_candidate(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     o->unk31[1] = 0xFF;
@@ -410,11 +420,11 @@ void enter_zero_health_terminal_actor_and_request_authority_sound_zero_second_va
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
         if (o->type == 0) {
-            request_room_owner_by_session_mode_candidate(FIELD(o, u8, 3));
+            request_room_owner_by_session_mode(FIELD(o, u8, 3));
         }
-        if (is_locally_controlled_actor_candidate(o) == 1) {
+        if (is_locally_controlled_actor(o) == 1) {
             D_0048BF60.unkA7 = 1;
-            request_class_zero_actor_sound_from_identity_bank_candidate(o, 0);
+            request_class0_actor_sound(o, 0);
         }
         break;
     case 1:
@@ -422,7 +432,8 @@ void enter_zero_health_terminal_actor_and_request_authority_sound_zero_second_va
     }
 }
 
-void actor_phase_sequence_motion02fc_with_track_activation_candidate(DrawObjFull *o) {
+/* Plays one motion of action 0x25 (reference 0x6D54B0) and ticks its animation. */
+void actor_phase_sequence_motion02fc(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     o->unk553 = 0;
     if (Char_TakeMotionChange(o)) {
@@ -449,7 +460,8 @@ void actor_phase_sequence_motion02fc_with_track_activation_candidate(DrawObjFull
     }
 }
 
-void tick_actor_61c3e0_primary_four_motion2a_health_restore_candidate(DrawObjFull *o) {
+/* Starts motion 0x2A and clears the actor's counters, then picks its next action when the animation ends. */
+void tick_actor_61c3e0_primary_four_motion2a(DrawObjFull *o) {
     o->unk54A |= 4;
     switch (o->act[2]) {
     case 0:
@@ -470,7 +482,8 @@ void tick_actor_61c3e0_primary_four_motion2a_health_restore_candidate(DrawObjFul
     }
 }
 
-void actor_phase_sequence_motion02fd_with_track_activation_candidate(DrawObjFull *o) {
+/* Plays another motion of action 0x25 (reference 0x6D54B8) and ticks its animation. */
+void actor_phase_sequence_motion02fd(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     o->unk553 = 0;
     if (Char_TakeMotionChange(o)) {
@@ -497,7 +510,8 @@ void actor_phase_sequence_motion02fd_with_track_activation_candidate(DrawObjFull
     }
 }
 
-void initialize_visual31_and_loop_descriptor3a1_candidate(DrawObjFull *o) {
+/* Plays the looping motion of action 0x31 and ticks its animation. */
+void initialize_visual31_and_loop(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     o->unk553 = 0;
     if (Char_TakeMotionChange(o)) {
@@ -524,7 +538,8 @@ void initialize_visual31_and_loop_descriptor3a1_candidate(DrawObjFull *o) {
     }
 }
 
-void tick_actor_61c3e0_primary_four_motion2e_health_restore_candidate(DrawObjFull *o) {
+/* Starts motion 0x2E and clears the actor's counters, then picks its next action when the animation ends. */
+void tick_actor_61c3e0_primary_four_motion2e(DrawObjFull *o) {
     o->unk54A |= 4;
     switch (o->act[2]) {
     case 0:
@@ -545,7 +560,8 @@ void tick_actor_61c3e0_primary_four_motion2e_health_restore_candidate(DrawObjFul
     }
 }
 
-void tick_actor_61c3e0_primary_four_motion2b_terminal_route_candidate(DrawObjFull *o) {
+/* Starts motion 0x2B, then moves the actor to action 4, substate 8 or 3 by a saved flag when the animation ends. */
+void tick_actor_61c3e0_primary_four_motion2b(DrawObjFull *o) {
     o->unk31[1] = 0xFF;
     FIELD(o, u32, 0xC94) |= 0x201;
     o->unk54A |= 4;
@@ -566,7 +582,8 @@ void tick_actor_61c3e0_primary_four_motion2b_terminal_route_candidate(DrawObjFul
     }
 }
 
-void tick_actor_61c3e0_primary_four_motion2f_terminal_route_candidate(DrawObjFull *o) {
+/* Starts motion 0x2F, then moves the actor to action 4, substate 8 or 7 by a saved flag when the animation ends. */
+void tick_actor_61c3e0_primary_four_motion2f(DrawObjFull *o) {
     o->unk31[1] = 0xFF;
     FIELD(o, u32, 0xC94) |= 0x201;
     o->unk54A |= 4;
@@ -605,7 +622,8 @@ void func_0062A8A0(DrawObjFull *o);
 void select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(DrawObjFull *t, s32 motion);
 void select_actor_target_response_then_adjust_approach_turn_and_restore_phase(DrawObjFull *t);
 
-void retreat_with_motion8_opposite_target_turn_and_speed_column_zero(DrawObjFull *o) {
+/* Starts motion 8, turns the actor away from its target while its wait runs, then picks its next response. */
+void retreat_with_motion8_opposite_target(DrawObjFull *o) {
     s16 t;
 
     switch (o->act[2]) {
@@ -631,7 +649,8 @@ void retreat_with_motion8_opposite_target_turn_and_speed_column_zero(DrawObjFull
     }
 }
 
-void retreat_with_motion9_opposite_target_turn_and_speed_column_one(DrawObjFull *o) {
+/* Starts motion 9, turns the actor away from its target while its wait runs, then picks its next response. */
+void retreat_with_motion9_opposite_target(DrawObjFull *o) {
     s16 t;
 
     switch (o->act[2]) {
@@ -657,7 +676,7 @@ void retreat_with_motion9_opposite_target_turn_and_speed_column_one(DrawObjFull 
     }
 }
 
-void chase_target_using_motion8_route_goal_slow_turn_and_speed_column_zero(DrawObjFull *o) {
+void chase_target_using_motion8_route_goal(DrawObjFull *o) {
     s16 t;
 
     switch (o->act[2]) {
@@ -698,7 +717,7 @@ void chase_target_using_motion8_route_goal_slow_turn_and_speed_column_zero(DrawO
     }
 }
 
-void chase_target_using_motion9_route_goal_fast_turn_and_speed_column_one(DrawObjFull *o) {
+void chase_target_using_motion9_route_goal(DrawObjFull *o) {
     s16 t;
 
     switch (o->act[2]) {
@@ -739,7 +758,7 @@ void chase_target_using_motion9_route_goal_fast_turn_and_speed_column_one(DrawOb
     }
 }
 
-void play_ba0_ba4_flagged_action30_descriptor7092d0_then_enter_c8(DrawObjFull *o) {
+void play_ba0_ba4_flagged_action30(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     o->unkBA0 |= 0x800000;
     o->unkBA4 |= 0x40;
@@ -779,7 +798,7 @@ void play_ba0_ba4_flagged_action30_descriptor7092d0_then_enter_c8(DrawObjFull *o
     }
 }
 
-void play_ba0_ba4_flagged_action30_descriptor7092e0_then_enter_c5(DrawObjFull *o) {
+void play_ba0_ba4_flagged_action30_c5(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     o->unkBA0 |= 0x800000;
     o->unkBA4 |= 0x40;
@@ -819,7 +838,9 @@ void play_ba0_ba4_flagged_action30_descriptor7092e0_then_enter_c5(DrawObjFull *o
     }
 }
 
-void variant_e_motion3_boundary_or_contact_wait_candidate(DrawObjFull *o) {
+/* Plays motion 3, then at each loop either picks the next state, or counts down a wait while it looks for a
+   target. */
+void variant_e_motion3_boundary(DrawObjFull *o) {
     s16 t;
 
     switch (o->act[2]) {
@@ -857,7 +878,9 @@ void variant_e_motion3_boundary_or_contact_wait_candidate(DrawObjFull *o) {
     }
 }
 
-void variant_e_motion4_boundary_or_contact_wait_candidate(DrawObjFull *o) {
+/* Plays motion 4, then at each loop either picks the next state, or counts down a wait while it looks for a
+   target. */
+void variant_e_motion4_boundary(DrawObjFull *o) {
     s16 t;
 
     switch (o->act[2]) {
@@ -895,7 +918,7 @@ void variant_e_motion4_boundary_or_contact_wait_candidate(DrawObjFull *o) {
     }
 }
 
-void actor_action_one_states4d_4e_4f_motion1011_candidate(DrawObjFull *o) {
+void actor_action_one_states4d_4e_4f(DrawObjFull *o) {
     o->unk54A |= 0x10;
     if (Char_TakeMotionChange(o)) {
         o->act[0] = 1;
@@ -934,7 +957,7 @@ void actor_action_one_states4d_4e_4f_motion1011_candidate(DrawObjFull *o) {
     }
 }
 
-void actor_action_one_states50_51_52_motion1015_candidate(DrawObjFull *o) {
+void actor_action_one_states50_51_52(DrawObjFull *o) {
     o->unk54A |= 0x10;
     if (Char_TakeMotionChange(o)) {
         o->act[0] = 1;
@@ -973,7 +996,9 @@ void actor_action_one_states50_51_52_motion1015_candidate(DrawObjFull *o) {
     }
 }
 
-void primary_two_state3_contact_descriptor13_and_target_readmission_candidate(DrawObjFull *o) {
+/* Plays motion 0x13 with a contact descriptor; returns to action 1 when it ends, or takes a candidate target and
+   moves on when its flag is set. */
+void primary_two_state3_contact_descriptor13(DrawObjFull *o) {
     if (o->unk24 != 0) {
         FIELD(o, u8, 0xBA5) = 1;
         switch (o->act[2]) {
@@ -1000,7 +1025,9 @@ void primary_two_state3_contact_descriptor13_and_target_readmission_candidate(Dr
     }
 }
 
-void primary_two_state5_contact_descriptor18_and_shorter_return_timer_candidate(DrawObjFull *o) {
+/* Plays motion 0x18 with a contact descriptor; returns to action 1 when it ends, or takes a candidate target and
+   moves on when its flag is set. */
+void primary_two_state5_contact_descriptor18(DrawObjFull *o) {
     if (o->unk24 != 0) {
         FIELD(o, u8, 0xBA5) = 1;
         switch (o->act[2]) {
@@ -1039,6 +1066,8 @@ s32 Char_CheckZonesAndIdle(DrawObjFull *o);
 s32 apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(DrawObjFull *o);
 s32 enter_character_specific_secondary_action_fourteen_to_twentyseven(DrawObjFull *o);
 
+/* Lets the actor break off its action when the controls are released or a button is pressed; returns 1 when it
+   did. */
 s32 interrupt_direction_eight_state_on_control_loss_primary_request_or_target_reset(DrawObjFull *o) {
     u32 f;
 
@@ -1075,6 +1104,8 @@ s32 interrupt_direction_eight_state_on_control_loss_primary_request_or_target_re
     return 0;
 }
 
+/* Lets the actor break off its action when the controls are released or a button is pressed; returns 1 when it
+   did. */
 s32 interrupt_direction_four_state_on_control_loss_primary_request_or_target_reset(DrawObjFull *o) {
     u32 f;
 
@@ -1111,7 +1142,8 @@ s32 interrupt_direction_four_state_on_control_loss_primary_request_or_target_res
     return 0;
 }
 
-void restore_secondary_actor_health_slot_status_then_tick_recovery_motion_one_e_candidate(DrawObjFull *o) {
+/* Starts motion 0x1E and restores the actor's health slot, then returns it to action 1 when the animation ends. */
+void restore_secondary_actor_health_slot(DrawObjFull *o) {
     o->unk54A |= 4;
     switch (o->act[2]) {
     case 0:
@@ -1133,7 +1165,8 @@ void restore_secondary_actor_health_slot_status_then_tick_recovery_motion_one_e_
     }
 }
 
-void restore_secondary_actor_health_slot_status_then_tick_recovery_motion_one_d_candidate(DrawObjFull *o) {
+/* Starts motion 0x1D and restores the actor's health slot, then returns it to action 1 when the animation ends. */
+void restore_secondary_actor_health_slot_d(DrawObjFull *o) {
     o->unk54A |= 4;
     switch (o->act[2]) {
     case 0:
@@ -1155,7 +1188,9 @@ void restore_secondary_actor_health_slot_status_then_tick_recovery_motion_one_d_
     }
 }
 
-void variant_f_hide_until_room_class_gate_then_state1_candidate(DrawObjFull *o) {
+/* Hides the actor until its room's owner is this player and its record is active, then sends the actor to action
+   5. */
+void variant_f_hide_until_room_class_gate(DrawObjFull *o) {
     o->unk54A |= 1;
     FIELD(o, u8, 0xBA5) = 1;
     switch (o->act[2]) {
@@ -1164,7 +1199,7 @@ void variant_f_hide_until_room_class_gate_then_state1_candidate(DrawObjFull *o) 
         FIELD(o, u8, 1) = 0;
         break;
     case 1:
-        if (D_0048BF60.unk1D == get_first_room_owner_with_local_room_fallback_candidate(FIELD(o, u16, 0x1E2))) {
+        if (D_0048BF60.unk1D == get_first_room_owner(FIELD(o, u16, 0x1E2))) {
             if (D_0071A05E[o->unkB98 * 0x60] != 0) {
                 FIELD(o, u8, 0xC2B) = 2;
                 D_0071A05A[o->unkB98 * 0x60] = 2;
@@ -1176,6 +1211,7 @@ void variant_f_hide_until_room_class_gate_then_state1_candidate(DrawObjFull *o) 
     }
 }
 
+/* Steps the actor toward its goal in substate 0xF until it is within 50 units, then holds. */
 void tick_FB7_four_substate_F_approach_until_full_distance_below_fifty_candidate(DrawObjFull *o) {
     switch (*(u8 *)((s32)o + VER(0xFB8, 0xFD4))) {   /* match: integer address arithmetic, so that the later reads of 0xFB8 do not share its address */
     case 0:
@@ -1202,6 +1238,7 @@ void tick_FB7_four_substate_F_approach_until_full_distance_below_fifty_candidate
     }
 }
 
+/* Steps the actor toward its goal in substate 0x10 until it is within 50 units, then holds. */
 void tick_FB7_five_substate_10_approach_until_full_distance_below_fifty_candidate(DrawObjFull *o) {
     switch (*(u8 *)((s32)o + VER(0xFB8, 0xFD4))) {   /* match: integer address arithmetic, so that the later reads of 0xFB8 do not share its address */
     case 0:
@@ -1228,7 +1265,9 @@ void tick_FB7_five_substate_10_approach_until_full_distance_below_fifty_candidat
     }
 }
 
-void variant_f_hide_until_room_class_gate_then_state3_candidate(DrawObjFull *o) {
+/* Hides the actor until its room's owner is this player and its record is active, then sends the actor to action
+   5, substate 3. */
+void variant_f_hide(DrawObjFull *o) {
     o->unk54A |= 1;
     FIELD(o, u8, 0xBA5) = 1;
     switch (o->act[2]) {
@@ -1237,7 +1276,7 @@ void variant_f_hide_until_room_class_gate_then_state3_candidate(DrawObjFull *o) 
         FIELD(o, u8, 1) = 0;
         break;
     case 1:
-        if (D_0048BF60.unk1D == get_first_room_owner_with_local_room_fallback_candidate(FIELD(o, u16, 0x1E2))) {
+        if (D_0048BF60.unk1D == get_first_room_owner(FIELD(o, u16, 0x1E2))) {
             if (D_0071A05E[o->unkB98 * 0x60] != 0) {
                 FIELD(o, u8, 0xC2B) = 4;
                 D_0071A05A[o->unkB98 * 0x60] = 4;
@@ -1252,7 +1291,9 @@ void variant_f_hide_until_room_class_gate_then_state3_candidate(DrawObjFull *o) 
 void func_006050D0(DrawObjFull *o);
 void refresh_actor_control_and_snapshot_current_substate_candidate(DrawObjFull *o);
 
-void quarter_turn_into_motion_twenty_one_and_wait_for_timed_recovery_transition_candidate(DrawObjFull *o) {
+/* Turns the actor a quarter turn and starts motion 0x21, then moves it to action 4, substate 5 when its wait runs
+   out. */
+void quarter_turn_into_motion_twenty_one(DrawObjFull *o) {
     s16 t;
 
     FIELD(o, u32, 0xC94) |= 0x201;
@@ -1280,7 +1321,9 @@ void quarter_turn_into_motion_twenty_one_and_wait_for_timed_recovery_transition_
     }
 }
 
-void reverse_quarter_turn_into_motion_twenty_two_and_wait_for_recovery_substate_seven_candidate(DrawObjFull *o) {
+/* Turns the actor a quarter turn the other way and starts motion 0x22, then moves it to action 4, substate 7 when
+   its wait runs out. */
+void reverse_quarter_turn(DrawObjFull *o) {
     s16 t;
 
     FIELD(o, u32, 0xC94) |= 0x201;
@@ -1308,7 +1351,9 @@ void reverse_quarter_turn_into_motion_twenty_two_and_wait_for_recovery_substate_
     }
 }
 
-void wait_hidden_for_room_authority_slot_trigger_then_publish_reentry_state_four_candidate(DrawObjFull *o) {
+/* Keeps the actor hidden until its room's owner is this player and its record is active, then sends it to action
+   5, substate 3. */
+void wait_hidden_for_room_authority_slot(DrawObjFull *o) {
     o->unk54A |= 0xD;
     FIELD(o, u8, 0xC82) = 1;
     switch (o->act[2]) {
@@ -1317,7 +1362,7 @@ void wait_hidden_for_room_authority_slot_trigger_then_publish_reentry_state_four
         FIELD(o, u8, 1) = 0;
         break;
     case 1:
-        if (D_0048BF60.unk1D == get_first_room_owner_with_local_room_fallback_candidate(FIELD(o, u16, 0x1E2))) {
+        if (D_0048BF60.unk1D == get_first_room_owner(FIELD(o, u16, 0x1E2))) {
             if (D_0071A05E[o->unkB98 * 0x60] != 0) {
                 FIELD(o, u8, 0xC2B) = 4;
                 D_0071A05A[o->unkB98 * 0x60] = 4;
@@ -1332,7 +1377,8 @@ void wait_hidden_for_room_authority_slot_trigger_then_publish_reentry_state_four
 #ifdef VERSION_F2
 void select_variant_f_motion_or_tick_when_already_selected_candidate_005BCC30(DrawObjFull *o, s32 motion, f32 start);
 #endif
-void variant_f_motion0_boundary_count_or_contact_transition_candidate(DrawObjFull *o) {
+/* Plays motion 0, counts waits at each animation loop, then picks a random state or reacts to a target. */
+void variant_f_motion0_boundary_count(DrawObjFull *o) {
     s16 t;
 
     switch (o->act[2]) {
@@ -1359,7 +1405,8 @@ void variant_f_motion0_boundary_count_or_contact_transition_candidate(DrawObjFul
     }
 }
 
-void variant_f_motion1_countdown_with_selected_animation_rate_candidate(DrawObjFull *o) {
+/* Plays motion 1, counts down the actor's wait, then picks a random state or reacts to a target. */
+void variant_f_motion1_countdown(DrawObjFull *o) {
     s16 t;
 
     switch (o->act[2]) {
@@ -1400,7 +1447,9 @@ void maintain_target_chase_goal_with_periodic_proxy_and_ray_admission_candidate(
 s8 steer_actor_61c3e0_away_from_surface_boundaries_or_segments_candidate(DrawObjFull *o);
 void tick_actor_61c3e0_intermediate_motion15_16_17_phases_candidate(DrawObjFull *o);
 
-void tick_actor_61c3e0_primary_one_secondary_five_target_approach_motion6_candidate(DrawObjFull *o) {
+/* Starts motion 6 and chases the target while its wait runs, steering away from walls, then chooses its next
+   action. */
+void tick_actor_61c3e0_primary_one_secondary(DrawObjFull *o) {
     s16 t;
 
     switch (o->act[2]) {
@@ -1436,7 +1485,9 @@ void tick_actor_61c3e0_primary_one_secondary_five_target_approach_motion6_candid
     }
 }
 
-void tick_actor_61c3e0_primary_one_secondary_six_target_approach_motion7_candidate(DrawObjFull *o) {
+/* Starts motion 7 and chases the target while its wait runs, steering away from walls, then chooses its next
+   action. */
+void tick_actor_61c3e0_primary_one_motion7(DrawObjFull *o) {
     s16 t;
 
     switch (o->act[2]) {

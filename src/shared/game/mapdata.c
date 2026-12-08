@@ -38,7 +38,7 @@ typedef struct {
     s16 unk40;          /* 0x40 */
     s16 unk42;          /* 0x42 */
     u8 *unk44;          /* 0x44 */
-    u8 unk48[0x58 - 0x48]; /* 0x48: (copy_up_to_sixteen_map_view_identifier_bytes) */
+    u8 unk48[0x58 - 0x48]; /* 0x48: (copy_up_to_sixteen_map_view_identifier) */
     u8 level[16];       /* 0x58: per floor record, its level (0xFF: not shown) */
 } MapView;
 
@@ -234,22 +234,22 @@ s32 sprintf(char *dst, const char *fmt, ...);
 s32 func_006A5BA0(s32 which, s32 a);
 void *memset(void *p, s32 c, u32 n);
 f32 func_00191B60(f32 x);
-u8 *append_item_message_16_color_clut_upload_references_candidate(MapState *st, u8 *p);
-u32 *append_gs_host_to_local_image_upload_dma_reference_packet_candidate(u32 *p, u32 src, s32 dbp, s32 dbw, s32 psm, s32 dx, s32 dy, s32 w, s32 h);
+u8 *append_item_message_16_color_clut_upload(MapState *st, u8 *p);
+u32 *append_gs_image_upload_dma_packet(u32 *p, u32 src, s32 dbp, s32 dbw, s32 psm, s32 dx, s32 dy, s32 w, s32 h);
 void func_006A6140(s32 a, u8 *img, s32 count, s32 tbp, s32 size);
 s32 func_006A5A30(void);
-void initialize_map_texture_three_palettes_and_double_upload_buffers_candidate(s32 a, u8 *p, u16 tbp, MapView *m);
+void initialize_map_texture_three_palettes(s32 a, u8 *p, u16 tbp, MapView *m);
 s32 find_map_view_containing_room_with_height_layer_admission_candidate(u8 room, s16 y);
 s32 get_session_mode_byte(void);
 u32 strlen(const char *s);
 
 /* The map screen. */
-void unregister_first_render_callback_and_compact(void (*fn)(void));
+void unregister_render_callback(void (*fn)(void));
 
 void func_006B7020(void);
 void clear_actor_action_latches_and_send_compact_sequenced_event_candidate(void *p, s32 a, u8 b);
 void clear_scene_text_counter_and_first_byte_candidate(void);
-void request_bank_zero_sound_event_one_candidate(void);
+void request_bank_zero_sound_event_one(void);
 void disable_shared_ui_render_callback_when_registered_flag_one_candidate(void);
 
 /* Each frame: the virus gauge opens the map at 95% and at the marks of D_006FFCB0 (when nothing
@@ -258,18 +258,18 @@ f32 Player_GetVirusPercent(void);
 
 void func_006AA8A0(void);
 s32 is_session_submode_1_or_2(void);
-void tick_actor_stat_threshold_notification_state_candidate(u8 mode);
+void tick_actor_stat_threshold_notification(u8 mode);
 void Char_TidyItems(DrawObjFull *p);
-void cycle_ui_subpage_candidate(void);
+void cycle_ui_subpage(void);
 void func_006AF010(void);
 void func_006B3600(void);
 void func_006B32D0(void);
 void func_006B38E0(void);
-void tick_original_options_edit_defaults_quit_confirmation_and_saved_snapshot_candidate(void);
+void tick_original_options_edit_defaults_quit(void);
 void func_006BA610(void);
 s32 strcmp(const char *a, const char *b);
-char *lookup_scene_adx_basename_by_scenario_and_scene_key_candidate(char *key);
-void append_consecutive_item_icon_uploads_and_sprites_candidate(s32 a, s32 b, s32 c, s32 d, s32 e);
+char *lookup_scene_adx_basename_by_scenario(char *key);
+void append_consecutive_item_icon_uploads(s32 a, s32 b, s32 c, s32 d, s32 e);
 void func_006B42E0(s32 a, s32 b, s32 c, s32 d, s32 e);
 s32 test_byte_bank_flag_unbounded(u32 n);
 #ifdef VERSION_F2
@@ -277,13 +277,13 @@ void flSetRenderState(s32 cmd, u32 arg);
 #else
 int flSetRenderState(int state, u32 value);
 #endif
-void emit_full_viewport_colored_primitive_packet_candidate(s32 a, s32 b);
+void emit_full_viewport_color_packet(s32 a, s32 b);
 void tick_item_message_background_and_enqueue_selected_packet_candidate(u8 *w);
 void Loading_Request(void);
 void func_006ADE30(s32 a, u8 *out);
 
 /* Marks room (and the map parts it shows) seen. */
-#ifdef NON_MATCHING /* first draft; 66 instructions differ (original: 89) */
+#ifdef NON_MATCHING /* not matching: 66 instructions differ (original: 89) */
 void admit_map_room_and_mark_its_door_record_groups_candidate(s32 room) {
     s32 parts[16];
     MapData *m;
@@ -355,6 +355,7 @@ s32 Map_LoadFile(void *buf) {
     return size;
 }
 
+/* Points a pointer at 0x50 bytes into the map block. */
 void func_006AA0E0(void) {
     D_006FF8A4[0] = (u8 *)D_0023BFD4 + 0x50;
 }
@@ -413,14 +414,14 @@ void func_006A6140(s32 a, u8 *img, s32 count, s32 tbp, s32 size) {
     bg->tbp2 = tbp + 0x140;
     for (i = 0; i < 2; i++) {
         bg->pkt[i] = p;
-        q = append_item_message_16_color_clut_upload_references_candidate((MapState *)bg, p);
+        q = append_item_message_16_color_clut_upload((MapState *)bg, p);
         p += 0x8000;
         for (e = D_006FF7C0; e->w != 0; e++) {
             bw = e->w / 64;
             if (bw == 0) {
                 bw = 1;
             }
-            q = (u8 *)append_gs_host_to_local_image_upload_dma_reference_packet_candidate((u32 *)q, (u32)(bg->src + e->ofs), bg->tbp + e->tbp, bw, 0x14, 0, 0, e->w, e->h);
+            q = (u8 *)append_gs_image_upload_dma_packet((u32 *)q, (u32)(bg->src + e->ofs), bg->tbp + e->tbp, bw, 0x14, 0, 0, e->w, e->h);
         }
         bg->pktEnd[i] = q;
     }
@@ -442,9 +443,9 @@ void func_006A6140(s32 a, u8 *img, s32 count, s32 tbp, s32 size) {
         bg->unk22C[i][1] = 0;
         bg->unk56C[i] = (func_001ADEF0(1) & 0xFFFF) % 2;
         bg->vel[i][0] = 0.5f * func_00191B60(D_00239D30 * (func_001ADEF0(1) & 0xFFFF) / 65536.0f);
-        bg->vel[i][1] = 0.5f * cosine_vu0_tail_adapter_candidate(D_00239D30 * (func_001ADEF0(1) & 0xFFFF) / 65536.0f);
+        bg->vel[i][1] = 0.5f * cosine_vu0_tail_adapter(D_00239D30 * (func_001ADEF0(1) & 0xFFFF) / 65536.0f);
         bg->ofs[i][0] = (s32)(16.0f * func_00191B60(D_00239D30 * (func_001ADEF0(1) & 0xFFFF) / 65536.0f)) + 4;
-        bg->ofs[i][1] = (s32)(16.0f * cosine_vu0_tail_adapter_candidate(D_00239D30 * (func_001ADEF0(1) & 0xFFFF) / 65536.0f)) - 8;
+        bg->ofs[i][1] = (s32)(16.0f * cosine_vu0_tail_adapter(D_00239D30 * (func_001ADEF0(1) & 0xFFFF) / 65536.0f)) - 8;
         x = 0x21E;
         bg->pos[i][0] = x + bg->ofs[i][0];
         bg->pos[i][1] = 368.0f + bg->ofs[i][1];
@@ -490,25 +491,25 @@ s32 func_006A5A30(void) {
 #endif
 
 /* Packets uploading the map's palettes. */
-u8 *append_item_message_16_color_clut_upload_references_candidate(MapState *st, u8 *p) {
+u8 *append_item_message_16_color_clut_upload(MapState *st, u8 *p) {
     u32 i;
 
     for (i = 0; i < st->nclut; i++) {
-        p = (u8 *)append_gs_host_to_local_image_upload_dma_reference_packet_candidate((u32 *)p, (u32)&st->clut[i * 64], st->tbp2 + i, 1, 0, 0, 0, 8, 2);
+        p = (u8 *)append_gs_image_upload_dma_packet((u32 *)p, (u32)&st->clut[i * 64], st->tbp2 + i, 1, 0, 0, 0, 8, 2);
     }
     return p;
 }
 
 /* And its texture. */
-u8 *append_map_psm4_texture_upload_reference_candidate(MapState *st, u8 *p) {
-    return (u8 *)append_gs_host_to_local_image_upload_dma_reference_packet_candidate((u32 *)p, *(u32 *)&st->unk18, st->tbp, st->width >> 6, 0x14, 0, 0, st->width,
+u8 *append_map_psm4_texture_upload_reference(MapState *st, u8 *p) {
+    return (u8 *)append_gs_image_upload_dma_packet((u32 *)p, *(u32 *)&st->unk18, st->tbp, st->width >> 6, 0x14, 0, 0, st->width,
                                st->height);
 }
 
 /* Sets the map module up from the opened map: its tables, its palettes (the second colour
    lit in the two other copies) and its two draw packets after them in p. */
 #ifdef NON_MATCHING /* register allocation */
-void initialize_map_texture_three_palettes_and_double_upload_buffers_candidate(s32 a, u8 *p, u16 tbp, MapView *m) {
+void initialize_map_texture_three_palettes(s32 a, u8 *p, u16 tbp, MapView *m) {
     MapState *st = &D_00720AA0;
     u8 *c;
     u32 *src;
@@ -604,7 +605,7 @@ void initialize_map_texture_three_palettes_and_double_upload_buffers_candidate(s
         ((u64 *)q)[5] = 0x42;
         ((u64 *)q)[6] = 5;
         ((u64 *)q)[7] = 8;
-        st->pktEnd[k] = append_map_psm4_texture_upload_reference_candidate(st, append_item_message_16_color_clut_upload_references_candidate(st, q + 0x40));
+        st->pktEnd[k] = append_map_psm4_texture_upload_reference(st, append_item_message_16_color_clut_upload(st, q + 0x40));
     }
     st->unk30 = 0;
     st->unk34 = st->pktEnd[0];
@@ -646,7 +647,7 @@ s32 find_map_view_containing_room_with_height_layer_admission_candidate(u8 room,
 #endif
 
 /* The floors' levels, at most 16. */
-void copy_up_to_sixteen_map_view_identifier_bytes(u8 *out) {
+void copy_up_to_sixteen_map_view_identifier(u8 *out) {
     u32 i;
     MapFloor *f = D_00720AA0.floors;
     MapState *st = &D_00720AA0;
@@ -660,7 +661,7 @@ void copy_up_to_sixteen_map_view_identifier_bytes(u8 *out) {
 }
 
 /* Floor n's scale. */
-f32 read_selected_map_view_float_scale_candidate(s32 n) {
+f32 read_selected_map_view_float_scale(s32 n) {
     s32 i;
     MapFloor *f = D_00720AA0.floors;
 
@@ -710,7 +711,7 @@ void func_006A7BE0(s32 room, s32 *parts) {
 
 /* Opens the map: loads its file (once per room), reads its header, and sets up the floors
    with the one we are on shown. */
-s32 load_map_definition_bind_relative_sections_and_initialize_selection_candidate(MapView *m) {
+s32 load_map_definition_bind_relative(MapView *m) {
     u8 cnt[16];
     u8 *buf;
     MapFloor *r;
@@ -742,7 +743,7 @@ s32 load_map_definition_bind_relative_sections_and_initialize_selection_candidat
     m->unk40 = hdr[5];
     m->unk42 = hdr[6];
     m->unk44 = m->file + hdr[7];
-    initialize_map_texture_three_palettes_and_double_upload_buffers_candidate(0, q, FIELD(&D_00306590, u16, 0x56), m);
+    initialize_map_texture_three_palettes(0, q, FIELD(&D_00306590, u16, 0x56), m);
     r = D_00720AA0.floors;
     m->nused = 0;
     for (i = 0; i < m->nfloors; r++, i++) {
@@ -781,8 +782,8 @@ s32 load_map_definition_bind_relative_sections_and_initialize_selection_candidat
     m->scroll[1] = 0;
     m->scroll[2] = 0;
     m->scroll[3] = 0;
-    copy_up_to_sixteen_map_view_identifier_bytes(m->unk48);
-    m->unk20 = read_selected_map_view_float_scale_candidate(m->floor);
+    copy_up_to_sixteen_map_view_identifier(m->unk48);
+    m->unk20 = read_selected_map_view_float_scale(m->floor);
     r = D_00720AA0.floors;
     r += m->floor;
     m->unk37 = r->level;
@@ -793,7 +794,7 @@ s32 load_map_definition_bind_relative_sections_and_initialize_selection_candidat
 void func_006AB4B0(void) {
     if (D_0023BFB8 != NULL) {
         Map_LoadFile(D_00306590.mapBuf);
-        load_map_definition_bind_relative_sections_and_initialize_selection_candidate(D_0023BFB8);
+        load_map_definition_bind_relative(D_0023BFB8);
     }
 }
 
@@ -814,7 +815,7 @@ void func_006AB960(s8 *src, s8 *dst) {
 }
 
 /* Loads the item messages (which -1: as the state says). */
-#ifdef NON_MATCHING /* first draft; File 1: 342 instructions differ (original: 286), File 2: 267 instructions differ (original: 25) */
+#ifdef NON_MATCHING /* not matching: File 1: 342 instructions differ (original: 286), File 2: 267 instructions differ (original: 25) */
 void func_006AB4E0(s32 which) {
     char name[0x100];
     u8 *buf;
@@ -847,7 +848,7 @@ void func_006AB4E0(s32 which) {
     }
     if (which == 1) {
         if (D_0023BFB8 != NULL) {
-            D_0023BFB4 = load_map_definition_bind_relative_sections_and_initialize_selection_candidate(D_0023BFB8);
+            D_0023BFB4 = load_map_definition_bind_relative(D_0023BFB8);
         }
         FIELD(D_0023BFB8, s16, 0x2C) = 0;
         FIELD(D_0023BFB8, s16, 0x2E) = 0;
@@ -937,8 +938,9 @@ void func_006AB4E0(s32 which) {
 }
 #endif
 
+/* Removes the interface callback and clears two interface flags. */
 void reset_ui_aux_flags_and_callback(void) {
-    unregister_first_render_callback_and_compact(func_006B7020);
+    unregister_render_callback(func_006B7020);
     D_0048BF60.unkB0 = 0;
     D_0048BF60.unkB1 = 0;
 }
@@ -980,11 +982,11 @@ void func_006AE930(void) {
         }
         D_00723F94[0] = 0;
         clear_scene_text_counter_and_first_byte_candidate();
-        request_bank_zero_sound_event_one_candidate();
+        request_bank_zero_sound_event_one();
         FIELD(&D_0048BF60, s8, 0xB0) = 0;
         break;
     case 2:
-        request_bank_zero_sound_event_one_candidate();
+        request_bank_zero_sound_event_one();
         break;
     }
     m->open = 0;
@@ -995,12 +997,12 @@ void func_006AE930(void) {
 }
 
 /* Clears D_00720B98 and sets D_00720B81. */
-void enable_inventory_ui_selection_flag_and_clear_overlay_marker_candidate(void) {
+void enable_inventory_ui_selection_flag(void) {
     D_00720B98[0] = 0;
     D_00720B81[0] = 1;
 }
 
-void tick_actor_stat_threshold_notification_state_candidate(u8 mode) {
+void tick_actor_stat_threshold_notification(u8 mode) {
     GameState *g = &D_0048BF60;
     f32 v = Player_GetVirusPercent();
     s16 pct = v;
@@ -1063,7 +1065,7 @@ void tick_actor_stat_threshold_notification_state_candidate(u8 mode) {
     }
     return;
 close:
-    unregister_first_render_callback_and_compact(func_006B7020);
+    unregister_render_callback(func_006B7020);
     g->unkB0 = 0;
     g->unkB1 = 0;
 }
@@ -1136,7 +1138,7 @@ s32 func_005C1060(DrawObjFull *p) {
 }
 
 /* Once a frame: the in-game menu (opened with its buttons when it is closed). */
-#ifdef NON_MATCHING /* first draft; File 1: 190 instructions differ (original: 175), File 2: 243 instructions differ (original: 192) */
+#ifdef NON_MATCHING /* not matching: File 1: 190 instructions differ (original: 175), File 2: 243 instructions differ (original: 192) */
 void gameplay_ui_update_dispatch(void) {
     MapScreen *m = &D_00720BE0;
     DrawObjFull *p;
@@ -1152,7 +1154,7 @@ void gameplay_ui_update_dispatch(void) {
         p = &D_00476DD0[0];
     }
     if (m->open != 1 && m->open < 4) {
-        tick_actor_stat_threshold_notification_state_candidate(m->open);
+        tick_actor_stat_threshold_notification(m->open);
     }
     switch (m->open) {
     case 0:
@@ -1185,7 +1187,7 @@ void gameplay_ui_update_dispatch(void) {
         }
         break;
     case 1:
-        cycle_ui_subpage_candidate();
+        cycle_ui_subpage();
         func_006AA8A0();
         switch (D_00723F9E) {
         default:
@@ -1212,7 +1214,7 @@ void gameplay_ui_update_dispatch(void) {
         func_006B38E0();
         break;
     case 4:
-        tick_original_options_edit_defaults_quit_confirmation_and_saved_snapshot_candidate();
+        tick_original_options_edit_defaults_quit();
         break;
     case 5:
         func_006BA610();
@@ -1222,7 +1224,7 @@ void gameplay_ui_update_dispatch(void) {
 #endif
 
 /* (empty) */
-void timed_message_expiry_cleanup_original_noop(void) {
+void timed_message_expiry_cleanup_original(void) {
 }
 
 /* Clears the text window. */
@@ -1231,24 +1233,25 @@ void func_006ABBA0(void) {
     D_0023BFC8 = 0;
     memset(D_007209B0, 0, sizeof(D_007209B0));
     D_00306590.unk2A = 0;
-    timed_message_expiry_cleanup_original_noop();
+    timed_message_expiry_cleanup_original();
     D_00306590.unk3E = 0;
 }
 
+/* Looks up the current scene's music file name and starts preparing its stream. */
 void prepare_current_scene_adx_stream_from_scenario_name_table_candidate(void) {
     char file[0x80];
     char key[0x80];
     char *name;
 
     sprintf(key, D_0070D868, D_0035FFD0.a, D_0035FFD0.b, D_0035FFD0.who);
-    if ((name = lookup_scene_adx_basename_by_scenario_and_scene_key_candidate(key)) != NULL) {
+    if ((name = lookup_scene_adx_basename_by_scenario(key)) != NULL) {
         sprintf(file, D_0070D878, D_0070D888, name);
-        prepare_stream_channel_afs_start_with_armed_start_wait_candidate(1, 0, (s32)file, 0);
+        prepare_stream_channel_afs_start(1, 0, (s32)file, 0);
     }
 }
 
 /* The demo stream for key in this room (NULL: none). */
-char *lookup_scene_adx_basename_by_scenario_and_scene_key_candidate(char *key) {
+char *lookup_scene_adx_basename_by_scenario(char *key) {
     DemoRoom *r;
     DemoName *n;
     u16 room;
@@ -1334,7 +1337,7 @@ s32 func_006B1CB0(s32 a, s32 b, s32 c) {
 }
 
 /* How many of row n's first four entries of D_006FFC30 are in use (not -1). */
-s32 count_four_non_sentinel_action_table_halfwords_candidate(s32 n) {
+s32 count_four_non_sentinel_action_table(s32 n) {
     s16 *p = D_006FFC30[n];
     s32 c = 0;
     s32 i;
@@ -1358,7 +1361,7 @@ s32 func_006B6C00(void) {
     }
     FIELD(D_0023BFBC, s16, 0x3078) = *(u8 *)D_0023BFB4;
     for (i = 0, n = 0; i < FIELD(D_0023BFBC, s16, 0x3078); i++) {
-        if (return_disabled_resident_feature_query_zero_candidate(0x5B) == 0) {
+        if (disabled_feature_query_zero(0x5B) == 0) {
             if (test_byte_bank_flag_unbounded(i) == 1) {
                 n++;
             }
@@ -1370,13 +1373,13 @@ s32 func_006B6C00(void) {
 }
 
 #ifdef VERSION_F2
-void publish_combined_render_mode_from_two_lookup_tables(s32 a, s32 b);
+void publish_combined_render_mode(s32 a, s32 b);
 extern u8 *D_24B22C;
 #endif
 /* Draws the map work (tick_item_message_background_and_enqueue_selected_packet_candidate) and the loading request with their render states. */
 void func_006B9390(void) {
     flSetRenderState(0x6C, 1);
-    emit_full_viewport_colored_primitive_packet_candidate(0, 0);
+    emit_full_viewport_color_packet(0, 0);
     flSetRenderState(0xD, 0);
     flSetRenderState(0x5F, 5);
     flSetRenderState(0x60, 0);
@@ -1395,7 +1398,7 @@ void func_006B9390(void) {
     flSetRenderState(0x60, 0);
 #ifdef VERSION_F2
     flSetRenderState(0x6C, 1);
-    publish_combined_render_mode_from_two_lookup_tables(4, 5);
+    publish_combined_render_mode(4, 5);
 #endif
 }
 

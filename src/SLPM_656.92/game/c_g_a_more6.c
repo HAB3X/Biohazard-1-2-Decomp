@@ -13,15 +13,16 @@ void activate_actor_animation_track_banks(Thing *t);
 
 void func_006F6850(Thing *t);
 
+/* Keeps the actor hidden until its record is active, then shows it, starts motion 7 and turns it each frame. */
 void func_006F6850(Thing *t) {
     FIELD(t, s16, 0x546) = 5;
     t->unk32 = 0xFF;
-    FIELD(t, s32, 0xCB0) |= 0x201;
-    FIELD(t, u8, 0xBBD) = 1;
+    t->unkC94 |= 0x201;
+    t->unkBA5 = 1;
     switch (t->act[2]) {
     case 0:
         t->visible = 0;
-        if (D_0071A05E[FIELD(t, u8, 0xBB0) * 0x60] != 0) {
+        if (D_0071A05E[t->set * 0x60] != 0) {
             t->act[2]++;
             t->visible = 1;
             func_006F7500(t, 7, 20.0f);

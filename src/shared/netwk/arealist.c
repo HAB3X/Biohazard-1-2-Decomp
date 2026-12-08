@@ -28,7 +28,7 @@ extern u8 D_005FFF94[];
 extern u8 D_005FFFD8[], D_005FFFDA[], D_005FFFDB[], D_005FFFDC[];
 
 s32 input_pressed(s32);
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_bank12_sound_by_event(s32);
 
 #ifdef NON_MATCHING   /* the temporaries take other registers */
 /* Sets each list's range from its length, then lets the chosen place of each list narrow the range and place of the
@@ -99,13 +99,13 @@ void arealist_cursor_move(u8 n) {
             if ((s8)c < lov) {
                 c = hiv;
             }
-            request_bank_twelve_sound_by_event_second_entry_candidate(0);
+            request_bank12_sound_by_event(0);
         } else if (input_pressed(0x80008) != 0) {
             c++;
             if (hiv < (s8)c) {
                 c = lov;
             }
-            request_bank_twelve_sound_by_event_second_entry_candidate(0);
+            request_bank12_sound_by_event(0);
         }
     }
     *cur = c;

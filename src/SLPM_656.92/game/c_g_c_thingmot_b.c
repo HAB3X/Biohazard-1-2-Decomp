@@ -48,6 +48,7 @@ void func_006F6CE0(Thing *t) {
     t->unkC36 = 1;
 }
 
+/* When the actor's check passes, puts it in action 5 with a random wait and returns 1. */
 s32 func_0069F590(Thing *t) {
     if ((u8)func_0069F620(t) == 0) {
         t->act[0] = 5;

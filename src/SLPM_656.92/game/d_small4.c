@@ -24,7 +24,7 @@ void request_mode2_spk_text_with_sixty_lifetime_and_priority_one(s32 id);
 s32 animation_event_crosses_frame_candidate_00543460(ActorD *a, u8 layer, f32 frame, f32 speed);
 u16 func_001ADEF0(s32 n);
 void func_001B85B0(ActorD *a, s32 x, s32 y);
-void request_spatial_actor_sound_in_bank_twelve_candidate(ActorD *a, s32 bank, s32 id);
+void request_spatial_actor_sound_bank12(ActorD *a, s32 bank, s32 id);
 s32 test_actor_category_two_substate_forty_one_candidate(ActorD *a);
 
 /* Step handler: step 0 starts motion 0x2C and activates the track banks, step 1 counts the timer at 0xE down and hands
@@ -191,7 +191,7 @@ void func_005E04D0(s32 frame, ActorD *a, s32 kind, f32 speed) {
         } else {
             var = func_001ADEF0(1) & 1;
         }
-        request_spatial_actor_sound_in_bank_twelve_candidate(a, var, 0);
+        request_spatial_actor_sound_bank12(a, var, 0);
     }
 }
 

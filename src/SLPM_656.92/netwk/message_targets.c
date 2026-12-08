@@ -25,7 +25,7 @@ void roster_set_selected_local(void *, s32);
 void roster_selection_confirm_sm(void);
 void func_00543AC0(s16 *, s16 *, u8, s32, s32);
 s32 input_pressed(s32);
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_bank12_sound_by_event(s32);
 s32 input_pressed_L(void);
 s32 input_pressed_R(void);
 void request_modal_close_by_id_or_all_marker(s32);
@@ -60,17 +60,17 @@ s32 func_005CC070(NetF2Work *w, NetF2Dialog *d) {
     if (d->count != 0 && input_pressed(0x20) != 0) {
         d->state++;
         d->step = 0;
-        request_bank_twelve_sound_by_event_second_entry_candidate(1);
+        request_bank12_sound_by_event(1);
         strncpy(w->edit.text + 1, ((NetF2Friend *)tmp_friend_data)[d->top + d->sel].id, 8);
         strncpy(w->edit.text + 9, ((NetF2Friend *)tmp_friend_data)[d->top + d->sel].name, 0x10);
     } else if (input_pressed(0x10) != 0) {
-        request_bank_twelve_sound_by_event_second_entry_candidate(2);
+        request_bank12_sound_by_event(2);
         return 1;
     } else if (d->count != 0 && input_pressed(0x200) != 0) {
         d->state = 3;
         d->step = 0;
         d->sub = 0;
-        request_bank_twelve_sound_by_event_second_entry_candidate(1);
+        request_bank12_sound_by_event(1);
     }
     return -1;
 }
@@ -191,12 +191,12 @@ void name_entry_kbd_menu3(NetF2Work *w, NetF2Dialog *d) {
     case 0:
         if (input_pressed(0x40004) != 0 || D_0062DCEA[0] == 0x50 || (D_0062DCEA[0] == 0x2B && (D_0062DCEB[0] & 0x22))) {
             if (w->unk43C != 0) {
-                request_bank_twelve_sound_by_event_second_entry_candidate(0);
+                request_bank12_sound_by_event(0);
             }
             w->unk43C = 0;
         } else if (input_pressed(0x80008) != 0 || D_0062DCEA[0] == 0x4F || D_0062DCEA[0] == 0x2B) {
             if (w->unk43C == 0) {
-                request_bank_twelve_sound_by_event_second_entry_candidate(0);
+                request_bank12_sound_by_event(0);
             }
             w->unk43C = 1;
         } else if (input_pressed_L() != 0) {
@@ -204,19 +204,19 @@ void name_entry_kbd_menu3(NetF2Work *w, NetF2Dialog *d) {
                 d->sub++;
                 w->unk43F = 1;
                 d->timer = 8;
-                request_bank_twelve_sound_by_event_second_entry_candidate(1);
+                request_bank12_sound_by_event(1);
                 request_modal_close_by_id_or_all_marker(0x4C);
                 w->unk45A = 0;
             } else {
                 d->state = 1;
                 d->step = 0;
                 d->sub = 0;
-                request_bank_twelve_sound_by_event_second_entry_candidate(2);
+                request_bank12_sound_by_event(2);
                 request_modal_close_by_id_or_all_marker(0x4C);
             }
         } else if (input_pressed_R() != 0) {
             if (w->unk43C == 0) {
-                request_bank_twelve_sound_by_event_second_entry_candidate(2);
+                request_bank12_sound_by_event(2);
             }
             w->unk43C = 1;
         }

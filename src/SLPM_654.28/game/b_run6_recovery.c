@@ -24,10 +24,11 @@ void save_previous_actor_state_enter_requested_state_and_initialize_parameters_c
 s32 test_actor_nonpositive_health_and_roster_status_one_candidate(Thing *t);
 void sample_two_actor_joint_surface_heights_and_approach_incline_angles_candidate(Thing *t, s32 a);
 
-void start_recovery_motion_29_at_frame_sixteen_then_select_health_roster_outcome(Thing *t) {
+/* Starts motion 0x29, then sends the actor to action 4 by its health when the animation ends. */
+void start_recovery_motion_29(Thing *t) {
     StartView *v = (StartView *)t;
 
-    FIELD(t, s32, 0xC94) |= 0x201;
+    t->unkC94 |= 0x201;
     D_0071A075[v->slot * 0x60] &= 0xF7;
     switch (t->act[2]) {
     case 0:
@@ -43,17 +44,17 @@ void start_recovery_motion_29_at_frame_sixteen_then_select_health_roster_outcome
             save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(t, 4, 2);
             break;
         }
-        if (FIELD(t, s8, 0xD45) != 0 && !(FIELD(t, f32, 0x1E4) <= 100.0f)) {
+        if (t->unkD45 != 0 && !(t->layers[0].unk0 <= 100.0f)) {
             sample_two_actor_joint_surface_heights_and_approach_incline_angles_candidate(t, 1);
         }
         break;
     }
 }
 
-void play_directional_reaction_then_recovery_29_and_health_roster_transition(Thing *t) {
+void play_directional_reaction(Thing *t) {
     StartView *v = (StartView *)t;
 
-    FIELD(t, s32, 0xC94) |= 0x201;
+    t->unkC94 |= 0x201;
     D_0071A075[v->slot * 0x60] &= 0xF7;
     switch (t->act[2]) {
     case 0:
@@ -80,7 +81,7 @@ void play_directional_reaction_then_recovery_29_and_health_roster_transition(Thi
             save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(t, 4, 2);
             break;
         }
-        if (FIELD(t, s8, 0xD45) != 0 && !(FIELD(t, f32, 0x1E4) <= 100.0f)) {
+        if (t->unkD45 != 0 && !(t->layers[0].unk0 <= 100.0f)) {
             sample_two_actor_joint_surface_heights_and_approach_incline_angles_candidate(t, 1);
         }
         break;

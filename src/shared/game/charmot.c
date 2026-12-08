@@ -136,10 +136,10 @@ DrawObjFull *Char_Get(u8 a, u8 b);
 void flmatCopy(f32 *dst, const f32 *src);
 void copy_track_specific_model_node_transforms_to_secondary_bank_candidate(DrawObjFull *o, u16 layer);
 s32 animation_event_crosses_frame_candidate_00543460(DrawObjFull *o, s32 layer, f32 frame, f32 speed);
-void request_actor_surface_sound_with_random_variant_and_optional_second_layer_candidate(DrawObjFull *o, s8 se);
-void request_class_zero_actor_sound_from_identity_bank_candidate(DrawObjFull *o, s32 se);
-void request_class_one_actor_sound_in_bank_thirteen_candidate(DrawObjFull *o, s32 se);
-void request_resource_qualified_actor_sound_or_class_one_event_remap_candidate(DrawObjFull *o, u16 se);
+void request_actor_surface_sound(DrawObjFull *o, s8 se);
+void request_class0_actor_sound(DrawObjFull *o, s32 se);
+void request_class1_actor_sound_bank13(DrawObjFull *o, s32 se);
+void request_actor_sound_or_class1_remap(DrawObjFull *o, u16 se);
 void expire_resource_visual_task_when_timer_or_owner_action_gate_fails_candidate(void);
 void emit_model_node_audio_selected_by_kind_and_surface_table_candidate(DrawObjFull *o, s32 a);
 void attach_contact_descriptor_from_three_banks_to_owner_packet(DrawObjFull *o, u8 a, s32 b);
@@ -653,16 +653,16 @@ void Char_ApplyMotionRef(DrawObjFull *o, MotRef *m, f32 a, f32 b) {
 /* A footstep: sound se, then one of 12/13. */
 void MotEvent_Footstep(s32 frame, DrawObjFull *o, s32 se, f32 speed) {
     if (animation_event_crosses_frame_candidate_00543460(o, 1, frame, speed)) {
-        request_actor_surface_sound_with_random_variant_and_optional_second_layer_candidate(o, se);
-        request_class_zero_actor_sound_from_identity_bank_candidate(o, (func_001ADEF0(1) & 0xFFFF) % 2 + 12);
+        request_actor_surface_sound(o, se);
+        request_class0_actor_sound(o, (func_001ADEF0(1) & 0xFFFF) % 2 + 12);
     }
 }
 
 /* MotEvent_Footstep on layer 0. */
 void MotEvent_Footstep0(s32 frame, DrawObjFull *o, s32 se, f32 speed) {
     if (animation_event_crosses_frame_candidate_00543460(o, 0, frame, speed)) {
-        request_actor_surface_sound_with_random_variant_and_optional_second_layer_candidate(o, se);
-        request_class_zero_actor_sound_from_identity_bank_candidate(o, (func_001ADEF0(1) & 0xFFFF) % 2 + 12);
+        request_actor_surface_sound(o, se);
+        request_class0_actor_sound(o, (func_001ADEF0(1) & 0xFFFF) % 2 + 12);
     }
 }
 
@@ -670,28 +670,28 @@ void MotEvent_Footstep0(s32 frame, DrawObjFull *o, s32 se, f32 speed) {
 void MotEvent_Sound(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed) {
     if (animation_event_crosses_frame_candidate_00543460(o, 1, frame, speed)) {
         if (n != 0) {
-            request_class_zero_actor_sound_from_identity_bank_candidate(o, (u16)base + (u16)func_001ADEF0(1) % (u16)n);
+            request_class0_actor_sound(o, (u16)base + (u16)func_001ADEF0(1) % (u16)n);
         } else {
-            request_class_zero_actor_sound_from_identity_bank_candidate(o, (u16)base);
+            request_class0_actor_sound(o, (u16)base);
         }
     }
 }
 
-/* MotEvent_Sound through request_class_one_actor_sound_in_bank_thirteen_candidate. */
+/* MotEvent_Sound through request_class1_actor_sound_bank13. */
 void emit_alternate_actor_audio_range_on_frame_crossing_candidate(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed) {
     if (animation_event_crosses_frame_candidate_00543460(o, 1, frame, speed)) {
         if (n != 0) {
-            request_class_one_actor_sound_in_bank_thirteen_candidate(o, (u16)base + (u16)func_001ADEF0(1) % (u16)n);
+            request_class1_actor_sound_bank13(o, (u16)base + (u16)func_001ADEF0(1) % (u16)n);
         } else {
-            request_class_one_actor_sound_in_bank_thirteen_candidate(o, (u16)base);
+            request_class1_actor_sound_bank13(o, (u16)base);
         }
     }
 }
 
-/* Motion event: request_resource_qualified_actor_sound_or_class_one_event_remap_candidate's sound se. */
+/* Motion event: request_actor_sound_or_class1_remap's sound se. */
 void emit_actor_1b8c70_event_on_frame_crossing_candidate(s32 frame, DrawObjFull *o, s32 unused, s32 se, f32 speed) {
     if (animation_event_crosses_frame_candidate_00543460(o, 1, frame, speed)) {
-        request_resource_qualified_actor_sound_or_class_one_event_remap_candidate(o, se);
+        request_actor_sound_or_class1_remap(o, se);
     }
 }
 
@@ -828,10 +828,10 @@ void dispatch_actor_6b4420_control_on_frame_crossing_candidate(s32 frame, DrawOb
     }
 }
 
-/* Motion event: request_scenario_remapped_bank_two_sound_with_optional_position_candidate's sound a at o. */
+/* Motion event: request_bank2_sound_remapped's sound a at o. */
 void emit_position_audio_event_on_frame_crossing_candidate(s32 frame, DrawObjFull *o, s32 a, f32 speed) {
     if (animation_event_crosses_frame_candidate_00543460(o, 1, frame, speed)) {
-        request_scenario_remapped_bank_two_sound_with_optional_position_candidate(o->unk38, a);
+        request_bank2_sound_remapped(o->unk38, a);
     }
 }
 

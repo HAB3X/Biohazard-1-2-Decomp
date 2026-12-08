@@ -16,9 +16,11 @@ typedef struct {
     u32 ctrl;
 } YawView;
 
-s32 turn_actor_yaw_from_f80_and_snap_to_saved_yaw(YawView *o);
+s32 turn_actor_yaw_from_f80_and_snap(YawView *o);
 
-s32 turn_actor_yaw_from_f80_and_snap_to_saved_yaw(YawView *o) {
+/* Turns the actor left or right by 0x800 for the pressed buttons and snaps it to its saved facing when it is
+   close. */
+s32 turn_actor_yaw_from_f80_and_snap(YawView *o) {
     if (o->ctrl & 8) {
         o->yaw -= 0x800;
     }

@@ -6,11 +6,11 @@
 #include "enemy.h"
 #include "game.h"
 
-void initialize_sixteen_model_texture_cache_slots_and_four_motion_payloads_candidate(GameWork *w);
+void init_model_texture_cache(GameWork *w);
 
-void push_front_arena_checkpoint_into_eight_slot_tracker(u32 *mark);
-u32 allocate_front_arena_bytes_and_update_checkpoint_usage(u32 size);
-void restore_front_arena_checkpoint_and_clear_tracker_suffix(u32 *mark);
+void push_front_arena_checkpoint(u32 *mark);
+u32 alloc_front_arena_bytes(u32 size);
+void pop_front_arena_checkpoint(u32 *mark);
 
 void cScriptBase_sm_printf(const char *fmt, ...);     /* debug print, empty */
 extern char D_00231C80[];
@@ -24,8 +24,8 @@ u8 *record_pool_reserve(s32 count, s32 owner);
 extern u16 D_0048B9B8[];    /* the player motion set loaded */
 extern s16 D_0048B9BA[];
 extern u16 D_0048B5B0[];    /* per scenario: its player motion set */
-void release_motion_families_one_and_two_candidate(void);
-void load_numbered_common_and_active_character_motion_banks_candidate(u16 id);
+void release_motion_families_one_and_two(void);
+void load_character_motion_banks(u16 id);
 extern u16 D_0048B7B0[];
 extern u16 D_0048B8B0[];
 extern u16 D_0048B9B0[];
@@ -40,7 +40,7 @@ extern EnemySet D_0071A030[];
 void func_001B1E70(void);
 
 /* Takes the game's work memory (again), with room for count entries. */
-void initialize_model_part_record_arena_candidate(s32 count) {
+void initialize_model_part_record_arena(s32 count) {
     GameWork *w;
     u8 *p;
     s32 size;
@@ -48,20 +48,20 @@ void initialize_model_part_record_arena_candidate(s32 count) {
 
     w = &D_0029B140;
     if (D_00306590.unk10[3] != 0) {
-        restore_front_arena_checkpoint_and_clear_tracker_suffix(w->mark);
+        pop_front_arena_checkpoint(w->mark);
     }
     memset(w, 0, sizeof(GameWork));
-    push_front_arena_checkpoint_into_eight_slot_tracker(w->mark);
+    push_front_arena_checkpoint(w->mark);
     n = count * 0x98;
     size = n + 0x2B680;
-    p = (u8 *)allocate_front_arena_bytes_and_update_checkpoint_usage(size);
+    p = (u8 *)alloc_front_arena_bytes(size);
     memset(p, 0, size);
     w->unk10 = p;
     w->unk14 = (u32)(p + n);
     w->count = count;
     w->used = 0;
     w->nbufs = 0;
-    initialize_sixteen_model_texture_cache_slots_and_four_motion_payloads_candidate(w);
+    init_model_texture_cache(w);
     D_00306590.unk10[3] = 1;
 }
 
@@ -117,7 +117,8 @@ u8 *record_pool_reserve(s32 count, s32 owner) {
 }
 #endif
 
-void clear_two_shared_motion_bank_cursors_candidate(void) {
+/* Resets the two shared motion bank cursors to zero. */
+void clear_two_shared_motion_bank_cursors(void) {
     D_0048B9B8[0] = 0;
     D_0048B9BA[0] = 0;
 }
@@ -127,22 +128,22 @@ void func_001B1D30(Slot1468 *m) {
 }
 
 /* The scenario's player motions, when they differ from the ones loaded. */
-void reload_common_and_character_motion_banks_when_room_selector_changes(void) {
+void reload_motion_banks_on_room_change(void) {
     u16 *p;
     u16 cur = D_0048B9B8[0];
     u16 n = D_0048B5B0[D_00306590.unk1C];
     if (n != cur) {
         if (cur) {
-            release_motion_families_one_and_two_candidate();
+            release_motion_families_one_and_two();
         }
         p = &D_0048B5B0[D_00306590.unk1C];
         D_0048B9B8[0] = *p;
-        load_numbered_common_and_active_character_motion_banks_candidate(*p);
+        load_character_motion_banks(*p);
     }
 }
 
 /* Gives back every part buffer after the last one still owned. */
-void trim_inactive_model_part_arena_tail_after_highest_marked_span(void) {
+void trim_model_part_arena_tail(void) {
     GameWork *w = &D_0029B140;
     s32 i;
     s32 n;
@@ -245,7 +246,7 @@ void func_001B1E70(void) {
 #endif
 
 /* Whether an enemy set of a group's type is in the same area (by the group's table) as us. */
-s32 test_scene_record_type_and_room_group_against_either_active_group(EnemySet *e) {
+s32 test_scene_record_in_active_group(EnemySet *e) {
     if (e->type == D_0048AC10.type[0] && D_0048AC10.areaA[D_00306590.unk1C] == D_0048AC10.areaA[e->room]) {
         return 1;
     }
@@ -256,9 +257,9 @@ s32 test_scene_record_type_and_room_group_against_either_active_group(EnemySet *
 }
 
 /* Gives the game's work memory back, when it is taken. */
-void release_and_clear_model_part_record_arena_candidate(void) {
+void clear_model_part_arena(void) {
     if (D_00306590.unk10[3] != 0) {
-        restore_front_arena_checkpoint_and_clear_tracker_suffix(D_0029B140.mark);
+        pop_front_arena_checkpoint(D_0029B140.mark);
         memset(&D_0029B140, 0, sizeof(GameWork));
         D_00306590.unk10[3] = 0;
     }

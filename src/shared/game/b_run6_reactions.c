@@ -14,13 +14,14 @@ typedef struct {
     u8 step;
 } StepView;
 
-void initialize_directional_reaction_21_or_22_then_route_target_gate_on_completion(Thing *t) {
+/* Binds the actor's cached target and starts motion 0x21 or 0x22 by its flag. */
+void initialize_directional_reaction_21_or_22(Thing *t) {
     StepView *v = (StepView *)t;
 
     switch (v->step) {
     case 0:
         v->step++;
-        bind_cached_target(t, FIELD(t, u8, VER(0xC24, 0xC41)));
+        bind_cached_target(t, t->unkC24);
         if (FIELD(t, u8, VER(0xB1F, 0xB37)) == 0) {
             func_00678E60(t, VER(0x21, 0xB), 0);
             break;

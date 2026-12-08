@@ -4,6 +4,8 @@
 #include "zonerec.h"
 
 
+/* Script command: sets a word on every kind 0 zone record (and the kind 2 ones with the given sub-id) with the
+   given id; returns 0. */
 s32 script_op_set_type_zero_two_word6c(u32 *args) {
     ZoneRec *a;
     s32 v;
@@ -35,6 +37,8 @@ s32 script_op_set_type_zero_two_word6c(u32 *args) {
     return 0;
 }
 
+/* Script command: disables the kind 3 and 4 zone records with the given id that have the matching state; returns
+   0. */
 s32 func_0065C8F0(u32 *args) {
     ZoneRec *a;
     s32 id = args[0];
@@ -60,7 +64,8 @@ s32 func_0065C8F0(u32 *args) {
     return 0;
 }
 
-s32 script_op_disable_type_three_four_odd_modes(u32 *args) {
+/* Script command: disables the kind 3 and 4 zone records with the given id that have the odd state; returns 0. */
+s32 script_op_disable_type_three_four_odd(u32 *args) {
     ZoneRec *a;
     s32 id = args[0];
 

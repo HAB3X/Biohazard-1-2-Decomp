@@ -29,9 +29,10 @@ s32 Thing_PickTarget(Thing *t, s32 range);
 void func_006C4640(Thing *t);
 s32 is_idle(void);
 void spawn_yaw_effect5c_then_selector5_directional_burst_candidate(Vec3 *pos, s32 yaw);
-void request_scenario_remapped_bank_two_sound_with_optional_position_candidate(f32 *pos, s32 a);
+void request_bank2_sound_remapped(f32 *pos, s32 a);
 void Job_Clear(Job *j);
 
+/* Clears one 0x38-byte record and counts it off, when it exists and is in use. */
 s32 func_006808F0(u8 *p) {
     if (D_0023BF64 <= 0) {
         return 0;
@@ -44,6 +45,7 @@ s32 func_006808F0(u8 *p) {
     return 0;
 }
 
+/* Tells whether two stored positions of the actor are equal. */
 u8 func_006C08F0(Thing *t) {
     if (FIELD(t, f32, 0xD14) != FIELD(t, f32, 0xC44)) {
         return 0;
@@ -54,6 +56,7 @@ u8 func_006C08F0(Thing *t) {
     return FIELD(t, f32, 0xD1C) == FIELD(t, f32, 0xC4C);
 }
 
+/* Tells whether two stored positions of the actor are equal. */
 u8 func_006C0950(Thing *t) {
     if (FIELD(t, f32, 0xABC) != FIELD(t, f32, 0xC44)) {
         return 0;
@@ -64,6 +67,8 @@ u8 func_006C0950(Thing *t) {
     return FIELD(t, f32, 0xAC4) == FIELD(t, f32, 0xC4C);
 }
 
+/* Copies the target's position into the actor and runs the handler for its substate; calls the exit step when it
+   has no target. */
 void func_006C23B0(Thing *t) {
     Thing *v = FIELD(t, Thing *, 0x24);
 
@@ -72,28 +77,32 @@ void func_006C23B0(Thing *t) {
         func_006C4410();
         return;
     }
-    D_0023B290[FIELD(t, u8, 9)](t);
+    D_0023B290[t->act[1]](t);
     PlayerFlag_Put(0x50, 1, 0);
 }
 
+/* Ends the actor's task when it finds a target; otherwise sets its stop bit and runs the handler for its substate. */
 void func_006C09B0(Thing *t) {
     if (Thing_PickTarget(t, 0xFA) != 0) {
         func_006C4640(t);
         return;
     }
-    FIELD(t, u8, 0x115) |= 1;
-    D_00707AF8[FIELD(t, u8, 9)](t);
+    t->parts[33] |= 1;
+    D_00707AF8[t->act[1]](t);
     PlayerFlag_Put(0x50, 1, 0);
 }
 
+/* Runs the handler for the actor's type: the idle handler when the game is idle and the actor has a part set, the
+   normal one otherwise. */
 void func_006C7740(Thing *t) {
-    if (is_idle() == 1 && FIELD(t, u8, 0x100) != 0) {
-        D_00708290[FIELD(t, u8, 2)](t);
+    if (is_idle() == 1 && t->parts[12] != 0) {
+        D_00708290[t->type](t);
         return;
     }
-    D_00708230[FIELD(t, u8, 2)](t);
+    D_00708230[t->type](t);
 }
 
+/* Spawns an effect for each of a job's five arguments that is set, plays a sound and ends the job. */
 void func_006CC440(Job *j) {
     s32 i;
 
@@ -105,10 +114,12 @@ void func_006CC440(Job *j) {
             spawn_yaw_effect5c_then_selector5_directional_burst_candidate(&D_00708420[n], D_0023B378[n]);
         }
     }
-    request_scenario_remapped_bank_two_sound_with_optional_position_candidate(NULL, 0xA5);
+    request_bank2_sound_remapped(NULL, 0xA5);
     Job_Clear(j);
 }
 
+/* Finds which of the four players is in front of the actor within its range and returns its index, or -1 when none
+   is. */
 s8 func_006C4A00(Thing *t) {
     u8 *p = D_00476DD0;
 
@@ -124,6 +135,8 @@ s8 func_006C4A00(Thing *t) {
     return -1;
 }
 
+/* Finds which of the four players is in front of the actor within its range and returns its index, or -1 when none
+   is. */
 s8 func_006D3F80(Thing *t) {
     u8 *p = D_00476DD0;
 
@@ -139,12 +152,14 @@ s8 func_006D3F80(Thing *t) {
     return -1;
 }
 
+/* Puts the actor in action 7, picks its substate by its scenario and table, and moves it to its saved position and
+   facing. */
 void func_006C0840(Thing *t) {
     t->act[0] = 7;
     t->act[1] = 0;
     t->act[2] = 0xFF;
     t->act[3] = 0;
-    switch (FIELD(t, u16, 0x1E2)) {
+    switch (t->scenario) {
     case 0x50:
         if (D_0023B2EE[FIELD(t, u8, 0xD6C)] == 1) {
             t->act[1] = 0;
@@ -164,7 +179,8 @@ void func_006C0840(Thing *t) {
     t->rot[1] = FIELD(t, s16, 0xD4C);
 }
 
-void evaluate_actor_6c_primary_one_policy_then_dispatch_secondary_candidate(Thing *t) {
-    func_00604750(t, FIELD(t, f32, 0xBCC), FIELD(t, s32, 0xC8C), FIELD(t, f32, 0xBD0), 0x18);
+/* Picks the actor's target and runs the handler for its current substate. */
+void evaluate_actor_6c_primary_one_policy(Thing *t) {
+    func_00604750(t, t->unkBCC, t->unkC8C, t->unkBD0, 0x18);
     D_006FC130[t->act[1]](t);
 }

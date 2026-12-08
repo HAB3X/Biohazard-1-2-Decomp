@@ -27,7 +27,7 @@ extern MotRec D_006DF0A0[];
 extern MotRec D_006DF0C0[];
 
 /* Plays the two-part motion sequence of action one states 0x21 and 0x22, then returns the actor to its idle state. */
-void actor_action_one_states21_22_motion_sequence_candidate(DrawObjFull *o) {
+void actor_action_one_states21_22_motion(DrawObjFull *o) {
     o->unk54A |= 0xD;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
@@ -55,7 +55,7 @@ void actor_action_one_states21_22_motion_sequence_candidate(DrawObjFull *o) {
         /* match: the record pointer is read through an integer address, so no register keeps it across the calls */
         Char_StartMotion(o, (s16)(*(MotRec **)((s32)o + 0xBA4))->motion, (*(MotRec **)((s32)o + 0xBA4))->start, (*(MotRec **)((s32)o + 0xBA4))->blend);
         FIELD(o, MotRec *, 0xBA4) += 1;
-        if (FIELD(o, u8, 3) != D_0048BF60.unk1D) {
+        if (o->kind != D_0048BF60.unk1D) {
             FIELD(o, s16, 0xC5E) = 0;
             o->unkC = 0;
         }

@@ -3,9 +3,9 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
-#define func_00628DF0 release_all_motion_cache_tokens_candidate
-#define func_006309D0 release_cached_model_pointers_and_reset_pools_candidate
-#define func_00630BF0 func_001B1DF0
+#define func_00628DF0 release_all_motion_cache_tokens
+#define func_006309D0 release_cached_models
+#define func_00630BF0 release_all_motion_resources
 #define func_00654440 func_001CFC50
 #include "pes6/m2c.h"
 

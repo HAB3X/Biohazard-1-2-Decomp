@@ -21,7 +21,7 @@ extern u8 D_0062E66E[], D_0062E66F[];
 
 F2Record *get_record_table_base(s32);
 int strcmp(const char *, const char *);
-NetWidget *allocate_first_free_overlay_callback_slot(void);
+NetWidget *allocate_first_free_overlay_callback(void);
 void func_005511B0();
 void create_two_modal_choice_cursor_callbacks(s32, s32, s32);
 
@@ -33,7 +33,7 @@ void spawn_message_widget_with_data(s32 id, s32 arg, void *data) {
     D_0062E66F[0] = 0;
     D_0062E66D[0] = -1;
     D_0062E66E[0] = 1;
-    w = allocate_first_free_overlay_callback_slot();
+    w = allocate_first_free_overlay_callback();
     if (w != NULL) {
         w->unk0 = 1;
         w->unk30 = 0;
@@ -66,7 +66,7 @@ void create_two_modal_choice_cursor_callbacks(s32 owner, s32 kind, s32 obj) {
     u8 k;
 
     D_0062E66F[0] = 0;
-    w = allocate_first_free_overlay_callback_slot();
+    w = allocate_first_free_overlay_callback();
     if (w != NULL) {
         w->unk0 = 1;
         w->unk30 = 0;
@@ -82,7 +82,7 @@ void create_two_modal_choice_cursor_callbacks(s32 owner, s32 kind, s32 obj) {
         w->unk3 = owner;
         w->unk10 = (void *)obj;
         w->unkC = deco_widget_cb;
-        w = allocate_first_free_overlay_callback_slot();
+        w = allocate_first_free_overlay_callback();
         if (w != NULL) {
             w->unk0 = 1;
             w->unk30 = 0;

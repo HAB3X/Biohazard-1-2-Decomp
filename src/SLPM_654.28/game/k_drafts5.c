@@ -45,7 +45,7 @@ extern s16 D_006FD748[];        /* per variant: the yaw it reacts at */
 extern f32 D_00239DC0;          /* a small positive number */
 extern f32 D_00239DBC;          /* a small negative number */
 void flmatGetTrans(f32 *out, const f32 *m);
-void request_scenario_remapped_bank_two_sound_with_optional_position_candidate(f32 *pos, s32 sound);
+void request_bank2_sound_remapped(f32 *pos, s32 sound);
 u16 func_001ADEF0(s32 n);
 
 /* Where the model's sound comes from: its anchor matrix's position moved by the model's own position. */
@@ -87,7 +87,7 @@ void task_request_variant_model_sound_below_parameter_epsilon_candidate(ModelSou
         MODEL_SOUND_POS(pos, m);
         if (job->time == 0) {
             if (m->param[1] <= D_00239DC0 || m->param[2] <= D_00239DC0) {
-                request_scenario_remapped_bank_two_sound_with_optional_position_candidate(pos, 0x39 + (func_001ADEF0(1) & 1));
+                request_bank2_sound_remapped(pos, 0x39 + (func_001ADEF0(1) & 1));
                 job->time = 4;
             }
         } else {
@@ -139,7 +139,7 @@ void task_request_model_yaw_threshold_sound_with_cooldown_candidate(ModelSoundJo
         }
         if (crossed) {
             MODEL_SOUND_POS(pos, m);
-            request_scenario_remapped_bank_two_sound_with_optional_position_candidate(pos, 0x40);
+            request_bank2_sound_remapped(pos, 0x40);
             job->time = 10;
             job->flip ^= 1;
             job->step = 2;
@@ -187,11 +187,11 @@ void task_request_variant_model_height_or_parameter_sound_candidate(ModelSoundJo
         if (job->time == 0) {
             if (job->variant != 0) {
                 if (pos[1] < -799.0f) {
-                    request_scenario_remapped_bank_two_sound_with_optional_position_candidate(pos, (func_001ADEF0(1) & 1) ? 0x2E : 0x2F);
+                    request_bank2_sound_remapped(pos, (func_001ADEF0(1) & 1) ? 0x2E : 0x2F);
                     job->time = 0x1E;
                 }
             } else if (m->param[2] < -0.5f && !(m->param[2] <= D_00239DBC)) {
-                request_scenario_remapped_bank_two_sound_with_optional_position_candidate(pos, (func_001ADEF0(1) & 1) ? 0x2E : 0x2F);
+                request_bank2_sound_remapped(pos, (func_001ADEF0(1) & 1) ? 0x2E : 0x2F);
                 job->time = 10;
             }
         } else {
@@ -596,7 +596,7 @@ void track_room_counter_in_two_callback604b30_children_candidate(CounterJob *job
             if (job->last != ((CounterTargets *)D_00470090)->target[job->row][job->col]) {
                 ((CounterChild *)job->child[i])->wake = 1;
                 if (i == 1) {
-                    request_scenario_remapped_bank_two_sound_with_optional_position_candidate(NULL, 0x8C);
+                    request_bank2_sound_remapped(NULL, 0x8C);
                 }
             }
         }

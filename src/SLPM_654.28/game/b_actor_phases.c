@@ -8,7 +8,7 @@ extern Vec3 D_006FD758;
 extern Vec3 D_006FD7E0;
 
 u16 func_001ADEF0(s32 n);
-void request_scenario_remapped_bank_two_sound_with_optional_position_candidate(Vec3 *pos, s32 a);
+void request_bank2_sound_remapped(Vec3 *pos, s32 a);
 void func_005436F0(Thing *t);
 
 typedef struct {
@@ -29,14 +29,14 @@ typedef struct {
 extern PosPair D_006FD7A0;
 extern IdPair D_0023B188;
 
-void reserve_first_free_room_sound_record_with_position_and_attenuation_candidate(s32 id, s32 a, s16 b, f32 *pos);
+void reserve_room_sound_record(s32 id, s32 a, s16 b, f32 *pos);
 
 extern PosPair D_006FD770;
 
 void select_actor_6c_motion_with_state_dependent_blend_or_advance_existing_candidate(Thing *t, s32 motion, f32 start);
 void activate_actor_animation_track_banks(Thing *t);
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-void save_actor_6c_state_and_dispatch_variant_default_action_candidate(Thing *t);
+void save_actor_6c_state(Thing *t);
 
 typedef struct {
     u8 pad[VER(0xB98, 0xBB0)];
@@ -52,7 +52,8 @@ void choose_actor_6d_peer_interaction_state_from_alignment_policy_candidate(Thin
 void func_006BBB60(Thing *t, s32 a, s32 b);
 void func_006BBF30(Thing *t, s32 motion);
 
-void task_request_fixed_scene_sound_2e_or_2f_periodically_candidate(Thing *t) {
+/* Every 30 frames plays one of two sounds at a fixed position. */
+void task_request_fixed_scene_sound_2e(Thing *t) {
     TaskView *v = (TaskView *)t;
     Vec3 pos = D_006FD758;
 
@@ -63,9 +64,9 @@ void task_request_fixed_scene_sound_2e_or_2f_periodically_candidate(Thing *t) {
     case 1:
         if (v->timer == 0) {
             if (func_001ADEF0(1) & 1) {
-                request_scenario_remapped_bank_two_sound_with_optional_position_candidate(&pos, 0x2E);
+                request_bank2_sound_remapped(&pos, 0x2E);
             } else {
-                request_scenario_remapped_bank_two_sound_with_optional_position_candidate(&pos, 0x2F);
+                request_bank2_sound_remapped(&pos, 0x2F);
             }
             v->timer = 0x1E;
         } else {
@@ -78,7 +79,8 @@ void task_request_fixed_scene_sound_2e_or_2f_periodically_candidate(Thing *t) {
     }
 }
 
-void task_request_second_fixed_scene_sound_2e_or_2f_periodically_candidate(Thing *t) {
+/* Every 30 frames plays one of two sounds at a second fixed position. */
+void task_request_second_fixed_scene_sound_2e(Thing *t) {
     TaskView *v = (TaskView *)t;
     Vec3 pos = D_006FD7E0;
 
@@ -89,9 +91,9 @@ void task_request_second_fixed_scene_sound_2e_or_2f_periodically_candidate(Thing
     case 1:
         if (v->timer == 0) {
             if (func_001ADEF0(1) & 1) {
-                request_scenario_remapped_bank_two_sound_with_optional_position_candidate(&pos, 0x2E);
+                request_bank2_sound_remapped(&pos, 0x2E);
             } else {
-                request_scenario_remapped_bank_two_sound_with_optional_position_candidate(&pos, 0x2F);
+                request_bank2_sound_remapped(&pos, 0x2F);
             }
             v->timer = 0x1E;
         } else {
@@ -104,31 +106,34 @@ void task_request_second_fixed_scene_sound_2e_or_2f_periodically_candidate(Thing
     }
 }
 
+/* Reserves a room sound record for the actor's side (picked by its unk4 value) at that side's fixed position. */
 void func_006A34B0(Thing *t) {
     PosPair pos = D_006FD7A0;
     IdPair ids = D_0023B188;
 
-    reserve_first_free_room_sound_record_with_position_and_attenuation_candidate(ids.id[t->unk4], 0, 0, &pos.v[t->unk4].x);
+    reserve_room_sound_record(ids.id[t->unk4], 0, 0, &pos.v[t->unk4].x);
     func_005436F0(t);
 }
 
-void task_request_flag_variant_scene_sounds_then_delete_candidate(Thing *t) {
+/* Task step: plays the room sounds that go with the current flag and the actor's variant. */
+void task_request_flag_variant_scene_sounds(Thing *t) {
     PosPair pos = D_006FD770;
 
     if (*(s32 *)0x48AD90 & 0x40000) {
-        request_scenario_remapped_bank_two_sound_with_optional_position_candidate(NULL, 0x49);
+        request_bank2_sound_remapped(NULL, 0x49);
     } else if (t->unk4 == 1) {
-        reserve_first_free_room_sound_record_with_position_and_attenuation_candidate(0x47, 0, 0, &pos.v[0].x);
+        reserve_room_sound_record(0x47, 0, 0, &pos.v[0].x);
     }
     if (t->unk4 == 2) {
         if (*(s32 *)0x48ADD0 & 0x80000) {
-            reserve_first_free_room_sound_record_with_position_and_attenuation_candidate(0x68, 0, 0, &pos.v[1].x);
+            reserve_room_sound_record(0x68, 0, 0, &pos.v[1].x);
         }
     }
     func_005436F0(t);
 }
 
-void play_actor_6c_motion_15_then_choose_variant_action_candidate(Thing *t) {
+/* Plays motion 0x15 on the actor and, when its animation ends, saves the actor's state. */
+void play_actor_6c_motion_15(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -136,13 +141,14 @@ void play_actor_6c_motion_15_then_choose_variant_action_candidate(Thing *t) {
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
-            save_actor_6c_state_and_dispatch_variant_default_action_candidate(t);
+            save_actor_6c_state(t);
         }
         break;
     }
 }
 
-void advance_actor_6d_descriptor_sixteen_restore_health_response_candidate(Thing *t) {
+/* Starts motion 0x10 and restores the actor's health, then chooses its next state when the animation ends. */
+void advance_actor_6d_descriptor_sixteen(Thing *t) {
     SlotView *v = (SlotView *)t;
 
     switch (t->act[2]) {
@@ -153,7 +159,7 @@ void advance_actor_6d_descriptor_sixteen_restore_health_response_candidate(Thing
         if (t->hp <= 0) {
             t->hp = t->maxHp;
         }
-        FIELD(t, s16, 0xC2E) = 0;
+        t->unkC2E = 0;
         D_0071A075[v->slot * 0x60] = 0;
         break;
     case 1:
@@ -168,7 +174,8 @@ void advance_actor_6d_descriptor_sixteen_restore_health_response_candidate(Thing
     }
 }
 
-void advance_actor_6d_descriptor_seventeen_restore_health_response_candidate(Thing *t) {
+/* Starts motion 0x11 and restores the actor's health, then chooses its next state when the animation ends. */
+void advance_actor_6d_descriptor_seventeen(Thing *t) {
     SlotView *v = (SlotView *)t;
 
     switch (t->act[2]) {
@@ -179,7 +186,7 @@ void advance_actor_6d_descriptor_seventeen_restore_health_response_candidate(Thi
         if (t->hp <= 0) {
             t->hp = t->maxHp;
         }
-        FIELD(t, s16, 0xC2E) = 0;
+        t->unkC2E = 0;
         D_0071A075[v->slot * 0x60] = 0;
         break;
     case 1:
@@ -194,13 +201,15 @@ void advance_actor_6d_descriptor_seventeen_restore_health_response_candidate(Thi
     }
 }
 
-void wait_actor_6edec0_link_state_b0_or_transition_timeout_candidate(Thing *t) {
+/* Waits for the actor's partner to reach state 0xB0, then starts the next motion; times out after the actor's
+   wait. */
+void wait_actor_6edec0_link_state_b0(Thing *t) {
     Thing *other = t->target;
 
     if (FIELD(other, u8, 0x54F) == 0xB0) {
         t->act[2] += 2;
         t->unkE = 3;
-        if (FIELD(t, u8, 0xC39) != 0) {
+        if (t->unkC39 != 0) {
             func_006BBF30(t, 4);
         } else {
             func_006BBF30(t, 7);

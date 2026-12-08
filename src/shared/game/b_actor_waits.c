@@ -33,13 +33,14 @@ extern void (*D_00708460[])(Thing *);
 void Thing_UpdateTargetRelation(Thing *t, void *target);
 void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s8 n);
 
-void tick_actor_6edec0_interaction_repeat_animation_and_peer_signal_candidate(Thing *t) {
+/* Starts the actor's motion by its link state and moves it on when its animation and wait end. */
+void tick_actor_6edec0_interaction_repeat(Thing *t) {
     Thing *other = t->target;
-    u8 link = FIELD(t, u8, VER(0xB1E, 0xB36));
+    u8 link = t->unkB1E;
 
     if (link == 5) {
         t->act[2] = 5;
-        if (FIELD(t, u8, VER(0xC39, 0xC57)) != 0) {
+        if (t->unkC39 != 0) {
             func_006BBF30(t, 5);
         } else {
             func_006BBF30(t, 8);
@@ -49,7 +50,7 @@ void tick_actor_6edec0_interaction_repeat_animation_and_peer_signal_candidate(Th
     }
     if (link == 4 || link == 6) {
         t->act[2] = 5;
-        if (FIELD(t, u8, VER(0xC39, 0xC57)) != 0) {
+        if (t->unkC39 != 0) {
             func_006BBF30(t, 5);
         } else {
             func_006BBF30(t, 8);
@@ -65,7 +66,8 @@ void tick_actor_6edec0_interaction_repeat_animation_and_peer_signal_candidate(Th
     }
 }
 
-void tick_actor_6ffca0_saved_pose_primary_state_and_event_candidate(Thing *t) {
+/* Saves the actor's previous pose, updates its target relation and runs the handler for its action. */
+void tick_actor_6ffca0_saved_pose_primary(Thing *t) {
     PoseView *v = (PoseView *)t;
 
     *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;

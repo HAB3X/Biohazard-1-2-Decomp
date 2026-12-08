@@ -23,7 +23,8 @@ void choose_secondary_actor_attack_approach_or_wait_policy_from_current_target_c
 void route_actor_61c3e0_secondary_zero_or_four_by_health_candidate(Thing *t);
 void transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(Thing *t, s32 act, s32 step);
 
-void tick_actor_60bd20_primary_four_secondary_four_motion11_health_branch_candidate(Thing *t) {
+/* Starts motion 0x11, then hands the actor on to its health-based exit when the animation ends. */
+void tick_actor_60bd20_primary_four_secondary(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -37,7 +38,8 @@ void tick_actor_60bd20_primary_four_secondary_four_motion11_health_branch_candid
     }
 }
 
-void tick_actor_61c3e0_primary_three_motion22_recoil_candidate(Thing *t) {
+/* Starts motion 0x22, then routes the actor by its health when the animation ends. */
+void tick_actor_61c3e0_primary_three_motion22(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -51,7 +53,8 @@ void tick_actor_61c3e0_primary_three_motion22_recoil_candidate(Thing *t) {
     }
 }
 
-void tick_actor_primary_three_secondary_two_motion20_then_health_reaction_candidate(Thing *t) {
+/* Starts motion 0x20, then picks a health or counter reaction when the animation ends. */
+void tick_actor_primary_three_secondary_two(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -65,7 +68,8 @@ void tick_actor_primary_three_secondary_two_motion20_then_health_reaction_candid
     }
 }
 
-void tick_idle_motion_nine_then_refresh_target_policy_on_completion_candidate(Thing *t) {
+/* Starts idle motion 9, then chooses the actor's next attack, approach or wait when the animation ends. */
+void tick_idle_motion_nine(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -79,7 +83,8 @@ void tick_idle_motion_nine_then_refresh_target_policy_on_completion_candidate(Th
     }
 }
 
-void tick_actor_61c3e0_primary_four_motion2d_health_route_candidate(Thing *t) {
+/* Starts motion 0x2D, then routes the actor to substate 0 or 4 by its health when the animation ends. */
+void tick_actor_61c3e0_primary_four_motion2d(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -93,6 +98,8 @@ void tick_actor_61c3e0_primary_four_motion2d_health_route_candidate(Thing *t) {
     }
 }
 
+/* Moves the actor to one of four substates of primary state 4, by whether its health is gone and whether it was in
+   substate 0 or 4. */
 void route_actor_61c3e0_secondary_zero_or_four_by_health_candidate(Thing *t) {
     if (t->hp <= 0) {
         if (t->act[1] == 0) {
@@ -115,7 +122,7 @@ extern void (*D_006DCE20[])(Thing *t);
 extern void (*jtbl_0074E600[])(Thing *t);
 #endif
 /* Runs the handler D_006DCE20 holds for t's kind. */
-void dispatch_actor_snapshot_terminal_auxiliary_event_by_class_candidate(Thing *t) {
+void dispatch_actor_snapshot_terminal(Thing *t) {
 #ifdef VERSION_F2
     jtbl_0074E600[t->kind](t);
 #else
@@ -210,7 +217,7 @@ Rec1F0 *func_00551E30(s32 last) {
 
 /* Moves a character by its velocity (0x4E4, in its own frame: through its rotation and its x/z scale, times its speed factor);
    the same as build_rotated_actor_displacement_candidate_0062CA30 with the rotation's second angle at 0x96. */
-void apply_local_motion_offset_through_actor_orientation_and_scale_candidate(DrawObjFull *o) {
+void apply_local_motion_offset_through_actor(DrawObjFull *o) {
     f32 v[4];
     f32 m[16];
     f32 s[16];
@@ -236,27 +243,30 @@ extern void (*D_006DCB00[])(Thing *t);
 extern void (*D_006DCC90[])(Thing *t);
 
 /* Runs the handler D_006DC970 holds for t's kind. */
-void dispatch_actor_snapshot_pose_application_by_class_candidate(Thing *t) {
+void dispatch_actor_snapshot_pose_application(Thing *t) {
     D_006DC970[t->kind](t);
 }
 
+/* Empty function. */
 void func_0060F220(void) {
 }
 
 /* Runs the handler D_006DCB00 holds for t's kind. */
-void dispatch_actor_snapshot_room_interaction_recovery_by_class_candidate(Thing *t) {
+void dispatch_actor_snapshot_room_interaction(Thing *t) {
     D_006DCB00[t->kind](t);
 }
 
+/* Returns 0. */
 s32 func_0060F250(void) {
     return 0;
 }
 
 /* Runs the handler D_006DCC90 holds for t's kind. */
-void dispatch_actor_snapshot_response_packet_by_class_candidate(Thing *t) {
+void dispatch_actor_snapshot_response_packet(Thing *t) {
     D_006DCC90[t->kind](t);
 }
 
+/* Empty function. */
 void func_0060F280(void) {
 }
 
@@ -277,13 +287,15 @@ extern void (*D_006D8150[])(Thing *t);
 extern void (*D_006DAD08[])(Thing *t);
 extern u8 D_0071A075[];
 
-void dispatch_six_sliding_motion_phases_then_push_overlapping_entities_candidate(Thing *t) {
+/* Runs the handler for the actor's current phase, then pushes its contacts out of the sliding model's rectangle. */
+void dispatch_six_sliding_motion_phases(Thing *t) {
     Phase6 phases = D_006D5FF0; /* match: a struct copy of the table stands for the original's local array initialiser */
 
     phases.f[t->act[1]](t);
     push_shape_contacts_outside_sliding_model_xz_rectangle_candidate(t);
 }
 
+/* Shows the actor on its first frame and runs the handler for its current phase. */
 void func_005DCA20(Thing *t) {
     if (t->act[2] == 0) {
         t->visible = 1;
@@ -292,7 +304,8 @@ void func_005DCA20(Thing *t) {
     D_006DAD20[t->act[1]](t);
 }
 
-void select_targeted_category_nine_behavior_or_dispatch_idle_secondary(Thing *t) {
+/* Runs the target-chosen behaviour when the actor finds a target, otherwise the handler for its current phase. */
+void select_targeted_category_nine_behavior(Thing *t) {
     if (t->unkCE6 == 0 && Thing_PickTarget(t, 0xFA) != 0) {
         func_005A3390(t);
     } else {
@@ -300,7 +313,8 @@ void select_targeted_category_nine_behavior_or_dispatch_idle_secondary(Thing *t)
     }
 }
 
-void dispatch_variant_f_primary_two_with_entry_scale_reset_candidate(Thing *t) {
+/* On its first frame shows the actor in white at its resource scale, then runs the handler for its current phase. */
+void dispatch_variant_f_primary_two(Thing *t) {
     f32 s;
 
     if (t->act[2] == 0) {
@@ -316,7 +330,9 @@ void dispatch_variant_f_primary_two_with_entry_scale_reset_candidate(Thing *t) {
     D_0023A938[t->act[1]](t);
 }
 
-void dispatch_variant_f_terminal_action_four_candidate(Thing *t) {
+/* Sets the actor's opacity to full, shows it in white at its resource scale on its first frame, and runs the
+   handler for its current phase. */
+void dispatch_variant_f_terminal_action_four(Thing *t) {
     f32 s;
 
     t->unk32 = 0xFF;
@@ -333,7 +349,9 @@ void dispatch_variant_f_terminal_action_four_candidate(Thing *t) {
     D_006D8130[t->act[1]](t);
 }
 
-void dispatch_variant_f_persistent_hidden_or_reentry_action_candidate(Thing *t) {
+/* Sets the actor's opacity to full and a persistent flag, sets white and its resource scale on its first frame,
+   and runs the handler for its current phase. */
+void dispatch_variant_f_persistent_hidden(Thing *t) {
     f32 s;
 
     t->unk32 = 0xFF;
@@ -350,7 +368,9 @@ void dispatch_variant_f_persistent_hidden_or_reentry_action_candidate(Thing *t) 
     D_006D8150[t->act[1]](t);
 }
 
-void dispatch_actor_60bd20_primary_three_reaction_and_runtime_flag_candidate(Thing *t) {
+/* Marks the actor's set, shows it on its first frame at its resource scale, and runs the handler for its current
+   phase. */
+void dispatch_actor_60bd20_primary_three(Thing *t) {
     D_0071A075[t->set * 0x60] |= 0x10;
     if (t->act[2] == 0) {
         t->visible = 1;
@@ -361,8 +381,8 @@ void dispatch_actor_60bd20_primary_three_reaction_and_runtime_flag_candidate(Thi
 
 void func_00604750(Thing *t, f32 c, s32 a, f32 d, s32 b);
 s32 refresh_variant_f_contact_and_priority_target_returning_boolean_candidate(Thing *t);
-void enter_variant_f_resource_seek_after_primary_one_states_below7_candidate(Thing *t);
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+void enter_variant_f_resource_seek(Thing *t);
+s32 is_locally_controlled_actor(DrawObjFull *o);
 s32 test_selected_control_lock_byte_or_player_BA0_mask80000_candidate(void);
 extern void (*D_006DACD0[])(Thing *t);
 extern void (*D_006D8100[])(Thing *t);
@@ -372,7 +392,9 @@ extern DrawObjFull D_00476DD0[];
 extern u8 D_0048C019[];
 
 
-void dispatch_actor_60bd20_primary_one_target_metrics_and_secondary_motion_candidate(Thing *t) {
+/* Updates the actor's contact, looks for a target in phases 4 to 7, shows it on its first frame, and runs the
+   handler for its current phase. */
+void dispatch_actor_60bd20_primary_one_target(Thing *t) {
     func_00604750(t, t->unkBCC, t->unkC8C, t->unkBD0, 0xB);
     if (t->act[1] >= 4 && t->act[1] < 8) {
         Thing_PickTarget(t, 0xFA);
@@ -384,7 +406,9 @@ void dispatch_actor_60bd20_primary_one_target_metrics_and_secondary_motion_candi
     D_006DACD0[t->act[1]](t);
 }
 
-void dispatch_variant_f_primary_one_with_contact_and_scale_candidate(Thing *t) {
+/* Updates the actor's contact, looks for a target in phases 3 to 6, shows it in white on its first frame, runs the
+   handler for its current phase, then seeks its resource. */
+void dispatch_variant_f_primary_one(Thing *t) {
     f32 s;
 
     func_00604750(t, t->unkBCC, t->unkC8C, t->unkBD0, 4);
@@ -402,9 +426,11 @@ void dispatch_variant_f_primary_one_with_contact_and_scale_candidate(Thing *t) {
         t->scale[0] = s;
     }
     D_006D8100[t->act[1]](t);
-    enter_variant_f_resource_seek_after_primary_one_states_below7_candidate(t);
+    enter_variant_f_resource_seek(t);
 }
 
+/* Sets the actor's control flags, flags a locally controlled actor on its first frame, and runs the handler for
+   its current phase. */
 void actor_action_five_secondary_dispatch(DrawObjFull *o) {
     o->unkBA0 |= 0x20000;
     o->unkBA0 |= 0x2000000;
@@ -413,7 +439,7 @@ void actor_action_five_secondary_dispatch(DrawObjFull *o) {
     o->unk54A |= 0x4000;
     if (o->act[2] == 0) {
         o->unkBA4 |= 0x400000;
-        if (is_locally_controlled_actor_candidate(o) == 1) {
+        if (is_locally_controlled_actor(o) == 1) {
             FIELD(o, u8, 0xFAA) = 0;
         }
     }
@@ -423,7 +449,9 @@ void actor_action_five_secondary_dispatch(DrawObjFull *o) {
 #ifdef VERSION_F2
 s32 func_0058EBD0(void);
 #endif
-void dispatch_actor_pose_request_task_with_abort_predicate_candidate(u8 *o) {
+/* Ends the pose request task early when the control lock is set, then runs the handler for the task's current
+   state. */
+void dispatch_actor_pose_request_task(u8 *o) {
     DrawObjFull *p = &D_00476DD0[o[0x100]];
 
 #ifdef VERSION_F2
@@ -455,7 +483,9 @@ extern SceneRec *D_0023BF98;
 extern SceneRec *D_0023BE58;
 
 
-void dispatch_actor_655d40_substates_after_score_target_and_scene_probe_refresh(Thing *t) {
+/* Updates the actor's contact, looks for a target in phases 4 to 8, shows it on its first frame, and runs the
+   handler for its current phase. */
+void dispatch_actor_655d40_substates(Thing *t) {
     if (t->unkC37 == 0) {
         func_00604750(t, t->unkBCC, t->unkC8C, t->unkBD0, 0x19);
         if (t->act[1] >= 4 && t->act[1] < 9) {
@@ -473,7 +503,9 @@ void dispatch_actor_655d40_substates_after_score_target_and_scene_probe_refresh(
     D_006DE5E0[t->act[1]](t);
 }
 
-void dispatch_actor_6055e0_primary_one_cached_target_and_secondary_state_candidate(Thing *t) {
+/* Updates the actor's contact, looks for a target in phases 4 to 12, shows it on its first frame, runs the handler
+   for its current phase and counts down its effect timer in phases 0 to 3. */
+void dispatch_actor_6055e0_primary_one_cached(Thing *t) {
     func_00604750(t, t->unkBCC, t->unkC8C, t->unkBD0, 0x11);
     if (t->act[1] >= 4 && t->act[1] < 13) {
         Thing_PickTarget(t, 0xFA);
@@ -491,6 +523,8 @@ void dispatch_actor_6055e0_primary_one_cached_target_and_secondary_state_candida
     }
 }
 
+/* When the current scene record is a type 2, kind 0x13 record, sets the actor's flags and runs the handler for its
+   current action. */
 void func_0055EAB0(Thing *t) {
     SceneRec *p;
 
@@ -513,7 +547,9 @@ void func_0055EAB0(Thing *t) {
 
 extern void (*D_006DBBC0[])(Thing *t);
 
-void dispatch_actor_61c3e0_primary_one_and_restore_entry_visibility_candidate(Thing *t) {
+/* Updates the actor's contact, looks for a target in phases 4 to 14, shows it on its first frame, runs the handler
+   for its current phase and counts down its effect timer in phases 0 to 2 and 13. */
+void dispatch_actor_61c3e0_primary_one(Thing *t) {
     f32 d;
     s32 a;
     s32 k;
@@ -550,7 +586,9 @@ void tick_actor_60f710_idle_animation_and_delayed_target_reaction_candidate(Thin
 void save_previous_primary_secondary_and_reset_actor_state_then_seed_timers_candidate(Thing *t, s32 act, s32 step);
 void choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(Thing *t);
 
-void tick_actor_60bd20_primary_three_secondary_zero_variant_recoil_candidate(Thing *t) {
+/* Starts a motion chosen by the actor's substate argument, then picks its next move from health, counters or
+   target when the animation ends. */
+void tick_actor_60bd20_primary_three(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -564,7 +602,8 @@ void tick_actor_60bd20_primary_three_secondary_zero_variant_recoil_candidate(Thi
     }
 }
 
-void tick_actor_60f710_secondary_ten_motion18_idle_submachine_candidate(Thing *t) {
+/* Starts motion 0x18, then runs the actor's idle animation, its delayed reaction to a target and its effect timer. */
+void tick_actor_60f710_secondary_ten_motion18(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -579,7 +618,8 @@ void tick_actor_60f710_secondary_ten_motion18_idle_submachine_candidate(Thing *t
     }
 }
 
-void tick_actor_6055e0_secondary_two_motion18_then_variant_transition_candidate(Thing *t) {
+/* Starts motion 0x12, then returns the actor to primary state 1 when the animation ends. */
+void tick_actor_6055e0_secondary_two_motion18(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -593,7 +633,8 @@ void tick_actor_6055e0_secondary_two_motion18_then_variant_transition_candidate(
     }
 }
 
-void tick_actor_6055e0_secondary_three_motion4_then_decide_next_candidate(Thing *t) {
+/* Starts motion 4, then chooses the actor's next action when the animation ends. */
+void tick_actor_6055e0_secondary_three(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -608,6 +649,8 @@ void tick_actor_6055e0_secondary_three_motion4_then_decide_next_candidate(Thing 
     }
 }
 
+/* Sends the actor to a dying or knocked-down state when its health is gone or its counter is high, otherwise to a
+   recovery state. */
 void select_health_or_counter_reaction_transition_candidate(Thing *t) {
     if (t->hp <= 0 || t->unkC2E >= 0x3E8) {
         if (t->hp < 0) {
@@ -628,7 +671,8 @@ void choose_secondary_actor_idle_substate_from_cached_route_and_random_nibble_ca
 u8 refresh_related_target_and_resource_choice_then_return_either_success_candidate(Thing *t);
 void switch_secondary_actor_to_target_policy_or_substate_seven_candidate(Thing *t);
 
-void tick_actor_primary_four_secondary_three_motion29_then_terminal_select_candidate(Thing *t) {
+/* Marks the actor and starts motion 0x29, then takes the health-based exit when the animation ends. */
+void tick_actor_primary_four_secondary_three(Thing *t) {
     t->unk54A |= 4;
     switch (t->act[2]) {
     case 0:
@@ -643,7 +687,8 @@ void tick_actor_primary_four_secondary_three_motion29_then_terminal_select_candi
     }
 }
 
-void tick_actor_primary_four_secondary_four_motion2a_then_terminal_select_candidate(Thing *t) {
+/* Marks the actor and starts motion 0x2A, then takes the health-based exit when the animation ends. */
+void tick_actor_primary_four_secondary_four(Thing *t) {
     t->unk54A |= 4;
     switch (t->act[2]) {
     case 0:
@@ -658,7 +703,8 @@ void tick_actor_primary_four_secondary_four_motion2a_then_terminal_select_candid
     }
 }
 
-void tick_actor_61c3e0_primary_three_motion23_recoil_to_ground_candidate(Thing *t) {
+/* Starts motion 0x23, then sends the actor to primary state 4, substate 0 when the animation ends. */
+void tick_actor_61c3e0_primary_three_motion23(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -672,7 +718,9 @@ void tick_actor_61c3e0_primary_three_motion23_recoil_to_ground_candidate(Thing *
     }
 }
 
-void tick_idle_motion_one_then_choose_next_or_refresh_target_candidate(Thing *t) {
+/* Starts idle motion 1, then chooses the actor's next idle substate when the animation ends or a related target
+   appears. */
+void tick_idle_motion_one_then_choose_next(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -690,7 +738,8 @@ void tick_idle_motion_one_then_choose_next_or_refresh_target_candidate(Thing *t)
 
 void choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(Thing *t);
 
-void tick_actor_6055e0_secondary_eight_motion_b_then_decide_next_candidate(Thing *t) {
+/* While the actor has a target, starts motion 0xB, then chooses its next action when the animation ends. */
+void tick_actor_6055e0_secondary_eight_motion(Thing *t) {
     if (t->target != NULL) {
         switch (t->act[2]) {
         case 0:
@@ -711,7 +760,8 @@ void turn_actor_60f710_toward_position_by_signed_halfword_limit_candidate(Thing 
 void choose_actor_60f710_next_target_action_or_secondary_three_candidate(Thing *t);
 extern Vec3 D_006F4DC4[];
 
-void tick_actor_6055e0_secondary_six_motion_d_then_variant_transition_candidate(Thing *t) {
+/* Starts a movement motion and returns the actor to primary state 1 when the animation ends. */
+void tick_actor_6055e0_secondary_six_motion_d(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -725,7 +775,8 @@ void tick_actor_6055e0_secondary_six_motion_d_then_variant_transition_candidate(
     }
 }
 
-void tick_actor_60f710_secondary_five_motion2_route_follow_candidate(Thing *t) {
+/* Starts motion 2 while keeping the actor's chase goal on its target, and keeps it up each frame. */
+void tick_actor_60f710_secondary_five_motion2(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -742,7 +793,8 @@ void tick_actor_60f710_secondary_five_motion2_route_follow_candidate(Thing *t) {
     }
 }
 
-void tick_actor_60f710_secondary_nine_motion6_until_exact_status_one_candidate(Thing *t) {
+/* Starts motion 6, then chooses the actor's next target action when the animation ends. */
+void tick_actor_60f710_secondary_nine_motion6(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -762,7 +814,9 @@ void choose_actor_60bd20_target_approach_or_contact_state_candidate(Thing *t);
 extern u8 D_00386310[];
 extern u8 D_0023BF7C;
 
-void rotate_idle_motion_four_then_refresh_target_policy_on_completion_candidate(Thing *t) {
+/* Starts idle motion 4 and turns the actor by a fixed random amount each frame, then chooses its next move when
+   the animation ends. */
+void rotate_idle_motion_four(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -779,7 +833,8 @@ void rotate_idle_motion_four_then_refresh_target_policy_on_completion_candidate(
     }
 }
 
-void tick_actor_primary_three_secondary_three_motion21_then_pitch_health_branch_candidate(Thing *t) {
+/* Starts motion 0x21, then sends the actor to its next state when the animation ends. */
+void tick_actor_primary_three_secondary_three(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -797,7 +852,9 @@ void tick_actor_primary_three_secondary_three_motion21_then_pitch_health_branch_
     }
 }
 
-void tick_actor_60bd20_primary_four_secondary_five_motion12_and_resume_candidate(Thing *t) {
+/* Starts motion 0x12 and clears the actor's counters, then chooses its approach or contact state when the
+   animation ends. */
+void tick_actor_60bd20_primary_four_resume(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -819,7 +876,9 @@ void pick_random_step(Thing *t);
 s16 Thing_GetPlayerBackAngle(Thing *t, s32 a);
 void save_actor_60bd20_previous_state_and_reset_seed_transition_candidate(Thing *t, s32 act, s32 step);
 
-void tick_actor_60f710_primary_two_secondary_two_motion14_with_early_tracking_candidate(Thing *t) {
+/* Starts motion 0x14, turns the actor toward its target while it is close, then chooses its next move when the
+   animation ends. */
+void tick_actor_60f710_primary_two_secondary(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -838,7 +897,8 @@ void tick_actor_60f710_primary_two_secondary_two_motion14_with_early_tracking_ca
     }
 }
 
-void tick_actor_60bd20_secondary_one_motion0_idle_counter_candidate(Thing *t) {
+/* Plays motion 0, counts down its wait, picks a random step when the wait runs out and reacts to a target. */
+void tick_actor_60bd20_secondary_one_motion0(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -860,7 +920,9 @@ void tick_actor_60bd20_secondary_one_motion0_idle_counter_candidate(Thing *t) {
     }
 }
 
-void tick_actor_60bd20_primary_three_secondary_one_optional_reference_face_recoil_candidate(Thing *t) {
+/* Starts the recoil motion, turns the actor away from the player that hit it, then picks its next state from its
+   health when the animation ends. */
+void tick_actor_60bd20_primary_three_recoil(Thing *t) {
     Thing *ref = FIELD(t, Thing *, 0x11C);
 
     switch (t->act[2]) {
@@ -887,7 +949,9 @@ void save_actor_60f710_state_transition_and_select_event_code_candidate(Thing *t
 void set_actor_60f710_primary_one_secondary_three_and_reseed_candidate(Thing *t);
 void select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(Thing *t, s32 a);
 
-void tick_actor_60bd20_primary_four_secondary_one_recovery_clear_flags_candidate(Thing *t) {
+/* Starts motion 0xF, turns the actor around and clears its counters, then returns it to primary state 1 when the
+   animation ends. */
+void tick_actor_60bd20_primary_four_flags(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -905,7 +969,9 @@ void tick_actor_60bd20_primary_four_secondary_one_recovery_clear_flags_candidate
     }
 }
 
-void tick_actor_60f710_primary_three_secondary_eight_saved_probe_motion_exit_candidate(Thing *t) {
+/* Starts motion 0xA or 0xB, then sends the actor to a dying or recovery state by its health when the animation
+   ends. */
+void tick_actor_60f710_primary_three(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -924,7 +990,8 @@ void tick_actor_60f710_primary_three_secondary_eight_saved_probe_motion_exit_can
     }
 }
 
-void tick_actor_6055e0_secondary_ten_motion2_completion_countdown_candidate(Thing *t) {
+/* Starts motion 2, counts down the actor's wait, then chooses its next action. */
+void tick_actor_6055e0_secondary_ten_motion2(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -959,7 +1026,8 @@ u8 select_actor_collision_numeric_mask_by_category_and_session_mode_candidate(Th
 void select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(Thing *t, s32 motion, f32 start);
 void choose_variant_f_target_action_or_turn_from_relationship_candidate(Thing *t);
 
-void tick_actor_6055e0_secondary_eleven_motion3_status_two_countdown_candidate(Thing *t) {
+/* Starts motion 3, counts down the actor's wait, then chooses its next action. */
+void tick_actor_6055e0_secondary_eleven(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -982,6 +1050,7 @@ void tick_actor_6055e0_secondary_eleven_motion3_status_two_countdown_candidate(T
     select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(t, 1);
 }
 
+/* Starts motion 0x25, finds the nearest pickup, and removes it or routes the actor on. */
 void func_0059C560(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -1002,6 +1071,7 @@ void func_0059C560(Thing *t) {
     }
 }
 
+/* Starts motion 0, counts down the actor's wait, then chooses its next target action or turn. */
 void func_005B5380(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -1027,6 +1097,8 @@ void select_actor_61c3e0_primary_one_idle_variant_and_reseed_candidate(Thing *t)
 void tick_actor_61c3e0_intermediate_motion15_16_17_phases_candidate(Thing *t);
 extern f32 D_00239DFC;
 
+/* Starts motion 3, turns the actor toward its target each frame, and chooses its approach or contact state when
+   the wait runs out or it faces the target. */
 void func_005DB710(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -1049,6 +1121,8 @@ void func_005DB710(Thing *t) {
     }
 }
 
+/* Starts motion 3, counts down the actor's wait, and chooses its approach or contact state when the wait runs out
+   or the target is close. */
 void func_005DB530(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -1073,6 +1147,7 @@ void func_005DB530(Thing *t) {
     }
 }
 
+/* Starts motion 7 and runs the actor's idle animation, picking an idle variant when it becomes active. */
 void func_005ED1A0(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -1100,6 +1175,8 @@ void select_actor_base_state_with_scene_override_random_idle_and_previous_state_
 void select_actor_target_response_then_adjust_approach_turn_and_restore_phase(Thing *t);
 void run_phase_a_motion6_then_clear_phase_after_positive_completion(Thing *t);
 
+/* Starts motion 7, counts down the actor's wait while turning it away from its target, then chooses its next
+   action. */
 void func_005EC6A0(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -1123,7 +1200,8 @@ void func_005EC6A0(Thing *t) {
     }
 }
 
-void run_actor_motion7_until_positive_completion_or_target_acquisition(Thing *t) {
+/* Starts motion 7, then picks the actor's base state when the animation ends, or reacts to a target. */
+void run_actor_motion7(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -1153,6 +1231,7 @@ extern u8 D_0071A004[];
 void ItemSlot_SetItem(ItemSlot *e, s16 id);
 void Char_SaveStart(DrawObjFull *o);
 
+/* In an online session, sends a type 0x49 event about a record to the other players, unless the record is flagged. */
 void send_type49_record_event_with_ff_payload_candidate(u8 *rec) {
     if (is_session_submode_1_or_2()) {
         if (rec[0x2B] == 1) {
@@ -1166,7 +1245,9 @@ void send_type49_record_event_with_ff_payload_candidate(u8 *rec) {
     }
 }
 
-s32 remap_active_resource_content_zero_one_b_candidate(u8 id) {
+/* Changes an active item slot's item to one of three replacement items by the slot's kind; returns 1 when it did,
+   0 when it did not. */
+s32 remap_active_resource_content_zero_one_b(u8 id) {
     ItemSlot *e = &D_003967D0[id];
     s16 item;
 
@@ -1186,7 +1267,9 @@ s32 remap_active_resource_content_zero_one_b_candidate(u8 id) {
     return 1;
 }
 
-void set_actor_secondary8c_or8d_from_prior_secondary88_through8b_candidate(DrawObjFull *o) {
+/* Puts the actor in action 1 with substate 0x8C when it was in one of 0x88 to 0x8B and substate 0x8D otherwise,
+   and saves its start state. */
+void set_actor_secondary8c_or8d(DrawObjFull *o) {
     switch (o->act[1]) {
     case 0x88:
     case 0x89:
@@ -1210,6 +1293,7 @@ void set_actor_secondary8c_or8d_from_prior_secondary88_through8b_candidate(DrawO
 
 extern u8 D_0047F4D0[];
 
+/* Tells whether another active actor is in action 1, substate 0xC5 or 0xC8, unless the record is in state 0xA. */
 s32 test_other_active_actor_for_primary1_substate_c5_or_c8_candidate(u8 *rec, DrawObjFull *self) {
     DrawObjFull *p;
 
@@ -1230,7 +1314,8 @@ typedef struct {
     s16 v[4];
 } Rot4;
 
-void restore_actor_saved_transform_and_clear_root_delta_command_work(Thing *t) {
+/* Puts the actor back at its saved position and facing, clears its tilt and its motion vector. */
+void restore_actor_saved_transform(Thing *t) {
     *(Vec3 *)t->pos = *(Vec3 *)((u8 *)t + 0xABC);
     *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
     t->rot[0] = 0;
@@ -1254,7 +1339,8 @@ typedef struct {
     u32 ctrl;
 } YawView;
 
-s32 turn_actor_yaw_from_f80_and_snap_to_saved_yaw(YawView *o) {
+/* Turns the actor's yaw by the left and right controls, snapping it to its saved yaw when it comes close to it. */
+s32 turn_actor_yaw_from_f80_and_snap(YawView *o) {
     if (o->ctrl & 8) {
         o->yaw -= 0x800;
     }
@@ -1269,6 +1355,7 @@ s32 turn_actor_yaw_from_f80_and_snap_to_saved_yaw(YawView *o) {
 
 extern void (*D_006DACF8[])(Thing *t);
 
+/* Shows the actor on its first frame at its resource scale and runs the handler for its current phase. */
 void func_005DB980(Thing *t) {
     if (t->act[2] == 0) {
         t->visible = 1;
@@ -1282,6 +1369,8 @@ void func_005A3160(Thing *t, s32 motion, s32 unused, f32 start, f32 blend);
 extern s16 D_0023A8D8[4];
 extern s16 D_006D6434[];
 
+/* Sets the actor's wait to a random one of four lengths, scaled by the frame rate, and re-aims it when its room
+   differs. */
 void func_005A2730(Thing *t) {
     u16 r = func_001ADEF0(1);
 
@@ -1292,6 +1381,7 @@ void func_005A2730(Thing *t) {
     }
 }
 
+/* Puts the actor in action 3 and picks its first substate from the given kind and whether it has a flag set. */
 void func_005B4530(Thing *t, u8 k) {
     t->act[0] = 3;
     t->act[2] = 0;
@@ -1332,7 +1422,8 @@ typedef struct {
     s32 unk70;
 } EventJob;
 
-void route_two_event_ids_to_effect_notification_then_recycle_candidate(EventJob *j) {
+/* For two event ids, starts the matching fade effect and then clears the job. */
+void route_two_event_ids(EventJob *j) {
     switch (j->state) { /* match: a one-case switch gives the original's branch over the return */
     case 0:
         if (j->unk70 == 0x2F) {
@@ -1353,7 +1444,8 @@ void route_two_event_ids_to_effect_notification_then_recycle_candidate(EventJob 
 
 void configure_all_animation_tracks_from_category_motion_descriptor_candidate(Thing *t, s32 motion, f32 start, f32 blend);
 
-void initialize_actor_61c3e0_motion_from_primary_four_recovery_state_candidate(Thing *t) {
+/* Starts the category motion for the actor's current action (0x2C, 0x30 or 0) on all animation tracks. */
+void initialize_actor_61c3e0_motion(Thing *t) {
     f32 z = 0.0f;
 
     if (t->act[0] == 4) {
@@ -1368,6 +1460,8 @@ void initialize_actor_61c3e0_motion_from_primary_four_recovery_state_candidate(T
     activate_actor_animation_track_banks(t);
 }
 
+/* Seeds the actor's phase byte: a random bit for action 1, substate 2, or two packed values for action 2, substate
+   1. */
 void initialize_variant_f_turn_or_effect_nibble_phase_byte_candidate(Thing *t) {
     u16 r;
 
@@ -1381,7 +1475,9 @@ void initialize_variant_f_turn_or_effect_nibble_phase_byte_candidate(Thing *t) {
 
 extern u8 D_0071A074[];
 
-void tick_actor_60f710_primary_four_direction_two_stand_motion_candidate(Thing *t) {
+/* Starts the direction-based collapse motions (0xF and 0x10), clears the actor's counters, then runs the rest of
+   its collapse. */
+void tick_actor_60f710_primary_four_direction(Thing *t) {
     t->unkC94 |= 1;
     t->unk54A = 4;
     switch (t->act[2]) {
@@ -1402,7 +1498,8 @@ void tick_actor_60f710_primary_four_direction_two_stand_motion_candidate(Thing *
     }
 }
 
-void tick_actor_60f710_primary_four_direction_one_stand_motion_candidate(Thing *t) {
+/* Starts the collapse motions 0xE and 0x11, clears the actor's counters, then runs the rest of its collapse. */
+void tick_actor_60f710_primary_four_motion(Thing *t) {
     t->unkC94 |= 1;
     t->unk54A = 4;
     switch (t->act[2]) {
@@ -1423,7 +1520,8 @@ void tick_actor_60f710_primary_four_direction_one_stand_motion_candidate(Thing *
     }
 }
 
-void tick_actor_60f710_primary_three_secondary_five_motion1d_terminal_variant_candidate(Thing *t) {
+/* Starts motion 0x1D, then sends the actor to its next state when the animation ends. */
+void tick_actor_60f710_primary_three_variant(Thing *t) {
     t->unkC94 |= 1;
     switch (t->act[2]) {
     case 0:
@@ -1443,7 +1541,8 @@ void tick_actor_60f710_primary_three_secondary_five_motion1d_terminal_variant_ca
 }
 
 
-void tick_actor_primary_three_secondary_one_face_stored_reference_motion1f_candidate(Thing *t) {
+/* When the actor has a reference actor, starts motion 0x1F facing away from the player and runs it to its end. */
+void tick_actor_primary_three_secondary_one(Thing *t) {
     Thing *ref = FIELD(t, Thing *, 0x11C);
 
     if (ref != NULL) {
@@ -1466,7 +1565,8 @@ void tick_actor_primary_three_secondary_one_face_stored_reference_motion1f_candi
     }
 }
 
-s32 select_actor_60f710_primary_three_soft_reaction_by_airborne_hitclass_candidate(Thing *t) {
+/* Puts the actor in action 3 and picks its substate from its flag and kind. */
+s32 select_actor_60f710_primary_three_soft(Thing *t) {
     s32 r;
 
     t->act[0] = 3;
@@ -1497,7 +1597,8 @@ s32 select_actor_60f710_primary_three_soft_reaction_by_airborne_hitclass_candida
     return r;
 }
 
-void select_actor_60f710_primary_four_health_and_reaction_variant_candidate(Thing *t) {
+/* Puts the actor in action 4 and picks its substate from its health and its saved state. */
+void select_actor_60f710_primary_four_health(Thing *t) {
     t->act[0] = 4;
     t->act[2] = 0;
     t->act[3] = 0;
@@ -1526,7 +1627,8 @@ void select_actor_60f710_primary_four_health_and_reaction_variant_candidate(Thin
 
 void clear_and_seed_actor_state_countdowns_then_choose_action_variant_candidate(Thing *t);
 
-void initialize_actor_60f710_idle_motion_choice_then_run_idle_submachine_candidate(Thing *t) {
+/* Sets a wait and starts one of two idle motions at random. */
+void initialize_actor_60f710_idle_motion(Thing *t) {
     u16 r;
 
     switch (t->act[2]) {
@@ -1544,6 +1646,8 @@ void initialize_actor_60f710_idle_motion_choice_then_run_idle_submachine_candida
     }
 }
 
+/* Saves the actor's previous state and moves it to action 1, picking idle or roaming at random (seven chances in
+   ten for idle). */
 void choose_actor_6055e0_primary_one_idle_or_roam_by_rng_candidate(Thing *t) {
     u16 r;
 
@@ -1566,7 +1670,8 @@ void choose_actor_6055e0_primary_one_idle_or_roam_by_rng_candidate(Thing *t) {
     t->unkC36 = 1;
 }
 
-void select_secondary_actor_initial_motion_by_action_four_substate_and_activate_candidate(Thing *t) {
+/* Starts the secondary actor's first motion for its current action and substate. */
+void select_secondary_actor_initial_motion(Thing *t) {
     if (t->act[0] == 4) {
         switch (t->act[1]) {
         case 0:
@@ -1596,7 +1701,9 @@ void Char_StartMotion(DrawObjFull *o, s32 motion, f32 start, f32 blend);
 void Char_DropHeldItems(DrawObjFull *o, s32 a);
 void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
 
-void initialize_actor_zero_health_flags_motion2050_and_publish_selector_one_candidate(DrawObjFull *o) {
+/* Sets up an actor whose health is gone: clears its flags and counters, puts it in action 1 and starts motion
+   0x2050. */
+void initialize_actor_zero_health_flags(DrawObjFull *o) {
     o->unkBA0 &= ~VER(0xA8, 0x68);
     o->unkBA0 |= VER(0x18, 8);
     o->unkB9C = 3;
@@ -1614,7 +1721,8 @@ void initialize_actor_zero_health_flags_motion2050_and_publish_selector_one_cand
     serialize_actor_state_message_candidate(o, 1);
 }
 
-void enter_secondary_three_forced_zero_health_action_four_and_notify_candidate(DrawObjFull *o) {
+/* Sets up an actor forced to zero health: flags it, drops its held items and moves it to action 4. */
+void enter_secondary_three_forced_zero_health(DrawObjFull *o) {
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
@@ -1653,6 +1761,7 @@ extern SpawnRow *D_006D7270[];
 extern u16 D_003065AA[];
 void write_record_position_flag(SpawnRec *r, Vec3 *v, s32 a);
 
+/* When the record is enabled, writes the scenario's fixed spawn position for its row into the record; returns 0. */
 s32 publish_fixed_scenario_spawn_xyz_when_record_gate_is_set(SpawnRec *r, SpawnWork *w) {
     Vec3 v;
     SpawnRow *row;
@@ -1671,6 +1780,7 @@ s32 publish_fixed_scenario_spawn_xyz_when_record_gate_is_set(SpawnRec *r, SpawnW
     return 0;
 }
 
+/* Writes the scenario's fixed spawn position into the record the first time it is enabled; returns 0. */
 s32 publish_fixed_scenario_spawn_xyz_once_when_work_substate_zero(SpawnRec *r, SpawnWork *w) {
     Vec3 v;
     SpawnRow *row;

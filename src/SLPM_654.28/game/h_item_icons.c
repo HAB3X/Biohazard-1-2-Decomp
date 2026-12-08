@@ -6,7 +6,7 @@
 #include "common.h"
 #include "ver.h"
 
-#ifdef NON_MATCHING /* append_consecutive_item_icon_uploads_and_sprites_candidate: 10 words differ (the original reads
+#ifdef NON_MATCHING /* append_consecutive_item_icon_uploads: 10 words differ (the original reads
                        the y step before y; the loop entry has one more branch); 12 attempts. Needs the stubs and
                        flAdjustScreen moved here as statics. */
 extern s32 gSysDispAdjX;
@@ -36,24 +36,29 @@ extern ItemMsg D_00720AA0;
 
 void *append_item_icon_texture_upload_and_textured_sprite_packet_candidate();
 
+/* Sets the screen position adjustment. */
 static void flAdjustScreen(s32 x, s32 y) {
     gSysDispAdjX = x;
     gSysDispAdjY = y;
 }
 
+/* Sets the palette choice for item message packets. */
 static void set_item_message_packet_palette_selection_candidate(s32 v) {
     D_00720B04[0] = v;
 }
 
+/* Sets the colour word for item message packets. */
 static void set_item_message_packet_rgba_word_candidate(s32 v) {
     D_00720B08[0] = v;
 }
 
+/* Returns the address of row y of a texture's pixels. */
 static u8 *address_item_icon_pixels_by_texture_stride(u8 *tex, s32 y) {
     return (u8 *)FIELD(tex, u32, 0x18) + FIELD(tex, s32, 0x10) * y;
 }
 
-void append_consecutive_item_icon_uploads_and_sprites_candidate(s32 first, s32 palette, s32 count, s32 adjX, s32 adjY, s32 flag) {
+/* Adds the packets for a run of item icons to the item message, one after the other. */
+void append_consecutive_item_icon_uploads(s32 first, s32 palette, s32 count, s32 adjX, s32 adjY, s32 flag) {
     s32 i;
     ItemMsg *m = &D_00720AA0;
     u32 *cur;

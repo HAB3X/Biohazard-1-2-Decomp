@@ -8,7 +8,7 @@ int DeviceRollbackDriver();
 int DeviceUpdateStatus();
 extern s32 D_0023C22C;
 extern s32 D_0023C230;
-int set_active_font_control_word_a0_candidate();
+int set_active_font_control_word_a0();
 int func_001B5F30();
 
 void shutdown_net_interface(void) {
@@ -71,6 +71,6 @@ s32 func_005C8890(s32 arg0) {
     D_0023C22C = arg0;
     D_0023C230 = 0;
     func_001B5F30();
-    set_active_font_control_word_a0_candidate(1);
+    set_active_font_control_word_a0(1);
     return 0;
 }

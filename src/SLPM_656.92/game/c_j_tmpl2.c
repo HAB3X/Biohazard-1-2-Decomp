@@ -21,7 +21,7 @@ void func_0058D9D0(Thing *t, s32 motion, f32 start);
 void func_006290E0(Thing *t, s32 act, s32 step);
 void func_00658C20(Thing *t);
 void func_00659EA0(Thing *t, s32 motion, f32 start);
-void request_spatial_actor_sound_in_bank_twelve_candidate(Thing *o, s32 a, s32 b);
+void request_spatial_actor_sound_bank12(Thing *o, s32 a, s32 b);
 void save_actor_6d_state_and_initialize_requested_action_candidate(Thing *t, s32 act, s32 step);
 void select_actor_6d_motion_descriptor_with_exit_yaw_and_conditional_blend_candidate(Thing *t, s32 motion, f32 start);
 void select_actor_family_motion_descriptor_with_transition_specific_blend_candidate(Thing *t, s32 motion, f32 start);
@@ -33,13 +33,15 @@ void func_00658A80(Thing *t);
 extern u8 D_0071A075[];
 extern u8 D_00386310[];
 
+/* Starts motion 0x11, then moves the actor to action 4 or chooses its peer interaction state by its health when
+   the animation ends. */
 void func_006AECE0(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
         select_actor_6d_motion_descriptor_with_exit_yaw_and_conditional_blend_candidate(t, 0x11, 0.0f);
-        FIELD(t, s16, 0xC4C) = 0;
-        D_0071A075[FIELD(t, u8, 0xBB0) * 0x60] = 0;
+        t->unkC2E = 0;
+        D_0071A075[t->set * 0x60] = 0;
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
@@ -53,13 +55,15 @@ void func_006AECE0(Thing *t) {
     }
 }
 
+/* Starts motion 0x10, then moves the actor to action 4 or chooses its peer interaction state by its health when
+   the animation ends. */
 void func_006AEFA0(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
         select_actor_6d_motion_descriptor_with_exit_yaw_and_conditional_blend_candidate(t, 0x10, 0.0f);
-        FIELD(t, s16, 0xC4C) = 0;
-        D_0071A075[FIELD(t, u8, 0xBB0) * 0x60] = 0;
+        t->unkC2E = 0;
+        D_0071A075[t->set * 0x60] = 0;
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
@@ -73,14 +77,16 @@ void func_006AEFA0(Thing *t) {
     }
 }
 
+/* Starts motion 0x28, then runs the actor's next step or moves it to action 4 by its health when the animation
+   ends. */
 void func_0062D0A0(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
         select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(t, 0x28);
-        D_00386310[FIELD(t, u8, 0xBB0)] = 0xFF;
-        FIELD(t, s16, 0xC4C) = 0;
-        D_0071A075[FIELD(t, u8, 0xBB0) * 0x60] = 0;
+        D_00386310[t->set] = 0xFF;
+        t->unkC2E = 0;
+        D_0071A075[t->set * 0x60] = 0;
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
@@ -94,18 +100,20 @@ void func_0062D0A0(Thing *t) {
     }
 }
 
+/* Starts motion 0x34 (restoring the actor's health if it was gone), then chooses its next state when the animation
+   ends. */
 void func_00581CB0(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
         select_actor_family_motion_descriptor_with_transition_specific_blend_candidate(t, 0x34, 0.0f);
         if (t->hp <= 0) {
-            t->hp = FIELD(t, s16, 0x542);
+            t->hp = t->maxHp;
             conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 8);
         }
-        D_00386310[FIELD(t, u8, 0xBB0)] = 0xFF;
-        FIELD(t, s16, 0xC4C) = 0;
-        D_0071A075[FIELD(t, u8, 0xBB0) * 0x60] = 0;
+        D_00386310[t->set] = 0xFF;
+        t->unkC2E = 0;
+        D_0071A075[t->set * 0x60] = 0;
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
@@ -115,6 +123,7 @@ void func_00581CB0(Thing *t) {
     }
 }
 
+/* Starts motion 0, counts down the actor's wait and moves it on, or reacts to a target. */
 void func_00654A80(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -134,6 +143,8 @@ void func_00654A80(Thing *t) {
     }
 }
 
+/* Starts motion 0, then moves the actor on when the animation ends or reacts to a target, with a sound for some
+   actors. */
 void func_0058BA50(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -146,8 +157,8 @@ void func_0058BA50(Thing *t) {
             func_0058D260(t);
         } else if (Thing_PickTarget(t, 0xFA)) {
             func_0058D2D0(t);
-            if (FIELD(t, u8, 0xBBB) == 0) {
-                request_spatial_actor_sound_in_bank_twelve_candidate(t, (func_001ADEF0(1) & 1) + 4, 0);
+            if (t->unkBA3 == 0) {
+                request_spatial_actor_sound_bank12(t, (func_001ADEF0(1) & 1) + 4, 0);
             }
         }
         break;

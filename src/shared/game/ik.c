@@ -41,11 +41,11 @@ void build_orthonormal_basis_from_xy_inputs_candidate(f32 *m, const f32 *a, cons
 void flmatInit(f32 *m);
 void flmatRotX33(f32 a, f32 *m);
 void build_orthonormal_basis_from_xz_inputs_candidate(f32 *m, const f32 *a, const f32 *b);
-void compose_model_node_matrix_with_local_diagonal_and_reciprocal_parent_scale_candidate(u8 *bone, f32 *parent, f32 *scale, f32 px, f32 py, f32 pz);
-void update_model_hierarchy_with_unit_initial_scale_tail_adapter_candidate(void *root, f32 *m);
+void compose_model_node_matrix(u8 *bone, f32 *parent, f32 *scale, f32 px, f32 py, f32 pz);
+void update_model_hierarchy(void *root, f32 *m);
 void func_005A5370(IkChain *ik, u8 *bone, f32 *parent);
-void solve_two_link_model_constraint_using_target_basis_and_cosine_law_candidate(IkChain *ik, u8 *bone, f32 *parent);
-void construct_two_link_constraint_frames_lengths_and_three_node_callbacks_candidate(IkChain *ik, s32 mode, f32 angle, u8 *b0, u8 *b1, u8 *b2, f32 *scale, f32 x, f32 y, f32 z);
+void solve_two_link_model_constraint(IkChain *ik, u8 *bone, f32 *parent);
+void construct_two_link_constraint_frames(IkChain *ik, s32 mode, f32 angle, u8 *b0, u8 *b1, u8 *b2, f32 *scale, f32 x, f32 y, f32 z);
 void func_00346B30(DrawObjFull *o);
 void flmatGetTrans(f32 *out, const f32 *m);
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
@@ -54,7 +54,7 @@ void flmatMul2(f32 *a, const f32 *b);
 
 /* (angle goes in f12 wherever it is listed; listed third, callers load it first, as the original does) */
 #ifdef NON_MATCHING /* first draft; 254 instructions differ (original: 279) */
-void construct_two_link_constraint_frames_lengths_and_three_node_callbacks_candidate(IkChain *ik, s32 mode, f32 angle, u8 *b0, u8 *b1, u8 *b2, f32 *scale, f32 x, f32 y, f32 z) {
+void construct_two_link_constraint_frames(IkChain *ik, s32 mode, f32 angle, u8 *b0, u8 *b1, u8 *b2, f32 *scale, f32 x, f32 y, f32 z) {
     f32 m[16];
     f32 r[16];
     f32 w0[16];
@@ -117,15 +117,16 @@ void construct_two_link_constraint_frames_lengths_and_three_node_callbacks_candi
     ik->len0 = len0;
     ik->len1 = len1;
     ik->unkBC = 0.0f;
-    *(void **)(b0 + 0x178) = solve_two_link_model_constraint_using_target_basis_and_cosine_law_candidate;
+    *(void **)(b0 + 0x178) = solve_two_link_model_constraint;
     *(void **)(b0 + 0x17C) = ik;
     *(void **)(b1 + 0x178) = func_005A5370;
     *(void **)(b1 + 0x17C) = ik;
-    *(void **)(b2 + 0x178) = compose_model_node_matrix_with_local_diagonal_and_reciprocal_parent_scale_candidate;
+    *(void **)(b2 + 0x178) = compose_model_node_matrix;
     *(void **)(b2 + 0x17C) = ik;
 }
 #endif
 
+/* Fits two-link constraint frames to the actor's model bones. */
 void func_005A5FC0(DrawObjFull *obj) {
     u8 *bones;
 
@@ -134,9 +135,9 @@ void func_005A5FC0(DrawObjFull *obj) {
     }
     bones = (u8 *)obj->model + 0x820;
     if (*(s32 *)bones != 0 && bones != NULL) {
-        construct_two_link_constraint_frames_lengths_and_three_node_callbacks_candidate((IkChain *)((u8 *)obj + 0x560), 2, D_00239E00, *(u8 **)(bones + 0x1C), *(u8 **)(bones + 0x20),
+        construct_two_link_constraint_frames((IkChain *)((u8 *)obj + 0x560), 2, D_00239E00, *(u8 **)(bones + 0x1C), *(u8 **)(bones + 0x20),
                       *(u8 **)(bones + 0x24), obj->unkB4, 1.0f, 0.0f, 0.0f);
-        construct_two_link_constraint_frames_lengths_and_three_node_callbacks_candidate((IkChain *)((u8 *)obj + 0x620), 2, D_00239E04, *(u8 **)(bones + 0x10), *(u8 **)(bones + 0x14),
+        construct_two_link_constraint_frames((IkChain *)((u8 *)obj + 0x620), 2, D_00239E04, *(u8 **)(bones + 0x10), *(u8 **)(bones + 0x14),
                       *(u8 **)(bones + 0x18), obj->unkB4, -1.0f, 0.0f, 0.0f);
     }
 }
@@ -245,14 +246,14 @@ void func_005A5BA0(DrawObjFull *o) {
         o->ik[1].tgt[1] = o->unkAA4;
     }
     if (r) {
-        update_model_hierarchy_with_unit_initial_scale_tail_adapter_candidate(*(void **)bones, (f32 *)((u8 *)o + 0x50));
+        update_model_hierarchy(*(void **)bones, (f32 *)((u8 *)o + 0x50));
     }
 }
 #endif
 
 /* Updates bone and its children and siblings from parent: each with an IK chain on it runs its
-   callback (0x178; compose_model_node_matrix_with_local_diagonal_and_reciprocal_parent_scale_candidate also gets the scale and may change it for the children). */
-void walk_model_node_child_and_sibling_links_dispatching_transform_callbacks_candidate(u8 *bone, f32 *parent, f32 sx, f32 sy, f32 sz) {
+   callback (0x178; compose_model_node_matrix also gets the scale and may change it for the children). */
+void walk_model_node_child(u8 *bone, f32 *parent, f32 sx, f32 sy, f32 sz) {
     IkChain *ik;
     void (*cb)();
     f32 *pz;
@@ -267,28 +268,28 @@ void walk_model_node_child_and_sibling_links_dispatching_transform_callbacks_can
     ik = *(IkChain **)(bone + 0x17C);
     if (ik != NULL && ik->on) {
         cb = *(void (**)())(bone + 0x178);
-        if (cb == (void (*)())compose_model_node_matrix_with_local_diagonal_and_reciprocal_parent_scale_candidate) {
-            compose_model_node_matrix_with_local_diagonal_and_reciprocal_parent_scale_candidate(bone, parent, s, sx, sy, sz);
+        if (cb == (void (*)())compose_model_node_matrix) {
+            compose_model_node_matrix(bone, parent, s, sx, sy, sz);
         } else {
             cb(ik, bone, parent);
         }
     }
     if (*(u8 **)(bone + 0xD0) != NULL) {
-        walk_model_node_child_and_sibling_links_dispatching_transform_callbacks_candidate(*(u8 **)(bone + 0xD0), (f32 *)bone, s[0], *py, *pz);
+        walk_model_node_child(*(u8 **)(bone + 0xD0), (f32 *)bone, s[0], *py, *pz);
     }
     if (*(u8 **)(bone + 0xCC) != NULL) {
-        walk_model_node_child_and_sibling_links_dispatching_transform_callbacks_candidate(*(u8 **)(bone + 0xCC), parent, sx, sy, sz);
+        walk_model_node_child(*(u8 **)(bone + 0xCC), parent, sx, sy, sz);
     }
 }
 
 /* Updates the skeleton from its root bone under the world matrix m. */
-void update_model_hierarchy_with_unit_initial_scale_tail_adapter_candidate(void *root, f32 *m) {
-    walk_model_node_child_and_sibling_links_dispatching_transform_callbacks_candidate(root, m, 1.0f, 1.0f, 1.0f);
+void update_model_hierarchy(void *root, f32 *m) {
+    walk_model_node_child(root, m, 1.0f, 1.0f, 1.0f);
 }
 
 /* A bone's world matrix from its parent's (whose scale px, py, pz it takes back out): its own
    scale (0x104, also into scale for its children), turn (0x40) and place (0x70). */
-void compose_model_node_matrix_with_local_diagonal_and_reciprocal_parent_scale_candidate(u8 *bone, f32 *parent, f32 *scale, f32 px, f32 py, f32 pz) {
+void compose_model_node_matrix(u8 *bone, f32 *parent, f32 *scale, f32 px, f32 py, f32 pz) {
     f32 m110[16];
     f32 mD0[16];
     f32 m90[16];
@@ -312,7 +313,7 @@ void compose_model_node_matrix_with_local_diagonal_and_reciprocal_parent_scale_c
     Mtx_Mul((f32 *)bone, m50, parent);
 }
 
-/* The chain's middle bone: posed with its first (solve_two_link_model_constraint_using_target_basis_and_cosine_law_candidate). */
+/* The chain's middle bone: posed with its first (solve_two_link_model_constraint). */
 void func_005A5370(IkChain *ik, u8 *bone, f32 *parent) {
 }
 
@@ -320,7 +321,7 @@ void func_005A5370(IkChain *ik, u8 *bone, f32 *parent) {
    the cosine rule, or straight when it is out of reach; the up vector by mode (0 none, 1 in
    the parent's frame, 2 a point). */
 #ifdef NON_MATCHING   /* register allocation and scheduling differ; logic follows the asm */
-void solve_two_link_model_constraint_using_target_basis_and_cosine_law_candidate(IkChain *ik, u8 *bone, f32 *parent) {
+void solve_two_link_model_constraint(IkChain *ik, u8 *bone, f32 *parent) {
     f32 m70[16];
     f32 mB0[16];
     f32 mF0[16];
@@ -348,7 +349,7 @@ void solve_two_link_model_constraint_using_target_basis_and_cosine_law_candidate
     flmatInit(m70);
     flmatRotX33(ik->unkBC, m70);
     sc = D_006D7550;
-    compose_model_node_matrix_with_local_diagonal_and_reciprocal_parent_scale_candidate(bone, parent, &sc.x, *(f32 *)(*(u8 **)(bone + 0xC8) + 0x104), *(f32 *)(*(u8 **)(bone + 0xC8) + 0x108),
+    compose_model_node_matrix(bone, parent, &sc.x, *(f32 *)(*(u8 **)(bone + 0xC8) + 0x104), *(f32 *)(*(u8 **)(bone + 0xC8) + 0x108),
                   *(f32 *)(*(u8 **)(bone + 0xC8) + 0x10C));
     flmatCopy(m1F0, (f32 *)bone);
     dy = &d[1];

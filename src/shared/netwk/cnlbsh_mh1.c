@@ -157,7 +157,7 @@ s32 func_005BF880(void *a, s8 *p) {
 
 s32 cursor_nav_byte(s8 *, s32, s32);
 s32 input_pressed(s32);
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_bank12_sound_by_event(s32);
 
 s32 func_005BF8E0(void *w, s8 *step) {
     switch (step[1]) {
@@ -167,9 +167,9 @@ s32 func_005BF8E0(void *w, s8 *step) {
                 step[1]++;
                 step[2] = 0;
                 step[4] = step[6];
-                request_bank_twelve_sound_by_event_second_entry_candidate(1);
+                request_bank12_sound_by_event(1);
             } else if (input_pressed(0x10) != 0) {
-                request_bank_twelve_sound_by_event_second_entry_candidate(2);
+                request_bank12_sound_by_event(2);
                 return -2;
             }
         }

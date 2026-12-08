@@ -48,7 +48,6 @@ short Ave_PppStart();
 
 /* Builds the AVE PPP start request from the stored dial-up settings and starts the connection. */
 // src: mh1-xbox CpInetPppStart
-/* likely: CpInetPppStart (high; mh1-xbox's near-match, finished here) */
 int CpInetPppStart(CpPppArg *arg) {
     CpPppStartReq st;
     s8 dummy[4];

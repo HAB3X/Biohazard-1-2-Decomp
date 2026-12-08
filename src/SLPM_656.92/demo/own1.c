@@ -14,24 +14,24 @@ extern s32 D_00568AB0[];
 extern s32 D_00568AC4[];
 s32 f2_func_00549AC0();
 s32 flSetRenderState(s32, s32);
-s32 tail_alias_texture_palette_residency_list_admission_candidate(s32, s32 *);
-s32 emit_textured_sprite_from_signed_halfword_descriptor_candidate(s32 *);
-s32 stop_stream_channel_and_clear_engine_flag_candidate(s32);
-s32 stop_three_stream_channels_in_status_three_candidate();
-s32 stop_stream_channel_after_backend_noop_candidate(s32);
-s32 initialize_render_state_if_flag_clear_candidate();
-s32 publish_combined_render_mode_from_two_lookup_tables(s32, s32);
-s32 set_rgb_palette_entry_and_publish_opaque_color(s32);
-s32 unregister_first_render_callback_and_compact(s32 *);
-s32 func_001B39B0(s32);
-s32 set_active_font_line_and_glyph_advance_size_candidate(s32);
-s32 set_active_font_cursor_xy_candidate(s32, s32);
-s32 set_active_font_draw_order_word78_candidate(s32);
-s32 set_active_font_palette_index_word_candidate(s32);
-s32 set_active_font_packed_rgba_candidate(s32);
-s32 return_disabled_resident_feature_query_zero_candidate(s32);
+s32 admit_texture_palette_residency(s32, s32 *);
+s32 emit_textured_sprite_from_desc(s32 *);
+s32 stop_stream_channel(s32);
+s32 stop_three_stream_channels();
+s32 stop_stream_channel_after_backend_noop(s32);
+s32 initialize_render_state_if_flag_clear();
+s32 publish_combined_render_mode(s32, s32);
+s32 set_palette_entry_opaque(s32);
+s32 unregister_render_callback(s32 *);
+s32 load_font_and_start_text_list(s32);
+s32 set_font_line_and_advance_size(s32);
+s32 set_active_font_cursor_xy(s32, s32);
+s32 set_active_font_draw_order_word78(s32);
+s32 set_active_font_palette_index_word(s32);
+s32 set_active_font_packed_rgba(s32);
+s32 disabled_feature_query_zero(s32);
 s32 func_001B9140(s32);
-s32 cancel_profile_fade_and_clear_fullscreen_fade_candidate();
+s32 cancel_profile_fade_clear_fullscreen();
 s32 func_00349E20();
 s32 func_005403B0(s32);
 s32 func_00542F70(s32);
@@ -83,33 +83,38 @@ void func_0055BAE0(void);
 void func_0055C2F0(void);
 void func_0055F720(void);
 
+/* Loads font 6, removes two draw callbacks, ends the profile fade and runs the exit step. */
 void func_00544250(s32 arg0) {
-    func_001B39B0(6);
+    load_font_and_start_text_list(6);
     func_1DAC60();
-    unregister_first_render_callback_and_compact(func_005442B0);
-    unregister_first_render_callback_and_compact(func_00543C40);
-    cancel_profile_fade_and_clear_fullscreen_fade_candidate();
+    unregister_render_callback(func_005442B0);
+    unregister_render_callback(func_00543C40);
+    cancel_profile_fade_clear_fullscreen();
     func_005403B0(arg0);
 }
 
+/* Sets a menu entry's mode to 4 and clears its two counters. */
 void func_00544650(void *arg0) {
     *(s32 *)((u8 *)arg0 + 4) = 4;
     *(s32 *)((u8 *)arg0 + 8) = 0;
     *(s32 *)((u8 *)arg0 + 0xC) = 0;
 }
 
+/* Sets a menu entry's mode to 5 and clears its two counters. */
 void func_00544670(void *arg0) {
     *(s32 *)((u8 *)arg0 + 4) = 5;
     *(s32 *)((u8 *)arg0 + 8) = 0;
     *(s32 *)((u8 *)arg0 + 0xC) = 0;
 }
 
+/* Sets a menu entry's mode to 2, its sub-mode to 2 and clears its counter. */
 void func_005447C0(void *arg0) {
     *(s32 *)((u8 *)arg0 + 4) = 2;
     *(s32 *)((u8 *)arg0 + 8) = 2;
     *(s32 *)((u8 *)arg0 + 0xC) = 0;
 }
 
+/* Sets or clears a flag depending on whether arg2 is 1. */
 void func_00549B70(s32 arg0, s32 arg1, s32 arg2) {
     if (arg2 == 1) {
         func_00549A70();
@@ -118,6 +123,7 @@ void func_00549B70(s32 arg0, s32 arg1, s32 arg2) {
     f2_func_00549AC0();
 }
 
+/* Draws the first line of the collection screen's title text centred at the top. */
 void func_0054B0A0(void) {
     s32 temp_v0;
     s32 temp_v0_2;
@@ -125,10 +131,10 @@ void func_0054B0A0(void) {
     s32 var_v1;
 
     func_0054BDB0(D_005658CE, D_00565540, 5, -1);
-    set_active_font_draw_order_word78_candidate(-2);
-    set_active_font_palette_index_word_candidate(0);
-    set_active_font_packed_rgba_candidate(0x80808080);
-    set_active_font_line_and_glyph_advance_size_candidate(0x18);
+    set_active_font_draw_order_word78(-2);
+    set_active_font_palette_index_word(0);
+    set_active_font_packed_rgba(0x80808080);
+    set_font_line_and_advance_size(0x18);
     temp_v0 = measure_text_width(D_00568480[0]) * 0x18;
     var_v1 = temp_v0 >> 1;
     if (temp_v0 < 0) {
@@ -139,7 +145,7 @@ void func_0054B0A0(void) {
     if (temp_v0_2 < 0) {
         var_a0 = (s32) (temp_v0_2 + 1) >> 1;
     }
-    set_active_font_cursor_xy_candidate(var_a0, 0x2A);
+    set_active_font_cursor_xy(var_a0, 0x2A);
     func_1B5090(D_00568480[0]);
 }
 
@@ -183,6 +189,7 @@ void func_0054D970(u32 arg0) {
     }
 }
 
+/* Sets a menu entry's state to 3 and clears its counters. */
 void func_0054F1C0(void *arg0) {
     *(s8 *)((u8 *)arg0 + 1) = 3;
     *(s8 *)((u8 *)arg0 + 2) = 0;
@@ -192,6 +199,7 @@ void func_0054F1C0(void *arg0) {
     *(s32 *)((u8 *)arg0 + 0x60) = 0;
 }
 
+/* Sets a menu entry's state to 1 and clears its counters. */
 void func_0054F1E0(void *arg0) {
     *(s8 *)((u8 *)arg0 + 1) = 1;
     *(s8 *)((u8 *)arg0 + 2) = 0;
@@ -202,6 +210,7 @@ void func_0054F1E0(void *arg0) {
     *(s32 *)((u8 *)arg0 + 0x5C) = 0;
 }
 
+/* Sets a menu entry's state to 2 and clears its counters. */
 void func_0054F210(void *arg0) {
     *(s8 *)((u8 *)arg0 + 1) = 2;
     *(s8 *)((u8 *)arg0 + 2) = 0;
@@ -211,27 +220,29 @@ void func_0054F210(void *arg0) {
     *(s32 *)((u8 *)arg0 + 0x60) = 0;
 }
 
+/* Draws two sprites of the picture loaded under key 0xB. */
 void func_0054F3D0(void) {
     s32 sp1C;
 
     sp1C = rescache_lookup_current(0xB);
     if (sp1C != 0) {
-        initialize_render_state_if_flag_clear_candidate();
+        initialize_render_state_if_flag_clear();
         flSetRenderState(0xD, 0);
         flSetRenderState(0x5F, 5);
         flSetRenderState(0x60, 0);
         flSetRenderState(0x63, 0);
         flSetRenderState(0x6C, 0);
-        tail_alias_texture_palette_residency_list_admission_candidate(1, &sp1C);
+        admit_texture_palette_residency(1, &sp1C);
         flSetRenderState(4, sp1C);
-        publish_combined_render_mode_from_two_lookup_tables(4, 5);
-        emit_textured_sprite_from_signed_halfword_descriptor_candidate(D_00568AB0);
-        emit_textured_sprite_from_signed_halfword_descriptor_candidate(D_00568AC4);
+        publish_combined_render_mode(4, 5);
+        emit_textured_sprite_from_desc(D_00568AB0);
+        emit_textured_sprite_from_desc(D_00568AC4);
     }
 }
 
+/* Runs a step unless the feature is disabled. */
 void func_0054FAA0(void) {
-    if (return_disabled_resident_feature_query_zero_candidate(0xE) == 0) {
+    if (disabled_feature_query_zero(0xE) == 0) {
         func_34E0C0();
     }
 }
@@ -243,72 +254,85 @@ s32 func_00551690(s32 row, s32 bit) {
     return w & (1 << (bit % 32));
 }
 
+/* Returns bit n of the second unlock byte. */
 s32 func_005516E0(s32 arg0) {
     return *(u8 *)0x311D55 & (1 << arg0);
 }
 
+/* Returns bit 0 of the first unlock byte. */
 s32 func_00551810(void) {
     return *(u8 *)0x311D53 & 1;
 }
 
+/* Returns bit 2 of the first unlock byte. */
 s32 func_00551830(void) {
     return *(u8 *)0x311D53 & 4;
 }
 
+/* Sets a menu entry's step to 8 and clears its two counters. */
 void func_00552B50(void *arg0) {
     *(s8 *)((u8 *)arg0 + 8) = 8;
     *(s8 *)((u8 *)arg0 + 9) = 0;
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
 }
 
+/* Sets a menu entry's step to 9 and clears its two counters. */
 void func_00552B70(void *arg0) {
     *(s8 *)((u8 *)arg0 + 8) = 9;
     *(s8 *)((u8 *)arg0 + 9) = 0;
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
 }
 
+/* Sets a menu entry's step to 10 and clears its two counters. */
 void func_00552B90(void *arg0) {
     *(s8 *)((u8 *)arg0 + 8) = 0xA;
     *(s8 *)((u8 *)arg0 + 9) = 0;
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
 }
 
+/* Sets a menu entry's step to 11 and clears its two counters. */
 void func_00552BB0(void *arg0) {
     *(s8 *)((u8 *)arg0 + 8) = 0xB;
     *(s8 *)((u8 *)arg0 + 9) = 0;
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
 }
 
+/* Sets a menu entry's step to 12 and clears its two counters. */
 void func_00552BD0(void *arg0) {
     *(s8 *)((u8 *)arg0 + 8) = 0xC;
     *(s8 *)((u8 *)arg0 + 9) = 0;
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
 }
 
+/* Sets a menu entry's step to 15 and clears its two counters. */
 void func_00552C60(void *arg0) {
     *(s8 *)((u8 *)arg0 + 8) = 0xF;
     *(s8 *)((u8 *)arg0 + 9) = 0;
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
 }
 
+/* Removes four draw callbacks, runs three system frames, cancels the profile fade and runs the exit step. */
 void func_00552C80(s32 arg0) {
-    unregister_first_render_callback_and_compact(func_00553420);
-    unregister_first_render_callback_and_compact(func_00554870);
-    unregister_first_render_callback_and_compact(func_00557110);
-    unregister_first_render_callback_and_compact(func_00557DC0);
+    unregister_render_callback(func_00553420);
+    unregister_render_callback(func_00554870);
+    unregister_render_callback(func_00557110);
+    unregister_render_callback(func_00557DC0);
     func_001B9140(3);
-    cancel_profile_fade_and_clear_fullscreen_fade_candidate();
+    cancel_profile_fade_clear_fullscreen();
     func_00542F70(arg0);
 }
 
+/* Clears a menu flag. */
 void func_0055ADA0(void *arg0) {
     *(s16 *)((u8 *)arg0 + 0x22A2) = 0;
 }
 
+/* Sets a menu flag. */
 void func_0055ADB0(void *arg0) {
     *(s16 *)((u8 *)arg0 + 0x22A2) = 1;
 }
 
+/* Clears a halfword in each of 36 records of the work area and one more field. */
 void func_0055ADC0(u8 *arg0) {
     s32 var_a2;
     u8 *var_a1;
@@ -323,36 +347,40 @@ void func_0055ADC0(u8 *arg0) {
     *(s16 *)((u8 *)arg0 + 0x4B6A) = 0;
 }
 
+/* Clears a menu flag. */
 void func_0055AF40(void *arg0) {
     *(s16 *)((u8 *)arg0 + 0x453A) = 0;
 }
 
+/* Clears the palette entry and a 0xAD00-byte work area. */
 void func_0055BAE0(void) {
     s32 temp_s0;
 
-    set_rgb_palette_entry_and_publish_opaque_color(0);
+    set_palette_entry_opaque(0);
     temp_s0 = *(s32 *)0x31381C;
     memset(temp_s0, 0, 0xAD00);
     D_0024B080 = temp_s0;
 }
 
+/* Stops stream channel 0 according to the music state, resets the state and runs a closing step. */
 void func_0055C2F0(void) {
     s32 temp_v1;
 
     temp_v1 = D_0024B084;
     if (temp_v1 == 2) {
-        stop_stream_channel_and_clear_engine_flag_candidate(0);
+        stop_stream_channel(0);
     } else if (temp_v1 != 0) {
         D_0024B084 = 0;
-        stop_stream_channel_after_backend_noop_candidate(0);
+        stop_stream_channel_after_backend_noop(0);
     }
     func_00349E20();
 }
 
+/* Clears a counter, stops the three stream channels and loads font 6. */
 void func_0055F720(void) {
     D_0024B08C = 0;
-    stop_three_stream_channels_in_status_three_candidate();
-    func_001B39B0(6);
+    stop_three_stream_channels();
+    load_font_and_start_text_list(6);
 }
 
 typedef struct {
@@ -450,14 +478,14 @@ void func_0054BFF0(MenuText *t, s32 n, u32 color) {
             if (tex == 0) {
                 continue;
             }
-            publish_combined_render_mode_from_two_lookup_tables(4, 5);
+            publish_combined_render_mode(4, 5);
             if (t->w != f->w && t->id < 3 && t->id > 5 && t->id < 0x17 && t->id > 0x1D) {
                 flSetRenderState(0x63, 0);
             } else {
                 flSetRenderState(0x63, 0x10000);
             }
             flSetRenderState(0x6C, 0);
-            tail_alias_texture_palette_residency_list_admission_candidate(1, &tex);
+            admit_texture_palette_residency(1, &tex);
             flSetRenderState(4, tex);
             sp->x = t->x;
             sp->y = t->y;
@@ -475,7 +503,7 @@ void func_0054BFF0(MenuText *t, s32 n, u32 color) {
                 sp->v0 = f->v;
                 sp->v1 = f->v + f->h - 1;
             }
-            emit_textured_sprite_from_signed_halfword_descriptor_candidate((s32 *)sp);
+            emit_textured_sprite_from_desc((s32 *)sp);
         } else {
             b.r[0] = t->x;
             *y0 = t->y;
@@ -489,7 +517,7 @@ void func_0054BFF0(MenuText *t, s32 n, u32 color) {
 
 void func_0054E4B0(Box2D *b, s32 d);
 
-/* File 2's draw_collection_layout_sprites_or_solid_rectangles: n items of 0xE bytes, pictures from font, plain boxes (kind 1) or boxes drawn by
+/* File 2's draw_collection_layout_sprites: n items of 0xE bytes, pictures from font, plain boxes (kind 1) or boxes drawn by
    func_0054E4B0 (kind 2), then bilinear filtering back on. */
 void func_0054BDB0(MenuText2 *t, MenuFont *font, s32 n, u32 color) {
     s32 tex;
@@ -512,10 +540,10 @@ void func_0054BDB0(MenuText2 *t, MenuFont *font, s32 n, u32 color) {
             if (tex == 0) {
                 break;
             }
-            publish_combined_render_mode_from_two_lookup_tables(4, 5);
+            publish_combined_render_mode(4, 5);
             flSetRenderState(0x63, 0);
             flSetRenderState(0x6C, 0);
-            tail_alias_texture_palette_residency_list_admission_candidate(1, &tex);
+            admit_texture_palette_residency(1, &tex);
             flSetRenderState(4, tex);
             sp->x = t->x;
             sp->y = t->y;
@@ -533,10 +561,10 @@ void func_0054BDB0(MenuText2 *t, MenuFont *font, s32 n, u32 color) {
                 sp->v0 = f->v;
                 sp->v1 = f->v + f->h - 1;
             }
-            emit_textured_sprite_from_signed_halfword_descriptor_candidate((s32 *)sp);
+            emit_textured_sprite_from_desc((s32 *)sp);
             break;
         case 1:
-            publish_combined_render_mode_from_two_lookup_tables(4, 5);
+            publish_combined_render_mode(4, 5);
             flSetRenderState(0x6C, 0);
             b.r[0] = t->x;
             *y0 = t->y;
@@ -546,7 +574,7 @@ void func_0054BDB0(MenuText2 *t, MenuFont *font, s32 n, u32 color) {
             net_flps0004(&b);
             break;
         case 2:
-            publish_combined_render_mode_from_two_lookup_tables(4, 1);
+            publish_combined_render_mode(4, 1);
             flSetRenderState(0x6C, 1);
             b.r[0] = t->x;
             *y0 = t->y;
@@ -582,10 +610,10 @@ void func_0054C050(MenuText2 *t, MenuFont *font, s32 n, u32 color) {
             if (tex == 0) {
                 break;
             }
-            publish_combined_render_mode_from_two_lookup_tables(4, 5);
+            publish_combined_render_mode(4, 5);
             flSetRenderState(0x6C, 0);
             flSetRenderState(0x63, 0);
-            tail_alias_texture_palette_residency_list_admission_candidate(1, &tex);
+            admit_texture_palette_residency(1, &tex);
             flSetRenderState(4, tex);
             sp->x = t->x;
             sp->y = t->y;
@@ -603,10 +631,10 @@ void func_0054C050(MenuText2 *t, MenuFont *font, s32 n, u32 color) {
                 sp->v0 = f->v;
                 sp->v1 = f->v + f->h - 1;
             }
-            emit_textured_sprite_from_signed_halfword_descriptor_candidate((s32 *)sp);
+            emit_textured_sprite_from_desc((s32 *)sp);
             break;
         case 1:
-            publish_combined_render_mode_from_two_lookup_tables(4, 5);
+            publish_combined_render_mode(4, 5);
             flSetRenderState(0x6C, 0);
             b.r[0] = t->x;
             *y0 = t->y;
@@ -616,7 +644,7 @@ void func_0054C050(MenuText2 *t, MenuFont *font, s32 n, u32 color) {
             net_flps0004(&b);
             break;
         case 2:
-            publish_combined_render_mode_from_two_lookup_tables(4, 1);
+            publish_combined_render_mode(4, 1);
             flSetRenderState(0x6C, 1);
             b.r[0] = t->x;
             *y0 = t->y;

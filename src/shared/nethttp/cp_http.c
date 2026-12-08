@@ -97,7 +97,7 @@ int func_00575AB0(char *url);
 void euc_string_to_sjis_in_place(unsigned char *buf);
 void SlashToBackslash(char *path);
 int file_size_query(char *path);
-void read_requested_disc_file_bytes_using_uppercase_prefixed_path(char *path, unsigned char *buf, int size);
+void read_disc_file_bytes_uppercase_path(char *path, unsigned char *buf, int size);
 /* Looks for a byte only Shift-JIS starts a character with (0x81-0xA0, not 0x8E) and remembers the answer. */
 int is_sjis(CpHttp *http, unsigned char *s, int n);
 int load_current_scenario_member_by_index(int n, unsigned char *buf);
@@ -413,7 +413,7 @@ void http_test_00(CpHttp *http) {
             if (http->buf_size <= size) {
                 size = http->buf_size - 1;
             }
-            read_requested_disc_file_bytes_using_uppercase_prefixed_path(path, http->buf, size);
+            read_disc_file_bytes_uppercase_path(path, http->buf, size);
             http->buf[size] = 0;
             http->len = size;
             if (http->convert) {

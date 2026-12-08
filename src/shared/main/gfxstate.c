@@ -39,11 +39,11 @@ extern f32 D_002772B0[4];
 extern u8 D_002771A0[], D_002771E0[], flACRVIEWPORT[];
 
 void flvecNormalize(void *p);
-void tail_alias_texture_palette_residency_list_admission_candidate(s32 mode, u32 *v);
+void admit_texture_palette_residency(s32 mode, u32 *v);
 s32 flPS2SendTextureRegister(u32 v);
 s32 flPS2SendRenderState_ALPHA(u32 flags, u32 context);
 s32 flPS2SendRenderState_FOGCOL(u32 v);
-void func_00196C00(u32 v);
+void set_clear_color(u32 v);
 void Mtx_Mul(void *out, void *a, void *b);
 void flmatrMakeViewport(s32 id, s32 a, s32 b, s32 c, s32 d, f32 e, f32 f);
 s32 flPS2SendRenderState_TEST(u32 flags, u32 context);
@@ -52,11 +52,10 @@ s32 flPS2SendRenderState_ZBUF(u32 flags, u32 context);
 
 #define SPR_MATRIX 0x70003700   /* 32 matrices */
 
-s32 func_00196C10(s32 cmd);
+s32 get_screen_clear_colour(s32 cmd);
 s32 func_001966F0(u8 cmd);
 
-/* likely: flSetRenderState (medium; MH2 order after flEndRender; the symbol list gives that name to the wrapper in
-   misc2.c) */
+/* Applies render state command cmd with value arg to the renderer's state and draw packets. */
 s32 func_00195970(u8 cmd, u32 arg) {
     s32 n;
     s32 i;
@@ -144,7 +143,7 @@ s32 func_00195970(u8 cmd, u32 arg) {
     case 0x07:
         v = arg;
         if (cmd == 4) {
-            tail_alias_texture_palette_residency_list_admission_candidate(1, &v);
+            admit_texture_palette_residency(1, &v);
             flPS2SendTextureRegister(v);
             D_0023BAA8 = v;
         }
@@ -223,7 +222,7 @@ s32 func_00195970(u8 cmd, u32 arg) {
     case 0x13:
         break;
     case 0x14:
-        func_00196C00(arg);
+        set_clear_color(arg);
         break;
     case 0x15:
         D_0023BA90 &= ~3;
@@ -423,7 +422,7 @@ s32 func_001966F0(u8 cmd) {
     case 0x13:
         break;
     case 0x14:
-        return func_00196C10(0x14);
+        return get_screen_clear_colour(0x14);
     case 0x15:
         r = D_0023BA90 & 3;
         if (r == 0) {
@@ -526,11 +525,12 @@ s32 func_001966F0(u8 cmd) {
 }
 
 /* the colour the frame is cleared to (0xAARRGGBB) */
-void func_00196C00(u32 v) {
+void set_clear_color(u32 v) {
     flPs2State.clearColor = v;
 }
 
-s32 func_00196C10(s32 cmd) {
+/* Returns the screen clear colour. */
+s32 get_screen_clear_colour(s32 cmd) {
     return flPs2State.clearColor;
 }
 

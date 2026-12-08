@@ -12,6 +12,7 @@ void *create_callback_task(void *owner, void *fn);
 void func_00715760(void);
 s32 resolve_resource_byte_id_table32(u8 id);
 
+/* Waits until the player flags match a mask, then sets an event flag and frees the job. */
 void func_006FD380(Thing *t) {
     u32 *r = (u32 *)((u8 *)t + 0x60);
 
@@ -28,6 +29,7 @@ void func_006FD380(Thing *t) {
     }
 }
 
+/* Starts a callback task for the job and then frees the job. */
 void func_00714FC0(Thing *t) {
     u8 *task;
     u8 *r = (u8 *)t + 0x60;

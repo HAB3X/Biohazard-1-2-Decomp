@@ -136,7 +136,7 @@ void func_00346B90(DrawObjFull *o) {
     flvecApplyMat33((f32 *)((u8 *)o + 0x1CC), o->unk1AC, (f32 *)((u8 *)o + 0x50));
 }
 
-void rebuild_node_tree_matrices_with_unit_parent_scale_adapter(void *b, f32 *parent);
+void rebuild_node_matrices_unit_scale(void *b, f32 *parent);
 
 /* Poses o's skeleton from its matrix (0x50) and its motion. */
 void func_00346B30(void *p) {
@@ -147,8 +147,8 @@ void func_00346B30(void *p) {
     switch (o->type) {
     case 0:
     case 1:
-        rebuild_node_tree_matrices_with_unit_parent_scale_adapter(*b, (f32 *)((u8 *)o + 0x50));
+        rebuild_node_matrices_unit_scale(*b, (f32 *)((u8 *)o + 0x50));
         return;
     }
-    rebuild_node_tree_matrices_with_unit_parent_scale_adapter(*b, (f32 *)((u8 *)o + 0x50));
+    rebuild_node_matrices_unit_scale(*b, (f32 *)((u8 *)o + 0x50));
 }

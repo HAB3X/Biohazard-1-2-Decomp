@@ -26,7 +26,7 @@ extern s8 D_0024B4A0;
 
 s32 input_pressed(s32);
 s32 func_005B3900(s8, s32);
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_bank12_sound_by_event(s32);
 int strcmp(const char *, const char *);
 void clear_overlay_callback_pool(void);
 void func_00542DD0(void);
@@ -56,7 +56,7 @@ s32 func_005AEB90(F2ChoiceWork *w) {
         if ((u8)old != n) {
             w->unk900 = n;
             r = 1;
-            request_bank_twelve_sound_by_event_second_entry_candidate(0);
+            request_bank12_sound_by_event(0);
         } else {
             /* match: the room offset first, then the work */
             s32 off = w->unk900 * 0x3A8;
@@ -78,7 +78,7 @@ s32 func_005AEB90(F2ChoiceWork *w) {
         if ((u8)old != n) {
             w->unk900 = n;
             r = 1;
-            request_bank_twelve_sound_by_event_second_entry_candidate(0);
+            request_bank12_sound_by_event(0);
         } else {
             /* match: the room offset first, then the work */
             s32 off = w->unk900 * 0x3A8;

@@ -37,6 +37,7 @@ int Ave_SifCallRpcEnd();
 
 int Ave_SifCallRpcEnd(void);
 
+/* Creates the RPC semaphore if needed and binds to the network library's RPC server. */
 // src: MH1 0x00233B10
 s16 Ave_SifBindRpc(void) {
     SEMAP sp;
@@ -62,6 +63,8 @@ s16 Ave_SifBindRpc(void) {
     return 0;
 }
 
+/* Calls the network library through RPC, waiting for the answer, or without waiting when non-blocking calls are
+   on. */
 // src: MH1 0x00233C10
 s16 Ave_SifCallRpc(int cmd, int ssize, int rsize) {
     int r;
@@ -77,6 +80,7 @@ s16 Ave_SifCallRpc(int cmd, int ssize, int rsize) {
     return W16(0x18);
 }
 
+/* Starts a non-blocking RPC call to the network library; returns -33 when the previous one is still running. */
 // src: MH1 0x00233CD0
 s16 Ave_SifCallRpcNb(int cmd, int ssize, int rsize) {
     int r;

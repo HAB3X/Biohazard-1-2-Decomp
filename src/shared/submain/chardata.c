@@ -127,7 +127,7 @@ void attach_char_data_block(DrawObjFull *o, s32 i) {
    scaled by x / y, fractional part kept. */
 extern f32 D_00306338[3];       /* the camera */
 extern f32 D_00306344[3];       /* what it looks at */
-f32 fractional_part_discarding_integer_component(f32 x);
+f32 fractional_part(f32 x);
 u32 func_00340140(const f32 *a, const f32 *b);
 u32 get_pitch_between_points(const f32 *a, const f32 *b);
 
@@ -141,6 +141,6 @@ void func_00347040(f32 x, f32 y, f32 *v, f32 *outA, f32 *outB) {
     viewPitch = (f32)(get_pitch_between_points(D_00306344, D_00306338) & 0xFFFF) / 65536.0f;
     pointYaw = (f32)((0x10000 - func_00340140(v, D_00306338)) & 0xFFFF) / 65536.0f;
     pointPitch = (f32)(get_pitch_between_points(v, D_00306338) & 0xFFFF) / 65536.0f;
-    *outA = fractional_part_discarding_integer_component(x * (viewYaw + pointYaw));
-    *outB = fractional_part_discarding_integer_component(y * (viewPitch + pointPitch));
+    *outA = fractional_part(x * (viewYaw + pointYaw));
+    *outB = fractional_part(y * (viewPitch + pointPitch));
 }

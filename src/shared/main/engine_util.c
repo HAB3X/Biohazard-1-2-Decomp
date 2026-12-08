@@ -21,6 +21,7 @@ extern char D_00223B70[];
 
 f32 sqrtf(f32 x);
 
+/* Returns a pointer to the pixels of a BMP image, or reports an error when the data is not a BMP. */
 // src: MH2 0x002F8F00
 // src: MH1 0x00192DD0
 u8 *Bmp_GetPixels(u8 *bmp) {
@@ -40,7 +41,7 @@ void plvecNormalize(f32 *vec);
 void plvecOuterProduct(f32 *dst, f32 *lhs, f32 *rhs);
 
 /* A rotation matrix whose first row is dir (normalised), second the up made square to it, third the side. */
-void rebuild_orthonormal_basis_from_two_vectors_preserve_translation_candidate(f32 *m, const f32 *dir, const f32 *up) {
+void rebuild_orthonormal_basis(f32 *m, const f32 *dir, const f32 *up) {
     f32 x[4];
     f32 newUp[4];
     f32 side[4];
@@ -76,6 +77,7 @@ void rebuild_orthonormal_basis_from_two_vectors_preserve_translation_candidate(f
     m[10] = side[2];
 }
 
+/* Returns the length of a 3-vector. */
 f32 Vec_Length2(f32 *vec) {
     return sqrtf(vec[0] * vec[0] + vec[1] * vec[1] + vec[2] * vec[2]);
 }

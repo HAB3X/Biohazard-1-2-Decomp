@@ -6,7 +6,9 @@
 
 void construct_type17_effect_for_each_fixed_actor_candidate(void);
 
-s32 script_op_set_four_thousandth_scaled_parameters(u32 *args) {
+/* Script command: sets four scene parameters from thousandths and starts the effect for each fixed actor; returns
+   0. */
+s32 script_op_set_scaled_parameters(u32 *args) {
     switch (args[0]) {
     case 1:
         *(u16 *)0x48AEAA |= 1;

@@ -500,10 +500,12 @@ void NetSock_Unlock(void) {
     SignalSema(gNetSockSema);
 }
 
+/* Returns the network interface status. */
 s32 CpInetInterfaceGetStatus(void) {
     return Inet_interface_status;
 }
 
+/* Returns the network interface's problem status. */
 s32 CpInetGetStatus(void) {
     return Inet_interface_problem_status;
 }

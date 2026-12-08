@@ -6,6 +6,7 @@
 #include "item.h"
 #include "gamedecl.h"
 
+/* Counts the active, unowned, flagged item slots of a group and content. */
 s8 func_0058AC30(u8 a, u16 b) {
     s8 n = 0;
     s32 i;

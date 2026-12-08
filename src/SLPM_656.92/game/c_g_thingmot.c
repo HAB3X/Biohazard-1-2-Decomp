@@ -22,7 +22,7 @@ void func_005FD3D0(Thing *t) {
 
     flmatInit(m);
     func_00340310(t->rot[0], t->rot[1], t->rot[2], m);
-    if (FIELD(t, u8, 0xBBB)) {
+    if (t->unkBA3) {
         flQuatCnv(&FIELD(t, f32, 0xD30), q);
         flmatMul33_2(m, q);
     }
@@ -41,6 +41,7 @@ void func_005FD3D0(Thing *t) {
     m[14] = t->pos[2];
 }
 
+/* Builds the actor's matrix from its rotation, applies its pending offsets to its position and clears them. */
 void func_0062ECA0(Thing *t) {
     f32 *m = t->mtx;
     f32 v[4];
@@ -48,7 +49,7 @@ void func_0062ECA0(Thing *t) {
 
     flmatInit(m);
     func_00340310(t->rot[0], t->rot[1], t->rot[2], m);
-    if (FIELD(t, u8, 0xBBB)) {
+    if (t->unkBA3) {
         flQuatCnv(&FIELD(t, f32, 0xD30), q);
         flmatMul33_2(m, q);
     }

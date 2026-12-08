@@ -63,7 +63,7 @@ s32 printf(const char *fmt, ...);
 #else
 #define SDR_WARN(...) printf(__VA_ARGS__)
 #endif
-void clear_named_sound_bank_queue_and_bind_optional_scratch_candidate(void);
+void clear_sound_bank_queue(void);
 void *memset(void *dst, s32 c, u32 n);
 
 #ifdef VERSION_F2
@@ -222,19 +222,22 @@ s32 SdrGetStateSend(u32 cmd, s32 arg) {
     return 0;
 }
 
-s32 initialize_sdr_audio_control_and_named_sound_bank_request_state(void) {
+/* Starts the sound driver, queries its state and clears the sound bank queue. */
+s32 init_sdr_audio_control(void) {
     SdrInit();
     SdrGetStateSend(0x10, 0);
     D_0023BB0C = 0;
-    clear_named_sound_bank_queue_and_bind_optional_scratch_candidate();
+    clear_sound_bank_queue();
     return 1;
 }
 
-void delegate_engine_audio_and_named_bank_initialization(void) {
-    initialize_sdr_audio_control_and_named_sound_bank_request_state();
+/* Starts the audio engine and the sound bank queue. */
+void init_engine_audio_and_banks(void) {
+    init_sdr_audio_control();
 }
 
-void clear_named_sound_bank_queue_and_bind_optional_scratch_candidate(void) {
+/* Clears the sound bank load queue and points its buffer into the load area. */
+void clear_sound_bank_queue(void) {
     memset(D_00295B40, 0, sizeof(D_00295B40));
     if (D_003065DC[0] != 0) {
         D_00295B48[0] = D_003065DC[0] + 0x80000;
@@ -242,7 +245,7 @@ void clear_named_sound_bank_queue_and_bind_optional_scratch_candidate(void) {
 }
 
 /* Entry i: 0 when D_00295C34[i] is clear, 1 when its byte at D_00295B40 + 0xE4 is 2, else -1. */
-s32 query_named_sound_bank_request_absent_pending_or_installed_candidate(s32 i) {
+s32 query_sound_bank_request_state(s32 i) {
     u8 *open = D_00295C34;
     u8 *rec = D_00295B40;
 
@@ -258,7 +261,7 @@ s32 query_named_sound_bank_request_absent_pending_or_installed_candidate(s32 i) 
 }
 
 /* Closes the streamed file (unk104) and clears the stream state. */
-void close_pending_sound_bank_loader_and_reset_queue_context_candidate(void) {
+void close_sound_bank_loader(void) {
     u8 *p = D_00295B40;
 
     if (D_00295C44[0] != 0) {
@@ -268,7 +271,7 @@ void close_pending_sound_bank_loader_and_reset_queue_context_candidate(void) {
         ADXF_Close(*(s32 *)(p + 0x104));
 #endif
     }
-    clear_named_sound_bank_queue_and_bind_optional_scratch_candidate();
+    clear_sound_bank_queue();
 }
 
 #ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
@@ -417,7 +420,7 @@ s32 SdrSetOutputMode(s32 stereo) {
    and sent to the driver in one RPC. */
 
 /* A command with optional bytes: flags in the opcode's low bits say which follow. */
-s32 pack_sdr_se_command_with_optional_fields_candidate(u32 cmd, u8 a, u8 b, u16 c, u8 d) {
+s32 pack_sdr_se_command_with_optional_fields(u32 cmd, u8 a, u8 b, u16 c, u8 d) {
     u32 op = cmd >> 24;
     s32 len;
     s32 hasA = op & 1;
@@ -465,7 +468,7 @@ s32 pack_sdr_se_command_with_optional_fields_candidate(u32 cmd, u8 a, u8 b, u16 
 }
 
 /* Opcode 0x35: the command word and three more bytes. */
-s32 pack_sdr_word_and_low_three_payload_bytes_candidate(SdrSlot *s) {
+s32 pack_sdr_word_and_payload(SdrSlot *s) {
     s32 sh;
     s32 n;
     u32 w;
@@ -581,7 +584,7 @@ s32 sending_req(SdrSlot *s) {
     }
     switch (grp) {
     case 0x00:
-        return pack_sdr_se_command_with_optional_fields_candidate(cmd, SLOT_U8(s, 4), SLOT_U8(s, 5), SLOT_U16(s, 6), SLOT_U8(s, 8));
+        return pack_sdr_se_command_with_optional_fields(cmd, SLOT_U8(s, 4), SLOT_U8(s, 5), SLOT_U16(s, 6), SLOT_U8(s, 8));
     case 0x20:
         if (op & 8) {
             if (op == 0x29) {
@@ -611,7 +614,7 @@ s32 sending_req(SdrSlot *s) {
             return makebuff8(cmd, 7, SLOT_U8(s, 4), SLOT_U8(s, 5), SLOT_U8(s, 6), 0);
         }
         if (op == 0x35) {
-            return pack_sdr_word_and_low_three_payload_bytes_candidate(s);
+            return pack_sdr_word_and_payload(s);
         }
         return makebuff(cmd, 1);
     case 0x40:
@@ -686,6 +689,7 @@ s32 SdrSendReq(s32 nowait) {
     return 0;
 }
 
+/* Sends the queued sound commands to the driver. */
 s32 flSndControll(s32 nowait) {
     return SdrSendReq(nowait);
 }

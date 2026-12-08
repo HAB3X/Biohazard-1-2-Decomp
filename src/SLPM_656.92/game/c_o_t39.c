@@ -18,6 +18,8 @@ extern u8 D_47C8E8[];
 extern u32 D_24AFCC;
 extern DrawObjFull D_00476DD0[];
 
+/* Script condition: skips the following block when the test of two arguments fails (or holds, if negated); returns
+   2 when it skips. */
 s32 func_006741B0(u8 *args) {
     u8 a = args[0];
     u16 b = *(u16 *)(args + 4);
@@ -40,6 +42,8 @@ s32 func_006741B0(u8 *args) {
     return 0;
 }
 
+/* Script condition: skips the following block on the result of a random test, optionally negated; returns 2 when
+   it skips. */
 s32 func_0066C340(s32 *args) {
     s32 n = args[0];
     s32 neg = args[1];
@@ -59,6 +63,8 @@ s32 func_0066C340(s32 *args) {
     return 0;
 }
 
+/* Script condition: skips the following block unless the local player's kind equals the given kind (or does, if
+   negated); returns 2 when it skips. */
 s32 Scr_IfOurKind(u32 *args) {
     u8 kind = *(u8 *)&args[0];
     s32 v = args[1];
@@ -78,6 +84,7 @@ s32 Scr_IfOurKind(u32 *args) {
     return 0;
 }
 
+/* Script condition: skips the following block unless the slot's entry has the given kind and is not flagged. */
 s32 func_00670100(s8 *args) {
     s32 x;
     s32 a = args[0];
@@ -96,6 +103,8 @@ s32 func_00670100(s8 *args) {
     return 0;
 }
 
+/* Script condition: skips the following block by whether a slot's entry is valid and not flagged, optionally
+   negated. */
 s32 func_006701C0(s8 *args) {
     s32 x;
     s32 a = args[0];
@@ -117,6 +126,7 @@ s32 func_006701C0(s8 *args) {
     return 0;
 }
 
+/* Script condition: skips the following block by whether the local player's flag 0x20 is set, optionally negated. */
 s32 func_006736A0(s32 *args) {
     s32 v = args[0];
 
@@ -135,6 +145,8 @@ s32 func_006736A0(s32 *args) {
     return 0;
 }
 
+/* Script condition: skips the following block unless a character of the given kind is (or is not) in the game;
+   returns 2 when it skips. */
 s32 Scr_IfKindInGame(u8 *args) {
     u8 kind = args[0];
     u32 i;

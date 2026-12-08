@@ -37,6 +37,8 @@ void func_005E7E20(Thing *t);
 void func_005D9E40(Thing *t);
 void func_00562920(Thing *t);
 
+/* Sets the actor's control value to 15 and two flags, clears its target, moves to the next phase and starts motion
+   0. */
 void func_005E7C40(Thing *t) {
     FIELD(t, s16, 0x546) = 0xF;
     t->unk32 = 0xFF;
@@ -46,6 +48,7 @@ void func_005E7C40(Thing *t) {
     activate_actor_animation_track_banks(t);
 }
 
+/* Starts motion 0x10 (or motion 0 outside action 4) on all tracks and activates the track banks. */
 void func_0058DA60(Thing *t) {
     if (t->act[0] == 4) {
         func_0057CC60(t, 0x10, 0.0f, 0.0f);
@@ -55,6 +58,7 @@ void func_0058DA60(Thing *t) {
     activate_actor_animation_track_banks(t);
 }
 
+/* Starts motion 0x12C at speed 110 in action 4, or motion 0x64 otherwise, on all tracks. */
 void func_0057A730(Thing *t) {
     if (t->act[0] == 4) {
         select_all_track_motion_from_actor_bank51c_adapter_candidate_0055E740(t, 0x12C, 110.0f, 0.0f);
@@ -64,6 +68,7 @@ void func_0057A730(Thing *t) {
     activate_actor_animation_track_banks(t);
 }
 
+/* Clears the actor's target, sets two flags, runs the handler for its current substate and applies a step. */
 void func_00579FA0(Thing *t) {
     t->unk32 = 0xFF;
     FIELD(t, u32, 0xCB0) |= 0x201;
@@ -71,20 +76,23 @@ void func_00579FA0(Thing *t) {
     func_0057A790(t, 0);
 }
 
+/* Runs the handler for the actor's current phase, then sets its control value to 15 and its flags. */
 void func_005E6C50(Thing *t) {
     D_0071CDE0[t->act[2]](t);
     FIELD(t, s16, 0x546) = 0xF;
     t->unk32 = 0xFF;
     FIELD(t, u32, 0xCB0) |= 0x200;
-    FIELD(t, u8, 0xBBD) = 0;
+    t->unkBA5 = 0;
 }
 
+/* Sets a field, picks the actor's target and runs the handler for its current substate. */
 void func_005EA630(Thing *t) {
-    FIELD(t, u8, 0xC4A) = 1;
-    func_00604750(t, FIELD(t, f32, 0xBE4), FIELD(t, f32, 0xBE8), FIELD(t, s32, 0xCA8), 0x18);
+    t->unkC2C = 1;
+    func_00604750(t, t->unkBCC, t->unkBD0, t->unkC8C, 0x18);
     D_0071CEB0[t->act[1]](t);
 }
 
+/* Steps the animation and, when a countdown ends, enters state 1. */
 void func_006844B0(Thing *t) {
     FIELD(t, s16, 0x546) = 0xC;
     tick_actor_animation_tracks_candidate(t, 1.0f);
@@ -93,6 +101,7 @@ void func_006844B0(Thing *t) {
     }
 }
 
+/* Moves to the next phase, sets a 30-frame countdown, selects the scene matrix program and starts motion 0. */
 void func_00683DB0(Thing *t) {
     t->act[2]++;
     FIELD(t, u8, 0xD92) = 1;
@@ -102,6 +111,7 @@ void func_00683DB0(Thing *t) {
     activate_actor_animation_track_banks(t);
 }
 
+/* Clears the actor's target and, when the animation ends, puts it in action 3. */
 void func_006CB750(Thing *t) {
     t->unk32 = 0xFF;
     if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
@@ -110,6 +120,7 @@ void func_006CB750(Thing *t) {
     }
 }
 
+/* Starts a step in its first phase and steps the animation in its second. */
 void func_006F1A40(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -122,6 +133,7 @@ void func_006F1A40(Thing *t) {
     }
 }
 
+/* Starts a motion in its first substate and steps the animation in its second. */
 void func_00709C00(Thing *t) {
     switch (t->act[1]) {
     case 0:
@@ -134,6 +146,8 @@ void func_00709C00(Thing *t) {
     }
 }
 
+/* Sets the actor's control value to 15 and two flags, clears its target, moves to the next phase and starts motion
+   0. */
 void func_005E7E20(Thing *t) {
     FIELD(t, s16, 0x546) = 0xF;
     t->unk32 = 0xFF;
@@ -143,6 +157,7 @@ void func_005E7E20(Thing *t) {
     activate_actor_animation_track_banks(t);
 }
 
+/* Starts motion 0x17 (or motion 0 outside action 4) on all tracks and activates the track banks. */
 void func_005D9E40(Thing *t) {
     if (t->act[0] == 4) {
         func_0057CC60(t, 0x17, 0.0f, 0.0f);
@@ -152,6 +167,7 @@ void func_005D9E40(Thing *t) {
     activate_actor_animation_track_banks(t);
 }
 
+/* Starts motion 0x131 at speed 150 in action 4, or motion 0x64 otherwise, on all tracks. */
 void func_00562920(Thing *t) {
     if (t->act[0] == 4) {
         select_all_track_motion_from_actor_bank51c_adapter_candidate_0055E740(t, 0x131, 150.0f, 0.0f);

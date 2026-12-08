@@ -24,7 +24,8 @@ typedef struct {
     s8 exitDir;
 } DestView;
 
-void tick_negative_destination_turn_until_arrival_or_direction_exit(Thing *t) {
+/* Steps the animation and turns the actor toward its destination in the negative direction until it faces it. */
+void tick_negative_destination_turn(Thing *t) {
     DestView *v = (DestView *)t;
     f32 dx;
     f32 dz;
@@ -40,7 +41,8 @@ void tick_negative_destination_turn_until_arrival_or_direction_exit(Thing *t) {
     }
 }
 
-void tick_positive_destination_turn_until_arrival_or_direction_exit(Thing *t) {
+/* Steps the animation and turns the actor toward its destination in the positive direction until it faces it. */
+void tick_positive_destination_turn(Thing *t) {
     DestView *v = (DestView *)t;
     f32 dx;
     f32 dz;

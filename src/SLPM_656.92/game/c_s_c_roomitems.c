@@ -9,7 +9,8 @@
 
 static ItemInfo *ItemSlot_TypeInfo(ItemSlot *a);
 
-static ItemSlot *find_logical_resource_by_positive_signed_definition_id_candidate(s16 place) {
+/* Returns the item slot that has the given place, or NULL. */
+static ItemSlot *find_logical_resource(s16 place) {
     ItemSlot *e;
     s32 i;
 
@@ -24,6 +25,7 @@ static ItemSlot *find_logical_resource_by_positive_signed_definition_id_candidat
     return NULL;
 }
 
+/* Returns the type record of an item slot, or the empty record for an unused slot. */
 static ItemInfo *ItemSlot_TypeInfo(ItemSlot *e) {
     if (e == NULL || e->active == 0) {
         return &D_00716980[0x80];

@@ -10,6 +10,7 @@ void func_006FF600(Thing *t, Vec3 *target, s16 frames);
 void func_00705530(Thing *t, Vec3 *target, s16 frames);
 void f2_func_006D1360(Thing *t, Vec3 *target, s16 frames);
 
+/* Works out the turn step and the number of frames the actor needs to face a target point. */
 void func_006FF600(Thing *t, Vec3 *target, s16 frames) {
     Vec3 v;
     u32 diff;
@@ -34,6 +35,7 @@ void func_006FF600(Thing *t, Vec3 *target, s16 frames) {
     }
 }
 
+/* Works out the turn step and the number of frames the actor needs to face a target point. */
 void func_00705530(Thing *t, Vec3 *target, s16 frames) {
     Vec3 v;
     u32 diff;
@@ -58,6 +60,7 @@ void func_00705530(Thing *t, Vec3 *target, s16 frames) {
     }
 }
 
+/* Works out the turn step and the number of frames the actor needs to face a target point. */
 void f2_func_006D1360(Thing *t, Vec3 *target, s16 frames) {
     Vec3 v;
     u32 diff;

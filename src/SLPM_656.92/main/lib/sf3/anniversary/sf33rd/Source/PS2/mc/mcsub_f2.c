@@ -3,8 +3,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the
    block below gives each one the Outbreak name of its address (a ported function the donor names by
    address takes Outbreak's name in the text). Everything else of the file is a declaration here. */
-#define ADXM_Lock MWSFD_GetCcirFx
-#define ADXM_Unlock MWSFD_CnvFrmUpHalfARGB8888
+#define ADXM_Lock adxm_lock_counted
+#define ADXM_Unlock adxm_unlock_counted
 #define mc_act_jmp D_00217570
 #include "sf3/sf33rd/Source/PS2/mc/mcsub.h"
 #include "sf3/common.h"

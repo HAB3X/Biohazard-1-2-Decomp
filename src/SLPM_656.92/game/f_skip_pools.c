@@ -17,6 +17,7 @@ extern s32 D_0023BE04;
 extern s32 D_0023BDF8;
 extern s16 D_0023BDFC;
 
+/* Clears a pool of ten records and lists each one in its free table. */
 void func_00651040(void) {
     u8 i;
     Obj1180 *p;

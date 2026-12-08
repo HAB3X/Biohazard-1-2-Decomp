@@ -6,11 +6,12 @@
 void D_00594220(Task *t);
 s32 get_session_mode_byte(void);
 
-void replace_resident_callback_slot_after_optional_cleanup_candidate(void (*fn)(Task *), s16 slot);
-void func_001B67C0(s8 ovl, s8 ovl2);
+void replace_resident_callback_slot(void (*fn)(Task *), s16 slot);
+void request_overlays(s8 ovl, s8 ovl2);
 
+/* Replaces the task in slot 4 and requests overlays 3 and 9. */
 void func_001B7A10(void) {
     get_session_mode_byte();
-    replace_resident_callback_slot_after_optional_cleanup_candidate(D_00594220, 4);
-    func_001B67C0(3, 9);
+    replace_resident_callback_slot(D_00594220, 4);
+    request_overlays(3, 9);
 }

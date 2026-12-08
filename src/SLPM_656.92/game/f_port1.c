@@ -51,7 +51,7 @@ extern s32 D_00723EC4[];
 extern char *D_0023B1A8[2];
 extern u8 *D_24B230;
 u8 *find_four_entry_scene_record_by_first_byte_candidate(u8 id);
-void decode_ff_xor_message_string_to_destination_candidate(u8 *src, u8 *dst);
+void decode_ff_xor_message_string(u8 *src, u8 *dst);
 
 /* Fills a notice record from a message: the item's position, its name and its description text. */
 void func_006ADE30(NoticeMsg *msg, NoticeInfo *out) {
@@ -140,6 +140,6 @@ void func_006ADE30(NoticeMsg *msg, NoticeInfo *out) {
         strcpy((char *)nameBuf, (char *)D_24B230 + (first << 6) + 0x2204);
         out->entry = entry;
     }
-    decode_ff_xor_message_string_to_destination_candidate(descBuf, (u8 *)out->name);
-    decode_ff_xor_message_string_to_destination_candidate(nameBuf, (u8 *)out->text);
+    decode_ff_xor_message_string(descBuf, (u8 *)out->name);
+    decode_ff_xor_message_string(nameBuf, (u8 *)out->text);
 }

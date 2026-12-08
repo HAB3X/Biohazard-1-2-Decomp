@@ -26,6 +26,8 @@ s32 func_005BD5C0(Thing *t);
 s32 func_005DFC50(Thing *t);
 s32 func_005E4A60(Thing *t);
 
+/* For an actor of kind 1 in certain substates, works out its distance and turn to its target and which of two
+   ranges it is in; returns 1 when the target is between 10 and 500 units away. */
 s32 func_00583A20(Thing *t) {
     NearView *v = (NearView *)t;
     s32 r = 0;
@@ -59,6 +61,8 @@ s32 func_00583A20(Thing *t) {
     return r;
 }
 
+/* For an actor of kind 1 in certain substates, works out its distance and turn to its target and which of two
+   ranges it is in; returns 1 when the target is between 10 and 500 units away. */
 s32 func_0058DCB0(Thing *t) {
     NearView *v = (NearView *)t;
     s32 r = 0;
@@ -92,6 +96,8 @@ s32 func_0058DCB0(Thing *t) {
     return r;
 }
 
+/* For an actor of kind 1 in certain substates, works out its distance and turn to its target and which of two
+   ranges it is in; returns 1 when the target is between 10 and 500 units away. */
 s32 func_005BD5C0(Thing *t) {
     NearView *v = (NearView *)t;
     s32 r = 0;
@@ -125,6 +131,8 @@ s32 func_005BD5C0(Thing *t) {
     return r;
 }
 
+/* For an actor of kind 1 in certain substates, works out its distance and turn to its target and which of two
+   ranges it is in; returns 1 when the target is between 10 and 500 units away. */
 s32 func_005DFC50(Thing *t) {
     NearView *v = (NearView *)t;
     s32 r = 0;
@@ -159,6 +167,8 @@ s32 func_005DFC50(Thing *t) {
     return r;
 }
 
+/* For an actor of kind 1 in certain substates, works out its distance and turn to its target and which of two
+   ranges it is in; returns 1 when the target is between 10 and 500 units away. */
 s32 func_005E4A60(Thing *t) {
     NearView *v = (NearView *)t;
     s32 r = 0;

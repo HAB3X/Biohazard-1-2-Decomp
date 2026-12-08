@@ -17,7 +17,7 @@ void func_00565B10(void);
 void func_00565E60(u16 scene);
 void func_00566280(void);
 s32 ItemSlot_TestFlags(u8 slot, s32 flags);
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+s32 is_locally_controlled_actor(DrawObjFull *o);
 void ItemSlot_SetItem(void *slot, s32 item);
 void ItemSlot_UseUp(u8 i);
 void func_0057CB50(Thing *t, s16 id, f32 start, f32 blend);
@@ -118,12 +118,12 @@ s32 f2_func_0059B090(DrawObjFull *o, CheckRec *rec) {
         if (is_idle() == 0) {
             return 0;
         }
-        if (is_locally_controlled_actor_candidate(o) != 0) {
+        if (is_locally_controlled_actor(o) != 0) {
             return 0;
         }
         break;
     case 4:
-        if (is_locally_controlled_actor_candidate(o) == 0) {
+        if (is_locally_controlled_actor(o) == 0) {
             return 0;
         }
         break;

@@ -14,7 +14,7 @@ extern s32 D_0076A70C[];
 extern void *D_24B244;
 
 void func_005B1210(void *a, s32 b, s32 c, f32 d);
-u8 *encode_float_xyz_as_three18bit_integer_fields_candidate(f32 *v, u8 *p, s8 bit, s8 *end);
+u8 *encode_float_xyz(f32 *v, u8 *p, s8 bit, s8 *end);
 u8 *decode_three_signed18bit_xyz_fields_to_integer_words_candidate(s32 *out, u8 *src, s32 mode, u8 *flag);
 s8 tick_actor_animation_tracks_candidate(ActorF2 *a, f32 speed);
 s32 f2_func_00687AD0(ActorF2 *a);
@@ -42,7 +42,7 @@ void func_006EBDD0(ActorF2 *a) {
     }
     D_0071A008[0] = a->rot[1];
     end = 0;
-    encode_float_xyz_as_three18bit_integer_fields_candidate(a->pos, D_00760610, 0, &end);
+    encode_float_xyz(a->pos, D_00760610, 0, &end);
 }
 
 /* Copies the actor's position as integers into a network record and encodes the position into D_0071A004. */
@@ -53,7 +53,7 @@ void func_006ED740(ActorF2 *a, NetRecord *rec) {
     rec->unk14 = (s32)a->pos[1];
     rec->unk18 = (s32)a->pos[2];
     end = 0;
-    encode_float_xyz_as_three18bit_integer_fields_candidate(a->pos, D_0071A004, 0, &end);
+    encode_float_xyz(a->pos, D_0071A004, 0, &end);
 }
 
 /* Decodes a network record's position from the stream and copies bytes 7 and 8 of the stream to the record. */

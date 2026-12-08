@@ -23,7 +23,7 @@ s32 func_006C45B0(Thing *t);
 s8 func_006C4A00(Thing *t);
 s32 func_006D4380(Thing *t);
 void func_006D3F80(Thing *t);
-s16 draw_signed_byte_row_value_divide_clock_factor_and_replace_zero_candidate(u8 row);
+s16 draw_signed_byte_row_value_divide_clock(u8 row);
 
 /* Picks a new four-step action for the actor from the table row the dice choose and arms its wait, unless the actor's state check refuses. */
 void func_006C44D0(Thing *t) {
@@ -71,7 +71,7 @@ void func_006C4730(Thing *t) {
         t->unkD65 = D_00707C23[D_0023BFF8 * 4];
         t->unkE = D_0023B2F0[func_001ADEF0(1) & 3];
         t->unkE = t->unkE / D_0023BF7C;
-        t->unk12 = draw_signed_byte_row_value_divide_clock_factor_and_replace_zero_candidate(t->unkC88);
+        t->unk12 = draw_signed_byte_row_value_divide_clock(t->unkC88);
         if (D_0023BFF4->unkB9B == 2 && t->act[1] == 2) {
             t->act[1] = 1;
         }

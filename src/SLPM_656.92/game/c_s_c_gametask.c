@@ -9,6 +9,7 @@
 
 static s8 *find_route_graph_node_list_by_signed_id_candidate(s8 from, s8 *tbl);
 
+/* Returns the node list of the route graph entry with the given id, or NULL. */
 static s8 *find_route_graph_node_list_by_signed_id_candidate(s8 v, s8 *strings) {
     s8 **list = (s8 **)strings;
     s8 *p;

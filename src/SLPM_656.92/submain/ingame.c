@@ -6,7 +6,7 @@
 
 f32 turn65536_units_to_radians_single_wrap(u16 a);
 f32 func_00191B60(f32 x);   /* sin */
-f32 cosine_vu0_tail_adapter_candidate(f32 x);   /* cos */
+f32 cosine_vu0_tail_adapter(f32 x);   /* cos */
 void func_00342740(void *arg);
 /* the matrix first, as ingame.c declares these (vu0.h has it last; the same registers) */
 void compose_matrix_basis_zyx_rotation_candidate(f32 *m, f32 rx, f32 ry, f32 rz);
@@ -26,7 +26,7 @@ f32 func_003430C0(u16 a) {
 
 /* cos of a 16-bit angle (as func_00340100). */
 f32 func_00343100(u16 a) {
-    return cosine_vu0_tail_adapter_candidate(D_00249134 * (u32)a);
+    return cosine_vu0_tail_adapter(D_00249134 * (u32)a);
 }
 
 /* Rotates m by three 16-bit angles (File 2's copy of func_00340290). */

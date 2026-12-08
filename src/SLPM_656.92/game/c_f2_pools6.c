@@ -43,7 +43,7 @@ extern RoomWork D_00470090;
 extern s32 D_0048BE14[4];
 extern s16 D_0048AEAA[];
 void *memset(void *p, s32 c, u32 n);
-void reset_camera_notification_duration_and_override_mode_candidate(void);
+void reset_camera_notification_duration(void);
 
 /* Clears the room work area: model slot bindings, style overrides, the model records and the 16 interaction records. */
 void reset_model_slot_bindings_styles_and_sixteen_interaction_records_candidate(void) {
@@ -79,5 +79,5 @@ void reset_model_slot_bindings_styles_and_sixteen_interaction_records_candidate(
     D_0048BE14[3] = 0;
     D_0048AEAA[0] = 0;
     D_0048BF60.unk3A = 0;
-    reset_camera_notification_duration_and_override_mode_candidate();
+    reset_camera_notification_duration();
 }

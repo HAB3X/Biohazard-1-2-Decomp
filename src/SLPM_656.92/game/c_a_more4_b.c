@@ -15,6 +15,7 @@ void func_0062E170(DrawObjFull *o);
 void initialize_descriptor64_then_tick_animation_in_two_phases_candidate(DrawObjFull *o);
 void play_reaction_motion20_until_completion_then_select_health_dependent_recovery(DrawObjFull *o);
 
+/* Starts motion 0x64 on all tracks in its first phase and steps the animation in its second. */
 void initialize_descriptor64_then_tick_animation_in_two_phases_candidate(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
@@ -28,6 +29,7 @@ void initialize_descriptor64_then_tick_animation_in_two_phases_candidate(DrawObj
     }
 }
 
+/* Plays reaction motion 0x20 and, when it ends, picks the recovery that matches the actor's health. */
 void play_reaction_motion20_until_completion_then_select_health_dependent_recovery(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:

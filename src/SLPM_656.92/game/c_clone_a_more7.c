@@ -6,9 +6,10 @@
 #include "effect.h"
 
 void publish_actor_pending_interaction_code_candidate(void *o, u8 code);
-void initialize_actor_request_task_and_set_actor_action5_candidate(u8 *a, void *b);
+void initialize_actor_request_task(u8 *a, void *b);
 
-void initialize_actor_request_task_and_set_actor_action5_candidate(u8 *a, void *b) {
+/* Sets up a request task for an actor and tells the other actor to wait for an interaction (code 5). */
+void initialize_actor_request_task(u8 *a, void *b) {
     a[4] = 1;
     a[5] = 0;
     a[6] = 0;

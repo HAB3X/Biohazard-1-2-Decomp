@@ -339,7 +339,7 @@ void append_work_pointer_and_halfword_tags_to_bounded32_queue_candidate(DrawObjF
 void func_00340310(s16 rx, s16 ry, s16 rz, Mat44 *m);
 s32 func_00346C50(const f32 *a, const f32 *b);
 Thing *Char_FindThingInView(DrawObjFull *o, s32 mode, s16 fov, u8 nth, f32 range);
-void rebuild_node_tree_matrices_with_parent_scale_compensation_candidate(FlBone *b, f32 *parent, f32 sx, f32 sy, f32 sz);
+void rebuild_node_matrices_scale_comp(FlBone *b, f32 *parent, f32 sx, f32 sy, f32 sz);
 void Char_TurnHead(DrawObjFull *o, s16 *ang);
 void apply_three_signed_angles_to_selected_model_node_matrix40(DrawObjFull *o, s32 bone, s16 *ang);
 void func_00346CD0(s16 *ang, const f32 *from, const f32 *to);
@@ -352,7 +352,7 @@ void Char_SaveStart(DrawObjFull *o);
 void func_00340410(f32 *out, f32 *a, f32 *b);
 void func_003404F0(f32 *out, const f32 *a, const f32 *b);
 void flmatGetTrans(f32 *out, const f32 *m);
-void rebuild_node_tree_matrices_with_unit_parent_scale_adapter(FlBone *b, f32 *parent);
+void rebuild_node_matrices_unit_scale(FlBone *b, f32 *parent);
 void func_00340560(f32 *out, const f32 *a, const f32 *b);
 void Face_UpdateEyes(DrawObjFull *o, u8 n);
 s32 Coll_SphereCapsule(f32 *p, CapsuleInfo *c, f32 *out, f32 r);
@@ -377,9 +377,9 @@ s32 admit_owner_periodic_effect_for_flagged_motion_states_except_substate34(Draw
 void Char_Recover(DrawObjFull *o, s32 cond);
 void serialize_actor_state_message_candidate(DrawObjFull *o, s32 kind);
 #ifdef VERSION_F2
-s32 is_locally_controlled_actor_candidate(void *o);
+s32 is_locally_controlled_actor(void *o);
 #else
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+s32 is_locally_controlled_actor(DrawObjFull *o);
 #endif
 s32 QuestNet_IsRunning(void);
 void set_actor_flag400_and_reset_motion_candidate(DrawObjFull *o);
@@ -400,7 +400,7 @@ s32 Char_StartPickUp(DrawObjFull *o, u8 item);
 s32 apply_resource_quantity_policy_refresh_depletion_and_mark_local_use_candidate(DrawObjFull *o, u8 item);
 void func_0062CF10(DrawObjFull *o, u8 item);
 s8 test_owned_resource_use_by_template_flag_priority_candidate(u8 item, DrawObjFull *o);
-void request_resource_qualified_actor_sound_or_class_one_event_remap_candidate(DrawObjFull *o, s32 a);
+void request_actor_sound_or_class1_remap(DrawObjFull *o, s32 a);
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 f32 func_00340100(s16 a);
 
@@ -686,7 +686,7 @@ void Char_TurnHead(DrawObjFull *o, s16 *ang) {
     o->unkBD8[1] += o->unkBD4[1];
     func_00340310(o->unkBDC[0] = o->unkBD8[0], o->unkBDC[1] = o->unkBD8[1], ANG(bones[0x15]->cur[1][2]),
                   (Mat44 *)bones[0x15]->local);
-    rebuild_node_tree_matrices_with_parent_scale_compensation_candidate(bones[0x15], bones[0x14]->world[0], bones[0x14]->cur[0][0], bones[0x14]->cur[0][1],
+    rebuild_node_matrices_scale_comp(bones[0x15], bones[0x14]->world[0], bones[0x14]->cur[0][0], bones[0x14]->cur[0][1],
                   bones[0x14]->cur[0][2]);
     flmatCopy(o->unkBF0, bones[0x15]->local[0]);
 }
@@ -1152,7 +1152,7 @@ void Net_ReportHit(DrawObjFull *o) {
 #endif
         return;
     }
-    if (is_locally_controlled_actor_candidate(q) == 1) {
+    if (is_locally_controlled_actor(q) == 1) {
 #ifdef VERSION_F2
         D_0038AE12[0]++;
 #else
@@ -1166,7 +1166,7 @@ void Net_ReportHit(DrawObjFull *o) {
 #endif
         }
     }
-    if (is_locally_controlled_actor_candidate(p) == 1 && p->type == 0) {
+    if (is_locally_controlled_actor(p) == 1 && p->type == 0) {
 #ifdef VERSION_F2
         func_0034B7D0(8, (u16)(((q->unkB98 & 0xF) << 12) | (q->unkBB4 & 0xFFF)), 0);
     }
@@ -1197,7 +1197,7 @@ void Net_ReportHit(DrawObjFull *o) {
 void set_actor_flag_10000_and_local_status_byte_on_authority_candidate(DrawObjFull *o) {
     o->unkBD0 = 0;
     o->unkBA0 |= VER(0x10000, 0x2000000);
-    if (is_locally_controlled_actor_candidate(o) == 1) {
+    if (is_locally_controlled_actor(o) == 1) {
         D_003065A8[0] = 1;
     }
 }
@@ -1479,8 +1479,8 @@ void Face_UpdateEyes(DrawObjFull *o, u8 n) {
                     d[2] = lim[5];
                 }
             }
-            ry = atan2_float_tail_adapter_candidate(d[2], d[1]);
-            rx = atan2_float_tail_adapter_candidate(-d[0], func_00341860(d[1] * d[1] + d[2] * d[2]));
+            ry = atan2_float_tail_adapter(d[2], d[1]);
+            rx = atan2_float_tail_adapter(-d[0], func_00341860(d[1] * d[1] + d[2] * d[2]));
             flmatInit(m);
             flmatRotZ33(rx, m);
             flmatRotX33(ry, m);
@@ -1490,7 +1490,7 @@ void Face_UpdateEyes(DrawObjFull *o, u8 n) {
             func_003405D0(e, e, D_0023ABB0[(*dp)->decay]);
         }
     }
-    rebuild_node_tree_matrices_with_unit_parent_scale_adapter(bones[first], hm);
+    rebuild_node_matrices_unit_scale(bones[first], hm);
 }
 #endif
 
@@ -2365,7 +2365,7 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
 #endif
 
 #ifdef VERSION_F2
-    if (return_disabled_resident_feature_query_zero_candidate(8) != 0) {
+    if (disabled_feature_query_zero(8) != 0) {
         return 0;
     }
 #endif
@@ -2432,9 +2432,9 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
     }
     if (rate != 0.0f) {
 #ifdef VERSION_F2
-        if (return_disabled_resident_feature_query_zero_candidate(0xAD) == 0) {
+        if (disabled_feature_query_zero(0xAD) == 0) {
 #endif
-        if (is_locally_controlled_actor_candidate(o) == 1) {
+        if (is_locally_controlled_actor(o) == 1) {
 #ifdef VERSION_F2
                 func_006BC0C0();
 #else
@@ -2528,7 +2528,7 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
         cur = (f32)max;
     }
     if (!(cur < (f32)max)) {
-        if (is_locally_controlled_actor_candidate(o) == 1 && !QuestNet_IsRunning()) {
+        if (is_locally_controlled_actor(o) == 1 && !QuestNet_IsRunning()) {
             clear_gameplay_ui_owner_gate_and_close_candidate();
         }
         set_actor_flag400_and_reset_motion_candidate(o);
@@ -2537,7 +2537,7 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
             return 0;
         }
         o->unk544 = 0;
-        if (is_locally_controlled_actor_candidate(o) == 1 && !(o->unkBA4 & 0x10000000)) {
+        if (is_locally_controlled_actor(o) == 1 && !(o->unkBA4 & 0x10000000)) {
             o->unkBA4 |= 0x10000000;
             func_0034B7D0(0x24, 0, 0);
         }
@@ -2646,13 +2646,13 @@ void Char_TakeHitByKind(DrawObjFull *o, u8 kind) {
         if (o->kind != D_0048BF60.unk1D) {
             return;
         }
-        if (is_locally_controlled_actor_candidate(o) == 1) {
+        if (is_locally_controlled_actor(o) == 1) {
             request_authority_actor_controller_vibration_pattern_from_selector_or_resource_candidate(o, 3);
             start_or_extend_actor_stat_notification_candidate();
         }
         break;
     case 1:
-        if (is_session_submode_1_or_2() == 1 && !test_first_room_owner_by_session_mode_candidate(D_0048BF60.unk1D)) {
+        if (is_session_submode_1_or_2() == 1 && !test_first_room_owner_by_session_mode(D_0048BF60.unk1D)) {
             return;
         }
         break;
@@ -2697,8 +2697,8 @@ f32 Char_GetCritFactor(DrawObjFull *o, u8 *item) {
             return 1.0f;
         }
     }
-    if (is_locally_controlled_actor_candidate(o) == 1) {
-        request_port_zero_vibration_pattern_with_saved_option_gate_candidate(8);
+    if (is_locally_controlled_actor(o) == 1) {
+        request_port0_vibration_gated(8);
     }
     return 2.0f;
 }
@@ -2749,7 +2749,7 @@ void Char_KnockDown(DrawObjFull *o) {
 
 /* tick_room29_type3717_inventory_quantities_and_transform_at_zero_candidate for o, unless it's ours and the map's request is on, or in motion 0x15. */
 void actor_auxiliary_tick_unless_ui_or_state15(DrawObjFull *o) {
-    if ((is_locally_controlled_actor_candidate(o) != 1 || !func_006AC490()) && o->unk54F != 0x15) {
+    if ((is_locally_controlled_actor(o) != 1 || !func_006AC490()) && o->unk54F != 0x15) {
         tick_room29_type3717_inventory_quantities_and_transform_at_zero_candidate(o);
     }
 }
@@ -2871,7 +2871,7 @@ void Char_UpdateHeldItem(DrawObjFull *o) {
         if (o->type == 1) {
             switch (test_owned_resource_use_by_template_flag_priority_candidate(item, o)) {
             case 0:
-                request_resource_qualified_actor_sound_or_class_one_event_remap_candidate(o, 1);
+                request_actor_sound_or_class1_remap(o, 1);
                 return;
             case 1:
                 if (apply_resource_quantity_policy_refresh_depletion_and_mark_local_use_candidate(o, item) == 0) {
@@ -3792,7 +3792,7 @@ s32 gate_control_request_consumption_by_local_input_candidate(DrawObjFull *o) {
     if (o->type == 0 && !(o->ctrl.pressed & 0x20)) {
         return 0;
     }
-    if (is_locally_controlled_actor_candidate(o) == 1 && (o->ctrl.pressed & 0x8000) && D_0048BF7E[0] == 0) {
+    if (is_locally_controlled_actor(o) == 1 && (o->ctrl.pressed & 0x8000) && D_0048BF7E[0] == 0) {
         return 0;
     }
     return Char_CheckActionButton(o) != 0;
@@ -4074,7 +4074,7 @@ s32 Char_CheckObstacle(DrawObjFull *o) {
     case 0:
         return 0;
     case 2:
-        if (is_locally_controlled_actor_candidate(o) == 1 && !(o->unkBA0 & 0x90)) {
+        if (is_locally_controlled_actor(o) == 1 && !(o->unkBA0 & 0x90)) {
             if (o->ctrl.cur & 1) {
                 v[0] = -1.0f * o->unk534[0];
                 v[1] = -1.0f * o->unk534[1];
@@ -4104,7 +4104,7 @@ s32 Char_CheckObstacle(DrawObjFull *o) {
 #endif
 
 /* A zone's action for the player (0xAB8 asked, 0xAB9 which): the step D_006DD9B0 gives (while
-   busy only some), or with b 0 and not walking, set_actor_flag_10000_and_local_status_byte_on_authority_candidate/execute_admitted_aux_actor_cross_room_action_then_reset_flags_and_state_candidate and request_room_owner_by_session_mode_candidate.
+   busy only some), or with b 0 and not walking, set_actor_flag_10000_and_local_status_byte_on_authority_candidate/execute_admitted_aux_actor_cross_room_action_then_reset_flags_and_state_candidate and request_room_owner_by_session_mode.
    1 when it acted. */
 #ifdef NON_MATCHING   /* close: an extra mask of the zone action before the compares; one branch order */
 s32 Char_DoZoneAction(DrawObjFull *o, u8 b) {
@@ -4124,13 +4124,13 @@ s32 Char_DoZoneAction(DrawObjFull *o, u8 b) {
         }
     }
     if (b == 0 && o->act[0] != 1 && o->type == 0) {
-        if (is_locally_controlled_actor_candidate(o) == 1) {
+        if (is_locally_controlled_actor(o) == 1) {
             set_actor_flag_10000_and_local_status_byte_on_authority_candidate(o);
         } else if (is_idle() == 1) {
             execute_admitted_aux_actor_cross_room_action_then_reset_flags_and_state_candidate(o);
             o->unkBD0 = 0;
         }
-        request_room_owner_by_session_mode_candidate(o->kind);
+        request_room_owner_by_session_mode(o->kind);
         return 1;
     }
     o->act[0] = 1;
@@ -4674,7 +4674,7 @@ s32 Char_CheckStandActions(DrawObjFull *o) {
     if (o->type != 0) {
         return 0;
     }
-    if (is_locally_controlled_actor_candidate(o) == 1 && func_006AC490()) {
+    if (is_locally_controlled_actor(o) == 1 && func_006AC490()) {
         if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
             return 1;
         }
@@ -4806,7 +4806,7 @@ void Player_SetStickButtons(DrawObjFull *o) {
 #endif
         memset(&o->ctrl, 0, sizeof(Ctrl));
     }
-    if (is_locally_controlled_actor_candidate(o) == 1 && (D_0048BF7E[0] || func_006AC490())) {
+    if (is_locally_controlled_actor(o) == 1 && (D_0048BF7E[0] || func_006AC490())) {
         walk = 1;
     }
     if (o->ctrl.rmag < 0x10) {
@@ -5207,7 +5207,7 @@ void Player_Step(DrawObjFull *o) {
             Char_StartReaction(o);
             Player_SetStickButtons(o);
             consume_actor_cooperation_request_kind2_candidate(o);
-            if (is_locally_controlled_actor_candidate(o) == 1) {
+            if (is_locally_controlled_actor(o) == 1) {
                 if (D_0048BF7E[0] == 0) {
                     jtbl_006DEC90[o->act[0]](o);
                 } else {
@@ -5400,7 +5400,7 @@ s32 consume_actor_cooperation_request_kind2_candidate(DrawObjFull *o) {
         default:
             return 0;
         }
-        if (is_locally_controlled_actor_candidate(o) == 1) {
+        if (is_locally_controlled_actor(o) == 1) {
             clear_gameplay_ui_owner_gate_and_close_candidate();
         }
         return 1;
@@ -5521,7 +5521,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
     if (o->unkBA0 & 0x200008) {
         return;
     }
-    if (o->type == 1 && test_first_room_owner_by_session_mode_candidate(D_0048BF60.unk1D) == 0) {
+    if (o->type == 1 && test_first_room_owner_by_session_mode(D_0048BF60.unk1D) == 0) {
         return;
     }
     if (o->unkBD0 != 0 && h->f148 == 0) {
@@ -5544,7 +5544,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
         h->f115 |= 1;
         return;
     }
-    if (h->f148 == 0 && is_locally_controlled_actor_candidate(o) == 1 && (D_00476DD0[h->f149 & 3].unkBA0 & 0x80)) {
+    if (h->f148 == 0 && is_locally_controlled_actor(o) == 1 && (D_00476DD0[h->f149 & 3].unkBA0 & 0x80)) {
         func_0034B7D0(0x25, D_00476DD0[h->f149].unkB98, 0);
     }
     if ((h->f143 & 2) && !(o->unkBA0 & 0x400000)) {
@@ -5556,7 +5556,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
     o->unkC64 = 0;
     o->unkAB8 = 0;
     o->unkAD4 = 0;
-    if (is_locally_controlled_actor_candidate(o) == 1) {
+    if (is_locally_controlled_actor(o) == 1) {
         clear_gameplay_ui_owner_gate_and_close_candidate();
     }
     if (o->type == 0 && o->act[0] == 1 && o->act[1] == 0x16) {
@@ -5586,11 +5586,11 @@ void Char_TakePendingHit(DrawObjFull *o) {
     if (h->f14E != 0) {
         adjust_actor_bac_progression_gauge_with_authority_modifier_and_cap_event_gates(o, h->f14E, 0);
     }
-    if (is_locally_controlled_actor_candidate(o) == 1) {
+    if (is_locally_controlled_actor(o) == 1) {
         start_or_extend_actor_stat_notification_candidate();
     }
     func_00636F90(o);
-    if (is_locally_controlled_actor_candidate(o) == 1 && !(h->f143 & 1)) {
+    if (is_locally_controlled_actor(o) == 1 && !(h->f143 & 1)) {
         D_00389694[0] = 1;
     }
     if (h->f13D >= 0x80) {
@@ -5831,7 +5831,7 @@ void Char_ActAppear(DrawObjFull *o) {
     if (o->type == 0) {
         o->unkBD0 = 0;
     }
-    route_session_operation_with_two_zero_arguments(o->kind);
+    route_session_op_two_zero_args(o->kind);
     Char_RunKindStep(o);
 }
 
@@ -7404,7 +7404,7 @@ s32 Char_CheckActionButton(DrawObjFull *o) {
         o->unkC74 = 0;
         return 1;
     }
-    if (o->type == 0 && is_locally_controlled_actor_candidate(o) == 1 && (a = select_nearby_eligible_related_actor_and_record_request_candidate(o)) != 0) {
+    if (o->type == 0 && is_locally_controlled_actor(o) == 1 && (a = select_nearby_eligible_related_actor_and_record_request_candidate(o)) != 0) {
         start_substate_a1_and_publish_related_actor_request_candidate(o, a);
         o->unkAB8 = 0;
         o->unkC78 = 0;
@@ -7534,7 +7534,7 @@ void Char_StepDoor(DrawObjFull *o) {
             Char_StartMotion(o, D_006E78F0[o->unkAB9].motion, 0.0f, 2.0f);
         }
         if (o->unkABA != 0 && o->type == 0) {
-            request_room_owner_by_session_mode_candidate(o->kind);
+            request_room_owner_by_session_mode(o->kind);
         }
         o->unkBA0 |= 0x10000;
         break;
@@ -7686,7 +7686,7 @@ s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how) {
         d[2] = o->unkC34[2] - o->unk38[2];
         d[1] = 0;
         flvecNormalize(d);
-        h = flConvertRtoS(atan2_float_tail_adapter_candidate(d[0], d[2]));
+        h = flConvertRtoS(atan2_float_tail_adapter(d[0], d[2]));
         t = flAbs(flvecInnerProduct(d, b));
         select_primary_motion_and_secondary_motion_id_then_blend_both_channels_candidate(o, (s16)(o->unkC4C - h) > 0 ? 0x201B : 0x201C, (s16)(o->unkC4C - h) > 0 ? 0x201B : 0x201C, t);
         switch (how) {

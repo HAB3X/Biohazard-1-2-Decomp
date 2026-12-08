@@ -6,6 +6,7 @@
 
 void CngNet_MSG_Write(CNGMSG *m, u8 *src, s32 n);
 
+/* Appends n bytes to a message. */
 // src: MH2 0x00327810
 // src: MH1-SYM 0x002305D0
 void CCnNetMsg_CnWrite(CNGMSG *m, u8 *src, s32 n) {

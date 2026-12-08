@@ -31,24 +31,24 @@ extern u8 D_0048BF7D[];
 extern PlayerRec D_00476DD0[];
 
 void reset_ui_aux_flags_and_callback(void);
-void enable_shared_ui_render_callback_once_candidate(void);
-void request_bank_zero_sound_event_zero_candidate(void);
-void request_bank_zero_sound_event_one_candidate(void);
-void request_bank_zero_sound_event_two_candidate(void);
-void request_port_zero_vibration_pattern_with_saved_option_gate_candidate(s32 arg);
+void enable_shared_ui_render_callback_once(void);
+void request_bank_zero_sound_event_zero(void);
+void request_bank_zero_sound_event_one(void);
+void request_bank_zero_sound_event_two(void);
+void request_port0_vibration_gated(s32 arg);
 s32 get_session_mode_byte(void);
 void func_006AE930(void);
 void func_006AB4E0(s32 a);
 void func_00637ED0(void *player);
 void func_1AE010(void);
-void func_1B6D70(s32 sound);
-void func_1B6DA0(s32 vol);
-void func_1B6E30(s32 vol);
+void apply_stereo_mono_option(s32 sound);
+void apply_se_volume(s32 vol);
+void apply_bgm_volume(s32 vol);
 void tail_adapter_to_198C60(s32 x, s32 y);
 
 /* Runs one frame of the original options screen: moves between rows, changes the selected setting, resets all
    settings to their defaults, and handles the quit question and the closing countdown. */
-void tick_original_options_edit_defaults_quit_confirmation_and_saved_snapshot_candidate(void) {
+void tick_original_options_edit_defaults_quit(void) {
     OptionsMenu *menu;
     u16 pressed;
     u16 buttons;
@@ -69,7 +69,7 @@ void tick_original_options_edit_defaults_quit_confirmation_and_saved_snapshot_ca
         menu->step++;
         menu->row = 10;
         menu->phase = 0;
-        enable_shared_ui_render_callback_once_candidate();
+        enable_shared_ui_render_callback_once();
         break;
     case 1:
         if (get_session_mode_byte() == 1 && (pressed & 0x4000)) {
@@ -86,7 +86,7 @@ void tick_original_options_edit_defaults_quit_confirmation_and_saved_snapshot_ca
                 } else {
                     menu->row--;
                 }
-                request_bank_zero_sound_event_two_candidate();
+                request_bank_zero_sound_event_two();
                 return;
             }
             if (buttons & 2) {
@@ -95,7 +95,7 @@ void tick_original_options_edit_defaults_quit_confirmation_and_saved_snapshot_ca
                 } else {
                     menu->row++;
                 }
-                request_bank_zero_sound_event_two_candidate();
+                request_bank_zero_sound_event_two();
                 return;
             }
         }
@@ -107,60 +107,60 @@ void tick_original_options_edit_defaults_quit_confirmation_and_saved_snapshot_ca
                 } else {
                     D_00306590.unk2C++;
                 }
-                request_bank_zero_sound_event_two_candidate();
+                request_bank_zero_sound_event_two();
             } else if (buttons & 4) {
                 if (D_00306590.unk2C == 0) {
                     D_00306590.unk2C = 5;
                 } else {
                     D_00306590.unk2C--;
                 }
-                request_bank_zero_sound_event_two_candidate();
+                request_bank_zero_sound_event_two();
             }
             break;
         case 1:
             before = D_00306590.vibration;
             if (buttons & 8) {
                 D_00306590.vibration = (before + 1) & 1;
-                request_bank_zero_sound_event_two_candidate();
+                request_bank_zero_sound_event_two();
             } else if (buttons & 4) {
                 D_00306590.vibration = (before - 1) & 1;
-                request_bank_zero_sound_event_two_candidate();
+                request_bank_zero_sound_event_two();
             }
             if (before != D_00306590.vibration && D_00306590.vibration == 1) {
-                request_port_zero_vibration_pattern_with_saved_option_gate_candidate(2);
+                request_port0_vibration_gated(2);
             }
             break;
         case 2:
             if (buttons & 8) {
                 D_00306590.sound = (D_00306590.sound + 1) & 1;
-                func_1B6D70(D_00306590.sound);
-                request_bank_zero_sound_event_two_candidate();
+                apply_stereo_mono_option(D_00306590.sound);
+                request_bank_zero_sound_event_two();
             } else if (buttons & 4) {
                 D_00306590.sound = (D_00306590.sound - 1) & 1;
-                func_1B6D70(D_00306590.sound);
-                request_bank_zero_sound_event_two_candidate();
+                apply_stereo_mono_option(D_00306590.sound);
+                request_bank_zero_sound_event_two();
             }
             break;
         case 3:
             if ((buttons & 8) && D_00306590.bgmVol != 7) {
                 D_00306590.bgmVol++;
-                func_1B6E30(D_00306590.bgmVol);
-                request_bank_zero_sound_event_two_candidate();
+                apply_bgm_volume(D_00306590.bgmVol);
+                request_bank_zero_sound_event_two();
             } else if ((buttons & 4) && D_00306590.bgmVol != 0) {
                 D_00306590.bgmVol--;
-                func_1B6E30(D_00306590.bgmVol);
-                request_bank_zero_sound_event_two_candidate();
+                apply_bgm_volume(D_00306590.bgmVol);
+                request_bank_zero_sound_event_two();
             }
             break;
         case 4:
             if ((buttons & 8) && D_00306590.seVol != 7) {
                 D_00306590.seVol++;
-                func_1B6DA0(D_00306590.seVol);
-                request_bank_zero_sound_event_two_candidate();
+                apply_se_volume(D_00306590.seVol);
+                request_bank_zero_sound_event_two();
             } else if ((buttons & 4) && D_00306590.seVol != 0) {
                 D_00306590.seVol--;
-                func_1B6DA0(D_00306590.seVol);
-                request_bank_zero_sound_event_two_candidate();
+                apply_se_volume(D_00306590.seVol);
+                request_bank_zero_sound_event_two();
             }
             break;
         case 5:
@@ -182,7 +182,7 @@ void tick_original_options_edit_defaults_quit_confirmation_and_saved_snapshot_ca
                     }
                 }
                 if (fromDefault != D_00306590.brightness - 0x80) {
-                    request_bank_zero_sound_event_two_candidate();
+                    request_bank_zero_sound_event_two();
                 }
             } else if (buttons & 4) {
                 value = D_00306590.brightness;
@@ -202,7 +202,7 @@ void tick_original_options_edit_defaults_quit_confirmation_and_saved_snapshot_ca
                     }
                 }
                 if (fromDefault != D_00306590.brightness - 0x80) {
-                    request_bank_zero_sound_event_two_candidate();
+                    request_bank_zero_sound_event_two();
                 }
             }
             break;
@@ -210,22 +210,22 @@ void tick_original_options_edit_defaults_quit_confirmation_and_saved_snapshot_ca
             if ((buttons & 8) && D_00306590.adjustX < 10) {
                 D_00306590.adjustX++;
                 tail_adapter_to_198C60(D_00306590.adjustX, D_00306590.adjustY);
-                request_bank_zero_sound_event_two_candidate();
+                request_bank_zero_sound_event_two();
             } else if ((buttons & 4) && D_00306590.adjustX > -10) {
                 D_00306590.adjustX--;
                 tail_adapter_to_198C60(D_00306590.adjustX, D_00306590.adjustY);
-                request_bank_zero_sound_event_two_candidate();
+                request_bank_zero_sound_event_two();
             }
             break;
         case 7:
             if ((buttons & 8) && D_00306590.adjustY < 10) {
                 D_00306590.adjustY += 2;
                 tail_adapter_to_198C60(D_00306590.adjustX, D_00306590.adjustY);
-                request_bank_zero_sound_event_two_candidate();
+                request_bank_zero_sound_event_two();
             } else if ((buttons & 4) && D_00306590.adjustY > -10) {
                 D_00306590.adjustY -= 2;
                 tail_adapter_to_198C60(D_00306590.adjustX, D_00306590.adjustY);
-                request_bank_zero_sound_event_two_candidate();
+                request_bank_zero_sound_event_two();
             }
             break;
         case 8:
@@ -238,11 +238,11 @@ void tick_original_options_edit_defaults_quit_confirmation_and_saved_snapshot_ca
                 D_00306590.seVol = 7;
                 D_00306590.adjustX = 0;
                 D_00306590.adjustY = 0;
-                func_1B6D70(D_00306590.sound);
-                func_1B6E30(D_00306590.bgmVol);
-                func_1B6DA0(D_00306590.seVol);
+                apply_stereo_mono_option(D_00306590.sound);
+                apply_bgm_volume(D_00306590.bgmVol);
+                apply_se_volume(D_00306590.seVol);
                 tail_adapter_to_198C60(D_00306590.adjustX, D_00306590.adjustY);
-                request_bank_zero_sound_event_zero_candidate();
+                request_bank_zero_sound_event_zero();
             }
             break;
         case 9:
@@ -250,7 +250,7 @@ void tick_original_options_edit_defaults_quit_confirmation_and_saved_snapshot_ca
             case 0:
                 if (action & 0x20) {
                     D_0048C020[0] &= ~0x20;
-                    request_bank_zero_sound_event_zero_candidate();
+                    request_bank_zero_sound_event_zero();
                     menu->phase++;
                     menu->choice = 1;
                 }
@@ -259,16 +259,16 @@ void tick_original_options_edit_defaults_quit_confirmation_and_saved_snapshot_ca
                 if (buttons & 8) {
                     if (menu->choice == 0) {
                         menu->choice = 1;
-                        request_bank_zero_sound_event_two_candidate();
+                        request_bank_zero_sound_event_two();
                     }
                 } else if (buttons & 4) {
                     if (menu->choice == 1) {
                         menu->choice = 0;
-                        request_bank_zero_sound_event_two_candidate();
+                        request_bank_zero_sound_event_two();
                     }
                 } else if (action & 0x20) {
                     D_0048C020[0] &= ~0x20;
-                    request_bank_zero_sound_event_zero_candidate();
+                    request_bank_zero_sound_event_zero();
                     if (menu->choice == 0) {
                         menu->phase = 10;
                         menu->row = 11;
@@ -276,7 +276,7 @@ void tick_original_options_edit_defaults_quit_confirmation_and_saved_snapshot_ca
                         menu->phase = 0;
                     }
                 } else if (buttons & 0x10) {
-                    request_bank_zero_sound_event_one_candidate();
+                    request_bank_zero_sound_event_one();
                     menu->phase = 0;
                 }
                 break;
@@ -285,7 +285,7 @@ void tick_original_options_edit_defaults_quit_confirmation_and_saved_snapshot_ca
         case 10:
             if (action & 0x20) {
                 D_0048C020[0] &= ~0x20;
-                request_bank_zero_sound_event_zero_candidate();
+                request_bank_zero_sound_event_zero();
                 func_006AE930();
                 D_0048C024[0] = 0;
                 func_006AB4E0(0);

@@ -41,7 +41,7 @@ s8 select_actor_collision_numeric_mask_by_category_and_session_mode_candidate(Ac
 u16 func_001ADEF0(s32 n);
 void select_actor_6d_motion_descriptor_with_exit_yaw_and_conditional_blend_candidate(ActorF2 *a, s32 motion, f32 start);
 void func_0069F480(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
-void request_spatial_actor_sound_in_bank_twelve_candidate(ActorF2 *a, s32 bank, s32 id);
+void request_spatial_actor_sound_bank12(ActorF2 *a, s32 bank, s32 id);
 s32 f2_func_00687AD0(ActorF2 *a);
 void route_actor_authority_to_category_control_handler_or_local_default_state_candidate_00677260(ActorF2 *a);
 s32 query_actor_rotated_probe_and_dynamic_two_bit_state_candidate(ActorF2 *a, Vec3 *off, s16 ang, Vec3 *hit, Vec3 *normal);
@@ -60,10 +60,10 @@ f32 flvecCalcDistance(const f32 *a, const f32 *b);
 void func_003404F0(Vec3 *out, Vec3 *a, Vec3 *b);
 void func_00340560(Vec3 *out, Vec3 *a, Vec3 *b);
 void select_actor_action_one_variant_from_session_mode_zero_candidate(ActorF2 *a);
-void emit_type_one_visual_effect_at_variant_model_node_plus_rotated_forward_offset(ActorF2 *a);
+void emit_type_one_visual_effect(ActorF2 *a);
 s32 test_and_apply_related_actor_interaction_admission_candidate(ActorF2 *a, void *p, u32 range, s32 n, f32 far);
 s32 func_0057E600(ActorF2 *a);
-void request_spatial_actor_sound_in_bank_twelve_candidate(ActorF2 *a, s32 bank, s32 id);
+void request_spatial_actor_sound_bank12(ActorF2 *a, s32 bank, s32 id);
 s32 unpack_linked_interaction_proxy_endpoint_bank_and_id_candidate(u8 id, u8 *bank, u8 *out, u8 *unused);
 void func_00687650(ActorF2 *a, u8 node, void *rec);
 /* match: no prototype, the callers pass two or three of its arguments. */
@@ -291,7 +291,7 @@ void func_00679B60(ActorF2 *a) {
         if (a->unk540 <= 0) {
             a->unk540 = 1;
         }
-        emit_type_one_visual_effect_at_variant_model_node_plus_rotated_forward_offset(a);
+        emit_type_one_visual_effect(a);
     }
 }
 
@@ -410,7 +410,7 @@ void func_00679F20(ActorF2 *a) {
 void func_0067AF20(ActorF2 *a) {
     if (a->unkB36 == 1) {
         if (func_0057E600(a) != 0) {
-            request_spatial_actor_sound_in_bank_twelve_candidate(a, 0xE, 0);
+            request_spatial_actor_sound_bank12(a, 0xE, 0);
             a->unkC9E = 1;
             a->unkCB0 |= 0x2000;
             if (a->unkB37 == 0) {
@@ -435,7 +435,7 @@ void func_0067AF20(ActorF2 *a) {
 void func_0067B030(ActorF2 *a) {
     if (a->unkB36 == 1) {
         if (func_0057E600(a) != 0) {
-            request_spatial_actor_sound_in_bank_twelve_candidate(a, 0xE, 0);
+            request_spatial_actor_sound_bank12(a, 0xE, 0);
             a->unkC9E = 1;
             a->unkCB0 |= 0x2000;
             if (a->unkB37 == 0) {
@@ -505,7 +505,7 @@ void func_0067A440(ActorF2 *a) {
         if (a->unk540 <= 0) {
             a->unk540 = 1;
         }
-        emit_type_one_visual_effect_at_variant_model_node_plus_rotated_forward_offset(a);
+        emit_type_one_visual_effect(a);
     }
 }
 

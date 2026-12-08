@@ -15,7 +15,7 @@ extern char **D_005DCDC8[], **D_005DCEDC[];
 
 s32 cursor_nav_byte(void *, s32, s32);
 s32 input_pressed(s32);
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_bank12_sound_by_event(s32);
 void f2_func_005D1190(NetF2Work *);
 s32 func_005CFE80(NetF2Work *);
 s32 func_005CFED0(NetF2Work *, NetF2Dialog *);
@@ -38,26 +38,26 @@ s32 func_005CE850(NetF2Work *w, NetF2Dialog *d) {
                 d->state = 4;
                 d->step = 0;
                 f2_func_005D1190(w);
-                request_bank_twelve_sound_by_event_second_entry_candidate(1);
+                request_bank12_sound_by_event(1);
                 strcpy(D_006AE3E1, w->target[d->sel].id);
                 strcpy(D_006AE3E9, w->target[d->sel].name);
                 break;
             case 3:
                 d->state = 3;
-                request_bank_twelve_sound_by_event_second_entry_candidate(1);
+                request_bank12_sound_by_event(1);
                 break;
             case 4:
                 if (func_005CFE80(w) == 0) {
-                    request_bank_twelve_sound_by_event_second_entry_candidate(5);
+                    request_bank12_sound_by_event(5);
                 } else {
                     d->state++;
                     d->step = 0;
-                    request_bank_twelve_sound_by_event_second_entry_candidate(1);
+                    request_bank12_sound_by_event(1);
                 }
                 break;
             }
         } else if (input_pressed(0x10) != 0) {
-            request_bank_twelve_sound_by_event_second_entry_candidate(2);
+            request_bank12_sound_by_event(2);
             return 1;
         } else if (input_pressed(0x200) != 0) {
             switch (d->sel) {
@@ -67,7 +67,7 @@ s32 func_005CE850(NetF2Work *w, NetF2Dialog *d) {
                 if (w->target[d->sel].id[0] != 0) {
                     d->state = 5;
                     d->step = 0;
-                    request_bank_twelve_sound_by_event_second_entry_candidate(1);
+                    request_bank12_sound_by_event(1);
                 }
                 break;
             }
@@ -83,20 +83,20 @@ s32 func_005CFC90(NetF2Work *w, NetF2Dialog *d) {
         cursor_nav_byte(&d->sel, 3, 2);
         if (input_pressed(0x20) != 0) {
             if (d->sel == 3 && func_005CFE80(w) == 0) {
-                request_bank_twelve_sound_by_event_second_entry_candidate(5);
+                request_bank12_sound_by_event(5);
             } else {
                 d->step++;
                 d->sub = 0;
                 d->unk14 = 1;
                 d->timer = 8;
-                request_bank_twelve_sound_by_event_second_entry_candidate(1);
+                request_bank12_sound_by_event(1);
             }
         } else if (input_pressed(0x10) != 0) {
-            request_bank_twelve_sound_by_event_second_entry_candidate(2);
+            request_bank12_sound_by_event(2);
             return 1;
         } else if (d->sel < 3 && input_pressed(0x200) != 0 && (s8)w->unk0 != 4) {
             if (func_005CFED0(w, d) == 0) {
-                request_bank_twelve_sound_by_event_second_entry_candidate(5);
+                request_bank12_sound_by_event(5);
             } else {
                 d->state = 4;
                 d->step = 0;

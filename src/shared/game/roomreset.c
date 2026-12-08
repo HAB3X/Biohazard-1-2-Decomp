@@ -17,24 +17,27 @@ void func_00550CF0(s32 b, DrawObjFull *player);
 void func_005510C0(u8 a);
 void find_fixed_interaction_pose(u8 a);
 
+/* Clears the actor contact count and its 64 slots. */
 void clear_actor_contact_registration_count_and_sixty_four_pointer_slots_candidate(void) {
     D_0023BD94 = 0;
     memset(D_00386650, 0, sizeof(D_00386650));
 }
 
-void clear_auxiliary_collision_boundary_work_40_bytes_candidate_006BE5A0(void) {
+/* Clears the auxiliary collision boundary record. */
+void clear_auxiliary_collision_boundary_bytes(void) {
     memset(D_00386610, 0, sizeof(D_00386610));
 }
 
 #ifdef VERSION_F2
-void clear_auxiliary_collision_boundary_work_40_bytes_candidate_006CE410(void);
+void clear_auxiliary_collision_boundary_work(void);
 #endif
+/* Clears the actor contact registry and the auxiliary collision boundary. */
 void clear_contact_registry_and_auxiliary_collision_boundary_candidate(void) {
     clear_actor_contact_registration_count_and_sixty_four_pointer_slots_candidate();
 #ifdef VERSION_F2
-    clear_auxiliary_collision_boundary_work_40_bytes_candidate_006CE410();
+    clear_auxiliary_collision_boundary_work();
 #else
-    clear_auxiliary_collision_boundary_work_40_bytes_candidate_006BE5A0();
+    clear_auxiliary_collision_boundary_bytes();
 #endif
 }
 
@@ -66,6 +69,7 @@ void resolve_interaction_pose_through_two_id_banks_candidate(u8 a) {
     }
 }
 
+/* When a scene transition is pending, applies its control to the local actor and clears the pending mode. */
 void apply_pending_actor_bound_scene_transition_control_candidate(void) {
     DrawObjFull *p;
 
@@ -82,7 +86,7 @@ void apply_pending_actor_bound_scene_transition_control_candidate(void) {
 
 /* Where v is in the 16 bytes that the room script's pointer at 0x8000 gives; 0xFF when it is
    not there. */
-u8 find_first_byte_id_in_sixteen_entry_current_resource_lookup(u8 v) {
+u8 find_first_byte_id(u8 v) {
     u32 i;
     u8 *list = FIELD(D_00306590.script, u8 *, 0x8000);
 

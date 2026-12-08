@@ -26,7 +26,8 @@ s32 Char_DoZoneAction(DrawObjFull *o, u8 b);
 extern u8 D_006DC2D8[];
 extern u8 D_006DC328[];
 
-void play_paired_related_actor_motion_then_consume_pending_interaction_on_self_completion(DrawObjFull *o) {
+/* Plays the actor's and its linked actor's paired motion, then ends the action when it finishes. */
+void play_paired_related_actor_motion(DrawObjFull *o) {
     DrawObjFull *r = Char_GetLinked(o);
 
     o->unk54A |= 0x18;
@@ -59,10 +60,10 @@ void play_paired_related_actor_motion_then_consume_pending_interaction_on_self_c
 
 extern u8 D_006DC4A0[];
 extern s32 D_00389660[];
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+s32 is_locally_controlled_actor(DrawObjFull *o);
 void or_primary_animation_track_flags_82(DrawObjFull *o);
 
-void actor_action_two_state17_frame40_descriptor_branch_candidate(DrawObjFull *o) {
+void actor_action_two_state17_frame40(DrawObjFull *o) {
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
@@ -76,7 +77,7 @@ void actor_action_two_state17_frame40_descriptor_branch_candidate(DrawObjFull *o
         FIELD(o, u32, 0x4E8) = 0;
         FIELD(o, u32, 0x4EC) = 0;
         FIELD(o, s16, 0xBC8) = 0;
-        if (is_locally_controlled_actor_candidate(o) == 1) {
+        if (is_locally_controlled_actor(o) == 1) {
             D_00389660[0]++;
         }
     case 1:
@@ -119,7 +120,7 @@ void actor_action_two_state17_frame40_descriptor_branch_candidate(DrawObjFull *o
     }
 }
 
-void request_class_zero_actor_sound_from_identity_bank_candidate(DrawObjFull *o, s32 a);
+void request_class0_actor_sound(DrawObjFull *o, s32 a);
 void func_00596850(void *o);
 
 void delegate_terminal_actor_motion_to_directional_response_with_reverse_yaw_vector_candidate(DrawObjFull *o) {
@@ -138,11 +139,11 @@ void delegate_terminal_actor_motion_to_directional_response_with_reverse_yaw_vec
             FIELD(o, u32, 0x4E8) = 0;
             FIELD(o, u32, 0x4EC) = 0;
             if (o->type == 0) {
-                request_room_owner_by_session_mode_candidate(o->kind);
+                request_room_owner_by_session_mode(o->kind);
             }
-            if (is_locally_controlled_actor_candidate(o) == 1) {
+            if (is_locally_controlled_actor(o) == 1) {
                 D_0048BF60.unkA7 = 1;
-                request_class_zero_actor_sound_from_identity_bank_candidate(o, 0);
+                request_class0_actor_sound(o, 0);
             }
             FIELD(o, u8, 0x148) = 0xFF;
             FIELD(o, u8, 0x149) = 0xFF;
@@ -170,7 +171,7 @@ void delegate_terminal_actor_motion_to_directional_response_with_reverse_yaw_vec
 void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b);
 extern u8 D_006D57D0[];
 
-void play_d4_d5_two_stage_motion_then_restore_idle_flags_and_default_motion(DrawObjFull *o) {
+void play_d4_d5_two_stage_motion(DrawObjFull *o) {
     FIELD(o, u16, 0x54A) |= 0x1F;
     o->unkBA0 |= 0x800000;
     FIELD(o, u8, 0x32) = 0xFF;
@@ -247,14 +248,14 @@ void func_0063F5D0(DrawObjFull *o) {
         FIELD(o, u8, 0xD10) = 1;
         Char_SaveStart(o);
         o->unkBA8 = 1.0f;
-        if (FIELD(o, u8, 0xABA) != 0 && o->type == 0) {
-            request_room_owner_by_session_mode_candidate(o->kind);
+        if (o->unkABA != 0 && o->type == 0) {
+            request_room_owner_by_session_mode(o->kind);
         }
         o->unkBA0 |= 0x10000;
-        FIELD(o, f32, 0xC34) = FIELD(o, f32, 0xABC);
-        FIELD(o, f32, 0xC3C) = FIELD(o, f32, 0xAC4);
-        FIELD(o, f32, 0xC38) = FIELD(o, f32, 0x3C);
-        FIELD(o, s16, 0xC4C) = FIELD(o, s32, 0xAC8);
+        FIELD(o, f32, 0xC34) = o->unkABC[0];
+        FIELD(o, f32, 0xC3C) = o->unkABC[2];
+        FIELD(o, f32, 0xC38) = o->unk38[1];
+        FIELD(o, s16, 0xC4C) = o->unkAC8;
         Char_StepToDoorSpot(o, 0);
         break;
     default:
@@ -295,7 +296,7 @@ void func_0063F5D0(DrawObjFull *o) {
     }
 }
 
-void align_scripted_target_wait_then_move_until_signed_root_distance_consumed_candidate(DrawObjFull *o) {
+void align_scripted_target_wait_then_move(DrawObjFull *o) {
     FIELD(o, u16, 0x54A) |= 0xD;
     FIELD(o, u8, 0x32) = 0xFF;
     if (Char_TakeMotionChange(o)) {
@@ -307,10 +308,10 @@ void align_scripted_target_wait_then_move_until_signed_root_distance_consumed_ca
         o->unk54F = 0x38;
         FIELD(o, u8, 0xD10) = 1;
         Char_SaveStart(o);
-        FIELD(o, f32, 0xC34) = FIELD(o, f32, 0xABC);
-        FIELD(o, f32, 0xC3C) = FIELD(o, f32, 0xAC4);
-        FIELD(o, f32, 0xC38) = FIELD(o, f32, 0x3C);
-        FIELD(o, s16, 0xC4C) = FIELD(o, s32, 0xAC8);
+        FIELD(o, f32, 0xC34) = o->unkABC[0];
+        FIELD(o, f32, 0xC3C) = o->unkABC[2];
+        FIELD(o, f32, 0xC38) = o->unk38[1];
+        FIELD(o, s16, 0xC4C) = o->unkAC8;
         o->act[2] = 0;
         Char_StepToDoorSpot(o, 0);
         break;
@@ -327,7 +328,7 @@ void align_scripted_target_wait_then_move_until_signed_root_distance_consumed_ca
         o->unkBA8 = 1.0f;
         or_primary_animation_track_flags_82(o);
         o->act[2] = 0;
-        FIELD(o, f32, 0xC48) = FIELD(o, f32, 0xACC);
+        FIELD(o, f32, 0xC48) = o->unkACC;
         o->unkC = FIELD(o, s16, 0xAEA);
         if (o->unkC == 0) {
             o->act[3] = 4;
@@ -380,13 +381,13 @@ void func_0063FC40(DrawObjFull *o) {
         Char_SaveStart(o);
         o->unkBA8 = 1.0f;
         o->act[2]++;
-        if (FIELD(o, u8, 0xABA) != 0 && o->type == 0) {
-            request_room_owner_by_session_mode_candidate(o->kind);
+        if (o->unkABA != 0 && o->type == 0) {
+            request_room_owner_by_session_mode(o->kind);
         }
         o->unkBA0 |= 0x10000;
     case 1:
         o->act[2]++;
-        o->unkC = D_006E78FC[FIELD(o, u8, 0xAB9) * 4];
+        o->unkC = D_006E78FC[o->unkAB9 * 4];
         o->unkC = o->unkC / (s16)(D_0030659C[0] ? 2 : 1);
         or_primary_animation_track_flags_82(o);
         if (o->act[1] == 0x44) {
@@ -448,10 +449,10 @@ typedef struct EventBank {
 extern EventBank D_006E76F0[];
 void or_primary_animation_track_flags_82(DrawObjFull *o);
 s32 animation_event_crosses_frame_candidate_00543460(DrawObjFull *o, s32 layer, f32 frame, f32 speed);
-void request_bank_one_sound_with_optional_position_and_zero_owner_candidate(f32 *pos, s32 id);
+void request_bank1_sound_no_owner(f32 *pos, s32 id);
 void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b);
 
-void play_visual3f_motion2034_and_emit_sound_at_class_frame_candidate(DrawObjFull *o) {
+void play_visual3f_motion2034_and_emit_sound(DrawObjFull *o) {
     FIELD(o, u16, 0x54A) |= 0x1F;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
@@ -472,7 +473,7 @@ void play_visual3f_motion2034_and_emit_sound_at_class_frame_candidate(DrawObjFul
         break;
     case 2:
         if (animation_event_crosses_frame_candidate_00543460(o, 0, D_006E76F0[FIELD(o, u8, 0xB99)].e[o->unkB9B].frame, 1.0f)) {
-            request_bank_one_sound_with_optional_position_and_zero_owner_candidate(o->unk38, 0x28);
+            request_bank1_sound_no_owner(o->unk38, 0x28);
         }
         if (tick_actor_animation_tracks_candidate(o, 1.0f) == 1) {
             o->act[2]++;
@@ -492,7 +493,7 @@ void play_visual3f_motion2034_and_emit_sound_at_class_frame_candidate(DrawObjFul
     }
 }
 
-void align_actor_to_saved_goal_then_play_ce_cf_quarter_turn_motion_sequence(DrawObjFull *o) {
+void align_actor_to_saved_goal(DrawObjFull *o) {
     FIELD(o, u16, 0x54A) |= 0x1F;
     o->unkBA0 |= 0x800000;
     FIELD(o, u8, 0x32) = 0xFF;
@@ -504,10 +505,10 @@ void align_actor_to_saved_goal_then_play_ce_cf_quarter_turn_motion_sequence(Draw
         o->unk54F = 0x27;
         FIELD(o, u8, 0xD10) = 1;
         Char_SaveStart(o);
-        FIELD(o, f32, 0xC34) = FIELD(o, f32, 0xABC);
-        FIELD(o, f32, 0xC3C) = FIELD(o, f32, 0xAC4);
-        FIELD(o, f32, 0xC38) = FIELD(o, f32, 0x3C);
-        FIELD(o, s16, 0xC4C) = FIELD(o, s32, 0xAC8);
+        FIELD(o, f32, 0xC34) = o->unkABC[0];
+        FIELD(o, f32, 0xC3C) = o->unkABC[2];
+        FIELD(o, f32, 0xC38) = o->unk38[1];
+        FIELD(o, s16, 0xC4C) = o->unkAC8;
         Char_StepToDoorSpot(o, 0);
         break;
     default:
@@ -559,7 +560,7 @@ extern u8 D_006DC270[];
 void emit_model_node_audio_selected_by_kind_and_surface_table_candidate(DrawObjFull *o, s32 a);
 void func_0034B7D0(s32 a, s32 b, s32 c);
 
-void play_visual33_exit_descriptors_for_states92_through95_candidate(DrawObjFull *o) {
+void play_visual33_exit_descriptors(DrawObjFull *o) {
     u16 v;
 
     FIELD(o, u16, 0x54A) |= 0x1F;
@@ -590,14 +591,14 @@ void play_visual33_exit_descriptors_for_states92_through95_candidate(DrawObjFull
         case 0x92:
             v = 2;
             emit_model_node_audio_selected_by_kind_and_surface_table_candidate(o, 0);
-            if (is_locally_controlled_actor_candidate(o) == 1 && FIELD(o, u8, 0xAB9) != 0x2C) {
+            if (is_locally_controlled_actor(o) == 1 && o->unkAB9 != 0x2C) {
                 func_0034B7D0(0x12, 0, 0);
             }
             break;
         case 0x93:
             v = 7;
             emit_model_node_audio_selected_by_kind_and_surface_table_candidate(o, 0);
-            if (is_locally_controlled_actor_candidate(o) == 1 && FIELD(o, u8, 0xAB9) != 0x2C) {
+            if (is_locally_controlled_actor(o) == 1 && o->unkAB9 != 0x2C) {
                 func_0034B7D0(0x12, 0, 0);
             }
             break;
@@ -634,7 +635,7 @@ extern u8 D_006E5945[];
 extern s16 D_006F17CE[][16];
 void consume_current_actor_resource_with_cross_room_and_parameterized_instance_paths_candidate(DrawObjFull *o, s32 a);
 
-void actor_action_two_state4_resource_motion_frame_request_candidate(DrawObjFull *o) {
+void actor_action_two_state4_resource_motion(DrawObjFull *o) {
     if (Char_TakeMotionChange(o)) {
         o->unk54F = 0;
         FIELD(o, s16, 0x548) &= ~1;

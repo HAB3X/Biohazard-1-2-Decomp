@@ -16,32 +16,35 @@ extern u8 D_00723F9E[];
 extern u8 D_006FF560[];
 extern PositionRecord D_00724030[];
 
-void registered_ui_render_callback_acquire_resources_and_dispatch_current_page_candidate(void);
-void unregister_first_render_callback_and_compact(void *fn);
-s32 count_cbyte_ui_descriptors_until_negative_first_halfword_candidate(u8 *d);
+void registered_ui_render_callback_acquire(void);
+void unregister_render_callback(void *fn);
+s32 count_cbyte_ui_descriptors(u8 *d);
 void draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(u8 *d, s32 n, s32 x);
 void flSetRenderState(s32 a, s32 b);
-void publish_combined_render_mode_from_two_lookup_tables(s32 a, s32 b);
+void publish_combined_render_mode(s32 a, s32 b);
 void func_006B60E0(void);
 void func_006B8670(void);
 void func_006B66F0(void);
 void draw_four_sixteen_pixel_ui_border_rectangles_candidate(void);
 
+/* Removes the interface page's draw callback when it is registered and clears the flag. */
 void disable_shared_ui_render_callback_when_registered_flag_one_candidate(void) {
     if (D_00723F95[0] == 1) {
         D_00723F95[0] = 0;
-        unregister_first_render_callback_and_compact(registered_ui_render_callback_acquire_resources_and_dispatch_current_page_candidate);
+        unregister_render_callback(registered_ui_render_callback_acquire);
     }
 }
 
+/* Draws the interface's sprites and solid rectangles from a table and sets the render mode for what follows. */
 void func_006B92B0(void) {
-    s32 n = count_cbyte_ui_descriptors_until_negative_first_halfword_candidate(D_006FF560);
+    s32 n = count_cbyte_ui_descriptors(D_006FF560);
 
     draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(D_006FF560, n, -1);
     flSetRenderState(0x6C, 1);
-    publish_combined_render_mode_from_two_lookup_tables(4, 5);
+    publish_combined_render_mode(4, 5);
 }
 
+/* Draws the inventory page the screen is on and its border rectangles. */
 void func_006B9300(void) {
     switch (D_00723F9E[0]) {
     case 0:
@@ -56,10 +59,11 @@ void func_006B9300(void) {
     }
     draw_four_sixteen_pixel_ui_border_rectangles_candidate();
     flSetRenderState(0x6C, 1);
-    publish_combined_render_mode_from_two_lookup_tables(4, 5);
+    publish_combined_render_mode(4, 5);
 }
 
-void remove_first_position_record_id_and_shift_suffix_candidate(s32 id) {
+/* Removes the first position record with the given id from the list of 64 and shifts the rest up. */
+void remove_first_position_record_id(s32 id) {
     PositionRecord *dst;
     PositionRecord *src;
     s32 i;

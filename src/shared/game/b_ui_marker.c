@@ -17,6 +17,7 @@ extern s16 D_006FEDA0[][2];
 
 void draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(Sprite2 *s, s32 n, u32 color);
 
+/* Draws a 40 by 16 sprite at the position the table gives for entry n. */
 void func_006B5440(s32 n) {
     Sprite2 s;
 

@@ -34,6 +34,7 @@ void func_00678FE0(Thing *t);
 void func_00682350(Thing *t);
 void func_006824A0(Thing *t);
 
+/* Plays motion 0x13 and waits for the target to be near, then counts down a wait and moves the actor to action 4. */
 void f2_func_00678E60(Thing *t) {
     HoldView *v = (HoldView *)t;
     f32 reach;
@@ -71,6 +72,7 @@ void f2_func_00678E60(Thing *t) {
     }
 }
 
+/* Plays motion 0x12 and waits for the target to be near, then counts down a wait and moves the actor to action 4. */
 void func_00678FE0(Thing *t) {
     HoldView *v = (HoldView *)t;
     f32 reach;

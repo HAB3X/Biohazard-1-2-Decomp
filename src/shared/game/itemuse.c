@@ -59,7 +59,7 @@ extern u8 D_00470090[];
 void func_005A9080();
 void create_room_surface_tagged_lighting_record_at_selected_actor_interaction_proxy_anchor_candidate(void);
 void func_005A94E0(void);
-s32 find_first_byte_id_in_sixteen_entry_current_resource_lookup(u8 door);
+s32 find_first_byte_id(u8 door);
 void *Zone_FindDoor(u8 id);
 void flmatGetTrans(f32 *out, const f32 *m);
 void func_003404F0(f32 *out, const f32 *a, const f32 *b);
@@ -67,8 +67,8 @@ void func_00340560(f32 *out, const f32 *a, const f32 *b);
 void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
 
 /* Once a frame. */
-#ifdef NON_MATCHING /* first draft; File 1: 145 instructions differ (original: 228), File 2: 160 instructions differ (original: 204) */
-void tick_camera_override_modes_effect_tasks_duration_and_view_publication_candidate(void) {
+#ifdef NON_MATCHING /* not matching: File 1: 145 instructions differ (original: 228), File 2: 160 instructions differ (original: 204) */
+void tick_camera_override_modes_effect_tasks(void) {
     ItemUse *f = &D_003AEF50;
     DrawObjFull *p = &D_00476DD0[D_003AEF50.player];
     u8 *o;
@@ -257,7 +257,7 @@ void func_005A9080(CamFollow *t) {
         switch (t->step) {
         case 0:
             t->step++;
-            d = Zone_FindDoor(find_first_byte_id_in_sixteen_entry_current_resource_lookup((u8)p->unkABB));
+            d = Zone_FindDoor(find_first_byte_id((u8)p->unkABB));
             flmatGetTrans(b, (f32 *)(D_00470090 + (u8)p->unkABB * 64 + 0xB20));
 #ifdef VERSION_F2
             if (p->unkB9B != 2) {

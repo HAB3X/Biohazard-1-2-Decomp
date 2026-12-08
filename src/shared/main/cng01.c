@@ -27,7 +27,7 @@ extern s32 D_0023BC40, D_0023BC30, D_0023BC2C, D_0023BC20, D_0023BC1C, D_0023BC1
 extern u8 D_0031FC70[], D_0031FB80[], D_0031FB70[], D_0031FA70[], D_0031F970[], D_0031F870[];
 void *memset(void *, int, u32);
 void InetConnectInitialize(void);
-int network_supervisor_readiness_probe_stub_return_one_001CCE30(void);
+int net_supervisor_ready_stub_001CCE30(void);
 int CpInetInterfaceProblem(s32 id, s32 ether);
 int InetDisconnectAll(s8 *a, s8 *b);
 void DeviceRollbackDriver(void);
@@ -37,11 +37,13 @@ extern s32 MySnapHandle, MySnapPerformance;
 extern u8 MySnapRegWeb[];
 #endif
 
+/* Stores this machine's local IP address. */
 // src: MH1 0x0022E000
 void CpInetSetLocalIpAddr(int a) {
     _local_ip_address = a;
 }
 
+/* Sets the network library's TCP environment value. */
 // src: MH1 0x0022E010
 void CnInetNetworkAveTcpEnvSet(s8 v) {
     ave_env[0] = v;
@@ -57,7 +59,7 @@ int CnInetNetworkAveTcpPoll(void) {
         ave_env[0]++;
         break;
     case 1:
-        switch (network_supervisor_readiness_probe_stub_return_one_001CCE30()) {
+        switch (net_supervisor_ready_stub_001CCE30()) {
         case 2:
             CpInetSetLocalIpAddr(D_0023BC20);
             ave_env[0]++;
@@ -92,7 +94,8 @@ int CnInetNetworkAveTcpPoll(void) {
     return ave_env[0];
 }
 
-void func_001CCB50(void) {
+/* Initialises the network device module and waits for it to finish. */
+void init_network_device_module(void) {
     DeviceModuleInitialize_blocking();
 }
 

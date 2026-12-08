@@ -8,7 +8,8 @@ s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 
 f32 Coll_GetFloorHeight(f32 *p, u8 *kind, s32 want);
 
-void hold_animation_and_accelerate_actor_descent_until_floor_contact(Thing *t) {
+/* Holds the actor's animation while it falls under gravity (up to a limit) until it reaches the floor. */
+void hold_animation_and_accelerate_actor(Thing *t) {
     u8 kind;
     f32 floor;
     f32 y;
@@ -22,7 +23,7 @@ void hold_animation_and_accelerate_actor_descent_until_floor_contact(Thing *t) {
     if (y <= floor) {
         t->act[2]++;
         t->pos[1] = floor;
-        FIELD(t, u8, 0x115) |= 1;
+        t->parts[33] |= 1;
     }
     vy = t->unkD0 - 4.5f;
     t->unkD0 = vy;

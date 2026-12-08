@@ -8,12 +8,12 @@ extern s32 D_003065F4[];
 extern s32 D_008B90EC[];
 
 int func_0059A740();
-int func_001B39B0();
+int load_font_and_start_text_list();
 #ifdef VERSION_F2
-void func_001B4750(void);
+void load_image_into_big_buffer(void);
 #endif
-int set_active_font_control_word_a0_candidate();
-int load_missing_sixteen_lobby_texture_keys_from_owned_filename_table_candidate();
+int set_active_font_control_word_a0();
+int load_missing_lobby_textures();
 int load_named_assets_pair();
 int clear_overlay_callback_pool();
 int func_005BBB80();
@@ -30,12 +30,12 @@ void func_00540240(void) {
     s32 temp_v0;
 
 #ifdef VERSION_F2
-    func_001B4750();
+    load_image_into_big_buffer();
 #else
-    func_001B39B0(7);
+    load_font_and_start_text_list(7);
 #endif
-    set_active_font_control_word_a0_candidate(1);
-    load_missing_sixteen_lobby_texture_keys_from_owned_filename_table_candidate(0, 0, 0);
+    set_active_font_control_word_a0(1);
+    load_missing_lobby_textures(0, 0, 0);
     load_named_assets_pair();
     temp_v0 = load_lobby_dictionary_into_workspace();
     if (temp_v0 != 0) {
@@ -47,7 +47,7 @@ void func_00540240(void) {
 
 extern s8 D_0062E64B[], D_0062E230[];
 extern u8 D_0023C0BC;
-void set_rgb_palette_entry_and_publish_opaque_color(s32);
+void set_palette_entry_opaque(s32);
 s32 load_lobby_dictionary_into_workspace(void);
 void func_005BE050(s8 *);
 
@@ -57,9 +57,9 @@ void func_005402C0(void) {
 
     switch (D_0062E64B[0]) {
     case 0:
-        set_rgb_palette_entry_and_publish_opaque_color(0);
-        func_001B39B0(7);
-        set_active_font_control_word_a0_candidate(1);
+        set_palette_entry_opaque(0);
+        load_font_and_start_text_list(7);
+        set_active_font_control_word_a0(1);
         w[0x41B]++;
         break;
     case 1:

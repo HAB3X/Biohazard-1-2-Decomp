@@ -22,7 +22,7 @@ f32 flAbs(f32 x);
 void Char_KnockDown(DrawObjFull *o);
 s16 func_346C50(f32 *from, f32 *to);
 void *Char_Get(u8 type, u8 n);
-void request_randomized_actor_sound_variant_for_class_zero_or_one_candidate(DrawObjFull *o);
+void request_random_actor_sound_variant(DrawObjFull *o);
 void emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(DrawObjFull *o);
 extern u8 D_006D6E90[];
 extern f32 D_00239DD8;
@@ -97,7 +97,7 @@ void Char_StepShoved(DrawObjFull *o) {
             o->unk92 = yaw + 0x8000;
         }
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006D6E90 + idx * 8);
-        request_randomized_actor_sound_variant_for_class_zero_or_one_candidate(o);
+        request_random_actor_sound_variant(o);
         emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
         o->act[3] = side;
         break;
@@ -192,7 +192,7 @@ s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how);
 s32 animation_event_crosses_frame_candidate_00543460(DrawObjFull *o, s32 layer, f32 frame, f32 speed);
 void select_actor_scene_matrix_program_argument_preserving_tail_adapter_candidate(DrawObjFull *o, u8 model);
 void spawn_matrix_index_effect54_52_and_ten_randomized_53_parts_candidate(u8 model);
-void construct_positioned_dual_pool_transient_light_using_actor_surface_candidate(Thing *t, f32 *pos);
+void construct_positioned_dual_pool_transient(Thing *t, f32 *pos);
 void request_authority_actor_controller_vibration_pattern_from_selector_or_resource_candidate(DrawObjFull *o, s32 a);
 s32 gate_actor_health_adjustment_and_refresh_remote_class_candidate(DrawObjFull *o, u16 dmg, s32 a);
 extern u8 D_00470090[];
@@ -244,7 +244,7 @@ void Char_StepDoorHit(DrawObjFull *o) {
         }
         if (animation_event_crosses_frame_candidate_00543460(o, 0, 10.0f, o->unkBA8)) {
             spawn_matrix_index_effect54_52_and_ten_randomized_53_parts_candidate(o->unkABB);
-            construct_positioned_dual_pool_transient_light_using_actor_surface_candidate(
+            construct_positioned_dual_pool_transient(
                 (Thing *)o, (f32 *)(D_00470090 + (u8)o->unkABB * 64 + 0xB50));
             V(o)->knockLatch = 0;
             V(o)->contact[0] = 0xFF;
@@ -415,7 +415,7 @@ void Char_StepSideDrop(DrawObjFull *o) {
             Char_StartMotionRef(o, 0.0f, 20.0f, D_006D6E60 + (CHAR_KIND(o) * 3 + 1) * 8);
             o->unk92 = t->unk92 + 0x8000;
         }
-        request_randomized_actor_sound_variant_for_class_zero_or_one_candidate(o);
+        request_random_actor_sound_variant(o);
         emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
         break;
     case 1:
@@ -451,9 +451,9 @@ void Char_StepSideDrop(DrawObjFull *o) {
     }
 }
 
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
-void request_class_zero_actor_sound_from_identity_bank_candidate(DrawObjFull *o, s32 a);
-void request_room_owner_by_session_mode_candidate(u8 id);
+s32 is_locally_controlled_actor(DrawObjFull *o);
+void request_class0_actor_sound(DrawObjFull *o, s32 a);
+void request_room_owner_by_session_mode(u8 id);
 void set_head_node_height_by_mode(DrawObjFull *o, s32 a);
 
 /* Plays the fall at zero health and the terminal pose, and raises the sound event on the local machine. */
@@ -478,7 +478,7 @@ void Char_StepDeathFall(DrawObjFull *o) {
             o->unk4E4[1] = 0;
             o->unk4E4[2] = 0;
             if (o->type == 0) {
-                request_room_owner_by_session_mode_candidate(o->kind);
+                request_room_owner_by_session_mode(o->kind);
             }
         case 1:
             o->act[2]++;
@@ -528,9 +528,9 @@ void Char_StepDeathFall(DrawObjFull *o) {
             or_primary_animation_track_flags_82(o);
             Char_StartMotion(o, o->act[3] ? 0x1044 : 0x1043, 0.0f, 10.0f);
             activate_actor_animation_track_banks(o);
-            if (is_locally_controlled_actor_candidate(o) == 1) {
+            if (is_locally_controlled_actor(o) == 1) {
                 D_0048BF60.unkA7 = 1;
-                request_class_zero_actor_sound_from_identity_bank_candidate(o, 0);
+                request_class0_actor_sound(o, 0);
             }
             break;
         case 4:

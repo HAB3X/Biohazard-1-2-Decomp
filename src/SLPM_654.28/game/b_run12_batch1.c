@@ -58,7 +58,7 @@ extern GridObjectSlot D_00395720[];
 extern s16 D_00395EAC[];
 extern s16 D_00395EAE[];
 
-void publish_room_grid_object_center_for_masked_slot_adapter_candidate(u8 slot);
+void publish_room_grid_object_center(u8 slot);
 
 /* Script op: moves the grid object with the given id to a cell inside the room and republishes its center. */
 s32 script_op_set_grid_object_pos(u32 *args) {
@@ -85,7 +85,7 @@ s32 script_op_set_grid_object_pos(u32 *args) {
         if (obj->used != 0 && obj->id == id) {
             obj->x = x;
             obj->y = y;
-            publish_room_grid_object_center_for_masked_slot_adapter_candidate(obj->slot);
+            publish_room_grid_object_center(obj->slot);
             break;
         }
     }

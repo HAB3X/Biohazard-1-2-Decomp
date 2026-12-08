@@ -8,8 +8,8 @@
 extern s8 D_0062E230[];
 extern s8 D_0062E240[];
 extern u8 D_0062E65B[];
-int stop_three_stream_channels_in_status_three_candidate();
-int func_001B39B0();
+int stop_three_stream_channels();
+int load_font_and_start_text_list();
 int free_channel_slots_4200_and_flush();
 
 void enter_auto_frontend_mode13(void);
@@ -185,14 +185,14 @@ extern NetPlazaInfo PlazaInfo[];
 s32 cnLbc_CheckInFloorOrder(s32);
 void ui_sound_play_a(s32, s32);
 void ui_sound_play_b(s32, s32);
-void configure_stream_channel_level_ramp_candidate(s32, s32, s32);
+void configure_stream_channel_level_ramp(s32, s32, s32);
 void timeout_counter_reset(void);
 void timeout_counter_tick(void);
 void func_0055FA80(s32, void (*)(NetResult));
 void func_005D33E0(NetResult);
 void func_00549200(s32);
 void create_overlay_draw_item_26(s32);
-void start_ADXT_archive_member_and_unpause_engine_channel_candidate(s32, s32, s32);
+void start_ADXT_archive_member(s32, s32, s32);
 void activate_lobby_avatar_slot(s32, s32, s32);
 void create_avatar_event_debounce_cb(void);
 #define PLAYER_ID(i) (((NetMiniData *)((NetListedView *)w)->rec[i].info)->id)
@@ -206,7 +206,7 @@ void func_005D22C0(NetFrontWork *w) {
     switch (w->unk10) {
     case 0:
         ui_sound_play_b(0, 1);
-        configure_stream_channel_level_ramp_candidate(0, 0, 0x10);
+        configure_stream_channel_level_ramp(0, 0, 0x10);
         w->unk16 = 0x10;
         w->unk10++;
         w->unk49C = 0;
@@ -229,8 +229,8 @@ void func_005D22C0(NetFrontWork *w) {
     case 4:
         func_00549200(w->unk6);
         create_overlay_draw_item_26(w->unk6);
-        start_ADXT_archive_member_and_unpause_engine_channel_candidate(0, D_005DB040[w->unk6].id, 0);
-        configure_stream_channel_level_ramp_candidate(0, 0x7F, 1);
+        start_ADXT_archive_member(0, D_005DB040[w->unk6].id, 0);
+        configure_stream_channel_level_ramp(0, 0x7F, 1);
         floor = cnLbc_CheckInFloorOrder(2) - 1;
         count = &PlazaInfo[floor].unk2;
         for (i = 0; i < *count; i++) {
@@ -628,20 +628,20 @@ void func_005D3450(NetResult res) {
 }
 
 void release_char_selection_assets(void) {
-    stop_three_stream_channels_in_status_three_candidate();
+    stop_three_stream_channels();
     free_channel_slots_4200_and_flush(0x1B);
-    func_001B39B0(7);
+    load_font_and_start_text_list(7);
 }
 
-void publish_combined_render_mode_from_two_lookup_tables(s32 a, s32 b);
-void initialize_render_state_if_flag_clear_candidate(void);
-void tail_alias_texture_palette_residency_list_admission_candidate(s32 n, s32 *handles);
+void publish_combined_render_mode(s32 a, s32 b);
+void initialize_render_state_if_flag_clear(void);
+void admit_texture_palette_residency(s32 n, s32 *handles);
 typedef struct {
     s16 x, y, w, h;
     u32 color;
     s16 u0, v0, u1, v1;
 } Sprite2D;
-s32 emit_textured_sprite_from_signed_halfword_descriptor_candidate(Sprite2D *s);
+s32 emit_textured_sprite_from_desc(Sprite2D *s);
 void flSetRenderState(s32 cmd, u32 arg);
 
 typedef struct { u8 pad0[0xBE]; s16 unkBE; u8 unkC0; } ObRowView;
@@ -901,7 +901,7 @@ void func_005D4060(u8 *w) {
 }
 
 extern u8 *D_003065FC[];
-void load_six_demo_common_textures_and_export_registered_handles_candidate(void *);
+void load_demo_common_textures(void *);
 
 void func_005D4A10(s32 v) {
     u8 *w = D_003065FC[0];
@@ -909,7 +909,7 @@ void func_005D4A10(s32 v) {
     memset(w, 0, 0x218);
     *(s32 *)(w + 0x214) = v;
     if (*(s32 *)(w + 0x214) == 0) {
-        load_six_demo_common_textures_and_export_registered_handles_candidate(w + 0x1D4);
+        load_demo_common_textures(w + 0x1D4);
     }
 }
 
@@ -930,8 +930,8 @@ s32 func_0034B080(u8);
 void func_0034ABF0(s32);
 void func_0034AAE0(void);
 void func_001BA7A0(s32);
-void release_common_ui_keys_one_through_six_then_compact_candidate(void);
-void cancel_profile_fade_and_clear_fullscreen_fade_candidate(void);
+void release_common_ui_keys_1_to_6(void);
+void cancel_profile_fade_clear_fullscreen(void);
 static inline void StartFadeOut(NetBootWork *w) {
     w->step++;
     w->frames = 0;
@@ -966,12 +966,12 @@ s32 func_005D4A70(void) {
         break;
     case 2:
         if (w->unk214 == 0) {
-            release_common_ui_keys_one_through_six_then_compact_candidate();
+            release_common_ui_keys_1_to_6();
         }
         w->step++;
         /* fallthrough */
     case 3:
-        cancel_profile_fade_and_clear_fullscreen_fade_candidate();
+        cancel_profile_fade_clear_fullscreen();
         return 1;
     }
     return 0;
@@ -980,16 +980,16 @@ s32 func_005D4A70(void) {
 /* The same code as func_005415E0, other symbols. */
 void func_005D4BD0(s32 tex, Sprite2D *s) {
     if (tex != 0) {
-        initialize_render_state_if_flag_clear_candidate();
+        initialize_render_state_if_flag_clear();
         flSetRenderState(0xD, 0);
         flSetRenderState(0x5F, 5);
         flSetRenderState(0x60, 0);
         flSetRenderState(0x63, 0);
         flSetRenderState(0x6C, 0);
-        tail_alias_texture_palette_residency_list_admission_candidate(1, &tex);
+        admit_texture_palette_residency(1, &tex);
         flSetRenderState(4, tex);
-        publish_combined_render_mode_from_two_lookup_tables(4, 5);
-        emit_textured_sprite_from_signed_halfword_descriptor_candidate(s);
+        publish_combined_render_mode(4, 5);
+        emit_textured_sprite_from_desc(s);
     }
 }
 
@@ -1285,7 +1285,7 @@ void func_005D29E0(NetResult res) {
     }
 }
 
-void draw_status_sprite_with_current_render_context_candidate(void);
+void draw_status_sprite(void);
 void timeout_counter_reset(void);
 void func_00559DC0();
 void func_0034AAE0(void);
@@ -1300,7 +1300,7 @@ int cnLBS_Read_RoomAllocation();
 void func_005D2B60();
 /* The lobby list screen: asks for the lobbies, waits, then enters the chosen one. */
 void request_dir2_then_join_option(s8 *w) {
-    draw_status_sprite_with_current_render_context_candidate();
+    draw_status_sprite();
     w[0x44A] = 1;
     switch (w[0xF]) {
     case 0:

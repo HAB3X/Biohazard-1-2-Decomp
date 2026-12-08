@@ -103,7 +103,7 @@ void func_00548D70(Thing *t, u8 state) {
 
 void func_00551560(Thing *t);
 void func_00551360(Thing *t);
-s32 get_first_room_owner_with_local_room_fallback_candidate(u16 room);
+s32 get_first_room_owner(u16 room);
 
 /* Counts a thing's wait down while this machine owns its room, then restarts it with a random wait (3 to 5 seconds of
    frames, halved when the game runs at double rate). */
@@ -113,7 +113,7 @@ void func_005510E0(Thing *t) {
     t->unk32 = 0xFF;
     func_00551560(t);
     me = D_0048BF60.unk1D;
-    if (me == get_first_room_owner_with_local_room_fallback_candidate(FIELD(t, u16, 0x1E2)) && t->act[1] == 0) {
+    if (me == get_first_room_owner(FIELD(t, u16, 0x1E2)) && t->act[1] == 0) {
         if (--*(s16 *)t->unk10 < 0) {
             func_00551360(t);
             *(s16 *)t->unk10 = (func_001ADEF0(1) % 0x78 + 0xB4) / D_0023BF7C;
@@ -140,7 +140,7 @@ void func_00557760(DrawObjFull *o) {
     }
 }
 
-s32 func_001AF0A0(void);
+s32 is_session_up(void);
 void func_0058A830(u8 index);
 
 /* While the scene state at 0x3137BA is 0xF, counts down each active actor of kind 0x2CF7 and triggers it at zero. */
@@ -155,7 +155,7 @@ void func_00566DA0(void) {
                 if (a->unk24 > 0) {
                     a->unk24--;
                 }
-                if (func_001AF0A0() != 0 && a->unk24 == 0) {
+                if (is_session_up() != 0 && a->unk24 == 0) {
                     func_0058A830(i);
                 }
             }
@@ -339,7 +339,7 @@ typedef struct {
 } FlagSoundFx;
 
 extern u32 D_0048AD90[];
-void request_scenario_remapped_bank_two_sound_with_optional_position_candidate(f32 *pos, s32 id);
+void request_bank2_sound_remapped(f32 *pos, s32 id);
 void clear_pose_work_active_and_render_flags_then_return_pool_record(void *w);
 
 /* Plays sound 0x36 when triggered (at most every 15 frames) and ends when its event flag bit is set. */
@@ -359,7 +359,7 @@ void func_005540D0(FlagSoundFx *fx) {
     }
     if (fx->wait <= 0 && fx->trigger != 0) {
         fx->trigger = 0;
-        request_scenario_remapped_bank_two_sound_with_optional_position_candidate(fx->pos, 0x36);
+        request_bank2_sound_remapped(fx->pos, 0x36);
         fx->wait = 0xF;
     }
     id = fx->flag;
@@ -514,12 +514,12 @@ s8 func_005870F0(KindView *actor, DrawObjFull *who) {
 }
 
 
-void decrement_actor_c2e_timer_when_global_tick_bit_is_set_candidate(Thing *t);
+void decrement_actor_c2e_timer(Thing *t);
 s32 func_00562710(Thing *t);
 void func_00562600(Thing *t);
 extern void (*D_00717C20[])(Thing *t);
 extern u8 D_00717C58[];
-void enqueue_work_pointer_with_tags2_7_when_54a_bit4_clear_candidate(Thing *t);
+void enqueue_work_pointer_with_tags2_7(Thing *t);
 void func_00577870(Thing *t, u8 *tbl, f32 *v);
 
 /* Starts a thing's action group: flags it, ticks its timer, handles the pending request (running func_00562600 for
@@ -531,7 +531,7 @@ void func_00561940(Thing *t) {
     t->unkBA5 = 1;
     t->unk32 = 0;
     t->unkC36 = 0;
-    decrement_actor_c2e_timer_when_global_tick_bit_is_set_candidate(t);
+    decrement_actor_c2e_timer(t);
     if (FIELD(t, u8, 0x13F) != 0) {
         req = func_00562710(t);
         if (req != 0) {
@@ -547,7 +547,7 @@ void func_00561940(Thing *t) {
         t->unkC94 &= ~0x201;
     }
     D_00717C20[t->act[0]](t);
-    enqueue_work_pointer_with_tags2_7_when_54a_bit4_clear_candidate(t);
+    enqueue_work_pointer_with_tags2_7(t);
     func_00577870(t, D_00717C58, (f32 *)((u8 *)t + 0xCF0));
     conditionally_encode_actor_action_and_flush_changed_record_candidate(t, t->unkC36);
 }
@@ -569,7 +569,7 @@ typedef struct {
 } FallTask;
 
 void func_005B3640(FallTask *t);
-void request_spatial_actor_sound_in_bank_twelve_candidate(Thing *t, s32 id, s32 a);
+void request_spatial_actor_sound_bank12(Thing *t, s32 id, s32 a);
 
 /* Drops a task by 51 a frame (starting the splash effect on its first frame); when it goes below the floor under it,
    moves its owner there for a sound, puts the owner back, and ends. */
@@ -586,7 +586,7 @@ void func_00553FE0(FallTask *t) {
         t->floor = Coll_GetFloorHeight(t->pos, &kind, 0xFF);
         if (t->pos[1] < t->floor) {
             *(Vec3 *)owner->pos = *(Vec3 *)t->pos;
-            request_spatial_actor_sound_in_bank_twelve_candidate(owner, 1, 0);
+            request_spatial_actor_sound_bank12(owner, 1, 0);
             *(Vec3 *)owner->pos = *(Vec3 *)owner->prevPos;
             t->state++;
             t->flags |= 1;

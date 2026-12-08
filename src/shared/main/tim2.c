@@ -38,10 +38,10 @@ typedef struct {
 /* Mipmap levels after the first. */
 // src: MH1 0x001935C0
 s32 plTIM2GetMipmapTextureNum(Tim2File *tim, s32 unused) {
-    if (validate_single_picture_tim2_header_candidate(tim) == 0) {
+    if (validate_single_picture_tim2_header(tim) == 0) {
         return 0;
     }
-    return (u8)(walk_tim2_picture_records_with_header_selected_alignment_candidate(tim, 0)->mipmaps - 1);
+    return (u8)(walk_tim2_picture_records(tim, 0)->mipmaps - 1);
 }
 
 /* Describes each mipmap level's pixels (fmt[0..mipmaps-1]). */
@@ -51,10 +51,10 @@ s32 plTIM2SetContextFromImage(PixFormat *fmt, Tim2File *tim) {
     s32 i;
     s32 w, h;
 
-    if (validate_single_picture_tim2_header_candidate(tim) == 0) {
+    if (validate_single_picture_tim2_header(tim) == 0) {
         return 0;
     }
-    ph = walk_tim2_picture_records_with_header_selected_alignment_candidate(tim, 0);
+    ph = walk_tim2_picture_records(tim, 0);
     if (ph->mipmaps > 7) {
         return 0;
     }
@@ -105,10 +105,10 @@ s32 plTIM2SetContextFromImage(PixFormat *fmt, Tim2File *tim) {
 s32 plTIM2SetPaletteContextFromImage(PixFormat *fmt, Tim2File *tim, s32 unused) {
     Tim2Picture *ph;
 
-    if (validate_single_picture_tim2_header_candidate(tim) == 0) {
+    if (validate_single_picture_tim2_header(tim) == 0) {
         return 0;
     }
-    ph = walk_tim2_picture_records_with_header_selected_alignment_candidate(tim, 0);
+    ph = walk_tim2_picture_records(tim, 0);
     if (ph->mipmaps > 7) {
         return 0;
     }
@@ -151,18 +151,20 @@ s32 plTIM2SetPaletteContextFromImage(PixFormat *fmt, Tim2File *tim, s32 unused) 
     return 1;
 }
 
+/* Returns the address of a TIM2 image's pixels for a mip level. */
 // src: MH1 0x00193B00
 u8 *plTIM2GetPixelAddressFromImage(Tim2File *tim, s32 mip) {
-    return locate_tim2_first_picture_mip_payload_by_aligned_sizes_candidate(tim, 0, mip);
+    return locate_tim2_first_mip_payload(tim, 0, mip);
 }
 
+/* Returns the address of a TIM2 image's palette. */
 // src: MH1-SYM 0x00193B10
 u8 *plTIM2GetPaletteAddressFromImage(Tim2File *tim) {
-    return locate_tim2_first_picture_palette_after_image_payload_candidate(tim, 0);
+    return locate_tim2_first_palette(tim, 0);
 }
 
 /* A TIM2 file with one picture? */
-s32 validate_single_picture_tim2_header_candidate(Tim2File *tim) {
+s32 validate_single_picture_tim2_header(Tim2File *tim) {
     u32 fmt;
 
     if (tim->magic[0] != 'T' || tim->magic[1] != 'I' || tim->magic[2] != 'M' || tim->magic[3] != '2') {
@@ -194,7 +196,7 @@ static u32 InputTim2AlignRegulation(Tim2File *tim, u32 n) {
 /* Picture header `index` of a TIM2 file (built with opt_lifetimes off: p and ph stay apart). */
 #pragma push
 #pragma opt_lifetimes off
-static Tim2Picture *walk_tim2_picture_records_with_header_selected_alignment_candidate(Tim2File *tim, s32 index) {
+static Tim2Picture *walk_tim2_picture_records(Tim2File *tim, s32 index) {
     s32 i;
     Tim2File *f = tim;
     Tim2Picture *ph;
@@ -215,9 +217,9 @@ static Tim2Picture *walk_tim2_picture_records_with_header_selected_alignment_can
 
 #ifdef NON_MATCHING   /* register allocation around the static alignment helper differs */
 /* The image of a mipmap level. */
-u8 *locate_tim2_first_picture_mip_payload_by_aligned_sizes_candidate(Tim2File *tim, s32 index, s32 mip) {
+u8 *locate_tim2_first_mip_payload(Tim2File *tim, s32 index, s32 mip) {
     u32 *sizes[8];
-    u8 *p = (u8 *)walk_tim2_picture_records_with_header_selected_alignment_candidate(tim, 0);
+    u8 *p = (u8 *)walk_tim2_picture_records(tim, 0);
     Tim2Picture *ph = (Tim2Picture *)p;
     s32 n = ph->mipmaps;
     s32 hsize = 0x30;
@@ -247,8 +249,8 @@ u8 *locate_tim2_first_picture_mip_payload_by_aligned_sizes_candidate(Tim2File *t
 #endif
 
 /* The palette, or NULL. */
-u8 *locate_tim2_first_picture_palette_after_image_payload_candidate(Tim2File *tim, s32 index) {
-    u8 *p = (u8 *)walk_tim2_picture_records_with_header_selected_alignment_candidate(tim, 0);
+u8 *locate_tim2_first_palette(Tim2File *tim, s32 index) {
+    u8 *p = (u8 *)walk_tim2_picture_records(tim, 0);
     Tim2Picture *ph = (Tim2Picture *)p;
     s32 hsize = 0x30;
     if (ph->mipmaps > 1) {

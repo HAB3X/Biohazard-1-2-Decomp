@@ -16,6 +16,8 @@ extern u8 D_006D7503[];
 s32 force_category_nine_idle_state_when_room_authority_is_denied(Thing *t);
 u16 func_001ADEF0(s32 n);
 
+/* Picks the actor's next idle state at random from a table, with a random wait, unless its room authority is
+   denied. */
 void func_005A32B0(Thing *t) {
     if (force_category_nine_idle_state_when_room_authority_is_denied(t) == 0) {
         D_0023BE68 = (u16)func_001ADEF0(1) & 0xF;
@@ -31,6 +33,7 @@ void func_005A32B0(Thing *t) {
     }
 }
 
+/* Picks the actor's next action at random from a table, with a random wait, unless its room authority is denied. */
 void func_005A3390(Thing *t) {
     if (force_category_nine_idle_state_when_room_authority_is_denied(t) == 0) {
         D_0023BE68 = (u16)func_001ADEF0(1) & 0xF;
@@ -44,6 +47,8 @@ void func_005A3390(Thing *t) {
     }
 }
 
+/* Picks the actor's next action at random from a second table, with a random wait, unless its room authority is
+   denied. */
 void func_005A3470(Thing *t) {
     if (force_category_nine_idle_state_when_room_authority_is_denied(t) == 0) {
         D_0023BE68 = (u16)func_001ADEF0(1) & 0xF;
@@ -62,9 +67,10 @@ extern u8 D_006D74A0[];
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 void func_005A3160(Thing *t, s32 motion, s32 unused, f32 start, f32 blend);
 void func_005A3200(Thing *t);
-s32 tick_animation_and_report_timer_expiry_for_motion_three_else_tick_result(Thing *t);
+s32 tick_animation_and_report_timer_expiry(Thing *t);
 
-void service_category_nine_idle_motion_and_expiring_wait(Thing *t) {
+/* Plays the idle motion, counts down the actor's wait and moves it on when the wait ends. */
+void service_category_nine_idle_motion(Thing *t) {
     s16 n;
 
     switch (t->act[2]) {
@@ -87,7 +93,8 @@ void service_category_nine_idle_motion_and_expiring_wait(Thing *t) {
     tick_actor_animation_tracks_candidate(t, 1.0f);
 }
 
-void service_category_nine_ce7_selected_motion_sequence_until_ff_terminator(Thing *t) {
+/* Plays a chain of motions from a table row, one after the other, then moves the actor on. */
+void service_category_nine_ce7_selected(Thing *t) {
     s32 m;
     u8 *row;
 
@@ -99,7 +106,7 @@ void service_category_nine_ce7_selected_motion_sequence_until_ff_terminator(Thin
         t->act[2] = 1;
         break;
     default:
-        if (tick_animation_and_report_timer_expiry_for_motion_three_else_tick_result(t)) {
+        if (tick_animation_and_report_timer_expiry(t)) {
             row = D_006D74A0 + FIELD(t, u8, 0xCE7) * 4;
             m = row[t->act[2]];
             t->act[2]++;
@@ -115,6 +122,7 @@ void service_category_nine_ce7_selected_motion_sequence_until_ff_terminator(Thin
 
 void func_005524F0(Thing *t, f32 *m, f32 *pos, s16 *rot, s32 a, s32 b);
 
+/* Starts motion 5, then at frame 70 spawns an effect from the actor's model and moves on when the animation ends. */
 void func_005A27C0(Thing *t) {
     switch (t->act[2]) {
     case 0xFF:
@@ -125,7 +133,7 @@ void func_005A27C0(Thing *t) {
         func_005A3160(t, 5, 0, 0.0f, 10.0f);
         return;
     case 1:
-        if (!(FIELD(t, f32, 0x1E4) < 70.0f)) {
+        if (!(t->layers[0].unk0 < 70.0f)) {
             t->act[2]++;
             func_005524F0(t, (f32 *)((u8 *)t + 0x50), (f32 *)(*(u8 **)((u8 *)t->model + 0x830) + 0x30), (s16 *)((u8 *)t + 0x90), 10, 0);
         }
@@ -147,6 +155,7 @@ s8 gate_related_actor_admission_by_room_owner_authority_candidate(Thing *t, void
 void func_005A3470(Thing *t);
 s32 periodically_recompute_target_heading_and_return_limited_turn_step_candidate(Thing *t, void *pos, s32 a, u16 view, s8 frames);
 
+/* Turns the actor toward its target while its chase animation plays, and moves it on when the target is close. */
 void func_005A2900(Thing *t) {
     s32 r;
 
@@ -189,7 +198,8 @@ void rotate_variant_e_followup_state_using_category_cycle_candidate(Thing *t);
 s16 func_00603480(void);
 s16 sample_factor_scaled_actor_timer_from_eight_value_row_candidate(u8 row);
 
-void variant_e_motion7_frame20_pause_candidate(Thing *t) {
+/* Starts motion 7 and, at frame 20, moves the actor to action 1, substate 8. */
+void variant_e_motion7_frame20_pause(Thing *t) {
     t->unkC82 = 1;
     switch (t->act[2]) {
     case 0:
@@ -199,7 +209,7 @@ void variant_e_motion7_frame20_pause_candidate(Thing *t) {
         break;
     case 1:
         tick_actor_animation_tracks_candidate(t, 1.0f);
-        if (!(FIELD(t, f32, 0x1E4) < 20.0f)) {
+        if (!(t->layers[0].unk0 < 20.0f)) {
             t->unkC82 = 0;
             set_variant_e_action_and_initialize_transition_candidate(t, 1, 8);
         }
@@ -207,7 +217,7 @@ void variant_e_motion7_frame20_pause_candidate(Thing *t) {
     }
 }
 
-void variant_e_motion1_boundary_or_contact_wait_candidate(Thing *t) {
+void variant_e_motion1_boundary(Thing *t) {
     s16 n;
 
     switch (t->act[2]) {
@@ -217,7 +227,7 @@ void variant_e_motion1_boundary_or_contact_wait_candidate(Thing *t) {
         activate_actor_animation_track_banks(t);
         break;
     case 1:
-        if (FIELD(t, s16, 0x12) != 0) {
+        if (t->unk12 != 0) {
             choose_variant_e_state7_or_rotate_followup_candidate(t);
             break;
         }
@@ -231,7 +241,7 @@ void variant_e_motion1_boundary_or_contact_wait_candidate(Thing *t) {
         }
         break;
     case 2:
-        if (FIELD(t, s16, 0x12) != 0) {
+        if (t->unk12 != 0) {
             choose_variant_e_state7_or_rotate_followup_candidate(t);
         } else {
             n = FIELD(t, s16, 0xC) - 1;
@@ -249,7 +259,7 @@ void variant_e_motion1_boundary_or_contact_wait_candidate(Thing *t) {
     }
 }
 
-void variant_e_motion2_boundary_or_contact_wait_candidate(Thing *t) {
+void variant_e_motion2_boundary(Thing *t) {
     s16 n;
 
     switch (t->act[2]) {
@@ -259,7 +269,7 @@ void variant_e_motion2_boundary_or_contact_wait_candidate(Thing *t) {
         activate_actor_animation_track_banks(t);
         break;
     case 1:
-        if (FIELD(t, s16, 0x12) != 0) {
+        if (t->unk12 != 0) {
             choose_variant_e_state7_or_rotate_followup_candidate(t);
             break;
         }
@@ -273,7 +283,7 @@ void variant_e_motion2_boundary_or_contact_wait_candidate(Thing *t) {
         }
         break;
     case 2:
-        if (FIELD(t, s16, 0x12) != 0) {
+        if (t->unk12 != 0) {
             choose_variant_e_state7_or_rotate_followup_candidate(t);
         } else {
             n = FIELD(t, s16, 0xC) - 1;
@@ -291,7 +301,7 @@ void variant_e_motion2_boundary_or_contact_wait_candidate(Thing *t) {
     }
 }
 
-void variant_e_idle_motion0_with_counted_boundaries_candidate(Thing *t) {
+void variant_e_idle_motion0(Thing *t) {
     s16 n;
 
     switch (t->act[2]) {
@@ -302,7 +312,7 @@ void variant_e_idle_motion0_with_counted_boundaries_candidate(Thing *t) {
         activate_actor_animation_track_banks(t);
         break;
     case 1:
-        if (FIELD(t, s16, 0x12) != 0) {
+        if (t->unk12 != 0) {
             choose_variant_e_state7_or_rotate_followup_candidate(t);
             break;
         }
@@ -320,7 +330,7 @@ void variant_e_idle_motion0_with_counted_boundaries_candidate(Thing *t) {
         }
         break;
     case 2:
-        if (FIELD(t, s16, 0x12) != 0) {
+        if (t->unk12 != 0) {
             choose_variant_e_state7_or_rotate_followup_candidate(t);
         } else {
             n = FIELD(t, s16, 0xC) - 1;
@@ -338,7 +348,7 @@ void variant_e_idle_motion0_with_counted_boundaries_candidate(Thing *t) {
     }
 }
 
-void variant_e_motion6_with_counted_boundaries_candidate(Thing *t) {
+void variant_e_motion6(Thing *t) {
     s16 n;
 
     switch (t->act[2]) {
@@ -349,7 +359,7 @@ void variant_e_motion6_with_counted_boundaries_candidate(Thing *t) {
         activate_actor_animation_track_banks(t);
         break;
     case 1:
-        if (FIELD(t, s16, 0x12) != 0) {
+        if (t->unk12 != 0) {
             choose_variant_e_state7_or_rotate_followup_candidate(t);
             break;
         }
@@ -367,7 +377,7 @@ void variant_e_motion6_with_counted_boundaries_candidate(Thing *t) {
         }
         break;
     case 2:
-        if (FIELD(t, s16, 0x12) != 0) {
+        if (t->unk12 != 0) {
             choose_variant_e_state7_or_rotate_followup_candidate(t);
         } else {
             n = FIELD(t, s16, 0xC) - 1;
@@ -390,7 +400,8 @@ extern u8 D_0071A05A[];
 void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
 void set_variant_f_action_state_and_initialize_counters_candidate(Thing *t, s32 act, s32 step);
 
-void variant_f_hidden_wait_until_related_distance_below200_candidate(Thing *t) {
+/* Keeps the actor hidden until its target is close, then sends it to action 5, substate 7. */
+void variant_f_hidden_wait(Thing *t) {
     t->unk54A |= 1;
     t->unkBA5 = 1;
     switch (t->act[2]) {
@@ -415,10 +426,10 @@ void refresh_actor_control_and_snapshot_current_substate_candidate(Thing *t);
 void request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(Thing *t, s32 motion, f32 start);
 void transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(Thing *t, s32 a, s32 b);
 
-void tick_actor_61c3e0_primary_four_motion2c_timed_registry_wait_candidate(Thing *t) {
+void tick_actor_61c3e0_primary_four_motion2c(Thing *t) {
     s16 n;
 
-    FIELD(t, u8, 0x32) = 0xFF;
+    t->unk32 = 0xFF;
     t->unkC94 |= 0x201;
     t->unk54A |= 4;
     switch (t->act[2]) {
@@ -455,10 +466,10 @@ void tick_actor_61c3e0_primary_four_motion2c_timed_registry_wait_candidate(Thing
     }
 }
 
-void tick_actor_61c3e0_primary_four_motion30_timed_registry_ff_wait_candidate(Thing *t) {
+void tick_actor_61c3e0_primary_four_motion30(Thing *t) {
     s16 n;
 
-    FIELD(t, u8, 0x32) = 0xFF;
+    t->unk32 = 0xFF;
     t->unkC94 |= 0x201;
     t->unk54A |= 4;
     switch (t->act[2]) {

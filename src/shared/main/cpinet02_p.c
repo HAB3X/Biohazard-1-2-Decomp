@@ -8,6 +8,7 @@ int Ave_DnsGetTicket();
 
 int Ave_DnsReleaseTicket();
 
+/* Asks the network library for a DNS ticket; any failure is returned as -1. */
 // src: MH1 0x00235AD0
 s16 CpInetDnsGetTicket(void) {
     s16 r = Ave_DnsGetTicket();
@@ -21,6 +22,7 @@ s16 CpInetDnsGetTicket(void) {
     return r;
 }
 
+/* Gives a DNS ticket back to the network library; any failure is returned as -1. */
 // src: MH1 (mh1-xbox cpinet02.c)
 s16 CpInetDnsReleaseTicket(void) {
     s16 r = Ave_DnsReleaseTicket();

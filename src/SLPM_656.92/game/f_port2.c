@@ -34,13 +34,13 @@ extern u8 D_00755090[];
 extern u8 D_00755098[];
 extern u8 D_00755088[];
 u8 *find_four_entry_scene_record_by_first_byte_candidate(u8 id);
-void decode_ff_xor_message_string_to_destination_candidate(u8 *src, u8 *dst);
+void decode_ff_xor_message_string(u8 *src, u8 *dst);
 s32 func_006BCF00(void);
 void func_006BC7B0(u8 *a, u8 *b, u8 *c);
 void func_006BC750(void *p);
 s32 func_1B6350(u8 *s);
-void create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(s32 a, s32 x, s32 y, s32 color, s32 size, u8 *text);
-char *get_alternate_character_name_with_ninety_entry_check_candidate(s32 a);
+void create_text_message_unless_suppressed(s32 a, s32 x, s32 y, s32 color, s32 size, u8 *text);
+char *get_alternate_character_name(s32 a);
 extern u8 D_00476DD0[];
 /* Builds the two item notice lines (a line naming the player and a line naming the item) and queues them as on-screen messages. */
 void func_006ACE70(s32 itemId, u8 slot, u8 isGuest) {
@@ -66,10 +66,10 @@ void func_006ACE70(s32 itemId, u8 slot, u8 isGuest) {
         return;
     }
     if (strlen((char *)D_00720890) != 0) {
-        deactivate_all_queued_messages_matching_text_candidate(D_00720890);
+        deactivate_queued_messages_by_text(D_00720890);
     }
     if (strlen((char *)D_00720910) != 0) {
-        deactivate_all_queued_messages_matching_text_candidate(D_00720910);
+        deactivate_queued_messages_by_text(D_00720910);
     }
     D_00720890[0] = 0;
     D_00720910[0] = 0;
@@ -122,14 +122,14 @@ void func_006ACE70(s32 itemId, u8 slot, u8 isGuest) {
         }
         srcText = D_24B230 + (first << 6) + 0x204;
     }
-    decode_ff_xor_message_string_to_destination_candidate(srcText, itemName);
+    decode_ff_xor_message_string(srcText, itemName);
     slotOff = slot * 0x1100;
     if (*(u16 *)((u8 *)D_47C8F8 + slotOff) == 0) {
         strcpy((char *)playerName, (char *)func_1C17D0(*((u8 *)D_47C8E0 + slotOff)));
     } else {
         charId = func_006AAFC0(*(u16 *)((u8 *)D_47C8F8 + slotOff) - 1);
         if (charId >= 0) {
-            strcpy((char *)playerName, get_alternate_character_name_with_ninety_entry_check_candidate(charId));
+            strcpy((char *)playerName, get_alternate_character_name(charId));
         } else {
             playerName[0] = 0;
         }
@@ -137,16 +137,16 @@ void func_006ACE70(s32 itemId, u8 slot, u8 isGuest) {
     if (isGuest == 0) {
         screenMode = func_006BCF00();
         if ((u32)(screenMode - 5) > 1) {
-            strcpy((char *)labelBuf, (char *)get_inventory_action_help_text_unchecked_candidate(0x19));
+            strcpy((char *)labelBuf, (char *)get_inventory_action_help_text_unchecked(0x19));
             func_006BC7B0(labelBuf, fitBuf, D_00755098);
             sprintf((char *)D_00720890, (char *)D_00755090, labelBuf, playerName, fitBuf);
-            strcpy((char *)labelBuf, (char *)get_inventory_action_help_text_unchecked_candidate(0x17));
+            strcpy((char *)labelBuf, (char *)get_inventory_action_help_text_unchecked(0x17));
             func_006BC7B0(labelBuf, fitBuf, D_00755088);
             sprintf((char *)D_00720910, (char *)D_00755090, labelBuf, itemName, fitBuf);
             textWidth = func_1B6350(D_00720910);
             charId = textWidth - 8; textX = (0x280 - charId * 5 * 2) / 2;
-            create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(6, textX, 0x17C, 0x5A, 0x14, D_00720890);
-            create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(6, textX, 0x192, 0x5A, 0x14, D_00720910);
+            create_text_message_unless_suppressed(6, textX, 0x17C, 0x5A, 0x14, D_00720890);
+            create_text_message_unless_suppressed(6, textX, 0x192, 0x5A, 0x14, D_00720910);
         }
         func_006BC750(D_00476DD0 + slotOff);
     } else {
@@ -154,15 +154,15 @@ void func_006ACE70(s32 itemId, u8 slot, u8 isGuest) {
         if (screenMode == 5 || screenMode == 6) {
             return;
         }
-        strcpy((char *)labelBuf, (char *)get_inventory_action_help_text_unchecked_candidate(0x1A));
+        strcpy((char *)labelBuf, (char *)get_inventory_action_help_text_unchecked(0x1A));
         func_006BC7B0(labelBuf, fitBuf, D_00755098);
         sprintf((char *)D_00720890, (char *)D_00755090, labelBuf, playerName, fitBuf);
-        strcpy((char *)labelBuf, (char *)get_inventory_action_help_text_unchecked_candidate(0x18));
+        strcpy((char *)labelBuf, (char *)get_inventory_action_help_text_unchecked(0x18));
         func_006BC7B0(labelBuf, fitBuf, D_00755088);
         sprintf((char *)D_00720910, (char *)D_00755090, labelBuf, itemName, fitBuf);
         textWidth = func_1B6350(D_00720910);
         charId = textWidth - 8; textX = (0x280 - charId * 5 * 2) / 2;
-        create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(6, textX, 0x17C, 0x5A, 0x14, D_00720890);
-        create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(6, textX, 0x192, 0x5A, 0x14, D_00720910);
+        create_text_message_unless_suppressed(6, textX, 0x17C, 0x5A, 0x14, D_00720890);
+        create_text_message_unless_suppressed(6, textX, 0x192, 0x5A, 0x14, D_00720910);
     }
 }

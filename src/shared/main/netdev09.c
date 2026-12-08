@@ -25,6 +25,7 @@ void bind_rpc_blocking(SifRpcClient *client, int id) {
     }
 }
 
+/* Starts the network library. */
 int rpc_initialize(void) {
     CpInetInitialize();
     return 0;

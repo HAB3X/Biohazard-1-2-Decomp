@@ -13,11 +13,13 @@ void mcsls_set_status(int st);
 void mcsls_send_command_ping(int id);
 void *memset(void *, int, u32);
 
+/* Moves the online session to status 1. */
 // src: MH1 0x00230C10
 void mcsls_r0_init(void) {
     mcsls_set_status(1);
 }
 
+/* Sends the attendance sync command every 30 frames until all players have joined. */
 // src: MH1 0x00230C20
 void mcsls_r0_wait_attend(void) {
     switch (mcsls_w.x07) {
@@ -38,8 +40,7 @@ void mcsls_r0_wait_attend(void) {
 /* Eight rounds of pings with every player, then each player's best, worst and average round trip (ours: over the
    others). */
 // src: mh1-xbox mcsls_r0_pingpong
-/* likely: mcsls_r0_pingpong (high; mh1-xbox's near-match) */
-void func_001C8D60(void) {
+void mcsls_r0_pingpong(void) {
     int i;
     int j;
     int ok;

@@ -36,7 +36,7 @@ extern void *D_0071E3D0[];
 extern u8 D_0071A075[];
 extern u32 D_0048FFF4[];
 void or_primary_animation_track_flags_82(Thing *t);
-void request_spatial_actor_sound_in_bank_twelve_candidate(Thing *t, s32 a, s32 b);
+void request_spatial_actor_sound_bank12(Thing *t, s32 a, s32 b);
 s8 func_005D9EA0(Thing *t, f32 limit);
 void PlayerFlag_Put(s32 id, s32 a, s32 b);
 void EvFlag_PutAsOurs(s32 id, s32 on);
@@ -166,7 +166,7 @@ void Thing_RunDash(Thing *t) {
         ((ActionView *)t)->syncFlags &= 0xFE;
         attach_contact_descriptor_from_three_banks_to_owner_packet(t, 0x33, 1);
         attach_contact_descriptor_from_three_banks_to_owner_packet(t, 0x34, 1);
-        request_spatial_actor_sound_in_bank_twelve_candidate(t, 0x33, 0);
+        request_spatial_actor_sound_bank12(t, 0x33, 0);
         return;
     case 1:
         if (func_005D9EA0(t, 450.0f) != 0 || !(t->pos[2] <= 4000.0f)) {
@@ -174,7 +174,7 @@ void Thing_RunDash(Thing *t) {
             PlayerFlag_Put(0x2C, 1, 0);
             func_005D9860(t, 1, 0xD);
         }
-        anim = FIELD(t, u8, 0xBB9);
+        anim = t->unkBA1;
         tick_actor_animation_tracks_candidate(t, D_006F4DC4[anim * 3]);
         return;
     }

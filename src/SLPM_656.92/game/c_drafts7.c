@@ -166,13 +166,14 @@ void func_0059BF30(Touch *z) {
 
 /* REG-ONLY, 5 words, 6 attempts: the original reads the room number into a1 (the callees may take a hidden argument). */
 /* Runs the room-specific setup: room 0xF routes the actor event record, rooms 0x1B, 0x1D and 0x1E run the second helper. */
-void route_matching_actor_event_record_to_request_completion_candidate_005906B0(void);
+void route_matching_actor_event_record(void);
 void func_00590760(void);
 
+/* Runs a step for the current scenario: one for scenario 0xF and another for scenarios 0x1B, 0x1D and 0x1E. */
 void func_00590640(void) {
     switch (D_00306590.unk1A) {
     case 0xF:
-        route_matching_actor_event_record_to_request_completion_candidate_005906B0();
+        route_matching_actor_event_record();
         break;
     case 0x1B:
     case 0x1D:
@@ -200,7 +201,7 @@ typedef struct {
 
 /* REG-ONLY, 21 words, 5 attempts: the second block rematerialises the 0xFF constant; next: separate u8 locals for the fills. */
 /* Copies the packet's serial into the owner (or its pair) and clears its four contact ids, then does the same for the other of the pair. */
-void restore_packet_response_serial_and_clear_primary_related_contact_identity_pairs_candidate(PacketView *p) {
+void restore_packet_response_serial(PacketView *p) {
     PairView *a = p->owner;
     PairView *b = NULL;
 
@@ -223,7 +224,7 @@ void restore_packet_response_serial_and_clear_primary_related_contact_identity_p
 }
 
 extern u16 D_003967D6[];
-void configure_resource_instance_use_vectors_and_flags_candidate(s32 i);
+void configure_resource_instance_use_vectors(s32 i);
 
 /* REG-ONLY, 6 words, 6 attempts: the original keeps the masked index in a3; next: a u8 copy of the index. */
 /* Uses one of the item in slot i: 0 when the slot is empty, 2 while some is left (or the start byte has bit 0), 1 when it is used up. */
@@ -234,11 +235,11 @@ s32 func_00588440(s32 i) {
         return 0;
     }
     if (D_0048BF60.unkC6 & 1) {
-        configure_resource_instance_use_vectors_and_flags_candidate(i);
+        configure_resource_instance_use_vectors(i);
         return 2;
     }
     e->unk24--;
-    configure_resource_instance_use_vectors_and_flags_candidate(i);
+    configure_resource_instance_use_vectors(i);
     if (e->unk24 > 0) {
         return 2;
     }

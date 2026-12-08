@@ -38,9 +38,9 @@ typedef struct {
     s16 v1;
     u8 unk_0x14[0xC];
 } BSSPRITE;
-void publish_combined_render_mode_from_two_lookup_tables(s32 a, s32 b);
+void publish_combined_render_mode(s32 a, s32 b);
 void func_00195970(s32 state, s32 value);
-void tail_alias_texture_palette_residency_list_admission_candidate(s32 stage, s32 *tex);
+void admit_texture_palette_residency(s32 stage, s32 *tex);
 #ifdef VERSION_F2
 #define func_00574550 func_00575600     /* File 2's sprite call keeps its own address name */
 #endif
@@ -53,10 +53,10 @@ void Prim_DrawSprite(s32 color, s32 tex, s32 x, s32 y, s32 w, s32 h, s32 u, s32 
     BSSPRITE s;
 
 
-    publish_combined_render_mode_from_two_lookup_tables(4, 5);
+    publish_combined_render_mode(4, 5);
     func_00195970(0x63, 0x10000);
     func_00195970(0x6C, 0);
-    tail_alias_texture_palette_residency_list_admission_candidate(1, &tex);
+    admit_texture_palette_residency(1, &tex);
     func_00195970(4, tex);
     s.color = color;
     s.x = x;
@@ -74,10 +74,10 @@ void Prim_DrawSprite(s32 color, s32 tex, s32 x, s32 y, s32 w, s32 h, s32 u, s32 
     BSSPRITE s;
 
 
-    publish_combined_render_mode_from_two_lookup_tables(4, 5);
+    publish_combined_render_mode(4, 5);
     func_00195970(0x63, 0x10000);
     func_00195970(0x6C, 0);
-    tail_alias_texture_palette_residency_list_admission_candidate(1, &tex);
+    admit_texture_palette_residency(1, &tex);
     func_00195970(4, tex);
     s.color = color;
     s.x = x;

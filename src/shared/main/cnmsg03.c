@@ -31,7 +31,7 @@ int CngNet_MSGBOB_ReadU16();
 int CCnNetMsg_CnReadU8(void *);
 f32 func_001CC130(void);
 void func_001C9D60(void);
-void func_001C9B90(void);
+void mcsls_send(void);
 void mcsls_set_error(int a, int b, int c);
 int CpInetTcpGetStatus();
 extern void (*D_002186A0[])(void);
@@ -48,23 +48,27 @@ extern f32 D_00239C8C;
 void *memset(void *, int, u32);
 void tmplCCnNetMsg_CnClear(CNMSG *m, void *buf, int size);
 int CnInetMcsInitialize(int sock);
-void func_001C8850(int sock, s8 me, u8 num);
+void mcsls_session_init(int sock, s8 me, u8 num);
 
+/* Reads a 16-bit value from a byte-swapped message. */
 // src: MH1 0x00230710
 int CCnNetMsgBob_CnReadU16(void *a) {
     return CngNet_MSGBOB_ReadU16(a);
 }
 
+/* Reads one byte from a byte-swapped message. */
 // src: MH1 0x00230720
 int CCnNetMsgBob_CnReadU8(void *a) {
     return CCnNetMsg_CnReadU8(a);
 }
 
+/* Returns the session's execute state. */
 // src: MH1 0x00230730
 int mcsls_get_execute_state(void) {
     return mcsls_w.x151;
 }
 
+/* Clears the byte that holds the pending network service request. */
 void clear_network_service_request_byte(void) {
     D_00318320[0] = 0;
 }
@@ -72,8 +76,7 @@ void clear_network_service_request_byte(void) {
 /* One frame of the session: the clock, receiving, the current state's step, sending, ageing the byte counters
    each second and watching for a stalled session or a shrinking send window. -1 once the session has ended. */
 // src: mh1-xbox mcsls_move
-/* likely: mcsls_move (high; mh1-xbox's mcsls_move with constants for its tuning variables) */
-int func_001C8A60(void) {
+int mcsls_run_frame(void) {
     s32 st[2];
     f32 now;
     f32 dt;
@@ -88,7 +91,7 @@ int func_001C8A60(void) {
     mcsls_w.f10 = (f32)(mcsls_w.f10 + mcsls_w.dt);
     func_001C9D60();
     D_002186A0[mcsls_w.state]();
-    func_001C9B90();
+    mcsls_send();
     t = mcsls_w.t_sec + mcsls_w.dt;
     mcsls_w.t_sec = t;
     if (!(t <= 1.0f)) {
@@ -133,8 +136,7 @@ int func_001C8A60(void) {
 /* Sets up the mcs session over sock for num players (we are me): the state cleared, every player alive, the byte
    queues and the clocks. */
 // src: mh1-xbox mcsls_init
-/* likely: mcsls_init (high; mh1-xbox's with our buffers) */
-void func_001C8850(int sock, s8 me, u8 num) {
+void mcsls_session_init(int sock, s8 me, u8 num) {
     int i;
     int j;
     f32 t;

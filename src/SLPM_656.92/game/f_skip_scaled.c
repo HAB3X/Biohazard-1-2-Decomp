@@ -4,7 +4,7 @@
 void construct_type17_effect_for_each_fixed_actor_candidate(void);
 
 /* Script command that sets four values given in thousandths and rebuilds the fixed actors' effect. */
-s32 script_op_set_four_thousandth_scaled_parameters(u32 *args) {
+s32 script_op_set_scaled_parameters(u32 *args) {
     switch (args[0]) {
     case 1:
         *(u16 *)0x49010A |= 1;

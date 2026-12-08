@@ -92,7 +92,8 @@ void func_00696AA0(Thing *t) {
     }
 }
 
-void initialize_actor_6d6de0_command_fields_candidate(Thing *t) {
+/* Flags the actor's slot record, clears its counters and command bytes, puts it in action 0 and shows it. */
+void initialize_actor_6d6de0_command_fields(Thing *t) {
     CmdView *v = (CmdView *)t;
     CmdRec *r = &D_003614F0[v->slot];
 

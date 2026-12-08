@@ -135,7 +135,7 @@ void attach_contact_descriptor_from_three_banks_to_owner_packet(Thing *t, s32 id
 void func_00548520(void *owner, void *fx, s32 a, s32 b, s32 c);
 void func_005524F0(Thing *t, f32 *m, f32 *pos, s16 *rot, s32 a, s32 b);
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
-void request_spatial_actor_sound_in_bank_twelve_candidate(void *owner, s32 a, s32 b);
+void request_spatial_actor_sound_bank12(void *owner, s32 a, s32 b);
 void add_rotated_local_velocity_to_pose_work_xyz(Obj250L *t);
 void clear_pose_work_active_and_render_flags_then_return_pool_record(void *w);
 
@@ -355,7 +355,7 @@ void launch_pose_arc_toward_selected_actor_then_emit_four_landing_children(PoseF
         if (e->pos[1] <= e->floor) {
             e->state++;
             e->pos[1] = e->floor;
-            request_spatial_actor_sound_in_bank_twelve_candidate(e->owner, 7, 0);
+            request_spatial_actor_sound_bank12(e->owner, 7, 0);
             for (i = 0; i < 4; i++) {
                 func_005524F0(e->target, e->mtx, e->pos, e->rot, 3, (u8)i);
             }

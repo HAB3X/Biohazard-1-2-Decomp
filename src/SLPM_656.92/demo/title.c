@@ -13,8 +13,8 @@ typedef struct {
 
 f32 func_00191B60(f32 x);   /* sin */
 extern f32 D_002491B4;      /* a turn of 0x10000 in radians */
-void request_bank_twelve_sound_by_event_candidate(s32 snd);
-s32 return_disabled_resident_feature_query_zero_candidate(s32 key);
+void request_bank_twelve_sound_by_event(s32 snd);
+s32 disabled_feature_query_zero(s32 key);
 void func_0034E220(void);
 void clr_eft_work(void);
 void func_00551840(ScreenWork *w);
@@ -24,7 +24,7 @@ void func_0055BC70(ScreenWork *w);
 
 /* As func_00541240. */
 void func_0054FAD0(void) {
-    if (return_disabled_resident_feature_query_zero_candidate(0xE) == 0) {
+    if (disabled_feature_query_zero(0xE) == 0) {
         func_0034E220();
     }
 }
@@ -247,7 +247,7 @@ s32 func_0055D3C0(u16 pad, s32 cur, s32 n, s32 step) {
         cur += step;
     }
     if (cur != old) {
-        request_bank_twelve_sound_by_event_candidate(2);
+        request_bank_twelve_sound_by_event(2);
     }
     return cur;
 }
@@ -263,7 +263,7 @@ s32 func_0055D4B0(u16 pad, s32 cur, s32 n, s32 step) {
         cur += step;
     }
     if (cur != old) {
-        request_bank_twelve_sound_by_event_candidate(2);
+        request_bank_twelve_sound_by_event(2);
     }
     return cur;
 }

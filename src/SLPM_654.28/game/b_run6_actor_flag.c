@@ -11,7 +11,8 @@ u8 *Char_Get(s32 kind, s32 id);
 s32 get_actor_primary_or_fallback_related_identity_byte(void *t);
 void EvFlag_PutAsOurs(s32 id, s32 on);
 
-s32 script_op_set_flag_on_actor_pair_match_candidate(s32 *args) {
+/* Script command: sets an event flag when a character matching the two given bytes is found; returns 0. */
+s32 script_op_set_flag_on_actor_pair_match(s32 *args) {
     s32 flag;
     u8 a;
     u8 b;

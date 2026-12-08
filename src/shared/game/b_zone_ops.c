@@ -3,6 +3,7 @@
 #include "common.h"
 #include "zonerec.h"
 
+/* Script command: sets a halfword on every kind 1 zone record with the given id; returns 0. */
 s32 script_op_set_type_one_halfword86(s32 *args) {
     ZoneRec *a;
     s32 id = args[0];
@@ -19,6 +20,7 @@ s32 script_op_set_type_one_halfword86(s32 *args) {
     return 0;
 }
 
+/* Script command: sets a word on every kind 4 zone record with the given second id; returns 0. */
 s32 script_op_set_type_four_word68(s32 *args) {
     s32 id = args[0];
     s32 v = args[1];
@@ -32,6 +34,7 @@ s32 script_op_set_type_four_word68(s32 *args) {
     return 0;
 }
 
+/* Script command: disables every kind 1 zone record with the given id; returns 0. */
 s32 func_0065CDF0(s32 *args) {
     ZoneRec *a;
     s32 id = args[0];
@@ -52,6 +55,7 @@ s32 func_0065CDF0(s32 *args) {
     return 0;
 }
 
+/* Script command: enables every kind 1 zone record with the given id; returns 0. */
 s32 func_0065CD90(s32 *args) {
     ZoneRec *a;
     s32 id = args[0];
@@ -72,7 +76,8 @@ s32 func_0065CD90(s32 *args) {
     return 0;
 }
 
-s32 script_op_enable_records_matching_two_words(s32 *args) {
+/* Script command: enables every zone record with the given id and second id; returns 0. */
+s32 script_op_enable_records_matching_words(s32 *args) {
     ZoneRec *a;
     s32 id = args[0];
     s32 id2 = args[1];

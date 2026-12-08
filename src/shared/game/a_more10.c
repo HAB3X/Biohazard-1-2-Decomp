@@ -11,7 +11,7 @@ extern struct {
     u8 used;
     u8 unk1[0x197];
 } D_003AEF84[];
-s32 set_callback_cancel_phase_when_selected_player_control_gate_matches_candidate(u8 *j, u8 v, s32 mode);
+s32 set_callback_cancel_phase(u8 *j, u8 v, s32 mode);
 void publish_selected_notification_ID_duration_and_active_record_candidate(u8 n, u16 v);
 void initialize_confirmation_selection_and_register_draw_callback_candidate(u8 *j, s8 side);
 s8 tick_confirmation_input_and_route_parent_task_phase_candidate(u8 *j, s8 yes, s8 no);
@@ -20,10 +20,11 @@ void EvFlag_PutAsOurs(s32 id, s32 on);
 void PlayerFlag_Put(s32 id, s32 on, u8 player);
 void Job_Clear(void *j);
 
-void tick_optional_notification_prompt_flag64_and_clear_flag60_candidate(u8 *j) {
+/* Shows a confirmation prompt for the job, then sets an event flag on yes and frees the job. */
+void tick_optional_notification_prompt_flag64(u8 *j) {
     s32 id;
 
-    set_callback_cancel_phase_when_selected_player_control_gate_matches_candidate(j, 3, 1);
+    set_callback_cancel_phase(j, 3, 1);
     switch ((s8)j[4]) {
     case 0:
         id = *(s32 *)(j + 0x68);
@@ -54,15 +55,16 @@ void tick_optional_notification_prompt_flag64_and_clear_flag60_candidate(u8 *j) 
 extern u8 D_0048BF7D[];
 extern u8 D_0048C019[];
 extern DrawObjFull D_00476DD0[];
-s32 test_selected_player_BA0_mask20000_or_control_gate_candidate(void);
+s32 test_selected_player_BA0_mask20000(void);
 void publish_actor_pending_interaction_code_candidate(void *o, u8 code);
 void request_or_release_timed_claim_slot_using_local_session_owner(s32 slot, s32 a, s32 b);
-s32 classify_timed_claim_slot_against_local_owner_and_sequence(s32 slot);
+s32 classify_timed_claim_slot_against_local(s32 slot);
 
-void tick_record_selected_transition_channel_and_completion_flag64_candidate(u8 *j) {
+/* Asks for a timed claim, waits for it to resolve and sets a flag if it was granted, then frees the job. */
+void tick_record_selected_transition_channel(u8 *j) {
     DrawObjFull *p = &D_00476DD0[D_0048BF7D[0]];
 
-    if (test_selected_player_BA0_mask20000_or_control_gate_candidate()) {
+    if (test_selected_player_BA0_mask20000()) {
         j[4] = 2;
     } else {
         D_0048C019[0] = 3;
@@ -72,12 +74,12 @@ void tick_record_selected_transition_channel_and_completion_flag64_candidate(u8 
     case 0:
         j[4] = 1;
         publish_actor_pending_interaction_code_candidate(p, 5);
-        FIELD(p, u8, 0xAD4) = 2;
+        p->unkAD4 = 2;
         request_or_release_timed_claim_slot_using_local_session_owner(*(s32 *)(j + 0x60), 1, 0x12C);
         j[3] = 2;
         break;
     case 1:
-        switch (classify_timed_claim_slot_against_local_owner_and_sequence(*(s32 *)(j + 0x60))) {
+        switch (classify_timed_claim_slot_against_local(*(s32 *)(j + 0x60))) {
         case 0:
             PlayerFlag_Put(*(s32 *)(j + 0x64), 1, j[0x100]);
         case 1:
@@ -103,8 +105,9 @@ void display_indexed_task_message_and_two_confirmation_strings_candidate(s32 msg
 void EvFlag_PutAsOurs(s32 id, s32 on);
 void request_mode0_spk_text_with_explicit_lifetime_priority_one(u16 msg, s32 a);
 
-void tick_message64_then_flag60_and_completion_message68_candidate(u8 *j) {
-    if (test_selected_player_BA0_mask20000_or_control_gate_candidate()) {
+/* Shows a confirmation message, then sets an event flag on yes and frees the job. */
+void tick_message64_then_flag60(u8 *j) {
+    if (test_selected_player_BA0_mask20000()) {
         j[4] = 3;
     } else {
         D_0048C019[0] = 3;
@@ -131,14 +134,15 @@ void tick_message64_then_flag60_and_completion_message68_candidate(u8 *j) {
     }
 }
 
-s32 set_callback_cancel_phase_when_selected_player_control_gate_matches_candidate(u8 *j, u8 v, s32 mode);
+s32 set_callback_cancel_phase(u8 *j, u8 v, s32 mode);
 void publish_selected_notification_ID_duration_and_active_record_candidate(u8 n, u16 v);
-void request_scenario_remapped_bank_two_sound_with_optional_position_candidate(f32 *pos, s32 id);
+void request_bank2_sound_remapped(f32 *pos, s32 id);
 
-void tick_message_with_optional_notification_and_completion_message68_candidate(u8 *j) {
+/* Shows a confirmation message (and a notification when it has one), then on yes shows a text and frees the job. */
+void tick_message_with_optional_notification(u8 *j) {
     s32 id;
 
-    set_callback_cancel_phase_when_selected_player_control_gate_matches_candidate(j, 3, 0);
+    set_callback_cancel_phase(j, 3, 0);
     switch ((s8)j[4]) {
     case 0:
         id = *(s32 *)(j + 0x6C);
@@ -168,10 +172,12 @@ void tick_message_with_optional_notification_and_completion_message68_candidate(
     }
 }
 
-void tick_selected_player_request8_message_and_flag64_completion_candidate(u8 *j) {
+/* Shows a confirmation message for the selected player and, on yes, sets an event flag and plays a sound; frees
+   the job. */
+void tick_selected_player_request8_message(u8 *j) {
     DrawObjFull *p = &D_00476DD0[D_0048BF7D[0]];
 
-    if (test_selected_player_BA0_mask20000_or_control_gate_candidate()) {
+    if (test_selected_player_BA0_mask20000()) {
         j[4] = 4;
     } else {
         D_0048C019[0] = 3;
@@ -180,7 +186,7 @@ void tick_selected_player_request8_message_and_flag64_completion_candidate(u8 *j
     case 0:
         *(s8 *)(j + 4) += 1;
         publish_actor_pending_interaction_code_candidate(p, 8);
-        FIELD(p, u8, 0xAD4) = 2;
+        p->unkAD4 = 2;
         initialize_confirmation_selection_and_register_draw_callback_candidate(j, 1);
         if (p->unkB98 == 6) {
             *(s32 *)(j + 0x70) += 1;
@@ -194,7 +200,7 @@ void tick_selected_player_request8_message_and_flag64_completion_candidate(u8 *j
     case 2:
         EvFlag_PutAsOurs(*(s32 *)(j + 0x64), 1);
         publish_actor_pending_interaction_code_candidate(p, 0);
-        request_scenario_remapped_bank_two_sound_with_optional_position_candidate((f32 *)((u8 *)p + 0x38), 0x66);
+        request_bank2_sound_remapped((f32 *)((u8 *)p + 0x38), 0x66);
     case 4:
         publish_actor_pending_interaction_code_candidate(&D_00476DD0[D_0048BF7D[0]], 0);
         Job_Clear(j);
@@ -206,15 +212,17 @@ extern u32 D_0048AD90[];
 
 /* Is event flag n set? (The word is read into a local first: that is the original's operand order.) */
 
+/* Returns bit n of a flag array. */
 static inline u32 FlagTest(u32 *flags, u32 n) {
     u32 w = flags[n >> 5];
     return w & (1 << (n & 0x1F));
 }
 
-void tick_request_five_prompt_flag64_and_reset_actor_on_cleanup_candidate(u8 *j) {
+/* Shows a confirmation prompt and sets an event flag on yes, then frees the job. */
+void tick_request_five_prompt_flag64(u8 *j) {
     s32 id;
 
-    set_callback_cancel_phase_when_selected_player_control_gate_matches_candidate(j, 3, 1);
+    set_callback_cancel_phase(j, 3, 1);
     switch ((s8)j[4]) {
     case 0:
         id = *(s32 *)(j + 0x68);
@@ -245,10 +253,10 @@ void tick_request_five_prompt_flag64_and_reset_actor_on_cleanup_candidate(u8 *j)
     }
 }
 
-void tick_prompt_with_flag64_completion_overriding_cancel_and_owner_flag_outcome_candidate(u8 *j) {
+void tick_prompt_with_flag64_completion(u8 *j) {
     s32 id;
 
-    set_callback_cancel_phase_when_selected_player_control_gate_matches_candidate(j, 3, 1);
+    set_callback_cancel_phase(j, 3, 1);
     if (FlagTest(D_0048AD90, *(s32 *)(j + 0x64))) {
         j[4] = 2;
     }
@@ -387,7 +395,8 @@ void or_primary_animation_track_flags_82(DrawObjFull *o);
 void activate_actor_animation_track_banks(DrawObjFull *o);
 s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
 
-void play_descriptor2dd_then_enter_state74_candidate(DrawObjFull *o) {
+/* Plays motion 0x2DD (action 0x2D), then puts the actor in action 1, substate 0x74. */
+void play_descriptor2dd_then_enter_state74(DrawObjFull *o) {
     o->unk54A |= 0x14;
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
@@ -420,7 +429,7 @@ void play_descriptor2dd_then_enter_state74_candidate(DrawObjFull *o) {
     }
 }
 
-void play_descriptor2e1_then_return_base_candidate(DrawObjFull *o) {
+void play_descriptor2e1_then_return_base(DrawObjFull *o) {
     o->unk54A |= 0x14;
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
@@ -460,7 +469,7 @@ void play_descriptor2e1_then_return_base_candidate(DrawObjFull *o) {
     }
 }
 
-void play_descriptor2e3_turn_half_circle_and_enter_state74_candidate(DrawObjFull *o) {
+void play_descriptor2e3_turn_half_circle(DrawObjFull *o) {
     o->unk54A |= 0x14;
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
@@ -502,7 +511,7 @@ extern u8 D_006DC3C0[];
 extern u8 D_006DC220[];
 extern f32 D_00239DDC;
 
-void play_visual37_descriptorf6_at_owned_speed_then_return_base_candidate(DrawObjFull *o) {
+void play_visual37_descriptorf6(DrawObjFull *o) {
     if (Char_TakeMotionChange(o)) {
         o->unk54F = 0;
         o->unk548 &= ~1;
@@ -552,7 +561,8 @@ void play_visual37_descriptorf6_at_owned_speed_then_return_base_candidate(DrawOb
 extern u8 D_006D5820[];
 extern u8 D_006D5920[];
 
-void play_single_descriptor10_transition_then_return_primary_one_state_cd(DrawObjFull *o) {
+/* Plays one motion of action 0x27, then puts the actor in action 1, substate 0xCD. */
+void play_single_descriptor10_transition(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     o->unkBA0 |= 0x800000;
     o->unk31[1] = 0xFF;
@@ -589,7 +599,8 @@ void play_single_descriptor10_transition_then_return_primary_one_state_cd(DrawOb
     }
 }
 
-void play_numeric_action2a_descriptor_then_enter_primary_one_state_ba_on_any_tick_result(DrawObjFull *o) {
+/* Plays the motion of action 0x2A, then puts the actor in action 1, substate 0xBA. */
+void play_numeric_action2a_descriptor(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
@@ -622,9 +633,9 @@ void play_numeric_action2a_descriptor_then_enter_primary_one_state_ba_on_any_tic
 }
 
 extern u8 D_006DC128[];
-void create_actor_bound_callback_task_candidate(DrawObjFull *o, u8 a, s32 b);
+void create_actor_bound_callback_task(DrawObjFull *o, u8 a, s32 b);
 
-void play_descriptor2d6_with_bound_task3_and_return_base_candidate(DrawObjFull *o) {
+void play_descriptor2d6_with_bound_task3(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     o->unkBA4 |= 0x40;
     o->unk31[1] = 0xFF;
@@ -645,7 +656,7 @@ void play_descriptor2d6_with_bound_task3_and_return_base_candidate(DrawObjFull *
         or_primary_animation_track_flags_82(o);
         Char_StartMotionRef(o, D_006DC128, 0.0f, 20.0f);
         activate_actor_animation_track_banks(o);
-        create_actor_bound_callback_task_candidate(o, FIELD(o, u8, 0xABB), 3);
+        create_actor_bound_callback_task(o, FIELD(o, u8, 0xABB), 3);
         break;
     case 2:
         if (tick_actor_animation_tracks_candidate(o, 1.0f) == 1) {
@@ -668,9 +679,10 @@ void play_descriptor2d6_with_bound_task3_and_return_base_candidate(DrawObjFull *
 
 extern u8 D_006DC328[];
 extern u8 D_006DC138[];
-void set_resource_instance_high_flag_from_signed_byte_switch_candidate(u8 a, s32 b);
+void set_resource_instance_high_flag(u8 a, s32 b);
 
-void initialize_action3b_then_play_descriptor7101a8_and_park_in_phase_three(DrawObjFull *o) {
+/* Plays the motion of action 0x3B and holds the actor in its last step. */
+void initialize_action3b_then_play(DrawObjFull *o) {
     o->unk54A |= 0x1C;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
@@ -702,7 +714,8 @@ void initialize_action3b_then_play_descriptor7101a8_and_park_in_phase_three(Draw
     }
 }
 
-void initialize_resource_flag_and_loop_descriptor64_candidate(DrawObjFull *o) {
+/* Plays the looping motion of action 0x2B and ticks its animation. */
+void initialize_resource_flag(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     o->unkBA4 |= 0x40;
     o->unk31[1] = 0xFF;
@@ -720,7 +733,7 @@ void initialize_resource_flag_and_loop_descriptor64_candidate(DrawObjFull *o) {
         FIELD(o, u32, 0x4E4) = 0;
         FIELD(o, u32, 0x4E8) = 0;
         FIELD(o, u32, 0x4EC) = 0;
-        set_resource_instance_high_flag_from_signed_byte_switch_candidate(FIELD(o, u8, 0xC7C), 0);
+        set_resource_instance_high_flag(FIELD(o, u8, 0xC7C), 0);
     case 1:
         o->act[2]++;
         or_primary_animation_track_flags_82(o);

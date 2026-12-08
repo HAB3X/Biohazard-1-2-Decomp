@@ -5,6 +5,7 @@
 extern u8 D_0048AC10[];
 extern s32 D_0048BF38[];
 
+/* Clears four bytes of a counter table. */
 s32 func_006720D0(void) {
     s32 i;
 
@@ -14,6 +15,7 @@ s32 func_006720D0(void) {
     return 0;
 }
 
+/* Script command: sums four counters into a session variable. */
 s32 func_00672100(u32 *args) {
     u32 i;
     s32 n = args[0];

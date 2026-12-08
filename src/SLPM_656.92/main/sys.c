@@ -7,7 +7,7 @@
 #include "cri.h"
 #include "system.h"
 
-/* likely: flInitPhaseFinished (high; same C as File 1; automodellista exact) */
+/* Marks the end of the loading phase of the graphics system. */
 // src: MH1 0x0018D890
 void func_001A0970(void) {
     flPs2State.bufState = 2;

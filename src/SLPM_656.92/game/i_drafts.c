@@ -46,17 +46,17 @@ extern u8 D_003137DD[];
 extern u8 D_004912BD[];
 
 void func_006C4410(void);
-u8 *encode_float_xyz_as_three18bit_integer_fields_candidate(f32 *v, u8 *p, s8 bit, s8 *end);
-u8 *append_low_order_integer_bits_to_byte_stream_candidate(s32 value, u8 *p, s8 bit, s32 width, s8 *outBit);
+u8 *encode_float_xyz(f32 *v, u8 *p, s8 bit, s8 *end);
+u8 *append_low_order_integer_bits(s32 value, u8 *p, s8 bit, s32 width, s8 *outBit);
 s8 func_0070F9B0(void);
 s8 func_0070EFD0(ActorF2 *a);
 void func_0070DE90(ActorF2 *a);
-s32 get_first_room_owner_with_local_room_fallback_candidate(u16 id);
+s32 get_first_room_owner(u16 id);
 u16 func_001ADEF0(s32 n);
 void func_7EA9E0(ActorF2 *a, s32 b);
 void func_7DA650(ActorF2 *a, s32 b);
 void PlayerFlag_Put(s32 id, s32 on, u8 player);
-void decode_ff_xor_message_string_to_destination_candidate(u8 *src, u8 *dst);
+void decode_ff_xor_message_string(u8 *src, u8 *dst);
 
 /* Follows the actor's target: copies the target's position to the actor's vector at 0xC60 while the byte at 0xD84 is clear, runs the handler for the current step, and sets player flag 0x50 outside scenarios 0x15 to 0x17.
    2 words off: the original's second compare uses $at where this one uses v1 (the global is volatile only to force the second read); 9 attempts. */
@@ -128,9 +128,9 @@ void func_006BB4C0(u8 *out) {
     for (i = 0; i < 0x7F; i++, entry += 0x58) {
         if (entry[1] == key) {
             if (D_003137DD[0] == 0) {
-                decode_ff_xor_message_string_to_destination_candidate(entry + 8, out);
+                decode_ff_xor_message_string(entry + 8, out);
             } else {
-                decode_ff_xor_message_string_to_destination_candidate(entry + 0x28, out);
+                decode_ff_xor_message_string(entry + 0x28, out);
             }
             return;
         }
@@ -146,7 +146,7 @@ void func_0070D990(ActorF2 *a) {
         a->unkBFC = a->act[0];
         a->unkBFD = a->act[1];
         local = D_004912BD[0];
-        if (local != get_first_room_owner_with_local_room_fallback_candidate(a->unk1E2) || ((ActorAltF2 *)a)->unkD24 > 0 || func_0070EFD0(a) == 0) {
+        if (local != get_first_room_owner(a->unk1E2) || ((ActorAltF2 *)a)->unkD24 > 0 || func_0070EFD0(a) == 0) {
             a->act[0] = 1;
             a->act[1] = (func_001ADEF0(1) & 7) ? 1 : 0;
             a->act[2] = 0;
@@ -182,8 +182,8 @@ void func_006EA3E0(ActorF2 *a, NetRecord *rec) {
     D_0071A00E[0] = a->unk540;
     D_00760618[0] = rec->unk45;
     end = 0;
-    next = encode_float_xyz_as_three18bit_integer_fields_candidate(a->pos, D_00760610, 0, &end);
-    append_low_order_integer_bits_to_byte_stream_candidate(alt->unkBBB, next, end, 4, &end);
+    next = encode_float_xyz(a->pos, D_00760610, 0, &end);
+    append_low_order_integer_bits(alt->unkBBB, next, end, 4, &end);
 }
 
 #endif

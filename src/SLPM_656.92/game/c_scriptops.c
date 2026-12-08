@@ -34,6 +34,7 @@ s32 Scr_AllCamerasOn(u32 *args);
 s32 Scr_CameraOff(u32 *args);
 s32 Scr_CameraOn(u32 *args);
 
+/* Script command: switches on every camera in the table; returns 0. */
 s32 Scr_AllCamerasOn(u32 *args) {
     Unk3AEF50 *p = D_003AEF50;
     s32 i;
@@ -44,11 +45,13 @@ s32 Scr_AllCamerasOn(u32 *args) {
     return 0;
 }
 
+/* Script command: turns a camera off. */
 s32 Scr_CameraOff(u32 *args) {
     D_003AEF50[args[0]].unk30 = 0;
     return 0;
 }
 
+/* Script command: turns a camera on. */
 s32 Scr_CameraOn(u32 *args) {
     D_003AEF50[args[0]].unk30 = 1;
     return 0;

@@ -50,6 +50,7 @@ s8 Nav_NextPoint(Vec3 *out, Vec3 *a, Vec3 *b);
 void blend_motion_when_requested_differs_but_write_current_id_to520_candidate(Thing *t, s32 motion);
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 
+/* Starts the actor's motion (re-picking it unless it came from state 6) and a one-second wait. */
 void func_006666F0(Thing *t) {
     t->act[2]++;
     if (FIELD(t, u8, VER(0xBE9, 0xBFD)) != 6) {
@@ -57,10 +58,11 @@ void func_006666F0(Thing *t) {
     }
     func_00678E60(t, FIELD(t, u8, VER(0xC38, 0xC56)), 0);
     activate_actor_animation_track_banks(t);
-    FIELD(t, u8, VER(0xC37, 0xC55)) = 0;
+    t->unkC37 = 0;
     FIELD(t, s16, 0xC) = 0x3C / D_0023BF7C;
 }
 
+/* Starts motion 0 facing the node of the actor's target, or routes the actor on when it has no target. */
 void func_00669960(Thing *t) {
     u8 *p = FIELD(t, u8 *, 0x24);
 
@@ -75,33 +77,37 @@ void func_00669960(Thing *t) {
     activate_actor_animation_track_banks(t);
 }
 
+/* Moves to the next phase, sets a countdown from a stored value and starts a motion at a random frame. */
 void func_006671B0(Thing *t) {
     t->act[2]++;
-    FIELD(t, u8, VER(0xBA3, 0xBBB)) = 6;
+    t->unkBA3 = 6;
     t->unkE = FIELD(t, u8, VER(0xBB1, 0xBC9)) * 0x1E;
     func_00679280(t, VER(0x61, 0x2F), 0, (f32)(func_001ADEF0(1) % 70));
     activate_actor_animation_track_banks(t);
 }
 
+/* Moves to the next phase, copies a target position from a table by the actor's index and starts a motion. */
 void func_00668A40(Thing *t) {
     t->act[2]++;
-    FIELD(t, f32, VER(0xD6C, 0xD84)) = D_006E5380[FIELD(t, u8, VER(0xBA7, 0xBBF))].v;
-    FIELD(t, f32, VER(0xD70, 0xD88)) = D_006E5382[FIELD(t, u8, VER(0xBA7, 0xBBF))].v;
-    FIELD(t, f32, VER(0xD74, 0xD8C)) = D_006E5384[FIELD(t, u8, VER(0xBA7, 0xBBF))].v;
+    FIELD(t, f32, VER(0xD6C, 0xD84)) = D_006E5380[t->unkBA7].v;
+    FIELD(t, f32, VER(0xD70, 0xD88)) = D_006E5382[t->unkBA7].v;
+    FIELD(t, f32, VER(0xD74, 0xD8C)) = D_006E5384[t->unkBA7].v;
     func_00678E60(t, VER(5, 2), 0);
     activate_actor_animation_track_banks(t);
 }
 
+/* Shows the actor at its saved position and starts motion 0. */
 void func_00669250(Thing *t) {
     t->act[2]++;
     t->visible = 1;
     func_00678E60(t, 0, 0);
     activate_actor_animation_track_banks(t);
-    FIELD(t, f32, 0x38) = D_0071A040[FIELD(t, u8, VER(0xB98, 0xBB0))].v;
-    FIELD(t, f32, 0x3C) = D_0071A044[FIELD(t, u8, VER(0xB98, 0xBB0))].v;
-    FIELD(t, f32, 0x40) = D_0071A048[FIELD(t, u8, VER(0xB98, 0xBB0))].v;
+    t->pos[0] = D_0071A040[t->set].v;
+    t->pos[1] = D_0071A044[t->set].v;
+    t->pos[2] = D_0071A048[t->set].v;
 }
 
+/* Checks whether the path to the actor's goal is blocked, picks its next point and starts its motion. */
 void func_00667980(Thing *t) {
     DestView *v = (DestView *)t;
     s32 hit;
@@ -120,9 +126,10 @@ void func_00667980(Thing *t) {
     }
     func_00678E60(t, VER(8, 3), 0);
     activate_actor_animation_track_banks(t);
-    FIELD(t, u8, VER(0xC37, 0xC55)) = 1;
+    t->unkC37 = 1;
 }
 
+/* Plays a random idle motion with a random wait and moves the actor on when the longer timer ends. */
 void func_00691C40(Thing *t) {
     switch (t->act[2]) {
     case 0:

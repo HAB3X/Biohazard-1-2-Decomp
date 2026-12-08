@@ -18,10 +18,11 @@ void request_mode0_spk_text_with_explicit_lifetime_priority_and_zero_delay(u16 m
 void request_or_release_timed_claim_slot_using_local_session_owner(s32 slot, s32 a, s32 b);
 void func_005719B0(u8 *r, DrawObjFull *o);
 
-void route_matching_actor_event_record_to_request_completion_candidate_005906B0(u8 *o);
+void route_matching_actor_event_record(u8 *o);
 void func_006586C0(DrawObjFull *o);
 
-void route_matching_actor_event_record_to_request_completion_candidate_005906B0(u8 *o) {
+/* When the actor's record matches (type 3, kind 11), flags it and runs its next step. */
+void route_matching_actor_event_record(u8 *o) {
     u8 *r;
 
     if (is_idle() == 1) {
@@ -35,14 +36,15 @@ void route_matching_actor_event_record_to_request_completion_candidate_005906B0(
     }
 }
 
+/* Hides the actor, clears its offsets on its first step and keeps it flagged. */
 void func_006586C0(DrawObjFull *o) {
-    FIELD(o, u16, 0x546) |= 0x1F;
-    FIELD(o, s8, 1) = 0;
+    o->unk54A |= 0x1F;
+    o->visible = 0;
     FIELD(o, u8, 0xC9E) = 1;
     if (o->act[2] == 0) {
         o->act[2]++;
-        FIELD(o, s32, 0x4EC) = 0;
-        FIELD(o, s32, 0x4E8) = 0;
-        FIELD(o, s32, 0x4E4) = 0;
+        o->unk4E4[2] = 0;
+        o->unk4E4[1] = 0;
+        o->unk4E4[0] = 0;
     }
 }

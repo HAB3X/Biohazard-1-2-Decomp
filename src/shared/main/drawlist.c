@@ -13,13 +13,13 @@ void Loading_Request(void);
 #define D2_CHCR 0x1000A000       /* DMA channel 2 (GIF) */
 
 extern u8 *D_00239F84;            /* double-byte forms of the single-byte characters */
-void copy_multibyte_font_pairs_and_expand_single_bytes_through_selected_table_candidate(u8 *src, u8 *dst);
+void copy_multibyte_font_pairs(u8 *src, u8 *dst);
 
 /* Chooses the list that text and primitives are added to: 0 the main list, anything else the second one.
- * Static and defined before func_001B4730, as in the original unit: the compiler then knows this function only
- * writes v1, so func_001B4730 keeps v0 free of its own temporaries (a call to an unknown function would have
+ * Static and defined before build_second_draw_list, as in the original unit: the compiler then knows this function only
+ * writes v1, so build_second_draw_list keeps v0 free of its own temporaries (a call to an unknown function would have
  * taken v0 for them). */
-static void func_001B4390(s32 alt) {
+static void select_draw_list(s32 alt) {
     if (alt == 0) {
         D_00239F80 = &D_0029CD80;
     } else {
@@ -28,7 +28,7 @@ static void func_001B4390(s32 alt) {
 }
 
 /* Close the main list and queue it, then flip its buffers. */
-void publish_type_seven_font_packet_chain_and_switch_buffer_candidate(void) {
+void publish_font_packet_chain(void) {
     DrawList *dl;
     u32 *p;
 
@@ -57,26 +57,26 @@ void publish_type_seven_font_packet_chain_and_switch_buffer_candidate(void) {
 }
 
 /* Build the second list (GAME.BIN fills it) and close it. */
-void func_001B4730(void) {
+void build_second_draw_list(void) {
     DrawList *gl = &D_0029CCD0;
     u32 *p;
 
     if (D_0029CD80.unk88 == 0) {
         D_0029CD80.unk88++;
     }
-    func_001B4390(1);
+    select_draw_list(1);
     func_6AC010();
     p = gl->ptr;
     p[0] = 0xF0000000;
     p[1] = 0;
     p[2] = 0;
     p[3] = 0;
-    func_001B4390(0);
+    select_draw_list(0);
 }
 
 /* Send the frame's lists. When the second list is on, it goes straight to the GIF now and the main
    list waits. */
-void func_001B4C50(void) {
+void send_frame_draw_lists(void) {
     DrawList *l;
     u32 *p;
 
@@ -86,7 +86,7 @@ void func_001B4C50(void) {
         goto flip;
     }
     if (l->mode == 7) {
-        publish_type_seven_font_packet_chain_and_switch_buffer_candidate();
+        publish_font_packet_chain();
         return;
     }
     func_00195970(0x5F, 5);
@@ -101,7 +101,7 @@ void func_001B4C50(void) {
             if (flPs2VIF1Control.count[0] != 0 || flPs2VIF1Control.count[1] != 0) {
                 flPS2DmaWait();
             }
-            func_001B4730();
+            build_second_draw_list();
             flPs2State.dmaChan[2]->chcr.TTE = 1;
             flPs2State.dmaChan[2]->chcr.TIE = 1;
             FlushCache(0);
@@ -133,7 +133,7 @@ void func_001B4C50(void) {
     }
     if (D_00306590.unk2A != 0) {
         l = &D_0029CCD0;
-        func_001B4730();
+        build_second_draw_list();
         flPs2State.dmaChan[2]->chcr.TTE = 1;
         flPs2State.dmaChan[2]->chcr.TIE = 1;
         FlushCache(0);
@@ -152,7 +152,7 @@ void func_001B4C50(void) {
 
 /* Copies Shift-JIS text, turning single-byte characters into their double-byte forms (D_00239F84). */
 #ifdef NON_MATCHING /* the original reloads *src for the lead-byte test (signed compares) and keeps the loop's load for the table index */
-void copy_multibyte_font_pairs_and_expand_single_bytes_through_selected_table_candidate(u8 *src, u8 *dst) {
+void copy_multibyte_font_pairs(u8 *src, u8 *dst) {
     u8 *p;
 
     while (*src != 0) {

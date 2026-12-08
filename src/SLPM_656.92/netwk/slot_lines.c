@@ -9,14 +9,14 @@ extern char D_005F1ED0[], D_005F1ED8[], D_005F1EE0[], D_005F1EE8[];
 char *strcpy(char *, const char *);
 char *strcat(char *, const char *);
 char *strstr(const char *, const char *);
-void copy_multibyte_font_pairs_and_expand_single_bytes_through_selected_table_candidate(char *, char *);
-void func_001C2250(s32, s32, char *, s32);
+void copy_multibyte_font_pairs(char *, char *);
+void draw_tagged_text_line(s32, s32, char *, s32);
 void func_001B5F00(s32);
 void func_001B5F10(void);
 void func_001B5F20(void);
-void set_active_font_horizontal_and_vertical_glyph_sizes_candidate(s32, s32);
-void func_001B5F90(s32);
-void flSndOutputMode(u32);
+void set_font_glyph_sizes(s32, s32);
+void set_second_font_clut(s32);
+void set_second_font_color(u32);
 s32 measure_text_width(char *);
 
 /* Draws a line; a D_005F1ED0 mark in it is replaced by D_005F1EE0 (converted unless D_00306590.unk3D is set)
@@ -39,7 +39,7 @@ void func_005758E0(s16 x, s16 y, char *msg) {
         rest = p + 2;
         strcpy(word, D_005F1EE0);
         if (D_00306590.unk3D == 0) {
-            copy_multibyte_font_pairs_and_expand_single_bytes_through_selected_table_candidate(word, name);
+            copy_multibyte_font_pairs(word, name);
         } else {
             strcpy(name, word);
         }
@@ -47,7 +47,7 @@ void func_005758E0(s16 x, s16 y, char *msg) {
         strcat(out, D_005F1EE8);
     }
     strcat(out, rest);
-    func_001C2250(x, y, out, 0);
+    draw_tagged_text_line(x, y, out, 0);
 }
 
 /* Draws the lines (a list ended by NULL) centred, 0x14 apart from y. */
@@ -57,9 +57,9 @@ void func_005759F0(char **lines, s32 y) {
 
     func_001B5F10();
     func_001B5F00(1);
-    set_active_font_horizontal_and_vertical_glyph_sizes_candidate(0x14, 0x14);
-    func_001B5F90(0);
-    flSndOutputMode(0x80808080);
+    set_font_glyph_sizes(0x14, 0x14);
+    set_second_font_clut(0);
+    set_second_font_color(0x80808080);
     for (; *lines != NULL; y += 0x14, lines++) {
         w = measure_text_width(*lines);
         x = (0x280 - w * 0xA) / 2;

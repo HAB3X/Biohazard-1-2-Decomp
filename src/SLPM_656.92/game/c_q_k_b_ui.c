@@ -14,6 +14,7 @@ extern DrawObjFull D_00476DD0[];
 extern u8 D_0048BF7D[];
 void func_006BCE70(s32 p);
 
+/* Stores another player's room and position in the table of remembered positions with a 90-frame wait. */
 void func_006BCE70(s32 p) {
     DrawObjFull *o;
 

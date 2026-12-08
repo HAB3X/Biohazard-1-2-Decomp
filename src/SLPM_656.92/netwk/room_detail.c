@@ -26,7 +26,7 @@ extern NetListLine *D_005DC700[], *D_005DC724[];
 extern s16 D_005E8138[];
 extern char f2_D_005F8DF8[];
 extern F2Mark f2_D_006AE420[50];
-NetWidget *allocate_first_free_overlay_callback_slot(void);
+NetWidget *allocate_first_free_overlay_callback(void);
 void release_overlay_callback_record(NetWidget *);
 void func_0054E230(s32, s32, s8 *);
 void func_005A6810();
@@ -149,7 +149,7 @@ void build_room_detail_display(NetF2Work *w) {
     NetWidget *t;
 
     for (i = 0; i < 3; i++) {
-        t = allocate_first_free_overlay_callback_slot();
+        t = allocate_first_free_overlay_callback();
         if (t == NULL) {
             return;
         }
@@ -163,7 +163,7 @@ void build_room_detail_display(NetF2Work *w) {
     }
     func_0054E230(0xE, 0xF, &w->unk8FF);
     for (i = 0; i < 2; i++) {
-        t = allocate_first_free_overlay_callback_slot();
+        t = allocate_first_free_overlay_callback();
         if (t == NULL) {
             return;
         }
@@ -171,21 +171,21 @@ void build_room_detail_display(NetF2Work *w) {
         t->unkC = func_005A6CD0;
         t->unk3 = i;
     }
-    t = allocate_first_free_overlay_callback_slot();
+    t = allocate_first_free_overlay_callback();
     if (t == NULL) {
         return;
     }
     t->unk0 = 1;
     t->unk3 = 1;
     t->unkC = func_005A6B90;
-    t = allocate_first_free_overlay_callback_slot();
+    t = allocate_first_free_overlay_callback();
     if (t == NULL) {
         return;
     }
     t->unk0 = 1;
     t->unkC = func_005A6B90;
     for (i = 0; i < 0xC; i++) {
-        t = allocate_first_free_overlay_callback_slot();
+        t = allocate_first_free_overlay_callback();
         if (t == NULL) {
             return;
         }

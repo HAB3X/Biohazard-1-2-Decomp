@@ -59,7 +59,7 @@ void seed_actor_61c3e0_phase_variant_by_action_and_bearing_candidate(Thing *t) {
         }
         if (t->act[0] == 3) {
             if (t->act[1] == 0) {
-                s32 m = FIELD(t, s16, 0x520);
+                s32 m = t->unk520;
 
                 if (m == 4 || m == 5 || m == 0x1A || m == 0x1B || m == 0x1D || m == 0x1E) {
                     t->act[3] = 2;
@@ -83,6 +83,7 @@ void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
 /* match: each range bound is written out as its own ternary (the original evaluates the low bound twice), the remainder is a u16. */
 
 
+/* Sets a state flag on the actor for mode 1, or for mode 2 starts a random-length countdown and an effect, once. */
 void set_actor_ba0_state_bit_and_initialize_mode_two_random_counters_candidate(DrawObjFull *o, s32 mode) {
     switch (mode) {
     case 1:
@@ -113,7 +114,7 @@ s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
 /* match: the action-two case falls through from zero and one into the tick, like the matched action-one handlers. */
 
 
-void steer_states77_78_79_and_advance_descriptor2de_candidate(DrawObjFull *o) {
+void steer_states77_78_79(DrawObjFull *o) {
     o->unk54A |= 0x14;
     FIELD(o, u8, 0x32) = 0xFF;
     if (Char_TakeMotionChange(o)) {
@@ -152,7 +153,7 @@ void steer_states77_78_79_and_advance_descriptor2de_candidate(DrawObjFull *o) {
     }
 }
 
-void steer_states7a_7b_7c_and_advance_descriptor2df_candidate(DrawObjFull *o) {
+void steer_states7a_7b_7c(DrawObjFull *o) {
     o->unk54A |= 0x14;
     FIELD(o, u8, 0x32) = 0xFF;
     if (Char_TakeMotionChange(o)) {
@@ -198,6 +199,8 @@ void *memcpy(void *d, const void *s, u32 n);
 /* match: the item arguments reach the two callees unmasked (their parameters are s32 here); `r` is preset so the original's exits share one block; the ItemSlot copies are memcpy calls (0x3C bytes). */
 
 
+/* Swaps the items of two owned slots, each keeping its own slot id and owner; returns 1, or 2 when an owner cannot
+   take the other's item and 0 when a slot is unused. */
 s32 swap_owned_resource_contents_preserving_slot_ids_and_owners_candidate(s32 item, s32 at) {
     s32 r = 0;
     u16 owner;
@@ -239,7 +242,9 @@ void EvFlag_PutAsOurs(s32 id, s32 on);
 /* match: `goto done` for the out-of-range return: the original returns the register that holds r (a plain `return r` folds to the constant 0). */
 
 
-u8 lookup_route_point_progress_byte_and_latch_node_five_flags(DrawObjFull *o, s8 node) {
+/* Returns the byte a route table gives for the actor's current point (0 past its end), and in one case sets three
+   event flags. */
+u8 lookup_route_point_progress_byte(DrawObjFull *o, s8 node) {
     u8 *tbl;
     u16 idx;
     u8 r;
@@ -270,10 +275,10 @@ done:
 
 extern DrawObjFull D_00476DD0[];
 extern s8 D_006FC010[];
-s8 reject_room_1b_or_nonvariant_two_room20_in_mode_zero_candidate(u8 variant, u16 room);
+s8 reject_room_1b_or_nonvariant_two_room20(u8 variant, u16 room);
 
 /* match: the original compares the signed byte with 0xFF (never true) and tests the other range ends separately; the three failures share one `return 0`. */
-s8 return_cached_actor_slot_plus_one_for_admitted_other_room_with_route_points(DrawObjFull *o) {
+s8 return_cached_actor_slot_plus_one(DrawObjFull *o) {
     s8 slot = FIELD(o, s8, 0xD32);
     DrawObjFull *p;
 
@@ -285,7 +290,7 @@ s8 return_cached_actor_slot_plus_one_for_admitted_other_room_with_route_points(D
         return 0;
     }
     if (p->active != 0 && p->unk1E2 != o->unk1E2 && D_006FC010[p->unk1E2] > 0 &&
-        reject_room_1b_or_nonvariant_two_room20_in_mode_zero_candidate(FIELD(o, u8, 0xBA9), p->unk1E2) == 0) {
+        reject_room_1b_or_nonvariant_two_room20(FIELD(o, u8, 0xBA9), p->unk1E2) == 0) {
         return slot + 1;
     }
     return 0;
@@ -313,6 +318,8 @@ void conditionally_encode_actor_action_and_flush_changed_record_candidate(DrawOb
 /* match: `switch (act[2]) { default: return; case 0: ... }` gives the original's early-return layout (branch over a jump with the epilogue load in its delay slot). */
 
 
+/* Starts the actor's first motion on its first step, sets its colour to white and moves it to action 7, substate
+   3. */
 void func_005E30B0(DrawObjFull *o) {
     FIELD(o, u16, 0x54A) = 5;
     FIELD(o, u8, 0xBA5) = 1;
@@ -349,9 +356,9 @@ extern u8 D_0030665B[];
 extern u8 *D_0023AAD4;
 s32 get_session_mode_byte(void);
 void func_005D2390(void);
-void clear_float_overlay_state_and_status_candidate(void);
-void cancel_profile_fade_and_clear_fullscreen_fade_candidate(void);
-void start_letterbox_alpha_ramp_with_selected_direction_candidate(s32 a, s32 b);
+void clear_float_overlay_state_and_status(void);
+void cancel_profile_fade_clear_fullscreen(void);
+void start_letterbox_alpha_ramp(s32 a, s32 b);
 void func_1CFC50(void);
 void func_836F70(void);
 s32 func_837040(void);
@@ -380,10 +387,10 @@ void func_005D25D0(void) {
     p = (s8 *)g + 1;
     switch (*p) {
     case 0:
-        clear_float_overlay_state_and_status_candidate();
-        cancel_profile_fade_and_clear_fullscreen_fade_candidate();
-        initialize_cutscene_keyed_fullscreen_color_and_clear_track_pointer_candidate(0);
-        start_letterbox_alpha_ramp_with_selected_direction_candidate(1, 1);
+        clear_float_overlay_state_and_status();
+        cancel_profile_fade_clear_fullscreen();
+        init_cutscene_fullscreen_color(0);
+        start_letterbox_alpha_ramp(1, 1);
         func_1CFC50();
         FIELD(D_0023AAD4, s8, 1)++;
         break;
@@ -411,7 +418,7 @@ void func_005D25D0(void) {
         break;
     case 6:
         if (--FIELD(g, s8, 2) == 0) {
-            cancel_profile_fade_and_clear_fullscreen_fade_candidate();
+            cancel_profile_fade_clear_fullscreen();
             func_1C0940(2, 1);
             FIELD(D_0023AAD4, s8, 1)++;
         }
@@ -427,7 +434,7 @@ void func_005D25D0(void) {
         break;
     case 8:
         if (--FIELD(g, s8, 2) == 0) {
-            cancel_profile_fade_and_clear_fullscreen_fade_candidate();
+            cancel_profile_fade_clear_fullscreen();
             func_005D2240();
             FIELD(D_0023AAD4, s8, 2) = 0xA;
             FIELD(D_0023AAD4, s8, 1)++;
@@ -458,9 +465,9 @@ u8 func_822940(void);
 s32 count_nonempty_peer_roster_slots(void);
 void publish_peer_roster_prefix_and_count(s32 a);
 void func_1B9140(s32 a);
-void route_fixed_eight_byte_scenario_roster_state_message_candidate(void);
-void select_font_six_then_reset_text_render_workspace_and_register_draw_callback(void);
-void route_scenario_rng_seed_reply_message_when_session_admitted_candidate(void);
+void route_fixed_eight_byte_scenario_roster(void);
+void select_font6_reset_text_workspace(void);
+void route_scenario_rng_seed_reply_message(void);
 
 extern u8 *D_0023BEA0;
 extern s32 D_0023BE9C;
@@ -473,9 +480,9 @@ u8 func_822940(void);
 s32 count_nonempty_peer_roster_slots(void);
 void publish_peer_roster_prefix_and_count(s32 a);
 void func_1B9140(s32 a);
-void route_fixed_eight_byte_scenario_roster_state_message_candidate(void);
-void select_font_six_then_reset_text_render_workspace_and_register_draw_callback(void);
-void route_scenario_rng_seed_reply_message_when_session_admitted_candidate(void);
+void route_fixed_eight_byte_scenario_roster(void);
+void select_font6_reset_text_workspace(void);
+void route_scenario_rng_seed_reply_message(void);
 
 /* match: case four reads the state pointer through a volatile read after the call (a plain read reuses the pointer cached before it; the original reloads it and keeps it in a0). */
 
@@ -518,8 +525,8 @@ void func_005CE900(void) {
         break;
     case 3:
         (*p)++;
-        route_fixed_eight_byte_scenario_roster_state_message_candidate();
-        select_font_six_then_reset_text_render_workspace_and_register_draw_callback();
+        route_fixed_eight_byte_scenario_roster();
+        select_font6_reset_text_workspace();
         break;
     case 4:
         r = count_nonempty_peer_roster_slots();
@@ -529,12 +536,12 @@ void func_005CE900(void) {
         } else {
             FIELD(q, s16, 0xA)++;
             if ((FIELD(D_0023BEA0, s16, 0xA) & 0x1F) == 0) {
-                route_fixed_eight_byte_scenario_roster_state_message_candidate();
+                route_fixed_eight_byte_scenario_roster();
             }
         }
         break;
     case 5:
-        route_scenario_rng_seed_reply_message_when_session_admitted_candidate();
+        route_scenario_rng_seed_reply_message();
         FIELD(D_0023BEA0, s8, 1)++;
         break;
     case 6:
@@ -557,7 +564,7 @@ void func_005CE900(void) {
     if (D_0048C029[0] < 0) {
         D_0048C029[0] = -2;
         D_0023C290 = 1;
-        route_session_operation_to_overlay_entry_810AC0_or_812B80();
+        route_session_op_810AC0_or_812B80();
         set_scenario_primary_and_clear_three_subphases_and_timer_candidate(0xC);
     }
 }
@@ -611,7 +618,7 @@ extern u8 D_006DC130[];
 void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b);
 void or_primary_animation_track_flags_82(DrawObjFull *o);
 
-void snap_saved_target_and_loop_descriptor2d4_candidate(DrawObjFull *o) {
+void snap_saved_target_and_loop_descriptor2d4(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     FIELD(o, u8, 0x32) = 0xFF;
     if (Char_TakeMotionChange(o)) {
@@ -635,9 +642,9 @@ void snap_saved_target_and_loop_descriptor2d4_candidate(DrawObjFull *o) {
         FIELD(o, u32, 0x4E4) = 0;
         FIELD(o, u32, 0x4E8) = 0;
         FIELD(o, u32, 0x4EC) = 0;
-        FIELD(o, f32, 0x38) = FIELD(o, f32, 0xABC);
-        FIELD(o, f32, 0x40) = FIELD(o, f32, 0xAC4);
-        o->unk92 = FIELD(o, s32, 0xAC8);
+        o->unk38[0] = o->unkABC[0];
+        o->unk38[2] = o->unkABC[2];
+        o->unk92 = o->unkAC8;
     case 1:
         o->act[2]++;
         or_primary_animation_track_flags_82(o);
@@ -653,11 +660,11 @@ void snap_saved_target_and_loop_descriptor2d4_candidate(DrawObjFull *o) {
 extern u8 D_006DC3B0[];
 extern u8 D_006DC3B8[];
 
-void play_visual36_descriptors125_126_then_return_base_candidate(DrawObjFull *o) {
+void play_visual36_descriptors125_126(DrawObjFull *o) {
     o->unk54A |= 7;
     if (Char_TakeMotionChange(o)) {
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
-        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
+        o->unk54F = 0;
+        o->unk548 &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -669,7 +676,7 @@ void play_visual36_descriptors125_126_then_return_base_candidate(DrawObjFull *o)
     }
     switch (o->act[2]) {
     case 0:
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0x36;
+        o->unk54F = 0x36;
         FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
         o->act[2]++;
@@ -696,8 +703,8 @@ void play_visual36_descriptors125_126_then_return_base_candidate(DrawObjFull *o)
         }
         break;
     case 5:
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
-        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
+        o->unk54F = 0;
+        o->unk548 &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -710,12 +717,12 @@ void play_visual36_descriptors125_126_then_return_base_candidate(DrawObjFull *o)
 }
 
 extern u8 D_006DC270[];
-void actor_interaction_completion_dispatch_candidate(DrawObjFull *o);
+void actor_interaction_completion_dispatch(DrawObjFull *o);
 
 /* match: the second halfword at +0xC is read and written through an integer address in two of its four uses (a repeated FIELD gives an address register); Char_StartMotionRef is declared with the descriptor last, so the float arguments are evaluated before the descriptor index. */
 
 
-void complete_interaction_and_wait_timed_visual33_descriptor_before94_95_candidate(DrawObjFull *o) {
+void complete_interaction_and_wait_timed(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     if (Char_TakeMotionChange(o)) {
         FIELD(o, u8, 0x54F) = 0;
@@ -729,7 +736,7 @@ void complete_interaction_and_wait_timed_visual33_descriptor_before94_95_candida
         activate_actor_animation_track_banks(o);
         return;
     }
-    actor_interaction_completion_dispatch_candidate(o);
+    actor_interaction_completion_dispatch(o);
     switch (o->act[2]) {
     case 0:
         FIELD(o, u8, 0x54F) = 0x33;
@@ -747,7 +754,7 @@ void complete_interaction_and_wait_timed_visual33_descriptor_before94_95_candida
         activate_actor_animation_track_banks(o);
         break;
     case 2:
-        if (FIELD(o, s16, 0xC) != 0) {
+        if (o->unkC != 0) {
             (*(s16 *)((s32)o + 0xC))--;
         }
         if (tick_actor_animation_tracks_candidate(o, 1.0f) == 1) {
@@ -770,10 +777,10 @@ void func_00540750(DrawObjFull *o);
 /* match: Char_StartMotionRef is declared with the descriptor last (see complete_interaction_and_wait...), which fixes the evaluation order of the float arguments and the table index. */
 
 
-void finish_interaction_then_loop_ab9_pair_descriptor_plus_one_candidate(DrawObjFull *o) {
+void finish_interaction_then_loop_ab9_pair(DrawObjFull *o) {
     u8 base;
 
-    base = FIELD(o, u8, 0xAB9) == 0x18 ? 0 : 5;
+    base = o->unkAB9 == 0x18 ? 0 : 5;
     o->unk54A |= 0x1F;
     if (Char_TakeMotionChange(o)) {
         FIELD(o, u8, 0x54F) = 0;
@@ -809,17 +816,17 @@ void finish_interaction_then_loop_ab9_pair_descriptor_plus_one_candidate(DrawObj
     }
 }
 
-void clear_interaction_flags_play_ab9_pair_descriptor_plus_two_and_return_candidate(DrawObjFull *o) {
+void clear_interaction_flags_play_ab9_pair(DrawObjFull *o) {
     u8 base;
 
-    base = FIELD(o, u8, 0xAB9) == 0x18 ? 0 : 5;
+    base = o->unkAB9 == 0x18 ? 0 : 5;
     o->unk54A |= 0x1F;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0x32;
+        o->unk54F = 0x32;
         FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
         o->act[2]++;
@@ -839,8 +846,8 @@ void clear_interaction_flags_play_ab9_pair_descriptor_plus_two_and_return_candid
         }
         break;
     case 0xFF:
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
-        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
+        o->unk54F = 0;
+        o->unk548 &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -852,14 +859,15 @@ void clear_interaction_flags_play_ab9_pair_descriptor_plus_two_and_return_candid
     }
 }
 
-void loop_ab9_pair_descriptor_plus_three_candidate(DrawObjFull *o) {
+/* Plays the looping motion of action 0x32 (one of the pair chosen by a state byte) and ticks its animation. */
+void loop_ab9_pair_descriptor_plus_three(DrawObjFull *o) {
     u8 base;
 
-    base = FIELD(o, u8, 0xAB9) == 0x18 ? 0 : 5;
+    base = o->unkAB9 == 0x18 ? 0 : 5;
     o->unk54A |= 0x1F;
     if (Char_TakeMotionChange(o)) {
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
-        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
+        o->unk54F = 0;
+        o->unk548 &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -871,7 +879,7 @@ void loop_ab9_pair_descriptor_plus_three_candidate(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0x32;
+        o->unk54F = 0x32;
         FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
         o->act[2]++;
@@ -890,17 +898,17 @@ void loop_ab9_pair_descriptor_plus_three_candidate(DrawObjFull *o) {
     }
 }
 
-void play_ab9_pair_descriptor_plus_four_then_return_base_candidate(DrawObjFull *o) {
+void play_ab9_pair_descriptor_plus_four(DrawObjFull *o) {
     u8 base;
 
-    base = FIELD(o, u8, 0xAB9) == 0x18 ? 0 : 5;
+    base = o->unkAB9 == 0x18 ? 0 : 5;
     o->unk54A |= 0x1C;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0x32;
+        o->unk54F = 0x32;
         FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
         o->act[2]++;
@@ -919,8 +927,8 @@ void play_ab9_pair_descriptor_plus_four_then_return_base_candidate(DrawObjFull *
         }
         break;
     case 3:
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
-        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
+        o->unk54F = 0;
+        o->unk548 &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -935,7 +943,7 @@ void play_ab9_pair_descriptor_plus_four_then_return_base_candidate(DrawObjFull *
 extern u8 D_006DC378[];
 void clear_actor_action_latches_and_send_compact_sequenced_event_candidate(DrawObjFull *o, s32 a, u8 b);
 
-void send_object_action4_play_descriptor21d_and_release_shared_flag_candidate(DrawObjFull *o) {
+void send_object_action4_play_descriptor21d(DrawObjFull *o) {
     o->unk54A |= 0xD;
     FIELD(o, u8, 0x32) = 0xFF;
     if (Char_TakeMotionChange(o)) {
@@ -1001,12 +1009,12 @@ extern ObjWord60 D_00395744[];
 extern ObjWord60 D_00395748[];
 extern u8 D_006DC388[];
 void decay_room_grid_object_request_and_clear_transition_direction_candidate(u8 slot);
-void publish_room_grid_object_center_for_masked_slot_adapter_candidate(u8 slot);
+void publish_room_grid_object_center(u8 slot);
 
 /* match: the three room-object fields are read through views of the same stride at their own symbols (each gets its own lui/addiu); the slot byte is read with FIELD once and as o->unkCB0 later (all three FIELD reads share one address register). */
 
 
-void finish_shared_room_object_request_then_loop_descriptor21b_candidate(DrawObjFull *o) {
+void finish_shared_room_object_descriptor21b(DrawObjFull *o) {
     u8 slot;
 
     o->unk54A |= 0xD;
@@ -1049,7 +1057,7 @@ void finish_shared_room_object_request_then_loop_descriptor21b_candidate(DrawObj
         FIELD(o, u32, 0x4EC) = 0;
         if (FIELD(o, u32, 0xBA0) & 0x4000000) {
             decay_room_grid_object_request_and_clear_transition_direction_candidate(o->unkCB0);
-            publish_room_grid_object_center_for_masked_slot_adapter_candidate(o->unkCB0);
+            publish_room_grid_object_center(o->unkCB0);
             serialize_actor_state_message_candidate(o, 9);
         }
     case 1:
@@ -1073,7 +1081,7 @@ extern u8 D_006DC368[];
 /* match: same room-object field views and slot reads as finish_shared_room_object_request... */
 
 
-void validate_room_object_play_descriptor21c_then_continue_phase3_candidate(DrawObjFull *o) {
+void validate_room_object_play_descriptor21c(DrawObjFull *o) {
     u8 slot;
 
     o->unk54A |= 0xC;
@@ -1133,7 +1141,7 @@ void validate_room_object_play_descriptor21c_then_continue_phase3_candidate(Draw
 
 extern u8 D_006DC360[];
 
-void validate_room_object_then_snap_cardinal_yaw_and_loop_descriptor64_candidate(DrawObjFull *o) {
+void validate_room_object(DrawObjFull *o) {
     u8 slot;
 
     o->unk54A |= 0xC;
@@ -1186,10 +1194,10 @@ void validate_room_object_then_snap_cardinal_yaw_and_loop_descriptor64_candidate
 }
 
 extern u8 D_006DC370[];
-s32 get_room_grid_object_type_unsigned_parameter5_candidate(u8 slot);
-void request_unremapped_bank_two_sound_with_optional_position_and_tag_candidate(f32 *pos, s32 bank, s32 tag);
+s32 get_room_grid_object_type_param5(u8 slot);
+void request_bank2_sound_unremapped(f32 *pos, s32 bank, s32 tag);
 
-void request_room_object_sound_and_action4_play_descriptor21e_then_exit_candidate(DrawObjFull *o) {
+void request_room_object_sound(DrawObjFull *o) {
     u8 slot;
     s32 param;
 
@@ -1231,8 +1239,8 @@ void request_room_object_sound_and_action4_play_descriptor21e_then_exit_candidat
         FIELD(o, u32, 0x4E4) = 0;
         FIELD(o, u32, 0x4E8) = 0;
         FIELD(o, u32, 0x4EC) = 0;
-        param = get_room_grid_object_type_unsigned_parameter5_candidate(o->unkCB0);
-        request_unremapped_bank_two_sound_with_optional_position_and_tag_candidate((f32 *)((u8 *)&D_00395720[o->unkCB0] + 8), 0x1C, (u8)param);
+        param = get_room_grid_object_type_param5(o->unkCB0);
+        request_bank2_sound_unremapped((f32 *)((u8 *)&D_00395720[o->unkCB0] + 8), 0x1C, (u8)param);
     case 1:
         o->act[2]++;
         clear_actor_action_latches_and_send_compact_sequenced_event_candidate(o, 4, o->unkCB0);
@@ -1265,7 +1273,7 @@ s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how);
 /* match: the turn of half a circle is `+= -0x8000` (the plain `-= 0x8000` splits into two adds). */
 
 
-void align_state64_play_two_descriptors_turn_and_enter34_candidate(DrawObjFull *o) {
+void align_state64_play_two_descriptors_turn(DrawObjFull *o) {
     o->unk54A |= 0xF;
     FIELD(o, u8, 0x32) = 0xFF;
     if (Char_TakeMotionChange(o)) {
@@ -1273,13 +1281,13 @@ void align_state64_play_two_descriptors_turn_and_enter34_candidate(DrawObjFull *
     }
     switch (o->act[2]) {
     case 0:
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0x1A;
+        o->unk54F = 0x1A;
         FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
-        FIELD(o, f32, VER(0xC34, 0xC44)) = FIELD(o, f32, 0xABC);
-        FIELD(o, f32, VER(0xC3C, 0xC4C)) = FIELD(o, f32, 0xAC4);
-        FIELD(o, f32, VER(0xC38, 0xC48)) = FIELD(o, f32, 0x3C);
-        FIELD(o, s16, VER(0xC4C, 0xC5C)) = FIELD(o, s32, 0xAC8);
+        o->unkC34[0] = o->unkABC[0];
+        o->unkC34[2] = o->unkABC[2];
+        o->unkC34[1] = o->unk38[1];
+        o->unkC4C = o->unkAC8;
         Char_StepToDoorSpot(o, 2);
         break;
     default:
@@ -1328,14 +1336,14 @@ void align_state64_play_two_descriptors_turn_and_enter34_candidate(DrawObjFull *
 
 extern u8 D_006DC118[];
 extern u8 D_006DC138[];
-void create_actor_bound_callback_task_candidate(DrawObjFull *o, u8 a, s32 b);
-void set_resource_instance_high_flag_from_signed_byte_switch_candidate(u8 a, s32 b);
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+void create_actor_bound_callback_task(DrawObjFull *o, u8 a, s32 b);
+void set_resource_instance_high_flag(u8 a, s32 b);
+s32 is_locally_controlled_actor(DrawObjFull *o);
 void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
 void func_0034B7D0(s32 a, s32 b, s32 c);
 
 
-void play_resource_flagged_descriptor2d5_then_enter_state6d_and_turn_candidate(DrawObjFull *o) {
+void play_resource_flagged_descriptor2d5(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     FIELD(o, u8, 0x32) = 0xFF;
     FIELD(o, u32, 0xBA0) |= 0x20000000;
@@ -1360,8 +1368,8 @@ void play_resource_flagged_descriptor2d5_then_enter_state6d_and_turn_candidate(D
         FIELD(o, u32, 0x4E4) = 0;
         FIELD(o, u32, 0x4E8) = 0;
         FIELD(o, u32, 0x4EC) = 0;
-        set_resource_instance_high_flag_from_signed_byte_switch_candidate(FIELD(o, u8, 0xC7C), 0);
-        if (is_locally_controlled_actor_candidate(o) == 1) {
+        set_resource_instance_high_flag(FIELD(o, u8, 0xC7C), 0);
+        if (is_locally_controlled_actor(o) == 1) {
             func_0034B7D0(0x10, 0, 0);
         }
     case 1:
@@ -1369,7 +1377,7 @@ void play_resource_flagged_descriptor2d5_then_enter_state6d_and_turn_candidate(D
         or_primary_animation_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC118);
         activate_actor_animation_track_banks(o);
-        create_actor_bound_callback_task_candidate(o, FIELD(o, u8, 0xABB), 4);
+        create_actor_bound_callback_task(o, FIELD(o, u8, 0xABB), 4);
         break;
     case 2:
         if (tick_actor_animation_tracks_candidate(o, 1.0f) == 1) {
@@ -1394,7 +1402,7 @@ extern u8 D_006DC1F0[];
 extern u8 D_006DC200[];
 
 
-void play_descriptors39c_39e_clear_mask2_and_return_base_candidate(DrawObjFull *o) {
+void play_descriptors39c_39e_clear_mask2(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     FIELD(o, u32, 0xBA0) |= 0x800000;
     FIELD(o, u8, 0x32) = 0xFF;
@@ -1452,9 +1460,9 @@ void play_descriptors39c_39e_clear_mask2_and_return_base_candidate(DrawObjFull *
 
 extern u8 D_006DC118[];
 extern u8 D_006DC138[];
-void create_actor_bound_callback_task_candidate(DrawObjFull *o, u8 a, s32 b);
-void set_resource_instance_high_flag_from_signed_byte_switch_candidate(u8 a, s32 b);
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+void create_actor_bound_callback_task(DrawObjFull *o, u8 a, s32 b);
+void set_resource_instance_high_flag(u8 a, s32 b);
+s32 is_locally_controlled_actor(DrawObjFull *o);
 void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
 void func_0034B7D0(s32 a, s32 b, s32 c);
 extern u8 D_006DC120[];
@@ -1463,7 +1471,7 @@ void request_matching_category_three_callback_phase_seven_candidate(DrawObjFull 
 /* match: the second 0xBA0 flag word access goes through an integer address (a repeated FIELD gives an address register). */
 
 
-void play_resource_release_descriptors2d7_26e_then_cleanup_candidate(DrawObjFull *o) {
+void play_resource_release_descriptors2d7_26e(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     FIELD(o, u32, 0xBA4) |= 0x40;
     FIELD(o, u8, 0x32) = 0xFF;
@@ -1481,12 +1489,12 @@ void play_resource_release_descriptors2d7_26e_then_cleanup_candidate(DrawObjFull
         FIELD(o, u32, 0x4E8) = 0;
         FIELD(o, u32, 0x4EC) = 0;
         (*(u32 *)((s32)o + 0xBA0)) |= 0x20000;
-        set_resource_instance_high_flag_from_signed_byte_switch_candidate(FIELD(o, u8, 0xC7C), 1);
+        set_resource_instance_high_flag(FIELD(o, u8, 0xC7C), 1);
     case 1:
         o->act[2]++;
         or_primary_animation_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 0.0f, D_006DC120);
-        create_actor_bound_callback_task_candidate(o, FIELD(o, u8, 0xABB), 5);
+        create_actor_bound_callback_task(o, FIELD(o, u8, 0xABB), 5);
         break;
     case 2:
         if (tick_actor_animation_tracks_candidate(o, 1.0f) == 1) {
@@ -1506,7 +1514,7 @@ void play_resource_release_descriptors2d7_26e_then_cleanup_candidate(DrawObjFull
         break;
     case 0xFF:
         request_matching_category_three_callback_phase_seven_candidate(o);
-        if (is_locally_controlled_actor_candidate(o) == 1) {
+        if (is_locally_controlled_actor(o) == 1) {
             FIELD(o, u8, 0xFAA) = 0;
         }
         FIELD(o, u8, 0x54F) = 0;
@@ -1524,9 +1532,9 @@ void play_resource_release_descriptors2d7_26e_then_cleanup_candidate(DrawObjFull
 
 extern u8 D_006DC118[];
 extern u8 D_006DC138[];
-void create_actor_bound_callback_task_candidate(DrawObjFull *o, u8 a, s32 b);
-void set_resource_instance_high_flag_from_signed_byte_switch_candidate(u8 a, s32 b);
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+void create_actor_bound_callback_task(DrawObjFull *o, u8 a, s32 b);
+void set_resource_instance_high_flag(u8 a, s32 b);
+s32 is_locally_controlled_actor(DrawObjFull *o);
 void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
 void func_0034B7D0(s32 a, s32 b, s32 c);
 extern u8 D_006DC1D0[];
@@ -1534,7 +1542,7 @@ u8 classify_rotated_side_offset_forward_probe_surface_bits_candidate(DrawObjFull
 s32 lookup_actor_current_descriptor_motion_variant_entry_candidate(DrawObjFull *o, s32 id);
 
 
-void play_side_motion_and_classify_collision_before_state80_candidate(DrawObjFull *o) {
+void play_side_motion_and_classify_collision(DrawObjFull *o) {
     s32 angle;
 
     o->unk54A |= 0x17;
@@ -1590,9 +1598,9 @@ void play_side_motion_and_classify_collision_before_state80_candidate(DrawObjFul
 
 extern u8 D_006DC118[];
 extern u8 D_006DC138[];
-void create_actor_bound_callback_task_candidate(DrawObjFull *o, u8 a, s32 b);
-void set_resource_instance_high_flag_from_signed_byte_switch_candidate(u8 a, s32 b);
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+void create_actor_bound_callback_task(DrawObjFull *o, u8 a, s32 b);
+void set_resource_instance_high_flag(u8 a, s32 b);
+s32 is_locally_controlled_actor(DrawObjFull *o);
 void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
 void func_0034B7D0(s32 a, s32 b, s32 c);
 extern u8 D_006DC110[];
@@ -1601,7 +1609,7 @@ s32 animation_event_crosses_frame_candidate_00543460(DrawObjFull *o, u8 layer, f
 /* match: the two blend values come from a two-label switch (the original tests 0x201C, then 0x201B, and shares the -10.0 call). */
 
 
-void align_actor_then_play_descriptor2d3_and_enter_state70_candidate(DrawObjFull *o) {
+void align_actor_then_play_descriptor2d3(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     FIELD(o, u8, 0x32) = 0xFF;
     if (Char_TakeMotionChange(o)) {
@@ -1624,10 +1632,10 @@ void align_actor_then_play_descriptor2d3_and_enter_state70_candidate(DrawObjFull
         FIELD(o, u32, 0x4E4) = 0;
         FIELD(o, u32, 0x4E8) = 0;
         FIELD(o, u32, 0x4EC) = 0;
-        FIELD(o, f32, 0xC34) = FIELD(o, f32, 0xABC);
-        FIELD(o, f32, 0xC3C) = FIELD(o, f32, 0xAC4);
-        FIELD(o, f32, 0xC38) = FIELD(o, f32, 0x3C);
-        FIELD(o, s16, 0xC4C) = FIELD(o, s32, 0xAC8);
+        FIELD(o, f32, 0xC34) = o->unkABC[0];
+        FIELD(o, f32, 0xC3C) = o->unkABC[2];
+        FIELD(o, f32, 0xC38) = o->unk38[1];
+        FIELD(o, s16, 0xC4C) = o->unkAC8;
         Char_StepToDoorSpot(o, 1);
     default:
         if (Char_StepToDoorSpot(o, 1)) {
@@ -1649,7 +1657,7 @@ void align_actor_then_play_descriptor2d3_and_enter_state70_candidate(DrawObjFull
         break;
     case 2:
         if (animation_event_crosses_frame_candidate_00543460(o, 0, D_006E78F4[o->unkAB9][FIELD(o, u8, 0xB99)], 1.0f)) {
-            create_actor_bound_callback_task_candidate(o, FIELD(o, u8, 0xABB), 1);
+            create_actor_bound_callback_task(o, FIELD(o, u8, 0xABB), 1);
         }
         if (tick_actor_animation_tracks_candidate(o, 1.0f) == 1) {
             o->act[0] = 1;
@@ -1657,9 +1665,9 @@ void align_actor_then_play_descriptor2d3_and_enter_state70_candidate(DrawObjFull
             o->act[2] = 0;
             o->act[3] = 0;
             Char_SaveStart(o);
-            FIELD(o, f32, 0xABC) = FIELD(o, f32, 0x38);
-            FIELD(o, f32, 0xAC4) = FIELD(o, f32, 0x40);
-            FIELD(o, s32, 0xAC8) = o->unk92;
+            o->unkABC[0] = o->unk38[0];
+            o->unkABC[2] = o->unk38[2];
+            o->unkAC8 = o->unk92;
         }
         break;
     }
@@ -1674,7 +1682,7 @@ void func_005FABC0(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0x1D;
+        o->unk54F = 0x1D;
         FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
         o->act[2]++;
@@ -1693,8 +1701,8 @@ void func_005FABC0(DrawObjFull *o) {
         }
         break;
     case 3:
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
-        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
+        o->unk54F = 0;
+        o->unk548 &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -1709,13 +1717,13 @@ void func_005FABC0(DrawObjFull *o) {
 extern u8 D_006D5960[];
 
 
-void play_hidden_flag_action30_descriptor709290_then_enter_secondary_c8(DrawObjFull *o) {
+void play_hidden_flag_action30(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     FIELD(o, u8, 0x32) = 0xFF;
     o->unk553 = 0;
     if (Char_TakeMotionChange(o)) {
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
-        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
+        o->unk54F = 0;
+        o->unk548 &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -1727,7 +1735,7 @@ void play_hidden_flag_action30_descriptor709290_then_enter_secondary_c8(DrawObjF
     }
     switch (o->act[2]) {
     case 0:
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0x30;
+        o->unk54F = 0x30;
         FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
         o->act[2]++;
@@ -1758,7 +1766,7 @@ void play_hidden_flag_action30_descriptor709290_then_enter_secondary_c8(DrawObjF
 extern u8 D_006D5988[];
 void route_matching_actor_event_record_to_request_completion_candidate_00571C80(DrawObjFull *o);
 
-void play_ba0_flagged_action30_descriptor7092b8_then_complete_event_and_restore_idle(DrawObjFull *o) {
+void play_ba0_flagged_action30(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     FIELD(o, u32, 0xBA0) |= 0x800000;
     o->unkBA4 |= 0x40;
@@ -1804,10 +1812,10 @@ void play_ba0_flagged_action30_descriptor7092b8_then_complete_event_and_restore_
 extern u8 D_0023AC50;
 
 
-void actor_action_two_state1b_descriptor710378_completion_candidate(DrawObjFull *o) {
+void actor_action_two_state1b(DrawObjFull *o) {
     if (Char_TakeMotionChange(o)) {
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
-        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
+        o->unk54F = 0;
+        o->unk548 &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -1819,14 +1827,14 @@ void actor_action_two_state1b_descriptor710378_completion_candidate(DrawObjFull 
     }
     switch (o->act[2]) {
     case 0:
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0x41;
+        o->unk54F = 0x41;
         FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
         o->act[2]++;
         FIELD(o, u32, 0x4E4) = 0;
         FIELD(o, u32, 0x4E8) = 0;
         FIELD(o, u32, 0x4EC) = 0;
-        FIELD(o, s16, VER(0xBC8, 0xBE0)) = 0;
+        o->unkBC8 = 0;
         FIELD(o, u8, 0x32) = D_00306590.unkC ? 0x1EU : 0x3CU;
     case 1:
         o->act[2]++;
@@ -1839,8 +1847,8 @@ void actor_action_two_state1b_descriptor710378_completion_candidate(DrawObjFull 
         }
         break;
     case 3:
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
-        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
+        o->unk54F = 0;
+        o->unk548 &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -1856,10 +1864,10 @@ extern u8 D_0023AC50;
 extern u8 D_0023AC60[];
 
 
-void actor_action_two_state11_descriptor710388_completion_candidate(DrawObjFull *o) {
+void actor_action_two_state11(DrawObjFull *o) {
     if (Char_TakeMotionChange(o)) {
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
-        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
+        o->unk54F = 0;
+        o->unk548 &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -1871,14 +1879,14 @@ void actor_action_two_state11_descriptor710388_completion_candidate(DrawObjFull 
     }
     switch (o->act[2]) {
     case 0:
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0x80;
+        o->unk54F = 0x80;
         FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
         o->act[2]++;
         FIELD(o, u32, 0x4E4) = 0;
         FIELD(o, u32, 0x4E8) = 0;
         FIELD(o, u32, 0x4EC) = 0;
-        FIELD(o, s16, VER(0xBC8, 0xBE0)) = 0;
+        o->unkBC8 = 0;
     case 1:
         o->act[2]++;
         or_primary_animation_track_flags_82(o);
@@ -1891,8 +1899,8 @@ void actor_action_two_state11_descriptor710388_completion_candidate(DrawObjFull 
         }
         break;
     case 3:
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
-        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
+        o->unk54F = 0;
+        o->unk548 &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -1908,11 +1916,11 @@ extern u8 D_0023AC50;
 extern u8 D_006DC4D0[];
 
 
-void actor_action_two_state19_short_descriptor_completion_candidate(DrawObjFull *o) {
+void actor_action_two_state19_short(DrawObjFull *o) {
     o->unk54A |= 0x10;
     if (Char_TakeMotionChange(o)) {
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
-        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
+        o->unk54F = 0;
+        o->unk548 &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -1924,14 +1932,14 @@ void actor_action_two_state19_short_descriptor_completion_candidate(DrawObjFull 
     }
     switch (o->act[2]) {
     case 0:
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0x41;
+        o->unk54F = 0x41;
         FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
         o->act[2]++;
         FIELD(o, u32, 0x4E4) = 0;
         FIELD(o, u32, 0x4E8) = 0;
         FIELD(o, u32, 0x4EC) = 0;
-        FIELD(o, s16, VER(0xBC8, 0xBE0)) = 0;
+        o->unkBC8 = 0;
         FIELD(o, u8, 0x32) = D_00306590.unkC ? VER(5U, 12U) : VER(0xAU, 24U);
     case 1:
         o->act[2]++;
@@ -1945,8 +1953,8 @@ void actor_action_two_state19_short_descriptor_completion_candidate(DrawObjFull 
         }
         break;
     case 0xFF:
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
-        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
+        o->unk54F = 0;
+        o->unk548 &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -1962,14 +1970,15 @@ extern u8 D_006D57D0[];
 void func_00558440(DrawObjFull *o);
 
 
-void initialize_numeric_action27_contact_alignment_then_tick_selected_motion(DrawObjFull *o) {
+/* Plays the looping motion of action 0x27 and ticks its animation. */
+void initialize_numeric_action27_contact(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0x27;
+        o->unk54F = 0x27;
         FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
         o->act[2]++;
@@ -1989,11 +1998,12 @@ void initialize_numeric_action27_contact_alignment_then_tick_selected_motion(Dra
     }
 }
 
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
-void request_class_zero_actor_sound_from_identity_bank_candidate(DrawObjFull *o, s32 a);
+s32 is_locally_controlled_actor(DrawObjFull *o);
+void request_class0_actor_sound(DrawObjFull *o, s32 a);
 void clear_active_byte_zero_for_both_actor_animation_track_banks(DrawObjFull *o);
 
 
+/* Sets up an actor whose health is gone, then ticks its animation with its root movement cleared. */
 void enter_zero_health_stop_then_tick_animation_with_root_delta_cleared_candidate(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     FIELD(o, u8, 0x32) = 0xFF;
@@ -2006,17 +2016,17 @@ void enter_zero_health_stop_then_tick_animation_with_root_delta_cleared_candidat
         o->unk54F = 0xA0;
         o->unkBA0 |= VER(0x120, 0x140);
         FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
-        FIELD(o, s16, VER(0x544, 0x540)) = 0;
+        o->unk544 = 0;
         Char_SaveStart(o);
         FIELD(o, u32, 0x4E4) = 0;
         FIELD(o, u32, 0x4E8) = 0;
         FIELD(o, u32, 0x4EC) = 0;
         if (o->type == 0) {
-            request_room_owner_by_session_mode_candidate(o->kind);
+            request_room_owner_by_session_mode(o->kind);
         }
-        if (is_locally_controlled_actor_candidate(o) == 1) {
+        if (is_locally_controlled_actor(o) == 1) {
             D_0048BF60.unkA7 = 1;
-            request_class_zero_actor_sound_from_identity_bank_candidate(o, 0);
+            request_class0_actor_sound(o, 0);
         }
         clear_active_byte_zero_for_both_actor_animation_track_banks(o);
     case 1:
@@ -2031,7 +2041,7 @@ void enter_zero_health_stop_then_tick_animation_with_root_delta_cleared_candidat
 extern u8 D_0023A7D0;
 
 
-void actor_motion02f8_zero_blend_phase_sequence_and_return_base_candidate(DrawObjFull *o) {
+void actor_motion02f8_zero_blend_phase(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     FIELD(o, u8, 0x32) = 0xFF;
     if (Char_TakeMotionChange(o)) {
@@ -2072,10 +2082,10 @@ void actor_motion02f8_zero_blend_phase_sequence_and_return_base_candidate(DrawOb
 }
 
 extern u8 D_006D5818[];
-void request_randomized_actor_sound_variant_for_class_zero_or_one_candidate(DrawObjFull *o);
+void request_random_actor_sound_variant(DrawObjFull *o);
 
 
-void tick_secondary_three_motion_30C_then_enter_action_one_substate_81_candidate(DrawObjFull *o) {
+void tick_secondary_three_motion_30C(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     FIELD(o, u32, 0xBA0) |= 0x800000;
     o->unkBA4 |= 0x40;
@@ -2086,7 +2096,7 @@ void tick_secondary_three_motion_30C_then_enter_action_one_substate_81_candidate
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        request_randomized_actor_sound_variant_for_class_zero_or_one_candidate(o);
+        request_random_actor_sound_variant(o);
     case 1:
         o->act[2]++;
         FIELD(o, u8, 0x54F) = 0x27;
@@ -2136,10 +2146,10 @@ void func_0054F1C0(DrawObjFull *o) {
         FIELD(o, u32, 0x4E4) = 0;
         FIELD(o, u32, 0x4E8) = 0;
         FIELD(o, u32, 0x4EC) = 0;
-        FIELD(o, f32, 0xC34) = FIELD(o, f32, 0xABC);
-        FIELD(o, f32, 0xC3C) = FIELD(o, f32, 0xAC4);
-        FIELD(o, f32, 0xC38) = FIELD(o, f32, 0x3C);
-        FIELD(o, s16, 0xC4C) = FIELD(o, s32, 0xAC8);
+        FIELD(o, f32, 0xC34) = o->unkABC[0];
+        FIELD(o, f32, 0xC3C) = o->unkABC[2];
+        FIELD(o, f32, 0xC38) = o->unk38[1];
+        FIELD(o, s16, 0xC4C) = o->unkAC8;
         Char_StepToDoorSpot(o, 0);
     default:
         if (Char_StepToDoorSpot(o, 0)) {
@@ -2174,10 +2184,10 @@ void func_0054F1C0(DrawObjFull *o) {
 extern u8 D_0023AC58;
 
 
-void play_visual42_descriptore3_at_unit_rate_then_return_base_candidate(DrawObjFull *o) {
+void play_visual42_descriptore3_at_unit_rate(DrawObjFull *o) {
     if (Char_TakeMotionChange(o)) {
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
-        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
+        o->unk54F = 0;
+        o->unk548 &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -2190,12 +2200,12 @@ void play_visual42_descriptore3_at_unit_rate_then_return_base_candidate(DrawObjF
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0x42;
+        o->unk54F = 0x42;
         FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
     case 1:
         o->act[2]++;
-        FIELD(o, f32, VER(0xBA8, 0xBC0)) = 1.0f;
+        o->unkBA8 = 1.0f;
         Char_StartMotionRef(o, 0.0f, 10.0f, &D_0023AC58);
         break;
     case 2:
@@ -2204,8 +2214,8 @@ void play_visual42_descriptore3_at_unit_rate_then_return_base_candidate(DrawObjF
         }
         break;
     case 3:
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
-        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
+        o->unk54F = 0;
+        o->unk548 &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -2222,10 +2232,10 @@ s32 animation_event_crosses_frame_candidate_00543460(DrawObjFull *o, u8 layer, f
 void consume_actor_content_one_nine_eight_with_parameterized_instance_paths_candidate(DrawObjFull *o, s32 a);
 
 
-void actor_action_two_state18_frame16_resource_request_candidate(DrawObjFull *o) {
+void actor_action_two_state18_frame16(DrawObjFull *o) {
     if (Char_TakeMotionChange(o)) {
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
-        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
+        o->unk54F = 0;
+        o->unk548 &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -2237,14 +2247,14 @@ void actor_action_two_state18_frame16_resource_request_candidate(DrawObjFull *o)
     }
     switch (o->act[2]) {
     case 0:
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0x41;
+        o->unk54F = 0x41;
         FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
         o->act[2]++;
         FIELD(o, u32, 0x4E4) = 0;
         FIELD(o, u32, 0x4E8) = 0;
         FIELD(o, u32, 0x4EC) = 0;
-        FIELD(o, s16, VER(0xBC8, 0xBE0)) = 0;
+        o->unkBC8 = 0;
     case 1:
         o->act[2]++;
         or_primary_animation_track_flags_82(o);
@@ -2261,8 +2271,8 @@ void actor_action_two_state18_frame16_resource_request_candidate(DrawObjFull *o)
         }
         break;
     case 0xB:
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
-        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
+        o->unk54F = 0;
+        o->unk548 &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -2277,11 +2287,11 @@ void actor_action_two_state18_frame16_resource_request_candidate(DrawObjFull *o)
 extern u8 D_006D6E30[];
 void *Char_Get(u8 type, u8 n);
 s32 func_00346C50(const f32 *a, const f32 *b);
-void request_randomized_actor_sound_variant_for_class_zero_or_one_candidate(DrawObjFull *o);
+void request_random_actor_sound_variant(DrawObjFull *o);
 void emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(DrawObjFull *o);
 
 
-void tick_related_actor_148_149_reverse_heading_response_then_substate_4A_candidate(DrawObjFull *o) {
+void tick_related_actor_148_149_reverse(DrawObjFull *o) {
     u8 *p;
 
     o->unk54A |= 0x1F;
@@ -2309,7 +2319,7 @@ void tick_related_actor_148_149_reverse_heading_response_then_substate_4A_candid
         } else {
             o->unk92 = (s16)func_00346C50((f32 *)((u8 *)o + 0x38), (f32 *)(p + 0x38)) + 0x8000;
             Char_StartMotionRef(o, 0.0f, 20.0f, D_006D6E30 + FIELD(o, u8, 0xB99) * 8);
-            request_randomized_actor_sound_variant_for_class_zero_or_one_candidate(o);
+            request_random_actor_sound_variant(o);
             emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
         }
         break;
@@ -2330,7 +2340,7 @@ void tick_related_actor_148_149_reverse_heading_response_then_substate_4A_candid
     }
 }
 
-void play_d2_d3_recovery_motion_then_undo_quarter_turn_and_enter_cd(DrawObjFull *o) {
+void play_d2_d3_recovery_motion(DrawObjFull *o) {
     s32 angle;
 
     o->unk54A |= 0x1F;
@@ -2386,7 +2396,7 @@ void route_matching_actor_event_record_to_request_completion_candidate_00571C80(
 void func_00590380(DrawObjFull *o);
 void func_00590380(DrawObjFull *o);
 #endif
-void delay_action3d_motion_then_clear_control_bit_complete_event_and_restore_idle(DrawObjFull *o) {
+void delay_action3d_motion(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     o->unkBA4 |= 0x40;
     o->unk31[1] = 0xFF;
@@ -2416,7 +2426,7 @@ void delay_action3d_motion_then_clear_control_bit_complete_event_and_restore_idl
 #endif
         FIELD(o, u16, 0xC) = D_0023A7F8;
     case 1:
-        if (FIELD(o, s16, 0xC)-- == 0) {
+        if (o->unkC-- == 0) {
             o->act[2]++;
         }
         break;
@@ -2443,9 +2453,9 @@ void delay_action3d_motion_then_clear_control_bit_complete_event_and_restore_idl
         FIELD(o, u32, 0x4EC) = 0;
         o->unk54F = 0;
 #ifdef VERSION_F2
-        FIELD(o, s16, 0x544) &= ~1;
+        o->unk548 &= ~1;
 #else
-        FIELD(o, s16, 0x548) &= ~1;
+        o->unk548 &= ~1;
 #endif
         o->act[0] = 1;
         o->act[1] = 0;
@@ -2463,13 +2473,13 @@ extern u8 D_006DC448[];
 extern u8 D_006DC450[];
 
 
-void actor_action_two_state15_descriptor_hold_and_exit_candidate(DrawObjFull *o) {
+void actor_action_two_state15_descriptor_hold(DrawObjFull *o) {
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0x41;
+        o->unk54F = 0x41;
         FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
         o->act[2]++;
@@ -2487,14 +2497,14 @@ void actor_action_two_state15_descriptor_hold_and_exit_candidate(DrawObjFull *o)
         }
         break;
     case 0xA:
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0x41;
+        o->unk54F = 0x41;
         FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
         o->act[2]++;
         FIELD(o, u32, 0x4E4) = 0;
         FIELD(o, u32, 0x4E8) = 0;
         FIELD(o, u32, 0x4EC) = 0;
-        FIELD(o, s16, VER(0xBC8, 0xBE0)) = 0;
+        o->unkBC8 = 0;
         or_primary_animation_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC448);
         activate_actor_animation_track_banks(o);
@@ -2513,8 +2523,8 @@ void actor_action_two_state15_descriptor_hold_and_exit_candidate(DrawObjFull *o)
         }
         break;
     case 6:
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
-        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
+        o->unk54F = 0;
+        o->unk548 &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -2538,7 +2548,7 @@ f32 Char_GetMotionLoopFrame(DrawObjFull *o, s32 id, u16 which);
 s16 Char_GetTurnSpeed(DrawObjFull *o);
 
 
-void actor_action_two_state5_turn_negative_resource_motion_candidate(DrawObjFull *o) {
+void actor_action_two_state5_turn_negative(DrawObjFull *o) {
     u16 k;
 
     k = D_006E5945[(u16)FIELD(o, u16, 0xCA8) * 0x44];
@@ -2597,7 +2607,7 @@ void actor_action_two_state5_turn_negative_resource_motion_candidate(DrawObjFull
     }
 }
 
-void actor_action_two_state6_turn_positive_resource_motion_candidate(DrawObjFull *o) {
+void actor_action_two_state6_turn_positive(DrawObjFull *o) {
     u16 k;
 
     k = D_006E5945[(u16)FIELD(o, u16, 0xCA8) * 0x44];
@@ -2658,15 +2668,15 @@ void actor_action_two_state6_turn_positive_resource_motion_candidate(DrawObjFull
 
 extern u8 D_006DC118[];
 extern u8 D_006DC138[];
-void create_actor_bound_callback_task_candidate(DrawObjFull *o, u8 a, s32 b);
-void set_resource_instance_high_flag_from_signed_byte_switch_candidate(u8 a, s32 b);
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+void create_actor_bound_callback_task(DrawObjFull *o, u8 a, s32 b);
+void set_resource_instance_high_flag(u8 a, s32 b);
+s32 is_locally_controlled_actor(DrawObjFull *o);
 void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
 void func_0034B7D0(s32 a, s32 b, s32 c);
 extern u8 D_006D6E30[];
 void *Char_Get(u8 type, u8 n);
 s32 func_00346C50(const f32 *a, const f32 *b);
-void request_randomized_actor_sound_variant_for_class_zero_or_one_candidate(DrawObjFull *o);
+void request_random_actor_sound_variant(DrawObjFull *o);
 void emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(DrawObjFull *o);
 extern u8 D_006D6E40[];
 f32 flAbs(f32 x);
@@ -2674,7 +2684,7 @@ void Char_DropHeldItems(DrawObjFull *o, s32 a);
 /* match: the yaw index is computed before the yaw store in the near branch and after it in the far branch, as in the original; the +0x8000 stays a plain add. */
 
 
-void tick_related_actor_facing_motion_then_zero_health_action_four_substate_four_candidate(DrawObjFull *o) {
+void tick_related_actor_facing_motion(DrawObjFull *o) {
     u8 *p;
     s16 yaw;
     s16 idx;
@@ -2711,7 +2721,7 @@ void tick_related_actor_facing_motion_then_zero_health_action_four_substate_four
                 o->unk92 = yaw + 0x8000;
             }
             Char_StartMotionRef(o, 0.0f, 10.0f, D_006D6E40 + idx * 8);
-            request_randomized_actor_sound_variant_for_class_zero_or_one_candidate(o);
+            request_random_actor_sound_variant(o);
             emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
         }
         break;
@@ -2740,15 +2750,15 @@ void tick_related_actor_facing_motion_then_zero_health_action_four_substate_four
 
 extern u8 D_006DC118[];
 extern u8 D_006DC138[];
-void create_actor_bound_callback_task_candidate(DrawObjFull *o, u8 a, s32 b);
-void set_resource_instance_high_flag_from_signed_byte_switch_candidate(u8 a, s32 b);
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+void create_actor_bound_callback_task(DrawObjFull *o, u8 a, s32 b);
+void set_resource_instance_high_flag(u8 a, s32 b);
+s32 is_locally_controlled_actor(DrawObjFull *o);
 void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
 void func_0034B7D0(s32 a, s32 b, s32 c);
 extern u8 D_006D6E30[];
 void *Char_Get(u8 type, u8 n);
 s32 func_00346C50(const f32 *a, const f32 *b);
-void request_randomized_actor_sound_variant_for_class_zero_or_one_candidate(DrawObjFull *o);
+void request_random_actor_sound_variant(DrawObjFull *o);
 void emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(DrawObjFull *o);
 extern u8 D_006D6E40[];
 extern u8 D_006D6E00[];
@@ -2756,7 +2766,7 @@ f32 flAbs(f32 x);
 void Char_DropHeldItems(DrawObjFull *o, s32 a);
 
 
-void tick_related_actor_14A_14B_facing_response_then_restore_base_candidate(DrawObjFull *o) {
+void tick_related_actor_14A_14B_facing(DrawObjFull *o) {
     u8 *p;
     s16 yaw;
     s16 idx;
@@ -2793,7 +2803,7 @@ void tick_related_actor_14A_14B_facing_response_then_restore_base_candidate(Draw
                 o->unk92 = yaw + 0x8000;
             }
             Char_StartMotionRef(o, 0.0f, 20.0f, D_006D6E00 + idx * 8);
-            request_randomized_actor_sound_variant_for_class_zero_or_one_candidate(o);
+            request_random_actor_sound_variant(o);
             emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
         }
         break;
@@ -2818,22 +2828,22 @@ void tick_related_actor_14A_14B_facing_response_then_restore_base_candidate(Draw
 
 extern u8 D_006DC118[];
 extern u8 D_006DC138[];
-void create_actor_bound_callback_task_candidate(DrawObjFull *o, u8 a, s32 b);
-void set_resource_instance_high_flag_from_signed_byte_switch_candidate(u8 a, s32 b);
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+void create_actor_bound_callback_task(DrawObjFull *o, u8 a, s32 b);
+void set_resource_instance_high_flag(u8 a, s32 b);
+s32 is_locally_controlled_actor(DrawObjFull *o);
 void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
 void func_0034B7D0(s32 a, s32 b, s32 c);
 extern u8 D_006D6E30[];
 void *Char_Get(u8 type, u8 n);
 s32 func_00346C50(const f32 *a, const f32 *b);
-void request_randomized_actor_sound_variant_for_class_zero_or_one_candidate(DrawObjFull *o);
+void request_random_actor_sound_variant(DrawObjFull *o);
 void emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(DrawObjFull *o);
 extern u8 D_006D6EB0[];
 f32 flAbs(f32 x);
 void Char_DropHeldItems(DrawObjFull *o, s32 a);
 
 
-void tick_related_actor_facing_alternate_motion_bank_then_zero_health_substate_four_candidate(DrawObjFull *o) {
+void tick_related_actor_facing_alternate(DrawObjFull *o) {
     u8 *p;
     s16 yaw;
     s16 idx;
@@ -2870,7 +2880,7 @@ void tick_related_actor_facing_alternate_motion_bank_then_zero_health_substate_f
                 o->unk92 = yaw + 0x8000;
             }
             Char_StartMotionRef(o, 0.0f, 10.0f, D_006D6EB0 + idx * 8);
-            request_randomized_actor_sound_variant_for_class_zero_or_one_candidate(o);
+            request_random_actor_sound_variant(o);
             emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
         }
         break;
@@ -2902,12 +2912,12 @@ extern u8 D_006DC418[];
 /* match: the saved condition byte is written back through the natural member o->unkB9B (repeated FIELD accesses at one offset make an address register); the base-return blocks are written out as in the other action states. */
 
 
-void hold_visual1e_secondary_descriptor_then_external_ff_release_candidate(DrawObjFull *o) {
-    u8 saved = FIELD(o, u8, VER(0xB9B, 0xBB2));
+void hold_visual1e_secondary_descriptor(DrawObjFull *o) {
+    u8 saved = o->unkB9B;
 
     if (Char_TakeMotionChange(o)) {
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0;
-        FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
+        o->unk54F = 0;
+        o->unk548 &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
@@ -2920,12 +2930,12 @@ void hold_visual1e_secondary_descriptor_then_external_ff_release_candidate(DrawO
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        FIELD(o, u8, VER(0x54F, 0x54B)) = 0x1E;
+        o->unk54F = 0x1E;
         FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
     case 1:
         o->act[2]++;
-        FIELD(o, f32, VER(0xBA8, 0xBC0)) = 1.0f;
+        o->unkBA8 = 1.0f;
         o->unkB9B = 0;
         Char_StartMotion(o, 0x2051, 0.0f, -12.0f);
         o->unkB9B = saved;
@@ -2934,11 +2944,11 @@ void hold_visual1e_secondary_descriptor_then_external_ff_release_candidate(DrawO
         break;
     case 2:
     case 3:
-        tick_actor_animation_tracks_candidate(o, FIELD(o, f32, VER(0xBA8, 0xBC0)));
+        tick_actor_animation_tracks_candidate(o, o->unkBA8);
         break;
     case 0xFF:
         o->act[2] = 4;
-        FIELD(o, f32, VER(0xBA8, 0xBC0)) = 1.0f;
+        o->unkBA8 = 1.0f;
         o->unkB9B = 0;
         Char_StartMotion(o, 0x2051, 0.0f, 0.0f);
         o->unkB9B = saved;
@@ -2966,10 +2976,10 @@ void hold_visual1e_secondary_descriptor_then_external_ff_release_candidate(DrawO
 extern u8 D_006DC428[];
 extern u8 D_006DC430[];
 extern s32 D_00389660[];
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+s32 is_locally_controlled_actor(DrawObjFull *o);
 
 
-void actor_action_two_state14_event_followup_descriptors_candidate(DrawObjFull *o) {
+void actor_action_two_state14_event_followup(DrawObjFull *o) {
     if (Char_TakeMotionChange(o)) {
         FIELD(o, u8, 0x54F) = 0;
         FIELD(o, s16, 0x548) &= ~1;
@@ -2992,7 +3002,7 @@ void actor_action_two_state14_event_followup_descriptors_candidate(DrawObjFull *
         FIELD(o, u32, 0x4E8) = 0;
         FIELD(o, u32, 0x4EC) = 0;
         FIELD(o, s16, 0xBC8) = 0;
-        if (is_locally_controlled_actor_candidate(o) == 1) {
+        if (is_locally_controlled_actor(o) == 1) {
             D_00389660[0]++;
         }
     case 1:
@@ -3040,16 +3050,16 @@ void actor_action_two_state14_event_followup_descriptors_candidate(DrawObjFull *
 }
 
 extern u8 D_006DC148[];
-void set_resource_instance_high_flag_from_signed_byte_switch_candidate(u8 a, s32 b);
+void set_resource_instance_high_flag(u8 a, s32 b);
 void func_0034B7D0(s32 a, s32 b, s32 c);
-void request_class_zero_actor_sound_from_identity_bank_candidate(DrawObjFull *o, s32 a);
+void request_class0_actor_sound(DrawObjFull *o, s32 a);
 void attach_contact_descriptor_from_three_banks_to_owner_packet(DrawObjFull *o, s32 id, s32 a);
 s32 animation_event_crosses_frame_candidate_00543460(DrawObjFull *o, u8 layer, f32 frame, f32 speed);
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+s32 is_locally_controlled_actor(DrawObjFull *o);
 /* match: the shared halfword at +0xC and the flag word at +0xBA0 use the natural/integer-address forms that avoid an address register. */
 
 
-void delay_resource_release_then_descriptor348_frame16_effect_and_cleanup_candidate(DrawObjFull *o) {
+void delay_resource_release(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     o->unkBA4 |= 0x40;
     o->unk31[1] = 0xFF;
@@ -3067,24 +3077,24 @@ void delay_resource_release_then_descriptor348_frame16_effect_and_cleanup_candid
         FIELD(o, u32, 0x4E8) = 0;
         FIELD(o, u32, 0x4EC) = 0;
         o->unkBA0 |= 0x20000;
-        FIELD(o, s16, 0xC) = D_00306590.unkC ? 0xFU : 0x1EU;
-        set_resource_instance_high_flag_from_signed_byte_switch_candidate(FIELD(o, u8, 0xC7C), 1);
-        if (is_locally_controlled_actor_candidate(o) == 1) {
+        o->unkC = D_00306590.unkC ? 0xFU : 0x1EU;
+        set_resource_instance_high_flag(FIELD(o, u8, 0xC7C), 1);
+        if (is_locally_controlled_actor(o) == 1) {
             func_0034B7D0(0x11, 0, 0);
         }
     case 1:
-        if (FIELD(o, s16, 0xC) != 0) {
+        if (o->unkC != 0) {
             (*(s16 *)((s32)o + 0xC))--;
             tick_actor_animation_tracks_candidate(o, 1.0f);
         } else {
             o->act[2]++;
             or_primary_animation_track_flags_82(o);
             Char_StartMotionRef(o, 0.0f, 0.0f, D_006DC148);
-            request_class_zero_actor_sound_from_identity_bank_candidate(o, 1);
+            request_class0_actor_sound(o, 1);
         }
         break;
     case 2:
-        if (!(FIELD(o, f32, 0x1E4) < 40.0f)) {
+        if (!(o->unk1E4 < 40.0f)) {
             o->unk54A &= ~1;
         }
         if (animation_event_crosses_frame_candidate_00543460(o, 1, 16.0f, FIELD(o, f32, 0xBA8))) {
@@ -3097,7 +3107,7 @@ void delay_resource_release_then_descriptor348_frame16_effect_and_cleanup_candid
         break;
     case 0xFF:
         o->unk54A &= ~1;
-        if (is_locally_controlled_actor_candidate(o) == 1) {
+        if (is_locally_controlled_actor(o) == 1) {
             FIELD(o, u8, 0xFAA) = 0;
         }
         FIELD(o, u8, 0x54F) = 0;
@@ -3117,13 +3127,13 @@ extern u8 D_006DC390[];
 extern u8 D_006DC3A0[];
 s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how);
 extern u8 D_006DC150[];
-void create_class_zero_actor_bound_model_slot_curve_task(DrawObjFull *o, u8 a, s32 b);
-void create_actor_bound_callback_task_candidate(DrawObjFull *o, u8 a, s32 b);
+void create_class_zero_actor_bound_model_slot(DrawObjFull *o, u8 a, s32 b);
+void create_actor_bound_callback_task(DrawObjFull *o, u8 a, s32 b);
 s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how);
 /* match: k is left unset for the other values of act[1] (the original reads an unset register there too). */
 
 
-void align_states71_72_then_select_descriptor365_or368_and_return_base_candidate(DrawObjFull *o) {
+void align_states71_72(DrawObjFull *o) {
     u16 k;
 
     o->unk54A |= 0x1F;
@@ -3148,10 +3158,10 @@ void align_states71_72_then_select_descriptor365_or368_and_return_base_candidate
         FIELD(o, u32, 0x4E4) = 0;
         FIELD(o, u32, 0x4E8) = 0;
         FIELD(o, u32, 0x4EC) = 0;
-        FIELD(o, f32, 0xC34) = FIELD(o, f32, 0xABC);
-        FIELD(o, f32, 0xC3C) = FIELD(o, f32, 0xAC4);
-        FIELD(o, f32, 0xC38) = FIELD(o, f32, 0x3C);
-        FIELD(o, s16, 0xC4C) = FIELD(o, s32, 0xAC8);
+        FIELD(o, f32, 0xC34) = o->unkABC[0];
+        FIELD(o, f32, 0xC3C) = o->unkABC[2];
+        FIELD(o, f32, 0xC38) = o->unk38[1];
+        FIELD(o, s16, 0xC4C) = o->unkAC8;
         Char_StepToDoorSpot(o, 0);
         break;
     default:
@@ -3165,11 +3175,11 @@ void align_states71_72_then_select_descriptor365_or368_and_return_base_candidate
         switch (o->act[1]) {
         case 0x71:
             k = 0;
-            create_class_zero_actor_bound_model_slot_curve_task(o, FIELD(o, u8, 0xABB), 0);
+            create_class_zero_actor_bound_model_slot(o, FIELD(o, u8, 0xABB), 0);
             break;
         case 0x72:
             k = 1;
-            create_actor_bound_callback_task_candidate(o, FIELD(o, u8, 0xABB), 0);
+            create_actor_bound_callback_task(o, FIELD(o, u8, 0xABB), 0);
             break;
         }
         switch (o->unk520) {
@@ -3205,7 +3215,7 @@ extern u8 D_006DC1D0[];
 s32 lookup_actor_current_descriptor_motion_variant_entry_candidate(DrawObjFull *o, s32 id);
 
 
-void align_then_play_descriptor399_and_enter_state81_candidate(DrawObjFull *o) {
+void align_then_play_descriptor399(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     FIELD(o, u32, 0xBA0) |= 0x800000;
     FIELD(o, u8, 0x32) = 0xFF;
@@ -3221,10 +3231,10 @@ void align_then_play_descriptor399_and_enter_state81_candidate(DrawObjFull *o) {
         FIELD(o, u32, 0x4E4) = 0;
         FIELD(o, u32, 0x4E8) = 0;
         FIELD(o, u32, 0x4EC) = 0;
-        FIELD(o, f32, 0xC34) = FIELD(o, f32, 0xABC);
-        FIELD(o, f32, 0xC3C) = FIELD(o, f32, 0xAC4);
-        FIELD(o, f32, 0xC38) = FIELD(o, f32, 0x3C);
-        FIELD(o, s16, 0xC4C) = FIELD(o, s32, 0xAC8);
+        FIELD(o, f32, 0xC34) = o->unkABC[0];
+        FIELD(o, f32, 0xC3C) = o->unkABC[2];
+        FIELD(o, f32, 0xC38) = o->unk38[1];
+        FIELD(o, s16, 0xC4C) = o->unkAC8;
         Char_StepToDoorSpot(o, 0);
         break;
     default:

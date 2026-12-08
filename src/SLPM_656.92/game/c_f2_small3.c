@@ -17,6 +17,7 @@ typedef struct {
     u8 unk2A;           /* 0x2A */
 } PosRec2;
 
+/* When the animation reaches its end, moves to the next phase, turns the actor half a turn and starts motion 0x41. */
 void func_0067AE40(Thing *t) {
     if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) > 0) {
         t->act[2]++;
@@ -25,6 +26,7 @@ void func_0067AE40(Thing *t) {
     }
 }
 
+/* When the animation reaches its end, moves to the next phase and starts motion 0x29 with a four-step cycle. */
 void func_00679920(Thing *t) {
     if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) > 0) {
         t->act[2]++;
@@ -34,6 +36,7 @@ void func_00679920(Thing *t) {
     }
 }
 
+/* Decodes a packed position from a message into a record and copies a byte. */
 s32 func_006EB6B0(PosRec2 *r, u8 *src) {
     s32 v[3];
     u8 flag = 0;
@@ -46,6 +49,7 @@ s32 func_006EB6B0(PosRec2 *r, u8 *src) {
     return 0;
 }
 
+/* When the animation reaches its end, moves to the next phase, turns the actor half a turn and starts motion 0x41. */
 void func_0067BDA0(Thing *t) {
     if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) > 0) {
         t->act[2]++;
@@ -54,6 +58,7 @@ void func_0067BDA0(Thing *t) {
     }
 }
 
+/* When the animation reaches its end, moves to the next phase, turns the actor half a turn and starts motion 0x41. */
 void func_0067C260(Thing *t) {
     if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) > 0) {
         t->act[2]++;
@@ -62,6 +67,7 @@ void func_0067C260(Thing *t) {
     }
 }
 
+/* When the animation reaches its end, moves to the next phase and starts motion 0x29 with a four-step cycle. */
 void func_0067A200(Thing *t) {
     if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) > 0) {
         t->act[2]++;
@@ -71,6 +77,7 @@ void func_0067A200(Thing *t) {
     }
 }
 
+/* When the animation reaches its end, moves to the next phase and starts motion 0x25 with a four-step cycle. */
 void func_0067A8F0(Thing *t) {
     if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) > 0) {
         t->act[2]++;
@@ -80,6 +87,7 @@ void func_0067A8F0(Thing *t) {
     }
 }
 
+/* Decodes a packed position from a message into a record and copies a byte. */
 s32 func_006EF770(PosRec2 *r, u8 *src) {
     s32 v[3];
     u8 flag = 0;
@@ -92,6 +100,7 @@ s32 func_006EF770(PosRec2 *r, u8 *src) {
     return 0;
 }
 
+/* Decodes a packed position from a message into a record and copies a byte. */
 s32 func_006EFD90(PosRec2 *r, u8 *src) {
     s32 v[3];
     u8 flag = 0;

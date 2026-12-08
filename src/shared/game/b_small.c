@@ -18,16 +18,19 @@ extern s32 D_00720AB8[];
 
 void RoomObj_UpdatePos(RoomExtraSlot *s);
 
+/* Copies a list of 32-byte records into the room table and stores their count. */
 void func_00652B30(s32 *p) {
     D_0023BE0C = p[0];
     flMemcpy(D_00489810, p + 1, D_0023BE0C << 5);
 }
 
-void publish_room_grid_object_center_for_masked_slot_adapter_candidate(u8 slot) {
+/* Updates a room grid object's position record. */
+void publish_room_grid_object_center(u8 slot) {
     RoomObj_UpdatePos(&D_00395720[slot & 0x1F]);
 }
 
-void initialize_actor_6d75d0_variant_three_disabled_fields_candidate(u8 *o) {
+/* Hides the actor and clears its counters and flag bytes. */
+void initialize_actor_6d75d0_variant_three(u8 *o) {
     FIELD(o, u8, 0x1) = 0;
     FIELD(o, u8, VER(0x553, 0x54F)) = 0;
     FIELD(o, u8, VER(0xBAC, 0xBC4)) = 0;
@@ -37,6 +40,7 @@ void initialize_actor_6d75d0_variant_three_disabled_fields_candidate(u8 *o) {
     FIELD(o, s16, VER(0x544, 0x540)) = 0;
 }
 
+/* Sets the item message cache control word, or zero when the cache is not allocated. */
 void set_item_message_cache_control_word_when_allocated_candidate(s32 v) {
     if (D_00720AB8[0] == 0) {
         v = 0;
@@ -44,7 +48,8 @@ void set_item_message_cache_control_word_when_allocated_candidate(s32 v) {
     D_00720AA0[0] = v;
 }
 
-void patch_guest_dma_and_direct_qword_count_header(u32 *p, u32 n) {
+/* Fills in a DMA header for n quadwords: a cnt tag and a DIRECT command. */
+void patch_guest_dma(u32 *p, u32 n) {
     p[0] = n | 0x10000000;
     p[1] = 0;
     p[2] = 0;

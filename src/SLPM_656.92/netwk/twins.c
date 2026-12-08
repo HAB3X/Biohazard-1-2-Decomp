@@ -433,9 +433,9 @@ void lobby_page_dispatcher(u8 *o) {
 extern s8 D_0062E64B[];
 extern s32 D_00313814[];
 extern u8 D_0024B38C;
-void draw_status_sprite_three_passes_after_frame_drain_candidate(void);
-void func_001B4750(void);
-void set_active_font_control_word_a0_candidate(s32);
+void draw_status_sprite_three_passes(void);
+void load_image_into_big_buffer(void);
+void set_active_font_control_word_a0(s32);
 s32 load_lobby_dictionary_into_workspace(void);
 void func_0059A740(s32, void *);
 void func_005BE050(u8 *);
@@ -447,13 +447,13 @@ void func_005433F0(void) {
 
     switch (D_0062E64B[0]) {
     case 0:
-        draw_status_sprite_three_passes_after_frame_drain_candidate();
-        func_001B4750();
-        set_active_font_control_word_a0_candidate(1);
+        draw_status_sprite_three_passes();
+        load_image_into_big_buffer();
+        set_active_font_control_word_a0(1);
         ((s8 *)w)[0x41B]++;
         break;
     case 1:
-        draw_status_sprite_three_passes_after_frame_drain_candidate();
+        draw_status_sprite_three_passes();
         assets = load_lobby_dictionary_into_workspace();
         if (assets != 0) {
             func_0059A740(D_00313814[0] + 0x32100, (void *)assets);
@@ -766,7 +766,7 @@ void func_00548EC0(u8 *w) {
             m->step++;
             m->timer = 8;
             request_modal_close_by_id_or_all_marker(0x4C);
-            request_bank_twelve_sound_by_event_second_entry_candidate(2);
+            request_bank12_sound_by_event(2);
         }
         ui_draw_set_size(0x14);
         ui_draw_set_color(0x15);
@@ -839,7 +839,7 @@ typedef struct { s16 unk0; s16 unk2; u8 unk4; s8 unk5; u8 unk6[2]; s32 unk8; } T
 typedef struct { s16 a, b; } TwinRowPos;
 extern TwinRowDef *D_0024AB08[2], *D_0024AB0C[2];
 extern TwinRowPos D_005EBEF0[], f2_D_005EBF80[];
-NetWidget *allocate_first_free_overlay_callback_slot(void);
+NetWidget *allocate_first_free_overlay_callback(void);
 
 /* File 2's copies of func_005AAA10 (online_results_and_rankings_small.c): the rows of list `kind`, each also
    holding its owner at 0x10. */
@@ -849,7 +849,7 @@ void func_005CF7E0(u8 *owner, s8 kind) {
 
     clear_overlay_callback_pool();
     for (d = D_0024AB08[kind]; d->unk0 >= 0; d++) {
-        o = allocate_first_free_overlay_callback_slot();
+        o = allocate_first_free_overlay_callback();
         if (o == 0) {
             return;
         }
@@ -872,7 +872,7 @@ void func_005D0EF0(u8 *owner, s8 kind) {
 
     clear_overlay_callback_pool();
     for (d = D_0024AB0C[kind]; d->unk0 >= 0; d++) {
-        o = allocate_first_free_overlay_callback_slot();
+        o = allocate_first_free_overlay_callback();
         if (o == 0) {
             return;
         }
@@ -947,14 +947,14 @@ void func_005A0BB0(s32 which) {
             if (which == 0) {
                 func_00553EA0(*(u8 **)(D_0023C050 + 8));
                 if ((s8)D_0023C050[0x34] == 1) {
-                    request_bank_twelve_sound_by_event_second_entry_candidate(1);
+                    request_bank12_sound_by_event(1);
                 }
             }
         } else {
             func_005BE590();
         }
     } else {
-        request_bank_twelve_sound_by_event_second_entry_candidate(0);
+        request_bank12_sound_by_event(0);
         if (func_005A5B10() != 0) {
             func_005BEBA0();
         } else {
@@ -1277,7 +1277,7 @@ void menu_state3_step(void) {
 }
 
 extern u8 *D_0024B4E4;
-void tail_alias_texture_palette_residency_list_admission_candidate(s32, s32 *);
+void admit_texture_palette_residency(s32, s32 *);
 void func_00195970(s32, s32);
 
 /* As func_0058E7B0 (network_wrapper_small.c), over the textures File 2 keeps in its work at 0x110. */
@@ -1288,7 +1288,7 @@ s32 func_0058E5D0(s32 i) {
     if (tex == 0) {
         return 0;
     }
-    tail_alias_texture_palette_residency_list_admission_candidate(1, &tex);
+    admit_texture_palette_residency(1, &tex);
     func_00195970(4, tex);
     return 1;
 }
@@ -1414,7 +1414,7 @@ void func_005CC920(u8 *owner, s32 kind) {
     NetWidget *o;
 
     for (d = D_0024AB00[kind]; d->unk0 >= 0; d++) {
-        o = allocate_first_free_overlay_callback_slot();
+        o = allocate_first_free_overlay_callback();
         if (o == 0) {
             return;
         }
@@ -1445,7 +1445,7 @@ void ui_menu_list_build_charsel(u8 *owner, s8 kind) {
 
     clear_overlay_callback_pool();
     for (d = D_005EBDA0[kind]; d->unk0 >= 0; d++) {
-        o = allocate_first_free_overlay_callback_slot();
+        o = allocate_first_free_overlay_callback();
         if (o == 0) {
             return;
         }
@@ -1711,7 +1711,7 @@ s32 func_005CEF30(u8 *w, u8 *step) {
             step[2] = 0;
             D_0062E673[0] = 1;
             SoftKeyboard_exit();
-            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            request_bank12_sound_by_event(1);
             break;
         }
         break;
@@ -1750,7 +1750,7 @@ s8 func_00552330(u16 i) {
     return *(s8 *)(get_record_table_base(0) + i * 0x3C + 2);
 }
 
-void set_active_font_draw_order_second_entry_candidate(s32);
+void set_active_font_draw_order_second_entry(s32);
 
 void func_005528D0(s32 kind) {
     switch ((u8)kind) {
@@ -1764,7 +1764,7 @@ void func_005528D0(s32 kind) {
         kind = -2;
         break;
     }
-    set_active_font_draw_order_second_entry_candidate(kind);
+    set_active_font_draw_order_second_entry(kind);
 }
 
 /* While 0x13F7 is set, counts 0x13F4 down; each time it runs out it restarts at 0x708 and raises 0x13F6. */

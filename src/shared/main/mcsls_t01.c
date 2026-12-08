@@ -14,6 +14,7 @@ extern s32 D_0024955C;
 
 int CpInetTcpGetStatus();
 
+/* Moves the online session to a status and clears its step counters. */
 // src: MH1 0x002324A0
 void mcsls_set_status(int st) {
     mcsls_w.state = st;
@@ -25,6 +26,7 @@ void mcsls_set_status(int st) {
     mcsls_w.t_que = 0;
 }
 
+/* Records an error code and moves the session to the error status, unless it is already there. */
 // src: MH1 0x002324E0
 void mcsls_set_error(int a, int b, int c) {
     if (mcsls_w.state != 7) {
@@ -38,8 +40,7 @@ void mcsls_set_error(int a, int b, int c) {
 /* How many bytes of whole packets in q fit the socket's free send window (keeping 0x1E02 bytes spare), at most
    0xC8; a 0x28-byte packet in it is reported as error 5. */
 // src: mh1-xbox mcsls_send_size_get
-/* likely: mcsls_send_size_get (high; same code as mh1-xbox's) */
-int func_001CA540(CNMSG *q) {
+int mcsls_send_size_get(CNMSG *q) {
     struct {
         s32 a;
         u16 free;

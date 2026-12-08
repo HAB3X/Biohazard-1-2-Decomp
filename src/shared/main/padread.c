@@ -9,14 +9,14 @@ double sqrt(double x);
 extern u8 D_0023BAAC;           /* a controller of a known type is in */
 extern u32 D_00223790[];        /* the game's button bits, in libpad2 order */
 
-void func_001A5420(void);
+void read_pad_port0(void);
 extern f32 D_00239CAC;      /* stick scale */
 extern f32 D_00239CB0;      /* 2 pi */
 extern u8 D_002136B0[];     /* direction bits for 16 angles */
 extern u8 D_002136A0[];         /* d-pad: opposite directions cancel */
 extern u8 D_0023BADC;
 extern u8 D_0023BAE0;
-s32 decode_polled_controller_packet_buttons_axes_and_previous_packet_candidate(s32 port);
+s32 decode_controller_packet(s32 port);
 s32 scePad2GetState(s32 socket);
 s32 scePad2Read(s32 socket, u8 *data);
 s32 scePad2GetButtonProfile(s32 socket, u8 *profile);
@@ -24,9 +24,10 @@ s32 sceVibGetProfile(s32 socket, u8 *info); /* libdbc: actuator info */
 s32 sceVibSetActParam(s32 socket, s32 n, u8 *mode, s32 len, u8 *data); /* libdbc: send actuator data */
 extern PadMap D_00213620[16]; /* map for a digital pad */
 extern PadMap D_002135A0[16]; /* map for an analog pad */
-void service_input_device_capability_initialization_packet_read_and_timeout_candidate(s32 port);
+void service_input_device_init(s32 port);
 s32 convert_raw_stick_axis_deadzone(u32 v);
 
+/* Updates a pad's button state: previous, current, newly pressed, newly released and changed. */
 // src: MH1 0x0018EFD0
 void flupdate_pad_button_data(Input *in, u32 buttons) {
     in->prev = in->cur;
@@ -36,8 +37,8 @@ void flupdate_pad_button_data(Input *in, u32 buttons) {
     in->changed = in->pressed | in->released;
 }
 
-/* likely: updateInputHoldTimers (low; reof2 describes it so: counts the frames each button is held) */
-void tick_24_saturating_raw_button_hold_bytes_candidate(Input *in) {
+/* Counts how many frames each of 24 buttons has been held, up to 255. */
+void tick_24_saturating_raw_button_hold_bytes(Input *in) {
     s16 i;
 
     for (i = 0; i < 24; i++) {
@@ -54,11 +55,11 @@ void tick_24_saturating_raw_button_hold_bytes_candidate(Input *in) {
 /* Copies port 0's state into the game's controller view and updates its buttons. */
 #pragma push
 #pragma opt_propagation off
-void func_001A10F0(void) {
+void copy_port0_pad_state(void) {
     Input *in;
     PadInfo *p;
 
-    func_001A5420();
+    read_pad_port0();
     p = &D_00292D80[0];
     D_0023BAAC = 0;
     D_0023BAB8->status = p->status;
@@ -73,7 +74,7 @@ void func_001A10F0(void) {
     in->right = p->right;
     in->left = p->left;
     flupdate_pad_button_data(in, p->buttons);
-    tick_24_saturating_raw_button_hold_bytes_candidate(D_0023BAB8);
+    tick_24_saturating_raw_button_hold_bytes(D_0023BAB8);
     D_0023BAB8->pressed2 = D_0023BAB8->pressed;
 }
 #pragma pop
@@ -98,7 +99,6 @@ s32 convert_raw_stick_axis_deadzone(u32 v) {
 }
 
 /* A stick's angle and how far it's pushed; below `dead` it counts as centred. */
-/* likely: update_pad_stick_dir (medium; MH1 tarpad01 signature (stick, dead zone), works out angle and push) */
 #pragma push
 #pragma opt_propagation off
 void compute_stick_angle_and_magnitude(PadStick *s, s16 dead) {
@@ -131,6 +131,7 @@ void compute_stick_angle_and_magnitude(PadStick *s, s16 dead) {
 }
 #pragma pop
 
+/* Turns an analog stick position into one of eight directions, or 0 when it is near the centre. */
 // src: MH1-SYM 0x00195670
 u8 lever_analog_to_digital(PadStick *s) {
     if (s->mag < 0x25) {
@@ -140,16 +141,15 @@ u8 lever_analog_to_digital(PadStick *s) {
 }
 
 /* Reads port 0 into D_00292D80: d-pad cleanup, stick angles and their direction bits. */
-/* likely: tarPADRead (medium; reads the port and works out the stick directions, as MH1 tarPADRead; called once a frame) */
 #pragma push
 #pragma opt_propagation off
-void func_001A5420(void) {
+void read_pad_port0(void) {
     PadInfo *p;
     PadVec *dz;
     s32 r;
     s32 l;
 
-    if (decode_polled_controller_packet_buttons_axes_and_previous_packet_candidate(0) != 0) {
+    if (decode_controller_packet(0) != 0) {
         p = &D_00292D80[0];
         dz = &D_0023BAE8[0];
         p->vibrate = ps2slot[0].vibrate;
@@ -214,8 +214,7 @@ s32 flPADShockSet(s32 port, s32 level, s32 frames) {
 #ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original (the original unrolls the copies) */
 /* Read a socket: connect, read the button profile once, then the buttons and sticks every frame. */
-/* likely: PADReadSub (medium; MH1 order between PADDeviceDestroy and flPADShockSet) */
-void service_input_device_capability_initialization_packet_read_and_timeout_candidate(s32 port) {
+void service_input_device_init(s32 port) {
     PadData *raw = &D_00292D40[port];
     PadPort *pp;
     u8 prof[4];
@@ -331,10 +330,9 @@ void service_input_device_capability_initialization_packet_read_and_timeout_cand
 #endif
 
 /* This frame's buttons and sticks for a port. */
-/* likely: PADRead_for_PS2 (low; per-port read under tarPADRead, MH1 tarpad01 name) */
 #ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original (the original unrolls the copies) */
-s32 decode_polled_controller_packet_buttons_axes_and_previous_packet_candidate(s32 port) {
+s32 decode_controller_packet(s32 port) {
     PadData *raw;
     PadInfo *out;
     s32 i;
@@ -343,7 +341,7 @@ s32 decode_polled_controller_packet_buttons_axes_and_previous_packet_candidate(s
     if (ps2slot[port].state == 0) {
         return 0;
     }
-    service_input_device_capability_initialization_packet_read_and_timeout_candidate(port);
+    service_input_device_init(port);
     raw = &D_00292D40[port];
     if (raw->status == 0xFF) {
         out = &D_00292D80[port];
@@ -396,22 +394,25 @@ s32 decode_polled_controller_packet_buttons_axes_and_previous_packet_candidate(s
 }
 #endif
 
+/* Stores the setting that fixes the analog mode. */
 // src: MHG 0x00157870
 void tarPADFixedAnalogSelectSwitch(u8 v) {
     D_0023BAE0 = v;
 }
 
+/* Stores the setting that fixes the analog mode (calls tarPADFixedAnalogSelectSwitch). */
 void flPADFixedAnalogSelectSwitch(u8 v) {
     tarPADFixedAnalogSelectSwitch(v);
 }
 
+/* Returns the stored analog mode setting. */
 // src: MHG 0x00151CB0
-u8 func_00151CB0(void) {
+u8 get_analog_mode(void) {
     return D_0023BAAC;
 }
 
 /* Boot: wait while a controller is still being identified; then how many known ones are in. */
-s32 func_001AFB10(void) {
+s32 wait_for_controller_identify(void) {
     u8 i;
 
     for (i = 0; i < 1; i++) {
@@ -420,5 +421,5 @@ s32 func_001AFB10(void) {
         }
     }
     flPADFixedAnalogSelectSwitch(1);
-    return (s8)func_00151CB0();
+    return (s8)get_analog_mode();
 }

@@ -14,6 +14,7 @@ extern u8 D_003AEF84[];
 void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
 extern void (*D_007173F0[])(Thing *);
 
+/* Starts a callback task and clears a job's slot, then frees the job. */
 void func_006E5030(Thing *t) {
     u8 *task;
     u32 k;
@@ -35,13 +36,14 @@ void func_006E5030(Thing *t) {
     }
 }
 
+/* Sets the actor's flags by its health, runs the handler for its action and publishes the change. */
 void func_00550E10(Thing *t) {
-    FIELD(t, u16, 0x546) = 0x17;
-    FIELD(t, u8, 0xBBD) = 1;
+    t->unk54A = 0x17;
+    t->unkBA5 = 1;
     FIELD(t, u8, 0xC54) = 0;
     if (t->unk4 == 0) {
         FIELD(t, u32, 0xCB0) &= ~0x100;
-        if (FIELD(t, s16, 0x540) <= 0) {
+        if (t->hp <= 0) {
             (*(u32 *)((s32)t + 0xCB0)) |= 0x201;
         } else {
             (*(u32 *)((s32)t + 0xCB0)) &= ~0x201;

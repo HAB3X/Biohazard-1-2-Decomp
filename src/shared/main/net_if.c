@@ -137,6 +137,7 @@ s32 NetIf_AckEvent(s32 event) {
     return AveIf_AckEvent(event);
 }
 
+/* Marks the network interface as up (status 3). */
 s32 snap_state_enter_3_a(void) {
     Inet_interface_problem_status[0] = 0;
     Inet_interface_status[0] = 3;

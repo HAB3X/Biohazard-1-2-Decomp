@@ -17,9 +17,9 @@
 #endif
 
 void *memset(void *dst, s32 c, u32 n);
-void release_and_clear_character_motion_resource_record_candidate(MotionSet *set);
-void release_motion_family_zero_and_clear_global_flag_candidate(void);
-void release_motion_families_one_and_two_candidate(void);
+void release_char_motion_record(MotionSet *set);
+void release_motion_family0(void);
+void release_motion_families_one_and_two(void);
 
 extern u8 D_48BF9F[];                               /* (SUBMAIN.BIN) */
 extern u16 D_48B9B8[], D_48B9BA[], D_48B9BC[], D_48B9BE[];
@@ -63,7 +63,7 @@ typedef struct {
 
 s32 member_id_present_in_any_group_roster(u16 id);
 void zero_init_block_0x640(u16 *anims);
-void release_500_motion_token_halfwords_tail_adapter(u16 *anims);
+void release_500_motion_tokens(u16 *anims);
 extern s8 D_48BF88[];
 extern u8 *D_360104[];
 extern u16 D_48D994[], D_48CD04[], D_48C074[];
@@ -82,38 +82,38 @@ extern u8 **D_0023BE20;         /* top */
 extern s16 D_0023BE24;          /* free */
 extern u8 D_004BDA90[0x258];
 extern u8 D_0048AC10[0x1254];
-s32 func_001A8AD0(s32 id, s32 flag);
+s32 is_overlay_loaded(s32 id, s32 flag);
 void func_005BB110(s32 a, s32 b);
 void group_table_free_all(void);
 void func_001CFC50(void);
-void release_cached_model_pointers_and_reset_pools_candidate(void);
-void release_all_motion_cache_tokens_candidate(void);
+void release_cached_models(void);
+void release_all_motion_cache_tokens(void);
 void release_global_character_additional_and_scene_motion_stores_candidate(void);
-void func_001B1DF0(void);
+void release_all_motion_resources(void);
 void func_005BA2B0(void);
 void func_00548CD0(void);
 void flSndAllStop(void);
-void stop_three_stream_channels_in_status_three_candidate(void);
+void stop_three_stream_channels(void);
 void func_003419C0(void);
-void func_001B9240(void);
-void clear_float_overlay_state_and_status_candidate(void);
+void start_session_options(void);
+void clear_float_overlay_state_and_status(void);
 void func_00347950(void);
-void clear_text_queue_and_unregister_message_draw_callback_candidate(void);
-void cancel_profile_fade_and_clear_fullscreen_fade_candidate(void);
+void clear_text_queue_and_unregister(void);
+void cancel_profile_fade_clear_fullscreen(void);
 extern s16 D_0048B9BC[];
 extern s16 D_0048B9BE[];
 extern u8 D_0048B9C0[];
 extern u8 D_0048A810[0x400];
 extern s32 D_004BDCF0[0x480];   /* blocks that aren't the pool's */
-s32 func_0018BF70(u32 n);
+s32 free_packet_group(u32 n);
 s32 flReleaseInitMotionSetHandle(s32 handle);
-void release_and_clear_model_part_record_arena_candidate(void);
+void clear_model_part_arena(void);
 s32 flReleaseMotionSetHandle(s32 handle);
 extern MotionRange D_00216910[];
 s32 plAMOGetMaterialNum(void *p);
 void *tlv_entryA_payload_ptr(void *p, u32 n);
 void *plAMOGetTextureData(void *p, u32 n);
-s32 find_asset_handle_at_offset_from_normalized_current_key_candidate(s32 n);
+s32 find_asset_handle_at_offset(s32 n);
 s32 rescache_lookup_current(s32 id);
 s32 rescache_lookup_by_index_array(s16 *tex, s32 n);
 extern u32 D_00218E30[];        /* packet layouts, by mode */
@@ -123,9 +123,9 @@ s32 plAMOGetMaterialList(void *p, u32 n, s32 *out);
 s32 plAMOGetModelAttribute(u32 *out, void *p, u32 n);
 s32 resource_entry_lookup_typed(void *out, void *p, u32 n);
 s32 ModelFile_GetPartList(s16 *out, void *p, u32 n);
-s32 allocate_clay_render_resource_copy_optional_source_and_initialize_candidate(void *mesh, u32 layout);
+s32 alloc_clay_render_resource(void *mesh, u32 layout);
 void handle_table700_add(s32 group);
-void func_001D5B40(u32 *b, ModelPart *part);
+void write_part_render_commands(u32 *b, ModelPart *part);
 s32 flGetFrame(u32 *mark);
 void flReleaseFrame(u32 *mark);
 void flSetRenderState(s32 cmd, u32 arg);
@@ -138,7 +138,8 @@ extern u32 D_00218EC0[];
 extern u32 D_00218EF0[];
 extern u32 D_00218F10[];
 
-void initialize_seven_hundred_model_pointer_cache_slots_to_minus_one(void) {
+/* Marks all 700 slots of the model pointer cache as free. */
+void init_model_pointer_cache_700(void) {
     s32 *p = D_0053AA10;
     s32 i;
 
@@ -147,7 +148,8 @@ void initialize_seven_hundred_model_pointer_cache_slots_to_minus_one(void) {
     }
 }
 
-void initialize_sixty_four_motion_token_cache_slots_to_minus_one(void) {
+/* Marks all 64 slots of the motion token cache as free. */
+void init_motion_token_cache_64(void) {
     s32 *p = D_0053A910;
     s32 i;
 
@@ -156,11 +158,13 @@ void initialize_sixty_four_motion_token_cache_slots_to_minus_one(void) {
     }
 }
 
+/* Clears 0xC84 bytes at the given address. */
 void zero_motion_store_c84_tail_adapter(void *p) {
     memset(p, 0, 0xC84);
 }
 
-void zero_character_motion_store_1f44_tail_adapter(void *p) {
+/* Clears one character's motion store (File 2's is 4 bytes bigger). */
+void zero_char_motion_store_1f44(void *p) {
 #ifdef VERSION_F2
     memset(p, 0, 0x1F48);       /* File 2's motion set is 4 bytes bigger */
 #else
@@ -168,21 +172,23 @@ void zero_character_motion_store_1f44_tail_adapter(void *p) {
 #endif
 }
 
+/* Clears 0x3EC bytes at the given address. */
 void zero_motion_store_3ec_tail_adapter(void *p) {
     memset(p, 0, 0x3EC);
 }
 
-void zero_global_motion_resource_stores_and_reset_id_map_candidate(void) {
+/* Clears every character and scene motion store and resets the id map that says which motion each slot holds. */
+void zero_motion_stores_reset_id_map(void) {
     s32 i;
 
-    zero_character_motion_store_1f44_tail_adapter(D_004BBA40);
-    zero_character_motion_store_1f44_tail_adapter(D_004B9AF0);
-    zero_character_motion_store_1f44_tail_adapter(D_004B7BA0);
+    zero_char_motion_store_1f44(D_004BBA40);
+    zero_char_motion_store_1f44(D_004B9AF0);
+    zero_char_motion_store_1f44(D_004B7BA0);
     for (i = 0; i < 8; i++) {
-        zero_character_motion_store_1f44_tail_adapter(D_004A8180[i]);
+        zero_char_motion_store_1f44(D_004A8180[i]);
     }
     for (i = 0; i < 10; i++) {
-        zero_character_motion_store_1f44_tail_adapter(D_004948D0[i]);
+        zero_char_motion_store_1f44(D_004948D0[i]);
     }
     for (i = 0; i < 6; i++) {
         zero_motion_store_c84_tail_adapter(D_0048FDB0[i]);
@@ -199,6 +205,7 @@ void zero_global_motion_resource_stores_and_reset_id_map_candidate(void) {
     }
 }
 
+/* Rebuilds the stack of 0x480 free 0x190-byte blocks that the game's systems borrow from. */
 void func_001B0230(void) {
     u8 *p;
     s16 i;
@@ -214,7 +221,7 @@ void func_001B0230(void) {
 }
 
 /* A free 0x190-byte block from the stack (NULL: none left). */
-u8 *func_001B0330(void) {
+u8 *take_stack_block_190(void) {
     u8 *p;
 
     if (D_0023BE24 == 0) {
@@ -227,6 +234,7 @@ u8 *func_001B0330(void) {
     return p;
 }
 
+/* Clears the 600 model auxiliary records and their in-use flags. */
 void func_001B02B0(void) {
     s16 i;
 
@@ -238,6 +246,7 @@ void func_001B02B0(void) {
 
 /* A free material id (0 if none). */
 // src: PAL-SERVER 0x001A9D30 GUESS (confidence: high)
+/* Takes the first free model auxiliary record (of 600) and returns its index; 0 when none is free. */
 u16 slot_alloc_bitmap600(void) {
     u16 i;
 
@@ -251,45 +260,47 @@ u16 slot_alloc_bitmap600(void) {
 }
 
 /* Resets the sound, options, textures, fades and the rest of the shell's own state. */
-void release_scene_auxiliary_subsystems_in_fixed_order_candidate(void) {
+void release_scene_subsystems(void) {
     flSndAllStop();
-    stop_three_stream_channels_in_status_three_candidate();
+    stop_three_stream_channels();
     func_003419C0();
     func_001CFC50();
-    func_001B9240();
-    clear_float_overlay_state_and_status_candidate();
+    start_session_options();
+    clear_float_overlay_state_and_status();
     func_00347950();
-    clear_text_queue_and_unregister_message_draw_callback_candidate();
-    cancel_profile_fade_and_clear_fullscreen_fade_candidate();
+    clear_text_queue_and_unregister();
+    cancel_profile_fade_clear_fullscreen();
 }
 
-/* Clears the game's work when leaving it: the overlays' own (when overlay 2 or 3 is loaded, func_001A8AD0),
-   textures, packet groups and memory handles, then the shell's (release_scene_auxiliary_subsystems_in_fixed_order_candidate). */
+/* Clears the game's work when leaving it: the overlays' own (when overlay 2 or 3 is loaded, is_overlay_loaded),
+   textures, packet groups and memory handles, then the shell's (release_scene_subsystems). */
 // src: MH1 (the name)
+/* Releases the cached models, motion stores and scene sub-systems that the current screen loaded. */
 void clr_shell_work(void) {
-    if (func_001A8AD0(2, 0)) {
+    if (is_overlay_loaded(2, 0)) {
         func_005BB110(2, -1);
         group_table_free_all();
     }
     func_001CFC50();
-    release_cached_model_pointers_and_reset_pools_candidate();
+    release_cached_models();
 #ifdef VERSION_F2
-    func_001B1DF0();    /* File 2's own function here */
+    release_all_motion_resources();    /* File 2's own function here */
 #else
     release_global_character_additional_and_scene_motion_stores_candidate();
 #endif
-    release_all_motion_cache_tokens_candidate();
-    if (func_001A8AD0(2, 0)) {
+    release_all_motion_cache_tokens();
+    if (is_overlay_loaded(2, 0)) {
         func_005BA2B0();
     }
 #ifndef VERSION_F2
-    if (func_001A8AD0(3, 0)) {
+    if (is_overlay_loaded(3, 0)) {
         func_00548CD0();
     }
 #endif
-    release_scene_auxiliary_subsystems_in_fixed_order_candidate();
+    release_scene_subsystems();
 }
 
+/* Clears the two global blocks that hold the scene's state. */
 void clear_two_scene_state_blocks(void) {
 #ifdef VERSION_F2
     memset(&D_0048BF60, 0, 0xD4);
@@ -300,6 +311,7 @@ void clear_two_scene_state_blocks(void) {
 #endif
 }
 
+/* Clears the settings byte at offset 0xD. */
 void clear_session_byte_3243CD(void) {
     D_00306590.unkD = 0;
 }
@@ -308,6 +320,7 @@ void clear_session_byte_3243CD(void) {
 void func_001B69A0(void) {
 }
 
+/* Sets the settings byte at offset 0xD. */
 void set_session_byte_3243CD(void) {
     D_00306590.unkD = 1;
 }
@@ -316,19 +329,22 @@ void set_session_byte_3243CD(void) {
 void func_001CF590(void) {
 }
 
+/* Applies the current value of render state 4 and records it in the second halfword of p. */
 void func_001CF5A0(s16 *p) {
     p[1] = D_00320A34[0];
     flSetRenderState(4, D_00320A34[0]);
 }
 
-void clear_scene_resource_group_trackers_and_all_four_current_previous_id_arrays(void) {
+/* Forgets which resource each scene slot holds. */
+void clear_scene_resource_trackers(void) {
     D_0048B9BC[0] = 0;
     D_0048B9BE[0] = 0;
     memset(D_0048B9C0, 0, 4);
     memset(D_0048A810, 0xFF, 0x400);
 }
 
-void clear_motion_and_scene_resource_selectors_and_reset_id_arrays(void) {
+/* Clears the motion and scene resource selectors and resets their id arrays. */
+void clear_resource_selectors_reset_ids(void) {
 #ifdef VERSION_F2
     D_48B9BA[0] = 0;
     D_48B9BC[0] = 0;
@@ -346,24 +362,24 @@ void clear_motion_and_scene_resource_selectors_and_reset_id_arrays(void) {
 
 /* Freeing a model. */
 
-/* Frees every packet group in use, then resets the other tables (func_001B02B0, func_001B0230, release_and_clear_model_part_record_arena_candidate). */
-void release_cached_model_pointers_and_reset_pools_candidate(void) {
+/* Frees every packet group in use, then resets the other tables (func_001B02B0, func_001B0230, clear_model_part_arena). */
+void release_cached_models(void) {
     s32 *p = D_0053AA10;
     s32 i;
 
     for (i = 0; i < 0x2BC; i++, p++) {
         if (*p != -1 && *p != 0) {
-            func_0018BF70(*p);
+            free_packet_group(*p);
             *p = -1;
         }
     }
     func_001B02B0();
     func_001B0230();
-    release_and_clear_model_part_record_arena_candidate();
+    clear_model_part_arena();
 }
 
 /* Frees every memory handle in use. */
-void release_all_motion_cache_tokens_candidate(void) {
+void release_all_motion_cache_tokens(void) {
     s32 *p = D_0053A910;
     s32 i;
 
@@ -377,6 +393,7 @@ void release_all_motion_cache_tokens_candidate(void) {
 
 /* Note a packet group as in use (in the first free entry). */
 // src: PAL-SERVER 0x001A99C0 GUESS (confidence: high)
+/* Stores a group handle in the first free slot of the 700-slot model pointer cache. */
 void handle_table700_add(s32 group) {
     s32 *p = D_0053AA10;
     s32 i;
@@ -389,6 +406,7 @@ void handle_table700_add(s32 group) {
     }
 }
 
+/* Frees every slot of the model pointer cache that holds this group. */
 void invalidate_model_pointer_cache_matches(s32 group) {
     s32 *p = D_0053AA10;
     s32 i;
@@ -402,6 +420,7 @@ void invalidate_model_pointer_cache_matches(s32 group) {
 
 /* Note a memory handle as in use (in the first free entry). */
 // src: PAL-SERVER 0x001A9A90 GUESS (confidence: high)
+/* Stores a motion handle in the first free slot of the 64-slot motion token cache. */
 void handle_table64_add(s32 handle) {
     s32 *p = D_0053A910;
     s32 i;
@@ -415,6 +434,7 @@ void handle_table64_add(s32 handle) {
 }
 
 // src: PAL-SERVER 0x001A9AE0 GUESS (confidence: high)
+/* Frees every slot of the motion token cache that holds this handle. */
 void handle_table64_remove(s32 handle) {
     s32 *p = D_0053A910;
     s32 i;
@@ -426,7 +446,8 @@ void handle_table64_remove(s32 handle) {
     }
 }
 
-static s32 func_001B0370(u8 *block) {
+/* Tells whether a block is already on the stack of free blocks. */
+static s32 is_block_free(u8 *block) {
     s32 *p = D_004BDCF0;
     s32 i;
 
@@ -439,22 +460,23 @@ static s32 func_001B0370(u8 *block) {
 }
 
 /* Gives a block back to the pool. */
-void func_001B03B0(u8 *block) {
-    if (func_001B0370(block) != 1) {
+void return_stack_block_190(u8 *block) {
+    if (is_block_free(block) != 1) {
         D_0023BE24++;
         *--D_0023BE20 = block;
         memset(block, 0, 0x190);
     }
 }
 
-void recycle_model_node_arrays_with_secondary_ownership_flag_candidate(Slot1468 *m) {
+/* Gives a model's node blocks back to the block pool and clears the model's pointers to them. */
+void recycle_model_node_arrays(Slot1468 *m) {
     u32 *p;
     s32 i;
     u32 *q;
     s32 k;
 
     for (i = 0, p = m->unk0; i < m->nblocks; i++, p++) {
-        func_001B03B0((u8 *)*p);
+        return_stack_block_190((u8 *)*p);
         *p = 0;
     }
     m->unk0 = NULL;
@@ -462,7 +484,7 @@ void recycle_model_node_arrays_with_secondary_ownership_flag_candidate(Slot1468 
     if (q != NULL && m->unk81C != 1) {
         for (k = 0; k < m->nblocks; k++, q++) {
             if (*q != 0) {
-                func_001B03B0((u8 *)*q);
+                return_stack_block_190((u8 *)*q);
             }
             *q = 0;
         }
@@ -471,6 +493,7 @@ void recycle_model_node_arrays_with_secondary_ownership_flag_candidate(Slot1468 
     m->nblocks = 0;
 }
 
+/* Frees the auxiliary records a model owns. */
 void release_model_auxiliary_record_indices(Slot1468 *m) {
     s32 i;
 
@@ -482,7 +505,8 @@ void release_model_auxiliary_record_indices(Slot1468 *m) {
     m->nids = 0;
 }
 
-void clear_and_deactivate_model_part_record_span_candidate(u8 *buf) {
+/* Clears the span of 0x98-byte model parts that starts at this buffer. */
+void clear_model_part_span(u8 *buf) {
     GameWork *w = &D_0029B140;
     s32 i;
 
@@ -501,88 +525,89 @@ void clear_and_deactivate_model_part_record_span_candidate(u8 *buf) {
 
 s32 roster_id_present_in_any_group(Slot1468 *m);
 
-s32 func_001A8AD0(s32 module, s32 b);
+s32 is_overlay_loaded(s32 module, s32 b);
 
 
 
-void release_cached_model_pointers_and_reset_pools_candidate(void);
+void release_cached_models(void);
 void release_global_character_additional_and_scene_motion_stores_candidate(void);
-void release_all_motion_cache_tokens_candidate(void);
+void release_all_motion_cache_tokens(void);
 void func_005BA2B0(void);
 void func_00548CD0(void);
 void flSndAllStop(void);
-void stop_three_stream_channels_in_status_three_candidate(void);
+void stop_three_stream_channels(void);
 void func_003419C0(void);
-void clear_float_overlay_state_and_status_candidate(void);
+void clear_float_overlay_state_and_status(void);
 void func_00347950(void);
-void clear_text_queue_and_unregister_message_draw_callback_candidate(void);
-void cancel_profile_fade_and_clear_fullscreen_fade_candidate(void);
+void clear_text_queue_and_unregister(void);
+void cancel_profile_fade_clear_fullscreen(void);
 void func_341B20(void);
 void func_001B9140(s32 a);
-void stop_port_zero_controller_vibration_candidate(void);
-void cleanup_and_clear_first_twelve_resident_callback_slots_candidate(void);
+void stop_port_zero_controller_vibration(void);
+void clear_resident_callback_slots(void);
 void clear_two_scene_state_blocks(void);
 void clr_shell_work(void);
-void release_scene_auxiliary_subsystems_in_fixed_order_candidate(void);
+void release_scene_subsystems(void);
 void func_001A96D0(void);
 void func_001B69B0(void);
-void func_001BB190(void);
-void initialize_slot_four_with_external57f1f0_then_request_primary_one_candidate(void);
+void start_system_after_save_check(void);
+void init_slot4_and_request_primary(void);
 extern s16 D_0023BB94, D_0023BB98;
 
 /* Releases what the game loaded: the scenario's models (when module 2 is loaded), textures and the sounds. */
-void release_scene_caches_and_auxiliary_services_variant_candidate(void) {
-    if (func_001A8AD0(2, 0)) {
+void release_scene_caches_variant(void) {
+    if (is_overlay_loaded(2, 0)) {
         func_005BB110(2, -1);
         group_table_free_all();
     }
     func_001CFC50();
-    release_cached_model_pointers_and_reset_pools_candidate();
+    release_cached_models();
     release_global_character_additional_and_scene_motion_stores_candidate();
-    release_all_motion_cache_tokens_candidate();
-    if (func_001A8AD0(2, 0)) {
+    release_all_motion_cache_tokens();
+    if (is_overlay_loaded(2, 0)) {
         func_005BA2B0();
     }
-    if (func_001A8AD0(3, 0)) {
+    if (is_overlay_loaded(3, 0)) {
         func_00548CD0();
     }
     flSndAllStop();
-    stop_three_stream_channels_in_status_three_candidate();
+    stop_three_stream_channels();
     func_003419C0();
     func_001CFC50();
-    clear_float_overlay_state_and_status_candidate();
+    clear_float_overlay_state_and_status();
     func_00347950();
-    clear_text_queue_and_unregister_message_draw_callback_candidate();
-    cancel_profile_fade_and_clear_fullscreen_fade_candidate();
+    clear_text_queue_and_unregister();
+    cancel_profile_fade_clear_fullscreen();
 }
 
 /* Ends a game: stops sound and effects, clears the tasks and the game's work. */
-void transition_to_lightweight_render_and_release_scene_services_candidate(void) {
+void enter_light_render_mode(void) {
     D_0023BB94 = 0;
     func_341B20();
-    stop_three_stream_channels_in_status_three_candidate();
+    stop_three_stream_channels();
     flSndAllStop();
     func_001B9140(3);
-    stop_port_zero_controller_vibration_candidate();
-    cleanup_and_clear_first_twelve_resident_callback_slots_candidate();
-    if (func_001A8AD0(2, 0)) {
+    stop_port_zero_controller_vibration();
+    clear_resident_callback_slots();
+    if (is_overlay_loaded(2, 0)) {
         if (D_00306590.unk0 != 0 || D_0023BB98 == 1) {
             clear_two_scene_state_blocks();
             clr_shell_work();
         }
     }
-    if (func_001A8AD0(3, 0)) {
+    if (is_overlay_loaded(3, 0)) {
         clr_shell_work();
     }
-    release_scene_auxiliary_subsystems_in_fixed_order_candidate();
+    release_scene_subsystems();
     D_0023BB98 = 0;
     func_001A96D0();
     func_001B69B0();
-    func_001BB190();
-    initialize_slot_four_with_external57f1f0_then_request_primary_one_candidate();
+    start_system_after_save_check();
+    init_slot4_and_request_primary();
 }
 
-void destroy_model_resources_nodes_and_part_array_candidate(Slot1468 *m) {
+/* Frees a model's graphics groups, auxiliary records, node blocks, motion handle and part span. */
+void destroy_model_nodes_and_parts(Slot1468 *m) {
     s32 i;
     s32 g;
     s32 off;
@@ -594,25 +619,25 @@ void destroy_model_resources_nodes_and_part_array_candidate(Slot1468 *m) {
         off = i * 0x98;
         g = ((ModelPart *)(m->buf + off))->group;
         if (g != -1 && g != 0) {
-            func_0018BF70(g);
+            free_packet_group(g);
             invalidate_model_pointer_cache_matches(((ModelPart *)(m->buf + off))->group);
             ((ModelPart *)(m->buf + off))->group = 0;
         }
     }
     release_model_auxiliary_record_indices(m);
-    recycle_model_node_arrays_with_secondary_ownership_flag_candidate(m);
+    recycle_model_node_arrays(m);
     if (m->unk80C != 0) {
         flReleaseInitMotionSetHandle(m->unk80C);
         handle_table64_remove(m->unk80C);
         m->unk80C = 0;
     }
-    clear_and_deactivate_model_part_record_span_candidate(m->buf);
+    clear_model_part_span(m->buf);
     m->buf = NULL;
     m->nparts = 0;
 }
 
 /* Releases a model's part groups, texture ids and motion handle, keeping its parts. */
-void release_model_parts_and_motion_keep_node_and_part_storage_candidate(Slot1468 *m) {
+void release_model_parts_and_motion(Slot1468 *m) {
     s32 i;
     s32 g;
     s32 off;
@@ -624,7 +649,7 @@ void release_model_parts_and_motion_keep_node_and_part_storage_candidate(Slot146
         off = i * 0x98;
         g = ((ModelPart *)(m->buf + off))->group;
         if (g != -1 && g != 0) {
-            func_0018BF70(g);
+            free_packet_group(g);
             invalidate_model_pointer_cache_matches(((ModelPart *)(m->buf + off))->group);
             ((ModelPart *)(m->buf + off))->group = 0;
         }
@@ -640,7 +665,7 @@ void release_model_parts_and_motion_keep_node_and_part_storage_candidate(Slot146
 
 /* Releases a model's parts: their groups only when no scenario model shares them (returned: 1 when one does, or
    when there are no parts). */
-s32 release_model_storage_conditioned_by_resource_status_candidate(Slot1468 *m) {
+s32 release_model_storage_by_status(Slot1468 *m) {
     s32 i;
     s32 g;
     s32 shared;
@@ -655,7 +680,7 @@ s32 release_model_storage_conditioned_by_resource_status_candidate(Slot1468 *m) 
         g = ((ModelPart *)(m->buf + off))->group;
         if (g != -1 && g != 0) {
             if (!shared) {
-                func_0018BF70(g);
+                free_packet_group(g);
                 invalidate_model_pointer_cache_matches(((ModelPart *)(m->buf + off))->group);
             }
             ((ModelPart *)(m->buf + off))->group = 0;
@@ -666,25 +691,26 @@ s32 release_model_storage_conditioned_by_resource_status_candidate(Slot1468 *m) 
         handle_table64_remove(m->unk80C);
         m->unk80C = 0;
     }
-    clear_and_deactivate_model_part_record_span_candidate(m->buf);
+    clear_model_part_span(m->buf);
     m->buf = NULL;
     m->nparts = 0;
     return shared;
 }
 
 
-void release_model_and_conditionally_release_node_ownership_candidate(Slot1468 *m) {
-    if (release_model_storage_conditioned_by_resource_status_candidate(m) != 1) {
+/* Frees a model slot's storage, auxiliary records and node arrays. */
+void release_model_and_node_ownership(Slot1468 *m) {
+    if (release_model_storage_by_status(m) != 1) {
         release_model_auxiliary_record_indices(m);
     }
-    recycle_model_node_arrays_with_secondary_ownership_flag_candidate(m);
+    recycle_model_node_arrays(m);
 }
 
 s32 member_list_intersects_active_group_dup(Slot1468 *m);
 
-/* As release_model_storage_conditioned_by_resource_status_candidate, with the model's group shared when member_list_intersects_active_group_dup says so; then frees
-   what release_model_and_conditionally_release_node_ownership_candidate frees. */
-void release_model_using_alternate_resource_status_gate_candidate(Slot1468 *m) {
+/* As release_model_storage_by_status, with the model's group shared when member_list_intersects_active_group_dup says so; then frees
+   what release_model_and_node_ownership frees. */
+void release_model_alt_status_gate(Slot1468 *m) {
     s32 i;
     s32 g;
     s32 shared;
@@ -703,7 +729,7 @@ void release_model_using_alternate_resource_status_gate_candidate(Slot1468 *m) {
             g = ((ModelPart *)(m->buf + off))->group;
             if (g != -1 && g != 0) {
                 if (!shared) {
-                    func_0018BF70(g);
+                    free_packet_group(g);
                     invalidate_model_pointer_cache_matches(((ModelPart *)(m->buf + off))->group);
                 }
                 ((ModelPart *)(m->buf + off))->group = 0;
@@ -714,17 +740,18 @@ void release_model_using_alternate_resource_status_gate_candidate(Slot1468 *m) {
             handle_table64_remove(m->unk80C);
             m->unk80C = 0;
         }
-        clear_and_deactivate_model_part_record_span_candidate(m->buf);
+        clear_model_part_span(m->buf);
         m->buf = NULL;
         m->nparts = 0;
     }
     if (shared != 1) {
         release_model_auxiliary_record_indices(m);
     }
-    recycle_model_node_arrays_with_secondary_ownership_flag_candidate(m);
+    recycle_model_node_arrays(m);
 }
 
-void release_model_parts_auxiliary_and_part_array_keep_motion_candidate(Slot1468 *m) {
+/* Releases the parts of a model slot one by one and leaves its motion data alone. */
+void release_model_parts_keep_motion(Slot1468 *m) {
     s32 i;
     s32 g;
     s32 off;
@@ -736,21 +763,21 @@ void release_model_parts_auxiliary_and_part_array_keep_motion_candidate(Slot1468
         off = i * 0x98;
         g = ((ModelPart *)(m->buf + off))->group;
         if (g != -1 && g != 0) {
-            func_0018BF70(g);
+            free_packet_group(g);
             invalidate_model_pointer_cache_matches(((ModelPart *)(m->buf + off))->group);
             ((ModelPart *)(m->buf + off))->group = 0;
         }
     }
     release_model_auxiliary_record_indices(m);
-    clear_and_deactivate_model_part_record_span_candidate(m->buf);
+    clear_model_part_span(m->buf);
     m->buf = NULL;
     m->nparts = 0;
 }
 
 /* What a character holds: frees its model when there's one. */
-void release_active_model_record_and_clear_active_flag_candidate(s8 *held) {
+void release_active_model_record(s8 *held) {
     if (*held != 0) {
-        release_model_parts_auxiliary_and_part_array_keep_motion_candidate((Slot1468 *)(held + 4));
+        release_model_parts_keep_motion((Slot1468 *)(held + 4));
     }
     *held = 0;
 }
@@ -758,7 +785,7 @@ void release_active_model_record_and_clear_active_flag_candidate(s8 *held) {
 /* Motion sets: per character D_004A8180[8], the player's D_004B9AF0 and the shared D_004B7BA0. */
 
 /* Frees anims first..first+n-1. */
-void release_motion_token_halfword_range_candidate(u16 *anims, s32 first, s32 n) {
+void release_motion_token_halfword_range(u16 *anims, s32 first, s32 n) {
     s32 end = first + n;
 
     for (; first < end; first++) {
@@ -771,16 +798,16 @@ void release_motion_token_halfword_range_candidate(u16 *anims, s32 first, s32 n)
 
 #ifdef VERSION_F2
 /* A motion set, let go: its 2000 anims freed and its table cleared. */
-void release_and_clear_character_motion_resource_record_candidate(MotionSet *set) {
-    release_motion_token_halfword_range_candidate(set->anims, 0, 2000);
+void release_char_motion_record(MotionSet *set) {
+    release_motion_token_halfword_range(set->anims, 0, 2000);
     memset(set->index, 0, sizeof(set->index));
     set->unk1F46 = 0;
     set->count = set->per = set->unk1F44 = 0;
 }
 #else
 /* A motion set, let go: its 2000 anims freed and its table cleared. */
-void release_and_clear_character_motion_resource_record_candidate(MotionSet *set) {
-    release_motion_token_halfword_range_candidate(set->anims, 0, 2000);
+void release_char_motion_record(MotionSet *set) {
+    release_motion_token_halfword_range(set->anims, 0, 2000);
     memset(set->index, 0, sizeof(set->index));
     set->per = 0;
     set->count = 0;
@@ -788,8 +815,8 @@ void release_and_clear_character_motion_resource_record_candidate(MotionSet *set
 #endif
 
 /* The whole motion list of a set: 500 entries. */
-void release_500_motion_token_halfwords_tail_adapter(u16 *anims) {
-    release_motion_token_halfword_range_candidate(anims, 0, 0x1F4);
+void release_500_motion_tokens(u16 *anims) {
+    release_motion_token_halfword_range(anims, 0, 0x1F4);
 }
 
 #ifdef VERSION_F2
@@ -797,20 +824,20 @@ void release_500_motion_token_halfwords_tail_adapter(u16 *anims) {
 void func_001B1A60(void) {
     s32 i;
 
-    release_and_clear_character_motion_resource_record_candidate((MotionSet *)D_004BBA40);
-    release_and_clear_character_motion_resource_record_candidate((MotionSet *)D_004B9AF0);
-    release_and_clear_character_motion_resource_record_candidate((MotionSet *)D_004B7BA0);
+    release_char_motion_record((MotionSet *)D_004BBA40);
+    release_char_motion_record((MotionSet *)D_004B9AF0);
+    release_char_motion_record((MotionSet *)D_004B7BA0);
     for (i = 0; i < 8; i++) {
-        release_and_clear_character_motion_resource_record_candidate((MotionSet *)D_004A8180[i]);
+        release_char_motion_record((MotionSet *)D_004A8180[i]);
     }
     D_48BF9F[0] = 0;
 }
 #else
 /* Lets go of the three sets (D_004BBA40, D_004B9AF0, D_004B7BA0). */
-void release_three_global_motion_resource_stores_candidate(void) {
-    release_and_clear_character_motion_resource_record_candidate((MotionSet *)D_004BBA40);
-    release_and_clear_character_motion_resource_record_candidate((MotionSet *)D_004B9AF0);
-    release_and_clear_character_motion_resource_record_candidate((MotionSet *)D_004B7BA0);
+void release_global_motion_stores(void) {
+    release_char_motion_record((MotionSet *)D_004BBA40);
+    release_char_motion_record((MotionSet *)D_004B9AF0);
+    release_char_motion_record((MotionSet *)D_004B7BA0);
     D_48BF9F[0] = 0;
 }
 #endif
@@ -818,28 +845,30 @@ void release_three_global_motion_resource_stores_candidate(void) {
 #ifdef VERSION_F2
 /* Lets go of character i's motion set. */
 void func_001B1B20(s32 i) {
-    release_and_clear_character_motion_resource_record_candidate((MotionSet *)D_004A8180[i]);
+    release_char_motion_record((MotionSet *)D_004A8180[i]);
 }
 #else
-void release_eight_character_motion_resource_stores_candidate(void) {
+/* Releases the motion records of the eight character slots. */
+void release_char_motion_stores(void) {
     s32 i;
 
     for (i = 0; i < 8; i++) {
-        release_and_clear_character_motion_resource_record_candidate((MotionSet *)D_004A8180[i]);
+        release_char_motion_record((MotionSet *)D_004A8180[i]);
     }
 }
 #endif
 
-void release_ten_additional_motion_resource_stores_candidate(void) {
+/* Releases the motion records of the ten extra motion slots. */
+void release_extra_motion_stores(void) {
     s32 i;
 
     for (i = 0; i < 10; i++) {
-        release_and_clear_character_motion_resource_record_candidate((MotionSet *)D_004948D0[i]);
+        release_char_motion_record((MotionSet *)D_004948D0[i]);
     }
 }
 
 /* Drops the roster motion sets: a set whose motions nobody on the roster uses is freed, else only cleared. */
-void release_six_motion_store_pairs_and_reset_id_map_candidate(void) {
+void release_motion_store_pairs(void) {
     RosterMotions2 *set2;
     s32 i;
     s32 j;
@@ -859,7 +888,7 @@ void release_six_motion_store_pairs_and_reset_id_map_candidate(void) {
         set->unk0 = 0;
         set->unk1 = 0;
         set2 = &((RosterMotions2 *)D_0048E620)[i];
-        release_500_motion_token_halfwords_tail_adapter(set2->anims);
+        release_500_motion_tokens(set2->anims);
         set2->unk0 = 0;
         set2->unk1 = 0;
     }
@@ -869,7 +898,7 @@ void release_six_motion_store_pairs_and_reset_id_map_candidate(void) {
 }
 
 /* When D_0048BF88 is set: frees the 16 characters' motion sets and the three roster motion tables. */
-void release_scene_motion_resources_when_special_mode_active_candidate(void) {
+void release_scene_motion_resources(void) {
     s32 i;
     u8 *c;
 
@@ -896,9 +925,10 @@ void release_scene_motion_resources_when_special_mode_active_candidate(void) {
     }
 }
 
+/* Releases the 0x640 motion tokens of an animation list. */
 // src: PAL-SERVER 0x001AA580 GUESS (confidence: high)
 void zero_init_block_0x640(u16 *anims) {
-    release_motion_token_halfword_range_candidate(anims, 0, 0x640);
+    release_motion_token_halfword_range(anims, 0, 0x640);
 }
 
 #ifdef VERSION_F2
@@ -913,67 +943,74 @@ void func_001B1960(MotionSet *set, u8 mode) {
                 set->index[i] = 0;
             }
         }
-        release_motion_token_halfword_range_candidate(set->anims, 5, set->unk1F44);
+        release_motion_token_halfword_range(set->anims, 5, set->unk1F44);
     } else {
         for (i = 0; i < 2000; i++) {
             if (!(set->index[i] & 0x8000)) {
                 set->index[i] = 0;
             }
         }
-        release_motion_token_halfword_range_candidate(set->anims, 2000 - set->unk1F46, set->unk1F46);
+        release_motion_token_halfword_range(set->anims, 2000 - set->unk1F46, set->unk1F46);
     }
 }
 #else
-void release_character_motion_resource_subranges_candidate(MotionSet *set, u8 mode) {
+/* Clears the index and animation entries that one motion family (mode) uses in a motion set. */
+void release_char_motion_subranges(MotionSet *set, u8 mode) {
     memset(&set->index[D_00216910[mode].index], 0, D_00216910[mode].nindex * 2);
-    release_motion_token_halfword_range_candidate(set->anims, D_00216910[mode].anim, D_00216910[mode].nanim);
+    release_motion_token_halfword_range(set->anims, D_00216910[mode].anim, D_00216910[mode].nanim);
 }
 #endif
 
 #ifdef VERSION_F2
-void release_motion_resource_family_in_global_character_stores_candidate(u8 mode) {
+/* Releases one motion family's entries in the shared motion sets (File 2 also in the eight character sets). */
+void release_motion_resource_family(u8 mode) {
     func_001B1960((MotionSet *)D_004B9AF0, mode);
     func_001B1960((MotionSet *)D_004B7BA0, mode);
 }
 #else
-void release_motion_resource_family_in_global_character_stores_candidate(u8 mode) {
+/* Releases one motion family's entries in the shared motion sets (File 2 also in the eight character sets). */
+void release_motion_resource_family(u8 mode) {
     MotionSet *set;
     s32 i;
 
-    release_character_motion_resource_subranges_candidate((MotionSet *)D_004B9AF0, mode);
-    release_character_motion_resource_subranges_candidate((MotionSet *)D_004B7BA0, mode);
+    release_char_motion_subranges((MotionSet *)D_004B9AF0, mode);
+    release_char_motion_subranges((MotionSet *)D_004B7BA0, mode);
     for (i = 0; i < 8; i++) {
         set = (MotionSet *)D_004A8180[i];
-        release_character_motion_resource_subranges_candidate(set, mode);
+        release_char_motion_subranges(set, mode);
         if (mode == 1) {
-            release_character_motion_resource_subranges_candidate(set, 0);
+            release_char_motion_subranges(set, 0);
         }
     }
 }
 #endif
 
-void release_motion_family_zero_and_clear_global_flag_candidate(void) {
-    release_motion_resource_family_in_global_character_stores_candidate(0);
+/* Releases motion family 0 and clears its flag. */
+void release_motion_family0(void) {
+    release_motion_resource_family(0);
     D_0048BF60.unk3F = 0;
 }
 
 #ifdef VERSION_F2
-void release_motion_families_one_and_two_candidate(void) {
-    release_motion_resource_family_in_global_character_stores_candidate(1);
+/* Releases motion family 1, and family 2 as well in File 2. */
+void release_motion_families_one_and_two(void) {
+    release_motion_resource_family(1);
 }
 #else
-void release_motion_families_one_and_two_candidate(void) {
-    release_motion_resource_family_in_global_character_stores_candidate(1);
-    release_motion_resource_family_in_global_character_stores_candidate(2);
+/* Releases motion family 1, and family 2 as well in File 2. */
+void release_motion_families_one_and_two(void) {
+    release_motion_resource_family(1);
+    release_motion_resource_family(2);
 }
 #endif
 
 #ifdef VERSION_F2
-void release_all_character_motion_families_and_deactivate_stores_candidate(void) {
+/* Releases every motion family and clears the counts of all motion sets. */
+void release_all_char_motion_families(void) {
     u32 i;
 
-    release_motion_family_zero_and_clear_global_flag_candidate();
-    release_motion_families_one_and_two_candidate();
+    release_motion_family0();
+    release_motion_families_one_and_two();
     /* match: one chain across both sets gives the original's store order and widths */
     ((MotionSet *)D_004B7BA0)->unk1F46 = 0;
     ((MotionSet *)D_004B9AF0)->count = ((MotionSet *)D_004B9AF0)->per = ((MotionSet *)D_004B9AF0)->unk1F44 =
@@ -984,11 +1021,12 @@ void release_all_character_motion_families_and_deactivate_stores_candidate(void)
     }
 }
 #else
-void release_all_character_motion_families_and_deactivate_stores_candidate(void) {
+/* Releases every motion family and clears the counts of all motion sets. */
+void release_all_char_motion_families(void) {
     u32 i;
 
-    release_motion_family_zero_and_clear_global_flag_candidate();
-    release_motion_families_one_and_two_candidate();
+    release_motion_family0();
+    release_motion_families_one_and_two();
     D_004B7BA0[1] = 0;
     D_004B7BA0[0] = 0;
     D_004B9AF0[1] = 0;
@@ -1019,7 +1057,7 @@ void load_character_stat_table(Slot1468 *m, void *model, s16 *tex) {
             s32 n = *(s32 *)plAMOGetTextureData(model, fm->tex);
 
             if (tex == NULL) {
-                mt->tex = find_asset_handle_at_offset_from_normalized_current_key_candidate(n);
+                mt->tex = find_asset_handle_at_offset(n);
                 if (mt->tex == 0) {
                     mt->tex = rescache_lookup_current(0xFF0);
                 }
@@ -1088,14 +1126,14 @@ void load_room_object_table(Slot1468 *m, void *model, u8 mode) {
                              (u32)((u8 *)D_004BEEF0 + m->ids[((ModelPart *)(off + (s32)m->buf))->mats[j]] * 0x4C));
         }
         if (plAMOGetModelAttribute(light, model, i) >= 0) {
-            func_001D5B40(light, (ModelPart *)(m->buf + off));
+            write_part_render_commands(light, (ModelPart *)(m->buf + off));
             ((ModelPart *)(m->buf + off))->lit = 1;
         } else {
             ((ModelPart *)(m->buf + off))->lit = 0;
         }
         flGetFrame(mark);
         if (resource_entry_lookup_typed(mesh, model, i) != 0) {
-            ((ModelPart *)(m->buf + off))->group = allocate_clay_render_resource_copy_optional_source_and_initialize_candidate(mesh, *layout);
+            ((ModelPart *)(m->buf + off))->group = alloc_clay_render_resource(mesh, *layout);
             if (((ModelPart *)(m->buf + off))->group != 0) {
                 handle_table700_add(((ModelPart *)(m->buf + off))->group);
             }
@@ -1110,7 +1148,7 @@ void load_room_object_table(Slot1468 *m, void *model, u8 mode) {
 }
 
 /* A part's render block (a mesh's 0x48 bytes, plAMOGetModelAttribute) as drawing state commands. */
-void func_001D5B40(u32 *b, ModelPart *part) {
+void write_part_render_commands(u32 *b, ModelPart *part) {
     flSetRenderState(0x15, D_0023A0D0[b[1]]);
     if (D_0023A0D0[b[1]] == 2) {
         flSetRenderState(2, D_00218EF0[b[2]]);

@@ -31,7 +31,7 @@ s8 Bone_InitTree(const f32 *pos, s8 group, s16 ang, s32 flags);
 s32 func_00346C50(const f32 *a, const f32 *b);
 s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 s8 flGetHierarchySI(const f32 *pos, s8 group);
-s8 count_distinct_signed_neighbor_indices_in_point_record_candidate(NavNode *n);
+s8 count_distinct_signed_neighbor_indices(NavNode *n);
 
 /* Takes the nodes in f into nodes (and the n by n matrix after them into mat); returns how many
    there are. */
@@ -106,7 +106,7 @@ void Nav_GetNodePos(f32 *out, s32 i) {
 
 /* How many different neighbours node n has. */
 #ifdef NON_MATCHING   /* the original keeps (s8)i from the loop test for the inner loop's limit */
-s8 count_distinct_signed_neighbor_indices_in_point_record_candidate(NavNode *n) {
+s8 count_distinct_signed_neighbor_indices(NavNode *n) {
     s8 cnt;
     s8 i;
     s8 j;
@@ -241,7 +241,7 @@ s8 Nav_NeighbourToward(f32 *out, const f32 *pos, s8 from, s32 limit, s8 group, s
             } else {
                 r = cand[(s8)((func_001ADEF0(1) & 0xFFFF) % cnt)];
             }
-        } else if (count_distinct_signed_neighbor_indices_in_point_record_candidate(n) == 1) {
+        } else if (count_distinct_signed_neighbor_indices(n) == 1) {
             r = n->links[0];
         } else {
             do {
@@ -283,7 +283,7 @@ s8 Nav_RandomNeighbour(f32 *out, const f32 *pos, s8 from, s32 limit) {
         n = &nodes[(s8)(s32)k];
         if (from < 0) {
             r = n->links[(s8)((func_001ADEF0(1) & 0xFFFF) % (s8)n->nlinks)];
-        } else if (count_distinct_signed_neighbor_indices_in_point_record_candidate(n) == 1) {
+        } else if (count_distinct_signed_neighbor_indices(n) == 1) {
             r = n->links[0];
         } else {
             do {
@@ -328,7 +328,7 @@ s8 Nav_NextPoint(f32 *out, f32 *a, f32 *b) {
 
 /* As Nav_NextPoint for o (an object, its spot at +0x38): a itself if o can see it from the same
    node, and the node o is at if it can see the next one. */
-s8 resolve_actor_route_goal_with_trace_fallback_five_arg_candidate(u8 *o, s32 unused, f32 *out, f32 *a, f32 *b) {
+s8 resolve_actor_route_goal(u8 *o, s32 unused, f32 *out, f32 *a, f32 *b) {
     f32 p[3];
     s32 hit;
     s8 from;
@@ -364,8 +364,8 @@ s8 resolve_actor_route_goal_with_trace_fallback_five_arg_candidate(u8 *o, s32 un
     return (s8)next;
 }
 
-/* resolve_actor_route_goal_with_trace_fallback_five_arg_candidate without its unused argument. */
-s8 resolve_actor_route_goal_with_trace_fallback_four_arg_candidate(u8 *o, f32 *out, f32 *a, f32 *b) {
+/* resolve_actor_route_goal without its unused argument. */
+s8 resolve_actor_route_goal_with_trace(u8 *o, f32 *out, f32 *a, f32 *b) {
     f32 p[3];
     s32 hit;
     s8 from;

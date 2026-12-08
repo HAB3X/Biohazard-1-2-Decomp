@@ -6,8 +6,8 @@ s32 func_00540500();
 s32 func_005542C0();
 s32 func_0058E0C0();
 s32 func_005D5960();
-void request_bank_zero_sound_event_two_candidate();
-void request_bank_zero_sound_event_three_candidate();
+void request_bank_zero_sound_event_two();
+void request_bank_zero_sound_event_three();
 void func_005439C0();
 
 s32 func_00543640(void);
@@ -131,11 +131,11 @@ s32 func_005C8690(void) {
 }
 
 void func_005C8750(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
-    request_bank_zero_sound_event_two_candidate(arg0, arg1, arg2, arg3, arg4, arg5);
+    request_bank_zero_sound_event_two(arg0, arg1, arg2, arg3, arg4, arg5);
 }
 
 void func_005C8780(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
-    request_bank_zero_sound_event_three_candidate(arg0, arg1, arg2, arg3, arg4, arg5);
+    request_bank_zero_sound_event_three(arg0, arg1, arg2, arg3, arg4, arg5);
 }
 
 void func_005D2B80(void) {

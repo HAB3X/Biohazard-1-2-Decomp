@@ -56,7 +56,7 @@ extern u32 D_006E34F0[];
 
 extern u8 D_0048AEA5[];
 
-void initialize_128_room_shared_counter_rows_to_selected_policy_halfword_candidate(void);
+void initialize_128_room_shared_counter_rows(void);
 void Script_LoadSceneTables(u32 *script);
 void func_006CCEE0(s8 t);
 void EvFlag_PutAsOurs(s32 id, s32 arg);
@@ -64,7 +64,7 @@ void PlayerFlag_Put(s32 id, s32 arg, s32 arg2);
 
 void clear_active_byte_in_sixteen_interaction_records(void);
 
-void clear_auxiliary_work_bits_for_type_b_collision_proxies_in_state_one(void);
+void clear_auxiliary_work_bits(void);
 void apply_eight_text_bank_auxiliary_bit_commands_except_selector_two_candidate(s32 mode, s32 n);
 void *memcpy(void *d, const void *s, u32 n);
 
@@ -114,7 +114,7 @@ void func_0065A370(void) {
     D_0048BE70.pc[4] = (u32 *)buf[D_0048BE70.entry[4]];
     D_0048BE70.base[0] = (u32 **)buf;
     D_0048BE70.base[4] = (u32 **)buf;
-    initialize_128_room_shared_counter_rows_to_selected_policy_halfword_candidate();
+    initialize_128_room_shared_counter_rows();
     Script_LoadSceneTables(buf);
 }
 
@@ -144,7 +144,7 @@ void func_0065A2B0(void) {
 }
 
 /* Copies the lists the script header's entries 8-11 and 14-15 point at into the scene's tables. */
-#ifdef NON_MATCHING /* first draft; 46 instructions differ (original: 61) */
+#ifdef NON_MATCHING /* not matching: 46 instructions differ (original: 61) */
 void Script_LoadSceneTables(u32 *script) {
     s32 k;
     s32 j;
@@ -175,7 +175,7 @@ void Script_LoadSceneTables(u32 *script) {
 #endif
 
 /* Fills every room's 0x18 entries from the difficulty's table. */
-void initialize_128_room_shared_counter_rows_to_selected_policy_halfword_candidate(void) {
+void initialize_128_room_shared_counter_rows(void) {
     s32 i;
     s32 j;
 
@@ -188,7 +188,7 @@ void initialize_128_room_shared_counter_rows_to_selected_policy_halfword_candida
 
 /* Sets the script variable that entry i of the script's variable map (its header word 0x8004)
    names. */
-void set_remapped_model_slot_style_word_candidate(u8 i, s32 v) {
+void set_remapped_model_slot_style_word(u8 i, s32 v) {
     D_004709B0[(*(u8 **)(D_00306590.script + 0x8004))[i]] = v;
 }
 
@@ -281,7 +281,7 @@ void Script_Update(s32 arg) {
     Script_RunThread(0);
     clear_active_byte_in_sixteen_interaction_records();
     Script_RunThread(1);
-    clear_auxiliary_work_bits_for_type_b_collision_proxies_in_state_one();
+    clear_auxiliary_work_bits();
 }
 
 /* Skips n instructions. */
@@ -422,9 +422,9 @@ void apply_eight_text_bank_auxiliary_bit_commands_except_selector_two_candidate(
         if (v != 0xFFFF) {
             id = v & 0x7FFF;
             if (v & 0x8000) {
-                set_or_clear_auxiliary_spk_bit_from_boolean_argument_candidate(id, 1);
+                set_or_clear_auxiliary_spk_bit(id, 1);
             } else {
-                set_or_clear_auxiliary_spk_bit_from_boolean_argument_candidate(id, 0);
+                set_or_clear_auxiliary_spk_bit(id, 0);
             }
         }
     }
@@ -432,7 +432,7 @@ void apply_eight_text_bank_auxiliary_bit_commands_except_selector_two_candidate(
 #endif
 
 /* Script flag n on or off. */
-void set_or_clear_auxiliary_spk_bit_from_boolean_argument_candidate(s32 n, s32 on) {
+void set_or_clear_auxiliary_spk_bit(s32 n, s32 on) {
     if (on) {
         set_scene_auxiliary_work_bit_by_signed_index_candidate(n);
     } else {
@@ -444,7 +444,7 @@ void set_or_clear_auxiliary_spk_bit_from_boolean_argument_candidate(s32 n, s32 o
    ending with -1); -1 when there's none. */
 
 /* likely: Script_GetSceneVariant (high; the scene variant from script table 0x18; not applied: src/shared/main calls it) */
-s32 lookup_scene_auxiliary_resource_index_from_rdt_scenario_row_and_room_candidate(void) {
+s32 lookup_scene_auxiliary_resource_index(void) {
     u8 i;
     u8 *script = D_00306590.script;
     s32 n;

@@ -11,7 +11,7 @@ extern u8 ClassInfo_by39[];
 void ui_sound_play_a(s32, s32);
 void screen_build_score_list(void);
 s32 input_pressed(s32);
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_bank12_sound_by_event(s32);
 void request_modal_close_by_id_or_all_marker(s32);
 void create_predefined_modal_text_callback(s32);
 void create_modal_for_tagged_text(s32, char *);
@@ -48,12 +48,12 @@ void func_00543BC0(NetF2Work *w) {
         if (input_pressed(0x40004) != 0) {
             if (w->unk8FF > 4) {
                 w->unk8FF -= 5;
-                request_bank_twelve_sound_by_event_second_entry_candidate(9);
+                request_bank12_sound_by_event(9);
             }
         } else if (input_pressed(0x80008) != 0) {
             if (w->unk8FF < 5) {
                 w->unk8FF += 5;
-                request_bank_twelve_sound_by_event_second_entry_candidate(9);
+                request_bank12_sound_by_event(9);
             }
         } else if (input_pressed(0x10001) != 0) {
             w->unk8FF--;
@@ -62,7 +62,7 @@ void func_00543BC0(NetF2Work *w) {
             } else if (w->unk8FF == 4) {
                 w->unk8FF = 9;
             }
-            request_bank_twelve_sound_by_event_second_entry_candidate(9);
+            request_bank12_sound_by_event(9);
         } else if (input_pressed(0x20002) != 0) {
             w->unk8FF++;
             if (w->unk8FF == 5) {
@@ -70,7 +70,7 @@ void func_00543BC0(NetF2Work *w) {
             } else if (w->unk8FF == 0xA) {
                 w->unk8FF = 5;
             }
-            request_bank_twelve_sound_by_event_second_entry_candidate(9);
+            request_bank12_sound_by_event(9);
         } else if (input_pressed(0x20) != 0) {
             w->unkF++;
             w->unk98A = 0;
@@ -85,13 +85,13 @@ void func_00543BC0(NetF2Work *w) {
             w->unkF++;
             w->unk10 = 0;
             w->unk11 = 0;
-            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            request_bank12_sound_by_event(1);
             break;
         case -1:
             w->unkF = 2;
             w->unk10 = 0;
             w->unk11 = 0;
-            request_bank_twelve_sound_by_event_second_entry_candidate(5);
+            request_bank12_sound_by_event(5);
             break;
         }
         break;
@@ -113,7 +113,7 @@ void func_00543BC0(NetF2Work *w) {
         if (w->unk16 != 0) {
             w->unk16--;
         } else if (input_pressed(0x30) != 0) {
-            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            request_bank12_sound_by_event(1);
             w->unkF = 2;
             request_modal_close_by_id_or_all_marker(0x4C);
         }
@@ -212,7 +212,7 @@ s32 func_00543EE0(NetF2Work *w, s32 n) {
         case 2:
             if (input_pressed(0x30) != 0) {
                 request_modal_close_by_id_or_all_marker(0x4C);
-                request_bank_twelve_sound_by_event_second_entry_candidate(1);
+                request_bank12_sound_by_event(1);
                 return -1;
             }
             break;

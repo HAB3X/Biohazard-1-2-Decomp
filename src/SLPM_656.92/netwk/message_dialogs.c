@@ -31,7 +31,7 @@ s32 func_005CC8E0(NetF2Work *, NetF2Dialog *);
 void spawn_menu_widgets_from_table(s32, s32, void *, s8);
 s32 cursor_nav_byte(void *, s32, s32);
 s32 input_pressed(s32);
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_bank12_sound_by_event(s32);
 void request_modal_close_by_id_or_all_marker(s32);
 void create_modal_with_choice_cursor(s32, void *);
 void LobbyReq_DlFileInfo(char *, void *);
@@ -148,12 +148,12 @@ s32 func_005CC250(NetF2Work *w, NetF2Dialog *d) {
         if (input_pressed(0x20) != 0) {
             d->step++;
             d->timer = 8;
-            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            request_bank12_sound_by_event(1);
         } else if (input_pressed(0x10) != 0) {
             d->state = 0;
             d->step = 0;
             w->unk443 = 1;
-            request_bank_twelve_sound_by_event_second_entry_candidate(2);
+            request_bank12_sound_by_event(2);
         }
         break;
     case 2:
@@ -237,7 +237,7 @@ void func_005D0090(NetF2Work *w, NetF2Dialog *d) {
                 d->state = 1;
                 d->step = 0;
                 d->sub = 0;
-                request_bank_twelve_sound_by_event_second_entry_candidate(4);
+                request_bank12_sound_by_event(4);
                 return;
             }
             if (w->target[w->unk13F0].id[0] != 0) {

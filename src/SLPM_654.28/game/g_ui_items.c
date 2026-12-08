@@ -54,10 +54,10 @@ extern RoomObjModel D_0039A3D0;
 extern f32 D_00239D30;
 extern f32 D_00239D3C;
 
-f32 get_content_property_zero_scaled_by_one_hundred_candidate(u16 id);
-u16 get_content_property_unsigned_half_two_candidate(u16 id);
-u16 get_content_property_unsigned_half_four_candidate(u16 id);
-f32 get_content_property_signed_half_six_scaled_candidate(u16 id);
+f32 get_content_property_zero_scaled(u16 id);
+u16 get_content_property_unsigned_half_two(u16 id);
+u16 get_content_property_unsigned_half_four(u16 id);
+f32 get_content_property_signed_half_six(u16 id);
 void flmatInit(f32 *m);
 s16 func_00342450(s16 id);
 void scale_all_matrix_components_in_place(f32 s, f32 *m);
@@ -76,10 +76,10 @@ void func_006B6CA0(ModelSlotObj *o, ItemRef *item, s8 mode) {
     s16 i;
 
     id = item->id;
-    scale = get_content_property_zero_scaled_by_one_hundred_candidate(id);
-    rx = get_content_property_unsigned_half_two_candidate(id) & 0xFFFF;
-    rz = get_content_property_unsigned_half_four_candidate(id) & 0xFFFF;
-    yoff = get_content_property_signed_half_six_scaled_candidate(id);
+    scale = get_content_property_zero_scaled(id);
+    rx = get_content_property_unsigned_half_two(id) & 0xFFFF;
+    rz = get_content_property_unsigned_half_four(id) & 0xFFFF;
+    yoff = get_content_property_signed_half_six(id);
     o->unk0 = 1;
     o->unk1 = 1;
     o->unk2 = 8;

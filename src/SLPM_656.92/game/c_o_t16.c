@@ -8,10 +8,11 @@
 
 s32 Char_TakeMotionChange(Thing *t);
 void Char_SaveStart(Thing *t);
-void request_room_owner_by_session_mode_candidate(u8 kind);
+void request_room_owner_by_session_mode(u8 kind);
 
+/* Sets up an actor whose health is gone: hides it, flags it and requests its room owner. */
 void func_005A31F0(Thing *t) {
-    FIELD(t, u16, 0x546) |= 0x1F;
+    t->unk54A |= 0x1F;
     t->unk32 = 0xFF;
     if (Char_TakeMotionChange(t)) {
         t->act[2] = 0;
@@ -29,7 +30,7 @@ void func_005A31F0(Thing *t) {
         FIELD(t, u32, 0x4E8) = 0;
         FIELD(t, u32, 0x4EC) = 0;
         if (t->type == 0) {
-            request_room_owner_by_session_mode_candidate(t->kind);
+            request_room_owner_by_session_mode(t->kind);
         }
         break;
     case 1:

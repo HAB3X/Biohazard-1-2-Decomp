@@ -32,7 +32,7 @@ s32 Thing_PickTarget(ActorF2 *a, s32 range);
 void func_006590A0(ActorF2 *a, s32 x, s32 y);
 void refresh_heading_selected_route_goal_on_initialize_or_arrival_candidate(ActorF2 *a, s32 restart, s8 group);
 f32 read_category_resource_float_at_bba_index(ActorF2 *a);
-s32 get_first_room_owner_with_local_room_fallback_candidate(u16 room);
+s32 get_first_room_owner(u16 room);
 RelocRecord *lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(u16 a, u16 b, u16 n);
 u8 ItemObj_FindNearestPickup(f32 *pos, f32 *out);
 s32 is_idle(void);
@@ -57,7 +57,7 @@ s32 func_0069F7A0(ActorF2 *a, f32 range);
 void bind_cached_target(ActorF2 *a, u8 target);
 void func_0054D2E0(void);
 void *create_callback_task(void *owner, void *fn);
-void request_spatial_actor_sound_in_bank_twelve_candidate(ActorF2 *a, s32 bank, s32 id);
+void request_spatial_actor_sound_bank12(ActorF2 *a, s32 bank, s32 id);
 /* match: no prototype, the callers pass two or three of its arguments. */
 s32 conditionally_encode_actor_action_and_flush_changed_record_candidate();
 
@@ -212,7 +212,7 @@ void func_00655F50(ActorF2 *a) {
             a->unkB4 = a->unkB8 = a->unkBC = D_00239D14;
         }
         if (a->unkBC5 == 0) {
-            request_spatial_actor_sound_in_bank_twelve_candidate(a, 5, 0);
+            request_spatial_actor_sound_bank12(a, 5, 0);
             if (create_callback_task(a, func_0054D2E0) != NULL) {
                 a->unkBC5 = 1;
             }
@@ -254,7 +254,7 @@ void func_006580D0(ActorF2 *a) {
         D_0071A075[a->unkBB0 * 0x60] = 1;
         break;
     case 1:
-        if (D_0048BF7D[0] == get_first_room_owner_with_local_room_fallback_candidate(a->unk1E2) && D_00386310[a->unkBB0] == 0xFF) {
+        if (D_0048BF7D[0] == get_first_room_owner(a->unk1E2) && D_00386310[a->unkBB0] == 0xFF) {
             r = lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(D_003065AC[0], D_003065AC[1], a->unkBCD);
             if (r != NULL) {
                 a->pos[0] = r->pos[0];
@@ -611,7 +611,7 @@ void func_006AE5C0(ActorF2 *a) {
         if ((s8)tick_actor_animation_tracks_candidate(a, 1.0f) > 0) {
             if (a->unk540 <= 0) {
                 select_actor_6d_classified_response_state_from_alignment_and_health_candidate(a);
-            } else if (D_0048BF7D[0] == get_first_room_owner_with_local_room_fallback_candidate(a->unk1E2)
+            } else if (D_0048BF7D[0] == get_first_room_owner(a->unk1E2)
                        && ((ActorAltF2 *)a)->unkBBB == 0 && a->unkBF4 < 0x2000 && a->unkBF4 > -0x2000
                        && func_001ADEF0(1) % 3 == 0) {
                 save_actor_6d_state_and_initialize_requested_action_candidate(a, 2, 1);

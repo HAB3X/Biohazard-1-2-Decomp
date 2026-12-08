@@ -29,7 +29,7 @@ void *memset(void *, int, unsigned int);
 void *memcpy(void *, const void *, unsigned int);
 int strncmp(const char *, const char *, unsigned int);
 s32 input_pressed(s32);
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_bank12_sound_by_event(s32);
 void func_00543AC0(s16 *, s16 *, u8, s32, s32);
 void build_roster_display_list(F2FriendView *);
 void func_005A44A0(F2FriendView *d, F2FriendEntry *e);
@@ -104,11 +104,11 @@ s32 func_005A43A0(F2FriendView *d) {
             /* match: the sum sits in n for the name test and the first update, and the second update adds the
                offsets again; one n for all three, or the sum written out each time, gives other code */
             D_00695434[d->sel + d->top].flag |= 0x80;
-            request_bank_twelve_sound_by_event_second_entry_candidate(0);
+            request_bank12_sound_by_event(0);
         }
     }
     if (input_pressed(0x10) != 0) {
-        request_bank_twelve_sound_by_event_second_entry_candidate(2);
+        request_bank12_sound_by_event(2);
         return 1;
     }
     return 0;
@@ -147,7 +147,7 @@ void func_005A44A0(F2FriendView *d, F2FriendEntry *e) {
     }
 }
 
-NetWidget *allocate_first_free_overlay_callback_slot(void);
+NetWidget *allocate_first_free_overlay_callback(void);
 void clear_overlay_callback_pool(void);
 void spawn_menu_widgets_from_table(s32, s32, s8 *, s8);
 void spawn_room_header_widget(s32);
@@ -164,13 +164,13 @@ void build_roster_display_list(F2FriendView *d) {
     s32 n;
 
     clear_overlay_callback_pool();
-    if ((w = allocate_first_free_overlay_callback_slot()) != NULL) {
+    if ((w = allocate_first_free_overlay_callback()) != NULL) {
         w->unk0 = 1;
         w->unk1 = 1;
         w->unk22 = 0x13A;
         w->unk30 = 1;
         w->unk2 = 0;
-        if ((w = allocate_first_free_overlay_callback_slot()) != NULL) {
+        if ((w = allocate_first_free_overlay_callback()) != NULL) {
             w->unk0 = 1;
             w->unk1 = 1;
             w->unk22 = 0x13B;
@@ -180,7 +180,7 @@ void build_roster_display_list(F2FriendView *d) {
                 n = 7;
             }
             for (i = 0; i < n; i++) {
-                if ((w = allocate_first_free_overlay_callback_slot()) == NULL) {
+                if ((w = allocate_first_free_overlay_callback()) == NULL) {
                     return;
                 }
                 w->unk0 = 1;
@@ -192,7 +192,7 @@ void build_roster_display_list(F2FriendView *d) {
                 w->unkC = func_005A4A20;
                 w->unk3 = i;
                 w->unk10 = d;
-                if ((w = allocate_first_free_overlay_callback_slot()) == NULL) {
+                if ((w = allocate_first_free_overlay_callback()) == NULL) {
                     return;
                 }
                 w->unk0 = 1;
@@ -201,7 +201,7 @@ void build_roster_display_list(F2FriendView *d) {
                 w->unk3 = i;
                 w->unk10 = d;
             }
-            if ((w = allocate_first_free_overlay_callback_slot()) != NULL) {
+            if ((w = allocate_first_free_overlay_callback()) != NULL) {
                 w->unk0 = 1;
                 w->unk1 = 0;
                 w->unk22 = 0x6D;
@@ -209,7 +209,7 @@ void build_roster_display_list(F2FriendView *d) {
                 w->unk2 = 0;
                 w->unkC = func_005A48F0;
                 w->unk10 = d;
-                if ((w = allocate_first_free_overlay_callback_slot()) != NULL) {
+                if ((w = allocate_first_free_overlay_callback()) != NULL) {
                     w->unk0 = 1;
                     w->unk1 = 0;
                     w->unk22 = 0x6E;

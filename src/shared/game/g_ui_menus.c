@@ -36,10 +36,10 @@ extern u8 D_0048AEA9[];
 
 s32 func_006AEF40(void);
 void func_006AE930(void);
-void request_bank_zero_sound_event_zero_candidate(void);
-void request_bank_zero_sound_event_one_candidate(void);
-void request_bank_zero_sound_event_two_candidate(void);
-s32 return_disabled_resident_feature_query_zero_candidate(s32 id);
+void request_bank_zero_sound_event_zero(void);
+void request_bank_zero_sound_event_one(void);
+void request_bank_zero_sound_event_two(void);
+s32 disabled_feature_query_zero(s32 id);
 
 /* Returns the index of the first empty slot of one group in an actor's extra item bytes, or -1 when the group is
    full: groups 0 to 2 have three slots each (from 1, 10 and 19), group 3 is the single slot 28. */
@@ -109,7 +109,7 @@ void func_006B3600(void) {
             ((ListView *)D_0023BFBC)->unk3074 = 0;
             ((ListView *)D_0023BFBC)->unk3075 = 0;
             ((ListView *)D_0023BFBC)->row = 0;
-            if (return_disabled_resident_feature_query_zero_candidate(0x5B) != 0) {
+            if (disabled_feature_query_zero(0x5B) != 0) {
                 ((ListView *)D_0023BFBC)->count = 0x104;
             } else {
                 ((ListView *)D_0023BFBC)->count = D_0048AEA9[0];
@@ -127,7 +127,7 @@ void func_006B3600(void) {
             }
             break;
         case 2:
-            if (return_disabled_resident_feature_query_zero_candidate(0x5B) != 0) {
+            if (disabled_feature_query_zero(0x5B) != 0) {
                 ((ListView *)D_0023BFBC)->count = 0x104;
             } else {
                 ((ListView *)D_0023BFBC)->count = D_0048AEA9[0];
@@ -138,13 +138,13 @@ void func_006B3600(void) {
                 row_ptr = &list->row;
                 if (list->row != 0) {
                     *row_ptr = list->row - 1;
-                    request_bank_zero_sound_event_two_candidate();
+                    request_bank_zero_sound_event_two();
                     return;
                 }
                 scroll_ptr = &list->scroll;
                 if (list->scroll != 0) {
                     *scroll_ptr = list->scroll - 1;
-                    request_bank_zero_sound_event_two_candidate();
+                    request_bank_zero_sound_event_two();
                     return;
                 }
             }
@@ -154,14 +154,14 @@ void func_006B3600(void) {
                 if (list2->row != 5) {
                     if (list2->row != list2->count - 1) {
                         *row_ptr2 = list2->row + 1;
-                        request_bank_zero_sound_event_two_candidate();
+                        request_bank_zero_sound_event_two();
                         return;
                     }
                 } else {
                     scroll_ptr2 = &list2->scroll;
                     if (list2->scroll + 5 != list2->count - 1) {
                         *scroll_ptr2 = list2->scroll + 1;
-                        request_bank_zero_sound_event_two_candidate();
+                        request_bank_zero_sound_event_two();
                         return;
                     }
                 }
@@ -173,7 +173,7 @@ void func_006B3600(void) {
             if (menu->pressed & 0x20) {
                 ((ListView *)D_0023BFBC)->unk307F = 0;
                 menu->step++;
-                request_bank_zero_sound_event_zero_candidate();
+                request_bank_zero_sound_event_zero();
                 return;
             }
             break;
@@ -184,7 +184,7 @@ void func_006B3600(void) {
             }
             if (menu->pressed & 0x10) {
                 menu->step--;
-                request_bank_zero_sound_event_one_candidate();
+                request_bank_zero_sound_event_one();
             }
             break;
         }

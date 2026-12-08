@@ -44,6 +44,7 @@ void rpc_initialize();
 
 int sceSifSearchModuleByName();
 
+/* Loads the network driver for the selected device unless one was loaded and rolled back. */
 // src: MH1 0x00233540
 int DeviceLoadDriver(void) {
     int r;

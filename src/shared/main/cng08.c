@@ -40,6 +40,7 @@ int CngGetTrafficLevel(CNGP2P *s);
 
 void CngNetAQSendBuffReset(CNGAQ *q);
 
+/* Builds the queued data into a packet and sends it; returns 0 when nothing was sent. */
 // src: MH1 0x0022EE40
 int CngNetAQPacketSend(CNGAQ *q, u8 mode) {
     int ret = 0;
@@ -62,6 +63,7 @@ int CngNetAQPacketSend(CNGAQ *q, u8 mode) {
     return ret;
 }
 
+/* Copies the queued send data into the outgoing message. */
 // src: MH1 0x0022EEF0
 void CngNetAQImageTrans(CNGAQ *q) {
     u8 *img = q->sbuf;
@@ -70,6 +72,7 @@ void CngNetAQImageTrans(CNGAQ *q) {
     CngNet_MSG_Write(&q->txm, img, (int)q->scur - (int)q->sbuf);
 }
 
+/* Receives one message and returns a code for what arrived (0 for none). */
 // src: MH1 0x0022EF40
 int CngNetAQPacketReceive(CNGAQ *q) {
     u8 id;
@@ -97,6 +100,7 @@ int CngNetAQPacketReceive(CNGAQ *q) {
     return ret;
 }
 
+/* Returns the unread part of the receive message, or 0 when it is all read. */
 // src: MH1 0x0022F010
 u8 *CngNetAQDataSearch(CNGAQ *q) {
     if (q->rxm.rd < q->rxm.wr) {
@@ -105,11 +109,13 @@ u8 *CngNetAQDataSearch(CNGAQ *q) {
     return 0;
 }
 
+/* Converts the received data into the work object w. */
 // src: MH1 0x0022F040
 int CngNetAQDataTrans2Work(CNGAQ *q, u8 *w) {
     return CngNetAQdataToObj(w, q);
 }
 
+/* Moves the unread bytes of a receive message to the start of its buffer. */
 // src: MH1 0x0022F050
 void CngReceiveBuffAdjust(CNGMSG *m) {
     int n = CngNet_MSG_GetReadSize(m);
@@ -120,21 +126,25 @@ void CngReceiveBuffAdjust(CNGMSG *m) {
     m->wr = n;
 }
 
+/* Tells whether this machine is the session's host. */
 // src: MH1 (mh1-xbox cng08.c)
 s8 CngNetAQIsHost(CNGAQ *q) {
     return CngIsHost(&q->p2p);
 }
 
+/* Returns this machine's connection id in the session. */
 // src: MH1 0x0022F0B0
 int CngNetAQConnectIdGet(CNGAQ *q) {
     return CngGetConnectID(&q->p2p) & 0xFF;
 }
 
+/* Returns the number of players that have joined the session. */
 // src: MH1 0x0022F0D0
 u8 CngNetAQJoinNumGet(CNGAQ *q) {
     return *CngGetSessionInfo(&q->p2p);
 }
 
+/* Returns how full the receive buffer is, from 0 (full) to 5 (empty). */
 // src: MH1 0x0022F0F0
 u8 CngNetAQBuffCheck(CNGAQ *q) {
     int v = (q->rbuf + q->rsize - q->rcur) * 5;
@@ -142,6 +152,7 @@ u8 CngNetAQBuffCheck(CNGAQ *q) {
     return v / q->rsize;
 }
 
+/* Sets up the receive buffer, clearing it, with the size of one entry. */
 // src: MH1 0x0022F130
 void CngNetAQBuffInit(CNGAQ *q, u8 *buf, int size, u8 esize) {
     q->rbuf = buf;
@@ -151,6 +162,7 @@ void CngNetAQBuffInit(CNGAQ *q, u8 *buf, int size, u8 esize) {
     memset(q->rbuf, 0, q->rsize);
 }
 
+/* Sets up the send buffer and clears it. */
 // src: MH1 0x0022F160
 void CngNetAQSendBuffInit(CNGAQ *q, u8 *buf, int size) {
     q->sbuf = buf;
@@ -159,6 +171,7 @@ void CngNetAQSendBuffInit(CNGAQ *q, u8 *buf, int size) {
     memset(q->sbuf, 0, q->ssize);
 }
 
+/* Sets the host's address to connect to, when one is given. */
 // src: MH1 0x0022F180
 void CngNetAQHostIPSet(CNGAQ *q, char *ip) {
     if (ip != 0) {
@@ -166,17 +179,20 @@ void CngNetAQHostIPSet(CNGAQ *q, char *ip) {
     }
 }
 
+/* Sets the drop-out value and clears its counter. */
 // src: MH1 0x0022F1B0
 void CngNetAQDropOutSet(CNGAQ *q, int n) {
     q->drop = n;
     q->x1E0 = 0;
 }
 
+/* Returns the session time in milliseconds. */
 // src: MH1 0x0022F1C0
 f32 CngNetAQNetTimeGet(CNGAQ *q) {
     return 1000.0f * CngSessionTimeGet(&q->p2p);
 }
 
+/* Returns the id of the player who last disconnected. */
 // src: MH1 0x0022F1F0
 u8 CngNetAQDisconnectUserIDGet(CNGAQ *q) {
     return q->x1CE;

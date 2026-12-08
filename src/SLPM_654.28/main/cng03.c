@@ -4,11 +4,13 @@
 #include "mh1/types.h"
 void CnInetNetworkCleanup_online(void);
 
+/* Empty function; leaving a session needs nothing in File 1. */
 // src: MH1 0x0022E430
 void CngExitSession() {
     /* empty */
 }
 
+/* Shuts the online network library down. */
 void CngExitSession_online(void) {
     CnInetNetworkCleanup_online();
 }

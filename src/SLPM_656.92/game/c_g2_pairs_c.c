@@ -49,8 +49,8 @@ void func_00657120(Thing *t) {
 
 void func_005E7820(Thing *t) {
     FIELD(t, s16, 0x546) = 4;
-    FIELD(t, u8, 0xC9E) = 1;
-    if (turn_actor_yaw_by_signed_error_with_bounded_step_candidate(t, FIELD(t, s32, 0xAC8) - FIELD(t, s16, 0x92), 0x800)) {
+    t->unkC82 = 1;
+    if (turn_actor_yaw_by_signed_error_with_bounded_step_candidate(t, FIELD(t, s32, 0xAC8) - t->rot[1], 0x800)) {
         t->act[2]++;
     }
     func_00615DB0(t, 5.0f, (f32 *)((u8 *)t + 0xABC), D_0071CD50);
@@ -59,8 +59,8 @@ void func_005E7820(Thing *t) {
 
 void func_00682B30(Thing *t) {
     FIELD(t, s16, 0x546) = 4;
-    FIELD(t, u8, 0xC9E) = 1;
-    if (turn_actor_yaw_by_signed_error_with_bounded_step_candidate(t, FIELD(t, s32, 0xAC8) - FIELD(t, s16, 0x92), 0x800)) {
+    t->unkC82 = 1;
+    if (turn_actor_yaw_by_signed_error_with_bounded_step_candidate(t, FIELD(t, s32, 0xAC8) - t->rot[1], 0x800)) {
         t->act[2]++;
     }
     func_00615DB0(t, 5.0f, (f32 *)((u8 *)t + 0xD60), D_007267C8);
@@ -89,7 +89,7 @@ void func_006F8380(Thing *t) {
         } else {
             EvFlag_PutAsOurs(0x50, 1);
             FIELD(t, u8, 0xFEB) = 4;
-            FIELD(t, s16, 0x540) = 0;
+            t->hp = 0;
             publish_zero_actor_transition_payload_candidate(FIELD(t, u8, 0xFD1));
         }
         pack_actor_transition_selector_message_and_update_local_record_mirror_candidate((u8 *)t, 0);
@@ -108,7 +108,7 @@ void func_00712FF0(Thing *t) {
         } else {
             EvFlag_PutAsOurs(0x50, 1);
             FIELD(t, u8, 0xFEB) = 4;
-            FIELD(t, s16, 0x540) = 0;
+            t->hp = 0;
             publish_zero_actor_transition_payload_candidate(FIELD(t, u8, 0xFD1));
         }
         pack_actor_transition_selector_message_and_update_local_record_mirror_candidate((u8 *)t, 0);
@@ -129,12 +129,12 @@ void func_00658C20(Thing *t);
 void func_006DA580(Thing *t) {
     FIELD(t, s16, 0x546) = 0xB;
     t->unk32 = 0xFF;
-    FIELD(t, u8, 0xBBD) = 1;
+    t->unkBA5 = 1;
     switch (t->act[2]) {
     case 0:
         if (--t->unkE <= 0) {
             t->act[2]++;
-            FIELD(t, u8, 0xB) = 0;
+            t->act[3] = 0;
             FIELD(t, u8, 0xC48) = 0;
             func_006D3980(t);
         }
@@ -162,12 +162,12 @@ void func_0058BCD0(Thing *t) {
 void func_006FE7E0(Thing *t) {
     FIELD(t, s16, 0x546) = 0xB;
     t->unk32 = 0xFF;
-    FIELD(t, u8, 0xBBD) = 1;
+    t->unkBA5 = 1;
     switch (t->act[2]) {
     case 0:
         if (--t->unkE <= 0) {
             t->act[2]++;
-            FIELD(t, u8, 0xB) = 0;
+            t->act[3] = 0;
             FIELD(t, u8, 0xC48) = 0;
             func_00701FE0(t);
         }

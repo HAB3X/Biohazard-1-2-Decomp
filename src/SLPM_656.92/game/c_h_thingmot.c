@@ -15,11 +15,12 @@ void select_actor_state_five_pattern_and_random_route_hold(Thing *t);
 void select_actor_state_one_pattern_with_health_weighted_rejection(Thing *t);
 void func_00658520(Thing *t);
 
+/* Saves the actor's state and resets its start values, then picks its next state. */
 void func_00658520(Thing *t) {
     t->unkBE8[0] = t->act[0];
     t->unkBE8[1] = t->act[1];
     t->unkC2E = 0;
-    FIELD(t, u8, 0x115) |= 1;
+    t->parts[33] |= 1;
     t->unk1A8 = D_0023ACCC[0];
     t->unk1D8 = D_0023ACD0[0];
     t->unkC70 = **D_006F4CF4[0];

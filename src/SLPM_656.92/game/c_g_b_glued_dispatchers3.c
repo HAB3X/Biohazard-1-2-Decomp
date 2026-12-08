@@ -11,6 +11,7 @@ extern s32 D_24B1F0;
 
 void func_0069D9D0(Thing *t);
 
+/* Flags the actor's slot, remembers its value at 0x11C and runs the handler for its current substate. */
 void func_0069D9D0(Thing *t) {
     SlotView *v = (SlotView *)t;
 

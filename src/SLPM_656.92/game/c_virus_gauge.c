@@ -16,7 +16,7 @@ extern u32 D_006E6C70[];
 void notify_progression_gauge_threshold_crossings_candidate(DrawObjFull *o, u32 from, u32 to);
 u32 actor_gauge_threshold(DrawObjFull *o, f32 pct);
 f32 Player_GetVirusPercent(void);
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+s32 is_locally_controlled_actor(DrawObjFull *o);
 void func_0034B7D0(s32 a, s32 b, s32 c);
 /* Adds (mode 0) or removes (mode 1) virus gauge for the player character being updated; a type 1 character is ignored.
    Adding returns 1 once the gauge reaches the cap of the character's stage, and does nothing while the character is
@@ -52,7 +52,7 @@ s32 Char_ChangeVirusGauge(DrawObjFull *o, s32 amount, s8 mode) {
         cap = D_006E6C70[o->unkB98];
         if (o->unkBAC >= cap) {
             o->unkBAC = cap;
-            if (is_locally_controlled_actor_candidate(o) == 1) {
+            if (is_locally_controlled_actor(o) == 1) {
                 if (!(o->unkBA4 & 0x10000000)) {
                     o->unkBA4 |= 0x10000000;
                     func_0034B7D0(0x24, 0, 0);

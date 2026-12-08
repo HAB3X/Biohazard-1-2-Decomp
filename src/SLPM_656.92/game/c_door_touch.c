@@ -31,8 +31,8 @@ typedef struct {
 
 extern u16 D_0048AFB0[][6];
 extern u8 D_0023A8F0[];
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
-void set_missing_session_flag_or_notify_missing_primary_flag_candidate(s32 a, s32 b);
+s32 is_locally_controlled_actor(DrawObjFull *o);
+void set_missing_session_flag(s32 a, s32 b);
 
 /* A character stands on a door's trigger zone: by its kind it gets the door's prompt (message, heading and model) and, for the
    local player, the room change and the zone's seen flag; once, a door with a call flag reports it to the session. */
@@ -45,7 +45,7 @@ void DoorZone_TouchPrompt(DoorTouch *z) {
         if (who->kind != D_0048BF60.unk1D) {
             return;
         }
-        if (is_locally_controlled_actor_candidate(who) != 0) {
+        if (is_locally_controlled_actor(who) != 0) {
             D_00306590.unk20 = D_00306590.unk1A;
             D_00306590.unk22 = door->room2;
             D_0048BF60.unk35 = door->id2;
@@ -72,6 +72,6 @@ void DoorZone_TouchPrompt(DoorTouch *z) {
     who->unkABB = door->model;
     if (who->type == 0 && who->kind == D_0048BF60.unk1D && door->call == 1) {
         door->call = -1;
-        set_missing_session_flag_or_notify_missing_primary_flag_candidate((door->callArg & 0xF000) >> 12, door->callArg & 0x1FF);
+        set_missing_session_flag((door->callArg & 0xF000) >> 12, door->callArg & 0x1FF);
     }
 }

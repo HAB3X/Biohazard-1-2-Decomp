@@ -12,6 +12,7 @@ extern void (*jtbl_0074FFD0[])(Thing *);
 void func_006F5A10(Thing *t);
 void func_00701A70(Thing *t);
 
+/* Flags the actor's slot and runs the handler for its current substate. */
 void func_006F5A10(Thing *t) {
     SlotView *v = (SlotView *)t;
 
@@ -19,6 +20,7 @@ void func_006F5A10(Thing *t) {
     jtbl_0074ECB0[t->act[1]](t);
 }
 
+/* Flags the actor's slot and runs the handler for its current substate. */
 void func_00701A70(Thing *t) {
     SlotView *v = (SlotView *)t;
 

@@ -55,15 +55,15 @@ u32 flConvertRtoS(f32 rad) {
     return D_00239CA4 * deg;
 }
 
-/* likely: flPADConfigGetACRtoXX (low; reads back the dead zones flPADConfigSetACRtoXX writes) */
-void func_001A53E0(s32 i, s16 *a, s16 *b, s16 *c) {
-    *a = D_0023BAE8[i].x;
-    *b = D_0023BAE8[i].y;
-    *c = D_0023BAE8[i].z;
+/* Gives player i's three dead zones (what flPADConfigSetACRtoXX stored). */
+void get_player_dead_zones(s32 i, s16 *x, s16 *y, s16 *z) {
+    *x = D_0023BAE8[i].x;
+    *y = D_0023BAE8[i].y;
+    *z = D_0023BAE8[i].z;
 }
 
 /* An axis past the dead zone, rescaled to reach 127. */
-s16 func_001A1050(f32 scale, s16 v, s16 dead) {
+s16 rescale_axis_past_dead_zone(f32 scale, s16 v, s16 dead) {
     s16 sign = 1;
 
     if (v) {
@@ -83,7 +83,7 @@ s16 func_001A1050(f32 scale, s16 v, s16 dead) {
 }
 
 /* A stick with the player's dead zone applied. */
-void func_001A0F00(s32 player, s32 which, PadStick *out) {
+void apply_stick_dead_zone(s32 player, s32 which, PadStick *out) {
     s16 unused;
     s16 dead;
     s16 dead2;
@@ -91,7 +91,7 @@ void func_001A0F00(s32 player, s32 which, PadStick *out) {
     s32 d;
 
     *out = (&D_0023BABC[player].right)[which];
-    func_001A53E0(player, &unused, &dead, &dead2);
+    get_player_dead_zones(player, &unused, &dead, &dead2);
     if (which != 0) {
         dead = dead2;
     }
@@ -100,11 +100,12 @@ void func_001A0F00(s32 player, s32 which, PadStick *out) {
     if (out->mag != 0) {
         out->mag = (u32)(scale * ((s16)(s32)out->mag - d));
     }
-    out->x = func_001A1050(scale, out->x, dead);
-    out->y = func_001A1050(scale, out->y, dead);
+    out->x = rescale_axis_past_dead_zone(scale, out->x, dead);
+    out->y = rescale_axis_past_dead_zone(scale, out->y, dead);
 }
 
 #ifdef NON_MATCHING   /* the original has both helpers inlined and shares them differently */
+/* Clears a controller's buttons, stick magnitudes, angles and positions. */
 static void ctrl_clear(Ctrl *c) {
     c->cur = 0;
     c->pressed = 0;
@@ -119,6 +120,7 @@ static void ctrl_clear(Ctrl *c) {
     c->ly = 0;
 }
 
+/* Shifts the controller's button history and copies the new input into it. */
 static void ctrl_update(Ctrl *c, Input *in) {
     c->prev[2] = c->prev[1];
     c->prev[1] = c->prev[0];
@@ -136,6 +138,7 @@ static void ctrl_update(Ctrl *c, Input *in) {
     c->langle = (flConvertRtoS(in->left.rad) & 0xFFFF) - 0x4000;
 }
 
+/* Updates every player's controller from the pad input, clearing the ones that are not connected. */
 void func_001AF820(void) {
     s32 i;
     PadStick r;
@@ -147,15 +150,15 @@ void func_001AF820(void) {
             ctrl_clear(&D_00306410[i]);
         }
         ctrl_update(&D_003064D0[i], &D_0023BAB8[i]);
-        func_001A0F00(i, 0, &r);
-        func_001A0F00(i, 1, &l);
+        apply_stick_dead_zone(i, 0, &r);
+        apply_stick_dead_zone(i, 1, &l);
         ctrl_update(&D_00306410[i], &D_0023BABC[i]);
     }
 }
 #endif
 
 /* Menu auto-repeat for the directions (0xF000F): 12 frames, then every 3. */
-void func_001AFA90(Ctrl *c) {
+void repeat_menu_directions(Ctrl *c) {
     c->repeat = 0;
     if (c->pressed & 0xF000F) {
         c->repeatTimer = 12;
@@ -178,10 +181,10 @@ void func_001AFA90(Ctrl *c) {
 void copy_mapped_input_to_actor(DrawObjFull *p) {
     Ctrl *c;
     u32 cur;
-    u32 v;
-    u32 m0;
-    u32 m1;
-    u32 m2;
+    u32 mapped;
+    u32 act100;
+    u32 act10;
+    u32 act20;
     s8 pad;
     s32 n;
 
@@ -204,20 +207,20 @@ void copy_mapped_input_to_actor(DrawObjFull *p) {
     c->prev[1] = c->prev[0];
     c->prev[0] = c->cur;
     cur = D_00306418[n].v;
-    v = 0;
-    m0 = D_002168C0[D_00306590.unk2C].v;
-    m1 = D_002168C4[D_00306590.unk2C].v;
-    m2 = D_002168C8[D_00306590.unk2C].v;
+    mapped = 0;
+    act100 = D_002168C0[D_00306590.unk2C].v;
+    act10 = D_002168C4[D_00306590.unk2C].v;
+    act20 = D_002168C8[D_00306590.unk2C].v;
     if (cur & 0x100) {
-        v |= m0;
+        mapped |= act100;
     }
     if (cur & 0x10) {
-        v |= m1;
+        mapped |= act10;
     }
     if (cur & 0x20) {
-        v |= m2;
+        mapped |= act20;
     }
-    c->cur = (cur & ~0x130) | v;
+    c->cur = (cur & ~0x130) | mapped;
     c->pressed = c->cur & ~c->prev[0];
     c->released = c->prev[0] & ~c->cur;
     c->rx = D_00306434[n].v;
@@ -231,7 +234,8 @@ void copy_mapped_input_to_actor(DrawObjFull *p) {
 }
 
 #ifdef NON_MATCHING   /* register use and the order of the loads differ */
-void build_menu_input_snapshot_and_layout_remapped_press_mask_candidate(void) {
+/* Builds the shared menu controller state from the pads, keeping three frames of history. */
+void build_menu_input_snapshot(void) {
     u32 v;
     u32 t0;
     u32 t1;
@@ -251,7 +255,7 @@ void build_menu_input_snapshot_and_layout_remapped_press_mask_candidate(void) {
     D_003063E0.lmag = D_003064D0[0].lmag;
     D_003063E0.rangle = D_003064D0[0].rangle;
     D_003063E0.langle = D_003064D0[0].langle;
-    func_001AFA90(&D_003063E0);
+    repeat_menu_directions(&D_003063E0);
     D_003063E0.pressed |= (D_003063E0.pressed & 0xF0000) >> 16;
     D_003063E0.cur |= (D_003063E0.cur & 0xF0000) >> 16;
     D_003063E0.repeat |= (D_003063E0.repeat & 0xF0000) >> 16;

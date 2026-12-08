@@ -24,10 +24,10 @@ void func_00579820(Thing *t) {
     func_00604750(t, ((MoveView *)t)->unkBE4, ((MoveView *)t)->unkCA8, 8, ((MoveView *)t)->unkBE8);
     if (t->act[2] == 0) {
         t->visible = 1;
-        FIELD(t, u8, 0xCE6) = 0xFF;
-        FIELD(t, u8, 0xCE5) = 0xFF;
-        FIELD(t, u8, 0xCE4) = 0xFF;
-        FIELD(t, u8, 0xCE7) = 0xFF;
+        t->color[2] = 0xFF;
+        t->color[1] = 0xFF;
+        t->color[0] = 0xFF;
+        t->color[3] = 0xFF;
     }
     (&D_00249750)[t->act[1]](t);
     func_0057A790(t, 0);
@@ -37,10 +37,10 @@ void func_00579820(Thing *t) {
 void func_00579BE0(Thing *t) {
     if (t->act[2] == 0) {
         t->visible = 1;
-        FIELD(t, u8, 0xCE6) = 0xFF;
-        FIELD(t, u8, 0xCE5) = 0xFF;
-        FIELD(t, u8, 0xCE4) = 0xFF;
-        FIELD(t, u8, 0xCE7) = 0xFF;
+        t->color[2] = 0xFF;
+        t->color[1] = 0xFF;
+        t->color[0] = 0xFF;
+        t->color[3] = 0xFF;
     }
     (&D_00249758)[t->act[1]](t);
     func_0057A790(t, 1);

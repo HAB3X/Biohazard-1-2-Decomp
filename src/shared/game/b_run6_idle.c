@@ -48,7 +48,8 @@ void func_006BBF30(Thing *t, s32 motion);
 void activate_actor_animation_track_banks(Thing *t);
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 
-void unregister_first_room_entity_matching_kind_and_signed_id(s32 kind, s64 id) {
+/* Removes the first room entity with the given kind and id from the registry. */
+void unregister_first_room_entity_matching(s32 kind, s64 id) {
     s32 i;
     s32 found;
     RoomEntity *e;
@@ -92,10 +93,10 @@ s32 enter_idle_action_with_random_timer_when_global_640640_disallows_candidate(T
 
 void func_006BB450(Thing *t) {
     if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
-        FIELD(t, u8, 0xA)++;
+        t->act[2]++;
         FIELD(t, s8, VER(0xB1E, 0xB36)) = 0;
-        FIELD(t, u8, 0x115) &= 0xFE;
-        FIELD(t, s16, 0xE) = 0;
+        t->parts[33] &= 0xFE;
+        t->unkE = 0;
         func_006BBF30(t, func_001ADEF0(1) % 3);
         activate_actor_animation_track_banks(t);
     }

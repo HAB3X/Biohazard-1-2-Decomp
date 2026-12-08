@@ -13,6 +13,7 @@ extern ExtraSlot D_00395720[16];
 s32 f2_func_00670410(u32 *args);
 s32 func_006705C0(u32 *args);
 
+/* Script command: clears flag 0x10 on the active room object with the given id; returns 0. */
 s32 f2_func_00670410(u32 *args) {
     s16 i;
     ExtraSlot *s;
@@ -30,6 +31,7 @@ s32 f2_func_00670410(u32 *args) {
     return 0;
 }
 
+/* Script command: clears flag 0x40 on the active room object with the given id; returns 0. */
 s32 func_006705C0(u32 *args) {
     s16 i;
     ExtraSlot *s;

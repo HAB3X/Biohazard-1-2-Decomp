@@ -7,6 +7,7 @@ extern u8 MyDialType;
 
 extern s16 Ppp_dial_param;
 
+/* Switches between the two dial types after a failed attempt; returns 0 when it changed one. */
 // src: MH1 0x00238010
 int _reset_dialtype(void) {
     if (MyDialType == 1) {

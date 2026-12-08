@@ -16,8 +16,8 @@ s32 is_session_submode_1_or_2(void);
 s32 consume_or_transform_resource_by_template_flags_candidate(DrawObjFull *o, s32 slot);
 s32 remove_compact_and_destroy_actor_resource_candidate(DrawObjFull *o, s32 slot);
 void convert_item_3201_to_3200(DrawObjFull *o, s32 slot, f32 *pos);
-void release_and_destroy_resource_when_content3200_candidate(s32 slot);
-s32 transform_resource_to_template_half_a_when_flag80000_candidate(DrawObjFull *o, s32 slot);
+void release_and_destroy_resource(s32 slot);
+s32 transform_resource_to_template_half(DrawObjFull *o, s32 slot);
 extern u8 D_004747C0[][0x60];
 extern u8 D_00476DC5[];
 extern u8 D_0048BF7D[];
@@ -27,7 +27,7 @@ void *Zone_FindDoor(u8 id);
 void publish_actor_pending_interaction_code_candidate(void *o, u8 code);
 extern u8 D_0048C026[];
 s32 is_idle(void);
-void configure_resource_instance_use_vectors_and_flags_candidate(s32 slot, void *a, void *b);
+void configure_resource_instance_use_vectors(s32 slot, void *a, void *b);
 s16 Item_FindCombine(ItemSlot *a, ItemSlot *b, s16 *arg);
 s8 Combine_MergeStacks(ItemSlot *a, ItemSlot *b);
 s8 Combine_ChangeRemove(ItemSlot *a, ItemSlot *b, s16 arg);
@@ -72,6 +72,7 @@ extern u8 D_006F76E0[][8];
 u16 func_001ADEF0(s32 n);
 s32 crossing_gated_collision_flag_and_descriptor_update_candidate(s32 frame, void *t, s8 mode, s32 sound);
 
+/* Starts a 30-frame fade of a joint effect when its owner is gone, dead or no longer the one it was made for. */
 void mark_joint_effect_for_thirty_count_fade_when_owner_status_or_identity_is_invalid(u8 *e) {
     u8 *owner = *(u8 **)(e + 0x24);
     u8 id = owner[VER(0xB98, 0xBB0)];
@@ -86,7 +87,8 @@ void mark_joint_effect_for_thirty_count_fade_when_owner_status_or_identity_is_in
     }
 }
 
-void fade_linked_sequence_rgba_until_hidden_terminal_state_four(u8 *o) {
+/* Lowers the object's colour by a fixed step each call and, once it is dark, hides the object and moves it on. */
+void fade_linked_sequence_rgba(u8 *o) {
     s32 step = (D_0023A7EC - D_0023A7E8) / 2;
     s32 v = 0xFF / step;
 
@@ -99,7 +101,9 @@ void fade_linked_sequence_rgba_until_hidden_terminal_state_four(u8 *o) {
     }
 }
 
-u16 get_content_property_unsigned_half_two_candidate(u16 id) {
+/* Returns the second halfword of the property record of an item type, found from the item id (ids of 10000 and up
+   map to 500 plus the last two digits). */
+u16 get_content_property_unsigned_half_two(u16 id) {
     u16 r = 0;
     s16 key;
     s16 type;
@@ -118,7 +122,9 @@ u16 get_content_property_unsigned_half_two_candidate(u16 id) {
     return r;
 }
 
-u16 get_content_property_unsigned_half_four_candidate(u16 id) {
+/* Returns the fourth halfword of the property record of an item type, found from the item id (ids of 10000 and up
+   map to 500 plus the last two digits). */
+u16 get_content_property_unsigned_half_four(u16 id) {
     u16 r = 0;
     s16 key;
     s16 type;
@@ -137,6 +143,7 @@ u16 get_content_property_unsigned_half_four_candidate(u16 id) {
     return r;
 }
 
+/* Returns the first active, unowned, flagged item slot of the given group and content, or 0 when there is none. */
 u8 find_unowned_flagged_resource_id_by_group_and_content_candidate(u8 group, u16 content) {
     s32 i;
     u8 r = 0;
@@ -152,7 +159,9 @@ u8 find_unowned_flagged_resource_id_by_group_and_content_candidate(u8 group, u16
     return r;
 }
 
-void *recreate_resource_instance_with_flag_refresh_candidate(u8 slot) {
+/* Rebuilds the item object of a slot: removes the old one, creates a new one and copies the slot's flags; returns
+   it or NULL. */
+void *recreate_resource_instance(u8 slot) {
     ItemSlot *it = &D_003967D0[slot];
     ItemObj *obj;
 
@@ -173,7 +182,9 @@ void *recreate_resource_instance_with_flag_refresh_candidate(u8 slot) {
     return it->obj;
 }
 
-void dispatch_routed_resource_operation_to_actor_candidate(s32 slot, u8 who, u8 op, f32 *pos) {
+/* In an online session, runs the item operation (use, transform, remove, convert) for the player the message
+   names. */
+void dispatch_routed_resource_operation(s32 slot, u8 who, u8 op, f32 *pos) {
     DrawObjFull *o;
 
     if (is_session_submode_1_or_2()) {
@@ -196,16 +207,17 @@ void dispatch_routed_resource_operation_to_actor_candidate(s32 slot, u8 who, u8 
             convert_item_3201_to_3200(o, slot, pos);
             break;
         case 4:
-            release_and_destroy_resource_when_content3200_candidate(slot);
+            release_and_destroy_resource(slot);
             break;
         case 5:
-            transform_resource_to_template_half_a_when_flag80000_candidate(o, slot);
+            transform_resource_to_template_half(o, slot);
             break;
         }
     }
 }
 
-s32 condition_compare_active_other_actor_count_without_room_or_enable_gate_candidate(TalkCond *c) {
+/* Compares the number of other active characters with the condition's value, by the condition's operator. */
+s32 condition_compare_active_other_actor(TalkCond *c) {
     u8 mine = D_0048BF7D[0];
     u8 n = 0;
     u8 i;
@@ -233,7 +245,7 @@ s32 condition_compare_active_other_actor_count_without_room_or_enable_gate_candi
     }
 }
 
-s32 condition_compare_active_enabled_linked_count_with_nonstandard_operation_one_candidate(TalkCond *c) {
+s32 condition_compare_active_enabled_linked(TalkCond *c) {
     u8 *p;
     s32 n = 0;
 
@@ -277,6 +289,7 @@ s32 condition_compare_active_enabled_linked_count_with_nonstandard_operation_one
     return 0;
 }
 
+/* Counts the other actors in visual state 8 that share this actor's room object id. */
 u8 count_other_visual_state8_actors_sharing_room_object_id_candidate(u8 *o) {
     u8 n = 0;
     u8 i;
@@ -294,13 +307,14 @@ u8 count_other_visual_state8_actors_sharing_room_object_id_candidate(u8 *o) {
 }
 
 /* match: the difficulty byte is read as D_0048C01A[0] (the same address as D_0048BF60.unkBA, which gives other registers). */
-void draw_difficulty_bucket_value_into_explicit_owner_control_slot_candidate(u8 owner, u8 kind) {
+void draw_difficulty_bucket_value(u8 owner, u8 kind) {
     u8 r = func_001ADEF0(1) & 7;
 
     D_00386310[owner] = D_006F75E0[D_0048C01A[0] & 3][kind][r];
 }
 
-s16 mark_actor_contact_flag_and_draw_clock_scaled_duration_candidate(u8 *o) {
+/* Sets a contact flag on the actor and returns a random delay from a table, scaled by the frame rate. */
+s16 mark_actor_contact_flag(u8 *o) {
     s16 a;
     s16 b;
 
@@ -310,7 +324,9 @@ s16 mark_actor_contact_flag_and_draw_clock_scaled_duration_candidate(u8 *o) {
     return a * b;
 }
 
-s32 resolve_variant_e_contact_actor_and_publish_related_pointer_candidate(u8 *o) {
+/* Finds the contact actor named by the record's type and index and stores it as the target; returns 0 when none is
+   found. */
+s32 resolve_variant_e_contact_actor(u8 *o) {
     u8 *p;
 
     switch (o[0x117]) {
@@ -334,6 +350,8 @@ s32 resolve_variant_e_contact_actor_and_publish_related_pointer_candidate(u8 *o)
     return 1;
 }
 
+/* For two motions, sets the collision flag and descriptor update the actor needs, using values that depend on its
+   action. */
 void route_variant_e_motion_specific_callback_parameters_candidate(u8 *o) {
     switch (*(u16 *)(o + 0x1F2)) {
     case 0xC8:
@@ -349,6 +367,8 @@ void route_variant_e_motion_specific_callback_parameters_candidate(u8 *o) {
     }
 }
 
+/* Returns the entry of the current scenario's callback table for the given index, or NULL for a scenario without a
+   table. */
 void *resolve_scenario_callback_pointer(u8 idx) {
     switch (D_003065AA[0]) {
     case 1:
@@ -365,7 +385,9 @@ void *resolve_scenario_callback_pointer(u8 idx) {
     return NULL;
 }
 
-s32 fill_first_quantity_using_first_template_capacity_candidate(ItemSlot *dst, ItemSlot *src) {
+/* Moves as much of the second slot's quantity as fits into the first; returns 0 if nothing moved, 1 if some moved
+   and 3 if the second slot was used up. */
+s32 fill_first_quantity(ItemSlot *dst, ItemSlot *src) {
     s32 r = 0;
     s16 max = ItemSlot_TypeInfo(dst)->max;
     s16 space;
@@ -391,6 +413,8 @@ s32 fill_first_quantity_using_first_template_capacity_candidate(ItemSlot *dst, I
     return r;
 }
 
+/* Lets the actor leave its item action: a zone action or item use returns 1, a held control in the mask sends it
+   back to action 1, substate 0. */
 s32 leave_resource_action_for_primary_idle_on_extended_control_mask(u8 *o) {
     u8 f;
 
@@ -416,6 +440,7 @@ s32 leave_resource_action_for_primary_idle_on_extended_control_mask(u8 *o) {
     return 0;
 }
 
+/* Ends an interaction at a door: clears the room flag slots, and publishes interaction code 0x12. */
 void finish_actor_interaction_and_clear_room_flags_candidate(u8 *o) {
     u8 *d;
 
@@ -434,7 +459,9 @@ void finish_actor_interaction_and_clear_room_flags_candidate(u8 *o) {
     }
 }
 
-void actor_interaction_completion_dispatch_candidate(u8 *o) {
+/* Publishes interaction code 0x12 or 0x27 for the actor, depending on its door's state, unless the actor is in one
+   of three special states. */
+void actor_interaction_completion_dispatch(u8 *o) {
     if (o[0xAB9] != 0x2B && o[0xAB9] != 0x2C && o[0xAB9] != 0x2A) {
         if (D_004747C0[o[0xAD0]][1] != 0) {
             publish_actor_pending_interaction_code_candidate(o, 0x12);
@@ -448,6 +475,8 @@ void actor_interaction_completion_dispatch_candidate(u8 *o) {
     }
 }
 
+/* Returns the actor's saved bearing when it is flagged, otherwise a bearing worked out from a table and its
+   facing; 0 for no actor. */
 u16 read_secondary_relative_bearing_or_actor_override_candidate(u8 *o, s8 k) {
     if (o == NULL) {
         return 0;
@@ -458,6 +487,8 @@ u16 read_secondary_relative_bearing_or_actor_override_candidate(u8 *o, s8 k) {
     return D_3844F4[k][o[6] * 4] + 0x8000 - FIELD(o, s16, 0x92);
 }
 
+/* Looks up a combination for the item and the given partner id; returns its result type and writes its extra
+   value. */
 s32 lookup_resource_compatibility_type_and_extra_halfword_candidate(ItemSlot *it, s16 id, s16 *out) {
     s32 r = 0;
     s32 first;
@@ -484,7 +515,9 @@ s32 lookup_resource_compatibility_type_and_extra_halfword_candidate(ItemSlot *it
     return r;
 }
 
-s32 transfer_resource_quantity_to_capacity_variant_d_candidate(ItemSlot *dst, ItemSlot *src, s16 amount) {
+/* Moves up to a given amount from one item slot to another within the second slot's capacity; returns 0, 1, or 3
+   when the source is used up. */
+s32 transfer_resource_quantity(ItemSlot *dst, ItemSlot *src, s16 amount) {
     s32 r = 0;
     s16 amt = amount;
     s32 cur;
@@ -516,7 +549,9 @@ s32 transfer_resource_quantity_to_capacity_variant_d_candidate(ItemSlot *dst, It
     return r;
 }
 
-s32 transfer_resource_quantity_to_capacity_variant_one_candidate(ItemSlot *dst, ItemSlot *src, s16 amount) {
+/* Moves up to a given amount from one item slot to another within the second slot's capacity; returns 0, 1, or 3
+   when the source is used up. */
+s32 transfer_resource_quantity_to_capacity(ItemSlot *dst, ItemSlot *src, s16 amount) {
     s32 r = 0;
     s16 amt = amount;
     s32 cur;
@@ -548,21 +583,25 @@ s32 transfer_resource_quantity_to_capacity_variant_one_candidate(ItemSlot *dst, 
     return r;
 }
 
-s32 use_resource_instance_and_decrement_quantity_unless_mode_override_candidate(s32 slot, void *a, void *b) {
+/* Uses up one of an item slot's quantity (unless free use is on) and sets up its use vectors; returns 0, 1 when
+   used up, or 2. */
+s32 use_resource_instance(s32 slot, void *a, void *b) {
     ItemSlot *it = &D_003967D0[(u8)slot];
 
     if (it->active == 0) {
         return 0;
     }
     if (is_idle() == 1 && (D_0048C026[0] & 1) != 0) {
-        configure_resource_instance_use_vectors_and_flags_candidate(slot, a, b);
+        configure_resource_instance_use_vectors(slot, a, b);
         return 2;
     }
     it->unk24--;
-    configure_resource_instance_use_vectors_and_flags_candidate(slot, a, b);
+    configure_resource_instance_use_vectors(slot, a, b);
     return it->unk24 <= 0 ? 1 : 2;
 }
 
+/* Tries to combine two active item slots by their recipe: merges the stacks or changes and removes one; returns
+   the result. */
 s32 apply_active_resource_pair_recipe_types_three_four_candidate(u8 first, u8 second) {
     s32 r = 0;
     ItemSlot *x = &D_003967D0[first];
@@ -587,7 +626,8 @@ s32 apply_active_resource_pair_recipe_types_three_four_candidate(u8 first, u8 se
     return r;
 }
 
-void configure_resource_instance_use_vectors_and_flags_candidate(s32 slot, void *vecA, void *vecB) {
+/* Sets the flags and two vectors of an item object that is being used. */
+void configure_resource_instance_use_vectors(s32 slot, void *vecA, void *vecB) {
     ItemSlot *it = &D_003967D0[(u8)slot];
     ItemObj *o;
 

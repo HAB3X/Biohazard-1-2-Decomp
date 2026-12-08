@@ -27,6 +27,7 @@ void Char_SaveStart(Thing *t);
 void Char_StartMotion(Thing *t, s32 id, f32 start, f32 blend);
 void func_0057CC60(Thing *t, s32 m, f32 a, f32 b);
 
+/* Saves the actor's action, then moves it to action 2 or to action 1 by its timer and starts its counters. */
 void func_00585050(Thing *t) {
     FIELD(t, u8, 0xBFC) = t->act[0];
     FIELD(t, u8, 0xBFD) = t->act[1];
@@ -43,6 +44,7 @@ void func_00585050(Thing *t) {
     FIELD(t, u8, 0xC54) = 1;
 }
 
+/* When the game is not idle, looks up a name made from three bytes and stores the result of the lookup. */
 void func_005C5600(void) {
     char buf[0x80];
     s32 n;
@@ -56,22 +58,24 @@ void func_005C5600(void) {
     }
 }
 
+/* Sets the actor's flags, runs the handler for its action, and then its next step when its flag byte is clear. */
 void func_00653730(Thing *t) {
-    FIELD(t, u16, 0x546) = 0x17;
+    t->unk54A = 0x17;
     t->unk32 = 0xFF;
-    FIELD(t, u8, 0xBBD) = 1;
-    FIELD(t, u8, 0xC9E) = 0;
+    t->unkBA5 = 1;
+    t->unkC82 = 0;
     D_00720090[t->act[0]](t);
     if ((*(u8 *)((s32)t + 0xC9E)) == 0) {
         func_00653E70(t);
     }
 }
 
+/* Picks a random variant, puts the actor in action 1 with its saved substate and publishes the change. */
 void func_00684DF0(Thing *t) {
     if (func_001ADEF0(1) & 1) {
-        FIELD(t, u8, 0xBB8) = 0;
+        t->unkBA0 = 0;
     } else {
-        FIELD(t, u8, 0xBB8) = 1;
+        t->unkBA0 = 1;
     }
     t->act[0] = 1;
     t->act[1] = (*(u8 *)((s32)t + 0xBB8));
@@ -79,28 +83,31 @@ void func_00684DF0(Thing *t) {
     publish_actor_category_dependent_c36_event_selector_candidate(t, 0);
 }
 
+/* Sets the actor's flags and a 30-frame wait, starts its scene program and motion. */
 void func_005E7D40(Thing *t) {
-    FIELD(t, u16, 0x546) = 0xF;
+    t->unk54A = 0xF;
     t->unk32 = 0xFF;
     FIELD(t, u32, 0xCB0) |= 0x201;
     t->act[2]++;
-    FIELD(t, s16, 0xE) = 0x1E;
+    t->unkE = 0x1E;
     select_actor_scene_matrix_program_argument_preserving_tail_adapter_candidate(t, FIELD(t, u8, 0xABB));
     func_005E94F0(t, 0, 0);
     activate_actor_animation_track_banks(t);
 }
 
+/* Sets the actor's flags and a 90-frame wait, starts its motion and picks its scene program. */
 void func_005E7B10(Thing *t) {
-    FIELD(t, u16, 0x546) = 0xF;
+    t->unk54A = 0xF;
     t->unk32 = 0xFF;
     FIELD(t, u32, 0xCB0) |= 0x201;
     t->act[2]++;
-    FIELD(t, s16, 0xE) = 0x5A;
+    t->unkE = 0x5A;
     func_005E94F0(t, 1, 0);
     activate_actor_animation_track_banks(t);
     choose_scene_program_from_resource_type_and_descriptor_first_byte_candidate(t, FIELD(t, u8, 0xAD0));
 }
 
+/* For four motions, starts the matching effect on the actor. */
 void func_005772D0(Thing *t) {
     switch (FIELD(t, u16, 0x212)) {
     case 1:
@@ -114,6 +121,7 @@ void func_005772D0(Thing *t) {
     }
 }
 
+/* When the slot's entry is in use and holds item 0xA1, sends it a state message and runs its follow-up step. */
 void func_0058A920(u32 slot) {
     u32 off = (u8)slot * 60;
 
@@ -123,6 +131,7 @@ void func_0058A920(u32 slot) {
     }
 }
 
+/* Puts the actor in action 1, substate 0 and starts motion 0x2050. */
 void func_0059E430(Thing *t) {
     t->unk32 = 0xFF;
     FIELD(t, u8, 0x54B) = 0;
@@ -136,6 +145,7 @@ void func_0059E430(Thing *t) {
     activate_actor_animation_track_banks(t);
 }
 
+/* Starts the actor's motion: motion 0x16 from frame 350 in action 4, substate 4, otherwise motion 0. */
 void func_00659FD0(Thing *t) {
     if (t->act[0] == 4 && t->act[1] == 4) {
         func_0057CC60(t, 0x16, 350.0f, 0.0f);

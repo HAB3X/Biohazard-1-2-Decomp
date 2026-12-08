@@ -6,7 +6,8 @@
 extern u8 D_00308C80[][0x100];  /* each socket's buffer */
 extern u8 D_0023BBD0[8];        /* the clock when the cards were opened */
 
-void initialize_card_work_context_and_create_slot_handles_until_backend_ready_candidate(void) {
+/* Clears the memory card work and opens a card socket for each port. */
+void init_card_work_context(void) {
     sceMc2SocketParam p;
     s32 i;
     McJob *mc = &MemcardWork;

@@ -17,30 +17,32 @@ extern u8 D_0023BF7C;
 
 void route_actor_authority_to_alternate_control_bank_or_local_default_candidate(Thing *t);
 
-void tick_patrol_loop_with_every_pass_timeout_and_flag_phase_advance(Thing *t) {
+/* Turns the actor toward its route goal while it walks and routes it on when its wait ends or it comes to a slope. */
+void tick_patrol_loop_with_every_pass_timeout(Thing *t) {
     s16 n;
 
     refresh_heading_selected_route_goal_on_initialize_or_arrival_candidate(t, 1, FIELD(t, s8, 0xB9D));
-    turn_actor_toward_world_position_with_bounded_step_candidate(t, (f32 *)((u8 *)t + 0xC44), FIELD(t, s16, 0xBDA));
+    turn_actor_toward_world_position_with_bounded_step_candidate(t, (f32 *)((u8 *)t + 0xC44), t->unkBDA);
     tick_actor_animation_tracks_candidate(t, 1.0f);
-    n = FIELD(t, s16, 0xE) - 1;
-    FIELD(t, s16, 0xE) = n;
+    n = t->unkE - 1;
+    t->unkE = n;
     if (n <= 0) {
         save_actor_prior_state_then_route_initial_authority_bank_candidate(t);
         return;
     }
-    if (FIELD(t, s32, 0xC94) & 0x800) {
-        FIELD(t, u8, 0xA)++;
+    if (t->unkC94 & 0x800) {
+        t->act[2]++;
         return;
     }
-    if (FIELD(t, s8, 0xD45) == 1) {
+    if (t->unkD45 == 1) {
         save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(t, 1, 2);
-    } else if (FIELD(t, s8, 0xD45) == -1) {
+    } else if (t->unkD45 == -1) {
         save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(t, 1, 3);
     }
 }
 
-void tick_motion_zero_and_reenter_bound_wait_or_motion_57_by_status(Thing *t) {
+/* Ticks the actor's animation and, by the state of its interaction slot, starts a waiting or a result motion. */
+void tick_motion_zero_and_reenter_bound_wait(Thing *t) {
     FIELD(t, s16, 0x54A) = 5;
     tick_actor_animation_tracks_candidate(t, 1.0f);
     switch (classify_interaction_status_from_room_masks_and_scene_slot_state_candidate(FIELD(t, u8, 0xAD0))) {
@@ -51,8 +53,8 @@ void tick_motion_zero_and_reenter_bound_wait_or_motion_57_by_status(Thing *t) {
     case 6:
         FIELD(t, s8, 0xA) = 3;
         FIELD(t, s8, 0xD7A) = 1;
-        FIELD(t, s16, 0xE) = 0x78 / D_0023BF7C;
-        FIELD(t, u8, 0x32) = 0xFF;
+        t->unkE = 0x78 / D_0023BF7C;
+        t->unk32 = 0xFF;
         func_00678E60(t, 8, 0);
         activate_actor_animation_track_banks(t);
         break;
@@ -66,20 +68,21 @@ void tick_motion_zero_and_reenter_bound_wait_or_motion_57_by_status(Thing *t) {
     }
 }
 
-void tick_patrol_recheck_clip_and_return_to_loop_or_authority_route(Thing *t) {
+/* Turns the actor toward its route goal while the patrol animation plays, then routes it on when it ends. */
+void tick_patrol_recheck_clip_and_return(Thing *t) {
     refresh_heading_selected_route_goal_on_initialize_or_arrival_candidate(t, 1, FIELD(t, s8, 0xB9D));
-    turn_actor_toward_world_position_with_bounded_step_candidate(t, (f32 *)((u8 *)t + 0xC44), FIELD(t, s16, 0xBDA));
+    turn_actor_toward_world_position_with_bounded_step_candidate(t, (f32 *)((u8 *)t + 0xC44), t->unkBDA);
     if (tick_actor_animation_tracks_candidate(t, 1.0f) == 1) {
-        if (FIELD(t, s32, 0xC94) & 0x800) {
+        if (t->unkC94 & 0x800) {
             route_actor_authority_to_alternate_control_bank_or_local_default_candidate(t);
             return;
         }
         FIELD(t, s8, 0xA) = 2;
         return;
     }
-    if (FIELD(t, s8, 0xD45) == 1) {
+    if (t->unkD45 == 1) {
         save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(t, 1, 2);
-    } else if (FIELD(t, s8, 0xD45) == -1) {
+    } else if (t->unkD45 == -1) {
         save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(t, 1, 3);
     }
 }

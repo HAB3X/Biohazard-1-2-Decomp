@@ -9,7 +9,7 @@ void reset_to_frontend_mode_11();
 #include "netwk_widget.h"
 extern s8 D_0062E66D[];
 extern u8 D_0062E66E[], D_0062E66F[];
-NetWidget *allocate_first_free_overlay_callback_slot(void);
+NetWidget *allocate_first_free_overlay_callback(void);
 void func_005511B0(NetWidget *);
 /* Starts the message widget with message n. */
 void create_predefined_modal_text_callback(s32 n) {
@@ -18,7 +18,7 @@ void create_predefined_modal_text_callback(s32 n) {
     D_0062E66F[0] = 0;
     D_0062E66D[0] = -1;
     D_0062E66E[0] = 1;
-    w = allocate_first_free_overlay_callback_slot();
+    w = allocate_first_free_overlay_callback();
     if (w != 0) {
         w->unk0 = 1;
         w->unk30 = 0;
@@ -86,10 +86,10 @@ void func_005D0820(void);
 void cnLBS_LogoutLobbyServer();
 void timeout_counter_reset(void);
 void timeout_counter_tick(void);
-void load_four_selected_lobby_player_textures_from_signed_byte_indices_candidate(s32, s32, s32);
+void load_lobby_player_textures(s32, s32, s32);
 void ui_sound_play_a(s32, s32);
 void ui_sound_play_b(s32, s32);
-void configure_stream_channel_level_ramp_candidate(s32, s32, s32);
+void configure_stream_channel_level_ramp(s32, s32, s32);
 void func_005D02E0(void);
 void *memset(void *, int, unsigned int);
 
@@ -107,7 +107,7 @@ void func_005CF950(NetFrontWork *w) {
                 D_0023C234[i] = ((NetMiniData *)((NetListedView *)w)->match[i].info)->id;
             }
         }
-        load_four_selected_lobby_player_textures_from_signed_byte_indices_candidate(0, 0, (s32)D_0023C234);
+        load_lobby_player_textures(0, 0, (s32)D_0023C234);
         w->unkC = ((NetListedView *)w)->unk1AC0;
         w->unk9 = ((NetListedView *)w)->unk1AC2;
         w->unk8 = ((NetListedView *)w)->unk1AC4;
@@ -261,10 +261,10 @@ void func_005D0820(void);
 void cnLBS_LogoutLobbyServer();
 void timeout_counter_reset(void);
 void timeout_counter_tick(void);
-void load_four_selected_lobby_player_textures_from_signed_byte_indices_candidate(s32, s32, s32);
+void load_lobby_player_textures(s32, s32, s32);
 void ui_sound_play_a(s32, s32);
 void ui_sound_play_b(s32, s32);
-void configure_stream_channel_level_ramp_candidate(s32, s32, s32);
+void configure_stream_channel_level_ramp(s32, s32, s32);
 void func_005D02E0(void);
 void *memset(void *, int, unsigned int);
 void release_audio_channel_zero_adapter(void);
@@ -278,7 +278,7 @@ void func_005CFA90(NetFrontWork *w) {
     switch (w->unkF) {
     case 0:
         w->unkF++;
-        configure_stream_channel_level_ramp_candidate(0, 0, 0x10);
+        configure_stream_channel_level_ramp(0, 0, 0x10);
         /* fallthrough */
     case 1:
         if (--w->unk16 < 0) {
@@ -354,10 +354,10 @@ void func_005D0820(void);
 void cnLBS_LogoutLobbyServer();
 void timeout_counter_reset(void);
 void timeout_counter_tick(void);
-void load_four_selected_lobby_player_textures_from_signed_byte_indices_candidate(s32, s32, s32);
+void load_lobby_player_textures(s32, s32, s32);
 void ui_sound_play_a(s32, s32);
 void ui_sound_play_b(s32, s32);
-void configure_stream_channel_level_ramp_candidate(s32, s32, s32);
+void configure_stream_channel_level_ramp(s32, s32, s32);
 void func_005D02E0(void);
 void *memset(void *, int, unsigned int);
 void release_audio_channel_zero_adapter(void);
@@ -366,7 +366,7 @@ void func_005CFD90(NetFrontWork *w) {
     switch (w->unkF) {
     case 0:
         w->unkF++;
-        configure_stream_channel_level_ramp_candidate(0, 0, 0x10);
+        configure_stream_channel_level_ramp(0, 0, 0x10);
         /* fallthrough */
     case 1:
         w->unkF++;
@@ -535,8 +535,8 @@ void timeout_counter_tick(void);
 void LobbyReq_EnterLevels(u16, u16, u16, void (*)(NetResult));
 void func_005D0870(NetResult);
 void ui_sound_play_b(s32, s32);
-void configure_stream_channel_level_ramp_candidate(s32, s32, s32);
-void stop_three_stream_channels_in_status_three_candidate(void);
+void configure_stream_channel_level_ramp(s32, s32, s32);
+void stop_three_stream_channels(void);
 void net_action_if_link_ready(s32);
 void enter_screen_mode(s32);
 
@@ -559,13 +559,13 @@ void func_005D0180(NetFrontWork *w) {
         break;
     case 2:
         ui_sound_play_b(0, 0xA);
-        configure_stream_channel_level_ramp_candidate(0, 0, 0x10);
+        configure_stream_channel_level_ramp(0, 0, 0x10);
         w->unkF++;
         w->unk16 = 0x10;
         break;
     case 3:
         if (--w->unk16 < 0) {
-            stop_three_stream_channels_in_status_three_candidate();
+            stop_three_stream_channels();
             net_action_if_link_ready(BY_GAME(0x3D, 3));
             w->unkF = 0;
         }

@@ -14,8 +14,9 @@ void func_006AE930(void);
 void rebuild_visible_player_ui_list_with_local_player_first_candidate(void);
 void func_006AD960(UiScreen *s, u8 player, s32 a);
 void func_006B1D00(void);
-s32 move_bounded_byte_cursor_from_prioritized_direction_bits_candidate(UiScreen *s, u8 *cur, s32 limit);
+s32 move_bounded_byte_cursor(UiScreen *s, u8 *cur, s32 limit);
 
+/* Tells whether the selected player's screen must close, and closes it when it must. */
 s32 func_006AEF40(void) {
     DrawObjFull *p;
     s32 me = D_0048BF7D[0];
@@ -40,6 +41,7 @@ s32 func_006AEF40(void) {
     return 0;
 }
 
+/* Draws the player status screen: rebuilds its list and draws the page the screen is on. */
 void func_006AF010(void) {
     u8 *page = D_00720BE0;
     s32 i;
@@ -62,7 +64,9 @@ void func_006AF010(void) {
     }
 }
 
-s32 move_bounded_byte_cursor_from_prioritized_direction_bits_candidate(UiScreen *s, u8 *cur, s32 limit) {
+/* Moves a menu cursor by the pressed direction (steps of 2 vertically, 1 horizontally) within a limit; returns 1
+   if it moved. */
+s32 move_bounded_byte_cursor(UiScreen *s, u8 *cur, s32 limit) {
     u16 bits = s->repeat;
     s32 v;
 

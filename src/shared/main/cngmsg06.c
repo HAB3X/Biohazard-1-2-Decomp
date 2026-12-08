@@ -11,6 +11,7 @@ extern CNGLIB cng_net_lib_w;
 
 int CnInetNetworkAveTcpEnvSet();
 
+/* Switches the online network library on and sets its status to 2. */
 // src: MH1 0x0022C670
 void CnInetNetworkInitialize_online(void) {
     cng_net_lib_w.x02 = 1;

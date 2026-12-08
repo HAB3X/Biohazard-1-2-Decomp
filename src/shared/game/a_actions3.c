@@ -15,12 +15,12 @@ void or_primary_animation_track_flags_82(DrawObjFull *o);
 s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
 f32 flAbs(f32 x);
 s32 refresh_actor_b9b_class_from_flags_and_percentage_candidate(DrawObjFull *obj);
-void start_actor_ce8_highbyte_increase_candidate(DrawObjFull *o, s32 a, s32 b);
+void start_actor_ce8_highbyte_increase(DrawObjFull *o, s32 a, s32 b);
 void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
 extern u8 D_0030659C[];
 extern u16 D_006E77B0[][4];
 void request_matching_category_four_callback_phase_five_candidate(void *h);
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+s32 is_locally_controlled_actor(DrawObjFull *o);
 s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how);
 typedef struct MotionSet MotionSet;
 void initialize_each_bank_track_and_store_motion_selector_candidate(DrawObjFull *o, MotionSet *ms, s32 motion, f32 start, f32 blend);
@@ -37,7 +37,8 @@ void initialize_each_bank_track_and_store_motion_selector_candidate(DrawObjFull 
     Char_StartMotion(o, 0x2050, 0.0f, blend); \
     activate_actor_animation_track_banks(o)
 
-void actor_action_one_state4a_motion1010_hold_candidate(DrawObjFull *o) {
+/* Starts motion 0x1010 and holds it, ticking the animation. */
+void actor_action_one_state4a_motion1010_hold(DrawObjFull *o) {
     o->unk54A |= 0x10;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
@@ -59,7 +60,8 @@ void actor_action_one_state4a_motion1010_hold_candidate(DrawObjFull *o) {
     }
 }
 
-void actor_action_one_state34_motion205f_hold_candidate(DrawObjFull *o) {
+/* Starts motion 0x205F and holds it, ticking the animation. */
+void actor_action_one_state34_motion205f_hold(DrawObjFull *o) {
     o->unk54A |= 0xF;
     o->unk553 = 0;
     if (Char_TakeMotionChange(o)) {
@@ -83,7 +85,8 @@ void actor_action_one_state34_motion205f_hold_candidate(DrawObjFull *o) {
     }
 }
 
-void actor_action_one_state20_motion204d_candidate(DrawObjFull *o) {
+/* Plays motion 0x204D, then returns the actor to its idle state when it ends. */
+void actor_action_one_state20_motion204d(DrawObjFull *o) {
     o->unk54A |= 0xD;
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
@@ -113,7 +116,7 @@ void actor_action_one_state20_motion204d_candidate(DrawObjFull *o) {
 
 u8 func_00550F10(s32 which, DrawObjFull *o);
 
-void actor_action_one_state0f_motion205d_and_selector_zero_candidate(DrawObjFull *o) {
+void actor_action_one_state0f_motion205d(DrawObjFull *o) {
     o->unk54A |= 0xF;
     o->unk553 = 0;
     if (Char_TakeMotionChange(o)) {
@@ -162,7 +165,7 @@ void actor_action_one_state0f_motion205d_and_selector_zero_candidate(DrawObjFull
     }
 }
 
-void actor_action_one_state10_motion205e_and_selector_one_candidate(DrawObjFull *o) {
+void actor_action_one_state10_motion205e(DrawObjFull *o) {
     o->unk54A |= 0xF;
     o->unk553 = 0;
     if (Char_TakeMotionChange(o)) {
@@ -211,7 +214,8 @@ void actor_action_one_state10_motion205e_and_selector_one_candidate(DrawObjFull 
     }
 }
 
-void actor_action_one_state1c_motion204c_with_frame_window_flag_candidate(DrawObjFull *o) {
+/* Plays motion 0x204C, then returns the actor to its idle state when it ends. */
+void actor_action_one_state1c_motion204c(DrawObjFull *o) {
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
@@ -235,7 +239,8 @@ void actor_action_one_state1c_motion204c_with_frame_window_flag_candidate(DrawOb
     }
 }
 
-void actor_action_one_state46_motion2018_then_base_candidate(DrawObjFull *o) {
+/* Plays motion 0x2018, then returns the actor to its idle state when it ends. */
+void actor_action_one_state46_motion2018(DrawObjFull *o) {
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
@@ -264,7 +269,8 @@ void actor_action_one_state46_motion2018_then_base_candidate(DrawObjFull *o) {
     }
 }
 
-void actor_action_one_state25_completion_motion_candidate(DrawObjFull *o) {
+/* Plays motion 0x2057, then at the end of its animation plays motion 0x2051 and returns the actor to action 1. */
+void actor_action_one_state25_completion(DrawObjFull *o) {
     u8 cond = o->unkB9B;
 
     o->unk54A |= 0xD;
@@ -303,7 +309,7 @@ void actor_action_one_state25_completion_motion_candidate(DrawObjFull *o) {
 
 s16 Char_GetTurnSpeed(DrawObjFull *o);
 
-void actor_action_one_states4b_4c_turn_motion1013_1014_candidate(DrawObjFull *o) {
+void actor_action_one_states4b_4c_turn(DrawObjFull *o) {
     s16 motion;
 
     o->unk54A |= 0x10;
@@ -343,7 +349,7 @@ void actor_action_one_states4b_4c_turn_motion1013_1014_candidate(DrawObjFull *o)
     }
 }
 
-void actor_action_one_states53_54_55_motion1012_candidate(DrawObjFull *o) {
+void actor_action_one_states53_54_55(DrawObjFull *o) {
     o->unk54A |= 0x10;
     if (Char_TakeMotionChange(o)) {
         o->act[0] = 1;
@@ -382,7 +388,7 @@ void actor_action_one_states53_54_55_motion1012_candidate(DrawObjFull *o) {
 }
 
 
-void actor_action_one_state56_align_mode0_and_motion1016_candidate(DrawObjFull *o) {
+void actor_action_one_state56_align_mode0(DrawObjFull *o) {
     o->unk54A |= 0x17;
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
@@ -426,7 +432,7 @@ void actor_action_one_state56_align_mode0_and_motion1016_candidate(DrawObjFull *
 }
 
 
-void actor_action_one_state57_align_mode3_and_motion1017_candidate(DrawObjFull *o) {
+void actor_action_one_state57_align_mode3(DrawObjFull *o) {
     o->unk54A |= 0x17;
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
@@ -470,7 +476,7 @@ void actor_action_one_state57_align_mode3_and_motion1017_candidate(DrawObjFull *
     }
 }
 
-void actor_action_one_state59_motion101a_then4a_candidate(DrawObjFull *o) {
+void actor_action_one_state59_motion101a(DrawObjFull *o) {
     o->unk54A |= 0x10;
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
@@ -513,7 +519,7 @@ void actor_action_one_state59_motion101a_then4a_candidate(DrawObjFull *o) {
     }
 }
 
-void actor_action_one_state5a_halfturn_motion101b_101c_candidate(DrawObjFull *o) {
+void actor_action_one_state5a_halfturn(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     if (Char_TakeMotionChange(o)) {
         o->act[0] = 1;
@@ -563,7 +569,7 @@ void actor_action_one_state5a_halfturn_motion101b_101c_candidate(DrawObjFull *o)
     }
 }
 
-void actor_action_one_state39_anchor_and_variant_hold_candidate(DrawObjFull *o) {
+void actor_action_one_state39_anchor(DrawObjFull *o) {
     o->unk54A |= 0xD;
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
@@ -602,7 +608,7 @@ void actor_action_one_state39_anchor_and_variant_hold_candidate(DrawObjFull *o) 
     }
 }
 
-void actor_action_one_state1e_motion_three_variant_exit_candidate(DrawObjFull *o) {
+void actor_action_one_state1e_motion_three(DrawObjFull *o) {
     o->unk54A |= 0xD;
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
@@ -648,7 +654,7 @@ void actor_action_one_state1e_motion_three_variant_exit_candidate(DrawObjFull *o
     }
 }
 
-void actor_action_one_states48_49_direct_motion_bank_and_fb8_candidate(DrawObjFull *o) {
+void actor_action_one_states48_49_direct(DrawObjFull *o) {
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
@@ -686,7 +692,7 @@ void actor_action_one_states48_49_direct_motion_bank_and_fb8_candidate(DrawObjFu
     }
 }
 
-void actor_action_one_state1d_motion_three_variant_pair_candidate(DrawObjFull *o) {
+void actor_action_one_state1d_motion_three(DrawObjFull *o) {
     o->unk54A |= 0xD;
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
@@ -756,7 +762,7 @@ void actor_action_one_state1d_motion_three_variant_pair_candidate(DrawObjFull *o
     }
 }
 
-void actor_action_one_state1b_root_distance_then_motion2024_candidate(DrawObjFull *o) {
+void actor_action_one_state1b_root_distance(DrawObjFull *o) {
     o->unk54A |= 0xD;
     o->unkBA4 |= 0x40;
     o->unk31[1] = 0xFF;
@@ -796,7 +802,7 @@ void actor_action_one_state1b_root_distance_then_motion2024_candidate(DrawObjFul
         }
         break;
     case 0xFF:
-        if (is_locally_controlled_actor_candidate(o) == 1) {
+        if (is_locally_controlled_actor(o) == 1) {
             FIELD(o, u8, 0xFAA) = 0;
         }
         RETURN_TO_ACTION_ONE_IDLE(o, 10.0f);
@@ -804,7 +810,8 @@ void actor_action_one_state1b_root_distance_then_motion2024_candidate(DrawObjFul
     }
 }
 
-void actor_action_one_state31_motion2017_frame18_completion_candidate(DrawObjFull *o) {
+/* Plays motion 0x2017, then returns the actor to its idle state when it ends or passes frame 18. */
+void actor_action_one_state31_motion2017(DrawObjFull *o) {
     if (Char_TakeMotionChange(o)) {
         RETURN_TO_ACTION_ONE_IDLE(o, 10.0f);
         return;
@@ -836,7 +843,7 @@ void actor_action_one_state31_motion2017_frame18_completion_candidate(DrawObjFul
     }
 }
 
-void actor_action_one_states45_5c_consume_vertical_root_distance_candidate(DrawObjFull *o) {
+void actor_action_one_states45_5c_consume(DrawObjFull *o) {
     f32 left;
 
     o->unk54A |= 0x1F;
@@ -852,7 +859,7 @@ void actor_action_one_states45_5c_consume_vertical_root_distance_candidate(DrawO
         o->unk54F = 0x1A;
         o->unkD10[0] = 1;
         Char_SaveStart(o);
-        start_actor_ce8_highbyte_increase_candidate(o, 0, D_0030659C[0] ? 0xF : 0x1E);
+        start_actor_ce8_highbyte_increase(o, 0, D_0030659C[0] ? 0xF : 0x1E);
         o->unkBA8 = 1.0f;
         o->act[2]++;
     case 1:
@@ -880,7 +887,7 @@ void actor_action_one_states45_5c_consume_vertical_root_distance_candidate(DrawO
     }
 }
 
-void actor_action_one_state62_class_transition_motion_candidate(DrawObjFull *o) {
+void actor_action_one_state62_class(DrawObjFull *o) {
     u8 cond = o->unkB9B;
     u16 m;
 
@@ -922,10 +929,10 @@ void actor_action_one_state62_class_transition_motion_candidate(DrawObjFull *o) 
 }
 
 void save_actor_height_in_four_slot_bookmark_candidate(DrawObjFull *o);
-void request_actor_surface_sound_with_random_variant_and_optional_second_layer_candidate(DrawObjFull *o, s32 a);
+void request_actor_surface_sound(DrawObjFull *o, s32 a);
 void spawn_actor_surface_height_effects_by_mode_candidate(DrawObjFull *o, s32 a);
 
-void actor_action_one_state2d_snap_and_motion2054_candidate(DrawObjFull *o) {
+void actor_action_one_state2d_snap(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     o->unkBA4 |= 0x10000;
     o->unk31[1] = 0xFF;
@@ -940,7 +947,7 @@ void actor_action_one_state2d_snap_and_motion2054_candidate(DrawObjFull *o) {
         o->unkD10[0] = 1;
         *(Vec3 *)o->unk38 = *(Vec3 *)((u8 *)o + 0xABC);
         Char_SaveStart(o);
-        start_actor_ce8_highbyte_increase_candidate(o, 0, D_0030659C[0] ? 0xF : 0x1E);
+        start_actor_ce8_highbyte_increase(o, 0, D_0030659C[0] ? 0xF : 0x1E);
     case 1:
         o->act[2]++;
         o->unkBA8 = 1.0f;
@@ -970,7 +977,7 @@ void actor_action_one_state2d_snap_and_motion2054_candidate(DrawObjFull *o) {
     }
 }
 
-void actor_action_one_state58_vertical_boundary_motion1018_1019_candidate(DrawObjFull *o) {
+void actor_action_one_state58_vertical(DrawObjFull *o) {
     o->unk54A |= 0x17;
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
@@ -1012,7 +1019,7 @@ void actor_action_one_state58_vertical_boundary_motion1018_1019_candidate(DrawOb
             o->unk4E4[2] = 0;
             o->unk38[1] = FIELD(o, f32, 0x170);
             o->act[2]++;
-            request_actor_surface_sound_with_random_variant_and_optional_second_layer_candidate(o, 2);
+            request_actor_surface_sound(o, 2);
         }
         break;
     case 4:
@@ -1040,7 +1047,7 @@ void actor_action_one_state58_vertical_boundary_motion1018_1019_candidate(DrawOb
 s32 animation_event_crosses_frame_candidate_00543460(DrawObjFull *o, s32 layer, f32 frame, f32 speed);
 void select_actor_scene_matrix_program_argument_preserving_tail_adapter_candidate(DrawObjFull *o, u8 model);
 
-void actor_action_one_state18_align_and_timed_request_candidate(DrawObjFull *o) {
+void actor_action_one_state18_align(DrawObjFull *o) {
     o->unk54A |= 0xD;
     o->unkBA4 |= 0x10000;
     o->unk31[1] = 0xFF;
@@ -1098,7 +1105,7 @@ typedef struct MotRec {
 extern MotRec D_006DF0A0[];
 extern MotRec D_006DF0C0[];
 
-void actor_action_one_states21_22_motion_sequence_candidate(DrawObjFull *o) {
+void actor_action_one_states21_22_motion(DrawObjFull *o) {
     o->unk54A |= 0xD;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
@@ -1157,12 +1164,12 @@ void actor_action_one_states21_22_motion_sequence_candidate(DrawObjFull *o) {
 }
 
 s32 is_session_submode_1_or_2(void);
-s32 test_first_room_owner_by_session_mode_candidate(u8 player);
-void decrement_room_grid_object_capacity_counter_if_positive_candidate(u8 id);
-void increment_room_grid_object_capacity_counter_candidate(u8 id);
+s32 test_first_room_owner_by_session_mode(u8 player);
+void decrement_room_grid_object_capacity(u8 id);
+void increment_room_grid_object_capacity(u8 id);
 f32 RoomObj_GetLift(u8 i);
 
-void actor_action_one_state37_disable_flag4000_and_finish_candidate(DrawObjFull *o) {
+void actor_action_one_state37_disable(DrawObjFull *o) {
     o->unk54A |= 0xF;
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
@@ -1179,8 +1186,8 @@ void actor_action_one_state37_disable_flag4000_and_finish_candidate(DrawObjFull 
     case 2:
         o->act[2]++;
         o->unkBA0 &= ~0x4000;
-        if (is_session_submode_1_or_2() == 1 && !test_first_room_owner_by_session_mode_candidate(FIELD(o, u8, 3))) {
-            decrement_room_grid_object_capacity_counter_if_positive_candidate(FIELD(o, u8, 0xCB0));
+        if (is_session_submode_1_or_2() == 1 && !test_first_room_owner_by_session_mode(FIELD(o, u8, 3))) {
+            decrement_room_grid_object_capacity(FIELD(o, u8, 0xCB0));
         }
         switch ((u32)RoomObj_GetLift(FIELD(o, u8, 0xCB0))) {
         case 100:
@@ -1210,7 +1217,7 @@ void actor_action_one_state37_disable_flag4000_and_finish_candidate(DrawObjFull 
 
 void set_actor_room_grid_object_approach_coordinate_and_facing_candidate(DrawObjFull *o, u8 id);
 
-void actor_action_one_state36_align_and_enable_flag4000_candidate(DrawObjFull *o) {
+void actor_action_one_state36_align(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
@@ -1256,8 +1263,8 @@ void actor_action_one_state36_align_and_enable_flag4000_candidate(DrawObjFull *o
         o->act[2]++;
         o->unk54F = 0xB;
         o->unkBA0 |= 0x4000;
-        if (is_session_submode_1_or_2() == 1 && !test_first_room_owner_by_session_mode_candidate(FIELD(o, u8, 3))) {
-            increment_room_grid_object_capacity_counter_candidate(FIELD(o, u8, 0xCB0));
+        if (is_session_submode_1_or_2() == 1 && !test_first_room_owner_by_session_mode(FIELD(o, u8, 3))) {
+            increment_room_grid_object_capacity(FIELD(o, u8, 0xCB0));
         }
         switch ((u32)RoomObj_GetLift(FIELD(o, u8, 0xCB0))) {
         case 100:
@@ -1288,6 +1295,7 @@ void Char_RunKindStep(DrawObjFull *o);
 s32 Char_DoZoneAction(DrawObjFull *o, u8 b);
 void dispatch_actor_secondary_action_immediately_candidate(DrawObjFull *o);
 
+/* Moves the actor from action 1 to action 2 and then runs its secondary action once. */
 void tick_FB7_nine_enter_action_two_and_acknowledge_dispatch_phase_candidate(DrawObjFull *o) {
     switch (o->wayStep) {
     case 0:
@@ -1314,6 +1322,7 @@ void tick_FB7_nine_enter_action_two_and_acknowledge_dispatch_phase_candidate(Dra
     }
 }
 
+/* Starts a zone action for the actor, then runs its step until the actor reaches substate 0 or 0x34. */
 void tick_FB7_six_interaction_request_and_substate_completion_candidate(DrawObjFull *o) {
     switch (o->wayStep) {
     case 0:
@@ -1338,6 +1347,7 @@ void tick_FB7_six_interaction_request_and_substate_completion_candidate(DrawObjF
     }
 }
 
+/* Puts the actor in action 1, substate 0x48 or 0x49 by a flag, then runs its secondary action. */
 void tick_FB7_eight_action_one_48_or_49_with_command_halfword_candidate(DrawObjFull *o) {
     switch (o->wayStep) {
     case 0:
@@ -1371,6 +1381,7 @@ void tick_FB7_eight_action_one_48_or_49_with_command_halfword_candidate(DrawObjF
     }
 }
 
+/* Puts an actor in action 2 into substate 7 and runs it until it is back in action 1. */
 void tick_FB7_eleven_action_two_substate_seven_until_return_to_action_one_candidate(DrawObjFull *o) {
     switch (o->wayStep) {
     case 0:

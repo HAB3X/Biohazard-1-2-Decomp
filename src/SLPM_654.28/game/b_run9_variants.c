@@ -19,7 +19,7 @@ void func_00679280(Thing *t, s32 motion, s8 mode, f32 frame);
 
 /* Hidden wait: after the row's seconds it shows the actor on motion 0x61 at a random frame (0 to 69); when its
    timer ends it enters state 1/0xC. This one calls the record publisher with two arguments. */
-void wait_hidden_for_trigger_then_random_start_motion_61_and_direct_state_one_c(Thing *t) {
+void wait_hidden_for_trigger(Thing *t) {
     s16 secs;
     u8 set;
 

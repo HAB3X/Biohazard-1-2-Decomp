@@ -519,7 +519,7 @@ char *BrowserReq_Reload(void) {
  * a post is not sent again; else 1. It also tests tag flag 2 and drops the
  * answer, as the game's code does.
  */
-void drain_used_browser_decoded_resource_cache_list(BrowserNode *);
+void drain_used_browser_decoded_resource(BrowserNode *);
 
 typedef struct { BrowserNode node; s32 unk10C; s32 unk110; u32 unk114; s16 unk118; s16 unk11A; } NetImageNode;
 void resource_release_low_high_handles(u32);
@@ -547,7 +547,7 @@ void func_0056D8E0(BrowserNode *node) {
 }
 
 void b_camera_reset__Fv(void) {
-    drain_used_browser_decoded_resource_cache_list((BrowserNode *)D_0023C08C->unk4F47C);
+    drain_used_browser_decoded_resource((BrowserNode *)D_0023C08C->unk4F47C);
 }
 
 // src: MH2 0x00723830
@@ -604,7 +604,7 @@ void func_0056D8E0(BrowserNode *);
 #ifdef VERSION_F2
 void flCompact();
 #endif
-void drain_used_browser_decoded_resource_cache_list(BrowserNode *list) {
+void drain_used_browser_decoded_resource(BrowserNode *list) {
     BrowserNode *n = NameCache_Oldest(list);
 
     while (n != NULL) {

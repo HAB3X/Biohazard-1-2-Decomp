@@ -12,6 +12,8 @@ typedef struct {
     u8 count;
 } CountView;
 
+/* Shows the actor and waits a number of frames for it to come back to life, then restores its health and puts it
+   in action 1. */
 void func_006A5840(Thing *t) {
     CountView *v = (CountView *)t;
 

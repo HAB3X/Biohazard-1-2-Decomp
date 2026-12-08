@@ -28,6 +28,7 @@ int sceLseek();
 
 int sceClose();
 
+/* Appends a buffer to the end of a named file under the game's folder. */
 // src: MH1 0x0016F440
 int flFileAppend(char *name, void *buf, int size) {
     char path[0x800];
@@ -54,7 +55,7 @@ int flFileAppend(char *name, void *buf, int size) {
 /* Outbreak's own code from here on (not in Monster Hunter's file). */
 
 /* Does nothing with the path (file_size_query calls it before opening the file) */
-void empty_hook_between_graphics_quiesce_and_module_loader_candidate(char *path) {
+void empty_hook_before_module_load(char *path) {
 }
 
 /* The size of a disc file (0 when it can't be opened). Monster Hunter's flFileLength, plus the call above. */
@@ -69,7 +70,7 @@ int file_size_query(char *name) {
     strcat(path, name);
     strupr(p);
     strcat(path, lit_270_0035BE08);
-    empty_hook_between_graphics_quiesce_and_module_loader_candidate(path);
+    empty_hook_before_module_load(path);
     ADXM_Lock();
     if ((fd = sceOpen(path, 1)) < 0) {
         ADXM_Unlock();
@@ -82,11 +83,11 @@ int file_size_query(char *name) {
 }
 
 /* The disc lock, under the names the symbol lists give its two functions (flFileWrite's too). */
-void MWSFD_GetCcirFx(void);
-void MWSFD_CnvFrmUpHalfARGB8888(void);
+void adxm_lock_counted(void);
+void adxm_unlock_counted(void);
 
 /* Reads size bytes of a disc file into buf: 1, or 0 when it can't be opened. flFileWrite's counterpart. */
-int read_requested_disc_file_bytes_using_uppercase_prefixed_path(char *name, void *buf, int size) {
+int read_disc_file_bytes_uppercase_path(char *name, void *buf, int size) {
     char path[0x800];
     char *p;
     int fd;
@@ -96,15 +97,15 @@ int read_requested_disc_file_bytes_using_uppercase_prefixed_path(char *name, voi
     strcat(path, name);
     strupr(p);
     strcat(path, lit_270_0035BE08);
-    empty_hook_between_graphics_quiesce_and_module_loader_candidate(path);
-    MWSFD_GetCcirFx();
+    empty_hook_before_module_load(path);
+    adxm_lock_counted();
     fd = sceOpen(path, 1);
     if (fd < 0) {
-        MWSFD_CnvFrmUpHalfARGB8888();
+        adxm_unlock_counted();
         return 0;
     }
     sceRead(fd, buf, size);
     sceClose(fd);
-    MWSFD_CnvFrmUpHalfARGB8888();
+    adxm_unlock_counted();
     return 1;
 }

@@ -10,6 +10,7 @@
 extern u8 D_0023BF7C;
 void func_0065A050(Thing *t, f32 h, f32 v);
 
+/* Sets the actor's step speed and the number of frames to reach a target height from a speed and a height. */
 void func_0065A050(Thing *t, f32 h, f32 v) {
     f32 step = D_0023BF7C;
 

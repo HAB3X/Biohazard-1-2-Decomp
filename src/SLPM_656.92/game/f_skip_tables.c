@@ -3,7 +3,7 @@
 #include "thing.h"
 
 /* Writes the two texture scroll positions of the item message window background. */
-void write_item_message_background_uv_scroll_pair_candidate(Thing *t, s64 *out) {
+void write_item_message_background_uv_scroll(Thing *t, s64 *out) {
     s32 u;
     s32 u2;
     s32 a;

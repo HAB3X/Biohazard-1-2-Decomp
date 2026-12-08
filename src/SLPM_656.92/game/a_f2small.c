@@ -26,64 +26,77 @@ void func_005521C0(void);
 void initialize_each_bank_track_and_store_motion_selector_candidate(void *o, s32 sel, s32 motion);
 void set_first_matching_selected_owner_callback_phase_by_category_and_exact_handler_candidate(void *h, s32 category, s32 phase);
 
+/* Puts the actor in action 1, substate 0xD9 and saves its start state. */
 void func_0054D5C0(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0xD9);
     Char_SaveStart(o);
 }
 
+/* Puts the actor in action 1, substate 0xDB and saves its start state. */
 void func_0054D630(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0xDB);
     Char_SaveStart(o);
 }
 
-s32 resolve_resource_byte_id_table16_00550750(u8 id) {
+/* Returns the byte at id of the 16-entry table, or 0 for an id above 15. */
+s32 resolve_resource_byte_id_table16(u8 id) {
     if (id >= 16) {
         return 0;
     }
     return (*(u8 **)(D_00313814[0] + 0x8000))[id];
 }
 
+/* Calls func_005521C0. */
 void f2_func_005521B0(void) {
     func_005521C0();
 }
 
+/* Puts the actor in action 1, substate 0x6C and saves its start state. */
 void func_00601780(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0x6C);
     Char_SaveStart(o);
 }
 
+/* Puts the actor in action 1, substate 0x70 and saves its start state. */
 void func_006017F0(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0x70);
     Char_SaveStart(o);
 }
 
+/* Puts the actor in action 1, substate 0x80 and saves its start state. */
 void func_006019E0(DrawObjFull *o) {
     ENTER_ACTION_ONE(o, 0x80);
     Char_SaveStart(o);
 }
 
+/* Starts the motion on every track of the actor's bank. */
 void select_all_track_motion_from_actor_bank51c_adapter_candidate_0055E740(DrawObjFull *o, s32 motion) {
     initialize_each_bank_track_and_store_motion_selector_candidate(o, FIELD(o, s32, 0x51C), motion);
 }
 
+/* Clears a job. */
 void func_0058E230(void *j) {
     Job_Clear(j);
 }
 
+/* Sets the callback phase of the first matching owner in category 3 to 7. */
 void func_0058E9A0(void *h) {
     set_first_matching_selected_owner_callback_phase_by_category_and_exact_handler_candidate(h, 3, 7);
 }
 
+/* Sets the callback phase of the first matching owner in category 4 to 5. */
 void func_0058E9B0(void *h) {
     set_first_matching_selected_owner_callback_phase_by_category_and_exact_handler_candidate(h, 4, 5);
 }
 
+/* Stores x, y and z in a vector. */
 void func_005BA1A0(f32 *v, f32 x, f32 y, f32 z) {
     v[0] = x;
     v[1] = y;
     v[2] = z;
 }
 
+/* Shows the actor in its first action step. */
 void func_00552600(DrawObjFull *o) {
     /* match: a one-case switch gives the original's beq-over-jump layout; an if gives a short branch. */
     switch (o->act[0]) {
@@ -94,12 +107,14 @@ void func_00552600(DrawObjFull *o) {
     }
 }
 
+/* Hides the actor, resets a byte and flags its slot. */
 void func_0055B780(DrawObjFull *o) {
     o->visible = 0;
     o->unk31[1] = 0xFF;
-    D_0071A075[FIELD(o, u8, 0xBB0) * 96] |= 1;
+    D_0071A075[o->unkB98 * 96] |= 1;
 }
 
+/* Counts a timer down and, when it reaches zero, switches the entry to its next update routine. */
 void func_005677F0(Obj250L *p) {
     s16 t;
 
@@ -112,6 +127,7 @@ void func_005677F0(Obj250L *p) {
     }
 }
 
+/* Returns the sum of four 16-bit counters. */
 u16 func_0058B600(void) {
     u16 total = 0;
     s32 i;
@@ -122,6 +138,7 @@ u16 func_0058B600(void) {
     return total;
 }
 
+/* Finds the first record in a linked list with the given kind. */
 Obj250L *func_005ABAA0(u8 kind) {
     Obj250L *p;
 
@@ -133,10 +150,12 @@ Obj250L *func_005ABAA0(u8 kind) {
     return NULL;
 }
 
+/* Calls func_005B1210 with 1.0. */
 void func_005B14E0(void) {
     func_005B1210(1.0f);
 }
 
+/* Puts the actor in action 3 with substate 7 or 6, by a flag. */
 void func_005B9F80(DrawObjFull *o) {
     o->act[0] = 3;
     o->act[2] = 0;
@@ -148,6 +167,7 @@ void func_005B9F80(DrawObjFull *o) {
     }
 }
 
+/* Returns entry i (0 to 11) of a halfword table, or 0 when out of range. */
 s32 func_005DA920(u8 i) {
     if ((s32)i >= 0 && i < 0xC) {
         return *(s16 *)(D_007530B2 + i * 16);
@@ -155,6 +175,7 @@ s32 func_005DA920(u8 i) {
     return 0;
 }
 
+/* Builds a bone tree from a skeleton, with scale type 2. */
 s32 func_00610380(void *bones, s32 skel) {
     return Bone_InitTree(bones, skel, 0, 2);
 }

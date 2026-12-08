@@ -20,7 +20,7 @@ extern u16 D_006DEC10[5][2];
 extern u16 D_006DEBF0[5][2];
 s32 func_00346C50(const f32 *a, const f32 *b);
 void *memset(void *p, s32 c, u32 n);
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+s32 is_locally_controlled_actor(DrawObjFull *o);
 Thing *func_006328D0(DrawObjFull *o, s32 mode, s16 fov, u8 nth, f32 range);
 
 /* File 2's copy of Player_SetStickButtons (src/shared/game/charmove.c has both games in one function). Its File 2 branch
@@ -46,7 +46,7 @@ void Player_SetStickButtons(DrawObjFull *o) {
     if (o->unkBD0 || D_0048C01D[0]) {
         memset(&o->ctrl, 0, sizeof(Ctrl));
     }
-    if (is_locally_controlled_actor_candidate(o) == 1 && (D_0048BF7E[0] || func_006AC490())) {
+    if (is_locally_controlled_actor(o) == 1 && (D_0048BF7E[0] || func_006AC490())) {
         walk = 1;
     }
     if (o->ctrl.rmag < 0x10) {

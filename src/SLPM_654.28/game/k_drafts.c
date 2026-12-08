@@ -45,7 +45,7 @@ void display_indexed_task_message_without_extra_parameter_candidate(s32 msg, u16
 void display_indexed_task_message_and_two_confirmation_strings_candidate(s32 msg, u16 color);
 void display_at_most_two_resource_pointer_lines_at_coordinates_candidate(u8 **lines, u16 color, u8 n, s32 x, s32 y);
 void request_mode0_spk_text_with_explicit_lifetime_priority_one(s32 a, s32 d);
-void request_scenario_remapped_bank_two_sound_with_optional_position_candidate(f32 *pos, s32 a);
+void request_bank2_sound_remapped(f32 *pos, s32 a);
 s32 test_selected_control_lock_byte_or_player_BA0_mask80000_candidate(void);
 s32 compare_four_task_digit_bytes_against_code(void *j, void *code);
 void edit_four_digit_task_values_and_cursor_from_input_candidate(void *j, s32 a, s32 b, s32 msg);
@@ -106,9 +106,9 @@ void update_code_entry_task(DigitJob *j) {
             clear_current_notification_and_refresh_camera_view_dispatch_candidate();
             j->step = 4;
             j->time = 0x78;
-            request_scenario_remapped_bank_two_sound_with_optional_position_candidate(0, 0x4F);
+            request_bank2_sound_remapped(0, 0x4F);
             j->args[4] = 1;
-            request_scenario_remapped_bank_two_sound_with_optional_position_candidate(0, 0xB9);
+            request_bank2_sound_remapped(0, 0xB9);
             request_mode0_spk_text_with_explicit_lifetime_priority_one((u16)j->args[4], 0x3C);
             return;
         }
@@ -199,7 +199,7 @@ void update_four_child_handshake_task(HandshakeJob *j) {
                 j->started++;
             }
         }
-        request_scenario_remapped_bank_two_sound_with_optional_position_candidate(0, 0x19);
+        request_bank2_sound_remapped(0, 0x19);
         return;
     case 1:
         if (j->answered == j->started) {
@@ -210,7 +210,7 @@ void update_four_child_handshake_task(HandshakeJob *j) {
     case 2:
         if (j->answered == j->started * 2) {
             j->step++;
-            request_scenario_remapped_bank_two_sound_with_optional_position_candidate(0, 0x1A);
+            request_bank2_sound_remapped(0, 0x1A);
             CountMissingChildren(j);
         }
         return;
@@ -309,18 +309,18 @@ void update_pose_watch_task(HalfwordJob *j) {
             c->state = 1;
             c->unk8 = 1;
             c->acked = 1;
-            request_scenario_remapped_bank_two_sound_with_optional_position_candidate(0, (func_001ADEF0(1) & 1) + 0x16);
+            request_bank2_sound_remapped(0, (func_001ADEF0(1) & 1) + 0x16);
         } else if (j->args[1] != value) {
             ResetChildPose(c);
             c->state = 0;
             c->acked = 1;
-            request_scenario_remapped_bank_two_sound_with_optional_position_candidate(0, (func_001ADEF0(1) & 1) + 0x16);
+            request_bank2_sound_remapped(0, (func_001ADEF0(1) & 1) + 0x16);
         } else if (c->acked == 0 && c->state == 3) {
             if (func_001ADEF0(1) % 0x80 == 1) {
                 ResetChildPose(c);
                 c->state = 2;
                 c->unkC = 1;
-                request_scenario_remapped_bank_two_sound_with_optional_position_candidate(0, (func_001ADEF0(1) & 1) + 0x7E);
+                request_bank2_sound_remapped(0, (func_001ADEF0(1) & 1) + 0x7E);
             } else {
                 c->state = 3;
             }
@@ -377,16 +377,16 @@ void emit_position_bursts_when_room_counter_crosses_eighty_and_zero_candidate(Bu
             EvFlag_PutAsOurs(j->args[0], 1);
             j->step++;
             j->step++;
-            request_scenario_remapped_bank_two_sound_with_optional_position_candidate(0, 5);
-            request_scenario_remapped_bank_two_sound_with_optional_position_candidate(0, 0x93);
+            request_bank2_sound_remapped(0, 5);
+            request_bank2_sound_remapped(0, 0x93);
             spawn_table_counted_directional_type19_effect_burst_candidate(&pos.x, 0, 2);
             return;
         }
         if (value <= 0x50) {
             if (j->warned == 0) {
                 j->warned = 1;
-                request_scenario_remapped_bank_two_sound_with_optional_position_candidate(0, 6);
-                request_scenario_remapped_bank_two_sound_with_optional_position_candidate(0, 0x93);
+                request_bank2_sound_remapped(0, 6);
+                request_bank2_sound_remapped(0, 0x93);
             }
             j->args[0] = 0x10;
             EvFlag_PutAsOurs(j->args[0], 1);
@@ -398,7 +398,7 @@ void emit_position_bursts_when_room_counter_crosses_eighty_and_zero_candidate(Bu
         if (value < j->last) {
             spawn_table_counted_directional_type19_effect_burst_candidate(&pos.x, 0, 0);
             j->last = value;
-            request_scenario_remapped_bank_two_sound_with_optional_position_candidate(0, 0x93);
+            request_bank2_sound_remapped(0, 0x93);
         }
         return;
     case 2:
@@ -407,15 +407,15 @@ void emit_position_bursts_when_room_counter_crosses_eighty_and_zero_candidate(Bu
             j->args[0] = 0x11;
             EvFlag_PutAsOurs(j->args[0], 1);
             j->step++;
-            request_scenario_remapped_bank_two_sound_with_optional_position_candidate(0, 5);
-            request_scenario_remapped_bank_two_sound_with_optional_position_candidate(0, 0x93);
+            request_bank2_sound_remapped(0, 5);
+            request_bank2_sound_remapped(0, 0x93);
             spawn_table_counted_directional_type19_effect_burst_candidate(&pos.x, 0, 2);
             return;
         }
         if (value < j->last) {
             spawn_table_counted_directional_type19_effect_burst_candidate(&pos.x, 0, 0);
             j->last = value;
-            request_scenario_remapped_bank_two_sound_with_optional_position_candidate(0, 0x93);
+            request_bank2_sound_remapped(0, 0x93);
         }
         return;
     case 3:
@@ -447,7 +447,7 @@ void emit_alternate_position_bursts_on_room_counter_thresholds_candidate(BurstJo
         if (value <= 0) {
             j->args[0] = 0x104;
             EvFlag_PutAsOurs(j->args[0], 1);
-            request_scenario_remapped_bank_two_sound_with_optional_position_candidate(0, 0x64);
+            request_bank2_sound_remapped(0, 0x64);
             j->step++;
             j->step++;
             spawn_table_counted_directional_type19_effect_burst_candidate(&pos.x, 0, 4);
@@ -456,7 +456,7 @@ void emit_alternate_position_bursts_on_room_counter_thresholds_candidate(BurstJo
         if (value <= 0x50) {
             if (j->warned == 0) {
                 j->warned = 1;
-                request_scenario_remapped_bank_two_sound_with_optional_position_candidate(0, 0x63);
+                request_bank2_sound_remapped(0, 0x63);
             }
             j->args[0] = 0x105;
             EvFlag_PutAsOurs(j->args[0], 1);
@@ -476,7 +476,7 @@ void emit_alternate_position_bursts_on_room_counter_thresholds_candidate(BurstJo
             j->args[0] = 0x104;
             EvFlag_PutAsOurs(j->args[0], 1);
             j->step++;
-            request_scenario_remapped_bank_two_sound_with_optional_position_candidate(0, 0x64);
+            request_bank2_sound_remapped(0, 0x64);
             spawn_table_counted_directional_type19_effect_burst_candidate(&pos.x, 0, 4);
             return;
         }
@@ -960,7 +960,7 @@ extern u8 *D_00357500[][2];
 extern char D_0070A230[];
 s32 sprintf(char *buf, const char *fmt, ...);
 void func_005A5FC0(void *o, s32 a);
-void resolve_named_AFS_member_start_archive_three_and_unpause_candidate(s32 n, const char *name);
+void start_named_AFS_member(s32 n, const char *name);
 void claim_and_bind_face_motion_instance_candidate(void *o, u16 a, u8 b, u16 c);
 
 /* Applies one cutscene command to an actor: 0 places and turns it, 1 sets its animation and size, 2 its aim, 3
@@ -1040,7 +1040,7 @@ void apply_seven_cutscene_actor_command_kinds_candidate(CueActor *o, CueCommand 
         return;
     case 3:
         sprintf(name, D_0070A230, D_003065AA[0], D_0035FFD0.a, c->w[0].h.hi, (s8)(o->variant == 0 ? o->character + 1 : 0));
-        resolve_named_AFS_member_start_archive_three_and_unpause_candidate(2, name);
+        start_named_AFS_member(2, name);
         claim_and_bind_face_motion_instance_candidate(o, c->w[1].h.lo, D_0035FFD0.a, c->w[0].h.hi);
         return;
     case 4:
@@ -1933,7 +1933,7 @@ void tick_delayed_ten_channel_matrix_curve_task_and_conditional_commit_candidate
                 chan[i] = (k[1].value - k->value) * (f32)(t->time - k->time) / (f32)(k[1].time - k->time) + k->value;
             }
             if (i == 9 && t->time == k->time) {
-                request_scenario_remapped_bank_two_sound_with_optional_position_candidate(&t->pose.m[3][0], (s32)chan[9]);
+                request_bank2_sound_remapped(&t->pose.m[3][0], (s32)chan[9]);
             }
         }
         t->time++;

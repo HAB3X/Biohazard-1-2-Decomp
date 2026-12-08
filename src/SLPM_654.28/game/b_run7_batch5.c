@@ -45,7 +45,7 @@ void func_00678E60(Thing *t, s32 motion, s8 mode);
 void func_006C4300(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
 void func_00658760(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
 
-void interpolate_saved_xyz_and_yaw_for_twenty_calls_then_restore_state_and_timers(Thing *t) {
+void interpolate_saved_xyz_and_yaw(Thing *t) {
     PoseHead *h = (PoseHead *)t;
     PoseTail *p = (PoseTail *)t;
     u8 step;
@@ -90,7 +90,7 @@ void interpolate_saved_xyz_and_yaw_for_twenty_calls_then_restore_state_and_timer
     }
 }
 
-void tick_actor_6f18a0_primary_four_interpolate_and_restore_cached_state_candidate(Thing *t) {
+void tick_actor_6f18a0_primary_four(Thing *t) {
     PoseHead *h = (PoseHead *)t;
     PoseTail *p = (PoseTail *)t;
     u8 step;
@@ -135,7 +135,7 @@ void tick_actor_6f18a0_primary_four_interpolate_and_restore_cached_state_candida
     }
 }
 
-void interpolate_actor_pose_correction_over_twenty_service_passes(Thing *t) {
+void interpolate_actor_pose_correction(Thing *t) {
     PoseHead *h = (PoseHead *)t;
     PoseTail *p = (PoseTail *)t;
     u8 step;

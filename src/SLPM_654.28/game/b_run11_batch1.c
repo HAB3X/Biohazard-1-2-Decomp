@@ -70,21 +70,21 @@ typedef struct {
 } UiTail;
 
 void func_006B6330(void *a, u8 *src, s32 from, s32 to);
-s32 return_disabled_resident_feature_query_zero_candidate(s32 slot);
+s32 disabled_feature_query_zero(s32 slot);
 s32 test_byte_bank_flag_unbounded(u32 n);
 extern volatile u8 D_00389742[];
 s8 Item_Combine(u8 ia, u8 ib);
 void ItemSlot_PutAway(u8 slot);
 void Char_TidyItems(DrawObjFull *o);
 void DemoCameraRequest(s32 id, s32 bank);
-void mark_selected_actor_context_notification_bit80_candidate(DrawObjFull *o);
+void mark_selected_actor_context_notification(DrawObjFull *o);
 void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
-void request_bank_zero_sound_event_three_candidate(void);
-void request_bank_zero_sound_event_zero_candidate(void);
+void request_bank_zero_sound_event_three(void);
+void request_bank_zero_sound_event_zero(void);
 s32 rescache_lookup_current(s32 id);
-void tail_alias_texture_palette_residency_list_admission_candidate(s32 n, s32 *handles);
+void admit_texture_palette_residency(s32 n, s32 *handles);
 void flSetRenderState(s32 cmd, u32 arg);
-s32 emit_textured_sprite_from_signed_halfword_descriptor_candidate(Sprite2D *s);
+s32 emit_textured_sprite_from_desc(Sprite2D *s);
 extern DrawObjFull D_00476DD0[];
 extern u8 D_00720B81[];
 extern u8 D_0070DDC8[];
@@ -99,25 +99,25 @@ extern s16 D_0023B208;
 
 s32 classify_inventory_detail_admission_from_flags_and_content_id_candidate(s32 flags, u16 content);
 void func_006B5440(s32 n);
-s32 count_cbyte_ui_descriptors_until_negative_first_halfword_candidate(UiSprite *s);
+s32 count_cbyte_ui_descriptors(UiSprite *s);
 void func_006B5B60(s32 player, s32 slot);
 void draw_inventory_action_popup_from_ff_terminated_numeric_action_list_candidate(void);
-void enqueue_item_icon_map_packets_then_swap_draw_buffers_candidate(void);
+void enqueue_item_icon_map_packets(void);
 void func_006B4C70(void);
-void draw_and_count_down_inventory_transient_message_candidate(void);
+void draw_and_count_down_inventory_transient(void);
 void func_006B7020(void);
 void func_006B6F00(void);
-void append_consecutive_item_icon_uploads_and_sprites_candidate(s32 id, s32 b, s32 n, s32 x, s32 y, s32 mode);
+void append_consecutive_item_icon_uploads(s32 id, s32 b, s32 n, s32 x, s32 y, s32 mode);
 void reset_ui_state_for_previous_subpage(void);
-void request_bank_zero_sound_event_two_candidate(void);
+void request_bank_zero_sound_event_two(void);
 s32 resolve_and_decode_item_name_for_obtained_notification_candidate(s32 item);
 s32 sprintf(u8 *buf, u8 *fmt, ...);
 s32 strlen(u8 *s);
-void create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(s32 a, s32 b, s32 c, s32 d, s32 e, u8 *f);
+void create_text_message_unless_suppressed(s32 a, s32 b, s32 c, s32 d, s32 e, u8 *f);
 void draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(UiSprite *s, s32 n, u32 color);
 
 /* Steps the current sub-page forward (input 1) or back (input 2) with wrap-around over 0..2. */
-void cycle_ui_subpage_candidate(void) {
+void cycle_ui_subpage(void) {
     SubpageView *v = &D_00720BE0;
 
     switch (D_00723FA0[0]) {
@@ -131,7 +131,7 @@ void cycle_ui_subpage_candidate(void) {
             v->cur++;
         }
         reset_ui_state_for_previous_subpage();
-        request_bank_zero_sound_event_two_candidate();
+        request_bank_zero_sound_event_two();
         break;
     case 2:
         v->prev = v->cur;
@@ -141,14 +141,14 @@ void cycle_ui_subpage_candidate(void) {
             v->cur--;
         }
         reset_ui_state_for_previous_subpage();
-        request_bank_zero_sound_event_two_candidate();
+        request_bank_zero_sound_event_two();
         break;
     }
     v->unk33C0 = 0;
 }
 
 /* Shows the "obtained <item>" line, centred, when the item went to the local player. */
-void show_local_player_obtained_item_text_candidate(s32 item, u8 slot) {
+void show_local_player_obtained_item_text(s32 item, u8 slot) {
     s32 name;
     s32 x;
     s32 len;
@@ -163,7 +163,7 @@ void show_local_player_obtained_item_text_candidate(s32 item, u8 slot) {
         }
         len = strlen(D_00720790) - 8;
         x = (0x280 - len * 10) / 2;
-        create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(7, x, 0x17C, 0x5A, 0x14, D_00720790);
+        create_text_message_unless_suppressed(7, x, 0x17C, 0x5A, 0x14, D_00720790);
     }
 }
 
@@ -176,16 +176,16 @@ void func_006B3000(DrawObjFull *o, u8 *slot) {
     o->unkDA3 = o->unkC88[D_00389742[0]];
     switch (Item_Combine(*slot, o->unkC88[D_00389742[0]])) {
     case 0:
-        request_bank_zero_sound_event_three_candidate();
+        request_bank_zero_sound_event_three();
         break;
     case 1:
         DemoCameraRequest(5, 0);
-        mark_selected_actor_context_notification_bit80_candidate(o);
+        mark_selected_actor_context_notification(o);
         if (o->unkD92 != 0) {
             serialize_actor_state_message_candidate(o, 7);
             o->unkD92 = 0;
         }
-        request_bank_zero_sound_event_zero_candidate();
+        request_bank_zero_sound_event_zero();
         break;
     case 2:
         DemoCameraRequest(5, 0);
@@ -198,12 +198,12 @@ void func_006B3000(DrawObjFull *o, u8 *slot) {
         o->unkC88[0x1C] = o->unkC88[D_00389742[0]];
         o->unkC88[D_00389742[0]] = 0;
         Char_TidyItems(o);
-        mark_selected_actor_context_notification_bit80_candidate(o);
+        mark_selected_actor_context_notification(o);
         if (o->unkD92 != 0) {
             serialize_actor_state_message_candidate(o, 7);
             o->unkD92 = 0;
         }
-        request_bank_zero_sound_event_zero_candidate();
+        request_bank_zero_sound_event_zero();
         break;
     case 3:
         DemoCameraRequest(5, 0);
@@ -218,12 +218,12 @@ void func_006B3000(DrawObjFull *o, u8 *slot) {
             *slot = 0;
         }
         Char_TidyItems(o);
-        mark_selected_actor_context_notification_bit80_candidate(o);
+        mark_selected_actor_context_notification(o);
         if (o->unkD92 != 0) {
             serialize_actor_state_message_candidate(o, 7);
             o->unkD92 = 0;
         }
-        request_bank_zero_sound_event_zero_candidate();
+        request_bank_zero_sound_event_zero();
         break;
     }
 }
@@ -236,7 +236,7 @@ void func_006B42E0(u32 id, s32 b, s32 n, s32 x, s32 y, s32 mode) {
 
     tex = rescache_lookup_current(0x2604);
     if (tex != 0) {
-        tail_alias_texture_palette_residency_list_admission_candidate(1, &tex);
+        admit_texture_palette_residency(1, &tex);
         flSetRenderState(4, tex);
         if (mode == 1) {
             s.color = -1;
@@ -251,12 +251,12 @@ void func_006B42E0(u32 id, s32 b, s32 n, s32 x, s32 y, s32 mode) {
         s.v0 = (id / 5) * 0x30;
         s.u1 = s.u0 + 0x30;
         s.v1 = s.v0 + 0x30;
-        emit_textured_sprite_from_signed_halfword_descriptor_candidate(&s);
+        emit_textured_sprite_from_desc(&s);
     }
 }
 
 /* For an entry in use whose record (the pointer at 0x94) names an icon (its byte 1 is not 0xFF): draws that icon with
-   append_consecutive_item_icon_uploads_and_sprites_candidate, or with func_006B42E0 when the entry's byte 0x4D is
+   append_consecutive_item_icon_uploads, or with func_006B42E0 when the entry's byte 0x4D is
    set. The sixth parameter is passed on unchanged. */
 void func_006B4400(s32 unused, s32 x, s32 y, u8 *e, s32 unused2, s32 mode) {
     u8 *d;
@@ -272,7 +272,7 @@ void func_006B4400(s32 unused, s32 x, s32 y, u8 *e, s32 unused2, s32 mode) {
                 b = d[0];
                 n = d[2];
                 if (e[0x4D] == 0) {
-                    append_consecutive_item_icon_uploads_and_sprites_candidate(id, b, n + 1, x, y, mode);
+                    append_consecutive_item_icon_uploads(id, b, n + 1, x, y, mode);
                 } else {
                     func_006B42E0(id, b, n + 1, x, y, mode);
                 }
@@ -413,9 +413,9 @@ void func_006B60E0(void) {
                 draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(&s, 1, -1);
             }
         }
-        draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(D_006FE9F0, count_cbyte_ui_descriptors_until_negative_first_halfword_candidate(D_006FE9F0), -1);
+        draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(D_006FE9F0, count_cbyte_ui_descriptors(D_006FE9F0), -1);
         q = D_006FEAD0;
-        n = count_cbyte_ui_descriptors_until_negative_first_halfword_candidate(q) - 1;
+        n = count_cbyte_ui_descriptors(q) - 1;
         draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(q, n, -1);
         q += n;
         s = *q;
@@ -428,10 +428,10 @@ void func_006B60E0(void) {
             }
         }
         draw_inventory_action_popup_from_ff_terminated_numeric_action_list_candidate();
-        enqueue_item_icon_map_packets_then_swap_draw_buffers_candidate();
+        enqueue_item_icon_map_packets();
         func_006B54B0(D_0048BF7D[0]);
         func_006B4C70();
-        draw_and_count_down_inventory_transient_message_candidate();
+        draw_and_count_down_inventory_transient();
         func_006B7020();
         if (D_00723F94[0] != 0) {
             func_006B6F00();
@@ -457,7 +457,7 @@ void func_006B69D0(s32 n) {
     base = (u8 *)p;
     if (p != NULL) {
         p++;
-        if (return_disabled_resident_feature_query_zero_candidate(0x5B) == 0) {
+        if (disabled_feature_query_zero(0x5B) == 0) {
             k = 0;
             for (i = 0; i < ((UiTail *)D_0023BFBC)->unk3078; i++) {
                 if (test_byte_bank_flag_unbounded(i) == 1) {

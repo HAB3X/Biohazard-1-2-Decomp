@@ -50,7 +50,7 @@ void func_0057CC60(Thing *t, s16 motion, f32 start, f32 blend);
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 void or_primary_animation_track_flags_82(Thing *t);
 s32 func_005C5680(DrawObjFull *o, u8 what);
-s32 return_disabled_resident_feature_query_zero_candidate(s32 id);
+s32 disabled_feature_query_zero(s32 id);
 void func_00663560(void);
 void choose_scene_slot_program_from_resource_type_and_room_variant_candidate(u8 i);
 void func_005A8A90(void);
@@ -69,7 +69,7 @@ void construct_context_attached_type15_effect_with_random_counter_candidate(Draw
 s32 serialize_actor_state_message_candidate(void *o, s32 kind);
 
 /* Motion event schedule of a group of motions (0x65 to 0x68 and the others it lists): footsteps, sounds and effects at their frames. */
-void dispatch_ce_nine_motion_indexed_surface_and_resource_frame_events_candidate(DrawObjFull *o, f32 speed) {
+void dispatch_ce_nine_motion_indexed_surface(DrawObjFull *o, f32 speed) {
     switch (o->unk212) {
     case 0x65:
         func_0056AB70(0x1A, o, 0, 0, speed);
@@ -115,7 +115,7 @@ void dispatch_ce_nine_motion_indexed_surface_and_resource_frame_events_candidate
 }
 
 /* Footstep schedule of the two motions 0x64A and 0x64B. */
-void scenario1c_motion64a64b_kind0_audio_sequences_candidate(DrawObjFull *o, f32 speed) {
+void scenario1c_motion64a64b_kind0_audio(DrawObjFull *o, f32 speed) {
     switch (o->unk212) {
     case 0:
         break;
@@ -255,7 +255,7 @@ void apply_model_style_override_and_advance_interaction_records_candidate(void) 
             *(s32 *)(records + i * 4 + 0x920) = FIELD(records, s32, 0x894);
         }
     }
-    if (return_disabled_resident_feature_query_zero_candidate(0x64) != 0 && D_00306590.unk1A == 1 && D_00306590.unk1C == 0x19) {
+    if (disabled_feature_query_zero(0x64) != 0 && D_00306590.unk1A == 1 && D_00306590.unk1C == 0x19) {
         func_00663560();
     }
     for (i = 0; i < 0x10; i++) {
@@ -293,7 +293,7 @@ void refresh_heading_selected_route_goal_on_initialize_or_arrival_candidate(Thin
         t->unkC9B = flGetHierarchySI(t->pos, g);
         t->unkC9A = t->unkC9B;
         t->unkC9B = Nav_NeighbourToward((u8 *)((s32)t + 0xC60), t->pos, t->unkC9A, 0, g, t->rot[1]);
-        if (t->unkC9B != 0xFF && FIELD(t, u8, 0xBB4) != 1) {
+        if (t->unkC9B != 0xFF && t->unkB9C != 1) {
             conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x38);
         }
     } else {
@@ -302,7 +302,7 @@ void refresh_heading_selected_route_goal_on_initialize_or_arrival_candidate(Thin
         if (func_00341860(dx * dx + dz * dz) <= 50.0f) {
             t->unkC9A = t->unkC9B;
             t->unkC9B = Nav_NeighbourToward((u8 *)((s32)t + 0xC60), t->pos, t->unkC9A, 0, g, t->rot[1]);
-            if (t->unkC9B != 0xFF && FIELD(t, u8, 0xBB4) != 1) {
+            if (t->unkC9B != 0xFF && t->unkB9C != 1) {
                 conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x38);
             }
         }

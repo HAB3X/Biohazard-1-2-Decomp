@@ -11,6 +11,7 @@ void func_0057CC60(Thing *t, s32 motion, f32 start, f32 blend);
 
 void func_006B1420(Thing *t);
 
+/* Starts motion 0x14, 0x15 or 0 by the actor's action. */
 void func_006B1420(Thing *t) {
     f32 z = 0.0f;
 

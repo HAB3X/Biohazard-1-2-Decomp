@@ -13,6 +13,7 @@ extern DrawObjFull D_00476DD0[];
 extern u8 D_0048C019[];
 void func_00714160(u8 *o);
 
+/* Switches the player's record to state 2 when its check passes, then runs the handler for its state. */
 void func_00714160(u8 *o) {
     DrawObjFull *p = &D_00476DD0[o[0x100]];
 

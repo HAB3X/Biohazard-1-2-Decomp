@@ -186,10 +186,12 @@ u32 Heap_Compact(Heap *heap) {
     return heap->cur;
 }
 
+/* Returns the heap's block record array. */
 static inline HeapBlock *Heap_Blocks(Heap *heap) {
     return heap->blocks;
 }
 
+/* Returns the block that follows the given one. */
 static inline HeapBlock *Heap_NextOf(HeapBlock *blocks, HeapBlock *block) {
     return blocks + block->next;
 }
@@ -298,8 +300,10 @@ s32 LinearHeap_Init(LinearHeap *heap, void *start, u32 size, s32 align) {
 }
 
 /*
- * Formats a message into gDebugMsg (vsprintf). Returns 1. Seen: the
- * lobby's image loaders' error messages.
+ * Formats a message into gDebugMsg (vsprintf) and prints nothing. Returns 1.
+ * Seen: the lobby's image loaders' error messages. Debug_Sprintf is the MH2
+ * decomp's name; the game's symbol list calls it plReport, Monster Hunter's name
+ * for the same code.
  */
 // src: MH2 0x001832E0
 // src: MH1 0x00193EF0

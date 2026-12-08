@@ -17,6 +17,7 @@ typedef struct {
 void func_006A4820(Thing *t);
 void func_006A4D80(Thing *t);
 
+/* Walks the NPC to a fixed goal and, once it is within 20 units, moves the room script on. */
 void func_006A4820(Thing *t) {
     GoalView *g = (GoalView *)t;
     Vec3 v;
@@ -43,6 +44,7 @@ void func_006A4820(Thing *t) {
     advance_room_route_script_phase_and_clear_local_subphase_state_candidate(t);
 }
 
+/* Walks the NPC to a fixed goal and, once it is within 20 units, moves the room script on. */
 void func_006A4D80(Thing *t) {
     GoalView *g = (GoalView *)t;
     Vec3 v;

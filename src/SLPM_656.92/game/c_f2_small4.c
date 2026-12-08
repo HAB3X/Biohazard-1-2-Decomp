@@ -18,6 +18,7 @@ void func_005B80E0(Thing *t);
 void func_006F4D40(Thing *t);
 void func_006F5500(Thing *t);
 
+/* Runs the handler for the actor's current step (six steps). */
 void func_005B7920(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -41,6 +42,7 @@ void func_005B7920(Thing *t) {
     }
 }
 
+/* Runs the handler for the actor's current step (six steps). */
 void func_005B80E0(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -64,6 +66,7 @@ void func_005B80E0(Thing *t) {
     }
 }
 
+/* Runs the handler for the actor's current step (six steps). */
 void func_006F4D40(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -87,6 +90,7 @@ void func_006F4D40(Thing *t) {
     }
 }
 
+/* Runs the handler for the actor's current step (six steps). */
 void func_006F5500(Thing *t) {
     switch (t->act[2]) {
     case 0:

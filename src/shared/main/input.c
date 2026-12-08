@@ -24,8 +24,9 @@ extern PadCfg D_00223780[]; /* default analog setting */
 extern PadCfg D_0023BAB0[1];
 void flPADWorkClear(void);
 void flPADConfigSet(PadCfg *cfg, s32 i);
-s32 test_raw_port_status_and_nonreserved_device_id_candidate(s32 n);
+s32 test_port_status_and_device_id(s32 n);
 
+/* Starts the controller libraries; returns 0 when either fails. */
 // src: MH1 0x00195700
 s32 PADDeviceInit(void) {
     if (sceDbcInit() != 1) {
@@ -34,6 +35,7 @@ s32 PADDeviceInit(void) {
     return scePad2Init(0) == 1;
 }
 
+/* Clears the pad work areas. */
 void ps2PADWorkClear(void) {
     flpad_ram_clear(D_00292D80, sizeof(D_00292D80));
     flpad_ram_clear(D_00292D40, sizeof(D_00292D40));
@@ -41,6 +43,7 @@ void ps2PADWorkClear(void) {
     flpad_ram_clear(&D_00292D00, sizeof(D_00292D00));
 }
 
+/* Opens a pad socket on the given port and slot. */
 // src: MH1 0x00195750
 void PADPortOpen(s32 port, s32 slot, PadPort *pp) {
     scePad2SocketParam param;
@@ -61,6 +64,7 @@ void PADPortOpen(s32 port, s32 slot, PadPort *pp) {
 }
 
 #ifdef NON_MATCHING /* the original copies the neutral state through a stack temporary */
+/* Starts the pad system and sets every pad's data to the neutral state; returns 0 on failure. */
 s32 tarPADInit(void) {
     PadData neutral;
     u64 tmp;
@@ -105,6 +109,7 @@ s32 tarPADInit(void) {
 }
 #endif
 
+/* Stores three pad configuration values for pad i. */
 void flPADConfigSetACRtoXX(s32 i, s16 a, s16 b, s16 c) {
     D_0023BAE8[i].x = a;
     D_0023BAE8[i].y = b;
@@ -122,18 +127,19 @@ s32 flPADInitialize(void) {
     return ok;
 }
 
+/* Clears the pad configuration area. */
 void flPADWorkClear(void) {
     flpad_ram_clear(D_002922C0, sizeof(D_002922C0));
 }
 
+/* Stores the configuration of pad i and applies its three values. */
 void flPADConfigSet(PadCfg *cfg, s32 i) {
     D_0023BAB0[i] = *cfg;
     flPADConfigSetACRtoXX(i, D_0023BAB0[i].a, D_0023BAB0[i].b, D_0023BAB0[i].c);
 }
 
 /* Pad n is connected (type 0x8000: none). */
-/* likely: flPADValid (medium; automodellista near match; reports whether pad n is connected) */
-s32 test_raw_port_status_and_nonreserved_device_id_candidate(s32 n) {
+s32 test_port_status_and_device_id(s32 n) {
     if (D_0023BAB8[n].status == 0) {
         return 0;
     }

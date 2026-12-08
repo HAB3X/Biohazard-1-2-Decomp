@@ -30,6 +30,7 @@ extern f32 D_006F4DC4[][3];
 
 void tick_actor_primary_five_secondary_one_timed_motion8_then_resume_actions_candidate(Thing *t);
 
+/* Shows the actor, starts motion 7 and counts down a wait, then clears its record and chooses its next action. */
 void tick_actor_primary_five_secondary_one_timed_motion8_then_resume_actions_candidate(Thing *t) {
     s16 n;
 
@@ -51,7 +52,7 @@ void tick_actor_primary_five_secondary_one_timed_motion8_then_resume_actions_can
             conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x32);
             choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(t);
         }
-        tick_actor_animation_tracks_candidate(t, D_006F4DC4[FIELD(t, u8, 0xBB9)][0]);
+        tick_actor_animation_tracks_candidate(t, D_006F4DC4[t->unkBA1][0]);
         break;
     }
 }

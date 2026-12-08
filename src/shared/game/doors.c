@@ -211,7 +211,7 @@ void RoomObj_LoadPlacements(void) {
         if ((size = file_size_query(name)) == 0) {
             return;
         }
-        if (read_requested_disc_file_bytes_using_uppercase_prefixed_path(name, buf, size) == 0) {
+        if (read_disc_file_bytes_uppercase_path(name, buf, size) == 0) {
             return;
         }
     } else {
@@ -244,7 +244,7 @@ void RoomObj_LoadTypes(u16 room) {
         if ((size = file_size_query(name)) == 0) {
             return;
         }
-        if (read_requested_disc_file_bytes_using_uppercase_prefixed_path(name, p, size) == 0) {
+        if (read_disc_file_bytes_uppercase_path(name, p, size) == 0) {
             return;
         }
     } else {
@@ -352,8 +352,8 @@ void RoomObj_SetUpRoom(void) {
     }
 }
 
-/* (roomsets.c's resolve_room_grid_object_rotated_footprint_descriptor_candidate is static there; this copy serves the drafts here) */
-static s8 *resolve_room_grid_object_rotated_footprint_descriptor_candidate(RoomObj *o) {
+/* (roomsets.c's resolve_room_grid_object_rotated is static there; this copy serves the drafts here) */
+static s8 *resolve_room_grid_object_rotated(RoomObj *o) {
     return (s8 *)&D_006EF480[D_00716000[(u16)o->type].model] + ((u16)o->unk14 & 3) * 4;
 }
 
@@ -391,7 +391,7 @@ void RoomObj_BuildBlockedGrid(void) {
                 x1 = x0 + o->unk1F[0];
                 y1 = y + o->unk1F[2];
             } else {
-                r = resolve_room_grid_object_rotated_footprint_descriptor_candidate(o);
+                r = resolve_room_grid_object_rotated(o);
                 x0 = o->unk18 + r[0];
                 x1 = o->unk18 + r[2];
                 y = o->unk19 + r[1];

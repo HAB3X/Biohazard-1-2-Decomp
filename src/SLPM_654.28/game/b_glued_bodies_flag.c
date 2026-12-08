@@ -10,8 +10,9 @@ void dispatch_contact_effect_for_stored_reference_and_clear_target_class_word_ca
 extern s16 D_0023B0B0[4];
 
 void set_actor_6ce_descriptor_after_track_count_scan_candidate(Thing *t, s32 motion, s32 a, s32 b, f32 start);
-void reset_actor_6ce_route_shape_and_variant_color_defaults_candidate(Thing *t);
+void reset_actor_6ce_route_shape(Thing *t);
 
+/* Starts a motion chosen by the actor's state and ticks it, then resets its route shape when it ends. */
 void func_0069B720(Thing *t) {
     s32 motion;
 
@@ -20,7 +21,7 @@ void func_0069B720(Thing *t) {
         dispatch_contact_effect_for_stored_reference_and_clear_target_class_word_candidate(t, t->kind);
     case 0xFF:
         if (t->act[2] == 0xFF) {
-            FIELD(t, s8, 0xC36) = 0x3E;
+            t->unkC36 = 0x3E;
         }
         t->act[2] = 1;
         FIELD(t, s16, 0x9A) = D_0023B0B0[FIELD(t, u8, 0xB1F)];
@@ -37,7 +38,7 @@ void func_0069B720(Thing *t) {
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(t, 1.0f) != 0) {
-            reset_actor_6ce_route_shape_and_variant_color_defaults_candidate(t);
+            reset_actor_6ce_route_shape(t);
         }
         break;
     }

@@ -9,11 +9,11 @@ extern u32 D_0048AD90[];
 extern ActorF2 *D_24AFAC;
 extern void (*D_0073E780[])(ActorF2 *);
 void apply_three_signed_angles_to_selected_model_node_matrix40(ActorF2 *t, u8 node, s16 *ang);
-void request_bank_one_sound_with_optional_position_and_zero_owner_candidate(void *p, s32 a);
+void request_bank1_sound_no_owner(void *p, s32 a);
 void request_mode0_spk_text_with_explicit_lifetime_priority_and_zero_delay(u16 msg, s32 a, s32 b);
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 void conditionally_encode_actor_action_and_flush_changed_record_candidate(ActorF2 *t, s32 a);
-s32 get_first_room_owner_with_local_room_fallback_candidate(u16 room);
+s32 get_first_room_owner(u16 room);
 
 /* Applies the actor's two stored angle triples (at 0xD2C and 0xD3E) to the model nodes they name, or clears both when byte 0xD51 is zero. */
 void func_00702B90(ActorF2 *a) {
@@ -50,7 +50,7 @@ void func_00709220(ActorF2 *a) {
 /* When bit 0x8000 of the word at 0x490034 is set, requests sound 0x29 and the text 0x21 once (flag 0x800 of the word at 0x48FE7C), then runs func_005436F0. */
 void func_00713A40(void *task) {
     if (*(s32 *)0x490034 & 0x8000) {
-        request_bank_one_sound_with_optional_position_and_zero_owner_candidate(0, 0x29);
+        request_bank1_sound_no_owner(0, 0x29);
         if (!(*(s32 *)0x48FE7C & 0x800)) {
             *(s32 *)0x48FE7C |= 0x800;
             request_mode0_spk_text_with_explicit_lifetime_priority_and_zero_delay(0x21, 0x3C, 1);
@@ -90,7 +90,7 @@ void func_006B50A0(ActorF2 *a) {
     u8 me = *(u8 *)0x4912BD;
     u8 id;
 
-    if (me == get_first_room_owner_with_local_room_fallback_candidate(a->unk1E2)) {
+    if (me == get_first_room_owner(a->unk1E2)) {
         id = a->unkBCC;
         if (id != 0) {
             u32 word = D_0048AD90[id >> 5];

@@ -40,9 +40,9 @@ typedef struct {
     u8 unk3A[2];
 } SeSlot;
 extern SeSlot D_3938F0[];
-void service_room_sound_spatial_gain_pan_targets_with_four_call_ramps_candidate();
+void service_room_sound_spatial();
 extern s8 D_00239F91;
-s32 copy_sound_source_position_by_runtime_object_class_candidate(s32 id, f32 *pos);
+s32 copy_sound_source_position(s32 id, f32 *pos);
 extern u8 D_002170A0[];
 typedef struct {
     s16 kind;
@@ -51,14 +51,14 @@ typedef struct {
 extern RoomSound D_557C00[];
 extern u8 D_48C001[];
 void flSndAllStop(void);
-void stop_three_stream_channels_in_status_three_candidate(void);
-void request_bank_twelve_sound_by_event_candidate(s32 id);
-void start_ADXT_archive_member_and_unpause_engine_channel_candidate(s32 a, s32 b, s32 c);
-void load_voice_archive_slot_and_publish_loaded_identifier_byte_candidate(s32 a, s32 b);
+void stop_three_stream_channels(void);
+void request_bank_twelve_sound_by_event(s32 id);
+void start_ADXT_archive_member(s32 a, s32 b, s32 c);
+void load_voice_archive_slot(s32 a, s32 b);
 
 s8 func_584790(s32 item);
 f32 func_634380(PlayerView *p, f32 *pos);
-void request_bank_one_sound_with_optional_position_and_zero_owner_candidate(f32 *pos, s32 id);
+void request_bank1_sound_no_owner(f32 *pos, s32 id);
 
 s32 printf(const char *fmt, ...);
 s32 sprintf(char *dst, const char *fmt, ...);
@@ -123,7 +123,7 @@ typedef struct {
     u32 tblSize;        /* 0x24 */
 } SndHead;
 
-s32 decode_sound_bank_control_rows_and_enqueue_three_payload_transfers_candidate(u8 *snd, u32 slot);
+s32 queue_sound_bank_transfers(u8 *snd, u32 slot);
 s32 SdrChkSendReq(s32 nowait);
 s32 SdrGetState(u32 cmd, s32 arg);
 void ADXM_Lock(void);   /* CRI: hold the disc for us */
@@ -143,11 +143,11 @@ extern u8 D_00295C34[];     /* banks that are always there (no loading) */
 u16 func_001ADEF0(s32 which);   /* random numbers */
 s32 SdrSeReq(u32 key, s8 vol, s8 pan, s16 pitch, s8 flag);
 s32 SdrSeCancel(u32 key);
-s32 request_linked_sound_descriptor_events_candidate(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2, s32 flag);
+s32 request_linked_sound_descriptor_events(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2, s32 flag);
 s32 SdrSeChg(u32 key, s8 vol, s8 pan, s16 pitch);
-s32 change_linked_sound_descriptor_events_candidate(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2);
+s32 change_linked_sound_descriptor_events(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2);
 extern s32 *D_00217080[];
-s32 func_001B7B50(f32 *pos, s32 *tbl, s32 *vol, s32 *pan);
+s32 compute_placed_sound_volume_pan(f32 *pos, s32 *tbl, s32 *vol, s32 *pan);
 extern u16 D_003065AA[]; /* the scenario */
 extern s16 D_006FC730[]; /* (GAME.BIN) per scenario: the sound for each of bank 2's */
 extern s16 D_006FC8D0[];
@@ -156,7 +156,7 @@ extern s16 D_006FCC10[];
 extern s16 D_006FCDB0[];
 extern s16 D_0023BB40; /* the last such sound */
 u16 func_001ADEF0(s32 n);
-void request_class_one_actor_sound_in_bank_thirteen_candidate(DrawObjFull *o, s32 n);
+void request_class1_actor_sound_bank13(DrawObjFull *o, s32 n);
 extern s8 D_006FCF50[][2]; /* (GAME.BIN) per NPC model: [1] its footstep sound's offset */
 extern s8 D_006FD080[][3]; /* (GAME.BIN) per character and costume */
 u16 func_5445D0(f32 *pos);
@@ -176,11 +176,11 @@ typedef struct {
 
 extern SeMerge hdpack;
 extern char D_00231AE8[]; /* "SND DATA OVER!" */
-s32 merge_indexed_sound_bank_metadata_sections_and_rebase_cross_bank_references(s32 n, u8 **seqs, u8 *out);
+s32 merge_sound_bank_metadata(s32 n, u8 **seqs, u8 *out);
 void cScriptBase_sm_printf(const char *fmt, ...);
-void MWSFD_GetCcirFx(void);
-void MWSFD_CnvFrmUpHalfARGB8888(void);
-s32 combine_staged_sound_payloads_and_enqueue_bank_transfers_candidate(u8 *data, u8 *work, u32 slot);
+void adxm_lock_counted(void);
+void adxm_unlock_counted(void);
+s32 combine_sound_payloads(u8 *data, u8 *work, u32 slot);
 void flSndJointSet(u8 *snd);
 extern char D_00238628[]; /* "s01_npc00" */
 void SdrAllStop(void);
@@ -210,11 +210,11 @@ extern u8 *D_003089EC;
 extern SePiece D_003089F0[16];
 void Mem_Fill(void *p, s32 c, u32 n);
 s8 func_00584790(u8 item); /* GAME.BIN */
-void request_resource_qualified_actor_sound_or_class_one_event_remap_candidate(DrawObjFull *o, s32 se);
+void request_actor_sound_or_class1_remap(DrawObjFull *o, s32 se);
 
 /* Looks a file name up in a partition's name table (stored XORed with 0xFF). Leading ROM\, RDT\ or
    EDIT\ is dropped and \ / . - become _. */
-s32 find_normalized_archive_name_in_complemented_string_pointer_table_candidate(char **table, s32 n, const char *name) {
+s32 find_archive_name_in_table(char **table, s32 n, const char *name) {
     s32 found;
     char *q;
     char up[0x100];
@@ -286,16 +286,19 @@ s32 find_normalized_archive_name_in_complemented_string_pointer_table_candidate(
     return -1;
 }
 
-s32 lookup_sound_archive_name_in_422_entry_complemented_table_candidate(const char *name) {
+/* Returns the index of a sound archive member in the game's name table, or a negative number when it is not
+   listed. */
+s32 lookup_sound_archive_name(const char *name) {
 #ifdef VERSION_F2
-    return find_normalized_archive_name_in_complemented_string_pointer_table_candidate(D_00219E10, 0x73D, name);
+    return find_archive_name_in_table(D_00219E10, 0x73D, name);
 #else
-    return find_normalized_archive_name_in_complemented_string_pointer_table_candidate(D_00215CF0, 420, name);
+    return find_archive_name_in_table(D_00215CF0, 420, name);
 #endif
 }
 
-s32 lookup_sound_archive_name_alias_same_422_entry_table_candidate(const char *name) {
-    return find_normalized_archive_name_in_complemented_string_pointer_table_candidate(D_00215CF0, 420, name);
+/* Looks a sound archive member name up in partition 3's table of 420 names. */
+s32 lookup_sound_archive_alias(const char *name) {
+    return find_archive_name_in_table(D_00215CF0, 420, name);
 }
 
 /* Queues loading sound bank name into slot (-1 if it can't now). */
@@ -331,7 +334,7 @@ s32 reqqueue_enqueue_16(char *name, s32 slot) {
 }
 
 /* Take the next request */
-s32 pop_named_sound_bank_queue_slot_and_wrap_eight_slot_head_candidate(SeBankLoader *q) {
+s32 pop_sound_bank_queue_slot(SeBankLoader *q) {
     s32 h = -1;
 
     if (q->count == 0) {
@@ -354,10 +357,9 @@ void cmdring_push_byte(slot) u8 slot;
 
 #ifdef NON_MATCHING   /* rewritten from the asm: register choices (slot, n) and the loop bound's hoisted -0x10 */
 /* Send a loaded .snd file to the driver as bank `slot`; keeps its sound table for the game. */
-/* likely: flSndPackLoadSub (medium; MH1 flSnd: sends one loaded bank to the driver) */
 #pragma push
 #pragma opt_propagation off
-s32 decode_sound_bank_control_rows_and_enqueue_three_payload_transfers_candidate(u8 *snd, u32 slot) {
+s32 queue_sound_bank_transfers(u8 *snd, u32 slot) {
     u32 n;
     s32 i;
     SndHead *h;
@@ -403,7 +405,7 @@ s32 decode_sound_bank_control_rows_and_enqueue_three_payload_transfers_candidate
 #endif
 
 /* Once a frame: work on the bank queue. */
-void service_named_sound_bank_load_install_and_backend_ack_phases_candidate(void) {
+void service_sound_bank_load_phases(void) {
     SeBankLoader *q = &D_00295B40;
     char path[0x100];
     s32 slot;
@@ -413,7 +415,7 @@ void service_named_sound_bank_load_install_and_backend_ack_phases_candidate(void
     case 0:
         break;
     case 1:
-        q->cur = pop_named_sound_bank_queue_slot_and_wrap_eight_slot_head_candidate(q);
+        q->cur = pop_sound_bank_queue_slot(q);
         if (q->cur < 0) {
             return;
         }
@@ -423,7 +425,7 @@ void service_named_sound_bank_load_install_and_backend_ack_phases_candidate(void
         }
         cmdring_push_byte(slot);
         sprintf(path, D_00231AF8, q->name[q->cur]);
-        fid = lookup_sound_archive_name_alias_same_422_entry_table_candidate(path);
+        fid = lookup_sound_archive_alias(path);
         if (fid < 0) {
             return;
         }
@@ -443,7 +445,7 @@ void service_named_sound_bank_load_install_and_backend_ack_phases_candidate(void
         ADXF_Close(q->adxf);
         q->adxf = NULL;
         slot = q->slot[q->cur];
-        q->result[q->cur] = decode_sound_bank_control_rows_and_enqueue_three_payload_transfers_candidate(q->buffer, slot);
+        q->result[q->cur] = queue_sound_bank_transfers(q->buffer, slot);
         if (q->result[q->cur] < 0) {
             q->state = 1;
             q->slotState[slot] = 0;
@@ -470,7 +472,9 @@ void service_named_sound_bank_load_install_and_backend_ack_phases_candidate(void
     }
 }
 
-void MWSFD_GetCcirFx(void) {
+/* Takes the ADXM lock on the first call and counts each nested call. The mc code compiled from the Street Fighter III
+   decomp calls it as ADXM_Lock. */
+void adxm_lock_counted(void) {
     if (D_0023BAF4 != 0) {
         if (D_0023BB08 == 0) {
             ADXM_Lock();
@@ -481,7 +485,9 @@ void MWSFD_GetCcirFx(void) {
     }
 }
 
-void MWSFD_CnvFrmUpHalfARGB8888(void) {
+/* Counts one nested lock down and releases the ADXM lock on the last one. The Street Fighter III decomp's mc code calls it
+   as ADXM_Unlock. */
+void adxm_unlock_counted(void) {
     if (D_0023BAF4 != 0) {
         if (D_0023BB08 == 1) {
             ADXM_Unlock();
@@ -501,17 +507,17 @@ s32 rpc_call_sync_2arg(u8 *snd, u32 slot) {
     s32 r;
 
     SdrGetState(0x8000000C, 1);
-    if ((r = decode_sound_bank_control_rows_and_enqueue_three_payload_transfers_candidate(snd, slot)) < 0) {
+    if ((r = queue_sound_bank_transfers(snd, slot)) < 0) {
         return r;
     }
-    MWSFD_GetCcirFx();
+    adxm_lock_counted();
     while (SdrChkSendReq(1) > 0) {
         sceGsSyncV(0);
     }
     while (SdrGetState(0x8000000C, 1) > 0) {
         sceGsSyncV(0);
     }
-    MWSFD_CnvFrmUpHalfARGB8888();
+    adxm_unlock_counted();
     return r;
 }
 
@@ -521,7 +527,8 @@ extern char D_002479E0[], D_002479F8[];     /* the bank's directory and extensio
 char *strcat(char *dst, const char *src);
 s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 mode, s32 size);
 
-void read_named_snd_file_wait_for_cri_completion_and_install_sound_bank_candidate(const char *name, u32 slot) {
+/* Reads a bank's .snd file into the load buffer and installs it in the given sound slot. */
+void read_snd_file_and_install_bank(const char *name, u32 slot) {
     char path[0x80];
     u8 *buf;
 
@@ -534,7 +541,8 @@ void read_named_snd_file_wait_for_cri_completion_and_install_sound_bank_candidat
     }
 }
 #else
-void read_named_snd_file_wait_for_cri_completion_and_install_sound_bank_candidate(const char *name, u32 slot) {
+/* Reads a bank's .snd file into the load buffer and installs it in the given sound slot. */
+void read_snd_file_and_install_bank(const char *name, u32 slot) {
     char path[0x80];
     s32 fid;
     u8 *buf;
@@ -542,7 +550,7 @@ void read_named_snd_file_wait_for_cri_completion_and_install_sound_bank_candidat
 
     strcpy(path, name);
     strcat(path, D_00238648);
-    fid = lookup_sound_archive_name_alias_same_422_entry_table_candidate(path);
+    fid = lookup_sound_archive_alias(path);
     if (fid < 0) {
         return;
     }
@@ -559,17 +567,19 @@ void read_named_snd_file_wait_for_cri_completion_and_install_sound_bank_candidat
 }
 #endif
 
-void Execute__8CItemCtlFv(void) {
-    read_named_snd_file_wait_for_cri_completion_and_install_sound_bank_candidate(D_002385E8, 0);
+/* Installs the common sound bank, in slot 0. */
+void load_common_sound_bank(void) {
+    read_snd_file_and_install_bank(D_002385E8, 0);
 }
 
+/* Sets the reverb mode, depth, delay and feedback of one sound core. */
 // src: MH1 0x00216030
 s32 flSndSetRev(u32 core, u32 mode, s32 depth, s32 delay, s32 feedback) {
     return SdrSetRev(core, mode, depth, delay, feedback);
 }
 
 /* The sound bank and reverb of a front-end screen. */
-void func_001D6D10(s32 screen) {
+void load_front_end_sound_bank(s32 screen) {
     char name[0x80];
     s32 depth;
 
@@ -591,20 +601,20 @@ void func_001D6D10(s32 screen) {
         depth = 0x2500;
         break;
     }
-    read_named_snd_file_wait_for_cri_completion_and_install_sound_bank_candidate(name, 0xC);
+    read_snd_file_and_install_bank(name, 0xC);
     flSndSetRev(1, 4, depth, 0, 0);
 }
 
+/* Loads front-end sound bank 0. */
 void func_001D6CD0(void) {
-    func_001D6D10(0);
+    load_front_end_sound_bank(0);
 }
 
 /* Plays sound `id` of sound effect bank `bank`, then the sounds chained after it. vol (scaled from
    the table's, -1: as is) and pan (-1: the table's) apply to all of them; pitch and volume get the
    table's random spread. */
-#ifdef NON_MATCHING /* rewritten from the asm: only s-register choices differ (key/sign, tbl/pitch), as change_linked_sound_descriptor_events_candidate */
-/* likely: flSndRequest (medium; MH1 flSnd order and job: plays a sound and those chained to it) */
-s32 request_linked_sound_descriptor_events_candidate(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2, s32 flag) {
+#ifdef NON_MATCHING /* rewritten from the asm: only s-register choices differ (key/sign, tbl/pitch), as change_linked_sound_descriptor_events */
+s32 request_linked_sound_descriptor_events(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2, s32 flag) {
     SeInfo *tbl = D_00295C50[bank];
     SeInfo *e = &tbl[id];
     u32 key;
@@ -678,8 +688,7 @@ start:
 /* Changes sound `id` of bank `bank` (and those chained after it) as it plays: volume (scaled from
    the table's) and pan (-1: the table's), with the table's random spread. */
 #ifdef NON_MATCHING /* rewritten from the asm: only s-register choices differ (key/sign, tbl/pitch) */
-/* likely: flSndChange (medium; MH1 order after flSndRequest; changes a playing sound) */
-s32 change_linked_sound_descriptor_events_candidate(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2) {
+s32 change_linked_sound_descriptor_events(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2) {
     SeInfo *tbl = D_00295C50[bank];
     SeInfo *e = &tbl[id];
     u32 key;
@@ -747,34 +756,35 @@ start:
 #endif
 
 /* Play a sound effect (the table's volume and pan). */
-s32 request_sound_with_default_gain_pan_and_pitch_candidate(s32 bank, s32 id, s32 unused) {
-    return request_linked_sound_descriptor_events_candidate(bank, id, unused, -1, -1, -1, 0);
+s32 request_sound_default_params(s32 bank, s32 id, s32 unused) {
+    return request_linked_sound_descriptor_events(bank, id, unused, -1, -1, -1, 0);
 }
 
 /* Play a sound effect at pos (volume and pan from the listener, table k), once or (once 0)
    with flag. */
-void attenuate_spatial_sound_then_request_or_change_candidate(s32 bank, s32 id, s32 unused, f32 *pos, s32 k, s32 once, s32 flag) {
+void attenuate_spatial_sound_and_request(s32 bank, s32 id, s32 unused, f32 *pos, s32 k, s32 once, s32 flag) {
     s32 pan;
     s32 vol;
 
     if (k == 1) {
         k = 1;
     }
-    if (func_001B7B50(pos, D_00217080[k], &vol, &pan)) {
+    if (compute_placed_sound_volume_pan(pos, D_00217080[k], &vol, &pan)) {
         if (once == 0) {
-            request_linked_sound_descriptor_events_candidate(bank, id, unused, vol, pan, -1, flag);
+            request_linked_sound_descriptor_events(bank, id, unused, vol, pan, -1, flag);
         } else {
-            change_linked_sound_descriptor_events_candidate(bank, id, unused, vol, pan, 0x2000);
+            change_linked_sound_descriptor_events(bank, id, unused, vol, pan, 0x2000);
         }
     }
 }
 
-void request_bank_twelve_actor_owned_spatial_sound_candidate(DrawObjFull *o, s32 id) {
-    attenuate_spatial_sound_then_request_or_change_candidate(12, id, o->kind, o->unk38, 1, 0, 0);
+/* Plays a sound from bank 12 at an actor's position. */
+void request_bank12_actor_sound(DrawObjFull *o, s32 id) {
+    attenuate_spatial_sound_and_request(12, id, o->kind, o->unk38, 1, 0, 0);
 }
 
 /* Plays at o one of two sounds of bank 12, picked at random from the pair of o's character (unkB98). */
-void request_category_selected_random_bank_twelve_actor_sound_candidate(DrawObjFull *o) {
+void request_bank12_random_actor_sound(DrawObjFull *o) {
     Pos3 pos;
     u16 r = func_001ADEF0(1) & 1;
     u16 id;
@@ -796,12 +806,12 @@ void request_category_selected_random_bank_twelve_actor_sound_candidate(DrawObjF
         break;
     }
     pos = *(Pos3 *)o->unk38;
-    attenuate_spatial_sound_then_request_or_change_candidate(12, id, o->kind, &pos.x, 1, 0, 0);
+    attenuate_spatial_sound_and_request(12, id, o->kind, &pos.x, 1, 0, 0);
 }
 
 /* Plays a nearby player's sound se (0: the one their held item asks for) when it isn't ours and is within
    2000 of us. */
-void request_distance_and_room_gated_bank_one_actor_sound_candidate(DrawObjFull *o, s32 se) {
+void request_gated_bank1_actor_sound(DrawObjFull *o, s32 se) {
     s32 pan;
     s32 vol;
     s32 i;
@@ -823,8 +833,8 @@ void request_distance_and_room_gated_bank_one_actor_sound_candidate(DrawObjFull 
     i = D_48BF7D[0];
     if (o->unk1E2 != D_476DD0[i].id) {
         if (!(2000.0f < func_634380(&D_476DD0[i], o->unk38))) {
-            if (func_001B7B50(o->unk38, D_00217080[6], &vol, &pan)) {
-                request_linked_sound_descriptor_events_candidate(1, se + 4, 0, vol, pan, -1, 0);
+            if (compute_placed_sound_volume_pan(o->unk38, D_00217080[6], &vol, &pan)) {
+                request_linked_sound_descriptor_events(1, se + 4, 0, vol, pan, -1, 0);
             }
         }
     }
@@ -832,7 +842,7 @@ void request_distance_and_room_gated_bank_one_actor_sound_candidate(DrawObjFull 
 
 /* Takes a free one of the four sound slots for bank 2's sound id at pos; a non-zero low byte of a sets unk3
    to 3. */
-void reserve_first_free_room_sound_record_with_position_and_attenuation_candidate(s32 id, s32 a, s16 b, f32 *pos) {
+void reserve_room_sound_record(s32 id, s32 a, s16 b, f32 *pos) {
     SeSlot *s;
     s32 i;
 
@@ -846,8 +856,8 @@ void reserve_first_free_room_sound_record_with_position_and_attenuation_candidat
             } else {
                 s->unk3 = 0;
             }
-            s->sound = remap_sound_event_through_scenario_selected_halfword_table_candidate(id);
-            s->fn = service_room_sound_spatial_gain_pan_targets_with_four_call_ramps_candidate;
+            s->sound = remap_sound_event_by_scenario(id);
+            s->fn = service_room_sound_spatial;
             s->pos = *(Pos3 *)pos;
             s->unk38 = b;
             s->unk24 = 0;
@@ -856,30 +866,30 @@ void reserve_first_free_room_sound_record_with_position_and_attenuation_candidat
     }
 }
 
-/* A slot's bank 2 sound: starts it at the position copy_sound_source_position_by_runtime_object_class_candidate gives for unk24, then keeps its volume and pan
+/* A slot's bank 2 sound: starts it at the position copy_sound_source_position gives for unk24, then keeps its volume and pan
    up to date every fifth frame. */
 void func_001B86D0(SeSlot *s) {
     s32 vol;
     s32 pan;
     f32 pos[3];
     s32 k = D_00239F91;
-    s32 found = copy_sound_source_position_by_runtime_object_class_candidate(s->unk24, pos);
+    s32 found = copy_sound_source_position(s->unk24, pos);
 
     switch (s->state) {
     case 0:
         s->state++;
         if (found) {
-            attenuate_spatial_sound_then_request_or_change_candidate(2, s->sound, 0, pos, 1, 0, 0);
+            attenuate_spatial_sound_and_request(2, s->sound, 0, pos, 1, 0, 0);
         } else {
-            attenuate_spatial_sound_then_request_or_change_candidate(2, s->sound, 0, NULL, 1, 0, 0);
+            attenuate_spatial_sound_and_request(2, s->sound, 0, NULL, 1, 0, 0);
             s->state = 2;
         }
         s->timer = 4;
     case 1:
         if (--s->timer < 0) {
             s->timer = 4;
-            if (func_001B7B50(pos, D_00217080[k], &vol, &pan)) {
-                change_linked_sound_descriptor_events_candidate(2, s->sound, 0, vol, pan, 0x2000);
+            if (compute_placed_sound_volume_pan(pos, D_00217080[k], &vol, &pan)) {
+                change_linked_sound_descriptor_events(2, s->sound, 0, vol, pan, 0x2000);
             }
         }
         break;
@@ -888,76 +898,87 @@ void func_001B86D0(SeSlot *s) {
     }
 }
 
-void request_identity_bank_eight_sound_at_explicit_position_candidate(s32 bank, f32 *pos, s32 id) {
-    attenuate_spatial_sound_then_request_or_change_candidate(bank + 8, id, bank, pos, 1, 0, 0);
+/* Plays a sound from bank 8 plus the given bank number at a position. */
+void request_bank8_sound_at_pos(s32 bank, f32 *pos, s32 id) {
+    attenuate_spatial_sound_and_request(bank + 8, id, bank, pos, 1, 0, 0);
 }
 
-void request_class_one_actor_sound_with_extra_selector_candidate(DrawObjFull *o, s32 id, s32 flag) {
+/* Plays a bank 13 sound at a type-1 actor's position; other actors make no sound. */
+void request_class1_actor_sound(DrawObjFull *o, s32 id, s32 flag) {
     if (o->type == 1) {
-        attenuate_spatial_sound_then_request_or_change_candidate(13, id, 9 - o->kind, o->unk38, 1, 0, flag);
+        attenuate_spatial_sound_and_request(13, id, 9 - o->kind, o->unk38, 1, 0, flag);
     }
 }
 
 /* Sound id of bank 2, at pos when there is one. */
-void request_unremapped_bank_two_sound_with_optional_position_and_tag_candidate(f32 *pos, s32 id, s32 flag) {
+void request_bank2_sound_unremapped(f32 *pos, s32 id, s32 flag) {
     if (pos == NULL) {
-        request_sound_with_default_gain_pan_and_pitch_candidate(2, id, 0);
+        request_sound_default_params(2, id, 0);
     } else {
-        attenuate_spatial_sound_then_request_or_change_candidate(2, id, 0, pos, 1, 0, flag);
+        attenuate_spatial_sound_and_request(2, id, 0, pos, 1, 0, flag);
     }
 }
 
-void request_bank_one_sound_with_optional_position_candidate(f32 *pos, s32 id) {
+/* Plays a bank 1 sound at a position, or at default settings when no position is given. */
+void request_bank1_sound_at_pos(f32 *pos, s32 id) {
     if (pos == NULL) {
-        request_sound_with_default_gain_pan_and_pitch_candidate(1, id, 0);
+        request_sound_default_params(1, id, 0);
     } else {
-        attenuate_spatial_sound_then_request_or_change_candidate(1, id, 0, pos, 2, 0, 0);
+        attenuate_spatial_sound_and_request(1, id, 0, pos, 2, 0, 0);
     }
 }
 
-s32 test_actor_region_sound_selector_low_byte_not_one_candidate(DrawObjFull *o) {
+/* Tells whether the actor's sound type is anything but 1. */
+s32 test_actor_sound_selector_not_one(DrawObjFull *o) {
     return (u8)func_5445D0(o->unk38) != 1;
 }
 
 /* Sound se of bank 12 at o's position, when o has a voice (unk554) or a flag (unk31[2], byte 0x33). */
-void request_spatial_actor_sound_in_bank_twelve_candidate(DrawObjFull *o, s32 se) {
+void request_spatial_actor_sound_bank12(DrawObjFull *o, s32 se) {
     if (o->unk554[0] != 0 || o->unk31[2] != 0) {
-        attenuate_spatial_sound_then_request_or_change_candidate(12, se, o->unk554[0], o->unk38, 1, 0, o->unk31[2]);
+        attenuate_spatial_sound_and_request(12, se, o->unk554[0], o->unk38, 1, 0, o->unk31[2]);
     }
 }
 
+/* Plays a sound from the given bank with default settings. The name is Monster Hunter's: its symbols give a 20-byte
+   function of this name, called with the same ids from its village code. */
 void DemoCameraRequest(s32 id, s32 bank) {
-    request_sound_with_default_gain_pan_and_pitch_candidate(bank, id, 0);
+    request_sound_default_params(bank, id, 0);
 }
 
 /* The menu sounds (bank 0) */
-void request_bank_zero_sound_event_zero_candidate(void) {
-    request_sound_with_default_gain_pan_and_pitch_candidate(0, 0, 0);
+void request_bank_zero_sound_event_zero(void) {
+    request_sound_default_params(0, 0, 0);
 }
 
-void request_bank_zero_sound_event_one_candidate(void) {
-    request_sound_with_default_gain_pan_and_pitch_candidate(0, 1, 0);
+/* Plays sound 1 of bank 0 with default settings. */
+void request_bank_zero_sound_event_one(void) {
+    request_sound_default_params(0, 1, 0);
 }
 
-void request_bank_zero_sound_event_two_candidate(void) {
-    request_sound_with_default_gain_pan_and_pitch_candidate(0, 2, 0);
+/* Plays sound 2 of bank 0 with default settings. */
+void request_bank_zero_sound_event_two(void) {
+    request_sound_default_params(0, 2, 0);
 }
 
-void request_bank_zero_sound_event_three_candidate(void) {
-    request_sound_with_default_gain_pan_and_pitch_candidate(0, 3, 0);
+/* Plays sound 3 of bank 0 with default settings. */
+void request_bank_zero_sound_event_three(void) {
+    request_sound_default_params(0, 3, 0);
 }
 
-void request_bank_zero_sound_event_four_candidate(void) {
-    request_sound_with_default_gain_pan_and_pitch_candidate(0, 4, 0);
+/* Plays sound 4 of bank 0 with default settings. */
+void request_bank_zero_sound_event_four(void) {
+    request_sound_default_params(0, 4, 0);
 }
 
 /* Bank 12 */
-void request_bank_twelve_sound_by_event_candidate(s32 id) {
-    request_sound_with_default_gain_pan_and_pitch_candidate(12, id, 0);
+void request_bank_twelve_sound_by_event(s32 id) {
+    request_sound_default_params(12, id, 0);
 }
 
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32 id) {
-    request_sound_with_default_gain_pan_and_pitch_candidate(12, id, 0);
+/* Plays a sound of bank 12 with default settings. */
+void request_bank12_sound_by_event(s32 id) {
+    request_sound_default_params(12, id, 0);
 }
 
 /* Bank 2's sound as the scenario has it (scenarios 1, 2, 0x1C, 0x23, 0x29 remap theirs). */
@@ -965,7 +986,7 @@ void request_bank_twelve_sound_by_event_second_entry_candidate(s32 id) {
 extern s16 D_73D0D0[], D_73D290[], D_73D450[], D_73D610[], D_73D990[], D_73D7D0[], D_73DB50[], D_73DD10[];     /* (GAME.BIN) per scenario */
 
 /* File 2's scenarios and tables. */
-s32 remap_sound_event_through_scenario_selected_halfword_table_candidate(s32 sound) {
+s32 remap_sound_event_by_scenario(s32 sound) {
     switch (D_003065AA[0]) {
     case 0x28:
         sound = D_73D0D0[sound];
@@ -1002,7 +1023,8 @@ s32 remap_sound_event_through_scenario_selected_halfword_table_candidate(s32 sou
     return sound;
 }
 #else
-s32 remap_sound_event_through_scenario_selected_halfword_table_candidate(s32 sound) {
+/* Swaps a sound id for the one the current scenario uses; five scenarios have their own tables. */
+s32 remap_sound_event_by_scenario(s32 sound) {
     switch (D_003065AA[0]) {
     case 1:
         sound = D_006FC730[sound];
@@ -1024,40 +1046,40 @@ s32 remap_sound_event_through_scenario_selected_halfword_table_candidate(s32 sou
 }
 #endif
 
-/* Plays a sound effect of bank 2 (remap_sound_event_through_scenario_selected_halfword_table_candidate picks it; 0xFF: none), at pos if given. */
-void request_scenario_remapped_bank_two_sound_with_optional_position_candidate(f32 *pos, s32 id) {
-    id = remap_sound_event_through_scenario_selected_halfword_table_candidate(id);
+/* Plays a sound effect of bank 2 (remap_sound_event_by_scenario picks it; 0xFF: none), at pos if given. */
+void request_bank2_sound_remapped(f32 *pos, s32 id) {
+    id = remap_sound_event_by_scenario(id);
 
     if (id != 0xFF) {
         if (pos == NULL) {
-            request_sound_with_default_gain_pan_and_pitch_candidate(2, id, 0);
+            request_sound_default_params(2, id, 0);
         } else {
-            attenuate_spatial_sound_then_request_or_change_candidate(2, id, 0, pos, 1, 0, 0);
+            attenuate_spatial_sound_and_request(2, id, 0, pos, 1, 0, 0);
         }
         D_0023BB40 = id;
     }
 }
 
-/* One of two sounds at random: a player's own (1 or 2), or an enemy's (request_class_one_actor_sound_in_bank_thirteen_candidate, 0 or 1). */
-void request_randomized_actor_sound_variant_for_class_zero_or_one_candidate(DrawObjFull *o) {
+/* One of two sounds at random: a player's own (1 or 2), or an enemy's (request_class1_actor_sound_bank13, 0 or 1). */
+void request_random_actor_sound_variant(DrawObjFull *o) {
     s32 n = (func_001ADEF0(1) & 0xFFFF & 1) + 1;
 
     if (o->type == 0) {
-        attenuate_spatial_sound_then_request_or_change_candidate(o->kind + 4, n, o->kind, o->unk38, 1, 0, 0);
+        attenuate_spatial_sound_and_request(o->kind + 4, n, o->kind, o->unk38, 1, 0, 0);
     } else if (o->type == 1) {
-        request_class_one_actor_sound_in_bank_thirteen_candidate(o, n - 1);
+        request_class1_actor_sound_bank13(o, n - 1);
     }
 }
 
 /* A player's own sound se (their bank, 4 + player) at their position. */
-void request_class_zero_actor_sound_from_identity_bank_candidate(DrawObjFull *o, s32 se) {
+void request_class0_actor_sound(DrawObjFull *o, s32 se) {
     if (o->type == 0) {
-        attenuate_spatial_sound_then_request_or_change_candidate(o->kind + 4, se, o->kind, o->unk38, 1, 0, 0);
+        attenuate_spatial_sound_and_request(o->kind + 4, se, o->kind, o->unk38, 1, 0, 0);
     }
 }
 
 /* The footstep sound's offset for a character (NPCs by model, players by character and costume). */
-s8 select_signed_actor_sound_offset_from_equipment_or_category_table_candidate(DrawObjFull *o) {
+s8 select_actor_sound_offset(DrawObjFull *o) {
     if (o->unkBB4 != 0) {
         s32 i = (o->unkBB4 & 0xFFFF) - 1;
 
@@ -1067,9 +1089,9 @@ s8 select_signed_actor_sound_offset_from_equipment_or_category_table_candidate(D
 }
 
 /* A character's footstep (kind 0/1 left and right foot, 2, 3, 4): bank 3's sound for it (players
-   add their floor's, select_signed_actor_sound_offset_from_equipment_or_category_table_candidate) at its feet, plus the floor's (func_5445D0: low byte, high
+   add their floor's, select_actor_sound_offset) at its feet, plus the floor's (func_5445D0: low byte, high
    byte a second sound). */
-void request_actor_surface_sound_with_random_variant_and_optional_second_layer_candidate(DrawObjFull *o, s8 kind) {
+void request_actor_surface_sound(DrawObjFull *o, s8 kind) {
     u16 id;
     u16 se;
     u16 floor;
@@ -1094,7 +1116,7 @@ void request_actor_surface_sound_with_random_variant_and_optional_second_layer_c
     }
     at = 0;
     if (o->type == 0) {
-        se = id + select_signed_actor_sound_offset_from_equipment_or_category_table_candidate(o);
+        se = id + select_actor_sound_offset(o);
         if (o->unk54F == 0x2B && o->act[1] == 0x6D) {
             at = 1;
         }
@@ -1110,9 +1132,9 @@ void request_actor_surface_sound_with_random_variant_and_optional_second_layer_c
     } else {
         pos = *(Vec3 *)o->unk38;
     }
-    attenuate_spatial_sound_then_request_or_change_candidate(3, se, o->kind, &pos.x, 1, 0, floor & 0xFF);
+    attenuate_spatial_sound_and_request(3, se, o->kind, &pos.x, 1, 0, floor & 0xFF);
     if ((u16)(floor >> 8)) {
-        attenuate_spatial_sound_then_request_or_change_candidate(3, se, o->kind, &pos.x, 1, 0, (u16)(floor >> 8));
+        attenuate_spatial_sound_and_request(3, se, o->kind, &pos.x, 1, 0, (u16)(floor >> 8));
     }
 }
 
@@ -1122,22 +1144,23 @@ s32 rpc_call_sync_3arg(u8 *data, u8 *work, u32 slot) {
     s32 r;
 
     SdrGetState(0x8000000C, 1);
-    if ((r = combine_staged_sound_payloads_and_enqueue_bank_transfers_candidate(data, work, slot)) < 0) {
+    if ((r = combine_sound_payloads(data, work, slot)) < 0) {
         return r;
     }
-    MWSFD_GetCcirFx();
+    adxm_lock_counted();
     while (SdrChkSendReq(1) > 0) {
         sceGsSyncV(0);
     }
     while (SdrGetState(0x8000000C, 1) > 0) {
         sceGsSyncV(0);
     }
-    MWSFD_CnvFrmUpHalfARGB8888();
+    adxm_unlock_counted();
     return r;
 }
 
-/* likely: flSndPackLoadSub2 (medium; MH1 order before flSndJointInit, 0x1E4 bytes to its 0x1E8; sends joined pieces) */
-s32 combine_staged_sound_payloads_and_enqueue_bank_transfers_candidate(u8 *data, u8 *work, u32 slot) {
+/* Builds a bank's sound info table from two payloads and prepares the combined bank for the sound driver; returns
+   -1 for a slot above 15. */
+s32 combine_sound_payloads(u8 *data, u8 *work, u32 slot) {
     u8 *snd;
     s8 *src;
     SeInfo *dst;
@@ -1167,7 +1190,7 @@ s32 combine_staged_sound_payloads_and_enqueue_bank_transfers_candidate(u8 *data,
         dst++;
     }
     memset(work, 0, 0x40000);
-    n = merge_indexed_sound_bank_metadata_sections_and_rebase_cross_bank_references(hdpack.count, hdpack.seqs, work);
+    n = merge_sound_bank_metadata(hdpack.count, hdpack.seqs, work);
     if (*(s32 *)(snd + 0x1C) + (n + hdpack.waveSize) > 0xBFFE0) {
         cScriptBase_sm_printf(D_00231AE8, n, hdpack.waveSize, *(s32 *)(snd + 0x1C));
     }
@@ -1184,7 +1207,7 @@ s32 combine_staged_sound_payloads_and_enqueue_bank_transfers_candidate(u8 *data,
 
 /* The bank's table and its first piece's waves: {.., 0x18 table offset, 0x1C size, 0x20 info
    offset, 0x24 info size} with the table and the waves after a 0x40-byte header. */
-void stage_enemy_tq_and_tsb_data_in_aligned_sound_bank_header_candidate(u8 *src, s32 size, s32 size2) {
+void stage_enemy_sound_bank_data(u8 *src, s32 size, s32 size2) {
     u8 *snd = D_003065DC[0];
     u8 *p;
 
@@ -1198,6 +1221,7 @@ void stage_enemy_tq_and_tsb_data_in_aligned_sound_bank_header_candidate(u8 *src,
     memcpy(p, src + size, size2);
 }
 
+/* Starts a merged sound bank by recording where the sequence and wave data go and clearing the counts. */
 // src: MH1 0x002162C0
 void flSndJointInit(u8 *seqs, u8 *waves) {
     hdpack.seqBase = seqs;
@@ -1208,10 +1232,11 @@ void flSndJointInit(u8 *seqs, u8 *waves) {
 }
 
 /* The NPC voice bank. */
-void load_s01_npc00_sound_bank_into_slot_thirteen_candidate(s32 unused) {
-    read_named_snd_file_wait_for_cri_completion_and_install_sound_bank_candidate(D_00238628, 0xD);
+void load_s01_npc00_sound_bank_slot13(s32 unused) {
+    read_snd_file_and_install_bank(D_00238628, 0xD);
 }
 
+/* Stops every sound on the sound driver. */
 void flSndAllStop(void) {
     SdrAllStop();
 }
@@ -1222,6 +1247,7 @@ void flSndAllStop(void) {
 #define CH_LAST(c) (*(s32 *)((c) + 0xC))
 #define CH_OFF(c, j) (*(s32 *)((c) + 0x10 + (j) * 4))
 
+/* Pads the output to the next 16-byte boundary with 0xFF bytes. */
 static u8 *se_pad16(u8 *p, u8 *chunk) {
     u32 k = 0x10 - ((p - chunk) & 0xF);
     u32 i;
@@ -1234,11 +1260,13 @@ static u8 *se_pad16(u8 *p, u8 *chunk) {
     return p;
 }
 
+/* Turns an offset inside a bank into a pointer, keeping -1 as "no data". */
 static u8 *se_rel(u8 *base, s32 off) {
     return off == -1 ? (u8 *)-1 : base + off;
 }
 
-s32 merge_indexed_sound_bank_metadata_sections_and_rebase_cross_bank_references(s32 n, u8 **seqs, u8 *out) {
+/* Combines the headers of several sound banks into the single header of the merged bank. */
+s32 merge_sound_bank_metadata(s32 n, u8 **seqs, u8 *out) {
     u16 nA[16];
     u16 nB[16];
     u16 nC[16];
@@ -1458,21 +1486,21 @@ s32 merge_indexed_sound_bank_metadata_sections_and_rebase_cross_bank_references(
 #endif
 
 /* Sends a bank into slot 3 (the room's). */
-s32 install_room_sound_section_as_bank_slot_three_candidate(u8 *snd) {
+s32 install_room_sound_bank_3(u8 *snd) {
     return rpc_call_sync_2arg(snd, 3);
 }
 
 /* Sends a bank into slot 2. */
-s32 install_room_sound_section_as_bank_slot_two_candidate(u8 *snd) {
+s32 install_room_sound_bank_2(u8 *snd) {
     return rpc_call_sync_2arg(snd, 2);
 }
 
 /* Sound id of bank 1: at pos when given, else plain. */
-void request_bank_one_sound_with_optional_position_and_zero_owner_candidate(f32 *pos, s32 id) {
+void request_bank1_sound_no_owner(f32 *pos, s32 id) {
     if (pos == NULL) {
-        request_sound_with_default_gain_pan_and_pitch_candidate(1, id, 0);
+        request_sound_default_params(1, id, 0);
     } else {
-        attenuate_spatial_sound_then_request_or_change_candidate(1, id, 0, pos, 1, 0, 0);
+        attenuate_spatial_sound_and_request(1, id, 0, pos, 1, 0, 0);
     }
 }
 
@@ -1481,15 +1509,17 @@ void request_bank_one_sound_with_optional_position_and_zero_owner_candidate(f32 
 #ifdef VERSION_F2
 extern u8 D_00724131[][0x14];
 
-void request_class_one_actor_sound_in_bank_thirteen_candidate(DrawObjFull *o, s32 se) {
+/* Plays a bank 13 sound at a type-1 actor's position. */
+void request_class1_actor_sound_bank13(DrawObjFull *o, s32 se) {
     if (o->type == 1 && ((u8 *)o)[0x1177] == 0) {
-        attenuate_spatial_sound_then_request_or_change_candidate(13, se, 9 - o->kind, o->unk38, 1, 0, D_00724131[o->unkBB4][0]);
+        attenuate_spatial_sound_and_request(13, se, 9 - o->kind, o->unk38, 1, 0, D_00724131[o->unkBB4][0]);
     }
 }
 #else
-void request_class_one_actor_sound_in_bank_thirteen_candidate(DrawObjFull *o, s32 se) {
+/* Plays a bank 13 sound at a type-1 actor's position. */
+void request_class1_actor_sound_bank13(DrawObjFull *o, s32 se) {
     if (o->type == 1) {
-        attenuate_spatial_sound_then_request_or_change_candidate(13, se, 9 - o->kind, o->unk38, 1, 0, 0);
+        attenuate_spatial_sound_and_request(13, se, 9 - o->kind, o->unk38, 1, 0, 0);
     }
 }
 #endif
@@ -1497,31 +1527,31 @@ void request_class_one_actor_sound_in_bank_thirteen_candidate(DrawObjFull *o, s3
 /* A hit's sound se: an enemy's own (se 0, 6, 0x19: its sounds 6, 8, 9), or for a player the item in hand's
    (bank 8 + kind) when func_00584790 knows the item. */
 #ifdef NON_MATCHING /* open class: the original keeps dead copies of the next compare's constant after each b (3 instructions) */
-void request_resource_qualified_actor_sound_or_class_one_event_remap_candidate(DrawObjFull *o, s32 se) {
+void request_actor_sound_or_class1_remap(DrawObjFull *o, s32 se) {
     u8 item = o->unkC7C;
 
     if (o->type != 0) {
         if (se == 0) {
-            request_class_one_actor_sound_in_bank_thirteen_candidate(o, 6);
+            request_class1_actor_sound_bank13(o, 6);
             return;
         }
         if (se == 6) {
-            request_class_one_actor_sound_in_bank_thirteen_candidate(o, 8);
+            request_class1_actor_sound_bank13(o, 8);
             return;
         }
         if (se == 0x19) {
-            request_class_one_actor_sound_in_bank_thirteen_candidate(o, 9);
+            request_class1_actor_sound_bank13(o, 9);
             return;
         }
     } else if (func_00584790(item) != -1) {
-        attenuate_spatial_sound_then_request_or_change_candidate(o->kind + 8, se, o->kind, o->unk38, 1, 0, 0);
+        attenuate_spatial_sound_and_request(o->kind + 8, se, o->kind, o->unk38, 1, 0, 0);
     }
 }
 #endif
 
 /* A character's sound se at its position: a player's from its bank (8 + player; with rnd 1, se or the one
    after it at random), an NPC's or enemy's (types 2 and 3) from bank 12 with its voice. None for type 1 or se 0. */
-void request_actor_class_sound_with_optional_class_zero_randomization_candidate(DrawObjFull *o, s32 se, s32 rnd) {
+void request_actor_class_sound(DrawObjFull *o, s32 se, s32 rnd) {
     s32 bank;
     s32 voice;
     s32 flag;
@@ -1545,35 +1575,35 @@ void request_actor_class_sound_with_optional_class_zero_randomization_candidate(
             flag = o->unk31[2];
             break;
         }
-        attenuate_spatial_sound_then_request_or_change_candidate(bank, se, voice, o->unk38, 1, 0, flag);
+        attenuate_spatial_sound_and_request(bank, se, voice, o->unk38, 1, 0, flag);
     }
 }
 
-/* Plays the sound a motion event asks for: bit 0x40 a player's own (request_class_zero_actor_sound_from_identity_bank_candidate), else request_actor_class_sound_with_optional_class_zero_randomization_candidate with
+/* Plays the sound a motion event asks for: bit 0x40 a player's own (request_class0_actor_sound), else request_actor_class_sound with
    bit 0x80 as its random flag; the low six bits are the sound. */
-void dispatch_packed_actor_sound_byte_between_identity_and_class_routes_candidate(DrawObjFull *o, u8 ev) {
+void dispatch_packed_actor_sound(DrawObjFull *o, u8 ev) {
     switch (ev & 0x40) {
     case 0:
-        request_actor_class_sound_with_optional_class_zero_randomization_candidate(o, ev & 0x3F, (ev & 0x80) != 0);
+        request_actor_class_sound(o, ev & 0x3F, (ev & 0x80) != 0);
         break;
     case 0x40:
-        request_class_zero_actor_sound_from_identity_bank_candidate(o, ev & 0x3F);
+        request_class0_actor_sound(o, ev & 0x3F);
         break;
     }
 }
 
 /* Room sound entry i of D_557C00: stops everything, then starts what the entry's kind asks for. */
-s32 play_collection_audio_descriptor_by_cue_stream_or_voice_archive_route_candidate(s32 i) {
+s32 play_collection_audio_descriptor(s32 i) {
     RoomSound *s = &D_557C00[i];
 
     flSndAllStop();
-    stop_three_stream_channels_in_status_three_candidate();
+    stop_three_stream_channels();
     switch (s->kind) {
     case 1:
-        request_bank_twelve_sound_by_event_candidate(s->arg);
+        request_bank_twelve_sound_by_event(s->arg);
         break;
     case 3:
-        start_ADXT_archive_member_and_unpause_engine_channel_candidate(0, s->arg, 0);
+        start_ADXT_archive_member(0, s->arg, 0);
         break;
     case 4:
     case 5:
@@ -1584,45 +1614,45 @@ s32 play_collection_audio_descriptor_by_cue_stream_or_voice_archive_route_candid
     case 10:
     case 11:
         if (D_48C001[0] == 0 || D_48C001[0] != s->kind - 3) {
-            load_voice_archive_slot_and_publish_loaded_identifier_byte_candidate(0, s->kind - 4);
+            load_voice_archive_slot(0, s->kind - 4);
         }
-        start_ADXT_archive_member_and_unpause_engine_channel_candidate(2, s->arg, 5);
+        start_ADXT_archive_member(2, s->arg, 5);
         break;
     }
     return 0;
 }
 
 /* Motion event ev for o, or for the thing it carries when o is a kind 9. */
-void route_packed_sound_byte_through_actor_or_class_nine_child_candidate(DrawObjFull *o, u8 ev) {
+void route_packed_sound_byte(DrawObjFull *o, u8 ev) {
     DrawObjFull *held;
 
     if (o != NULL) {
         switch (o->type) {
         case 0:
-            dispatch_packed_actor_sound_byte_between_identity_and_class_routes_candidate(o, ev);
+            dispatch_packed_actor_sound(o, ev);
             break;
         case 9:
             held = *(DrawObjFull **)o->unk28;
             if (held != NULL) {
                 switch (held->type) {
                 case 0:
-                    dispatch_packed_actor_sound_byte_between_identity_and_class_routes_candidate(held, ev);
+                    dispatch_packed_actor_sound(held, ev);
                     break;
                 default:
-                    request_actor_class_sound_with_optional_class_zero_randomization_candidate(held, ev & 0x7F, (ev & 0x80) != 0);
+                    request_actor_class_sound(held, ev & 0x7F, (ev & 0x80) != 0);
                     break;
                 }
             }
             break;
         default:
-            request_actor_class_sound_with_optional_class_zero_randomization_candidate(o, ev & 0x7F, (ev & 0x80) != 0);
+            request_actor_class_sound(o, ev & 0x7F, (ev & 0x80) != 0);
             break;
         }
     }
 }
 
 /* Our player's health below 40 % of the maximum picks the second pair of sounds (3 or 4 instead of 1). */
-void select_bank_one_sound_from_local_actor_health_ratio_and_variant_candidate(s32 a) {
+void select_bank1_sound_by_health(s32 a) {
     s32 low;
     s32 n = D_48BF7D[0];
 
@@ -1632,22 +1662,25 @@ void select_bank_one_sound_from_local_actor_health_ratio_and_variant_candidate(s
         low = 0;
     }
     if (a == 0) {
-        request_bank_one_sound_with_optional_position_and_zero_owner_candidate(NULL, low);
+        request_bank1_sound_no_owner(NULL, low);
     } else {
-        request_bank_one_sound_with_optional_position_and_zero_owner_candidate(NULL, low + 1);
+        request_bank1_sound_no_owner(NULL, low + 1);
     }
 }
 
+/* Loads front-end sound bank 1. */
 void func_001D6CE0(void) {
-    func_001D6D10(1);
+    load_front_end_sound_bank(1);
 }
 
+/* Loads front-end sound bank 2. */
 void func_001D6CF0(void) {
-    func_001D6D10(2);
+    load_front_end_sound_bank(2);
 }
 
+/* Loads front-end sound bank 3. */
 void func_001D6D00(void) {
-    func_001D6D10(3);
+    load_front_end_sound_bank(3);
 }
 
 /* A positioned looping sound: a start sound (or a stream), then calls every 60 frames and the loop every 4. */
@@ -1666,10 +1699,11 @@ typedef struct {
 } SoundLoop;
 
 extern s8 D_00239F90[8];
-void clear_one_room_sound_work_record_candidate(SoundLoop *s);
-void set_stream_channel_scaled_level_and_cancel_ramp_candidate(s32 n, s32 vol);
+void clear_one_room_sound_work_record(SoundLoop *s);
+void set_stream_channel_level(s32 n, s32 vol);
 
-void service_room_sound_random_retrigger_and_periodic_spatial_refresh_candidate(SoundLoop *s) {
+/* Runs one looping room sound: plays it, then replays it at fixed intervals until it is cleared. */
+void service_room_sound_retrigger(SoundLoop *s) {
     s32 vol;
     s32 pan;
     s32 k = D_00239F90[s->kind];
@@ -1678,26 +1712,26 @@ void service_room_sound_random_retrigger_and_periodic_spatial_refresh_candidate(
     case 0:
         s->state++;
         if (s->stream == 0) {
-            attenuate_spatial_sound_then_request_or_change_candidate(2, s->id, 0, s->pos, 1, 0, 0);
+            attenuate_spatial_sound_and_request(2, s->id, 0, s->pos, 1, 0, 0);
             s->loopWait = 4;
             s->callWait = 60;
         } else {
-            clear_one_room_sound_work_record_candidate(s);
+            clear_one_room_sound_work_record(s);
         }
     case 1:
         if (--s->callWait < 0) {
             s->callWait = 60;
-            attenuate_spatial_sound_then_request_or_change_candidate(2, s->id + func_001ADEF0(1) % 3, 0, s->pos, 1, 0, 0);
+            attenuate_spatial_sound_and_request(2, s->id + func_001ADEF0(1) % 3, 0, s->pos, 1, 0, 0);
         }
         if (--s->loopWait < 0) {
             s->loopWait = 4;
             if (s->stream == 0) {
-                if (func_001B7B50(s->pos, D_00217080[k], &vol, &pan)) {
-                    change_linked_sound_descriptor_events_candidate(2, s->id, 0, vol, pan, 0x2000);
+                if (compute_placed_sound_volume_pan(s->pos, D_00217080[k], &vol, &pan)) {
+                    change_linked_sound_descriptor_events(2, s->id, 0, vol, pan, 0x2000);
                 }
             } else {
-                if (func_001B7B50(s->pos, D_00217080[k], &vol, &pan)) {
-                    set_stream_channel_scaled_level_and_cancel_ramp_candidate(1, vol);
+                if (compute_placed_sound_volume_pan(s->pos, D_00217080[k], &vol, &pan)) {
+                    set_stream_channel_level(1, vol);
                 }
             }
         }
@@ -1717,7 +1751,7 @@ typedef struct {
 void *func_631920(u8 type, u8 num);     /* GAME.BIN */
 
 /* 1 unless the owner is gone or silenced (players: status 8; things: unkC94 0x400). */
-s32 test_related_actor_class_specific_flag_clear_candidate(OwnerRef *r) {
+s32 test_related_actor_flag_clear(OwnerRef *r) {
     void *o = NULL;
 
     if (r->type != 0xFF) {

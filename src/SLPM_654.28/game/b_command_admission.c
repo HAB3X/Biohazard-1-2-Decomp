@@ -4,22 +4,24 @@
 #include "thing.h"
 
 s32 Npc_GetLifeState(void);
-void admit_actor_6c_command_sequence_in_selected_scenario_and_record_ids_candidate(Thing *t);
-void dispatch_actor_6d6de0_scenario16_sequence_candidate(Thing *t);
-void tick_actor_6ed9c0_auxiliary_sequence_only_in_scenario_1c_candidate(Thing *t);
-void dispatch_class64_script_phases_or_generic_114c_action_candidate(Thing *t);
+void admit_actor_6c_command_sequence(Thing *t);
+void dispatch_actor_6d6de0_scenario16(Thing *t);
+void tick_actor_6ed9c0_auxiliary_sequence(Thing *t);
+void dispatch_class64_script_phases(Thing *t);
 void tick_room_script_only_when_scenario_3243da_equals29(Thing *t);
-void dispatch_room8_four_demo_phases_or_room_b_waypoint_cycle_candidate(Thing *t);
-void dispatch_room_one_two_script_by_phase_1150_candidate(Thing *t);
+void dispatch_room8_four_demo_phases(Thing *t);
+void dispatch_room_one_two_script(Thing *t);
 s32 tick_actor_related_record_retry_sequence_candidate(Thing *t, u8 *c);
 s32 publish_zero_actor_transition_payload_candidate(u8 id);
 s32 pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(Thing *t, s32 a);
 
-void classify_command_admission_or_tick_class64_phase_script_candidate(Thing *t) {
+/* Runs the NPC's script phases while it lives; when it is hurt or dead, sets its state, zeroes its health and
+   sends the change. */
+void classify_command_admission(Thing *t) {
     s32 life = Npc_GetLifeState();
 
     if (life == 0) {
-        dispatch_class64_script_phases_or_generic_114c_action_candidate(t);
+        dispatch_class64_script_phases(t);
         tick_actor_related_record_retry_sequence_candidate(t, (u8 *)t + 0x10A4);
         return;
     }
@@ -33,7 +35,9 @@ void classify_command_admission_or_tick_class64_phase_script_candidate(Thing *t)
     pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(t, 0);
 }
 
-void classify_command_admission_or_tick_scenario29_room_script_candidate(Thing *t) {
+/* Runs the room script while the NPC lives; when it is hurt or dead, sets its state, zeroes its health and sends
+   the change. */
+void classify_command_admission_or_tick(Thing *t) {
     s32 life = Npc_GetLifeState();
 
     if (life == 0) {
@@ -51,11 +55,13 @@ void classify_command_admission_or_tick_scenario29_room_script_candidate(Thing *
     pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(t, 0);
 }
 
-void classify_command_admission_or_tick_room8_b_demo_script_candidate(Thing *t) {
+/* Runs the room 8 demo phases while the NPC lives; when it is hurt or dead, sets its state, zeroes its health and
+   sends the change. */
+void classify_command_admission_or_tick_room8(Thing *t) {
     s32 life = Npc_GetLifeState();
 
     if (life == 0) {
-        dispatch_room8_four_demo_phases_or_room_b_waypoint_cycle_candidate(t);
+        dispatch_room8_four_demo_phases(t);
         tick_actor_related_record_retry_sequence_candidate(t, (u8 *)t + 0x10A4);
         return;
     }
@@ -69,11 +75,13 @@ void classify_command_admission_or_tick_room8_b_demo_script_candidate(Thing *t) 
     pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(t, 0);
 }
 
-void classify_command_admission_or_tick_room_one_two_script_candidate(Thing *t) {
+/* Runs the room's script while the NPC lives; when it is hurt or dead, sets its state, zeroes its health and sends
+   the change. */
+void classify_command_admission_or_tick_room(Thing *t) {
     s32 life = Npc_GetLifeState();
 
     if (life == 0) {
-        dispatch_room_one_two_script_by_phase_1150_candidate(t);
+        dispatch_room_one_two_script(t);
         tick_actor_related_record_retry_sequence_candidate(t, (u8 *)t + 0x10A4);
         return;
     }
@@ -87,11 +95,13 @@ void classify_command_admission_or_tick_room_one_two_script_candidate(Thing *t) 
     pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(t, 0);
 }
 
-void gate_actor_6c_command_adapter_or_run_related_retry_work_candidate(Thing *t) {
+/* Runs the NPC's command sequence while it lives; when it is hurt or dead, sets its state, zeroes its health and
+   sends the change. */
+void gate_actor_6c_command_adapter(Thing *t) {
     s32 life = Npc_GetLifeState();
 
     if (life == 0) {
-        admit_actor_6c_command_sequence_in_selected_scenario_and_record_ids_candidate(t);
+        admit_actor_6c_command_sequence(t);
         tick_actor_related_record_retry_sequence_candidate(t, (u8 *)t + 0x10A4);
         return;
     }
@@ -105,11 +115,13 @@ void gate_actor_6c_command_adapter_or_run_related_retry_work_candidate(Thing *t)
     pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(t, 0);
 }
 
-void tick_actor_6d6de0_normal_or_command_transition_candidate(Thing *t) {
+/* Runs the NPC's scenario sequence while it lives; when it is hurt or dead, sets its state, zeroes its health and
+   sends the change. */
+void tick_actor_6d6de0_normal(Thing *t) {
     s32 life = Npc_GetLifeState();
 
     if (life == 0) {
-        dispatch_actor_6d6de0_scenario16_sequence_candidate(t);
+        dispatch_actor_6d6de0_scenario16(t);
         tick_actor_related_record_retry_sequence_candidate(t, (u8 *)t + 0x10A4);
         return;
     }
@@ -123,11 +135,13 @@ void tick_actor_6d6de0_normal_or_command_transition_candidate(Thing *t) {
     pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(t, 0);
 }
 
-void tick_actor_6ed9c0_scenario_work_or_status_transition_candidate(Thing *t) {
+/* Runs the NPC's auxiliary sequence while it lives; when it is hurt or dead, sets its state, zeroes its health and
+   sends the change. */
+void tick_actor_6ed9c0_scenario_work(Thing *t) {
     s32 life = Npc_GetLifeState();
 
     if (life == 0) {
-        tick_actor_6ed9c0_auxiliary_sequence_only_in_scenario_1c_candidate(t);
+        tick_actor_6ed9c0_auxiliary_sequence(t);
         tick_actor_related_record_retry_sequence_candidate(t, (u8 *)t + 0x10A4);
         return;
     }

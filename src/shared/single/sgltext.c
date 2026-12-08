@@ -31,10 +31,10 @@ extern SglSprite D_0083A898[];
 extern Entry358F00 D_00358F00[];        /* ends with id 999 */
 
 u32 strlen(const char *s);
-void publish_combined_render_mode_from_two_lookup_tables(s32 a, s32 b);
+void publish_combined_render_mode(s32 a, s32 b);
 void flSetRenderState(s32 state, u32 value);
-void tail_alias_texture_palette_residency_list_admission_candidate(s32 n, u32 *tex);
-void emit_textured_sprite_from_signed_halfword_descriptor_candidate(SpriteQuad *q);
+void admit_texture_palette_residency(s32 n, u32 *tex);
+void emit_textured_sprite_from_desc(SpriteQuad *q);
 void net_flps0004(SglBox *b);
 void draw_single_sprites(SglSprite *s, s32 n, u32 color, s32 opaque);
 void draw_single_sprites_one_picture(SglSprite *s, SglPicture *pic, s32 n, u32 color, s32 opaque);
@@ -56,7 +56,7 @@ extern SglSprite D_0083AF00[];
 extern SglSprite D_0083AF0C[];
 
 void *memset(void *p, s32 c, u32 n);
-void set_current_asset_registry_key_candidate(s32 base);
+void set_current_asset_registry_key(s32 base);
 s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 byNumber);
 void lz_decompress_halfwords(u8 *src, u8 *dst);
 void rescache_alloc_load_variantA(s32 id, u32 addr);
@@ -65,11 +65,11 @@ void func_006AB4E0(s32 which);
 void func_001D6CF0(void);
 void func_0034BBC0(s32 a);
 void draw_ui_background_then_fixed_border_candidate(void);
-void set_active_font_line_and_glyph_advance_size_candidate(s32 size);
-void set_active_font_cursor_xy_candidate(s32 x, s32 y);
-void set_active_font_draw_order_word78_candidate(s32 z);
-void set_active_font_palette_index_word_candidate(s32 clut);
-void set_active_font_packed_rgba_candidate(u32 color);
+void set_font_line_and_advance_size(s32 size);
+void set_active_font_cursor_xy(s32 x, s32 y);
+void set_active_font_draw_order_word78(s32 z);
+void set_active_font_palette_index_word(s32 clut);
+void set_active_font_packed_rgba(u32 color);
 void func_001B43C0(char *s);
 char *get_results_note_text(s32 k);
 
@@ -81,7 +81,7 @@ void load_result_texture_six_views(void) {
     u32 *t;
     s32 i;
 
-    set_current_asset_registry_key_candidate(0x2600);
+    set_current_asset_registry_key(0x2600);
     buf = D_003065DC[0];
     unpacked = (u8 *)((u32)buf + 0x100000);
     if (gfx_decode_image_dispatch(D_0083B600, buf, 1, 0) != 0) {
@@ -161,14 +161,14 @@ void draw_single_results_screen(void) {
     draw_single_sprites(D_0083AC48, 6, D_0023B9A4, 0);
     draw_single_sprites(D_0083AC90, 0x2C, 0xFFFFFFFF, 0);
     get_single_cursor_frame();
-    set_active_font_draw_order_word78_candidate(-2);
-    set_active_font_packed_rgba_candidate(0x80808080);
-    set_active_font_line_and_glyph_advance_size_candidate(0x14);
-    set_active_font_palette_index_word_candidate(0);
+    set_active_font_draw_order_word78(-2);
+    set_active_font_packed_rgba(0x80808080);
+    set_font_line_and_advance_size(0x14);
+    set_active_font_palette_index_word(0);
     sprintf(buf, D_0083B760, func_0034D570());
-    set_active_font_cursor_xy_candidate(D_0083AEC0[0].x, D_0083AEC0[0].y);
+    set_active_font_cursor_xy(D_0083AEC0[0].x, D_0083AEC0[0].y);
     func_001B43C0(buf);
-    set_active_font_line_and_glyph_advance_size_candidate(0x12);
+    set_font_line_and_advance_size(0x12);
     i = D_0023C268->top;
     chapter = D_0023C268->chapter;
     for (place = 1, end = i + 5; i < end; place++, i++) {
@@ -179,7 +179,7 @@ void draw_single_results_screen(void) {
         x = D_0083AEC0[place].x;
         y = D_0083AEC0[place].y;
         line = get_results_chapter_line(chapter, k);
-        set_active_font_cursor_xy_candidate(x, y);
+        set_active_font_cursor_xy(x, y);
         func_001B43C0(line);
     }
     if (D_0023C268->top != 0) {
@@ -188,9 +188,9 @@ void draw_single_results_screen(void) {
     if (D_0023C268->top + 5 < D_0023C268->nitems) {
         draw_single_sprites(D_0083AEAC, 1, 0xFFFFFFFF, 0);
     }
-    set_active_font_line_and_glyph_advance_size_candidate(0x10);
+    set_font_line_and_advance_size(0x10);
     for (factPlace = 6, k = 0; k < D_0048AEA9[0]; factPlace++, k++) {
-        set_active_font_cursor_xy_candidate(D_0083AEC0[factPlace].x, D_0083AEC0[factPlace].y);
+        set_active_font_cursor_xy(D_0083AEC0[factPlace].x, D_0083AEC0[factPlace].y);
         func_001B43C0(func_006AB9D0(D_0048AC10[0x11F2 / 2 + k]));
     }
     flSetRenderState(0x6C, 1);
@@ -235,15 +235,15 @@ void draw_results_note(void) {
     flSetRenderState(0x6C, 0);
     draw_single_sprites(D_0083ABB8, 1, 0, 0);
     draw_single_sprites(D_0083AF0C, 0x15, 0xFFFFFFFF, 0);
-    set_active_font_draw_order_word78_candidate(-2);
-    set_active_font_packed_rgba_candidate(0x80808080);
-    set_active_font_line_and_glyph_advance_size_candidate(0x14);
-    set_active_font_palette_index_word_candidate(0);
+    set_active_font_draw_order_word78(-2);
+    set_active_font_packed_rgba(0x80808080);
+    set_font_line_and_advance_size(0x14);
+    set_active_font_palette_index_word(0);
     y = 0x90;
     for (s = get_results_note_text(D_0023C268->note), n = 0; *s != 0; s++) {
         if (*s == '\n') {
             line[n] = 0;
-            set_active_font_cursor_xy_candidate(Centred(strlen(line)), y);
+            set_active_font_cursor_xy(Centred(strlen(line)), y);
             func_001B43C0(line);
             y += 0x18;
             n = 0;
@@ -299,13 +299,13 @@ loop:
             qp = &q;
             if (tex != 0) {
                 if (opaque == 0) {
-                    publish_combined_render_mode_from_two_lookup_tables(4, 5);
+                    publish_combined_render_mode(4, 5);
                 } else {
-                    publish_combined_render_mode_from_two_lookup_tables(4, 1);
+                    publish_combined_render_mode(4, 1);
                 }
                 flSetRenderState(0x63, 0x10000);
                 flSetRenderState(0x6C, 0);
-                tail_alias_texture_palette_residency_list_admission_candidate(1, &tex);
+                admit_texture_palette_residency(1, &tex);
                 flSetRenderState(4, tex);
                 qp->x = s->x;
                 qp->y = s->y;
@@ -323,10 +323,10 @@ loop:
                     qp->v0 = d->v;
                     qp->v1 = d->v + d->h - 1;
                 }
-                emit_textured_sprite_from_signed_halfword_descriptor_candidate(qp);
+                emit_textured_sprite_from_desc(qp);
             }
         } else {
-            publish_combined_render_mode_from_two_lookup_tables(4, 5);
+            publish_combined_render_mode(4, 5);
             b.x0 = s->x;
             b.y0 = s->y;
             b.x1 = b.x0 + s->w;
@@ -361,13 +361,13 @@ loop:
             qp = &q;
             if (tex != 0) {
                 if (opaque == 0) {
-                    publish_combined_render_mode_from_two_lookup_tables(4, 5);
+                    publish_combined_render_mode(4, 5);
                 } else {
-                    publish_combined_render_mode_from_two_lookup_tables(4, 1);
+                    publish_combined_render_mode(4, 1);
                 }
                 flSetRenderState(0x63, 0x10000);
                 flSetRenderState(0x6C, 0);
-                tail_alias_texture_palette_residency_list_admission_candidate(1, &tex);
+                admit_texture_palette_residency(1, &tex);
                 flSetRenderState(4, tex);
                 qp->x = s->x;
                 qp->y = s->y;
@@ -385,10 +385,10 @@ loop:
                     qp->v0 = d->v;
                     qp->v1 = d->v + d->h - 1;
                 }
-                emit_textured_sprite_from_signed_halfword_descriptor_candidate(qp);
+                emit_textured_sprite_from_desc(qp);
             }
         } else {
-            publish_combined_render_mode_from_two_lookup_tables(4, 5);
+            publish_combined_render_mode(4, 5);
             b.x0 = s->x;
             b.y0 = s->y;
             b.x1 = b.x0 + s->w;

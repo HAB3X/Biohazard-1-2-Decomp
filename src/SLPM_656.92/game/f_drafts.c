@@ -208,6 +208,7 @@ void func_00708780(ActorF2 *a);
 void func_00708F90(ActorF2 *a);
 extern void (*D_00750190[])(ActorF2 *);
 
+/* Moves the actor toward its target when one is picked, otherwise runs the handler for its current phase. */
 void func_00705F50(ActorF2 *a) {
     a->unkC4A = 0;
     if ((a->act[1] != 3 || a->act[1] != 6) && Thing_PickTarget(a, 0xFA) != 0) {
@@ -230,6 +231,7 @@ typedef struct {
 } SlotRecord;
 extern SlotRecord D_003614F0[];
 
+/* Flags the actor's slot record, clears its counters and puts it in action 0. */
 void func_00712E00(ActorF2 *a) {
     SlotRecord *r = &D_003614F0[a->unkFD1];
 
@@ -268,6 +270,7 @@ extern f32 **D_007350EC[];
 extern s32 D_0074CAF0[];
 void func_006D4A40(ActorF2 *a);
 
+/* Resets the actor's counters, light vectors and a few flags to their start values. */
 void func_006C4410(ActorF2 *a) {
     a->unkD81 = 0;
     a->unkD84 = 0;
@@ -289,6 +292,7 @@ typedef struct {
     u8 bit; /* 0x04 */
 } BitArgs;
 
+/* Sets a bit in the byte row of the game state that the arguments name. */
 void func_00661020(BitArgs *args) {
     s32 row = args->area - 1;
     u16 mask = 1 << args->bit;
@@ -310,6 +314,8 @@ void activate_actor_animation_track_banks(ActorF2 *a);
 f32 func_003400C0(s16 angle);
 f32 func_00340100(s16 angle);
 
+/* Starts motion 0x12 and moves the actor along its heading, reversing at half the animation, then starts motion 7
+   when it ends. */
 void func_006F5C50(ActorF2 *a) {
     switch (a->act[2]) {
     case 0:

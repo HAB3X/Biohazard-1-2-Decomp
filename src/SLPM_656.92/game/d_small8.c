@@ -24,7 +24,7 @@ void func_005DA1D0(ActorD *a, s32 x, s32 y);
 void switch_actor_motion_with_state_dependent_blend_or_tick_existing_candidate(ActorD *a, s32 motion, f32 start);
 void save_previous_primary_secondary_and_reset_actor_state_then_seed_timers_candidate(ActorD *a, s32 act, s32 step);
 void EvFlag_PutAsOurs(s32 id, s32 on);
-void request_spatial_actor_sound_in_bank_twelve_candidate(ActorD *a, s32 bank, s32 id);
+void request_spatial_actor_sound_bank12(ActorD *a, s32 bank, s32 id);
 void attach_contact_descriptor_from_three_banks_to_owner_packet(ActorD *a, s32 bank, s32 x);
 /* match: the original passes these callees an argument register it did not set (a third value in a2, the character
    slot in a1), so they are declared without a prototype. */
@@ -92,7 +92,7 @@ void func_005D7F70(ActorD *a) {
         if (!(D_0048FFF8[0] & 8)) {
             EvFlag_PutAsOurs(0x43, 1);
         }
-        request_spatial_actor_sound_in_bank_twelve_candidate(a, 0x34, 0);
+        request_spatial_actor_sound_bank12(a, 0x34, 0);
         func_005D9DB0(a, 0x19, 0.0f);
         a->unk115 &= 0xFE;
         attach_contact_descriptor_from_three_banks_to_owner_packet(a, 0x4A, 1);

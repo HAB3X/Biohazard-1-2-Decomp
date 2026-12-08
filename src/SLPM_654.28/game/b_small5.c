@@ -8,7 +8,7 @@
 void func_00340560(Vec3 *out, Vec3 *a, Vec3 *b);
 f32 flvecCalcLength(Vec3 *v);
 s32 test_saved_primary_cc2_equals_one(Thing *t);
-s32 test_actor_6f18a0_target_class_is_one_five_or_six_candidate(Thing *t);
+s32 test_actor_6f18a0_target_class_is_one(Thing *t);
 
 typedef struct {
     u8 pad0[0x92];
@@ -28,7 +28,9 @@ u8 resolve_resource_byte_id_table32(u8 model);
 void bind_model_slot_to_external_pose_and_copy_current_pose(u8 k, void *m);
 void tick_four_mode_axis_rotation_curve_task_with_packed_sound_and_commit_candidate(void);
 
-s32 prepare_saved_state_displacement_when_cc2_one_and_within_500_candidate(Thing *t) {
+/* Works out the distance and turn to the actor's saved target and which of two ranges it is in; returns 0 when it
+   is 500 or more away. */
+s32 prepare_saved_state_displacement(Thing *t) {
     NearView *v = (NearView *)t;
     f32 d;
 
@@ -49,11 +51,13 @@ s32 prepare_saved_state_displacement_when_cc2_one_and_within_500_candidate(Thing
     return 0;
 }
 
-s32 test_actor_6f18a0_cached_target_within_500_and_set_near_band_candidate(Thing *t) {
+/* Works out the distance and turn to the actor's cached target and which of two ranges it is in; returns 0 when it
+   is 500 or more away. */
+s32 test_actor_6f18a0_cached_target_range(Thing *t) {
     NearView *v = (NearView *)t;
     f32 d;
 
-    if (test_actor_6f18a0_target_class_is_one_five_or_six_candidate(t) != 0) {
+    if (test_actor_6f18a0_target_class_is_one(t) != 0) {
         func_00340560(&v->delta, &v->target, (Vec3 *)&t->pos[0]);
         d = flvecCalcLength(&v->delta);
         v->turn = v->targetYaw - v->yaw;
@@ -70,7 +74,8 @@ s32 test_actor_6f18a0_cached_target_within_500_and_set_near_band_candidate(Thing
     return 0;
 }
 
-s32 script_op_create_actor_callback_task_6b6990(s32 *args) {
+/* Script command: creates a callback task for an actor resource and binds a model slot to it. */
+s32 script_op_create_actor_callback_task(s32 *args) {
     u8 *e;
 
     if ((e = create_callback_task(0, tick_four_mode_axis_rotation_curve_task_with_packed_sound_and_commit_candidate)) != NULL) {

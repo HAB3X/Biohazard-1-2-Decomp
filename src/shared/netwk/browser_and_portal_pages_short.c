@@ -6,7 +6,7 @@ typedef unsigned long long u64;
 extern s8 D_003065BB[];
 
 int b_camera_reset__Fv();
-int func_001B39B0();
+int load_font_and_start_text_list();
 int HttpTaskCleanup();
 int func_00571270();
 int func_00571790();
@@ -23,7 +23,7 @@ void func_00561350(void) {
     b_camera_reset__Fv();
     HttpTaskCleanup();
     D_003065BB[0] = 0;
-    func_001B39B0(7);
+    load_font_and_start_text_list(7);
 }
 
 s32 func_0056ED60(void *);

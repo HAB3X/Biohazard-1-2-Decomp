@@ -3,7 +3,8 @@
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of MH1's file is
    a declaration here. */
-#define ADXT_SetOutputMono func_001B5F90
+#define ADXT_SetOutputMono set_second_font_clut
+#define flSndOutputMode set_second_font_color
 
 #include "mh1/g_alias.h"
 #include "mh1/types.h"
@@ -85,12 +86,12 @@ void str_play_vol(int ch, int file, int vol);
 void str_play_f_vol(int ch, int file, int frames, int vol);
 void str_stop_all(void);
 
-void set_active_font_cursor_xy_second_entry_candidate(s16, s16);
-void format_variadic_text_into_stack_buffer_then_draw_default_font_candidate(char *);
+void set_active_font_cursor_xy_second_entry(s16, s16);
+void draw_formatted_default_font_text(char *);
 
 void Yn_Print(s32 x, s32 y, char *s) {
-    set_active_font_cursor_xy_second_entry_candidate(x, y);
-    format_variadic_text_into_stack_buffer_then_draw_default_font_candidate(s);
+    set_active_font_cursor_xy_second_entry(x, y);
+    draw_formatted_default_font_text(s);
 }
 
 /* Outbreak always asks for stereo: ADXT_SetOutputMono(0) (MH1: mode ^ 1) */

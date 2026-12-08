@@ -15,6 +15,7 @@ void func_007038F0(Thing *t);
 void func_007039B0(Thing *t);
 void func_00703A00(Thing *t);
 
+/* Tells whether the current room is none of six listed rooms. */
 s32 func_006B6A80(void) {
     u16 s = (*(u16 *)0x3137BA);
 

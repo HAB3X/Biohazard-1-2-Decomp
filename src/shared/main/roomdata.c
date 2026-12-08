@@ -20,14 +20,15 @@ typedef struct {
 } RoomPart;
 
 extern RoomPart D_00218F20[];
-void load_relocate_and_dispatch_room_sections_through_owned_callback_table_candidate(void);
+void load_relocate_dispatch_room_sections(void);
 extern char D_00238728[]; /* "%s/dm%03d.bin" */
 extern char D_00238738[]; /* "data/edit/eve" */
 extern char D_00238748[]; /* "dm%03d.bin" */
 s32 sprintf(char *s, const char *fmt, ...);
 s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 size);
 
-void read_current_room_rdt_from_disk_or_archive_and_store_byte_count_candidate(void) {
+/* Reads the current room's RDT file into its buffer and records its size. */
+void read_room_rdt(void) {
     char name[0x100];
     Options *o = &D_00306590;
 
@@ -42,7 +43,7 @@ void read_current_room_rdt_from_disk_or_archive_and_store_byte_count_candidate(v
 
 #ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
-void load_relocate_and_dispatch_room_sections_through_owned_callback_table_candidate(void) {
+void load_relocate_dispatch_room_sections(void) {
     s32 size[2];
     u8 *copy[2];
     u32 *parts;
@@ -51,7 +52,7 @@ void load_relocate_and_dispatch_room_sections_through_owned_callback_table_candi
     u32 i;
 
     memset(D_00306590.unk60, 0, 0x300000);
-    read_current_room_rdt_from_disk_or_archive_and_store_byte_count_candidate();
+    read_room_rdt();
     for (i = 0, e = (u32 *)D_00306590.unk60; i < 0x20; i++, e += 2) {
         e[0] += (u32)D_00306590.unk60;
     }
@@ -103,7 +104,7 @@ void load_relocate_and_dispatch_room_sections_through_owned_callback_table_candi
 
 /* Load the room's dm file (mode 0: to Options.speech, 1: to unk6C + 0x10000); a missing one
    leaves a zero word. */
-void load_scenario_dm_event_file_into_selected_workspace_candidate(s32 mode) {
+void load_scenario_dm_event_file(s32 mode) {
     char name[0x80];
     Options *o = &D_00306590;
     s32 *buf;

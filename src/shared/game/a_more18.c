@@ -40,7 +40,7 @@ extern u8 D_00716510[600];
 extern ContentProps D_00716100[];
 
 /* Puts the actor at pos (its current and previous position), clears its motion delta and, for a player with a single-actor state (byte 0xFF0), resets that actor's goal and action. */
-void set_actor_current_and_previous_xyz_clear_motion_delta_and_refresh_aux_navigation_candidate(DrawObjFull *o, Vec3 *pos) {
+void set_actor_xyz_and_clear_delta(DrawObjFull *o, Vec3 *pos) {
     *(Vec3 *)o->unk38 = *pos;
     *(Vec3 *)o->unk44 = *(Vec3 *)o->unk38;
     o->unk4E4[0] = 0;
@@ -53,7 +53,7 @@ void set_actor_current_and_previous_xyz_clear_motion_delta_and_refresh_aux_navig
 }
 
 /* Creates the effect 0x54 render work at the offset ofs (the origin when it is NULL). */
-void spawn_effect54_with_optional_local_vector_candidate(void *m, f32 *ofs) {
+void spawn_effect54_with_local_vector(void *m, f32 *ofs) {
     f32 v[3] = {0.0f, 0.0f, 0.0f};
 
     if (ofs != NULL) {
@@ -64,7 +64,7 @@ void spawn_effect54_with_optional_local_vector_candidate(void *m, f32 *ofs) {
 
 /* The floor height 3000 below the actor when a line to it is blocked (the point is looked up with the floor query), else -1.
    match: kind is declared before the vector (it sits at the top of the frame). */
-f32 query_variant_e_support_below_actor_or_minus_one_candidate(DrawObjFull *o) {
+f32 query_variant_e_support_below_actor(DrawObjFull *o) {
     u8 kind;
     f32 v[3];
 
@@ -79,7 +79,7 @@ f32 query_variant_e_support_below_actor_or_minus_one_candidate(DrawObjFull *o) {
 }
 
 /* 1 when the surface 200 above the actor is of type 0x81 and the actor is at or below its height. */
-s32 test_actor_below_surface_type81_query_height_candidate(DrawObjFull *o) {
+s32 test_actor_below_surface_type81_query(DrawObjFull *o) {
     f32 p[3];
     u8 kind;
 
@@ -96,7 +96,7 @@ s32 test_actor_below_surface_type81_query_height_candidate(DrawObjFull *o) {
 }
 
 /* A content value of the table at D_00716100, by content id (ids from 10000 up map to 500 + id % 100). Entry halfword 6 as a signed value over 100; 0 for ids out of range. */
-f32 get_content_property_signed_half_six_scaled_candidate(u16 id) {
+f32 get_content_property_signed_half_six(u16 id) {
     f32 r = 0.0f;
     s16 key;
     s16 type;
@@ -116,7 +116,7 @@ f32 get_content_property_signed_half_six_scaled_candidate(u16 id) {
 }
 
 /* The same lookup with entry halfword 0 as an unsigned value over 100; 0.5 for ids out of range. */
-f32 get_content_property_zero_scaled_by_one_hundred_candidate(u16 id) {
+f32 get_content_property_zero_scaled(u16 id) {
     f32 r = 0.5f;
     s16 key;
     s16 type;
@@ -137,12 +137,12 @@ f32 get_content_property_zero_scaled_by_one_hundred_candidate(u16 id) {
 
 /* Adds the displacement at 0xCD8, turned by the actor's angles (0x90, 0xCE4, 0x94), to its position.
    match: IdF32 around the y and z components loads them before the position, like the original. */
-void rotate_local_cD8_displacement_by_actor_angles_and_contact_yaw_then_add_position(DrawObjFull *o) {
+void rotate_local_cD8_displacement(DrawObjFull *o) {
     Mat44 m;
     f32 v[3];
 
     flmatInit((f32 *)&m);
-    func_00340310(FIELD(o, s16, 0x90), FIELD(o, s16, 0xCE4), FIELD(o, s16, 0x94), &m);
+    func_00340310(o->unk90, FIELD(o, s16, 0xCE4), o->unk94, &m);
     flvecApplyMat33(v, (f32 *)((u8 *)o + 0xCD8), (f32 *)&m);
     o->unk38[0] = o->unk38[0] + v[0];
     o->unk38[1] += IdF32(v[1]);
@@ -150,7 +150,7 @@ void rotate_local_cD8_displacement_by_actor_angles_and_contact_yaw_then_add_posi
 }
 
 /* out = the actor's position plus the local offset turned by its yaw (0x92). */
-void transform_local_offset_by_actor_yaw_and_translate_to_world_candidate(DrawObjFull *o, f32 *out, f32 *local) {
+void transform_local_offset_by_actor_yaw(DrawObjFull *o, f32 *out, f32 *local) {
     f32 v[3];
 
     *(Vec3 *)v = *(Vec3 *)local;
@@ -161,7 +161,7 @@ void transform_local_offset_by_actor_yaw_and_translate_to_world_candidate(DrawOb
 }
 
 /* Turns the effect on (bytes 1 and 8 set to 1) or off (0 and 2): off unless the scene id is 0x23, the global flag 0x40000 is clear and the room's table height (returned) is not 0. */
-f32 set_room_gated_effect_visibility_and_return_height_candidate(void *o) {
+f32 set_room_gated_effect_visibility(void *o) {
     f32 h = D_006D8190[D_003065AC[0]];
 
     if (D_003065AA[0] != 0x23 || (D_0048ADD0[0] & 0x40000) || h == 0.0f) {

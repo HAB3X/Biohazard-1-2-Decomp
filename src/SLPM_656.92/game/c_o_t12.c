@@ -19,7 +19,7 @@ void serialize_actor_state_message_candidate(Thing *t, s32 a);
 void MotEvent_Sound(s32 id, Thing *t, s32 a, s32 b, f32 speed);
 
 void func_005D93C0(Thing *t) {
-    if (FIELD(t, f32, 0xBEC) < 450.0f) {
+    if (t->unkBD4 < 450.0f) {
         if (t->act[0] == 1 && t->act[1] == 2) {
             func_005D9860(t, 1, 3);
         } else {
@@ -31,7 +31,7 @@ void func_005D93C0(Thing *t) {
 }
 
 void func_005DE040(Thing *t) {
-    if (FIELD(t, f32, 0xBEC) < 200.0f) {
+    if (t->unkBD4 < 200.0f) {
         choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(t);
     } else {
         FIELD(t, u8, 0xBFC) = t->act[0];
@@ -46,11 +46,11 @@ void func_005DE040(Thing *t) {
 }
 
 void func_005E7F20(Thing *t) {
-    FIELD(t, u16, 0x546) = 5;
-    FIELD(t, u8, 0xC9E) = 1;
+    t->unk54A = 5;
+    t->unkC82 = 1;
     FIELD(t, u32, 0xCB0) |= 0x201;
     t->act[2]++;
-    FIELD(t, u8, 0x115) &= 0xFE;
+    t->parts[33] &= 0xFE;
     func_005E94F0(t, 5, 0);
     func_00615DB0(5.0f, t, (u8 *)t + 0xABC, D_0071CD50);
 }

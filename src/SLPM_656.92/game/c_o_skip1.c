@@ -5,6 +5,7 @@
 #include "game.h"
 #include "gamedecl.h"
 
+/* Puts the actor in action 3 and returns 1. */
 s32 enter_actor_6edec0_primary_three_and_classify_byte140_candidate(Thing *t) {
     t->act[0] = 3;
     t->act[1] = 0;

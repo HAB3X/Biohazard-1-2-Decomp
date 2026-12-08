@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2
-/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/ntgui2eu/sdk/libusbkb/copy_three_noncontiguous_scratchpad_render_vectors_candidate.c.
+/* From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/ntgui2eu/sdk/libusbkb/copy_scratchpad_render_vectors.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.
    Everything else of the file is a
@@ -9,7 +9,7 @@
 #define func_00198F40 sceVu0InversMatrix
 #define func_00199078 sceVu0TransMatrix
 #define func_00199120 sceVu0UnitMatrix
-#define copy_three_noncontiguous_scratchpad_render_vectors_candidate sceVu0CameraMatrix
+#define copy_scratchpad_render_vectors sceVu0CameraMatrix
 #include "pes6/types.h"
 
 extern s32 func_00199120(void *);
@@ -19,8 +19,8 @@ extern void func_00199078(void *, void *, s32);
 extern void func_00198F40(void *, void *);
 
 
-// src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/copy_three_noncontiguous_scratchpad_render_vectors_candidate.c copy_three_noncontiguous_scratchpad_render_vectors_candidate
-void copy_three_noncontiguous_scratchpad_render_vectors_candidate(int arg0, int arg1, int arg2, int arg3) {
+// src: PES6 src/overlays/ntgui2eu/sdk/libusbkb/copy_scratchpad_render_vectors.c copy_scratchpad_render_vectors
+void copy_scratchpad_render_vectors(int arg0, int arg1, int arg2, int arg3) {
     u8 buffer[16];
     u8 buffer2[16];
     u8 buffer3[32];

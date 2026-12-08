@@ -14,16 +14,17 @@ void func_00704610(Thing *t);
 void func_0058D080(Thing *t);
 void func_006F5A60(Thing *t);
 
+/* Counts down the actor's wait and, when it ends, moves it to its next step. */
 void func_00704610(Thing *t) {
     FIELD(t, s16, 0x546) = 0xB;
     t->unk32 = 0xFF;
-    FIELD(t, u8, 0xBBD) = 1;
+    t->unkBA5 = 1;
     switch (t->act[2]) {
     case 0xFF:
     case 0:
         if (--t->unkE <= 0) {
             t->act[2] = 1;
-            FIELD(t, u8, 0xB) = 0;
+            t->act[3] = 0;
             FIELD(t, u8, 0xC48) = 0;
             func_00708430(t);
         }
@@ -32,15 +33,16 @@ void func_00704610(Thing *t) {
     tick_actor_animation_tracks_candidate(t, 1.0f);
 }
 
+/* Starts motion 0xF with the actor flagged, then moves it to action 4 when the animation ends. */
 void func_0058D080(Thing *t) {
     t->unk32 = 0xFF;
-    FIELD(t, u16, 0x546) |= 4;
-    FIELD(t, s32, 0xCB0) |= 0x301;
+    t->unk54A |= 4;
+    t->unkC94 |= 0x301;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
         func_0058D9D0(t, 0xF, 0.0f);
-        FIELD(t, u8, 0xBBB) = 0;
+        t->unkBA3 = 0;
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
@@ -50,6 +52,7 @@ void func_0058D080(Thing *t) {
     }
 }
 
+/* Starts motion 0x10, then starts motion 7 and moves the actor to action 1, substate 8 when the animation ends. */
 void func_006F5A60(Thing *t) {
     switch (t->act[2]) {
     case 0:

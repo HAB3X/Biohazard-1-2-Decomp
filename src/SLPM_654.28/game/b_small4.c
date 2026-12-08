@@ -14,7 +14,8 @@ void select_actor_6d_motion_descriptor_with_exit_yaw_and_conditional_blend_candi
 void choose_actor_6d_peer_interaction_state_from_alignment_policy_candidate(Thing *t);
 u16 func_001ADEF0(s32 n);
 
-void advance_actor_6cf0c0_descriptor_zero_timed_target_retry_candidate(Thing *t) {
+/* Starts motion 0 on its first phase and, once its countdown ends, picks the actor's next interaction state. */
+void advance_actor_6cf0c0_descriptor_zero(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -30,6 +31,8 @@ void advance_actor_6cf0c0_descriptor_zero_timed_target_retry_candidate(Thing *t)
     }
 }
 
+/* Puts the actor in action 5 with a random wait unless the player owns the room's authority; returns 1 when it
+   did. */
 s32 func_006C45B0(Thing *t) {
     if (!(test_actor_room_owner_authority_when_session_submode_requires_it_candidate(t) & 0xFF)) {
         t->act[0] = 5;

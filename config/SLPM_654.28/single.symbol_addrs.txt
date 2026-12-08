@@ -206,7 +206,7 @@ get_single_resource_tail_aligned_base = 0x00826320; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 resolve_single_resource_relative_ptr = 0x00826370; // type:func guess
 // src: COMMUNITY unverified community label (probable)
-select_single_resource_variant_and_reset_active_actor_state_candidate = 0x00826420; // type:func guess
+select_single_resource_variant = 0x00826420; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 get_single_resource_variant_or_minus_one = 0x008264C0; // type:func guess
 // src: COMMUNITY unverified community label (probable)
@@ -688,29 +688,29 @@ admit_target_actor_resource_use_set_turn_delta_and_apply_effect_candidate = 0x00
 // called here, defined in game
 start_nearby_related_actor_request_and_clear_interaction_bytes_candidate = 0x00637AF0; // type:func
 // called here, defined in game
-set_actor_room_object_reply_code_and_request_token_when_session_admitted = 0x0064E590; // type:func
+set_actor_room_object_reply_code = 0x0064E590; // type:func guess
 // called here, defined in game
-service_disconnected_timed_claim_owners_and_route_invalidations = 0x0064E9F0; // type:func
+service_disconnected_timed_claim_owners = 0x0064E9F0; // type:func guess
 // called here, defined in game
-decrement_remote_claim_timers_and_release_when_zero = 0x0064EE00; // type:func
+decrement_remote_claim_timers = 0x0064EE00; // type:func guess
 // called here, defined in game
 register_unique_room_entity_kind_and_id_in_first_free_slot = 0x0064F690; // type:func
 // called here, defined in game
 enqueue_four_byte_entity_payload_for_matching_registry_owner = 0x0064FB70; // type:func
 // called here, defined in game
-parse_type_zero_single_or_paired_room_entity_updates = 0x0064FCB0; // type:func
+parse_type_zero_single = 0x0064FCB0; // type:func guess
 // called here, defined in game
-apply_auxiliary_actor_descriptor_messages_by_nine_case_numeric_kind = 0x006531C0; // type:func
+apply_auxiliary_actor_descriptor = 0x006531C0; // type:func guess
 // called here, defined in game
-increment_room_grid_object_capacity_counter_candidate = 0x0067D060; // type:func
+increment_room_grid_object_capacity = 0x0067D060; // type:func guess
 // called here, defined in game
-decrement_room_grid_object_capacity_counter_if_positive_candidate = 0x0067D0C0; // type:func
+decrement_room_grid_object_capacity = 0x0067D0C0; // type:func guess
 // called here, defined in game
 test_room_grid_object_counter_below_capacity_and_not_transitioning_candidate = 0x0067D110; // type:func
 // called here, defined in game
 claim_room_grid_object_secondary_direction_when_input_gate_allows_candidate = 0x0067E0F0; // type:func
 // called here, defined in game
-clear_room_grid_object_secondary_direction_claim_candidate = 0x0067E290; // type:func
+clear_room_grid_object_secondary = 0x0067E290; // type:func guess
 // called here, defined in game
 draw_ui_background_then_fixed_border_candidate = 0x006B9420; // type:func
 // called here, defined in game

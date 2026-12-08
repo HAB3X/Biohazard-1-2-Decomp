@@ -15,7 +15,8 @@ typedef struct {
 
 extern MapViews *D_0023BFB8;
 
-s32 script_op_remove_object_pairs_selected_row(u32 *args) {
+/* Script command: clears every pair of a row that has the given model; returns 0. */
+s32 script_op_remove_object_pairs_row(u32 *args) {
     s32 row = args[0];
     u16 id = *(u16 *)&args[1];
     s32 i;
@@ -29,7 +30,8 @@ s32 script_op_remove_object_pairs_selected_row(u32 *args) {
     return 0;
 }
 
-void write_item_message_background_uv_scroll_pair_candidate(Thing *t, s64 *out) {
+/* Writes the scrolling texture coordinates of the item message background. */
+void write_item_message_background_uv_scroll(Thing *t, s64 *out) {
     s32 u;
     s32 u2;
     s32 a;
@@ -47,7 +49,8 @@ void write_item_message_background_uv_scroll_pair_candidate(Thing *t, s64 *out) 
     out[2] = (s64)u2 | ((s64)b << 16);
 }
 
-s32 find_next_map_view_with_different_nonempty_identifier_candidate(void) {
+/* Returns the index of the next map view that is set and differs from the current one, or -1. */
+s32 find_next_map_view(void) {
     s32 idx;
     s32 i;
     u8 *curId;

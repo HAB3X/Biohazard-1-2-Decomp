@@ -16,7 +16,7 @@ extern s32 D_0062E684[];
 s32 cnLBS_Get_MatchEntryJoinUser(u16, s32 *, s32 *);
 s32 cnetGet_Room_LastRecvNumber(u16 *);
 s32 func_00542840(s8 *);
-void *allocate_first_free_overlay_callback_slot();
+void *allocate_first_free_overlay_callback();
 s32 build_character_choices(s32);
 extern s32 func_005CDE80[];
 s32 func_005D0BE0();
@@ -83,7 +83,7 @@ void room_sel_apply_2u16_to_screen(void) {
 void ui_alloc_render_record(s32 arg0, s8 arg1) {
     void *temp_v0;
 
-    temp_v0 = allocate_first_free_overlay_callback_slot();
+    temp_v0 = allocate_first_free_overlay_callback();
     if (temp_v0 != NULL) {
         *(s8 *)((u8 *)temp_v0 + 0) = 1;
         *(s8 *)((u8 *)temp_v0 + 1) = 0;

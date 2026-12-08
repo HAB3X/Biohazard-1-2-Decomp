@@ -41,9 +41,9 @@ void attach_contact_descriptor_from_three_banks_to_owner_packet(DrawObjFull *o, 
 s16 S16_ClampAbs(s16 v, s16 lim);
 s32 Thing_TakeCandidateTarget(DrawObjFull *o);
 void choose_secondary_actor_attack_approach_or_wait_policy_from_current_target_candidate(DrawObjFull *o);
-void request_spatial_actor_sound_in_bank_twelve_candidate(DrawObjFull *o, s32 a, s32 b);
+void request_spatial_actor_sound_bank12(DrawObjFull *o, s32 a, s32 b);
 void func_00554740(Obj250L *p, s32 k, s32 b, DrawObjFull *owner);
-void set_three_model_instance_scale_fields_by_owner_model_id(void *o, u16 id, f32 x, f32 y, f32 z);
+void set_three_model_instance_scale_fields(void *o, u16 id, f32 x, f32 y, f32 z);
 Obj250L *create_render_work_for_resolved_resource_candidate(s16 id);
 void initialize_unmarked_bank_tracks_from_slot_selected_six_byte_motion_record_candidate(DrawObjFull *o, s32 bank, s32 slot, f32 start);
 void activate_actor_animation_track_banks(DrawObjFull *o);
@@ -62,10 +62,10 @@ void func_00340210(s32 rx, s32 ry, s32 rz, Mat44 *m);
 void build_variant_e_rotation_from_three_unsigned_turn_angles_candidate(s16 rx, s16 ry, s16 rz, Mat44 *m);
 s32 shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
 void func_3404F0(f32 *out, f32 *a, f32 *b);
-void release_model_using_alternate_resource_status_gate_candidate(void *model);
-void release_model_parts_auxiliary_and_part_array_keep_motion_candidate(void *m);
-void release_auxiliary_actor_attachment_slot_if_index_below_four(u8 i);
-void release_first_matching_asset_for_each_key_in_range_candidate(s32 first, s32 n);
+void release_model_alt_status_gate(void *model);
+void release_model_parts_keep_motion(void *m);
+void release_auxiliary_actor_attachment_slot(u8 i);
+void release_assets_by_key_range(s32 first, s32 n);
 void func_00651040(void);
 void func_005BB110(s32 mode, s32 a);
 void reconcile_state2_roster(void);
@@ -73,7 +73,7 @@ void flCompact(void);
 void update_effect_subrecords_candidate(Obj250L *p);
 Shot *func_00551E30(s32 last);
 void Shot_Update(Shot *s);
-s32 reject_room_1b_or_nonvariant_two_room20_in_mode_zero_candidate(u8 a, u16 room);
+s32 reject_room_1b_or_nonvariant_two_room20(u8 a, u16 room);
 void configure_all_animation_tracks_from_category_motion_descriptor_candidate(DrawObjFull *o, s16 motion, f32 start, f32 blend);
 void build_render_work_matrix_from_short_angles_and_position_candidate(DrawObjFull *o);
 s32 query_grid_b_first_list_with_triangle_segment_hit_candidate(const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 a, s32 b, s32 *kind);
@@ -444,7 +444,7 @@ void tick_secondary_attack_turn_state(DrawObjFull *o) {
                 break;
             }
             if (v->unkB1E == 1 && Thing_TakeCandidateTarget(o) != 0) {
-                request_spatial_actor_sound_in_bank_twelve_candidate(o, 0xE, 0);
+                request_spatial_actor_sound_bank12(o, 0xE, 0);
                 if (v->unkB1F == 0) {
                     save_actor_primary_state_replace_it_and_initialize_new_state_timer(o, 2, 2);
                     break;
@@ -496,7 +496,7 @@ void create_three_model_works(DrawObjFull *o, s32 arg) {
         ((BurstStep *)main)->step[0] = (size->scale[0] - D_00239D14) / 120.0f;
         ((BurstStep *)main)->step[1] = (size->scale[1] - D_00239D18) / 120.0f;
         ((BurstStep *)main)->step[2] = (size->scale[2] - D_00239D18) / 120.0f;
-        set_three_model_instance_scale_fields_by_owner_model_id(o, id, D_00239D14, D_00239D18, D_00239D18);
+        set_three_model_instance_scale_fields(o, id, D_00239D14, D_00239D18, D_00239D18);
     }
 }
 
@@ -738,19 +738,19 @@ void release_npc_models_and_reload_range(s32 keepOne) {
 
     for (i = 0; i < 10; i++, npc++) {
         if (npc->model != 0) {
-            release_model_using_alternate_resource_status_gate_candidate(npc->model);
+            release_model_alt_status_gate(npc->model);
         }
         if (npc->unk54D == 1) {
             if (npc->held != 0xFF && npc->active != 0) {
                 slot = &D_003B9490[npc->held];
                 if (slot->loaded != 0) {
-                    release_model_parts_auxiliary_and_part_array_keep_motion_candidate((u8 *)slot + 4);
-                    release_auxiliary_actor_attachment_slot_if_index_below_four(npc->held);
+                    release_model_parts_keep_motion((u8 *)slot + 4);
+                    release_auxiliary_actor_attachment_slot(npc->held);
                 }
             }
         }
     }
-    release_first_matching_asset_for_each_key_in_range_candidate(0x1600, 0x200);
+    release_assets_by_key_range(0x1600, 0x200);
     func_00651040();
     if (keepOne == 0) {
         func_005BB110(4, 2);
@@ -926,7 +926,7 @@ s8 find_nearest_room_point(DrawObjFull *o, f32 *out) {
     s32 best = -1;
     f32 *points;
 
-    if ((s8)reject_room_1b_or_nonvariant_two_room20_in_mode_zero_candidate(*((u8 *)&o->unkBA8 + 1), o->unk1E2) != 0) {
+    if ((s8)reject_room_1b_or_nonvariant_two_room20(*((u8 *)&o->unkBA8 + 1), o->unk1E2) != 0) {
         return -1;
     }
     points = D_006FC040[o->unk1E2];

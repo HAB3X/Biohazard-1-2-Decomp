@@ -48,6 +48,7 @@ int mcsls_check_syncflag(int flag) {
     return ret;
 }
 #else
+/* Returns 1 when the sync flag is not 4, or when enough live players have reached the sync. */
 int mcsls_check_syncflag(int flag) {
     int i;
     int cnt;
@@ -75,6 +76,7 @@ int mcsls_check_syncflag(int flag) {
 }
 #endif
 
+/* Sends the session command that tells the other players this player reached a sync point. */
 // src: MH1 0x00232780
 void mcsls_send_command_syncfrag(int flag) {
     int k;
@@ -89,6 +91,7 @@ void mcsls_send_command_syncfrag(int flag) {
     }
 }
 
+/* Sends the session ping command with an id and the current network time. */
 // src: MH1 0x00232850
 void mcsls_send_command_ping(int id) {
     CCnNetMsg_CnWriteU8(&tcp_send_buff, 7);
@@ -101,8 +104,7 @@ void mcsls_send_command_ping(int id) {
 /* Queues an app data packet (length, tag with our player number, data) for ourselves and sends it to the others;
    a 0x28-byte packet is padded by one byte and its tag marked (+0x30). */
 // src: mh1-xbox 0x00232900
-/* likely: mcsls_send_command_app_data (high; mh1-xbox's matched C builds the same code) */
-void func_001CA8D0(u8 *data, int n, int tag) {
+void mcsls_send_command_app_data(u8 *data, int n, int tag) {
     int len = n;
     int t = tag;
 

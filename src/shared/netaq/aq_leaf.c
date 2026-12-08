@@ -6,7 +6,7 @@
 void *memcpy(void *, const void *, int);
 void *memset(void *, int, int);
 void CngNetAQcommandExec(void);
-void func_001CCB50(int, int);
+void init_network_device_module(int, int);
 void CngNetAQSessionInit_online(int);
 void CngNetAQSessionExit(int);
 void CngNetAQSessionExit_online(int);
@@ -222,7 +222,7 @@ void start_online_session(void) {
 int CngNetAQSessionCheck();
 int CngNetAQConnectIdGet();
 int CngNetAQIsHost();
-int read_shared_vblank_counter_without_advancing_game_state();
+int read_vblank_counter();
 extern u8 D_0048C029[];
 typedef struct { u8 n; u8 pad1[4]; u8 host; u8 pad6; u8 id; u8 pad8[0x40]; s32 unk48; } AQSession;
 /* Once the session is up, takes its connection id and whether this console hosts it; 1 when up. */
@@ -235,7 +235,7 @@ s32 poll_session_up(void) {
         s->n++;
         s->id = CngNetAQConnectIdGet(D_0023B9B8);
         s->host = CngNetAQIsHost(D_0023B9B8);
-        s->unk48 = read_shared_vblank_counter_without_advancing_game_state();
+        s->unk48 = read_vblank_counter();
         r = 1;
         D_003065CA[1] = r;
         D_0048BF7D[0] = s->id;
@@ -299,7 +299,7 @@ void func_008229F0(void) {
 }
 
 void configure_network_backend_mode_1_11(void) {
-    func_001CCB50(1, 11);
+    init_network_device_module(1, 11);
 }
 
 /* Sets the time D_0023C288, clamped to 0 .. 0x405F76F8. */
@@ -356,11 +356,11 @@ s32 func_00822DD0(u8 *e) {
 }
 
 int sprintf(char *, const char *, ...);
-char *decode_indexed_event_list_text_into_shared_buffer_candidate();
+char *decode_event_list_text();
 extern u8 D_002F88B6[];
 extern char D_00824BC8[];
 typedef struct { u32 time; u16 unk4; } AQRecord;
-/* Writes a record as text: hours (at most 99), minutes of the rest, and the name decode_indexed_event_list_text_into_shared_buffer_candidate gives. */
+/* Writes a record as text: hours (at most 99), minutes of the rest, and the name decode_event_list_text gives. */
 void format_aq_record_text(AQRecord *r, char *out) {
     u16 h;
     u32 t = r->time;
@@ -371,7 +371,7 @@ void format_aq_record_text(AQRecord *r, char *out) {
     if (h > 99) {
         h = 99;
     }
-    sprintf(out, D_00824BC8, h, (u16)(t / 1800), decode_indexed_event_list_text_into_shared_buffer_candidate(D_002F88B6[0], r->unk4));
+    sprintf(out, D_00824BC8, h, (u16)(t / 1800), decode_event_list_text(D_002F88B6[0], r->unk4));
 }
 
 /* Copies the record label of id into dst with its line breaks turned into spaces; empty when there is none. */

@@ -14,9 +14,9 @@ extern s32 D_0023C270;
 extern u8 D_0068BA70[], D_0035E270[], D_00672AB0[], D_00313879[];
 void func_00594390(void);
 void set_session_byte_3243CD(void);
-void set_resident_callback_slot_cleanup_function_candidate(s32, void (*)(void));
-void func_001B39B0(s32);
-void reset_default_font_state_and_two_saved_resource_cursors_candidate(void);
+void set_callback_slot_cleanup(s32, void (*)(void));
+void load_font_and_start_text_list(s32);
+void reset_default_font_state(void);
 void load_named_assets_pair(void);
 void configure_network_backend_mode_1_11(void);
 void func_00553450(void);
@@ -39,9 +39,9 @@ void func_005940A0(F2StartTask *t) {
             t->unkA = 0;
             set_session_byte_3243CD();
             t->unk8++;
-            set_resident_callback_slot_cleanup_function_candidate(4, func_00594390);
-            func_001B39B0(7);
-            reset_default_font_state_and_two_saved_resource_cursors_candidate();
+            set_callback_slot_cleanup(4, func_00594390);
+            load_font_and_start_text_list(7);
+            reset_default_font_state();
             load_named_assets_pair();
             if (D_0023C270 == 0) {
                 configure_network_backend_mode_1_11();

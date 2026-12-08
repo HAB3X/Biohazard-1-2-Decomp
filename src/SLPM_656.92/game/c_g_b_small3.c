@@ -19,6 +19,7 @@ void func_006A45B0(Thing *t);
 void func_006A4B00(Thing *t);
 void func_00703650(Thing *t);
 
+/* Clears the NPC's counters and command bytes, puts it in action 0 and shows it. */
 void func_006A45B0(Thing *t) {
     RouteView *v = (RouteView *)t;
 
@@ -46,6 +47,7 @@ void func_006A45B0(Thing *t) {
     }
 }
 
+/* Clears the NPC's counters and command bytes, puts it in action 0 and shows it. */
 void func_006A4B00(Thing *t) {
     RouteView *v = (RouteView *)t;
 
@@ -73,6 +75,7 @@ void func_006A4B00(Thing *t) {
     }
 }
 
+/* Clears the NPC's counters and command bytes, puts it in action 0 and shows it. */
 void func_00703650(Thing *t) {
     RouteView *v = (RouteView *)t;
 

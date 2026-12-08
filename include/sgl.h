@@ -42,7 +42,7 @@ typedef struct {
     s32 *unk94;         /* 0x94 */
     s32 n;              /* 0x98: switches */
     SglSwitch *sw;      /* 0x9C */
-    u8 *ids;            /* 0xA0: per id, set by script_op_f1_set_room_mask_byte_and_live_mask_candidate */
+    u8 *ids;            /* 0xA0: per id, set by script_op_f1_set_room_mask_byte */
 } SglRoom;              /* 0xA4 */
 
 /* A link between rooms: a place of one room (and variant) leading on (0xC bytes). */

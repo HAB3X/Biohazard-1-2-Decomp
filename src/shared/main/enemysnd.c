@@ -7,7 +7,7 @@ void *memset(void *p, s32 c, u32 n);
 s32 sprintf(char *dst, const char *fmt, ...);
 s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
 u16 func_001ADEF0(s32 n);
-void stage_enemy_tq_and_tsb_data_in_aligned_sound_bank_header_candidate(u8 *src, s32 size, s32 size2);
+void stage_enemy_sound_bank_data(u8 *src, s32 size, s32 size2);
 void flSndJointInit(u8 *seqs, u8 *waves);
 void flSndJointSet(u8 *snd);
 
@@ -22,12 +22,13 @@ extern char *D_00358324[]; /* type 3: one of two */
 extern char *D_0035832C[]; /* type 4 */
 extern char *D_00358334[]; /* type 2 */
 
-void func_001B6A40(void) {
+/* Clears the enemy sound state table. */
+void clear_enemy_sound_state(void) {
     memset(D_0023BB48, 0, sizeof(D_0023BB48));
 }
 
 /* 0 more to do, 1 done, -1 failed. */
-s32 func_001B6A50(u8 *types) {
+s32 load_enemy_sounds_step(u8 *types) {
     char name[0x100];
     s32 n2;
     u32 t;
@@ -55,7 +56,7 @@ s32 func_001B6A50(u8 *types) {
         if (n2 <= 0) {
             return -1;
         }
-        stage_enemy_tq_and_tsb_data_in_aligned_sound_bank_header_candidate(buf, n, n2);
+        stage_enemy_sound_bank_data(buf, n, n2);
         D_0023BB48[0]++;
         break;
     case 1:

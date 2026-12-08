@@ -13,6 +13,7 @@ void func_006DFF00(Thing *t);
 void func_006FA8A0(Thing *t);
 void func_00711910(Thing *t);
 
+/* Builds the four entries of the code menu's table: a mark that shows the selected one and a glyph for each digit. */
 void func_006DFF00(Thing *t) {
     s32 i;
     u8 *tbl;
@@ -26,7 +27,7 @@ void func_006DFF00(Thing *t) {
     i = 0;
     do {
         mark = 0x37;
-        if (i == FIELD(t, s16, 0x12)) {
+        if (i == t->unk12) {
             mark = 0x31;
         }
         e = tbl + i * 6;
@@ -45,6 +46,7 @@ void func_006DFF00(Thing *t) {
     } while (i < 4);
 }
 
+/* Builds the four entries of the code menu's table: a mark that shows the selected one and a glyph for each digit. */
 void func_006FA8A0(Thing *t) {
     s32 i;
     u8 *tbl;
@@ -58,7 +60,7 @@ void func_006FA8A0(Thing *t) {
     i = 0;
     do {
         mark = 0x37;
-        if (i == FIELD(t, s16, 0x12)) {
+        if (i == t->unk12) {
             mark = 0x31;
         }
         e = tbl + i * 6;
@@ -77,6 +79,7 @@ void func_006FA8A0(Thing *t) {
     } while (i < 4);
 }
 
+/* Builds the four entries of the code menu's table: a mark that shows the selected one and a glyph for each digit. */
 void func_00711910(Thing *t) {
     s32 i;
     u8 *tbl;
@@ -90,7 +93,7 @@ void func_00711910(Thing *t) {
     i = 0;
     do {
         mark = 0x37;
-        if (i == FIELD(t, s16, 0x12)) {
+        if (i == t->unk12) {
             mark = 0x31;
         }
         e = tbl + i * 6;

@@ -29,7 +29,7 @@ void func_005B5C60(Thing *t) {
         activate_actor_animation_track_banks(t);
         break;
     case 1:
-        if (FIELD(t, s16, 0x12) != 0) {
+        if (t->unk12 != 0) {
             func_005B9910(t);
             break;
         }
@@ -43,11 +43,11 @@ void func_005B5C60(Thing *t) {
         }
         if (Thing_PickTarget(t, 0xFA)) {
             t->act[2]++;
-            FIELD(t, s16, 0xC) = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(FIELD(t, u8, 0xCA2));
+            FIELD(t, s16, 0xC) = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(t->unkC86);
         }
         break;
     case 2:
-        if (FIELD(t, s16, 0x12) != 0) {
+        if (t->unk12 != 0) {
             func_005B9910(t);
         } else {
             n = FIELD(t, s16, 0xC) - 1;
@@ -75,7 +75,7 @@ void func_005B5DE0(Thing *t) {
         activate_actor_animation_track_banks(t);
         break;
     case 1:
-        if (FIELD(t, s16, 0x12) != 0) {
+        if (t->unk12 != 0) {
             func_005B9910(t);
             break;
         }
@@ -85,11 +85,11 @@ void func_005B5DE0(Thing *t) {
         }
         if (Thing_PickTarget(t, 0xFA)) {
             t->act[2]++;
-            FIELD(t, s16, 0xC) = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(FIELD(t, u8, 0xCA2));
+            FIELD(t, s16, 0xC) = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(t->unkC86);
         }
         break;
     case 2:
-        if (FIELD(t, s16, 0x12) != 0) {
+        if (t->unk12 != 0) {
             func_005B9910(t);
         } else {
             n = FIELD(t, s16, 0xC) - 1;
@@ -118,7 +118,7 @@ void func_005B64D0(Thing *t) {
         activate_actor_animation_track_banks(t);
         break;
     case 1:
-        if (FIELD(t, s16, 0x12) != 0) {
+        if (t->unk12 != 0) {
             func_005B9910(t);
             break;
         }
@@ -132,11 +132,11 @@ void func_005B64D0(Thing *t) {
         }
         if (Thing_PickTarget(t, 0xFA)) {
             t->act[2]++;
-            FIELD(t, s16, 0xC) = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(FIELD(t, u8, 0xCA2));
+            FIELD(t, s16, 0xC) = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(t->unkC86);
         }
         break;
     case 2:
-        if (FIELD(t, s16, 0x12) != 0) {
+        if (t->unk12 != 0) {
             func_005B9910(t);
         } else {
             n = FIELD(t, s16, 0xC) - 1;
@@ -165,7 +165,7 @@ void func_006F3080(Thing *t) {
         activate_actor_animation_track_banks(t);
         break;
     case 1:
-        if (FIELD(t, s16, 0x12) != 0) {
+        if (t->unk12 != 0) {
             func_006F6E50(t);
             break;
         }
@@ -179,11 +179,11 @@ void func_006F3080(Thing *t) {
         }
         if (Thing_PickTarget(t, 0xFA)) {
             t->act[2]++;
-            FIELD(t, s16, 0xC) = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(FIELD(t, u8, 0xCA2));
+            FIELD(t, s16, 0xC) = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(t->unkC86);
         }
         break;
     case 2:
-        if (FIELD(t, s16, 0x12) != 0) {
+        if (t->unk12 != 0) {
             func_006F6E50(t);
         } else {
             n = FIELD(t, s16, 0xC) - 1;
@@ -211,7 +211,7 @@ void func_006F3200(Thing *t) {
         activate_actor_animation_track_banks(t);
         break;
     case 1:
-        if (FIELD(t, s16, 0x12) != 0) {
+        if (t->unk12 != 0) {
             func_006F6E50(t);
             break;
         }
@@ -221,11 +221,11 @@ void func_006F3200(Thing *t) {
         }
         if (Thing_PickTarget(t, 0xFA)) {
             t->act[2]++;
-            FIELD(t, s16, 0xC) = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(FIELD(t, u8, 0xCA2));
+            FIELD(t, s16, 0xC) = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(t->unkC86);
         }
         break;
     case 2:
-        if (FIELD(t, s16, 0x12) != 0) {
+        if (t->unk12 != 0) {
             func_006F6E50(t);
         } else {
             n = FIELD(t, s16, 0xC) - 1;
@@ -254,7 +254,7 @@ void func_006F38F0(Thing *t) {
         activate_actor_animation_track_banks(t);
         break;
     case 1:
-        if (FIELD(t, s16, 0x12) != 0) {
+        if (t->unk12 != 0) {
             func_006F6E50(t);
             break;
         }
@@ -268,11 +268,11 @@ void func_006F38F0(Thing *t) {
         }
         if (Thing_PickTarget(t, 0xFA)) {
             t->act[2]++;
-            FIELD(t, s16, 0xC) = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(FIELD(t, u8, 0xCA2));
+            FIELD(t, s16, 0xC) = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(t->unkC86);
         }
         break;
     case 2:
-        if (FIELD(t, s16, 0x12) != 0) {
+        if (t->unk12 != 0) {
             func_006F6E50(t);
         } else {
             n = FIELD(t, s16, 0xC) - 1;

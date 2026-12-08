@@ -14,6 +14,7 @@
 void Item_TakeFromHolder(s16 a);
 s32 f2_func_0066CC60(u32 *args);
 
+/* Script command: takes an item from its holder. */
 s32 f2_func_0066CC60(u32 *args) {
     Item_TakeFromHolder(*(s16 *)args);
     return 0;

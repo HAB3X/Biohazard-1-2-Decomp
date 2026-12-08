@@ -14,8 +14,8 @@ s32 SoftKeyboard_move();
 s32 func_005A8E20(char *);
 void func_005609A0(u8, char *, s32);
 void SoftKeyboard_exit(void);
-void request_bank_one_sound_with_optional_position_and_zero_owner_candidate(s32, s32);
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_bank1_sound_no_owner(s32, s32);
+void request_bank12_sound_by_event(s32);
 s32 input_pressed(s32);
 void *memset(void *, int, unsigned int);
 unsigned strlen(const char *);
@@ -34,7 +34,7 @@ s32 func_005A7CE0(void) {
             memset(D_0062E354, 0, 0x80);
             SoftKeyboard_pos_set(76.0f, 0x118);
             func_00553470(0, 0, 0x21, D_0062E354);
-            request_bank_one_sound_with_optional_position_and_zero_owner_candidate(0, 0x42);
+            request_bank1_sound_no_owner(0, 0x42);
         } else {
             if (!SoftKeyboard_alive_check()) {
                 D_0062DE03[0] = 0;
@@ -68,13 +68,13 @@ s32 func_005A7CE0(void) {
     if (input_pressed(0x100) != 0) {
         D_0062E777[0] ^= 1;
         if (D_0062E777[0] == 0) {
-            request_bank_twelve_sound_by_event_second_entry_candidate(2);
+            request_bank12_sound_by_event(2);
         } else {
-            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            request_bank12_sound_by_event(1);
         }
     } else if (D_0062E777[0] != 0 && input_pressed(0x10) != 0) {
         D_0062E777[0] = 0;
-        request_bank_twelve_sound_by_event_second_entry_candidate(2);
+        request_bank12_sound_by_event(2);
         return 1;
     }
     return D_0062E777[0];

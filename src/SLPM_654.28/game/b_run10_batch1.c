@@ -55,7 +55,7 @@ typedef struct {
     u32 color;
 } ScreenRect;
 void flSetRenderState(s32 a, s32 b);
-void publish_combined_render_mode_from_two_lookup_tables(s32 a, s32 b);
+void publish_combined_render_mode(s32 a, s32 b);
 void net_flps0004(ScreenRect *r);
 typedef struct {
     Vec3 v[2];
@@ -68,7 +68,7 @@ extern PosPair D_007083E0;
 extern PosPair D_00708400;
 void create_pose_shot(s32 a, f32 *m, Vec3 *pos, s32 b);
 void *create_child_render_work_with_default_callback_tail_adapter_candidate(void *m, Vec3 *ofs, s32 mask, s16 id, s32 variant, s32 flags);
-void request_scenario_remapped_bank_two_sound_with_optional_position_candidate(f32 *pos, s32 a);
+void request_bank2_sound_remapped(f32 *pos, s32 a);
 void construct_dual_pool_blue_tinted_transient_light_from_surface_query_candidate(Vec3 *pos);
 extern f32 D_00239E18;
 typedef struct {
@@ -78,13 +78,13 @@ typedef struct {
 extern u8 D_00720890[];
 extern u8 D_0070DC78[];
 s32 func_006AAFC0(s32 id);
-u8 *get_default_character_name_unchecked_candidate(u8 id);
-u8 *get_alternate_character_name_with_ninety_entry_check_candidate(s32 id);
-u8 *get_inventory_action_help_text_unchecked_candidate(s32 id);
+u8 *get_default_character_name_unchecked(u8 id);
+u8 *get_alternate_character_name(s32 id);
+u8 *get_inventory_action_help_text_unchecked(s32 id);
 u8 *strcpy(u8 *d, u8 *s);
 s32 sprintf(u8 *buf, u8 *fmt, ...);
 s32 strlen(u8 *s);
-void create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(s32 a, s32 b, s32 c, s32 d, s32 e, u8 *f);
+void create_text_message_unless_suppressed(s32 a, s32 b, s32 c, s32 d, s32 e, u8 *f);
 typedef struct {
     u8 pad[0xFB7];
     u8 held;
@@ -253,7 +253,7 @@ void draw_four_sixteen_pixel_ui_border_rectangles_candidate(void) {
     ScreenRect r;
 
     flSetRenderState(0x6C, 0);
-    publish_combined_render_mode_from_two_lookup_tables(4, 5);
+    publish_combined_render_mode(4, 5);
     r.x0 = 0;
     r.y0 = 0;
     r.x1 = 0x280;
@@ -293,7 +293,7 @@ void emit_actor_category_fourteen_two_position_actor_and_effect_bundle_candidate
     flmatInit(m);
     create_pose_shot(0, m, &b.v[j->idx], 2);
     create_child_render_work_with_default_callback_tail_adapter_candidate(0, &a.v[j->idx], 0, 0x8E, -1, 0x1A193);
-    request_scenario_remapped_bank_two_sound_with_optional_position_candidate(0, 0xC6);
+    request_bank2_sound_remapped(0, 0xC6);
     construct_dual_pool_blue_tinted_transient_light_from_surface_query_candidate(&a.v[j->idx]);
     Job_Clear(j);
 }
@@ -346,23 +346,23 @@ void func_006AD3A0(u8 *o, u8 mode) {
     s32 len;
 
     if (sel == 0) {
-        strcpy(name, get_default_character_name_unchecked_candidate(o[0xB98]));
+        strcpy(name, get_default_character_name_unchecked(o[0xB98]));
     } else {
         id = func_006AAFC0(sel - 1);
         if (id >= 0) {
-            strcpy(name, get_alternate_character_name_with_ninety_entry_check_candidate(id));
+            strcpy(name, get_alternate_character_name(id));
         } else {
             name[0] = 0;
         }
     }
     if (mode == 0) {
-        sprintf(D_00720890, D_0070DC78, name, get_inventory_action_help_text_unchecked_candidate(0x13));
+        sprintf(D_00720890, D_0070DC78, name, get_inventory_action_help_text_unchecked(0x13));
     } else {
-        sprintf(D_00720890, D_0070DC78, name, get_inventory_action_help_text_unchecked_candidate(0x16));
+        sprintf(D_00720890, D_0070DC78, name, get_inventory_action_help_text_unchecked(0x16));
     }
     len = strlen(D_00720890);
     x = (0x280 - len * 10) / 2;
-    create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(7, x, 0x17C, 0x5A, 0x14, D_00720890);
+    create_text_message_unless_suppressed(7, x, 0x17C, 0x5A, 0x14, D_00720890);
 }
 
 /* Builds a forward offset of radius * 0.3 to 1.0 (random 30 to 99 hundredths) and rotates it by the heading into

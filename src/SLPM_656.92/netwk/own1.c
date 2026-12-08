@@ -78,15 +78,15 @@ s32 cnLBS_Read_PlazaName(u16, void *);
 s32 cnetGet_Room_LastRecvNumber(u16 *);
 s32 func_00556C90();
 s32 flSetRenderState(s32, s32);
-s32 tail_alias_texture_palette_residency_list_admission_candidate(s32, s32 *);
+s32 admit_texture_palette_residency(s32, s32 *);
 s32 release_scene_model_motion_caches_and_mode3_service_candidate();
-s32 set_active_font_cursor_xy_second_entry_candidate(s32, s32);
-s32 format_variadic_text_into_stack_buffer_then_draw_default_font_candidate(s32);
+s32 set_active_font_cursor_xy_second_entry(s32, s32);
+s32 draw_formatted_default_font_text(s32);
 s32 func_00542840(void *);
 s32 func_00542BF0(s32, s32, s32, s32 *);
 s32 func_00542E70();
 s32 clear_overlay_callback_pool();
-void *allocate_first_free_overlay_callback_slot();
+void *allocate_first_free_overlay_callback();
 s32 draw_overlay_definition_chain_as_textured_or_solid_rectangles(s32 *);
 s32 func_005499C0(s32 *);
 extern s32 func_0054F0E0[];
@@ -113,7 +113,7 @@ s32 func_005CFAB0();
 s32 func_005CFB40();
 s32 func_19D230(s32);
 s32 func_19D390(u32);
-s32 func_1B4710();
+s32 free_image_buffer();
 s32 func_703A40();
 void *get_record_table_base(s32);
 s32 memset(s32 *, s32, s32);
@@ -220,7 +220,7 @@ void alloc_and_register_4100_buffer(void) {
 
     tex = rescache_lookup_current(0x4100);
     if (tex != 0) {
-        tail_alias_texture_palette_residency_list_admission_candidate(1, &tex);
+        admit_texture_palette_residency(1, &tex);
         flSetRenderState(4, tex);
     }
 }
@@ -403,7 +403,7 @@ void func_0054DA10(void) {
 void func_0054E230(s8 unk3, s8 unk38, s32 unk10) {
     NetWidget *widget;
 
-    widget = allocate_first_free_overlay_callback_slot();
+    widget = allocate_first_free_overlay_callback();
     if (widget != NULL) {
         widget->unk1 = 0;
         widget->unkC = func_0054E2C0;
@@ -756,7 +756,7 @@ void gs_free_texture_handle(s32 arg0) {
 
 /* Enters the menu state 4: stops the scene effects, clears the overlay callbacks and the effect work, and sets D_0062E64A to 5. */
 void menu_state4_enter(void) {
-    func_1B4710();
+    free_image_buffer();
     release_scene_model_motion_caches_and_mode3_service_candidate();
     clear_overlay_callback_pool();
     clr_eft_work();

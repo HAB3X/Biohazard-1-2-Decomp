@@ -52,11 +52,11 @@ extern StartPoint D_00489C10[];
 
 void *memset(void *p, s32 c, u32 n);
 s32 is_session_submode_1_or_2(void);
-void clear_motion_resource_links_over_whole_node_tree(void *bones);
+void clear_motion_links_over_node_tree(void *bones);
 void func_00825E30(s32 a);
 void refresh_single_actor_active_room_transition_candidate(DrawObjFull *p, s32 a);
-void deactivate_type_four_position_records_and_compact_once_candidate(u8 a);
-void collect_world_resource_positions_adapter_candidate(u16 scenario);
+void deactivate_type_four_position_records(u8 a);
+void collect_world_resource_positions_adapter(u16 scenario);
 void Char_DoZoneAction(DrawObjFull *p, s32 a);
 void serialize_actor_state_message_candidate(DrawObjFull *p, s32 a);
 void Char_DropHeldItems(DrawObjFull *p, s32 a);
@@ -87,7 +87,7 @@ void Char_UpdateHeldItem(void *o);
 void Char_ReadHeadTurn(DrawObjFull *p, s32 a);
 void Char_UpdateHeadLook(DrawObjFull *p, u8 mode);
 void Char_UpdateFace(void *o);
-s32 is_locally_controlled_actor_candidate(DrawObjFull *p);
+s32 is_locally_controlled_actor(DrawObjFull *p);
 void flMemcpy(void *dst, void *src, s32 size);
 
 /* Us (or, online, a player of this machine). */
@@ -98,8 +98,8 @@ void Player_RoomStartOwn(DrawObjFull *p) {
         ItemSlot_ClearAllReservations();
     }
     if (p->unkB98 == 2 && p->isNpc == 0) {
-        deactivate_type_four_position_records_and_compact_once_candidate(p->unkB98);
-        collect_world_resource_positions_adapter_candidate(p->unk1E2);
+        deactivate_type_four_position_records(p->unkB98);
+        collect_world_resource_positions_adapter(p->unk1E2);
     }
     if (p->unkAB8 != 0) {
         Char_DoZoneAction(p, 1);
@@ -241,7 +241,7 @@ void Player_RoomStart(DrawObjFull *p) {
     }
     p->unkBA0 &= ~0x10000;
     p->unkD32 = 0;
-    clear_motion_resource_links_over_whole_node_tree(*(void **)((u8 *)p->model + 0x820));
+    clear_motion_links_over_node_tree(*(void **)((u8 *)p->model + 0x820));
     p->unk4E4[0] = 0;
     p->unk4E4[1] = 0;
     p->unk4E4[2] = 0;
@@ -277,7 +277,7 @@ void Player_RoomStart(DrawObjFull *p) {
     } else {
         Player_RoomStartOther(p);
     }
-    route_session_operation_with_two_zero_arguments(p->kind);
+    route_session_op_two_zero_args(p->kind);
 }
 
 /* The players when a room starts, then what goes with them. */
@@ -334,9 +334,10 @@ s32 f2_func_0068B150(s8 *area, f32 *pos);
 f32 func_0068B270(u8 area);
 void func_0068AA90(u8 area);
 void clear_actor_action_latches_and_send_compact_sequenced_event_candidate(DrawObjFull *o, u8 kind, u8 item);
-s32 return_disabled_resident_feature_query_zero_candidate(s32 flag);
+s32 disabled_feature_query_zero(s32 flag);
 void func_0063E070(DrawObjFull *p, s32 a);
 
+/* Returns v. */
 static inline s32 S32Val(s32 v) {
     return v;
 }
@@ -443,7 +444,7 @@ void Players_Update(void) {
         }
         p->unkC53 = 0;
         FIELD(p, u8, 0x10D1) = 0;   /* (its unk10A9: File 2's fields past 0xFB0 aren't all mapped) */
-        if (return_disabled_resident_feature_query_zero_candidate(8)) {
+        if (disabled_feature_query_zero(8)) {
             p->unkBA0 |= 0x10000000;
         } else {
             p->unkBA0 &= 0xEFFFFFFF;
@@ -564,7 +565,7 @@ void Players_Update(void) {
 #endif
 
 /* Once a frame, after the players' update: their motions, and the play record. */
-#ifdef NON_MATCHING /* first draft; File 1: 99 instructions differ (original: 225), File 2: 193 instructions differ (original: 238) */
+#ifdef NON_MATCHING /* not matching: File 1: 99 instructions differ (original: 225), File 2: 193 instructions differ (original: 238) */
 void postprocess_eight_actor_slots_room_motion_state_and_authority_statistics_candidate(void) {
     DrawObjFull *p;
     f32 h;
@@ -622,7 +623,7 @@ void postprocess_eight_actor_slots_room_motion_state_and_authority_statistics_ca
             }
         }
         Char_UpdateFace(p);
-        if (is_locally_controlled_actor_candidate(p) == 1 && !(p->unkBA0 & 4)) {
+        if (is_locally_controlled_actor(p) == 1 && !(p->unkBA0 & 4)) {
             D_00389650.dist += flAbs(*(f32 *)&p->unk4E4[2]);
             if (p->unkBA0 & 1) {
                 D_00389650.status1++;

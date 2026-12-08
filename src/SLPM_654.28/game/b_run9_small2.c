@@ -35,8 +35,8 @@ void clear_actor_c2b_and_publish_position_dependent_action_record_candidate(Thin
 void select_actor_6c_motion_with_state_dependent_blend_or_advance_existing_candidate(Thing *t, s32 motion, f32 start);
 void activate_actor_animation_track_banks(Thing *t);
 s32 Thing_PickTarget(Thing *t, s32 range);
-void choose_actor_6c_path_action_by_selected_route_value_and_alignment_candidate(Thing *t);
-void save_actor_6c_state_and_dispatch_variant_default_action_candidate(Thing *t);
+void choose_actor_6c_path_action(Thing *t);
+void save_actor_6c_state(Thing *t);
 extern u8 D_0071A074[];
 void save_actor_6c_state_and_initialize_requested_action_candidate(Thing *t, s32 a, s32 b);
 extern f32 D_00239E5C;
@@ -68,12 +68,12 @@ void func_00656D70(Thing *t) {
         t->unkC36 = 0x41;
     case 0:
         t->act[2] = 1;
-        FIELD(t, u8, 0x115) = 0;
+        t->parts[33] = 0;
         func_00658760(t, 8, 0, 0.0f, 10.0f);
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(t, D_0023BF20) > 0) {
-            FIELD(t, u8, 0x115) |= 1;
+            t->parts[33] |= 1;
             if (t->act[0] == 1) {
                 select_actor_state_one_pattern_with_health_weighted_rejection(t);
             } else {
@@ -227,9 +227,9 @@ void func_00694B70(Thing *t) {
     case 2:
         if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
             if (Thing_PickTarget(t, 0xFA)) {
-                choose_actor_6c_path_action_by_selected_route_value_and_alignment_candidate(t);
+                choose_actor_6c_path_action(t);
             } else {
-                save_actor_6c_state_and_dispatch_variant_default_action_candidate(t);
+                save_actor_6c_state(t);
             }
         }
         break;
@@ -427,7 +427,7 @@ void func_006D1360(Thing *t) {
         } else {
             t->act[2] = 1;
             func_006D36F0(t, 5, 0, 0.0f, 5.0f);
-            FIELD(t, u8, 0x115) |= 1;
+            t->parts[33] |= 1;
         }
         t->unkC36 = 0x3C;
         break;
@@ -439,7 +439,7 @@ void func_006D1360(Thing *t) {
         }
         t->act[2] = 1;
         func_006D36F0(t, 5, 0, 0.0f, 5.0f);
-        FIELD(t, u8, 0x115) |= 1;
+        t->parts[33] |= 1;
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(t, 1.0f)) {

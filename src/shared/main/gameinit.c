@@ -14,7 +14,7 @@ extern s32 D_0023BB24;          /* most memory taken under one mark */
 
 extern u8 D_00306590[0xE0];
 s32 flGetFrame(u32 *mark);
-void func_001AE160(void);
+void init_new_game_state(void);
 void func_001B98A0(void);
 void flReleaseFrame(u32 *mark);
 
@@ -117,18 +117,21 @@ typedef struct {
 
 extern Delims D_00239FA0;
 
-void func_001ADEA0(void) {
+/* Clears the table of heap checkpoints and its two counters. */
+void clear_heap_checkpoints(void) {
     memset(D_0029B100, 0, sizeof(D_0029B100));
     D_0023BB20 = 0;
     D_0023BB24 = 0;
 }
 
-void clear_session_settings_block_and_reset_auxiliary_work_candidate(void) {
+/* Clears the session settings and the heap checkpoints. */
+void clear_session_settings(void) {
     memset(D_00306590, 0, sizeof(D_00306590));
-    func_001ADEA0();
+    clear_heap_checkpoints();
 }
 
-void push_front_arena_checkpoint_into_eight_slot_tracker(u32 *mark) {
+/* Records a heap position in the first free of eight checkpoint slots (hangs when all are used). */
+void push_front_arena_checkpoint(u32 *mark) {
     s32 i = 0;
     HeapMark *m = D_0029B100;
 
@@ -149,7 +152,7 @@ void push_front_arena_checkpoint_into_eight_slot_tracker(u32 *mark) {
 }
 
 /* Take memory under the innermost mark. */
-u32 allocate_front_arena_bytes_and_update_checkpoint_usage(u32 size) {
+u32 alloc_front_arena_bytes(u32 size) {
     s32 i = 7;
     HeapMark *m = &D_0029B100[7];
 
@@ -166,7 +169,7 @@ u32 allocate_front_arena_bytes_and_update_checkpoint_usage(u32 size) {
 }
 
 /* Gives back everything taken since a mark (and the marks inside it). */
-void restore_front_arena_checkpoint_and_clear_tracker_suffix(u32 *mark) {
+void pop_front_arena_checkpoint(u32 *mark) {
     s32 i = 0;
     HeapMark *m = D_0029B100;
 
@@ -186,9 +189,11 @@ void restore_front_arena_checkpoint_and_clear_tracker_suffix(u32 *mark) {
     }
 }
 
+/* Empty function. */
 void empty_leaf_1AF900_preserving_v0(void) {
 }
 
+/* Sets up the small bump allocator over the given memory range. */
 void initialize_small_unaligned_bump_arena(u32 base, u32 size) {
     memset(&D_0029B0F0, 0, sizeof(Arena));
     D_0029B0F0.base = base;
@@ -196,7 +201,8 @@ void initialize_small_unaligned_bump_arena(u32 base, u32 size) {
     D_0029B0F0.left = size;
 }
 
-u32 allocate_bytes_from_small_bump_arena_or_null(u32 size) {
+/* Takes size bytes from the small bump allocator and returns their address, or 0 when it is full. */
+u32 alloc_small_arena_bytes(u32 size) {
     Arena *a = &D_0029B0F0;
     u32 p = 0;
 
@@ -208,10 +214,12 @@ u32 allocate_bytes_from_small_bump_arena_or_null(u32 size) {
     return p;
 }
 
+/* Fills a table with 0xFF bytes. */
 void func_001AFB80(void) {
     memset(D_0023BB38, 0xFF, sizeof(D_0023BB38));
 }
 
+/* Returns 1. */
 s32 func_001A85B0(s32 unused) {
     return 1;
 }
@@ -276,7 +284,8 @@ void func_001D9790(void) {
 #pragma pop
 
 #ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
-void func_001AE160(void) {
+/* Clears the game state and sets the starting flags of a new game. */
+void init_new_game_state(void) {
     s32 i;
     s32 bit;
     s32 n;
@@ -299,43 +308,43 @@ void func_001AE160(void) {
 
 /* Memory for the game's systems: a 5.75 MiB block from the heap, split into named areas. */
 #ifdef NON_MATCHING   /* constant and register order near the end (11 instructions) differ */
-differently from the original * / void func_001B94E0(void) {
+differently from the original * / void allocate_game_system_memory(void) {
     func_001A85B0(0);
     D_0023BBA4 = 0;
     func_001AFB80();
-    clear_session_settings_block_and_reset_auxiliary_work_candidate();
+    clear_session_settings();
     D_0023BB94 = 0;
     empty_leaf_1AF900_preserving_v0();
     flSetFPS(1);
-    push_front_arena_checkpoint_into_eight_slot_tracker(D_0023BB68);
-    D_003065D8.a3065E0 = allocate_front_arena_bytes_and_update_checkpoint_usage(0x5C0000);
+    push_front_arena_checkpoint(D_0023BB68);
+    D_003065D8.a3065E0 = alloc_front_arena_bytes(0x5C0000);
     memset((void *)D_003065D8.a3065E0, 0, 0x5C0000);
     D_003065D8.a3065D8 = D_003065D8.a3065E0;
     D_003065D8.a3065DC = D_003065D8.a3065E0 + 0x240000;
     initialize_small_unaligned_bump_arena(D_003065D8.a3065D8, 0x240000);
-    D_003065D8.a306624 = allocate_bytes_from_small_bump_arena_or_null(0x3C000);
+    D_003065D8.a306624 = alloc_small_arena_bytes(0x3C000);
     set_graphics_word_2941A0(D_003065D8.a306624);
-    D_003065D8.a306618 = allocate_bytes_from_small_bump_arena_or_null(0xC000);
-    D_003065D8.a30661C = allocate_bytes_from_small_bump_arena_or_null(0xC000);
-    D_003065D8.a3065F4 = allocate_bytes_from_small_bump_arena_or_null(0x18000);
-    D_003065D8.a3065FC = allocate_bytes_from_small_bump_arena_or_null(0x20000);
-    D_003065D8.a30662C = allocate_bytes_from_small_bump_arena_or_null(0x18000);
-    D_003065D8.a30663C = allocate_bytes_from_small_bump_arena_or_null(0x10000);
-    D_003065D8.a30660C = allocate_bytes_from_small_bump_arena_or_null(0x10000);
-    D_003065D8.a3065F8 = allocate_bytes_from_small_bump_arena_or_null(0x80000);
-    D_003065D8.a306614 = allocate_bytes_from_small_bump_arena_or_null(0x10000);
-    D_003065D8.a306640 = allocate_bytes_from_small_bump_arena_or_null(0x18000);
-    D_003065D8.a306608 = allocate_bytes_from_small_bump_arena_or_null(0x80000);
-    D_003065D8.a306628 = allocate_bytes_from_small_bump_arena_or_null(0x4000);
-    D_003065D8.a306634 = allocate_bytes_from_small_bump_arena_or_null(0xC000);
-    D_003065D8.a306638 = allocate_bytes_from_small_bump_arena_or_null(0x5400);
+    D_003065D8.a306618 = alloc_small_arena_bytes(0xC000);
+    D_003065D8.a30661C = alloc_small_arena_bytes(0xC000);
+    D_003065D8.a3065F4 = alloc_small_arena_bytes(0x18000);
+    D_003065D8.a3065FC = alloc_small_arena_bytes(0x20000);
+    D_003065D8.a30662C = alloc_small_arena_bytes(0x18000);
+    D_003065D8.a30663C = alloc_small_arena_bytes(0x10000);
+    D_003065D8.a30660C = alloc_small_arena_bytes(0x10000);
+    D_003065D8.a3065F8 = alloc_small_arena_bytes(0x80000);
+    D_003065D8.a306614 = alloc_small_arena_bytes(0x10000);
+    D_003065D8.a306640 = alloc_small_arena_bytes(0x18000);
+    D_003065D8.a306608 = alloc_small_arena_bytes(0x80000);
+    D_003065D8.a306628 = alloc_small_arena_bytes(0x4000);
+    D_003065D8.a306634 = alloc_small_arena_bytes(0xC000);
+    D_003065D8.a306638 = alloc_small_arena_bytes(0x5400);
     D_003065D8.a306604 = D_003065D8.a3065F4 + 0x8000;
     D_003065D8.a3065F0 = D_003065D8.a3065DC;
     D_003065D8.a306610 = D_003065D8.a3065DC + 0xA0000;
     D_003065D8.a306600 = D_003065D8.a3065F0 + 0x180000;
     D_003065D8.a306630 = ((u32)malloc(0x110000 + 0x3F) + 0x3F) & ~0x3F;
     D_003065D8.a306620 = D_003065D8.a306610 + 0x18000;
-    func_001AE160();
+    init_new_game_state();
     func_001B98A0();
     func_001D9790();
 }

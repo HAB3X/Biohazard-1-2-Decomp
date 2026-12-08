@@ -10,6 +10,7 @@
 
 static s32 classify_actor_command_target_active_and_saved_link_policy_candidate(Npc *n, DrawObjFull *p);
 
+/* Returns 1, 2 or 0 for a command target by whether it is active and visible and what its flags say. */
 static s32 classify_actor_command_target_active_and_saved_link_policy_candidate(Npc *n, DrawObjFull *p) {
     if (p->active && p->visible) {
         if (n->unkBA0 & 0x8000000) {

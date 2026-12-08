@@ -16,7 +16,8 @@ extern s32 D_0023C004;
 extern SceneFlags D_0048AC10;
 extern u32 D_0048ABD0[][0x10];
 
-static s32 query_first_context_selected_script_flag_family(u32 n) {
+/* Tests script flag n in the current script context. */
+static s32 query_first_context_selected_script_flag(u32 n) {
     s32 p = D_0023C004;
 
     if (p == 0) {

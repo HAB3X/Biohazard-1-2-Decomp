@@ -6,21 +6,23 @@
 
 extern u16 D_0048BDE0[];
 
-s32 classify_timed_claim_slot_against_local_owner_and_sequence(s32 n);
+s32 classify_timed_claim_slot_against_local(s32 n);
 void Script_SkipFalseIf(void);
 
+/* Script condition: skips the following block unless a timed claim slot is held (or is not held, if negated);
+   returns 2 when it skips. */
 s32 script_op_condition_predicate_nonzero(u32 *args) {
     u32 n = args[0];
     s32 v = args[1];
 
     D_0048BE70.unk78[(u8)D_0048BE70.cur]++;
     if (v != 0) {
-        if (classify_timed_claim_slot_against_local_owner_and_sequence(n) != 0) {
+        if (classify_timed_claim_slot_against_local(n) != 0) {
             Script_SkipFalseIf();
             return 2;
         }
     } else {
-        if (classify_timed_claim_slot_against_local_owner_and_sequence(n) == 0) {
+        if (classify_timed_claim_slot_against_local(n) == 0) {
             Script_SkipFalseIf();
             return 2;
         }
@@ -28,18 +30,20 @@ s32 script_op_condition_predicate_nonzero(u32 *args) {
     return 0;
 }
 
+/* Script condition: skips the following block unless a timed claim slot is held by this player (or is not, if
+   negated); returns 2 when it skips. */
 s32 script_op_condition_predicate_equals_one(u32 *args) {
     u32 n = args[0];
     s32 v = args[1];
 
     D_0048BE70.unk78[(u8)D_0048BE70.cur]++;
     if (v != 0) {
-        if (classify_timed_claim_slot_against_local_owner_and_sequence(n) != 1) {
+        if (classify_timed_claim_slot_against_local(n) != 1) {
             Script_SkipFalseIf();
             return 2;
         }
     } else {
-        if (classify_timed_claim_slot_against_local_owner_and_sequence(n) == 1) {
+        if (classify_timed_claim_slot_against_local(n) == 1) {
             Script_SkipFalseIf();
             return 2;
         }
@@ -50,6 +54,8 @@ s32 script_op_condition_predicate_equals_one(u32 *args) {
 #ifdef VERSION_F2
 #define SCRIPT_CUR (*(u8 *)0x491291)
 #endif
+/* Script condition: skips the following block unless a bit of a halfword mask is set (or clear, if negated);
+   returns 2 when it skips. */
 s32 script_op_condition_halfword_mask(u32 *args) {
     u32 n = args[0];
     s32 v = args[1];
@@ -73,6 +79,7 @@ s32 script_op_condition_halfword_mask(u32 *args) {
     return 0;
 }
 
+/* Script command: sets a packed parameter on every kind 1 zone record with the given id; returns 0. */
 s32 script_op_set_type_one_packed_parameter(u32 *args) {
     ZoneRec *a;
     u32 id = args[0];

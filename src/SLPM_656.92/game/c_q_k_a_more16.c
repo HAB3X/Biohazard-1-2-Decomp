@@ -20,7 +20,7 @@ s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
 extern u8 D_0071E010[];
 extern u8 D_0071E088[];
 extern s32 D_00389660[];
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+s32 is_locally_controlled_actor(DrawObjFull *o);
 void or_primary_animation_track_flags_82(DrawObjFull *o);
 s32 Char_TakeMotionChange(DrawObjFull *o);
 void Char_SaveStart(DrawObjFull *o);
@@ -37,15 +37,15 @@ void func_0060D7E0(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        FIELD(o, u8, 0x54B) = 0x41;
+        o->unk54F = 0x41;
         FIELD(o, u8, 0xD14) = 1;
         Char_SaveStart(o);
         o->act[2]++;
         FIELD(o, u32, 0x4E4) = 0;
         FIELD(o, u32, 0x4E8) = 0;
         FIELD(o, u32, 0x4EC) = 0;
-        FIELD(o, s16, 0xBE0) = 0;
-        if (is_locally_controlled_actor_candidate(o) == 1) {
+        o->unkBC8 = 0;
+        if (is_locally_controlled_actor(o) == 1) {
             D_00389660[0]++;
         }
     case 1:
@@ -94,15 +94,15 @@ void func_0060E340(DrawObjFull *o) {
     }
     switch (o->act[2]) {
     case 0:
-        FIELD(o, u8, 0x54B) = 0x41;
+        o->unk54F = 0x41;
         FIELD(o, u8, 0xD14) = 1;
         Char_SaveStart(o);
         o->act[2]++;
         FIELD(o, u32, 0x4E4) = 0;
         FIELD(o, u32, 0x4E8) = 0;
         FIELD(o, u32, 0x4EC) = 0;
-        FIELD(o, s16, 0xBE0) = 0;
-        if (is_locally_controlled_actor_candidate(o) == 1) {
+        o->unkBC8 = 0;
+        if (is_locally_controlled_actor(o) == 1) {
             D_00389660[0]++;
         }
     case 1:

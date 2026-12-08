@@ -43,9 +43,10 @@ extern s16 D_0071CFD0[];
 extern u8 D_0071A071[];
 extern u8 D_24B1D0;
 
+/* Shows the actor, sets a wait from its data and starts its motion, then moves it on when the wait ends. */
 void func_006F6C00(Thing *t) {
-    FIELD(t, u8, 0xBBD) = 1;
-    FIELD(t, u8, 0x32) = 0xFF;
+    t->unkBA5 = 1;
+    t->unk32 = 0xFF;
     FIELD(t, u32, 0xCB0) |= 0x209;
     switch (t->act[2]) {
     case 0:
@@ -66,9 +67,11 @@ void func_006F6C00(Thing *t) {
     }
 }
 
+/* Shows the actor, starts its motion at a node's position and a 40-frame wait, then moves it on when the wait
+   ends. */
 void func_005E8BC0(Thing *t) {
     FIELD(t, s16, 0x546) = 5;
-    FIELD(t, u8, 0x32) = 0xFF;
+    t->unk32 = 0xFF;
     FIELD(t, u32, 0xCB0) |= 0x209;
     switch (t->act[2]) {
     case 0:
@@ -91,6 +94,7 @@ void func_005E8BC0(Thing *t) {
     }
 }
 
+/* Plays the actor's motion and toggles its mode on a button, running two steps when it turns off. */
 void func_006829C0(Thing *t) {
     switch (t->act[2]) {
     case 0:
@@ -115,19 +119,21 @@ void func_006829C0(Thing *t) {
     }
 }
 
+/* Starts a motion with a contact descriptor, then moves the actor to its next state, or to a flagged one when its
+   flag is set. */
 void func_00579C50(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
         func_0057A6E0(t, 0x15E);
-        FIELD(t, u8, 0xB36) = 0;
-        FIELD(t, u8, 0x115) &= 0xFE;
+        t->unkB1E = 0;
+        t->parts[33] &= 0xFE;
         attach_contact_descriptor_from_three_banks_to_owner_packet(t, 0xF, 1);
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
             f2_func_0057A480(t, 1, 0);
-        } else if (FIELD(t, u8, 0xB36) == 1) {
+        } else if (t->unkB1E == 1) {
             if (func_0057E600(t)) {
                 FIELD(t, u32, 0xCB0) |= 0x2000;
                 f2_func_0057A480(t, 2, 1);
@@ -137,14 +143,16 @@ void func_00579C50(Thing *t) {
     }
 }
 
+/* Turns the actor by its previous state, starts motion 0x11, then moves it to action 4, substate 1 or 2 by its
+   health when the animation ends. */
 void func_006577B0(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        if (FIELD(t, s16, 0x520) == 0xE) {
-            FIELD(t, s16, 0x92) += 0x71C7;
-        } else if (FIELD(t, s16, 0x520) == 0xF) {
-            FIELD(t, s16, 0x92) += -0x8000;
+        if (t->unk520 == 0xE) {
+            t->rot[1] += 0x71C7;
+        } else if (t->unk520 == 0xF) {
+            t->rot[1] += -0x8000;
         }
         func_00659EA0(t, 0x11, 0.0f);
         activate_actor_animation_track_banks(t);
@@ -161,12 +169,13 @@ void func_006577B0(Thing *t) {
     }
 }
 
+/* Starts motion 0x16 with a timer and, in scenario 0x1B, sets event flag 0x3C when the timer ends. */
 void func_005D7B00(Thing *t) {
-    FIELD(t, u8, 0x32) = 0xFF;
+    t->unk32 = 0xFF;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        FIELD(t, s16, 0xC4C) = 0;
+        t->unkC2E = 0;
         func_005D9DB0(t, 0x16, 0.0f);
         t->unkE = 0x3C / D_24B1D0;
         break;
@@ -174,7 +183,7 @@ void func_005D7B00(Thing *t) {
         if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
             func_005D9860(t, 4, 0);
         }
-        if (FIELD(t, u16, 0x1E2) == 0x1B) {
+        if (t->scenario == 0x1B) {
             if (--t->unkE == 0) {
                 if (!((*(u32 *)0x48FFF4) & 0x10000000)) {
                     EvFlag_PutAsOurs(0x3C, 1);
@@ -185,15 +194,17 @@ void func_005D7B00(Thing *t) {
     }
 }
 
+/* Shows the actor, starts motion 1 with a wait taken from a table, then chooses its idle or roam state when the
+   wait ends. */
 void func_005EFCD0(Thing *t) {
     FIELD(t, s16, 0x546) = 0xD;
-    FIELD(t, u8, 0x32) = 0xFF;
+    t->unk32 = 0xFF;
     FIELD(t, u32, 0xCB0) |= 0x209;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
         t->visible = 1;
-        t->unkE = D_0071CFD0[D_0071A071[FIELD(t, u8, 0xBB0) * 0x60] & 7];
+        t->unkE = D_0071CFD0[D_0071A071[t->set * 0x60] & 7];
         request_actor_motion_without_blend_or_advance_when_already_current_candidate_005F0D10(t, 1);
         activate_actor_animation_track_banks(t);
         func_00615C90(t);
@@ -207,12 +218,14 @@ void func_005EFCD0(Thing *t) {
     }
 }
 
+/* Shows the actor and binds its cached target, plays one of two motions, then routes the actor by its health when
+   the animation ends. */
 void func_005E6790(Thing *t) {
     t->visible = 1;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        bind_cached_target(t, FIELD(t, u8, 0xC41));
+        bind_cached_target(t, t->unkC24);
         if (FIELD(t, u8, 0xB37) == 0) {
             func_005E94F0(t, 0xB, 0);
         } else {

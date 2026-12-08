@@ -21,7 +21,7 @@ typedef struct {
 
 Obj250L *func_005ABAA0(u8 id);
 void flmatGetTrans(f32 *out, const f32 *m);
-void request_scenario_remapped_bank_two_sound_with_optional_position_candidate(f32 *pos, s32 id);
+void request_bank2_sound_remapped(f32 *pos, s32 id);
 u16 func_001ADEF0(s32 a);
 
 /* Follows effect `id`; when the effect's height first drops to the watched level, plays one of two sounds at its position. */
@@ -42,7 +42,7 @@ void func_005AB090(FollowTask *t) {
         at.y += fx->pos.y;
         at.z += fx->pos.z;
         if (fx->pos.y <= t->level && t->prevY > t->level) {
-            request_scenario_remapped_bank_two_sound_with_optional_position_candidate((f32 *)&at, t->sound + (func_001ADEF0(1) & 1));
+            request_bank2_sound_remapped((f32 *)&at, t->sound + (func_001ADEF0(1) & 1));
         }
         t->prevY = fx->pos.y;
         break;
@@ -62,7 +62,7 @@ void func_005AB650(FollowTask *t) {
         t->state++;
     case 1:
         if (FIELD(t->owner, s16, 0xF6) == (u32)t->level) {
-            request_scenario_remapped_bank_two_sound_with_optional_position_candidate((f32 *)&at, t->sound + (func_001ADEF0(1) & 1));
+            request_bank2_sound_remapped((f32 *)&at, t->sound + (func_001ADEF0(1) & 1));
         }
         break;
     default:

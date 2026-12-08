@@ -56,6 +56,7 @@ u8 *func_006ABA20(s32 n) {
     return D_00720680;
 }
 
+/* Records another player's room, position and a 90-frame wait for the map display. */
 void func_006AD4C0(s32 p) {
     DrawObjFull *o;
 
@@ -69,7 +70,8 @@ void func_006AD4C0(s32 p) {
     }
 }
 
-s32 test_map_room_admission_byte_candidate(s32 unused, s32 room) {
+/* Tells whether the map is loaded and has seen the given room. */
+s32 test_map_room_admission_byte(s32 unused, s32 room) {
     MapData *m = &D_00720990;
 
     if (D_00720990.loaded != 0 && m->seen[room] != 0) {

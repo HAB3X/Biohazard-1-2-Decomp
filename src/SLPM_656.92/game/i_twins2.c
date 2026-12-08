@@ -15,7 +15,7 @@ s32 shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type
 void func_003404F0(f32 *out, f32 *a, f32 *b);
 void tick_actor_6d6de0_scenario16_wait_for_flag_candidate(ActorF2 *a);
 void tick_actor_6d6de0_approach_fixed_scenario_position_candidate(ActorF2 *a);
-void finish_actor_6d6de0_scenario_sequence_after_fcc_clear_candidate(ActorF2 *a);
+void finish_actor_6d6de0_scenario_sequence(ActorF2 *a);
 
 /* Returns the requested kind while the peer is within that kind's range, and 0 once it is out of range. */
 s32 filter_kind_by_distance(ActorF2 *a, s32 kind) {
@@ -43,7 +43,7 @@ s32 filter_kind_by_distance(ActorF2 *a, s32 kind) {
 }
 
 /* Runs the scenario 0x16 sequence step selected by the actor's phase (0x1168); other scenarios just restart the held state. */
-void dispatch_actor_6d6de0_scenario16_sequence_candidate(ActorF2 *a) {
+void dispatch_actor_6d6de0_scenario16(ActorF2 *a) {
     if (a->unk1E2 == 0x16) {
         switch (a->unk1168) {
         case 0:
@@ -53,7 +53,7 @@ void dispatch_actor_6d6de0_scenario16_sequence_candidate(ActorF2 *a) {
             tick_actor_6d6de0_approach_fixed_scenario_position_candidate(a);
             break;
         case 2:
-            finish_actor_6d6de0_scenario_sequence_after_fcc_clear_candidate(a);
+            finish_actor_6d6de0_scenario_sequence(a);
             break;
         case 3:
             ActorF2_EnterState(a, 0);

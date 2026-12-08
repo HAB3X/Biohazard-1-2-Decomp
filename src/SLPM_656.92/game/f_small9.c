@@ -53,9 +53,9 @@ extern PlayerRow D_0071A030[];
 #define D_00491192 (*(u8 *)0x491192)
 extern NpcRecord D_003614F0[];
 void *create_callback_task(void *owner, void *fn);
-s32 return_disabled_resident_feature_query_zero_candidate(s32 id);
-s32 allocate_lighting_primary_record_with_optional_payload_and_two_tags_candidate(LightDef *def, u8 group, u8 kind);
-void *allocate_lighting_auxiliary_record_and_optionally_copy_52_byte_payload_candidate(LightDef *def, u8 group);
+s32 disabled_feature_query_zero(s32 id);
+s32 allocate_lighting_primary_record(LightDef *def, u8 group, u8 kind);
+void *allocate_lighting_auxiliary_record(LightDef *def, u8 group);
 void func_005A8F20(void);
 void func_005A90B0(void);
 /* match: no prototype, one caller passes one argument and another two. */
@@ -231,11 +231,11 @@ void func_0068DCC0(ActorF2 *a, Vec3 *pos) {
     LightTask *task;
 
     def = D_0072D980;
-    if (return_disabled_resident_feature_query_zero_candidate(0xAE) == 0) {
+    if (disabled_feature_query_zero(0xAE) == 0) {
         def.pos = *pos;
         if ((task = create_callback_task(NULL, func_005A8F20)) != NULL) {
-            task->primary = allocate_lighting_primary_record_with_optional_payload_and_two_tags_candidate(&def, a->unk175, 0);
-            task->aux = allocate_lighting_auxiliary_record_and_optionally_copy_52_byte_payload_candidate(&def, a->unk175);
+            task->primary = allocate_lighting_primary_record(&def, a->unk175, 0);
+            task->aux = allocate_lighting_auxiliary_record(&def, a->unk175);
         }
     }
 }
@@ -246,10 +246,10 @@ void func_0068DF60(ActorF2 *a, Vec3 *pos) {
     LightTask *task;
 
     def = D_0072DA40;
-    if (return_disabled_resident_feature_query_zero_candidate(0xAE) == 0) {
+    if (disabled_feature_query_zero(0xAE) == 0) {
         def.pos = *pos;
         if ((task = create_callback_task(NULL, func_005A90B0)) != NULL) {
-            task->primary = allocate_lighting_primary_record_with_optional_payload_and_two_tags_candidate(&def, a->unk175, 0);
+            task->primary = allocate_lighting_primary_record(&def, a->unk175, 0);
             task->aux = a;
         }
     }

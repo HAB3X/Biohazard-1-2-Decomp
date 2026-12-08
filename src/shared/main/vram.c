@@ -1,6 +1,7 @@
 /* GS memory allocation: the stack of fixed blocks and the list of textures now in VRAM. */
 #include "system.h"
 
+/* Takes the first unused video memory record, or NULL when all 0x200 are in use. */
 // src: MH1 0x0018B450
 TexEntry *flPS2PullVramWork(void) {
     s32 i;
@@ -14,6 +15,7 @@ TexEntry *flPS2PullVramWork(void) {
     return NULL;
 }
 
+/* Unlinks a video memory record from the list and frees it. */
 // src: MH1 0x0018B4C0
 void flPS2PushVramWork(TexEntry *e) {
     TexEntry *prev = e->prev;
@@ -61,6 +63,7 @@ s32 flPS2DeleteVramList(FlTexture *t) {
     return 1;
 }
 
+/* Frees every video memory record. */
 // src: MH1 0x0018B820
 s32 flPS2DeleteAllVramList(void) {
     while (flVramList != NULL) {
@@ -69,6 +72,7 @@ s32 flPS2DeleteAllVramList(void) {
     return 1;
 }
 
+/* Reserves a block of video memory of the given size and returns its address, or 0 when none is left. */
 u32 Vram_AllocBlock(u32 size) {
     s32 i;
     u32 blocks;
@@ -96,7 +100,7 @@ u32 Vram_AllocBlock(u32 size) {
 /* @bug: the search runs over 0x200 entries of the 6-entry table and only index 6 counts as "not found", so an
    address with no match clears memory past the table; and the signed halfword read never matches an address
    with bit 15 set. */
-void func_0019C020(u32 addr) {
+void release_vram_block(u32 addr) {
     s32 i;
     VramBlock *b;
 

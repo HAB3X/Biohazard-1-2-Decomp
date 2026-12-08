@@ -41,7 +41,7 @@ s8 Thing_Notices(Thing *t, DrawObjFull *o, s32 range, s32 b, f32 farLimit) {
         if (test_actor_category_two_substate_forty_one_candidate(o)) {
             return 0;
         }
-        if (!(FIELD(o, u32, 0xCF0) & 0xFF000000)) {
+        if (!(o->unkCE8 & 0xFF000000)) {
             return 0;
         }
     }
@@ -53,7 +53,7 @@ s8 Thing_Notices(Thing *t, DrawObjFull *o, s32 range, s32 b, f32 farLimit) {
         dist = Thing_MeasureNpcDistance(t, o->kind);
         break;
     default:
-        dist = FIELD(t, f32, 0xBEC);
+        dist = t->unkBD4;
         break;
     }
     if (!(farLimit < dist)) {

@@ -72,7 +72,7 @@ void motion_event_callback_5a0a20_no_op(DrawObjFull *o, f32 speed) {
 }
 
 /* Runs the scene's own record operation for the five scenes (6, 10, 15, 26 and 40) that have one. */
-s32 dispatch_scene_record_operation_by_seven_numeric_scenarios(void *room, void *mark, u8 a, s32 b) {
+s32 dispatch_scene_record_operation(void *room, void *mark, u8 a, s32 b) {
     s32 result = 0;
 
     switch (D_00306590.unk1A) {

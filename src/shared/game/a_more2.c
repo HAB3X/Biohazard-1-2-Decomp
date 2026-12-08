@@ -38,7 +38,7 @@ void publish_actor_pending_interaction_code_candidate(void *o, u8 code);
 void clear_pose_work_active_and_render_flags_then_return_pool_record(void *w);
 extern u16 D_003065B2[];
 extern u8 D_0048BF50[];
-s32 classify_timed_claim_slot_against_local_owner_and_sequence(s32 slot);
+s32 classify_timed_claim_slot_against_local(s32 slot);
 void request_or_release_timed_claim_slot_using_local_session_owner(s32 slot, s32 a, s32 b);
 extern Vec3 D_006D66D0;
 extern DrawObjFull D_00476DD0[];
@@ -57,10 +57,12 @@ void select_related_actor_motion_or_tick_when_already_selected_candidate(DrawObj
 void set_related_actor_action_and_initialize_transition_candidate(DrawObjFull *o, s32 act, s32 step);
 extern u8 D_003614F0[];
 extern u8 D_0071A030[];
-void dispatch_scene_record_operation_by_seven_numeric_scenarios(u8 *rec, u8 *req, u8 op, s32 a);
+void dispatch_scene_record_operation(u8 *rec, u8 *req, u8 op, s32 a);
 void tick_fade_linked_sequence(u8 *o);
 void set_seven_sequence_part_visibility_bytes_from_mask_38(u8 *o);
 
+/* Returns an item of a 64-record pool to its free table and unlinks it from the active list; returns 0 when the
+   table is full. */
 s32 func_00551F20(PoolRecA *n) {
     if (D_0023BDA4 == 0x40) {
         return 0;
@@ -93,6 +95,8 @@ s32 func_00551F20(PoolRecA *n) {
     return 1;
 }
 
+/* Returns an item of a second 64-record pool to its free table and unlinks it from the active list; returns 0 when
+   the table is full. */
 s32 func_005A9890(PoolRecB *n) {
     if (D_0023BD98 == 0x40) {
         return 0;
@@ -125,7 +129,8 @@ s32 func_005A9890(PoolRecB *n) {
     return 1;
 }
 
-void create_class_zero_actor_bound_model_slot_curve_task(DrawObjFull *o, s32 slot, s32 b) {
+/* For a class 0 actor, creates a task that binds a model slot to the actor's pose. */
+void create_class_zero_actor_bound_model_slot(DrawObjFull *o, s32 slot, s32 b) {
     u8 *t;
 
     if (o->type == 0) {
@@ -138,7 +143,8 @@ void create_class_zero_actor_bound_model_slot_curve_task(DrawObjFull *o, s32 slo
     }
 }
 
-s32 select_object_scene_program_code_from_selector_and_slot_style_byte(u8 sel, u8 slot) {
+/* Returns the scene program code for the object slot (0xB or 0xD), plus 8 for the second kind. */
+s32 select_object_scene_program_code(u8 sel, u8 slot) {
     s32 r = 0;
 
     switch (slot) {
@@ -159,6 +165,7 @@ s32 select_object_scene_program_code_from_selector_and_slot_style_byte(u8 sel, u
     return r;
 }
 
+/* Waits until the effect has finished its work, then flags it done and returns its pool record. */
 void func_00553E80(DrawObjFull *o) {
     switch (o->act[0]) {
     case 0:
@@ -174,7 +181,8 @@ void func_00553E80(DrawObjFull *o) {
     }
 }
 
-void create_transform_at_fixed_position_then_recycle_task_candidate(u8 *j) {
+/* Creates a pose shot at a fixed position and clears the job. */
+void create_transform_at_fixed_position(u8 *j) {
     f32 m[16];
     Vec3 pos = D_006D5DE8;
 
@@ -187,6 +195,7 @@ void create_transform_at_fixed_position_then_recycle_task_candidate(u8 *j) {
     }
 }
 
+/* Ends a pose request: publishes interaction code 0 when needed, clears its two player flags and frees the job. */
 void finish_pose_request_clear_two_session_flags_and_recycle_candidate(u8 *j, void *a) {
     if ((s8)j[6] == 0) {
         publish_actor_pending_interaction_code_candidate(a, 0);
@@ -196,10 +205,12 @@ void finish_pose_request_clear_two_session_flags_and_recycle_candidate(u8 *j, vo
     Job_Clear(j);
 }
 
-void wait_request_completion_with_periodic_cancel_candidate(u8 *j) {
+/* Waits for a timed claim to resolve, then clears its flag and frees the job; asks again every 300 frames while it
+   waits. */
+void wait_request_completion(u8 *j) {
     s16 t;
 
-    if (classify_timed_claim_slot_against_local_owner_and_sequence(*(s32 *)(j + 0x68)) == 1) {
+    if (classify_timed_claim_slot_against_local(*(s32 *)(j + 0x68)) == 1) {
         PlayerFlag_Put(*(s32 *)(j + 0x64), 0, j[0x100]);
         Job_Clear(j);
         return;
@@ -212,7 +223,9 @@ void wait_request_completion_with_periodic_cancel_candidate(u8 *j) {
     }
 }
 
-void resume_or_recycle_actor_request_on_actor_flag_candidate(u8 *j, DrawObjFull *a) {
+/* Moves the request on when its actor is still valid, otherwise clears its flag, releases its claim and frees the
+   job. */
+void resume_or_recycle_actor_request(u8 *j, DrawObjFull *a) {
     if ((FIELD(a, u8, 0xFF0) == 0 || FIELD(a, u16, 0x1E2) == D_003065B2[0]) && D_0048BF50[0] == 0 && (a->unkBA4 & 0x40)) {
         j[4] = j[3];
         j[3] = 5;
@@ -226,6 +239,7 @@ void resume_or_recycle_actor_request_on_actor_flag_candidate(u8 *j, DrawObjFull 
     Job_Clear(j);
 }
 
+/* In an online session, sends a type 9 message with an item slot and two operation bytes. */
 void route_resource_operation_state_message_candidate(u16 a, u8 b, u8 c) {
     u8 m[0x30];         /* match: the original reserves 0x30 bytes of locals (the message is the first 8) */
 
@@ -239,7 +253,8 @@ void route_resource_operation_state_message_candidate(u16 a, u8 b, u8 c) {
     }
 }
 
-void invoke_selected_player_matrix_position_effect_then_clear_callback_candidate(u8 *j) {
+/* Spawns a contact effect group at a fixed position on the selected player and frees the job. */
+void invoke_selected_player_matrix_position(u8 *j) {
     f32 m[16];
     Vec3 pos = D_006D66D0;
 
@@ -249,7 +264,8 @@ void invoke_selected_player_matrix_position_effect_then_clear_callback_candidate
     Job_Clear(j);
 }
 
-s8 count_active_type3200_instances_with_active_resource_records_candidate(void) {
+/* Counts the active type 0x3200 item objects in the list. */
+s8 count_active_type3200_instances(void) {
     s8 n = 0;
     u8 *p;
 
@@ -261,7 +277,9 @@ s8 count_active_type3200_instances_with_active_resource_records_candidate(void) 
     return n;
 }
 
-void primary_one_state3_select_idle_descriptor_until_animation_result_positive_candidate(DrawObjFull *o) {
+/* Starts one of two idle motions, then chooses the actor's next state from its contact and target when the
+   animation ends. */
+void primary_one_state3_select_idle(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
@@ -280,7 +298,8 @@ void primary_one_state3_select_idle_descriptor_until_animation_result_positive_c
     }
 }
 
-void primary_two_state7_descriptor10_contact_until_animation_completion_candidate(DrawObjFull *o) {
+/* Starts motion 0x10 with a contact descriptor, then returns the actor to action 1 when the animation ends. */
+void primary_two_state7_descriptor10_contact(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
@@ -296,7 +315,9 @@ void primary_two_state7_descriptor10_contact_until_animation_completion_candidat
     }
 }
 
-void primary_four_state5_zero_health_and_descriptor30_candidate(DrawObjFull *o) {
+/* Starts motion 0x30 for an actor whose health is gone, then moves it to action 4, substate 3 when the animation
+   ends. */
+void primary_four_state5_zero_health(DrawObjFull *o) {
     FIELD(o, u32, 0xC94) |= 0x201;
     o->unk54A |= 4;
     o->unk31[1] = 0xFF;
@@ -315,7 +336,8 @@ void primary_four_state5_zero_health_and_descriptor30_candidate(DrawObjFull *o) 
     func_0057E760(o, 0);
 }
 
-void suppress_contact_queue_while_waiting_signed_timer_then_return_to_idle_candidate(DrawObjFull *o) {
+/* Starts motion 0 on the related actor, counts down its wait, then returns it to action 1. */
+void suppress_contact_queue(DrawObjFull *o) {
     s16 t;
 
     o->unk31[1] = 0xFF;
@@ -336,7 +358,9 @@ void suppress_contact_queue_while_waiting_signed_timer_then_return_to_idle_candi
     }
 }
 
-void primary_four_state8_zero_health_and_descriptor33_candidate(DrawObjFull *o) {
+/* Starts motion 0x33 for an actor whose health is gone, then moves it to action 4, substate 6 when the animation
+   ends. */
+void primary_four_state8_zero_health(DrawObjFull *o) {
     FIELD(o, u32, 0xC94) |= 0x201;
     o->unk54A |= 4;
     o->unk31[1] = 0xFF;
@@ -354,6 +378,7 @@ void primary_four_state8_zero_health_and_descriptor33_candidate(DrawObjFull *o) 
     }
 }
 
+/* Fades a linked sequence and, when its timer runs out, shows the parts a mask chooses. */
 void advance_fallback_sequence_and_enable_selected_parts_after_signed_timer(u8 *o) {
     s16 t;
 

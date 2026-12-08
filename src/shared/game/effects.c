@@ -152,7 +152,7 @@ void func_00346E40(DrawObjFull *o, s32 bone, Thing *t, u8 at, s16 *angle);
 void func_00346BB0(s16 *v, s32 to, s32 step);
 void add_rotated_local_velocity_to_pose_work_xyz(Obj250L *t);
 void func_00554810(Obj250L *p);
-void attenuate_spatial_sound_then_request_or_change_candidate(s32 a, s32 b, u8 c, s32 d, s32 e, s32 f, u8 g);
+void attenuate_spatial_sound_and_request(s32 a, s32 b, u8 c, s32 d, s32 e, s32 f, u8 g);
 void dispatch_eight_follow_work_variants_to_parent_grid_or_timed_scalar_handlers(Obj250L *e);
 void flmatRotY33(Mat44 *m, f32 a);
 void clear_pose_work_active_and_render_flags_then_return_pool_record(Obj250L *e);
@@ -964,12 +964,12 @@ void func_00554740(Obj250L *p, s32 k, s32 b, DrawObjFull *owner) {
     FIELD(p, void *, 0x98) = owner;
 }
 
-/* attenuate_spatial_sound_then_request_or_change_candidate (0xC) with a and b for an owner whose unk554 or variant is set. */
+/* attenuate_spatial_sound_and_request (0xC) with a and b for an owner whose unk554 or variant is set. */
 void request_actor_bank_twelve_sound_at_explicit_position_when_actor_tags_present(Thing *t, s32 a, s32 b) {
     s32 k = t->unk554;
 
     if (k != 0 || t->variant != 0) {
-        attenuate_spatial_sound_then_request_or_change_candidate(0xC, a, k, b, 1, 0, t->variant);
+        attenuate_spatial_sound_and_request(0xC, a, k, b, 1, 0, t->variant);
     }
 }
 

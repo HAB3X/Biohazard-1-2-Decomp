@@ -16,7 +16,8 @@ typedef struct {
     f32 z;
 } PosView;
 
-void step_actor_five_units_toward_horizontal_goal_unless_within_float_threshold(Thing *t, f32 *goal, f32 threshold) {
+/* Moves the actor five units toward a goal on the ground plane, unless it is already within the threshold. */
+void step_actor_five_units_toward_horizontal(Thing *t, f32 *goal, f32 threshold) {
     PosView *v = (PosView *)t;
     f32 dx;
     f32 dz;

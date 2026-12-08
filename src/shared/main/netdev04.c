@@ -7,6 +7,7 @@ extern u8 PppRecognize;
 
 extern s16 Ppp_connection_param[8];
 
+/* Steps the PPP connection parameter to its next value (1 to 3 to 2) when connecting fails. */
 // src: MH1 0x00238070
 int _reset_recognize(void) {
     switch (Ppp_connection_param[0]) {

@@ -27,33 +27,33 @@ void maintain_target_chase_goal_with_periodic_proxy_and_ray_admission_candidate(
 s32 test_actor_related_target_vertical_and_state_action_admission_candidate(Thing *t);
 s32 select_actor_height_and_related_flag_action_transition_candidate(Thing *t);
 
-void tick_chase_entry_until_target_proximity_direction_or_clip_transition(Thing *t) {
+void tick_chase_entry(Thing *t) {
     StepView *v = (StepView *)t;
     s16 err;
     s16 lim;
     s8 r;
     u8 idx;
 
-    idx = FIELD(t, u8, 0xBA1);
-    r = tick_actor_animation_tracks_candidate(t, FIELD(t, f32, 0xC40) * D_006F4DC0[idx].mult);
+    idx = t->unkBA1;
+    r = tick_actor_animation_tracks_candidate(t, t->unkC40 * D_006F4DC0[idx].mult);
     maintain_target_chase_goal_with_periodic_proxy_and_ray_admission_candidate(t, 1);
-    turn_actor_toward_world_position_with_bounded_step_candidate(t, (f32 *)((u8 *)t + 0xC44), FIELD(t, s16, 0xBDA));
+    turn_actor_toward_world_position_with_bounded_step_candidate(t, (f32 *)((u8 *)t + 0xC44), t->unkBDA);
     if (test_actor_related_target_vertical_and_state_action_admission_candidate(t) == 0 || select_actor_height_and_related_flag_action_transition_candidate(t) == 0) {
         lim = FIELD(t, u32, 0xC8C) >> 1;
-        err = FIELD(t, s16, 0xBD8);
-        if (err >= -lim && err <= lim && FIELD(t, f32, 0xBD4) < 100.0f) {
+        err = t->unkBD8;
+        if (err >= -lim && err <= lim && t->unkBD4 < 100.0f) {
             route_actor_authority_to_category_control_handler_or_local_default_state_candidate_00677260(t);
             return;
         }
-        if (!(FIELD(t, s32, 0xC94) & 0x800)) {
+        if (!(t->unkC94 & 0x800)) {
             route_actor_authority_to_category_control_handler_or_local_default_state_candidate_00677260(t);
             return;
         }
-        if (FIELD(t, s8, 0xD45) == 1) {
+        if (t->unkD45 == 1) {
             save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(t, 1, 7);
             return;
         }
-        if (FIELD(t, s8, 0xD45) == -1) {
+        if (t->unkD45 == -1) {
             save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(t, 1, 8);
             return;
         }

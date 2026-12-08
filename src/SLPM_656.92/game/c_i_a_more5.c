@@ -14,10 +14,11 @@ void activate_actor_animation_track_banks(Thing *t);
 void tick_actor_60f710_idle_animation_and_delayed_target_reaction_candidate(Thing *t);
 void choose_actor_60f710_next_target_action_or_secondary_three_candidate(Thing *t);
 
-void tick_actor_60f710_secondary_ten_motion18_idle_submachine_candidate(Thing *t);
-void tick_actor_60f710_secondary_nine_motion6_until_exact_status_one_candidate(Thing *t);
+void tick_actor_60f710_secondary_ten_motion18(Thing *t);
+void tick_actor_60f710_secondary_nine_motion6(Thing *t);
 
-void tick_actor_60f710_secondary_ten_motion18_idle_submachine_candidate(Thing *t) {
+/* Starts motion 0x18, then runs the actor's idle animation, its delayed reaction to a target and its effect timer. */
+void tick_actor_60f710_secondary_ten_motion18(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -32,7 +33,8 @@ void tick_actor_60f710_secondary_ten_motion18_idle_submachine_candidate(Thing *t
     }
 }
 
-void tick_actor_60f710_secondary_nine_motion6_until_exact_status_one_candidate(Thing *t) {
+/* Starts motion 6, then chooses the actor's next target action when the animation ends. */
+void tick_actor_60f710_secondary_nine_motion6(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;

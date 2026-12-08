@@ -17,7 +17,7 @@ extern s32 D_00281DC0[];    /* screen height */
 extern s32 D_00281DB4[];    /* 0 when the display draws half the lines */
 
 /* match: declared without a prototype, as the original callers see it (the arguments are passed as plain ints). */
-u32 *append_gs_host_to_local_image_upload_dma_reference_packet_candidate();
+u32 *append_gs_image_upload_dma_packet();
 
 /* Builds the packet that uploads a file icon's 128 by 128 texture and draws it; clutIndex picks the palette. */
 u32 *build_file_icon_packet(FileIcon *icon, u32 *p, u32 src, s32 clutIndex) {
@@ -38,7 +38,7 @@ u32 *build_file_icon_packet(FileIcon *icon, u32 *p, u32 src, s32 clutIndex) {
     f32 sprX;
     f32 sprW;
 
-    p = append_gs_host_to_local_image_upload_dma_reference_packet_candidate(p, src, icon->tbp, 2, 0x13, 0, 0, 0x80, 0x80);
+    p = append_gs_image_upload_dma_packet(p, src, icon->tbp, 2, 0x13, 0, 0, 0x80, 0x80);
     screenWidth = D_00281DBC[0];
     offsetY = VER(0xB80, 0x980);
     x = ((0x1000 - screenWidth) / 2) << 4;

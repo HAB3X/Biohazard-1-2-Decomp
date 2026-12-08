@@ -10,6 +10,7 @@ s8 gate_related_actor_admission_by_room_owner_authority_candidate(Thing *t, void
 s8 func_006D4F90(Thing *t);
 s8 func_006DE4B0(Thing *t);
 
+/* Checks the four players in turn for one the actor may act on from behind; returns its index or -1. */
 s8 func_006D4F90(Thing *t) {
     u8 *p = D_00476DD0;
 
@@ -25,6 +26,7 @@ s8 func_006D4F90(Thing *t) {
     return -1;
 }
 
+/* Checks the four players in turn for one the actor may act on from behind; returns its index or -1. */
 s8 func_006DE4B0(Thing *t) {
     u8 *p = D_00476DD0;
 

@@ -4,7 +4,7 @@
 #include "ver.h"
 #include "gamedecl.h"
 
-#ifdef NON_MATCHING /* registered_ui_render_callback_acquire_resources_and_dispatch_current_page_candidate: 43 words differ
+#ifdef NON_MATCHING /* registered_ui_render_callback_acquire: 43 words differ
                        (the original leaves the delay slots after its four resource tests empty); 9 attempts. The three
                        drawers and draw_ui_background_then_fixed_border_candidate match as written, but only once moved
                        here as statics. */
@@ -19,10 +19,10 @@ extern u8 *D_0023BFBC;
 extern s8 D_0048BF88[];
 extern s8 D_0048BF60[];
 
-s32 count_cbyte_ui_descriptors_until_negative_first_halfword_candidate(u8 *d);
+s32 count_cbyte_ui_descriptors(u8 *d);
 void draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(u8 *d, s32 n, s32 x);
 void flSetRenderState(s32 a, s32 b);
-void publish_combined_render_mode_from_two_lookup_tables(s32 a, s32 b);
+void publish_combined_render_mode(s32 a, s32 b);
 void func_006B60E0(void);
 void func_006B8670(void);
 void func_006B66F0(void);
@@ -30,18 +30,20 @@ void func_006B7020(s32 a, u8 b);
 void func_006B72D0(s32 a, u8 b);
 void func_006B89A0(void);
 void draw_four_sixteen_pixel_ui_border_rectangles_candidate(void);
-void emit_full_viewport_colored_primitive_packet_candidate(s32 a, s32 b);
+void emit_full_viewport_color_packet(s32 a, s32 b);
 void tick_item_message_background_and_enqueue_selected_packet_candidate(u8 *w);
 void Loading_Request(void);
 
+/* Draws the interface's sprites and solid rectangles from a table and sets the render mode for what follows. */
 static void func_006B92B0(void) {
-    s32 n = count_cbyte_ui_descriptors_until_negative_first_halfword_candidate(D_006FF560);
+    s32 n = count_cbyte_ui_descriptors(D_006FF560);
 
     draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(D_006FF560, n, -1);
     flSetRenderState(0x6C, 1);
-    publish_combined_render_mode_from_two_lookup_tables(4, 5);
+    publish_combined_render_mode(4, 5);
 }
 
+/* Draws the interface page picked by a page number, then its border rectangles, and sets the render mode. */
 static void func_006B9300(void) {
     switch (D_00723F9E[0]) {
     case 0:
@@ -56,12 +58,13 @@ static void func_006B9300(void) {
     }
     draw_four_sixteen_pixel_ui_border_rectangles_candidate();
     flSetRenderState(0x6C, 1);
-    publish_combined_render_mode_from_two_lookup_tables(4, 5);
+    publish_combined_render_mode(4, 5);
 }
 
+/* Sets the render state, draws the full-viewport background and the item message background packet. */
 static void func_006B9390(void) {
     flSetRenderState(0x6C, 1);
-    emit_full_viewport_colored_primitive_packet_candidate(0, 0);
+    emit_full_viewport_color_packet(0, 0);
     flSetRenderState(0xD, 0);
     flSetRenderState(0x5F, 5);
     flSetRenderState(0x60, 0);
@@ -73,12 +76,13 @@ static void func_006B9390(void) {
     flSetRenderState(0x60, 0);
 }
 
+/* Draws the interface background and its four 16-pixel border rectangles. */
 void draw_ui_background_then_fixed_border_candidate(void) {
     func_006B9390();
     draw_four_sixteen_pixel_ui_border_rectangles_candidate();
 }
 
-void registered_ui_render_callback_acquire_resources_and_dispatch_current_page_candidate(void) {
+void registered_ui_render_callback_acquire(void) {
     if (D_00720BE4[0] != 5) {
         func_006B9390();
     }

@@ -31,7 +31,8 @@ extern u32 flPs2VIF1Control[];
 s32 flPS2DmaAddQueue(u32 entry, void *q);
 void flSetRenderState(s32 id, s32 value);
 
-void enqueue_file_icon_packet_then_swap_second_buffers_candidate(void) {
+/* Sends the buffered file icon packet to the drawing hardware and swaps the packet buffers. */
+void enqueue_file_icon_packet(void) {
     MapDraw *d = &D_00720AA0;
     u32 *p;
 
@@ -55,7 +56,8 @@ void enqueue_file_icon_packet_then_swap_second_buffers_candidate(void) {
     d->curB = d->bufB[d->sideB];
 }
 
-void enqueue_item_icon_map_packets_then_swap_draw_buffers_candidate(void) {
+/* Sends the buffered item icon map packet to the drawing hardware and swaps the packet buffers. */
+void enqueue_item_icon_map_packets(void) {
     MapDraw *d = &D_00720AA0;
     u32 *p;
 
@@ -92,23 +94,25 @@ extern f32 D_00239E18;
 void flvecRotY(f32 angle, f32 *v);
 void activate_actor_animation_track_banks(Thing *t);
 
-void step_roster_approach_until_frame_eighteen_then_snap_and_select_motion_6b(Thing *t) {
+/* Moves the actor along its offset while its motion plays and, at frame 18, starts the next motion at its saved
+   position. */
+void step_roster_approach(Thing *t) {
     Vec3 v;
 
     t->unk32 = 0xFF;
     t->pos[0] = t->pos[0] + t->unkCC;
     t->pos[2] = t->pos[2] + FIELD(t, f32, 0xD4);
     tick_actor_animation_tracks_candidate(t, 1.0f);
-    if (!(FIELD(t, f32, 0x1E4) < 18.0f)) {
+    if (!(t->layers[0].unk0 < 18.0f)) {
         t->act[2]++;
         FIELD(t, s8, VER(0xB1E, 0xB36)) = 0;
-        FIELD(t, u8, 0x115) &= 0xFE;
+        t->parts[33] &= 0xFE;
         func_00678E60(t, VER(0x6B, 0x3A), 0);
         activate_actor_animation_track_banks(t);
         v = D_006E5548;
         flvecRotY(D_00239E18 * (f32)(s32)FIELD(t, u16, 0x92) / 65536.0f, &v.x);
-        t->pos[0] = v.x + D_0071A040[FIELD(t, u8, VER(0xB98, 0xBB0))].v;
-        t->pos[2] = v.z + D_0071A048[FIELD(t, u8, VER(0xB98, 0xBB0))].v;
+        t->pos[0] = v.x + D_0071A040[t->set].v;
+        t->pos[2] = v.z + D_0071A048[t->set].v;
     }
 }
 
@@ -123,7 +127,8 @@ void configure_all_animation_tracks_from_category_motion_descriptor_candidate(Th
 #ifdef VERSION_F2
 void select_all_track_motion_from_actor_bank51c_adapter_candidate_0055E740(Thing *t, s32 motion, f32 start, f32 blend);
 #endif
-void initialize_actor_parity_idle_motion64_and_shape_candidate(Thing *t) {
+/* Shows the actor, sets its start values and starts idle motion 0x64. */
+void initialize_actor_parity_idle_motion64(Thing *t) {
     Quad *p;
 
     t->act[0]++;
@@ -136,7 +141,7 @@ void initialize_actor_parity_idle_motion64_and_shape_candidate(Thing *t) {
     FIELD(t, Quad, 0x1AC) = FIELD(t, Quad, VER(0xC70, 0xC8C));
     FIELD(t, Quad, 0x1BC) = FIELD(t, Quad, 0x1AC);
     t->unk190 = 0x20FFFF;
-    FIELD(t, u32, 0x194) = 0;
+    t->unk194 = 0;
     func_00340310(t->rot[0], t->rot[1], t->rot[2], t->mtx);
     t->act[1] = 0;
     t->act[2] = 0;
@@ -154,6 +159,7 @@ void place_actor_from_last_matching_category_one_scene_record_candidate(Thing *t
 void place_actor_from_category_six_record_selected_by_id_and_side_bit_candidate(Thing *t, void *rec);
 void refresh_single_actor_active_room_transition_candidate(Thing *t, s32 a);
 
+/* When the room matches, places the actor from the scene record of the given kind. */
 void initialize_actor_room_and_dispatch_matching_scene_placement_candidate(Thing *t, s16 id, void *rec, s32 kind) {
     if (*(u16 *)VER(0x3065AC, 0x3137BC) == (u16)id) {
         switch ((u8)kind) {

@@ -86,7 +86,7 @@ int func_00559000(int arg0) {
 
 void func_0055C880();
 /* A burst request's result: 1 done, 2 failed. */
-void __cnet_CallBack_Result_Plaza_NumOfPlaza_005A6E20(CNET_RES res) {
+void __cnet_CallBack_Result_Plaza_NumOfPlaza(CNET_RES res) {
     if (res.val == 0) {
         CnetSys_w.burst[9].res = 1;
         return;
@@ -106,7 +106,7 @@ void __cnet_bgProg_RegistPersonalData(void) {
         case 0:
             b->x21++;
             b->res = 0;
-            func_00559000((int)__cnet_CallBack_Result_Plaza_NumOfPlaza_005A6E20);
+            func_00559000((int)__cnet_CallBack_Result_Plaza_NumOfPlaza);
             break;
         case 1:
             if (b->res == 1) {
@@ -118,7 +118,7 @@ void __cnet_bgProg_RegistPersonalData(void) {
         case 2:
             b->x21++;
             b->res = 0;
-            cnLBS_Send_PersonalData((int)__cnet_CallBack_Result_Plaza_NumOfPlaza_005A6E20);
+            cnLBS_Send_PersonalData((int)__cnet_CallBack_Result_Plaza_NumOfPlaza);
             break;
         case 3:
             if (b->res == 1) {
@@ -904,10 +904,10 @@ void _cnet_RecvFromLbs_NoticeRoomRemove(void) {
     _cnetEvent_JumpCallBack(0xB, 0);
 }
 
-void __cnet_CallBack_Result_Plaza_NumOfPlaza_005A6E20(CNET_RES res);
+void __cnet_CallBack_Result_Plaza_NumOfPlaza(CNET_RES res);
 
 // src: MH1 0x005A6E60
-void _cnet_CallBack_Result_Plaza_PlazaStatus_005A6E60(CNET_RES res) {
+void _cnet_CallBack_Result_Plaza_PlazaStatus(CNET_RES res) {
     CNET_RES r;
 
     if (res.val == 0) {
@@ -1120,11 +1120,11 @@ void func_00561A20(void) {
     D_0023C090[2]++;
 }
 
-void request_bank_twelve_sound_by_event_second_entry_candidate();
+void request_bank12_sound_by_event();
 
 /* The same code as _cnet_RecvFromLbs_NoticeRoomCommer, other symbols. */
 void func_0058D450(void) {
-    request_bank_twelve_sound_by_event_second_entry_candidate(2);
+    request_bank12_sound_by_event(2);
 }
 
 /* A burst request's result: 1 done, 2 failed. */
@@ -1218,7 +1218,7 @@ void dispatch_auto_room_flow(u8 *o) {
 }
 #endif
 
-void draw_status_sprite_with_current_render_context_candidate(void);
+void draw_status_sprite(void);
 void initialize_thirty_rooms_and_start_browse(u8 *);
 void select_first_eligible_open_room_or_fallback_empty_slot(u8 *);
 void func_005D1AE0(u8 *);
@@ -1226,7 +1226,7 @@ void func_005D1CC0(u8 *);
 void func_005D20C0(u8 *);
 
 void dispatch_auto_room_search(u8 *w) {
-    draw_status_sprite_with_current_render_context_candidate();
+    draw_status_sprite();
     w[0x44A] = 1;
     switch (*(s8 *)(w + 0xF)) {
     case 0:
@@ -1636,16 +1636,16 @@ void func_0055C880(void) {
                 break;
             }
             if (b->val & 1) {
-                cnLBS_Read_PlazaJoinUser((u16)k, (int)_cnet_CallBack_Result_Plaza_PlazaStatus_005A6E60);
+                cnLBS_Read_PlazaJoinUser((u16)k, (int)_cnet_CallBack_Result_Plaza_PlazaStatus);
             }
             if (b->val & 2) {
-                cnLBS_Read_PlazaStatus((u16)k, (int)_cnet_CallBack_Result_Plaza_PlazaStatus_005A6E60);
+                cnLBS_Read_PlazaStatus((u16)k, (int)_cnet_CallBack_Result_Plaza_PlazaStatus);
             }
             if (b->val & 4) {
-                cnLBS_Read_PlazaName((u16)k, (int)_cnet_CallBack_Result_Plaza_PlazaStatus_005A6E60);
+                cnLBS_Read_PlazaName((u16)k, (int)_cnet_CallBack_Result_Plaza_PlazaStatus);
             }
             if (b->val & 8) {
-                cnLBS_Read_PlazaExplain((u16)k, (int)_cnet_CallBack_Result_Plaza_PlazaStatus_005A6E60);
+                cnLBS_Read_PlazaExplain((u16)k, (int)_cnet_CallBack_Result_Plaza_PlazaStatus);
             }
             n = k + 1;
             b->a0C++;

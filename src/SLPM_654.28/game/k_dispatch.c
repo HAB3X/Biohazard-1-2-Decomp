@@ -29,30 +29,30 @@ void MotEvent_Effect(s32 frame, MotionActor *t, s32 a, s32 b, s32 c, f32 speed);
 void MotEvent_Footstep(s32 frame, MotionActor *t, s32 se, f32 speed);
 void MotEvent_Sound(s32 frame, MotionActor *t, s32 n, s32 base, f32 speed);
 void alternate_motion3_35_node14_effect_profile1_at_frame1a_candidate(MotionActor *t);
-void create_class_two_actor_callback_on_frame_crossing_candidate(s32 frame, MotionActor *t, f32 speed);
+void create_class_two_actor_callback(s32 frame, MotionActor *t, f32 speed);
 void crossing_gated_actor_action_from_saved_abb_byte_candidate(s32 frame, MotionActor *t, f32 speed);
 void crossing_gated_actor_audio_by_predicate_and_global_bit_candidate(s32 frame, MotionActor *t, s32 sound2, s32 sound, s32 alt, f32 speed);
 s32 crossing_gated_actor_audio_variant_with_global_parity_or_rng_candidate(s32 frame, MotionActor *t, s32 sound, s32 vary, f32 speed);
 s32 crossing_gated_collision_flag_and_descriptor_update_candidate(s32 frame, MotionActor *t, s8 mode, s32 sound, f32 speed);
 void crossing_gated_surface_audio_and_bank_one_variant_candidate(s32 frame, MotionActor *t, s32 kind, f32 speed);
 void dispatch_eighteen_paired_motion_audio_node_effect_schedules_candidate(MotionActor *t, f32 speed);
-void dispatch_five_paired_motion_node15_and_flag_schedules_candidate(MotionActor *t, f32 speed);
-void dispatch_four_paired_motion_kind2_audio_schedule_sets_candidate(MotionActor *t, f32 speed);
-void dispatch_four_paired_motion_node14_and_random_audio_schedules_candidate(MotionActor *t, f32 speed);
+void dispatch_five_paired_motion_node15(MotionActor *t, f32 speed);
+void dispatch_four_paired_motion_kind2_audio(MotionActor *t, f32 speed);
+void dispatch_four_paired_motion_node14(MotionActor *t, f32 speed);
 void dispatch_long_paired_motion_node_audio_and_effect41_schedules_candidate(MotionActor *t, f32 speed);
-void dispatch_six_paired_motion_node_audio_effect_schedules_candidate(MotionActor *t, f32 speed);
-void dispatch_three_paired_motion_node_and_audio_schedule_variants_candidate(MotionActor *t, f32 speed);
+void dispatch_six_paired_motion_node_audio(MotionActor *t, f32 speed);
+void dispatch_three_paired_motion_node(MotionActor *t, f32 speed);
 void emit_position_audio_event_on_frame_crossing_candidate(s32 frame, MotionActor *t, s32 a, f32 speed);
 void func_00578FA0(s32 frame, MotionActor *t, s32 kind, s32 unused, s32 part, f32 speed);
 void motion12_44_node14_effect_profile1_at_frame12_candidate(MotionActor *t);
-void motion1_2_kind2_audio_at_variant_frame_candidate(MotionActor *t, f32 speed);
-void motion1_2_paired_kind2_audio_and_effect41_candidate(MotionActor *t, f32 speed);
-void motion1_4_node_a_effect_profile1_schedules_candidate(MotionActor *t, f32 speed);
+void motion1_2_kind2_audio_at_variant_frame(MotionActor *t, f32 speed);
+void motion1_2_paired_kind2_audio(MotionActor *t, f32 speed);
+void motion1_4_node_effect_profile1_schedules(MotionActor *t, f32 speed);
 void motion3_35_node14_effect_profile1_at_frame1a_candidate(MotionActor *t);
 void motion_event_callback_59fca0_no_op(void);
 void motion_event_callback_5a04e0_no_op(void);
 void request_actor_sound_on_primary_animation_frame_crossing_candidate(s32 frame, MotionActor *t, s32 sound, s32 range, f32 speed);
-void request_spatial_actor_sound_in_bank_twelve_candidate(MotionActor *t, s32 sound, s32 a);
+void request_spatial_actor_sound_bank12(MotionActor *t, s32 sound, s32 a);
 void spawn_node41_effect_on_bank_one_animation_crossing_candidate(s32 frame, MotionActor *t, s32 a, f32 speed);
 
 /* Plays the sounds and applies the collision and descriptor changes of the 703300 actor's motions as their listed frames pass. */
@@ -219,7 +219,7 @@ void request_sound_crossings_for_fourteen_primary_clip_ids_candidate(MotionActor
 }
 
 /* Plays the sounds and surface effects of four indexed motions as their listed frames pass. */
-void dispatch_ce_four_motion_indexed_surface_audio_and_effect_frame_events_candidate(MotionActor *t, f32 speed) {
+void dispatch_ce_four_motion_indexed_surface(MotionActor *t, f32 speed) {
     switch ((u16)t->layers[1].frame) {
     case 0x65:
         MotEvent_Footstep(0x22, t, 0, speed);
@@ -249,7 +249,7 @@ void dispatch_ce_four_motion_indexed_surface_audio_and_effect_frame_events_candi
         MotEvent_Footstep(0x18, t, 0, speed);
         break;
     case 0x125:
-        create_class_two_actor_callback_on_frame_crossing_candidate(0, t, speed);
+        create_class_two_actor_callback(0, t, speed);
         MotEvent_Sound(0x5E, t, 0, 0x10, speed);
         MotEvent_Sound(0xB6, t, 0, 0x11, speed);
         break;
@@ -1190,7 +1190,7 @@ void func_006999A0(MotionActor *t, f32 speed) {
 /* Plays the sounds of thirty-seven motions of the actor as their listed frames pass, and a periodic spatial sound every half second. */
 void dispatch_thirty_seven_motion_audio_schedules_and_periodic_event11_candidate(MotionActor *t, f32 speed) {
     if (D_0023BBA4 % 30 == 0) {
-        request_spatial_actor_sound_in_bank_twelve_candidate(t, 0x11, 0);
+        request_spatial_actor_sound_bank12(t, 0x11, 0);
     }
 
     switch ((u16)t->layers[0].frame) {
@@ -1392,7 +1392,7 @@ void dispatch_extended_actor_ce_effect_sparse_types_to_fifteen_handlers(MotionAc
         dispatch_eighteen_paired_motion_audio_node_effect_schedules_candidate(t, speed);
         break;
     case 2:
-        dispatch_three_paired_motion_node_and_audio_schedule_variants_candidate(t, speed);
+        dispatch_three_paired_motion_node(t, speed);
         break;
     case 5:
         motion_event_callback_59fca0_no_op();
@@ -1401,10 +1401,10 @@ void dispatch_extended_actor_ce_effect_sparse_types_to_fifteen_handlers(MotionAc
         motion12_44_node14_effect_profile1_at_frame12_candidate(t);
         break;
     case 0x10:
-        motion1_4_node_a_effect_profile1_schedules_candidate(t, speed);
+        motion1_4_node_effect_profile1_schedules(t, speed);
         break;
     case 0x12:
-        dispatch_five_paired_motion_node15_and_flag_schedules_candidate(t, speed);
+        dispatch_five_paired_motion_node15(t, speed);
         break;
     case 0x14:
         alternate_motion3_35_node14_effect_profile1_at_frame1a_candidate(t);
@@ -1413,22 +1413,22 @@ void dispatch_extended_actor_ce_effect_sparse_types_to_fifteen_handlers(MotionAc
         dispatch_long_paired_motion_node_audio_and_effect41_schedules_candidate(t, speed);
         break;
     case 0x1A:
-        motion1_2_kind2_audio_at_variant_frame_candidate(t, speed);
+        motion1_2_kind2_audio_at_variant_frame(t, speed);
         break;
     case 0x1B:
-        dispatch_six_paired_motion_node_audio_effect_schedules_candidate(t, speed);
+        dispatch_six_paired_motion_node_audio(t, speed);
         break;
     case 0x1D:
-        motion1_2_paired_kind2_audio_and_effect41_candidate(t, speed);
+        motion1_2_paired_kind2_audio(t, speed);
         break;
     case 0x23:
         motion_event_callback_5a04e0_no_op();
         break;
     case 0x24:
-        dispatch_four_paired_motion_node14_and_random_audio_schedules_candidate(t, speed);
+        dispatch_four_paired_motion_node14(t, speed);
         break;
     case 0x2B:
-        dispatch_four_paired_motion_kind2_audio_schedule_sets_candidate(t, speed);
+        dispatch_four_paired_motion_kind2_audio(t, speed);
         break;
     }
 }

@@ -9,6 +9,7 @@
 
 static ItemInfo *ItemSlot_TypeInfo(ItemSlot *a);
 
+/* Returns the type record of an item slot, or the empty record for an unused slot. */
 static ItemInfo *ItemSlot_TypeInfo(ItemSlot *e) {
     if (e == NULL || e->active == 0) {
         return &D_00716980[0x80];

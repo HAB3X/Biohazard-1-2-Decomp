@@ -36,7 +36,7 @@ typedef struct {
 
 extern ListedModel *D_0023BDDC;
 void flmatGetTrans(f32 *out, const f32 *m);
-void request_scenario_remapped_bank_two_sound_with_optional_position_candidate(f32 *pos, s32 sound);
+void request_bank2_sound_remapped(f32 *pos, s32 sound);
 
 /* Where the model's sound comes from: its anchor matrix's position moved by the model's own position. */
 #define MODEL_SOUND_POS(pos, m) \
@@ -73,7 +73,7 @@ void task_request_model_type10_sound_when_parameter_nonpositive_candidate(ModelS
         MODEL_SOUND_POS(pos, m);
         if (job->time == 0) {
             if (m->param[0] <= 0.0f) {
-                request_scenario_remapped_bank_two_sound_with_optional_position_candidate(pos, 0x44);
+                request_bank2_sound_remapped(pos, 0x44);
                 job->time = 0x14;
             }
         } else {

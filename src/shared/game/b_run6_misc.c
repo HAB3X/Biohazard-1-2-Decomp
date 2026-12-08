@@ -17,7 +17,7 @@ s32 func_006D4410(Thing *t) {
         return 1;
     }
     if (D_0070958E[0] == room) {
-        x = FIELD(t, f32, 0x1E4);
+        x = t->layers[0].unk0;
         if (x >= 110.0f && x <= 240.0f) {
             return 2;
         }

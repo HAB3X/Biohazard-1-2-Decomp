@@ -11,6 +11,7 @@ s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 s32 classify_interaction_status_from_room_masks_and_scene_slot_state_candidate(u8 id);
 extern u8 D_0071A054[];
 
+/* For four motions, requests the sound that goes with each at its animation frame. */
 void func_0057A850(Thing *t) {
     switch (FIELD(t, u16, 0x1F2)) {
     case 0x15E:
@@ -27,8 +28,9 @@ void func_0057A850(Thing *t) {
     }
 }
 
+/* Ticks the actor's animation and moves it to its next step by the state of its interaction slot. */
 void func_00682F30(Thing *t) {
-    FIELD(t, u16, 0x546) = 0xE;
+    t->unk54A = 0xE;
     tick_actor_animation_tracks_candidate(t, 1.0f);
     switch (classify_interaction_status_from_room_masks_and_scene_slot_state_candidate(FIELD(t, u8, 0xAD0))) {
     case 1:
@@ -43,8 +45,9 @@ void func_00682F30(Thing *t) {
     }
 }
 
+/* Sets the actor's flags, ticks its animation and moves it to its next step by the state of its interaction slot. */
 void func_005E7CA0(Thing *t) {
-    FIELD(t, u16, 0x546) = 0xF;
+    t->unk54A = 0xF;
     t->unk32 = 0xFF;
     FIELD(t, u32, 0xCB0) |= 0x201;
     tick_actor_animation_tracks_candidate(t, 1.0f);
@@ -61,8 +64,9 @@ void func_005E7CA0(Thing *t) {
     }
 }
 
+/* Sets the actor's flags, ticks its animation and moves it to its next step by the state of its interaction slot. */
 void func_005E7E80(Thing *t) {
-    FIELD(t, u16, 0x546) = 0xF;
+    t->unk54A = 0xF;
     t->unk32 = 0xFF;
     FIELD(t, u32, 0xCB0) |= 0x201;
     tick_actor_animation_tracks_candidate(t, 1.0f);
@@ -80,8 +84,9 @@ void func_005E7E80(Thing *t) {
     }
 }
 
+/* Moves the actor to its next step by the state of its interaction slot. */
 void func_00683D20(Thing *t) {
-    switch (classify_interaction_status_from_room_masks_and_scene_slot_state_candidate(D_0071A054[FIELD(t, u8, 0xBB0) * 0x60])) {
+    switch (classify_interaction_status_from_room_masks_and_scene_slot_state_candidate(D_0071A054[t->set * 0x60])) {
     case 1:
     case 6:
         t->act[2] = 0xB;

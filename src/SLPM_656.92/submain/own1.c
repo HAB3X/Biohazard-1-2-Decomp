@@ -31,14 +31,14 @@ void *memset(void *p, s32 c, u32 n);
 char *strcpy(char *d, const char *s);
 s32 strcmp(const char *a, const char *b);
 s32 sprintf(char *s, const char *fmt, ...);
-void prepare_stream_channel_afs_start_with_armed_start_wait_candidate(s32 a, s32 b, char *name, s32 c);
-void func_001C28B0(s32 n);
+void prepare_stream_channel_afs_start(s32 a, s32 b, char *name, s32 c);
+void load_item_menu_list_entry(s32 n);
 void func_00346CD0(s16 *ang, const f32 *from, const f32 *to);
 
 extern s32 D_0024B044;
 s32 clr_eft_work();
-s32 register_unique_render_callback_up_to_eight(s32 *);
-s32 clear_ui_render_state_and_register_callback_candidate();
+s32 register_unique_render_callback_up(s32 *);
+s32 clear_ui_render_state_and_register();
 extern s32 draw_message_screen[];
 extern s32 func_00344CB0[];
 s32 func_00345480();
@@ -89,8 +89,8 @@ void func_00344BC0(void) {
     clr_eft_work();
     clear_queued_effects();
     func_003478F0();
-    register_unique_render_callback_up_to_eight(func_00344CB0);
-    clear_ui_render_state_and_register_callback_candidate();
+    register_unique_render_callback_up(func_00344CB0);
+    clear_ui_render_state_and_register();
     func_00345480();
 }
 
@@ -98,8 +98,8 @@ void func_00344C40(void) {
     clr_eft_work();
     clear_queued_effects();
     func_003478F0();
-    register_unique_render_callback_up_to_eight(draw_message_screen);
-    clear_ui_render_state_and_register_callback_candidate();
+    register_unique_render_callback_up(draw_message_screen);
+    clear_ui_render_state_and_register();
 }
 
 /* The angles from a to b (while both are active). */
@@ -165,8 +165,8 @@ void play_movie_sound(s32 n) {
         sprintf(name, D_0035F840, D_0035F850, letter);
         path = name;
     }
-    prepare_stream_channel_afs_start_with_armed_start_wait_candidate(0, 0, path, 0);
-    func_001C28B0(n);
+    prepare_stream_channel_afs_start(0, 0, path, 0);
+    load_item_menu_list_entry(n);
 }
 
 /* Plays ending movie arg0 (0: the default) after starting its sound, and remembers whether it was 9. */
@@ -311,7 +311,7 @@ extern f32 f2_D_0035B6B0[];         /* per flags: unk44 and unk45 still clear */
 extern f32 D_002492C0;
 extern u8 D_0049010C[];             /* per player */
 extern u8 D_00308095[];             /* a last factor in tenths (0: none) */
-f32 fractional_part_discarding_integer_component(f32 x);
+f32 fractional_part(f32 x);
 extern u32 D_00389698[];            /* events done */
 f32 func_00350DC0(u8 mode, u8 k);
 
@@ -413,7 +413,7 @@ s32 func_0034FDF0(u8 k) {
     last = func_001B0420() != 0 ? D_002492C0 : 1.0f;
     total = last * (rate * (share * (time * (scale * (group * (bonus + (extra + (points + facts))))))));
     score = total;
-    if (!(fractional_part_discarding_integer_component(total) < 0.5f)) {
+    if (!(fractional_part(total) < 0.5f)) {
         score++;
     }
     return score;
@@ -471,7 +471,7 @@ s32 func_003501F0(u8 k) {
     tenths = D_00308095[0] != 0 ? (f32)(u32)D_00308095[0] / 10.0f : 1.0f;
     total = tenths * (rate * (share * (time * (scale * (bonus + (extra + (points + facts)))))));
     score = total;
-    if (!(fractional_part_discarding_integer_component(total) < 0.5f)) {
+    if (!(fractional_part(total) < 0.5f)) {
         score++;
     }
     return score;

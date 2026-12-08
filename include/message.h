@@ -99,7 +99,7 @@ extern MsgAction *D_0023BD6C;
 typedef struct {
     u16 unk0;
     u16 time;           /* 0x02: when; 0xFFFF once done */
-    s32 arg;            /* 0x04: the vibration (request_port_zero_vibration_pattern_with_saved_option_gate_candidate) */
+    s32 arg;            /* 0x04: the vibration (request_port0_vibration_gated) */
     u8 unk8[0x20];
 } MsgCall;
 

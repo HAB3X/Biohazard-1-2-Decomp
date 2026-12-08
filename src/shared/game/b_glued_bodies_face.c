@@ -31,6 +31,8 @@ void flmatInit33(f32 *m);
 void func_006C4300(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
 void func_006C4410(Thing *t);
 
+/* Starts a motion chosen from the actor's variant (turning it around for one motion), then ticks it and runs its
+   next step. */
 void func_006C3C20(Thing *t) {
     FaceView *v = (FaceView *)t;
 
@@ -62,7 +64,9 @@ void func_006C3C20(Thing *t) {
     }
 }
 
-void tick_actor_6f18a0_alternate_directional_response_candidate(Thing *t) {
+/* Starts a motion chosen from the actor's variant (turning it around for one motion), then ticks it and runs its
+   next step. */
+void tick_actor_6f18a0_alternate_directional(Thing *t) {
     FaceView *v = (FaceView *)t;
 
     switch (t->act[2]) {
@@ -93,6 +97,8 @@ void tick_actor_6f18a0_alternate_directional_response_candidate(Thing *t) {
     }
 }
 
+/* Starts a motion chosen from the actor's variant (turning it around for one motion), then ticks it and runs its
+   next step. */
 void func_006D3370(Thing *t) {
     FaceView *v = (FaceView *)t;
 

@@ -28,7 +28,7 @@ f32 func_001CC130(void);
 void CnInetNetworkInitialize_online(void);
 extern s8 InetGame[];
 extern u8 ConnWork[];
-void func_001C8850(s32 sock, s32 me, s32 num);
+void mcsls_session_init(s32 sock, s32 me, s32 num);
 void clear_network_service_request_byte(void);
 
 void DeviceSelectInitialize();
@@ -45,6 +45,7 @@ int sceSifSearchModuleByName();
 
 #define DW(o) (*(s32 *)(DeviceWork + (o)))
 
+/* Loads the network device driver modules and waits until they are ready. */
 // src: MH1 0x00233A00
 int DeviceModuleInitialize_blocking(void) {
     InetSramInitialize();
@@ -74,6 +75,7 @@ extern u8 D_003183B0[], D_0031A3B0[], D_0031C3B0[];
 void f2_func_001CC130(void);
 extern u8 aRecvBuff[], aSendBuff[], aRecvUserBuff[];     /* File 2's message buffers */
 
+/* Sets up the three message buffers of a peer-to-peer session and resets its state. */
 void CngNetMcsP2PInit(CNGP2P *p) {
     f2_func_001CC130();
     CngNet_MSG_Init(&p->rxm, aRecvBuff, 0x2000);
@@ -85,6 +87,7 @@ void CngNetMcsP2PInit(CNGP2P *p) {
     p->x17C = 0;
 }
 #else
+/* Sets up the three message buffers of a peer-to-peer session and resets its state. */
 void CngNetMcsP2PInit(CNGP2P *p) {
     CngNet_MSG_Init(&p->rxm, D_0031C3B0, 0x2000);
     CngNet_MSG_Init(&p->txm, D_0031A3B0, 0x2000);
@@ -98,7 +101,6 @@ void CngNetMcsP2PInit(CNGP2P *p) {
 
 /* Joins the session the server set up: the members in order, ourselves, and the mcs session on its socket. */
 // src: mh1-xbox CngSessionStart_online
-/* likely: CngSessionStart_online (high; mh1-xbox's code) */
 #ifdef NON_MATCHING /* 11 differ: the host flag compiles to a compare here, to movn in the original; registers in the member loop */
 void CngSessionStart_online(CNGP2P *p) {
     int i;
@@ -115,7 +117,7 @@ void CngSessionStart_online(CNGP2P *p) {
     p->host = (InetGame[1] != 0) ? 0 : 1;
     p->t0 = func_001CC130();
     p->t1 = 0;
-    func_001C8850(*(s32 *)(ConnWork + 4), InetGame[1], InetGame[0]);
+    mcsls_session_init(*(s32 *)(ConnWork + 4), InetGame[1], InetGame[0]);
     clear_network_service_request_byte();
     p->state = 3;
 }

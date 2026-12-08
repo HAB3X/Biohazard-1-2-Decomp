@@ -12,7 +12,7 @@
 void MotEvent_Attack(s32 frame, DrawObjFull *o, s32 a, s32 b, f32 speed);
 void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed);
 void MotEvent_Sound(s32 frame, DrawObjFull *o, s32 a, s32 b, f32 speed);
-void create_class_two_actor_callback_on_frame_crossing_candidate(s32 frame, DrawObjFull *o, f32 speed);
+void create_class_two_actor_callback(s32 frame, DrawObjFull *o, f32 speed);
 void emit_actor_1b8c70_event_on_frame_crossing_candidate(s32 frame, DrawObjFull *o, s32 a, s32 b, f32 speed);
 void emit_position_audio_event_on_frame_crossing_candidate(s32 frame, DrawObjFull *o, s32 a, f32 speed);
 void func_0056AB70(s32 frame, DrawObjFull *o, s32 a, s32 b, f32 speed);
@@ -683,7 +683,7 @@ void MotionEvents_00578530(DrawObjFull *o, f32 speed) {
 }
 
 /* Plays the surface footsteps, sounds and effects of the motions 0x65 to 0x68, 0x12C to 0x135 and 0x172 to 0x17B, by motion id and second motion id. */
-void dispatch_ce_three_motion_indexed_surface_audio_and_effect_frame_events_candidate(DrawObjFull *o, f32 speed) {
+void dispatch_ce_three_motion_indexed_surface(DrawObjFull *o, f32 speed) {
     switch (o->unk212) {
     case 0x65:
         func_0056AB70(34, o, 0, 0, speed);
@@ -778,7 +778,7 @@ void dispatch_ce_three_motion_indexed_surface_audio_and_effect_frame_events_cand
 }
 
 /* Plays the surface footsteps, sounds and effects of the motions 0x65 to 0x68 and 0x12C to 0x135, by motion id; one sound is picked at random. */
-void dispatch_ce_four_motion_indexed_surface_audio_and_effect_frame_events_candidate(DrawObjFull *o, f32 speed) {
+void dispatch_ce_four_motion_indexed_surface(DrawObjFull *o, f32 speed) {
     switch (o->unk212) {
     case 0x65:
         func_0056AB70(34, o, 0, 0, speed);
@@ -808,7 +808,7 @@ void dispatch_ce_four_motion_indexed_surface_audio_and_effect_frame_events_candi
         func_0056AB70(24, o, 0, 0, speed);
         break;
     case 0x125:
-        create_class_two_actor_callback_on_frame_crossing_candidate(0, o, speed);
+        create_class_two_actor_callback(0, o, speed);
         MotEvent_Sound(94, o, 0, 16, speed);
         MotEvent_Sound(182, o, 0, 17, speed);
         break;
@@ -849,7 +849,7 @@ void dispatch_ce_four_motion_indexed_surface_audio_and_effect_frame_events_candi
 }
 
 /* Plays the footsteps, sounds and attacks of its motion group; one attack frame depends on the action step. */
-void dispatch_ce_five_motion_events_with_action_byte_selected_effect_candidate(DrawObjFull *o, f32 speed) {
+void dispatch_ce_five_motion_events(DrawObjFull *o, f32 speed) {
     switch (o->unk212) {
     case 0x65:
         func_0056AB70(24, o, 0, 0, speed);
@@ -895,7 +895,7 @@ void dispatch_ce_five_motion_events_with_action_byte_selected_effect_candidate(D
 }
 
 /* Plays the timed events of the primary and secondary motion of a character, by motion id. */
-void dispatch_ce_six_primary_and_secondary_motion_frame_events_candidate(DrawObjFull *o, f32 speed) {
+void dispatch_ce_six_primary(DrawObjFull *o, f32 speed) {
     switch (o->unk212) {
     case 0x65:
         func_0056AB70(46, o, 0, 0, speed);
@@ -1012,7 +1012,7 @@ void dispatch_ce_six_primary_and_secondary_motion_frame_events_candidate(DrawObj
 }
 
 /* Plays the surface and kind-four event schedule of its motion group, by motion id. */
-void dispatch_ce_eight_motion_surface_and_kind_four_event_schedule_candidate(DrawObjFull *o, f32 speed) {
+void dispatch_ce_eight_motion_surface(DrawObjFull *o, f32 speed) {
     switch (o->unk212) {
     case 0x65:
         func_0056AB70(30, o, 0, 0, speed);
@@ -1094,7 +1094,7 @@ void dispatch_ce_eight_motion_surface_and_kind_four_event_schedule_candidate(Dra
 }
 
 /* Plays the footsteps, sounds and effects of the motions 0x12B to 0x12E and others of the second set, by motion id. */
-void emit_motion212_specific_frame_events_set_b_candidate(DrawObjFull *o, f32 speed) {
+void emit_motion212_specific_frame_events_set(DrawObjFull *o, f32 speed) {
     switch (o->unk212) {
     case 0x65:
         func_0056AB70(46, o, 0, 0, speed);

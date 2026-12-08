@@ -19,6 +19,8 @@ s32 func_00588340(ItemSlot *dst, ItemSlot *src, s16 amount);
 u16 func_00589890(u16 id);
 u16 func_00589920(u16 id);
 
+/* Moves up to a given amount from one item slot to another within the second slot's capacity; returns 0, 1, or 3
+   when the source is used up. */
 s32 func_00588340(ItemSlot *dst, ItemSlot *src, s16 amount) {
     s32 r = 0;
     s16 amt = amount;

@@ -12,12 +12,12 @@ void func_005D3690(void);
 
 /* The logos' textures. */
 void func_005CFF10(void) {
-    release_first_matching_asset_for_each_key_in_range_candidate(16384, 1);
+    release_assets_by_key_range(16384, 1);
     flCompact();
 }
 
 /* The logos' textures. */
 void func_005D3690(void) {
-    release_first_matching_asset_for_each_key_in_range_candidate(9728, 1);
+    release_assets_by_key_range(9728, 1);
     flCompact();
 }

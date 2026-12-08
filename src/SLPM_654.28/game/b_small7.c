@@ -36,6 +36,7 @@ typedef struct {
 
 extern SavedRec D_003614F0[];
 
+/* Returns the request threshold of a room grid object's type. */
 s8 get_room_grid_object_type_primary_request_threshold_candidate(u8 id) {
     u16 type;
 
@@ -47,6 +48,7 @@ s8 get_room_grid_object_type_primary_request_threshold_candidate(u8 id) {
     return D_00716000[type].b2;
 }
 
+/* Returns the fourth parameter of a room grid object's type. */
 s8 get_room_grid_object_type_signed_parameter4_candidate(u8 id) {
     u16 type;
 
@@ -58,7 +60,8 @@ s8 get_room_grid_object_type_signed_parameter4_candidate(u8 id) {
     return D_00716000[type].b4;
 }
 
-u8 get_room_grid_object_type_unsigned_parameter5_candidate(u8 id) {
+/* Returns the fifth parameter of a room grid object's type. */
+u8 get_room_grid_object_type_param5(u8 id) {
     u16 type;
 
     if (id < 0x20) {
@@ -69,11 +72,12 @@ u8 get_room_grid_object_type_unsigned_parameter5_candidate(u8 id) {
     return D_00716000[type].b5;
 }
 
-void save_actor_6d6de0_transform_and_sequence_to_record_candidate_00690620(Thing *t) {
+/* Saves the actor's position, facing, room and phase into its slot of the saved record table. */
+void save_actor_6d6de0_transform(Thing *t) {
     SavedRec *r = &D_003614F0[FIELD(t, u8, 0xFB5)];
 
     r->pos = *(Vec3 *)&t->pos[0];
-    r->yaw = FIELD(t, s16, 0x92);
-    r->room = FIELD(t, u16, 0x1E2);
+    r->yaw = t->rot[1];
+    r->room = t->scenario;
     r->phase = FIELD(t, s32, 0x1150);
 }

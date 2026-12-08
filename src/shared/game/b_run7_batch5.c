@@ -44,7 +44,7 @@ void func_003404F0(f32 *out, f32 *a, f32 *b);
 void func_0068DF20(Thing *t, s32 motion, s32 set, s32 c, f32 d);
 void select_actor_6d_motion_descriptor_with_exit_yaw_and_conditional_blend_candidate(Thing *t, s32 motion, f32 start);
 
-void interpolate_actor_6d_to_cached_pose_and_restore_saved_state_candidate(Thing *t) {
+void interpolate_actor_6d_to_cached_pose(Thing *t) {
     PoseHead *h = (PoseHead *)t;
     PoseTail *p = (PoseTail *)t;
     u8 step;
@@ -84,7 +84,7 @@ void interpolate_actor_6d_to_cached_pose_and_restore_saved_state_candidate(Thing
     }
 }
 
-void interpolate_twenty_actor_steps_then_restore_saved_transform_and_state_candidate(Thing *t) {
+void interpolate_twenty_actor_steps(Thing *t) {
     PoseHead *h = (PoseHead *)t;
     PoseTail *p = (PoseTail *)t;
     u8 step;

@@ -1,109 +1,115 @@
 /* The first task: started by the frame loop, it loads SUBMAIN.BIN and starts the game. */
 #ifdef VERSION_F2   /* File 2's names for these */
-#define func_001BAE80 func_001BC6C0
-#define func_001D5320 func_001D9040
+#define run_boot_sequence func_001BC6C0
+#define load_demo_shared_textures load_init_tex_pictures
 #endif
 #include "task.h"
 
-void func_001BACB0(Task *t);
-void forward_frontend_transition_task_to_substate_runner_candidate(Task *t);
+void start_front_end_transition(Task *t);
+void forward_frontend_transition_task(Task *t);
 
-void func_001A8990(u32 ovl);
-void set_resident_callback_slot_cleanup_function_candidate(s16 slot, void (*onKill)(void));
+void load_overlay(u32 ovl);
+void set_callback_slot_cleanup(s16 slot, void (*onKill)(void));
 void Tsk_Execute(void (*fn)(Task *), s16 slot);
 void func_001BB200(void);
-void initialize_card_work_context_and_create_slot_handles_until_backend_ready_candidate(void);
-void func_001B8D00(Task *t);
-void select_font_six_then_reset_text_render_workspace_and_register_draw_callback(void);
-void Execute__8CItemCtlFv(void);
+void init_card_work_context(void);
+void run_vibration_task(Task *t);
+void select_font6_reset_text_workspace(void);
+void load_common_sound_bank(void);
 extern s8 D_0023BB90;
 s32 func_001D99C0(void);
-void func_001A8B40(void);
+void load_overlay_4_and_record(void);
 void PatchLoadinDNAS_Init(void);
-void func_001BB190(void);
-void func_001D5320(void);
+void start_system_after_save_check(void);
+void load_demo_shared_textures(void);
 extern s32 D_0023BBB0;      /* the update check's answer */
-s32 func_001AFB10(void);
-s32 func_001BB210(Task *t);
+s32 wait_for_controller_identify(void);
+s32 run_hdd_check_screen(Task *t);
 void func_001C0940(s32 a, s32 b);
 s32 func_001C0C20(void);
 void func_001BA7A0(s16 id);
 s32 usbkbdm_init(void);
 void flSetRenderState(s32 cmd, u32 arg);
-void draw_transition_panel_from_status_texture_handle_candidate(s32 logo);
-void draw_gated_ui_overlay_blocks_candidate(void);
-void func_001B9240(void);
-void cancel_profile_fade_and_clear_fullscreen_fade_candidate(void);
-void initialize_slot_four_with_external57f1f0_then_request_primary_one_candidate(void);
-void remove_resident_callback_slot_then_cleanup_and_clear_candidate(s16 slot);
+void draw_transition_panel(s32 logo);
+void draw_gated_ui_overlay_blocks(void);
+void start_session_options(void);
+void cancel_profile_fade_clear_fullscreen(void);
+void init_slot4_and_request_primary(void);
+void remove_resident_callback_slot(s16 slot);
 
-void dispatch_two_stage_frontend_transition_task_candidate(Task *t) {
+/* Task step function that starts the front-end transition and then runs the boot sequence. */
+void run_frontend_transition_task(Task *t) {
     switch (t->step) {
     case 0:
-        func_001BACB0(t);
+        start_front_end_transition(t);
         break;
     case 1:
-        forward_frontend_transition_task_to_substate_runner_candidate(t);
+        forward_frontend_transition_task(t);
         break;
     }
 }
 
 #ifdef VERSION_F2
-void func_001BC740();
-void func_001BEF00(void);
+void release_list_screen_assets();
+void open_memory_card_sockets(void);
 void flSetRenderState(s32 cmd, u32 arg);
 
-void func_001BACB0(Task *t) {
+/* Starts the front-end transition: resets its state, sets the cleanup callback and starts the boot screens' tasks. */
+void start_front_end_transition(Task *t) {
     t->step++;
     t->sub = 0;
-    func_001A8990(0);
-    set_resident_callback_slot_cleanup_function_candidate(0, func_001BC740);
-    func_001BEF00();
+    load_overlay(0);
+    set_callback_slot_cleanup(0, release_list_screen_assets);
+    open_memory_card_sockets();
     D_0023BB90 = 1;
-    select_font_six_then_reset_text_render_workspace_and_register_draw_callback();
-    Execute__8CItemCtlFv();
+    select_font6_reset_text_workspace();
+    load_common_sound_bank();
     flSetRenderState(0x14, 0xFF000000);
 }
 #else
-void func_001BACB0(Task *t) {
+/* Starts the front-end transition: resets its state, sets the cleanup callback and starts the boot screens' tasks. */
+void start_front_end_transition(Task *t) {
     t->step++;
     t->sub = 0;
-    func_001A8990(0);
-    set_resident_callback_slot_cleanup_function_candidate(0, func_001BB200);
-    initialize_card_work_context_and_create_slot_handles_until_backend_ready_candidate();
-    Tsk_Execute(func_001B8D00, 14);
+    load_overlay(0);
+    set_callback_slot_cleanup(0, func_001BB200);
+    init_card_work_context();
+    Tsk_Execute(run_vibration_task, 14);
     D_0023BB90 = 1;
-    select_font_six_then_reset_text_render_workspace_and_register_draw_callback();
-    Execute__8CItemCtlFv();
+    select_font6_reset_text_workspace();
+    load_common_sound_bank();
 }
 #endif
 
+/* Loads the DNAS data once, and keeps its result. */
 void func_001BAE50(void) {
     if (D_0023BBB0 == 0) {
         D_0023BBB0 = func_001D99C0();
     }
 }
 
-void begin_transition_completion_service_pair_candidate(void) {
-    func_001A8B40();
+/* Starts the transition's completion services and resets the DNAS patch loading. */
+void begin_transition_completion_service_pair(void) {
+    load_overlay_4_and_record();
     PatchLoadinDNAS_Init();
 }
 
-void initialize_transition_frontend_services_then_secondary_subsystem_candidate(void) {
-    func_001BB190();
-    func_001D5320();
+/* Starts the front end and loads the demo's shared textures. */
+void init_transition_frontend(void) {
+    start_system_after_save_check();
+    load_demo_shared_textures();
 }
 
 /* The boot sequence: controllers, memory card, hard disk, then the logos, then the title (DEMO.BIN). */
-void func_001BAE80(Task *t) {
+void run_boot_sequence(Task *t) {
     switch (t->sub) {
     case 0:
-        if ((s8)func_001AFB10() != -1) {
+        if ((s8)wait_for_controller_identify() != -1) {
             t->sub++;
         }
         break;
     case 1:
-        if (func_001BB210(t) == 0) {
+        if (run_hdd_check_screen(t) == 0) {
             t->sub++;
         }
         break;
@@ -122,8 +128,8 @@ void func_001BAE80(Task *t) {
         }
         break;
     case 5:
-        initialize_transition_frontend_services_then_secondary_subsystem_candidate();
-        begin_transition_completion_service_pair_candidate();
+        init_transition_frontend();
+        begin_transition_completion_service_pair();
         D_0023BBB0 = 0;
         t->sub++;
         func_001BA7A0(8);
@@ -139,8 +145,8 @@ void func_001BAE80(Task *t) {
                 func_001BA7A0(7);
             }
             flSetRenderState(0x14, 0xFF000000);
-            draw_transition_panel_from_status_texture_handle_candidate(3);
-            draw_gated_ui_overlay_blocks_candidate();
+            draw_transition_panel(3);
+            draw_gated_ui_overlay_blocks();
         } else {
             t->sub++;
             t->count = 0x80;
@@ -153,8 +159,8 @@ void func_001BAE80(Task *t) {
                 func_001BA7A0(7);
             }
             flSetRenderState(0x14, 0xFF000000);
-            draw_transition_panel_from_status_texture_handle_candidate(1);
-            draw_gated_ui_overlay_blocks_candidate();
+            draw_transition_panel(1);
+            draw_gated_ui_overlay_blocks();
         } else {
             t->sub++;
             t->count = 0x80;
@@ -168,8 +174,8 @@ void func_001BAE80(Task *t) {
                 func_001BA7A0(7);
             }
             flSetRenderState(0x14, -1);
-            draw_transition_panel_from_status_texture_handle_candidate(2);
-            draw_gated_ui_overlay_blocks_candidate();
+            draw_transition_panel(2);
+            draw_gated_ui_overlay_blocks();
         } else {
             flSetRenderState(0x14, 0xFF000000);
             t->sub++;
@@ -180,11 +186,11 @@ void func_001BAE80(Task *t) {
             func_001BAE50();
             return;
         }
-        func_001B9240();
+        start_session_options();
         flSetRenderState(0x14, 0xFF000000);
-        cancel_profile_fade_and_clear_fullscreen_fade_candidate();
-        initialize_slot_four_with_external57f1f0_then_request_primary_one_candidate();
-        remove_resident_callback_slot_then_cleanup_and_clear_candidate(0);
+        cancel_profile_fade_clear_fullscreen();
+        init_slot4_and_request_primary();
+        remove_resident_callback_slot(0);
         break;
     }
     if (t->sub >= 7 && t->sub < 10) {
@@ -192,6 +198,7 @@ void func_001BAE80(Task *t) {
     }
 }
 
-void forward_frontend_transition_task_to_substate_runner_candidate(Task *t) {
-    func_001BAE80(t);
+/* Runs the boot sequence for the task. */
+void forward_frontend_transition_task(Task *t) {
+    run_boot_sequence(t);
 }

@@ -26,9 +26,9 @@ u32 strlen(const char *s);
 
 char *strupr(char *s);
 
-void MWSFD_GetCcirFx(void);
+void adxm_lock_counted(void);
 
-void MWSFD_CnvFrmUpHalfARGB8888(void);
+void adxm_unlock_counted(void);
 
 s32 sceOpen(const char *path, s32 flags);
 
@@ -60,14 +60,14 @@ s32 File_Write(const char *name, const void *buf, s32 size) {
     strcat(path, name);
     strupr(nameStart);
     strcat(path, gCdromSuffix);
-    MWSFD_GetCcirFx();
+    adxm_lock_counted();
     if ((fileDesc = sceOpen(path, IO_WRITE | IO_CREATE | IO_TRUNCATE)) < 0) {
-        MWSFD_CnvFrmUpHalfARGB8888();
+        adxm_unlock_counted();
         return 0;
     }
     sceWrite(fileDesc, buf, size);
     sceClose(fileDesc);
-    MWSFD_CnvFrmUpHalfARGB8888();
+    adxm_unlock_counted();
     return 1;
 }
 

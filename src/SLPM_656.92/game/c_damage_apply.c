@@ -38,7 +38,7 @@ s32 apply_actor_damage_and_classify_authorized_death_or_accumulated_response_can
         if (hp > 0 && t->hp <= 0) {
             if (test_actor_room_owner_authority_when_session_submode_requires_it_candidate(t) != 0) {
                 FIELD(t, u32, 0xCB0) |= 0x4000;
-                func_00615CB0(D_0071A030 + FIELD(t, u8, 0xBB0) * 0x60, 1, info->attackerKind, info->attackerSlot, info->attackerKind2, info->attackerSlot2);
+                func_00615CB0(D_0071A030 + t->set * 0x60, 1, info->attackerKind, info->attackerSlot, info->attackerKind2, info->attackerSlot2);
                 killer = info->attackerKind2;
                 switch (killer) {
                 case 0xFF:
@@ -60,7 +60,7 @@ s32 apply_actor_damage_and_classify_authorized_death_or_accumulated_response_can
     if (test_actor_room_owner_authority_when_session_submode_requires_it_candidate(t) != 0) {
         if (t->hp > 0) {
             accumulate_actor_contact_response_score_from_damage_word_and_difficulty_candidate(t);
-            if (FIELD(t, s16, 0xC4C) >= lim) {
+            if (t->unkC2E >= lim) {
                 r = 2;
             }
         }

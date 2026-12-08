@@ -1,6 +1,6 @@
 /* GAME.BIN: the scene's flags: the event flags (D_0048AD90), the per-player flags (D_0048AC10:
    online, 0x10 words a player) and the 16-bit flag words of D_0048AFB0 (6 a row); changes are
-   passed on to the other players (send_or_apply_scenario_flag_owner_byte_update_candidate, Net_SendFlagWord). */
+   passed on to the other players (send_or_apply_scenario_flag_owner_byte, Net_SendFlagWord). */
 
 #include "common.h"
 #include "game.h"
@@ -20,7 +20,7 @@ extern u8 D_0048BE24[][0x10];
 extern u8 D_0048BE28[][0x10];
 extern u16 D_0048BE2C[][8];
 
-void send_or_apply_scenario_flag_owner_byte_update_candidate(s32 id, s32 on, s32 player);
+void send_or_apply_scenario_flag_owner_byte(s32 id, s32 on, s32 player);
 void Net_SendFlagWord(s32 row, s32 bit, s32 on, s32 col);
 void request_priority_spk_text_task_with_delay_lifetime_and_previous_text_cleanup(s32 a, s32 b, s32 c, s32 d, s32 e);
 void admit_actor_scene_slot_and_choose_interaction_matrix_program_candidate(void *o, u8 model);
@@ -30,15 +30,15 @@ s32 is_session_submode_1_or_2(void);
 void func_001AF000(s32 to, void *msg, s32 kind, s32 a3);
 void refresh_current_room_object_scene_program_from_flag_channel_four(u8 room, u8 bit);
 void set_room_flag_channel_two_and_create_current_object_pose_task(u8 a, u8 b, u8 c);
-void dispatch_routed_resource_operation_to_actor_candidate(u16 a, u8 b, u8 c, u8 *data);
-void route_claim_slot_owner_timer_update_message(s8 a, s8 b, s8 c, s16 d);
+void dispatch_routed_resource_operation(u16 a, u8 b, u8 c, u8 *data);
+void route_claim_slot_owner_timer_update(s8 a, s8 b, s8 c, s16 d);
 void request_or_release_timed_claim_slot_using_local_session_owner(s32 i, s32 take, s16 value);
 void Net_RecvFlagMsg(u8 *m);
 void clear_room_flag_slot_three_and_notify(u8 a, u8 b);
 void *Zone_FindDoor(u8 id);
 
 /* request_priority_spk_text_task_with_delay_lifetime_and_previous_text_cleanup for a with c, d, mode 2. */
-void request_mode2_spk_text_with_explicit_delay_lifetime_priority_one(s32 a, s32 c, s32 d) {
+void request_mode2_spk_text(s32 a, s32 c, s32 d) {
     request_priority_spk_text_task_with_delay_lifetime_and_previous_text_cleanup(a, 2, c, d, 1);
 }
 
@@ -65,7 +65,7 @@ void select_actor_scene_matrix_program_argument_preserving_tail_adapter_candidat
 }
 
 /* For a player (type 0): a job (tick_actor_variant_yaw_curve_matrix_task_with_owner_and_binding_cleanup_candidate) holding room model `model` with b. */
-void create_actor_bound_callback_task_candidate(u8 *o, u8 model, u8 b) {
+void create_actor_bound_callback_task(u8 *o, u8 model, u8 b) {
     u8 *e;
 
     if (o[2] == 0 && (e = create_callback_task(0, tick_actor_variant_yaw_curve_matrix_task_with_owner_and_binding_cleanup_candidate)) != NULL) {
@@ -107,7 +107,7 @@ void EvFlag_PutAsOurs(s32 id, s32 on) {
     } else {
         EvFlag_Clear(id);
     }
-    send_or_apply_scenario_flag_owner_byte_update_candidate(id, on, (u8)(D_0048BF60.unk1D + 1));
+    send_or_apply_scenario_flag_owner_byte(id, on, (u8)(D_0048BF60.unk1D + 1));
 }
 
 /* The same, told as the scene's. */
@@ -119,7 +119,7 @@ void EvFlag_PutAsScene(s32 id, s32 on) {
     } else {
         EvFlag_Clear(id);
     }
-    send_or_apply_scenario_flag_owner_byte_update_candidate(id, on, 0);
+    send_or_apply_scenario_flag_owner_byte(id, on, 0);
 }
 
 /* A player's flag (online; offline the one set). */
@@ -177,7 +177,7 @@ void FlagWord_Set(s32 row, s32 bit, s32 col) {
 }
 
 /* Sets or clears a bit of row's word 2 and tells the others. */
-void set_room_flag_channel_two_then_publish_type2_object_flag_event(u8 row, u8 bit, s32 on) {
+void set_room_flag_channel_two(u8 row, u8 bit, s32 on) {
     if (on != 0) {
         D_0048AFB0[row][2] |= 1 << bit;
         Net_SendFlagWord(row, bit, 1, 2);
@@ -242,7 +242,7 @@ void Net_SendFlagWord(s32 row, s32 bit, s32 on, s32 col) {
 
 /* Mark i's state for us: 0 ours (online, only when its value is up to date), else 2 when
    D_0048AE30 has it, 1 when not. */
-s32 classify_timed_claim_slot_against_local_owner_and_sequence(s32 i) {
+s32 classify_timed_claim_slot_against_local(s32 i) {
     if (is_idle() == 1 || is_session_submode_1_or_2() == 0) {
         if (D_0048BF60.unk1D == D_0048AE20[i]) {
             return 0;
@@ -256,10 +256,10 @@ s32 classify_timed_claim_slot_against_local_owner_and_sequence(s32 i) {
 }
 
 /* A flag message from another player (online): 0 an event flag, 1 a flag word, 2 / 3 a mark
-   taken or given back (the server's word on it when we're it, func_001AF0A0), 4 several flag
-   words' values, 5 invalidate_registry_owner_for_selected_session_member, 6 a room entry's byte, 7 set_room_flag_channel_two_and_create_current_object_pose_task, 9 dispatch_routed_resource_operation_to_actor_candidate,
+   taken or given back (the server's word on it when we're it, is_session_up), 4 several flag
+   words' values, 5 invalidate_registry_owner, 6 a room entry's byte, 7 set_room_flag_channel_two_and_create_current_object_pose_task, 9 dispatch_routed_resource_operation,
    10 a player's tables. */
-#ifdef NON_MATCHING /* first draft; 105 instructions differ (original: 258) */
+#ifdef NON_MATCHING /* not matching: 105 instructions differ (original: 258) */
 void Net_RecvFlagMsg(u8 *m) {
     s32 i;
     u8 *b;
@@ -288,21 +288,21 @@ void Net_RecvFlagMsg(u8 *m) {
         break;
     case 2:
         b = m + 4;
-        if (func_001AF0A0() == 0) {
+        if (is_session_up() == 0) {
             break;
         }
         if (b[1] != 0) {
             if (D_0048AE20[b[0]] == 0xFF || D_0048AE20[b[0]] == m[2]) {
                 D_0048AE20[b[0]] = m[2];
                 D_0048AE50[b[0]] = *(s16 *)&b[2];
-                route_claim_slot_owner_timer_update_message(b[0], m[2], 0, *(s16 *)&b[2]);
+                route_claim_slot_owner_timer_update(b[0], m[2], 0, *(s16 *)&b[2]);
             } else {
-                route_claim_slot_owner_timer_update_message(b[0], m[2], 1, *(s16 *)&b[2]);
+                route_claim_slot_owner_timer_update(b[0], m[2], 1, *(s16 *)&b[2]);
             }
         } else if (D_0048AE20[b[0]] == m[2] && D_0048AE50[b[0]] == *(s16 *)&b[2]) {
             D_0048AE20[b[0]] = 0xFF;
             D_0048AE50[b[0]] = -1;
-            route_claim_slot_owner_timer_update_message(b[0], 0xFF, 0, -1);
+            route_claim_slot_owner_timer_update(b[0], 0xFF, 0, -1);
         }
         break;
     case 3:
@@ -311,7 +311,7 @@ void Net_RecvFlagMsg(u8 *m) {
             if (D_0048BF60.unk1D == b[1] && D_0048AE70[b[0]] == *(s16 *)&b[4]) {
                 D_0048AE30[b[0]] = 0;
             }
-        } else if (func_001AF0A0() == 0) {
+        } else if (is_session_up() == 0) {
             if (D_0048BF60.unk1D == b[1] && D_0048AE70[b[0]] != *(s16 *)&b[4]) {
                 request_or_release_timed_claim_slot_using_local_session_owner(b[0], 0, 0);
                 break;
@@ -326,8 +326,8 @@ void Net_RecvFlagMsg(u8 *m) {
         }
         break;
     case 5:
-        if (func_001AF0A0() != 0) {
-            invalidate_registry_owner_for_selected_session_member(m[2]);
+        if (is_session_up() != 0) {
+            invalidate_registry_owner(m[2]);
         }
         break;
     case 6:
@@ -337,7 +337,7 @@ void Net_RecvFlagMsg(u8 *m) {
         set_room_flag_channel_two_and_create_current_object_pose_task(m[4], m[5], m[6]);
         break;
     case 9:
-        dispatch_routed_resource_operation_to_actor_candidate(*(u16 *)&m[4], m[6], m[7], m + 8);
+        dispatch_routed_resource_operation(*(u16 *)&m[4], m[6], m[7], m + 8);
         break;
     case 10:
         D_0048BE24[m[2]][m[5]] = m[4];

@@ -13,7 +13,7 @@ typedef struct {
 } ScreenRect;
 
 void flSetRenderState(s32 a, s32 b);
-void publish_combined_render_mode_from_two_lookup_tables(s32 a, s32 b);
+void publish_combined_render_mode(s32 a, s32 b);
 void net_flps0004(ScreenRect *r);
 
 /* Draws four opaque black 16-pixel border rectangles (top, bottom, left, right) around the 640x448 screen. */
@@ -24,7 +24,7 @@ void draw_four_sixteen_pixel_ui_border_rectangles_candidate(void) {
     flSetRenderState(0x5F, 5);
     flSetRenderState(0x60, 0);
     flSetRenderState(0x6C, 0);
-    publish_combined_render_mode_from_two_lookup_tables(4, 5);
+    publish_combined_render_mode(4, 5);
     r.x0 = 0;
     r.y0 = 0;
     r.x1 = 0x280;

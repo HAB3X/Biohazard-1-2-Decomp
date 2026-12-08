@@ -97,7 +97,7 @@ int __cnet_SendReq_RoomSetFinish(void);
 
 void _cnet_RecvFromLbs_AnswerLobbyMatchEntry(void);
 
-void _cnet_RecvFromLbs_AnswerLobbyMatchEntryUser(void);
+void _cnet_RecvFromLbs(void);
 
 void _cnet_RecvFromLbs_AnswerAnnexEntry(void);
 

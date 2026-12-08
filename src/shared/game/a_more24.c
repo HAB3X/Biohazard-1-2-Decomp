@@ -10,7 +10,7 @@ s32 resolve_resource_byte_id_table32(u8 id);
 void EvFlag_PutAsOurs(s32 id, s32 on);
 void PlayerFlag_Put(s32 id, s32 on, u8 player);
 void Job_Clear(void *j);
-void request_scenario_remapped_bank_two_sound_with_optional_position_candidate(f32 *pos, s32 a);
+void request_bank2_sound_remapped(f32 *pos, s32 a);
 void animate_x_rotation_child_and_clear_two_parent_signal_halfwords_candidate(void);
 void animate_x_rotation_child_with_terminal_ack_flag_candidate(void);
 void bind_model_slot_to_external_pose_and_copy_current_pose(s32 slot, void *pose);
@@ -29,11 +29,11 @@ s32 request_mode0_spk_text_with_explicit_lifetime_priority_one(u16 id, s32 frame
 void close_selected_task_resource_and_clear_actor_session_state_candidate_00572BF0(void *task);
 void publish_actor_pending_interaction_code_candidate(void *o, u8 code);
 extern int sprintf(char *, const char *, ...);
-s32 set_callback_cancel_phase_when_selected_player_control_gate_matches_candidate(u8 *j, u8 v, s32 mode);
-void display_two_cached_confirmation_strings_candidate(u16 color);
+s32 set_callback_cancel_phase(u8 *j, u8 v, s32 mode);
+void display_two_cached_confirmation_strings(u16 color);
 char *func_006AB9D0(s32 id);
-char *get_resident_interaction_prompt_string_unchecked_candidate(s32 id);
-void create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(s32 a, s32 b, s32 c, s32 d, s32 e, char *f);
+char *get_interaction_prompt_string(s32 id);
+void create_text_message_unless_suppressed(s32 a, s32 b, s32 c, s32 d, s32 e, char *f);
 void request_mode2_spk_text_with_explicit_lifetime_priority_and_zero_delay(s32 text, s32 life, s32 prio);
 
 /* One character cell of the code line: a style and a two-byte character code. */
@@ -256,7 +256,7 @@ void update_halfword_watch_task(WatchTask *task) {
                 child = d->child;
                 child->unk10 = 1;
                 child->unk12 = 1;
-                request_scenario_remapped_bank_two_sound_with_optional_position_candidate(NULL, 0x13);
+                request_bank2_sound_remapped(NULL, 0x13);
             }
             d->last = D_00472F90[d->row][d->col];
         }
@@ -304,7 +304,7 @@ void update_pose_watch_task(WatchTask *task) {
             child->unk4 = 1;
             child->unk8 = 1;
             child->unkB = 1;
-            request_scenario_remapped_bank_two_sound_with_optional_position_candidate(NULL, 0x16 + (func_001ADEF0(1) & 1));
+            request_bank2_sound_remapped(NULL, 0x16 + (func_001ADEF0(1) & 1));
         } else if (d->last != value) {
             child->unkC = 0;
             child->unkE = 0;
@@ -312,7 +312,7 @@ void update_pose_watch_task(WatchTask *task) {
             bind_model_slot_to_external_pose_and_copy_current_pose(child->slot, &child->pose);
             child->unk4 = 0;
             child->unkB = 1;
-            request_scenario_remapped_bank_two_sound_with_optional_position_candidate(NULL, 0x16 + (func_001ADEF0(1) & 1));
+            request_bank2_sound_remapped(NULL, 0x16 + (func_001ADEF0(1) & 1));
         } else if (child->unkB == 0 && child->unk4 == 3) {
             if ((s16)(func_001ADEF0(1) % 0x80) == 1) {
                 child->unkC = 0;
@@ -321,7 +321,7 @@ void update_pose_watch_task(WatchTask *task) {
                 bind_model_slot_to_external_pose_and_copy_current_pose(child->slot, &child->pose);
                 child->unk4 = 2;
                 *(u8 *)&child->unkC = 1;
-                request_scenario_remapped_bank_two_sound_with_optional_position_candidate(NULL, 0x7E + (func_001ADEF0(1) & 1));
+                request_bank2_sound_remapped(NULL, 0x7E + (func_001ADEF0(1) & 1));
             } else {
                 child->unk4 = 3;
             }
@@ -361,7 +361,7 @@ void update_four_child_handshake_task(HandshakeTask *task) {
                 d->started++;
             }
         }
-        request_scenario_remapped_bank_two_sound_with_optional_position_candidate(NULL, 0x19);
+        request_bank2_sound_remapped(NULL, 0x19);
         break;
     case 1:
         if (d->acked == d->started) {
@@ -376,7 +376,7 @@ void update_four_child_handshake_task(HandshakeTask *task) {
     case 2:
         if (d->acked == d->started * 2) {
             task->step++;
-            request_scenario_remapped_bank_two_sound_with_optional_position_candidate(NULL, 0x1A);
+            request_bank2_sound_remapped(NULL, 0x1A);
             for (i = 0; i < 4; i++) {
                 if (d->kids[i] == NULL) {
                     d->acked++;
@@ -450,9 +450,9 @@ void update_code_entry_task(CodeEntryTask *task) {
             clear_current_notification_and_refresh_camera_view_dispatch_candidate();
             task->step = 4;
             task->timer = 0x78;
-            request_scenario_remapped_bank_two_sound_with_optional_position_candidate(NULL, 0x4F);
+            request_bank2_sound_remapped(NULL, 0x4F);
             task->text = 1;
-            request_scenario_remapped_bank_two_sound_with_optional_position_candidate(NULL, 0xB9);
+            request_bank2_sound_remapped(NULL, 0xB9);
             request_mode0_spk_text_with_explicit_lifetime_priority_one(task->text, 0x3C);
         } else {
             task->step = 5;
@@ -487,7 +487,7 @@ void update_item_text_task(ItemTextTask *task) {
     DrawObjFull *player;
     char *name;
 
-    set_callback_cancel_phase_when_selected_player_control_gate_matches_candidate((u8 *)task, 3, 1);
+    set_callback_cancel_phase((u8 *)task, 3, 1);
     if (D_0048C01D[0] != 0) {
         task->step = 3;
     }
@@ -500,13 +500,13 @@ void update_item_text_task(ItemTextTask *task) {
         break;
     case 1:
         tick_confirmation_input_and_route_parent_task_phase_candidate(task, 2, 3);
-        display_two_cached_confirmation_strings_candidate(1);
+        display_two_cached_confirmation_strings(1);
         name = func_006AB9D0(d->itemId);
         if (name != NULL) {
-            sprintf(text, (char *)D_00709CB0, name, get_resident_interaction_prompt_string_unchecked_candidate(0x1D));
+            sprintf(text, (char *)D_00709CB0, name, get_interaction_prompt_string(0x1D));
         }
-        create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0x50, 0x17C, 1, 0x18, text);
-        create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(0, 0x50, 0x198, 1, 0x18, get_resident_interaction_prompt_string_unchecked_candidate(0x1E));
+        create_text_message_unless_suppressed(0, 0x50, 0x17C, 1, 0x18, text);
+        create_text_message_unless_suppressed(0, 0x50, 0x198, 1, 0x18, get_interaction_prompt_string(0x1E));
         publish_actor_pending_interaction_code_candidate(&D_00476DD0[D_0048BF7D[0]], 5);
         D_004778A4[D_0048BF7D[0]].value = 2;
         break;

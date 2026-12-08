@@ -154,7 +154,7 @@ void *ItemSlot_ShowInHand(u8 slot);
 s16 Char_GetHeldWeaponKind(void *o);
 void enqueue_four_byte_entity_payload_for_matching_registry_owner(s32 type, u8 id, u8 *b, u8 player);   /* (marks.c: s32s) */
 void flMemcpy(void *dst, const void *src, s32 n);
-void load_s01_npc00_sound_bank_into_slot_thirteen_candidate(s32 a);
+void load_s01_npc00_sound_bank_slot13(s32 a);
 s32 func_00347340(void *o, s32 a, s32 b);
 void dispatch_6c45d0_eight_command_states_and_common_post_steps_candidate(Npc *n);
 void dispatch_actor_eight_command_states_and_run_common_post_steps_candidate(Npc *n);
@@ -540,7 +540,7 @@ s32 instantiate_enabled_auxiliary_actor_descriptors_for_room_policy(void) {
         func_00347340(n, 0, k);
         k++;
     }
-    load_s01_npc00_sound_bank_into_slot_thirteen_candidate(0);
+    load_s01_npc00_sound_bank_slot13(0);
     return 0;
 }
 #endif

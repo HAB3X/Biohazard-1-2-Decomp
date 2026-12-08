@@ -31,7 +31,7 @@ extern u8 D_0071A071[];
 
 void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s8 code);
 
-void hold_motion_32_until_roster_trigger_then_delay_state_four_one(Thing *t) {
+void hold_motion_32_until_roster_trigger(Thing *t) {
     RosterHoldView *v = (RosterHoldView *)t;
     s16 delay;
 
@@ -64,7 +64,7 @@ void hold_motion_32_until_roster_trigger_then_delay_state_four_one(Thing *t) {
     }
 }
 
-void hold_motion_33_until_roster_trigger_then_delay_state_four_c(Thing *t) {
+void hold_motion_33_until_roster_trigger(Thing *t) {
     RosterHoldView *v = (RosterHoldView *)t;
     s16 delay;
 
@@ -97,7 +97,7 @@ void hold_motion_33_until_roster_trigger_then_delay_state_four_c(Thing *t) {
     }
 }
 
-void hold_motion_32_then_publish_pending_code_c_until_state_one_nine(Thing *t) {
+void hold_motion_32(Thing *t) {
     RosterHoldView *v = (RosterHoldView *)t;
     s16 delay;
 

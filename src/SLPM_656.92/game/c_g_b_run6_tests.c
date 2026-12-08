@@ -8,13 +8,14 @@ s32 func_006D57E0(Thing *t);
 void func_006E6A20(Thing *t);
 s32 func_00708D00(Thing *t);
 
+/* Tells whether the actor's class byte is 1, 5 or 6. */
 s32 func_006D57E0(Thing *t) {
     u8 cls = FIELD(t, u8, 0xCDA);
 
     if (cls == 1) {
         return 1;
     }
-    if (FIELD(t, u16, 0xBD2) != 0) {
+    if (t->def != 0) {
         if (cls == 6) {
             return 1;
         }
@@ -32,6 +33,7 @@ s32 func_006D57E0(Thing *t) {
     return 0;
 }
 
+/* Builds the three entries of a menu table: a mark that shows the selected one and a glyph for each. */
 void func_006E6A20(Thing *t) {
     s32 i;
     u8 *tbl;
@@ -44,7 +46,7 @@ void func_006E6A20(Thing *t) {
     i = 0;
     do {
         mark = 0x37;
-        if (i == FIELD(t, s16, 0x12)) {
+        if (i == t->unk12) {
             mark = 0x31;
         }
         e = tbl + i * 6;
@@ -57,13 +59,14 @@ void func_006E6A20(Thing *t) {
     } while (i < 3);
 }
 
+/* Tells whether the actor's class byte is 1, 5 or 6. */
 s32 func_00708D00(Thing *t) {
     u8 cls = FIELD(t, u8, 0xCDA);
 
     if (cls == 1) {
         return 1;
     }
-    if (FIELD(t, u16, 0xBD2) != 0) {
+    if (t->def != 0) {
         if (cls == 6) {
             return 1;
         }

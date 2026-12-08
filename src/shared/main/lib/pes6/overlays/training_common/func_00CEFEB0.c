@@ -5,8 +5,8 @@
    Everything else of the file is a
    declaration here. */
 #define D_003EB324 D_0023BAF8
-#define func_00CEE8C0 func_001A80C0
-#define func_00CF0CE0 func_001A8100
+#define func_00CEE8C0 load_host_file_list
+#define func_00CF0CE0 load_dvd_file_list
 #include "pes6/m2c.h"
 
 M2C_UNK func_00CEE8C0();

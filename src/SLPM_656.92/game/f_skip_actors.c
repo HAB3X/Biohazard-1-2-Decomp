@@ -69,7 +69,7 @@ void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
 void func_00688950(RoomObjF2 *r);
 void clear_actor_action_latches_and_send_compact_sequenced_event_candidate(u8 *a, s32 x, u8 y);
 void clear_scene_text_counter_and_first_byte_candidate(void);
-void request_bank_zero_sound_event_one_candidate(void);
+void request_bank_zero_sound_event_one(void);
 void disable_shared_ui_render_callback_when_registered_flag_one_candidate(void);
 void set_item_message_cache_control_word_when_allocated_candidate(s32 x);
 void reset_ui_aux_flags_and_callback(void);
@@ -155,12 +155,12 @@ void func_006AE930(void) {
         }
         D_00723F94[0] = 0;
         clear_scene_text_counter_and_first_byte_candidate();
-        request_bank_zero_sound_event_one_candidate();
+        request_bank_zero_sound_event_one();
         *(u8 *)0x491350 = 0;
         break;
     case 2:
         if (func_006B6A80() == 0) {
-            request_bank_zero_sound_event_one_candidate();
+            request_bank_zero_sound_event_one();
         }
         break;
     }

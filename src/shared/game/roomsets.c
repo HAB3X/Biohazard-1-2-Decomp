@@ -156,7 +156,7 @@ extern u8 D_0023BF44;
 void *memset(void *p, s32 c, u32 n);
 void *memcpy(void *d, const void *s, u32 n);
 void RoomLightSet_LightOff(u8 i);
-void *allocate_lighting_primary_record_with_optional_payload_and_two_tags_candidate(void *def, u8 group, u8 kind);
+void *allocate_lighting_primary_record(void *def, u8 group, u8 kind);
 s32 func_00680CA0(void *l);
 void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
 
@@ -164,9 +164,9 @@ void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
 void RoomObj_GetAreaCorners(RoomExtraSlot *s, s32 (*out)[2]);
 
 void func_00590CC0(s32 h);
-s32 create_active_type81_proxy_with_owner_byte240_snapshot_candidate(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top);
-s32 create_active_type82_proxy_with_owner_snapshot_and_extra_byte_candidate(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top, s32 side);
-s32 create_active_type83_proxy_with_contact_flag_one_candidate(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top);
+s32 create_active_type81_proxy(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top);
+s32 create_active_type82_proxy(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top, s32 side);
+s32 create_active_type83_proxy(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top);
 void build_room_grid_object_pair_of_offset_quads_candidate(RoomExtraSlot *s, s32 (*a)[2], s32 (*b)[2]);
 void build_grid_object_quad(RoomExtraSlot *s, s32 (*c)[2]);
 void func_003404F0(f32 *out, const f32 *a, const f32 *b);
@@ -249,7 +249,7 @@ void RoomLightSet_LightOn(u8 i) {
     memcpy(l.pos, s->entries[i].pos, 0xC);
     l.range = s->entries[i].range;
     l.reach = s->entries[i].reach;
-    D_00712320[i] = allocate_lighting_primary_record_with_optional_payload_and_two_tags_candidate(&l, 0, 1);
+    D_00712320[i] = allocate_lighting_primary_record(&l, 0, 1);
     s->lit |= 1 << i;
 }
 
@@ -298,7 +298,7 @@ void RoomObj_LoadGrid(RoomExtraDef *d) {
 /* The cells (x0, y0, x1, y1) slot s takes for its turn. (Static: its callers keep values in
    a/t registers across it, which only a static callee gives. doors.c's callers, from the same
    original file, use their own copy.) */
-static s8 *resolve_room_grid_object_rotated_footprint_descriptor_candidate(RoomExtraSlot *s) {
+static s8 *resolve_room_grid_object_rotated(RoomExtraSlot *s) {
     return D_006EF480[D_00716000[s->kind].shape].rect[s->dir & 3];
 }
 
@@ -320,13 +320,14 @@ void RoomObj_GetPos(f32 *out, RoomExtraSlot *s) {
         out[0] += 0.5f * (50.0f * s->w);
         out[2] += 0.5f * (50.0f * s->h);
     } else {
-        r = resolve_room_grid_object_rotated_footprint_descriptor_candidate(s);
+        r = resolve_room_grid_object_rotated(s);
         out[0] += 0.5f * (50.0f * (r[0] + r[2]));
         out[2] += 0.5f * (50.0f * (r[1] + r[3]));
     }
 }
 
 #ifdef NON_MATCHING   /* element addresses (&c[2], &v[1], &v[2]) kept in s registers */
+/* Works out the four corner points of a room object's floor area on the grid. */
 void RoomObj_GetAreaCorners(RoomExtraSlot *s, s32 (*out)[2]) {
     SlotDirs dirs = D_006E5800;
     f32 m[16];
@@ -394,7 +395,7 @@ void RoomObj_MakeAreas(RoomExtraSlot *s) {
         if (s->unk2C != 0) {
             func_00590CC0(s->unk2C);
         }
-        s->unk2C = create_active_type81_proxy_with_owner_byte240_snapshot_candidate(s->obj, c, y, top);
+        s->unk2C = create_active_type81_proxy(s->obj, c, y, top);
     }
     if (D_00716000[s->kind].unk1 > 0) {
         build_room_grid_object_pair_of_offset_quads_candidate(s, c, b);
@@ -404,19 +405,19 @@ void RoomObj_MakeAreas(RoomExtraSlot *s) {
         if (s->unk34 != 0) {
             func_00590CC0(s->unk34);
         }
-        s->unk30 = create_active_type82_proxy_with_owner_snapshot_and_extra_byte_candidate(s->obj, c, y, top, 0);
-        s->unk34 = create_active_type82_proxy_with_owner_snapshot_and_extra_byte_candidate(s->obj, b, y, top, 1);
+        s->unk30 = create_active_type82_proxy(s->obj, c, y, top, 0);
+        s->unk34 = create_active_type82_proxy(s->obj, b, y, top, 1);
         build_grid_object_quad(s, c);
         if (s->unk38 != 0) {
             func_00590CC0(s->unk38);
         }
-        s->unk38 = create_active_type83_proxy_with_contact_flag_one_candidate(s->obj, c, top, top + 50);
+        s->unk38 = create_active_type83_proxy(s->obj, c, top, top + 50);
     }
 }
 
 /* Slot s's box (its cells, at least 300 units high unless it has side areas) as collision
    walls; a side with something within 90 units in front of it is pushed out by that much. */
-#ifdef NON_MATCHING   /* first draft: stack layout, &c[1]/&c[2] kept in s registers */
+#ifdef NON_MATCHING   /* not matching: stack layout, &c[1]/&c[2] kept in s registers */
 void RoomObj_AddCollision(RoomExtraSlot *s) {
     SlotNormals nrm = D_006E58C0;
     SlotTris tris = D_006E58F0;
@@ -444,7 +445,7 @@ void RoomObj_AddCollision(RoomExtraSlot *s) {
         z0 = D_00395EA0.pos[2] + 50.0f * s->y;
         z1 = D_00395EA0.pos[2] + 50.0f * (s->y + s->h);
     } else {
-        r = resolve_room_grid_object_rotated_footprint_descriptor_candidate(s);
+        r = resolve_room_grid_object_rotated(s);
         x0 = D_00395EA0.pos[0] + 50.0f * (s->x + r[0]);
         x1 = D_00395EA0.pos[0] + 50.0f * (s->x + r[2]);
         y0 = D_00395EA0.pos[1];
@@ -523,7 +524,7 @@ void RoomObj_BuildGrid(void) {
                 y0 = s->y;
                 y1 = s->y + s->h;
             } else {
-                r = resolve_room_grid_object_rotated_footprint_descriptor_candidate(s);
+                r = resolve_room_grid_object_rotated(s);
                 x = s->x + r[0];
                 x1 = s->x + r[2];
                 y0 = s->y + r[1];
@@ -560,7 +561,7 @@ s8 RoomObj_AtCell(s8 x, s8 y) {
                 y0 = s->y;
                 y1 = s->y + s->h - 1;
             } else {
-                r = resolve_room_grid_object_rotated_footprint_descriptor_candidate(s);
+                r = resolve_room_grid_object_rotated(s);
                 x0 = s->x + r[0];
                 x1 = s->x + r[2] - 1;
                 y0 = s->y + r[1];
@@ -739,7 +740,8 @@ RoomExtraSlot *RoomObj_FindById(s8 id) {
    shape (the static resolver above, as the callers keep values in a/t registers across it). */
 extern u32 D_00710C00[][3];
 
-s32 test_room_grid_object_positive_x_leading_edge_clear_candidate(RoomExtraSlot *s) {
+/* Tells whether the grid cells just beyond a room object's positive x edge are inside the grid and free. */
+s32 test_room_grid_object_positive_x_leading(RoomExtraSlot *s) {
     s8 *r;
     s32 x;
     s32 z;
@@ -752,7 +754,7 @@ s32 test_room_grid_object_positive_x_leading_edge_clear_candidate(RoomExtraSlot 
         z = s->y;
         zmax = s->y + (s->h - 1);
     } else {
-        r = resolve_room_grid_object_rotated_footprint_descriptor_candidate(s);
+        r = resolve_room_grid_object_rotated(s);
         x = s->x + r[2];
         z = s->y + r[1];
         zmax = s->y + (r[3] - 1);
@@ -773,7 +775,8 @@ s32 test_room_grid_object_positive_x_leading_edge_clear_candidate(RoomExtraSlot 
     return 1;
 }
 
-s32 test_room_grid_object_negative_x_leading_edge_clear_candidate(RoomExtraSlot *s) {
+/* Tells whether the grid cells just beyond a room object's negative x edge are inside the grid and free. */
+s32 test_room_grid_object_negative_x_leading(RoomExtraSlot *s) {
     s8 *r;
     s32 x;
     s32 z;
@@ -786,7 +789,7 @@ s32 test_room_grid_object_negative_x_leading_edge_clear_candidate(RoomExtraSlot 
         z = s->y;
         zmax = s->y + (s->h - 1);
     } else {
-        r = resolve_room_grid_object_rotated_footprint_descriptor_candidate(s);
+        r = resolve_room_grid_object_rotated(s);
         x = s->x + r[0] - 1;
         z = s->y + r[1];
         zmax = s->y + (r[3] - 1);
@@ -807,7 +810,8 @@ s32 test_room_grid_object_negative_x_leading_edge_clear_candidate(RoomExtraSlot 
     return 1;
 }
 
-s32 test_room_grid_object_positive_z_leading_edge_clear_candidate(RoomExtraSlot *s) {
+/* Tells whether the grid cells just beyond a room object's positive z edge are inside the grid and free. */
+s32 test_room_grid_object_positive_z_leading(RoomExtraSlot *s) {
     s8 *r;
     s32 x;
     s32 z;
@@ -819,7 +823,7 @@ s32 test_room_grid_object_positive_z_leading_edge_clear_candidate(RoomExtraSlot 
         xmax = s->x + (s->w - 1);
         z = s->y + s->h;
     } else {
-        r = resolve_room_grid_object_rotated_footprint_descriptor_candidate(s);
+        r = resolve_room_grid_object_rotated(s);
         x = s->x + r[0];
         xmax = s->x + (r[2] - 1);
         z = s->y + r[3];
@@ -839,7 +843,8 @@ s32 test_room_grid_object_positive_z_leading_edge_clear_candidate(RoomExtraSlot 
     return 1;
 }
 
-s32 test_room_grid_object_negative_z_leading_edge_clear_candidate(RoomExtraSlot *s) {
+/* Tells whether the grid cells just beyond a room object's negative z edge are inside the grid and free. */
+s32 test_room_grid_object_negative_z_leading(RoomExtraSlot *s) {
     s8 *r;
     s32 x;
     s32 z;
@@ -851,7 +856,7 @@ s32 test_room_grid_object_negative_z_leading_edge_clear_candidate(RoomExtraSlot 
         xmax = s->x + (s->w - 1);
         z = s->y - 1;
     } else {
-        r = resolve_room_grid_object_rotated_footprint_descriptor_candidate(s);
+        r = resolve_room_grid_object_rotated(s);
         x = s->x + r[0];
         xmax = s->x + (r[2] - 1);
         z = s->y + r[1] - 1;
@@ -875,7 +880,7 @@ void rebuild_room_grid_combined_object_and_actor_occupancy_candidate(void);
 
 /* Whether a push towards dir (a way bit) is allowed: the leading edge of the object's footprint is clear.
    match: the result is narrowed to s8 as the original does (dsll32/dsra32 into the result register). */
-static s32 test_room_grid_object_allowed_direction_with_combined_occupancy_candidate(s32 id, s32 dir) {
+static s32 test_room_grid_object_allowed_occupancy(s32 id, s32 dir) {
     s32 r;
     RoomExtraSlot *s;
     s32 d;
@@ -897,21 +902,22 @@ static s32 test_room_grid_object_allowed_direction_with_combined_occupancy_candi
     rebuild_room_grid_combined_object_and_actor_occupancy_candidate();
     switch (s->sides & d) {
     case 1:
-        r = (s8)test_room_grid_object_positive_z_leading_edge_clear_candidate(s);
+        r = (s8)test_room_grid_object_positive_z_leading(s);
         break;
     case 2:
-        r = (s8)test_room_grid_object_positive_x_leading_edge_clear_candidate(s);
+        r = (s8)test_room_grid_object_positive_x_leading(s);
         break;
     case 4:
-        r = (s8)test_room_grid_object_negative_z_leading_edge_clear_candidate(s);
+        r = (s8)test_room_grid_object_negative_z_leading(s);
         break;
     case 8:
-        r = (s8)test_room_grid_object_negative_x_leading_edge_clear_candidate(s);
+        r = (s8)test_room_grid_object_negative_x_leading(s);
         break;
     }
     return r;
 }
 
+/* Returns 0 to 4 for how a room object can be pushed by an actor, from the object's flags and the actor's facing. */
 s32 classify_actor_room_grid_object_direction_interaction_candidate(s32 id, Thing *t) {
     s32 r;
     RoomExtraSlot *s;
@@ -933,7 +939,7 @@ s32 classify_actor_room_grid_object_direction_interaction_candidate(s32 id, Thin
         return 3;
     }
     m = (1 << (((s32)(u16)t->rot[1] + 0x2000) / 0x4000 & 3)) & s->sides;
-    if (test_room_grid_object_allowed_direction_with_combined_occupancy_candidate(id, m) != 0) {
+    if (test_room_grid_object_allowed_occupancy(id, m) != 0) {
         v = s->move;
         if (v == 0) {
             return 0;

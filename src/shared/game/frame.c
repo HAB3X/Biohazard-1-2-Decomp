@@ -485,7 +485,7 @@ void apply_model_style_override_and_advance_interaction_records_candidate(void) 
             *(s32 *)(g + i * 4 + 0x920) = FIELD(g, s32, 0x894);
         }
     }
-    if (return_disabled_resident_feature_query_zero_candidate(0x64) != 0 && D_00306590.unk1A == 1 && D_00306590.unk1C == 0x19) {
+    if (disabled_feature_query_zero(0x64) != 0 && D_00306590.unk1A == 1 && D_00306590.unk1C == 0x19) {
         func_00663560();
     }
     for (i = 0; i < 0x10; i++) {

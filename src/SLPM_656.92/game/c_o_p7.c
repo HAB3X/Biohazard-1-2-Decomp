@@ -23,7 +23,7 @@ s16 func_0057CE40(Thing *a, DrawObjFull *b, u8 *rec, u8 *out, f32 mult) {
 
     if (rec[0x13] >= 0xC8) {
         *out = rec[0x11];
-        return (f32)*(s16 *)(rec + 2) * FIELD(b, f32, 0xBDC);
+        return (f32)*(s16 *)(rec + 2) * b->unkBC4;
     }
     if (rec[0x13] > 0x8F) {
         *out = 0;
@@ -48,7 +48,7 @@ s16 func_0057CE40(Thing *a, DrawObjFull *b, u8 *rec, u8 *out, f32 mult) {
     }
     t = D_00740E90[rec[0x13]];
     d = t * (s16)v / 100;
-    f = (f32)d * FIELD(b, f32, 0xBDC);
+    f = (f32)d * b->unkBC4;
     f = f * mult;
     f = f < -32767.0f ? -32767.0f : (f > 32767.0f ? 32767.0f : f);
     r = f;

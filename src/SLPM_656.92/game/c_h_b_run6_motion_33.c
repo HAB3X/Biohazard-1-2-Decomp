@@ -20,15 +20,15 @@ void func_00678E60(Thing *t, s32 motion, s8 mode);
 void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s8 code);
 void save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(Thing *t, s32 act, s32 step);
 
-void select_motion_33_then_directly_handoff_to_state_one_1e_with_retained_wait_paths(Thing *t) {
+void select_motion_33_then_directly_handoff(Thing *t) {
     StartView *v = (StartView *)t;
     s16 delay;
 
     v->flags = 5;
     v->hold = 1;
     t->unk32 = 0xFF;
-    FIELD(t, s32, 0xCB0) |= 0x201;
-    FIELD(t, s32, 0xCB0) |= 8;
+    t->unkC94 |= 0x201;
+    t->unkC94 |= 8;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;

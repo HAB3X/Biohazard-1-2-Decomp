@@ -60,21 +60,21 @@ typedef struct {
     u8 unk5E[2];
 } EnemySlot;            /* 0x60 */
 extern EnemySlot D_0071A030[0x100];
-void resolve_emd_route_selector_into_signed_record_route_index_candidate(EnemySlot *s);
+void resolve_emd_route_selector(EnemySlot *s);
 u32 strlen(const char *s);
-void route_six_byte_type_six_two_argument_message(u8 i, s8 v);
+void route_six_byte_type_six_two_argument(u8 i, s8 v);
 
-void set_first_matching_record2e_and_emit_actor_index_notification_candidate_0057D660(u8 group, u8 sub, s8 v);
+void set_first_matching_record2e(u8 group, u8 sub, s8 v);
 
 /* The enemy of group (its number sub in it): unk2E = v, told on. */
-void set_first_matching_record2e_and_emit_actor_index_notification_candidate_0057D660(u8 group, u8 sub, s8 v) {
+void set_first_matching_record2e(u8 group, u8 sub, s8 v) {
     s16 i;
     EnemySlot *s = D_0071A030;
 
     for (i = 0; i < D_0048BF60.unkBE; i++, s++) {
         if (s->unk4 == group && s->unk2D == sub) {
             s->unk2E = v;
-            route_six_byte_type_six_two_argument_message(i, v);
+            route_six_byte_type_six_two_argument(i, v);
             return;
         }
     }

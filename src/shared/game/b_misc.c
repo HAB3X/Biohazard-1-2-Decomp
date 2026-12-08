@@ -15,7 +15,7 @@ void func_005C0CF0(u8 a, u8 *b);
 void set_control_gate_4bae8d(void);
 void clear_control_gates_and_tail_cleanup_candidate(void);
 s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
-void request_bank_one_sound_with_optional_position_candidate(f32 *pos, s32 id);
+void request_bank1_sound_at_pos(f32 *pos, s32 id);
 
 void apply_received_scene_ack_tuple_for_packet_sender_candidate(u8 *p) {
     if (is_session_submode_1_or_2()) {
@@ -47,7 +47,7 @@ void func_0066F250(Thing *t) {
 }
 
 void request_position_sound_with_scenario_slot_byte_or_event_half_candidate(f32 *pos, u8 slot, u16 extra) {
-    request_bank_one_sound_with_optional_position_candidate(pos, extra | D_006FC680[D_003065AA[0]][slot]);
+    request_bank1_sound_at_pos(pos, extra | D_006FC680[D_003065AA[0]][slot]);
 }
 
 void initialize_command_state_one_without_activation_or_phase_reset_candidate(Npc *n) {

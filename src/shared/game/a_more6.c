@@ -208,7 +208,7 @@ void func_005EDBB0(Thing *t) {
 
 u8 Thing_TurnBy(Thing *t, s16 diff, s16 step);
 void request_actor_motion_without_blend_or_advance_when_already_current_candidate_005E3FB0(Thing *t, s32 motion);
-s32 get_first_room_owner_with_local_room_fallback_candidate(u16 room);
+s32 get_first_room_owner(u16 room);
 void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
 void select_actor_61c3e0_primary_one_idle_variant_and_reseed_candidate(Thing *t);
 void route_actor_61c3e0_secondary_zero_or_four_by_health_candidate(Thing *t);
@@ -253,7 +253,7 @@ void func_005EF5A0(Thing *t) {
         activate_actor_animation_track_banks(t);
         break;
     case 1:
-        if (D_0048BF60.unk1D == get_first_room_owner_with_local_room_fallback_candidate(t->scenario)) {
+        if (D_0048BF60.unk1D == get_first_room_owner(t->scenario)) {
             if (D_0071A05E[t->set * 0x60] != 0) {
                 FIELD(t, u8, 0xC2B) = 0;
                 D_0071A05A[t->set * 0x60] = 0;
@@ -317,7 +317,7 @@ void func_005D72E0(Thing *t) {
         t->visible = 0;
         break;
     case 1:
-        if (D_0048BF60.unk1D == get_first_room_owner_with_local_room_fallback_candidate(t->scenario)) {
+        if (D_0048BF60.unk1D == get_first_room_owner(t->scenario)) {
             if (D_0071A05E[t->set * 0x60] != 0) {
                 FIELD(t, u8, 0xC2B) = 2;
                 D_0071A05A[t->set * 0x60] = 2;

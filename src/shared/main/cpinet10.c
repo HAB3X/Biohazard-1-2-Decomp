@@ -7,6 +7,7 @@ int Ave_TcpRecv();
 
 int common_error(int);
 
+/* Receives data from a TCP socket and converts any error code. */
 // src: MH1 0x00235850
 int CpInetTcpRecv(int sock, int buf, int len) {
     return common_error((s16)Ave_TcpRecv((s16)sock, buf, len));

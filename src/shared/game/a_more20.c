@@ -193,7 +193,7 @@ s16 S16_ClampAbs(s16 v, s16 lim);
 void update_delayed_sampled_effect_with_restart_release_or_hold_completion_modes(Obj250L *e);
 void release_render_work_child_matrix_records_candidate(Obj250L *e);
 void add_delta_and_clamp_resource_counted_child_scalar_channels_to_unit_interval(Obj250L *e, f32 delta);
-void request_scenario_remapped_bank_two_sound_with_optional_position_candidate(f32 *pos, s32 a);
+void request_bank2_sound_remapped(f32 *pos, s32 a);
 void func_00620530(Obj250L *p);
 
 /* Advances one animation track by the frame speed (doubled when the flag is set) and applies the frame it reaches to the model. */
@@ -288,7 +288,7 @@ void tick_flag_fade_effect(Obj250L *e) {
             e->unk8[3] = 1;
             e->unk12 = 0x1E;
             e->unkF0 = D_00239DB0;
-            request_scenario_remapped_bank_two_sound_with_optional_position_candidate(NULL, 0xC4);
+            request_bank2_sound_remapped(NULL, 0xC4);
         }
     } else if (e->unk12-- != 0) {
         v->unk214 -= e->unkF0;

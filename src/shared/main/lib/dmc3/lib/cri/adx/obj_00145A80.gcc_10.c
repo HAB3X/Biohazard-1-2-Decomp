@@ -5,7 +5,7 @@
    Everything else of the file is a
    declaration here. */
 #define func_00145DA8 SFX_GetCcirFx
-#define func_00145E38 get_global_movie_conversion_second_stage_mode_adapter_candidate
+#define func_00145E38 MWSFD_GetCcirFx
 void func_00145DA8();
 
 
@@ -18,7 +18,7 @@ void func_00145E38() {
 void MWSFD_CnvFrmClipARGB8888(void *hn, void *frm, void *buf, int x, int y, int w, int h);
 void MWSFD_CnvFrmClipYUV422(void *hn, void *frm, void *buf, int x, int y, int w, int h);
 
-void func_00161ED8(void *hn, int *frm, void *buf) {
+void MWSFD_CnvFrmUpHalfARGB8888(void *hn, int *frm, void *buf) {
     MWSFD_CnvFrmClipARGB8888(hn, frm, buf, 0, 0, frm[2], frm[3] / 2);
 }
 

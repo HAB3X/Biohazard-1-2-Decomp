@@ -9,7 +9,7 @@
 extern f32 D_00726F9C[];
 s32 get_session_mode_byte(void);
 u8 func_0063C250(DrawObjFull *o, f32 v);
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+s32 is_locally_controlled_actor(DrawObjFull *o);
 
 f32 func_0063C390(DrawObjFull *o, u8 *item) {
     f32 f;
@@ -17,15 +17,15 @@ f32 func_0063C390(DrawObjFull *o, u8 *item) {
     u32 bit;
 
     if (get_session_mode_byte() == 1) {
-        b = FIELD(o, u8, 0xBD3);
+        b = o->unkBBF;
         bit = b & 1;
         if (bit != 0) {
             f = 2.0f;
         } else {
             f = 1.0f;
         }
-        FIELD(o, u8, 0xBD3) = b >> 1;
-        FIELD(o, u8, 0xBD3) |= (u8)((bit & 0xFF) << 7);
+        o->unkBBF = b >> 1;
+        o->unkBBF |= (u8)((bit & 0xFF) << 7);
         if (*(f32 *)((u8 *)D_00726F9C + item[0xD] * 0x44) < 1.0f) {
             f = 1.0f;
         }
@@ -39,9 +39,9 @@ f32 func_0063C390(DrawObjFull *o, u8 *item) {
         }
         f = (func_0063C250(o, v) & 1) ? 2.0f : 1.0f;
     }
-    if (is_locally_controlled_actor_candidate(o) == 1) {
+    if (is_locally_controlled_actor(o) == 1) {
         if (!(f <= 1.0f)) {
-            request_port_zero_vibration_pattern_with_saved_option_gate_candidate(8);
+            request_port0_vibration_gated(8);
         }
     }
     return f;

@@ -64,7 +64,7 @@ void func_006050D0(Thing *t);
 void select_actor_state_five_pattern_and_random_route_hold(Thing *t);
 void select_actor_state_one_pattern_with_health_weighted_rejection(Thing *t);
 s32 select_scene_probe_approach_or_near_state_from_latched_index_and_xz_distance(Thing *t);
-s32 test_actor_region_sound_selector_low_byte_not_one_candidate(Thing *t);
+s32 test_actor_sound_selector_not_one(Thing *t);
 u8 select_nearest_same_room_flagged_actor_priority_target_candidate(Thing *t);
 void choose_related_actor_followup_from_counter_and_target_geometry_candidate(Thing *t);
 void choose_actor_61c3e0_descriptor_action_with_near_bearing_interposition_candidate(Thing *t);

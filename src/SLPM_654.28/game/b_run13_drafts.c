@@ -141,7 +141,7 @@ extern u16 D_0023B358[4];
 extern f32 D_00239DC4;
 u16 func_001ADEF0(s32 n);
 void flmatGetTrans(f32 *out, const f32 *m);
-void request_scenario_remapped_bank_two_sound_with_optional_position_candidate(f32 *pos, s32 a);
+void request_bank2_sound_remapped(f32 *pos, s32 a);
 s32 func_005436F0(void *p);
 
 /* Task that finds the room thing of a type and plays one of two sounds at its model slot while it is above a threshold,
@@ -169,9 +169,9 @@ void func_006C7630(PosTask *task) {
         flmatGetTrans(pos, ov->mat);
         if (!(ov->param < D_00239DC4)) {
             if (func_001ADEF0(1) & 1) {
-                request_scenario_remapped_bank_two_sound_with_optional_position_candidate(pos, 0x39);
+                request_bank2_sound_remapped(pos, 0x39);
             } else {
-                request_scenario_remapped_bank_two_sound_with_optional_position_candidate(pos, 0x3A);
+                request_bank2_sound_remapped(pos, 0x3A);
             }
         }
         return;
@@ -200,7 +200,7 @@ typedef struct {
 
 extern DrawObjFull *D_0023BDDC;
 void flmatGetTrans(f32 *out, const f32 *m);
-void request_scenario_remapped_bank_two_sound_with_optional_position_candidate(f32 *pos, s32 a);
+void request_bank2_sound_remapped(f32 *pos, s32 a);
 s32 func_005436F0(void *p);
 
 /* Task that finds the room thing of type 0x10 and plays sound 0x44 at its model slot when its parameter is not above 0,
@@ -232,7 +232,7 @@ void task_request_model_type10_sound_when_parameter_nonpositive_candidate(SoundT
         pos[2] += task->owner->unk38[2];
         if (task->timer == 0) {
             if (ov->param <= 0.0f) {
-                request_scenario_remapped_bank_two_sound_with_optional_position_candidate(pos, 0x44);
+                request_bank2_sound_remapped(pos, 0x44);
                 task->timer = 0x14;
             }
             return;

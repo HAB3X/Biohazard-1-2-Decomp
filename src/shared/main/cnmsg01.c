@@ -75,6 +75,7 @@ int CnInetStreamRecv(int sock, CCnNetMsg *m) {
     return r;
 }
 
+/* Stores the session socket and empties the 0x400-byte receive buffer. */
 // src: MH1 0x002300D0
 int CnInetMcsInitialize(int sock) {
     _mcs_sock = sock;
@@ -174,78 +175,93 @@ int CnInetCheckMcsPacket2(void *msg, s32 *len) {
     return n >= *len;
 }
 
+/* Returns how many unread bytes a message holds. */
 // src: MH1 0x002304E0
 int CCnNetMsg_CnGetReadSize(CCnNetMsg *m) {
     return m->size - m->rd;
 }
 
+/* Returns the number of bytes written to a message. */
 // src: MH1 0x002304F0
 int CCnNetMsg_CnGetMsgSize(CCnNetMsg *m) {
     return m->size;
 }
 
+/* Returns how many more bytes fit in a message. */
 // src: MH1 0x00230500
 int CCnNetMsg_CnGetBuffSizeLeft(CCnNetMsg *m) {
     return m->cap - m->size;
 }
 
+/* Returns a pointer to the next unread byte of a message. */
 // src: MH1 0x00230510
 u8 *CCnNetMsg_CnGetReadTopPtr(CCnNetMsg *m) {
     return m->buf + m->rd;
 }
 
+/* Copies the 0x14-byte header of one message to another. */
 // src: MH1 0x00230520
 void CCnNetMsgBob_Construct(void *a, void *b) {
     memcpy(a, b, 0x14);
 }
 
+/* Returns how many unread bytes a byte-swapped message holds. */
 // src: MH1 0x00230530
 int CCnNetMsgBob_CnGetReadSize(CCnNetMsg *m) {
     return m->size - m->rd;
 }
 
+/* Moves a message's read position back to the start. */
 // src: MH1 (mh1-xbox cnmsg01.c)
 void CCnNetMsg_CnReadTop(CCnNetMsg *m) {
     CngNet_MSG_ReadTop(m);
     m->x14 = 0;
 }
 
+/* Empties a message. */
 // src: MH1 0x002305A0
 void CCnNetMsg_CnClear(CCnNetMsg *m) {
     CngNet_MSG_Clear(m);
     m->x14 = 0;
 }
 
+/* Reads bytes from a message. */
 // src: MH1 0x002305E0
 int CCnNetMsg_CnRead(int a, int b, int c, int d) {
     return CngNet_MSG_Read(a, b, c, d);
 }
 
+/* Appends a 16-bit value to a message. */
 // src: MH1 0x002305F0
 int CCnNetMsg_CnWriteU16(int a, int b) {
     return CngNet_MSG_WriteU16(a, b);
 }
 
+/* Appends one byte to a message. */
 // src: MH1 0x00230600
 int CCnNetMsg_CnWriteU8(int a, int b) {
     return CngNet_MSG_WriteU8(a, b);
 }
 
+/* Appends the network time to a message. */
 // src: MH1 0x00230610
 void CCnNetMsg_CnWriteNetTime(CCnNetMsg *m, f32 t) {
     CngNet_MSG_WriteFloat32(m, t);
 }
 
+/* Reads a 16-bit value from a message. */
 // src: MH1 0x00230620
 int CCnNetMsg_CnReadU16(void *a) {
     return CngNet_MSG_ReadU16(a);
 }
 
+/* Reads one byte from a message. */
 // src: MH1 0x00230630
 int CCnNetMsg_CnReadU8(void *a) {
     return CngNet_MSG_ReadU8(a);
 }
 
+/* Reads the network time from a message. */
 // src: MH1 (mh1-xbox cnmsg01.c)
 f32 CCnNetMsg_CnReadNetTime(CCnNetMsg *m) {
     return CngNet_MSG_ReadFloat32(m);

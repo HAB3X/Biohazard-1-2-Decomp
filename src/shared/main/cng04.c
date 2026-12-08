@@ -14,6 +14,7 @@ void mcsls_app_purge(void);
 void CngNet_MSG_Clear(CNGMSG *m);
 void CngNet_MSG_Write();
 
+/* Returns 1 when the session is running and has room to send, and 3 otherwise. */
 // src: MH1 0x0022E5F0
 int CngGetTrafficLevel(CNGP2P *s) {
     if (s->state == 3 && mcsls_get_execute_state() != 1 && mcsls_app_push_is_ready(0x2BC) != 0) {
@@ -22,6 +23,7 @@ int CngGetTrafficLevel(CNGP2P *s) {
     return 3;
 }
 
+/* Pushes a message into the session's send queue; returns 0 when the session is not running. */
 // src: MH1 0x0022E650
 int CngSendMsg(CNGP2P *s, int a1, CNGMSG *msg) {
     if (s->state != 3) {
@@ -34,7 +36,6 @@ int CngSendMsg(CNGP2P *s, int a1, CNGMSG *msg) {
 /* The next message from the session into out, with its sender in *id: a member leaving is taken out of the member
    list (4), game data is appended (1); 0x20 after a session error. */
 // src: mh1-xbox CngRecvMsg
-/* likely: CngRecvMsg (high; mh1-xbox's code) */
 #ifdef NON_MATCHING /* 4 differ: the original sets the host flag through one store after a branch */
 int CngRecvMsg(CNGP2P *s, u8 *id, CNGMSG *out) {
     u8 *buf;

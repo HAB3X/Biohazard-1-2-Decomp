@@ -14,14 +14,14 @@ extern u8 D_0023BF7C;
 
 s32 Thing_TakeCandidateTarget(Thing *t);
 void func_006BBB60(Thing *t, s32 a, s32 b);
-void actor_6ed9c0_command_four_noop_candidate(void);
-void actor_6ed9c0_primary_transition_adapter_candidate(void);
-void actor_6ed9c0_restore_saved_transform_adapter_candidate(void);
-void actor_6ed9c0_route_endpoint_transition_adapter_candidate(void);
-void actor_6ed9c0_transition_work10a4_adapter_candidate(void);
-void enter_actor_6ed9c0_command_two_and_tick_transition_candidate(void);
-void initialize_actor_6ed9c0_record_flags_and_command_one_candidate(void);
-void tick_actor_6ed9c0_scenario_work_or_status_transition_candidate(void);
+void actor_6ed9c0_command_four_noop(void);
+void actor_6ed9c0_primary_transition_adapter(void);
+void actor_6ed9c0_restore_saved_transform(void);
+void actor_6ed9c0_route_endpoint_transition(void);
+void actor_6ed9c0_transition_work10a4_adapter(void);
+void enter_actor_6ed9c0_command_two(void);
+void initialize_actor_6ed9c0_record_flags(void);
+void tick_actor_6ed9c0_scenario_work(void);
 s32 service_actor_resource_and_pose_helpers_without_action_dispatch_candidate(Thing *t);
 s32 flush_queued_actor_control_publication_candidate(Thing *t);
 s32 schedule_actor_transition_messages_by_half_counter_modulo_thirty_and_action_candidate(Thing *t);
@@ -48,21 +48,22 @@ typedef struct {
 
 void refresh_actor_control_and_store_explicit_substate_candidate(Thing *t, u8 motion);
 
-void tick_actor_6edec0_link_response_or_far_distance_countdown_candidate(Thing *t) {
+/* Ticks the actor's animation and takes a target or goes idle by its flags and the distance. */
+void tick_actor_6edec0_link_response(Thing *t) {
     tick_actor_animation_tracks_candidate(t, 1.0f);
-    if (FIELD(t, u8, 0xB1E) == 1) {
+    if (t->unkB1E == 1) {
         if (Thing_TakeCandidateTarget(t) != 0) {
             if (FIELD(t, u8, 0xB1F) == 0) {
-                FIELD(t, u8, 0xC39) = 0;
+                t->unkC39 = 0;
             } else {
-                FIELD(t, u8, 0xC39) = 1;
+                t->unkC39 = 1;
             }
             func_006BBB60(t, 2, 1);
         }
-    } else if (!(FIELD(t, f32, 0xBD4) < 500.0f)) {
+    } else if (!(t->unkBD4 < 500.0f)) {
         if (t->unkE != 0) {
             if (--t->unkE <= 0) {
-                FIELD(t, u8, 0x115) |= 1;
+                t->parts[33] |= 1;
                 func_006BBB60(t, 3, 0);
             }
         } else {
@@ -71,31 +72,32 @@ void tick_actor_6edec0_link_response_or_far_distance_countdown_candidate(Thing *
     }
 }
 
+/* Runs the handler for the NPC's current command state, then its common updates. */
 void dispatch_actor_6ed9c0_numeric_command_then_shared_updates_candidate(Thing *t) {
     switch (FIELD(t, s8, 0xFCF)) {
     case 0:
-        initialize_actor_6ed9c0_record_flags_and_command_one_candidate();
+        initialize_actor_6ed9c0_record_flags();
         break;
     case 1:
-        enter_actor_6ed9c0_command_two_and_tick_transition_candidate();
+        enter_actor_6ed9c0_command_two();
         break;
     case 2:
-        tick_actor_6ed9c0_scenario_work_or_status_transition_candidate();
+        tick_actor_6ed9c0_scenario_work();
         break;
     case 3:
-        actor_6ed9c0_primary_transition_adapter_candidate();
+        actor_6ed9c0_primary_transition_adapter();
         break;
     case 5:
-        actor_6ed9c0_restore_saved_transform_adapter_candidate();
+        actor_6ed9c0_restore_saved_transform();
         break;
     case 6:
-        actor_6ed9c0_route_endpoint_transition_adapter_candidate();
+        actor_6ed9c0_route_endpoint_transition();
         break;
     case 7:
-        actor_6ed9c0_transition_work10a4_adapter_candidate();
+        actor_6ed9c0_transition_work10a4_adapter();
         break;
     case 4:
-        actor_6ed9c0_command_four_noop_candidate();
+        actor_6ed9c0_command_four_noop();
         break;
     }
     service_actor_resource_and_pose_helpers_without_action_dispatch_candidate(t);
@@ -104,7 +106,9 @@ void dispatch_actor_6ed9c0_numeric_command_then_shared_updates_candidate(Thing *
     actor_command_post_update_original_noop(t);
 }
 
-void wait_partner_b0_then_prepare_motion_3e_alignment_and_signal_62(Thing *t) {
+/* Waits for the partner to reach state 0xB0, then starts motion 0x3E at a spot beside it; times out after the
+   actor's wait. */
+void wait_partner_b0(Thing *t) {
     Thing *other = t->target;
     Vec3 off;
 
@@ -125,7 +129,9 @@ void wait_partner_b0_then_prepare_motion_3e_alignment_and_signal_62(Thing *t) {
     }
 }
 
-void wait_partner_b0_then_prepare_motion_42_alignment_and_signal_62(Thing *t) {
+/* Waits for the partner to reach state 0xB0, then starts motion 0x42 at a spot beside it; times out after the
+   actor's wait. */
+void wait_partner_b0_then_prepare_motion_42(Thing *t) {
     Thing *other = t->target;
     Vec3 off;
 
@@ -146,7 +152,9 @@ void wait_partner_b0_then_prepare_motion_42_alignment_and_signal_62(Thing *t) {
     }
 }
 
-void wait_partner_b0_then_snap_rotated_offset_start_motion_48_and_signal_62(Thing *t) {
+/* Waits for the partner to reach state 0xB0, then starts motion 0x48 and snaps the actor to a spot beside it;
+   times out after the actor's wait. */
+void wait_partner_b0_then_snap_rotated_offset(Thing *t) {
     Thing *other = t->target;
     Vec3 off = D_006E5508;
 
@@ -165,7 +173,8 @@ void wait_partner_b0_then_snap_rotated_offset_start_motion_48_and_signal_62(Thin
     }
 }
 
-void step_back_four_units_then_finish_to_state_four_eight_and_overwrite_roster_flags(Thing *t) {
+/* Moves the actor four units back along its facing while its animation plays and finishes the step when it ends. */
+void step_back_four_units_then_finish(Thing *t) {
     SlotView *v = (SlotView *)t;
     Vec3 off;
 

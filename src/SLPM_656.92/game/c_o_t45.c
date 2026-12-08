@@ -22,11 +22,12 @@ extern s8 D_00729050[];
 void func_006F21E0(Thing *t, s32 a);
 void func_005B29C0(Thing *t, s32 a);
 
+/* Plays one of two motions with a squashed model, then returns the actor to action 1 when the animation ends. */
 void func_00569B70(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        func_0056A560(t, (FIELD(t, u8, 0xB) & 1) + 0x96);
+        func_0056A560(t, (t->act[3] & 1) + 0x96);
         func_0056A5D0(t, 0, 100.0f, 4.0f + FIELD(t, f32, 0x1E8));
         break;
     case 1:
@@ -39,11 +40,13 @@ void func_00569B70(Thing *t) {
     }
 }
 
+/* Starts motion 0x12 or 0x13 with two contact descriptors, then runs the actor's next step when the animation
+   ends. */
 void func_005D7060(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        FIELD(t, u8, 0x115) &= 0xFE;
+        t->parts[33] &= 0xFE;
         if (t->unk4 == 3 || t->unk4 == 5) {
             func_005D9DB0(t, 0x13, 0.0f);
             attach_contact_descriptor_from_three_banks_to_owner_packet(t, 0x31, 1);
@@ -56,19 +59,21 @@ void func_005D7060(Thing *t) {
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
-            FIELD(t, u8, 0x115) |= 1;
+            t->parts[33] |= 1;
             func_005D8CF0(t);
         }
         break;
     }
 }
 
+/* In the actor's first step clears a flag and sets its counter from its health; later steps reduce its metric and
+   move it on. */
 s32 func_00568B30(Thing *t) {
     switch (t->act[2]) {
     case 0:
         FIELD(t, u32, 0xBBC) &= 0xFF7FFFFF;
-        FIELD(t, s8, 0xCE5) = D_00729008[FIELD(t, u8, 0xBB0)];
-        if (FIELD(t, s16, 0x540) == 1) {
+        FIELD(t, s8, 0xCE5) = D_00729008[t->set];
+        if (t->hp == 1) {
             (*(u32 *)((s32)t + 0xBBC)) |= 0x200;
         } else {
             (*(u32 *)((s32)t + 0xBBC)) &= ~0x200;
@@ -80,7 +85,7 @@ s32 func_00568B30(Thing *t) {
     case 4:
         if (!(FIELD(t, u32, 0xBBC) & 0x200)) {
             if ((s8)reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(t) <= 0) {
-                if (FIELD(t, s16, 0x540) > 1) {
+                if (t->hp > 1) {
                     t->act[2] = 5;
                     serialize_actor_state_message_candidate(t, 1);
                 }
@@ -91,12 +96,14 @@ s32 func_00568B30(Thing *t) {
     return 0;
 }
 
+/* In the actor's first step clears a flag and sets its counter from its health; later steps reduce its metric and
+   move it on. */
 s32 func_00568C40(Thing *t) {
     switch (t->act[2]) {
     case 0:
         FIELD(t, u32, 0xBBC) &= 0xFF7FFFFF;
-        FIELD(t, s8, 0xCE5) = D_00729010[FIELD(t, u8, 0xBB0)];
-        if (FIELD(t, s16, 0x540) == 1) {
+        FIELD(t, s8, 0xCE5) = D_00729010[t->set];
+        if (t->hp == 1) {
             (*(u32 *)((s32)t + 0xBBC)) |= 0x200;
         } else {
             (*(u32 *)((s32)t + 0xBBC)) &= ~0x200;
@@ -108,7 +115,7 @@ s32 func_00568C40(Thing *t) {
     case 4:
         if (!(FIELD(t, u32, 0xBBC) & 0x200)) {
             if ((s8)reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(t) <= 0) {
-                if (FIELD(t, s16, 0x540) > 1) {
+                if (t->hp > 1) {
                     t->act[2] = 5;
                     serialize_actor_state_message_candidate(t, 1);
                 }
@@ -119,11 +126,12 @@ s32 func_00568C40(Thing *t) {
     return 0;
 }
 
+/* Clears a flag in the actor's first step and, once its metric has run out, moves it on to step 0xA. */
 s32 func_00569450(Thing *t) {
     switch (t->act[2]) {
     case 0:
         FIELD(t, u32, 0xBBC) &= 0xFF7FFFFF;
-        FIELD(t, s8, 0xCE5) = D_00729050[FIELD(t, u8, 0xBB0)];
+        FIELD(t, s8, 0xCE5) = D_00729050[t->set];
         break;
     case 2:
     case 3:
@@ -131,7 +139,7 @@ s32 func_00569450(Thing *t) {
             switch (t->act[2]) {
             case 2:
             case 3:
-                if (FIELD(t, s16, 0x540) > 1) {
+                if (t->hp > 1) {
                     t->act[2] = 0xA;
                     serialize_actor_state_message_candidate(t, 1);
                 }
@@ -143,6 +151,7 @@ s32 func_00569450(Thing *t) {
     return 0;
 }
 
+/* Plays two motions in turn, then fades the actor out and puts it in action 4. */
 void func_006F20D0(Thing *t) {
     u8 v;
 
@@ -164,7 +173,7 @@ void func_006F20D0(Thing *t) {
         }
         break;
     case 3:
-        v = FIELD(t, u8, 0xCE7);
+        v = t->color[3];
         if (v <= 7) {
             (*(u8 *)((s32)t + 0xCE7)) = 0xFF;
             t->visible = 0;

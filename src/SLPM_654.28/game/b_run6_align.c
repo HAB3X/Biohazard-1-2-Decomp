@@ -18,23 +18,24 @@ typedef struct {
     u8 played;
 } AlignView;
 
-void align_to_stored_heading_and_select_direction_or_forward_motion(Thing *t) {
+/* Turns the actor toward its stored heading while its animation plays, then starts the next motion. */
+void align_to_stored_heading(Thing *t) {
     AlignView *v = (AlignView *)t;
     s16 step;
 
     FIELD(t, s8, 0xC82) = 1;
     if (v->played != 0) {
         tick_actor_animation_tracks_candidate(t, D_00239E70);
-        step = FIELD(t, s16, 0xBDA) * 3;
+        step = t->unkBDA * 3;
     } else {
         tick_actor_animation_tracks_candidate(t, 1.0f);
-        step = FIELD(t, s16, 0xBDA);
+        step = t->unkBDA;
     }
-    if (turn_actor_yaw_by_signed_error_with_bounded_step_candidate(t, FIELD(t, s16, 0x10) - FIELD(t, s16, 0x92), step) != 0) {
+    if (turn_actor_yaw_by_signed_error_with_bounded_step_candidate(t, FIELD(t, s16, 0x10) - t->rot[1], step) != 0) {
         v->step++;
-        if (FIELD(t, s8, 0xD45) == 1) {
+        if (t->unkD45 == 1) {
             save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(t, 1, 7);
-        } else if (FIELD(t, s8, 0xD45) == -1) {
+        } else if (t->unkD45 == -1) {
             save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(t, 1, 8);
         } else if (v->played == 0) {
             func_00678E60(t, 8, 0);

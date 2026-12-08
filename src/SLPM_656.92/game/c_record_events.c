@@ -26,7 +26,7 @@ typedef struct {
 extern u8 D_0071A000[];
 s32 is_session_submode_1_or_2(void);
 void func_001AF000(s32 kind, u8 *buf, s32 a, s32 size);
-u8 *encode_float_xyz_as_three18bit_integer_fields_candidate(f32 *v, u8 *p, s8 bit, s8 *end);
+u8 *encode_float_xyz(f32 *v, u8 *p, s8 bit, s8 *end);
 
 /* Moves the record to pos and clears its 0x39 flag, sending the move to the other players first. */
 void write_record_position(EventRec *rec, f32 *pos) {
@@ -40,7 +40,7 @@ void write_record_position(EventRec *rec, f32 *pos) {
         D_0071A000[1] = 0xC;
         D_0071A000[3] = rec->kind;
         bit = 0;
-        encode_float_xyz_as_three18bit_integer_fields_candidate(pos, &D_0071A000[4], 0, &bit);
+        encode_float_xyz(pos, &D_0071A000[4], 0, &bit);
         func_001AF000(8, D_0071A000, 0, 4);
     }
     rec->pos[0] = (s32)pos[0];
@@ -61,7 +61,7 @@ void write_record_pose(EventRec *rec, f32 *pos, s16 yaw, u8 flags, u8 state) {
         D_0071A000[1] = 0x10;
         D_0071A000[3] = rec->kind;
         bit = 0;
-        encode_float_xyz_as_three18bit_integer_fields_candidate(pos, &D_0071A000[4], 0, &bit);
+        encode_float_xyz(pos, &D_0071A000[4], 0, &bit);
         *(s16 *)&D_0071A000[0xC] = yaw;
         D_0071A000[0xE] = flags;
         D_0071A000[0xB] = state;
@@ -87,7 +87,7 @@ void write_record_position_flags(EventRec *rec, f32 *pos, u8 a, u8 b) {
         D_0071A000[1] = 0xE;
         D_0071A000[3] = rec->kind;
         bit = 0;
-        encode_float_xyz_as_three18bit_integer_fields_candidate(pos, &D_0071A000[4], 0, &bit);
+        encode_float_xyz(pos, &D_0071A000[4], 0, &bit);
         D_0071A000[0xB] = a;
         D_0071A000[0xC] = b;
         func_001AF000(8, D_0071A000, 0, 4);

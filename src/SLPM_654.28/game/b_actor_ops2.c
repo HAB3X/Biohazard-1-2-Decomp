@@ -20,6 +20,7 @@ extern u8 D_0048C019[];
 
 void clear_gameplay_ui_owner_gate_and_close_candidate(void);
 
+/* Script command: clears flag 0x10 on the active room slot with the given id. */
 s32 script_op_clear_resource_flag10(u32 *args) {
     s16 i;
     ExtraSlot *s;
@@ -37,6 +38,7 @@ s32 script_op_clear_resource_flag10(u32 *args) {
     return 0;
 }
 
+/* Script command: sets flag 0x20 on the active room slot with the given id. */
 s32 script_op_set_resource_flag20(u32 *args) {
     s16 i;
     ExtraSlot *s;
@@ -54,6 +56,7 @@ s32 script_op_set_resource_flag20(u32 *args) {
     return 0;
 }
 
+/* Script command: stores a byte in one actor's field at 0x54D. */
 s32 script_op_store_actor_byte54d(u32 *args) {
     u8 v = args[1];
 
@@ -61,13 +64,15 @@ s32 script_op_store_actor_byte54d(u32 *args) {
     return 0;
 }
 
-s32 script_op_set_selected_actor_flag400_and_refresh(u32 *args) {
+/* Script command: sets flag 0x400 on the selected actor and closes the gameplay interface. */
+s32 script_op_set_selected_actor_flag400(u32 *args) {
     D_00476DD0[D_0048BF7D[0]].unkBA4 |= 0x400;
     D_0048C019[0] |= 3;
     clear_gameplay_ui_owner_gate_and_close_candidate();
     return 0;
 }
 
+/* Script command: sets flag 0x80000 on one of the four player actors (4 means the selected one). */
 s32 script_op_set_bounded_actor_flag80000(u32 *args) {
     u32 n = args[0];
 

@@ -128,7 +128,7 @@ void hk_key_f3(void *a);
 void hk_key_f4(void *a);
 
 s32 func_005A5B10(void);
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_bank12_sound_by_event(s32);
 extern u8 *D_0023C050;
 
 /* The keyboard's other-kana button: swaps the page between its two halves (page ^ 8) where flag word 0x24 allows,
@@ -190,7 +190,7 @@ void func_005A5DE0() {
     sk_disp_palette_set();
     sk_palette_cursor_set();
     sk_set_etc_data();
-    request_bank_twelve_sound_by_event_second_entry_candidate(1);
+    request_bank12_sound_by_event(1);
 }
 
 s32 sk_yn_check(void);
@@ -247,7 +247,7 @@ void func_005A6180() {
         se = 0;
     }
 sound:
-    request_bank_twelve_sound_by_event_second_entry_candidate(se);
+    request_bank12_sound_by_event(se);
 }
 
 /* Turns what is being typed into katakana: at full width, first takes in the longer candidates. */
@@ -281,7 +281,7 @@ void func_005A6340() {
         se = 0;
     }
 sound:
-    request_bank_twelve_sound_by_event_second_entry_candidate(se);
+    request_bank12_sound_by_event(se);
 }
 
 // src: MH1 0x00265880
@@ -297,7 +297,7 @@ void hk_cursor_mv(s16 dir);
 s32 func_005A66F0(void);
 void func_005A65E0(s16);
 void func_005BEBA0(void);
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_bank12_sound_by_event(s32);
 extern u8 *D_0023C050;
 
 void func_005A6570() {
@@ -313,7 +313,7 @@ void func_005A6570() {
             D_0023C050[0x2C] = 0;
         }
     }
-    request_bank_twelve_sound_by_event_second_entry_candidate(se);
+    request_bank12_sound_by_event(se);
 }
 
 /* Moves the soft keyboard's page (dir 0 and 1: the byte at 0x28, 1 to 0x14, wrapping) or row (dir 2 and 3: the
@@ -348,7 +348,7 @@ void func_005A65E0(s16 dir) {
         }
         sk_get_key_code();
     } while (old == (s8)D_0023C050[0x32]);
-    request_bank_twelve_sound_by_event_second_entry_candidate(0);
+    request_bank12_sound_by_event(0);
 }
 
 /* 1 when the keyboard takes hardware input: not while unk34 or unk33 are set, and only for kind 5, or kind 4 with
@@ -399,7 +399,7 @@ void func_005A6760() {
                     *(u16 *)(D_0023C050 + 0x30) = strlen((char *)D_0023C050 + BY_GAME(0x15C, 0x160));
                 }
                 D_0023C050[0x2C] = 0;
-                request_bank_twelve_sound_by_event_second_entry_candidate(0);
+                request_bank12_sound_by_event(0);
             }
         } else if (*(u16 *)(D_0023C050 + 0x2E) < (u16)strlen((char *)D_0023C050 + BY_GAME(0x48, 0x4C))) {
             if (!func_005A5B20()) {
@@ -410,11 +410,11 @@ void func_005A6760() {
                 *(u16 *)(D_0023C050 + 0x2E) = strlen((char *)D_0023C050 + BY_GAME(0x48, 0x4C));
             }
             D_0023C050[0x2C] = 0;
-            request_bank_twelve_sound_by_event_second_entry_candidate(0);
+            request_bank12_sound_by_event(0);
         }
     } else if ((s8)D_0023C050[0x34] == 0 && !func_005A5B10()) {
         func_005BEF30();
-        request_bank_twelve_sound_by_event_second_entry_candidate(0);
+        request_bank12_sound_by_event(0);
     } else {
         n = apiask_33_LongerKouho(D_0023C050 + BY_GAME(0x45C, 0x460), D_0023C050 + BY_GAME(0x55C, 0x560));
         if (n > 0) {
@@ -422,7 +422,7 @@ void func_005A6760() {
             func_005BE190();
             *(s32 *)(D_0023C050 + BY_GAME(0x154, 0x158)) = func_005BE2A0();
             func_005BEA10();
-            request_bank_twelve_sound_by_event_second_entry_candidate(0);
+            request_bank12_sound_by_event(0);
         }
     }
 }
@@ -444,7 +444,7 @@ void func_005A6910() {
                     *(u16 *)(D_0023C050 + 0x30) = 0;
                 }
                 D_0023C050[0x2C] = 0;
-                request_bank_twelve_sound_by_event_second_entry_candidate(0);
+                request_bank12_sound_by_event(0);
             }
         } else if (*(u16 *)(D_0023C050 + 0x2E) != 0) {
             if (!func_005A5B20()) {
@@ -455,11 +455,11 @@ void func_005A6910() {
                 *(u16 *)(D_0023C050 + 0x2E) = 0;
             }
             D_0023C050[0x2C] = 0;
-            request_bank_twelve_sound_by_event_second_entry_candidate(0);
+            request_bank12_sound_by_event(0);
         }
     } else if ((s8)D_0023C050[0x34] == 0 && !func_005A5B10()) {
         func_005BEE50();
-        request_bank_twelve_sound_by_event_second_entry_candidate(0);
+        request_bank12_sound_by_event(0);
     } else {
         n = apiask_34_ShorterKouho(D_0023C050 + BY_GAME(0x45C, 0x460), D_0023C050 + BY_GAME(0x55C, 0x560));
         if (n > 0) {
@@ -467,7 +467,7 @@ void func_005A6910() {
             func_005BE190();
             *(s32 *)(D_0023C050 + BY_GAME(0x154, 0x158)) = func_005BE2A0();
             func_005BEA10();
-            request_bank_twelve_sound_by_event_second_entry_candidate(0);
+            request_bank12_sound_by_event(0);
         }
     }
 }
@@ -477,7 +477,7 @@ void func_005A6A90() {
         func_005A65E0(2);
     } else if (D_0023C050[0x33] != 0) {
         func_005BEBA0();
-        request_bank_twelve_sound_by_event_second_entry_candidate(0);
+        request_bank12_sound_by_event(0);
     }
 }
 
@@ -488,7 +488,7 @@ void func_005A6AF0() {
         func_005A65E0(3);
     } else if (D_0023C050[0x33] != 0) {
         func_005BED10();
-        request_bank_twelve_sound_by_event_second_entry_candidate(0);
+        request_bank12_sound_by_event(0);
     }
 }
 
@@ -517,7 +517,7 @@ void sk_set_yn_kigou_f(void);
 void func_005A6B50() {
     if (func_005A5B00()) {
         func_005A5B40();
-        request_bank_twelve_sound_by_event_second_entry_candidate(1);
+        request_bank12_sound_by_event(1);
         return;
     }
     if (D_0023C050[0x22] == 6) {
@@ -543,7 +543,7 @@ void func_005A6B50() {
             sk_set_etc_data();
             sk_set_yn_kigou_f();
         }
-        request_bank_twelve_sound_by_event_second_entry_candidate(1);
+        request_bank12_sound_by_event(1);
 }
 
 /* The keyboard's decide button. */
@@ -561,10 +561,10 @@ void func_005A6C60() {
             func_005BE3D0();
             *(s32 *)(D_0023C050 + BY_GAME(0x154, 0x158)) = func_005BE2A0();
             func_005BEA10();
-            request_bank_twelve_sound_by_event_second_entry_candidate(0);
+            request_bank12_sound_by_event(0);
         }
     } else {
-        request_bank_twelve_sound_by_event_second_entry_candidate(0);
+        request_bank12_sound_by_event(0);
         if (func_005A5B10()) {
             func_005BEBA0();
         } else {
@@ -575,7 +575,7 @@ void func_005A6C60() {
 
 void func_005A6D40() {
     if (sk_zenkaku_ck() != 0 && D_0023C050[BY_GAME(0x15C, 0x160)] != 0) {
-        request_bank_twelve_sound_by_event_second_entry_candidate(1);
+        request_bank12_sound_by_event(1);
         if (D_0023C050[0x33] == 0) {
             func_005A73C0();
         } else {
@@ -793,7 +793,7 @@ void func_005A7610(void) {
         func_005BE590();
     } else {
         func_005BE610();
-        request_bank_twelve_sound_by_event_second_entry_candidate(0);
+        request_bank12_sound_by_event(0);
     }
 }
 
@@ -822,8 +822,8 @@ void func_00553380(void *, void *, int);
 void func_00553EA0(u8 *);
 void func_005544F0(void);
 void kbd_plt1_move();
-void request_bank_one_sound_with_optional_position_and_zero_owner_candidate(s32, s32);
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_bank1_sound_no_owner(s32, s32);
+void request_bank12_sound_by_event(s32);
 
 #ifdef NON_MATCHING   /* register numbers only (25 words off, the instruction count is right): the original keeps lpSKey in v1 and numbers the range-test temporaries and case constants from a1 */
 /* A key of the hard (USB) keyboard was typed: the keys that edit or move go to their own handler (MH1's hk_kbd_input), the
@@ -870,10 +870,10 @@ void func_005A51C0(void) {
         }
         if (moved == 0) {
             if (SKS8(BY_GAME(0x32, 0x36)) != 0) {
-                request_bank_one_sound_with_optional_position_and_zero_owner_candidate(0, 0x40);
+                request_bank1_sound_no_owner(0, 0x40);
                 return;
             }
-            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            request_bank12_sound_by_event(1);
             return;
         }
         return;

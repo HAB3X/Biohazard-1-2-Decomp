@@ -46,7 +46,7 @@ extern s8 D_0023C1E0;
 #define NULL 0
 extern u8 D_006A7D60[], D_006A7D50[];
 extern s8 D_0062E64A[];
-u8 *allocate_first_free_overlay_callback_slot();
+u8 *allocate_first_free_overlay_callback();
 void func_005BDAC0(u8 *);
 void func_005BFC60(s32, s32);
 
@@ -246,7 +246,7 @@ void alloc_chat_row_marker_cbs(u8 kind) {
     s32 n;
 
     for (i = 0, n = kind ? 5 : 0xA; i < n; i++) {
-        u8 *t = allocate_first_free_overlay_callback_slot();
+        u8 *t = allocate_first_free_overlay_callback();
 
         if (t == 0) {
             break;
@@ -303,7 +303,7 @@ void connect_flow_router(u8 *o) {
     }
 }
 
-void configure_stream_channel_level_ramp_candidate(s32, s32, s32);
+void configure_stream_channel_level_ramp(s32, s32, s32);
 void ui_sound_play_a(s32, s32);
 void ui_sound_play_b(s32, s32);
 void func_0034AAE0(void);
@@ -335,11 +335,11 @@ void func_005A9050(NetFrontWork *w) {
     case 0:
         if (w->unk94B != 0) {
             w->unk11++;
-            configure_stream_channel_level_ramp_candidate(0, 0, 0x10);
+            configure_stream_channel_level_ramp(0, 0, 0x10);
             FADE_OUT_SOUND();
         } else {
             w->unk11 = 2;
-            configure_stream_channel_level_ramp_candidate(0, 0, 0x10);
+            configure_stream_channel_level_ramp(0, 0, 0x10);
             func_0034AAE0();
         }
         break;
@@ -407,7 +407,7 @@ void func_005A9050(NetFrontWork *w) {
 
 void func_00542DD0(void);
 s32 input_pressed(s32);
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_bank12_sound_by_event(s32);
 void func_00542BF0(s32, s32, s8, void *);
 extern char **D_005DE1F4[];
 
@@ -418,7 +418,7 @@ extern char **D_005DCD94[];
 void ui_draw_set_size(s32);
 void func_005B6620(void);
 void draw_overlay_pool_and_avatars(void);
-void register_unique_render_callback_up_to_eight(void (*)(void));
+void register_unique_render_callback_up(void (*)(void));
 
 void func_005A9280(NetFrontWork *w) {
     s32 kind;
@@ -426,7 +426,7 @@ void func_005A9280(NetFrontWork *w) {
     switch (w->unk11) {
     case 0:
         w->unk11++;
-        configure_stream_channel_level_ramp_candidate(0, 0, 0x10);
+        configure_stream_channel_level_ramp(0, 0, 0x10);
         func_00542DD0();
         ui_sound_play_a(0, 1);
         w->unk11 = 4;
@@ -477,7 +477,7 @@ void func_005A9280(NetFrontWork *w) {
     case 8:
         if (input_pressed(0x20) != 0) {
             w->unk11 = 0xA;
-            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            request_bank12_sound_by_event(1);
             ui_sound_play_b(0, 0xA);
             clr_eft_work();
             break;
@@ -517,7 +517,7 @@ void func_005A9280(NetFrontWork *w) {
             if (kind == 7) {
                 func_005BDD00();
                 clr_eft_work();
-                register_unique_render_callback_up_to_eight(draw_overlay_pool_and_avatars);
+                register_unique_render_callback_up(draw_overlay_pool_and_avatars);
             } else if (kind == 3) {
                 D_0023BD3C = 0;
                 clr_move_work();
@@ -534,7 +534,7 @@ void func_005A9280(NetFrontWork *w) {
     switch (w->unk11) {
     case 0:
         w->unk11++;
-        configure_stream_channel_level_ramp_candidate(0, 0, 0x10);
+        configure_stream_channel_level_ramp(0, 0, 0x10);
         func_00542DD0();
         ui_sound_play_a(0, 1);
         w->unk11 = 4;
@@ -587,7 +587,7 @@ void func_005A9280(NetFrontWork *w) {
     case 8:
         if (input_pressed(0x20) != 0) {
             w->unk11 = 0xA;
-            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            request_bank12_sound_by_event(1);
             ui_sound_play_b(0, 0xA);
         }
         if ((u32)(w->unk94B - 3) <= 1 || w->unk94B == 6) {
@@ -747,7 +747,7 @@ void func_005AAA10(s8 kind) {
 
     clear_overlay_callback_pool();
     for (d = D_0023B7D0[kind]; d->unk0 >= 0; d++) {
-        o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+        o = (NetWidget *)allocate_first_free_overlay_callback();
         if (o == 0) {
             return;
         }
@@ -764,7 +764,7 @@ void func_005AAA10(s8 kind) {
 }
 
 void alloc_message_browser_text_cb(s32 chan) {
-    u8 *t = allocate_first_free_overlay_callback_slot();
+    u8 *t = allocate_first_free_overlay_callback();
 
     if (t != NULL) {
         t[0] = 1;
@@ -840,7 +840,7 @@ s32 func_005AB2F0(NetFriendRow *list, char *name) {
 }
 
 void func_005AB360(void) {
-    u8 *t = allocate_first_free_overlay_callback_slot();
+    u8 *t = allocate_first_free_overlay_callback();
 
     if (t != NULL) {
         t[0] = 1;
@@ -860,7 +860,7 @@ void *memset(void *, int, unsigned int);
 void Lb_mix_init_member(void);
 extern u8 D_0062EB00raw[];
 
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_bank12_sound_by_event(s32);
 
 void func_005AB3B0(u8 *obj) {
     s8 *w = (s8 *)obj;
@@ -873,7 +873,7 @@ void func_005AB3B0(u8 *obj) {
             w[8] = 0xC;
             w[9] = 0;
             if (f[0x983] != 0) {
-                request_bank_twelve_sound_by_event_second_entry_candidate(3);
+                request_bank12_sound_by_event(3);
                 f[0x983] = 0;
             }
         } else {
@@ -1037,7 +1037,7 @@ void func_005AD980();
 void func_005ADDF0();
 void func_005AE130();
 void set_prompt_state(s32);
-void check_selected_room_region_and_show_incompatibility_prompt();
+void check_selected_room_region();
 void check_room_mode_compat();
 
 typedef struct { s16 a, b, c; } NetTabDef;
@@ -1053,7 +1053,7 @@ void func_005AB9D0(u8 *w) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+        o = (NetWidget *)allocate_first_free_overlay_callback();
         if (o == 0) {
             return;
         }
@@ -1078,7 +1078,7 @@ extern u8 D_0062DCC0[], D_0062DCC2[], PlazaInfo[];
 extern NetRowFlag D_0062960E[];
 extern u8 D_005E97D8[];
 s32 input_pressed(s32);
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_bank12_sound_by_event(s32);
 void route_directory_errors(s8 *, s32);
 void set_prompt_state(s32);
 
@@ -1152,12 +1152,12 @@ void select_room_status_route(NetFrontWork *w) {
         }
         if (input_pressed(0x20) != 0) {
             w->unkF++;
-            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            request_bank12_sound_by_event(1);
 #ifdef VERSION_F2
             w->unk962 = 0;
 #endif
         } else if (input_pressed(0x10) != 0) {
-            request_bank_twelve_sound_by_event_second_entry_candidate(2);
+            request_bank12_sound_by_event(2);
             route_directory_errors((s8 *)w, 0);
         }
         break;
@@ -1207,7 +1207,7 @@ extern u8 D_005FFF40[], D_005FFF41[], D_005FFF52[], D_0062DCC0[], PlazaInfo[];
 char *strcpy(char *, const char *);
 u8 next_valid_char_slot(u8, u8);
 s32 input_pressed(s32);
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_bank12_sound_by_event(s32);
 void route_directory_errors(s8 *, s32);
 s32 cursor_nav_byte(s8 *, s32, s32);
 void arealist_recompute_cursor_bounds(void);
@@ -1243,11 +1243,11 @@ void func_005ACA70(NetFrontWork *w) {
             case 10:
                 w->unkF++;
                 w->unk10 = 0;
-                request_bank_twelve_sound_by_event_second_entry_candidate(1);
+                request_bank12_sound_by_event(1);
                 break;
             }
         } else if (input_pressed(0x10) != 0) {
-            request_bank_twelve_sound_by_event_second_entry_candidate(2);
+            request_bank12_sound_by_event(2);
             route_directory_errors((s8 *)w, 3);
         } else {
             old = w->unk8D0[BY_GAME(7, 8)];
@@ -1487,7 +1487,7 @@ void dispatch_room_join_frontend_seven_phases(s8 *w) {
         set_prompt_state(0x89);
         break;
     case 5:
-        check_selected_room_region_and_show_incompatibility_prompt();
+        check_selected_room_region();
         break;
     case 6:
         check_room_mode_compat();
@@ -1599,7 +1599,7 @@ void rebuild_room_views();
 void func_005ADBB0(NetFrontWork *, s16);
 void alloc_room_browser_rows();
 s32 input_pressed(s32);
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_bank12_sound_by_event(s32);
 
 /* The scenario list screen: its entry cursor and page tabs (unk11), 0x200 for the details page, 0x10 back to the
    room list. */
@@ -1658,7 +1658,7 @@ void func_005AD980(NetFrontWork *w) {
                 w->unkF++;
                 w->unk10 = 0;
                 w->unk11 = 0;
-                request_bank_twelve_sound_by_event_second_entry_candidate(1);
+                request_bank12_sound_by_event(1);
             }
         }
         break;
@@ -1722,7 +1722,7 @@ void func_005AD980(NetFrontWork *w) {
                 w->unkF++;
                 w->unk10 = 0;
                 w->unk11 = 0;
-                request_bank_twelve_sound_by_event_second_entry_candidate(1);
+                request_bank12_sound_by_event(1);
             }
         }
         break;
@@ -1764,7 +1764,7 @@ s32 wrap_index_mod(u8 *o, s32 i) {
 }
 
 void schedule_leave_after_error();
-void acknowledge_room_error_and_restore_saved_frontend_phase();
+void acknowledge_room_error();
 void func_005AEDA0();
 s32 cnLbc_CheckInFloorOrder(s32);
 extern NetRowFlag D_0062960E[];
@@ -1779,7 +1779,7 @@ s32 guard_selected_room_status();
 s32 cnLbc_CheckInFloorOrder(s32);
 void create_predefined_modal_text_callback();
 void request_modal_close_by_id_or_all_marker(s32);
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_bank12_sound_by_event(s32);
 s32 input_pressed(s32);
 
 /* Waits out the chosen room: when its scenario (attribute bits 20-23) is not ours, says so and goes back to the
@@ -1946,7 +1946,7 @@ void func_005AE130(u8 *b) {
 
 #ifdef VERSION_F2
 /* File 2 goes straight on: its rooms are not tied to a scenario file. */
-void check_selected_room_region_and_show_incompatibility_prompt(NetFrontWork *w) {
+void check_selected_room_region(NetFrontWork *w) {
     if (guard_selected_room_status() != 0) {
         w->unkF = 4;
         w->unk10 = 0;
@@ -1956,7 +1956,7 @@ void check_selected_room_region_and_show_incompatibility_prompt(NetFrontWork *w)
     }
 }
 #else
-void check_selected_room_region_and_show_incompatibility_prompt(NetFrontWork *w) {
+void check_selected_room_region(NetFrontWork *w) {
     u32 scenario;
     s32 n;
 
@@ -1993,7 +1993,7 @@ void check_selected_room_region_and_show_incompatibility_prompt(NetFrontWork *w)
             w->unkF = 0;
             w->unk10 = 0;
             request_modal_close_by_id_or_all_marker(0x4C);
-            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            request_bank12_sound_by_event(1);
         }
         break;
     }
@@ -2007,7 +2007,7 @@ void confirm_resident_mode_switch(NetFrontWork *, s32);
 s32 cnLbc_CheckInFloorOrder(s32);
 void create_predefined_modal_text_callback();
 void request_modal_close_by_id_or_all_marker(s32);
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_bank12_sound_by_event(s32);
 s32 input_pressed(s32);
 
 /* Checks the chosen room's restrictions (attribute bits 0x10000 and 0x20000) against D_003065A1 and goes on, asks
@@ -2078,7 +2078,7 @@ void check_room_mode_compat(NetFrontWork *w) {
                 w->unk10 = 0;
                 w->unk11 = 0;
                 request_modal_close_by_id_or_all_marker(0x4C);
-                request_bank_twelve_sound_by_event_second_entry_candidate(1);
+                request_bank12_sound_by_event(1);
             }
             break;
         }
@@ -2096,14 +2096,14 @@ void net_action_if_link_ready();
 void create_modal_with_choice_cursor();
 void create_predefined_modal_text_callback();
 void request_modal_close_by_id_or_all_marker(s32);
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
-void begin_deferred_disc_or_pfs_resource_root_transition(s32);
-s32 service_deferred_resource_root_switch_with_twenty_call_delay_and_result_latch(void);
+void request_bank12_sound_by_event(s32);
+void begin_resource_root_switch(s32);
+s32 service_resource_root_switch(void);
 s32 input_pressed(s32);
 s32 input_pressed_L(void);
 s32 input_pressed_R(void);
 
-/* Asks yes or no before entering a restricted room (message -0x55 or -0x54), then runs the dialog of begin_deferred_disc_or_pfs_resource_root_transition
+/* Asks yes or no before entering a restricted room (message -0x55 or -0x54), then runs the dialog of begin_resource_root_switch
    and its answer; kind picks the messages. */
 void confirm_resident_mode_switch(NetFrontWork *w, s32 kind) {
     if (guard_selected_room_status() != 0) {
@@ -2132,12 +2132,12 @@ void confirm_resident_mode_switch(NetFrontWork *w, s32 kind) {
         if (input_pressed(0x40004) != 0 || D_0062DCEA[0] == 0x50 ||
             (D_0062DCEA[0] == 0x2B && (D_0062DCEB[0] & 0x22))) {
             if (w->unk43C != 0) {
-                request_bank_twelve_sound_by_event_second_entry_candidate(0);
+                request_bank12_sound_by_event(0);
             }
             w->unk43C = 0;
         } else if (input_pressed(0x80008) != 0 || D_0062DCEA[0] == 0x4F || D_0062DCEA[0] == 0x2B) {
             if (w->unk43C == 0) {
-                request_bank_twelve_sound_by_event_second_entry_candidate(0);
+                request_bank12_sound_by_event(0);
             }
             w->unk43C = 1;
         } else if (input_pressed_L() != 0) {
@@ -2153,13 +2153,13 @@ void confirm_resident_mode_switch(NetFrontWork *w, s32 kind) {
                 w->unk11 = 0;
                 request_modal_close_by_id_or_all_marker(0x4C);
             }
-            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            request_bank12_sound_by_event(1);
         } else if (input_pressed_R() != 0) {
             w->unkE = 1;
             w->unkF = 0;
             w->unk10 = 0;
             w->unk11 = 0;
-            request_bank_twelve_sound_by_event_second_entry_candidate(2);
+            request_bank12_sound_by_event(2);
             request_modal_close_by_id_or_all_marker(0x4C);
         }
         break;
@@ -2168,11 +2168,11 @@ void confirm_resident_mode_switch(NetFrontWork *w, s32 kind) {
             w->unk11++;
             w->unk43F = 0;
             request_modal_close_by_id_or_all_marker(0x4C);
-            begin_deferred_disc_or_pfs_resource_root_transition(kind);
+            begin_resource_root_switch(kind);
         }
         break;
     case 3:
-        switch (service_deferred_resource_root_switch_with_twenty_call_delay_and_result_latch()) {
+        switch (service_resource_root_switch()) {
         case 1:
             w->unk966 = 0;
             break;
@@ -2257,7 +2257,7 @@ void dispatch_room_leave_modal(u8 *o) {
         schedule_leave_after_error(o);
         break;
     case 1:
-        acknowledge_room_error_and_restore_saved_frontend_phase(o);
+        acknowledge_room_error(o);
         break;
     case 2:
         func_005AEDA0(o);
@@ -2308,7 +2308,7 @@ s32 input_pressed(s32);
 void alloc_room_browser_rows();
 
 /* Shows message w->unk15 until 0x20 or 0x10, then goes on by the entry chosen (unk94C). */
-void acknowledge_room_error_and_restore_saved_frontend_phase(NetFrontWork *w) {
+void acknowledge_room_error(NetFrontWork *w) {
     s8 msg;
 
     switch (w->unk10) {
@@ -2411,7 +2411,7 @@ void alloc_room_browser_rows(void) {
 
     clear_overlay_callback_pool();
     D_0062E66D[0] = -1;
-    o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+    o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;
     }
@@ -2420,7 +2420,7 @@ void alloc_room_browser_rows(void) {
     o->unk22 = BY_GAME(0x3E, 0x42);
     o->unk30 = 1;
     for (i = 0; i < 5; i++) {
-        o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+        o = (NetWidget *)allocate_first_free_overlay_callback();
         if (o == NULL) {
             return;
         }
@@ -2430,7 +2430,7 @@ void alloc_room_browser_rows(void) {
         o->unkC = (void *)draw_room_browser_rows_status_details_and_selection_highlight;
         o->unk3 = i;
         o->unk2 = 2;
-        o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+        o = (NetWidget *)allocate_first_free_overlay_callback();
         if (o == NULL) {
             return;
         }
@@ -2439,7 +2439,7 @@ void alloc_room_browser_rows(void) {
         o->unk22 = BY_GAME(0x43, 0x47);
         o->unkC = (void *)draw_room_browser_rows_status_details_and_selection_highlight;
         o->unk3 = i;
-        o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+        o = (NetWidget *)allocate_first_free_overlay_callback();
         if (o == NULL) {
             return;
         }
@@ -2452,7 +2452,7 @@ void alloc_room_browser_rows(void) {
         o->unk2C = 0xFF804000;
         o->unk3A = 1;
         o->unk24 |= 0x400;
-        o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+        o = (NetWidget *)allocate_first_free_overlay_callback();
         if (o == NULL) {
             return;
         }
@@ -2462,7 +2462,7 @@ void alloc_room_browser_rows(void) {
         o->unkC = (void *)roomlist_row_marker_widget_cb;
         o->unk3 = i;
         o->unk30 = 1;
-        o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+        o = (NetWidget *)allocate_first_free_overlay_callback();
         if (o == NULL) {
             return;
         }
@@ -2627,13 +2627,13 @@ void rebuild_room_views(s32 kind) {
     switch (k) {
     case 0:
     case 1:
-        o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+        o = (NetWidget *)allocate_first_free_overlay_callback();
         o->unk0 = 1;
         o->unk1 = 1;
         o->unk22 = BY_GAME(0x4C, 0x50);
         o->unkC = (void *)place_room_config_field_frames;
         o->unk2 = 2;
-        o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+        o = (NetWidget *)allocate_first_free_overlay_callback();
         o->unk0 = 1;
         o->unk1 = 1;
         o->unk22 = BY_GAME(0x4D, 0x51);
@@ -2641,7 +2641,7 @@ void rebuild_room_views(s32 kind) {
         o->unk2 = 2;
         o->unk3 = 1;
         for (j = 0; j < 2; j++) {
-            o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+            o = (NetWidget *)allocate_first_free_overlay_callback();
             o->unk0 = 1;
             o->unk1 = 1;
             o->unk2 = j;
@@ -2651,19 +2651,19 @@ void rebuild_room_views(s32 kind) {
         }
         goto last;
     case 2:
-        o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+        o = (NetWidget *)allocate_first_free_overlay_callback();
         o->unk0 = 1;
         o->unk1 = 1;
         o->unk22 = BY_GAME(0x4C, 0x50);
         o->unkC = (void *)place_room_config_field_frames;
-        o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+        o = (NetWidget *)allocate_first_free_overlay_callback();
         o->unk0 = 1;
         o->unk1 = 1;
         o->unk22 = BY_GAME(0x4D, 0x51);
         o->unkC = (void *)place_room_config_field_frames;
         o->unk3 = 1;
         for (j = 0; j < 2; j++) {
-            o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+            o = (NetWidget *)allocate_first_free_overlay_callback();
             o->unk0 = 1;
             o->unk1 = 1;
             o->unk2 = j;
@@ -2672,7 +2672,7 @@ void rebuild_room_views(s32 kind) {
             o->unkC = (void *)animate_pulsing_arrows_beside_active_room_configuration_value;
         }
     last:
-        o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+        o = (NetWidget *)allocate_first_free_overlay_callback();
         o->unk0 = 1;
         o->unk1 = 1;
         o->unk22 = BY_GAME(0x4C, 0x50);
@@ -3201,11 +3201,11 @@ void service_room_ready_menu(u8 *obj) {
         if (input_pressed(0x20) != 0) {
             w[0xF]++;
             w[0x10] = 0;
-            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            request_bank12_sound_by_event(1);
             *(s16 *)(w + 0x16) = 8;
             w[0x98A] = 0;
         } else if (input_pressed(0x10) != 0) {
-            request_bank_twelve_sound_by_event_second_entry_candidate(2);
+            request_bank12_sound_by_event(2);
             w[0x8FF] = 1;
             w[0x98A] = 0;
         } else {
@@ -3230,11 +3230,11 @@ void service_room_ready_menu(u8 *obj) {
         if (input_pressed(0x20) != 0) {
             w[0xF]++;
             w[0x10] = 0;
-            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            request_bank12_sound_by_event(1);
             *(s16 *)(w + 0x16) = 8;
             w[0x962] = 0;
         } else if (input_pressed(0x10) != 0) {
-            request_bank_twelve_sound_by_event_second_entry_candidate(2);
+            request_bank12_sound_by_event(2);
             w[0x8D6] = 1;
             w[0x962] = 0;
         } else {
@@ -3488,7 +3488,7 @@ typedef struct { u16 v; u8 pad[0x15A]; } NetRoomCount;
 extern NetRoomCount D_0062960A[];
 s32 cnLbc_CheckInFloorOrder(s32);
 s32 input_pressed(s32);
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_bank12_sound_by_event(s32);
 extern s32 D_003065F4[];
 
 /* The room list's menu (4 entries when unk94E, else 3): joining checks the room has a free place, "turn" swaps the
@@ -3504,7 +3504,7 @@ void func_005B2380(NetFrontWork *w) {
             case 0:
                 n = cnLbc_CheckInFloorOrder(2) - 1;
                 if (w->unk452 < D_0062960A[n].v) {
-                    request_bank_twelve_sound_by_event_second_entry_candidate(5);
+                    request_bank12_sound_by_event(5);
                     return;
                 }
                 w->unk10 = 4;
@@ -3529,10 +3529,10 @@ void func_005B2380(NetFrontWork *w) {
                 memcpy(&l->picked, &l->rec[l->cur], sizeof(NetRoomRec));
                 break;
             }
-            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            request_bank12_sound_by_event(1);
             w->unk16 = 1;
         } else if (input_pressed(0x10) != 0 && l->choice != 2) {
-            request_bank_twelve_sound_by_event_second_entry_candidate(2);
+            request_bank12_sound_by_event(2);
             l->choice = 2;
             w->unk962 = 0;
         }
@@ -3541,12 +3541,12 @@ void func_005B2380(NetFrontWork *w) {
         if (input_pressed(0x20) != 0) {
             switch (l->choice) {
             case 0:
-                request_bank_twelve_sound_by_event_second_entry_candidate(5);
+                request_bank12_sound_by_event(5);
                 break;
             case 1:
                 w->unk10++;
                 w->unk450 = 0;
-                request_bank_twelve_sound_by_event_second_entry_candidate(1);
+                request_bank12_sound_by_event(1);
                 w->unk16 = 1;
                 w->unk962 = 0;
                 break;
@@ -3559,7 +3559,7 @@ void func_005B2380(NetFrontWork *w) {
                 break;
             }
         } else if (input_pressed(0x10) != 0 && l->choice != 1) {
-            request_bank_twelve_sound_by_event_second_entry_candidate(2);
+            request_bank12_sound_by_event(2);
             l->choice = 1;
             w->unk962 = 0;
         }
@@ -3765,7 +3765,7 @@ void func_005B2B70(s8 *w) {
 
 s32 func_005B3900(s32 i, s32 dir);
 s32 input_pressed(s32);
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_bank12_sound_by_event(s32);
 int strcmp(const char *, const char *);
 
 /* Steps through the listed entries with 0x800 and 0x400 (func_005B3900 gives the next one); 1 when the entry shown
@@ -3835,7 +3835,7 @@ s32 func_005B39B0(NetListedView *w) {
         if ((u8)cur != i) {
             w->cur = i;
             moved = 1;
-            request_bank_twelve_sound_by_event_second_entry_candidate(0);
+            request_bank12_sound_by_event(0);
         } else if (w->rec[w->cur].name[0] == 0) {
             w->cur = func_005B3900(w->cur, 0);
             moved = 1;
@@ -3848,7 +3848,7 @@ s32 func_005B39B0(NetListedView *w) {
         if ((u8)cur != i) {
             w->cur = i;
             moved = 1;
-            request_bank_twelve_sound_by_event_second_entry_candidate(0);
+            request_bank12_sound_by_event(0);
         } else if (w->rec[w->cur].name[0] == 0) {
             w->cur = func_005B3900(w->cur, 1);
             moved = 1;
@@ -3947,7 +3947,7 @@ void build_joined_room_summary(NetFrontWork *w) {
     w->unk43D = -1;
     l->choice = l->unk8D8;
     clear_overlay_callback_pool();
-    o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+    o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;
     }
@@ -3958,7 +3958,7 @@ void build_joined_room_summary(NetFrontWork *w) {
     o->unk2 = 0;
     o->unkC = (void *)func_005B4890;
     func_005AB360();
-    if ((menu = (NetWidget *)allocate_first_free_overlay_callback_slot()) == NULL) {
+    if ((menu = (NetWidget *)allocate_first_free_overlay_callback()) == NULL) {
         return;
     }
     menu->unk0 = 1;
@@ -3978,7 +3978,7 @@ void build_joined_room_summary(NetFrontWork *w) {
         l->choice = 0;
         spawn_menu_widgets_from_table(0xD, 0, (u8 *)&l->choice, 3);
     }
-    o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+    o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;
     }
@@ -3989,7 +3989,7 @@ void build_joined_room_summary(NetFrontWork *w) {
     o->unk34 = -0x1A;
     o->unkC = (void *)func_005B5330;
     o->unk3 = 0;
-    o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+    o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;
     }
@@ -4021,7 +4021,7 @@ void build_joined_room_detail_panels_and_menu(NetFrontWork *w) {
     w->unk43D = -1;
     l->choice = l->unk8D8;
     clear_overlay_callback_pool();
-    o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+    o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;
     }
@@ -4032,7 +4032,7 @@ void build_joined_room_detail_panels_and_menu(NetFrontWork *w) {
     o->unk2 = 1;
     o->unkC = (void *)func_005B4890;
     func_005AB360();
-    o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+    o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;
     }
@@ -4042,7 +4042,7 @@ void build_joined_room_detail_panels_and_menu(NetFrontWork *w) {
     o->unk30 = 1;
     o->unk2 = 0;
     o->unkC = (void *)func_005B6540;
-    o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+    o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;
     }
@@ -4052,7 +4052,7 @@ void build_joined_room_detail_panels_and_menu(NetFrontWork *w) {
     o->unk30 = 1;
     o->unk2 = 1;
     o->unkC = (void *)func_005B6540;
-    if ((menu = (NetWidget *)allocate_first_free_overlay_callback_slot()) == NULL) {
+    if ((menu = (NetWidget *)allocate_first_free_overlay_callback()) == NULL) {
         return;
     }
     menu->unk0 = 1;
@@ -4072,7 +4072,7 @@ void build_joined_room_detail_panels_and_menu(NetFrontWork *w) {
         l->choice = 0;
         spawn_menu_widgets_from_table(0x1D, 0, (u8 *)&l->choice, 3);
     }
-    o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+    o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;
     }
@@ -4081,7 +4081,7 @@ void build_joined_room_detail_panels_and_menu(NetFrontWork *w) {
     o->unk22 = 0x64;
     o->unk30 = 0;
     o->unk34 = -0x1A;
-    o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+    o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;
     }
@@ -4103,7 +4103,7 @@ void func_005B4D60(NetFrontWork *w) {
     w->unk43D = -1;
     l->choice = l->unk8D8;
     clear_overlay_callback_pool();
-    o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+    o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;
     }
@@ -4113,7 +4113,7 @@ void func_005B4D60(NetFrontWork *w) {
     o->unk30 = 1;
     o->unk2 = 0;
     o->unkC = (void *)func_005B01C0;
-    o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+    o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;
     }
@@ -4123,7 +4123,7 @@ void func_005B4D60(NetFrontWork *w) {
     func_0054F080(0xC, 3, &l->choice);
     l->choice = 0;
     spawn_menu_widgets_from_table(0x1B, 0, (u8 *)&l->choice, 3);
-    o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+    o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;
     }
@@ -4134,7 +4134,7 @@ void func_005B4D60(NetFrontWork *w) {
     o->unk34 = -0x1A;
     o->unkC = (void *)func_005B5330;
     o->unk3 = 1;
-    o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+    o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;
     }
@@ -4144,7 +4144,7 @@ void func_005B4D60(NetFrontWork *w) {
     o->unk34 = -0x1A;
     o->unkC = (void *)func_005B6670;
     o->unk3 = 1;
-    o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+    o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;
     }
@@ -4164,7 +4164,7 @@ void func_005B4D60(NetFrontWork *w) {
     w->unk43D = -1;
     l->choice = l->unk8D8;
     clear_overlay_callback_pool();
-    o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+    o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;
     }
@@ -4174,7 +4174,7 @@ void func_005B4D60(NetFrontWork *w) {
     o->unk30 = 1;
     o->unk2 = 0;
     o->unkC = (void *)func_005B5000;
-    o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+    o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;
     }
@@ -4183,7 +4183,7 @@ void func_005B4D60(NetFrontWork *w) {
     o->unk30 = 1;
     o->unk2 = 0;
     o->unkC = (void *)select_preview_icon;
-    o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+    o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;
     }
@@ -4193,7 +4193,7 @@ void func_005B4D60(NetFrontWork *w) {
     func_0054F080(0xC, 3, &l->choice);
     l->choice = 0;
     spawn_menu_widgets_from_table(0x1B, 0, (u8 *)&l->choice, 3);
-    o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+    o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;
     }
@@ -4204,7 +4204,7 @@ void func_005B4D60(NetFrontWork *w) {
     o->unk34 = -0x1A;
     o->unkC = (void *)func_005B5330;
     o->unk3 = 1;
-    o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+    o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;
     }
@@ -4241,7 +4241,7 @@ void func_005B4EB0(NetFrontWork *w) {
     w->unk43D = -1;
     l->choice = l->unk8D8;
     clear_overlay_callback_pool();
-    o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+    o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;
     }
@@ -4251,7 +4251,7 @@ void func_005B4EB0(NetFrontWork *w) {
     o->unk30 = 1;
     o->unk2 = 1;
     o->unkC = (void *)func_005B4890;
-    o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+    o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;
     }
@@ -4261,7 +4261,7 @@ void func_005B4EB0(NetFrontWork *w) {
     o->unk30 = 1;
     o->unk2 = 0;
     o->unkC = (void *)func_005B6540;
-    o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+    o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;
     }
@@ -4271,7 +4271,7 @@ void func_005B4EB0(NetFrontWork *w) {
     o->unk30 = 1;
     o->unk2 = 1;
     o->unkC = (void *)func_005B6540;
-    if ((menu = (NetWidget *)allocate_first_free_overlay_callback_slot()) == NULL) {
+    if ((menu = (NetWidget *)allocate_first_free_overlay_callback()) == NULL) {
         return;
     }
     menu->unk0 = 1;
@@ -4281,7 +4281,7 @@ void func_005B4EB0(NetFrontWork *w) {
     menu->unk30 = 1;
     l->choice = 0;
     spawn_menu_widgets_from_table(0x1C, 0, (u8 *)&l->choice, 3);
-    o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+    o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;
     }
@@ -4465,7 +4465,7 @@ typedef struct {
 } NetFriendMenu;
 s32 func_005B8930();
 s32 input_pressed(s32);
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_bank12_sound_by_event(s32);
 extern s8 D_0062E673[];
 
 /* The friend screen's four-entry menu: 0x20 opens the chosen entry after 8 frames (the third and fourth only when
@@ -4477,16 +4477,16 @@ s32 func_005B6B00(u8 *w, NetFriendMenu *m) {
         cursor_nav_byte(&m->cursor, 3, 3);
         if (input_pressed(0x20) != 0) {
             if ((m->cursor == 2 || m->cursor == 3) && func_005B8930(w) == 0) {
-                request_bank_twelve_sound_by_event_second_entry_candidate(5);
+                request_bank12_sound_by_event(5);
             } else {
                 m->step++;
                 m->sub = 0;
                 m->unkB = 1;
                 m->wait = 8;
-                request_bank_twelve_sound_by_event_second_entry_candidate(1);
+                request_bank12_sound_by_event(1);
             }
         } else if (input_pressed(0x10) != 0) {
-            request_bank_twelve_sound_by_event_second_entry_candidate(2);
+            request_bank12_sound_by_event(2);
             return -2;
         }
         break;
@@ -4667,23 +4667,23 @@ void func_005B7970(s8 *w, s8 *p) {
     case 2:
         if (input_pressed(0x40004) != 0 || D_0062DCEA[0] == 'P' || (D_0062DCEA[0] == '+' && (D_0062DCEB[0] & 0x22) != 0)) {
             if (w[0x43C] != 0) {
-                request_bank_twelve_sound_by_event_second_entry_candidate(0);
+                request_bank12_sound_by_event(0);
             }
             w[0x43C] = 0;
         } else if (input_pressed(0x80008) != 0 || D_0062DCEA[0] == 'O' || D_0062DCEA[0] == '+') {
             if (w[0x43C] == 0) {
-                request_bank_twelve_sound_by_event_second_entry_candidate(0);
+                request_bank12_sound_by_event(0);
             }
             w[0x43C] = 1;
         } else if (input_pressed_L() != 0) {
             p[2]++;
             w[0x43F] = 1;
             *(s32 *)(p + 0x18) = 8;
-            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            request_bank12_sound_by_event(1);
         } else if (input_pressed_R() != 0) {
             p[1] = 1;
             p[2] = 0;
-            request_bank_twelve_sound_by_event_second_entry_candidate(2);
+            request_bank12_sound_by_event(2);
             request_modal_close_by_id_or_all_marker(0x4C);
         }
         break;
@@ -4834,14 +4834,14 @@ void func_005B7EC0(u8 *w, s8 *p) {
         p[2] = 0;
         *(s32 *)(p + 0x18) = 6;
         request_modal_close_by_id_or_all_marker(0x4C);
-        request_bank_twelve_sound_by_event_second_entry_candidate(5);
+        request_bank12_sound_by_event(5);
         break;
     case 2:
         p[1] = 2;
         p[2] = 0;
         *(s32 *)(p + 0x18) = 6;
         request_modal_close_by_id_or_all_marker(0x4C);
-        request_bank_twelve_sound_by_event_second_entry_candidate(4);
+        request_bank12_sound_by_event(4);
         break;
     }
 }
@@ -4961,12 +4961,12 @@ void func_005B81C0(NetFrontWork *w, s8 *step) {
     if (step[6] == 0) {
         if (input_pressed(0x80008) != 0) {
             step[6] = 1;
-            request_bank_twelve_sound_by_event_second_entry_candidate(0);
+            request_bank12_sound_by_event(0);
         }
     } else {
         if (input_pressed(0x40004) != 0) {
             step[6] = 0;
-            request_bank_twelve_sound_by_event_second_entry_candidate(0);
+            request_bank12_sound_by_event(0);
         }
     }
     if (input_pressed_L() != 0) {
@@ -4974,21 +4974,21 @@ void func_005B81C0(NetFrontWork *w, s8 *step) {
             if (func_005B80E0(w, step) != 0) {
                 step[1]++;
                 step[2] = 0;
-                request_bank_twelve_sound_by_event_second_entry_candidate(1);
+                request_bank12_sound_by_event(1);
                 *(s32 *)(step + 0x18) = 8;
             } else {
-                request_bank_twelve_sound_by_event_second_entry_candidate(5);
+                request_bank12_sound_by_event(5);
             }
         } else {
             step[1] = 5;
             step[2] = 2;
-            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            request_bank12_sound_by_event(1);
             *(s32 *)(step + 0x18) = 8;
         }
     } else if (input_pressed_R() != 0) {
         if (step[6] == 0) {
             step[6] = 1;
-            request_bank_twelve_sound_by_event_second_entry_candidate(2);
+            request_bank12_sound_by_event(2);
         }
     }
 }
@@ -5319,7 +5319,7 @@ extern s8 D_0062E230[], D_0062EB0C[];
 extern char D_0062F13A[], D_0062F142[];
 extern s16 D_005E9C00[][2];
 extern char **D_005DE234[], **D_005DE23C[], **D_005DE240[];
-void copy_multibyte_font_pairs_and_expand_single_bytes_through_selected_table_candidate(const char *, char *);
+void copy_multibyte_font_pairs(const char *, char *);
 void draw_tagged_text_default_font(f32, f32, f32, u8 *);
 
 /* Draws a message's screen: the sender, the date and subject, then the body, four lines of 0x30 columns or the
@@ -5336,7 +5336,7 @@ void func_005B8DD0(void) {
     func_00542BF0(D_005E9C00[0][0], D_005E9C00[0][1], 0, D_005DE234[0][0]);
     ui_draw_set_size(0x12);
     ui_draw_set_color(0x10);
-    copy_multibyte_font_pairs_and_expand_single_bytes_through_selected_table_candidate(D_0062F13A, buf);
+    copy_multibyte_font_pairs(D_0062F13A, buf);
     func_00542BF0(D_005E9C00[0][0] + 0x34, D_005E9C00[0][1] + 2, 0, buf);
     ui_draw_set_color(0);
     ui_draw_set_size(0x10);
@@ -5758,7 +5758,7 @@ void alloc_chat_member_rows(NetFrontWork *w) {
     s32 i;
     s32 n;
 
-    o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+    o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;
     }
@@ -5772,7 +5772,7 @@ void alloc_chat_member_rows(NetFrontWork *w) {
         n = 7;
     }
     for (i = 0; i < n; i++) {
-        o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+        o = (NetWidget *)allocate_first_free_overlay_callback();
         if (o == NULL) {
             return;
         }
@@ -5784,7 +5784,7 @@ void alloc_chat_member_rows(NetFrontWork *w) {
         o->unk28 = D_005E9C30[i];
         o->unkC = (void *)enable_chat_member_row_visual;
         o->unk3 = i;
-        o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+        o = (NetWidget *)allocate_first_free_overlay_callback();
         if (o == NULL) {
             return;
         }
@@ -5795,7 +5795,7 @@ void alloc_chat_member_rows(NetFrontWork *w) {
         o->unkC = (void *)func_005BA960;
         o->unk3 = i;
     }
-    o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+    o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;
     }
@@ -5805,7 +5805,7 @@ void alloc_chat_member_rows(NetFrontWork *w) {
     o->unk30 = 1;
     o->unk2 = 0;
     o->unkC = (void *)draw_chat_member_counts;
-    o = (NetWidget *)allocate_first_free_overlay_callback_slot();
+    o = (NetWidget *)allocate_first_free_overlay_callback();
     if (o == NULL) {
         return;
     }
@@ -5956,7 +5956,7 @@ void enable_chat_member_row_visual(u8 *o) {
 }
 
 u8 *alloc_draw_node(s32 id) {
-    u8 *n = allocate_first_free_overlay_callback_slot();
+    u8 *n = allocate_first_free_overlay_callback();
 
     if (n == NULL) {
         return NULL;
@@ -6072,8 +6072,8 @@ extern s8 D_0062E230[], D_0062EB06[], D_00630E54[];
 extern s8 *D_005DDFD8[];
 extern char D_005FA838[], D_005FA840[];
 extern char *D_005DE358[];
-char *get_second_default_character_name_table_unchecked_candidate(s32);
-char *get_alternate_character_name_with_ninety_entry_check_candidate(s32);
+char *get_default_char_name_table_2(s32);
+char *get_alternate_character_name(s32);
 s32 lookup_id_to_index(s32);
 int sprintf(char *, const char *, ...);
 void ui_draw_set_color(s16);
@@ -6081,7 +6081,7 @@ void ui_draw_set_size(s32);
 void func_00542BF0(s32, s32, s8, void *);
 
 /* One line of the room list (room w->unk2, row w->unk3): its comment and name, then its scenario (a random one's
-   title, or get_second_default_character_name_table_unchecked_candidate's and the level), or the empty line's text. */
+   title, or get_default_char_name_table_2's and the level), or the empty line's text. */
 void func_005BB050(NetWidget *w) {
     char buf[0x80];
     NetRoomInfo *info;
@@ -6108,11 +6108,11 @@ void func_005BB050(NetWidget *w) {
             info = (NetRoomInfo *)((NetListedView *)D_0062E230)->rec[w->unk2].info;
             ui_draw_set_color(0);
             if (info->unkCA == 0) {
-                sprintf(buf, D_005FA840, get_second_default_character_name_table_unchecked_candidate(info->scenario), D_005DE358[info->level]);
+                sprintf(buf, D_005FA840, get_default_char_name_table_2(info->scenario), D_005DE358[info->level]);
                 func_00542BF0(0x1F8, w->unk28 + 6, 0, buf);
             } else {
                 if ((k = lookup_id_to_index(info->scenario)) >= 0) {
-                    if ((s = get_alternate_character_name_with_ninety_entry_check_candidate(k)) != NULL) {
+                    if ((s = get_alternate_character_name(k)) != NULL) {
                         func_00542BF0(0x1F8, w->unk28 + 6, 0, s);
                     }
                 }
@@ -6279,7 +6279,7 @@ extern u8 D_008B8EE0[];
 extern char D_008B5BB0[];
 extern s32 D_0031E814[];
 extern s16 D_0031E834[];
-s32 func_001CD0D0(s16 *, u16 *, u32 *, u8 *);
+s32 resolve_host_name_step(s16 *, u16 *, u32 *, u8 *);
 s32 connect_ps2(u32, u16, s32);
 s32 CpInetTcpGetStatus(s32, void *);
 void CpInetTcpAbort(s32);
@@ -6292,7 +6292,7 @@ extern u8 D_008B90AC[], D_0068BA70[];
 #endif
 
 /* Connects to the lobby server (D_0023C200's steps): takes the account's server entry ("host:port") from
-   D_008B5BB0, resolves it (func_001CD0D0), connects and waits for the socket to open. Returns 0 once connected, -1 on
+   D_008B5BB0, resolves it (resolve_host_name_step), connects and waits for the socket to open. Returns 0 once connected, -1 on
    failure, -2 while working. */
 s32 func_005BB870(s32 unused) {
     u32 addr = 0;
@@ -6333,7 +6333,7 @@ s32 func_005BB870(s32 unused) {
         *(s16 *)D_0023C200 = 1;
         return -2;
     case 1:
-        switch (func_001CD0D0(&D_0023C206, &D_0023C1D8, &addr, D_006A7C90)) {
+        switch (resolve_host_name_step(&D_0023C206, &D_0023C1D8, &addr, D_006A7C90)) {
         case 0:
             return -2;
         case 1:
@@ -6504,7 +6504,7 @@ extern s32 D_008B910C[];
 extern u8 D_0023C290;
 void release_scene_model_motion_caches_and_mode3_service_candidate(void);
 void init_lobby_avatar_workspace(void);
-void register_unique_render_callback_up_to_eight(void (*)(void));
+void register_unique_render_callback_up(void (*)(void));
 void draw_overlay_pool_and_avatars(void);
 void func_00553450(void);
 void func_00540240(void);
@@ -6516,7 +6516,7 @@ void func_005BC0D0(void) {
     release_scene_model_motion_caches_and_mode3_service_candidate();
     init_lobby_avatar_workspace();
     clear_overlay_callback_pool();
-    register_unique_render_callback_up_to_eight(draw_overlay_pool_and_avatars);
+    register_unique_render_callback_up(draw_overlay_pool_and_avatars);
     func_00553450();
     func_00540240();
     func_005BC9E0();
@@ -6882,7 +6882,7 @@ extern char D_008B5BB0[];
 extern s8 D_008B90A3[];
 s32 atoi(const char *);
 s32 input_pressed(s32);
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_bank12_sound_by_event(s32);
 
 /* The mail folder menu (D_0023C1DC folders listed in D_006A7CD0): 0x20 opens the chosen one when it holds mail
    (its count at D_008B5BB0 + 0x266C), 0x10 goes back; answers 0 once opened, -2 on leaving, -1 meanwhile. */
@@ -6902,16 +6902,16 @@ s32 func_005BD590(s8 *screen, s8 *state) {
             if (atoi(D_008B5BB0 + (s8)m->unk7[0] * 0x21 + 0x266C) != 0) {
                 m->step++;
                 D_008B90A3[0] = 0;
-                request_bank_twelve_sound_by_event_second_entry_candidate(1);
+                request_bank12_sound_by_event(1);
                 w->unk450 = 0;
                 m->wait = 8;
             } else {
-                request_bank_twelve_sound_by_event_second_entry_candidate(2);
+                request_bank12_sound_by_event(2);
             }
         } else if (input_pressed(0x10) != 0) {
             m->screen = 4;
             m->step = 0;
-            request_bank_twelve_sound_by_event_second_entry_candidate(2);
+            request_bank12_sound_by_event(2);
         }
         break;
     case 1:
@@ -6942,16 +6942,16 @@ s32 func_005BD590(s8 *screen, s8 *state) {
             if (atoi(D_008B5BB0 + D_006A7CD0[m->cursor][1] * 0x21 + 0x266C) != 0) {
                 m->step++;
                 D_008B90A3[0] = D_006A7CD0[m->cursor][0];
-                request_bank_twelve_sound_by_event_second_entry_candidate(1);
+                request_bank12_sound_by_event(1);
                 w->unk450 = 0;
                 m->wait = 8;
             } else {
-                request_bank_twelve_sound_by_event_second_entry_candidate(2);
+                request_bank12_sound_by_event(2);
             }
         } else if (input_pressed(0x10) != 0) {
             m->screen = 4;
             m->step = 0;
-            request_bank_twelve_sound_by_event_second_entry_candidate(2);
+            request_bank12_sound_by_event(2);
         }
         break;
     case 1:
@@ -6972,7 +6972,7 @@ s32 func_005BD590(s8 *screen, s8 *state) {
 #endif
 
 s32 input_pressed(s32);
-void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
+void request_bank12_sound_by_event(s32);
 void create_modal_with_choice_cursor(s32, void *);
 void request_modal_close_by_id_or_all_marker(s32);
 
@@ -6996,12 +6996,12 @@ s32 confirm_endpoint_picker_cancel(s8 *screen, s8 *state) {
         break;
     case 2:
         if (input_pressed(0x20) != 0) {
-            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            request_bank12_sound_by_event(1);
             m->step++;
             w->unk43F = 1;
             m->wait = 0x10;
         } else if (input_pressed(0x10) != 0) {
-            request_bank_twelve_sound_by_event_second_entry_candidate(2);
+            request_bank12_sound_by_event(2);
             m->screen = 2;
             m->step = 0;
             request_modal_close_by_id_or_all_marker(0x4C);
@@ -7020,7 +7020,7 @@ s32 confirm_endpoint_picker_cancel(s8 *screen, s8 *state) {
             if (m->unkA == 0) {
                 m->screen = 2;
                 m->step = 2;
-                request_bank_twelve_sound_by_event_second_entry_candidate(2);
+                request_bank12_sound_by_event(2);
                 w->unk450 = 0;
                 m->wait = 8;
             } else {
@@ -7037,7 +7037,7 @@ void build_menu_node_list(void) {
     NetNodeDef *d;
 
     for (d = D_005E9C90; d->id >= 0; d++) {
-        u8 *t = allocate_first_free_overlay_callback_slot();
+        u8 *t = allocate_first_free_overlay_callback();
 
         if (t == 0) {
             return;
@@ -7069,7 +7069,7 @@ void switch_endpoint_picker_marker(ObMark *m) {
 }
 
 void register_render_callback(void) {
-    u8 *t = allocate_first_free_overlay_callback_slot();
+    u8 *t = allocate_first_free_overlay_callback();
 
     if (t != NULL) {
         t[0] = 1;
@@ -7134,7 +7134,7 @@ void func_005749A0(s32);
 void func_00560F90(s32);
 s32 func_005615F0(void);
 void func_00561350(void);
-void set_active_font_control_word_a0_candidate(s32);
+void set_active_font_control_word_a0(s32);
 void func_00542DD0(void);
 void func_005BC1B0(void);
 void func_005BC9E0(void);
@@ -7150,7 +7150,7 @@ void func_005B6620(void);
 extern u8 D_0062E237[];
 #define NET_END_TRANSFER() screen_gfx_reset()
 #else
-#define NET_END_TRANSFER() do { func_00561350(); set_active_font_control_word_a0_candidate(1); } while (0)
+#define NET_END_TRANSFER() do { func_00561350(); set_active_font_control_word_a0(1); } while (0)
 #endif
 
 /* The mail settings' upload (D_006A7D50 the step): writes them (func_005749A0), uploads them to D_008B5BCC or
@@ -7393,12 +7393,12 @@ s32 func_005BE2A0(void);
 void func_005BE590(void) {
     if (sk_yn_check() == 1 && *(s8 *)(D_0023C050 + 0x3A) == 0) {
         func_005544F0();
-        request_bank_twelve_sound_by_event_second_entry_candidate(1);
+        request_bank12_sound_by_event(1);
     } else {
         func_005BE3D0();
         *(s32 *)(D_0023C050 + BY_GAME(0x154, 0x158)) = func_005BE2A0();
         func_005BEA10();
-        request_bank_twelve_sound_by_event_second_entry_candidate(0);
+        request_bank12_sound_by_event(0);
     }
 }
 
@@ -7579,7 +7579,7 @@ s32 txn_state3_recover_resend(s8 *screen, s8 *state) {
     case 1:
         (*(s32 *)(state + 0x18))--;
         if (*(s32 *)(state + 0x18) < 0x11E && input_pressed(0x20) != 0) {
-            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            request_bank12_sound_by_event(1);
             state[0] = 2;
             state[1] = 0;
             request_modal_close_by_id_or_all_marker(0x4C);
@@ -7786,7 +7786,7 @@ void func_005B7880(u8 *screen, s8 *state) {
             state[2] = 0;
             D_0062E673[0] = 1;
             SoftKeyboard_exit();
-            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            request_bank12_sound_by_event(1);
             break;
         }
         break;
@@ -7799,7 +7799,7 @@ void func_005B8CE0(u8 *unused, int kind) {
     u8 *w;
 
     while (*(s16 *)entry >= 0) {
-        w = allocate_first_free_overlay_callback_slot();
+        w = allocate_first_free_overlay_callback();
         if (w == 0) {
             return;
         }
@@ -7873,9 +7873,9 @@ void navigate_saved_members(u8 *screen, s8 *state) {
         state[2] = 0;
         state[0xB] = 1;
         *(s32 *)(state + 0x18) = 8;
-        request_bank_twelve_sound_by_event_second_entry_candidate(1);
+        request_bank12_sound_by_event(1);
     } else if (input_pressed(0x10) != 0) {
-        request_bank_twelve_sound_by_event_second_entry_candidate(2);
+        request_bank12_sound_by_event(2);
         state[0] = 1;
         state[1] = 0;
         state[2] = 0;
@@ -7895,10 +7895,10 @@ void func_005B7750(u8 *screen, s8 *state) {
             state[2]++;
             state[0xB] = 1;
             *(s32 *)(state + 0x18) = 8;
-            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            request_bank12_sound_by_event(1);
         } else if (input_pressed(0x10) != 0) {
             if (state[6] != 2) {
-                request_bank_twelve_sound_by_event_second_entry_candidate(2);
+                request_bank12_sound_by_event(2);
                 state[6] = 2;
             }
         }
@@ -8419,7 +8419,7 @@ extern char D_0068C678[];
 extern char D_005F8090[];
 void func_005897E0();
 void start_frontend_movie();
-void request_stream_identifier_or_begin_prior_stream_transition_candidate(s32, s32, s32);
+void request_stream_or_prior_transition(s32, s32, s32);
 /* Closes the netcnf screens and, once the network is ready, resets the sequence's state. */
 s32 func_00597410(void) {
     s32 result = 0;
@@ -8457,7 +8457,7 @@ s32 func_00597410(void) {
             result = 1;
             func_005897E0();
             start_frontend_movie();
-            request_stream_identifier_or_begin_prior_stream_transition_candidate(0, 0x3B, 0);
+            request_stream_or_prior_transition(0, 0x3B, 0);
         }
         break;
     }
@@ -8497,10 +8497,10 @@ void prepare_ctx_state_machine(u8 *w, s32 other) {
         break;
     case 1:
         if (input_pressed(0x20) != 0 || input_pressed(0x10) != 0) {
-            request_bank_twelve_sound_by_event_second_entry_candidate(2);
+            request_bank12_sound_by_event(2);
             restore_frontend_after_member_modes((s8 *)w);
         } else if (input_pressed(0x400) != 0 || input_pressed(0x800) != 0) {
-            request_bank_twelve_sound_by_event_second_entry_candidate(1);
+            request_bank12_sound_by_event(1);
             if (other == 0) {
                 txn_set_action_6((u8 *)w);
             } else {

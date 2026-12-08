@@ -33,13 +33,13 @@ void func_006761F0(Thing *t) {
     IdxView *v = (IdxView *)t;
 
     t->unk54A = 5;
-    FIELD(t, u8, 0xBA5) = 1;
+    t->unkBA5 = 1;
     t->unk32 = 0xFF;
-    FIELD(t, s32, 0xC94) |= 0x209;
+    t->unkC94 |= 0x209;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        FIELD(t, u8, 0xBA3) = 0;
+        t->unkBA3 = 0;
         t->visible = 0;
         D_0071A054[v->idx].v = D_0071A073[v->idx].v;
         D_0071A06E[v->idx].v = D_0071A071[v->idx].v % 8;

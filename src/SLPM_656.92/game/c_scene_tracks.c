@@ -35,7 +35,7 @@ typedef struct {
 } TexWork;
 
 f32 Key_Interpolate(void *keys, s32 frame, s32 n);
-f32 fractional_part_discarding_integer_component(f32 x);
+f32 fractional_part(f32 x);
 
 /* Reads a scene track group's optional texture offsets: each is the interpolated key value over 4096, kept to its fractional
    part (channel kind 9 is the u offset, 10 the v offset). */
@@ -53,10 +53,10 @@ void sample_texture_offsets(Obj250L *e, TexWork *out, u16 set, s32 group) {
 
         switch (c->kind) {
         case 9:
-            out->texOfs[0] = fractional_part_discarding_integer_component(Key_Interpolate(keys, e->unk10, c->count) / 4096.0f);
+            out->texOfs[0] = fractional_part(Key_Interpolate(keys, e->unk10, c->count) / 4096.0f);
             break;
         case 10:
-            out->texOfs[1] = fractional_part_discarding_integer_component(Key_Interpolate(keys, e->unk10, c->count) / 4096.0f);
+            out->texOfs[1] = fractional_part(Key_Interpolate(keys, e->unk10, c->count) / 4096.0f);
             break;
         }
     }

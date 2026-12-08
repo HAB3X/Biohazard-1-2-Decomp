@@ -6,7 +6,7 @@
 #include "object.h"
 #include "gamedecl.h"
 
-s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+s32 is_locally_controlled_actor(DrawObjFull *o);
 s16 Char_GetHeldWeaponKind(void *o);
 extern u8 D_006E5948[];
 extern u8 D_006DEC68[];
@@ -25,31 +25,31 @@ void request_authority_actor_controller_vibration_pattern_from_selector_or_resou
     u16 k;
     u8 t;
 
-    if (is_locally_controlled_actor_candidate(o)) {
+    if (is_locally_controlled_actor(o)) {
         switch ((u8)a) {
         case 3:
             v = FIELD(o, s32, 0x138);
             p = v < 0xC9 ? 1 : v < 0x2BC ? 2 : 3;
-            request_port_zero_vibration_pattern_with_saved_option_gate_candidate(p);
+            request_port0_vibration_gated(p);
             break;
         case 4:
-            request_port_zero_vibration_pattern_with_saved_option_gate_candidate(4);
+            request_port0_vibration_gated(4);
             break;
         case 5:
             k = Char_GetHeldWeaponKind(o);
             t = D_006E5948[k * 0x44];
             if (t != 0) {
-                request_port_zero_vibration_pattern_with_saved_option_gate_candidate(D_006DEC68[t]);
+                request_port0_vibration_gated(D_006DEC68[t]);
             }
             break;
         case 6:
-            request_port_zero_vibration_pattern_with_saved_option_gate_candidate(1);
+            request_port0_vibration_gated(1);
             break;
         case 7:
-            request_port_zero_vibration_pattern_with_saved_option_gate_candidate(2);
+            request_port0_vibration_gated(2);
             break;
         case 8:
-            request_port_zero_vibration_pattern_with_saved_option_gate_candidate(3);
+            request_port0_vibration_gated(3);
             break;
         }
     }
@@ -60,7 +60,7 @@ void request_authority_actor_controller_vibration_pattern_from_selector_or_resou
    the linked actor back to action 0xA2. Returns 1 when it acted.
    match: the link's action is tested with a one-case switch (the other arm sits after the rest), and `return 1` is shared after the
    if/else. */
-s32 route_related_actor_release_and_state_ad_request_candidate(DrawObjFull *o) {
+s32 route_related_actor_release(DrawObjFull *o) {
     DrawObjFull *link = Char_GetLinked(o);
 
     if (link == NULL) {
@@ -109,7 +109,7 @@ s32 route_related_actor_release_and_state_ad_request_candidate(DrawObjFull *o) {
     case 0xA9:
     case 0xAA:
     case 0xAB:
-        if (FIELD(o, u32, 0xF78) & 0xE3F) {
+        if (o->ctrl.pressed & 0xE3F) {
             if (is_session_submode_1_or_2() == 1) {
                 o->unkC64 = 2;
                 o->unkC65 = 4;

@@ -134,7 +134,7 @@ typedef struct PoolEntry {
 } PoolEntry;
 extern PoolEntry D_003FFCA0[];
 void func_007101B0(PoolEntry *e, u8 id, s32 a, u8 b);
-void prepare_stream_channel_afs_start_with_armed_start_wait_candidate(s32 n, s32 byId, s32 file, s32 ptid);
+void prepare_stream_channel_afs_start(s32 n, s32 byId, s32 file, s32 ptid);
 s32 sprintf(char *buf, const char *fmt, ...);
 void func_00346CD0(s16 *ang, const f32 *from, const f32 *to);
 u16 func_001ADEF0(s32 n);
@@ -145,7 +145,7 @@ void func_005E94F0(ActorD *a, s32 x, s32 y);
 extern u8 D_004912BD[];
 extern u8 D_00386310[];
 extern u8 D_0071A05A[];
-s32 get_first_room_owner_with_local_room_fallback_candidate(u16 room);
+s32 get_first_room_owner(u16 room);
 void save_previous_primary_secondary_and_reset_actor_state_then_seed_timers_candidate(ActorD *a, s32 act, s32 step);
 void conditionally_encode_actor_action_and_flush_changed_record_candidate(ActorD *a, s32 x, s32 slot, s32 y);
 void maintain_target_chase_goal_with_periodic_proxy_and_ray_admission_candidate(ActorD *a, s32 mode);
@@ -224,7 +224,7 @@ void func_005D3CE0(void) {
     default:
         return;
     }
-    prepare_stream_channel_afs_start_with_armed_start_wait_candidate(0, 0, (s32)name, 0);
+    prepare_stream_channel_afs_start(0, 0, (s32)name, 0);
 }
 #endif
 
@@ -518,7 +518,7 @@ void func_005DDE20(ActorD *a) {
         a->unkC4C = 0;
         break;
     case 1:
-        if (D_004912BD[0] == get_first_room_owner_with_local_room_fallback_candidate(a->unk1E2) &&
+        if (D_004912BD[0] == get_first_room_owner(a->unk1E2) &&
             D_00386310[a->unkBB0] == 0xFF) {
             d = lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(a->unk1E2, D_00306590.unk1E, a->unkBCD);
             if (d != NULL) {

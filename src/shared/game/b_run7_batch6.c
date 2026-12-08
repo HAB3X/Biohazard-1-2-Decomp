@@ -12,7 +12,7 @@ s32 func_00346C50(f32 *a, f32 *b);
 void build_direction_pair_quaternion_from_normalized_sum_candidate(f32 *a, f32 *b, f32 *q);
 void flQuatCnv(f32 *q, f32 *m);
 void func_00340410(f32 *out, f32 *a, f32 *b);
-void quaternion_xyzw_multiply_candidate(f32 *a, f32 *b, f32 *out);
+void quaternion_xyzw_multiply(f32 *a, f32 *b, f32 *out);
 void flvecApplyMat33_2(f32 *v, f32 *m);
 
 typedef struct {
@@ -22,7 +22,7 @@ typedef struct {
     f32 dir[4];
 } AlignView;
 
-s16 calculate_actor_6c_target_heading_in_selected_alignment_frame_candidate(AlignView *v, f32 *target) {
+s16 calculate_actor_6c_target_heading(AlignView *v, f32 *target) {
     Vec3 rel;
     Vec3 origin = {0};
     Vec3 b = D_006FC280;
@@ -47,7 +47,7 @@ s16 calculate_actor_6c_target_heading_in_selected_alignment_frame_candidate(Alig
     case 2:
         build_direction_pair_quaternion_from_normalized_sum_candidate(&a.x, v->dir, q2);
         build_direction_pair_quaternion_from_normalized_sum_candidate(v->dir, &b.x, q1);
-        quaternion_xyzw_multiply_candidate(q2, q1, q0);
+        quaternion_xyzw_multiply(q2, q1, q0);
         flQuatCnv(q0, m);
         func_00340410(&rel.x, target, v->pos);
         flvecApplyMat33_2(&rel.x, m);
@@ -57,7 +57,7 @@ s16 calculate_actor_6c_target_heading_in_selected_alignment_frame_candidate(Alig
     return r;
 }
 
-s16 compute_actor_6d_target_heading_in_alignment_frame_candidate(AlignView *v, f32 *target) {
+s16 compute_actor_6d_target_heading(AlignView *v, f32 *target) {
     Vec3 rel;
     Vec3 origin = {0};
     Vec3 b = D_006FD210;
@@ -82,7 +82,7 @@ s16 compute_actor_6d_target_heading_in_alignment_frame_candidate(AlignView *v, f
     case 2:
         build_direction_pair_quaternion_from_normalized_sum_candidate(&a.x, v->dir, q2);
         build_direction_pair_quaternion_from_normalized_sum_candidate(v->dir, &b.x, q1);
-        quaternion_xyzw_multiply_candidate(q2, q1, q0);
+        quaternion_xyzw_multiply(q2, q1, q0);
         flQuatCnv(q0, m);
         func_00340410(&rel.x, target, v->pos);
         flvecApplyMat33_2(&rel.x, m);

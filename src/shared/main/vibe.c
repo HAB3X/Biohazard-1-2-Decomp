@@ -27,11 +27,13 @@ s32 sceVibSetActParam(s32 socket, s32 n, u8 *mode, s32 len, u8 *data);
 
 extern VibStep *D_00217220[9];  /* the patterns */
 
-void clear_singleton_controller_vibration_state_candidate(void) {
+/* Clears the vibration state. */
+void clear_vibration_state(void) {
     memset(&D_002F87D0, 0, sizeof(Vibration));
 }
 
-void refresh_vibration_connection_and_clear_pattern_when_disconnected_candidate(s32 port) {
+/* Turns vibration on when the pad in this port is connected and off, stopping any pattern, when it is not. */
+void refresh_vibration_connection(s32 port) {
     Vibration *v = &D_002F87D0;
 
     if (ps2slot[port].state != 1) {
@@ -45,7 +47,8 @@ void refresh_vibration_connection_and_clear_pattern_when_disconnected_candidate(
     v->enabled = 1;
 }
 
-void pack_and_submit_two_actuator_vibration_bytes_for_connected_port_candidate(s32 port, u8 *motor) {
+/* Sends the two motor bytes to the pad's vibration actuators, when it has them. */
+void submit_vibration_bytes(s32 port, u8 *motor) {
     PadPort *pp = &ps2slot[port];
     u8 mode;
     u16 d;
@@ -57,12 +60,13 @@ void pack_and_submit_two_actuator_vibration_bytes_for_connected_port_candidate(s
     }
 }
 
-void send_zero_vibration_payload_and_clear_active_pattern_candidate(s32 port) {
+/* Switches both motors off and ends the running pattern. */
+void stop_vibration_pattern(s32 port) {
     u8 off[2];
 
     off[0] = 0;
     off[1] = 0;
-    pack_and_submit_two_actuator_vibration_bytes_for_connected_port_candidate(port, off);
+    submit_vibration_bytes(port, off);
     D_002F87D0.timer = 0;
     D_002F87D0.step = 0;
     D_002F87D0.pattern = NULL;
@@ -70,7 +74,9 @@ void send_zero_vibration_payload_and_clear_active_pattern_candidate(s32 port) {
 }
 
 #ifdef NON_MATCHING   /* the pointer to the state is set a little earlier in the original */
-void advance_vibration_pattern_by_original_clock_step_candidate(s32 port) {
+/* Counts the current step down and sends the next step's motor bytes when it ends; stops the pattern after its
+   last step. */
+void advance_vibration_pattern(s32 port) {
     Vibration *v = &D_002F87D0;
 
     if (D_002F87D0.enabled != 0 && v->pattern != NULL) {
@@ -80,29 +86,30 @@ void advance_vibration_pattern_by_original_clock_step_candidate(s32 port) {
         }
         v->timer = v->pattern[v->step].frames;
         if (v->timer != 0) {
-            pack_and_submit_two_actuator_vibration_bytes_for_connected_port_candidate(port, v->pattern[v->step].motor);
+            submit_vibration_bytes(port, v->pattern[v->step].motor);
             v->step++;
             return;
         }
     }
-    send_zero_vibration_payload_and_clear_active_pattern_candidate(port);
+    stop_vibration_pattern(port);
 }
 #endif
 
-void func_001B8D00(Task *t) {
+/* Task: keeps the vibration state current each frame and advances the pattern that is playing. */
+void run_vibration_task(Task *t) {
     switch (t->step) {
     case 0:
-        clear_singleton_controller_vibration_state_candidate();
+        clear_vibration_state();
         D_0023BB5C = 0;
         D_0023BB58 = 0;
         t->step++;
     case 1:
-        refresh_vibration_connection_and_clear_pattern_when_disconnected_candidate(0);
+        refresh_vibration_connection(0);
         switch (D_002F87D0.playing) {
         case 0:
             break;
         case 1:
-            advance_vibration_pattern_by_original_clock_step_candidate(0);
+            advance_vibration_pattern(0);
             break;
         }
         break;
@@ -110,7 +117,7 @@ void func_001B8D00(Task *t) {
 }
 
 /* Start vibration pattern n (when vibration is on and the pad has a motor). */
-void start_vibration_pattern_if_saved_option_and_connection_allow_candidate(s32 port, s32 n) {
+void start_vibration_pattern(s32 port, s32 n) {
     Vibration *v = &D_002F87D0;
 
     if (D_00306590.vibration != 0 && v->enabled != 0 && n < 9) {
@@ -121,7 +128,8 @@ void start_vibration_pattern_if_saved_option_and_connection_allow_candidate(s32 
     }
 }
 
-void start_connected_vibration_pattern_without_saved_option_gate_candidate(s32 port, s32 n) {
+/* Starts vibration pattern n (0 to 8) from its first step, when vibration is on. */
+void start_vibration_pattern_ungated(s32 port, s32 n) {
     Vibration *v = &D_002F87D0;
 
     if (D_002F87D0.enabled != 0 && n < 9) {
@@ -132,10 +140,12 @@ void start_connected_vibration_pattern_without_saved_option_gate_candidate(s32 p
     }
 }
 
-void request_port_zero_vibration_pattern_with_saved_option_gate_candidate(s32 n) {
-    start_vibration_pattern_if_saved_option_and_connection_allow_candidate(0, n);
+/* Starts vibration pattern n on pad port 0. */
+void request_port0_vibration_gated(s32 n) {
+    start_vibration_pattern(0, n);
 }
 
-void stop_port_zero_controller_vibration_candidate(void) {
-    send_zero_vibration_payload_and_clear_active_pattern_candidate(0);
+/* Stops the vibration on pad port 0. */
+void stop_port_zero_controller_vibration(void) {
+    stop_vibration_pattern(0);
 }

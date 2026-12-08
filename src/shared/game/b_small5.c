@@ -14,7 +14,7 @@ s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 void func_00656E60(Thing *t) {
     switch (t->act[2]) {
     case 0xFF:
-        FIELD(t, s8, VER(0xC36, 0xC54)) = 0x41;
+        t->unkC36 = 0x41;
     case 0:
         t->act[2] = 1;
         func_00658760(t, 6, 0, 0.0f, 7.0f);
@@ -27,7 +27,7 @@ void func_00656E60(Thing *t) {
     }
 }
 
-s32 script_op_enable_type_three_four_odd_modes(s32 *args) {
+s32 script_op_enable_type_three_four_odd(s32 *args) {
     ZoneRec *a;
     s32 id;
     u16 v;
