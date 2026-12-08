@@ -25,7 +25,7 @@ int clr_move_work();
 int func_005BDD00();
 
 s32 func_005A7C90(void) {
-    if (test_text_entry_key_edge_excluding_control_keys_candidate() != 0) {
+    if (test_text_entry_key_edge() != 0) {
         D_0062E244[0] = 0;
         D_0062E243[0] += 1;
         return 1;
@@ -178,7 +178,7 @@ void func_005A98C0(void) {
     }
 }
 
-void initialize_third_level_room_frontend_and_clear_thirty_rows(void);
+void init_dir3_room_frontend(void);
 void request_modal_close_by_id_or_all_marker(s32);
 
 u8 *allocate_first_free_overlay_callback_slot();
@@ -216,7 +216,7 @@ void ui_draw_set_size(s32);
 void ui_draw_set_color(s16);
 void func_00542BF0(s32, s32, s8, void *);
 int sprintf(char *, const char *, ...);
-void clear_and_release_overlay_callback_record();
+void release_overlay_callback_record();
 
 /* The room list's widgets: the cursor bar and marks (by unk2), and with unk2 0 the selected floor's name and
    number under their captions. */
@@ -259,7 +259,7 @@ void func_005ABC90(NetWidget *o) {
         }
         break;
     case 2:
-        clear_and_release_overlay_callback_record(o);
+        release_overlay_callback_record(o);
         break;
     }
 }
@@ -268,7 +268,7 @@ void func_005AC030(NetResult res) {
     if (D_0062E230[0] != 6 && D_0062E65B[0] == 5) {
         D_0062E65B[0] = 0;
         if (res.val == 0) {
-            initialize_third_level_room_frontend_and_clear_thirty_rows();
+            init_dir3_room_frontend();
         } else {
             D_0062E23E[0] = 0;
             D_0062E23F[0] = 0;
@@ -289,7 +289,7 @@ void *memset(void *, int, unsigned int);
 
 #ifdef VERSION_F2
 extern u8 D_0062B670[], D_0062EB00[], D_0062DCBC[], D_0062DCC0[];
-void initialize_third_level_room_frontend_and_clear_thirty_rows(void) {
+void init_dir3_room_frontend(void) {
     D_0062E231[0] = 0;
     D_0062E230[0] = 2;
     D_0062E23E[0] = 0;
@@ -303,7 +303,7 @@ void initialize_third_level_room_frontend_and_clear_thirty_rows(void) {
     memset(D_0062EB00, 0, 0x20);
 }
 #else
-void initialize_third_level_room_frontend_and_clear_thirty_rows(void) {
+void init_dir3_room_frontend(void) {
     SoftKeyboard_exit();
     Lb_mix_init_member();
     D_0062E231[0] = 0;
@@ -318,7 +318,7 @@ void initialize_third_level_room_frontend_and_clear_thirty_rows(void) {
 }
 #endif
 
-void route_four_directory_errors_into_frontend_modal_substates(s8 *w, s32 how) {
+void route_directory_errors(s8 *w, s32 how) {
     switch (how) {
     case 0:
         w[0xE] = 4;
@@ -363,15 +363,15 @@ void set_prompt_state(s8 arg0) {
     D_0062E241[0] = 0;
 }
 
-void initialize_third_level_browse_phases_and_thirty_row_ordinals();
-void select_room_status_and_route_create_join_or_error_flow();
+void init_dir3_browse_phases();
+void select_room_status_route();
 void dispatch_room_join_frontend_seven_phases();
-void dispatch_room_leave_or_error_modal_subphase();
+void dispatch_room_leave_modal();
 void join_room_router();
 s32 func_00542890(u8 *);
 void roomlist_page_router(u8 *);
-void service_chat_member_selection_then_restore_parent_frontend(u8 *);
-void service_member_lookup_modal_and_restore_prior_frontend(u8 *);
+void service_chat_member_selection(u8 *);
+void service_member_lookup_modal(u8 *);
 void func_005A9930(u8 *);
 
 #ifdef VERSION_F2
@@ -382,7 +382,7 @@ s32 charsel_room_task_dispatch(u8 *w);
 void charsel_task_reset(u8 *w);
 void member_op23_task_dispatch(u8 *w);
 #endif
-void gate_third_directory_frontend_dispatch_on_pending_transition(u8 *w) {
+void gate_dir3_frontend_dispatch(u8 *w) {
     if (func_00542890(w) == 0) {
         switch (*(s8 *)(w + 1)) {
         case 0:
@@ -410,10 +410,10 @@ void gate_third_directory_frontend_dispatch_on_pending_transition(u8 *w) {
             break;
 #else
         case 1:
-            service_chat_member_selection_then_restore_parent_frontend(w);
+            service_chat_member_selection(w);
             break;
         case 2:
-            service_member_lookup_modal_and_restore_prior_frontend(w);
+            service_member_lookup_modal(w);
             break;
         case 3:
             func_005A9930(w);
@@ -427,10 +427,10 @@ void gate_third_directory_frontend_dispatch_on_pending_transition(u8 *w) {
 void roomlist_page_router(u8 *o) {
     switch (*(s8 *)(o + 0xe)) {
     case 0:
-        initialize_third_level_browse_phases_and_thirty_row_ordinals(o);
+        init_dir3_browse_phases(o);
         break;
     case 1:
-        select_room_status_and_route_create_join_or_error_flow(o);
+        select_room_status_route(o);
         break;
     case 2:
         dispatch_room_join_frontend_seven_phases(o);
@@ -439,12 +439,12 @@ void roomlist_page_router(u8 *o) {
         join_room_router(o);
         break;
     case 4:
-        dispatch_room_leave_or_error_modal_subphase(o);
+        dispatch_room_leave_modal(o);
         break;
     }
 }
 
-void select_room_as_local_host_then_wait_for_callback();
+void select_room_as_host();
 void func_005AC750();
 void func_005ACA70();
 void func_005ACCE0();
@@ -453,7 +453,7 @@ void func_005ACEE0();
 void join_room_router(u8 *o) {
     switch (*(s8 *)(o + 0xf)) {
     case 0:
-        select_room_as_local_host_then_wait_for_callback(o);
+        select_room_as_host(o);
         break;
     case 1:
         func_005AC750(o);
@@ -475,17 +475,17 @@ extern u8 D_0062EB7E[];
 void cnLBS_Get_ServerMessage(void *);
 void set_prompt_state(s8);
 
-void build_character_choice_descriptors_from_eight_base_ids_and_unlock_bits(NetFrontWork *);
+void build_character_choices(NetFrontWork *);
 void timeout_counter_reset();
 void timeout_counter_tick();
 s32 cnLbc_CheckInFloorOrder(s32);
 s32 cnLBS_RoomCreate();
 void func_005AF8D0(NetResult);
 
-void select_room_as_local_host_then_wait_for_callback(NetFrontWork *w) {
+void select_room_as_host(NetFrontWork *w) {
     switch (w->unk10) {
     case 0:
-        build_character_choice_descriptors_from_eight_base_ids_and_unlock_bits(w);
+        build_character_choices(w);
         w->unk10++;
         timeout_counter_reset();
         w->unk94E = 0;
@@ -594,7 +594,7 @@ void func_005AFC50(NetResult res) {
 #ifdef VERSION_F2
             enter_roomlist_screen(D_0062DCC0[0]);
 #else
-            initialize_third_level_room_frontend_and_clear_thirty_rows();
+            init_dir3_room_frontend();
 #endif
         } else {
             enter_screen_mode(4);
@@ -675,8 +675,8 @@ found:
 }
 
 void func_005407B0(u8 *);
-void create_modal_callback_for_caller_owned_tagged_text();
-void complete_handoff_exit_and_invoke_external_log_finalize_helper();
+void create_modal_for_tagged_text();
+void complete_handoff_exit();
 void LobbyReq_CurrentPlace(void (*)());
 
 void func_005B3B30(s8 *w) {
@@ -684,7 +684,7 @@ void func_005B3B30(s8 *w) {
     case 0:
         w[0xF]++;
         *(s16 *)(w + 0x16) = 0x4C;
-        create_modal_callback_for_caller_owned_tagged_text(0x14, w + BY_GAME(0x5C8, 0x5E4));
+        create_modal_for_tagged_text(0x14, w + BY_GAME(0x5C8, 0x5E4));
         break;
     case 1:
         (*(s16 *)(w + 0x16))--;
@@ -696,7 +696,7 @@ void func_005B3B30(s8 *w) {
         w[0xF]++;
         timeout_counter_reset();
         w[0x42B] = BY_GAME(0x21, 0x22);
-        LobbyReq_CurrentPlace(complete_handoff_exit_and_invoke_external_log_finalize_helper);
+        LobbyReq_CurrentPlace(complete_handoff_exit);
         break;
     case 3:
         timeout_counter_tick();
@@ -840,7 +840,7 @@ void func_005B4150(NetResult res) {
 #ifdef VERSION_F2
             enter_roomlist_screen(D_0062DCC0[0]);
 #else
-            initialize_third_level_room_frontend_and_clear_thirty_rows();
+            init_dir3_room_frontend();
 #endif
         } else {
             D_0062E23E[0] = 0;
@@ -885,22 +885,22 @@ void func_005BC370(void) {
     clr_move_work();
 }
 
-void allocate_five_row_room_browser_visuals_and_selection_records(void);
+void alloc_room_browser_rows(void);
 void create_predefined_modal_text_callback(s32);
 int cnLBS_Read_RoomAllocation();
-void consume_room_browse_results_and_progress_notifications();
+void consume_room_browse_results();
 s32 input_pressed(s32);
 void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
 /* Opens the plaza list: clears the 30 entries, numbers them and asks the server for them. */
 #ifdef VERSION_F2
-void initialize_third_level_browse_phases_and_thirty_row_ordinals(s8 *w) {
+void init_dir3_browse_phases(s8 *w) {
     s32 i;
 
     switch (w[0xF]) {
     case 0:
         w[0xF]++;
         w[0x974] = 0;
-        allocate_five_row_room_browser_visuals_and_selection_records();
+        alloc_room_browser_rows();
         create_predefined_modal_text_callback(0x76);
         w[0x45A] = 1;
         break;
@@ -912,7 +912,7 @@ void initialize_third_level_browse_phases_and_thirty_row_ordinals(s8 *w) {
         }
         timeout_counter_reset();
         w[0x42B] = 9;
-        cnLBS_Read_RoomAllocation(0, 0xB7, consume_room_browse_results_and_progress_notifications);
+        cnLBS_Read_RoomAllocation(0, 0xB7, consume_room_browse_results);
         break;
     case 2:
         timeout_counter_tick();
@@ -920,7 +920,7 @@ void initialize_third_level_browse_phases_and_thirty_row_ordinals(s8 *w) {
     }
 }
 #else
-void initialize_third_level_browse_phases_and_thirty_row_ordinals(s8 *w) {
+void init_dir3_browse_phases(s8 *w) {
     s32 i;
 
     switch (w[0xF]) {
@@ -929,7 +929,7 @@ void initialize_third_level_browse_phases_and_thirty_row_ordinals(s8 *w) {
         w[0x445] = 0;
         w[0x444] = 0;
         w[0x94C] = 0;
-        allocate_five_row_room_browser_visuals_and_selection_records();
+        alloc_room_browser_rows();
         create_predefined_modal_text_callback(0x76);
         break;
     case 1:
@@ -940,7 +940,7 @@ void initialize_third_level_browse_phases_and_thirty_row_ordinals(s8 *w) {
         }
         timeout_counter_reset();
         w[0x42B] = 8;
-        cnLBS_Read_RoomAllocation(0, 0xB7, consume_room_browse_results_and_progress_notifications);
+        cnLBS_Read_RoomAllocation(0, 0xB7, consume_room_browse_results);
         break;
     case 2:
         timeout_counter_tick();
@@ -1040,10 +1040,10 @@ void func_005ABF20(NetResult res) {
 }
 
 /* Moves the row cursor left and right over the entries that exist, wrapping round. */
-/* The rows cycle_five_admitted_scenario_choices_with_bounded_skip_loop moves through: File 1 has rows 0-4, File 2 rows 1-11. */
+/* The rows cycle_scenario_choices moves through: File 1 has rows 0-4, File 2 rows 1-11. */
 #define ROW_FIRST BY_GAME(0, 1)
 #define ROW_LAST BY_GAME(4, 0xB)
-void cycle_five_admitted_scenario_choices_with_bounded_skip_loop(u8 *w) {
+void cycle_scenario_choices(u8 *w) {
     s32 row = *(s16 *)(w + BY_GAME(0x520, 0x534));
     s32 tries;
 

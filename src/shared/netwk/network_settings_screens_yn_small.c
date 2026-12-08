@@ -3,14 +3,14 @@
 #include "mh1/types.h"
 #include "netwk_yn.h"
 
-int delete_netcnf_worker_and_stop_named_interface_modules();
+int delete_netcnf_worker();
 int func_005C8890();
 int set_active_font_draw_order_second_entry_candidate();
 int func_001B5F00();
 
 void func_005C8F60(void) {
     func_005C8890(0);
-    delete_netcnf_worker_and_stop_named_interface_modules(D_0023C224->unk1180);
+    delete_netcnf_worker(D_0023C224->unk1180);
 }
 
 void request_network_menu_sound_event_one(void);
@@ -78,7 +78,7 @@ void func_005CB4A0(void) {
     str_outmode(0x80808080);
 }
 
-void set_font_glyph_size_with_signed_halfword_arguments(s16 a, s16 b) {
+void set_font_glyph_size_s16(s16 a, s16 b) {
     set_active_font_horizontal_and_vertical_glyph_sizes_candidate(a, b);
 }
 
@@ -86,11 +86,11 @@ void forward_network_font_draw_order(void) {
     set_active_font_draw_order_second_entry_candidate();
 }
 
-void forward_network_font_scope_to_resident_empty_entry(void) {
+void forward_net_font_scope(void) {
     func_001B5F00();
 }
 
-s32 return_constant_one_for_network_font_scope_marker(void) {
+s32 net_font_scope_marker(void) {
     return 1;
 }
 
@@ -174,7 +174,7 @@ s32 my_close(void) {
 int sceNetcnfifDeleteCallbackThread();
 
 /* The same code as cnLBS_Answer_LoginWarningMessage, other symbols. */
-s32 delete_netcnf_callback_worker_and_discard_status(void) {
+s32 delete_netcnf_cb_worker(void) {
     sceNetcnfifDeleteCallbackThread();
     return 0;
 }

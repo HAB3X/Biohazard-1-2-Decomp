@@ -94,7 +94,7 @@ void CpInetHttpSignalThread(void);
 int sceHTTPClose(struct sceHTTPClient *client);
 int sceHTTPGetClientError(struct sceHTTPClient *client);
 int func_00575AB0(char *url);
-void convert_euc_jp_style_string_to_shift_jis_in_place(unsigned char *buf);
+void euc_string_to_sjis_in_place(unsigned char *buf);
 void SlashToBackslash(char *path);
 int file_size_query(char *path);
 void read_requested_disc_file_bytes_using_uppercase_prefixed_path(char *path, unsigned char *buf, int size);
@@ -418,7 +418,7 @@ void http_test_00(CpHttp *http) {
             http->len = size;
             if (http->convert) {
                 if (!is_sjis(http, http->buf, size)) {
-                    convert_euc_jp_style_string_to_shift_jis_in_place(http->buf);
+                    euc_string_to_sjis_in_place(http->buf);
                 }
                 http->len = strlen((char *)http->buf);
             }
@@ -446,7 +446,7 @@ void http_test_00(CpHttp *http) {
                 http->len = size;
                 if (http->convert) {
                     if (!is_sjis(http, http->buf, size)) {
-                        convert_euc_jp_style_string_to_shift_jis_in_place(http->buf);
+                        euc_string_to_sjis_in_place(http->buf);
                     }
                     http->len = strlen((char *)http->buf);
                 }
@@ -962,7 +962,7 @@ void func_00714A40(void) {
             http->len = n;
             if (http->convert != 0) {
                 if (is_sjis(http, http->buf, http->len) == 0) {
-                    convert_euc_jp_style_string_to_shift_jis_in_place(http->buf);
+                    euc_string_to_sjis_in_place(http->buf);
                 }
                 http->len = strlen((char *)http->buf);
             }

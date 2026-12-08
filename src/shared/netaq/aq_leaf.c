@@ -30,7 +30,7 @@ extern u8 D_00825410[], D_00825610[];
 extern u8 D_00825810[][4];
 extern u16 D_003065AC[];
 extern u8 D_0048BF7D[];
-void wrap_and_enqueue_outgoing_network_message_candidate(int chan, u8 *msg, int mode, u8 seq);
+void enqueue_outgoing_net_message(int chan, u8 *msg, int mode, u8 seq);
 extern u8 lbShop[][0x24];
 extern u8 D_008B4BB3[][0x24];
 
@@ -39,7 +39,7 @@ extern s8 D_008B4BB4[][0x24];
 extern s8 D_008B4BB5[][0x24];
 
 char *strcpy(char *, const char *);
-char *lookup_obfuscated_88_byte_record_label_by_byte_id(u16);
+char *lookup_obfuscated_record_label(u16);
 u8 CngNetAQJoinNumGet(s32);
 
 void func_0064D140(s32, u8 *, s32);
@@ -49,11 +49,11 @@ typedef struct { s16 unk0; s16 unk2; u8 *unk4; u8 *unk8; } AQPlTime;
 extern AQPlTime D_00825CC0[];
 extern s8 D_00825CF4[];
 typedef struct { u8 pad0[0x28]; s32 unk28; u8 pad2C[0x14]; s32 unk40; } AQState;
-void flush_and_reset_peer_message_accumulators_candidate(void);
+void flush_peer_message_accumulators(void);
 void CngNetAQPacketSend(s32, s32);
 
 /* Sends message 0 (7 bytes) from this console's player: three values. */
-void send_peer_action_result_message_candidate(int a, u8 b, u8 c) {
+void send_peer_action_result_message(int a, u8 b, u8 c) {
     u8 m[16];
 
     m[1] = 7;
@@ -63,10 +63,10 @@ void send_peer_action_result_message_candidate(int a, u8 b, u8 c) {
     m[0] = 0;
     m[3] = 0;
     m[2] = D_0048BF7D[0];
-    wrap_and_enqueue_outgoing_network_message_candidate(7, m, 0, 4);
+    enqueue_outgoing_net_message(7, m, 0, 4);
 }
 
-void apply_aligned_bundled_gameplay_updates_candidate(s32 a, u8 *msg) {
+void apply_aligned_bundled_gameplay_updates(s32 a, u8 *msg) {
     s32 n;
     u8 *p;
 
@@ -192,7 +192,7 @@ void publish_peer_roster_prefix_and_count(s32 n) {
 extern u8 D_0023C278[8];
 extern u8 D_00825A10[][0xAC];
 /* Clears the AQ session's state, player tables and message lists. */
-void reset_network_overlay_state_and_owner_accumulators(void) {
+void reset_network_overlay_state(void) {
     s32 i;
 
     memset(D_00825CF0, 0, 0x60);
@@ -253,7 +253,7 @@ void func_00822760(void) {
 
     if (D_00825CF4[0] != 0) {
         if (s->unk28 != 0 || t->unk2 != 0) {
-            flush_and_reset_peer_message_accumulators_candidate();
+            flush_peer_message_accumulators();
             s->unk40 = s->unk28 + t->unk2;
             CngNetAQPacketSend(D_0023B9B8, 1);
         }
@@ -262,7 +262,7 @@ void func_00822760(void) {
 
 /* Marks the joined players (the AQ state's bytes 0x38 + i), clears the rest of the four; returns the number
  * joined. */
-s32 publish_connected_peer_prefix_flags_candidate(void) {
+s32 publish_connected_peer_prefix_flags(void) {
     s32 n = (u8)CngNetAQJoinNumGet(D_0023B9B8);
     s32 i;
 
@@ -362,7 +362,7 @@ void func_00822F90(AQRecord *r, char *out) {
 }
 
 void func_00823EE0(char *dst, s32 id) {
-    char *s = lookup_obfuscated_88_byte_record_label_by_byte_id((u16)id);
+    char *s = lookup_obfuscated_record_label((u16)id);
     s32 i;
 
     if (s == NULL) {
@@ -477,7 +477,7 @@ void func_00824290(s32 kind, s32 id) {
 }
 
 /* the byte D_008B4BB2 holds for the in-use lbShop entry whose id byte is id, or 0 */
-s32 get_state_byte_for_first_active_peer_metadata(s8 id) {
+s32 get_first_active_peer_state_byte(s8 id) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -501,7 +501,7 @@ void clear_session_auxiliary_record_12_bytes(u8 i) {
 }
 
 /* the free slots of a table of 50 (0x30 bytes each) */
-int count_nonempty_network_identity_entries_candidate(void) {
+int count_nonempty_network_identity_entries(void) {
     int n = 0;
     int i;
     AQSLOT *p = D_0035E270;

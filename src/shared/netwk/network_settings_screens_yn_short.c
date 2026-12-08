@@ -11,7 +11,7 @@ extern s32 D_0023C230;
 int set_active_font_control_word_a0_candidate();
 int func_001B5F30();
 
-void sequence_native_network_interface_shutdown_helpers(void) {
+void shutdown_net_interface(void) {
     if (CurDevice != 0) {
         DeviceRollbackDriver();
     }

@@ -661,10 +661,10 @@ void halt_baddata_stub(void) {
 }
 
 void func_005995C0(); /* the task */
-void initialize_network_frontend_reentry_in_three_poll_phases(); /* the task */
+void init_net_frontend_reentry(); /* the task */
 
 /* The same code as func_00540080, other symbols. */
-void dispatch_network_frontend_initialize_or_update_by_state8(Task *t) {
+void dispatch_net_frontend_state8(Task *t) {
     switch (t->step) {
     case 0:
         func_005995C0(t);
@@ -679,7 +679,7 @@ void Obj_FreeAll(Task *t);
 
 extern s32 D_0023C0EC, D_0023C0E8;
 void func_00599EE0(void);
-void restart_frontend_archive_movie_and_reset_counter(void);
+void restart_frontend_movie(void);
 void Obj_FreeUnkept(void);
 void StageObj_FreeUnkept(void);
 void func_00596CE0(void *);
@@ -728,7 +728,7 @@ void func_005996A0(void *a) {
             func_00599EE0();
         }
         if (D_0023C0E8 == 0x1A5EA) {
-            restart_frontend_archive_movie_and_reset_counter();
+            restart_frontend_movie();
         }
     }
     Obj_FreeUnkept();
@@ -737,10 +737,10 @@ void func_005996A0(void *a) {
 }
 
 /* The same code as func_00540080, other symbols. */
-void dispatch_reentry_network_frontend_initialize_or_update(Task *t) {
+void dispatch_net_frontend_reentry(Task *t) {
     switch (t->step) {
     case 0:
-        initialize_network_frontend_reentry_in_three_poll_phases(t);
+        init_net_frontend_reentry(t);
         break;
     case 1:
         Obj_FreeAll(t);
@@ -753,7 +753,7 @@ s32 internet_connect_minimum_cleanup(void);
 extern u16 D_003065AA[];
 extern s16 D_0031F866[], D_0031F868[];
 
-void initialize_network_frontend_reentry_in_three_poll_phases(u8 *t) {
+void init_net_frontend_reentry(u8 *t) {
     s32 r;
 
     switch (t[9]) {
@@ -803,7 +803,7 @@ extern s16 D_0023BB98;
 s32 func_34E4F0(s32);
 void apply_option_flags(void);
 void func_005B65C0(void);
-void copy_network_selected_game_parameters_and_return_single_play_frontend(void) {
+void return_to_single_play_frontend(void) {
     cancel_profile_fade_and_clear_fullscreen_fade_candidate();
     memset(D_002F88B0, 0, 0x36);
     D_002F88B6[0] = LobbyDialog_GetGrow();
@@ -821,7 +821,7 @@ void copy_network_selected_game_parameters_and_return_single_play_frontend(void)
     replace_slot_four_with_external5fe360_then_select_secondary_by_query_candidate();
 }
 #else
-void copy_network_selected_game_parameters_and_return_single_play_frontend(void) {
+void return_to_single_play_frontend(void) {
     u8 *p;
 
     cancel_profile_fade_and_clear_fullscreen_fade_candidate();
@@ -846,7 +846,7 @@ void copy_network_selected_game_parameters_and_return_single_play_frontend(void)
 }
 #endif
 
-void restart_frontend_archive_movie_and_reset_counter(void) {
+void restart_frontend_movie(void) {
     func_0034AA60();
     D_0023C0EC = 1;
     D_0023C0E8 = 1;

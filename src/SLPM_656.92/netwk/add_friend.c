@@ -6,10 +6,10 @@
 
 extern char tmp_friend_data[];
 
-s32 find_first_fixed_width_name_in_bounded_56_byte_rows(void *, s32, char *);
+s32 find_first_name_row(void *, s32, char *);
 int strncmp(const char *, const char *, unsigned int);
 void create_predefined_modal_text_callback(s32);
-void create_predefined_modal_and_paired_choice_cursor(s32, void *);
+void create_modal_with_choice_cursor(s32, void *);
 void func_00543610(u8 *, s32, s32);
 s32 input_pressed_L(void);
 s32 input_pressed_R(void);
@@ -31,7 +31,7 @@ s32 room_join_by_name_sm(NetF2Work *w, NetF2Dialog *d) {
     switch (d->step) {
     case 0:
         d->step++;
-        i = find_first_fixed_width_name_in_bounded_56_byte_rows(tmp_friend_data, 0x32, w->edit.text + 1);
+        i = find_first_name_row(tmp_friend_data, 0x32, w->edit.text + 1);
         if (i != -1 && strncmp(((NetF2Friend *)tmp_friend_data)[i].name, w->edit.text + 9, 0x10) == 0) {
             d->step = 9;
             d->timer = 0x88;
@@ -42,7 +42,7 @@ s32 room_join_by_name_sm(NetF2Work *w, NetF2Dialog *d) {
         d->step++;
         w->unk43C = 1;
         d->timer = 0x10;
-        create_predefined_modal_and_paired_choice_cursor(0x20, &w->unk43C);
+        create_modal_with_choice_cursor(0x20, &w->unk43C);
         break;
     case 2:
         d->timer--;

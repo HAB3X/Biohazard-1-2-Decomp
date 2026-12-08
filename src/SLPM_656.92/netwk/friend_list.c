@@ -148,7 +148,7 @@ void func_005A44A0(F2FriendView *d, F2FriendEntry *e) {
 }
 
 NetWidget *allocate_first_free_overlay_callback_slot(void);
-void clear_sixty_four_slot_overlay_callback_pool_and_ui_flags(void);
+void clear_overlay_callback_pool(void);
 void spawn_menu_widgets_from_table(s32, s32, s8 *, s8);
 void spawn_room_header_widget(s32);
 void enable_special_black_overlay_pass(void);
@@ -163,7 +163,7 @@ void build_roster_display_list(F2FriendView *d) {
     s32 i;
     s32 n;
 
-    clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+    clear_overlay_callback_pool();
     if ((w = allocate_first_free_overlay_callback_slot()) != NULL) {
         w->unk0 = 1;
         w->unk1 = 1;

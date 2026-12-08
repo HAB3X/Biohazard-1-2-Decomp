@@ -10,7 +10,7 @@ typedef struct { u16 unk0; u8 unk2[0x15A]; } NetPlazaMark;
 extern NetPlazaMark D_006294A6[];
 void *memset(void *, int, unsigned int);
 void request_modal_close_by_id_or_all_marker(s32);
-void reset_to_frontend_mode_eleven_with_connection_dependent_subphase(NetFrontWork *);
+void reset_to_frontend_mode_11(NetFrontWork *);
 void func_0055BA20(u16, char *, char *, u8 *);
 void func_0055A700(u16, u8 *);
 
@@ -24,7 +24,7 @@ void func_005D1B80(NetResult res) {
             D_0062E23E[0]++;
         } else {
             request_modal_close_by_id_or_all_marker(0x4C);
-            reset_to_frontend_mode_eleven_with_connection_dependent_subphase((NetFrontWork *)D_0062E230);
+            reset_to_frontend_mode_11((NetFrontWork *)D_0062E230);
         }
     }
 }

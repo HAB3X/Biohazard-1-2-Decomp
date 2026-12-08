@@ -15,10 +15,10 @@ extern s16 D_0068C5F8[];
 extern s32 D_003063E0[];        /* the pad's buttons pressed */
 
 void Packet_SetMode0(void);
-void return_without_network_frontend_audio_initialization(void);
+void skip_net_frontend_audio_init(void);
 void *memset(void *dst, s32 c, u32 n);
-s32 load_netcnf_modules_create_mc2_worker_and_initialize_rpc_heap(u8 *work);
-void sequence_native_network_interface_shutdown_helpers(void);
+s32 load_netcnf_modules(u8 *work);
+void shutdown_net_interface(void);
 void func_005CDAD0(void);
 void flSetRenderState(s32 state, u32 value);
 void func_00553450(void);
@@ -30,12 +30,12 @@ void func_005CDB50(void);
 void func_005CCF50(s32 *pad);
 void func_005C8F60(void);
 void request_network_menu_sound_event_one(void);
-void request_network_menu_sound_event_zero_first_entry(void);
-void request_network_menu_sound_event_two_second_entry(void);
-s8 return_constant_one_for_network_font_scope_marker(void);
-void forward_network_font_scope_to_resident_empty_entry(s32 scope);
+void request_net_menu_sound_0a(void);
+void request_net_menu_sound_2b(void);
+s8 net_font_scope_marker(void);
+void forward_net_font_scope(s32 scope);
 void str_outmode(u32 colour);
-void set_font_glyph_size_with_signed_halfword_arguments(s16 a, s16 b);
+void set_font_glyph_size_s16(s16 a, s16 b);
 void forward_network_font_draw_order(s32 order);
 void func_005CB4A0(void);
 void func_005CB510(void);
@@ -49,13 +49,13 @@ s32 func_005C88C0(void) {
     Packet_SetMode0();
     switch (D_0023C230) {
     case 0:
-        return_without_network_frontend_audio_initialization();
+        skip_net_frontend_audio_init();
         D_0023C224 = (ObYnWork *)D_003065DC[0];
         memset(D_0023C224, 0, 0x1AF00);
-        load_netcnf_modules_create_mc2_worker_and_initialize_rpc_heap(D_0023C224->unk1180);
+        load_netcnf_modules(D_0023C224->unk1180);
         D_0023C224->unk8 = D_0068C740[0];
         D_0023C224->unkC = D_0068C744[0];
-        sequence_native_network_interface_shutdown_helpers();
+        shutdown_net_interface();
         func_005CDAD0();
         if (D_0023C22C == 0) {
             flSetRenderState(0x14, 0xFF000000);
@@ -198,7 +198,7 @@ s32 func_005C88C0(void) {
             D_0023C230 = 5;
         } else if (D_003063E0[0] & 0x20) {
             if (D_0023C224->unk1F != 0) {
-                request_network_menu_sound_event_zero_first_entry();
+                request_net_menu_sound_0a();
                 func_005C8F60();
                 return -1;
             }
@@ -213,13 +213,13 @@ s32 func_005C88C0(void) {
                 D_0023C224->unk1F++;
             }
             D_0023C224->unk1F = (D_0023C224->unk1F + 2) % 2;
-            request_network_menu_sound_event_two_second_entry();
+            request_net_menu_sound_2b();
         }
         break;
     case 8:
         D_0023C224->unk29++;
         if ((D_003063E0[0] & 0x20) || (D_003063E0[0] & 0x10)) {
-            request_network_menu_sound_event_zero_first_entry();
+            request_net_menu_sound_0a();
             func_005C8F60();
             D_0068C5F8[0] = 0;
             return -1;
@@ -229,17 +229,17 @@ s32 func_005C88C0(void) {
         if ((D_003063E0[0] & 0x20) || (D_003063E0[0] & 0x10)) {
             D_0023C230 = 5;
             D_0023C224->unk4E = 0;
-            request_network_menu_sound_event_zero_first_entry();
+            request_net_menu_sound_0a();
         }
         break;
     }
     if (D_0023C230 == 3) {
         return 0;
     }
-    D_0023C224->unk22 = return_constant_one_for_network_font_scope_marker();
-    forward_network_font_scope_to_resident_empty_entry(1);
+    D_0023C224->unk22 = net_font_scope_marker();
+    forward_net_font_scope(1);
     str_outmode(0x80808080);
-    set_font_glyph_size_with_signed_halfword_arguments(0x16, 0x14);
+    set_font_glyph_size_s16(0x16, 0x14);
     forward_network_font_draw_order(-0x20);
     func_005CB4A0();
     func_005CB510();
@@ -250,6 +250,6 @@ s32 func_005C88C0(void) {
     if (D_0023C228 != 0) {
         func_00554E60(0);
     }
-    forward_network_font_scope_to_resident_empty_entry(D_0023C224->unk22);
+    forward_net_font_scope(D_0023C224->unk22);
     return 0;
 }

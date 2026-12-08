@@ -81,7 +81,7 @@ s32 format_variadic_text_into_stack_buffer_then_draw_default_font_candidate(s32)
 s32 func_00542840(void *);
 s32 func_00542BF0(s32, s32, s32, s32 *);
 s32 func_00542E70();
-s32 clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+s32 clear_overlay_callback_pool();
 void *allocate_first_free_overlay_callback_slot();
 s32 draw_overlay_definition_chain_as_textured_or_solid_rectangles(s32 *);
 s32 func_005499C0(s32 *);
@@ -113,7 +113,7 @@ s32 func_1B4710();
 s32 func_703A40();
 void *get_record_table_base(s32);
 s32 memset(s32 *, s32, s32);
-s32 reset_to_frontend_mode_eleven_with_connection_dependent_subphase();
+s32 reset_to_frontend_mode_11();
 s32 net_action_if_link_ready(s32);
 extern s32 recv_work[];
 s32 rescache_lookup_current(s32);
@@ -250,7 +250,7 @@ void em_erase(s32 arg0) {
 }
 
 s32 enter_request_init(s32 arg0, void *arg1) {
-    clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+    clear_overlay_callback_pool();
     func_005CC920(arg1, 1);
     *(u8 *)((u8 *)arg1 + 1) = (u8) (*(u8 *)((u8 *)arg1 + 1) + 1);
     *(s16 *)((u8 *)arg1 + 0xA) = 0;
@@ -304,7 +304,7 @@ void func_005459E0(void *arg0) {
         *(s8 *)((u8 *)arg0 + 0x79D6) = 0;
         *(s8 *)((u8 *)arg0 + 0x79D2) = 0;
     }
-    reset_to_frontend_mode_eleven_with_connection_dependent_subphase();
+    reset_to_frontend_mode_11();
 }
 
 s32 func_00546100(void) {
@@ -697,7 +697,7 @@ void gs_free_texture_handle(s32 arg0) {
 void menu_state4_enter(void) {
     func_1B4710();
     release_scene_model_motion_caches_and_mode3_service_candidate();
-    clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+    clear_overlay_callback_pool();
     clr_eft_work();
     func_005BBB80();
     D_0062E64B[0] = 0;

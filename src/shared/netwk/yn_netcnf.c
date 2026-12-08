@@ -71,7 +71,7 @@ void empty_adjacent_archive_startup_hook_candidate(void);
 
 /* Loads the two network configuration modules and starts netcnfif on a memory card thread, with a work area at
    work + 0x197C0 for its results; -1 if the first result is an error. */
-s32 load_netcnf_modules_create_mc2_worker_and_initialize_rpc_heap(u8 *work) {
+s32 load_netcnf_modules(u8 *work) {
     snap_socket_send_retry(D_005FB260, 0x61, D_005EB150, 0, 0);
     snap_socket_send_retry(D_005FB290, 0x16, D_005EB1C0, 0, 0);
     sceNetcnfifInit();
@@ -97,13 +97,13 @@ extern char D_005FB2F0[];
 extern s32 D_0023B838;
 extern char D_005FB320[];
 extern char D_005FB340[];
-s32 delete_netcnf_callback_worker_and_discard_status(s32);
+s32 delete_netcnf_cb_worker(s32);
 s32 sceSifSearchModuleByName(char *name);
 s32 snap_socket_recv_blocking(s32 id);
 
 /* Stops netcnfif's thread and module use and unloads the two network configuration modules. */
-s32 delete_netcnf_worker_and_stop_named_interface_modules(void) {
-    s32 r = delete_netcnf_callback_worker_and_discard_status(D_0023B838);
+s32 delete_netcnf_worker(void) {
+    s32 r = delete_netcnf_cb_worker(D_0023B838);
 
     if (r < 0) {
         scePrintf(D_005FB2F0, r);

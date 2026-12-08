@@ -14,10 +14,10 @@ s32 input_pressed_R(void);
 void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
 void request_modal_close_by_id_or_all_marker(s32);
 void create_predefined_modal_text_callback(s32);
-void create_predefined_modal_and_paired_choice_cursor(s32, void *);
-void create_modal_callback_for_caller_owned_tagged_text(s32, char *);
+void create_modal_with_choice_cursor(s32, void *);
+void create_modal_for_tagged_text(s32, char *);
 void func_00543610(s8 *, s32, s32);
-s32 find_first_fixed_width_name_in_bounded_56_byte_rows(u8 *, s32, char *);
+s32 find_first_name_row(u8 *, s32, char *);
 s32 func_00542EB0(u8 *, char *);
 void timeout_counter_reset(void);
 void func_0055F230(char *, char *, void *);
@@ -35,7 +35,7 @@ s32 room_password_entry_sm(NetF2Work *w, NetF2Dialog *d) {
     switch (d->step) {
     case 0:
         d->step++;
-        if (find_first_fixed_width_name_in_bounded_56_byte_rows(D_008B5440, 0x1E, w->edit.text + 1) != -1) {
+        if (find_first_name_row(D_008B5440, 0x1E, w->edit.text + 1) != -1) {
             d->step = 7;
             d->timer = 0x13C;
             create_predefined_modal_text_callback(5);
@@ -45,7 +45,7 @@ s32 room_password_entry_sm(NetF2Work *w, NetF2Dialog *d) {
         d->step++;
         u[0xB] = 1;
         d->timer = 0x10;
-        create_predefined_modal_and_paired_choice_cursor(0x5D, &u[0xB]);
+        create_modal_with_choice_cursor(0x5D, &u[0xB]);
         break;
     case 2:
         d->timer--;
@@ -121,7 +121,7 @@ s32 name_entry_kbd_menu(NetF2Work *w, NetF2Dialog *d) {
         w->unk43C = 1;
         w->unk43F = 0;
         d->timer = 0x10;
-        create_predefined_modal_and_paired_choice_cursor(-0x7A, &w->unk43C);
+        create_modal_with_choice_cursor(-0x7A, &w->unk43C);
         break;
     case 1:
         if (--d->timer <= 0) {
@@ -230,7 +230,7 @@ s32 func_005CECD0(NetF2Work *w, NetF2Dialog *d) {
             d->sub++;
             d->timer = 0x4C;
             strcat(w->message, D_005FD190);
-            create_modal_callback_for_caller_owned_tagged_text(0xE, w->message);
+            create_modal_for_tagged_text(0xE, w->message);
         }
         break;
     case 4:
@@ -263,7 +263,7 @@ s32 name_entry_kbd_menu2(NetF2Work *w, NetF2Dialog *d) {
         w->unk43C = 1;
         w->unk43F = 0;
         d->timer = 0x10;
-        create_predefined_modal_and_paired_choice_cursor(-0x78, &w->unk43C);
+        create_modal_with_choice_cursor(-0x78, &w->unk43C);
         break;
     case 1:
         if (--d->timer <= 0) {

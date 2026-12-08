@@ -14,7 +14,7 @@ s32 input_pressed(s32);
 void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
 void request_modal_close_by_id_or_all_marker(s32);
 void create_predefined_modal_text_callback(s32);
-void create_modal_callback_for_caller_owned_tagged_text(s32, char *);
+void create_modal_for_tagged_text(s32, char *);
 void timeout_counter_reset(void);
 void timeout_counter_tick(void);
 s32 cnLbc_CheckInFloorOrder(s32);
@@ -105,7 +105,7 @@ void func_00543BC0(NetF2Work *w) {
         timeout_counter_tick();
         break;
     case 6:
-        create_modal_callback_for_caller_owned_tagged_text(0x14, w->message);
+        create_modal_for_tagged_text(0x14, w->message);
         w->unkF++;
         w->unk16 = 0x10;
         break;

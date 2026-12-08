@@ -4,7 +4,7 @@
 typedef long long s64;
 typedef unsigned long long u64;
 
-void return_without_joined_room_phase_two_work(void) {
+void skip_joined_room_phase2(void) {
 
 }
 
@@ -12,7 +12,7 @@ extern u8 D_0062E230[];
 extern u8 D_0062E23E[], D_0062E23F[], D_0062E240[], D_0062E241[];
 void func_00542840(void *);
 
-void initialize_global_automatic_frontend_primary_mode_twelve(void) {
+void init_auto_frontend_mode12(void) {
     D_0062E23E[0] = 0;
     D_0062E23F[0] = 0;
     D_0062E230[0] = 0xC;
@@ -25,25 +25,25 @@ void request_lobby_cleanup_phase_ninety_nine(void) {
 
 }
 
-void clear_sixty_four_slot_overlay_callback_pool_and_ui_flags(void);
+void clear_overlay_callback_pool(void);
 void enable_special_black_overlay_pass(void);
 void ui_sound_play_a(s32, s32);
 
-s32 collect_four_external_member_identities_into_contact_reconciliation();
-s32 upsert_pending_contact_rows_and_increment_their_counters();
+s32 collect_contact_identities();
+s32 upsert_pending_contact_rows();
 s32 presence_list_delay_sfx();
 s32 presence_list_net_tick();
 /* The friend list: runs the step held in its work (D_0062E230). */
-s32 dispatch_contact_reconciliation_five_phases(void) {
+s32 dispatch_contact_reconcile(void) {
     s8 *step = (s8 *)&D_0062E230[BY_GAME(0x8D0, 0x8F8)];
 
     switch (*step) {
     case 0:
         return presence_list_reset(D_0062E230, step);
     case 1:
-        return collect_four_external_member_identities_into_contact_reconciliation(D_0062E230, step);
+        return collect_contact_identities(D_0062E230, step);
     case 2:
-        return upsert_pending_contact_rows_and_increment_their_counters(D_0062E230, step);
+        return upsert_pending_contact_rows(D_0062E230, step);
     case 3:
         return presence_list_delay_sfx(D_0062E230, step);
     case 4:
@@ -53,7 +53,7 @@ s32 dispatch_contact_reconciliation_five_phases(void) {
 }
 
 s32 presence_list_reset(void *w, s8 *step) {
-    clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+    clear_overlay_callback_pool();
     (*step)++;
     enable_special_black_overlay_pass();
     ui_sound_play_a(0, 0xA);
@@ -67,9 +67,9 @@ void func_0055B020(void (*)());
 void func_005D3450();
 void timeout_counter_tick();
 extern s32 D_0062EBA0[];
-void clear_eight_lobby_avatar_slots_and_restore_slot_ids(void);
+void clear_lobby_avatar_slots(void);
 /* Waits for the sound, asks the server for the lobby's rooms, then moves to them. */
-void leave_joined_room_and_reset_automatic_flow_after_fade(s8 *w) {
+void leave_joined_room_after_fade(s8 *w) {
     switch (w[0x10]) {
     case 0:
         ui_sound_play_b(0, 0xA);
@@ -93,8 +93,8 @@ void leave_joined_room_and_reset_automatic_flow_after_fade(s8 *w) {
         D_0062EBA0[0] = 0x708;
         D_0062E241[0] = 0;
         func_00542840((u8 *)w);
-        clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
-        clear_eight_lobby_avatar_slots_and_restore_slot_ids();
+        clear_overlay_callback_pool();
+        clear_lobby_avatar_slots();
         ui_sound_play_a(0, 1);
         break;
     }

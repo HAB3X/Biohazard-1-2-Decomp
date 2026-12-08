@@ -189,7 +189,7 @@ static u32 Euc_ToSjis(u32 code) {
 
 /* Rewrites an EUC string as Shift-JIS in place; codes 0x8EA1 to 0x8EFE (half-width kana) lose the 0x8E.
    match: Euc_ToSjis is static here, so mwcc keeps len, i and j in registers it leaves alone. */
-void convert_euc_jp_style_string_to_shift_jis_in_place(u8 *s) {
+void euc_string_to_sjis_in_place(u8 *s) {
     s32 len = strlen((char *)s);
     s32 i;
     s32 j;
@@ -221,7 +221,7 @@ void Str_SjisToEuc(u8 *str);
 void Str_EucToSjis(u8 *str);
 
 /* Strings the browser's work objects into the free list. */
-void link_browser_fixed_128_byte_free_node_pool(void) {
+void link_browser_free_node_pool(void) {
     NetBsWork *w;
     s32 i;
 
@@ -379,7 +379,7 @@ void func_00576480(char *name, s32 kind) {
     }
 }
 
-void load_browser_static_graphics_for_requested_ui_group(s32 mode) {
+void load_browser_static_graphics(s32 mode) {
     switch (mode) {
     case 1:
         func_00576480(D_005F3670, 1);

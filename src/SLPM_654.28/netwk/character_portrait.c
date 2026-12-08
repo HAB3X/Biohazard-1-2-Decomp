@@ -36,7 +36,7 @@ extern u8 D_005ECF38[];
 
 /* Takes each of the eight pictures' texture place (u, v) from the characters in rotated order (starting two before the
    first slot), up to the first empty one, and gives picture i the slot i. */
-void stage_eight_rotated_character_portrait_uvs_and_logical_slots(NetPortraitWork *w) {
+void stage_rotated_portrait_uvs(NetPortraitWork *w) {
     NetPortraitPic *p;
     NetPortrait *c;
     s32 i;

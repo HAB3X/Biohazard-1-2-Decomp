@@ -11,7 +11,7 @@ extern u8 D_00631968[];
 
 void cnLBS_Get_RoomLeaveUser(char *);
 void cnLBS_Get_RecvMessage(char *, char *, char *);
-int find_first_fixed_width_name_in_bounded_56_byte_rows(void *, s32, char *);
+int find_first_name_row(void *, s32, char *);
 int strcmp(const char *, const char *);
 char *strcpy(char *, const char *);
 char *strncpy(char *, const char *, unsigned int);
@@ -42,7 +42,7 @@ void func_0054DA20(NetResult res) {
 
     memset(&m, 0, sizeof(m));
     cnLBS_Get_RecvMessage(m.id, m.name, m.text);
-    if (find_first_fixed_width_name_in_bounded_56_byte_rows(D_008B5440, 0x1E, m.id) == -1) {
+    if (find_first_name_row(D_008B5440, 0x1E, m.id) == -1) {
         for (j = 6, i = 7; i > 0; i--, j--) {
             ((F1Work *)D_0062E230)->line[i] = ((F1Work *)D_0062E230)->line[j];
         }

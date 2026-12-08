@@ -92,7 +92,7 @@ void clr_set_work(void) {
     flCompact();
 }
 
-void start_frontend_archive_movie_only_if_inactive(void) {
+void start_frontend_movie(void) {
     if (D_0023C0EC == 0) {
         func_0034AA60();
         D_0023C0EC = 1;

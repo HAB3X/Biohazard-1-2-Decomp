@@ -16,11 +16,13 @@ typedef struct ActorD {
     u8 type; /* 0x002 */
     u8 kind; /* 0x003 */
     u8 unk4; /* 0x004 */
-    u8 pad005[0x8 - 0x5];
+    u8 pad005[0x6 - 0x5];
+    u8 unk6; /* 0x006 */
+    u8 pad007[0x8 - 0x7];
     u8 act[4]; /* 0x008: action, its step and sub-steps */
     s16 unkC; /* 0x00C */
     s16 unkE; /* 0x00E */
-    u8 pad010[0x12 - 0x10];
+    s16 unk10; /* 0x010 */
     s16 unk12; /* 0x012 */
     u8 pad014[0x1C - 0x14];
     void *next; /* 0x01C */
@@ -37,15 +39,20 @@ typedef struct ActorD {
     u8 pad050[0x90 - 0x50];
     s16 rot[3]; /* 0x090: rotation */
     s16 unk96; /* 0x096 */
-    u8 pad098[0xA0 - 0x98];
+    u8 pad098[0x9A - 0x98];
+    s16 unk9A; /* 0x09A */
+    u8 pad09C[0xA0 - 0x9C];
     s16 prevRot[4]; /* 0x0A0: rotation when the frame began */
     u8 pad0A8[0xB4 - 0xA8];
     f32 unkB4; /* 0x0B4 */
     u8 pad0B8[0xBC - 0xB8];
     f32 unkBC; /* 0x0BC */
-    u8 pad0C0[0x115 - 0xC0];
+    f32 unkC0[3]; /* 0x0C0 */
+    u8 pad0CC[0x115 - 0xCC];
     u8 unk115; /* 0x115 */
-    u8 pad116[0x13E - 0x116];
+    u8 pad116[0x11C - 0x116];
+    void *unk11C; /* 0x11C */
+    u8 pad120[0x13E - 0x120];
     u8 unk13E; /* 0x13E */
     u8 pad13F[0x140 - 0x13F];
     u8 unk140; /* 0x140 */
@@ -59,23 +66,31 @@ typedef struct ActorD {
     u8 unk174; /* 0x174 */
     u8 pad175[0x1E2 - 0x175];
     u16 unk1E2; /* 0x1E2 */
-    u8 pad1E4[0x1F2 - 0x1E4];
+    f32 unk1E4; /* 0x1E4 */
+    u8 pad1E8[0x1F2 - 0x1E8];
     u16 unk1F2; /* 0x1F2: the second motion's id */
     u8 pad1F4[0x212 - 0x1F4];
     u16 unk212; /* 0x212: the motion's id */
-    u8 pad214[0x520 - 0x214];
+    u8 pad214[0x4EC - 0x214];
+    f32 unk4EC; /* 0x4EC */
+    u8 pad4F0[0x520 - 0x4F0];
     s16 unk520; /* 0x520 */
-    u8 pad522[0x540 - 0x522];
+    u8 pad522[0x524 - 0x522];
+    f32 unk524; /* 0x524 */
+    u8 pad528[0x52C - 0x528];
+    f32 unk52C; /* 0x52C */
+    f32 unk530[3]; /* 0x530 */
+    u8 pad53C[0x540 - 0x53C];
     s16 unk540; /* 0x540 */
-    u8 pad542[0x546 - 0x542];
-    s16 unk546; /* 0x546 */
+    s16 unk542; /* 0x542 */
+    s16 unk544; /* 0x544 */
+    u16 unk546; /* 0x546 */
     u8 pad548[0x54B - 0x548];
     u8 unk54B; /* 0x54B */
     u8 pad54C[0x54F - 0x54C];
     u8 unk54F; /* 0x54F */
     u8 pad550[0xABC - 0x550];
-    f32 unkABC; /* 0xABC */
-    u8 padAC0[0xAC8 - 0xAC0];
+    f32 unkABC[3]; /* 0xABC */
     s32 unkAC8; /* 0xAC8 */
     u8 padACC[0xAD0 - 0xACC];
     u8 unkAD0; /* 0xAD0 */
@@ -83,12 +98,16 @@ typedef struct ActorD {
     u8 unkB35; /* 0xB35 */
     u8 padB36[0xB37 - 0xB36];
     u8 unkB37; /* 0xB37 */
-    u8 padB38[0xBB0 - 0xB38];
+    u8 padB38[0xBA8 - 0xB38];
+    s32 unkBA8; /* 0xBA8 */
+    u8 padBAC[0xBB0 - 0xBAC];
     u8 unkBB0; /* 0xBB0 */
-    u8 padBB1[0xBB4 - 0xBB1];
+    u8 padBB1[0xBB2 - 0xBB1];
+    u8 unkBB2; /* 0xBB2 */
+    u8 padBB3[0xBB4 - 0xBB3];
     u8 unkBB4; /* 0xBB4 */
     u8 padBB5[0xBB8 - 0xBB5];
-    u32 unkBB8; /* 0xBB8 */
+    FlagWord unkBB8; /* 0xBB8: status flags; byte 3 at 0xBBB */
     FlagWord unkBBC; /* 0xBBC: status flags; byte 1 at 0xBBD */
     u8 padBC0[0xBC4 - 0xBC0];
     u32 unkBC4; /* 0xBC4 */
@@ -97,13 +116,18 @@ typedef struct ActorD {
     u8 unkBCC; /* 0xBCC */
     u8 padBCD[0xBCE - 0xBCD];
     u8 unkBCE[4]; /* 0xBCE */
-    u8 padBD2[0xBE4 - 0xBD2];
+    u8 padBD2[0xBD4 - 0xBD2];
+    f32 unkBD4; /* 0xBD4 */
+    u8 padBD8[0xBE4 - 0xBD8];
     f32 unkBE4; /* 0xBE4 */
-    f32 unkBE8; /* 0xBE8 */
-    u8 padBEC[0xBF4 - 0xBEC];
+    u8 unkBE8; /* 0xBE8 */
+    u8 padBE9[0xBEC - 0xBE9];
+    f32 unkBEC; /* 0xBEC */
+    u8 padBF0[0xBF4 - 0xBF0];
     s16 unkBF4; /* 0xBF4 */
     s16 unkBF6; /* 0xBF6 */
-    u8 padBF8[0xBFC - 0xBF8];
+    s16 unkBF8; /* 0xBF8 */
+    u8 padBFA[0xBFC - 0xBFA];
     u8 unkBFC; /* 0xBFC */
     u8 unkBFD; /* 0xBFD */
     u8 padBFE[0xC28 - 0xBFE];
@@ -111,11 +135,16 @@ typedef struct ActorD {
     u8 padC2A[0xC42 - 0xC2A];
     u8 unkC42; /* 0xC42 */
     u8 unkC43; /* 0xC43 */
-    u8 padC44[0xC4A - 0xC44];
+    u8 padC44[0xC48 - 0xC44];
+    u8 unkC48; /* 0xC48 */
+    u8 padC49[0xC4A - 0xC49];
     u8 unkC4A; /* 0xC4A */
-    u8 padC4B[0xC54 - 0xC4B];
+    u8 padC4B[0xC4C - 0xC4B];
+    u16 unkC4C; /* 0xC4C */
+    u8 padC4E[0xC54 - 0xC4E];
     u8 unkC54; /* 0xC54 */
-    u8 padC55[0xC5C - 0xC55];
+    u8 padC55[0xC58 - 0xC55];
+    f32 unkC58; /* 0xC58 */
     f32 unkC5C; /* 0xC5C */
     f32 unkC60[3]; /* 0xC60 */
     u8 padC6C[0xC8C - 0xC6C];
@@ -124,7 +153,9 @@ typedef struct ActorD {
     u8 unkC8F; /* 0xC8F */
     u8 padC90[0xC9E - 0xC90];
     u8 unkC9E; /* 0xC9E */
-    u8 padC9F[0xCA8 - 0xC9F];
+    u8 padC9F[0xCA2 - 0xC9F];
+    u8 unkCA2; /* 0xCA2 */
+    u8 padCA3[0xCA8 - 0xCA3];
     s32 unkCA8; /* 0xCA8 */
     u8 padCAC[0xCB0 - 0xCAC];
     u32 unkCB0; /* 0xCB0 */
@@ -140,11 +171,16 @@ typedef struct ActorD {
     s16 unkCD8; /* 0xCD8 */
     u8 padCDA[0xCE2 - 0xCDA];
     u8 unkCE2; /* 0xCE2 */
-    u8 padCE3[0xCE5 - 0xCE3];
+    u8 padCE3[0xCE4 - 0xCE3];
+    u8 unkCE4; /* 0xCE4 */
     u8 unkCE5; /* 0xCE5 */
-    u8 padCE6[0xCE7 - 0xCE6];
+    u8 unkCE6; /* 0xCE6 */
     u8 unkCE7; /* 0xCE7 */
-    u8 padCE8[0xCFF - 0xCE8];
+    u8 padCE8[0xCEA - 0xCE8];
+    u8 unkCEA; /* 0xCEA */
+    u8 padCEB[0xCF0 - 0xCEB];
+    u32 unkCF0; /* 0xCF0 */
+    u8 padCF4[0xCFF - 0xCF4];
     u8 unkCFF; /* 0xCFF */
     u8 unkD00; /* 0xD00 */
     u8 padD01[0xD0A - 0xD01];
@@ -181,7 +217,12 @@ typedef struct ActorD {
     s16 unkDD2; /* 0xDD2 */
     u8 padDD4[0xDD7 - 0xDD4];
     s8 unkDD7; /* 0xDD7 */
-    u8 padDD8[0xFCA - 0xDD8];
+    u8 padDD8[0xF90 - 0xDD8];
+    u32 unkF90; /* 0xF90 */
+    u8 padF94[0xFB8 - 0xF94];
+    s16 unkFB8; /* 0xFB8 */
+    u8 unkFBA; /* 0xFBA */
+    u8 padFBB[0xFCA - 0xFBB];
     u8 unkFCA; /* 0xFCA */
     u8 padFCB[0xFD1 - 0xFCB];
     u8 unkFD1; /* 0xFD1 */

@@ -7,12 +7,14 @@
 extern ActorD D_00476DD0[];
 extern s32 D_24AFCC;
 extern u8 D_0071CD50[];
+extern f32 D_24925C;
 extern u32 D_006E6C70[];
 
 void func_0057CB50(ActorD *a, s16 motion, f32 start, f32 blend);
 s8 tick_actor_animation_tracks_candidate(ActorD *a, f32 speed);
 s32 animation_event_crosses_frame_candidate_00543460(ActorD *a, u8 layer, f32 frame, f32 speed);
 void func_00595390(s32 a, s32 b, s32 c, s32 d, f32 e);
+void func_005B0640(ActorD *a, s32 x, f32 v);
 s32 test_actor_flags_and_mode_specific_resource_action_blocking_candidate(ActorD *a, u8 what);
 void Char_SaveStart(ActorD *a);
 void func_00615DB0(ActorD *a, f32 x, f32 *pos, void *table);
@@ -23,10 +25,8 @@ void func_0057CC60(ActorD *a, s16 motion, f32 start, f32 blend);
 
 /* Starts motion `motion` with a 10 frame blend (none when going from action 5 step 5 to motion 4) unless it is already
    the actor's motion, in which case it only advances the animation tracks. */
-void func_005F0D60(ActorD *a, s32 motion) {
+void func_005F0D60(ActorD *a, s32 motion, f32 start) {
     f32 blend = 10.0f;
-    /* match: the original leaves the start argument of the call unset. */
-    f32 start;
 
     if (a->unk520 != motion) {
         if (a->act[0] == 5 && a->act[1] == 5 && motion == 4) {
@@ -47,7 +47,7 @@ void func_005E7FA0(ActorD *a) {
     if (tick_actor_animation_tracks_candidate(a, 1.0f) > 0) {
         a->act[2] = 9;
     }
-    func_00615DB0(a, 5.0f, &a->unkABC, D_0071CD50);
+    func_00615DB0(a, 5.0f, a->unkABC, D_0071CD50);
 }
 
 /* Returns the id of the first of the actor's four linked ids that names an active actor without flag 0x40 or 0x100;
@@ -58,7 +58,7 @@ u8 func_00615170(ActorD *a) {
     for (i = 0; i < 4; i++) {
         u8 id = a->unkBCE[i];
 
-        if (D_00476DD0[id].active != 0 && !(D_00476DD0[id].unkBB8 & 0x140)) {
+        if (D_00476DD0[id].active != 0 && !(D_00476DD0[id].unkBB8.word & 0x140)) {
             return id;
         }
     }
@@ -79,7 +79,7 @@ ActorD *func_0060F750(ActorD *a) {
 
     for (i = 0; i < D_24AFCC; i++) {
         e = &D_00476DD0[i];
-        if ((e->unkBB8 & 0x20000000) && a->unkCC0 == e->unkCC0) {
+        if ((e->unkBB8.word & 0x20000000) && a->unkCC0 == e->unkCC0) {
             return e;
         }
     }
@@ -173,4 +173,11 @@ f32 func_0063BCD0(ActorD *a) {
     u32 have = a->unkBC4;
 
     return 100.0f * ((f32)have / (f32)total);
+}
+
+/* Runs func_005B0640 with 5 and the constant at gp-0x7E94 once the actor's animation event crosses `frame`. */
+void func_005F6260(s32 frame, ActorD *a, f32 speed) {
+    if (animation_event_crosses_frame_candidate_00543460(a, 0, (f32)frame, speed)) {
+        func_005B0640(a, 5, D_24925C);
+    }
 }

@@ -28,7 +28,7 @@ s32 input_pressed(s32);
 s32 func_005B3900(s8, s32);
 void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
 int strcmp(const char *, const char *);
-void clear_sixty_four_slot_overlay_callback_pool_and_ui_flags(void);
+void clear_overlay_callback_pool(void);
 void func_00542DD0(void);
 void FlushCache(int);
 void *memset(void *, int, unsigned int);
@@ -109,7 +109,7 @@ void func_005B6640(void) {
     switch (*step) {
     case 0:
         (*step)++;
-        clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+        clear_overlay_callback_pool();
         func_00542DD0();
         D_0062E237[0] = 0;
         break;

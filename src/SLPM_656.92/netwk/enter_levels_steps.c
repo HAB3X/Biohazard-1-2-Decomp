@@ -4,7 +4,7 @@
 #include "mh1/types.h"
 #include "netwk_front.h"
 
-void create_modal_callback_for_caller_owned_tagged_text(u8 kind, void *arg);
+void create_modal_for_tagged_text(u8 kind, void *arg);
 void timeout_counter_reset(void);
 void timeout_counter_tick(void);
 void LobbyReq_EnterLevels(u16, u16, u16, void (*)());
@@ -17,7 +17,7 @@ void func_00540820(NetFrontWork *w) {
     switch (w->unk10) {
     case 0:
         w->unk10++;
-        create_modal_callback_for_caller_owned_tagged_text(0x14, w->unk5C8);
+        create_modal_for_tagged_text(0x14, w->unk5C8);
         w->unk16 = 0x2E;
         break;
     case 1:

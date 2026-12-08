@@ -28,7 +28,7 @@ extern s8 D_0048BF60[];
 extern u8 D_00476FB2[][0x1100];
 extern s32 D_0024B528;
 
-void wrap_and_enqueue_outgoing_network_message_candidate(int chan, u8 *msg, int mode, u8 seq);
+void enqueue_outgoing_net_message(int chan, u8 *msg, int mode, u8 seq);
 s32 func_007D3510(void);
 
 /* With on clear, sends message 4 (8 bytes) with player a's value D_00476FB2 when it is under 0x80 and a is this
@@ -56,7 +56,7 @@ void func_007D3170(int a, int row, int on) {
                 m[5] = D_0048BF7D[0];
                 m[6] = v;
                 m[7] = 0;
-                wrap_and_enqueue_outgoing_network_message_candidate(7, m, 0, 4);
+                enqueue_outgoing_net_message(7, m, 0, 4);
             }
         } else if (D_00825CF5[0] != 0) {
             /* match: i is cleared before id and p are set; any other order moves registers */

@@ -1,0 +1,427 @@
+/* GAME.BIN: script flag test, actor waiting steps and a motion window test (both games). */
+
+#include "common.h"
+#include "ver.h"
+#include "thing.h"
+#include "object.h"
+
+typedef struct {
+    u8 v;
+    u8 pad[0x5F];
+} Row60B;
+
+/* The room's start state of an actor: a nonzero byte selects the first step directly. */
+typedef struct {
+    u8 pad0[VER(0xC2B, 0xC48)];
+    u8 startStep; /* 0xC2B in File 1, 0xC48 in File 2 */
+} StartView;
+
+/* The waypoints the actor walks to (0x40 bytes each; the used flag and the position sit in two arrays). */
+typedef struct {
+    u8 used; /* 0x00 */
+    u8 pad1[0x3F];
+} WaypointUsed;
+
+typedef struct {
+    f32 pos[3]; /* 0x00 */
+    u8 pad0C[0x34];
+} WaypointPos;
+
+/* The route step and the destination of an actor that walks between waypoints. */
+typedef struct {
+    u8 pad0[VER(0xC44, 0xC60)];
+    f32 dest[3]; /* 0xC44 in File 1, 0xC60 in File 2 */
+    u8 padC50[VER(0xD6F, 0xD8B) - VER(0xC50, 0xC6C)];
+    u8 step; /* 0xD6F in File 1, 0xD8B in File 2 */
+} RouteView;
+
+extern u16 D_003065AC[];
+extern u8 D_006FB560[];
+extern Row60B D_0071A052[];
+extern s32 D_0048BEE8[];
+extern u8 D_0048BF51[];
+extern Row60B D_0071A05E[];
+extern Row60B D_0071A071[];
+extern u8 D_0023BF7C;
+extern Thing *D_0023C028;
+extern s8 D_00709290[];
+extern WaypointUsed D_00394F20[];
+extern WaypointPos D_00394F24[];
+
+typedef struct {
+    u8 pad0[VER(0xCEE, 0xD06)];
+    s16 unkCEE; /* 0xCEE in File 1, 0xD06 in File 2 */
+    s16 unkCF0; /* 0xCF0 in File 1, 0xD08 in File 2 */
+} V68E490;
+
+typedef struct {
+    u8 pad0[VER(0xBB6, 0xBCE)];
+    u8 player[4]; /* 0xBB6 in File 1, 0xBCE in File 2: the players it can pick */
+    u8 padBBA[VER(0xBD4, 0xBEC) - VER(0xBBA, 0xBD2)];
+    f32 dist; /* 0xBD4 in File 1, 0xBEC in File 2 */
+} V68E370;
+
+typedef struct {
+    f32 speed;
+    f32 col1;
+    f32 unk8;
+} SpeedRow;
+
+/* The wait mode and its countdown of an actor that waits for its target. */
+typedef struct {
+    u8 pad0[VER(0xCE8, 0xD00)];
+    s32 unkCE8; /* 0xCE8 in File 1, 0xD00 in File 2 */
+    s16 unkCEC; /* 0xCEC in File 1, 0xD04 in File 2 */
+} WaitView;
+
+extern SpeedRow D_006F4DC0[];
+extern s16 D_006FBA98[16];
+extern s32 D_0023BF8C;
+extern DrawObjFull D_00476DD0[];
+void func_0068DF20(Thing *t, s32 motion, u32 blend, s32 unused, f32 start);
+void func_0068DF90(Thing *t, s32 mode);
+void func_0068E6C0(Thing *t);
+void clear_active_byte_zero_for_both_actor_animation_track_banks(Thing *t);
+s32 Thing_PickTarget(Thing *t, s32 range);
+s32 gate_related_actor_admission_by_room_owner_authority_candidate(f32 range, Thing *t, s32 a, s32 b, s32 c);
+s32 test_actor_room_owner_authority_when_session_submode_requires_it_candidate(Thing *t);
+s32 Char_IsOutOfGame(DrawObjFull *p, s32 a);
+
+void Script_SkipFalseIf();
+void func_00340310(s32 x, s32 y, s32 z, f32 *m);
+void func_006CCC80(Thing *t);
+void *memset(void *p, s32 c, u32 n);
+void func_00679280(Thing *t, s32 motion, s8 mode, f32 frame);
+void func_00678E60(Thing *t, s32 motion, s8 mode);
+void activate_actor_animation_track_banks(Thing *t);
+s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
+void clear_actor_c2b_and_publish_position_dependent_action_record_candidate(Thing *t, s32 a);
+void save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(Thing *t, s32 act, s32 step);
+
+/* Script condition: tests one bit of flag bank 0 to 2 and skips the false branch when it is set (or clear, with
+   the third word set). */
+s32 script_op_1ac_condition_explicit_threeway_first_flag_bank_candidate(u32 *args) {
+    u32 n = args[1];
+    u32 bank = args[0];
+    s32 flag = args[2];
+    u32 *word;
+
+    if (bank >= 3) {
+        return 0;
+    }
+    D_0048BEE8[D_0048BF51[0]]++;
+    if (flag != 0) {
+        word = (u32 *)((u8 *)&D_0048AC10 + (bank << 6)) + (n >> 5);
+        if (!((1 << (n & 0x1F)) & *word)) {
+            Script_SkipFalseIf();
+            return 2;
+        }
+    } else {
+        word = (u32 *)((u8 *)&D_0048AC10 + (bank << 6)) + (n >> 5);
+        if ((1 << (n & 0x1F)) & *word) {
+            Script_SkipFalseIf();
+            return 2;
+        }
+    }
+    return 0;
+}
+
+/* Waiting step of a roster actor: shows it for a moment, then arms a countdown from the roster table and publishes its
+   position record, and finally enters state 2, step 0xA. */
+void func_006732E0(Thing *t) {
+    s16 delay;
+
+    t->unk54A = 0xD;
+    t->unkBA5 = 1;
+    t->unk32 = 0xFF;
+    t->unkC94 |= 0x201;
+    t->unkC94 |= 8;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        func_00679280(t, VER(0x24, 0x35), 0, 50.0f);
+    case 1:
+        t->visible = 0;
+        if (D_0071A05E[t->set].v != 0) {
+            t->act[2]++;
+            delay = D_0071A071[t->set].v;
+            t->unkE = delay * 0x3C / D_0023BF7C;
+            clear_actor_c2b_and_publish_position_dependent_action_record_candidate(t, 1);
+        }
+        break;
+    case 2:
+        if (--t->unkE <= 0) {
+            t->visible = 1;
+            save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(t, 2, 0xA);
+        }
+        break;
+    }
+}
+
+/* Waiting step of a roster actor that enters hidden: plays its motion, counts the roster delay down and returns to
+   state 1, step 0x21. */
+void func_00673800(Thing *t) {
+    s16 delay;
+
+    t->unk54A = 5;
+    t->unk32 = 0xFF;
+    t->unkBA5 = 1;
+    t->unkC94 |= 0x209;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        t->visible = 1;
+        func_00678E60(t, 0, 0);
+        activate_actor_animation_track_banks(t);
+        break;
+    case 1:
+        tick_actor_animation_tracks_candidate(t, 1.0f);
+        if (D_0071A05E[t->set].v != 0) {
+            t->act[2]++;
+            delay = D_0071A071[t->set].v;
+            t->unkE = delay * 0x3C / D_0023BF7C;
+        }
+        break;
+    case 2:
+        tick_actor_animation_tracks_candidate(t, 1.0f);
+        if (--t->unkE <= 0) {
+            clear_actor_c2b_and_publish_position_dependent_action_record_candidate(t, 0);
+            t->act[0] = 1;
+            t->act[1] = 0x21;
+            t->act[2] = 0;
+            t->act[3] = 0;
+        }
+        break;
+    }
+}
+
+/* Tests whether the first motion layer is inside the strike window of one of four motions (the frame range where
+   the blow lands). */
+s32 func_006C1150(Thing *t) {
+    switch ((u16)t->layers[0].frame) {
+    case 0x12C:
+        if (t->layers[0].unk0 >= 30.0f && t->layers[0].unk0 <= 44.0f) {
+            return 1;
+        }
+        break;
+    case 0xCB:
+        if (t->layers[0].unk0 >= 16.0f && t->layers[0].unk0 <= 32.0f) {
+            return 1;
+        }
+        break;
+    case 0x12D:
+        if (t->layers[0].unk0 >= 158.0f && t->layers[0].unk0 <= 168.0f) {
+            return 1;
+        }
+        break;
+    case 0x139:
+        if (t->layers[0].unk0 >= 16.0f && t->layers[0].unk0 <= 36.0f) {
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+/* Moves the actor to the next waypoint of its route (the player's position when the route has none) and wraps the
+   step counter after 16. */
+void func_006D1FC0(Thing *t) {
+    RouteView *v = (RouteView *)t;
+    s8 wp;
+
+    if (v->step == 0) {
+        *(Vec3 *)v->dest = *(Vec3 *)D_0023C028->pos;
+        t->pos[0] = v->dest[0];
+        t->pos[2] = v->dest[2];
+        return;
+    }
+    wp = D_00709290[(s8)((s8)((s8)v->step - 1) & 0xF)];
+    if (wp != -1 || D_00394F20[wp].used != 0) {
+        *(Vec3 *)v->dest = *(Vec3 *)D_00394F24[wp].pos;
+        t->pos[0] = v->dest[0];
+        t->pos[2] = v->dest[2];
+    } else {
+        *(Vec3 *)v->dest = *(Vec3 *)D_0023C028->pos;
+        t->pos[0] = v->dest[0];
+        t->pos[2] = v->dest[2];
+    }
+    v->step = v->step + 1;
+    if (v->step > 0x10) {
+        v->step = 1;
+    }
+}
+
+/* Resets the roster actor 0x6FFCA0 when the room admits it: rebuilds its matrix, clears the shape and motion fields
+   and enters the state the room's scenario selects. */
+void initialize_actor_6ffca0_room_admitted_state_and_shape_defaults_candidate(Thing *t) {
+    StartView *v = (StartView *)t;
+
+    func_00340310(t->rot[0], t->rot[1], t->rot[2], t->mtx);
+    t->visible = 0;
+    t->unkF0 = 1.0f;
+    t->unkC80 = 0;
+    t->unk520 = -1;
+    t->unkC2E = 0;
+    t->unkC9A = 0xFF;
+    t->unkC9B = 0xFF;
+    t->unk190 = 0x20FFFF;
+    t->unk194 = 0;
+    t->unk1A8 = 0;
+    t->unk1D8 = D_006FB560;
+    memset(t->unkBE8, 0, 4);
+    memset(t->unkC, 0, 8);
+    if (D_003065AC[0] != D_0071A052[t->set].v) {
+        t->act[0] = 5;
+        t->act[1] = 1;
+        t->act[2] = 0;
+        t->act[3] = 0;
+        return;
+    }
+    if (v->startStep != 0) {
+        t->act[0] = 5;
+        t->act[1] = v->startStep;
+        t->act[2] = 0;
+        t->act[3] = 0;
+        return;
+    }
+    t->act[0] = 1;
+    t->act[1] = 0;
+    t->act[2] = 0;
+    t->act[3] = 0;
+    func_006CCC80(t);
+    t->unkC36 = 1;
+}
+
+/* Waiting state of a character that stands and tracks one of its targets: plays the idle motion, then picks the
+   target and hands over when the room allows it. */
+void func_0068CA30(Thing *t) {
+    switch (t->act[2]) {
+    case 0xFF:
+        t->unkC36 = 0x3D;
+    case 0:
+        t->act[2] = 1;
+        if ((u16)t->layers[0].frame != 0x66) {
+            func_0068DF20(t, 2, 0xA, 0, 0.0f);
+            clear_active_byte_zero_for_both_actor_animation_track_banks(t);
+            break;
+        }
+        tick_actor_animation_tracks_candidate(t, D_006F4DC0[t->unkBA1].speed);
+        break;
+    case 1:
+        if (tick_actor_animation_tracks_candidate(t, D_006F4DC0[t->unkBA1].speed) > 0) {
+            t->act[2]++;
+            func_0068DF20(t, 3, 0xA, 0, 0.0f);
+        }
+        break;
+    case 2:
+        tick_actor_animation_tracks_candidate(t, D_006F4DC0[t->unkBA1].speed);
+        if ((s8)t->layers[0].unk4[9] & 0x40) {
+            func_0068DF90(t, 0);
+        }
+        if (Thing_PickTarget(t, 0xFA) != 0) {
+            if (gate_related_actor_admission_by_room_owner_authority_candidate(1100.0f, t, D_0023BF8C, 0x2AA8, 0) != 0) {
+                func_0068E6C0(t);
+                return;
+            }
+        }
+        break;
+    }
+}
+
+/* Waiting state of a character that watches its target: arms the wait, starts motion 6 and hands over once a target
+   is picked and the room allows it. */
+void func_0068CBE0(Thing *t) {
+    WaitView *v = (WaitView *)t;
+
+    if (((s16 *)t->unkBF8)[t->unkC26] < 0xFA) {
+        func_0068DF90(t, 1);
+        return;
+    }
+    switch (t->act[2]) {
+    case 0xFF:
+        t->unkC36 = 0x40;
+    case 0:
+        t->act[2] = 1;
+        v->unkCE8 = 3;
+        v->unkCEC = 0xA / D_0023BF7C;
+        if (D_006FBA98[0] != (u16)t->layers[0].frame) {
+            func_0068DF20(t, 6, 0xA, 0, 0.0f);
+        }
+        return;
+    case 1:
+        tick_actor_animation_tracks_candidate(t, D_006F4DC0[t->unkBA1].speed);
+        if (Thing_PickTarget(t, 0xFA) != 0) {
+            if (gate_related_actor_admission_by_room_owner_authority_candidate(1100.0f, t, D_0023BF8C, 0x2AA8, 0) != 0) {
+                func_0068E6C0(t);
+                return;
+            }
+        }
+        break;
+    }
+}
+
+/* Rates how far the target stands from the actor: returns the action step to take (1, 2 or 3), 0 when none or 0xFF
+   when the target is too far (or the room does not allow it). */
+u8 func_0068E490(Thing *t, f32 dist) {
+    V68E490 *v = (V68E490 *)t;
+    u16 motion;
+
+    if (!(test_actor_room_owner_authority_when_session_submode_requires_it_candidate(t) & 0xFF)) {
+        return 0xFF;
+    }
+    if (t->pos[2] < 0xF14) {
+        return 2;
+    }
+    if (!(dist <= 0x44C)) {
+        return 0xFF;
+    }
+    motion = t->layers[0].frame;
+    if ((u32)(motion - 0x66) <= 1U || motion == 0x70) {
+        if (dist <= 700.0f) {
+            return 1;
+        }
+        if (dist <= 900.0f) {
+            return 3;
+        }
+        return 0xFF;
+    }
+    if (v->unkCEE == 0 && dist <= 700.0f) {
+        return 0;
+    }
+    if (v->unkCF0 <= 0) {
+        return 2;
+    }
+    return 0;
+}
+
+/* Looks for one of the four players the actor can pick that is in the game and close enough, and enters the action
+   chosen by func_0068E490 with that player as its target. */
+s32 func_0068E370(Thing *t) {
+    V68E370 *v = (V68E370 *)t;
+    s16 i;
+    DrawObjFull *p;
+    u8 r;
+
+    if (!(test_actor_room_owner_authority_when_session_submode_requires_it_candidate(t) & 0xFF)) {
+        return 0;
+    }
+    for (i = 0; i < 4; i++) {
+        p = &D_00476DD0[v->player[i]];
+        if (p->unkBA0 == VER(0x178, 0x1C8)) {
+            continue;
+        }
+        if (Char_IsOutOfGame(p, 0) == 0) {
+            r = func_0068E490(t, v->dist);
+            if (r != 0xFF) {
+                t->act[0] = 2;
+                t->act[1] = r;
+                t->act[2] = 0xFF;
+                t->act[3] = 0;
+                t->unkC26 = i;
+                t->target = &D_00476DD0[v->player[i]];
+                return 1;
+            }
+        }
+    }
+    return 0;
+}

@@ -33,7 +33,7 @@ extern s8 D_0062E241[];
 extern u8 D_0062EBB0[];
 
 NetWidget *allocate_first_free_overlay_callback_slot(void);
-void clear_sixty_four_slot_overlay_callback_pool_and_ui_flags(void);
+void clear_overlay_callback_pool(void);
 void func_0054F080(s32, s32, s8 *);
 void spawn_menu_widgets_from_table(s32, s32, s8 *, s8);
 void enable_special_black_overlay_pass(void);
@@ -45,7 +45,7 @@ void func_005AF620(NetF2Work *w) {
 
     w->unk43D = -1;
     w->unk8FF = w->unk901;
-    clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+    clear_overlay_callback_pool();
     for (i = 0; i < 10; i++) {
         t = allocate_first_free_overlay_callback_slot();
         if (t != NULL) {
@@ -90,7 +90,7 @@ void func_005AF780(NetF2Work *w) {
 
     w->unk43D = -1;
     w->unk8FF = w->unk901;
-    clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+    clear_overlay_callback_pool();
     for (i = 0; i < 12; i++) {
         t = allocate_first_free_overlay_callback_slot();
         if (t != NULL) {
@@ -169,7 +169,7 @@ void func_005B00C0(NetF2Work *w) {
 
     w->unk43D = -1;
     w->unk8FF = w->unk901;
-    clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+    clear_overlay_callback_pool();
     for (i = 0; i < 12; i++) {
         t = allocate_first_free_overlay_callback_slot();
         if (t != NULL) {

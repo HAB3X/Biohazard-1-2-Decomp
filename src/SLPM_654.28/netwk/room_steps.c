@@ -26,7 +26,7 @@ void func_0055F0E0(u16, void (*)());
 void func_0055AB90(u16, void (*)());
 
 /* Enters the room list screen (screen 4) and asks the server for the chosen room's members, name and rules. */
-void initialize_joined_room_frontend_and_request_member_status_data(void) {
+void init_joined_room_frontend(void) {
     s32 id;
 
     D_0062E23E[0] = 0;
@@ -53,7 +53,7 @@ void initialize_joined_room_frontend_and_request_member_status_data(void) {
 }
 
 /* Moves to screen part 2 and asks for the room's lists: members, name and two more. */
-void initialize_joined_room_live_counters_and_async_captures(void) {
+void init_joined_room_live_counters(void) {
     s32 id;
 
     D_0062E23F[0] = 0;

@@ -622,7 +622,7 @@ typedef struct NetChar {
 } NetChar;
 
 /* Appends c to character set i's list of loaded characters. */
-void append_base_candidate_chain_to_slot_word4(s32 i, NetChar *c) {
+void append_base_chain_to_slot_word4(s32 i, NetChar *c) {
     NetChar **p = (NetChar **)&hchar[i].ch;
 
     while (*p != 0) {
@@ -631,14 +631,14 @@ void append_base_candidate_chain_to_slot_word4(s32 i, NetChar *c) {
     *p = c;
 }
 
-NetChar *allocate_base_candidate_from_shared_composition_pool();
+NetChar *alloc_base_from_comp_pool();
 
 /* Adds a character of one literal code to character set slot's list: its key is all ones, the set's byte at 0x17
    (the next code) is code + 1. */
-void append_literal_base_candidate_with_all_ones_key(s32 slot, s32 code, s32 kind) {
+void append_literal_base_with_all_ones_key(s32 slot, s32 code, s32 kind) {
     NetChar *c;
 
-    if ((c = allocate_base_candidate_from_shared_composition_pool()) != 0) {
+    if ((c = alloc_base_from_comp_pool()) != 0) {
         c->unk0 = code;
         c->unk2 = kind;
         c->unk3 = 0;
@@ -646,7 +646,7 @@ void append_literal_base_candidate_with_all_ones_key(s32 slot, s32 code, s32 kin
         c->unk10 = 0;
         c->next = 0;
         hchar[slot].x17 = code + 1;
-        append_base_candidate_chain_to_slot_word4(slot, c);
+        append_base_chain_to_slot_word4(slot, c);
     }
 }
 
@@ -667,7 +667,7 @@ typedef struct {
 } NetCharDef;
 
 /* Makes a list of def's count characters, one a part; returns the first. */
-NetChar *construct_base_candidate_chain_from_six_byte_class_results(s32 unused, NetCharDef *def) {
+NetChar *build_base_chain(s32 unused, NetCharDef *def) {
     s16 unk0 = def->unk0;
     u64 unk8 = def->unk8;
     s32 n = def->count;
@@ -677,7 +677,7 @@ NetChar *construct_base_candidate_chain_from_six_byte_class_results(s32 unused, 
     NetChar *prev = 0;
 
     while (n-- != 0) {
-        q = allocate_base_candidate_from_shared_composition_pool();
+        q = alloc_base_from_comp_pool();
         if (q == 0) {
             break;
         }
@@ -701,7 +701,7 @@ NetChar *construct_base_candidate_chain_from_six_byte_class_results(s32 unused, 
 
 /* x moved on for the glyph pair (a, then b): some pairs take extra space. */
 
-s32 adjust_transition_rank_for_midrange_class_pairs(u8 a, u8 b, s32 x) {
+s32 adjust_rank_midrange_class_pairs(u8 a, u8 b, s32 x) {
     if (a >= 0x14 && a < 0x19) {
         if (b >= 0x14 && b < 0x19) {
             return x + 3;

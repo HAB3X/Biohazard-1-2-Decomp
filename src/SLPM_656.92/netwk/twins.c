@@ -19,13 +19,13 @@ int func_0055F710(int);
 
 extern u8 D_0062E65B[];
 extern s8 D_0062E23F[], D_0062E240[], D_0062E241[], D_0062E242[];
-void initialize_third_level_room_frontend_and_clear_thirty_rows(void);
+void init_dir3_room_frontend(void);
 /* Request 1's answer: on success goes on, else shows the server's message on screen part 6. */
 void func_00544990(NetResult res) {
     if (D_0062E230[0] != 6 && D_0062E65B[0] == 1) {
         D_0062E65B[0] = 0;
         if (res.val == 0) {
-            initialize_third_level_room_frontend_and_clear_thirty_rows();
+            init_dir3_room_frontend();
         } else {
             D_0062E23F[0] = 6;
             D_0062E240[0] = 0;
@@ -36,7 +36,7 @@ void func_00544990(NetResult res) {
     }
 }
 
-/* latch_mode_three_event_once_and_decode_text (online_front_end_small.c) with another flag. */
+/* latch_mode3_event (online_front_end_small.c) with another flag. */
 void func_0054CF30(CNET_RES res) {
     if (D_0062E230[0] != 6 && D_0062E230[0] == 2 && f2_D_0062E24B[0] == 0) {
         f2_D_0062E24B[0] = 1;
@@ -158,7 +158,7 @@ s32 playerlist_ui_dispatch(void) {
     return 0;
 }
 
-/* enable_static_chat_member_row_visual_on_initial_or_active_state (online_results_and_rankings_small.c). */
+/* enable_chat_member_row_visual (online_results_and_rankings_small.c). */
 void func_005A4A20(u8 *o) {
     s8 k = o[4];
 
@@ -321,7 +321,7 @@ void func_005B31B0();
 void func_005B2C10();
 void room_subpage_enter_timed();
 
-/* The same code as dispatch_session_handoff_five_main_phases (online_results_and_rankings_small.c), File 2's symbols. */
+/* The same code as dispatch_handoff_phases (online_results_and_rankings_small.c), File 2's symbols. */
 void room_subpage_dispatcher(u8 *o) {
     switch (*(s8 *)(o + 0xe)) {
     case 0:
@@ -471,7 +471,7 @@ void func_005433F0(void) {
 
 extern u8 *D_005E8B98[];
 extern s16 D_005E8BA8[][2];
-void clear_sixty_four_slot_overlay_callback_pool_and_ui_flags(void);
+void clear_overlay_callback_pool(void);
 void *alloc_menu_widget_obj(u8 *);
 void spawn_room_header_widget(s32);
 void enable_special_black_overlay_pass(void);
@@ -482,7 +482,7 @@ void func_005B82D0(s32 unused, s32 kind) {
     u8 *w;
     s32 place;
 
-    clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+    clear_overlay_callback_pool();
     for (entry = D_005E8B98[kind]; *(s16 *)entry >= 0; entry += 0xC) {
         w = alloc_menu_widget_obj(entry);
         if (w == 0) {
@@ -539,7 +539,7 @@ void BsUrlSet();
 void func_0056DFE0();
 void To_BodyMain_RcvSrc(void);
 void func_005763A0(void);
-void link_browser_fixed_128_byte_free_node_pool(void);
+void link_browser_free_node_pool(void);
 void func_0056CAD0(s32);
 
 /* The same steps as route_browser_dialog_url_request_action (lb_at.c), also setting f2_D_0024B328 before the page loads. */
@@ -564,7 +564,7 @@ void func_00565ED0(void) {
     if (D_0023C0BC != 0) {
         D_0023C0BC = 3;
     }
-    link_browser_fixed_128_byte_free_node_pool();
+    link_browser_free_node_pool();
     switch (D_0023C090[0x2E]) {
     case 0:
         *(s32 *)(D_0023C08C + 0x6901C) = 3;
@@ -700,7 +700,7 @@ void lobby_state2_dispatch(u8 *w) {
     }
 }
 
-/* The same steps as initialize_thirty_room_candidates_and_start_browse (end_of_netwk_short.c), also clearing the 0x1E bytes at 0x9A4. */
+/* The same steps as initialize_thirty_rooms_and_start_browse (end_of_netwk_short.c), also clearing the 0x1E bytes at 0x9A4. */
 void func_005D1CB0(s8 *w) {
     s32 i;
 
@@ -731,7 +731,7 @@ void func_005D1CB0(s8 *w) {
 
 typedef struct { u8 unk0[0x430]; s8 step; s8 timer; } TwinMsgBox;
 extern char **D_005DCDE4[];
-void create_modal_callback_for_caller_owned_tagged_text();
+void create_modal_for_tagged_text();
 void create_predefined_modal_text_callback();
 s32 input_pressed(s32);
 void ui_draw_set_size(s32);
@@ -748,9 +748,9 @@ void func_00548EC0(u8 *w) {
         m->step++;
         m->timer = 0x10;
         if ((s8)w[0x66B0] != 0) {
-            create_modal_callback_for_caller_owned_tagged_text(0x14, w + 0x66B0);
+            create_modal_for_tagged_text(0x14, w + 0x66B0);
         } else if ((s8)w[0x4E3C] != 0) {
-            create_modal_callback_for_caller_owned_tagged_text(0x14, w + 0x4E3C);
+            create_modal_for_tagged_text(0x14, w + 0x4E3C);
         } else {
             create_predefined_modal_text_callback(-0x70);
         }
@@ -847,7 +847,7 @@ void func_005CF7E0(u8 *owner, s8 kind) {
     TwinRowDef *d;
     NetWidget *o;
 
-    clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+    clear_overlay_callback_pool();
     for (d = D_0024AB08[kind]; d->unk0 >= 0; d++) {
         o = allocate_first_free_overlay_callback_slot();
         if (o == 0) {
@@ -870,7 +870,7 @@ void func_005D0EF0(u8 *owner, s8 kind) {
     TwinRowDef *d;
     NetWidget *o;
 
-    clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+    clear_overlay_callback_pool();
     for (d = D_0024AB0C[kind]; d->unk0 >= 0; d++) {
         o = allocate_first_free_overlay_callback_slot();
         if (o == 0) {
@@ -892,7 +892,7 @@ void func_005D0EF0(u8 *owner, s8 kind) {
 void func_005B98C0(u8 *);
 s32 f2_func_005B1E90();
 
-/* The same steps as service_chat_member_selection_then_restore_parent_frontend (online_results_and_rankings_small.c), File 2's offsets. */
+/* The same steps as service_chat_member_selection (online_results_and_rankings_small.c), File 2's offsets. */
 void func_005B1B40(u8 *o) {
     s8 *w = (s8 *)o;
 
@@ -912,7 +912,7 @@ void func_005B1B40(u8 *o) {
                 w[0x8FF] = 0;
                 w[0x900] = w[0x44C];
                 w[0x901] = 0;
-                clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+                clear_overlay_callback_pool();
             } else if (w[0] == 4) {
                 w[0xE] = 0;
                 w[0xF] = 6;
@@ -1048,15 +1048,15 @@ void f2_func_005A5D90(NetResult res) {
 extern s32 D_005DE070[][2], D_005DE090[][2];
 extern s8 f2_D_0062E230[];
 s32 widget_channel_matches(u8 *);
-void clear_and_release_overlay_callback_record(u8 *);
+void release_overlay_callback_record(u8 *);
 
-/* The same steps as update_paired_modal_choice_cursor_and_scroll_texture (online_front_end_small.c); both positions come from File 2's tables. */
+/* The same steps as update_modal_choice_cursor (online_front_end_small.c); both positions come from File 2's tables. */
 void deco_widget_cb(u8 *o) {
     s8 *w = (s8 *)o;
     s8 *page = *(s8 **)(w + 0x10);
 
     if (widget_channel_matches(o) != 0) {
-        clear_and_release_overlay_callback_record(o);
+        release_overlay_callback_record(o);
         return;
     }
     switch (w[4]) {
@@ -1081,7 +1081,7 @@ void deco_widget_cb(u8 *o) {
             *(s16 *)(w + 0x40) &= 0x3F;
         }
         if (f2_D_0062E230[0] != 0) {
-            clear_and_release_overlay_callback_record(o);
+            release_overlay_callback_record(o);
         }
         break;
     }
@@ -1244,7 +1244,7 @@ extern s8 f2_D_0062E23E[];
 void func_005BB800(void);
 s32 lobby_resolve_step_wrapper(void);
 void arm_screen_state1_mode7(void);
-void invoke_active_overlay_callbacks_in_pool_order(void);
+void invoke_overlay_callbacks(void);
 
 /* The same steps as func_005400D0 (online_front_end_small.c), first setting f2_D_0062E23E. */
 void menu_state3_step(void) {
@@ -1260,20 +1260,20 @@ void menu_state3_step(void) {
     case 1:
         r = lobby_resolve_step_wrapper();
         if (r < 0) {
-            clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+            clear_overlay_callback_pool();
             arm_screen_state1_mode7();
         } else if (r != 0) {
             w[0x41A] = 0;
             w[0x41B] = 0;
             w[0x41C] = 0;
             w[0x41D] = 0;
-            clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+            clear_overlay_callback_pool();
         }
         break;
     case 2:
         break;
     }
-    invoke_active_overlay_callbacks_in_pool_order();
+    invoke_overlay_callbacks();
 }
 
 extern u8 *D_0024B4E4;
@@ -1296,7 +1296,7 @@ s32 func_0058E5D0(s32 i) {
 void SoftKeyboard_pos_set(f32, s32);
 void func_00553470();
 
-/* As initialize_fifteen_character_member_name_keyboard (online_results_and_rankings_small.c), for the string after q's first byte. */
+/* As init_member_name_keyboard (online_results_and_rankings_small.c), for the string after q's first byte. */
 s32 func_005D1640(u8 *w, u8 *step, u8 *q) {
     step[1]++;
     step[2] = 0;
@@ -1443,7 +1443,7 @@ void ui_menu_list_build_charsel(u8 *owner, s8 kind) {
     TwinRowDef *d;
     NetWidget *o;
 
-    clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+    clear_overlay_callback_pool();
     for (d = D_005EBDA0[kind]; d->unk0 >= 0; d++) {
         o = allocate_first_free_overlay_callback_slot();
         if (o == 0) {
@@ -1587,7 +1587,7 @@ void room_subpage_enter_timed(u8 *o) {
 
 extern s16 D_005EBDB0[];
 
-/* The row cursor of update_message_browser_selection_marker_and_optional_texture_scroll (online_results_and_rankings_small.c), placed from its owner's choice at 0xA. */
+/* The row cursor of update_message_browser_marker (online_results_and_rankings_small.c), placed from its owner's choice at 0xA. */
 void func_005CDC60(s8 *w) {
     u8 *owner = *(u8 **)(w + 0x10);
 
@@ -1627,7 +1627,7 @@ void f2_func_005D1190(void) {
 
 s32 func_005D16A0();
 
-/* As dispatch_saved_member_name_keyboard_initialize_and_poll (online_results_and_rankings_small.c): the two steps of this entry screen. */
+/* As dispatch_member_name_keyboard (online_results_and_rankings_small.c): the two steps of this entry screen. */
 s32 enter_step2_dispatch(u8 *w, u8 *step, u8 *q) {
     switch (step[1]) {
     case 0:
@@ -1674,11 +1674,11 @@ u8 *func_00552370(u16 i) {
 }
 
 extern s8 D_0062DE03[], D_0062DE04[], D_0062E777[];
-s32 test_text_entry_key_edge_excluding_control_keys_candidate(void);
+s32 test_text_entry_key_edge(void);
 
-/* Claims the soft keyboard (D_0062DE03) when it is free and test_text_entry_key_edge_excluding_control_keys_candidate allows it. */
+/* Claims the soft keyboard (D_0062DE03) when it is free and test_text_entry_key_edge allows it. */
 s32 softkbd_try_open(void) {
-    if (D_0062DE03[0] == 0 && D_0062E777[0] == 0 && test_text_entry_key_edge_excluding_control_keys_candidate() != 0) {
+    if (D_0062DE03[0] == 0 && D_0062E777[0] == 0 && test_text_entry_key_edge() != 0) {
         D_0062DE04[0] = 0;
         D_0062DE03[0] = 1;
         return 1;
@@ -1789,12 +1789,12 @@ void func_00543980(u8 *w, u8 x) {
     SoftKeyboard_exit();
 }
 
-void draw_tagged_text_with_default_font_and_line_spacing(f32, f32, f32, u8 *);
+void draw_tagged_text_default_font(f32, f32, f32, u8 *);
 
 /* Draws the message of the plaza chosen. */
 void f2_func_00546C60(u8 *w) {
     *(s16 *)(w + 0x22) = 0x136;
-    draw_tagged_text_with_default_font_and_line_spacing(40.0f, 350.0f, 0.0f, D_0062CAE0 + D_0062EB00.m.unk7 * 0x15C + 0x59);
+    draw_tagged_text_default_font(40.0f, 350.0f, 0.0f, D_0062CAE0 + D_0062EB00.m.unk7 * 0x15C + 0x59);
 }
 
 s8 func_005660D0(void) {
@@ -1863,7 +1863,7 @@ s32 enter_step_dispatch(u8 *w, u8 *step, u8 *q) {
     return r != 0;
 }
 
-s32 guard_selected_room_status_and_enter_invalid_room_modal(void);
+s32 guard_selected_room_status(void);
 
 extern u8 D_0067E498[], D_0067E49A[], D_0067E49C[], D_0067E49F[];
 

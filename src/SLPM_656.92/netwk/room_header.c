@@ -1,4 +1,4 @@
-/* NETWK.BIN, File 2: the room header widget (File 1's initialize_header_sprite_or_draw_text_header_label in the shared
+/* NETWK.BIN, File 2: the room header widget (File 1's draw_header_label in the shared
    online_front_end_small.c draws one text, without the player's own line). */
 #include "common.h"
 #include "mh1/types.h"
@@ -12,7 +12,7 @@ extern u8 D_0062E6D5[];
 extern u8 ClassInfo_by39[];
 extern u8 D_008B90AC[];
 extern char f2_D_005F1358[], f2_D_005F1360[], f2_D_0062CAE0[];
-void clear_and_release_overlay_callback_record(void *);
+void release_overlay_callback_record(void *);
 void ui_draw_set_size(s32);
 void ui_draw_set_color(s32);
 void func_00542BF0(s32, s32, s8, void *);
@@ -23,7 +23,7 @@ s32 sprintf(char *, const char *, ...);
 /* The header's task, by its step (unk4): takes the header id of its channel (unk3) from f2_D_005DE0B0 (0 ends it), then
    draws each frame what the id's top bits ask: 0x8000 the text D_008B90AC and a formatted line for the record
    ClassInfo_by39 names (a second line when func_005522F0 says so), 0x4000 one line from the table D_005DCFE0. */
-void initialize_header_sprite_or_draw_text_header_label(NetWidget *w) {
+void draw_header_label(NetWidget *w) {
     char buf[0x80];
     u16 id;
 
@@ -34,7 +34,7 @@ void initialize_header_sprite_or_draw_text_header_label(NetWidget *w) {
         id = f2_D_005DE0B0[w->unk3];
         w->unk22 = id;
         if (id == 0) {
-            clear_and_release_overlay_callback_record(w);
+            release_overlay_callback_record(w);
             break;
         }
         if ((u16)w->unk22 & 0x8000 || (u16)w->unk22 & 0x4000 || (u16)w->unk22 & 0x2000) {
@@ -61,7 +61,7 @@ void initialize_header_sprite_or_draw_text_header_label(NetWidget *w) {
         }
         break;
     case 2:
-        clear_and_release_overlay_callback_record(w);
+        release_overlay_callback_record(w);
         break;
     }
 }

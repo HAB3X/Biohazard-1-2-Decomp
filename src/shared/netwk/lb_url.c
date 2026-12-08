@@ -115,8 +115,8 @@ s32 percent_encode_every_nonzero_source_byte(char *d, u8 *s) {
     return n;
 }
 
-/* match: static in the same file, so convert_shift_jis_style_string_to_euc_pairs_in_place keeps its values in temporary registers across the call */
-static s32 convert_shift_jis_pair_to_euc_jp_row_cell_candidate(u32 sjis) {
+/* match: static in the same file, so sjis_string_to_euc_in_place keeps its values in temporary registers across the call */
+static s32 sjis_pair_to_euc_row_cell(u32 sjis) {
     u32 hi = (sjis >> 8) & 0xFF;
     u32 lo = sjis & 0xFF;
 
@@ -143,7 +143,7 @@ static s32 convert_shift_jis_pair_to_euc_jp_row_cell_candidate(u32 sjis) {
 #endif
 }
 
-void convert_shift_jis_style_string_to_euc_pairs_in_place(u8 *s) {
+void sjis_string_to_euc_in_place(u8 *s) {
     s32 len = strlen((char *)s);
     s32 i;
     s32 j;
@@ -161,7 +161,7 @@ void convert_shift_jis_style_string_to_euc_pairs_in_place(u8 *s) {
         } else {
             c = (c << 8) | s[i + 1];
             i++;
-            r = convert_shift_jis_pair_to_euc_jp_row_cell_candidate(c);
+            r = sjis_pair_to_euc_row_cell(c);
             s[j] = r >> 8;
             s[j + 1] = r;
             j += 2;

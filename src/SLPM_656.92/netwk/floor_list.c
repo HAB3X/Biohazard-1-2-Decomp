@@ -29,7 +29,7 @@ s32 cnLbc_CheckInFloorOrder(s32);
 s32 func_00543EE0(NetF2Work *, s32);
 void cnLBS_PlazaEntry(u16, void *);
 void func_00544990();
-void create_modal_callback_for_caller_owned_tagged_text(s32, char *);
+void create_modal_for_tagged_text(s32, char *);
 s32 input_pressed(s32);
 void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
 NetWidget *allocate_first_free_overlay_callback_slot(void);
@@ -94,7 +94,7 @@ void func_00544640(NetF2Work *w) {
         timeout_counter_tick();
         break;
     case 6:
-        create_modal_callback_for_caller_owned_tagged_text(0x14, w->message);
+        create_modal_for_tagged_text(0x14, w->message);
         w->unkF++;
         w->unk16 = 0x10;
         break;

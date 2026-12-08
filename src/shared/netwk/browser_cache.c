@@ -15,7 +15,7 @@
 #define ImgCache_Free func_0056D8E0
 #define ImgCache_Get bs_cache_request_image_core
 #define ImgCache_MakeTexture decode_browser_resource_payload_with_cache_eviction_retry
-#define PageCache_Free reset_browser_document_cache_node_and_zero_arena
+#define PageCache_Free reset_browser_cache_node
 #define PageCache_Get func_0056E340
 #define Url_FileType url_ext_to_content_type
 #define BrowserReq_Reload func_0056DE70
@@ -115,7 +115,7 @@ void BrowserReq_Free(BrowserReqNode *reqNode);
 typedef struct { u8 unk0[0x10C]; u8 unk10C; u8 unk10D; u8 unk10E[2]; s32 unk110; s32 unk114; u8 unk118[4]; s32 unk11C; s32 unk120; u8 unk124; u8 unk125; } NetBsRequest;
 void bs_request_queue_free_node(void *, void *);
 
-void reset_browser_request_slot_and_auxiliary_state(NetBsRequest *n) {
+void reset_browser_request_slot(NetBsRequest *n) {
     bs_request_queue_free_node(D_0023C08C->unk4F694, n);
     n->unk10C = 0;
     n->unk10D = 0;
@@ -526,7 +526,7 @@ void resource_release_low_high_handles(u32);
 
 void *memset(void *, int, unsigned int);
 
-void reset_browser_document_cache_node_and_zero_arena(u8 *n) {
+void reset_browser_cache_node(u8 *n) {
     NameCache_Release((BrowserNode *)D_0023C08C->unk4F370, (BrowserNode *)n);
     memset(*(void **)(n + 0x10C), 0, 0x8000);
     *(s32 *)(n + 0x110) = 0;
@@ -676,7 +676,7 @@ void BrowserHist_Undo(void);
 
 void BrowserReq_CancelAll(void);
 
-void convert_shift_jis_style_string_to_euc_pairs_in_place(u8 *);
+void sjis_string_to_euc_in_place(u8 *);
 s32 percent_encode_every_nonzero_source_byte(char *, u8 *);
 char *BsRouteCurrent(void);
 s32 url_ext_to_content_type(char *);
@@ -731,7 +731,7 @@ s32 BrowserForm_Add(char *name, char *value) {
     if (BrowserTag_TestFlag(BrowserHist_CurFlags(), BTAG_SJIS) == 0) {
         memset(converted, 0, sizeof(converted));
         strncpy(converted, name, sizeof(converted));
-        convert_shift_jis_style_string_to_euc_pairs_in_place((u8 *)converted);
+        sjis_string_to_euc_in_place((u8 *)converted);
         nameLen = strlen(converted);
         memcpy(D_0023C08C->unk4BF5C + queryLen, converted, nameLen);
         queryLen += nameLen;
@@ -739,7 +739,7 @@ s32 BrowserForm_Add(char *name, char *value) {
         queryLen++;
         memset(converted, 0, sizeof(converted));
         strncpy(converted, value, sizeof(converted));
-        convert_shift_jis_style_string_to_euc_pairs_in_place((u8 *)converted);
+        sjis_string_to_euc_in_place((u8 *)converted);
         queryLen += percent_encode_every_nonzero_source_byte((char *)&D_0023C08C->unk4BF5C[queryLen], (u8 *)converted);
     } else {
         memcpy(D_0023C08C->unk4BF5C + queryLen, name, nameLen);

@@ -122,6 +122,7 @@ func_00679280  # try.py: 92 of 92 instructions differ (60 here)
 func_00679370  # try.py: 39 of 37 instructions differ (46 here)
 func_00679430  # try.py: 11 of 14 instructions differ (12 here)
 func_00687E90  # try.py: 19 of 31 instructions differ (34 here)
+func_0068CBE0  # bytes: links, but differs
 func_0068DF20  # try.py: 29 of 30 instructions differ (25 here)
 func_0068DF90  # try.py: 64 of 85 instructions differ (87 here)
 func_006A7BE0  # try.py: 81 of 80 instructions differ (92 here)
@@ -174,6 +175,7 @@ route_actor_61c3e0_health_or_motion_completion_candidate  # try.py: 1 of 29 inst
 route_actor_command_transition_result_or_retry_related_record_candidate  # try.py: 122 of 122 instructions differ (45 here)
 run_periodic_random_effect_until_encoded_owner_flag_is_set_candidate  # try.py: 102 of 104 instructions differ (66 here)
 scenario1c_motion64a64b_kind0_audio_sequences_candidate  # try.py: 50 of 69 instructions differ (61 here)
+script_op_1ac_condition_explicit_threeway_first_flag_bank_candidate  # link: undefined reference to `D_0048BF51'
 script_op_condition_flag_bank_4b9a80  # bytes: links, but differs
 script_op_condition_predicate_equals_one  # bytes: links, but differs
 script_op_condition_predicate_nonzero  # bytes: links, but differs

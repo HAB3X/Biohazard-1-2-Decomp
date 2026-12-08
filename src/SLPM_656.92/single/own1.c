@@ -25,21 +25,21 @@ void func_00838070(void);
 Zone *func_007E37F0(f32 *pos);
 u16 func_001ADEF0(s32 a);
 void set_single_actor_action_and_clear_substates(DrawObjFull *o, u16 v);
-s32 service_single_actor_inventory_event_mask_candidate(DrawObjFull *o);
+s32 service_inventory_event_mask(DrawObjFull *o);
 void set_single_actor_goal_and_clear_nested_state_candidate(DrawObjFull *o, s32 a);
 s32 Char_FindItemSlot(DrawObjFull *o, u16 id);
-u8 get_single_inventory_priority_byte_candidate(DrawObjFull *o, u8 item);
+u8 get_single_inventory_priority_byte(DrawObjFull *o, u8 item);
 s32 find_single_carried_item_id_by_type(DrawObjFull *o, u16 id);
-s32 set_single_actor_navigation_destination_candidate(DrawObjFull *obj, f32 *pos, s32 room);
-s32 advance_single_actor_navigation_candidate(DrawObjFull *obj);
-s32 select_single_actor_position_node_query_mode_candidate(DrawObjFull *obj, f32 *pos, s32 mode);
+s32 set_single_actor_navigation_destination(DrawObjFull *obj, f32 *pos, s32 room);
+s32 advance_single_actor_navigation(DrawObjFull *obj);
+s32 select_position_node_query_mode(DrawObjFull *obj, f32 *pos, s32 mode);
 void copy_single_room_node_xyz(f32 *out, s32 room, s32 place);
-s32 evaluate_single_policy_interruption_mask_candidate(DrawObjFull *obj, u32 mask);
-void queue_single_actor_reaction_from_policy_candidate(DrawObjFull *o, s32 id);
-s32 test_single_actor_goal_interruption_mask_candidate(DrawObjFull *o, s32 mask);
-s32 test_single_actor_busy_state_candidate(DrawObjFull *o);
-s32 test_other_single_actor_busy_state_candidate(DrawObjFull *o, DrawObjFull *other);
-void publish_single_actor_control_byte_candidate(DrawObjFull *o, s32 a);
+s32 evaluate_single_policy_interruption_mask(DrawObjFull *obj, u32 mask);
+void queue_single_actor_reaction_from_policy(DrawObjFull *o, s32 id);
+s32 test_single_actor_goal_interruption_mask(DrawObjFull *o, s32 mask);
+s32 test_single_actor_busy_state(DrawObjFull *o);
+s32 test_other_single_actor_busy_state(DrawObjFull *o, DrawObjFull *other);
+void publish_single_actor_control_byte(DrawObjFull *o, s32 a);
 void func_006370E0(DrawObjFull *o, s32 a, s32 b);
 void func_006605C0(s32 a, u8 b);
 s32 func_005C5EC0(DrawObjFull *o, u8 item);
@@ -52,14 +52,14 @@ f32 flvecCalcDistance(const f32 *a, const f32 *b);
     (D_00306590.unkC ? (s32)((u16)func_001ADEF0(1) % (range) + (base)) / 2                   \
                      : (u16)func_001ADEF0(1) % (range) + (base))
 
-void combine_single_inventory_pair_and_remove_consumed_id_candidate(DrawObjFull *o, u8 item, u8 v);
+void combine_inventory_pair(DrawObjFull *o, u8 item, u8 v);
 void func_007E5A60(DrawObjFull *o);
 
 extern s32 D_008534C0[];
 s32 func_007E9AD0(u8 *, s32);
-s32 dispatch_single_actor_goal_with_immediate_reentry_candidate(u8 *);
-s32 dispatch_single_actor_action_unless_paused_candidate(u8 *);
-s32 dispatch_single_actor_off_room_action_candidate(u8 *);
+s32 dispatch_goal_with_reentry(u8 *);
+s32 dispatch_actor_action_unless_paused(u8 *);
+s32 dispatch_single_actor_off_room_action(u8 *);
 
 s32 func_007D5ED0(void);
 void func_007E99D0(u8 *arg0);
@@ -233,7 +233,7 @@ s32 func_007D5ED0(void) {
 }
 
 /* The thinking step towards the place it stands at: heads there, waits near it, and ends when
-   evaluate_single_policy_interruption_mask_candidate allows. */
+   evaluate_single_policy_interruption_mask allows. */
 s32 func_007E0BC0(DrawObjFull *o) {
     Vec3 to;
     Vec3 pos;
@@ -257,7 +257,7 @@ s32 func_007E0BC0(DrawObjFull *o) {
         } else {
             o->unkFFC[3]++;
             to = pos;
-            if (set_single_actor_navigation_destination_candidate(o, &to.x, o->unk1E2) == -1) {
+            if (set_single_actor_navigation_destination(o, &to.x, o->unk1E2) == -1) {
                 set_single_actor_goal_and_clear_nested_state_candidate(o, 0);
                 return 0;
             }
@@ -265,7 +265,7 @@ s32 func_007E0BC0(DrawObjFull *o) {
         }
         break;
     case 1:
-        o->unk105A = advance_single_actor_navigation_candidate(o);
+        o->unk105A = advance_single_actor_navigation(o);
         if (o->unk105A < 0) {
             set_single_actor_action_and_clear_substates(o, 0);
             set_single_actor_goal_and_clear_nested_state_candidate(o, 0);
@@ -291,7 +291,7 @@ s32 func_007E0BC0(DrawObjFull *o) {
     if (o->unkFFC[3] >= 2) {
         return 0;
     }
-    if (evaluate_single_policy_interruption_mask_candidate(o, 0x0EF01004) != 0) {
+    if (evaluate_single_policy_interruption_mask(o, 0x0EF01004) != 0) {
         o->unkFFC[3] = 0;
         return 1;
     }
@@ -356,7 +356,7 @@ void func_007E5A60(DrawObjFull *o) {
                 for (j = 0; j < 5; j++) {
                     r = find_single_carried_item_id_by_type(o, j + 0x101);
                     if (j < n) {
-                        combine_single_inventory_pair_and_remove_consumed_id_candidate(o, it, r);
+                        combine_inventory_pair(o, it, r);
                         break;
                     }
                 }
@@ -365,7 +365,7 @@ void func_007E5A60(DrawObjFull *o) {
     }
 }
 
-/* Of list's items 0x1A2-0x1A4, the one with the least get_single_inventory_priority_byte_candidate; -1 without. */
+/* Of list's items 0x1A2-0x1A4, the one with the least get_single_inventory_priority_byte; -1 without. */
 s8 func_007E85E0(DrawObjFull *o, u8 *list, s32 n) {
     s32 i;
     s8 best = -1;
@@ -379,7 +379,7 @@ s8 func_007E85E0(DrawObjFull *o, u8 *list, s32 n) {
         if (it != 0) {
             kind = D_003967D0[it].unk6;
             if ((u32)(kind - 0x1A2) <= 1 || kind == 0x1A4) {
-                v = get_single_inventory_priority_byte_candidate(o, it);
+                v = get_single_inventory_priority_byte(o, it);
                 if (v < low) {
                     low = v;
                     best = i;
@@ -390,7 +390,7 @@ s8 func_007E85E0(DrawObjFull *o, u8 *list, s32 n) {
     return best;
 }
 
-/* Which of list's n room items with ids 0xF to 0x12 get_single_inventory_priority_byte_candidate rates lowest for obj (-1: none). */
+/* Which of list's n room items with ids 0xF to 0x12 get_single_inventory_priority_byte rates lowest for obj (-1: none). */
 s8 func_007E8790(DrawObjFull *obj, u8 *list, s32 n) {
     s32 i;
     s8 best;
@@ -401,7 +401,7 @@ s8 func_007E8790(DrawObjFull *obj, u8 *list, s32 n) {
     low = 0xFF;
     for (i = 0; i < n; i++) {
         if (list[i] != 0 && D_003967D0[list[i]].unk6 >= 0xF && D_003967D0[list[i]].unk6 < 0x13) {
-            rate = get_single_inventory_priority_byte_candidate(obj, list[i]);
+            rate = get_single_inventory_priority_byte(obj, list[i]);
             if (rate < low) {
                 best = i;
                 low = rate;
@@ -447,7 +447,7 @@ u8 func_007E8930(DrawObjFull *o, s32 item) {
 }
 
 /* The item the partner should load: func_007E7060's (while talk state 2) or the one of its own
-   (below 0x190) with the most get_single_inventory_priority_byte_candidate. */
+   (below 0x190) with the most get_single_inventory_priority_byte. */
 u8 func_007E6EF0(DrawObjFull *o) {
     u8 r = 0;
     s32 n;
@@ -478,7 +478,7 @@ u8 func_007E6EF0(DrawObjFull *o) {
         for (j = 0; j < n; j++) {
             it = slots[j];
             if (it != 0 && D_003967D0[it].unk6 < 0x190) {
-                v = get_single_inventory_priority_byte_candidate(o, it);
+                v = get_single_inventory_priority_byte(o, it);
                 if (v >= most) {
                     most = v;
                     best = j;
@@ -493,7 +493,7 @@ u8 func_007E6EF0(DrawObjFull *o) {
 }
 
 /* match: partner.c has these return u8; this file reads the whole register and masks it itself. */
-s32 find_single_carried_compatible_partner_id_candidate(DrawObjFull *o, u8 item);
+s32 find_compatible_partner_id(DrawObjFull *o, u8 item);
 extern s32 (*D_0083A1D0[])(DrawObjFull *o, u8 *slots, s32 n);
 
 /* By the partner's character, the order to try the three item choices in. */
@@ -528,7 +528,7 @@ u8 func_007E7060(DrawObjFull *o, u8 *slots, s32 n) {
                                       (u32)(D_003967D0[slots[i]].unk6 - 0x12F) <= 3 ||
                                       D_003967D0[slots[i]].unk6 == 0x134 || D_003967D0[slots[i]].unk6 == 0x136 ||
                                       D_003967D0[slots[i]].unk6 == 0x135)) {
-                    v = get_single_inventory_priority_byte_candidate(lead, slots[i]);
+                    v = get_single_inventory_priority_byte(lead, slots[i]);
                     if (v < best) {
                         best = v;
                         at = i;
@@ -543,7 +543,7 @@ u8 func_007E7060(DrawObjFull *o, u8 *slots, s32 n) {
             for (at = -1, i = 0; i < n; i++) {
                 if (slots[i] != 0 && (D_003967D0[slots[i]].unk6 == 0x12D || D_003967D0[slots[i]].unk6 == 0x134 ||
                                       D_003967D0[slots[i]].unk6 == 0x13A)) {
-                    v = get_single_inventory_priority_byte_candidate(lead, slots[i]);
+                    v = get_single_inventory_priority_byte(lead, slots[i]);
                     if (v < best) {
                         best = v;
                         at = i;
@@ -557,7 +557,7 @@ u8 func_007E7060(DrawObjFull *o, u8 *slots, s32 n) {
         if (o->unkBA0 & 2) {
             for (at = -1, i = 0; i < n; i++) {
                 if (slots[i] != 0 && (D_003967D0[slots[i]].unk6 == 0x137 || D_003967D0[slots[i]].unk6 == 0x135)) {
-                    v = get_single_inventory_priority_byte_candidate(lead, slots[i]);
+                    v = get_single_inventory_priority_byte(lead, slots[i]);
                     if (v < best) {
                         best = v;
                         at = i;
@@ -571,8 +571,8 @@ u8 func_007E7060(DrawObjFull *o, u8 *slots, s32 n) {
     }
     m = flatten_single_actor_carried_item_ids(lead, own, 8);
     for (i = 0; i < m; i++) {
-        if (own[i] > 0 && ItemSlot_TestFlags(own[i], 1) && !(u8)find_single_carried_compatible_partner_id_candidate(lead, own[i]) &&
-            (r = find_single_carried_compatible_partner_id_candidate(o, own[i])) != 0) {
+        if (own[i] > 0 && ItemSlot_TestFlags(own[i], 1) && !(u8)find_compatible_partner_id(lead, own[i]) &&
+            (r = find_compatible_partner_id(o, own[i])) != 0) {
             return r;
         }
     }
@@ -585,7 +585,7 @@ u8 func_007E7060(DrawObjFull *o, u8 *slots, s32 n) {
     }
     for (at = -1, i = 0; i < n; i++) {
         if (slots[i] != 0 && ItemSlot_TestFlags(slots[i], 0x10)) {
-            v = get_single_inventory_priority_byte_candidate(lead, slots[i]);
+            v = get_single_inventory_priority_byte(lead, slots[i]);
             if (v < best) {
                 best = v;
                 at = i;
@@ -617,7 +617,7 @@ s32 func_007E9040(DrawObjFull *o, s32 kind, s16 sound) {
         from = 0;
         item = 0;
         for (i = 0; i < 4; i++) {
-            if (o->unkC84[i] != 0 && ItemSlot_GetInfo(o->unkC84[i])->unk15 <= 0 && get_single_inventory_priority_byte_candidate(o, o->unkC84[i]) > 0) {
+            if (o->unkC84[i] != 0 && ItemSlot_GetInfo(o->unkC84[i])->unk15 <= 0 && get_single_inventory_priority_byte(o, o->unkC84[i]) > 0) {
                 item = o->unkC84[i];
                 from = 1;
             }
@@ -625,7 +625,7 @@ s32 func_007E9040(DrawObjFull *o, s32 kind, s16 sound) {
         if (o->unkB98 == 6) {
             for (i = 0; i < 4; i++) {
                 if (o->unkC88[i + 1] != 0 && ItemSlot_GetInfo(o->unkC88[i + 1])->unk15 <= 0 &&
-                    get_single_inventory_priority_byte_candidate(o, o->unkC88[i + 1]) > 0) {
+                    get_single_inventory_priority_byte(o, o->unkC88[i + 1]) > 0) {
                     item = o->unkC88[i + 1];
                     from = 2;
                 }
@@ -826,7 +826,7 @@ void func_007E9290(DrawObjFull *o) {
     *(u8 *)D_008534C0 = 0;
     if (o->isNpc != 0) {
         func_006605C0(0, o->kind);
-        publish_single_actor_control_byte_candidate(o, 0);
+        publish_single_actor_control_byte(o, 0);
         o->unk105B = 0xFF;
         o->unk1064 = 0;
         o->unkFF1 = 0;
@@ -983,12 +983,12 @@ void func_007E99D0(u8 *arg0) {
         if (*(u16 *)((u8 *)arg0 + 0x10BA) & 0x800) {
             *(u16 *)((u8 *)arg0 + 0x546) = (u16) (*(u16 *)((u8 *)arg0 + 0x546) | 4);
         }
-        dispatch_single_actor_goal_with_immediate_reentry_candidate(arg0);
+        dispatch_goal_with_reentry(arg0);
         if (*(u8 *)((u8 *)arg0 + 0x1077) != 0) {
-            dispatch_single_actor_off_room_action_candidate(arg0);
+            dispatch_single_actor_off_room_action(arg0);
             return;
         }
-        dispatch_single_actor_action_unless_paused_candidate(arg0);
+        dispatch_actor_action_unless_paused(arg0);
     }
 }
 
@@ -1046,7 +1046,7 @@ s32 func_007EDB70(DrawObjFull *o) {
         set_single_actor_action_and_clear_substates(o, 0xB);
     }
     if (o->unkFF8 == 0) {
-        if (o->unk1096 != 0 && service_single_actor_inventory_event_mask_candidate(o) != 0) {
+        if (o->unk1096 != 0 && service_inventory_event_mask(o) != 0) {
             return 1;
         }
         switch (FIELD(o, u16, 0xCBE)) {    /* (File 2) */
@@ -1214,14 +1214,14 @@ s32 func_007EC8F0(DrawObjFull *o) {
         o->unk1000[0] = 300;
         if (dist <= near) {
             o->unkFFC[0] = 2;
-            queue_single_actor_reaction_from_policy_candidate(o, 0xD);
+            queue_single_actor_reaction_from_policy(o, 0xD);
             set_single_actor_action_and_clear_substates(o, 7);
             o->unk1008[3] = o->unkFFC[3];
         } else {
             o->unkFFC[0]++;
             pos = *(Vec3 *)lead->unk38;
             to = pos;
-            if (set_single_actor_navigation_destination_candidate(o, &to.x, lead->unk1E2) == -1) {
+            if (set_single_actor_navigation_destination(o, &to.x, lead->unk1E2) == -1) {
                 set_single_actor_goal_and_clear_nested_state_candidate(o, 0);
                 return 0;
             }
@@ -1229,7 +1229,7 @@ s32 func_007EC8F0(DrawObjFull *o) {
         }
         break;
     case 1:
-        o->unk105A = advance_single_actor_navigation_candidate(o);
+        o->unk105A = advance_single_actor_navigation(o);
         if (o->unk105A < 0) {
             set_single_actor_action_and_clear_substates(o, 0);
             set_single_actor_goal_and_clear_nested_state_candidate(o, 0);
@@ -1237,7 +1237,7 @@ s32 func_007EC8F0(DrawObjFull *o) {
         }
         if (dist <= near) {
             o->unkFFC[0]++;
-            queue_single_actor_reaction_from_policy_candidate(o, 0xD);
+            queue_single_actor_reaction_from_policy(o, 0xD);
             set_single_actor_action_and_clear_substates(o, 7);
             o->unk1008[3] = o->unkFFC[3];
         } else if (o->unk105A == 1 && o->unkFF8 == 0) {
@@ -1250,7 +1250,7 @@ s32 func_007EC8F0(DrawObjFull *o) {
         }
         break;
     }
-    if (test_single_actor_goal_interruption_mask_candidate(o, 0xFBE)) {
+    if (test_single_actor_goal_interruption_mask(o, 0xFBE)) {
         wait = 1;
     }
     if (o->unk1000[0] == 0) {
@@ -1281,7 +1281,7 @@ s32 func_007ECFC0(DrawObjFull *o) {
 
     o->unk108A = 0;
     FIELD(o, u16, 0x10B2) = WAIT_FRAMES(0x1C20, 0x1C20);
-    if (test_single_actor_goal_interruption_mask_candidate(o, 0x986)) {
+    if (test_single_actor_goal_interruption_mask(o, 0x986)) {
         wait = 1;
     }
     switch (o->unk54F) {
@@ -1292,7 +1292,7 @@ s32 func_007ECFC0(DrawObjFull *o) {
         wait = 1;
         break;
     }
-    if (test_other_single_actor_busy_state_candidate(o, lead)) {
+    if (test_other_single_actor_busy_state(o, lead)) {
         wait = 1;
     }
     if (lead->unk1E2 != o->unk1E2) {
@@ -1316,7 +1316,7 @@ s32 func_007ECFC0(DrawObjFull *o) {
     switch (o->unkFFC[0]) {
     case 0:
         o->unk1000[0] = 1;
-        queue_single_actor_reaction_from_policy_candidate(o, 0xE);
+        queue_single_actor_reaction_from_policy(o, 0xE);
     case 1:
         if (dist <= 200.0f) {
             o->unkFFC[0] = 4;
@@ -1325,13 +1325,13 @@ s32 func_007ECFC0(DrawObjFull *o) {
             o->unkFFC[0]++;
             pos = *(Vec3 *)lead->unk38;
             D_008055E0[o->kind] = pos;
-            place = (s8)select_single_actor_position_node_query_mode_candidate(lead, &pos.x, 1);
+            place = (s8)select_position_node_query_mode(lead, &pos.x, 1);
             if (place == -1) {
                 set_single_actor_goal_and_clear_nested_state_candidate(o, 0);
                 return 0;
             }
             copy_single_room_node_xyz(&pos.x, lead->unk1E2, place);
-            if (set_single_actor_navigation_destination_candidate(o, &pos.x, lead->unk1E2) == -1) {
+            if (set_single_actor_navigation_destination(o, &pos.x, lead->unk1E2) == -1) {
                 set_single_actor_goal_and_clear_nested_state_candidate(o, 0);
                 return 0;
             }
@@ -1339,21 +1339,21 @@ s32 func_007ECFC0(DrawObjFull *o) {
         }
         break;
     case 2:
-        o->unk105A = advance_single_actor_navigation_candidate(o);
+        o->unk105A = advance_single_actor_navigation(o);
         if (o->unk105A < 0) {
             set_single_actor_action_and_clear_substates(o, 0);
             set_single_actor_goal_and_clear_nested_state_candidate(o, 0);
             return 0;
         }
         if (dist <= 200.0f) {
-            if (!test_single_actor_busy_state_candidate(o)) {
+            if (!test_single_actor_busy_state(o)) {
                 o->unkFFC[0] = 4;
                 set_single_actor_action_and_clear_substates(o, 9);
             }
         } else if (o->unk105A == 1 && o->unkFF8 == 0) {
             o->unkFFC[0]++;
             pos = D_008055E0[o->kind];
-            if (set_single_actor_navigation_destination_candidate(o, &pos.x, lead->unk1E2) == -1) {
+            if (set_single_actor_navigation_destination(o, &pos.x, lead->unk1E2) == -1) {
                 set_single_actor_goal_and_clear_nested_state_candidate(o, 0);
                 return 0;
             }
@@ -1361,14 +1361,14 @@ s32 func_007ECFC0(DrawObjFull *o) {
         }
         break;
     case 3:
-        o->unk105A = advance_single_actor_navigation_candidate(o);
+        o->unk105A = advance_single_actor_navigation(o);
         if (o->unk105A < 0) {
             set_single_actor_action_and_clear_substates(o, 0);
             set_single_actor_goal_and_clear_nested_state_candidate(o, 0);
             return 0;
         }
         if (dist <= 200.0f) {
-            if (!test_single_actor_busy_state_candidate(o)) {
+            if (!test_single_actor_busy_state(o)) {
                 o->unkFFC[0] = 4;
                 set_single_actor_action_and_clear_substates(o, 9);
             }
@@ -1397,7 +1397,7 @@ s32 func_007ECFC0(DrawObjFull *o) {
     case 6:
         if (o->unk54F != 0x15 && o->unkFF8 == 0) {
             o->unk1096 = 0xF;
-            if (service_single_actor_inventory_event_mask_candidate(o)) {
+            if (service_inventory_event_mask(o)) {
                 return 1;
             }
             set_single_actor_goal_and_clear_nested_state_candidate(o, 0);

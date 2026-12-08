@@ -99,7 +99,7 @@ load_png_texture = 0x005BD980; // type:func
 // src: PAL-SERVER netwk 0x0060DEA0 GUESS (confidence: high)
 load_bmp_texture = 0x005BE310; // type:func
 // src: PAL-SERVER netwk 0x00617A00 GUESS (confidence: high)
-reset_to_frontend_mode_eleven_with_connection_dependent_subphase = 0x005C79F0; // type:func
+reset_to_frontend_mode_11 = 0x005C79F0; // type:func guess
 // src: PAL-SERVER netwk 0x00627760 GUESS (confidence: high)
 msg_task_init_state2 = 0x005CB8B0; // type:func
 // src: PAL-SERVER netwk 0x00627A80 GUESS (confidence: high)

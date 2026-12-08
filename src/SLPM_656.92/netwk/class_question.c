@@ -12,7 +12,7 @@ s32 input_pressed_R(void);
 void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
 void request_modal_close_by_id_or_all_marker(s32);
 void create_predefined_modal_text_callback(s32);
-void create_predefined_modal_and_paired_choice_cursor(s32, void *);
+void create_modal_with_choice_cursor(s32, void *);
 void begin_deferred_disc_or_pfs_resource_root_transition(s32);
 s32 service_deferred_resource_root_switch_with_twenty_call_delay_and_result_latch(void);
 void net_action_if_link_ready(s32);
@@ -28,9 +28,9 @@ s32 func_005441A0(NetF2Work *w, s32 kind) {
         w->unk43F = 0;
         w->unk11++;
         if (kind != 0) {
-            create_predefined_modal_and_paired_choice_cursor(-0x4A, &w->unk43C);
+            create_modal_with_choice_cursor(-0x4A, &w->unk43C);
         } else {
-            create_predefined_modal_and_paired_choice_cursor(-0x49, &w->unk43C);
+            create_modal_with_choice_cursor(-0x49, &w->unk43C);
         }
         break;
     case 1:

@@ -39,7 +39,7 @@ extern s8 D_0062E7B8[], D_0062E7B7[], D_0062E7B9[];
 extern u8 D_0062EBB0[];
 
 void cnLBS_Get_RecvMessage(char *, char *, char *);
-s32 find_first_fixed_width_name_in_bounded_56_byte_rows(u8 *, s32, char *);
+s32 find_first_name_row(u8 *, s32, char *);
 char *strncpy(char *, const char *, unsigned int);
 void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
 
@@ -93,7 +93,7 @@ void func_0054CAC0(NetResult res) {
 
     memset(&m, 0, sizeof(m));
     cnLBS_Get_RecvMessage(m.id, m.name, m.text);
-    if (find_first_fixed_width_name_in_bounded_56_byte_rows(D_008B5440, 0x1E, m.id) == -1) {
+    if (find_first_name_row(D_008B5440, 0x1E, m.id) == -1) {
         for (j = 6, i = 7; i > 0; i--, j--) {
             ((NetF2Work *)D_0062E230)->line[i] = ((NetF2Work *)D_0062E230)->line[j];
         }

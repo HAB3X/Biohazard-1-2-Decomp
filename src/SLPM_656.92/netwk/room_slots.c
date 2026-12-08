@@ -20,7 +20,7 @@ extern char *D_005DE358[];
 extern f32 D_002492E0;           /* match: the float literal in small data, kept as data */
 
 NetWidget *allocate_first_free_overlay_callback_slot(void);
-void clear_and_release_overlay_callback_record(void);
+void release_overlay_callback_record(void);
 void ui_task_anim_reset(NetWidget *);
 void ui_draw_set_size(s32);
 void ui_draw_set_color(s32);
@@ -66,7 +66,7 @@ void func_005D3890(NetWidget *w) {
             }
         }
     } else {
-        clear_and_release_overlay_callback_record();
+        release_overlay_callback_record();
     }
 }
 
@@ -75,7 +75,7 @@ void func_005D39F0(NetWidget *w) {
     f32 a;
 
     if (*(u8 *)w->unk10 == 0) {
-        clear_and_release_overlay_callback_record();
+        release_overlay_callback_record();
         return;
     }
     switch (w->unk4) {
@@ -158,7 +158,7 @@ void roster_ui_slot_task(NetWidget *w) {
     NetFrontWork *front = (NetFrontWork *)D_0062E230;
 
     if (D_0062E235[0] != 0) {
-        clear_and_release_overlay_callback_record();
+        release_overlay_callback_record();
         return;
     }
     switch (w->unk4) {
@@ -185,7 +185,7 @@ void roster_ui_count_draw(NetWidget *w) {
 
     if (D_0062E235[0] != 0) {
         D_0062EE35[0] = 0;
-        clear_and_release_overlay_callback_record();
+        release_overlay_callback_record();
         return;
     }
     switch (w->unk4) {

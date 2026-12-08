@@ -27,7 +27,7 @@ void *memset(void *, int, unsigned int);
 extern u8 ClassInfo_by39[], D_0062DCBC[], D_0062DCC0[], f2_D_0062CAE0[], D_0062B670[];
 void Lb_mix_init_member(void);
 void ui_sound_play_a(s32, s32);
-void clear_sixty_four_slot_overlay_callback_pool_and_ui_flags(void);
+void clear_overlay_callback_pool(void);
 void func_0034AA60();
 void net_action_if_link_ready(s32);
 void timeout_counter_reset(void);
@@ -43,7 +43,7 @@ void func_00543A40(NetFrontWork *w) {
     case 0:
         Lb_mix_init_member();
         ui_sound_play_a(0, 0xA);
-        clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+        clear_overlay_callback_pool();
         memset(w->unk8D0, 0, sizeof(w->unk8D0));
         w->unk8D0[7] = ClassInfo_by39[0] - 1;
         if ((s8)w->unk8D0[7] <= 0) {
@@ -207,7 +207,7 @@ void func_005A1410(void) {
 }
 
 NetWidget *allocate_first_free_overlay_callback_slot(void);
-void update_chat_row_marker_visibility_and_geometry(NetWidget *);
+void update_chat_row_markers(NetWidget *);
 /* Makes the chat log's line widgets: 10, 5 or 11 by side. */
 void chatlog_spawn_line_objs(s32 side) {
     NetWidget *w;
@@ -234,7 +234,7 @@ void chatlog_spawn_line_objs(s32 side) {
         w->unk1 = 0;
         w->unk2 = side;
         w->unk3 = i;
-        w->unkC = update_chat_row_marker_visibility_and_geometry;
+        w->unkC = update_chat_row_markers;
     }
 }
 
@@ -274,7 +274,7 @@ void *memset(void *, int, unsigned int);
 void *memcpy(void *, const void *, unsigned int);
 extern u8 D_006AE410[];
 extern u8 tmp_friend_data[];
-s32 count_contiguous_nonempty_names_in_bounded_56_byte_rows(u8 *, s32);
+s32 count_nonempty_names(u8 *, s32);
 #include "netwk_widget.h"
 extern s32 D_003065F4[];
 extern s16 f2_D_005E88B0[];  /* 5 a kind */
@@ -333,7 +333,7 @@ void func_005CB8F0(void) {
 
     memset(f2_D_006AE420, 0, sizeof(f2_D_006AE420));
     memset(D_006AE410, 0, 0xC);
-    n = count_contiguous_nonempty_names_in_bounded_56_byte_rows(tmp_friend_data, 0x32);
+    n = count_nonempty_names(tmp_friend_data, 0x32);
     for (i = 0; i < n; i++) {
         f2_D_006AE420[i].on = 1;
         memcpy(&f2_D_006AE420[i], tmp_friend_data + i * 0x30, 8);
@@ -364,8 +364,8 @@ void func_005CBB90(void) {
 }
 
 extern u8 tmp_friend_data[];
-s32 count_contiguous_nonempty_names_in_bounded_56_byte_rows(u8 *, s32);
-void clear_sixty_four_slot_overlay_callback_pool_and_ui_flags(void);
+s32 count_nonempty_names(u8 *, s32);
+void clear_overlay_callback_pool(void);
 void func_005CC920(u8 *step, s32);
 void spawn_menu_widgets_from_table(s32, s32, u8 *, s8);
 void func_005CBC50(void);
@@ -373,8 +373,8 @@ void func_005CBC50(void);
 s32 member_list_send_init(u8 *w, u8 *step) {
     step[0]++;
     step[1] = 0;
-    *(s16 *)(step + 8) = count_contiguous_nonempty_names_in_bounded_56_byte_rows(tmp_friend_data, 0x32);
-    clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+    *(s16 *)(step + 8) = count_nonempty_names(tmp_friend_data, 0x32);
+    clear_overlay_callback_pool();
     func_005CC920(step, 0);
     spawn_menu_widgets_from_table(0x23, 0, step, *(s16 *)(step + 8));
     func_005CBC50();
@@ -530,7 +530,7 @@ void func_005D0B60(u8 *w, u8 *step) {
 }
 
 void func_005D0D90(NetResult res);
-void reset_to_frontend_mode_eleven_with_connection_dependent_subphase(NetFrontWork *);
+void reset_to_frontend_mode_11(NetFrontWork *);
 void timeout_counter_reset(void);
 void LobbyReq_EnterLevels(u16, u16, s32, void *);
 /* Enters the lobby of the three levels at w + 0x1048 and 0x104A (request 0x1F), or leaves when there is none. */
@@ -540,7 +540,7 @@ void func_005D0CF0(NetFrontWork *w) {
     b[0x1044] = 0;
     *(s8 *)(b + 0x9A1) = -1;
     if (*(u16 *)(b + 0x1048) == 0) {
-        reset_to_frontend_mode_eleven_with_connection_dependent_subphase(w);
+        reset_to_frontend_mode_11(w);
         return;
     }
     timeout_counter_reset();
@@ -565,7 +565,7 @@ void func_00555FB0(u8 *, s32, void *);
 void func_005D2E90(NetResult res);
 void cnLBS_RoomEntry(u16, u8 *, void *);
 void func_005D2F00(NetResult res);
-s32 guard_selected_room_status_and_enter_invalid_room_modal(void);
+s32 guard_selected_room_status(void);
 void func_005D2BA0(void);
 void func_0055B020(void *);
 void func_005D2F90(NetResult res);
@@ -610,7 +610,7 @@ void func_005D1F00(NetFrontWork *w) {
         w->unk974 = 0x708;
         break;
     case 4:
-        if (guard_selected_room_status_and_enter_invalid_room_modal() != 0) {
+        if (guard_selected_room_status() != 0) {
             w->unk10++;
         } else {
             w->unk974--;

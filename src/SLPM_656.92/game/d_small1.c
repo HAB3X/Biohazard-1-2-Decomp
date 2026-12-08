@@ -2,6 +2,7 @@
 #include "common.h"
 #include "ver.h"
 #include "actord.h"
+#include "gamecond.h"
 #include "gamedecl.h"
 #include "options.h"
 
@@ -22,14 +23,6 @@ void flvecNormalize(f32 *v);
 s32 func_0063E590(f32 *p);
 void func_00631CE0(void);
 f32 func_00341860(f32 x);
-
-/* A script condition: tests an id value against the record's value, negated when `invert` is set. */
-typedef struct CondRecord {
-    u8 pad0;
-    u8 invert; /* 0x01 */
-    u8 pad2[2];
-    s32 value; /* 0x04 */
-} CondRecord;
 
 /* An object with a position at 0x30, and a list of them reached from an actor's link at 0x34. */
 typedef struct Located {

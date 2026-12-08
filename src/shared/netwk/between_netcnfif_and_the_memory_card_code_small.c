@@ -4,7 +4,7 @@
 #include "netwk_front.h"
 #include "netwk_ver.h"
 
-void reset_to_frontend_mode_eleven_with_connection_dependent_subphase();
+void reset_to_frontend_mode_11();
 
 #include "netwk_widget.h"
 extern s8 D_0062E66D[];
@@ -42,9 +42,9 @@ void sceNetcnfifCheck(void) {
     sce_sync(1);
 }
 
-void enable_black_overlay_and_open_member_notice_text();
-void forward_notice_phase_four_to_frontend_reset();
-void forward_notice_phase_five_to_frontend_reset();
+void open_member_notice_text();
+void forward_notice_phase4_reset();
+void forward_notice_phase5_reset();
 void modeB_state0_enter();
 void modeB_state2_timeout_tick();
 void modeB_state3_exit_tick();
@@ -77,8 +77,8 @@ void func_005CF510(u8 *w) {
 extern s8 D_0023C234[4];
 extern s32 D_008B910C[];
 extern s8 D_008B90A5[];
-void clear_eight_lobby_avatar_slots_and_restore_slot_ids(void);
-void clear_sixty_four_slot_overlay_callback_pool_and_ui_flags(void);
+void clear_lobby_avatar_slots(void);
+void clear_overlay_callback_pool(void);
 void func_005BE060(u8 *);
 void func_00821B50(s32);
 void set_top_menu_state_4(void);
@@ -159,7 +159,7 @@ s32 get_record_table_base(s32);
 extern s8 D_0023C0B4;
 extern u8 D_008B9110[];
 s32 resolve_session_profile_blob_workspace(void);
-s8 classify_member_field_against_three_profile_thresholds_candidate(void *, s32, s8, s8);
+s8 classify_member_field(void *, s32, s8, s8);
 int cnLBS_Read_MatchInfomation();
 int cnLBS_Get_MatchInfomation();
 void *memcpy(void *, const void *, unsigned int);
@@ -209,7 +209,7 @@ static inline void TakeMatchInfo(NetFrontWork *w) {
     D_0086BDF0[0] = tail[14];
     D_0086BDF1[0] = tail[15];
     w->unk49A = w->unk499;
-    w->unk49A = classify_member_field_against_three_profile_thresholds_candidate(((NetListedView *)w)->match, get_record_table_base(0), w->unk960, w->unk6);
+    w->unk49A = classify_member_field(((NetListedView *)w)->match, get_record_table_base(0), w->unk960, w->unk6);
 #endif
 }
 
@@ -252,8 +252,8 @@ void func_005CF690(NetFrontWork *w) {
 extern s8 D_0023C234[4];
 extern s32 D_008B910C[];
 extern s8 D_008B90A5[];
-void clear_eight_lobby_avatar_slots_and_restore_slot_ids(void);
-void clear_sixty_four_slot_overlay_callback_pool_and_ui_flags(void);
+void clear_lobby_avatar_slots(void);
+void clear_overlay_callback_pool(void);
 void func_005BE060(u8 *);
 void func_00821B50(s32);
 void set_top_menu_state_4(void);
@@ -291,7 +291,7 @@ void func_005CFA90(NetFrontWork *w) {
     case 2:
         if (--w->unk16 < 0) {
             w->unkF++;
-            clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+            clear_overlay_callback_pool();
         }
         break;
     case 3:
@@ -335,7 +335,7 @@ void func_005CFBF0(NetFrontWork *w) {
     case 2:
         TakeMatchInfo(w);
 #ifndef VERSION_F2
-        w->unk49A = classify_member_field_against_three_profile_thresholds_candidate(((NetListedView *)w)->match, resolve_session_profile_blob_workspace(), w->unk960, w->unk6);
+        w->unk49A = classify_member_field(((NetListedView *)w)->match, resolve_session_profile_blob_workspace(), w->unk960, w->unk6);
 #endif
         break;
     }
@@ -345,8 +345,8 @@ void func_005CFBF0(NetFrontWork *w) {
 extern s8 D_0023C234[4];
 extern s32 D_008B910C[];
 extern s8 D_008B90A5[];
-void clear_eight_lobby_avatar_slots_and_restore_slot_ids(void);
-void clear_sixty_four_slot_overlay_callback_pool_and_ui_flags(void);
+void clear_lobby_avatar_slots(void);
+void clear_overlay_callback_pool(void);
 void func_005BE060(u8 *);
 void func_00821B50(s32);
 void set_top_menu_state_4(void);
@@ -376,9 +376,9 @@ void func_005CFD90(NetFrontWork *w) {
     case 2:
         if (--w->unk16 < 0) {
             w->unkF++;
-            clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+            clear_overlay_callback_pool();
 #ifndef VERSION_F2
-            clear_eight_lobby_avatar_slots_and_restore_slot_ids();
+            clear_lobby_avatar_slots();
 #endif
         }
         break;
@@ -415,7 +415,7 @@ void modeB_scene_state_dispatch(u8 *o) {
         modeB_state0_enter(o);
         break;
     case 1:
-        enable_black_overlay_and_open_member_notice_text(o);
+        open_member_notice_text(o);
         break;
     case 2:
         modeB_state2_timeout_tick(o);
@@ -424,19 +424,19 @@ void modeB_scene_state_dispatch(u8 *o) {
         modeB_state3_exit_tick(o);
         break;
     case 4:
-        forward_notice_phase_four_to_frontend_reset(o);
+        forward_notice_phase4_reset(o);
         break;
     case 5:
-        forward_notice_phase_five_to_frontend_reset(o);
+        forward_notice_phase5_reset(o);
         break;
     }
 }
 
-void clear_sixty_four_slot_overlay_callback_pool_and_ui_flags(void);
+void clear_overlay_callback_pool(void);
 
 void enable_special_black_overlay_pass(void);
 void create_predefined_modal_text_callback();
-void create_modal_callback_for_caller_owned_tagged_text();
+void create_modal_for_tagged_text();
 void ui_sound_play_a(s32, s32);
 
 void release_audio_channel_zero_adapter(void);
@@ -448,15 +448,15 @@ void modeB_state0_enter(u8 *w) {
     ui_sound_play_b(0, 1);
 }
 
-void enable_black_overlay_and_open_member_notice_text(NetFrontWork *w) {
+void open_member_notice_text(NetFrontWork *w) {
     w->unkE++;
     w->unk16 = 0;
-    clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+    clear_overlay_callback_pool();
     enable_special_black_overlay_pass();
     if (w->unk11 == 0) {
         create_predefined_modal_text_callback(0x4A);
     } else {
-        create_modal_callback_for_caller_owned_tagged_text(0x14, (u8 *)w + BY_GAME(0x5C8, 0x5E4));
+        create_modal_for_tagged_text(0x14, (u8 *)w + BY_GAME(0x5C8, 0x5E4));
     }
     w->unk16 = 0xA;
     ui_sound_play_a(0, 0xA);
@@ -483,16 +483,16 @@ void modeB_state2_timeout_tick(NetFrontWork *w) {
 void modeB_state3_exit_tick(u8 *w) {
     if (--*(s16 *)(w + 0x16) == 0) {
         (*(s8 *)(w + 0xE))++;
-        clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+        clear_overlay_callback_pool();
     }
 }
 
-void forward_notice_phase_four_to_frontend_reset(void) {
-    reset_to_frontend_mode_eleven_with_connection_dependent_subphase();
+void forward_notice_phase4_reset(void) {
+    reset_to_frontend_mode_11();
 }
 
-void forward_notice_phase_five_to_frontend_reset(void) {
-    reset_to_frontend_mode_eleven_with_connection_dependent_subphase();
+void forward_notice_phase5_reset(void) {
+    reset_to_frontend_mode_11();
 }
 
 typedef struct { s16 unk0; u8 pad2[0xA]; } ObWidgetDef;
@@ -508,7 +508,7 @@ void mode8_object_init(u8 *w, u8 arg) {
     func_00542840(w);
 }
 
-void reset_to_frontend_mode_eleven_with_connection_dependent_subphase(NetFrontWork *w) {
+void reset_to_frontend_mode_11(NetFrontWork *w) {
     SoftKeyboard_exit();
     w->unk0 = 0xB;
     w->unk1 = 0;
@@ -693,7 +693,7 @@ void room_phase01_intro_tick(s8 *w) {
         break;
     case 1:
         if (--*(s16 *)(w + 0x16) < 0) {
-            clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+            clear_overlay_callback_pool();
             w[0xF]++;
             *(s16 *)(w + 0x16) = 2;
             func_0034AAE0();

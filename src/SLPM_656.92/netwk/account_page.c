@@ -10,7 +10,7 @@ extern char D_0068BA70[];
 extern char **D_005DCE80[], **D_005DCE84[], **D_005DCD7C[];
 extern char f2_D_005F9290[], f2_D_005F9298[];
 extern u8 D_0023C0C0;
-void draw_tagged_text_with_default_font_and_line_spacing(f32, f32, f32, u8 *);
+void draw_tagged_text_default_font(f32, f32, f32, u8 *);
 int sprintf(char *, const char *, ...);
 void ui_draw_set_color(s16);
 void ui_draw_set_size(s32);
@@ -29,8 +29,8 @@ void func_005BDAC0(void) {
 
     sel = (s8 *)D_0062EB00;
     n = sel[7];
-    draw_tagged_text_with_default_font_and_line_spacing(120.0f, 312.0f, 0.0f, (u8 *)D_008B5BB0 + n * 0x101 + 0x100D);
-    draw_tagged_text_with_default_font_and_line_spacing(120.0f, 334.0f, 0.0f, (u8 *)D_008B5BB0 + n * 0x101 + 0x1A17);
+    draw_tagged_text_default_font(120.0f, 312.0f, 0.0f, (u8 *)D_008B5BB0 + n * 0x101 + 0x100D);
+    draw_tagged_text_default_font(120.0f, 334.0f, 0.0f, (u8 *)D_008B5BB0 + n * 0x101 + 0x1A17);
     ui_draw_set_color(0);
     ui_draw_set_size(0x14);
     name = (char *)D_0068BA70 + n * 0x104 + 0xD;

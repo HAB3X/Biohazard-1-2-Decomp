@@ -29,7 +29,7 @@ void clr_move_work(void) {
 u32 strlen(const char *s);
 
 /* The same code as func_006AB960, other symbols. */
-void decode_xor_ff_obfuscated_terminated_string(s8 *src, s8 *dst) {
+void decode_xor_ff_string(s8 *src, s8 *dst) {
     s32 n = strlen((char *)src);
     s32 i;
 
@@ -48,7 +48,7 @@ extern s8 D_0068C850[];
 /* The label of record `id` of the 0x7F records of 0x58 bytes in the file at D_00306648 (the offset of the first is
    at 8 of the file): its text, stored as inverted bytes, is decoded into D_0068C850. 0 if the file is not loaded or
    no record has the id. */
-s8 *lookup_obfuscated_88_byte_record_label_by_byte_id(u16 id) {
+s8 *lookup_obfuscated_record_label(u16 id) {
     s32 i;
     u8 *p;
 
@@ -65,6 +65,6 @@ s8 *lookup_obfuscated_88_byte_record_label_by_byte_id(u16 id) {
             return 0;
         }
     }
-    decode_xor_ff_obfuscated_terminated_string((s8 *)(p + 8), D_0068C850);
+    decode_xor_ff_string((s8 *)(p + 8), D_0068C850);
     return D_0068C850;
 }

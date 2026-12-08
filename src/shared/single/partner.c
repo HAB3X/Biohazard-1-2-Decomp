@@ -17,7 +17,7 @@ typedef struct {
 } F3;
 
 extern s32 D_0023C264;
-extern Zone *D_0084E0A0[];      /* the zones by the partner (collect_actor_current_or_forward_region_candidates_candidate) */
+extern Zone *D_0084E0A0[];      /* the zones by the partner (collect_actor_current_or_forward_regions) */
 f32 flvecCalcDistance(const f32 *a, const f32 *b);
 #ifdef VERSION_F2   /* the partner status that rules out other rooms' links */
 #define PARTNER_NO_LINKS 0x20
@@ -26,25 +26,25 @@ f32 flvecCalcDistance(const f32 *a, const f32 *b);
 #endif
 
 #ifdef VERSION_F2   /* File 2: how 1 adds flag 2 */
-s8 find_group_zero_node_with_segment_filter_candidate(f32 *pos, s32 id, s32 how);
-s8 find_nearest_group_zero_room_node_candidate(f32 *pos, s32 id, s32 how);
+s8 find_group_zero_node_with_segment_filter(f32 *pos, s32 id, s32 how);
+s8 find_nearest_group_zero_room_node(f32 *pos, s32 id, s32 how);
 #else
-s8 find_group_zero_node_with_segment_filter_candidate(f32 *pos, s32 id);
-s8 find_nearest_group_zero_room_node_candidate(f32 *pos, s32 id);
+s8 find_group_zero_node_with_segment_filter(f32 *pos, s32 id);
+s8 find_nearest_group_zero_room_node(f32 *pos, s32 id);
 #endif
-s8 dispatch_single_room_route_policy_candidate(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa, f32 *pb,
+s8 dispatch_single_room_route_policy(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa, f32 *pb,
                  f32 *e, s16 *link, s32 mode);
 
 /* SINGLE.BIN: the computer-controlled partners' AI state. */
 
-s32 admit_single_cross_room_link_condition_candidate(DrawObjFull *obj, SglLink *l);
+s32 admit_single_cross_room_link_condition(DrawObjFull *obj, SglLink *l);
 
 #pragma optimization_level 4
 
-/* The links out of room id's variant that obj can take and a way reaches (dispatch_single_room_route_policy_candidate, from place
+/* The links out of room id's variant that obj can take and a way reaches (dispatch_single_room_route_policy, from place
    to the link's place, or back with reverse): lists them nearest first with each way's next two places and
    their positions (not with noPaths); how many. */
-s32 collect_and_sort_admitted_cross_room_links_candidate(DrawObjFull *obj, s32 id, s32 variant, s32 place, u16 *idx, s8 *na, s8 *nb, F3 *pa,
+s32 collect_sorted_room_links(DrawObjFull *obj, s32 id, s32 variant, s32 place, u16 *idx, s8 *na, s8 *nb, F3 *pa,
                   F3 *pb, u8 *used, s32 reverse, s32 noPaths) {
     f32 cost[16];
     F3 p;
@@ -63,11 +63,11 @@ s32 collect_and_sort_admitted_cross_room_links_candidate(DrawObjFull *obj, s32 i
     n = 0;
     l = D_0084E2A0.links;
     for (i = 0; i < D_0084E2A0.size; i++, l++) {
-        if (used[i] == 0 && l->room == id && l->variant == variant && admit_single_cross_room_link_condition_candidate(obj, l) != 0) {
+        if (used[i] == 0 && l->room == id && l->variant == variant && admit_single_cross_room_link_condition(obj, l) != 0) {
             if (reverse == 0) {
-                r = dispatch_single_room_route_policy_candidate(obj, id, place, l->place, &a, &b, (f32 *)&p, (f32 *)&q, &d, &link, 1);
+                r = dispatch_single_room_route_policy(obj, id, place, l->place, &a, &b, (f32 *)&p, (f32 *)&q, &d, &link, 1);
             } else {
-                r = dispatch_single_room_route_policy_candidate(obj, id, l->place, place, &a, &b, (f32 *)&p, (f32 *)&q, &d, &link, 1);
+                r = dispatch_single_room_route_policy(obj, id, l->place, place, &a, &b, (f32 *)&p, (f32 *)&q, &d, &link, 1);
             }
             if (r != -1) {
                 idx[n] = i;
@@ -129,7 +129,7 @@ void register_unique_room_entity_kind_and_id_in_first_free_slot(u8 type, s16 id)
 void enqueue_four_byte_entity_payload_for_matching_registry_owner(s32 type, s32 id, u8 *b, s32 player);
 void memcpy(void *dst, const void *src, s32 n);
 void *memset(void *p, s32 c, u32 n);
-void publish_single_actor_control_byte_candidate(DrawObjFull *obj, s8 v);
+void publish_single_actor_control_byte(DrawObjFull *obj, s8 v);
 void set_single_actor_goal_and_clear_nested_state_candidate(DrawObjFull *obj, u16 v);
 void set_single_actor_action_and_clear_substates(DrawObjFull *obj, u16 v);
 void select_single_actor_weight_profile_candidate(DrawObjFull *obj, s32 mode);
@@ -182,8 +182,8 @@ typedef struct {
 } CtrlStick;
 
 void func_00822520(DrawObjFull *obj);
-void reevaluate_single_actor_goal_from_priority_weights_candidate(DrawObjFull *obj);
-void synthesize_single_actor_off_room_state_code_candidate(DrawObjFull *obj);
+void reevaluate_goal_from_weights(DrawObjFull *obj);
+void synthesize_off_room_state_code(DrawObjFull *obj);
 extern s32 (*D_00839240[])(DrawObjFull *obj);  /* the thinking steps (by unkFF4): 1 to go on */
 extern void (*D_008394D0[])(DrawObjFull *obj); /* the moving steps while unk105B (by unkFF8) */
 extern void (*D_00839460[])(DrawObjFull *obj); /* the moving steps (by unkFF8) */
@@ -191,11 +191,11 @@ extern u8 D_0048C01D[];
 
 s32 get_single_room_node_count(s32 id);
 s8 select_single_character_seven_item_for_other_actor_candidate(DrawObjFull *obj, DrawObjFull *player, u8 *item);
-s32 single_actor_dynamic_state_busy_candidate(DrawObjFull *obj);
+s32 single_actor_dynamic_state_busy(DrawObjFull *obj);
 
 /* The partner picks what to think about (set_single_actor_goal_and_clear_nested_state_candidate's step) when it may: the urgent cases
    first, then its strongest wish (unk10C8). */
-void reevaluate_single_actor_goal_from_priority_weights_candidate(DrawObjFull *obj) {
+void reevaluate_goal_from_weights(DrawObjFull *obj) {
     DrawObjFull *me = &D_00476DD0[0];
     DrawObjFull *other;
     s32 i;
@@ -298,7 +298,7 @@ void reevaluate_single_actor_goal_from_priority_weights_candidate(DrawObjFull *o
         set_single_actor_goal_and_clear_nested_state_candidate(obj, 2);
         break;
     case 3:
-        if (single_actor_dynamic_state_busy_candidate(obj) == 0) {
+        if (single_actor_dynamic_state_busy(obj) == 0) {
             set_single_actor_goal_and_clear_nested_state_candidate(obj, 5);
         } else {
             set_single_actor_goal_and_clear_nested_state_candidate(obj, 2);
@@ -310,16 +310,16 @@ void reevaluate_single_actor_goal_from_priority_weights_candidate(DrawObjFull *o
     }
 }
 
-s8 choose_weighted_admitted_room_node_candidate(DrawObjFull *obj, s32 not, s32 room, s32 check);
-void clear_single_actor_link_visits_and_all_room_occupancy(s32 n);
-s32 set_single_actor_navigation_destination_candidate(DrawObjFull *obj, f32 *pos, s32 room);
+s8 choose_weighted_admitted_room_node(DrawObjFull *obj, s32 not, s32 room, s32 check);
+void clear_link_visits_and_occupancy(s32 n);
+s32 set_single_actor_navigation_destination(DrawObjFull *obj, f32 *pos, s32 room);
 void copy_single_room_node_xyz(f32 *out, s32 id, s32 place);
-s32 advance_single_actor_navigation_candidate(DrawObjFull *obj);
+s32 advance_single_actor_navigation(DrawObjFull *obj);
 SglLink *find_single_cross_room_link_by_triplet(s32 room, s32 variant, s32 place);
 u16 func_001ADEF0(s32 n);
 
 /* A random wait: 1-hi (at least lo) half-seconds, in frames. */
-s32 make_single_actor_random_counter_multiple_of_thirty_candidate(s32 lo, s32 hi) {
+s32 roll_random_counter_times_30(s32 lo, s32 hi) {
     s32 n = func_001ADEF0(1) & 0xFFFF;
 
     if (n != 0) {
@@ -331,8 +331,8 @@ s32 make_single_actor_random_counter_multiple_of_thirty_candidate(s32 lo, s32 hi
     }
     return n * 30;
 }
-s32 test_single_actor_busy_state_candidate(DrawObjFull *obj);
-void select_nearby_unclaimed_room_record_candidate(DrawObjFull *obj);
+s32 test_single_actor_busy_state(DrawObjFull *obj);
+void select_nearby_unclaimed_room_record(DrawObjFull *obj);
 extern u16 D_003065AC[];        /* the room we're in */
 s32 test_resource_contact_actor_selector_and_expected_boolean_candidate(Zone *z, DrawObjFull *obj);
 s32 Item_CanTake(u8 who, u8 item);
@@ -346,10 +346,10 @@ s32 ItemSlot_TestFlags(u8 item, s32 flag);
 /* Whether the partner can take item: 1 it has room (Char_GetItemRoom, two for 0x20000 items),
    3 character 6 in her extra slots, 4 it combines (3) with one it has (in *at), 2 by using up an
    item of its own; 0 not. */
-s32 classify_single_item_capacity_or_combination_candidate(DrawObjFull *obj, u8 item, u8 *at);
+s32 classify_item_capacity_or_combine(DrawObjFull *obj, u8 item, u8 *at);
 #ifdef NON_MATCHING   /* one instruction short; register allocation differs */
 static inline s32 S32Val(s32 v) { return v; }
-s32 classify_single_item_capacity_or_combination_candidate(DrawObjFull *obj, u8 item, u8 *at) {
+s32 classify_item_capacity_or_combine(DrawObjFull *obj, u8 item, u8 *at) {
     s32 need = ItemSlot_TestFlags(item, 0x20000) != 0 ? 2 : 1;
     s32 room = Char_GetItemRoom(obj);
     s32 extra;
@@ -388,7 +388,7 @@ s32 classify_single_item_capacity_or_combination_candidate(DrawObjFull *obj, u8 
 }
 #endif
 
-extern u8 D_00839D20[][5];      /* per character: the order plan_single_inventory_keep_or_replace_candidate gives items up in */
+extern u8 D_00839D20[][5];      /* per character: the order plan_single_inventory_keep_or_replace gives items up in */
 extern s32 (*D_0083A1D0[])(DrawObjFull *obj, u8 *drop, s32 n);
 #ifdef VERSION_F2
 s32 flatten_single_actor_carried_item_ids(DrawObjFull *obj, u8 *slots, s32 max);
@@ -398,10 +398,10 @@ s32 func_007E4960(DrawObjFull *obj, u8 item, u8 *x, u8 *y);
 #else
 s32 flatten_single_actor_carried_item_ids(DrawObjFull *obj, u8 *slots);
 #endif
-s32 classify_single_item_combine_or_consume_candidate(DrawObjFull *obj, u8 item, u8 *at);
-u8 get_single_inventory_priority_byte_candidate(DrawObjFull *obj, u8 slot);
+s32 classify_single_item_combine_or_consume(DrawObjFull *obj, u8 item, u8 *at);
+u8 get_single_inventory_priority_byte(DrawObjFull *obj, u8 slot);
 
-/* @bug: r is read by the rules loop even when classify_single_item_combine_or_consume_candidate (File 2: func_007E4960) never set it. */
+/* @bug: r is read by the rules loop even when classify_single_item_combine_or_consume (File 2: func_007E4960) never set it. */
 /* match: only -O4 keeps this function's local array addresses as the original does. */
 #pragma push
 #pragma optimization_level 4
@@ -410,7 +410,7 @@ u8 get_single_inventory_priority_byte_candidate(DrawObjFull *obj, u8 slot);
    (ItemSlot_GetInfo's byte 0x15) go into keep first; the rest fill the room left in the order its
    character's rules (D_00839D20, rule 0 the weakest weapon) pick. 1 nothing to give up, 2 give up
    *at, 0 leave item. */
-s32 plan_single_inventory_keep_or_replace_candidate(DrawObjFull *obj, u8 item, u8 *at) {
+s32 plan_single_inventory_keep_or_replace(DrawObjFull *obj, u8 item, u8 *at) {
     s32 ndrop = 0;
 #ifdef VERSION_F2
     s32 done = 0;
@@ -506,7 +506,7 @@ s32 plan_single_inventory_keep_or_replace_candidate(DrawObjFull *obj, u8 item, u
         if (ItemSlot_GetInfo(item)[0x15] > 0) {
             need += ItemSlot_TestFlags(keep[nkeep++] = item, 0x20000) ? 2 : 1;
         } else {
-            r = (s8)classify_single_item_combine_or_consume_candidate(obj, item, &x);
+            r = (s8)classify_single_item_combine_or_consume(obj, item, &x);
             if (r != 0) {
                 if (r == 2 && x != 0) {
                     for (i = 0; i < ndrop; i++) {
@@ -536,7 +536,7 @@ s32 plan_single_inventory_keep_or_replace_candidate(DrawObjFull *obj, u8 item, u
         k = -1;
         for (j = 0; j < nkeep; j++) {
             if (keep[j] != 0) {
-                v = get_single_inventory_priority_byte_candidate(obj, keep[j]);
+                v = get_single_inventory_priority_byte(obj, keep[j]);
                 if (v >= best) {
                     best = v;
                     k = j;
@@ -579,7 +579,7 @@ s32 plan_single_inventory_keep_or_replace_candidate(DrawObjFull *obj, u8 item, u
             k = -1;
             for (i = 0; i < n; i++) {
                 if (drop[i] != 0) {
-                    v = get_single_inventory_priority_byte_candidate(obj, drop[i]);
+                    v = get_single_inventory_priority_byte(obj, drop[i]);
                     if (v < worst) {
                         worst = v;
                         k = i;
@@ -637,7 +637,7 @@ s32 plan_single_inventory_keep_or_replace_candidate(DrawObjFull *obj, u8 item, u
 }
 #pragma pop
 /* An item the partner can take among the zones (kind 0x80 item spots) in our room: found gets
-   its zone, the result classify_single_item_capacity_or_combination_candidate's (2: and then plan_single_inventory_keep_or_replace_candidate's). */
+   its zone, the result classify_item_capacity_or_combine's (2: and then plan_single_inventory_keep_or_replace's). */
 typedef struct {
     f32 chance;         /* (per character) the percent chance of ... */
     u8 unk4[0x34 - 4];
@@ -650,7 +650,7 @@ extern PartnerOdds D_0083952C[];
    none. */
 extern s8 D_007F1EB9[];
 
-s32 select_single_reference_state_five_task_candidate(DrawObjFull *obj) {
+s32 select_single_reference_state_five_task(DrawObjFull *obj) {
     f32 chance;
     s32 held;
 
@@ -671,7 +671,7 @@ s32 select_single_reference_state_five_task_candidate(DrawObjFull *obj) {
     return 0;
 }
 #else
-s32 select_single_reference_state_five_task_candidate(DrawObjFull *obj) {
+s32 select_single_reference_state_five_task(DrawObjFull *obj) {
     if (D_00476DD0[0].act[0] != 5) {
         return 0;
     }
@@ -739,8 +739,8 @@ s32 single_actor_ready_for_policy_action_candidate(DrawObjFull *obj, s32 busy) {
 
 #pragma optimization_level 4
 
-/* collect_and_sort_admitted_cross_room_links_candidate with the listed indices kept as bytes. */
-s32 collect_sorted_single_cross_room_links_as_bytes_candidate(DrawObjFull *obj, s32 id, s32 variant, s32 place, u8 *idx, s8 *na, s8 *nb, F3 *pa,
+/* collect_sorted_room_links with the listed indices kept as bytes. */
+s32 collect_sorted_room_link_bytes(DrawObjFull *obj, s32 id, s32 variant, s32 place, u8 *idx, s8 *na, s8 *nb, F3 *pa,
                   F3 *pb, u8 *used, s32 reverse, s32 noPaths) {
     f32 cost[16];
     F3 p;
@@ -759,11 +759,11 @@ s32 collect_sorted_single_cross_room_links_as_bytes_candidate(DrawObjFull *obj, 
     n = 0;
     l = D_0084E2A0.links;
     for (i = 0; i < D_0084E2A0.size; i++, l++) {
-        if (used[i] == 0 && l->room == id && l->variant == variant && admit_single_cross_room_link_condition_candidate(obj, l) != 0) {
+        if (used[i] == 0 && l->room == id && l->variant == variant && admit_single_cross_room_link_condition(obj, l) != 0) {
             if (reverse == 0) {
-                r = dispatch_single_room_route_policy_candidate(obj, id, place, l->place, &a, &b, (f32 *)&p, (f32 *)&q, &d, &link, 1);
+                r = dispatch_single_room_route_policy(obj, id, place, l->place, &a, &b, (f32 *)&p, (f32 *)&q, &d, &link, 1);
             } else {
-                r = dispatch_single_room_route_policy_candidate(obj, id, l->place, place, &a, &b, (f32 *)&p, (f32 *)&q, &d, &link, 1);
+                r = dispatch_single_room_route_policy(obj, id, l->place, place, &a, &b, (f32 *)&p, (f32 *)&q, &d, &link, 1);
             }
             if (r != -1) {
                 idx[n] = i;
@@ -812,9 +812,9 @@ s32 collect_sorted_single_cross_room_links_as_bytes_candidate(DrawObjFull *obj, 
 
 #pragma optimization_level reset
 
-s32 evaluate_single_policy_interruption_mask_candidate(DrawObjFull *obj, u32 mask);
-s32 test_single_actor_goal_interruption_mask_candidate(DrawObjFull *obj, s32 mask);
-u8 get_single_item_priority_without_actor_or_ff(u8 item);
+s32 evaluate_single_policy_interruption_mask(DrawObjFull *obj, u32 mask);
+s32 test_single_actor_goal_interruption_mask(DrawObjFull *obj, s32 mask);
+u8 get_item_priority_no_actor(u8 item);
 extern u8 D_0071A075[];         /* (GAME.BIN) per character, 0x60 bytes of flags */
 
 #ifdef VERSION_F2   /* File 2 tests status 0x400 where File 1 tests 0x200 */
@@ -825,7 +825,7 @@ extern u8 D_0071A075[];         /* (GAME.BIN) per character, 0x60 bytes of flags
 
 /* Whether any of the conditions mask asks about holds, so the partner's step should stop; 1 too
    when it watches no character. Mask 0x200000 counts the step's frames down. */
-s32 evaluate_single_policy_interruption_mask_candidate(DrawObjFull *obj, u32 mask) {
+s32 evaluate_single_policy_interruption_mask(DrawObjFull *obj, u32 mask) {
     /* match: item (mask 0x4000) read into an s32, then masked again, as the original does. */
     s32 r = 0;
     DrawObjFull *p = obj->unk1068;
@@ -881,7 +881,7 @@ s32 evaluate_single_policy_interruption_mask_candidate(DrawObjFull *obj, u32 mas
             r = 1;
         }
     }
-    if ((mask & 0x2000) && obj->unk104C[5] != get_single_item_priority_without_actor_or_ff(obj->unkC7C)) {
+    if ((mask & 0x2000) && obj->unk104C[5] != get_item_priority_no_actor(obj->unkC7C)) {
         r = 1;
     }
     if ((mask & 0x4000) && (item = obj->unkC7C) != 0 && D_003967D0[(u8)item].unk24 == 0) {
@@ -902,7 +902,7 @@ s32 evaluate_single_policy_interruption_mask_candidate(DrawObjFull *obj, u32 mas
     if ((mask & 0x80000) && obj->unk103B != 4 && (D_0071A075[p->unkB98 * 0x60] & 2)) {
         r = 1;
     }
-    if ((mask & 0x100000) && test_single_actor_goal_interruption_mask_candidate(obj, 1)) {
+    if ((mask & 0x100000) && test_single_actor_goal_interruption_mask(obj, 1)) {
         r = 1;
     }
     if (mask & 0x200000) {
@@ -912,10 +912,10 @@ s32 evaluate_single_policy_interruption_mask_candidate(DrawObjFull *obj, u32 mas
             r = 1;
         }
     }
-    if ((mask & 0x400000) && test_single_actor_goal_interruption_mask_candidate(obj, 0x20)) {
+    if ((mask & 0x400000) && test_single_actor_goal_interruption_mask(obj, 0x20)) {
         r = 1;
     }
-    if ((mask & 0x800000) && test_single_actor_goal_interruption_mask_candidate(obj, 0x40)) {
+    if ((mask & 0x800000) && test_single_actor_goal_interruption_mask(obj, 0x40)) {
         r = 1;
     }
     if ((mask & 0x1000000) && D_00476DD0[0].act[0] != 5) {
@@ -945,11 +945,11 @@ s32 evaluate_single_policy_interruption_mask_candidate(DrawObjFull *obj, u32 mas
 }
 
 s32 single_policy_optional_gate_always_false(DrawObjFull *obj, s32 k);
-s32 dispatch_single_policy_condition_by_id_candidate(DrawObjFull *obj, s32 k);
+s32 dispatch_single_policy_condition_by_id(DrawObjFull *obj, s32 k);
 
 /* Thinking step 0xD (0x12C frames, 0x258 on normal) */
-s32 run_single_nested_condition_thirteen_mask_0feee004_candidate(DrawObjFull *obj);
-s32 run_single_nested_condition_thirteen_mask_0feee004_candidate(DrawObjFull *obj) {
+s32 run_nested_cond13_0feee004(DrawObjFull *obj);
+s32 run_nested_cond13_0feee004(DrawObjFull *obj) {
     switch (obj->unkFFC[2]) {
     case 0:
         obj->unkFFC[2]++;
@@ -958,16 +958,16 @@ s32 run_single_nested_condition_thirteen_mask_0feee004_candidate(DrawObjFull *ob
         obj->unk1040 = D_00306590.unkC ? 0x12C : 0x258;
         obj->unk1044 = 0;
     case 1:
-        if (dispatch_single_policy_condition_by_id_candidate(obj, 0xD)) {
+        if (dispatch_single_policy_condition_by_id(obj, 0xD)) {
             return 1;
         }
-        if (single_actor_ready_for_policy_action_candidate(obj, 0) && evaluate_single_policy_interruption_mask_candidate(obj, 0xFEEE004)) {
+        if (single_actor_ready_for_policy_action_candidate(obj, 0) && evaluate_single_policy_interruption_mask(obj, 0xFEEE004)) {
             obj->unkFFC[2]++;
             obj->unkFFC[3] = 100;
         }
         break;
     case 2:
-        if (dispatch_single_policy_condition_by_id_candidate(obj, 0xD)) {
+        if (dispatch_single_policy_condition_by_id(obj, 0xD)) {
             return 1;
         }
         break;
@@ -978,8 +978,8 @@ s32 run_single_nested_condition_thirteen_mask_0feee004_candidate(DrawObjFull *ob
 }
 
 /* Thinking step 0x16 */
-s32 run_single_nested_condition_twenty_two_mask_0efbd004_candidate(DrawObjFull *obj);
-s32 run_single_nested_condition_twenty_two_mask_0efbd004_candidate(DrawObjFull *obj) {
+s32 run_nested_cond22_0efbd004(DrawObjFull *obj);
+s32 run_nested_cond22_0efbd004(DrawObjFull *obj) {
     switch (obj->unkFFC[2]) {
     case 0:
         obj->unkFFC[2]++;
@@ -988,10 +988,10 @@ s32 run_single_nested_condition_twenty_two_mask_0efbd004_candidate(DrawObjFull *
         obj->unk1040 = D_00306590.unkC ? 0x1C2 : 0x384;
         obj->unk1044 = 0;
     case 1:
-        if (dispatch_single_policy_condition_by_id_candidate(obj, 0x16)) {
+        if (dispatch_single_policy_condition_by_id(obj, 0x16)) {
             return 1;
         }
-        if (single_actor_ready_for_policy_action_candidate(obj, 0) && !single_policy_optional_gate_always_false(obj, 2) && evaluate_single_policy_interruption_mask_candidate(obj, 0xEFBD004)) {
+        if (single_actor_ready_for_policy_action_candidate(obj, 0) && !single_policy_optional_gate_always_false(obj, 2) && evaluate_single_policy_interruption_mask(obj, 0xEFBD004)) {
             return 1;
         }
         break;
@@ -1001,10 +1001,10 @@ s32 run_single_nested_condition_twenty_two_mask_0efbd004_candidate(DrawObjFull *
     return 0;
 }
 
-s32 dispatch_single_alternate_task_with_status_flag_candidate(DrawObjFull *obj, s32 k);
+s32 dispatch_alt_task_with_status(DrawObjFull *obj, s32 k);
 
 /* Thinking step 2 (as step 1) */
-s32 run_single_nested_alternate_task_two_with_random_flag_candidate(DrawObjFull *obj) {
+s32 run_nested_alt_task2_random(DrawObjFull *obj) {
     switch (obj->unkFFC[2]) {
     case 0:
         obj->unkFFC[2]++;
@@ -1014,10 +1014,10 @@ s32 run_single_nested_alternate_task_two_with_random_flag_candidate(DrawObjFull 
         obj->unk1044 = 0;
         obj->unk1048 |= (func_001ADEF0(1) & 0xFFFF) % 100 < 70 ? 0x10 : 0;
     case 1:
-        if (dispatch_single_alternate_task_with_status_flag_candidate(obj, 2)) {
+        if (dispatch_alt_task_with_status(obj, 2)) {
             return 1;
         }
-        if (single_actor_ready_for_policy_action_candidate(obj, 0) && evaluate_single_policy_interruption_mask_candidate(obj, 0xEF01004)) {
+        if (single_actor_ready_for_policy_action_candidate(obj, 0) && evaluate_single_policy_interruption_mask(obj, 0xEF01004)) {
             return 1;
         }
         break;
@@ -1028,7 +1028,7 @@ s32 run_single_nested_alternate_task_two_with_random_flag_candidate(DrawObjFull 
 }
 
 /* Thinking step 1 */
-s32 run_single_nested_alternate_task_one_with_random_flag_candidate(DrawObjFull *obj) {
+s32 run_nested_alt_task1_random(DrawObjFull *obj) {
     switch (obj->unkFFC[2]) {
     case 0:
         obj->unkFFC[2]++;
@@ -1038,10 +1038,10 @@ s32 run_single_nested_alternate_task_one_with_random_flag_candidate(DrawObjFull 
         obj->unk1044 = 0;
         obj->unk1048 |= (func_001ADEF0(1) & 0xFFFF) % 100 < 70 ? 0x10 : 0;
     case 1:
-        if (dispatch_single_alternate_task_with_status_flag_candidate(obj, 1)) {
+        if (dispatch_alt_task_with_status(obj, 1)) {
             return 1;
         }
-        if (single_actor_ready_for_policy_action_candidate(obj, 0) && evaluate_single_policy_interruption_mask_candidate(obj, 0xEF01004)) {
+        if (single_actor_ready_for_policy_action_candidate(obj, 0) && evaluate_single_policy_interruption_mask(obj, 0xEF01004)) {
             return 1;
         }
         break;
@@ -1062,7 +1062,7 @@ extern PartnerPlan D_00839500[];
 extern u8 D_0071A075[];         /* (GAME.BIN) per character, 0x60 bytes: flags (2: ...) */
 
 /* Picks the partner's next step by its character's odds, when the character it watches allows it. */
-s32 select_single_target_flag_sensitive_policy_task_candidate(DrawObjFull *obj) {
+s32 select_flag_policy_task(DrawObjFull *obj) {
     PartnerPlan *p = &D_00839500[obj->unk103E];
     f32 r;
 
@@ -1099,12 +1099,12 @@ extern PartnerStep jtbl_00839C70[];
 extern PartnerStep jtbl_00839CA0[];
 
 /* Runs step k of the table at 0x839C10 */
-s32 dispatch_single_policy_condition_by_id_candidate(DrawObjFull *obj, s32 k) {
+s32 dispatch_single_policy_condition_by_id(DrawObjFull *obj, s32 k) {
     return jtbl_00839C10[k](obj, k);
 }
 
 /* Runs step k of the table at 0x839C70; with flag 0x10, sets status bit 0x2000000 first */
-s32 dispatch_single_alternate_task_with_status_flag_candidate(DrawObjFull *obj, s32 k) {
+s32 dispatch_alt_task_with_status(DrawObjFull *obj, s32 k) {
     if (obj->unk1048 & 0x10) {
 #ifdef VERSION_F2
         obj->unkBA0 |= 0x8000;
@@ -1130,11 +1130,11 @@ s32 dispatch_single_control_primitive_by_id(DrawObjFull *obj, s32 k) {
 
 extern u8 D_0048AEB0[];
 
-/* Looks for the way on (advance_single_actor_navigation_candidate into unk105A): 3 when there is none; 4 when, waiting (unkFF6 3-5),
+/* Looks for the way on (advance_single_actor_navigation into unk105A): 3 when there is none; 4 when, waiting (unkFF6 3-5),
    the place it heads for is a room link; when the way is direct (1) and unkFF8 is 0, starts moving (unk1096
-   15 frames; flag 8 when service_single_actor_inventory_event_mask_candidate sets off) and 1; else 0. */
-s32 poll_single_navigation_with_completion_status_candidate(DrawObjFull *obj, s32 quick) {
-    obj->unk105A = advance_single_actor_navigation_candidate(obj);
+   15 frames; flag 8 when service_inventory_event_mask sets off) and 1; else 0. */
+s32 poll_navigation_status(DrawObjFull *obj, s32 quick) {
+    obj->unk105A = advance_single_actor_navigation(obj);
     if (obj->unk105A < 0) {
         return 3;
     }
@@ -1151,7 +1151,7 @@ s32 poll_single_navigation_with_completion_status_candidate(DrawObjFull *obj, s3
     if (obj->unk105A == 1) {
         if (obj->unkFF8 == 0) {
             obj->unk1096 = 15;
-            if (service_single_actor_inventory_event_mask_candidate(obj)) {
+            if (service_inventory_event_mask(obj)) {
                 obj->unk1048 |= 8;
             }
             return 1;
@@ -1160,13 +1160,13 @@ s32 poll_single_navigation_with_completion_status_candidate(DrawObjFull *obj, s3
     return 0;
 }
 
-s32 single_target_within_descriptor_reach_candidate(DrawObjFull *obj);
+s32 single_target_within_descriptor_reach(DrawObjFull *obj);
 
-/* Thinking step 1 (needs single_target_within_descriptor_reach_candidate first, else step 2 for 200 frames) */
-s32 run_single_nested_condition_one_mask_0ef01004_candidate(DrawObjFull *obj) {
+/* Thinking step 1 (needs single_target_within_descriptor_reach first, else step 2 for 200 frames) */
+s32 run_nested_cond1_0ef01004(DrawObjFull *obj) {
     switch (obj->unkFFC[2]) {
     case 0:
-        if (!single_target_within_descriptor_reach_candidate(obj)) {
+        if (!single_target_within_descriptor_reach(obj)) {
             obj->unk103B = 2;
             obj->unkFFC[1] = 200;
             break;
@@ -1177,10 +1177,10 @@ s32 run_single_nested_condition_one_mask_0ef01004_candidate(DrawObjFull *obj) {
         obj->unk1040 = D_00306590.unkC ? 0x12C : 0x258;
         obj->unk1044 = 0;
     case 1:
-        if (dispatch_single_policy_condition_by_id_candidate(obj, 1)) {
+        if (dispatch_single_policy_condition_by_id(obj, 1)) {
             return 1;
         }
-        if (single_actor_ready_for_policy_action_candidate(obj, 0) && !single_policy_optional_gate_always_false(obj, 2) && evaluate_single_policy_interruption_mask_candidate(obj, 0xEF01004)) {
+        if (single_actor_ready_for_policy_action_candidate(obj, 0) && !single_policy_optional_gate_always_false(obj, 2) && evaluate_single_policy_interruption_mask(obj, 0xEF01004)) {
             return 1;
         }
         break;
@@ -1190,11 +1190,11 @@ s32 run_single_nested_condition_one_mask_0ef01004_candidate(DrawObjFull *obj) {
     return 0;
 }
 
-/* Thinking step 2 (needs single_target_within_descriptor_reach_candidate first, else step 2 for 200 frames) */
-s32 run_single_nested_condition_two_mask_0ef3d004_candidate(DrawObjFull *obj) {
+/* Thinking step 2 (needs single_target_within_descriptor_reach first, else step 2 for 200 frames) */
+s32 run_nested_cond2_0ef3d004(DrawObjFull *obj) {
     switch (obj->unkFFC[2]) {
     case 0:
-        if (!single_target_within_descriptor_reach_candidate(obj)) {
+        if (!single_target_within_descriptor_reach(obj)) {
             obj->unk103B = 2;
             obj->unkFFC[1] = 200;
             break;
@@ -1205,10 +1205,10 @@ s32 run_single_nested_condition_two_mask_0ef3d004_candidate(DrawObjFull *obj) {
         obj->unk1040 = D_00306590.unkC ? 0x384 : 0x708;
         obj->unk1044 = 0;
     case 1:
-        if (dispatch_single_policy_condition_by_id_candidate(obj, 2)) {
+        if (dispatch_single_policy_condition_by_id(obj, 2)) {
             return 1;
         }
-        if (single_actor_ready_for_policy_action_candidate(obj, 0) && !single_policy_optional_gate_always_false(obj, 2) && evaluate_single_policy_interruption_mask_candidate(obj, 0xEF3D004)) {
+        if (single_actor_ready_for_policy_action_candidate(obj, 0) && !single_policy_optional_gate_always_false(obj, 2) && evaluate_single_policy_interruption_mask(obj, 0xEF3D004)) {
             return 1;
         }
         break;
@@ -1218,11 +1218,11 @@ s32 run_single_nested_condition_two_mask_0ef3d004_candidate(DrawObjFull *obj) {
     return 0;
 }
 
-/* Thinking step 0x6: needs single_target_within_descriptor_reach_candidate (else step 2 for 200 frames); then on to its second stage */
-s32 run_single_nested_condition_six_mask_0efbd004_candidate(DrawObjFull *obj) {
+/* Thinking step 0x6: needs single_target_within_descriptor_reach (else step 2 for 200 frames); then on to its second stage */
+s32 run_nested_cond6_0efbd004(DrawObjFull *obj) {
     switch (obj->unkFFC[2]) {
     case 0:
-        if (!single_target_within_descriptor_reach_candidate(obj)) {
+        if (!single_target_within_descriptor_reach(obj)) {
             obj->unk103B = 2;
             obj->unkFFC[1] = 200;
             break;
@@ -1233,16 +1233,16 @@ s32 run_single_nested_condition_six_mask_0efbd004_candidate(DrawObjFull *obj) {
         obj->unk1040 = D_00306590.unkC ? 0x384 : 0x708;
         obj->unk1044 = 0;
     case 1:
-        if (dispatch_single_policy_condition_by_id_candidate(obj, 0x6)) {
+        if (dispatch_single_policy_condition_by_id(obj, 0x6)) {
             return 1;
         }
-        if (single_actor_ready_for_policy_action_candidate(obj, 0) && evaluate_single_policy_interruption_mask_candidate(obj, 0xEFBD004)) {
+        if (single_actor_ready_for_policy_action_candidate(obj, 0) && evaluate_single_policy_interruption_mask(obj, 0xEFBD004)) {
             obj->unkFFC[2]++;
             obj->unkFFC[3] = 100;
         }
         break;
     case 2:
-        if (dispatch_single_policy_condition_by_id_candidate(obj, 0x6)) {
+        if (dispatch_single_policy_condition_by_id(obj, 0x6)) {
             return 1;
         }
         break;
@@ -1252,11 +1252,11 @@ s32 run_single_nested_condition_six_mask_0efbd004_candidate(DrawObjFull *obj) {
     return 0;
 }
 
-/* Thinking step 0x6: needs single_target_within_descriptor_reach_candidate (else step 2 for 200 frames); then on to its second stage */
-s32 run_single_nested_condition_six_mask_0ef3d004_candidate(DrawObjFull *obj) {
+/* Thinking step 0x6: needs single_target_within_descriptor_reach (else step 2 for 200 frames); then on to its second stage */
+s32 run_nested_cond6_0ef3d004(DrawObjFull *obj) {
     switch (obj->unkFFC[2]) {
     case 0:
-        if (!single_target_within_descriptor_reach_candidate(obj)) {
+        if (!single_target_within_descriptor_reach(obj)) {
             obj->unk103B = 2;
             obj->unkFFC[1] = 200;
             break;
@@ -1267,16 +1267,16 @@ s32 run_single_nested_condition_six_mask_0ef3d004_candidate(DrawObjFull *obj) {
         obj->unk1040 = D_00306590.unkC ? 0x384 : 0x708;
         obj->unk1044 = 0;
     case 1:
-        if (dispatch_single_policy_condition_by_id_candidate(obj, 0x6)) {
+        if (dispatch_single_policy_condition_by_id(obj, 0x6)) {
             return 1;
         }
-        if (single_actor_ready_for_policy_action_candidate(obj, 0) && evaluate_single_policy_interruption_mask_candidate(obj, 0xEF3D004)) {
+        if (single_actor_ready_for_policy_action_candidate(obj, 0) && evaluate_single_policy_interruption_mask(obj, 0xEF3D004)) {
             obj->unkFFC[2]++;
             obj->unkFFC[3] = 100;
         }
         break;
     case 2:
-        if (dispatch_single_policy_condition_by_id_candidate(obj, 0x6)) {
+        if (dispatch_single_policy_condition_by_id(obj, 0x6)) {
             return 1;
         }
         break;
@@ -1286,11 +1286,11 @@ s32 run_single_nested_condition_six_mask_0ef3d004_candidate(DrawObjFull *obj) {
     return 0;
 }
 
-/* Thinking step 0x6: needs single_target_within_descriptor_reach_candidate (else step 2 for 200 frames); then on to its second stage */
-s32 run_single_nested_condition_six_mask_0efff004_candidate(DrawObjFull *obj) {
+/* Thinking step 0x6: needs single_target_within_descriptor_reach (else step 2 for 200 frames); then on to its second stage */
+s32 run_nested_cond6_0efff004(DrawObjFull *obj) {
     switch (obj->unkFFC[2]) {
     case 0:
-        if (!single_target_within_descriptor_reach_candidate(obj)) {
+        if (!single_target_within_descriptor_reach(obj)) {
             obj->unk103B = 2;
             obj->unkFFC[1] = 200;
             break;
@@ -1301,16 +1301,16 @@ s32 run_single_nested_condition_six_mask_0efff004_candidate(DrawObjFull *obj) {
         obj->unk1040 = D_00306590.unkC ? 0x384 : 0x708;
         obj->unk1044 = 0;
     case 1:
-        if (dispatch_single_policy_condition_by_id_candidate(obj, 0x6)) {
+        if (dispatch_single_policy_condition_by_id(obj, 0x6)) {
             return 1;
         }
-        if (single_actor_ready_for_policy_action_candidate(obj, 0) && evaluate_single_policy_interruption_mask_candidate(obj, 0xEFFF004)) {
+        if (single_actor_ready_for_policy_action_candidate(obj, 0) && evaluate_single_policy_interruption_mask(obj, 0xEFFF004)) {
             obj->unkFFC[2]++;
             obj->unkFFC[3] = 100;
         }
         break;
     case 2:
-        if (dispatch_single_policy_condition_by_id_candidate(obj, 0x6)) {
+        if (dispatch_single_policy_condition_by_id(obj, 0x6)) {
             return 1;
         }
         break;
@@ -1321,7 +1321,7 @@ s32 run_single_nested_condition_six_mask_0efff004_candidate(DrawObjFull *obj) {
 }
 
 /* Thinking step 0xa */
-s32 run_single_nested_condition_ten_mask_0ef31004_candidate(DrawObjFull *obj) {
+s32 run_nested_cond10_0ef31004(DrawObjFull *obj) {
     switch (obj->unkFFC[2]) {
     case 0:
         obj->unkFFC[2]++;
@@ -1330,10 +1330,10 @@ s32 run_single_nested_condition_ten_mask_0ef31004_candidate(DrawObjFull *obj) {
         obj->unk1040 = D_00306590.unkC ? 0x384 : 0x708;
         obj->unk1044 = 0;
     case 1:
-        if (dispatch_single_policy_condition_by_id_candidate(obj, 0xa)) {
+        if (dispatch_single_policy_condition_by_id(obj, 0xa)) {
             return 1;
         }
-        if (single_actor_ready_for_policy_action_candidate(obj, 0) && !single_policy_optional_gate_always_false(obj, 2) && evaluate_single_policy_interruption_mask_candidate(obj, 0xEF31004)) {
+        if (single_actor_ready_for_policy_action_candidate(obj, 0) && !single_policy_optional_gate_always_false(obj, 2) && evaluate_single_policy_interruption_mask(obj, 0xEF31004)) {
             return 1;
         }
         break;
@@ -1344,7 +1344,7 @@ s32 run_single_nested_condition_ten_mask_0ef31004_candidate(DrawObjFull *obj) {
 }
 
 /* Thinking step 0xa: set up, then once set up (stage 1) looks for its chance */
-s32 run_single_nested_condition_ten_mask_0ef31004_variant_candidate(DrawObjFull *obj) {
+s32 run_nested_cond10_0ef31004_alt(DrawObjFull *obj) {
     switch (obj->unkFFC[2]) {
     case 0:
         obj->unkFFC[2]++;
@@ -1354,7 +1354,7 @@ s32 run_single_nested_condition_ten_mask_0ef31004_variant_candidate(DrawObjFull 
         obj->unk1044 = 0;
         break;
     case 1:
-        if (dispatch_single_policy_condition_by_id_candidate(obj, 0xa)) {
+        if (dispatch_single_policy_condition_by_id(obj, 0xa)) {
             return 1;
         }
         break;
@@ -1366,7 +1366,7 @@ s32 run_single_nested_condition_ten_mask_0ef31004_variant_candidate(DrawObjFull 
             if (single_policy_optional_gate_always_false(obj, 2)) {
                 return 0;
             }
-            if (evaluate_single_policy_interruption_mask_candidate(obj, 0xEF31004)) {
+            if (evaluate_single_policy_interruption_mask(obj, 0xEF31004)) {
                 return 1;
             }
         }
@@ -1375,7 +1375,7 @@ s32 run_single_nested_condition_ten_mask_0ef31004_variant_candidate(DrawObjFull 
 }
 
 /* Thinking step 0x15: set up, then once set up (stage 1) looks for its chance */
-s32 run_single_nested_condition_twenty_one_mask_0ef0d004_candidate(DrawObjFull *obj) {
+s32 run_nested_cond21_0ef0d004(DrawObjFull *obj) {
     switch (obj->unkFFC[2]) {
     case 0:
         obj->unkFFC[2]++;
@@ -1385,7 +1385,7 @@ s32 run_single_nested_condition_twenty_one_mask_0ef0d004_candidate(DrawObjFull *
         obj->unk1044 = 0;
         break;
     case 1:
-        if (dispatch_single_policy_condition_by_id_candidate(obj, 0x15)) {
+        if (dispatch_single_policy_condition_by_id(obj, 0x15)) {
             return 1;
         }
         break;
@@ -1397,7 +1397,7 @@ s32 run_single_nested_condition_twenty_one_mask_0ef0d004_candidate(DrawObjFull *
             if (single_policy_optional_gate_always_false(obj, 2)) {
                 return 0;
             }
-            if (evaluate_single_policy_interruption_mask_candidate(obj, 0xEF0D004)) {
+            if (evaluate_single_policy_interruption_mask(obj, 0xEF0D004)) {
                 return 1;
             }
         }
@@ -1406,7 +1406,7 @@ s32 run_single_nested_condition_twenty_one_mask_0ef0d004_candidate(DrawObjFull *
 }
 
 /* Thinking step 0xa: set up, then once set up (stage 1) looks for its chance */
-s32 run_single_nested_condition_ten_mask_0ef31004_second_variant_candidate(DrawObjFull *obj) {
+s32 run_nested_cond10_0ef31004_alt2(DrawObjFull *obj) {
     switch (obj->unkFFC[2]) {
     case 0:
         obj->unkFFC[2]++;
@@ -1416,7 +1416,7 @@ s32 run_single_nested_condition_ten_mask_0ef31004_second_variant_candidate(DrawO
         obj->unk1044 = 0;
         break;
     case 1:
-        if (dispatch_single_policy_condition_by_id_candidate(obj, 0xa)) {
+        if (dispatch_single_policy_condition_by_id(obj, 0xa)) {
             return 1;
         }
         break;
@@ -1428,7 +1428,7 @@ s32 run_single_nested_condition_ten_mask_0ef31004_second_variant_candidate(DrawO
             if (single_policy_optional_gate_always_false(obj, 2)) {
                 return 0;
             }
-            if (evaluate_single_policy_interruption_mask_candidate(obj, 0xEF31004)) {
+            if (evaluate_single_policy_interruption_mask(obj, 0xEF31004)) {
                 return 1;
             }
         }
@@ -1446,7 +1446,7 @@ typedef struct {
     u8 unk0[0x820];
     u8 *bone[16];       /* 0x820: its bones (position at 0x30) */
 } PartnerModel;
-static s32 classify_single_current_record_empty_state_candidate(DrawObjFull *obj);
+static s32 classify_record_empty_state(DrawObjFull *obj);
 extern u8 D_006E594B[][0x44];       /* (D_006E5940 + 0xB) a weapon's reach, in hundreds */
 
 extern PartnerOdds D_00839530[];     /* (D_00839500 + 0x30) */
@@ -1455,7 +1455,7 @@ s16 func_00346C50(const f32 *a, const f32 *b);
 /* Picks the next thinking step by the character's odds (the facing row when mode is 1 and the watched character
    looks our way): step 1 for 50 frames, or step 2 for 200 (1), or with D_00839530's odds and nothing usable in
    hand step 6 for 60. */
-s32 select_single_policy_task_from_random_thresholds_candidate(DrawObjFull *obj, s32 mode) {
+s32 select_policy_task_random(DrawObjFull *obj, s32 mode) {
     f32 *odds = D_00839500[obj->unk103E].unk0[0];
     DrawObjFull *t;
     s16 a;
@@ -1471,7 +1471,7 @@ s32 select_single_policy_task_from_random_thresholds_candidate(DrawObjFull *obj,
         }
     }
     if ((f32)((func_001ADEF0(1) & 0xFFFF) % 100) < odds[obj->unk104C[4]]) {
-        if ((f32)((func_001ADEF0(1) & 0xFFFF) % 100) < D_00839530[obj->unk103E].chance && !classify_single_current_record_empty_state_candidate(obj)) {
+        if ((f32)((func_001ADEF0(1) & 0xFFFF) % 100) < D_00839530[obj->unk103E].chance && !classify_record_empty_state(obj)) {
             obj->unk103B = 6;
             obj->unkFFC[1] = 0x3C;
             return 0;
@@ -1486,8 +1486,8 @@ s32 select_single_policy_task_from_random_thresholds_candidate(DrawObjFull *obj,
 }
 
 /* The attack step (sub-step unk1008[2]): holds button 0x400, presses 0x800 when ready, then by what is in hand
-   (classify_single_current_record_empty_state_candidate) 0x20 or 0x10, and keeps 0x20 held for unk1042 frames with a loaded weapon. 1 when done. */
-s32 run_single_control_mask_400_trigger_and_repeat_candidate(DrawObjFull *obj) {
+   (classify_record_empty_state) 0x20 or 0x10, and keeps 0x20 held for unk1042 frames with a loaded weapon. 1 when done. */
+s32 run_control_400_trigger_repeat(DrawObjFull *obj) {
     s32 k;
 
     switch (obj->unk1008[2]) {
@@ -1507,7 +1507,7 @@ s32 run_single_control_mask_400_trigger_and_repeat_candidate(DrawObjFull *obj) {
         if (obj->unk54F == 0x80) {
             if (obj->act[1] == 1 || (obj->act[1] != 10 && !(D_006E5940[(u16)obj->unkCA8].flags & 2))) {
                 obj->unk1008[2]++;
-                k = classify_single_current_record_empty_state_candidate(obj);
+                k = classify_record_empty_state(obj);
                 if (obj->unkCDC == 0xFF) {
                     k = 2;
                 }
@@ -1553,12 +1553,12 @@ s32 run_single_control_mask_400_trigger_and_repeat_candidate(DrawObjFull *obj) {
     return 0;
 }
 
-/* Whether the watched character (unk1068) is within reach: 100 for classify_single_current_record_empty_state_candidate's 1, else the weapon's reach
+/* Whether the watched character (unk1068) is within reach: 100 for classify_record_empty_state's 1, else the weapon's reach
    (at least 200 for character kind 0x13; 100 more in thinking step 6 with a weapon that needn't be loaded);
    1 at once when it is the target already (unkC53, unkC54). */
-s32 single_target_within_descriptor_reach_candidate(DrawObjFull *obj) {
+s32 single_target_within_descriptor_reach(DrawObjFull *obj) {
     DrawObjFull *t = obj->unk1068;
-    s32 k = classify_single_current_record_empty_state_candidate(obj);
+    s32 k = classify_record_empty_state(obj);
     f32 *b;
     f32 lim;
     PartnerModel *m;
@@ -1624,7 +1624,7 @@ s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *
 
 /* Of room's places anyone may use within the watched enemy's danger distance `which` of obj, the
    nearest to pos that nothing hides from it (-1: none). */
-s8 find_clear_room_node_near_query_beyond_actor_range_candidate(DrawObjFull *obj, const f32 *pos, s32 which) {
+s8 find_clear_room_node_beyond_range(DrawObjFull *obj, const f32 *pos, s32 which) {
     s32 nplaces;
     s32 r;
     s32 room;
@@ -1687,7 +1687,7 @@ extern s8 D_00838D60[][4];
 extern u8 D_00839AB0[];
 void flvecRotY(f32 *v, f32 angle);
 s16 func_00346C50(const f32 *a, const f32 *b);
-s8 find_clear_room_node_near_query_beyond_actor_range_candidate(DrawObjFull *obj, const f32 *pos, s32 which);
+s8 find_clear_room_node_beyond_range(DrawObjFull *obj, const f32 *pos, s32 which);
 
 static inline f32 AngleRad(s16 a) {
     return D_00239E18 * (s32)(u16)a / 65536.0f;
@@ -1764,7 +1764,7 @@ s32 func_008327C0(DrawObjFull *obj, s32 kind) {
             return 1;
         }
         *(F3 *)at = *(F3 *)D_00476DD0[0].unk38;
-        if (set_single_actor_navigation_destination_candidate(obj, at, obj->unk1E2) == -1) {
+        if (set_single_actor_navigation_destination(obj, at, obj->unk1E2) == -1) {
             return 1;
         }
         set_single_actor_action_and_clear_substates(obj, 2);
@@ -1773,7 +1773,7 @@ s32 func_008327C0(DrawObjFull *obj, s32 kind) {
     default:
         return 1;
     }
-    place = find_clear_room_node_near_query_beyond_actor_range_candidate(obj, at, which);
+    place = find_clear_room_node_beyond_range(obj, at, which);
     if (place == -1) {
         return 1;
     }
@@ -1781,7 +1781,7 @@ s32 func_008327C0(DrawObjFull *obj, s32 kind) {
         return 1;
     }
     copy_single_room_node_xyz(to, obj->unk1E2, place);
-    if (set_single_actor_navigation_destination_candidate(obj, to, obj->unk1E2) == -1) {
+    if (set_single_actor_navigation_destination(obj, to, obj->unk1E2) == -1) {
         return 1;
     }
     set_single_actor_action_and_clear_substates(obj, 2);
@@ -1792,7 +1792,7 @@ s32 func_008327C0(DrawObjFull *obj, s32 kind) {
 
 /* What the partner can do with the item in hand: 0 nothing in hand, or one with a count (unk24) left; else 1 for
    characters 0 and 3, 2 for the others. */
-static s32 classify_single_current_record_empty_state_candidate(DrawObjFull *obj) {
+static s32 classify_record_empty_state(DrawObjFull *obj) {
     s32 item = obj->unkC7C;
 
     if (item == 0) {
@@ -1814,9 +1814,9 @@ static s32 classify_single_current_record_empty_state_candidate(DrawObjFull *obj
     return 2;
 }
 
-/* When classify_single_current_record_empty_state_candidate gives 2: step 2 for 200 frames */
-s32 select_single_empty_record_fallback_task_candidate(DrawObjFull *obj) {
-    if (classify_single_current_record_empty_state_candidate(obj) == 2) {
+/* When classify_record_empty_state gives 2: step 2 for 200 frames */
+s32 select_single_empty_record_fallback_task(DrawObjFull *obj) {
+    if (classify_record_empty_state(obj) == 2) {
         obj->unk103B = 2;
         obj->unkFFC[1] = 0xC8;
         return 1;
@@ -1825,7 +1825,7 @@ s32 select_single_empty_record_fallback_task_candidate(DrawObjFull *obj) {
 }
 
 /* Thinking step 3: set up, then stage 1 (a weapon that needs loading, flag 0x10) or 2 */
-s32 run_single_nested_descriptor_condition_three_or_one_candidate(DrawObjFull *obj) {
+s32 run_nested_desc_cond3_1(DrawObjFull *obj) {
     switch (obj->unkFFC[2]) {
     case 0:
         obj->unkFFC[2]++;
@@ -1840,12 +1840,12 @@ s32 run_single_nested_descriptor_condition_three_or_one_candidate(DrawObjFull *o
         }
         break;
     case 1:
-        if (dispatch_single_policy_condition_by_id_candidate(obj, 3)) {
+        if (dispatch_single_policy_condition_by_id(obj, 3)) {
             return 1;
         }
         break;
     case 2:
-        if (dispatch_single_policy_condition_by_id_candidate(obj, 1)) {
+        if (dispatch_single_policy_condition_by_id(obj, 1)) {
             return 1;
         }
         break;
@@ -1857,7 +1857,7 @@ s32 run_single_nested_descriptor_condition_three_or_one_candidate(DrawObjFull *o
             if (single_policy_optional_gate_always_false(obj, 2)) {
                 return 0;
             }
-            if (evaluate_single_policy_interruption_mask_candidate(obj, 0xEF0D004)) {
+            if (evaluate_single_policy_interruption_mask(obj, 0xEF0D004)) {
                 return 1;
             }
         }
@@ -1867,7 +1867,7 @@ s32 run_single_nested_descriptor_condition_three_or_one_candidate(DrawObjFull *o
 
 /* Thinking step 0x10: when waiting (unkFF6 3 or 4) stage 1 half the time, stage 2 30%, else step 4 for
    160 frames; otherwise stage 3 */
-s32 run_single_nested_randomized_condition_twelve_or_sixteen_candidate(DrawObjFull *obj) {
+s32 run_nested_random_cond12_16(DrawObjFull *obj) {
     switch (obj->unkFFC[2]) {
     case 0:
         obj->unkFFC[2]++;
@@ -1895,17 +1895,17 @@ s32 run_single_nested_randomized_condition_twelve_or_sixteen_candidate(DrawObjFu
         }
         break;
     case 1:
-        if (dispatch_single_policy_condition_by_id_candidate(obj, 0x10)) {
+        if (dispatch_single_policy_condition_by_id(obj, 0x10)) {
             return 1;
         }
         break;
     case 2:
-        if (dispatch_single_alternate_task_with_status_flag_candidate(obj, 2)) {
+        if (dispatch_alt_task_with_status(obj, 2)) {
             return 1;
         }
         break;
     case 3:
-        if (dispatch_single_policy_condition_by_id_candidate(obj, 0xC)) {
+        if (dispatch_single_policy_condition_by_id(obj, 0xC)) {
             return 1;
         }
         break;
@@ -1917,7 +1917,7 @@ s32 run_single_nested_randomized_condition_twelve_or_sixteen_candidate(DrawObjFu
             if (single_policy_optional_gate_always_false(obj, 2)) {
                 return 0;
             }
-            if (evaluate_single_policy_interruption_mask_candidate(obj, 0xEF31004)) {
+            if (evaluate_single_policy_interruption_mask(obj, 0xEF31004)) {
                 return 1;
             }
         }
@@ -1950,12 +1950,12 @@ s32 room_node_has_action_twelve(DrawObjFull *obj, s32 id, s32 unused, s32 place)
 }
 #pragma pop
 
-s8 select_single_inventory_candidate_from_region_list_candidate(DrawObjFull *obj, Zone **zones, s32 n, Zone **found, u8 *at);
+s8 select_single_inventory_from_region_list(DrawObjFull *obj, Zone **zones, s32 n, Zone **found, u8 *at);
 #ifdef VERSION_F2
 s32 func_007E4B20(DrawObjFull *obj, ItemSlot *it);
 #endif
 /* match: the owner read as u16 */
-s8 select_single_inventory_candidate_from_region_list_candidate(DrawObjFull *obj, Zone **zones, s32 n, Zone **found, u8 *at) {
+s8 select_single_inventory_from_region_list(DrawObjFull *obj, Zone **zones, s32 n, Zone **found, u8 *at) {
     s8 r = 0;
     u8 k;
     s32 i;
@@ -2000,13 +2000,13 @@ s8 select_single_inventory_candidate_from_region_list_candidate(DrawObjFull *obj
         if (!Item_CanTake(obj->kind, k)) {
             continue;
         }
-        r = classify_single_item_capacity_or_combination_candidate(obj, k, at);
+        r = classify_item_capacity_or_combine(obj, k, at);
         if (r == 0) {
             continue;
         }
         *found = z;
         if (r == 2) {
-            r = plan_single_inventory_keep_or_replace_candidate(obj, k, at);
+            r = plan_single_inventory_keep_or_replace(obj, k, at);
         }
         break;
     }
@@ -2044,7 +2044,7 @@ s32 remove_actor_inventory_reference_and_detach_selected_instances_candidate(Dra
 
 /* Combines item slots a and b (Item_Combine): 2 used a up, 3 used b up (then dropped from
    the partner, remove_actor_inventory_reference_and_detach_selected_instances_candidate). */
-s32 combine_single_inventory_pair_and_remove_consumed_id_candidate(DrawObjFull *obj, u8 a, u8 b) {
+s32 combine_inventory_pair(DrawObjFull *obj, u8 a, u8 b) {
     s32 r;
 
     if (a == b) {
@@ -2105,7 +2105,7 @@ void Char_AddItem(DrawObjFull *obj, u8 slot);
 void Char_AddExtraItem(DrawObjFull *obj, u8 slot);
 void ItemSlot_UseUp(u8 slot);
 void ItemPlace_Take(s16 a);
-u8 get_single_inventory_priority_byte_candidate(DrawObjFull *obj, u8 slot);
+u8 get_single_inventory_priority_byte(DrawObjFull *obj, u8 slot);
 s32 remove_actor_inventory_reference_and_detach_selected_instances_candidate(DrawObjFull *obj, u8 slot);
 
 #ifndef VERSION_F2   /* File 2 has its own (own1.c's func_007E9040) */
@@ -2129,7 +2129,7 @@ s32 func_00836C40(DrawObjFull *obj, u8 item, s16 floor) {
         drop = 0;
         for (i = 0; i < 4; i++) {
             p = &obj->unkC84[i];
-            if (*p != 0 && ItemSlot_GetInfo(*p)[0x15] <= 0 && get_single_inventory_priority_byte_candidate(obj, *p) > 0) {
+            if (*p != 0 && ItemSlot_GetInfo(*p)[0x15] <= 0 && get_single_inventory_priority_byte(obj, *p) > 0) {
                 drop = *p;
                 got = 1;
             }
@@ -2137,7 +2137,7 @@ s32 func_00836C40(DrawObjFull *obj, u8 item, s16 floor) {
         if (obj->unkB98 == 6) {
             for (j = 0; j < 4; j++) {
                 q = &(obj->unkC88 + 1)[j];
-                if (*q != 0 && ItemSlot_GetInfo(*q)[0x15] <= 0 && get_single_inventory_priority_byte_candidate(obj, *q) > 0) {
+                if (*q != 0 && ItemSlot_GetInfo(*q)[0x15] <= 0 && get_single_inventory_priority_byte(obj, *q) > 0) {
                     drop = *q;
                     got = 2;
                 }
@@ -2174,7 +2174,7 @@ s32 Item_GetCombineKind(u8 a, u8 b);
 
 /* The partner tidies its items: refills each of D_0083A238's from D_0083A228's, then merges
    pairs of part-full stacks that combine (Item_GetCombineKind 3). */
-void combine_single_inventory_preferred_pairs_and_partial_stacks_candidate(DrawObjFull *obj) {
+void combine_preferred_pairs_and_stacks(DrawObjFull *obj) {
     ItemIds5 from = D_0083A228;
     ItemIds5 to = D_0083A238;
     u8 slots[8];
@@ -2190,7 +2190,7 @@ void combine_single_inventory_preferred_pairs_and_partial_stacks_candidate(DrawO
         if (a != 0) {
             b = find_single_carried_item_id_by_type(obj, to.v[i]);
             if (b != 0) {
-                combine_single_inventory_pair_and_remove_consumed_id_candidate(obj, a, b);
+                combine_inventory_pair(obj, a, b);
             }
         }
     }
@@ -2216,7 +2216,7 @@ void combine_single_inventory_preferred_pairs_and_partial_stacks_candidate(DrawO
             if ((s16)Item_GetCombineKind(slots[i], slots[j]) != 3) {
                 continue;
             }
-            r = combine_single_inventory_pair_and_remove_consumed_id_candidate(obj, slots[i], slots[j]);
+            r = combine_inventory_pair(obj, slots[i], slots[j]);
             switch (r) {
             case 2:
                 slots[i] = 0;
@@ -2238,9 +2238,9 @@ void Char_TidyItems(DrawObjFull *obj);
 /* The partner combines items its character knows how to: character 3's 0x195 (with
    D_0083A248's, some only hurt or ...), character 4's 0x19A and pairs Item_GetCombineKind rates,
    character 7's 0x12C with 0x12E (in her extra slots). */
-void combine_single_character_specific_inventory_types_candidate(DrawObjFull *obj);
+void combine_char_specific_items(DrawObjFull *obj);
 #ifdef NON_MATCHING   /* first draft: registers and loop layout */
-void combine_single_character_specific_inventory_types_candidate(DrawObjFull *obj) {
+void combine_char_specific_items(DrawObjFull *obj) {
     u8 a = 0;
     u8 b = 0;
     ItemIds6 ids;
@@ -2268,7 +2268,7 @@ void combine_single_character_specific_inventory_types_candidate(DrawObjFull *ob
                 if (x != 0 && D_003967D0[x].unk6 == ids.v[i]) {
                     b = x;
                     a = obj->unkC88[0];
-                    combine_single_inventory_pair_and_remove_consumed_id_candidate(obj, a, x);
+                    combine_inventory_pair(obj, a, x);
                 }
             }
         }
@@ -2283,7 +2283,7 @@ void combine_single_character_specific_inventory_types_candidate(DrawObjFull *ob
                     case 0x1C6:
                     case 0x1C8:
                     case 0x1C5:
-                        combine_single_inventory_pair_and_remove_consumed_id_candidate(obj, a, x);
+                        combine_inventory_pair(obj, a, x);
                         break;
                     }
                 }
@@ -2321,7 +2321,7 @@ void combine_single_character_specific_inventory_types_candidate(DrawObjFull *ob
                     break;
                 }
                 if (ok) {
-                    combine_single_inventory_pair_and_remove_consumed_id_candidate(obj, a, y);
+                    combine_inventory_pair(obj, a, y);
                 }
             }
         }
@@ -2342,7 +2342,7 @@ void combine_single_character_specific_inventory_types_candidate(DrawObjFull *ob
             }
         }
         if (a != 0 && b != 0) {
-            combine_single_inventory_pair_and_remove_consumed_id_candidate(obj, a, b);
+            combine_inventory_pair(obj, a, b);
             Char_TidyItems(obj);
         }
     }
@@ -2352,10 +2352,10 @@ void combine_single_character_specific_inventory_types_candidate(DrawObjFull *ob
 #ifdef VERSION_F2
 void func_007E5A60(DrawObjFull *obj);
 #endif
-void service_single_inventory_combinations_if_actor_present(DrawObjFull *obj) {
+void service_inventory_combinations(DrawObjFull *obj) {
     if (obj != NULL) {
-        combine_single_inventory_preferred_pairs_and_partial_stacks_candidate(obj);
-        combine_single_character_specific_inventory_types_candidate(obj);
+        combine_preferred_pairs_and_stacks(obj);
+        combine_char_specific_items(obj);
 #ifdef VERSION_F2
         func_007E5A60(obj);
 #endif
@@ -2393,8 +2393,8 @@ f32 flAbs(f32 x);
 
 /* Request 2's second pass: the partner uses item 0x137 when bleeding, a cure when poisoned
    (0xBA0 & 1), item 0x138 or (unhurt otherwise and its health low) a healing item. */
-void use_single_inventory_status_recovery_types_candidate(DrawObjFull *obj);
-void use_single_inventory_status_recovery_types_candidate(DrawObjFull *obj) {
+void use_status_recovery_items(DrawObjFull *obj);
+void use_status_recovery_items(DrawObjFull *obj) {
     u8 k;
     s32 i;
     ItemIds6 cure;
@@ -2456,8 +2456,8 @@ extern ItemIds10 D_0083A270;    /* the healing items, in order */
 
 /* Request 2's third pass: while its health is under its character's share, the partner uses
    healing items (0 from apply_owned_resource_effect_by_exact_template_mask_candidate stops it). */
-void use_single_inventory_percentage_recovery_types_candidate(DrawObjFull *obj);
-void use_single_inventory_percentage_recovery_types_candidate(DrawObjFull *obj) {
+void use_percent_recovery_items(DrawObjFull *obj);
+void use_percent_recovery_items(DrawObjFull *obj) {
     ItemIds10 ids = D_0083A270;
     f32 limit = (f32)obj->unk546 * D_0083A1B0[obj->unkB98].pct / 100.0f;
     s32 i;
@@ -2498,14 +2498,14 @@ typedef struct {
 typedef struct {
     s16 v[10];
 } ItemIds10s;
-extern ItemIds6 D_0083A200;     /* by condition, in the order classify_single_item_combine_or_consume_candidate asks for */
+extern ItemIds6 D_0083A200;     /* by condition, in the order classify_single_item_combine_or_consume asks for */
 extern ItemIds10s D_0083A210;
 extern ItemIds3 D_0023B988;
 
 /* Whether the partner wants item: for an item with flag 2, 2 (and *at) when it has a stack of it
    that isn't full; for flag 4 (a cure), 1 when it helps what ails it (bleeding, status 1, the
    virus level, or health under its character's share). */
-s32 classify_single_item_combine_or_consume_candidate(DrawObjFull *obj, u8 item, u8 *at) {
+s32 classify_single_item_combine_or_consume(DrawObjFull *obj, u8 item, u8 *at) {
     u8 slots[8];
     s32 i;
     u8 best;
@@ -2570,7 +2570,7 @@ s32 classify_single_item_combine_or_consume_candidate(DrawObjFull *obj, u8 item,
     return 0;
 }
 #else
-/* File 2 splits classify_single_item_combine_or_consume_candidate in two: func_007E4640 the cures, func_007E4960 the ammunition. */
+/* File 2 splits classify_single_item_combine_or_consume in two: func_007E4640 the cures, func_007E4960 the ammunition. */
 typedef struct {
     s16 v[2];
 } ItemIds2;
@@ -2581,7 +2581,7 @@ extern ItemIds6 D_007EFF40;     /* by condition, in the order asked for */
 extern ItemIds10s D_007EFF50;
 extern ItemIds2 D_0024AB58;
 s32 flatten_single_actor_carried_item_ids(DrawObjFull *obj, u8 *slots, s32 max);
-s8 select_single_candidate_index_by_compatible_priority_candidate(DrawObjFull *obj, u8 *slots, s32 n);
+s8 select_index_by_compat_priority(DrawObjFull *obj, u8 *slots, s32 n);
 s8 func_00584800(u8 slot);
 
 /* 1 when a cure (item flag 4) helps what ails the partner (bleeding, status 1, the virus level, or health
@@ -2642,7 +2642,7 @@ s32 func_007E4960(DrawObjFull *obj, u8 item, u8 *ammo, u8 *at) {
     if (ItemSlot_TestFlags(item, 0xC02)) {
         best = 0;
         n = flatten_single_actor_carried_item_ids(obj, slots, 8);
-        weapon = slots[(s8)select_single_candidate_index_by_compatible_priority_candidate(obj, slots, n)];
+        weapon = slots[(s8)select_index_by_compat_priority(obj, slots, n)];
         if (weapon > 0) {
             t = func_00584800(weapon);
             count = -1;
@@ -2689,11 +2689,11 @@ extern u16 D_00389690[];        /* items given */
 
 /* The partner takes item (at 0) or combines it with at: from the floor or from the player who
    holds it (unkD92 says which, for the others online). */
-s8 acquire_or_replace_single_inventory_item_candidate(DrawObjFull *obj, u8 item, u8 at);
+s8 acquire_or_replace_single_inventory_item(DrawObjFull *obj, u8 item, u8 at);
 static inline u16 U16Val(u16 v) { return v; }
 /* match: the result is an s8 (callers cast it anyway), the owner is read through U16Val (a load before the item's other
    reads), and func_0034B7D0 takes its second argument as u16. */
-s8 acquire_or_replace_single_inventory_item_candidate(DrawObjFull *obj, u8 item, u8 at) {
+s8 acquire_or_replace_single_inventory_item(DrawObjFull *obj, u8 item, u8 at) {
     s8 r = 0;
     u16 own = U16Val(D_003967D0[item].owner);
     DrawObjFull *p;
@@ -2754,8 +2754,8 @@ s8 acquire_or_replace_single_inventory_item_candidate(DrawObjFull *obj, u8 item,
     }
     return r;
 }
-s32 acquire_single_character_six_extra_inventory_item_candidate(DrawObjFull *obj, u8 item, u8 at);
-s32 combine_single_inventory_item_with_partner_candidate(DrawObjFull *obj, u8 item, u8 at);
+s32 acquire_char6_extra_item(DrawObjFull *obj, u8 item, u8 at);
+s32 combine_item_with_partner(DrawObjFull *obj, u8 item, u8 at);
 void ItemSlot_Release(u8 item, u8 who);
 
 /* The partner does what it picked up item for (how: 1 take it, 2 with at, 3, 4 ...), then the
@@ -2773,16 +2773,16 @@ s32 execute_single_inventory_admission_result_candidate(DrawObjFull *obj, u8 ite
     }
     switch (how) {
     case 1:
-        r = (s8)acquire_or_replace_single_inventory_item_candidate(obj, item, 0);
+        r = (s8)acquire_or_replace_single_inventory_item(obj, item, 0);
         break;
     case 2:
-        r = (s8)acquire_or_replace_single_inventory_item_candidate(obj, item, at);
+        r = (s8)acquire_or_replace_single_inventory_item(obj, item, at);
         break;
     case 3:
-        r = (s8)acquire_single_character_six_extra_inventory_item_candidate(obj, item, at);
+        r = (s8)acquire_char6_extra_item(obj, item, at);
         break;
     case 4:
-        r = (s8)combine_single_inventory_item_with_partner_candidate(obj, item, at);
+        r = (s8)combine_item_with_partner(obj, item, at);
         break;
     }
     if (item != 0) {
@@ -2802,18 +2802,18 @@ s32 execute_single_inventory_admission_result_candidate(DrawObjFull *obj, u8 ite
 }
 
 /* Request 2: the partner looks over its items (four passes). */
-void service_single_inventory_automatic_actions_candidate(DrawObjFull *obj) {
+void service_inventory_auto_actions(DrawObjFull *obj) {
 #ifdef VERSION_F2   /* File 2: not with flag 0x2000000 or unk10BA 2 */
     if (!(obj->unkBA4 & 0x2000000) && !(obj->f2_unk10BA & 2)) {
-        service_single_inventory_combinations_if_actor_present(obj);
-        use_single_inventory_status_recovery_types_candidate(obj);
-        use_single_inventory_percentage_recovery_types_candidate(obj);
+        service_inventory_combinations(obj);
+        use_status_recovery_items(obj);
+        use_percent_recovery_items(obj);
         Char_TidyItems(obj);
     }
 #else
-    service_single_inventory_combinations_if_actor_present(obj);
-    use_single_inventory_status_recovery_types_candidate(obj);
-    use_single_inventory_percentage_recovery_types_candidate(obj);
+    service_inventory_combinations(obj);
+    use_status_recovery_items(obj);
+    use_percent_recovery_items(obj);
     single_inventory_refresh_main_thunk(obj);
 #endif
 }
@@ -2828,12 +2828,12 @@ extern s16 D_0083A1F0[];         /* per character: the range to keep from its en
 extern s8 D_0023B980[8];        /* per character: rounds below which to reload with the enemy near */
 /* Ammunition for the weapon in slot w when it isn't full: the fullest other weapon of its kind
    (Item_GetCombineKind 12) with more in it, else the fullest box that loads it (1 or 0x16); 0 none. */
-u8 find_single_carried_compatible_partner_id_candidate(DrawObjFull *obj, u8 w);
+u8 find_compatible_partner_id(DrawObjFull *obj, u8 w);
 #ifdef VERSION_F2
 s32 func_007E8AD0(DrawObjFull *obj, u8 w);     /* (File 2) */
 #endif
 /* File 2: 23 instructions differ (saved registers), so File 2 still links its assembly. */
-u8 find_single_carried_compatible_partner_id_candidate(DrawObjFull *obj, u8 w) {
+u8 find_compatible_partner_id(DrawObjFull *obj, u8 w) {
     u8 slots[8];
     s16 have;
     s32 i;
@@ -2906,7 +2906,7 @@ extern WeaponRank D_0083A180[];     /* others */
 
 /* How good the item in slot is to the partner in hand (lower better, 0xFF never): breakable
    ones by what's left of them, others by D_00839D50's tables of id and rounds. */
-u8 get_single_inventory_priority_byte_candidate(DrawObjFull *obj, u8 slot) {
+u8 get_single_inventory_priority_byte(DrawObjFull *obj, u8 slot) {
     u8 rank;
     ItemSlot *e;
     s32 i;
@@ -2978,8 +2978,8 @@ u8 get_single_inventory_priority_byte_candidate(DrawObjFull *obj, u8 slot) {
     return rank;
 }
 
-/* With its enemy out of D_0083A1F0's range: the best (get_single_inventory_priority_byte_candidate) of the partner's other
-   weapons that can be loaded (find_single_carried_compatible_partner_id_candidate) into *item, 1; else 0. */
+/* With its enemy out of D_0083A1F0's range: the best (get_single_inventory_priority_byte) of the partner's other
+   weapons that can be loaded (find_compatible_partner_id) into *item, 1; else 0. */
 s32 func_008356E0(DrawObjFull *obj, u8 *item);
 s32 func_008356E0(DrawObjFull *obj, u8 *item) {
     u8 rank = 0xFF;
@@ -3011,13 +3011,13 @@ s32 func_008356E0(DrawObjFull *obj, u8 *item) {
     for (i = 0; i < n; i++) {
         u8 *p = &slots[i];
         if (*p != 0 && *p != obj->unkC7C) {
-            u8 w = find_single_carried_compatible_partner_id_candidate(obj, *p);
+            u8 w = find_compatible_partner_id(obj, *p);
             if (w != 0) {
                 if ((u8)obj->unk106E != 0xFF && D_003967D0[*p].unk24 > D_0023B980[obj->unkB98]) {
                     continue;
                 }
                 {
-                    u8 v = get_single_inventory_priority_byte_candidate(obj, w);
+                    u8 v = get_single_inventory_priority_byte(obj, w);
                     if (v < rank) {
                         best = *p;
                         rank = v;
@@ -3033,16 +3033,16 @@ s32 func_008356E0(DrawObjFull *obj, u8 *item) {
     return 0;
 }
 
-s16 sum_single_carried_compatible_item_quantities_candidate(DrawObjFull *obj, u8 slot);
+s16 sum_compatible_item_quantities(DrawObjFull *obj, u8 slot);
 
 #ifdef VERSION_F2
 u8 func_007E8930(DrawObjFull *obj, u8 item);     /* (defined taking an s32) */
 #endif
-/* The weapon the partner should hold (the best get_single_inventory_priority_byte_candidate ranks of the weapons it has, not
+/* The weapon the partner should hold (the best get_single_inventory_priority_byte ranks of the weapons it has, not
    0x135 or 0x20) into *item: 1 to change to it, 2 an empty one it keeps in hand at the range of its
    enemy (D_0083A290), 0 none. */
-s32 select_single_current_inventory_item_candidate(DrawObjFull *obj, u8 *item);
-s32 select_single_current_inventory_item_candidate(DrawObjFull *obj, u8 *item) {
+s32 select_single_current_inventory_item(DrawObjFull *obj, u8 *item);
+s32 select_single_current_inventory_item(DrawObjFull *obj, u8 *item) {
     u8 slots[8];
     RangeBits bits;
     f32 dist;
@@ -3101,11 +3101,11 @@ s32 select_single_current_inventory_item_candidate(DrawObjFull *obj, u8 *item) {
                 if (id >= 0xF && id < 0x13) {
                     v = func_007E8930(obj, *p);
                 } else {
-                    v = get_single_inventory_priority_byte_candidate(obj, *p);
+                    v = get_single_inventory_priority_byte(obj, *p);
                 }
 #else
             if (id != 0x135 && id != 0x20) {
-                u8 v = get_single_inventory_priority_byte_candidate(obj, *p);
+                u8 v = get_single_inventory_priority_byte(obj, *p);
 #endif
                 if (v < rank) {
                     best = *p;
@@ -3126,7 +3126,7 @@ s32 select_single_current_inventory_item_candidate(DrawObjFull *obj, u8 *item) {
                 dist = D_00385490[obj->kind][(u8)obj->unk106E].dist;
             }
             {
-                s16 q = sum_single_carried_compatible_item_quantities_candidate(obj, best);
+                s16 q = sum_compatible_item_quantities(obj, best);
 
                 k = q < 3 ? q : 3;
             }
@@ -3156,10 +3156,10 @@ s32 select_single_current_inventory_item_candidate(DrawObjFull *obj, u8 *item) {
     }
     return r;
 }
-/* Whether the partner should load the weapon in hand (the ammunition find_single_carried_compatible_partner_id_candidate finds into
+/* Whether the partner should load the weapon in hand (the ammunition find_compatible_partner_id finds into
    *at): with no enemy, or with few rounds left and its enemy out of D_0083A1F0's range. */
-s32 select_single_current_item_compatible_partner_action_candidate(DrawObjFull *obj, u8 *item, u8 *at);
-s32 select_single_current_item_compatible_partner_action_candidate(DrawObjFull *obj, u8 *item, u8 *at) {
+s32 select_item_partner_action(DrawObjFull *obj, u8 *item, u8 *at);
+s32 select_item_partner_action(DrawObjFull *obj, u8 *item, u8 *at) {
     s32 r = 0;
     u8 a;
 
@@ -3177,7 +3177,7 @@ s32 select_single_current_item_compatible_partner_action_candidate(DrawObjFull *
 #endif
     if ((u8)obj->unk106E == 0xFF) {
         if (obj->unkC7C != 0) {
-            a = find_single_carried_compatible_partner_id_candidate(obj, obj->unkC7C);
+            a = find_compatible_partner_id(obj, obj->unkC7C);
             if (a != 0) {
                 r = 1;
                 *item = obj->unkC7C;
@@ -3188,7 +3188,7 @@ s32 select_single_current_item_compatible_partner_action_candidate(DrawObjFull *
         if (obj->unkC7C == 0) {
             return 0;
         }
-        a = find_single_carried_compatible_partner_id_candidate(obj, obj->unkC7C);
+        a = find_compatible_partner_id(obj, obj->unkC7C);
         if (a != 0 && D_003967D0[obj->unkC7C].unk24 <= D_0023B980[obj->unkB98]) {
             if (!(D_00385490[obj->kind][(u8)obj->unk106E].dist <= D_0083A1F0[obj->unkB98])) {
                 *item = obj->unkC7C;
@@ -3201,12 +3201,12 @@ s32 select_single_current_item_compatible_partner_action_candidate(DrawObjFull *
 }
 
 /* The partner's requests (0x1096: 1 pick up an item, 2 ..., 4, 8 items), each taken once: 1 when
-   one starts its thinking step (7, 8, 9); none while test_single_actor_busy_state_candidate. */
-s32 service_single_actor_inventory_event_mask_candidate(DrawObjFull *obj) {
+   one starts its thinking step (7, 8, 9); none while test_single_actor_busy_state. */
+s32 service_inventory_event_mask(DrawObjFull *obj) {
     s32 busy = 0;
     Zone *found;
 
-    if (test_single_actor_busy_state_candidate(obj)) {
+    if (test_single_actor_busy_state(obj)) {
         busy = 1;
     }
     if (busy) {
@@ -3217,14 +3217,14 @@ s32 service_single_actor_inventory_event_mask_candidate(DrawObjFull *obj) {
         obj->unk1096 &= ~1;
         if (!(obj->unkBA0 & 8) && obj->act[0] == 1) {
             if (obj->unk105B == 0) {
-                obj->unk1095 = select_single_inventory_candidate_from_region_list_candidate(obj, D_0084E0A0, D_0023C264, &found, &obj->unk1094);
+                obj->unk1095 = select_single_inventory_from_region_list(obj, D_0084E0A0, D_0023C264, &found, &obj->unk1094);
                 if (obj->unk1095) {
                     obj->unk1090 = found->u.id;
                     set_single_actor_goal_and_clear_nested_state_candidate(obj, 7);
                     return 1;
                 }
             } else {
-                select_nearby_unclaimed_room_record_candidate(obj);
+                select_nearby_unclaimed_room_record(obj);
                 if (obj->unk1095) {
                     set_single_actor_goal_and_clear_nested_state_candidate(obj, 7);
                     return 1;
@@ -3235,19 +3235,19 @@ s32 service_single_actor_inventory_event_mask_candidate(DrawObjFull *obj) {
     if (obj->unk1096 & 2) {
         obj->unk1096 &= ~2;
         if (obj->act[0] == 1) {
-            service_single_inventory_automatic_actions_candidate(obj);
+            service_inventory_auto_actions(obj);
         }
     }
     if (obj->unk1096 & 4) {
         obj->unk1096 &= ~4;
-        if (!(obj->unkBA0 & 8) && obj->act[0] == 1 && (s8)select_single_current_inventory_item_candidate(obj, (u8 *)&obj->unk1090)) {
+        if (!(obj->unkBA0 & 8) && obj->act[0] == 1 && (s8)select_single_current_inventory_item(obj, (u8 *)&obj->unk1090)) {
             set_single_actor_goal_and_clear_nested_state_candidate(obj, 8);
             return 1;
         }
     }
     if (obj->unk1096 & 8) {
         obj->unk1096 &= ~8;
-        if (!(obj->unkBA0 & 8) && obj->act[0] == 1 && (s8)select_single_current_item_compatible_partner_action_candidate(obj, (u8 *)&obj->unk1090, &obj->unk1094)) {
+        if (!(obj->unkBA0 & 8) && obj->act[0] == 1 && (s8)select_item_partner_action(obj, (u8 *)&obj->unk1090, &obj->unk1094)) {
             set_single_actor_goal_and_clear_nested_state_candidate(obj, 9);
             return 1;
         }
@@ -3255,20 +3255,20 @@ s32 service_single_actor_inventory_event_mask_candidate(DrawObjFull *obj) {
     return 0;
 }
 
-void queue_single_actor_reaction_from_policy_candidate(DrawObjFull *obj, u32 what);
+void queue_single_actor_reaction_from_policy(DrawObjFull *obj, u32 what);
 
-/* Thinking step 0 (idle): on first entry set_single_actor_action_and_clear_substates 4; when it isn't moving, service_single_actor_inventory_event_mask_candidate
+/* Thinking step 0 (idle): on first entry set_single_actor_action_and_clear_substates 4; when it isn't moving, service_inventory_event_mask
    on unk1096 (1 if that acted), else back to step 0. */
-s32 run_single_actor_goal_seven_action_four_candidate(DrawObjFull *obj) {
+s32 run_single_actor_goal_seven_action_four(DrawObjFull *obj) {
     if (obj->unkFFC[0] == 0) {
         obj->unkFFC[0]++;
         set_single_actor_action_and_clear_substates(obj, 4);
     }
     if (obj->unkFF8 == 0) {
 #ifdef VERSION_F2
-        queue_single_actor_reaction_from_policy_candidate(obj, 0x10);
+        queue_single_actor_reaction_from_policy(obj, 0x10);
 #endif
-        if (obj->unk1096 != 0 && service_single_actor_inventory_event_mask_candidate(obj) != 0) {
+        if (obj->unk1096 != 0 && service_inventory_event_mask(obj) != 0) {
             return 1;
         }
         set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
@@ -3277,13 +3277,13 @@ s32 run_single_actor_goal_seven_action_four_candidate(DrawObjFull *obj) {
 }
 
 /* The same with set_single_actor_action_and_clear_substates 5. */
-s32 run_single_actor_goal_eight_action_five_candidate(DrawObjFull *obj) {
+s32 run_single_actor_goal_eight_action_five(DrawObjFull *obj) {
     if (obj->unkFFC[0] == 0) {
         obj->unkFFC[0]++;
         set_single_actor_action_and_clear_substates(obj, 5);
     }
     if (obj->unkFF8 == 0) {
-        if (obj->unk1096 != 0 && service_single_actor_inventory_event_mask_candidate(obj) != 0) {
+        if (obj->unk1096 != 0 && service_inventory_event_mask(obj) != 0) {
             return 1;
         }
         set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
@@ -3292,16 +3292,16 @@ s32 run_single_actor_goal_eight_action_five_candidate(DrawObjFull *obj) {
 }
 
 /* The same with set_single_actor_action_and_clear_substates 6. */
-s32 run_single_actor_goal_nine_action_six_candidate(DrawObjFull *obj) {
+s32 run_single_actor_goal_nine_action_six(DrawObjFull *obj) {
     if (obj->unkFFC[0] == 0) {
         obj->unkFFC[0]++;
         set_single_actor_action_and_clear_substates(obj, 6);
     }
     if (obj->unkFF8 == 0) {
 #ifdef VERSION_F2
-        queue_single_actor_reaction_from_policy_candidate(obj, 0x11);
+        queue_single_actor_reaction_from_policy(obj, 0x11);
 #endif
-        if (obj->unk1096 != 0 && service_single_actor_inventory_event_mask_candidate(obj) != 0) {
+        if (obj->unk1096 != 0 && service_inventory_event_mask(obj) != 0) {
             return 1;
         }
         set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
@@ -3309,23 +3309,23 @@ s32 run_single_actor_goal_nine_action_six_candidate(DrawObjFull *obj) {
     return 0;
 }
 
-s32 admit_single_inventory_item_candidate(DrawObjFull *obj, u8 item, u8 *at);
-s32 test_single_actor_busy_state_candidate(DrawObjFull *obj);
+s32 admit_single_inventory_item(DrawObjFull *obj, u8 item, u8 *at);
+s32 test_single_actor_busy_state(DrawObjFull *obj);
 
-s32 test_single_actor_busy_state_candidate(DrawObjFull *obj);
+s32 test_single_actor_busy_state(DrawObjFull *obj);
 void copy_single_room_node_xyz(f32 *out, s32 id, s32 place);
-s32 set_single_actor_navigation_destination_candidate(DrawObjFull *obj, f32 *pos, s32 room);
-s32 advance_single_actor_navigation_candidate(DrawObjFull *obj);
-s32 select_single_actor_position_node_query_mode_candidate(DrawObjFull *obj, f32 *pos, s32 mode);
-s32 test_single_actor_goal_interruption_mask_candidate(DrawObjFull *obj, s32 mask);
-s32 service_single_actor_inventory_event_mask_candidate(DrawObjFull *obj);
+s32 set_single_actor_navigation_destination(DrawObjFull *obj, f32 *pos, s32 room);
+s32 advance_single_actor_navigation(DrawObjFull *obj);
+s32 select_position_node_query_mode(DrawObjFull *obj, f32 *pos, s32 mode);
+s32 test_single_actor_goal_interruption_mask(DrawObjFull *obj, s32 mask);
+s32 service_inventory_event_mask(DrawObjFull *obj);
 void set_single_actor_goal_and_clear_nested_state_candidate(DrawObjFull *obj, u16 v);
 u8 Char_GetItemPlace(DrawObjFull *obj, u8 slot);
-s32 test_other_single_actor_busy_state_candidate(s32 obj, DrawObjFull *other);
+s32 test_other_single_actor_busy_state(s32 obj, DrawObjFull *other);
 
-/* Thinking step following the first player, by unkFFF as maintain_single_actor_reference_interaction_candidate by unk100B: walks to it
-   (to select_single_actor_position_node_query_mode_candidate's place when unkFFF), waits (movement 7) within 80 or 100 of it. */
-s32 run_single_actor_reference_state_interaction_goal_candidate(DrawObjFull *obj) {
+/* Thinking step following the first player, by unkFFF as maintain_reference_interaction by unk100B: walks to it
+   (to select_position_node_query_mode's place when unkFFF), waits (movement 7) within 80 or 100 of it. */
+s32 run_reference_state_goal(DrawObjFull *obj) {
     f32 dist = D_00386110[obj->kind][D_00476DD0[0].kind].dist;
     f32 limit;
     DrawObjFull *p = D_00476DD0;
@@ -3372,14 +3372,14 @@ s32 run_single_actor_reference_state_interaction_goal_candidate(DrawObjFull *obj
             obj->unkFFC[0]++;
             pos = *(F3 *)p->unk38;
             if (obj->unkFFC[3] != 0) {
-                place = select_single_actor_position_node_query_mode_candidate(p, pos.v, 1);
+                place = select_position_node_query_mode(p, pos.v, 1);
                 if (place == -1) {
                     set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
                     return 0;
                 }
                 copy_single_room_node_xyz(pos.v, p->unk1E2, place);
             }
-            if (set_single_actor_navigation_destination_candidate(obj, pos.v, p->unk1E2) == -1) {
+            if (set_single_actor_navigation_destination(obj, pos.v, p->unk1E2) == -1) {
                 set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
                 return 0;
             }
@@ -3387,7 +3387,7 @@ s32 run_single_actor_reference_state_interaction_goal_candidate(DrawObjFull *obj
         }
         break;
     case 1:
-        obj->unk105A = advance_single_actor_navigation_candidate(obj);
+        obj->unk105A = advance_single_actor_navigation(obj);
         if (obj->unk105A < 0) {
             set_single_actor_action_and_clear_substates(obj, 0);
             set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
@@ -3407,7 +3407,7 @@ s32 run_single_actor_reference_state_interaction_goal_candidate(DrawObjFull *obj
         }
         break;
     }
-    if (test_single_actor_goal_interruption_mask_candidate(obj, 0x9BE)) {
+    if (test_single_actor_goal_interruption_mask(obj, 0x9BE)) {
         set_single_actor_action_and_clear_substates(obj, 0);
         set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
     }
@@ -3415,9 +3415,9 @@ s32 run_single_actor_reference_state_interaction_goal_candidate(DrawObjFull *obj
 }
 
 /* The partner's step bringing the player an item (player's unk54F 0x15): walks within 80 of it,
-   hands over unk1090 when the place admit_single_inventory_item_candidate gives allows, gives up after 300 frames or when the
+   hands over unk1090 when the place admit_single_inventory_item gives allows, gives up after 300 frames or when the
    player is busy or gone. */
-s32 run_single_actor_reference_item_interaction_goal_candidate(DrawObjFull *obj) {
+s32 run_reference_item_goal(DrawObjFull *obj) {
     s32 quit = 0;
     DrawObjFull *p = &D_00476DD0[0];
     f32 dist = D_00386110[obj->kind][D_00476DD0[0].kind].dist;
@@ -3433,14 +3433,14 @@ s32 run_single_actor_reference_item_interaction_goal_candidate(DrawObjFull *obj)
         }
         obj->unkFFC[0]++;
         pos = *(F3 *)p->unk38;
-        if (set_single_actor_navigation_destination_candidate(obj, pos.v, p->unk1E2) == -1) {
+        if (set_single_actor_navigation_destination(obj, pos.v, p->unk1E2) == -1) {
             set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
             return 0;
         }
         set_single_actor_action_and_clear_substates(obj, 2);
         break;
     case 1:
-        obj->unk105A = advance_single_actor_navigation_candidate(obj);
+        obj->unk105A = advance_single_actor_navigation(obj);
         if (obj->unk105A < 0) {
             set_single_actor_action_and_clear_substates(obj, 0);
             set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
@@ -3449,9 +3449,9 @@ s32 run_single_actor_reference_item_interaction_goal_candidate(DrawObjFull *obj)
         if (dist <= 80.0f || (obj->unk105A == 1 && obj->unkFF8 == 0)) {
         near:
             if (p->unk54F == 0x15) {
-                obj->unk1095 = admit_single_inventory_item_candidate(obj, (u8)obj->unk1090, &obj->unk1094);
+                obj->unk1095 = admit_single_inventory_item(obj, (u8)obj->unk1090, &obj->unk1094);
                 if (obj->unk1095 != 0) {
-                    if (!test_single_actor_busy_state_candidate(obj)) {
+                    if (!test_single_actor_busy_state(obj)) {
                         obj->unkFFC[0]++;
                         set_single_actor_action_and_clear_substates(obj, 8);
                     }
@@ -3475,7 +3475,7 @@ s32 run_single_actor_reference_item_interaction_goal_candidate(DrawObjFull *obj)
     case 3:
         if (obj->unk54F != 9 && obj->unkFF8 == 0) {
             obj->unk1096 = 0xF;
-            if (service_single_actor_inventory_event_mask_candidate(obj)) {
+            if (service_inventory_event_mask(obj)) {
                 return 1;
             }
             quit = 1;
@@ -3484,7 +3484,7 @@ s32 run_single_actor_reference_item_interaction_goal_candidate(DrawObjFull *obj)
     case 4:
         break;
     }
-    if (test_single_actor_goal_interruption_mask_candidate(obj, 0x99E)) {
+    if (test_single_actor_goal_interruption_mask(obj, 0x99E)) {
         quit = 1;
     }
     if (obj->unk1000[0] == 0) {
@@ -3507,17 +3507,17 @@ s32 run_single_actor_reference_item_interaction_goal_candidate(DrawObjFull *obj)
 
 /* Thinking step bringing the player the item unk108C: within 80 of it, holds it out (movement 9),
    giving up after 0x96 frames or when the player, the room or the item changed. */
-s32 run_single_actor_owned_item_reference_interaction_goal_candidate(DrawObjFull *obj) {
+s32 run_owned_item_reference_goal(DrawObjFull *obj) {
     s32 stop = 0;
     DrawObjFull *p = D_00476DD0;
     f32 dist = D_00386110[obj->kind][D_00476DD0[0].kind].dist;
     F3 pos;
 
     obj->unk108A = 0;
-    if (test_single_actor_goal_interruption_mask_candidate(obj, 0x986)) {
+    if (test_single_actor_goal_interruption_mask(obj, 0x986)) {
         stop = 1;
     }
-    if (test_other_single_actor_busy_state_candidate((s32)obj, p)) {
+    if (test_other_single_actor_busy_state((s32)obj, p)) {
         stop = 1;
     }
     if (p->unk1E2 != obj->unk1E2) {
@@ -3547,7 +3547,7 @@ s32 run_single_actor_owned_item_reference_interaction_goal_candidate(DrawObjFull
         } else {
             obj->unkFFC[0]++;
             pos = *(F3 *)p->unk38;
-            if (set_single_actor_navigation_destination_candidate(obj, pos.v, p->unk1E2) == -1) {
+            if (set_single_actor_navigation_destination(obj, pos.v, p->unk1E2) == -1) {
                 set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
                 return 0;
             }
@@ -3555,14 +3555,14 @@ s32 run_single_actor_owned_item_reference_interaction_goal_candidate(DrawObjFull
         }
         break;
     case 1:
-        obj->unk105A = advance_single_actor_navigation_candidate(obj);
+        obj->unk105A = advance_single_actor_navigation(obj);
         if (obj->unk105A < 0) {
             set_single_actor_action_and_clear_substates(obj, 0);
             set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
             return 0;
         }
         if (dist <= 80.0f) {
-            if (!test_single_actor_busy_state_candidate(obj)) {
+            if (!test_single_actor_busy_state(obj)) {
                 obj->unkFFC[0]++;
                 set_single_actor_action_and_clear_substates(obj, 9);
             }
@@ -3587,7 +3587,7 @@ s32 run_single_actor_owned_item_reference_interaction_goal_candidate(DrawObjFull
     case 4:
         if (obj->unk54F != 0x15 && obj->unkFF8 == 0) {
             obj->unk1096 = 0xF;
-            if (service_single_actor_inventory_event_mask_candidate(obj)) {
+            if (service_inventory_event_mask(obj)) {
                 return 1;
             }
             set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
@@ -3597,20 +3597,20 @@ s32 run_single_actor_owned_item_reference_interaction_goal_candidate(DrawObjFull
     return 0;
 }
 
-s32 select_single_actor_position_node_query_mode_candidate(DrawObjFull *obj, f32 *pos, s32 mode);
+s32 select_position_node_query_mode(DrawObjFull *obj, f32 *pos, s32 mode);
 extern u8 D_0048AEB0[];
 s32 room_node_has_action_twelve(DrawObjFull *obj, s32 id, s32 unused, s32 place);
 SglLink *find_single_cross_room_link_by_triplet(s32 room, s32 variant, s32 place);
-s32 service_single_actor_inventory_event_mask_candidate(DrawObjFull *obj);
-void queue_single_actor_reaction_from_policy_candidate(DrawObjFull *obj, u32 what);
-s32 set_single_actor_navigation_destination_candidate(DrawObjFull *obj, f32 *pos, s32 room);
+s32 service_inventory_event_mask(DrawObjFull *obj);
+void queue_single_actor_reaction_from_policy(DrawObjFull *obj, u32 what);
+s32 set_single_actor_navigation_destination(DrawObjFull *obj, f32 *pos, s32 room);
 void set_single_actor_goal_and_clear_nested_state_candidate(DrawObjFull *obj, u16 v);
-s32 advance_single_actor_navigation_candidate(DrawObjFull *obj);
+s32 advance_single_actor_navigation(DrawObjFull *obj);
 
-/* The partner's step to the player's place: every 90 frames counts unkFFC[1] up (queue_single_actor_reaction_from_policy_candidate 4 once
+/* The partner's step to the player's place: every 90 frames counts unkFFC[1] up (queue_single_actor_reaction_from_policy 4 once
    it has), starts toward the player's nearest place when in the player's room, and walks there. 1 while
-   service_single_actor_inventory_event_mask_candidate takes over. */
-s32 run_single_actor_flag_eight_reference_navigation_goal_candidate(DrawObjFull *obj) {
+   service_inventory_event_mask takes over. */
+s32 run_flag8_reference_nav_goal(DrawObjFull *obj) {
     DrawObjFull *p = &D_00476DD0[0];
     F3 pos;
     s32 place;
@@ -3630,7 +3630,7 @@ s32 run_single_actor_flag_eight_reference_navigation_goal_candidate(DrawObjFull 
     } else {
         obj->unk1000[0] = 0x5A;
         if (obj->unkFFC[1] != 0) {
-            queue_single_actor_reaction_from_policy_candidate(obj, 4);
+            queue_single_actor_reaction_from_policy(obj, 4);
         } else {
             obj->unkFFC[1]++;
         }
@@ -3639,7 +3639,7 @@ s32 run_single_actor_flag_eight_reference_navigation_goal_candidate(DrawObjFull 
     case 0:
         obj->unkFFC[0]++;
         obj->unk1096 = 2;
-        if (service_single_actor_inventory_event_mask_candidate(obj)) {
+        if (service_inventory_event_mask(obj)) {
             return 1;
         }
         /* fallthrough */
@@ -3648,7 +3648,7 @@ s32 run_single_actor_flag_eight_reference_navigation_goal_candidate(DrawObjFull 
             break;
         }
         pos = *(F3 *)p->unk38;
-        place = select_single_actor_position_node_query_mode_candidate(obj, pos.v, 1);
+        place = select_position_node_query_mode(obj, pos.v, 1);
         if (room_node_has_action_twelve(obj, obj->unk1E2, D_0048AEB0[obj->unk1E2], place)) {
             return 0;
         }
@@ -3659,14 +3659,14 @@ s32 run_single_actor_flag_eight_reference_navigation_goal_candidate(DrawObjFull 
             return 0;
         }
         copy_single_room_node_xyz(pos.v, obj->unk1E2, place);
-        if (set_single_actor_navigation_destination_candidate(obj, pos.v, obj->unk1E2) == -1) {
+        if (set_single_actor_navigation_destination(obj, pos.v, obj->unk1E2) == -1) {
             return 0;
         }
         set_single_actor_action_and_clear_substates(obj, 2);
         obj->unkFFC[0]++;
         /* fallthrough */
     case 2:
-        obj->unk105A = advance_single_actor_navigation_candidate(obj);
+        obj->unk105A = advance_single_actor_navigation(obj);
         if (obj->unk105A < 0) {
             return 0;
         }
@@ -3682,20 +3682,20 @@ extern u8 D_0048AEB0[];
 
 u16 func_00340140(const f32 *from, const f32 *to);
 
-s8 select_single_cross_room_route_candidate(DrawObjFull *obj, s32 id, s32 room, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa,
+s8 select_single_cross_room_route(DrawObjFull *obj, s32 id, s32 room, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa,
                  f32 *pb, s16 *link);
 
 /* The partner's next two places (and points) toward unk100D in room `room` (another room:
-   select_single_cross_room_route_candidate). */
-s8 select_single_actor_same_or_cross_room_route_candidate(DrawObjFull *obj, s32 unused, s32 room) {
+   select_single_cross_room_route). */
+s8 select_actor_room_route(DrawObjFull *obj, s32 unused, s32 room) {
     s8 r;
     f32 dist;
 
     if (obj->unk1E2 == room) {
-        r = dispatch_single_room_route_policy_candidate(obj, obj->unk1E2, obj->unk100C, obj->unk100D, &obj->unk100E,
+        r = dispatch_single_room_route_policy(obj, obj->unk1E2, obj->unk100C, obj->unk100D, &obj->unk100E,
                           &obj->unk100F, obj->unk101C, obj->unk1028, &dist, &obj->unk10AA, 0);
     } else {
-        r = select_single_cross_room_route_candidate(obj, obj->unk1E2, obj->unk1058, obj->unk100C, obj->unk100D, &obj->unk100E,
+        r = select_single_cross_room_route(obj, obj->unk1E2, obj->unk1058, obj->unk100C, obj->unk100D, &obj->unk100E,
                           &obj->unk100F, obj->unk101C, obj->unk1028, &obj->unk10AA);
     }
     obj->unk1065 = obj->unk100C;
@@ -3709,7 +3709,7 @@ u8 *get_single_actor_cross_room_visit_mask(s32 n);
    that leads into room and is a link's pair there, else through a pair the link table joins
    (func_008277E0). Gives the first two places and their positions and the link taken (-1: none);
    returns the first place. */
-s8 select_single_cross_room_route_candidate(DrawObjFull *obj, s32 id, s32 room, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa,
+s8 select_single_cross_room_route(DrawObjFull *obj, s32 id, s32 room, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa,
                  f32 *pb, s16 *link) {
     s32 i;
     u16 out[16];
@@ -3735,11 +3735,11 @@ s8 select_single_cross_room_route_candidate(DrawObjFull *obj, s32 id, s32 room, 
         return r;
     }
     used = get_single_actor_cross_room_visit_mask(obj->kind);
-    n = collect_and_sort_admitted_cross_room_links_candidate(obj, id, D_0048AEB0[id], from, out, first, second, posA, posB, used, 0, 0);
+    n = collect_sorted_room_links(obj, id, D_0048AEB0[id], from, out, first, second, posA, posB, used, 0, 0);
     if (n == 0) {
         return r;
     }
-    m = collect_and_sort_admitted_cross_room_links_candidate(obj, room, D_0048AEB0[room], to, in, NULL, NULL, NULL, NULL, used, 1, 1);
+    m = collect_sorted_room_links(obj, room, D_0048AEB0[room], to, in, NULL, NULL, NULL, NULL, used, 1, 1);
     if (m == 0) {
         return r;
     }
@@ -3794,10 +3794,10 @@ extern u8 D_0048AEB0[];
 u8 get_single_cross_room_adjacency_byte(s32 i, s32 player);
 s32 func_008277E0(DrawObjFull *obj, s32 from, s32 to, u8 *closed);
 
-#ifdef VERSION_F2   /* File 2 keeps collect_and_sort_admitted_cross_room_links_candidate's links in the type it writes */
+#ifdef VERSION_F2   /* File 2 keeps collect_sorted_room_links's links in the type it writes */
 typedef u16 LinkId;
 #else
-typedef u8 LinkId;  /* @bug collect_and_sort_admitted_cross_room_links_candidate writes u16s; File 1 reads them back as bytes */
+typedef u8 LinkId;  /* @bug collect_sorted_room_links writes u16s; File 1 reads them back as bytes */
 #endif
 
 #pragma optimization_level 4
@@ -3814,7 +3814,7 @@ s32 func_008277E0(DrawObjFull *obj, s32 from, s32 to, u8 *closed) {
 
     r = -1;
     l = &D_0084E2A0.links[from];
-    n = collect_and_sort_admitted_cross_room_links_candidate(obj, l->room, D_0048AEB0[l->room], l->place, (u16 *)ids, NULL, NULL, NULL, NULL, closed, 0,
+    n = collect_sorted_room_links(obj, l->room, D_0048AEB0[l->room], l->place, (u16 *)ids, NULL, NULL, NULL, NULL, closed, 0,
                       1);
     if (n == 0) {
         return r;
@@ -3844,7 +3844,7 @@ done:
 
 /* Each step of the partner's walk: on to the next place when it reaches the one it heads for
    (within 50, 100 when running); 1 when it has arrived, -1 when there is no way. */
-s32 advance_single_actor_navigation_candidate(DrawObjFull *obj) {
+s32 advance_single_actor_navigation(DrawObjFull *obj) {
     s32 res;
     f32 r;
     F3 a;
@@ -3856,7 +3856,7 @@ s32 advance_single_actor_navigation_candidate(DrawObjFull *obj) {
     }
     if (obj->unk1064 != 0) {
         obj->unk1064 = 0;
-        return refresh_single_actor_route_and_action_candidate(obj);
+        return refresh_single_actor_route_and_action(obj);
     }
     if (obj->unk54F == 0x1A) {
         r = 100.0f;
@@ -3865,7 +3865,7 @@ s32 advance_single_actor_navigation_candidate(DrawObjFull *obj) {
     } else {
         r = 50.0f;
     }
-    if (admit_single_room_node_edge_candidate(obj, obj->unk1065, obj->unk100E, obj->unk1E2) == 0) {
+    if (admit_single_room_node_edge(obj, obj->unk1065, obj->unk100E, obj->unk1E2) == 0) {
         return -1;
     }
     if (obj->unk1E2 == D_00306590.unk1C && obj->unk10A9 != 0) {
@@ -3873,7 +3873,7 @@ s32 advance_single_actor_navigation_candidate(DrawObjFull *obj) {
     }
     if (obj->unk1E2 != obj->unk1058) {
         if (obj->unk100E != obj->unk100F && obj->unk100C == obj->unk100E) {
-            res = refresh_single_actor_route_and_action_candidate(obj);
+            res = refresh_single_actor_route_and_action(obj);
         }
     } else if (obj->unk100D != obj->unk100E) {
         if (obj->unk100E == obj->unk100C) {
@@ -3889,7 +3889,7 @@ s32 advance_single_actor_navigation_candidate(DrawObjFull *obj) {
                 break;
             }
             if (positions_not_strictly_within_radius(r, a.v, b.v) == 0) {
-                res = refresh_single_actor_route_and_action_candidate(obj);
+                res = refresh_single_actor_route_and_action(obj);
             }
         }
     } else if (obj->unk100D == obj->unk100C) {
@@ -3917,9 +3917,9 @@ s32 advance_single_actor_navigation_candidate(DrawObjFull *obj) {
     return res;
 }
 
-/* The partner's next steps toward unk100D (select_single_actor_same_or_cross_room_route_candidate), its place marked seen, and how it
+/* The partner's next steps toward unk100D (select_actor_room_route), its place marked seen, and how it
    moves on the way (unk1056). -1: no way. */
-s32 refresh_single_actor_route_and_action_candidate(DrawObjFull *obj) {
+s32 refresh_single_actor_route_and_action(DrawObjFull *obj) {
     u16 kind = 0;
     SglLink *l;
     s32 i;
@@ -3927,7 +3927,7 @@ s32 refresh_single_actor_route_and_action_candidate(DrawObjFull *obj) {
     s32 j;
     SglPlace *q;
 
-    if (select_single_actor_same_or_cross_room_route_candidate(obj, obj->unk100D, obj->unk1058) == -1) {
+    if (select_actor_room_route(obj, obj->unk100D, obj->unk1058) == -1) {
         return -1;
     }
     D_0084E2B0[obj->unk1E2].seen[obj->unk100C] |= (u8)(1 << obj->kind);
@@ -3961,7 +3961,7 @@ s32 refresh_single_actor_route_and_action_candidate(DrawObjFull *obj) {
 
 /* Sets the partner off to pos in room `room`: its target place and the first steps (-1: no
    way). */
-s32 set_single_actor_navigation_destination_candidate(DrawObjFull *obj, f32 *pos, s32 room) {
+s32 set_single_actor_navigation_destination(DrawObjFull *obj, f32 *pos, s32 room) {
     s32 r;
     s32 turn;
     u16 a;
@@ -3974,13 +3974,13 @@ s32 set_single_actor_navigation_destination_candidate(DrawObjFull *obj, f32 *pos
     obj->unk10AA = -1;
     *(F3 *)obj->unk1010 = *(F3 *)pos;
     obj->unk1058 = room;
-#ifdef VERSION_F2   /* File 2's find_nearest_group_zero_room_node_candidate takes a third argument */
-    obj->unk100D = find_nearest_group_zero_room_node_candidate(pos, room, 0);
+#ifdef VERSION_F2   /* File 2's find_nearest_group_zero_room_node takes a third argument */
+    obj->unk100D = find_nearest_group_zero_room_node(pos, room, 0);
 #else
-    obj->unk100D = find_nearest_group_zero_room_node_candidate(pos, room);
+    obj->unk100D = find_nearest_group_zero_room_node(pos, room);
 #endif
-    clear_single_actor_link_visits_and_all_room_occupancy(obj->kind);
-    r = refresh_single_actor_route_and_action_candidate(obj);
+    clear_link_visits_and_occupancy(obj->kind);
+    r = refresh_single_actor_route_and_action(obj);
     if (r != -1) {
         switch (obj->unk54F) {
         case 0x1A:
@@ -4074,15 +4074,15 @@ s32 set_single_actor_navigation_destination_candidate(DrawObjFull *obj, f32 *pos
 
 /* Whether something in `mask` happened that should stop the partner's thinking step (0: it
    is busy and can't be stopped). */
-s32 test_single_actor_goal_interruption_mask_candidate(DrawObjFull *obj, s32 mask) {
+s32 test_single_actor_goal_interruption_mask(DrawObjFull *obj, s32 mask) {
     DrawObjFull *me = &D_00476DD0[0];
 
-#ifdef VERSION_F2   /* File 2 tests status 0x400 (its 0x200) first: test_single_actor_busy_state_candidate counts it as busy */
+#ifdef VERSION_F2   /* File 2 tests status 0x400 (its 0x200) first: test_single_actor_busy_state counts it as busy */
     if ((mask & 0x800) && (obj->unkBA0 & 0x400)) {
         return 1;
     }
 #endif
-    if (test_single_actor_busy_state_candidate(obj) != 0) {
+    if (test_single_actor_busy_state(obj) != 0) {
         return 0;
     }
     if ((mask & 0x80) && (obj->unkBA0 & 8)) {
@@ -4153,13 +4153,13 @@ s32 func_00823FF0(DrawObjFull *obj) {
 
     switch (obj->unkFFC[0]) {
     case 0:
-        place = choose_weighted_admitted_room_node_candidate(obj, obj->unk100C, obj->unk1E2, 0);
+        place = choose_weighted_admitted_room_node(obj, obj->unk100C, obj->unk1E2, 0);
         if (place == -1) {
             set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
             return 0;
         }
         copy_single_room_node_xyz(pos, obj->unk1E2, place);
-        if (set_single_actor_navigation_destination_candidate(obj, pos, obj->unk1E2) == -1) {
+        if (set_single_actor_navigation_destination(obj, pos, obj->unk1E2) == -1) {
             set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
             return 0;
         }
@@ -4168,7 +4168,7 @@ s32 func_00823FF0(DrawObjFull *obj) {
         obj->unkFFC[0]++;
         break;
     case 1:
-        obj->unk105A = advance_single_actor_navigation_candidate(obj);
+        obj->unk105A = advance_single_actor_navigation(obj);
         if (obj->unk105A < 0) {
             set_single_actor_action_and_clear_substates(obj, 0);
             set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
@@ -4184,11 +4184,11 @@ s32 func_00823FF0(DrawObjFull *obj) {
         } else if (obj->unkFF8 == 0) {
             if (obj->unk105A == 1) {
                 obj->unk1096 = 15;
-                if (service_single_actor_inventory_event_mask_candidate(obj) != 0) {
+                if (service_inventory_event_mask(obj) != 0) {
                     return 1;
                 }
                 obj->unkFFC[0]++;
-                obj->unk1000[0] = make_single_actor_random_counter_multiple_of_thirty_candidate(1, 4);
+                obj->unk1000[0] = roll_random_counter_times_30(1, 4);
             } else {
                 done = 1;
             }
@@ -4211,7 +4211,7 @@ s32 func_00823FF0(DrawObjFull *obj) {
         }
     }
 #endif
-    if (test_single_actor_goal_interruption_mask_candidate(obj, 0xFFF) != 0) {
+    if (test_single_actor_goal_interruption_mask(obj, 0xFFF) != 0) {
         done = 1;
     }
     if (done != 0) {
@@ -4221,22 +4221,22 @@ s32 func_00823FF0(DrawObjFull *obj) {
     return 0;
 }
 
-s32 test_single_actor_busy_state_candidate(DrawObjFull *obj);
+s32 test_single_actor_busy_state(DrawObjFull *obj);
 void copy_single_room_node_xyz(f32 *out, s32 id, s32 place);
-s32 test_filtered_navigation_segment_collision_candidate(f32 *from, f32 *to, u16 *hit);
-s32 set_single_actor_navigation_destination_candidate(DrawObjFull *obj, f32 *pos, s32 room);
-s32 advance_single_actor_navigation_candidate(DrawObjFull *obj);
-s32 service_single_actor_inventory_event_mask_candidate(DrawObjFull *obj);
-s32 test_single_actor_goal_interruption_mask_candidate(DrawObjFull *obj, s32 mask);
-s32 select_single_actor_position_node_query_mode_candidate(DrawObjFull *obj, f32 *pos, s32 mode);
+s32 test_nav_segment_collision(f32 *from, f32 *to, u16 *hit);
+s32 set_single_actor_navigation_destination(DrawObjFull *obj, f32 *pos, s32 room);
+s32 advance_single_actor_navigation(DrawObjFull *obj);
+s32 service_inventory_event_mask(DrawObjFull *obj);
+s32 test_single_actor_goal_interruption_mask(DrawObjFull *obj, s32 mask);
+s32 select_position_node_query_mode(DrawObjFull *obj, f32 *pos, s32 mode);
 s32 room_node_has_action_twelve(DrawObjFull *obj, s32 id, s32 unused, s32 place);
 SglLink *find_single_cross_room_link_by_triplet(s32 room, s32 variant, s32 place);
 extern u8 D_0048AEB0[];
 
 /* Thinking step: go to the first player (or, near it in its room, to a spot beside it) by
-   select_single_actor_position_node_query_mode_candidate, 0x12C frames at most when it set out from afar. 1 once it stops there. */
-/* @bug: mask is not set when unk1000[0] has just run out; test_single_actor_goal_interruption_mask_candidate gets what the register held. */
-s32 run_single_actor_reference_offset_follow_goal_candidate(DrawObjFull *obj) {
+   select_position_node_query_mode, 0x12C frames at most when it set out from afar. 1 once it stops there. */
+/* @bug: mask is not set when unk1000[0] has just run out; test_single_actor_goal_interruption_mask gets what the register held. */
+s32 run_reference_offset_follow_goal(DrawObjFull *obj) {
     s32 mask;
     DrawObjFull *p = &D_00476DD0[0];
     f32 dist = D_00386110[obj->kind][D_00476DD0[0].kind].dist;
@@ -4254,10 +4254,10 @@ s32 run_single_actor_reference_offset_follow_goal_candidate(DrawObjFull *obj) {
             } else {
                 pos.v[2] += 100.0f;
             }
-            if (test_filtered_navigation_segment_collision_candidate(p->unk38, pos.v, (u16 *)&out)) {
+            if (test_nav_segment_collision(p->unk38, pos.v, (u16 *)&out)) {
                 pos = *(F3 *)p->unk38;
             }
-            place = select_single_actor_position_node_query_mode_candidate(p, pos.v, 2);
+            place = select_position_node_query_mode(p, pos.v, 2);
             if (room_node_has_action_twelve(obj, p->unk1E2, D_0048AEB0[p->unk1E2], place)) {
                 set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
                 return 0;
@@ -4271,7 +4271,7 @@ s32 run_single_actor_reference_offset_follow_goal_candidate(DrawObjFull *obj) {
                 return 0;
             }
             copy_single_room_node_xyz(pos.v, p->unk1E2, place);
-            if (set_single_actor_navigation_destination_candidate(obj, pos.v, p->unk1E2) == -1) {
+            if (set_single_actor_navigation_destination(obj, pos.v, p->unk1E2) == -1) {
                 set_single_actor_goal_and_clear_nested_state_candidate(obj, 2);
                 return 0;
             }
@@ -4286,10 +4286,10 @@ s32 run_single_actor_reference_offset_follow_goal_candidate(DrawObjFull *obj) {
             } else {
                 pos.v[2] += 100.0f;
             }
-            if (test_filtered_navigation_segment_collision_candidate(p->unk38, pos.v, (u16 *)&out)) {
+            if (test_nav_segment_collision(p->unk38, pos.v, (u16 *)&out)) {
                 pos = *(F3 *)p->unk38;
             }
-            place = select_single_actor_position_node_query_mode_candidate(p, pos.v, 2);
+            place = select_position_node_query_mode(p, pos.v, 2);
             if (place == -1) {
                 set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
                 return 0;
@@ -4307,7 +4307,7 @@ s32 run_single_actor_reference_offset_follow_goal_candidate(DrawObjFull *obj) {
                 return 0;
             }
             copy_single_room_node_xyz(pos.v, p->unk1E2, place);
-            if (set_single_actor_navigation_destination_candidate(obj, pos.v, p->unk1E2) == -1) {
+            if (set_single_actor_navigation_destination(obj, pos.v, p->unk1E2) == -1) {
                 set_single_actor_goal_and_clear_nested_state_candidate(obj, 2);
                 return 0;
             }
@@ -4320,12 +4320,12 @@ s32 run_single_actor_reference_offset_follow_goal_candidate(DrawObjFull *obj) {
         obj->unkFFC[0]++;
         break;
     case 1:
-        if (obj->unkFFC[1] == 0 && obj->unk103A == 0 && dist <= 300.0f && !test_single_actor_busy_state_candidate(obj)) {
+        if (obj->unkFFC[1] == 0 && obj->unk103A == 0 && dist <= 300.0f && !test_single_actor_busy_state(obj)) {
             set_single_actor_action_and_clear_substates(obj, 0);
             set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
             return 1;
         }
-        obj->unk105A = advance_single_actor_navigation_candidate(obj);
+        obj->unk105A = advance_single_actor_navigation(obj);
         if (obj->unk105A < 0) {
             set_single_actor_action_and_clear_substates(obj, 0);
             set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
@@ -4334,7 +4334,7 @@ s32 run_single_actor_reference_offset_follow_goal_candidate(DrawObjFull *obj) {
         if (obj->unkFF8 == 0) {
             if (obj->unk105A == 1) {
                 obj->unk1096 = 0xF;
-                if (service_single_actor_inventory_event_mask_candidate(obj)) {
+                if (service_inventory_event_mask(obj)) {
                     return 1;
                 }
                 set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
@@ -4357,30 +4357,30 @@ s32 run_single_actor_reference_offset_follow_goal_candidate(DrawObjFull *obj) {
     } else {
         mask = 0xFFF;
     }
-    if (test_single_actor_goal_interruption_mask_candidate(obj, mask)) {
+    if (test_single_actor_goal_interruption_mask(obj, mask)) {
         set_single_actor_action_and_clear_substates(obj, 0);
         set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
     }
     return 0;
 }
 
-s8 choose_weighted_admitted_room_node_candidate(DrawObjFull *obj, s32 not, s32 room, s32 check);
-s32 select_single_actor_position_node_query_mode_candidate(DrawObjFull *obj, f32 *pos, s32 mode);
-s32 set_single_actor_navigation_destination_candidate(DrawObjFull *obj, f32 *pos, s32 room);
-s32 advance_single_actor_navigation_candidate(DrawObjFull *obj);
+s8 choose_weighted_admitted_room_node(DrawObjFull *obj, s32 not, s32 room, s32 check);
+s32 select_position_node_query_mode(DrawObjFull *obj, f32 *pos, s32 mode);
+s32 set_single_actor_navigation_destination(DrawObjFull *obj, f32 *pos, s32 room);
+s32 advance_single_actor_navigation(DrawObjFull *obj);
 s32 positions_not_strictly_within_radius(f32 r, f32 *pos, f32 *to);
-s32 service_single_actor_inventory_event_mask_candidate(DrawObjFull *obj);
-s32 test_single_actor_goal_interruption_mask_candidate(DrawObjFull *obj, s32 mask);
+s32 service_inventory_event_mask(DrawObjFull *obj);
+s32 test_single_actor_goal_interruption_mask(DrawObjFull *obj, s32 mask);
 void set_single_actor_goal_and_clear_nested_state_candidate(DrawObjFull *obj, u16 v);
 SglLink *find_single_cross_room_link_by_triplet(s32 room, s32 variant, s32 place);
 s32 room_node_has_action_twelve(DrawObjFull *obj, s32 id, s32 unused, s32 place);
-s32 make_single_actor_random_counter_multiple_of_thirty_candidate(s32 lo, s32 hi);
+s32 roll_random_counter_times_30(s32 lo, s32 hi);
 extern u8 D_0048AEB0[];
 
 /* The partner's step to the player: starts for a place in its own room, or for the player's nearest
    place from another room; walks there, giving up when the player leaves or enters its room; then waits
-   make_single_actor_random_counter_multiple_of_thirty_candidate's frames. 1 while service_single_actor_inventory_event_mask_candidate takes over (or on giving up). */
-s32 run_single_actor_room_sensitive_wander_follow_goal_candidate(DrawObjFull *obj) {
+   roll_random_counter_times_30's frames. 1 while service_inventory_event_mask takes over (or on giving up). */
+s32 run_room_wander_follow_goal(DrawObjFull *obj) {
     DrawObjFull *p = &D_00476DD0[0];
     F3 pos;
     s8 place;
@@ -4391,7 +4391,7 @@ s32 run_single_actor_room_sensitive_wander_follow_goal_candidate(DrawObjFull *ob
     case 0:
         if (obj->unk1E2 == p->unk1E2) {
             obj->unkFFC[1] = 0;
-            place = choose_weighted_admitted_room_node_candidate(obj, obj->unk100C, obj->unk1E2, 1);
+            place = choose_weighted_admitted_room_node(obj, obj->unk100C, obj->unk1E2, 1);
             if (place == -1) {
                 set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
                 return 0;
@@ -4401,7 +4401,7 @@ s32 run_single_actor_room_sensitive_wander_follow_goal_candidate(DrawObjFull *ob
         } else {
             obj->unkFFC[1] = 1;
             pos = *(F3 *)p->unk38;
-            place = select_single_actor_position_node_query_mode_candidate(p, pos.v, 1);
+            place = select_position_node_query_mode(p, pos.v, 1);
             if (room_node_has_action_twelve(obj, p->unk1E2, D_0048AEB0[p->unk1E2], place)) {
                 set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
                 return 0;
@@ -4412,7 +4412,7 @@ s32 run_single_actor_room_sensitive_wander_follow_goal_candidate(DrawObjFull *ob
             }
             room = p->unk1E2;
         }
-        if (set_single_actor_navigation_destination_candidate(obj, pos.v, room) == -1) {
+        if (set_single_actor_navigation_destination(obj, pos.v, room) == -1) {
             set_single_actor_goal_and_clear_nested_state_candidate(obj, 2);
             return 0;
         }
@@ -4434,7 +4434,7 @@ s32 run_single_actor_room_sensitive_wander_follow_goal_candidate(DrawObjFull *ob
             set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
             return 1;
         }
-        obj->unk105A = advance_single_actor_navigation_candidate(obj);
+        obj->unk105A = advance_single_actor_navigation(obj);
         if (obj->unk105A < 0) {
             set_single_actor_action_and_clear_substates(obj, 0);
             set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
@@ -4446,11 +4446,11 @@ s32 run_single_actor_room_sensitive_wander_follow_goal_candidate(DrawObjFull *ob
         if (obj->unkFF8 == 0) {
             if (obj->unk105A == 1) {
                 obj->unk1096 = 0xF;
-                if (service_single_actor_inventory_event_mask_candidate(obj)) {
+                if (service_inventory_event_mask(obj)) {
                     return 1;
                 }
                 obj->unkFFC[0]++;
-                obj->unk1000[0] = make_single_actor_random_counter_multiple_of_thirty_candidate(1, 4);
+                obj->unk1000[0] = roll_random_counter_times_30(1, 4);
                 set_single_actor_action_and_clear_substates(obj, 1);
             } else {
                 set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
@@ -4465,7 +4465,7 @@ s32 run_single_actor_room_sensitive_wander_follow_goal_candidate(DrawObjFull *ob
         }
         break;
     }
-    if (test_single_actor_goal_interruption_mask_candidate(obj, 0xFFF)) {
+    if (test_single_actor_goal_interruption_mask(obj, 0xFFF)) {
         set_single_actor_action_and_clear_substates(obj, 0);
         set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
     }
@@ -4473,9 +4473,9 @@ s32 run_single_actor_room_sensitive_wander_follow_goal_candidate(DrawObjFull *ob
 }
 
 /* A partner's thinking: its steps until one says stop. */
-void dispatch_single_actor_goal_with_immediate_reentry_candidate(DrawObjFull *obj) {
+void dispatch_goal_with_reentry(DrawObjFull *obj) {
     do {
-        reevaluate_single_actor_goal_from_priority_weights_candidate(obj);
+        reevaluate_goal_from_weights(obj);
     } while (D_00839240[obj->unkFF4](obj));
 }
 
@@ -4483,7 +4483,7 @@ extern void (*jtbl_00839490[])(DrawObjFull *obj); /* the moving steps' movements
 
 /* Moving step: unk1054 follows unk1056 (when the step's state allows, clearing it), then the
    movement it says. */
-void dispatch_single_waypoint_action_candidate(DrawObjFull *obj) {
+void dispatch_single_waypoint_action(DrawObjFull *obj) {
     s32 i;
 
     if ((u8)obj->unk1054 != (u8)obj->unk1056) {
@@ -4500,22 +4500,22 @@ void dispatch_single_waypoint_action_candidate(DrawObjFull *obj) {
 }
 
 
-Zone *find_global_region_object_for_actor_condition_candidate(DrawObjFull *obj, s32 n);
+Zone *find_region_object_for_actor(DrawObjFull *obj, s32 n);
 s32 classify_interaction_status_from_room_masks_and_scene_slot_state_candidate(s32 id);
-s32 derive_single_actor_condition_steering_mode_candidate(DrawObjFull *obj, s32 sw);
-void apply_single_actor_steering_control_flags_candidate(DrawObjFull *obj, s32 how);
+s32 derive_actor_steering_mode(DrawObjFull *obj, s32 sw);
+void apply_actor_steering_flags(DrawObjFull *obj, s32 how);
 
 /* Thinking step: going through the zone obj->unk1054 >> 8 names (a door or the like): (0, 1)
-   until derive_single_actor_condition_steering_mode_candidate gets it there, (2) by what classify_interaction_status_from_room_masks_and_scene_slot_state_candidate says of it (2 done, 3-5 ..., 1 / 6
+   until derive_actor_steering_mode gets it there, (2) by what classify_interaction_status_from_room_masks_and_scene_slot_state_candidate says of it (2 done, 3-5 ..., 1 / 6
    turn to it), into motion 10 or the 0x20000 state, (3) until it's through (or back to 2). */
-void run_single_waypoint_region_status_actions_three_four_candidate(DrawObjFull *obj) {
+void run_waypoint_region_actions_3_4(DrawObjFull *obj) {
     s32 r = -1;
     u16 dir;
     s32 k;
     Zone *z;
     s32 id;
 
-    z = find_global_region_object_for_actor_condition_candidate(obj, (obj->unk1054 >> 8) & 0xFF);
+    z = find_region_object_for_actor(obj, (obj->unk1054 >> 8) & 0xFF);
     if (z == NULL) {
         return;
     }
@@ -4538,7 +4538,7 @@ void run_single_waypoint_region_status_actions_three_four_candidate(DrawObjFull 
             obj->unk103A = 0;
         }
 #endif
-        r = derive_single_actor_condition_steering_mode_candidate(obj, (obj->unk1054 >> 8) & 0xFF);
+        r = derive_actor_steering_mode(obj, (obj->unk1054 >> 8) & 0xFF);
         if (r == 0) {
             break;
         }
@@ -4546,7 +4546,7 @@ void run_single_waypoint_region_status_actions_three_four_candidate(DrawObjFull 
         obj->unk1008[0]++;
         /* fall through */
     case 2:
-        r = derive_single_actor_condition_steering_mode_candidate(obj, (obj->unk1054 >> 8) & 0xFF);
+        r = derive_actor_steering_mode(obj, (obj->unk1054 >> 8) & 0xFF);
         switch (k) {
         case 2:
             set_single_actor_action_and_clear_substates(obj, 0);
@@ -4586,9 +4586,9 @@ void run_single_waypoint_region_status_actions_three_four_candidate(DrawObjFull 
         }
         break;
     }
-    apply_single_actor_steering_control_flags_candidate(obj, r);
+    apply_actor_steering_flags(obj, r);
 }
-Zone *find_region_candidate_for_actor_condition_candidate(DrawObjFull *obj, Zone **zones, s32 n, s32 sw);
+Zone *find_region_for_actor_condition(DrawObjFull *obj, Zone **zones, s32 n, s32 sw);
 
 s32 shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b,
                   s32 *kind);
@@ -4596,8 +4596,8 @@ s32 test_actor_yaw_against_opposite_direction_vector_heading_with_threshold_zero
 
 /* Whether something (of the kinds that can be opened or pushed) stands in the way to the next
    point, near enough (55) and test_actor_yaw_against_opposite_direction_vector_heading_with_threshold_zero_bypass says so. */
-s32 test_near_selected_waypoint_collision_candidate(DrawObjFull *obj);
-s32 test_near_selected_waypoint_collision_candidate(DrawObjFull *obj) {
+s32 test_near_selected_waypoint_collision(DrawObjFull *obj);
+s32 test_near_selected_waypoint_collision(DrawObjFull *obj) {
     s32 r = 0;
     s32 kind;
     f32 normal[3];
@@ -4634,8 +4634,8 @@ s32 test_near_selected_waypoint_collision_candidate(DrawObjFull *obj) {
 
 s32 Char_StartPickUp(DrawObjFull *obj, u8 item);
 
-s32 derive_single_actor_condition_steering_mode_candidate(DrawObjFull *obj, s32 sw);
-void apply_single_actor_steering_control_flags_candidate(DrawObjFull *obj, s32 how);
+s32 derive_actor_steering_mode(DrawObjFull *obj, s32 sw);
+void apply_actor_steering_flags(DrawObjFull *obj, s32 how);
 void start_nearby_related_actor_request_and_clear_interaction_bytes_candidate(DrawObjFull *obj);
 u16 func_00340140(const f32 *from, const f32 *to);
 
@@ -4646,7 +4646,7 @@ extern u8 D_003137AC[];         /* (File 2's options, +0xC) 1: 30 frames a secon
 /* Following step toward the first player, by unk100B: 0 (and others) while the status 8 holds,
    1 while that player is in action 0x30 with flag 0x1000000, 2 while in 0x25 (100 away at most, else
    80). Once it faces the player: 0 start_nearby_related_actor_request_and_clear_interaction_bytes_candidate, else holds the stick's second button. */
-void maintain_single_actor_reference_interaction_candidate(DrawObjFull *obj) {
+void maintain_reference_interaction(DrawObjFull *obj) {
     f32 dist = D_00386110[obj->kind][D_00476DD0[0].kind].dist;
     f32 limit;
     s32 r;
@@ -4693,7 +4693,7 @@ void maintain_single_actor_reference_interaction_candidate(DrawObjFull *obj) {
         return;
     }
     obj->unk1038 = func_00340140(obj->unk38, p->unk38);
-    r = derive_single_actor_condition_steering_mode_candidate(obj, -2);
+    r = derive_actor_steering_mode(obj, -2);
 #ifdef VERSION_F2   /* File 2: then waits out the u16 at 0x10D6 before stopping; holding 0x16, it starts that
                        wait (600-1199 frames, half at 30 a second) instead of calling start_nearby_related_actor_request_and_clear_interaction_bytes_candidate */
     switch (obj->unk1008[0]) {
@@ -4739,13 +4739,13 @@ void maintain_single_actor_reference_interaction_candidate(DrawObjFull *obj) {
         }
     }
 #endif
-    apply_single_actor_steering_control_flags_candidate(obj, r);
+    apply_actor_steering_flags(obj, r);
 }
 
 /* Fetching step: (0) goes to the first player while it faces it, until func_00637810 stops asking for
    item unk1090, (1) once the item's owner isn't that player, on (with remark 0xB for a plain item), (2)
    done when the weapon is no longer 9. */
-void run_single_reference_facing_request_669340_candidate(DrawObjFull *obj) {
+void request_reference_facing_669340(DrawObjFull *obj) {
     DrawObjFull *p = D_00476DD0;
     s32 r = -1;
     ItemSlot *e;
@@ -4753,7 +4753,7 @@ void run_single_reference_facing_request_669340_candidate(DrawObjFull *obj) {
     switch (obj->unk1008[0]) {
     case 0:
         obj->unk1038 = func_00340140(obj->unk38, p->unk38);
-        r = derive_single_actor_condition_steering_mode_candidate(obj, -2);
+        r = derive_actor_steering_mode(obj, -2);
         if ((u16)((u16)((u16)obj->unk92 - obj->unk1038) + 0x4000) < 0x8000) {
             r = -1;
             if (Char_StartPickUp(obj, obj->unk1090) == 0) {
@@ -4766,7 +4766,7 @@ void run_single_reference_facing_request_669340_candidate(DrawObjFull *obj) {
         if ((u16)e->owner != p->kind + 1) {
             obj->unk1008[0]++;
             if (e->unk6 < 10000) {
-                queue_single_actor_reaction_from_policy_candidate(obj, 0xB);
+                queue_single_actor_reaction_from_policy(obj, 0xB);
             }
         }
         break;
@@ -4777,13 +4777,13 @@ void run_single_reference_facing_request_669340_candidate(DrawObjFull *obj) {
         break;
     }
     obj->unkFF2[0] = 0;
-    apply_single_actor_steering_control_flags_candidate(obj, r);
+    apply_actor_steering_flags(obj, r);
 }
 
 /* The heading the partner should take (unk1038): toward its next point (sw -1), or at the
    zone of switch sw (its own heading for kinds 0/1/2/6, else toward it); 0 when it may walk
    on, 2 when it must turn first, -1 otherwise. sw -2: whether it faces unk1038 already. */
-s32 derive_single_actor_condition_steering_mode_candidate(DrawObjFull *obj, s32 sw) {
+s32 derive_actor_steering_mode(DrawObjFull *obj, s32 sw) {
     s32 r = -1;
     Zone *z;
     u16 a;
@@ -4802,7 +4802,7 @@ s32 derive_single_actor_condition_steering_mode_candidate(DrawObjFull *obj, s32 
             r = 2;
         }
     } else {
-        z = find_global_region_object_for_actor_condition_candidate(obj, sw);
+        z = find_region_object_for_actor(obj, sw);
         switch (z->kind) {
         default:
         case 3:
@@ -4831,7 +4831,7 @@ s32 derive_single_actor_condition_steering_mode_candidate(DrawObjFull *obj, s32 
             break;
         }
         d = (u16)obj->unk92 - a;
-        if (find_region_candidate_for_actor_condition_candidate(obj, D_0084E0A0, D_0023C264, sw) != 0) {
+        if (find_region_for_actor_condition(obj, D_0084E0A0, D_0023C264, sw) != 0) {
             r = -1;
             obj->unkFF2[1] = 1;
             if ((u16)(d + 0x1000) > 0x2000) {
@@ -4905,7 +4905,7 @@ s32 derive_single_actor_condition_steering_mode_candidate(DrawObjFull *obj, s32 
 #endif
         }
     }
-    if (test_near_selected_waypoint_collision_candidate(obj) != 0) {
+    if (test_near_selected_waypoint_collision(obj) != 0) {
         obj->unkFF2[1] = 1;
 #ifdef VERSION_F2
         if (obj->unk54F == 0x16) {
@@ -4920,14 +4920,14 @@ extern f32 D_00306338[3];       /* the camera */
 extern f32 D_00306344[3];       /* and what it looks at */
 s16 func_00346C50(const f32 *a, const f32 *b);
 
-/* The partner's controls for this frame by how it should turn (derive_single_actor_condition_steering_mode_candidate's: 0 walk the
+/* The partner's controls for this frame by how it should turn (derive_actor_steering_mode's: 0 walk the
    stick toward unk1038, 1/2 press, 3 turn, 4 turn and step; -1 nothing). */
-void apply_single_actor_steering_control_flags_candidate(DrawObjFull *obj, s32 how);
+void apply_actor_steering_flags(DrawObjFull *obj, s32 how);
 s32 Char_StartPickUp(DrawObjFull *obj, u8 item);
 
 /* Thinking step: (0) until Char_StartPickUp says no for item unk1090 (then step 0), and on to 1 at
-   motion 9; (1) step 0 once out of motion 9; each frame apply_single_actor_steering_control_flags_candidate. */
-void run_single_actor_request_669340_candidate(DrawObjFull *obj) {
+   motion 9; (1) step 0 once out of motion 9; each frame apply_actor_steering_flags. */
+void run_single_actor_request_669340(DrawObjFull *obj) {
     switch (obj->unk1008[0]) {
     case 0:
         if (Char_StartPickUp(obj, obj->unk1090) != 0) {
@@ -4944,13 +4944,13 @@ void run_single_actor_request_669340_candidate(DrawObjFull *obj) {
         }
         break;
     }
-    apply_single_actor_steering_control_flags_candidate(obj, -1);
+    apply_actor_steering_flags(obj, -1);
 }
 
 s32 Char_StartUseItem(DrawObjFull *obj, u8 item);
 
-/* Thinking step: the same with Char_StartUseItem and motion 0x17, without apply_single_actor_steering_control_flags_candidate. */
-void run_single_actor_request_669040_candidate(DrawObjFull *obj) {
+/* Thinking step: the same with Char_StartUseItem and motion 0x17, without apply_actor_steering_flags. */
+void run_single_actor_request_669040(DrawObjFull *obj) {
     switch (obj->unk1008[0]) {
     case 0:
         if (Char_StartUseItem(obj, obj->unk1090) != 0) {
@@ -4972,7 +4972,7 @@ void run_single_actor_request_669040_candidate(DrawObjFull *obj) {
 #ifdef VERSION_F2
 s32 func_0063D680(DrawObjFull *obj);
 
-/* File 2: as run_single_actor_request_669040_candidate, for weapon 0x3F. */
+/* File 2: as run_single_actor_request_669040, for weapon 0x3F. */
 void func_007DB970(DrawObjFull *obj) {
     switch (obj->unk1008[0]) {
     case 0:
@@ -4993,7 +4993,7 @@ void func_007DB970(DrawObjFull *obj) {
 }
 #endif
 
-void apply_single_actor_steering_control_flags_candidate(DrawObjFull *obj, s32 how) {
+void apply_actor_steering_flags(DrawObjFull *obj, s32 how) {
     u16 d; u16 h;
     u16 cam;
 
@@ -5082,20 +5082,20 @@ void apply_single_actor_steering_control_flags_candidate(DrawObjFull *obj, s32 h
 }
 
 /* Movement 0: stop (or wait for the way). */
-void steer_single_waypoint_default_action_candidate(DrawObjFull *obj) {
+void steer_single_waypoint_default_action(DrawObjFull *obj) {
     if (obj->unk105A == 1) {
         set_single_actor_action_and_clear_substates(obj, 0);
     } else {
-        apply_single_actor_steering_control_flags_candidate(obj, derive_single_actor_condition_steering_mode_candidate(obj, -1));
+        apply_actor_steering_flags(obj, derive_actor_steering_mode(obj, -1));
     }
 }
 
-s32 derive_single_actor_condition_steering_mode_candidate(DrawObjFull *obj, s32 sw);
-void apply_single_actor_steering_control_flags_candidate(DrawObjFull *obj, s32 how);
+s32 derive_actor_steering_mode(DrawObjFull *obj, s32 sw);
+void apply_actor_steering_flags(DrawObjFull *obj, s32 how);
 
 /* A thinking step through a switch: walk to it (unk1054 >> 8), wait to reach the start, note a free
    switch zone in the way and turn to climb, then go. */
-void run_single_waypoint_actions_one_two_eight_nine_candidate(DrawObjFull *obj) {
+void run_waypoint_actions_1_2_8_9(DrawObjFull *obj) {
     s32 r = -1;
     s32 i;
     u8 how;             /* unk1054's low byte */
@@ -5109,7 +5109,7 @@ void run_single_waypoint_actions_one_two_eight_nine_candidate(DrawObjFull *obj) 
         if (obj->unk54F == 0x1A) {
             obj->unk1008[0]++;
         } else {
-            r = derive_single_actor_condition_steering_mode_candidate(obj, (u8)(obj->unk1054 >> 8));
+            r = derive_actor_steering_mode(obj, (u8)(obj->unk1054 >> 8));
             if (r == -1) {
                 obj->unkFF2[1] = 1;     /* 0xFF3 */
             } else if (obj->unk10A4 >= 0x1E) {
@@ -5169,17 +5169,17 @@ void run_single_waypoint_actions_one_two_eight_nine_candidate(DrawObjFull *obj) 
         set_single_actor_action_and_clear_substates(obj, 0);
         break;
     }
-    apply_single_actor_steering_control_flags_candidate(obj, r);
+    apply_actor_steering_flags(obj, r);
 }
 
 /* The partner's moves for this frame (unk105B set). */
-void dispatch_single_actor_off_room_action_candidate(DrawObjFull *obj) {
-    synthesize_single_actor_off_room_state_code_candidate(obj);
+void dispatch_single_actor_off_room_action(DrawObjFull *obj) {
+    synthesize_off_room_state_code(obj);
     D_008394D0[obj->unkFF8](obj);
 }
 
 /* The partner's moves for this frame. */
-void dispatch_single_actor_action_unless_paused_candidate(DrawObjFull *obj) {
+void dispatch_actor_action_unless_paused(DrawObjFull *obj) {
     if (D_00306590.unk10[2] == 0) {
         D_00839460[obj->unkFF8](obj);
     }
@@ -5204,11 +5204,11 @@ void update_single_actor_observations_goal_and_action_candidate(DrawObjFull *obj
     if (D_00306590.unk10[2] == 0 && !obj->unkFF1 && !obj->unkBD0 && !D_0048C01D[0] &&
         !(obj->unkBA0 & 0x20)) {
         func_00822520(obj);
-        dispatch_single_actor_goal_with_immediate_reentry_candidate(obj);
+        dispatch_goal_with_reentry(obj);
         if (obj->unk105B) {
-            dispatch_single_actor_off_room_action_candidate(obj);
+            dispatch_single_actor_off_room_action(obj);
         } else {
-            dispatch_single_actor_action_unless_paused_candidate(obj);
+            dispatch_actor_action_unless_paused(obj);
         }
     }
 }
@@ -5218,9 +5218,9 @@ extern u16 D_00838CC0[];        /* per character: frames a reaction's unk10B8 ho
 extern s8 D_00838D60[][4];      /* danger by enemy class: three distances (in 100s), priority */
 extern u8 D_00839AB0[];         /* each enemy kind's class */
 extern u8 D_0023B900[4];        /* by unk106C */
-s32 select_single_actor_position_node_query_mode_candidate(DrawObjFull *obj, f32 *pos, s32 a);
-s32 test_single_actor_busy_state_candidate(DrawObjFull *obj);
-s32 collect_actor_current_or_forward_region_candidates_candidate(DrawObjFull *obj, Zone **out);
+s32 select_position_node_query_mode(DrawObjFull *obj, f32 *pos, s32 a);
+s32 test_single_actor_busy_state(DrawObjFull *obj);
+s32 collect_actor_current_or_forward_regions(DrawObjFull *obj, Zone **out);
 f32 turn65536_units_to_radians_single_wrap(u32 a);
 void flvecRotY(f32 *v, f32 angle);
 s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
@@ -5238,10 +5238,10 @@ u16 func_001ADEF0(s32 n);
 
 /* Queues a remark (what, 0-12) for the partner, by chance: 0x109A frames on, it says 0x1099. 5-8
    ask for its strongest feeling (0x10C8): otherwise 0xB (3, fear) or 0xA. */
-void queue_single_actor_reaction_from_policy_candidate(DrawObjFull *obj, u32 what);
+void queue_single_actor_reaction_from_policy(DrawObjFull *obj, u32 what);
 #pragma push
 #pragma optimization_level 4
-void queue_single_actor_reaction_from_policy_candidate(DrawObjFull *obj, u32 what) {
+void queue_single_actor_reaction_from_policy(DrawObjFull *obj, u32 what) {
     s8 *t;
     s8 *e;
     s32 i;
@@ -5371,10 +5371,10 @@ void func_00822520(DrawObjFull *obj) {
     } else {
         other = &D_00476DD0[1];
     }
-    obj->unk100C = select_single_actor_position_node_query_mode_candidate(obj, obj->unk38, 0);
+    obj->unk100C = select_position_node_query_mode(obj, obj->unk38, 0);
     if (obj->unk1E2 == D_00306590.unk1C) {
-        D_0023C264 = collect_actor_current_or_forward_region_candidates_candidate(obj, D_0084E0A0);
-        if (test_single_actor_busy_state_candidate(obj) == 0) {
+        D_0023C264 = collect_actor_current_or_forward_regions(obj, D_0084E0A0);
+        if (test_single_actor_busy_state(obj) == 0) {
             v[0] = 0.0f;
             v[1] = 0.0f;
             v[2] = 100.0f;
@@ -5604,7 +5604,7 @@ void func_00822520(DrawObjFull *obj) {
         say = 19;
     }
     if (say != -1) {
-        queue_single_actor_reaction_from_policy_candidate(obj, say);
+        queue_single_actor_reaction_from_policy(obj, say);
     }
     if (p->t0 != 0) {
         (p->t0)--;
@@ -5661,7 +5661,7 @@ void func_00822520(DrawObjFull *obj) {
 #else
 /* A partner's look at the scene each frame: where it waits, whether it is stuck, how it
    stands to us and the other partner, its wishes (unk10C8: mode's + reaction's + danger's),
-   the nearest dangerous enemy, and what to say (queue_single_actor_reaction_from_policy_candidate). */
+   the nearest dangerous enemy, and what to say (queue_single_actor_reaction_from_policy). */
 void func_00822520(DrawObjFull *obj) {
     s32 say = -1;
     DrawObjFull *me = &D_00476DD0[0];
@@ -5688,10 +5688,10 @@ void func_00822520(DrawObjFull *obj) {
     } else {
         other = &D_00476DD0[1];
     }
-    obj->unk100C = select_single_actor_position_node_query_mode_candidate(obj, obj->unk38, 0);
+    obj->unk100C = select_position_node_query_mode(obj, obj->unk38, 0);
     if (obj->unk1E2 == D_00306590.unk1C) {
-        D_0023C264 = collect_actor_current_or_forward_region_candidates_candidate(obj, D_0084E0A0);
-        if (test_single_actor_busy_state_candidate(obj) == 0) {
+        D_0023C264 = collect_actor_current_or_forward_regions(obj, D_0084E0A0);
+        if (test_single_actor_busy_state(obj) == 0) {
             v[0] = 0.0f;
             v[1] = 0.0f;
             v[2] = 100.0f;
@@ -5906,7 +5906,7 @@ void func_00822520(DrawObjFull *obj) {
         say = 1;
     }
     if (say != -1) {
-        queue_single_actor_reaction_from_policy_candidate(obj, say);
+        queue_single_actor_reaction_from_policy(obj, say);
     }
     if (obj->unk109A != 0) {
         obj->unk109A--;
@@ -5946,7 +5946,7 @@ void reset_single_actor_ai_session_state_candidate(DrawObjFull *obj) {
     D_008534C0[0] = 0;
     if (obj->isNpc != 0) {
         register_unique_room_entity_kind_and_id_in_first_free_slot(0, obj->kind);
-        publish_single_actor_control_byte_candidate(obj, 0);
+        publish_single_actor_control_byte(obj, 0);
         obj->unk105B = 0xFF;
         obj->unk1064 = 0;
         obj->unkFF1 = 0;
@@ -6010,26 +6010,26 @@ void clear_single_actor_action_substates(DrawObjFull *obj, u16 v) {
     obj->unk103A = 0;
 }
 
-s32 test_filtered_navigation_segment_collision_candidate(f32 *from, f32 *to, u16 *hit);
+s32 test_nav_segment_collision(f32 *from, f32 *to, u16 *hit);
 
 /* 0 when pos is within r of to. */
 s32 positions_not_strictly_within_radius(f32 r, f32 *pos, f32 *to) {
     return !(flvecCalcDistance(pos, to) < r);
 }
 
-s32 admit_single_room_node_edge_candidate(DrawObjFull *obj, s32 place, s32 a, s32 id);
-s8 select_room_route_from_four_ranked_candidates_candidate(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa, f32 *pb,
+s32 admit_single_room_node_edge(DrawObjFull *obj, s32 place, s32 a, s32 id);
+s8 select_room_route_from_four_rankeds(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa, f32 *pb,
                  f32 *dist);
-s8 select_room_route_from_first_ranked_candidate_candidate(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa, f32 *pb,
+s8 select_room_route_from_first_ranked(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa, f32 *pb,
                  f32 *dist);
-s8 select_lowest_bounded_cost_room_route_candidate(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa, f32 *pb,
+s8 select_lowest_bounded_cost_room_route(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa, f32 *pb,
                  f32 *dist);
-s32 admit_single_cross_room_link_condition_candidate(DrawObjFull *obj, SglLink *l);
+s32 admit_single_cross_room_link_condition(DrawObjFull *obj, SglLink *l);
 
 /* The way from place `from` to place `to` of room id (mode 0, 1 or 2 picks the search): the
    next places and their points; *link gets the room link at `to` the partner may take (-1:
    none). -1 when there is none. */
-s8 dispatch_single_room_route_policy_candidate(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa, f32 *pb,
+s8 dispatch_single_room_route_policy(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa, f32 *pb,
                  f32 *e, s16 *link, s32 mode) {
     s32 r;
     s32 i;
@@ -6045,15 +6045,15 @@ s8 dispatch_single_room_route_policy_candidate(DrawObjFull *obj, s32 id, s32 fro
         *(F3 *)pb = *(F3 *)v;
         r = from;
     } else {
-        if (find_single_cross_room_link_by_triplet(id, D_0048AEB0[id], to) != 0 && admit_single_room_node_edge_candidate(obj, to, -1, id) == 0) {
+        if (find_single_cross_room_link_by_triplet(id, D_0048AEB0[id], to) != 0 && admit_single_room_node_edge(obj, to, -1, id) == 0) {
             return -1;
         }
         if (mode == 0) {
-            r = select_room_route_from_four_ranked_candidates_candidate(obj, id, from, to, na, nb, pa, pb, e);
+            r = select_room_route_from_four_rankeds(obj, id, from, to, na, nb, pa, pb, e);
         } else if (mode == 1) {
-            r = select_room_route_from_first_ranked_candidate_candidate(obj, id, from, to, na, nb, pa, pb, e);
+            r = select_room_route_from_first_ranked(obj, id, from, to, na, nb, pa, pb, e);
         } else {
-            r = select_lowest_bounded_cost_room_route_candidate(obj, id, from, to, na, nb, pa, pb, e);
+            r = select_lowest_bounded_cost_room_route(obj, id, from, to, na, nb, pa, pb, e);
         }
     }
     *link = -1;
@@ -6062,7 +6062,7 @@ s8 dispatch_single_room_route_policy_candidate(DrawObjFull *obj, s32 id, s32 fro
         rv = &D_0048AC10.roomVariant[id];
         for (i = 0; i < D_0084E2A0.size; i++, l++) {
             if (l->room == id && l->variant == *rv && l->place == to) {
-                if (admit_single_cross_room_link_condition_candidate(obj, l) == 1) {
+                if (admit_single_cross_room_link_condition(obj, l) == 1) {
                     *link = i;
                     break;
                 }
@@ -6085,14 +6085,14 @@ SglLink *find_single_cross_room_link_by_triplet(s32 room, s32 variant, s32 place
     return NULL;
 }
 
-/* The room link at place `place` of room/variant that obj can take (admit_single_cross_room_link_condition_candidate), or NULL. */
-SglLink *find_admitted_single_cross_room_link_candidate(DrawObjFull *obj, s32 room, s32 variant, s32 place) {
+/* The room link at place `place` of room/variant that obj can take (admit_single_cross_room_link_condition), or NULL. */
+SglLink *find_admitted_single_cross_room_link(DrawObjFull *obj, s32 room, s32 variant, s32 place) {
     s32 i;
     SglLink *l = D_0084E2A0.links;
 
     for (i = 0; i < D_0084E2A0.size; i++, l++) {
         if (l->room == room && l->variant == variant && l->place == place) {
-            if (admit_single_cross_room_link_condition_candidate(obj, l) == 1) {
+            if (admit_single_cross_room_link_condition(obj, l) == 1) {
                 return l;
             }
         }
@@ -6101,18 +6101,18 @@ SglLink *find_admitted_single_cross_room_link_candidate(DrawObjFull *obj, s32 ro
 }
 
 
-s32 admit_single_room_condition_record_candidate(DrawObjFull *obj, s32 n, s32 id);
+s32 admit_single_room_condition_record(DrawObjFull *obj, s32 n, s32 id);
 
-s32 admit_single_cross_room_link_condition_candidate(DrawObjFull *obj, SglLink *l) {
-    return admit_single_room_condition_record_candidate(obj, l->unk3, l->room);
+s32 admit_single_cross_room_link_condition(DrawObjFull *obj, SglLink *l) {
+    return admit_single_room_condition_record(obj, l->unk3, l->room);
 }
 
 extern s8 D_008A34C0[0x80];     /* the search's places: 1 visited/closed, -1 open */
-s32 follow_first_ranked_room_route_recursive_candidate(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s32 to, s32 depth, s32 *next,
+s32 follow_first_ranked_room_route_recursive(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s32 to, s32 depth, s32 *next,
                   f32 *dist);
-s8 select_room_route_from_four_ranked_candidates_candidate(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa, f32 *pb,
+s8 select_room_route_from_four_rankeds(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa, f32 *pb,
                  f32 *dist);
-s32 follow_first_ranked_room_route_recursive_candidate(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s32 to, s32 depth, s32 *next,
+s32 follow_first_ranked_room_route_recursive(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s32 to, s32 depth, s32 *next,
                   f32 *dist) {
     s32 k = 0;
     s32 hop;
@@ -6135,7 +6135,7 @@ s32 follow_first_ranked_room_route_recursive_candidate(DrawObjFull *obj, s32 id,
         if (D_008A34C0[hop] != -1) {
             continue;
         }
-        if (admit_single_room_node_edge_candidate(obj, at, hop, id) == 0) {
+        if (admit_single_room_node_edge(obj, at, hop, id) == 0) {
             continue;
         }
         *dist += pl[at].cost[k];
@@ -6144,7 +6144,7 @@ s32 follow_first_ranked_room_route_recursive_candidate(DrawObjFull *obj, s32 id,
             found = 1;
             break;
         }
-        if (follow_first_ranked_room_route_recursive_candidate(obj, id, pl, hop, to, depth + 1, next, dist) != -1) {
+        if (follow_first_ranked_room_route_recursive(obj, id, pl, hop, to, depth + 1, next, dist) != -1) {
             got = hop;
             found = 1;
             break;
@@ -6157,10 +6157,10 @@ s32 follow_first_ranked_room_route_recursive_candidate(DrawObjFull *obj, s32 id,
     return found;
 }
 
-f32 search_four_neighbor_room_costs_recursive_candidate(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s32 to, s32 depth, s32 *next, f32 total);
+f32 search_neighbor_room_costs(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s32 to, s32 depth, s32 *next, f32 total);
 
-/* Search 3 for the shortest way from `from` to `to`: each place `from` leads to, then search_four_neighbor_room_costs_recursive_candidate on. */
-s8 select_lowest_bounded_cost_room_route_candidate(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa, f32 *pb,
+/* Search 3 for the shortest way from `from` to `to`: each place `from` leads to, then search_neighbor_room_costs on. */
+s8 select_lowest_bounded_cost_room_route(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa, f32 *pb,
                  f32 *dist) {
     f32 best;
     s32 nb2 = -1;
@@ -6182,7 +6182,7 @@ s8 select_lowest_bounded_cost_room_route_candidate(DrawObjFull *obj, s32 id, s32
             if (hop < 0) {
                 continue;
             }
-            if (admit_single_room_node_edge_candidate(obj, from, hop, id) == 0) {
+            if (admit_single_room_node_edge(obj, from, hop, id) == 0) {
                 continue;
             }
             if (hop == to) {
@@ -6191,7 +6191,7 @@ s8 select_lowest_bounded_cost_room_route_candidate(DrawObjFull *obj, s32 id, s32
             }
             memset(D_008A34C0, 0xFF, 0x80);
             D_008A34C0[from] = 1;
-            d = search_four_neighbor_room_costs_recursive_candidate(obj, id, pl, hop, to, 1, &next, (u32)pl[from].cost[k]);
+            d = search_neighbor_room_costs(obj, id, pl, hop, to, 1, &next, (u32)pl[from].cost[k]);
             if (!(best <= d)) {
                 r = hop;
                 best = d;
@@ -6220,7 +6220,7 @@ s8 select_lowest_bounded_cost_room_route_candidate(DrawObjFull *obj, s32 id, s32
 
 /* The search's walk from place at toward to (four links a place): the length of the shortest way found
    (10000: none), its first step in *next at depth 1. */
-f32 search_four_neighbor_room_costs_recursive_candidate(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s32 to, s32 depth, s32 *next, f32 total) {
+f32 search_neighbor_room_costs(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s32 to, s32 depth, s32 *next, f32 total) {
     f32 r;
     f32 best = 10000;
     s32 k;
@@ -6238,7 +6238,7 @@ f32 search_four_neighbor_room_costs_recursive_candidate(DrawObjFull *obj, s32 id
         if (D_008A34C0[hop] != -1) {
             continue;
         }
-        if (admit_single_room_node_edge_candidate(obj, at, hop, id) == 0) {
+        if (admit_single_room_node_edge(obj, at, hop, id) == 0) {
             continue;
         }
         n++;
@@ -6248,7 +6248,7 @@ f32 search_four_neighbor_room_costs_recursive_candidate(DrawObjFull *obj, s32 id
             got = hop;
             break;
         }
-        r = search_four_neighbor_room_costs_recursive_candidate(obj, id, pl, hop, to, depth + 1, next, d);
+        r = search_neighbor_room_costs(obj, id, pl, hop, to, depth + 1, next, d);
         if (!(best <= r)) {
             best = r;
             got = hop;
@@ -6264,7 +6264,7 @@ f32 search_four_neighbor_room_costs_recursive_candidate(DrawObjFull *obj, s32 id
     return best;
 }
 
-s8 select_room_route_from_four_ranked_candidates_candidate(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa, f32 *pb,
+s8 select_room_route_from_four_rankeds(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa, f32 *pb,
                  f32 *dist) {
     s32 nb2 = -1;
     s32 hop;
@@ -6292,7 +6292,7 @@ s8 select_room_route_from_four_ranked_candidates_candidate(DrawObjFull *obj, s32
             if ((1 << obj->kind) & D_0084E2B0[id].seen[hop]) {
                 continue;
             }
-            if (admit_single_room_node_edge_candidate(obj, from, hop, id) == 0) {
+            if (admit_single_room_node_edge(obj, from, hop, id) == 0) {
                 continue;
             }
             *dist = pl[from].cost[k];
@@ -6308,7 +6308,7 @@ s8 select_room_route_from_four_ranked_candidates_candidate(DrawObjFull *obj, s32
                 }
             }
             D_008A34C0[from] = 1;
-            if (follow_first_ranked_room_route_recursive_candidate(obj, id, pl, hop, to, 1, &next, dist) != -1) {
+            if (follow_first_ranked_room_route_recursive(obj, id, pl, hop, to, 1, &next, dist) != -1) {
                 nb2 = next;
                 r = hop;
                 break;
@@ -6333,12 +6333,12 @@ s8 select_room_route_from_four_ranked_candidates_candidate(DrawObjFull *obj, s32
     return r;
 }
 
-s32 follow_first_ranked_room_route_policy_one_recursive_candidate(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s32 to, s32 depth, s32 *next,
+s32 follow_ranked_room_route(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s32 to, s32 depth, s32 *next,
                   f32 *dist);
 
 /* The depth-first part of search 1: from place `at` on to `to`; *next gets the second step
    (at depth 1), *dist adds up. 1 when found, -1 not. */
-s32 follow_first_ranked_room_route_policy_one_recursive_candidate(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s32 to, s32 depth, s32 *next,
+s32 follow_ranked_room_route(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s32 to, s32 depth, s32 *next,
                   f32 *dist) {
     s32 k = 0;
     s32 hop;
@@ -6361,7 +6361,7 @@ s32 follow_first_ranked_room_route_policy_one_recursive_candidate(DrawObjFull *o
         if (D_008A34C0[hop] != -1) {
             continue;
         }
-        if (admit_single_room_node_edge_candidate(obj, at, hop, id) == 0) {
+        if (admit_single_room_node_edge(obj, at, hop, id) == 0) {
             continue;
         }
         *dist += pl[at].cost[k];
@@ -6370,7 +6370,7 @@ s32 follow_first_ranked_room_route_policy_one_recursive_candidate(DrawObjFull *o
             found = 1;
             break;
         }
-        if (follow_first_ranked_room_route_policy_one_recursive_candidate(obj, id, pl, hop, to, depth + 1, next, dist) != -1) {
+        if (follow_ranked_room_route(obj, id, pl, hop, to, depth + 1, next, dist) != -1) {
             got = hop;
             found = 1;
             break;
@@ -6383,8 +6383,8 @@ s32 follow_first_ranked_room_route_policy_one_recursive_candidate(DrawObjFull *o
     return found;
 }
 
-/* Search 1 for the way from `from` to `to`: the first route step, then follow_first_ranked_room_route_policy_one_recursive_candidate on. */
-s8 select_room_route_from_first_ranked_candidate_candidate(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa, f32 *pb,
+/* Search 1 for the way from `from` to `to`: the first route step, then follow_ranked_room_route on. */
+s8 select_room_route_from_first_ranked(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa, f32 *pb,
                  f32 *dist) {
     s32 nb2 = -1;
     s32 hop;
@@ -6412,7 +6412,7 @@ s8 select_room_route_from_first_ranked_candidate_candidate(DrawObjFull *obj, s32
             if ((1 << obj->kind) & D_0084E2B0[id].seen[hop]) {
                 continue;
             }
-            if (admit_single_room_node_edge_candidate(obj, from, hop, id) == 0) {
+            if (admit_single_room_node_edge(obj, from, hop, id) == 0) {
                 continue;
             }
             *dist = pl[from].cost[k];
@@ -6428,7 +6428,7 @@ s8 select_room_route_from_first_ranked_candidate_candidate(DrawObjFull *obj, s32
                 }
             }
             D_008A34C0[from] = 1;
-            if (follow_first_ranked_room_route_policy_one_recursive_candidate(obj, id, pl, hop, to, 1, &next, dist) != -1) {
+            if (follow_ranked_room_route(obj, id, pl, hop, to, 1, &next, dist) != -1) {
                 nb2 = next;
                 r = hop;
                 break;
@@ -6460,10 +6460,10 @@ extern u16 D_0048AFB0[][6];
 static inline s32 BitOf(u16 w, s32 b) {
     return w & (1 << b);
 }
-s32 resolve_actor_applicable_room_condition_candidate(DrawObjFull *obj, s32 n, s32 id);
+s32 resolve_actor_applicable_room_condition(DrawObjFull *obj, s32 n, s32 id);
 
 /* Switch n of room id if it concerns the partner (kind 1: by who), else -1. */
-s32 resolve_actor_applicable_room_condition_candidate(DrawObjFull *obj, s32 n, s32 id) {
+s32 resolve_actor_applicable_room_condition(DrawObjFull *obj, s32 n, s32 id) {
     SglSwitch *sw;
     SglRoom *rm;
     s32 r = -1;
@@ -6531,12 +6531,12 @@ s32 resolve_actor_applicable_room_condition_candidate(DrawObjFull *obj, s32 n, s
     return r;
 }
 
-/* The room's zone that resolve_actor_applicable_room_condition_candidate's choice n names (by unk3F, + 1); NULL if none. */
-Zone *find_global_region_object_for_actor_condition_candidate(DrawObjFull *obj, s32 n) {
+/* The room's zone that resolve_actor_applicable_room_condition's choice n names (by unk3F, + 1); NULL if none. */
+Zone *find_region_object_for_actor(DrawObjFull *obj, s32 n) {
     Zone *found = NULL;
     Zone *z;
 
-    n = resolve_actor_applicable_room_condition_candidate(obj, n, obj->unk1E2);
+    n = resolve_actor_applicable_room_condition(obj, n, obj->unk1E2);
     for (z = D_0023BD90; z != NULL; z = z->next) {
         if ((s8)z->unk3F == n + 1) {
             found = z;
@@ -6547,11 +6547,11 @@ Zone *find_global_region_object_for_actor_condition_candidate(DrawObjFull *obj, 
 }
 
 /* The same among zones[0..n). */
-Zone *find_region_candidate_for_actor_condition_candidate(DrawObjFull *obj, Zone **zones, s32 n, s32 sw) {
+Zone *find_region_for_actor_condition(DrawObjFull *obj, Zone **zones, s32 n, s32 sw) {
     Zone *found = NULL;
     s32 i;
 
-    sw = resolve_actor_applicable_room_condition_candidate(obj, sw, obj->unk1E2);
+    sw = resolve_actor_applicable_room_condition(obj, sw, obj->unk1E2);
     for (i = 0; i < n; i++) {
         Zone *z = zones[i];
         if ((s8)z->unk3F == sw + 1) {
@@ -6563,13 +6563,13 @@ Zone *find_region_candidate_for_actor_condition_candidate(DrawObjFull *obj, Zone
 }
 
 /* Whether switch n of room id lets the partner through. */
-s32 admit_single_room_condition_record_candidate(DrawObjFull *obj, s32 n, s32 id) {
+s32 admit_single_room_condition_record(DrawObjFull *obj, s32 n, s32 id) {
     SglSwitch *sw = D_0084E2B0[id].sw + n;
 
     switch (sw->kind) {
     case 0:
     case 2:
-        if (resolve_actor_applicable_room_condition_candidate(obj, n, id) == -1) {
+        if (resolve_actor_applicable_room_condition(obj, n, id) == -1) {
             return 0;
         }
         if (BitOf(D_0048AFB0[id][0], sw->id)) {
@@ -6579,7 +6579,7 @@ s32 admit_single_room_condition_record_candidate(DrawObjFull *obj, s32 n, s32 id
     case 1:
     case 6:
     case 13:
-        if (resolve_actor_applicable_room_condition_candidate(obj, n, id) == -1) {
+        if (resolve_actor_applicable_room_condition(obj, n, id) == -1) {
             return 0;
         }
         break;
@@ -6587,7 +6587,7 @@ s32 admit_single_room_condition_record_candidate(DrawObjFull *obj, s32 n, s32 id
         switch (sw->id2) {
         case 19:
         case 20:
-            if (resolve_actor_applicable_room_condition_candidate(obj, n, id) == -1) {
+            if (resolve_actor_applicable_room_condition(obj, n, id) == -1) {
                 return 0;
             }
             break;
@@ -6655,7 +6655,7 @@ s32 admit_single_room_condition_record_candidate(DrawObjFull *obj, s32 n, s32 id
 /* Whether the partner may go from place `from` to `to` (-1: just whether it may leave `from`)
    in room id: the way's kind, its conditions, and the place's switch. */
 #ifdef NON_MATCHING   /* the default case's block sits after the jump table's cases in the original */
-s32 admit_single_room_node_edge_candidate(DrawObjFull *obj, s32 from, s32 to, s32 id) {
+s32 admit_single_room_node_edge(DrawObjFull *obj, s32 from, s32 to, s32 id) {
     s32 slot = -1;
     s32 sw = 0;
     SglPlace *pl;
@@ -6737,7 +6737,7 @@ s32 admit_single_room_node_edge_candidate(DrawObjFull *obj, s32 from, s32 to, s3
     }
 check:
     if (sw != 0) {
-        if (pl->sw != -1 && admit_single_room_condition_record_candidate(obj, pl->sw, id) == 0) {
+        if (pl->sw != -1 && admit_single_room_condition_record(obj, pl->sw, id) == 0) {
             return 0;
         }
     }
@@ -6756,7 +6756,7 @@ u16 func_001ADEF0(s32 n);
 /* A place of room `room` to go to (not `not`; with check 1 only ones find_single_cross_room_link_by_triplet allows) that
    the partner can reach, picked at random by the places' weights; -1 none. */
 #ifdef NON_MATCHING   /* spill slots and the pick loop's slt at; registers in the sort */
-s8 choose_weighted_admitted_room_node_candidate(DrawObjFull *obj, s32 not, s32 room, s32 check) {
+s8 choose_weighted_admitted_room_node(DrawObjFull *obj, s32 not, s32 room, s32 check) {
     s32 i;
     s32 n;
     s32 total;
@@ -6780,7 +6780,7 @@ s8 choose_weighted_admitted_room_node_candidate(DrawObjFull *obj, s32 not, s32 r
     f32 d[4];
     s32 list[0x80];
 
-    clear_single_actor_link_visits_and_all_room_occupancy(obj->kind);
+    clear_link_visits_and_occupancy(obj->kind);
     off = get_single_resource_variant_or_minus_one(obj->unk1E2, D_0048AEB0[obj->unk1E2]);
     n = 0;
     total = 0;
@@ -6795,7 +6795,7 @@ s8 choose_weighted_admitted_room_node_candidate(DrawObjFull *obj, s32 not, s32 r
                 if (check == 1 && find_single_cross_room_link_by_triplet(room, *rv, i) != 0) {
                     continue;
                 }
-                if (dispatch_single_room_route_policy_candidate(obj, obj->unk1E2, obj->unk100C, i, &h, &g, c, d, &e, &f, 1) != -1 &&
+                if (dispatch_single_room_route_policy(obj, obj->unk1E2, obj->unk100C, i, &h, &g, c, d, &e, &f, 1) != -1 &&
                     not != i) {
                     list[n++] = i;
                     total += *wt;
@@ -6842,7 +6842,7 @@ u8 *get_single_actor_cross_room_visit_mask(s32 n) {
 }
 
 /* Clears player n's buffer and its bit in every room's places. */
-void clear_single_actor_link_visits_and_all_room_occupancy(s32 n) {
+void clear_link_visits_and_occupancy(s32 n) {
     s32 i;
     u8 *p;
     s32 k;
@@ -6867,10 +6867,10 @@ void copy_single_room_node_xyz(f32 *out, s32 id, s32 place) {
 }
 
 /* The nearest place of the room (for who, any when < 0) to pos; with flags & 1 the nearest
-   that test_filtered_navigation_segment_collision_candidate says is free to reach. */
-s8 sort_nearest_active_room_nodes_and_filter_candidate(f32 *pos, s8 who, s32 room, s32 flags);
+   that test_nav_segment_collision says is free to reach. */
+s8 sort_nearest_active_room_nodes(f32 *pos, s8 who, s32 room, s32 flags);
 #ifdef NON_MATCHING   /* regalloc in the sort; the original addresses d[j] off sp */
-s8 sort_nearest_active_room_nodes_and_filter_candidate(f32 *pos, s8 who, s32 room, s32 flags) {
+s8 sort_nearest_active_room_nodes(f32 *pos, s8 who, s32 room, s32 flags) {
     SglPlace *p;
     s32 n;
     s32 i;
@@ -6908,7 +6908,7 @@ s8 sort_nearest_active_room_nodes_and_filter_candidate(f32 *pos, s8 who, s32 roo
     if (flags & 1) {
         pl = &D_0084E2B0[room].places;
         for (i = 0; i < cnt; i++) {
-            if (test_filtered_navigation_segment_collision_candidate(pos, (*pl)[idx[i]].pos, (u16 *)&out) == 0) {
+            if (test_nav_segment_collision(pos, (*pl)[idx[i]].pos, (u16 *)&out) == 0) {
                 best = idx[i];
                 break;
             }
@@ -6921,38 +6921,38 @@ s8 sort_nearest_active_room_nodes_and_filter_candidate(f32 *pos, s8 who, s32 roo
 #endif
 
 #ifdef VERSION_F2
-s8 find_group_zero_node_with_segment_filter_candidate(f32 *pos, s32 id, s32 how) {
+s8 find_group_zero_node_with_segment_filter(f32 *pos, s32 id, s32 how) {
     s32 flags = 1;
 
     if (how == 1) {
         flags |= 2;
     }
-    return sort_nearest_active_room_nodes_and_filter_candidate(pos, 0, id, flags);
+    return sort_nearest_active_room_nodes(pos, 0, id, flags);
 }
 #else
-s8 find_group_zero_node_with_segment_filter_candidate(f32 *pos, s32 id) {
-    return sort_nearest_active_room_nodes_and_filter_candidate(pos, 0, id, 1);
+s8 find_group_zero_node_with_segment_filter(f32 *pos, s32 id) {
+    return sort_nearest_active_room_nodes(pos, 0, id, 1);
 }
 #endif
 
 #ifdef VERSION_F2
-s8 find_nearest_group_zero_room_node_candidate(f32 *pos, s32 id, s32 how) {
+s8 find_nearest_group_zero_room_node(f32 *pos, s32 id, s32 how) {
     s32 flags = 0;
 
     if (how == 1) {
         flags |= 2;
     }
-    return sort_nearest_active_room_nodes_and_filter_candidate(pos, 0, id, flags);
+    return sort_nearest_active_room_nodes(pos, 0, id, flags);
 }
 #else
-s8 find_nearest_group_zero_room_node_candidate(f32 *pos, s32 id) {
-    return sort_nearest_active_room_nodes_and_filter_candidate(pos, 0, id, 0);
+s8 find_nearest_group_zero_room_node(f32 *pos, s32 id) {
+    return sort_nearest_active_room_nodes(pos, 0, id, 0);
 }
 #endif
 
 /* Whether the way from `from` to `to` (10 up, `to` 20 up) is blocked by something other than
    the kinds a partner can pass (hit gets what it hit). */
-s32 test_filtered_navigation_segment_collision_candidate(f32 *from, f32 *to, u16 *hit) {
+s32 test_nav_segment_collision(f32 *from, f32 *to, u16 *hit) {
     f32 a[4];
     f32 b[4];
 
@@ -6992,7 +6992,7 @@ extern u8 D_0030659C[];
 
 /* How many frames motion takes the partner from `from` to `to`, by its speed for the motion's row
    (rows 0-6 also by unkB9B); half as many while D_0030659C. */
-u32 estimate_actor_travel_units_from_distance_candidate(DrawObjFull *obj, s32 motion, const f32 *from, const f32 *to) {
+u32 estimate_actor_travel_units(DrawObjFull *obj, s32 motion, const f32 *from, const f32 *to) {
     f32 d;
     f32 t;
     f32 speed;
@@ -7082,10 +7082,10 @@ u32 estimate_actor_travel_units_from_distance_candidate(DrawObjFull *obj, s32 mo
 
 f32 func_003400C0(s16 a);
 f32 func_00340100(s16 a);
-s32 collect_matching_region_objects_candidate(f32 r, DrawObjFull *obj, f32 *pos, Zone **out);
+s32 collect_matching_region_objects(f32 r, DrawObjFull *obj, f32 *pos, Zone **out);
 
-/* collect_matching_region_objects_candidate at a point by the partner (by its action: where it stands, or ahead). */
-s32 collect_actor_current_or_forward_region_candidates_candidate(DrawObjFull *obj, Zone **a) {
+/* collect_matching_region_objects at a point by the partner (by its action: where it stands, or ahead). */
+s32 collect_actor_current_or_forward_regions(DrawObjFull *obj, Zone **a) {
     s32 r;
     f32 v[3];
     u8 m;
@@ -7103,13 +7103,13 @@ s32 collect_actor_current_or_forward_region_candidates_candidate(DrawObjFull *ob
         v[0] = obj->unk38[0];
         v[1] = obj->unk38[1];
         v[2] = obj->unk38[2];
-        r = collect_matching_region_objects_candidate(50.0f, obj, v, a);
+        r = collect_matching_region_objects(50.0f, obj, v, a);
         break;
     case 1:
         v[0] = obj->unk38[0] + (46.0f + obj->unk1B4[0]) * func_003400C0(obj->unk92);
         v[2] = obj->unk38[2] + (46.0f + obj->unk1B4[0]) * func_00340100(obj->unk92);
         v[1] = obj->unk38[1];
-        r = collect_matching_region_objects_candidate(50.0f, obj, v, a);
+        r = collect_matching_region_objects(50.0f, obj, v, a);
         break;
     case 2:
         v[0] = obj->unk38[0] + 46.0f * func_003400C0(obj->unk92);
@@ -7120,7 +7120,7 @@ s32 collect_actor_current_or_forward_region_candidates_candidate(DrawObjFull *ob
         v[0] = obj->unk38[0] + obj->unk1B4[0] * func_003400C0(obj->unk92);
         v[2] = obj->unk38[2] + obj->unk1B4[0] * func_00340100(obj->unk92);
         v[1] = obj->unk38[1];
-        r = collect_matching_region_objects_candidate(60.0f, obj, v, a);
+        r = collect_matching_region_objects(60.0f, obj, v, a);
         break;
     }
     return r;
@@ -7132,7 +7132,7 @@ s32 func_00340940(Zone *z, s32 *p, s32 n);
 /* The zones (on, and not unk3D) at pos (kind 0x85: at the partner; 0x80/0x81 within r) whose
    top is near pos's height, into out by priority (unk32); how many. */
 #ifdef NON_MATCHING   /* the original keeps &q[1] in s3 across the loop; registers shift */
-s32 collect_matching_region_objects_candidate(f32 r, DrawObjFull *obj, f32 *pos, Zone **out) {
+s32 collect_matching_region_objects(f32 r, DrawObjFull *obj, f32 *pos, Zone **out) {
     s32 ok;
     Zone *z;
     s32 n = 0;
@@ -7212,7 +7212,7 @@ s32 collect_matching_region_objects_candidate(f32 r, DrawObjFull *obj, f32 *pos,
 #endif
 
 /* Whether the partner is busy (in an action outside the free ones, held, or 0xBA0 & 0x200). */
-s32 test_single_actor_busy_state_candidate(DrawObjFull *obj) {
+s32 test_single_actor_busy_state(DrawObjFull *obj) {
     switch (obj->unk54F) {
     case 0:
     case 1:
@@ -7251,7 +7251,7 @@ s32 test_single_actor_busy_state_candidate(DrawObjFull *obj) {
 #ifdef NON_MATCHING   /* mode 1 and 2: the original copies the compare's register into m (two delay slots) */
 #pragma push
 #pragma opt_common_subs off
-s32 select_single_actor_position_node_query_mode_candidate(DrawObjFull *obj, f32 *pos, s32 mode) {
+s32 select_position_node_query_mode(DrawObjFull *obj, f32 *pos, s32 mode) {
     s32 m = 0;
 #ifdef VERSION_F2
     s32 how = obj->unk54F == 0x1A;
@@ -7264,7 +7264,7 @@ s32 select_single_actor_position_node_query_mode_candidate(DrawObjFull *obj, f32
     switch (mode) {
     default:
         if (obj->unk105B == 0) {
-            if (test_single_actor_busy_state_candidate(obj)) {
+            if (test_single_actor_busy_state(obj)) {
                 m = 1;
             }
         } else {
@@ -7280,19 +7280,19 @@ s32 select_single_actor_position_node_query_mode_candidate(DrawObjFull *obj, f32
     }
     switch (m) {
     default:
-        r = (s8)find_group_zero_node_with_segment_filter_candidate(pos, obj->unk1E2 PLACE_HOW);
+        r = (s8)find_group_zero_node_with_segment_filter(pos, obj->unk1E2 PLACE_HOW);
         if (r < 0) {
-            r = (s8)find_nearest_group_zero_room_node_candidate(pos, obj->unk1E2 PLACE_HOW);
+            r = (s8)find_nearest_group_zero_room_node(pos, obj->unk1E2 PLACE_HOW);
         }
         break;
     case 1:
-        r = (s8)find_nearest_group_zero_room_node_candidate(pos, obj->unk1E2 PLACE_HOW);
+        r = (s8)find_nearest_group_zero_room_node(pos, obj->unk1E2 PLACE_HOW);
         if (r < 0) {
-            obj->unk100C = find_group_zero_node_with_segment_filter_candidate(pos, obj->unk1E2 PLACE_HOW);
+            obj->unk100C = find_group_zero_node_with_segment_filter(pos, obj->unk1E2 PLACE_HOW);
         }
         break;
     case 2:
-        r = (s8)find_group_zero_node_with_segment_filter_candidate(pos, obj->unk1E2 PLACE_HOW);
+        r = (s8)find_group_zero_node_with_segment_filter(pos, obj->unk1E2 PLACE_HOW);
         break;
     }
     return r;
@@ -7301,7 +7301,7 @@ s32 select_single_actor_position_node_query_mode_candidate(DrawObjFull *obj, f32
 #pragma pop
 #endif
 
-void publish_single_actor_control_byte_candidate(DrawObjFull *obj, s8 v) {
+void publish_single_actor_control_byte(DrawObjFull *obj, s8 v) {
     u8 b[4];
 
     b[0] = v;
@@ -7312,7 +7312,7 @@ void publish_single_actor_control_byte_candidate(DrawObjFull *obj, s8 v) {
 }
 
 void relocate_single_actor_to_admitted_plain_node_candidate(DrawObjFull *obj);
-void clear_single_actor_substates_and_snap_to_node_candidate(DrawObjFull *obj);
+void clear_substates_and_snap_to_node(DrawObjFull *obj);
 void route_actor_surface_or_requested_substate_to_numeric_action_one_family_candidate(DrawObjFull *obj, u8 a);
 void func_006CCDA0(DrawObjFull *obj);
 
@@ -7344,7 +7344,7 @@ void refresh_single_actor_active_room_transition_candidate(DrawObjFull *obj, s32
             if (!(obj->unkBA0 & STATUS_HELD)) {
                 relocate_single_actor_to_admitted_plain_node_candidate(obj);
             }
-            clear_single_actor_substates_and_snap_to_node_candidate(obj);
+            clear_substates_and_snap_to_node(obj);
         }
     } else {
         obj->unk105B = 0;
@@ -7438,12 +7438,12 @@ void single_actor_idle_action_noop(DrawObjFull *obj) {
 
 /* Unless it holds a loaded weapon that needs loading and the watched character is within reach: when the partner
    stands more than 50 above that character, thinking step 2 for 200 frames. */
-void select_single_vertical_target_fallback_task_candidate(DrawObjFull *obj) {
+void select_vertical_fallback_task(DrawObjFull *obj) {
     DrawObjFull *t = obj->unk1068;
     s32 item = obj->unkC7C;
 
     if (item != 0 && (D_006E5940[(u16)obj->unkCA8].flags & 0x10) && D_003967D0[(u8)item].unk24 != 0 &&
-        single_target_within_descriptor_reach_candidate(obj)) {
+        single_target_within_descriptor_reach(obj)) {
         return;
     }
     if (obj->unk38[1] > 50.0f + t->unk38[1]) {
@@ -7461,14 +7461,14 @@ extern f32 D_00239E34;
 extern f32 D_00239D80;
 extern u16 D_00838D80[];
 s32 func_008327C0(DrawObjFull *obj, s32 kind);
-s32 start_single_route_to_first_unvisited_room_link_candidate(DrawObjFull *obj, s32 v);
-s32 dispatch_single_reason_two_behavior_by_id_candidate(DrawObjFull *obj, s32 k);
-s32 dispatch_single_reason_three_behavior_by_id_candidate(DrawObjFull *obj, s32 k);
-s32 wait_single_actor_within_selected_waypoint_radius_candidate(DrawObjFull *obj);
+s32 start_route_to_unvisited_link(DrawObjFull *obj, s32 v);
+s32 dispatch_reason2_behavior(DrawObjFull *obj, s32 k);
+s32 dispatch_reason3_behavior(DrawObjFull *obj, s32 k);
+s32 wait_within_waypoint_radius(DrawObjFull *obj);
 extern s32 (*jtbl_00839CC0[])(DrawObjFull *obj, s32 k);
 extern s32 (*jtbl_00839CF0[])(DrawObjFull *obj, s32 k);
-u8 get_single_item_priority_without_actor_or_ff(u8 item);
-s8 get_single_item_signed_policy_score_candidate(u8 item);
+u8 get_item_priority_no_actor(u8 item);
+s8 get_single_item_signed_policy_score(u8 item);
 extern s32 D_00839AF0[];
 extern s32 D_00839B00[];
 extern s32 D_00839B10[];
@@ -7477,21 +7477,21 @@ extern u32 D_00839B20[][4];
 extern u32 D_00839B24[][4];
 extern u32 D_00839B28[][4];
 s32 test_actor_current_player_target_score_against_class_threshold_candidate(DrawObjFull *obj, DrawObjFull *t);
-s32 run_single_nested_target_relation_conditions_candidate(DrawObjFull *obj);
-s32 run_single_nested_descriptor_random_task_mix_candidate(DrawObjFull *obj);
-s32 run_single_nested_descriptor_random_task_mix_variant_candidate(DrawObjFull *obj);
+s32 run_nested_target_relation_conds(DrawObjFull *obj);
+s32 run_nested_desc_random_tasks(DrawObjFull *obj);
+s32 run_nested_desc_random_tasks_alt(DrawObjFull *obj);
 s32 Char_IsInFrontOf(DrawObjFull *t, DrawObjFull *obj, s32 mode);
-void change_single_actor_current_item_candidate(DrawObjFull *obj, u8 item);
-s32 apply_single_current_item_partner_operation_candidate(DrawObjFull *obj, u8 item);
+void change_single_actor_current_item(DrawObjFull *obj, u8 item);
+s32 apply_item_partner_operation(DrawObjFull *obj, u8 item);
 s32 apply_immediate_resource_pair_recipe_or_start_actor_combination_action_candidate(DrawObjFull *obj, u8 item, u8 at);
 void admit_resource_disassociation_action_and_clear_matching_current_equipment_candidate(DrawObjFull *obj, u8 a);
 void admit_target_actor_resource_use_set_turn_delta_and_apply_effect_candidate(DrawObjFull *obj, DrawObjFull *other, u8 item);
-s8 single_current_item_partner_action_should_stop_candidate(DrawObjFull *obj);
+s8 should_stop_item_partner_action(DrawObjFull *obj);
 s32 apply_owned_resource_quantity_pair_operation_candidate(u8 a, u8 b, s32 c);
 s32 func_00581A00(u8 item, DrawObjFull *obj);
 s16 Char_GetHeldWeaponKind(DrawObjFull *o);
 void ItemSlot_ShowInHand(u8 i);
-s32 collect_sorted_single_cross_room_links_as_bytes_candidate(DrawObjFull *obj, s32 id, s32 variant, s32 place, u8 *idx, s8 *na, s8 *nb, F3 *pa,
+s32 collect_sorted_room_link_bytes(DrawObjFull *obj, s32 id, s32 variant, s32 place, u8 *idx, s8 *na, s8 *nb, F3 *pa,
                   F3 *pb, u8 *used, s32 reverse, s32 noPaths);
 
 /* Rolls a percent chance: unless mine, the character's D_0023B908 (scaled down when either is in danger);
@@ -7556,7 +7556,7 @@ s32 func_00822EC0(DrawObjFull *obj, DrawObjFull *other, s32 mine) {
 }
 
 /* 1 while the other character is in one of the listed actions or states (unk54F, status bits). */
-s32 test_other_single_actor_busy_state_candidate(s32 unused, DrawObjFull *other) {
+s32 test_other_single_actor_busy_state(s32 unused, DrawObjFull *other) {
     switch (other->unk54F) {
     case 0x6:
     case 0x7:
@@ -7608,8 +7608,8 @@ s32 test_other_single_actor_busy_state_candidate(s32 unused, DrawObjFull *other)
 }
 
 /* Thinking step: wait, walk to another of the room's places (not unk100C), and repeat until the step's time
-   (unk1000[1]) is used up or something calls for attention (test_single_actor_goal_interruption_mask_candidate). */
-s32 run_single_actor_timed_local_wander_goal_candidate(DrawObjFull *obj) {
+   (unk1000[1]) is used up or something calls for attention (test_single_actor_goal_interruption_mask). */
+s32 run_single_actor_timed_local_wander_goal(DrawObjFull *obj) {
     F3 pos;
     s8 place;
 
@@ -7634,13 +7634,13 @@ s32 run_single_actor_timed_local_wander_goal_candidate(DrawObjFull *obj) {
         }
 #endif
     case 2:
-        place = choose_weighted_admitted_room_node_candidate(obj, obj->unk100C, obj->unk1E2, 1);
+        place = choose_weighted_admitted_room_node(obj, obj->unk100C, obj->unk1E2, 1);
         if (place == -1) {
             set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
             return 0;
         }
         copy_single_room_node_xyz(pos.v, obj->unk1E2, place);
-        if (set_single_actor_navigation_destination_candidate(obj, pos.v, obj->unk1E2) == -1) {
+        if (set_single_actor_navigation_destination(obj, pos.v, obj->unk1E2) == -1) {
             set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
             return 0;
         }
@@ -7649,7 +7649,7 @@ s32 run_single_actor_timed_local_wander_goal_candidate(DrawObjFull *obj) {
         obj->unkFFC[0]++;
         break;
     case 3:
-        obj->unk105A = advance_single_actor_navigation_candidate(obj);
+        obj->unk105A = advance_single_actor_navigation(obj);
         if (obj->unk105A < 0) {
             set_single_actor_action_and_clear_substates(obj, 0);
             set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
@@ -7659,13 +7659,13 @@ s32 run_single_actor_timed_local_wander_goal_candidate(DrawObjFull *obj) {
             if (obj->unk105A == 1) {
                 if (obj->unk1000[1] != 0) {
                     obj->unkFFC[0] = 1;
-                    obj->unk1000[0] = make_single_actor_random_counter_multiple_of_thirty_candidate(1, 4);
+                    obj->unk1000[0] = roll_random_counter_times_30(1, 4);
                     set_single_actor_action_and_clear_substates(obj, 1);
                 } else {
                     set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
                 }
             } else {
-                obj->unk1000[0] = make_single_actor_random_counter_multiple_of_thirty_candidate(1, 4);
+                obj->unk1000[0] = roll_random_counter_times_30(1, 4);
                 set_single_actor_action_and_clear_substates(obj, 1);
             }
         }
@@ -7677,7 +7677,7 @@ s32 run_single_actor_timed_local_wander_goal_candidate(DrawObjFull *obj) {
     if (!(obj->unk1034 & 1)) {
         obj->unkFF2[0] = 0;
     }
-    if (test_single_actor_goal_interruption_mask_candidate(obj, 0xFFF)) {
+    if (test_single_actor_goal_interruption_mask(obj, 0xFFF)) {
         set_single_actor_action_and_clear_substates(obj, 0);
         set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
     }
@@ -7696,7 +7696,7 @@ u8 get_single_cross_room_adjacency_byte(s32 i, s32 player) {
 }
 
 /* The place after place's first way on, along its kind 12 way; -1 when there is none. */
-s32 find_chained_action_twelve_neighbor_candidate(DrawObjFull *obj, s32 room, s32 place) {
+s32 find_chained_action_twelve_neighbor(DrawObjFull *obj, s32 room, s32 place) {
     SglPlace *places = D_0084E2B0[room].places;
     SglPlace *p = &places[place];
     s32 r;
@@ -7724,7 +7724,7 @@ s32 find_chained_action_twelve_neighbor_candidate(DrawObjFull *obj, s32 room, s3
 }
 
 /* The place the partner heads for: its own in this room, else the link's (unk10AA). */
-s32 get_single_actor_effective_destination_node_candidate(DrawObjFull *obj) {
+s32 get_actor_destination_node(DrawObjFull *obj) {
     if (obj->unk1E2 == obj->unk1058) {
         return obj->unk100D;
     }
@@ -7733,12 +7733,12 @@ s32 get_single_actor_effective_destination_node_candidate(DrawObjFull *obj) {
 }
 
 /* That place's position. */
-void copy_single_actor_effective_destination_xyz_candidate(f32 *out, DrawObjFull *obj) {
-    copy_single_room_node_xyz(out, obj->unk1E2, get_single_actor_effective_destination_node_candidate(obj));
+void copy_actor_destination_xyz(f32 *out, DrawObjFull *obj) {
+    copy_single_room_node_xyz(out, obj->unk1E2, get_actor_destination_node(obj));
 }
 
 /* While in our room (not action 0x3B): turns until it faces away enough from player 0. */
-void turn_actor_toward_reference_actor_candidate(DrawObjFull *obj) {
+void turn_actor_toward_reference_actor(DrawObjFull *obj) {
     DrawObjFull *me = &D_00476DD0[0];
     u16 a;
 
@@ -7757,7 +7757,7 @@ void turn_actor_toward_reference_actor_candidate(DrawObjFull *obj) {
             if ((u16)((u16)((u16)obj->unk92 - obj->unk1038) + 0x300) < 0x600) {
                 set_single_actor_action_and_clear_substates(obj, 0);
             } else {
-                apply_single_actor_steering_control_flags_candidate(obj, 2);
+                apply_actor_steering_flags(obj, 2);
             }
             break;
         }
@@ -7765,8 +7765,8 @@ void turn_actor_toward_reference_actor_candidate(DrawObjFull *obj) {
 }
 
 /* Moving step: takes the zone of way unk1054's high byte and moves by it; gives up when there is none. */
-void run_single_waypoint_condition_action_five_candidate(DrawObjFull *obj) {
-    Zone *z = find_global_region_object_for_actor_condition_candidate(obj, (obj->unk1054 >> 8) & 0xFF);
+void run_waypoint_condition_action_5(DrawObjFull *obj) {
+    Zone *z = find_region_object_for_actor(obj, (obj->unk1054 >> 8) & 0xFF);
     s32 r;
 
     if (z == NULL) {
@@ -7776,20 +7776,20 @@ void run_single_waypoint_condition_action_five_candidate(DrawObjFull *obj) {
     /* match: a switch with default first leaves the original's unfilled delay slots; if/else fills them. */
     switch (z->unk31) {
     default:
-        r = derive_single_actor_condition_steering_mode_candidate(obj, -1);
+        r = derive_actor_steering_mode(obj, -1);
         break;
     case 0:
-        r = derive_single_actor_condition_steering_mode_candidate(obj, (obj->unk1054 >> 8) & 0xFF);
+        r = derive_actor_steering_mode(obj, (obj->unk1054 >> 8) & 0xFF);
         if (r == -1) {
             obj->unkFF2[1] = 1;
         }
         break;
     }
-    apply_single_actor_steering_control_flags_candidate(obj, r);
+    apply_actor_steering_flags(obj, r);
 }
 
 /* Moving step through a zone with action 0x27 (turning to face unk101C once in it). */
-void run_single_waypoint_actions_six_seven_candidate(DrawObjFull *obj) {
+void run_single_waypoint_actions_six_seven(DrawObjFull *obj) {
     s32 how = -1;
 
     switch (obj->unk1008[0]) {
@@ -7800,7 +7800,7 @@ void run_single_waypoint_actions_six_seven_candidate(DrawObjFull *obj) {
         if (obj->unk54F == 0x27) {
             obj->unk1008[0]++;
         } else {
-            how = derive_single_actor_condition_steering_mode_candidate(obj, (obj->unk1054 >> 8) & 0xFF);
+            how = derive_actor_steering_mode(obj, (obj->unk1054 >> 8) & 0xFF);
             if (how == -1) {
                 obj->unkFF2[1] = 1;
             }
@@ -7824,18 +7824,18 @@ void run_single_waypoint_actions_six_seven_candidate(DrawObjFull *obj) {
         }
         break;
     }
-    apply_single_actor_steering_control_flags_candidate(obj, how);
+    apply_actor_steering_flags(obj, how);
 }
 
 /* Moving step through a zone, ending when the way is direct. */
-void run_single_waypoint_action_ten_candidate(DrawObjFull *obj) {
+void run_single_waypoint_action_ten(DrawObjFull *obj) {
     s32 how = -1;
 
     switch (obj->unk1008[0]) {
     case 0:
         obj->unk1008[0]++;
     case 1:
-        how = derive_single_actor_condition_steering_mode_candidate(obj, (obj->unk1054 >> 8) & 0xFF);
+        how = derive_actor_steering_mode(obj, (obj->unk1054 >> 8) & 0xFF);
         if (how == -1) {
             obj->unkFF2[1] = 1;
         }
@@ -7844,28 +7844,28 @@ void run_single_waypoint_action_ten_candidate(DrawObjFull *obj) {
         }
         break;
     }
-    apply_single_actor_steering_control_flags_candidate(obj, how);
+    apply_actor_steering_flags(obj, how);
 }
 
 /* Moving step through a zone. */
-void run_single_waypoint_actions_eleven_twelve_candidate(DrawObjFull *obj) {
+void run_waypoint_actions_11_12(DrawObjFull *obj) {
     s32 how = -1;
 
     switch (obj->unk1008[0]) {
     case 0:
         obj->unk1008[0]++;
     case 1:
-        how = derive_single_actor_condition_steering_mode_candidate(obj, (obj->unk1054 >> 8) & 0xFF);
+        how = derive_actor_steering_mode(obj, (obj->unk1054 >> 8) & 0xFF);
         if (how == -1) {
             obj->unkFF2[1] = 1;
         }
         break;
     }
-    apply_single_actor_steering_control_flags_candidate(obj, how);
+    apply_actor_steering_flags(obj, how);
 }
 
-/* run_single_waypoint_actions_six_seven_candidate with action 0x31. */
-void run_single_waypoint_action_thirteen_candidate(DrawObjFull *obj) {
+/* run_single_waypoint_actions_six_seven with action 0x31. */
+void run_single_waypoint_action_thirteen(DrawObjFull *obj) {
     s32 how = -1;
 
     switch (obj->unk1008[0]) {
@@ -7876,7 +7876,7 @@ void run_single_waypoint_action_thirteen_candidate(DrawObjFull *obj) {
         if (obj->unk54F == 0x31) {
             obj->unk1008[0]++;
         } else {
-            how = derive_single_actor_condition_steering_mode_candidate(obj, (obj->unk1054 >> 8) & 0xFF);
+            how = derive_actor_steering_mode(obj, (obj->unk1054 >> 8) & 0xFF);
             if (how == -1) {
                 obj->unkFF2[1] = 1;
             }
@@ -7900,11 +7900,11 @@ void run_single_waypoint_action_thirteen_candidate(DrawObjFull *obj) {
         }
         break;
     }
-    apply_single_actor_steering_control_flags_candidate(obj, how);
+    apply_actor_steering_flags(obj, how);
 }
 
-/* Moving step: uses item unk1090 (action 0x1C), pressing button 0x10 once single_current_item_partner_action_should_stop_candidate agrees. */
-void run_single_actor_request_6690e0_candidate(DrawObjFull *obj) {
+/* Moving step: uses item unk1090 (action 0x1C), pressing button 0x10 once should_stop_item_partner_action agrees. */
+void run_single_actor_request_6690e0(DrawObjFull *obj) {
     switch (obj->unk1008[0]) {
     case 0:
         if (apply_immediate_resource_pair_recipe_or_start_actor_combination_action_candidate(obj, obj->unk1090, obj->unk1094)) {
@@ -7917,7 +7917,7 @@ void run_single_actor_request_6690e0_candidate(DrawObjFull *obj) {
         if (obj->unk54F != 0x1C) {
             set_single_actor_action_and_clear_substates(obj, 0);
         }
-        if (single_current_item_partner_action_should_stop_candidate(obj)) {
+        if (should_stop_item_partner_action(obj)) {
             obj->ctrl.pressed |= 0x10;
             obj->ctrl.prev[0] &= ~0x10;
             set_single_actor_action_and_clear_substates(obj, 0);
@@ -7927,7 +7927,7 @@ void run_single_actor_request_6690e0_candidate(DrawObjFull *obj) {
 }
 
 /* Moving step: admit_resource_disassociation_action_and_clear_matching_current_equipment_candidate (action 0x15) facing player 0. */
-void run_single_reference_facing_request_669270_candidate(DrawObjFull *obj) {
+void request_reference_facing_669270(DrawObjFull *obj) {
     DrawObjFull *me = &D_00476DD0[0];
 
     obj->unkFF2[0] = 0;
@@ -7947,11 +7947,11 @@ void run_single_reference_facing_request_669270_candidate(DrawObjFull *obj) {
         }
         break;
     }
-    apply_single_actor_steering_control_flags_candidate(obj, -1);
+    apply_actor_steering_flags(obj, -1);
 }
 
-/* Moving step: admit_target_actor_resource_use_set_turn_delta_and_apply_effect_candidate on player 0 (action 0x12) with queue_single_actor_reaction_from_policy_candidate 0xC. */
-void run_single_reference_request_6694c0_candidate(DrawObjFull *obj) {
+/* Moving step: admit_target_actor_resource_use_set_turn_delta_and_apply_effect_candidate on player 0 (action 0x12) with queue_single_actor_reaction_from_policy 0xC. */
+void run_single_reference_request_6694c0(DrawObjFull *obj) {
     DrawObjFull *me = &D_00476DD0[0];
 
     obj->unkFF2[0] = 0;
@@ -7960,17 +7960,17 @@ void run_single_reference_request_6694c0_candidate(DrawObjFull *obj) {
         admit_target_actor_resource_use_set_turn_delta_and_apply_effect_candidate(obj, me, obj->unk1090);
         if (obj->unk54F == 0x12) {
             obj->unk1008[0]++;
-            queue_single_actor_reaction_from_policy_candidate(obj, 0xC);
+            queue_single_actor_reaction_from_policy(obj, 0xC);
         }
         obj->unk1038 = func_00340140(obj->unk38, me->unk38);
     case 1:
         break;
     }
-    apply_single_actor_steering_control_flags_candidate(obj, -1);
+    apply_actor_steering_flags(obj, -1);
 }
 
 /* Ends the moving step: clears its state and, unless flag 0x20, puts the partner at its place. */
-void clear_single_actor_substates_and_snap_to_node_candidate(DrawObjFull *obj) {
+void clear_substates_and_snap_to_node(DrawObjFull *obj) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -7991,9 +7991,9 @@ void reset_single_actor_action_to_zero(DrawObjFull *obj) {
     set_single_actor_action_and_clear_substates(obj, 0);
 }
 
-u32 estimate_actor_travel_units_from_distance_candidate(DrawObjFull *obj, s32 motion, const f32 *from, const f32 *to);
+u32 estimate_actor_travel_units(DrawObjFull *obj, s32 motion, const f32 *from, const f32 *to);
 s32 query_or_execute_single_cross_room_action_candidate(DrawObjFull *obj, s32 how);
-void apply_single_actor_room_transition_side_effects_candidate(void *p, s32 room, s32 here);
+void apply_room_transition_effects(void *p, s32 room, s32 here);
 
 /* Goes through the way's door or passage; through stays set when there is none (the original has the
    code once per kind of way). */
@@ -8002,7 +8002,7 @@ void apply_single_actor_room_transition_side_effects_candidate(void *p, s32 room
         through = 1; \
         if ((at = query_or_execute_single_cross_room_action_candidate(obj, 0)) != -1) { \
             through = 0; \
-            apply_single_actor_room_transition_side_effects_candidate(obj, room, at); \
+            apply_room_transition_effects(obj, room, at); \
             if (obj->unk544 != 0) { \
                 query_or_execute_single_cross_room_action_candidate(obj, 1); \
                 if (obj->unk105A == 0 && obj->unk1E2 == obj->unk1058) { \
@@ -8016,10 +8016,10 @@ void apply_single_actor_room_transition_side_effects_candidate(void *p, s32 room
         } \
     } while (0)
 
-/* The moving step: waits the move's frames (estimate_actor_travel_units_from_distance_candidate) out, arrives on unk101C's point at unk100E,
+/* The moving step: waits the move's frames (estimate_actor_travel_units) out, arrives on unk101C's point at unk100E,
    and for a door (unk1054 4, 5, 8, 9, 11, 12) goes through it (query_or_execute_single_cross_room_action_candidate), then takes the way on's
    kind. */
-void advance_single_actor_off_room_waypoint_countdown_candidate(DrawObjFull *obj) {
+void advance_off_room_waypoint_timer(DrawObjFull *obj) {
     s32 room;
     s32 through = 0;
     s32 at;
@@ -8027,7 +8027,7 @@ void advance_single_actor_off_room_waypoint_countdown_candidate(DrawObjFull *obj
     s32 i;
 
     if (obj->unk1008[0] == 0) {
-        *(s32 *)obj->unk105C = estimate_actor_travel_units_from_distance_candidate(obj, obj->unk54F, obj->unk38, obj->unk101C);
+        *(s32 *)obj->unk105C = estimate_actor_travel_units(obj, obj->unk54F, obj->unk38, obj->unk101C);
         obj->unk1008[0]++;
     }
     if (*(s32 *)obj->unk105C <= 0) {
@@ -8068,7 +8068,7 @@ void advance_single_actor_off_room_waypoint_countdown_candidate(DrawObjFull *obj
 }
 
 /* Sets the action that goes with moving step 2 (by unk1054's low byte). */
-void synthesize_single_actor_off_room_state_code_candidate(DrawObjFull *obj) {
+void synthesize_off_room_state_code(DrawObjFull *obj) {
     if (obj->unkFF8 != 2) {
         obj->unk54F = 0;
         return;
@@ -8098,7 +8098,7 @@ void synthesize_single_actor_off_room_state_code_candidate(DrawObjFull *obj) {
 }
 
 /* Moving step: execute_single_inventory_admission_result_candidate with the found item, then step 0. */
-void run_single_off_room_request_824120_candidate(DrawObjFull *obj) {
+void run_single_off_room_request_824120(DrawObjFull *obj) {
     switch (obj->unk1008[0]) {
     case 0:
         obj->unk1008[0]++;
@@ -8111,11 +8111,11 @@ void run_single_off_room_request_824120_candidate(DrawObjFull *obj) {
 }
 
 /* Moving step: takes unk1090 in hand, then step 0. */
-void run_single_off_room_request_825940_candidate(DrawObjFull *obj) {
+void run_single_off_room_request_825940(DrawObjFull *obj) {
     switch (obj->unk1008[0]) {
     case 0:
         obj->unk1008[0]++;
-        change_single_actor_current_item_candidate(obj, obj->unk1090);
+        change_single_actor_current_item(obj, obj->unk1090);
         break;
     case 1:
         set_single_actor_action_and_clear_substates(obj, 0);
@@ -8123,15 +8123,15 @@ void run_single_off_room_request_825940_candidate(DrawObjFull *obj) {
     }
 }
 
-/* Moving step: apply_single_current_item_partner_operation_candidate with unk1090, then step 0. */
-void run_single_off_room_request_825c40_candidate(DrawObjFull *obj) {
+/* Moving step: apply_item_partner_operation with unk1090, then step 0. */
+void run_single_off_room_request_825c40(DrawObjFull *obj) {
     switch (obj->unk1008[0]) {
     case 0:
         obj->unk1008[0]++;
 #ifdef VERSION_F2
-        apply_single_current_item_partner_operation_candidate(obj, obj->unk1094);
+        apply_item_partner_operation(obj, obj->unk1094);
 #else
-        apply_single_current_item_partner_operation_candidate(obj, obj->unk1090);
+        apply_item_partner_operation(obj, obj->unk1090);
 #endif
         break;
     case 1:
@@ -8141,11 +8141,11 @@ void run_single_off_room_request_825c40_candidate(DrawObjFull *obj) {
 }
 
 void copy_single_room_node_xyz(f32 *pos, s32 id, s32 place);
-s32 admit_single_inventory_item_candidate(DrawObjFull *obj, u8 item, u8 *at);
+s32 admit_single_inventory_item(DrawObjFull *obj, u8 item, u8 *at);
 
 /* Looks for a free item of the room lying where the partner stands (within 50 across, from 20 above
    the item's height to 180 below it) and notes it with where it is. */
-void select_nearby_unclaimed_room_record_candidate(DrawObjFull *obj) {
+void select_nearby_unclaimed_room_record(DrawObjFull *obj) {
     Vec3 pos;
     Vec3 stand;
     Vec3 at;
@@ -8165,7 +8165,7 @@ void select_nearby_unclaimed_room_record_candidate(DrawObjFull *obj) {
                 dy = 20.0f + (pos.y - s->pos[1]);
                 if (dy <= 200.0f && dy >= 0.0f) {
                     obj->unk1090 = s->index;
-                    obj->unk1095 = admit_single_inventory_item_candidate(obj, (u8)obj->unk1090, &obj->unk1094);
+                    obj->unk1095 = admit_single_inventory_item(obj, (u8)obj->unk1090, &obj->unk1094);
                     break;
                 }
             }
@@ -8173,16 +8173,16 @@ void select_nearby_unclaimed_room_record_candidate(DrawObjFull *obj) {
     }
 }
 
-s32 lookup_single_keyed_six_byte_policy_value_candidate(s32 key, s32 a, s32 b, s32 col);
+s32 lookup_policy_value(s32 key, s32 a, s32 b, s32 col);
 extern u16 D_003065AA[];
 extern u8 D_0048C01A[];
 extern s8 D_0023B978[4];         /* by unk10A8: the step gate_actor_health_adjustment_and_refresh_remote_class_candidate counts */
-s8 repeat_single_current_item_operation_bounded_candidate(DrawObjFull *obj, s32 n);
-void service_single_inventory_automatic_actions_candidate(DrawObjFull *obj);
-s32 select_single_current_inventory_item_candidate(DrawObjFull *obj, u8 *item);
-void change_single_actor_current_item_candidate(DrawObjFull *obj, u8 item);
-s32 select_single_current_item_compatible_partner_action_candidate(DrawObjFull *obj, u8 *item, u8 *at);
-s32 apply_single_current_item_partner_operation_candidate(DrawObjFull *obj, u8 item);
+s8 repeat_item_operation_bounded(DrawObjFull *obj, s32 n);
+void service_inventory_auto_actions(DrawObjFull *obj);
+s32 select_single_current_inventory_item(DrawObjFull *obj, u8 *item);
+void change_single_actor_current_item(DrawObjFull *obj, u8 item);
+s32 select_item_partner_action(DrawObjFull *obj, u8 *item, u8 *at);
+s32 apply_item_partner_operation(DrawObjFull *obj, u8 item);
 #ifdef VERSION_F2
 s32 gate_actor_health_adjustment_and_refresh_remote_class_candidate(DrawObjFull *o, s16 dmg, s32 a);
 #else
@@ -8206,7 +8206,7 @@ static inline s32 RandBelow(s32 n) {
 /* The partner on entering room (unless it is the room we're in and unk1060 holds it): takes a random
    few of its things there, loses a random amount of health, and sorts out the item in its hand. */
 /* match: the object taken from a void * and declared second, which gives it s0 and the count s1. */
-void apply_single_actor_room_transition_side_effects_candidate(void *p, s32 room, s32 here) {
+void apply_room_transition_effects(void *p, s32 room, s32 here) {
     s32 n;
     DrawObjFull *obj = p;
     s32 v;
@@ -8215,20 +8215,20 @@ void apply_single_actor_room_transition_side_effects_candidate(void *p, s32 room
     if (D_003065AC[0] == here && obj->unk1060 != 0) {
         return;
     }
-    n = lookup_single_keyed_six_byte_policy_value_candidate(D_003065AA[0], room, D_0048AEB0[room], D_0048C01A[0]) * 2 + 1;
+    n = lookup_policy_value(D_003065AA[0], room, D_0048AEB0[room], D_0048C01A[0]) * 2 + 1;
     if ((v = RandBelow(n)) > 1) {
-        repeat_single_current_item_operation_bounded_candidate(obj, v - 1);
+        repeat_item_operation_bounded(obj, v - 1);
     }
     step = D_0023B978[(u8)obj->unk10A8];
     if ((n = RandBelow(n)) > 1) {
         gate_actor_health_adjustment_and_refresh_remote_class_candidate(obj, (n - 1) * step, 0);
     }
-    service_single_inventory_automatic_actions_candidate(obj);
-    if ((s8)select_single_current_inventory_item_candidate(obj, (u8 *)&obj->unk1090)) {
-        change_single_actor_current_item_candidate(obj, (u8)obj->unk1090);
+    service_inventory_auto_actions(obj);
+    if ((s8)select_single_current_inventory_item(obj, (u8 *)&obj->unk1090)) {
+        change_single_actor_current_item(obj, (u8)obj->unk1090);
     }
-    if ((s8)select_single_current_item_compatible_partner_action_candidate(obj, &obj->unkC7C, &obj->unk1094)) {
-        apply_single_current_item_partner_operation_candidate(obj, obj->unk1094);
+    if ((s8)select_item_partner_action(obj, &obj->unkC7C, &obj->unk1094)) {
+        apply_item_partner_operation(obj, obj->unk1094);
     }
 }
 
@@ -8271,7 +8271,7 @@ void relocate_single_actor_to_admitted_plain_node_candidate(DrawObjFull *obj) {
     count = 0;
     for (i = 0; i < D_0084E2B0[obj->unk1E2].nplaces; i++) {
         if (i != obj->unk100C && D_0084E2B0[obj->unk1E2].places[i].sw == -1) {
-            if (dispatch_single_room_route_policy_candidate(obj, obj->unk1E2, obj->unk100C, i, &first, &second, (f32 *)&posA, (f32 *)&posB,
+            if (dispatch_single_room_route_policy(obj, obj->unk1E2, obj->unk100C, i, &first, &second, (f32 *)&posA, (f32 *)&posB,
                               &d, &link, 1) != -1) {
                 ids[count] = i;
                 cost[count] = d;
@@ -8305,24 +8305,24 @@ void relocate_single_actor_to_admitted_plain_node_candidate(DrawObjFull *obj) {
 
 extern u8 D_00839AB0[];
 extern void (*D_00839BA0[])(DrawObjFull *obj);
-s32 service_single_actor_inventory_event_mask_candidate(DrawObjFull *obj);
-s32 set_single_actor_navigation_destination_candidate(DrawObjFull *obj, f32 *pos, s32 room);
-void snapshot_single_actor_policy_item_status_candidate(DrawObjFull *obj);
-s32 score_single_actor_policy_status_candidate(DrawObjFull *obj);
-s32 bucket_single_policy_score_by_actor_thresholds(DrawObjFull *obj, u32 n);
+s32 service_inventory_event_mask(DrawObjFull *obj);
+s32 set_single_actor_navigation_destination(DrawObjFull *obj, f32 *pos, s32 room);
+void snapshot_single_actor_policy_item_status(DrawObjFull *obj);
+s32 score_single_actor_policy_status(DrawObjFull *obj);
+s32 bucket_policy_score(DrawObjFull *obj, u32 n);
 #ifdef VERSION_F2
 void func_007E2270(DrawObjFull *o);
 s32 func_007E3A20(DrawObjFull *o);
-s32 dispatch_single_policy_condition_by_id_candidate(DrawObjFull *obj, s32 k);
+s32 dispatch_single_policy_condition_by_id(DrawObjFull *obj, s32 k);
 #else
-void mark_single_policy_target_identity_change_candidate(DrawObjFull *obj);
+void mark_policy_target_changed(DrawObjFull *obj);
 #endif
 
-/* Moving step: in our room, goes to the nearest enemy-watching place (choose_weighted_admitted_room_node_candidate), draws
+/* Moving step: in our room, goes to the nearest enemy-watching place (choose_weighted_admitted_room_node), draws
    (movement 0xE), then picks the thinking step D_00839BA0[unk103E] by its character and
-   score_single_actor_policy_status_candidate's count. Outside it, gives up when unk1044 runs out. 1 when service_single_actor_inventory_event_mask_candidate
+   score_single_actor_policy_status's count. Outside it, gives up when unk1044 runs out. 1 when service_inventory_event_mask
    takes over. */
-s32 run_single_actor_target_policy_cycle_candidate(DrawObjFull *obj) {
+s32 run_single_actor_target_policy_cycle(DrawObjFull *obj) {
     f32 pos[4];
     DrawObjFull *p;
     s32 place;
@@ -8350,7 +8350,7 @@ s32 run_single_actor_target_policy_cycle_candidate(DrawObjFull *obj) {
         set_single_actor_action_and_clear_substates(obj, 0);
         obj->unk1048 = 0;
         *(u32 *)obj->unk104C = 0;
-        place = choose_weighted_admitted_room_node_candidate(obj, obj->unk100C, obj->unk1E2, 0);
+        place = choose_weighted_admitted_room_node(obj, obj->unk100C, obj->unk1E2, 0);
         if (place == -1) {
             obj->unkFFC[0] = 0xFF;
             break;
@@ -8360,7 +8360,7 @@ s32 run_single_actor_target_policy_cycle_candidate(DrawObjFull *obj) {
             break;
         }
         copy_single_room_node_xyz(pos, obj->unk1E2, place);
-        if (set_single_actor_navigation_destination_candidate(obj, pos, obj->unk1E2) == -1) {
+        if (set_single_actor_navigation_destination(obj, pos, obj->unk1E2) == -1) {
             obj->unkFFC[0] = 0xFF;
             break;
         }
@@ -8378,7 +8378,7 @@ s32 run_single_actor_target_policy_cycle_candidate(DrawObjFull *obj) {
     case 1:
         obj->unkFFC[0]++;
         obj->unk1096 = 0xE;
-        if (service_single_actor_inventory_event_mask_candidate(obj)) {
+        if (service_inventory_event_mask(obj)) {
             obj->unk1048 |= 8;
             break;
         }
@@ -8386,23 +8386,23 @@ s32 run_single_actor_target_policy_cycle_candidate(DrawObjFull *obj) {
     case 2:
         obj->unkFFC[0]++;
         p = obj->unk1068;
-        snapshot_single_actor_policy_item_status_candidate(obj);
+        snapshot_single_actor_policy_item_status(obj);
 #ifdef VERSION_F2
         if (func_007E3A20(obj)) {
             obj->unkFFC[0] = 4;
             break;
         }
 #endif
-        n = score_single_actor_policy_status_candidate(obj);
+        n = score_single_actor_policy_status(obj);
         obj->unk103C[0] = D_00839AB0[p->kind];
-        obj->unk103C[1] = bucket_single_policy_score_by_actor_thresholds(obj, n);
+        obj->unk103C[1] = bucket_policy_score(obj, n);
         obj->unk103E = obj->unk103C[0] * 4 + obj->unk103C[1];
         break;
     case 3:
 #ifdef VERSION_F2
         func_007E2270(obj);
 #else
-        mark_single_policy_target_identity_change_candidate(obj);
+        mark_policy_target_changed(obj);
 #endif
         if (obj->unk1068 == NULL) {
             obj->unkFFC[0] = 0xFF;
@@ -8413,7 +8413,7 @@ s32 run_single_actor_target_policy_cycle_candidate(DrawObjFull *obj) {
 #ifdef VERSION_F2   /* File 2: after finding something by func_007E3A20, wait a random time and quit */
     case 4:
         func_007E2270(obj);
-        if (dispatch_single_policy_condition_by_id_candidate(obj, 0x17)) {
+        if (dispatch_single_policy_condition_by_id(obj, 0x17)) {
             FIELD(obj, u16, 0x106E) = D_00306590.unkC ? (s32)((func_001ADEF0(1) & 0xFFFF) % 420 + 180) / 2
                                                       : (func_001ADEF0(1) & 0xFFFF) % 420 + 180;
             obj->unkFFC[0] = 0xFF;
@@ -8442,16 +8442,16 @@ s32 run_single_actor_target_policy_cycle_candidate(DrawObjFull *obj) {
     return 0;
 }
 
-/* As run_single_target_policy_category_zero_bucket_one_candidate, but by the weapon in hand (unkCA8): step 0xC8 unless it is one of the weapons flagged
+/* As run_policy_cat0_bucket1, but by the weapon in hand (unkCA8): step 0xC8 unless it is one of the weapons flagged
    0x10 whose item still has some left. */
-void run_single_target_policy_category_zero_bucket_zero_candidate(DrawObjFull *obj) {
+void run_policy_cat0_bucket0(DrawObjFull *obj) {
     switch (obj->unkFFC[1]) {
     case 0:
         obj->unkFFC[1]++;
         obj->unkFFC[2] = 0;
         obj->unkFFC[3] = 0;
     case 1:
-        if (!select_single_empty_record_fallback_task_candidate(obj) && !select_single_reference_state_five_task_candidate(obj) && !select_single_target_flag_sensitive_policy_task_candidate(obj) && !select_single_policy_task_from_random_thresholds_candidate(obj, 0)) {
+        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj) && !select_flag_policy_task(obj) && !select_policy_task_random(obj, 0)) {
             if (!(D_006E5940[(u16)obj->unkCA8].flags & 0x10)) {
                 obj->unk103B = 2;
                 obj->unkFFC[1] = 0xC8;
@@ -8462,17 +8462,17 @@ void run_single_target_policy_category_zero_bucket_zero_candidate(DrawObjFull *o
         }
         break;
     case 0x32:
-        if (run_single_nested_condition_one_mask_0ef01004_candidate(obj)) {
+        if (run_nested_cond1_0ef01004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x3C:
-        if (run_single_nested_condition_twenty_two_mask_0efbd004_candidate(obj)) {
+        if (run_nested_cond22_0efbd004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x64:
-        if (run_single_nested_condition_thirteen_mask_0feee004_candidate(obj)) {
+        if (run_nested_cond13_0feee004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
@@ -8480,7 +8480,7 @@ void run_single_target_policy_category_zero_bucket_zero_candidate(DrawObjFull *o
     case 0xD2:
     case 0x96:
     case 0xA0:
-        if (run_single_nested_alternate_task_two_with_random_flag_candidate(obj)) {
+        if (run_nested_alt_task2_random(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
@@ -8495,31 +8495,31 @@ void run_single_target_policy_category_zero_bucket_zero_candidate(DrawObjFull *o
 }
 
 /* Thinking step: idle until something starts it; when free and empty handed, step 0xC8. */
-void run_single_target_policy_category_zero_bucket_one_candidate(DrawObjFull *obj) {
+void run_policy_cat0_bucket1(DrawObjFull *obj) {
     switch (obj->unkFFC[1]) {
     case 0:
         obj->unkFFC[1]++;
         obj->unkFFC[2] = 0;
         obj->unkFFC[3] = 0;
     case 1:
-        if (!select_single_empty_record_fallback_task_candidate(obj) && !select_single_reference_state_five_task_candidate(obj) && !select_single_target_flag_sensitive_policy_task_candidate(obj) && !select_single_policy_task_from_random_thresholds_candidate(obj, 0) &&
+        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj) && !select_flag_policy_task(obj) && !select_policy_task_random(obj, 0) &&
             obj->unkC7C == 0) {
             obj->unk103B = 2;
             obj->unkFFC[1] = 0xC8;
         }
         break;
     case 0x32:
-        if (run_single_nested_condition_one_mask_0ef01004_candidate(obj)) {
+        if (run_nested_cond1_0ef01004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x3C:
-        if (run_single_nested_condition_twenty_two_mask_0efbd004_candidate(obj)) {
+        if (run_nested_cond22_0efbd004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x64:
-        if (run_single_nested_condition_thirteen_mask_0feee004_candidate(obj)) {
+        if (run_nested_cond13_0feee004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
@@ -8527,7 +8527,7 @@ void run_single_target_policy_category_zero_bucket_one_candidate(DrawObjFull *ob
     case 0xD2:
     case 0x96:
     case 0xA0:
-        if (run_single_nested_alternate_task_two_with_random_flag_candidate(obj)) {
+        if (run_nested_alt_task2_random(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
@@ -8541,32 +8541,32 @@ void run_single_target_policy_category_zero_bucket_one_candidate(DrawObjFull *ob
     }
 }
 
-/* The same as run_single_target_policy_category_zero_bucket_one_candidate. */
-void run_single_target_policy_category_zero_bucket_two_candidate(DrawObjFull *obj) {
+/* The same as run_policy_cat0_bucket1. */
+void run_policy_cat0_bucket2(DrawObjFull *obj) {
     switch (obj->unkFFC[1]) {
     case 0:
         obj->unkFFC[1]++;
         obj->unkFFC[2] = 0;
         obj->unkFFC[3] = 0;
     case 1:
-        if (!select_single_empty_record_fallback_task_candidate(obj) && !select_single_reference_state_five_task_candidate(obj) && !select_single_target_flag_sensitive_policy_task_candidate(obj) && !select_single_policy_task_from_random_thresholds_candidate(obj, 0) &&
+        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj) && !select_flag_policy_task(obj) && !select_policy_task_random(obj, 0) &&
             obj->unkC7C == 0) {
             obj->unk103B = 2;
             obj->unkFFC[1] = 0xC8;
         }
         break;
     case 0x32:
-        if (run_single_nested_condition_one_mask_0ef01004_candidate(obj)) {
+        if (run_nested_cond1_0ef01004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x3C:
-        if (run_single_nested_condition_twenty_two_mask_0efbd004_candidate(obj)) {
+        if (run_nested_cond22_0efbd004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x64:
-        if (run_single_nested_condition_thirteen_mask_0feee004_candidate(obj)) {
+        if (run_nested_cond13_0feee004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
@@ -8574,7 +8574,7 @@ void run_single_target_policy_category_zero_bucket_two_candidate(DrawObjFull *ob
     case 0xD2:
     case 0x96:
     case 0xA0:
-        if (run_single_nested_alternate_task_two_with_random_flag_candidate(obj)) {
+        if (run_nested_alt_task2_random(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
@@ -8588,46 +8588,46 @@ void run_single_target_policy_category_zero_bucket_two_candidate(DrawObjFull *ob
     }
 }
 
-/* Thinking step: idle (select_single_policy_task_from_random_thresholds_candidate mode 1), then the sub-steps by state. */
-void run_single_target_policy_category_one_bucket_zero_candidate(DrawObjFull *obj) {
+/* Thinking step: idle (select_policy_task_random mode 1), then the sub-steps by state. */
+void run_policy_cat1_bucket0(DrawObjFull *obj) {
     switch (obj->unkFFC[1]) {
     case 0:
         obj->unkFFC[1]++;
         obj->unkFFC[2] = 0;
         obj->unkFFC[3] = 0;
     case 1:
-        if (!select_single_empty_record_fallback_task_candidate(obj) && !select_single_reference_state_five_task_candidate(obj) && !select_single_target_flag_sensitive_policy_task_candidate(obj)) {
-            select_single_policy_task_from_random_thresholds_candidate(obj, 1);
+        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj) && !select_flag_policy_task(obj)) {
+            select_policy_task_random(obj, 1);
         }
         break;
     case 0x32:
-        if (run_single_nested_condition_six_mask_0efbd004_candidate(obj)) {
+        if (run_nested_cond6_0efbd004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x3C:
-        if (run_single_nested_condition_twenty_two_mask_0efbd004_candidate(obj)) {
+        if (run_nested_cond22_0efbd004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x64:
-        if (run_single_nested_condition_thirteen_mask_0feee004_candidate(obj)) {
+        if (run_nested_cond13_0feee004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x96:
-        if (run_single_nested_condition_six_mask_0ef3d004_candidate(obj)) {
+        if (run_nested_cond6_0ef3d004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0xA0:
-        if (run_single_nested_condition_two_mask_0ef3d004_candidate(obj)) {
+        if (run_nested_cond2_0ef3d004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0xC8:
     case 0xD2:
-        if (run_single_nested_alternate_task_one_with_random_flag_candidate(obj)) {
+        if (run_nested_alt_task1_random(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
@@ -8642,45 +8642,45 @@ void run_single_target_policy_category_one_bucket_zero_candidate(DrawObjFull *ob
 }
 
 /* The same with another state 0x32. */
-void run_single_target_policy_category_one_bucket_one_candidate(DrawObjFull *obj) {
+void run_policy_cat1_bucket1(DrawObjFull *obj) {
     switch (obj->unkFFC[1]) {
     case 0:
         obj->unkFFC[1]++;
         obj->unkFFC[2] = 0;
         obj->unkFFC[3] = 0;
     case 1:
-        if (!select_single_empty_record_fallback_task_candidate(obj) && !select_single_reference_state_five_task_candidate(obj) && !select_single_target_flag_sensitive_policy_task_candidate(obj)) {
-            select_single_policy_task_from_random_thresholds_candidate(obj, 1);
+        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj) && !select_flag_policy_task(obj)) {
+            select_policy_task_random(obj, 1);
         }
         break;
     case 0x32:
-        if (run_single_nested_condition_six_mask_0efff004_candidate(obj)) {
+        if (run_nested_cond6_0efff004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x3C:
-        if (run_single_nested_condition_twenty_two_mask_0efbd004_candidate(obj)) {
+        if (run_nested_cond22_0efbd004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x64:
-        if (run_single_nested_condition_thirteen_mask_0feee004_candidate(obj)) {
+        if (run_nested_cond13_0feee004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0xC8:
     case 0xD2:
-        if (run_single_nested_alternate_task_one_with_random_flag_candidate(obj)) {
+        if (run_nested_alt_task1_random(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x96:
-        if (run_single_nested_condition_six_mask_0ef3d004_candidate(obj)) {
+        if (run_nested_cond6_0ef3d004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0xA0:
-        if (run_single_nested_condition_two_mask_0ef3d004_candidate(obj)) {
+        if (run_nested_cond2_0ef3d004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
@@ -8695,7 +8695,7 @@ void run_single_target_policy_category_one_bucket_one_candidate(DrawObjFull *obj
 }
 
 /* The same, timed: states 0x32/0x96/0xA0 pick 0x33 or 0x34 at random. */
-void run_single_target_policy_randomized_category_one_candidate(DrawObjFull *obj) {
+void run_policy_cat1_random(DrawObjFull *obj) {
     switch (obj->unkFFC[1]) {
     case 0:
         obj->unkFFC[1]++;
@@ -8704,8 +8704,8 @@ void run_single_target_policy_randomized_category_one_candidate(DrawObjFull *obj
         obj->unk1070 = D_00306590.unkC ? 0x5A : 0xB4;
         obj->unk1040 = D_00306590.unkC ? 0x7FFF : 0xFFFF;
     case 1:
-        if (!select_single_empty_record_fallback_task_candidate(obj) && !select_single_reference_state_five_task_candidate(obj)) {
-            select_single_policy_task_from_random_thresholds_candidate(obj, 1);
+        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj)) {
+            select_policy_task_random(obj, 1);
         }
         break;
     case 0x32:
@@ -8718,28 +8718,28 @@ void run_single_target_policy_randomized_category_one_candidate(DrawObjFull *obj
         }
         break;
     case 0x33:
-        if (run_single_nested_condition_six_mask_0efff004_candidate(obj)) {
+        if (run_nested_cond6_0efff004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x34:
-        if (run_single_nested_condition_ten_mask_0ef31004_candidate(obj)) {
+        if (run_nested_cond10_0ef31004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x3C:
-        if (run_single_nested_condition_twenty_two_mask_0efbd004_candidate(obj)) {
+        if (run_nested_cond22_0efbd004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x64:
-        if (run_single_nested_condition_thirteen_mask_0feee004_candidate(obj)) {
+        if (run_nested_cond13_0feee004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0xC8:
     case 0xD2:
-        if (run_single_nested_alternate_task_one_with_random_flag_candidate(obj)) {
+        if (run_nested_alt_task1_random(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
@@ -8753,8 +8753,8 @@ void run_single_target_policy_randomized_category_one_candidate(DrawObjFull *obj
     }
 }
 
-/* Thinking step: timed; goes straight to step 0xC8 when select_single_reference_state_five_task_candidate lets it. */
-void run_single_target_policy_fallback_bucket_three_candidate(DrawObjFull *obj) {
+/* Thinking step: timed; goes straight to step 0xC8 when select_single_reference_state_five_task lets it. */
+void run_policy_fallback_bucket3(DrawObjFull *obj) {
     switch (obj->unkFFC[1]) {
     case 0:
         obj->unkFFC[1]++;
@@ -8763,7 +8763,7 @@ void run_single_target_policy_fallback_bucket_three_candidate(DrawObjFull *obj) 
         obj->unk1070 = D_00306590.unkC ? 0x5A : 0xB4;
         obj->unk1040 = D_00306590.unkC ? 0x7FFF : 0xFFFF;
     case 1:
-        if (!select_single_reference_state_five_task_candidate(obj)) {
+        if (!select_single_reference_state_five_task(obj)) {
             obj->unk103B = 2;
             obj->unkFFC[1] = 0xC8;
         }
@@ -8773,18 +8773,18 @@ void run_single_target_policy_fallback_bucket_three_candidate(DrawObjFull *obj) 
     case 0xA0:
         break;
     case 0x3C:
-        if (run_single_nested_condition_twenty_two_mask_0efbd004_candidate(obj)) {
+        if (run_nested_cond22_0efbd004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x64:
-        if (run_single_nested_condition_thirteen_mask_0feee004_candidate(obj)) {
+        if (run_nested_cond13_0feee004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0xC8:
     case 0xD2:
-        if (run_single_nested_alternate_task_one_with_random_flag_candidate(obj)) {
+        if (run_nested_alt_task1_random(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
@@ -8799,47 +8799,47 @@ void run_single_target_policy_fallback_bucket_three_candidate(DrawObjFull *obj) 
 }
 
 /* Thinking step: when test_actor_current_player_target_score_against_class_threshold_candidate lets it at the watched character, step 0xC8. */
-void run_single_target_policy_category_two_bucket_one_candidate(DrawObjFull *obj) {
+void run_policy_cat2_bucket1(DrawObjFull *obj) {
     switch (obj->unkFFC[1]) {
     case 0:
         obj->unkFFC[1]++;
         obj->unkFFC[2] = 0;
         obj->unkFFC[3] = 0;
     case 1:
-        if (!select_single_empty_record_fallback_task_candidate(obj) && !select_single_reference_state_five_task_candidate(obj) && !select_single_target_flag_sensitive_policy_task_candidate(obj) && !select_single_policy_task_from_random_thresholds_candidate(obj, 1) &&
+        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj) && !select_flag_policy_task(obj) && !select_policy_task_random(obj, 1) &&
             test_actor_current_player_target_score_against_class_threshold_candidate(obj, obj->unk1068) && obj->unk104C[4] == 0) {
             obj->unk103B = 2;
             obj->unkFFC[1] = 0xC8;
         }
         break;
     case 0x32:
-        if (run_single_nested_condition_six_mask_0efff004_candidate(obj)) {
+        if (run_nested_cond6_0efff004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x3C:
-        if (run_single_nested_condition_twenty_two_mask_0efbd004_candidate(obj)) {
+        if (run_nested_cond22_0efbd004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x64:
-        if (run_single_nested_condition_thirteen_mask_0feee004_candidate(obj)) {
+        if (run_nested_cond13_0feee004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0xC8:
     case 0xD2:
-        if (run_single_nested_alternate_task_one_with_random_flag_candidate(obj)) {
+        if (run_nested_alt_task1_random(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x96:
-        if (run_single_nested_condition_six_mask_0ef3d004_candidate(obj)) {
+        if (run_nested_cond6_0ef3d004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0xA0:
-        if (run_single_nested_condition_two_mask_0ef3d004_candidate(obj)) {
+        if (run_nested_cond2_0ef3d004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
@@ -8853,46 +8853,46 @@ void run_single_target_policy_category_two_bucket_one_candidate(DrawObjFull *obj
     }
 }
 
-/* Thinking step: idle (mode 0), state 0x32 by run_single_nested_randomized_condition_twelve_or_sixteen_candidate. */
-void run_single_target_policy_category_three_bucket_zero_candidate(DrawObjFull *obj) {
+/* Thinking step: idle (mode 0), state 0x32 by run_nested_random_cond12_16. */
+void run_policy_cat3_bucket0(DrawObjFull *obj) {
     switch (obj->unkFFC[1]) {
     case 0:
         obj->unkFFC[1]++;
         obj->unkFFC[2] = 0;
         obj->unkFFC[3] = 0;
     case 1:
-        if (!select_single_empty_record_fallback_task_candidate(obj) && !select_single_reference_state_five_task_candidate(obj) && !select_single_target_flag_sensitive_policy_task_candidate(obj)) {
-            select_single_policy_task_from_random_thresholds_candidate(obj, 0);
+        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj) && !select_flag_policy_task(obj)) {
+            select_policy_task_random(obj, 0);
         }
         break;
     case 0x32:
-        if (run_single_nested_randomized_condition_twelve_or_sixteen_candidate(obj)) {
+        if (run_nested_random_cond12_16(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x3C:
-        if (run_single_nested_condition_twenty_two_mask_0efbd004_candidate(obj)) {
+        if (run_nested_cond22_0efbd004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x64:
-        if (run_single_nested_condition_thirteen_mask_0feee004_candidate(obj)) {
+        if (run_nested_cond13_0feee004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0xC8:
     case 0xD2:
-        if (run_single_nested_alternate_task_one_with_random_flag_candidate(obj)) {
+        if (run_nested_alt_task1_random(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x96:
-        if (run_single_nested_condition_six_mask_0ef3d004_candidate(obj)) {
+        if (run_nested_cond6_0ef3d004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0xA0:
-        if (run_single_nested_condition_two_mask_0ef3d004_candidate(obj)) {
+        if (run_nested_cond2_0ef3d004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
@@ -8906,38 +8906,38 @@ void run_single_target_policy_category_three_bucket_zero_candidate(DrawObjFull *
     }
 }
 
-/* Thinking step: idle (mode 0), the attack states by run_single_nested_target_relation_conditions_candidate. */
-void run_single_target_policy_category_five_bucket_zero_candidate(DrawObjFull *obj) {
+/* Thinking step: idle (mode 0), the attack states by run_nested_target_relation_conds. */
+void run_policy_cat5_bucket0(DrawObjFull *obj) {
     switch (obj->unkFFC[1]) {
     case 0:
         obj->unkFFC[1]++;
         obj->unkFFC[2] = 0;
         obj->unkFFC[3] = 0;
     case 1:
-        if (!select_single_empty_record_fallback_task_candidate(obj) && !select_single_reference_state_five_task_candidate(obj) && !select_single_target_flag_sensitive_policy_task_candidate(obj)) {
-            select_single_policy_task_from_random_thresholds_candidate(obj, 0);
+        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj) && !select_flag_policy_task(obj)) {
+            select_policy_task_random(obj, 0);
         }
         break;
     case 0x32:
     case 0x96:
     case 0xA0:
-        if (run_single_nested_target_relation_conditions_candidate(obj)) {
+        if (run_nested_target_relation_conds(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x3C:
-        if (run_single_nested_condition_twenty_two_mask_0efbd004_candidate(obj)) {
+        if (run_nested_cond22_0efbd004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x64:
-        if (run_single_nested_condition_thirteen_mask_0feee004_candidate(obj)) {
+        if (run_nested_cond13_0feee004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0xC8:
     case 0xD2:
-        if (run_single_nested_alternate_task_one_with_random_flag_candidate(obj)) {
+        if (run_nested_alt_task1_random(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
@@ -8951,38 +8951,38 @@ void run_single_target_policy_category_five_bucket_zero_candidate(DrawObjFull *o
     }
 }
 
-/* The same as run_single_target_policy_category_five_bucket_zero_candidate. */
-void run_single_target_policy_category_five_bucket_one_candidate(DrawObjFull *obj) {
+/* The same as run_policy_cat5_bucket0. */
+void run_policy_cat5_bucket1(DrawObjFull *obj) {
     switch (obj->unkFFC[1]) {
     case 0:
         obj->unkFFC[1]++;
         obj->unkFFC[2] = 0;
         obj->unkFFC[3] = 0;
     case 1:
-        if (!select_single_empty_record_fallback_task_candidate(obj) && !select_single_reference_state_five_task_candidate(obj) && !select_single_target_flag_sensitive_policy_task_candidate(obj)) {
-            select_single_policy_task_from_random_thresholds_candidate(obj, 0);
+        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj) && !select_flag_policy_task(obj)) {
+            select_policy_task_random(obj, 0);
         }
         break;
     case 0x32:
     case 0x96:
     case 0xA0:
-        if (run_single_nested_target_relation_conditions_candidate(obj)) {
+        if (run_nested_target_relation_conds(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x3C:
-        if (run_single_nested_condition_twenty_two_mask_0efbd004_candidate(obj)) {
+        if (run_nested_cond22_0efbd004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x64:
-        if (run_single_nested_condition_thirteen_mask_0feee004_candidate(obj)) {
+        if (run_nested_cond13_0feee004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0xC8:
     case 0xD2:
-        if (run_single_nested_alternate_task_one_with_random_flag_candidate(obj)) {
+        if (run_nested_alt_task1_random(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
@@ -8997,7 +8997,7 @@ void run_single_target_policy_category_five_bucket_one_candidate(DrawObjFull *ob
 }
 
 /* Thinking step: timed; picks the attack state by unk104C[4], reach and chance. */
-void run_single_target_policy_category_five_bucket_two_candidate(DrawObjFull *obj) {
+void run_policy_cat5_bucket2(DrawObjFull *obj) {
     switch (obj->unkFFC[1]) {
     case 0:
         obj->unkFFC[1]++;
@@ -9006,9 +9006,9 @@ void run_single_target_policy_category_five_bucket_two_candidate(DrawObjFull *ob
         obj->unk1070 = D_00306590.unkC ? 0x5A : 0xB4;
         obj->unk1040 = D_00306590.unkC ? 0x7FFF : 0xFFFF;
     case 1:
-        if (!select_single_empty_record_fallback_task_candidate(obj) && !select_single_reference_state_five_task_candidate(obj) && !select_single_policy_task_from_random_thresholds_candidate(obj, 0)) {
+        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj) && !select_policy_task_random(obj, 0)) {
             if (obj->unk104C[4] < 2) {
-                if (single_target_within_descriptor_reach_candidate(obj)) {
+                if (single_target_within_descriptor_reach(obj)) {
                     if ((func_001ADEF0(1) & 0xFFFF) % 2 == 0) {
                         obj->unkFFC[1] = 0x32;
                     } else {
@@ -9019,7 +9019,7 @@ void run_single_target_policy_category_five_bucket_two_candidate(DrawObjFull *ob
                 } else {
                     obj->unkFFC[1] = 0x33;
                 }
-            } else if (single_target_within_descriptor_reach_candidate(obj)) {
+            } else if (single_target_within_descriptor_reach(obj)) {
                 obj->unkFFC[1] = 0x34;
             } else {
                 obj->unkFFC[1] = 0x35;
@@ -9029,38 +9029,38 @@ void run_single_target_policy_category_five_bucket_two_candidate(DrawObjFull *ob
     case 0x32:
     case 0x96:
     case 0xA0:
-        if (run_single_nested_descriptor_condition_three_or_one_candidate(obj)) {
+        if (run_nested_desc_cond3_1(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x33:
-        if (run_single_nested_condition_ten_mask_0ef31004_variant_candidate(obj)) {
+        if (run_nested_cond10_0ef31004_alt(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x34:
-        if (run_single_nested_condition_twenty_one_mask_0ef0d004_candidate(obj)) {
+        if (run_nested_cond21_0ef0d004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x35:
-        if (run_single_nested_condition_ten_mask_0ef31004_second_variant_candidate(obj)) {
+        if (run_nested_cond10_0ef31004_alt2(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x3C:
-        if (run_single_nested_condition_twenty_two_mask_0efbd004_candidate(obj)) {
+        if (run_nested_cond22_0efbd004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x64:
-        if (run_single_nested_condition_thirteen_mask_0feee004_candidate(obj)) {
+        if (run_nested_cond13_0feee004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0xC8:
     case 0xD2:
-        if (run_single_nested_alternate_task_one_with_random_flag_candidate(obj)) {
+        if (run_nested_alt_task1_random(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
@@ -9074,38 +9074,38 @@ void run_single_target_policy_category_five_bucket_two_candidate(DrawObjFull *ob
     }
 }
 
-/* Thinking step: idle, else select_single_vertical_target_fallback_task_candidate; the attack states by run_single_nested_descriptor_random_task_mix_candidate. */
-void run_single_target_policy_category_six_bucket_zero_candidate(DrawObjFull *obj) {
+/* Thinking step: idle, else select_vertical_fallback_task; the attack states by run_nested_desc_random_tasks. */
+void run_policy_cat6_bucket0(DrawObjFull *obj) {
     switch (obj->unkFFC[1]) {
     case 0:
         obj->unkFFC[1]++;
         obj->unkFFC[2] = 0;
         obj->unkFFC[3] = 0;
     case 1:
-        if (!select_single_empty_record_fallback_task_candidate(obj) && !select_single_reference_state_five_task_candidate(obj) && !select_single_target_flag_sensitive_policy_task_candidate(obj) && !select_single_policy_task_from_random_thresholds_candidate(obj, 0)) {
-            select_single_vertical_target_fallback_task_candidate(obj);
+        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj) && !select_flag_policy_task(obj) && !select_policy_task_random(obj, 0)) {
+            select_vertical_fallback_task(obj);
         }
         break;
     case 0x32:
     case 0x96:
     case 0xA0:
-        if (run_single_nested_descriptor_random_task_mix_candidate(obj)) {
+        if (run_nested_desc_random_tasks(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x3C:
-        if (run_single_nested_condition_twenty_two_mask_0efbd004_candidate(obj)) {
+        if (run_nested_cond22_0efbd004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x64:
-        if (run_single_nested_condition_thirteen_mask_0feee004_candidate(obj)) {
+        if (run_nested_cond13_0feee004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0xC8:
     case 0xD2:
-        if (run_single_nested_alternate_task_one_with_random_flag_candidate(obj)) {
+        if (run_nested_alt_task1_random(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
@@ -9119,38 +9119,38 @@ void run_single_target_policy_category_six_bucket_zero_candidate(DrawObjFull *ob
     }
 }
 
-/* The same with run_single_nested_descriptor_random_task_mix_variant_candidate. */
-void run_single_target_policy_category_six_bucket_one_candidate(DrawObjFull *obj) {
+/* The same with run_nested_desc_random_tasks_alt. */
+void run_policy_cat6_bucket1(DrawObjFull *obj) {
     switch (obj->unkFFC[1]) {
     case 0:
         obj->unkFFC[1]++;
         obj->unkFFC[2] = 0;
         obj->unkFFC[3] = 0;
     case 1:
-        if (!select_single_empty_record_fallback_task_candidate(obj) && !select_single_reference_state_five_task_candidate(obj) && !select_single_target_flag_sensitive_policy_task_candidate(obj) && !select_single_policy_task_from_random_thresholds_candidate(obj, 0)) {
-            select_single_vertical_target_fallback_task_candidate(obj);
+        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj) && !select_flag_policy_task(obj) && !select_policy_task_random(obj, 0)) {
+            select_vertical_fallback_task(obj);
         }
         break;
     case 0x32:
     case 0x96:
     case 0xA0:
-        if (run_single_nested_descriptor_random_task_mix_variant_candidate(obj)) {
+        if (run_nested_desc_random_tasks_alt(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x3C:
-        if (run_single_nested_condition_twenty_two_mask_0efbd004_candidate(obj)) {
+        if (run_nested_cond22_0efbd004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x64:
-        if (run_single_nested_condition_thirteen_mask_0feee004_candidate(obj)) {
+        if (run_nested_cond13_0feee004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0xC8:
     case 0xD2:
-        if (run_single_nested_alternate_task_one_with_random_flag_candidate(obj)) {
+        if (run_nested_alt_task1_random(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
@@ -9164,8 +9164,8 @@ void run_single_target_policy_category_six_bucket_one_candidate(DrawObjFull *obj
     }
 }
 
-/* run_single_target_policy_category_six_bucket_zero_candidate, timed. */
-void run_single_target_policy_category_six_bucket_two_candidate(DrawObjFull *obj) {
+/* run_policy_cat6_bucket0, timed. */
+void run_policy_cat6_bucket2(DrawObjFull *obj) {
     switch (obj->unkFFC[1]) {
     case 0:
         obj->unkFFC[1]++;
@@ -9174,30 +9174,30 @@ void run_single_target_policy_category_six_bucket_two_candidate(DrawObjFull *obj
         obj->unk1070 = D_00306590.unkC ? 0x5A : 0xB4;
         obj->unk1040 = D_00306590.unkC ? 0x7FFF : 0xFFFF;
     case 1:
-        if (!select_single_empty_record_fallback_task_candidate(obj) && !select_single_reference_state_five_task_candidate(obj) && !select_single_policy_task_from_random_thresholds_candidate(obj, 0)) {
-            select_single_vertical_target_fallback_task_candidate(obj);
+        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj) && !select_policy_task_random(obj, 0)) {
+            select_vertical_fallback_task(obj);
         }
         break;
     case 0x32:
     case 0x96:
     case 0xA0:
-        if (run_single_nested_descriptor_random_task_mix_candidate(obj)) {
+        if (run_nested_desc_random_tasks(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x3C:
-        if (run_single_nested_condition_twenty_two_mask_0efbd004_candidate(obj)) {
+        if (run_nested_cond22_0efbd004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0x64:
-        if (run_single_nested_condition_thirteen_mask_0feee004_candidate(obj)) {
+        if (run_nested_cond13_0feee004(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
     case 0xC8:
     case 0xD2:
-        if (run_single_nested_alternate_task_one_with_random_flag_candidate(obj)) {
+        if (run_nested_alt_task1_random(obj)) {
             obj->unkFFC[1] = 0xFF;
         }
         break;
@@ -9212,7 +9212,7 @@ void run_single_target_policy_category_six_bucket_two_candidate(DrawObjFull *obj
 }
 
 /* Attack step: picks sub-step 1-4 by reach, the watched character and unk104C[4]; 1 when done. */
-s32 run_single_nested_target_relation_conditions_candidate(DrawObjFull *obj) {
+s32 run_nested_target_relation_conds(DrawObjFull *obj) {
     switch (obj->unkFFC[2]) {
     case 0:
         obj->unkFFC[2]++;
@@ -9220,7 +9220,7 @@ s32 run_single_nested_target_relation_conditions_candidate(DrawObjFull *obj) {
         obj->unk1070 = D_00306590.unkC ? 0x5A : 0xB4;
         obj->unk1040 = D_00306590.unkC ? 0x1C2 : 0x384;
         obj->unk1044 = 0;
-        if (single_target_within_descriptor_reach_candidate(obj)) {
+        if (single_target_within_descriptor_reach(obj)) {
             if (!Char_IsInFrontOf(obj->unk1068, obj, 1)) {
                 obj->unkFFC[2] = 1;
             } else if (obj->unk104C[4] >= 2) {
@@ -9237,22 +9237,22 @@ s32 run_single_nested_target_relation_conditions_candidate(DrawObjFull *obj) {
         }
         break;
     case 1:
-        if (dispatch_single_policy_condition_by_id_candidate(obj, 2)) {
+        if (dispatch_single_policy_condition_by_id(obj, 2)) {
             return 1;
         }
         break;
     case 2:
-        if (dispatch_single_policy_condition_by_id_candidate(obj, 10)) {
+        if (dispatch_single_policy_condition_by_id(obj, 10)) {
             return 1;
         }
         break;
     case 3:
-        if (dispatch_single_policy_condition_by_id_candidate(obj, 0x14)) {
+        if (dispatch_single_policy_condition_by_id(obj, 0x14)) {
             return 1;
         }
         break;
     case 4:
-        if (dispatch_single_policy_condition_by_id_candidate(obj, 11)) {
+        if (dispatch_single_policy_condition_by_id(obj, 11)) {
             return 1;
         }
         break;
@@ -9264,7 +9264,7 @@ s32 run_single_nested_target_relation_conditions_candidate(DrawObjFull *obj) {
             if (single_policy_optional_gate_always_false(obj, 2)) {
                 return 0;
             }
-            if (evaluate_single_policy_interruption_mask_candidate(obj, 0xEF3D06C)) {
+            if (evaluate_single_policy_interruption_mask(obj, 0xEF3D06C)) {
                 return 1;
             }
         }
@@ -9273,7 +9273,7 @@ s32 run_single_nested_target_relation_conditions_candidate(DrawObjFull *obj) {
 }
 
 /* Attack step: picks sub-step 1-5 by the weapon (flag 0x10), unk104C[4] and chance; 1 when done. */
-s32 run_single_nested_descriptor_random_task_mix_candidate(DrawObjFull *obj) {
+s32 run_nested_desc_random_tasks(DrawObjFull *obj) {
     switch (obj->unkFFC[2]) {
     case 0:
         obj->unkFFC[2]++;
@@ -9314,22 +9314,22 @@ s32 run_single_nested_descriptor_random_task_mix_candidate(DrawObjFull *obj) {
         }
         break;
     case 1:
-        if (dispatch_single_policy_condition_by_id_candidate(obj, 9)) {
+        if (dispatch_single_policy_condition_by_id(obj, 9)) {
             return 1;
         }
         break;
     case 2:
-        if (dispatch_single_policy_condition_by_id_candidate(obj, 0x14)) {
+        if (dispatch_single_policy_condition_by_id(obj, 0x14)) {
             return 1;
         }
         break;
     case 3:
-        if (dispatch_single_policy_condition_by_id_candidate(obj, 10)) {
+        if (dispatch_single_policy_condition_by_id(obj, 10)) {
             return 1;
         }
         break;
     case 4:
-        if (dispatch_single_policy_condition_by_id_candidate(obj, 20)) {
+        if (dispatch_single_policy_condition_by_id(obj, 20)) {
             obj->unkFFC[2] = 3;
         }
         break;
@@ -9347,7 +9347,7 @@ s32 run_single_nested_descriptor_random_task_mix_candidate(DrawObjFull *obj) {
             if (single_policy_optional_gate_always_false(obj, 2)) {
                 return 0;
             }
-            if (evaluate_single_policy_interruption_mask_candidate(obj, 0xEFFDF04)) {
+            if (evaluate_single_policy_interruption_mask(obj, 0xEFFDF04)) {
                 return 1;
             }
         }
@@ -9356,7 +9356,7 @@ s32 run_single_nested_descriptor_random_task_mix_candidate(DrawObjFull *obj) {
 }
 
 /* The same with other odds. */
-s32 run_single_nested_descriptor_random_task_mix_variant_candidate(DrawObjFull *obj) {
+s32 run_nested_desc_random_tasks_alt(DrawObjFull *obj) {
     switch (obj->unkFFC[2]) {
     case 0:
         obj->unkFFC[2]++;
@@ -9397,22 +9397,22 @@ s32 run_single_nested_descriptor_random_task_mix_variant_candidate(DrawObjFull *
         }
         break;
     case 1:
-        if (dispatch_single_policy_condition_by_id_candidate(obj, 9)) {
+        if (dispatch_single_policy_condition_by_id(obj, 9)) {
             return 1;
         }
         break;
     case 2:
-        if (dispatch_single_policy_condition_by_id_candidate(obj, 0x14)) {
+        if (dispatch_single_policy_condition_by_id(obj, 0x14)) {
             return 1;
         }
         break;
     case 3:
-        if (dispatch_single_policy_condition_by_id_candidate(obj, 10)) {
+        if (dispatch_single_policy_condition_by_id(obj, 10)) {
             return 1;
         }
         break;
     case 4:
-        if (dispatch_single_policy_condition_by_id_candidate(obj, 15)) {
+        if (dispatch_single_policy_condition_by_id(obj, 15)) {
             obj->unkFFC[2] = 3;
         }
         break;
@@ -9430,7 +9430,7 @@ s32 run_single_nested_descriptor_random_task_mix_variant_candidate(DrawObjFull *
             if (single_policy_optional_gate_always_false(obj, 2)) {
                 return 0;
             }
-            if (evaluate_single_policy_interruption_mask_candidate(obj, 0xEFFDF04)) {
+            if (evaluate_single_policy_interruption_mask(obj, 0xEFFDF04)) {
                 return 1;
             }
         }
@@ -9444,7 +9444,7 @@ s32 single_task_step_immediate_complete(void) {
 }
 
 /* Sub-step: one attack (five with a weapon of flag 8) through step 4. */
-s32 single_task_step_action_four_one_or_five_units_candidate(DrawObjFull *obj) {
+s32 task_step_action4_1_or_5_units(DrawObjFull *obj) {
     switch (obj->unkFFC[3]) {
     case 0:
         obj->unkFFC[3]++;
@@ -9462,7 +9462,7 @@ s32 single_task_step_action_four_one_or_five_units_candidate(DrawObjFull *obj) {
 }
 
 /* The same with one to three attacks (times five with flag 8). */
-s32 single_task_step_action_four_random_units_candidate(DrawObjFull *obj) {
+s32 task_step_action4_random_units(DrawObjFull *obj) {
     switch (obj->unkFFC[3]) {
     case 0:
         obj->unkFFC[3]++;
@@ -9483,7 +9483,7 @@ s32 single_task_step_action_four_random_units_candidate(DrawObjFull *obj) {
 }
 
 /* The same with three. */
-s32 single_task_step_action_four_three_or_fifteen_units_candidate(DrawObjFull *obj) {
+s32 task_step_action4_3_or_15_units(DrawObjFull *obj) {
     switch (obj->unkFFC[3]) {
     case 0:
         obj->unkFFC[3]++;
@@ -9510,7 +9510,7 @@ s32 single_task_step_action_four_three_or_fifteen_units_candidate(DrawObjFull *o
 #endif
 
 /* Sub-step: attacks the watched thing 0x14 times (enemy type 0x2B with def 0), else 0x100. */
-s32 single_task_step_action_four_target_dependent_units_candidate(DrawObjFull *obj) {
+s32 task_step_action4_target_units(DrawObjFull *obj) {
     Thing *t = (Thing *)obj->unk1068;
 
     switch (obj->unkFFC[3]) {
@@ -9544,8 +9544,8 @@ s32 single_task_step_action_four_target_dependent_units_candidate(DrawObjFull *o
     return 0;
 }
 
-/* Sub-step: func_008327C0 kind 2 (when it takes over: step 2 for 200 frames), then wait for poll_single_navigation_with_completion_status_candidate. */
-s32 single_task_step_route_request_mode_two_candidate(DrawObjFull *obj) {
+/* Sub-step: func_008327C0 kind 2 (when it takes over: step 2 for 200 frames), then wait for poll_navigation_status. */
+s32 single_task_step_route_request_mode_two(DrawObjFull *obj) {
     switch (obj->unkFFC[3]) {
     case 0:
         obj->unkFFC[3]++;
@@ -9559,7 +9559,7 @@ s32 single_task_step_route_request_mode_two_candidate(DrawObjFull *obj) {
         }
         break;
     case 1:
-        if (poll_single_navigation_with_completion_status_candidate(obj, 0)) {
+        if (poll_navigation_status(obj, 0)) {
             obj->unkFFC[3] = 0xFF;
         }
         break;
@@ -9589,7 +9589,7 @@ s32 eft01_set(DrawObjFull *obj, s32 kind) {
         }
         break;
     case 1:
-        if (poll_single_navigation_with_completion_status_candidate(obj, 0)) {
+        if (poll_navigation_status(obj, 0)) {
             obj->unkFFC[3] = 0xFF;
         }
         break;
@@ -9621,18 +9621,18 @@ s32 func_007E0410(DrawObjFull *obj) {
 }
 #endif
 
-/* Sub-step: start_single_route_to_first_unvisited_room_link_candidate, then wait for poll_single_navigation_with_completion_status_candidate. */
-s32 single_task_step_request_823040_and_wait_candidate(DrawObjFull *obj) {
+/* Sub-step: start_route_to_unvisited_link, then wait for poll_navigation_status. */
+s32 single_task_step_request_823040_and_wait(DrawObjFull *obj) {
     switch (obj->unkFFC[3]) {
     case 0:
         obj->unkFFC[3]++;
         obj->unk103B = 3;
-        if (start_single_route_to_first_unvisited_room_link_candidate(obj, 1)) {
+        if (start_route_to_unvisited_link(obj, 1)) {
             obj->unkFFC[3] = 0xFF;
         }
         break;
     case 1:
-        if (poll_single_navigation_with_completion_status_candidate(obj, 1)) {
+        if (poll_navigation_status(obj, 1)) {
             obj->unkFFC[3] = 0xFF;
         }
         break;
@@ -9648,7 +9648,7 @@ s32 single_task_step_request_823040_and_wait_candidate(DrawObjFull *obj) {
 }
 
 /* Sub-step: watch the nearest thing and attack it (step 6) once, or five times with flag 8. */
-s32 single_task_step_reference_target_action_six_candidate(DrawObjFull *obj) {
+s32 task_step_reference_target_action6(DrawObjFull *obj) {
     u8 n;
 
     switch (obj->unkFFC[3]) {
@@ -9689,7 +9689,7 @@ s32 single_task_step_reference_target_action_six_candidate(DrawObjFull *obj) {
 }
 
 /* Sub-step: one attack (five with flag 8) through step 4. */
-s32 single_task_step_action_four_one_or_five_units_variant_candidate(DrawObjFull *obj) {
+s32 task_step_action4_1_or_5_units_alt(DrawObjFull *obj) {
     switch (obj->unkFFC[3]) {
     case 0:
         obj->unkFFC[3]++;
@@ -9710,7 +9710,7 @@ s32 single_task_step_action_four_one_or_five_units_variant_candidate(DrawObjFull
 }
 
 /* The same on the thing already watched, while it is there. */
-s32 single_task_step_active_target_action_six_candidate(DrawObjFull *obj) {
+s32 task_step_active_target_action6(DrawObjFull *obj) {
     DrawObjFull *t = obj->unk1068;
 
     switch (obj->unkFFC[3]) {
@@ -9744,8 +9744,8 @@ s32 single_task_step_active_target_action_six_candidate(DrawObjFull *obj) {
     return 0;
 }
 
-/* single_task_step_route_request_mode_two_candidate with kind 3. */
-s32 single_task_step_route_request_mode_three_candidate(DrawObjFull *obj) {
+/* single_task_step_route_request_mode_two with kind 3. */
+s32 task_step_route_request_mode3(DrawObjFull *obj) {
     switch (obj->unkFFC[3]) {
     case 0:
         obj->unkFFC[3]++;
@@ -9759,7 +9759,7 @@ s32 single_task_step_route_request_mode_three_candidate(DrawObjFull *obj) {
         }
         break;
     case 1:
-        if (poll_single_navigation_with_completion_status_candidate(obj, 0)) {
+        if (poll_navigation_status(obj, 0)) {
             obj->unkFFC[3] = 0xFF;
         }
         break;
@@ -9775,12 +9775,12 @@ s32 single_task_step_route_request_mode_three_candidate(DrawObjFull *obj) {
 }
 
 /* eft01_set kind 5. */
-s32 single_task_step_route_mode_five_first_thunk(DrawObjFull *obj) {
+s32 task_step_route_mode5_thunk_a(DrawObjFull *obj) {
     return eft01_set(obj, 5);
 }
 
 /* eft01_set kind 5. */
-s32 single_task_step_route_mode_five_second_thunk(DrawObjFull *obj) {
+s32 task_step_route_mode5_thunk_b(DrawObjFull *obj) {
     return eft01_set(obj, 5);
 }
 
@@ -9790,7 +9790,7 @@ s32 single_task_step_route_mode_six_thunk(DrawObjFull *obj) {
 }
 
 /* Sub-step: one to three attacks (times five with flag 8) on the watched thing (step 6). */
-s32 single_task_step_active_target_random_action_six_candidate(DrawObjFull *obj) {
+s32 task_step_active_random_action6(DrawObjFull *obj) {
     DrawObjFull *t = obj->unk1068;
 
     switch (obj->unkFFC[3]) {
@@ -9817,7 +9817,7 @@ s32 single_task_step_active_target_random_action_six_candidate(DrawObjFull *obj)
 }
 
 /* Sub-step: step 5 on the watched thing, until its sub-step ends (flag 4). */
-s32 single_task_step_active_target_action_five_candidate(DrawObjFull *obj) {
+s32 task_step_active_target_action5(DrawObjFull *obj) {
     DrawObjFull *t = obj->unk1068;
 
     switch (obj->unkFFC[3]) {
@@ -9845,7 +9845,7 @@ s32 single_task_step_active_target_action_five_candidate(DrawObjFull *obj) {
 }
 
 /* Sub-step: one to three shots (times five with flag 8) through step 7, with a time limit by the room. */
-s32 single_task_step_action_seven_random_repeat_candidate(DrawObjFull *obj) {
+s32 task_step_action7_random_repeat(DrawObjFull *obj) {
     switch (obj->unkFFC[3]) {
     case 0:
         obj->unkFFC[3]++;
@@ -9876,15 +9876,15 @@ s32 single_alternate_task_immediate_complete(void) {
     return 1;
 }
 
-/* Sub-step: moving step 2 until poll_single_navigation_with_completion_status_candidate gives a result. */
-s32 single_alternate_task_resume_waypoint_action_first_candidate(DrawObjFull *obj) {
+/* Sub-step: moving step 2 until poll_navigation_status gives a result. */
+s32 alt_task_resume_waypoint_a(DrawObjFull *obj) {
     switch (obj->unkFFC[3]) {
     case 0:
         obj->unkFFC[3]++;
         set_single_actor_action_and_clear_substates(obj, 2);
         break;
     case 1:
-        if (poll_single_navigation_with_completion_status_candidate(obj, 0)) {
+        if (poll_navigation_status(obj, 0)) {
             obj->unkFFC[3] = 0xFF;
         }
         break;
@@ -9900,14 +9900,14 @@ s32 single_alternate_task_resume_waypoint_action_first_candidate(DrawObjFull *ob
 }
 
 /* The same. */
-s32 single_alternate_task_resume_waypoint_action_second_candidate(DrawObjFull *obj) {
+s32 alt_task_resume_waypoint_b(DrawObjFull *obj) {
     switch (obj->unkFFC[3]) {
     case 0:
         obj->unkFFC[3]++;
         set_single_actor_action_and_clear_substates(obj, 2);
         break;
     case 1:
-        if (poll_single_navigation_with_completion_status_candidate(obj, 0)) {
+        if (poll_navigation_status(obj, 0)) {
             obj->unkFFC[3] = 0xFF;
         }
         break;
@@ -9923,14 +9923,14 @@ s32 single_alternate_task_resume_waypoint_action_second_candidate(DrawObjFull *o
 }
 
 /* The same. */
-s32 single_alternate_task_resume_waypoint_action_third_candidate(DrawObjFull *obj) {
+s32 alt_task_resume_waypoint_c(DrawObjFull *obj) {
     switch (obj->unkFFC[3]) {
     case 0:
         obj->unkFFC[3]++;
         set_single_actor_action_and_clear_substates(obj, 2);
         break;
     case 1:
-        if (poll_single_navigation_with_completion_status_candidate(obj, 0)) {
+        if (poll_navigation_status(obj, 0)) {
             obj->unkFFC[3] = 0xFF;
         }
         break;
@@ -9946,7 +9946,7 @@ s32 single_alternate_task_resume_waypoint_action_third_candidate(DrawObjFull *ob
 }
 
 /* The moving step: runs the table entry for the thinking step's next state (unk103B), then ends it (flag 4). */
-void run_single_actor_action_three_behavior_dispatch_candidate(DrawObjFull *obj) {
+void run_action3_behavior_dispatch(DrawObjFull *obj) {
     switch (obj->unk1008[0]) {
     case 0:
         obj->unk1008[0]++;
@@ -9964,12 +9964,12 @@ void run_single_actor_action_three_behavior_dispatch_candidate(DrawObjFull *obj)
             }
             break;
         case 2:
-            if (dispatch_single_reason_two_behavior_by_id_candidate(obj, obj->unk103F)) {
+            if (dispatch_reason2_behavior(obj, obj->unk103F)) {
                 obj->unk1008[0] = 0xFF;
             }
             break;
         case 3:
-            if (dispatch_single_reason_three_behavior_by_id_candidate(obj, obj->unk103F)) {
+            if (dispatch_reason3_behavior(obj, obj->unk103F)) {
                 obj->unk1008[0] = 0xFF;
             }
             break;
@@ -9991,13 +9991,13 @@ void run_single_actor_action_three_behavior_dispatch_candidate(DrawObjFull *obj)
 }
 
 /* Not done. */
-s32 single_control_primitive_zero_pending_stub(void) {
+s32 control_primitive0_stub(void) {
     return 0;
 }
 
 /* Sub-step: holds button 0x400 until action 0x80, then until the second action step or a weapon without
    flag 2. */
-s32 hold_single_control_mask_400_until_state_transition_candidate(DrawObjFull *obj) {
+s32 hold_control_400_until_state_change(DrawObjFull *obj) {
     switch (obj->unk1008[2]) {
     case 0:
         obj->unk1008[2]++;
@@ -10029,7 +10029,7 @@ s32 hold_single_control_mask_400_until_state_transition_candidate(DrawObjFull *o
 }
 
 /* Sub-step: waits for action 0. */
-s32 wait_single_actor_dynamic_state_zero_candidate(DrawObjFull *obj) {
+s32 wait_single_actor_dynamic_state_zero(DrawObjFull *obj) {
     switch (obj->unk1008[2]) {
     case 0:
         obj->unk1008[2]++;
@@ -10049,7 +10049,7 @@ s32 wait_single_actor_dynamic_state_zero_candidate(DrawObjFull *obj) {
 }
 
 /* Sub-step: table entries 1, then 2 unk1042 times, then 3. */
-s32 sequence_single_control_prepare_repeat_finish_candidate(DrawObjFull *obj) {
+s32 sequence_control_prepare_repeat(DrawObjFull *obj) {
     switch (obj->unk1008[1]) {
     case 0:
         obj->unk1008[1]++;
@@ -10088,7 +10088,7 @@ s32 sequence_single_control_prepare_repeat_finish_candidate(DrawObjFull *obj) {
 }
 
 /* Sub-step: walks up to the watched character (backing off when it is behind); 2 when it is within reach. */
-s32 approach_single_target_until_near_or_admitted_candidate(DrawObjFull *obj) {
+s32 approach_target_until_near(DrawObjFull *obj) {
     DrawObjFull *t = obj->unk1068;
     f32 dx;
     f32 dz;
@@ -10101,7 +10101,7 @@ s32 approach_single_target_until_near_or_admitted_candidate(DrawObjFull *obj) {
     case 0:
         obj->unk1008[2]++;
     case 1:
-        if (single_target_within_descriptor_reach_candidate(obj)) {
+        if (single_target_within_descriptor_reach(obj)) {
             obj->unk1008[2] = 0xFF;
             break;
         }
@@ -10134,7 +10134,7 @@ s32 approach_single_target_until_near_or_admitted_candidate(DrawObjFull *obj) {
 }
 
 /* Sub-step: table entry 5 (2: give up the whole step), entry 1, entry 2 unk1042 times, entry 3. */
-s32 sequence_single_target_approach_and_repeated_control_candidate(DrawObjFull *obj) {
+s32 sequence_approach_and_control(DrawObjFull *obj) {
     switch (obj->unk1008[1]) {
     case 0:
         obj->unk1008[1]++;
@@ -10186,9 +10186,9 @@ s32 sequence_single_target_approach_and_repeated_control_candidate(DrawObjFull *
     return 0;
 }
 
-/* Sub-step: entry 1, hold the aim until in reach (single_target_within_descriptor_reach_candidate) or the time limit (unk1046) ends, entry 2
+/* Sub-step: entry 1, hold the aim until in reach (single_target_within_descriptor_reach) or the time limit (unk1046) ends, entry 2
    unk1042 times, entry 3. */
-s32 sequence_single_timed_control_then_repeat_candidate(DrawObjFull *obj) {
+s32 sequence_timed_control_repeat(DrawObjFull *obj) {
     switch (obj->unk1008[1]) {
     case 0:
         obj->unk1008[1]++;
@@ -10200,7 +10200,7 @@ s32 sequence_single_timed_control_then_repeat_candidate(DrawObjFull *obj) {
     case 2:
         obj->ctrl.cur |= 0x400;
         obj->ctrl.pressed |= 0x800;
-        if (single_target_within_descriptor_reach_candidate(obj)) {
+        if (single_target_within_descriptor_reach(obj)) {
             obj->unk1008[1]++;
             break;
         }
@@ -10240,12 +10240,12 @@ s32 sequence_single_timed_control_then_repeat_candidate(DrawObjFull *obj) {
 }
 
 /* Not done. */
-s32 single_reason_three_behavior_pending_stub(void) {
+s32 reason3_behavior_stub(void) {
     return 0;
 }
 
 /* Sub-step: runs away from the watched thing while it is within 1000. */
-s32 move_single_actor_away_from_target_candidate(DrawObjFull *obj) {
+s32 move_single_actor_away_from_target(DrawObjFull *obj) {
     DrawObjFull *t = obj->unk1068;
 
     if (t == NULL) {
@@ -10275,17 +10275,17 @@ s32 move_single_actor_away_from_target_candidate(DrawObjFull *obj) {
 }
 
 /* Nothing to do: done. */
-s32 single_reason_three_behavior_two_immediate_complete(void) {
+s32 reason3_behavior2_complete(void) {
     return 1;
 }
 
 /* Nothing to do: done. */
-s32 single_reason_three_behavior_three_immediate_complete(void) {
+s32 reason3_behavior3_complete(void) {
     return 1;
 }
 
 /* Nothing to do: done. */
-s32 single_reason_three_behavior_four_immediate_complete(void) {
+s32 reason3_behavior4_complete(void) {
     return 1;
 }
 
@@ -10294,13 +10294,13 @@ s32 single_reason_two_behavior_pending_stub(void) {
     return 0;
 }
 
-/* wait_single_actor_within_selected_waypoint_radius_candidate. */
-s32 single_reason_two_behavior_one_arrival_thunk(DrawObjFull *obj) {
-    return wait_single_actor_within_selected_waypoint_radius_candidate(obj);
+/* wait_within_waypoint_radius. */
+s32 reason2_behavior1_arrival_thunk(DrawObjFull *obj) {
+    return wait_within_waypoint_radius(obj);
 }
 
 /* Sub-step: until within 50 of unk101C. */
-s32 wait_single_actor_within_selected_waypoint_radius_candidate(DrawObjFull *obj) {
+s32 wait_within_waypoint_radius(DrawObjFull *obj) {
     switch (obj->unk1008[1]) {
     case 0:
         obj->unk1008[1]++;
@@ -10321,27 +10321,27 @@ s32 wait_single_actor_within_selected_waypoint_radius_candidate(DrawObjFull *obj
 }
 
 /* Runs entry k of the table at 0x839CC0. */
-s32 dispatch_single_reason_two_behavior_by_id_candidate(DrawObjFull *obj, s32 k) {
+s32 dispatch_reason2_behavior(DrawObjFull *obj, s32 k) {
     return jtbl_00839CC0[k](obj, k);
 }
 
 /* Runs entry k of the table at 0x839CF0. */
-s32 dispatch_single_reason_three_behavior_by_id_candidate(DrawObjFull *obj, s32 k) {
+s32 dispatch_reason3_behavior(DrawObjFull *obj, s32 k) {
     return jtbl_00839CF0[k](obj, k);
 }
 
-/* Clears the step's flags (1 with an item in hand) and keeps get_single_item_priority_without_actor_or_ff of it. */
-void snapshot_single_actor_policy_item_status_candidate(DrawObjFull *obj) {
+/* Clears the step's flags (1 with an item in hand) and keeps get_item_priority_no_actor of it. */
+void snapshot_single_actor_policy_item_status(DrawObjFull *obj) {
     obj->unk1048 = 0;
     *(u32 *)obj->unk104C = 0;
     if (obj->unkC7C != 0) {
         obj->unk1048 |= 1;
     }
-    obj->unk104C[5] = get_single_item_priority_without_actor_or_ff(obj->unkC7C);
+    obj->unk104C[5] = get_item_priority_no_actor(obj->unkC7C);
 }
 
 /* Sets flag 2 when the watched thing isn't the one it chose (unk106E). */
-void mark_single_policy_target_identity_change_candidate(DrawObjFull *obj) {
+void mark_policy_target_changed(DrawObjFull *obj) {
     if ((u8)obj->unk106E == 0xFF) {
         obj->unk1048 |= 2;
     }
@@ -10351,7 +10351,7 @@ void mark_single_policy_target_identity_change_candidate(DrawObjFull *obj) {
 }
 
 /* The partner's score: by Player_GetHealthLevel and Player_GetVirusLevel, its status bits 1 and 2 and the item in hand. */
-s32 score_single_actor_policy_status_candidate(DrawObjFull *obj) {
+s32 score_single_actor_policy_status(DrawObjFull *obj) {
     s32 v = 0;
 
     v += D_00839AF0[Player_GetHealthLevel(obj->kind)];
@@ -10363,13 +10363,13 @@ s32 score_single_actor_policy_status_candidate(DrawObjFull *obj) {
         v += D_00839B14[0];
     }
     if (obj->unkC7C != 0) {
-        v += get_single_item_signed_policy_score_candidate(obj->unkC7C);
+        v += get_single_item_signed_policy_score(obj->unkC7C);
     }
     return v;
 }
 
 /* Which of the character's three thresholds n reaches (3, 0, 1; else 2). */
-s32 bucket_single_policy_score_by_actor_thresholds(DrawObjFull *obj, u32 n) {
+s32 bucket_policy_score(DrawObjFull *obj, u32 n) {
     s32 r;
 
     if (n >= D_00839B20[obj->unkB98][0]) {
@@ -10384,24 +10384,24 @@ s32 bucket_single_policy_score_by_actor_thresholds(DrawObjFull *obj, u32 n) {
     return r;
 }
 
-/* Asks collect_sorted_single_cross_room_links_as_bytes_candidate for a way from the nearest place; moves to the link it gives (1: no way). */
-s32 start_single_route_to_first_unvisited_room_link_candidate(DrawObjFull *obj, s32 unused) {
+/* Asks collect_sorted_room_link_bytes for a way from the nearest place; moves to the link it gives (1: no way). */
+s32 start_route_to_unvisited_link(DrawObjFull *obj, s32 unused) {
     F3 pos;
     u8 link[16];
 #ifdef VERSION_F2
-    s8 place = find_group_zero_node_with_segment_filter_candidate(obj->unk38, obj->unk1E2, 0);
+    s8 place = find_group_zero_node_with_segment_filter(obj->unk38, obj->unk1E2, 0);
 #else
-    s8 place = find_group_zero_node_with_segment_filter_candidate(obj->unk38, obj->unk1E2);
+    s8 place = find_group_zero_node_with_segment_filter(obj->unk38, obj->unk1E2);
 #endif
     u8 *buf = get_single_actor_cross_room_visit_mask(obj->kind);
     SglLink *l;
 
-    if (!collect_sorted_single_cross_room_links_as_bytes_candidate(obj, obj->unk1E2, D_0048AEB0[obj->unk1E2], place, link, 0, 0, 0, 0, buf, 0, 1)) {
+    if (!collect_sorted_room_link_bytes(obj, obj->unk1E2, D_0048AEB0[obj->unk1E2], place, link, 0, 0, 0, 0, buf, 0, 1)) {
         return 1;
     }
     l = &D_0084E2A0.links[link[0]];
     copy_single_room_node_xyz(pos.v, l->room, l->place);
-    if (set_single_actor_navigation_destination_candidate(obj, pos.v, l->room) == -1) {
+    if (set_single_actor_navigation_destination(obj, pos.v, l->room) == -1) {
         return 1;
     }
     set_single_actor_action_and_clear_substates(obj, 2);
@@ -10419,9 +10419,9 @@ s32 single_actor_special_reason_or_slot_flag(DrawObjFull *obj) {
     return 0;
 }
 
-/* Whether the partner can take room item `item` (ours or free, in reach of Item_CanTake): classify_single_item_capacity_or_combination_candidate's
-   result (2: then plan_single_inventory_keep_or_replace_candidate's); at gets where it goes. */
-s32 admit_single_inventory_item_candidate(DrawObjFull *obj, u8 item, u8 *at) {
+/* Whether the partner can take room item `item` (ours or free, in reach of Item_CanTake): classify_item_capacity_or_combine's
+   result (2: then plan_single_inventory_keep_or_replace's); at gets where it goes. */
+s32 admit_single_inventory_item(DrawObjFull *obj, u8 item, u8 *at) {
     ItemSlot *it;
     s32 r;
 
@@ -10454,15 +10454,15 @@ s32 admit_single_inventory_item_candidate(DrawObjFull *obj, u8 item, u8 *at) {
     if (!Item_CanTake(obj->kind, item)) {
         return 0;
     }
-    r = (s8)classify_single_item_capacity_or_combination_candidate(obj, item, at);
+    r = (s8)classify_item_capacity_or_combine(obj, item, at);
     if (r != 0 && r == 2) {
-        r = (s8)plan_single_inventory_keep_or_replace_candidate(obj, item, at);
+        r = (s8)plan_single_inventory_keep_or_replace(obj, item, at);
     }
     return r;
 }
 
 /* Takes item in hand: puts the old one back, makes the new one ours and loads its weapon. */
-void change_single_actor_current_item_candidate(DrawObjFull *obj, u8 item) {
+void change_single_actor_current_item(DrawObjFull *obj, u8 item) {
     u8 old = obj->unkC7C;
 
 #ifdef VERSION_F2   /* File 2: nothing changes hands with flag 0x2000000 */
@@ -10485,7 +10485,7 @@ void change_single_actor_current_item_candidate(DrawObjFull *obj, u8 item) {
 }
 
 /* Whether to switch weapons: nothing usable in hand, or the enemy within the character's range. */
-s8 single_current_item_partner_action_should_stop_candidate(DrawObjFull *obj) {
+s8 should_stop_item_partner_action(DrawObjFull *obj) {
     s32 far;
 
 #ifdef VERSION_F2
@@ -10497,7 +10497,7 @@ s8 single_current_item_partner_action_should_stop_candidate(DrawObjFull *obj) {
         return 1;
     }
     /* match: the original masks the u8 result again */
-    if (!(u8)(s32)find_single_carried_compatible_partner_id_candidate(obj, obj->unkC7C)) {
+    if (!(u8)(s32)find_compatible_partner_id(obj, obj->unkC7C)) {
         return 1;
     }
     if ((u8)obj->unk106E == 0xFF) {
@@ -10511,7 +10511,7 @@ s8 single_current_item_partner_action_should_stop_candidate(DrawObjFull *obj) {
 }
 
 /* apply_owned_resource_quantity_pair_operation_candidate of the item in hand with item; 3 also runs remove_actor_inventory_reference_and_detach_selected_instances_candidate. 1 when it did something. */
-s32 apply_single_current_item_partner_operation_candidate(DrawObjFull *obj, u8 item) {
+s32 apply_item_partner_operation(DrawObjFull *obj, u8 item) {
     s8 r;
 
 #ifdef VERSION_F2
@@ -10537,7 +10537,7 @@ static inline s8 DoneVal(s8 v) {
 
 /* Runs func_00581A00 on the item in hand up to n times (2: the item is used up); 1 when it did anything.
    File 2: nothing while flag 0x2000000 is set, and a finished item of kind 0x1C2 is dropped. */
-s8 repeat_single_current_item_operation_bounded_candidate(DrawObjFull *obj, s32 n) {
+s8 repeat_item_operation_bounded(DrawObjFull *obj, s32 n) {
     s8 done = 0;
     s32 r;
     s32 i;
@@ -10585,7 +10585,7 @@ s8 repeat_single_current_item_operation_bounded_candidate(DrawObjFull *obj, s32 
 }
 
 /* The bonus for the item in hand: by its class (ItemSlot_TestFlags 0xF000) and count; 5 with nothing. */
-s8 get_single_item_signed_policy_score_candidate(u8 item) {
+s8 get_single_item_signed_policy_score(u8 item) {
     s8 r = 0;
     ItemSlot *it;
     s32 i;
@@ -10623,21 +10623,21 @@ s8 get_single_item_signed_policy_score_candidate(u8 item) {
     return r;
 }
 
-/* get_single_inventory_priority_byte_candidate's score of weapon item (0xFF: none or no weapon). */
-u8 get_single_item_priority_without_actor_or_ff(u8 item) {
+/* get_single_inventory_priority_byte's score of weapon item (0xFF: none or no weapon). */
+u8 get_item_priority_no_actor(u8 item) {
     u8 score = 0xFF;
 
     if (item == 0) {
         return 0xFF;
     }
     if (ItemSlot_TestFlags(item, 1)) {
-        score = get_single_inventory_priority_byte_candidate(NULL, item);
+        score = get_single_inventory_priority_byte(NULL, item);
     }
     return score;
 }
 
 /* The rounds the partner carries that go with item (Item_GetCombineKind 1 or 12). */
-s16 sum_single_carried_compatible_item_quantities_candidate(DrawObjFull *obj, u8 item) {
+s16 sum_compatible_item_quantities(DrawObjFull *obj, u8 item) {
     u8 slots[8];
     s32 i;
     s32 n;
@@ -10663,7 +10663,7 @@ s16 sum_single_carried_compatible_item_quantities_candidate(DrawObjFull *obj, u8
 }
 
 /* The best weapon among items (not 0x135, 0x20): those with weapon flag 0x10 first; -1 when none. */
-s8 select_single_candidate_index_by_compatible_priority_candidate(DrawObjFull *obj, u8 *items, s32 n) {
+s8 select_index_by_compat_priority(DrawObjFull *obj, u8 *items, s32 n) {
     s32 i;
     s8 k;
     s8 shot = -1;
@@ -10683,7 +10683,7 @@ s8 select_single_candidate_index_by_compatible_priority_candidate(DrawObjFull *o
 #endif
                 k = func_00584800(items[i]);
                 if (k != 0) {
-                    score = get_single_inventory_priority_byte_candidate(obj, items[i]);
+                    score = get_single_inventory_priority_byte(obj, items[i]);
                     if (D_006E5940[k].flags & 0x10) {
                         if (score < bestShot) {
                             bestShot = score;
@@ -10705,8 +10705,8 @@ s8 select_single_candidate_index_by_compatible_priority_candidate(DrawObjFull *o
     return shot;
 }
 
-/* The best weapon among items (not 0x135, 0x20) by get_single_inventory_priority_byte_candidate; -1 when none. */
-s8 select_single_mask_one_candidate_index_by_priority_candidate(DrawObjFull *obj, u8 *items, s32 n) {
+/* The best weapon among items (not 0x135, 0x20) by get_single_inventory_priority_byte; -1 when none. */
+s8 select_single_mask_one_index_by_priority(DrawObjFull *obj, u8 *items, s32 n) {
     s32 i;
     s8 found = -1;
     u8 best = 0xFF;
@@ -10721,7 +10721,7 @@ s8 select_single_mask_one_candidate_index_by_priority_candidate(DrawObjFull *obj
 #else
             if (id != 0x135 && id != 0x20) {
 #endif
-                score = get_single_inventory_priority_byte_candidate(obj, items[i]);
+                score = get_single_inventory_priority_byte(obj, items[i]);
                 if (score < best) {
                     best = score;
                     found = i;
@@ -10732,8 +10732,8 @@ s8 select_single_mask_one_candidate_index_by_priority_candidate(DrawObjFull *obj
     return found;
 }
 
-/* The best of items with flag 4 by get_single_inventory_priority_byte_candidate; -1 when none. */
-s8 select_single_mask_four_candidate_index_by_priority_candidate(DrawObjFull *obj, u8 *items, s32 n) {
+/* The best of items with flag 4 by get_single_inventory_priority_byte; -1 when none. */
+s8 select_mask4_index_by_priority(DrawObjFull *obj, u8 *items, s32 n) {
     s32 i;
     s8 found = -1;
     u8 best = 0xFF;
@@ -10741,7 +10741,7 @@ s8 select_single_mask_four_candidate_index_by_priority_candidate(DrawObjFull *ob
 
     for (i = 0; i < n; i++) {
         if (items[i] != 0 && ItemSlot_TestFlags(items[i], 4)) {
-            score = get_single_inventory_priority_byte_candidate(obj, items[i]);
+            score = get_single_inventory_priority_byte(obj, items[i]);
             if (score < best) {
                 best = score;
                 found = i;
@@ -10752,7 +10752,7 @@ s8 select_single_mask_four_candidate_index_by_priority_candidate(DrawObjFull *ob
 }
 
 /* The best loaded one of items with flags 0xC02. */
-s8 select_single_nonempty_mask_c02_candidate_index_candidate(DrawObjFull *obj, u8 *items, s32 n) {
+s8 select_single_nonempty_mask_c02_index(DrawObjFull *obj, u8 *items, s32 n) {
     s32 i;
     s8 found = -1;
     u8 best = 0xFF;
@@ -10760,7 +10760,7 @@ s8 select_single_nonempty_mask_c02_candidate_index_candidate(DrawObjFull *obj, u
 
     for (i = 0; i < n; i++) {
         if (items[i] != 0 && D_003967D0[items[i]].unk24 != 0 && ItemSlot_TestFlags(items[i], 0xC02)) {
-            score = get_single_inventory_priority_byte_candidate(obj, items[i]);
+            score = get_single_inventory_priority_byte(obj, items[i]);
             if (score < best) {
                 best = score;
                 found = i;
@@ -10771,7 +10771,7 @@ s8 select_single_nonempty_mask_c02_candidate_index_candidate(DrawObjFull *obj, u
 }
 
 /* The best of items with flags 0x218. */
-s8 select_single_mask_218_candidate_index_by_priority_candidate(DrawObjFull *obj, u8 *items, s32 n) {
+s8 select_single_mask_218_index_by_priority(DrawObjFull *obj, u8 *items, s32 n) {
     s32 i;
     s8 found = -1;
     u8 best = 0xFF;
@@ -10779,7 +10779,7 @@ s8 select_single_mask_218_candidate_index_by_priority_candidate(DrawObjFull *obj
 
     for (i = 0; i < n; i++) {
         if (items[i] != 0 && ItemSlot_TestFlags(items[i], 0x218)) {
-            score = get_single_inventory_priority_byte_candidate(obj, items[i]);
+            score = get_single_inventory_priority_byte(obj, items[i]);
             if (score < best) {
                 best = score;
                 found = i;
@@ -10819,7 +10819,7 @@ static inline s32 WayValue(WayRow *r, s32 a, s32 b, s32 col) {
 }
 
 /* The value in column col for (a, b) under key; 0 when there is none. */
-s32 lookup_single_keyed_six_byte_policy_value_candidate(s32 key, s32 a, s32 b, s32 col) {
+s32 lookup_policy_value(s32 key, s32 a, s32 b, s32 col) {
     WayTable *t;
     WayRow *r = NULL;
 
@@ -10838,7 +10838,7 @@ s32 lookup_single_keyed_six_byte_policy_value_candidate(s32 key, s32 a, s32 b, s
 /* What the way into place of room is: 4, 5, 8, 9 or 11 from the ways of the places it leads to, else by its
    switch; -1 when nothing. */
 #ifdef NON_MATCHING   /* registers differ */
-s32 classify_single_node_reverse_edge_action_candidate(s32 room, s32 place) {
+s32 classify_single_node_reverse_edge_action(s32 room, s32 place) {
     SglPlace *p = &D_0084E2B0[room].places[place];
     SglPlace *q;
     SglSwitch *sw;
@@ -10894,10 +10894,10 @@ s32 classify_interaction_status_from_room_masks_and_scene_slot_state_candidate(s
 void initialize_actor_room_and_dispatch_matching_scene_placement_candidate(DrawObjFull *obj, u16 room, u8 id, u8 kind);
 void Player_RoomStartOwn(DrawObjFull *obj);
 void func_006CCDA0(DrawObjFull *obj);
-s32 find_chained_action_twelve_neighbor_candidate(DrawObjFull *obj, s32 room, s32 place);
-s32 get_single_actor_effective_destination_node_candidate(DrawObjFull *obj);
+s32 find_chained_action_twelve_neighbor(DrawObjFull *obj, s32 room, s32 place);
+s32 get_actor_destination_node(DrawObjFull *obj);
 
-/* Takes the way from the partner's place by what it is (classify_single_node_reverse_edge_action_candidate: 4 and 5 doors, 8 and 9 passages,
+/* Takes the way from the partner's place by what it is (classify_single_node_reverse_edge_action: 4 and 5 doors, 8 and 9 passages,
    11 a pair of places): how 1 goes through it into the other room, how 0 only asks. The room it leads to,
    -1 when it can't. */
 s32 query_or_execute_single_cross_room_action_candidate(DrawObjFull *obj, s32 how) {
@@ -10914,12 +10914,12 @@ s32 query_or_execute_single_cross_room_action_candidate(DrawObjFull *obj, s32 ho
         return -1;
     }
 #ifdef VERSION_F2
-    switch ((u8)classify_single_node_reverse_edge_action_candidate(obj->unk1E2, find_nearest_group_zero_room_node_candidate(obj->unk38, obj->unk1E2, 0))) {
+    switch ((u8)classify_single_node_reverse_edge_action(obj->unk1E2, find_nearest_group_zero_room_node(obj->unk38, obj->unk1E2, 0))) {
 #else
-    switch ((u8)classify_single_node_reverse_edge_action_candidate(obj->unk1E2, find_nearest_group_zero_room_node_candidate(obj->unk38, obj->unk1E2))) {
+    switch ((u8)classify_single_node_reverse_edge_action(obj->unk1E2, find_nearest_group_zero_room_node(obj->unk38, obj->unk1E2))) {
 #endif
     case 8:
-        l = find_admitted_single_cross_room_link_candidate(obj, obj->unk1E2, D_0048AEB0[obj->unk1E2], obj->unk100C);
+        l = find_admitted_single_cross_room_link(obj, obj->unk1E2, D_0048AEB0[obj->unk1E2], obj->unk100C);
         if (l == NULL) {
             return -1;
         }
@@ -10929,7 +10929,7 @@ s32 query_or_execute_single_cross_room_action_candidate(DrawObjFull *obj, s32 ho
         id = l->unk8 | 0x80;
         break;
     case 9:
-        l = find_admitted_single_cross_room_link_candidate(obj, obj->unk1E2, D_0048AEB0[obj->unk1E2], obj->unk100C);
+        l = find_admitted_single_cross_room_link(obj, obj->unk1E2, D_0048AEB0[obj->unk1E2], obj->unk100C);
         if (l == NULL) {
             return -1;
         }
@@ -10939,7 +10939,7 @@ s32 query_or_execute_single_cross_room_action_candidate(DrawObjFull *obj, s32 ho
         type = 4;
         break;
     case 4:
-        l = find_admitted_single_cross_room_link_candidate(obj, obj->unk1E2, D_0048AEB0[obj->unk1E2], obj->unk100C);
+        l = find_admitted_single_cross_room_link(obj, obj->unk1E2, D_0048AEB0[obj->unk1E2], obj->unk100C);
         if (l == NULL) {
             return -1;
         }
@@ -10963,7 +10963,7 @@ s32 query_or_execute_single_cross_room_action_candidate(DrawObjFull *obj, s32 ho
         }
         break;
     case 5:
-        l = find_admitted_single_cross_room_link_candidate(obj, obj->unk1E2, D_0048AEB0[obj->unk1E2], obj->unk100C);
+        l = find_admitted_single_cross_room_link(obj, obj->unk1E2, D_0048AEB0[obj->unk1E2], obj->unk100C);
         if (l == NULL) {
             return -1;
         }
@@ -10973,13 +10973,13 @@ s32 query_or_execute_single_cross_room_action_candidate(DrawObjFull *obj, s32 ho
         type = 2;
         break;
     case 11:
-        l = find_admitted_single_cross_room_link_candidate(obj, obj->unk1E2, D_0048AEB0[obj->unk1E2], get_single_actor_effective_destination_node_candidate(obj));
+        l = find_admitted_single_cross_room_link(obj, obj->unk1E2, D_0048AEB0[obj->unk1E2], get_actor_destination_node(obj));
         if (l == NULL) {
             return -1;
         }
         room = l->toRoom;
         id = l->unk8;
-        at = find_chained_action_twelve_neighbor_candidate(obj, room, l->toPlace);
+        at = find_chained_action_twelve_neighbor(obj, room, l->toPlace);
         type = 6;
         break;
     default:
@@ -11011,12 +11011,12 @@ s32 query_or_execute_single_cross_room_action_candidate(DrawObjFull *obj, s32 ho
 
 /* Table entries that only pass on to a step (0x823DA0-0x833130). */
 
-s32 run_single_actor_target_policy_cycle_candidate(DrawObjFull *obj);
-void run_single_target_policy_category_one_bucket_zero_candidate(DrawObjFull *obj);
-void run_single_target_policy_randomized_category_one_candidate(DrawObjFull *obj);
-void run_single_target_policy_category_two_bucket_one_candidate(DrawObjFull *obj);
-void single_target_policy_category_two_bucket_two_thunk(DrawObjFull *obj);
-void run_single_target_policy_category_three_bucket_zero_candidate(DrawObjFull *obj);
+s32 run_single_actor_target_policy_cycle(DrawObjFull *obj);
+void run_policy_cat1_bucket0(DrawObjFull *obj);
+void run_policy_cat1_random(DrawObjFull *obj);
+void run_policy_cat2_bucket1(DrawObjFull *obj);
+void policy_cat2_bucket2_thunk(DrawObjFull *obj);
+void run_policy_cat3_bucket0(DrawObjFull *obj);
 
 /* Not done. */
 s32 single_actor_goal_zero_returns_zero(void) {
@@ -11024,47 +11024,47 @@ s32 single_actor_goal_zero_returns_zero(void) {
 }
 
 /* Moving step 0x82C8C0. */
-void single_actor_goal_five_target_policy_adapter(DrawObjFull *obj) {
-    run_single_actor_target_policy_cycle_candidate(obj);
+void goal5_target_policy_adapter(DrawObjFull *obj) {
+    run_single_actor_target_policy_cycle(obj);
 }
 
 /* Thinking step 0x82D030. */
-void single_target_policy_category_two_bucket_zero_thunk(DrawObjFull *obj) {
-    run_single_target_policy_category_one_bucket_zero_candidate(obj);
+void policy_cat2_bucket0_thunk(DrawObjFull *obj) {
+    run_policy_cat1_bucket0(obj);
 }
 
 /* Thinking step 0x82D350. */
-void single_target_policy_category_two_bucket_two_thunk(DrawObjFull *obj) {
-    run_single_target_policy_randomized_category_one_candidate(obj);
+void policy_cat2_bucket2_thunk(DrawObjFull *obj) {
+    run_policy_cat1_random(obj);
 }
 
 /* Thinking step 0x82D860. */
-void single_target_policy_category_three_bucket_one_thunk(DrawObjFull *obj) {
-    run_single_target_policy_category_three_bucket_zero_candidate(obj);
+void policy_cat3_bucket1_thunk(DrawObjFull *obj) {
+    run_policy_cat3_bucket0(obj);
 }
 
 /* The same. */
-void single_target_policy_category_three_bucket_two_thunk(DrawObjFull *obj) {
-    run_single_target_policy_category_three_bucket_zero_candidate(obj);
+void policy_cat3_bucket2_thunk(DrawObjFull *obj) {
+    run_policy_cat3_bucket0(obj);
 }
 
 /* Thinking step 0x82D030. */
-void single_target_policy_category_four_bucket_zero_thunk(DrawObjFull *obj) {
-    run_single_target_policy_category_one_bucket_zero_candidate(obj);
+void policy_cat4_bucket0_thunk(DrawObjFull *obj) {
+    run_policy_cat1_bucket0(obj);
 }
 
 /* Thinking step 0x82D690. */
-void single_target_policy_category_four_bucket_one_thunk(DrawObjFull *obj) {
-    run_single_target_policy_category_two_bucket_one_candidate(obj);
+void policy_cat4_bucket1_thunk(DrawObjFull *obj) {
+    run_policy_cat2_bucket1(obj);
 }
 
 /* Thinking step 0x82D850. */
-void single_target_policy_category_four_bucket_two_thunk(DrawObjFull *obj) {
-    single_target_policy_category_two_bucket_two_thunk(obj);
+void policy_cat4_bucket2_thunk(DrawObjFull *obj) {
+    policy_cat2_bucket2_thunk(obj);
 }
 
 /* 1 in actions above 5, with flags 0x30000 or status 0x200. */
-s32 single_actor_dynamic_state_busy_candidate(DrawObjFull *obj) {
+s32 single_actor_dynamic_state_busy(DrawObjFull *obj) {
     switch (obj->unk54F) {
     case 0:
     case 1:
@@ -11091,7 +11091,7 @@ s32 single_actor_dynamic_state_busy_candidate(DrawObjFull *obj) {
 s32 apply_active_resource_pair_recipe_types_three_four_candidate(u8 a, u8 b);
 
 /* The one with two hands for items (unkB98 6) takes item into its second set; its owner (if any) gives it up. */
-s32 acquire_single_character_six_extra_inventory_item_candidate(DrawObjFull *obj, u8 item, u8 at) {
+s32 acquire_char6_extra_item(DrawObjFull *obj, u8 item, u8 at) {
     s32 r = 0;
     u16 own;
     DrawObjFull *p;
@@ -11129,7 +11129,7 @@ s32 acquire_single_character_six_extra_inventory_item_candidate(DrawObjFull *obj
 }
 
 /* Combines item with at (apply_active_resource_pair_recipe_types_three_four_candidate; 2: its owner gives it up first); 1 when it did, noted in unkD92. */
-s32 combine_single_inventory_item_with_partner_candidate(DrawObjFull *obj, u8 item, u8 at) {
+s32 combine_item_with_partner(DrawObjFull *obj, u8 item, u8 at) {
     s32 r = 0;
     u16 own;
     DrawObjFull *p;
@@ -11163,8 +11163,8 @@ s32 combine_single_inventory_item_with_partner_candidate(DrawObjFull *obj, u8 it
     return r;
 }
 
-/* Thinking step while down (action 0x3B): every 180 frames (first after 10) queue_single_actor_reaction_from_policy_candidate 2, then 3. */
-s32 run_single_actor_state_3b_periodic_reaction_goal_candidate(DrawObjFull *obj) {
+/* Thinking step while down (action 0x3B): every 180 frames (first after 10) queue_single_actor_reaction_from_policy 2, then 3. */
+s32 run_state3b_reaction_goal(DrawObjFull *obj) {
     if (obj->unk54F != 0x3B) {
         set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
         set_single_actor_action_and_clear_substates(obj, 0);
@@ -11187,37 +11187,37 @@ s32 run_single_actor_state_3b_periodic_reaction_goal_candidate(DrawObjFull *obj)
             obj->unk1000[0] = obj->unk1000[1];
             if (obj->unkFFC[1] == 0) {
                 obj->unkFFC[1]++;
-                queue_single_actor_reaction_from_policy_candidate(obj, 2);
+                queue_single_actor_reaction_from_policy(obj, 2);
                 return 0;
             } else {
-                queue_single_actor_reaction_from_policy_candidate(obj, 3);
+                queue_single_actor_reaction_from_policy(obj, 3);
             }
         }
     }
     return 0;
 }
 
-s32 test_single_actor_goal_interruption_mask_candidate(DrawObjFull *obj, s32 mask);
-s32 test_other_single_actor_busy_state_candidate(s32 obj, DrawObjFull *other);
-s32 service_single_actor_inventory_event_mask_candidate(DrawObjFull *obj);
-s32 test_single_actor_busy_state_candidate(DrawObjFull *obj);
+s32 test_single_actor_goal_interruption_mask(DrawObjFull *obj, s32 mask);
+s32 test_other_single_actor_busy_state(s32 obj, DrawObjFull *other);
+s32 service_inventory_event_mask(DrawObjFull *obj);
+s32 test_single_actor_busy_state(DrawObjFull *obj);
 void set_single_actor_goal_and_clear_nested_state_candidate(DrawObjFull *obj, u16 v);
-s32 advance_single_actor_navigation_candidate(DrawObjFull *obj);
-s32 set_single_actor_navigation_destination_candidate(DrawObjFull *obj, f32 *pos, s32 room);
+s32 advance_single_actor_navigation(DrawObjFull *obj);
+s32 set_single_actor_navigation_destination(DrawObjFull *obj, f32 *pos, s32 room);
 
 /* The partner's step following the player: walks to it while it can (select_single_character_seven_item_for_other_actor_candidate), waits near it (within
-   80) for 300 frames and gives up; 1 while service_single_actor_inventory_event_mask_candidate takes over. */
-s32 run_single_actor_character_specific_reference_item_goal_candidate(DrawObjFull *obj) {
+   80) for 300 frames and gives up; 1 while service_inventory_event_mask takes over. */
+s32 run_char_reference_item_goal(DrawObjFull *obj) {
     s32 quit = 0;
     DrawObjFull *p = &D_00476DD0[0];
     f32 dist = D_00386110[obj->kind][D_00476DD0[0].kind].dist;
     F3 pos;
     u8 item;
 
-    if (test_single_actor_goal_interruption_mask_candidate(obj, 0xF86)) {
+    if (test_single_actor_goal_interruption_mask(obj, 0xF86)) {
         quit = 1;
     }
-    if (test_other_single_actor_busy_state_candidate((s32)obj, p)) {
+    if (test_other_single_actor_busy_state((s32)obj, p)) {
         quit = 1;
     }
     if (p->unk1E2 != obj->unk1E2) {
@@ -11238,7 +11238,7 @@ s32 run_single_actor_character_specific_reference_item_goal_candidate(DrawObjFul
         } else {
             obj->unkFFC[0]++;
             pos = *(F3 *)p->unk38;
-            if (set_single_actor_navigation_destination_candidate(obj, pos.v, p->unk1E2) == -1) {
+            if (set_single_actor_navigation_destination(obj, pos.v, p->unk1E2) == -1) {
                 set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
                 return 0;
             }
@@ -11250,14 +11250,14 @@ s32 run_single_actor_character_specific_reference_item_goal_candidate(DrawObjFul
             quit = 1;
             break;
         }
-        obj->unk105A = advance_single_actor_navigation_candidate(obj);
+        obj->unk105A = advance_single_actor_navigation(obj);
         if (obj->unk105A < 0) {
             set_single_actor_action_and_clear_substates(obj, 0);
             set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
             return 0;
         }
         if (dist <= 80.0f) {
-            if (!test_single_actor_busy_state_candidate(obj)) {
+            if (!test_single_actor_busy_state(obj)) {
                 obj->unkFFC[0]++;
                 set_single_actor_action_and_clear_substates(obj, 0xA);
             }
@@ -11276,7 +11276,7 @@ s32 run_single_actor_character_specific_reference_item_goal_candidate(DrawObjFul
     case 3:
         if (obj->unk54F != 0x12) {
             obj->unk1096 = 0xF;
-            if (service_single_actor_inventory_event_mask_candidate(obj)) {
+            if (service_inventory_event_mask(obj)) {
                 return 1;
             }
             quit = 1;

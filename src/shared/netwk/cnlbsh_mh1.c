@@ -84,11 +84,11 @@ void func_005BF710(u8 *o) {
     }
 }
 
-void clear_sixty_four_slot_overlay_callback_pool_and_ui_flags(void);
+void clear_overlay_callback_pool(void);
 
 void func_005BF760(u8 *w) {
     (*(s8 *)(w + 0xE))++;
-    clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+    clear_overlay_callback_pool();
     memset(w + BY_GAME(0x8D0, 0x8F8), 0, 0x20);
     func_005BF800(w);
 }

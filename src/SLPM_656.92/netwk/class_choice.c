@@ -15,7 +15,7 @@ u8 func_00552270();
 u8 *func_005522B0();
 
 #ifdef NON_MATCHING   /* about 24 instructions differ: one pointer into D_00301D60 is formed early in the original */
-void build_character_choice_descriptors_from_eight_base_ids_and_unlock_bits(u8 *w) {
+void build_character_choices(u8 *w) {
     NetListView *v;
     s32 n;
     s32 i;

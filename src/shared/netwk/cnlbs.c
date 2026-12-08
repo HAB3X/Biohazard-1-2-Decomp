@@ -1136,11 +1136,11 @@ void func_005D1300(CNET_RES res) {
     CnetSys_w.burst[11].res = 2;
 }
 
-void request_second_level_directory_then_join_selected_option();
-void dispatch_automatic_room_search_join_create_or_timeout_notice();
+void request_dir2_then_join_option();
+void dispatch_auto_room_search();
 void func_005D2210();
 s32 func_00542890(void *);
-void dispatch_automatic_room_flow_three_main_phases(u8 *);
+void dispatch_auto_room_flow(u8 *);
 
 extern u8 D_0064C676[];
 
@@ -1152,11 +1152,11 @@ void func_005D1340(NetResult res) {
     }
 }
 
-void service_automatic_room_flow_when_frontend_modal_and_secondary_mode_allow(u8 *w) {
+void service_auto_room_flow(u8 *w) {
     if (func_00542890(w) == 0) {
         switch (((s8 *)w)[1]) {
         case 0:
-            dispatch_automatic_room_flow_three_main_phases(w);
+            dispatch_auto_room_flow(w);
             break;
         }
     }
@@ -1171,7 +1171,7 @@ void f2_func_005D1AE0(u8 *);
 void lobby_state2_dispatch(u8 *);
 void func_005D2680(u8 *, s32);
 void func_005D2B80();
-void dispatch_automatic_room_flow_three_main_phases(u8 *o) {
+void dispatch_auto_room_flow(u8 *o) {
     switch (*(s8 *)(o + 0xe)) {
     case 0:
         lobby_state0_area_select(o);
@@ -1203,13 +1203,13 @@ void dispatch_automatic_room_flow_three_main_phases(u8 *o) {
     }
 }
 #else
-void dispatch_automatic_room_flow_three_main_phases(u8 *o) {
+void dispatch_auto_room_flow(u8 *o) {
     switch (*(s8 *)(o + 0xe)) {
     case 0:
-        request_second_level_directory_then_join_selected_option(o);
+        request_dir2_then_join_option(o);
         break;
     case 1:
-        dispatch_automatic_room_search_join_create_or_timeout_notice(o);
+        dispatch_auto_room_search(o);
         break;
     case 2:
         func_005D2210(o);
@@ -1219,18 +1219,18 @@ void dispatch_automatic_room_flow_three_main_phases(u8 *o) {
 #endif
 
 void draw_status_sprite_with_current_render_context_candidate(void);
-void initialize_thirty_room_candidates_and_start_browse(u8 *);
+void initialize_thirty_rooms_and_start_browse(u8 *);
 void select_first_eligible_open_room_or_fallback_empty_slot(u8 *);
 void func_005D1AE0(u8 *);
 void func_005D1CC0(u8 *);
 void func_005D20C0(u8 *);
 
-void dispatch_automatic_room_search_join_create_or_timeout_notice(u8 *w) {
+void dispatch_auto_room_search(u8 *w) {
     draw_status_sprite_with_current_render_context_candidate();
     w[0x44A] = 1;
     switch (*(s8 *)(w + 0xF)) {
     case 0:
-        initialize_thirty_room_candidates_and_start_browse(w);
+        initialize_thirty_rooms_and_start_browse(w);
         break;
     case 1:
         select_first_eligible_open_room_or_fallback_empty_slot(w);
@@ -1249,9 +1249,9 @@ void dispatch_automatic_room_search_join_create_or_timeout_notice(u8 *w) {
 
 void func_005D22C0();
 void func_005D2570();
-void return_without_joined_room_phase_two_work();
-void leave_joined_room_and_reset_automatic_flow_after_fade();
-void update_active_lobby_avatars_animation_collision_and_pose(void);
+void skip_joined_room_phase2();
+void leave_joined_room_after_fade();
+void update_lobby_avatars(void);
 
 void func_005D2210(u8 *w) {
     if (func_00542890(w) == 0) {
@@ -1263,13 +1263,13 @@ void func_005D2210(u8 *w) {
             func_005D2570(w);
             break;
         case 2:
-            return_without_joined_room_phase_two_work(w);
+            skip_joined_room_phase2(w);
             break;
         case 3:
-            leave_joined_room_and_reset_automatic_flow_after_fade(w);
+            leave_joined_room_after_fade(w);
             break;
         }
-        update_active_lobby_avatars_animation_collision_and_pose();
+        update_lobby_avatars();
     }
 }
 
@@ -1323,8 +1323,8 @@ void func_0055C440(void) {
 void timeout_counter_reset(void);
 void func_005D29E0();
 void func_0034AAE0(void);
-void clear_sixty_four_slot_overlay_callback_pool_and_ui_flags(void);
-void clear_eight_lobby_avatar_slots_and_restore_slot_ids(void);
+void clear_overlay_callback_pool(void);
+void clear_lobby_avatar_slots(void);
 void ui_sound_play_a(s32, s32);
 void timeout_counter_tick();
 s32 read_profile_record_byte_two_when_valid(s32);

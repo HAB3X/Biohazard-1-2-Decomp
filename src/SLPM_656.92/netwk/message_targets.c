@@ -13,7 +13,7 @@ extern NetF2Target D_006AE3E0;
 extern s16 f2_D_005EBF00[];
 
 s32 enter_submachine_dispatch(NetF2Work *, NetF2Target *);
-void clear_sixty_four_slot_overlay_callback_pool_and_ui_flags(void);
+void clear_overlay_callback_pool(void);
 void func_005CF7E0(NetF2Dialog *, s32);
 void func_005D0EF0(NetF2Dialog *, s32);
 void ui_alloc_render_record(NetF2Dialog *, s32);
@@ -81,7 +81,7 @@ s32 func_005CF030(NetF2Work *w, NetF2Dialog *d) {
     s32 found;
 
     if (enter_submachine_dispatch(w, &D_006AE3E0) != 0) {
-        clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+        clear_overlay_callback_pool();
         func_005CF7E0(d, 0);
         ui_alloc_render_record(d, 2);
         d->state = 1;
@@ -161,7 +161,7 @@ s32 func_005D0380(NetF2Work *w, NetF2Dialog *d) {
         d->state = 1;
         d->step = 0;
         d->sub = 0;
-        clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+        clear_overlay_callback_pool();
         func_005D0EF0(d, 0);
         ui_alloc_render_record(d, 3);
         ui_alloc_render_record(d, 4);

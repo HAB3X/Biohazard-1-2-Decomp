@@ -47,7 +47,7 @@ void flSetRenderState(s32, s32);
 extern s32 D_0023C0A4;
 extern void (*D_0068AD30[])(void);
 
-void run_registered_browser_draw_callbacks_with_render_state_setup(void) {
+void run_browser_draw_callbacks(void) {
     void (**fn)(void);
     s32 n;
 

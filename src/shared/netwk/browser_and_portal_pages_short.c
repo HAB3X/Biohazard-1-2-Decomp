@@ -17,7 +17,7 @@ int func_005727B0();
 int func_00572C30();
 int func_005732C0();
 int func_00573BC0();
-int load_browser_static_graphics_for_requested_ui_group();
+int load_browser_static_graphics();
 
 void func_00561350(void) {
     b_camera_reset__Fv();
@@ -33,7 +33,7 @@ extern u8 *D_0023C090;
 void func_00574EA0(void);
 void func_0056EC80(void);
 void func_00561430(void);
-void run_registered_browser_draw_callbacks_with_render_state_setup(void);
+void run_browser_draw_callbacks(void);
 extern u8 D_0023C0C8;
 extern void (*D_005E1920[])(void);
 extern s32 D_0023C05C;
@@ -70,7 +70,7 @@ s32 func_005615F0(void) {
     func_0056EC80();
     func_00561430();
     D_005E1920[D_0023C0C8]();
-    run_registered_browser_draw_callbacks_with_render_state_setup();
+    run_browser_draw_callbacks();
     return D_0023C05C;
 }
 
@@ -180,10 +180,10 @@ s32 func_00565AD0(void) {
 }
 
 void func_00565C00(void) {
-    load_browser_static_graphics_for_requested_ui_group(3);
-    load_browser_static_graphics_for_requested_ui_group(4);
+    load_browser_static_graphics(3);
+    load_browser_static_graphics(4);
 #ifndef VERSION_F2
-    load_browser_static_graphics_for_requested_ui_group(3);
+    load_browser_static_graphics(3);
 #endif
     func_00571270(1);
     func_00571790(1);

@@ -434,7 +434,7 @@ s32 func_005C7050(s8 *p) {
 
 /* Copies a BMP's bottom-up pixels (24-bit BGR as RGB, or 8-bit indices) into img, rows padded to 4 bytes; zeros
    past the source's w by h. */
-void copy_bottom_up_bmp_rows_with_padding_and_bgr_swap(Image *img, u8 *dst, u8 *src, s32 depth, u16 w, u16 h, BmpHeader *bmp) {
+void copy_bmp_rows_bottom_up(Image *img, u8 *dst, u8 *src, s32 depth, u16 w, u16 h, BmpHeader *bmp) {
     s32 pad;
     s32 x;
     s32 y;
@@ -510,10 +510,10 @@ void copy_bottom_up_bmp_rows_with_padding_and_bgr_swap(Image *img, u8 *dst, u8 *
 /* The palette of an 8-bit BMP as a palette handle (256 colours in the
  * GS's CLUT order, from BGRA). */
 #ifdef VERSION_F2
-#define upload_256_bmp_palette_entries_to_swizzled_native_clut func_005BE110
+#define upload_bmp_palette_to_clut func_005BE110
 void release_registered_palette_index_without_local_graphics_drain_candidate(u32 no);
 #endif
-u32 upload_256_bmp_palette_entries_to_swizzled_native_clut(s32 mode, u8 *bmp) {
+u32 upload_bmp_palette_to_clut(s32 mode, u8 *bmp) {
     Image img;
     u32 handle;
     TexRec *t;
@@ -565,7 +565,7 @@ u32 upload_256_bmp_palette_entries_to_swizzled_native_clut(s32 mode, u8 *bmp) {
 #define Bmp_CreateTexture func_005C6420
 #endif
 extern TexRec flTexture[];       /* the texture records (mh2/texture.h gTexRecs) */
-u32 upload_256_bmp_palette_entries_to_swizzled_native_clut(s32 mode, u8 *bmp);
+u32 upload_bmp_palette_to_clut(s32 mode, u8 *bmp);
 void func_19CCB0(u32 handle);
 #ifdef VERSION_F2
 void gs_free_texture_handle(u32 handle);
@@ -605,7 +605,7 @@ s32 Bmp_CreateTexture(u8 *bmp, s32 mode, u16 *w, u16 *h) {
         return -1;
     }
 #endif
-    copy_bottom_up_bmp_rows_with_padding_and_bgr_swap(&img, Mem_GetAddr(t->mem), bmp_pixel_data_offset(bmp), bits = ((BmpHeader *)bmp)->bitCount, width,
+    copy_bmp_rows_bottom_up(&img, Mem_GetAddr(t->mem), bmp_pixel_data_offset(bmp), bits = ((BmpHeader *)bmp)->bitCount, width,
                   height, (BmpHeader *)bmp);
     flPS2CreateTextureHandle(handle, mode);
 #ifdef VERSION_F2
@@ -621,7 +621,7 @@ s32 Bmp_CreateTexture(u8 *bmp, s32 mode, u16 *w, u16 *h) {
     }
 #else
     if (t->mode != 4 && bits == 8) {
-        handle |= upload_256_bmp_palette_entries_to_swizzled_native_clut(mode, bmp);
+        handle |= upload_bmp_palette_to_clut(mode, bmp);
     }
     Mem_Free(t->mem);
     if (t->mode == 4) {

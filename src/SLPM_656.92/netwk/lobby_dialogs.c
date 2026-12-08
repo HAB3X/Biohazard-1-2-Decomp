@@ -19,11 +19,11 @@ extern F2Timer f2_D_006AE420[];
 
 void timeout_counter_reset(void);
 void timeout_counter_tick(void);
-void clear_and_release_overlay_callback_record(void);
+void release_overlay_callback_record(void);
 void request_modal_close_by_id_or_all_marker(s32);
-void create_modal_callback_for_caller_owned_tagged_text(s32, char *);
+void create_modal_for_tagged_text(s32, char *);
 void create_predefined_modal_text_callback(s32);
-void create_predefined_modal_and_paired_choice_cursor(s32, s16 *);
+void create_modal_with_choice_cursor(s32, s16 *);
 void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
 void func_0055B020(void *);
 void func_005D3450();
@@ -31,7 +31,7 @@ void func_00542840(NetF2Work *);
 void ui_draw_set_size(s32);
 void ui_draw_set_color(s32);
 void func_00542BF0(s32, s32, s32, char *);
-s32 count_contiguous_nonempty_names_in_bounded_56_byte_rows(void *, s32);
+s32 count_nonempty_names(void *, s32);
 s32 input_pressed(s32);
 s32 input_pressed_L(void);
 s32 input_pressed_R(void);
@@ -181,7 +181,7 @@ void dialog_anim_seq(NetF2Work *w, NetF2Dialog *d) {
         if (d->timer <= 0) {
             d->sub++;
             d->timer = 0x88;
-            create_modal_callback_for_caller_owned_tagged_text(0x14, (char *)w + 0x5E4);
+            create_modal_for_tagged_text(0x14, (char *)w + 0x5E4);
         }
         break;
     case 1:
@@ -279,7 +279,7 @@ void func_005D0FC0(NetWidget *w) {
 /* Widget task: draws the two button captions at the foot of the screen until the screen changes to 4. */
 void func_005D10D0(NetWidget *w) {
     if (D_0062E230[0] == 4) {
-        clear_and_release_overlay_callback_record();
+        release_overlay_callback_record();
         return;
     }
     switch (w->unk4) {
@@ -301,10 +301,10 @@ void func_005D10D0(NetWidget *w) {
 s32 confirm_dialog_member_gate(NetF2Work *w, NetF2Dialog *d) {
     switch (d->step) {
     case 0:
-        d->count = count_contiguous_nonempty_names_in_bounded_56_byte_rows(tmp_friend_data, 0x32);
+        d->count = count_nonempty_names(tmp_friend_data, 0x32);
         d->u.choice = 0;
         d->step++;
-        create_predefined_modal_and_paired_choice_cursor(-0x51, &d->u.choice);
+        create_modal_with_choice_cursor(-0x51, &d->u.choice);
         break;
     case 1:
         if (input_pressed(0x20) != 0) {

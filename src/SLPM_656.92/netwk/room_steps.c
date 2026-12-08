@@ -48,14 +48,14 @@ void timeout_counter_reset(void);
 void timeout_counter_tick(void);
 void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
 void SoftKeyboard_exit(void);
-void initialize_third_level_room_frontend_and_clear_thirty_rows(void);
-void reset_to_frontend_mode_eleven_with_connection_dependent_subphase(NetF2Work *);
+void init_dir3_room_frontend(void);
+void reset_to_frontend_mode_11(NetF2Work *);
 void func_005AB530(void);
 s32 input_pressed(s32);
 s32 cursor_nav_byte(void *, s32, s32);
 void room_ui_build_tasks(void *);
 s32 SoftKeyboard_move(char *, s32, s32);
-s32 find_first_fixed_width_name_in_bounded_56_byte_rows(void *, s32, char *);
+s32 find_first_name_row(void *, s32, char *);
 void *memset(void *, int, unsigned int);
 char *strncpy(char *, const char *, unsigned int);
 
@@ -162,7 +162,7 @@ s32 func_005D16A0(NetF2Work *w, s32 unused, NetF2Target *t) {
         break;
     case 1:
         memset(t->name, 0, sizeof(t->name));
-        i = find_first_fixed_width_name_in_bounded_56_byte_rows(tmp_friend_data, 0x32, t->id);
+        i = find_first_name_row(tmp_friend_data, 0x32, t->id);
         if (i != -1) {
             strncpy(t->name, ((NetF2Friend *)tmp_friend_data)[i].name, 0x10);
         } else if (t->id[0] == 0) {
@@ -366,9 +366,9 @@ void f2_func_005D29E0(NetF2Work *w) {
         w->unk13F7 = 0;
         request_bank_twelve_sound_by_event_second_entry_candidate(0xA);
         if (w->unk98F == 1) {
-            initialize_third_level_room_frontend_and_clear_thirty_rows();
+            init_dir3_room_frontend();
         } else if (w->unk98F == 2) {
-            reset_to_frontend_mode_eleven_with_connection_dependent_subphase(w);
+            reset_to_frontend_mode_11(w);
         }
         break;
     }

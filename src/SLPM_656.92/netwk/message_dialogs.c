@@ -33,11 +33,11 @@ s32 cursor_nav_byte(void *, s32, s32);
 s32 input_pressed(s32);
 void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
 void request_modal_close_by_id_or_all_marker(s32);
-void create_predefined_modal_and_paired_choice_cursor(s32, void *);
+void create_modal_with_choice_cursor(s32, void *);
 void LobbyReq_DlFileInfo(char *, void *);
 void func_005D0E40();
 void func_00542E70(void);
-void clear_sixty_four_slot_overlay_callback_pool_and_ui_flags(void);
+void clear_overlay_callback_pool(void);
 void func_005D0EF0(NetF2Dialog *, s32);
 void ui_alloc_render_record(NetF2Dialog *, s32);
 void *memset(void *, int, unsigned int);
@@ -216,7 +216,7 @@ s32 f2_func_005CFBF0(NetF2Work *w, NetF2Dialog *d) {
     memset(&w->cur, 0, 0x1252 - 0x1048);
     memset(w->entry, 0, sizeof(w->entry));
     func_00542E70();
-    clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+    clear_overlay_callback_pool();
     func_005D0EF0(d, 0);
     ui_alloc_render_record(d, 3);
     ui_alloc_render_record(d, 4);
@@ -292,7 +292,7 @@ void func_005D05E0(NetF2Work *w, NetF2Dialog *d) {
     memcpy(w->edit.text + 9, w->target[d->sel].name, 0x10);
     w->unk43C = 1;
     w->unk43F = 0;
-    create_predefined_modal_and_paired_choice_cursor(-0x50, &w->unk43C);
+    create_modal_with_choice_cursor(-0x50, &w->unk43C);
     d->step++;
     d->sub = 0;
 }

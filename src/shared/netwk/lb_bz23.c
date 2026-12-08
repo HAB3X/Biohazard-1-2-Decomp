@@ -25,14 +25,14 @@ void cnLbc_Set_NgServerId(void) {
 
 void *memset(void *, int, unsigned int);
 void func_005BB800(void);
-void clear_sixty_four_slot_overlay_callback_pool_and_ui_flags(void);
+void clear_overlay_callback_pool(void);
 void func_00542DD0(void);
 extern u8 D_0062E230[];
 extern u8 D_0062E64A[];
 
 void func_005BC990(void) {
     func_005BB800();
-    clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+    clear_overlay_callback_pool();
     memset(D_0062E230, 0, BY_GAME(0xB8B4, 0x79F4));
     D_0062E64A[0] = 3;
     func_00542DD0();

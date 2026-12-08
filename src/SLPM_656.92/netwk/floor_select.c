@@ -7,7 +7,7 @@
 extern u8 D_0024B480[8];
 extern u8 D_0062B67E[], D_0062B670[], ClassInfo_by39[], D_0062DCBC[];
 
-void clear_sixty_four_slot_overlay_callback_pool_and_ui_flags(void);
+void clear_overlay_callback_pool(void);
 void *memset(void *, s32, u32);
 void build_room_detail_display(NetF2Work *);
 void timeout_counter_reset(void);
@@ -31,7 +31,7 @@ void f2_func_005A5B40(NetF2Work *w) {
         w->unkF++;
         w->unk16 = 10;
         D_0062DCBC[0] = 0;
-        clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+        clear_overlay_callback_pool();
         memset(D_0024B480, 0xFF, 8);
         build_room_detail_display(w);
         w->unk45A = 0;

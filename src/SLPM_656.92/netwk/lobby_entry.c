@@ -26,7 +26,7 @@ void func_00544A20();
 s32 cnLbc_CheckInFloorOrder(s32);
 void cnLBS_LobbyEntry(u16, void *);
 void func_005AC030();
-void create_modal_callback_for_caller_owned_tagged_text(s32, char *);
+void create_modal_for_tagged_text(s32, char *);
 void request_modal_close_by_id_or_all_marker(s32);
 s32 input_pressed(s32);
 void request_bank_twelve_sound_by_event_second_entry_candidate(s32);
@@ -68,7 +68,7 @@ void screen_substate2_sm(NetF2Work *w) {
         timeout_counter_tick();
         break;
     case 4:
-        create_modal_callback_for_caller_owned_tagged_text(0x14, w->message);
+        create_modal_for_tagged_text(0x14, w->message);
         w->unkF++;
         w->unk16 = 0x10;
         break;
@@ -97,7 +97,7 @@ void func_00545480(NetF2Work *w) {
     case 1:
         w->unk79CF++;
         w->unk76BC = 2;
-        create_modal_callback_for_caller_owned_tagged_text(1, w->unk76CE);
+        create_modal_for_tagged_text(1, w->unk76CE);
         break;
     case 2:
         if (w->unk79D7 != 0) {
@@ -190,7 +190,7 @@ void func_005457D0(NetF2Work *w) {
 void func_005458E0(NetF2Work *w) {
     switch (w->unk76B2) {
     case 0:
-        create_modal_callback_for_caller_owned_tagged_text(0x14, w->message);
+        create_modal_for_tagged_text(0x14, w->message);
         w->unk76B2++;
         break;
     case 1:

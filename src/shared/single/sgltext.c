@@ -75,7 +75,7 @@ char *func_008381D0(s32 k);
 
 /* Loads the screen's six pictures (result.tex). */
 /* match: the unpack buffer's address as integer arithmetic. */
-void load_result_texture_and_register_six_views_candidate(void) {
+void load_result_texture_six_views(void) {
     u8 *buf;
     u8 *unpacked;
     u32 *t;
@@ -105,7 +105,7 @@ void func_00836F70(void) {
 
     D_0023C268 = D_003065F4[0];
     memset(D_0023C268, 0, sizeof(SglText));
-    load_result_texture_and_register_six_views_candidate();
+    load_result_texture_six_views();
     D_0023C268->text = (void *)D_003065FC[0];
     n = gfx_decode_image_dispatch(D_0083B630, D_0023C268->text, 1, 0);
     D_0023C268->unk90 = (u8 *)D_0023C268->text + n;

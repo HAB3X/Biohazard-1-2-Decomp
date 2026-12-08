@@ -5,7 +5,7 @@
    a declaration here. */
 
 /* the same code as MH1's ask_jis2sjis (not matched yet) */
-#define ask_jis2sjis convert_row_cell_coordinates_to_external_two_byte_code
+#define ask_jis2sjis row_cell_to_two_byte_code
 
 #include "mh1/types.h"
 

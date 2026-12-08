@@ -15,7 +15,7 @@ void func_001B4750(void);
 int set_active_font_control_word_a0_candidate();
 int load_missing_sixteen_lobby_texture_keys_from_owned_filename_table_candidate();
 int load_named_assets_pair();
-int clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+int clear_overlay_callback_pool();
 int func_005BBB80();
 int release_scene_model_motion_caches_and_mode3_service_candidate();
 int clr_eft_work();
@@ -138,7 +138,7 @@ s32 ObjAttach_FreeUnkept(void) {
 
 void func_005404B0(void) {
     release_scene_model_motion_caches_and_mode3_service_candidate();
-    clear_sixty_four_slot_overlay_callback_pool_and_ui_flags();
+    clear_overlay_callback_pool();
     clr_eft_work();
     func_005BBB80();
     D_0062E64B[0] = 0;

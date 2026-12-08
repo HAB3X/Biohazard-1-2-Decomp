@@ -947,7 +947,7 @@ int api_khhenkan(int *a);
 
 int api_none(void);
 
-static BS *insert_extended_candidate_into_descending_length_list(BS *list, BS *n)
+static BS *insert_extended_by_length(BS *list, BS *n)
 {
     BS *cur;
     BS *prev;
@@ -1028,14 +1028,14 @@ void func_0059FD00(int pos, int end)
 typedef struct { BS *head; u8 unk_0x4[0x18]; } BSBUCKET;
 extern BSBUCKET D_00694668[];
 
-/* Inserts every node of list n into bucket i's list, longest first (insert_extended_candidate_into_descending_length_list). */
-void merge_extended_candidate_chain_into_slot_sorted_list(s32 i, BS *n) {
+/* Inserts every node of list n into bucket i's list, longest first (insert_extended_by_length). */
+void merge_extended_chain(s32 i, BS *n) {
     BS *head = D_00694668[i].head;
 
     while (n != 0) {
         BS *next = n->next;
 
-        head = insert_extended_candidate_into_descending_length_list(head, n);
+        head = insert_extended_by_length(head, n);
         n = next;
     }
     D_00694668[i].head = head;
@@ -1066,7 +1066,7 @@ int bs_check(int pos, int end)
                 return 0;
             }
             if (r != 0) {
-                merge_extended_candidate_chain_into_slot_sorted_list(pos, r);
+                merge_extended_chain(pos, r);
             }
             c = c->next;
         }
@@ -1080,7 +1080,7 @@ int bs_check(int pos, int end)
         return 0;
     }
     if (r2 != 0) {
-        merge_extended_candidate_chain_into_slot_sorted_list(pos, r2);
+        merge_extended_chain(pos, r2);
     }
     if (h->bs == 0) {
         if ((b = alloc_bsmem()) == 0) {
@@ -1303,7 +1303,7 @@ void shift_temp(s32 off)
 
 #ifdef NON_MATCHING   /* about 40 words off: the original keeps the page and the byte in three registers (a1, v1, a0) and masks at each use */
 /* Row and cell of a JIS X 0208 code (0x2121 to 0x7E7E) turned into the Shift-JIS code, 0 when out of range. */
-int convert_row_cell_coordinates_to_external_two_byte_code(int c)
+int row_cell_to_two_byte_code(int c)
 {
     int w;
     int lo;

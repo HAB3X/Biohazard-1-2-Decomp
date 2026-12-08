@@ -8,15 +8,15 @@ int request_bank_zero_sound_event_zero_candidate();
 int request_bank_zero_sound_event_three_candidate();
 int request_bank_zero_sound_event_one_candidate();
 
-void request_network_menu_sound_event_two_first_entry(void) {
+void request_net_menu_sound_2a(void) {
     request_bank_zero_sound_event_two_candidate();
 }
 
-void request_network_menu_sound_event_two_second_entry(void) {
+void request_net_menu_sound_2b(void) {
     request_bank_zero_sound_event_two_candidate();
 }
 
-void request_network_menu_sound_event_zero_first_entry(void) {
+void request_net_menu_sound_0a(void) {
     request_bank_zero_sound_event_zero_candidate();
 }
 
@@ -32,7 +32,7 @@ void eft26_e(void) {
     request_bank_zero_sound_event_zero_candidate();
 }
 
-void return_without_network_frontend_audio_initialization(void) {
+void skip_net_frontend_audio_init(void) {
 }
 
 int func_005D10B0(void);
