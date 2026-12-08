@@ -84,7 +84,6 @@ void func_006F8DE0(void *arg0);
 void func_006FB020(void *arg0);
 void func_006FE870(void *arg0);
 void func_00703560(void *arg0);
-void func_00703840(void *arg0);
 void func_007046A0(void *arg0);
 s32 func_00707E90(s32 arg0, s32 arg1);
 void func_00708D80(void *arg0);
@@ -95,7 +94,6 @@ void func_0070DE40(void *arg0, u8 arg1, u8 arg2);
 s32 func_0070FA20(void *arg0);
 void func_00710190(void *arg0);
 void func_00712D10(void *arg0);
-void func_007131A0(void *arg0);
 void func_00713AC0(void *arg0);
 void func_00713EA0(void *arg0);
 
@@ -400,13 +398,6 @@ void func_00703560(void *arg0) {
     actor_command_post_update_original_noop(arg0);
 }
 
-void func_00703840(void *arg0) {
-    *(s8 *)((u8 *)arg0 + 0xFEC) = 0;
-    *(s32 *)((u8 *)arg0 + 0x1168) = (s32)(*(s32 *)((u8 *)arg0 + 0x1168) + 1);
-    *(s8 *)((u8 *)arg0 + 0xFEE) = 0;
-    *(s8 *)((u8 *)arg0 + 0xFEF) = 0;
-}
-
 void func_007046A0(void *arg0) {
     *(s8 *)((u8 *)arg0 + 1) = 0;
     *(s16 *)((u8 *)arg0 + 0x546) = 0xF;
@@ -516,13 +507,6 @@ void func_00712D10(void *arg0) {
     flush_queued_actor_control_publication_candidate(arg0);
     schedule_actor_transition_messages_by_half_counter_modulo_thirty_and_action_candidate(arg0);
     actor_command_post_update_original_noop(arg0);
-}
-
-void func_007131A0(void *arg0) {
-    *(s8 *)((u8 *)arg0 + 0xFEC) = 0;
-    *(s32 *)((u8 *)arg0 + 0x1168) = (s32)(*(s32 *)((u8 *)arg0 + 0x1168) + 1);
-    *(s8 *)((u8 *)arg0 + 0xFEE) = 0;
-    *(s8 *)((u8 *)arg0 + 0xFEF) = 0;
 }
 
 void func_00713AC0(void *arg0) {

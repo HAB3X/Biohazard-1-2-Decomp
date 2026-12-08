@@ -101,10 +101,10 @@ typedef struct {
 typedef struct {
     u8 pad0[0xBA0];
     u8 unkBA0;
-    u8 padBA1[0xBE8 - 0xBA1];
+    u8 padBA1[VER(0xBE8, 0xBFC) - 0xBA1];
     u8 unkBE8;
     u8 unkBE9;
-    u8 padBEA[0xC36 - 0xBEA];
+    u8 padBEA[VER(0xC36, 0xC54) - VER(0xBEA, 0xBFE)];
     u8 unkC36;
 } StepView;
 
@@ -447,6 +447,21 @@ void pick_random_step(DrawObjFull *o) {
 
     v->unkBE8 = o->act[0];
     v->unkBE9 = o->act[1];
+#ifdef VERSION_F2
+    o->act[0] = 1;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    if (o->act[1] == 2) {
+        if (func_001ADEF0(1) & 1) {
+            o->act[1] = 1;
+        } else {
+            o->act[1] = 3;
+        }
+    } else {
+        o->act[1] = steps.v[func_001ADEF0(1) & 3];
+    }
+    func_005DD730(o);
+#else
     if (o->act[1] == 2) {
         if (func_001ADEF0(1) & 1) {
             v->unkBA0 = 1;
@@ -461,6 +476,7 @@ void pick_random_step(DrawObjFull *o) {
     o->act[2] = 0;
     o->act[3] = 0;
     func_005DD730(o);
+#endif
     v->unkC36 = 1;
 }
 

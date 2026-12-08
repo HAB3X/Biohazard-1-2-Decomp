@@ -4251,35 +4251,44 @@ extern char *D_0023A440[2];     /* the difficulty names */
 extern char *D_00559620[];      /* the scenario names */
 
 /* Moves n of the pictures in or out. */
-#define SELECT_OPEN(s, n)                                   \
-    do {                                                    \
-        s32 i_;                                             \
-        for (i_ = 0; i_ < (n); i_++) {                      \
-            if ((s)->anim[i_] == 1 && (s)->open[i_] < 1.0f) {   \
-                (s)->open[i_] += D_00239CBC;                \
-                if (!((s)->open[i_] < 1.0f)) {              \
-                    (s)->open[i_] = 1.0f;                   \
-                }                                           \
-            }                                               \
-            if ((s)->anim[i_] == 2 && !((s)->open[i_] <= 0.0f)) {   \
-                (s)->open[i_] -= D_00239CBC;                \
-                if ((s)->open[i_] <= 0.0f) {                \
-                    (s)->open[i_] = 0.0f;                   \
-                }                                           \
-            }                                               \
-        }                                                   \
-    } while (0)
+static inline void SelectOpen(SelectWork *s, s32 n) {
+    s32 i;
+
+    for (i = 0; i < n; i++) {
+        if (s->anim[i] == 1 && s->open[i] < 1.0f) {
+            s->open[i] += D_00239CBC;
+            if (!(s->open[i] < 1.0f)) {
+                s->open[i] = 1.0f;
+            }
+        }
+        if (s->anim[i] == 2) {
+            f32 *o = &s->open[i];
+            f32 v = *o;
+            if (!(v <= 0.0f)) {
+                *o = v - D_00239CBC;
+                if (*o <= 0.0f) {
+                    *o = 0.0f;
+                }
+            }
+        }
+    }
+}
 
 #ifdef NON_MATCHING   /* same 340 words as the original; only register pairs differ (i against the pointer to tmp, f2 against f3); built with optimization level 4, size */
 /* Draws the difficulty screen. */
+#pragma push
+#pragma optimization_level 4
+#pragma optimize_for_size on
 void func_00546D40(TitleWork *w, SelectWork *s) {
     UiElem tmp;
     UiElem *e;
     s32 i;
     s32 x;
+    s32 len;
 
-    SELECT_OPEN(s, 5);
-    if (--s->blink2 < 0) {
+    SelectOpen(s, 5);
+    s->blink2--;
+    if (s->blink2 < 0) {
         s->blink2 += 0x20;
     }
     e = &s->elems[256];
@@ -4308,7 +4317,11 @@ void func_00546D40(TitleWork *w, SelectWork *s) {
     if (s->sel == 3) {
         tmp = s->elems[264];
         tmp.visible = 1;
-        tmp.by = (w->unkD[1] == 0 ? s->elems[266].by : s->elems[268].by) + 4;
+        if (w->unkD[1] == 0) {
+            tmp.by = s->elems[266].by + 4;
+        } else {
+            tmp.by = s->elems[268].by + 4;
+        }
         tmp.color = 0xFF804000;
         tmp.b = 1;
         tmp.u0 = s->blink2;
@@ -4325,7 +4338,11 @@ void func_00546D40(TitleWork *w, SelectWork *s) {
     if (s->sel == 3) {
         tmp = s->elems[265];
         tmp.visible = 1;
-        tmp.by = w->unkD[1] == 0 ? s->elems[266].by : s->elems[268].by;
+        if (w->unkD[1] == 0) {
+            tmp.by = s->elems[266].by;
+        } else {
+            tmp.by = s->elems[268].by;
+        }
         func_00548A00(s, &tmp, 1);
     }
     if (s->sel == 3) {
@@ -4333,10 +4350,12 @@ void func_00546D40(TitleWork *w, SelectWork *s) {
         set_active_font_palette_index_word_candidate(0);
         set_active_font_line_and_glyph_advance_size_candidate(0x18);
         set_active_font_packed_rgba_candidate(0x80808080);
-        x = (0x100 - (s32)strlen(D_0023A440[0]) * 12) / 2;
+        len = strlen(D_0023A440[0]);
+        x = (0x100 - len * 12) / 2;
         set_active_font_cursor_xy_candidate(x + 0x38, 0xB6);
         func_001B43C0((u8 *)D_0023A440[0]);
-        x = (0x100 - (s32)strlen(D_0023A440[1]) * 12) / 2;
+        len = strlen(D_0023A440[1]);
+        x = (0x100 - len * 12) / 2;
         set_active_font_cursor_xy_candidate(x + 0x38, 0xE6);
         func_001B43C0((u8 *)D_0023A440[1]);
     }
@@ -4352,7 +4371,7 @@ void func_00547CF0(TitleWork *w, SelectWork *s) {
     s32 x;
     s32 y;
 
-    SELECT_OPEN(s, 8);
+    SelectOpen(s, 8);
     if (--s->blink2 < 0) {
         s->blink2 += 0x20;
     }

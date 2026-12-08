@@ -123,3 +123,12 @@ s32 func_0063E590(f32 *p) {
     }
     return r;
 }
+
+/* Which quadrant a direction points to: its x and z signs, masked by the bits the caller asks for. */
+s32 func_0063E600(Thing *t, f32 *dir) {
+    Vec3 v;
+
+    v = *(Vec3 *)dir;
+    flvecNormalize(&v.x);
+    return FIELD(t, u8, 0x2B) & func_0063E590(&v.x);
+}

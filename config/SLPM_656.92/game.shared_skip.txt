@@ -20,9 +20,7 @@ Char_TakeStepMove  # try.py: 3 of 75 instructions differ
 Char_TouchZones  # try.py: 114 of 119 instructions differ (112 here)
 Char_TurnToward  # try.py: 3 of 124 instructions differ
 Char_UpdateBleedPoison  # try.py: 294 of 298 instructions differ (166 here)
-ItemObj_New  # try.py: 71 of 84 instructions differ (116 here)
-ItemPlace_PutBack  # try.py: 21 of 48 instructions differ (47 here)
-ItemSlot_ShowInHand  # link: undefined reference to `queue_actor_selected_weapon_sound_bank_request_candidate'
+ItemObj_New  # link: undefined reference to `D_006D5C30'
 Item_CanTake  # try.py: 102 of 152 instructions differ (97 here)
 Item_FindCombine  # link: undefined reference to `classify_owner_inventory_199_special_resource_recipe_candidate'
 Msg_LoadShown  # try.py: 156 of 243 instructions differ (245 here)
@@ -80,11 +78,9 @@ clear_and_seed_actor_state_countdowns_then_choose_action_variant_candidate  # tr
 clear_cutscene_transition_tables_and_counts_candidate  # try.py: 8 of 22 instructions differ (17 here)
 construct_context_attached_type15_effect_with_random_counter_candidate  # bytes: links, but differs
 consume_actor_cooperation_request_kind2_candidate  # try.py: 193 of 250 instructions differ (240 here)
-consume_matching_primary_inventory_content_with_flag200_candidate  # try.py: 1 of 59 instructions differ
 create_child_render_work_and_optional_parent_matrix_candidate  # try.py: 49 of 75 instructions differ (69 here)
 destroy_first_matching_inventory_content_with_class6_secondary_scan_candidate  # try.py: 65 of 24 instructions differ (68 here)
 dispatch_actor_secondary_action_immediately_candidate  # try.py: 26 of 34 instructions differ (8 here)
-dispatch_actor_secondary_table712550_and_run_internal_motion12_descriptor17_callback  # try.py: 4 of 17 instructions differ
 dispatch_actor_snapshot_pose_policy_predicate_by_class_candidate  # link: multiple definition of `dispatch_actor_snapshot_pose_policy_predicate_by_class_candidate'; build/SLP
 dispatch_ce_nine_motion_indexed_surface_and_resource_frame_events_candidate  # try.py: 153 of 189 instructions differ (176 here)
 dispatch_ce_three_motion_indexed_surface_audio_and_effect_frame_events_candidate  # try.py: 378 of 420 instructions differ (290 here)
@@ -98,12 +94,9 @@ enter_zero_health_action_four_and_publish_authority_event_zero_once_candidate  #
 execute_admitted_aux_actor_cross_room_action_then_reset_flags_and_state_candidate  # try.py: 5 of 50 instructions differ
 force_recovery_flags_play_motion_25_and_enter_state_four_eight  # try.py: 5 of 53 instructions differ
 func_00547F30  # try.py: 112 of 120 instructions differ (8 here)
-func_005488D0  # link: uses a discarded function
 func_0055F560  # try.py: 91 of 99 instructions differ (8 here)
 func_005719B0  # try.py: 64 of 23 instructions differ (64 here)
 func_00575030  # try.py: 34 of 42 instructions differ (31 here)
-func_0057B040  # try.py: 3 of 64 instructions differ
-func_0057F680  # try.py: 4 of 87 instructions differ
 func_005902F0  # try.py: 31 of 42 instructions differ
 func_00590B60  # try.py: 16 of 31 instructions differ (33 here)
 func_005A9080  # link: undefined reference to `D_24980A'
@@ -116,7 +109,7 @@ func_005CCF30  # try.py: 54 of 80 instructions differ (76 here)
 func_005D74E0  # try.py: 5 of 88 instructions differ
 func_005ED1A0  # link: uses a discarded function
 func_005F3C90  # try.py: 147 of 258 instructions differ (247 here)
-func_00625F90  # try.py: 1 of 46 instructions differ
+func_0063E600  # link: multiple definition of `func_0063E600'; build/SLPM_656.92/game/c/src_SLPM_656.92_game_c_o_t9.c.o:(.t
 func_0063FC40  # try.py: 6 of 161 instructions differ
 func_00651040  # try.py: 4 of 39 instructions differ
 func_00651660  # try.py: 16 of 50 instructions differ (46 here)
@@ -157,7 +150,7 @@ mark_selected_actor_context_notification_bit80_candidate  # try.py: 15 of 18 ins
 motion_event_callback_5a09d0_no_op  # try.py: 24 of 24 instructions differ (2 here)
 motion_event_callback_5a0a20_no_op  # try.py: 26 of 26 instructions differ (2 here)
 pack_actor_transition_selector_message_and_update_local_record_mirror_candidate  # try.py: 356 of 356 instructions differ (333 here)
-pick_random_step  # try.py: 43 of 45 instructions differ (47 here)
+pick_random_step  # link: undefined reference to `D_0023AB38'
 play_reaction_motion20_until_completion_then_select_health_dependent_recovery  # link: uses a discarded function
 prepare_actor_61c3e0_saved_snapshot_interpolation_when_distance_admitted_candidate  # try.py: 12 of 60 instructions differ
 publish_room_grid_object_center_for_masked_slot_adapter_candidate  # try.py: 8 of 7 instructions differ (9 here)
@@ -197,6 +190,7 @@ send_or_apply_scenario_flag_owner_byte_update_candidate  # try.py: 1 of 51 instr
 set_actor_60f710_primary_one_secondary_three_and_reseed_candidate  # try.py: 30 of 31 instructions differ (21 here)
 set_actor_ba0_state_bit_and_initialize_mode_two_random_counters_candidate  # try.py: 65 of 73 instructions differ (64 here)
 spawn_effect_by_id_palette_with_optional_vector_and_counter_candidate  # try.py: 36 of 2 instructions differ (36 here)
+spawn_node_surface_effect  # link: multiple definition of `spawn_node_surface_effect'; build/SLPM_656.92/game/c/src_SLPM_656.92_game_c_
 spawn_surface81_effect_at_query_height_with_optional_scale_candidate  # try.py: 18 of 43 instructions differ (41 here)
 start_motion_4b_at_frame_forty_six_then_enter_state_four_nine  # try.py: 5 of 50 instructions differ
 start_owned_resource_action_nine_and_request_remote_actor_voice_then_cleanup_models_candidate  # try.py: 85 of 109 instructions differ (81 here)
@@ -223,8 +217,6 @@ tick_actor_61c3e0_primary_one_secondary_zero_idle_loop_candidate  # try.py: 1 of
 tick_actor_61c3e0_primary_three_motion23_recoil_to_ground_candidate  # link: uses a discarded function
 tick_hidden_signal  # link: multiple definition of `tick_hidden_signal'; build/SLPM_656.92/game/c/src_shared_game_a_more20.c.o:(
 tick_registered_actor_collision_shapes_and_auxiliary_boundary_candidate  # try.py: 76 of 89 instructions differ (69 here)
-transform_terminated_collision_points_by_actor_matrix50_candidate  # try.py: 53 of 58 instructions differ (62 here)
-transform_terminated_model_joint_collision_points_into_world_xyz_candidate  # try.py: 47 of 63 instructions differ (59 here)
 transition_directional_substate_from_f78_edge_bits_candidate  # try.py: 39 of 44 instructions differ (39 here)
 transition_directional_substate_phase_one_for_flag2000  # try.py: 49 of 50 instructions differ (46 here)
 turn_actor_yaw_from_f80_and_snap_to_saved_yaw  # try.py: 4 of 36 instructions differ
@@ -232,6 +224,7 @@ update_camera_adjusted_effect  # link: multiple definition of `update_camera_adj
 update_command_actor_terminal_flags_then_secondary_or_FB7_dispatch_candidate  # try.py: 28 of 95 instructions differ
 update_effect_with_random_yaw  # link: multiple definition of `update_effect_with_random_yaw'; build/SLPM_656.92/game/c/src_SLPM_656.92_gam
 update_local_actor_resource_pose_pitch_candidate  # try.py: 2 of 182 instructions differ
+update_spinning_fall_effect  # link: multiple definition of `update_spinning_fall_effect'; build/SLPM_656.92/game/c/src_SLPM_656.92_game_
 write_item_message_background_uv_scroll_pair_candidate  # try.py: 2 of 24 instructions differ
 write_record_pose  # link: multiple definition of `write_record_pose'; build/SLPM_656.92/game/c/src_shared_game_a_more25.c.o:(.
 write_record_position  # link: multiple definition of `write_record_position'; build/SLPM_656.92/game/c/src_shared_game_a_more25.c.

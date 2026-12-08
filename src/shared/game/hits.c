@@ -255,6 +255,23 @@ void transform_terminated_model_joint_collision_points_into_world_xyz_candidate(
         return;
     }
     out = *(f32 **)(o + 0x1DC);
+#ifdef VERSION_F2
+    n = 0;
+    while (h->r != -1.0f) {
+        if (n >= 6) {
+            h++;
+        } else {
+            m = *(f32 **)(*(u8 **)(o + 0x34) + 0x820 + h->bone * 4);
+            flvecApplyMat33(&p.x, h->off, m);
+            n++;
+            h++;
+            out[0] = p.x + m[12];
+            out[1] = p.y + m[13];
+            out[2] = p.z + m[14];
+            out += 3;
+        }
+    }
+#else
     for (n = 0; h->r != -1.0f; h++, out += 3) {
         m = *(f32 **)(*(u8 **)(o + 0x34) + 0x820 + h->bone * 4);
         flvecApplyMat33(&p.x, h->off, m);
@@ -263,6 +280,7 @@ void transform_terminated_model_joint_collision_points_into_world_xyz_candidate(
         out[1] = p.y + m[13];
         out[2] = p.z + m[14];
     }
+#endif
     o[0x1E0] = n;
 }
 
@@ -278,6 +296,23 @@ void transform_terminated_collision_points_by_actor_matrix50_candidate(u8 *o) {
         return;
     }
     out = *(f32 **)(o + 0x1DC);
+#ifdef VERSION_F2
+    n = 0;
+    while (h->r != -1.0f) {
+        if (n >= 6) {
+            h++;
+        } else {
+            m = (f32 *)(o + 0x50);
+            flvecApplyMat33(&p.x, h->off, m);
+            n++;
+            h++;
+            out[0] = p.x + m[12];
+            out[1] = p.y + m[13];
+            out[2] = p.z + m[14];
+            out += 3;
+        }
+    }
+#else
     for (n = 0; h->r != -1.0f; h++, out += 3) {
         m = (f32 *)(o + 0x50);
         flvecApplyMat33(&p.x, h->off, m);
@@ -286,5 +321,6 @@ void transform_terminated_collision_points_by_actor_matrix50_candidate(u8 *o) {
         out[1] = p.y + m[13];
         out[2] = p.z + m[14];
     }
+#endif
     o[0x1E0] = n;
 }

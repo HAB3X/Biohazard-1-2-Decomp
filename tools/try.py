@@ -54,13 +54,24 @@ def is_jump(w):
 
 
 NATIVE_B52 = Path(os.environ.get("MWCC_NATIVE_B52", Path.home() / "Developer/outbreak-decomp/native-mwcc/b52/mwccps2"))
+NATIVE_WIBO_ONLY = ("src/shared/main/sdr.c",)
 
 
 def mwcc_command(cdir, cc, exe):
-    """wibo + the exe, or the native arm64 mwcps2-3.0b52 when MWCC_NATIVE=1 (see tools/build.py)."""
-    if os.environ.get("MWCC_NATIVE") == "1" and cc == "mwcps2-3.0b52-030722" and NATIVE_B52.exists():
+    """The native arm64 mwcps2-3.0b52 unless MWCC_NATIVE=0 or it is missing, else wibo + the exe (see tools/build.py)."""
+    if os.environ.get("MWCC_NATIVE") != "0" and cc == "mwcps2-3.0b52-030722" and NATIVE_B52.exists():
         return [str(NATIVE_B52)]
     return [str(cdir / "wibo"), str(exe)]
+
+
+def run_mwcc(cdir, cc, exe, flags, defines, out, src, env):
+    wibo = [str(cdir / "wibo"), str(exe)]
+    cmd = wibo if str(src).endswith(NATIVE_WIBO_ONLY) else mwcc_command(cdir, cc, exe)
+    args = ["-c", *flags.split(), "-nostdinc", "-Iinclude", *defines, "-o", str(out), str(src)]
+    r = subprocess.run([*cmd, *args], cwd=ROOT, env=env, capture_output=True, text=True)
+    if r.returncode and cmd != wibo and "not implemented" in r.stdout + r.stderr:
+        r = subprocess.run([*wibo, *args], cwd=ROOT, env=env, capture_output=True, text=True)
+    return r
 
 
 def compile_c(src, cc, flags, out):
@@ -69,8 +80,7 @@ def compile_c(src, cc, flags, out):
     if not exe.exists():
         sys.exit(f"{exe.relative_to(ROOT)} missing: python configure.py --compilers")
     env = dict(os.environ, MWCIncludes=".")
-    r = subprocess.run([*mwcc_command(cdir, cc, exe), "-c", *flags.split(), "-nostdinc", "-Iinclude",
-                        "-o", str(out), str(src)], cwd=ROOT, env=env, capture_output=True, text=True)
+    r = run_mwcc(cdir, cc, exe, flags, [], out, src, env)
     msgs = [l for l in (r.stdout + r.stderr).splitlines() if l.strip() and "MWCIncludes" not in l
             and not l.startswith("#   Environment")]
     if r.returncode:

@@ -73,6 +73,46 @@ extern f32 D_00239D5C;
 extern f32 D_00239CCC;
 extern f32 D_00476E08[];
 
+typedef struct {
+    s8 active;          /* 0x000 */
+    s8 visible;         /* 0x001 */
+    u8 pad2;
+    u8 kind;            /* 0x003 */
+    u8 pad4[4];
+    u8 state;           /* 0x008 */
+    u8 delay;           /* 0x009 */
+    u8 padA;
+    u8 flightTime;      /* 0x00B */
+    u8 padC[2];
+    s16 life;           /* 0x00E */
+    s16 age;            /* 0x010 */
+    u8 pad12[0x31 - 0x12];
+    u8 nparts;          /* 0x031 */
+    u8 pad32[0x38 - 0x32];
+    Vec3 pos;           /* 0x038 */
+    f32 ofs[3];         /* 0x044 */
+    u8 pad50[0x90 - 0x50];
+    s16 rot[3];         /* 0x090 */
+    u8 pad96[0x9A - 0x96];
+    s16 yawVel;         /* 0x09A */
+    u8 pad9C[0xC0 - 0x9C];
+    f32 vel[3];         /* 0x0C0 */
+    f32 acc[3];         /* 0x0CC */
+    u8 padD8[0xF4 - 0xD8];
+    s8 sampled[0x20];   /* 0x0F4 */
+    PartList list;      /* 0x114 */
+    u8 pad174[0x1F4 - 0x174];
+    u8 *def;            /* 0x1F4 */
+    s32 unk1F8;         /* 0x1F8 */
+    u8 pad1FC[4];
+    u32 flags;          /* 0x200 */
+} DropFx;
+
+/* match: IdU32 is an identity inline; it makes the model pointer load after the node shift. */
+static inline u32 IdU32(u32 v) {
+    return v;
+}
+
 void Thing_RotateVector(Thing *t, f32 *v, f32 *out);
 void spawn_surface81_effect_at_query_height_with_optional_scale_candidate(f32 *at, f32 *size, s32 a);
 s16 func_001ADEF0(s32 n);
@@ -85,6 +125,7 @@ void flmatGetTrans(f32 *out, const f32 *m);
 s32 query_grid_b_first_list_with_triangle_segment_hit_candidate(f32 *prev, f32 *cur, f32 *a, f32 *b, s32 c, s32 d, u8 *kind);
 Obj250L *create_child_render_work_with_default_callback_tail_adapter_candidate(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags);
 void request_actor_bank_twelve_sound_at_explicit_position_when_actor_tags_present(Thing *t, s32 a, f32 *pos);
+Obj250L *allocate_actor_owned_surface_effect_from_mode_table_candidate(Thing *t, s32 kind, f32 *pos);
 void flmatInit(f32 *m);
 void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
 void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
@@ -243,7 +284,7 @@ void func_00547E10(Obj250L *e, f32 *pos) {
 
 /* Moves a spinning particle: its rotation, its offset (turned by the spin angle) around the base position, the offset's
    speed and its acceleration; once its delay has run out it fades out and ends. */
-void advance_rotating_particle_offset_velocity_acceleration_and_delayed_opacity_fade_candidate(SpinFx *e) {
+void Effect_UpdateSpinParticle(SpinFx *e) {
     f32 m[16];
     f32 rotated[3];
     s32 left;
@@ -321,6 +362,95 @@ void launch_pose_arc_toward_selected_actor_then_emit_four_landing_children(PoseF
             e->flags |= 1;
             clear_pose_work_active_and_render_flags_then_return_pool_record(e);
         }
+        break;
+    }
+}
+
+/* Spawns the actor-owned surface effect where the node of the thing's model is, if the floor under it is surface 0x81 (or any
+   for mode 1); mat, when given, turns the node's offset first, and scale is copied into the effect's speed. */
+void spawn_node_surface_effect(Thing *t, s32 node, f32 *mat, f32 *scale, s32 kind, s32 mode) {
+    Vec3 pos;
+    Vec3 rot;
+    u8 surface;
+    Obj250L *e;
+    f32 **slot = (f32 **)((node << 2) + IdU32((s32)t->model) + 0x820);
+
+    pos.x = (*slot)[12];
+    pos.y = (*slot)[13];
+    pos.z = (*slot)[14];
+    if (mat != NULL) {
+        flvecApplyMat33(&rot.x, *slot, mat);
+        pos.x += rot.x;
+        pos.y += rot.y;
+        pos.z += rot.z;
+    }
+    if (mode == 0) {
+        pos.y = Coll_GetFloorHeight(&pos.x, &surface, 0x81);
+    } else {
+        pos.y = Coll_GetFloorHeight(&pos.x, &surface, 0xFF);
+    }
+    if (surface == 0x81 || (mode == 1 && surface != 0xFF)) {
+        e = allocate_actor_owned_surface_effect_from_mode_table_candidate(NULL, kind, &pos.x);
+        if (scale != NULL) {
+            *(Vec3 *)e->unkB4 = *(Vec3 *)scale;
+            e->unk23E |= 4;
+        }
+    }
+}
+
+/* A particle that waits a random delay, then spins and falls under gravity; an optional sideways flight runs for flightTime
+   frames and re-rolls the fall speed when it ends. It is released when its life runs out. */
+void update_spinning_fall_effect(DropFx *e) {
+    PartList *list;
+    s32 i;
+
+    switch (e->state) {
+    case 0:
+        e->state++;
+        e->delay = (u16)func_001ADEF0(1) % 5;
+        e->kind = 0x12;
+        e->visible = 0;
+        e->flags |= 0x8000;
+        e->unk1F8 = *(s32 *)(e->def + 0x18);
+        e->pos = *(Vec3 *)e->ofs;
+        e->rot[2] = 0;
+        e->rot[0] = 0;
+        e->rot[1] = func_001ADEF0(1);
+        e->yawVel = ((u16)func_001ADEF0(1) & 0xFFF) - 0x800;
+    case 1:
+        if (e->delay != 0) {
+            e->delay--;
+            return;
+        }
+        e->state = 2;
+        e->visible = 1;
+    case 2:
+        if (e->life < 0) {
+            release_render_work_child_matrix_records_candidate((Obj250L *)e);
+            func_00620530((Obj250L *)e);
+            return;
+        }
+        e->rot[1] += e->yawVel;
+        e->ofs[1] += e->vel[1];
+        e->vel[1] += e->acc[1];
+        if (e->flightTime != 0) {
+            e->ofs[0] += e->vel[0];
+            e->vel[0] += e->acc[0];
+            e->ofs[2] += e->vel[2];
+            e->vel[2] += e->acc[2];
+            if (--e->flightTime == 0) {
+                e->vel[1] = (f32)(((u16)func_001ADEF0(1) & 0x3F) + 0x30) / -30.0f;
+                e->acc[1] = (f32)((u16)func_001ADEF0(1) & 0x3F) / -300.0f;
+            }
+        }
+        list = &e->list;
+        for (i = 0; i < e->nparts; i++) {
+            s32 id = list->id[i];
+
+            e->sampled[i] = sample_child_transform_with_flags_and_actor_offsets_candidate((Obj250L *)e, list->part[i], id, 0xA);
+        }
+        e->life -= 2;
+        e->age += 2;
         break;
     }
 }

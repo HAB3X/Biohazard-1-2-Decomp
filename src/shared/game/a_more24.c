@@ -12,6 +12,9 @@ void PlayerFlag_Put(s32 id, s32 on, u8 player);
 void Job_Clear(void *j);
 void request_scenario_remapped_bank_two_sound_with_optional_position_candidate(f32 *pos, s32 a);
 void animate_x_rotation_child_and_clear_two_parent_signal_halfwords_candidate(void);
+void animate_x_rotation_child_with_terminal_ack_flag_candidate(void);
+void bind_model_slot_to_external_pose_and_copy_current_pose(s32 slot, void *pose);
+u16 func_001ADEF0(s32 n);
 void animate_z_translation_child_through_three_parent_acknowledgements_candidate(void);
 s32 test_selected_control_lock_byte_or_player_BA0_mask80000_candidate(void);
 void publish_selected_notification_ID_duration_and_active_record_candidate(u8 id, u16 duration);
@@ -20,7 +23,6 @@ void display_indexed_task_message_and_two_confirmation_strings_candidate(s32 mes
 void display_indexed_task_message_without_extra_parameter_candidate(s32 index, s32 a);
 void display_at_most_two_resource_pointer_lines_at_coordinates_candidate(void *lines, s32 a, s32 b, s32 x, s32 y);
 s8 tick_confirmation_input_and_route_parent_task_phase_candidate(void *task, s8 yes, s8 no);
-void rewrite_code_line(void *task);
 s32 compare_four_task_digit_bytes_against_code(void *task, u8 *code);
 void clear_current_notification_and_refresh_camera_view_dispatch_candidate(void);
 s32 request_mode0_spk_text_with_explicit_lifetime_priority_one(u16 id, s32 frames);
@@ -34,6 +36,20 @@ char *get_resident_interaction_prompt_string_unchecked_candidate(s32 id);
 void create_text_message_unless_gameplay_modal_ui_suppresses_low_priority_class_candidate(s32 a, s32 b, s32 c, s32 d, s32 e, char *f);
 void request_mode2_spk_text_with_explicit_lifetime_priority_and_zero_delay(s32 text, s32 life, s32 prio);
 
+/* One character cell of the code line: a style and a two-byte character code. */
+typedef struct CodeCell {
+    u8 style;           /* 0x00: 0x31 selected, 0x37 not */
+    u8 unk1;
+    u8 hi;              /* 0x02 */
+    u8 lo;              /* 0x03 */
+    u8 unk4[2];
+} CodeCell;
+
+typedef struct CodeLine {
+    u8 unk0[8];
+    CodeCell cell[4];   /* 0x08 */
+} CodeLine;
+
 extern s16 D_00472F90[0x80][0x18];
 extern u32 D_0048AD90[];        /* pad buttons pressed */
 extern u8 D_0048BF7D[];
@@ -41,7 +57,14 @@ extern DrawObjFull D_00476DD0[];
 extern u8 D_0048C019[];
 extern u32 D_0048AC14[];
 extern u8 D_003AEF55[];
-extern u8 D_0070E2A4[];
+extern CodeLine *D_0070E2A4[];
+extern u8 D_0023A820;
+extern u8 D_0023A821;
+
+/* Reads the value through a call so the original's compare comes out (see the match note on rewrite_code_line). */
+static inline u32 IdU32(u32 v) {
+    return v;
+}
 extern u8 D_006D5CC0[][4];
 extern u8 D_0030659C[];
 extern u8 D_0048C01D[];
@@ -54,15 +77,34 @@ typedef struct ChildModes {
 } ChildModes;
 extern ChildModes D_0023A81C;     /* 0, 1, 1, 0 */
 
-/* A child task this one starts. */
+typedef struct PoseBlock {
+    u32 w[16];
+} PoseBlock;
+
+/* The model slots' pose records (0x40 bytes each, from 0xB20). */
+typedef struct PoseTable {
+    u8 unk0[0xB20];
+    PoseBlock pose[1];
+} PoseTable;
+
+extern PoseTable D_470090;
+
+/* A child task this one starts (the pose children also carry a copy of the model's pose from 0x30). */
 typedef struct WatchChild {
     u8 unk0[4];
-    s8 unk4;            /* 0x04 */
+    u8 unk4;            /* 0x04 */
     u8 unk5;
-    s8 unk6;            /* 0x06 */
-    u8 unk7[9];
+    u8 slot;            /* 0x06: the model slot */
+    u8 unk7;
+    u8 unk8;            /* 0x08 */
+    u8 unk9[2];
+    u8 unkB;            /* 0x0B */
+    s16 unkC;           /* 0x0C */
+    s16 unkE;           /* 0x0E */
     s16 unk10;          /* 0x10 */
     s16 unk12;          /* 0x12 */
+    u8 unk14[0x1C];
+    PoseBlock pose;     /* 0x30 */
 } WatchChild;
 
 /* What the task watches: the halfword D_00472F90[row][col]. */
@@ -133,6 +175,24 @@ typedef struct CodeEntryTask {
     s32 text;           /* 0x70: the message in use, then 0 or 1 */
 } CodeEntryTask;
 
+/* Redraws the four-digit code line: the cell under the cursor gets the selected style and every cell the character code of its digit. */
+/* match: the cursor goes through an identity inline so the compare is built as the original does. */
+void rewrite_code_line(CodeEntryTask *task) {
+    u16 code;
+    u16 base;
+    s32 i;
+    CodeLine *line = D_0070E2A4[0];
+
+    for (i = 0; i < 4; i++) {
+        line->cell[i].style = IdU32(task->cursor) == i ? 0x31 : 0x37;
+        base = (u16)(D_0023A820 << 8) | D_0023A821;
+        code = base + (u8)task->digits[i];
+
+        line->cell[i].hi = code >> 8;
+        line->cell[i].lo = code;
+    }
+}
+
 /* The item whose text is shown. */
 typedef struct ItemTextTarget {
     u8 unk0[0x3C];
@@ -174,7 +234,7 @@ void update_halfword_watch_task(WatchTask *task) {
         d->unk29 = 0;
         d->last = D_00472F90[d->row][d->col];
         if ((child = create_callback_task(task, animate_x_rotation_child_and_clear_two_parent_signal_halfwords_candidate)) != NULL) {
-            child->unk6 = resolve_resource_byte_id_table32(d->childId);
+            child->slot = resolve_resource_byte_id_table32(d->childId);
             child->unk4 = 0;
             d->child = child;
             d->unk28++;
@@ -203,6 +263,74 @@ void update_halfword_watch_task(WatchTask *task) {
         break;
     case 2:
         if (d->child->unk12 == 0 && task->unk6 == 0) {
+            EvFlag_PutAsOurs(d->flag, 1);
+            Job_Clear(task);
+        }
+        break;
+    }
+}
+
+/* Task that follows a halfword of the room table D_00472F90 and drives one pose child: it copies the model's pose into the child when the value drops to 0 or changes, twitches it now and then while it holds, and sets an event flag when the countdown ends. */
+void update_pose_watch_task(WatchTask *task) {
+    PoseTable *poses = &D_470090;
+    WatchData *d = &task->data;
+    WatchChild *child;
+    s32 value;
+
+    switch (task->step) {
+    case 0:
+        task->step++;
+        d->unk28 = 0;
+        d->unk29 = 0;
+        d->last = D_00472F90[d->row][d->col];
+        task->unk6 = 0x22;
+        if ((child = create_callback_task(task, animate_x_rotation_child_with_terminal_ack_flag_candidate)) != NULL) {
+            child->slot = resolve_resource_byte_id_table32(d->childId);
+            child->unk4 = 2;
+            d->child = child;
+        } else {
+            Job_Clear(task);
+        }
+        break;
+    case 1:
+        value = D_00472F90[d->row][d->col];
+        child = d->child;
+        if (value <= 0) {
+            task->step++;
+            child->unkC = 0;
+            child->unkE = 0;
+            child->pose = poses->pose[child->slot];
+            bind_model_slot_to_external_pose_and_copy_current_pose(child->slot, &child->pose);
+            child->unk4 = 1;
+            child->unk8 = 1;
+            child->unkB = 1;
+            request_scenario_remapped_bank_two_sound_with_optional_position_candidate(NULL, 0x16 + (func_001ADEF0(1) & 1));
+        } else if (d->last != value) {
+            child->unkC = 0;
+            child->unkE = 0;
+            child->pose = poses->pose[child->slot];
+            bind_model_slot_to_external_pose_and_copy_current_pose(child->slot, &child->pose);
+            child->unk4 = 0;
+            child->unkB = 1;
+            request_scenario_remapped_bank_two_sound_with_optional_position_candidate(NULL, 0x16 + (func_001ADEF0(1) & 1));
+        } else if (child->unkB == 0 && child->unk4 == 3) {
+            if ((s16)(func_001ADEF0(1) % 0x80) == 1) {
+                child->unkC = 0;
+                child->unkE = 0;
+                child->pose = poses->pose[child->slot];
+                bind_model_slot_to_external_pose_and_copy_current_pose(child->slot, &child->pose);
+                child->unk4 = 2;
+                *(u8 *)&child->unkC = 1;
+                request_scenario_remapped_bank_two_sound_with_optional_position_candidate(NULL, 0x7E + (func_001ADEF0(1) & 1));
+            } else {
+                child->unk4 = 3;
+            }
+        }
+        d->last = D_00472F90[d->row][d->col];
+        break;
+    case 2:
+        task->unk6--;
+        if (task->unk6 == 0) {
             EvFlag_PutAsOurs(d->flag, 1);
             Job_Clear(task);
         }

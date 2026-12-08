@@ -17,7 +17,6 @@ extern u8 D_00760631[];
 s32 get_session_mode_byte();
 s32 is_session_submode_1_or_2();
 s32 is_locally_controlled_actor_candidate(void *);
-s32 func_00548370();
 s32 clear_pose_work_active_and_render_flags_then_return_pool_record();
 s32 func_0055FD20();
 s32 ItemPlace_Restore(s16);
@@ -130,18 +129,6 @@ s32 func_0066CB10(u8 *arg0);
 s32 func_0066CB70(s16 *arg0);
 s32 func_0066CB90(s16 *arg0);
 s32 func_0066CBB0(s16 *arg0);
-
-void func_00548330(void *arg0) {
-    s16 temp_v1;
-
-    temp_v1 = *(s16 *)((u8 *)arg0 + 0xC) - 1;
-    *(s16 *)((u8 *)arg0 + 0xC) = temp_v1;
-    if (((s16)((s32)temp_v1)) < 0) {
-        *(s8 *)((u8 *)arg0 + 8) = 2;
-        *(s8 *)((u8 *)arg0 + 1) = 1;
-        func_00548370();
-    }
-}
 
 void func_0054D5E0(void *arg0) {
     *(s8 *)((u8 *)arg0 + 8) = 1;

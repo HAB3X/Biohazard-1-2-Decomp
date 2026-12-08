@@ -3,6 +3,7 @@
    types and spots (item%03d.dat) and what the NPCs carry. */
 
 #include "common.h"
+#include "ver.h"
 #include "options.h"
 #include "game.h"
 #include "object.h"
@@ -105,8 +106,14 @@ s32 copy_counted_resource_property_rows_candidate(s32 *p);
 s32 Char_GetItemRoom(DrawObjFull *obj);
 void Char_AddItem(DrawObjFull *obj, u8 slot);
 s16 func_00342450(s16 id);
+#ifdef VERSION_F2
+s16 func_00345610(ItemObj *o, s16 id);
+#endif
 void flmatInit(f32 *m);
 void func_005AEA90(ItemObj *o, s32 a);
+#ifdef VERSION_F2
+void func_005B1910(ItemObj *o, s32 a);
+#endif
 void *ItemSlot_MakeObj(ItemSlot *e);
 ItemInfo *ItemSlot_GetInfo(u8 i);
 void ItemSlot_MakeArea(ItemSlot *e);
@@ -124,7 +131,11 @@ void remove_actor_inventory_reference_and_detach_selected_instances_candidate(Dr
 void request_resource_qualified_actor_sound_or_class_one_event_remap_candidate(DrawObjFull *o, s32 a);
 s16 ItemSlot_GetFullCount(u8 i);
 void Char_TidyItems(DrawObjFull *o);
+#ifdef VERSION_F2
+void *allocate_resource_instance_with_delayed_update_callback_candidate(u16 id, s32 a, s32 b);
+#else
 void *allocate_resource_instance_with_delayed_update_callback_candidate(u16 id, s32 a);
+#endif
 
 f32 func_00340100(s16 a);
 
@@ -149,6 +160,9 @@ s16 classify_owner_inventory_199_special_resource_recipe_candidate(ItemSlot *a, 
 void record_local_actor_resource_recipe_events_candidate(s16 kind, s16 arg, s16 x, DrawObjFull *o);
 s8 Item_Combine(u8 ia, u8 ib);
 void queue_actor_selected_weapon_sound_bank_request_candidate(DrawObjFull *o);
+#ifdef VERSION_F2
+void func_1DABC0(DrawObjFull *o);
+#endif
 void Char_SaveStart(DrawObjFull *o);
 void Char_RunAction(DrawObjFull *o);
 s32 actor_action_three_substate_two_flag_transition(DrawObjFull *o);
@@ -555,6 +569,14 @@ ItemObj *ItemObj_New(s32 id, s32 a) {
     o->draw = D_00341EB0;
     o->unk238 = 0xFF;
     o->update = D_006D5C30[kind];
+#ifdef VERSION_F2
+    o->unk218 = 0.0f;
+    if (func_00345610(o, sid) >= 0) {
+        o->unk1 = 1;
+    } else {
+        o->unk1 = 0;
+    }
+#else
     o->model = func_00342450(sid);
     if (o->model >= 0) {
         o->unk1 = 1;
@@ -565,6 +587,7 @@ ItemObj *ItemObj_New(s32 id, s32 a) {
     } else {
         o->unk1 = 0;
     }
+#endif
     o->pos[2] = 0.0f;
     o->pos[1] = 0.0f;
     o->pos[0] = 0.0f;
@@ -575,7 +598,11 @@ ItemObj *ItemObj_New(s32 id, s32 a) {
     o->scale[1] = 1.0f;
     o->scale[0] = 1.0f;
     flmatInit(o->mat);
+#ifdef VERSION_F2
+    func_005B1910(o, a);
+#else
     func_005AEA90(o, a);
+#endif
     return o;
 }
 
@@ -959,7 +986,11 @@ ItemSlot *ItemPlace_PutBack(s16 place, s32 a) {
             if (e->obj == NULL) {
                 if (D_00306590.unk1C == (u8)e->unk1 && (u16)e->owner == 0) {
                     e->flags &= ~0x200000;
+                    #ifdef VERSION_F2
+                    o = allocate_resource_instance_with_delayed_update_callback_candidate(e->unk6, a, 0);
+#else
                     o = allocate_resource_instance_with_delayed_update_callback_candidate(e->unk6, a);
+#endif
                     if (o != NULL) {
                         o[0x240] = e->index;
                         e->obj = o;
@@ -1206,6 +1237,36 @@ s8 Combine_TopUp(ItemSlot *a, ItemSlot *b) {
     return r;
 }
 
+#ifdef VERSION_F2
+/* Combine kind (File 2 only): b adds 8 to a's stack, up to a full one, and is used up (3); 0 when a is full already. */
+s32 func_00587F40(ItemSlot *a, ItemSlot *b) {
+    s32 r = 0;
+    s16 max = ItemSlot_TypeInfo(a)->max;
+
+    if (a->unk24 < max) {
+        a->unk24 += 8;
+        if (max < a->unk24) {
+            a->unk24 = max;
+        }
+        ItemSlot_UseUp(b->index);
+        r = 3;
+    }
+    return r;
+}
+extern u16 D_003967D6[];
+
+/* Takes the item in slot i out of the room when it is one of the three single-use ids (0x2CF7, 0x2B01, 0xA1). */
+void func_0058A890(u16 i) {
+    ItemSlot *e = &D_003967D0[i];
+
+    if (e->active != 0 && (D_003967D6[i * 0x1E] == 0x2CF7 || D_003967D6[i * 0x1E] == 0x2B01 || D_003967D6[i * 0x1E] == 0xA1)) {
+        ItemSlot_RemoveObj((u8)i);
+        ItemSlot_Free((u8)i);
+    }
+}
+
+#endif
+
 /* Combine kind: a becomes item arg, b is used up (3). */
 s8 Combine_ChangeUseUp(ItemSlot *a, ItemSlot *b, s32 arg) {
     s8 r = 0;
@@ -1442,7 +1503,11 @@ ItemObj *ItemSlot_ShowInHand(u8 i) {
     }
     if (ItemSlot_TypeInfo(e)->flags & 1) {
         if ((u16)e->owner <= D_0023BE14) {
+#ifdef VERSION_F2
+            func_1DABC0(&D_00476DD0[(u16)e->owner - 1]);
+#else
             queue_actor_selected_weapon_sound_bank_request_candidate(&D_00476DD0[(u16)e->owner - 1]);
+#endif
         }
     }
     return e->obj;
@@ -1652,7 +1717,7 @@ void consume_matching_primary_inventory_content_with_flag200_candidate(DrawObjFu
         return;
     }
     for (i = 0; i < 4; i++) {
-        id = ((u8 *)o)[0xC84 + i];
+        id = ((u8 *)o)[VER(0xC84, 0xC94) + i];
         if (id != 0) {
             it = &D_003967D0[id];
             if (it->unk6 == item && (ItemSlot_TypeInfo(it)->flags & 0x200) != 0) {

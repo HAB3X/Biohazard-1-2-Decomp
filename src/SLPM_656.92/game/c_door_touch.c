@@ -36,7 +36,7 @@ void set_missing_session_flag_or_notify_missing_primary_flag_candidate(s32 a, s3
 
 /* A character stands on a door's trigger zone: by its kind it gets the door's prompt (message, heading and model) and, for the
    local player, the room change and the zone's seen flag; once, a door with a call flag reports it to the session. */
-void collision_proxy_publish_kind_zero_interaction_and_optional_room_transition_candidate(DoorTouch *z) {
+void DoorZone_TouchPrompt(DoorTouch *z) {
     DoorEntry *door = z->door;
     DrawObjFull *who = z->who;
 

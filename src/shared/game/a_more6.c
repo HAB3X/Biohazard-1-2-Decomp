@@ -452,10 +452,10 @@ void dispatch_secondary_actor_reactions_and_tick_low_bit_selected_motion_sevente
 void dispatch_actor_secondary_table712550_and_run_internal_motion12_descriptor17_callback(Thing *t) {
     if (t->act[2] == 0) {
         t->visible = 1;
-        FIELD(t, u8, 0xCCE) = 0xFF;
-        FIELD(t, u8, 0xCCD) = 0xFF;
-        FIELD(t, u8, 0xCCC) = 0xFF;
-        FIELD(t, u8, 0xCCF) = 0xFF;
+        FIELD(t, u8, VER(0xCCE, 0xCE6)) = 0xFF;
+        FIELD(t, u8, VER(0xCCD, 0xCE5)) = 0xFF;
+        FIELD(t, u8, VER(0xCCC, 0xCE4)) = 0xFF;
+        FIELD(t, u8, VER(0xCCF, 0xCE7)) = 0xFF;
     }
     jtbl_006DE630[t->act[1]](t);
 }
@@ -599,7 +599,7 @@ void func_00625F90(Thing *t) {
             attach_contact_descriptor_from_three_banks_to_owner_packet(t, 0x17, 1);
             break;
         case 1:
-            if (tick_actor_animation_tracks_candidate(t, D_006F4DC8[FIELD(t, u8, 0xBA1)][0]) > 0) {
+            if (tick_actor_animation_tracks_candidate(t, D_006F4DC8[FIELD(t, u8, VER(0xBA1, 0xBB9))][0]) > 0) {
                 select_actor_target_response_then_adjust_approach_turn_and_restore_phase(t);
             }
             break;
@@ -643,19 +643,19 @@ void func_0057F680(Thing *t) {
         attach_contact_descriptor_from_three_banks_to_owner_packet(t, 0x3E, 1);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, D_006F4DC8[FIELD(t, u8, 0xBA1)][0]) > 0) {
+        if (tick_actor_animation_tracks_candidate(t, D_006F4DC8[FIELD(t, u8, VER(0xBA1, 0xBB9))][0]) > 0) {
             set_related_actor_action_and_initialize_transition_candidate(t, 1, 0);
         }
-        if (FIELD(t, f32, 0xC40) != 1.0f) {
-            flmatScaleFactor33((Mat44 *)(*(u8 **)((u8 *)t->model + 0x890) + 0x40), 1.0f, 1.0f, FIELD(t, f32, 0xC40));
+        if (FIELD(t, f32, VER(0xC40, 0xC5C)) != 1.0f) {
+            flmatScaleFactor33((Mat44 *)(*(u8 **)((u8 *)t->model + 0x890) + 0x40), 1.0f, 1.0f, FIELD(t, f32, VER(0xC40, 0xC5C)));
         }
         break;
     case 2:
-        if (tick_related_actor_blended_motion_and_consume_root_delta_candidate_00580E50(t, D_006F4DC8[FIELD(t, u8, 0xBA1)][0]) > 0) {
+        if (tick_related_actor_blended_motion_and_consume_root_delta_candidate_00580E50(t, D_006F4DC8[FIELD(t, u8, VER(0xBA1, 0xBB9))][0]) > 0) {
             set_related_actor_action_and_initialize_transition_candidate(t, 1, 0);
         }
-        if (FIELD(t, f32, 0xC40) != 1.0f) {
-            flmatScaleFactor33((Mat44 *)(*(u8 **)((u8 *)t->model + 0x890) + 0x40), 1.0f, 1.0f, FIELD(t, f32, 0xC40));
+        if (FIELD(t, f32, VER(0xC40, 0xC5C)) != 1.0f) {
+            flmatScaleFactor33((Mat44 *)(*(u8 **)((u8 *)t->model + 0x890) + 0x40), 1.0f, 1.0f, FIELD(t, f32, VER(0xC40, 0xC5C)));
         }
         break;
     }
@@ -1215,12 +1215,12 @@ void func_0057B040(Thing *t) {
             FIELD(t, u8, 0x115) &= 0xFE;
             t->rot[1] = Thing_GetPlayerBackAngle(t, (s8)p->kind);
             select_actor_family_motion_descriptor_with_transition_specific_blend_candidate(t, 0xF, 0.0f);
-            attach_contact_descriptor_from_three_banks_to_owner_packet(t, 0x4D, 1);
+            attach_contact_descriptor_from_three_banks_to_owner_packet(t, VER(0x4D, 0x4E), 1);
             d = (*(f32 *)(*(u8 **)((u8 *)p->model + 0x844) + 0x34) - t->pos[1]) / 200.0f;
-            /* match: the first store at 0xC40 as an integer address keeps the second from sharing its base */
-            *(f32 *)((s32)t + 0xC40) = d;
+            /* match: the first store at 0xC40 (0xC5C in File 2) as an integer address keeps the second from sharing its base */
+            *(f32 *)((s32)t + VER(0xC40, 0xC5C)) = d;
             if (d > 2.5f) {
-                FIELD(t, f32, 0xC40) = 2.5f;
+                FIELD(t, f32, VER(0xC40, 0xC5C)) = 2.5f;
             }
             break;
         case 1:

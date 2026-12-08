@@ -134,6 +134,11 @@ s8 Nav_NearestNode(const f32 *pos) {
     return Bone_InitTree(pos, -1, 0, 0);
 }
 
+/* The node nearest pos among those of one group. */
+s8 flGetHierarchySI(const f32 *pos, s8 group) {
+    return Bone_InitTree(pos, group, 0, 0);
+}
+
 /* The node nearest pos (in group, unless negative; the name Bone_InitTree is wrong, see bones.c). flags 2: one that can be seen from pos;
    flags 1: rather the nearest within 45 degrees of ang, if there is one. */
 s8 Bone_InitTree(const f32 *pos, s8 group, s16 ang, s32 flags) {

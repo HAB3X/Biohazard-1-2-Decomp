@@ -1101,7 +1101,7 @@ instantiate_scene_global_color_program_workers_candidate = 0x00546FE0; // type:f
 // src: COMMUNITY unverified community label (high)
 tick_scene_render_program_channels_atlas_offsets_attenuation_and_render_state_candidate = 0x005470B0; // type:func
 // src: COMMUNITY unverified community label (high)
-advance_rotating_particle_offset_velocity_acceleration_and_delayed_opacity_fade_candidate = 0x00548110; // type:func
+Effect_UpdateSpinParticle = 0x00548110; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 release_room_gated_effect_resources_and_pool_slot_candidate_00548270 = 0x00548270; // type:func
 // src: COMMUNITY unverified community label (high)
@@ -1697,7 +1697,7 @@ dispatch_scenario_task_by_session_owner_and_kind_candidate = 0x005707C0; // type
 // src: COMMUNITY unverified community label (probable)
 consume_position_trigger_task_after_fifty_entity_scan_candidate = 0x00570850; // type:func
 // src: COMMUNITY unverified community label (probable)
-track_room_halfword_changes_in_single_child_task_candidate = 0x00570C70; // type:func
+update_pose_watch_task = 0x00570C70; // type:func guess
 // src: COMMUNITY unverified community label (probable)
 update_halfword_watch_task = 0x00570FE0; // type:func guess
 // src: COMMUNITY unverified community label (probable)
@@ -1741,7 +1741,7 @@ compare_four_task_digit_bytes_against_code = 0x00572970; // type:func
 // src: COMMUNITY unverified community label (probable)
 edit_four_digit_task_values_and_cursor_from_input_candidate = 0x005729D0; // type:func
 // src: COMMUNITY unverified community label (probable)
-rewrite_four_digit_resource_codes_and_selection_style_candidate = 0x00572B70; // type:func
+rewrite_code_line = 0x00572B70; // type:func guess
 // src: COMMUNITY unverified community label (probable)
 close_selected_task_resource_and_clear_actor_session_state_candidate_00572BF0 = 0x00572BF0; // type:func
 // src: COMMUNITY unverified community label (probable)
@@ -2329,7 +2329,7 @@ collision_proxy_publish_kind_one_interaction_and_optional_room_transition_candid
 // src: COMMUNITY unverified community label (high)
 admit_collision_proxy_by_actor_class_policy_and_local_identity_candidate = 0x005924E0; // type:func
 // src: COMMUNITY unverified community label (high)
-collision_proxy_publish_kind_zero_interaction_and_optional_room_transition_candidate = 0x00592720; // type:func
+DoorZone_TouchPrompt = 0x00592720; // type:func guess
 // src: COMMUNITY unverified community label (high)
 collision_proxy_mark_kind_zero_scene_slot_and_actor_transition_flag_candidate = 0x005928E0; // type:func
 // src: COMMUNITY unverified community label (high)

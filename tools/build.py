@@ -43,7 +43,26 @@ AS_FLAGS = ["-EL", "-march=r5900", "-mabi=eabi", "-G0", "-no-pad-sections", "-Ii
 
 
 NATIVE_B52 = Path(os.environ.get("MWCC_NATIVE_B52", Path.home() / "Developer/outbreak-decomp/native-mwcc/b52/mwccps2"))
+NATIVE_WIBO_ONLY = ("src/shared/main/sdr.c",)   # compiles natively but picks different registers (checked 2026-12-08)
 
+
+def mwcc_command(cdir, cc, exe):
+    """The command that runs Metrowerks compiler `cc`: the native arm64 build of mwcps2-3.0b52 (about 6 times faster than
+    wibo; 1,823 of 1,831 compiles byte-identical in the full audit) unless MWCC_NATIVE=0 or it is missing, else wibo + exe."""
+    if os.environ.get("MWCC_NATIVE") != "0" and cc == "mwcps2-3.0b52-030722" and NATIVE_B52.exists():
+        return [str(NATIVE_B52)]
+    return [str(cdir / "wibo"), str(exe)]
+
+
+def run_mwcc(cdir, cc, exe, flags, defines, out, src, env):
+    """Compile one file; the few files the native compiler cannot do go to wibo (listed above, or it says "not implemented")."""
+    wibo = [str(cdir / "wibo"), str(exe)]
+    cmd = wibo if str(src).endswith(NATIVE_WIBO_ONLY) else mwcc_command(cdir, cc, exe)
+    args = ["-c", *flags.split(), "-nostdinc", "-Iinclude", *defines, "-o", str(out), str(src)]
+    r = subprocess.run([*cmd, *args], cwd=ROOT, env=env, capture_output=True, text=True)
+    if r.returncode and cmd != wibo and "not implemented" in r.stdout + r.stderr:
+        r = subprocess.run([*wibo, *args], cwd=ROOT, env=env, capture_output=True, text=True)
+    return r
 
 def mwcc_command(cdir, cc, exe):
     """The command that runs Metrowerks compiler `cc`: the native arm64 build of mwcps2-3.0b52 when MWCC_NATIVE=1 and
@@ -483,9 +502,7 @@ def compile_sources(label, o, b, library, texts):
         if not exe.exists():
             sys.exit(f"[{label}] compiler {cc} missing: python configure.py --compilers")
         env = dict(os.environ, MWCIncludes=".")
-        r = subprocess.run([*mwcc_command(cdir, cc, exe), "-c", *flags.split(), "-nostdinc", "-Iinclude",
-                            *defines, "-o", str(raw), str(rel)], cwd=ROOT, env=env, capture_output=True,
-                           text=True)
+        r = run_mwcc(cdir, cc, exe, flags, defines, raw, rel, env)
         if r.returncode:
             sys.stderr.write(r.stdout + r.stderr)
             sys.exit(f"[{label}] {rel} failed to compile")

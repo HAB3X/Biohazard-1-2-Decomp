@@ -177,13 +177,6 @@ s32 func_006F9940(u8 *a, u8 *b) {
     return !(b[0x54B] & 0x800);
 }
 
-void func_006F8730(u8 *a) {
-    a[0xFEC] = 0;
-    FIELD(a, s32, 0x1168)++;
-    a[0xFEE] = 0;
-    a[0xFEF] = 0;
-}
-
 void func_006F76E0(f32 *p, f32 x, f32 y, f32 z) {
     p[0] = x;
     p[1] = y;

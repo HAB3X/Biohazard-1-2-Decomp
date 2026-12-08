@@ -314,29 +314,6 @@ s32 test_related_actor_flag_admission_then_apply_request_8000_value_hundred(Thin
     return 0;
 }
 
-#ifdef NON_MATCHING   /* the style loop's registers (23 words differ) */
-extern u8 *D_0070E2A4[];
-extern u8 D_0023A820[2];
-
-void rewrite_code_line(u8 *job) {
-    u8 *base = D_0070E2A4[0];
-    s32 i;
-
-    for (i = 0; i < 4; i++) {
-        u8 *rec = base + i * 6;
-        u16 code;
-
-        if (FIELD(job, s16, 0x12) == i) {
-            rec[8] = 0x31;
-        } else {
-            rec[8] = 0x37;
-        }
-        code = ((D_0023A820[0] << 8) | D_0023A820[1]) + job[0x14 + i];
-        rec[0xA] = code >> 8;
-        rec[0xB] = code;
-    }
-}
-#endif
 
 s32 allow_narrow_action_interrupt_only_when_ce2_bit80_and_control_mask440(u8 *o) {
     if (o[2] == 0 && Char_CheckZonesAndIdle((DrawObjFull *)o) != 0) {
