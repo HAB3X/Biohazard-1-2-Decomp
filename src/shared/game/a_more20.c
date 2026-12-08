@@ -5,10 +5,13 @@
 #include "object.h"
 #include "effect.h"
 
-/* File 2 names these two callees by its own addresses. */
+/* File 2 names these callees by its own addresses. */
 #ifdef VERSION_F2
 #define select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390 select_variant_f_motion_or_tick_when_already_selected_candidate_005BCC30
 #define request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810 request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40
+#define request_actor_motion_without_blend_or_advance_when_already_current_candidate_005E3FB0 request_actor_motion_without_blend_or_advance_when_already_current_candidate_005F0D10
+#define transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0 transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005FC950
+#define switch_actor_60f710_motion_with_primary_scaled_blend_or_tick_candidate_005E3ED0 switch_actor_60f710_motion_with_primary_scaled_blend_or_tick_candidate_005F0C30
 #endif
 
 typedef struct {
@@ -43,6 +46,21 @@ typedef struct {
     f32 unk214;
 } FadeEffectView;
 
+typedef struct {
+    u8 pad0[VER(0xCCC, 0xCE4)];
+    u8 color[4];
+} ColorView;
+
+typedef struct {
+    u8 pad0[0x18];
+    s32 unk18;
+} RenderWorkView;
+
+typedef struct {
+    u8 pad0[0x1F8];
+    s32 unk1F8;
+} EffectView;
+
 /* The members of the 0x61C3E0 actor's states that object.h does not name yet. */
 typedef struct {
     u8 pad0[0x9A];
@@ -72,7 +90,7 @@ typedef struct {
     u8 unkBA5;
     u8 padBA6[VER(0xBD8, 0xBF4) - VER(0xBA6, 0xBBE)];
     s16 unkBD8;
-    u8 padBDA[VER(0xC2B, 0xC49) - VER(0xBDA, 0xBF6)];
+    u8 padBDA[VER(0xC2B, 0xC48) - VER(0xBDA, 0xBF6)];
     u8 unkC2B;
     u8 padC2C[2];
     s16 unkC2E;
@@ -84,6 +102,30 @@ typedef struct {
     u8 padC98[VER(0xD28, 0xD40) - VER(0xC98, 0xCB4)];
     f32 unkD28;
 } BaseView;
+
+/* The members of the hidden 0x61C3E0 actor's states that object.h does not name yet. */
+typedef struct {
+    u8 pad0[VER(0x54A, 0x546)];
+    u16 unk54A;
+    u8 pad54C[VER(0xBA3, 0xBBB) - VER(0x54C, 0x548)];
+    u8 unkBA3;
+    u8 padBA4[VER(0xBA5, 0xBBD) - VER(0xBA4, 0xBBC)];
+    u8 unkBA5;
+    u8 padBA6[VER(0xBB1, 0xBC9) - VER(0xBA6, 0xBBE)];
+    u8 unkBB1;
+    u8 padBB2[VER(0xC2B, 0xC48) - VER(0xBB2, 0xBCA)];
+    u8 unkC2B;
+} HiddenView;
+
+typedef struct {
+    u8 pad0[0x10];
+    s16 unk10;
+    u8 pad12[0x115 - 0x12];
+    u8 unk115;
+    u8 pad116[VER(0xB1E, 0xB36) - 0x116];
+    u8 unkB1E;
+    u8 unkB1F;
+} ContactView;
 
 /* match: the saved action bytes of an actor's chase state (see ChaseView) at 0xBE8 and 0xBE9. */
 typedef struct {
@@ -110,6 +152,17 @@ void func_00628FA0(DrawObjFull *o);
 void select_actor_base_state_with_scene_override_random_idle_and_previous_state_restore_phase(DrawObjFull *o);
 s32 admit_room_owned_actor_record_flag_then_select_related_target_by_score(DrawObjFull *o);
 void func_006050D0(DrawObjFull *o);
+s32 probe_actor_60f710_yaw_offset_segment_and_copy_normal_point_candidate(DrawObjFull *o, f32 *a, f32 *b, s32 yaw, f32 reach);
+void switch_actor_60f710_motion_with_primary_scaled_blend_or_tick_candidate_005E3ED0(DrawObjFull *o, s32 motion);
+void choose_actor_60f710_next_target_action_or_secondary_three_candidate(DrawObjFull *o);
+void pick_random_step(DrawObjFull *o);
+u16 func_001ADEF0(s32 n);
+void dispatch_interaction_update_mode_zero_through_five_adapter_candidate(u8 a, s32 b, DrawObjFull *player);
+void request_actor_motion_without_blend_or_advance_when_already_current_candidate_005E3FB0(DrawObjFull *o, s32 a);
+void choose_actor_60f710_idle_or_roam_secondary_with_rng_candidate(DrawObjFull *o);
+s32 Thing_TakeCandidateTarget(DrawObjFull *o);
+void choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(DrawObjFull *o);
+void attach_contact_descriptor_from_three_banks_to_owner_packet(DrawObjFull *o, s32 a, s32 b);
 void configure_all_animation_tracks_from_category_motion_descriptor_candidate(DrawObjFull *o, s16 motion, f32 start, f32 blend);
 void switch_actor_motion_with_state_dependent_blend_or_tick_existing_candidate(DrawObjFull *o, s32 motion, f32 start);
 void save_previous_primary_secondary_and_reset_actor_state_then_seed_timers_candidate(DrawObjFull *o, s32 act, s32 step);
@@ -958,4 +1011,238 @@ void select_terminal_motion(DrawObjFull *o) {
         configure_all_animation_tracks_from_category_motion_descriptor_candidate(o, (s16)(s32)o->act[3], 0.0f, 0.0f);
     }
     activate_actor_animation_track_banks(o);
+}
+
+/* Fades the actor's colour out over a second, then goes dormant: the record flag is set and state 5 is entered. */
+void tick_fade_out_dormant(DrawObjFull *o) {
+    BaseView *v = (BaseView *)o;
+    ColorView *tint = (ColorView *)o;
+    s16 frames;
+    u8 level;
+
+    v->unk32 = 0xFF;
+    v->unkC94 |= 0x201;
+    v->unk54A |= 4;
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        frames = 60 / D_0023BF7C;
+        o->unkC = frames;
+        o->unkE = frames;
+        o->unk544 = 0;
+        break;
+    case 1:
+        if (--o->unkE <= 0) {
+            save_previous_primary_secondary_and_reset_actor_state_then_seed_timers_candidate(o, 5, 5);
+            v->unkC2B = 6;
+            D_0071A000[o->unkB98][0x5A] = 6;
+            conditionally_encode_actor_action_and_flush_changed_record_candidate(o, 0x32);
+        } else {
+            level = o->unkE * 255 / o->unkC;
+            tint->color[3] = tint->color[0] = tint->color[1] = tint->color[2] = level;
+        }
+        break;
+    }
+    tick_actor_animation_tracks_candidate(o, 0.0f);
+}
+
+/* Fades the colour out over a second, then enters state 5 and sets the record flag to 2. */
+void tick_fade_out_hidden(DrawObjFull *o) {
+    BaseView *v = (BaseView *)o;
+    ColorView *tint = (ColorView *)o;
+    s16 frames;
+    u8 level;
+
+    v->unk32 = 0xFF;
+    v->unkC94 |= 0x201;
+    v->unk54A |= 4;
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        o->unk544 = 0;
+        frames = 60 / D_0023BF7C;
+        o->unkC = frames;
+        o->unkE = frames;
+        break;
+    case 1:
+        if (--o->unkE <= 0) {
+            transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(o, 5, 1);
+            v->unkC2B = 2;
+            D_0071A000[o->unkB98][0x5A] = 2;
+            conditionally_encode_actor_action_and_flush_changed_record_candidate(o, 0x32);
+        } else {
+            level = o->unkE * 255 / o->unkC;
+            tint->color[3] = tint->color[0] = tint->color[1] = tint->color[2] = level;
+        }
+        break;
+    }
+    tick_actor_animation_tracks_candidate(o, 0.0f);
+}
+
+/* Stays hidden until the record's signal byte is set, plays motion 6 for a time taken from a byte, then shows its final state. */
+void tick_hidden_signal(DrawObjFull *o) {
+    HiddenView *v = (HiddenView *)o;
+
+    v->unk54A |= 5;
+    v->unkBA5 = 1;
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        o->visible = 0;
+        v->unkBA3 = 0;
+        break;
+    case 1:
+        if (D_0071A000[o->unkB98][0x5E] != 0) {
+            o->act[2]++;
+            o->visible = 1;
+            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(o, 6, 0.0f);
+            activate_actor_animation_track_banks(o);
+            o->unkE = v->unkBB1 * 60 / D_0023BF7C;
+        }
+        break;
+    case 2:
+        if (--o->unkE < 0) {
+            o->act[2]++;
+            v->unkC2B = 6;
+            D_0071A000[o->unkB98][0x5A] = 6;
+            conditionally_encode_actor_action_and_flush_changed_record_candidate(o, 0x32);
+        }
+        tick_actor_animation_tracks_candidate(o, 1.0f);
+        break;
+    case 3:
+        o->visible = 0;
+        break;
+    }
+}
+
+/* With a target: plays motion 0x16, attaches contact 0x12, takes the target once the tracks finish, then plays motion 0x17. */
+void tick_contact_sequence(DrawObjFull *o) {
+    ContactView *v = (ContactView *)o;
+
+    if (o->unk24 != 0) {
+        switch (o->act[2]) {
+        case 0:
+            o->act[2]++;
+            switch_actor_motion_with_state_dependent_blend_or_tick_existing_candidate(o, 0x16, 0.0f);
+            v->unk115 &= 0xFE;
+            attach_contact_descriptor_from_three_banks_to_owner_packet(o, 0x12, 1);
+            break;
+        case 1:
+            if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
+                o->act[2]++;
+                v->unk115 |= 1;
+            } else if (v->unkB1E == 1) {
+                if (Thing_TakeCandidateTarget(o)) {
+                    save_previous_primary_secondary_and_reset_actor_state_then_seed_timers_candidate(o, 2, 2);
+                }
+            }
+            break;
+        case 2:
+            o->act[2]++;
+            switch_actor_motion_with_state_dependent_blend_or_tick_existing_candidate(o, 0x17, 0.0f);
+            break;
+        case 3:
+            if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
+                choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(o);
+            }
+            break;
+        }
+    }
+}
+
+/* Goes through a door: sets its heading and position from the door's data, runs the interaction update, and waits 30 frames. */
+void tick_door_pose(DrawObjFull *o) {
+    BaseView *v = (BaseView *)o;
+
+    v->unk54A = 0xF;
+    v->unk32 = 0xFF;
+    v->unkC94 |= 0x201;
+    v->unkBA5 = 0;
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        o->visible = 1;
+        dispatch_interaction_update_mode_zero_through_five_adapter_candidate(2, (u8)(D_0071A000[o->unkB98][0x54] - 0x10), o);
+        o->unk92 = o->unkAC8;
+        *(Vec3 *)o->unk38 = *(Vec3 *)o->unkABC;
+        o->unkE = 0x1E;
+        request_actor_motion_without_blend_or_advance_when_already_current_candidate_005E3FB0(o, 1);
+        activate_actor_animation_track_banks(o);
+        break;
+    case 1:
+        tick_actor_animation_tracks_candidate(o, 1.0f);
+        if (--o->unkE <= 0) {
+            choose_actor_60f710_idle_or_roam_secondary_with_rng_candidate(o);
+        }
+        break;
+    }
+}
+
+/* Roams: turns back and forth around a random bias, looks for a target, and picks a random step when the timer ends. */
+void tick_roam(DrawObjFull *o) {
+    ChaseView *v = (ChaseView *)o;
+
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        switch_actor_60bd20_motion_with_zero_offset_and_state_blend_candidate(o, 3);
+        activate_actor_animation_track_banks(o);
+        if (v->unkBE9 != 3) {
+            v->unk9A = 0;
+            v->unk10 = 60 / D_0023BF7C;
+            v->unkC37 = func_001ADEF0(1) & 1;
+        }
+        o->act[3] = (func_001ADEF0(1) & 0x1F) - 0xF;
+        break;
+    case 1:
+        if (--o->unkE < 0) {
+            pick_random_step(o);
+        } else {
+            update_actor_60bd20_oscillating_yaw_bias_and_clamped_turn_candidate(o, o->act[3], 0x2AAB);
+            if (Thing_PickTarget(o, 0xFA)) {
+                choose_actor_60bd20_target_approach_or_contact_state_candidate(o);
+            }
+        }
+        tick_actor_animation_tracks_candidate(o, D_00239DFC);
+        break;
+    }
+}
+
+/* Recoils from the surface in front or behind it, chosen by a flag, then picks the next target action or idles. */
+void tick_recoil(DrawObjFull *o) {
+    ContactView *v = (ContactView *)o;
+    f32 hit[3];
+    f32 normal[3];
+    s32 motion;
+
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        if (v->unkB1F != 0) {
+            motion = 0xB;
+            if (probe_actor_60f710_yaw_offset_segment_and_copy_normal_point_candidate(o, hit, normal, 0, 150.0f)) {
+                v->unk10 = 1;
+            } else {
+                v->unk10 = 0;
+            }
+        } else {
+            motion = 0xA;
+            if (probe_actor_60f710_yaw_offset_segment_and_copy_normal_point_candidate(o, hit, normal, -0x8000, 150.0f)) {
+                v->unk10 = 2;
+            } else {
+                v->unk10 = 0;
+            }
+        }
+        switch_actor_60f710_motion_with_primary_scaled_blend_or_tick_candidate_005E3ED0(o, motion);
+        break;
+    case 1:
+        if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
+            if (Thing_PickTarget(o, 0xFA)) {
+                choose_actor_60f710_next_target_action_or_secondary_three_candidate(o);
+            } else {
+                choose_actor_60f710_idle_or_roam_secondary_with_rng_candidate(o);
+            }
+        }
+        break;
+    }
 }

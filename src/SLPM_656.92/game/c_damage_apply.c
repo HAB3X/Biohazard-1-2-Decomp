@@ -27,27 +27,27 @@ typedef struct {
 /* File 2's version: subtracts the stored damage from a character's health; on death it records the attacker and kills
    it when this machine owns the room, otherwise leaves it at 1. Returns 1 for death, 2 when the response score reaches
    the limit. match: the one-case switch gives the original's branch layout for the 0xFF fallback. */
-s32 apply_actor_damage_and_classify_authorized_death_or_accumulated_response_candidate(Thing *t, s32 p, s16 lim) {
-    DamageView *d = (DamageView *)t;
+s32 apply_actor_damage_and_classify_authorized_death_or_accumulated_response_candidate(Thing *t, s32 player, s16 lim) {
+    DamageView *info = (DamageView *)t;
     s16 hp = t->hp;
     s32 r = 0;
-    u8 v;
+    u8 killer;
 
     if (hp != 0x7FFF && hp > 0) {
-        t->hp = hp - d->damage;
+        t->hp = hp - info->damage;
         if (hp > 0 && t->hp <= 0) {
             if (test_actor_room_owner_authority_when_session_submode_requires_it_candidate(t) != 0) {
                 FIELD(t, u32, 0xCB0) |= 0x4000;
-                func_00615CB0(D_0071A030 + FIELD(t, u8, 0xBB0) * 0x60, 1, d->attackerKind, d->attackerSlot, d->attackerKind2, d->attackerSlot2);
-                v = d->attackerKind2;
-                switch (v) {
+                func_00615CB0(D_0071A030 + FIELD(t, u8, 0xBB0) * 0x60, 1, info->attackerKind, info->attackerSlot, info->attackerKind2, info->attackerSlot2);
+                killer = info->attackerKind2;
+                switch (killer) {
                 case 0xFF:
-                    v = d->attackerKind;
+                    killer = info->attackerKind;
                 }
-                if (v == 0) {
+                if (killer == 0) {
                     conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 4);
                 }
-                Player_CountHit(p);
+                Player_CountHit(player);
                 r = 1;
                 t->hp = -1;
             } else {

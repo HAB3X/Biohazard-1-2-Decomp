@@ -19,6 +19,20 @@ typedef struct {
 s8 Thing_Notices(DrawObjFull *o, DrawObjFull *other, u32 range, s32 a, f32 far);
 void initialize_variant_e_transition_counters_candidate(DrawObjFull *o);
 u16 func_001ADEF0(s32 n);
+typedef struct {
+    u8 pad0[VER(0xD2E, 0xD46)];
+    s16 unkD2E;
+} IdleCountView;
+
+void switch_secondary_actor_motion_with_blend_policy_or_tick_existing_motion_candidate(DrawObjFull *o, s32 motion, f32 start);
+void choose_secondary_actor_attack_approach_or_wait_policy_from_current_target_candidate(DrawObjFull *o);
+typedef struct {
+    u8 pad0[VER(0xB1F, 0xB37)];
+    u8 unkB1F;
+} FamilyView;
+
+void select_actor_family_motion_descriptor_with_transition_specific_blend_candidate(DrawObjFull *o, s32 motion, f32 start);
+void choose_actor_family_next_state_from_contact_policy_and_target_geometry_candidate(DrawObjFull *o);
 s32 func_005E43C0(DrawObjFull *o);
 void func_005E3AF0(DrawObjFull *o, s32 a);
 void switch_actor_60f710_motion_with_primary_scaled_blend_or_tick_candidate_005E3ED0(DrawObjFull *o, s32 motion);
@@ -174,5 +188,61 @@ void choose_variant_e_action(DrawObjFull *o) {
         }
         initialize_variant_e_transition_counters_candidate(o);
         v->unkC36 = 1;
+    }
+}
+
+/* Counts its calls, waits in idle, and reselects the attack, approach or wait policy when the timer ends. */
+void tick_idle_wait(DrawObjFull *o) {
+    ((IdleCountView *)o)->unkD2E++;
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        switch_secondary_actor_motion_with_blend_policy_or_tick_existing_motion_candidate(o, 0, 0.0f);
+        activate_actor_animation_track_banks(o);
+        break;
+    case 1:
+        if (--o->unkE < 0) {
+            choose_secondary_actor_attack_approach_or_wait_policy_from_current_target_candidate(o);
+        }
+        tick_actor_animation_tracks_candidate(o, 1.0f);
+        break;
+    case 0xA:
+        o->act[2]++;
+        switch_secondary_actor_motion_with_blend_policy_or_tick_existing_motion_candidate(o, 0xB, 0.0f);
+        break;
+    case 0xB:
+        if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
+            o->act[2] = 0;
+        }
+        break;
+    }
+}
+
+/* Plays one of four response motions chosen by two flags, then picks the next state when the tracks finish. */
+void tick_four_way_response(DrawObjFull *o) {
+    FamilyView *v = (FamilyView *)o;
+
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        if (o->unk188 != 0) {
+            if (v->unkB1F == 0) {
+                select_actor_family_motion_descriptor_with_transition_specific_blend_candidate(o, 0x23, 0.0f);
+            } else {
+                select_actor_family_motion_descriptor_with_transition_specific_blend_candidate(o, 0x24, 0.0f);
+            }
+        } else {
+            if (v->unkB1F == 0) {
+                select_actor_family_motion_descriptor_with_transition_specific_blend_candidate(o, 0x21, 0.0f);
+            } else {
+                select_actor_family_motion_descriptor_with_transition_specific_blend_candidate(o, 0x22, 0.0f);
+            }
+        }
+        break;
+    case 1:
+        if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
+            choose_actor_family_next_state_from_contact_policy_and_target_geometry_candidate(o);
+        }
+        break;
     }
 }

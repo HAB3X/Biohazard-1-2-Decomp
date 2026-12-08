@@ -3036,11 +3036,11 @@ start_frontend_archive_movie_only_if_inactive = 0x00599E40; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 restart_frontend_archive_movie_and_reset_counter = 0x00599E80; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
-collect_distinct_candidate_keys_then_route_composition_commit = 0x0059AFF0; // type:func
+kh_learn = 0x0059AFF0; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 test_character_pair_class_against_owned_compressed_bitset = 0x0059B8A0; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
-search_dictionary_prefix_with_shortening_retry_and_three_statuses = 0x0059BF20; // type:func
+main_snssyn = 0x0059BF20; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 max_rtime = 0x0059CE80; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
@@ -3346,3 +3346,4 @@ SoftKeyboard_move = 0x00553820; // type:func
 kbd_plt1_move = 0x00555560; // type:func
 dic_fd = 0x0023B798;
 dic_rw = 0x0023B79C;
+disp_keybase2 = 0x00554D10; // type:func

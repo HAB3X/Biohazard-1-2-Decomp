@@ -118,7 +118,7 @@ admit_target_actor_resource_use_set_turn_delta_and_apply_effect_candidate  # try
 advance_three_phase_control_gate_and_session_notification_candidate  # try.py: 1 of 81 instructions differ
 align_state64_play_two_descriptors_turn_and_enter34_candidate  # try.py: 6 of 118 instructions differ
 allocate_actor_owned_surface_effect_from_mode_table_candidate  # try.py: 44 of 46 instructions differ (48 here)
-allocate_eight_moving_work_variants_only_in_scenario1_room17  # link: first defined here
+allocate_eight_moving_work_variants_only_in_scenario1_room17  # link: multiple definition of `allocate_eight_moving_work_variants_only_in_scenario1_room17'; build/SLPM_65
 apply_actor_damage_and_classify_authorized_death_or_accumulated_response_candidate  # try.py: 81 of 93 instructions differ (64 here)
 apply_model_style_override_and_advance_interaction_records_candidate  # try.py: 81 of 83 instructions differ (70 here)
 apply_owned_resource_effect_by_exact_template_mask_candidate  # try.py: 79 of 102 instructions differ (106 here)
@@ -164,14 +164,12 @@ delay_action3d_motion_then_clear_control_bit_complete_event_and_restore_idle  # 
 destroy_first_matching_inventory_content_with_class6_secondary_scan_candidate  # try.py: 65 of 24 instructions differ (68 here)
 dispatch_actor_pose_request_task_with_abort_predicate_candidate  # link: uses a discarded function
 dispatch_actor_secondary_action_immediately_candidate  # try.py: 26 of 34 instructions differ (8 here)
-dispatch_actor_secondary_table712550_and_run_internal_motion12_descriptor17_callback  # try.py: 53 of 66 instructions differ (17 here)
+dispatch_actor_secondary_table712550_and_run_internal_motion12_descriptor17_callback  # try.py: 4 of 17 instructions differ
 dispatch_actor_snapshot_pose_policy_predicate_by_class_candidate  # link: undefined reference to `D_006DC7E0'
 dispatch_actor_snapshot_terminal_auxiliary_event_by_class_candidate  # link: undefined reference to `D_006DCE20'
 dispatch_ce_nine_motion_indexed_surface_and_resource_frame_events_candidate  # try.py: 153 of 189 instructions differ (176 here)
 dispatch_ce_three_motion_indexed_surface_audio_and_effect_frame_events_candidate  # try.py: 378 of 420 instructions differ (290 here)
 dispatch_guest_callback_category_by_session_mode_and_flag100_candidate  # bytes: links, but differs
-dispatch_related_actor_attack_and_apply_pitch_blended_joint_scale_candidate  # try.py: 87 of 95 instructions differ (8 here)
-dispatch_related_actor_idle_turn_and_timed_wait_with_embedded_idle_policy_candidate  # try.py: 50 of 58 instructions differ (8 here)
 dispatch_scenario_phase  # try.py: 36 of 80 instructions differ (74 here)
 dispatch_scene_record_operation_by_seven_numeric_scenarios  # try.py: 45 of 40 instructions differ (53 here)
 dispatch_twenty_three_active_entity_category_callbacks_candidate  # try.py: 154 of 18 instructions differ (158 here)
@@ -190,15 +188,15 @@ execute_admitted_aux_actor_cross_room_action_then_reset_flags_and_state_candidat
 face_target_or_enter_state_two_five_when_close_and_admitted  # try.py: 7 of 44 instructions differ
 finalize_room_loading_and_recreate_actor_resource_instances_candidate  # try.py: 92 of 93 instructions differ (76 here)
 force_recovery_flags_play_motion_25_and_enter_state_four_eight  # try.py: 5 of 53 instructions differ
-func_00547A50  # try.py: 12 of 20 instructions differ (8 here)
 func_00547F30  # try.py: 112 of 120 instructions differ (8 here)
-func_005488B0  # try.py: 39 of 47 instructions differ (8 here)
+func_005488D0  # link: uses a discarded function
 func_0055EE70  # link: multiple definition of `func_0055EE70'; build/SLPM_656.92/game/c/src_shared_game_a_more7.c.o:(.text.
 func_0055F560  # try.py: 91 of 99 instructions differ (8 here)
 func_005719B0  # try.py: 64 of 23 instructions differ (64 here)
 func_00575030  # try.py: 34 of 42 instructions differ (31 here)
-func_0057B020  # try.py: 64 of 72 instructions differ (8 here)
+func_0057B040  # try.py: 3 of 64 instructions differ
 func_0057D780  # try.py: 2 of 103 instructions differ
+func_0057F680  # try.py: 4 of 87 instructions differ
 func_005902F0  # try.py: 31 of 42 instructions differ
 func_00590B60  # try.py: 16 of 31 instructions differ (33 here)
 func_00590BF0  # try.py: 1 of 49 instructions differ
@@ -218,6 +216,7 @@ func_005F3C90  # try.py: 147 of 258 instructions differ (247 here)
 func_005FABC0  # try.py: 5 of 84 instructions differ
 func_006200C0  # bytes: links, but differs
 func_00620610  # bytes: links, but differs
+func_00625F90  # try.py: 1 of 46 instructions differ
 func_006290E0  # link: uses a discarded function
 func_0063FC40  # try.py: 6 of 161 instructions differ
 func_00651040  # try.py: 4 of 39 instructions differ
@@ -243,7 +242,7 @@ func_006B6330  # link: uses a discarded function
 func_006B9390  # try.py: 13 of 42 instructions differ (36 here)
 func_006BB450  # try.py: 1 of 35 instructions differ
 func_006BB970  # link: multiple definition of `func_006BB970'; build/SLPM_656.92/game/c/src_shared_game_b_glued_dispatchers
-func_006BBB60  # link: multiple definition of `func_006BBB60'; build/SLPM_656.92/game/c/src_shared_game_thingmot.c.o:(.text
+func_006BBB60  # link: first defined here
 func_006BBF30  # link: uses a discarded function
 func_006C4300  # try.py: 56 of 66 instructions differ (65 here)
 func_006C4410  # try.py: 5 of 48 instructions differ (47 here)
@@ -319,7 +318,6 @@ read_selected_active_spk_metadata_priority_or_default_99_candidate  # link: uses
 refresh_heading_selected_route_goal_on_initialize_or_arrival_candidate  # try.py: 53 of 82 instructions differ (78 here)
 refresh_script_target_from_625230_with_eight_tick_change_cooldown_candidate  # try.py: 5 of 82 instructions differ
 refresh_variant_f_contact_and_priority_target_returning_boolean_candidate  # link: undefined reference to `select_nearest_same_room_flagged_actor_priority_target_candidate'
-related_actor_variant_motion_dispatch_with_class_flag_candidate  # try.py: 35 of 53 instructions differ (18 here)
 release_character_resource_record_tail_adapter_candidate  # try.py: 1 of 6 instructions differ
 request_or_release_timed_claim_slot_using_local_session_owner  # try.py: 19 of 106 instructions differ (102 here)
 reset_actor_contact_result_and_enqueue_collision_shape_with_cooldown_candidate  # try.py: 29 of 34 instructions differ (33 here)

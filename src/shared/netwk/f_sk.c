@@ -671,35 +671,6 @@ void func_005544F0(void);
 void func_00554360(s32);
 void func_005A5C10(s32);
 
-#ifdef NON_MATCHING   /* 8 words off (register numbers: w and the sign-extended y swap t1/t2); y is an s16, a * 4 goes through its own local */
-extern u8 D_005E10D1[];
-
-/* Draws the box of the key the palette's cursor is on, unless the cursor is there already. */
-void func_00554D10(s16 y, s32 color, f32 x) {
-    SkQuad q;
-    u8 *w;
-    u8 a = palette_set_tbl[SKB(0x1F) * 2];
-    u8 b = D_005E10D1[SKB(0x1F) * 2];
-    SkKey *k;
-    s8 idx;
-    s32 ai;
-
-    if (SKS8(0x30) == 1 && SKB(0x26) == 0 && a == SKB(0x24) && b == SKB(0x25)) {
-        return;
-    }
-    w = lpSKey;
-    ai = a * 4;
-    idx = *(s8 *)(*(u8 **)(*(u8 **)w + 8) + (ai + b));
-    k = (SkKey *)(*(u8 **)(*(u8 **)w + 4) + idx * 8);
-    q.color = color;
-    q.x0 = (s32)(x + k->width * *(f32 *)(w + 0x14));
-    q.x1 = (s32)(x + *(f32 *)(w + 0x14) * (k->width + D_005DF490[k->kind][0]));
-    q.y0 = y + k->y;
-    q.y1 = y + k->y + D_005DF494[k->kind][0];
-    emit_scaled_browser_solid_rectangle_packet_with_caller_depth(&q, -0x1C);
-}
-#endif
-
 #ifdef NON_MATCHING   /* 22 words off: the original loads the keyboard pointer into v1 first, a2/a3 and the loop's temporaries shift */
 /* Moves the soft keyboard's cursor for the pad bits in k (up 0x10001, down 0x20002, left 0x40004, right 0x80008):
    on the key grid, or through the candidate and clause cursors of the conversion; sw & 0x800 picks the clause ones. */

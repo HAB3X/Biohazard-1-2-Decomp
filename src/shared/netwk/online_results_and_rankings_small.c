@@ -8510,3 +8510,70 @@ void prepare_ctx_state_machine(u8 *w, s32 other) {
         break;
     }
 }
+
+#ifdef NON_MATCHING   /* about 10 words off: the original leaves the delay slots after the kind tests empty and rotates the outer word loop twice */
+/* Blanks out each listed word found in text with full-width marks, when the word stands at a boundary (text start, end, or next to a listed two-byte pair). */
+extern s8 D_00218290[];
+extern char *D_00218300[];
+char *strstr(const char *, const char *);
+
+void mask_dictionary_terms_with_boundary_sensitive_legacy_pairs(char *text) {
+    char *word;
+    char *hit;
+    char *end;
+    s32 w;
+    s32 len;
+    s32 i;
+    s32 j;
+    s32 kind;
+    s32 textLen;
+
+    w = 0;
+    word = D_00218300[0];
+    while (*word != 0) {
+        while ((hit = strstr(text, word)) != 0) {
+            kind = 0;
+            if (hit == text) {
+                kind = 2;
+            } else {
+                for (i = 0; D_00218290[i] != 0; i += 2) {
+                    if (hit[-2] == D_00218290[i] && hit[-1] == D_00218290[i + 1]) {
+                        kind = 1;
+                        break;
+                    }
+                }
+            }
+            if (kind != 0) {
+            len = strlen(word);
+            textLen = strlen(text);
+            if (kind != 2) {
+                end = hit + len;
+                kind = 0;
+                if (end == text + textLen) {
+                    kind = 1;
+                } else {
+                    for (j = 0; D_00218290[j] != 0; j += 2) {
+                        if (D_00218290[j] == end[0] && D_00218290[j + 1] == end[1]) {
+                            kind = 1;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (kind == 0) {
+                break;
+            }
+            if (kind != 0) {
+            for (i = 0; i < len / 2; i++) {
+                hit[0] = 0x81;
+                hit[1] = 0x96;
+                hit += 2;
+            }
+            } else { break; }
+            } else { break; }
+        }
+        w++;
+        word = D_00218300[w];
+    }
+}
+#endif

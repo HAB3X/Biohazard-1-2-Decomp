@@ -4,7 +4,6 @@
    Everything else of MH1's file is
    a declaration here. */
 
-#define kh_learn collect_distinct_candidate_keys_then_route_composition_commit
 #define cur_pos D_0023C124
 #define sel_job D_0023C118
 #define func_mode D_0023C1B0

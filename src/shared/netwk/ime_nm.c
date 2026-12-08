@@ -164,7 +164,6 @@ void free_mem();
 KH *kh_followed();
 KH *kh_skip();
 int meantosjis();
-int dic_learn();
 int dic_newlearn();
 struct WD *raw_newwd();
 int dic_tmptouroku();
@@ -183,14 +182,14 @@ int to_hankaku();
 int can_daku();
 int can_handaku();
 int to_ucode();
-int setmean();
+int setmean(u16 *, u16, int);
 int dic_getgaku();
 void init_univmem();
 void init_hchar();
 void init_edit0();
 int g2jodo();
 int getbit(s16);
-int is_shift();
+int is_shift(u16 c);
 void *memcpy();
 int close_dic();
 void init_page();
@@ -339,8 +338,8 @@ void kouho_set_num();
 int jiritu_makedisp();
 int next_gun();
 int back_gun();
-int is_jis();
-int shiftlen();
+int is_jis(u16 c);
+int shiftlen(u16 x);
 int sstrtom();
 void *alloc_mem();
 int bs_point();
@@ -567,7 +566,7 @@ void getallwd(u8 *ent, int a, int b, int *cnt, int *pos, int buf, int tag);
 
 u8 *ins_wds(u8 *p, u8 *rt, int len, int total);
 
-int dic_learn(u64 id, int code, u64 *list, int n);
+int dic_learn(u64 id, u16 code, u64 *list, int n);
 
 void clear_rtime(u8 *ent);
 
@@ -826,11 +825,11 @@ int back_gun(int disp, int wrap);
 
 int is_kanji(int c);
 
-int is_shift(int c);
+
 
 void change_kind(u16 *p, int n, int kind);
 
-int shiftlen(int x);
+
 
 int sstrtom(u16 *out, u8 *s, int kind);
 
@@ -1233,9 +1232,8 @@ int dic_touroku(WD *w)
     return 3;
 }
 
-#ifdef NON_MATCHING   /* 3 instructions: the original loads 0x2574, 0x2575 and 0x2576 into c with daddiu, here addiu */
 /* Packs the character c and its kind (the high four bits) into one or two 16-bit words at out; returns how many. */
-int setmean(u16 *out, int c, int kind) {
+int setmean(u16 *out, u16 c, int kind) {
     u16 k;
 
     k = (kind & 0xFFFF) << 12;
@@ -1245,29 +1243,25 @@ int setmean(u16 *out, int c, int kind) {
         } else {
             k |= 0x700;
         }
-        goto two;
-    }
-    if (is_jis(c) != 0) {
+    } else if (is_jis(c) != 0) {
         k |= 0x500;
-        if ((c & 0xFFFF) == 0x2474) {
+        if (c == 0x2474) {
             c = 0x2574;
         }
-        if ((c & 0xFFFF) == 0x2475) {
+        if (c == 0x2475) {
             c = 0x2575;
         }
-        if ((c & 0xFFFF) == 0x2476) {
+        if (c == 0x2476) {
             c = 0x2576;
         }
     } else {
         out[0] = k | (c & 0xFF);
         return 1;
     }
-two:
-    out[0] = k | ((c & 0xFFFF) >> 8);
+    out[0] = k | (c >> 8);
     out[1] = (k + 0x100) | (c & 0xFF);
     return 2;
 }
-#endif
 
 #ifdef NON_MATCHING   /* about 20 words off: the original sign-extends off >> 12 before the comparison and keeps off in s4, the record pointer in s5 */
 /* Moves a record out of the temporary page that is being replaced into the new page's free space. */
@@ -1346,18 +1340,19 @@ int convert_row_cell_coordinates_to_external_two_byte_code(int c)
 }
 #endif
 
-#ifdef NON_MATCHING   /* 18 words off: register numbers (pw and first swap t0/t1) */
+/* Teaches the dictionary the clause just converted: the candidate words of list (or the one of kh) go to the learning record. */
 // src: MH1 main/ime/ime_nm.c kh_learn
-void collect_distinct_candidate_keys_then_route_composition_commit(int pos, int len, KH *kh, BS *list)
+void kh_learn(int pos, int len, KH *kh, BS *list)
 {
-    u64 *out;
+    u64 first;
     PW *pw;
     u64 last;
-    u64 first;
+    u64 *out;
     int n;
 
-    pw = 0;
-    if (kh->x0C != -1) {
+    if (kh->x0C == -1) {
+        pw = 0;
+    } else {
         pw = kh->pw;
         if (pw == 0) {
             return;
@@ -1388,7 +1383,6 @@ void collect_distinct_candidate_keys_then_route_composition_commit(int pos, int 
     }
     dic_learn(pw->id, kh->x0C, wdsbuf, out - wdsbuf);
 }
-#endif
 
 /* Looks a reading up in the words learned this session. */
 // src: MH1 main/ime/ime_nm.c tmp_snssyn
@@ -1615,9 +1609,10 @@ got:
 }
 #endif
 
-#ifdef NON_MATCHING   /* 5 words off: the original keeps page unextended; len is a K&R s16 parameter as in tmp_snssyn */
+/* Finds the longest stored reading that starts the key, retrying with shorter keys; 1 = found (hit in r), 0 = none, 2 = stop (page unusable or the whole key matched). */
+/* match: K&R definition with an s16 len (not extended at entry); the found block follows the retry block. */
 // src: MH1 main/ime/ime_nm.c main_snssyn
-int search_dictionary_prefix_with_shortening_retry_and_three_statuses(key, len, r)
+int main_snssyn(key, len, r)
 u8 *key;
 s16 len;
 SRCH *r;
@@ -1644,8 +1639,7 @@ SRCH *r;
     }
     maxp = 0;
     for (;;) {
-        base = load_page(page);
-        e = base;
+        e = base = load_page(page);
         plen = calc_pulen(page, key);
         best = 0;
         while (ELEN(e) != 0) {
@@ -1669,22 +1663,22 @@ SRCH *r;
             }
             e += ELEN(e);
         }
-        if (best > 0) {
-            r->page = page;
-            r->off = hit - base;
-            r->x04 = best;
-            r->x06 = maxp;
-            r->ent = hit;
-            return 1;
+        if (best <= 0) {
+            if (plen < 2) {
+                r->off = -1;
+                return 0;
+            }
+            len = plen - 1;
+            key[len] = 0;
+            page = srch_page(key);
+            more = 0;
+            continue;
         }
-        if (plen < 2) {
-            r->off = -1;
-            return 0;
-        }
-        len = plen - 1;
-        key[len] = 0;
-        page = srch_page(key);
-        more = 0;
+        r->page = page;
+        r->off = hit - base;
+        r->x04 = best;
+        r->x06 = maxp;
+        r->ent = hit;
+        return 1;
     }
 }
-#endif

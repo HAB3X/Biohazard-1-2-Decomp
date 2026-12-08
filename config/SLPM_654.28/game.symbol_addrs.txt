@@ -1936,7 +1936,7 @@ primary_two_state7_descriptor10_contact_until_animation_completion_candidate = 0
 // src: COMMUNITY unverified community label (probable)
 dispatch_primary_three_and_state0_paired_response_descriptor_candidate = 0x0057BFF0; // type:func
 // src: COMMUNITY unverified community label (probable)
-primary_three_state1_four_way_response_descriptor_candidate = 0x0057C0F0; // type:func
+tick_four_way_response = 0x0057C0F0; // type:func guess
 // src: COMMUNITY unverified community label (probable)
 primary_three_state2_route_finished_response_by_health_and_variants_candidate = 0x0057C1D0; // type:func
 // src: COMMUNITY unverified community label (probable)
@@ -2454,7 +2454,7 @@ rotate_idle_actor_by_signed_tick_step_until_timer_then_choose_behavior_candidate
 // src: COMMUNITY unverified community label (confirmed)
 follow_heading_route_goal_with_limited_turn_and_timed_behavior_refresh_candidate = 0x0059BB50; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-count_idle_wait_calls_then_reselect_target_motion_policy_candidate = 0x0059BCD0; // type:func
+tick_idle_wait = 0x0059BCD0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)
 approach_target_route_goal_with_distance_timeout_and_late_frame_turn_candidate = 0x0059BDD0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -3320,7 +3320,7 @@ tick_actor_6055e0_secondary_twelve_timed_turn_then_saved_variant_candidate = 0x0
 // src: COMMUNITY unverified community label (high)
 interpolate_received_actor_transform_over_twenty_ticks_and_restore_command_state_candidate = 0x005D5A20; // type:func
 // src: COMMUNITY unverified community label (high)
-tick_actor_primary_two_secondary_one_two_motion_contact_sequence_candidate = 0x005D6060; // type:func
+tick_contact_sequence = 0x005D6060; // type:func guess
 // src: COMMUNITY unverified community label (high)
 tick_actor_primary_two_secondary_two_linked_contact_damage_and_release_candidate = 0x005D61B0; // type:func
 // src: COMMUNITY unverified community label (high)
@@ -3343,7 +3343,7 @@ tick_actor_primary_four_secondary_three_motion29_then_terminal_select_candidate 
 // src: COMMUNITY unverified community label (high)
 tick_actor_primary_four_secondary_four_motion2a_then_terminal_select_candidate = 0x005D70D0; // type:func
 // src: COMMUNITY unverified community label (high)
-fade_actor_primary_four_secondary_five_colors_then_enter_dormant_state_candidate = 0x005D7160; // type:func
+tick_fade_out_dormant = 0x005D7160; // type:func guess
 // src: COMMUNITY unverified community label (high)
 dispatch_actor_primary_five_and_tick_merged_owned_activation_gate_candidate = 0x005D7290; // type:func
 // src: COMMUNITY unverified community label (high)
@@ -3413,7 +3413,7 @@ tick_actor_60bd20_secondary_one_motion0_idle_counter_candidate = 0x005DB110; // 
 // src: COMMUNITY unverified community label (high)
 tick_actor_60bd20_secondary_two_motion1_then_motion2_idle_cycle_candidate = 0x005DB1E0; // type:func
 // src: COMMUNITY unverified community label (high)
-tick_actor_60bd20_secondary_three_biased_oscillating_roam_candidate = 0x005DB2F0; // type:func
+tick_roam = 0x005DB2F0; // type:func guess
 // src: COMMUNITY unverified community label (high)
 tick_actor_60bd20_primary_two_secondary_one_latched_contact_and_release_candidate = 0x005DBDE0; // type:func
 // src: COMMUNITY unverified community label (high)
@@ -3503,7 +3503,7 @@ tick_actor_60f710_primary_two_secondary_five_turn_and_motion1f_candidate = 0x005
 // src: COMMUNITY unverified community label (high)
 dispatch_actor_60f710_primary_three_and_tick_merged_recoil_variant_candidate = 0x005E0770; // type:func
 // src: COMMUNITY unverified community label (high)
-tick_actor_60f710_primary_three_secondary_one_recoil_with_segment_classification_candidate = 0x005E08A0; // type:func
+tick_recoil = 0x005E08A0; // type:func guess
 // src: COMMUNITY unverified community label (high)
 tick_actor_60f710_primary_three_secondary_two_health_direction_recovery_candidate = 0x005E09C0; // type:func
 // src: COMMUNITY unverified community label (high)
@@ -3539,7 +3539,7 @@ tick_actor_60f710_primary_five_scene_bit_and_timer_activation_candidate = 0x005E
 // src: COMMUNITY unverified community label (high)
 dispatch_actor_60f710_primary_seven_and_tick_merged_interaction_proxy_candidate = 0x005E2320; // type:func
 // src: COMMUNITY unverified community label (high)
-tick_actor_60f710_primary_seven_bank_two_interaction_pose_candidate = 0x005E28B0; // type:func
+tick_door_pose = 0x005E28B0; // type:func guess
 // src: COMMUNITY unverified community label (high)
 tick_actor_60f710_primary_seven_endpoint_or_point_selected_interaction_candidate = 0x005E29E0; // type:func
 // src: COMMUNITY unverified community label (high)
@@ -3659,13 +3659,13 @@ tick_actor_61c3e0_primary_four_motion2f_terminal_route_candidate = 0x005EF1C0; /
 // src: COMMUNITY unverified community label (high)
 tick_actor_61c3e0_primary_four_motion30_timed_registry_ff_wait_candidate = 0x005EF2B0; // type:func
 // src: COMMUNITY unverified community label (high)
-tick_actor_61c3e0_primary_four_timed_color_fade_to_hidden_activation_candidate = 0x005EF410; // type:func
+tick_fade_out_hidden = 0x005EF410; // type:func guess
 // src: COMMUNITY unverified community label (high)
 dispatch_actor_61c3e0_primary_five_and_tick_merged_owner_activation_wait_candidate = 0x005EF540; // type:func
 // src: COMMUNITY unverified community label (high)
 tick_actor_61c3e0_primary_five_hidden_scene_relocation_candidate = 0x005EF700; // type:func
 // src: COMMUNITY unverified community label (high)
-tick_actor_61c3e0_primary_five_runtime_signal_then_bb1_delay_and_hide_candidate = 0x005EFB40; // type:func
+tick_hidden_signal = 0x005EFB40; // type:func guess
 // src: COMMUNITY unverified community label (high)
 retain_actor_61c3e0_primary_five_hidden_disabled_motion_state_candidate = 0x005EFCA0; // type:func
 // src: COMMUNITY unverified community label (high)

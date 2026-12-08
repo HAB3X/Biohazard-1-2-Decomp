@@ -58,59 +58,83 @@ s32 flPS2DmaAddQueue(u32 entry, DmaQueue *q) {
 
 /* Queue a packet, or chain it onto the previous one when that one can be extended: an END tag becomes a NEXT
    to the new packet, a REFE becomes a REF. mode 1: the packet can't be extended itself; mode 2: never chain. */
-#ifdef NON_MATCHING   /* block order differs */
+/* match: the original puts the plain queueing first and reaches it again by goto from the chain tests; the (u32 *) cast keeps the index operand order. */
 s32 DmaQueue_AddChain(s32 mode, u32 entry, u32 *tag, DmaQueue *q) {
     s32 b;
     u32 *list;
+    u32 *cnt;
     u32 t;
+    u32 lastTag;
+    u32 *last;
 
-    if (mode != 2 && q->lastTag != 0 && q->lastPtr != NULL) {
-        switch (q->lastTag >> 28) {
-        case 5:
-        case 4:
-        case 3:
-        case 0:
-            t = q->lastPtr[0];
-            if ((t & 0x70000000) != 0x70000000) {
-                break;
-            }
-            q->lastPtr[0] = (t & 0xFFFF) + 0x20000000;
-            q->lastPtr[1] = entry & 0x0FFFFFFF;
-            goto chained;
-        case 1:
-            t = q->lastPtr[0];
-            if ((t & 0x70000000) != 0) {
-                break;
-            }
-            q->lastPtr[0] = (t & 0xFFFF) + 0x30000000;
-        chained:
-            if (mode == 1) {
-                q->lastTag = 0;
-                q->lastPtr = NULL;
-            } else {
-                q->lastTag = entry;
-                q->lastPtr = tag;
-            }
-            return 0;
-        }
+    if (mode != 2) {
+        goto try_chain;
     }
+add:
     b = flPs2State.bufIndex;
-    if (q->size - 1 < q->count[b]) {
+    cnt = (u32 *)q->count + b;
+    if (*cnt <= q->size - 1) {
+        list = (u32 *)flPS2GetSystemBuffAdrs(q->handle[b]);
+        (*cnt)++;
+        list[q->wr[b]++] = entry;
+        if (q->wr[b] == q->size) {
+            q->wr[b] = 0;
+        }
+        q->lastTag = entry;
+        q->lastPtr = tag;
+        return 0;
+    }
+    goto full;
+try_chain:
+    lastTag = q->lastTag;
+    if (lastTag == 0) {
+        goto add;
+    }
+    last = q->lastPtr;
+    if (last == NULL) {
+        goto add;
+    }
+    switch ((lastTag & 0xF0000000) >> 28) {
+    case 5:
+    case 4:
+    case 3:
+    case 0:
+        t = last[0];
+        switch (t & 0x70000000) {
+        case 0x70000000:
+            last[0] = (t & 0xFFFF) + 0x20000000;
+            last[1] = entry & 0x0FFFFFFF;
+            goto chained;
+        default:
+            goto add;
+        }
+    case 1:
+        t = last[0];
+        switch (t & 0x70000000) {
+        case 0:
+            last[0] = (t & 0xFFFF) + 0x30000000;
+            goto chained;
+        default:
+            goto add;
+        }
+    case 2:
+        break;
+    }
+    goto add;
+chained:
+    if (mode == 1) {
         q->lastTag = 0;
         q->lastPtr = NULL;
-        return -1;
+    } else {
+        q->lastTag = entry;
+        q->lastPtr = tag;
     }
-    list = (u32 *)flPS2GetSystemBuffAdrs(q->handle[b]);
-    q->count[b]++;
-    list[q->wr[b]++] = entry;
-    if (q->wr[b] == q->size) {
-        q->wr[b] = 0;
-    }
-    q->lastTag = entry;
-    q->lastPtr = tag;
     return 0;
+full:
+    q->lastTag = 0;
+    q->lastPtr = NULL;
+    return -1;
 }
-#endif
 
 /* Sending the queue: on each DMA-end interrupt the next packet of the frame being drawn goes out, until the
    queue is empty. Type 2 entries read an image back from the GS: the GS "finish" interrupt starts that

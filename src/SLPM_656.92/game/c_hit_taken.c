@@ -76,20 +76,20 @@ typedef struct {
    otherwise it takes the damage and reacts with action 3 (action 5 for strong hits). File 2 adds the virus gauge change
    and the extra effect bits. match: the attacker tests are switches and the early returns are separate ifs. */
 void Char_TakePendingHit(DrawObjFull *o) {
-    HitView *h = (HitView *)o;
+    HitView *hit = (HitView *)o;
     s16 hp;
     s32 id;
 
     if (D_0048BF88[0] != 0 || D_0048C01D[0] != 0) {
-        h->hitPending = 0;
+        hit->hitPending = 0;
         return;
     }
-    if (h->hitPending == 0) {
+    if (hit->hitPending == 0) {
         return;
     }
-    h->hitPending = 0;
-    h->syncFlags |= 1;
-    if (o->type == 0 && h->floorKind == 2 && h->reaction == 9) {
+    hit->hitPending = 0;
+    hit->syncFlags |= 1;
+    if (o->type == 0 && hit->floorKind == 2 && hit->reaction == 9) {
         o->unkBA0 |= 0x210000;
         o->unk544 = 0;
         o->unkBA0 |= 0x40;
@@ -100,7 +100,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart(o);
-        h->syncFlags |= 1;
+        hit->syncFlags |= 1;
         serialize_actor_state_message_candidate(o, 5);
         return;
     }
@@ -110,63 +110,63 @@ void Char_TakePendingHit(DrawObjFull *o) {
     if (o->type == 1 && test_first_room_owner_by_session_mode_candidate(D_0048BF60.unk1D) == 0) {
         return;
     }
-    if (o->unkBD0 != 0 && h->attackerKind == 0) {
+    if (o->unkBD0 != 0 && hit->attackerKind == 0) {
         return;
     }
     if ((D_0048C026[0] & 2) && o->act[0] >= 3) {
-        switch (h->attackerKind) {
+        switch (hit->attackerKind) {
         case 0:
         case 1:
             return;
         }
-        switch (h->attackerKind2) {
+        switch (hit->attackerKind2) {
         case 0:
         case 1:
             return;
         }
     }
-    if (h->reaction >= 0x10 && h->reaction < 0x40) {
-        h->reaction = 0;
+    if (hit->reaction >= 0x10 && hit->reaction < 0x40) {
+        hit->reaction = 0;
     }
     if (o->unkBA0 & 0x20) {
-        if ((s16)h->bleedHealth - D_00249E28[h->hitStrength] <= 0) {
-            h->bleedHealth = 1;
+        if ((s16)hit->bleedHealth - D_00249E28[hit->hitStrength] <= 0) {
+            hit->bleedHealth = 1;
         } else {
-            h->bleedHealth -= D_00249E28[h->hitStrength];
+            hit->bleedHealth -= D_00249E28[hit->hitStrength];
         }
-        if (h->reaction >= 0x10) {
-            h->reaction = 1;
+        if (hit->reaction >= 0x10) {
+            hit->reaction = 1;
         }
         o->act[0] = 3;
-        o->act[1] = h->reaction;
+        o->act[1] = hit->reaction;
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart(o);
-        h->syncFlags |= 1;
+        hit->syncFlags |= 1;
         return;
     }
-    if (h->attackerKind == 0 && is_locally_controlled_actor_candidate(o) == 1 && (D_00476DD0[h->attackerSlot & 3].unkBA0 & 0x20)) {
-        func_0034B7D0(0x25, (u16)(((D_00476DD0[h->attackerSlot].unkB98 & 0xF) << 12) | (D_00476DD0[h->attackerSlot].unkBB4 & 0xFFF)), 0);
+    if (hit->attackerKind == 0 && is_locally_controlled_actor_candidate(o) == 1 && (D_00476DD0[hit->attackerSlot & 3].unkBA0 & 0x20)) {
+        func_0034B7D0(0x25, (u16)(((D_00476DD0[hit->attackerSlot].unkB98 & 0xF) << 12) | (D_00476DD0[hit->attackerSlot].unkBB4 & 0xFFF)), 0);
     }
-    if ((h->hitFlags & 2) && !(o->unkBA0 & 0x10000000)) {
+    if ((hit->hitFlags & 2) && !(o->unkBA0 & 0x10000000)) {
         set_actor_ba0_state_bit_and_initialize_mode_two_random_counters_candidate(o, 1);
     }
-    if ((h->hitFlags & 4) && !(o->unkBA0 & 0x10000000) && Char_FindItemSlot(o, 0x1A2) == 0) {
+    if ((hit->hitFlags & 4) && !(o->unkBA0 & 0x10000000) && Char_FindItemSlot(o, 0x1A2) == 0) {
         set_actor_ba0_state_bit_and_initialize_mode_two_random_counters_candidate(o, 2);
     }
-    if (h->effectBits & 1) {
+    if (hit->effectBits & 1) {
         func_006340E0(o, 3);
         func_0068FCB0(o, 1);
     }
-    if (h->effectBits & 2) {
+    if (hit->effectBits & 2) {
         func_006340E0(o, 2);
         func_0068FCB0(o, 2);
     }
-    if (h->effectBits & 4) {
+    if (hit->effectBits & 4) {
         o->unkBA4 |= 8;
         func_0068FCB0(o, 0);
     }
-    if (h->damage < 0) {
+    if (hit->damage < 0) {
         func_0068FCB0(o, 3);
     }
     o->unkC64 = 0;
@@ -200,8 +200,8 @@ void Char_TakePendingHit(DrawObjFull *o) {
     func_0063A420(o);
     func_0063AAE0(o);
     func_0063E180(o);
-    if (h->gaugeChange != 0) {
-        Char_ChangeVirusGauge(o, h->gaugeChange, 0);
+    if (hit->gaugeChange != 0) {
+        Char_ChangeVirusGauge(o, hit->gaugeChange, 0);
     }
     if (return_disabled_resident_feature_query_zero_candidate(0xAD) == 0) {
         if (is_locally_controlled_actor_candidate(o) == 1) {
@@ -209,8 +209,8 @@ void Char_TakePendingHit(DrawObjFull *o) {
         }
     }
     func_0063CA10(o);
-    if (h->reaction >= 0x80) {
-        if (is_locally_controlled_actor_candidate(o) == 1 && !(h->hitFlags & 1)) {
+    if (hit->reaction >= 0x80) {
+        if (is_locally_controlled_actor_candidate(o) == 1 && !(hit->hitFlags & 1)) {
             D_0038AE14[0] = 1;
         }
         if (o->unkBA0 & 0x2000) {
@@ -223,24 +223,24 @@ void Char_TakePendingHit(DrawObjFull *o) {
             return;
         }
         o->act[0] = 5;
-        o->act[1] = (s8)h->reaction - 0x80;
+        o->act[1] = (s8)hit->reaction - 0x80;
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart(o);
         memset(&FIELD(o, u8, 0xB34), 0, 0x18);
     } else {
         hp = o->unk544;
-        if (h->damage > 0) {
+        if (hit->damage > 0) {
             if (is_locally_controlled_actor_candidate(o) == 1) {
                 D_0038AE14[0] = 1;
             }
             request_authority_actor_controller_vibration_pattern_from_selector_or_resource_candidate(o, 3);
         } else {
-            if (h->reaction != 0xA) {
+            if (hit->reaction != 0xA) {
                 request_authority_actor_controller_vibration_pattern_from_selector_or_resource_candidate(o, 3);
             }
         }
-        if (gate_actor_health_adjustment_and_refresh_remote_class_candidate(o, (s16)h->damage, 0) != 0) {
+        if (gate_actor_health_adjustment_and_refresh_remote_class_candidate(o, (s16)hit->damage, 0) != 0) {
             o->unk544 = 0;
             if (func_00634500(o) != 0) {
                 return;
@@ -250,7 +250,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
                 o->unk544 = 1;
             }
             o->act[0] = 3;
-            o->act[1] = h->reaction;
+            o->act[1] = hit->reaction;
             o->act[2] = 0;
             o->act[3] = 0;
             Char_SaveStart(o);
@@ -261,14 +261,14 @@ void Char_TakePendingHit(DrawObjFull *o) {
             }
             func_005A3A60(o);
             o->act[0] = 3;
-            o->act[1] = h->reaction;
+            o->act[1] = hit->reaction;
             o->act[2] = 0;
             o->act[3] = 0;
             Char_SaveStart(o);
             serialize_actor_state_message_candidate(o, 5);
         }
     }
-    h->syncFlags |= 1;
+    hit->syncFlags |= 1;
     if (is_session_submode_1_or_2() == 1 && o->type == 1) {
         o->unkBA0 |= 0x80000;
         serialize_actor_state_message_candidate(o, 5);
