@@ -11,6 +11,11 @@
 #include "model.h"
 #include "gamedecl.h"
 
+#ifdef VERSION_F2   /* File 2 names the things' draw function by its code address */
+extern u8 func_00341EB0[];
+#define D_00341EB0 func_00341EB0
+#endif
+
 typedef struct {
     s16 unk0;
     s16 unk2;

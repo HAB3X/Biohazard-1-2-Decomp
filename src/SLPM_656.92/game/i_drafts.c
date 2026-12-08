@@ -58,25 +58,6 @@ void func_7DA650(ActorF2 *a, s32 b);
 void PlayerFlag_Put(s32 id, s32 on, u8 player);
 void decode_ff_xor_message_string(u8 *src, u8 *dst);
 
-/* Follows the actor's target: copies the target's position to the actor's vector at 0xC60 while the byte at 0xD84 is clear, runs the handler for the current step, and sets player flag 0x50 outside scenarios 0x15 to 0x17.
-   2 words off: the original's second compare uses $at where this one uses v1 (the global is volatile only to force the second read); 9 attempts. */
-void func_006D1620(ActorF2 *a) {
-    void *target = a->target;
-
-    D_24B264 = target;
-    if (target == NULL) {
-        func_006C4410();
-        return;
-    }
-    if (a->unkD84 == 0) {
-        *(Vec3 *)a->unkC60 = *(Vec3 *)((ActorF2 *)D_24B264)->pos;
-    }
-    D_24A288[a->act[1]](a);
-    if (D_003137BA[0] < 0x15 || D_003137BA[0] >= 0x18) {
-        PlayerFlag_Put(0x50, 1, 0);
-    }
-}
-
 /* Counts the frames the actor stays on the same 8-unit grid cell in x and z; any move to another cell restarts the count.
    Not matching: the original keeps the returned halfword in a register shifted left (dsll32 at every return) and loads all four positions before the first compare; 8 attempts. */
 s16 count_frames_in_same_cell(ActorF2 *a) {

@@ -223,27 +223,4 @@ void restore_packet_response_serial(PacketView *p) {
     }
 }
 
-extern u16 D_003967D6[];
-void configure_resource_instance_use_vectors(s32 i);
-
-/* REG-ONLY, 6 words, 6 attempts: the original keeps the masked index in a3; next: a u8 copy of the index. */
-/* Uses one of the item in slot i: 0 when the slot is empty, 2 while some is left (or the start byte has bit 0), 1 when it is used up. */
-s32 func_00588440(s32 i) {
-    ItemSlot *e = &D_003967D0[i & 0xFF];
-
-    if (e->active == 0) {
-        return 0;
-    }
-    if (D_0048BF60.unkC6 & 1) {
-        configure_resource_instance_use_vectors(i);
-        return 2;
-    }
-    e->unk24--;
-    configure_resource_instance_use_vectors(i);
-    if (e->unk24 > 0) {
-        return 2;
-    }
-    return 1;
-}
-
 #endif

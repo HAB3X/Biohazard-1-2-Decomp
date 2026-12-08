@@ -6,10 +6,6 @@
 #ifdef NON_MATCHING
 
 typedef struct {
-    void (*fn[3])(ActorF2 *a, ActorF2 *target, u32 slot);
-} CallTable;
-
-typedef struct {
     s32 val; /* 0x00 */
     u8 pad4[0x5C];
 } WordRow;
@@ -24,7 +20,6 @@ extern RoomObjRec D_00395720[];
 extern ActorF2 *D_24B1F4;
 extern s8 D_00730690[];
 extern f32 D_2492E0;
-extern CallTable D_00720248;
 #define D_00397210 (*(f32 *)0x397210)
 #define D_00397218 (*(f32 *)0x397218)
 extern s8 D_24B1A8;
@@ -37,7 +32,7 @@ extern WordRow D_0071A040[];
 extern WordRow D_0071A048[];
 extern u32 D_0048AD90[];
 extern Vec3 D_006E5548;
-void func_00658C20(ActorF2 *a);
+void hand_actor_over_to_target(ActorF2 *a);
 void func_00658A80(ActorF2 *a);
 u16 func_001ADEF0(s32 n);
 void EvFlag_PutAsOurs();
@@ -46,7 +41,7 @@ void func_00678E60(ActorF2 *a, s32 motion, s32 mode);
 s32 func_0068BDF0();
 void func_003404F0(Vec3 *out, Vec3 *a, Vec3 *b);
 s32 func_00659200();
-s32 func_0068BE80(s32 *out, f32 *pos);
+s32 world_position_to_grid_cell(s32 *out, f32 *pos);
 s32 func_00611900(ActorF2 *a, ActorF2 *p, s32 mask, s32 id, f32 range);
 s32 func_0069F620(ActorF2 *a);
 s8 test_actor_and_related_flag176_bit_zero_candidate(s32 id);
@@ -56,36 +51,6 @@ void build_up_alignment_quaternion_for_one_or_two_modes_candidate(f32 *q, f32 *v
 s32 find_actor_6c_nearest_horizontal_flagged_surface_heading_delta_candidate(f32 *a, f32 *b);
 /* match: no prototype, the callers pass two or three of its arguments. */
 s32 conditionally_encode_actor_action_and_flush_changed_record_candidate();
-
-static inline s32 IdS32(s32 v) {
-    return v;
-}
-
-/* Hands the actor over to its target: saves its state, clears its steps and runs the handler its byte at 5 selects; with a low value in the table at 0xC00 it calls func_00658A80 instead. 
-   Draft, 7 words off: registers of the table index (REG-ONLY, 7 attempts); next: a row struct view for the table at 0xC00. */
-void func_00658C20(ActorF2 *a) {
-    CallTable table;
-    ActorF2 *target;
-    u8 slot;
-
-    table = D_00720248;
-    target = a->target;
-    if (target != NULL) {
-        a->unkBFC = a->act[0];
-        a->unkBFD = a->act[1];
-        a->act[2] = 0;
-        a->act[3] = 0;
-        slot = a->unkC42;
-        /* match: integer sum with an identity inline, for the original's operand order */
-        if (*(s16 *)(a->unkC43 * 2 + (slot * 0x14 + IdS32((s32)a)) + 0xC00) < 0xFA) {
-            func_00658A80(a);
-            return;
-        }
-        table.fn[a->unk5](a, target, slot);
-        func_00659200(a);
-        a->unkC54 = 1;
-    }
-}
 
 /* Action handler step: gives the actor the speed to cover a 16th of the way to a point offset from its player row's position each frame, sets the event flag in its byte at 0xBC7 when it is not set yet, and starts motion 0x39. 
    Draft, 29 words off: the scheduling of the last block differs (about 22 by alignment; REG-ONLY, 7 attempts); next: a Vec3 for the two offsets. */
@@ -138,7 +103,7 @@ s32 func_0068ABA0(s32 id, f32 *pos, s32 slot) {
     if (r->flags & 0x40) {
         return 0;
     }
-    if (func_0068BE80(cell, pos) != 0) {
+    if (world_position_to_grid_cell(cell, pos) != 0) {
         z = cell[1];
         x = cell[0];
         if (D_00396330[x][z >> 5] & (1 << (z & 0x1F))) {
@@ -174,32 +139,6 @@ s8 func_0068B020(s8 x, s8 y) {
         }
     }
     return -1;
-}
-
-/* Turns a world position into the cell of the grid (50 units wide, from the origin at 0x397210 and 0x397218), stores the cell in out when given, and returns 1 when the cell lies inside the grid; 0 when there is no position, no grid or it lies outside. 
-   Draft, 6 words off: the dimension loads take v1 where the original uses v0 (REG-ONLY, 10 attempts); next: a statement form that keeps no result variable. */
-s32 func_0068BE80(s32 *out, f32 *pos) {
-    f32 col;
-    f32 row;
-    s32 ok;
-
-    if (pos == NULL) {
-        return 0;
-    }
-    if (D_24B1A8 == 0) {
-        return 0;
-    }
-    col = (pos[0] - D_00397210) / 50.0f;
-    row = (pos[2] - D_00397218) / 50.0f;
-    if (out != NULL) {
-        out[0] = col;
-        out[1] = row;
-    }
-    ok = 0;
-    if (col >= 0.0f && col < D_0039721C && row >= 0.0f) {
-        ok = row < D_0039721E;
-    }
-    return ok;
 }
 
 /* Rebuilds the room objects' mask of which actors stand in them: clears it on every used record, then sets one bit per flagged actor in the record named by the actor's byte at 0xCC0. 

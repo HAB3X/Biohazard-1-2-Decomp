@@ -20,7 +20,7 @@ f32 func_00341860(f32 x);
 s32 tick_actor_animation_tracks_candidate(ActorF2 *a, f32 speed);
 void func_00659EA0(ActorF2 *a, s32 motion, f32 start);
 void func_0065A670(ActorF2 *a, s32 x);
-void func_00658C20(ActorF2 *a);
+void hand_actor_over_to_target(ActorF2 *a);
 void func_00658A80(ActorF2 *a);
 void func_006050D0(ActorF2 *a, s32 slot);
 void activate_actor_animation_track_banks(ActorF2 *a);
@@ -86,7 +86,7 @@ void func_00654B50(ActorF2 *a) {
         if (left < 0) {
             func_00658A80(a);
         } else if (Thing_PickTarget(a, 0xFA) != 0) {
-            func_00658C20(a);
+            hand_actor_over_to_target(a);
         } else if (D_24B128 > 0) {
             refresh_heading_selected_route_goal_on_initialize_or_arrival_candidate(a, 1, a->unkBB5);
             a->rot[1] += S16_ClampAbs((s16)func_00346C50(a->pos, a->unkC60) - a->rot[1], a->unkBF6);
@@ -103,7 +103,7 @@ void func_00654B50(ActorF2 *a) {
     }
 }
 
-/* Action handler: step 0 starts motion 2 and sets the chase goal; step 1 counts its timer down and turns toward the chase goal, and ends through func_00658C20 when the timer runs out or the distance at 0xBEC drops below 200 times the value at 0xBC. */
+/* Action handler: step 0 starts motion 2 and sets the chase goal; step 1 counts its timer down and turns toward the chase goal, and ends through hand_actor_over_to_target when the timer runs out or the distance at 0xBEC drops below 200 times the value at 0xBC. */
 void func_00655440(ActorF2 *a) {
     s16 left;
 
@@ -124,7 +124,7 @@ void func_00655440(ActorF2 *a) {
         left = a->unkE - 1;
         a->unkE = left;
         if (left < 0 || a->unkBEC < 200.0f * a->unkBC) {
-            func_00658C20(a);
+            hand_actor_over_to_target(a);
         } else {
             if (D_24B128 > 0) {
                 a->rot[1] += S16_ClampAbs((s16)func_00346C50(a->pos, a->unkC60) - a->rot[1], a->unkBF6);
@@ -138,7 +138,7 @@ void func_00655440(ActorF2 *a) {
     }
 }
 
-/* Action handler for an actor that follows the nearest item pickup: step 0 records it and starts motion 0x19, step 1 keeps tracking it and counts a timer down, step 2 calls func_00658C20 or func_006590A0 when its timer ends. */
+/* Action handler for an actor that follows the nearest item pickup: step 0 records it and starts motion 0x19, step 1 keeps tracking it and counts a timer down, step 2 calls hand_actor_over_to_target or func_006590A0 when its timer ends. */
 void func_00655D20(ActorF2 *a) {
     u8 pickup;
     s16 left;
@@ -180,7 +180,7 @@ void func_00655D20(ActorF2 *a) {
         a->unkE = left;
         if (left < 0) {
             if (a->unkC56 == 0) {
-                func_00658C20(a);
+                hand_actor_over_to_target(a);
             } else {
                 func_006590A0(a, 1, 8);
                 a->act[3] = a->unkC56;
@@ -195,7 +195,7 @@ void func_00655D20(ActorF2 *a) {
     }
 }
 
-/* Action handler: step 0 starts motion 0x1A, resets the colour bytes and the size members to D_00239D14 when the animation sits at frame 0, and starts a sound and a callback task; step 1 plays the animation and, when it ends, takes the size from the category resource and calls func_00658C20. */
+/* Action handler: step 0 starts motion 0x1A, resets the colour bytes and the size members to D_00239D14 when the animation sits at frame 0, and starts a sound and a callback task; step 1 plays the animation and, when it ends, takes the size from the category resource and calls hand_actor_over_to_target. */
 void func_00655F50(ActorF2 *a) {
     f32 v;
 
@@ -226,7 +226,7 @@ void func_00655F50(ActorF2 *a) {
             a->unkB4 = a->unkB8 = a->unkBC = v;
             a->unk54F = 1;
             a->unkBC5 = 0;
-            func_00658C20(a);
+            hand_actor_over_to_target(a);
         }
         break;
     }

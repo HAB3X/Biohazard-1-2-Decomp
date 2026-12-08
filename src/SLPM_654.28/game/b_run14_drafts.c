@@ -172,27 +172,6 @@ void init_joint_oscillators(void) {
     }
 }
 
-extern Vec3 D_006FB678;
-extern u16 D_0048AFEC[];
-f32 Char_GetDistance(Thing *o, f32 *pos);
-
-/* Tells whether the actor is within 100 units of the fixed script position or script flag bit 3 is clear. Same length;
-   the flag load takes v1 where the original takes v0 (REG-ONLY, 3 words differ). */
-s32 test_near_script_position(Thing *t) {
-    Vec3 p = D_006FB678;
-    s32 r;
-
-    if (100.0f <= Char_GetDistance(t, (f32 *)&p)) {
-        r = 0;
-        if (!(D_0048AFEC[0] & 8)) {
-            r = 1;
-        }
-    } else {
-        r = 1;
-    }
-    return r;
-}
-
 /* The gate of a record walking along a route: counts its retry timer down and, when it runs out, answers 1 (go on), or
    -1 and reloads the timer when the next edge is blocked. Same length; the saved registers are in another order
    (REG-ONLY, 22 words differ). */
@@ -441,62 +420,6 @@ s32 script_op_give_partner_item(s16 *args) {
     }
     func_00836C40(obj, item->index, count);
     return 0;
-}
-
-/* Tick of an effect that follows a matrix and carries parts: copies the followed matrix, applies the offset, restarts
-   when asked and evaluates the parts' scalar tracks until its lifetime (counted down by two) runs out. The arguments of
-   the part evaluation are loaded in the other order (REG-ONLY, 2 words differ). */
-void flmatInit(f32 *m);
-void func_00340310(s32 x, s32 y, s32 z, f32 *m);
-void flmatMul33_2(f32 *a, const f32 *b);
-void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
-void release_render_work_child_matrix_records_candidate(Obj250L *e);
-void func_00620530(Obj250L *e);
-s8 evaluate_render_effect_child_transform_scalar_tracks_and_camera_adjustment(Obj250L *e, void *part, s16 id, s16 arg);
-
-/* The table of an effect's parts: their ids and the parts themselves. */
-typedef struct {
-    s16 ids[16];
-    void *parts[16];
-} PartTable;
-
-void tick_follow_effect(Obj250L *e) {
-    Mat44 m;
-    PartTable *pt;
-    s32 i;
-
-    if (e->unk8[0] == 0) {
-        e->unk8[0] = 1;
-        e->unk1 = 1;
-    }
-    if (e->unk23C & 1) {
-        e->unk50 = *(Mat44 *)e->target;
-        if (e->unk23C & 8) {
-            flmatInit((f32 *)&m);
-            func_00340310(FIELD(e, s16, 0x90), e->unk92, FIELD(e, s16, 0x94), (f32 *)&m);
-            flmatMul33_2((f32 *)&e->unk50, (f32 *)&m);
-        }
-        flvecApplyMat33(e->ofs, (f32 *)((u8 *)e + 0xD8), (f32 *)&e->unk50);
-    }
-    if (e->unkE < 0 && (e->unk23C & 2)) {
-        e->unkE = e->unk240;
-        e->unk10 = 0;
-    }
-    pt = (PartTable *)e->partIds;
-    if (e->unkE < 0) {
-        if (!(e->unk23C & 4)) {
-            release_render_work_child_matrix_records_candidate(e);
-            func_00620530(e);
-        }
-    } else {
-        for (i = 0; i < e->nparts; i++) {
-            s16 id = pt->ids[i];
-
-            e->unkF4[i] = evaluate_render_effect_child_transform_scalar_tracks_and_camera_adjustment(e, pt->parts[i], id, e->unk23E);
-        }
-        e->unkE -= 2;
-        e->unk10 += 2;
-    }
 }
 
 /* Chooses the first state of an actor that walks inside a home circle (centre and radius from the room's home table):

@@ -45,7 +45,7 @@ s16 S16_ClampAbs(s16 v, s16 limit);
 void save_previous_primary_secondary_and_reset_actor_state_then_seed_timers_candidate(ActorD *a, s32 act, s32 step);
 void conditionally_encode_actor_action_and_flush_changed_record_candidate(ActorD *a, s32 x, s32 slot, s32 y);
 void func_005E94F0(ActorD *a, s32 x, s32 y);
-void func_005E9C40(ActorD *a, s32 x);
+void aim_actor_turn_at_target(ActorD *a, s32 x);
 s32 func_005E9800(ActorD *a);
 void func_005E8EF0(ActorD *a);
 void func_005E3AF0(ActorD *a, s32 x);
@@ -173,7 +173,7 @@ void func_005E5380(ActorD *a) {
         a->unkC = 0x1E;
         func_005E94F0(a, 0, 0);
         activate_actor_animation_track_banks(a);
-        func_005E9C40(a, 0);
+        aim_actor_turn_at_target(a, 0);
         break;
     case 1:
         if (a->unkC != 0) {
@@ -183,11 +183,11 @@ void func_005E5380(ActorD *a) {
                 a->unkC = 0;
             }
         } else if (func_005E9800(a) != 0) {
-            func_005E9C40(a, 0);
+            aim_actor_turn_at_target(a, 0);
             return;
         }
         tick_actor_animation_tracks_candidate(a, 1.0f);
-        func_005E9C40(a, 1);
+        aim_actor_turn_at_target(a, 1);
         left = a->unkE - 1;
         a->unkE = left;
         if (left <= 0) {
@@ -486,7 +486,7 @@ void f2_func_005E5BC0(ActorD *a) {
         maintain_target_chase_goal_with_periodic_proxy_and_ray_admission_candidate(a, 1);
         turn_actor_toward_world_position_with_bounded_step_candidate(a, a->unkC60, a->unkBF8);
         tick_actor_animation_tracks_candidate(a, 1.0f);
-        func_005E9C40(a, 1);
+        aim_actor_turn_at_target(a, 1);
         if (!(Thing_PickTarget(a, 0xFA) & 0xFF)) {
             func_005E8D90(a);
             return;
@@ -647,7 +647,7 @@ void func_005E5620(ActorD *a) {
         maintain_target_chase_goal_with_periodic_proxy_and_ray_admission_candidate(a, 1);
         turn_actor_toward_world_position_with_bounded_step_candidate(a, a->unkC60, a->unkBF8);
         tick_actor_animation_tracks_candidate(a, 1.0f);
-        func_005E9C40(a, 1);
+        aim_actor_turn_at_target(a, 1);
         if (!(Thing_PickTarget(a, 0xFA) & 0xFF)) {
             func_005E8D90(a);
             return;

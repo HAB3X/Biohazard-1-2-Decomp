@@ -136,7 +136,7 @@ void func_005D1D60(void);
 void func_005D2710(void);
 void func_005D2B60(void);
 void draw_scene_message(void);
-char *func_005D35A0(s32 n);
+char *decode_scene_message_text(s32 n);
 void func_005D9860(ActorD *a, s32 x, s32 y);
 void func_005DD730(ActorD *a);
 s32 func_005DD8A0(ActorD *a);
@@ -152,7 +152,7 @@ void func_0062E560(ActorD *a);
 s32 func_0063A470(ActorD *a, ActorD *e, f32 *p, s32 x);
 void func_00640410(ActorD *a);
 s32 func_0068B020(s8 x, s8 z);
-s32 func_0068BE80(s32 *out, f32 *pos);
+s32 world_position_to_grid_cell(s32 *out, f32 *pos);
 void func_006AB4E0(s32 a);
 s32 func_006B4BC0(u16 id, char *name);
 s32 func_006BA8B0(void);
@@ -1250,7 +1250,7 @@ void draw_scene_message(void) {
     set_font_line_and_advance_size(0x14);
     set_active_font_palette_index_word(0);
     y = 0x90;
-    text = func_005D35A0(D_24B0F0->unk214);
+    text = decode_scene_message_text(D_24B0F0->unk214);
     len = 0;
     while ((c = *text) != 0) {
         if (c == 0xA) {
@@ -1525,7 +1525,7 @@ void *func_0063E290(ActorD *a) {
     s32 row;
     f32 base;
 
-    if ((s8)func_0068BE80(cell, a->pos) == 0) {
+    if ((s8)world_position_to_grid_cell(cell, a->pos) == 0) {
         return NULL;
     }
     row = (s8)func_0068B020(cell[0], cell[1]);

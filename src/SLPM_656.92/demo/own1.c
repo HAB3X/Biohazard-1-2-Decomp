@@ -69,10 +69,7 @@ s32 func_005516E0(s32 arg0);
 s32 func_00551810(void);
 s32 func_00551830(void);
 void func_00552B50(void *arg0);
-void func_00552B70(void *arg0);
-void func_00552B90(void *arg0);
 void func_00552BB0(void *arg0);
-void func_00552BD0(void *arg0);
 void func_00552C60(void *arg0);
 void func_00552C80(s32 arg0);
 void func_0055ADA0(void *arg0);
@@ -276,30 +273,9 @@ void func_00552B50(void *arg0) {
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
 }
 
-/* Sets a menu entry's step to 9 and clears its two counters. */
-void func_00552B70(void *arg0) {
-    *(s8 *)((u8 *)arg0 + 8) = 9;
-    *(s8 *)((u8 *)arg0 + 9) = 0;
-    *(s8 *)((u8 *)arg0 + 0xA) = 0;
-}
-
-/* Sets a menu entry's step to 10 and clears its two counters. */
-void func_00552B90(void *arg0) {
-    *(s8 *)((u8 *)arg0 + 8) = 0xA;
-    *(s8 *)((u8 *)arg0 + 9) = 0;
-    *(s8 *)((u8 *)arg0 + 0xA) = 0;
-}
-
 /* Sets a menu entry's step to 11 and clears its two counters. */
 void func_00552BB0(void *arg0) {
     *(s8 *)((u8 *)arg0 + 8) = 0xB;
-    *(s8 *)((u8 *)arg0 + 9) = 0;
-    *(s8 *)((u8 *)arg0 + 0xA) = 0;
-}
-
-/* Sets a menu entry's step to 12 and clears its two counters. */
-void func_00552BD0(void *arg0) {
-    *(s8 *)((u8 *)arg0 + 8) = 0xC;
     *(s8 *)((u8 *)arg0 + 9) = 0;
     *(s8 *)((u8 *)arg0 + 0xA) = 0;
 }

@@ -10,6 +10,11 @@
 #include "game.h"
 #include "gamedecl.h"
 
+#ifdef VERSION_F2   /* File 2 names the things' draw function by its code address */
+void func_00341EB0(DrawObjFull *obj);
+#define D_00341EB0 func_00341EB0
+#endif
+
 typedef struct {
     u8 unk0[4];
     u8 unk4;            /* 0x4 */
@@ -590,9 +595,6 @@ void func_005AEA90(ItemObj *o, s8 quiet) {
     }
 }
 
-#ifdef VERSION_F2
-void func_00341EB0(DrawObjFull *obj);
-#endif
 /* Starts t's effect n (a kind 0x32 effect following t), except for type 1's flagged variants. */
 void construct_actor_attached_type32_effect_unless_definition_excludes_candidate(Thing *t, s8 n) {
     Obj250L *p;
@@ -605,11 +607,7 @@ void construct_actor_attached_type32_effect_unless_definition_excludes_candidate
         p->unk0 = 1;
         p->unk1 = 0;
         p->update = func_005B99B0;
-#ifdef VERSION_F2
-        p->draw = func_00341EB0;
-#else
         p->draw = D_00341EB0;
-#endif
         p->kind = 0x32;
         p->unk4 = n;
         p->target = t;
@@ -1003,11 +1001,7 @@ void create_render_work_with_callback_and_owner_candidate(void *owner, void *upd
         e->unk0 = 1;
         e->update = update;
         e->unk4 = b;
-#ifdef VERSION_F2
-        e->draw = func_00341EB0;
-#else
         e->draw = D_00341EB0;
-#endif
         FIELD(e, void *, 0x28) = owner;
     }
 }
@@ -1025,11 +1019,7 @@ Obj250L *construct_secondary_follow_work_with_parent_variant_and_shared_render_c
     FIELD(e, u8, 0x1FE) = 1;
     e->target = target;
     e->update = dispatch_eight_follow_work_variants_to_parent_grid_or_timed_scalar_handlers;
-#ifdef VERSION_F2
-    e->draw = func_00341EB0;
-#else
     e->draw = D_00341EB0;
-#endif
     e->unk1F4 = D_0036397C;
     return e;
 }

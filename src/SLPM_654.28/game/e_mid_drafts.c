@@ -105,7 +105,7 @@ f32 flvecCalcLength(const f32 *v);
 void flvecRotY(f32 angle, f32 *v);
 u16 func_001ADEF0(s32 n);
 void func_00345480(void);
-void func_0034B7D0(s32 a, s32 b, s32 c);
+void func_0034B7D0(s32 a, u16 b, s32 c);
 void func_006290E0(DrawObjFull *o, s32 act, s32 step);
 void func_006ABBA0(void);
 void func_006ABD70(u8 a, u8 b, s32 c, s32 d);
@@ -306,7 +306,6 @@ void run_room_transition_step(void) {
 }
 #endif
 
-#ifdef NON_MATCHING   /* 2 words (order of the two argument loads before the call); next: try the item record as a struct view */
 /* Counts an acquisition for statistics: when the owner is not in the excluded states, the local machine reports the item taken from it and the item given to the actor. */
 void report_item_transfer(DrawObjFull *o, s32 owner, s32 item) {
     s32 index;
@@ -327,7 +326,6 @@ void report_item_transfer(DrawObjFull *o, s32 owner, s32 item) {
         func_0034B7D0(0x20, D_003967D6[(u8)item * 30], 0);
     }
 }
-#endif
 
 #ifdef NON_MATCHING   /* 41 words (the original loop is a bottom-tested for with a jump into the test); next: try the loop as do-while */
 /* Fills a scene actor from the roster entry whose character matches (copying the whole actor but keeping its kind), or sets it up fresh when none does, and starts it in action 6; an entry taken over from a roster slot of owner 1 frees that slot's model. */

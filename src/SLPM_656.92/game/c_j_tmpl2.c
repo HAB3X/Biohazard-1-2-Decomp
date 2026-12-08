@@ -19,7 +19,7 @@ u16 func_001ADEF0(s32 n);
 void func_0058D2D0(Thing *t);
 void func_0058D9D0(Thing *t, s32 motion, f32 start);
 void func_006290E0(Thing *t, s32 act, s32 step);
-void func_00658C20(Thing *t);
+void hand_actor_over_to_target(Thing *t);
 void func_00659EA0(Thing *t, s32 motion, f32 start);
 void request_spatial_actor_sound_bank12(Thing *o, s32 a, s32 b);
 void save_actor_6d_state_and_initialize_requested_action_candidate(Thing *t, s32 act, s32 step);
@@ -137,7 +137,7 @@ void func_00654A80(Thing *t) {
                 func_00658A80(t);
             }
         } else if (Thing_PickTarget(t, 0xFA)) {
-            func_00658C20(t);
+            hand_actor_over_to_target(t);
         }
         break;
     }

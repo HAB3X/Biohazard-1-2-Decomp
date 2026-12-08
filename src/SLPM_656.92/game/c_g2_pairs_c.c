@@ -124,7 +124,7 @@ void func_0058BCD0(Thing *t);
 void func_006FE7E0(Thing *t);
 void func_00654FD0(Thing *t);
 void func_00701FE0(Thing *t);
-void func_00658C20(Thing *t);
+void hand_actor_over_to_target(Thing *t);
 
 void func_006DA580(Thing *t) {
     FIELD(t, s16, 0x546) = 0xB;
@@ -185,7 +185,7 @@ void func_00654FD0(Thing *t) {
         break;
     case 1:
         if (--t->unkE <= 0) {
-            func_00658C20(t);
+            hand_actor_over_to_target(t);
         }
         tick_actor_animation_tracks_candidate(t, 1.0f);
         break;

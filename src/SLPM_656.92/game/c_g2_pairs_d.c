@@ -9,7 +9,7 @@ void func_006F7500(Thing *t, s32 motion, f32 start);
 void func_005B9AF0(Thing *t, s32 a, s32 b);
 void func_006F7030(Thing *t, s32 a, s32 b);
 void func_00659EA0(Thing *t, s32 motion, f32 start);
-void func_00658C20(Thing *t);
+void hand_actor_over_to_target(Thing *t);
 void func_006590A0(Thing *t, s32 a, s32 b);
 
 void func_005B6650(Thing *t);
@@ -66,7 +66,7 @@ void func_00657410(Thing *t) {
     case 1:
         if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
             if (t->hp > 0) {
-                func_00658C20(t);
+                hand_actor_over_to_target(t);
             } else {
                 func_006590A0(t, 3, 4);
             }
@@ -86,7 +86,7 @@ void func_006574B0(Thing *t) {
     case 1:
         if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
             if (t->hp > 0) {
-                func_00658C20(t);
+                hand_actor_over_to_target(t);
             } else {
                 func_006590A0(t, 3, 4);
             }

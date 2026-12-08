@@ -40,7 +40,7 @@ extern ByteRow D_0071A073[];
 extern HalfRow D_0071A06E[];
 void activate_actor_animation_track_banks(ActorF2 *a);
 s32 tick_actor_animation_tracks_candidate(ActorF2 *a, f32 speed);
-void func_00658C20(ActorF2 *a);
+void hand_actor_over_to_target(ActorF2 *a);
 void func_00659EA0(ActorF2 *a, s32 motion, f32 start);
 void func_006F1F50(ActorF2 *a, s32 x);
 void func_006F1CB0(ActorF2 *a, s32 x, s32 y);
@@ -91,7 +91,7 @@ void func_006561C0(ActorF2 *a) {
         f32 limit = 11488;
 
         if (limit - a->pos[0] < 50.0f) {
-            func_00658C20(a);
+            hand_actor_over_to_target(a);
         } else if (!(a->pos[0] <= limit)) {
             a->pos[0] = limit;
         }
@@ -154,7 +154,7 @@ void func_00656EC0(ActorF2 *a) {
     case 2:
         if (func_00654140(a) == 0) {
             ((ActorAltF2 *)a)->unkD26 = 360 / D_24B1D0;
-            func_00658C20(a);
+            hand_actor_over_to_target(a);
         }
         tick_actor_animation_tracks_candidate(a, 1.0f);
         break;
@@ -500,7 +500,7 @@ void func_00656080(ActorF2 *a) {
         if ((s8)tick_actor_animation_tracks_candidate(a, 1.0f) > 0) {
             ((ActorAltF2 *)a)->unkBBB = func_0065AB10(a, 0);
             ((ActorAltF2 *)a)->unkD28 = 0xB4 / D_24B1D0;
-            func_00658C20(a);
+            hand_actor_over_to_target(a);
         } else {
             if (a->pos[2] < D_007201F8[0]) {
                 a->pos[2] = D_007201F8[0];

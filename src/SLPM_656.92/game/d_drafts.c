@@ -137,7 +137,7 @@ void conditionally_encode_actor_action_and_flush_changed_record_candidate(ActorD
 void maintain_target_chase_goal_with_periodic_proxy_and_ray_admission_candidate(ActorD *a, s32 mode);
 void turn_actor_toward_world_position_with_bounded_step_candidate(ActorD *a, f32 *pos, s16 step);
 void func_005E9C10(ActorD *a);
-void func_005E9C40(ActorD *a, s32 x);
+void aim_actor_turn_at_target(ActorD *a, s32 x);
 s32 func_005E9800(ActorD *a);
 s32 try_probe_turn_to_target(ActorD *a);
 void activate_actor_animation_track_banks(ActorD *a);
@@ -214,7 +214,6 @@ void func_005D3CE0(void) {
 }
 #endif
 
-#ifdef NON_MATCHING /* registers: the work pointer is loaded first in the original; 5 words off */
 /* The work area at gp-0x6000: the text table and a decode buffer. */
 typedef struct TextWork {
     u8 pad0[0xB4];
@@ -227,10 +226,10 @@ u32 strlen(const char *s);
 
 /* Decodes string `n` of the work area's text (each byte xor 0xFF) into the work area's buffer and returns the
    buffer. */
-char *func_005D35A0(s32 n) {
+char *decode_scene_message_text(s32 n) {
     TextWork *w;
-    char *dst;
     char *src;
+    char *dst;
     s32 len;
     s32 i;
 
@@ -238,7 +237,8 @@ char *func_005D35A0(s32 n) {
         return NULL;
     }
     w = D_24B0F0;
-    src = w->strings + (n << 8);
+    src = w->strings;
+    src += n << 8;   /* match: one statement leaves src and dst in the other registers */
     dst = w->buf;
     len = strlen(src);
     for (i = 0; i < len; i++) {
@@ -247,7 +247,6 @@ char *func_005D35A0(s32 n) {
     *dst = 0;
     return D_24B0F0->buf;
 }
-#endif
 
 #ifdef NON_MATCHING /* tail: the original loads 0x8000 with ori after a nop; 8 words off */
 /* Classifies the angle from the actor's yaw to the direction from `from` to `to` against a cone of `range` (0x10000 is
@@ -422,7 +421,7 @@ void f2_func_005E5490(ActorD *a) {
         maintain_target_chase_goal_with_periodic_proxy_and_ray_admission_candidate(a, 1);
         turn_actor_toward_world_position_with_bounded_step_candidate(a, a->unkC60, *(s16 *)((u8 *)a + 0xBF8));
         tick_actor_animation_tracks_candidate(a, 1.0f);
-        func_005E9C40(a, 1);
+        aim_actor_turn_at_target(a, 1);
         if (!(Thing_PickTarget(a, 0xFA) & 0xFF)) {
             func_005E8D90(a);
             return;
@@ -629,16 +628,16 @@ void add_delta_clamped_to_channels(RenderWork *job, f32 delta) {
 }
 #endif
 
-#ifdef NON_MATCHING /* delay slot: the original saves ra before the first branch; 2 words off */
 void func_005E9D30(ActorD *a, s16 *v);
 
 /* While the target is attackable and in reach, keeps the actor's turn offsets at 0x1200 and its aim angle at its heading to the target, then passes them on. */
-void func_005E9C40(ActorD *a, s32 track) {
+void aim_actor_turn_at_target(ActorD *a, s32 track) {
     s16 v[3];
+    ActorD *target = a->target;
     s32 ok;
 
     if (track != 0) {
-        if (a->target == NULL || !(a->unkBEC < 2000.0f) || !(a->unkBF4 < 0x6000) || !(a->unkBF4 >= -0x5FFF)) {
+        if (target == NULL || !(a->unkBEC < 2000.0f) || !(a->unkBF4 < 0x6000) || !(a->unkBF4 >= -0x5FFF)) {
             a->unkD40 = 0;
             ok = 0;
         } else {
@@ -668,7 +667,6 @@ void func_005E9C40(ActorD *a, s32 track) {
     v[2] = a->unkD56;
     func_005E9D30(a, v);
 }
-#endif
 
 #ifdef NON_MATCHING /* switch with the delay slots filled from the cases and registers in v1 where the original uses a1; 39 words off */
 /* Tells whether an action state may be left: true for the listed kinds in byte 0x54B, for kind 0x1A unless step 0x34 is current, and for action 2 step 0x32. */

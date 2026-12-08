@@ -2950,8 +2950,8 @@ void func_00548A00(SelectWork *s, UiElem *e, s32 n) {
 
 extern u8 *D_00558300[];        /* per save file: the character/costume pairs */
 extern u8 D_00358F00[];         /* SUBMAIN: the extra characters, 12 bytes each */
-void func_005442F0(SelectWork *s);
-void func_00544330(SelectWork *s);
+static void func_005442F0(SelectWork *s);
+static void func_00544330(SelectWork *s);
 void func_00544540(SelectWork *s);
 void func_00544570(SelectWork *s);
 static void func_00544FA0(UiElem *e, s32 n);
@@ -2985,14 +2985,14 @@ void func_00545A70(SelectWork *s) {
 
 
 /* Puts the title menu in state 8 with no selection. */
-void func_005442F0(SelectWork *s) {
+static void func_005442F0(SelectWork *s) {
     s->state = 8;
     s->sel = 0;
     s->sub = 0;
 }
 
 /* Puts the title menu in state 10 with no selection. */
-void func_00544330(SelectWork *s) {
+static void func_00544330(SelectWork *s) {
     s->state = 10;
     s->sel = 0;
     s->sub = 0;
@@ -3250,7 +3250,7 @@ void func_00545530(TitleWork *w, SelectWork *s) {
 }
 #pragma pop
 
-#ifdef NON_MATCHING   /* REG-ONLY, same 660 words as the original, 25 words of registers off (66 before the variables were reused across the cases: the original uses few variables, so the compiler splits their lives differently); left: the two wheel loops of case 2 and the unk24 test of case 3; callee func_00545290 is static as in the original */
+#ifdef NON_MATCHING   /* REG-ONLY, same 660 words as the original, 6 words of registers off: in the second wheel loop the row pointer and the pointer kept for the store swap registers (a2/v1); needs the static callees func_005442F0 and func_00544330 */
 /* The character select screen's tick: its cases are the steps (choose, turn the wheel, confirm, leave, item list). */
 typedef struct {
     u8 unk0[4];
@@ -3260,7 +3260,6 @@ typedef struct {
 
 void func_00545AB0(TitleWork *w, SelectWork *s) {
     s32 n;
-    s32 i;
     s32 j;
     s32 k;
     s32 v;
@@ -3269,6 +3268,8 @@ void func_00545AB0(TitleWork *w, SelectWork *s) {
     u8 *pair;
     UiElem *e;
     s32 bits;
+    s32 *wp;
+    s32 i;
 
     s->blink--;
     if (s->blink < 0) {
@@ -3402,9 +3403,9 @@ void func_00545AB0(TitleWork *w, SelectWork *s) {
                     func_00545840(&s->elems[152], 0x18);
                     s->elems[151].visible = 1;
                     s->elems[152].visible = 1;
-                    for (i = 0; i < 8; i++) {
-                        func_00545840(&(&s->elems[128])[i], i);
-                        (&s->elems[128])[i].visible = 1;
+                    for (n = 0; n < 8; n++) {
+                        func_00545840(&(&s->elems[128])[n], n);
+                        (&s->elems[128])[n].visible = 1;
                     }
                 }
             }
@@ -3424,9 +3425,10 @@ void func_00545AB0(TitleWork *w, SelectWork *s) {
                 }
                 w->unkC = v;
                 for (i = 0; i < n; i++) {
+                    wp = &s->wheel[i];
                     s->wheel[i]++;
                     if (n - 1 < s->wheel[i]) {
-                        s->wheel[i] = 0;
+                        *wp = 0;
                     }
                 }
             } else {
@@ -3436,9 +3438,10 @@ void func_00545AB0(TitleWork *w, SelectWork *s) {
                 }
                 w->unkC = v;
                 for (i = 0; i < n; i++) {
+                    wp = &s->wheel[i];
                     s->wheel[i]--;
                     if (s->wheel[i] < 0) {
-                        s->wheel[i] += n;
+                        *wp += n;
                     }
                 }
             }
@@ -4134,7 +4137,8 @@ void func_00547CF0(TitleWork *w, SelectWork *s);
         (s)->sel = (next);              \
     } while (0)
 
-#ifdef NON_MATCHING   /* REG-ONLY, same 450 words as the original, 42 words of registers off (the switch value and the button tests take v1/v0 where the original has a1/a0/v1, the return slot after the call stays filled); needs optimization level 4 */
+/* One tick of the title menu's option step: a four-way choice screen when the feature is on, otherwise the items' step-by-step set-up. */
+/* match: optimization level 4; func_00544330 and func_005442F0 are static so the compiler knows which registers they clobber */
 #pragma optimization_level 4
 void func_005482F0(TitleWork *w, SelectWork *s) {
     u8 *opt = D_002F88B0;
@@ -4350,7 +4354,6 @@ void func_005482F0(TitleWork *w, SelectWork *s) {
     func_00547CF0(w, s);
 }
 #pragma optimization_level reset
-#endif
 
 extern f32 D_00239CBC;          /* 0.2: how fast the pictures come in */
 extern char *D_0023A440[2];     /* the difficulty names */

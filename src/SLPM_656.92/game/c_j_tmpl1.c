@@ -26,7 +26,7 @@ void transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F
 void attach_contact_descriptor_from_three_banks_to_owner_packet(Thing *t, s32 a, s32 b);
 void func_00659EA0(Thing *t, s32 motion, f32 start);
 void func_006590A0(Thing *t, s32 a, s32 b);
-void func_00658C20(Thing *t);
+void hand_actor_over_to_target(Thing *t);
 u16 func_001ADEF0(s32 n);
 s16 func_00603480(void);
 void PlayerFlag_Put(s32 id, s32 on, u8 player);
@@ -141,7 +141,7 @@ void func_00656BF0(Thing *t) {
     case 1:
         if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
             t->parts[33] |= 1;
-            func_00658C20(t);
+            hand_actor_over_to_target(t);
         }
         break;
     }

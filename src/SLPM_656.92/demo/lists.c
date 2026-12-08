@@ -8,6 +8,7 @@
 #include "game.h"
 void *memset(void *p, s32 c, u32 n);
 #include "options.h"
+#include "thing.h"
 
 /* The unlock files (D_0035A080, id 999 ends them). */
 typedef struct {
@@ -3526,4 +3527,269 @@ void func_00563000(void) {
     set_font_line_and_advance_size(0x14);
     set_active_font_cursor_xy(D_0056B148[0], D_0056B14A[0]);
     func_001B43C0(msg[6]);
+}
+
+typedef struct {
+    u8 unk0[0xE];
+    u8 cursor;              /* 0xE */
+    u8 count;               /* 0xF: entries in the list */
+} ModeListTask;
+
+typedef struct {
+    u8 unk0[8];
+    s8 screen;              /* 0x8 */
+    s8 step;                /* 0x9 */
+    u8 unkA[4];
+    u16 pressed;            /* 0xE */
+    u16 nav;                /* 0x10: pressed or repeating */
+    u8 unk12[0x24 - 0x12];
+    s32 wait;               /* 0x24 */
+    s32 confirmed;          /* 0x28 */
+    u8 unk2C[0x998 - 0x2C];
+    UiElem elems[0x108];    /* 0x998 */
+    u8 unk53D8[0x7A34 - 0x53D8];
+    s32 anim[0x14];         /* 0x7A34 */
+    u8 unk7A84[0xACEC - 0x7A84];
+    s32 unkACEC;            /* 0xACEC */
+    s32 unkACF0;            /* 0xACF0 */
+    s32 unkACF4;
+    s32 unkACF8;            /* 0xACF8 */
+} ModeListWork;
+
+void func_00554870(void);
+extern u8 D_00308072[];
+extern u8 D_00311D55[];
+s32 func_005516E0(s32 n);
+void f2_func_00552C10(void *w);
+void func_00349E20(void);
+void configure_stream_channel_level_ramp(s32 a, s32 b, s32 c);
+void func_00557110(void);
+
+/* Sets a menu entry's step to 9 and clears its two counters. */
+static void func_00552B70(void *w) {
+    *(s8 *)((u8 *)w + 8) = 9;
+    *(s8 *)((u8 *)w + 9) = 0;
+    *(s8 *)((u8 *)w + 0xA) = 0;
+}
+
+/* Sets a menu entry's step to 10 and clears its two counters. */
+static void func_00552B90(void *w) {
+    *(s8 *)((u8 *)w + 8) = 0xA;
+    *(s8 *)((u8 *)w + 9) = 0;
+    *(s8 *)((u8 *)w + 0xA) = 0;
+}
+
+/* Sets a menu entry's step to 12 and clears its two counters. */
+static void func_00552BD0(void *w) {
+    *(s8 *)((u8 *)w + 8) = 0xC;
+    *(s8 *)((u8 *)w + 9) = 0;
+    *(s8 *)((u8 *)w + 0xA) = 0;
+}
+
+/* Puts the actor in action 13, substate 0. */
+static void func_00552BF0(void *w) {
+    Thing *t = w;
+
+    t->act[0] = 0xD;
+    t->act[1] = 0;
+    t->act[2] = 0;
+}
+
+/* Starts the entries sliding out: the last entry first, as many as the list has. */
+static inline void LeaveList(ModeListTask *list, ModeListWork *w) {
+    switch (list->count) {
+    case 2:
+        w->anim[4] = 2;
+        w->anim[2] = 2;
+        w->anim[1] = 2;
+        w->wait = 3;
+        w->step = 8;
+        break;
+    case 3:
+        w->anim[5] = 2;
+        w->anim[2] = 2;
+        w->anim[1] = 2;
+        w->wait = 3;
+        w->step = 7;
+        break;
+    default:
+        w->anim[6] = 2;
+        w->anim[2] = 2;
+        w->anim[1] = 2;
+        w->wait = 3;
+        w->step++;
+        break;
+    }
+}
+
+/* Runs the main menu's list screen for one frame: the entries slide in one by one, up and down move the cursor,
+   and a button slides them out and picks the next screen. */
+void step_main_menu_list(ModeListTask *list, ModeListWork *w) {
+    UiElem *e;
+    s32 i;
+
+    switch (w->step) {
+    case 0:
+        w->confirmed = 0;
+        list->cursor = 1;
+        list->count = 2;
+        if (func_005516E0(2) != 0) {
+            list->count++;
+        }
+        if (func_005516E0(3) != 0) {
+            list->count++;
+        }
+        e = &w->elems[0x100];
+        for (i = 0; i < 8; i++) {
+            e->visible = 1;
+            e++;
+        }
+        for (i = 0; i < 8; i++) {
+            w->anim[i] = 0;
+            w->anim[i + 8] = 0;
+        }
+        w->anim[0] = 1;
+        w->wait = 3;
+        w->step++;
+        unregister_render_callback(func_00554870);
+        register_unique_render_callback_up(func_00557110);
+        return;
+    case 1:
+        if (--w->wait == 0) {
+            w->anim[3] = 1;
+            w->wait = 3;
+            w->step++;
+            w->unkACF8 = 0;
+        }
+        break;
+    case 2:
+        if (--w->wait == 0) {
+            w->anim[4] = 1;
+            w->anim[1] = 1;
+            w->anim[2] = 1;
+            w->wait = 3;
+            w->step++;
+            if (list->count < 3) {
+                w->step = 5;
+            }
+        }
+        break;
+    case 3:
+        if (--w->wait == 0) {
+            w->anim[5] = 1;
+            w->wait = 3;
+            w->step++;
+            if (list->count < 4) {
+                w->step = 5;
+            }
+        }
+        break;
+    case 4:
+        if (--w->wait == 0) {
+            w->anim[6] = 1;
+            w->step++;
+        }
+        break;
+    case 5:
+        if (w->nav & 1) {
+            if (list->cursor != 0) {
+                list->cursor--;
+                request_bank_twelve_sound_by_event(2);
+                break;
+            }
+        }
+        if (w->nav & 2) {
+            if (list->cursor != list->count - 1) {
+                list->cursor++;
+                request_bank_twelve_sound_by_event(2);
+                break;
+            }
+        }
+        if (w->pressed & 0x20) {
+            request_bank_twelve_sound_by_event(4);
+            LeaveList(list, w);
+        } else if (w->pressed & 0x10) {
+            request_bank_twelve_sound_by_event(1);
+            w->confirmed = 1;
+            LeaveList(list, w);
+        }
+        break;
+    case 6:
+        if (--w->wait == 0) {
+            w->anim[5] = 2;
+            w->wait = 3;
+            w->step++;
+        }
+        break;
+    case 7:
+        if (--w->wait == 0) {
+            w->anim[4] = 2;
+            w->wait = 3;
+            w->step++;
+        }
+        break;
+    case 8:
+        if (--w->wait == 0) {
+            w->anim[3] = 2;
+            w->wait = 3;
+            w->step++;
+        }
+        break;
+    case 9:
+        if (--w->wait == 0) {
+            w->anim[0] = 2;
+            w->wait = 3;
+            w->step++;
+        }
+        break;
+    case 10:
+        if (--w->wait == 0) {
+            if (w->confirmed != 0) {
+                if (D_00308075[0] == 0) {
+                    w->anim[0x11] = 1;
+                    func_00552B70(w);
+                } else {
+                    if (D_00308075[0] == 2) {
+                        w->anim[0x13] = 1;
+                    } else {
+                        w->anim[0x12] = 1;
+                    }
+                    func_00552B90(w);
+                }
+            } else {
+                D_00308072[0] = list->cursor;
+                if (list->cursor == 2) {
+                    if (list->count == 3 && (D_00311D55[0] & 8)) {
+                        D_00308072[0]++;
+                    }
+                }
+                if (w->unkACEC == 0 && w->unkACF0 == 0) {
+                    configure_stream_channel_level_ramp(0, 0, 0x1C);
+                    w->wait = 0x14;
+                    func_001BA7A0(7);
+                    w->step = 0xB;
+                } else if (w->unkACEC != 0) {
+                    func_00552BD0(w);
+                } else {
+                    func_00552BF0(w);
+                }
+            }
+        }
+        break;
+    case 11:
+        if (--w->wait == 0) {
+            unregister_render_callback(func_00557110);
+            func_00349E20();
+            w->wait = 5;
+            w->step++;
+        }
+        break;
+    case 12:
+        if (--w->wait == 0) {
+            f2_func_00552C10(list);
+        }
+        break;
+    default:
+        return;
+    }
 }

@@ -20,7 +20,6 @@ Char_TakeStepMove  # try.py: 3 of 75 instructions differ
 Char_TouchZones  # try.py: 114 of 119 instructions differ (112 here)
 Char_TurnToward  # try.py: 3 of 124 instructions differ
 Char_UpdateBleedPoison  # try.py: 294 of 298 instructions differ (166 here)
-ItemObj_New  # bytes: links, but differs
 Item_CanTake  # try.py: 102 of 152 instructions differ (97 here)
 Item_FindCombine  # link: undefined reference to `classify_owner_inventory_199_special_resource_recipe_candidate'
 Item_LoadRoomFile  # try.py: 52 of 66 instructions differ (68 here)
@@ -79,7 +78,6 @@ classify_actor_command_target_active_and_saved_link_policy_candidate  # try.py: 
 clear_actor_transient_command_and_restore_saved_word_candidate  # try.py: 16 of 17 instructions differ (18 here)
 clear_and_seed_actor_state_countdowns_then_choose_action_variant_candidate  # try.py: 87 of 84 instructions differ (101 here)
 clear_cutscene_transition_tables_and_counts_candidate  # try.py: 8 of 22 instructions differ (17 here)
-construct_context_attached_type15_effect_with_random_counter_candidate  # bytes: links, but differs
 construct_dual_pool_white_transient_light_from_point_surface_query_candidate  # bytes: links, but differs
 consume_actor_cooperation_request_kind2_candidate  # try.py: 193 of 250 instructions differ (240 here)
 copy_actor_pose_to_snapshot  # link: multiple definition of `copy_actor_pose_to_snapshot'; build/SLPM_656.92/game/c/src_SLPM_656.92_game_
