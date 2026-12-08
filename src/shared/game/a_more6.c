@@ -358,12 +358,20 @@ void func_005EE410(Thing *t) {
 }
 
 void func_005D6B80(Thing *t) {
+#ifdef VERSION_F2
+    FIELD(t, s32, 0xCB0) |= 0x201;
+#else
     FIELD(t, s32, VER(0xC94, 0xCB0)) |= 0x201;
+#endif
     t->unk54A |= 4;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
+#ifdef VERSION_F2
+        switch_actor_motion_with_state_dependent_blend_or_tick_existing_candidate(t, 0x22, 0.0f);
+#else
         switch_actor_motion_with_state_dependent_blend_or_tick_existing_candidate(t, VER(0x26, 0x22), 0.0f);
+#endif
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
@@ -865,24 +873,44 @@ void func_0059DC50(Thing *t) {
 
 extern u8 D_0071A074[];
 
+#ifdef VERSION_F2
+void switch_actor_60f710_motion_with_primary_scaled_blend_or_tick_candidate_005F0C30(Thing *t, s32 motion);
+#endif
 void tick_actor_60f710_primary_three_secondary_four_exact_completion_recovery_candidate(Thing *t) {
+#ifdef VERSION_F2
+    FIELD(t, s32, 0xCB0) |= 0x201;
+    FIELD(t, s16, 0x546) = 4;
+#else
     FIELD(t, s32, 0xC94) |= 1;
     t->unk54A = 4;
+#endif
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
+#ifdef VERSION_F2
+        switch_actor_60f710_motion_with_primary_scaled_blend_or_tick_candidate_005F0C30(t, FIELD(t, u8, 0xB37) ? 0xD : 0xC);
+#else
         switch_actor_60f710_motion_with_primary_scaled_blend_or_tick_candidate_005E3ED0(t, FIELD(t, u8, 0xB1F) ? 0xD : 0xC);
+#endif
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(t, 1.0f) == 1) {
             if (t->hp <= 0) {
+#ifdef VERSION_F2
+                if (FIELD(t, u8, 0xBBB) == 1) {
+#else
                 if (FIELD(t, u8, 0xBA3) == 1) {
+#endif
                     save_actor_60f710_state_transition_and_select_event_code_candidate(t, 4, 2);
                 } else {
                     save_actor_60f710_state_transition_and_select_event_code_candidate(t, 4, 0);
                 }
             } else {
+#ifdef VERSION_F2
+                if (FIELD(t, u8, 0xBBB) == 1) {
+#else
                 if (FIELD(t, u8, 0xBA3) == 1) {
+#endif
                     save_actor_60f710_state_transition_and_select_event_code_candidate(t, 4, 3);
                 } else {
                     save_actor_60f710_state_transition_and_select_event_code_candidate(t, 4, 1);
@@ -1280,12 +1308,21 @@ void tick_actor_60f710_idle_animation_and_delayed_target_reaction_candidate(Thin
             }
         } else if (Thing_PickTarget(t, 0xFA)) {
             t->act[3]++;
+#ifdef VERSION_F2
+            FIELD(t, s16, 0xC) = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(FIELD(t, u8, 0xCA2));
+#else
             t->unkE = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(FIELD(t, u8, 0xC86));
+#endif
         }
         break;
     case 1:
+#ifdef VERSION_F2
+        n = FIELD(t, s16, 0xC) - 1;
+        FIELD(t, s16, 0xC) = n;
+#else
         n = t->unkE - 1;
         t->unkE = n;
+#endif
         if (n < 0) {
             if (Thing_PickTarget(t, 0xFA)) {
                 set_actor_60f710_primary_one_secondary_three_and_reseed_candidate(t);

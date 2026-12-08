@@ -24,7 +24,7 @@ s32 select_nearby_eligible_related_actor_and_record_request_candidate(DrawObjFul
 void start_substate_a1_and_publish_related_actor_request_candidate(DrawObjFull *o, s32 a);
 s32 test_actor_flags_and_mode_specific_resource_action_blocking_candidate(DrawObjFull *o, u8 what);
 s32 handle_selected_resource_self_or_near_actor_use_with_slot_cleanup_candidate(DrawObjFull *o, s32 a);
-void sample_effect_children_until_signed_lifetime_expires_with_optional_random_yaw(Obj250L *e);
+void update_effect_with_random_yaw(Obj250L *e);
 extern s16 D_0023BDBC;
 extern char D_0070B570[];
 
@@ -189,8 +189,8 @@ void count_down_effect_callback_delay_then_install_and_run_standard_sampler(Obj2
     e->unkC = t;
     if (t < 0) {
         e->unkC = 0;
-        e->update = sample_effect_children_until_signed_lifetime_expires_with_optional_random_yaw;
-        sample_effect_children_until_signed_lifetime_expires_with_optional_random_yaw(e);
+        e->update = update_effect_with_random_yaw;
+        update_effect_with_random_yaw(e);
     }
 }
 

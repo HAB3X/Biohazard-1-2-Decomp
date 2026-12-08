@@ -6,7 +6,7 @@
 
 void set_bounded_byte_bank_flag(s32 id);
 void Map_ShowLevel(s32 n);
-void publish_forced_selected_actor_terminal_state_with_optional_partial_state_restore(s32 a);
+void force_player_terminal_state(s32 a);
 void func_005479C0(s32 n);
 void func_00547A10(s32 n);
 void enable_room_grid_object_by_id_and_rebuild_collision_candidate(s32 id);
@@ -31,7 +31,7 @@ s32 script_op_store_indexed_byte_4b9d20(u32 *args) {
 }
 
 s32 script_op_actor_control_adapter_6671d0(u32 *args) {
-    publish_forced_selected_actor_terminal_state_with_optional_partial_state_restore(args[0]);
+    force_player_terminal_state(args[0]);
     return 0;
 }
 

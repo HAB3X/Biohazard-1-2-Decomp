@@ -273,7 +273,7 @@ void Script_Update(s32 arg) {
     if (D_0048BF60.unk18 >= 540000) {
         arg = 1;
         if (D_0048BF60.unkA7 == 0) {
-            publish_forced_selected_actor_terminal_state_with_optional_partial_state_restore(1);
+            force_player_terminal_state(1);
             return;
         }
     }

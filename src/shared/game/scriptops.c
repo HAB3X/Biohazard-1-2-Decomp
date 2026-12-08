@@ -16,12 +16,113 @@
 #include "zone.h"
 #include "gamedecl.h"
 
+#ifdef VERSION_F2
+#define CUR (*(u8 *)0x491291)
+#else
+#ifdef VERSION_F2
+#define CUR (*(u8 *)0x491291)
+#else
+#ifdef VERSION_F2
+#define CUR (*(u8 *)0x491291)
+#else
+#ifdef VERSION_F2
+#define CUR (*(u8 *)0x491291)
+#else
+#ifdef VERSION_F2
+#define CUR (*(u8 *)0x491291)
+#else
+#ifdef VERSION_F2
+#define CUR (*(u8 *)0x491291)
+#else
+#ifdef VERSION_F2
+#define CUR (*(u8 *)0x491291)
+#else
+#ifdef VERSION_F2
+#define CUR (*(u8 *)0x491291)
+#else
+#ifdef VERSION_F2
+#define CUR (*(u8 *)0x491291)
+#else
+#ifdef VERSION_F2
+#define CUR (*(u8 *)0x491291)
+#else
+#ifdef VERSION_F2
+#define CUR (*(u8 *)0x491291)
+#else
 #define CUR ((u8)D_0048BE70.cur)
+#endif
+#endif
+#endif
+#endif
+#endif
+#endif
+#endif
+#endif
+#endif
+#endif
+#endif
 #define BIT_TEST(a, n) ((1 << ((n) & 0x1F)) & (a)[(u32)(n) >> 5])
 #define BIT_SET(a, n) ((a)[(u32)(n) >> 5] |= 1 << ((n) & 0x1F))
 #define BIT_CLR(a, n) ((a)[(u32)(n) >> 5] &= ~(1 << ((n) & 0x1F)))
 
 /* (0x198 bytes each; the first also holds the globals) */
+#ifdef VERSION_F2
+typedef struct {
+    u8 unk0;
+    s8 count;           /* 0x01 */
+    u8 unk2;
+    u8 unk3;            /* 0x03 */
+    u8 unk4;
+    u8 cur;             /* 0x05 */
+    s16 unk6;           /* 0x06 */
+    u8 unk8[0x1C - 0x8];
+    s32 unk1C;          /* 0x1C: (message actions) */
+    s32 unk20;          /* 0x20 */
+    u8 unk24;           /* 0x24: the character kind we play */
+    u8 unk25;           /* 0x25 */
+    u8 unk26[0x30 - 0x26];
+    s8 unk34;           /* 0x30 in File 2 */
+    u8 unk35[0x198 - 0x31];
+} Unk3AEF50;
+#else
+#ifdef VERSION_F2
+typedef struct {
+    u8 unk0;
+    s8 count;           /* 0x01 */
+    u8 unk2;
+    u8 unk3;            /* 0x03 */
+    u8 unk4;
+    u8 cur;             /* 0x05 */
+    s16 unk6;           /* 0x06 */
+    u8 unk8[0x1C - 0x8];
+    s32 unk1C;          /* 0x1C: (message actions) */
+    s32 unk20;          /* 0x20 */
+    u8 unk24;           /* 0x24: the character kind we play */
+    u8 unk25;           /* 0x25 */
+    u8 unk26[0x30 - 0x26];
+    s8 unk34;           /* 0x30 in File 2 */
+    u8 unk35[0x198 - 0x31];
+} Unk3AEF50;
+#else
+#ifdef VERSION_F2
+typedef struct {
+    u8 unk0;
+    s8 count;           /* 0x01 */
+    u8 unk2;
+    u8 unk3;            /* 0x03 */
+    u8 unk4;
+    u8 cur;             /* 0x05 */
+    s16 unk6;           /* 0x06 */
+    u8 unk8[0x1C - 0x8];
+    s32 unk1C;          /* 0x1C: (message actions) */
+    s32 unk20;          /* 0x20 */
+    u8 unk24;           /* 0x24: the character kind we play */
+    u8 unk25;           /* 0x25 */
+    u8 unk26[0x30 - 0x26];
+    s8 unk34;           /* 0x30 in File 2 */
+    u8 unk35[0x198 - 0x31];
+} Unk3AEF50;
+#else
 typedef struct {
     u8 unk0;
     s8 count;           /* 0x01 */
@@ -39,6 +140,9 @@ typedef struct {
     s8 unk34;           /* 0x34 */
     u8 unk35[0x198 - 0x35];
 } Unk3AEF50;
+#endif
+#endif
+#endif
 
 typedef struct {
     s8 unk0;
@@ -778,7 +882,7 @@ s32 Scr_Message(u32 *args) {
         Msg_Queue(&m);
     }
     if (D_0048BF60.unkA7 != 0) {
-        publish_forced_selected_actor_terminal_state_with_optional_partial_state_restore(0);
+        force_player_terminal_state(0);
     }
     D_0048BF50[0] = 0;
     return 0;
@@ -1690,6 +1794,9 @@ s32 Scr_FlagWordClearTold(s32 *args) {
     return 0;
 }
 
+#ifdef VERSION_F2
+extern u16 D_0048AFB4[][6];
+#endif
 /* Op 0xB8: if flag word args[0]'s bit args[1] (column 0) is args[2] */
 s32 script_op_condition_strided_halfword_bank_base(u32 *args) {
     s32 row = args[0];
@@ -1699,13 +1806,21 @@ s32 script_op_condition_strided_halfword_bank_base(u32 *args) {
 
     D_0048BE70.unk78[CUR]++;
     if (v != 0) {
+#ifdef VERSION_F2
+        w = &D_0048AFB4[row][0];
+#else
         w = &D_0048AFB0[row][0];
+#endif
         if (!(*w & (1 << bit))) {
             Script_SkipFalseIf();
             return 2;
         }
     } else {
+#ifdef VERSION_F2
+        w = &D_0048AFB4[row][0];
+#else
         w = &D_0048AFB0[row][0];
+#endif
         if (*w & (1 << bit)) {
             Script_SkipFalseIf();
             return 2;
@@ -1971,12 +2086,20 @@ s32 func_0065C570(u32 *args) {
         if (z->kind == 0) {
             if (z->u.id == id) {
                 z->unk73 = 1;
+#ifdef VERSION_F2
+                FIELD(z, u16, 0x6A) = (a << 12) | b;
+#else
                 *(u16 *)&z->unk74 = (a << 12) | b;
+#endif
             }
         } else if (z->kind == 2) {
             if (z->u.id == id) {
                 z->unk72 = 1;
+#ifdef VERSION_F2
+                FIELD(z, u16, 0x6A) = (a << 12) | b;
+#else
                 *(u16 *)&z->unk74 = (a << 12) | b;
+#endif
             }
         }
     }
@@ -2251,8 +2374,13 @@ s32 Scr_SetExamine(u32 *args) {
                 reset_collision_proxy_type_five_contact_status_fields_candidate(z);
                 z->on = 1;
                 z->unk50 = v;
+#ifdef VERSION_F2
+                FIELD(z, s16, 0x68) = w;
+                FIELD(z, s16, 0x6A) = 0;
+#else
                 z->unk6A = w;
                 *(s16 *)&z->unk6C = 0;
+#endif
                 z->unk74 = -1;
             }
             z = z->next;
@@ -2284,8 +2412,13 @@ s32 script_op_set_type_five_indexed_halfword(u32 *args) {
                 slot &= 7;
                 z->on = 1;
                 z->unk50 = v;
+#ifdef VERSION_F2
+                FIELD(z, u8, 0x6D) |= 1 << slot;
+                *(u16 *)((u8 *)z + slot * 2 + 0x58) = v;
+#else
                 z->unk59 |= 1 << slot;
                 z->unk5A[slot] = v;
+#endif
             }
             z = z->next;
         } else {
@@ -2306,11 +2439,18 @@ s32 Scr_PlaceNpc(u32 *args) {
     return 0;
 }
 
+#ifdef VERSION_F2
+extern u32 D_0048BFA0[];
+#endif
 /* Op 0x164: Enemy group args[0] gone (its bit in D_0048BBC0). */
 s32 Scr_SetEnemyGroupGone(u32 *args) {
     u32 n = args[0];
 
+#ifdef VERSION_F2
+    D_0048BFA0[n >> 5] |= 1 << (n & 0x1F);
+#else
     D_0048BBC0[n >> 5] |= 1 << (n & 0x1F);
+#endif
     return 0;
 }
 
@@ -2457,7 +2597,11 @@ s32 test_selected_player_BA0_mask20000_or_control_gate_candidate(void) {
 s32 set_callback_cancel_phase_when_selected_player_control_gate_matches_candidate(u8 *j, u8 v, s32 mode) {
     DrawObjFull *p = &D_00476DD0[D_0048BF60.unk1D];
 
+#ifdef VERSION_F2
+    if ((p->unkBA0 & 0x4000000) || func_0058EBD0()) {
+#else
     if ((p->unkBA0 & 0x20000) || test_selected_control_lock_byte_or_player_BA0_mask80000_candidate()) {
+#endif
         j[4] = v;
         if (mode == 1) {
             publish_actor_pending_interaction_code_candidate(p, 0);

@@ -831,9 +831,13 @@ void update_surface_and_probe_signed_offset_state_candidate(Thing *t, s8 *s) {
         p[2] = t->pos[2] + w[2];
         break;
     }
+#ifdef VERSION_F2
+    if ((s[1] = classify_floor_basis_up_heading_relative_to_work_yaw_candidate(t, p)) != 0) {
+#else
     if ((s[1] = classify_floor_basis_up_heading_relative_to_work_yaw_candidate(t, p)) == 0) {
         t->unk174 = 0;
     } else {
+#endif
         t->unk174 = 1;
     }
 }

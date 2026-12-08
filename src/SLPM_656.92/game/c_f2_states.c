@@ -265,3 +265,69 @@ void Thing_RunReviveTurn(Thing *t) {
     }
     func_0057E760(t, next);
 }
+
+/* The bytes that the wait-and-show state reads. */
+typedef struct {
+    u8 pad0[1];
+    s8 visible;         /* 0x001 */
+    u8 pad2[8];
+    u8 step;            /* 0x00A */
+    u8 padB[3];
+    s16 timer;          /* 0x00E */
+    u8 pad10[0x546 - 0x10];
+    u16 flags;          /* 0x546 */
+    u8 pad548[0xBB0 - 0x548];
+    u8 slot;            /* 0xBB0 */
+    u8 padBB1[0xBBB - 0xBB1];
+    u8 statusHigh;      /* 0xBBB */
+    u8 padBBC[1];
+    u8 signal;          /* 0xBBD */
+    u8 padBBE[0xBC9 - 0xBBE];
+    u8 unkBC9;          /* 0xBC9 */
+    u8 padBCA[0xC48 - 0xBCA];
+    u8 unkC48;          /* 0xC48 */
+} StateView;
+
+extern u8 D_0071A05A[];
+extern u8 D_0071A05E[];
+extern u8 D_0023BF7C;
+void request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(Thing *o, s32 motion, f32 start);
+
+/* Waits hidden until its slot's record flag is set, then shows the character and plays motion 6; a delay scaled from its
+   unkBC9 byte follows, after which the record is marked with 6 (and sent) while the animation keeps ticking. Step 3 hides it. */
+void tick_hidden_signal(StateView *a) {
+    s32 left;
+
+    a->flags |= 5;
+    a->signal = 1;
+    switch (a->step) {
+    case 0:
+        a->step++;
+        a->visible = 0;
+        a->statusHigh = 0;
+        break;
+    case 1:
+        if (D_0071A05E[a->slot * 0x60] != 0) {
+            a->step++;
+            a->visible = 1;
+            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40((Thing *)a, 6, 0.0f);
+            activate_actor_animation_track_banks((Thing *)a);
+            a->timer = a->unkBC9 * 60 / D_0023BF7C;
+        }
+        break;
+    case 2:
+        left = a->timer - 1;
+        a->timer = left;
+        if ((s16)left < 0) {
+            a->step++;
+            a->unkC48 = 6;
+            D_0071A05A[a->slot * 0x60] = 6;
+            conditionally_encode_actor_action_and_flush_changed_record_candidate((Thing *)a, 0x32);
+        }
+        tick_actor_animation_tracks_candidate((Thing *)a, 1.0f);
+        break;
+    case 3:
+        a->visible = 0;
+        break;
+    }
+}

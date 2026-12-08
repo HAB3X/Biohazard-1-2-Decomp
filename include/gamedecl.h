@@ -148,7 +148,7 @@ f32 query_floor_height_and_return_class_with_local_scratch_candidate(const f32 *
 s32 query_swept_sphere_grid_and_collect_contacts_candidate(f32 r, f32 *from, f32 *to, f32 *n, f32 *push, f32 *q, u32 mask, u32 mask2, s32 thing);
 void func_005E8600(void);
 void reset_runtime_route_point_records_and_count_candidate(void);   /* (pools.c) clears the nodes */
-void publish_forced_selected_actor_terminal_state_with_optional_partial_state_restore(s32 a);
+void force_player_terminal_state(s32 a);
 void Players_Update(void);
 void postprocess_eight_actor_slots_room_motion_state_and_authority_statistics_candidate(void);
 void register_unique_room_entity_kind_and_id_in_first_free_slot(u8 type, s16 id);

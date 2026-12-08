@@ -249,7 +249,7 @@ void unregister_first_room_entity_matching_kind_and_signed_id(u8 type, s32 id);
 void route_six_byte_type_six_two_argument_message(u8 i, s8 v);
 s8 find_nearest_route_point_index_for_neighbor_filters_candidate(f32 *pos, s8 a, s8 b, s8 c);
 s8 sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(f32 *pos, s8 a, s8 b, s8 c, s8 d);
-void write_record_pose_fields_with_optional_type4e_event_candidate(EnemyRec *e, f32 *pos, s32 a, s32 b, s8 c);
+void write_record_pose(EnemyRec *e, f32 *pos, s32 a, s32 b, s8 c);
 void initialize_record_route_from_integer_xyz_or_clear_cursor_candidate(void);
 void net_flps0004(SpriteBox *b);
 
@@ -379,8 +379,24 @@ void initialize_claim_owner_arrays_and_clear_pending_member_commands(void) {
     clear_four_pending_command_slots_for_four_session_members();
 }
 
+#ifdef VERSION_F2
+void func_005BEBF0(void);
+void func_00692AA0(void);
+void func_0065FDB0(void);
+extern u8 D_24AF3C[3];
+#endif
 void reset_pools_initialize_roster_and_session_actor_flags_candidate(void) {
+#ifdef VERSION_F2
+    s32 i;
+
+#endif
     func_005BA390();
+#ifdef VERSION_F2
+    func_005BEBF0();
+    func_00692AA0();
+    for (i = 2; i >= 0; i--) {
+        D_24AF3C[i] = 0;
+#else
     func_005BA5A0();
     func_00685280();
     D_0048BF60.unk36 = 1;
@@ -389,7 +405,15 @@ void reset_pools_initialize_roster_and_session_actor_flags_candidate(void) {
     D_0023BD85 = 0;
     initialize_claim_owner_arrays_and_clear_pending_member_commands();
     is_session_submode_1_or_2();
+#endif
 }
+#ifdef VERSION_F2
+    (*(u8 *)0x4912D6) = 1;
+    (*(u8 *)0x490104) = 0xFF;
+    func_0065FDB0();
+    (*(u16 *)0x3137BA) = (*(u8 *)0x308073);
+}
+#endif
 
 /* Per-scenario set-up. */
 void prepare_current_scenario_resource_subsystems_candidate(void) {
@@ -837,7 +861,7 @@ s8 test_record_byte44_equals_one(EnemySlot *e) {
 }
 
 /* Places t from record e: its unk10 and unk16 from the record's position and v (find_nearest_route_point_index_for_neighbor_filters_candidate,
-   sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate), its countdown, then write_record_pose_fields_with_optional_type4e_event_candidate. */
+   sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate), its countdown, then write_record_pose. */
 void initialize_record_route_work_and_publish_pose_fields_candidate(EnemyRec *e, EnemyPlace *t, s32 a, s32 b, s8 *v, s32 c) {
     f32 pos[3];
 
@@ -847,7 +871,7 @@ void initialize_record_route_work_and_publish_pose_fields_candidate(EnemyRec *e,
     t->unk10 = find_nearest_route_point_index_for_neighbor_filters_candidate(pos, v[1], v[2], v[0]);
     t->unk16 = sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(pos, v[1], v[2], v[0], (s8)t->unk10);
     seed_record_route_work_timer_from_ten_times_parameter_candidate((EnemySlot *)e, t);
-    write_record_pose_fields_with_optional_type4e_event_candidate(e, pos, a, b, (s8)c);
+    write_record_pose(e, pos, a, b, (s8)c);
     t->unk18 = 0;
 }
 

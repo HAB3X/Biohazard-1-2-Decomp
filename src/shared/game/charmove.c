@@ -376,7 +376,11 @@ s32 gate_actor_health_adjustment_and_refresh_remote_class_candidate(DrawObjFull 
 s32 admit_owner_periodic_effect_for_flagged_motion_states_except_substate34(DrawObjFull *o);
 void Char_Recover(DrawObjFull *o, s32 cond);
 void serialize_actor_state_message_candidate(DrawObjFull *o, s32 kind);
+#ifdef VERSION_F2
+s32 is_locally_controlled_actor_candidate(void *o);
+#else
 s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
+#endif
 s32 QuestNet_IsRunning(void);
 void set_actor_flag400_and_reset_motion_candidate(DrawObjFull *o);
 void actor_recovery_or_action_four_transition_candidate(DrawObjFull *o, s32 a);
@@ -517,7 +521,11 @@ s32 Char_CheckWalkTurn(DrawObjFull *o);
 s32 Char_CheckResumeRun(DrawObjFull *o);
 s32 animation_event_crosses_frame_candidate_00543460(DrawObjFull *o, s32 layer, f32 frame, f32 speed);
 DrawObjFull *func_00651300(s32 i);
+#ifdef VERSION_F2
+void ItemSlot_Release(u8 slot, u8 owner);
+#else
 void ItemSlot_Release(u8 item, u8 who);
+#endif
 s32 pickup_confirmation_ui_service(DrawObjFull *o, s32 a);
 s32 execute_single_inventory_admission_result_candidate(DrawObjFull *o, u8 item, u8 at, s8 how);
 void Char_StepPickUp(DrawObjFull *o);
@@ -996,10 +1004,22 @@ void build_rotated_actor_displacement_candidate_0062CA30(DrawObjFull *o) {
     o->unk38[2] += v[2];
 }
 
+#ifdef VERSION_F2
+void func_00631CE0(void);
+typedef struct {
+    u8 pad0[0x10AC];
+    u8 held[3];         /* 0x10AC */
+    u8 pad10AF[0x10B6 - 0x10AF];
+    u8 extra;           /* 0x10B6 */
+} HeldView;
+#endif
 /* Drops what character o holds (a: 0 our own player only, 1 the others only, else any): puts
    away the item in hand, then once (0x2000000) drops the extra items (unkC84, and unkC88 for
    character 6). Returns how many dropped, -1 when nothing. */
 s32 Char_DropHeldItems(DrawObjFull *o, s32 a) {
+#ifdef VERSION_F2
+    HeldView *view = (HeldView *)o;
+#endif
     s32 n;
     s32 m;
 
@@ -1012,6 +1032,9 @@ s32 Char_DropHeldItems(DrawObjFull *o, s32 a) {
         if (o->kind != D_0048BF60.unk1D) {
             return -1;
         }
+#ifdef VERSION_F2
+        func_00631CE0();
+#endif
         break;
     case 1:
         if (o->kind == D_0048BF60.unk1D) {
@@ -1035,6 +1058,18 @@ s32 Char_DropHeldItems(DrawObjFull *o, s32 a) {
     if (o->unkB98 == 6) {
         n = (s8)(n + append_eligible_owned_resources_and_regroup_auxiliary_list_candidate(o->kind, o->unkC88, 0x20));
     }
+#ifdef VERSION_F2
+    if (o->isNpc != 0) {
+        ItemSlot_Release(view->held[0], o->kind);
+        ItemSlot_Release(view->held[1], o->kind);
+        ItemSlot_Release(view->held[2], o->kind);
+        ItemSlot_Release(view->extra, o->kind);
+        view->held[0] = 0;
+        view->held[1] = 0;
+        view->held[2] = 0;
+        view->extra = 0;
+    }
+#endif
     memset(o->unkC84, 0, 4);
     memset(o->unkC88, 0, 0x20);
     if (m == 1) {
@@ -1044,42 +1079,119 @@ s32 Char_DropHeldItems(DrawObjFull *o, s32 a) {
     return n;
 }
 
+#ifdef VERSION_F2
+extern u16 D_0038AE12[];
+void func_0034B7D0(s32 a, s32 b, s32 c);
+typedef struct {
+    u8 pad0[0x148];
+    u8 attackerKind;    /* 0x148 */
+    u8 attackerSlot;    /* 0x149 */
+    u8 attackerKind2;   /* 0x14A */
+    u8 attackerSlot2;   /* 0x14B */
+    u8 pad14C[0xB3C - 0x14C];
+    DrawObjFull *target; /* 0xB3C */
+} ReportView;
+typedef struct {
+    u8 pad0[0x1096];
+    u8 hitBy;           /* 0x1096 */
+    u8 hitTo;           /* 0x1097 */
+} HitLinkView;
+#endif
 /* o was hit by its attacker (unkB24) on behalf of player 0x149 (or 0x14B): an online hit counts
    (D_00389692) and is reported (messages 7 and 8) unless both are on the same team. */
 void Net_ReportHit(DrawObjFull *o) {
     DrawObjFull *q;
+#ifdef VERSION_F2
+    DrawObjFull *p = ((ReportView *)o)->target;
+#else
     DrawObjFull *p = FIELD(o, DrawObjFull *, 0xB24);
+#endif
 
+#ifdef VERSION_F2
+    if (((ReportView *)o)->attackerKind != 0) {
+        if (((ReportView *)o)->attackerKind2 != 0) {
+#else
     if (FIELD(o, u8, 0x148) != 0) {
         if (FIELD(o, u8, 0x14A) != 0) {
+#endif
             return;
         }
+#ifdef VERSION_F2
+        if (((ReportView *)o)->attackerSlot2 >= D_0023BE14) {
+#else
         if (FIELD(o, u8, 0x14B) >= D_0023BE14) {
+#endif
             return;
         }
+#ifdef VERSION_F2
+        q = &D_00476DD0[((ReportView *)o)->attackerSlot2];
+#else
         q = &D_00476DD0[FIELD(o, u8, 0x14B)];
+#endif
     } else {
+#ifdef VERSION_F2
+        if (((ReportView *)o)->attackerSlot >= D_0023BE14) {
+#else
         if (FIELD(o, u8, 0x149) >= D_0023BE14) {
+#endif
             return;
         }
+#ifdef VERSION_F2
+        q = &D_00476DD0[((ReportView *)o)->attackerSlot];
+#else
         q = &D_00476DD0[FIELD(o, u8, 0x149)];
+#endif
     }
     if (p == NULL || p->active == 0 || p->visible == 0) {
         return;
     }
+#ifdef VERSION_F2
+    if (p->type == 0 && q->kind == p->kind) {
+#else
     if (p->type == 0 && q->unkB98 == p->unkB98) {
+#endif
         return;
     }
     if (is_locally_controlled_actor_candidate(q) == 1) {
+#ifdef VERSION_F2
+        D_0038AE12[0]++;
+#else
         D_00389692[0]++;
+#endif
         if (p->type == 0) {
+#ifdef VERSION_F2
+            func_0034B7D0(7, (u16)(((p->unkB98 & 0xF) << 12) | (p->unkBB4 & 0xFFF)), 0);
+#else
             func_0034B7D0(7, p->unkB98, 0);
+#endif
         }
     }
     if (is_locally_controlled_actor_candidate(p) == 1 && p->type == 0) {
+#ifdef VERSION_F2
+        func_0034B7D0(8, (u16)(((q->unkB98 & 0xF) << 12) | (q->unkBB4 & 0xFFF)), 0);
+    }
+    if (q->type == 0) {
+        ((HitLinkView *)q)->hitTo = 0;
+        ((HitLinkView *)q)->hitBy = 0;
+    }
+    if (p->type == 0) {
+        ((HitLinkView *)p)->hitTo = 0;
+        ((HitLinkView *)p)->hitBy = 0;
+    }
+    if (q->type == 0) {
+        switch (p->type) {
+        case 0:
+            ((HitLinkView *)q)->hitBy = p->kind + 1;
+            ((HitLinkView *)p)->hitTo = q->kind + 1;
+            break;
+#else
         func_0034B7D0(8, q->unkB98, 0);
+#endif
     }
 }
+#ifdef VERSION_F2
+}
+#endif
 
 /* o stops (unkBD0) with status 0x10000; for our own player D_003065A8 is set. */
 void set_actor_flag_10000_and_local_status_byte_on_authority_candidate(DrawObjFull *o) {
@@ -2219,17 +2331,44 @@ void Char_UpdateBleedPoison(DrawObjFull *o) {
    gives the original's load order of the constants. */
 #pragma push
 #pragma opt_lifetimes off
+#ifdef VERSION_F2
+extern u32 D_00728520[];
+extern f32 D_00728480[];
+extern u8 D_0048BF93[];
+extern u8 D_0048BF7D[];
+void func_00633540(DrawObjFull *o, s32 a);
+void func_007DC7A0(DrawObjFull *o);
+void func_006BC0C0(void);
+#endif
 s32 Player_UpdateVirus(DrawObjFull *o) {
     f32 cur = (f32)(u32)o->unkBAC;
+#ifdef VERSION_F2
+    f32 hold1 = 1.0f;
+    f32 hold2 = hold1;
+    f32 hold3 = hold1;
+    f32 add = (f32)D_00728520[o->unkB98];
+    u8 step = 60;
+#else
     f32 hold1 = 100.0f;
+#endif
     f32 rate = 0.0f;
+#ifndef VERSION_F2
     f32 hold2 = hold1;
     u32 add = D_006E6C90[o->unkB98];
     u8 step = 60;
     f32 hold3 = hold1;
+#endif
     f32 t;
     u32 max;
+#ifdef VERSION_F2
+    u32 nv;
+#endif
 
+#ifdef VERSION_F2
+    if (return_disabled_resident_feature_query_zero_candidate(8) != 0) {
+        return 0;
+    }
+#endif
     if (D_0048BF88[0] != 0) {
         return 0;
     }
@@ -2239,23 +2378,75 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
     if (o->kind != D_0048BF7D[0]) {
         return 0;
     }
+#ifdef VERSION_F2
+    if (o->unkBA0 & 0x10000000) {
+#else
     if (o->unkBA0 & 0x400000) {
+#endif
         return 0;
     }
+#ifdef VERSION_F2
+    if (o->unkBA0 & 4) {
+        if (D_00306590.unk1A == 10) {
+            if (o->unkBA0 & 8) {
+                rate = 90.0f;
+            } else if (o->unkB98 == 2 && o->unk54F == 0x41 && o->act[2] >= 3) {
+                rate = 12.0f;
+            } else {
+                rate = 2.0f;
+            }
+        } else {
+            if (o->unkBA0 & 8) {
+                rate = 120.0f;
+            } else if (o->unkB98 == 2 && o->unk54F == 0x41 && o->act[2] >= 3) {
+                rate = 20.0f;
+            } else {
+                rate = 60.0f;
+            }
+        }
+    } else {
+        if (o->unkBA0 & 8) {
+#else
     if (o->unkBA0 & 0x10) {
+#endif
         rate = 60.0f;
     }
     if (o->unkB98 == 2 && o->unk54F == 0x41 && o->act[2] >= 3) {
         rate = 10.0f;
     }
+#ifdef VERSION_F2
+    }
+    if (o->unk54F == 0x46) {
+        rate = 30.0f;
+    }
+#endif
     if (o->unkBB4 != 0) {
+#ifdef VERSION_F2
+        add *= D_00728480[o->unkBBE & 7];
+    }
+    if (Char_FindItemSlot(o, 0x1A4) != 0) {
+        add *= 0.75f;
+#else
         rate *= D_006E6BF0[o->unkBBE & 7];
+#endif
     }
     if (rate != 0.0f) {
+#ifdef VERSION_F2
+        if (return_disabled_resident_feature_query_zero_candidate(0xAD) == 0) {
+#endif
         if (is_locally_controlled_actor_candidate(o) == 1) {
+#ifdef VERSION_F2
+                func_006BC0C0();
+#else
             start_or_extend_actor_stat_notification_candidate();
+#endif
         }
+#ifdef VERSION_F2
+        }
+        add = add * rate / (f32)(D_00306590.unkC ? 30 : 60);
+#else
         add = (f32)add * rate / (f32)(D_00306590.unkC ? 30 : 60);
+#endif
         step = 2;
     } else if (D_0048BF93[0] != 0) {
         return 0;
@@ -2266,7 +2457,11 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
         o->unkBBA = 0;
         return 0;
     }
+#ifdef VERSION_F2
+    if (o->unkBA0 & 0x10) {
+#else
     if (o->unkBA0 & 0x400) {
+#endif
         o->unkBB6 = 0;
         o->unkBB8 = 0;
         o->unkBBA = 0;
@@ -2287,7 +2482,11 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
         }
         o->unkBB6 = t;
     }
+#ifdef VERSION_F2
+    add *= hold1;
+#else
     add = (f32)add * (hold1 / 100.0f);
+#endif
     if (o->unkBA4 & 0x10) {
         o->unkBA4 &= ~0x10;
         o->unkBB8 = 10800;
@@ -2300,7 +2499,11 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
         }
         o->unkBB8 = t;
     }
+#ifdef VERSION_F2
+    add *= hold2;
+#else
     add = (f32)add * (hold2 / 100.0f);
+#endif
     if (o->unkBA4 & 0x20) {
         o->unkBA4 &= ~0x20;
         o->unkBBA = 1800;
@@ -2313,8 +2516,13 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
         }
         o->unkBBA = t;
     }
+#ifdef VERSION_F2
+    add *= hold3;
+    cur += add;
+#else
     add = (f32)add * (hold3 / 100.0f);
     cur += (f32)add;
+#endif
     max = D_006E6C70[o->unkB98];
     if (!(100.0f * (cur / (f32)max) < D_00239DC8)) {
         cur = (f32)max;
@@ -2333,12 +2541,21 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
             o->unkBA4 |= 0x10000000;
             func_0034B7D0(0x24, 0, 0);
         }
+#ifdef VERSION_F2
+        if (o->unkBA0 & 8) {
+            o->unkBA0 &= ~8;
+#else
         if (o->unkBA0 & 0x18) {
             o->unkBA0 &= ~0x18;
+#endif
             switch (o->type) {
             case 0:
                 if (o->isNpc && o->unk1E2 != D_00306590.unk1C) {
+#ifdef VERSION_F2
+                    o->unkBA0 |= 0xC0;
+#else
                     o->unkBA0 |= 0x60;
+#endif
                     Char_DropHeldItems(o, 0);
                     o->unk54F = 0xA0;
                     o->act[0] = 4;
@@ -2346,11 +2563,23 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
                     o->act[2] = 0;
                     o->act[3] = 0;
                     Char_SaveStart(o);
+#ifdef VERSION_F2
+                    func_007DC7A0(o);
+#else
                     relocate_single_actor_to_admitted_plain_node_candidate(o);
+#endif
                 } else {
+#ifdef VERSION_F2
+                    o->unkBA0 |= 0x40;
+#else
                     o->unkBA0 |= 0x20;
+#endif
                     if (is_idle() == 1) {
+#ifdef VERSION_F2
+                        o->unkBA0 |= 0x10000;
+#else
                         o->unkBA0 |= 0x40000000;
+#endif
                     }
                     Char_DropHeldItems(o, 0);
                     o->unk54F = 0xA0;
@@ -2362,7 +2591,11 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
                 }
                 break;
             case 1:
+#ifdef VERSION_F2
+                o->unkBA0 |= 0x80;
+#else
                 o->unkBA0 |= 0x40;
+#endif
                 Char_DropHeldItems(o, 0);
                 o->unk54F = 0xA0;
                 o->act[0] = 4;
@@ -2373,16 +2606,30 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
                 break;
             }
         } else {
+#ifdef VERSION_F2
+            func_00633540(o, 2);
+#else
             actor_recovery_or_action_four_transition_candidate(o, 2);
+#endif
             if (o->type == 0 && o->isNpc && o->unk1E2 != D_00306590.unk1C) {
+#ifdef VERSION_F2
+                func_007DC7A0(o);
+#else
                 relocate_single_actor_to_admitted_plain_node_candidate(o);
+#endif
             }
         }
         return 1;
     }
+#ifdef VERSION_F2
+    nv = cur;
+    notify_progression_gauge_threshold_crossings_candidate(o, o->unkBAC, nv);
+    o->unkBAC = nv;
+#else
     add = cur;
     notify_progression_gauge_threshold_crossings_candidate(o, o->unkBAC, add);
     o->unkBAC = add;
+#endif
     return 0;
 }
 #pragma pop
@@ -2917,11 +3164,22 @@ void Char_FindFloor(DrawObjFull *o, f32 *p, s32 want) {
    falls from (0x170) is reset; when it is hit (status 0x88) there, it goes back to where it was
    last frame (0x44, heading 0xA0). */
 void Char_UpdateFloor(DrawObjFull *o) {
+#ifdef VERSION_F2
+    Vec3 probe;
+    f32 *probeY = &probe.y;
+#else
     Vec3 p;
+#endif
 
+#ifdef VERSION_F2
+    probe = *(Vec3 *)o->unk38;
+    *probeY += 50.0f;
+    Char_FindFloor(o, &probe.x, 0xFF);
+#else
     p = *(Vec3 *)o->unk38;
     p.y += 50.0f;
     Char_FindFloor(o, &p.x, 0xFF);
+#endif
     switch (o->unk174) {
     case 3:
         o->unk174 = 3;
@@ -2932,17 +3190,30 @@ void Char_UpdateFloor(DrawObjFull *o) {
             o->unk170 = 160.0f + o->unk38[1];
         }
         break;
+#ifdef VERSION_F2
+    case 0:
+    case 1:
+        o->unk188 = 0;
+#endif
     default:
+#ifdef VERSION_F2
+        if (o->unk170 == *probeY) {
+#else
         if (o->unk170 == p.y) {
+#endif
             o->unk170 = o->unk38[1];
         }
         break;
     }
+#ifndef VERSION_F2
     if ((o->unkBA0 & 0x88) && o->unk174 == 3) {
         *(Vec3 *)o->unk38 = *(Vec3 *)o->unk44;
         *(Rot4 *)&o->unk90 = *(Rot4 *)o->unkA0;
+#endif
     }
+#ifndef VERSION_F2
 }
+#endif
 
 /* While the head bone is more than D_00239E8C above the feet, sets bone 1's 0x74 from how far,
    scaled by 0xAA8 and the character's size (never below the scaled 0xAA8). */
@@ -3562,7 +3833,11 @@ s32 enter_action_two_state15_for_selected_character_one_candidate(DrawObjFull *o
 
 /* Probes dist ahead of o (10 up) for what is there (mask, 0: all but walls): its kind (0x528 the
    point, 0x534 the surface), 0 for nothing. */
+#ifdef VERSION_F2
+s32 Char_ProbeAhead(DrawObjFull *o, s32 mask, s32 b, f32 dist) {
+#else
 u16 Char_ProbeAhead(DrawObjFull *o, s32 mask, s32 b, f32 dist) {
+#endif
     s32 kind;
     f32 p[3];
 
@@ -5565,52 +5840,6 @@ void Char_RunKindStep(DrawObjFull *o) {
     o->unkBA0 &= ~0x200;
     jtbl_006DED10[o->act[1]](o);
 }
-
-/* Kind 0: standing (its motion started, then looped). */
-#ifdef NON_MATCHING /* first draft: delay slots in the case tests */
-void Char_StepStand(DrawObjFull *o) {
-    o->unkBA4 |= 0x100;
-    o->unk548 &= ~1;
-    if (Char_TakeMotionChange(o)) {
-        o->act[2] = 0;
-    }
-    if (Char_CheckConditionChange(o)) {
-        return;
-    }
-    switch (o->act[2]) {
-    case 0:
-        o->act[2]++;
-        o->unk54F = 0;
-        o->unkD10[0] = 0;
-        Char_ClearStart(o);
-        o->unkC0[0] = 0.0f;
-        o->unkC0[1] = 0.0f;
-        o->unkC0[2] = 0.0f;
-        o->unkBA8 = 1.0f;
-        Char_StartMotion(o, 0x2050, 0.0f, 0.0f);
-        activate_actor_animation_track_banks(o);
-        break;
-    case 1:
-        o->act[2] = 10;
-        o->unk54F = 0;
-        o->unkD10[0] = 0;
-        Char_ClearStart(o);
-        o->unkBA8 = 1.0f;
-    case 10:
-        if (tick_actor_animation_tracks_candidate(o, 1.0f) == 1) {
-            o->act[2]++;
-            if (o->unk520 != 0x2001) {
-                Char_StartMotion(o, 0x2051, 0.0f, 8.0f);
-                activate_actor_animation_track_banks(o);
-            }
-        }
-        break;
-    case 11:
-        tick_actor_animation_tracks_candidate(o, 1.0f);
-        break;
-    }
-}
-#endif
 
 /* Way 0 (standing about): after two frames, a character not busy with something (actions 3-5,
    7) goes back to standing. */

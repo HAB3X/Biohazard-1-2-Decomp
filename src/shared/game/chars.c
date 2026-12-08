@@ -48,7 +48,11 @@ typedef struct {
 extern LoadedChars D_0070E4D0;
 extern Slot1468 D_0047F4D0[];
 extern u8 D_003BB520[][0x824];
+#ifdef VERSION_F2
+extern u8 D_004A8180[][0x1F48];
+#else
 extern u8 D_004A8180[][0x1F44];
+#endif
 extern SlotBufView D_0047FCD8[];    /* D_0047F4D0[].buf (0x808) */
 extern f32 D_00712280[];
 

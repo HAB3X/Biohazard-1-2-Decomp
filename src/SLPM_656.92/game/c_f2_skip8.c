@@ -12,22 +12,12 @@
 #include "gamedecl.h"
 
 extern f32 D_00239CB0;
-typedef struct {
-    f32 v[3];
-} ItemVec3;
 
 typedef struct {
     u16 v;
     u8 unk2[2];
 } PoseEntry;
 
-extern PoseEntry D_00730390[][4];
-extern u8 D_007175A0[0x200];
-extern u8 D_00716770[0x204];
-ItemInfo *ItemSlot_GetInfo(u8 i);
-void ItemSlot_MakeArea(ItemSlot *e);
-s32 ItemObj_Free(ItemObj *o);
-ItemObj *ItemObj_New(s32 id, s32 a);
 DrawObjFull *func_00651300(s32 i);
 s32 ItemSlot_TestFlags(u8 item, s32 flag);
 s32 Char_FindItemSlot(DrawObjFull *o, u16 id);
@@ -55,76 +45,19 @@ void set_rgb_palette_entry_and_publish_opaque_color(s32 n);
 void release_first_matching_asset_for_each_key_in_range_candidate(s32 key, s32 n);
 void load_costume_asset_31b0(DrawObjFull *o);
 void load_stage_asset_variant(DrawObjFull *o);
-extern u16 D_0038AE12[];
+
 extern u32 D_0023BE14;
-u32 append_eligible_owned_resources_and_regroup_auxiliary_list_candidate(s8 who, u8 *items, s32 n);
-void *memset(void *p, s32 c, u32 n);
-void func_00631CE0(void);
-void ItemSlot_Release(u8 slot, u8 owner);
-s32 is_locally_controlled_actor_candidate(void *o);
-void func_0034B7D0(s32 a, s32 b, s32 c);
 
-/* A character's held item slots (0x10AC) and the spare one (0x10B6). */
-typedef struct {
-    u8 pad0[0x10AC];
-    u8 held[3];         /* 0x10AC */
-    u8 pad10AF[0x10B6 - 0x10AF];
-    u8 extra;           /* 0x10B6 */
-} HeldView;
-
-/* A character's hit record (0x148: who hit it) and its current target (0xB3C). */
-typedef struct {
-    u8 pad0[0x148];
-    u8 attackerKind;    /* 0x148 */
-    u8 attackerSlot;    /* 0x149 */
-    u8 attackerKind2;   /* 0x14A */
-    u8 attackerSlot2;   /* 0x14B */
-    u8 pad14C[0xB3C - 0x14C];
-    DrawObjFull *target; /* 0xB3C */
-} ReportView;
-
-/* Who a player's hit links to: the bytes the two players of a hit store about each other. */
-typedef struct {
-    u8 pad0[0x1096];
-    u8 hitBy;           /* 0x1096 */
-    u8 hitTo;           /* 0x1097 */
-} HitLinkView;
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 f32 func_003400C0(s16 a);
 f32 func_00340100(s16 a);
 void func_005AE270(f32 radius, f32 *pos, DrawObjFull *o, s32 kind);
 void dispatch_first_active_kind83_proxy_when_point_is_outside_polygon_candidate(f32 *p, DrawObjFull *o, u8 area);
 void read_shared_vblank_counter_without_advancing_game_state(void);
-void reload_common_and_character_motion_banks_when_room_selector_changes(void);
-void func_1B2B20(void);
-void reconcile_mode_one_asset_caches_against_two_requested_room_lists_candidate(void);
-void func_006965E0(void);
-void broadcast_state2_members(void);
-void func_00662DC0(void);
-void rebuild_target_distance_bearing_admission_caches_and_sorted_lists_candidate(void);
-void clear_contact_registry_and_auxiliary_collision_boundary_candidate(void);
-void func_006897A0(void);
-void load_relocate_and_dispatch_room_sections_through_owned_callback_table_candidate(void);
-void apply_pending_actor_bound_scene_transition_control_candidate(void);
-void func_006402B0(void);
-void ItemObj_RemakeRoom(void);
-void func_00688AE0(void);
-void func_00651340(void);
-void Players_Update(void);
-void func_00346810(void);
-void func_00346900(void);
-void func_00346990(void);
-void postprocess_eight_actor_slots_room_motion_state_and_authority_statistics_candidate(void);
-void func_00651660(void);
-void func_34AC40(void);
-void initialize_scene_texture_color_and_render_program_workers_candidate(void);
-void func_1B8E30(void);
-void invoke_overlay_810F40_only_in_session_mode1(void);
+
 void func_006BA8C0(void);
 void flCompact(void);
-void admit_map_room_and_mark_its_door_record_groups_candidate(u16 room);
-void func_006AB4E0(s32 n);
-void func_1DABC0(DrawObjFull *o);
+
 extern DrawObjFull D_00476DD0[];
 
 /* Checks the floor 50 units ahead of the character (30 forward, 50 up): 1 when it is a kind-1 floor within 50 of the character's own height, 0xFF otherwise. */
@@ -152,54 +85,6 @@ u8 Char_IsFloorKind1Ahead(DrawObjFull *o, f32 *out) {
     }
     Coll_GetFloorHeight(out, &kind, 0xFF);
     return found;
-}
-
-/* The last steps of loading a room: compacts memory, sets up the actors, items, room objects and players, then starts the room's sound and map records. */
-void finalize_room_loading_and_recreate_actor_resource_instances_candidate(void) {
-    DrawObjFull *p;
-    s32 i;
-
-    read_shared_vblank_counter_without_advancing_game_state();
-    flCompact();
-    reload_common_and_character_motion_banks_when_room_selector_changes();
-    flCompact();
-    func_1B2B20();
-    reconcile_mode_one_asset_caches_against_two_requested_room_lists_candidate();
-    func_006965E0();
-    flCompact();
-    broadcast_state2_members();
-    func_00662DC0();
-    flCompact();
-    rebuild_target_distance_bearing_admission_caches_and_sorted_lists_candidate();
-    clear_contact_registry_and_auxiliary_collision_boundary_candidate();
-    func_006897A0();
-    load_relocate_and_dispatch_room_sections_through_owned_callback_table_candidate();
-    apply_pending_actor_bound_scene_transition_control_candidate();
-    flCompact();
-    func_006402B0();
-    ItemObj_RemakeRoom();
-    func_00688AE0();
-    func_00651340();
-    Players_Update();
-    func_00346810();
-    func_00346900();
-    func_00346990();
-    postprocess_eight_actor_slots_room_motion_state_and_authority_statistics_candidate();
-    func_00651660();
-    func_34AC40();
-    initialize_scene_texture_color_and_render_program_workers_candidate();
-    func_1B8E30();
-    for (i = 0, p = D_00476DD0; i < 8; i++, p++) {
-        if (p->active != 0) {
-            func_1DABC0(p);
-        }
-    }
-    read_shared_vblank_counter_without_advancing_game_state();
-    invoke_overlay_810F40_only_in_session_mode1();
-    func_006BA8C0();
-    admit_map_room_and_mark_its_door_record_groups_candidate(D_00306590.unk1C);
-    func_006AB4E0(-1);
-    D_00306590.unk3E = 0;
 }
 
 /* Triggers the zones around a character: what 0 at its feet, 1 in front (further for kind 6), 2 the polygon-exit proxy in front, 3 close in front. */
@@ -236,116 +121,6 @@ void Char_TouchZones(DrawObjFull *o, u8 what, s32 kind) {
         pos[1] = o->unk38[1];
         func_005AE270(60.0f, pos, o, kind);
         break;
-    }
-}
-
-/* Drops what the character holds into the shared list when it is knocked out (mode 0: the local player only, mode 1: the others), returning how many items. */
-s32 Char_DropHeldItems(DrawObjFull *o, s32 a) {
-    HeldView *view = (HeldView *)o;
-    s32 n;
-    s32 m;
-
-    if (o->type != 0) {
-        return -1;
-    }
-    m = (u8)a;
-    switch (m) {
-    case 0:
-        if (o->kind != D_0048BF60.unk1D) {
-            return -1;
-        }
-        func_00631CE0();
-        break;
-    case 1:
-        if (o->kind == D_0048BF60.unk1D) {
-            return -1;
-        }
-        break;
-    }
-    if (o->unkC7C != 0) {
-        ItemSlot_PutAway(o->unkC7C);
-        o->unkC7C = 0;
-        o->unkCA8 = 0;
-    }
-    if (o->unkBA4 & 0x2000000) {
-        return -1;
-    }
-    o->unkBA4 |= 0x2000000;
-    if (o->unkC84[0] == 0 && o->unkC88[0] == 0) {
-        return -1;
-    }
-    n = (s8)append_eligible_owned_resources_and_regroup_auxiliary_list_candidate(o->kind, o->unkC84, 4);
-    if (o->unkB98 == 6) {
-        n = (s8)(n + append_eligible_owned_resources_and_regroup_auxiliary_list_candidate(o->kind, o->unkC88, 0x20));
-    }
-    if (o->isNpc != 0) {
-        ItemSlot_Release(view->held[0], o->kind);
-        ItemSlot_Release(view->held[1], o->kind);
-        ItemSlot_Release(view->held[2], o->kind);
-        ItemSlot_Release(view->extra, o->kind);
-        view->held[0] = 0;
-        view->held[1] = 0;
-        view->held[2] = 0;
-        view->extra = 0;
-    }
-    memset(o->unkC84, 0, 4);
-    memset(o->unkC88, 0, 0x20);
-    if (m == 1) {
-        return n;
-    }
-    o->unkD92 |= 0x2000;
-    return n;
-}
-
-/* Tells the two players of a hit about each other: counts the hit for the local attacker and sends the hit messages, then links their records. */
-void Net_ReportHit(DrawObjFull *o) {
-    DrawObjFull *q;
-    DrawObjFull *p = ((ReportView *)o)->target;
-
-    if (((ReportView *)o)->attackerKind != 0) {
-        if (((ReportView *)o)->attackerKind2 != 0) {
-            return;
-        }
-        if (((ReportView *)o)->attackerSlot2 >= D_0023BE14) {
-            return;
-        }
-        q = &D_00476DD0[((ReportView *)o)->attackerSlot2];
-    } else {
-        if (((ReportView *)o)->attackerSlot >= D_0023BE14) {
-            return;
-        }
-        q = &D_00476DD0[((ReportView *)o)->attackerSlot];
-    }
-    if (p == NULL || p->active == 0 || p->visible == 0) {
-        return;
-    }
-    if (p->type == 0 && q->kind == p->kind) {
-        return;
-    }
-    if (is_locally_controlled_actor_candidate(q) == 1) {
-        D_0038AE12[0]++;
-        if (p->type == 0) {
-            func_0034B7D0(7, (u16)(((p->unkB98 & 0xF) << 12) | (p->unkBB4 & 0xFFF)), 0);
-        }
-    }
-    if (is_locally_controlled_actor_candidate(p) == 1 && p->type == 0) {
-        func_0034B7D0(8, (u16)(((q->unkB98 & 0xF) << 12) | (q->unkBB4 & 0xFFF)), 0);
-    }
-    if (q->type == 0) {
-        ((HitLinkView *)q)->hitTo = 0;
-        ((HitLinkView *)q)->hitBy = 0;
-    }
-    if (p->type == 0) {
-        ((HitLinkView *)p)->hitTo = 0;
-        ((HitLinkView *)p)->hitBy = 0;
-    }
-    if (q->type == 0) {
-        switch (p->type) {
-        case 0:
-            ((HitLinkView *)q)->hitBy = p->kind + 1;
-            ((HitLinkView *)p)->hitTo = q->kind + 1;
-            break;
-        }
     }
 }
 
@@ -469,58 +244,3 @@ s32 Item_CanTake(u16 who, u8 item) {
     return 1;
 }
 
-/* Makes the object of an item slot: places it, poses it (resting angle and height by item type) and, for the item kinds that sit on the floor, drops it to the floor height. File 2 floor-snaps three item types. */
-void *ItemSlot_MakeObj(ItemSlot *e) {
-    s8 posed = 0;
-    ItemObj *o;
-    s8 col;
-    s8 k;
-    u16 v;
-
-    if (e->obj != NULL) {
-        ItemObj_Free(e->obj);
-        e->obj = NULL;
-    }
-    o = ItemObj_New(e->unk6, 0);
-    if (o == NULL) {
-        return NULL;
-    }
-    *(ItemVec3 *)o->pos = *(ItemVec3 *)e->pos;
-    o->rot[2] = e->unk14;
-    o->rot[1] = e->unk16;
-    o->flags = e->flags;
-    o->index = e->index;
-    e->obj = o;
-    if (e->unk6 == 0x2CF7 || e->unk6 == 0x2B01 || e->unk6 == 0xA1) {
-        query_floor_height_and_return_class_with_local_scratch_candidate(o->pos, o->unk241, 0xFF);
-    } else if ((u16)e->owner == 0) {
-        o->flags |= 0x80000;
-        col = ItemSlot_GetInfo(e->index)->unkC;
-        k = ItemSlot_GetInfo(e->index)->unkD;
-        if (e->unk3 == 0) {
-            v = D_00730390[(s8)e->unk2D][col].v;
-            if (v != 0) {
-                o->rot[2] = v;
-                posed = 1;
-                o->unk218 = ((f32 *)D_007175A0)[k];
-            }
-        }
-        if (posed == 0) {
-            o->pos[1] += ((f32 *)D_00716770)[e->type];
-            o->unk218 = 0.0f;
-        }
-        if (e->unk3 == 0) {
-            e->flags &= ~0x200000;
-            o->flags &= ~0x200000;
-        }
-        if (!(e->flags & 0x200000)) {
-            ItemSlot_MakeArea(e);
-        }
-        if (o->flags & 0x800) {
-            o->unkE = (s16)(func_001ADEF0(1) & 0x1F) + 0x3C;
-            o->unk12 = 0;
-        }
-        query_floor_height_and_return_class_with_local_scratch_candidate(o->pos, o->unk241, 0xFF);
-    }
-    return o;
-}

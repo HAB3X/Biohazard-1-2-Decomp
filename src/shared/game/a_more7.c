@@ -619,7 +619,11 @@ void func_0055EE70(DrawObjFull *o) {
             activate_actor_animation_track_banks(o);
             break;
         default:
+#ifdef VERSION_F2
+            tick_actor_animation_tracks_candidate(o, D_006F4DC0[FIELD(o, u8, 0xBB9)].speed);
+#else
             tick_actor_animation_tracks_candidate(o, D_006F4DC0[FIELD(o, u8, VER(0xBA1, 0xBB9))].speed);
+#endif
             break;
         }
     }
@@ -628,6 +632,13 @@ void func_0055EE70(DrawObjFull *o) {
 extern u8 D_00472F10[];
 void request_bank_one_sound_with_optional_position_and_zero_owner_candidate(void *p, s32 a);
 
+#ifdef VERSION_F2
+s32 func_00543FD0(u8 a, u8 b);
+#endif
+#ifdef VERSION_F2
+void emit_model_node_audio_selected_by_kind_and_surface_table_candidate(DrawObjFull *o, s32 kind) {
+    request_bank_one_sound_with_optional_position_and_zero_owner_candidate((u8 *)*(void **)((u8 *)o->model + 0x85C) + 0x30, func_00543FD0(FIELD(o, u8, 0xABB), kind));
+#else
 void emit_model_node_audio_selected_by_kind_and_surface_table_candidate(DrawObjFull *o, u16 kind) {
     s32 snd = 0;
 
@@ -638,7 +649,9 @@ void emit_model_node_audio_selected_by_kind_and_surface_table_candidate(DrawObjF
     case 1:
         snd = 0xD;
         break;
+#endif
     }
+#ifndef VERSION_F2
     switch (D_00472F10[FIELD(o, u8, 0xABB)]) {
     case 0:
         break;
@@ -650,6 +663,7 @@ void emit_model_node_audio_selected_by_kind_and_surface_table_candidate(DrawObjF
         request_bank_one_sound_with_optional_position_and_zero_owner_candidate((u8 *)*(void **)((u8 *)o->model + 0x85C) + 0x30, snd);
     }
 }
+#endif
 
 extern u16 D_003065B2[];
 extern u8 D_0048BF50[];
@@ -968,7 +982,7 @@ void refresh_actor_6d_alignment_quaternion_and_commit_movement_candidate(void *a
 void refresh_scripted_actor_up_alignment_and_commit_local_world_motion(void *a);
 void refresh_actor_up_alignment_quaternion_then_consume_local_world_motion_and_commit_matrix(void *a);
 s8 test_record_byte44_equals_one(void *e);
-void prepare_record_route_cursor_endpoint_and_optional_xyz_publication(u8 *rec, u8 *o, s32 a);
+void prepare_route_cursor(u8 *rec, u8 *o, s32 a);
 Obj250L *func_00620280(Obj250L *at, u8 list, s8 where);
 void func_005B9E50(void);
 void Char_LinkFace(DrawObjFull *o);
@@ -1006,7 +1020,7 @@ s32 choose_record_interaction_substate_or_prepare_route_relocation(u8 *rec, u8 *
     } else if (rec[0x45] & 2) {
         o[0x18] = 0x16;
     } else {
-        prepare_record_route_cursor_endpoint_and_optional_xyz_publication(rec, o, 0);
+        prepare_route_cursor(rec, o, 0);
         if (D_0048BF88[0] != 0) {
             o[0x18] = 0xA;
         }
@@ -1014,6 +1028,9 @@ s32 choose_record_interaction_substate_or_prepare_route_relocation(u8 *rec, u8 *
     return 0;
 }
 
+#ifdef VERSION_F2
+void func_00341EB0(DrawObjFull *obj);
+#endif
 void construct_type17_effect_for_each_fixed_actor_candidate(void) {
     Obj250L *e;
     u32 i;
@@ -1024,7 +1041,11 @@ void construct_type17_effect_for_each_fixed_actor_candidate(void) {
             e->unk0 = 1;
             e->unk1 = 0;
             e->update = func_005B9E50;
+#ifdef VERSION_F2
+            e->draw = func_00341EB0;
+#else
             e->draw = D_00341EB0;
+#endif
             e->kind = 0x17;
             e->unk4 = i;
             e->target = &D_00476DD0[i];
@@ -1130,15 +1151,31 @@ u8 calculate_actor_cdd_reduction_from_input_edges_or_owned_actor_gate_candidate(
     u8 n = 0;
     u32 f;
 
+#ifdef VERSION_F2
+    if (FIELD(o, u8, 2) == 0 && is_idle() == 1 && FIELD(o, u8, 0xBB4) != 0) {
+#else
     if (FIELD(o, u8, 2) == 0 && is_idle() == 1 && FIELD(o, u8, 0xFF0) != 0) {
+#endif
         return sample_actor_category_cdd_reduction_at_global_byte_cadence_candidate(o);
     }
+#ifdef VERSION_F2
+    f = FIELD(o, u32, 0xF88);
+#else
     f = FIELD(o, u32, 0xF78);
+#endif
     if (f & 0xF) {
+#ifdef VERSION_F2
+        n += 2;
+#else
         n++;
+#endif
     }
     if (f & 0x230) {
+#ifdef VERSION_F2
+        n++;
+#else
         n += 2;
+#endif
     }
     return n;
 }

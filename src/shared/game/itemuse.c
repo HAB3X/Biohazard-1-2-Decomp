@@ -199,6 +199,9 @@ extern f32 D_00249800; /* (kind 2) the eye's height over the player's scale (95 
 extern f32 D_00249804;
 #endif
 
+#ifdef VERSION_F2
+extern u16 D_24980A;
+#endif
 /* Each frame: the camera follows our player while it uses an item (kind 1, from behind it,
    turning with it) or looks through the door it uses (kind 2); ends with the item mode. */
 void func_005A9080(CamFollow *t) {
@@ -271,7 +274,11 @@ void func_005A9080(CamFollow *t) {
             func_003404F0((f32 *)&D_00306320.pos, b, a);
             flvecApplyMat33(a, D_006D7A90[d->unk54], (f32 *)(D_00470090 + (u8)p->unkABB * 64 + 0xB20));
             func_003404F0((f32 *)&D_00306320.target, b, a);
+#ifdef VERSION_F2
+            D_00306320.fov = D_24980A;
+#else
             D_00306320.fov = D_0023A918;
+#endif
             D_00306320.roll = 0;
             break;
         case 1:

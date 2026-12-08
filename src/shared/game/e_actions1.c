@@ -457,7 +457,7 @@ void request_room_owner_by_session_mode_candidate(u8 id);
 void set_paired_model_node_y_and_actor_pose_flag_by_four_modes_candidate(DrawObjFull *o, s32 a);
 
 /* Plays the fall at zero health and the terminal pose, and raises the sound event on the local machine. */
-void tick_zero_health_fall_motion_then_terminal_orientation_and_authority_event_zero_candidate(DrawObjFull *o) {
+void Char_StepDeathFall(DrawObjFull *o) {
     f32 d;
 
     o->unk54A |= 0x14;

@@ -81,6 +81,9 @@ ItemInfo *ItemSlot_GetInfo(u8 i) {
 
 /* (Room 0x29) the timed items (id 0x3717) o has on it count down (0xC84; 0xC88 too for
    character 6); one at 0 that transform_resource_to_template_half_a_when_flag80000_candidate takes goes through route_resource_operation_state_message_candidate. 1 when one did. */
+#ifdef VERSION_F2
+s32 tick_room29_type3717_inventory_quantities_and_transform_at_zero_candidate(void) {
+#else
 s32 tick_room29_type3717_inventory_quantities_and_transform_at_zero_candidate(DrawObjFull *o) {
     s32 i;
     s32 r = 0;
@@ -89,8 +92,10 @@ s32 tick_room29_type3717_inventory_quantities_and_transform_at_zero_candidate(Dr
     u8 s;
 
     if (o == NULL) {
+#endif
         return 0;
     }
+#ifndef VERSION_F2
     if (D_00306590.unk1A != 0x29) {
         return 0;
     }
@@ -134,6 +139,7 @@ s32 tick_room29_type3717_inventory_quantities_and_transform_at_zero_candidate(Dr
     }
     return r;
 }
+#endif
 
 /* Slot e now holds item id: its type, and its thing in the room's look. */
 void ItemSlot_SetItem(ItemSlot *e, s16 id) {
@@ -163,6 +169,13 @@ s32 ItemSlot_ChangeItem(u8 i, s16 id) {
     return r;
 }
 
+#ifdef VERSION_F2
+typedef struct {
+    s16 max;
+    u8 pad[0x16];
+} ItemMaxView;
+extern ItemMaxView D_0075D108[];
+#endif
 /* A full stack of the item in slot i (item 0x3717: 1200, or 600 with option unkC). */
 s16 ItemSlot_GetFullCount(u8 i) {
     ItemSlot *e = &D_003967D0[i];
@@ -173,27 +186,19 @@ s16 ItemSlot_GetFullCount(u8 i) {
     if (e->type == 0xFF) {
         return 0;
     }
+#ifdef VERSION_F2
+    return D_0075D108[e->type].max;
+#else
     if (e->unk6 == 0x3717) {
         return D_00306590.unkC != 0 ? 0x258 : 0x4B0;
+#endif
     }
+#ifndef VERSION_F2
     return D_00716980[e->type].max;
 }
+#endif
 
 /* Online: sends message 9/8 (item slot, player, value) to the others with func_001AF000 5. */
-#ifdef NON_MATCHING   /* 9 off: the original stores slot unmasked (callers see a u8 parameter, the body an int) */
-void route_resource_operation_state_message_candidate(u8 slot, s32 player, s32 value) {
-    u8 m[0x30];
-
-    if (is_session_submode_1_or_2()) {
-        m[0] = 9;
-        m[1] = 8;
-        *(s16 *)&m[4] = slot;
-        m[6] = player;
-        m[7] = value;
-        func_001AF000(5, m, 0, 4);
-    }
-}
-#endif
 
 /* The nearest pickup (kind 0x3200, active, its item present) to pos within 100 in height: its
    place into out and its item slot returned; 0 when none. */
@@ -208,8 +213,13 @@ u8 ItemObj_FindNearestPickup(f32 *pos, f32 *out) {
     p = D_0023BDB8;
     goto test;
 loop:
+#ifdef VERSION_F2
+    if ((s8)p[0] != 0 && (s8)p[1] != 0 && FIELD(p, u16, 0x36) == 0x2B01 && *(s8 *)&D_003967D0[p[0x240]] != 0 &&
+        flAbs(pos[1] - FIELD(p, f32, 0x204)) < 200.0f) {
+#else
     if ((s8)p[0] != 0 && (s8)p[1] != 0 && FIELD(p, u16, 0x36) == 0x3200 && *(s8 *)&D_003967D0[p[0x240]] != 0 &&
         flAbs(pos[1] - FIELD(p, f32, 0x204)) < 100.0f) {
+#endif
         d = flvecCalcDistance(pos, (f32 *)(p + 0x200));
         if (d < best) {
             best = d;

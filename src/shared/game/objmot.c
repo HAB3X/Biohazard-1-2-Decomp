@@ -129,7 +129,11 @@ s32 configure_actor_animation_track_candidate(DrawObjFull *o, MotionSet *ms, s32
         id = ms->ids[(layer - ms->first) + (motion / 100 * 200 + motion % 100 * ms->nlayers)];
         break;
     case 1:
+#ifdef VERSION_F2
+        id = ms->ids[(*(u16 *)((u8 *)ms + 0xFA4 + (motion & 0x7FFF) * 2) & 0x7FFF) + layer];
+#else
         id = ms->ids[*(u16 *)((u8 *)ms + 0xFA4 + (motion & 0x7FFF) * 2) + layer];
+#endif
         if (id == 0 && layer == 2) {
             find_and_clear_animation_track_links(a->anim, layer);
             memset(l, 0, sizeof(ObjLayer));
@@ -200,9 +204,11 @@ s32 configure_actor_animation_track_candidate(DrawObjFull *o, MotionSet *ms, s32
     if ((s32)l->unk4 % 2 != 0) {
         l->unk4 -= 1.0f;
     }
+#ifndef VERSION_F2
     if (l->unkC % 2 != 0) {
         l->unkC -= 1.0f;
     }
+#endif
     return 0;
 }
 
@@ -535,9 +541,16 @@ s8 advance_and_evaluate_actor_animation_channel_in_bank_candidate(DrawObjFull *o
     return r;
 }
 
+#ifdef VERSION_F2
+void func_0055F9D0(DrawObjFull *o, s32 m, s32 x);
+#endif
 /* lookup_first_nonzero_actor_motion_variant_descriptor_entry_candidate with o's motion set (0x518). */
 void lookup_actor_current_descriptor_motion_variant_entry_candidate(DrawObjFull *o, s32 x) {
+#ifdef VERSION_F2
+    func_0055F9D0(o, FIELD(o, s32, 0x518), x);
+#else
     lookup_first_nonzero_actor_motion_variant_descriptor_entry_candidate(o, FIELD(o, s32, 0x518), x);
+#endif
 }
 
 /* Whether layer's motion passes frame in this step of speed (twice as fast when Options.unkC

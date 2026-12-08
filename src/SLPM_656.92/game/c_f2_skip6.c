@@ -38,7 +38,7 @@ s32 func_0070ADD0(void *room, void *mark, u8 a, s32 b);
 s32 func_005454A0(void *room, void *mark, u8 a, s32 b);
 s32 func_006F2740(void *room, void *mark, u8 a, s32 b);
 void emit_grid_sized_rectangle_from_signed_coordinates_candidate(s16 x, s16 y, s16 w, s16 h, u32 color);
-void Char_FindFloor(DrawObjFull *o, f32 *pos, s32 mask);
+
 u16 func_001ADEF0(s32 n);
 void func_005FCB30(Thing *t);
 void configure_actor_animation_track_candidate(Thing *t, MotionSet *ms, s32 frame, u16 layer, f32 start, f32 blend);
@@ -106,35 +106,6 @@ void func_00575030(void) {
             emit_grid_sized_rectangle_from_signed_coordinates_candidate(0x1D0, 0x198, D_00717E38[D_003065CD[0]][1], 1, 0xC0C00000);
         }
         D_00387650[0] = 0;
-    }
-}
-
-/* Finds the floor under the character (50 above its feet) and keeps the character's floor height on it. match: py keeps the address of p.y in a register. */
-void Char_UpdateFloor(DrawObjFull *o) {
-    Vec3 probe;
-    f32 *probeY = &probe.y;
-
-    probe = *(Vec3 *)o->unk38;
-    *probeY += 50.0f;
-    Char_FindFloor(o, &probe.x, 0xFF);
-    switch (o->unk174) {
-    case 3:
-        o->unk174 = 3;
-        o->unk553 = 0;
-        if (o->unk188 != 0) {
-            o->unk170 = o->unk184;
-        } else {
-            o->unk170 = 160.0f + o->unk38[1];
-        }
-        break;
-    case 0:
-    case 1:
-        o->unk188 = 0;
-    default:
-        if (o->unk170 == *probeY) {
-            o->unk170 = o->unk38[1];
-        }
-        break;
     }
 }
 

@@ -59,7 +59,11 @@ u16 Thing_GetPlayerBackAngle(Thing *t, s8 p) {
 /* Whether t and its target stand on floors of the same kind (bit 0 of the floor id clear for
    both). */
 s8 test_actor_and_related_flag176_bit_zero_candidate(Thing *t) {
+#ifdef VERSION_F2
+    Thing *p = (Thing *)t->target;
+#else
     void *p = t->target;
+#endif
 
     if (t == NULL || p == NULL) {
         return 0;
@@ -67,8 +71,17 @@ s8 test_actor_and_related_flag176_bit_zero_candidate(Thing *t) {
     if (FIELD(t, u16, 0x176) & 1) {
         return 0;
     }
+#ifdef VERSION_F2
+    if (FIELD(p, u16, 0x176) & 1) {
+        return 0;
+#else
     return !(FIELD(p, u16, 0x176) & 1);
+#endif
 }
+#ifdef VERSION_F2
+    return !(FIELD(p, u32, 0xBB8) & 0x2000);
+}
+#endif
 
 /* How far NPC n is from t. */
 f32 Thing_GetNpcDistance(Thing *t, s8 n) {

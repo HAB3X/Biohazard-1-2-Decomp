@@ -36,6 +36,9 @@ void play_actor_6c_motion_15_and_return_to_primary_one_four_candidate(Thing *t) 
     }
 }
 
+#ifdef VERSION_F2
+void func_0057CB50(Thing *t, s16 motion, f32 start, f32 blend);
+#endif
 void func_006BBF30(Thing *t, s32 motion) {
     f32 blend = 10.0f * (f32)D_0023BF7C;
 
@@ -43,7 +46,11 @@ void func_006BBF30(Thing *t, s32 motion) {
         if (t->act[0] == 0) {
             blend = 0.0f;
         }
+#ifdef VERSION_F2
+        func_0057CB50(t, motion, 0.0f, blend);
+#else
         configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, motion, 0.0f, blend);
+#endif
         return;
     }
     tick_actor_animation_tracks_candidate(t, 1.0f);

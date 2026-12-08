@@ -29,7 +29,7 @@ void func_001AF000(s32 kind, u8 *buf, s32 a, s32 size);
 u8 *encode_float_xyz_as_three18bit_integer_fields_candidate(f32 *v, u8 *p, s8 bit, s8 *end);
 
 /* Moves the record to pos and clears its 0x39 flag, sending the move to the other players first. */
-void write_record_xyz_and_optionally_send_type35_event_candidate(EventRec *rec, f32 *pos) {
+void write_record_position(EventRec *rec, f32 *pos) {
     s8 bit;
 
     if (is_session_submode_1_or_2() == 1) {
@@ -50,7 +50,7 @@ void write_record_xyz_and_optionally_send_type35_event_candidate(EventRec *rec, 
 }
 
 /* Moves the record to pos with a new yaw, flags and state, and sends the same change to the other players. */
-void write_record_pose_fields_with_optional_type4e_event_candidate(EventRec *rec, f32 *pos, s16 yaw, u8 flags, u8 state) {
+void write_record_pose(EventRec *rec, f32 *pos, s16 yaw, u8 flags, u8 state) {
     s8 bit;
 
     if (is_session_submode_1_or_2() == 1) {
@@ -76,7 +76,7 @@ void write_record_pose_fields_with_optional_type4e_event_candidate(EventRec *rec
 }
 
 /* Moves the record to pos and sets its 0x2A and 0x40 bytes, sending the change to the other players first. */
-void write_record_xyz2a40_with_optional_type4f_event_candidate(EventRec *rec, f32 *pos, u8 a, u8 b) {
+void write_record_position_flags(EventRec *rec, f32 *pos, u8 a, u8 b) {
     s8 bit;
 
     if (is_session_submode_1_or_2() == 1) {

@@ -1329,13 +1329,20 @@ void wait_hidden_for_room_authority_slot_trigger_then_publish_reentry_state_four
     }
 }
 
+#ifdef VERSION_F2
+void select_variant_f_motion_or_tick_when_already_selected_candidate_005BCC30(DrawObjFull *o, s32 motion, f32 start);
+#endif
 void variant_f_motion0_boundary_count_or_contact_transition_candidate(DrawObjFull *o) {
     s16 t;
 
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
+#ifdef VERSION_F2
+        select_variant_f_motion_or_tick_when_already_selected_candidate_005BCC30(o, 0, 0.0f);
+#else
         select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(o, 0, 0.0f);
+#endif
         activate_actor_animation_track_banks(o);
         break;
     case 1:
@@ -1358,7 +1365,11 @@ void variant_f_motion1_countdown_with_selected_animation_rate_candidate(DrawObjF
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
+#ifdef VERSION_F2
+        select_variant_f_motion_or_tick_when_already_selected_candidate_005BCC30(o, 1, 0.0f);
+#else
         select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(o, 1, 0.0f);
+#endif
         activate_actor_animation_track_banks(o);
         break;
     case 1:
@@ -1369,7 +1380,11 @@ void variant_f_motion1_countdown_with_selected_animation_rate_candidate(DrawObjF
         } else if (refresh_variant_f_contact_and_priority_target_returning_boolean_candidate(o)) {
             choose_variant_f_target_action_or_turn_from_relationship_candidate(o);
         }
+#ifdef VERSION_F2
+        tick_actor_animation_tracks_candidate(o, D_006F4DC0[FIELD(o, u8, 0xBB9)].col0);
+#else
         tick_actor_animation_tracks_candidate(o, D_006F4DC0[FIELD(o, u8, 0xBA1)].col0);
+#endif
         break;
     }
 }

@@ -100,10 +100,6 @@ void f2_func_0067AC40(void) {
 void func_0069DA20(void) {
 }
 
-s32 tick_room29_type3717_inventory_quantities_and_transform_at_zero_candidate(void) {
-    return 0;
-}
-
 void f2_func_0067E570(Thing *t) {
     route_actor_authority_to_category_control_handler_or_local_default_state_candidate_00677260(t);
 }

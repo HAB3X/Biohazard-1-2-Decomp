@@ -911,13 +911,21 @@ u8 Char_FindItemSlot(DrawObjFull *o, u16 id) {
 
     for (i = 0; i < 4; i++) {
         k = o->unkC84[i];
+#ifdef VERSION_F2
+        if (k != 0 && D_003967D0[k].active != 0 && id == D_003967D0[k].unk6) {
+#else
         if (k != 0 && id == D_003967D0[k].unk6) {
+#endif
             return k;
         }
     }
     for (i = 0; i < 0x20; i++) {
         k = o->unkC88[i];
+#ifdef VERSION_F2
+        if (k != 0 && D_003967D0[k].active != 0 && id == D_003967D0[k].unk6) {
+#else
         if (k != 0 && id == D_003967D0[k].unk6) {
+#endif
             return k;
         }
     }

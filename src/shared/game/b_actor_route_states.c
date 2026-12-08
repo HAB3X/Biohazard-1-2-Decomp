@@ -10,11 +10,27 @@ extern u8 D_006E0710[][6];
 extern s32 D_0023BF24;
 
 /* The route pattern bytes of an actor (0xD23: which pattern, 0xD24: its cursor). */
+#ifdef VERSION_F2
+typedef struct {
+    u8 pad[0xD3B];
+    u8 pattern;
+    u8 cursor;
+} PatternView;
+#else
+#ifdef VERSION_F2
+typedef struct {
+    u8 pad[0xD3B];
+    u8 pattern;
+    u8 cursor;
+} PatternView;
+#else
 typedef struct {
     u8 pad[0xD23];
     u8 pattern;
     u8 cursor;
 } PatternView;
+#endif
+#endif
 
 s32 Thing_PickTarget(Thing *t, s32 range);
 void select_actor_state_five_pattern_and_random_route_hold(Thing *t);

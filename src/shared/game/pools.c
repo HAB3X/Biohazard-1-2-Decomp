@@ -307,12 +307,23 @@ typedef struct {
 } ThingKindHead;
 
 /* A thing as test_actor_c94_bit8_clear_candidate sees it. */
+#ifdef VERSION_F2
+typedef struct {
+    u8 unk0[0xCB0];
+    s32 flags;          /* 0xCB0 */
+} ThingFlags;
+#else
 typedef struct {
     u8 unk0[0xC94];
     s32 flags;          /* 0xC94 */
 } ThingFlags;
+#endif
 
+#ifdef VERSION_F2
+extern u8 D_00476DD0[0x8800];
+#else
 extern u8 D_00476DD0[0x8700];
+#endif
 extern Obj1170 D_003E8230[10];
 extern Obj1170 *D_00386BA0[10];
 extern s32 D_0023BE00;
@@ -641,7 +652,11 @@ void func_006200C0(void) {
     D_0023BDC0 = 0xA8;
     func_006201F0(0);
     func_006201F0(1);
+#ifdef VERSION_F2
+    q = FIELD(&D_00306590, u8 *, 0x90);
+#else
     q = D_00306590.unk84;
+#endif
     D_0023BDBC = 0x100;
     for (i = 0; i < 0xA8; i++) {
         *q = 0;
@@ -1436,6 +1451,9 @@ u8 *find_four_entry_scene_record_by_first_byte_candidate(u8 id) {
     return NULL;
 }
 
+#ifdef VERSION_F2
+void decode_ff_xor_message_string_to_destination_candidate(char *text, void *a);
+#endif
 /* func_006AB960 with a and the text src[from..to) as a string. */
 void func_006B6330(void *a, u8 *src, s32 from, s32 to) {
     char buf[0x100];
@@ -1443,7 +1461,11 @@ void func_006B6330(void *a, u8 *src, s32 from, s32 to) {
 
     memcpy(buf, src + from, n);
     buf[n] = 0;
+#ifdef VERSION_F2
+    decode_ff_xor_message_string_to_destination_candidate(buf, a);
+#else
     func_006AB960(buf, a);
+#endif
 }
 
 /* Clears bit 0x80 of the first of D_00724030's 0x40 entries that has it with id in its byte

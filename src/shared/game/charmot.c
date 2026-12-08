@@ -568,10 +568,19 @@ f32 Char_MapFrameToMotion(DrawObjFull *o, s32 id, u16 which) {
     return a + t * (b - a) / (end - begin);
 }
 
+#ifdef VERSION_F2
+void func_005A5000(DrawObjFull *o, void *m, s32 a);
+#endif
 /* Starts motion m on o and records its id (m's last number) in unk520. */
+#ifdef VERSION_F2
+void Char_StartMotionRef(DrawObjFull *o, void *m) {
+    o->unk520 = ((u16 *)m)[3];
+    func_005A5000(o, m, 0xFF);
+#else
 void Char_StartMotionRef(DrawObjFull *o, MotRef *m, f32 a, f32 b) {
     o->unk520 = ((u16 *)m->v)[3];
     Char_ApplyMotionRef(o, m, a, b);
+#endif
 }
 
 /* Starts motion m on o: its move per frame, its layers' motions. */

@@ -929,18 +929,18 @@ u32 *append_font_texture_reference_and_textured_glyph_packet_candidate(DrawList 
 }
 #endif
 
-#ifdef NON_MATCHING /* not matching: register use or instruction order differ; same calls, offsets and constants */
+#ifdef NON_MATCHING /* 5 words off: the saved x and the glyph pointer swap s0 and s3 */
 /* Add a string's characters to the list (with a black shadow unless turned off). */
 void func_001B43C0(u8 *s) {
-    s32 sy;
+    s32 x0;
     u32 c;
     u32 g;
-    s32 sz;
+    s32 sx;
     u32 *p;
     s32 ch;
     s32 half;
-    s32 x0;
-    s32 sx;
+    s32 sy;
+    s32 sz;
     DrawList *dl = &D_0029CD80;
     u8 c2;
     u32 scol;

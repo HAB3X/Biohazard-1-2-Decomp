@@ -100,7 +100,7 @@ draw_collection_reward_points_decimal_digits = 0x005562A0; // type:func
 // src: COMMUNITY unverified community label (verified)
 draw_collection_purchase_yes_no_price_and_error_overlay = 0x00556360; // type:func
 // src: COMMUNITY unverified community label (verified)
-draw_purchased_collection_picture_and_page_fraction = 0x005566C0; // type:func
+draw_record_page_fraction = 0x005566C0; // type:func
 // src: COMMUNITY unverified community label (verified)
 draw_collection_costume_preview_and_description = 0x005568A0; // type:func
 // src: COMMUNITY unverified community label (verified)

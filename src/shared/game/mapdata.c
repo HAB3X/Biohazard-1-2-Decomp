@@ -202,7 +202,11 @@ extern u8 D_00720B98[];
 extern u8 D_00720B81[];
 extern u8 D_00723F9E;
 extern f32 D_006FFCB0[12];
+#ifdef VERSION_F2
+extern DrawObjFull D_00476DD0[8];
+#else
 extern DrawObjFull D_00476DD0[];
+#endif
 extern Ctrl D_003063E0;
 extern s32 D_006FFC90[][2]; /* per button setting: the two buttons swapped */
 extern s32 D_006FFC94[][2];
@@ -268,7 +272,11 @@ char *lookup_scene_adx_basename_by_scenario_and_scene_key_candidate(char *key);
 void append_consecutive_item_icon_uploads_and_sprites_candidate(s32 a, s32 b, s32 c, s32 d, s32 e);
 void func_006B42E0(s32 a, s32 b, s32 c, s32 d, s32 e);
 s32 test_byte_bank_flag_unbounded(u32 n);
+#ifdef VERSION_F2
+void flSetRenderState(s32 cmd, u32 arg);
+#else
 int flSetRenderState(int state, u32 value);
+#endif
 void emit_full_viewport_colored_primitive_packet_candidate(s32 a, s32 b);
 void tick_item_message_background_and_enqueue_selected_packet_candidate(u8 *w);
 void Loading_Request(void);
@@ -1007,7 +1015,11 @@ void tick_actor_stat_threshold_notification_state_candidate(u8 mode) {
     switch (g->unkB1) {
     case 0:
         if (!(v < 95.0f)) {
+#ifdef VERSION_F2
+            func_006BC0C0();
+#else
             start_or_extend_actor_stat_notification_candidate();
+#endif
             return;
         }
         for (i = 0; i < 12; i++) {
@@ -1016,7 +1028,11 @@ void tick_actor_stat_threshold_notification_state_candidate(u8 mode) {
                     D_00476DD0[D_0048BF60.unk1D].unkBBA != 0) {
                     return;
                 }
+#ifdef VERSION_F2
+                func_006BC0C0();
+#else
                 start_or_extend_actor_stat_notification_candidate();
+#endif
                 return;
             }
         }
@@ -1353,6 +1369,10 @@ s32 func_006B6C00(void) {
     return n;
 }
 
+#ifdef VERSION_F2
+void publish_combined_render_mode_from_two_lookup_tables(s32 a, s32 b);
+extern u8 *D_24B22C;
+#endif
 /* Draws the map work (tick_item_message_background_and_enqueue_selected_packet_candidate) and the loading request with their render states. */
 void func_006B9390(void) {
     flSetRenderState(0x6C, 1);
@@ -1361,11 +1381,22 @@ void func_006B9390(void) {
     flSetRenderState(0x5F, 5);
     flSetRenderState(0x60, 0);
     flSetRenderState(0x6C, 0);
+#ifdef VERSION_F2
+    tick_item_message_background_and_enqueue_selected_packet_candidate(D_24B22C);
+#else
     tick_item_message_background_and_enqueue_selected_packet_candidate(D_0023BFBC);
     flSetRenderState(0x6C, 1);
+#endif
     Loading_Request();
+#ifdef VERSION_F2
+    flSetRenderState(0xD, 0);
+#endif
     flSetRenderState(0x5F, 5);
     flSetRenderState(0x60, 0);
+#ifdef VERSION_F2
+    flSetRenderState(0x6C, 1);
+    publish_combined_render_mode_from_two_lookup_tables(4, 5);
+#endif
 }
 
 /* func_006ADE30 into D_007205E0; returns that buffer's part at 0x54. */

@@ -25,6 +25,25 @@ typedef struct {
     s32 roll;           /* 0x6C */
 } Camera;
 
+/* A message's cut: 12 channels of keys over time (install_camera_chunk_channels starts one). */
+typedef struct {
+    f32 val;            /* 0x00 */
+    f32 time;           /* 0x04 */
+    f32 in;             /* 0x08 */
+    f32 out;            /* 0x0C */
+} CutKey;
+
+typedef struct {
+    s8 on;              /* 0x00 */
+    u8 unk1[3];
+    f32 time;           /* 0x04 */
+    f32 end;            /* 0x08 */
+    CutKey *keys[12];   /* 0x0C: each channel's key now (NULL: none) */
+    f32 val[12];        /* 0x3C: 0 roll (radians), 1-3 the eye, 4 the lens, 5-7 the target;
+                                 8 isn't interpolated */
+} CutWork;
+
+extern CutWork D_0035FF60;
 extern Camera D_00306320;
 extern Mat44 D_003062E0;        /* the view matrix */
 

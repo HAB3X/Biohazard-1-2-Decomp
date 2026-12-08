@@ -12,6 +12,14 @@
 #include "effect.h"
 #include "gamedecl.h"
 
+#ifdef VERSION_F2
+typedef struct Updatable {
+    u8 pad0[0x14];
+    void (*update)(struct Updatable *o);
+    u8 pad18[4];
+    struct Updatable *next;
+} Updatable;
+#else
 typedef struct Updatable {
     s8 active;          /* 0x00 */
     u8 unk1[0x14 - 1];
@@ -19,6 +27,7 @@ typedef struct Updatable {
     u8 unk18[4];
     struct Updatable *next; /* 0x1C */
 } Updatable;
+#endif
 
 /* Per player, ten timed jobs (offline: players 1 and 2's too, each as "us"). */
 
@@ -77,7 +86,15 @@ typedef struct {
     u8 dir;             /* 0x71: (script op Scr_SetActorState) */
 } SwitchZone;
 
+#ifdef VERSION_F2
+#define SWITCH(i) ((RoomSwitch *)(D_00470090 + (i) * 0x60 + 0x4F40))
+#else
+#ifdef VERSION_F2
+#define SWITCH(i) ((RoomSwitch *)(D_00470090 + (i) * 0x60 + 0x4F40))
+#else
 #define SWITCH(i) ((RoomSwitch *)(D_00470090 + (i) * 0x60 + 0x4730))
+#endif
+#endif
 
 /* D_00470090 seen as the switches and the players' pending flags. */
 typedef struct {
@@ -233,7 +250,7 @@ void tick_owned_weapon_instance_six_parts_six_wmd_channels_and_matrices_candidat
 Obj250L *create_child_render_work_and_optional_parent_matrix_candidate(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update);
 
 void delay_effect_visibility_then_sample_and_apply_work_f0_child_rotation(Obj250L *e);
-void sample_effect_children_until_signed_lifetime_expires_with_optional_random_yaw(Obj250L *e);
+void update_effect_with_random_yaw(Obj250L *e);
 void unbind_model_slot_and_clear_external_pose_pointer(u8 k);
 void animate_z_rotation_child_using_split_curve_and_time_tables_candidate(TurnTask *t);
 void func_00550220(s32 a, u8 b, s32 c);
@@ -377,10 +394,18 @@ void func_005A9D20(void) {
     walk_secondary_actor_list_apply_collision_and_surface_state_candidate();
 }
 
+#ifdef VERSION_F2
+void func_00566DA0(void);
+void func_00566E60(void);
+#endif
 void update_resource_instance_list_and_conditional_followup_candidate(void) {
     Updatable *o;
 
+#ifdef VERSION_F2
+    if (*(s8 *)0x491370 != 0) {
+#else
     if (D_0048BF60.unkCA != 0) {
+#endif
         return;
     }
     o = D_0023BDB8;
@@ -388,6 +413,10 @@ void update_resource_instance_list_and_conditional_followup_candidate(void) {
     for (; o != NULL; o = o->next) {
         o->update(o);
     }
+#ifdef VERSION_F2
+    func_00566DA0();
+    func_00566E60();
+#endif
     if (D_0023BF44 != 0) {
         RoomObj_AddAllCollision();
     }
@@ -1005,7 +1034,14 @@ void spawn_random_resource_periodic_effect_and_update_packed_cycle_candidate(f32
     *wait |= n;
 }
 
+#ifdef VERSION_F2
+void func_005B0640(DrawObjFull *o, s32 b, f32 a);
+#endif
 /* A splash effect (0x41) at t's model's point 0x848 (x, z) and t's height. */
+#ifdef VERSION_F2
+void spawn_effect41_at_actor_node_xz_and_actor_height_candidate(DrawObjFull *o) {
+    func_005B0640(o, 10, 1.0f);
+#else
 void spawn_effect41_at_actor_node_xz_and_actor_height_candidate(u8 *t) {
     f32 v[3];
     Obj250L *e;
@@ -1014,12 +1050,15 @@ void spawn_effect41_at_actor_node_xz_and_actor_height_candidate(u8 *t) {
     v[0] = FIELD(FIELD(m, u8 *, 0x848), f32, 0x30);
     v[1] = FIELD(t, f32, 0x3C);
     v[2] = FIELD(FIELD(m, u8 *, 0x848), f32, 0x38);
-    e = create_child_render_work_and_optional_parent_matrix_candidate(NULL, v, -1, 0x41, 0, 0x1A193, sample_effect_children_until_signed_lifetime_expires_with_optional_random_yaw);
+    e = create_child_render_work_and_optional_parent_matrix_candidate(NULL, v, -1, 0x41, 0, 0x1A193, update_effect_with_random_yaw);
     if (e != NULL) {
         e->unk23E = 0x100;
         FIELD(e, f32, 0xA8) = D_00239DCC;
+#endif
     }
+#ifndef VERSION_F2
 }
+#endif
 
 #ifdef NON_MATCHING /* the keyframe tables' loads scheduled differently; base register operand order in the copies */
 void animate_z_rotation_child_using_split_curve_and_time_tables_candidate(TurnTask *t) {

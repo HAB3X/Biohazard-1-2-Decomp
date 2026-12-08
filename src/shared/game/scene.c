@@ -1020,6 +1020,9 @@ void rebuild_actor_horizontal_collision_summary_from_shape_descriptor_candidate(
     }
 }
 
+#ifdef VERSION_F2
+extern u8 func_00343340[];
+#endif
 /* A blob shadow under o, on the floor below its shadow point when that is close under it. */
 void queue_ground_projected_effect_from_positive_collision_shape_and_nearby_floor_candidate(DrawObjFull *o) {
     f32 p[3];
@@ -1033,7 +1036,11 @@ void queue_ground_projected_effect_from_positive_collision_shape_and_nearby_floo
         p[1] = Coll_GetFloorHeight(p, &kind, 0xFF);
         if (p[1] < 10.0f + o->unk38[1]) {
             p[1] += 3.0f;
+#ifdef VERSION_F2
+            enqueue_callback_work_by_camera_distance_candidate(func_00343340, o, p);
+#else
             enqueue_callback_work_by_camera_distance_candidate(D_00343340, o, p);
+#endif
         }
     }
 }
@@ -1083,7 +1090,11 @@ void choose_actor_auxiliary_geometry_or_ground_effect_by_four_packed_policies_ca
     case 2:
         m = (D_00305FA0.shadows & 0xC0) >> 6;
         if (m == 0) {
+#ifdef VERSION_F2
+            if (D_00357500[o->kind].defs[FIELD(o, u16, 0xBD2)].hasData == 0 || ((Slot1468 *)o->model)->unk1460 == NULL) {
+#else
             if (D_00357500[o->kind].defs[o->unkBBA].hasData == 0 || ((Slot1468 *)o->model)->unk1460 == NULL) {
+#endif
                 queue_ground_projected_effect_from_positive_collision_shape_and_nearby_floor_candidate(o);
             } else {
                 func_00347830(o);

@@ -57,14 +57,31 @@ s8 consume_or_transform_resource_by_template_flags_candidate(DrawObjFull *o, s32
 void route_resource_operation_state_message_candidate(u16 a, u8 b, u8 c);
 extern ItemSlot D_003967D0[];
 
+#ifdef VERSION_F2
+s32 Char_FindItemSlot(DrawObjFull *o, u16 id);
+s32 func_00588F90(DrawObjFull *o, u16 slot);
+#endif
 /* match: the slot is reached through a pointer local, which puts the compare operands in the original's order. */
 void consume_or_transform_matching_primary_inventory_content_candidate(DrawObjFull *o, u16 id) {
+#ifdef VERSION_F2
+    u8 v;
+#else
     s32 i;
     u8 s;
+#endif
     u16 slot;
+#ifndef VERSION_F2
     ItemSlot *it;
+#endif
 
     if (o != NULL) {
+#ifdef VERSION_F2
+        v = Char_FindItemSlot(o, id);
+        if (v != 0) {
+            slot = v;
+            if ((s8)func_00588F90(o, slot)) {
+                route_resource_operation_state_message_candidate(slot, ((u8 *)o)[3], 1);
+#else
         for (i = 0; i < 4; i++) {
             s = o->unkC84[i];
             if (s != 0) {
@@ -74,12 +91,15 @@ void consume_or_transform_matching_primary_inventory_content_candidate(DrawObjFu
                     if (consume_or_transform_resource_by_template_flags_candidate(o, slot) != 0) {
                         route_resource_operation_state_message_candidate(slot, o->kind, 1);
                         return;
+#endif
                     }
                 }
             }
         }
+#ifndef VERSION_F2
     }
 }
+#endif
 
 extern s16 D_0023A7E8;
 extern u32 D_0048AD90[];
@@ -134,6 +154,9 @@ extern u8 D_00363950[];
 Obj250L *create_render_work_for_resolved_resource_candidate(s16 id);
 void follow_active_type_f_parent_matrix_and_emit_effect10_each_update(Obj250L *e);
 
+#ifdef VERSION_F2
+extern u8 func_00341EB0[];
+#endif
 void construct_type1a_effect_copying_parent_matrix_candidate(DrawObjFull *o) {
     Obj250L *p;
 
@@ -147,7 +170,11 @@ void construct_type1a_effect_copying_parent_matrix_candidate(DrawObjFull *o) {
         p->kind = 0x1A;
         p->update = follow_active_type_f_parent_matrix_and_emit_effect10_each_update;
         p->unk4 = 0;
+#ifdef VERSION_F2
+        p->draw = func_00341EB0;
+#else
         p->draw = D_00341EB0;
+#endif
         p->target = o;
         p->unk50 = *(Mat44 *)((u8 *)o + 0x50);
         p->mtx = &p->unk50;

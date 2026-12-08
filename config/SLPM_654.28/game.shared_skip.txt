@@ -2,3 +2,4 @@
 # (settle.py) in the hab3x workspace. try.py: the C compiles to other instructions here (in File 2 mostly a
 # bigger struct); link: a symbol it uses has no File 1 name here; bytes: it links but differs.
 RoomObj_BuildBlockedGrid  # bytes: links, but differs
+update_code_entry_task  # link: undefined reference to `rewrite_code_line'

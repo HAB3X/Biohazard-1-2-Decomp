@@ -605,6 +605,13 @@ void ItemObj_RemakeRoom(void) {
     }
 }
 
+#ifdef VERSION_F2
+typedef struct {
+    u16 v;
+    u8 unk2[2];
+} PoseEntry;
+extern PoseEntry D_00730390[][4];
+#endif
 /* Makes the thing of the item lying in slot e (again): placed, raised by its type or with its
    own pose (D_006EF3A0), and its collision. */
 void *ItemSlot_MakeObj(ItemSlot *e) {
@@ -628,14 +635,22 @@ void *ItemSlot_MakeObj(ItemSlot *e) {
     o->flags = e->flags;
     o->index = e->index;
     e->obj = o;
+#ifdef VERSION_F2
+    if (e->unk6 == 0x2CF7 || e->unk6 == 0x2B01 || e->unk6 == 0xA1) {
+#else
     if (e->unk6 == 0x3200) {
+#endif
         query_floor_height_and_return_class_with_local_scratch_candidate(o->pos, o->unk241, 0xFF);
     } else if ((u16)e->owner == 0) {
         o->flags |= 0x80000;
         col = ItemSlot_GetInfo(e->index)->unkC;
         k = ItemSlot_GetInfo(e->index)->unkD;
         if (e->unk3 == 0) {
+#ifdef VERSION_F2
+            v = D_00730390[(s8)e->unk2D][col].v;
+#else
             v = D_006EF3A0[(s8)e->unk2D][col].v;
+#endif
             if (v != 0) {
                 o->rot[2] = v;
                 posed = 1;

@@ -59,7 +59,11 @@ s32 Nav_ReadNodes(s32 *f, s32 unused, NavNode *nodes, s32 n, u8 *mat) {
             *(Vec3 *)nodes->pos = *(Vec3 *)d->pos;
             nodes->unk2 = d->unk24;
             for (j = 0, k = 0; j < 4; j++) {
+#ifdef VERSION_F2
+                if (d->links[j] >= 0 && (u32)d->links[j] < cnt) {
+#else
                 if (d->links[j] >= 0) {
+#endif
                     nodes->links[k] = d->links[j];
                     k++;
                 }

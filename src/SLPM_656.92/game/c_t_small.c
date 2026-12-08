@@ -9,11 +9,10 @@
 #include "options.h"
 #include "message.h"
 
-extern u32 D_0048AD90[];
 extern DrawObjFull D_00476DD0[];
 void *func_005B2910(s32 id, void *m, f32 *ofs, s32 counter);
 f32 func_0063BCD0(DrawObjFull *o);
-void func_005A5000(DrawObjFull *o, void *m, s32 a);
+
 void *memset(void *p, s32 c, u32 n);
 extern u8 D_00755BA0[0x80];
 void Char_SaveStart(DrawObjFull *o);
@@ -29,26 +28,18 @@ typedef struct {
     u8 pad[0x24];
     Vec3 v;
 } ChildV;
-typedef struct Updatable {
-    u8 pad0[0x14];
-    void (*update)(struct Updatable *o);
-    u8 pad18[4];
-    struct Updatable *next;
-} Updatable;
+
 typedef struct {
     u8 pad[0xC0];
 } ObjC4;
-extern Updatable *D_0023BDB8;
-extern s8 D_0023BF44;
+
 extern ObjC4 D_003B2290[0x80];
 extern ObjC4 *D_00386410[0x80];
 extern u8 *D_003937A0[0x40];
 extern u8 D_00306659[];
 extern s32 D_0023BD8C;
 extern s32 D_0023BD90;
-void func_00566DA0(void);
-void func_00566E60(void);
-void RoomObj_AddAllCollision(void);
+
 s32 func_00611900(Thing *t, void *p, s32 a, s32 b, f32 c);
 s32 test_actor_room_owner_authority_when_session_submode_requires_it_candidate(Thing *t);
 void func_005BA2B0(void);
@@ -76,15 +67,12 @@ extern NpcSlot D_003E8230[];
 extern ThingSlot D_003FFCA0[];
 extern SetRec D_0071A030[];
 s32 ItemSlot_TestFlags(u8 slot, u32 flags);
-extern u8 *D_006D61E0[4];
-s32 is_session_submode_1_or_2();
-s32 test_registry_kind_two_actor_id_owned_locally(Thing *t);
-void send_four_byte_actor_record_event_candidate(Thing *t, s32 unused, u8 m);
+
 Obj250L *allocate_actor_owned_surface_effect_from_mode_table_candidate(Thing *t, s32 kind, f32 *pos);
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 extern s32 D_0071A350[];
 extern u8 D_006DE480[];
-void sample_effect_children_until_signed_lifetime_expires_with_optional_random_yaw(void);
+void update_effect_with_random_yaw(void);
 Obj250L *create_child_render_work_and_optional_parent_matrix_candidate(Mat44 *m, f32 *ofs, s32 a, s32 id, s32 b, s32 c, void *update);
 void func_005BA250(Obj250L *p);
 void Char_SaveStart(DrawObjFull *o);
@@ -131,11 +119,6 @@ void *spawn_effect_by_id_palette_with_optional_vector_and_counter_candidate(s32 
     return func_005B2910(id, m, ofs, counter);
 }
 
-void Char_StartMotionRef(DrawObjFull *o, void *m) {
-    o->unk520 = ((u16 *)m)[3];
-    func_005A5000(o, m, 0xFF);
-}
-
 void reset_camera_notification_duration_and_override_mode_candidate(void) {
     *(u16 *)0x3B31D6 = 0;
     *(u8 *)0x3B31F5 = 0;
@@ -144,18 +127,6 @@ void reset_camera_notification_duration_and_override_mode_candidate(void) {
 
 f32 Player_GetVirusPercent(void) {
     return func_0063BCD0(&D_00476DD0[D_0048BF60.unk1D]);
-}
-
-void EvFlag_Set(u32 n) {
-    if (n < 0x200) {
-        D_0048AD90[n >> 5] |= 1 << (n & 0x1F);
-    }
-}
-
-void EvFlag_Clear(u32 n) {
-    if (n < 0x200) {
-        D_0048AD90[n >> 5] &= ~(1 << (n & 0x1F));
-    }
 }
 
 void clear_actor_transient_command_and_restore_saved_word_candidate(DrawObjFull *o) {
@@ -297,24 +268,6 @@ void adjust_child_position_relative_to_camera_candidate(u8 *o, ChildV *e, f32 s)
     e->v = *(Vec3 *)(o + 0x1E4);
 }
 
-void update_resource_instance_list_and_conditional_followup_candidate(void) {
-    Updatable *o;
-
-    if (*(s8 *)0x491370 != 0) {
-        return;
-    }
-    o = D_0023BDB8;
-    D_0023BF44 = 0;
-    for (; o != NULL; o = o->next) {
-        o->update(o);
-    }
-    func_00566DA0();
-    func_00566E60();
-    if (D_0023BF44 != 0) {
-        RoomObj_AddAllCollision();
-    }
-}
-
 void func_00590B60(void) {
     u8 i;
 
@@ -373,25 +326,6 @@ void initialize_scenario_service_state_model_arena_and_cleanup_callback_candidat
     func_1AC0D0();
 }
 
-u8 Char_FindItemSlot(DrawObjFull *o, u16 id) {
-    u32 i;
-    u8 k;
-
-    for (i = 0; i < 4; i++) {
-        k = o->unkC84[i];
-        if (k != 0 && D_003967D0[k].active != 0 && id == D_003967D0[k].unk6) {
-            return k;
-        }
-    }
-    for (i = 0; i < 0x20; i++) {
-        k = o->unkC88[i];
-        if (k != 0 && D_003967D0[k].active != 0 && id == D_003967D0[k].unk6) {
-            return k;
-        }
-    }
-    return 0;
-}
-
 s32 func_005902F0(f32 *pos, s8 range) {
     Vec3 p;
 
@@ -445,13 +379,6 @@ s8 get_resource_template_signed_byte_a_when_flag10_candidate(u8 i) {
     return r;
 }
 
-void send_once_actor_event_from_four_scenario_tables_candidate(Thing *t, s32 mode) {
-    if (is_session_submode_1_or_2() && t->unkB9C != 1 && t->unkB9A == 1 && (u8)mode < 4 && t->unkC2B == 0 && test_registry_kind_two_actor_id_owned_locally(t)) {
-        send_four_byte_actor_record_event_candidate(t, 0, D_006D61E0[(u8)mode][D_00306590.unk1A]);
-        t->unkC2B = 1;
-    }
-}
-
 void spawn_surface81_effect_at_query_height_with_optional_scale_candidate(u8 *pos, f32 *scale, s32 kind) {
     Vec3 p;
     u8 floor;
@@ -478,7 +405,7 @@ Obj250L *allocate_actor_owned_surface_effect_from_mode_table_candidate(Thing *ow
     if (owner != NULL) {
         m = (Mat44 *)((u8 *)owner + 0x50);
     }
-    p = create_child_render_work_and_optional_parent_matrix_candidate(m, ofs, D_006DE480[id], id, 0, 0x1A193, sample_effect_children_until_signed_lifetime_expires_with_optional_random_yaw);
+    p = create_child_render_work_and_optional_parent_matrix_candidate(m, ofs, D_006DE480[id], id, 0, 0x1A193, update_effect_with_random_yaw);
     if (p != NULL) {
         p->unk4 = kind;
         FIELD(p, f32, 0x88) = 0.0f;
@@ -615,34 +542,6 @@ s32 transition_directional_substate_phase_one_for_flag2000(DrawObjFull *o, u8 di
         return 1;
     }
     return 0;
-}
-
-void tick_FB7_eight_action_one_48_or_49_with_command_halfword_candidate(DrawObjFull *o) {
-    switch (o->wayStep) {
-    case 0:
-        o->wayStep++;
-    case 1:
-        o->wayStep++;
-        if (FIELD(o, s8, 0x1167) == 0) {
-            o->act[0] = 1;
-            o->act[1] = 0x48;
-            o->act[2] = 0;
-            o->act[3] = 0;
-            Char_SaveStart(o);
-        } else {
-            o->act[0] = 1;
-            o->act[1] = 0x49;
-            o->act[2] = 0;
-            o->act[3] = 0;
-            Char_SaveStart(o);
-        }
-    case 2:
-        dispatch_actor_secondary_action_immediately_candidate(o);
-        break;
-    case 3:
-        o->unkFCC = 0;
-        break;
-    }
 }
 
 s32 start_selected_resource_action_two_f_when_template_and_actor_flags_admit_candidate(DrawObjFull *o, u8 *m) {

@@ -408,7 +408,11 @@ s32 test_any_type1e_primary_five_record_in_fifty_slot_actor_pool_candidate(void)
     s32 i;
     Thing *t = D_003FFCA0;
 
+#ifdef VERSION_F2
+    for (i = 0; i < 50; i++, t = (Thing *)((u8 *)t + 0xDB0)) {
+#else
     for (i = 0; i < 50; i++, t++) {
+#endif
         if (t->active != 0 && t->kind == 0x1E && t->act[0] == 5) {
             found = 1;
             break;
@@ -417,17 +421,37 @@ s32 test_any_type1e_primary_five_record_in_fifty_slot_actor_pool_candidate(void)
     return found;
 }
 
+#ifdef VERSION_F2
+extern u16 D_007374B0[][8];
+#endif
 s32 accumulate_actor_contact_response_score_from_damage_word_and_difficulty_candidate(Thing *t) {
+#ifdef VERSION_F2
+    s16 c;
+
+    if (t->kind == 0x2B && FIELD(t, u16, 0xBD2) != 0) {
+        FIELD(t, s16, 0xC4C) += 0xC8;
+#else
     if (FIELD(t, s32, 0x138) > 0x28) {
         if (t->kind == 0x2B && FIELD(t, u16, 0xBBA) != 0) {
             FIELD(t, s16, 0xC2E) += 0xC8;
+#endif
         } else {
+#ifdef VERSION_F2
+        c = FIELD(t, s16, 0xC52);
+        if (c > 0) {
+            FIELD(t, s16, 0xC4C) = FIELD(t, s16, 0xC4C) + (s16)(c * D_007374B0[(*(u8 *)0x49135A) & 3][FIELD(t, u8, 0xC45)] / 100);
+            (*(s16 *)((s32)t + 0xC52)) = 0;
+        }
+#else
             FIELD(t, s16, 0xC2E) = FIELD(t, s16, 0xC2E) + D_006F6EE0[D_0048BF60.unkBA & 3][FIELD(t, u8, 0xC28)];
+#endif
         }
         return 1;
     }
+#ifndef VERSION_F2
     return 0;
 }
+#endif
 
 void begin_negative_x_acceleration_after_signed_timer_expiry_candidate(DrawObjFull *o) {
     s16 timer = o->unkC - 1;

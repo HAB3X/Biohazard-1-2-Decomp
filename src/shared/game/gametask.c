@@ -194,10 +194,18 @@ extern u8 D_003F3090[0xCC10];
 extern u8 D_0042A2C0[0x3FC50];
 extern u8 D_00469F10[0x6180];
 extern u8 D_00389750[0xA048];
+#ifdef VERSION_F2
+extern u8 D_0039A3D0[0x15A70];
+#else
 extern u8 D_0039A3D0[0x129B0];
+#endif
 extern u8 D_004BDA30[0x60];
 extern u8 D_004BD990[0xA0];
+#ifdef VERSION_F2
+extern u8 D_00470090[0x7550];
+#else
 extern u8 D_00470090[0x6D40];
+#endif
 extern u8 D_003BB520[0x2090];
 extern u8 D_003B9490[0x2090];
 extern u8 D_0070E4D0[0x14];
@@ -383,7 +391,11 @@ void RoomObj_SetUpRoom(void);
 void initialize_scene_texture_color_and_render_program_workers_candidate(void);
 void initialize_four_room_sound_records_and_enqueue_room_cue_candidate(void);
 void invoke_overlay_810F40_only_in_session_mode1(void);
+#ifdef VERSION_F2
+void admit_map_room_and_mark_its_door_record_groups_candidate(u16 room);
+#else
 void admit_map_room_and_mark_its_door_record_groups_candidate(u16 a);
+#endif
 void request_room_sound_final_variants_then_clear_work_pool_candidate(void);
 void configure_stream_channel_level_ramp_candidate(s32 n, s32 a, s32 b);
 s32 start_float_overlay_rise_with_session_shifted_duration_candidate(s16 frames, u32 color);
@@ -453,7 +465,7 @@ s32 get_scene_entity_model_node_candidate(s32 a, s32 n, s32 c);
 void instantiate_table_driven_render_effect_or_delayed_effect_spawner(s32 id, s32 on, f32 *pos, s16 *rot);
 void bind_cutscene_light_key_record_and_initialize_normalized_color_core_candidate(MsgLightMove *m, s8 i);
 void *func_005C0C00(s32 id);
-void install_camera_curve_chunk_channels_by_first_mask_bit_candidate(void *p, s32 flag, f32 a, f32 b);
+void install_camera_chunk_channels(void *p, s32 flag, f32 a, f32 b);
 void optionally_send_scene_ack_tuple_then_apply_local_ack_candidate(s16 *m);
 void rescache_alloc_load_variantA(s32 id, void *buf);
 void initialize_render_state_if_flag_clear_candidate(void);
@@ -529,7 +541,11 @@ void func_005BA2B0(void) {
     D_00306590.unk26 = 0;
     D_00306590.unk28 = 0;
     D_00306590.unk29 = 0;
+#ifdef VERSION_F2
+    memset(&D_0048BF60, 0, 0xD4);
+#else
     memset(&D_0048BF60, 0, sizeof(D_0048BF60));
+#endif
     func_005BA390();
     set_rgb_palette_entry_and_publish_opaque_color(0);
     initialize_cached_render_mode_and_default_parameters(0);
@@ -551,8 +567,23 @@ void initialize_scenario_service_state_model_arena_and_cleanup_callback_candidat
     D_00306659[0] = 1;
 }
 
+#ifdef VERSION_F2
+s32 func_1AC0A0(void);
+void func_1AC0F0(void);
+void func_005CEED0(void);
+void sequence_eight_phase_scenario_room_destination_resource_transition_candidate_005CF3D0(void);
+void func_005CF640(void);
+void func_005CEB70(void);
+void func_005CFFF0(void);
+void func_005D3A00(void);
+void func_005D3D80(void);
+void f2_func_005CE900(void);
+#endif
 void dispatch_scenario_phase(void) {
     route_enabled_session_operation_to_810200_or_811DE0();
+#ifdef VERSION_F2
+    if (func_1AC0A0() == 0) {
+#endif
     advance_queued_text_lifetimes_fades_and_gameplay_ui_gate_candidate();
     switch (D_0048BF60.state) {
     case 0:
@@ -562,13 +593,25 @@ void dispatch_scenario_phase(void) {
         load_scenario_stage_resources_then_enter_active_primary_two_candidate();
         break;
     case 2:
+#ifdef VERSION_F2
+            func_005CEED0();
+#else
         GameState_Playing();
+#endif
         break;
     case 3:
+#ifdef VERSION_F2
+            sequence_eight_phase_scenario_room_destination_resource_transition_candidate_005CF3D0();
+#else
         sequence_eight_phase_scenario_room_destination_resource_transition_candidate_005CE080();
+#endif
         break;
     case 4:
+#ifdef VERSION_F2
+            func_005CF640();
+#else
         sequence_six_phase_scenario_shutdown_restore_and_actor_reload_candidate();
+#endif
         break;
     case 5:
         finish_scenario_primary_five_cleanup_and_request_primary_seven_candidate();
@@ -580,21 +623,45 @@ void dispatch_scenario_phase(void) {
         func_005CE900();
         break;
     case 8:
+#ifdef VERSION_F2
+            func_005CEB70();
+#else
         func_005CDA50();
+#endif
         break;
     case 12:
+#ifdef VERSION_F2
+            func_005CFFF0();
+#else
         func_005CECA0();
+#endif
         break;
     case 13:
+#ifdef VERSION_F2
+            func_005D3A00();
+#else
         func_005D25D0();
+#endif
         break;
     case 14:
+#ifdef VERSION_F2
+            func_005D3D80();
+#else
         func_005D2A90();
+#endif
         break;
     case 15:
+#ifdef VERSION_F2
+            f2_func_005CE900();
+#else
         teardown_scenario_services_and_choose_runtime_mode_specific_callback_install_candidate();
+#endif
         return;
     }
+#ifdef VERSION_F2
+    }
+    func_1AC0F0();
+#endif
     route_enabled_session_operation_to_810840_or_812920();
 }
 
@@ -1083,11 +1150,18 @@ void func_005BA810(void) {
     flCompact();
 }
 
+#ifdef VERSION_F2
+void func_0063F970(DrawObjFull *obj);
+#endif
 void reset_actor_progression_modifiers_for_configured_actor_count_candidate(void) {
     u32 i;
 
     for (i = 0; i < D_0023BE14; i++) {
+#ifdef VERSION_F2
+        func_0063F970(&D_00476DD0[i]);
+#else
         reset_active_actor_progression_and_temporary_modifiers_from_runtime_category_table_candidate(&D_00476DD0[i]);
+#endif
     }
 }
 
@@ -1108,17 +1182,56 @@ void reload_current_scene_and_reinitialize_roster_actor_bindings_candidate(void)
     read_shared_vblank_counter_without_advancing_game_state();
 }
 
+#ifdef VERSION_F2
+void func_1B2B20(void);
+void func_006965E0(void);
+void func_00662DC0(void);
+void rebuild_target_distance_bearing_admission_caches_and_sorted_lists_candidate(void);
+void func_006897A0(void);
+void func_006402B0(void);
+void func_00688AE0(void);
+void func_00651340(void);
+void Players_Update(void);
+void func_00346810(void);
+void func_00346900(void);
+void func_00346990(void);
+void postprocess_eight_actor_slots_room_motion_state_and_authority_statistics_candidate(void);
+void func_00651660(void);
+void func_34AC40(void);
+void func_1B8E30(void);
+void func_006BA8C0(void);
+void flCompact(void);
+void func_006AB4E0(s32 n);
+void func_1DABC0(DrawObjFull *o);
+#endif
 void finalize_room_loading_and_recreate_actor_resource_instances_candidate(void) {
+#ifdef VERSION_F2
+    DrawObjFull *p;
+    s32 i;
+
+#endif
     read_shared_vblank_counter_without_advancing_game_state();
     flCompact();
     reload_common_and_character_motion_banks_when_room_selector_changes();
     flCompact();
+#ifdef VERSION_F2
+    func_1B2B20();
+#else
     func_001B1E70();
+#endif
     reconcile_mode_one_asset_caches_against_two_requested_room_lists_candidate();
+#ifdef VERSION_F2
+    func_006965E0();
+#else
     instantiate_current_room_and_admitted_remote_emd_actor_nodes_and_sound_set_candidate();
+#endif
     flCompact();
     broadcast_state2_members();
+#ifdef VERSION_F2
+    func_00662DC0();
+#else
     instantiate_enabled_auxiliary_actor_descriptors_for_room_policy();
+#endif
     flCompact();
     rebuild_target_distance_bearing_admission_caches_and_sorted_lists_candidate();
     clear_contact_registry_and_auxiliary_collision_boundary_candidate();
@@ -1126,9 +1239,17 @@ void finalize_room_loading_and_recreate_actor_resource_instances_candidate(void)
     load_relocate_and_dispatch_room_sections_through_owned_callback_table_candidate();
     apply_pending_actor_bound_scene_transition_control_candidate();
     flCompact();
+#ifdef VERSION_F2
+    func_006402B0();
+#else
     Players_RoomStart();
+#endif
     ItemObj_RemakeRoom();
+#ifdef VERSION_F2
+    func_00688AE0();
+#else
     RoomObj_SetUpRoom();
+#endif
     func_00651340();
     Players_Update();
     func_00346810();
@@ -1136,11 +1257,27 @@ void finalize_room_loading_and_recreate_actor_resource_instances_candidate(void)
     func_00346990();
     postprocess_eight_actor_slots_room_motion_state_and_authority_statistics_candidate();
     func_00651660();
+#ifdef VERSION_F2
+    func_34AC40();
+#else
     func_003478F0();
+#endif
     initialize_scene_texture_color_and_render_program_workers_candidate();
+#ifdef VERSION_F2
+    func_1B8E30();
+    for (i = 0, p = D_00476DD0; i < 8; i++, p++) {
+        if (p->active != 0) {
+            func_1DABC0(p);
+        }
+    }
+#else
     initialize_four_room_sound_records_and_enqueue_room_cue_candidate();
+#endif
     read_shared_vblank_counter_without_advancing_game_state();
     invoke_overlay_810F40_only_in_session_mode1();
+#ifdef VERSION_F2
+    func_006BA8C0();
+#endif
     admit_map_room_and_mark_its_door_record_groups_candidate(D_00306590.unk1C);
     func_006AB4E0(-1);
     D_00306590.unk3E = 0;
@@ -1585,7 +1722,7 @@ void func_005BEF10(void) {
         if (t == now) {
             p = func_005C0C00(e->id);
             if (p != NULL) {
-                install_camera_curve_chunk_channels_by_first_mask_bit_candidate(p, e->flag, e->a, e->b);
+                install_camera_chunk_channels(p, e->flag, e->a, e->b);
             }
             e->time = 0xFFFF;
         }

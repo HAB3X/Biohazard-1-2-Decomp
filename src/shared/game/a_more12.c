@@ -54,7 +54,7 @@ s32 read_record_type_route_auxiliary_parameter_candidate(u8 *r);
 void apply_route_edge_auxiliary_value_and_serialize_type30_candidate(u8 id, u8 edge, s32 value);
 void cache_parent_xyz_then_animate_two_by_four_uv_grid_after_twenty_two_count_delay(Obj250L *p);
 void apply_variant_delayed_render_scalar_ramp_and_two_by_four_uv_sequence(Obj250L *p, f32 *v);
-void animate_follow_variant_five_render_scalar_and_two_looped_parameter_curves(Obj250L *p, f32 *v);
+void update_ramp_follow_effect(Obj250L *p, f32 *v);
 void animate_follow_variant_six_scalar_y_scale_and_two_looped_parameter_curves(Obj250L *p, f32 *v);
 void animate_follow_variant_seven_scalar_y_scale_and_shorter_first_curve_loop(Obj250L *p, f32 *v);
 s32 func_00620530(Obj250L *p);
@@ -126,7 +126,7 @@ void func_34B7D0(s32 a, s32 b, s32 c);
 s32 tick_action_four_zero_health_motion_then_gauge_dependent_recovery_or_terminal_state_candidate(DrawObjFull *o);
 s32 initialize_and_tick_action_four_terminal_motion_1043_or_1044_candidate(DrawObjFull *o);
 void enter_zero_health_action_four_and_publish_authority_event_zero_once_candidate(DrawObjFull *o);
-s32 tick_zero_health_fall_motion_then_terminal_orientation_and_authority_event_zero_candidate(DrawObjFull *o);
+s32 Char_StepDeathFall(DrawObjFull *o);
 s32 enter_zero_health_stop_then_tick_animation_with_root_delta_cleared_candidate(DrawObjFull *o);
 s32 hide_zero_health_actor_and_publish_authority_event_zero_for_action_four_variant_candidate(DrawObjFull *o);
 s32 hide_zero_health_actor_and_publish_authority_event_zero_second_entry_candidate(DrawObjFull *o);
@@ -810,31 +810,51 @@ s32 refresh_resource_class_and_consume_primary_or_character_action_request(DrawO
 }
 
 s32 enter_character_specific_secondary_action_fourteen_to_twentyseven(DrawObjFull *o) {
+#ifdef VERSION_F2
+    switch (FIELD(o, u8, 0xBB0)) {
+#else
     switch (FIELD(o, u8, 0xB98)) {
+#endif
     case 0:
         o->act[0] = 2;
+#ifdef VERSION_F2
+        o->act[1] = 0x1E;
+#else
         o->act[1] = 0x14;
+#endif
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart(o);
         return 1;
     case 1:
         o->act[0] = 2;
+#ifdef VERSION_F2
+        o->act[1] = 0x1F;
+#else
         o->act[1] = 0x15;
+#endif
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart(o);
         return 1;
     case 2:
         o->act[0] = 2;
+#ifdef VERSION_F2
+        o->act[1] = 0x20;
+#else
         o->act[1] = 0x16;
+#endif
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart(o);
         return 1;
     case 3:
         o->act[0] = 2;
+#ifdef VERSION_F2
+        o->act[1] = 0x21;
+#else
         o->act[1] = 0x17;
+#endif
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart(o);
@@ -842,7 +862,11 @@ s32 enter_character_specific_secondary_action_fourteen_to_twentyseven(DrawObjFul
     case 4:
         if (check_inventory_content_198_and_remove_inactive_first_match(o)) {
             o->act[0] = 2;
+#ifdef VERSION_F2
+            o->act[1] = 0x22;
+#else
             o->act[1] = 0x18;
+#endif
             o->act[2] = 0;
             o->act[3] = 0;
             Char_SaveStart(o);
@@ -851,21 +875,36 @@ s32 enter_character_specific_secondary_action_fourteen_to_twentyseven(DrawObjFul
         break;
     case 5:
         o->act[0] = 2;
+#ifdef VERSION_F2
+        o->act[1] = 0x23;
+#else
         o->act[1] = 0x19;
+#endif
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart(o);
         return 1;
     case 6:
         o->act[0] = 2;
+#ifdef VERSION_F2
+        o->act[1] = 0x24;
+#else
         o->act[1] = 0x1A;
+#endif
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart(o);
+#ifdef VERSION_F2
+        o->act[3] = 0;
+#endif
         return 1;
     case 7:
         o->act[0] = 2;
+#ifdef VERSION_F2
+        o->act[1] = 0x25;
+#else
         o->act[1] = 0x1B;
+#endif
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart(o);
@@ -1575,7 +1614,7 @@ void dispatch_eight_follow_work_variants_to_parent_grid_or_timed_scalar_handlers
         apply_variant_delayed_render_scalar_ramp_and_two_by_four_uv_sequence(p, &p->unkF0);
         break;
     case 5:
-        animate_follow_variant_five_render_scalar_and_two_looped_parameter_curves(p, &p->unkF0);
+        update_ramp_follow_effect(p, &p->unkF0);
         break;
     case 6:
         animate_follow_variant_six_scalar_y_scale_and_two_looped_parameter_curves(p, &p->unkF0);
@@ -1745,7 +1784,7 @@ void actor_action_four_secondary_dispatch(DrawObjFull *o) {
         enter_zero_health_action_four_and_publish_authority_event_zero_once_candidate(o);
         break;
     case 3:
-        tick_zero_health_fall_motion_then_terminal_orientation_and_authority_event_zero_candidate(o);
+        Char_StepDeathFall(o);
         break;
     case 4:
         enter_zero_health_stop_then_tick_animation_with_root_delta_cleared_candidate(o);

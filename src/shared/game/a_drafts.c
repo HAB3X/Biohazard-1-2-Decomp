@@ -218,33 +218,7 @@ s32 pack_actor_health_d14_and_ba0_status_with_thresholds_four_hundred_eight_hund
 }
 #endif
 
-#ifdef NON_MATCHING   /* y and z: the original loads the rotated velocity before the position */
-void add_rotated_local_velocity_to_pose_work_xyz(DrawObjFull *o) {
-    f32 m[16];
-    f32 v[3];
 
-    flmatInit(m);
-    func_00340310(o->unk90, o->unk92, o->unk94, m);
-    flvecApplyMat33(v, (f32 *)((u8 *)o + 0xC0), m);
-    o->unk38[0] = o->unk38[0] + v[0];
-    o->unk38[1] += v[1];
-    o->unk38[2] += v[2];
-}
-#endif
-
-#ifdef NON_MATCHING   /* y and z: the original loads the rotated velocity before the position */
-void rotate_local_cD8_displacement_by_actor_angles_and_contact_yaw_then_add_position(DrawObjFull *o) {
-    f32 m[16];
-    f32 v[3];
-
-    flmatInit(m);
-    func_00340310(o->unk90, FIELD(o, s16, 0xCE4), o->unk94, m);
-    flvecApplyMat33(v, (f32 *)((u8 *)o + 0xCD8), m);
-    o->unk38[0] = o->unk38[0] + v[0];
-    o->unk38[1] += v[1];
-    o->unk38[2] += v[2];
-}
-#endif
 
 #ifdef NON_MATCHING   /* the saved registers of the proxy and its owner are swapped (s0/s1) */
 s32 test_room_grid_object_counter_below_capacity_and_not_transitioning_candidate(u8 n);
@@ -319,23 +293,6 @@ s32 func_005C7210(TalkCond *c) {
     return 0;
 }
 
-#ifdef NON_MATCHING   /* float register numbering of the height and zero (3 words differ) */
-extern s8 D_006D8190[];
-extern u32 D_0048ADD0[];
-
-s32 set_room_gated_effect_visibility_and_return_height_candidate(Thing *o) {
-    f32 h = D_006D8190[D_00306590.unk1C];
-
-    if (D_00306590.unk1A != 0x23 || (D_0048ADD0[0] & 0x40000) || h == 0.0f) {
-        o->visible = 0;
-        o->act[0] = 2;
-        return 2;
-    }
-    o->visible = 1;
-    o->act[0] = 1;
-    return 1;
-}
-#endif
 
 typedef struct Victim Victim;
 s32 test_and_apply_related_actor_interaction_admission_candidate(Thing *t, Victim *p, u32 range, s32 a, f32 far);
@@ -361,7 +318,7 @@ s32 test_related_actor_flag_admission_then_apply_request_8000_value_hundred(Thin
 extern u8 *D_0070E2A4[];
 extern u8 D_0023A820[2];
 
-void rewrite_four_digit_resource_codes_and_selection_style_candidate(u8 *job) {
+void rewrite_code_line(u8 *job) {
     u8 *base = D_0070E2A4[0];
     s32 i;
 

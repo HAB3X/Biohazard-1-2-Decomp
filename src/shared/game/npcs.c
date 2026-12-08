@@ -42,9 +42,15 @@ typedef struct {
     u8 unk51[0x78 - 0x51];
 } NpcRecord;            /* 0x78 */
 
+#ifdef VERSION_F2
+typedef struct {
+    u8 unk0[0x1180];
+} Obj1170;
+#else
 typedef struct {
     u8 unk0[0x1170];
 } Obj1170;
+#endif
 
 typedef struct {
     u8 unk0[2];
@@ -1181,8 +1187,13 @@ void Npc_StopFollowing(Npc *n) {
     if (test_registry_entity_owned_by_current_local_actor(1, n->slot)) {
         pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(n, 3);
     }
+#ifdef VERSION_F2
+    FIELD(n, u8, 0x103E) = 0;
+    n->unkBA0 &= ~0x8000000;
+#else
     n->unk1020 = 0;
     n->unkBA0 &= ~0x80000;
+#endif
 }
 
 /* Walking up to player p: aims at where they stand (or, past a wall or with the 0x78th part
@@ -1392,7 +1403,11 @@ void schedule_actor_transition_messages_by_half_counter_modulo_thirty_and_action
         return;
     }
     if (t == k) {
+#ifdef VERSION_F2
+        if (n->unkBA0 & 0x8000000) {
+#else
         if (n->unkBA0 & 0x80000) {
+#endif
             pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(n, 5);
         } else {
             switch (n->act[0]) {
@@ -1410,9 +1425,11 @@ void schedule_actor_transition_messages_by_half_counter_modulo_thirty_and_action
                 case 9:
                 case 10:
                 case 11:
+#ifndef VERSION_F2
                 case 12:
                 case 13:
                 case 14:
+#endif
                     pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(n, 7);
                     break;
                 }

@@ -419,6 +419,15 @@ void Talk_FindListener(DrawObjFull *p) {
     }
 }
 
+#ifdef VERSION_F2
+typedef struct {
+    u8 who;
+    u8 pad[0x10FF];
+} TalkWhoView;
+extern TalkWhoView D_47BD33[];
+TalkEntry *func_00692990(s32 who, s32 i, s32 alt);
+TalkEntry *func_00692990(s32 who, s32 i, s32 alt);
+#endif
 /* For our own player: unkA of the talk entry asked for (D_0071956A), else 0x63. */
 s32 read_selected_active_spk_metadata_priority_or_default_99_candidate(DrawObjFull *p) {
     TalkEntry *e;
@@ -437,7 +446,11 @@ s32 read_selected_active_spk_metadata_priority_or_default_99_candidate(DrawObjFu
     if (n == 0) {
         return 0x63;
     }
+#ifdef VERSION_F2
+    e = func_00692990(D_47BD33[me].who, (s16)n - 1, 1);
+#else
     e = Talk_GetEntry(D_00476DD0[me].unkB98, (s16)n - 1, 1);
+#endif
     if (e == NULL) {
         return 0x63;
     }
@@ -649,22 +662,41 @@ s32 Talk_Answer(DrawObjFull *p, DrawObjFull *o) {
     return 0;
 }
 
+#ifdef VERSION_F2
+s32 func_00694270(DrawObjFull *p, DrawObjFull *o);
+#endif
 /* Whether p answers someone who talked to it: our player answers the last talker (others
    answer us); NPCs answer unkB8, then unkB4. */
 s32 Talk_AnswerLast(DrawObjFull *p) {
     if (p->type == 0) {
         if (p->kind == D_0048BF60.unk1D) {
+#ifdef VERSION_F2
+            if (func_00694270(p, D_007194C0.unkB4) != 0) {
+#else
             if (Talk_Answer(p, D_007194C0.unkB4) != 0) {
+#endif
                 return 1;
             }
+#ifdef VERSION_F2
+        } else if (func_00694270(p, &D_00476DD0[D_0048BF60.unk1D]) != 0) {
+#else
         } else if (Talk_Answer(p, &D_00476DD0[D_0048BF60.unk1D]) != 0) {
+#endif
             return 1;
         }
     } else {
+#ifdef VERSION_F2
+        if (func_00694270(p, D_007194C0.unkB8) != 0) {
+#else
         if (Talk_Answer(p, D_007194C0.unkB8) != 0) {
+#endif
             return 1;
         }
+#ifdef VERSION_F2
+        if (func_00694270(p, D_007194C0.unkB4) != 0) {
+#else
         if (Talk_Answer(p, D_007194C0.unkB4) != 0) {
+#endif
             return 1;
         }
     }

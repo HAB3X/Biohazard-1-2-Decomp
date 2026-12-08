@@ -121,7 +121,7 @@ void Player_RoomStartOwn(DrawObjFull *p) {
             return;
         }
         if (p->unkBA0 & 0x40000) {
-            publish_forced_selected_actor_terminal_state_with_optional_partial_state_restore(0);
+            force_player_terminal_state(0);
             serialize_actor_state_message_candidate(p, 1);
             return;
         }

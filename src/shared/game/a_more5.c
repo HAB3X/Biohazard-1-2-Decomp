@@ -111,9 +111,16 @@ void route_actor_61c3e0_secondary_zero_or_four_by_health_candidate(Thing *t) {
 
 extern void (*D_006DCE20[])(Thing *t);
 
+#ifdef VERSION_F2
+extern void (*jtbl_0074E600[])(Thing *t);
+#endif
 /* Runs the handler D_006DCE20 holds for t's kind. */
 void dispatch_actor_snapshot_terminal_auxiliary_event_by_class_candidate(Thing *t) {
+#ifdef VERSION_F2
+    jtbl_0074E600[t->kind](t);
+#else
     D_006DCE20[t->kind](t);
+#endif
 }
 
 typedef struct Rec40 {
@@ -413,10 +420,17 @@ void actor_action_five_secondary_dispatch(DrawObjFull *o) {
     D_006DD850[o->act[1]](o);
 }
 
+#ifdef VERSION_F2
+s32 func_0058EBD0(void);
+#endif
 void dispatch_actor_pose_request_task_with_abort_predicate_candidate(u8 *o) {
     DrawObjFull *p = &D_00476DD0[o[0x100]];
 
+#ifdef VERSION_F2
+    if (func_0058EBD0()) {
+#else
     if (test_selected_control_lock_byte_or_player_BA0_mask80000_candidate()) {
+#endif
         o[4] = 2;
         *(s16 *)(o + 0xC) = 0;
     }
@@ -1637,7 +1651,7 @@ typedef struct SpawnWork {
 } SpawnWork;
 extern SpawnRow *D_006D7270[];
 extern u16 D_003065AA[];
-void write_record_xyz_and2a_with_optional_type4c_event_candidate(SpawnRec *r, Vec3 *v, s32 a);
+void write_record_position_flag(SpawnRec *r, Vec3 *v, s32 a);
 
 s32 publish_fixed_scenario_spawn_xyz_when_record_gate_is_set(SpawnRec *r, SpawnWork *w) {
     Vec3 v;
@@ -1650,7 +1664,7 @@ s32 publish_fixed_scenario_spawn_xyz_when_record_gate_is_set(SpawnRec *r, SpawnW
         v.x = row->x;
         v.y = row->y;
         v.z = row->z;
-        write_record_xyz_and2a_with_optional_type4c_event_candidate(r, &v, 0);
+        write_record_position_flag(r, &v, 0);
     } else {
         w->published = 0;
     }
@@ -1668,7 +1682,7 @@ s32 publish_fixed_scenario_spawn_xyz_once_when_work_substate_zero(SpawnRec *r, S
         v.x = row->x;
         v.y = row->y;
         v.z = row->z;
-        write_record_xyz_and2a_with_optional_type4c_event_candidate(r, &v, 0);
+        write_record_position_flag(r, &v, 0);
     }
     return 0;
 }

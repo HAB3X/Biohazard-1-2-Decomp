@@ -89,7 +89,7 @@ s32 test_actor_room_owner_authority_when_session_submode_requires_it_candidate(D
 s32 is_session_submode_1_or_2(void);
 void conditionally_encode_actor_action_and_flush_changed_record_candidate(DrawObjFull *t, s8 n);
 void *create_child_render_work_and_optional_parent_matrix_candidate(void *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update);
-void sample_effect_children_until_signed_lifetime_expires_with_optional_random_yaw(Obj250L *p);
+void update_effect_with_random_yaw(Obj250L *p);
 void release_model_parts_auxiliary_and_part_array_keep_motion_candidate(void *m);
 
 extern u8 D_0048BF89[];
@@ -169,8 +169,15 @@ void select_all_track_motion_from_actor_bank51c_adapter_candidate_0055BC70(void 
     initialize_each_bank_track_and_store_motion_selector_candidate(o, FIELD(o, s32, 0x51C), motion);
 }
 
+#ifdef VERSION_F2
+void func_0055F9D0(void *o, s32 m, s32 x);
+#endif
 void lookup_actor_motion_variant_through_current_descriptor_adapter_candidate(void *o, s32 m) {
+#ifdef VERSION_F2
+    func_0055F9D0(o, FIELD(o, s32, 0x51C), m);
+#else
     lookup_first_nonzero_actor_motion_variant_descriptor_entry_candidate(o, FIELD(o, s32, 0x51C), m);
+#endif
 }
 
 void clear_callback_record_category_twenty_tail_adapter_candidate(void *j) {
@@ -397,8 +404,13 @@ void deactivate_linked_collision_proxy_return_adapter(void *o) {
 
 void retain_actor_61c3e0_primary_five_hidden_disabled_motion_state_candidate(DrawObjFull *o) {
     o->unk54A |= 0x1F;
+#ifdef VERSION_F2
+    FIELD(o, u8, 0xBBD) = 1;
+    FIELD(o, u8, 0xC9E) = 1;
+#else
     FIELD(o, u8, 0xBA5) = 1;
     o->unkC82 = 1;
+#endif
     o->visible = 0;
 }
 
@@ -802,7 +814,7 @@ void func_005A7D30(DrawObjFull *o) {
 
 void spawn_effect62_at_position_with_flag80_candidate(f32 *pos) {
     u8 *e = create_child_render_work_and_optional_parent_matrix_candidate(NULL, pos, 0xC, 0x62, 0, 0x1A193,
-                                                                       sample_effect_children_until_signed_lifetime_expires_with_optional_random_yaw);
+                                                                       update_effect_with_random_yaw);
 
     if (e != NULL) {
         FIELD(e, s16, 0x23E) = 0x80;
@@ -822,8 +834,13 @@ void func_005B45C0(DrawObjFull *o) {
 
 void variant_f_hide_and_suppress_motion_terminal_action_candidate(DrawObjFull *o) {
     o->unk54A |= 0x1F;
+#ifdef VERSION_F2
+    FIELD(o, u8, 0xBBD) = 1;
+    FIELD(o, u8, 0xC9E) = 1;
+#else
     FIELD(o, u8, 0xBA5) = 1;
     o->unkC82 = 1;
+#endif
     o->visible = 0;
     if (o->act[2] == 0) {
         o->act[2]++;

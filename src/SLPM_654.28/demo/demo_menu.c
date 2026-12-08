@@ -1988,8 +1988,7 @@ extern MenuText D_0055DF90[];
 extern MenuFont D_0055DCA0[];
 
 /* A record's page drawn, with the page's number and the pages in all. */
-#ifdef NON_MATCHING   /* one delay slot before the second number's loop (2 instructions) */
-void draw_purchased_collection_picture_and_page_fraction(MenuState *m) {
+void draw_record_page_fraction(MenuState *m) {
     MenuText t;
     s32 v;
     s16 *x;
@@ -2013,9 +2012,10 @@ void draw_purchased_collection_picture_and_page_fraction(MenuState *m) {
         v /= 10;
     } while (v > 0);
     *x = x0 - 0x30;
-    v = m->unk22;
-    if (v <= 0) {
+    if (m->unk22 <= 0) {
         v = 0;
+    } else {
+        v = m->unk22;
     }
     do {
         t.id = v % 10 + 0x15;
@@ -2024,7 +2024,6 @@ void draw_purchased_collection_picture_and_page_fraction(MenuState *m) {
         v /= 10;
     } while (v > 0);
 }
-#endif
 
 extern MenuText D_0055E400[];       /* per record: its picture */
 extern MenuFont D_0055E280[];
@@ -2339,7 +2338,7 @@ void build_purchased_picture_page_counts_and_initial_selection(MenuState *m);
 void step_purchased_picture_pages_with_wrapping(MenuState *m, s32 up);
 void draw_collection_sixteen_entry_grid_with_lock_and_price_state(MenuState *m);
 void draw_collection_purchase_yes_no_price_and_error_overlay(MenuState *m);
-void draw_purchased_collection_picture_and_page_fraction(MenuState *m);
+void draw_record_page_fraction(MenuState *m);
 void set_collection_entry_purchased_bit_for_group_or_all_three(s8 who, u16 bit);
 void draw_collection_animated_modal_frame_rectangle(MenuFade *f, u8 k);
 static s32 test_collection_entry_purchased_bit(s8 who, u16 bit);
@@ -2937,7 +2936,7 @@ void run_collection_purchased_picture_viewer(MenuState *m) {
         }
         break;
     }
-    draw_purchased_collection_picture_and_page_fraction(m);
+    draw_record_page_fraction(m);
 }
 
 /* Marks record bit as seen by who (-1: all three). */

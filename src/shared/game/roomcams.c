@@ -143,23 +143,6 @@ typedef union {
     u128 q[11];
 } ViewCam;              /* D_003062E0 and D_00306320 together (copied by 16 bytes) */
 
-/* A message's cut: 12 channels of keys over time (install_camera_curve_chunk_channels_by_first_mask_bit_candidate starts one). */
-typedef struct {
-    f32 val;            /* 0x00 */
-    f32 time;           /* 0x04 */
-    f32 in;             /* 0x08 */
-    f32 out;            /* 0x0C */
-} CutKey;
-
-typedef struct {
-    s8 on;              /* 0x00 */
-    u8 unk1[3];
-    f32 time;           /* 0x04 */
-    f32 end;            /* 0x08 */
-    CutKey *keys[12];   /* 0x0C: each channel's key now (NULL: none) */
-    f32 val[12];        /* 0x3C: 0 roll (radians), 1-3 the eye, 4 the lens, 5-7 the target;
-                                 8 isn't interpolated */
-} CutWork;
 
 extern RoomCams D_003AEF50;
 extern u8 D_006D6CD0[4][4];     /* the corners of end 0, by unkF0 & 3 */
@@ -168,7 +151,6 @@ extern u8 D_0048AC10[];         /* (0x290-0x293: the camera's four switches) */
 extern DrawObjFull D_00476DD0[];
 extern CamKey *D_0023BD48;      /* the eye's key now */
 extern CamKey *D_0023BD4C;      /* the target's */
-extern CutWork D_0035FF60;
 extern f32 D_00239EAC;
 
 void *memset(void *p, s32 c, u32 n);

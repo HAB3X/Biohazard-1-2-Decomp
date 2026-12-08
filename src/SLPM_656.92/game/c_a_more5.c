@@ -7,8 +7,6 @@
 #include "item.h"
 #include "gamedecl.h"
 
-extern void (*jtbl_0074E600[])(Thing *t);
-
 typedef struct {
     u8 pad0[0x92];
     s16 yaw;
@@ -18,13 +16,7 @@ typedef struct {
     u32 ctrl;
 } YawView;
 
-void dispatch_actor_snapshot_terminal_auxiliary_event_by_class_candidate(Thing *t);
-
 s32 turn_actor_yaw_from_f80_and_snap_to_saved_yaw(YawView *o);
-
-void dispatch_actor_snapshot_terminal_auxiliary_event_by_class_candidate(Thing *t) {
-    jtbl_0074E600[t->kind](t);
-}
 
 s32 turn_actor_yaw_from_f80_and_snap_to_saved_yaw(YawView *o) {
     if (o->ctrl & 8) {

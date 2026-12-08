@@ -2382,6 +2382,10 @@ extern u8 D_006D5980[];
 void route_matching_actor_event_record_to_request_completion_candidate_00571C80(DrawObjFull *o);
 
 
+#ifdef VERSION_F2
+void func_00590380(DrawObjFull *o);
+void func_00590380(DrawObjFull *o);
+#endif
 void delay_action3d_motion_then_clear_control_bit_complete_event_and_restore_idle(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     o->unkBA4 |= 0x40;
@@ -2399,9 +2403,17 @@ void delay_action3d_motion_then_clear_control_bit_complete_event_and_restore_idl
     case 0:
         o->act[2]++;
         o->unk54F = 0x3D;
+#ifdef VERSION_F2
+        FIELD(o, u8, 0xD14) = 1;
+#else
         FIELD(o, u8, 0xD10) = 1;
+#endif
         Char_SaveStart(o);
+#ifdef VERSION_F2
+        FIELD(o, u32, 0xBB8) |= 0x8000000;
+#else
         FIELD(o, u32, 0xBA0) |= 0x80000;
+#endif
         FIELD(o, u16, 0xC) = D_0023A7F8;
     case 1:
         if (FIELD(o, s16, 0xC)-- == 0) {
@@ -2419,13 +2431,22 @@ void delay_action3d_motion_then_clear_control_bit_complete_event_and_restore_idl
         }
         break;
     case 0xFF:
+#ifdef VERSION_F2
+        FIELD(o, u32, 0xBB8) &= ~0x8000000;
+        func_00590380(o);
+#else
         FIELD(o, u32, 0xBA0) &= ~0x80000;
         route_matching_actor_event_record_to_request_completion_candidate_00571C80(o);
+#endif
         FIELD(o, u32, 0x4E4) = 0;
         FIELD(o, u32, 0x4E8) = 0;
         FIELD(o, u32, 0x4EC) = 0;
         o->unk54F = 0;
+#ifdef VERSION_F2
+        FIELD(o, s16, 0x544) &= ~1;
+#else
         FIELD(o, s16, 0x548) &= ~1;
+#endif
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;

@@ -29,9 +29,16 @@ void choose_actor_6c_primary_one_secondary_e_and_reset_timers_candidate(Thing *t
     FIELD(t, u8, VER(0xC36, 0xC54)) = 1;
 }
 
+#ifdef VERSION_F2
+void func_0057CB50(Thing *t, s16 motion, f32 a, f32 b);
+#endif
 void ensure_actor_6c_motion_without_blend_then_advance_one_step_candidate(Thing *t, s32 motion, f32 start) {
     if (t->unk520 != motion) {
+#ifdef VERSION_F2
+        func_0057CB50(t, motion, start, 0.0f);
+#else
         configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, motion, start, 0.0f);
+#endif
     }
     tick_actor_animation_tracks_candidate(t, 1.0f);
 }

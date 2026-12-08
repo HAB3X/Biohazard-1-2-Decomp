@@ -1023,15 +1023,27 @@ s32 classify_segment_plane_crossing_and_compute_point_candidate(CollSweep *s, co
 s32 NormalClipFace(const f32 *p, const f32 *v, const f32 *n) {
     f32 c[4];
 
+#ifdef VERSION_F2
+    func_343630(v, v + 3, p, c);
+#else
     func_00340630(v, v + 3, p, c);
+#endif
     if (flvecInnerProduct(c, n) < 0.0f) {
         return 0;
     }
+#ifdef VERSION_F2
+    func_343630(v + 3, v + 6, p, c);
+#else
     func_00340630(v + 3, v + 6, p, c);
+#endif
     if (flvecInnerProduct(c, n) < 0.0f) {
         return 0;
     }
+#ifdef VERSION_F2
+    func_343630(v + 6, v, p, c);
+#else
     func_00340630(v + 6, v, p, c);
+#endif
     return (flvecInnerProduct(c, n) < 0.0f) ^ 1;
 }
 

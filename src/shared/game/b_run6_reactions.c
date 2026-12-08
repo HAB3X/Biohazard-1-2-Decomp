@@ -6,7 +6,7 @@
 
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 void func_00678E60(Thing *t, s32 motion, s8 mode);
-void probabilistically_bind_cached_target_and_prime_score_hold_timers_candidate(Thing *t, u8 target);
+void bind_cached_target(Thing *t, u8 target);
 void route_actor_target_gate_to_controlled_reset_or_category_idle_candidate(Thing *t);
 
 typedef struct {
@@ -20,7 +20,7 @@ void initialize_directional_reaction_21_or_22_then_route_target_gate_on_completi
     switch (v->step) {
     case 0:
         v->step++;
-        probabilistically_bind_cached_target_and_prime_score_hold_timers_candidate(t, FIELD(t, u8, VER(0xC24, 0xC41)));
+        bind_cached_target(t, FIELD(t, u8, VER(0xC24, 0xC41)));
         if (FIELD(t, u8, VER(0xB1F, 0xB37)) == 0) {
             func_00678E60(t, VER(0x21, 0xB), 0);
             break;

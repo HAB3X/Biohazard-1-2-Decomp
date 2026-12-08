@@ -1344,8 +1344,12 @@ void tick_FB7_eight_action_one_48_or_49_with_command_halfword_candidate(DrawObjF
         o->wayStep++;
     case 1:
         o->wayStep++;
+#ifdef VERSION_F2
+        if (FIELD(o, s8, 0x1167) == 0) {
+#else
         FIELD(o, s16, 0x522) = FIELD(o, s16, 0xFD4);
         if (FIELD(o, s8, 0x1155) == 0) {
+#endif
             o->act[0] = 1;
             o->act[1] = 0x48;
             o->act[2] = 0;

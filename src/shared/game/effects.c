@@ -141,7 +141,7 @@ void update_resource_bound_render_work_parent_identity_child_sampling_and_fade_l
 void func_005B99B0(Obj250L *p);
 void func_00620530(Obj250L *p);
 void func_005BA250(Obj250L *p);
-void sample_effect_children_until_signed_lifetime_expires_with_optional_random_yaw(Obj250L *p);
+void update_effect_with_random_yaw(Obj250L *p);
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
 s16 get_resource_action_class_as_signed_byte_adapter_candidate(s32 slot);
@@ -260,6 +260,9 @@ void insert_render_work_before_anchor(Obj250L *at, Obj250L *p, u8 list) {
     }
 }
 
+#ifdef VERSION_F2
+void func_00627AC0(Obj250L *p, s16 kind);
+#endif
 /* A new effect of model id (none when it isn't loaded). */
 Obj250L *create_render_work_for_resolved_resource_candidate(s16 id) {
     Obj250L *p;
@@ -267,7 +270,11 @@ Obj250L *create_render_work_for_resolved_resource_candidate(s16 id) {
 
     if (k != -1) {
         if ((p = func_00620280(NULL, 0, 1)) != NULL) {
+#ifdef VERSION_F2
+            func_00627AC0(p, k);
+#else
             initialize_render_work_resource_and_unit_parameters(p, k);
+#endif
         }
         return p;
     }
@@ -583,6 +590,9 @@ void func_005AEA90(ItemObj *o, s8 quiet) {
     }
 }
 
+#ifdef VERSION_F2
+void func_00341EB0(DrawObjFull *obj);
+#endif
 /* Starts t's effect n (a kind 0x32 effect following t), except for type 1's flagged variants. */
 void construct_actor_attached_type32_effect_unless_definition_excludes_candidate(Thing *t, s8 n) {
     Obj250L *p;
@@ -595,7 +605,11 @@ void construct_actor_attached_type32_effect_unless_definition_excludes_candidate
         p->unk0 = 1;
         p->unk1 = 0;
         p->update = func_005B99B0;
+#ifdef VERSION_F2
+        p->draw = func_00341EB0;
+#else
         p->draw = D_00341EB0;
+#endif
         p->kind = 0x32;
         p->unk4 = n;
         p->target = t;
@@ -695,7 +709,7 @@ void func_005B99B0(Obj250L *e) {
         }
         r = func_001ADEF0(1);
         if (fl & 1) {
-            x = create_child_render_work_and_optional_parent_matrix_candidate(NULL, c, D_006DE4B6[0], 0x36, 0, 0x1A193, sample_effect_children_until_signed_lifetime_expires_with_optional_random_yaw);
+            x = create_child_render_work_and_optional_parent_matrix_candidate(NULL, c, D_006DE4B6[0], 0x36, 0, 0x1A193, update_effect_with_random_yaw);
             if (x != NULL) {
                 *(SplashVec *)x->unkB4 = *(SplashVec *)d->vel;
                 x->unk92 = r;
@@ -705,7 +719,7 @@ void func_005B99B0(Obj250L *e) {
             }
         }
         if (fl & 2) {
-            x = create_child_render_work_and_optional_parent_matrix_candidate(NULL, c, D_006DE4B3[0], 0x33, 0, 0x1A193, sample_effect_children_until_signed_lifetime_expires_with_optional_random_yaw);
+            x = create_child_render_work_and_optional_parent_matrix_candidate(NULL, c, D_006DE4B3[0], 0x33, 0, 0x1A193, update_effect_with_random_yaw);
             if (x != NULL) {
                 *(SplashVec *)x->unkB4 = *(SplashVec *)d->vel;
                 x->unk23E = 4;
@@ -930,19 +944,6 @@ void update_local_actor_resource_pose_pitch_candidate(DrawObjFull *o, s32 smooth
 #endif
 
 /* Moves t by its unkC0 vector turned by its rotation. */
-#ifdef NON_MATCHING   /* the original loads the vector's y and z before the position's (6 off) */
-void add_rotated_local_velocity_to_pose_work_xyz(Obj250L *t) {
-    Mat44 m;
-    f32 v[3];
-
-    flmatInit(&m);
-    func_00340310(FIELD(t, s16, 0x90), t->unk92, FIELD(t, s16, 0x94), (f32 *)&m);
-    flvecApplyMat33(v, (f32 *)t->unkC0, (f32 *)&m);
-    t->pos.x += v[0];
-    t->pos.y = v[1] + t->pos.y;
-    t->pos.z = v[2] + t->pos.z;
-}
-#endif
 
 /* Sets effect p up as kind 0xF, entry k of D_006D5660 (with b), for owner. */
 void func_00554740(Obj250L *p, s32 k, s32 b, DrawObjFull *owner) {
@@ -980,7 +981,11 @@ EffectPart *func_00620610(void) {
     if (D_0023BDBC == 0) {
         return NULL;
     }
+#ifdef VERSION_F2
+    for (p = FIELD(&D_00306590, EffectPartSlot *, 0x90), i = 0; i < 0x100; i++, p++) {
+#else
     for (p = (EffectPartSlot *)D_00306590.unk84, i = 0; i < 0x100; i++, p++) {
+#endif
         if (p->used == 0) {
             p->used = 1;
             D_0023BDBC--;
@@ -998,7 +1003,11 @@ void create_render_work_with_callback_and_owner_candidate(void *owner, void *upd
         e->unk0 = 1;
         e->update = update;
         e->unk4 = b;
+#ifdef VERSION_F2
+        e->draw = func_00341EB0;
+#else
         e->draw = D_00341EB0;
+#endif
         FIELD(e, void *, 0x28) = owner;
     }
 }
@@ -1016,7 +1025,11 @@ Obj250L *construct_secondary_follow_work_with_parent_variant_and_shared_render_c
     FIELD(e, u8, 0x1FE) = 1;
     e->target = target;
     e->update = dispatch_eight_follow_work_variants_to_parent_grid_or_timed_scalar_handlers;
+#ifdef VERSION_F2
+    e->draw = func_00341EB0;
+#else
     e->draw = D_00341EB0;
+#endif
     e->unk1F4 = D_0036397C;
     return e;
 }

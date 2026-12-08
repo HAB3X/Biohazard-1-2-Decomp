@@ -26,9 +26,16 @@ void clear_auxiliary_collision_boundary_work_40_bytes_candidate_006BE5A0(void) {
     memset(D_00386610, 0, sizeof(D_00386610));
 }
 
+#ifdef VERSION_F2
+void clear_auxiliary_collision_boundary_work_40_bytes_candidate_006CE410(void);
+#endif
 void clear_contact_registry_and_auxiliary_collision_boundary_candidate(void) {
     clear_actor_contact_registration_count_and_sixty_four_pointer_slots_candidate();
+#ifdef VERSION_F2
+    clear_auxiliary_collision_boundary_work_40_bytes_candidate_006CE410();
+#else
     clear_auxiliary_collision_boundary_work_40_bytes_candidate_006BE5A0();
+#endif
 }
 
 /* The room reset request a (1 and 5 func_00550220, 2 func_005508A0, 4 func_00550CF0). */

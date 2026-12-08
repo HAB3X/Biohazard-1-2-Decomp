@@ -7,7 +7,7 @@
 void switch_actor_60f710_motion_with_primary_scaled_blend_or_tick_candidate_005F0C30(Thing *t, s32 motion);
 s32 Thing_PickTarget(Thing *t, s32 a);
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-void save_actor_60f710_state_transition_and_select_event_code_candidate(Thing *t, s32 act, s32 step);
+
 void activate_actor_animation_track_banks(Thing *t);
 void request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(Thing *t, s32 motion, f32 start);
 void choose_actor_61c3e0_descriptor_action_with_near_bearing_interposition_candidate(Thing *t);
@@ -36,7 +36,7 @@ void transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F
 
 void tick_actor_60f710_secondary_eight_backstep_toward_required_target_candidate(Thing *t);
 void tick_actor_61c3e0_primary_one_secondary_eight_motion_completion_selection_candidate(Thing *t);
-void tick_actor_60f710_primary_three_secondary_four_exact_completion_recovery_candidate(Thing *t);
+
 void tick_actor_61c3e0_primary_one_secondary_four_target_bearing_alignment_candidate(Thing *t);
 void tick_actor_61c3e0_primary_one_secondary_zero_idle_loop_candidate(Thing *t);
 
@@ -85,34 +85,6 @@ void tick_actor_61c3e0_primary_one_secondary_eight_motion_completion_selection_c
     case 0xA:
     case 0xB:
         tick_actor_61c3e0_intermediate_motion15_16_17_phases_candidate(t);
-        break;
-    }
-}
-
-void tick_actor_60f710_primary_three_secondary_four_exact_completion_recovery_candidate(Thing *t) {
-    FIELD(t, s32, 0xCB0) |= 0x201;
-    FIELD(t, s16, 0x546) = 4;
-    switch (t->act[2]) {
-    case 0:
-        t->act[2]++;
-        switch_actor_60f710_motion_with_primary_scaled_blend_or_tick_candidate_005F0C30(t, FIELD(t, u8, 0xB37) ? 0xD : 0xC);
-        break;
-    case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 1) {
-            if (t->hp <= 0) {
-                if (FIELD(t, u8, 0xBBB) == 1) {
-                    save_actor_60f710_state_transition_and_select_event_code_candidate(t, 4, 2);
-                } else {
-                    save_actor_60f710_state_transition_and_select_event_code_candidate(t, 4, 0);
-                }
-            } else {
-                if (FIELD(t, u8, 0xBBB) == 1) {
-                    save_actor_60f710_state_transition_and_select_event_code_candidate(t, 4, 3);
-                } else {
-                    save_actor_60f710_state_transition_and_select_event_code_candidate(t, 4, 1);
-                }
-            }
-        }
         break;
     }
 }

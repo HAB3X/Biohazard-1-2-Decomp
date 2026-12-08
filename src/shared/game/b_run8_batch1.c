@@ -19,7 +19,7 @@ void build_previous_current_next_route_node_triplet_candidate(u8 *o, s8 *ring, s
 s8 find_nearest_route_point_index_for_neighbor_filters_candidate(f32 *pos, s8 to, s8 a, s8 b);
 s8 sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(f32 *pos, s8 to, s8 a, s8 b, s32 c);
 void seed_record_route_work_timer_from_ten_times_parameter_candidate(u8 *rec, u8 *place);
-void write_record_xyz2a40_with_optional_type4f_event_candidate(u8 *rec, f32 *pos, s32 a, s32 b);
+void write_record_position_flags(u8 *rec, f32 *pos, s32 a, s32 b);
 
 typedef struct {
     u8 pad0[0xBA0];
@@ -134,7 +134,7 @@ void initialize_record_route_from_integer_xyz_or_clear_cursor_candidate(u8 *rec,
     w->unk10 = find_nearest_route_point_index_for_neighbor_filters_candidate(pos, *p1, *p2, tri[0]);
     w->unk16 = sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(pos, *p1, *p2, tri[0], (s8)w->unk10);
     seed_record_route_work_timer_from_ten_times_parameter_candidate(rec, (u8 *)w);
-    write_record_xyz2a40_with_optional_type4f_event_candidate(rec, pos, 0, (u8)at);
+    write_record_position_flags(rec, pos, 0, (u8)at);
     w->unk18 = 0;
 }
 

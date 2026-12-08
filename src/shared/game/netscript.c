@@ -244,12 +244,19 @@ s32 script_op_ed_condition_first_set_second_clear_context_flag_candidate(u32 *ar
     return 0;
 }
 
+#ifdef VERSION_F2
+#define CUR (*(u8 *)0x491291)
+#endif
 /* Op 0xEF online: if this player's second-set event flag args[0] is args[1] */
 s32 script_op_ef_condition_second_context_flag_candidate(u32 *args) {
     u32 n = args[0];
     s32 v = args[1];
 
+#ifdef VERSION_F2
+    D_0048BE70.unk78[(u8)CUR]++;
+#else
     D_0048BE70.unk78[(u8)D_0048BE70.cur]++;
+#endif
     if (v != 0) {
         if (query_second_context_selected_script_flag_family(n) == 0) {
             Script_SkipFalseIf();
@@ -520,6 +527,10 @@ s32 script_op_1a9_deactivate_single_actor_with_status_cleanup_candidate(u32 *arg
     return 0;
 }
 
+#ifdef VERSION_F2
+void func_7D7050(f32 *out, s32 id, s32 place);
+s32 func_7D6FE0(f32 r, f32 *pos, f32 *to);
+#endif
 /* Op 0x1AA online: if partner args[0] is player args[1] at place args[2] and within 30 of it */
 s32 script_op_1aa_condition_single_actor_at_room_entry_within_30_candidate(u32 *args) {
     s32 id = args[1];
@@ -533,8 +544,13 @@ s32 script_op_1aa_condition_single_actor_at_room_entry_within_30_candidate(u32 *
         return 2;
     }
     if (p->unk1E2 == id && p->unk100C == place) {
+#ifdef VERSION_F2
+        func_7D7050(pos, p->unk1E2, p->unk100C);
+        if (func_7D6FE0(30.0f, p->unk38, pos) == 0) {
+#else
         copy_single_room_node_xyz(pos, p->unk1E2, p->unk100C);
         if (positions_not_strictly_within_radius(30.0f, p->unk38, pos) == 0) {
+#endif
             r = 0;
         }
     }

@@ -791,11 +791,23 @@ void dispatch_work_class_callback_through_owned_or_default_table_candidate(DrawO
     }
 }
 
+#ifdef VERSION_F2
+extern void (*D_0074DEA0[])(DrawObjFull *o);
+extern void (*D_0074DE40[])(DrawObjFull *o);
+#endif
 void dispatch_guest_callback_category_by_session_mode_and_flag100_candidate(DrawObjFull *o) {
     if (is_idle() == 1 && FIELD(o, u8, 0x100) != 0) {
+#ifdef VERSION_F2
+        D_0074DEA0[o->type](o);
+#else
         D_006D6600[o->type](o);
+#endif
     } else {
+#ifdef VERSION_F2
+        D_0074DE40[o->type](o);
+#else
         D_006D65A0[o->type](o);
+#endif
     }
 }
 

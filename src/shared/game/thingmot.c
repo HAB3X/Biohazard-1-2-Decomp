@@ -154,7 +154,7 @@ s32 refresh_related_target_and_resource_choice_then_return_either_success_candid
 s32 test_related_actor_flag_admission_then_apply_request_8000_value_hundred(Thing *t);
 s32 decide_room_resource_action_from_owner_peer_presence_and_candidate_rooms(Thing *t);
 s32 query_actor_rotated_probe_and_dynamic_two_bit_state_candidate(Thing *t, f32 *off, s16 ang, f32 *hit, f32 *normal);
-s32 interpose_actor_61c3e0_scene_two_room23_mask_action_candidate(Thing *t);
+s32 start_room23_mask_action(Thing *t);
 s32 test_actor_room_owner_authority_when_session_submode_requires_it_candidate(Thing *t);
 s8 select_actor_61c3e0_target_classification_action_candidate(Thing *t);
 void reset_actor_family_to_primary_one_with_random_idle_choice_candidate(Thing *t);
@@ -179,7 +179,11 @@ void func_00679510(Thing *t);
 void func_006BBBD0(Thing *t);
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);   /* > 0: the motion has ended */
 void configure_actor_animation_track_candidate(Thing *t, MotionSet *ms, s32 frame, u16 layer, f32 start, f32 blend);
+#ifdef VERSION_F2
+s32 is_session_submode_1_or_2();
+#else
 s32 is_session_submode_1_or_2(void);
+#endif
 void construct_actor_state_message_by_opcode_and_update_snapshot_candidate(Thing *t, s8 se, u8 *done);
 void publish_shared_actor_message_after_owner_admission_candidate(Thing *t);
 void enqueue_four_byte_entity_payload_for_matching_registry_owner(s32 type, s32 id, u8 *b, s32 player);
@@ -276,7 +280,7 @@ void select_actor_scene_matrix_program_argument_preserving_tail_adapter_candidat
 void request_actor_surface_sound_with_random_variant_and_optional_second_layer_candidate(Thing *t, s8 kind);
 void spawn_effect89_on_surface_type81_candidate(u8 *at);
 void spawn_surface81_effect_at_query_height_with_optional_scale_candidate(u8 *at, f32 *size, s32 a);
-void spawn_surface_effect_from_model_node_query_with_optional_scale_candidate(Thing *t, s32 part, s32 a, f32 *size, s32 b, s32 c);
+void spawn_node_surface_effect(Thing *t, s32 part, s32 a, f32 *size, s32 b, s32 c);
 void func_00578FA0(s32 frame, Thing *t, s32 kind, s32 unused, s32 part, f32 speed);
 s32 test_actor_region_sound_selector_low_byte_not_one_candidate(Thing *t);
 s32 Thing_PickTarget(Thing *t, s32 a);
@@ -333,9 +337,17 @@ void send_four_byte_actor_record_event_candidate(Thing *t, s32 unused, u8 m) {
 
 /* Once (0xC2C): message mode (0-3) for this room about t, when t's slot is ours. */
 void send_once_actor_event_from_four_scenario_tables_candidate(Thing *t, s32 mode) {
+#ifdef VERSION_F2
+    if (is_session_submode_1_or_2() && t->unkB9C != 1 && t->unkB9A == 1 && (u8)mode < 4 && t->unkC2B == 0 && test_registry_kind_two_actor_id_owned_locally(t)) {
+#else
     if (is_session_submode_1_or_2() && t->unkB9C != 1 && t->unkB9A == 1 && (u8)mode < 4 && t->unkC2C == 0 && test_registry_kind_two_actor_id_owned_locally(t)) {
+#endif
         send_four_byte_actor_record_event_candidate(t, 0, D_006D61E0[(u8)mode][D_00306590.unk1A]);
+#ifdef VERSION_F2
+        t->unkC2B = 1;
+#else
         t->unkC2C = 1;
+#endif
     }
 }
 
@@ -637,10 +649,10 @@ void set_actor_family_primary_substate_and_reinitialize_phase_timer(Thing *t, s3
     t->unkC36 = 1;
 }
 
-/* Think: interpose_actor_61c3e0_scene_two_room23_mask_action_candidate may take over; up close select_actor_61c3e0_primary_one_idle_variant_and_reseed_candidate; else after select_actor_61c3e0_target_classification_action_candidate picks the
+/* Think: start_room23_mask_action may take over; up close select_actor_61c3e0_primary_one_idle_variant_and_reseed_candidate; else after select_actor_61c3e0_target_classification_action_candidate picks the
    sub-step (10/12) or a turn (step 4) and func_005F0900, unkC36 7. */
 void choose_actor_61c3e0_descriptor_action_with_near_bearing_interposition_candidate(Thing *t) {
-    if (interpose_actor_61c3e0_scene_two_room23_mask_action_candidate(t)) {
+    if (start_room23_mask_action(t)) {
         return;
     }
     t->unkBE8[0] = t->act[0];
@@ -686,10 +698,17 @@ void func_006290E0(Thing *t, s32 act, s32 step) {
     t->act[1] = step;
     t->act[2] = 0;
     t->act[3] = 0;
+#ifdef VERSION_F2
+    func_0062E560(t);
+#else
     func_00629340(t);
+#endif
     t->unkC36 = 7;
 }
 
+#ifdef VERSION_F2
+extern void (*D_00726DD0[])(Thing *t);
+#endif
 /* Unless test_actor_room_owner_authority_when_session_submode_requires_it_candidate hands t to its kind's handler (D_006E5770), action 1 step 0 (0x18 for kind
    6, 0x19 for 9) and func_006782F0. */
 void route_actor_authority_to_alternate_control_bank_or_local_default_candidate(Thing *t) {
@@ -710,10 +729,17 @@ void route_actor_authority_to_alternate_control_bank_or_local_default_candidate(
         }
         func_006782F0(t);
     } else {
+#ifdef VERSION_F2
+        D_00726DD0[t->unk4](t);
+#else
         D_006E5770[t->unk4](t);
+#endif
     }
 }
 
+#ifdef VERSION_F2
+extern void (*D_00726E00[])(Thing *t);
+#endif
 /* A thing that isn't ours to run waits (action 2 step 7 for kind 6, 1 step 0x19 for kind 9, else
    1 step 0); ours runs its kind's handler from D_006E57A0. */
 void route_actor_authority_to_category_control_handler_or_local_default_state_candidate_00677260(Thing *t) {
@@ -734,35 +760,79 @@ void route_actor_authority_to_category_control_handler_or_local_default_state_ca
         }
         func_006782F0(t);
     } else {
+#ifdef VERSION_F2
+        D_00726E00[t->unk4](t);
+#else
         D_006E57A0[t->unk4](t);
+#endif
     }
 }
 
+#ifdef VERSION_F2
+void func_005F0DD0(Thing *t);
+#endif
 /* t starts action 1, step 1 or (one time in four) 0, kept in unkBA0; clear_actor_60f710_timers_and_seed_primary_one_secondary_countdowns_candidate, unkC36 1. */
 void choose_actor_60f710_idle_or_roam_secondary_with_rng_candidate(Thing *t) {
+#ifdef VERSION_F2
+    FIELD(t, u8, 0xBFC) = t->act[0];
+    FIELD(t, u8, 0xBFD) = t->act[1];
+#else
     t->unkBE8[0] = t->act[0];
     t->unkBE8[1] = t->act[1];
+#endif
     t->act[2] = 0;
     t->act[3] = 0;
-    if (func_001ADEF0(1) & 3) {
-        t->unkBA0 = 1;
+#ifdef VERSION_F2
+    if (!test_actor_room_owner_authority_when_session_submode_requires_it_candidate(t)) {
+        t->act[0] = 1;
+        t->act[1] = 0;
+        func_005F0DD0(t);
     } else {
+#endif
+    if (func_001ADEF0(1) & 3) {
+#ifdef VERSION_F2
+            FIELD(t, u8, 0xBB8) = 1;
+#else
+        t->unkBA0 = 1;
+#endif
+    } else {
+#ifdef VERSION_F2
+            FIELD(t, u8, 0xBB8) = 0;
+#else
         t->unkBA0 = 0;
+#endif
     }
     t->act[0] = 1;
+#ifdef VERSION_F2
+        t->act[1] = (*(u8 *)((s32)t + 0xBB8));
+        func_005F0DD0(t);
+        FIELD(t, u8, 0xC54) = 1;
+#else
     t->act[1] = t->unkBA0;
     clear_actor_60f710_timers_and_seed_primary_one_secondary_countdowns_candidate(t);
     t->unkC36 = 1;
+#endif
 }
+#ifdef VERSION_F2
+}
+#endif
 
 /* Action 1 step 0x1F when idle, else step 6. */
 void select_actor_action_one_variant_from_session_mode_zero_candidate(Thing *t) {
+#ifdef VERSION_F2
+    is_idle();
+#else
     if (is_idle() == 1) {
+#endif
         save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(t, 1, 0x1F);
+#ifndef VERSION_F2
     } else {
         save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(t, 1, 6);
+#endif
     }
+#ifndef VERSION_F2
 }
+#endif
 
 /* Turns t by turn when it is within step either way (1), else by step towards it (0). */
 u8 turn_actor_yaw_by_signed_error_with_bounded_step_candidate(Thing *t, s16 turn, s16 step) {
@@ -913,13 +983,20 @@ void request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F
     }
 }
 
+#ifdef VERSION_F2
+void request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(Thing *t, s32 motion, f32 start);
+#endif
 /* Action steps 10-13 of t (act[2]): 10 starts motion 0x15, 11 waits for it to end; 12 starts
    0x16 (unkBA3 0, 1) or 0x17 (2), 13 runs it and ends on frame 22. Step 0 is next. */
 void tick_actor_61c3e0_intermediate_motion15_16_17_phases_candidate(Thing *t) {
     switch (t->act[2]) {
     case 10:
         t->act[2]++;
+#ifdef VERSION_F2
+        request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(t, 0x15, 0.0f);
+#else
         request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 0x15, 0.0f);
+#endif
         break;
     case 11:
         if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
@@ -930,13 +1007,25 @@ void tick_actor_61c3e0_intermediate_motion15_16_17_phases_candidate(Thing *t) {
         t->act[2]++;
         switch (t->unkBA3) {
         case 0:
+#ifdef VERSION_F2
+            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(t, 0x16, 0.0f);
+#else
             request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 0x16, 0.0f);
+#endif
             break;
         case 1:
+#ifdef VERSION_F2
+            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(t, 0x16, 0.0f);
+#else
             request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 0x16, 0.0f);
+#endif
             break;
         case 2:
+#ifdef VERSION_F2
+            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(t, 0x17, 0.0f);
+#else
             request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, 0x17, 0.0f);
+#endif
             break;
         }
         break;
@@ -1055,6 +1144,9 @@ void run_phase_a_motion6_then_clear_phase_after_positive_completion(Thing *t) {
     }
 }
 
+#ifdef VERSION_F2
+void func_0057CB50(Thing *t, s16 motion, f32 start, f32 blend);
+#endif
 /* Starts motion from frame start, blending over 10 frames except from the idle action and a few
    walking motions; the same motion just runs on. */
 void select_actor_6c_motion_with_state_dependent_blend_or_advance_existing_candidate(Thing *t, s32 motion, f32 start) {
@@ -1073,12 +1165,19 @@ void select_actor_6c_motion_with_state_dependent_blend_or_advance_existing_candi
                 blend = 0.0f;
             }
         }
+#ifdef VERSION_F2
+        func_0057CB50(t, motion, start, blend);
+#else
         configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, motion, start, blend);
+#endif
     } else {
         tick_actor_animation_tracks_candidate(t, 1.0f);
     }
 }
 
+#ifdef VERSION_F2
+void func_0057CC60(Thing *t, s16 motion, f32 start, f32 blend);
+#endif
 /* Starts motion from frame start with the blend that suits the change (some negative); the same
    motion just runs on. */
 void select_actor_family_motion_descriptor_with_transition_specific_blend_candidate(Thing *t, s32 motion, f32 start) {
@@ -1118,7 +1217,11 @@ void select_actor_family_motion_descriptor_with_transition_specific_blend_candid
                 blend = 10.0f;
             }
         }
+#ifdef VERSION_F2
+        func_0057CC60(t, motion, start, blend);
+#else
         configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, motion, start, blend);
+#endif
     } else {
         tick_actor_animation_tracks_candidate(t, 1.0f);
     }
@@ -1223,7 +1326,11 @@ void save_actor_60f710_state_transition_and_select_event_code_candidate(Thing *t
     t->act[1] = step;
     t->act[2] = 0;
     t->act[3] = 0;
+#ifdef VERSION_F2
+    func_005F0DD0(t);
+#else
     clear_actor_60f710_timers_and_seed_primary_one_secondary_countdowns_candidate(t);
+#endif
     if ((u8)act == 10) {
         t->unkC36 = 0x20;
     } else {
@@ -1388,13 +1495,27 @@ void select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(Th
     }
 }
 
+#ifdef VERSION_F2
+extern u8 D_0071A05A[];
+#endif
 /* Sound 0x32 for t, or (found) its route from the node at its feet and sound 0x1E. */
+#ifdef VERSION_F2
+void clear_actor_c2b_and_publish_position_dependent_action_record_candidate(Thing *t, s32 flag) {
+    FIELD(t, u8, 0xC48) = 0;
+    D_0071A05A[FIELD(t, u8, 0xBB0) * 0x60] = 0;
+    if (flag == 0) {
+#else
 void clear_actor_c2b_and_publish_position_dependent_action_record_candidate(Thing *t, s32 found) {
     t->unkC2B = 0;
     if (found == 0) {
+#endif
         conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x32);
     } else {
+#ifdef VERSION_F2
+        Nav_GetNodePos((u8 *)t + 0xC60, flGetHierarchySI(t->pos, -1));
+#else
         Nav_GetNodePos(t->unkC44, flGetHierarchySI(t->pos, -1));
+#endif
         conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x1E);
     }
 }
@@ -2056,23 +2177,6 @@ void func_006BBB60(Thing *t, s32 act, s32 step) {
 
 /* Starts motion, blending 10 per game frame except from the idle action; the same motion just
    runs on. */
-#ifdef NON_MATCHING /* 2 off: the original keeps 10.0f in $f1 and multiplies into $f13 (as request_actor_5fa_motion_if_different_with_primary_dependent_blend_candidate) */
-void func_006BBF30(Thing *t, s32 motion) {
-    f32 blend = 10.0f;
-    s16 cur;
-
-    blend *= (f32)(u32)D_0023BF7C;
-    cur = t->unk520;
-    if (cur != motion) {
-        if (t->act[0] == 0) {
-            blend = 0.0f;
-        }
-        configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, motion, 0.0f, blend);
-    } else {
-        tick_actor_animation_tracks_candidate(t, 1.0f);
-    }
-}
-#endif
 
 /* func_006C4410 for another kind (start point D_006F4D2C's second); a kind that has lost 1000 hp
    since unkD4E staggers (action 2-4) instead of func_006D3A80. */
@@ -2181,11 +2285,11 @@ void func_005E3A90(void) {
             0;
 }
 
-/* Unless interpose_actor_61c3e0_scene_two_room23_mask_action_candidate takes over: action 1 with a step picked at random from step 0 (1 three
+/* Unless start_room23_mask_action takes over: action 1 with a step picked at random from step 0 (1 three
    times in eight, 2 once, 3 twice, else 0; kept in unkBA0), sub-step 10 after motions 4 and 5;
    func_005F0900 and unkC36 7. */
 void select_actor_61c3e0_primary_one_idle_variant_and_reseed_candidate(Thing *t) {
-    if (interpose_actor_61c3e0_scene_two_room23_mask_action_candidate(t)) {
+    if (start_room23_mask_action(t)) {
         return;
     }
     t->unkBE8[0] = t->act[0];
@@ -2700,7 +2804,7 @@ void func_00578FA0(s32 frame, Thing *t, s32 kind, s32 unused, s32 part, f32 spee
             size[0] = 3.0f;
             size[1] = 3.0f;
             size[2] = 3.0f;
-            spawn_surface_effect_from_model_node_query_with_optional_scale_candidate(t, part, 0, size, 0, 1);
+            spawn_node_surface_effect(t, part, 0, size, 0, 1);
             break;
         case 4:
             size[0] = 2.0f;
@@ -3876,12 +3980,19 @@ s32 test_actor_state_outside_specific_primary_three_four_actions_candidate(Thing
     return 1;
 }
 
+#ifdef VERSION_F2
+void select_all_track_motion_from_actor_bank51c_adapter_candidate_0055E740(Thing *t, s32 motion, f32 start, f32 blend);
+#endif
 /* Keeps t in motion: starts it (blend 10, the old one noted in unk520) when layer 0 holds
    another, else advances the motion a frame. */
 void blend_motion_when_requested_differs_but_write_current_id_to520_candidate(Thing *t, s32 motion) {
     if (motion != (u16)t->layers[0].frame) {
         t->unk520 = (u16)t->layers[0].frame;
+#ifdef VERSION_F2
+        select_all_track_motion_from_actor_bank51c_adapter_candidate_0055E740(t, motion, 0.0f, 10.0f);
+#else
         select_all_track_motion_from_actor_bank51c_adapter_candidate_0055BC70(t, motion, 0.0f, 10.0f);
+#endif
     } else {
         tick_actor_animation_tracks_candidate(t, 1.0f);
     }

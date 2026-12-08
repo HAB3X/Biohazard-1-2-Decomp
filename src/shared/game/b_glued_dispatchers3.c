@@ -48,7 +48,7 @@ typedef struct {
 } ReactView;
 
 void func_00678E60(Thing *t, s32 motion, s8 mode);
-void probabilistically_bind_cached_target_and_prime_score_hold_timers_candidate(Thing *t, u8 target);
+void bind_cached_target(Thing *t, u8 target);
 void route_actor_target_gate_to_controlled_reset_or_category_idle_candidate(Thing *t);
 
 typedef struct {
@@ -61,11 +61,18 @@ typedef struct {
 void func_006BBF30(Thing *t, s32 motion);
 void func_006BBB60(Thing *t, s32 a, s32 b);
 
+#ifdef VERSION_F2
+extern void (*jtbl_006FC180[])(Thing *);
+#endif
 void mark_actor_6c_record_reaction_bit_and_dispatch_secondary_sequence_candidate(Thing *t) {
     SlotView *v = (SlotView *)t;
 
     D_0071A075[v->slot * 0x60] |= 0x10;
+#ifdef VERSION_F2
+    jtbl_006FC180[t->act[1]](t);
+#else
     D_006FC180[t->act[1]](t);
+#endif
 }
 
 void func_00695D10(Thing *t) {
@@ -170,7 +177,7 @@ void func_0066D890(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        probabilistically_bind_cached_target_and_prime_score_hold_timers_candidate(t, v->target);
+        bind_cached_target(t, v->target);
         func_00678E60(t, (t->act[3] & 0xF) + VER(0x13, 7), t->act[3] >> 4);
         break;
     case 1:

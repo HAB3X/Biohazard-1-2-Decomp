@@ -52,9 +52,16 @@ void request_mode0_spk_text_with_explicit_lifetime_priority_and_zero_delay(s32 a
     request_priority_spk_text_task_with_delay_lifetime_and_previous_text_cleanup(a, 0, 0, d, e);
 }
 
+#ifdef VERSION_F2
+void func_00690E30(void *o, u8 model);
+#endif
 /* Only passes on to admit_actor_scene_slot_and_choose_interaction_matrix_program_candidate. */
 void select_actor_scene_matrix_program_argument_preserving_tail_adapter_candidate(void *o, u8 model) {
+#ifdef VERSION_F2
+    func_00690E30(o, model);
+#else
     admit_actor_scene_slot_and_choose_interaction_matrix_program_candidate(o, model);
+#endif
 }
 
 /* For a player (type 0): a job (tick_actor_variant_yaw_curve_matrix_task_with_owner_and_binding_cleanup_candidate) holding room model `model` with b. */
@@ -71,13 +78,25 @@ void create_actor_bound_callback_task_candidate(u8 *o, u8 model, u8 b) {
 
 /* Sets event flag n. */
 void EvFlag_Set(u32 n) {
+#ifdef VERSION_F2
+    if (n < 0x200) {
+#endif
     D_0048AD90[n >> 5] |= 1 << (n & 0x1F);
 }
+#ifdef VERSION_F2
+}
+#endif
 
 /* Clears event flag n. */
 void EvFlag_Clear(u32 n) {
+#ifdef VERSION_F2
+    if (n < 0x200) {
+#endif
     D_0048AD90[n >> 5] &= ~(1 << (n & 0x1F));
 }
+#ifdef VERSION_F2
+}
+#endif
 
 /* An event flag set (on) or cleared, told to the others as ours. */
 /* likely: EvFlag_PutAsOurs (high; sets or clears an event flag and sends it to the others as our player;
@@ -107,21 +126,36 @@ void EvFlag_PutAsScene(s32 id, s32 on) {
 /* likely: PlayerFlag_Set (high; sets bit n of a player flag block D_0048AC10;
    not applied: another overlay has its own function at this address) */
 void PlayerFlag_Set(u32 n, u8 player) {
+#ifdef VERSION_F2
+    if (n < 0x200) {
+#endif
     if (is_idle() == 1) {
         D_0048AC10[player][n >> 5] |= 1 << (n & 0x1F);
     } else {
         D_0048AC10[0][n >> 5] |= 1 << (n & 0x1F);
     }
 }
+#ifdef VERSION_F2
+}
+#endif
 
+#ifdef VERSION_F2
+s32 is_idle(void);
+#endif
 /* Clears a player's flag (online; offline the one set). */
 void PlayerFlag_Clear(u32 n, u8 player) {
+#ifdef VERSION_F2
+    if (n < 0x200) {
+#endif
     if (is_idle() == 1) {
         D_0048AC10[player][n >> 5] &= ~(1 << (n & 0x1F));
     } else {
         D_0048AC10[0][n >> 5] &= ~(1 << (n & 0x1F));
     }
 }
+#ifdef VERSION_F2
+}
+#endif
 
 /* Sets (on) or clears a player's flag. */
 void PlayerFlag_Put(u32 n, s32 on, u8 player) {

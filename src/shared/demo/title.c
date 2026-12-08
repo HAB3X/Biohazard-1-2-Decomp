@@ -806,7 +806,7 @@ void func_00540940(TitleWork *w, s32 a, s32 n);
 void request_port_zero_vibration_pattern_with_saved_option_gate_candidate(s32 a);
 void func_001B9140(s32 frames);
 
-#ifdef NON_MATCHING   /* the original keeps nav in a2 */
+#ifdef NON_MATCHING   /* same words as the original; nav takes a1 where the original has a2 */
 void func_00540450(TitleWork *w) {
     u16 nav = w->any;
 
@@ -2015,16 +2015,17 @@ void func_00542640(TitleWork *w) {
     s32 v;
     f32 f;
     s32 cnt;
+    u8 *opt = D_002F88B0;
 
-    D_002F88B0[3] = 0;
+    opt[3] = 0;
     s = D_003065FC[0];
     for (i = 0; i < 4; i++) {
-        D_002F88B0[8 + i] = 0;
-        ((s16 *)(D_002F88B0 + 0x10))[i] = 0;
-        D_002F88B0[0xC + i] = 0;
+        opt[8 + i] = 0;
+        ((s16 *)(opt + 0x10))[i] = 0;
+        opt[0xC + i] = 0;
     }
-    D_002F88B0[4] = 1;
-    D_002F88B0[5] = 0;
+    opt[4] = 1;
+    opt[5] = 0;
     e = &s->elems[35];
     d = D_005584A8;
     for (i = 6; i < 0x80 && d->page != 0xFF; i++, d++, e++) {
@@ -2100,7 +2101,7 @@ void func_00542640(TitleWork *w) {
         }
     }
     s->files = n;
-    if (!(D_002F88B0[1] & 1)) {
+    if (!(opt[1] & 1)) {
         if (s->file[n - 1] == 4) {
             if (s->score[n - 1] == 0) {
                 s->cur = n - 1;
@@ -3775,6 +3776,7 @@ void func_00547340(TitleWork *w, SelectWork *s) {
     s32 i;
     s32 n;
     s16 v;
+    u8 *opt = D_002F88B0;
 
     if (return_disabled_resident_feature_query_zero_candidate(0x52) != 0) {
         /* debug: set the players up by hand */
@@ -3787,7 +3789,7 @@ void func_00547340(TitleWork *w, SelectWork *s) {
         func_001B43C0((u8 *)D_00560810);
         switch (s->sel) {
         case 0:
-            D_002F88B0[5] = 0;
+            opt[5] = 0;
             w->unkC = 0;
             w->unkD[0] = 0;
             s->sel++;
@@ -3804,7 +3806,7 @@ void func_00547340(TitleWork *w, SelectWork *s) {
             set_active_font_packed_rgba_candidate(0x80808080);
             func_001B43C0((u8 *)D_00560850);
             if (s->pressed & 0x200) {
-                D_002F88B0[5] = 2;
+                opt[5] = 2;
                 s->sel++;
                 break;
             }
@@ -3830,25 +3832,25 @@ void func_00547340(TitleWork *w, SelectWork *s) {
             switch (w->unkC) {
             case 0:
                 if (s->nav & 1) {
-                    D_002F88B0[0x18 + w->unkD[0]] = (D_002F88B0[0x18 + w->unkD[0]] + 1) & 7;
+                    opt[0x18 + w->unkD[0]] = (opt[0x18 + w->unkD[0]] + 1) & 7;
                 }
                 if (s->nav & 2) {
-                    D_002F88B0[0x18 + w->unkD[0]] = (D_002F88B0[0x18 + w->unkD[0]] - 1) & 7;
+                    opt[0x18 + w->unkD[0]] = (opt[0x18 + w->unkD[0]] - 1) & 7;
                 }
                 break;
             case 1:
-                n = (D_002F88B0[0x18 + w->unkD[0]] >= 5) ? 3 : 2;
+                n = (opt[0x18 + w->unkD[0]] >= 5) ? 3 : 2;
                 if (s->nav & 2) {
-                    if (D_002F88B0[0x1A + w->unkD[0]] != 0) {
-                        D_002F88B0[0x1A + w->unkD[0]]--;
+                    if (opt[0x1A + w->unkD[0]] != 0) {
+                        opt[0x1A + w->unkD[0]]--;
                     } else {
-                        D_002F88B0[0x1A + w->unkD[0]] = n - 1;
+                        opt[0x1A + w->unkD[0]] = n - 1;
                     }
                 }
                 if (s->nav & 1) {
-                    D_002F88B0[0x1A + w->unkD[0]]++;
-                    if (D_002F88B0[0x1A + w->unkD[0]] == n) {
-                        D_002F88B0[0x1A + w->unkD[0]] = 0;
+                    opt[0x1A + w->unkD[0]]++;
+                    if (opt[0x1A + w->unkD[0]] == n) {
+                        opt[0x1A + w->unkD[0]] = 0;
                     }
                 }
                 break;
@@ -3869,15 +3871,15 @@ void func_00547340(TitleWork *w, SelectWork *s) {
                 func_001B43C0((u8 *)D_005595F0[i]);
                 set_active_font_cursor_xy_candidate(x, 0x54);
                 set_active_font_packed_rgba_candidate((w->unkC == 0 && w->unkD[0] == i) ? 0x80000080 : 0x80808080);
-                func_001B43C0((u8 *)D_005595F0[D_002F88B0[0x18 + i] + 2]);
+                func_001B43C0((u8 *)D_005595F0[opt[0x18 + i] + 2]);
                 set_active_font_cursor_xy_candidate(x, 0x68);
                 set_active_font_packed_rgba_candidate((w->unkC == 1 && w->unkD[0] == i) ? 0x80000080 : 0x80808080);
-                sprintf(buf, D_00560860, D_002F88B0[0x1A + i]);
+                sprintf(buf, D_00560860, opt[0x1A + i]);
                 func_001B43C0((u8 *)buf);
                 y = 0x7C;
                 set_active_font_cursor_xy_candidate(x, 0x7C);
                 set_active_font_packed_rgba_candidate((w->unkC == 2 && w->unkD[0] == i) ? 0x80000080 : 0x80808080);
-                v = ((s16 *)(D_002F88B0 + 0x1C))[i];
+                v = ((s16 *)(opt + 0x1C))[i];
                 if (v == 0) {
                     strcpy(buf, D_00560868);
                 } else {
@@ -3931,7 +3933,7 @@ void func_00547340(TitleWork *w, SelectWork *s) {
                 break;
             }
             s->back = 0;
-            if (D_002F88B0[5] != 0) {
+            if (opt[5] != 0) {
                 w->unkD[1] = 0;
             } else {
                 w->unkD[1] = 1;
@@ -3940,7 +3942,7 @@ void func_00547340(TitleWork *w, SelectWork *s) {
             w->unkD[1] = 0;
         }
         if (!(D_00301D7F[0] & 4)) {
-            D_002F88B0[5] = 2;
+            opt[5] = 2;
             func_00544350(s);
         } else {
             s->anim[0] = 1;
@@ -4008,9 +4010,9 @@ void func_00547340(TitleWork *w, SelectWork *s) {
                 func_00544310(s);
             } else {
                 if (w->unkD[1] == 0) {
-                    D_002F88B0[5] = 2;
+                    opt[5] = 2;
                 } else {
-                    D_002F88B0[5] = 0;
+                    opt[5] = 0;
                 }
                 func_00544350(s);
             }
@@ -4268,7 +4270,7 @@ extern char *D_00559620[];      /* the scenario names */
         }                                                   \
     } while (0)
 
-#ifdef NON_MATCHING   /* first draft from m2c */
+#ifdef NON_MATCHING   /* same 340 words as the original; only register pairs differ (i against the pointer to tmp, f2 against f3); built with optimization level 4, size */
 /* Draws the difficulty screen. */
 void func_00546D40(TitleWork *w, SelectWork *s) {
     UiElem tmp;

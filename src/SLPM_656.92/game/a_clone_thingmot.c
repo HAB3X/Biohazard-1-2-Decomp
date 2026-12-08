@@ -18,7 +18,7 @@ s32 select_actor_surface_variant_transition_from_target_geometry_candidate(Thing
 s32 refresh_related_target_and_resource_choice_then_return_either_success_candidate(Thing *t);
 s32 test_related_actor_flag_admission_then_apply_request_8000_value_hundred(Thing *t);
 s32 decide_room_resource_action_from_owner_peer_presence_and_candidate_rooms(Thing *t);
-s32 interpose_actor_61c3e0_scene_two_room23_mask_action_candidate(Thing *t);
+s32 start_room23_mask_action(Thing *t);
 s32 test_actor_room_owner_authority_when_session_submode_requires_it_candidate(Thing *t);
 s8 select_actor_61c3e0_target_classification_action_candidate(Thing *t);
 void reset_actor_family_to_primary_one_with_random_idle_choice_candidate(Thing *t);

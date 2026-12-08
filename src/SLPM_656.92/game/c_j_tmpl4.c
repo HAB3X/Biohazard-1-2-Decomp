@@ -29,7 +29,7 @@ void func_00659EA0(Thing *t, s32 motion, f32 start);
 void func_00678E60(Thing *t, s32 motion, s8 mode);
 void func_00679370(Thing *t, s32 motion, s8 mode);
 void func_006F7030(Thing *t, s32 act, s32 step);
-void probabilistically_bind_cached_target_and_prime_score_hold_timers_candidate(Thing *t, u8 target);
+void bind_cached_target(Thing *t, u8 target);
 void request_actor_motion_without_blend_or_advance_when_already_current_candidate_005F0D10(Thing *o, s32 motion);
 s8 tick_actor_animation_tracks_candidate(Thing *o, f32 speed);
 s32 func_0057E600(Thing *t);
@@ -212,7 +212,7 @@ void func_005E6790(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        probabilistically_bind_cached_target_and_prime_score_hold_timers_candidate(t, FIELD(t, u8, 0xC41));
+        bind_cached_target(t, FIELD(t, u8, 0xC41));
         if (FIELD(t, u8, 0xB37) == 0) {
             func_005E94F0(t, 0xB, 0);
         } else {
