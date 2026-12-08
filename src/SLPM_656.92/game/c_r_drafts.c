@@ -122,7 +122,7 @@ s32 apply_actor_damage_and_classify_authorized_death_or_accumulated_response_can
 }
 
 
-/* func_006B54D0 (File 2 0x6B54D0): GS packet buffer set-up; structure right, 154 against 153 words: the original loads D_00720AA0 into s3 first and schedules the global stores differently. */
+/* func_006B54D0 (File 2 0x6B54D0): GS packet buffer set-up; same instructions as the original except register choice: 41 words differ (the loop counter and the slot address swap s0 and s2, and the first three constants load into v1, v0 and a2 instead of v0, v1 and t0). The block at 0x767110 is one struct. */
 typedef struct {
     u8 pad0[4];
     s32 unk4;
@@ -148,8 +148,8 @@ typedef struct {
     s32 unk68;
 } GsBuf;
 
-extern GsBuf D_00720AA0;
-extern s32 D_00720AB8[];
+extern GsBuf D_00767110;
+extern s32 D_00767128[];
 extern s32 D_00767114[];
 extern s32 D_0076711C[];
 extern s32 D_00767120[];
@@ -160,23 +160,23 @@ extern s32 D_0076A6EC[];
 s32 func_006B8780(GsBuf *g, s32 a, void *b);
 s32 func_006B54D0(s32 u0, u8 *buf, s32 u2, s32 val) {
     s32 i;
-    s32 j;
-    u8 *p;
-    u8 *q;
-    u8 c;
     s32 step;
-    GsBuf *g = &D_00720AA0;
+    GsBuf *g = &D_00767110;
+    s32 j;
+    u8 c;
+    u8 *q;
+    u8 *p;
 
     D_00767114[0] = 0x30;
     D_0076711C[0] = 0x81;
     D_00767120[0] = 0x900;
     D_00767154[0] = 0x28;
     D_00767124[0] = 2;
-    D_00720AB8[0] = D_0076A6EC[0];
+    D_00767128[0] = D_0076A6EC[0];
     D_0076712C[0] = (D_0076A6EC[0] + D_00767120[0] * D_0076711C[0] + 0x3F) & ~0x3F;
     if ((*(u8 *)0x49134C) == 2) {
         p = g->unk1C + 3;
-        for (i = 0; i < (g->unk14 << 8); i++) {
+        for (i = 0; i < (g->unk14 << 8); i++, p += 4) {
             c = *p;
             if (c != 0) {
                 if (c == 0xFF) {
@@ -188,23 +188,21 @@ s32 func_006B54D0(s32 u0, u8 *buf, s32 u2, s32 val) {
                     }
                 }
             }
-            p += 4;
         }
     }
+    step = (g->unk14 * 0x90 + 0x9F + g->unk44 * 0x120) & ~0x3F;
     q = buf;
     g->unk38 = val;
     g->unk3C = val + 0x20;
-    step = (g->unk14 * 0x90 + 0x9F + g->unk44 * 0x120) & ~0x3F;
     for (j = 0; j < 2; j++) {
         u8 *e = q;
-        s32 *w = (s32 *)e;
 
         g->unk20[j] = (s32)q;
         q += step;
-        w[0] = 0x10000004;
-        w[1] = 0;
-        w[2] = 0;
-        w[3] = 0x51000004;
+        *(s32 *)(e + 0) = 0x10000004;
+        *(s32 *)(e + 4) = 0;
+        *(s32 *)(e + 8) = 0;
+        *(s32 *)(e + 12) = 0x51000004;
         *(s64 *)(e + 0x10) = 3 | ((s64)0x10000000 << 32);
         *(s64 *)(e + 0x18) = 0xE;
         *(s64 *)(e + 0x20) = 0x3000F;

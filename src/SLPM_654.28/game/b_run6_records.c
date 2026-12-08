@@ -6,7 +6,7 @@
 
 s32 choose_record_interaction_substate_or_prepare_route_relocation(void);
 s32 service_record_route_substates_waits_point_progress_and_pose_transitions(s32 a, s32 b);
-s32 initialize_record_relocation_wait_and_resource_refresh_timers_candidate(void);
+s32 roll_relocation_timers(void);
 s32 func_0069C4C0(s32 a, s32 b);
 
 typedef struct {
@@ -62,7 +62,7 @@ s32 dispatch_record_relocation_queries_when_auxiliary_gate_zero_candidate(s32 a,
         if (gate & 0xFF) {
             ret = 0;
         } else {
-            ret = initialize_record_relocation_wait_and_resource_refresh_timers_candidate();
+            ret = roll_relocation_timers();
         }
     }
     if (m == 1) {

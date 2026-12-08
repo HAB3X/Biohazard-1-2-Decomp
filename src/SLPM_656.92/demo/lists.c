@@ -356,7 +356,12 @@ typedef struct {
 } PageTask;
 
 typedef struct {
-    u8 unk0[0x20];
+    u8 unk0;
+    u8 step;            /* 0x01 */
+    s8 unk2;
+    u8 unk3;
+    u16 cursor;         /* 0x04: the picked line */
+    u8 unk6[0x20 - 6];
     s32 unk20;
     s32 unk24;
     s32 unk28;
@@ -412,16 +417,23 @@ typedef struct {
 } OptionTask;
 
 typedef struct {
-    u8 unk0[0x20];
+    u8 unk0;
+    u8 step;            /* 0x01 */
+    s8 unk2;
+    u8 unk3;
+    u16 cursor;         /* 0x04: the picked line */
+    u8 unk6[0x20 - 6];
     s32 unk20;
     s32 unk24;
     s32 unk28;
     s32 unk2C;
     s32 unk30;
     s32 unk34;
-    u8 unk38[0x170 - 0x38];
-    s32 unk170;
-    s32 unk174;
+    u8 unk38[0x15C - 0x38];
+    s32 timer;          /* 0x15C: frames left in the step */
+    u8 unk160[0x170 - 0x160];
+    s32 itemCount;      /* 0x170: lines to pick from */
+    s32 extended;       /* 0x174: set when the longer list is shown */
     u8 unk178[0x184 - 0x178];
     s32 unk184;
     s32 unk188;
@@ -439,10 +451,10 @@ s32 disabled_feature_query_zero(s32 id);
 void func_001C2A50(s32 a, s32 b);
 s32 func_001C2E20(void);
 void func_0055C590(void);
-void func_0055C7D0(OptionTask *w, u16 pressed, u16 held);
+void step_options_menu(OptionTask *w, u16 pressed, u16 held);
 
-/* File 2's options screen: sets its work up from the task (keeping the option unk3D and picking unk170 and unk174 by
-   flag 0x52 and D_003137B1), runs it (func_0055C7D0), then leaves, through func_001C2A50 when D_0031387C
+/* File 2's options screen: sets its work up from the task (keeping the option unk3D and picking itemCount and extended by
+   flag 0x52 and D_003137B1), runs it (step_options_menu), then leaves, through func_001C2A50 when D_0031387C
    is set; the background scrolls meanwhile. */
 void func_00549690(OptionTask *w) {
     u16 pressed = w->pressed;
@@ -474,18 +486,18 @@ void func_00549690(OptionTask *w) {
         OPT->unk190 = D_00306590.unk3D;
         load_font_and_start_text_list(7);
         if (disabled_feature_query_zero(0x52) != 0) {
-            OPT->unk170 = 6;
+            OPT->itemCount = 6;
         } else if (D_003137B1[0] >= 2) {
-            OPT->unk170 = 8;
-            OPT->unk174 = 1;
+            OPT->itemCount = 8;
+            OPT->extended = 1;
         } else {
-            OPT->unk170 = 7;
-            OPT->unk174 = 0;
+            OPT->itemCount = 7;
+            OPT->extended = 0;
         }
         w->sub++;
         break;
     case 1:
-        func_0055C7D0(w, pressed, held);
+        step_options_menu(w, pressed, held);
         if (disabled_feature_query_zero(0x52) == 0) {
             OPT->unk184 = 0;
             OPT->unk188 = 0;
@@ -582,6 +594,148 @@ void func_0054CBB0(PageTask *w) {
         return;
     }
 }
+
+void func_0055CB80(void);
+void func_0055CE10(void *unused, u16 pressed, u16 held);
+void func_0055D520(void *unused, u16 pressed, u16 held);
+void func_0055DC20(void *unused, u16 pressed, u16 held);
+void func_0055E310(void *unused, u16 pressed, u16 held);
+void func_0055E7F0(void *unused, u16 pressed, u16 held);
+void func_0055EF20(void *unused, u16 pressed);
+void func_0055F4C0(void *unused, u16 pad);
+void func_00564340(void);
+void func_001B9140(s32 n);
+
+/* File 2's options screen step: fades in and registers the drawing, lets the player pick a line (0x10 jumps to the last
+   line or takes it, 0x20 backs out, up and down move), fades out, then runs the picked line's own screen. */
+/* match: level 4 for the delay slots; the empty last cases make the jump tables one entry longer. */
+#pragma push
+#pragma optimization_level 4
+void step_options_menu(OptionTask *w, u16 pressed, u16 held) {
+    switch (OPT->step) {
+    case 0:
+        func_001BA7A0(8);
+        OPT->timer = 20;
+        OPT->step += 2;
+        register_unique_render_callback_up(func_00564340);
+        register_unique_render_callback_up(func_0055CB80);
+        return;
+    case 1:
+        if (--OPT->timer == 0) {
+            OPT->timer = 20;
+            OPT->step++;
+        }
+        func_001BA7A0(8);
+        return;
+    case 2:
+        if (--OPT->timer == 0) {
+            OPT->step++;
+            return;
+        }
+        break;
+    case 3:
+        if (pressed & 0x10) {
+            request_bank_twelve_sound_by_event(1);
+            if (OPT->cursor != OPT->itemCount - 1) {
+                OPT->cursor = OPT->itemCount - 1;
+            } else {
+                OPT->timer = 20;
+                func_001BA7A0(7);
+                OPT->step++;
+                OPT->unk2 = 0;
+                return;
+            }
+        }
+        if (pressed & 0x20) {
+            request_bank_twelve_sound_by_event(4);
+            OPT->timer = 10;
+            func_001BA7A0(9);
+            OPT->step++;
+            OPT->unk2 = 0;
+            return;
+        } else {
+            s32 keys = pressed | held;
+            if ((keys & 1) && OPT->cursor != 0) {
+                request_bank_twelve_sound_by_event(2);
+                OPT->cursor--;
+                return;
+            } else if ((keys & 2) && OPT->cursor != OPT->itemCount - 1) {
+                request_bank_twelve_sound_by_event(2);
+                OPT->cursor++;
+                return;
+            }
+        }
+        break;
+    case 4:
+        if (--OPT->timer == 0) {
+            unregister_render_callback(func_0055CB80);
+            if (OPT->cursor == OPT->itemCount - 1) {
+                unregister_render_callback(func_00564340);
+                func_001B9140(3);
+                cancel_profile_fade_clear_fullscreen();
+                w->sub++;
+                return;
+            }
+            OPT->step++;
+            return;
+        }
+        break;
+    case 5:
+        if (OPT->extended == 0) {
+            switch (OPT->cursor) {
+            case 0:
+                func_0055D520(w, pressed, held);
+                break;
+            case 1:
+                func_0055DC20(w, pressed, held);
+                break;
+            case 2:
+                func_0055CE10(w, pressed, held);
+                break;
+            case 3:
+                func_0055E310(w, pressed, held);
+                break;
+            case 4:
+                func_0055E7F0(w, pressed, held);
+                break;
+            case 5:
+                func_0055F4C0(w, pressed);
+                break;
+            case 6:
+                break;
+            }
+        } else {
+            switch (OPT->cursor) {
+            case 0:
+                func_0055D520(w, pressed, held);
+                break;
+            case 1:
+                func_0055DC20(w, pressed, held);
+                break;
+            case 2:
+                func_0055CE10(w, pressed, held);
+                break;
+            case 3:
+                func_0055E310(w, pressed, held);
+                break;
+            case 4:
+                func_0055E7F0(w, pressed, held);
+                break;
+            case 5:
+                func_0055F4C0(w, pressed);
+                break;
+            case 6:
+                func_0055EF20(w, pressed);
+                break;
+            case 7:
+                break;
+            }
+        }
+        break;
+    }
+}
+
+#pragma pop
 
 typedef struct {
     s16 v[6];

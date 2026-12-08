@@ -1006,13 +1006,12 @@ void func_001B43C0(u8 *s) {
                 dl->y = sy;
                 dl->z = sz;
                 if (++dl->count >= dl->maxGlyphs) {
-                    goto next;
+                    break;
                 }
             }
             p = append_font_texture_glyph_packet(dl, p, glyph, half);
             dl->count++;
         }
-    next:
         dl->x += dl->size >> half;
     }
     dl->ptr = p;

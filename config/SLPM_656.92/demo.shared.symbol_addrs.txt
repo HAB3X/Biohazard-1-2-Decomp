@@ -135,3 +135,4 @@ func_00349D00 = 0x0034D440; // type:func
 func_001C1BC0 = 0x001C1BC0; // type:func
 func_001C1C40 = 0x001C1C40; // type:func
 func_001B43C0 = 0x001B5090; // type:func
+step_options_menu = 0x0055C7D0; // type:func

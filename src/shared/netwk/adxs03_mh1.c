@@ -4,7 +4,7 @@
    Everything else of MH1's file is
    a declaration here. */
 #define ADXT_SetOutputMono set_second_font_clut
-#define flSndOutputMode set_second_font_color
+#define set_second_font_color set_second_font_color
 
 #include "mh1/g_alias.h"
 #include "mh1/types.h"
@@ -40,7 +40,7 @@ void ADXT_StartAfs(int, int, int);
 void ADXT_StartSeamless(int);
 void ADXT_SetOutVol(int, int);
 void ADXT_SetOutputMono(int);
-void flSndOutputMode(int);
+void set_second_font_color(int);
 typedef struct LOADW {
     s8 busy;            /* 0x00 queue not empty */
     s8 state;           /* 0x01 0 = idle/start next, 1 = waiting for the read */
@@ -98,7 +98,7 @@ void Yn_Print(s32 x, s32 y, char *s) {
 // src: MH1 0x00100C70
 void str_outmode(int mode) {
     ADXT_SetOutputMono(0);
-    flSndOutputMode(mode);
+    set_second_font_color(mode);
 }
 int str_getstat(int ch);
 void str_fadeout(int ch, int frames);

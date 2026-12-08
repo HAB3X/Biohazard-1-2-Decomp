@@ -24,7 +24,7 @@ Obj250L *create_render_work_for_resolved_resource_candidate(s16 id);
 void select_render_work_resource_variant_candidate(Obj250L *p, u16 id, s16 variant);
 void resolve_global_scene_track_header_and_relative_group_pointer(s32 unused, void **out, s32 n);
 void initialize_render_work_child_matrix_records_candidate(Obj250L *p, void *def, void *parts, s32 mask);
-void update_delayed_sampled_effect_with_restart_release_or_hold_completion_modes(Obj250L *p);
+void update_sampled_effect(Obj250L *p);
 f32 fractional_part(f32 x);
 
 extern u16 D_003065AA[];
@@ -482,7 +482,7 @@ void create_delayed_sample_effect(Mat44 *basis, f32 *pos, u8 variant) {
         def = table[0];
         parts = table[1];
         p->unk0 = 1;
-        p->update = update_delayed_sampled_effect_with_restart_release_or_hold_completion_modes;
+        p->update = update_sampled_effect;
         p->unk4 = variant;
         p->draw = D_00343030;
         p->ofs[0] = pos[0];

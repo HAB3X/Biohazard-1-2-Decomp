@@ -5,6 +5,7 @@
 #include "gamedecl.h"
 #include "options.h"
 #include "gamecond.h"
+#include "rwork.h"
 
 extern u32 D_0048AD90[];
 extern u8 D_49010C[];
@@ -46,24 +47,9 @@ s32 func_00614DD0(ActorD *a) {
 }
 #endif
 
-#ifdef NON_MATCHING /* branch layout: the range test leaves an extra b/nop in the original; 3 words off */
-/* Hides the actor when the room is 0x15 to 0x17 and the room variant's bit is set in a 32-bit bitmap. */
-void func_005E48F0(ActorD *a) {
-    u16 room = D_00306590.unk1A;
-    u16 idx;
-
-    if (room >= 0x15 && room < 0x18) {
-        idx = D_00306590.unk1C;
-        if (D_0048AD90[idx >> 5] & (1 << (idx & 0x1F))) {
-            a->visible = 0;
-        }
-    }
-}
-#endif
-
 #ifdef NON_MATCHING /* registers: the constant 30 and the ternary result take other registers; 7 words off */
 /* In step 0 sets the frame count at 0xCE5 to 30 and the actor's value at 0x12 to 15 or 30 by the 30-frames option. */
-s32 func_006025C0(ActorD *a) {
+s32 init_actor_frame_counts(ActorD *a) {
     if (a->act[2] != 0) {
         return 0;
     }
@@ -153,7 +139,7 @@ void turn_actor_toward_world_position_with_bounded_step_candidate(ActorD *a, f32
 void func_005E9C10(ActorD *a);
 void func_005E9C40(ActorD *a, s32 x);
 s32 func_005E9800(ActorD *a);
-s32 func_005E9FC0(ActorD *a);
+s32 try_probe_turn_to_target(ActorD *a);
 void activate_actor_animation_track_banks(ActorD *a);
 s32 Thing_PickTarget(ActorD *a, s32 range);
 void func_005E8D90(ActorD *a);
@@ -293,37 +279,6 @@ s32 func_00613D80(ActorD *a, f32 *from, f32 *to, u32 range) {
 }
 #endif
 
-#ifdef NON_MATCHING /* delay slot: the original leaves the delay slots of the first two branches empty; 3 words off */
-/* A grid record: whether it is in use and its offsets in tiles and half tiles. */
-typedef struct DirRecord {
-    s8 active; /* 0x00 */
-    u8 pad1[0x15];
-    s8 dx; /* 0x16 */
-    s8 dz; /* 0x17 */
-    u8 pad18[5];
-    s8 hx; /* 0x1D */
-    u8 pad1E;
-    s8 hz; /* 0x1F */
-} DirRecord;
-extern u8 D_00395EA0[];
-
-/* Moves `out` to the table position plus the record's offsets (50 units a tile), unless the record is unused. */
-void func_0063E350(Vec3 *out, DirRecord *r) {
-    if (r != NULL) {
-        if (r->active == 0) {
-            return;
-        }
-        if (out != NULL) {
-            *out = *(Vec3 *)D_00395EA0;
-            out->x += 50.0f * r->dx;
-            out->z += 50.0f * r->dz;
-            out->x += 0.5f * (50.0f * r->hx);
-            out->z += 0.5f * (50.0f * r->hz);
-        }
-    }
-}
-#endif
-
 #ifdef NON_MATCHING /* delay slot and chain: the original tests act byte 1 as 1 then 0 with the result set early; 7 off */
 /* In action 3: true when step 0 is current and the actor's byte at 0x140 is above 0, false for step 1 and all others. */
 s32 func_005E9A70(ActorD *a) {
@@ -436,7 +391,7 @@ void f2_func_005E6050(ActorD *a) {
 #endif
 
 #ifdef NON_MATCHING /* delay slot: the original sets a0 in the delay slot of the beqz after func_005E9800; 17 off */
-/* Chase step handler that also waits for a second timer at 0x10: like f2_func_005E5BC0, but it ends with func_005E9FC0
+/* Chase step handler that also waits for a second timer at 0x10: like f2_func_005E5BC0, but it ends with try_probe_turn_to_target
    and, once the timer at 0x10 is out and the actor is 300 or more away, hands over to action 1, step 4. */
 void f2_func_005E5490(ActorD *a) {
     s16 left;
@@ -472,7 +427,7 @@ void f2_func_005E5490(ActorD *a) {
             func_005E8D90(a);
             return;
         }
-        if (func_005E9FC0(a) == 0) {
+        if (try_probe_turn_to_target(a) == 0) {
             left = a->unk10;
             if (left <= 0) {
                 if (!(a->unkBEC < 300.0f)) {
@@ -504,7 +459,7 @@ RelocDesc *lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(u1
 /* Step handler: step 0 hides the actor; step 1, once this machine owns the room and the character's slot byte is 0xFF,
    looks up a relocation record for the room, variant and the actor's byte at 0xBCD and moves the actor there,
    otherwise sets step 0xFF. */
-void func_005DDE20(ActorD *a) {
+void relocate_actor_to_room_record(ActorD *a) {
     RelocDesc *d;
     s32 slot;
 
@@ -539,3 +494,485 @@ void func_005DDE20(ActorD *a) {
     }
 }
 #endif
+
+#ifdef NON_MATCHING /* registers: the record pointer, the counter and the slot take other temporaries; 29 words off (the row-count pointer is right; all 24 declaration orders tried) */
+typedef struct Rec24 {
+    u8 unk0[2];
+    u16 id;
+    u8 unk4[2];
+    s16 unk6;
+    s32 unk8;
+    u8 unkC[0x24 - 0xC];
+} Rec24;
+
+typedef struct Slot8C {
+    u8 pad[0x140];
+    s32 count;
+    s32 a[16];
+    s32 b[16];
+} Slot8C;
+
+extern u8 D_00360E8C[];
+extern s32 D_00360110[];
+extern u8 D_0035FFD0[];
+
+/* Copies up to 15 entries of the actor slot's record list into the slot's two arrays and counts them. */
+void func_005BFE90(s32 n) {
+    Rec24 *rec = *(Rec24 **)(D_00360E8C + n * 0x20);
+    Slot8C *slot = (Slot8C *)(D_0035FFD0 + n * 0x8C);
+    s32 *count = &slot->count;
+    s32 i;
+
+    D_00360110[n * 35] = 0;
+    if (rec->id != 0xFFFF) {
+        for (i = 0; i < 15; ) {
+            if (rec->id == 0xFFFF) {
+                break;
+            }
+            *count += 1;
+            slot->a[i] = rec->unk6;
+            slot->b[i] = rec->unk8;
+            i++;
+            rec++;
+        }
+    }
+}
+#endif
+
+#ifdef NON_MATCHING /* branch layout: the original's empty first arm becomes a jump to the flag test with its load in the delay slot; 27 words off */
+/* Packs the actor's health class (the 0xD18 counter in thresholds of 300 and 700, then its health percentage in thresholds of 2, 20 and 50) and its two status bits into one value. */
+s32 pack_actor_health_d14_and_ba0_status_with_thresholds_three_hundred_seven_hundred_candidate(ActorD *a) {
+    s32 result;
+    s32 percent = 100.0f * ((f32)a->unk540 / (f32)a->unk542);
+
+    if (*(u16 *)a->unkD18 < 300) {
+        result = 0;
+    } else if (*(u16 *)a->unkD18 < 700) {
+        result = 1;
+    } else {
+        result = 2;
+    }
+    if (percent < 2) {
+    } else if (percent < 20) {
+        result += 3;
+    } else if (percent < 50) {
+        result += 6;
+    } else {
+        result += 9;
+    }
+    if (a->unkBB8.word & 1) {
+        result |= 0x10;
+    } else if (a->unkBB8.word & 2) {
+        result |= 0x20;
+    }
+    return result;
+}
+#endif
+
+#ifdef NON_MATCHING /* registers: the class stays in a1 where the original keeps it in a2; 7 words off */
+typedef struct PosRecord {
+    u8 unk0;
+    u8 id;
+    u16 unk2;
+    s16 x;
+    s16 z;
+} PosRecord;
+
+extern u8 D_003967F8[][0x3C];
+extern u8 D_003967D1[][0x3C];
+extern u8 D_003967D8[][0x3C];
+extern u8 D_003967E0[][0x3C];
+s32 ItemSlot_GetClass(u8 i);
+void insert_or_replace_bounded_position_record_by_byte_id_candidate(PosRecord *rec);
+
+/* Publishes the position of an item that has no owner yet, with its class and the item's template values, to the bounded position record list. */
+void publish_unowned_item_position(ActorD *a, u8 id) {
+    s32 cls = (s8)ItemSlot_GetClass(id);
+    PosRecord rec;
+
+    if (cls != 0 && *(u16 *)D_003967F8[id] == 0) {
+        rec.unk0 = (s8)cls - 1;
+        rec.id = id;
+        rec.unk2 = D_003967D1[id][0];
+        rec.x = *(f32 *)D_003967D8[id];
+        rec.z = *(f32 *)D_003967E0[id];
+        insert_or_replace_bounded_position_record_by_byte_id_candidate(&rec);
+    }
+}
+#endif
+
+#ifdef NON_MATCHING /* registers: the child's address and the element address swap t1 and t2; 6 words off (all 720 declaration orders tried) */
+/* Adds `delta` to every scalar channel of each child of a render work and keeps each channel between 0 and 1. */
+void add_delta_clamped_to_channels(RenderWork *job, f32 delta) {
+    s16 idx;
+    RenderChild **list = job->list;
+    RenderChild *child;
+    BankData *bank;
+    s32 i;
+    u32 j;
+    f32 v;
+
+    for (i = 0; i < job->count; i++) {
+        child = list[i + 8];
+        bank = job->unk1F4->data;
+        idx = bank->map[child->unk2][child->unk1];
+        for (j = 0; j < bank->entries[idx].count; j++) {
+            v = child->scalar[j] + delta;
+            child->scalar[j] = v;
+            if (v < 0.0f) {
+                child->scalar[j] = 0.0f;
+            } else if (!(v <= 1.0f)) {
+                child->scalar[j] = 1.0f;
+            }
+        }
+    }
+}
+#endif
+
+#ifdef NON_MATCHING /* delay slot: the original saves ra before the first branch; 2 words off */
+void func_005E9D30(ActorD *a, s16 *v);
+
+/* While the target is attackable and in reach, keeps the actor's turn offsets at 0x1200 and its aim angle at its heading to the target, then passes them on. */
+void func_005E9C40(ActorD *a, s32 track) {
+    s16 v[3];
+    s32 ok;
+
+    if (track != 0) {
+        if (a->target == NULL || !(a->unkBEC < 2000.0f) || !(a->unkBF4 < 0x6000) || !(a->unkBF4 >= -0x5FFF)) {
+            a->unkD40 = 0;
+            ok = 0;
+        } else {
+            ok = 1;
+        }
+    } else {
+        ok = 0;
+    }
+    if (ok != 0) {
+        a->unkD52 = 0x1200;
+        a->unkD4C = 0x1200;
+        a->unkD54 = a->unkBF4;
+        a->unkD56 = 0;
+    } else {
+        a->unkD52 = 0x1200;
+        a->unkD4C = 0x1200;
+        a->unkD54 = 0;
+        a->unkD56 = 0;
+        a->unkD40 = 0;
+    }
+    if (a->unkD40 == 0) {
+        a->unkD44 = 8;
+        a->unkD40 = 1;
+    }
+    v[0] = a->unkD52;
+    v[1] = a->unkD54;
+    v[2] = a->unkD56;
+    func_005E9D30(a, v);
+}
+#endif
+
+#ifdef NON_MATCHING /* switch with the delay slots filled from the cases and registers in v1 where the original uses a1; 39 words off */
+/* Tells whether an action state may be left: true for the listed kinds in byte 0x54B, for kind 0x1A unless step 0x34 is current, and for action 2 step 0x32. */
+s32 func_00633B30(ActorD *a) {
+    if (!(a->unkBB8.word & 2)) {
+        return 0;
+    }
+    if (a->unkBBC.word & 0x10000) {
+        return 0;
+    }
+    switch (a->unk54B) {
+    case 0x1A:
+        if (a->act[1] != 0x34) {
+            return 1;
+        }
+        break;
+    case 1:
+    case 2:
+    case 3:
+    case 7:
+    case 0x2E:
+    case 0x2F:
+    case 0x22:
+    case 0x23:
+    case 0x24:
+        return 1;
+    }
+    if (a->act[0] == 2 && a->act[1] == 0x32) {
+        return 1;
+    }
+    return 0;
+}
+#endif
+
+#ifdef NON_MATCHING /* pointer registers: the original keeps the addresses of delta[1], delta[2], from[1] and from[2] in s3 to s6; 81 words off */
+f32 plFCVFcurveInterpolateHermite(f32 t, f32 p0, f32 t0, f32 m0, f32 p1, f32 t1, f32 m1);
+f32 flAbs(f32 x);
+
+/* Moves from `from` toward `to` along the straight line by the fraction x / y of the distance, eased by a Hermite curve. */
+void interpolate_position_smooth(f32 *out, f32 *from, f32 *to, f32 x, f32 y) {
+    f32 delta[3];
+    f32 t;
+    f32 scale;
+
+    if (y == 0.0f) {
+        t = 1.0f;
+    } else {
+        t = x / y;
+    }
+    scale = plFCVFcurveInterpolateHermite(t, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f);
+    delta[0] = to[0] - from[0];
+    delta[1] = to[1] - from[1];
+    delta[2] = to[2] - from[2];
+    scale *= flAbs(flvecCalcLength(delta));
+    flvecNormalize(delta);
+    delta[0] *= scale;
+    delta[1] *= scale;
+    delta[2] *= scale;
+    out[0] = from[0] + delta[0];
+    out[1] = from[1] + delta[1];
+    out[2] = from[2] + delta[2];
+}
+
+/* The same movement with another Hermite curve (start slope 0, end slope 3). */
+void func_00639CF0(f32 *out, f32 *from, f32 *to, f32 x, f32 y) {
+    f32 delta[3];
+    f32 t;
+    f32 scale;
+
+    if (y == 0.0f) {
+        t = 1.0f;
+    } else {
+        t = x / y;
+    }
+    scale = plFCVFcurveInterpolateHermite(t, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 3.0f);
+    delta[0] = to[0] - from[0];
+    delta[1] = to[1] - from[1];
+    delta[2] = to[2] - from[2];
+    scale *= flAbs(flvecCalcLength(delta));
+    flvecNormalize(delta);
+    delta[0] *= scale;
+    delta[1] *= scale;
+    delta[2] *= scale;
+    out[0] = from[0] + delta[0];
+    out[1] = from[1] + delta[1];
+    out[2] = from[2] + delta[2];
+}
+#endif
+
+#ifdef NON_MATCHING /* scheduling: the original sets up the out buffer address before the second subtraction's store and reads the angle through s1; 5 words off */
+void write_length10_yaw_forward_xz_leaving_y_unchanged_candidate(f32 *out, s32 unused1, s32 unused2, s32 ang);
+f32 turn65536_units_to_radians_single_wrap(u32 a);
+f32 cosine_vu0_tail_adapter(f32 x);
+f32 func_00191B60(f32 x);
+s16 flConvertRtoS(f32 rad);
+f32 flArcCos(f32 x);
+
+/* Returns the signed angle between the actor's heading and the direction to (x, z) on the ground plane. */
+s16 compute_signed_horizontal_bearing_to_float_target_via_normalized_dot_candidate(ActorD *a, f32 x, f32 z) {
+    f32 cosA;
+    f32 sinA;
+    f32 rad;
+    f32 dx;
+    f32 dz;
+    f32 to[3];
+    f32 fwd[3];
+    f32 out[3];
+    s16 angle;
+
+    to[0] = x - a->pos[0];
+    to[1] = 0.0f;
+    to[2] = z - a->pos[2];
+    dx = to[0];
+    dz = to[2];
+    write_length10_yaw_forward_xz_leaving_y_unchanged_candidate(out, 5, 0, a->rot[1]);
+    fwd[0] = out[0];
+    fwd[1] = 0.0f;
+    fwd[2] = out[2];
+    flvecNormalize(to);
+    flvecNormalize(fwd);
+    angle = flConvertRtoS(flArcCos(flvecInnerProduct(to, fwd)));
+    rad = turn65536_units_to_radians_single_wrap((u16)a->rot[1]);
+    cosA = cosine_vu0_tail_adapter(rad);
+    sinA = func_00191B60(rad);
+    if (cosA * dx - sinA * dz < 0.0f) {
+        angle = 0x10000 - angle;
+    }
+    return angle;
+}
+#endif
+
+#ifdef NON_MATCHING /* shape: the original forms base / 2 early and corrects the sign after the float math; 27 words off */
+/* Turns a base counter and a scale into a counter that is never below 1: half the base plus twice the scale (clamped to 1 to 100 after dividing by 10) times the negative offset. */
+s16 derive_positive_counter(s16 base, f32 scale, f32 offset) {
+    s16 result;
+
+    scale /= 10.0f;
+    if (scale < 1.0f) {
+        scale = 1.0f;
+    }
+    if (!(scale <= 100.0f)) {
+        scale = 100.0f;
+    }
+    result = (s16)(2.0f * scale * -offset) + (s16)(base / 2);
+    if (result <= 0) {
+        result = 1;
+    }
+    return result;
+}
+#endif
+
+#ifdef NON_MATCHING /* registers: the original masks the id into a2 and keeps a1 for the call; 14 words off */
+void func_00601CC0(ActorD *a);
+s32 is_locally_controlled_actor(ActorD *a);
+void f2_func_00601D10(ActorD *a, s32 id);
+
+/* Handles an item pickup by the kind of the item (the half word at 0x3967D6 + 0x3C a row): kind 0x193 runs func_00601CC0, kind 0xA0 also marks the local player, and the kinds 0x2CF4, 0x2B02 and 0x3201 call f2_func_00601D10. Returns 1 when it handled the kind. */
+s32 func_0061FFC0(ActorD *a, s32 id) {
+    switch (*(u16 *)(D_003967D6 + (id & 0xFF) * 0x3C)) {
+    case 0x193:
+        func_00601CC0(a);
+        break;
+    case 0xA0:
+        if (is_locally_controlled_actor(a) == 1) {
+            *(u8 *)0x38AE15 = 1;
+            *(s32 *)0x38ADE4 += 1;
+        }
+    case 0x3201:
+    case 0x2B02:
+    case 0x2CF4:
+        f2_func_00601D10(a, id);
+        break;
+    default:
+        return 0;
+    }
+    return 1;
+}
+#endif
+
+#ifdef NON_MATCHING /* delay slots: the original leaves the chance constants out of the bc1t delay slots; 54 words off */
+extern f32 D_249238;
+extern f32 D_2492C8;
+extern f32 D_2491B0;
+s32 get_first_room_owner(u16 room);
+void func_006290E0(ActorD *a, s32 act, s32 step);
+void select_actor_target_response_then_adjust_approach_turn_and_restore_phase(ActorD *a);
+
+/* Rolls a chance from the actor's health fraction (4, 8, 20 or 80 per cent); on success the actor starts action 1 step 9 or 4 (and phase 2 in two states), otherwise it picks a response to its target. */
+void func_0062E1D0(ActorD *a) {
+    f32 ratio;
+    u16 chance;
+    u8 owner;
+
+    if ((a->unkC56 & 1) && a->unkBB8.byte[3] == 0) {
+        ratio = (f32)a->unk540 / (f32)a->unk542;
+        if (!(ratio < D_249238)) {
+            chance = 4;
+        } else if (!(ratio < D_2492C8)) {
+            chance = 8;
+        } else {
+            chance = 0x50;
+            if (!(ratio < D_2491B0)) {
+                chance = 0x14;
+            }
+        }
+        if (func_001ADEF0(1) % 100 < chance) {
+            owner = *(u8 *)0x4912BD;
+            if (owner == get_first_room_owner(a->unk1E2)) {
+                func_006290E0(a, 1, 9);
+                switch (a->unk520) {
+                case 0x1F:
+                case 0x1E:
+                    a->act[2] = 2;
+                    break;
+                }
+            } else {
+                func_006290E0(a, 1, 4);
+            }
+            return;
+        }
+    }
+    select_actor_target_response_then_adjust_approach_turn_and_restore_phase(a);
+}
+#endif
+
+#ifdef NON_MATCHING /* delay slots: the mode chain keeps nops in its delay slots in the original, unlike remove_item_object_for_actor (same shape, matches); 38 words off */
+s32 Char_FindItemSlot(ActorD *a, u16 id);
+void ItemSlot_PutAway(u8 id);
+s8 remap_active_resource_content_zero_one_b(s8 id);
+
+/* Like remove_item_object_for_actor, but remaps the active item and puts the held one away when it is the same: mode 0 only works for the local player's actor, mode 1 only for the others
+   (returns -1 otherwise); returns the remap result, or 0 when it was not 1. */
+s8 remap_item_content(ActorD *a, u8 mode, s8 id) {
+    s8 result = 0;
+
+    if (a->type != 1) {
+        switch (mode) {
+        case 0:
+            if (a->kind != D_004912BD[0]) {
+                return -1;
+            }
+            break;
+        case 1:
+            if (a->kind == D_004912BD[0]) {
+                return -1;
+            }
+            break;
+        }
+    }
+    if (!(Char_FindItemSlot(a, 0x1A3) & 0xFF)) {
+        result = remap_active_resource_content_zero_one_b(id);
+    }
+    if (result != 1) {
+        return 0;
+    }
+    if (a->unkC8C == (id & 0xFF)) {
+        ItemSlot_PutAway(a->unkC8C);
+        a->unkC8C = 0;
+        a->unkCB8 = 0;
+    }
+    if (mode == 1) {
+        return result;
+    }
+    a->unkD96 |= 0x8000;
+    a->unkDA6 = id;
+    return result;
+}
+#endif
+
+#ifdef NON_MATCHING /* shape: the original re-extends the s16 angle where the two arms join, before the unsigned mask; 53 words off */
+extern Vec3 D_006DE7B0;
+extern f32 D_24928C;
+void func_003405D0(f32 *out, const f32 *v, f32 s);
+void func_003404F0(f32 *out, const f32 *a, const f32 *b);
+s32 shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
+void func_006290E0(ActorD *a, s32 act, s32 step);
+
+/* Traces a segment of the preset length sideways from the actor (to the left or right of `yaw` by a quarter turn); when it hits something, turns the actor (action 1 step 3, or
+   8 in steps 4 to 8) and returns 1. */
+s32 probe_sideways_and_turn(ActorD *a, s16 yaw, s8 side) {
+    s32 kind;
+    Vec3 to = D_006DE7B0;
+    f32 hit[3];
+    f32 normal[3];
+    s16 angle;
+
+    func_003405D0(&to.x, &to.x, a->unkBC);
+    if (side == 0) {
+        angle = yaw + 0x4000;
+    } else {
+        angle = yaw - 0x4000;
+    }
+    flvecRotY(&to.x, D_24928C * (s32)(u16)angle / 65536.0f);
+    func_003404F0(&to.x, &to.x, a->pos);
+    if (shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(a->pos, &to.x, hit, normal, 0x20FFFF, 0, &kind) != 0) {
+        if (a->act[1] >= 4 && a->act[1] < 9) {
+            func_006290E0(a, 1, 8);
+        } else {
+            func_006290E0(a, 1, 3);
+            a->act[3] = side ^ 1;
+        }
+        return 1;
+    }
+    return 0;
+}
+#endif
+

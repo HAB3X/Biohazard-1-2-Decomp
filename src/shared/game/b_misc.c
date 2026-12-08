@@ -11,7 +11,7 @@ extern u8 *D_006FC680[];
 typedef struct { s8 unk0; u8 unk1[0x1D]; u8 unk1E; u8 unk1F[0x3C - 0x1F]; } RoomExtraSlot;
 
 int is_session_submode_1_or_2(void);
-void func_005C0CF0(u8 a, u8 *b);
+void mark_player_has_item(u8 a, u8 *b);
 void set_control_gate_4bae8d(void);
 void clear_control_gates_and_tail_cleanup_candidate(void);
 s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
@@ -19,7 +19,7 @@ void request_bank1_sound_at_pos(f32 *pos, s32 id);
 
 void apply_received_scene_ack_tuple_for_packet_sender_candidate(u8 *p) {
     if (is_session_submode_1_or_2()) {
-        func_005C0CF0(p[2], p + 4);
+        mark_player_has_item(p[2], p + 4);
     }
 }
 

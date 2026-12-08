@@ -125,7 +125,7 @@ s32 func_001B3820(void) {
 void func_001B7A80(void) {
 }
 
-/* Calls File 2's func_001AD420 with the same arguments. */
+/* Calls File 2's stop_stream_channel with the same arguments. */
 s32 func_001B98E0(s32 arg0, s32 arg1, s32 arg2) {
     return f2_func_001AD420(arg0, arg1, arg2);
 }

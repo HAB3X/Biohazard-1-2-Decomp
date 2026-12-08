@@ -163,7 +163,7 @@ void select_related_actor_motion_or_tick_when_already_selected_candidate(DrawObj
 void choose_related_actor_followup_from_counter_and_target_geometry_candidate(DrawObjFull *o);
 s16 S16_ClampAbs(s16 v, s16 lim);
 void func_00620530(Obj250L *p);
-void choose_actor_5fa_side_step_motion_by_two_bounded_lateral_surface_probes_candidate(DrawObjFull *o, s32 a);
+void choose_side_step(DrawObjFull *o, s32 a);
 s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
 void request_actor_motion_without_blend_or_advance_when_already_current_candidate_005CC6A0(DrawObjFull *o, s32 motion);
 void activate_actor_animation_track_banks(DrawObjFull *o);
@@ -345,7 +345,7 @@ void tick_lateral_turn(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        choose_actor_5fa_side_step_motion_by_two_bounded_lateral_surface_probes_candidate(o, 0);
+        choose_side_step(o, 0);
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(o, 1.0f) == 1) {

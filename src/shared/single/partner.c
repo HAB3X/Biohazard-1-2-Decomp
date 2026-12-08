@@ -7314,7 +7314,7 @@ void publish_single_actor_control_byte(DrawObjFull *obj, s8 v) {
 
 void relocate_single_actor_to_admitted_plain_node_candidate(DrawObjFull *obj);
 void clear_substates_and_snap_to_node(DrawObjFull *obj);
-void route_actor_surface_or_requested_substate_to_numeric_action_one_family_candidate(DrawObjFull *obj, u8 a);
+void start_action_one_for_request(DrawObjFull *obj, u8 a);
 void func_006CCDA0(DrawObjFull *obj);
 
 #ifdef VERSION_F2
@@ -7354,7 +7354,7 @@ void refresh_single_actor_active_room_transition_candidate(DrawObjFull *obj, s32
                 if (!(obj->unkBA0 & STATUS_HELD)) {
                     relocate_single_actor_to_admitted_plain_node_candidate(obj);
                 }
-                route_actor_surface_or_requested_substate_to_numeric_action_one_family_candidate(obj, obj->unk54F);
+                start_action_one_for_request(obj, obj->unk54F);
             } else {
                 clear_single_actor_action_substates(obj, old);
             }
@@ -7484,7 +7484,7 @@ s32 run_nested_desc_random_tasks_alt(DrawObjFull *obj);
 s32 Char_IsInFrontOf(DrawObjFull *t, DrawObjFull *obj, s32 mode);
 void change_single_actor_current_item(DrawObjFull *obj, u8 item);
 s32 apply_item_partner_operation(DrawObjFull *obj, u8 item);
-s32 apply_immediate_resource_pair_recipe_or_start_actor_combination_action_candidate(DrawObjFull *obj, u8 item, u8 at);
+s32 combine_items(DrawObjFull *obj, u8 item, u8 at);
 void admit_resource_disassociation_action_and_clear_matching_current_equipment_candidate(DrawObjFull *obj, u8 a);
 void admit_target_actor_resource_use_set_turn_delta_and_apply_effect_candidate(DrawObjFull *obj, DrawObjFull *other, u8 item);
 s8 should_stop_item_partner_action(DrawObjFull *obj);
@@ -7908,7 +7908,7 @@ void run_single_waypoint_action_thirteen(DrawObjFull *obj) {
 void run_single_actor_request_6690e0(DrawObjFull *obj) {
     switch (obj->unk1008[0]) {
     case 0:
-        if (apply_immediate_resource_pair_recipe_or_start_actor_combination_action_candidate(obj, obj->unk1090, obj->unk1094)) {
+        if (combine_items(obj, obj->unk1090, obj->unk1094)) {
             set_single_actor_action_and_clear_substates(obj, 0);
         } else if (obj->unk54F == 0x1C) {
             obj->unk1008[0]++;

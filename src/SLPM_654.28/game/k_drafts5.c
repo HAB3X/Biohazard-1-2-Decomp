@@ -2,6 +2,7 @@
    sits under NON_MATCHING with one line on what differs; the original assembly still builds. */
 
 #include "common.h"
+#include "savedtarget.h"
 #include "object.h"
 #include "gamedecl.h"
 
@@ -39,8 +40,13 @@ typedef struct {
 extern ListedModel *D_0023BDDC;
 extern u16 D_003065AA[];
 extern s16 D_0023B180[4];       /* per variant: the kind of model it looks for */
-extern u16 D_0023B178[];
-extern u16 D_0023B190[];
+/* match: the original copies the four kinds to the stack as one doubleword; the s64 member gives that copy. */
+typedef union {
+    s16 kind[4];
+    s64 all;
+} ModelKinds;
+extern u16 D_0023B178[4];
+extern u16 D_0023B190[4];
 extern s16 D_006FD748[];        /* per variant: the yaw it reacts at */
 extern f32 D_00239DC0;          /* a small positive number */
 extern f32 D_00239DBC;          /* a small negative number */
@@ -57,10 +63,13 @@ u16 func_001ADEF0(s32 n);
         (pos)[2] += (m)->pos[2]; \
     } while (0)
 
+/* match: reads the first parameter before the small number, as the original does. */
+static inline f32 IdF32(f32 v) { return v; }
+
 /* Follows the model of the kind this job's variant names and requests one of two sounds from it when either of its
    second and third parameters is at or below the small positive number; a start in one room turns variant 1 into 2. */
-#ifdef NON_MATCHING /* REG-ONLY, 39 words off, confidence high: asm read in full; 103 against 105 instructions, the original copies the kind table to the stack first; next: copy D_0023B180 into a local s16 array */
 void task_request_variant_model_sound_below_parameter_epsilon_candidate(ModelSoundJob *job) {
+    ModelKinds kinds = *(ModelKinds *)D_0023B180;
     ListedModel *m;
     f32 pos[3];
 
@@ -70,7 +79,7 @@ void task_request_variant_model_sound_below_parameter_epsilon_candidate(ModelSou
             job->variant = 2;
         }
         for (m = D_0023BDDC; m != NULL; m = m->next) {
-            if (m->active != 0 && m->kind == D_0023B180[job->variant]) {
+            if (m->active != 0 && m->kind == kinds.kind[job->variant]) {
                 break;
             }
         }
@@ -86,7 +95,7 @@ void task_request_variant_model_sound_below_parameter_epsilon_candidate(ModelSou
         m = job->model;
         MODEL_SOUND_POS(pos, m);
         if (job->time == 0) {
-            if (m->param[1] <= D_00239DC0 || m->param[2] <= D_00239DC0) {
+            if (IdF32(m->param[1]) <= D_00239DC0 || m->param[2] <= D_00239DC0) {
                 request_bank2_sound_remapped(pos, 0x39 + (func_001ADEF0(1) & 1));
                 job->time = 4;
             }
@@ -99,15 +108,14 @@ void task_request_variant_model_sound_below_parameter_epsilon_candidate(ModelSou
         break;
     }
 }
-#endif
 
 /* Follows the model of the kind this job's variant names; when its yaw passes the variant's threshold (one way, then
    the other) requests a sound and waits ten frames before it can fire the other way. */
-#ifdef NON_MATCHING /* REG-ONLY, 29 words off, confidence high: asm read in full; 117 against 115 instructions, the original tests the two yaw cases with set flags in a different order; next: try the crossed flag as a ternary */
 void task_request_model_yaw_threshold_sound_with_cooldown_candidate(ModelSoundJob *job) {
     ListedModel *m;
     f32 pos[3];
     s32 crossed;
+    s32 yaw;
 
     switch (job->step) {
     case 0:
@@ -127,13 +135,14 @@ void task_request_model_yaw_threshold_sound_with_cooldown_candidate(ModelSoundJo
         /* fall through */
     case 1:
         m = job->model;
+        yaw = m->yaw;
         crossed = 0;
         if (job->flip == 0) {
-            if (D_006FD748[job->variant] < m->yaw) {
+            if (D_006FD748[job->variant] < yaw) {
                 crossed = 1;
             }
         } else {
-            if (m->yaw < D_006FD748[job->variant * 3]) {
+            if (yaw < D_006FD748[job->variant * 3]) {
                 crossed = 1;
             }
         }
@@ -157,11 +166,9 @@ void task_request_model_yaw_threshold_sound_with_cooldown_candidate(ModelSoundJo
         break;
     }
 }
-#endif
 
 /* Follows the model of the kind this job's variant names and requests one of two sounds from it: for variant 0 when its
    third parameter sits between the small negative number and minus a half, otherwise when its height falls below -799. */
-#ifdef NON_MATCHING /* REG-ONLY, 39 words off, confidence high: asm read in full; 115 against 122 instructions, the original shares the sound pick of the two branches; next: merge the two request calls into one after the branch */
 void task_request_variant_model_height_or_parameter_sound_candidate(ModelSoundJob *job) {
     ListedModel *m;
     f32 pos[3];
@@ -186,12 +193,20 @@ void task_request_variant_model_height_or_parameter_sound_candidate(ModelSoundJo
         MODEL_SOUND_POS(pos, m);
         if (job->time == 0) {
             if (job->variant != 0) {
-                if (pos[1] < -799.0f) {
-                    request_bank2_sound_remapped(pos, (func_001ADEF0(1) & 1) ? 0x2E : 0x2F);
+                if (pos[1] < (f32)-799) {
+                    if (func_001ADEF0(1) & 1) {
+                        request_bank2_sound_remapped(pos, 0x2E);
+                    } else {
+                        request_bank2_sound_remapped(pos, 0x2F);
+                    }
                     job->time = 0x1E;
                 }
             } else if (m->param[2] < -0.5f && !(m->param[2] <= D_00239DBC)) {
-                request_bank2_sound_remapped(pos, (func_001ADEF0(1) & 1) ? 0x2E : 0x2F);
+                if (func_001ADEF0(1) & 1) {
+                    request_bank2_sound_remapped(pos, 0x2E);
+                } else {
+                    request_bank2_sound_remapped(pos, 0x2F);
+                }
                 job->time = 10;
             }
         } else {
@@ -203,7 +218,6 @@ void task_request_variant_model_height_or_parameter_sound_candidate(ModelSoundJo
         break;
     }
 }
-#endif
 
 /* The file icon upload buffer's tail (the same region as the item icon buffer). */
 typedef struct {
@@ -222,7 +236,7 @@ u32 *build_file_icon_packet(FileIconBuf *icon, u32 *p, u32 src, s32 clutIndex);
 /* Adds the upload packet and sprite of file icon `index` to the file icon buffer when the icons are shown and the small
    GS memory layout is in use. */
 #ifdef NON_MATCHING /* REG-ONLY, 27 words off, confidence high: asm read in full; 33 against 28 instructions, the original keeps the buffer address in a saved register and passes the icon argument as left in a0; next: pass the buffer through a local */
-void append_file_icon_upload_and_sprite_candidate(s32 index) {
+void append_file_icon_sprite(s32 index) {
     FileIconBuf *buf = &D_00720AA0;
     u32 *end;
 
@@ -234,71 +248,10 @@ void append_file_icon_upload_and_sprite_candidate(s32 index) {
 }
 #endif
 
-/* A thing as the saved-target checks see it: its last seen target's offset and how far its heading is off. */
-typedef struct {
-    u8 pad0[0x38];
-    f32 pos[3];             /* 0x038 */
-    u8 pad44[0x92 - 0x44];
-    s16 yaw;                /* 0x092 */
-    u8 pad94[0xCA4 - 0x94];
-    f32 savedPos[3];        /* 0xCA4: where its target was last seen */
-    f32 toTarget[3];        /* 0xCB0: from the thing to that place */
-    u8 padCBC[2];
-    s16 savedYaw;           /* 0xCBE */
-    s16 turnError;          /* 0xCC0: how far its heading is from the saved one */
-    u8 hasSaved;            /* 0xCC2: a target was saved */
-    u8 savedKind;           /* 0xCC3 */
-    u8 padCC4[0xCCA - 0xCC4];
-    u8 farBand;             /* 0xCCA: the target is more than 200 away */
-} SavedTargetThing;
-
-void func_00340560(f32 *out, const f32 *a, const f32 *b);
-f32 flvecCalcLength(const f32 *v);
-
-/* Works out how far a variant e thing is from its saved target and how far it must turn; returns 1 when the target is
-   within 500 units (and only for the saved kinds 8, 9, 12 and 13). */
-#ifdef NON_MATCHING /* REG-ONLY, 27 words off, confidence high: asm read in full; 45 against 42 instructions, the original returns through shared tail code; next: try the comparison as an if with a separate return */
-s32 prepare_variant_e_delta(SavedTargetThing *t) {
-    f32 dist;
-
-    if (t->hasSaved != 1) {
-        return 0;
-    }
-    switch (t->savedKind) {
-    case 0xD:
-    case 0xC:
-    case 9:
-    case 8:
-        break;
-    default:
-        return 0;
-    }
-    func_00340560(t->toTarget, t->savedPos, t->pos);
-    dist = flvecCalcLength(t->toTarget);
-    t->turnError = t->savedYaw - t->yaw;
-    return dist < 500.0f;
-}
-#endif
 
 /* Works out how far a thing is from its saved target and how far it must turn; returns 1 when the target is within 500
    units and sets whether it is also more than 200 away. */
-#ifdef NON_MATCHING /* REG-ONLY, 22 words off, confidence high: asm read in full; 45 against 48 instructions, the original reaches its cases through a jump table; next: switch on the saved kind with cases 0 to 8 and 10 to 22 sharing a block */
-s32 update_actor_saved_target_distance_turn_error_and_near_band_candidate(SavedTargetThing *t) {
-    f32 dist;
-
-    if (t->hasSaved != 1 || t->savedKind > 0x16 || t->savedKind == 9) {
-        return 0;
-    }
-    func_00340560(t->toTarget, t->savedPos, t->pos);
-    dist = flvecCalcLength(t->toTarget);
-    t->turnError = t->savedYaw - t->yaw;
-    if (dist < 500.0f) {
-        t->farBand = dist > 200.0f;
-        return 1;
-    }
-    return 0;
-}
-#endif
+void func_00340560(f32 *out, const f32 *a, const f32 *b);
 
 /* A drifting thing (a spark or fragment) as its flight step sees it: it turns, moves, speeds up and fades. */
 typedef struct {
@@ -324,30 +277,26 @@ typedef struct {
     f32 fade;               /* 0x214 */
 } DriftThing;
 
-s32 query_grid_b_first_list_with_triangle_segment_hit_candidate(f32 *from, f32 *to, f32 *hit, f32 *normal, s32 a, s32 b, s32 *kind);
+s32 query_grid_b_first_list_with_triangle_segment_hit_candidate(f32 *from, f32 *to, f32 *hit, f32 *normal, s32 a, s32 b, f32 *kind);
 
 /* Moves a drifting thing one frame (turning, moving and speeding up); after its life it fades out, and it ends when it
    has faded or hits the scene. */
-#ifdef NON_MATCHING /* REG-ONLY, 8 words off, confidence high: asm read in full; 79 against 80 instructions, the original keeps the thing in a saved register across the fade test; next: reorder the fade test and the hit query */
 void integrate_saved_origin_effect_and_delayed_fade_without_matrix_rebuild_candidate(DriftThing *t) {
+    f32 normal[4];
     f32 hit[3];
-    f32 normal[3];
-    s32 kind;
+    f32 kind[1];
 
     t->rot[0] += t->rotSpeed[0];
     t->rot[1] += t->rotSpeed[1];
     t->rot[2] += t->rotSpeed[2];
-    t->prevPos[0] = t->pos[0];
-    t->prevPos[1] = t->pos[1];
-    t->prevPos[2] = t->pos[2];
+    *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
     t->pos[0] += t->vel[0];
     t->pos[1] += t->vel[1];
     t->pos[2] += t->vel[2];
     t->vel[0] += t->accel[0];
     t->vel[1] += t->accel[1];
     t->vel[2] += t->accel[2];
-    t->life--;
-    if (t->life < 0) {
+    if (--t->life < 0) {
         t->fade -= t->fadeStep;
         if (t->fade < 0.0f) {
             t->fade = 0.0f;
@@ -355,57 +304,57 @@ void integrate_saved_origin_effect_and_delayed_fade_without_matrix_rebuild_candi
             t->visible = 0;
         }
     }
-    if (query_grid_b_first_list_with_triangle_segment_hit_candidate(t->prevPos, t->pos, hit, normal, 0, 0, &kind) != 0) {
+    if (query_grid_b_first_list_with_triangle_segment_hit_candidate(t->prevPos, t->pos, hit, normal, 0, 0, kind) != 0) {
         t->step = 2;
         t->visible = 0;
     }
 }
-#endif
 
 extern u8 D_004747CB[];         /* per counter (0x60 apart): the counter is running in the current room */
 extern s16 D_00472F90[0x80][0x18];  /* per room and counter: frames left */
 extern u16 D_0048AFBA[][6];     /* per room: the counters that are finished */
 extern u16 D_0048AFB4[][6];     /* per room: the counters that are paused */
 void FlagWord_Clear(s32 row, s32 bit, s32 col);
-void choose_scene_program_1d_plus_descriptor_and_resource_mode_candidate(s32 counter);
+void start_switch_anim_1d(s32 counter);
 
 /* Counts down one of a room's counters by `amount` frames (slots 0 to 15 are the ones that end an event): at zero it
    restarts the counter, reloads the scene program when it is the current room's and clears the counter's two flags. */
 #ifdef NON_MATCHING /* REG-ONLY, 91 words off, confidence high: asm read in full; 105 against 115 instructions, the original recomputes the counter address in each branch and tests the finished and paused masks with their own loads; next: write the counter address out per branch */
 void decrement_room_object_counter_with_flag_gates_and_reload_scene_program_on_expiry(u8 room, u8 slot, s32 amount) {
-    s16 *counter = &D_00472F90[room][slot];
+    s16 *counter;
     s32 mask;
 
-    if (slot >= 0x10) {
+    if (slot < 0x10) {
+        if (room == D_003065AA[1]) {
+            D_004747CB[slot * 0x60] = 1;
+        }
+        mask = 1 << slot;
+        if (D_0048AFBA[room][0] & mask) {
+            return;
+        }
+        if (D_0048AFB4[room][0] & mask) {
+            D_00472F90[room][slot] = 0;
+            D_004747CB[slot * 0x60] = 0;
+            return;
+        }
+        D_00472F90[room][slot] -= amount;
+        if (D_00472F90[room][slot] > 0) {
+            return;
+        }
+        D_00472F90[room][slot] = 500;
+        if (room == D_003065AA[1]) {
+            D_004747CB[slot * 0x60] = 0;
+            start_switch_anim_1d(slot);
+        }
+        FlagWord_Clear(room, slot, 0);
+        FlagWord_Clear(room, slot, 3);
+    } else {
+        counter = &D_00472F90[room][slot];
         *counter -= amount;
         if (*counter < 0) {
             *counter = 0;
         }
-        return;
     }
-    if (room == D_003065AA[1]) {
-        D_004747CB[slot * 0x60] = 1;
-    }
-    mask = 1 << slot;
-    if (D_0048AFBA[room][0] & mask) {
-        return;
-    }
-    if (D_0048AFB4[room][0] & mask) {
-        *counter = 0;
-        D_004747CB[slot * 0x60] = 0;
-        return;
-    }
-    *counter -= amount;
-    if (*counter > 0) {
-        return;
-    }
-    *counter = 500;
-    if (room == D_003065AA[1]) {
-        D_004747CB[slot * 0x60] = 0;
-        choose_scene_program_1d_plus_descriptor_and_resource_mode_candidate(slot);
-    }
-    FlagWord_Clear(room, slot, 0);
-    FlagWord_Clear(room, slot, 3);
 }
 #endif
 
@@ -612,32 +561,6 @@ void track_room_counter_in_two_callback604b30_children_candidate(CounterJob *job
 }
 #endif
 
-void func_00340560(f32 *out, const f32 *a, const f32 *b);
-void func_003405D0(f32 *out, const f32 *v, f32 scale);
-f32 flvecCalcDistance(const f32 *a, const f32 *b);
-
-/* Tests two spheres (radii `ra` and `rb`, centres `ca` and `cb`) for overlap; when they overlap, `push` gets the
-   vector that moves the first out of the second (zero when the centres coincide). Returns 1 on overlap. */
-#ifdef NON_MATCHING /* FLOAT-ORDER, 10 words off, confidence high: asm read in full; 46 against 47 instructions, the original moves the float arguments through saved float registers; next: try the sum before the distance call */
-u8 resolve_two_sphere_centers_into_penetration_vector_candidate(f32 ra, f32 rb, f32 *ca, f32 *cb, f32 *push) {
-    f32 away[3];
-    f32 dist = flvecCalcDistance(ca, cb);
-    f32 reach = ra + rb;
-
-    if (dist <= reach) {
-        if (dist <= D_00239E88) {
-            push[2] = 0.0f;
-            push[1] = 0.0f;
-            push[0] = 0.0f;
-        } else {
-            func_00340560(away, ca, cb);
-            func_003405D0(push, away, (reach - dist) / dist);
-        }
-        return 1;
-    }
-    return 0;
-}
-#endif
 
 /* A capsule: its two end points, its radius and the axis from the first end to the second. */
 typedef struct {
@@ -924,7 +847,7 @@ void tick_actor_6d6de0_approach_fixed_scenario_position_candidate(RouteNpc *n) {
     n->target[2] = goal.v[2];
     Npc_WalkTo(n, goal.v);
     ROUTE_SET_MOTION(n, 1);
-    if (Char_GetDistance(n, n->target) < 20.0f) {
+    if (!(20.0f <= Char_GetDistance(n, n->target))) {
         n->unkFF4 = 0x5780;
         n->unkFCC = 1;
         ROUTE_SET_MOTION(n, 0xD);

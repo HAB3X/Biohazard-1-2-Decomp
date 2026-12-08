@@ -2016,10 +2016,28 @@ s32 func_0034B080(s32 c);
 s32 func_0034B0C0(s32 i);
 s32 func_0034D610(s32 i);
 
-#ifdef NON_MATCHING   /* not matching */
+/* The parts of the save data the select screen reads: the files that exist, each file's items, score and costume slots. */
+typedef struct {
+    u8 pad0[0x16];
+    u16 score;              /* 0x16 */
+    u8 pad18[0x58 - 0x18];
+    u16 slot[8][4];         /* 0x58 */
+} SaveFileRec;
+typedef struct {
+    u8 pad0[0x51C];
+    s32 itemBits[5][2];     /* 0x51C: per file, a bit per item */
+    u8 pad544[0x23A4 - 0x544];
+    SaveFileRec file[5];    /* 0x23A4 */
+    u8 pad269C[0x4078 - 0x269C];
+    s32 fileBits[1];        /* 0x4078: a bit per file that exists */
+} SelectSave;
+#define SELECT_SAVE ((SelectSave *)D_00301D60)
+
+#ifdef NON_MATCHING   /* REG-ONLY, about 45 hunks of registers off, 160 of 583 lines: the pointer to the item count and the 200.0f constant sit in other registers, the score clamp compiles as a branch around the store; next: find the source form that keeps the item arrays behind one pointer */
 /* Sets the select screen up: its pictures, and the save files with their items. */
 void func_00542640(TitleWork *w) {
     SelectWork *s;
+    u8 *opt;
     UiElem *e;
     UiDef *d;
     s32 i;
@@ -2031,37 +2049,49 @@ void func_00542640(TitleWork *w) {
     s32 v;
     f32 f;
     s32 cnt;
-    u8 *opt = D_002F88B0;
 
-    opt[3] = 0;
+    D_002F88B0[3] = 0;
+    opt = D_002F88B0;
     s = D_003065FC[0];
     for (i = 0; i < 4; i++) {
         opt[8 + i] = 0;
-        ((s16 *)(opt + 0x10))[i] = 0;
+        ((s16 *)opt)[8 + i] = 0;
         opt[0xC + i] = 0;
     }
     opt[4] = 1;
     opt[5] = 0;
     e = &s->elems[35];
     d = D_005584A8;
-    for (i = 6; i < 0x80 && d->page != 0xFF; i++, d++, e++) {
+    for (i = 6; i < 0x80; i++, d++, e++) {
+        if (d->page == 0xFF) {
+            break;
+        }
         UI_SET(e, d);
         e->color = -1;
     }
     e = &s->elems[128];
     d = D_005589C0;
-    for (i = 0; i < 0x5D && d->page != 0xFF; i++, d++, e++) {
+    for (i = 0; i < 0x5D; i++, d++, e++) {
+        if (d->page == 0xFF) {
+            break;
+        }
         UI_SET(e, d);
         e->color = -1;
     }
     d = D_00559120;
-    for (i = 0; i < 4 && d->page != 0xFF; i++, d++, e++) {
+    for (i = 0; i < 4; i++, d++, e++) {
+        if (d->page == 0xFF) {
+            break;
+        }
         UI_SET(e, d);
         e->color = -1;
     }
     e = &s->elems[256];
     d = D_00559190;
-    for (i = 0; i < 0x1B && d->page != 0xFF; i++, d++, e++) {
+    for (i = 0; i < 0x1B; i++, d++, e++) {
+        if (d->page == 0xFF) {
+            break;
+        }
         UI_SET(e, d);
         e->color = -1;
     }
@@ -2072,18 +2102,20 @@ void func_00542640(TitleWork *w) {
     }
     n = 0;
     for (i = 0; i < 5; i++) {
-        if (((s32 *)(D_00301D60 + 0x4078))[i >> 5] & (1 << (i & 0x1F))) {
+        s32 word = SELECT_SAVE->fileBits[i >> 5];
+        if (word & (1 << (i % 32))) {
             s->file[n] = i;
             s->unk1D0[n] = func_0034B0C0(i);
-            v = *(u16 *)(D_00301D60 + i * 0x98 + 0x23BA);
-            if (v >= 10000) {
-                v = 9999;
+            v = SELECT_SAVE->file[i].score;
+            if (v < 10000) {
+                s->score[n] = v;
+            } else {
+                s->score[n] = 9999;
             }
-            s->score[n] = v;
             s->itemCount[n] = 0;
             k = 0;
             for (j = 0; j < 0x40; j++) {
-                if (((s32 *)(D_00301D60 + i * 8 + 0x51C))[j >> 5] & (1 << (j & 0x1F))) {
+                if (SELECT_SAVE->itemBits[i][j >> 5] & (1 << (j & 0x1F))) {
                     s->items[n][k] = j;
                     k++;
                     s->itemCount[n]++;
@@ -2107,9 +2139,7 @@ void func_00542640(TitleWork *w) {
         }
         s->unk83AC[i] = func_0034D610(i & 0xFF) & 0xFF;
         for (j = 0; j < 8; j++) {
-            u16 *q = (u16 *)(D_00301D60 + i * 0x98 + j * 8 + 0x23FC);
-
-            if (q[0] != 0 || q[1] != 0 || q[2] != 0 || q[3] != 0) {
+            if (SELECT_SAVE->file[i].slot[j][0] != 0 || SELECT_SAVE->file[i].slot[j][1] != 0 || SELECT_SAVE->file[i].slot[j][2] != 0 || SELECT_SAVE->file[i].slot[j][3] != 0) {
                 s->unk8438[i][j] = 1;
             } else {
                 s->unk8438[i][j] = 0;
@@ -2117,13 +2147,16 @@ void func_00542640(TitleWork *w) {
         }
     }
     s->files = n;
-    if (!(opt[1] & 1)) {
+    if (!(D_002F88B0[1] & 1)) {
         if (s->file[n - 1] == 4) {
             if (s->score[n - 1] == 0) {
                 s->cur = n - 1;
             } else {
                 c = D_0030665B[0];
-                for (k = 0; k < n && s->unk1D0[k] != c; k++) {
+                for (k = 0; k < n; k++) {
+                    if (s->unk1D0[k] == c) {
+                        break;
+                    }
                 }
                 if (k < n) {
                     s->cur = func_0034B080(c);
@@ -2153,8 +2186,7 @@ void func_00542640(TitleWork *w) {
             m++;
         }
     }
-    for (; m < 35; m++) {
-        e = &s->elems[m];
+    for (e = &s->elems[m]; m < 35; m++, e++) {
         UI_SET(e, &D_00558494);
         e->color = 0xFF808080;
         s->shown[m] = -1;
@@ -3489,13 +3521,15 @@ void func_00545AB0(TitleWork *w, SelectWork *s) {
 }
 #endif
 
-#ifdef NON_MATCHING   /* not matching */
+#ifdef NON_MATCHING   /* REG-ONLY, 17 words off in 6 hunks: same code as the original, the locals sit in other registers; next: another split of the locals between the two loops */
 /* The character wheel at rest, the first character in front. */
 void func_00545780(TitleWork *w, SelectWork *s) {
-    s32 last = 7;
-    s32 n;
     s32 i;
-    u8 t;
+    s32 t;
+    s32 n;
+    s32 last = 7;
+    s32 place;
+    u8 front;
 
     if (s->extraCount != 0) {
         last = 8;
@@ -3505,15 +3539,17 @@ void func_00545780(TitleWork *w, SelectWork *s) {
     }
     w->unkC = 0;
     w->unkD[0] = 0;
+    front = w->unkC;
     for (i = 0; i < n; i++) {
-        s->wheel[i] = i - w->unkC;
+        s->wheel[i] = i - front;
         if (s->wheel[i] < 0) {
             s->wheel[i] += n;
         }
     }
     t = w->unkC;
     for (i = 0; i < n; i++) {
-        s->elems[137 + t].bx = D_005594F0[i][0];
+        place = t + 9;
+        s->elems[128 + place].bx = D_005594F0[i][0];
         t++;
         if (last < t) {
             t = 0;

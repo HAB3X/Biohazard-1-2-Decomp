@@ -159,7 +159,7 @@ s32 decide_room_resource_action_from_owner_peer_presence_and_candidate_rooms(Thi
 s32 query_actor_rotated_probe_and_dynamic_two_bit_state_candidate(Thing *t, f32 *off, s16 ang, f32 *hit, f32 *normal);
 s32 start_room23_mask_action(Thing *t);
 s32 test_actor_room_owner_authority_when_session_submode_requires_it_candidate(Thing *t);
-s8 select_actor_61c3e0_target_classification_action_candidate(Thing *t);
+s8 pick_response_action(Thing *t);
 void reset_actor_family_to_primary_one_with_random_idle_choice_candidate(Thing *t);
 void func_0057D780(Thing *t);
 void initialize_related_actor_transition_counter_or_random_variant_candidate(Thing *t);
@@ -188,7 +188,7 @@ s32 is_session_submode_1_or_2();
 s32 is_session_submode_1_or_2(void);
 #endif
 void construct_actor_state_message_by_opcode_and_update_snapshot_candidate(Thing *t, s8 se, u8 *done);
-void publish_shared_actor_message_after_owner_admission_candidate(Thing *t);
+void publish_shared_record_message(Thing *t);
 void enqueue_four_byte_entity_payload_for_matching_registry_owner(s32 type, s32 id, u8 *b, s32 player);
 s32 test_registry_kind_two_actor_id_owned_locally(Thing *t);
 void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
@@ -217,7 +217,7 @@ void Nav_GetNodePos(u8 *route, u8 node);
 void clear_and_seed_actor_state_countdowns_then_choose_action_variant_candidate(Thing *t);
 void request_actor_5fa_motion_if_different_with_primary_dependent_blend_candidate(Thing *t, s32 motion);
 void select_actor_base_state_with_scene_override_random_idle_and_previous_state_restore_phase(Thing *t);
-s32 map_interaction_response_code_to_actor_approach_attack_or_base_state(Thing *t);
+s32 choose_state_from_response(Thing *t);
 void func_006C44D0(Thing *t);
 void func_006C45B0(Thing *t);
 s16 func_00346C50(const f32 *from, const f32 *to);
@@ -240,7 +240,7 @@ u8 *lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(u16 a, u1
 void func_006050D0(Thing *t);
 void select_actor_state_five_pattern_and_random_route_hold(Thing *t);
 void select_actor_state_one_pattern_with_health_weighted_rejection(Thing *t);
-s32 select_scene_probe_approach_or_near_state_from_latched_index_and_xz_distance(Thing *t);
+s32 enter_probe_state_by_distance(Thing *t);
 u8 Nav_NeighbourToward(u8 *route, f32 *pos, s8 from, s32 a, s8 group, s16 ang);
 s32 Nav_NextPoint(f32 *out, f32 *a, f32 *b);
 void Thing_RotateVector(Thing *t, f32 *v, f32 *out);
@@ -248,14 +248,14 @@ void Zone_Trigger(f32 r, f32 *pos, Thing *t, s32 kind);
 s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 s32 get_collision_header_dynamic_two_bit_state_candidate(s32 hit);
 void func_005E3C10(Thing *t, s16 *v);
-void request_actor_651350_primary_motion_sounds_with_520_admission_candidate(Thing *t, f32 speed);
+void request_651350_clip_sounds(Thing *t, f32 speed);
 void request_auxiliary_actor_animation_sound_schedule_by_primary_motion(Thing *t, f32 speed);
-void request_actor_6509a0_primary_motion_sound_crossing_schedules_candidate(Thing *t, f32 speed);
+void request_6509a0_clip_sounds(Thing *t, f32 speed);
 void dispatch_motion66_audio_with_520_duplicate_marker_candidate(Thing *t, f32 speed);
 void request_sound_crossings_for_fourteen_primary_clip_ids_candidate(Thing *t, f32 speed);
 void func_006999A0(Thing *t, f32 speed);
 void dispatch_actor_6d_motion_primary_track_sound_crossings_candidate(Thing *t, f32 speed);
-void dispatch_actor_60f710_motion_primary_track_sound_crossings_candidate(Thing *t, f32 speed);
+void request_60f710_clip_sounds(Thing *t, f32 speed);
 void request_related_actor_animation_crossing_sounds_for_six_motion_ids_candidate(Thing *t, f32 speed);
 void request_sound_crossings_for_primary_clip67d440_family_candidate(Thing *t, f32 speed);
 void dispatch_motion66_68_6e_6f_c8_c9_ca_d2_d3_d4_crossing_events_candidate(Thing *t, f32 speed);
@@ -268,7 +268,7 @@ void dispatch_actor_67ce70_primary_motion_sound_variant_and_collision_crossings_
 void dispatch_actor_61c3e0_secondary_motion_sound_crossings_candidate(Thing *t, f32 speed);
 void request_actor_65dcb0_primary_motion_sound_crossing_schedules_candidate(Thing *t, f32 speed);
 void route_variant_e_motion_specific_callback_parameters_candidate(Thing *t, f32 speed);
-void dispatch_actor_6f18a0_motion_crossing_audio_and_collision_events_candidate(Thing *t, f32 speed);
+void MotionEvents_006C5480(Thing *t, f32 speed);
 void func_005EA8B0(Thing *t, f32 speed);
 void dispatch_actor_6edec0_motion_timed_sounds_and_collision_events_candidate(Thing *t, f32 speed);
 
@@ -320,7 +320,7 @@ void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing 
         done = 0;
         construct_actor_state_message_by_opcode_and_update_snapshot_candidate(t, se, &done);
         if (done) {
-            publish_shared_actor_message_after_owner_admission_candidate(t);
+            publish_shared_record_message(t);
         }
     }
 }
@@ -669,7 +669,7 @@ void set_actor_family_primary_substate_and_reinitialize_phase_timer(Thing *t, s3
     t->unkC36 = 1;
 }
 
-/* Think: start_room23_mask_action may take over; up close select_actor_61c3e0_primary_one_idle_variant_and_reseed_candidate; else after select_actor_61c3e0_target_classification_action_candidate picks the
+/* Think: start_room23_mask_action may take over; up close select_actor_61c3e0_primary_one_idle_variant_and_reseed_candidate; else after pick_response_action picks the
    sub-step (10/12) or a turn (step 4) and func_005F0900, unkC36 7. */
 void choose_actor_61c3e0_descriptor_action_with_near_bearing_interposition_candidate(Thing *t) {
     if (start_room23_mask_action(t)) {
@@ -681,7 +681,7 @@ void choose_actor_61c3e0_descriptor_action_with_near_bearing_interposition_candi
         select_actor_61c3e0_primary_one_idle_variant_and_reseed_candidate(t);
         return;
     }
-    if (select_actor_61c3e0_target_classification_action_candidate(t) < 0) {
+    if (pick_response_action(t) < 0) {
         return;
     }
     if (t->act[0] == 1 && t->act[1] != 2 && t->act[1] != 13 && (t->unk520 == 4 || t->unk520 == 5)) {
@@ -1664,7 +1664,7 @@ s32 test_actor_related_target_vertical_and_state_action_admission_candidate(Thin
     return 1;
 }
 
-/* With a target: up close (unkBF8 under 250) select_actor_base_state_with_scene_override_random_idle_and_previous_state_restore_phase; otherwise, when map_interaction_response_code_to_actor_approach_attack_or_base_state allows,
+/* With a target: up close (unkBF8 under 250) select_actor_base_state_with_scene_override_random_idle_and_previous_state_restore_phase; otherwise, when choose_state_from_response allows,
    the next step (1-5 from 2-0, a turn 1-8 when the target is well off to the side, 10 just after
    1-5), then func_00629340 and unkC36 7. */
 void select_actor_target_response_then_adjust_approach_turn_and_restore_phase(Thing *t) {
@@ -1679,7 +1679,7 @@ void select_actor_target_response_then_adjust_approach_turn_and_restore_phase(Th
         select_actor_base_state_with_scene_override_random_idle_and_previous_state_restore_phase(t);
         return;
     }
-    if ((s8)map_interaction_response_code_to_actor_approach_attack_or_base_state(t) < 0) {
+    if ((s8)choose_state_from_response(t) < 0) {
         return;
     }
     if (t->act[0] == 2 && t->act[1] == 0 && !(t->unkBE8[0] == 1 && t->unkBE8[1] == 5)) {
@@ -2372,11 +2372,11 @@ void func_00658520(Thing *t) {
     FIELD(t, s16, VER(0xD12, 0xD2A)) = 1;
 }
 
-/* Unless scenario 1's room 0x12 hands t to select_scene_probe_approach_or_near_state_from_latched_index_and_xz_distance: action 1 with a random step from
+/* Unless scenario 1's room 0x12 hands t to enter_probe_state_by_distance: action 1 with a random step from
    steps 0-3 (0, 1, 3, or mostly 2; kept in unkBA0), sub-step 10 after 1-5; func_00629340 and
    unkC36 7. */
 void select_actor_base_state_with_scene_override_random_idle_and_previous_state_restore_phase(Thing *t) {
-    if (D_00306590.unk1A == 1 && D_00306590.unk1C == 0x12 && (s8)select_scene_probe_approach_or_near_state_from_latched_index_and_xz_distance(t)) {
+    if (D_00306590.unk1A == 1 && D_00306590.unk1C == 0x12 && (s8)enter_probe_state_by_distance(t)) {
         return;
     }
     t->unkBE8[0] = t->act[0];
@@ -2660,13 +2660,13 @@ void dispatch_twenty_three_active_entity_category_callbacks_candidate(Thing *t, 
     if (t->visible != 0) {
         switch (t->kind) {
         case 0x0:
-            request_actor_651350_primary_motion_sounds_with_520_admission_candidate(t, speed);
+            request_651350_clip_sounds(t, speed);
             break;
         case 0x1:
             request_auxiliary_actor_animation_sound_schedule_by_primary_motion(t, speed);
             break;
         case 0x2:
-            request_actor_6509a0_primary_motion_sound_crossing_schedules_candidate(t, speed);
+            request_6509a0_clip_sounds(t, speed);
             break;
         case 0x4:
             dispatch_motion66_audio_with_520_duplicate_marker_candidate(t, speed);
@@ -2681,7 +2681,7 @@ void dispatch_twenty_three_active_entity_category_callbacks_candidate(Thing *t, 
             dispatch_actor_6d_motion_primary_track_sound_crossings_candidate(t, speed);
             break;
         case 0x9:
-            dispatch_actor_60f710_motion_primary_track_sound_crossings_candidate(t, speed);
+            request_60f710_clip_sounds(t, speed);
             break;
         case 0xA:
             request_related_actor_animation_crossing_sounds_for_six_motion_ids_candidate(t, speed);
@@ -2720,7 +2720,7 @@ void dispatch_twenty_three_active_entity_category_callbacks_candidate(Thing *t, 
             route_variant_e_motion_specific_callback_parameters_candidate(t, speed);
             break;
         case 0x2B:
-            dispatch_actor_6f18a0_motion_crossing_audio_and_collision_events_candidate(t, speed);
+            MotionEvents_006C5480(t, speed);
             break;
         case 0x37:
             func_005EA8B0(t, speed);

@@ -395,8 +395,7 @@ void or_primary_animation_track_flags_82(DrawObjFull *o);
 void activate_actor_animation_track_banks(DrawObjFull *o);
 s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
 
-/* Plays motion 0x2DD (action 0x2D), then puts the actor in action 1, substate 0x74. */
-void play_descriptor2dd_then_enter_state74(DrawObjFull *o) {
+void play_descriptor_2dd_then_state_74(DrawObjFull *o) {
     o->unk54A |= 0x14;
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
@@ -429,7 +428,7 @@ void play_descriptor2dd_then_enter_state74(DrawObjFull *o) {
     }
 }
 
-void play_descriptor2e1_then_return_base(DrawObjFull *o) {
+void play_descriptor_2e1_then_return(DrawObjFull *o) {
     o->unk54A |= 0x14;
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
@@ -635,7 +634,7 @@ void play_numeric_action2a_descriptor(DrawObjFull *o) {
 extern u8 D_006DC128[];
 void create_actor_bound_callback_task(DrawObjFull *o, u8 a, s32 b);
 
-void play_descriptor2d6_with_bound_task3(DrawObjFull *o) {
+void play_descriptor_2d6_with_task(DrawObjFull *o) {
     o->unk54A |= 0x1F;
     o->unkBA4 |= 0x40;
     o->unk31[1] = 0xFF;

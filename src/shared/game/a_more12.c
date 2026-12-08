@@ -177,8 +177,8 @@ s32 advance_record_route_work_phase_and_select_next_segment_candidate(void *a, v
 extern u16 D_0048AFB8[][6];
 extern u16 D_003065AC[];
 extern u8 D_004747CB[];
-void choose_scene_program_1d_plus_descriptor_and_resource_mode_candidate(s32 a);
-void choose_scene_program_c_plus_descriptor_and_resource_mode_candidate(s32 a);
+void start_switch_anim_1d(s32 a);
+void start_switch_anim_c(s32 a);
 extern u8 *D_0023AAD0;
 void set_scenario_primary_and_clear_three_subphases_and_timer_candidate(s8 state);
 void func_1CFC50(void);
@@ -277,7 +277,7 @@ s32 actor_category_zero_transition_predicate_candidate_00555D50(DrawObjFull *o);
 s32 select_animation_window_followup_phase_before_narrow_control_interrupt(DrawObjFull *o);
 s32 allow_second_broad_action_interrupt_only_when_ce2_bit80_and_control_mask_b3f(DrawObjFull *o);
 s32 actor_category_zero_transition_predicate_candidate_005F7EC0(DrawObjFull *o);
-s32 steer_actor_yaw_in_phasesa_b_and_end_on_request_release_candidate(DrawObjFull *o);
+s32 steer_actor_yaw(DrawObjFull *o);
 /* match: the flag byte is first read through an integer address, so the store does not share an address register with it. */
 s32 gate_actor_phase4_5_exit_by_gauge_cap_and_ce2_pair_candidate(DrawObjFull *o);
 s32 route_actor_phase2_3_request_release_to_phase5_or_action2f_candidate_005F8110(DrawObjFull *o);
@@ -316,7 +316,7 @@ extern s32 D_0023AB5C[];
 extern QuadSource *D_006F4CA4[];
 void request_actor_5fa_motion_if_different_with_primary_dependent_blend_candidate(DrawObjFull *o, s32 motion);
 void save_actor_5fa_state_install_explicit_primary_secondary_and_reset_timing_candidate(DrawObjFull *o, s32 primary, s32 secondary);
-void choose_actor_5fa_side_step_motion_by_two_bounded_lateral_surface_probes_candidate(DrawObjFull *o, s32 a);
+void choose_side_step(DrawObjFull *o, s32 a);
 void request_actor_motion_without_blend_or_advance_when_already_current_candidate_005CC6A0(DrawObjFull *o, s32 motion);
 extern u8 D_003AEF55[];
 extern s16 D_003AEF56[];
@@ -1742,7 +1742,7 @@ s32 actor_action_two_primary_dispatch(DrawObjFull *o) {
     case 20:
         return actor_category_zero_transition_predicate_candidate_005F7EC0(o);
     case 21:
-        return steer_actor_yaw_in_phasesa_b_and_end_on_request_release_candidate(o);
+        return steer_actor_yaw(o);
     case 22:
         return gate_actor_phase4_5_exit_by_gauge_cap_and_ce2_pair_candidate(o);
     case 23:
@@ -2598,7 +2598,7 @@ void sequence_actor_5fa_primary_three_motion_a_c_vertical_recoil_and_recovery_ca
                 save_actor_5fa_state_install_explicit_primary_secondary_and_reset_timing_candidate(o, 3, 6);
             } else {
                 o->act[2]++;
-                choose_actor_5fa_side_step_motion_by_two_bounded_lateral_surface_probes_candidate(o, 1);
+                choose_side_step(o, 1);
             }
         }
         break;
@@ -2639,7 +2639,7 @@ void sequence_actor_5fa_primary_three_motion_b_c_faster_vertical_recoil_candidat
                 save_actor_5fa_state_install_explicit_primary_secondary_and_reset_timing_candidate(o, 3, 6);
             } else {
                 o->act[2]++;
-                choose_actor_5fa_side_step_motion_by_two_bounded_lateral_surface_probes_candidate(o, 1);
+                choose_side_step(o, 1);
             }
         }
         break;
@@ -2663,11 +2663,11 @@ void refresh_current_room_object_scene_program_from_flag_channel_four(u8 room, s
         if (w & (1 << (u8)chan)) {
             if (room == D_003065AC[0]) {
                 D_004747CB[(u8)chan * 0x60] = 0;
-                choose_scene_program_1d_plus_descriptor_and_resource_mode_candidate(chan);
+                start_switch_anim_1d(chan);
             }
         } else if (room == D_003065AC[0]) {
             D_004747CB[(u8)chan * 0x60] = 0;
-            choose_scene_program_c_plus_descriptor_and_resource_mode_candidate(chan);
+            start_switch_anim_c(chan);
         }
     }
 }

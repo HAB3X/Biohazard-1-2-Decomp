@@ -20,7 +20,7 @@ typedef struct {
     s32 v[7];
 } TextBankParams;
 
-void draw_resolved_text_bank_entries_with_per_entry_vertical_spacing_candidate(TextBankParams *p, s32 f);
+s32 *draw_text_bank_entries(TextBankParams *p, s32 f);
 void apply_eight_text_bank_auxiliary_bit_commands_except_selector_two_candidate(s32 mode, s32 n);
 
 extern u8 D_007131A0[];
@@ -53,7 +53,7 @@ void adapt_text_bank_layout_parameters_then_apply_auxiliary_flags_candidate(s32 
     p.v[6] = 0x16;
     p.v[0] = a;
     p.v[1] = b;
-    draw_resolved_text_bank_entries_with_per_entry_vertical_spacing_candidate(&p, f);
+    draw_text_bank_entries(&p, f);
     apply_eight_text_bank_auxiliary_bit_commands_except_selector_two_candidate(a, b);
 }
 

@@ -298,7 +298,7 @@ void teardown_scenario_services_and_choose_runtime_mode_specific_callback_instal
 void sequence_scenario_initial_primary_zero_mode_and_restore_admission_candidate(void);
 void load_scenario_stage_resources_then_enter_active_primary_two_candidate(void);
 void func_005CDA50(void);
-void sequence_eight_phase_scenario_room_destination_resource_transition_candidate_005CE080(void);
+void run_room_transition_step(void);
 void sequence_six_phase_scenario_shutdown_restore_and_actor_reload_candidate(void);
 void finish_scenario_primary_five_cleanup_and_request_primary_seven_candidate(void);
 void request_scenario_exit_primary_c_when_control_byte_f9_set_candidate(void);
@@ -603,7 +603,7 @@ void dispatch_scenario_phase(void) {
 #ifdef VERSION_F2
             sequence_eight_phase_scenario_room_destination_resource_transition_candidate_005CF3D0();
 #else
-        sequence_eight_phase_scenario_room_destination_resource_transition_candidate_005CE080();
+        run_room_transition_step();
 #endif
         break;
     case 4:

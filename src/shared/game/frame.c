@@ -254,7 +254,7 @@ void tick_owned_weapon_instance_six_parts_six_wmd_channels_and_matrices_candidat
 
 Obj250L *create_child_render_work_and_optional_parent_matrix_candidate(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update);
 
-void delay_effect_visibility_then_sample_and_apply_work_f0_child_rotation(Obj250L *e);
+void tick_child_rotation_effect(Obj250L *e);
 void update_effect_with_random_yaw(Obj250L *e);
 void unbind_model_slot_and_clear_external_pose_pointer(u8 k);
 void animate_z_rotation_child_using_split_curve_and_time_tables_candidate(TurnTask *t);
@@ -1039,7 +1039,7 @@ void spawn_random_resource_periodic_effect_and_update_packed_cycle_candidate(f32
     s16 n;
     s16 t;
 
-    e = create_child_render_work_and_optional_parent_matrix_candidate(NULL, pos, 0, (func_001ADEF0(1) & 0xFFFF) % 3 + 0x24, 0, 0x1A193, delay_effect_visibility_then_sample_and_apply_work_f0_child_rotation);
+    e = create_child_render_work_and_optional_parent_matrix_candidate(NULL, pos, 0, (func_001ADEF0(1) & 0xFFFF) % 3 + 0x24, 0, 0x1A193, tick_child_rotation_effect);
     if (e == NULL) {
         return;
     }

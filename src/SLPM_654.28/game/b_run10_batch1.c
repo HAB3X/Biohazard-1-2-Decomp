@@ -97,7 +97,7 @@ void advance_room_route_script_phase_and_clear_local_subphase_state_candidate(Th
 s32 is_session_submode_1_or_2(void);
 s32 test_local_scene_acknowledgement_bit(u8 slot);
 void func_001AF000(s32 kind, u8 *buf, s32 a, s32 size);
-void func_005C0CF0(u8 slot, u16 *ack);
+void mark_player_has_item(u8 slot, u16 *ack);
 extern Options D_00306590;
 void *create_callback_task(void *owner, void *fn);
 void bind_model_slot_to_external_pose_and_copy_current_pose(s32 slot, void *pose);
@@ -420,7 +420,7 @@ void optionally_send_scene_ack_tuple_then_apply_local_ack_candidate(u16 *ack) {
         *(u16 *)(m + 12) = ack[4];
         func_001AF000(6, m, 0, 4);
     }
-    func_005C0CF0(D_0048BF7D[0], ack);
+    mark_player_has_item(D_0048BF7D[0], ack);
 }
 
 /* Creates a callback task bound to the room script model named by args[0] (through the script's byte table at

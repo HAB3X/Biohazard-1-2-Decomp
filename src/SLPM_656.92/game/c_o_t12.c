@@ -10,7 +10,7 @@ void func_005D9860(Thing *t, s32 a, s32 b);
 void choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(Thing *t);
 void clear_and_seed_actor_state_countdowns_then_choose_action_variant_candidate(Thing *t);
 void func_005E94F0(Thing *t, s32 a, s32 b);
-void func_00615DB0(f32 s, Thing *t, void *p, void *q);
+void move_actor_by_rotated_offset(f32 s, Thing *t, void *p, void *q);
 extern u8 D_0071CD50[];
 void Char_SaveStart(Thing *t);
 void Char_StartMotion(Thing *t, s32 id, f32 start, f32 blend);
@@ -52,7 +52,7 @@ void func_005E7F20(Thing *t) {
     t->act[2]++;
     t->parts[33] &= 0xFE;
     func_005E94F0(t, 5, 0);
-    func_00615DB0(5.0f, t, (u8 *)t + 0xABC, D_0071CD50);
+    move_actor_by_rotated_offset(5.0f, t, (u8 *)t + 0xABC, D_0071CD50);
 }
 
 void func_006174B0(Thing *t) {

@@ -8,7 +8,7 @@
 
 extern f32 D_00726F9C[];
 s32 get_session_mode_byte(void);
-u8 func_0063C250(DrawObjFull *o, f32 v);
+u8 roll_eight_chances(DrawObjFull *o, f32 v);
 s32 is_locally_controlled_actor(DrawObjFull *o);
 
 f32 func_0063C390(DrawObjFull *o, u8 *item) {
@@ -37,7 +37,7 @@ f32 func_0063C390(DrawObjFull *o, u8 *item) {
         } else {
             v = *(f32 *)((u8 *)D_00726F9C + item[0xD] * 0x44);
         }
-        f = (func_0063C250(o, v) & 1) ? 2.0f : 1.0f;
+        f = (roll_eight_chances(o, v) & 1) ? 2.0f : 1.0f;
     }
     if (is_locally_controlled_actor(o) == 1) {
         if (!(f <= 1.0f)) {

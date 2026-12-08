@@ -17,7 +17,7 @@ void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
 s32 Char_CheckZonesAndIdle(DrawObjFull *o);
 void func_005489B0(DrawObjFull *o);
 void mark_joint_effect_for_thirty_count_fade_when_owner_status_or_identity_is_invalid(DrawObjFull *o);
-void follow_linked_actor_d7_d8_d9_sequence_and_publish_completion(DrawObjFull *o);
+void follow_linked_sequence_actor(DrawObjFull *o);
 void advance_fallback_sequence_and_enable_selected_parts_after_signed_timer(DrawObjFull *o);
 extern DrawObjFull *D_0023BE58;
 extern void (*D_0023A808[1])(DrawObjFull *o);
@@ -51,7 +51,7 @@ extern s8 D_00729030[];
 extern s8 D_00729058[];
 s32 Char_TakeMotionChange(DrawObjFull *o);
 s32 is_locally_controlled_actor(DrawObjFull *o);
-s32 choose_actor_5fa_directional_reaction_motion_from_attacker_yaw_and_height_candidate(DrawObjFull *o);
+s32 choose_reaction_motion(DrawObjFull *o);
 void activate_actor_animation_track_banks(DrawObjFull *o);
 #define ENTER_ACTION_ONE(o, kind) \
     (o)->act[0] = 1; \

@@ -317,7 +317,7 @@ void Players_RoomStart(void) {
 /* Once a frame: each active player's control step, movement, area checks and flags (offline, each one is "us"
    in turn while it runs). */
 #ifdef VERSION_F2
-#ifdef NON_MATCHING /* File 2: 21 instructions differ */
+#ifdef NON_MATCHING /* File 2: 20 instructions differ (the two area tests keep the table base in other registers) */
 /* File 2's own: the area's table (0x40 bytes each; 0x19: which players (1 << kind) its entering touches), and the
    area functions and others it calls instead. */
 typedef struct {
@@ -329,7 +329,7 @@ typedef struct {
 extern AreaDef D_00395720[];
 void func_00640410(DrawObjFull *p);
 s32 func_00638990(DrawObjFull *p);
-void func_0063E970(DrawObjFull *p);
+void nudge_actor_by_surface_offset(DrawObjFull *p);
 s32 f2_func_0068B150(s8 *area, f32 *pos);
 f32 func_0068B270(u8 area);
 void func_0068AA90(u8 area);
@@ -376,7 +376,7 @@ void Players_Update(void) {
         }
         if (is_idle() == 1) {
             D_0048BF60.unk1D = p->kind;
-            if (p->unkB9C != 0) {
+            if (p->isNpc != 0) {
                 update_single_actor_observations_goal_and_action_candidate(p);
             }
         }
@@ -417,7 +417,7 @@ void Players_Update(void) {
             p->unkBA4 &= ~0x08000000;
             func_00346B90(p);
         }
-        func_0063E970(p);
+        nudge_actor_by_surface_offset(p);
         if (f2_func_0068B150(&area, p->unk38) != 0) {
             p->unk170 += func_0068B270(p->unkCB0);
             p->unk54A |= 1;

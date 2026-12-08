@@ -44,7 +44,7 @@ s32 func_00634500(DrawObjFull *o);
 void func_005A3A60(DrawObjFull *o);
 s32 gate_actor_health_adjustment_and_refresh_remote_class_candidate(DrawObjFull *o, s32 amount, s32 b);
 void request_authority_actor_controller_vibration_pattern_from_selector_or_resource_candidate(DrawObjFull *o, s32 a);
-void func_006340E0(DrawObjFull *o, s32 a);
+void restore_actor_by_mode(DrawObjFull *o, s32 a);
 void func_0068FCB0(DrawObjFull *o, s32 a);
 
 /* match: a view of the character with a named member per byte this function reads (one address register per FIELD otherwise). */
@@ -155,11 +155,11 @@ void Char_TakePendingHit(DrawObjFull *o) {
         set_actor_ba0_state_bit_and_initialize_mode_two_random_counters_candidate(o, 2);
     }
     if (hit->effectBits & 1) {
-        func_006340E0(o, 3);
+        restore_actor_by_mode(o, 3);
         func_0068FCB0(o, 1);
     }
     if (hit->effectBits & 2) {
-        func_006340E0(o, 2);
+        restore_actor_by_mode(o, 2);
         func_0068FCB0(o, 2);
     }
     if (hit->effectBits & 4) {

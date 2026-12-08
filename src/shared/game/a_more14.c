@@ -321,7 +321,7 @@ s32 condition_compare_enabled_other_actor_count_in_local_actor_room_candidate(Ta
     }
 }
 
-void seed_actor_60bd20_motion_variant_from_rng_range_or_nibbles_candidate(Thing *t);
+void seed_actor_variant(Thing *t);
 
 void func_005DD730(Thing *t) {
     t->unkE = 0;
@@ -352,7 +352,7 @@ void func_005DD730(Thing *t) {
         }
         break;
     }
-    seed_actor_60bd20_motion_variant_from_rng_range_or_nibbles_candidate(t);
+    seed_actor_variant(t);
 }
 
 s16 sample_difficulty_selector_timer_scale_by_actor_parameter_and_global_factor_candidate(Thing *t, u8 p);
@@ -608,7 +608,7 @@ void func_005F0900(Thing *t) {
     seed_actor_61c3e0_phase_variant_by_action_and_bearing_candidate(t);
 }
 
-void func_00629130(Thing *t);
+void select_variant_for_step(Thing *t);
 
 void func_00629340(Thing *t) {
     t->unkE = 0;
@@ -662,7 +662,7 @@ void func_00629340(Thing *t) {
         }
         break;
     }
-    func_00629130(t);
+    select_variant_for_step(t);
 }
 
 typedef struct {
@@ -686,8 +686,8 @@ extern u8 D_0048BF9A[];
 extern u8 D_00476DC4[];
 extern SpkTextTask *D_00476DC0[];
 void *create_callback_task(void *owner, void *fn);
-void tick_delayed_spk_text_display_then_cancel_or_delete_task_candidate(void);
-void clean_text_bank_entries_or_single_resolved_text_key_candidate(s32 a, s32 b);
+void tick_spk_text_task(void);
+void remove_text_bank_messages(s32 a, s32 b);
 
 void request_priority_spk_text_task_with_delay_lifetime_and_previous_text_cleanup(s16 a, u8 b, s16 c, s16 d, u8 prio) {
     SpkTextTask *t;
@@ -697,13 +697,13 @@ void request_priority_spk_text_task_with_delay_lifetime_and_previous_text_cleanu
             return;
         }
         t = D_00476DC0[0];
-        if (t->active != 0 && t->onKill == tick_delayed_spk_text_display_then_cancel_or_delete_task_candidate) {
-            clean_text_bank_entries_or_single_resolved_text_key_candidate(t->unkE, t->unk12);
+        if (t->active != 0 && t->onKill == tick_spk_text_task) {
+            remove_text_bank_messages(t->unkE, t->unk12);
             t->step = 2;
             D_0048BF9A[0] = 0;
         }
     }
-    t = create_callback_task(NULL, tick_delayed_spk_text_display_then_cancel_or_delete_task_candidate);
+    t = create_callback_task(NULL, tick_spk_text_task);
     if (t == NULL) {
         return;
     }

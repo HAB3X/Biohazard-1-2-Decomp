@@ -55,14 +55,14 @@ void allocate_eight_moving_work_variants_only_in_scenario1_room17(void);
 void spawn_seven_parentless_follow_work_variants_in_scenario1_room14(void);
 void func_005489B0(DrawObjFull *o);
 void mark_joint_effect_for_thirty_count_fade_when_owner_status_or_identity_is_invalid(DrawObjFull *o);
-void follow_linked_actor_d7_d8_d9_sequence_and_publish_completion(DrawObjFull *o);
+void follow_linked_sequence_actor(DrawObjFull *o);
 void advance_fallback_sequence_and_enable_selected_parts_after_signed_timer(DrawObjFull *o);
 
 extern DrawObjFull *D_0023BE58;
 extern void (*D_0023A808[1])(DrawObjFull *o);
 extern void (*D_0023A80C[1])(DrawObjFull *o);
 extern u32 D_0048AD90[];
-void remap_special_resource_content_and_detach_matching_current_item_candidate(DrawObjFull *o, s32 a, s32 b);
+void remap_item_content(DrawObjFull *o, s32 a, s32 b);
 s32 animation_event_crosses_frame_candidate_00543460(DrawObjFull *o, s32 layer, f32 frame, f32 speed);
 void spawn_effect41_at_actor_node_xz_and_actor_height_candidate(DrawObjFull *o);
 void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c);
@@ -129,7 +129,7 @@ void request_room_owner_by_session_mode(s32 id);
 s32 is_locally_controlled_actor(DrawObjFull *o);
 void request_class0_actor_sound(DrawObjFull *o, s32 a);
 
-s32 choose_actor_5fa_directional_reaction_motion_from_attacker_yaw_and_height_candidate(DrawObjFull *o);
+s32 choose_reaction_motion(DrawObjFull *o);
 void request_actor_5fa_motion_if_different_with_primary_dependent_blend_candidate(DrawObjFull *o, s32 motion);
 void activate_actor_animation_track_banks(DrawObjFull *o);
 void save_actor_5fa_state_install_explicit_primary_secondary_and_reset_timing_candidate(DrawObjFull *o, s32 primary, s32 secondary);
@@ -402,7 +402,7 @@ void deactivate_linked_collision_proxy_return_adapter(void *o) {
     FIELD(o, u8, 0x3C) = 0;
 }
 
-void retain_actor_61c3e0_primary_five_hidden_disabled_motion_state_candidate(DrawObjFull *o) {
+void hide_actor_with_flags(DrawObjFull *o) {
     o->unk54A |= 0x1F;
 #ifdef VERSION_F2
     FIELD(o, u8, 0xBBD) = 1;
@@ -582,7 +582,7 @@ void dispatch_five_linked_actor_visibility_sequence_states(DrawObjFull *o) {
 
 void dispatch_linked_sequence_or_timed_fallback_by_secondary_byte(DrawObjFull *o) {
     if (o->act[1] == 0) {
-        follow_linked_actor_d7_d8_d9_sequence_and_publish_completion(o);
+        follow_linked_sequence_actor(o);
     } else {
         advance_fallback_sequence_and_enable_selected_parts_after_signed_timer(o);
     }
@@ -658,7 +658,7 @@ s32 actor_action_three_state64_resource_adapter(DrawObjFull *o) {
     /* match: a one-case switch gives the original's beq-over-jump layout; an if gives a short branch. */
     switch (o->act[2]) {
     case 0:
-        remap_special_resource_content_and_detach_matching_current_item_candidate(o, 0, FIELD(o, u8, VER(0xC7C, 0xC8C)));
+        remap_item_content(o, 0, FIELD(o, u8, VER(0xC7C, 0xC8C)));
         break;
     }
     return 0;
@@ -1599,7 +1599,7 @@ void sequence_actor_5fa_directional_reaction_motion_then_terminal_or_primary_one
     case 0:
         o->act[2]++;
         request_actor_5fa_motion_if_different_with_primary_dependent_blend_candidate(
-            o, choose_actor_5fa_directional_reaction_motion_from_attacker_yaw_and_height_candidate(o));
+            o, choose_reaction_motion(o));
         activate_actor_animation_track_banks(o);
         break;
     case 1:
@@ -1620,7 +1620,7 @@ void sequence_actor_5fa_directional_reaction_motion_then_terminal_or_primary_one
     case 0:
         o->act[2]++;
         request_actor_5fa_motion_if_different_with_primary_dependent_blend_candidate(
-            o, choose_actor_5fa_directional_reaction_motion_from_attacker_yaw_and_height_candidate(o));
+            o, choose_reaction_motion(o));
         activate_actor_animation_track_banks(o);
         break;
     case 1:
@@ -1642,7 +1642,7 @@ void sequence_actor_5fa_directional_reaction_motion_then_terminal_or_primary_one
     case 0:
         o->act[2]++;
         request_actor_5fa_motion_if_different_with_primary_dependent_blend_candidate(
-            o, choose_actor_5fa_directional_reaction_motion_from_attacker_yaw_and_height_candidate(o));
+            o, choose_reaction_motion(o));
         activate_actor_animation_track_banks(o);
         break;
     case 1:

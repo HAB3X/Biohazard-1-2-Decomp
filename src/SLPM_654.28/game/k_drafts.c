@@ -777,7 +777,7 @@ extern CastEntry *D_00360E80[16][8];
 DrawObjFull *find_inactive_temporary_scene_actor(void);
 void append_scene_character_reservation_unchecked(u8 v);
 s32 func_005C0020(s32 v);
-void configure_scene_actor_from_matching_primary_or_default_candidate(DrawObjFull *actor, MsgSet *set, s32 flag);
+void configure_scene_actor(DrawObjFull *actor, MsgSet *set, s32 flag);
 void func_005BFFA0(void *src, s8 n);
 
 #ifdef NON_MATCHING /* draft, same behaviour: the original writes the free-character search out four times (188 against 308 instructions) */
@@ -787,7 +787,7 @@ static void ReserveListedCharacter(CastEntry *e, s32 i, u8 chr) {
 
     actor->unkB98 = chr;
     append_scene_character_reservation_unchecked(actor->unkB98);
-    configure_scene_actor_from_matching_primary_or_default_candidate(actor, &D_0035FFD0.sets[i], e->flag ^ 1);
+    configure_scene_actor(actor, &D_0035FFD0.sets[i], e->flag ^ 1);
 }
 
 /* Searches the message's listed characters for one nobody has reserved and gives it to entry e. */
@@ -856,7 +856,7 @@ void reserve_and_allocate_scene_character_instances_candidate(void) {
         case 0:
             actor = find_inactive_temporary_scene_actor();
             actor->unkB98 = e->param;
-            configure_scene_actor_from_matching_primary_or_default_candidate(actor, &D_0035FFD0.sets[i], e->flag ^ 1);
+            configure_scene_actor(actor, &D_0035FFD0.sets[i], e->flag ^ 1);
             append_scene_character_reservation_unchecked(actor->unkB98);
             used++;
             break;
@@ -1410,7 +1410,7 @@ typedef struct {
     u8 pad520[0x524 - 0x520];
     s8 unk524;              /* 0x524 */
     u8 pad525[0x544 - 0x525];
-    u16 health;             /* 0x544 */
+    s16 health;             /* 0x544 */
     s16 healthMax;          /* 0x546 */
     u8 pad548[0x54D - 0x548];
     u8 mode;                /* 0x54D */
@@ -1469,29 +1469,25 @@ void compact_resource_heap_around_two_parameterized_load_calls_candidate(u8 slot
    four attachment slots. Returns NULL when no actor is free. */
 #ifdef NON_MATCHING /* draft, same behaviour: register choice differs (179 against 178 instructions) */
 AuxActor *construct_auxiliary_actor_with_alternate_behavior_and_optional_child_slot(s16 kind, u8 mode) {
-    AuxActor *o = Npc_Alloc(1);
+    AuxActor *o;
     AuxKind *k;
     Vec4 **look;
     u8 i;
 
-    if (o == NULL) {
+    if ((o = Npc_Alloc(1)) == NULL) {
         return NULL;
     }
     k = &D_006E2490[(u16)kind];
     o->active = 1;
-    o->character = k->unk2 != 0 ? 5 : 3;
+    o->character = k->unk2 == 0 ? 3 : 5;
     o->variant = kind;
-    o->type = k->unk2 != 0 ? 5 : 3;
+    o->type = k->unk2 == 0 ? 3 : 5;
     o->unk2 = 1;
     o->update = reset_player_frame_and_step;
     o->draw = D_00341EB0;
     o->model = D_003F3090[o->slot];
     o->mode = mode;
-    if (mode == 1) {
-        o->child = claim_first_of_four_auxiliary_actor_attachment_slots();
-    } else {
-        o->child = 0xFF;
-    }
+    o->child = mode == 1 ? claim_first_of_four_auxiliary_actor_attachment_slots() : 0xFF;
     compact_resource_heap_around_two_parameterized_load_calls_candidate(o->slot, (u8)o->variant, o->mode, o->child);
     o->unkB99 = k->unk2;
     o->unkB9A = k->unk3;
@@ -1510,9 +1506,7 @@ AuxActor *construct_auxiliary_actor_with_alternate_behavior_and_optional_child_s
     o->angle[2] = 0;
     o->angle[1] = 0;
     o->angle[0] = 0;
-    o->scale[2] = k->scale;
-    o->scale[1] = k->scale;
-    o->scale[0] = k->scale;
+    o->scale[2] = o->scale[1] = o->scale[0] = k->scale;
     o->unkD8[2] = 0;
     o->unkD8[1] = 0;
     o->unkD8[0] = 0;

@@ -24,7 +24,7 @@ void maintain_target_chase_goal_with_periodic_proxy_and_ray_admission_candidate(
 void turn_actor_toward_world_position_with_bounded_step_candidate(ActorD *a, f32 *pos, s16 step);
 void func_005E9C10(ActorD *a);
 void func_005E90D0(ActorD *a, s32 act, s32 step);
-s32 func_005E9FC0(ActorD *a);
+s32 try_probe_turn_to_target(ActorD *a);
 void func_005E8D90(ActorD *a);
 s32 Thing_PickTarget(ActorD *a, s32 range);
 void func_005D8C20(ActorD *a);
@@ -32,7 +32,7 @@ void refresh_heading_selected_route_goal_on_initialize_or_arrival_candidate(Acto
 void func_003404F0(f32 *out, const f32 *a, const f32 *b);
 void func_006290E0(ActorD *a, s32 act, s32 step);
 void select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(ActorD *a, s32 motion);
-void f2_func_0062DAE0(ActorD *a);
+void reroll_actor_step(ActorD *a);
 s32 func_00630940(ActorD *a);
 void run_phase_a_motion6_then_clear_phase_after_positive_completion(ActorD *a);
 void select_actor_target_response_then_adjust_approach_turn_and_restore_phase(ActorD *a);
@@ -441,7 +441,7 @@ void func_0062A6D0(ActorD *a) {
         left = a->unkE - 1;
         a->unkE = left;
         if (left < 0) {
-            f2_func_0062DAE0(a);
+            reroll_actor_step(a);
         } else if (func_00630940(a) != 0) {
             select_actor_target_response_then_adjust_approach_turn_and_restore_phase(a);
         }
@@ -612,7 +612,7 @@ void func_005D50A0(ActorD *a) {
 }
 
 /* Chase step handler: like f2_func_005E5BC0 but it also counts a second timer at 0xE down, and at the end hands over
-   to action 1, step 3 once func_005E9FC0 is false and the value at 0xBEC is 100 or less. */
+   to action 1, step 3 once try_probe_turn_to_target is false and the value at 0xBEC is 100 or less. */
 void func_005E5620(ActorD *a) {
     s16 wait;
     s16 left;
@@ -652,7 +652,7 @@ void func_005E5620(ActorD *a) {
             func_005E8D90(a);
             return;
         }
-        if (func_005E9FC0(a) == 0 && a->unkBEC <= 100.0f) {
+        if (try_probe_turn_to_target(a) == 0 && a->unkBEC <= 100.0f) {
             func_005E90D0(a, 1, 3);
         }
         break;

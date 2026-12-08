@@ -1150,8 +1150,7 @@ void enqueue_render_work_bank_zero(void) {
 
 #pragma optimize_for_size off
 
-/* Queues each active item of the second render bank for drawing, by explicit order or by camera distance. */
-void enqueue_render_work_bank_one_candidate(void) {
+void queue_render_works_bank_one(void) {
     Obj250L *o;
     f32 v[4];
     Mat44 m;
@@ -1182,10 +1181,9 @@ void enqueue_render_work_bank_one_candidate(void) {
 
 #pragma pop
 
-/* Queues both banks of render work. */
 void enqueue_both_render_work_banks(void) {
     enqueue_render_work_bank_zero();
-    enqueue_render_work_bank_one_candidate();
+    queue_render_works_bank_one();
 }
 
 /* Clears the scene text counter and its first byte. */

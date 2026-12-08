@@ -59,7 +59,7 @@ extern AtlasEntry D_006FE570[];
 extern u8 D_00720B80[];
 extern u8 D_00723F94[];
 extern s16 D_0023B208;
-s32 classify_inventory_detail_admission_from_flags_and_content_id_candidate(s32 flags, u16 content);
+s32 test_item_detail_shown(s32 flags, u16 content);
 void func_006B5440(s32 n);
 s32 count_cbyte_ui_descriptors(UiSprite *s);
 void func_006B5B60(s32 player, s32 slot);
@@ -261,7 +261,7 @@ void func_006B54B0(s32 player) {
             c = (InvCell *)((u8 *)D_0023BFBC + player * 0x720 + 0x20);
             for (i = 0; i < D_0023BFBC->unk3109[player]; i++, c++) {
                 if (c->present != 0) {
-                    if (classify_inventory_detail_admission_from_flags_and_content_id_candidate(c->flags, c->content) == 1) {
+                    if (test_item_detail_shown(c->flags, c->content) == 1) {
                         sprintf(buf, D_00755218, c->count);
                         func_006B5330(i, (s8 *)buf);
                     }
@@ -273,7 +273,7 @@ void func_006B54B0(s32 player) {
             }
             c = (InvCell *)((u8 *)D_0023BFBC + 0x1D38);
             if (c->present != 0) {
-                if (classify_inventory_detail_admission_from_flags_and_content_id_candidate(c->flags, c->content) == 1) {
+                if (test_item_detail_shown(c->flags, c->content) == 1) {
                     sprintf(buf, D_00755218, c->count);
                     func_006B5330(i, (s8 *)buf);
                 }
@@ -304,7 +304,7 @@ void func_006B54B0(s32 player) {
                 return;
             }
             for (i = 0; i < D_0023BFBC->unk3109[player]; i++, c++) {
-                if (classify_inventory_detail_admission_from_flags_and_content_id_candidate(c->flags, c->content) == 1) {
+                if (test_item_detail_shown(c->flags, c->content) == 1) {
                     sprintf(buf, D_00755218, c->count);
                     func_006B5330(i, (s8 *)buf);
                 }

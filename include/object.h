@@ -136,7 +136,7 @@ typedef struct {
     s32 unkB0; \
     f32 unkB4[3];       /* 0x0B4 */ \
     f32 unkC0[3];       /* 0x0C0: (a speed) */ \
-    u8 unkCC[0xD8 - 0xCC]; \
+    f32 unkCC[3];       /* 0x0CC */ \
     f32 unkD8[3];       /* 0x0D8 */ \
     f32 unkE4[3];       /* 0x0E4 */ \
     f32 unkF0;          /* 0x0F0 */ \

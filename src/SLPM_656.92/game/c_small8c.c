@@ -391,7 +391,7 @@ void func_0056A380(Thing *t) {
 
 Obj250L *create_child_render_work_with_default_callback_tail_adapter_candidate(Mat44 *m, f32 *ofs, s32 mask, s32 id, s32 variant, s32 flags);
 Obj250L *create_render_work_for_resolved_resource_candidate(s32 id);
-void update_delayed_sampled_effect_with_restart_release_or_hold_completion_modes(Obj250L *e);
+void update_sampled_effect(Obj250L *e);
 void func_00563A60(Obj250L *e);
 void func_00341EB0(void *e);
 u16 func_001ADEF0(s32 a);
@@ -404,7 +404,7 @@ void f2_func_005B3980(f32 *pos) {
     Obj250L *fx;
 
     create_child_render_work_and_optional_parent_matrix_candidate(NULL, pos, D_0071F5AD[0], 0x6D, 0, 0x1A193,
-        update_delayed_sampled_effect_with_restart_release_or_hold_completion_modes);
+        update_sampled_effect);
     if ((fx = create_render_work_for_resolved_resource_candidate(0x75)) != NULL) {
         fx->unk0 = 1;
         fx->unk1 = 0;

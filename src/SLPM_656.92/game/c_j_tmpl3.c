@@ -20,7 +20,7 @@ void select_actor_target_response_then_adjust_approach_turn_and_restore_phase(Th
 void select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(Thing *t, s32 motion);
 void select_related_actor_motion_or_tick_when_already_selected_candidate(Thing *o, s32 motion, f32 start);
 s8 tick_actor_animation_tracks_candidate(Thing *o, f32 speed);
-void f2_func_0062DAE0(Thing *t);
+void reroll_actor_step(Thing *t);
 s32 func_00630940(Thing *t);
 void func_006C4410(Thing *t);
 void func_006050D0(Thing *t);
@@ -38,7 +38,7 @@ void func_0062A430(Thing *t) {
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
-            f2_func_0062DAE0(t);
+            reroll_actor_step(t);
         } else if (func_00630940(t)) {
             select_actor_target_response_then_adjust_approach_turn_and_restore_phase(t);
         }

@@ -125,7 +125,7 @@ void flvecNormalize(Vec3 *v);
 void func_00347830(DrawObjFull *o);
 s32 func_00346C50(const f32 *a, const f32 *b);
 void func_003404F0(Vec3 *out, Vec3 *a, Vec3 *b);
-u8 resolve_two_sphere_centers_into_penetration_vector_candidate(f32 ra, f32 rb, f32 *ca, f32 *cb, f32 *push);
+u8 resolve_sphere_overlap(f32 ra, f32 rb, f32 *ca, f32 *cb, f32 *push);
 u8 resolve_capsule_against_sphere_center_using_segment_projection_candidate(f32 r, HitShape *w, f32 *c, f32 *push);
 u8 func_006BD1F0(HitShape *a, HitShape *b, f32 *push);
 s32 is_session_submode_1_or_2(void);
@@ -896,7 +896,7 @@ u8 select_deepest_admitted_actor_overlap_resolve_shape_pair_and_apply_candidate(
     memset(push, 0, sizeof(push));
     switch (bestHow) {
     case 0:
-        r = resolve_two_sphere_centers_into_penetration_vector_candidate(w->r, w2.r, w->c, w2.c, push);
+        r = resolve_sphere_overlap(w->r, w2.r, w->c, w2.c, push);
         break;
     case 1:
         r = resolve_capsule_against_sphere_center_using_segment_projection_candidate(w2.r, w, w2.c, push);

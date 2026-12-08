@@ -9,7 +9,7 @@
 #include "gamedecl.h"
 
 void func_00341EB0(DrawObjFull *obj);
-void periodically_emit_effect7_at_owner_floor_when_status_and_room_admit(Obj250L *p);
+void tick_owner_floor_effect(Obj250L *p);
 
 Obj250L *create_render_work_for_resolved_resource_candidate(s16 id);
 void select_render_work_resource_variant_candidate(Obj250L *p, u16 id, s16 variant);
@@ -22,7 +22,7 @@ void construct_context_attached_type15_effect_with_random_counter_candidate(Draw
         select_render_work_resource_variant_candidate(p, 7, -1);
         p->unk0 = 1;
         p->unk1 = 0;
-        p->update = periodically_emit_effect7_at_owner_floor_when_status_and_room_admit;
+        p->update = tick_owner_floor_effect;
         p->draw = func_00341EB0;
         p->kind = 0x15;
         p->unk4 = 0;

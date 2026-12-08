@@ -662,15 +662,22 @@ void func_0054BFE0(void);
 
 /* The options screen's work (D_0023BE40, at the task's 0x224). */
 typedef struct {
-    u8 unk0[0x18];
+    u8 unk0;
+    u8 step;            /* 0x01 */
+    s8 unk2;
+    u8 unk3;
+    u16 cursor;         /* 0x04: the picked line */
+    u8 unk6[0x18 - 6];
     s32 unk18;          /* 0x18: the textures */
     s32 unk1C;
     s32 unk20;
-    u8 unk24[0x15C - 0x24];
+    u8 unk24[0x154 - 0x24];
+    s32 timer;          /* 0x154: frames left in the step */
+    u8 unk158[4];
     s32 unk15C;
     u8 unk160[0x168 - 0x160];
-    s32 unk168;
-    s32 unk16C;
+    s32 itemCount;      /* 0x168: lines to pick from */
+    s32 extended;       /* 0x16C: set when the longer list is shown */
     u8 unk170[0x17C - 0x170];
     s32 unk17C;         /* 0x17C: frames counted while unk15C is set (and flag 0x52 clear) */
     s32 unk180;
@@ -687,10 +694,10 @@ s32 func_001C0C20(void);
 void func_00349E20(void);
 void func_0034AB10(void);
 void func_005498E0(void);
-void func_00549B00(DemoTask *w, u16 pressed, u16 held);
+void step_options_menu(DemoTask *w, u16 pressed, u16 held);
 
-/* The options screen: sets its work up from the task (picking unk168 and unk16C by flag 0x52 and D_003065A1),
-   runs it (func_00549B00); while unk15C is set it counts frames, calling func_00349E20 after 108000 and
+/* The options screen: sets its work up from the task (picking itemCount and extended by flag 0x52 and D_003065A1),
+   runs it (step_options_menu); while unk15C is set it counts frames, calling func_00349E20 after 108000 and
    func_0034AB10 ten later, over again. It leaves through func_001C0940 when D_0030665C is set. */
 void func_00549690(DemoTask *w) {
     u16 pressed = w->pressed;
@@ -708,18 +715,18 @@ void func_00549690(DemoTask *w) {
         OPT->unk1C = w->tex[1];
         OPT->unk20 = w->tex[3];
         if (disabled_feature_query_zero(0x52) != 0) {
-            OPT->unk168 = 6;
+            OPT->itemCount = 6;
         } else if (D_003065A1[0] >= 2) {
-            OPT->unk168 = 7;
-            OPT->unk16C = 1;
+            OPT->itemCount = 7;
+            OPT->extended = 1;
         } else {
-            OPT->unk168 = 6;
-            OPT->unk16C = 0;
+            OPT->itemCount = 6;
+            OPT->extended = 0;
         }
         w->sub++;
         break;
     case 1:
-        func_00549B00(w, pressed, held);
+        step_options_menu(w, pressed, held);
         if (disabled_feature_query_zero(0x52) == 0) {
             if (OPT->unk15C != 0) {
                 OPT->unk17C++;
@@ -761,6 +768,202 @@ void func_00549690(DemoTask *w) {
         break;
     }
 }
+extern MenuText D_00559950[];
+extern MenuText D_00559998[];
+extern s16 D_005599B0[][4];
+extern s16 D_00559A00[][4];
+extern s16 D_005599E0[][2];
+extern s16 D_00559A40[][2];
+extern char *D_0055B050[];
+extern char *D_0055B070[];
+void func_001B9140(s32 n);
+void func_0034ABE0(void);
+void func_0054A770(DemoTask *w, u16 pressed, u16 held);
+void func_0054ADF0(DemoTask *w, u16 pressed, u16 held);
+void func_0054A100(DemoTask *w, u16 pressed, u16 held);
+void func_0054B3A0(DemoTask *w, u16 pressed, u16 held);
+void func_0054B7E0(DemoTask *w, u16 pressed, u16 held);
+
+extern MenuText D_00559950[];
+extern s16 D_005599B0[][4];
+extern s16 D_00559A00[][4];
+extern s16 D_005599E0[][2];
+extern s16 D_00559A40[][2];
+extern char *D_0055B050[];
+extern char *D_0055B070[];
+void func_001B9140(s32 n);
+void func_0034ABE0(void);
+void func_0054A770(DemoTask *w, u16 pressed, u16 held);
+void func_0054ADF0(DemoTask *w, u16 pressed, u16 held);
+void func_0054A100(DemoTask *w, u16 pressed, u16 held);
+void func_0054B3A0(DemoTask *w, u16 pressed, u16 held);
+void func_0054B7E0(DemoTask *w, u16 pressed, u16 held);
+
+/* The options screen's step: fades in, lets the player pick a line (0x10 jumps to the last line or takes it, 0x20 backs
+   out, up and down move), fades out, then runs the picked line's own screen. Steps 2 to 4 draw the lines and their
+   texts. */
+/* match: level 4 for the delay slots; goto draw shares the one copy of the drawing between steps 2 to 4; the empty
+   last cases make the jump tables one entry longer; the cast copies the template a halfword pair at a time. */
+#pragma push
+#pragma optimization_level 4
+void step_options_menu(DemoTask *w, u16 pressed, u16 held) {
+    MenuText label;
+    s32 i;
+    s16 *box;
+
+    switch (OPT->step) {
+    case 0:
+        if (OPT->unk15C == 0) {
+            func_0034AB10();
+            OPT->unk15C = 1;
+            func_001BA7A0(8);
+            OPT->timer = 16;
+            OPT->step++;
+            return;
+        } else {
+            func_001BA7A0(10);
+            OPT->timer = 10;
+            OPT->step += 2;
+            return;
+        }
+    case 1:
+        if (--OPT->timer == 0) {
+            OPT->timer = 20;
+            OPT->step++;
+        }
+        func_001BA7A0(8);
+        return;
+    case 2:
+        if (--OPT->timer == 0) {
+            OPT->step++;
+        }
+        goto draw;
+    case 3:
+        if (pressed & 0x10) {
+            request_bank_twelve_sound_by_event(1);
+            if (OPT->cursor != OPT->itemCount - 1) {
+                OPT->cursor = OPT->itemCount - 1;
+            } else {
+                OPT->timer = 20;
+                func_001BA7A0(7);
+                OPT->step++;
+                OPT->unk2 = 0;
+                goto draw;
+            }
+        }
+        if (pressed & 0x20) {
+            request_bank_twelve_sound_by_event(4);
+            OPT->timer = 10;
+            func_001BA7A0(9);
+            OPT->step++;
+            OPT->unk2 = 0;
+        } else {
+            s32 keys = pressed | held;
+            if ((keys & 1) && OPT->cursor != 0) {
+                request_bank_twelve_sound_by_event(2);
+                OPT->cursor--;
+            } else if ((keys & 2) && OPT->cursor != OPT->itemCount - 1) {
+                request_bank_twelve_sound_by_event(2);
+                OPT->cursor++;
+            }
+        }
+    draw:
+        func_0054BFF0(D_00559950, 6, -1);
+        label = *(MenuText *)D_00559998;
+        box = OPT->extended == 0 ? D_005599B0[0] : D_00559A00[0];
+        for (i = 0; i < OPT->itemCount; i++) {
+            label.x = box[0];
+            label.y = box[1];
+            label.w = box[2];
+            label.h = box[3];
+            box += 4;
+            if (i == OPT->cursor && OPT->step != 0) {
+                func_0054BFF0(&label, 1, D_0023A44C);
+            } else {
+                func_0054BFF0(&label, 1, D_0023A448);
+            }
+        }
+        set_active_font_draw_order_word78(-2);
+        set_font_line_and_advance_size(0x18);
+        set_active_font_palette_index_word(0);
+        set_active_font_packed_rgba(0x80808080);
+        if (OPT->extended == 0) {
+            for (i = 0; i < OPT->itemCount + 1; i++) {
+                set_active_font_cursor_xy(D_005599E0[i][0], D_005599E0[i][1]);
+                func_001B43C0(D_0055B070[i]);
+            }
+            return;
+        } else {
+            for (i = 0; i < OPT->itemCount + 1; i++) {
+                set_active_font_cursor_xy(D_00559A40[i][0], D_00559A40[i][1]);
+                func_001B43C0(D_0055B050[i]);
+            }
+            return;
+        }
+    case 4:
+        if (--OPT->timer == 0) {
+            if (OPT->cursor == OPT->itemCount - 1) {
+                func_0034ABE0();
+                OPT->unk15C = 0;
+                func_001B9140(3);
+                cancel_profile_fade_clear_fullscreen();
+                w->sub++;
+                return;
+            } else {
+                OPT->step++;
+                return;
+            }
+        }
+        goto draw;
+    case 5:
+        if (OPT->extended == 0) {
+            switch (OPT->cursor) {
+            case 0:
+                func_0054A770(w, pressed, held);
+                break;
+            case 1:
+                func_0054ADF0(w, pressed, held);
+                break;
+            case 2:
+                func_0054A100(w, pressed, held);
+                break;
+            case 3:
+                func_0054B3A0(w, pressed, held);
+                break;
+            case 4:
+                func_0054B7E0(w, pressed, held);
+                break;
+            case 5:
+                break;
+            }
+        } else {
+            switch (OPT->cursor) {
+            case 0:
+                func_0054A770(w, pressed, held);
+                break;
+            case 1:
+                func_0054ADF0(w, pressed, held);
+                break;
+            case 2:
+                func_0054A100(w, pressed, held);
+                break;
+            case 3:
+                func_0054B3A0(w, pressed, held);
+                break;
+            case 4:
+                func_0054B7E0(w, pressed, held);
+                break;
+            case 5:
+                func_0054BCE0(w, pressed);
+                break;
+            case 6:
+                break;
+            }
+        }
+        break;
+    }
+}
+#pragma pop
 #undef OPT
 
 /* The demo screen's pages: sets its work up, runs the pages (func_0054C370) until page 100, then

@@ -17,7 +17,7 @@ void func_00595390(s32 a, s32 b, s32 c, s32 d, f32 e);
 void func_005B0640(ActorD *a, s32 x, f32 v);
 s32 test_actor_flags_and_mode_specific_resource_action_blocking_candidate(ActorD *a, u8 what);
 void Char_SaveStart(ActorD *a);
-void func_00615DB0(ActorD *a, f32 x, f32 *pos, void *table);
+void move_actor_by_rotated_offset(ActorD *a, f32 x, f32 *pos, void *table);
 u16 func_001ADEF0(s32 n);
 void activate_actor_animation_track_banks(ActorD *a);
 void select_all_track_motion_from_actor_bank51c_adapter_candidate_0055E740(ActorD *a, s32 motion, f32 start, f32 blend);
@@ -39,7 +39,7 @@ void func_005F0D60(ActorD *a, s32 motion, f32 start) {
 }
 
 /* Sets two actor flags and advances the animation tracks, moving to step 9 once they report progress, then runs
-   func_00615DB0 with 5.0. */
+   move_actor_by_rotated_offset with 5.0. */
 void func_005E7FA0(ActorD *a) {
     a->unk546 = 5;
     a->unkC9E = 1;
@@ -47,7 +47,7 @@ void func_005E7FA0(ActorD *a) {
     if (tick_actor_animation_tracks_candidate(a, 1.0f) > 0) {
         a->act[2] = 9;
     }
-    func_00615DB0(a, 5.0f, a->unkABC, D_0071CD50);
+    move_actor_by_rotated_offset(a, 5.0f, a->unkABC, D_0071CD50);
 }
 
 /* Returns the id of the first of the actor's four linked ids that names an active actor without flag 0x40 or 0x100;
@@ -170,7 +170,7 @@ void func_00630BD0(ActorD *a) {
 /* Returns what percentage of the table's total the actor's counter at 0xBC4 holds. */
 f32 func_0063BCD0(ActorD *a) {
     u32 total = D_006E6C70[a->unkBB0];
-    u32 have = a->unkBC4;
+    u32 have = a->unkBC4.word;
 
     return 100.0f * ((f32)have / (f32)total);
 }

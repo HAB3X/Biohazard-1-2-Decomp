@@ -7,7 +7,7 @@ s32 f2_func_0066E500(u32 *args);
 s32 f2_func_00671430(u32 *args);
 
 s32 f2_func_0066E500(u32 *args) {
-    func_0063AFA0(args[0]);
+    kill_player_actor(args[0]);
     return 0;
 }
 

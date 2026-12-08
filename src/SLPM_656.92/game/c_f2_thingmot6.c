@@ -9,8 +9,8 @@
 #include "gamedecl.h"
 
 extern u8 D_0071A069[][0x60];
-void f2_func_0062DAE0(Thing *t);
-s32 func_0062E010(Thing *t);
+void reroll_actor_step(Thing *t);
+s32 choose_response_action(Thing *t);
 void func_0062E560(Thing *t);
 s32 Char_IsOutOfGame(DrawObjFull *o, s32 a);
 s32 test_actor_category_two_substate_forty_one_candidate(DrawObjFull *o);
@@ -25,18 +25,18 @@ void select_actor_target_response_then_adjust_approach_turn_and_restore_phase(Th
         return;
     }
     if (D_0071A069[t->set][0] != 0) {
-        f2_func_0062DAE0(t);
+        reroll_actor_step(t);
         return;
     }
     if (t->unkBF8[(u8)t->unkC25][t->unkC26] <= 249) {
-        f2_func_0062DAE0(t);
+        reroll_actor_step(t);
         return;
     }
     t->unkBE8[0] = t->act[0];
     t->unkBE8[1] = t->act[1];
     t->act[2] = 0;
     t->act[3] = 0;
-    if ((s8)func_0062E010(t) < 0) {
+    if ((s8)choose_response_action(t) < 0) {
         return;
     }
     if (t->act[0] == 2 && t->act[1] == 0 && !(t->unkBE8[0] == 1 && t->unkBE8[1] == 5)) {

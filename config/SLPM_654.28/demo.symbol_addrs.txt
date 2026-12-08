@@ -117,3 +117,4 @@ draw_collection_return = 0x00557640; // type:func guess
 draw_collection_animated_modal_frame = 0x00557790; // type:func guess
 // src: COMMUNITY unverified community label (verified)
 draw_collection_layout_sprites = 0x005578F0; // type:func guess
+step_options_menu = 0x00549B00; // type:func guess

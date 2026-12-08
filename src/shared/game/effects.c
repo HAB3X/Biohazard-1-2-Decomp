@@ -132,9 +132,9 @@ void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
 void func_00340410(f32 *out, const f32 *a, const f32 *b);
 void update_region_admitted_effect_from_character_joint_with_table_height_offset(Obj250L *p);
 void flmatCopy(Mat44 *dst, const Mat44 *src);
-void update_delayed_sampled_effect_with_restart_release_or_hold_completion_modes(Obj250L *p);
+void update_sampled_effect(Obj250L *p);
 void spawn_effect_by_id_palette_with_optional_vector_and_counter_candidate(s16 kind, Mat44 *m, f32 *ofs, s16 c);
-void periodically_emit_effect7_at_owner_floor_when_status_and_room_admit(Obj250L *p);
+void tick_owner_floor_effect(Obj250L *p);
 void flmatInit(Mat44 *m);
 void flmatCopy33(Mat44 *dst, Mat44 *src);
 void update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate(Obj250L *p);
@@ -156,7 +156,7 @@ void attenuate_spatial_sound_and_request(s32 a, s32 b, u8 c, s32 d, s32 e, s32 f
 void dispatch_eight_follow_work_variants_to_parent_grid_or_timed_scalar_handlers(Obj250L *e);
 void flmatRotY33(Mat44 *m, f32 a);
 void clear_pose_work_active_and_render_flags_then_return_pool_record(Obj250L *e);
-void construct_action_two_substate_b_bound_orange_primary_light_candidate(void *owner, Vec3 *pos);
+void create_orange_light_task(void *owner, Vec3 *pos);
 u8 sample_child_transform_with_flags_and_actor_offsets_candidate(Obj250L *p, EffectPart *part, s16 id, s16 a);
 
 /* A free effect in list (where: 0 first, 1 last, 2 after at, 3 before at). */
@@ -475,9 +475,9 @@ Obj250L *create_child_render_work_and_optional_parent_matrix_candidate(Mat44 *m,
     return p;
 }
 
-/* create_child_render_work_and_optional_parent_matrix_candidate with update_delayed_sampled_effect_with_restart_release_or_hold_completion_modes as the update. */
+/* create_child_render_work_and_optional_parent_matrix_candidate with update_sampled_effect as the update. */
 Obj250L *create_child_render_work_with_default_callback_tail_adapter_candidate(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags) {
-    return create_child_render_work_and_optional_parent_matrix_candidate(m, ofs, mask, id, variant, flags, update_delayed_sampled_effect_with_restart_release_or_hold_completion_modes);
+    return create_child_render_work_and_optional_parent_matrix_candidate(m, ofs, mask, id, variant, flags, update_sampled_effect);
 }
 
 /* (A poisoned player) its effect. */
@@ -488,7 +488,7 @@ void construct_context_attached_type15_effect_with_random_counter_candidate(Draw
         select_render_work_resource_variant_candidate(p, 7, -1);
         p->unk0 = 1;
         p->unk1 = 0;
-        p->update = periodically_emit_effect7_at_owner_floor_when_status_and_room_admit;
+        p->update = tick_owner_floor_effect;
         p->draw = D_00341EB0;
         p->kind = 0x15;
         p->unk4 = 0;
@@ -1091,7 +1091,7 @@ void func_00553990(Obj250L *e) {
 }
 
 /* An effect's update: step 0 hides it, makes effect 0x55 at its position and tells its owner
-   (construct_action_two_substate_b_bound_orange_primary_light_candidate); after 0x4B frames it sets bit 0 of unk115 and clear_pose_work_active_and_render_flags_then_return_pool_record. */
+   (create_orange_light_task); after 0x4B frames it sets bit 0 of unk115 and clear_pose_work_active_and_render_flags_then_return_pool_record. */
 void spawn_effect55_and_scene_position_response_then_count_down_hidden_pose_work(Obj250L *e) {
     if (e->unk8[0] == 0) {
         e->unk8[0] = 1;
@@ -1099,7 +1099,7 @@ void spawn_effect55_and_scene_position_response_then_count_down_hidden_pose_work
         create_child_render_work_with_default_callback_tail_adapter_candidate(NULL, &e->pos.x, D_006DE480[0x55], 0x55, 0, 0x1A193);
         e->unk12 = 0x4B;
         e->unkC = 0x4B;
-        construct_action_two_substate_b_bound_orange_primary_light_candidate(FIELD(e, void *, 0x28), &e->pos);
+        create_orange_light_task(FIELD(e, void *, 0x28), &e->pos);
     }
     if (e->unkC-- < 0) {
         e->unk8[0]++;

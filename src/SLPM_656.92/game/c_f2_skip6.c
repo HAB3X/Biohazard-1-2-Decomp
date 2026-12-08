@@ -31,7 +31,7 @@ extern s8 D_00717E38[][2];
 void MotEvent_Sound(s32 frame, DrawObjFull *o, s32 a, s32 b, f32 speed);
 void func_0056AD50(s32 a, DrawObjFull *o, s32 c, s32 d);
 s32 animation_event_crosses_frame_candidate_00543460(DrawObjFull *o, s32 layer, f32 frame, f32 speed);
-void dispatch_current_resource_use_by_actor_class_locality_and_eligibility_candidate(DrawObjFull *o);
+void update_held_item(DrawObjFull *o);
 s32 func_00545410(void *room, void *mark, u8 a, s32 b);
 s32 func_0070AD40(void *room, void *mark, u8 a, s32 b);
 s32 func_0070ADD0(void *room, void *mark, u8 a, s32 b);
@@ -48,7 +48,7 @@ void motion_event_callback_5a09d0_no_op(DrawObjFull *o, f32 speed) {
     switch (o->unk212) {
     case 0x65B:
         if (animation_event_crosses_frame_candidate_00543460(o, 1, 174.0f, speed) != 0) {
-            dispatch_current_resource_use_by_actor_class_locality_and_eligibility_candidate(o);
+            update_held_item(o);
         }
         break;
     case 0:

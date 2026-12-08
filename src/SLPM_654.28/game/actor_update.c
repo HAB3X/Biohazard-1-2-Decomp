@@ -4,7 +4,7 @@
 #include "actor.h"
 
 void build_up_alignment_quaternion_for_one_or_two_modes_candidate(void *a, void *b, s32 c);
-void commit_actor_61c3e0_surface_pose_and_consume_extra_displacements_candidate(Actor *a);
+void commit_surface_pose(Actor *a);
 void func_00629B30(Actor *a);
 void consume_actor_6c_alignment_local_world_deltas_and_commit_matrix_candidate(Actor *a);
 
@@ -15,7 +15,7 @@ void refresh_actor_61c3e0_surface_basis_and_commit_pose_candidate(Actor *a) {
         a->prevPos.z = a->pos.z;
     }
     build_up_alignment_quaternion_for_one_or_two_modes_candidate(a->unkD18, a->unkD00, a->unkBA3);
-    commit_actor_61c3e0_surface_pose_and_consume_extra_displacements_candidate(a);
+    commit_surface_pose(a);
 }
 
 void refresh_actor_up_alignment_quaternion_then_consume_local_world_motion_and_commit_matrix(Actor *a) {

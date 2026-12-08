@@ -357,7 +357,7 @@ void func_005EE410(Thing *t) {
     }
 }
 
-void func_005D6B80(Thing *t) {
+void play_motion_22_then_pick_follow_up(Thing *t) {
 #ifdef VERSION_F2
     FIELD(t, s32, 0xCB0) |= 0x201;
 #else
@@ -589,7 +589,7 @@ void func_0057C040(Thing *t) {
     }
 }
 
-void func_00625F90(Thing *t) {
+void play_target_motion_then_respond(Thing *t) {
     if (t->target != NULL) {
         switch (t->act[2]) {
         case 0:
@@ -771,7 +771,7 @@ void func_00627B10(Thing *t) {
 s32 func_00346C50(f32 *from, f32 *to);
 void request_actor_5fa_motion_if_different_with_primary_dependent_blend_candidate(Thing *t, s32 motion);
 void save_actor_5fa_state_install_explicit_primary_secondary_and_reset_timing_candidate(Thing *t, s32 act, s32 step);
-void choose_actor_5fa_side_step_motion_by_two_bounded_lateral_surface_probes_candidate(Thing *t, s32 a);
+void choose_side_step(Thing *t, s32 a);
 void request_actor_motion_without_blend_or_advance_when_already_current_candidate_005CC6A0(Thing *t, s32 motion);
 extern void *D_0023AB5C[];
 extern struct {
@@ -804,7 +804,7 @@ void func_005CAC10(Thing *t) {
                 save_actor_5fa_state_install_explicit_primary_secondary_and_reset_timing_candidate(t, 3, 6);
             } else {
                 t->act[2]++;
-                choose_actor_5fa_side_step_motion_by_two_bounded_lateral_surface_probes_candidate(t, 0);
+                choose_side_step(t, 0);
             }
         }
         break;

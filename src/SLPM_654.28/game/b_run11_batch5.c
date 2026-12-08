@@ -30,7 +30,7 @@ GridObj3C *RoomObj_FindById(s8 id);
 void RoomObj_MakeThing(GridObj3C *o);
 void RoomObj_AddAllCollision(void);
 s32 is_session_submode_1_or_2(void);
-s32 test_script_position_below_100_or_global_bit8_clear_candidate(Thing *t);
+s32 test_near_script_position(Thing *t);
 f32 Char_GetDistance(Thing *o, f32 *pos);
 void queue_actor_control_publication_mode_candidate(Thing *t, u8 kind);
 void pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(Thing *t, u8 kind);
@@ -123,7 +123,7 @@ void decay_room_grid_object_request_and_clear_transition_direction_candidate(u8 
 s32 test_script_position_or_global_flag8_without_flag20000_candidate(Thing *t) {
     u32 v;
 
-    if (test_script_position_below_100_or_global_bit8_clear_candidate(t) != 0) {
+    if (test_near_script_position(t) != 0) {
         return 1;
     }
     v = D_0048AD90[0];

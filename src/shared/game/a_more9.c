@@ -14,7 +14,7 @@ s32 Char_CheckAim(DrawObjFull *o);
 s32 Char_CheckQuickTurn(DrawObjFull *o);
 s32 Char_CheckTurn(DrawObjFull *o, u8 set);
 s32 leave_motion2004_family_by_input_and_surface_candidate(DrawObjFull *o);
-s32 leave_motion2004_family_with_animation_admission_candidate(DrawObjFull *o);
+s32 leave_walk_state(DrawObjFull *o);
 s32 resume_substate0c_phase_one_from_f80_bit1(DrawObjFull *o);
 s32 resume_substate09_phase_one_from_f80_bit2(DrawObjFull *o);
 void Char_SaveStart(DrawObjFull *o);
@@ -66,7 +66,7 @@ s32 actor_action_one_primary_state09(DrawObjFull *o) {
     if (o->type == 0 && Char_CheckTurn(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && leave_motion2004_family_with_animation_admission_candidate(o)) {
+    if (o->type == 0 && leave_walk_state(o)) {
         return 1;
     }
     return 0;
@@ -119,7 +119,7 @@ s32 actor_action_one_primary_states_0a_0b(DrawObjFull *o) {
     if (o->type == 0 && Char_CheckQuickTurn(o)) {
         return 1;
     }
-    if (o->type == 0 && leave_motion2004_family_with_animation_admission_candidate(o)) {
+    if (o->type == 0 && leave_walk_state(o)) {
         return 1;
     }
     if (o->type == 0 && Char_CheckTurn(o, 0)) {

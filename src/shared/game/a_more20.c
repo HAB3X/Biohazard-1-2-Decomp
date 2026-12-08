@@ -148,11 +148,11 @@ extern u8 D_0071A000[][0x60];
 extern u8 D_00386310[];
 void select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(DrawObjFull *o, s32 motion);
 void func_006290E0(DrawObjFull *o, s32 act, s32 step);
-void func_00628FA0(DrawObjFull *o);
+void flinch_when_wounded(DrawObjFull *o);
 void select_actor_base_state_with_scene_override_random_idle_and_previous_state_restore_phase(DrawObjFull *o);
 s32 admit_room_owned_actor_record_flag_then_select_related_target_by_score(DrawObjFull *o);
 void func_006050D0(DrawObjFull *o);
-s32 probe_actor_60f710_yaw_offset_segment_and_copy_normal_point_candidate(DrawObjFull *o, f32 *a, f32 *b, s32 yaw, f32 reach);
+s32 probe_along_yaw_offset(DrawObjFull *o, f32 *a, f32 *b, s32 yaw, f32 reach);
 void switch_actor_60f710_motion_with_primary_scaled_blend_or_tick_candidate_005E3ED0(DrawObjFull *o, s32 motion);
 void choose_actor_60f710_next_target_action_or_secondary_three_candidate(DrawObjFull *o);
 void pick_random_step(DrawObjFull *o);
@@ -185,14 +185,14 @@ void func_00192BD0(void *anim, f32 frame, u16 layer);
 void switch_actor_60bd20_motion_with_zero_offset_and_state_blend_candidate(DrawObjFull *o, s32 motion);
 void activate_actor_animation_track_banks(DrawObjFull *o);
 void choose_actor_60bd20_target_approach_or_contact_state_candidate(DrawObjFull *o);
-void update_actor_60bd20_oscillating_yaw_bias_and_clamped_turn_candidate(DrawObjFull *o, s16 yaw, s32 limit);
+void update_swinging_turn(DrawObjFull *o, s16 yaw, s32 limit);
 s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
 void select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(DrawObjFull *o, s32 motion, f32 start);
 void choose_variant_f_target_action_or_turn_from_relationship_candidate(DrawObjFull *o);
 s16 S16_ClampAbs(s16 v, s16 lim);
-void update_delayed_sampled_effect_with_restart_release_or_hold_completion_modes(Obj250L *e);
+void update_sampled_effect(Obj250L *e);
 void release_render_work_child_matrix_records_candidate(Obj250L *e);
-void add_delta_and_clamp_resource_counted_child_scalar_channels_to_unit_interval(Obj250L *e, f32 delta);
+void add_delta_clamped_to_channels(Obj250L *e, f32 delta);
 void request_bank2_sound_remapped(f32 *pos, s32 a);
 void func_00620530(Obj250L *p);
 
@@ -267,7 +267,7 @@ void tick_chase_turn(DrawObjFull *o) {
             if (v->unkBD4 < 150.0f) {
                 choose_actor_60bd20_target_approach_or_contact_state_candidate(o);
             } else {
-                update_actor_60bd20_oscillating_yaw_bias_and_clamped_turn_candidate(o, v->unkBD8, 0x638E);
+                update_swinging_turn(o, v->unkBD8, 0x638E);
             }
         }
         tick_actor_animation_tracks_candidate(o, D_00239DFC);
@@ -279,7 +279,7 @@ void tick_chase_turn(DrawObjFull *o) {
 void tick_flag_fade_effect(Obj250L *e) {
     FadeEffectView *v = (FadeEffectView *)e;
 
-    update_delayed_sampled_effect_with_restart_release_or_hold_completion_modes(e);
+    update_sampled_effect(e);
     if (e->unk8[3] == 0) {
         s16 id = e->unk12;
         u32 word = D_0048AD90[id >> 5];
@@ -297,7 +297,7 @@ void tick_flag_fade_effect(Obj250L *e) {
             release_render_work_child_matrix_records_candidate(e);
             func_00620530(e);
         } else {
-            add_delta_and_clamp_resource_counted_child_scalar_channels_to_unit_interval(e, -e->unkF0);
+            add_delta_clamped_to_channels(e, -e->unkF0);
         }
     }
 }
@@ -518,7 +518,7 @@ void tick_motion_28(DrawObjFull *o) {
             if (o->unk544 <= 0) {
                 func_006290E0(o, 4, 0);
             } else {
-                func_00628FA0(o);
+                flinch_when_wounded(o);
             }
         }
         break;
@@ -1047,7 +1047,7 @@ void tick_fade_out_dormant(DrawObjFull *o) {
 }
 
 /* Fades the colour out over a second, then enters state 5 and sets the record flag to 2. */
-void tick_fade_out_hidden(DrawObjFull *o) {
+void fade_out_hidden_actor(DrawObjFull *o) {
     BaseView *v = (BaseView *)o;
     ColorView *tint = (ColorView *)o;
     s16 frames;
@@ -1198,7 +1198,7 @@ void tick_roam(DrawObjFull *o) {
         if (--o->unkE < 0) {
             pick_random_step(o);
         } else {
-            update_actor_60bd20_oscillating_yaw_bias_and_clamped_turn_candidate(o, o->act[3], 0x2AAB);
+            update_swinging_turn(o, o->act[3], 0x2AAB);
             if (Thing_PickTarget(o, 0xFA)) {
                 choose_actor_60bd20_target_approach_or_contact_state_candidate(o);
             }
@@ -1220,14 +1220,14 @@ void tick_recoil(DrawObjFull *o) {
         o->act[2]++;
         if (v->unkB1F != 0) {
             motion = 0xB;
-            if (probe_actor_60f710_yaw_offset_segment_and_copy_normal_point_candidate(o, hit, normal, 0, 150.0f)) {
+            if (probe_along_yaw_offset(o, hit, normal, 0, 150.0f)) {
                 v->unk10 = 1;
             } else {
                 v->unk10 = 0;
             }
         } else {
             motion = 0xA;
-            if (probe_actor_60f710_yaw_offset_segment_and_copy_normal_point_candidate(o, hit, normal, -0x8000, 150.0f)) {
+            if (probe_along_yaw_offset(o, hit, normal, -0x8000, 150.0f)) {
                 v->unk10 = 2;
             } else {
                 v->unk10 = 0;

@@ -26,7 +26,7 @@ void compact_resource_heap_around_two_resource_setup_stages_candidate(void);
 void func_005BEF00(void);
 void func_001AFBB0(void);
 void reset_actor_progression_modifiers_for_configured_actor_count_candidate(void);
-void func_00565A20(void);
+void Item_ReloadRoom(void);
 void func_00688BC0(void);
 void decode_npc_set_file_to_spawns(void);
 void load_scenario_emd_records_and_expand_selected_spawn_group_candidate(void);
@@ -145,7 +145,7 @@ void func_005BA9D0(void) {
     }
     func_001AFBB0();
     reset_actor_progression_modifiers_for_configured_actor_count_candidate();
-    func_00565A20();
+    Item_ReloadRoom();
     func_00688BC0();
     decode_npc_set_file_to_spawns();
     load_scenario_emd_records_and_expand_selected_spawn_group_candidate();

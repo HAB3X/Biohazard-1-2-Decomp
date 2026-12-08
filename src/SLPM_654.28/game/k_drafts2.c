@@ -8,113 +8,6 @@
 #include "item.h"
 #include "thing.h"
 
-/* The item icon upload buffer: the icons' colour tables and two packet lists that send them to the GS. */
-typedef struct {
-    u8 pad0[4];
-    s32 unk4;
-    u8 pad8[0x14 - 8];
-    u32 clutCount;          /* 0x14: how many 256-colour tables */
-    s32 unk18;
-    u8 *clut;               /* 0x1C: the tables, 4 bytes per colour (alpha last) */
-    u8 *packets[2];         /* 0x20: the two upload packet lists */
-    u8 *packetEnd[2];       /* 0x28: where each list ends */
-    s32 unk30;
-    s32 unk34;
-    s32 clutBase;           /* 0x38 */
-    s32 unk3C;
-    s32 unk40;
-    s32 unk44;
-    u8 pad48[0x50 - 0x48];
-    s32 unk50;
-    u8 pad54[4];
-    s32 unk58;
-    s32 unk5C;
-    s32 unk60;
-    s32 unk64;
-    s32 unk68;
-} IconUploadBuf;
-
-extern IconUploadBuf D_00720AA0;
-extern s32 D_00720AA4[];
-extern s32 D_00720AAC[];
-extern s32 D_00720AB0[];
-extern s32 D_00720AB4[];
-extern s32 D_00720AB8[];
-extern s32 D_00720ABC[];
-extern s32 D_00720AE4[];
-extern u8 D_0048C00C[];
-u32 *append_item_icon_clut_upload_reference(u8 *o, u32 *p);
-
-/* Lays out the item icon upload buffer from `base` and fills in the packet lists that upload the icon colour tables
-   (halving their alpha first when the display mode asks for it); returns the first free address after it. */
-#ifdef NON_MATCHING /* REG-ONLY, 81 words off, confidence high: the original loads the buffer address first and keeps it in a saved register; next: reorder the global stores, try a local for the packet pointer */
-void *func_006A5CB0(s32 unused, s32 base, s32 clutBase) {
-    IconUploadBuf *buf = &D_00720AA0;
-    s32 end;
-    s32 listSize;
-    s32 i;
-    s32 n;
-    u8 *alpha;
-
-    D_00720AB8[0] = base;
-    D_00720AA4[0] = 0x30;
-    D_00720AAC[0] = 0x75;
-    D_00720AB0[0] = 0x900;
-    D_00720AB4[0] = 2;
-    D_00720AE4[0] = 0x28;
-    D_00720ABC[0] = (base + D_00720AB0[0] * D_00720AAC[0] + 0x3F) & ~0x3F;
-    end = (D_00720ABC[0] + (D_00720AB4[0] << 10) + 0x3F) & ~0x3F;
-    if (D_0048C00C[0] == 0) {
-        alpha = buf->clut + 3;
-        for (n = 0; n < (s32)(buf->clutCount << 8); n++) {
-            if (*alpha != 0) {
-                if (*alpha == 0xFF) {
-                    *alpha = 0x80;
-                } else {
-                    *alpha >>= 1;
-                    if (*alpha == 0) {
-                        *alpha = 1;
-                    }
-                }
-            }
-            alpha += 4;
-        }
-    }
-    buf->clutBase = clutBase;
-    buf->unk3C = clutBase + 0x20;
-    listSize = (buf->clutCount * 0x90 + 0x9F + buf->unk44 * 0x120) & ~0x3F;
-    for (i = 0; i < 2; i++) {
-        u32 *list = (u32 *)end;
-
-        buf->packets[i] = (u8 *)list;
-        end += listSize;
-        list[0] = 0x10000004;
-        list[1] = 0;
-        list[2] = 0;
-        list[3] = 0x51000004;
-        ((u64 *)list)[2] = 3 | ((u64)0x10000000 << 32);
-        ((u64 *)list)[3] = 0xE;
-        ((u64 *)list)[4] = 0x3000F;
-        ((u64 *)list)[5] = 0x47;
-        ((u64 *)list)[6] = 0x44;
-        ((u64 *)list)[7] = 0x42;
-        ((u64 *)list)[8] = 5;
-        ((u64 *)list)[9] = 8;
-        buf->packetEnd[i] = (u8 *)append_item_icon_clut_upload_reference((u8 *)buf, list + 0x14);
-    }
-    buf->unk30 = 0;
-    buf->unk34 = (s32)buf->packetEnd[0];
-    buf->unk40 = end - buf->unk18;
-    buf->unk50 = buf->unk4;
-    buf->unk58 = 0;
-    buf->unk5C = 0;
-    buf->unk60 = -2;
-    buf->unk64 = 0;
-    buf->unk68 = 0x80808080;
-    return (void *)end;
-}
-#endif
-
 /* An enemy as the hit-reaction code sees it. */
 typedef struct HitThing {
     s8 active;              /* 0x000 */
@@ -176,7 +69,7 @@ void enter_actor_primary_three_alternate_response_from_type_and_byte140_candidat
 s8 enter_hit_response_state(HitThing *t);
 void enter_actor_primary_four_response(HitThing *t);
 s32 test_actor_primary_three_substates_two_three_four_six_eight_candidate(HitThing *t);
-s32 test_actor_primary_three_initial_substates_against_byte140_candidate(HitThing *t);
+s32 test_hit_response_below_limit(HitThing *t);
 s32 test_actor_primary_four_substates_zero(HitThing *t);
 s32 test_actor_primary_four_motion_frame_transition_windows_candidate(HitThing *t);
 s32 test_actor_nonpositive_health_and_roster_status_one_candidate(HitThing *t);
@@ -296,7 +189,7 @@ s32 func_00678750(HitThing *t) {
             initialize_two_twenty_byte_slots_from_one_of_four_byte_pairs_candidate(&D_0023AD28, t->slots);
         } else if (result != 0) {
             enter_actor_primary_three_alternate_response_from_type_and_byte140_candidate(t);
-        } else if (test_actor_primary_three_initial_substates_against_byte140_candidate(t) != 0) {
+        } else if (test_hit_response_below_limit(t) != 0) {
             hardHit = enter_hit_response_state(t);
         } else {
             initialize_two_twenty_byte_slots_from_one_of_four_byte_pairs_candidate(&D_0023AD28, t->slots);
@@ -429,12 +322,11 @@ void func_003404F0(f32 *out, const f32 *a, const f32 *b);
 
 /* Starts `a` walking through the door whose switch is `doorId`: picks its motion and the offset it starts from by
    the door's state and shape, and remembers where it began. `opener` 5 is a player opening the door. */
-#ifdef NON_MATCHING /* OTHER, 331 words off, confidence high: the original repeats each vector-offset block where this shares one, and leaves the offset unset for other actor types (zeroed here); next: write the offset blocks out per case */
+#ifdef NON_MATCHING /* OTHER, 331 words off, confidence high, second reader checked every branch, constant and call against the assembly: the original repeats each vector-offset block where this shares one, and leaves the offset unset for other actor types (zeroed here, which only differs for types above 2); next: write the offset blocks out per case */
 void func_00550220(u8 opener, s32 doorId, DoorActor *a) {
     DoorTrigger *z;
     DoorTrigger *door;
     f32 offset[3] = { 0.0f, 0.0f, 0.0f };
-    u8 ours = D_0048BF60.unk1D;
 
     if (D_0023BD88 == 0x80) {
         return;
@@ -457,17 +349,17 @@ void func_00550220(u8 opener, s32 doorId, DoorActor *a) {
             break;
         }
         a->doorModel = door->model;
-        if (a->character == ours) {
+        if (a->character == D_0048BF60.unk1D) {
             D_0048AFB2[D_003065AA[1]][0] |= (u16)(1 << door->id);
         }
         switch (door->state) {
         case 0:
             FlagWord_ClearTold(D_003065AA[1], door->id, 3);
-            FlagWord_ClearTold((u16)door->room2, door->id2, 3);
+            FlagWord_ClearTold(door->room2, door->id2, 3);
             if (D_0048AFB4[D_003065AA[1]][0] & (1 << door->id)) {
                 a->reach = DOOR_REACH;
                 a->motion = D_0023A8F0[door->shape] + 0x1F;
-            } else if (opener == 5 && a->character == ours) {
+            } else if (opener == 5 && a->character == D_0048BF60.unk1D) {
                 a->reach = DOOR_REACH;
                 a->motion = D_0023A8F0[door->shape] + 0x1F;
             } else {
@@ -476,7 +368,7 @@ void func_00550220(u8 opener, s32 doorId, DoorActor *a) {
             }
             break;
         case 1:
-            if (opener == 5 && a->character == ours) {
+            if (opener == 5 && a->character == D_0048BF60.unk1D) {
                 a->reach = DOOR_REACH;
                 a->motion = 0x2F;
             } else {
@@ -486,7 +378,7 @@ void func_00550220(u8 opener, s32 doorId, DoorActor *a) {
             }
             break;
         case 3:
-            if (opener == 5 && a->character == ours) {
+            if (opener == 5 && a->character == D_0048BF60.unk1D) {
                 a->reach = DOOR_REACH;
                 a->motion = 0x30;
             } else {
@@ -1339,8 +1231,8 @@ typedef struct {
 } BgBlock;
 
 extern BgBlock *D_0023BFD4;
-extern BgSprite D_006FFAA4;
-extern BgSprite D_006FFAC8;
+extern s32 D_006FFAA4[9];
+extern s32 D_006FFAC8[9];
 extern s16 D_0023B208[];        /* the x of each of the three columns */
 extern u8 D_00723F9E;           /* the chosen column */
 void func_006A9E20(BgSprite *spr);
@@ -1354,13 +1246,13 @@ void func_006AA100(void) {
     BgSprite spr;
     s32 i;
 
-    spr = D_006FFAA4;
+    spr = *(BgSprite *)D_006FFAA4;
     for (i = 0; i < 3; i++) {
         spr.x = D_0023B208[i] + 7;
         spr.y = 0x1C;
         func_006A9E20(&spr);
     }
-    spr = D_006FFAC8;
+    spr = *(BgSprite *)D_006FFAC8;
     spr.uvSlots = (void **)&bg->slots[0];
     spr.x = D_0023B208[D_00723F9E] + 7;
     spr.y = 0x1C;
@@ -1593,90 +1485,6 @@ void DoorZone_TouchPrompt(DoorProxyZone *z) {
 }
 #endif
 
-/* Where a text request takes its lines from and how it lays them out. */
-typedef struct {
-    s32 bank;               /* 0: the message pack, 1: the item message pack, 2: one resident prompt string */
-    s32 entry;              /* the entry (or the prompt's number) */
-    s32 x;
-    s32 y;
-    s32 color;
-    s32 size;
-    s32 lineStep;           /* how far down each further line goes */
-} TextRequest;
-
-/* A message pack entry: where its line offsets start and how many lines it has. */
-typedef struct {
-    s32 offset;
-    s32 count;
-} TextPackEntry;
-
-extern u8 *D_0030660C[];
-extern u8 *D_00306608[];
-u8 *get_interaction_prompt_string(s32 n);
-void deactivate_queued_messages_by_text(u8 *text);
-void create_text_message_unless_suppressed(s32 a, s32 x, s32 y, s32 color, s32 size, u8 *text);
-
-/* Shows every line of a text request one below the other, from the pack its bank names; returns the entry's line
-   offsets (0 for a single prompt string). */
-#ifdef NON_MATCHING /* REG-ONLY, 26 words off, confidence high: asm read in full; 72 against 71 instructions, register choice only; next: try the loop with a pointer to the entry's offsets */
-s32 *draw_resolved_text_bank_entries_with_per_entry_vertical_spacing_candidate(TextRequest *r, s32 mode) {
-    u8 *pack;
-    TextPackEntry *entry;
-    s32 *offsets;
-    s32 i;
-
-    switch (r->bank) {
-    case 0:
-        pack = D_0030660C[0];
-        break;
-    case 1:
-        pack = D_00306608[0];
-        break;
-    case 2:
-        create_text_message_unless_suppressed(
-            mode, r->x, r->y, r->color, r->size, get_interaction_prompt_string(r->entry));
-        return NULL;
-    default:
-        return NULL;
-    }
-    entry = &((TextPackEntry *)(pack + 4))[r->entry];
-    offsets = (s32 *)(pack + entry->offset);
-    for (i = 0; i < entry->count; i++) {
-        create_text_message_unless_suppressed(
-            mode, r->x, r->y + i * r->lineStep, r->color, r->size, pack + offsets[i]);
-    }
-    return offsets;
-}
-#endif
-
-/* Removes every queued message that shows a line of the given pack entry (or the prompt string for bank 2). */
-#ifdef NON_MATCHING /* REG-ONLY, 21 words off, confidence high: asm read in full; 51 against 50 instructions, register choice only; next: same loop idea as the drawing twin */
-void clean_text_bank_entries_or_single_resolved_text_key_candidate(s32 bank, s32 entry) {
-    u8 *pack;
-    TextPackEntry *e;
-    s32 *offsets;
-    s32 i;
-
-    switch (bank) {
-    case 0:
-        pack = D_0030660C[0];
-        break;
-    case 1:
-        pack = D_00306608[0];
-        break;
-    case 2:
-        deactivate_queued_messages_by_text(get_interaction_prompt_string(entry));
-        return;
-    default:
-        return;
-    }
-    e = &((TextPackEntry *)(pack + 4))[entry];
-    offsets = (s32 *)(pack + e->offset);
-    for (i = 0; i < e->count; i++) {
-        deactivate_queued_messages_by_text(pack + offsets[i]);
-    }
-}
-#endif
 
 /* The job that shows a delayed text request and removes it when the time is up. */
 typedef struct {
@@ -1694,79 +1502,45 @@ typedef struct {
     f32 y;                  /* 0x74 */
 } TextJob;
 
-void clean_text_bank_entries_or_single_resolved_text_key_candidate(s32 bank, s32 entry);
+void remove_text_bank_messages(s32 bank, s32 entry);
 void adapt_text_bank_layout_parameters_then_apply_auxiliary_flags_candidate(s32 bank, s32 entry, s32 x, s32 y, s32 color, s32 mode);
-
-/* Shows a text request after its delay, keeps it up for its time and then frees the job; a cleared flag or a started
-   game also removes it at once. */
-#ifdef NON_MATCHING /* REG-ONLY, 11 words off, confidence high: asm read in full; 66 against 67 instructions, the step switch is laid out differently; next: try if/else on the step */
-void tick_delayed_spk_text_display_then_cancel_or_delete_task_candidate(TextJob *job) {
-    if (D_0048BF60.unk3A == 0 || D_0048BF60.unk1E[0] != 0) {
-        clean_text_bank_entries_or_single_resolved_text_key_candidate(0, job->entry);
-        D_0048BF60.unk3A = 0;
-        job->step = 2;
-    }
-    switch (job->step) {
-    case 0:
-        if (job->delay != 0) {
-            job->delay--;
-            break;
-        }
-        adapt_text_bank_layout_parameters_then_apply_auxiliary_flags_candidate(job->bank, job->entry, (s32)job->x, (s32)job->y,
-                                                                               job->time, job->mode);
-        job->step++;
-        /* fall through */
-    case 1:
-        job->time--;
-        if (job->time <= 0) {
-            job->step++;
-            D_0048BF60.unk3A = 0;
-        }
-        break;
-    case 2:
-        func_005436F0(job);
-        break;
-    }
-}
-#endif
 
 extern u8 D_0071A000[];
 extern u8 D_006DC780[];
 extern EnemySet D_0071A030[];
 s32 is_session_submode_1_or_2();
 void encode_float_xyz(f32 *xyz, u8 *out, s32 a, u8 *b);
-void publish_shared_actor_message_after_owner_admission_candidate(Thing *t);
+void publish_shared_record_message(Thing *t);
 
 /* Records a change to an enemy's set entry (its new room, and for kind 0x33 the position it was last at) in the
    shared message buffer and publishes it; only in the modes where the session shares actors. */
-#ifdef NON_MATCHING /* REG-ONLY, 23 words off, confidence high: asm read in full; the original keeps the record pointer in a saved register and orders the three record stores differently; next: reorder the stores after the payload branch */
 void update_actor_record_state_and_optional_type33_payload_candidate(Thing *t, s32 room, s8 kind) {
     EnemySet *rec;
     f32 pos[3];
-    u8 spare[1];
+    u8 spare;
 
-    if (is_session_submode_1_or_2() == 0 || t->unkB9C == 1) {
-        return;
+    if (is_session_submode_1_or_2() != 0 && t->unkB9C != 1) {
+        D_0071A000[0] = kind;
+        D_0071A000[1] = D_006DC780[kind];
+        D_0071A000[3] = t->set;
+        rec = &D_0071A030[t->set];
+        pos[0] = rec->pos[0];
+        pos[1] = rec->pos[1];
+        pos[2] = rec->pos[2];
+        switch (kind) {
+        case 0x33:
+            D_0071A000[4] = room;
+            D_0071A000[5] = 0;
+            spare = 0;
+            encode_float_xyz(pos, &D_0071A000[6], 0, &spare);
+            break;
+        }
+        rec->room = room;
+        rec->unk23[1] = 0;
+        rec->unk39 = 0;
+        publish_shared_record_message(t);
     }
-    D_0071A000[0] = kind;
-    D_0071A000[1] = D_006DC780[kind];
-    D_0071A000[3] = t->set;
-    rec = &D_0071A030[t->set];
-    pos[0] = rec->pos[0];
-    pos[1] = rec->pos[1];
-    pos[2] = rec->pos[2];
-    if (kind == 0x33) {
-        D_0071A000[4] = room;
-        D_0071A000[5] = 0;
-        spare[0] = 0;
-        encode_float_xyz(pos, &D_0071A000[6], 0, spare);
-    }
-    rec->room = room;
-    rec->unk23[1] = 0;
-    rec->unk39 = 0;
-    publish_shared_actor_message_after_owner_admission_candidate(t);
 }
-#endif
 
 /* What sampling a piece's scene track gives: where it is, how big it is and how it is turned. */
 typedef struct {
@@ -1907,7 +1681,7 @@ void tick_delayed_ten_channel_matrix_curve_task_and_conditional_commit_candidate
 
 /* The first time a player enters one of the listed room pairs, raises its event flag and starts the scene's matrix
    curve task and sound; returns the kind it started (2 when the pair was already done, 0 when it is not listed). */
-#ifdef NON_MATCHING /* OTHER, 86 words off, confidence high: asm read in full; the original calls the sound even when the task was not created and reuses its caller's value for an unlisted pair (0 and no sound here); next: write the table scan with a pointer into the table */
+#ifdef NON_MATCHING /* OTHER, 86 words off, confidence high, second reader checked every branch, constant and call against the assembly: the original calls the sound even when the task was not created (pointer 0x60) and returns its caller's leftover value for an unlisted pair (0 and no sound here; a listed pair with model -1 returns its flag in both); next: write the table scan with a pointer into the table */
 s8 admit_room_pair_policy_once_and_spawn_scene_matrix_text_work_candidate(s8 room, s8 other) {
     CurveSpawn *task;
     s32 i;
@@ -1923,7 +1697,7 @@ s8 admit_room_pair_policy_once_and_spawn_scene_matrix_text_work_candidate(s8 roo
         }
     }
     if (model == -1) {
-        return 0;
+        return kind;
     }
     bit = 1 << ((i + 0x60) & 0x1F);
     if ((D_0048ADD0[(i + 0x60) >> 5] & bit) || room != D_003065AA[1]) {
@@ -2570,7 +2344,7 @@ typedef struct {
 
 extern f32 D_006F4DC0[][3];
 s32 Thing_PickTarget(AlignThing *t, s32 range);
-s32 func_0062ABA0(f32 *normal, f32 *point);
+s32 func_0062ABA0(void *t, f32 *normal, f32 *point);
 void build_up_alignment_quaternion_for_one_or_two_modes_candidate(f32 *quat, f32 *normal, s32 mode);
 void select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(AlignThing *t, s32 motion);
 void activate_actor_animation_track_banks(AlignThing *t);
@@ -2580,7 +2354,6 @@ void select_actor_base_state_with_scene_override_random_idle_and_previous_state_
 
 /* Aligns the enemy to the surface found under it, plays motion 8 for two seconds and then picks its target or its base
    state. */
-#ifdef NON_MATCHING /* REG-ONLY, 21 words off, confidence high: asm read in full; 92 against 93 instructions, the switch layout differs; next: try if/else on the step */
 void initialize_surface_alignment_from_cardinal_probe_then_run_timed_motion8_and_reselect_target(AlignThing *t) {
     t->flags54A |= 5;
     t->flagsC94 |= 0x301;
@@ -2589,12 +2362,10 @@ void initialize_surface_alignment_from_cardinal_probe_then_run_timed_motion8_and
     case 0:
         t->act[2]++;
         t->aligned = 1;
-        if (func_0062ABA0(t->surfaceNormal, t->surfacePoint) != 0) {
+        if (func_0062ABA0(t, t->surfaceNormal, t->surfacePoint) != 0) {
             build_up_alignment_quaternion_for_one_or_two_modes_candidate(t->alignment, t->surfaceNormal, t->aligned);
             func_003404F0(t->pos, t->surfacePoint, t->surfaceNormal);
-            t->prevPos[0] = t->pos[0];
-            t->prevPos[1] = t->pos[1];
-            t->prevPos[2] = t->pos[2];
+            *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
         } else {
             t->aligned = 0;
         }
@@ -2603,8 +2374,7 @@ void initialize_surface_alignment_from_cardinal_probe_then_run_timed_motion8_and
         t->timer = 120 / D_0023BF7C;
         break;
     case 1:
-        t->timer--;
-        if (t->timer < 0) {
+        if (--t->timer < 0) {
             if (Thing_PickTarget(t, 0xFA) != 0) {
                 select_actor_target_response_then_adjust_approach_turn_and_restore_phase(t);
             } else {
@@ -2618,7 +2388,6 @@ void initialize_surface_alignment_from_cardinal_probe_then_run_timed_motion8_and
         break;
     }
 }
-#endif
 
 extern MoveKey *D_0023B330;         /* the fixed lift keys */
 

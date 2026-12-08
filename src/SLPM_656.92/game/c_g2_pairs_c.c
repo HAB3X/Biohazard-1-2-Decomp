@@ -8,7 +8,7 @@ void func_005D9DB0(Thing *t, s32 motion, f32 start);
 void func_005D9860(Thing *t, s32 a, s32 b);
 void func_00659EA0(Thing *t, s32 motion, f32 start);
 void func_006590A0(Thing *t, s32 a, s32 b);
-void func_00615DB0(Thing *t, f32 x, f32 *pos, void *table);
+void move_actor_by_rotated_offset(Thing *t, f32 x, f32 *pos, void *table);
 extern u8 D_0071CD50[];
 extern u8 D_007267C8[];
 
@@ -53,7 +53,7 @@ void func_005E7820(Thing *t) {
     if (turn_actor_yaw_by_signed_error_with_bounded_step_candidate(t, FIELD(t, s32, 0xAC8) - t->rot[1], 0x800)) {
         t->act[2]++;
     }
-    func_00615DB0(t, 5.0f, (f32 *)((u8 *)t + 0xABC), D_0071CD50);
+    move_actor_by_rotated_offset(t, 5.0f, (f32 *)((u8 *)t + 0xABC), D_0071CD50);
     tick_actor_animation_tracks_candidate(t, 1.0f);
 }
 
@@ -63,7 +63,7 @@ void func_00682B30(Thing *t) {
     if (turn_actor_yaw_by_signed_error_with_bounded_step_candidate(t, FIELD(t, s32, 0xAC8) - t->rot[1], 0x800)) {
         t->act[2]++;
     }
-    func_00615DB0(t, 5.0f, (f32 *)((u8 *)t + 0xD60), D_007267C8);
+    move_actor_by_rotated_offset(t, 5.0f, (f32 *)((u8 *)t + 0xD60), D_007267C8);
     tick_actor_animation_tracks_candidate(t, 1.0f);
 }
 

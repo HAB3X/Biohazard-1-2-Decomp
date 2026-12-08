@@ -53,7 +53,7 @@ s8 func_0068AED0(ActorF2 *a) {
         return 0;
     }
     r = &D_00395720[id & 0x1F];
-    if (r->used == 0 || r->hasValue == 0) {
+    if (r->used == 0 || r->unk19 == 0) {
         return 0;
     }
     return r->value / 2;

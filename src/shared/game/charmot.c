@@ -159,7 +159,7 @@ void spawn_actor_surface_height_effects_by_mode_candidate(DrawObjFull *o, s32 b)
 void create_room24_effect22(f32 *pos);
 void construct_type7_local_flight_effect_from_mapped_style_and_matrix_y_axis_bearing(DrawObjFull *o, void *mtx, s32 n);
 void *create_child_render_work_and_optional_parent_matrix_candidate(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update);
-void follow_owner_point_1f0_and_initialize_class_dependent_effect_sound_once(void *e);
+void follow_parent_anchor(void *e);
 void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed);
 void func_00341EB0(void);       /* (SUBMAIN.BIN) the shot's draw */
 Shot *func_00551E30(s32 last);
@@ -790,7 +790,7 @@ void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed) 
             if (obj != NULL) {
                 flmatInit(&m);
                 flmatCopy33(&m, (u8 *)o + 0x50);
-                e = create_child_render_work_and_optional_parent_matrix_candidate(&m, pos, 0xFF, (u16)b, 0, 0x1A193, follow_owner_point_1f0_and_initialize_class_dependent_effect_sound_once);
+                e = create_child_render_work_and_optional_parent_matrix_candidate(&m, pos, 0xFF, (u16)b, 0, 0x1A193, follow_parent_anchor);
                 if (e != NULL) {
                     e[9] = (u32)o;
                     e[10] = (u32)obj;
@@ -835,13 +835,10 @@ void emit_position_audio_event_on_frame_crossing_candidate(s32 frame, DrawObjFul
     }
 }
 
-/* dispatch_actor_two_motion_banks_audio_and_effect_frame_schedules_candidate (not in C yet): the motion events (sounds, effects, steps at given frames) of the players' own
-   motions, by layer 0's motion (0x1F2) and then layer 1's (0x212); the rest in dispatch_additional_bank_one_motion_audio_and_effect_schedules_candidate. */
-
 /* dispatch_additional_bank_one_motion_audio_and_effect_schedules_candidate (not in C yet): the rest of the players' motion events, by layer 1's motion. */
 
 /* Motion events of one character's own motions (layer 1's, then layer 0's). */
-void emit_motion212_specific_frame_events_set_a_candidate(DrawObjFull *o, f32 speed) {
+void MotionEvents_005BB880(DrawObjFull *o, f32 speed) {
     switch (o->unk212) {
     case 0x65:
         MotEvent_Footstep(0x1E, o, 0, speed);

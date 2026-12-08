@@ -69,8 +69,8 @@ extern char D_0070DA10[];
 void func_003478F0(void);
 s32 gfx_decode_image_dispatch(char *name, void *buf, s32 flags, s32 size);
 s32 func_006A5A30(void);
-s32 func_006A5CB0(s32 a, s32 buf, s32 count, u16 tbp);
-void func_006A5F20(s32 a, s32 buf, s32 b, s32 tbp);
+s32 setup_image_packet_buffers(s32 a, s32 buf, s32 count, u16 tbp);
+s32 setup_file_image_packet_buffers(s32 a, s32 buf, s32 b, s32 tbp);
 extern u8 D_00720AA0[];
 void *memset(void *p, s32 c, u32 n);
 f32 func_00341860(f32 x);
@@ -329,11 +329,11 @@ s32 func_006A5BA0(void) {
     if (D_0048C00C[0] == 0) {
         gfx_decode_image_dispatch(D_0070D9E0, (void *)buf, 1, 0);
     }
-    buf = func_006A5CB0(0, buf, 0x28, D_003065E6[0]);
+    buf = setup_image_packet_buffers(0, buf, 0x28, D_003065E6[0]);
     if (D_0048C00C[0] == 0) {
         gfx_decode_image_dispatch(D_0070DA10, (void *)buf, 1, 0);
     }
-    func_006A5F20(0, buf, 1, D_003065E6[0] + 0x600);
+    setup_file_image_packet_buffers(0, buf, 1, D_003065E6[0] + 0x600);
     D_0048C00C[0] = 1;
     return func_006A5A30();
 }

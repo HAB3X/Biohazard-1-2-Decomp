@@ -14,7 +14,7 @@ s32 func_0069F620(ActorF2 *a);
 s32 flGetHierarchySI(const f32 *pos, s8 group);
 void Nav_GetNodePos(u8 *route, u8 node);
 ActorF2 *func_006EFE00(u8 *rec);
-void func_00614320(ActorF2 *a, u8 who);
+void start_actor_follow(ActorF2 *a, u8 who);
 u8 *decode_three_signed18bit_xyz_fields_to_integer_words_candidate(s32 *out, u8 *src, s32 mode, u8 *flag);
 s32 test_cached_primary_state_is_one_or_five_candidate(void *o);
 s32 func_0066B480(void);
@@ -70,7 +70,7 @@ ActorF2 *func_006EFB80(u8 *rec, u8 *src) {
     a->unkC43 = src[0];
     who = a->unkC43;
     a->target = D_00476DD0 + who * 0x1100;
-    func_00614320(a, who);
+    start_actor_follow(a, who);
     return a;
 }
 

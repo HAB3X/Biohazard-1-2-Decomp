@@ -103,7 +103,7 @@ void func_001A97A0(u8 room, u8 a, u8 b);
 void room_collision_load_adapter(u8 room, u8 a, u8 b);
 void Player_Step(DrawObjFull *obj);
 void func_00341EB0(DrawObjFull *obj);
-void initialize_custom_actor_health_and_modifiers_from_id_lookup_and_owned_bands_candidate(DrawObjFull *obj, u16 npc);
+void initialize_custom_actor(DrawObjFull *obj, u16 npc);
 s16 Char_GetHeldWeaponKind(DrawObjFull *obj);
 s32 refresh_actor_b9b_class_from_flags_and_percentage_candidate(DrawObjFull *obj);
 void func_005A5FC0(DrawObjFull *obj);
@@ -274,7 +274,7 @@ void initialize_or_restore_actor_slot_models(DrawObjFull *obj, u8 kind) {
             }
         }
         if (obj->unkBB4 != 0) {
-            initialize_custom_actor_health_and_modifiers_from_id_lookup_and_owned_bands_candidate(obj, obj->unkBB4);
+            initialize_custom_actor(obj, obj->unkBB4);
         } else {
             obj->unkB99 = D_0023AE78[obj->unkB98];
 #ifndef VERSION_F2 /* File 2 has no unkB9A */

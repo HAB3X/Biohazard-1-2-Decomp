@@ -678,9 +678,9 @@ gate_actor_health_adjustment_and_refresh_remote_class_candidate = 0x0062E5B0; //
 // called here, defined in game
 check_yaw_opposite_heading = 0x00635450; // type:func guess
 // called here, defined in game
-route_actor_surface_or_requested_substate_to_numeric_action_one_family_candidate = 0x00637240; // type:func
+start_action_one_for_request = 0x00637240; // type:func
 // called here, defined in game
-apply_immediate_resource_pair_recipe_or_start_actor_combination_action_candidate = 0x006375B0; // type:func
+combine_items = 0x006375B0; // type:func
 // called here, defined in game
 admit_resource_disassociation_action_and_clear_matching_current_equipment_candidate = 0x00637740; // type:func
 // called here, defined in game

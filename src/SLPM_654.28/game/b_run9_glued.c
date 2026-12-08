@@ -96,7 +96,7 @@ extern s16 D_00707EA6[];
 extern s16 D_0023C000;
 extern void *D_0023BFF4;
 extern DrawObjFull D_00476DD0[];
-s8 resolve_next_snapshot_route_edge_to_interaction_pose_outputs_candidate(Thing *t, u8 *id, s32 *yaw, Vec3 *pos);
+s8 resolve_next_route_edge_pose(Thing *t, u8 *id, s32 *yaw, Vec3 *pos);
 u8 resolve_actor_route_goal_with_trace(Thing *t, Vec3 *goal, Vec3 *from, f32 *pos);
 s8 gate_related_actor_admission_by_room_owner_authority_candidate(Thing *t, void *p, s32 a, s32 b, f32 c);
 s32 func_006C0950(Thing *t);
@@ -671,7 +671,7 @@ void func_006C2B40(Thing *t) {
 
     switch (t->act[2]) {
     case 0xFF:
-        if (resolve_next_snapshot_route_edge_to_interaction_pose_outputs_candidate(t, &v->link, &v->savedYaw, &v->saved) == 0) {
+        if (resolve_next_route_edge_pose(t, &v->link, &v->savedYaw, &v->saved) == 0) {
             func_006C4410(t);
             return;
         }

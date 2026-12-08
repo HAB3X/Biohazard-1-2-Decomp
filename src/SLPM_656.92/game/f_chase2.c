@@ -50,7 +50,7 @@ s32 turn_actor_yaw_by_signed_error_with_bounded_step_candidate(ActorF2 *a, s16 t
 void func_00678E60(ActorF2 *a, s32 motion, s32 mode);
 s32 Thing_IsInView(ActorF2 *a, f32 *pos, s32 range);
 void or_primary_animation_track_flags_82(ActorF2 *a);
-void func_00615DB0(ActorF2 *a, f32 x, f32 *pos, void *table);
+void move_actor_by_rotated_offset(ActorF2 *a, f32 x, f32 *pos, void *table);
 void func_00679280(ActorF2 *a, s32 motion, s8 mode, f32 frame);
 void attach_contact_descriptor_from_three_banks_to_owner_packet(ActorF2 *a, s32 id, s32 kind);
 void choose_scene_program_from_resource_type_and_descriptor_first_byte_candidate(ActorF2 *a, u8 first);
@@ -159,7 +159,7 @@ void func_0065AA20(ActorF2 *a) {
     }
 }
 
-/* Action handler: follows its target with func_00615DB0 while turning toward the heading at 0x9A, and moves to the next step with motion 0x32 once the turn is done; routes the actor's authority when the target is gone or no longer has flag 0x800. */
+/* Action handler: follows its target with move_actor_by_rotated_offset while turning toward the heading at 0x9A, and moves to the next step with motion 0x32 once the turn is done; routes the actor's authority when the target is gone or no longer has flag 0x800. */
 void func_00678580(ActorF2 *a) {
     ActorF2 *target;
 
@@ -173,14 +173,14 @@ void func_00678580(ActorF2 *a) {
         route_actor_authority_to_category_control_handler_or_local_default_state_candidate_00677260(a);
         return;
     }
-    func_00615DB0(a, 10.0f, a->unkC60, D_007267C8);
+    move_actor_by_rotated_offset(a, 10.0f, a->unkC60, D_007267C8);
     if (turn_actor_yaw_by_signed_error_with_bounded_step_candidate(a, a->unk9A - a->rot[1], 0x400) != 0) {
         a->act[2]++;
         func_00678E60(a, 0x32, 0);
     }
 }
 
-/* Action handler: unless its animation ended and f2_func_00687AD0 took over, probes the point (0, 110, 150) from the actor's heading; when the probe hits it follows the target with func_00615DB0, otherwise it starts motion 0x34 on the next step. */
+/* Action handler: unless its animation ended and f2_func_00687AD0 took over, probes the point (0, 110, 150) from the actor's heading; when the probe hits it follows the target with move_actor_by_rotated_offset, otherwise it starts motion 0x34 on the next step. */
 void func_006775C0(ActorF2 *a) {
     Vec3 hit;
     Vec3 normal;
@@ -197,11 +197,11 @@ void func_006775C0(ActorF2 *a) {
             activate_actor_animation_track_banks(a);
             return;
         }
-        func_00615DB0(a, 40.0f, a->unkC60, D_007267C8);
+        move_actor_by_rotated_offset(a, 40.0f, a->unkC60, D_007267C8);
     }
 }
 
-/* Action handler: waits for the animation to end, then starts motion 0x33; when the actor's target is gone or no longer has flag 0x800 it routes the actor's authority, otherwise it calls func_00615DB0 with the vector at 0xC60. */
+/* Action handler: waits for the animation to end, then starts motion 0x33; when the actor's target is gone or no longer has flag 0x800 it routes the actor's authority, otherwise it calls move_actor_by_rotated_offset with the vector at 0xC60. */
 void func_00678650(ActorF2 *a) {
     ActorF2 *target;
 
@@ -220,7 +220,7 @@ void func_00678650(ActorF2 *a) {
         route_actor_authority_to_category_control_handler_or_local_default_state_candidate_00677260(a);
         return;
     }
-    func_00615DB0(a, 10.0f, a->unkC60, D_007267C8);
+    move_actor_by_rotated_offset(a, 10.0f, a->unkC60, D_007267C8);
 }
 
 /* Action handler: once its target reaches state 0xB0 it starts motion 0x1D, works out the speed that carries it to a point offset from the target and marks the target 0x62; until then it counts a timer down and picks the next action when it runs out. */

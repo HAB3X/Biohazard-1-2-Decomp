@@ -65,7 +65,7 @@ void draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(UiSprite *s, s3
 void set_font_line_and_advance_size(s32 n);
 void set_active_font_packed_rgba(u32 rgba);
 void set_active_font_cursor_xy(s32 x, s32 y);
-void append_file_icon_upload_and_sprite_candidate(s32 n);
+void append_file_icon_sprite(s32 n);
 void enqueue_file_icon_packet(void);
 void func_006B6330(void *a, u8 *src, s32 from, s32 to);
 void func_1B43C0(void *text);
@@ -111,7 +111,7 @@ void func_006B66F0(void) {
     draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(&s, 1, -1);
     draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(D_0073FE70, count_cbyte_ui_descriptors(D_0073FE70), -1);
     if (D_00720BE0[0] == 3) {
-        append_file_icon_upload_and_sprite_candidate(((ListView *)D_0023BFBC)->unk3108);
+        append_file_icon_sprite(((ListView *)D_0023BFBC)->unk3108);
         enqueue_file_icon_packet();
         func_006C5F60();
         return;

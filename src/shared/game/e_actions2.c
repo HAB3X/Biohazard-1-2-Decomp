@@ -251,7 +251,7 @@ void Char_StepTiltTurn(DrawObjFull *o) {
     }
 }
 
-void interpolate_xyz_with_actor_alignment_curve_candidate(f32 *pos, const f32 *from, const f32 *to, f32 t, f32 n);
+void interpolate_position_smooth(f32 *pos, const f32 *from, const f32 *to, f32 t, f32 n);
 void Angle_Ease(s16 *h, const s16 *from, const s16 *to, f32 t, f32 n);
 
 typedef struct {
@@ -321,7 +321,7 @@ void Char_StepDoorAlign(DrawObjFull *o) {
                 frames = D_00306590.unkC ? 0xA : 0x14;
                 n = frames;
                 v->alignFrames--;
-                interpolate_xyz_with_actor_alignment_curve_candidate(o->unk38, o->unkC40, o->unkC34, n - v->alignFrames, n);
+                interpolate_position_smooth(o->unk38, o->unkC40, o->unkC34, n - v->alignFrames, n);
                 Angle_Ease(&o->unk92, (s16 *)o->unkC4E, &o->unkC4C, n - v->alignFrames, n);
                 o->unk4E4[0] = 0;
                 o->unk4E4[1] = 0;
@@ -355,7 +355,7 @@ void Char_StepDoorAlign(DrawObjFull *o) {
 extern u8 D_006DC188[];
 s16 Char_GetTurnSpeed(DrawObjFull *o);
 /* Steers the character left or right while it plays the turn-in-place motion. */
-void steer_states75_76_and_hold_descriptor2de(DrawObjFull *o) {
+void steer_by_state_75_76(DrawObjFull *o) {
     o->unk54A |= 0x14;
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {

@@ -117,3 +117,24 @@ void func_00656820(Thing *t) {
         break;
     }
 }
+
+void tick_wait_then_pick_pattern_b(Thing *t) {
+    switch (t->act[2]) {
+    case 0xFF:
+        FIELD(t, s8, VER(0xC36, 0xC54)) = 0x43;
+    case 0:
+        t->act[2] = 1;
+        for (D_0023BF30 = 0; D_0023BF30 < FIELD(t->anims, u8, 1); D_0023BF30++) {
+            FIELD((u8 *)t + (D_0023BF30 << 5), s8, 0x1FF) = 0;
+        }
+        if (FIELD(t, u16, 0x1F2) != 0x69) {
+            func_00658760(t, 1, 0, 0.0f, 15.0f);
+            break;
+        }
+    case 1:
+        if (tick_actor_animation_tracks_candidate(t, (D_0023BF20 >= 1.0f))) {
+            select_actor_state_one_pattern_with_health_weighted_rejection(t);
+        }
+        break;
+    }
+}

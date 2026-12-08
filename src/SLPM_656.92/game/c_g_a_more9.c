@@ -8,7 +8,7 @@ s32 Char_CheckZonesAndIdle(DrawObjFull *o);
 s32 Char_CheckAim(DrawObjFull *o);
 s32 Char_CheckQuickTurn(DrawObjFull *o);
 s32 Char_CheckTurn(DrawObjFull *o, u8 set);
-s32 leave_motion2004_family_with_animation_admission_candidate(DrawObjFull *o);
+s32 leave_walk_state(DrawObjFull *o);
 
 s32 func_00620E30(DrawObjFull *o);
 
@@ -34,7 +34,7 @@ s32 func_00620E30(DrawObjFull *o) {
     if (o->type == 0 && Char_CheckTurn(o, 0)) {
         return 1;
     }
-    if (o->type == 0 && leave_motion2004_family_with_animation_admission_candidate(o)) {
+    if (o->type == 0 && leave_walk_state(o)) {
         return 1;
     }
     return 0;

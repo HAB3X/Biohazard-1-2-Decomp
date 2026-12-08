@@ -73,11 +73,6 @@ u8 *address_item_icon_pixels_by_texture_stride(u8 *tex, s32 y) {
     return (u8 *)FIELD(tex, u32, 0x18) + FIELD(tex, s32, 0x10) * y;
 }
 
-/* The same for a file icon's picture (stride at 0x9C, pixels at 0xA4). */
-u8 *address_file_icon_pixels_by_texture_stride(u8 *tex, s32 y) {
-    return (u8 *)FIELD(tex, u32, 0xA4) + FIELD(tex, s32, 0x9C) * y;
-}
-
 void find_map_view_for_actor_room_and_rounded_height_candidate(Npc *n) {
     find_map_view_containing_room_with_height_layer_admission_candidate(FIELD(n, u8, 0x1E2), (s32)n->unk38[1]);
 }

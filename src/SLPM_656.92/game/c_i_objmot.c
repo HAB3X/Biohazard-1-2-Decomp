@@ -37,9 +37,9 @@ void func_00192BD0(void *anim, u16 layer, f32 frame);
 void consume_model_root_translation_delta(DrawObjFull *o, ObjAnim *a);
 u8 blend_actor_animation_track(DrawObjFull *o, u16 layer);
 void flBlendMotionEx(void *anim, void *other, u16 layer, f32 w, f32 inv);
-void dispatch_actor_two_motion_banks_audio_and_effect_frame_schedules_candidate(DrawObjFull *o, f32 speed);
-void dispatch_alternate_actor_two_motion_bank(DrawObjFull *o, f32 speed);
-void emit_motion212_specific_frame_events_set_a_candidate(DrawObjFull *o, f32 speed);
+void MotionEvents_005661C0(DrawObjFull *o, f32 speed);
+void MotionEvents_0056A440(DrawObjFull *o, f32 speed);
+void MotionEvents_005BB880(DrawObjFull *o, f32 speed);
 void dispatch_ce_three_motion_indexed_surface(DrawObjFull *o, f32 speed);
 void dispatch_ce_four_motion_indexed_surface(DrawObjFull *o, f32 speed);
 void dispatch_ce_five_motion_events(DrawObjFull *o, f32 speed);
@@ -47,7 +47,7 @@ void dispatch_ce_six_primary(DrawObjFull *o, f32 speed);
 void emit_motion212_specific_frame_events_set(DrawObjFull *o, f32 speed);
 void dispatch_ce_eight_motion_surface(DrawObjFull *o, f32 speed);
 void dispatch_ce_nine_motion_indexed_surface(DrawObjFull *o, f32 speed);
-void dispatch_scenario_specific_motion_audio_callback_candidate(DrawObjFull *o, f32 speed);
+void MotionEvents_00570310(DrawObjFull *o, f32 speed);
 void dispatch_extended_actor_ce_effect_sparse_types_to_fifteen_handlers(DrawObjFull *o, f32 speed);
 void dispatch_twenty_three_active_entity_category_callbacks_candidate(DrawObjFull *o, f32 speed);
 void MotEvent_Footstep(s32 frame, DrawObjFull *o, s32 se, f32 speed);
@@ -73,7 +73,7 @@ static inline f32 Value(f32 x) {
 s32 advance_actor_animation_track_and_extract_motion_candidate(DrawObjFull *o, u16 layer, f32 speed);
 void dispatch_ce_three_motion_indexed_surface(DrawObjFull *o, f32 speed);
 void dispatch_ce_nine_motion_indexed_surface(DrawObjFull *o, f32 speed);
-void dispatch_alternate_actor_two_motion_bank(DrawObjFull *o, f32 speed);
+void MotionEvents_0056A440(DrawObjFull *o, f32 speed);
 
 /* Advances all of the actor's animation tracks by the given speed and returns the result of the first track. */
 s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed) {

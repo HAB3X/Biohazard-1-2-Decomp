@@ -75,7 +75,7 @@ void set_item_message_cache_control_word_when_allocated_candidate(s32 x);
 void reset_ui_aux_flags_and_callback(void);
 s32 func_006B6A80(void);
 void Zone_CheckFloorSwitches(void *a);
-void dispatch_current_resource_use_by_actor_class_locality_and_eligibility_candidate(void *a);
+void update_held_item(void *a);
 void func_00639F40(void *a);
 void Char_UpdateHeadLook(void *a, u8 mode);
 void Char_UpdateFace(void *a);
@@ -186,7 +186,7 @@ void func_00651660(void) {
         Zone_CheckFloorSwitches(n);
         n->unkBBC &= ~0x80;
         if (n->unkBB8 & 0x80000000) {
-            dispatch_current_resource_use_by_actor_class_locality_and_eligibility_candidate(n);
+            update_held_item(n);
         }
         func_00639F40(n);
         Char_UpdateHeadLook(n, 6);

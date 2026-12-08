@@ -5,66 +5,56 @@ ADXF_GetStat  # link: multiple definition of `ADXF_GetStat'; build/SLPM_656.92/m
 ADXF_LoadPtFromAfsNw  # link: multiple definition of `ADXF_LoadPtFromAfsNw'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_lib_dw4
 ADXRNA_SetBitPerSmpl  # link: multiple definition of `ADXRNA_SetBitPerSmpl'; build/SLPM_656.92/main/c/src_shared_main_lib_shadowcr
 ADXRNA_SetNumChan  # link: multiple definition of `ADXRNA_SetNumChan'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_adx
-ADXSJD_GetBlkSmpl  # link: multiple definition of `ADXSJD_GetBlkSmpl'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_lib_sf3_an
-ADXSJD_GetSfreq  # link: multiple definition of `ADXSJD_GetSfreq'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_lib_sf3_anni
+ADXSJD_GetBlkSmpl  # link: uses a discarded function
+ADXSJD_GetSfreq  # link: uses a discarded function
 ADXSJD_Init  # link: uses a discarded function
-ADXSJD_SetInSj  # link: multiple definition of `ADXSJD_SetInSj'; build/SLPM_656.92/main/c/src_shared_main_lib_dmc3_lib_cri_a
-ADXSJE_ExecServer  # link: multiple definition of `ADXSJE_ExecServer'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_lib_dw4_cr
-ADXSJE_Finish  # link: multiple definition of `ADXSJE_Finish'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_lib_dw4_cri_ad
-ADXSJE_Init  # link: multiple definition of `ADXSJE_Init'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_lib_dw4_cri_adxe
+ADXSJD_SetInSj  # link: uses a discarded function
 ADXT_SetKeyString  # link: multiple definition of `ADXT_SetKeyString'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_adx
 ADXT_StartMemIdx  # link: multiple definition of `ADXT_StartMemIdx'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_adxt
 ADXT_StartSj  # link: multiple definition of `ADXT_StartSj'; build/SLPM_656.92/main/c/src_shared_main_lib_sf3_anniversary_
-CFT_GetMaxAlpha  # link: multiple definition of `CFT_GetMaxAlpha'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_cft.c
-CFT_GetVersionStr  # link: multiple definition of `CFT_GetVersionStr'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_cft
-CFT_Init  # link: uses a discarded function
-CFT_SetMaxAlpha  # link: uses a discarded function
 CnInetNetworkAveTcpPoll  # link: uses a discarded function
 Gs_ResetState  # link: uses a discarded function
 InitSystemCallTableAddress  # link: multiple definition of `InitSystemCallTableAddress'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_l
 M2VERR_SetCode  # link: uses a discarded function
-MPVM2V_Create  # import: doesn't link
-MPVM2V_Finish  # import: doesn't link
+MPVM2V_Create  # link: uses a discarded function
+MPVM2V_Finish  # link: uses a discarded function
 MWSFD_IsFrmCcs  # link: uses a discarded function
 MWSFD_IsFrmDivField  # link: multiple definition of `MWSFD_IsFrmDivField'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_m
 MWSFLSC_GetStmFname  # link: multiple definition of `MWSFLSC_GetStmFname'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_lib_dw4_
 MWSFSFX_IsFrmCcs  # link: multiple definition of `MWSFSFX_IsFrmCcs'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_mwsf
 MWSFSFX_SetColAdj  # link: first defined here
-MWSST_Destroy  # link: multiple definition of `MWSST_Destroy'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_mwsfsst
-Math_AcosKernel  # bytes: links, but differs
 McActConChk  # link: undefined reference to `D_00308D74'
 Newlib_OpenR  # link: uses a discarded function
-SFD_Finish  # link: multiple definition of `SFD_Finish'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_sfdlib.c.o
+SFD_Finish  # link: uses a discarded function
 SFD_IsHnSize  # link: multiple definition of `SFD_IsHnSize'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_sfdlib_s
 SFTST_SetTstFlg  # link: multiple definition of `SFTST_SetTstFlg'; build/SLPM_656.92/main/c/src_shared_main_browser_urls.c.o:
-SdrGetStateSend  # link: undefined reference to `D_00292F40'
-SdrInit  # link: undefined reference to `D_00292F40'
+SdrGetStateSend  # link: uses a discarded function
+SdrInit  # link: undefined reference to `D_0023BAF0'
 SdrSendReq  # link: uses a discarded function
 Sofdec_latch_component_eight_word_four_from_input_flag114C_candidate  # link: uses a discarded function
 Sofdec_latch_component_eight_word_zero_from_input_flag1148_candidate  # link: uses a discarded function
 _close_r  # link: uses a discarded function
-_fs_version  # link: multiple definition of `_fs_version'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_sony_libkernl
-_lf_version  # link: first defined here
+_fs_version  # link: undefined reference to `D_001EC2A0'
+_lf_version  # link: undefined reference to `D_001EC2A0'
 _lseek_r  # link: uses a discarded function
-_sceSifLoadElfPart  # link: multiple definition of `_sceSifLoadElfPart'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_sony_l
+_sceSifLoadElfPart  # link: uses a discarded function
 advance_queued_text_lifetimes  # link: undefined reference to `func_006AE930'
 alloc_clay_render_resource  # link: undefined reference to `U32Val'
 apply_stereo_mono_option  # link: undefined reference to `func_001ADDB0'
 ascii2sjis_sce  # link: undefined reference to `D_00216C50'
-begin_filename_AFS_load_using_shared_aligned_scratch_mode_zero  # link: multiple definition of `begin_filename_AFS_load_using_shared_aligned_scratch_mode_zero'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_lib_dw4_cri_ad
+begin_filename_AFS_load_using_shared_aligned_scratch_mode_zero  # link: multiple definition of `begin_filename_AFS_load_using_shared_aligned_scratch_mode_zero'; build/SLPM_
 clr_item_work  # link: undefined reference to `screen_gfx_reset'
 create_text_message_unless_suppressed  # link: undefined reference to `func_006AC490'
 draw_frame  # link: uses a discarded function
 draw_gated_ui_overlay_blocks  # link: uses a discarded function
-dvCiExecServer  # link: multiple definition of `dvCiExecServer'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_dvci.c
+dvCiExecServer  # link: undefined reference to `dvci_update_handle_from_request_state'
 dvCiGetNumTr  # link: uses a discarded function
 dvCiGetStat  # link: multiple definition of `dvCiGetStat'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_dvci.c.o:
 dvci_call_errfn  # link: multiple definition of `dvci_call_errfn'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_dvci.
 enter_light_render_mode  # link: undefined reference to `func_00341B20'
 flAllocMemoryS  # link: multiple definition of `flAllocMemoryS'; build/SLPM_656.92/main/c/src_shared_main_memory.c.o:(.text.
 flPS2ReleaseSystemMemory  # link: uses a discarded function
-flmatMakeViewport  # link: undefined reference to `D_0023BA4C'
-flmatrMakeViewport  # link: undefined reference to `func_00196C20'
+flmatMakeViewport  # link: undefined reference to `D_0023BA48'
 func_001AFBB0  # link: undefined reference to `D_00476DD0'
 func_001BC6C0  # try.py: 194 of 2 instructions differ (194 here)
 func_001CF7B0  # link: undefined reference to `func_00349E20'
@@ -77,7 +67,7 @@ htCiIsExistFcache  # link: uses a discarded function
 htCiIsExistFileOnHost  # link: uses a discarded function
 htCiOpen  # link: uses a discarded function
 htci_get_finf  # link: uses a discarded function
-iDisableIntc  # link: multiple definition of `iDisableIntc'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_lib_ico_sce_lib
+iDisableIntc  # link: undefined reference to `func_00114110'
 iEnableIntc  # link: multiple definition of `iEnableIntc'; build/SLPM_656.92/main/c/src_shared_main_lib_ico_sce_libkernl_
 init_slot4_and_request_primary  # link: undefined reference to `screen_gfx_reset'
 libsnap_send_op04_create_slot  # link: undefined reference to `D_00389750'
@@ -89,26 +79,12 @@ m2v_GetErrInf  # link: uses a discarded function
 m2v_SetErrFunc  # link: uses a discarded function
 mwPlyGetNumSkipDisp  # link: multiple definition of `mwPlyGetNumSkipDisp'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_lib_dw4_
 mwPlyGetNumSkipEmptyB  # link: multiple definition of `mwPlyGetNumSkipEmptyB'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_lib_dw
-mwSfdExecDecSvrHndl  # link: undefined reference to `func_00163930'
-mwsst_CalcWork  # link: multiple definition of `mwsst_CalcWork'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_mwsfss
-mwsst_Call32  # link: multiple definition of `mwsst_Call32'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_mwsfsst.
-mwsst_Call40  # link: uses a discarded function
-mwsst_Call44  # link: uses a discarded function
-mwsst_CreateExt  # link: multiple definition of `mwsst_CreateExt'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_mwsfs
-mwsst_DestroyExt  # link: multiple definition of `mwsst_DestroyExt'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_mwsf
-mwsst_Finish  # link: multiple definition of `mwsst_Finish'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_mwsfsst.
-mwsst_GetCb  # link: multiple definition of `mwsst_GetCb'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_mwsfsst.c
-mwsst_GetCbTbl  # link: multiple definition of `mwsst_GetCbTbl'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_mwsfss
-mwsst_GetStat  # link: multiple definition of `mwsst_GetStat'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_mwsfsst
-mwsst_Init  # link: multiple definition of `mwsst_Init'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_mwsfsst.c.
-mwsst_IsActive  # link: multiple definition of `mwsst_IsActive'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_mwsfss
-mwsst_Pause  # link: multiple definition of `mwsst_Pause'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_mwsfsst.c
-mwsst_Start  # link: multiple definition of `mwsst_Start'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_mwsfsst.c
-mwsst_Stop  # link: multiple definition of `mwsst_Stop'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_mwsfsst.c.
+mwSfdExecDecSvrHndl  # link: undefined reference to `func_00163A30'
 precompute_root_matrix_caches  # try.py: 143 of 139 instructions differ (148 here)
 prepare_area_member_update_aux  # link: undefined reference to `D_003BB520'
 read_actor_resource_signed_byte7  # try.py: 1 of 11 instructions differ
 release_scene_motion_resources  # link: undefined reference to `D_0048D990'
+release_scene_motion_resources_when_special_mode_active_candidate  # link: undefined reference to `D_0048CD00'
 request_gated_bank1_actor_sound  # link: undefined reference to `func_584790'
 rescache_alloc_load_type4  # link: undefined reference to `func_0034A380'
 route_session_op_810200_or_811DE0  # link: undefined reference to `func_00820200'
@@ -117,32 +93,32 @@ sceChdir  # link: multiple definition of `sceChdir'; build/SLPM_656.92/main/c/sr
 sceDeci2Close  # link: multiple definition of `sceDeci2Close'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_sony_libker
 sceDeci2GrpClose  # link: multiple definition of `sceDeci2GrpClose'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_sony_lib
 sceDelDrv  # link: multiple definition of `sceDelDrv'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_sony_libkernl_f
-sceMc2CheckAsync  # import: doesn't link
-sceMc2ChmodAsync  # link: undefined reference to `test_libmc2_handle_zero_or_one_has_registered_device_record_candidate'
+sceMc2CheckAsync  # link: undefined reference to `sceMc2Sync2'
+sceMc2ChmodAsync  # link: undefined reference to `D_00211F90'
 sceMc2CreateFileAsync  # link: undefined reference to `D_00211F90'
 sceMc2CreateSocket  # bytes: its code is bigger than this game's
 sceMc2DeleteAsync  # link: undefined reference to `D_00211F90'
 sceMc2DeleteSocket  # link: undefined reference to `D_00211F90'
-sceMc2End  # link: undefined reference to `D_00223280'
+sceMc2End  # link: undefined reference to `D_00211F90'
 sceMc2FormatAsync  # link: undefined reference to `D_00211F90'
 sceMc2GetDir  # link: multiple definition of `sceMc2GetDir'; build/SLPM_656.92/main/c/src_shared_main_lib_syphon_lib_func_
-sceMc2GetDirAsync  # link: undefined reference to `D_00211F90'
+sceMc2GetDirAsync  # link: undefined reference to `D_0025BA00'
 sceMc2GetInfo  # link: multiple definition of `sceMc2GetInfo'; build/SLPM_656.92/main/c/src_shared_main_lib_syphon_lib_func
 sceMc2GetInfoAsync  # link: undefined reference to `D_00211F90'
 sceMc2MkdirAsync  # link: undefined reference to `D_00211F90'
 sceMc2ReadFile  # link: multiple definition of `sceMc2ReadFile'; build/SLPM_656.92/main/c/src_shared_main_lib_syphon_lib_fun
-sceMc2ReadFileAsync  # link: undefined reference to `D_0025BA00'
-sceMc2SearchFileAsync  # link: undefined reference to `signal_shared_libmc2_work_dispatch_semaphore_candidate'
+sceMc2ReadFileAsync  # link: undefined reference to `D_00211F90'
+sceMc2SearchFileAsync  # link: undefined reference to `D_00211F90'
 sceMc2SearchSocket  # link: undefined reference to `D_00211F90'
 sceMc2UnformatAsync  # link: undefined reference to `D_00211F90'
 sceMc2WriteFileAsync  # link: undefined reference to `D_00211F90'
-sceOpen  # link: multiple definition of `sceOpen'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_sony_libkernl_fil
+sceOpen  # link: uses a discarded function
 sceRmdir  # link: multiple definition of `sceRmdir'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_sony_libkernl_fi
-sceSifLoadElf  # link: multiple definition of `sceSifLoadElf'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_sony_libker
-sceSifLoadElfPart  # link: multiple definition of `sceSifLoadElfPart'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_sony_li
-sceSifSearchModuleByAddress  # link: multiple definition of `sceSifSearchModuleByAddress'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_
-sceSifSearchModuleByName  # link: multiple definition of `sceSifSearchModuleByName'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_
-sceSifUnloadModule  # link: multiple definition of `sceSifUnloadModule'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_sony_l
+sceSifLoadElf  # link: multiple definition of `sceSifLoadElf'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_lib_dw4_sony_l
+sceSifLoadElfPart  # link: multiple definition of `sceSifLoadElfPart'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_lib_dw4_so
+sceSifSearchModuleByAddress  # link: uses a discarded function
+sceSifSearchModuleByName  # link: uses a discarded function
+sceSifUnloadModule  # link: uses a discarded function
 sceUmount  # link: multiple definition of `sceUmount'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_sony_libkernl_f
 service_after_frame  # link: uses a discarded function
 service_resource_root_switch  # link: undefined reference to `func_00349E20'
@@ -150,14 +126,14 @@ sfd_FinishModules  # link: uses a discarded function
 sfhds_GetHd  # link: uses a discarded function
 sfmps_GetHd  # link: uses a discarded function
 sfmps_UpdateOther  # link: uses a discarded function
-sfply_ExecOne  # link: undefined reference to `func_0017E5B0'
-sfvom_ChkPrepFlg  # link: multiple definition of `sfvom_ChkPrepFlg'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_lib_dw4_cri
+sfply_ExecOne  # link: undefined reference to `func_00172438'
+sfvom_ChkPrepFlg  # link: uses a discarded function
 sfvom_ChkTermFlg  # link: multiple definition of `sfvom_ChkTermFlg'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_sfdo
-sfxcnv_MakeTable  # bytes: links, but differs
+sfxcnv_MakeTable  # link: undefined reference to `func_0017C500'
 start_session_options  # link: uses a discarded function
-strtok  # link: undefined reference to `func_0010C558'
 test_actor_resource_byte6_nonzero  # try.py: 1 of 12 instructions differ
 test_actor_sound_selector_not_one  # link: undefined reference to `func_005445D0'
 test_any_room_owner_by_session_mode  # link: undefined reference to `func_00821C80'
 test_first_room_owner_by_session_mode  # link: undefined reference to `func_00821C30'
+test_related_actor_class_specific_flag_clear_candidate  # link: undefined reference to `func_631920'
 test_related_actor_flag_clear  # try.py: 1 of 48 instructions differ

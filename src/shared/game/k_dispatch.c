@@ -55,6 +55,7 @@ void request_actor_sound_on_primary_animation_frame_crossing_candidate(s32 frame
 void request_spatial_actor_sound_bank12(MotionActor *t, s32 sound, s32 a);
 void spawn_node41_effect_on_bank_one_animation_crossing_candidate(s32 frame, MotionActor *t, s32 a, f32 speed);
 
+#ifndef VERSION_F2 /* File 2 has its own copy of this function */
 /* Plays the sounds and applies the collision and descriptor changes of the 703300 actor's motions as their listed frames pass. */
 void dispatch_actor_703300_motion_frame_audio_and_event_crossings_candidate(MotionActor *t, f32 speed) {
     switch ((u16)t->layers[0].frame) {
@@ -125,6 +126,8 @@ void dispatch_actor_703300_motion_frame_audio_and_event_crossings_candidate(Moti
         break;
     }
 }
+#endif
+
 
 /* Runs the sound and node effect events of a long paired motion as its listed frames pass. */
 void dispatch_long_paired_motion_node_audio_and_effect41_schedules_candidate(MotionActor *t, f32 speed) {
@@ -164,6 +167,7 @@ void dispatch_long_paired_motion_node_audio_and_effect41_schedules_candidate(Mot
     }
 }
 
+#ifndef VERSION_F2 /* File 2 has its own copy of this function */
 /* Plays the sounds of fourteen primary motions as their listed frames pass. */
 void request_sound_crossings_for_fourteen_primary_clip_ids_candidate(MotionActor *t, f32 speed) {
     switch ((u16)t->layers[0].frame) {
@@ -217,7 +221,10 @@ void request_sound_crossings_for_fourteen_primary_clip_ids_candidate(MotionActor
         break;
     }
 }
+#endif
 
+
+#ifndef VERSION_F2 /* File 2 has its own copy of this function */
 /* Plays the sounds and surface effects of four indexed motions as their listed frames pass. */
 void dispatch_ce_four_motion_indexed_surface(MotionActor *t, f32 speed) {
     switch ((u16)t->layers[1].frame) {
@@ -267,7 +274,10 @@ void dispatch_ce_four_motion_indexed_surface(MotionActor *t, f32 speed) {
         break;
     }
 }
+#endif
 
+
+#ifndef VERSION_F2 /* File 2 has its own copy of this function */
 /* Plays the sounds of the 61c3e0 actor's primary motions as their listed frames pass. */
 void dispatch_actor_61c3e0_motion_primary_track_sound_crossings_candidate(MotionActor *t, f32 speed) {
     switch ((u16)t->layers[0].frame) {
@@ -316,7 +326,10 @@ void dispatch_actor_61c3e0_motion_primary_track_sound_crossings_candidate(Motion
         break;
     }
 }
+#endif
 
+
+#ifndef VERSION_F2 /* File 2 has its own copy of this function */
 /* Plays the sounds of the 61c3e0 actor's secondary motions as their listed frames pass. */
 void dispatch_actor_61c3e0_secondary_motion_sound_crossings_candidate(MotionActor *t, f32 speed) {
     switch ((u16)t->layers[0].frame) {
@@ -358,6 +371,8 @@ void dispatch_actor_61c3e0_secondary_motion_sound_crossings_candidate(MotionActo
         break;
     }
 }
+#endif
+
 
 /* Runs the sound and effect events of the extra bank one motions as their listed frames pass. */
 void dispatch_additional_bank_one_motion_audio_and_effect_schedules_candidate(MotionActor *t, f32 speed) {
@@ -567,6 +582,7 @@ void dispatch_additional_bank_one_motion_audio_and_effect_schedules_candidate(Mo
     }
 }
 
+#ifndef VERSION_F2 /* File 2 has its own copy of this function */
 /* Plays the sounds of the 6d actor's primary motions as their listed frames pass. */
 void dispatch_actor_6d_motion_primary_track_sound_crossings_candidate(MotionActor *t, f32 speed) {
     switch ((u16)t->layers[0].frame) {
@@ -665,6 +681,8 @@ void dispatch_actor_6d_motion_primary_track_sound_crossings_candidate(MotionActo
         break;
     }
 }
+#endif
+
 
 /* Plays the sounds, surface effects and events of the 6ce actor's motions as their listed frames pass. */
 void dispatch_actor_6ce_motion_sound_surface_and_event_crossings_candidate(MotionActor *t, f32 speed) {
@@ -1382,6 +1400,7 @@ void dispatch_thirty_seven_motion_audio_schedules_and_periodic_event11_candidate
     }
 }
 
+#ifndef VERSION_F2 /* File 2 has its own copy of this function */
 /* Runs the effect or sound handler for the type of an extended actor (sparse types up to fifteen handlers). */
 void dispatch_extended_actor_ce_effect_sparse_types_to_fifteen_handlers(MotionActor *t, f32 speed) {
     switch (t->unkCE1) {
@@ -1432,6 +1451,8 @@ void dispatch_extended_actor_ce_effect_sparse_types_to_fifteen_handlers(MotionAc
         break;
     }
 }
+#endif
+
 
 /* Plays the sounds of six motions of a related actor as their listed frames pass. */
 void request_related_actor_animation_crossing_sounds_for_six_motion_ids_candidate(MotionActor *t, f32 speed) {

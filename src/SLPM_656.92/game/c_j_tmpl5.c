@@ -13,7 +13,7 @@
 void activate_actor_animation_track_banks(Thing *o);
 void attach_contact_descriptor_from_three_banks_to_owner_packet(Thing *t, s32 a, s32 b);
 void dispatch_contact_effect_for_stored_reference_and_clear_target_class_word_candidate(Thing *t, u8 kind);
-void f2_func_0062DAE0(Thing *t);
+void reroll_actor_step(Thing *t);
 void flmatInit33(f32 *m);
 void func_005D9DB0(Thing *o, s32 motion, f32 start);
 void func_005E90D0(Thing *t, s32 act, s32 step);
@@ -123,7 +123,7 @@ void func_0062A330(Thing *t) {
     case 1:
         if (tick_actor_animation_tracks_candidate(t, 1.0f) == 2) {
             if (--t->unkE <= 0) {
-                f2_func_0062DAE0(t);
+                reroll_actor_step(t);
             }
         } else if (func_00630940(t)) {
             select_actor_target_response_then_adjust_approach_turn_and_restore_phase(t);

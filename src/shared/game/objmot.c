@@ -76,9 +76,9 @@ u8 blend_actor_animation_track(DrawObjFull *o, u16 layer);
 void *memset(void *p, s32 c, u32 n);
 s32 configure_actor_animation_track_candidate(DrawObjFull *o, MotionSet *ms, s32 motion, u16 layer, f32 start, f32 blend);
 void flBlendMotionEx(void *anim, void *other, u16 layer, f32 w, f32 inv);
-void dispatch_actor_two_motion_banks_audio_and_effect_frame_schedules_candidate(DrawObjFull *o, f32 speed);
-void dispatch_alternate_actor_two_motion_bank(DrawObjFull *o, f32 speed);
-void emit_motion212_specific_frame_events_set_a_candidate(DrawObjFull *o, f32 speed);
+void MotionEvents_005661C0(DrawObjFull *o, f32 speed);
+void MotionEvents_0056A440(DrawObjFull *o, f32 speed);
+void MotionEvents_005BB880(DrawObjFull *o, f32 speed);
 void dispatch_ce_three_motion_indexed_surface(DrawObjFull *o, f32 speed);
 void dispatch_ce_four_motion_indexed_surface(DrawObjFull *o, f32 speed);
 void dispatch_ce_five_motion_events(DrawObjFull *o, f32 speed);
@@ -86,7 +86,7 @@ void dispatch_ce_six_primary(DrawObjFull *o, f32 speed);
 void emit_motion212_specific_frame_events_set(DrawObjFull *o, f32 speed);
 void dispatch_ce_eight_motion_surface(DrawObjFull *o, f32 speed);
 void dispatch_ce_nine_motion_indexed_surface(DrawObjFull *o, f32 speed);
-void dispatch_scenario_specific_motion_audio_callback_candidate(DrawObjFull *o, f32 speed);
+void MotionEvents_00570310(DrawObjFull *o, f32 speed);
 void dispatch_extended_actor_ce_effect_sparse_types_to_fifteen_handlers(DrawObjFull *o, f32 speed);
 void dispatch_twenty_three_active_entity_category_callbacks_candidate(DrawObjFull *o, f32 speed);
 void lookup_first_nonzero_actor_motion_variant_descriptor_entry_candidate(DrawObjFull *o, s32 m, s32 x);
@@ -101,6 +101,7 @@ void MotEvent_Attack(s32 frame, DrawObjFull *o, s32 what, s32 b, f32 speed);
 void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed);
 void MotEvent_Footstep0(s32 frame, DrawObjFull *o, s32 a, f32 speed);
 void create_actor_effect_callback_after_resource_frame_crossing_candidate(s32 frame, DrawObjFull *o, s32 unused, f32 speed);
+void emit_alternate_actor_audio_range_on_frame_crossing_candidate(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed);
 void emit_model_node_audio_selector_on_frame_crossing_candidate(s32 frame, DrawObjFull *o, s32 a, f32 speed);
 void emit_position_audio_event_on_frame_crossing_candidate(s32 frame, DrawObjFull *o, s32 a, f32 speed);
 void dispatch_actor_6b4420_control_on_frame_crossing_candidate(s32 frame, DrawObjFull *o, s32 a, s32 unused, f32 speed);
@@ -320,13 +321,13 @@ void dispatch_actor_ce_effect(DrawObjFull *o, f32 speed) {
     }
     switch (o->unkCE1) {
     case 0:
-        dispatch_actor_two_motion_banks_audio_and_effect_frame_schedules_candidate(o, speed);
+        MotionEvents_005661C0(o, speed);
         break;
     case 1:
-        dispatch_alternate_actor_two_motion_bank(o, speed);
+        MotionEvents_0056A440(o, speed);
         break;
     case 2:
-        emit_motion212_specific_frame_events_set_a_candidate(o, speed);
+        MotionEvents_005BB880(o, speed);
         break;
     case 3:
         dispatch_ce_three_motion_indexed_surface(o, speed);
@@ -350,7 +351,7 @@ void dispatch_actor_ce_effect(DrawObjFull *o, f32 speed) {
         dispatch_ce_nine_motion_indexed_surface(o, speed);
         break;
     case 10:
-        dispatch_scenario_specific_motion_audio_callback_candidate(o, speed);
+        MotionEvents_00570310(o, speed);
         break;
     }
 }
@@ -703,11 +704,1119 @@ void dispatch_ce_nine_motion_indexed_surface(DrawObjFull *o, f32 speed) {
     }
 }
 
-#ifdef NON_MATCHING   /* generated from the original's tables; the case order and shared tails differ */
+/* Requests the sounds, effects and footsteps of the player character's motions as their listed frames pass: first by the motion of layer 0
+   (unk1F2), then by the motion of layer 1 (unk212), then the common motion event pass. */
+void MotionEvents_005661C0(DrawObjFull *o, f32 speed) {
+    switch (o->unk1F2) {
+    case 0xA0:
+        MotEvent_Footstep0(0xE, o, 0, speed);
+        MotEvent_Footstep0(0x2E, o, 0, speed);
+        break;
+    case 0xA1:
+        MotEvent_Footstep0(0xE, o, 0, speed);
+        MotEvent_Footstep0(0x2E, o, 0, speed);
+        break;
+    case 0xA2:
+        MotEvent_Footstep0(0x18, o, 0, speed);
+        MotEvent_Footstep0(0x34, o, 0, speed);
+        break;
+    case 0xA3:
+        MotEvent_Footstep0(0x18, o, 0, speed);
+        MotEvent_Footstep0(0x34, o, 0, speed);
+        break;
+    case 0xA4:
+        MotEvent_Footstep0(0x12, o, 0, speed);
+        MotEvent_Footstep0(0x32, o, 0, speed);
+        break;
+    case 0xA5:
+        MotEvent_Footstep0(0x28, o, 0, speed);
+        MotEvent_Footstep0(0x46, o, 0, speed);
+        break;
+    case 0xA6:
+        MotEvent_Footstep0(0x1E, o, 0, speed);
+        MotEvent_Footstep0(0x3E, o, 0, speed);
+        break;
+    case 0xA7:
+        MotEvent_Footstep0(0x24, o, 0, speed);
+        MotEvent_Footstep0(0x40, o, 0, speed);
+        break;
+    case 0xAF:
+        MotEvent_Footstep0(1, o, 0, speed);
+        MotEvent_Footstep0(0x1F, o, 0, speed);
+        break;
+    case 0xB0:
+        MotEvent_Footstep0(0x19, o, 0, speed);
+        MotEvent_Footstep0(0x41, o, 0, speed);
+        break;
+    case 0x17A:
+        MotEvent_Footstep0(0x12, o, 0, speed);
+        MotEvent_Footstep0(0x24, o, 0, speed);
+        break;
+    case 0x17B:
+        MotEvent_Footstep0(4, o, 0, speed);
+        MotEvent_Footstep0(0xA, o, 0, speed);
+        break;
+    }
+    {
+        switch (o->unk212) {
+        case 0x65:
+            MotEvent_Footstep(0x1A, o, 0, speed);
+            MotEvent_Footstep(0x46, o, 0, speed);
+            MotEvent_Footstep(0x74, o, 0, speed);
+            MotEvent_Effect(0x1A, o, 6, 0x81, 0, speed);
+            MotEvent_Effect(0x46, o, 6, 0x82, 0, speed);
+            MotEvent_Effect(0x74, o, 6, 0x81, 0, speed);
+            break;
+        case 0x66:
+            MotEvent_Footstep(0x1C, o, 0, speed);
+            MotEvent_Footstep(0x46, o, 0, speed);
+            MotEvent_Footstep(0x72, o, 0, speed);
+            MotEvent_Footstep(0xA0, o, 0, speed);
+            MotEvent_Effect(0x1C, o, 6, 0x41, 0, speed);
+            MotEvent_Effect(0x46, o, 6, 0x42, 0, speed);
+            MotEvent_Effect(0x72, o, 6, 0x41, 0, speed);
+            MotEvent_Effect(0xA0, o, 6, 0x42, 0, speed);
+            break;
+        case 0x67:
+            MotEvent_Footstep(0x1A, o, 0, speed);
+            MotEvent_Footstep(0x3C, o, 0, speed);
+            MotEvent_Footstep(0x60, o, 0, speed);
+            MotEvent_Footstep(0x82, o, 0, speed);
+            if (o->type == 0) {
+                MotEvent_Sound(0x58, o, 2, 8, speed);
+            } else {
+                emit_alternate_actor_audio_range_on_frame_crossing_candidate(0x58, o, 0, 5, speed);
+            }
+            MotEvent_Effect(0x1A, o, 6, 0x81, 0, speed);
+            MotEvent_Effect(0x3C, o, 6, 0x82, 0, speed);
+            MotEvent_Effect(0x60, o, 6, 0x81, 0, speed);
+            MotEvent_Effect(0x82, o, 6, 0x82, 0, speed);
+            break;
+        case 0x68:
+            MotEvent_Footstep(8, o, 0, speed);
+            MotEvent_Footstep(0x18, o, 0, speed);
+            break;
+        case 0x7C:
+            MotEvent_Footstep(0x1C, o, 0, speed);
+            MotEvent_Footstep(0x56, o, 0, speed);
+            MotEvent_Effect(0x1C, o, 6, 0x81, 0, speed);
+            MotEvent_Effect(0x56, o, 6, 0x82, 0, speed);
+            break;
+        case 0x7D:
+            MotEvent_Footstep(0x1A, o, 0, speed);
+            MotEvent_Footstep(0x32, o, 0, speed);
+            MotEvent_Effect(0x1A, o, 6, 0x81, 0, speed);
+            MotEvent_Effect(0x32, o, 6, 0x82, 0, speed);
+            break;
+        case 0x7E:
+            MotEvent_Footstep(0x10, o, 0, speed);
+            MotEvent_Footstep(0x3C, o, 0, speed);
+            MotEvent_Footstep(0x66, o, 0, speed);
+            MotEvent_Footstep(0x96, o, 0, speed);
+            MotEvent_Effect(0x10, o, 6, 0x41, 0, speed);
+            MotEvent_Effect(0x3C, o, 6, 0x42, 0, speed);
+            MotEvent_Effect(0x66, o, 6, 0x41, 0, speed);
+            MotEvent_Effect(0x96, o, 6, 0x42, 0, speed);
+            break;
+        case 0x7F:
+            MotEvent_Footstep(0, o, 0, speed);
+            MotEvent_Footstep(0x14, o, 0, speed);
+            break;
+        case 0x83:
+            MotEvent_Sound(0x40, o, 2, 0xA, speed);
+            break;
+        case 0x84:
+            MotEvent_Sound(0x1C, o, 2, 0xA, speed);
+            break;
+        case 0x85:
+            MotEvent_Footstep(0xA, o, 0, speed);
+            break;
+        case 0x86:
+            MotEvent_Footstep(0xC, o, 0, speed);
+            break;
+        case 0x87:
+            MotEvent_Footstep(0x1A, o, 0, speed);
+            MotEvent_Footstep(0x52, o, 0, speed);
+            MotEvent_Footstep(0x3C, o, 3, speed);
+            MotEvent_Sound(0x5C, o, 2, 0xA, speed);
+            MotEvent_Footstep(0x68, o, 3, speed);
+            break;
+        case 0x88:
+            MotEvent_Footstep(0x2A, o, 0, speed);
+            MotEvent_Footstep(0x2C, o, 3, speed);
+            MotEvent_Sound(0x70, o, 2, 0xA, speed);
+            break;
+        case 0x89:
+            MotEvent_Footstep(0x30, o, 0, speed);
+            MotEvent_Footstep(0x4C, o, 0, speed);
+            MotEvent_Footstep(0x6C, o, 0, speed);
+            MotEvent_Footstep(0x58, o, 3, speed);
+            MotEvent_Sound(0x7E, o, 2, 8, speed);
+            break;
+        case 0x8A:
+            MotEvent_Footstep(0x28, o, 0, speed);
+            MotEvent_Sound(0x32, o, 2, 0xA, speed);
+            break;
+        case 0x8B:
+            MotEvent_Footstep(0x28, o, 0, speed);
+            MotEvent_Sound(0x32, o, 2, 0xA, speed);
+            break;
+        case 0x92:
+            MotEvent_Footstep(0x2A, o, 0, speed);
+            MotEvent_Footstep(0x4C, o, 0, speed);
+            break;
+        case 0x8D:
+            MotEvent_Footstep(0xA, o, 0, speed);
+            MotEvent_Footstep(0x16, o, 0, speed);
+            break;
+        case 0x8E:
+            MotEvent_Footstep(0x50, o, 3, speed);
+            MotEvent_Sound(0x36, o, 2, 0xA, speed);
+            break;
+        case 0x8F:
+            MotEvent_Footstep(8, o, 3, speed);
+            MotEvent_Sound(0xA, o, 2, 0xA, speed);
+            break;
+        case 0x95:
+            MotEvent_Footstep(0x20, o, 0, speed);
+            MotEvent_Footstep(0x32, o, 0, speed);
+            break;
+        case 0x99:
+            MotEvent_Footstep(0x5C, o, 2, speed);
+            MotEvent_Footstep(0xBA, o, 2, speed);
+            break;
+        case 0x9A:
+            MotEvent_Effect(0x7E, o, 2, 0, 0, speed);
+            MotEvent_Footstep(0x30, o, 2, speed);
+            MotEvent_Footstep(0x5E, o, 2, speed);
+            MotEvent_Footstep(0x7E, o, 0, speed);
+            break;
+        case 0x9C:
+            break;
+        case 0x9F:
+            break;
+        case 0xA9:
+            MotEvent_Footstep(8, o, 0, speed);
+            MotEvent_Footstep(0x18, o, 0, speed);
+            MotEvent_Footstep(0x62, o, 0, speed);
+            MotEvent_Footstep(0x7E, o, 0, speed);
+            break;
+        case 0xAC:
+            MotEvent_Footstep(0x1D, o, 0, speed);
+            MotEvent_Footstep(0x32, o, 0, speed);
+            break;
+        case 0xAD:
+            MotEvent_Footstep(0x27, o, 0, speed);
+            MotEvent_Footstep(0x48, o, 0, speed);
+            MotEvent_Footstep(0x71, o, 0, speed);
+            MotEvent_Footstep(0x96, o, 0, speed);
+            break;
+        case 0xAE:
+            MotEvent_Footstep(0xC, o, 0, speed);
+            MotEvent_Footstep(0x46, o, 0, speed);
+            MotEvent_Footstep(0x68, o, 0, speed);
+            MotEvent_Footstep(0x8D, o, 0, speed);
+            break;
+        case 0xB1:
+            MotEvent_Footstep(0x14, o, 0, speed);
+            MotEvent_Footstep(0x26, o, 0, speed);
+            MotEvent_Footstep(0x7A, o, 0, speed);
+            MotEvent_Footstep(0x8C, o, 0, speed);
+            break;
+        case 0xB9:
+            MotEvent_Footstep(0xA, o, 0, speed);
+            MotEvent_Footstep(0x2A, o, 0, speed);
+            break;
+        case 0xBC:
+            MotEvent_Footstep(0x2C, o, 0, speed);
+            break;
+        case 0xBD:
+            MotEvent_Footstep(6, o, 0, speed);
+            MotEvent_Footstep(0x33, o, 0, speed);
+            MotEvent_Footstep(0x54, o, 0, speed);
+            MotEvent_Footstep(0x86, o, 0, speed);
+            break;
+        case 0xBE:
+            MotEvent_Footstep(0x37, o, 0, speed);
+            MotEvent_Footstep(0x52, o, 0, speed);
+            MotEvent_Footstep(0x86, o, 0, speed);
+            MotEvent_Footstep(0xA3, o, 0, speed);
+            break;
+        case 0xBF:
+            MotEvent_Footstep(0x2E, o, 0, speed);
+            break;
+        case 0xC0:
+            MotEvent_Footstep(0x32, o, 0, speed);
+            break;
+        case 0xC1:
+            MotEvent_Footstep(0x14, o, 0, speed);
+            MotEvent_Footstep(0x5E, o, 0, speed);
+            break;
+        case 0xC2:
+            MotEvent_Footstep(0x14, o, 0, speed);
+            MotEvent_Footstep(0x86, o, 0, speed);
+            break;
+        case 0xD5:
+            MotEvent_Footstep(0xC, o, 0, speed);
+            break;
+        case 0xD7:
+            MotEvent_Footstep(0xC, o, 0, speed);
+            MotEvent_Attack(0x12, o, 1, 0, speed);
+            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x12, o, 0, 0, speed);
+            break;
+        case 0xFC:
+            MotEvent_Attack(0x12, o, 1, 0, speed);
+            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x12, o, 0, 0, speed);
+            break;
+        case 0xFD:
+            MotEvent_Attack(0x12, o, 1, 0, speed);
+            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x12, o, 0, 0, speed);
+            break;
+        case 0xE3:
+            MotEvent_Footstep(0xC, o, 0, speed);
+            break;
+        case 0xE7:
+            MotEvent_Footstep(2, o, 0, speed);
+            MotEvent_Footstep(0x29, o, 0, speed);
+            MotEvent_Footstep(0x49, o, 0, speed);
+            MotEvent_Footstep(0x74, o, 0, speed);
+            MotEvent_Footstep(0xBE, o, 0, speed);
+            break;
+        case 0xE8:
+            MotEvent_Footstep(0, o, 0, speed);
+            MotEvent_Footstep(0x18, o, 0, speed);
+            MotEvent_Footstep(0x68, o, 0, speed);
+            MotEvent_Footstep(0x85, o, 0, speed);
+            MotEvent_Footstep(0xA5, o, 0, speed);
+            MotEvent_Footstep(0xC4, o, 0, speed);
+            break;
+        case 0xE9:
+            MotEvent_Sound(0xA, o, 2, 3, speed);
+            MotEvent_Footstep(0x14, o, 0, speed);
+            MotEvent_Footstep(0x2A, o, 0, speed);
+            MotEvent_Attack(0xA, o, 1, 0, speed);
+            MotEvent_Attack(0x18, o, 3, 0, speed);
+            break;
+        case 0xED:
+            MotEvent_Footstep(0x1C, o, 0, speed);
+            MotEvent_Footstep(0x1E, o, 0, speed);
+            MotEvent_Footstep(0x36, o, 0, speed);
+            break;
+        case 0x11E:
+            MotEvent_Footstep(0x3A, o, 0, speed);
+            MotEvent_Sound(0x12, o, 2, 3, speed);
+            MotEvent_Attack(0x10, o, 0, 0x7E, speed);
+            MotEvent_Attack(0x16, o, 3, 0, speed);
+            break;
+        case 0x154:
+            MotEvent_Footstep(0x2A, o, 0, speed);
+            MotEvent_Footstep(0x54, o, 0, speed);
+            MotEvent_Footstep(0x7A, o, 0, speed);
+            break;
+        case 0x155:
+            MotEvent_Footstep(0x3C, o, 0, speed);
+            MotEvent_Footstep(0x54, o, 0, speed);
+            MotEvent_Footstep(0x6A, o, 0, speed);
+            MotEvent_Footstep(0x8A, o, 0, speed);
+            break;
+        case 0x156:
+            MotEvent_Footstep(0x54, o, 0, speed);
+            MotEvent_Footstep(0x6E, o, 0, speed);
+            MotEvent_Footstep(0x8A, o, 0, speed);
+            MotEvent_Footstep(0xB2, o, 0, speed);
+            break;
+        case 0x157:
+            MotEvent_Footstep(0x28, o, 0, speed);
+            MotEvent_Footstep(0x5C, o, 0, speed);
+            MotEvent_Footstep(0x70, o, 0, speed);
+            MotEvent_Footstep(0x84, o, 0, speed);
+            MotEvent_Footstep(0x9E, o, 0, speed);
+            MotEvent_Footstep(0xB8, o, 0, speed);
+            break;
+        case 0x158:
+            emit_model_node_audio_selector_on_frame_crossing_candidate(0x24, o, 0, speed);
+            break;
+        case 0x159:
+            emit_model_node_audio_selector_on_frame_crossing_candidate(0x24, o, 0, speed);
+            break;
+        case 0x15A:
+        case 0x15B:
+            if (o->unk54F == 0x39) {
+                MotEvent_Attack(1, o, 0, 0xC8, speed);
+                MotEvent_Attack(0x64, o, 3, 0, speed);
+            }
+            break;
+        case 0x15C:
+            emit_model_node_audio_selector_on_frame_crossing_candidate(0x24, o, 0, speed);
+            break;
+        case 0x15D:
+            emit_model_node_audio_selector_on_frame_crossing_candidate(0x24, o, 0, speed);
+            break;
+        case 0x160:
+            MotEvent_Footstep(0x12, o, 0, speed);
+            break;
+        case 0x165:
+            MotEvent_Footstep(0x1C, o, 0, speed);
+            MotEvent_Footstep(0x24, o, 0, speed);
+            break;
+        case 0x169:
+            MotEvent_Footstep(0x14, o, 0, speed);
+            MotEvent_Footstep(0x20, o, 0, speed);
+            MotEvent_Footstep(0x36, o, 0, speed);
+            break;
+        case 0x172:
+            MotEvent_Footstep(8, o, 0, speed);
+            break;
+        case 0x174:
+            MotEvent_Footstep(0x10, o, 0, speed);
+            break;
+        case 0x17D:
+            MotEvent_Footstep(8, o, 0, speed);
+            break;
+        case 0x19A:
+            MotEvent_Footstep(0x16, o, 0, speed);
+            break;
+        case 0x19C:
+        case 0x19F:
+        case 0x1A1:
+            MotEvent_Effect(0x28, o, 4, 0, 0, speed);
+            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x28, o, 0, 6, speed);
+            break;
+        case 0x19D:
+            MotEvent_Footstep(8, o, 0, speed);
+            MotEvent_Footstep(0x1C, o, 0, speed);
+            break;
+        case 0x1A2:
+            MotEvent_Footstep(0x20, o, 0, speed);
+            MotEvent_Footstep(0x30, o, 0, speed);
+            break;
+        case 0x1A3:
+            MotEvent_Footstep(0x12, o, 0, speed);
+            MotEvent_Footstep(0x20, o, 0, speed);
+            break;
+        case 0x1A4:
+            MotEvent_Footstep(0x10, o, 0, speed);
+            MotEvent_Footstep(0x26, o, 0, speed);
+            break;
+        case 0x1A5:
+            MotEvent_Footstep(0x1E, o, 0, speed);
+            MotEvent_Footstep(0x46, o, 0, speed);
+            break;
+        case 0x1A6:
+            dispatch_actor_6b4420_control_on_frame_crossing_candidate(0, o, 2, 0, speed);
+            emit_actor_1b8c70_event_on_frame_crossing_candidate(0xE, o, 0, 2, speed);
+            break;
+        case 0x1A7:
+            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x14, o, 0, 6, speed);
+            break;
+        case 0x1A9:
+            MotEvent_Footstep(0x16, o, 0, speed);
+            break;
+        case 0x1AC:
+            MotEvent_Footstep(0xA, o, 0, speed);
+            MotEvent_Footstep(0x1C, o, 0, speed);
+            break;
+        case 0x1B1:
+            MotEvent_Footstep(0x22, o, 0, speed);
+            break;
+        case 0x1B2:
+            MotEvent_Footstep(0x20, o, 0, speed);
+            break;
+        case 0x1B3:
+            MotEvent_Footstep(0xE, o, 0, speed);
+            MotEvent_Footstep(0x26, o, 0, speed);
+            break;
+        case 0x1B4:
+            MotEvent_Footstep(0x1A, o, 0, speed);
+            MotEvent_Footstep(0x44, o, 0, speed);
+            break;
+        case 0x1C1:
+            MotEvent_Footstep(8, o, 0, speed);
+            MotEvent_Footstep(0x16, o, 0, speed);
+            break;
+        case 0x1C4:
+            MotEvent_Footstep(0xA, o, 0, speed);
+            MotEvent_Footstep(0x1C, o, 0, speed);
+            break;
+        case 0x1C9:
+            MotEvent_Footstep(0x12, o, 0, speed);
+            MotEvent_Footstep(0x24, o, 0, speed);
+            break;
+        case 0x1CA:
+            MotEvent_Footstep(0xC, o, 0, speed);
+            MotEvent_Footstep(0x20, o, 0, speed);
+            break;
+        case 0x1CB:
+            MotEvent_Footstep(0xC, o, 0, speed);
+            MotEvent_Footstep(0x24, o, 0, speed);
+            break;
+        case 0x1CC:
+            MotEvent_Footstep(0x1E, o, 0, speed);
+            MotEvent_Footstep(0x48, o, 0, speed);
+            break;
+        case 0x1D0:
+            MotEvent_Footstep(0xC, o, 0, speed);
+            MotEvent_Footstep(0x18, o, 0, speed);
+            break;
+        case 0x1D2:
+            MotEvent_Footstep(0x20, o, 0, speed);
+            MotEvent_Footstep(0x2E, o, 0, speed);
+            break;
+        case 0x1D3:
+            MotEvent_Footstep(0x14, o, 0, speed);
+            MotEvent_Footstep(0x20, o, 0, speed);
+            break;
+        case 0x1D5:
+            MotEvent_Footstep(0x20, o, 0, speed);
+            MotEvent_Footstep(0x2E, o, 0, speed);
+            break;
+        case 0x1D7:
+            MotEvent_Footstep(0x20, o, 0, speed);
+            MotEvent_Footstep(0x2E, o, 0, speed);
+            break;
+        case 0x1D8:
+            MotEvent_Footstep(0xC, o, 0, speed);
+            MotEvent_Footstep(0x20, o, 0, speed);
+            break;
+        case 0x1D9:
+            MotEvent_Footstep(0xC, o, 0, speed);
+            MotEvent_Footstep(0x20, o, 0, speed);
+            break;
+        case 0x1DB:
+            dispatch_actor_6b4420_control_on_frame_crossing_candidate(0, o, 2, 0, speed);
+            MotEvent_Effect(0, o, 5, 0x1D, 0, speed);
+            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x10, o, 0, 2, speed);
+            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x38, o, 0, 3, speed);
+            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x62, o, 0, 0x18, speed);
+            break;
+        case 0x1DC:
+            MotEvent_Footstep(0x10, o, 0, speed);
+            MotEvent_Footstep(0x26, o, 0, speed);
+            break;
+        case 0x1DD:
+            MotEvent_Footstep(0x1C, o, 0, speed);
+            MotEvent_Footstep(0x48, o, 0, speed);
+            break;
+        case 0xEB:
+            MotEvent_Footstep(0xD, o, 0, speed);
+            MotEvent_Footstep(0x1F, o, 0, speed);
+            break;
+        case 0xEC:
+            MotEvent_Footstep(0x28, o, 0, speed);
+            MotEvent_Footstep(0x3C, o, 0, speed);
+            break;
+        case 0x108:
+            emit_actor_1b8c70_event_on_frame_crossing_candidate(0xE, o, 0, 1, speed);
+            MotEvent_Sound(0xE, o, 2, 3, speed);
+            MotEvent_Attack(0xE, o, 2, 0, speed);
+            MotEvent_Attack(0x16, o, 3, 0, speed);
+            break;
+        case 0x109:
+            emit_actor_1b8c70_event_on_frame_crossing_candidate(0xE, o, 0, 1, speed);
+            MotEvent_Sound(0xE, o, 2, 3, speed);
+            MotEvent_Attack(0xE, o, 2, 0, speed);
+            MotEvent_Attack(0x16, o, 3, 0, speed);
+            break;
+        case 0x10A:
+            emit_actor_1b8c70_event_on_frame_crossing_candidate(0xE, o, 0, 1, speed);
+            MotEvent_Sound(0xE, o, 2, 3, speed);
+            MotEvent_Attack(0xE, o, 2, 0, speed);
+            MotEvent_Attack(0x16, o, 3, 0, speed);
+            break;
+        case 0x10C:
+            MotEvent_Footstep(0x16, o, 0, speed);
+            break;
+        case 0x10D:
+            MotEvent_Footstep(0xC, o, 0, speed);
+            break;
+        case 0x10E:
+            emit_actor_1b8c70_event_on_frame_crossing_candidate(0, o, 0, 0x11, speed);
+            break;
+        case 0x10F:
+            emit_actor_1b8c70_event_on_frame_crossing_candidate(0, o, 0, 0x11, speed);
+            break;
+        case 0x110:
+            emit_actor_1b8c70_event_on_frame_crossing_candidate(0, o, 0, 0x11, speed);
+            break;
+        case 0x115:
+            emit_actor_1b8c70_event_on_frame_crossing_candidate(0xE, o, 0, 1, speed);
+            MotEvent_Sound(0xE, o, 2, 3, speed);
+            MotEvent_Attack(0xE, o, 2, 0, speed);
+            MotEvent_Attack(0x12, o, 3, 0, speed);
+            break;
+        case 0x116:
+            emit_actor_1b8c70_event_on_frame_crossing_candidate(0xE, o, 0, 1, speed);
+            MotEvent_Sound(0xE, o, 2, 3, speed);
+            MotEvent_Attack(0x10, o, 2, 0, speed);
+            MotEvent_Attack(0x14, o, 3, 0, speed);
+            break;
+        case 0x117:
+            emit_actor_1b8c70_event_on_frame_crossing_candidate(0xE, o, 0, 1, speed);
+            MotEvent_Sound(0xE, o, 2, 3, speed);
+            MotEvent_Attack(0xE, o, 2, 0, speed);
+            MotEvent_Attack(0x12, o, 3, 0, speed);
+            break;
+        case 0x119:
+            MotEvent_Footstep(0x10, o, 0, speed);
+            MotEvent_Footstep(0x2A, o, 0, speed);
+            break;
+        case 0x11A:
+            MotEvent_Footstep(0x1C, o, 0, speed);
+            MotEvent_Footstep(0x30, o, 0, speed);
+            break;
+        case 0x346:
+            MotEvent_Footstep(0x1E, o, 0, speed);
+            MotEvent_Footstep(0x32, o, 0, speed);
+            break;
+        case 0x348:
+            MotEvent_Footstep(0x28, o, 0, speed);
+            MotEvent_Footstep(0x40, o, 0, speed);
+            break;
+        case 0x349:
+            MotEvent_Footstep(0xC, o, 0, speed);
+            MotEvent_Footstep(0x22, o, 0, speed);
+            MotEvent_Footstep(0x36, o, 0, speed);
+            break;
+        case 0x34E:
+            MotEvent_Footstep(0x16, o, 0, speed);
+            MotEvent_Footstep(0x28, o, 0, speed);
+            break;
+        case 0x350:
+            MotEvent_Footstep(0x1C, o, 0, speed);
+            MotEvent_Footstep(0x2A, o, 0, speed);
+            break;
+        case 0x351:
+            MotEvent_Footstep(0xC, o, 0, speed);
+            MotEvent_Footstep(0x22, o, 0, speed);
+            MotEvent_Footstep(0x36, o, 0, speed);
+            break;
+        case 0x1F9:
+            MotEvent_Footstep(0x18, o, 0, speed);
+            MotEvent_Footstep(0x2E, o, 0, speed);
+            MotEvent_Footstep(0x5A, o, 0, speed);
+            break;
+        case 0x1FB:
+            MotEvent_Footstep(0x20, o, 0, speed);
+            MotEvent_Footstep(0x32, o, 0, speed);
+            MotEvent_Footstep(0x60, o, 0, speed);
+            break;
+        case 0x1FF:
+            MotEvent_Footstep(0x20, o, 0, speed);
+            MotEvent_Footstep(0x32, o, 0, speed);
+            MotEvent_Footstep(0x46, o, 0, speed);
+            break;
+        case 0x200:
+            MotEvent_Footstep(0x1C, o, 0, speed);
+            MotEvent_Footstep(0x2A, o, 0, speed);
+            MotEvent_Footstep(0x38, o, 0, speed);
+            MotEvent_Footstep(0x50, o, 0, speed);
+            break;
+        case 0x201:
+            MotEvent_Footstep(0x14, o, 0, speed);
+            MotEvent_Footstep(0x54, o, 2, speed);
+            MotEvent_Footstep(0x130, o, 0, speed);
+            MotEvent_Footstep(0x172, o, 0, speed);
+            break;
+        case 0x205:
+            MotEvent_Footstep(4, o, 0, speed);
+            MotEvent_Footstep(0x40, o, 0, speed);
+            break;
+        case 0x206:
+            MotEvent_Footstep(0x14, o, 0, speed);
+            MotEvent_Footstep(0x50, o, 0, speed);
+            break;
+        case 0x207:
+            MotEvent_Footstep(0x10, o, 1, speed);
+            MotEvent_Sound(0x22, o, 2, 8, speed);
+            MotEvent_Footstep(0x24, o, 1, speed);
+            break;
+        case 0x208:
+            MotEvent_Footstep(0xA, o, 0, speed);
+            MotEvent_Footstep(0x40, o, 0, speed);
+            break;
+        case 0x209:
+            MotEvent_Footstep(0x10, o, 0, speed);
+            MotEvent_Footstep(0x4C, o, 0, speed);
+            break;
+        case 0x20A:
+            MotEvent_Footstep(6, o, 1, speed);
+            MotEvent_Sound(0x1A, o, 2, 8, speed);
+            MotEvent_Footstep(0x1C, o, 1, speed);
+            break;
+        case 0x20B:
+            MotEvent_Sound(0xC, o, 2, 0xA, speed);
+            MotEvent_Footstep(0xE, o, 0, speed);
+            MotEvent_Footstep(0x4E, o, 0, speed);
+            break;
+        case 0x20C:
+            MotEvent_Footstep(0x12, o, 0, speed);
+            MotEvent_Sound(0x20, o, 2, 0xA, speed);
+            MotEvent_Footstep(0x4E, o, 0, speed);
+            break;
+        case 0x20D:
+            MotEvent_Footstep(0xB, o, 1, speed);
+            MotEvent_Sound(0x10, o, 2, 8, speed);
+            MotEvent_Footstep(0x28, o, 1, speed);
+            break;
+        case 0x20E:
+            MotEvent_Footstep(2, o, 0, speed);
+            MotEvent_Footstep(0xC, o, 0, speed);
+            MotEvent_Sound(0x14, o, 2, 0xA, speed);
+            break;
+        case 0x20F:
+            MotEvent_Footstep(0xE, o, 0, speed);
+            MotEvent_Sound(0x14, o, 2, 0xA, speed);
+            MotEvent_Footstep(0x50, o, 0, speed);
+            break;
+        case 0x210:
+            MotEvent_Footstep(0, o, 1, speed);
+            MotEvent_Footstep(0xA, o, 1, speed);
+            MotEvent_Sound(0xE, o, 2, 8, speed);
+            break;
+        case 0x211:
+            MotEvent_Footstep(0x2C, o, 0, speed);
+            MotEvent_Footstep(0x68, o, 0, speed);
+            break;
+        case 0x212:
+            MotEvent_Footstep(2, o, 0, speed);
+            MotEvent_Footstep(0x48, o, 0, speed);
+            break;
+        case 0x213:
+            MotEvent_Footstep(0xE, o, 1, speed);
+            MotEvent_Sound(0x1E, o, 2, 8, speed);
+            MotEvent_Footstep(0x20, o, 1, speed);
+            break;
+        case 0x214:
+            MotEvent_Footstep(6, o, 0, speed);
+            MotEvent_Footstep(0x40, o, 0, speed);
+            break;
+        case 0x215:
+            MotEvent_Footstep(0xC, o, 0, speed);
+            MotEvent_Footstep(0x46, o, 0, speed);
+            break;
+        case 0x216:
+            MotEvent_Footstep(6, o, 1, speed);
+            MotEvent_Sound(0x18, o, 2, 8, speed);
+            MotEvent_Footstep(0x1A, o, 1, speed);
+            break;
+        case 0x21A:
+            MotEvent_Footstep(0x36, o, 0, speed);
+            MotEvent_Footstep(0x42, o, 0, speed);
+            break;
+        case 0x21B:
+            MotEvent_Footstep(0x2F, o, 0, speed);
+            MotEvent_Footstep(0x6A, o, 0, speed);
+            break;
+        case 0x21C:
+            MotEvent_Footstep(7, o, 0, speed);
+            MotEvent_Footstep(0x11, o, 0, speed);
+            break;
+        case 0x21D:
+            MotEvent_Footstep(0x23, o, 0, speed);
+            MotEvent_Footstep(0x2A, o, 0, speed);
+            break;
+        case 0x21E:
+            MotEvent_Footstep(0x71, o, 0, speed);
+            MotEvent_Footstep(0x99, o, 0, speed);
+            break;
+        case 0x222:
+            MotEvent_Footstep(0x66, o, 0, speed);
+            MotEvent_Footstep(0x84, o, 0, speed);
+            MotEvent_Sound(0x36, o, 0, 6, speed);
+            break;
+        case 0x223:
+            MotEvent_Footstep(0x5E, o, 0, speed);
+            MotEvent_Footstep(0x5F, o, 0, speed);
+            break;
+        case 0x229:
+            MotEvent_Footstep(0x5C, o, 0, speed);
+            break;
+        case 0x22A:
+            MotEvent_Footstep(0xD, o, 0, speed);
+            break;
+        case 0x22E:
+            MotEvent_Footstep(0x42, o, 0, speed);
+            break;
+        case 0x234:
+            MotEvent_Sound(0x22, o, 2, 8, speed);
+            MotEvent_Sound(0x96, o, 0, 6, speed);
+            MotEvent_Sound(0x96, o, 2, 0xC, speed);
+            MotEvent_Sound(0xE0, o, 2, 0xC, speed);
+            MotEvent_Sound(0x11A, o, 2, 0xC, speed);
+            MotEvent_Sound(0x1A8, o, 2, 0xC, speed);
+            MotEvent_Sound(0x1CC, o, 2, 0xC, speed);
+            MotEvent_Footstep(0x1B4, o, 4, speed);
+            MotEvent_Footstep(0x1D8, o, 4, speed);
+            break;
+        case 0x235:
+            MotEvent_Footstep(0x10B, o, 0, speed);
+            MotEvent_Footstep(8, o, 4, speed);
+            MotEvent_Footstep(0x3A, o, 4, speed);
+            break;
+        case 0x236:
+            MotEvent_Footstep(0x60, o, 0, speed);
+            break;
+        case 0x237:
+            MotEvent_Sound(0x1E, o, 2, 8, speed);
+            MotEvent_Sound(0x96, o, 0, 6, speed);
+            MotEvent_Sound(0x96, o, 2, 0xC, speed);
+            MotEvent_Sound(0xE0, o, 2, 0xC, speed);
+            MotEvent_Sound(0x11A, o, 2, 0xC, speed);
+            MotEvent_Footstep(0x1A8, o, 0, speed);
+            break;
+        case 0x2E1:
+            MotEvent_Footstep(0x18, o, 3, speed);
+            MotEvent_Footstep(0x40, o, 0, speed);
+            MotEvent_Footstep(0x54, o, 0, speed);
+            break;
+        case 0x246:
+            MotEvent_Footstep(0x24, o, 0, speed);
+            MotEvent_Footstep(0x3C, o, 0, speed);
+            break;
+        case 0x247:
+            MotEvent_Footstep(0x36, o, 0, speed);
+            MotEvent_Footstep(0x54, o, 0, speed);
+            MotEvent_Footstep(0x7C, o, 3, speed);
+            MotEvent_Footstep(0xA2, o, 0, speed);
+            break;
+        case 0x248:
+            MotEvent_Footstep(0x16, o, 0, speed);
+            MotEvent_Footstep(0x3E, o, 0, speed);
+            break;
+        case 0x249:
+            MotEvent_Footstep(0x20, o, 0, speed);
+            MotEvent_Footstep(0x66, o, 0, speed);
+            MotEvent_Footstep(0x84, o, 0, speed);
+            MotEvent_Footstep(0xAC, o, 0, speed);
+            MotEvent_Footstep(0xCA, o, 0, speed);
+            break;
+        case 0x24A:
+            MotEvent_Footstep(0x1C, o, 0, speed);
+            MotEvent_Footstep(0x34, o, 0, speed);
+            break;
+        case 0x24B:
+            MotEvent_Footstep(0x1C, o, 0, speed);
+            MotEvent_Footstep(0x34, o, 0, speed);
+            break;
+        case 0x24D:
+            MotEvent_Footstep(0x36, o, 0, speed);
+            MotEvent_Sound(0x72, o, 2, 0xC, speed);
+            MotEvent_Sound(0xB2, o, 2, 0xC, speed);
+            MotEvent_Sound(0xEA, o, 2, 0xC, speed);
+            MotEvent_Sound(0x112, o, 2, 0xC, speed);
+            break;
+        case 0x24E:
+            MotEvent_Footstep(2, o, 4, speed);
+            MotEvent_Footstep(0x38, o, 4, speed);
+            MotEvent_Sound(0x6E, o, 2, 0xC, speed);
+            MotEvent_Sound(0x94, o, 2, 0xC, speed);
+            MotEvent_Footstep(0xCC, o, 0, speed);
+            MotEvent_Footstep(0xF2, o, 0, speed);
+            MotEvent_Footstep(0x120, o, 0, speed);
+            MotEvent_Footstep(0x13C, o, 0, speed);
+            break;
+        case 0x254:
+            MotEvent_Footstep(0x10, o, 0, speed);
+            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x10, o, 0, 1, speed);
+            MotEvent_Sound(0x10, o, 2, 3, speed);
+            MotEvent_Attack(0x10, o, 2, 0, speed);
+            MotEvent_Attack(0x1E, o, 3, 0, speed);
+            break;
+        case 0x255:
+            MotEvent_Footstep(0x10, o, 0, speed);
+            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x10, o, 0, 1, speed);
+            MotEvent_Sound(0x10, o, 2, 3, speed);
+            MotEvent_Attack(0x10, o, 2, 0, speed);
+            MotEvent_Attack(0x1C, o, 3, 0, speed);
+            break;
+        case 0x256:
+            MotEvent_Footstep(0x14, o, 0, speed);
+            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x16, o, 0, 1, speed);
+            MotEvent_Sound(0x16, o, 2, 3, speed);
+            MotEvent_Effect(0x18, o, 3, 0x12, 0, speed);
+            MotEvent_Attack(0x16, o, 2, 0, speed);
+            MotEvent_Attack(0x1E, o, 3, 0, speed);
+            break;
+        case 0x258:
+            MotEvent_Footstep(0, o, 0, speed);
+            MotEvent_Footstep(0x12, o, 0, speed);
+            break;
+        case 0x259:
+            MotEvent_Footstep(0x12, o, 0, speed);
+            MotEvent_Footstep(0x20, o, 0, speed);
+            break;
+        case 0x25A:
+            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x1E, o, 0, 1, speed);
+            MotEvent_Sound(0x1E, o, 2, 3, speed);
+            MotEvent_Attack(0x20, o, 2, 0, speed);
+            MotEvent_Attack(0x28, o, 3, 0, speed);
+            MotEvent_Footstep(0x65, o, 0, speed);
+            break;
+        case 0x25B:
+            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x1E, o, 0, 1, speed);
+            MotEvent_Sound(0x1E, o, 2, 3, speed);
+            MotEvent_Footstep(0x1E, o, 0, speed);
+            MotEvent_Attack(0x26, o, 2, 0, speed);
+            MotEvent_Attack(0x2C, o, 3, 0, speed);
+            break;
+        case 0x25C:
+            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x24, o, 0, 1, speed);
+            MotEvent_Sound(0x24, o, 2, 3, speed);
+            MotEvent_Footstep(0x26, o, 0, speed);
+            MotEvent_Attack(0x28, o, 2, 0, speed);
+            MotEvent_Attack(0x2E, o, 3, 0, speed);
+            break;
+        case 0x25D:
+            MotEvent_Footstep(0x22, o, 0, speed);
+            MotEvent_Footstep(0x3D, o, 0, speed);
+            break;
+        case 0x25E:
+            MotEvent_Footstep(0x34, o, 0, speed);
+            MotEvent_Footstep(0x69, o, 0, speed);
+            break;
+        case 0x25F:
+            MotEvent_Footstep(0x18, o, 0, speed);
+            MotEvent_Footstep(0x4A, o, 0, speed);
+            break;
+        case 0x263:
+            MotEvent_Footstep(0xC, o, 0, speed);
+            MotEvent_Footstep(0x26, o, 0, speed);
+            MotEvent_Footstep(0x36, o, 0, speed);
+            break;
+        case 0x266:
+            MotEvent_Footstep(0xC, o, 0, speed);
+            MotEvent_Footstep(0x26, o, 0, speed);
+            MotEvent_Footstep(0x36, o, 0, speed);
+            break;
+        case 0x268:
+            MotEvent_Footstep(0x1E, o, 0, speed);
+            break;
+        case 0x269:
+            MotEvent_Footstep(0x12, o, 0, speed);
+            MotEvent_Footstep(0x26, o, 0, speed);
+            MotEvent_Footstep(0x3E, o, 0, speed);
+            break;
+        case 0x26B:
+            MotEvent_Footstep(0x3A, o, 0, speed);
+            break;
+        case 0x2D5:
+            MotEvent_Footstep(0x1A, o, 0, speed);
+            MotEvent_Footstep(0x36, o, 0, speed);
+            MotEvent_Footstep(0x5E, o, 0, speed);
+            break;
+        case 0x2D6:
+            MotEvent_Footstep(0x22, o, 0, speed);
+            break;
+        case 0x2D7:
+            MotEvent_Footstep(0x30, o, 0, speed);
+            MotEvent_Footstep(0x54, o, 0, speed);
+            MotEvent_Footstep(0x66, o, 0, speed);
+            MotEvent_Footstep(0x7B, o, 0, speed);
+            break;
+        case 0x2D8:
+            MotEvent_Footstep(0x26, o, 0, speed);
+            MotEvent_Footstep(0x3C, o, 0, speed);
+            MotEvent_Footstep(0x5A, o, 4, speed);
+            MotEvent_Footstep(0x74, o, 4, speed);
+            MotEvent_Footstep(0x8A, o, 4, speed);
+            MotEvent_Footstep(0xB4, o, 4, speed);
+            break;
+        case 0x2D9:
+            MotEvent_Footstep(0x14, o, 4, speed);
+            MotEvent_Footstep(0x32, o, 4, speed);
+            MotEvent_Footstep(0x54, o, 4, speed);
+            MotEvent_Footstep(0x76, o, 4, speed);
+            break;
+        case 0x2DD:
+            MotEvent_Footstep(0x1C, o, 0, speed);
+            MotEvent_Footstep(0x36, o, 0, speed);
+            MotEvent_Footstep(0x48, o, 0, speed);
+            break;
+        case 0x2DE:
+            MotEvent_Footstep(0x22, o, 4, speed);
+            MotEvent_Footstep(0x48, o, 4, speed);
+            break;
+        case 0x2DF:
+            MotEvent_Footstep(0x24, o, 4, speed);
+            MotEvent_Footstep(0x4C, o, 4, speed);
+            break;
+        case 0x302:
+            MotEvent_Footstep(0x26, o, 0, speed);
+            MotEvent_Footstep(0x46, o, 0, speed);
+            break;
+        case 0x303:
+            MotEvent_Footstep(0x26, o, 0, speed);
+            MotEvent_Footstep(0x46, o, 0, speed);
+            break;
+        case 0x305:
+            MotEvent_Footstep(0x1A, o, 0, speed);
+            MotEvent_Footstep(0x34, o, 0, speed);
+            MotEvent_Footstep(0x50, o, 0, speed);
+            break;
+        case 0x306:
+            MotEvent_Footstep(0x1A, o, 0, speed);
+            MotEvent_Footstep(0x34, o, 0, speed);
+            MotEvent_Footstep(0x50, o, 0, speed);
+            break;
+        case 0x307:
+            MotEvent_Footstep(0x26, o, 0, speed);
+            MotEvent_Footstep(0x42, o, 0, speed);
+            MotEvent_Footstep(0x60, o, 0, speed);
+            break;
+        case 0x308:
+            MotEvent_Footstep(0x26, o, 0, speed);
+            MotEvent_Footstep(0x42, o, 0, speed);
+            MotEvent_Footstep(0x60, o, 0, speed);
+            break;
+        case 0x309:
+            MotEvent_Footstep(0x22, o, 0, speed);
+            MotEvent_Footstep(0x42, o, 0, speed);
+            MotEvent_Footstep(0x68, o, 0, speed);
+            MotEvent_Footstep(0x8A, o, 0, speed);
+            MotEvent_Footstep(0xAC, o, 0, speed);
+            break;
+        case 0x30A:
+            MotEvent_Footstep(0x22, o, 0, speed);
+            MotEvent_Footstep(0x42, o, 0, speed);
+            MotEvent_Footstep(0x68, o, 0, speed);
+            MotEvent_Footstep(0x88, o, 0, speed);
+            MotEvent_Footstep(0xAC, o, 0, speed);
+            break;
+        case 0x30B:
+            MotEvent_Footstep(0x24, o, 0, speed);
+            break;
+        case 0x30E:
+            MotEvent_Footstep(0x14E, o, 0, speed);
+            MotEvent_Footstep(0x178, o, 0, speed);
+            MotEvent_Sound(0x3E, o, 0, 6, speed);
+            break;
+        case 0x364:
+            MotEvent_Footstep(8, o, 0, speed);
+            MotEvent_Footstep(0x16, o, 0, speed);
+            MotEvent_Footstep(0x90, o, 0, speed);
+            MotEvent_Footstep(0xA2, o, 0, speed);
+            MotEvent_Footstep(0xD0, o, 0, speed);
+            MotEvent_Footstep(0xE2, o, 0, speed);
+            MotEvent_Footstep(0xF4, o, 0, speed);
+            MotEvent_Footstep(0x19A, o, 0, speed);
+            MotEvent_Footstep(0x1BC, o, 0, speed);
+            break;
+        case 0x379:
+            MotEvent_Footstep(0x1E, o, 0, speed);
+            MotEvent_Footstep(0x2E, o, 0, speed);
+            MotEvent_Footstep(0x3C, o, 0, speed);
+            MotEvent_Footstep(0x6C, o, 0, speed);
+            MotEvent_Footstep(0x78, o, 0, speed);
+            MotEvent_Footstep(0x9E, o, 0, speed);
+            MotEvent_Footstep(0xB0, o, 0, speed);
+            break;
+        case 0x37A:
+            MotEvent_Footstep(0x1C, o, 0, speed);
+            MotEvent_Footstep(0x26, o, 0, speed);
+            MotEvent_Sound(0, o, 2, 3, speed);
+            MotEvent_Footstep(0x86, o, 0, speed);
+            MotEvent_Footstep(0xBC, o, 0, speed);
+            break;
+        case 0x37B:
+            MotEvent_Sound(0, o, 2, 3, speed);
+            break;
+        case 0x37F:
+            MotEvent_Sound(0, o, 2, 1, speed);
+            break;
+        case 0x380:
+            MotEvent_Footstep(0x154, o, 0, speed);
+            MotEvent_Footstep(0x180, o, 0, speed);
+            MotEvent_Sound(0x4A, o, 0, 6, speed);
+            break;
+        case 0x381:
+            MotEvent_Footstep(0xD7, o, 0, speed);
+            MotEvent_Footstep(0xEE, o, 0, speed);
+            MotEvent_Footstep(0x129, o, 0, speed);
+            MotEvent_Footstep(0x139, o, 0, speed);
+            break;
+        case 0x382:
+            MotEvent_Footstep(0xD, o, 0, speed);
+            MotEvent_Footstep(0x7F, o, 0, speed);
+            MotEvent_Footstep(0x150, o, 0, speed);
+            break;
+        case 0x383:
+            MotEvent_Sound(0, o, 0, 5, speed);
+            break;
+        case 0x386:
+            MotEvent_Footstep(0xC, o, 0, speed);
+            MotEvent_Footstep(0x16, o, 0, speed);
+            MotEvent_Sound(0x24, o, 2, 3, speed);
+            MotEvent_Footstep(0x4A, o, 0, speed);
+            MotEvent_Footstep(0x4E, o, 0, speed);
+            break;
+        case 0x97:
+            MotEvent_Footstep(0x4C, o, 0, speed);
+            MotEvent_Footstep(0x80, o, 0, speed);
+            MotEvent_Footstep(0x97, o, 0, speed);
+            break;
+        case 0xAA:
+            MotEvent_Footstep(0x12, o, 0, speed);
+            MotEvent_Footstep(0x30, o, 0, speed);
+            MotEvent_Footstep(0x9C, o, 0, speed);
+            MotEvent_Footstep(0xA8, o, 0, speed);
+            break;
+        case 0xB2:
+            MotEvent_Footstep(0x14, o, 0, speed);
+            MotEvent_Footstep(0x2E, o, 0, speed);
+            MotEvent_Footstep(0x98, o, 0, speed);
+            MotEvent_Footstep(0xAA, o, 0, speed);
+            break;
+        case 0xBA:
+            MotEvent_Footstep(0xC8, o, 0, speed);
+            MotEvent_Footstep(0xF8, o, 0, speed);
+            break;
+        case 0x399:
+            MotEvent_Sound(0xE, o, 2, 8, speed);
+            break;
+        case 0x39A:
+            MotEvent_Sound(0xA, o, 2, 8, speed);
+            MotEvent_Sound(0x26, o, 2, 0xC, speed);
+            break;
+        case 0x39B:
+            MotEvent_Sound(0xA, o, 2, 8, speed);
+            MotEvent_Sound(0x26, o, 2, 0xC, speed);
+            break;
+        case 0x39E:
+            MotEvent_Footstep(4, o, 0, speed);
+            break;
+        case 0x18D:
+            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x1E, o, 0, 4, speed);
+            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x20, o, 0, 4, speed);
+            dispatch_actor_6b4420_control_on_frame_crossing_candidate(0, o, 2, 0, speed);
+            break;
+        case 0x18E:
+            emit_actor_1b8c70_event_on_frame_crossing_candidate(0xA, o, 0, 2, speed);
+            dispatch_actor_6b4420_control_on_frame_crossing_candidate(0, o, 3, 0, speed);
+            break;
+        case 0x190:
+            break;
+        case 0x191:
+            emit_actor_1b8c70_event_on_frame_crossing_candidate(0x10, o, 0, 0x19, speed);
+            break;
+        case 0x192:
+            create_actor_effect_callback_after_resource_frame_crossing_candidate(0, o, 0, speed);
+            if (D_006E5940[(u16)o->unkCA8].flags & 0x20) {
+                emit_actor_1b8c70_event_on_frame_crossing_candidate(0xA, o, 0, 7, speed);
+                emit_actor_1b8c70_event_on_frame_crossing_candidate(0x32, o, 0, 2, speed);
+            }
+            break;
+        case 0x193:
+            emit_actor_1b8c70_event_on_frame_crossing_candidate(0xA, o, 0, 0x18, speed);
+            dispatch_actor_6b4420_control_on_frame_crossing_candidate(0x22, o, 5, 0, speed);
+            break;
+        }
+    }
+    dispatch_additional_bank_one_motion_audio_and_effect_schedules_candidate(o, speed);
+}
 
-/* Player motions' timed events (sounds and effects at frames), by the second motion (unk1F2)
-   and the motion (unk212); then dispatch_additional_bank_one_motion_audio_and_effect_schedules_candidate's. */
-void dispatch_alternate_actor_two_motion_bank(DrawObjFull *o, f32 speed) {
+/* Requests the sounds and footsteps of the alternate player character's motions as their listed frames pass: first by the motion
+   of layer 0 (unk1F2), then by the motion of layer 1 (unk212), then the common motion event pass. */
+void MotionEvents_0056A440(DrawObjFull *o, f32 speed) {
     switch (o->unk1F2) {
     case 0xA0:
         MotEvent_Footstep0(0x26, o, 0, speed);
@@ -879,6 +1988,12 @@ void dispatch_alternate_actor_two_motion_bank(DrawObjFull *o, f32 speed) {
         MotEvent_Footstep(0x4A, o, 2, speed);
         MotEvent_Footstep(0x5C, o, 0, speed);
         break;
+    case 0x9C:
+        break;
+    case 0x9F:
+        break;
+    case 0xA8:
+        break;
     case 0xA9:
         MotEvent_Footstep(0x28, o, 0, speed);
         MotEvent_Footstep(0x44, o, 0, speed);
@@ -1020,8 +2135,8 @@ void dispatch_alternate_actor_two_motion_bank(DrawObjFull *o, f32 speed) {
     case 0x159:
         emit_model_node_audio_selector_on_frame_crossing_candidate(0x24, o, 0, speed);
         break;
-    case 0x15B:
     case 0x15A:
+    case 0x15B:
         if (o->unk54F == 0x39) {
             MotEvent_Attack(1, o, 0, 0xC8, speed);
             MotEvent_Attack(0x64, o, 3, 0, speed);
@@ -1053,12 +2168,16 @@ void dispatch_alternate_actor_two_motion_bank(DrawObjFull *o, f32 speed) {
     case 0x36B:
         MotEvent_Footstep(0x38, o, 0, speed);
         break;
+    case 0x36C:
+        break;
     case 0x36D:
         MotEvent_Footstep(0x42, o, 0, speed);
         break;
     case 0x370:
         MotEvent_Footstep(0x25, o, 0, speed);
         MotEvent_Footstep(0x3E, o, 0, speed);
+        break;
+    case 0x371:
         break;
     case 0x372:
         MotEvent_Footstep(0x41, o, 0, speed);
@@ -1099,11 +2218,8 @@ void dispatch_alternate_actor_two_motion_bank(DrawObjFull *o, f32 speed) {
     case 0x19A:
         MotEvent_Footstep(0x28, o, 0, speed);
         break;
-    case 0x19F:
     case 0x19C:
-        MotEvent_Effect(0x28, o, 4, 0, 0, speed);
-        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x28, o, 0, 6, speed);
-        break;
+    case 0x19F:
     case 0x1A1:
         MotEvent_Effect(0x28, o, 4, 0, 0, speed);
         emit_actor_1b8c70_event_on_frame_crossing_candidate(0x28, o, 0, 6, speed);
@@ -1150,15 +2266,13 @@ void dispatch_alternate_actor_two_motion_bank(DrawObjFull *o, f32 speed) {
         MotEvent_Footstep(0x1E, o, 0, speed);
         MotEvent_Footstep(0x44, o, 0, speed);
         break;
-    case 0x371:
-    case 0x36C:
-    case 0x1BE:
-    case 0x1BD:
-    case 0x1B8:
     case 0x1B5:
-    case 0xA8:
-    case 0x9F:
-    case 0x9C:
+        break;
+    case 0x1B8:
+        break;
+    case 0x1BD:
+        break;
+    case 0x1BE:
         break;
     case 0x1D0:
         MotEvent_Footstep(0x14, o, 0, speed);
@@ -1847,7 +2961,6 @@ void dispatch_alternate_actor_two_motion_bank(DrawObjFull *o, f32 speed) {
     }
     dispatch_additional_bank_one_motion_audio_and_effect_schedules_candidate(o, speed);
 }
-#endif
 
 /* Starts motion on every layer the set has (from start, blending over blend frames) and notes
    it in each layer. */

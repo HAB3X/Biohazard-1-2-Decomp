@@ -9,6 +9,14 @@
 #include "effect.h"
 #include "options.h"
 
+/* File 2's names for the same functions and data. */
+#ifdef VERSION_F2
+#define D_00341EB0 func_00341EB0
+#define select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390 select_variant_f_motion_or_tick_when_already_selected_candidate_005BCC30
+#define D_00343030 func_00343030
+#define configure_all_animation_tracks_from_category_motion_descriptor_candidate func_0057CC60
+#endif
+
 s32 func_00340940(Zone *z, s32 *xz, s32 n);
 void dispatch_linked_collision_proxy_callback_from_type_high_bit_candidate(Zone *z);
 ItemObj *ItemObj_New(s32 id, s32 a);
@@ -80,6 +88,13 @@ s32 query_grid_b_first_list_with_triangle_segment_hit_candidate(const f32 *from,
 void select_actor_family_motion_descriptor_with_transition_specific_blend_candidate(DrawObjFull *o, s32 motion, f32 start);
 void set_actor_family_primary_substate_and_reinitialize_phase_timer(DrawObjFull *o, s32 a, s32 b);
 void flmatCopy(f32 *dst, const f32 *src);
+void select_linked_sequence_motion_with_signed_selector_and_zero_blend_arguments(DrawObjFull *o, s32 a);
+void set_seven_sequence_part_visibility_bytes_from_mask_38(DrawObjFull *o);
+void EvFlag_PutAsOurs(s32 id, s32 on);
+void request_bank2_sound_remapped(f32 *pos, s32 a);
+f32 set_room_gated_effect_visibility(Obj250L *e);
+void advance_room_gated_effect_channels_and_countdown_by_two_candidate(Obj250L *e);
+void rotate_vector_by_low16_turn_angle_about_y_candidate(f32 *v, s16 angle);
 void insert_or_replace_bounded_position_record_by_byte_id_candidate(void *rec);
 
 /* Finds the first live proxy zone (kind 0x83) of a given sub-kind and, if the point is not inside its polygon, sets who stepped in and runs the proxy's callback; stops at the first live match either way. */
@@ -417,7 +432,7 @@ typedef struct {
     u8 pad0[0xB1E];
     u8 unkB1E;
     u8 unkB1F;
-    u8 padB20[0xBD8 - 0xB20];
+    u8 padB20[VER(0xBD8, 0xBF4) - 0xB20];
     s16 unkBD8;
     s16 padBDA;
     s16 unkBDC;
@@ -859,10 +874,6 @@ extern s8 D_006D56E8[][5];
 extern s8 D_006D56E9[][5];
 extern s8 D_006D56EA[][5];
 extern s16 D_0023BDA4;
-#ifdef VERSION_F2
-#define D_00341EB0 func_00341EB0
-#define select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390 select_variant_f_motion_or_tick_when_already_selected_candidate_005BCC30
-#endif
 extern u8 D_00341EB0[];
 
 /* Creates a shot of weapon `item` for an owner at a position, with the matrix it flies by and no end of life: its kind, one byte at 0x30 and the contact descriptor come from the weapon table. */
@@ -1112,4 +1123,73 @@ void init_model_bound_effect(Obj250L *e) {
     e->unkC = 0xF;
     e->draw = D_00343030;
     e->owner = parent;
+}
+
+extern u8 D_0071A050[][0x60];
+extern u32 D_0048AD90[];
+
+/* A linked sequence actor that follows the actor it belongs to (o->unk24): while that one is in state 1 with step 0xD7 to 0xD9 it waits for the event bit 0x8000000 (then restarts itself with an 0x88-frame wait and 0x41-frame lead) or, at 0xD9, sets its parts, event flag 0x1C and a sound; otherwise it ends; after that it fades. */
+void follow_linked_sequence_actor(DrawObjFull *o) {
+    DrawObjFull *parent = (DrawObjFull *)o->unk24;
+
+    if (o->act[2] == 0) {
+        if (parent->act[0] == 1) {
+            switch (parent->act[1]) {
+            case 0xD8:
+                tick_actor_animation_tracks_candidate(o, 1.0f);
+            case 0xD7:
+                if (D_0048AD90[0] & 0x8000000) {
+                    o->act[1] = 1;
+                    o->act[2] = 0;
+                    o->unkE = 0x88;
+                    *(s16 *)o->unk10 = 0x41;
+                    select_linked_sequence_motion_with_signed_selector_and_zero_blend_arguments(o, 2);
+                }
+                break;
+            case 0xD9:
+                select_linked_sequence_motion_with_signed_selector_and_zero_blend_arguments(o, 1);
+                set_seven_sequence_part_visibility_bytes_from_mask_38(o);
+                EvFlag_PutAsOurs(0x1C, 1);
+                request_bank2_sound_remapped(o->unk38, 0x67);
+                D_0071A050[o->unkB98][0] = 1;
+                o->act[2] = 1;
+                break;
+            default:
+                o->act[0] = 3;
+                break;
+            }
+        } else {
+            o->act[0] = 3;
+        }
+    } else {
+        tick_fade_linked_sequence(o);
+    }
+}
+
+extern Vec3 D_006D81C8;
+
+/* Builds a room-gated effect that sits on a joint of the actor it follows: the offset from the table (z -10 and the effect turned half a circle for kind 1) is turned by the actor's heading and added to the joint's position, with the height the room gating returns, then it counts down its channels. */
+void init_room_gated_effect_matrix(Obj250L *e) {
+    Vec3 offset = D_006D81C8;
+    f32 height;
+    DrawObjFull *parent;
+    u8 *joints;
+
+    height = set_room_gated_effect_visibility(e);
+    if (e->unk5 == 1) {
+        e->unk23E = 2;
+        e->unk92 = -0x8000;
+        offset.z = -10.0f;
+    }
+    parent = e->target;
+    joints = (u8 *)parent->model + 0x820;
+    flmatInit(e->unk50.m[0]);
+    func_00340210(0, parent->unk92, 0, &e->unk50);
+    rotate_vector_by_low16_turn_angle_about_y_candidate(&offset.x, parent->unk92);
+    e->unk50.m[3][0] = offset.x + (*(Mat44 **)(joints + e->unk4 * 4))->m[3][0];
+    e->unk50.m[3][1] = parent->unk38[1] + height;
+    e->unk50.m[3][2] = offset.z + (*(Mat44 **)(joints + e->unk4 * 4))->m[3][2];
+    e->mtx = &e->unk50;
+    e->draw = D_00343030;
+    advance_room_gated_effect_channels_and_countdown_by_two_candidate(e);
 }

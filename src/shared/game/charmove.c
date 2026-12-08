@@ -397,7 +397,7 @@ s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
 s32 test_actor_substate_blocks_resource_action_with_auxiliary_mode_exception_candidate(DrawObjFull *o, u16 item);
 s32 test_actor_flags_and_mode_specific_resource_action_blocking_candidate(DrawObjFull *o, u8 what);
 s32 Char_StartPickUp(DrawObjFull *o, u8 item);
-s32 apply_resource_quantity_policy_refresh_depletion_and_mark_local_use_candidate(DrawObjFull *o, u8 item);
+s32 apply_item_use_result(DrawObjFull *o, u8 item);
 void func_0062CF10(DrawObjFull *o, u8 item);
 s8 test_owned_resource_use_by_template_flag_priority_candidate(u8 item, DrawObjFull *o);
 void request_actor_sound_or_class1_remap(DrawObjFull *o, s32 a);
@@ -436,11 +436,11 @@ s32 test_resource_below_capacity_and_available_compatible_inventory_quantity(Dra
 s32 Char_CheckActionButton(DrawObjFull *o);
 f32 func_003400C0(s16 a);
 u8 shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
-s32 prepare_contact_offset_alignment_target_candidate(DrawObjFull *o, s32 angle, f32 dist);
+s32 prepare_contact_alignment(DrawObjFull *o, s32 angle, f32 dist);
 s32 derive_room_grid_object_exit_half_height_and_conditionally_uncount_candidate(DrawObjFull *o);
 s32 Char_DoZoneAction(DrawObjFull *o, u8 b);
 void dispatch_first_proxy_outside_polygon(f32 *pos, DrawObjFull *o, u8 a);
-void promote_actor_cdd_high_flag_from_action_five_resource_contact_candidate(DrawObjFull *o);
+void ready_held_item_use(DrawObjFull *o);
 s8 calculate_actor_cdd_reduction_from_input_edges_or_owned_actor_gate_candidate(DrawObjFull *o);
 void set_actor_flag_10000_and_local_status_byte_on_authority_candidate(DrawObjFull *o);
 void execute_admitted_aux_actor_cross_room_action_then_reset_flags_and_state_candidate(DrawObjFull *o);
@@ -466,7 +466,7 @@ void Player_PutAwayHandItem(DrawObjFull *o);
 void clear_actor_ba0_bit_80000(DrawObjFull *o);
 void clear_nonnull_class_zero_actor_d28_word(DrawObjFull *o);
 void func_00636F90(DrawObjFull *o);
-s32 override_pending_hit_response_for_selected_54f_action_classes_candidate(DrawObjFull *o);
+s32 override_hit_reaction(DrawObjFull *o);
 void Npc_WayStand(DrawObjFull *o);
 void Npc_WayWalkTo(DrawObjFull *o);
 void tick_FB7_two_point_approach_using_substate_six_candidate(DrawObjFull *o);
@@ -551,7 +551,7 @@ void dispatch_actor_category_cleanup_candidate(DrawObjFull *o, f32 speed);
 s8 advance_and_evaluate_actor_animation_channel_in_bank_candidate(DrawObjFull *o, s32 a, s32 b, f32 speed);
 void blend_actor_primary_and_secondary_channel_nodes_candidate(DrawObjFull *o, s32 a, f32 w, f32 inv);
 s32 advance_actor_animation_track_and_extract_motion_candidate(DrawObjFull *o, u16 layer, f32 speed);
-void interpolate_xyz_with_actor_alignment_curve_candidate(f32 *pos, const f32 *from, const f32 *to, f32 t, f32 n);
+void interpolate_position_smooth(f32 *pos, const f32 *from, const f32 *to, f32 t, f32 n);
 void Angle_Ease(s16 *h, const s16 *from, const s16 *to, f32 t, f32 n);
 
 /* The collision sphere (0x1AC): keeps last frame's, then moves it towards its target (0xCB8)
@@ -2337,7 +2337,7 @@ extern f32 D_00728480[];
 extern u8 D_0048BF93[];
 extern u8 D_0048BF7D[];
 void func_00633540(DrawObjFull *o, s32 a);
-void func_007DC7A0(DrawObjFull *o);
+void func_7DC7A0(DrawObjFull *o);
 void func_006BC0C0(void);
 #endif
 s32 Player_UpdateVirus(DrawObjFull *o) {
@@ -2564,7 +2564,7 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
                     o->act[3] = 0;
                     Char_SaveStart(o);
 #ifdef VERSION_F2
-                    func_007DC7A0(o);
+                    func_7DC7A0(o);
 #else
                     relocate_single_actor_to_admitted_plain_node_candidate(o);
 #endif
@@ -2613,7 +2613,7 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
 #endif
             if (o->type == 0 && o->isNpc && o->unk1E2 != D_00306590.unk1C) {
 #ifdef VERSION_F2
-                func_007DC7A0(o);
+                func_7DC7A0(o);
 #else
                 relocate_single_actor_to_admitted_plain_node_candidate(o);
 #endif
@@ -2864,7 +2864,7 @@ void Char_UpdateHeldItem(DrawObjFull *o) {
         return;
     }
     if (o->type == 0 && o->kind == D_0048BF60.unk1D) {
-        if (apply_resource_quantity_policy_refresh_depletion_and_mark_local_use_candidate(o, item) != 0) {
+        if (apply_item_use_result(o, item) != 0) {
             func_0062CF10(o, item);
         }
     } else {
@@ -2874,7 +2874,7 @@ void Char_UpdateHeldItem(DrawObjFull *o) {
                 request_actor_sound_or_class1_remap(o, 1);
                 return;
             case 1:
-                if (apply_resource_quantity_policy_refresh_depletion_and_mark_local_use_candidate(o, item) == 0) {
+                if (apply_item_use_result(o, item) == 0) {
                     return;
                 }
                 break;
@@ -3878,7 +3878,7 @@ s8 reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(DrawObjFu
     s8 n;
     s32 k;
 
-    promote_actor_cdd_high_flag_from_action_five_resource_contact_candidate(o);
+    ready_held_item_use(o);
     n = CDD(o) & 0x7F;
     k = (CDD(o) & 0x80) ? 2 : 1;
     n -= (s8)(calculate_actor_cdd_reduction_from_input_edges_or_owned_actor_gate_candidate(o) * k);
@@ -3952,7 +3952,7 @@ s32 Char_CheckObstacle(DrawObjFull *o) {
     switch ((u16)k) {
     case 4:
     case 0x10:
-        if ((o->ctrl.pressed & 0x20) && prepare_contact_offset_alignment_target_candidate(o, 0x2000, 50.0f)) {
+        if ((o->ctrl.pressed & 0x20) && prepare_contact_alignment(o, 0x2000, 50.0f)) {
             if (k == 4) {
                 o->act[0] = 1;
                 o->act[1] = 0x13;
@@ -3976,7 +3976,7 @@ s32 Char_CheckObstacle(DrawObjFull *o) {
             if ((o->unkBA0 & 0x4000) && !(s8)derive_room_grid_object_exit_half_height_and_conditionally_uncount_candidate(o)) {
                 break;
             }
-            if (prepare_contact_offset_alignment_target_candidate(o, 0x2000, 50.0f)) {
+            if (prepare_contact_alignment(o, 0x2000, 50.0f)) {
                 if (k == 8) {
                     o->act[0] = 1;
                     o->act[1] = 0x14;
@@ -3997,7 +3997,7 @@ s32 Char_CheckObstacle(DrawObjFull *o) {
         break;
     case 0x40:
         if (o->ctrl.pressed & 0x20) {
-            if (!(u8)prepare_contact_offset_alignment_target_candidate(o, 0x2000, 50.0f)) {
+            if (!(u8)prepare_contact_alignment(o, 0x2000, 50.0f)) {
                 return 0;
             }
             o->act[0] = 1;
@@ -4011,7 +4011,7 @@ s32 Char_CheckObstacle(DrawObjFull *o) {
         break;
     case 0x100:
         if (o->ctrl.pressed & 0x20) {
-            if (!(u8)prepare_contact_offset_alignment_target_candidate(o, 0x2000, 50.0f)) {
+            if (!(u8)prepare_contact_alignment(o, 0x2000, 50.0f)) {
                 return 0;
             }
             o->act[0] = 1;
@@ -4025,7 +4025,7 @@ s32 Char_CheckObstacle(DrawObjFull *o) {
         break;
     case 0x80:
         if (o->ctrl.pressed & 0x20) {
-            if (!(u8)prepare_contact_offset_alignment_target_candidate(o, 0x2000, 50.0f)) {
+            if (!(u8)prepare_contact_alignment(o, 0x2000, 50.0f)) {
                 return 0;
             }
             o->act[0] = 1;
@@ -4039,7 +4039,7 @@ s32 Char_CheckObstacle(DrawObjFull *o) {
         break;
     case 0x800:
         if (o->ctrl.pressed & 0x20) {
-            if (!(u8)prepare_contact_offset_alignment_target_candidate(o, 0x2000, 50.0f)) {
+            if (!(u8)prepare_contact_alignment(o, 0x2000, 50.0f)) {
                 return 0;
             }
             o->act[0] = 1;
@@ -4053,7 +4053,7 @@ s32 Char_CheckObstacle(DrawObjFull *o) {
         break;
     case 0x200:
         if (o->ctrl.pressed & 0x20) {
-            if (!(u8)prepare_contact_offset_alignment_target_candidate(o, 0x2000, 50.0f)) {
+            if (!(u8)prepare_contact_alignment(o, 0x2000, 50.0f)) {
                 return 0;
             }
             o->act[0] = 1;
@@ -5600,7 +5600,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
         if (o->unkBA0 & 0xB8) {
             return;
         }
-        if (override_pending_hit_response_for_selected_54f_action_classes_candidate(o) != 0) {
+        if (override_hit_reaction(o) != 0) {
             return;
         }
         o->act[0] = 5;
@@ -5616,7 +5616,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
         }
         if (gate_actor_health_adjustment_and_refresh_remote_class_candidate(o, h->f138, 0) != 0) {
             o->unk544 = 0;
-            if (override_pending_hit_response_for_selected_54f_action_classes_candidate(o) != 0) {
+            if (override_hit_reaction(o) != 0) {
                 return;
             }
             if (hp > 1) {
@@ -5629,7 +5629,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
             Char_SaveStart(o);
             serialize_actor_state_message_candidate(o, 5);
         } else {
-            if (override_pending_hit_response_for_selected_54f_action_classes_candidate(o) != 0) {
+            if (override_hit_reaction(o) != 0) {
                 return;
             }
             o->act[0] = 3;
@@ -7852,7 +7852,7 @@ s32 Char_SlideToDoorSpot(DrawObjFull *o) {
                 n = D_00306590.unkC != 0 ? 8 : 16;
             }
             FIELD(o, s16, 0x12)--;
-            interpolate_xyz_with_actor_alignment_curve_candidate(o->unk38, o->unkC40, o->unkC34, n - FIELD(o, s16, 0x12), n);
+            interpolate_position_smooth(o->unk38, o->unkC40, o->unkC34, n - FIELD(o, s16, 0x12), n);
             Angle_Ease(&o->unk92, &FIELD(o, s16, 0xC4E), &o->unkC4C, n - FIELD(o, s16, 0x12), n);
             if (FIELD(o, s16, 0x12) == 0) {
                 o->unk38[0] = o->unkC34[0];

@@ -15,7 +15,7 @@ s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *
 extern u32 D_0048AD90[];
 extern void (*D_00707B10[])(void);
 
-s32 test_script_position_below_100_or_global_bit8_clear_candidate(void *o);
+s32 test_near_script_position(void *o);
 void PlayerFlag_Put(s32 id, s32 on, u8 player);
 
 s32 test_actor_within_20_of_script_position_1124_candidate(u8 *o) {
@@ -37,7 +37,7 @@ s32 func_006C4AC0(u8 *o) {
 }
 
 s32 test_script_position_or_global_flag20000_candidate(void *o) {
-    if (test_script_position_below_100_or_global_bit8_clear_candidate(o)) {
+    if (test_near_script_position(o)) {
         return 1;
     }
     return (D_0048AD90[0] & 0x20000) != 0;

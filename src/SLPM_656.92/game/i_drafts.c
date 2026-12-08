@@ -79,7 +79,7 @@ void func_006D1620(ActorF2 *a) {
 
 /* Counts the frames the actor stays on the same 8-unit grid cell in x and z; any move to another cell restarts the count.
    Not matching: the original keeps the returned halfword in a register shifted left (dsll32 at every return) and loads all four positions before the first compare; 8 attempts. */
-s16 func_006BED10(ActorF2 *a) {
+s16 count_frames_in_same_cell(ActorF2 *a) {
     ActorAltF2 *alt = (ActorAltF2 *)a;
 
     if (a->unk16C == 0) {

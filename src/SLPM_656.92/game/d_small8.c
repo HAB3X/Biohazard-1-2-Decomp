@@ -15,7 +15,7 @@ extern u32 D_0048FFFC[];
 s8 tick_actor_animation_tracks_candidate(ActorD *a, f32 speed);
 void activate_actor_animation_track_banks(ActorD *a);
 void select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(ActorD *a, s32 motion);
-void f2_func_0062DAE0(ActorD *a);
+void reroll_actor_step(ActorD *a);
 s32 func_00630940(ActorD *a);
 void select_actor_target_response_then_adjust_approach_turn_and_restore_phase(ActorD *a);
 void func_005D9DB0(ActorD *a, s32 motion, f32 start);
@@ -63,7 +63,7 @@ void func_0062D980(ActorD *a) {
             if (func_00630940(a) != 0) {
                 select_actor_target_response_then_adjust_approach_turn_and_restore_phase(a);
             } else {
-                f2_func_0062DAE0(a);
+                reroll_actor_step(a);
             }
             a->unkC48 = 0;
             slot = a->unkBB0;

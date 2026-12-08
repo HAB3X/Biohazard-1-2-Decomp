@@ -15,7 +15,7 @@ Obj250L *create_child_render_work_and_optional_parent_matrix_candidate(Mat44 *m,
 void func_005BA250(Obj250L *p);
 void update_effect_with_random_yaw(Obj250L *e);
 void set_render_work_and_children_three_float_parameter_override_candidate(Obj250L *p, f32 r, f32 g, f32 b);
-void delay_sampled_effect_then_hold_and_fade_child_scalars_before_release(Obj250L *e);
+void update_sampled_effect_fade_out(Obj250L *e);
 void request_bank2_sound_remapped(f32 *pos, s32 a);
 /* The model slots' pose matrices (from 0xB20). */
 typedef struct PoseTable {
@@ -51,7 +51,7 @@ void tick_surface_mark(Obj250L *e);
 s32 func_005445D0(const f32 *pos);
 void resolve_global_scene_track_header_and_relative_group_pointer(s32 unused, void **out, s32 n);
 void initialize_render_work_child_matrix_records_candidate(Obj250L *p, void *def, void *parts, s32 mask);
-void update_delayed_sampled_effect_with_restart_release_or_hold_completion_modes(Obj250L *p);
+void update_sampled_effect(Obj250L *p);
 s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
 
 extern u8 D_00343030[];
@@ -200,7 +200,7 @@ void spawn_surface_effect1e(void *unused, const f32 *at) {
     p[1] = Coll_GetFloorHeight(p, &kind, 0x81);
     if (kind == 0x81) {
         p[1] += 3.0f;
-        e = create_child_render_work_and_optional_parent_matrix_candidate(0, p, 0xFF, 0x1E, 0, 0x1A193, delay_sampled_effect_then_hold_and_fade_child_scalars_before_release);
+        e = create_child_render_work_and_optional_parent_matrix_candidate(0, p, 0xFF, 0x1E, 0, 0x1A193, update_sampled_effect_fade_out);
         if (e != NULL) {
             set_render_work_and_children_three_float_parameter_override_candidate(e, D_00239CF0, 0.0f, 0.0f);
             ((EffectView *)e)->unkA8 = D_00239D80;
@@ -389,7 +389,7 @@ void spawn_yaw_effects_72_73_74(DrawObjFull *o) {
     create_child_render_work_with_default_callback_tail_adapter_candidate(&m, at, 0, 0x72, 0, 0x1A193);
     create_child_render_work_with_default_callback_tail_adapter_candidate(&m, at, 0, 0x73, 0, 0x1A193);
     func_00340310(0x4000, o->unk92, 0, &m);
-    e = create_child_render_work_and_optional_parent_matrix_candidate(&m, at, 0xFF, 0x74, 0, 0x1A193, delay_sampled_effect_then_hold_and_fade_child_scalars_before_release);
+    e = create_child_render_work_and_optional_parent_matrix_candidate(&m, at, 0xFF, 0x74, 0, 0x1A193, update_sampled_effect_fade_out);
     if (e != NULL) {
         e->unk12 = 0x12C;
         e->unkF0 = D_00239CCC;
@@ -499,7 +499,7 @@ void create_room24_effect22(const f32 *at) {
             resolve_global_scene_track_header_and_relative_group_pointer((s32)e, table, (u16)e->unk206);
             def = table[0];
             parts = table[1];
-            e->update = update_delayed_sampled_effect_with_restart_release_or_hold_completion_modes;
+            e->update = update_sampled_effect;
             e->kind = 0xC;
             e->draw = D_00343030;
             e->ofs[0] = at[0];

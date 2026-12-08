@@ -195,8 +195,8 @@ void advance_actor_phase_1150_and_clear_fd0_fd2_fd3(Npc *n);
 f32 Char_GetDistance(Npc *n, f32 *pos);
 s32 test_script_position_or_global_flag8_without_flag20000_candidate(Npc *n);
 void steer_actor_toward_indexed_fixed_script_position_candidate(Npc *n, s32 a);
-void start_fcc_script_motion_and_idle_when_finished_candidate(Npc *n, s32 a);
-s32 test_script_position_below_100_or_global_bit8_clear_candidate(Npc *n);
+void start_scripted_motion(Npc *n, s32 a);
+s32 test_near_script_position(Npc *n);
 s32 test_actor_within_20_of_script_position_1124_candidate(Npc *n, s32 a);
 s32 test_actor_signed_fcc_equals_zero(Npc *n);
 s32 test_script_position_or_global_flag20000_candidate(Npc *n);
@@ -1287,15 +1287,15 @@ void tick_actor_sixteen_phase_fixed_position_command_script_candidate(Npc *n) {
         break;
     case 2:
         steer_actor_toward_indexed_fixed_script_position_candidate(n, 0);
-        if (test_script_position_below_100_or_global_bit8_clear_candidate(n)) {
+        if (test_near_script_position(n)) {
             advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
         } else if (test_actor_within_20_of_script_position_1124_candidate(n, 0)) {
             advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
         }
         break;
     case 3:
-        start_fcc_script_motion_and_idle_when_finished_candidate(n, 0);
-        if (test_script_position_below_100_or_global_bit8_clear_candidate(n)) {
+        start_scripted_motion(n, 0);
+        if (test_near_script_position(n)) {
             advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
         } else if (test_actor_signed_fcc_equals_zero(n)) {
             advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
@@ -1323,7 +1323,7 @@ void tick_actor_sixteen_phase_fixed_position_command_script_candidate(Npc *n) {
         }
         break;
     case 7:
-        start_fcc_script_motion_and_idle_when_finished_candidate(n, 1);
+        start_scripted_motion(n, 1);
         if (!(D_0048AFB0[5][0] & 8)) {
             pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(n, 1);
             advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
@@ -1353,7 +1353,7 @@ void tick_actor_sixteen_phase_fixed_position_command_script_candidate(Npc *n) {
         }
         break;
     case 11:
-        start_fcc_script_motion_and_idle_when_finished_candidate(n, 2);
+        start_scripted_motion(n, 2);
         if (D_0048AD90[0] & 0x2000) {
             advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
         } else if (test_actor_signed_fcc_equals_zero(n)) {

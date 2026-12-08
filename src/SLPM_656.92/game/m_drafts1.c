@@ -8,6 +8,9 @@
 #include "effect.h"
 #include "game.h"
 #include "sce.h"
+#include "itemm.h"
+#include "gamem.h"
+#include "options.h"
 
 #ifdef NON_MATCHING
 
@@ -281,38 +284,7 @@ extern UiPoint D_0073FB60[];
 extern UiRect D_0073FB80;
 extern UiRect D_0073FB8C;
 
-/* The item screen's work block (File 2 layout), named by offset. */
-typedef struct ItemMenuState {
-    u8 pad000[0x20];
-    u8 slotArea[0x3038 - 0x20]; /* 0x20: PanelSlot records */
-    u8 unk3038; /* 0x3038 */
-    u8 pad3039[0x3074 - 0x3039];
-    u8 unk3074; /* 0x3074 */
-    u8 unk3075; /* 0x3075 */
-    u8 unk3076; /* 0x3076: cursor row */
-    u8 unk3077; /* 0x3077 */
-    u8 pad3078[0x307A - 0x3078];
-    s16 unk307A; /* 0x307A: entry count */
-    s16 unk307C; /* 0x307C: first visible entry */
-    u8 unk307E; /* 0x307E: choice count */
-    u8 unk307F; /* 0x307F: choice */
-    u8 pad3080[0x3109 - 0x3080];
-    u8 unk3109[4]; /* 0x3109 */
-} ItemMenuState;
 
-/* The item screen's input block: its step and the pad words (File 2 layout). */
-typedef struct ItemMenuInput {
-    u8 step; /* 0x0000 */
-    u8 pad0001[0x32C0 - 0x1];
-    u16 pressed; /* 0x32C0 */
-    u8 pad32C2[0x32C4 - 0x32C2];
-    u16 repeated; /* 0x32C4 */
-    u8 pad32C6[0x33C0 - 0x32C6];
-    s8 unk33C0; /* 0x33C0 */
-} ItemMenuInput;
-
-extern ItemMenuState *D_24B22C;
-extern ItemMenuInput D_00720BE0;
 extern s8 D_00720BA4;
 void set_font_line_and_advance_size(s32 a);
 void set_active_font_packed_rgba(u32 color);
@@ -626,41 +598,25 @@ char *get_interaction_prompt_string(s32 id);
 void adapt_text_bank_layout_parameters_then_apply_auxiliary_flags_candidate(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 s32 func_005436F0(void *task);
 
-/* A task that shows a text bank after a delay (File 2 layout), named by offset. */
-typedef struct TextShowTask {
-    u8 pad00[5];
-    u8 unk5; /* 0x05 */
-    u8 pad06[8 - 6];
-    u8 step; /* 0x08 */
-    u8 pad09[0xC - 0x9];
-    s16 timer; /* 0x0C: frames the text stays up */
-    s16 unkE; /* 0x0E: bank kind */
-    s16 delay; /* 0x10: frames before it shows */
-    s16 unk12; /* 0x12: bank entry */
-    u8 pad14[0x70 - 0x14];
-    f32 unk70; /* 0x70 */
-    f32 unk74; /* 0x74 */
-} TextShowTask;
-
 /* REWRITE | 25 words off (47 vs 50) | confidence high | next: the original loads the bank pointer in the switch arms and falls into a shared
    loop, and keeps the entry header pointer in a0; move the loop under one label by using a pointer local per arm.
    Deactivates every queued message of one text bank entry (kind 0 or 1) or the single prompt string named by the entry (kind 2). */
-void clean_text_bank_entries_or_single_resolved_text_key_candidate(s32 kind, s32 entry) {
+void remove_text_bank_messages(s32 kind, s32 entry) {
     u8 *bank;
     s32 *header;
     s32 *keys;
     s32 count;
     s32 i;
 
-    if (kind == 2) {
-        deactivate_queued_messages_by_text(get_interaction_prompt_string(entry));
-        return;
-    }
-    if (kind == 0) {
+    switch (kind) {
+    case 0:
         bank = *(u8 **)0x31382C;
-    } else if (kind == 1) {
+        break;
+    case 1:
         bank = *(u8 **)0x313828;
-    } else {
+        break;
+    case 2:
+        deactivate_queued_messages_by_text(get_interaction_prompt_string(entry));
         return;
     }
     header = (s32 *)(bank + 4 + entry * 8);
@@ -671,35 +627,6 @@ void clean_text_bank_entries_or_single_resolved_text_key_candidate(s32 kind, s32
     }
 }
 
-/* REG-ONLY | 7 words off (66 vs 67) | confidence high | next: the original converts the two floats with raw cvt.w.s words (a hand-coded asm form); the C cast gives the same value.
-   Task of a delayed text display: waits the delay, applies the bank's layout, keeps the text up for its timer, and ends the
-   task early when the global flag byte clears or the other flag byte is set. */
-void tick_delayed_spk_text_display_then_cancel_or_delete_task_candidate(TextShowTask *t) {
-    if (*(u8 *)0x4912DA == 0 || *(u8 *)0x4912BE != 0) {
-        clean_text_bank_entries_or_single_resolved_text_key_candidate(t->unkE, t->unk12);
-        *(u8 *)0x4912DA = 0;
-        t->step = 2;
-    }
-    switch (t->step) {
-    case 0:
-        if (t->delay != 0) {
-            t->delay--;
-            return;
-        }
-        adapt_text_bank_layout_parameters_then_apply_auxiliary_flags_candidate(t->unkE, t->unk12, (s32)t->unk70, (s32)t->unk74, t->timer, t->unk5);
-        t->step++;
-    case 1:
-        t->timer--;
-        if (t->timer <= 0) {
-            t->step++;
-            *(u8 *)0x4912DA = 0;
-        }
-        break;
-    case 2:
-        func_005436F0(t);
-        break;
-    }
-}
 
 void create_text_message_unless_suppressed(s32 a, s32 b, s32 c, s32 d, s32 e, char *text);
 
@@ -717,7 +644,7 @@ typedef struct TextBankDraw {
 /* REWRITE | 25 words off (69 vs 71) | confidence high | next: share the bank-and-loop tail between the two bank kinds as the original does (one label).
    Creates one text message for every line of a bank entry (kind 0 or 1), each one further down by the request's spacing, or one
    message for the single prompt string (kind 2). The kind 0 and 1 path returns the address of the entry's key list, which the callers ignore. */
-s32 draw_resolved_text_bank_entries_with_per_entry_vertical_spacing_candidate(TextBankDraw *req, s32 owner) {
+s32 draw_text_bank_entries(TextBankDraw *req, s32 owner) {
     u8 *bank;
     s32 *header;
     s32 *keys;
@@ -916,7 +843,7 @@ u32 *build_file_icon_packet(GsPacketList *list, u32 *cursor, u32 src, s32 clutIn
 
 /* REWRITE | 26 words off (33 vs 28) | confidence high | next: the original keeps the clut index in a3 across the first call and reads the list pointer into a saved register.
    Appends the upload and sprite packets of a file icon to the GS list when icons are on and the file mode byte is 1. */
-void append_file_icon_upload_and_sprite_candidate(s32 clutIndex) {
+void append_file_icon_sprite(s32 clutIndex) {
     GsPacketList *list = &D_00720AA0;
     u32 *cursor;
     u8 *pixels;
@@ -949,41 +876,6 @@ s32 prepare_variant_e_delta(ActorM *a) {
         return 1;
     }
     return 0;
-}
-
-/* REG-ONLY | 11 words off (79 vs 80) | confidence high | next: the original reads each pair of operands in the order velocity first, position second.
-   Advances an actor that flies on its own: turns by its rotation speeds, moves by its velocity (which grows by its acceleration),
-   fades its value at 0x214 once the timer runs out, and ends the action when the value reaches zero or its path hits the floor grid. */
-void integrate_saved_origin_effect_and_delayed_fade_without_matrix_rebuild_candidate(ActorM *a) {
-    f32 hit[4];
-    f32 normal[4];
-    f32 kind[2];
-
-    a->rot[0] += a->rotVel[0];
-    a->rot[1] += a->rotVel[1];
-    a->rot[2] += a->rotVel[2];
-    a->prevPos[0] = a->pos[0];
-    a->prevPos[1] = a->pos[1];
-    a->prevPos[2] = a->pos[2];
-    a->pos[0] += a->vel[0];
-    a->pos[1] += a->vel[1];
-    a->pos[2] += a->vel[2];
-    a->vel[0] += a->accel[0];
-    a->vel[1] += a->accel[1];
-    a->vel[2] += a->accel[2];
-    a->unkC--;
-    if (a->unkC < 0) {
-        a->unk214 -= a->unkF0;
-        if (a->unk214 < 0.0f) {
-            a->unk214 = 0.0f;
-            a->act[0] = 2;
-            a->visible = 0;
-        }
-    }
-    if (query_grid_b_first_list_with_triangle_segment_hit_candidate(a->prevPos, a->pos, hit, normal, 0, 0, kind) != 0) {
-        a->act[0] = 2;
-        a->visible = 0;
-    }
 }
 
 s32 shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
@@ -1354,26 +1246,6 @@ void tick_actor_variant_yaw_curve_matrix_task_with_owner_and_binding_cleanup_can
 void func_003405D0(f32 *out, const f32 *v, f32 s);
 extern f32 D_249320;
 
-/* REG-ONLY | 11 words off (48 vs 47) | confidence high | next: the original keeps both radii in float registers across the distance call (f20 and f21).
-   Tests two spheres: when they overlap, writes the vector that pushes sphere A out of sphere B (zero when the centres coincide) and returns 1. */
-s32 resolve_two_sphere_centers_into_penetration_vector_candidate(const f32 *centerA, const f32 *centerB, f32 radiusA, f32 radiusB, f32 *out) {
-    f32 away[3];
-    f32 distance = flvecCalcDistance(centerA, centerB);
-    f32 reach = radiusA + radiusB;
-
-    if (distance > reach) {
-        return 0;
-    }
-    if (distance <= D_249320) {
-        out[0] = 0.0f;
-        out[1] = 0.0f;
-        out[2] = 0.0f;
-    } else {
-        func_00340560(away, centerA, centerB);
-        func_003405D0(out, away, (reach - distance) / distance);
-    }
-    return 1;
-}
 
 extern ItemSlot D_003967D0[];
 extern char D_007514D0[];
@@ -1382,7 +1254,7 @@ extern char D_00751520[];
 void func_005657C0(void);
 s32 func_00565B10(u16 room);
 s32 func_00565CF0(u16 room);
-void func_00565E60(u16 room);
+void Item_LoadRoomFile(u16 room);
 void func_00566280(void);
 s32 is_idle(void);
 s32 ItemSlot_TestFlags(u8 item, s32 flag);
@@ -1392,70 +1264,7 @@ s32 copy_counted_resource_property_rows(s32 *p);
 s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
 s32 load_current_scenario_member_by_name(const char *name, void *buf);
 
-/* REWRITE | 22 words off (62 vs 58) | confidence high | next: the original keeps the room number in a saved register through the three calls and the loop counter in another.
-   Reloads the room's item data: runs the two loaders for the current room, and, when bit 0 of the option byte is set, gives every
-   owned item that can be picked up and has no count a count of one. */
-void func_00565A20(void) {
-    u16 room = *(u16 *)0x3137BA;
-    s32 i;
 
-    func_005657C0();
-    if (is_idle() == 1) {
-        func_00565CF0(room);
-    } else {
-        func_00565B10(room);
-    }
-    func_00565E60(room);
-    if (*(u8 *)0x491366 & 1) {
-        for (i = 0; i < 0x100; i++) {
-            ItemSlot *slot = &D_003967D0[i];
-
-            if (slot->active != 0 && slot->unk6 != 0x20 && ItemSlot_TestFlags(i, 1) != 0 && ItemSlot_TestFlags(i, 0x6000) != 0 && slot->unk24 <= 0) {
-                slot->unk24 = 1;
-            }
-        }
-    }
-    func_00566280();
-}
-
-/* REG-ONLY | 2 words off (66 vs 66) | confidence high | next: the original re-reads the header pointer at 0x313810 before the second and third loader call.
-   Loads the room's item data file (by the image decoder in mode 0, from the scenario archive otherwise) and hands its three
-   tables (item types, item spots, property rows) to their loaders when present. */
-void func_00565E60(u16 room) {
-    char name[0x40];
-    void *buffer = *(void **)0x3137FC;
-    s32 *header;
-
-    if (*(s8 *)0x3137B7 == 0) {
-        sprintf(name, D_00751510, D_007514D0, room);
-        if (gfx_decode_image_dispatch(name, buffer, 1, 0) == 0) {
-            return;
-        }
-    } else {
-        sprintf(name, D_00751520, room);
-        if (load_current_scenario_member_by_name(name, buffer) == 0) {
-            return;
-        }
-    }
-    header = *(s32 **)0x313810;
-    if (header[0] != 0 && header[1] != 0) {
-        Item_LoadTypes((s32 *)((u8 *)header + header[0]));
-    }
-    if (header[2] != 0 && header[3] != 0) {
-        Item_LoadSpots((s32 *)(*(u8 **)0x313810 + header[2]));
-    }
-    if (header[4] != 0 && header[5] != 0) {
-        copy_counted_resource_property_rows((s32 *)(*(u8 **)0x313810 + header[4]));
-    }
-}
-
-/* An entry of the content property table at D_00716100 (8 bytes). */
-typedef struct ItemPropEntry {
-    s16 unk0; /* 0x00 */
-    s16 unk2; /* 0x02 */
-    s16 unk4; /* 0x04 */
-    s16 unk6; /* 0x06 */
-} ItemPropEntry;
 
 extern ItemPropEntry D_00716100[];
 extern u8 D_007177A0[];
@@ -1466,47 +1275,6 @@ extern s16 D_0048AC10[];
 extern s32 D_24B0B8;
 extern s16 D_24B1C0;
 
-/* REG-ONLY | 1 words off (68 vs 68) | confidence high | next: the original clears the table headers in the order slots, counters, combos, then the loop, and walks the four entries downward.
-   Clears every item table of the room (slots, types, combinations, property rows, the 0xFF-filled placement table) and resets the
-   128 property entries to their defaults. */
-void func_005657C0(void) {
-    s32 i;
-
-    memset(D_003967D0, 0, 0x3C00);
-    D_24B0B8 = 0;
-    D_24B1C0 = 0;
-    memset(D_007177A0, 0, 0x300);
-    memset(D_007175A0, 0, 0x40);
-    memset(D_00716980, 0, 0xC18);
-    memset(D_00716770, 0, 0x204);
-    memset(D_00716510, 0xFF, 0x258);
-    for (i = 0; i < 0x81; i++) {
-        D_00716100[i].unk0 = 0x32;
-        D_00716100[i].unk4 = 0;
-        D_00716100[i].unk2 = 0;
-        D_00716100[i].unk6 = 0;
-    }
-    memset(D_491146, 0, 0x20);
-    for (i = 3; i >= 0; i--) {
-        D_0048AC10[0x1318 / 2 + i] = 0;
-    }
-    *(s16 *)0x491190 = 0xFFFF;
-}
-
-/* The actor members the local-player publishing code touches (File 2 layout), named by offset. */
-typedef struct PlayerFlagsView {
-    u8 pad000[3];
-    u8 kind; /* 0x003 */
-    u8 pad004[8 - 4];
-    u8 act[4]; /* 0x008 */
-    u8 pad00C[0x1E2 - 0xC];
-    u16 unk1E2; /* 0x1E2 */
-    u8 pad1E4[0xBB8 - 0x1E4];
-    u32 unkBB8; /* 0xBB8 */
-    u32 unkBBC; /* 0xBBC */
-    u8 padBC0[0xD96 - 0xBC0];
-    u16 unkD96; /* 0xD96 */
-} PlayerFlagsView;
 
 s32 is_locally_controlled_actor(PlayerFlagsView *a);
 void request_room_owner_by_session_mode(u8 player);
@@ -1514,49 +1282,6 @@ void Char_SaveStart(void *a);
 void send_local_player_actor_full_or_auxiliary_state_event_candidate(PlayerFlagsView *a, s32 kind);
 void Char_DropHeldItems(PlayerFlagsView *a, s32 flag);
 
-/* REG-ONLY | 10 words off (66 vs 66) | confidence high | next: the original keeps the actor in s6 and the five saved fields in s0 to s5; declare the saved values in the order flags, act[0..3], unk1E2.
-   For a locally controlled player: announces its terminal state to the others. It is shown for the moment in action 1 / 0x30 with room 0, saved,
-   a second event is sent when it dropped items, and then the action bytes, flags and room are put back. */
-void publish_authority_actor_terminal_snapshot_with_temporary_room_zero_and_action_one_thirty_candidate(PlayerFlagsView *a) {
-    u32 flags;
-    u8 act0;
-    u8 act1;
-    u8 act2;
-    u8 act3;
-    u16 room;
-
-    if (is_locally_controlled_actor(a) == 0) {
-        return;
-    }
-    a->unkBB8 |= 0x200;
-    a->unkBBC |= 0x20000000;
-    request_room_owner_by_session_mode(a->kind);
-    flags = a->unkBB8;
-    act0 = a->act[0];
-    act1 = a->act[1];
-    act2 = a->act[2];
-    act3 = a->act[3];
-    room = a->unk1E2;
-    a->unk1E2 = 0;
-    a->act[0] = 1;
-    a->act[1] = 0x30;
-    a->act[2] = 0;
-    a->act[3] = 0;
-    Char_SaveStart(a);
-    send_local_player_actor_full_or_auxiliary_state_event_candidate(a, 1);
-    a->unkD96 = 0;
-    Char_DropHeldItems(a, 0);
-    if (a->unkD96 != 0) {
-        send_local_player_actor_full_or_auxiliary_state_event_candidate(a, 7);
-        a->unkD96 = 0;
-    }
-    a->unkBB8 = flags;
-    a->act[0] = act0;
-    a->act[1] = act1;
-    a->act[2] = act2;
-    a->act[3] = act3;
-    a->unk1E2 = room;
-}
 
 /* The record of a room object being pushed against (File 2 layout), named by offset. */
 typedef struct PushRecord {
@@ -1840,7 +1565,7 @@ void Char_StartMotion(void *a, s32 motion, f32 start, f32 blend);
 void Char_StartMotionRef(void *a, void *ref, f32 start, f32 blend);
 void or_primary_animation_track_flags_82(void *a);
 void flCalcTransVelocity(f32 from, f32 to, f32 *out, void *root);
-void interpolate_xyz_with_actor_alignment_curve_candidate(f32 *pos, const f32 *from, const f32 *to, f32 t, f32 n);
+void interpolate_position_smooth(f32 *pos, const f32 *from, const f32 *to, f32 t, f32 n);
 void Angle_Ease(s16 *out, s16 *v, s16 *to, f32 a, f32 b);
 void func_00590380(void *a);
 extern u8 D_006D5970[];
@@ -1905,7 +1630,7 @@ void align_action30_pose_to_saved_goal_plus_motion_delta_then_complete_event(Act
         if (a->timer != 0) {
             total = (*(u8 *)0x3137AC == 0) ? 0x14 : 0xA;
             a->timer--;
-            interpolate_xyz_with_actor_alignment_curve_candidate(a->pos, a->start, a->goal, total - (f32)a->timer, total);
+            interpolate_position_smooth(a->pos, a->start, a->goal, total - (f32)a->timer, total);
             Angle_Ease(&a->yaw, &a->startYaw, (s16 *)&a->goalYaw, total - (f32)a->timer, total);
             a->unk4E4[0] = 0.0f;
             a->unk4E4[1] = 0.0f;
@@ -2163,7 +1888,7 @@ typedef struct EffectTask {
 /* REWRITE | 28 words off (80 vs 83) | confidence high | next: the original builds the effect position in three stack floats stored in the order x, z, y, and keeps the task in s1.
    Task that, while its target actor is alive and in the current room, spawns the type-7 effect at the target's feet every 30 to 37 frames and
    plays a sound; it releases its effects and ends when the target is gone or loses flag 2. */
-void periodically_emit_effect7_at_owner_floor_when_status_and_room_admit(EffectTask *task) {
+void tick_owner_floor_effect(EffectTask *task) {
     EffectTarget *target = task->target;
     f32 pos[3];
     Obj250L *effect;
@@ -2388,7 +2113,7 @@ void release_actor_model_resource_slot_candidate(s32 slot, void *obj);
 /* REWRITE | 27 words off (97 vs 98) | confidence high | next: the original keeps the found index as an s8 in s4 and tests it again after the stores (dsll32/dsra32 pairs).
    Fills a scene slot's actor: copies the table actor whose id matches the actor's id (or marks the slot as new), resets its action and state,
    and ties the slot to it; when the slot is of kind 1 and a table actor was copied, releases that table actor's resource slot. */
-void configure_scene_actor_from_matching_primary_or_default_candidate(ActorScene *actor, SceneSlot *slot, s8 kind) {
+void configure_scene_actor(ActorScene *actor, SceneSlot *slot, s8 kind) {
     u8 wanted = actor->unkBB0;
     s8 found = -1;
     u8 keepKind;
@@ -2585,7 +2310,7 @@ void choose_actor_60f710_idle_or_roam_secondary_with_rng_candidate(ActorM *a);
 /* REWRITE | 52 words off (119 vs 126) | confidence high | next: the original reads the bitmap word through a separate shift and index in each of the two tests; read the word into a local first.
    Actor of the 0x60F710 kind in action 5: idles in step 0, then waits for its table record, sets a countdown from it (step 1), waits until the
    room's flag bit is set (step 2) and picks its next idle or roaming action when the countdown ends (step 3). */
-void tick_actor_60f710_primary_five_scene_bit_and_timer_activation_candidate(ActorM *a) {
+void tick_wait_for_scene_bit(ActorM *a) {
     u32 word;
     u8 id;
     ActorSeqRecord *rec;
@@ -2724,19 +2449,20 @@ void sequence_eight_phase_scenario_room_destination_resource_transition_candidat
    Works out a positive counter from half of an integer input plus a float scale (divided by ten, clamped to 1 to 100) times twice the negated modifier;
    never returns less than 1. */
 s32 derive_positive_counter(s32 input, f32 scale, f32 modifier) {
-    f32 factor = scale / 10.0f;
     s16 half;
     s16 adjust;
     s16 sum;
 
-    if (factor < 1.0f) {
-        factor = 1.0f;
+    scale = scale / 10.0f;
+    if (scale < 1.0f) {
+        scale = 1.0f;
     }
-    if (!(factor <= 100.0f)) {
-        factor = 100.0f;
+    if (!(scale <= 100.0f)) {
+        scale = 100.0f;
     }
-    half = (s16)input / 2;
-    adjust = (s32)(2.0f * factor * -modifier);
+    input = (s16)input;
+    half = input / 2;
+    adjust = (s32)(2.0f * scale * -modifier);
     sum = adjust + half;
     if (sum <= 0) {
         return 1;
@@ -2799,89 +2525,10 @@ typedef struct EffectFollowed {
 void request_actor_bank_twelve_sound_at_explicit_position_when_actor_tags_present(EffectFollowed *t, s32 id, f32 *pos);
 void request_class1_actor_sound_bank13(EffectFollowed *t, s32 id);
 void attenuate_spatial_sound_and_request(s32 a, s32 b, s32 c, f32 *pos, s32 e, s32 f, s32 g);
-s8 sample_child_transform_into_matrix_work_candidate(EffectChild *e, s32 part, s16 id);
-void delay_effect_sampling_and_fire_variant_specific_parent_sound_once(EffectChild *e);
+s8 sample_child_transform_into_matrix_work_candidate(EffectChild *e, s32 part, s32 id);
+void EffectChild_Update(EffectChild *e);
 
-/* REWRITE | 16 words off (48 vs 49) | confidence high | next: the original reads the owner pointer into a1 first and keeps the task in s0; the stores of the variant and the sound id are in separate branches.
-   Task of a child effect: on its first frame picks its variant and sound (by the followed actor's type) and shortens its life counters, ends when it has no owner,
-   then follows the owner's point 0x1F0 and runs the delayed sampling and sound routine. */
-void follow_owner_point_1f0_and_initialize_class_dependent_effect_sound_once(EffectChild *e) {
-    EffectFollowed *owner = e->owner;
-    EffectFollowed *followed;
 
-    if (e->initialised == 0) {
-        if (owner == NULL) {
-            release_render_work_child_matrix_records_candidate(e);
-            func_00620530(e);
-            return;
-        }
-        e->initialised = 1;
-        followed = e->target;
-        if (followed->type == 0) {
-            e->variant = 1;
-            e->soundId = 4;
-        } else {
-            e->variant = 3;
-            e->soundId = 7;
-        }
-        e->soundDelay = 0x18;
-        e->unkE -= 2;
-        e->unk10 += 2;
-    }
-    e->followPos[0] = owner->unk1F0[0];
-    e->followPos[1] = owner->unk1F0[1];
-    e->followPos[2] = owner->unk1F0[2];
-    delay_effect_sampling_and_fire_variant_specific_parent_sound_once(e);
-}
-
-/* REWRITE | 62 words off (96 vs 100) | confidence high | next: the original writes the fall-through from the delay phase into the sound phase as a jump into the second test.
-   Child effect update: counts its delay down (hidden until it ends), then after the sound delay plays the variant's sound once, ends when its life
-   counter drops below zero, and otherwise samples each part's transform into the matrix work and ages its counters. */
-void delay_effect_sampling_and_fire_variant_specific_parent_sound_once(EffectChild *e) {
-    EffectFollowed *target;
-    s32 i;
-
-    if (e->started == 0) {
-        e->delay--;
-        if (e->delay >= 0) {
-            e->visible = 0;
-            return;
-        }
-        e->visible = 1;
-        e->started = 1;
-        e->sounded = 0;
-    }
-    if (e->sounded == 0) {
-        e->soundDelay--;
-        if (e->soundDelay < 0) {
-            switch (e->variant) {
-            case 0:
-                break;
-            case 1:
-                target = e->target;
-                attenuate_spatial_sound_and_request(target->kind + 8, e->soundId, target->kind, target->pos, 1, 0, 0);
-                break;
-            case 2:
-                request_actor_bank_twelve_sound_at_explicit_position_when_actor_tags_present(e->target, e->soundId, e->pos);
-                break;
-            case 3:
-                request_class1_actor_sound_bank13(e->target, e->soundId);
-                break;
-            }
-            e->sounded = 1;
-        }
-    }
-    if (e->unkE < 0) {
-        release_render_work_child_matrix_records_candidate(e);
-        func_00620530(e);
-        return;
-    }
-    for (i = 0; i < e->count; i++) {
-        e->unkF4[i] = sample_child_transform_into_matrix_work_candidate(e, e->unk134[i], e->unk114[i]);
-    }
-    e->unkE -= 2;
-    e->unk10 += 2;
-}
 
 /* A capsule collision shape (File 2 layout): two end points, a radius and the unit direction between them. */
 typedef struct CapsuleShape {
@@ -3015,151 +2662,5 @@ void build_room_grid_object_pair_of_offset_quads_candidate(RoomObjView *obj, s32
 }
 
 void request_actor_sound_on_primary_animation_frame_crossing_candidate(f32 step, s32 frame, ActorM *a, s32 sound, s32 range);
-
-/* REWRITE | 55 words off (171 vs 170) | confidence high | next: the original passes the speed through f12 for the first call and a saved copy (f20) for the later ones; keep the calls in the written order.
-   Asks for the sounds of the primary motion of a 0x61C3E0-kind actor: for each motion id, a list of (frame, sound, random range) crossings. */
-void dispatch_actor_61c3e0_motion_primary_track_sound_crossings_candidate(ActorM *a, f32 step) {
-    switch (a->unk1F2) {
-    case 0x64:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0x32, a, 8, 2);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0xB4, a, 8, 2);
-        break;
-    case 0xFA:
-    case 0xFB:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0x10, a, 0xC, 0);
-        break;
-    case 0xFC:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0, a, 5, 0);
-        break;
-    case 0xFD:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0x28, a, 0xA, 0);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0x2E, a, 0xA, 0);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0x38, a, 0xA, 0);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0x44, a, 0xA, 0);
-        break;
-    case 0xFE:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0xA, a, 0xA, 0);
-        break;
-    case 0x131:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 2, a, 4, 0);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0x12, a, 4, 0);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0x20, a, 4, 0);
-        break;
-    case 0x133:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0, a, 7, 0);
-        break;
-    case 0x135:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 8, a, 0, 3);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0x1C, a, 0, 3);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0x32, a, 0, 3);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0x9E, a, 4, 0);
-        break;
-    case 0x15E:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0x10, a, 0xC, 0);
-        break;
-    case 0x15F:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0x32, a, 0xD, 0);
-        break;
-    case 0x160:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0x20, a, 0xC, 0);
-        break;
-    }
-}
-
-/* REWRITE | 47 words off (126 vs 131) | confidence medium | next: as the first dispatcher; the shared range constant 2 is loaded once before the compare chain.
-   Asks for the sounds of the secondary motion of a 0x61C3E0-kind actor: for each motion id, a list of (frame, sound, random range) crossings. */
-void dispatch_actor_61c3e0_secondary_motion_sound_crossings_candidate(ActorM *a, f32 step) {
-    switch (a->unk1F2) {
-    case 0x6E:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 4, a, 0, 2);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0x16, a, 0, 2);
-        break;
-    case 0x6F:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 6, a, 0, 2);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0x10, a, 0, 2);
-        break;
-    case 0xC8:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 4, a, 8, 0);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0x10, a, 0xA, 0);
-        break;
-    case 0xCA:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0x4E, a, 0xB, 4);
-        break;
-    case 0xCB:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 6, a, 2, 2);
-        break;
-    case 0x130:
-    case 0x132:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 6, a, 7, 2);
-        break;
-    case 0x133:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0, a, 5, 2);
-        break;
-    case 0x134:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0xE, a, 4, 2);
-        break;
-    case 0x135:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0x16, a, 4, 2);
-        break;
-    case 0x136:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0, a, 5, 2);
-        break;
-    }
-}
-
-/* REWRITE | 16 words off (189 vs 189) | confidence medium | next: as the first dispatcher.
-   Asks for the sounds of the primary motion of an actor for fourteen motion ids, as a list of (frame, sound, random range) crossings per id. */
-void request_sound_crossings_for_fourteen_primary_clip_ids_candidate(ActorM *a, f32 step) {
-    switch (a->unk1F2) {
-    case 0x69:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 6, a, 8, 2);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0x2C, a, 8, 0);
-        break;
-    case 0x96:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 4, a, 1, 0);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0x21, a, 1, 0);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0x3E, a, 1, 0);
-        break;
-    case 0x97:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 4, a, 1, 0);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0xE, a, 1, 0);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0x1C, a, 1, 0);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0x26, a, 2, 0);
-        break;
-    case 0xFA:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 4, a, 0, 0);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0x18, a, 0, 0);
-        break;
-    case 0xFB:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0, a, 0, 0);
-        break;
-    case 0xFC:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 4, a, 0, 0);
-        break;
-    case 0xFD:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0xA, a, 1, 0);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0x26, a, 1, 0);
-        break;
-    case 0x12C:
-    case 0x12D:
-    case 0x12E:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0, a, 6, 0);
-        break;
-    case 0x130:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 2, a, 4, 0);
-        break;
-    case 0x132:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0x26, a, 0, 0);
-        break;
-    case 0x15E:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 2, a, 0xA, 0);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 6, a, 0xC, 0);
-        break;
-    case 0x15F:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 4, a, 1, 0);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(step, 0x1E, a, 1, 0);
-        break;
-    }
-}
 
 #endif

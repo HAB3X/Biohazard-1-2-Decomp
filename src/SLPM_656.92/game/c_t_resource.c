@@ -8,7 +8,7 @@
 ItemInfo *ItemSlot_TypeInfo(ItemSlot *e);
 s32 is_idle(void);
 s32 is_locally_controlled_actor(void *o);
-void func_006340E0(void *o, s32 k);
+void restore_actor_by_mode(void *o, s32 k);
 void func_0068FCB0(void *o, s32 k);
 void func_0058B220(ItemSlot *it, s32 mask, void *o);
 extern s16 D_007183E8[];
@@ -81,15 +81,15 @@ s32 func_00586940(ItemSlot *it, DrawObjFull *o) {
     }
     if (changed != 0) {
         switch (bits) {
-        case 1: func_006340E0(o, 1); break;
-        case 2: func_006340E0(o, 2); break;
-        case 4: func_006340E0(o, 3); break;
-        case 7: func_006340E0(o, 4); break;
-        case 6: func_006340E0(o, 5); break;
-        case 3: func_006340E0(o, 6); break;
-        case 5: func_006340E0(o, 7); break;
-        case 8: func_006340E0(o, 8); break;
-        case 15: func_006340E0(o, 9); break;
+        case 1: restore_actor_by_mode(o, 1); break;
+        case 2: restore_actor_by_mode(o, 2); break;
+        case 4: restore_actor_by_mode(o, 3); break;
+        case 7: restore_actor_by_mode(o, 4); break;
+        case 6: restore_actor_by_mode(o, 5); break;
+        case 3: restore_actor_by_mode(o, 6); break;
+        case 5: restore_actor_by_mode(o, 7); break;
+        case 8: restore_actor_by_mode(o, 8); break;
+        case 15: restore_actor_by_mode(o, 9); break;
         }
         if (is_locally_controlled_actor(o) == 1 || is_idle() == 1) {
             if (it->owner - 1 != o->kind) {

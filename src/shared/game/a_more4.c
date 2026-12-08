@@ -61,7 +61,7 @@ s32 actor_action_one_primary_state1d_to_1e_input_transition(DrawObjFull *o) {
 }
 
 void func_006290E0(DrawObjFull *o, s32 act, s32 step);
-void func_00628FA0(DrawObjFull *o);
+void flinch_when_wounded(DrawObjFull *o);
 void flmatInit(f32 *m);
 void func_00340310(s16 rx, s16 ry, s16 rz, Mat44 *m);
 void dispatch_actor_contact_effect_type_to_bounded_emission_helpers_candidate(s32 a, Mat44 *m, f32 *pos, s32 b);
@@ -78,7 +78,7 @@ void choose_postreaction_state_from_health_and_secondary_or_stochastic_recovery_
     } else if (o->act[1] == 1) {
         func_006290E0(o, 1, 0);
     } else {
-        func_00628FA0(o);
+        flinch_when_wounded(o);
     }
 }
 
@@ -558,7 +558,7 @@ void play_reaction_motion20_until_completion_then_select_health_dependent_recove
     }
 }
 
-void play_reaction_motion21_until_completion_then_enter_primary4_secondary0(DrawObjFull *o) {
+void play_reaction_then_enter_action_4(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
