@@ -7191,3 +7191,4 @@ EffectChild_Update = 0x00622A30; // type:func
 resolve_sphere_overlap = 0x006BCEF0; // type:func
 MotionEvents_006C5480 = 0x006C5480; // type:func
 setup_file_image_packet_buffers = 0x006A5F20; // type:func guess
+draw_options_screen = 0x006B89A0; // type:func guess

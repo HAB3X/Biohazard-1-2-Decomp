@@ -1814,8 +1814,8 @@ void MotionEvents_005661C0(DrawObjFull *o, f32 speed) {
     dispatch_additional_bank_one_motion_audio_and_effect_schedules_candidate(o, speed);
 }
 
-/* Requests the sounds and footsteps of the alternate player character's motions as their listed frames pass: first by the motion
-   of layer 0 (unk1F2), then by the motion of layer 1 (unk212), then the common motion event pass. */
+/* Player motions' timed events (sounds and effects at frames), by the second motion (unk1F2)
+   and the motion (unk212); then dispatch_additional_bank_one_motion_audio_and_effect_schedules_candidate's. */
 void MotionEvents_0056A440(DrawObjFull *o, f32 speed) {
     switch (o->unk1F2) {
     case 0xA0:

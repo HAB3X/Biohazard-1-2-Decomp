@@ -21,7 +21,7 @@ typedef struct {
     u32 frame;      /* 0x18 */
     s32 width;      /* 0x1C */
     s32 height;     /* 0x20 */
-    u8 unk24[4];
+    s32 flag;       /* 0x24: toggled each time a picture is handed on */
     u32 chain;      /* 0x28 */
     u32 out;        /* 0x2C */
     u32 unk30;
@@ -40,6 +40,7 @@ void start_movie_ipu_input_chain(u32 addr);
 void start_movie_ipu_output_dma(u32 addr, s32 size);
 u32 peek_effect_movie_control_byte_then_consume_eight_ipu_bits(void);
 void copy_effect_movie_output_to_texture_then_toggle_descriptor_flag(IpuMovie *m);
+void func_34AD80(s32 texture, u32 src, s32 w, s32 ht); /* SUBMAIN.BIN: write_movie_frame_to_texture */
 extern s32 D_0023BCB8;
 extern char D_00234E60[];
 s32 sprintf(char *s, const char *fmt, ...);
@@ -181,4 +182,13 @@ void start_movie_ipu_output_dma(u32 addr, s32 size) {
     HW_REG32(0x1000B010) = addr;
     HW_REG32(0x1000B020) = (u32)(size << 10) >> 4;
     HW_REG32(0x1000B000) = 0x100;
+}
+
+/* Writes the decoded picture to the movie's texture, then flips the flag the next picture waits on. */
+void copy_effect_movie_output_to_texture_then_toggle_descriptor_flag(IpuMovie *m) {
+    s32 w = m->unkC;
+    s32 ht = m->unk10;
+
+    func_34AD80(*(s32 *)(D_0023BC70 + 0x84), m->out, w, ht);
+    m->flag ^= 1;
 }

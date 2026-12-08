@@ -1192,17 +1192,6 @@ void clear_scene_text_counter_and_first_byte_candidate(void) {
     D_00723EE4[0] = 0;
 }
 
-/* How many sprites there are in the list s (it ends with a negative id). */
-s32 count_cbyte_ui_descriptors(Sprite2 *s) {
-    s32 n = 0;
-
-    while (s->id >= 0) {
-        n++;
-        s++;
-    }
-    return n;
-}
-
 /* Once: set_item_message_cache_control_word_when_allocated_candidate 1 and the per-frame hook registered_ui_render_callback_acquire. */
 void enable_shared_ui_render_callback_once(void) {
     if (D_00723F95[0] == 0) {

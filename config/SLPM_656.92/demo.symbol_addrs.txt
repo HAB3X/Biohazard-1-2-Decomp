@@ -1,1 +1,2 @@
 // symbols that live in the demo overlay
+query_disabled_feature_52 = 0x00543400; // type:func guess

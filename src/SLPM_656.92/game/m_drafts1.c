@@ -69,7 +69,7 @@ s32 rescache_lookup_current(s32 id);
 void func_006B9390(void);
 void func_006B9300(void);
 void func_006B72D0(void);
-void func_006B89A0(void);
+void draw_options_screen(void);
 void func_006B92B0(void);
 void func_006B7020(void);
 
@@ -95,7 +95,7 @@ void registered_ui_render_callback_acquire(void) {
         func_006B72D0();
         break;
     case 4:
-        func_006B89A0();
+        draw_options_screen();
         break;
     case 5:
         func_006B92B0();
@@ -608,15 +608,15 @@ void remove_text_bank_messages(s32 kind, s32 entry) {
     s32 count;
     s32 i;
 
-    switch (kind) {
-    case 0:
-        bank = *(u8 **)0x31382C;
-        break;
-    case 1:
-        bank = *(u8 **)0x313828;
-        break;
-    case 2:
+    if (kind == 2) {
         deactivate_queued_messages_by_text(get_interaction_prompt_string(entry));
+        return;
+    }
+    if (kind == 0) {
+        bank = *(u8 **)0x31382C;
+    } else if (kind == 1) {
+        bank = *(u8 **)0x313828;
+    } else {
         return;
     }
     header = (s32 *)(bank + 4 + entry * 8);

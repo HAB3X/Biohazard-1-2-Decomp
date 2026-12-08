@@ -2012,7 +2012,7 @@ extern UiDef D_00558430[5];     /* a save file's frame, per kind */
 extern UiDef D_00558494;        /* an empty file */
 extern u8 D_00301D60[];         /* the system save */
 extern u8 D_0030665B[];         /* (Options) */
-s32 func_0034B080(s32 c);
+s32 func_0034B080(u8 c);
 s32 func_0034B0C0(s32 i);
 s32 func_0034D610(s32 i);
 
@@ -2033,7 +2033,20 @@ typedef struct {
 } SelectSave;
 #define SELECT_SAVE ((SelectSave *)D_00301D60)
 
-#ifdef NON_MATCHING   /* REG-ONLY, about 45 hunks of registers off, 160 of 583 lines: the pointer to the item count and the 200.0f constant sit in other registers, the score clamp compiles as a branch around the store; next: find the source form that keeps the item arrays behind one pointer */
+/* The per-file lists of the select screen sit at fixed distances from each other; one pointer into the first reaches the entry of file place n in all of them. */
+typedef struct {
+    u8 pad0[0x28];
+    s32 shown;              /* 0x28: the file's place on the screen is filled */
+    u8 pad2C[0xB8 - 0x2C];
+    s32 file;               /* 0xB8: save file number */
+    u8 padBC[0x144 - 0xBC];
+    s32 score;              /* 0x144 */
+    u8 pad148[0x1D0 - 0x148];
+    s32 unk1D0;             /* 0x1D0 */
+} SelectColumn;
+/* The item count sits too far into the struct for a 16-bit offset: the original adds the whole offset to the column pointer. */
+#define SELECT_ITEM_COUNT(col) (*(s32 *)((u8 *)(col) + 0x8290)) /* match: member access splits the offset into hi and lo */
+
 /* Sets the select screen up: its pictures, and the save files with their items. */
 void func_00542640(TitleWork *w) {
     SelectWork *s;
@@ -2044,11 +2057,13 @@ void func_00542640(TitleWork *w) {
     s32 j;
     s32 k;
     s32 n;
+    SelectColumn *row;
     s32 m;
     s32 c;
     s32 v;
     f32 f;
     s32 cnt;
+    SelectColumn *col;
 
     D_002F88B0[3] = 0;
     opt = D_002F88B0;
@@ -2101,27 +2116,27 @@ void func_00542640(TitleWork *w) {
         s->unk1D0[i] = -1;
     }
     n = 0;
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i <= 4; i++) {
         s32 word = SELECT_SAVE->fileBits[i >> 5];
         if (word & (1 << (i % 32))) {
-            s->file[n] = i;
-            s->unk1D0[n] = func_0034B0C0(i);
+            col = (SelectColumn *)((u8 *)&s->file[n] - 0xB8);
+            col->file = i;
+            col->unk1D0 = func_0034B0C0(i);
             v = SELECT_SAVE->file[i].score;
-            if (v < 10000) {
-                s->score[n] = v;
-            } else {
-                s->score[n] = 9999;
+            if (v > 9999) {
+                v = 9999;
             }
-            s->itemCount[n] = 0;
+            col->score = v;
+            SELECT_ITEM_COUNT(col) = 0;
             k = 0;
             for (j = 0; j < 0x40; j++) {
                 if (SELECT_SAVE->itemBits[i][j >> 5] & (1 << (j & 0x1F))) {
                     s->items[n][k] = j;
                     k++;
-                    s->itemCount[n]++;
+                    SELECT_ITEM_COUNT(col)++;
                 }
             }
-            cnt = s->itemCount[n];
+            cnt = SELECT_ITEM_COUNT(col);
             if (cnt < 13) {
                 f = 0.0f;
             } else {
@@ -2132,8 +2147,8 @@ void func_00542640(TitleWork *w) {
                 s->unk831C[n] = 0;
             } else {
                 s->unk831C[n] = 200.0f * f;
-                s->unk8362[n] = (200 - s->unk831C[n]) / (s16)(s->itemCount[n] - 12);
-                s->unk831C[n] += (s16)(200 - (s->unk831C[n] + s->unk8362[n] * (s->itemCount[n] - 12)));
+                s->unk8362[n] = (200 - s->unk831C[n]) / (s16)(SELECT_ITEM_COUNT(col) - 12);
+                s->unk831C[n] += (s16)(200 - (s->unk831C[n] + s->unk8362[n] * (SELECT_ITEM_COUNT(col) - 12)));
             }
             n++;
         }
@@ -2158,10 +2173,10 @@ void func_00542640(TitleWork *w) {
                         break;
                     }
                 }
-                if (k < n) {
-                    s->cur = func_0034B080(c);
-                } else {
+                if (k >= n) {
                     s->cur = 0;
+                } else {
+                    s->cur = func_0034B080(c);
                 }
             }
         } else {
@@ -2172,9 +2187,14 @@ void func_00542640(TitleWork *w) {
     }
     m = 0;
     for (i = 0; i < 35; i++) {
-        c = s->file[i];
+        row = (SelectColumn *)((s32 *)s + i);
+        c = row->file;
         if (c != -1) {
-            d = c < 5 ? &D_00558430[c] : &D_00558494;
+            if (c < 5) {
+                d = &D_00558430[c];
+            } else {
+                d = &D_00558494;
+            }
             e = &s->elems[m];
             UI_SET(e, d);
             if (i == 0) {
@@ -2182,17 +2202,17 @@ void func_00542640(TitleWork *w) {
             } else {
                 e->color = 0xFF808080;
             }
-            s->shown[i] = 1;
+            row->shown = 1;
             m++;
         }
     }
+    d = &D_00558494;
     for (e = &s->elems[m]; m < 35; m++, e++) {
-        UI_SET(e, &D_00558494);
+        UI_SET(e, d);
         e->color = 0xFF808080;
         s->shown[m] = -1;
     }
 }
-#endif
 
 void func_00348DA0(void);
 void func_00543DA0(SelectWork *s, s32 dir);
@@ -2934,8 +2954,8 @@ void func_005442F0(SelectWork *s);
 void func_00544330(SelectWork *s);
 void func_00544540(SelectWork *s);
 void func_00544570(SelectWork *s);
-void func_00544FA0(UiElem *e, s32 n);
-void func_00545290(TitleWork *w, SelectWork *s);
+static void func_00544FA0(UiElem *e, s32 n);
+static void func_00545290(TitleWork *w, SelectWork *s);
 void func_00545350(TitleWork *w, SelectWork *s);
 void func_00545530(TitleWork *w, SelectWork *s);
 void func_00545780(TitleWork *w, SelectWork *s);
@@ -3015,7 +3035,7 @@ extern s16 D_005594F0[][2];     /* the character wheel's places */
 
 extern s16 D_005594F2[][2];   /* D_005594F0[][1] through its own symbol */
 /* The character screen's pictures: which are shown at first, and where. */
-void func_00544FA0(UiElem *e, s32 n) {
+static void func_00544FA0(UiElem *e, s32 n) {
     switch (n) {
     case 0:
     case 1:
@@ -3102,7 +3122,7 @@ void func_00544FA0(UiElem *e, s32 n) {
 extern s32 D_00558B28;
 
 /* Puts the characters' portraits on the wheel, the chosen one in the middle. */
-void func_00545290(TitleWork *w, SelectWork *s) {
+static void func_00545290(TitleWork *w, SelectWork *s) {
     UiElem *e;
     UiDef *d;
     s32 i;
@@ -3230,7 +3250,7 @@ void func_00545530(TitleWork *w, SelectWork *s) {
 }
 #pragma pop
 
-#ifdef NON_MATCHING   /* about 60 hunks of registers off: the original also has the callees above it static, which needs their other callers (the select screens below) in C; the save view struct and the pointer loops are the original's */
+#ifdef NON_MATCHING   /* REG-ONLY, same 660 words as the original, 25 words of registers off (66 before the variables were reused across the cases: the original uses few variables, so the compiler splits their lives differently); left: the two wheel loops of case 2 and the unk24 test of case 3; callee func_00545290 is static as in the original */
 /* The character select screen's tick: its cases are the steps (choose, turn the wheel, confirm, leave, item list). */
 typedef struct {
     u8 unk0[4];
@@ -3261,7 +3281,7 @@ void func_00545AB0(TitleWork *w, SelectWork *s) {
         s->unk24 = 0;
         if (s->back != 0) {
             func_00545A70(s);
-            for (i = 9, e = &s->elems[128 + 9]; i < 0x38; i++, e++) {
+            for (e = &s->elems[128 + 9], v = 9; v < 0x38; v++, e++) {
                 e->visible = 1;
             }
             *(s16 *)(D_002F88B0 + 0x10) = 0;
@@ -3272,31 +3292,31 @@ void func_00545AB0(TitleWork *w, SelectWork *s) {
             s->frames = 0;
         } else {
             s->extraCount = 0;
-            for (i = 0; i < 0x80; i++) {
-                if (((SaveView *)D_00301D60)->extra[i >> 5] & (1 << (i % 32))) {
-                    s->extras[s->extraCount] = i;
+            for (v = 0; v < 0x80; v++) {
+                if (((SaveView *)D_00301D60)->extra[v >> 5] & (1 << (v % 32))) {
+                    s->extras[s->extraCount] = v;
                     s->extraCount++;
                 }
             }
-            for (ch = 0; ch < 8; ch++) {
-                s->costumes[ch] = 0;
-                s->costume[ch][0] = 1;
-                bits = ((SaveView *)D_00301D60)->costumeBits[ch];
+            for (n = 0; n < 8; n++) {
+                s->costumes[n] = 0;
+                s->costume[n][0] = 1;
+                bits = ((SaveView *)D_00301D60)->costumeBits[n];
                 for (j = 0; j < 2; j++) {
                     if (bits & (1 << j)) {
-                        s->costume[ch][j + 1] = 1;
+                        s->costume[n][j + 1] = 1;
                     } else {
-                        s->costume[ch][j + 1] = 0;
+                        s->costume[n][j + 1] = 0;
                     }
                 }
-                for (k = 0; k < 3; k++) {
-                    if (s->costume[ch][k] != 0) {
-                        s->costumes[ch]++;
+                for (j = 0; j < 3; j++) {
+                    if (s->costume[n][j] != 0) {
+                        s->costumes[n]++;
                     }
                 }
             }
-            for (i = 0, e = &s->elems[128]; i < 0x38; i++, e++) {
-                func_00544FA0(e, i);
+            for (e = &s->elems[128], k = 0; k < 0x38; k++, e++) {
+                func_00544FA0(e, k);
             }
             w->unkC = 0;
             w->unkD[0] = 0;
@@ -3383,18 +3403,18 @@ void func_00545AB0(TitleWork *w, SelectWork *s) {
                     s->elems[151].visible = 1;
                     s->elems[152].visible = 1;
                     for (i = 0; i < 8; i++) {
-                        e = &s->elems[128 + i];
-                        func_00545840(e, i);
-                        e->visible = 1;
+                        func_00545840(&(&s->elems[128])[i], i);
+                        (&s->elems[128])[i].visible = 1;
                     }
                 }
             }
         }
         break;
     case 2:
-        n = 8;
         if (s->extraCount != 0) {
             n = 9;
+        } else {
+            n = 8;
         }
         if (--s->timer == 0) {
             if (s->sub == 0) {
@@ -3404,7 +3424,8 @@ void func_00545AB0(TitleWork *w, SelectWork *s) {
                 }
                 w->unkC = v;
                 for (i = 0; i < n; i++) {
-                    if (n - 1 < ++s->wheel[i]) {
+                    s->wheel[i]++;
+                    if (n - 1 < s->wheel[i]) {
                         s->wheel[i] = 0;
                     }
                 }
@@ -3415,7 +3436,8 @@ void func_00545AB0(TitleWork *w, SelectWork *s) {
                 }
                 w->unkC = v;
                 for (i = 0; i < n; i++) {
-                    if (--s->wheel[i] < 0) {
+                    s->wheel[i]--;
+                    if (s->wheel[i] < 0) {
                         s->wheel[i] += n;
                     }
                 }
@@ -3437,26 +3459,32 @@ void func_00545AB0(TitleWork *w, SelectWork *s) {
                 s->sel = 5;
             }
         } else if (s->unk24 != 1) {
-            for (i = 0, e = &s->elems[128]; i < 0x80; i++, e++) {
-                if (i != 0x16 && i != 0x15 && i != 0x14 && i != 0x13 && i != 0x12) {
-                    e->visible = 0;
-                } else {
+            for (e = &s->elems[128], i = 0; i < 0x80; i++, e++) {
+                switch (i) {
+                case 18:
+                case 19:
+                case 20:
+                case 21:
+                case 22:
                     e->visible = 1;
+                    break;
+                default:
+                    e->visible = 0;
+                    break;
                 }
             }
         }
         break;
     case 4:
         if (--s->timer2 == 0) {
-            v = 1;
             if (s->unk24 == 1) {
+                s->timer2 = 1;
             } else if (disabled_feature_query_zero(0xE) != 0) {
-                v = 1;
+                s->timer2 = 1;
             } else {
                 func_00349E20();
-                v = 10;
+                s->timer2 = 10;
             }
-            s->timer2 = v;
             s->sel++;
             return;
         }
@@ -3465,38 +3493,39 @@ void func_00545AB0(TitleWork *w, SelectWork *s) {
         if (--s->timer2 == 0) {
             if (s->unk24 == 1) {
                 func_005442F0(s);
+            } else {
+                if (w->unkC == 8) {
+                    D_002F88B0[8] = D_00358F00[s->extras[w->unkD[0]] * 12 + 2];
+                    D_002F88B0[0xC] = 0;
+                    *(s16 *)(D_002F88B0 + 0x10) = *(u16 *)(D_00358F00 + s->extras[w->unkD[0]] * 12) + 1;
+                } else {
+                    k = 0;
+                    D_002F88B0[8] = w->unkC;
+                    for (j = 0; j < 3; j++) {
+                        if (s->costume[w->unkC][j] != 0) {
+                            if (k == w->unkD[0]) {
+                                break;
+                            }
+                            k++;
+                        }
+                    }
+                    D_002F88B0[0xC] = j;
+                }
+                D_002F88B0[5] = 0;
+                for (i = 0; i < 4; i++) {
+                    D_002F88B0[0x18 + i] = 0;
+                    D_002F88B0[0x1A + i] = 0;
+                    ((s16 *)D_002F88B0)[0xE + i] = 0;
+                }
+                D_002F88B0[5] = 2;
+                pair = D_00558300[D_002F88B0[6]];
+                pair += D_002F88B0[8] * 2;
+                D_002F88B0[0x18] = pair[0];
+                D_002F88B0[0x19] = pair[1];
+                func_00546500(w, s);
+                func_00544330(s);
                 return;
             }
-            if (w->unkC == 8) {
-                D_002F88B0[8] = D_00358F00[s->extras[w->unkD[0]] * 12 + 2];
-                D_002F88B0[0xC] = 0;
-                *(s16 *)(D_002F88B0 + 0x10) = *(s16 *)(D_00358F00 + s->extras[w->unkD[0]] * 12) + 1;
-            } else {
-                k = 0;
-                D_002F88B0[8] = w->unkC;
-                for (j = 0; j < 3; j++) {
-                    if (s->costume[w->unkC][j] != 0) {
-                        if (k == w->unkD[0]) {
-                            break;
-                        }
-                        k++;
-                    }
-                }
-                D_002F88B0[0xC] = j;
-            }
-            D_002F88B0[5] = 0;
-            for (i = 0; i < 4; i++) {
-                D_002F88B0[0x18 + i] = 0;
-                D_002F88B0[0x1A + i] = 0;
-                ((s16 *)(D_002F88B0 + 0x1C))[i] = 0;
-            }
-            D_002F88B0[5] = 2;
-            pair = D_00558300[D_002F88B0[6]] + D_002F88B0[8] * 2;
-            D_002F88B0[0x18] = pair[0];
-            D_002F88B0[0x19] = pair[1];
-            func_00546500(w, s);
-            func_00544330(s);
-            return;
         }
         return;
     case 6:
@@ -3521,8 +3550,9 @@ void func_00545AB0(TitleWork *w, SelectWork *s) {
 }
 #endif
 
-#ifdef NON_MATCHING   /* REG-ONLY, 17 words off in 6 hunks: same code as the original, the locals sit in other registers; next: another split of the locals between the two loops */
+#ifdef NON_MATCHING   /* REG-ONLY, 12 words off in 8 hunks: same code as the original, the limit and the loop counter swap registers (t1/t3); optimization level 4 as the original, all 720 orders of the six locals tried */
 /* The character wheel at rest, the first character in front. */
+#pragma optimization_level 4
 void func_00545780(TitleWork *w, SelectWork *s) {
     s32 i;
     s32 t;
@@ -3556,6 +3586,7 @@ void func_00545780(TitleWork *w, SelectWork *s) {
         }
     }
 }
+#pragma optimization_level reset
 #endif
 
 #ifdef NON_MATCHING   /* not matching */
@@ -4103,8 +4134,11 @@ void func_00547CF0(TitleWork *w, SelectWork *s);
         (s)->sel = (next);              \
     } while (0)
 
-#ifdef NON_MATCHING   /* not matching */
+#ifdef NON_MATCHING   /* REG-ONLY, same 450 words as the original, 42 words of registers off (the switch value and the button tests take v1/v0 where the original has a1/a0/v1, the return slot after the call stays filled); needs optimization level 4 */
+#pragma optimization_level 4
 void func_005482F0(TitleWork *w, SelectWork *s) {
+    u8 *opt = D_002F88B0;
+    UiElem *e;
     s32 i;
 
     if (disabled_feature_query_zero(0x52) != 0) {
@@ -4116,7 +4150,7 @@ void func_005482F0(TitleWork *w, SelectWork *s) {
         func_001B43C0((u8 *)D_00560930);
         switch (s->sel) {
         case 0:
-            w->unkC = D_002F88B0[2];
+            w->unkC = opt[2];
             s->sel++;
             break;
         case 1:
@@ -4136,15 +4170,21 @@ void func_005482F0(TitleWork *w, SelectWork *s) {
                 s->sel = 3;
             }
             break;
+        case 2:
+            break;
         case 3:
-            D_002F88B0[2] = w->unkC;
+            opt[2] = w->unkC;
             func_001B9140(3);
             func_00542F70(w);
             w->unk70 = 1;
-            break;
+            return;
         }
         set_active_font_cursor_xy(0x48, 0x5C);
-        set_active_font_packed_rgba(s->sel == 1 ? 0x80000080 : 0x80808080);
+        if (s->sel == 1) {
+            set_active_font_packed_rgba(0x80000080);
+        } else {
+            set_active_font_packed_rgba(0x80808080);
+        }
         func_001B43C0((u8 *)D_00560940);
         set_active_font_packed_rgba(0x80008080);
         func_001B43C0((u8 *)D_00559630[w->unkC]);
@@ -4160,14 +4200,14 @@ void func_005482F0(TitleWork *w, SelectWork *s) {
         s->unk24 = 0;
         w->unkD[1] = 1;
         w->unkD[2] = 2;
-        if (D_00301D7F[4] & 4) {
+        if ((*(u8 *)0x301D83) & 4) {
             w->unkD[2]++;
         }
-        if (D_00301D7F[4] & 8) {
+        if ((*(u8 *)0x301D83) & 8) {
             w->unkD[2]++;
         }
-        for (i = 0; i < 8; i++) {
-            s->elems[256 + i].visible = 1;
+        for (e = &s->elems[256], i = 0; i < 8; i++, e++) {
+            e->visible = 1;
         }
         for (i = 0; i < 8; i++) {
             s->anim[i] = 0;
@@ -4222,22 +4262,30 @@ void func_005482F0(TitleWork *w, SelectWork *s) {
         } else if (s->pressed & 0x20) {
             request_bank_twelve_sound_by_event(4);
             configure_stream_channel_level_ramp(0, 0, 0x1C);
-            if (w->unkD[2] == 3) {
-                SELECT_ANIM_OUT(s, w, 5, 7);
-            } else if (w->unkD[2] == 2) {
+            switch (w->unkD[2]) {
+            case 2:
                 SELECT_ANIM_OUT(s, w, 4, 8);
-            } else {
+                break;
+            case 3:
+                SELECT_ANIM_OUT(s, w, 5, 7);
+                break;
+            default:
                 SELECT_ANIM_OUT(s, w, 6, s->sel + 1);
+                break;
             }
         } else if (s->pressed & 0x10) {
             request_bank_twelve_sound_by_event(1);
             s->unk24 = 1;
-            if (w->unkD[2] == 3) {
-                SELECT_ANIM_OUT(s, w, 5, 7);
-            } else if (w->unkD[2] == 2) {
+            switch (w->unkD[2]) {
+            case 2:
                 SELECT_ANIM_OUT(s, w, 4, 8);
-            } else {
+                break;
+            case 3:
+                SELECT_ANIM_OUT(s, w, 5, 7);
+                break;
+            default:
                 SELECT_ANIM_OUT(s, w, 6, s->sel + 1);
+                break;
             }
         }
         break;
@@ -4301,6 +4349,7 @@ void func_005482F0(TitleWork *w, SelectWork *s) {
     }
     func_00547CF0(w, s);
 }
+#pragma optimization_level reset
 #endif
 
 extern f32 D_00239CBC;          /* 0.2: how fast the pictures come in */

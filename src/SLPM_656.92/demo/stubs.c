@@ -10,6 +10,7 @@ void func_00542F70(void *w);
 extern s32 func_00554870[];
 extern u8 D_00311D53[];
 
+s32 disabled_feature_query_zero(s32 id);
 void func_00544B40(void);
 void func_00546170(void);
 s32 func_00546180(void);
@@ -72,3 +73,10 @@ s32 func_00551820(void) {
 void func_0055AF50(void *w) {
     *(s16 *)((u8 *)w + 0x453A) = 1;
 }
+
+/* Asks the disabled-feature query about feature 0x52 and returns the answer. Called, not jumped to: the original has a stack frame. */
+#pragma tailcall off /* match: the compiler would turn the call into a jump */
+s32 query_disabled_feature_52(void) {
+    return disabled_feature_query_zero(0x52);
+}
+#pragma tailcall reset

@@ -43,10 +43,6 @@ s32 SdrSetOutputMode(s32 on);
 extern s32 D_0023BB0C;   /* everything muted */
 void ADXT_SetOutputMono(void);
 
-#ifdef VERSION_F2
-s32 func_001ADDB0(s32 unused);
-#endif
-
 /* The ADX streams: 0 BGM, 1 and 2 sound effects. */
 typedef struct {
     s8 active;     /* 0x00 */
@@ -214,9 +210,14 @@ void reset_saved_settings(void) {
 void func_001B6970(void) {
 }
 
-/* Empty function. */
+/* Empty function (File 2 has it in main/stubs.c as func_001B7A80). */
+#ifdef VERSION_F2
+#define func_001B6990 func_001B7A80
+void func_001B7A80(s32 id);
+#else
 void func_001B6990(s32 id) {
 }
+#endif
 
 /* Stores two display values, the second with its lowest bit cleared. */
 void store_two_gs_words(s32 x, s32 y) {
@@ -262,11 +263,7 @@ s32 forward_stream_parameter_and_return_zero(s32 unused) {
 /* Applies the stereo or mono option to the sound driver and to the music streams. */
 void apply_stereo_mono_option(s32 sound) {
     queue_sdr_toggle_command_42(sound);
-#ifdef VERSION_F2
-    func_001ADDB0(sound);       /* (File 2's stub of the pair, main/options.c) */
-#else
     forward_stream_parameter_and_return_zero(sound);
-#endif
 }
 
 /* Sets the output volume of music stream channel n from the volume table and lowers its current level to the new
@@ -333,16 +330,21 @@ void clear_all_four_room_sound_work_records(void) {
 
 /* Start a session's options from the saved ones. */
 void start_session_options(void) {
-#ifdef VERSION_F2
+#ifdef VERSION_F2   /* match: File 2 sets these in another order */
+    D_00306590.unk3D = 0;
+    D_00306590.unk3 = 0;
+    D_00306590.unkF = 1;
+    D_00306590.unkC = 1;
     D_00306590.unkB5 = 1;
+    D_00306590.unk4 = 1;
 #else
     D_00306590.unkB5 = 0;
-#endif
     D_00306590.unk3D = 0;
     D_00306590.unkF = 1;
     D_00306590.unkC = 1;
     D_00306590.unk3 = 0;
     D_00306590.unk4 = 1;
+#endif
     D_00306590.unk7 = 0;
     D_00306590.unk8 = 0;
     D_00306590.unk2 = 1;

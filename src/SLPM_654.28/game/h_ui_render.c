@@ -28,7 +28,7 @@ void func_006B8670(void);
 void func_006B66F0(void);
 void func_006B7020(s32 a, u8 b);
 void func_006B72D0(s32 a, u8 b);
-void func_006B89A0(void);
+void draw_options_screen(void);
 void draw_four_sixteen_pixel_ui_border_rectangles_candidate(void);
 void emit_full_viewport_color_packet(s32 a, s32 b);
 void tick_item_message_background_and_enqueue_selected_packet_candidate(u8 *w);
@@ -102,7 +102,7 @@ void registered_ui_render_callback_acquire(void) {
             func_006B72D0(2, D_00720BE4[0]);
             return;
         case 4:
-            func_006B89A0();
+            draw_options_screen();
             return;
         case 5:
             func_006B92B0();

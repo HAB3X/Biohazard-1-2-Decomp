@@ -317,7 +317,6 @@ void Players_RoomStart(void) {
 /* Once a frame: each active player's control step, movement, area checks and flags (offline, each one is "us"
    in turn while it runs). */
 #ifdef VERSION_F2
-#ifdef NON_MATCHING /* File 2: 20 instructions differ (the two area tests keep the table base in other registers) */
 /* File 2's own: the area's table (0x40 bytes each; 0x19: which players (1 << kind) its entering touches), and the
    area functions and others it calls instead. */
 typedef struct {
@@ -332,15 +331,10 @@ s32 func_00638990(DrawObjFull *p);
 void nudge_actor_by_surface_offset(DrawObjFull *p);
 s32 f2_func_0068B150(s8 *area, f32 *pos);
 f32 func_0068B270(u8 area);
-void func_0068AA90(u8 area);
+void func_0068AA90(u8 idx, u8 bit);
 void clear_actor_action_latches_and_send_compact_sequenced_event_candidate(DrawObjFull *o, u8 kind, u8 item);
 s32 disabled_feature_query_zero(s32 flag);
 void func_0063E070(DrawObjFull *p, s32 a);
-
-/* Returns v. */
-static inline s32 S32Val(s32 v) {
-    return v;
-}
 
 /* Once a frame: the players (offline, each one is "us" in turn while it runs). */
 void Players_Update(void) {
@@ -423,16 +417,16 @@ void Players_Update(void) {
             p->unk54A |= 1;
             if (p->unkBA0 & 0x100) {
                 p->unkBA0 &= 0xFEFFFFFF;
-                if (S32Val(1 << (p->kind & 3)) & D_00395720[p->unkCB0].who) {
-                    func_0068AA90(p->unkCB0);
+                if ((1 << (p->kind & 3)) & D_00395720[p->unkCB0].who) {
+                    func_0068AA90(p->unkCB0, p->kind);
                     clear_actor_action_latches_and_send_compact_sequenced_event_candidate(p, 6, p->unkCB0);
                 }
             } else {
                 p->unkBA0 |= 0x1000000;
             }
         } else if ((p->unkBA0 & 0x1000000) && !(p->unk54A & 2)) {
-            if (S32Val(1 << (p->kind & 3)) & D_00395720[p->unkCB0].who) {
-                func_0068AA90(p->unkCB0);
+            if ((1 << (p->kind & 3)) & D_00395720[p->unkCB0].who) {
+                func_0068AA90(p->unkCB0, p->kind);
                 clear_actor_action_latches_and_send_compact_sequenced_event_candidate(p, 6, p->unkCB0);
             }
             p->unkBA0 &= 0xFEFFFFFF;
@@ -458,7 +452,6 @@ void Players_Update(void) {
         D_0048BF60.unk1D = 0;
     }
 }
-#endif
 #else
 void Players_Update(void) {
     u8 i;

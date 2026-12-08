@@ -75,6 +75,8 @@ s32 utf82unicode(const u8 **str);
 extern u32 D_00216980[]; /* colours for <c n> */
 extern u32 D_0021699C[]; /* default colour */
 void func_001B43C0(u8 *s);
+u8 *expand_glyph_pixels_for_frame(DrawList *dl, s32 glyph);
+u32 *append_font_texture_glyph_packet(DrawList *dl, u32 *p, u8 *glyph, s32 half);
 s32 ascii2sjis_sce(u32 c);
 u32 sjis2jis_nec(u32 sj);
 s32 Font_SjisToJis(u32 sjis);
@@ -942,22 +944,22 @@ u32 *append_font_texture_glyph_packet(DrawList *dl, u32 *p, u8 *glyph, s32 half)
 }
 #endif
 
-#ifdef NON_MATCHING /* 5 words off: the saved x and the glyph pointer swap s0 and s3 */
 /* Add a string's characters to the list (with a black shadow unless turned off). */
 void func_001B43C0(u8 *s) {
+    /* match: the declaration order decides which locals get which saved registers */
     s32 x0;
-    u32 c;
-    u32 g;
-    s32 sx;
+    u8 *glyph;
+    u8 c2;
     u32 *p;
     s32 ch;
     s32 half;
+    DrawList *dl = &D_0029CD80;
+    u32 scol;
+    u32 g;
+    s32 sx;
+    u32 c;
     s32 sy;
     s32 sz;
-    DrawList *dl = &D_0029CD80;
-    u8 c2;
-    u32 scol;
-    u8 *glyph;
 
     if (D_00306590.unk16 == 0 && D_00306590.unk2A == 0) {
         return;
@@ -1016,7 +1018,6 @@ void func_001B43C0(u8 *s) {
     }
     dl->ptr = p;
 }
-#endif
 
 extern u8 D_003065BB[];
 u8 *expand_glyph_2bit_to_4bit(DrawList *dl, u32 glyph, u8 *dst);

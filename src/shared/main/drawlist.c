@@ -151,14 +151,13 @@ void send_frame_draw_lists(void) {
 }
 
 /* Copies Shift-JIS text, turning single-byte characters into their double-byte forms (D_00239F84). */
-#ifdef NON_MATCHING /* 5 words off: the original loads the byte again at the top of the loop where this keeps the test's load, and compares with $at */
 void copy_multibyte_font_pairs(u8 *src, u8 *dst) {
     u8 *p;
     s32 c;
 
     while (*src != 0) {
-        c = *src;
-        if ((c >= 0x80 && c < 0xA0) || (c >= 0xE0 && c < 0x100)) {
+        c = *(volatile u8 *)src; /* match: the original reads the byte again here instead of reusing the test's read */
+        if ((c >= 0x80 && c <= 0x9F) || (c >= 0xE0 && c <= 0xFF)) {
             dst[0] = src[0];
             dst[1] = src[1];
             src += 2;
@@ -173,4 +172,3 @@ void copy_multibyte_font_pairs(u8 *src, u8 *dst) {
     }
     *dst = 0;
 }
-#endif
