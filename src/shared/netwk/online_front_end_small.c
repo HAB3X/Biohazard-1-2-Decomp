@@ -95,7 +95,7 @@ f32 flvecCalcLength(f32 *);
 typedef struct { f32 x, y, z; } VEC3;
 s32 find_nearby_interaction_trigger(u8 *);
 void replace_lobby_avatar_five_track_animation_set(u8 *, u16, f32, f32);
-void activate_actor_animation_track_banks_candidate(u8 *);
+void activate_actor_animation_track_banks(u8 *);
 s32 animation_event_crosses_frame(u8 *, s32, f32, f32);
 
 extern s16 gLobbyDialogGrow[];
@@ -2885,7 +2885,7 @@ void change_avatar_anim_default(u8 *o, s32 mot) {
         o[0xB9B] = 0;
         o[0xB9D] = 0;
         replace_lobby_avatar_five_track_animation_set(o, mot, 0.0f, 15.0f);
-        activate_actor_animation_track_banks_candidate(o);
+        activate_actor_animation_track_banks(o);
     }
 }
 
@@ -2894,7 +2894,7 @@ void change_avatar_anim(u8 *o, s32 mot, f32 a, f32 b) {
         o[0xB9B] = 0;
         o[0xB9D] = 0;
         replace_lobby_avatar_five_track_animation_set(o, mot, a, b);
-        activate_actor_animation_track_banks_candidate(o);
+        activate_actor_animation_track_banks(o);
     }
 }
 
@@ -2994,7 +2994,7 @@ void commit_avatar_displacement(DrawObjFull *o) {
 }
 
 /* The same code as consume_model_root_translation_delta, other symbols. */
-void consume_model_root_translation_delta_candidate(DrawObjFull *o, ObjAnim *a) {
+void consume_model_root_translation_delta(DrawObjFull *o, ObjAnim *a) {
     R(o)[0] = a->root->delta.x - R(o)[9];
     R(o)[1] = a->root->delta.y - R(o)[10];
     R(o)[2] = a->root->delta.z - R(o)[11];
@@ -3152,7 +3152,7 @@ s32 advance_avatar_anim_track(DrawObjFull *o, u16 layer, f32 speed) {
     }
     func_00192BD0((*m)->anim, layer, l->start);
     if (layer == 0) {
-        consume_model_root_translation_delta_candidate(o, *m);
+        consume_model_root_translation_delta(o, *m);
     }
     blend_actor_animation_track_and_root_motion_candidate_00545810(o, layer);
     return r;
@@ -3167,7 +3167,7 @@ s32 advance_avatar_tracks(u8 *w, f32 speed) {
     return (s8)advance_avatar_anim_track((DrawObjFull *)w, 0, speed);
 }
 
-void activate_actor_animation_track_banks_candidate(u8 *o) {
+void activate_actor_animation_track_banks(u8 *o) {
     u32 i;
 
     for (i = 0; i < o[0x524]; i++) {

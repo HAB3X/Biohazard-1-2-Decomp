@@ -29,7 +29,7 @@ void record_local_owner_resource_effect_event_candidate(ItemSlot *it, s32 mode, 
 extern s16 D_006D62B8[];
 void notify_progression_gauge_threshold_crossings_candidate(DrawObjFull *o, u32 from, u32 to);
 f32 Player_GetVirusPercent(void);
-void convert_actor_gauge_cap_percentage_to_integer_threshold_plus_five_candidate(DrawObjFull *o, f32 pct);
+void actor_gauge_threshold(DrawObjFull *o, f32 pct);
 void func_34B7D0(s32 a, s32 b, s32 c);
 extern u8 D_0048BF7D[];
 extern u32 D_006E6C70[];
@@ -382,7 +382,7 @@ s32 adjust_actor_bac_progression_gauge_with_authority_modifier_and_cap_event_gat
         notify_progression_gauge_threshold_crossings_candidate(o, gauge, gauge + amount);
         o->unkBAC += amount;
         if (!(Player_GetVirusPercent() < D_00239DC8)) {
-            convert_actor_gauge_cap_percentage_to_integer_threshold_plus_five_candidate(o, 100.0f);
+            actor_gauge_threshold(o, 100.0f);
         }
         limit = D_006E6C70[o->unkB98];
         if ((u32)o->unkBAC >= limit) {

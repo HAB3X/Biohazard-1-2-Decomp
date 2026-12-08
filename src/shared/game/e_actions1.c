@@ -454,7 +454,7 @@ void Char_StepSideDrop(DrawObjFull *o) {
 s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
 void request_class_zero_actor_sound_from_identity_bank_candidate(DrawObjFull *o, s32 a);
 void request_room_owner_by_session_mode_candidate(u8 id);
-void set_paired_model_node_y_and_actor_pose_flag_by_four_modes_candidate(DrawObjFull *o, s32 a);
+void set_head_node_height_by_mode(DrawObjFull *o, s32 a);
 
 /* Plays the fall at zero health and the terminal pose, and raises the sound event on the local machine. */
 void Char_StepDeathFall(DrawObjFull *o) {
@@ -524,7 +524,7 @@ void Char_StepDeathFall(DrawObjFull *o) {
             break;
         case 3:
             o->act[2]++;
-            set_paired_model_node_y_and_actor_pose_flag_by_four_modes_candidate(o, 0);
+            set_head_node_height_by_mode(o, 0);
             or_primary_animation_track_flags_82(o);
             Char_StartMotion(o, o->act[3] ? 0x1044 : 0x1043, 0.0f, 10.0f);
             activate_actor_animation_track_banks(o);

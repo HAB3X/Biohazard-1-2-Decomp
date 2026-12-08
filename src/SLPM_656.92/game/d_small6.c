@@ -11,6 +11,7 @@ typedef struct Bytes2 {
 } Bytes2;
 
 extern u8 D_24B1D0;
+extern s32 D_24B128;
 extern Bytes2 D_249ADC;
 extern u8 D_0071A05A[];
 extern u8 D_0071C4A0[];
@@ -22,9 +23,12 @@ void func_005D9DB0(ActorD *a, s32 motion, f32 start);
 void maintain_target_chase_goal_with_periodic_proxy_and_ray_admission_candidate(ActorD *a, s32 mode);
 void turn_actor_toward_world_position_with_bounded_step_candidate(ActorD *a, f32 *pos, s16 step);
 void func_005E9C10(ActorD *a);
+void func_005E90D0(ActorD *a, s32 act, s32 step);
+s32 func_005E9FC0(ActorD *a);
 void func_005E8D90(ActorD *a);
 s32 Thing_PickTarget(ActorD *a, s32 range);
 void func_005D8C20(ActorD *a);
+void refresh_heading_selected_route_goal_on_initialize_or_arrival_candidate(ActorD *a, s32 mode, s8 slot);
 void func_003404F0(f32 *out, const f32 *a, const f32 *b);
 void func_006290E0(ActorD *a, s32 act, s32 step);
 void select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(ActorD *a, s32 motion);
@@ -534,5 +538,123 @@ void func_005D98B0(ActorD *a) {
             a->unkE = (func_001ADEF0(1) % 120 + 0x78) / D_24B1D0;
             break;
         }
+    }
+}
+
+/* Arms the actor's timers for its next step: clears 0xC and 0xE, then in action 1 sets 0xE to a random wait (60, 90,
+   120 or 150 frames for step 1, 30 or 60 for step 2), and for step 6 copies the value at 0x9A to 0xC; in action 2,
+   step 0 it sets 0xC to 0 or 1 at random. */
+void func_005E9140(ActorD *a) {
+    a->unkE = 0;
+    a->unkC = 0;
+    switch (a->act[0]) {
+    case 1:
+        switch (a->act[1]) {
+        case 1:
+            a->unkE = (func_001ADEF0(1) & 3) * 0x1E + 0x3C;
+            break;
+        case 2:
+            a->unkE = (func_001ADEF0(1) & 1) * 0x1E + 0x1E;
+            break;
+        case 6:
+            a->unkC = a->unk9A;
+            break;
+        }
+        break;
+    case 2:
+        switch (a->act[1]) {
+        case 0:
+            a->unkC = func_001ADEF0(1) & 1;
+            break;
+        }
+        break;
+    case 3:
+    case 4:
+    case 5:
+        break;
+    }
+}
+
+/* Chase step handler: step 0 starts motion 3 and, when D_24B128 is above 0, refreshes the heading goal (mode 1 when
+   the previous action and step were both 1, otherwise 0); step 1 counts the timer at 0xE down and then hands over to
+   func_005D8C20, or to func_005D8CF0 once a target is picked, otherwise keeps refreshing the goal and turns toward the
+   point at 0xC60, advancing the tracks at the speed in the row for byte 0xBB9. */
+void func_005D50A0(ActorD *a) {
+    s16 left;
+
+    switch (a->act[2]) {
+    case 0:
+        a->act[2]++;
+        func_005D9DB0(a, 3, 0.0f);
+        activate_actor_animation_track_banks(a);
+        if (D_24B128 > 0) {
+            if (a->unkBFC != 1 || a->unkBFD != 1) {
+                refresh_heading_selected_route_goal_on_initialize_or_arrival_candidate(a, 0, a->unkBB5);
+            } else {
+                refresh_heading_selected_route_goal_on_initialize_or_arrival_candidate(a, 1, a->unkBB5);
+            }
+        }
+        break;
+    case 1:
+        left = a->unkE - 1;
+        a->unkE = left;
+        if (left < 0) {
+            func_005D8C20(a);
+        } else if (Thing_PickTarget(a, 0xFA) != 0) {
+            func_005D8CF0(a);
+        } else if (D_24B128 > 0) {
+            refresh_heading_selected_route_goal_on_initialize_or_arrival_candidate(a, 1, a->unkBB5);
+            a->rot[1] += S16_ClampAbs(func_00346C50(a->pos, a->unkC60) - a->rot[1], a->unkBF6);
+        }
+        tick_actor_animation_tracks_candidate(a, D_006F4DC0[a->unkBB8.byte[1]][0]);
+        break;
+    }
+}
+
+/* Chase step handler: like f2_func_005E5BC0 but it also counts a second timer at 0xE down, and at the end hands over
+   to action 1, step 3 once func_005E9FC0 is false and the value at 0xBEC is 100 or less. */
+void func_005E5620(ActorD *a) {
+    s16 wait;
+    s16 left;
+
+    a->visible = 1;
+    switch (a->act[2]) {
+    case 0:
+        a->act[2]++;
+        a->unkC = 0x1E;
+        a->unkE = 0x3C;
+        maintain_target_chase_goal_with_periodic_proxy_and_ray_admission_candidate(a, 0);
+        func_005E94F0(a, 2, 0);
+        activate_actor_animation_track_banks(a);
+        func_005E9C10(a);
+        break;
+    case 1:
+        left = a->unkE;
+        if (left > 0) {
+            a->unkE = left - 1;
+        }
+        wait = a->unkC;
+        if (wait != 0) {
+            wait = wait - 1;
+            a->unkC = wait;
+            if (wait <= 0) {
+                a->unkC = 0;
+            }
+        } else if (func_005E9800(a) != 0) {
+            func_005E9C10(a);
+            return;
+        }
+        maintain_target_chase_goal_with_periodic_proxy_and_ray_admission_candidate(a, 1);
+        turn_actor_toward_world_position_with_bounded_step_candidate(a, a->unkC60, a->unkBF8);
+        tick_actor_animation_tracks_candidate(a, 1.0f);
+        func_005E9C40(a, 1);
+        if (!(Thing_PickTarget(a, 0xFA) & 0xFF)) {
+            func_005E8D90(a);
+            return;
+        }
+        if (func_005E9FC0(a) == 0 && a->unkBEC <= 100.0f) {
+            func_005E90D0(a, 1, 3);
+        }
+        break;
     }
 }

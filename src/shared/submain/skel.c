@@ -35,6 +35,8 @@ typedef struct {
     flmatMakeScale((o)->unkB4[0], (o)->unkB4[1], (o)->unkB4[2], \
                   (f32 *)(*(u8 **)((u8 *)(o)->model + 0x820) + 0x40))
 
+/* Each frame, for the eight player slots in play: puts the skeleton at the player's position and scale, poses it from
+   its motion and puts the items in its hands. */
 void func_00346810(void) {
     DrawObjFull *p;
     s32 i;
@@ -62,6 +64,7 @@ void func_00346810(void) {
     }
 }
 
+/* The same for each NPC in play, with one item in hand. */
 void func_00346900(void) {
     Npc *n;
 
@@ -79,14 +82,16 @@ void func_00346900(void) {
     }
 }
 
+/* The same for each enemy thing in play, with the extra work some kinds need (the floor-height adjustment, the
+   kind 0x38 effect, File 2's kinds 0x0F and 0x2A). */
 void func_00346990(void) {
     for (D_0023BCCC = D_0023BDF4; D_0023BCCC != NULL; D_0023BCCC = D_0023BCCC->next) {
         if (D_0023BCCC->visible == 0) {
             continue;
         }
-        *(f32 *)((u8 *)D_0023BCCC + 0x80) = D_0023BCCC->pos[0];
-        *(f32 *)((u8 *)D_0023BCCC + 0x84) = D_0023BCCC->pos[1];
-        *(f32 *)((u8 *)D_0023BCCC + 0x88) = D_0023BCCC->pos[2];
+        D_0023BCCC->mtx[12] = D_0023BCCC->pos[0];
+        D_0023BCCC->mtx[13] = D_0023BCCC->pos[1];
+        D_0023BCCC->mtx[14] = D_0023BCCC->pos[2];
         flmatMakeScale(D_0023BCCC->scale[0], D_0023BCCC->scale[1], D_0023BCCC->scale[2],
                       (f32 *)(*(u8 **)D_0023BCCC->model->unk820 + 0x40));
         switch (D_0023BCCC->kind) {
@@ -138,6 +143,7 @@ void func_00346B30(void *p) {
     DrawObjFull *o = p;
     void **b = (void **)((u8 *)o->model + 0x820);
 
+    /* match: the original tests the object's type, and both branches pose the skeleton the same way. */
     switch (o->type) {
     case 0:
     case 1:

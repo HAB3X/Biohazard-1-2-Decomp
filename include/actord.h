@@ -106,7 +106,8 @@ typedef struct ActorD {
     u8 unkBB2; /* 0xBB2 */
     u8 padBB3[0xBB4 - 0xBB3];
     u8 unkBB4; /* 0xBB4 */
-    u8 padBB5[0xBB8 - 0xBB5];
+    u8 unkBB5; /* 0xBB5 */
+    u8 padBB6[0xBB8 - 0xBB6];
     FlagWord unkBB8; /* 0xBB8: status flags; byte 3 at 0xBBB */
     FlagWord unkBBC; /* 0xBBC: status flags; byte 1 at 0xBBD */
     u8 padBC0[0xBC4 - 0xBC0];
@@ -114,7 +115,7 @@ typedef struct ActorD {
     u16 unkBC8; /* 0xBC8 */
     u8 padBCA[0xBCC - 0xBCA];
     u8 unkBCC; /* 0xBCC */
-    u8 padBCD[0xBCE - 0xBCD];
+    u8 unkBCD; /* 0xBCD */
     u8 unkBCE[4]; /* 0xBCE */
     u8 padBD2[0xBD4 - 0xBD2];
     f32 unkBD4; /* 0xBD4 */

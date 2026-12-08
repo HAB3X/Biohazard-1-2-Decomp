@@ -30,9 +30,9 @@ typedef struct {
 } ResultsInfo;
 
 void flSetRenderState(s32 state, u32 value);
-void func_00838260(SglSprite *s, s32 n, u32 color, s32 opaque);
+void draw_single_sprites(SglSprite *s, s32 n, u32 color, s32 opaque);
 void draw_ui_background_then_fixed_border_candidate(void);
-void func_00838710(void);
+void get_single_cursor_frame(void);
 void set_active_font_line_and_glyph_advance_size_candidate(s32 size);
 void set_active_font_cursor_xy_candidate(s32 x, s32 y);
 void set_active_font_draw_order_word78_candidate(s32 z);
@@ -45,13 +45,13 @@ char *func_001C1B20(u16 id);
 char *func_001C1EC0(s32 chapter);
 char *func_001C1EF0(s32 chapter);
 u8 func_00350C40(void);
-char *func_00837FF0(s32 chapter, s32 line);
+char *get_results_chapter_line(s32 chapter, s32 line);
 s32 sprintf(char *s, const char *fmt, ...);
 void emit_colored_two_vertex_packet_from_signed_halfword_rectangle_candidate(SglBox *b);
 
-/* Draws the results screen: as File 1's func_00837D00, with the share's line by language, boxes under the
+/* Draws the results screen: as File 1's draw_single_results_screen, with the share's line by language, boxes under the
    facts for chapters 6-11 and the chapter's two captions. */
-void func_007D50F0(void) {
+void draw_single_results_screen_f2(void) {
     s32 i;
     s32 place;
     s32 x;
@@ -73,15 +73,15 @@ void func_007D50F0(void) {
     char *text;
 
     flSetRenderState(0x6C, 0);
-    func_00838260(D_0083ABB8, 1, 0x30000060, 0);
+    draw_single_sprites(D_0083ABB8, 1, 0x30000060, 0);
     draw_ui_background_then_fixed_border_candidate();
     flSetRenderState(0x6C, 0);
-    func_00838260(D_0083ABB8, 1, 0, 0);
-    func_00838260(D_007EE830, 0x16, 0xFFFFFFFF, 0);
-    func_00838260(D_007EEBB0, 2, D_0024AB30, 0);
-    func_00838260(D_007EEBC8, 6, D_0024AB34, 0);
-    func_00838260(D_007EEC10, 0x2C, 0xFFFFFFFF, 0);
-    func_00838710();
+    draw_single_sprites(D_0083ABB8, 1, 0, 0);
+    draw_single_sprites(D_007EE830, 0x16, 0xFFFFFFFF, 0);
+    draw_single_sprites(D_007EEBB0, 2, D_0024AB30, 0);
+    draw_single_sprites(D_007EEBC8, 6, D_0024AB34, 0);
+    draw_single_sprites(D_007EEC10, 0x2C, 0xFFFFFFFF, 0);
+    get_single_cursor_frame();
     set_active_font_draw_order_word78_candidate(-2);
     set_active_font_packed_rgba_candidate(0x80808080);
     set_active_font_line_and_glyph_advance_size_candidate(0x14);
@@ -106,15 +106,15 @@ void func_007D50F0(void) {
             }
             x = D_007EEE40[place].x;
             y = D_007EEE40[place].y;
-            line = func_00837FF0(chapter, k);
+            line = get_results_chapter_line(chapter, k);
             set_active_font_cursor_xy_candidate(x, y);
             func_001B43C0(line);
         }
         if (D_0023C268->top != 0) {
-            func_00838260(D_007EEE20, 1, 0xFFFFFFFF, 0);
+            draw_single_sprites(D_007EEE20, 1, 0xFFFFFFFF, 0);
         }
         if (D_0023C268->top + 5 < D_0023C268->nitems) {
-            func_00838260(D_007EEE2C, 1, 0xFFFFFFFF, 0);
+            draw_single_sprites(D_007EEE2C, 1, 0xFFFFFFFF, 0);
         }
     }
     set_active_font_line_and_glyph_advance_size_candidate(0x10);
@@ -168,14 +168,16 @@ void configure_stream_channel_level_ramp_candidate(s32 a, s32 b, s32 c);
 void request_bank_twelve_sound_by_event_candidate(s32 event);
 void stop_three_stream_channels_in_status_three_candidate(void);
 void release_first_matching_asset_for_each_key_in_range_candidate(s32 lo, s32 n);
-void func_007D4890(void);
+void run_single_screen_step(void);
 
-/* The results page's frame (File 2's func_00837040; the drawing is a render callback, func_007D4890): a state
+/* The results page's frame (File 2's run_results_screen; the drawing is a render callback, run_single_screen_step): a state
    machine over the work D_0023C268: set up, then the list of items, the notes, the way out. */
+/* One step of the results screen after a game: the stats and item pages, then each note found, then the close (1
+   when it is done). File 2's copy of run_results_screen. */
 /* match: only -O4 allocates the CSE'd work pointer's register as the original does. */
 #pragma push
 #pragma optimization_level 4
-s32 func_007D4240(void) {
+s32 run_results_screen_f2(void) {
     s32 i;
     s32 n;
     s32 k;
@@ -235,7 +237,7 @@ s32 func_007D4240(void) {
         D_0023C268->step = 0;
         D_0023C268->sub = 0;
         D_0023C268->wait = 0x1E;
-        register_unique_render_callback_up_to_eight(func_007D4890);
+        register_unique_render_callback_up_to_eight(run_single_screen_step);
         break;
     case 1:
         if (D_0023C268->wait > 0) {
@@ -334,7 +336,7 @@ s32 func_007D4240(void) {
         break;
     case 3:
         if (--D_0023C268->timer == 0) {
-            unregister_first_render_callback_and_compact(func_007D4890);
+            unregister_first_render_callback_and_compact(run_single_screen_step);
             release_first_matching_asset_for_each_key_in_range_candidate(0x2600, 5);
             D_0023C268 = NULL;
             return 1;
@@ -382,7 +384,7 @@ extern s32 D_0024AFCC;
 char *get_second_default_character_name_table_unchecked_candidate(u8 a);
 char *get_alternate_character_name_with_ninety_entry_check_candidate(u16 a);
 char *get_frontend_mode_and_difficulty_label_unchecked_candidate(s32 a);
-u16 func_008386B0(u16 a);
+u16 find_single_picture_index(u16 a);
 u8 func_00350C40(void);
 s8 func_003505D0(void);
 u32 strlen(const char *s);
@@ -393,9 +395,9 @@ typedef struct {
 
 extern StatsCopy D_0024AB40;
 
-/* Draws the stats page (File 2's func_008377A0): as File 1's, with the pictures one at a time, the headings and
+/* Draws the stats page (File 2's draw_single_stats_page): as File 1's, with the pictures one at a time, the headings and
    values by chapter, and the chapter's two captions. */
-void func_007D4900(void) {
+void draw_single_stats_page_f2(void) {
     /* match: this declaration order (found by a search of the orders). */
     char **head;
     char **p8;
@@ -413,35 +415,35 @@ void func_007D4900(void) {
 
     copy = D_0024AB40;
     flSetRenderState(0x6C, 0);
-    func_00838260(D_0083ABB8, 1, 0x30000060, 0);
+    draw_single_sprites(D_0083ABB8, 1, 0x30000060, 0);
     draw_ui_background_then_fixed_border_candidate();
     flSetRenderState(0x6C, 0);
-    func_00838260(D_0083ABB8, 1, 0, 0);
-    func_00838260(D_007EE830, 0x16, 0xFFFFFFFF, 0);
+    draw_single_sprites(D_0083ABB8, 1, 0, 0);
+    draw_single_sprites(D_007EE830, 0x16, 0xFFFFFFFF, 0);
     for (i = 0; i < 8; i++) {
         if (i == 5 && D_0023C268->chapter >= 6 && D_0023C268->chapter <= 8) {
             continue;
         }
-        func_00838260(&D_007EE940[i], 1, 0xFF2006C0, 0);
+        draw_single_sprites(&D_007EE940[i], 1, 0xFF2006C0, 0);
     }
     for (i = 8; i < 0x20; i++) {
         if (i >= 0x17 && i < 0x1A && D_0023C268->chapter >= 6 && D_0023C268->chapter <= 8) {
             continue;
         }
-        func_00838260(&D_007EE940[i], 1, 0xFFFFFFFF, 0);
+        draw_single_sprites(&D_007EE940[i], 1, 0xFFFFFFFF, 0);
     }
-    func_00838710();
+    get_single_cursor_frame();
     if (D_00491347[0] != 0) {
-        func_00838260(D_007EEACC, 1, 0xFFFFFFFF, 0);
+        draw_single_sprites(D_007EEACC, 1, 0xFFFFFFFF, 0);
     } else {
-        func_00838260(D_007EEAC0, 1, 0xFFFFFFFF, 0);
+        draw_single_sprites(D_007EEAC0, 1, 0xFFFFFFFF, 0);
     }
-    func_00838260(D_007EEAD8, 4, 0xFFFFFFFF, 0);
+    draw_single_sprites(D_007EEAD8, 4, 0xFFFFFFFF, 0);
     if (D_0038AE26[0] != 0) {
-        func_00838260(D_007EEB1C, 1, 0xFFFFFFFF, 0);
+        draw_single_sprites(D_007EEB1C, 1, 0xFFFFFFFF, 0);
     }
     if (D_0038AE25[0] != 0) {
-        func_00838260(D_007EEB28, 1, 0xFFFFFFFF, 0);
+        draw_single_sprites(D_007EEB28, 1, 0xFFFFFFFF, 0);
     }
     set_active_font_draw_order_word78_candidate(-2);
     set_active_font_line_and_glyph_advance_size_candidate(0x14);
@@ -493,7 +495,7 @@ void func_007D4900(void) {
         switch (j) {
         case 0:
             if (D_0047C8F8[0] != 0) {
-                id = func_008386B0((u16)((D_0047C8F8[0] & 0xFFFF) - 1));
+                id = find_single_picture_index((u16)((D_0047C8F8[0] & 0xFFFF) - 1));
                 if (id != 0x3E7) {
                     text = get_alternate_character_name_with_ninety_entry_check_candidate(id);
                 } else {

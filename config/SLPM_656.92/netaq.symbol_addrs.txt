@@ -1,1 +1,8 @@
 // symbols that live in the netaq overlay
+get_current_item_entry_byte = 0x007D3510; // type:func guess
+send_console_value_tick = 0x007D4440; // type:func guess
+can_take_item_code = 0x007D66F0; // type:func guess
+copy_item_slot_name = 0x007D6A40; // type:func guess
+set_item_slot_kind = 0x007D6B80; // type:func guess
+get_item_slot_kind = 0x007D6C60; // type:func guess
+reset_lobby_shop = 0x007D67E0; // type:func guess

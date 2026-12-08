@@ -986,7 +986,7 @@ void prepare_route_cursor(u8 *rec, u8 *o, s32 a);
 Obj250L *func_00620280(Obj250L *at, u8 list, s8 where);
 void func_005B9E50(void);
 void Char_LinkFace(DrawObjFull *o);
-void prepare_actor_transient_frame_fields_and_run_core_state_motion_helpers_candidate(DrawObjFull *o);
+void reset_player_frame_and_step(DrawObjFull *o);
 
 void dispatch_five_category_specific_entity_refresh_adapters_candidate(u8 *a) {
     switch (a[3]) {
@@ -1062,14 +1062,14 @@ void update_active_transition_actors_in_fixed_and_linked_sets_candidate(void) {
         for (i = 0; i < 8; i++, p++) {
             if (p->active != 0) {
                 Char_LinkFace(p);
-                prepare_actor_transient_frame_fields_and_run_core_state_motion_helpers_candidate(p);
+                reset_player_frame_and_step(p);
             }
         }
     }
     for (p = D_0023BE04; p != NULL; p = p->next) {
         if (p->active != 0) {
             Char_LinkFace(p);
-            prepare_actor_transient_frame_fields_and_run_core_state_motion_helpers_candidate(p);
+            reset_player_frame_and_step(p);
         }
     }
 }

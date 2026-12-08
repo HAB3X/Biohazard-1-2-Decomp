@@ -1,4 +1,4 @@
-/* Small functions of this part of netwk, m2c drafts cleaned up until byte-identical (map/online-map.csv: unknown, end of netwk). */
+/* NETWK.BIN: small functions of the end of netwk. */
 #include "mh1/types.h"
 #include "netwk_ver.h"
 typedef long long s64;

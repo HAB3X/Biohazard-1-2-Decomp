@@ -173,14 +173,6 @@ void refresh_eight_single_actor_status_snapshots_candidate(void) {
     }
 }
 
-/* A stick as Ctrl keeps it. */
-typedef struct {
-    s16 mag;
-    s16 angle;
-    s16 x;
-    s16 y;
-} CtrlStick;
-
 void func_00822520(DrawObjFull *obj);
 void reevaluate_goal_from_weights(DrawObjFull *obj);
 void synthesize_off_room_state_code(DrawObjFull *obj);
@@ -346,6 +338,8 @@ s32 ItemSlot_TestFlags(u8 item, s32 flag);
 /* Whether the partner can take item: 1 it has room (Char_GetItemRoom, two for 0x20000 items),
    3 character 6 in her extra slots, 4 it combines (3) with one it has (in *at), 2 by using up an
    item of its own; 0 not. */
+/* Whether the partner can take item: 1 when it has room, 3 when character 6's extra slots have room, 4 when it
+   combines with a carried item (stored in *at), 2 when dropping one of its items would make room, 0 when it cannot. */
 s32 classify_item_capacity_or_combine(DrawObjFull *obj, u8 item, u8 *at);
 #ifdef NON_MATCHING   /* one instruction short; register allocation differs */
 static inline s32 S32Val(s32 v) { return v; }
@@ -392,16 +386,16 @@ extern u8 D_00839D20[][5];      /* per character: the order plan_single_inventor
 extern s32 (*D_0083A1D0[])(DrawObjFull *obj, u8 *drop, s32 n);
 #ifdef VERSION_F2
 s32 flatten_single_actor_carried_item_ids(DrawObjFull *obj, u8 *slots, s32 max);
-void func_007E2270(DrawObjFull *o);
-s32 func_007E4640(DrawObjFull *obj, u8 item);
-s32 func_007E4960(DrawObjFull *obj, u8 item, u8 *x, u8 *y);
+void mark_partner_watching_other(DrawObjFull *o);
+s32 does_cure_help_partner(DrawObjFull *obj, u8 item);
+s32 find_weapon_taking_ammo(DrawObjFull *obj, u8 item, u8 *x, u8 *y);
 #else
 s32 flatten_single_actor_carried_item_ids(DrawObjFull *obj, u8 *slots);
 #endif
 s32 classify_single_item_combine_or_consume(DrawObjFull *obj, u8 item, u8 *at);
 u8 get_single_inventory_priority_byte(DrawObjFull *obj, u8 slot);
 
-/* @bug: r is read by the rules loop even when classify_single_item_combine_or_consume (File 2: func_007E4960) never set it. */
+/* @bug: r is read by the rules loop even when classify_single_item_combine_or_consume (File 2: find_weapon_taking_ammo) never set it. */
 /* match: only -O4 keeps this function's local array addresses as the original does. */
 #pragma push
 #pragma optimization_level 4
@@ -469,10 +463,10 @@ s32 plan_single_inventory_keep_or_replace(DrawObjFull *obj, u8 item, u8 *at) {
     if ((u16)D_003967D0[item].owner != 0 &&
         (D_003967D0[item].unk6 >= 10000 || ItemSlot_GetInfo(item)[0x15] > 0)) {
         need += ItemSlot_TestFlags(keep[nkeep++] = item, 0x20000) ? 2 : 1;
-    } else if ((s8)func_007E4640(obj, item)) {
+    } else if ((s8)does_cure_help_partner(obj, item)) {
         need += ItemSlot_TestFlags(keep[nkeep++] = item, 0x20000) ? 2 : 1;
     } else {
-        r = (s8)func_007E4960(obj, item, &x, &y);
+        r = (s8)find_weapon_taking_ammo(obj, item, &x, &y);
         if (r == 2) {
             if (x != 0 && y != 0) {
                 need += ItemSlot_TestFlags(keep[nkeep] = x, 0x20000) ? 2 : 1;
@@ -644,7 +638,7 @@ typedef struct {
 } PartnerOdds;
 extern PartnerOdds D_0083952C[];
 
-/* While the leader is in action 5, maybe (by the character's odds) start step 5 with a 100-frame timer. */
+/* While the leader is in action 5, sometimes (by the character's odds) start step 5 with a 100-frame timer. */
 #ifdef VERSION_F2
 /* File 2: the odds are 30% when D_007F1EB9[unk1077] is set or player 0's unk1075 is 5 while unk1084 runs, else
    none. */
@@ -1697,7 +1691,7 @@ static inline f32 AngleRad(s16 a) {
 /* The partner heads for a place by the watched enemy: kinds 0-2 and 4-6 by its danger distance 0-2,
    toward it or (4-6) away; kind 3 by the player's position, in the player's room. File 2's kind 7 walks
    straight to the player. 0 when it starts walking (step 2), 1 when there is no way or it is there. */
-s32 func_008327C0(DrawObjFull *obj, s32 kind) {
+s32 send_partner_near_enemy(DrawObjFull *obj, s32 kind) {
     DrawObjFull *t = obj->unk1068;
     f32 at[3];
     f32 to[3];
@@ -1952,7 +1946,7 @@ s32 room_node_has_action_twelve(DrawObjFull *obj, s32 id, s32 unused, s32 place)
 
 s8 select_single_inventory_from_region_list(DrawObjFull *obj, Zone **zones, s32 n, Zone **found, u8 *at);
 #ifdef VERSION_F2
-s32 func_007E4B20(DrawObjFull *obj, ItemSlot *it);
+s32 can_partner_use_item_entry(DrawObjFull *obj, ItemSlot *it);
 #endif
 /* match: the owner read as u16 */
 s8 select_single_inventory_from_region_list(DrawObjFull *obj, Zone **zones, s32 n, Zone **found, u8 *at) {
@@ -1962,7 +1956,7 @@ s8 select_single_inventory_from_region_list(DrawObjFull *obj, Zone **zones, s32 
     Zone *z;
     ItemSlot *it;
 
-#ifdef VERSION_F2   /* File 2: not with flag 0x2000000 or its unk10BA 1, and asks func_007E4B20 instead of the item's
+#ifdef VERSION_F2   /* File 2: not with flag 0x2000000 or its unk10BA 1, and asks can_partner_use_item_entry instead of the item's
                        info byte 0x16 */
     if (obj->unkBA4 & 0x2000000) {
         return 0;
@@ -1989,7 +1983,7 @@ s8 select_single_inventory_from_region_list(DrawObjFull *obj, Zone **zones, s32 
             continue;
         }
 #ifdef VERSION_F2
-        if (!(s8)func_007E4B20(obj, it)) {
+        if (!(s8)can_partner_use_item_entry(obj, it)) {
             continue;
         }
 #else
@@ -2108,11 +2102,11 @@ void ItemPlace_Take(s16 a);
 u8 get_single_inventory_priority_byte(DrawObjFull *obj, u8 slot);
 s32 remove_actor_inventory_reference_and_detach_selected_instances_candidate(DrawObjFull *obj, u8 slot);
 
-#ifndef VERSION_F2   /* File 2 has its own (own1.c's func_007E9040) */
+#ifndef VERSION_F2   /* File 2 has its own (own1.c's say_partner_line) */
 /* Takes item into a free slot (Char_AddItem), or character 6's extra slots; with none free first
    gives up one of its own it need not keep (the last usable one). floor above 0 goes to
    ItemPlace_Take. 1 when taken. */
-s32 func_00836C40(DrawObjFull *obj, u8 item, s16 floor) {
+s32 take_item_into_slot(DrawObjFull *obj, u8 item, s16 floor) {
     /* match: room and extra are kept as s32 and sign-extended again at each use. */
     s8 how = 0;
     s8 got;
@@ -2239,7 +2233,7 @@ void Char_TidyItems(DrawObjFull *obj);
    D_0083A248's, some only hurt or ...), character 4's 0x19A and pairs Item_GetCombineKind rates,
    character 7's 0x12C with 0x12E (in her extra slots). */
 void combine_char_specific_items(DrawObjFull *obj);
-#ifdef NON_MATCHING   /* first draft: registers and loop layout */
+#ifdef NON_MATCHING   /* not matching yet: registers and loop layout */
 void combine_char_specific_items(DrawObjFull *obj) {
     u8 a = 0;
     u8 b = 0;
@@ -2350,14 +2344,15 @@ void combine_char_specific_items(DrawObjFull *obj) {
 #endif
 
 #ifdef VERSION_F2
-void func_007E5A60(DrawObjFull *obj);
+void load_partner_carried_items(DrawObjFull *obj);
 #endif
+/* Combines the partner's items by preferred pair, by stack and by character (File 2 also reloads what it carries). */
 void service_inventory_combinations(DrawObjFull *obj) {
     if (obj != NULL) {
         combine_preferred_pairs_and_stacks(obj);
         combine_char_specific_items(obj);
 #ifdef VERSION_F2
-        func_007E5A60(obj);
+        load_partner_carried_items(obj);
 #endif
     }
 }
@@ -2487,11 +2482,12 @@ void use_percent_recovery_items(DrawObjFull *obj) {
         }
     }
 }
+/* Tidies the partner's items. */
 void single_inventory_refresh_main_thunk(DrawObjFull *obj) {
     Char_TidyItems(obj);
 }
 
-#ifndef VERSION_F2   /* File 2 asks this elsewhere (func_007E4640, func_007E4960) */
+#ifndef VERSION_F2   /* File 2 asks this elsewhere (does_cure_help_partner, find_weapon_taking_ammo) */
 typedef struct {
     s16 v[3];
 } ItemIds3;
@@ -2570,7 +2566,7 @@ s32 classify_single_item_combine_or_consume(DrawObjFull *obj, u8 item, u8 *at) {
     return 0;
 }
 #else
-/* File 2 splits classify_single_item_combine_or_consume in two: func_007E4640 the cures, func_007E4960 the ammunition. */
+/* File 2 splits classify_single_item_combine_or_consume in two: does_cure_help_partner the cures, find_weapon_taking_ammo the ammunition. */
 typedef struct {
     s16 v[2];
 } ItemIds2;
@@ -2586,7 +2582,7 @@ s8 func_00584800(u8 slot);
 
 /* 1 when a cure (item flag 4) helps what ails the partner (bleeding, status 1, the virus level, or health
    under its character's share). */
-s32 func_007E4640(DrawObjFull *obj, u8 item) {
+s32 does_cure_help_partner(DrawObjFull *obj, u8 item) {
     s32 i;
     PartnerHeal *h;
 
@@ -2630,7 +2626,7 @@ s32 func_007E4640(DrawObjFull *obj, u8 item) {
 
 /* For ammunition (item flags 0xC02): when the weapon picked from what the partner holds takes it
    (Item_GetCombineKind 1, 7, 0xC or 0x16), 2 with the weapon in *ammo and the fullest such stack in *at. */
-s32 func_007E4960(DrawObjFull *obj, u8 item, u8 *ammo, u8 *at) {
+s32 find_weapon_taking_ammo(DrawObjFull *obj, u8 item, u8 *ammo, u8 *at) {
     u8 slots[8];
     s32 t;
     u8 best;
@@ -2830,7 +2826,7 @@ extern s8 D_0023B980[8];        /* per character: rounds below which to reload w
    (Item_GetCombineKind 12) with more in it, else the fullest box that loads it (1 or 0x16); 0 none. */
 u8 find_compatible_partner_id(DrawObjFull *obj, u8 w);
 #ifdef VERSION_F2
-s32 func_007E8AD0(DrawObjFull *obj, u8 w);     /* (File 2) */
+s32 get_partner_advice_for_item(DrawObjFull *obj, u8 w);     /* (File 2) */
 #endif
 /* File 2: 23 instructions differ (saved registers), so File 2 still links its assembly. */
 u8 find_compatible_partner_id(DrawObjFull *obj, u8 w) {
@@ -2859,7 +2855,7 @@ u8 find_compatible_partner_id(DrawObjFull *obj, u8 w) {
 #endif
 #ifdef VERSION_F2   /* File 2 handles items 0xF to 0x12 apart */
     if (D_003967D0[w].unk6 >= 0xF && D_003967D0[w].unk6 < 0x13) {
-        return func_007E8AD0(obj, w);
+        return get_partner_advice_for_item(obj, w);
     }
 #endif
     for (i = 0; i < n; i++) {
@@ -3036,7 +3032,7 @@ s32 func_008356E0(DrawObjFull *obj, u8 *item) {
 s16 sum_compatible_item_quantities(DrawObjFull *obj, u8 slot);
 
 #ifdef VERSION_F2
-u8 func_007E8930(DrawObjFull *obj, u8 item);     /* (defined taking an s32) */
+u8 get_partner_reaction_to_item(DrawObjFull *obj, u8 item);     /* (defined taking an s32) */
 #endif
 /* The weapon the partner should hold (the best get_single_inventory_priority_byte ranks of the weapons it has, not
    0x135 or 0x20) into *item: 1 to change to it, 2 an empty one it keeps in hand at the range of its
@@ -3058,7 +3054,7 @@ s32 select_single_current_inventory_item(DrawObjFull *obj, u8 *item) {
     r = 0;
     best = 0;
 #ifdef VERSION_F2   /* File 2: not with flag 0x2000000 or its unk10BA 4; it leaves out items 0x13 and 0x6C instead
-                       of 0x20, and ranks items 0xF-0x12 by func_007E8930 */
+                       of 0x20, and ranks items 0xF-0x12 by get_partner_reaction_to_item */
     if (obj->unkBA4 & 0x2000000) {
         return 0;
     }
@@ -3099,7 +3095,7 @@ s32 select_single_current_inventory_item(DrawObjFull *obj, u8 *item) {
                 u8 v;
 
                 if (id >= 0xF && id < 0x13) {
-                    v = func_007E8930(obj, *p);
+                    v = get_partner_reaction_to_item(obj, *p);
                 } else {
                     v = get_single_inventory_priority_byte(obj, *p);
                 }
@@ -3702,12 +3698,12 @@ s8 select_actor_room_route(DrawObjFull *obj, s32 unused, s32 room) {
     return r;
 }
 
-s32 func_008277E0(DrawObjFull *obj, s32 from, s32 to, u8 *closed);
+s32 find_link_route_via_adjacency(DrawObjFull *obj, s32 from, s32 to, u8 *closed);
 u8 get_single_cross_room_adjacency_byte(s32 i, s32 player);
 u8 *get_single_actor_cross_room_visit_mask(s32 n);
 /* The partner's way from place `from` of room id to place `to` of another room: through a link of id's
    that leads into room and is a link's pair there, else through a pair the link table joins
-   (func_008277E0). Gives the first two places and their positions and the link taken (-1: none);
+   (find_link_route_via_adjacency). Gives the first two places and their positions and the link taken (-1: none);
    returns the first place. */
 s8 select_single_cross_room_route(DrawObjFull *obj, s32 id, s32 room, s32 from, s32 to, s8 *na, s8 *nb, f32 *pa,
                  f32 *pb, s16 *link) {
@@ -3762,7 +3758,7 @@ s8 select_single_cross_room_route(DrawObjFull *obj, s32 id, s32 room, s32 from, 
                 for (k = 0; k < n; k++) {
                     closed[out[k]] = 1;
                 }
-                r = func_008277E0(obj, l->pair, in[j], closed);
+                r = find_link_route_via_adjacency(obj, l->pair, in[j], closed);
                 if (r != -1) {
                     r = i;
                     goto found;
@@ -3792,7 +3788,7 @@ found:
 
 extern u8 D_0048AEB0[];
 u8 get_single_cross_room_adjacency_byte(s32 i, s32 player);
-s32 func_008277E0(DrawObjFull *obj, s32 from, s32 to, u8 *closed);
+s32 find_link_route_via_adjacency(DrawObjFull *obj, s32 from, s32 to, u8 *closed);
 
 #ifdef VERSION_F2   /* File 2 keeps collect_sorted_room_links's links in the type it writes */
 typedef u16 LinkId;
@@ -3805,7 +3801,7 @@ typedef u8 LinkId;  /* @bug collect_sorted_room_links writes u16s; File 1 reads 
 /* The way from link from's room on to link to: a link out of it that obj can take whose other end is
    to, or else, through links the table joins to `to` (get_single_cross_room_adjacency_byte), from theirs; which of the room's
    links (-1: none). The links tried go into closed. */
-s32 func_008277E0(DrawObjFull *obj, s32 from, s32 to, u8 *closed) {
+s32 find_link_route_via_adjacency(DrawObjFull *obj, s32 from, s32 to, u8 *closed) {
     LinkId ids[16];
     SglLink *l;
     s32 i;
@@ -3833,7 +3829,7 @@ s32 func_008277E0(DrawObjFull *obj, s32 from, s32 to, u8 *closed) {
     }
     for (i = 0; i < n; i++) {
         if (ids[i] != from && get_single_cross_room_adjacency_byte(ids[i], to) == 1) {
-            r = func_008277E0(obj, D_0084E2A0.links[ids[i]].pair, to, closed);
+            r = find_link_route_via_adjacency(obj, D_0084E2A0.links[ids[i]].pair, to, closed);
         }
     }
 done:
@@ -4592,10 +4588,10 @@ Zone *find_region_for_actor_condition(DrawObjFull *obj, Zone **zones, s32 n, s32
 
 s32 shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b,
                   s32 *kind);
-s32 test_actor_yaw_against_opposite_direction_vector_heading_with_threshold_zero_bypass(DrawObjFull *obj, s32 a, f32 r);
+s32 check_yaw_opposite_heading(DrawObjFull *obj, s32 a, f32 r);
 
 /* Whether something (of the kinds that can be opened or pushed) stands in the way to the next
-   point, near enough (55) and test_actor_yaw_against_opposite_direction_vector_heading_with_threshold_zero_bypass says so. */
+   point, near enough (55) and check_yaw_opposite_heading says so. */
 s32 test_near_selected_waypoint_collision(DrawObjFull *obj);
 s32 test_near_selected_waypoint_collision(DrawObjFull *obj) {
     s32 r = 0;
@@ -4618,11 +4614,11 @@ s32 test_near_selected_waypoint_collision(DrawObjFull *obj) {
         case 0x80:
 #ifdef VERSION_F2   /* File 2: and only when it faces within 0xE39 of the heading kept at 0x1038 */
             if (flvecCalcDistance(obj->unk38, hit) < 55.0f &&
-                flAbs((s16)(obj->unk92 - obj->unk1038)) <= 0xE39 && test_actor_yaw_against_opposite_direction_vector_heading_with_threshold_zero_bypass(obj, 0x2000, 50.0f) != 0) {
+                flAbs((s16)(obj->unk92 - obj->unk1038)) <= 0xE39 && check_yaw_opposite_heading(obj, 0x2000, 50.0f) != 0) {
 #else
         case 0x800:
         case 0x200:
-            if (flvecCalcDistance(obj->unk38, hit) < 55.0f && test_actor_yaw_against_opposite_direction_vector_heading_with_threshold_zero_bypass(obj, 0x2000, 50.0f) != 0) {
+            if (flvecCalcDistance(obj->unk38, hit) < 55.0f && check_yaw_opposite_heading(obj, 0x2000, 50.0f) != 0) {
 #endif
                 r = 1;
             }
@@ -4742,7 +4738,7 @@ void maintain_reference_interaction(DrawObjFull *obj) {
     apply_actor_steering_flags(obj, r);
 }
 
-/* Fetching step: (0) goes to the first player while it faces it, until func_00637810 stops asking for
+/* Fetching step: (0) goes to the first player while it faces it, until Char_StartPickUp stops asking for
    item unk1090, (1) once the item's owner isn't that player, on (with remark 0xB for a plain item), (2)
    done when the weapon is no longer 9. */
 void request_reference_facing_669340(DrawObjFull *obj) {
@@ -4993,6 +4989,8 @@ void func_007DB970(DrawObjFull *obj) {
 }
 #endif
 
+/* Turns the partner's wanted heading (unk1038) into controller input for this frame, by steering mode how, then adds
+   the buttons its action asks for. */
 void apply_actor_steering_flags(DrawObjFull *obj, s32 how) {
     u16 d; u16 h;
     u16 cam;
@@ -5193,6 +5191,8 @@ void update_single_actor_observations_goal_and_action_candidate(DrawObjFull *obj
     obj->ctrl.pressed = 0;
     obj->ctrl.prev[0] = 0;
     for (i = 0; i < 2; i++) {
+        /* match: the stick is reached from the object's start (i * 8 + the right stick's offset); from &ctrl.rmag the
+           register differs in one instruction. */
         ((CtrlStick *)((u8 *)obj + i * 8 + 0xF98))->mag = 0;
         ((CtrlStick *)((u8 *)obj + i * 8 + 0xF98))->angle = 0;
         ((CtrlStick *)((u8 *)obj + i * 8 + 0xF98))->x = 0;
@@ -5340,10 +5340,10 @@ typedef struct {
     u8 c8[8];           /* 0x10F4 */
 } PartnerF2;
 #define P2(o) ((PartnerF2 *)(o))
-s32 func_007EA580(DrawObjFull *obj, DrawObjFull *player, s32 a);
+s32 roll_partner_request_kind(DrawObjFull *obj, DrawObjFull *player, s32 a);
 
 /* A partner's look at the scene each frame (File 2's version of func_00822520: it adds reaction 18 and 19, a third
-   queued reminder and more timers, and passes func_007EA580 which wish it asks about). */
+   queued reminder and more timers, and passes roll_partner_request_kind which wish it asks about). */
 void func_00822520(DrawObjFull *obj) {
     s32 say = -1;
     DrawObjFull *me = &D_00476DD0[0];
@@ -5460,7 +5460,7 @@ void func_00822520(DrawObjFull *obj) {
                 if (!(obj->unkBA0 & 8)) {
                     say = 5;
                 }
-                if (func_007EA580(obj, me, 0) != 0) {
+                if (roll_partner_request_kind(obj, me, 0) != 0) {
                     obj->unk1084 = D_00838CC0[obj->unkB98];
                     obj->unk1083 = 1;
                     memcpy(p->b8, p->mode + 0x8, 8);
@@ -5474,7 +5474,7 @@ void func_00822520(DrawObjFull *obj) {
             }
             if (obj->unk1081 == 0) {
                 say = 6;
-                if (func_007EA580(obj, me, 2) != 0) {
+                if (roll_partner_request_kind(obj, me, 2) != 0) {
                     obj->unk1084 = D_00838CC0[obj->unkB98];
                     obj->unk1083 = 1;
                     memcpy(p->b8, p->mode + 0x18, 8);
@@ -5489,7 +5489,7 @@ void func_00822520(DrawObjFull *obj) {
             if (!(obj->unkBA0 & 8)) {
                 say = 7;
             }
-            if (func_007EA580(obj, me, 1) != 0) {
+            if (roll_partner_request_kind(obj, me, 1) != 0) {
                 obj->unk1084 = D_00838CC0[obj->unkB98];
                 obj->unk1083 = 1;
                 memcpy(p->b8, p->mode + 0x10, 8);
@@ -5504,7 +5504,7 @@ void func_00822520(DrawObjFull *obj) {
                 if (!(obj->unkBA0 & 8)) {
                     say = 8;
                 }
-                if (func_007EA580(obj, me, 3) != 0) {
+                if (roll_partner_request_kind(obj, me, 3) != 0) {
                     obj->unk1084 = D_00838CC0[obj->unkB98];
                     obj->unk1083 = 1;
                     memcpy(p->b8, p->mode + 0x20, 8);
@@ -5977,6 +5977,7 @@ void select_single_actor_weight_profile_candidate(DrawObjFull *obj, s32 mode) {
     }
 }
 
+/* Sets the partner's goal to v and clears its thinking-step state and timers; the old goal is kept in unkFF6 when v is 0. */
 void set_single_actor_goal_and_clear_nested_state_candidate(DrawObjFull *obj, u16 v) {
     s32 i;
 
@@ -7460,7 +7461,7 @@ extern s8 D_0023B910[8];
 extern f32 D_00239E34;
 extern f32 D_00239D80;
 extern u16 D_00838D80[];
-s32 func_008327C0(DrawObjFull *obj, s32 kind);
+s32 send_partner_near_enemy(DrawObjFull *obj, s32 kind);
 s32 start_route_to_unvisited_link(DrawObjFull *obj, s32 v);
 s32 dispatch_reason2_behavior(DrawObjFull *obj, s32 k);
 s32 dispatch_reason3_behavior(DrawObjFull *obj, s32 k);
@@ -8311,7 +8312,7 @@ void snapshot_single_actor_policy_item_status(DrawObjFull *obj);
 s32 score_single_actor_policy_status(DrawObjFull *obj);
 s32 bucket_policy_score(DrawObjFull *obj, u32 n);
 #ifdef VERSION_F2
-void func_007E2270(DrawObjFull *o);
+void mark_partner_watching_other(DrawObjFull *o);
 s32 func_007E3A20(DrawObjFull *o);
 s32 dispatch_single_policy_condition_by_id(DrawObjFull *obj, s32 k);
 #else
@@ -8400,7 +8401,7 @@ s32 run_single_actor_target_policy_cycle(DrawObjFull *obj) {
         break;
     case 3:
 #ifdef VERSION_F2
-        func_007E2270(obj);
+        mark_partner_watching_other(obj);
 #else
         mark_policy_target_changed(obj);
 #endif
@@ -8412,7 +8413,7 @@ s32 run_single_actor_target_policy_cycle(DrawObjFull *obj) {
         break;
 #ifdef VERSION_F2   /* File 2: after finding something by func_007E3A20, wait a random time and quit */
     case 4:
-        func_007E2270(obj);
+        mark_partner_watching_other(obj);
         if (dispatch_single_policy_condition_by_id(obj, 0x17)) {
             FIELD(obj, u16, 0x106E) = D_00306590.unkC ? (s32)((func_001ADEF0(1) & 0xFFFF) % 420 + 180) / 2
                                                       : (func_001ADEF0(1) & 0xFFFF) % 420 + 180;
@@ -9544,13 +9545,13 @@ s32 task_step_action4_target_units(DrawObjFull *obj) {
     return 0;
 }
 
-/* Sub-step: func_008327C0 kind 2 (when it takes over: step 2 for 200 frames), then wait for poll_navigation_status. */
+/* Sub-step: send_partner_near_enemy kind 2 (when it takes over: step 2 for 200 frames), then wait for poll_navigation_status. */
 s32 single_task_step_route_request_mode_two(DrawObjFull *obj) {
     switch (obj->unkFFC[3]) {
     case 0:
         obj->unkFFC[3]++;
         obj->unk103B = 3;
-        if (func_008327C0(obj, 2)) {
+        if (send_partner_near_enemy(obj, 2)) {
             obj->unk103B = 2;
             obj->unkFFC[1] = 200;
             obj->unkFFC[2] = 0;
@@ -9580,7 +9581,7 @@ s32 eft01_set(DrawObjFull *obj, s32 kind) {
     case 0:
         obj->unkFFC[3]++;
         obj->unk103B = 3;
-        if (func_008327C0(obj, kind)) {
+        if (send_partner_near_enemy(obj, kind)) {
             obj->unk103B = 2;
             obj->unkFFC[1] = 200;
             obj->unkFFC[2] = 0;
@@ -9750,7 +9751,7 @@ s32 task_step_route_request_mode3(DrawObjFull *obj) {
     case 0:
         obj->unkFFC[3]++;
         obj->unk103B = 3;
-        if (func_008327C0(obj, 3)) {
+        if (send_partner_near_enemy(obj, 3)) {
             obj->unk103B = 2;
             obj->unkFFC[1] = 200;
             obj->unkFFC[2] = 0;

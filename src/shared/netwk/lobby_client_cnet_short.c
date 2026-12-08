@@ -1,4 +1,4 @@
-/* Short functions of this part of netwk, m2c drafts cleaned up until byte-identical (map/online-map.csv: capcom, lobby client (cnet)). */
+/* NETWK.BIN: short functions of the lobby client (cnet). */
 #include "mh1/lbnet.h"
 #include "netwk_ver.h"
 

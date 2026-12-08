@@ -143,7 +143,7 @@ void func_00664DF0(Thing *t) {
 
 /* Chooses the first step of an actor that has not started: a ray check decides between the entry step and a random
    pick (standing still, or walking up or down the slope it stands on). */
-void choose_actor_probe_or_b9a_dependent_random_initial_state_candidate(Thing *t) {
+void choose_start_state_after_probe(Thing *t) {
     f32 hit[4];
     f32 normal[4];
     f32 probe[4];
@@ -225,7 +225,7 @@ void func_00679510(Thing *t);
 
 /* Enters the response state of an actor that was hit while in primary state 3: the response depends on the actor's
    type and its mode byte; mode 2 also reports that the hit was handled. */
-s32 enter_actor_primary_three_response_from_type_and_byte140_candidate(Thing *t) {
+s32 enter_hit_response_state(Thing *t) {
     V6795C0 *v = (V6795C0 *)t;
     s32 handled = 0;
 
@@ -275,7 +275,7 @@ f32 flvecCalcLength(const f32 *v);
 
 /* Tests whether the 6D actor, looking along its forward vector 130 units while the scenario is 0x29 and it is in
    alignment mode 2, would stand on open floor at the end of that line. */
-s32 test_actor_6d_forward_trace_in_selector29_alignment_mode_two_candidate(Thing *t) {
+s32 test_forward_trace_clear(Thing *t) {
     f32 normal[4];
     f32 end[4];
     f32 dir[4];
@@ -318,7 +318,7 @@ void set_single_actor_action_and_clear_substates(DrawObjFull *o, u16 a);
 
 /* Script op 0x1A3: sets a player character's scripted action and heading, restarts its state and, for another room's
    character, plays the reaction when the action is 0x25. */
-s32 script_op_1a3_set_single_actor_script_action_and_yaw_candidate(s32 *args) {
+s32 script_op_set_partner_action(s32 *args) {
     DrawObjFull *o;
     s32 who = args[0];
     s32 reaction = args[1];
@@ -366,7 +366,7 @@ s32 func_00829830(DrawObjFull *o, s32 a);
 
 /* Script op 0x1A2: moves a player character to a room and place, restarts its state and binds the route to it (or
    refreshes its room transition). */
-s32 script_op_1a2_warp_single_actor_room_and_bind_navigation_candidate(s32 *args) {
+s32 script_op_warp_partner_to_room(s32 *args) {
     DrawObjFull *o;
     s32 room;
     s32 place;
@@ -464,7 +464,7 @@ void func_00672B60(Thing *t) {
 
 
 void func_003404F0(f32 *out, f32 *a, f32 *b);
-void spawn_scaled_effect_from_signed_halfword_pair_table_candidate(f32 scale, f32 *pos, s32 a);
+void spawn_scaled_effect_by_table(f32 scale, f32 *pos, s32 a);
 void construct_dual_pool_white_transient_light_from_point_surface_query_candidate(f32 *pos);
 void attach_contact_descriptor_from_three_banks_to_owner_packet(Thing *t, u8 sound, s32 a);
 void EvFlag_PutAsOurs(s32 id, s32 on);
@@ -485,7 +485,7 @@ extern u32 D_0048AD90[];
 
 /* Variant two of the 0x6D75D0 actor: on entry spawns its death effect and light, arms the timer of its contact
    descriptor and sets the event flag; then counts down and returns to state 3. */
-void tick_actor_6d75d0_variant_two_response_and_event_flag_candidate(Thing *t) {
+void tick_variant_two_response(Thing *t) {
     V6A5680 *v = (V6A5680 *)t;
     Vec3 pos;
     s16 half;
@@ -500,7 +500,7 @@ void tick_actor_6d75d0_variant_two_response_and_event_flag_candidate(Thing *t) {
         t->visible = 0;
         pos = D_006FE4C8;
         func_003404F0((f32 *)&pos, (f32 *)&pos, t->pos);
-        spawn_scaled_effect_from_signed_halfword_pair_table_candidate(2.0f, (f32 *)&pos, 1);
+        spawn_scaled_effect_by_table(2.0f, (f32 *)&pos, 1);
         construct_dual_pool_white_transient_light_from_point_surface_query_candidate((f32 *)&pos);
         if (v->contact > 0) {
             v->unk115 &= 0xFE;

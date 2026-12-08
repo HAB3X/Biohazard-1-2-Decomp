@@ -420,7 +420,7 @@ void func_003419C0(void);
 void Enemy_SaveRoomToSets(void);
 void func_00652360(void);
 void release_two_scene_models_and_resource_range_candidate(void);
-void release_ten_secondary_actor_models_and_select_resource_range_candidate(s32 keep);
+void release_npc_models_and_reload_range(s32 keep);
 void release_linked_scene_models_and_select_primary_resource_range_candidate(s32 keep);
 void clear_motion_and_scene_resource_selectors_and_reset_id_arrays(void);
 void trim_inactive_model_part_arena_tail_after_highest_marked_span(void);
@@ -1314,7 +1314,7 @@ void hide_roster_and_teardown_room_resources_by_transition_flags_candidate(void)
     func_00652360();
     if (D_0023BB98 == 1) {
         release_two_scene_models_and_resource_range_candidate();
-        release_ten_secondary_actor_models_and_select_resource_range_candidate(0);
+        release_npc_models_and_reload_range(0);
         release_linked_scene_models_and_select_primary_resource_range_candidate(0);
     } else {
         if ((s8)D_0048BF60.unk65 != 0) {
@@ -1323,10 +1323,10 @@ void hide_roster_and_teardown_room_resources_by_transition_flags_candidate(void)
         if (D_0048BF60.unk28 != 0) {
             release_linked_scene_models_and_select_primary_resource_range_candidate(0);
             clear_motion_and_scene_resource_selectors_and_reset_id_arrays();
-            release_ten_secondary_actor_models_and_select_resource_range_candidate(0);
+            release_npc_models_and_reload_range(0);
         } else {
             release_linked_scene_models_and_select_primary_resource_range_candidate(1);
-            release_ten_secondary_actor_models_and_select_resource_range_candidate(1);
+            release_npc_models_and_reload_range(1);
         }
     }
     trim_inactive_model_part_arena_tail_after_highest_marked_span();

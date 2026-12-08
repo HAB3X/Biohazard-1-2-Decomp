@@ -1,5 +1,4 @@
-/* File 2's own functions (no File 1 twin), first drafted with m2c, matching. Names and types are placeholders until
-   someone works out what they do. */
+/* File 2's own functions in this overlay (no File 1 twin). A function whose role is unknown keeps its address name. */
 #include "common.h"
 #include "model.h"
 #include "object.h"
@@ -40,13 +39,13 @@ extern s32 D_0024B044;
 s32 clr_eft_work();
 s32 register_unique_render_callback_up_to_eight(s32 *);
 s32 clear_ui_render_state_and_register_callback_candidate();
-extern s32 func_00341AF0[];
+extern s32 draw_message_screen[];
 extern s32 func_00344CB0[];
 s32 func_00345480();
-s32 func_003478E0();
+s32 clear_queued_effects();
 s32 func_003478F0();
-void func_0034DBC0(s32 n);
-s32 func_0034DCB0(s32);
+void play_movie_sound(s32 n);
+s32 play_ending_movie(s32);
 s32 func_1D30E0();
 
 void func_00344AE0(void);
@@ -58,7 +57,7 @@ extern u8 D_00389696[];
 extern u8 D_00308076[];
 
 /* The value of name in the stage's list, -1 when it isn't there. */
-s32 func_00344A20(char *name) {
+s32 get_stage_list_value(char *name) {
     char buf[0x100];
     StageNames *s;
     NameValue *e;
@@ -81,13 +80,14 @@ s32 func_00344A20(char *name) {
     return -1;
 }
 
+/* Runs func_1D30E0, an empty function in File 2's main code (File 2's copy of func_003419D0). */
 void func_00344AE0(void) {
     func_1D30E0();
 }
 
 void func_00344BC0(void) {
     clr_eft_work();
-    func_003478E0();
+    clear_queued_effects();
     func_003478F0();
     register_unique_render_callback_up_to_eight(func_00344CB0);
     clear_ui_render_state_and_register_callback_candidate();
@@ -96,14 +96,14 @@ void func_00344BC0(void) {
 
 void func_00344C40(void) {
     clr_eft_work();
-    func_003478E0();
+    clear_queued_effects();
     func_003478F0();
-    register_unique_render_callback_up_to_eight(func_00341AF0);
+    register_unique_render_callback_up_to_eight(draw_message_screen);
     clear_ui_render_state_and_register_callback_candidate();
 }
 
 /* The angles from a to b (while both are active). */
-void func_0034A060(DrawObjFull *a, DrawObjFull *b, s16 *ang) {
+void get_angles_between_actors(DrawObjFull *a, DrawObjFull *b, s16 *ang) {
     Angles4 out;
 
     if (a != NULL && b != NULL && a->active != 0 && b->active != 0) {
@@ -115,7 +115,7 @@ void func_0034A060(DrawObjFull *a, DrawObjFull *b, s16 *ang) {
 extern u8 D_003137B2[];
 extern s32 D_0024B000;
 extern f32 D_003134D0[3];
-void func_003475C0(void *obj);
+void compute_shadow_normals(void *obj);
 
 /* An object queued with the position it was queued at. */
 typedef struct {
@@ -126,7 +126,7 @@ typedef struct {
 extern QueuedObj D_00541470[0x10];
 
 /* Remakes obj's drop shadow normals and queues it at D_003134D0's position; 0 when off or the queue is full. */
-s32 func_0034AB30(void *obj) {
+s32 queue_drop_shadow(void *obj) {
     if (D_003137B2[0] != 0) {
         return 0;
     }
@@ -135,7 +135,7 @@ s32 func_0034AB30(void *obj) {
             return 0;
         }
     }
-    func_003475C0(obj);
+    compute_shadow_normals(obj);
     if ((u32)D_0024B000 < 0x10) {
         D_00541470[D_0024B000].obj = obj;
         D_00541470[D_0024B000].pos[0] = D_003134D0[0];
@@ -148,7 +148,7 @@ s32 func_0034AB30(void *obj) {
 }
 
 /* Plays movie n's sound (n 8 while D_0024B044 is set): D_0035F820's name for 8, else one from its letter. */
-void func_0034DBC0(s32 n) {
+void play_movie_sound(s32 n) {
     char letter[8];
     char name[0x100];
     char *path;
@@ -169,6 +169,7 @@ void func_0034DBC0(s32 n) {
     func_001C28B0(n);
 }
 
+/* Plays ending movie arg0 (0: the default) after starting its sound, and remembers whether it was 9. */
 void func_0034DC50(s32 arg0) {
     if (arg0 == 9) {
         D_0024B044 = 1;
@@ -176,9 +177,9 @@ void func_0034DC50(s32 arg0) {
         D_0024B044 = 0;
     }
     if (arg0 != 0) {
-        func_0034DBC0(arg0 - 1);
+        play_movie_sound(arg0 - 1);
     }
-    func_0034DCB0(arg0);
+    play_ending_movie(arg0);
 }
 
 /* Whether n is one of 0x15, 0x16, 0x17, 0x1B, 0x1D and 0x1E. */
@@ -190,9 +191,9 @@ s32 func_0034E530(s32 n) {
 extern SavedRecord D_00866EC0[];
 extern DrawObjFull D_00476DD0[];
 extern s32 D_0024B544;
-s32 func_00351260(DrawObjFull *o, u16 id);
+s32 does_object_match_char_id(DrawObjFull *o, u16 id);
 
-/* File 2's record log copy: as File 1's func_0034D8B0, but a character's id 0xC entry is kept only
+/* File 2's record log copy: as File 1's copy_record_log, but a character's id 0xC entry is kept only
    once, and of the id 0xD or else the id 0x26 entries (level 2) only the last, put at the end. */
 void func_00351000(void) {
     RecordNode *n;
@@ -222,7 +223,7 @@ void func_00351000(void) {
             if (n->id == 0xC) {
                 again = 0;
                 for (i = 0; i < 4; i++) {
-                    if (D_00476DD0[i].active != 0 && func_00351260(&D_00476DD0[i], n->unk12)) {
+                    if (D_00476DD0[i].active != 0 && does_object_match_char_id(&D_00476DD0[i], n->unk12)) {
                         if (seen[i] != 0) {
                             again = 1;
                         } else {
@@ -258,7 +259,7 @@ void func_00351000(void) {
 }
 
 /* Whether o is the character id names: model (id & 0xFFF) - 1, or without one, the kind (id >> 12). */
-s32 func_00351260(DrawObjFull *o, u16 id) {
+s32 does_object_match_char_id(DrawObjFull *o, u16 id) {
     u8 kind = (id & 0xF000) >> 12;
     s32 n = id & 0xFFF;
     u16 held;
@@ -420,7 +421,7 @@ s32 func_0034FDF0(u8 k) {
 #endif
 
 #ifdef NON_MATCHING   /* the 10 for the facts goes through f23 where the original uses f1 (2 instructions) */
-/* File 2's version of func_0034CD10's score: facts worth 10 each, 100 instead of 500 for k 3 after
+/* File 2's version of calc_scenario_score's score: facts worth 10 each, 100 instead of 500 for k 3 after
    an event, 10 a point of D_0049010C for k 6 to 8, doubled by D_0048BF60.unkC6 bit 3, and
    D_00308095 tenths. */
 s32 func_003501F0(u8 k) {
@@ -478,7 +479,7 @@ s32 func_003501F0(u8 k) {
 #endif
 
 /* Player's hits per 100 shots over the sixteen stages (0 without shots). */
-s8 func_00350660(u8 player) {
+s8 get_hits_per_100_shots(u8 player) {
     s32 shots;
     s8 rate;
     s32 hits;
@@ -516,7 +517,7 @@ static inline u32 ShotsShort(u8 player) {
 
 /* The player's eight unk900 tallies as percentages into out[1..7]; out[0] gets what is left of 100.
    All stay 0 without shots. */
-void func_00350770(u8 player, u8 *out) {
+void get_shot_tally_percents(u8 player, u8 *out) {
     u32 total;
     s16 rest;
     s16 i;
@@ -542,7 +543,7 @@ void func_00350770(u8 player, u8 *out) {
 
 /* The player's nine unk948 counts as percentages of their sum; what the rounding leaves of 100 goes
    to one of them. */
-void func_00350920(u8 player, u8 *out) {
+void get_count_percents(u8 player, u8 *out) {
     s32 total = 0;
     s32 i;
     SystemSave *save = &D_00301D60;
@@ -613,7 +614,7 @@ static inline u32 Shots(u8 player) {
 }
 
 /* The player's unk920 count per shot, at most 100. */
-u8 func_00350B80(u8 player) {
+u8 get_count_per_shot(u8 player) {
     u32 shots = Shots(player);
     u8 r = 0;
 

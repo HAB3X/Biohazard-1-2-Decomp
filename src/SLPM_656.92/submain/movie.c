@@ -1,4 +1,4 @@
-/* SUBMAIN.BIN, File 2: its own movie starts, as File 1's func_0034A600 (src/shared/submain/movie.c). */
+/* SUBMAIN.BIN, File 2: its own movie starts, as File 1's start_movie_once (src/shared/submain/movie.c). */
 #include "common.h"
 #include "cri.h"
 #include "game.h"
@@ -21,18 +21,18 @@ s32 return_disabled_resident_feature_query_zero_candidate(s32 slot);
 void resolve_named_AFS_member_start_archive_three_and_unpause_candidate(s32 a, const char *name);
 void pause_ADXT_channel_and_set_engine_pause_flag_candidate(s32 n);
 void set_rgb_palette_entry_and_publish_opaque_color(s32 a);
-void func_003498B0(s32 w, s32 h);
+void create_movie_player(s32 w, s32 h);
 void func_00349E20(void);
 
-/* Plays D_0035F890 once, full screen. */
-void func_0034DDF0(void) {
+/* Plays the game-over movie (PS2youdead.sfd) once, full screen, with its sound (Died.adx). */
+void play_game_over_movie(void) {
     s32 fid;
 
     if (return_disabled_resident_feature_query_zero_candidate(0xE) == 0) {
         D_003137DC[0] = 0;
         D_0024AEB0 = &D_003209B0;
         if (D_0024AEB0->ply == NULL) {
-            func_003498B0(0x200, 0x140);
+            create_movie_player(0x200, 0x140);
             if (D_0024AEB0->ply == NULL) {
                 return;
             }
@@ -52,15 +52,15 @@ void func_0034DDF0(void) {
     }
 }
 
-/* Plays D_0035F720 once. */
-void func_0034DEE0(void) {
+/* Plays the continue movie (PS2continue.sfd) once, with its sound (continue.adx). */
+void play_continue_movie(void) {
     s32 fid;
 
     if (return_disabled_resident_feature_query_zero_candidate(0xE) == 0) {
         D_003137DC[0] = 0;
         D_0024AEB0 = &D_003209B0;
         if (D_0024AEB0->ply == NULL) {
-            func_003498B0(0x200, 0x140);
+            create_movie_player(0x200, 0x140);
             if (D_0024AEB0->ply == NULL) {
                 return;
             }
@@ -80,15 +80,15 @@ void func_0034DEE0(void) {
     }
 }
 
-/* Plays D_0035F8C8 once, full size. */
-void f2_func_0034DFD0(void) {
+/* Plays the survivor movie (PS2ys.sfd) once, full size, with its sound (Survive.adx). */
+void play_survivor_movie(void) {
     s32 fid;
 
     if (return_disabled_resident_feature_query_zero_candidate(0xE) == 0) {
         D_003137DC[0] = 2;
         D_0024AEB0 = &D_003209B0;
         if (D_0024AEB0->ply == NULL) {
-            func_003498B0(0x200, 0x1C0);
+            create_movie_player(0x200, 0x1C0);
             if (D_0024AEB0->ply == NULL) {
                 return;
             }
@@ -116,7 +116,7 @@ void func_0034E310(void) {
         D_003137DC[0] = 2;
         D_0024AEB0 = &D_003209B0;
         if (D_0024AEB0->ply == NULL) {
-            func_003498B0(0x200, 0x170);
+            create_movie_player(0x200, 0x170);
             if (D_0024AEB0->ply == NULL) {
                 D_003137DC[0] = 0;
                 return;
@@ -137,13 +137,13 @@ extern char D_0035D350[];
 extern u8 D_003137A0[];
 extern u16 D_003137BA[];        /* the stage */
 extern s32 D_00249690;
-s32 func_00344A20(char *name);
+s32 get_stage_list_value(char *name);
 s32 sprintf(char *buf, const char *fmt, ...);
 void func_0034CFD0(s32 first, s32 n);
 void func_0034D0F0(s32 first, s32 n);
 
-/* Queues D_0035F900 and then D_0035BC38 five times, without looping. */
-void func_0034E0C0(void) {
+/* Starts the title movie: PS2title1_jpn.sfd, then PS2title2_jpn.sfd five times, without looping. */
+void play_title_movie(void) {
     s32 first;
     s32 rest;
 
@@ -153,7 +153,7 @@ void func_0034E0C0(void) {
     D_003137DC[0] = 2;
     D_0024AEB0 = &D_003209B0;
     if (D_0024AEB0->ply == NULL) {
-        func_003498B0(0x200, 0x1C0);
+        create_movie_player(0x200, 0x1C0);
         if (D_0024AEB0->ply == NULL) {
             D_003137DC[0] = 0;
             return;
@@ -203,7 +203,7 @@ void func_0034D220(void) {
     }
     D_0024AEB0 = &D_003209B0;
     if (D_0024AEB0->ply == NULL) {
-        func_003498B0(0x200, 0x140);
+        create_movie_player(0x200, 0x140);
         if (D_0024AEB0->ply == NULL) {
             return;
         }
@@ -233,7 +233,7 @@ again:
                 }
             }
             sprintf(D_0035D350, D_0035F730, text, number, speaker);
-            fid = func_00344A20(D_0035D350);
+            fid = get_stage_list_value(D_0035D350);
             if (fid != -1) {
                 D_00249690 = fid;
                 mwPlyEntryAfs(D_0024AEB0->ply, 2, fid);
@@ -256,9 +256,9 @@ again:
 extern char D_0035F860[], D_0035F878[], D_0035F880[];
 extern s32 D_0024B044;
 
-/* Plays an opening movie once, full size: n picks one by number (9 after a message rewrite, D_0024B044), 0 the
-   default. */
-void func_0034DCB0(s32 n) {
+/* Plays an ending movie once, full size: n picks PS2end02NN.sfd by number (9 after D_0024B044 is set), 0 the
+   default PS2ending.sfd. */
+void play_ending_movie(s32 n) {
     char path[0x100];
     s32 fid;
 
@@ -268,7 +268,7 @@ void func_0034DCB0(s32 n) {
     D_003137DC[0] = 2;
     D_0024AEB0 = &D_003209B0;
     if (D_0024AEB0->ply == NULL) {
-        func_003498B0(0x200, 0x1C0);
+        create_movie_player(0x200, 0x1C0);
         if (D_0024AEB0->ply == NULL) {
             D_003137DC[0] = 0;
             return;

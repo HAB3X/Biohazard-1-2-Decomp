@@ -15,6 +15,8 @@ typedef struct OTHBUF {
 void *memcpy(void *, const void *, int);
 void sync_host_sub(u8 *d, int idx);
 
+/* Copies another player's data out of message d (at most 0x20 bytes) and, unless flag is set, passes it to the host
+   sync for that player. */
 // src: MH1 0x0022D740
 void set_other_data(u8 *d, int flag) {
     OTHBUF buf;
@@ -43,6 +45,7 @@ void format_and_draw_white_debug_text_at_grid_cursor(s32, s32, const char *, s32
 extern char D_00824748[];
 void set_other_data(u8 *d, int flag);
 
+/* Handles a control message by its channel: channels 1 to 4 and 7 set another player's data; the rest need nothing. */
 void dispatch_received_control_channel(s32 id, u8 *d) {
     if (return_disabled_resident_feature_query_zero_candidate(0) != 0 && return_disabled_resident_feature_query_zero_candidate(0x68) != 0) {
         format_and_draw_white_debug_text_at_grid_cursor((id % 4) * 6 + 0xD, id / 4 + 7, D_00824748, id);

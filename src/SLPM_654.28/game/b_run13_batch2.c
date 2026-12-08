@@ -2,6 +2,24 @@
 
 #include "common.h"
 #include "thing.h"
+#include "object.h"
+
+typedef struct {
+    u8 pad0[0xC];
+    s16 wait; /* 0x0C */
+    u8 padE[0x115 - 0xE];
+    u8 unk115; /* 0x115 */
+    u8 pad116[0x11C - 0x116];
+    DrawObjFull *held; /* 0x11C */
+} HitView;
+
+extern DrawObjFull *D_0023C024;
+extern s16 D_00709540[16];
+void dispatch_contact_effect_for_stored_reference_and_clear_target_class_word_candidate(Thing *t, u8 kind);
+void Player_CountHit(DrawObjFull *o);
+void flmatInit33(f32 *m);
+void func_006D36F0(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
+void EvFlag_PutAsOurs(s32 id, s32 on);
 
 extern s8 D_0023C030;
 
@@ -101,6 +119,55 @@ void func_006C0A30(Thing *t) {
                 break;
             }
         }
+        break;
+    }
+}
+
+/* Plays the strike motion of a hit actor (turning it around when the blow lands past frame 40), then the follow-up
+   motion, counts down 90 frames and sets event flag 0x99 for the first kind of actor. */
+void func_006D3510(Thing *t) {
+    HitView *v = (HitView *)t;
+
+    t->unk32 = 0xFF;
+    v->unk115 |= 1;
+    t->unkC94 |= 0x201;
+    D_0023C024 = v->held;
+    switch (t->act[2]) {
+    case 0:
+        dispatch_contact_effect_for_stored_reference_and_clear_target_class_word_candidate(t, t->kind);
+        Player_CountHit(D_0023C024);
+    case 0xFF:
+        if (t->act[2] == 0xFF) {
+            t->unkC36 = 0x46;
+        }
+        t->act[2] = 1;
+        if (D_00709540[0] == (u16)t->layers[0].frame) {
+            if (!(t->layers[0].unk0 < 40.0f)) {
+                t->rot[1] += -0x8000;
+                flmatInit33((f32 *)(*(s32 *)((u8 *)t->model + 0x824) + 0x40));
+            }
+        }
+        func_006D36F0(t, 0x16, 0, 0.0f, 10.0f);
+        break;
+    case 1:
+        if (tick_actor_animation_tracks_candidate(t, 1.0f) != 0) {
+            t->act[2]++;
+            v->wait = 0x5A / D_0023BF7C;
+            func_006D36F0(t, 0x1C, 0, 0.0f, 10.0f);
+        }
+        break;
+    case 2:
+        tick_actor_animation_tracks_candidate(t, 1.0f);
+        if (--v->wait <= 0) {
+            t->act[2]++;
+            if (t->unk4 == 0) {
+                EvFlag_PutAsOurs(0x99, 1);
+                return;
+            }
+        }
+        break;
+    default:
+        tick_actor_animation_tracks_candidate(t, 1.0f);
         break;
     }
 }

@@ -223,3 +223,26 @@ s32 func_006049E0(ActorD *a) {
     }
     return 1;
 }
+
+/* When flag 0x80 of the actor's byte at 0xCEA is set and one of the buttons 0xF3F is held, sets flag 0x20, enters
+   action 1 with motion 0x2050, sends the state and runs the action; returns 1 when it did. */
+s32 func_00620160(ActorD *a) {
+    if (a->unkCEA & 0x80) {
+        if (a->unkF90 & 0xF3F) {
+            a->unkCEA |= 0x20;
+            a->unk54B = 0;
+            a->unk544 &= ~1;
+            a->act[0] = 1;
+            a->act[1] = 0;
+            a->act[2] = 1;
+            a->act[3] = 0;
+            Char_SaveStart(a);
+            Char_StartMotion(a, 0x2050, 0.0f, 10.0f);
+            activate_actor_animation_track_banks(a);
+            serialize_actor_state_message_candidate(a, 1);
+            Char_RunAction(a);
+            return 1;
+        }
+    }
+    return 0;
+}

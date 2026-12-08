@@ -6,6 +6,8 @@
 
 extern u8 D_0071A054[];
 extern u8 D_00386310[];
+extern u8 D_0071A074[];
+extern f32 D_006F4DC0[][3];
 
 s8 tick_actor_animation_tracks_candidate(ActorD *a, f32 speed);
 void activate_actor_animation_track_banks(ActorD *a);
@@ -16,6 +18,11 @@ void request_actor_motion_without_blend_or_advance_when_already_current_candidat
 void save_actor_60f710_state_transition_and_select_event_code_candidate(ActorD *a, s32 act, s32 step);
 void choose_actor_60f710_next_target_action_or_secondary_three_candidate(ActorD *a);
 void func_005F1D50(ActorD *a);
+void func_005F1A50(ActorD *a, s32 x, s32 y);
+void refresh_heading_selected_route_goal_on_initialize_or_arrival_candidate(ActorD *a, s32 mode, s8 slot);
+void turn_actor_toward_world_position_with_bounded_step_candidate(ActorD *a, f32 *pos, s16 step);
+void choose_actor_60f710_idle_or_roam_secondary_with_rng_candidate(ActorD *a);
+void set_actor_60f710_primary_one_secondary_three_and_reseed_candidate(ActorD *a);
 void func_005E94F0(ActorD *a, s32 x, s32 y);
 s32 Thing_PickTarget(ActorD *a, s32 range);
 s16 func_00603480(void);
@@ -298,6 +305,85 @@ void func_005E5080(ActorD *a) {
             }
         }
         tick_actor_animation_tracks_candidate(a, 1.0f);
+        break;
+    }
+}
+
+/* Step handler: step 0 starts motion 0x1D; step 1 waits for the animation, then starts motion 0x22 (or runs
+   func_005F1A50 while byte 0x174 is 1 and the distance value is over 100); step 2 waits for the animation and hands
+   over to action 4, step 4 or 2 by the flag of the character's entry. */
+void func_005ECD50(ActorD *a) {
+    a->unkCB0 |= 0x201;
+    switch (a->act[2]) {
+    case 0:
+        a->act[2]++;
+        switch_actor_60f710_motion_with_primary_scaled_blend_or_tick_candidate_005F0C30(a, 0x1D);
+        break;
+    case 1:
+        if (tick_actor_animation_tracks_candidate(a, 1.0f) > 0) {
+            a->act[2]++;
+            switch_actor_60f710_motion_with_primary_scaled_blend_or_tick_candidate_005F0C30(a, 0x22);
+            break;
+        }
+        if (a->unk174 == 1 && !(a->unk1E4 <= 100.0f)) {
+            func_005F1A50(a, 1, 0);
+        }
+        break;
+    case 2:
+        a->unk546 = 4;
+        if (tick_actor_animation_tracks_candidate(a, 1.0f) > 0) {
+            if (D_0071A074[a->unkBB0 * 0x60] == 1) {
+                save_actor_60f710_state_transition_and_select_event_code_candidate(a, 4, 4);
+                break;
+            }
+            save_actor_60f710_state_transition_and_select_event_code_candidate(a, 4, 2);
+        }
+        break;
+    }
+}
+
+/* Roaming step handler: step 0 starts motion 1 and refreshes the heading goal; step 1 counts the timer at 0xE down and
+   then picks the next idle or roam action, otherwise keeps the goal fresh, turns toward the point at 0xC60 and, once a
+   target is picked, arms the wait at 0xC; step 2 counts that wait down and then starts the chase or goes back to step
+   1. */
+void func_005EA840(ActorD *a) {
+    s16 left;
+    s16 wait;
+
+    a->unkBBC.byte[1] = 0;
+    switch (a->act[2]) {
+    case 0:
+        a->act[2]++;
+        switch_actor_60f710_motion_with_primary_scaled_blend_or_tick_candidate_005F0C30(a, 1);
+        activate_actor_animation_track_banks(a);
+        refresh_heading_selected_route_goal_on_initialize_or_arrival_candidate(a, 0, a->unkBB5);
+        break;
+    case 1:
+        left = a->unkE - 1;
+        a->unkE = left;
+        if (left <= 0) {
+            choose_actor_60f710_idle_or_roam_secondary_with_rng_candidate(a);
+        } else {
+            refresh_heading_selected_route_goal_on_initialize_or_arrival_candidate(a, 1, a->unkBB5);
+            turn_actor_toward_world_position_with_bounded_step_candidate(a, a->unkC60, a->unkBF6);
+            if (Thing_PickTarget(a, 0xFA) != 0) {
+                a->act[2]++;
+                a->unkC = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(a->unkCA2);
+            }
+        }
+        tick_actor_animation_tracks_candidate(a, D_006F4DC0[a->unkBB8.byte[1]][0]);
+        break;
+    case 2:
+        wait = a->unkC - 1;
+        a->unkC = wait;
+        if (wait <= 0) {
+            if (Thing_PickTarget(a, 0xFA) != 0) {
+                set_actor_60f710_primary_one_secondary_three_and_reseed_candidate(a);
+            } else {
+                a->act[2] = 1;
+            }
+        }
+        tick_actor_animation_tracks_candidate(a, D_006F4DC0[a->unkBB8.byte[1]][0]);
         break;
     }
 }

@@ -54,7 +54,7 @@ void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
 void construct_actor_attached_type32_effect_unless_definition_excludes_candidate(Thing *t, s32 n);
 void func_00679370(Thing *t, s32 motion, s8 mode);
 void func_00678E60(Thing *t, s32 motion, s8 mode);
-void func_00554600(Thing *t, s32 n);
+void create_three_model_works(Thing *t, s32 n);
 void choose_actor_category_six_control_from_indexed_runtime_bit_candidate(Thing *t);
 void *memset(void *p, s32 c, u32 n);
 void func_00679280(Thing *t, s32 motion, s8 mode, f32 frame);
@@ -366,7 +366,7 @@ void func_00664600(Thing *t) {
     } else {
         func_00678E60(t, 0, 0);
         if (D_0071A030[t->set].unk45 & 8) {
-            func_00554600(t, 3);
+            create_three_model_works(t, 3);
         }
         t->unkBA3 = 0;
         if (t->unk4 == 6) {

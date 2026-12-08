@@ -59,7 +59,9 @@ typedef struct {
     u8 unk443;                      /* 0x443 */
     u8 unk444;                      /* 0x444: the cursor */
     s8 unk445;                      /* 0x445 */
-    u8 unk446[0x44F - 0x446];
+    u8 unk446[0x44C - 0x446];
+    s8 unk44C;                      /* 0x44C */
+    u8 unk44D[0x44F - 0x44D];
     s8 unk44F;                      /* 0x44F: the send confirmation is up */
     u8 unk450[0x454 - 0x450];
     u8 unk454;                      /* 0x454 */
@@ -67,7 +69,10 @@ typedef struct {
     u16 unk456;                     /* 0x456 */
     u8 unk458[0x45A - 0x458];
     u8 unk45A;                      /* 0x45A */
-    u8 unk45B[0x4AF - 0x45B];
+    s8 unk45B;                      /* 0x45B */
+    u8 unk45C;
+    s8 unk45D;                      /* 0x45D */
+    u8 unk45E[0x4AF - 0x45E];
     u8 unk4AF;                      /* 0x4AF */
     u8 unk4B0[2];
     s16 pick[0x20];                 /* 0x4B2: the scenarios to pick from, -1 for none */

@@ -1,5 +1,4 @@
-/* File 2's own functions (no File 1 twin), first drafted with m2c, matching. Names and types are placeholders until
-   someone works out what they do. */
+/* File 2's own functions in this overlay (no File 1 twin). A function whose role is unknown keeps its address name. */
 #include "common.h"
 
 extern s32 D_0024B538;
@@ -12,32 +11,35 @@ s32 func_1C17D0(s32);
 extern s32 lbShop[];
 s32 memset(s32 *, s32, s32);
 
-void func_007D4EC0(s8 arg0, s8 arg1);
-void func_007D4ED0(s8 *arg0, s8 *arg1);
-void func_007D66D0(s32 arg0);
-void func_007D67E0(void);
+void func_007D4EC0(s8 first, s8 second);
+void func_007D4ED0(s8 *first, s8 *second);
+void func_007D66D0(s32 flags);
+void reset_lobby_shop(void);
 
-void func_007D4EC0(s8 arg0, s8 arg1) {
-    D_0024B540 = arg0;
-    D_0024B541 = arg1;
+/* Stores two values. */
+void func_007D4EC0(s8 first, s8 second) {
+    D_0024B540 = first;
+    D_0024B541 = second;
 }
 
-void func_007D4ED0(s8 *arg0, s8 *arg1) {
-    *arg0 = D_0024B540 - 1;
-    *arg1 = D_0024B541 - 1;
+/* Returns the two values func_007D4EC0 stored, each less one. */
+void func_007D4ED0(s8 *first, s8 *second) {
+    *first = D_0024B540 - 1;
+    *second = D_0024B541 - 1;
 }
 
-void func_007D66D0(s32 arg0) {
-    s32 var_a0;
+/* Passes bits 12 to 15 of flags to func_1C17D0 (0 when they are 8 or more). */
+void func_007D66D0(s32 flags) {
+    u32 mode = (flags & 0xF000) >> 12;
 
-    var_a0 = (s32) (arg0 & 0xF000) >> 0xC;
-    if ((u32) var_a0 >= 8U) {
-        var_a0 = 0;
+    if (mode >= 8) {
+        mode = 0;
     }
-    func_1C17D0(var_a0);
+    func_1C17D0(mode);
 }
 
-void func_007D67E0(void) {
+/* Clears the lobby shop slots and the buffers beside them. */
+void reset_lobby_shop(void) {
     memset(lbShop, 0, 0x90);
     D_0024B53C = 0;
     D_0024B538 = 0;

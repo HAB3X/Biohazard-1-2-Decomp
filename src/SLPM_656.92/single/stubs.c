@@ -4,8 +4,10 @@
 void func_007DA6E0(void);
 void func_007EDE80(void);
 
+/* Empty. */
 void func_007DA6E0(void) {
 }
 
+/* Empty. */
 void func_007EDE80(void) {
 }

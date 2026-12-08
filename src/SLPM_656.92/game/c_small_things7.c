@@ -214,3 +214,11 @@ void func_0056AB70(s32 frame, Thing *t, s32 id, s32 arg, f32 speed) {
         request_class_zero_actor_sound_from_identity_bank_candidate(t, (u16)func_001ADEF0(1) % 2 + 0xC);
     }
 }
+
+/* func_0056AB70 for layer 0's animation. */
+void func_0056AC10(s32 frame, Thing *t, s32 id, s32 arg, f32 speed) {
+    if (animation_event_crosses_frame_candidate_00543460(t, 0, (f32)frame, speed) != 0) {
+        func_1B85B0(t, (s8)id, arg);
+        request_class_zero_actor_sound_from_identity_bank_candidate(t, (u16)func_001ADEF0(1) % 2 + 0xC);
+    }
+}

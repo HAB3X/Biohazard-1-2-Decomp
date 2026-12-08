@@ -3,7 +3,18 @@
 
 #include "common.h"
 
-/* The record log: nodes of 0x18 bytes from a pool of 0x80. */
+/* An entry of a room's event table (the table ends at cond[0] == EVENT_LIST_END). When both of its conditions
+   hold, the event scores its points and is logged; its id is also what the item counts and found bits index. */
+#define EVENT_LIST_END 0xFF
+typedef struct {
+    u8 cond[2];         /* 0x0: both must hold */
+    u16 arg[2];         /* 0x2 */
+    u16 id;             /* 0x6 */
+    u16 points;         /* 0x8 */
+} RoomEvent;            /* 0xA */
+
+/* The record log: nodes of 0x18 bytes from a pool of RECORD_POOL_SIZE. */
+#define RECORD_POOL_SIZE 0x80
 typedef struct RecordNode {
     struct RecordNode *next;    /* 0x00 */
     struct RecordNode *prev;    /* 0x04 */
@@ -17,7 +28,7 @@ typedef struct RecordNode {
     u8 unk16[2];
 } RecordNode;
 
-extern RecordNode *D_0035E070[0x80];    /* the free ones */
+extern RecordNode *D_0035E070[RECORD_POOL_SIZE];    /* the free ones */
 extern s16 D_0023BD30;          /* free */
 extern RecordNode *D_0023BD34;  /* last */
 extern RecordNode *D_0023BD38;  /* first */

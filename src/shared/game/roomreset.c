@@ -15,7 +15,7 @@ void func_00550220(u8 a);
 void func_005508A0(s32 b, DrawObjFull *player);
 void func_00550CF0(s32 b, DrawObjFull *player);
 void func_005510C0(u8 a);
-void resolve_last_kind_one_fixed_interaction_pose_for_actor_category_candidate(u8 a);
+void find_fixed_interaction_pose(u8 a);
 
 void clear_actor_contact_registration_count_and_sixty_four_pointer_slots_candidate(void) {
     D_0023BD94 = 0;
@@ -57,10 +57,10 @@ void dispatch_interaction_update_mode_zero_through_five_adapter_candidate(u8 a, 
     }
 }
 
-/* Room reset step a: 0-0xF func_005510C0, from 0x10 resolve_last_kind_one_fixed_interaction_pose_for_actor_category_candidate. */
+/* Room reset step a: 0-0xF func_005510C0, from 0x10 find_fixed_interaction_pose. */
 void resolve_interaction_pose_through_two_id_banks_candidate(u8 a) {
     if (a >= 0x10) {
-        resolve_last_kind_one_fixed_interaction_pose_for_actor_category_candidate(a - 0x10);
+        find_fixed_interaction_pose(a - 0x10);
     } else {
         func_005510C0(a);
     }

@@ -28,7 +28,7 @@ void func_0034B7D0(s32 a, s32 b, s32 c);
 void set_actor_ba0_state_bit_and_initialize_mode_two_random_counters_candidate(DrawObjFull *o, s32 a);
 void clear_gameplay_ui_owner_gate_and_close_candidate(void);
 void clear_actor_action_latches_and_send_compact_sequenced_event_candidate(void *p, s32 a, u8 b);
-void release_resource_instances_with_actor_locality_gate_and_journal_candidate(DrawObjFull *o, s32 a, u8 b);
+void remove_item_object_for_actor(DrawObjFull *o, s32 a, u8 b);
 s32 Char_FindItemSlot(DrawObjFull *o, u16 id);
 s32 return_disabled_resident_feature_query_zero_candidate(s32);
 s32 is_session_submode_1_or_2();
@@ -191,7 +191,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
     }
     if (o->type == 0 && o->act[0] == 1 && o->act[1] == 0x24) {
         clear_actor_action_latches_and_send_compact_sequenced_event_candidate(o, 1, o->unkC7F);
-        release_resource_instances_with_actor_locality_gate_and_journal_candidate(o, 0, o->unkC7F);
+        remove_item_object_for_actor(o, 0, o->unkC7F);
     }
     if (o->type == 0 && o->act[0] == 2 && o->act[1] == 0xB) {
         o->unkBA0 |= 0x80000000;

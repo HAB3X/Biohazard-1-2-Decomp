@@ -7,6 +7,7 @@
 #include "options.h"
 #include "job.h"
 #include "zone.h"
+#include "thing.h"
 #include "item.h"
 #include "model.h"
 #include "effect.h"
@@ -235,7 +236,11 @@ void evaluate_scene_slot_first_curve_segment_into_matrix_without_advancement_can
 void func_00540750(DrawObjFull *o);
 void tick_scene_slot_matrix_curve_and_scheduled_position_sound_candidate(u8 i);
 s32 test_byte_bank_flag_unbounded(u16 id);
-void run_periodic_random_effect_until_encoded_owner_flag_is_set_candidate(ZoneTask *t);
+void Zone_RunPeriodicEffect(ZoneTask *t);
+#ifdef VERSION_F2
+extern Vec4f D_00719910;
+void func_005AFE00(f32 *pos, s16 *cycle, f32 *tint);
+#endif
 s32 flConvertRtoS(f32 a);
 void flmatInit(f32 *m);
 void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
@@ -765,21 +770,35 @@ void service_deferred_actor_cleanup_and_sixteen_scripted_interactions_candidate(
 #pragma pop
 
 void create_flag_gated_periodic_effect_task_at_source_payload_xyz_candidate(Zone *z) {
-    ZoneTask *t = create_callback_task(z, run_periodic_random_effect_until_encoded_owner_flag_is_set_candidate);
+    ZoneTask *t = create_callback_task(z, Zone_RunPeriodicEffect);
 
     if (t != NULL) {
         *(F3 *)t->pos = *(F3 *)&z->unk44;
     }
 }
 
-void run_periodic_random_effect_until_encoded_owner_flag_is_set_candidate(ZoneTask *t) {
+/* Spawns a random effect at the zone's point at a steady interval until the flag the zone names is set. */
+void Zone_RunPeriodicEffect(ZoneTask *t) {
     Zone *z = t->owner;
+#ifdef VERSION_F2
+    Vec4f tint = D_00719910;
+#endif
     u16 f = z->unk52;
 
     if (f & 0x8000) {
-        if (Map_IsLevelShown(f & 0x3FFF)) {
+        if (Map_IsLevelShown(f & VER(0x3FFF, 0x1FFF))) {
             t->state = 3;
         }
+#ifdef VERSION_F2
+    } else if (f & 0x4000) {
+        s32 i;
+
+        for (i = 0; i < *(u8 *)&D_0048AEA9; i++) { /* match: read through the address, so the count is reloaded each pass */
+            if (*(u16 *)((u8 *)&D_0048AC10 + 0x12F6 + i * 2) == (z->unk52 & 0x1FFF)) {
+                t->state = 3;
+            }
+        }
+#endif
     } else {
         if (test_byte_bank_flag_unbounded(f)) {
             t->state = 3;
@@ -792,7 +811,14 @@ void run_periodic_random_effect_until_encoded_owner_flag_is_set_candidate(ZoneTa
         t->unkE = 0;
     case 1:
         if (--t->timer < 0) {
-            spawn_random_resource_periodic_effect_and_update_packed_cycle_candidate(t->pos, &t->unkE);
+#ifdef VERSION_F2
+            if (z->unk52 & 0x4000) {
+                func_005AFE00(t->pos, &t->unkE, tint.v);
+            } else
+#endif
+            {
+                spawn_random_resource_periodic_effect_and_update_packed_cycle_candidate(t->pos, &t->unkE);
+            }
             t->state++;
             t->timer = 0;
         }

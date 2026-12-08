@@ -439,7 +439,7 @@ u8 shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_
 s32 prepare_contact_offset_alignment_target_candidate(DrawObjFull *o, s32 angle, f32 dist);
 s32 derive_room_grid_object_exit_half_height_and_conditionally_uncount_candidate(DrawObjFull *o);
 s32 Char_DoZoneAction(DrawObjFull *o, u8 b);
-void dispatch_first_active_kind83_proxy_when_point_is_outside_polygon_candidate(f32 *pos, DrawObjFull *o, u8 a);
+void dispatch_first_proxy_outside_polygon(f32 *pos, DrawObjFull *o, u8 a);
 void promote_actor_cdd_high_flag_from_action_five_resource_contact_candidate(DrawObjFull *o);
 s8 calculate_actor_cdd_reduction_from_input_edges_or_owned_actor_gate_candidate(DrawObjFull *o);
 void set_actor_flag_10000_and_local_status_byte_on_authority_candidate(DrawObjFull *o);
@@ -452,7 +452,7 @@ u16 get_resource_action_class_as_signed_byte_adapter_candidate(u8 item);
 void flmatInit(f32 *m);
 void flvecNormalize(f32 *v);
 void Char_PlaceHandItem(DrawObjFull *o, u8 item, s32 bone);
-void set_paired_model_node_y_and_actor_pose_flag_by_four_modes_candidate(DrawObjFull *o, s32 a);
+void set_head_node_height_by_mode(DrawObjFull *o, s32 a);
 void refresh_actor_b9b_class_from_flags_and_percentage_candidate(DrawObjFull *o);
 DrawObjFull *Char_GetLinked(DrawObjFull *o);
 void update_cooperation_request_fields_and_optional_notify_candidate(DrawObjFull *o, s32 k);
@@ -461,7 +461,7 @@ void activate_actor_animation_track_banks(DrawObjFull *o);
 s32 Char_DropHeldItems(DrawObjFull *o, s32 a);
 void dispatch_actor_secondary_action_immediately_candidate(DrawObjFull *o);
 void Npc_StepWay(DrawObjFull *o);
-void release_resource_instances_with_actor_locality_gate_and_journal_candidate(DrawObjFull *o, s32 a, u8 b);
+void remove_item_object_for_actor(DrawObjFull *o, s32 a, u8 b);
 void Player_PutAwayHandItem(DrawObjFull *o);
 void clear_actor_ba0_bit_80000(DrawObjFull *o);
 void clear_nonnull_class_zero_actor_d28_word(DrawObjFull *o);
@@ -3890,7 +3890,7 @@ s8 reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(DrawObjFu
 }
 
 /* Sets off the trigger zones at the player (what 0), just ahead of it (1, 3) or what is in
-   front of it (2, dispatch_first_active_kind83_proxy_when_point_is_outside_polygon_candidate), for zone kind kind. */
+   front of it (2, dispatch_first_proxy_outside_polygon), for zone kind kind. */
 void Char_TouchZones(DrawObjFull *o, u8 what, s32 kind) {
     f32 p[3];
 
@@ -3911,7 +3911,7 @@ void Char_TouchZones(DrawObjFull *o, u8 what, s32 kind) {
         p[0] = o->unk38[0] + 46.0f * func_003400C0(o->unk92);
         p[2] = o->unk38[2] + 46.0f * func_00340100(o->unk92);
         p[1] = o->unk38[1];
-        dispatch_first_active_kind83_proxy_when_point_is_outside_polygon_candidate(p, o, o->unkCB0);
+        dispatch_first_proxy_outside_polygon(p, o, o->unkCB0);
         break;
     case 3:
         p[0] = o->unk38[0] + o->unk1B4[0] * func_003400C0(o->unk92);
@@ -5185,7 +5185,7 @@ void periodically_serialize_selected_actor_substate_set_candidate(DrawObjFull *o
 }
 
 /* A player's frame: the position and angles before the move kept, controls and the action's
-   step (for those we run), then the after-step, breathing and 0xBA0 & 0x80's set_paired_model_node_y_and_actor_pose_flag_by_four_modes_candidate. */
+   step (for those we run), then the after-step, breathing and 0xBA0 & 0x80's set_head_node_height_by_mode. */
 void Player_Step(DrawObjFull *o) {
     sample_actor_surface_height_type81_candidate(o);
     Char_UpdateFloor(o);
@@ -5251,7 +5251,7 @@ void Player_Step(DrawObjFull *o) {
     }
     Char_Breathe(o, 1.0f);
     if (o->unkBA0 & 0x80) {
-        set_paired_model_node_y_and_actor_pose_flag_by_four_modes_candidate(o, 3);
+        set_head_node_height_by_mode(o, 3);
     }
 }
 
@@ -5575,7 +5575,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
     }
     if (o->type == 0 && o->act[0] == 1 && o->act[1] == 0x24) {
         clear_actor_action_latches_and_send_compact_sequenced_event_candidate(o, 1, o->unkC7F);
-        release_resource_instances_with_actor_locality_gate_and_journal_candidate(o, 0, o->unkC7F);
+        remove_item_object_for_actor(o, 0, o->unkC7F);
     }
     if (o->type == 0 && o->act[0] == 2 && o->act[1] == 0xB) {
         o->unkBA0 |= 0x80000000;

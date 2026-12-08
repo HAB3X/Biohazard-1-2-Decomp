@@ -1321,7 +1321,7 @@ void func_005B4530(Thing *t, u8 k) {
     }
 }
 
-void spawn_effect51_at_resolved_matrix_and_notify_c3_candidate(s32 a, s32 id);
+void spawn_fade_effect51(s32 a, s32 id);
 void Job_Clear(void *j);
 
 typedef struct {
@@ -1336,14 +1336,14 @@ void route_two_event_ids_to_effect_notification_then_recycle_candidate(EventJob 
     switch (j->state) { /* match: a one-case switch gives the original's branch over the return */
     case 0:
         if (j->unk70 == 0x2F) {
-            spawn_effect51_at_resolved_matrix_and_notify_c3_candidate(1, 0x12D);
+            spawn_fade_effect51(1, 0x12D);
         }
         if (j->unk70 == 0x29) {
             if (j->unk6C == 0) {
-                spawn_effect51_at_resolved_matrix_and_notify_c3_candidate(0, 0x130);
+                spawn_fade_effect51(0, 0x130);
             }
             if (j->unk6C == 1) {
-                spawn_effect51_at_resolved_matrix_and_notify_c3_candidate(2, 0x131);
+                spawn_fade_effect51(2, 0x131);
             }
         }
         Job_Clear(j);

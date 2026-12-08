@@ -49,13 +49,13 @@ void request_scenario_remapped_bank_two_sound_with_optional_position_candidate(f
 s32 test_selected_control_lock_byte_or_player_BA0_mask80000_candidate(void);
 s32 compare_four_task_digit_bytes_against_code(void *j, void *code);
 void edit_four_digit_task_values_and_cursor_from_input_candidate(void *j, s32 a, s32 b, s32 msg);
-void rewrite_four_digit_resource_codes_and_selection_style_candidate(void *j);
+void rewrite_code_line(void *j);
 void close_selected_task_resource_and_clear_actor_session_state_candidate_00572BF0(void *j);
 
 /* Runs the second four-digit code menu: confirm, edit the digits, compare with the code for the game mode, then
    clean up. */
 #ifdef NON_MATCHING /* draft, same behaviour: the switch layout and register choice differ (191 against 189 instructions) */
-void advance_four_digit_input_sequence_task_candidate(DigitJob *j) {
+void update_code_entry_task(DigitJob *j) {
     s32 modes;
     s32 mode;
     s16 t;
@@ -74,7 +74,7 @@ void advance_four_digit_input_sequence_task_candidate(DigitJob *j) {
         j->digit[1] = 0;
         j->digit[0] = 0;
         j->cursor = 0;
-        rewrite_four_digit_resource_codes_and_selection_style_candidate(j);
+        rewrite_code_line(j);
         display_indexed_task_message_and_two_confirmation_strings_candidate(j->args[4], 1);
         return;
     case 1:
@@ -177,7 +177,7 @@ static void CountMissingChildren(HandshakeJob *j) {
 }
 
 /* Starts four children, then waits for each to answer three times before the final countdown and the event flag. */
-void advance_four_child_handshake_without_global_session_mask_candidate(HandshakeJob *j) {
+void update_four_child_handshake_task(HandshakeJob *j) {
     u8 firstState[4] = { 0, 1, 1, 0 };
     HandshakeChild *c;
     s16 delay;
@@ -280,7 +280,7 @@ static void ResetChildPose(HalfwordChild *c) {
 
 /* Watches one halfword of the scenario's table and makes its child react when it changes; the job ends after the
    child's last step. */
-void track_room_halfword_changes_in_single_child_task_candidate(HalfwordJob *j) {
+void update_pose_watch_task(HalfwordJob *j) {
     HalfwordChild *c;
     s16 value;
 
@@ -1317,7 +1317,7 @@ void func_00620530(SpinEffect *p);
 /* Waits a random number of frames, then spins and falls until its life runs out (with a sideways flight that is
    reseeded with a new fall speed when the flight ends). */
 #ifdef NON_MATCHING /* draft, same behaviour: register choice differs (162 against 162 instructions) */
-void update_random_delayed_spinning_effect_with_optional_horizontal_flight_and_reseeded_descent(SpinEffect *o) {
+void update_spinning_fall_effect(SpinEffect *o) {
     s32 i;
 
     switch (o->step) {
@@ -1462,7 +1462,7 @@ extern u8 D_004B9AF0[];
 extern s32 D_0023AE88;
 AuxActor *Npc_Alloc(s32 back);
 u8 claim_first_of_four_auxiliary_actor_attachment_slots(void);
-void prepare_actor_transient_frame_fields_and_run_core_state_motion_helpers_candidate(void *o);
+void reset_player_frame_and_step(void *o);
 void compact_resource_heap_around_two_parameterized_load_calls_candidate(u8 slot, u8 model, u8 a, u8 b);
 
 /* Creates an auxiliary actor of kind `kind` (health, size and look from D_006E2490); mode 1 also claims one of the
@@ -1483,7 +1483,7 @@ AuxActor *construct_auxiliary_actor_with_alternate_behavior_and_optional_child_s
     o->variant = kind;
     o->type = k->unk2 != 0 ? 5 : 3;
     o->unk2 = 1;
-    o->update = prepare_actor_transient_frame_fields_and_run_core_state_motion_helpers_candidate;
+    o->update = reset_player_frame_and_step;
     o->draw = D_00341EB0;
     o->model = D_003F3090[o->slot];
     o->mode = mode;

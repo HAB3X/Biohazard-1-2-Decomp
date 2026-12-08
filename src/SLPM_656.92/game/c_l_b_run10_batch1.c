@@ -10,9 +10,9 @@ typedef struct {
 } DirView;
 s32 shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
 void func_003404F0(f32 *out, f32 *a, f32 *b);
-void snap_actor_6d_to_support_trace_plus_alignment_vector_candidate_0062B880(Thing *t);
+void snap_actor_to_support(Thing *t);
 
-void snap_actor_6d_to_support_trace_plus_alignment_vector_candidate_0062B880(Thing *t) {
+void snap_actor_to_support(Thing *t) {
     s32 kind;
     f32 hit[3];
     f32 normal[3];

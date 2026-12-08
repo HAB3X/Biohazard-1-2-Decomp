@@ -137,7 +137,7 @@ s32 Char_CheckObstacle(DrawObjFull *o);
 s32 Char_RunAction(DrawObjFull *o);
 s16 func_00346C50(const f32 *a, const f32 *b);
 u8 Thing_TurnBy(void *t, s16 diff, s16 step);
-s32 convert_actor_gauge_cap_percentage_to_integer_threshold_plus_five_candidate(f32 pct);
+s32 actor_gauge_threshold(f32 pct);
 
 s32 synthesize_f78_bit20_for_action_b2_and_probe_contact_transition_candidate(DrawObjFull *o) {
     if (o->act[3] == 2) {
@@ -188,7 +188,7 @@ s32 actor_gauge_threshold_adapter_for_zero_fifty_eighty_ninety_percent_candidate
         pct = 90.0f;
         break;
     }
-    return convert_actor_gauge_cap_percentage_to_integer_threshold_plus_five_candidate(pct);
+    return actor_gauge_threshold(pct);
 }
 
 void queue_actor_command_secondary_selector_byte_candidate(void *o, u8 sel);
@@ -360,7 +360,7 @@ extern f32 D_00239E1C;
 
 void initialize_category_ten_work_matrix_then_service_state_one_model_update(u8 *t);
 typedef struct XMover XMover;
-void integrate_clamped_x_velocity_and_update_sliding_bounds_candidate(void *t);
+void integrate_slider_velocity(void *t);
 void apply_x_displacement_to_bound_pose_and_linked_entity_candidate(XMover *o);
 s32 test_room_grid_object_counter_below_capacity_and_not_transitioning_candidate(u8 n);
 
@@ -465,7 +465,7 @@ void begin_negative_x_acceleration_after_signed_timer_expiry_candidate(DrawObjFu
         FIELD(o, s32, 0xD8) = 0;
         o->unkC = 0xB4;
     } else {
-        integrate_clamped_x_velocity_and_update_sliding_bounds_candidate(o);
+        integrate_slider_velocity(o);
         apply_x_displacement_to_bound_pose_and_linked_entity_candidate((XMover *)o);
     }
 }

@@ -1,11 +1,11 @@
-/* File 2's own functions (no File 1 twin), first drafted with m2c, matching. Names and types are placeholders until
-   someone works out what they do. */
+/* File 2's own functions in this overlay (no File 1 twin). A function whose role is unknown keeps its address name. */
 #include "common.h"
 #include "object.h"
 #include "item.h"
 #include "zone.h"
 #include "options.h"
 #include "relation.h"
+#include "ctrl.h"
 
 typedef struct {
     f32 x, y, z;
@@ -19,10 +19,10 @@ extern u8 D_003967F4[][0x3C];   /* ItemSlot 0x24 on */
 extern ItemSlot D_003967D0[];
 extern DrawObjFull D_00476DD0[];
 extern f32 D_002492A4;
-void func_007D4900(void);
-void func_007D50F0(void);
-void func_00838070(void);
-Zone *func_007E37F0(f32 *pos);
+void draw_single_stats_page_f2(void);
+void draw_single_results_screen_f2(void);
+void draw_results_note(void);
+Zone *find_nearest_kind7_zone(f32 *pos);
 u16 func_001ADEF0(s32 a);
 void set_single_actor_action_and_clear_substates(DrawObjFull *o, u16 v);
 s32 service_inventory_event_mask(DrawObjFull *o);
@@ -53,16 +53,16 @@ f32 flvecCalcDistance(const f32 *a, const f32 *b);
                      : (u16)func_001ADEF0(1) % (range) + (base))
 
 void combine_inventory_pair(DrawObjFull *o, u8 item, u8 v);
-void func_007E5A60(DrawObjFull *o);
+void load_partner_carried_items(DrawObjFull *o);
 
 extern s32 D_008534C0[];
-s32 func_007E9AD0(u8 *, s32);
-s32 dispatch_goal_with_reentry(u8 *);
-s32 dispatch_actor_action_unless_paused(u8 *);
-s32 dispatch_single_actor_off_room_action(u8 *);
+s32 func_007E9AD0(DrawObjFull *, s32);
+s32 dispatch_goal_with_reentry(DrawObjFull *);
+s32 dispatch_actor_action_unless_paused(DrawObjFull *);
+s32 dispatch_single_actor_off_room_action(DrawObjFull *);
 
-s32 func_007D5ED0(void);
-void func_007E99D0(u8 *arg0);
+s32 has_single_script(void);
+void update_partner_frame(DrawObjFull *obj);
 
 typedef struct {
     u8 unk0[2];
@@ -122,7 +122,7 @@ void func_006BA8C0(void);
 void func_006AB4E0(s32 a);
 
 /* Loads the offline mode's textures (rescache 0x2600 on, kept at D_0024B518 + 0xC) from D_007F2650. */
-void func_007D40A0(void) {
+void load_single_textures(void) {
     s32 *tex;
     s32 i;
     u8 *file;
@@ -153,11 +153,11 @@ extern s32 D_0031381C[];
 extern char D_007F2680[];
 extern char D_007F26B0[];
 void func_001DAC80(void);
-void func_007D40A0(void);
+void load_single_textures(void);
 s32 func_006BA8B0(void);
 void func_0034F0B0(s32 a);
 
-/* The offline mode's work at D_0024B518, as far as func_007D4190 sets it up. */
+/* The offline mode's work at D_0024B518, as far as init_single_work_and_textures sets it up. */
 typedef struct {
     u8 unk0[0x4C];
     s32 unk4C;              /* 0x4C: a buffer */
@@ -170,7 +170,7 @@ typedef struct {
 #define SW ((SingleWork *)D_0024B518)
 
 /* Clears the offline mode's work and loads its images and textures. */
-void func_007D4190(void) {
+void init_single_work_and_textures(void) {
     s32 n;
 
     D_0024B518 = (u8 *)D_00313814[0];
@@ -180,7 +180,7 @@ void func_007D4190(void) {
     SW->unkB4 = SW->unk4C + n;
     gfx_decode_image_dispatch(D_007F26B0, (void *)SW->unkB4, 1, 0);
     func_001DAC80();
-    func_007D40A0();
+    load_single_textures();
     SW->unk90 = func_006BA8B0();
     func_0034F0B0(1);
 }
@@ -202,7 +202,7 @@ u8 Player_GetHealthLevel(s32 i);
 u8 Player_GetVirusLevel(s32 i);
 
 s32 flatten_single_actor_carried_item_ids(DrawObjFull *o, u8 *slots, s32 n);
-u8 func_007E7060(DrawObjFull *o, u8 *slots, s32 n);
+u8 choose_partner_item_for_lead(DrawObjFull *o, u8 *slots, s32 n);
 s16 Char_GetItemRoom(DrawObjFull *o);
 s32 count_category_special_bank_capacity_for_active_resource_content_candidate(DrawObjFull *o, u8 kind);
 s32 remove_actor_inventory_reference_and_detach_selected_instances_candidate(DrawObjFull *o, u8 item);
@@ -211,36 +211,37 @@ void func_005C63C0(DrawObjFull *o, s32 kind);
 void func_005C6420(DrawObjFull *o, s32 kind);
 void func_00566860(s16 id);
 
-/* Runs the step D_0024B518 asks for: 1 func_007D4900 or func_007D50F0, 2 func_00838070. */
-void func_007D4890(void) {
+/* Runs the step D_0024B518 asks for: 1 draw_single_stats_page_f2 or draw_single_results_screen_f2, 2 draw_results_note. */
+void run_single_screen_step(void) {
     if (D_0024B518 != NULL) {
         if (D_0024B518[0] == 1) {
             if (D_0024B518[1] == 0) {
-                func_007D4900();
+                draw_single_stats_page_f2();
             } else {
-                func_007D50F0();
+                draw_single_results_screen_f2();
             }
             return;
         }
         if (D_0024B518[0] == 2) {
-            func_00838070();
+            draw_results_note();
         }
     }
 }
 
-s32 func_007D5ED0(void) {
+/* Whether the offline script is loaded (its first word is not 0). */
+s32 has_single_script(void) {
     return D_008534C0[0] != 0;
 }
 
 /* The thinking step towards the place it stands at: heads there, waits near it, and ends when
    evaluate_single_policy_interruption_mask allows. */
-s32 func_007E0BC0(DrawObjFull *o) {
+s32 run_partner_go_to_place_step(DrawObjFull *o) {
     Vec3 to;
     Vec3 pos;
     f32 dist;
 
     pos = *(Vec3 *)o->unk38;
-    if (func_007E37F0(&pos.x) == NULL) {
+    if (find_nearest_kind7_zone(&pos.x) == NULL) {
         o->unkFFC[3] = 0xFF;
     } else {
         if (o->unk54F == 0x2B) {
@@ -299,7 +300,7 @@ s32 func_007E0BC0(DrawObjFull *o) {
 }
 
 /* Flags the partner (unk1048 & 2) when its watched character isn't the enemy unk106E names. */
-void func_007E2270(DrawObjFull *o) {
+void mark_partner_watching_other(DrawObjFull *o) {
     if ((u8)o->unk106E == 0xFF) {
         o->unk1048 |= 2;
     } else if (D_003FFCA0[(u8)o->unk106E] != (u8 *)o->unk1068) {
@@ -307,7 +308,7 @@ void func_007E2270(DrawObjFull *o) {
     }
 }
 
-/* Without a target (0x106E) and with func_007E37F0 at its place: half the time. */
+/* Without a target (0x106E) and with find_nearest_kind7_zone at its place: half the time. */
 s32 func_007E3A20(DrawObjFull *o) {
     f32 p[4];
 
@@ -315,7 +316,7 @@ s32 func_007E3A20(DrawObjFull *o) {
     if (FIELD(o, u16, 0x106E) != 0) {    /* (File 2; object.h has no field there) */
         return 0;
     }
-    if (func_007E37F0(p) == NULL) {
+    if (find_nearest_kind7_zone(p) == NULL) {
         return 0;
     }
     return func_001ADEF0(1) % 100 < 50;
@@ -323,7 +324,7 @@ s32 func_007E3A20(DrawObjFull *o) {
 
 /* Whether item entry e can be used here: not a kind with unk16 while unk28 is 0, nor entry 0x54 in
    stage 6. */
-s32 func_007E4B20(void *o, ItemEnt *e) {
+s32 can_partner_use_item_entry(void *o, ItemEnt *e) {
     if (e->unk28 == 0) {
         if (ItemSlot_GetInfo(e->unk2)->unk16 != 0) {
             return 0;
@@ -339,7 +340,7 @@ s32 func_007E4B20(void *o, ItemEnt *e) {
 
 /* For each of the four items on the partner (unkC84) other than the one in hand: loads the first of
    0x101-0x105 its kind (0x18-0x1B) allows. */
-void func_007E5A60(DrawObjFull *o) {
+void load_partner_carried_items(DrawObjFull *o) {
     s32 i;
     u8 it;
     s16 kind;
@@ -366,7 +367,7 @@ void func_007E5A60(DrawObjFull *o) {
 }
 
 /* Of list's items 0x1A2-0x1A4, the one with the least get_single_inventory_priority_byte; -1 without. */
-s8 func_007E85E0(DrawObjFull *o, u8 *list, s32 n) {
+s8 pick_lowest_priority_item(DrawObjFull *o, u8 *list, s32 n) {
     s32 i;
     s8 best = -1;
     u8 low = 0xFF;
@@ -391,7 +392,7 @@ s8 func_007E85E0(DrawObjFull *o, u8 *list, s32 n) {
 }
 
 /* Which of list's n room items with ids 0xF to 0x12 get_single_inventory_priority_byte rates lowest for obj (-1: none). */
-s8 func_007E8790(DrawObjFull *obj, u8 *list, s32 n) {
+s8 pick_lowest_priority_room_item(DrawObjFull *obj, u8 *list, s32 n) {
     s32 i;
     s8 best;
     u8 low;
@@ -413,7 +414,7 @@ s8 func_007E8790(DrawObjFull *obj, u8 *list, s32 n) {
 
 /* How a partner reacts to the lead's item (0xFF: not): 0xF at low health, 0x10-0x11 by status, 0x12
    by unkBAC against the lead's D_00728500. */
-u8 func_007E8930(DrawObjFull *o, s32 item) {
+u8 get_partner_reaction_to_item(DrawObjFull *o, s32 item) {
     f32 hp;
     u8 r = 0xFF;
 
@@ -446,9 +447,9 @@ u8 func_007E8930(DrawObjFull *o, s32 item) {
     return r;
 }
 
-/* The item the partner should load: func_007E7060's (while talk state 2) or the one of its own
+/* The item the partner should load: choose_partner_item_for_lead's (while talk state 2) or the one of its own
    (below 0x190) with the most get_single_inventory_priority_byte. */
-u8 func_007E6EF0(DrawObjFull *o) {
+u8 choose_partner_item_to_load(DrawObjFull *o) {
     u8 r = 0;
     s32 n;
     u8 it;
@@ -472,7 +473,7 @@ u8 func_007E6EF0(DrawObjFull *o) {
         }
     }
     if (o->unk1077 == 2) {
-        r = func_007E7060(o, slots, n);
+        r = choose_partner_item_for_lead(o, slots, n);
     }
     if (r == 0) {
         for (j = 0; j < n; j++) {
@@ -508,7 +509,7 @@ extern f32 D_00728774[];
    choices, and last by flag 0x10; 0 none. 
 
    match: the range 0x12F-0x132 as one unsigned compare; two compares add an instruction. */
-u8 func_007E7060(DrawObjFull *o, u8 *slots, s32 n) {
+u8 choose_partner_item_for_lead(DrawObjFull *o, u8 *slots, s32 n) {
     u8 best = 0xFF;
     s32 at;
     s32 i;
@@ -600,7 +601,7 @@ u8 func_007E7060(DrawObjFull *o, u8 *slots, s32 n) {
 
 /* The partner says kind's line (unkB98 6 has a second set): with none left, first reloads the
    item that gives it; sound, when set, plays after. */
-s32 func_007E9040(DrawObjFull *o, s32 kind, s16 sound) {
+s32 say_partner_line(DrawObjFull *o, s32 kind, s16 sound) {
     s8 how = 0;
     s16 a;
     s16 b;
@@ -657,7 +658,7 @@ s32 func_007E9040(DrawObjFull *o, s32 kind, s16 sound) {
 }
 
 /* What the first player is told about item (its D_003967F4 count 0 or less) by status and health. */
-u8 func_007E8AD0(DrawObjFull *o, u8 item) {
+u8 get_partner_advice_for_item(DrawObjFull *o, u8 item) {
     f32 hp;
     s32 status;
     u8 r = 0;
@@ -680,7 +681,7 @@ u8 func_007E8AD0(DrawObjFull *o, u8 item) {
 /* For a lead's request item (0x136, 0x137, 0x13A, 0x13C), picks the partner's item among its 0xF-0x12
    (the one asked for first, an empty one at once) into *out; 1 when the item picked isn't needed. */
 #ifdef NON_MATCHING   /* registers: the element pointer and the id take each other's (a2/t0); the .lit4 constants are fine now */
-u8 func_007E8BA0(DrawObjFull *o, u8 item, u8 *out) {
+u8 pick_partner_item_for_request(DrawObjFull *o, u8 item, u8 *out) {
     u8 r = 0;
     u8 state = 3;
     u8 need = 0;
@@ -822,7 +823,7 @@ extern u8 D_007F1E70[][8];      /* by character and the lead's: unk1077's start 
 
 /* Starts a computer partner over: its AI's fields, the timers (random, half at 30 frames a second) and
    mode 0. */
-void func_007E9290(DrawObjFull *o) {
+void reset_partner_ai(DrawObjFull *o) {
     *(u8 *)D_008534C0 = 0;
     if (o->isNpc != 0) {
         func_006605C0(0, o->kind);
@@ -889,7 +890,7 @@ void func_007E97D0(DrawObjFull *o, u32 n) {
 }
 
 /* Gives the three players the area's mode (D_008391A0). */
-void func_007E98E0(void) {
+void set_players_area_mode(void) {
     StageAreas *s;
     u8 *rows;
     s32 mode = 0;
@@ -915,7 +916,7 @@ void func_007E98E0(void) {
 }
 
 /* Once a frame, every player: remembers its states and sets what it has to say (f2_unk1094). */
-void func_007E9620(void) {
+void update_player_remarks(void) {
     s32 i;
     DrawObjFull *p;
     DrawObjFull *lead = D_00476DD0;
@@ -959,36 +960,37 @@ void func_007E9620(void) {
     }
 }
 
-void func_007E99D0(u8 *arg0) {
-    s32 var_a1;
-    u8 *temp_a0;
+/* A partner's frame: its controls cleared, then (unless paused or held) its AI drives them (File 2's copy of
+   update_single_actor_observations_goal_and_action_candidate). */
+void update_partner_frame(DrawObjFull *obj) {
+    s32 i;
 
-    var_a1 = 0;
-    *(s32 *)((u8 *)arg0 + 0xF90) = 0;
-    *(s32 *)((u8 *)arg0 + 0xF88) = 0;
-    *(s32 *)((u8 *)arg0 + 0xF94) = 0;
-    do {
-        temp_a0 = arg0 + (var_a1 * 8);
-        var_a1 += 1;
-        *(s16 *)((u8 *)temp_a0 + 0xFA8) = 0;
-        *(s16 *)((u8 *)temp_a0 + 0xFAA) = 0;
-        *(s16 *)((u8 *)temp_a0 + 0xFAC) = 0;
-        *(s16 *)((u8 *)temp_a0 + 0xFAE) = 0;
-    } while (var_a1 < 2);
-    *(s8 *)((u8 *)arg0 + 0x100E) = 1;
-    *(s8 *)((u8 *)arg0 + 0x100F) = 0;
-    *(s8 *)((u8 *)arg0 + 0x10BC) = 0;
-    if ((*(u8 *)0x3137B2 == 0) && (*(u8 *)((u8 *)arg0 + 0x100D) == 0) && (*(u8 *)((u8 *)arg0 + 0xBE8) == 0) && (*(u8 *)0x49135D == 0) && !(*(s32 *)((u8 *)arg0 + 0xBB8) & 0x40)) {
-        func_007E9AD0(arg0, var_a1);
-        if (*(u16 *)((u8 *)arg0 + 0x10BA) & 0x800) {
-            *(u16 *)((u8 *)arg0 + 0x546) = (u16) (*(u16 *)((u8 *)arg0 + 0x546) | 4);
+    obj->ctrl.cur = 0;
+    obj->ctrl.pressed = 0;
+    obj->ctrl.prev[0] = 0;
+    for (i = 0; i < 2; i++) {
+        /* match: reached as the object's start + i * 8 + the right stick's offset; from &ctrl.rmag the two registers
+           of the sum swap. */
+        ((CtrlStick *)((u8 *)obj + i * 8 + 0xFA8))->mag = 0;
+        ((CtrlStick *)((u8 *)obj + i * 8 + 0xFA8))->angle = 0;
+        ((CtrlStick *)((u8 *)obj + i * 8 + 0xFA8))->x = 0;
+        ((CtrlStick *)((u8 *)obj + i * 8 + 0xFA8))->y = 0;
+    }
+    obj->unkFF2[0] = 1;
+    obj->unkFF2[1] = 0;
+    obj->unk1098 = 0;
+    if (D_00306590.unk10[2] == 0 && obj->unkFF1 == 0 && obj->unkBD0 == 0 && D_0049135A[3] == 0 &&
+        !(obj->unkBA0 & 0x40)) {
+        func_007E9AD0(obj, i);
+        if (obj->f2_unk10BA & 0x800) {
+            obj->unk54A |= 4;
         }
-        dispatch_goal_with_reentry(arg0);
-        if (*(u8 *)((u8 *)arg0 + 0x1077) != 0) {
-            dispatch_single_actor_off_room_action(arg0);
+        dispatch_goal_with_reentry(obj);
+        if (obj->unk105B != 0) {
+            dispatch_single_actor_off_room_action(obj);
             return;
         }
-        dispatch_actor_action_unless_paused(arg0);
+        dispatch_actor_action_unless_paused(obj);
     }
 }
 
@@ -998,7 +1000,7 @@ extern f32 D_00249238;
 
 /* Whether the partner takes up kind k about other, by chance (D_007F15E0, scaled by its two flags); kind 3
    once per room. */
-s32 func_007EA580(DrawObjFull *o, DrawObjFull *other, s32 k) {
+s32 roll_partner_request_kind(DrawObjFull *o, DrawObjFull *other, s32 k) {
     f32 chance = (D_007F15E0 + o->unk1077 + other->unkB98 * 12)[k * 3];
     s32 here;
     s32 n;
@@ -1040,7 +1042,7 @@ s32 func_007EA580(DrawObjFull *o, DrawObjFull *other, s32 k) {
 }
 
 /* The partner's thinking step 0xB: waits for unkFF8 to clear, then picks by 0xCBE. */
-s32 func_007EDB70(DrawObjFull *o) {
+s32 run_partner_step_0b(DrawObjFull *o) {
     if (o->unkFFC[0] == 0) {
         o->unkFFC[0]++;
         set_single_actor_action_and_clear_substates(o, 0xB);
@@ -1112,7 +1114,7 @@ static inline s32 ZoneAtHeight(Zone *z, f32 y) {
 /* The nearest on kind 7 zone of id 4 at pos's height (within 10000); pos moves to its centre. */
 #pragma push
 #pragma optimize_for_size off
-Zone *func_007E37F0(f32 *pos) {
+Zone *find_nearest_kind7_zone(f32 *pos) {
     Zone *z;
     Zone *found = NULL;
     f32 min = 10000;
@@ -1160,7 +1162,7 @@ Zone *func_007E37F0(f32 *pos) {
 
 /* The partner's step beside the lead: while what the lead does matches unkFFC[3], goes to him, remarks on
    arriving and waits there up to 300 frames. */
-s32 func_007EC8F0(DrawObjFull *o) {
+s32 run_partner_beside_lead_step(DrawObjFull *o) {
     s32 wait;
     DrawObjFull *lead = D_00476DD0;
     f32 dist = D_00386110[o->kind][lead->kind].dist;
@@ -1272,7 +1274,7 @@ extern Vec3 D_008055E0[];       /* by character: the lead's place the partner wa
 
 /* The partner's step bringing the lead his item (unk10AC): walks to him (and back to where he was), waits
    within 200, and hands over; gives up when the lead is busy or gone or the item is. */
-s32 func_007ECFC0(DrawObjFull *o) {
+s32 run_partner_bring_item_step(DrawObjFull *o) {
     s32 wait = 0;
     DrawObjFull *lead = D_00476DD0;
     f32 dist = D_00386110[o->kind][lead->kind].dist;
@@ -1421,7 +1423,7 @@ extern u8 D_003137AC[];         /* (File 2's options, +0xC) 1: 30 frames a secon
 
 /* Has the partner make remark id (bit 0x80: remark 9 straight away), by chance for its character and danger
    level; with a gesture (7) when the entry's kind asks. */
-void func_007EDED0(DrawObjFull *obj, s32 id) {
+void make_partner_remark(DrawObjFull *obj, s32 id) {
     RemarkOrder *o = (RemarkOrder *)obj;
     s32 gesture;
     Remark2 *r = &D_007F1640[id & 0x7F];

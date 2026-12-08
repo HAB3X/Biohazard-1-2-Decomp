@@ -2736,7 +2736,7 @@ commit_avatar_displacement = 0x00545700; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 blend_actor_animation_track_and_root_motion_candidate_00545810 = 0x00545810; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
-consume_model_root_translation_delta_candidate = 0x00545A50; // type:func guess
+consume_model_root_translation_delta = 0x00545A50; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 copy_track_node_transforms = 0x00545AD0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
@@ -2750,7 +2750,7 @@ replace_lobby_avatar_five_track_animation_set = 0x00546410; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 advance_avatar_tracks = 0x005465B0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
-activate_actor_animation_track_banks_candidate = 0x00546640; // type:func guess
+activate_actor_animation_track_banks = 0x00546640; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 animation_event_crosses_frame = 0x00546680; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)

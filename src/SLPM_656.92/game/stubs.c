@@ -9,7 +9,7 @@ extern s32 D_0076A6E0[];
 s32 restore_channel_current_level_clear_pause_flag_and_unpause_candidate();
 s32 stop_stream_channel_after_backend_noop_candidate();
 s32 finish_actor_interaction_and_clear_room_flags_candidate();
-s32 collect_flagged_unowned_resource_positions_for_byte_group_candidate();
+s32 collect_unowned_flagged_item_positions();
 s32 Job_Clear();
 s32 func_0059D490();
 s32 func_005A7D80();
@@ -542,7 +542,7 @@ void func_006C9480(void) {
 }
 
 s32 func_006C9810(s32 arg0) {
-    return collect_flagged_unowned_resource_positions_for_byte_group_candidate(arg0);
+    return collect_unowned_flagged_item_positions(arg0);
 }
 
 s32 func_006CA690(s32 arg0) {

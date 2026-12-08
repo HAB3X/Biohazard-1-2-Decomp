@@ -9,6 +9,7 @@
 #include "motion.h"
 #include "model.h"
 #include "gamedecl.h"
+#include "shot.h"
 
 /* A motion reference: which set and entry, and two more numbers. */
 typedef struct {
@@ -95,37 +96,6 @@ typedef struct {
     f32 start;          /* 0xCE4 */
 } StepView;
 
-/* A shot (0x1F0 bytes, pool D_003BD5B0): what a fired weapon sends out, run by Shot_Update. */
-typedef struct Shot {
-    s8 active;          /* 0x00 */
-    u8 unk1;
-    u8 type;            /* 0x02: 9 */
-    u8 item;            /* 0x03: the weapon (D_003967D0) */
-    u8 kind;            /* 0x04: how it flies (Shot_Update's cases) */
-    s8 weapon;          /* 0x05: (kind 0xF) its weapon (D_006E5940) */
-    u8 index;           /* 0x06: in the pool */
-    u8 unk7[0x12 - 0x7];
-    s16 life;           /* 0x12: frames left (-1: until it ends itself) */
-    void *update;       /* 0x14 */
-    void *draw;         /* 0x18 */
-    struct Shot *next;  /* 0x1C */
-    struct Shot *prev;  /* 0x20 */
-    u8 unk24[4];
-    DrawObjFull *owner; /* 0x28: who fired it */
-    u8 unk2C[4];
-    u8 unk30;           /* 0x30 */
-    u8 unk31;           /* 0x31: 0x40 less the shots free */
-    u8 unk32[0x38 - 0x32];
-    f32 pos[3];         /* 0x38 */
-    u8 unk44[0x50 - 0x44];
-    Mat44 mtx;          /* 0x50 */
-    s16 rot[4];         /* 0x90 */
-    u8 unk98[0xC0 - 0x98];
-    s32 unkC0;          /* 0xC0 */
-    s32 unkC4;          /* 0xC4 */
-    s32 unkC8;          /* 0xC8 */
-    u8 unkCC[0x1F0 - 0xCC];
-} Shot;
 
 typedef struct {
     s16 v[4];
@@ -182,11 +152,11 @@ void flmatGetTrans(f32 *out, const Mat44 *m);
 void flmatMul2(Mat44 *a, const Mat44 *b);
 void flmatCopy33(Mat44 *dst, void *src);
 void dispatch_actor_contact_effect_type_to_bounded_emission_helpers_candidate(s32 a, Mat44 *m, f32 *pos, s32 b);
-void construct_random_quarter_turn_surface_mark_unless_actor_below_type81_surface_candidate(DrawObjFull *o);
+void create_random_surface_mark(DrawObjFull *o);
 void Player_PutAwayHandItem(DrawObjFull *o);
 void allocate_room_gated_owner_effect_type10_variant_candidate(DrawObjFull *o, s32 b);
 void spawn_actor_surface_height_effects_by_mode_candidate(DrawObjFull *o, s32 b);
-void construct_resource22_effect_only_in_scenario18_region43_or44(f32 *pos);
+void create_room24_effect22(f32 *pos);
 void construct_type7_local_flight_effect_from_mapped_style_and_matrix_y_axis_bearing(DrawObjFull *o, void *mtx, s32 n);
 void *create_child_render_work_and_optional_parent_matrix_candidate(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update);
 void follow_owner_point_1f0_and_initialize_class_dependent_effect_sound_once(void *e);
@@ -201,14 +171,14 @@ void replace_resource_pose_descriptor_after_initial_visible_phase_or_end_contact
 void follow_linked_resource_pose_until_contact_loss_or_owner_stop_flag(Shot *s);
 void advance_forward_falling_pose_effect_and_request_owner_sound_on_floor_contact(Shot *s);
 void launch_pose_arc_toward_selected_actor_then_emit_four_landing_children(Shot *s);
-void func_005531F0(Shot *s);
+void tick_falling_pose_work(Shot *s);
 void func_00553300(Shot *s);
-void func_00553390(Shot *s);
+void tick_upward_falling_pose_work(Shot *s);
 void func_005534E0(Shot *s);
 void func_00553990(Shot *s);
 void func_005539F0(Shot *s);
 void func_00553E80(Shot *s);
-void func_00553EF0(Shot *s);
+void tick_rising_pose_work(Shot *s);
 void advance_fifty_unit_pose_projectile_then_select_contact_replacement_and_release(Shot *s);
 void launch_owner_state_dependent_pose_work_then_release_below_floor(Shot *s);
 void spawn_effect55_and_scene_position_response_then_count_down_hidden_pose_work(Shot *s);
@@ -247,6 +217,14 @@ MotRef *Char_GetMotionRef(DrawObjFull *o, s32 id) {
     }
 }
 
+#ifdef VERSION_F2
+s32 func_005A4AB0(DrawObjFull *o);
+void func_005A5000(DrawObjFull *o, MotRef *m, s32 slot, f32 a, f32 b); /* File 2's Char_ApplyMotionRef */
+#define APPLY_MOTION(o, m, a, b) func_005A5000(o, m, 0xFF, a, b)
+#else
+#define APPLY_MOTION(o, m, a, b) Char_ApplyMotionRef(o, m, a, b)
+#endif
+
 /* Starts motion id on o (a and b: the blend and the start frame, it seems). */
 void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b) {
     MotState save;
@@ -254,7 +232,11 @@ void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b) {
     s16 alt;
     s32 flags = o->unkBA4;
 
+#ifdef VERSION_F2
+    if ((o->unkBA0 & 0x20) && func_005A4AB0(o) != 0) {
+#else
     if ((o->unkBA0 & 0x80) && override_actor_motion_for_flag80_candidate(o) != 0) {
+#endif
         return;
     }
     o->unkB9C = o->unkB9B;
@@ -267,7 +249,7 @@ void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b) {
     case 0x2051:
         if (D_006E5944[(u16)o->unkCA8].heavy == 1 && o->unkB9B < 2) {
             m = *Char_GetMotionRef(o, (u16)id);
-            Char_ApplyMotionRef(o, &m, a, b);
+            APPLY_MOTION(o, &m, a, b);
             if (flags & 2) {
                 o->unkBA4 |= 2;
             }
@@ -281,7 +263,7 @@ void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b) {
             o->unkB9B = 0;
             alt = id == 0x2050 ? 0x200C : 0x200D;
             m = *Char_GetMotionRef(o, (u16)alt);
-            Char_ApplyMotionRef(o, &m, a, b);
+            APPLY_MOTION(o, &m, a, b);
             o->unkB9B = 1;
             if (((u16 *)&save)[7] == 0x82) {
                 *(MotState *)o->unk204 = save;
@@ -291,22 +273,22 @@ void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b) {
             if (flags & 2) {
                 o->unkBA4 |= 2;
             }
-            Char_ApplyMotionRef(o, &m, a, b);
+            APPLY_MOTION(o, &m, a, b);
             return;
         }
         m = *Char_GetMotionRef(o, (u16)id);
-        Char_ApplyMotionRef(o, &m, a, b);
+        APPLY_MOTION(o, &m, a, b);
         return;
     case 0x2003:
         if (o->unkB98 == 5 && a < 1.0f && D_006E5944[(u16)o->unkCA8].heavy == 1 && o->unkB9B < 2) {
             m = *Char_GetMotionRef(o, (u16)id);
-            Char_ApplyMotionRef(o, &m, 62.0f, b);
+            APPLY_MOTION(o, &m, 62.0f, b);
             return;
         }
         break;
     }
     m = *Char_GetMotionRef(o, (u16)id);
-    Char_ApplyMotionRef(o, &m, a, b);
+    APPLY_MOTION(o, &m, a, b);
 }
 
 /* Unpacks motion reference m (set 0xF: the character's own entry, m's last number on). */
@@ -568,19 +550,10 @@ f32 Char_MapFrameToMotion(DrawObjFull *o, s32 id, u16 which) {
     return a + t * (b - a) / (end - begin);
 }
 
-#ifdef VERSION_F2
-void func_005A5000(DrawObjFull *o, void *m, s32 a);
-#endif
 /* Starts motion m on o and records its id (m's last number) in unk520. */
-#ifdef VERSION_F2
-void Char_StartMotionRef(DrawObjFull *o, void *m) {
-    o->unk520 = ((u16 *)m)[3];
-    func_005A5000(o, m, 0xFF);
-#else
 void Char_StartMotionRef(DrawObjFull *o, MotRef *m, f32 a, f32 b) {
     o->unk520 = ((u16 *)m->v)[3];
-    Char_ApplyMotionRef(o, m, a, b);
-#endif
+    APPLY_MOTION(o, m, a, b);
 }
 
 /* Starts motion m on o: its move per frame, its layers' motions. */
@@ -790,7 +763,7 @@ void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed) 
             flmatGetTrans(pos, &m);
             flmatMakeScale(1.0f, 1.0f, 1.0f, &m);
             dispatch_actor_contact_effect_type_to_bounded_emission_helpers_candidate(0, &m, pos, 1);
-            construct_random_quarter_turn_surface_mark_unless_actor_below_type81_surface_candidate(o);
+            create_random_surface_mark(o);
             return;
         case 1:
             o->unkBA0 |= 0x80000000;
@@ -805,7 +778,7 @@ void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed) 
             spawn_actor_surface_height_effects_by_mode_candidate(o, (u16)b);
             break;
         case 2:
-            construct_resource22_effect_only_in_scenario18_region43_or44(o->unk38);
+            create_room24_effect22(o->unk38);
             break;
         case 4:
             if (D_003967D0[o->unkC7C].obj != NULL) {
@@ -1100,13 +1073,13 @@ void Shot_Update(Shot *s) {
         func_00553460(s);
         break;
     case 11:
-        func_00553EF0(s);
+        tick_rising_pose_work(s);
         break;
     case 12:
         launch_pose_arc_toward_selected_actor_then_emit_four_landing_children(s);
         break;
     case 13:
-        func_005531F0(s);
+        tick_falling_pose_work(s);
         break;
     case 14:
         func_00553300(s);
@@ -1115,7 +1088,7 @@ void Shot_Update(Shot *s) {
         advance_fifty_unit_pose_projectile_then_select_contact_replacement_and_release(s);
         break;
     case 16:
-        func_00553390(s);
+        tick_upward_falling_pose_work(s);
         break;
     case 17:
         func_005534E0(s);
@@ -1212,7 +1185,7 @@ void Shot_Update(Shot *s) {
         break;
 
     case 11:
-        func_00553EF0(s);
+        tick_rising_pose_work(s);
 
         break;
 
@@ -1222,7 +1195,7 @@ void Shot_Update(Shot *s) {
         break;
 
     case 13:
-        func_005531F0(s);
+        tick_falling_pose_work(s);
 
         break;
 
@@ -1237,7 +1210,7 @@ void Shot_Update(Shot *s) {
         break;
 
     case 16:
-        func_00553390(s);
+        tick_upward_falling_pose_work(s);
 
         break;
 

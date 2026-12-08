@@ -10,7 +10,7 @@
 /* The item records (D_00389650; items.c clears them), as far as the found bits. */
 typedef struct {
     u8 unk0[0x18];
-    u32 unk18[8];       /* 0x18: a tally per slot (func_0034CE90 turns it into percentages) */
+    u32 unk18[8];       /* 0x18: a tally per slot (get_slot_share_percents turns it into percentages) */
     u8 unk38[0x44 - 0x38];
     u8 unk44;
     u8 unk45;
@@ -376,7 +376,7 @@ extern u32 D_003896A0[];            /* (inside D_00389650) the points scored */
 extern u8 D_0048AEA9[];             /* facts collected */
 extern f32 D_00359B40[];            /* per flags: unk44 and unk45 still clear */
 f32 fractional_part_discarding_integer_component(f32 x);
-f32 func_0034D790(u8 mode, u8 k);
+f32 get_play_time_factor(u8 mode, u8 k);
 extern f32 D_00359B50[];            /* per D_0048BF60.unkBA % 4 */
 extern f32 D_00359B70[];            /* per how many of players 1 and 2 are down (3 alone, 4 off) */
 extern f32 D_00239CF0;
@@ -399,6 +399,7 @@ extern u16 D_003896A8[];
 #define STATUS_BIT 0x80
 #endif
 
+/* Finds the pair in D_00358EE8 whose second byte is x and returns its first byte; -1 when there is none. */
 s32 func_0034B080(s32 x) {
     u8 *p = D_00358EE8;
     s32 v;
@@ -414,6 +415,7 @@ s32 func_0034B080(s32 x) {
     return -1;
 }
 
+/* Finds the pair in D_00358EE8 whose first byte is x and returns its second byte; -1 when there is none. */
 s32 func_0034B0C0(s32 x) {
     u8 *p = D_00358EE8;
     s32 v;
@@ -442,7 +444,7 @@ s32 func_0034CA70(void) {
 }
 #endif
 
-/* The other score: func_0034CD10's sum scaled by D_00359B50, D_00359B70, the flags, the time factor
+/* The other score: calc_scenario_score's sum scaled by D_00359B50, D_00359B70, the flags, the time factor
    of k, and D_00239CF0 while D_0048BF60.unkC6 bit 0, rounded. */
 s32 func_0034CAD0(u8 k) {
     ItemRecords *rec = &D_00389650;
@@ -488,7 +490,7 @@ s32 func_0034CAD0(u8 k) {
     }
     group = D_00359B70[down];
     share = D_00359B40[flags];
-    time = func_0034D790(1, k);
+    time = get_play_time_factor(1, k);
     rate = (D_0048BF60.unkC6 & 1) ? D_00239CF0 : 1.0f;
     total = rate * (share * (time * (scale * (group * (extra + (points + facts))))));
     score = total;
@@ -500,7 +502,7 @@ s32 func_0034CAD0(u8 k) {
 
 /* The scenario's score: points, 10 a fact (and 500 while D_00389696), scaled by D_00359B60, the time
    factor of k and a bonus, rounded. */
-s32 func_0034CD10(u8 k) {
+s32 calc_scenario_score(u8 k) {
     ItemRecords *rec = &D_00389650;
     f32 scale;     /* match: this declaration order. */
     f32 points;
@@ -525,7 +527,7 @@ s32 func_0034CD10(u8 k) {
             flags |= 2;
         }
     }
-    time = func_0034D790(0, k);
+    time = get_play_time_factor(0, k);
     total = D_00359B40[flags] * (time * (scale * (extra + (points + facts))));
     score = total;
     if (!(fractional_part_discarding_integer_component(total) < 0.5f)) {
@@ -535,7 +537,7 @@ s32 func_0034CD10(u8 k) {
 }
 
 /* Each slot's share of D_00389650.unk18 in percent into out[1..7]; out[0] gets what is left of 100. */
-void func_0034CE90(u8 *out) {
+void get_slot_share_percents(u8 *out) {
     ItemRecords *rec = &D_00389650;
     u32 total = 0;
     s16 i;
@@ -593,8 +595,8 @@ s8 func_0034D020(u8 n) {
 }
 #endif
 
-/* Whether player p may be shown: not while func_00634640 or status bit 0x80 (File 2: 0x20) holds, unless flag 0x20000000 is set. */
-s32 func_0034D0C0(DrawObjFull *p) {
+/* Whether player p may be shown: not while Char_IsOutOfGame or status bit 0x80 (File 2: 0x20) holds, unless flag 0x20000000 is set. */
+s32 can_show_player(DrawObjFull *p) {
     if (Char_IsOutOfGame(p, 0) != 0 || (p->unkBA0 & STATUS_BIT)) {
         if (p->unkBA4 & 0x20000000) {
             return 1;
@@ -741,7 +743,7 @@ u8 func_0034D610(u8 n) {
 
 #ifndef VERSION_F2
 /* Whether every item of every scenario (five) is found. */
-s32 func_0034D6F0(void) {
+s32 are_all_items_found(void) {
     s32 i;
     s32 j;
     u16 total;
@@ -770,7 +772,7 @@ s32 func_0034D6F0(void) {
 
 /* The factor of the time played (frames) for mode and k: the band is the first whose time it
    reaches. */
-f32 func_0034D790(u8 mode, u8 k) {
+f32 get_play_time_factor(u8 mode, u8 k) {
     s32 *p;
 
     D_003896A7[0] = 0;
@@ -1032,7 +1034,7 @@ extern u8 D_0048BF00[];
 extern u8 D_0048BF18[];
 extern u8 D_0048BF28[];
 extern u8 D_0048BF38[];
-s32 func_005C1240(DrawObjFull *o);
+s32 Char_GetHeldWeaponKind(DrawObjFull *o);
 void select_single_actor_weight_profile_candidate(DrawObjFull *o, s32 mode);
 void select_single_resource_variant_and_reset_active_actor_state_candidate(s32 room, s32 entry, s32 n);  /* SINGLE.BIN */
 void copy_entire_room_entity_registry_state_to_or_from_caller(void *saved, s32 a);
@@ -1071,7 +1073,7 @@ void func_0034F050(void) {
         o->unkC62 = p->unk38;
 #endif
         o->unkC7C = p->unk3A;
-        o->unkCA8 = func_005C1240(o);
+        o->unkCA8 = Char_GetHeldWeaponKind(o);
         memcpy(o->unkC84, p->unk3C, 4);
         memcpy(o->unkC88, p->unk40, 0x20);
         FIELD(o, u16, LATE(0xD14)) = p->unk60;
@@ -1147,7 +1149,7 @@ void func_006AB010(void *saved);
 
 /* Puts the whole game state into D_002FAD60: the flags, the rooms' entry states and timers, the records, the
    first three players, the room's things, the enemies, the items, the doors and D_0048BF00's blocks. */
-void func_0034E1C0(void) {
+void capture_game_state(void) {
     s32 i;
     s32 j;
     SavedGame *g;
@@ -1327,7 +1329,7 @@ void func_0034E1C0(void) {
 
 /* Copies the record log into D_008B4C40 (D_0023C28C entries); of its entries with id 0x26 only the
    last, put at the end. */
-void func_0034D8B0(void) {
+void copy_record_log(void) {
     RecordNode *n;
     RecordNode *last;
     SavedRecord *s = D_008B4C40;

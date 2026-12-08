@@ -28,7 +28,7 @@ extern f32 D_00239E18;
 extern u8 D_0071A054[];
 extern Row60S D_0071A06E[];
 extern s16 D_006E56E0[];
-void func_00554600(Thing *t, s32 a);
+void create_three_model_works(Thing *t, s32 a);
 s32 dispatch_interaction_update_mode_zero_through_five_adapter_candidate(s32 mode, s32 id, Thing *t);
 void choose_scene_program_from_resource_type_and_descriptor_first_byte_candidate(Thing *t, s32 id);
 void select_actor_scene_matrix_program_argument_preserving_tail_adapter_candidate(Thing *t, u8 model);
@@ -208,7 +208,7 @@ void func_00675020(Thing *t) {
     t->visible = 1;
     t->shadow = 0;
     if (D_0071A075[t->set * 0x60] & 8) {
-        func_00554600(t, 3);
+        create_three_model_works(t, 3);
     }
     v->active = 0;
     v->kind = 0;

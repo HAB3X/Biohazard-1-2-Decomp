@@ -56,7 +56,7 @@ extern s8 D_0048BF9C[];
 extern struct { u8 used, id; } D_0035C810[0x14];
 
 /* Options */
-extern u8 D_003065A5[];     /* run func_00349EC0 every frame */
+extern u8 D_003065A5[];     /* run show_next_movie_frame every frame */
 extern u8 D_003065CC[];     /* movie kind: 0 none, 1/2 full screen, 3 small */
 extern u8 D_003065CD[];     /* English titles */
 extern u8 D_003065CF[];     /* the movie is preparing */
@@ -82,17 +82,17 @@ void format_and_draw_debug_text_with_color_and_twelve_pixel_line_height(s32 a, s
 
 void func_003479A0(void);
 void func_003478F0(void);
-void func_00348DB0(s32 w, s32 h);
-void func_00348E60(void);
-u32 *func_00348EC0(u32 *p, u32 src, s32 dbp, s32 psm, s32 w, s32 h);
-void func_00349070(u32 *p, u32 src, s32 w, s32 h);
-u32 *func_003490F0(u32 *p, s32 x, s32 y, s32 z, s32 w, s32 h);
-void func_003493B0(void);
-void func_00349530(u32 frame, s32 w, s32 h, s32 justDraw);
-void func_00349680(u32 frame, s32 w, s32 h);
-void func_00349700(u32 frame, s32 w, s32 h);
-void func_00349780(s16 w, s16 h);
-void func_003498B0(s16 w, s16 h);
+void alloc_movie_gs_memory(s32 w, s32 h);
+void release_movie_gs_memory(void);
+u32 *build_movie_upload_packet(u32 *p, u32 src, s32 dbp, s32 psm, s32 w, s32 h);
+void point_movie_upload_at_frame(u32 *p, u32 src, s32 w, s32 h);
+u32 *build_movie_sprite_packet(u32 *p, s32 x, s32 y, s32 z, s32 w, s32 h);
+void rebuild_movie_packets(void);
+void upload_and_draw_movie_frame(u32 frame, s32 w, s32 h, s32 justDraw);
+void draw_movie_frame(u32 frame, s32 w, s32 h);
+void redraw_movie_frame(u32 frame, s32 w, s32 h);
+void get_movie_player_memory(s16 w, s16 h);
+void create_movie_player(s16 w, s16 h);
 void func_00349DE0(void);
 void func_00349E20(void);
 
@@ -150,7 +150,7 @@ void func_00348DA0(void) {
 }
 
 /* GS memory for a w x h movie. */
-void func_00348DB0(s32 w, s32 h) {
+void alloc_movie_gs_memory(s32 w, s32 h) {
 #ifdef VERSION_F2
     s32 rows;
 
@@ -180,7 +180,9 @@ void func_00348DB0(s32 w, s32 h) {
     }
 }
 
-void func_00348E60(void) {
+/* Frees the movies' GS memory when it is held (File 2 first waits for the DMA); with D_00306590.unk0 set it takes the
+   full-width picture memory again. */
+void release_movie_gs_memory(void) {
     if (D_003065D5[0] != 0) {
 #ifdef VERSION_F2
         flPS2DmaWait();
@@ -198,7 +200,7 @@ void func_00348E60(void) {
 
 /* The upload packet: a w x h picture of psm to dbp, as 16x16 IMAGE transfers of 0x40
    quadwords each, column by column (their source addresses are filled in per frame). */
-u32 *func_00348EC0(u32 *p, u32 src, s32 dbp, s32 psm, s32 w, s32 h) {
+u32 *build_movie_upload_packet(u32 *p, u32 src, s32 dbp, s32 psm, s32 w, s32 h) {
     s32 x;
     s32 bh;
     s32 bw;
@@ -251,7 +253,7 @@ u32 *func_00348EC0(u32 *p, u32 src, s32 dbp, s32 psm, s32 w, s32 h) {
 }
 
 /* Points the upload packet's macroblock transfers at a frame. */
-void func_00349070(u32 *p, u32 src, s32 w, s32 h) {
+void point_movie_upload_at_frame(u32 *p, u32 src, s32 w, s32 h) {
     s32 x = 0;
     s32 y;
     s32 bh = h / 16;
@@ -277,7 +279,7 @@ static inline u64 GsXyz(s32 x, s32 y, s32 z) {
 }
 
 /* The sprite packet: the picture at (x, y), w x h on screen. */
-u32 *func_003490F0(u32 *p, s32 x, s32 y, s32 z, s32 w, s32 h) {
+u32 *build_movie_sprite_packet(u32 *p, s32 x, s32 y, s32 z, s32 w, s32 h) {
     s32 x1;
     s32 x0;
     s32 y0;
@@ -350,7 +352,7 @@ u32 *func_003490F0(u32 *p, s32 x, s32 y, s32 z, s32 w, s32 h) {
 #endif
 
 /* (Re)builds the packets for the current picture size. */
-void func_003493B0(void) {
+void rebuild_movie_packets(void) {
     u8 zero[0x400];
     s32 h;
 
@@ -362,23 +364,23 @@ void func_003493B0(void) {
     if (h > 0x1C0) {
         h = 0x1C0;
     }
-    func_00348EC0(D_0023BD28->upload, (u32)zero, D_0023BD28->vram, 0, D_0023BD18, h);
+    build_movie_upload_packet(D_0023BD28->upload, (u32)zero, D_0023BD28->vram, 0, D_0023BD18, h);
     if (D_003065CC[0] == 3) {
-        func_003490F0((u32 *)D_0023BD28->sprite[0], 0, 0, 1, D_0023BD18 * 2, D_0023BD1C * 2);
-        func_003490F0((u32 *)D_0023BD28->sprite[1], 0, 0, 1, D_0023BD18 * 2, D_0023BD1C * 2);
+        build_movie_sprite_packet((u32 *)D_0023BD28->sprite[0], 0, 0, 1, D_0023BD18 * 2, D_0023BD1C * 2);
+        build_movie_sprite_packet((u32 *)D_0023BD28->sprite[1], 0, 0, 1, D_0023BD18 * 2, D_0023BD1C * 2);
         return;
     }
-    func_003490F0((u32 *)D_0023BD28->sprite[0], 0, (D_00281DC0[0] - h) / 2, 1, D_00281DBC[0], h);
-    func_003490F0((u32 *)D_0023BD28->sprite[1], 0, (D_00281DC0[0] - h) / 2, 1, D_00281DBC[0], h);
+    build_movie_sprite_packet((u32 *)D_0023BD28->sprite[0], 0, (D_00281DC0[0] - h) / 2, 1, D_00281DBC[0], h);
+    build_movie_sprite_packet((u32 *)D_0023BD28->sprite[1], 0, (D_00281DC0[0] - h) / 2, 1, D_00281DBC[0], h);
 }
 
 /* Uploads frame (unless it's 0, or justDraw) and draws the picture. */
-void func_00349530(u32 frame, s32 w, s32 h, s32 justDraw) {
+void upload_and_draw_movie_frame(u32 frame, s32 w, s32 h, s32 justDraw) {
     u32 *sprite;
 
     if (D_003065D5[0] == 2) {
         if (D_0023BD28->vram != D_003065E6[0]) {
-            func_003493B0();
+            rebuild_movie_packets();
         }
         if (justDraw != 1) {
             if (frame != 0) {
@@ -386,7 +388,7 @@ void func_00349530(u32 frame, s32 w, s32 h, s32 justDraw) {
                     frame += 0x400;
                 }
                 D_0023BD24 = frame;
-                func_00349070(D_0023BD28->blocks, frame, w, h);
+                point_movie_upload_at_frame(D_0023BD28->blocks, frame, w, h);
                 ((sceDmaChan *)D_0028217C[0])->chcr.TTE = 0;
                 FlushCache(0);
                 flPS2DmaWait();
@@ -405,30 +407,32 @@ void func_00349530(u32 frame, s32 w, s32 h, s32 justDraw) {
     }
 }
 
-void func_00349680(u32 frame, s32 w, s32 h) {
+/* Uploads movie frame `frame` and draws it at w x h, rebuilding the movie's packets first when the size changed. */
+void draw_movie_frame(u32 frame, s32 w, s32 h) {
     if (D_003065D5[0] == 2) {
         if (w != D_0023BD18 || h != D_0023BD1C) {
             D_0023BD18 = w;
             D_0023BD1C = h;
-            func_003493B0();
+            rebuild_movie_packets();
         }
-        func_00349530(frame, w, h, 0);
+        upload_and_draw_movie_frame(frame, w, h, 0);
     }
 }
 
-void func_00349700(u32 frame, s32 w, s32 h) {
+/* The same, but draws the last picture again without uploading a frame. */
+void redraw_movie_frame(u32 frame, s32 w, s32 h) {
     if (D_003065D5[0] == 2) {
         if (w != D_0023BD18 || h != D_0023BD1C) {
             D_0023BD18 = w;
             D_0023BD1C = h;
-            func_003493B0();
+            rebuild_movie_packets();
         }
-        func_00349530(frame, w, h, 1);
+        upload_and_draw_movie_frame(frame, w, h, 1);
     }
 }
 
 /* The player's memory for movie kind D_003065CC. */
-void func_00349780(s16 w, s16 h) {
+void get_movie_player_memory(s16 w, s16 h) {
     u32 size;
     s32 packets;
 
@@ -460,14 +464,14 @@ void func_00349780(s16 w, s16 h) {
 }
 
 /* Creates the player for movies up to w x h. */
-void func_003498B0(s16 w, s16 h) {
+void create_movie_player(s16 w, s16 h) {
     MwsfdCrePrm *c;
 
     D_0023BD20 = 0;
     if (D_003065CC[0] == 0 && D_00306590.unk0 != 0 && D_0048BF88[0] != 0 && D_0048BF9B[0] == 0) {
         return;
     }
-    func_00349780(w, h);
+    get_movie_player_memory(w, h);
     D_0023BC70 = &D_003209B0;
     D_0023BC70->width = w;
     D_0023BC70->height = h;
@@ -504,7 +508,7 @@ void func_003498B0(s16 w, s16 h) {
     }
     D_0023BC74 = D_0023BD28->work;
     c->work = D_0023BC74;
-    func_00348DB0((u16)D_0023BD28->width, (u16)D_0023BD28->height);
+    alloc_movie_gs_memory((u16)D_0023BD28->width, (u16)D_0023BD28->height);
     if (D_003065D5[0] != 2) {
         D_0023BD28 = NULL;
         return;
@@ -513,7 +517,7 @@ void func_003498B0(s16 w, s16 h) {
     D_0023BD24 = 0;
     D_003065A5[0] = 1;
     D_0023BD28->vram = 0;
-    func_00349700(0, (u16)D_0023BD28->width, (u16)D_0023BD28->height);
+    redraw_movie_frame(0, (u16)D_0023BD28->width, (u16)D_0023BD28->height);
     D_0023BC70->ply = mwPlyCreateSofdec(c);
     if (D_0023BC70->ply == NULL) {
         D_0023BD28 = NULL;
@@ -543,9 +547,9 @@ void func_00349D00(void) {
     D_0023BC70 = &D_003209B0;
     if (D_0023BC70->ply == NULL) {
 #ifdef VERSION_F2
-        func_003498B0(0x200, 0x140);
+        create_movie_player(0x200, 0x140);
 #else
-        func_003498B0(0x200, 0x170);
+        create_movie_player(0x200, 0x170);
 #endif
         if (D_0023BC70->ply == NULL) {
             return;
@@ -661,7 +665,7 @@ void func_00349B40(void) {
     }
     D_0023BC70 = &D_003209B0;
     if (D_0023BC70->ply == NULL) {
-        func_003498B0(0x200, 0x140);
+        create_movie_player(0x200, 0x140);
         if (D_0023BC70->ply == NULL) {
             return;
         }
@@ -723,7 +727,7 @@ void func_00349E20(void) {
     D_003065A5[0] = 0;
     D_0048BF9C[0] = 1;
     D_003065CC[0] = 0;
-    func_00348E60();
+    release_movie_gs_memory();
     D_0023BD28 = NULL;
 }
 
@@ -735,7 +739,7 @@ extern char D_0035BAC0[], D_0035BAD0[], D_0035BAE0[], D_0035BAF0[], D_0035BAF8[]
     D_0035BB18[], D_0035BB28[], D_0035BB38[];
 
 /* Every frame while a movie plays: show its next frame. */
-void func_00349EC0(void) {
+void show_next_movie_frame(void) {
     s32 time;           /* match: the declaration order sets the stack layout */
     s32 tunit;
     MwsfdFrmObj frm;
@@ -765,7 +769,7 @@ void func_00349EC0(void) {
             break;
         case 2:
             mwPlyGetCurFrm(D_0023BC70->ply, &frm);
-            func_00349680(frm.bufadr, (u16)D_0023BC70->width, (u16)D_0023BC70->height);
+            draw_movie_frame(frm.bufadr, (u16)D_0023BC70->width, (u16)D_0023BC70->height);
             if (frm.bufadr != 0) {
                 D_0023BC70->width = frm.width;
                 D_0023BC70->height = frm.height;
@@ -849,7 +853,7 @@ void func_0034A7E0(void) {
     D_003065CC[0] = 2;
     D_0023BC70 = &D_003209B0;
     if (D_0023BC70->ply == NULL) {
-        func_003498B0(0x200, 0x1C0);
+        create_movie_player(0x200, 0x1C0);
         if (D_0023BC70->ply == NULL) {
             D_003065CC[0] = 0;
             return;
@@ -885,7 +889,7 @@ void func_0034A970(void) {
         D_003065CC[0] = 2;
         D_0023BC70 = &D_003209B0;
         if (D_0023BC70->ply == NULL) {
-            func_003498B0(0x200, 0x1C0);
+            create_movie_player(0x200, 0x1C0);
             if (D_0023BC70->ply == NULL) {
                 D_003065CC[0] = 0;
                 return;
@@ -953,7 +957,7 @@ void func_0034A3D0(void) {
         D_003065CC[0] = 2;
         D_0023BC70 = &D_003209B0;
         if (D_0023BC70->ply == NULL) {
-            func_003498B0(0x200, 0x1A0);
+            create_movie_player(0x200, 0x1A0);
             if (D_0023BC70->ply == NULL) {
                 D_003065CC[0] = 0;
                 return;
@@ -973,7 +977,7 @@ void func_0034AA60(void) {
         D_003065CC[0] = 3;
         D_0023BC70 = &D_003209B0;
         if (D_0023BC70->ply == NULL) {
-            func_003498B0(0x100, 0xE0);
+            create_movie_player(0x100, 0xE0);
             if (D_0023BC70->ply == NULL) {
                 D_003065CC[0] = 0;
                 return;
@@ -1007,9 +1011,9 @@ void func_0034AB10(void) {
         D_0023BC70 = &D_003209B0;
         if (D_0023BC70->ply == NULL) {
 #ifdef VERSION_F2
-            func_003498B0(0x200, 0x1C0);
+            create_movie_player(0x200, 0x1C0);
 #else
-            func_003498B0(0x100, 0xE0);
+            create_movie_player(0x100, 0xE0);
 #endif
             if (D_0023BC70->ply == NULL) {
                 D_003065CC[0] = 0;
@@ -1026,6 +1030,7 @@ void func_0034AB10(void) {
     }
 }
 
+/* Stops the movie player. */
 void func_0034ABE0(void) {
     func_00349E20();
 }
@@ -1036,7 +1041,7 @@ void func_0034ABF0(s32 fid) {
         D_003065CC[0] = 0;
         D_0023BC70 = &D_003209B0;
         if (D_0023BC70->ply == NULL) {
-            func_003498B0(0x200, 0x80);
+            create_movie_player(0x200, 0x80);
             if (D_0023BC70->ply == NULL) {
                 D_003065CC[0] = 0;
                 return;
@@ -1049,12 +1054,12 @@ void func_0034ABF0(s32 fid) {
 extern char D_0035BC48[], D_0035BC58[];     /* PS2demo01/02.sfd */
 
 #ifndef VERSION_F2
-/* As func_003498B0 with a fixed 3 Mbps player held (unk91) at the start; -1 when it can't be made. */
+/* As create_movie_player with a fixed 3 Mbps player held (unk91) at the start; -1 when it can't be made. */
 s32 func_0034AE10(s16 w, s16 h) {
     MwsfdCrePrm *c;
 
     D_0023BD20 = 0;
-    func_00349780(w, h);
+    get_movie_player_memory(w, h);
     D_0023BC70 = &D_003209B0;
     D_0023BC70->width = w;
     D_0023BC70->height = h;
@@ -1074,7 +1079,7 @@ s32 func_0034AE10(s16 w, s16 h) {
     }
     D_0023BC74 = D_0023BD28->work;
     c->work = D_0023BC74;
-    func_00348DB0((u16)D_0023BD28->width, (u16)D_0023BD28->height);
+    alloc_movie_gs_memory((u16)D_0023BD28->width, (u16)D_0023BD28->height);
     if (D_003065D5[0] != 2) {
         D_0023BD28 = NULL;
         return -1;
@@ -1083,7 +1088,7 @@ s32 func_0034AE10(s16 w, s16 h) {
     D_0023BD24 = 0;
     D_003065A5[0] = 1;
     D_0023BD28->vram = 0;
-    func_00349700(0, (u16)D_0023BD28->width, (u16)D_0023BD28->height);
+    redraw_movie_frame(0, (u16)D_0023BD28->width, (u16)D_0023BD28->height);
     D_0023BC70->ply = mwPlyCreateSofdec(c);
     if (D_0023BC70->ply == NULL) {
         D_0023BD28 = NULL;
@@ -1105,7 +1110,7 @@ void func_0034AFB0(s32 which) {
         D_003065CC[0] = 2;
         D_0023BC70 = &D_003209B0;
         if (D_0023BC70->ply == NULL) {
-            func_003498B0(0x200, 0x1C0);
+            create_movie_player(0x200, 0x1C0);
             if (D_0023BC70->ply == NULL) {
                 D_003065CC[0] = 0;
                 return;
@@ -1144,7 +1149,7 @@ void func_0034A480(s32 english) {
     if (english == 0) {
         D_0023BC70 = &D_003209B0;
         if (D_0023BC70->ply == NULL) {
-            func_003498B0(0x200, 0x1C0);
+            create_movie_player(0x200, 0x1C0);
             if (D_0023BC70->ply == NULL) {
                 D_003065CC[0] = 0;
                 return;
@@ -1159,7 +1164,7 @@ void func_0034A480(s32 english) {
     } else {
         D_0023BC70 = &D_003209B0;
         if (D_0023BC70->ply == NULL) {
-            func_003498B0(0x200, 0x140);
+            create_movie_player(0x200, 0x140);
             if (D_0023BC70->ply == NULL) {
                 D_003065CC[0] = 0;
                 return;
@@ -1181,14 +1186,14 @@ void func_0034A480(s32 english) {
 #endif
 
 /* Starts the movie D_0035BB78 once (not while slot 0xE runs). */
-void func_0034A600(void) {
+void start_movie_once(void) {
     s32 fid;
 
     if (return_disabled_resident_feature_query_zero_candidate(0xE) == 0) {
         D_003065CC[0] = 0;
         D_0023BC70 = &D_003209B0;
         if (D_0023BC70->ply == NULL) {
-            func_003498B0(0x200, 0x140);
+            create_movie_player(0x200, 0x140);
             if (D_0023BC70->ply == NULL) {
                 return;
             }
@@ -1209,14 +1214,14 @@ void func_0034A600(void) {
 }
 
 /* The same with D_0035BA50 ("PS2continue.sfd"). */
-void func_0034A6F0(void) {
+void start_continue_movie(void) {
     s32 fid;
 
     if (return_disabled_resident_feature_query_zero_candidate(0xE) == 0) {
         D_003065CC[0] = 0;
         D_0023BC70 = &D_003209B0;
         if (D_0023BC70->ply == NULL) {
-            func_003498B0(0x200, 0x140);
+            create_movie_player(0x200, 0x140);
             if (D_0023BC70->ply == NULL) {
                 return;
             }
@@ -1244,7 +1249,7 @@ void copy_positive_count_of_aligned_64byte_blocks(u8 *src, u8 *dst, s32 n);
 
 /* Copies a movie frame (w x h pixels, in 16 x 16 macroblocks) out of src. */
 /* match: the declaration order gives the original's registers. */
-void func_0034AC80(u8 *dst, u8 *src, s32 w, s32 h) {
+void copy_movie_frame_blocks(u8 *dst, u8 *src, s32 w, s32 h) {
     s32 by = 0;
     s32 bx;
     s32 i;
@@ -1270,9 +1275,9 @@ void func_0034AC80(u8 *dst, u8 *src, s32 w, s32 h) {
 }
 
 /* Writes a frame into texture h (1 up) and drops it from VRAM. */
-void func_0034AD80(u16 h, u8 *src, s32 w, s32 ht) {
+void write_movie_frame_to_texture(u16 h, u8 *src, s32 w, s32 ht) {
     FlTexture *t = &flTexture[h - 1];
 
-    func_0034AC80((u8 *)flPS2GetSystemBuffAdrs(t->mem), src, w, ht);
+    copy_movie_frame_blocks((u8 *)flPS2GetSystemBuffAdrs(t->mem), src, w, ht);
     flPS2DeleteVramList(t);
 }

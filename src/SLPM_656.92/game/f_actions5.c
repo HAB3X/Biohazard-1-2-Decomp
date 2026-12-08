@@ -9,20 +9,6 @@ typedef struct {
     u8 pad2[0x5E];
 } HalfRow;
 
-/* A 0x40 byte record of the room object table at D_00395720. */
-typedef struct {
-    s8 used; /* 0x00 */
-    u8 pad1[0x18];
-    u8 hasValue; /* 0x19 */
-    u8 pad1A[4];
-    s8 value; /* 0x1E */
-    u8 pad1F[1];
-    u32 flags; /* 0x20 */
-    u8 pad24[3];
-    u8 unk27; /* 0x27 */
-    u8 pad28[0x40 - 0x28];
-} RoomObjRec;
-
 typedef struct {
     u8 pad0[3];
     u8 bit; /* 0x03 */

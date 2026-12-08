@@ -66,6 +66,7 @@ void send_peer_action_result_message(int a, u8 b, u8 c) {
     enqueue_outgoing_net_message(7, m, 0, 4);
 }
 
+/* Hands each gameplay update bundled in msg (after its 4-byte header, each padded to a whole word) to func_0064D140. */
 void apply_aligned_bundled_gameplay_updates(s32 a, u8 *msg) {
     s32 n;
     u8 *p;
@@ -83,13 +84,16 @@ void apply_aligned_bundled_gameplay_updates(s32 a, u8 *msg) {
     }
 }
 
+/* The byte D_00825CF5. */
 s8 func_00820F20(void) {
     return D_00825CF5[0];
 }
 
+/* Empty. */
 void func_00820F30(void) {
 }
 
+/* Applies the room owner rows a message carries: each 5-byte entry names a room and gives its four owners. */
 void apply_received_room_owner_row_deltas(u8 *msg) {
     u8 *p = msg + 6;
     s32 i;
@@ -119,6 +123,7 @@ s32 func_008214A0(s32 i) {
     return (u8)i == D_00825810[r][0];
 }
 
+/* Whether player i (0 to 3) is one of the four owners listed for the current room. */
 s32 func_008214F0(s32 i) {
     u16 r;
     u8 *p;
@@ -140,6 +145,7 @@ s32 func_008214F0(s32 i) {
     return 0;
 }
 
+/* Byte i of D_00825D28. */
 u8 func_00821570(int i) {
     return D_00825D28[i];
 }
@@ -207,7 +213,8 @@ void reset_network_overlay_state(void) {
     }
 }
 
-void func_00822300(void) {
+/* Joins the online session and counts the attempt. */
+void start_online_session(void) {
     CngNetAQSessionInit_online(D_0023B9B8);
     D_00825CF0[0]++;
 }
@@ -219,7 +226,7 @@ int read_shared_vblank_counter_without_advancing_game_state();
 extern u8 D_0048C029[];
 typedef struct { u8 n; u8 pad1[4]; u8 host; u8 pad6; u8 id; u8 pad8[0x40]; s32 unk48; } AQSession;
 /* Once the session is up, takes its connection id and whether this console hosts it; 1 when up. */
-s32 func_00822330(void) {
+s32 poll_session_up(void) {
     s32 r = 0;
     AQSession *s = (AQSession *)D_00825CF0;
 
@@ -238,15 +245,17 @@ s32 func_00822330(void) {
 }
 
 /* copies the 0x200-byte table D_00825810 into D_00825610 and D_00825410 */
-void func_008223D0(void) {
+void copy_item_table(void) {
     memcpy(D_00825610, D_00825810, 0x200);
     memcpy(D_00825410, D_00825810, 0x200);
 }
 
-void func_00822420(void) {
+/* Runs the network command that is queued. */
+void run_net_command(void) {
     CngNetAQcommandExec();
 }
 
+/* When the session runs and this frame queued anything: sends the peers' buffers and then the frame's packet. */
 void func_00822760(void) {
     AQPlTime *t = &D_00825CC0[D_0048BF7D[0]];
     AQState *s = (AQState *)D_00825CF0;
@@ -275,12 +284,14 @@ s32 publish_connected_peer_prefix_flags(void) {
     return n;
 }
 
+/* Leaves the offline session and clears the session flags. */
 void func_008229C0(void) {
     CngNetAQSessionExit(D_0023B9B8);
     D_003065CA[0] = 0;
     D_003065CA[1] = 0;
 }
 
+/* Leaves the online session and clears the session flags. */
 void func_008229F0(void) {
     CngNetAQSessionExit_online(D_0023B9B8);
     D_003065CA[0] = 0;
@@ -292,7 +303,7 @@ void configure_network_backend_mode_1_11(void) {
 }
 
 /* Sets the time D_0023C288, clamped to 0 .. 0x405F76F8. */
-void func_00822D60(s32 t) {
+void set_session_time_clamped(s32 t) {
     s32 v;
 
     /* match: volatile accesses make the store and the read back both happen; plain accesses forward t. */
@@ -302,18 +313,20 @@ void func_00822D60(s32 t) {
     D_0023C288 = v;
 }
 
+/* Copies the 0x800 bytes at D_008B4C40 to dst. */
 void func_00822DC0(void *dst) {
     memcpy(dst, D_008B4C40, 0x800);
 }
 
 /* clamps a time to 999,999,999 */
-void func_00822D40(u32 t) {
+void clamp_time_value(u32 t) {
     if (t > 999999999) {
         t = 999999999;
     }
     D_0023C284 = t;
 }
 
+/* Returns the two stored times (D_0023C288, then D_0023C284). */
 void func_00822DA0(s32 *a, u32 *b) {
     *a = D_0023C288;
     *b = D_0023C284;
@@ -348,7 +361,7 @@ extern u8 D_002F88B6[];
 extern char D_00824BC8[];
 typedef struct { u32 time; u16 unk4; } AQRecord;
 /* Writes a record as text: hours (at most 99), minutes of the rest, and the name decode_indexed_event_list_text_into_shared_buffer_candidate gives. */
-void func_00822F90(AQRecord *r, char *out) {
+void format_aq_record_text(AQRecord *r, char *out) {
     u16 h;
     u32 t = r->time;
 
@@ -361,7 +374,8 @@ void func_00822F90(AQRecord *r, char *out) {
     sprintf(out, D_00824BC8, h, (u16)(t / 1800), decode_indexed_event_list_text_into_shared_buffer_candidate(D_002F88B6[0], r->unk4));
 }
 
-void func_00823EE0(char *dst, s32 id) {
+/* Copies the record label of id into dst with its line breaks turned into spaces; empty when there is none. */
+void copy_record_label_one_line(char *dst, s32 id) {
     char *s = lookup_obfuscated_record_label((u16)id);
     s32 i;
 
@@ -378,7 +392,7 @@ void func_00823EE0(char *dst, s32 id) {
 }
 
 /* 1 if the lbShop entry (of 4) whose id byte is id is in use and its byte 4 is set */
-s32 func_00823F60(u8 id) {
+s32 is_lb_shop_entry_ready(u8 id) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -448,7 +462,8 @@ s32 func_00824140(s8 id, s8 *a, s8 *b, void *name, void *second) {
     return *(s8 *)D_008B4BB3[id];
 }
 
-s32 func_008241F0(s8 id, void *a, void *b) {
+/* Finds the lobby shop slot (of 4) in use by id and copies its 8 and 0x10 bytes of data out; 0 when there is none. */
+s32 find_shop_slot_data(s8 id, void *a, void *b) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -464,7 +479,7 @@ s32 func_008241F0(s8 id, void *a, void *b) {
 typedef struct { s8 used; s8 id; s8 unk2; u8 unk3[0x21]; } AQShopEntry;
 
 /* Writes kind into byte 2 of the in-use lbShop entry (of 4) whose id byte is id. */
-void func_00824290(s32 kind, s32 id) {
+void set_lb_shop_entry_kind(s32 kind, s32 id) {
     s32 i;
     s8 k = (s8)kind;
     s32 want = (u8)id;
@@ -517,7 +532,7 @@ int count_nonempty_network_identity_entries(void) {
 int strncmp(const char *, const char *, u32);
 /* Looks a name up in the table of 50: 1 if its entry's second string matches too, 2 if not, 0 if the name is
  * absent. */
-s32 func_008243F0(const char *name, const char *second) {
+s32 lookup_session_name(const char *name, const char *second) {
     s32 i;
     AQSLOT *p = D_0035E270;
 
@@ -530,7 +545,7 @@ s32 func_008243F0(const char *name, const char *second) {
 }
 
 /* sets the flag byte of the lbShop entry (of 4) whose id byte is id */
-void func_00824490(s32 id) {
+void set_lb_shop_entry_flag(s32 id) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -541,6 +556,7 @@ void func_00824490(s32 id) {
     }
 }
 
+/* Stores v in D_008B910C. */
 void func_008244F0(s32 v) {
     D_008B910C[0] = v;
 }

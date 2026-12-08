@@ -22,4 +22,12 @@ typedef struct {
     s16 ly;
 } Ctrl;                 /* 0x30 */
 
+/* A stick as Ctrl keeps it: the right one is (rmag, rangle, rx, ry), the left one the four after it. */
+typedef struct {
+    s16 mag;
+    s16 angle;
+    s16 x;
+    s16 y;
+} CtrlStick;
+
 #endif

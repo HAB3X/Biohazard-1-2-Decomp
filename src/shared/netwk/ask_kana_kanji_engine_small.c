@@ -1,4 +1,4 @@
-/* Small functions of this part of netwk, m2c drafts cleaned up until byte-identical (map/online-map.csv: access, ASK kana-kanji engine). */
+/* NETWK.BIN: small functions of the ASK kana-kanji engine. */
 #include "mh1/types.h"
 typedef long long s64;
 typedef unsigned long long u64;

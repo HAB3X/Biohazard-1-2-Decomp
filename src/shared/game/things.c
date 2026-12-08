@@ -155,7 +155,7 @@ void func_00604520(Thing *t, s32 range);
 s16 read_relative_target_bearing_or_actor_override_candidate(Thing *t, s8 p);
 s16 read_secondary_relative_bearing_or_actor_override_candidate(Thing *t, s8 n);
 void func_00346CD0(s16 *ang, const f32 *from, const f32 *to);
-s16 derive_positive_signed16_counter_from_half_input_and_clamped_float_modifier_candidate(f32 dist, f32 rate, s32 a);
+s16 derive_positive_counter(f32 dist, f32 rate, s32 a);
 s32 choose_unit_turn_step_inside_signed_limit_or_limit_step_outside_candidate(s16 from, s16 to, s16 step);
 s32 test_actor_room_owner_authority_when_session_submode_requires_it_candidate(Thing *t);
 s8 Thing_Notices(Thing *t, void *p, s32 a, s32 b, f32 c);
@@ -923,7 +923,7 @@ s32 Thing_IsInView(Thing *t, f32 *to, u32 range) {
 }
 
 /* t looks at pos (within view; unkC83 when not): every frames frames it turns towards it
-   (unkBD8, choose_unit_turn_step_inside_signed_limit_or_limit_step_outside_candidate) by derive_positive_signed16_counter_from_half_input_and_clamped_float_modifier_candidate's step for the distance. */
+   (unkBD8, choose_unit_turn_step_inside_signed_limit_or_limit_step_outside_candidate) by derive_positive_counter's step for the distance. */
 s32 periodically_recompute_target_heading_and_return_limited_turn_step_candidate(Thing *t, SeePos *pos, s32 a, u16 view, s8 frames) {
     SeePos p = *pos;
     s16 ang[4];
@@ -945,7 +945,7 @@ s32 periodically_recompute_target_heading_and_return_limited_turn_step_candidate
         dz = p.v[2] - t->pos[2];
         d = func_00341860(dx * dx + dz * dz);
         t->unk12 = frames;
-        step = derive_positive_signed16_counter_from_half_input_and_clamped_float_modifier_candidate(d, D_00239CD0, a);
+        step = derive_positive_counter(d, D_00239CD0, a);
         func_00346CD0(ang, t->pos, p.v);
         t->unkBD8 = ang[1];
         return choose_unit_turn_step_inside_signed_limit_or_limit_step_outside_candidate(t->rot[1], t->unkBD8, step);

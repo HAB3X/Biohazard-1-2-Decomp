@@ -33,7 +33,7 @@ void func_00606390(DrawObjFull *o);
 void Char_TidyItems(DrawObjFull *o);
 s8 reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(DrawObjFull *o);
 s32 configure_actor_animation_track_candidate(DrawObjFull *o, void *ms, s32 motion, u16 layer, f32 start, f32 blend);
-void integrate_clamped_x_velocity_and_update_sliding_bounds_candidate(DrawObjFull *o);
+void integrate_slider_velocity(DrawObjFull *o);
 void apply_x_displacement_to_bound_pose_and_linked_entity_candidate(DrawObjFull *o);
 extern u8 D_0071A05A[];
 void set_variant_f_action_state_and_initialize_counters_candidate(DrawObjFull *o, s32 act, s32 step);
@@ -49,7 +49,7 @@ extern void (*D_006D6600[])(DrawObjFull *o);
 extern void (*D_006D65A0[])(DrawObjFull *o);
 void select_variant_f_motion_or_tick_when_already_selected_candidate_005BCC30(DrawObjFull *o, s32 motion, f32 start);
 void func_006050D0(DrawObjFull *o);
-void func_005AE7A0(DrawObjFull *o);
+void spawn_linked_effects_72_73_74(DrawObjFull *o);
 void request_spatial_actor_sound_in_bank_twelve_candidate(DrawObjFull *o, s32 a, s32 b);
 
 void func_0054DA80(DrawObjFull *o);
@@ -202,7 +202,7 @@ void func_005BBA40(DrawObjFull *o) {
         o->act[2]++;
         select_variant_f_motion_or_tick_when_already_selected_candidate_005BCC30(o, 0xA, 0.0f);
         func_006050D0(o);
-        func_005AE7A0(o);
+        spawn_linked_effects_72_73_74(o);
         request_spatial_actor_sound_in_bank_twelve_candidate(o, 0xC, 0);
         o->unk544 = 0;
         break;
@@ -220,7 +220,7 @@ void func_005BBAF0(DrawObjFull *o) {
         o->act[2]++;
         select_variant_f_motion_or_tick_when_already_selected_candidate_005BCC30(o, 0xb, 0.0f);
         func_006050D0(o);
-        func_005AE7A0(o);
+        spawn_linked_effects_72_73_74(o);
         request_spatial_actor_sound_in_bank_twelve_candidate(o, 0xC, 0);
         o->unk544 = 0;
         break;

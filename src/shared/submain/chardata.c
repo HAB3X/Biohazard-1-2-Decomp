@@ -25,12 +25,16 @@ typedef struct {
     u8 *data74;         /* 0x1464: data + 0x74 */
 } ModelData;
 
+#define CHAR_DATA_SIZE 0x1324
+#define CHAR_DATA_NPC 4         /* the block index of the NPCs' data (players take 0-3) */
+#define CHAR_DATA_ENEMY 5       /* the block index of the first enemy type's data */
+
 void flvecRotY(Vec3 *v, f32 radians);
 extern Vec3 D_00358BB8;
 extern f32 D_00239E18;          /* pi * 2 (gp) */
 
 /* Moves pos by dist along angle (0x10000 per turn) around y, from the direction D_00358BB8. */
-void func_00347240(f32 *pos, s32 angle, f32 dist) {
+void move_pos_by_angle(f32 *pos, s32 angle, f32 dist) {
     Vec3 v = D_00358BB8;
 
     flvecRotY(&v, D_00239E18 * (s32)(u16)angle / 65536.0f);
@@ -42,22 +46,24 @@ void func_00347240(f32 *pos, s32 angle, f32 dist) {
     pos[2] += v.z;
 }
 
-/* The block's address, kept in D_0023BCD0. Static: func_00347340 relies on it leaving a1 alone. */
-static u8 *func_00347320(void) {
+/* Looks up the character data blocks' address and keeps it in D_0023BCD0. Static: func_00347340 relies on it leaving
+   a1 alone. */
+static u8 *get_char_data_base(void) {
     D_0023BCD0 = D_00306590.charData;
     return D_0023BCD0;
 }
 
-void func_00347590(DrawObjFull *o, s32 i);
+void attach_char_data_block(DrawObjFull *o, s32 i);
 
 /* Loads o's data block (players by character, NPCs, enemies whose type has one); other types:
    just file D_00358310[table][index]. Returns the size read. */
 s32 func_00347340(DrawObjFull *o, s8 table, s32 index) {
     ThingDef *def;
 
-    if (D_0023BCD0 == NULL && func_00347320() == NULL) {
+    if (D_0023BCD0 == NULL && get_char_data_base() == NULL) {
         return 0;
     }
+    /* match: the model is cast at every use; a local pointer to it changes the code. */
     switch (o->type) {
     case 0: {
         s32 n;
@@ -67,8 +73,8 @@ s32 func_00347340(DrawObjFull *o, s8 table, s32 index) {
         ((ModelData *)o->model)->data74 = NULL;
         n = gfx_decode_image_dispatch(D_00358310[0][o->unkB98], (void *)D_00306590.unk4C, 1, 0);
         if (n > 0) {
-            flMemcpy(D_0023BCD0 + index * 0x1324, (void *)D_00306590.unk4C, 0x1324);
-            func_00347590(o, index);
+            flMemcpy(D_0023BCD0 + index * CHAR_DATA_SIZE, (void *)D_00306590.unk4C, CHAR_DATA_SIZE);
+            attach_char_data_block(o, index);
         }
         return n;
     }
@@ -79,8 +85,8 @@ s32 func_00347340(DrawObjFull *o, s8 table, s32 index) {
         ((ModelData *)o->model)->data74 = NULL;
         n = gfx_decode_image_dispatch(D_00358310[0][0], (void *)D_00306590.unk4C, 1, 0);
         if (n > 0) {
-            flMemcpy(D_0023BCD0 + 0x4C90, (void *)D_00306590.unk4C, 0x1324);
-            func_00347590(o, 4);
+            flMemcpy(D_0023BCD0 + CHAR_DATA_NPC * CHAR_DATA_SIZE, (void *)D_00306590.unk4C, CHAR_DATA_SIZE);
+            attach_char_data_block(o, CHAR_DATA_NPC);
         }
         return n;
     }
@@ -97,8 +103,8 @@ s32 func_00347340(DrawObjFull *o, s8 table, s32 index) {
         index = def->data;
         n = gfx_decode_image_dispatch(D_00358310[0][index], (void *)D_00306590.unk4C, 1, 0);
         if (n > 0) {
-            flMemcpy(D_0023BCD0 + (index + 5) * 0x1324, (void *)D_00306590.unk4C, 0x1324);
-            func_00347590(o, index + 5);
+            flMemcpy(D_0023BCD0 + (index + CHAR_DATA_ENEMY) * CHAR_DATA_SIZE, (void *)D_00306590.unk4C, CHAR_DATA_SIZE);
+            attach_char_data_block(o, index + CHAR_DATA_ENEMY);
         }
         return n;
     }
@@ -107,12 +113,14 @@ s32 func_00347340(DrawObjFull *o, s8 table, s32 index) {
     }
 }
 
+/* An empty function in the original. */
 void func_00347580(void) {
 }
 
-void func_00347590(DrawObjFull *o, s32 i) {
-    ((ModelData *)o->model)->data = D_0023BCD0 + i * 0x1324;
-    ((ModelData *)o->model)->data74 = D_0023BCD0 + i * 0x1324 + 0x74;
+/* Points o's model at data block i. */
+void attach_char_data_block(DrawObjFull *o, s32 i) {
+    ((ModelData *)o->model)->data = D_0023BCD0 + i * CHAR_DATA_SIZE;
+    ((ModelData *)o->model)->data74 = D_0023BCD0 + i * CHAR_DATA_SIZE + 0x74;
 }
 
 /* How far v sits off the camera's view, as two shares (sideways and up) of a turn, each
@@ -121,18 +129,18 @@ extern f32 D_00306338[3];       /* the camera */
 extern f32 D_00306344[3];       /* what it looks at */
 f32 fractional_part_discarding_integer_component(f32 x);
 u32 func_00340140(const f32 *a, const f32 *b);
-u32 func_00340190(const f32 *a, const f32 *b);
+u32 get_pitch_between_points(const f32 *a, const f32 *b);
 
 void func_00347040(f32 x, f32 y, f32 *v, f32 *outA, f32 *outB) {
-    f32 b;
-    f32 a;
-    f32 c;
-    f32 d;
+    f32 viewPitch;
+    f32 viewYaw;
+    f32 pointYaw;
+    f32 pointPitch;
 
-    a = (f32)(func_00340140(D_00306344, D_00306338) & 0xFFFF) / 65536.0f;
-    b = (f32)(func_00340190(D_00306344, D_00306338) & 0xFFFF) / 65536.0f;
-    c = (f32)((0x10000 - func_00340140(v, D_00306338)) & 0xFFFF) / 65536.0f;
-    d = (f32)(func_00340190(v, D_00306338) & 0xFFFF) / 65536.0f;
-    *outA = fractional_part_discarding_integer_component(x * (a + c));
-    *outB = fractional_part_discarding_integer_component(y * (b + d));
+    viewYaw = (f32)(func_00340140(D_00306344, D_00306338) & 0xFFFF) / 65536.0f;
+    viewPitch = (f32)(get_pitch_between_points(D_00306344, D_00306338) & 0xFFFF) / 65536.0f;
+    pointYaw = (f32)((0x10000 - func_00340140(v, D_00306338)) & 0xFFFF) / 65536.0f;
+    pointPitch = (f32)(get_pitch_between_points(v, D_00306338) & 0xFFFF) / 65536.0f;
+    *outA = fractional_part_discarding_integer_component(x * (viewYaw + pointYaw));
+    *outB = fractional_part_discarding_integer_component(y * (viewPitch + pointPitch));
 }

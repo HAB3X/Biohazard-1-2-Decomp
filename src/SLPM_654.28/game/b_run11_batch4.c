@@ -93,7 +93,7 @@ extern u8 D_0048C01E[];
 extern u8 D_0048C026[];
 
 void reset_collision_proxy_type_five_contact_status_fields_candidate(Zone *z);
-void copy_actor_pose_advance_destination_state_and_refresh_snapshot_candidate(Thing *a, Thing *b);
+void copy_actor_pose_to_snapshot(Thing *a, Thing *b);
 s32 func_006511E0(Thing *t);
 void Char_SaveStart(Thing *t);
 void func_001AF000(s32 kind, u8 *buf, s32 a, s32 size);
@@ -138,7 +138,7 @@ s32 func_00652820(s32 who) {
     if (b == NULL) {
         return 1;
     }
-    copy_actor_pose_advance_destination_state_and_refresh_snapshot_candidate(a, b);
+    copy_actor_pose_to_snapshot(a, b);
     func_006511E0(a);
     a->visible = 0;
     a->act[0] = 7;

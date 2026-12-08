@@ -21,11 +21,12 @@
 
 void Segment_Init(f32 *start, f32 *end, Segment *seg);
 
-/* Sets up dst for the tests from capsule src: its ends and radius, the direction, the middle,
- * and len = half the length plus the radius (the radius of a sphere holding it all). */
 typedef struct { u8 unk0[3]; s8 unk3; s8 unk4; s8 unk5; u8 unk6[2]; s8 unk8; u8 unk9[7]; void *unk10; } NetBubble;
 void forward_avatar_event(void *, s32);
 
+/* Holds an avatar action for at least 30 frames: a request (unk5) starts it (forward_avatar_event(target, 0)), the
+   30-frame timer starts over whenever the request changes, and when it runs out the action ends
+   (forward_avatar_event(target, 1)). */
 void run_avatar_event_hold_release(NetBubble *b) {
     switch (b->unk4) {
     case 0:
@@ -54,6 +55,8 @@ void run_avatar_event_hold_release(NetBubble *b) {
     }
 }
 
+/* Sets up dst for the tests from capsule src: its ends and radius, the direction, the middle,
+ * and len = half the length plus the radius (the radius of a sphere holding it all). */
 // src: MH2 0x003BE140
 // src: MH1-SYM 0x0028CD20
 void Capsule_Copy(HitCapsule *src, Capsule *dst) {

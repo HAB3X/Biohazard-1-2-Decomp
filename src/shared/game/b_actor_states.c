@@ -5,7 +5,7 @@
 #include "thing.h"
 
 u16 func_001ADEF0(s32 n);
-void initialize_actor_6d_action_wait_timers_and_random_phase_candidate(Thing *t);
+void init_action_wait_timers(Thing *t);
 
 typedef struct {
     u8 pad[VER(0xBA0, 0xBB8)];
@@ -48,7 +48,7 @@ void choose_actor_6d_random_primary_one_substate_candidate(Thing *t) {
     }
     t->act[0] = 1;
     t->act[1] = v->mode;
-    initialize_actor_6d_action_wait_timers_and_random_phase_candidate(t);
+    init_action_wait_timers(t);
     v->event = 7;
 }
 

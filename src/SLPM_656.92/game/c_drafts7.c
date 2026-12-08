@@ -32,7 +32,7 @@ extern f32 D_00361778[];
 
 /* REG-ONLY, 17 words, 14 attempts: the key-table base lands in other registers; next: a pointer local for the walk. */
 /* Starts a camera cut from a curve chunk: each record names, by its first mask bit, the channel its keys drive. */
-void install_camera_curve_chunk_channels_by_first_mask_bit_candidate(u8 *chunk) {
+void install_camera_chunk_channels(u8 *chunk) {
     u32 n;
     u32 count;
     u32 ch;

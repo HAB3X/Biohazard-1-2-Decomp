@@ -22,7 +22,7 @@ s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
 void switch_secondary_actor_motion_with_blend_policy_or_tick_existing_motion_candidate(DrawObjFull *o, s32 motion, f32 start);
 void save_actor_primary_state_replace_it_and_initialize_new_state_timer(DrawObjFull *t, s32 act, s32 step);
 void switch_actor_60bd20_motion_with_zero_offset_and_state_blend_candidate(DrawObjFull *o, s32 motion);
-void func_005AE7A0(DrawObjFull *o);
+void spawn_linked_effects_72_73_74(DrawObjFull *o);
 void save_actor_60bd20_previous_state_and_reset_seed_transition_candidate(DrawObjFull *t, s32 act, s32 step);
 void request_room_owner_by_session_mode_candidate(s32 id);
 s32 is_locally_controlled_actor_candidate(void *o);
@@ -335,7 +335,7 @@ void tick_actor_60bd20_primary_four_secondary_two_motion10_and_linked_effect_can
     case 0:
         o->act[2]++;
         switch_actor_60bd20_motion_with_zero_offset_and_state_blend_candidate(o, 0x10);
-        func_005AE7A0(o);
+        spawn_linked_effects_72_73_74(o);
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
@@ -352,7 +352,7 @@ void tick_actor_60bd20_primary_four_secondary_six_motion13_and_linked_effect_can
     case 0:
         o->act[2]++;
         switch_actor_60bd20_motion_with_zero_offset_and_state_blend_candidate(o, 0x13);
-        func_005AE7A0(o);
+        spawn_linked_effects_72_73_74(o);
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {

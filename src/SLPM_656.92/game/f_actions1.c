@@ -5,12 +5,6 @@
 #include "vu0.h"
 #include "object.h"
 
-/* A row of the animation speed table at D_006F4DC0, 12 bytes per entry. */
-typedef struct {
-    f32 speed; /* 0x00 */
-    u8 pad4[8];
-} SpeedRow;
-
 /* A row of the 0x60 byte player table at D_0071A04C. */
 typedef struct {
     s16 unk0; /* 0x00 */

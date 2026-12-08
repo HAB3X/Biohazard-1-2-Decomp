@@ -8,13 +8,13 @@ void register_unique_render_callback_up_to_eight(void (*fn)(void));
 void register_unique_render_callback_up_to_eight(void (*fn)(void));
 void clear_ui_render_state_and_register_callback_candidate(void);
 void clear_ui_render_state_and_register_callback_candidate(void);
-void func_00341AF0(void);
+void draw_message_screen(void);
 
 void func_00344C80(void);
 
 void func_00344C80(void) {
     clr_eft_work();
-    register_unique_render_callback_up_to_eight(func_00341AF0);
+    register_unique_render_callback_up_to_eight(draw_message_screen);
     clear_ui_render_state_and_register_callback_candidate();
 }
 

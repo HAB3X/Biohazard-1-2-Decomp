@@ -77,7 +77,7 @@ typedef struct {
     s16 count;      /* 0x24 */
 } SlotView;
 void release_and_destroy_resource_when_content3200_candidate(s32 slot);
-void integrate_clamped_x_velocity_and_update_sliding_bounds_candidate(DrawObjFull *o);
+void integrate_slider_velocity(DrawObjFull *o);
 void apply_x_displacement_to_bound_pose_and_linked_entity_candidate(DrawObjFull *o);
 s32 count_active_type3200_instances_with_active_resource_records_candidate(void);
 s16 *ItemSlot_TypeInfo(void *slot);
@@ -127,7 +127,7 @@ extern void (*D_006D6600[])(DrawObjFull *o);
 extern void (*D_006D65A0[])(DrawObjFull *o);
 void select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(DrawObjFull *o, s32 motion, f32 start);
 void func_006050D0(DrawObjFull *o);
-void func_005AE7A0(DrawObjFull *o);
+void spawn_linked_effects_72_73_74(DrawObjFull *o);
 void request_spatial_actor_sound_in_bank_twelve_candidate(DrawObjFull *o, s32 a, s32 b);
 
 void play_action2a_descriptor709268_then_restore_default_idle_on_exact_tick_one(DrawObjFull *o) {
@@ -531,7 +531,7 @@ void enable_sliding_contact_flag_after_motion_timer_candidate(DrawObjFull *o) {
         o->act[2] = 0;
         FIELD(o, u8, 0x115) |= 1;
     } else {
-        integrate_clamped_x_velocity_and_update_sliding_bounds_candidate(o);
+        integrate_slider_velocity(o);
         apply_x_displacement_to_bound_pose_and_linked_entity_candidate(o);
     }
 }
@@ -553,7 +553,7 @@ void begin_positive_x_return_after_pause_candidate(DrawObjFull *o) {
 }
 
 void advance_positive_x_return_and_snap_to_saved_origin_candidate(DrawObjFull *o) {
-    integrate_clamped_x_velocity_and_update_sliding_bounds_candidate(o);
+    integrate_slider_velocity(o);
     apply_x_displacement_to_bound_pose_and_linked_entity_candidate(o);
     if (!(o->unk38[0] < FIELD(o, f32, 0x508))) {
         o->act[0] = 3;
@@ -817,7 +817,7 @@ void variant_f_motion_a_terminal_effect_then_fade_candidate(DrawObjFull *o) {
         o->act[2]++;
         select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(o, 0xA, 0.0f);
         func_006050D0(o);
-        func_005AE7A0(o);
+        spawn_linked_effects_72_73_74(o);
         request_spatial_actor_sound_in_bank_twelve_candidate(o, 0xC, 0);
         o->unk544 = 0;
         break;
@@ -835,7 +835,7 @@ void variant_f_motion_b_terminal_effect_then_fade_candidate(DrawObjFull *o) {
         o->act[2]++;
         select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(o, 0xB, 0.0f);
         func_006050D0(o);
-        func_005AE7A0(o);
+        spawn_linked_effects_72_73_74(o);
         request_spatial_actor_sound_in_bank_twelve_candidate(o, 0xC, 0);
         o->unk544 = 0;
         break;

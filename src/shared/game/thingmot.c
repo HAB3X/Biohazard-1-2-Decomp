@@ -150,6 +150,9 @@ s32 select_interaction_response_code_from_actor_policy_and_contact_candidate(Thi
 s32 Thing_GetPlayerBackAngle(Thing *t, s8 p);
 s32 test_actor_and_related_flag176_bit_zero_candidate(Thing *t);
 s32 select_actor_surface_variant_transition_from_target_geometry_candidate(Thing *t);
+#ifdef VERSION_F2
+s32 func_00583150(Thing *t); /* File 2's own version of the surface variant selection */
+#endif
 s32 refresh_related_target_and_resource_choice_then_return_either_success_candidate(Thing *t);
 s32 test_related_actor_flag_admission_then_apply_request_8000_value_hundred(Thing *t);
 s32 decide_room_resource_action_from_owner_peer_presence_and_candidate_rooms(Thing *t);
@@ -227,7 +230,7 @@ void Player_CountHit(void *p);
 void accumulate_actor_contact_response_score_from_damage_word_and_difficulty_candidate(Thing *t);
 s32 test_current_session_mode_equals_one_candidate(Thing *t);
 void func_00604870(Thing *t, f32 c, s32 a, f32 d, s32 b);
-void initialize_actor_6d_action_wait_timers_and_random_phase_candidate(Thing *t);
+void init_action_wait_timers(Thing *t);
 s16 sample_difficulty_selector_timer_scale_by_actor_parameter_and_global_factor_candidate(Thing *t, u8 kind);
 void func_006BBF30(Thing *t, s32 motion);
 void func_006D3A80(Thing *t);
@@ -278,7 +281,7 @@ void func_005524F0(Thing *t, f32 *m, f32 *pos, s16 *rot, s32 a, s32 b);
 void attach_contact_descriptor_from_three_banks_to_owner_packet(Thing *t, u8 sound, s32 a);
 void select_actor_scene_matrix_program_argument_preserving_tail_adapter_candidate(Thing *t, u8 a);
 void request_actor_surface_sound_with_random_variant_and_optional_second_layer_candidate(Thing *t, s8 kind);
-void spawn_effect89_on_surface_type81_candidate(u8 *at);
+void spawn_surface_effect89(u8 *at);
 void spawn_surface81_effect_at_query_height_with_optional_scale_candidate(u8 *at, f32 *size, s32 a);
 void spawn_node_surface_effect(Thing *t, s32 part, s32 a, f32 *size, s32 b, s32 c);
 void func_00578FA0(s32 frame, Thing *t, s32 kind, s32 unused, s32 part, f32 speed);
@@ -580,18 +583,26 @@ void choose_actor_family_next_state_from_contact_policy_and_target_geometry_cand
         reset_actor_family_to_primary_one_with_random_idle_choice_candidate(t);
         return;
     }
+#ifdef VERSION_F2
+    if (func_00583150(t)) {
+        return;
+    }
+#else
     if (select_actor_surface_variant_transition_from_target_geometry_candidate(t)) {
         return;
     }
+#endif
     switch ((s8)select_interaction_response_code_from_actor_policy_and_contact_candidate(t, 0x3FFC, 0x11, 120.0f)) {
     case 1:
         t->act[0] = 1;
         t->act[1] = 4;
         break;
+#ifndef VERSION_F2
     case 2:
         t->act[0] = 1;
         t->act[1] = 3;
         break;
+#endif
     case 3:
         t->act[0] = 1;
         if (t->unkBD4 < 120.0f) {
@@ -602,7 +613,11 @@ void choose_actor_family_next_state_from_contact_policy_and_target_geometry_cand
         break;
     case 4:
         if (FIELD(t, u8, 0x188)) {
+#ifdef VERSION_F2
+            if (FIELD(t, s16, 0xC) <= 0 && (s8)test_actor_and_related_flag176_bit_zero_candidate(t) && p->unk188) {
+#else
             if (FIELD(t, s16, 0xC) <= 0 && !(p->unkBA0 & 0x800000) && p->unk188) {
+#endif
                 t->act[0] = 2;
                 t->act[1] = 5;
             } else {
@@ -611,8 +626,13 @@ void choose_actor_family_next_state_from_contact_policy_and_target_geometry_cand
             }
         } else {
             dy = p->unk38[1] - t->pos[1];
+#ifdef VERSION_F2
+            if (FIELD(t, s16, 0xC) <= 0 && (s8)test_actor_and_related_flag176_bit_zero_candidate(t) &&
+                p->unk544 <= p->unk546 / 4 && flAbs(dy) < 20.0f) {
+#else
             if (FIELD(t, s16, 0xC) <= 0 && p->unk544 <= p->unk546 / 4 && flAbs(dy) < 20.0f && !(p->unkBA0 & 0x800000) &&
                 (s8)test_actor_and_related_flag176_bit_zero_candidate(t)) {
+#endif
                 t->act[0] = 2;
                 t->act[1] = 3;
             } else if (t->unkBD4 < 120.0f && (p->unk54F == 0x31 || flAbs(dy) < 110.0f)) {
@@ -2107,7 +2127,7 @@ void set_variant_e_action_and_initialize_transition_candidate(Thing *t, s32 act,
     t->unkC36 = 1;
 }
 
-/* The same with initialize_actor_6d_action_wait_timers_and_random_phase_candidate and unkC36 7. */
+/* The same with init_action_wait_timers and unkC36 7. */
 void save_actor_6d_state_and_initialize_requested_action_candidate(Thing *t, s32 act, s32 step) {
     t->unkBE8[0] = t->act[0];
     t->unkBE8[1] = t->act[1];
@@ -2115,7 +2135,7 @@ void save_actor_6d_state_and_initialize_requested_action_candidate(Thing *t, s32
     t->act[1] = step;
     t->act[2] = 0;
     t->act[3] = 0;
-    initialize_actor_6d_action_wait_timers_and_random_phase_candidate(t);
+    init_action_wait_timers(t);
     t->unkC36 = 7;
 }
 
@@ -2786,7 +2806,7 @@ void func_00578FA0(s32 frame, Thing *t, s32 kind, s32 unused, s32 part, f32 spee
     if (animation_event_crosses_frame_candidate_00543460(t, 0, frame, speed)) {
         switch (kind) {
         case 0:
-            spawn_effect89_on_surface_type81_candidate(((u8 **)t->model->unk820)[part] + 0x30);
+            spawn_surface_effect89(((u8 **)t->model->unk820)[part] + 0x30);
             break;
         case 1:
             size[0] = 3.0f;

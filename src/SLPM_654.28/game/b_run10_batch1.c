@@ -66,7 +66,7 @@ typedef struct {
 } IdxView;
 extern PosPair D_007083E0;
 extern PosPair D_00708400;
-void construct_bank_two_pose_work_with_direct_preset_type_and_negative_lifetime(s32 a, f32 *m, Vec3 *pos, s32 b);
+void create_pose_shot(s32 a, f32 *m, Vec3 *pos, s32 b);
 void *create_child_render_work_with_default_callback_tail_adapter_candidate(void *m, Vec3 *ofs, s32 mask, s16 id, s32 variant, s32 flags);
 void request_scenario_remapped_bank_two_sound_with_optional_position_candidate(f32 *pos, s32 a);
 void construct_dual_pool_blue_tinted_transient_light_from_surface_query_candidate(Vec3 *pos);
@@ -291,7 +291,7 @@ void emit_actor_category_fourteen_two_position_actor_and_effect_bundle_candidate
     b = D_007083E0;
     a = D_00708400;
     flmatInit(m);
-    construct_bank_two_pose_work_with_direct_preset_type_and_negative_lifetime(0, m, &b.v[j->idx], 2);
+    create_pose_shot(0, m, &b.v[j->idx], 2);
     create_child_render_work_with_default_callback_tail_adapter_candidate(0, &a.v[j->idx], 0, 0x8E, -1, 0x1A193);
     request_scenario_remapped_bank_two_sound_with_optional_position_candidate(0, 0xC6);
     construct_dual_pool_blue_tinted_transient_light_from_surface_query_candidate(&a.v[j->idx]);

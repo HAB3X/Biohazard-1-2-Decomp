@@ -455,8 +455,8 @@ extern u8 D_825400[];
 void func_822300(void);
 s32 func_822330(void);
 u8 func_822940(void);
-s32 func_8219A0(void);
-void func_8219F0(s32 a);
+s32 count_nonempty_peer_roster_slots(void);
+void publish_peer_roster_prefix_and_count(s32 a);
 void func_1B9140(s32 a);
 void route_fixed_eight_byte_scenario_roster_state_message_candidate(void);
 void select_font_six_then_reset_text_render_workspace_and_register_draw_callback(void);
@@ -470,8 +470,8 @@ extern u8 D_825400[];
 void func_822300(void);
 s32 func_822330(void);
 u8 func_822940(void);
-s32 func_8219A0(void);
-void func_8219F0(s32 a);
+s32 count_nonempty_peer_roster_slots(void);
+void publish_peer_roster_prefix_and_count(s32 a);
 void func_1B9140(s32 a);
 void route_fixed_eight_byte_scenario_roster_state_message_candidate(void);
 void select_font_six_then_reset_text_render_workspace_and_register_draw_callback(void);
@@ -522,7 +522,7 @@ void func_005CE900(void) {
         select_font_six_then_reset_text_render_workspace_and_register_draw_callback();
         break;
     case 4:
-        r = func_8219A0();
+        r = count_nonempty_peer_roster_slots();
         q = *(u8 * volatile *)&D_0023BEA0;
         if (r == FIELD(q, u8, 0x62)) {
             FIELD(q, s8, 1)++;
@@ -543,7 +543,7 @@ void func_005CE900(void) {
         }
         break;
     case 7:
-        func_8219F0(FIELD(g, u8, 0x62));
+        publish_peer_roster_prefix_and_count(FIELD(g, u8, 0x62));
         func_1B9140(3);
         set_scenario_primary_and_clear_three_subphases_and_timer_candidate(0xE);
         break;

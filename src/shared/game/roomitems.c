@@ -92,6 +92,9 @@ extern ItemObj *D_0023BDB4;         /* the list's first */
 extern ItemObj *D_0023BDB8;         /* its last */
 extern RoomObjModel D_0039A3D0;
 extern void *D_006D5C30[];
+#ifdef VERSION_F2
+extern u8 D_0075D114[][0x18]; /* File 2 keeps the item kind of each type in this table (the first byte of an 0x18-byte row) */
+#endif
 extern Unk6EF3A0 D_006EF3A0[][7];
 extern ItemShape D_006EF080[];
 
@@ -560,7 +563,11 @@ ItemObj *ItemObj_New(s32 id, s32 a) {
     sid = id;
     type = Item_TypeOfId(sid);
     if (type != 0xFF) {
+#ifdef VERSION_F2
+        kind = D_0075D114[type][0];
+#else
         kind = D_00716980[type].unk14;
+#endif
     }
     o->active = 1;
     o->unk2 = 8;

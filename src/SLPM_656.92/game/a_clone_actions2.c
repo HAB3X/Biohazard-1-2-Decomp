@@ -22,7 +22,7 @@ void route_matching_actor_event_record_to_request_completion_candidate_00571C80(
 void func_00590380(DrawObjFull *o);
 s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
 void switch_actor_60bd20_motion_with_zero_offset_and_state_blend_candidate(DrawObjFull *o, s32 motion);
-void func_005AE7A0(DrawObjFull *o);
+void spawn_linked_effects_72_73_74(DrawObjFull *o);
 void save_actor_60bd20_previous_state_and_reset_seed_transition_candidate(DrawObjFull *t, s32 act, s32 step);
 s32 is_locally_controlled_actor_candidate(void *o);
 extern u8 D_00717390[];
@@ -376,7 +376,7 @@ void func_005E3240(DrawObjFull *o) {
     case 0:
         o->act[2]++;
         switch_actor_60bd20_motion_with_zero_offset_and_state_blend_candidate(o, 0x10);
-        func_005AE7A0(o);
+        spawn_linked_effects_72_73_74(o);
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
@@ -393,7 +393,7 @@ void func_005E34F0(DrawObjFull *o) {
     case 0:
         o->act[2]++;
         switch_actor_60bd20_motion_with_zero_offset_and_state_blend_candidate(o, 0x13);
-        func_005AE7A0(o);
+        spawn_linked_effects_72_73_74(o);
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {

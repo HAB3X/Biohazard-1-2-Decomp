@@ -1713,6 +1713,120 @@ void tick_FB7_fifteen_classify_command_yaw_then_point_steer_substate_six_candida
 s32 Char_PickAimTarget(DrawObjFull *o);
 s32 gate_control_request_consumption_by_local_input_candidate(DrawObjFull *o);
 
+#if defined(VERSION_F2) && defined(NON_MATCHING) /* draft: with Char_LeanToAim expanded inline at its three sites it is 8 words off (the original tests the NULL id twice and jumps straight to the end of the case) */
+DrawObjFull *func_0063E0D0(u8 id);
+void func_0034A0E0(DrawObjFull *o, u16 bone, DrawObjFull *p, u16 pbone, s16 *ang);
+s32 func_00346C50(const f32 *a, const f32 *b);
+
+/* Turns the character's gun elevation toward its aim target, within +-0x2000. */
+static void Char_LeanToAim(DrawObjFull *o) {
+    s16 ang[4];
+    DrawObjFull *target;
+
+    target = o->unkCDC == 0xFF ? NULL : func_0063E0D0(o->unkCDC);
+    if (target != NULL) {
+        func_0034A0E0(o, 0xB, target, target->unk550[1], ang);
+        o->unkBC8 = ang[0];
+        if (o->unkBC8 > 0x2000) {
+            o->unkBC8 = 0x2000;
+        }
+        if (o->unkBC8 < -0x2000) {
+            o->unkBC8 = -0x2000;
+        }
+    }
+}
+
+/* Repeats the aimed action on its target: File 2 also keeps the gun turned toward the target. */
+void tick_FB7_twelve_or_fourteen_repeated_target_action_two_sequence_candidate(DrawObjFull *o) {
+    DrawObjFull *target;
+
+    switch (o->wayStep) {
+    case 0:
+        o->wayStep++;
+    case 1:
+        o->wayStep++;
+        if (o->act[0] == 2) {
+            o->unk24 = Char_PickAimTarget(o);
+            if (o->act[1] == 1) {
+                select_resource_use_action_from_quantity_class_template_and_character_flags(o);
+                o->wayStep = 3;
+            } else {
+                o->act[0] = 2;
+                o->act[1] = 0;
+                o->act[2] = 0;
+                o->act[3] = 0;
+                Char_SaveStart(o);
+            }
+        } else if (o->act[0] == 1) {
+            o->act[0] = 2;
+            o->act[1] = 0;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+        } else {
+            o->wayStep = 7;
+        }
+        break;
+    case 2:
+        Char_LeanToAim(o);
+        target = func_0063E0D0(o->unkCDC);
+        if (target != NULL) {
+            o->unk92 = func_00346C50(o->unk38, target->unk38);
+        }
+        dispatch_actor_secondary_action_immediately_candidate(o);
+        if (o->act[1] == 1) {
+            select_resource_use_action_from_quantity_class_template_and_character_flags(o);
+            o->wayStep++;
+        }
+        break;
+    case 3:
+        Char_LeanToAim(o);
+        dispatch_actor_secondary_action_immediately_candidate(o);
+        if (o->act[1] == 1) {
+            o->wayStep++;
+        }
+        if (o->act[0] == 1) {
+            if (o->act[1] == 0x3F) {
+                o->wayStep = 8;
+            }
+        }
+        break;
+    case 4:
+        dispatch_actor_secondary_action_immediately_candidate(o);
+        if (--((Npc *)o)->unk113C != 0) {
+            select_resource_use_action_from_quantity_class_template_and_character_flags(o);
+            o->wayStep = 3;
+            o->unk24 = Char_PickAimTarget(o);
+            Char_LeanToAim(o);
+        } else {
+            o->wayStep++;
+            o->act[0] = 2;
+            o->act[1] = 7;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+        }
+        break;
+    case 5:
+        dispatch_actor_secondary_action_immediately_candidate(o);
+        if (o->act[0] == 1) {
+            o->wayStep++;
+        }
+        break;
+    case 6:
+        dispatch_actor_secondary_action_immediately_candidate(o);
+    case 7:
+        o->unkFCC = 0;
+        break;
+    case 8:
+        dispatch_actor_secondary_action_immediately_candidate(o);
+        if (o->act[1] != 0x3F) {
+            o->wayStep = 0;
+        }
+        break;
+    }
+}
+#else
 void tick_FB7_twelve_or_fourteen_repeated_target_action_two_sequence_candidate(DrawObjFull *o) {
     switch (o->wayStep) {
     case 0:
@@ -1793,3 +1907,5 @@ void tick_FB7_twelve_or_fourteen_repeated_target_action_two_sequence_candidate(D
         break;
     }
 }
+
+#endif

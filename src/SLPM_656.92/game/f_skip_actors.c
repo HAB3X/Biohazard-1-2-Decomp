@@ -61,7 +61,7 @@ extern u8 *D_24B22C;
 extern ActorFlagsF2 *D_24AFBC;
 
 u16 func_001ADEF0(s32 n);
-void initialize_actor_6d_action_wait_timers_and_random_phase_candidate(ActorF2 *a);
+void init_action_wait_timers(ActorF2 *a);
 RoomThingF2 *func_00688EF0(s32 a, u8 type, u8 index);
 s32 resolve_resource_byte_id_table32(u8 id);
 void bind_model_slot_to_external_pose_and_copy_current_pose(u8 k, void *m);
@@ -107,7 +107,7 @@ void choose_actor_6d_random_primary_one_substate_candidate(ActorF2 *a) {
     } else {
         a->act[1] = func_001ADEF0(1) % 3;
     }
-    initialize_actor_6d_action_wait_timers_and_random_phase_candidate(a);
+    init_action_wait_timers(a);
     a->unkC54 = 7;
 }
 

@@ -676,7 +676,7 @@ test_actor_current_player_target_score_against_class_threshold_candidate = 0x006
 // called here, defined in game
 gate_actor_health_adjustment_and_refresh_remote_class_candidate = 0x0062E5B0; // type:func
 // called here, defined in game
-test_actor_yaw_against_opposite_direction_vector_heading_with_threshold_zero_bypass = 0x00635450; // type:func
+check_yaw_opposite_heading = 0x00635450; // type:func guess
 // called here, defined in game
 route_actor_surface_or_requested_substate_to_numeric_action_one_family_candidate = 0x00637240; // type:func
 // called here, defined in game
@@ -715,3 +715,17 @@ clear_room_grid_object_secondary_direction_claim_candidate = 0x0067E290; // type
 draw_ui_background_then_fixed_border_candidate = 0x006B9420; // type:func
 // called here, defined in game
 initialize_actor_room_and_dispatch_matching_scene_placement_candidate = 0x006C6170; // type:func
+draw_single_stats_page = 0x008377A0; // type:func guess
+send_partner_near_enemy = 0x008327C0; // type:func guess
+take_item_into_slot = 0x00836C40; // type:func guess
+find_link_route_via_adjacency = 0x008277E0; // type:func guess
+init_single_text_screen = 0x00836F70; // type:func guess
+draw_single_results_screen = 0x00837D00; // type:func guess
+get_results_chapter_line = 0x00837FF0; // type:func guess
+draw_results_note = 0x00838070; // type:func guess
+get_results_note_text = 0x008381D0; // type:func guess
+draw_single_sprites = 0x00838260; // type:func guess
+draw_single_sprites_one_picture = 0x00838490; // type:func guess
+find_single_picture_index = 0x008386B0; // type:func guess
+get_single_cursor_frame = 0x00838710; // type:func guess
+run_results_screen = 0x00837040; // type:func guess

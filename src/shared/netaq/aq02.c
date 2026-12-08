@@ -163,6 +163,7 @@ typedef struct AQPKT {
 } AQPKT;
 
 
+/* Resets the session work of player n (1 and up): its two receive buffers and their limits. */
 // src: MH1 0x0022CD60
 void init_AQWork(int n) {
     AQU *p;

@@ -15,7 +15,7 @@ void ItemSlot_UseOne(DrawObjFull *o, s32 slot);
 s32 is_session_submode_1_or_2(void);
 s32 consume_or_transform_resource_by_template_flags_candidate(DrawObjFull *o, s32 slot);
 s32 remove_compact_and_destroy_actor_resource_candidate(DrawObjFull *o, s32 slot);
-void convert_type3201_to_unowned_type3200_at_position_candidate(DrawObjFull *o, s32 slot, f32 *pos);
+void convert_item_3201_to_3200(DrawObjFull *o, s32 slot, f32 *pos);
 void release_and_destroy_resource_when_content3200_candidate(s32 slot);
 s32 transform_resource_to_template_half_a_when_flag80000_candidate(DrawObjFull *o, s32 slot);
 extern u8 D_004747C0[][0x60];
@@ -193,7 +193,7 @@ void dispatch_routed_resource_operation_to_actor_candidate(s32 slot, u8 who, u8 
             remove_compact_and_destroy_actor_resource_candidate(o, slot);
             break;
         case 3:
-            convert_type3201_to_unowned_type3200_at_position_candidate(o, slot, pos);
+            convert_item_3201_to_3200(o, slot, pos);
             break;
         case 4:
             release_and_destroy_resource_when_content3200_candidate(slot);

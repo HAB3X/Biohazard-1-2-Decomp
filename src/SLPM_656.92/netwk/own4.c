@@ -1,5 +1,4 @@
-/* File 2's own functions (no File 1 twin), first drafted with m2c, matching. Names and types are placeholders until
-   someone works out what they do. */
+/* File 2's own functions in this overlay (no File 1 twin). A function whose role is unknown keeps its address name. */
 #include "common.h"
 
 s32 clear_task_busy_flag(u8 *);

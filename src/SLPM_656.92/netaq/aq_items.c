@@ -29,7 +29,7 @@ extern u8 D_00476FB2[][0x1100];
 extern s32 D_0024B528;
 
 void enqueue_outgoing_net_message(int chan, u8 *msg, int mode, u8 seq);
-s32 func_007D3510(void);
+s32 get_current_item_entry_byte(void);
 
 /* With on clear, sends message 4 (8 bytes) with player a's value D_00476FB2 when it is under 0x80 and a is this
    console. With on set (and D_00825CF5), puts player a in row's first free place of the table D_00825410 and takes
@@ -90,7 +90,7 @@ void func_007D3170(int a, int row, int on) {
 }
 
 /* The first byte of the current id's (D_003065AC) entry in D_00825810, or 0 when there is none. */
-s32 func_007D3510(void) {
+s32 get_current_item_entry_byte(void) {
     u16 id = D_003065AC[0];
     u8 r;
 
@@ -106,12 +106,12 @@ s32 func_007D3510(void) {
 
 /* While D_0048BF60 is 2, D_0048BF60+0x28 is clear and the current id has no entry, sends this console's value once
    every 0x3C calls. */
-void func_007D4440(void) {
+void send_console_value_tick(void) {
     if (D_00825CF5[0] != 0 && D_0048BF60[0x28] == 0) {
         if (D_0048BF60[0] != 2) {
             return;
         }
-        if (func_007D3510() == 0) {
+        if (get_current_item_entry_byte() == 0) {
             if (D_0024B528 == 0) {
                 func_007D3170(D_0048BF7D[0], D_003065AC[0], 0);
                 D_0024B528 = 0x3C;
@@ -128,7 +128,7 @@ void func_007D4440(void) {
 
 /* Whether the item code can be taken: an uncoded one unless a used slot holds it for the player in the top 4 bits,
    a coded one only when a used slot holds it. */
-s32 func_007D66F0(u16 code) {
+s32 can_take_item_code(u16 code) {
     s8 player = (code & 0xF000) >> 12;
     u16 item = code & 0xFFF;
     s32 i;
@@ -151,7 +151,7 @@ s32 func_007D66F0(u16 code) {
 
 /* Copies the name and the 0x10 bytes after it from the used slot for code (by player id when code is 0); 1 when
    found. */
-s32 func_007D6A40(s32 id, s32 code, void *name, void *second) {
+s32 copy_item_slot_name(s32 id, s32 code, void *name, void *second) {
     s32 i;
 
     if ((u16)code == 0) {
@@ -175,7 +175,7 @@ s32 func_007D6A40(s32 id, s32 code, void *name, void *second) {
 }
 
 /* Writes kind into byte 2 of every used slot for code (by player id when code is 0). */
-void func_007D6B80(s32 kind, s32 code, s32 id) {
+void set_item_slot_kind(s32 kind, s32 code, s32 id) {
     s32 i;
 
     if ((u16)code == 0) {
@@ -200,7 +200,7 @@ void func_007D6B80(s32 kind, s32 code, s32 id) {
 }
 
 /* Byte 2 of the used slot for code (by player id when code is 0), or 0. */
-s32 func_007D6C60(s32 id, s32 code) {
+s32 get_item_slot_kind(s32 id, s32 code) {
     s32 i;
 
     if ((u16)code == 0) {

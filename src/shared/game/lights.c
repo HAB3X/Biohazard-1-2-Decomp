@@ -19,7 +19,7 @@ typedef struct {
     u8 unkC[0x1C - 0xC];
     s32 unk1C;          /* 0x1C */
     f32 unk20[2];       /* 0x20 */
-    f32 range[2];       /* 0x28: (flag 0x20) its fade by distance (camera_forward_halfspace_distance_ramp_factor_candidate) */
+    f32 range[2];       /* 0x28: (flag 0x20) its fade by distance (camera_halfspace_ramp) */
 } RoomLight;            /* 0x30 */
 
 typedef struct {
@@ -150,7 +150,7 @@ void func_00547680(Obj250L *p);
 void set_work_visibility_from_selected_bit_of_global_effect_mask_candidate(Obj250L *p);
 void interpolate_one_of_eighteen_work_parameters_and_wrap_its_independent_key_clock_candidate(LightFx *p, LightDef *d, s32 ch, s32 n, s32 k);
 void func_00347040(f32 x, f32 y, f32 *v, f32 *a, f32 *b);
-f32 camera_forward_halfspace_distance_ramp_factor_candidate(f32 near, f32 far, f32 *pos);
+f32 camera_halfspace_ramp(f32 near, f32 far, f32 *pos);
 void add_matrix_translation_xyz_from_float_arguments(f32 x, f32 y, f32 z, f32 *m);
 void flmatGetTrans(f32 *out, const f32 *m);
 f32 Key_Interpolate(LightKey *keys, s32 frame, s32 n);
@@ -446,7 +446,7 @@ void tick_scene_render_program_channels_atlas_offsets_attenuation_and_render_sta
             w[1] = p->pos[1];
             w[2] = p->pos[2];
         }
-        f = camera_forward_halfspace_distance_ramp_factor_candidate(l->range[0], l->range[1], w);
+        f = camera_halfspace_ramp(l->range[0], l->range[1], w);
         if (!f) {
             p->visible = 0;
             return;

@@ -58,7 +58,7 @@ void rotate_variant_e_followup_state_using_category_cycle_candidate(Thing *t);
 void initialize_variant_e_transition_counters_candidate(Thing *t);
 void accumulate_actor_contact_response_score_from_damage_word_and_difficulty_candidate(Thing *t);
 s32 test_current_session_mode_equals_one_candidate(Thing *t);
-void initialize_actor_6d_action_wait_timers_and_random_phase_candidate(Thing *t);
+void init_action_wait_timers(Thing *t);
 void func_006D3A80(Thing *t);
 void func_006050D0(Thing *t);
 void select_actor_state_five_pattern_and_random_route_hold(Thing *t);

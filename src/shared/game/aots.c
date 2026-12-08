@@ -194,7 +194,7 @@ void collision_proxy_request_conditional_counter_indexed_event_and_optional_task
 void set_room_flag_channel_two_then_publish_type2_object_flag_event(u8 room, u8 id, s32 v);
 void route_eight_byte_type_seven_three_argument_message(u8 room, u8 id, s32 v);
 s32 select_object_scene_program_code_from_selector_and_slot_style_byte(u8 model, s32 a);
-s16 draw_resource_content_19e_to_1a1_value_from_difficulty_table_inclusive_bound(s16 a, u8 item);
+s16 random_content_value_by_difficulty(s16 a, u8 item);
 void request_mode2_spk_text_with_explicit_delay_lifetime_priority_one(s32 a, s32 b, s32 c);
 void request_mode0_spk_text_with_explicit_delay_lifetime_and_priority(s32 id, s32 a, s32 b, s32 c);
 void func_00590B40(s32 a);
@@ -903,7 +903,7 @@ void collision_proxy_classify_kind_zero_room_mask_contact_and_publish_target_can
                         break;
                     }
                     if (!(D_0048AFB0[room][5] & bit)) {
-                        z->lock -= draw_resource_content_19e_to_1a1_value_from_difficulty_table_inclusive_bound(z->unk66, o->unkC82);
+                        z->lock -= random_content_value_by_difficulty(z->unk66, o->unkC82);
                     }
                     if (z->lock <= 0) {
                         o->unkAB9 = D_0023A8F0[z->type] + 0x25;

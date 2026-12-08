@@ -18,7 +18,7 @@ extern B60 D_0071A054[];
 extern S60 D_0071A06E[];
 extern s16 D_006E56E0[];
 
-void func_00554600(Thing *t, s32 n);
+void create_three_model_works(Thing *t, s32 n);
 void func_00678E60(Thing *t, s32 motion, s8 mode);
 void activate_actor_animation_track_banks(Thing *t);
 s32 dispatch_interaction_update_mode_zero_through_five_adapter_candidate(s32 mode, s32 a, Thing *t);
@@ -72,7 +72,7 @@ void func_006759F0(Thing *t) {
     t->act[2]++;
     t->visible = 1;
     if (D_0071A075[v->idx].v & 8) {
-        func_00554600(t, 3);
+        create_three_model_works(t, 3);
     }
     dispatch_interaction_update_mode_zero_through_five_adapter_candidate(2, (D_0071A054[v->idx].v - 0x10) & 0xFF, t);
     FIELD(t, s16, 0x92) = FIELD(t, s32, 0xAC8);

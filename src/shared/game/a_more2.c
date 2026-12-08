@@ -31,7 +31,7 @@ void *create_callback_task(void *owner, void *fn);
 void bind_model_slot_to_external_pose_and_copy_current_pose(s32 slot, void *pose);
 void tick_actor_variant_local_z_curve_matrix_task_and_cleanup_candidate_006841A0(void *t);
 void flmatInit(f32 *m);
-void construct_bank_two_pose_work_with_direct_preset_type_and_negative_lifetime(s32 a, f32 *m, Vec3 *pos, s32 b);
+void create_pose_shot(s32 a, f32 *m, Vec3 *pos, s32 b);
 void Job_Clear(void *j);
 void PlayerFlag_Put(s32 id, s32 on, u8 player);
 void publish_actor_pending_interaction_code_candidate(void *o, u8 code);
@@ -58,7 +58,7 @@ void set_related_actor_action_and_initialize_transition_candidate(DrawObjFull *o
 extern u8 D_003614F0[];
 extern u8 D_0071A030[];
 void dispatch_scene_record_operation_by_seven_numeric_scenarios(u8 *rec, u8 *req, u8 op, s32 a);
-void tick_linked_sequence_animation_and_fade_rgba_after_frame_threshold(u8 *o);
+void tick_fade_linked_sequence(u8 *o);
 void set_seven_sequence_part_visibility_bytes_from_mask_38(u8 *o);
 
 s32 func_00551F20(PoolRecA *n) {
@@ -181,7 +181,7 @@ void create_transform_at_fixed_position_then_recycle_task_candidate(u8 *j) {
     switch ((s8)j[4]) {    /* match: a one-case switch gives the original's branch over the return */
     case 0:
         flmatInit(m);
-        construct_bank_two_pose_work_with_direct_preset_type_and_negative_lifetime(0, m, &pos, 0);
+        create_pose_shot(0, m, &pos, 0);
         Job_Clear(j);
         break;
     }
@@ -357,7 +357,7 @@ void primary_four_state8_zero_health_and_descriptor33_candidate(DrawObjFull *o) 
 void advance_fallback_sequence_and_enable_selected_parts_after_signed_timer(u8 *o) {
     s16 t;
 
-    tick_linked_sequence_animation_and_fade_rgba_after_frame_threshold(o);
+    tick_fade_linked_sequence(o);
     if (o[0xA] == 0) {
         t = *(s16 *)(o + 0x10) - 1;
         *(s16 *)(o + 0x10) = t;

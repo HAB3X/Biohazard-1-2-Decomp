@@ -7,16 +7,8 @@
 /* The scenario's record points (the "events" a room's table lists: conditions met once give
    points and a log entry with the time). */
 
-typedef struct {
-    u8 cond[2];         /* 0x0: both must hold */
-    u16 arg[2];         /* 0x2 */
-    u16 id;             /* 0x6 */
-    u16 points;         /* 0x8 */
-} RoomEvent;            /* 0xA */
-
-typedef struct {
-    u8 unk0[0x30];
-} RoomEventSet;
+/* The log keeps times up to this many frames (just under 50 hours at 60 a second). */
+#define MAX_RECORD_FRAMES 0xA4C478
 
 extern s8 D_00359AC0[];         /* per room: its event table */
 extern RoomEvent *D_00359AF0[][2];
@@ -31,9 +23,12 @@ u8 Char_IsOutOfGame(DrawObjFull *p, s32 a);
 
 #define BIT(a, n) ((a)[(n) >> 5] & (1 << ((n) & 0x1F)))
 
-s32 func_0034B410(RoomEvent *e, u8 cond);
-#ifdef NON_MATCHING   /* first draft */
-s32 func_0034B410(RoomEvent *e, u8 cond) {
+/* Whether one of event e's two conditions holds now: always (0), an item held by this player (2, 7, 12), a
+   scene flag (3, 4, 13, 14), a flag bank bit (5), the current room (6), the game's mode (11) or this
+   character being in play (15). */
+s32 test_event_condition(RoomEvent *e, u8 cond);
+#ifdef NON_MATCHING   /* not matching yet */
+s32 test_event_condition(RoomEvent *e, u8 cond) {
     u8 me;
 
     switch (cond) {
@@ -105,9 +100,10 @@ s32 func_0034B410(RoomEvent *e, u8 cond) {
 
 extern s8 D_0023BD2C;
 void *memset(void *p, s32 c, u32 n);
-s32 func_0034B9F0(RecordNode *n);
+s32 release_record_node(RecordNode *n);
 
-RecordNode *func_0034B950(void) {
+/* Takes a free node, clears it and adds it to the end of the log; NULL when none is free. */
+RecordNode *alloc_record_node(void) {
     RecordNode *n;
 
     if (D_0023BD30 == 0) {
@@ -131,22 +127,22 @@ RecordNode *func_0034B950(void) {
 }
 
 /* Makes room in the log by dropping the oldest entries of the lowest levels (up to 9). */
-s32 func_0034BAC0(void);
-s32 func_0034BAC0(void) {
+s32 drop_old_records(void);
+s32 drop_old_records(void) {
     RecordNode *n;
     RecordNode *next;
 
     if (D_0023BD2C >= 9) {
         return 0;
     }
-    if (D_0023BD30 == 0x80) {
+    if (D_0023BD30 == RECORD_POOL_SIZE) {
         return 0;
     }
     n = D_0023BD38;
     while (n != NULL) {
         if ((u8)n->level <= D_0023BD2C) {
             next = n->next;
-            if (func_0034B9F0(n) == 0) {
+            if (release_record_node(n) == 0) {
                 return 0;
             }
             n = next;
@@ -158,30 +154,30 @@ s32 func_0034BAC0(void) {
     return 1;
 }
 
-/* Logs event id now. */
-void func_0034B720(u16 id);
-void func_0034B720(u16 id) {
+/* Logs event id at the time played so far. */
+void log_record_event(u16 id);
+void log_record_event(u16 id) {
     RecordNode *n;
-    u32 t;
+    u32 frames;
 
     for (;;) {
         if (D_0023BD30) {
-            n = func_0034B950();
+            n = alloc_record_node();
             if (n == NULL) {
                 return;
             }
             n->used = 1;
             n->time = D_0048BF60.unk18;
-            t = n->time;
-            if (t > 0xA4C478) {
-                t = 0xA4C478;
+            frames = n->time;
+            if (frames > MAX_RECORD_FRAMES) {
+                frames = MAX_RECORD_FRAMES;
             }
-            n->time = t;
+            n->time = frames;
             n->id = id;
             n->level = 9;
             return;
         }
-        if (D_0023BD2C >= 9 || func_0034BAC0() == 0) {
+        if (D_0023BD2C >= 9 || drop_old_records() == 0) {
             return;
         }
     }
@@ -194,7 +190,7 @@ extern u16 D_003065AC[];
    first 0x28 events this way. */
 void func_0034B7D0(u16 id, u16 a, u16 b) {
     RecordNode *n;
-    u32 t;
+    u32 frames;
 
 #ifdef VERSION_F2
     if (id >= 0x28) {
@@ -206,17 +202,17 @@ void func_0034B7D0(u16 id, u16 a, u16 b) {
             if (D_0023BD2C > D_00359350[id]) {
                 return;
             }
-            n = func_0034B950();
+            n = alloc_record_node();
             if (n == NULL) {
                 return;
             }
             n->used = 2;
             n->time = D_0048BF60.unk18;
-            t = n->time;
-            if (t > 0xA4C478) {
-                t = 0xA4C478;
+            frames = n->time;
+            if (frames > MAX_RECORD_FRAMES) {
+                frames = MAX_RECORD_FRAMES;
             }
-            n->time = t;
+            n->time = frames;
             n->id = id;
             n->level = D_00359350[id];
             n->unk12 = a;
@@ -224,7 +220,7 @@ void func_0034B7D0(u16 id, u16 a, u16 b) {
             n->unk10 = D_003065AC[0];
             return;
         }
-        if (D_0023BD2C >= 9 || func_0034BAC0() == 0) {
+        if (D_0023BD2C >= 9 || drop_old_records() == 0) {
             return;
         }
     }
@@ -233,7 +229,8 @@ void func_0034B7D0(u16 id, u16 a, u16 b) {
 extern u32 D_00389698[];        /* events done */
 extern s32 D_003896A0[];        /* [0]: points */
 
-void func_0034BB70(RoomEvent *e) {
+/* Marks event e done and adds its points to the score. */
+void award_room_event(RoomEvent *e) {
     D_00389698[e->id >> 5] |= 1 << (e->id & 0x1F);
     D_003896A0[0] += e->points;
 }
@@ -244,12 +241,12 @@ void func_0034B260(void) {
     u8 *done;
     s32 i;
 
-    for (i = 0; e->cond[0] != 0xFF; e++, i++) {
+    for (i = 0; e->cond[0] != EVENT_LIST_END; e++, i++) {
         done = &D_0035D430[i];
-        if (*done == 0 && func_0034B410(e, e->cond[0]) == 1 && func_0034B410(e, e->cond[1]) == 1) {
-            func_0034BB70(e);
+        if (*done == 0 && test_event_condition(e, e->cond[0]) == 1 && test_event_condition(e, e->cond[1]) == 1) {
+            award_room_event(e);
             *done = 1;
-            func_0034B720(e->id);
+            log_record_event(e->id);
         }
     }
 }
@@ -266,14 +263,14 @@ void func_0034B330(s32 op) {
     is_idle();
     id = op;
     e = D_00359AF0[D_00359AC0[D_00306590.unk1A]][1];
-    for (i = 0; e->cond[0] != 0xFF; e++, i++) {
+    for (i = 0; e->cond[0] != EVENT_LIST_END; e++, i++) {
         if (D_0035D3F0[i] == 0) {
             switch (e->cond[0]) {
             case 1:
                 if (e->arg[0] == id) {
-                    func_0034BB70(e);
+                    award_room_event(e);
                     D_0035D3F0[i] = 1;
-                    func_0034B720(e->id);
+                    log_record_event(e->id);
                 }
                 break;
             }
@@ -281,9 +278,9 @@ void func_0034B330(s32 op) {
     }
 }
 
-/* Takes n out of the log's list and back among the free nodes; 0 when all 0x80 are free already. */
-s32 func_0034B9F0(RecordNode *n) {
-    if (D_0023BD30 == 0x80) {
+/* Takes n out of the log's list and back among the free nodes; 0 when all of them are free already. */
+s32 release_record_node(RecordNode *n) {
+    if (D_0023BD30 == RECORD_POOL_SIZE) {
         return 0;
     }
     D_0035E070[D_0023BD30] = n;

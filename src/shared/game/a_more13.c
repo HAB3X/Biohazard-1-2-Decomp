@@ -152,7 +152,7 @@ void restore_sparse_target_score_rows_from_four_compact_rank_words_candidate(Dra
 extern u8 D_00341EB0[];
 extern u8 D_00363950[];
 Obj250L *create_render_work_for_resolved_resource_candidate(s16 id);
-void follow_active_type_f_parent_matrix_and_emit_effect10_each_update(Obj250L *e);
+void follow_parent_and_emit_effect10(Obj250L *e);
 
 #ifdef VERSION_F2
 extern u8 func_00341EB0[];
@@ -168,7 +168,7 @@ void construct_type1a_effect_copying_parent_matrix_candidate(DrawObjFull *o) {
         p->id = 0x12;
         p->unk1F4 = D_00363950;
         p->kind = 0x1A;
-        p->update = follow_active_type_f_parent_matrix_and_emit_effect10_each_update;
+        p->update = follow_parent_and_emit_effect10;
         p->unk4 = 0;
 #ifdef VERSION_F2
         p->draw = func_00341EB0;
@@ -415,7 +415,7 @@ typedef struct {
 
 extern Tbl8 D_006D79D0;
 extern u8 D_0048BF7D[];
-void start_owned_resource_action_nine_at_owner_location_candidate(s32 slot);
+void start_item_action_nine(s32 slot);
 s32 is_idle(void);
 void request_mode2_spk_text_with_sixty_lifetime_and_priority_one(s32 text);
 s32 request_actor_voice_stream_when_loaded_and_channel_two_admits_candidate(DrawObjFull *who, s32 a, s32 b);
@@ -433,7 +433,7 @@ void start_owned_resource_action_nine_and_request_remote_actor_voice_then_cleanu
     case 0:
         o->act[0]++;
         FIELD(o, u8, 0x80) = FIELD(p, u8, 0xC7F);
-        start_owned_resource_action_nine_at_owner_location_candidate(FIELD(o, u8, 0x80));
+        start_item_action_nine(FIELD(o, u8, 0x80));
         if (is_idle() == 1) {
             if (p->kind != 0) {
                 request_mode2_spk_text_with_sixty_lifetime_and_priority_one(0);

@@ -1,1 +1,16 @@
 // symbols that live in the submain overlay
+get_stage_list_value = 0x00344A20; // type:func guess
+get_angles_between_actors = 0x0034A060; // type:func guess
+queue_drop_shadow = 0x0034AB30; // type:func guess
+play_movie_sound = 0x0034DBC0; // type:func guess
+does_object_match_char_id = 0x00351260; // type:func guess
+get_hits_per_100_shots = 0x00350660; // type:func guess
+get_shot_tally_percents = 0x00350770; // type:func guess
+get_count_percents = 0x00350920; // type:func guess
+get_count_per_shot = 0x00350B80; // type:func guess
+play_game_over_movie = 0x0034DDF0; // type:func guess
+play_continue_movie = 0x0034DEE0; // type:func guess
+play_survivor_movie = 0x0034DFD0; // type:func guess
+play_title_movie = 0x0034E0C0; // type:func guess
+play_ending_movie = 0x0034DCB0; // type:func guess
+Char_GetHeldWeaponKind = 0x005C5B30; // type:func

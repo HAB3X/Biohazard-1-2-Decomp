@@ -52,7 +52,7 @@ f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 f32 func_003400C0(s16 a);
 f32 func_00340100(s16 a);
 void func_005AE270(f32 radius, f32 *pos, DrawObjFull *o, s32 kind);
-void dispatch_first_active_kind83_proxy_when_point_is_outside_polygon_candidate(f32 *p, DrawObjFull *o, u8 area);
+void dispatch_first_proxy_outside_polygon(f32 *p, DrawObjFull *o, u8 area);
 void read_shared_vblank_counter_without_advancing_game_state(void);
 
 void func_006BA8C0(void);
@@ -113,7 +113,7 @@ void Char_TouchZones(DrawObjFull *o, u8 what, s32 kind) {
         pos[0] = o->unk38[0] + 46.0f * func_003400C0(o->unk92);
         pos[2] = o->unk38[2] + 46.0f * func_00340100(o->unk92);
         pos[1] = o->unk38[1];
-        dispatch_first_active_kind83_proxy_when_point_is_outside_polygon_candidate(pos, o, o->unkCB0);
+        dispatch_first_proxy_outside_polygon(pos, o, o->unkCB0);
         break;
     case 3:
         pos[0] = o->unk38[0] + o->unk1B4[0] * func_003400C0(o->unk92);

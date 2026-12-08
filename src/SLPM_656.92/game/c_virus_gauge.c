@@ -14,7 +14,7 @@ static inline u32 U16Val(s32 v) {
 extern f32 D_00239DC8;
 extern u32 D_006E6C70[];
 void notify_progression_gauge_threshold_crossings_candidate(DrawObjFull *o, u32 from, u32 to);
-u32 convert_actor_gauge_cap_percentage_to_integer_threshold_plus_five_candidate(DrawObjFull *o, f32 pct);
+u32 actor_gauge_threshold(DrawObjFull *o, f32 pct);
 f32 Player_GetVirusPercent(void);
 s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
 void func_0034B7D0(s32 a, s32 b, s32 c);
@@ -47,7 +47,7 @@ s32 Char_ChangeVirusGauge(DrawObjFull *o, s32 amount, s8 mode) {
         notify_progression_gauge_threshold_crossings_candidate(o, o->unkBAC, o->unkBAC + U16Val(amount));
         o->unkBAC = o->unkBAC + (amount & 0xFFFF);
         if (!(Player_GetVirusPercent() < D_00239DC8)) {
-            o->unkBAC = convert_actor_gauge_cap_percentage_to_integer_threshold_plus_five_candidate(o, 100.0f);
+            o->unkBAC = actor_gauge_threshold(o, 100.0f);
         }
         cap = D_006E6C70[o->unkB98];
         if (o->unkBAC >= cap) {

@@ -99,31 +99,3 @@ void write_record_position_flags(EventRec *rec, f32 *pos, u8 a, u8 b) {
     rec->unk40 = b;
 }
 
-/* Does what the type 0x4E writer does, then clears the record's 0x39 flag when its bytes 2 and 0x46 are both 1. */
-void write_record_pose_fields_and_conditionally_dirty_type4d_event_candidate(EventRec *rec, f32 *pos, s16 yaw, u8 flags, u8 state) {
-    s8 bit;
-
-    if (is_session_submode_1_or_2() == 1) {
-        if (rec->unk2B == 1) {
-            return;
-        }
-        D_0071A000[0] = 0x4D;
-        D_0071A000[1] = 0x10;
-        D_0071A000[3] = rec->kind;
-        bit = 0;
-        encode_float_xyz_as_three18bit_integer_fields_candidate(pos, &D_0071A000[4], 0, &bit);
-        *(s16 *)&D_0071A000[0xC] = yaw;
-        D_0071A000[0xE] = flags;
-        D_0071A000[0xB] = state;
-        func_001AF000(8, D_0071A000, 0, 4);
-    }
-    rec->pos[0] = (s32)pos[0];
-    rec->pos[1] = (s32)pos[1];
-    rec->pos[2] = (s32)pos[2];
-    rec->yaw = yaw;
-    rec->unk45 = flags;
-    rec->unk40 = state;
-    if (rec->unk2 == 1 && rec->unk46 == 1) {
-        rec->unk39 = 0;
-    }
-}

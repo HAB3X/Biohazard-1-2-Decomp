@@ -6,7 +6,7 @@
 s32 count_active_type3200_instances_with_active_resource_records_candidate(void);
 void ItemSlot_SetItem(void *slot, s32 id);
 void route_resource_operation_message_with_xyz_candidate(u16 a, u8 b, s32 c, f32 *pos);
-void convert_type3201_to_unowned_type3200_at_position_candidate(DrawObjFull *o, u8 slot, f32 *pos);
+void convert_item_3201_to_3200(DrawObjFull *o, u8 slot, f32 *pos);
 
 /* match: `> 0xA` instead of `>= 0xB` puts the compare in $at, as the original does */
 s32 test_type3201_deployment_count_admission_candidate(u8 *rec) {
@@ -44,7 +44,7 @@ s32 deploy_owned_type3201_when_live_type3200_count_below_eleven_candidate(u8 *re
             return 0;
         }
         route_resource_operation_message_with_xyz_candidate(rec[2], FIELD(o, u8, 3), 3, o->unk38);
-        convert_type3201_to_unowned_type3200_at_position_candidate(o, rec[2], o->unk38);
+        convert_item_3201_to_3200(o, rec[2], o->unk38);
         return 4;
     }
     return 0;

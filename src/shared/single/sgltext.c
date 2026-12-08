@@ -36,8 +36,8 @@ void flSetRenderState(s32 state, u32 value);
 void tail_alias_texture_palette_residency_list_admission_candidate(s32 n, u32 *tex);
 void emit_textured_sprite_from_signed_halfword_descriptor_candidate(SpriteQuad *q);
 void net_flps0004(SglBox *b);
-void func_00838260(SglSprite *s, s32 n, u32 color, s32 opaque);
-void func_00838490(SglSprite *s, SglPicture *pic, s32 n, u32 color, s32 opaque);
+void draw_single_sprites(SglSprite *s, s32 n, u32 color, s32 opaque);
+void draw_single_sprites_one_picture(SglSprite *s, SglPicture *pic, s32 n, u32 color, s32 opaque);
 extern u8 *D_003065DC[];            /* (Options) work buffer */
 extern SglText *D_003065F4[];       /* (Options) work memory */
 extern u8 *D_003065FC[];            /* (Options) work memory */
@@ -71,7 +71,7 @@ void set_active_font_draw_order_word78_candidate(s32 z);
 void set_active_font_palette_index_word_candidate(s32 clut);
 void set_active_font_packed_rgba_candidate(u32 color);
 void func_001B43C0(char *s);
-char *func_008381D0(s32 k);
+char *get_results_note_text(s32 k);
 
 /* Loads the screen's six pictures (result.tex). */
 /* match: the unpack buffer's address as integer arithmetic. */
@@ -100,7 +100,7 @@ void load_result_texture_six_views(void) {
 }
 
 /* Sets the screen up: its work, pictures and the three message files. */
-void func_00836F70(void) {
+void init_single_text_screen(void) {
     s32 n;
 
     D_0023C268 = D_003065F4[0];
@@ -129,15 +129,15 @@ extern u32 D_0023B9A4;
 extern u8 D_0048AEA9[];                 /* facts collected */
 extern u16 D_0048AC10[];
 extern char D_0083B760[];               /* the item share's format */
-void func_00838710(void);
+void get_single_cursor_frame(void);
 u8 func_0034D570(void);
 char *func_006AB9D0(u16 id);
-char *func_00837FF0(s32 chapter, s32 line);
+char *get_results_chapter_line(s32 chapter, s32 line);
 s32 sprintf(char *s, const char *fmt, ...);
 
 /* Draws the results screen: its pictures, the share of items found, the five items from the top one
    with the arrows, and the new facts. */
-void func_00837D00(void) {
+void draw_single_results_screen(void) {
     s32 i;
     s32 place;           /* in D_0083AEC0 */
     s32 x;
@@ -151,16 +151,16 @@ void func_00837D00(void) {
 
     /* match: this declaration order. */
     flSetRenderState(0x6C, 0);
-    func_00838260(D_0083ABB8, 1, 0x30000060, 0);
+    draw_single_sprites(D_0083ABB8, 1, 0x30000060, 0);
     draw_ui_background_then_fixed_border_candidate();
     flSetRenderState(0x6C, 0);
-    func_00838260(D_0083ABB8, 1, 0, 0);
-    func_00838260(D_0083A8B0, 0x16, 0xFFFFFFFF, 0);
-    func_00838260(&D_0083A840[D_0023C268->chapter], 1, 0xFFFFFFFF, 1);
-    func_00838260(D_0083AC30, 2, D_0023B9A0, 0);
-    func_00838260(D_0083AC48, 6, D_0023B9A4, 0);
-    func_00838260(D_0083AC90, 0x2C, 0xFFFFFFFF, 0);
-    func_00838710();
+    draw_single_sprites(D_0083ABB8, 1, 0, 0);
+    draw_single_sprites(D_0083A8B0, 0x16, 0xFFFFFFFF, 0);
+    draw_single_sprites(&D_0083A840[D_0023C268->chapter], 1, 0xFFFFFFFF, 1);
+    draw_single_sprites(D_0083AC30, 2, D_0023B9A0, 0);
+    draw_single_sprites(D_0083AC48, 6, D_0023B9A4, 0);
+    draw_single_sprites(D_0083AC90, 0x2C, 0xFFFFFFFF, 0);
+    get_single_cursor_frame();
     set_active_font_draw_order_word78_candidate(-2);
     set_active_font_packed_rgba_candidate(0x80808080);
     set_active_font_line_and_glyph_advance_size_candidate(0x14);
@@ -178,15 +178,15 @@ void func_00837D00(void) {
         }
         x = D_0083AEC0[place].x;
         y = D_0083AEC0[place].y;
-        line = func_00837FF0(chapter, k);
+        line = get_results_chapter_line(chapter, k);
         set_active_font_cursor_xy_candidate(x, y);
         func_001B43C0(line);
     }
     if (D_0023C268->top != 0) {
-        func_00838260(D_0083AEA0, 1, 0xFFFFFFFF, 0);
+        draw_single_sprites(D_0083AEA0, 1, 0xFFFFFFFF, 0);
     }
     if (D_0023C268->top + 5 < D_0023C268->nitems) {
-        func_00838260(D_0083AEAC, 1, 0xFFFFFFFF, 0);
+        draw_single_sprites(D_0083AEAC, 1, 0xFFFFFFFF, 0);
     }
     set_active_font_line_and_glyph_advance_size_candidate(0x10);
     for (factPlace = 6, k = 0; k < D_0048AEA9[0]; factPlace++, k++) {
@@ -197,7 +197,7 @@ void func_00837D00(void) {
 }
 
 /* Line of chapter, decoded into the work's line buffer. */
-char *func_00837FF0(s32 chapter, s32 line) {
+char *get_results_chapter_line(s32 chapter, s32 line) {
     /* match: the offsets taken first and added to the pointer in turn give the original's registers. */
     s32 off = line * 0x40;
     s32 base = chapter * 0x1000;
@@ -222,25 +222,25 @@ static inline s32 Centred(s32 n) {
 }
 
 /* Draws the note shown, centred line by line. */
-void func_00838070(void) {
+void draw_results_note(void) {
     char line[0x100];
     s32 y;
     char *s;
     s32 n;
 
     flSetRenderState(0x6C, 0);
-    func_00838260(D_0083ABB8, 1, 0x30000060, 0);
-    func_00838260(D_0083AF00, 1, 0xFFFFFFFF, 0);
+    draw_single_sprites(D_0083ABB8, 1, 0x30000060, 0);
+    draw_single_sprites(D_0083AF00, 1, 0xFFFFFFFF, 0);
     draw_ui_background_then_fixed_border_candidate();
     flSetRenderState(0x6C, 0);
-    func_00838260(D_0083ABB8, 1, 0, 0);
-    func_00838260(D_0083AF0C, 0x15, 0xFFFFFFFF, 0);
+    draw_single_sprites(D_0083ABB8, 1, 0, 0);
+    draw_single_sprites(D_0083AF0C, 0x15, 0xFFFFFFFF, 0);
     set_active_font_draw_order_word78_candidate(-2);
     set_active_font_packed_rgba_candidate(0x80808080);
     set_active_font_line_and_glyph_advance_size_candidate(0x14);
     set_active_font_palette_index_word_candidate(0);
     y = 0x90;
-    for (s = func_008381D0(D_0023C268->note), n = 0; *s != 0; s++) {
+    for (s = get_results_note_text(D_0023C268->note), n = 0; *s != 0; s++) {
         if (*s == '\n') {
             line[n] = 0;
             set_active_font_cursor_xy_candidate(Centred(strlen(line)), y);
@@ -255,8 +255,8 @@ void func_00838070(void) {
 }
 
 /* Note k (below NOTES), decoded into the work's buffer. */
-char *func_008381D0(s32 k) {
-    /* match: as in func_00837FF0. */
+char *get_results_note_text(s32 k) {
+    /* match: as in get_results_chapter_line. */
     s32 off;
     char *src;
     char *dst;
@@ -280,7 +280,7 @@ char *func_008381D0(s32 k) {
 
 /* Draws n sprites with their pictures (D_0083A2A0), tinted color (opaque: the other blend); as GAME.BIN's
    func_005D1B20. */
-void func_00838260(SglSprite *s, s32 n, u32 color, s32 opaque) {
+void draw_single_sprites(SglSprite *s, s32 n, u32 color, s32 opaque) {
     /* match: the loop is written with gotos because that form compiles to the original. */
     u32 tex;
     SglBox b;
@@ -344,7 +344,7 @@ test:
 }
 
 /* The same with one picture for all of them. */
-void func_00838490(SglSprite *s, SglPicture *d, s32 n, u32 color, s32 opaque) {
+void draw_single_sprites_one_picture(SglSprite *s, SglPicture *d, s32 n, u32 color, s32 opaque) {
     /* match: the loop is written with gotos because that form compiles to the original. */
     u32 tex;
     SglBox b;
@@ -406,7 +406,7 @@ test:
 }
 
 /* The index of id in D_00358F00; 999 when it is not there (as GAME.BIN's func_005D1FF0). */
-u16 func_008386B0(u16 id) {
+u16 find_single_picture_index(u16 id) {
     u16 r = 999;
     u16 i;
     s32 cur;
@@ -421,7 +421,7 @@ u16 func_008386B0(u16 id) {
 }
 
 /* The animated cursor: the next 32-pixel frame of picture 5. */
-void func_00838710(void) {
+void get_single_cursor_frame(void) {
     SglPicture pic;
 
     pic.tex = 5;
@@ -429,7 +429,7 @@ void func_00838710(void) {
     pic.v = 0;
     pic.w = 0x20;
     pic.h = 0x20;
-    func_00838490(D_0083A898, &pic, 1, 0xFF804000, 0);
-    func_00838260(D_0083A880, 2, 0xFFFFFFFF, 0);
+    draw_single_sprites_one_picture(D_0083A898, &pic, 1, 0xFF804000, 0);
+    draw_single_sprites(D_0083A880, 2, 0xFFFFFFFF, 0);
     D_0023C268->anim = (D_0023C268->anim + 1) & 0x1F;
 }

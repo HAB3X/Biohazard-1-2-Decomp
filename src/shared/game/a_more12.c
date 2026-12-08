@@ -61,7 +61,7 @@ s32 func_00620530(Obj250L *p);
 s32 Char_TakeMotionChange(DrawObjFull *o);
 s32 is_locally_controlled_actor_candidate(DrawObjFull *o);
 void toggle_camera_override_mode_one_to_zero_other_modes_to_three_candidate(void);
-void choose_actor_ba4_flag800000_from_category_probability_or_default_candidate(DrawObjFull *o);
+void choose_actor_gauge_flag(DrawObjFull *o);
 s32 actor_action_three_default_zero_stub(DrawObjFull *o);
 s32 service_action_five_metric_variant_71b990_and_recovery_state_seven(DrawObjFull *o);
 s32 service_action_five_secondary_one_two_metric_and_extended_recovery_states(DrawObjFull *o);
@@ -236,7 +236,7 @@ extern u8 D_0048C070[];
 extern u8 D_0048D994[];
 extern u8 D_0048CD04[];
 extern u8 D_0048C074[];
-void release_ten_secondary_actor_models_and_select_resource_range_candidate(s32 a);
+void release_npc_models_and_reload_range(s32 a);
 void release_asset_key_range_from_pair_table_candidate(s32 a);
 void release_model_and_conditionally_release_node_ownership_candidate(void *m);
 void flReleaseMotionSetHandle(u16 h);
@@ -1007,7 +1007,7 @@ void func_005BC690(void) {
     u8 *p;
     s32 h;
 
-    release_ten_secondary_actor_models_and_select_resource_range_candidate(0);
+    release_npc_models_and_reload_range(0);
     release_asset_key_range_from_pair_table_candidate(0x10);
     p = D_00360104[0];
     for (i = 0; i < 16; i++, p += 0x11A0) {
@@ -1639,7 +1639,7 @@ s32 actor_action_five_primary_dispatch(DrawObjFull *o) {
         toggle_camera_override_mode_one_to_zero_other_modes_to_three_candidate();
     }
     if (o->act[2] == 0) {
-        choose_actor_ba4_flag800000_from_category_probability_or_default_candidate(o);
+        choose_actor_gauge_flag(o);
     }
     switch (o->act[1]) {
     case 0:

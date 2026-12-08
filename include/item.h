@@ -28,6 +28,15 @@ typedef struct {
     f32 unk30[3];       /* 0x30 */
 } ItemSlot;
 
+/* A position the map shows for an item: its class, slot, room and x, z. */
+typedef struct {
+    s8 kind;
+    s8 slot;
+    s16 room;
+    s16 x;
+    s16 z;
+} ItemPosition;
+
 /* Per item type (0x18 bytes, D_00716980). */
 typedef struct {
     u32 flags;          /* 0x00 */

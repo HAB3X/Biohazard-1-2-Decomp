@@ -29,7 +29,7 @@ f32 func_00191B60(f32 x);   /* sin */
 extern f32 D_00239CEC;      /* (a turn of 0x100 in radians) */
 
 /* sin of a 0x100-a-turn angle. */
-f32 func_00340080(u8 a) {
+f32 sin_byte_angle(u8 a) {
     return func_00191B60(D_00239CEC * (f32)(u32)a);
 }
 
@@ -98,7 +98,7 @@ void func_00346E40(DrawObjFull *o, u16 bone, DrawObjFull *p, u16 pbone, s16 *ang
 }
 
 /* Which way is shorter from heading a to heading b: 1 or -1. */
-s16 func_00346EF0(s16 a, s16 b) {
+s16 get_shorter_turn_direction(s16 a, s16 b) {
     return ((b - a) & 0x8000) ? -1 : 1;
 }
 
@@ -133,17 +133,17 @@ u16 func_00340140(const f32 *a, const f32 *b) {
     return flConvertRtoS(atan2_float_tail_adapter_candidate(x, z));
 }
 
-f32 func_00341890(f32 x);
+f32 sqrt_abs(f32 x);
 
 /* The pitch from a to b: atan2(dy, the flat distance). */
-u16 func_00340190(const f32 *a, const f32 *b) {
+u16 get_pitch_between_points(const f32 *a, const f32 *b) {
     f32 d[3];
     f32 h;
 
     d[0] = b[0] - a[0];
     d[1] = b[1] - a[1];
     d[2] = b[2] - a[2];
-    h = func_00341890(d[0] * d[0] + d[2] * d[2]);
+    h = sqrt_abs(d[0] * d[0] + d[2] * d[2]);
     if (h == 0.0f) {
         h = D_00239CE4;
     }
@@ -188,7 +188,7 @@ s16 func_00342450(s16 id) {
     return -1;
 }
 
-/* A sound requested for the next frame (D_00320A42: 1 asked, 2 played). */
+/* The effect movie asked for (id in D_00320A44), to start on the next frame (D_00320A42: 1 asked, 2 started). */
 extern u8 D_00320A42[];
 extern u16 D_00320A44[];
 void func_001CF620(u16 id);
@@ -198,7 +198,7 @@ void func_001CF620(u16 id);
 extern u8 D_003209B0[0x98];
 s32 func_001CF7B0(void);
 
-/* Asks for sound id next frame (0x80 instead in room 0's variant 1), clearing the request block first. */
+/* Asks for effect movie id (0x80 instead in room 0's variant 1) and lets go of the one playing; it starts on the next frame. */
 void func_003419F0(s32 id) {
     func_001CF7B0();
     if (D_00306590.unk1A == 0 && D_00306590.unk1C == 1) {
@@ -209,6 +209,7 @@ void func_003419F0(s32 id) {
     D_00320A42[0] = 1;
 }
 
+/* Starts the movie asked for, once. */
 void func_00341A70(void) {
     if (D_00320A42[0] == 1) {
         func_001CF620(D_00320A44[0]);
@@ -219,29 +220,30 @@ void func_00341A70(void) {
 void clr_eft_work(void);
 void register_unique_render_callback_up_to_eight(void (*fn)(void));
 void clear_ui_render_state_and_register_callback_candidate(void);
-void func_00341AF0(void);
+void draw_message_screen(void);
 
 void initialize_render_state_if_flag_clear_candidate(void);
 void drain_ordering_table_callback_work(void);
 void draw_gated_ui_overlay_blocks_candidate(void);
 
 /* The per-frame work while a message is up (installed by func_00341B20/func_00341B50). */
-void func_00341AF0(void) {
+void draw_message_screen(void) {
     initialize_render_state_if_flag_clear_candidate();
     drain_ordering_table_callback_work();
     draw_gated_ui_overlay_blocks_candidate();
 }
 
+/* Starts the message screen: clears the effects and installs draw_message_screen as its per-frame render callback. */
 void func_00341B20(void) {
     clr_eft_work();
-    register_unique_render_callback_up_to_eight(func_00341AF0);
+    register_unique_render_callback_up_to_eight(draw_message_screen);
     clear_ui_render_state_and_register_callback_candidate();
 }
 
-/* The same, when a message comes up. */
+/* The same, when a message comes up (compiles to the same code as func_00341B20). */
 void func_00341B50(void) {
     clr_eft_work();
-    register_unique_render_callback_up_to_eight(func_00341AF0);
+    register_unique_render_callback_up_to_eight(draw_message_screen);
     clear_ui_render_state_and_register_callback_candidate();
 }
 
@@ -289,7 +291,7 @@ void func_00341140(const f32 *a, const f32 *b, const f32 *p, f32 *out) {
 }
 
 /* The point on the line through a and b nearest p (x, z pairs). */
-void func_003411E0(const f32 *a, const f32 *b, const f32 *p, f32 *out) {
+void find_nearest_point_on_line(const f32 *a, const f32 *b, const f32 *p, f32 *out) {
     f32 dx = b[0] - a[0];
     f32 dz = b[1] - a[1];
     f32 t;
@@ -327,7 +329,7 @@ s32 func_00341050(f32 r, const f32 *a, const f32 *b, const f32 *p) {
 f32 flAbs(f32 x);
 
 /* Moves b towards a until neither its x nor its z is below 0 (then clamps them). */
-void func_00341250(const f32 *a, f32 *b) {
+void pull_point_into_positive_xz(const f32 *a, f32 *b) {
     f32 t;
     f32 d;
     f32 u;
@@ -393,8 +395,8 @@ void func_00341460(const f32 *up, const f32 *from, const f32 *to, f32 *m) {
     m[2] = x[2];
 }
 
-void func_00341740(f32 t, const f32 *a, const f32 *b, const f32 *c, f32 *out);
-void func_00340480(f32 *out, const f32 *a, const f32 *b);
+void bezier_point_xz(f32 t, const f32 *a, const f32 *b, const f32 *c, f32 *out);
+void sub_xz(f32 *out, const f32 *a, const f32 *b);
 
 /* Eases from a to b: y at t along the curve (0, 0) (1 - h, h) (1, 1), h = (1 + k) / 2. */
 f32 func_00341550(f32 a, f32 b, f32 t, f32 k) {
@@ -408,7 +410,7 @@ f32 func_00341550(f32 a, f32 b, f32 t, f32 k) {
     p1[0] = 1.0f - k;
     p1[1] = k;
     p2[0] = p2[1] = 1.0f;
-    func_00341740(t, p0, p1, p2, out);
+    bezier_point_xz(t, p0, p1, p2, out);
     return a + out[1] * (b - a);
 }
 
@@ -433,18 +435,18 @@ void func_003415E0(f32 t, const f32 *a, const f32 *b, const f32 *c, f32 *out) {
 }
 
 /* The same in two dimensions. */
-void func_00341740(f32 t, const f32 *a, const f32 *b, const f32 *c, f32 *out) {
+void bezier_point_xz(f32 t, const f32 *a, const f32 *b, const f32 *c, f32 *out) {
     f32 d[2];
     f32 p[2];
     f32 q[2];
 
-    func_00340480(d, b, a);
+    sub_xz(d, b, a);
     p[0] = a[0] + d[0] * t;
     p[1] = a[1] + d[1] * t;
-    func_00340480(d, c, b);
+    sub_xz(d, c, b);
     q[0] = b[0] + d[0] * t;
     q[1] = b[1] + d[1] * t;
-    func_00340480(d, q, p);
+    sub_xz(d, q, p);
     out[0] = p[0] + d[0] * t;
     out[1] = p[1] + d[1] * t;
 }
@@ -467,9 +469,9 @@ void PointToPoint(f32 *out, const f32 *a, const f32 *b) {
     *(Vec3 *)out = *(Vec3 *)vb;
 }
 
-void func_00340480(f32 *out, const f32 *a, const f32 *b);
+void sub_xz(f32 *out, const f32 *a, const f32 *b);
 /* out = a - b (x, z). */
-void func_00340480(f32 *out, const f32 *a, const f32 *b) {
+void sub_xz(f32 *out, const f32 *a, const f32 *b) {
     f32 vb[4];
     f32 va[4];
     f32 *pb = vb;
@@ -542,7 +544,7 @@ void func_003405D0(f32 *out, const f32 *v, f32 s) {
 /* Point-in-polygon tests in the x-z plane (points are (x, z) pairs). */
 
 /* Twice the signed area of the triangle a, b, c. */
-f32 func_00340AA0(const f32 *a, const f32 *b, const f32 *c) {
+f32 get_triangle_area_x2(const f32 *a, const f32 *b, const f32 *c) {
     return (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
 }
 
@@ -550,71 +552,72 @@ f32 func_00340AA0(const f32 *a, const f32 *b, const f32 *c) {
    it is and it turns the other way, 0 when not (or it is flat). */
 // src: MH1 0x00120A00
 u8 NormalClipCheckF3(const f32 *a, const f32 *b, const f32 *c, const f32 *p) {
-    f32 t = func_00340AA0(a, b, c);
+    f32 t = get_triangle_area_x2(a, b, c);
 
     if (t == 0.0f) {
         return 0;
     }
     if (t < 0.0f) {
-        if (func_00340AA0(a, b, p) > 0.0f) {
+        if (get_triangle_area_x2(a, b, p) > 0.0f) {
             return 0;
         }
-        if (func_00340AA0(b, c, p) > 0.0f) {
+        if (get_triangle_area_x2(b, c, p) > 0.0f) {
             return 0;
         }
-        return func_00340AA0(c, a, p) > 0.0f ? 0 : 1;
+        return get_triangle_area_x2(c, a, p) > 0.0f ? 0 : 1;
     }
-    if (func_00340AA0(a, b, p) < 0.0f) {
+    if (get_triangle_area_x2(a, b, p) < 0.0f) {
         return 0;
     }
-    if (func_00340AA0(b, c, p) < 0.0f) {
+    if (get_triangle_area_x2(b, c, p) < 0.0f) {
         return 0;
     }
-    if (func_00340AA0(c, a, p) < 0.0f) {
+    if (get_triangle_area_x2(c, a, p) < 0.0f) {
         return 0;
     }
     return 2;
 }
 
-/* Whether p is inside the n-sided polygon poly (counting the fan triangles it falls in). */
+/* Whether p is inside the n-sided polygon poly: fans it into triangles from the first point and counts the ones p is in,
+   by their winding against the polygon's. */
 s32 func_00340C50(const f32 (*poly)[2], const f32 *p, s32 n) {
     s32 area = 0;
     s32 i;
-    s8 in;
-    s32 cw;
+    s8 score;
+    s32 clockwise;
     s32 j;
-    u8 r;
+    u8 side;
 
     for (i = 0; i < n - 2; i++) {
-        area += (s32)func_00340AA0(poly[i], poly[i + 1], poly[i + 2]);
+        area += (s32)get_triangle_area_x2(poly[i], poly[i + 1], poly[i + 2]);
     }
-    cw = area <= 0;
-    in = 0;
+    clockwise = area <= 0;
+    score = 0;
     for (i = 0, j = 1; i < n - 2; i++, j++) {
-        r = NormalClipCheckF3(poly[0], poly[j], poly[j + 1], p);
-        if (r != 0) {
-            if (cw) {
-                if (r == 1) {
-                    in++;
+        side = NormalClipCheckF3(poly[0], poly[j], poly[j + 1], p);
+        if (side != 0) {
+            if (clockwise) {
+                if (side == 1) {
+                    score++;
                 } else {
-                    in--;
+                    score--;
                 }
             } else {
-                if (r == 2) {
-                    in++;
+                if (side == 2) {
+                    score++;
                 } else {
-                    in--;
+                    score--;
                 }
             }
         }
     }
-    return in > 0;
+    return score > 0;
 }
 
 /* Point-in-polygon tests on x-z integer points (a zone's corners). */
 
 /* The cross product of b - a and c - a: > 0 when c is to the left of a to b. */
-s32 func_00340750(const s32 *a, const s32 *b, const s32 *c) {
+s32 get_turn_side(const s32 *a, const s32 *b, const s32 *c) {
     s32 az = a[1];
     s32 ax = a[0];
     s32 bz = b[1];
@@ -627,31 +630,31 @@ s32 func_00340750(const s32 *a, const s32 *b, const s32 *c) {
 
 /* Whether p is in the triangle a b c: 1 inside a clockwise one, 2 an anticlockwise one, 0 not
    (or a degenerate one). */
-s32 func_00340790(const s32 *a, const s32 *b, const s32 *c, const s32 *p) {
-    s32 s = func_00340750(a, b, c);
+s32 test_point_in_triangle(const s32 *a, const s32 *b, const s32 *c, const s32 *p) {
+    s32 s = get_turn_side(a, b, c);
 
     if (s == 0) {
         return 0;
     }
     if (s < 0) {
-        if (func_00340750(a, b, p) > 0) {
+        if (get_turn_side(a, b, p) > 0) {
             return 0;
         }
-        if (func_00340750(b, c, p) > 0) {
+        if (get_turn_side(b, c, p) > 0) {
             return 0;
         }
-        if (func_00340750(c, a, p) > 0) {
+        if (get_turn_side(c, a, p) > 0) {
             return 0;
         }
         return 1;
     }
-    if (func_00340750(a, b, p) < 0) {
+    if (get_turn_side(a, b, p) < 0) {
         return 0;
     }
-    if (func_00340750(b, c, p) < 0) {
+    if (get_turn_side(b, c, p) < 0) {
         return 0;
     }
-    if (func_00340750(c, a, p) < 0) {
+    if (get_turn_side(c, a, p) < 0) {
         return 0;
     }
     return 2;
@@ -662,41 +665,41 @@ s32 func_00340790(const s32 *a, const s32 *b, const s32 *c, const s32 *p) {
 s32 func_00340940(s32 (*pts)[2], const s32 *p, s32 n) {
     s32 j = 0;
     s32 i;
-    s8 c;
-    s32 cw;
-    s32 r;
+    s8 score;
+    s32 clockwise;
+    s32 side;
 
     for (i = 0; i < n - 2; i++) {
-        j += func_00340750(pts[i], pts[i + 1], pts[i + 2]);
+        j += get_turn_side(pts[i], pts[i + 1], pts[i + 2]);
     }
-    cw = j <= 0;
-    c = 0;
+    clockwise = j <= 0;
+    score = 0;
     for (i = 0, j = 1; i < n - 2; i++, j++) {
-        r = (u8)func_00340790(pts[0], pts[j], pts[j + 1], p);
-        if (r) {
-            if (cw) {
-                if (r == 1) {
-                    c++;
+        side = (u8)test_point_in_triangle(pts[0], pts[j], pts[j + 1], p);
+        if (side) {
+            if (clockwise) {
+                if (side == 1) {
+                    score++;
                 } else {
-                    c--;
+                    score--;
                 }
-            } else if (r == 2) {
-                c++;
+            } else if (side == 2) {
+                score++;
             } else {
-                c--;
+                score--;
             }
         }
     }
-    return c > 0;
+    return score > 0;
 }
 
-/* Whether p is in the 4-point polygon pts or within r of one of its edges. */
 s32 func_00340DB0(s32 (*pts)[2], const s32 *p, s32 n, f32 r);
-/* p[i] - v (an inline helper: it fixes the order the original loads the two operands in). */
+/* match: p[i] - v as a helper: it fixes the order the original loads the two operands in. */
 static inline f32 coord_minus(f32 *p, s32 i, f32 v) {
     return p[i] - v;
 }
 
+/* Whether p is in the 4-point polygon pts or within r of one of its edges. */
 s32 func_00340DB0(s32 (*pts)[2], const s32 *p, s32 n, f32 r) {
     f32 pf[2];
     f32 a[2];
@@ -717,10 +720,10 @@ s32 func_00340DB0(s32 (*pts)[2], const s32 *p, s32 n, f32 r) {
         a[1] = pts[i][1];
         b[0] = pts[(i + 1) & 3][0];
         b[1] = pts[(i + 1) & 3][1];
-        func_003411E0(a, b, pf, c);
+        find_nearest_point_on_line(a, b, pf, c);
         if (coord_minus(c, 0, pf[0]) * coord_minus(c, 0, pf[0]) + coord_minus(c, 1, pf[1]) * coord_minus(c, 1, pf[1]) <= r) {
-            func_00340480(u, a, c);
-            func_00340480(w, b, c);
+            sub_xz(u, a, c);
+            sub_xz(w, b, c);
             if (u[0] * w[0] + u[1] * w[1] < 0.0f) {
                 return 1;
             }
@@ -758,7 +761,7 @@ s32 UnitNormalVectorCCW(const f32 *a, const f32 *b, const f32 *p, f32 *out) {
 }
 
 /* The unit normal of triangle a b c ((b - c) across (a - c)) into out; 0 when it is flat. */
-s32 func_003406C0(const f32 *a, const f32 *b, const f32 *c, f32 *out) {
+s32 get_triangle_normal(const f32 *a, const f32 *b, const f32 *c, f32 *out) {
     f32 u[4];
     f32 w[4];
 
@@ -770,7 +773,7 @@ s32 func_003406C0(const f32 *a, const f32 *b, const f32 *c, f32 *out) {
 }
 
 /* x with its fraction dropped (towards 0). */
-f32 func_00341850(f32 x) {
+f32 truncate_float(f32 x) {
     return (s32)x;
 }
 
@@ -779,7 +782,7 @@ f32 flvecInnerProduct(const f32 *a, const f32 *b);
 void func_001CF5A0(void);
 
 /* The angle between the x axis and where the matrix m turns it. */
-u16 func_003413D0(const f32 *m) {
+u16 get_matrix_yaw(const f32 *m) {
     f32 out[3];
     f32 axis[3];
     f32 c;
@@ -793,10 +796,10 @@ u16 func_003413D0(const f32 *m) {
     flvecNormalize(axis);
     one = 1.0f;
     c = one * flvecInnerProduct(out, axis);
-    return flConvertRtoS(atan2_float_tail_adapter_candidate(func_00341890(one - c * c), c));
+    return flConvertRtoS(atan2_float_tail_adapter_candidate(sqrt_abs(one - c * c), c));
 }
 
-/* Calls func_001CF5A0 */
+/* Passes on to func_001CF5A0, which sets render state 4 from D_00320A34. */
 void func_003419E0(void) {
     func_001CF5A0();
 }

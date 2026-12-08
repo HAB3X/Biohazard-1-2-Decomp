@@ -3,6 +3,11 @@
 #include "common.h"
 #include "ver.h"
 #include "thing.h"
+
+/* File 2 has this function at 0x6CBA10 under its address name. */
+#ifdef VERSION_F2
+#define func_006BBBD0 func_006CBA10
+#endif
 #include "object.h"
 
 typedef struct {
@@ -42,6 +47,8 @@ extern s32 D_0048BEE8[];
 extern u8 D_0048BF51[];
 extern Row60B D_0071A05E[];
 extern Row60B D_0071A071[];
+extern Row60B D_0071A052[];
+extern Row60B D_0071A075[];
 extern u8 D_0023BF7C;
 extern Thing *D_0023C028;
 extern s8 D_00709290[];
@@ -87,6 +94,62 @@ s32 gate_related_actor_admission_by_room_owner_authority_candidate(f32 range, Th
 s32 test_actor_room_owner_authority_when_session_submode_requires_it_candidate(Thing *t);
 s32 Char_IsOutOfGame(DrawObjFull *p, s32 a);
 
+typedef struct {
+    s16 frame;
+    u16 pad[2];
+} MotionRow;
+
+typedef struct {
+    u8 pad0[VER(0xCE8, 0xD00)];
+    s32 unkCE8; /* 0xCE8 in File 1, 0xD00 in File 2 */
+    s16 unkCEC; /* 0xCEC in File 1, 0xD04 in File 2 */
+    s16 unkCEE; /* 0xCEE in File 1, 0xD06 in File 2 */
+    u8 padCF0[0xCF3 - 0xCF0];
+    s8 unkCF3; /* 0xCF3 in File 1, 0xD0B in File 2 */
+} V68D430;
+extern SpeedRow D_006F4DC8[];
+extern MotionRow D_006FBA74[];
+extern u8 D_0023AFE8[8];
+extern u8 D_0023BF7C;
+u16 func_001ADEF0(s32 n);
+void func_0068DF20(Thing *t, s32 motion, u32 blend, s32 unused, f32 start);
+void func_0068DF90(Thing *t, s32 mode);
+s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
+
+typedef struct {
+    u8 pad0[VER(0xB9E, 0xBB6)];
+    u8 unkB9E; /* 0xB9E in File 1, 0xBB6 in File 2 */
+    u8 padB9F[VER(0xD2C, 0xD44) - VER(0xB9F, 0xBB7)];
+    u8 unkD2C; /* 0xD2C in File 1, 0xD44 in File 2 */
+    u8 padD2D[VER(0xD40, 0xD58) - VER(0xD2D, 0xD45)];
+    u8 unkD40; /* 0xD40 in File 1, 0xD58 in File 2 */
+} V6BAF40;
+
+extern Row60B D_0071A075[];
+extern void *D_0023B268;
+extern u8 D_0023BFD8[8];
+extern u8 D_0023BFDC[8];
+void func_006BBBD0(Thing *t);
+void func_006BBF30(Thing *t, s32 motion);
+
+typedef struct {
+    u8 pad0[0xC];
+    s16 wait; /* 0x0C */
+} PhaseWaitView;
+
+u16 func_001ADEF0(s32 n);
+s16 func_00603480(s32 a);
+void randomize_actor_6d_phase_b_for_state_one_two_candidate_0069F560(Thing *t);
+
+typedef struct {
+    s16 a;
+    s16 b;
+    s16 motion;
+} MotionIdRow;
+
+extern MotionIdRow D_00709500[];
+s32 configure_actor_animation_track_candidate(Thing *t, EnemyMotions *ms, s32 motion, u16 layer, f32 start, f32 blend);
+
 void Script_SkipFalseIf();
 void func_00340310(s32 x, s32 y, s32 z, f32 *m);
 void func_006CCC80(Thing *t);
@@ -100,7 +163,7 @@ void save_previous_actor_state_enter_requested_state_and_initialize_parameters_c
 
 /* Script condition: tests one bit of flag bank 0 to 2 and skips the false branch when it is set (or clear, with
    the third word set). */
-s32 script_op_1ac_condition_explicit_threeway_first_flag_bank_candidate(u32 *args) {
+s32 script_op_condition_flag_bank(u32 *args) {
     u32 n = args[1];
     u32 bank = args[0];
     s32 flag = args[2];
@@ -253,7 +316,7 @@ void func_006D1FC0(Thing *t) {
 
 /* Resets the roster actor 0x6FFCA0 when the room admits it: rebuilds its matrix, clears the shape and motion fields
    and enters the state the room's scenario selects. */
-void initialize_actor_6ffca0_room_admitted_state_and_shape_defaults_candidate(Thing *t) {
+void init_admitted_actor_state(Thing *t) {
     StartView *v = (StartView *)t;
 
     func_00340310(t->rot[0], t->rot[1], t->rot[2], t->mtx);
@@ -349,7 +412,7 @@ void func_0068CBE0(Thing *t) {
         }
         return;
     case 1:
-        tick_actor_animation_tracks_candidate(t, D_006F4DC0[t->unkBA1].speed);
+        tick_actor_animation_tracks_candidate(t, D_006F4DC0[t->unkBA1].col1);
         if (Thing_PickTarget(t, 0xFA) != 0) {
             if (gate_related_actor_admission_by_room_owner_authority_candidate(1100.0f, t, D_0023BF8C, 0x2AA8, 0) != 0) {
                 func_0068E6C0(t);
@@ -424,4 +487,156 @@ s32 func_0068E370(Thing *t) {
         }
     }
     return 0;
+}
+
+/* Idle step of a character that walks: starts the motion its mode selects (or keeps ticking it when already playing),
+   arms the walk wait and a random turn byte, then ticks until the motion ends. */
+void func_0068D430(Thing *t) {
+    V68D430 *v = (V68D430 *)t;
+    u8 motion;
+
+    if (t->act[1] == 3) {
+        v->unkCF3 = 1;
+    }
+    switch (t->act[2]) {
+    default:
+        return;
+    case 0xFF:
+        t->act[2] = 0;
+        t->unkC36 = 0x4A;
+    case 0:
+        t->act[2]++;
+        if (t->act[1] == 3) {
+            v->unkCF3 = 2;
+        }
+        motion = D_0023AFE8[t->act[1]];
+        if ((u16)t->layers[0].frame == D_006FBA74[motion].frame) {
+            tick_actor_animation_tracks_candidate(t, D_006F4DC8[t->unkBA1].speed);
+        } else {
+            func_0068DF20(t, motion, 0xA, 0, 0.0f);
+        }
+        v->unkCE8 = 2;
+        v->unkCEC = 0xA / D_0023BF7C;
+        t->unkC37 = func_001ADEF0(1) & 7;
+        break;
+    case 1:
+        tick_actor_animation_tracks_candidate(t, D_006F4DC8[t->unkBA1].speed);
+        if ((s8)t->layers[0].unk4[9] & 0x40) {
+            if (t->act[1] == 0) {
+                v->unkCEE = 0x168 / D_0023BF7C;
+            }
+            func_0068DF90(t, 0);
+        }
+        break;
+    }
+}
+
+/* Resets the roster actor 0x6BAF40 when the room admits it: rebuilds its matrix, clears its fields and enters the
+   state its record and the room's scenario select. */
+void func_006BAF40(Thing *t) {
+    V6BAF40 *v = (V6BAF40 *)t;
+    StartView *sv = (StartView *)t;
+    u8 set;
+    s32 start;
+
+    func_00340310(t->rot[0], t->rot[1], t->rot[2], t->mtx);
+    t->visible = 1;
+    t->unkF0 = 1.0f;
+    t->unkC80 = 0;
+    t->unk520 = -1;
+    t->unkC2E = 0;
+    t->unkBA5 = 1;
+    t->unkC94 |= 0x201;
+    t->unkC9A = 0xFF;
+    t->unkC9B = 0xFF;
+    t->unk190 = 0x20FFFF;
+    t->unk194 = 0;
+    t->unk1A8 = 0;
+    t->unk1D8 = D_0023B268;
+    t->unk551 = 0;
+    t->unk552 = 0;
+    v->unkD2C = 0;
+    v->unkD40 = 0;
+    memset(t->unkBE8, 0, 4);
+    memset(t->unkC, 0, 8);
+    set = t->set;
+    if (D_003065AC[0] != D_0071A052[set].v) {
+        t->act[0] = 5;
+        t->act[1] = 0;
+        t->act[2] = 0;
+        t->act[3] = 0;
+        t->visible = 0;
+        return;
+    }
+    if (D_0071A075[set].v & 3) {
+        func_006BBF30(t, D_0023BFD8[v->unkB9E]);
+        t->act[0] = 4;
+        t->act[1] = v->unkB9E;
+        t->act[2] = 0;
+        t->act[3] = 0;
+        t->hp = 0;
+        t->visible = 0;
+    } else {
+        start = sv->startStep;
+        if (start != 0) {
+            func_006BBF30(t, D_0023BFDC[start & 0xFF]);
+            t->act[0] = 5;
+            t->act[1] = sv->startStep;
+            t->act[2] = 0;
+            t->act[3] = 0;
+            t->visible = 0;
+            return;
+        }
+        func_006BBF30(t, 0);
+        t->unkBA3 = 0;
+        t->act[0] = 1;
+        t->act[1] = 0;
+        t->act[2] = 0;
+        t->act[3] = 0;
+        func_006BBBD0(t);
+    }
+    t->unkC36 = 1;
+}
+
+/* Clears the action timers of a 6D actor and arms the wait of state 1 (a random time by its step), then rolls the
+   second phase. */
+void init_action_wait_timers(Thing *t) {
+    PhaseWaitView *v = (PhaseWaitView *)t;
+
+    t->unkE = 0;
+    v->wait = 0;
+    switch (t->act[0]) {
+    case 1:
+        switch (t->act[1]) {
+        case 0:
+            t->unkE = func_00603480(1);
+            break;
+        case 4:
+            t->unkE = (func_001ADEF0(1) % 180 + 0x78) / D_0023BF7C;
+            break;
+        case 2:
+        case 3:
+            t->unkE = (func_001ADEF0(1) % 60 + 0x3C) / D_0023BF7C;
+            break;
+        case 1:
+        case 5:
+            t->unkE = (func_001ADEF0(1) % 120 + 0x3C) / D_0023BF7C;
+            break;
+        }
+        break;
+    }
+    randomize_actor_6d_phase_b_for_state_one_two_candidate_0069F560(t);
+}
+
+/* Starts the motion a table row names on every animation track of the actor that has no active bank. */
+void func_006D3880(Thing *t, s32 motion, u32 blend, f32 start) {
+    s16 i;
+    s16 *id = &D_00709500[(s16)motion].motion;
+
+    for (i = 0; i < t->anims->per; i++) {
+        if (t->layers[i].unk10[0xB] == 0) {
+            configure_actor_animation_track_candidate(t, t->anims, *id, i, start, (f32)blend);
+            t->layers[i].frame = *id;
+        }
+    }
 }

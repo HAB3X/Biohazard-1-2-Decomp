@@ -8,7 +8,7 @@ extern u8 D_006E0751[];
 extern u8 D_0030659C[];
 
 void func_003404F0(Vec3 *out, Vec3 *a, Vec3 *b);
-void spawn_scaled_effect_from_signed_halfword_pair_table_candidate(f32 scale, Vec3 *pos, s32 a);
+void spawn_scaled_effect_by_table(f32 scale, Vec3 *pos, s32 a);
 void attach_contact_descriptor_from_three_banks_to_owner_packet(Thing *t, u8 sound, s32 a);
 
 typedef struct {
@@ -27,7 +27,7 @@ void func_006A5360(Thing *t) {
         t->visible = 1;
         v = D_006FE4A8;
         func_003404F0(&v, &v, (Vec3 *)&t->pos[0]);
-        spawn_scaled_effect_from_signed_halfword_pair_table_candidate(1.0f, &v, 0);
+        spawn_scaled_effect_by_table(1.0f, &v, 0);
         if ((s32)k->kind > 0) {
             FIELD(t, u8, 0x115) &= 0xFE;
             attach_contact_descriptor_from_three_banks_to_owner_packet(t, k->kind, 1);

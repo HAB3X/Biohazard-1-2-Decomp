@@ -173,7 +173,7 @@ void emit_changed_room_owner_rows(void);
 s32 func_1CAAE0(void);
 void func_64EE00(void);
 void func_64E9F0(void);
-void func_007D4440(void);
+void send_console_value_tick(void);
 extern s32 D_00825D48[];
 extern s32 D_00825D4C[];
 extern s32 D_0023C26C;
@@ -204,16 +204,16 @@ void remove_actor_from_owner_row(s32 player);
 void dispatch_authority_checked_peer_action(u8 *d, int idx, int x);
 void send_local_actor_transform_to_peer_candidate();       /* no prototype: sync_host_sub passes its int unextended */
 void reset_network_overlay_state(void);
-void func_008223D0(void);
-u8 *func_00822420(void *u, int mode, int now);
-void func_00822430(void);
+void copy_item_table(void);
+u8 *run_net_command(void *u, int mode, int now);
+void receive_session_packets(void);
 void drain_nine_channel_receive_descriptors(int mode);
 void func_00822760(void);
 /* sends a message on a channel (1-9); the packet is a 0x10-byte head (AQPACKET) and the message (map/online.md) */
 void enqueue_outgoing_net_message(int chan, u8 *msg, int mode, u8 seq);
 void func_008229F0(void);
 void configure_network_backend_mode_1_11(void);
-void func_00822F90(AQRESULT *r, char *out);
+void format_aq_record_text(AQRESULT *r, char *out);
 void func_00823050(AQRESULT *r, char *a, char *b, char *c);
 /* the game overlay's item functions; File 2's also take the player */
 #ifdef VERSION_F2
@@ -842,7 +842,7 @@ void func_00821D60(void) {
                 s->unk_0x3 = CngNetAQBuffCheck(D_0023B9B8);
                 s->unk_0x24 = 0;
                 s->unk_0x28 = 0;
-                func_00822430();
+                receive_session_packets();
                 if (D_00825CF4[0] == 0) {
                     break;
                 }
@@ -853,7 +853,7 @@ void func_00821D60(void) {
                 drain_nine_channel_receive_descriptors(0);
                 emit_changed_room_owner_rows();
 #ifdef VERSION_F2
-                func_007D4440();
+                send_console_value_tick();
 #endif
             }
             if (D_0048BF60[0] != 0 && D_0048BF60[0] != 7) {
@@ -907,7 +907,7 @@ void func_00822180(void) {
                     s->unk_0x3 = CngNetAQBuffCheck(D_0023B9B8);
                     s->unk_0x24 = 0;
                     s->unk_0x28 = 0;
-                    func_00822430();
+                    receive_session_packets();
 #ifdef VERSION_F2
                     if (D_00825CF4[0] != 0) {
                         drain_nine_channel_receive_descriptors(1);
@@ -924,13 +924,13 @@ void func_00822180(void) {
 /* Receives once: marks the host's table once, then handles what the library reports: 1 packets (each handed to its
    sender's work, stopping if one cannot be), 4 a user gone (drops the player, or ends the session while
    D_0048BF60 is 7), 0x40 the session lost, which ends it. */
-void func_00822430(void) {
+void receive_session_packets(void) {
     u8 *r;
     int id;
 
     if ((u8)CngNetAQIsHost(D_0023B9B8) != 0 && D_00825CF5[0] == 0) {
         D_00825CF5[0] = 1;
-        func_008223D0();
+        copy_item_table();
     }
     D_00825D34[0] = 0;
     D_00825D00[0] = CngNetAQPacketReceive(D_0023B9B8);
@@ -983,7 +983,7 @@ void drain_nine_channel_receive_descriptors(int mode) {
 
     if (mode == 1) {
         do {
-            u8 *r = func_00822420(w, 0x80, -1);
+            u8 *r = run_net_command(w, 0x80, -1);
 
             if (r != NULL) {
                 u16 pl = *(u16 *)(r + 4);
@@ -1002,7 +1002,7 @@ void drain_nine_channel_receive_descriptors(int mode) {
         } while (i < 10);
     } else {
         do {
-            u8 *r = func_00822420(w, 0, -1);
+            u8 *r = run_net_command(w, 0, -1);
 
             if (r != NULL) {
                 u16 pl = *(u16 *)(r + 4);
@@ -1314,7 +1314,7 @@ void func_00822A30(AQSUMMARY *out) {
 
 /* Writes line `n` of the text of the results at r: walks the records, counting each one's lines, until the line is
    reached; an unknown record kind gives an empty line. */
-void func_00822E40(AQRESULT *r, u16 n, char *out) {
+void get_result_text_line(AQRESULT *r, u16 n, char *out) {
     char first[0x40];
     char second[0x40];
     char third[0x40];
@@ -1329,7 +1329,7 @@ void func_00822E40(AQRESULT *r, u16 n, char *out) {
     do {
         switch (p->kind) {
         case 1:
-            func_00822F90(p, first);
+            format_aq_record_text(p, first);
             count++;
             if (left > 0) {
                 left--;

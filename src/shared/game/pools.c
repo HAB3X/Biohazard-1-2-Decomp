@@ -670,12 +670,17 @@ void unregister_two_callback_render_functions_and_clear_pair_registration_slots_
     memset(D_00387650, 0, sizeof(D_00387650));
 }
 
+/* Runs every live callback record's saved phase once and frees the finished ones (in session state 4; otherwise the
+   later banks run and the whole pool is cleared). File 2 also records which player's bank it is running. */
 void cleanup_callback_banks_by_session_state_and_run_saved_phase_callbacks_candidate(void) {
     Obj110 *p;
     Unk387650 *q;
     s32 i;
     s32 j;
     u8 t;
+#ifdef VERSION_F2
+    u8 savedPlayer = D_0048BF60.unk1D;
+#endif
 
     p = D_00387670[0];
     if (D_0048BF60.state == 4) {
@@ -690,6 +695,11 @@ void cleanup_callback_banks_by_session_state_and_run_saved_phase_callbacks_candi
             }
         }
         for (i = 0; i < 3; i++) {
+#ifdef VERSION_F2
+            if (is_idle() == 1) {
+                D_0048BF60.unk1D = i;
+            }
+#endif
             for (j = 0; j < 10; j++, p++) {
                 if (p->active == 0 || p->unk3 == 0) {
                     memset(p, 0, sizeof(Obj110));
@@ -704,6 +714,11 @@ void cleanup_callback_banks_by_session_state_and_run_saved_phase_callbacks_candi
     } else {
         p = D_00387670[1];
         for (i = 1; i < 3; i++) {
+#ifdef VERSION_F2
+            if (is_idle() == 1) {
+                D_0048BF60.unk1D = i;
+            }
+#endif
             for (j = 0; j < 10; j++, p++) {
                 if (p->active != 0 && p->fn != NULL && p->unk3 != 0) {
                     t = p->unk3;
@@ -716,6 +731,9 @@ void cleanup_callback_banks_by_session_state_and_run_saved_phase_callbacks_candi
         unregister_two_callback_render_functions_and_clear_pair_registration_slots_candidate();
         memset(D_00387670, 0, sizeof(D_00387670));
     }
+#ifdef VERSION_F2
+    D_0048BF60.unk1D = savedPlayer;
+#endif
 }
 
 void func_00543580(void) {

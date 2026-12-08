@@ -7,6 +7,7 @@
 #include "sgl.h"
 void *memcpy(void *dst, const void *src, u32 n);
 
+/* Clears the offline room link table and the per-room navigation records. */
 void clear_single_room_navigation_banks(void) {
     memset(D_0084E2B0, 0, sizeof(D_0084E2B0));
     memset(&D_0084E2A0, 0, sizeof(D_0084E2A0));
@@ -78,6 +79,8 @@ extern MsgQueue D_0084DF60[10];
 extern MsgQueue D_0083B930[4];
 extern u8 D_0083B780[4][0x6C];
 
+/* Sets up the offline session: clears its state, sets the scenario flag tables to 0xFF and gives each message queue
+   its buffer. */
 void func_00820080(void) {
     s32 i;
     u8 **s;
@@ -123,6 +126,7 @@ void func_00820080(void) {
 
 #include "options.h"
 
+/* Sets the offline session up and notes in the options (unk3A) that it has been. */
 void func_008201D0(void) {
     func_00820080();
     D_00306590.unk3A = 1;
@@ -226,6 +230,7 @@ u32 set_single_peer_prefix_flags_unbounded(void) {
     return n;
 }
 
+/* Starts the offline session as player 0: marks it running and records the start time. */
 s32 activate_single_local_peer_zero(void) {
     D_0084E040.unk7 = 0;
     D_0084E040.unk4 = 1;
@@ -246,6 +251,7 @@ void func_001AC0B0(s32 op, s32 from);   /* (File 2, main: empty) */
 void dispatch_single_control_channel(s32 n, Packet *pkt);
 void dispatch_single_gameplay_message(s32 n, u8 *data);
 
+/* Hands each control message queued for remote player n to the control channel handler, then empties the queue. */
 void drain_single_control_packet_slots(s32 n) {
     u32 i;
     u8 *dst;
@@ -291,6 +297,7 @@ void drain_single_control_packet_slots(s32 n) {
     q->end = q->buf;
 }
 
+/* Hands each gameplay message queued for remote player n to the gameplay message handler, then empties the queue. */
 void drain_single_gameplay_packet_slots(s32 n) {
     u32 i;
     u8 *dst;
@@ -333,6 +340,7 @@ void drain_single_gameplay_packet_slots(s32 n) {
     q->end = q->buf;
 }
 
+/* Drains the control queues (which is 1) or the gameplay queues of players 1 to 9. */
 void drain_nine_single_local_channels(s32 which) {
     s32 i;
 
@@ -395,6 +403,7 @@ void flush_and_reset_single_peer_accumulators(void) {
     }
 }
 
+/* While the session runs: sends what the peers' buffers hold and keeps the frame's byte count (unk28 in unk40). */
 void func_00820820(void) {
     if (D_0084E040.unk4 != 0) {
         flush_and_reset_single_peer_accumulators();
@@ -440,7 +449,7 @@ void func_006CCD20(void);
 void func_006CCDA0(void *players);
 
 #ifdef VERSION_F2
-s32 func_007D5ED0(void);
+s32 has_single_script(void);
 #endif
 void func_00825E30(s32 mode);
 /* Sets up the offline script's rooms (mode 2: without starting them). */
@@ -451,8 +460,8 @@ void func_00825E30(s32 mode) {
     SglRoom *r;
 
     clear_single_room_navigation_banks();
-#ifdef VERSION_F2   /* File 2: nothing without the data func_007D5ED0 checks */
-    if (!func_007D5ED0()) {
+#ifdef VERSION_F2   /* File 2: nothing without the data has_single_script checks */
+    if (!has_single_script()) {
         return;
     }
 #endif
@@ -486,14 +495,17 @@ void func_00825E30(s32 mode) {
 }
 
 
+/* The room table: its address (word 2 of the script is its offset). */
 static s32 *get_single_resource_section_b_base(void) {
     return (s32 *)((u8 *)D_008534C0 + D_008534C0[2]);
 }
 
+/* How many rooms the table lists. */
 static s32 get_single_resource_section_b_count(void) {
     return *get_single_resource_section_b_base();
 }
 
+/* Entry i of the room table (NULL past the end). */
 static SglEntry *get_single_resource_section_b_record(s32 i) {
     if (get_single_resource_section_b_count() < i) {
         return NULL;
@@ -501,6 +513,7 @@ static SglEntry *get_single_resource_section_b_record(s32 i) {
     return (SglEntry *)(get_single_resource_section_b_base() + 1) + i;
 }
 
+/* The data block of room table entry i (NULL without one). */
 static u8 *resolve_single_resource_record_data(s32 i) {
     SglEntry *e = get_single_resource_section_b_record(i);
 
@@ -555,6 +568,7 @@ void select_single_resource_variant_and_reset_active_actor_state_candidate(s32 a
     }
 }
 
+/* How many places (64-byte records) entry i's block holds. */
 static s32 get_single_resource_data_count(s32 i) {
     s32 *p = (s32 *)resolve_single_resource_record_data(i);
 
@@ -564,6 +578,7 @@ static s32 get_single_resource_data_count(s32 i) {
     return p[2];
 }
 
+/* What the second word of entry i's block points to (a table of 16 offsets). */
 static s32 *resolve_single_resource_relative_ptr(s32 i) {
     s32 *p = (s32 *)resolve_single_resource_record_data(i);
 
@@ -573,6 +588,7 @@ static s32 *resolve_single_resource_relative_ptr(s32 i) {
     return (s32 *)((u8 *)p + p[1]);
 }
 
+/* Turns the 16 offsets of each room's table into pointers (once, when the script is loaded). */
 void func_008263B0(void) {
     s32 i;
     s32 j;
@@ -590,30 +606,36 @@ void func_008263B0(void) {
     }
 }
 
+/* The link table: its address (word 1 of the script is its offset). */
 static s32 *get_single_resource_section_a_base(void) {
     return (s32 *)((u8 *)D_008534C0 + D_008534C0[1]);
 }
 
+/* How many links the table holds. */
 static s32 get_single_resource_section_a_count(void) {
     return *get_single_resource_section_a_base();
 }
 
+/* Where the link records (12 bytes each) start. */
 static s32 *get_single_resource_section_a_records(void) {
     return get_single_resource_section_a_base() + 1;
 }
 
+/* Where the link records end. */
 static u8 *get_single_resource_section_a_record_end(void) {
     s32 n = get_single_resource_section_a_count();
 
     return (u8 *)get_single_resource_section_a_records() + n * 12;
 }
 
+/* What follows the link records: a table of count x count bytes, in whole words. */
 static u8 *get_single_resource_section_a_tail(void) {
     s32 n = get_single_resource_section_a_count();
 
     return get_single_resource_section_a_record_end() + ((n * n + 3) & ~3);
 }
 
+/* Where entry i's places start (12 bytes into its block). */
 static u8 *get_single_resource_data_array(s32 i) {
     u8 *p = resolve_single_resource_record_data(i);
 
@@ -623,6 +645,7 @@ static u8 *get_single_resource_data_array(s32 i) {
     return p + 0xC;
 }
 
+/* Where entry i's places end (its routes follow). */
 static u8 *get_single_resource_data_array_end(s32 i) {
     s32 k = get_single_resource_data_count(i);
     u8 *p = get_single_resource_data_array(i);
@@ -633,6 +656,7 @@ static u8 *get_single_resource_data_array_end(s32 i) {
     return p + k * 64;
 }
 
+/* The number of switches entry i has, stored after the first part of its block (whose size is the block's first word). */
 static s32 get_single_resource_tail_count_word(s32 i) {
     s32 *p = (s32 *)resolve_single_resource_record_data(i);
 
@@ -642,6 +666,7 @@ static s32 get_single_resource_tail_count_word(s32 i) {
     return *(s32 *)((u8 *)p + (p[0] / 4) * 4 + 4);
 }
 
+/* Where entry i's switches start (after their count). */
 static u8 *get_single_resource_tail_payload(s32 i) {
     s32 *p = (s32 *)resolve_single_resource_record_data(i);
 
@@ -651,6 +676,7 @@ static u8 *get_single_resource_tail_payload(s32 i) {
     return (u8 *)(p + p[0] / 4 + 2);
 }
 
+/* Where the second part of entry i's block begins: the word that holds the switch count. */
 static u8 *get_single_resource_tail_aligned_base(s32 i) {
     s32 *p = (s32 *)resolve_single_resource_record_data(i);
 
@@ -1021,7 +1047,7 @@ extern s8 D_0084E045[];
 /* Player p (0 only, as written) takes (take) or tells the others it would take room object obj:
    offline, each object's four takers are kept in D_0083B960, a player in one row at most. */
 void func_00821950(s32 p, s32 obj, s32 take);
-#ifdef NON_MATCHING   /* first draft */
+#ifdef NON_MATCHING   /* not matching yet */
 void func_00821950(s32 p, s32 obj, s32 take) {
     u8 m[8];
     u8 *row;

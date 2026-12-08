@@ -18,7 +18,7 @@ void tick_actor_route_endpoint_and_room_transfer_sequence_candidate(Npc *n);
 void poll_actor_command_transition_and_route_primary_state_candidate(Npc *n);
 void tick_actor_related_record_retry_sequence_candidate(Npc *n, NpcCycle *c);
 void tick_primary_one_motion_two_three_and_retarget_tuple_five_candidate(Npc *n);
-void collect_flagged_unowned_resource_positions_for_byte_group_candidate(void);
+void collect_unowned_flagged_item_positions(void);
 void Job_Clear(void *j);
 
 extern u16 D_00470928[];
@@ -214,7 +214,7 @@ void scene_context_noop_entry_6ec9f0(void) {
 }
 
 void collect_world_resource_positions_adapter_candidate(void) {
-    collect_flagged_unowned_resource_positions_for_byte_group_candidate();
+    collect_unowned_flagged_item_positions();
 }
 
 void clear_actor_category_two_record_adapter(void *j) {

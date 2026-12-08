@@ -1,4 +1,4 @@
-/* Small functions of this part of netwk, m2c drafts cleaned up until byte-identical (map/online-map.csv: capcom, soft keyboard (hk, kbd)). */
+/* NETWK.BIN: small functions of the soft keyboard (hk, kbd). */
 #include "mh1/types.h"
 typedef long long s64;
 typedef unsigned long long u64;

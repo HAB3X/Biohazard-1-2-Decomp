@@ -1,4 +1,4 @@
-/* Short functions of this part of netwk, m2c drafts cleaned up until byte-identical (map/online-map.csv: capcom, browser and portal pages). */
+/* NETWK.BIN: short functions of the browser and portal pages. */
 #include "mh1/types.h"
 #include "netwk_browser.h"
 typedef long long s64;

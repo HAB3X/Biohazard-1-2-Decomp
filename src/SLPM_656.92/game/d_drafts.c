@@ -142,6 +142,12 @@ s32 Char_CheckZonesAndIdle(ActorD *a);
 void request_mode2_spk_text_with_sixty_lifetime_and_priority_one(s32 id);
 s8 tick_actor_animation_tracks_candidate(ActorD *a, f32 speed);
 void func_005E94F0(ActorD *a, s32 x, s32 y);
+extern u8 D_004912BD[];
+extern u8 D_00386310[];
+extern u8 D_0071A05A[];
+s32 get_first_room_owner_with_local_room_fallback_candidate(u16 room);
+void save_previous_primary_secondary_and_reset_actor_state_then_seed_timers_candidate(ActorD *a, s32 act, s32 step);
+void conditionally_encode_actor_action_and_flush_changed_record_candidate(ActorD *a, s32 x, s32 slot, s32 y);
 void maintain_target_chase_goal_with_periodic_proxy_and_ray_admission_candidate(ActorD *a, s32 mode);
 void turn_actor_toward_world_position_with_bounded_step_candidate(ActorD *a, f32 *pos, s16 step);
 void func_005E9C10(ActorD *a);
@@ -478,6 +484,56 @@ void f2_func_005E5490(ActorD *a) {
             }
         } else {
             return;
+        }
+        break;
+    }
+}
+#endif
+
+/* A relocation record: a heading and a position in whole units. */
+typedef struct RelocDesc {
+    u8 pad0[2];
+    u16 yaw; /* 0x02 */
+    s32 x; /* 0x04 */
+    s32 y; /* 0x08 */
+    s32 z; /* 0x0C */
+} RelocDesc;
+RelocDesc *lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(u16 room, u16 variant, u8 slot);
+
+#ifdef NON_MATCHING /* argument load order: the original loads the room before the variant for the lookup; 3 off */
+/* Step handler: step 0 hides the actor; step 1, once this machine owns the room and the character's slot byte is 0xFF,
+   looks up a relocation record for the room, variant and the actor's byte at 0xBCD and moves the actor there,
+   otherwise sets step 0xFF. */
+void func_005DDE20(ActorD *a) {
+    RelocDesc *d;
+    s32 slot;
+
+    a->unk546 |= 5;
+    a->unkBBC.byte[1] = 1;
+    a->unkC9E = 1;
+    switch (a->act[2]) {
+    case 0:
+        a->act[2]++;
+        a->visible = 0;
+        a->unkC4C = 0;
+        break;
+    case 1:
+        if (D_004912BD[0] == get_first_room_owner_with_local_room_fallback_candidate(a->unk1E2) &&
+            D_00386310[a->unkBB0] == 0xFF) {
+            d = lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(a->unk1E2, D_00306590.unk1E, a->unkBCD);
+            if (d != NULL) {
+                a->pos[0] = d->x;
+                a->pos[1] = d->y;
+                a->pos[2] = d->z;
+                a->rot[1] = d->yaw;
+                a->unkC48 = 4;
+                slot = a->unkBB0;
+                D_0071A05A[slot * 0x60] = 4;
+                conditionally_encode_actor_action_and_flush_changed_record_candidate(a, 0x32, slot, 4);
+                save_previous_primary_secondary_and_reset_actor_state_then_seed_timers_candidate(a, 5, 3);
+                return;
+            }
+            a->act[2] = 0xFF;
         }
         break;
     }

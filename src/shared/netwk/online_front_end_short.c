@@ -1,4 +1,4 @@
-/* Short functions of this part of netwk, m2c drafts cleaned up until byte-identical (map/online-map.csv: outbreak, online front end). */
+/* NETWK.BIN: short functions of the online front end. */
 #include "mh1/types.h"
 #include "netwk_front.h"
 #include "netwk_ver.h"

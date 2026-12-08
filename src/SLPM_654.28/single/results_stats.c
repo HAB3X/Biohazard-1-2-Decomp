@@ -52,9 +52,9 @@ extern s32 D_00389654[];
 u32 strlen(const char *s);
 s32 sprintf(char *s, const char *fmt, ...);
 void flSetRenderState(s32 state, u32 value);
-void func_00838260(SglSprite *s, s32 n, u32 color, s32 opaque);
+void draw_single_sprites(SglSprite *s, s32 n, u32 color, s32 opaque);
 void draw_ui_background_then_fixed_border_candidate(void);
-void func_00838710(void);
+void get_single_cursor_frame(void);
 void set_active_font_line_and_glyph_advance_size_candidate(s32 size);
 void set_active_font_cursor_xy_candidate(s32 x, s32 y);
 void set_active_font_draw_order_word78_candidate(s32 z);
@@ -65,12 +65,12 @@ char **get_results_heading_pointer_group_unchecked_candidate(s32 a);
 char *get_second_default_character_name_table_unchecked_candidate(u8 a);
 char *get_alternate_character_name_with_ninety_entry_check_candidate(u16 a);
 char *get_frontend_mode_and_difficulty_label_unchecked_candidate(s32 a);
-u16 func_008386B0(u16 a);
+u16 find_single_picture_index(u16 a);
 u8 func_0034D570(void);
 s8 func_0034CF90(void);
 
 /* Draws the stats page: its pictures, the six headings and two more by whether they are on, and nine values. */
-void func_008377A0(void) {
+void draw_single_stats_page(void) {
     /* match: this declaration order (found by a search of the orders). */
     s32 i;
     SglPos *pos;
@@ -86,26 +86,26 @@ void func_008377A0(void) {
 
     copy = D_0023B9A8;                  /* the 7-byte copy is made through the register that holds copy's address */
     flSetRenderState(0x6C, 0);
-    func_00838260(D_0083ABB8, 1, 0x30000060, 0);
+    draw_single_sprites(D_0083ABB8, 1, 0x30000060, 0);
     draw_ui_background_then_fixed_border_candidate();
     flSetRenderState(0x6C, 0);
-    func_00838260(D_0083ABB8, 1, 0, 0);
-    func_00838260(D_0083A8B0, 0x16, 0xFFFFFFFF, 0);
-    func_00838260(&D_0083A840[D_0023C268->chapter], 1, 0xFFFFFFFF, 1);
-    func_00838260(D_0083A9C0, 8, 0xFF2006C0, 0);
-    func_00838260(D_0083AA20, 0x18, 0xFFFFFFFF, 0);
-    func_00838710();
+    draw_single_sprites(D_0083ABB8, 1, 0, 0);
+    draw_single_sprites(D_0083A8B0, 0x16, 0xFFFFFFFF, 0);
+    draw_single_sprites(&D_0083A840[D_0023C268->chapter], 1, 0xFFFFFFFF, 1);
+    draw_single_sprites(D_0083A9C0, 8, 0xFF2006C0, 0);
+    draw_single_sprites(D_0083AA20, 0x18, 0xFFFFFFFF, 0);
+    get_single_cursor_frame();
     if (D_0048C007[0] != 0) {
-        func_00838260(D_0083AB4C, 1, 0xFFFFFFFF, 0);
+        draw_single_sprites(D_0083AB4C, 1, 0xFFFFFFFF, 0);
     } else {
-        func_00838260(D_0083AB40, 1, 0xFFFFFFFF, 0);
+        draw_single_sprites(D_0083AB40, 1, 0xFFFFFFFF, 0);
     }
-    func_00838260(D_0083AB58, 4, 0xFFFFFFFF, 0);
+    draw_single_sprites(D_0083AB58, 4, 0xFFFFFFFF, 0);
     if (D_003896A6[0] != 0) {
-        func_00838260(D_0083AB9C, 1, 0xFFFFFFFF, 0);
+        draw_single_sprites(D_0083AB9C, 1, 0xFFFFFFFF, 0);
     }
     if (D_003896A5[0] != 0) {
-        func_00838260(D_0083ABA8, 1, 0xFFFFFFFF, 0);
+        draw_single_sprites(D_0083ABA8, 1, 0xFFFFFFFF, 0);
     }
     set_active_font_draw_order_word78_candidate(-2);
     set_active_font_line_and_glyph_advance_size_candidate(0x14);
@@ -152,7 +152,7 @@ void func_008377A0(void) {
         switch (j) {
         case 0:
             if (D_00477984[0] != 0) {
-                id = func_008386B0((u16)((D_00477984[0] & 0xFFFF) - 1));
+                id = find_single_picture_index((u16)((D_00477984[0] & 0xFFFF) - 1));
                 if (id != 0x3E7) {
                     text = get_alternate_character_name_with_ninety_entry_check_candidate(id);
                 } else {
@@ -226,14 +226,16 @@ void start_ADXT_archive_member_and_unpause_engine_channel_candidate(s32 ch, s32 
 void request_bank_twelve_sound_by_event_candidate(s32 event);
 void stop_three_stream_channels_in_status_three_candidate(void);
 void release_first_matching_asset_for_each_key_in_range_candidate(s32 lo, s32 n);
-void func_00837D00(void);
-void func_00838070(void);
+void draw_single_results_screen(void);
+void draw_results_note(void);
 
 /* The stats page's frame (a state machine: set up, then the page with its list of items, the notes, the way out). */
+/* One step of the results screen after a game: the stats and item pages (scrolled with up and down), then each note
+   found, then the close (1 when it is done). */
 /* match: only -O4 allocates the CSE'd work pointer's register as the original does. */
 #pragma push
 #pragma optimization_level 4
-s32 func_00837040(void) {
+s32 run_results_screen(void) {
     s32 i;
     s32 n;
     s32 k;
@@ -341,7 +343,7 @@ s32 func_00837040(void) {
                     D_0023C268->unk4 = 0;
                     request_bank_twelve_sound_by_event_candidate(4);
                 }
-                func_008377A0();
+                draw_single_stats_page();
                 break;
             case 1:
                 if (D_0023C268->pressed == 0x200) {
@@ -355,17 +357,17 @@ s32 func_00837040(void) {
                     D_0023C268->top--;
                     request_bank_twelve_sound_by_event_candidate(2);
                 }
-                func_00837D00();
+                draw_single_results_screen();
                 break;
             }
             break;
         case 1:
             switch (D_0023C268->step) {
             case 0:
-                func_008377A0();
+                draw_single_stats_page();
                 break;
             case 1:
-                func_00837D00();
+                draw_single_results_screen();
                 break;
             }
             if (--D_0023C268->timer <= 0) {
@@ -415,7 +417,7 @@ s32 func_00837040(void) {
             }
             break;
         }
-        func_00838070();
+        draw_results_note();
         break;
     case 3:
         if (--D_0023C268->timer == 0) {

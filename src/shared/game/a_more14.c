@@ -256,7 +256,7 @@ void initialize_variant_e_transition_counters_candidate(Thing *t) {
 extern u8 D_00341EB0[];
 extern u8 D_0036397C[];
 Obj250L *func_00620280(Obj250L *at, u8 list, s8 where);
-void initialize_fixed_room_work_positions_then_scroll_z_and_periodically_wrap(Obj250L *e);
+void scroll_room_work_effect(Obj250L *e);
 
 #ifdef VERSION_F2
 extern u8 func_00341EB0[];
@@ -275,7 +275,7 @@ void allocate_eight_moving_work_variants_only_in_scenario1_room17(u8 variant) {
             e->unk4 = i;
             e->unk30 = i;
             FIELD(e, u8, 0x1FE) = variant;
-            e->update = initialize_fixed_room_work_positions_then_scroll_z_and_periodically_wrap;
+            e->update = scroll_room_work_effect;
 #ifdef VERSION_F2
             e->draw = func_00341EB0;
 #else

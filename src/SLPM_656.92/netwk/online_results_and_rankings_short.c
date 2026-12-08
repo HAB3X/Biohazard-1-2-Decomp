@@ -1,6 +1,6 @@
 /* File 2's own functions (no File 1 twin) that compile from the C of File 1 functions in src/shared/netwk/online_results_and_rankings_short.c,
    renamed and pointed at File 2's own callees and data. The declarations and notes below are that file's. */
-/* Short functions of this part of netwk, m2c drafts cleaned up until byte-identical (map/online-map.csv: outbreak, online results and rankings). */
+/* NETWK.BIN: short functions of the online results and rankings. */
 #include "mh1/types.h"
 extern u8 D_0062E65B[];
 extern s8 D_0062E240[];

@@ -11,21 +11,6 @@ typedef struct {
     s8 timer; /* 0x26 */
 } WaitRec;
 
-/* A 0x40 byte record of the room object table at D_00395720. */
-typedef struct {
-    s8 used; /* 0x00 */
-    u8 room; /* 0x01 */
-    u8 pad2[0x19];
-    s8 unk1B; /* 0x1B */
-    s8 unk1C; /* 0x1C */
-    u8 pad1D[3];
-    u32 flags; /* 0x20 */
-    u8 pad24[3];
-    s8 unk27; /* 0x27 */
-    s8 unk28; /* 0x28 */
-    u8 pad29[0x40 - 0x29];
-} RoomObjRec;
-
 extern u8 D_24B1D0;
 extern RoomObjRec D_00395720[];
 extern u32 D_24AFCC;

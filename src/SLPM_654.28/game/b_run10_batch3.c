@@ -46,7 +46,7 @@ void build_previous_current_next_route_node_triplet_candidate(u8 *o, s8 *ring, s
 RelocRecord *lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(u16 a, u16 b, u16 n);
 s8 find_nearest_route_point_index_for_neighbor_filters_candidate(f32 *pos, s8 to, s8 a, s8 b);
 s8 sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(f32 *pos, s8 to, s8 a, s8 b, s32 c);
-void write_record_pose_fields_and_conditionally_dirty_type4d_event_candidate(u8 *rec, f32 *pos, s16 yaw, u8 flags, u8 c);
+void write_record_pose_dirty(u8 *rec, f32 *pos, s16 yaw, u8 flags, u8 c);
 typedef struct {
     u8 pad[0x12];
     s16 timer;
@@ -138,7 +138,7 @@ void initialize_record_route_from_selected_scene_placement_candidate(u8 *rec, Pl
                 place->unk16 = sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(pos, *p1, *p2, node[0], (s8)place->unk10);
                 place->timer = *(s16 *)(rec + 0x3C) * 30;
                 rec[0x45] &= 0xFC;
-                write_record_pose_fields_and_conditionally_dirty_type4d_event_candidate(rec, pos, *(s16 *)(rec + 0x1E), rec[0x45], (u8)at);
+                write_record_pose_dirty(rec, pos, *(s16 *)(rec + 0x1E), rec[0x45], (u8)at);
             }
         }
     }
