@@ -1017,7 +1017,6 @@ u16 select_admitted_response_motion_avoiding_previous_candidate_from_direction_a
 }
 #endif
 
-#ifdef NON_MATCHING /* 3 words: the final sum builds slot * 20 in the other register */
 typedef struct {
     u8 key1;
     u8 key2;
@@ -1028,15 +1027,17 @@ typedef struct {
 
 extern RecordRow *D_0030663C[];
 
+/* Looks up one 0x14-byte entry in the room's enemy respawn point file (.epp): the table is rows of (room, variant, offset) ending at 0xFF. */
 u8 *lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(u16 a, u16 b, u16 slot) {
     RecordRow *row;
+    u8 *base = (u8 *)D_0030663C[0];
 
-    for (row = D_0030663C[0]; row->key1 != 0xFF; row++) {
+    for (row = (RecordRow *)base; row->key1 != 0xFF; row++) {
         if (row->key1 == a && row->key2 == b) {
-            return (u8 *)D_0030663C[0] + row->offset + slot * 20;
+            u8 *p = base + row->offset;
+            p += slot * 20;
+            return p;
         }
     }
     return NULL;
 }
-
-#endif
