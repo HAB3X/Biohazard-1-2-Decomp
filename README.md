@@ -16,6 +16,7 @@ source rebuilds both Japanese executables byte for byte, from one shared source 
 
 About a tenth of File 1 and a seventh of File 2 is left, and it is the hard part. [docs/HELP_WANTED.md](docs/HELP_WANTED.md) says exactly what is left, where, and how to take a function.
 
+
 ## Current status
 
 <!-- progress -->
