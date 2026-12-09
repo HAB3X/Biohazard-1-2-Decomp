@@ -5,12 +5,16 @@ source rebuilds both Japanese executables byte for byte, from one shared source 
 
 * Games: Biohazard Outbreak (SLPM-65428), Biohazard Outbreak File 2 (SLPM-65692)
 * Progress: File 1 89.7%, File 2 84.7% of functions ([PROGRESS.md](PROGRESS.md))
-* PC port: [Biohazard Outbreak PC](https://github.com/HAB3X/Biohazard-Outbreak-PC) (macOS, Windows, Linux)
+* PC port: [OpenOutbreak](https://github.com/HAB3X/OpenOutbreak) (macOS, Windows, Linux)
 * License: CC0 1.0 ([LICENSE](LICENSE)); see [Credits and licences](#credits-and-licences)
 
 > [!IMPORTANT]
 > No game code or data is included. You need your own discs; the build disassembles them locally.
 > See [docs/LEGAL.md](docs/LEGAL.md).
+
+## Help wanted
+
+About a tenth of File 1 and a seventh of File 2 is left, and it is the hard part. [docs/HELP_WANTED.md](docs/HELP_WANTED.md) says exactly what is left, where, and how to take a function.
 
 ## Current status
 
