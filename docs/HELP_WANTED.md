@@ -60,6 +60,11 @@ The whole loop is in [DECOMPILING.md](DECOMPILING.md). In short:
 A function that is correct but not byte-exact yet goes under `#ifdef NON_MATCHING` with a one-line note of what differs.
 That is useful too: someone else can finish it.
 
+## Using AI
+
+AI is welcome here as long as you understand the code and it reads like something a person would write. [AI_POLICY.md](AI_POLICY.md)
+explains it, and the repository includes instructions and skills for your AI (`AGENTS.md`, `.claude/skills/`).
+
 ## What we will check in a pull request
 
 - The build still prints OK for every target of both games.
