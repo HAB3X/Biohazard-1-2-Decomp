@@ -1459,3 +1459,94 @@ void coordinate_two_scene_curve_children_proxy_visibility_completion_counts_and_
         Job_Clear(c);
     }
 }
+
+typedef struct {
+    u16 room;           /* 0x00 */
+    u8 proxyId;         /* 0x02 */
+    u8 pad3[3];
+} RoomProxyEntry;
+
+typedef struct {
+    u8 pad0[0x38];
+    Vec3 pos;           /* 0x38 */
+    u8 pad44[0xABC - 0x44];
+    f32 retX;           /* 0xABC */
+    f32 retY;           /* 0xAC0 */
+    f32 retZ;           /* 0xAC4 */
+    s32 retYaw;         /* 0xAC8 */
+    f32 retScale;       /* 0xACC */
+    u8 padAD0[0xAEA - 0xAD0];
+    s16 unkAEA;         /* 0xAEA */
+    u8 padAEC[0xBA0 - 0xAEC];
+    s32 flagsBA0;       /* 0xBA0 */
+    s32 flagsBA4;       /* 0xBA4 */
+    u8 padBA8[0x10E0 - 0xBA8];
+} ProxyChar;
+
+typedef struct {
+    u8 pad0[0x5C];
+    f32 x;              /* 0x5C */
+    f32 y;              /* 0x60 */
+    f32 z;              /* 0x64 */
+    s32 yaw;            /* 0x68 */
+    u8 pad6C[4];
+    s32 scale;          /* 0x70 */
+} ProxyZone;
+
+typedef struct {
+    u8 pad0[4];
+    s8 step;            /* 0x04 */
+    u8 pad5[7];
+    s16 index;          /* 0x0C */
+} ProxyTick;
+
+extern RoomProxyEntry D_006D5390[];
+extern u16 D_003065AC[];
+s32 Zone_Contains(void *zone, f32 *pos);
+ProxyZone *find_linked_interaction_proxy_kind_one_by_id_candidate(u8 id);
+void func_00829640(f32 *out, void *ch);
+void set_actor_xyz_and_clear_delta(void *ch, f32 *pos);
+void tick_alternate_work_six_room_proxy_return_pose_and_actor_completion_candidate(ProxyTick *w);
+#ifdef NON_MATCHING   /* 5 words: the three float loads of the proxy position (0x5C/0x60/0x64) are issued in an order and registers that differ, then the three stores follow */
+void tick_alternate_work_six_room_proxy_return_pose_and_actor_completion_candidate(ProxyTick *w) {
+    ProxyChar *ch = &D_00476DD0[D_0048BF7D[0]];
+    s32 i;
+    ProxyZone *z;
+    f32 pos[3];
+
+    if (ch->flagsBA0 & 0x20000) {
+        w->step = 2;
+    }
+    ch->flagsBA4 |= 0x04000000;
+    switch (w->step) {
+    case 0:
+        for (i = 0; i < 6; i++) {
+            if (D_003065AC[0] == D_006D5390[i].room) {
+                break;
+            }
+        }
+        w->step = 1;
+        w->index = i;
+        z = find_linked_interaction_proxy_kind_one_by_id_candidate(D_006D5390[w->index].proxyId);
+        ch->unkAEA = 60;
+        ch->retYaw = z->yaw;
+        ch->retX = z->x;
+        ch->retY = z->y;
+        ch->retZ = z->z;
+        ch->retScale = (f32)(u32)z->scale;
+        ch->unkAEA = 0;
+        publish_actor_pending_interaction_code_candidate(ch, 0x1D);
+        break;
+    case 1:
+        if (Zone_Contains(find_linked_interaction_proxy_kind_one_by_id_candidate(D_006D5390[w->index].proxyId), &ch->pos.x) != 0) {
+            func_00829640(pos, ch);
+            publish_actor_pending_interaction_code_candidate(ch, 0x27);
+            set_actor_xyz_and_clear_delta(ch, pos);
+            w->step = 2;
+    case 2:
+            Job_Clear(w);
+        }
+        break;
+    }
+}
+#endif

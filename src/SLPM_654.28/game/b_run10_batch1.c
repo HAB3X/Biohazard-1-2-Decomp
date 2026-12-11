@@ -5,6 +5,8 @@
 #include "thing.h"
 #include "object.h"
 #include "options.h"
+#include "item.h"
+#include "game.h"
 
 typedef struct {
     u8 pad[0xB98];
@@ -600,3 +602,35 @@ s32 trace_actor_6c_pitch_yaw_offset_ray_for_surface_normal_and_point_candidate(T
     }
     return 0;
 }
+
+typedef struct {
+    u8 pad0[0x20C];
+    f32 unk20C;
+    u8 pad210;
+    s8 unk211;
+} UseMotionView;
+
+void advance_actor_frame_request_and_select_completion_phase_c_candidate(DrawObjFull *o, ItemSlot *it, s8 nextAct);
+#ifdef NON_MATCHING   /* 1 word: the original leaves a nop in the delay slot of the kind compare branch and loads the global's lui after it; mine fills that slot with the lui */
+void advance_actor_frame_request_and_select_completion_phase_c_candidate(DrawObjFull *o, ItemSlot *it, s8 nextAct) {
+    UseMotionView *v = (UseMotionView *)o;
+
+    if (animation_event_crosses_frame_candidate_00543460(o, 1, v->unk20C, 1.0f) != 0) {
+        switch (Char_UseItem(o, 0, it->index, o->unkC84[o->unkC83], 1)) {
+        case 3:
+            o->act[3] = 0xFF;
+            break;
+        }
+    }
+    tick_actor_animation_tracks_candidate(o, o->unkBA8);
+    if (v->unk211 & 0x40) {
+        if (it->unk24 == ItemSlot_GetInfo(it->index)->max || o->act[3] == 0xFF) {
+            o->act[3] = 0xFF;
+            o->act[2] = nextAct;
+        } else if (D_0048BF60.unk1D == o->kind && !(o->ctrl.cur & 0x800)) {
+            o->act[3] = 0xFF;
+            o->act[2] = nextAct;
+        }
+    }
+}
+#endif

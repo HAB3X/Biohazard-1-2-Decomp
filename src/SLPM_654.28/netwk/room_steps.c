@@ -160,3 +160,199 @@ void select_first_eligible_open_room_or_fallback_empty_slot(RoomStepWork *w) {
     }
 }
 #endif
+
+typedef struct {
+    s8 screen;                      /* 0x00 */
+    s8 step;                        /* 0x01 */
+    s8 sub;                         /* 0x02 */
+    s8 part;                        /* 0x03 */
+    s8 unk4;
+    s8 count;                       /* 0x05 */
+    s8 cursor;                      /* 0x06 */
+    s8 top;                         /* 0x07 */
+    u8 unk8[0x10];
+    s32 wait;                       /* 0x18 */
+} SavedMemberMenu;
+
+typedef struct {
+    char id[8];
+    char name[0x10];
+    u8 unk18[0x18];
+} SavedMember;
+
+extern SavedMember tmp_friend_data[];
+extern SavedMember D_005FF530;
+void *memset(void *, s32, u32);
+void *memcpy(void *, const void *, u32);
+char *strncpy(char *, const char *, u32);
+void create_modal_with_payload(s32, u8 *, SavedMember *);
+void create_predefined_modal_text_callback(s32);
+void request_modal_close_by_id_or_all_marker(s32);
+void request_bank12_sound_by_event(s32);
+s32 input_pressed_L(void);
+s32 input_pressed_R(void);
+void func_00543610(u8 *, s32, s32);
+void func_00542E30();
+void func_00542E50();
+void func_00542E70();
+s32 func_00595450();
+void func_005B9490();
+s32 func_005B94A0(u8 *, SavedMemberMenu *);
+s32 func_005B9550(u8 *, SavedMemberMenu *);
+void confirm_compact_and_persist_saved_member_list_deletion(u8 *w, SavedMemberMenu *m);
+#ifdef NON_MATCHING   /* 322 of 324 words and most differ: the original keeps the first switch value in a3 and the jump table address in a2, mine uses a1 and a0, and two instructions are missing near the start */
+void confirm_compact_and_persist_saved_member_list_deletion(u8 *w, SavedMemberMenu *m) {
+    s32 r;
+    s32 pos;
+
+    switch (m->sub) {
+    case 0:
+        m->sub++;
+        w[0x43C] = 1;
+        m->wait = 0x10;
+        create_modal_with_payload(0x3C, w + 0x43C, &tmp_friend_data[m->top + m->cursor]);
+        memset(w + 0xE6C, 0, 0x9D);
+        strncpy((char *)w + 0xE6D, tmp_friend_data[m->top + m->cursor].id, 8);
+        strncpy((char *)w + 0xE75, tmp_friend_data[m->top + m->cursor].name, 0x10);
+        break;
+    case 1:
+        if (--m->wait <= 0) {
+            m->sub++;
+        }
+        break;
+    case 2:
+        if (input_pressed_R() != 0) {
+            request_bank12_sound_by_event(2);
+            w[0x456] = 1;
+            m->step = 1;
+            m->sub = 0;
+            m->wait = 6;
+            request_modal_close_by_id_or_all_marker(0x3C);
+        } else if (input_pressed_L() != 0) {
+            m->sub++;
+            w[0x43F] = 1;
+            m->wait = 8;
+            request_bank12_sound_by_event(1);
+        } else {
+            func_00543610(w + 0x43C, 1, 3);
+        }
+        break;
+    case 3:
+        if (--m->wait < 0) {
+            m->wait = 6;
+            request_modal_close_by_id_or_all_marker(0x3C);
+            if (w[0x43C] == 0) {
+                m->sub = 4;
+            } else {
+                m->sub = 6;
+                m->part = 2;
+                w[0x456] = 1;
+            }
+        }
+        break;
+    case 4:
+        memcpy(&tmp_friend_data[m->top + m->cursor], &tmp_friend_data[m->top + m->cursor + 1],
+               (0x32 - (m->top + m->cursor + 1)) * 0x30);
+        memset(&D_005FF530, 0, 0x30);
+        m->sub++;
+        w[0x456] = 0;
+        func_00542E30();
+        break;
+    case 5:
+        switch (m->part) {
+        case 0:
+            m->part++;
+            func_005B9490();
+        case 1: {
+            r = func_005B94A0(w, m);
+            if (r != 0) {
+                if (r < 0) {
+                    func_00542E70();
+                    m->step = 1;
+                    m->sub = 0;
+                    m->part = 0;
+                    w[0x456] = 1;
+                } else {
+                    m->part++;
+                }
+            }
+            break;
+        }
+        case 2: {
+            r = func_00595450();
+            if (r != 0) {
+                func_005B9490(w, m);
+                if (r < 0) {
+                    m->part = 10;
+                    func_00542E70();
+                } else {
+                    m->part = 3;
+                    func_00542E50();
+                }
+            }
+            break;
+        }
+        case 10:
+        case 3:
+            if (func_005B9550(w, m) != 0) {
+                m->part++;
+            }
+            break;
+        case 4:
+            m->sub = 6;
+            m->part = 0;
+            w[0x456] = 1;
+            break;
+        case 11:
+            m->step = 1;
+            m->sub = 0;
+            m->part = 0;
+            w[0x456] = 1;
+            break;
+        }
+        break;
+    case 6:
+        switch (m->part) {
+        case 0:
+            m->part++;
+            m->count--;
+            if (m->count <= 0) {
+                m->count = 0;
+                m->top = 0;
+                m->cursor = 0;
+                w[0x443] = 1;
+            } else {
+                pos = m->cursor + m->top * 8;
+                if (pos < 8) {
+                    m->top = 0;
+                    if (m->cursor >= m->count) {
+                        m->cursor = m->count - 1;
+                    }
+                } else if (m->count - 8 < pos) {
+                    m->top--;
+                    if (m->top < 0) {
+                        m->top = 0;
+                    }
+                }
+            }
+            m->wait = 0x4C;
+            create_predefined_modal_text_callback(-0x7D);
+            break;
+        case 1:
+            if (--m->wait <= 0) {
+                m->part++;
+                m->wait = 6;
+                request_modal_close_by_id_or_all_marker(0x4C);
+            }
+            break;
+        case 2:
+            if (--m->wait <= 0) {
+                m->step = 1;
+                m->sub = 0;
+            }
+            break;
+        }
+        break;
+    }
+}
+#endif

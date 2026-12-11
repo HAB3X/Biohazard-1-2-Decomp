@@ -417,12 +417,24 @@ void load_actor_nbd_textures_and_model(s32 slot, DrawObjFull *obj) {
 
 /* A model file (*.NBD) by name (from the room's archive with 0x10000 in flags, else COMMON\ in
    ROMDATA.AFS), or with no name the one texture id's list names; textures from id on. */
-#ifdef NON_MATCHING /* not matching: register use or instruction order differ; same calls, offsets and constants */
+typedef struct {
+    s32 unk0;
+    s32 tex;
+    s32 unk8;
+    s32 ntex;
+    s32 unk10;
+    s32 model;
+    s32 unk18[3];
+    s32 motion;
+    s32 unk28[3];
+} NbdHeadShort;
+
+#ifdef NON_MATCHING /* not matching: the original tests name then id up front and lays the no-name branch before the named one; it also keeps hdr.ntex in the extra saved register $fp, so the prologue saves one more register and about 12 words differ in order and registers */
 // src: PAL-SERVER 0x001A1750 GUESS (confidence: medium)
 void asset_load_named_or_indexed(const char *name, Slot1468 *m, s32 id, u32 flags) {
     char path[0x100];
-    NbdHeader hdr;
-    u8 *buf = D_003065DC[0];
+    NbdHeadShort hdr;
+    u8 *buf;
     u8 *p;
     u8 *out;
     char *s;
@@ -430,21 +442,8 @@ void asset_load_named_or_indexed(const char *name, Slot1468 *m, s32 id, u32 flag
     s32 n;
     s32 i;
 
-    if (name != NULL) {
-        if (id == -1) {
-            return;
-        }
-        if (flags & 0x10000) {
-            sprintf(path, D_0022EDE0, name, name);
-            n = load_current_scenario_member_by_name(path, buf);
-        } else {
-            sprintf(path, D_0022EDE8, D_0022ED70, name);
-            n = read_default_archive_member(path, buf);
-        }
-        if (n <= 0) {
-            return;
-        }
-    } else {
+    buf = D_003065DC[0];
+    if (name == NULL) {
         n = id;
         id = get_current_asset_registry_key();
         if (id == -1) {
@@ -466,6 +465,20 @@ void asset_load_named_or_indexed(const char *name, Slot1468 *m, s32 id, u32 flag
         strcat(path, D_0022EDD8);
         path[0x10] = 0;
         if (load_current_scenario_member_by_name(path, buf) <= 0) {
+            return;
+        }
+    } else {
+        if (id == -1) {
+            return;
+        }
+        if (flags & 0x10000) {
+            sprintf(path, D_0022EDE0, name, name);
+            n = load_current_scenario_member_by_name(path, buf);
+        } else {
+            sprintf(path, D_0022EDE8, D_0022ED70, name);
+            n = read_default_archive_member(path, buf);
+        }
+        if (n <= 0) {
             return;
         }
     }

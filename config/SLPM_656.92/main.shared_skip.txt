@@ -41,6 +41,7 @@ _sceSifLoadElfPart  # link: uses a discarded function
 alloc_clay_render_resource  # link: undefined reference to `U32Val'
 ascii2sjis_sce  # link: undefined reference to `D_00216C50'
 begin_filename_AFS_load_using_shared_aligned_scratch_mode_zero  # link: multiple definition of `begin_filename_AFS_load_using_shared_aligned_scratch_mode_zero'; build/SLPM_
+build_orthonormal_basis_from_yz_inputs_candidate  # try.py: 127 of 54 instructions differ (127 here)
 clr_item_work  # link: undefined reference to `screen_gfx_reset'
 draw_frame  # link: uses a discarded function
 draw_gated_ui_overlay_blocks  # link: uses a discarded function
@@ -51,6 +52,7 @@ dvci_call_errfn  # link: multiple definition of `dvci_call_errfn'; build/SLPM_65
 enter_light_render_mode  # link: undefined reference to `func_00341B20'
 flAllocMemoryS  # link: multiple definition of `flAllocMemoryS'; build/SLPM_656.92/main/c/src_shared_main_memory.c.o:(.text.
 flPS2ReleaseSystemMemory  # link: uses a discarded function
+flPS2SinCosFast  # try.py: 68 of 43 instructions differ (73 here)
 flmatMakeViewport  # link: undefined reference to `D_0023BA48'
 func_001BC6C0  # try.py: 194 of 2 instructions differ (194 here)
 func_001CF7B0  # link: undefined reference to `func_00349E20'

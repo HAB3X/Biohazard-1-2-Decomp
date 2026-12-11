@@ -74,3 +74,81 @@ s32 DeviceUpdateStatus(void) {
     return ret;
 }
 #endif
+
+typedef struct McsP2P {
+    s32 state;          /* 0x00 */
+    u8 pad04[0x3C];
+    s32 me;             /* 0x40 */
+    s8 isHost;          /* 0x44 */
+    u8 pad45[3];
+    s32 num;            /* 0x48 */
+    s32 order[8];       /* 0x4C */
+    f32 start;          /* 0x6C */
+    f32 elapsed;        /* 0x70 */
+    f32 delta;          /* 0x74 */
+} McsP2P;
+
+s32 CnInetNetworkStatusCheck(void);
+void clear_network_service_request_byte(void);
+f32 func_001CC130(void);
+s32 mcsls_run_frame(void);
+void mcsls_session_init(s32 sock, s8 me, s8 num);
+s32 net_supervisor_ready_stub_001CCE30(void);
+extern s32 D_0031E814[];
+extern s8 D_0031F841[];
+extern s8 InetGame[];
+void CngNetMcsP2PPoll(McsP2P *p);
+#ifdef NON_MATCHING   /* same length as the original (94 words), 48 differ: the original sets the host flag with a conditional move (movn) before the clock call and keeps the loop counter in v1; this version branches for the flag and keeps the counter in a1 */
+void CngNetMcsP2PPoll(McsP2P *p) {
+    f32 t;
+    s32 i;
+    s32 r;
+
+    t = func_001CC130();
+    t -= p->start;
+    p->delta = t - p->elapsed;
+    p->elapsed = t;
+    r = CnInetNetworkStatusCheck();
+    if (r == 2) {
+        switch (p->state) {
+        case 1:
+            p->state = 2;
+            break;
+        case 2:
+            r = net_supervisor_ready_stub_001CCE30();
+            if (r == 3) {
+                p->num = InetGame[0];
+                p->me = D_0031F841[0];
+                i = 0;
+                while (i < InetGame[0]) {
+                    p->order[i] = i;
+                    i++;
+                }
+                if (D_0031F841[0] != 0) {
+                    p->isHost = 0;
+                } else {
+                    p->isHost = 1;
+                }
+                p->start = func_001CC130();
+                p->elapsed = 0.0f;
+                mcsls_session_init(D_0031E814[0], D_0031F841[0], InetGame[0]);
+                clear_network_service_request_byte();
+                p->state = 3;
+            } else if (r == 4) {
+                p->state = 5;
+            }
+            break;
+        case 3:
+            if (mcsls_run_frame() != 0) {
+                p->state = 5;
+            }
+            break;
+        case 4:
+        case 5:
+            break;
+        }
+    } else if (r == 4) {
+        p->state = 5;
+    }
+}
+#endif

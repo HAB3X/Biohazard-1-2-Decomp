@@ -4,6 +4,8 @@
 #include "ver.h"
 #include "thing.h"
 #include "object.h"
+#include "item.h"
+#include "effect.h"
 
 typedef struct {
     s16 v[4];
@@ -858,3 +860,116 @@ s8 advance_actor_motion_with_temporary_node_track_ids_candidate(f32 tick, DrawOb
     return advance_actor_animation_track_and_extract_motion_candidate(o, set[0], tick);
 }
 #endif
+
+typedef struct {
+    u8 unk0[4];
+    s8 unk4;
+    u8 unk5[3];
+    u8 step;            /* 0x08 */
+    u8 unk9[5];
+    s16 delay;          /* 0x0E: frames before the item object is made */
+    u16 item;           /* 0x10 */
+    u8 unk12[0x28 - 0x12];
+    DrawObjFull *owner; /* 0x28 */
+    s32 obj;            /* 0x2C */
+} OwnerItemFx;
+
+extern u8 D_0030659C[];
+s32 lookup_resource_compatibility_type_and_extra_halfword_candidate(void *slot, s16 id, s16 *out);
+s8 Item_TypeOfId(s16 id);
+s32 ItemObj_New(u16 id, s32 a);
+void follow_resource_instance_from_normalized_actor_joint_basis_and_scaled_offset_candidate(DrawObjFull *o, void *fx, s32 joint);
+void resolve_owner_resource_visual_content_delay_then_create_and_follow_joint_f_candidate(OwnerItemFx *fx);
+void resolve_owner_resource_visual_content_delay_then_create_and_follow_joint_f_candidate(OwnerItemFx *fx) {
+    DrawObjFull *owner = fx->owner;
+    s16 id;
+    u32 flags;
+    s16 extra;
+
+    switch (fx->step) {
+    case 0:
+        fx->step++;
+        id = lookup_resource_compatibility_type_and_extra_halfword_candidate(&D_003967D0[owner->unkC7C], 0xC, &extra);
+        if (id <= 0) {
+            fx->step = 0xFF;
+            return;
+        }
+        fx->item = id;
+        flags = D_00716980[Item_TypeOfId(id)].flags;
+        if (flags & 0x400) {
+            fx->delay = D_0030659C[0] != 0 ? 3 : 6;
+            fx->unk4 = 0;
+        } else if (flags & 0x800) {
+            fx->delay = D_0030659C[0] != 0 ? 0xD : 0x1A;
+            fx->unk4 = 1;
+        } else {
+            fx->step = 0xFF;
+            return;
+        }
+    case 1:
+        if (--fx->delay < 0) {
+            fx->step++;
+            fx->obj = ItemObj_New(fx->item, 0);
+    case 2:
+            follow_resource_instance_from_normalized_actor_joint_basis_and_scaled_offset_candidate(owner, fx, 0xF);
+        }
+    }
+}
+
+void dispatch_actor_category_cleanup_candidate(DrawObjFull *o, f32 speed);
+s8 advance_and_evaluate_actor_animation_channel_in_bank_candidate(DrawObjFull *o, s32 a, f32 speed, s32 b);
+/* Advances the four motion channels of an actor by a speed, blends them and sets its motion flags. */
+s32 advance_four_animation_bank_channels_then_blend_and_publish_class_zero_motion_flags_candidate(DrawObjFull *o, f32 speed, f32 w) {
+    s32 r;
+    dispatch_actor_category_cleanup_candidate(o, speed);
+    advance_and_evaluate_actor_animation_channel_in_bank_candidate(o, 1, speed, 1);
+    advance_and_evaluate_actor_animation_channel_in_bank_candidate(o, 0, speed, 1);
+    advance_and_evaluate_actor_animation_channel_in_bank_candidate(o, 1, speed, 0);
+    r = (u8)advance_and_evaluate_actor_animation_channel_in_bank_candidate(o, 0, speed, 0);
+    o->unk1F8 = w;
+    o->unk218 = w;
+    blend_actor_primary_and_secondary_channel_nodes_candidate(o, 1, w, 1.0f - w);
+    blend_actor_primary_and_secondary_channel_nodes_candidate(o, 0, o->unk1F8, 1.0f - o->unk1F8);
+    if (o->type == 0) {
+        if (o->unkCE3 != 0) {
+            o->unkCE2 = o->unk1E4 >= o->unkCE3 ? 0x80 : 0;
+            if (o->kind == D_0048BF7D[0]) {
+                o->unkCE2 |= (o->ctrl.cur & 0xF3F) ? 0x40 : 0;
+            }
+        } else {
+            o->unkCE2 = 0;
+        }
+    }
+    return r;
+}
+
+Obj250L *create_child_render_work_and_optional_parent_matrix_candidate(void *m, f32 *ofs, s32 a, s32 id, s32 variant, s32 flags, void *update);
+void update_effect_with_random_yaw(Obj250L *e);
+/* Makes an effect at an actor; with mode 2 it makes two more, each a random height above it, at half size. */
+void spawn_actor_effect82_with_mode_selected_multiplicity_candidate(DrawObjFull *o, s32 mode) {
+    Obj250L *fx;
+    s32 big = mode >= 2;
+    f32 p[3];
+
+    fx = create_child_render_work_and_optional_parent_matrix_candidate(NULL, o->unk38, 0, 0x82, big, 0x1A193, update_effect_with_random_yaw);
+    if (fx != NULL) {
+        fx->unk23E = 0x100;
+        fx->scale = big == 1 ? 0.5f : 1.0f;
+    }
+    if (mode == 2) {
+        p[0] = o->unk38[0];
+        p[2] = o->unk38[2];
+        p[1] = o->unk38[1] + (f32)(func_001ADEF0(1) & 0xFFFF & 0x1F);
+        fx = create_child_render_work_and_optional_parent_matrix_candidate(NULL, p, 0, 0x82, big, 0x1A193, update_effect_with_random_yaw);
+        if (fx != NULL) {
+            fx->unk23E = 0x100;
+            fx->scale = 0.5f;
+        }
+        p[1] = o->unk38[1] + (f32)(func_001ADEF0(1) & 0xFFFF & 0x1F);
+        fx = create_child_render_work_and_optional_parent_matrix_candidate(NULL, p, 0, 0x82, big, 0x1A193, update_effect_with_random_yaw);
+        if (fx != NULL) {
+            fx->unk23E = 0x100;
+            fx->scale = 0.5f;
+        }
+    }
+}

@@ -929,3 +929,110 @@ void collision_proxy_classify_kind_two_room_mask_contact_and_publish_target_cand
 }
 #endif
 
+typedef struct {
+    u8 unk0[0x34];
+    struct GridHolder *owner;   /* 0x34 */
+    u8 unk38[0x44 - 0x38];
+    u8 mode;                    /* 0x44 */
+} GridUser;
+
+typedef struct GridHolder {
+    u8 pad0[0x38];
+    f32 pos[3];                 /* 0x38 */
+    u8 pad44[0x92 - 0x44];
+    s16 yaw;                    /* 0x92 */
+    u8 pad94[0xAC8 - 0x94];
+    s32 savedYaw;               /* 0xAC8 */
+    u8 padACC[0xBA0 - 0xACC];
+    u32 flags;                  /* 0xBA0 */
+    u8 padBA4[0xC74 - 0xBA4];
+    s8 unkC74;                  /* 0xC74 */
+    s8 unkC75;                  /* 0xC75 */
+    u8 padC76[0xCB0 - 0xC76];
+    u8 mode;                    /* 0xCB0 */
+} GridHolder;
+
+s32 choose_forward_xz_rectangle_exit_side_and_inset_target_candidate(void *pos, s16 yaw, void *user, f32 *out);
+s32 test_room_grid_object_direction_against_padded_static_mask_and_cell_owners_candidate(u8 id, s32 dir);
+void collision_proxy_publish_grid_object_interaction_mode_two_and_yaw_candidate(GridUser *u);
+#ifdef NON_MATCHING   /* same instruction count (58); the owner and the user pointer swap saved registers (s0/s1), which shifts the constant registers and the order of the switch tests */
+void collision_proxy_publish_grid_object_interaction_mode_two_and_yaw_candidate(GridUser *u) {
+    GridHolder *o = u->owner;
+    f32 out[4];
+    s32 side;
+
+    if ((o->flags & 0x4000) || o->mode != u->mode) {
+        side = choose_forward_xz_rectangle_exit_side_and_inset_target_candidate(o->pos, o->yaw, u, out) & 0xFF;
+        if ((s8)test_room_grid_object_direction_against_padded_static_mask_and_cell_owners_candidate(u->mode, side)) {
+            o->unkC74 = 1;
+            o->unkC75 = 2;
+            o->mode = u->mode;
+            switch (side & 0xFF) {
+            case 4:
+                o->savedYaw = 0x8000;
+                break;
+            case 1:
+                o->savedYaw = 0;
+                break;
+            case 8:
+                o->savedYaw = 0xC000;
+                break;
+            case 2:
+                o->savedYaw = 0x4000;
+                break;
+            }
+        }
+    }
+}
+#endif
+
+void ItemSlot_ChangeItem(u8 item, s64 result);
+s32 apply_owner_bank199_recipe_and_destroy_second_candidate(ItemSlot *a, ItemSlot *b, s64 result);
+#ifdef NON_MATCHING   /* same 94 instructions and control flow; saved registers are assigned in a shifted order (s0-s5), and the loop address and owner compare use other registers */
+s32 apply_owner_bank199_recipe_and_destroy_second_candidate(ItemSlot *a, ItemSlot *b, s64 result) {
+    u8 *p;
+    s64 k;
+    s16 count = 1;
+    s32 r = 0;
+    s32 i;
+    ItemSlot *s;
+    DrawObjFull *o;
+    u16 own = a->owner;
+
+    if (own >= 5) {
+        return 0;
+    }
+    k = (s16)result;
+    if (k >= 0) {
+        o = &D_00476DD0[own - 1];
+        for (i = 0; i < 0x20; i++) {
+            p = &o->unkC88[i];
+            if (*p != 0) {
+                s = &D_003967D0[*p];
+                if (s->active != 0 && s->unk6 == 0x199 && s->unk24 > 0) {
+                    s->unk24--;
+                    if (s->unk24 <= 0) {
+                        remove_actor_inventory_reference_and_detach_selected_instances_candidate(o, *p);
+                        ItemSlot_UseUp(*p);
+                    }
+                    break;
+                }
+            }
+        }
+        if (k == 0x1D) {
+            if (a->unk6 == 0x1C) {
+                count = a->unk24;
+            } else {
+                count = b->unk24;
+            }
+        }
+        ItemSlot_ChangeItem(a->index, result);
+        if (k == 0x1D) {
+            a->unk24 = count;
+        }
+        ItemSlot_UseUp(b->index);
+        r = 3;
+    }
+    return r;
+}
+#endif

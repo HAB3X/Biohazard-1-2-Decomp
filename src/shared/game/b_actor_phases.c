@@ -309,3 +309,83 @@ void play_actor_6c_alternate_shape_motion_then_enter_alignment_one_candidate(Thi
         break;
     }
 }
+
+extern f32 D_006FC1EC[];
+/* Plays motion 8 while moving the actor's height toward a limit, then motion 0x17, and saves its state when the
+   animation ends. */
+void func_00694C90(Thing *t) {
+    f32 a, b;
+    t->unk54A |= 5;
+    t->unkBA5 = 1;
+    t->unkBA3 = 3;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        if (!(200.0f + t->pos[1] < D_006FC1EC[0])) {
+            t->unkD0 = -8.0f;
+        } else {
+            t->unkD0 = 8.0f;
+        }
+        select_actor_6c_motion_with_state_dependent_blend_or_advance_existing_candidate(t, 8, 0.0f);
+        activate_actor_animation_track_banks(t);
+        break;
+    case 1:
+        tick_actor_animation_tracks_candidate(t, 1.0f);
+        t->pos[1] = t->pos[1] + t->unkD0;
+        if (t->unkD0 < 0.0f) {
+            a = t->pos[1];
+            b = 150.0f + D_006FC1EC[0];
+        } else {
+            a = 150.0f + D_006FC1EC[0];
+            b = t->pos[1];
+        }
+        if (a <= b) {
+            t->act[2]++;
+            select_actor_6c_motion_with_state_dependent_blend_or_advance_existing_candidate(t, 0x17, 0.0f);
+        }
+        break;
+    case 2:
+        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+            save_actor_6c_state(t);
+        }
+        break;
+    }
+}
+
+s16 func_346C50(f32 *from, f32 *to);
+void func_006998C0(Thing *t, s8 mode, s8 idx);
+void add_actor_6c_yaw_delta_clamped_ccd_outside_deadband_candidate(Thing *t, s16 a);
+void advance_actor_6c_horizontal_heading_parameter_toward_target_candidate(Thing *t, s16 a, f32 *to);
+void save_actor_6c_state_and_dispatch_variant_contact_action_candidate(Thing *t);
+extern f32 D_006FC1E8[];
+/* Plays motion 2, turns the actor toward the point D_006FC1E8, keeps its height within 5 units of the 200-250 band
+   above D_006FC1EC and, when the wait runs out, starts the contact action. */
+void func_00694E10(Thing *t) {
+    s16 yaw;
+    t->unkBA5 = 1;
+    t->unkBA3 = 3;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        t->unk9A = *(s16 *)t->unkC;
+        func_006998C0(t, 0, t->unk4);
+        select_actor_6c_motion_with_state_dependent_blend_or_advance_existing_candidate(t, 2, 48.0f);
+        activate_actor_animation_track_banks(t);
+        break;
+    case 1:
+        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Thing_PickTarget(t, 0xFA);
+        yaw = func_346C50(t->pos, D_006FC1E8);
+        add_actor_6c_yaw_delta_clamped_ccd_outside_deadband_candidate(t, yaw - t->rot[1]);
+        advance_actor_6c_horizontal_heading_parameter_toward_target_candidate(t, yaw - t->unk9A, D_006FC1E8);
+        if (250.0f + D_006FC1EC[0] < t->pos[1]) {
+            t->pos[1] -= 5.0f;
+        } else if (!(200.0f + D_006FC1EC[0] <= t->pos[1])) {
+            t->pos[1] += 5.0f;
+        }
+        if (--t->unkE <= 0) {
+            save_actor_6c_state_and_dispatch_variant_contact_action_candidate(t);
+        }
+        break;
+    }
+}

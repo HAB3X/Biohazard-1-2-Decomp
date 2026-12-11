@@ -553,3 +553,53 @@ void func_005524F0(DrawObjFull *owner, f32 *matrix, f32 *pos, s16 *rot, s32 item
         attach_contact_descriptor_from_three_banks_to_owner_packet((DrawObjFull *)s, D_006D56A2[(u8)item][0], 1);
     }
 }
+
+typedef struct WalkPose {
+    u8 pad00;
+    s8 visible;             /* 0x001 */
+    u8 pad02[0x8 - 0x2];
+    u8 step;                /* 0x008 */
+    u8 pad09[0xC - 0x9];
+    s16 timer;              /* 0x00C */
+    u8 pad0E[0x24 - 0xE];
+    struct WalkPose *follow; /* 0x024 */
+    u8 pad28[0x38 - 0x28];
+    f32 pos[3];             /* 0x038 */
+    u8 pad44[0x170 - 0x44];
+    f32 floorY;             /* 0x170 */
+} WalkPose;
+
+extern Vec3 D_006D5638;
+extern Vec3 D_006D5648;
+Obj250L *construct_secondary_follow_work_with_parent_variant_and_shared_render_callback(void *target, s32 b);
+/* Per-frame task: the first step makes the secondary follow work (or frees the effect when none can be made) and sets
+   its timer; then it moves by the fixed offset, drops to the floor, places the follow work and counts down. */
+void create_secondary_follow_work_then_walk_pose_on_floor_with_fixed_offset(WalkPose *e) {
+    Vec3 a = D_006D5638;
+    Vec3 b = D_006D5648;
+    WalkPose *follow = e->follow;
+    u8 kind;
+    Obj250L *work;
+
+    switch (e->step) {
+    case 0:
+        e->step++;
+        e->visible = 0;
+        work = construct_secondary_follow_work_with_parent_variant_and_shared_render_callback(e, 0);
+        if (work == NULL) {
+            clear_pose_work_active_and_render_flags_then_return_pool_record(e);
+            break;
+        }
+        e->follow = (WalkPose *)work;
+        e->timer = 0x4B0;
+        break;
+    case 1:
+        func_003404F0(e->pos, e->pos, &a.x);
+        e->pos[1] = e->floorY =Coll_GetFloorHeight(e->pos, &kind, 0xFF);
+        func_003404F0(follow->pos, e->pos, &b.x);
+        if (--e->timer < 0) {
+            e->step++;
+        }
+        break;
+    }
+}
