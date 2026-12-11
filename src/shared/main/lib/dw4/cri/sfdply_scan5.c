@@ -28,6 +28,14 @@
 #include "dw4/cri/mps.h"
 #include "dw4/cri/uty.h"
 #include "dw4/cri/sfd.h"
+#ifdef VERSION_F2   /* File 2's names for these */
+#define func_00172438 sfply_ExecOneSub
+#define func_00172918 sfply_StatFin
+#define func_001728A8 sfply_StatPlay
+#define func_00172808 sfply_StatStby
+#define func_001724A8 sfply_StatPrep
+#define func_00172478 sfply_StatStop
+#endif
 
 void sfply_ExecOne(SfdPly *h);
 

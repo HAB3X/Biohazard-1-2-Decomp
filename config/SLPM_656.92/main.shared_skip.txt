@@ -74,7 +74,6 @@ m2v_GetErrInf  # link: uses a discarded function
 m2v_SetErrFunc  # link: uses a discarded function
 mwPlyGetNumSkipDisp  # link: multiple definition of `mwPlyGetNumSkipDisp'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_lib_dw4_
 mwPlyGetNumSkipEmptyB  # link: multiple definition of `mwPlyGetNumSkipEmptyB'; build/SLPM_656.92/main/c/src_SLPM_656.92_main_lib_dw
-mwSfdExecDecSvrHndl  # link: undefined reference to `func_00163A30'
 precompute_root_matrix_caches  # try.py: 143 of 139 instructions differ (148 here)
 prepare_area_member_update_aux  # link: undefined reference to `D_003BB520'
 read_actor_resource_signed_byte7  # try.py: 1 of 11 instructions differ
@@ -119,7 +118,6 @@ sfd_FinishModules  # link: uses a discarded function
 sfhds_GetHd  # link: uses a discarded function
 sfmps_GetHd  # link: uses a discarded function
 sfmps_UpdateOther  # link: uses a discarded function
-sfply_ExecOne  # link: undefined reference to `func_00172438'
 sfvom_ChkPrepFlg  # link: uses a discarded function
 sfvom_ChkTermFlg  # link: multiple definition of `sfvom_ChkTermFlg'; build/SLPM_656.92/main/c/src_shared_main_lib_dw4_cri_sfdo
 sfxcnv_MakeTable  # link: undefined reference to `func_0017C500'

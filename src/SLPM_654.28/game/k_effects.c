@@ -510,3 +510,46 @@ void task_copy_anchor_matrices_and_apply_motion_window_scale_for_f7_candidate(An
         break;
     }
 }
+
+#include "shot.h"
+
+typedef struct {
+    s16 v[4];
+} Rot4;
+
+Shot *func_00551E30(s32 last);
+void Shot_Update(Shot *s);
+extern s8 D_006D56A0[][5];
+extern s8 D_006D56A1[][5];
+extern s8 D_006D56A2[][5];
+extern u16 D_003065AC[];
+extern s16 D_0023BDA4;
+extern u8 D_00341EB0[];
+
+/* Creates a shot of weapon `item` for an actor in the current room, flying by the given matrix, position and angles for 180 frames. */
+void func_005524F0(DrawObjFull *owner, f32 *matrix, f32 *pos, s16 *rot, s32 item, s32 weapon) {
+    Shot *s;
+
+    if (owner->unk1E2 == D_003065AC[0] && (s = func_00551E30(1)) != NULL) {
+        s->active = 1;
+        s->type = 9;
+        s->item = item;
+        s->kind = D_006D56A0[(u8)item][0];
+        s->kind += 6;
+        s->weapon = weapon;
+        s->unk30 = D_006D56A1[(u8)item][0];
+        s->update = Shot_Update;
+        s->draw = D_00341EB0;
+        s->owner = owner;
+        s->owner2 = owner;
+        s->unk31 = 0x40 - D_0023BDA4;
+        s->life = 0xB4;
+        *(Vec3 *)s->pos = *(Vec3 *)pos;
+        *(Rot4 *)s->rot = *(Rot4 *)rot;
+        s->mtx = *(Mat44 *)matrix;
+        s->unkC4 = 0;
+        s->unkC0 = 0;
+        s->unkC8 = 0;
+        attach_contact_descriptor_from_three_banks_to_owner_packet((DrawObjFull *)s, D_006D56A2[(u8)item][0], 1);
+    }
+}

@@ -1032,3 +1032,137 @@ void construct_type7_local_flight_effect_from_mapped_style_and_matrix_y_axis_bea
         }
     }
 }
+
+/* The choice menu's work block: step (0x04), cursor (0x0C), the three confirmation flags (0x60, 0x6C, 0x70), notification id (0x64) and message base (0x68). */
+typedef struct {
+    u8 pad0[4];
+    s8 step;            /* 0x04 */
+    u8 pad5[7];
+    s16 cursor;         /* 0x0C */
+    u8 padE[0x60 - 0xE];
+    u32 flagA;          /* 0x60 */
+    u8 notice;          /* 0x64 */
+    u8 pad65[3];
+    s32 msg;            /* 0x68 */
+    u32 flagB;          /* 0x6C */
+    u32 flagC;          /* 0x70 */
+} ChoiceWork;
+
+extern Vec3 D_006D5380;
+extern s32 D_003063E0[];
+extern s32 D_0048C020[];
+extern u8 D_0048C019[];
+extern u32 D_48ADD0[];
+extern u32 D_48AD90[];
+extern u8 D_003AEF55[];
+extern s16 D_003AEF56[];
+extern u8 D_3AEF84[];
+extern u8 D_4778A4[];
+s32 test_selected_player_BA0_mask20000(Vec3 *p);
+void DemoCameraRequest(s32 id, s32 bank);
+void EvFlag_PutAsOurs(s32 id, s32 on);
+void patch_selected_color_markup(s32 msg, s16 cursor, s32 a);
+void display_indexed_task_message_without_extra_parameter_candidate(s32 msg, u16 color);
+void publish_selected_notification_ID_duration_and_active_record_candidate(u8 n, u16 v);
+void request_mode0_spk_text_with_explicit_lifetime_priority_one(s32 a, s32 d);
+void request_bank2_sound_remapped(Vec3 *pos, s32 a);
+
+/* Three-choice menu tick: step 0 opens it, step 1 moves the cursor and confirms or cancels, step 2 picks the reply by the choice and the flags set, then step 3 closes it. */
+void tick_work_three_choice_flag_dependent_confirmation_and_spatial_sound_candidate(ChoiceWork *w);
+#ifdef NON_MATCHING   /* 4 extra instructions and different registers: the work pointer lands in s1 instead of s3, the step-3 store of the first check keeps a second 'li v1,3', and the flag-reply branches in step 2 are laid out differently */
+void tick_work_three_choice_flag_dependent_confirmation_and_spatial_sound_candidate(ChoiceWork *w) {
+    Vec3 pos;
+    s32 reply;
+    u32 a;
+    u32 b;
+    u32 c;
+
+    pos = D_006D5380;
+    if (test_selected_player_BA0_mask20000(&D_006D5380) != 0) {
+        w->step = 3;
+    } else {
+        D_0048C019[0] = 3;
+    }
+    switch (w->step) {
+    case 0:
+        w->step++;
+        publish_actor_pending_interaction_code_candidate(&D_00476DD0[D_0048BF7D[0]], 5);
+        D_4778A4[D_0048BF7D[0] * 0x10E0] = 2;
+        publish_selected_notification_ID_duration_and_active_record_candidate(w->notice, 0xFFFF);
+        w->cursor = 2;
+        patch_selected_color_markup(w->msg, w->cursor, 3);
+        display_indexed_task_message_without_extra_parameter_candidate(w->msg, 1);
+        return;
+    case 1:
+        if (D_003063E0[0] & 0xC) {
+            DemoCameraRequest(0xB, 0);
+            if (D_003063E0[0] & 4) {
+                w->cursor = w->cursor == 0 ? 2 : w->cursor - 1;
+            } else {
+                w->cursor = w->cursor == 2 ? 0 : w->cursor + 1;
+            }
+        } else if (D_0048C020[0] & 0x20) {
+            DemoCameraRequest(0xC, 0);
+            if (w->cursor == 2) {
+                w->step = 3;
+            } else {
+                w->step = 2;
+            }
+        } else if (D_0048C020[0] & 0x10) {
+            w->step = 3;
+        }
+        patch_selected_color_markup(w->msg, w->cursor, 3);
+        display_indexed_task_message_without_extra_parameter_candidate(w->msg, 1);
+        return;
+    case 2:
+        reply = 0;
+        a = D_48ADD0[w->flagA >> 5] & (1 << (w->flagA & 0x1F));
+        b = D_48AC10[w->flagB >> 5] & (1 << (w->flagB & 0x1F));
+        c = D_48AC10[(w->flagB + 1) >> 5] & (1 << ((w->flagB + 1) & 0x1F));
+        if (w->cursor == 0) {
+            if (a != 0) {
+                reply = 1;
+            } else if (c != 0) {
+                reply = 2;
+            } else if (b == 0) {
+                reply = 3;
+                request_bank2_sound_remapped(&pos, 0x7D);
+            } else {
+                EvFlag_PutAsOurs(w->flagA, 1);
+            }
+        }
+        if (w->cursor == 1) {
+            if (a != 0) {
+                reply = 1;
+                if ((D_48AD90[w->flagC >> 5] & (1 << (w->flagC & 0x1F))) == 0) {
+                    reply = 2;
+                    if (c == 0) {
+                        reply = 3;
+                        request_bank2_sound_remapped(&pos, 0x7D);
+                        EvFlag_PutAsOurs(w->flagC, 1);
+                    }
+                }
+            } else {
+                reply = 2;
+                if (c == 0) {
+                    reply = 3;
+                    request_bank2_sound_remapped(&pos, 0x7D);
+                }
+            }
+        }
+        if (reply != 0) {
+            request_mode0_spk_text_with_explicit_lifetime_priority_one((w->msg + reply) & 0xFFFF, 0x3C);
+        }
+    case 3:
+        if (w->notice != 0xFF) {
+            if (D_003AEF55[0] == w->notice) {
+                D_003AEF56[0] = 0;
+                D_3AEF84[D_003AEF55[0] * 0x198] = 0;
+            }
+        }
+        publish_actor_pending_interaction_code_candidate(&D_00476DD0[D_0048BF7D[0]], 0);
+        Job_Clear(w);
+        return;
+    }
+}
+#endif

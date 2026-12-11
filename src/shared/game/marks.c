@@ -500,17 +500,19 @@ void invalidate_local_registry_ownership(void) {
 }
 
 /* Once a frame: sends the marks' changes (and the queued 5-byte messages) to the others. */
-#ifdef NON_MATCHING /* not matching: 148 instructions differ (original: 129) */
+#ifdef NON_MATCHING /* 122 words against 129: the original keeps the message and payload addresses in two registers set after the loop test, and src in its own register through the first loop */
 void service_room_entity_owner_changes_and_flush_queued_payloads(void) {
-    u8 msg[4];
-    u8 body[0x10];
-    s32 up = is_session_up();
-    u8 *q = D_0070F8B0 + 8;
+    MarkQueue *q = (MarkQueue *)D_0070F8B0;
+    u8 msg[0x10];
+    NetMsg *pm = (NetMsg *)msg;
+    u8 *src;
     u8 *out;
     Mark *m;
     s32 i;
     u8 s;
+    s32 up = is_session_up();
 
+    src = q->msg[0];
     if (up != 0) {
         for (i = 0, m = D_0070F9F8; i < 0x40; i++, m++) {
             if (m->used != 0) {
@@ -521,23 +523,23 @@ void service_room_entity_owner_changes_and_flush_queued_payloads(void) {
                 }
             }
         }
-        q = D_0070F8B0 + 8;
+        src = q->msg[0];
     }
-    while (((s32 *)D_0070F8B0)[0] != 0) {
-        msg[0] = 0;
-        msg[1] = 9;
-        msg[3] = 0;
-        msg[2] = D_0048BF60.unk1D | 0x80;
-        memcpy(body, q, 5);
-        func_001AF000(0xA, (NetMsg *)msg, 0, 4);
-        q += 5;
-        ((s32 *)D_0070F8B0)[0]--;
+    while (q->n != 0) {
+        pm->type = 0;
+        pm->len = 9;
+        pm->unk3 = 0;
+        pm->idx = D_0048BF60.unk1D | 0x80;
+        memcpy(pm->data, src, 5);
+        func_001AF000(0xA, pm, 0, 4);
+        src += 5;
+        q->n--;
     }
     if (up == 0) {
         return;
     }
-    out = D_0070F8B0 + 0xC + ((s32 *)D_0070F8B0)[1] * 2;
-    if ((u32)(((s32 *)D_0070F8B0)[1] * 2 + 4) >= 0x141) {
+    out = (u8 *)q + 0xC + q->changes * 2;
+    if ((u32)(q->changes * 2 + 4) >= 0x141) {
         return;
     }
     for (i = 0, m = D_0070F9F8; i < 0x40; i++, m++) {
@@ -550,18 +552,18 @@ void service_room_entity_owner_changes_and_flush_queued_payloads(void) {
             out[0] = i;
             out[1] = s;
             out += 2;
-            ((s32 *)D_0070F8B0)[1]++;
+            q->changes++;
             if (s == 0xFF) {
                 initialize_scene_record_request(m, s);
             }
         }
     }
-    if (((s32 *)D_0070F8B0)[1] > 0) {
-        D_0070F8B0[8] = 1;
-        D_0070F8B0[9] = ((s32 *)D_0070F8B0)[1] * 2 + 4;
-        D_0070F8B0[0xB] = 0;
-        D_0070F8B0[0xA] = 0xFF;
-        func_001AF000(0xA, (NetMsg *)(D_0070F8B0 + 8), 0, 4);
+    if (q->changes > 0) {
+        ((u8 *)q)[8] = 1;
+        ((u8 *)q)[9] = q->changes * 2 + 4;
+        ((u8 *)q)[0xB] = 0;
+        ((u8 *)q)[0xA] = 0xFF;
+        func_001AF000(0xA, (NetMsg *)((u8 *)q + 8), 0, 4);
     }
 }
 #endif

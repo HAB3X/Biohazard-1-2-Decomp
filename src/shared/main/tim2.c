@@ -215,19 +215,23 @@ static Tim2Picture *walk_tim2_picture_records(Tim2File *tim, s32 index) {
 }
 #pragma pop
 
-#ifdef NON_MATCHING   /* register allocation around the static alignment helper differs */
+#ifdef NON_MATCHING   /* same 53 instructions; mipmaps count, picture pointer and loop counter sit in other registers (20 words), and the two helper calls use another address */
 /* The image of a mipmap level. */
 u8 *locate_tim2_first_mip_payload(Tim2File *tim, s32 index, s32 mip) {
     u32 *sizes[8];
-    u8 *p = (u8 *)walk_tim2_picture_records(tim, 0);
-    Tim2Picture *ph = (Tim2Picture *)p;
-    s32 n = ph->mipmaps;
-    s32 hsize = 0x30;
+    u8 *p;
+    s32 n;
+    Tim2Picture *ph;
+    s32 hsize;
     s32 i;
     s32 off;
     s32 k;
     Tim2MipHeader *pm;
 
+    ph = (Tim2Picture *)walk_tim2_picture_records(tim, 0);
+    n = ph->mipmaps;
+    p = (u8 *)ph;
+    hsize = 0x30;
     if (n > 1) {
         pm = (Tim2MipHeader *)(ph + 1);
         k = n - 1;

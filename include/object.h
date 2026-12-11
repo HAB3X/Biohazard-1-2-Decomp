@@ -523,13 +523,14 @@ typedef struct Npc {
     s8 unkFCD;          /* 0xFCD: how it looks for a player (func_005F3C90) */
     u8 unkFCE;
     s8 unkFCF;          /* 0xFCF: state */
-    s8 unkFD0[4];       /* 0xFD0 */
+    u8 unkFD0[4];       /* 0xFD0 */
     u8 unkFD4[2];
     u8 unkFD6;          /* 0xFD6 */
     s8 unkFD7;          /* 0xFD7 */
     f32 unkFD8;         /* 0xFD8: how near it follows */
     f32 unkFDC[3];      /* 0xFDC: where it walks to */
-    u8 unkFE8[0xFF6 - 0xFE8];
+    u8 unkFE8[0xFF4 - 0xFE8];
+    u16 unkFF4;         /* 0xFF4 */
     u8 unkFF6;          /* 0xFF6: what it looks for (a player number, character, NPC model...) */
     u8 unkFF7[0x101F - 0xFF7];
     u8 unk101F;         /* 0x101F */

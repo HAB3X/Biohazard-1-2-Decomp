@@ -239,3 +239,74 @@ void request_session_text_and_display_when_priority_admitted(NetSessionTextWork 
         break;
     }
 }
+extern s32 D_003065F4[];
+
+/* The lobby avatar record for a slot: the buffer base plus 0x10E0 bytes per slot. */
+s32 resolve_lobby_avatar_slot_without_bounds_check(s32 slot);
+#ifdef NON_MATCHING   /* 4 words: the compiler loads the buffer pointer after the multiply, the original loads it first and uses another temp register */
+s32 resolve_lobby_avatar_slot_without_bounds_check(s32 slot) {
+    return D_003065F4[0] + slot * 0x10E0;
+}
+#endif
+typedef struct {
+    f32 a[4];           /* 0x0 */
+    f32 b[4];           /* 0x10 */
+    f32 c[3];           /* 0x20 */
+    f32 d;              /* 0x2C */
+    f32 e;              /* 0x30 */
+} NetSceneLightRec;
+
+typedef struct {
+    s32 type;
+    s32 count;
+    s32 offset;
+    u8 pad[0x68];
+    NetSceneLightRec recs[1];   /* 0x74 */
+} NetSceneLightHead;
+
+extern s8 D_0023C044;
+void *func_00549BA0(void *src, u8 a, u8 b, void *pool);
+
+/* Loads a scene's light file and adds each of its records to the pool of eight. */
+void load_scene_lights_and_populate_eight_record_pool(void *pool, s32 scene);
+#ifdef NON_MATCHING   /* 2 words more: the original loads the record count into a1 in the delay slot of the type test, then bnez/nop/b for the early return; here a single beqz to the exit, and base/src land in swapped saved registers */
+void load_scene_lights_and_populate_eight_record_pool(void *pool, s32 scene) {
+    NetSceneLightHead *head;
+    char name[64];
+    NetSceneLightRec rec;
+    f32 *pb;
+    f32 *pc;
+    f32 *pd;
+    f32 *pe;
+    NetSceneLightHead *base;
+    NetSceneLightRec *src;
+    u32 i;
+
+    memset(pool, 0, 0x1C0);
+    head = (NetSceneLightHead *)D_003065DC[0];
+    D_0023C044 = 0;
+    sprintf(name, D_005F2800, D_005F2808, scene);
+    if (gfx_decode_image_dispatch(name, head, 0x10001, 0) != 0) {
+        if (head->type == 4) {
+            if (head->count == 0) {
+                return;
+            }
+            base = (NetSceneLightHead *)((u8 *)D_003065DC[0] + head->offset);
+            i = 0;
+            pb = rec.b;
+            pd = &rec.d;
+            pe = &rec.e;
+            pc = rec.c;
+            for (; i < base->count; i++) {
+                src = &base->recs[i];
+                memcpy(rec.a, src->a, 0x10);
+                memcpy(pb, src->b, 0x10);
+                memcpy(pc, src->c, 0xC);
+                *pd = src->d;
+                *pe = src->e;
+                func_00549BA0(&rec, 0, 1, pool);
+            }
+        }
+    }
+}
+#endif

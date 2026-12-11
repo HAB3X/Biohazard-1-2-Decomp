@@ -104,9 +104,9 @@ void apply_stick_dead_zone(s32 player, s32 which, PadStick *out) {
     out->y = rescale_axis_past_dead_zone(scale, out->y, dead);
 }
 
-#ifdef NON_MATCHING   /* the original has both helpers inlined and shares them differently */
+#ifdef NON_MATCHING /* 4 words fewer than the original: it keeps the address of the second stick in s0 and the loop counter in s1, and reuses s3 for both Ctrl pointers; here the counter is in s0 and the pointers differ */
 /* Clears a controller's buttons, stick magnitudes, angles and positions. */
-static void ctrl_clear(Ctrl *c) {
+static inline void ctrl_clear(Ctrl *c) {
     c->cur = 0;
     c->pressed = 0;
     c->released = 0;
@@ -121,7 +121,7 @@ static void ctrl_clear(Ctrl *c) {
 }
 
 /* Shifts the controller's button history and copies the new input into it. */
-static void ctrl_update(Ctrl *c, Input *in) {
+static inline void ctrl_update(Ctrl *c, Input *in) {
     c->prev[2] = c->prev[1];
     c->prev[1] = c->prev[0];
     c->prev[0] = c->cur;
@@ -141,8 +141,7 @@ static void ctrl_update(Ctrl *c, Input *in) {
 /* Updates every player's controller from the pad input, clearing the ones that are not connected. */
 void func_001AF820(void) {
     s32 i;
-    PadStick r;
-    PadStick l;
+    PadStick st[2];
 
     for (i = 0; i < D_0023BB90; i++) {
         if (D_0023BAB8[i].status != 1) {
@@ -150,8 +149,8 @@ void func_001AF820(void) {
             ctrl_clear(&D_00306410[i]);
         }
         ctrl_update(&D_003064D0[i], &D_0023BAB8[i]);
-        apply_stick_dead_zone(i, 0, &r);
-        apply_stick_dead_zone(i, 1, &l);
+        apply_stick_dead_zone(i, 0, &st[0]);
+        apply_stick_dead_zone(i, 1, &st[1]);
         ctrl_update(&D_00306410[i], &D_0023BABC[i]);
     }
 }

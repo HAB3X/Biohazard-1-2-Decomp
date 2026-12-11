@@ -65,7 +65,10 @@ typedef struct {
 typedef struct {
     s8 active;          /* 0x000 */
     s8 visible;         /* 0x001 */
-    u8 unk2[6];
+    u8 unk2[2];
+    u8 unk4;
+    u8 index;           /* 0x005: its number among the room's lights */
+    u8 unk6[2];
     u8 state;           /* 0x008 */
     u8 step;            /* 0x009 */
     u8 unkA[2];
@@ -73,7 +76,9 @@ typedef struct {
     s16 period;         /* 0x00E */
     s16 blinkA;         /* 0x010 */
     s16 blinkB;         /* 0x012 */
-    u8 unk14[0x24 - 0x14];
+    void *update;       /* 0x014 */
+    void *draw;         /* 0x018 */
+    u8 unk1C[0x24 - 0x1C];
     RoomLight *light;   /* 0x024 */
     u8 unk28[0x30 - 0x28];
     u8 mtxId;           /* 0x030 */
@@ -116,7 +121,7 @@ typedef struct {
     f32 unk22C;         /* 0x22C */
     f32 unk230;         /* 0x230 */
     s32 unk234;         /* 0x234 */
-    u8 unk238[2];
+    s16 kind;           /* 0x238 */
     s16 unk23A;         /* 0x23A: 1 ..., 0x10 its own matrix at the camera */
     s16 unk23C;         /* 0x23C */
     s16 unk23E;         /* 0x23E */
@@ -155,34 +160,35 @@ void add_matrix_translation_xyz(f32 x, f32 y, f32 z, f32 *m);
 void flmatGetTrans(f32 *out, const f32 *m);
 f32 Key_Interpolate(LightKey *keys, s32 frame, s32 n);
 
-#ifdef NON_MATCHING /* first draft; 114 instructions differ (original: 175) */
+#ifdef NON_MATCHING /* 2 words: the original forms the address of the blink flag (addiu a1,s1,0x13A) in the branch delay slot and stores the 1 through it; ours stores it straight off s1 */
+/* Sets up the light effect for room light i. */
 void instantiate_scene_render_program_work(s32 i) {
+    LightFx *p;
     RoomLight *l;
-    Obj250L *p;
-    u8 *q;
     s32 k;
 
-    if (D_003639A0[0] == 0 || D_003639A0[0] < i) {
+    if (D_003639A0[0] == 0) {
+        return;
+    }
+    if (i > D_003639A0[0]) {
         return;
     }
     l = &D_00363310[i];
-    p = func_00620280(NULL, 1, 0);
-    if (p == NULL) {
+    if ((p = (LightFx *)func_00620280(NULL, 1, 0)) == NULL) {
         return;
     }
-    q = (u8 *)p;
-    p->unk0 = 1;
+    p->active = 1;
     p->update = tick_scene_render_program_channels_atlas;
     p->unk4 = 0;
     p->draw = D_00341EB0;
-    *(s32 *)(q + 0x44) = 0;
-    *(s32 *)(q + 0x48) = 0;
-    *(s32 *)(q + 0x4C) = 0;
-    p->unkC = 0;
-    p->unkE = 0;
-    p->unk10 = 0;
+    p->ofs[0] = 0;
+    p->ofs[1] = 0;
+    p->ofs[2] = 0;
+    p->timer = 0;
+    p->period = 0;
+    p->blinkA = 0;
     for (k = 0; k < 0x20; k++) {
-        ((s16 *)(q + 0xF0))[k] = 0;
+        ((s16 *)p->frames)[k] = 0;
     }
     p->flags = 0xC3D3;
     if (l->flags & 1) {
@@ -192,44 +198,44 @@ void instantiate_scene_render_program_work(s32 i) {
         }
     }
     p->unk23A = 0;
-    *(s32 *)(q + 0x228) = 0;
-    *(s32 *)(q + 0x22C) = 0;
+    p->unk228 = 0;
+    p->unk22C = 0;
     if (l->flags & 4) {
         p->unk23A = 1;
     }
     if (l->flags & 0x10) {
         p->unk23A = 0x10;
     }
-    q[0x13A] = 0;
+    p->blink = 0;
     if (l->flags & 8) {
-        *(f32 *)(q + 0x130) = 1.0f / l->blink[0];
-        *(f32 *)(q + 0x134) = 1.0f / l->blink[1];
-        q[0x138] = l->blink[0];
-        q[0x139] = l->blink[1];
-        q[0x13A] = 1;
-        *(s32 *)(q + 0x18C) = l->unk1C;
-        p->unkC = l->unk7;
-        p->unkE = l->unk7;
+        p->stepA = 1.0f / l->blink[0];
+        p->stepB = 1.0f / l->blink[1];
+        p->countA = l->blink[0];
+        p->countB = l->blink[1];
+        p->blink = 1;
+        p->delay = l->unk1C;
+        p->timer = l->unk7;
+        p->period = l->unk7;
     }
-    p->unk10 = 0;
-    p->unk12 = 0;
-    q[0x32] = l->unk3 + 1;
-    p->unk30 = l->mtx;
-    *(s16 *)(q + 0x238) = l->kind;
-    *(u16 *)(q + 0x23C) = l->unk8;
-    *(u16 *)(q + 0x23E) = l->unkA;
-    p->unk1F4 = D_0036397C;
-    *(f32 *)(q + 0x198) = l->unk20[0];
-    *(f32 *)(q + 0x19C) = l->unk20[1];
-    p->target = l;
+    p->blinkA = 0;
+    p->blinkB = 0;
+    p->group = l->unk3 + 1;
+    p->mtxId = l->mtx;
+    p->kind = l->kind;
+    p->unk23C = l->unk8;
+    p->unk23E = l->unkA;
+    p->def = (LightDef *)D_0036397C;
+    p->unk198 = l->unk20[0];
+    p->unk19C = l->unk20[1];
+    p->light = l;
     if (!(p->unk23A & 0x10)) {
-        p->mtx = (Mat44 *)(*(u8 **)((u8 *)&D_00306590 + 0x68) + (p->unk30 << 6));
+        p->mtx = (Mat44 *)(*(u8 **)((u8 *)&D_00306590 + 0x68) + (p->mtxId << 6));
     } else {
-        flmatInit((f32 *)(q + 0x50));
-        p->mtx = (Mat44 *)(q + 0x50);
+        flmatInit((f32 *)&p->own);
+        p->mtx = &p->own;
         p->flags |= 0x10000;
     }
-    p->unk5 = i;
+    p->index = i;
 }
 #endif
 

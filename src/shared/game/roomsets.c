@@ -504,16 +504,16 @@ void RoomObj_AddCollision(RoomExtraSlot *s) {
 #endif
 
 /* The room grid: the room's own cells (from the room data) plus what is placed. */
-#ifdef NON_MATCHING   /* loop registers (the row pointer and y counter) */
 void RoomObj_BuildGrid(void) {
-    RoomExtraSlot *s;
     s32 i;
+    RoomExtraSlot *s;
     s32 x;
-    s32 y1;
+    s32 xi;
     s32 x1;
     s8 *r;
     s32 y0;
     s32 y;
+    s32 y1;
 
     memcpy(D_00711080, D_00395EA0.a, sizeof(D_00395EA0.a));
     for (i = 0, s = D_00395720; i < 32; i++, s++) {
@@ -530,15 +530,14 @@ void RoomObj_BuildGrid(void) {
                 y0 = s->y + r[1];
                 y1 = s->y + r[3];
             }
-            for (; x < x1; x++) {
+            for (xi = x; xi < x1; xi++) {
                 for (y = y0; y < y1; y++) {
-                    D_00711080[x][y >> 5] |= 1 << (y & 0x1F);
+                    D_00711080[xi][y >> 5] |= 1 << (y & 0x1F);
                 }
             }
         }
     }
 }
-#endif
 
 /* The slot that takes cell (x, y) of the room grid, or -1. */
 s8 RoomObj_AtCell(s8 x, s8 y) {

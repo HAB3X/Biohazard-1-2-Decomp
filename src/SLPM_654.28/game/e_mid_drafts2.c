@@ -239,7 +239,7 @@ RelocDescriptor *lookup_record_relocation_descriptor_by_two_keys_and_slot_candid
 s8 *lookup_record_route_sequence_for_type_bank_and_selector_candidate(EnemySet *rec);
 f32 plFCVFcurveInterpolateHermite(f32 t, f32 p0, f32 t0, f32 m0, f32 p1, f32 t1, f32 m1);
 void reflect_entity_yaw_across_horizontal_axis_derived_from_vector_candidate(DrawObjFull *o, f32 *v);
-void refresh_actor_control_and_snapshot_current_substate_candidate(s32 index, s32 a);
+void refresh_actor_control_and_snapshot_current_substate_candidate(DrawObjFull *o);
 void request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(DrawObjFull *t, s32 motion, f32 start);
 void request_bank2_sound_remapped(f32 *at, s32 id);
 s32 resolve_interaction_pose_through_two_id_banks_candidate(u8 id, DrawObjFull *o, Vec3 *out, s32 *frame);
@@ -524,7 +524,6 @@ void tick_linked_scaled_action(DrawObjFull *o) {
 }
 #endif
 
-#ifdef NON_MATCHING   /* 39 words (the original keeps the state constant 1 in a2 and the switch value in a1); next: try the actor pointer copied into a saved register later */
 /* Refills the actor's health and clears its owner, then moves it to the spot of its room slot's relocation descriptor and starts the state that descriptor asks for. */
 void relocate_actor_to_room_slot(DrawObjFull *o) {
     RelocView *v = (RelocView *)o;
@@ -544,7 +543,7 @@ void relocate_actor_to_room_slot(DrawObjFull *o) {
         o->unk544 = o->unk546;
         v->unkC2E = 0;
         D_0071A000[o->unkB98][0x75] = 0;
-        refresh_actor_control_and_snapshot_current_substate_candidate(o->unkB98, 1);
+        refresh_actor_control_and_snapshot_current_substate_candidate(o);
         v->unkD2F = 0;
         v->unkD2E = 0;
         break;
@@ -582,7 +581,6 @@ void relocate_actor_to_room_slot(DrawObjFull *o) {
         break;
     }
 }
-#endif
 
 #ifdef NON_MATCHING   /* 4 words (the compare of the state at 0x520 compiles to sltiu into a different register than the original and the first compare chain differs); next: try a switch on the state with ranges merged into one case */
 /* Picks the motion variant byte (act[3]) of the actor's current action and step: a random variant for most steps, or a variant from the head-look range for steps 9 and 2. */

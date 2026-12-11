@@ -396,24 +396,29 @@ void Job_Clear(void *j);
 #define LIFT_LIST_MODELS(job) \
     do { \
         LiftedModel *m_; \
-        for (m_ = (LiftedModel *)D_0023BDDC; m_ != NULL; m_ = m_->next) { \
+        m_ = (LiftedModel *)D_0023BDDC; \
+        while (m_ != NULL) { \
             if (m_->kind == 0x1A) { \
+                m_ = m_->next; \
                 continue; \
             } \
             if (m_->active != 0 && m_->visible != 0) { \
                 m_->y = m_->baseY + (job)->offset; \
             } \
+            m_ = m_->next; \
         } \
     } while (0)
 
 /* Runs the lift of a puzzle room while a player is in room 0x3E: it raises or lowers the room's models, and when its
    time is up sets its event flag and ends. */
-#ifdef NON_MATCHING /* REG-ONLY, 113 words off, confidence high: asm read in full; 181 against 193 instructions, the original keeps the list walk and the group loop in saved registers; next: write the player scan with a pointer into the player pool */
+#ifdef NON_MATCHING /* REG-ONLY, 17 words off: same 193 instructions; in the group loop the original keeps the group counter in a2, the constant 5 in a1 and the model offset in a0, mine uses t0, a0 and a1 */
 void tick_actor_category_five_scene_and_actor_vertical_offset_candidate(LiftJob *job) {
-    s32 occupied = 0;
+    s32 *args = job->args;
+    u8 *scene = D_00470090;
     s32 i;
-    s32 g;
+    s32 occupied = 0;
     s32 j;
+    s32 g;
 
     for (i = 0; i < D_0023BE14; i++) {
         if (D_00476DD0[i].unk1E2 == 0x3E && (Char_IsOutOfGame(&D_00476DD0[i], 0) & 0xFF) == 0) {
@@ -427,13 +432,17 @@ void tick_actor_category_five_scene_and_actor_vertical_offset_candidate(LiftJob 
     case 0:
         job->step++;
         job->savedStep = job->step;
-        job->timer = job->args[0];
+        job->timer = args[0];
         job->type = 0x63;
-        job->offset = job->args[2] ? -2000 : 0;
+        if (args[2]) {
+            job->offset = -2000;
+        } else {
+            job->offset = 0;
+        }
         LIFT_LIST_MODELS(job);
         break;
     case 1:
-        if (job->args[2]) {
+        if (args[2]) {
             job->offset += 10;
             if (job->offset >= 0x76C) {
                 job->offset = 0x44C;
@@ -444,24 +453,27 @@ void tick_actor_category_five_scene_and_actor_vertical_offset_candidate(LiftJob 
                 job->offset = -0xBB8;
             }
         }
-        for (g = 0; g < D_00470090[3]; g++) {
-            for (j = 0; j < D_00470090[4 + g]; j++) {
-                s32 model = D_00470090[0x2B20 + g] + j;
+        for (g = 0; g < scene[3]; g++) {
+            u8 *group = scene + g;
+            u8 *first = group + 0x2B20;
+            u8 *count = group + 4;
+
+            for (j = 0; j < *count; j++) {
+                s32 model = *first + j;
 
                 if (model != 5) {
-                    ((f32 *)(D_00470090 + (model << 6) + 0xB20))[13] = ((f32 *)(D_00470090 + (model << 6) + 0x4D30))[13] + job->offset;
+                    ((f32 *)(scene + (model << 6) + 0xB20))[13] = ((f32 *)(scene + (model << 6) + 0x4D30))[13] + job->offset;
                 }
             }
         }
         LIFT_LIST_MODELS(job);
-        job->timer--;
-        if (job->timer > 0) {
+        if (--job->timer > 0) {
             break;
         }
         job->step++;
         /* fall through */
     case 2:
-        EvFlag_PutAsOurs(job->args[1], 1);
+        EvFlag_PutAsOurs(args[1], 1);
         Job_Clear(job);
         break;
     case 0x63:
@@ -472,6 +484,20 @@ void tick_actor_category_five_scene_and_actor_vertical_offset_candidate(LiftJob 
 }
 #endif
 
+/* The counter job's own data. */
+typedef struct {
+    s32 flag;               /* 0x00: the event flag it sets at the end */
+    s32 last;               /* 0x04: the counter's value when it last looked */
+    s32 firstResource;      /* 0x08: the resource of the first child */
+    s32 row;                /* 0x0C: the counter's room */
+    s32 col;                /* 0x10: and its slot */
+    u8 pad14[4];
+    void *child[2];         /* 0x18 */
+    u8 pad20[8];
+    u8 children;            /* 0x28: how many it started */
+    u8 started;             /* 0x29 */
+} CounterData;
+
 /* A job that follows a counter of the room table D_00472F90 with two child tasks. */
 typedef struct {
     u8 pad0[4];
@@ -479,16 +505,7 @@ typedef struct {
     u8 pad5;
     s8 busy;                /* 0x06 */
     u8 pad7[0x60 - 7];
-    s32 flag;               /* 0x60: the event flag it sets at the end */
-    s32 last;               /* 0x64: the counter's value when it last looked */
-    s32 firstResource;      /* 0x68: the resource of the first child */
-    s32 row;                /* 0x6C: the counter's room */
-    s32 col;                /* 0x70: and its slot */
-    u8 pad74[4];
-    void *child[2];         /* 0x78 */
-    u8 pad80[8];
-    u8 children;            /* 0x88: how many it started */
-    u8 started;             /* 0x89 */
+    CounterData d;          /* 0x60 */
 } CounterJob;
 
 /* A child task of the counter job. */
@@ -501,7 +518,8 @@ typedef struct {
     s16 wake;               /* 0x10 */
 } CounterChild;
 
-extern u8 D_0023A824[2];        /* the kind of each child */
+typedef struct { u8 v[2]; } ChildKinds;
+extern ChildKinds D_0023A824;   /* the kind of each child */
 
 /* The part of the scene tables (D_00470090) that holds the counters' target values. */
 typedef struct {
@@ -515,51 +533,50 @@ void func_005D3990(void *t);
 
 /* Follows one counter of a room: starts two child tasks, wakes them when the counter changes (the second also sounds
    0x8C), and when they are done sets its event flag and ends. */
-#ifdef NON_MATCHING /* REG-ONLY, 96 words off, confidence high: asm read in full; 130 against 145 instructions, the original copies the two kind bytes to the stack and recomputes the counter address for each use; next: copy D_0023A824 into a local pair first and keep the counter address in a local */
 void track_room_counter_in_two_callback604b30_children_candidate(CounterJob *job) {
+    ChildKinds kinds = D_0023A824;
+    s16 i;
     CounterChild *child;
-    s32 i;
+    CounterData *d = &job->d;
 
     switch (job->step) {
     case 0:
         job->step++;
-        job->children = 0;
-        job->started = 0;
-        job->last = D_00472F90[job->row][job->col];
+        d->children = 0;
+        d->started = 0;
+        d->last = D_00472F90[d->row][d->col];
         for (i = 0; i < 2; i++) {
-            child = create_callback_task(job, func_005D3990);
-            if (child != NULL) {
-                child->resource = resolve_resource_byte_id_table32(job->firstResource + i);
-                child->kind = D_0023A824[i];
-                job->child[i] = child;
-                job->children++;
+            if ((child = create_callback_task(job, func_005D3990)) != NULL) {
+                child->resource = resolve_resource_byte_id_table32(d->firstResource + i);
+                child->kind = kinds.v[i];
+                d->child[i] = child;
+                d->children++;
             }
         }
         break;
     case 1:
-        if (D_00472F90[job->row][job->col] <= 0) {
+        if (D_00472F90[d->row][d->col] <= 0) {
             job->step++;
             break;
         }
         for (i = 0; i < 2; i++) {
-            if (job->last != ((CounterTargets *)D_00470090)->target[job->row][job->col]) {
-                ((CounterChild *)job->child[i])->wake = 1;
+            if (d->last != ((CounterTargets *)D_00470090)->target[d->row][d->col]) {
+                ((CounterChild *)d->child[i])->wake = 1;
                 if (i == 1) {
                     request_bank2_sound_remapped(NULL, 0x8C);
                 }
             }
         }
-        job->last = D_00472F90[job->row][job->col];
+        d->last = D_00472F90[d->row][d->col];
         break;
     case 2:
         if (job->busy == 0) {
-            EvFlag_PutAsOurs(job->flag, 1);
+            EvFlag_PutAsOurs(d->flag, 1);
             Job_Clear(job);
         }
         break;
     }
 }
-#endif
 
 
 /* A capsule: its two end points, its radius and the axis from the first end to the second. */
@@ -694,7 +711,7 @@ f32 Char_GetDistance(RouteNpc *n, f32 *p);
 
 /* Runs a six-stage route: it appears at the start, walks to each of two waypoints (the next stage begins within 50 units
    of the point), then turns, ends the walk motion and finally stands. */
-#ifdef NON_MATCHING /* REG-ONLY, 43 words off, confidence high: asm and jump table read in full; 168 against 165 instructions, the original shares the motion switch between stages; next: write the motion switch as a static function */
+#ifdef NON_MATCHING /* 164 against 165 instructions: the jump table and every stage now match except the stage 0 position copy, where the original reloads the start address (sp+0x40) into a register after the motion switch and reads the three floats through it, while this reads them straight from the stack; the code after that point is one word off */
 void tick_six_substate_room_two_two_waypoint_and_motion_d_sequence_candidate(RouteNpc *n) {
     RouteWaypoints waypoints = D_006FBB30;
     RouteSpot start = D_006FBB48;
@@ -730,6 +747,8 @@ void tick_six_substate_room_two_two_waypoint_and_motion_d_sequence_candidate(Rou
             ROUTE_SET_MOTION(n, 0);
             n->stage++;
         }
+        break;
+    case 5:
         break;
     }
 }

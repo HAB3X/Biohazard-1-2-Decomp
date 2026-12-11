@@ -997,14 +997,13 @@ void broadcast_state2_members(void) {
 
 /* A model of enemy type n (kind 0) or NPC type n (kind 1, D_00357E60), variant sub, into slot
    (textures from 0x1200/0x1300 + slot * 4); shared models (D_0023BB98 not 1) get 0x80000000. */
-#ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
-   differently from the original */
+#ifdef NON_MATCHING   /* 81 of the original's 82 instructions: the original keeps an extra copy of the type-index byte conversion at the start of the NPC branch, and holds the flags, slot and variant in other saved registers (s0, s1, s3), so about 57 words differ */
 void construct_room_descriptor_model(u8 kind, u8 slot, u8 n, u8 sub, s32 shared) {
-    u32 flags = 0;
+    u32 flags;
     ThingDef *list;
-    ThingDef *e;
     Slot1468 *m;
 
+    flags = 0;
     if (D_0023BB98 != 1 && shared != 0) {
         flags = 0x80000000;
     }
@@ -1019,11 +1018,11 @@ void construct_room_descriptor_model(u8 kind, u8 slot, u8 n, u8 sub, s32 shared)
     set_default_msg_attributes();
     m = &D_0042A2C0[slot];
     m->buf = record_pool_reserve(0x20, 9);
-    e = &list[sub];
+    list += sub;
     m->unk0 = (u32 *)m->unk820;
     m->unk4 = (u32 *)m->unkA20;
     m->unk818 = m->unkC20;
-    if (load_enemy_model_and_textures(m, e->model, e->tex, flags | 2, e->shared) == 0) {
+    if (load_enemy_model_and_textures(m, list->model, list->tex, flags | 2, list->shared) == 0) {
         clear_model_part_span(m->buf);
         m->buf = NULL;
     }

@@ -27,6 +27,10 @@
 #include "dw4/cri/lsc.h"
 #include "dw4/cri/svm.h"
 #include "dw4/newlib/newlib_stdio.h"
+#ifdef VERSION_F2   /* File 2's names for these */
+#define func_00163A30 mwsfsvr_CheckStmErr
+#define func_0015F7F8 MWSFSEE_ChkSupply
+#endif
 
 void mwply_UpdateStat(MwsfdPly *ply);
 

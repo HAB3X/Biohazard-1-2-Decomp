@@ -116,7 +116,8 @@ typedef struct NetBrowserWork {
     s8 pageTexCount;                        /* 0x609C0 */
     u8 unk609C1[0x60DC4 - 0x609C1];
     u8 unk60DC4;                            /* 0x60DC4: cleared when the account page window is put up (File 2's func_00565BA0) */
-    u8 unk60DC5[0x60DCA - 0x60DC5];
+    u8 unk60DC5;                            /* 0x60DC5: set while the page keeps its address pairs */
+    u8 unk60DC6[0x60DCA - 0x60DC6];
     u8 unk60DCA;                            /* 0x60DCA */
     u8 unk60DCB[0x60DCD - 0x60DCB];
     u8 unk60DCD;                            /* 0x60DCD: counted up on each page open */
@@ -147,7 +148,8 @@ typedef struct NetBrowserWork {
     u8 unk68F89[0x68F94 - 0x68F89];
     NetBsColor colors[16];                  /* 0x68F94: the text colours in palettes 0xD on (func_005634A0) */
     s32 unk69014;                           /* 0x69014 */
-    u8 unk69018[0x6A000 - 0x69018];
+    s32 unk69018;                           /* 0x69018 */
+    u8 unk6901C[0x6A000 - 0x6901C];
 } NetBrowserWork;
 typedef char NetBrowserWork_size_check[(sizeof(NetBrowserWork) == 0x6A000) ? 1 : -1];
 

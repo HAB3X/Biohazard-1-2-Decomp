@@ -731,14 +731,12 @@ void sdr_dmaadr_set(u32 a0, s32 n0, u32 a1, s32 n1, u32 a2, s32 n2) {
 }
 #endif
 
-#ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
-   differently from the original */
 /* SdrDmaLoadReq: queue the load of sound bank `bank` (header, wave table, waves; each 16-byte aligned). */
 s32 SdrDmaLoadReq(u32 bank, u32 a0, s32 n0, u32 a1, s32 n1, u32 a2, s32 n2) {
-    s32 i;
     s32 n;
+    s32 i;
 
-    if (bank >= 0x1000) {
+    if (bank > 0xFFF) {
         SDR_WARN(D_00223DF0);
         return -2;
     }
@@ -746,7 +744,7 @@ s32 SdrDmaLoadReq(u32 bank, u32 a0, s32 n0, u32 a1, s32 n1, u32 a2, s32 n2) {
         SDR_WARN(D_00223E20);
         return -3;
     }
-    if (n0 >= 0x1FFFF1 || n1 >= 0x1FFFF1 || n2 >= 0x1FFFF1) {
+    if (n0 > 0x1FFFF0 || n1 > 0x1FFFF0 || n2 > 0x1FFFF0) {
         SDR_WARN(D_00223E70);
         return -4;
     }
@@ -757,12 +755,12 @@ s32 SdrDmaLoadReq(u32 bank, u32 a0, s32 n0, u32 a1, s32 n1, u32 a2, s32 n2) {
         }
         i = (i + 1) % 32;
     }
-    sndque_tbl[sque_w_idx[0]].id = 0x4D000000 | ((u32)(bank << 8) & 0xFFFFFF);
-    sque_w_idx[0] = (sque_w_idx[0] + 1) % 32;
+    i = sque_w_idx[0];
+    sndque_tbl[i].id = 0x4D000000 | ((u32)(bank << 8) & 0xFFFFFF);
+    sque_w_idx[0] = (i + 1) % 32;
     sdr_dmaadr_set(a0, n0, a1, n1, a2, n2);
     return 0;
 }
-#endif
 
 /* Has the last send finished? (nowait: 1 if it hasn't) */
 // src: MH1 0x00214C50

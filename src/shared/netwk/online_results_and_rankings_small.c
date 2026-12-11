@@ -2768,6 +2768,171 @@ extern u8 D_0062EB07[], D_0062EB08[];
 extern s16 D_0062E234[];
 extern NetListEntry D_0062E24A[];
 
+extern u8 D_005FFF40[], D_005FFF41[], D_005FFF42[], D_005FFF52[], D_005FFF94[];
+extern char **D_005DE254[], **D_005DE250[], **D_005DE1E4[], **D_005DE1E8[], **D_005DE1EC[], **D_005DE1F0[];
+extern char D_005FA4D0[], D_005FA4D8[], D_005FA4F0[], D_005FA508[];
+extern char *D_005DE358[];
+char *get_default_char_name_table_2(s32);
+char *get_alternate_character_name(s32);
+s32 lookup_id_to_index(s32);
+int sprintf(char *, const char *, ...);
+
+/* The room entry page: the headings, the room's name and rule (marks stand in for a blank one), each found room's
+   name and first member, the chosen scenario's name and the chosen character with its title. */
+void draw_editable_room_name_password_rules_and_character_summary(s8 *w);
+#ifdef NON_MATCHING   /* 3 words reordered: the original loads the found-room count before the li of the ui_draw_set_size argument, ours loads it after */
+void draw_editable_room_name_password_rules_and_character_summary(s8 *w) {
+    char buf[0x80];
+    char *s;
+    char *name;
+    s32 n;
+    s32 j;
+    s32 cnt;
+    s32 y;
+    NetFoundRoom *r;
+    s32 i;
+    s32 len;
+    s32 k;
+
+    if (w[4] == 0) {
+        if ((s8)w[3] >= 2 && (s8)w[3] - 2 >= D_005FFF94[0]) {
+            release_overlay_callback_record();
+            return;
+        }
+        w[4]++;
+        w[1] = 1;
+    }
+    if ((s8)w[3] >= 0) {
+        return;
+    }
+    ui_draw_set_size(0x10);
+    ui_draw_set_color(0x15);
+    func_00542BF0(0x48, 0x3C, 0, D_005DE250[0][0]);
+    func_00542BF0(0x130, 0x3C, 0, D_005DE254[0][0]);
+    ui_draw_set_size(0x12);
+    if (D_005FFF40[0] == 1) {
+        ui_draw_set_color(0);
+        func_00542BF0(0x48, 0x56, 0, D_005DE1E4[0][0]);
+        if (*(s8 *)D_0062EB07 == 0) {
+            ui_draw_set_color(0xF);
+        }
+        strcpy(buf, (char *)D_005FFF52);
+        len = strlen(buf);
+        if (len == 0) {
+            func_00542BF0(0x130, 0x56, 0, buf);
+            for (i = len / 2; i < 10; i++) {
+                func_00542BF0(i * 0x12 + 0x130, 0x56, 0, D_005FA4D0);
+            }
+        } else {
+            func_00542BF0(0x130, 0x56, 0, buf);
+        }
+    } else {
+        ui_draw_set_color(2);
+        func_00542BF0(0x48, 0x56, 0, D_005DE1E4[0][0]);
+        if (*(s8 *)D_0062EB07 == 0) {
+            ui_draw_set_color(0xF);
+        } else {
+            ui_draw_set_color(0);
+        }
+        strcpy(buf, (char *)D_005FFF52);
+        strlen(buf);
+        func_00542BF0(0x130, 0x56, 0, buf);
+    }
+    ui_draw_set_color(0);
+    ui_draw_set_size(0x12);
+    if (D_005FFF41[0] != 1) {
+        ui_draw_set_color(2);
+    }
+    func_00542BF0(0x48, 0x72, 0, D_005DE1E8[0][0]);
+    if (*(s8 *)D_0062EB07 == 1) {
+        ui_draw_set_color(0xF);
+    } else {
+        ui_draw_set_color(0);
+    }
+    if (D_005FFF41[0] == 1) {
+        strcpy(buf, (char *)D_005FFF42);
+        n = strlen(buf);
+        if (n == 0) {
+            func_00542BF0(0x130, 0x72, 0, buf);
+            for (len = n / 2; len < 4; len++) {
+                func_00542BF0(len * 0x12 + 0x130, 0x72, 0, D_005FA4D0);
+            }
+        } else {
+            func_00542BF0(0x130, 0x72, 0, buf);
+        }
+    } else {
+        func_00542BF0(0x130, 0x72, 0, D_005DE1EC[0][0]);
+    }
+    cnt = D_005FFF94[0];
+    ui_draw_set_size(0x12);
+    for (j = 0, k = 0; k < cnt; k++, j++) {
+        memset(buf, 0, 0x80);
+        ui_draw_set_color(0);
+        r = (NetFoundRoom *)(D_005FFF40 + j * 0x14A8);
+        if (r->unk98 != 1) {
+            ui_draw_set_color(2);
+        }
+        strcpy(buf, r->name);
+        strlen(buf);
+        y = (k + 2) * 0x1C + 0x56;
+        func_00542BF0(0x48, y, 0, buf);
+        if (*(s8 *)D_0062EB07 == k + 2) {
+            ui_draw_set_color(0xF);
+        } else {
+            ui_draw_set_color(0);
+        }
+        strcpy(buf, r->member[r->unk9A]);
+        strlen(buf);
+        func_00542BF0(0x130, y, 0, buf);
+    }
+    ui_draw_set_size(0x12);
+    ui_draw_set_color(0);
+    func_00542BF0(0x48, 0x136, 0, D_005FA4D8);
+    if (*(s8 *)D_0062EB07 == 8) {
+        ui_draw_set_color(0xF);
+    } else {
+        ui_draw_set_color(0);
+    }
+    if ((s = resolve_profile_record_name(*(s8 *)gLobbyDialogGrow)) != NULL) {
+        func_00542BF0(0x130, 0x136, 0, s);
+    }
+    ui_draw_set_size(0x12);
+    ui_draw_set_color(0);
+    func_00542BF0(0x48, 0x152, 0, D_005FA4F0);
+    if (*(s8 *)D_0062EB07 == 9) {
+        ui_draw_set_color(0xF);
+    } else {
+        ui_draw_set_color(0);
+    }
+    if ((s8)D_0062E24A[D_0062E234[0]].kind == 0) {
+        if ((name = get_default_char_name_table_2(D_0062E24A[D_0062E234[0]].id)) != NULL) {
+            s8 t = D_0062E24A[D_0062E234[0]].sub;
+
+            if (t != 0) {
+                sprintf(buf, D_005FA508, name, D_005DE358[(s8)(s32)t]);
+                func_00542BF0(0x148, 0x152, 0, buf);
+            } else {
+                func_00542BF0(0x148, 0x152, 0, name);
+            }
+        }
+    } else {
+        n = lookup_id_to_index(D_0062E24A[D_0062E234[0]].id);
+        if (n >= 0) {
+            if ((s = get_alternate_character_name(n)) != NULL) {
+                func_00542BF0(0x148, 0x152, 0, s);
+            }
+        }
+    }
+    ui_draw_set_size(0x12);
+    if (*(s8 *)D_0062EB07 == 0xA) {
+        ui_draw_set_color(0xF);
+    } else {
+        ui_draw_set_color(0);
+    }
+    func_00542BF0(0x11C, 0x16E, 0, D_005DE1F0[0][0]);
+}
+#endif
+
 /* The room entry dialog's frames (w->unk2 0: the question, by D_0062EB07; 2: the texts, by D_0062EB08), lit ones
    cycling their colour; 1: the chosen scenario's picture. */
 void place_room_config_field_frames(NetWidget *w) {

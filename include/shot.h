@@ -19,7 +19,7 @@ typedef struct Shot {
     void *draw;         /* 0x18 */
     struct Shot *next;  /* 0x1C */
     struct Shot *prev;  /* 0x20 */
-    u8 unk24[4];
+    DrawObjFull *owner2; /* 0x24: who fired it (a second copy) */
     DrawObjFull *owner; /* 0x28: who fired it */
     u8 unk2C[4];
     u8 unk30;           /* 0x30 */
