@@ -1183,48 +1183,48 @@ s32 func_005C1060(DrawObjFull *p) {
 }
 
 /* Once a frame: the in-game menu (opened with its buttons when it is closed). */
-#ifdef NON_MATCHING /* not matching: File 1: 190 instructions differ (original: 175), File 2: 243 instructions differ (original: 192) */
+#ifdef NON_MATCHING /* 6 extra instructions: the original fills the branch delay slots (lui of the pointer table, the first argument of func_005C1060, the reload of 1 before the session-mode test) that ours leaves as nops or moves into the call's slot; the registers, jump table and frame match */
 void gameplay_ui_update_dispatch(void) {
     MapScreen *m = &D_00720BE0;
     DrawObjFull *p;
-    u8 r;
+    s32 r;
 
-    if (D_0048BF60.unk63 == 0) {
+    if ((u8)D_0048BF60.unk63 == 0) {
         return;
     }
     func_006AC230();
     if (is_session_submode_1_or_2() == 1) {
         p = &D_00476DD0[D_0048BF60.unk1D];
     } else {
-        p = &D_00476DD0[0];
+        p = D_00476DD0;
     }
     if (m->open != 1 && m->open < 4) {
         tick_actor_stat_threshold_notification(m->open);
     }
     switch (m->open) {
     case 0:
-        if (FIELD(&D_0048BF60, u8, 0x1E) != 0) {
+        if (D_0048BF60.unk1E[0] != 0) {
             break;
         }
-        r = func_005C1060(p);
+        r = (u8)func_005C1060(p);
         if (get_session_mode_byte() == 1 && (m->pad & 0x4000)) {
             if (r != 0) {
                 func_006AE420(4, D_0048BF60.unk1D);
             }
-            break;
+            return;
         }
         if (r != 1) {
             break;
         }
         if (m->pad & 0x200) {
-            FIELD(&D_0048BF60, s8, 0x38) = 0;
-            FIELD(&D_0048BF60, u8, 0x1E) = p->kind + 1;
+            D_0048BF60.unk38 = 0;
+            D_0048BF60.unk1E[0] = p->kind + 1;
             memset(D_00389740, 0, sizeof(D_00389740));
             func_006AE420(1, p->kind);
         } else if (m->pad & 0x8000) {
             m->pad &= 0x7FFF;
-            FIELD(&D_0048BF60, s8, 0x38) = 0;
-            FIELD(&D_0048BF60, u8, 0x1E) = p->kind + 1;
+            D_0048BF60.unk38 = 0;
+            D_0048BF60.unk1E[0] = p->kind + 1;
             memset(D_00389740, 0, sizeof(D_00389740));
             Char_TidyItems(p);
             func_006AE420(0, p->kind);
@@ -1257,6 +1257,8 @@ void gameplay_ui_update_dispatch(void) {
         break;
     case 2:
         func_006B38E0();
+        break;
+    case 3:
         break;
     case 4:
         tick_original_options_edit_defaults_quit();

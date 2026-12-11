@@ -758,15 +758,18 @@ u8 func_006BD1F0(HitShape *a, HitShape *b, f32 *push) {
 /* Pushes hit entries i and j apart by push: the lighter one (0x199) all the way, else the one
    that moved, else both half; online, each pair only so often (0x1E1). The pushes are kept in
    D_00724230. */
-#ifdef NON_MATCHING   /* registers (a, b in s3, s2), the push table's field relocations */
+#ifdef NON_MATCHING   /* a and b land in s2 and s3 where the original has s3 and s2 (the prologue now matches), and the original has 4 more instructions (nops after the compare branches) */
 void apply_actor_pair_horizontal_separation(s8 ki, s8 kj, f32 *push) {
-    s32 j = kj;
-    DrawObjFull *b = D_00386650[j].obj;
+    DrawObjFull *a;
+    DrawObjFull *b;
     s32 i = ki;
-    DrawObjFull *a = D_00386650[i].obj;
+    s32 j = kj;
     f32 da;
     f32 db;
     f32 h[3];
+
+    a = D_00386650[i].obj;
+    b = D_00386650[j].obj;
 
     if (is_session_submode_1_or_2() == 1) {
         if (!(a->unk1E0[1] < (s16)(D_30659C[0] != 0 ? 0x3C : 0x78))) {

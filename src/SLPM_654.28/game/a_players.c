@@ -4,6 +4,7 @@
 #include "ver.h"
 #include "object.h"
 #include "options.h"
+#include "game.h"
 
 s32 is_session_submode_1_or_2(void);
 void Player_Step(DrawObjFull *o);
@@ -181,3 +182,112 @@ void func_00637ED0(DrawObjFull *o) {
         }
     }
 }
+/* The play record: distance moved and frames spent in each condition. */
+typedef struct {
+    s32 dist;           /* 0x00 */
+    u8 unk4[0x18 - 4];
+    s32 fine;           /* 0x18 */
+    s32 caution;        /* 0x1C */
+    s32 danger;         /* 0x20 */
+    s32 status1;        /* 0x24 */
+    s32 status2;        /* 0x28 */
+} PlayRecord;
+
+extern DrawObjFull D_00476DD0[];
+extern PlayRecord D_00389650;
+
+s32 is_idle(void);
+void Zone_CheckFloorSwitches(void *o);
+void remap_actor_substate_after_surface_type_change_candidate(void *o);
+void Char_UpdateHeldItem(void *o);
+void Char_ReadHeadTurn(DrawObjFull *p, s32 a);
+void Char_UpdateHeadLook(DrawObjFull *p, u8 mode);
+void Char_UpdateFace(void *o);
+s32 is_locally_controlled_actor(DrawObjFull *p);
+f32 flAbs(f32 x);
+
+/* Once a frame, after the players' update: their motions, and the play record. */
+void postprocess_eight_actor_slots_room_motion_state_and_authority_statistics_candidate(void);
+#ifdef NON_MATCHING   /* not matching: 224 vs 225 words; the original leaves a nop in the delay slot of each branch and call where this fills it, and reloads a0 before Char_UpdateFace */
+void postprocess_eight_actor_slots_room_motion_state_and_authority_statistics_candidate(void) {
+    DrawObjFull *p;
+    f32 h;
+    u32 i;
+
+    for (i = 0; i < 8; i++) {
+        p = &D_00476DD0[i];
+        if (p->active == 0) {
+            continue;
+        }
+        if (is_idle() == 1) {
+            D_0048BF60.unk1D = p->kind;
+        }
+        p->unkBA4 &= ~0x80;
+        if (p->unkBA0 & 0x80000000) {
+            Char_UpdateHeldItem(p);
+        }
+        if (p->unk1E2 != D_00306590.unk1C) {
+            continue;
+        }
+        Zone_CheckFloorSwitches(p);
+        remap_actor_substate_after_surface_type_change_candidate(p);
+        if (p->type == 0) {
+            if (p->act[0] == 1 && !(p->unkBA0 & 0x80)) {
+                switch (p->unk54F) {
+                case 0:
+                    if (p->act[1] != 0) {
+                        Char_ReadHeadTurn(p, 1);
+                    } else {
+                        Char_UpdateHeadLook(p, 1);
+                    }
+                    break;
+                case 1:
+                case 3:
+                case 25:
+                    Char_UpdateHeadLook(p, 1);
+                    break;
+                case 2:
+                    switch (p->unk520) {
+                    default:
+                        Char_UpdateHeadLook(p, 1);
+                        break;
+                    case 0x2011:
+                    case 0x2014:
+                        Char_ReadHeadTurn(p, 1);
+                        break;
+                    }
+                    break;
+                default:
+                    Char_ReadHeadTurn(p, 1);
+                    break;
+                }
+            } else {
+                Char_ReadHeadTurn(p, 1);
+            }
+        }
+        Char_UpdateFace(p);
+        if (is_locally_controlled_actor(p) == 1 && !(p->unkBA0 & 4)) {
+            D_00389650.dist += flAbs(*(f32 *)&p->unk4E4[2]);
+            if (p->unkBA0 & 1) {
+                D_00389650.status1++;
+            } else if (p->unkBA0 & 2) {
+                D_00389650.status2++;
+            } else {
+                h = (f32)p->unk544 / (f32)(p->unk546 < p->unk544 ? p->unk544 : p->unk546);
+                if (h >= 0.75f) {
+                    D_00389650.fine++;
+                } else if (h >= 0.5f) {
+                    D_00389650.caution++;
+                } else if (h >= 0.25f) {
+                    D_00389650.caution++;
+                } else {
+                    D_00389650.danger++;
+                }
+            }
+        }
+    }
+    if (is_idle() == 1) {
+        D_0048BF60.unk1D = 0;
+    }
+}
+#endif

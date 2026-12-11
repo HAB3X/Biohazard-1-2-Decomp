@@ -92,7 +92,16 @@ typedef struct {
 } BodyParts;
 
 extern u8 D_00389750[];
-extern u8 D_00470090[];
+/* Per-door results of precompute_rooted_skeleton_matrices, inside the room work area. */
+typedef struct {
+    u8 unk0[3];
+    u8 nroots;                /* 0x003 */
+    u8 count[0x2B1C];         /* 0x004: numbered bones per door */
+    u8 firstBone[0x18];       /* 0x2B20 */
+    u8 scale[0x18];           /* 0x2B38 */
+    f32 pos[8][3];            /* 0x2B50 */
+} DoorWork;
+extern DoorWork D_00470090;
 void flmatGetTrans(f32 *out, FlBone *b);
 
 #ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
@@ -409,8 +418,8 @@ void precompute_root_matrix_caches(Slot1468 *m, void *motion) {
     }
 }
 
-#ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
-   differently from the original */
+#ifdef NON_MATCHING /* 3 words fewer than the original: the loop bound first[r + 1] and the start first[r] are addressed from separate register copies of r there, so the row/count/first pointers are set up in another order */
+/* Builds, for each body part of a character, its root bone id and the list of bone ids it holds. */
 void build_root_palette_index_lists(Slot1468 *m, void *motion, s32 kind) {
     u16 k;
     FlBone *buf;
@@ -423,7 +432,7 @@ void build_root_palette_index_lists(Slot1468 *m, void *motion, s32 kind) {
     if (kind == 0) {
         bp = (BodyParts *)D_00389750;
     } else {
-        bp = (BodyParts *)(D_00306590.unk4C + 0x2FF000);
+        bp = (BodyParts *)((u32)D_003065DC[0] + 0x2FF000);
     }
     m->nblocks = plAHIGetModelNum(motion);
     bp->nroots = plAHIGetTreeNum(motion);
@@ -431,15 +440,14 @@ void build_root_palette_index_lists(Slot1468 *m, void *motion, s32 kind) {
         first[r] = plAHIGetTreeRootModel(motion, r);
     }
     first[r] = m->nblocks;
-    buf = (FlBone *)(D_00306590.unk4C + 0x200000);
+    buf = (FlBone *)((u32)D_003065DC[0] + 0x200000);
     for (r = 0; r < bp->nroots; r++) {
         pack_raw_model_forest(hdr, buf, motion, r);
         m->unk80C = flCreateInitMotionSetHandle(hdr);
         handle_table64_add(m->unk80C);
         func_00192D20(buf, m->unk80C);
         bp->count[r] = 0;
-        b = buf;
-        for (k = first[r]; k < first[r + 1]; k++, b++) {
+        for (k = first[r], b = buf; k < first[r + 1]; k++, b++) {
             if (k == first[r]) {
                 bp->rootId[r] = b->layer;
             } else if (b->unk174 >= 0) {
@@ -456,47 +464,49 @@ void build_root_palette_index_lists(Slot1468 *m, void *motion, s32 kind) {
 /* The room's door models (textures 0x1800-0x1FFF): for each skeleton root (door), its first
    bone, a number from the first unnumbered bone's scale, its position, and the world and pose
    matrices of its numbered bones (unk174) into world/pose. */
-#ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
-   differently from the original */
+#ifdef NON_MATCHING /* not matching: 204 vs 203 instructions. The frame is 0x10 smaller (the spilled world and pose
+   pointers sit 4 bytes apart instead of in 0x10-spaced slots below ident), and the address of first[r + 1] is
+   not kept in its own register next to first[r]'s, so the two bound loops read first[] at other offsets */
 void precompute_rooted_skeleton_matrices(Slot1468 *m, void *motion, Mat44 *world, Mat44 *pose) {
-    f32 ident[4][4];
-    u32 hdr[4];
+
     u16 first[0x20];
+    u32 hdr[4];
+    f32 ident[4][4];
     u16 r;
     u16 k;
     FlBone *buf;
     FlBone *b;
 
     m->nblocks = plAHIGetModelNum(motion);
-    D_00470090[3] = plAHIGetTreeNum(motion);
-    for (r = 0; r < D_00470090[3]; r++) {
+    D_00470090.nroots = plAHIGetTreeNum(motion);
+    for (r = 0; r < D_00470090.nroots; r++) {
         first[r] = plAHIGetTreeRootModel(motion, r);
-        D_00470090[0x2B20 + r] = first[r] - r * 2;
+        D_00470090.firstBone[r] = first[r] - r * 2;
     }
     first[r] = m->nblocks;
     buf = (FlBone *)(D_00306590.unk4C + 0x200000);
     flmatInit((f32 *)ident);
-    for (r = 0; r < D_00470090[3]; r++) {
+    for (r = 0; r < D_00470090.nroots; r++) {
         pack_raw_model_forest(hdr, buf, motion, r);
         m->unk80C = flCreateInitMotionSetHandle(hdr);
         handle_table64_add(m->unk80C);
         func_00192D20(buf, m->unk80C);
-        for (k = first[r] + 1, b = buf + 1; k < first[r + 1]; k++, b++) {
+        for (b = buf + 1, k = first[r] + 1; k < first[r + 1]; k++, b++) {
             if (b->unk174 < 0) {
-                D_00470090[0x2B38 + r] = (u32)b->bind[0][0];
+                D_00470090.scale[r] = (u32)b->bind[0][0];
                 break;
             }
         }
         rebuild_node_matrices_unit_scale(buf, (f32 *)ident);
-        D_00470090[4 + r] = 0;
+        D_00470090.count[r] = 0;
         for (k = first[r], b = buf; k < first[r + 1]; k++, b++) {
             if (k == first[r]) {
-                flmatGetTrans((f32 *)&D_00470090[0x2B50 + r * 0xC], b);
+                flmatGetTrans(D_00470090.pos[r], b);
             }
             if (b->unk174 >= 0) {
                 world[b->unk174] = *(Mat44 *)b->world;
                 pose[b->unk174] = *(Mat44 *)b->pose;
-                D_00470090[4 + r]++;
+                D_00470090.count[r]++;
             }
         }
         flReleaseInitMotionSetHandle(m->unk80C);
@@ -539,37 +549,42 @@ void load_model_records_single(Slot1468 *m, void *motion) {
 
 /* Another motion file layout: up to 8 groups {count, offset of count motion offsets}; group k's
    motions go to anims[base + k * stride + i]. */
-#ifdef NON_MATCHING /* not matching: register use or instruction order differ; same calls, offsets and constants */
+#ifdef NON_MATCHING /* 8 words differ: the stack slots of the hoisted k * stride and of slot swap (0xA0/0xB0), and the old-handle load before flReleaseMotionSetHandle uses a0 where the original uses v1 with a masking andi in the delay slot */
 // src: PAL-SERVER 0x001D0510 GUESS (confidence: medium)
 void decode_member_grid_8row(u8 *file, MotionSet *set, s32 stride, MotionGroup *g, s32 size, s32 base) {
     MotionTmp tmp;
-    u8 *end = file + g->offs;
-    u8 *work = (u8 *)(((u32)D_003065DC[0] + size + 0x3F) & ~0x3F);
+    s32 *offs;
+    u8 *end;
+    u8 *work;
+    u16 h;
+    u16 *slot;
+    u32 count;
+    s32 *m;
     u16 k;
     u16 i;
-    u32 count;
-    s32 *offs;
-    s32 *m;
-    u16 *slot;
-    u16 h;
 
-    for (k = 0; k < 8 && (u8 *)g < end; k++, g++) {
+    end = (u8 *)(g->offs + (u32)file);
+    work = (u8 *)(((u32)D_003065DC[0] + size + 0x3F) & ~0x3F);
+    for (k = 0; k < 8; k++, g++) {
+        if ((u8 *)g >= end) {
+            return;
+        }
         count = g->count;
         if (count == 0) {
             continue;
         }
-        offs = (s32 *)(file + g->offs);
+        offs = (s32 *)(g->offs + (u32)file);
         for (i = 0; i < count; i++) {
             if (offs[i] == -1) {
                 continue;
             }
             m = (s32 *)(file + offs[i]);
             if (m[0] == -1) {
-                set->anims[base + i + k * stride] = m[1];
+                set->anims[i + k * stride + base] = m[1];
             } else {
                 convert_raw_curve_set(&tmp, work, m);
                 h = clone_motion_data(&tmp);
-                slot = &set->anims[base + i + k * stride];
+                slot = &set->anims[i + k * stride + base];
                 if (*slot != 0) {
                     flReleaseMotionSetHandle(*slot);
                 }

@@ -255,3 +255,125 @@ f32 evaluate_float_time_pairs_linear_and_mark_end_candidate(KeyPair *k, s32 t, s
     r = (f32)(t - q->t) / (f32)(p->t - q->t);
     return q->v + r * (p->v - q->v);
 }
+
+typedef struct {
+    u8 pad0[2];
+    u8 type; /* 0x02 */
+    u8 kind; /* 0x03 */
+    u8 pad4[0xAB9 - 4];
+    u8 resource; /* 0xAB9 */
+    u8 padABA[0xB99 - 0xABA];
+    u8 base; /* 0xB99 */
+    u8 padB9A;
+    u8 variant; /* 0xB9B */
+} SlotActorView;
+
+typedef struct {
+    u8 pad0;
+    u8 unk1; /* 0x01 */
+    u8 pad2;
+    u8 unk3; /* 0x03 */
+    u8 unk4; /* 0x04 */
+    u8 pad5;
+    u8 model; /* 0x06 */
+    u8 program; /* 0x07 */
+    u8 cursor; /* 0x08 */
+    u8 unk9; /* 0x09 */
+    u8 unkA; /* 0x0A */
+    u8 pad0B[0x20 - 0x0B];
+    u8 pose[0x40]; /* 0x20 */
+} SceneSlot;
+
+typedef struct {
+    u16 mask;
+    u8 pad2[10];
+} SlotMask;
+
+extern SlotMask D_48AFB4[];
+extern u8 D_470090[];
+extern u8 *D_006ED840[];
+extern u8 D_006ED780[];
+
+s32 find_first_byte_id(s8 sel);
+void bind_model_slot_to_external_pose_and_copy_current_pose(s8 model, void *pose);
+
+/* Claims the scene slot of an actor's model and picks the interaction program the slot plays from its resource. */
+void admit_actor_scene_slot_and_choose_interaction_matrix_program_candidate(SlotActorView *o, s8 model);
+#ifdef NON_MATCHING   /* same 257 instructions, 69 words differ: the original keeps the actor in s0, the slot in s1 and the model in s2; this build uses s2, s0 and s1 */
+void admit_actor_scene_slot_and_choose_interaction_matrix_program_candidate(SlotActorView *o, s8 model) {
+    SceneSlot *slot;
+    u8 *script;
+    u16 scene;
+    u8 id;
+
+    id = find_first_byte_id(model);
+    scene = *(u16 *)0x3065AC;
+    if (D_48AFB4[scene].mask & (1 << id)) {
+        return;
+    }
+    slot = (SceneSlot *)(D_470090 + id * 0x60 + 0x4730);
+    if (o->type == 0) {
+        if (*(u8 *)0x48BF7D != o->kind) {
+            if (slot->unk4 != 0) {
+                return;
+            }
+        }
+    } else if (slot->unk4 != 0) {
+        return;
+    }
+    bind_model_slot_to_external_pose_and_copy_current_pose(model, slot->pose);
+    slot->model = model;
+    slot->unk3 = 1;
+    slot->unk4 = 1;
+    switch (o->type) {
+    case 0:
+    case 1:
+        switch (o->resource) {
+        case 2: slot->program = 0; break;
+        case 1: slot->program = 1; break;
+        case 6: slot->program = 2; break;
+        case 5: slot->program = 3; break;
+        case 0x1A: slot->program = 4; break;
+        case 0x29: slot->program = 0x16; break;
+        case 0x1D: slot->program = 5; break;
+        case 0x1E: slot->program = 6; break;
+        case 0x20: slot->program = 7; break;
+        case 0x1F: slot->program = 8; break;
+        case 0x2E: slot->program = 0x23; break;
+        case 0x2F: slot->program = 9; break;
+        case 0x30: slot->program = 0x17; break;
+        }
+        script = D_006ED840[slot->program];
+        slot->cursor = 0;
+        slot->unkA = script[slot->cursor];
+        slot->cursor++;
+        slot->unk1 = D_006ED780[script[slot->cursor] * 2];
+        if (o->variant != 2) {
+            slot->unk9 = o->base + script[slot->cursor] * 4;
+        } else {
+            slot->unk9 = o->base + (script[slot->cursor] * 4 + 2);
+        }
+        break;
+    case 2:
+        switch (o->resource) {
+        case 2: slot->program = 0xA; break;
+        case 1: slot->program = 0xB; break;
+        case 6: slot->program = 2; break;
+        case 5: slot->program = 3; break;
+        case 0x1A: slot->program = 4; break;
+        case 0x29: slot->program = 0x16; break;
+        case 0x1D: slot->program = 5; break;
+        case 0x1E: slot->program = 6; break;
+        case 0x20: slot->program = 7; break;
+        case 0x1F: slot->program = 8; break;
+        }
+        script = D_006ED840[slot->program];
+        slot->cursor = 0;
+        slot->unkA = script[slot->cursor];
+        slot->cursor++;
+        slot->unk1 = D_006ED780[script[slot->cursor] * 2];
+        slot->unk9 = script[slot->cursor] * 4;
+        break;
+    }
+}
+#endif

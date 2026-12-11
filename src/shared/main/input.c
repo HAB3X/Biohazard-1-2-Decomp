@@ -6,7 +6,7 @@
 
 extern u8 D_00292B80[];         /* socket buffer */
 extern s32 D_00239F08;          /* which controllers to open: -1 port 1 only, 0 every port of a multitap... */
-extern u64 D_00239F10;
+extern PadVec D_00239F10;
 extern s32 D_0023BAD8;          /* slots per port */
 extern u8 D_0023BADC;
 extern u8 D_0023BAE0;
@@ -63,11 +63,11 @@ void PADPortOpen(s32 port, s32 slot, PadPort *pp) {
     }
 }
 
-#ifdef NON_MATCHING /* the original copies the neutral state through a stack temporary */
+#ifdef NON_MATCHING /* frame is 0x20, the original's 0x50: it copies the neutral pad state (32 bytes) and the dead-zone value (8 bytes) through stack temporaries that this compile drops; 1 instruction more, the rest of the code is shifted by that */
 /* Starts the pad system and sets every pad's data to the neutral state; returns 0 on failure. */
 s32 tarPADInit(void) {
     PadData neutral;
-    u64 tmp;
+    PadVec cfg;
     s32 i;
 
     if (PADDeviceInit() == 0) {
@@ -99,8 +99,8 @@ s32 tarPADInit(void) {
             PADPortOpen(D_00239F08, i, &ps2slot[i + 1]);
         }
     }
-    tmp = D_00239F10;
-    *(u64 *)D_0023BAE8 = tmp;
+    cfg = D_00239F10;
+    D_0023BAE8[0] = cfg;
     D_00292D80[0].port = ps2slot[0].port;
     D_00292D80[0].slot = ps2slot[0].slot;
     D_0023BADC = 0;

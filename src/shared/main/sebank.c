@@ -120,7 +120,7 @@ typedef struct {
     s32 off2;           /* 0x18 */
     s32 n2;             /* 0x1C */
     s32 tblOff;         /* 0x20: the sound table (16-byte entries after a 16-byte header) */
-    u32 tblSize;        /* 0x24 */
+    s32 tblSize;        /* 0x24 */
 } SndHead;
 
 s32 queue_sound_bank_transfers(u8 *snd, u32 slot);
@@ -355,19 +355,19 @@ void cmdring_push_byte(slot) u8 slot;
     SdrPortClr(slot);
 }
 
-#ifdef NON_MATCHING   /* rewritten from the asm: register choices (slot, n) and the loop bound's hoisted -0x10 */
+#ifdef NON_MATCHING   /* 1 word fewer than the original and shifted registers: the original keeps slot in s0 and n in s6, and its early return -1 puts `ld ra` in the branch delay slot */
 /* Send a loaded .snd file to the driver as bank `slot`; keeps its sound table for the game. */
 #pragma push
 #pragma opt_propagation off
 s32 queue_sound_bank_transfers(u8 *snd, u32 slot) {
-    u32 n;
-    s32 i;
-    SndHead *h;
-    s32 r;
-    u8 *base;
+    s8 *src;
     SeInfo *dst;
     SeInfo *tbl;
-    s8 *src;
+    s32 r;
+    u8 *base;
+    SndHead *h;
+    s32 i;
+    u32 n;
 
     if (slot >= 14) {
         return -1;
@@ -378,8 +378,8 @@ s32 queue_sound_bank_transfers(u8 *snd, u32 slot) {
     dst = tbl;
     src = (s8 *)(snd + h->tblOff + 0x10);
     memset(tbl, 0, sizeof(D_00295C50[0]));
-    n = h->tblSize >> 4;
-    for (i = 0; i <= 0x7F && (u32)i < (h->tblSize - 0x10) >> 4; i++) {
+    n = (u32)h->tblSize >> 4;
+    for (i = 0; i < 0x80 && (u32)i < (u32)(h->tblSize - 0x10) >> 4; i++) {
         dst->b0 = src[0];
         dst->b5 = src[9];
         dst->b4 = src[8];
@@ -1526,22 +1526,17 @@ void request_class1_actor_sound_bank13(DrawObjFull *o, s32 se) {
 
 /* A hit's sound se: an enemy's own (se 0, 6, 0x19: its sounds 6, 8, 9), or for a player the item in hand's
    (bank 8 + kind) when func_00584790 knows the item. */
-#ifdef NON_MATCHING /* open class: the original keeps dead copies of the next compare's constant after each b (3 instructions) */
+#ifdef NON_MATCHING /* 3 instructions: the original keeps a dead copy of the next compare's constant after each branch to the exit */
 void request_actor_sound_or_class1_remap(DrawObjFull *o, s32 se) {
     u8 item = o->unkC7C;
 
     if (o->type != 0) {
         if (se == 0) {
             request_class1_actor_sound_bank13(o, 6);
-            return;
-        }
-        if (se == 6) {
+        } else if (se == 6) {
             request_class1_actor_sound_bank13(o, 8);
-            return;
-        }
-        if (se == 0x19) {
+        } else if (se == 0x19) {
             request_class1_actor_sound_bank13(o, 9);
-            return;
         }
     } else if (func_00584790(item) != -1) {
         attenuate_spatial_sound_and_request(o->kind + 8, se, o->kind, o->unk38, 1, 0, 0);

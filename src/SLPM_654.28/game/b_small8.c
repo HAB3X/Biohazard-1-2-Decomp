@@ -184,3 +184,65 @@ void evaluate_actor_6c_primary_one_policy(Thing *t) {
     func_00604750(t, t->unkBCC, t->unkC8C, t->unkBD0, 0x18);
     D_006FC130[t->act[1]](t);
 }
+
+/* A cutscene light's key record, and the block of values its light work starts from (0x34 bytes). */
+typedef struct {
+    u8 pad0[0x1 - 0x0];
+    u8 unk1;                /* 0x1 */
+    u16 time;               /* 0x2 */
+    s16 flags;              /* 0x4 */
+    s16 list;               /* 0x6 */
+    Vec3 pos;               /* 0x8 */
+    Vec3 unk14;             /* 0x14 */
+    f32 unk20;              /* 0x20 */
+    u8 colorA[3];           /* 0x24 */
+    u8 pad27[0x28 - 0x27];
+    u8 colorB[3];           /* 0x28 */
+    u8 pad2B[0x2C - 0x2B];
+    f32 unk2C;              /* 0x2C */
+} LightKey;
+
+typedef struct {
+    f32 colorA[4];
+    f32 colorB[4];
+    Vec3 pos;
+    f32 unk2C;
+    f32 unk20;
+} LightStart;
+
+extern LightKey *D_0035FE60[][2];       /* per light: the key record of each of its two lists */
+extern u8 *D_007122A0[32];              /* the light works */
+f32 query_floor_height_and_return_class_with_local_scratch_candidate(const f32 *p, u8 *sub, s32 want);
+void *memcpy(void *dst, const void *src, u32 n);
+
+/* Binds a light's key record in list 0 (or just remembers it for list 1): the colours as 0 to 1 values, the position,
+   the floor class under it and a kind chosen by the record's low bit. */
+void bind_cutscene_light_key_record_and_initialize_normalized_color_core_candidate(LightKey *m, s8 i) {
+    LightStart start;
+    u8 floorClass;
+    u8 **slot;
+
+    if (m->list == 0) {
+        D_0035FE60[i][0] = m;
+        if (m != NULL && D_007122A0 != NULL) {
+            start.colorA[0] = (u32)m->colorA[0] / 255.0f;
+            start.colorA[1] = (u32)m->colorA[1] / 255.0f;
+            start.colorA[2] = (u32)m->colorA[2] / 255.0f;
+            start.colorA[3] = 0;
+            start.colorB[0] = (u32)m->colorB[0] / 255.0f;
+            start.colorB[1] = (u32)m->colorB[1] / 255.0f;
+            start.colorB[2] = (u32)m->colorB[2] / 255.0f;
+            start.colorB[3] = 0;
+            start.pos = m->pos;
+            start.unk20 = m->unk20;
+            start.unk2C = m->unk2C;
+            query_floor_height_and_return_class_with_local_scratch_candidate(&start.pos.x, &floorClass, 0xFF);
+            slot = &D_007122A0[i & 0x1F];
+            memcpy(*slot + 4, &start, 0x34);
+            (*slot)[1] = floorClass;
+            (*slot)[2] = (m->flags & 1) + 2;
+        }
+    } else {
+        D_0035FE60[i][1] = m;
+    }
+}

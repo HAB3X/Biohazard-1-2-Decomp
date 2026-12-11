@@ -144,30 +144,36 @@ void func_0065A2B0(void) {
 }
 
 /* Copies the lists the script header's entries 8-11 and 14-15 point at into the scene's tables. */
-#ifdef NON_MATCHING /* not matching: 46 instructions differ (original: 61) */
+#ifdef NON_MATCHING   /* not matching: 61 of 61 instructions in place, 16 words differ: in the second loop (entries 14-15) the compiler picks other registers (the pointer, the loaded value and the constant 0xFFFF are shifted by one) */
 void Script_LoadSceneTables(u32 *script) {
-    s32 k;
-    s32 j;
     u16 *p;
-    u16 v;
+    s32 j;
+    s32 k;
 
     for (k = 8; k < 0xC; k++) {
         p = (u16 *)script[k];
         if (k >= 0xA) {
-            D_0048AC10.emType[k - 0xA] = p[0];
-            D_0048AC10.unkDA4[k - 0xA] = p[1];
+            s32 m = k - 0xA;
+            D_0048AC10.emType[m] = p[0];
+            D_0048AC10.unkDA4[m] = p[1];
             p += 2;
         }
-        for (j = 0; (v = *p) != 0xFF; j++) {
-            p++;
-            D_0048AC10.lists[k - 8][j] = v;
+        {
+            s32 i = k - 8;
+            for (j = 0; *p != 0xFF; j++) {
+                D_0048AC10.lists[i][j] = *p;
+                p++;
+            }
         }
     }
     for (k = 0xE; k < 0x10; k++) {
         p = (u16 *)script[k];
-        for (j = 0; (v = *p) != 0xFFFF; j++) {
-            p++;
-            D_0048AC10.lists2[k - 0xE][j] = v;
+        {
+            s32 i = k - 0xE;
+            for (j = 0; *p != 0xFFFF; j++) {
+                D_0048AC10.lists2[i][j] = *p;
+                p++;
+            }
         }
     }
     memset(D_0048A010, 0xFF, sizeof(D_0048A010));

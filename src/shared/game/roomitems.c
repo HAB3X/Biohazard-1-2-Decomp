@@ -229,20 +229,24 @@ ItemSlot *ItemSlot_New(s8 a, u16 place, u16 id) {
 }
 
 /* Placements, online: per spot three picks {id, count, weight %}. */
-#ifdef NON_MATCHING /* first draft; 12 instructions differ (original: 124) */
+#ifdef NON_MATCHING /* 11 of 124 words differ: the callee-saved registers of the table index, the buffer pointer and the loop counters are assigned in another order */
 s32 Item_LoadPlacesOnline(u16 room) {
+    s32 *buf;
+    s32 table;
     s32 i;
-    s32 table = D_0048BF60.unkBA * 4 + (func_001ADEF0(2) & 3);
+    s32 n;
+    s32 r;
+    u8 *spot;
     s32 size;
     s32 left;
     s32 k;
-    char name[0x40];
-    s32 r = func_001ADEF0(0) % 100;
     u8 *pick;
     ItemSlot *e;
-    s32 *buf = (s32 *)D_00306590.unk4C;
-    u8 *spot;
-    s32 n;
+    char name[0x40];
+
+    table = D_0048BF60.unkBA * 4 + (func_001ADEF0(2) & 3);
+    r = func_001ADEF0(0) % 100;
+    buf = (s32 *)D_00306590.unk4C;
 
     if (D_00306590.unk17 == 0) {
         sprintf(name, D_00709810, D_00709830, room, table);

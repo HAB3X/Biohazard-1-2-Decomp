@@ -150,6 +150,7 @@ void read_pad_port0(void) {
     s32 l;
 
     if (decode_controller_packet(0) != 0) {
+
         p = &D_00292D80[0];
         dz = &D_0023BAE8[0];
         p->vibrate = ps2slot[0].vibrate;
@@ -330,11 +331,8 @@ void service_input_device_init(s32 port) {
 #endif
 
 /* This frame's buttons and sticks for a port. */
-#ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
-   differently from the original (the original unrolls the copies) */
+#ifdef NON_MATCHING   /* not matching: 153 of 205 words differ. With convert_raw_stick_axis_deadzone static the frame, calls and copy loop agree; what is left is register choice (the original keeps port*32 in a2 and the PadData pointer in a3, ours uses v1/a1) and the original shares one 'return 1' tail */
 s32 decode_controller_packet(s32 port) {
-    PadData *raw;
-    PadInfo *out;
     s32 i;
     u32 b;
 
@@ -342,22 +340,19 @@ s32 decode_controller_packet(s32 port) {
         return 0;
     }
     service_input_device_init(port);
-    raw = &D_00292D40[port];
-    if (raw->status == 0xFF) {
-        out = &D_00292D80[port];
-        out->buttons = 0;
-        out->right.x = 0;
-        out->right.y = 0;
-        out->left.x = 0;
-        out->left.y = 0;
+    if (D_00292D40[port].status == 0xFF) {
+        D_00292D80[port].buttons = 0;
+        D_00292D80[port].right.x = 0;
+        D_00292D80[port].right.y = 0;
+        D_00292D80[port].left.x = 0;
+        D_00292D80[port].left.y = 0;
         return 1;
     }
-    out = &D_00292D80[port];
-    if (out->type != 0 && !(out->type & 1)) {
-        out->type = 0x8000;
+    if (D_00292D80[port].type != 0 && !(D_00292D80[port].type & 1)) {
+        D_00292D80[port].type = 0x8000;
     }
-    raw->buttons = ~raw->buttons;
-    switch (out->type) {
+    D_00292D40[port].buttons = ~D_00292D40[port].buttons;
+    switch (D_00292D80[port].type) {
     case 0x01:
     case 0x02:
     case 0x04:
@@ -366,28 +361,28 @@ s32 decode_controller_packet(s32 port) {
     case 0x20:
         b = 0;
         for (i = 0; i < 16; i++) {
-            if (raw->buttons & D_00292C80[port][i].mask) {
+            if (D_00292D40[port].buttons & D_00292C80[port][i].mask) {
                 b |= D_00223790[i];
             }
         }
-        out->buttons = b;
-        if (out->flags & 0x20) {
-            out->right.x = convert_raw_stick_axis_deadzone(raw->stick[2]);
-            out->right.y = convert_raw_stick_axis_deadzone(raw->stick[3]);
+        D_00292D80[port].buttons = b;
+        if (D_00292D80[port].flags & 0x20) {
+            D_00292D80[port].right.x = convert_raw_stick_axis_deadzone(D_00292D40[port].stick[2]);
+            D_00292D80[port].right.y = convert_raw_stick_axis_deadzone(D_00292D40[port].stick[3]);
         }
-        if (out->flags & 0x40) {
-            out->left.x = convert_raw_stick_axis_deadzone(raw->stick[0]);
-            out->left.y = convert_raw_stick_axis_deadzone(raw->stick[1]);
+        if (D_00292D80[port].flags & 0x40) {
+            D_00292D80[port].left.x = convert_raw_stick_axis_deadzone(D_00292D40[port].stick[0]);
+            D_00292D80[port].left.y = convert_raw_stick_axis_deadzone(D_00292D40[port].stick[1]);
         }
-        D_00292D20[port] = *raw;
+        D_00292D20[port] = D_00292D40[port];
         D_00292D20[port].buttons = ~D_00292D20[port].buttons;
         break;
     default:
-        out->buttons = 0;
-        out->right.x = 0;
-        out->right.y = 0;
-        out->left.x = 0;
-        out->left.y = 0;
+        D_00292D80[port].buttons = 0;
+        D_00292D80[port].right.x = 0;
+        D_00292D80[port].right.y = 0;
+        D_00292D80[port].left.x = 0;
+        D_00292D80[port].left.y = 0;
         break;
     }
     return 1;

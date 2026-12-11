@@ -2178,7 +2178,27 @@ static void edit_digits(DigitEntry *j, s32 max, s32 cancelStep, s32 msg, void (*
 }
 
 void edit_four_digit_task_values_and_cursor_from_input_candidate(DigitEntry *j, s32 max, s32 cancelStep, s32 msg) {
-    edit_digits(j, max, cancelStep, msg, rewrite_code_line);
+    if (D_003063F8[0] & 0xF) {
+        DemoCameraRequest(0xB, 0);
+    }
+    if (D_003063F8[0] & 1) {
+        j->digit[j->cursor] = j->digit[j->cursor] >= (s16)max ? 0 : j->digit[j->cursor] + 1;
+    } else if (D_003063F8[0] & 2) {
+        j->digit[j->cursor] = j->digit[j->cursor] > 0 ? j->digit[j->cursor] - 1 : (s16)max;
+    } else if (D_003063E0[0] & 4) {
+        j->cursor = j->cursor <= 0 ? 0 : j->cursor - 1;
+    } else if (D_003063E0[0] & 8) {
+        j->cursor = j->cursor >= 3 ? 3 : j->cursor + 1;
+    } else if (D_0048C020[0] & 0x20) {
+        j->step++;
+        DemoCameraRequest(0xC, 0);
+        return;
+    } else if (D_0048C020[0] & 0x10) {
+        j->step = cancelStep;
+    }
+    rewrite_code_line(j);
+    display_indexed_task_message_without_extra_parameter_candidate(msg, 1);
+    display_at_most_two_resource_pointer_lines_at_coordinates_candidate(D_0070E2A4, 1, 1, 0x50, 0x198);
 }
 
 void edit_four_task_digits_and_cursor_with_repeat_and_confirm_candidate(DigitEntry *j, s32 max, s32 cancelStep, s32 msg) {
@@ -2287,8 +2307,15 @@ void tick_four_mode_axis_rotation_curve_task_with_packed_sound_and_commit_candid
 #undef MATS_SLOT
 
 /* The probe segments of the four-way surface check: four start offsets and four end offsets, relative to the actor. */
-extern f32 D_006DBCF0[4][3];
-extern f32 D_006DBD20[4][3];
+typedef struct {
+    f32 v[4][3];
+} ProbeTable;
+extern ProbeTable D_006DBCF0;
+extern ProbeTable D_006DBD20;
+
+typedef struct {
+    f32 x, y, z;
+} ProbeVec;
 
 /* The part of an actor the surface probe reads. */
 typedef struct {
@@ -2305,55 +2332,42 @@ void func_003404F0(f32 *out, const f32 *a, const f32 *b);
 
 /* Probes the surface in the four directions around an actor (front, back and the sides) and, for the nearest solid
    floor-type hit, returns the angle from the actor's heading to the hit and its normal and point (0 when nothing was hit). */
-#ifdef NON_MATCHING /* REG-ONLY, 117 words off, confidence high: asm read in full; the original copies the offset tables with quadword moves and a zeroed spare vector; next: copy the tables as 16-byte structs */
+#ifdef NON_MATCHING /* 19 words differ: the original computes the address of hits[i] once, before the shorten call, and keeps it in s1 for the distance call too; here it is recomputed after the call */
 s32 probe_four_cardinal_surfaces_and_return_selected_yaw_difference_candidate(ProbeActor *a, f32 *normalOut, f32 *pointOut) {
-    f32 starts[4][3];
-    f32 ends[4][3];
-    f32 hits[4][3];
-    f32 normal[3];
-    f32 bestNormal[3];
+    ProbeTable startTable = D_006DBCF0;
+    ProbeTable endTable = D_006DBD20;
+    ProbeVec normal;
+    ProbeVec bestNormal;
+    ProbeVec unused = {0.0f, 0.0f, 0.0f};
+    ProbeVec hits[4];
+    s32 kind;
     f32 dist;
     f32 bestDist = 10000.0f;
-    s32 kind;
-    s32 best = -1;
-    s32 diff;
-    s32 i;
-    s32 j;
+    s8 best = -1;
+    s32 diff = 0;
+    s8 i;
 
     for (i = 0; i < 4; i++) {
-        for (j = 0; j < 3; j++) {
-            starts[i][j] = D_006DBCF0[i][j];
-            ends[i][j] = D_006DBD20[i][j];
-        }
-    }
-    for (i = 0; i < 4; i++) {
-        func_003404F0(starts[i], starts[i], a->pos);
-        func_003404F0(ends[i], ends[i], a->pos);
-        if (shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(ends[i], starts[i], hits[i], normal, -1, 0, &kind) != 0
+        func_003404F0(startTable.v[i], startTable.v[i], a->pos);
+        func_003404F0(endTable.v[i], endTable.v[i], a->pos);
+        if (shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(endTable.v[i], startTable.v[i], &hits[i].x, &normal.x, -1, 0, &kind) != 0
             && (kind & 1) && (kind & 0x100000)) {
-            dist = flvecCalcDistance(a->pos, hits[i]);
+            dist = flvecCalcDistance(a->pos, &hits[i].x);
             if (dist < bestDist) {
                 bestDist = dist;
                 best = i;
-                bestNormal[0] = normal[0];
-                bestNormal[1] = normal[1];
-                bestNormal[2] = normal[2];
+                bestNormal = normal;
             }
         }
     }
-    if (best < 0) {
-        return 0;
-    }
-    diff = (s16)(func_00346C50(a->pos, hits[best]) - a->yaw);
-    if (normalOut != NULL) {
-        normalOut[0] = bestNormal[0];
-        normalOut[1] = bestNormal[1];
-        normalOut[2] = bestNormal[2];
-    }
-    if (pointOut != NULL) {
-        pointOut[0] = hits[best][0];
-        pointOut[1] = hits[best][1];
-        pointOut[2] = hits[best][2];
+    if (best >= 0) {
+        diff = (s16)((s16)func_00346C50(a->pos, &hits[best].x) - a->yaw);
+        if (normalOut != NULL) {
+            *(ProbeVec *)normalOut = bestNormal;
+        }
+        if (pointOut != NULL) {
+            *(ProbeVec *)pointOut = hits[best];
+        }
     }
     return diff;
 }
@@ -2478,27 +2492,32 @@ extern MoveKey *D_0023B330;         /* the fixed lift keys */
 
 /* Lifts a bound model slot along the fixed keyframes, sounding 0xAA at the start, ends the task at the last key and
    releases the slot. */
-#ifdef NON_MATCHING /* REG-ONLY, 116 words off, confidence high: asm compared with 0x6c67f0's (read in full), only the key table and the start sound differ; the original reloads the slot matrix address for each store; next: write the four stores out through separate loads */
+typedef struct {
+    f32 m[16];
+} SlotMatrix;
+
+#ifdef NON_MATCHING /* 78 of 139 words differ: the original rereads the step count D_0030659C[0] + 1 on each pass of the case 1 loop, keeping the loop counter in v1; ours loads it once before the loop, so the counter lands in a0 and the loop body is shifted by two words */
 void tick_bound_model_slot_fixed_vertical_curve_with_audio_aa_candidate(SlotTask *t) {
     MoveKey *key;
     f32 y;
-    s32 i;
-    s32 steps;
+    s8 i;
+    s32 j;
+    u8 *base = D_00470090;
+#undef SLOT_MATRIX
+#define SLOT_MATRIX(slot) ((f32 *)(((slot) << 6) + (u32)base + 0xB20))
 
     switch (t->step) {
     case 0:
         t->step++;
         t->time = 0;
         t->key = 0;
-        for (i = 0; i < 16; i++) {
-            t->pose[i] = SLOT_MATRIX(t->slot)[i];
-        }
+        *(SlotMatrix *)t->pose = *(SlotMatrix *)SLOT_MATRIX(t->slot);
         bind_model_slot_to_external_pose_and_copy_current_pose(t->slot, t->pose);
         request_bank2_sound_remapped(NULL, 0xAA);
         break;
     case 1:
-        steps = D_0030659C[0] + 1;
-        for (i = 0; i < steps; i++) {
+        i = 0;
+        while (i < D_0030659C[0] + 1) {
             key = &D_0023B330[t->key];
             y = (key[1].offset - key[0].offset) * (f32)(t->time - key[0].frame) / (f32)(key[1].frame - key[0].frame)
                 + key[0].offset;
@@ -2514,20 +2533,21 @@ void tick_bound_model_slot_fixed_vertical_curve_with_audio_aa_candidate(SlotTask
             t->pose[13] = SLOT_MATRIX(t->slot)[13] + y;
             t->pose[14] = SLOT_MATRIX(t->slot)[14];
             t->pose[15] = SLOT_MATRIX(t->slot)[15];
+            i++;
         }
         break;
     case 2:
         unbind_model_slot_and_clear_external_pose_pointer(t->slot);
-        for (i = 0; i < 16; i++) {
-            SLOT_MATRIX(t->slot)[i] = t->pose[i];
-        }
+        *(SlotMatrix *)SLOT_MATRIX(t->slot) = *(SlotMatrix *)t->pose;
         func_005436F0(t);
         break;
     }
 }
+#undef SLOT_MATRIX
+#define SLOT_MATRIX(slot) ((f32 *)(D_00470090 + ((slot) << 6) + 0xB20))
 #endif
 
-extern MoveKey *D_0023B334;         /* the radian yaw keys */
+extern MoveKey *D_0023B334;        /* the radian yaw keys */
 void EvFlag_PutAsOurs(s32 id, s32 on);
 
 /* Turns a bound model slot's matrix about the vertical axis along the keyed radian angles; its start raises event flag

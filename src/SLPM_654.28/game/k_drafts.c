@@ -340,6 +340,12 @@ void update_pose_watch_task(HalfwordJob *j) {
 
 /* The room-counter burst task: its job (a counter falls from above 0x50 to 0; bursts and sounds mark the way). */
 typedef struct {
+    s32 args[5];        /* [0] the event flag, [1] the counter last seen, [3] row, [4] column */
+    u8 unk14[0x29 - 0x14];
+    s8 unk29;
+} BurstTail;
+
+typedef struct {
     u8 unk0[4];
     s8 step;            /* 0x04 */
     u8 unk5;
@@ -348,9 +354,7 @@ typedef struct {
     u8 unk8[0x1A - 8];
     s16 last;           /* 0x1A: the counter at the last burst */
     u8 unk1C[0x60 - 0x1C];
-    s32 args[5];        /* 0x60: [0] the event flag, [1] the counter last seen, [3] row, [4] column */
-    u8 unk74[0x89 - 0x74];
-    s8 unk89;
+    BurstTail t;
 } BurstJob;
 
 extern Vec3 D_006D5D90;
@@ -359,22 +363,23 @@ void spawn_table_counted_directional_type19_effect_burst_candidate(f32 *pos, s32
 /* Counts a room counter down to zero: a burst of effects at each drop and an event flag at 0x50 and at 0. */
 #ifdef NON_MATCHING /* draft, same behaviour: register and branch order differ (183 against 181 instructions) */
 void emit_position_bursts_when_room_counter_crosses_eighty_and_zero_candidate(BurstJob *j) {
+    BurstTail *a = &j->t;
     Vec3 pos = D_006D5D90;
     s16 value;
 
     switch (j->step) {
     case 0:
         j->step++;
-        j->unk89 = 0;
-        j->args[1] = D_00472F90[j->args[3]][j->args[4]];
+        a->unk29 = 0;
+        a->args[1] = D_00472F90[a->args[3]][a->args[4]];
         j->count = 0x22;
-        j->last = D_00472F90[j->args[3]][j->args[4]];
+        j->last = D_00472F90[a->args[3]][a->args[4]];
         return;
     case 1:
-        value = D_00472F90[j->args[3]][j->args[4]];
+        value = D_00472F90[a->args[3]][a->args[4]];
         if (value <= 0) {
-            j->args[0] = 0x11;
-            EvFlag_PutAsOurs(j->args[0], 1);
+            a->args[0] = 0x11;
+            EvFlag_PutAsOurs(a->args[0], 1);
             j->step++;
             j->step++;
             request_bank2_sound_remapped(0, 5);
@@ -388,8 +393,8 @@ void emit_position_bursts_when_room_counter_crosses_eighty_and_zero_candidate(Bu
                 request_bank2_sound_remapped(0, 6);
                 request_bank2_sound_remapped(0, 0x93);
             }
-            j->args[0] = 0x10;
-            EvFlag_PutAsOurs(j->args[0], 1);
+            a->args[0] = 0x10;
+            EvFlag_PutAsOurs(a->args[0], 1);
             j->step++;
             spawn_table_counted_directional_type19_effect_burst_candidate(&pos.x, 0, 1);
             j->last = value;
@@ -402,10 +407,10 @@ void emit_position_bursts_when_room_counter_crosses_eighty_and_zero_candidate(Bu
         }
         return;
     case 2:
-        value = D_00472F90[j->args[3]][j->args[4]];
+        value = D_00472F90[a->args[3]][a->args[4]];
         if (value <= 0) {
-            j->args[0] = 0x11;
-            EvFlag_PutAsOurs(j->args[0], 1);
+            a->args[0] = 0x11;
+            EvFlag_PutAsOurs(a->args[0], 1);
             j->step++;
             request_bank2_sound_remapped(0, 5);
             request_bank2_sound_remapped(0, 0x93);
@@ -429,24 +434,25 @@ extern Vec3 D_006D5DA0;
 void spawn_effect62_at_position_with_flag80_candidate(f32 *pos);
 
 /* The same counter task with the other set of effects, sounds and event flags. */
-#ifdef NON_MATCHING /* draft, same behaviour: register and branch order differ (164 against 162 instructions) */
+#ifdef NON_MATCHING /* same behaviour, 167 against 162 instructions: the original fills five branch delay slots (the switch compares, the effect call's pointer argument) that ours leaves as nops */
 void emit_alternate_position_bursts_on_room_counter_thresholds_candidate(BurstJob *j) {
+    BurstTail *a = &j->t;
     Vec3 pos = D_006D5DA0;
     s16 value;
 
     switch (j->step) {
     case 0:
         j->step++;
-        j->unk89 = 0;
-        j->args[1] = D_00472F90[j->args[3]][j->args[4]];
+        a->unk29 = 0;
+        a->args[1] = D_00472F90[a->args[3]][a->args[4]];
         j->count = 0x22;
-        j->last = D_00472F90[j->args[3]][j->args[4]];
+        j->last = D_00472F90[a->args[3]][a->args[4]];
         return;
     case 1:
-        value = D_00472F90[j->args[3]][j->args[4]];
+        value = D_00472F90[a->args[3]][a->args[4]];
         if (value <= 0) {
-            j->args[0] = 0x104;
-            EvFlag_PutAsOurs(j->args[0], 1);
+            a->args[0] = 0x104;
+            EvFlag_PutAsOurs(a->args[0], 1);
             request_bank2_sound_remapped(0, 0x64);
             j->step++;
             j->step++;
@@ -458,8 +464,8 @@ void emit_alternate_position_bursts_on_room_counter_thresholds_candidate(BurstJo
                 j->warned = 1;
                 request_bank2_sound_remapped(0, 0x63);
             }
-            j->args[0] = 0x105;
-            EvFlag_PutAsOurs(j->args[0], 1);
+            a->args[0] = 0x105;
+            EvFlag_PutAsOurs(a->args[0], 1);
             j->step++;
             spawn_table_counted_directional_type19_effect_burst_candidate(&pos.x, 0, 3);
             j->last = value;
@@ -471,10 +477,10 @@ void emit_alternate_position_bursts_on_room_counter_thresholds_candidate(BurstJo
         }
         return;
     case 2:
-        value = D_00472F90[j->args[3]][j->args[4]];
+        value = D_00472F90[a->args[3]][a->args[4]];
         if (value <= 0) {
-            j->args[0] = 0x104;
-            EvFlag_PutAsOurs(j->args[0], 1);
+            a->args[0] = 0x104;
+            EvFlag_PutAsOurs(a->args[0], 1);
             j->step++;
             request_bank2_sound_remapped(0, 0x64);
             spawn_table_counted_directional_type19_effect_burst_candidate(&pos.x, 0, 4);
@@ -1624,43 +1630,6 @@ typedef struct {
 extern LightKey *D_0035FE60[][2];       /* per light: the key record of each of its two lists */
 extern u8 *D_007122A0[32];              /* the light works */
 f32 query_floor_height_and_return_class_with_local_scratch_candidate(const f32 *p, u8 *sub, s32 want);
-
-/* Binds a light's key record in list 0 (or just remembers it for list 1): the colours as 0 to 1 values, the position,
-   the floor class under it and a kind chosen by the record's low bit. */
-#ifdef NON_MATCHING /* draft, same behaviour: register choice and store order differ (166 against 172 instructions) */
-void bind_cutscene_light_key_record_and_initialize_normalized_color_core_candidate(LightKey *m, s8 i) {
-    LightStart start;
-    u8 floorClass;
-    u8 *work;
-
-    if (m->list != 0) {
-        D_0035FE60[i][1] = m;
-        return;
-    }
-    D_0035FE60[i][0] = m;
-    if (m == NULL) {
-        return;
-    }
-    start.colorA[0] = m->colorA[0] / 255.0f;
-    start.colorA[1] = m->colorA[1] / 255.0f;
-    start.colorA[2] = m->colorA[2] / 255.0f;
-    start.colorA[3] = 0;
-    start.colorB[0] = m->colorB[0] / 255.0f;
-    start.colorB[1] = m->colorB[1] / 255.0f;
-    start.colorB[2] = m->colorB[2] / 255.0f;
-    start.colorB[3] = 0;
-    start.pos[0] = m->pos.x;
-    start.pos[1] = m->pos.y;
-    start.pos[2] = m->pos.z;
-    start.unk20 = m->unk20;
-    start.unk2C = m->unk2C;
-    query_floor_height_and_return_class_with_local_scratch_candidate(start.pos, &floorClass, 0xFF);
-    work = D_007122A0[i & 0x1F];
-    memcpy(work + 4, &start, 0x34);
-    work[1] = floorClass;
-    work[2] = (m->flags & 1) + 2;
-}
-#endif
 
 /* The light work: the floor class and kind, then the block of values (see LightStart). */
 typedef struct {

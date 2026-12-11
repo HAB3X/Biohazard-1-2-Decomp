@@ -5,6 +5,7 @@
 #include "object.h"
 #include "thing.h"
 #include "game.h"
+#include "thing.h"
 
 extern u8 D_0035FFFF[];
 extern u8 D_00360000[];
@@ -192,3 +193,14 @@ void func_00604520(Thing *t, s16 range) {
         }
     }
 }
+extern u32 D_006FB4C0[];
+
+#ifdef NON_MATCHING /* same 34 words, 25 differ: the original masks the divisor index first and adds the group and slot offsets in another order, folding 0xBF8 into the load and store */
+/* Lowers a group slot's score by a step that shrinks as the divisor grows, and resets it when it leaves 0..0x1FFF. */
+void decay_group_slot_score_by_divisor_selected_step_candidate(Thing *t, s32 unused, u8 divisorIdx, u8 group, u8 slot) {
+    t->unkBF8[group][slot] = t->unkBF8[group][slot] - (s16)(0x9C4 / D_006FB4C0[divisorIdx] + 1);
+    if (t->unkBF8[group][slot] < 0 || t->unkBF8[group][slot] >= 0x2000) {
+        t->unkBF8[group][slot] = 0;
+    }
+}
+#endif

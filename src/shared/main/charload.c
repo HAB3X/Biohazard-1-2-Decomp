@@ -477,7 +477,7 @@ void load_room_script_and_event_data(u8 room, u8 a, u8 b) {
 #endif
 
 /* The room's hit data (w%03d%02d%02d.bin walls, g... ground); 1 and 2 say which loaded. */
-#ifdef NON_MATCHING /* not matching: register use or instruction order differ; same calls, offsets and constants */
+#ifdef NON_MATCHING /* 99 vs 95 words: the original shares the "call init, r += n" tail between the two file-source branches, this compiles each copy in full; the locals also land in other saved registers */
 // src: PAL-SERVER 0x001CD160 GUESS (confidence: high)
 s32 load_paired_data_files(u8 room, u8 a, u8 b) {
     char id[0x100];
@@ -494,26 +494,35 @@ s32 load_paired_data_files(u8 room, u8 a, u8 b) {
     if (D_00306590.unk17 == 0) {
         sprintf(name, D_002380E0, room, id);
         n = gfx_decode_image_dispatch(name, buf, 1, 0);
+        if (n > 0) {
+            off = (n + 0x3F) & ~0x3F;
+            initialize_and_relocate_collision_grid(buf);
+            r = 1;
+        }
     } else {
         sprintf(name, D_00238100, id);
         n = load_current_scenario_member_by_name(name, buf);
-    }
-    if (n > 0) {
-        off = (n + 0x3F) & ~0x3F;
-        initialize_and_relocate_collision_grid(buf);
-        r = 1;
+        if (n > 0) {
+            off = (n + 0x3F) & ~0x3F;
+            initialize_and_relocate_collision_grid(buf);
+            r = 1;
+        }
     }
     buf += off;
     if (D_00306590.unk17 == 0) {
         sprintf(name, D_00238110, room, id);
         n = gfx_decode_image_dispatch(name, buf, 1, 0);
+        if (n > 0) {
+            initialize_and_relocate_floor_grid_b(buf);
+            r += 2;
+        }
     } else {
         sprintf(name, D_00238130, id);
         n = load_current_scenario_member_by_name(name, buf);
-    }
-    if (n > 0) {
-        initialize_and_relocate_floor_grid_b(buf);
-        r += 2;
+        if (n > 0) {
+            initialize_and_relocate_floor_grid_b(buf);
+            r += 2;
+        }
     }
     return r;
 }

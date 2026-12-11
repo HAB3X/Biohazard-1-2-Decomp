@@ -65,13 +65,13 @@ typedef struct RoomCam {
 } RoomCam;              /* 0x198 */
 
 typedef struct {
-    u8 unk0;            /* 0x00 */
+    s8 unk0;            /* 0x00 */
     s8 count;           /* 0x01 */
     u8 unk2;            /* 0x02 */
     u8 unk3;            /* 0x03 */
     u8 unk4;
     u8 cur;             /* 0x05 */
-    s16 unk6;           /* 0x06 */
+    u16 unk6;           /* 0x06 */
     f32 unk8;           /* 0x08: the camera's place along its path (eased toward unk10) */
     f32 unkC;           /* 0x0C: its target's (toward unk14) */
     f32 unk10;          /* 0x10 */
@@ -632,11 +632,11 @@ void RoomCam_SetPath(RoomCam *c) {
    zone our player is in, keeping the current one among equals); a new camera waits up to 8
    frames when it ranks below the old one, then gets its lights, the room parts it shows and its
    switches, and starts by its type. */
-#ifdef NON_MATCHING /* not matching: File 1: 133 instructions differ (original: 228), File 2: 135 instructions differ (original: 231) */
+#ifdef NON_MATCHING /* 226 against 228 instructions: after the part-flag loop the original keeps the camera address (selected index times 0x198) in two registers and hoists the address of the switch-bit word out of the bit loop, and its flag-word loop uses other temporaries; the rest matches in order */
 void RoomCam_Choose(void) {
-    RoomCams *t = &D_003AEF50;
     RoomCam *c;
     u16 i;
+    RoomCams *t = &D_003AEF50;
     u16 k;
     u8 sel;
     u8 best;
@@ -650,26 +650,26 @@ void RoomCam_Choose(void) {
         sel = D_003AEF50.cur;
     } else {
         for (i = 0, best = sel; i < t->count; i++) {
-            c = &t->cams[i];
-            if (c->on == 0 || RoomCam_IsPlayerInside(i, c) != 1) {
+            if (t->cams[i].on == 0 || RoomCam_IsPlayerInside(i, &t->cams[i]) != 1) {
                 continue;
             }
             if (best == 0xFF) {
-                best = c->unk167;
+                best = t->cams[i].unk167;
                 sel = i;
-            } else if (best == c->unk167) {
+            } else if (best == t->cams[i].unk167) {
                 if (t->unk3 == i) {
                     sel = i;
                 }
-            } else if (best < c->unk167) {
-                best = c->unk167;
+            } else if (best < t->cams[i].unk167) {
+                best = t->cams[i].unk167;
                 sel = i;
             }
         }
     }
     if (sel == 0xFF) {
-        sel = 0;
-        if (t->unk3 != 0xFF) {
+        if (t->unk3 == 0xFF) {
+            sel = 0;
+        } else {
             func_00345740();
             return;
         }
@@ -692,7 +692,7 @@ void RoomCam_Choose(void) {
         RoomLight_SetCurrent(t->cams[sel].unk3);
         for (k = 0; k < D_00470090.nParts; k++) {
             D_00470090.partFlags[k] &= ~1;
-            if (((s32 *)t->cams[sel].unk154)[k >> 5] & (1 << (k & 0x1F))) {
+            if (((s32 *)t->cams[sel].unk154)[(u32)k >> 5] & (1 << (k % 32))) {
                 D_00470090.partFlags[k] |= 1;
             }
         }
