@@ -1369,122 +1369,118 @@ s16 Item_GetCombineKind(u8 ia, u8 ib) {
 
 /* Combines item slots ia and ib (both carried): Item_FindCombine says how, each way its function;
    0 nothing, 2 ia used up, 3 ib used up (as the combining functions say it). */
-#ifdef NON_MATCHING   /* first draft: the switch's layout and registers */
+#ifndef VERSION_F2   /* File 2 still lacks names for three of the functions it calls */
 s8 Item_Combine(u8 ia, u8 ib) {
-    ItemSlot *a = &D_003967D0[ia];
     s8 r = 0;
-    s16 x = 0;
-    ItemSlot *b = &D_003967D0[ib];
     s16 kind;
+    s16 x = 0;
     s16 arg;
+    ItemSlot *a = &D_003967D0[ia];
+    ItemSlot *b = &D_003967D0[ib];
 
     if (*(s8 *)a == 0 || *(s8 *)b == 0) {
         return 0;
     }
-    if (a->owner == 0) {
-        return r;
-    }
-    if (b->owner == 0) {
-        return r;
-    }
-    kind = Item_FindCombine(a, b, &arg);
-    switch ((u8)kind) {
-    case 1:
-        r = Combine_TopUp(a, b);
-        break;
-    case 2:
-        r = Combine_TopUp(b, a);
-        if (r == 3) {
-            r = 2;
+    if (a->owner != 0 && b->owner != 0) {
+        kind = Item_FindCombine(a, b, &arg);
+        switch ((u8)kind) {
+        case 1:
+            r = Combine_TopUp(a, b);
+            break;
+        case 2:
+            r = Combine_TopUp(b, a);
+            if (r == 3) {
+                r = 2;
+            }
+            break;
+        case 3:
+            r = merge_matching_owned_pair_unless_either_at_capacity_candidate(a, b);
+            break;
+        case 4:
+            r = Combine_ChangeUseUp(a, b, arg);
+            break;
+        case 5:
+            r = Combine_ChangeUseUp(a, b, arg);
+            break;
+        case 6:
+            r = Combine_ChangeUseUp(b, a, arg);
+            if (r == 3) {
+                r = 2;
+            }
+            break;
+        case 7:
+            r = replace_first_content_and_redistribute_pair_quantities_candidate(a, b, arg);
+            break;
+        case 8:
+            r = replace_first_content_and_redistribute_pair_quantities_candidate(b, a, arg);
+            if (r == 3) {
+                r = 2;
+            }
+            break;
+        case 9:
+            r = Combine_ChangeKeep(a, b, arg);
+            break;
+        case 10:
+            r = Combine_ChangeKeep(b, a, arg);
+            break;
+        case 11:
+            r = swap_pair_quantities(a, b);
+            break;
+        case 12:
+            r = swap_pair_quantities(b, a);
+            break;
+        case 13:
+            r = fill_first_quantity(a, b);
+            break;
+        case 14:
+            r = fill_first_quantity(b, a);
+            if (r == 3) {
+                r = 2;
+            }
+            break;
+        case 15:
+            x = b->unk6;
+            r = replace_target_content(a, b, arg);
+            break;
+        case 16:
+            x = a->unk6;
+            r = replace_target_content(b, a, arg);
+            break;
+        case 17:
+            r = apply_owner_bank199_recipe_and_destroy_second_candidate(a, b, arg);
+            break;
+        case 18:
+            r = consume_type19a_quantity(a, b, arg);
+            break;
+        case 19:
+            r = consume_type19a_quantity(b, a, arg);
+            if (r == 2) {
+                r = 3;
+            }
+            break;
+        case 20:
+            r = replace_pair_content_with_reverse_type14_followup_candidate(a, b, arg);
+            break;
+        case 22:
+            r = Combine_TopUp(a, b);
+            break;
+        case 23:
+            r = Combine_TopUp(b, a);
+            if (r == 3) {
+                r = 2;
+            }
+            break;
         }
-        break;
-    case 3:
-        r = merge_matching_owned_pair_unless_either_at_capacity_candidate(a, b);
-        break;
-    case 4:
-        r = Combine_ChangeUseUp(a, b, arg);
-        break;
-    case 5:
-        r = Combine_ChangeUseUp(a, b, arg);
-        break;
-    case 6:
-        r = Combine_ChangeUseUp(b, a, arg);
-        if (r == 3) {
-            r = 2;
-        }
-        break;
-    case 7:
-        r = replace_first_content_and_redistribute_pair_quantities_candidate(a, b, arg);
-        break;
-    case 8:
-        r = replace_first_content_and_redistribute_pair_quantities_candidate(b, a, arg);
-        if (r == 3) {
-            r = 2;
-        }
-        break;
-    case 9:
-        r = Combine_ChangeKeep(a, b, arg);
-        break;
-    case 10:
-        r = Combine_ChangeKeep(b, a, arg);
-        break;
-    case 11:
-        r = swap_pair_quantities(a, b);
-        break;
-    case 12:
-        r = swap_pair_quantities(b, a);
-        break;
-    case 13:
-        r = fill_first_quantity(a, b);
-        break;
-    case 14:
-        r = fill_first_quantity(b, a);
-        if (r == 3) {
-            r = 2;
-        }
-        break;
-    case 15:
-        x = b->unk6;
-        r = replace_target_content(a, b, arg);
-        break;
-    case 16:
-        x = a->unk6;
-        r = replace_target_content(b, a, arg);
-        break;
-    case 17:
-        r = apply_owner_bank199_recipe_and_destroy_second_candidate(a, b, arg);
-        break;
-    case 18:
-        r = consume_type19a_quantity(a, b, arg);
-        break;
-    case 19:
-        r = consume_type19a_quantity(b, a, arg);
-        if (r == 2) {
-            r = 3;
-        }
-        break;
-    case 20:
-        r = replace_pair_content_with_reverse_type14_followup_candidate(a, b, arg);
-        break;
-    case 22:
-        r = Combine_TopUp(a, b);
-        break;
-    case 23:
-        r = Combine_TopUp(b, a);
-        if (r == 3) {
-            r = 2;
-        }
-        break;
-    }
-    if (r != 0) {
-        DrawObjFull *o;
+        if (r != 0) {
+            DrawObjFull *o;
 
-        if (*(s8 *)a != 0) {
-            o = &D_00476DD0[a->owner - 1];
-        } else {
-            o = &D_00476DD0[b->owner - 1];
+            if (*(s8 *)a != 0) {
+                o = &D_00476DD0[a->owner - 1];
+            } else {
+                o = &D_00476DD0[b->owner - 1];
+            }
+            record_local_actor_resource_recipe(kind, arg, x, o);
         }
-        record_local_actor_resource_recipe(kind, arg, x, o);
     }
     return r;
 }

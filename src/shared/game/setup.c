@@ -439,10 +439,9 @@ void prepare_current_scenario_resource_subsystems_candidate(void) {
 /* The scenario's enemy placements (em_set/e%03d.emd, or sgl_e%03d.emd offline): records of 0x60
    bytes for this difficulty and this game's variant (0-3), copied into D_0071A030 by room. */
 
-#ifdef NON_MATCHING /* not matching: File 1: 220 instructions differ (original: 369), File 2: 246 instructions differ (original: 383) */
+#ifdef NON_MATCHING /* not matching: File 1: 363 vs 369 instructions, 204 differ. Branches and loop now follow the original; left: the record pointer sits in s0 (original s5) and the other locals are in shifted registers, and the original keeps the stores in a different order */
 void load_scenario_emd_records_and_expand_selected_spawn_group_candidate(void) {
     char name[0x100];
-    s32 *file;
     EnemyRec *r;
     EnemySlot *s;
     s16 i;
@@ -458,7 +457,7 @@ void load_scenario_emd_records_and_expand_selected_spawn_group_candidate(void) {
     for (i = 0; i < 0x100; i++) {
         D_00386310[i] = 0xFF;
     }
-    file = (s32 *)D_00306590.unk4C;
+    r = (EnemyRec *)D_00306590.unk4C;
     for (i = 0; i < 0x100; i++) {
         name[i] = 0;
     }
@@ -467,11 +466,11 @@ void load_scenario_emd_records_and_expand_selected_spawn_group_candidate(void) {
     } else {
         sprintf(name, D_0070BFE0, D_00306590.unk1A);
     }
-    if (gfx_decode_image_dispatch(name, file, 0x10001, 0) == 0) {
+    if (gfx_decode_image_dispatch(name, r, 0x10001, 0) == 0) {
         return;
     }
-    diff = 1 << D_0048BF60.unkBA;
-    r = (EnemyRec *)&file[file[0] / 4];
+    diff = 1 << D_0048C01A[0];
+    r = (EnemyRec *)((s32 *)r + *(s32 *)r / 4);
     for (i = 0; i < 0x80; i++) {
         D_007200B0[i] = 0;
         D_00720030[i] = 0;
@@ -482,19 +481,24 @@ void load_scenario_emd_records_and_expand_selected_spawn_group_candidate(void) {
     slot8 = func_001ADEF0(0) & 7;
     variant = func_001ADEF0(2) & 3;
     if (is_idle() == 1) {
-        variant = D_0048BF60.unkBA & 3;
+        variant = D_0048C01A[0] & 3;
     }
-    for (; r->type != 0xFF; r++) {
-        if (r->variant != variant || !(r->difficulties & diff)) {
+    while (r->type != 0xFF) {
+        if (r->variant != variant) {
+            r++;
+            continue;
+        }
+        if (!(r->difficulties & diff)) {
+            r++;
             continue;
         }
         s = &D_0071A030[n];
         s->index = count;
         s->unk27 = count;
         s->type = r->type;
-        s->pos[0] = r->pos[0];
-        s->pos[1] = r->pos[1];
-        s->pos[2] = r->pos[2];
+        ((s32 *)s->pos)[0] = (s32)(f32)r->pos[0];
+        ((s32 *)s->pos)[1] = (s32)(f32)r->pos[1];
+        ((s32 *)s->pos)[2] = (s32)(f32)r->pos[2];
         s->unk8 = r->unk8;
         s->unkC = r->unkC;
         s->unk3 = r->unk3;
@@ -516,9 +520,9 @@ void load_scenario_emd_records_and_expand_selected_spawn_group_candidate(void) {
         hp = 0x7FFF;
         if (r->hpIndex < 8) {
             if (test_current_session_mode_equals_one_candidate()) {
-                hp = D_006F5EC0[s->type][D_0048BF60.unkBA & 3][r->hpIndex];
+                hp = D_006F5EC0[s->type][D_0048C01A[0] & 3][r->hpIndex];
             } else {
-                hp = D_006F4F40[s->type][D_0048BF60.unkBA & 3][r->hpIndex];
+                hp = D_006F4F40[s->type][D_0048C01A[0] & 3][r->hpIndex];
             }
             s->hp = hp;
         } else {
@@ -576,6 +580,7 @@ void load_scenario_emd_records_and_expand_selected_spawn_group_candidate(void) {
         if (s->unk26 != 0) {
             resolve_emd_route_selector(s);
         }
+        r++;
     }
     D_0048C01E[0] = n;
     clear_scene_resource_trackers();

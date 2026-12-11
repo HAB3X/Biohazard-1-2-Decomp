@@ -104,20 +104,20 @@ typedef struct {
 
 /* One face (corners a, b, c of camera c's zone) of RoomCam_IsPlayerInside's test. */
 #define CAM_FACE(k, a, b, c_)                                                               \
-    t[0][0] = box[a][0];                                                                    \
-    t[0][1] = box[a][1];                                                                    \
-    t[0][2] = box[a][2];                                                                    \
-    t[1][0] = box[b][0];                                                                    \
-    t[1][1] = box[b][1];                                                                    \
-    t[1][2] = box[b][2];                                                                    \
-    t[2][0] = box[c_][0];                                                                   \
-    t[2][1] = box[c_][1];                                                                   \
-    t[2][2] = box[c_][2];                                                                   \
-    if (UnitNormalVectorCCW(t[0], t[1], t[2], n[k]) == 0) {                                       \
+    t[0].x = c->unk28[a][0];                                                                \
+    t[0].y = c->unk28[a][1];                                                                \
+    t[0].z = c->unk28[a][2];                                                                \
+    t[1].x = c->unk28[b][0];                                                                \
+    t[1].y = c->unk28[b][1];                                                                \
+    t[1].z = c->unk28[b][2];                                                                \
+    t[2].x = c->unk28[c_][0];                                                               \
+    t[2].y = c->unk28[c_][1];                                                               \
+    t[2].z = c->unk28[c_][2];                                                               \
+    if (UnitNormalVectorCCW(&t[0].x, &t[1].x, &t[2].x, n[k]) == 0) {                        \
         return 0;                                                                           \
     }                                                                                       \
-    q[k] = *(CamVec *)t[0];                                                                 \
-    pt = *(CamVec *)p->unk38;                                                                 \
+    q[k] = t[0];                                                                            \
+    pt = *(CamVec *)p->unk38;                                                               \
     pt.v[1] += 10.0f
 
 /* A message's camera: keys for the eye and for the target (0x38 bytes an entry; the time of the
@@ -160,7 +160,7 @@ void RoomCam_CalcEnd(RoomCam *c, s32 which);
 void func_00341140(f32 *a, f32 *b, f32 *c, f32 *out);
 void func_00340410(f32 *out, const f32 *a, const f32 *b);
 void flvecNormalize(f32 *v);
-s8 RoomCam_IsPlayerInside(u16 i, RoomCam *c);
+s16 RoomCam_IsPlayerInside(u16 i, RoomCam *c);
 f32 RoomCam_PointRatio(f32 *ends, s32 which, f32 x, f32 z);
 f32 fractional_part(f32 x);
 void func_003415E0(Vec3 *from, f32 *tan, Vec3 *to, Vec3 *out, f32 t);
@@ -169,13 +169,13 @@ f32 func_00341550(f32 from, f32 to, f32 t, f32 ease);
 f32 func_00590AE0(f32 lens);
 
 /* Sets the room's cameras up from f. */
-#ifdef NON_MATCHING /* not matching: 155 instructions differ (original: 338) */
+#ifdef NON_MATCHING   /* not matching: same size (338) and frame, but the registers differ (f, the table base, n and the offset pointer sit in other s registers) */
 void RoomCam_SetUp(RoomCamFile *f) {
-    RoomCams *t = &D_003AEF50;
     u16 n;
     u16 i;
     s32 *off;
     RoomCamDef *d;
+    RoomCams *t = &D_003AEF50;
     RoomCam *c;
     f32 v[2][3];
     s8 j;
@@ -212,56 +212,55 @@ void RoomCam_SetUp(RoomCamFile *f) {
         case 7:
         case 8:
         case 9:
-            c = &t->cams[i];
-            c->on = 0;
-            c->type = d->type;
-            c->unk4[0] = d->unkC[0];
-            c->unk4[1] = d->unkC[1];
-            c->unk4[2] = d->unkC[2];
-            c->unk4[3] = d->unkC[3];
-            c->unk14 = d->unk1C;
-            c->unk18 = d->unk20;
-            c->unkF0 = d->unk8;
-            c->unk3 = d->unkF4;
-            c->unk167 = d->unk12C;
-            memcpy(c->unk154, d->unkE4, 0x10);
-            memcpy(c->unk188, d->unk11C, 8);
-            c->unk190 = d->unk124;
-            c->unk194 = d->unk128;
+            t->cams[i].on = 0;
+            t->cams[i].type = d->type;
+            t->cams[i].unk4[0] = d->unkC[0];
+            t->cams[i].unk4[1] = d->unkC[1];
+            t->cams[i].unk4[2] = d->unkC[2];
+            t->cams[i].unk4[3] = d->unkC[3];
+            t->cams[i].unk14 = d->unk1C;
+            t->cams[i].unk18 = d->unk20;
+            t->cams[i].unkF0 = d->unk8;
+            t->cams[i].unk3 = d->unkF4;
+            t->cams[i].unk167 = d->unk12C;
+            memcpy(t->cams[i].unk154, d->unkE4, 0x10);
+            memcpy(t->cams[i].unk188, d->unk11C, 8);
+            t->cams[i].unk190 = d->unk124;
+            t->cams[i].unk194 = d->unk128;
             for (j = 0; j < 8; j++) {
                 for (k = 0; k < 3; k++) {
-                    c->unk28[j][k] = d->unk24[j][k];
+                    t->cams[i].unk28[j][k] = d->unk24[j][k];
                 }
             }
             for (j = 0; j < 4; j++) {
                 for (k = 0; k < 3; k++) {
-                    c->pts[j][0][k] = d->pts[j][0][k];
-                    c->pts[j][1][k] = d->pts[j][1][k];
+                    t->cams[i].pts[j][0][k] = d->pts[j][0][k];
+                    t->cams[i].pts[j][1][k] = d->pts[j][1][k];
                 }
             }
-            c->unk1C[0] = d->pts[1][0][0];
-            c->unk1C[1] = d->pts[1][0][1];
-            c->unk1C[2] = d->pts[1][0][2];
+            t->cams[i].unk1C[0] = d->pts[1][0][0];
+            t->cams[i].unk1C[1] = d->pts[1][0][1];
+            t->cams[i].unk1C[2] = d->pts[1][0][2];
             for (j = 0; j < 2; j++) {
                 v[j][0] = d->pts[0][j][0];
                 v[j][1] = d->pts[0][j][1];
                 v[j][2] = d->pts[0][j][2];
             }
-            c->len0 = flvecCalcDistance(v[0], v[1]);
-            RoomCam_CalcEnd(c, 0);
+            t->cams[i].len0 = flvecCalcDistance(v[0], v[1]);
+            RoomCam_CalcEnd(&t->cams[i], 0);
             for (j = 0; j < 2; j++) {
                 v[j][0] = d->pts[3][j][0];
                 v[j][1] = d->pts[3][j][1];
                 v[j][2] = d->pts[3][j][2];
             }
-            c->len3 = flvecCalcDistance(v[0], v[1]);
-            RoomCam_CalcEnd(c, 1);
-            c->unk164 = d->unkF8;
-            c->prev = d->prev;
-            c->next = d->next;
+            t->cams[i].len3 = flvecCalcDistance(v[0], v[1]);
+            RoomCam_CalcEnd(&t->cams[i], 1);
+            t->cams[i].unk164 = d->unkF8;
+            t->cams[i].prev = d->prev;
+            t->cams[i].next = d->next;
             for (j = 0; j < 3; j++) {
-                c->unk168[j] = d->unk104[j];
-                c->unk174[j] = d->unk110[j];
+                t->cams[i].unk168[j] = d->unk104[j];
+                t->cams[i].unk174[j] = d->unk110[j];
             }
             break;
         }
@@ -361,37 +360,36 @@ s32 Plane_IsInFront(f32 *p, f32 *q, f32 *n) {
 }
 
 /* Whether our player (10 up) is inside camera c's zone (eight corners). */
-#ifdef NON_MATCHING   /* as pools.c test_point_plus_y10_against_six_authored */
-s8 RoomCam_IsPlayerInside(u16 i, RoomCam *c) {
+#ifdef NON_MATCHING   /* 44 words differ out of 418: the three address registers of the corner and height pointers (t[1], t[2], pt.v[1]) are allocated s2/s1/s0 where the original has s1/s0/s2; every other instruction matches */
+s16 RoomCam_IsPlayerInside(u16 i, RoomCam *c) {
+    DrawObjFull *p = &D_00476DD0[D_003AEF50.unk24];
     CamVec pt;
     f32 n[6][3];
-    CamVec q[6];
-    f32 t[3][3];
-    s32 (*box)[3] = c->unk28;
-    DrawObjFull *p = &D_00476DD0[D_003AEF50.unk24];
+    Vec3 q[6];
+    Vec3 t[3];
 
     CAM_FACE(0, 0, 3, 1);
-    if (Plane_IsInFront(pt.v, q[0].v, n[0])) {
+    if (Plane_IsInFront(pt.v, &q[0].x, n[0])) {
         return 0;
     }
     CAM_FACE(1, 0, 1, 4);
-    if (Plane_IsInFront(pt.v, q[1].v, n[1])) {
+    if (Plane_IsInFront(pt.v, &q[1].x, n[1])) {
         return 0;
     }
     CAM_FACE(2, 0, 4, 3);
-    if (Plane_IsInFront(pt.v, q[2].v, n[2])) {
+    if (Plane_IsInFront(pt.v, &q[2].x, n[2])) {
         return 0;
     }
     CAM_FACE(3, 6, 7, 5);
-    if (Plane_IsInFront(pt.v, q[3].v, n[3])) {
+    if (Plane_IsInFront(pt.v, &q[3].x, n[3])) {
         return 0;
     }
     CAM_FACE(4, 6, 2, 7);
-    if (Plane_IsInFront(pt.v, q[4].v, n[4])) {
+    if (Plane_IsInFront(pt.v, &q[4].x, n[4])) {
         return 0;
     }
     CAM_FACE(5, 6, 5, 2);
-    return Plane_IsInFront(pt.v, q[5].v, n[5]) == 0;
+    return !Plane_IsInFront(pt.v, &q[5].x, n[5]);
 }
 #endif
 

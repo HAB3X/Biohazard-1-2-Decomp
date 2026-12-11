@@ -50,7 +50,7 @@ typedef struct {
     s8 unkF;            /* 0x0F */
     u8 unk10[2];
     u16 id;             /* 0x12 */
-    u8 unk14;           /* 0x14: its kind (D_006D5C30: the thing's update) */
+    s8 unk14;           /* 0x14: its kind (D_006D5C30: the thing's update) */
     u8 unk15[3];
 } ItemInfo;
 

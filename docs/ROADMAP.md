@@ -106,6 +106,43 @@ The game logic stays at its original 30 Hz tick, which online play needs; render
   [TRANSLATION.md](TRANSLATION.md).
 - **Check:** the PC build shows English text from a user-patched image and still plays with unpatched JP players.
 
+## Phase 8: Every version of both games (queued, decided 2026-12-11)
+
+Every release of both games joins the decomp, so the project holds everything there is to learn from them, and a
+player can run any version and still play with everyone else.
+
+Versions (all compared with the Japanese games on 2026-12-11; `map/all-releases-vs-japan.json`):
+
+| Version | Functions that differ from Japan's |
+|---|---|
+| File 1 USA v1.01, v2.00 | about 3,600 each |
+| File 1 Europe (5 languages, no online) | about 4,240 |
+| File 2 USA | about 3,980 |
+| File 2 Europe (5 languages) | about 4,700 |
+| File 1 USA public beta (Dec 2003), File 2 USA review build (Jan 2005) | about 3,560 and 3,980 |
+| File 1 Japan preview (Nov 2003) | 185 |
+
+Counting each function once, that is about 13,600 more functions (about 7,650 for File 1, 5,970 for File 2), most of
+them small variations of Japanese functions. Not counted yet: File 1 USA's DNAS installer and File 2 Europe's five
+language overlays (`BIN/10.DAT`–`14.DAT`).
+
+Steps:
+
+1. **All the information first.** Per-version function lists and names, the data differences (done: text, sound and
+   room files compared per version), and names carried over from the community's US-version projects (trackers,
+   cheats, Recompiled) through the version maps.
+2. **Each version as a byte-identical target**, sharing C with the Japanese games the way File 1 and File 2 share
+   `src/shared/` (`VERSION_` macros for what differs). Order: USA v2.00 and File 2 USA, then Europe, then the rest.
+3. **Decompile the version-only functions**, starting from the Japanese C they vary.
+4. **One PC build plays any version's disc**, with that version's text, sound and languages (all five European
+   languages included).
+5. **Any version online with any other.** Every version uses the Japanese online service Obsrv runs (the US/EU
+   services were never captured; Europe never had one), so a USA or Europe player can host and a Japanese player join,
+   and the other way round. Text, voices and menus stay each player's own; everything that has to agree between players
+   (game rules, the messages they exchange) follows one shared set, so the games stay in step.
+- **Check:** a room with a Japanese, a USA and a European player completes a scenario on a local server, each in their
+  own language, with no desync.
+
 ## Realistic size
 
 Comparable matching decomps took 2–6 years with many contributors (SM64 ≈2 years, OoT ≈21 months, Paper Mario
