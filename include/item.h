@@ -43,8 +43,11 @@ typedef struct {
     s16 combo;          /* 0x04: its first combination (D_007177A0, s16s) */
     s16 combos;         /* 0x06: how many */
     s16 max;            /* 0x08: a full stack */
-    u8 unkA[2];
-    s8 unkC;            /* 0x0C: (D_006EF3A0's column) */
+    union {
+        u8 unkA[2];     /* 0x0A: effect bits in the first byte */
+        s16 becomes;    /* 0x0A: the item it turns into when used (flag 0x80000) */
+    };
+    s8 unkC;           /* 0x0C: (D_006EF3A0's column) */
     s8 unkD;            /* 0x0D: (D_007175A0's entry) */
     s8 weapon;          /* 0x0E: the weapon sound bank (-1: none) */
     s8 unkF;            /* 0x0F */

@@ -1228,3 +1228,234 @@ void rebind_resource_instance_content_and_indexed_blocks_candidate(ItemObj *o, u
         }
     }
 }
+extern u8 D_006D4D00[][2];
+extern u8 D_006DE480[];
+extern u8 D_343030[];
+extern u8 tick_actor_owned_effect_channel_parent_state_latch_and_five_tick_mirror_spawn_candidate[];
+
+/* Creates an effect owned by an actor, picked by its mode and variant, at a position and optional matrix. */
+void create_actor_owned_effect_channel_from_mode_variant_pair_candidate(void *owner, f32 *m, f32 *ofs, s32 mode, u64 sel);
+#ifdef NON_MATCHING   /* the 31-bit index of the 64-bit selector is spilled to the stack and the matrix-copy tail is scheduled differently (about 86 of 92 words differ, 4 extra words) */
+void create_actor_owned_effect_channel_from_mode_variant_pair_candidate(void *owner, f32 *m, f32 *ofs, s32 mode, u64 sel) {
+    s32 def[2];
+    union { u64 v; struct { u64 idx : 31; u64 rest : 33; } b; } u;
+    u64 idx;
+    s32 k;
+    u8 id;
+    Obj250L *p;
+
+    u.v = sel;
+    idx = u.b.idx;
+    k = mode + (s32)idx;
+    id = D_006D4D00[k][0];
+    p = create_render_work_for_resolved_resource_candidate(id);
+
+    if (p != NULL) {
+        p->kind = 9;
+        p->unk5 = (sel & (s32)0x80000000) != 0;
+        select_render_work_resource_variant_candidate(p, id, D_006D4D00[k][1]);
+        resolve_global_scene_track_header_and_relative_group_pointer(p, def, p->unk206);
+        p->update = tick_actor_owned_effect_channel_parent_state_latch_and_five_tick_mirror_spawn_candidate;
+        p->unk4 = mode;
+        p->draw = D_343030;
+        p->unkC = idx;
+        *(Vec3 *)p->ofs = *(Vec3 *)ofs;
+        p->mtx = NULL;
+        if (m != NULL) {
+            flmatCopy((f32 *)&p->unk50, m);
+            p->mtx = &p->unk50;
+        }
+        p->target = owner;
+        p->flags = 0x1A193;
+        initialize_render_work_child_matrix_records_candidate(p, def[0], def[1], D_006DE480[id]);
+    }
+}
+#endif
+
+typedef struct {
+    u8 pad0[5];
+    u8 phase;           /* 0x005 */
+    u8 pad6[0x18 - 6];
+    s16 rot[3];         /* 0x018 */
+    u8 pad1E[2];
+    f32 pos[3];         /* 0x020 */
+    u8 pad2C[4];
+    f32 mtx[16];        /* 0x030 */
+    s32 **model[1];     /* 0x070 */
+    u8 pad74[0x1150 - 0x74];
+    u8 track[0x2C];     /* 0x1150 */
+    u32 motion;         /* 0x117C */
+    u8 pad1180[0x118C - 0x1180];
+    u32 flags;          /* 0x118C */
+} TimelineObj;
+
+extern u16 D_48C074[];
+void initialize_scalar_frame_record_bind(f32 frame, s32 *model, void *track, u16 id, u32 sub);
+s8 tick_track_frame(f32 step, s32 *model, void *track);
+void evaluate_timeline_pose_as_single_key_or_quadratic_position_and_degree_angles(TimelineObj *o);
+void add_matrix_translation_xyz(f32 x, f32 y, f32 z, f32 *m);
+void rebuild_node_matrices_unit_scale(s32 *model, f32 *m);
+
+/* Starts the requested motion on its timeline, updates the pose and rebuilds the model's node matrices. */
+void bind_requested_timeline_motion_update_pose_and_rebuild_model_node_tree(TimelineObj *o);
+#ifdef NON_MATCHING   /* all instructions match except register choice: 10 words, the motion value, the divisor and the model pointer sit in other temporaries (t0/a2/v0 against a2/v1/v1) in the first and last blocks */
+void bind_requested_timeline_motion_update_pose_and_rebuild_model_node_tree(TimelineObj *o) {
+    s32 ***mp = o->model;
+
+    if (o->flags & 1) {
+        u32 m = o->motion;
+
+        initialize_scalar_frame_record_bind(0.0f, **mp, o->track, D_48C074[(m / 100) * 200 + m % 100], m % 100);
+        o->phase = 0;
+    }
+    o->flags ^= 2;
+    evaluate_timeline_pose_as_single_key_or_quadratic_position_and_degree_angles(o);
+    flmatInit(o->mtx);
+    func_00340210(o->rot[0], o->rot[1], o->rot[2], o->mtx);
+    add_matrix_translation_xyz(o->pos[0], o->pos[1], o->pos[2], o->mtx);
+    if (o->flags & 4) {
+        o->flags ^= 4;
+    }
+    switch (o->phase) {
+    case 0:
+        if (o->flags & 1) {
+            o->flags ^= 1;
+            o->phase = 1;
+        }
+        break;
+    case 1:
+        if (tick_track_frame(0.5f, **mp, o->track) == 1) {
+            o->phase = 0;
+        }
+        break;
+    }
+    rebuild_node_matrices_unit_scale(**mp, o->mtx);
+}
+#endif
+
+/* One child task of the curve controller: the model slot it drives (0x06), its stage (0x08) and its delay (0x12). */
+typedef struct {
+    u8 pad0[6];
+    s8 slot;            /* 0x06 */
+    u8 pad7;
+    s8 stage;           /* 0x08 */
+    u8 pad9[9];
+    s16 delay;          /* 0x12 */
+} CurveChild;
+
+/* The controller's work block: flag id, first slot id, render-mask index, cancel bit, children and counts. */
+typedef struct {
+    u8 pad0[4];
+    s32 flagId;         /* 0x04 */
+    s32 baseSlot;       /* 0x08 */
+    s32 maskIndex;      /* 0x0C */
+    u32 cancelBit;      /* 0x10 */
+    CurveChild *child[2]; /* 0x14 */
+    u8 count;           /* 0x1C */
+    u8 done;            /* 0x1D */
+} CurveState;
+
+/* The controller: its step (0x04), a countdown (0x09) and the work block at 0x60. */
+typedef struct {
+    u8 pad0[3];
+    s8 mode;            /* 0x03 */
+    s8 step;            /* 0x04 */
+    u8 pad5[4];
+    s8 timer;           /* 0x09 */
+    u8 padA[0x60 - 0xA];
+    CurveState s;       /* 0x60 */
+    u8 pad80[0x100 - 0x80];
+    u8 player;          /* 0x100 */
+} CurveCtl;
+
+extern u8 D_0030659C[];
+extern u32 D_48AC10[];
+void task_bind_scene_matrix_run_two_horizontal_curves_and_notify_parent_candidate(void *t);
+void *create_callback_task(void *owner, void *fn);
+s32 resolve_resource_byte_id_table32(u8 id);
+void PlayerFlag_Put(s32 id, s32 on, u8 player);
+void set_indexed_upper_scene_render_mask_bit_candidate(s32 index);
+void clear_indexed_upper_scene_render_mask_bit_candidate(s32 index);
+
+/* Runs the two scene-curve child tasks: starts them, shows the proxy while they finish, and releases them when cancelled. */
+void coordinate_two_scene_curve_children_proxy_visibility_completion_counts_and_cancel_flag_candidate(CurveCtl *c) {
+    s16 i;
+    s16 delay;
+    CurveChild *k;
+    CurveState *s = &c->s;
+
+    switch (c->step) {
+    case 0:
+        c->step = 1;
+        s->count = 0;
+        s->done = 0;
+        delay = D_0030659C[0] != 0 ? 0x78 : 0xF0;
+        for (i = 0; i < 2; i++) {
+            if ((k = create_callback_task(c, task_bind_scene_matrix_run_two_horizontal_curves_and_notify_parent_candidate)) != NULL) {
+                k->slot = resolve_resource_byte_id_table32((s->baseSlot + i) & 0xFF);
+                k->delay = delay;
+                s->child[i] = k;
+                s->count++;
+            } else {
+                s->child[i] = NULL;
+            }
+        }
+        PlayerFlag_Put(s->flagId, 1, c->player);
+        c->mode = 6;
+        return;
+    case 1:
+        if (s->done == s->count) {
+            c->step = 2;
+            set_indexed_upper_scene_render_mask_bit_candidate(s->maskIndex);
+            for (i = 0; i < 2; i++) {
+                if (s->child[i] == NULL) {
+                    s->done++;
+                }
+            }
+        }
+        break;
+    case 2:
+        if (s->done == s->count * 2) {
+            c->step = 3;
+            clear_indexed_upper_scene_render_mask_bit_candidate(s->maskIndex);
+            for (i = 0; i < 2; i++) {
+                if (s->child[i] == NULL) {
+                    s->done++;
+                }
+            }
+        }
+        break;
+    case 3:
+        if (s->done >= s->count * 3) {
+            c->step = 4;
+            c->timer = D_0030659C[0] != 0 ? 0x258 : 0x4B0;
+        }
+        break;
+    case 4:
+        if (c->timer == 0) {
+            c->step = 5;
+        }
+        c->timer--;
+        break;
+    case 5:
+        PlayerFlag_Put(s->flagId, 0, c->player);
+        Job_Clear(c);
+        return;
+    case 6:
+        clear_indexed_upper_scene_render_mask_bit_candidate(s->maskIndex);
+        PlayerFlag_Put(s->flagId, 0, c->player);
+        Job_Clear(c);
+        return;
+    }
+    if (D_48AC10[s->cancelBit >> 5] & (1 << (s->cancelBit & 0x1F))) {
+        clear_indexed_upper_scene_render_mask_bit_candidate(s->maskIndex);
+        PlayerFlag_Put(s->flagId, 0, c->player);
+        for (i = 0; i < 2; i++) {
+            if (s->child[i] != NULL) {
+                s->child[i]->stage = 0x63;
+                s->child[i] = NULL;
+            }
+        }
+        Job_Clear(c);
+    }
+}
