@@ -203,3 +203,49 @@ s32 setup_file_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clut
     buf->used = (s32)end - buf->start;
     return (s32)end;
 }
+
+typedef struct {
+    u8 pad0[0x48];
+    s16 x;
+    s16 left;
+    s16 unk4C;
+    s16 z;
+    u8 pad50[0x5C - 0x50];
+} MapEnt;
+typedef struct {
+    u8 pad0[0x78];
+    MapEnt *tbl;
+} MapView;
+typedef struct {
+    u8 pad0[0x14];
+    u8 map;
+    u8 pad15[7];
+    f32 scale;
+    f32 zoom;
+} MapActor;
+extern s32 D_00720B18[];
+extern u8 D_00476E08[];
+extern u8 D_00476E10[];
+
+/* Projects an actor's x and z into the selected map's coordinates; returns 0 when the map view is off or unset. */
+s32 project_actor_xz_to_selected_map_coordinates_candidate(MapActor *a, s32 map, f32 *out);
+#ifdef NON_MATCHING   /* register allocation differs: the -1 constant is loaded before the table pointer in the original, so the map entry offset uses other registers (about 30 words differ, same instruction count) */
+s32 project_actor_xz_to_selected_map_coordinates_candidate(MapActor *a, s32 map, f32 *out) {
+    MapView *m = (MapView *)&D_00720AA0;
+    s16 t;
+    MapEnt *e;
+
+    if (D_00720B18[0] == 0) {
+        return 0;
+    }
+    e = m->tbl + a->map;
+    a->scale = (f32)e->x;
+    t = e->left;
+    if (t == -1 && e->unk4C == -1 && e->z == -1) {
+        return 0;
+    }
+    out[0] = a->zoom * (a->scale * ((*(f32 *)(D_00476E08 + map * 0x10E0) - (f32)t) / 100.0f));
+    out[1] = a->zoom * (a->scale * ((*(f32 *)(D_00476E10 + map * 0x10E0) - (f32)e->z) / 100.0f));
+    return 1;
+}
+#endif

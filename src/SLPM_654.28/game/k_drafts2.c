@@ -74,7 +74,7 @@ s32 test_actor_primary_four_substates_zero(HitThing *t);
 s32 test_actor_primary_four_motion_frame_transition_windows_candidate(HitThing *t);
 s32 test_actor_nonpositive_health_and_roster_status_one_candidate(HitThing *t);
 void refresh_actor_control_and_store_explicit_substate_candidate(HitThing *t, u8 motion);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(HitThing *t, s8 n);
+void conditionally_encode_actor_action_and_flush_changed_record_candidate(void *t, s8 n);
 void initialize_two_twenty_byte_slots_from_one_of_four_byte_pairs_candidate(u8 *args, u8 *slots);
 
 /* Marks the one that hit `t` (if any) as having hit, so the hit is reported once. */
@@ -89,11 +89,11 @@ void initialize_two_twenty_byte_slots_from_one_of_four_byte_pairs_candidate(u8 *
 
 /* Reacts to a hit on an enemy that is in a hit-reaction action: reports the hit, takes its damage and picks its next
    reaction from its action and step. Always returns 1. */
-#ifdef NON_MATCHING /* OTHER, 224 words off, confidence high: the original branches where this compiles a conditional move and orders the tail blocks differently; next: compare the compiler's switch layout with the original's four-way split */
 s32 func_00678750(HitThing *t) {
     HitThing *held;
+    void (*handler)(HitThing *, u8);
     u8 result;
-    s8 hardHit = 0;
+    s32 hardHit = 0;
     s8 finished = 0;
     u8 motion;
 
@@ -106,11 +106,16 @@ s32 func_00678750(HitThing *t) {
         }
     }
     if (held != NULL) {
-        t->behind = (u16)((u16)((s16)func_00346C50(t->pos, held->pos) - t->yaw) + 0x4000) >> 15;
+        t->behind = (u32)(u16)((u16)((s16)func_00346C50(t->pos, held->pos) - t->yaw) + 0x4000) >> 15;
     } else {
         t->behind = 0;
     }
-    D_006F74F0[t->handler](t, (t->unkB9B & 1) ? 0x11 : 1);
+    handler = D_006F74F0[t->handler];
+    if (t->unkB9B & 1) {
+        handler(t, 0x11);
+    } else {
+        handler(t, 1);
+    }
     if (t->unk138 > 0) {
         clear_class_zero_actor_d2c_word_candidate(held);
     }
@@ -127,24 +132,21 @@ s32 func_00678750(HitThing *t) {
     t->lastAct[0] = t->act[0];
     t->lastAct[1] = t->act[1];
 
-    switch (t->act[0]) {
-    case 2:
+    if (t->act[0] == 2) {
         t->flags115 |= 1;
         switch (t->act[1]) {
         case 0:
         case 1:
             if (t->act[2] < 6) {
                 REPORT_HIT(t);
-                if (result != 0) {
+                if (result) {
                     enter_actor_primary_three_alternate_response_from_type_and_byte140_candidate(t);
                 } else {
                     hardHit = enter_hit_response_state(t);
                 }
-            } else if (result != 0) {
+            } else if (result) {
                 enter_actor_primary_three_alternate_response_from_type_and_byte140_candidate(t);
-            } else if (t->unkCEF != 0 && t->unk140 == 1) {
-                hardHit = enter_hit_response_state(t);
-            } else if (t->unk140 == 2) {
+            } else if ((t->unkCEF != 0 && t->unk140 == 1) || t->unk140 == 2) {
                 hardHit = enter_hit_response_state(t);
             } else {
                 t->unkCEF = 1;
@@ -154,48 +156,47 @@ s32 func_00678750(HitThing *t) {
         case 2:
             if (t->act[2] < 4) {
                 REPORT_HIT(t);
-                if (result != 0) {
+                if (result) {
                     enter_actor_primary_three_alternate_response_from_type_and_byte140_candidate(t);
                 } else {
                     hardHit = enter_hit_response_state(t);
                 }
-            } else if (result != 0) {
+            } else if (result) {
                 enter_actor_primary_three_alternate_response_from_type_and_byte140_candidate(t);
             } else {
                 initialize_two_twenty_byte_slots_from_one_of_four_byte_pairs_candidate(&D_0023AD28, t->slots);
             }
             break;
         case 8:
-            if (t->act[2] >= 5) {
+            if (t->act[2] < 5) {
+                REPORT_HIT(t);
+                t->hp = 0;
+                result = 1;
+                enter_actor_primary_three_alternate_response_from_type_and_byte140_candidate(t);
+            } else {
                 initialize_two_twenty_byte_slots_from_one_of_four_byte_pairs_candidate(&D_0023AD28, t->slots);
                 return 1;
             }
-            REPORT_HIT(t);
-            t->hp = 0;
-            result = 1;
-            enter_actor_primary_three_alternate_response_from_type_and_byte140_candidate(t);
             break;
         default:
-            if (result != 0) {
+            if (result) {
                 enter_actor_primary_three_alternate_response_from_type_and_byte140_candidate(t);
             } else {
                 hardHit = enter_hit_response_state(t);
             }
             break;
         }
-        break;
-    case 3:
+    } else if (t->act[0] == 3) {
         if (test_actor_primary_three_substates_two_three_four_six_eight_candidate(t) != 0) {
             initialize_two_twenty_byte_slots_from_one_of_four_byte_pairs_candidate(&D_0023AD28, t->slots);
-        } else if (result != 0) {
+        } else if (result) {
             enter_actor_primary_three_alternate_response_from_type_and_byte140_candidate(t);
         } else if (test_hit_response_below_limit(t) != 0) {
             hardHit = enter_hit_response_state(t);
         } else {
             initialize_two_twenty_byte_slots_from_one_of_four_byte_pairs_candidate(&D_0023AD28, t->slots);
         }
-        break;
-    case 4:
+    } else if (t->act[0] == 4) {
         if (test_actor_primary_four_substates_zero(t) != 0) {
             if (result == 1) {
                 enter_actor_primary_four_response(t);
@@ -203,14 +204,14 @@ s32 func_00678750(HitThing *t) {
                 initialize_two_twenty_byte_slots_from_one_of_four_byte_pairs_candidate(&D_0023AD28, t->slots);
             }
         } else if (test_actor_primary_four_motion_frame_transition_windows_candidate(t) != 0) {
-            if (result != 0) {
+            if (result) {
                 enter_actor_primary_three_alternate_response_from_type_and_byte140_candidate(t);
             } else if (t->unk140 == 1 || t->unk140 == 2) {
                 hardHit = enter_hit_response_state(t);
             } else {
                 initialize_two_twenty_byte_slots_from_one_of_four_byte_pairs_candidate(&D_0023AD28, t->slots);
             }
-        } else if (result != 0) {
+        } else if (result) {
             enter_actor_primary_four_response(t);
             finished = 1;
         } else if (t->unk140 == 2) {
@@ -220,9 +221,8 @@ s32 func_00678750(HitThing *t) {
         } else {
             initialize_two_twenty_byte_slots_from_one_of_four_byte_pairs_candidate(&D_0023AD28, t->slots);
         }
-        break;
-    default:
-        if (result != 0) {
+    } else {
+        if (result) {
             enter_actor_primary_three_alternate_response_from_type_and_byte140_candidate(t);
         } else {
             hardHit = enter_hit_response_state(t);
@@ -230,7 +230,6 @@ s32 func_00678750(HitThing *t) {
                 initialize_two_twenty_byte_slots_from_one_of_four_byte_pairs_candidate(&D_0023AD28, t->slots);
             }
         }
-        break;
     }
 
     if (result == 1) {
@@ -239,9 +238,15 @@ s32 func_00678750(HitThing *t) {
         } else if (t->unk4 == 9) {
             motion = 9;
         } else if (test_actor_nonpositive_health_and_roster_status_one_candidate(t) != 0) {
-            motion = t->unkBA3 == 1 ? 0xB : 0xA;
+            if (t->unkBA3 == 1) {
+                motion = 0xB;
+            } else {
+                motion = 0xA;
+            }
+        } else if (t->unkBA3 == 1) {
+            motion = 2;
         } else {
-            motion = t->unkBA3 == 1 ? 2 : 0;
+            motion = 0;
         }
         refresh_actor_control_and_store_explicit_substate_candidate(t, motion);
         D_0071A075[t->set * 0x60] = 1;
@@ -260,7 +265,6 @@ s32 func_00678750(HitThing *t) {
     }
     return 1;
 }
-#endif
 
 /* A door's trigger zone as the door-approach code reads it (an entry of the zone list, kind 0). */
 typedef struct DoorTrigger {
@@ -740,9 +744,10 @@ void update_local_actor_resource_pose_pitch_candidate(ReadyActor *o, s32 aiming)
 
 /* The standing ready-weapon action of a player: takes the weapon out, starts the aim, the fire or the reload
    from the buttons, and counts down the repeat delay. Returns 1 when it started another action. */
-#ifdef NON_MATCHING /* REG-ONLY, 103 words off, confidence high: asm read in full; the original keeps the weapon record address in a register across the two switches; next: reorder the early-return checks */
+#ifdef NON_MATCHING /* the first 0x16c bytes match; after that the original has 16 more words: a nop in the delay slot after the act[1] test and an explicit branch after the character == 0 test, which ours folds away */
 s32 apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(ReadyActor *o) {
-    u8 character;
+    s32 character;
+    s32 item;
     WeaponInfo *weapon;
 
     if (o->act[1] == 1 && o->type == 0 && Char_CheckZonesAndIdle(o) != 0) {
@@ -752,8 +757,9 @@ s32 apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(Re
         START_ACTION(o, 7);
         return 1;
     }
-    if (o->item != 0 && D_003967D0[o->item].active == 0) {
-        Char_TakeOutItem(o, o->item);
+    item = o->item;
+    if (item != 0 && D_003967D0[(u8)item].active == 0) {
+        Char_TakeOutItem(o, item);
         o->item = 0;
     }
     o->weapon = Char_GetHeldWeaponKind(o);
@@ -782,12 +788,11 @@ s32 apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(Re
             }
             break;
         case 0xB:
-            weapon = &D_006E5940[o->weapon];
             if (character == 1) {
-                if (o->unkBCD != 1 || !(weapon->flags & 0x10000)) {
+                if (o->unkBCD != 1 || !(D_006E5940[o->weapon].flags & 0x10000)) {
                     break;
                 }
-            } else if (o->unkBCD != 1 || o->condition >= 2 || !(weapon->flags & 0x800) || D_003967D0[o->item].unk24 == 0) {
+            } else if (o->unkBCD != 1 || o->condition >= 2 || !(D_006E5940[o->weapon].flags & 0x800) || D_003967D0[o->item].unk24 == 0) {
                 break;
             }
             if (o->repeat > 0) {
@@ -976,7 +981,7 @@ f32 flvecCalcDistance(const f32 *a, const f32 *b);
 
 /* Works out the damage value of a hit `rec` from `attacker` on `victim` (scaled by `scale`) and the class of
    reaction it asks for (0 to 2, written to `reactionOut`). */
-#ifdef NON_MATCHING /* FLOAT-ORDER, 76 words off, confidence high: asm read in full; the float compare and clamp chain compiles to different branches; next: try the clamp as two ifs on a float local */
+#ifdef NON_MATCHING /* 1 word fewer, about 20 words differ: the second early compare uses $v0 where the original uses $at; the multiply of damage by damageScale and scale is scheduled differently around the -32767 constant load; the upper clamp ends with a branch to the exit where the original has an empty-then plus jump; the tail's result and reactionOut registers differ */
 s32 compute_category_and_distance_scaled_contact_value_candidate(ContactActor *attacker, ContactActor *victim,
                                                                 ContactRecord *rec, u8 *reactionOut, f32 scale) {
     f32 dist;
@@ -984,6 +989,7 @@ s32 compute_category_and_distance_scaled_contact_value_candidate(ContactActor *a
     s16 band;
     s16 percent;
     s16 damage;
+    s32 result;
     s16 *entry;
     s16 *table;
     u8 code = rec->code;
@@ -1013,32 +1019,35 @@ s32 compute_category_and_distance_scaled_contact_value_candidate(ContactActor *a
         *reactionOut = 0;
         percent = 100;
     }
-    damage = D_00700090[rec->code] * percent / 100;
+    damage = percent * D_00700090[rec->code] / 100;
     if (victim->type == 0 && victim->character == 1) {
-        switch (code) {
-        case 0x37:
-        case 0x36:
-        case 0x35:
-        case 0x2A:
-        case 0x29:
-        case 0x27:
-        case 0x26:
-        case 0x23:
+        u8 c = rec->code;
+        switch (c) {
         case 0x22:
+        case 0x23:
+        case 0x26:
+        case 0x27:
+        case 0x29:
+        case 0x2A:
+        case 0x35:
+        case 0x36:
+        case 0x37:
             damage = 1.5f * damage;
             break;
         }
     }
     value = (f32)damage * victim->damageScale * scale;
-    if (value < -32767.0f) {
-        value = -32767.0f;
-    } else if (!(value <= 32767.0f)) {
-        value = 32767.0f;
+    if (value < (f32)-0x7FFF) {
+        value = (f32)-0x7FFF;
+    } else if (value <= (f32)0x7FFF) {
+    } else {
+        value = (f32)0x7FFF;
     }
+    result = (s32)value;
     if (!(scale <= 1.0f) && *reactionOut < 2) {
         (*reactionOut)++;
     }
-    return (s16)value;
+    return (s16)result;
 }
 #endif
 
@@ -1681,30 +1690,34 @@ void tick_delayed_ten_channel_matrix_curve_task_and_conditional_commit_candidate
 
 /* The first time a player enters one of the listed room pairs, raises its event flag and starts the scene's matrix
    curve task and sound; returns the kind it started (2 when the pair was already done, 0 when it is not listed). */
-#ifdef NON_MATCHING /* OTHER, 86 words off, confidence high, second reader checked every branch, constant and call against the assembly: the original calls the sound even when the task was not created (pointer 0x60) and returns its caller's leftover value for an unlisted pair (0 and no sound here; a listed pair with model -1 returns its flag in both); next: write the table scan with a pointer into the table */
+#ifdef NON_MATCHING /* 123 words here against 121: logic and constants match, the table-scan loop does not. The original enters the loop with a jump to its test and keeps the index in a saved register (s2) with the kind in s3; here the compiler drops the first test and puts the index in a temporary, which shifts every register after it. */
 s8 admit_room_pair_policy_once_and_spawn_scene_matrix_text_work_candidate(s8 room, s8 other) {
     CurveSpawn *task;
-    s32 i;
-    s32 model = -1;
+    u32 i;
+    s8 model = -1;
     s32 bit;
-    s8 kind = 0;
+    s8 kind;
+    RoomPair *p = D_006D5240;
 
-    for (i = 0; i < 0x22; i++) {
-        if (D_006D5240[i].room == room && D_006D5240[i].other == other) {
-            model = D_006D5240[i].model;
-            kind = (((u32 *)&D_0048AC10)[(i + 0x60) >> 5] & (1 << ((i + 0x60) & 0x1F))) != 0;
+    for (i = 0; i < 0x22; i++, p++) {
+        if (p->room == room && p->other == other) {
+            model = p->model;
+            kind = (((u32 *)&D_0048AC10)[((s32)i + 0x60) >> 5] & (1 << (((s32)i + 0x60) & 0x1F))) != 0;
             break;
         }
     }
     if (model == -1) {
         return kind;
     }
-    bit = 1 << ((i + 0x60) & 0x1F);
-    if ((D_0048ADD0[(i + 0x60) >> 5] & bit) || room != D_003065AA[1]) {
+    bit = 1 << (((s32)i + 0x60) & 0x1F);
+    if ((D_0048ADD0[((s32)i + 0x60) >> 5] & bit) || room != D_003065AA[1]) {
         return 2;
     }
-    EvFlag_PutAsOurs(i + 0x60, 1);
-    D_0048ADD0[(i + 0x60) >> 5] |= bit;
+    EvFlag_PutAsOurs((s32)i + 0x60, 1);
+    D_0048ADD0[((s32)i + 0x60) / 32] |= bit;
+    if (kind >= 2) {
+        kind = 0;
+    }
     task = create_callback_task(0, tick_delayed_ten_channel_matrix_curve_task_and_conditional_commit_candidate);
     if (task != NULL) {
         task->slot = D_003065F4[0]->slotByModel[model];
@@ -1712,8 +1725,8 @@ s8 admit_room_pair_policy_once_and_spawn_scene_matrix_text_work_candidate(s8 roo
         bind_model_slot_to_external_pose_and_copy_current_pose(task->slot, task->pose);
         task->channels = D_0023A7A0[kind];
         task->delay = 0;
-        request_bank1_sound_no_owner(&task->pose[12], kind + 0x29);
     }
+    request_bank1_sound_no_owner(&task->pose[12], kind + 0x29);
     return kind;
 }
 #endif
@@ -1823,6 +1836,11 @@ typedef struct {
     s32 frame;
 } SoundKey;
 
+/* A 4x4 matrix copied as one block. */
+typedef struct {
+    f32 m[16];
+} Pose16;
+
 /* The actor a curve task works for. */
 typedef struct {
     u8 pad0[0xB99];
@@ -1854,20 +1872,19 @@ extern SoundKey **D_006EF060[];     /* per model: the sound schedules by actor v
 extern u8 D_00472F10[];             /* per slot: its model */
 
 #define SECOND_MATRIX(slot) ((f32 *)(D_00470090 + ((slot) << 6) + 0x4D30))
+#define SECOND_MATRIX_IN(base, slot) ((f32 *)((base) + ((slot) << 6) + 0x4D30))
 
 /* Moves the second matrix of an actor's model slot sideways (along its own z) by the actor variant's keyframed curve,
    requesting the sounds of the curve's schedule as the frames pass; at the end the task is released. */
-#ifdef NON_MATCHING /* REG-ONLY, 151 words off, confidence high: asm read in full; the original keeps the owner and the schedule table in saved registers and unrolls the matrix copy; next: hoist the schedule lookup out of the loop */
+#ifdef NON_MATCHING /* 209 words against 211: the original keeps the address of local[1] in a saved register and reaches local[2] and step[2] through address registers, and its stack frame is 0x10 larger (one more saved register); the slot base now sits in s1 as in the original */
 void tick_actor_variant_local_z_curve_matrix_task_and_cleanup_candidate_006841A0(VariantCurveTask *t) {
-    CurveOwner *owner = t->owner;
-    SoundKey **schedules;
-    SoundKey *sounds;
-    MoveKey *key;
-    f32 local[3];
-    f32 step[3];
     s32 i;
-    s32 j;
+    SoundKey **schedules;
+    CurveOwner *owner = t->owner;
     s32 count;
+    MoveKey *key;
+    SoundKey *sounds;
+    u8 *base = D_00470090;
 
     switch (t->step) {
     case 0:
@@ -1875,18 +1892,17 @@ void tick_actor_variant_local_z_curve_matrix_task_and_cleanup_candidate_006841A0
         t->key = 0;
         t->soundKey = 0;
         t->step++;
-        for (i = 0; i < 16; i++) {
-            t->pose[i] = SECOND_MATRIX(t->slot)[i];
-        }
+        *(Pose16 *)t->pose = *(Pose16 *)SECOND_MATRIX_IN(base, t->slot);
         /* fall through */
     case 1:
         schedules = D_006EF060[D_00472F10[t->slot]];
         count = D_0030659C[0] == 0 ? 1 : 2;
         for (i = 0; i < count; i++) {
+            f32 local[3];
+            f32 step[3];
+
             key = &D_0023AF80[owner->variant + t->set * 2][t->key];
-            for (j = 0; j < 16; j++) {
-                t->pose[j] = SECOND_MATRIX(t->slot)[j];
-            }
+            *(Pose16 *)t->pose = *(Pose16 *)SECOND_MATRIX_IN(base, t->slot);
             local[0] = 0.0f;
             local[1] = 0.0f;
             local[2] = (key[1].offset - key[0].offset) * (f32)(t->time - key[0].frame) / (f32)(key[1].frame - key[0].frame)
@@ -1911,9 +1927,7 @@ void tick_actor_variant_local_z_curve_matrix_task_and_cleanup_candidate_006841A0
         break;
     case 2:
         if (t->set == 0) {
-            for (i = 0; i < 16; i++) {
-                SLOT_MATRIX(t->slot)[i] = t->pose[i];
-            }
+            *(Pose16 *)SLOT_MATRIX_IN(base, t->slot) = *(Pose16 *)t->pose;
         }
         unbind_model_slot_and_clear_external_pose_pointer(t->slot);
         func_005436F0(t);
@@ -2121,9 +2135,9 @@ typedef struct {
     s16 digit[4];           /* 0x14 */
 } DigitEntry;
 
-extern u32 D_003063F8;          /* the buttons pressed this frame */
-extern u32 D_003063E0;          /* the buttons pressed, with repeat */
-extern u32 D_0048C020;          /* the confirm and cancel buttons */
+extern u32 D_003063F8[];        /* the buttons pressed this frame */
+extern u32 D_003063E0[];        /* the buttons pressed, with repeat */
+extern u32 D_0048C020[];        /* the confirm and cancel buttons */
 extern u8 *D_0070E2A4[];
 s32 DemoCameraRequest(s32 kind, s32 arg);
 void display_indexed_task_message_without_extra_parameter_candidate(s32 msg, u16 color);
@@ -2131,31 +2145,31 @@ void display_at_most_two_resource_pointer_lines_at_coordinates_candidate(u8 **li
 void rewrite_code_line(DigitEntry *j);
 void write_four_digit_template_glyphs(DigitEntry *j);
 
-#ifdef NON_MATCHING /* STATIC-HELPER, 30 words off (measured with the body written into the function; 104 against 104 instructions), confidence high: asm of both functions read in full and identical except the redraw call; next: write the body out in each function and try the digit update as a pointer */
+#ifdef NON_MATCHING /* 106 against 104 instructions, about 68 words differ (the second function has its body written out): the original turns the digit-down and cursor-left tests into a set-less-than plus branch with the subtract in the delay slot, where this compiles a branch-on-greater-than with an empty delay slot (2 extra nops), and the digit address adds its operands in the other order (3 words) */
 /* Reads the pad for a four-digit entry (up and down change the digit under the cursor, left and right move it, one
    button confirms and another cancels to step `cancelStep`), then redraws the digits with `redraw` and shows the
    message. */
 static void edit_digits(DigitEntry *j, s32 max, s32 cancelStep, s32 msg, void (*redraw)(DigitEntry *)) {
     s16 *digit;
 
-    if (D_003063F8 & 0xF) {
+    if (D_003063F8[0] & 0xF) {
         DemoCameraRequest(0xB, 0);
     }
-    if (D_003063F8 & 1) {
+    if (D_003063F8[0] & 1) {
         digit = &j->digit[j->cursor];
         *digit = *digit >= (s16)max ? 0 : *digit + 1;
-    } else if (D_003063F8 & 2) {
+    } else if (D_003063F8[0] & 2) {
         digit = &j->digit[j->cursor];
         *digit = *digit <= 0 ? (s16)max : *digit - 1;
-    } else if (D_003063E0 & 4) {
+    } else if (D_003063E0[0] & 4) {
         j->cursor = j->cursor <= 0 ? 0 : j->cursor - 1;
-    } else if (D_003063E0 & 8) {
+    } else if (D_003063E0[0] & 8) {
         j->cursor = j->cursor >= 3 ? 3 : j->cursor + 1;
-    } else if (D_0048C020 & 0x20) {
+    } else if (D_0048C020[0] & 0x20) {
         j->step++;
         DemoCameraRequest(0xC, 0);
         return;
-    } else if (D_0048C020 & 0x10) {
+    } else if (D_0048C020[0] & 0x10) {
         j->step = cancelStep;
     }
     redraw(j);
@@ -2168,43 +2182,72 @@ void edit_four_digit_task_values_and_cursor_from_input_candidate(DigitEntry *j, 
 }
 
 void edit_four_task_digits_and_cursor_with_repeat_and_confirm_candidate(DigitEntry *j, s32 max, s32 cancelStep, s32 msg) {
-    edit_digits(j, max, cancelStep, msg, write_four_digit_template_glyphs);
+    s16 *digit;
+
+    if (D_003063F8[0] & 0xF) {
+        DemoCameraRequest(0xB, 0);
+    }
+    if (D_003063F8[0] & 1) {
+        digit = &j->digit[j->cursor];
+        *digit = *digit >= (s16)max ? 0 : *digit + 1;
+    } else if (D_003063F8[0] & 2) {
+        digit = &j->digit[j->cursor];
+        *digit = *digit <= 0 ? (s16)max : *digit - 1;
+    } else if (D_003063E0[0] & 4) {
+        j->cursor = j->cursor <= 0 ? 0 : j->cursor - 1;
+    } else if (D_003063E0[0] & 8) {
+        j->cursor = j->cursor >= 3 ? 3 : j->cursor + 1;
+    } else if (D_0048C020[0] & 0x20) {
+        j->step++;
+        DemoCameraRequest(0xC, 0);
+        return;
+    } else if (D_0048C020[0] & 0x10) {
+        j->step = cancelStep;
+    }
+    write_four_digit_template_glyphs(j);
+    display_indexed_task_message_without_extra_parameter_candidate(msg, 1);
+    display_at_most_two_resource_pointer_lines_at_coordinates_candidate(D_0070E2A4, 1, 1, 0x50, 0x198);
 }
 #endif
 
-extern MoveKey *D_006EF070[];       /* per mode: the keys of the turn (a key's frame may carry a sound in bits 16 to 30) */
-extern u8 D_0023AFA0[];             /* per mode: write the matrix back to the slot at the end */
+typedef struct {
+    f32 m[16];
+} Mat4;
+
+extern MoveKey *D_006EF070[];      /* per mode: the keys of the turn (a key's frame may carry a sound in bits 16 to 30) */
+extern u8 D_0023AFA0[4];           /* per mode: write the matrix back to the slot at the end */
 
 /* The sound packed into a key's frame, 0 for none. */
-#define PACKED_SOUND(frame) ((u16)(((frame) & 0x7FFF0000) >> 16))
+#define PACKED_BITS(frame) ((frame) & 0x7FFF0000)
+#define PACKED_SOUND(frame) ((u16)(PACKED_BITS(frame) >> 16))
 
 /* Turns a bound model slot's matrix about the vertical axis (modes 0 and 3) or the sideways axis (the others) by the
    mode's keyframed angle, requesting the sound packed into a key when it is reached; at the end the matrix is written
    back to the slot if the mode asks for it and the task is released. */
-#ifdef NON_MATCHING /* REG-ONLY, 129 words off, confidence high: asm read in full; 201 against 201 instructions, the original unrolls the matrix copies and reloads the slot matrix address for each store; next: write the four translation stores through separate loads */
+#define MATS_SLOT(slot) ((f32 *)(mats + ((slot) << 6) + 0xB20))
+void tick_four_mode_axis_rotation_curve_task_with_packed_sound_and_commit_candidate(SlotTask *t);
+#ifdef NON_MATCHING   /* 16 words: the matrix copy addresses add the base register in the other operand order in two places, and the key pointer and count swap saved registers (s0 and s1) */
 void tick_four_mode_axis_rotation_curve_task_with_packed_sound_and_commit_candidate(SlotTask *t) {
-    MoveKey *key;
     f32 rot[16];
-    s32 i;
     s32 count;
     u16 angle;
+    u8 *mats = D_00470090;
+    s32 i;
 
     switch (t->step) {
     case 0:
         t->time = 0;
         t->key = 0;
         t->step++;
-        for (i = 0; i < 16; i++) {
-            t->pose[i] = SLOT_MATRIX(t->slot)[i];
-        }
-        if (PACKED_SOUND(D_006EF070[t->moveIndex][0].frame) != 0) {
+        *(Mat4 *)t->pose = *(Mat4 *)MATS_SLOT(t->slot);
+        if (PACKED_BITS(D_006EF070[t->moveIndex][0].frame) != 0) {
             request_bank2_sound_remapped(&t->pose[12], PACKED_SOUND(D_006EF070[t->moveIndex][0].frame));
         }
         /* fall through */
     case 1:
         count = D_0030659C[0] == 0 ? 1 : 2;
         for (i = 0; i < count; i++) {
-            key = &D_006EF070[t->moveIndex][t->key];
+            MoveKey *key = &D_006EF070[t->moveIndex][t->key];
             angle = flConvertRtoS((key[1].offset - key[0].offset) * (f32)(t->time - key[0].frame) / (f32)(key[1].frame - key[0].frame)
                                   + key[0].offset);
             if (t->moveIndex == 0 || t->moveIndex == 3) {
@@ -2213,15 +2256,15 @@ void tick_four_mode_axis_rotation_curve_task_with_packed_sound_and_commit_candid
                 func_00340310(angle, 0, 0, rot);
             }
             flmatInit(t->pose);
-            flmatMul33(t->pose, SLOT_MATRIX(t->slot), rot);
-            t->pose[12] = SLOT_MATRIX(t->slot)[12];
-            t->pose[13] = SLOT_MATRIX(t->slot)[13];
-            t->pose[14] = SLOT_MATRIX(t->slot)[14];
-            t->pose[15] = SLOT_MATRIX(t->slot)[15];
+            flmatMul33(t->pose, rot, MATS_SLOT(t->slot));
+            t->pose[12] = MATS_SLOT(t->slot)[12];
+            t->pose[13] = MATS_SLOT(t->slot)[13];
+            t->pose[14] = MATS_SLOT(t->slot)[14];
+            t->pose[15] = MATS_SLOT(t->slot)[15];
             t->time++;
             if (key[1].frame < t->time) {
                 t->key++;
-                if (PACKED_SOUND(key[1].frame) != 0) {
+                if (PACKED_BITS(key[1].frame) != 0) {
                     request_bank2_sound_remapped(&t->pose[12], PACKED_SOUND(key[1].frame));
                 }
                 if (key[2].frame == -1) {
@@ -2233,9 +2276,7 @@ void tick_four_mode_axis_rotation_curve_task_with_packed_sound_and_commit_candid
         break;
     case 2:
         if (D_0023AFA0[t->moveIndex] != 0) {
-            for (i = 0; i < 16; i++) {
-                SLOT_MATRIX(t->slot)[i] = t->pose[i];
-            }
+            *(Mat4 *)MATS_SLOT(t->slot) = *(Mat4 *)t->pose;
         }
         unbind_model_slot_and_clear_external_pose_pointer(t->slot);
         func_005436F0(t);
@@ -2243,6 +2284,7 @@ void tick_four_mode_axis_rotation_curve_task_with_packed_sound_and_commit_candid
     }
 }
 #endif
+#undef MATS_SLOT
 
 /* The probe segments of the four-way surface check: four start offsets and four end offsets, relative to the actor. */
 extern f32 D_006DBCF0[4][3];
@@ -2328,13 +2370,21 @@ typedef struct {
     u8 pad33[0x38 - 0x33];
     f32 pos[3];             /* 0x038 */
     f32 prevPos[3];         /* 0x044 */
-    u8 pad50[0x54A - 0x50];
+    u8 pad50[0x92 - 0x50];
+    s16 yaw;                /* 0x092 */
+    u8 pad94[0x9A - 0x94];
+    s16 yawStep;            /* 0x09A: the fixed turn per frame */
+    u8 pad9C[0x188 - 0x9C];
+    u8 wide;                /* 0x188 */
+    u8 pad189[0x54A - 0x189];
     u16 flags54A;           /* 0x54A */
     u8 pad54C[0xBA1 - 0x54C];
     u8 profile;             /* 0xBA1: its row in D_006F4DC0 */
     u8 padBA2;
     s8 aligned;             /* 0xBA3 */
-    u8 padBA4[0xC94 - 0xBA4];
+    u8 padBA4[0xBAC - 0xBA4];
+    u8 scenarioBit;         /* 0xBAC: its bit in the event flags D_0048AD90 */
+    u8 padBAD[0xC94 - 0xBAD];
     u32 flagsC94;           /* 0xC94 */
     u8 padC98[0xD00 - 0xC98];
     f32 surfaceNormal[3];   /* 0xD00 */
@@ -2388,6 +2438,41 @@ void initialize_surface_alignment_from_cardinal_probe_then_run_timed_motion8_and
         break;
     }
 }
+
+extern u32 D_0048AD90[];
+void select_related_actor_motion_or_tick_when_already_selected_candidate(AlignThing *t, s32 motion, f32 start);
+
+/* Plays motion 0x14, then 0x11; on entering the second it publishes the actor's scenario bit when it is not set yet. */
+void related_actor_motion14_then11_and_scenario_bit_publish_candidate(AlignThing *t);
+#ifdef NON_MATCHING   /* REG-ONLY, 8 words: in the scenario-bit test the original loads the flag table into a3 and the constant 1 into a1 first and computes the word index before the bit number; here the table goes to v1 and the bit number comes first */
+void related_actor_motion14_then11_and_scenario_bit_publish_candidate(AlignThing *t) {
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        select_related_actor_motion_or_tick_when_already_selected_candidate(t, 0x14, 0.0f);
+        break;
+    case 1:
+        if ((s8)tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+            t->act[2]++;
+        }
+        break;
+    case 2:
+        t->act[2]++;
+        select_related_actor_motion_or_tick_when_already_selected_candidate(t, 0x11, 0.0f);
+        activate_actor_animation_track_banks(t);
+        if (*(u16 *)0x3065AA == 2 && *(u16 *)0x3065AC == 0x23) {
+            u8 id = t->scenarioBit;
+            if (!(D_0048AD90[id >> 5] & (1 << (id & 0x1F)))) {
+                EvFlag_PutAsOurs(id, 1);
+            }
+        }
+        break;
+    case 3:
+        tick_actor_animation_tracks_candidate(t, 1.0f);
+        break;
+    }
+}
+#endif
 
 extern MoveKey *D_0023B330;         /* the fixed lift keys */
 
@@ -2705,6 +2790,748 @@ void sample_scene_track_group_into_piece_scale_translation_and_angle_channels(Jo
             out->translation[2] = v / 16.0f;
             break;
         }
+    }
+}
+#endif
+
+extern Vec3 D_006D6210;
+extern Vec3 D_006D6220;
+void func_00340310(s32 x, s32 y, s32 z, f32 *m);
+
+/* Mirrors an enemy's heading across the horizontal line whose direction comes from the given vector. */
+void reflect_entity_yaw_across_horizontal_axis_derived_from_vector_candidate(HitThing *t, f32 *vec);
+#ifdef NON_MATCHING   /* 5 words: the float registers for the heading's z component and the squared z side differ (f4/f5 swapped), so one multiply picks another operand register */
+void reflect_entity_yaw_across_horizontal_axis_derived_from_vector_candidate(HitThing *t, f32 *vec) {
+    Vec3 fwd = D_006D6210;
+    f32 spare[3] = {0};
+    Vec3 up = D_006D6220;
+    f32 m[16];
+    f32 side[3];
+    f32 out[3];
+    f32 a, c, d, n, k, fx, fz, aa, cc, ac;
+
+    func_00340310(0, t->yaw, 0, m);
+    flvecApplyMat33_2(&fwd.x, m);
+    flvecOuterProduct(side, &up.x, vec);
+    if (side[0] == 0.0f && side[1] == 0.0f && side[2] == 0.0f) {
+        return;
+    }
+    flvecNormalize(side);
+    out[1] = 0.0f;
+    a = side[0];
+    c = side[2];
+    fz = fwd.z;
+    fx = fwd.x;
+    cc = c * c;
+    ac = a * c;
+    aa = a * a;
+    n = aa + cc;
+    k = ac * -2.0f;
+    d = aa - cc;
+    out[0] = (k * fz - d * fx) / n;
+    out[2] = (k * fx + d * fz) / n;
+    t->yaw = func_00346C50(out, spare);
+}
+#endif
+
+extern u8 D_0023BF7C;
+void choose_actor_family_next_state_from_contact_policy_and_target_geometry_candidate(AlignThing *t);
+void reset_actor_family_to_primary_one_with_random_idle_choice_candidate(AlignThing *t);
+void select_actor_family_motion_descriptor_with_transition_specific_blend_candidate(AlignThing *t, f32 start, s32 motion);
+
+/* Starts a turn at a fixed signed step (wide or narrow, left or right) and plays its motion; then turns by the step each frame until the timer runs out or a target is found. */
+void primary_one_state2_signed_fixed_yaw_step_with_timeout_candidate(AlignThing *t) {
+    s16 left;
+
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        if (t->wide != 0) {
+            if (t->act[3] != 0) {
+                t->yawStep = D_0023BF7C * -0xB6;
+                select_actor_family_motion_descriptor_with_transition_specific_blend_candidate(t, 0.0f, 9);
+            } else {
+                t->yawStep = D_0023BF7C * 0xB6;
+                select_actor_family_motion_descriptor_with_transition_specific_blend_candidate(t, 0.0f, 0xA);
+            }
+        } else if (t->act[3] != 0) {
+            t->yawStep = D_0023BF7C * -0xA3;
+            select_actor_family_motion_descriptor_with_transition_specific_blend_candidate(t, 0.0f, 7);
+        } else {
+            t->yawStep = D_0023BF7C * 0xA3;
+            select_actor_family_motion_descriptor_with_transition_specific_blend_candidate(t, 0.0f, 8);
+        }
+        activate_actor_animation_track_banks(t);
+        break;
+    case 1:
+        t->yaw += t->yawStep;
+        left = t->timer - 1;
+        t->timer = left;
+        if (left < 0) {
+            reset_actor_family_to_primary_one_with_random_idle_choice_candidate(t);
+        } else if (Thing_PickTarget(t, 0xFA) != 0) {
+            choose_actor_family_next_state_from_contact_policy_and_target_geometry_candidate(t);
+        }
+        tick_actor_animation_tracks_candidate(t, 1.0f);
+        break;
+    }
+}
+
+extern u8 D_003FFCA0[][0xD90];
+s8 sample_first_route_point_with_unrestricted_following_node_candidate(f32 *out, s8 node, s8 scen);
+void func_001AF000(s32 kind, u8 *buf, s32 a, s32 size);
+void apply_record_state_to_entity_when_record_room_matches_candidate(void *entity, EnemySet *rec);
+
+/* Moves an enemy's set entry to a room and sends where it is (kind 0x33) to the other players; then refreshes the
+   thing the entry is linked to. */
+void send_type33_record_position_event_and_refresh_linked_entity_candidate(EnemySet *rec, s32 room, s32 kind) {
+    f32 pos[3];
+    u8 spare;
+
+    if (is_session_submode_1_or_2() != 0 && rec->unk2B != 1) {
+        if (sample_first_route_point_with_unrestricted_following_node_candidate(pos, room, rec->room) < 0) {
+            pos[0] = rec->pos[0];
+            pos[1] = rec->pos[1];
+            pos[2] = rec->pos[2];
+        }
+        D_0071A000[0] = 0x33;
+        D_0071A000[1] = 0xE;
+        D_0071A000[3] = rec->index;
+        spare = 0;
+        D_0071A000[4] = room;
+        D_0071A000[5] = kind;
+        encode_float_xyz(pos, &D_0071A000[6], 0, &spare);
+        func_001AF000(8, D_0071A000, 0, 4);
+        rec->pos[0] = pos[0];
+        rec->pos[1] = pos[1];
+        rec->pos[2] = pos[2];
+        rec->room = room;
+        rec->unk23[1] = kind;
+        rec->unk39 = 0;
+        if (rec->obj != 0xFF) {
+            apply_record_state_to_entity_when_record_room_matches_candidate(D_003FFCA0[rec->obj], rec);
+        }
+    }
+}
+
+extern void (*D_006D6490[])(Thing *t);
+extern u8 D_006D64E0[];
+f32 Thing_UpdateTargetDistance(Thing *t, void *target);
+s16 Thing_GetTargetAngle(Thing *t, void *target);
+u8 apply_related_actor_damage_and_choose_reaction_action_candidate(Thing *t);
+void initialize_related_actor_transition_counter_or_random_variant_candidate(Thing *t);
+s32 try_related_actor_interaction_after_vertical_and_action_admission_candidate(Thing *t);
+void build_rotated_actor_displacement_candidate_0062CA30(Thing *t);
+void enqueue_work_pointer_with_tags2_7(Thing *t);
+void func_00577870(Thing *t, u8 *a, u8 *b);
+
+/* Runs one frame of an actor that has taken a hit: it answers the hit, then runs its state's handler. */
+void service_related_actor_damage_admission_primary_state_and_pose_response_candidate(Thing *t);
+#ifdef NON_MATCHING   /* 9 words differ: the four rotation halfwords are loaded into other registers (the original loads 0x90 first), and the original sets v1 to 1 after the last call */
+void service_related_actor_damage_admission_primary_state_and_pose_response_candidate(Thing *t) {
+    s32 r;
+    void *target;
+    s16 a, b, c, d;
+
+    a = t->rot[0];
+    b = t->rot[1];
+    c = t->rot[2];
+    d = t->unk96;
+    t->prevRot[0] = a;
+    t->prevRot[1] = b;
+    t->prevRot[2] = c;
+    t->prevRot[3] = d;
+    t->unk54A = 0x17;
+    t->unkBA5 = 1;
+    t->unk32 = 0;
+    t->unkC36 = 0;
+    t->unkC94 &= ~0x100;
+    target = t->target;
+    if (target != 0) {
+        t->unkBD4 = Thing_UpdateTargetDistance(t, target);
+        t->unkBD8 = Thing_GetTargetAngle(t, target);
+    }
+    if (t->unk13F != 0) {
+        r = apply_related_actor_damage_and_choose_reaction_action_candidate(t);
+        if (r != 0) {
+            if (r == 1) {
+                initialize_related_actor_transition_counter_or_random_variant_candidate(t);
+            }
+            conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 2);
+        }
+    }
+    if (t->hp <= 0) {
+        t->unkC94 |= 0x301;
+    } else {
+        t->unkC94 &= ~0x301;
+    }
+    t->unkC29 = t->unkBA3;
+    if (try_related_actor_interaction_after_vertical_and_action_admission_candidate(t) == 0) {
+        D_006D6490[t->act[0]](t);
+    }
+    if (t->unkC82 == 0) {
+        build_rotated_actor_displacement_candidate_0062CA30(t);
+    }
+    enqueue_work_pointer_with_tags2_7(t);
+    func_00577870(t, D_006D64E0, t->unkCD8);
+    conditionally_encode_actor_action_and_flush_changed_record_candidate(t, t->unkC36);
+    is_session_submode_1_or_2();
+}
+#endif
+
+/* The three-digit rotary lock task: the dial turns with the pad, each confirmed digit is compared with the
+   combination, and three right digits open the lock. */
+typedef struct {
+    u8 pad0[0xC];
+    u8 model;               /* 0x0C */
+    u8 padD[3];
+    s16 combo[8][3];        /* 0x10: the combinations, three digits each */
+    s16 code[3];            /* 0x40: the chosen combination */
+    u16 count;              /* 0x46: digits confirmed */
+    u8 dial;                /* 0x48: the digit shown */
+    u8 hits;                /* 0x49: digits that were right */
+    u16 time;               /* 0x4A: frames left in the step */
+    s32 slot;               /* 0x4C: the dial's model slot */
+} RotaryState;
+
+typedef struct {
+    u8 pad0[4];
+    s8 step;                /* 0x04 */
+    u8 pad5[0x20 - 5];
+    Mat44 mat;              /* 0x20: the dial's matrix */
+    RotaryState st;         /* 0x60 */
+    u8 padB0[0x100 - 0xB0];
+    u8 player;              /* 0x100 */
+} RotaryJob;
+
+extern u8 D_0048BF7D[];
+#define SCENE_BITS ((u32 *)&D_0048AC10)
+extern u32 D_0048ADCC[];
+extern u32 D_00477970[][0x10E0 / 4];
+extern u8 D_00470090[];
+u8 resolve_resource_byte_id_table32(u8 id);
+void display_at_most_two_indexed_resource(s32 a, s32 b, s32 c);
+void initialize_confirmation_selection_and_register_draw_callback_candidate(void *j, s8 side);
+s8 tick_confirmation_input_and_route_parent_task_phase_candidate(void *j, s8 yes, s8 no);
+void display_indexed_task_message_and_two_confirmation_strings_candidate(s32 msg, u16 color);
+s32 test_selected_control_lock_byte_or_player_BA0_mask80000_candidate(void);
+void PlayerFlag_Put(s32 id, s32 on, u8 player);
+void Job_Clear(void *j);
+u16 func_001ADEF0(s32 n);
+
+#define HIDE_DIAL_MODEL(id) \
+    j->slot = resolve_resource_byte_id_table32(id); \
+    m[0x8A0 + j->slot] &= 0x7F;
+
+void advance_three_digit_rotary_input_interaction_task_candidate(RotaryJob *job);
+#ifdef NON_MATCHING   /* REG-ONLY, 497 against 498 instructions: the combination row address adds its operands in the other order (1 word), and the dial angle's unsigned-to-float conversion loads the 65536.0f constant after the conversion where the original loads it first (about 12 words, one instruction short) */
+void advance_three_digit_rotary_input_interaction_task_candidate(RotaryJob *job) {
+    RotaryState *j = &job->st;
+    u8 *m = D_00470090;
+    f32 rot[16];
+    s16 mode;
+    u16 left;
+    u8 digit;
+    u32 angle;
+    s16 *c;
+    s32 bits;
+    s32 *src;
+    s32 *dst;
+    s32 n;
+
+    if ((D_00477970[D_0048BF7D[0]][0] & 0x20000) || test_selected_control_lock_byte_or_player_BA0_mask80000_candidate()) {
+        job->step = 6;
+    }
+    switch (job->step) {
+    case 0:
+        job->step = 1;
+        j->combo[0][0] = 3;
+        j->combo[0][1] = 2;
+        j->combo[0][2] = 7;
+        j->combo[1][0] = 3;
+        j->combo[1][1] = 2;
+        j->combo[1][2] = 7;
+        j->combo[2][0] = 9;
+        j->combo[2][1] = 8;
+        j->combo[2][2] = 0;
+        j->combo[3][0] = 9;
+        j->combo[3][1] = 8;
+        j->combo[3][2] = 0;
+        j->combo[4][0] = 1;
+        j->combo[4][1] = 0;
+        j->combo[4][2] = 4;
+        j->combo[5][0] = 1;
+        j->combo[5][1] = 0;
+        j->combo[5][2] = 4;
+        j->combo[6][0] = 6;
+        j->combo[6][1] = 6;
+        j->combo[6][2] = 5;
+        j->combo[7][0] = 6;
+        j->combo[7][1] = 6;
+        j->combo[7][2] = 5;
+        j->dial = 0;
+        return;
+    case 1:
+        if (SCENE_BITS[2] & 0x40) {
+            job->step = 3;
+        }
+        break;
+    case 3:
+        job->step = 4;
+        bits = SCENE_BITS[1];
+        if (bits & 1) {
+            mode = 0;
+        }
+        if (bits & 2) {
+            mode = 2;
+        }
+        if (bits & 4) {
+            mode = 4;
+        }
+        if (bits & 8) {
+            mode = 6;
+        }
+        c = (s16 *)((s16)(mode + (func_001ADEF0(0) & 1)) * 6 + (u8 *)j);
+        j->code[0] = c[8];
+        j->code[1] = c[9];
+        j->code[2] = c[10];
+        j->dial = 0;
+        j->time = 9000;
+        j->slot = resolve_resource_byte_id_table32(j->model);
+        job->mat = ((Mat44 *)(m + 0xB20))[j->slot];
+        bind_model_slot_to_external_pose_and_copy_current_pose((u8)j->slot, &job->mat);
+        return;
+    case 4:
+        left = j->time - 1;
+        j->time = left;
+        if (left <= 0) {
+            job->step = 6;
+            return;
+        }
+        if (D_0048ADCC[0] & 0x4000) {
+            job->step = 7;
+            j->time = 0x3C;
+            request_bank2_sound_remapped(0, 0x9B);
+            return;
+        }
+        if (j->count == 3) {
+            if (j->hits == 3) {
+                job->step = 7;
+                j->time = 0x3C;
+                request_bank2_sound_remapped(0, 0x9B);
+                return;
+            }
+            job->step = 6;
+            display_at_most_two_indexed_resource(0x21, 0x28, 4);
+            return;
+        }
+        if (D_003063E0[0] & 4) {
+            digit = j->dial - 1;
+            j->dial = digit;
+            if (digit >= 10) {
+                j->dial = 9;
+            }
+            request_bank2_sound_remapped(0, 0xBA);
+        } else if (D_003063E0[0] & 8) {
+            digit = j->dial + 1;
+            j->dial = digit;
+            if (digit >= 10) {
+                j->dial = 0;
+            }
+            request_bank2_sound_remapped(0, 0xBA);
+        }
+        if (D_0048C020[0] & 0x20) {
+            job->step = 8;
+            j->time = 0x28;
+            if (j->code[j->count] == j->dial) {
+                j->hits++;
+            }
+            j->count++;
+            request_bank2_sound_remapped(0, 0xBB);
+        }
+        if (D_0048C020[0] & 0x10) {
+            job->step = 5;
+            initialize_confirmation_selection_and_register_draw_callback_candidate(job, 1);
+        }
+        angle = (u16)(j->dial * 0x24);
+        func_00340310(0, 0, (s16)(angle * 65536.0f / 360.0f + 0.5f), rot);
+        flmatMul33(job->mat.m[0], (f32 *)(m + 0xB20 + (j->slot << 6)), rot);
+        job->mat.m[3][0] = ((f32 *)(m + (j->slot << 6)))[0xB50 / 4];
+        job->mat.m[3][1] = ((f32 *)(m + (j->slot << 6)))[0xB54 / 4];
+        job->mat.m[3][2] = ((f32 *)(m + (j->slot << 6)))[0xB58 / 4];
+        job->mat.m[3][3] = ((f32 *)(m + (j->slot << 6)))[0xB5C / 4];
+        return;
+    case 5:
+        tick_confirmation_input_and_route_parent_task_phase_candidate(job, 6, 4);
+        display_indexed_task_message_and_two_confirmation_strings_candidate(0x1F, 1);
+        return;
+    case 6:
+        job->step = 0;
+        j->count = 0;
+        j->hits = 0;
+        HIDE_DIAL_MODEL(1);
+        HIDE_DIAL_MODEL(2);
+        HIDE_DIAL_MODEL(3);
+        HIDE_DIAL_MODEL(4);
+        HIDE_DIAL_MODEL(5);
+        HIDE_DIAL_MODEL(6);
+        HIDE_DIAL_MODEL(7);
+        HIDE_DIAL_MODEL(8);
+        HIDE_DIAL_MODEL(9);
+        HIDE_DIAL_MODEL(10);
+        if (SCENE_BITS[2] & 0x40) {
+            PlayerFlag_Put(0x46, 0, job->player);
+            PlayerFlag_Put(0x47, 1, job->player);
+        }
+        break;
+    case 7:
+        left = j->time - 1;
+        j->time = left;
+        if (left <= 0) {
+            job->step = 9;
+            EvFlag_PutAsOurs(0x1EE, 1);
+            PlayerFlag_Put(0x6E, 1, job->player);
+        }
+        break;
+    case 8:
+        j->time--;
+        if (j->time == 0) {
+            job->step = 4;
+            m[0x8AD] &= 0x7F;
+            return;
+        }
+        if (j->time < 0x28 && j->time > 0) {
+            m[0x8AD] |= 0x80;
+            if (j->time == 0x25) {
+                m[0x8A2 + j->dial] |= 0x80;
+            }
+            if (j->time == 3) {
+                m[0x8A2 + j->dial] &= 0x7F;
+            }
+        }
+        break;
+    case 9:
+        Job_Clear(job);
+        break;
+    }
+}
+#endif
+
+/* The sixteen-light grid task: the pad moves a cursor over a 4x4 grid of lights, the confirm button flips the lights
+   under the cursor's pattern, and the lock opens when all the lights are on. */
+typedef struct {
+    s16 sol[8];             /* 0x00: the starting patterns, two per mode */
+    u16 mask[16];           /* 0x10: the lights a cursor cell flips */
+    u8 cell[4][4];          /* 0x30: the light number under each cursor cell */
+    s16 unk40;              /* 0x40 */
+    u16 lights;             /* 0x42: the lights that are on */
+    u16 before;             /* 0x44: the lights before the last flip */
+    u16 cursor;             /* 0x46: the lights the cursor cell flips */
+    u16 unk48;              /* 0x48 */
+    u8 pad4A[2];
+    u8 model;               /* 0x4C */
+    u8 pad4D[3];
+    s32 slot;               /* 0x50: the grid's model slot */
+    u16 time;               /* 0x54: frames left in the step */
+} GridState;
+
+typedef struct {
+    u8 pad0[3];
+    s8 kind;                /* 0x03 */
+    s8 step;                /* 0x04 */
+    u8 pad5[3];
+    s8 tick;                /* 0x08 */
+    s8 col;                 /* 0x09 */
+    s8 row;                 /* 0x0A */
+    u8 padB[0x20 - 0xB];
+    Mat44 mat;              /* 0x20: the grid's matrix */
+    GridState st;           /* 0x60 */
+    u8 padB8[0x100 - 0xB8];
+    u8 player;              /* 0x100 */
+} GridJob;
+
+void set_remapped_model_slot_style_word(u8 slot, s32 word);
+void reset_all_128_model_slot_style_words_to_minus_one(void);
+extern u8 D_0048C01A[];
+
+void advance_sixteen_bit_grid_toggle_interaction_task_candidate(GridJob *job);
+#ifdef NON_MATCHING   /* REG-ONLY, 32 of 745 words differ: in the cell-light loops of steps 4 and 9 the loop counter and the two bit copies sit in other saved registers (s2/s3/s4 swapped, about 30 words), and the grid's z position adds its two floats in the other order (1 word) */
+void advance_sixteen_bit_grid_toggle_interaction_task_candidate(GridJob *job) {
+    GridState *j = &job->st;
+    u8 *m = D_00470090;
+    u16 a;
+    u16 b;
+    u16 left;
+    s8 n;
+    f32 dy;
+    f32 dz;
+    s32 u;
+    s32 t;
+    s16 i;
+
+    if (D_00477970[D_0048BF7D[0]][0] & 0x20000) {
+        job->step = 7;
+    }
+    if (SCENE_BITS[0x6F] & 0x8000) {
+        job->step = 0xC;
+    }
+    switch (job->step) {
+    case 0:
+        job->step = 1;
+        job->kind = 0xD;
+        j->sol[0] = 0;
+        j->sol[1] = 0;
+        j->sol[2] = -0x6FF7;
+        j->sol[3] = 0x6996;
+        j->sol[4] = -0x7DBF;
+        j->sol[5] = -0xFF1;
+        j->sol[6] = 0x6FF6;
+        j->sol[7] = -0x661;
+        j->mask[0] = 0x13;
+        j->mask[1] = 0x27;
+        j->mask[2] = 0x4E;
+        j->mask[3] = 0x8C;
+        j->mask[4] = 0x131;
+        j->mask[5] = 0x272;
+        j->mask[6] = 0x4E4;
+        j->mask[7] = 0x8C8;
+        j->mask[8] = 0x1310;
+        j->mask[9] = 0x2720;
+        j->mask[10] = 0x4E40;
+        j->mask[11] = 0x8C80;
+        j->mask[12] = 0x3100;
+        j->mask[13] = 0x7200;
+        j->mask[14] = 0xE400;
+        j->mask[15] = 0xC800;
+        j->cell[0][0] = 0;
+        j->cell[0][1] = 1;
+        j->cell[0][2] = 2;
+        j->cell[0][3] = 3;
+        j->cell[1][0] = 4;
+        j->cell[1][1] = 5;
+        j->cell[1][2] = 6;
+        j->cell[1][3] = 7;
+        j->cell[2][0] = 8;
+        j->cell[2][1] = 9;
+        j->cell[2][2] = 10;
+        j->cell[2][3] = 11;
+        j->cell[3][0] = 12;
+        j->cell[3][1] = 13;
+        j->cell[3][2] = 14;
+        j->cell[3][3] = 15;
+        reset_all_128_model_slot_style_words_to_minus_one();
+        set_remapped_model_slot_style_word(1, -1);
+        set_remapped_model_slot_style_word(2, 0x88888888);
+        return;
+    case 1:
+        job->step = 2;
+        for (i = 0; i < 0x10; i++) {
+            set_remapped_model_slot_style_word(i + 3, 0x88888888);
+        }
+        return;
+    case 2:
+        if (SCENE_BITS[2] & 0x4000) {
+            job->step = 3;
+            job->tick = 0;
+        }
+        break;
+    case 3:
+        i = D_0048C01A[0] * 2;
+        j->lights = j->sol[(s16)(i + (func_001ADEF0(0) & 1))];
+        a = j->lights;
+        if (++job->tick < 0xF) {
+            for (i = 0; i < 0x10; i++) {
+                t = a;
+                if ((t & 1) == 1) {
+                    set_remapped_model_slot_style_word(i + 3, job->tick * 0x1111111111111111LL + 0x1111111111111111LL);
+                } else {
+                    set_remapped_model_slot_style_word(i + 3, 0x88888888);
+                }
+                a = t >> 1;
+            }
+            return;
+        }
+        job->step = 4;
+        break;
+    case 4:
+        job->step = 5;
+        j->unk40 = 0;
+        j->lights = 0;
+        j->before = 0;
+        j->cursor = j->mask[j->cell[job->row][job->col]];
+        i = D_0048C01A[0] * 2;
+        j->lights = j->sol[(s16)(i +(func_001ADEF0(0) & 1))];
+        j->unk48 = j->cursor;
+        j->time = 0x384;
+        a = j->lights;
+        for (i = 0; i < 0x10; i++) {
+            t = a;
+            if ((t & 1) == 1) {
+                set_remapped_model_slot_style_word(i + 3, -1);
+            } else {
+                set_remapped_model_slot_style_word(i + 3, 0x88888888);
+            }
+            a = t >> 1;
+        }
+        j->slot = resolve_resource_byte_id_table32(j->model);
+        job->mat = ((Mat44 *)(m + 0xB20))[j->slot];
+        bind_model_slot_to_external_pose_and_copy_current_pose((u8)j->slot, &job->mat);
+        return;
+    case 5:
+        left = j->time - 1;
+        j->time = left;
+        if (left <= 0) {
+            job->step = 0xB;
+            request_bank2_sound_remapped(0, 0xCE);
+            display_indexed_task_message_without_extra_parameter_candidate(0x20, 0x28);
+            j->time = 0x3C;
+            return;
+        }
+        if (D_0048ADCC[0] & 0x8000) {
+            job->step = 8;
+            set_remapped_model_slot_style_word(1, 0x88888888);
+            set_remapped_model_slot_style_word(2, -1);
+            j->time = 0x3C;
+            request_bank2_sound_remapped(0, 0x9E);
+        }
+        if (j->lights == 0xFFFF) {
+            job->step = 8;
+            set_remapped_model_slot_style_word(1, 0x88888888);
+            set_remapped_model_slot_style_word(2, -1);
+            j->time = 0x3C;
+            request_bank2_sound_remapped(0, 0x9E);
+            return;
+        }
+        if (D_003063E0[0] & 1) {
+            n = job->row - 1;
+            job->row = n;
+            if (n <= -1) {
+                job->row = 0;
+            } else {
+                DemoCameraRequest(0xB, 0);
+            }
+            j->cursor = j->mask[j->cell[job->row][job->col]];
+        } else if (D_003063E0[0] & 2) {
+            n = job->row + 1;
+            job->row = n;
+            if (n >= 4) {
+                job->row = 3;
+            } else {
+                DemoCameraRequest(0xB, 0);
+            }
+            j->cursor = j->mask[j->cell[job->row][job->col]];
+        } else if (D_003063E0[0] & 4) {
+            n = job->col - 1;
+            job->col = n;
+            if (n <= -1) {
+                job->col = 0;
+            } else {
+                DemoCameraRequest(0xB, 0);
+            }
+            j->cursor = j->mask[j->cell[job->row][job->col]];
+        } else if (D_003063E0[0] & 8) {
+            n = job->col + 1;
+            job->col = n;
+            if (n >= 4) {
+                job->col = 3;
+            } else {
+                DemoCameraRequest(0xB, 0);
+            }
+            j->cursor = j->mask[j->cell[job->row][job->col]];
+        }
+        if (D_0048C020[0] & 0x20) {
+            job->step = 9;
+            job->tick = 0;
+            j->before = j->lights;
+            j->lights = j->lights ^ j->cursor;
+            request_bank2_sound_remapped(0, 0x9D);
+        }
+        if (D_0048C020[0] & 0x10) {
+            job->step = 6;
+            initialize_confirmation_selection_and_register_draw_callback_candidate(job, 1);
+        }
+        dy = job->row * 8;
+        dz = job->col * 12;
+        job->mat.m[3][0] = ((f32 *)((j->slot << 6) + (u32)m))[0xB50 / 4];
+        job->mat.m[3][1] = ((f32 *)((j->slot << 6) + (u32)m))[0xB54 / 4] - dy;
+        job->mat.m[3][2] = ((f32 *)((j->slot << 6) + (u32)m))[0xB58 / 4] + dz;
+        job->mat.m[3][3] = ((f32 *)((j->slot << 6) + (u32)m))[0xB5C / 4];
+        return;
+    case 6:
+        tick_confirmation_input_and_route_parent_task_phase_candidate(job, 7, 5);
+        display_indexed_task_message_and_two_confirmation_strings_candidate(9, 1);
+        return;
+    case 7:
+        job->step = 0;
+        job->tick = 0;
+        job->col = 0;
+        job->row = 0;
+        if (SCENE_BITS[2] & 0x4000) {
+            PlayerFlag_Put(0x4E, 0, job->player);
+            PlayerFlag_Put(0x4F, 1, job->player);
+        }
+        j->slot = resolve_resource_byte_id_table32(j->model);
+        job->mat = ((Mat44 *)(m + 0xB20))[j->slot];
+        bind_model_slot_to_external_pose_and_copy_current_pose((u8)j->slot, &job->mat);
+        return;
+    case 8:
+        left = j->time - 1;
+        j->time = left;
+        if (left <= 0) {
+            job->step = 0xA;
+            DemoCameraRequest(0x9E, 0);
+            EvFlag_PutAsOurs(0x1EF, 1);
+            EvFlag_PutAsOurs(0x11C, 1);
+            return;
+        }
+        break;
+    case 9:
+        if (++job->tick < 8) {
+            a = j->lights;
+            b = j->before;
+            for (i = 0; i < 0x10; i++) {
+                t = a;
+                if ((t & 1) == 1) {
+                    u = b;
+                    if ((u & 1) == 1) {
+                        set_remapped_model_slot_style_word(i + 3, -1);
+                    } else {
+                        set_remapped_model_slot_style_word(i + 3, job->tick * 0x1111111111111111LL + 0x8888888888888888ULL);
+                    }
+                } else if (((u = b) & 1) == 1) {
+                    set_remapped_model_slot_style_word(i + 3, 0xFFFFFFFFFFFFFFFFULL - job->tick * 0x1111111111111111LL);
+                } else {
+                    set_remapped_model_slot_style_word(i + 3, 0x88888888);
+                }
+                a = t >> 1;
+                b = u >> 1;
+            }
+            return;
+        }
+        job->step = 5;
+        break;
+    case 10:
+        Job_Clear(job);
+        break;
+    case 11:
+        left = j->time - 1;
+        j->time = left;
+        if (left <= 0) {
+            job->step = 7;
+        }
+        break;
+    case 12:
+        job->step = 0xA;
+        reset_all_128_model_slot_style_words_to_minus_one();
+        set_remapped_model_slot_style_word(1, 0x88888888);
+        set_remapped_model_slot_style_word(2, -1);
+        for (i = 0; i < 0x10; i++) {
+            set_remapped_model_slot_style_word(i + 3, -1);
+        }
+        break;
+    case 13:
+        job->step = 7;
+        break;
     }
 }
 #endif

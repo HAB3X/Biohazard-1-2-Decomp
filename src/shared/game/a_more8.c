@@ -217,6 +217,66 @@ void variant_e_motion7_frame20_pause(Thing *t) {
     }
 }
 
+void apply_root_translation(Thing *t);
+
+/* Slides the actor up to a height limit while its rotation eases back, then moves to action 5, substate 3. */
+void func_005B1600(Thing *t);
+#ifdef NON_MATCHING   /* 1 word: c.eq.s compares the zero and the sum in the other operand order (c.eq.s f0,f1 instead of f1,f0); everything else is identical */
+void func_005B1600(Thing *t) {
+    s16 n;
+
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        t->unkBA5 = 1;
+        t->unkCC = 0.0f;
+        t->unkD4 = 0.0f;
+        t->unkD0 = 2.5f;
+        break;
+    case 1:
+        t->unkC82 = 1;
+        if (!(t->pos[1] < (f32)0x5DC + t->pushB.unk6)) {
+            t->act[0] = 5;
+            t->act[1] = 3;
+            t->act[2] = 0;
+            t->act[3] = 0;
+            return;
+        }
+        apply_root_translation(t);
+        if ((f32)0x6A4 + t->pushB.unk6 != 0.0f) {
+            t->pos[1] += t->unkD0;
+            n = t->rot[0] - 0x400;
+            t->rot[0] = n;
+            if (n < -0xFFF) {
+                t->rot[0] = -0x1000;
+            }
+        } else {
+            n = t->rot[0] + 0x400;
+            t->rot[0] = n;
+            if (n >= 0) {
+                t->rot[0] = 0;
+            }
+        }
+        n = t->rot[2];
+        if (n > 0) {
+            n -= 0x400;
+            t->rot[2] = n;
+            if (n <= 0) {
+                t->rot[2] = 0;
+            }
+        } else {
+            n += 0x400;
+            t->rot[2] = n;
+            if (n >= 0) {
+                t->rot[2] = 0;
+            }
+        }
+        tick_actor_animation_tracks_candidate(t, 1.0f);
+        break;
+    }
+}
+#endif
+
 void variant_e_motion1_boundary(Thing *t) {
     s16 n;
 

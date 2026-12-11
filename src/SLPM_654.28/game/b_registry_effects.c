@@ -43,3 +43,40 @@ void *allocate_render_work(s16 id) {
     }
     return NULL;
 }
+
+typedef struct { u16 v; u8 pad[0x10DE]; } SlotId;
+typedef struct { u8 v; u8 pad[0x10DF]; } SlotFlag;
+typedef struct { u16 v; u8 pad[0x10DE]; } SlotTimer;
+typedef struct { s32 v; u8 pad[0x10DC]; } SlotValue;
+extern SlotId D_00476FB2[];
+extern SlotFlag D_00477DC0[];
+extern SlotTimer D_00477E5A[];
+extern SlotValue D_00477E5C[];
+s32 is_session_submode_1_or_2(void);
+s32 is_idle(void);
+void func_006ACE70(u16 a, u8 b, u8 c);
+
+/* Sends a resource notice for the selected actor to peers and caches it for the matching slot, or applies it locally. */
+void route_or_apply_selected_actor_resource_notification_and_peer_cache(s32 actor, s32 other, s32 id, s32 value, s32 extra) {
+    u8 m[8];
+
+    if (is_session_submode_1_or_2() == 0) {
+        func_006ACE70(id, actor, extra);
+        return;
+    }
+    if (actor == D_0048BF7D[0]) {
+        m[0] = 0xD;
+        m[1] = 8;
+        *(s16 *)&m[4] = id;
+        m[6] = extra;
+        m[2] = 0;
+        m[3] = other;
+        func_001AF000(actor + 1, m, 0, 4);
+        if (is_idle() == 1) {
+            if (D_00477DC0[other].v != 0 && D_00476FB2[actor].v == D_00476FB2[other].v) {
+                D_00477E5A[other].v = 0x96;
+                D_00477E5C[other].v = value;
+            }
+        }
+    }
+}

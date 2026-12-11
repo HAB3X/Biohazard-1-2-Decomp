@@ -75,3 +75,88 @@ void init_joined_room_live_counters(void) {
     func_0055C6A0(id, func_005D3320);
     func_0055F0E0(id, func_005D3380);
 }
+
+typedef struct RoomSlot {
+    u16 id;
+    u16 count;
+    u8 pad4[10];
+    u8 state;
+    u8 padf[5];
+    u32 flags;
+    u8 pad18[0x15C - 0x18];
+} RoomSlot;
+
+typedef struct RoomStepWork {
+    u8 pad0[0xC];
+    s16 wanted;
+    u8 padE;
+    s8 step;
+    s8 sub;
+    s8 sub2;
+    u8 pad12[0x456 - 0x12];
+    s8 searching;
+    u8 pad457[0x970 - 0x457];
+    s32 retries;
+} RoomStepWork;
+
+extern RoomSlot PlazaInfo[];
+extern u16 D_0062DCC2[];
+extern s32 D_0062EAFC[];
+extern u8 D_00306645[];
+extern u8 D_003065A1[];
+
+/* Picks the first open room that suits the player and moves to the next step; with none, counts down the retries. */
+void select_first_eligible_open_room_or_fallback_empty_slot(RoomStepWork *w);
+#ifdef NON_MATCHING   /* same instructions and control flow; 15 of 112 words differ, only registers (the loop pointer, flags, bit mask and counters sit in other registers) */
+void select_first_eligible_open_room_or_fallback_empty_slot(RoomStepWork *w) {
+    s32 i;
+    s32 j;
+    s32 found;
+    u32 bits;
+    RoomSlot *r;
+
+    D_0062EAFC[0] = 0;
+    w->searching = 1;
+    for (i = 0; i < D_0062DCC2[0]; i++) {
+        r = &PlazaInfo[i];
+        if (r->state != 3) continue;
+        if (D_00306645[0] != ((r->flags & 0xF00000) >> 20)) continue;
+        if (r->flags & 0x20000) {
+            if (D_003065A1[0] != 2) continue;
+        } else if ((r->flags & 0x10000) && D_003065A1[0] == 2) {
+            continue;
+        }
+        bits = r->flags & 0xFFF;
+        found = 0;
+        for (j = 0; j < r->count; j++) {
+            if ((bits & 0xF) == w->wanted) {
+                found = 1;
+                break;
+            }
+            bits >>= 4;
+        }
+        if (found) continue;
+        D_0062DCC0[0] = r->id;
+        w->step = 2;
+        w->sub = 0;
+        w->searching = 0;
+        return;
+    }
+    for (i = 0; i < D_0062DCC2[0]; i++) {
+        r = &PlazaInfo[i];
+        if (r->state == 1) {
+            D_0062DCC0[0] = r->id;
+            w->step = 3;
+            w->sub = 0;
+            w->searching = 0;
+            return;
+        }
+    }
+    if (--w->retries < 0) {
+        w->step = 4;
+        w->sub = 0;
+        w->sub2 = 0;
+        w->searching = 0;
+    }
+}
+#endif

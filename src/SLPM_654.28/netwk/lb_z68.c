@@ -38,3 +38,45 @@ s32 tagAct_039(int arg0, int arg1) {
     F(s8, bsw, 0x17D) = 0;
     return 0;
 }
+
+
+extern u8 *D_0023C08C;
+extern u8 *D_0023C094;
+extern u8 *D_0023C050;
+void func_0058D430(void);
+
+// Moves the cursor at D_0023C094[2] up or down from the pad state, clamps it to 1..arg0, and calls func_0058D430 when it changed.
+void func_0056CB70(u8 arg0);
+#ifdef NON_MATCHING   /* 1 extra instruction and different registers: the second range test (a1 > 0 && a1 < 8) uses a nop delay slot and a separate compare register instead of slti into at; the pad base, cursor pointer and flag land in other registers */
+void func_0056CB70(u8 arg0) {
+    u8 flag;
+    int key;
+    u8 old;
+    u16 pad;
+    u8 *cur;
+    u8 *p;
+    u8 *base;
+
+    base = D_0023C08C;
+    p = D_0023C094;
+    pad = *(u16 *)(base + 0x4F8A4);
+    cur = p + 2;
+    old = p[2];
+
+
+    if ((pad & 4) || (pad & 1) || ((flag = base[0x4F8AA]) && base[0x4F8A9] >= 8 && base[0x4F8A9] < 16) || (key = D_0023C050[0x65C]) == 0x50 || key == 0x52) {
+        (*cur)--;
+    } else if ((pad & 8) || (pad & 2) || (flag && base[0x4F8A9] > 0 && base[0x4F8A9] < 8) || key == 0x4F || key == 0x51) {
+        (*cur)++;
+    }
+    cur = D_0023C094 + 2;
+    if (*cur <= 0) {
+        *cur = 1;
+    } else if (arg0 < *cur) {
+        *cur = arg0;
+    }
+    if (old != D_0023C094[2]) {
+        func_0058D430();
+    }
+}
+#endif

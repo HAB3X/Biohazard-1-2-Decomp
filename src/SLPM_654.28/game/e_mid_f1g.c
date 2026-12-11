@@ -64,6 +64,83 @@ void release_render_work_child_matrix_records_candidate(Obj250L *e);
 s32 sample_child_transform_into_matrix_work_candidate(Obj250L *e, void *part, s32 id);
 s32 sample_child_transform_with_flags_and_actor_offsets_candidate(Obj250L *e, void *part, s32 id, s32 flags);
 
+/* The four angles of a piece. */
+typedef struct {
+    s16 x, y, z, w;
+} PieceAngles;
+
+/* The members of an effect's child part that effect.h does not name yet: its flags, the transform it is given and its two cleared words. */
+typedef struct {
+    u8 pad0[4];
+    u32 flags;
+    u8 pad8[0xC - 8];
+    f32 origin[3];
+    u8 pad18[0x1C - 0x18];
+    s32 unk1C;
+    s32 unk20;
+    f32 pos[3];
+    PieceAngles rot;
+    Vec3 scale;
+} ChildXform;
+
+/* The scale, translation and angles the scene track gives a piece. */
+typedef struct {
+    Vec3 trans;
+    Vec3 scale;
+    PieceAngles rot;
+} SampledXform;
+
+/* The child origin of a sampled effect at 0x208, which effect.h does not name yet. */
+typedef struct {
+    u8 pad0[0x208];
+    f32 origin[3];
+} ChildOriginView;
+
+extern u8 D_003062E0[];
+void flmatInvert(f32 *out, const f32 *m);
+void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
+void sample_scene_track_group_into_piece_scale_translation_and_angle_channels(Obj250L *e, SampledXform *x, u16 group, s32 id);
+void sample_piece_type_eleven_channels_as_one_minus_value_over_sixteen(Obj250L *e, void *part);
+
+/* Samples one child part's scale, translation and angles from the effect's scene track and places them in the part's transform; returns 1, or 0 when there is no part or no track id. */
+s32 sample_child_transform_into_matrix_work_candidate(Obj250L *e, void *part, s32 id) {
+    ChildXform *p = part;
+    SampledXform x;
+    Vec3 out;
+    f32 inv[16];
+
+    if (id != 0) {
+        if (p != 0) {
+            x.trans.x = x.trans.y = x.trans.z = 0.0f;
+            x.scale.x = x.scale.y = x.scale.z = 1.0f;
+            x.rot.x = x.rot.y = x.rot.z = 0;
+            sample_scene_track_group_into_piece_scale_translation_and_angle_channels(e, &x, e->unk206, id - 1);
+            sample_piece_type_eleven_channels_as_one_minus_value_over_sixteen(e, p);
+            if (e->mtx != 0) {
+                flvecApplyMat33((f32 *)&out, (f32 *)&x.trans, (f32 *)e->mtx);
+            } else {
+                out = x.trans;
+            }
+            if (p->flags & 0x80000) {
+                flmatInvert(inv, (f32 *)D_003062E0);
+                flvecApplyMat33_2((f32 *)&out, inv);
+            }
+            p->pos[0] = e->ofs[0] + out.x;
+            p->pos[1] = e->ofs[1] + out.y;
+            p->pos[2] = e->ofs[2] + out.z;
+            p->rot = x.rot;
+            p->scale = x.scale;
+            p->origin[0] = ((ChildOriginView *)e)->origin[0];
+            p->origin[1] = ((ChildOriginView *)e)->origin[1];
+            p->origin[2] = ((ChildOriginView *)e)->origin[2];
+            p->unk20 = 0;
+            p->unk1C = 0;
+            return 1;
+        }
+    }
+    return 0;
+}
+
 /* A delayed effect that samples the transform of each of its child parts every frame: waits out its delay, then runs until its timer ends, when it restarts, holds or releases itself by its completion mode. */
 void update_sampled_effect(Obj250L *e) {
     u8 *base;
@@ -330,4 +407,58 @@ void update_spinning_effect(Obj250L *e) {
             func_00620530(e);
         }
     }
+}
+
+/* The members of an effect that effect.h does not name yet: the matrix of its parent at 0x1F0. */
+typedef struct {
+    u8 pad0[0x1F0];
+    f32 *parent;
+} ParentView;
+
+/* The members of an effect's child part used to place it: position at 0x24, angles at 0x30, scale at 0x38. */
+typedef struct {
+    u8 pad0[0x24];
+    f32 pos[3];
+    s16 rot[3];
+    u8 pad36[0x38 - 0x36];
+    f32 scale[3];
+} ChildPlace;
+
+extern f32 D_3062E0[];
+void add_matrix_translation_xyz(f32 *m, f32 x, f32 y, f32 z);
+void compose_basis_diagonal_scale_from_vector(f32 *m, f32 *s);
+void flmatGetTrans(f32 *out, const f32 *m);
+void func_340210(s32 x, s32 y, s32 z, f32 *m);
+void func_340290(s32 x, s32 y, s32 z, f32 *m);
+
+/* Builds the matrix of an effect's child part from its scale, angles and position, turned by its parent's matrix or the camera's, and moved by the parent's position. */
+void compose_child_matrix_from_parent_camera_flags_and_pose_candidate(Obj250L *e, ChildPlace *part, s32 flags, f32 *out) {
+    f32 m[16];
+    f32 t[3];
+    ParentView *v = (ParentView *)e;
+
+    t[2] = 0.0f;
+    t[1] = 0.0f;
+    t[0] = 0.0f;
+    if (flags & 0x800) {
+        flmatInvert(m, D_3062E0);
+        if (v->parent != NULL) {
+            flmatGetTrans(t, v->parent);
+        }
+    } else if (v->parent == NULL) {
+        flmatInit(m);
+    } else {
+        flmatCopy(m, v->parent);
+        flmatGetTrans(t, m);
+    }
+    flmatInit(out);
+    compose_basis_diagonal_scale_from_vector(out, part->scale);
+    if (((u8 *)e)[3] == 0x12) {
+        func_340290(part->rot[0], part->rot[1], part->rot[2], out);
+    } else {
+        func_340210(part->rot[0], part->rot[1], part->rot[2], out);
+    }
+    flmatMul33_2(out, m);
+    add_matrix_translation_xyz(out, part->pos[0], part->pos[1], part->pos[2]);
+    add_matrix_translation_xyz(out, t[0], t[1], t[2]);
 }

@@ -123,3 +123,71 @@ int func_0055F0E0(int arg0, int arg1) {
     }
     return -1;
 }
+
+typedef struct NetSlotSm {
+    void *unk0;
+    void (*done)(CNET_RES, CNET_RES *, struct NetSlotSm *);           /* 0x04 completion callback */
+    u8 unk8[0x18];
+    u8 active;                  /* 0x20 */
+    u8 state;                   /* 0x21 */
+    u8 result;                  /* 0x22 1 ok, 2 failed */
+} NetSlotSm;
+extern NetSlotSm D_0064C5A0;
+extern s8 D_0064CA2A[], D_0064CA6B[];
+extern u8 D_00654905[], D_00654906[];
+int func_0055AEE0();
+int func_0055E820();
+int func_0055E8A0();
+int func_0055E920();
+
+/* Steps the room-name set request: send the name, notify the members, wait for the reply, then report. */
+void func_0055DB40(void);
+#ifdef NON_MATCHING   /* 3 words at the start: the original loads the table address into a2 first and leaves a nop in the branch delay slot; ours folds the first load into lui at and fills the slot */
+void func_0055DB40(void) {
+    CNET_RES res;
+    s32 i;
+    NetSlotSm *p = &D_0064C5A0;
+    void (*cb)(CNET_RES, CNET_RES *, NetSlotSm *);
+
+    if (p->active != 0) switch (p->state) {
+    case 0:
+        p->state = 2;
+        p->result = 0;
+        func_0055E820(D_0064CA2A);
+        if (D_0064CA6B[0] != 0 && D_00654905[0] == 1) {
+            func_0055E8A0(D_0064CA6B);
+        }
+        break;
+    case 2:
+        p->state = 4;
+        for (i = 0; i < D_00654906[0]; i++) {
+            if (CnetSys_w.ruletbl.e[i].perm == 1) {
+                func_0055E920(i & 0xFF, CnetSys_w.unk_0x137A[0x4A + i]);
+            }
+        }
+        break;
+    case 1:
+    case 3:
+        break;
+    case 4:
+        p->state++;
+        func_0055AEE0(_cnet_CallBack_Result_RoomSetFinish);
+        break;
+    case 5:
+        if (p->result == 1) {
+            res.val = 0;
+            p->active = 0;
+            p->state = 0;
+            cb = p->done;
+            cb(res, &res, p);
+        } else if (p->result == 2) {
+            res.val = -1;
+            p->active = 0;
+            p->state = 0;
+            cb = p->done;
+            cb(res, &res, p);
+        }
+        break;
+    }
+}
+#endif

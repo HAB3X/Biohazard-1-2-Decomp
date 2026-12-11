@@ -60,3 +60,68 @@ void stage_rotated_portrait_uvs(NetPortraitWork *w) {
     }
     w->unk5FC = D_005ECF38[0];
 }
+
+/* The character screen's controller state (pointed to by D_003065FC). */
+typedef struct {
+    u8 unk0[0x14];
+    s8 state;                       /* 0x14 */
+    u8 unk15[3];
+    s16 held;                       /* 0x18 */
+    u16 pressed;                    /* 0x1A */
+    s16 nav;                        /* 0x1C */
+    u8 unk1E[2];
+    s32 timer;                      /* 0x20 */
+    u8 unk24[0x10];
+    s32 result;                     /* 0x34 */
+} NetSelectWork;
+
+extern NetSelectWork *D_003065FC[];
+extern s32 D_003063E8[];
+extern s32 D_003063E0[];
+extern u16 D_003063F8[];
+
+s32 disabled_feature_query_zero(s32 flag);
+void func_34A3D0(void);
+s32 func_34A290(void);
+void func_005D40A0(void *w);
+void func_1BA7A0(s32 a);
+void request_stream_or_prior_transition(s32 a, s32 b, s32 c);
+
+/* Reads the pad, then runs the screen's steps: wait for the movie (or its timeout), then the input controller. */
+s32 service_character_selection_movie_gate_then_input_controller(void) {
+    NetSelectWork *w;
+
+    w = D_003065FC[0];
+    w->held = D_003063E8[0];
+    w->pressed = D_003063E0[0];
+    w->nav = D_003063F8[0] | w->pressed;
+    switch (w->state) {
+    case 0:
+        w->state++;
+        if (disabled_feature_query_zero(0xE) != 0) {
+            w->timer = 1;
+        } else {
+            w->timer = 0x96;
+            func_34A3D0();
+        }
+        break;
+    case 1:
+        w->timer--;
+        if (func_34A290() == 2 || w->timer <= 0) {
+            w->timer = 0;
+            w->state++;
+            request_stream_or_prior_transition(0, 0x45, 0);
+        }
+        func_1BA7A0(8);
+        break;
+    case 2:
+        func_005D40A0(w);
+        break;
+    case 3:
+        if (w->result == 1) {
+            return -1;
+        }
+        return 1;
+    }
+    return 0;
+}

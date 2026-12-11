@@ -313,6 +313,34 @@ void libsnap_send_op04_create_slot(void) {
 }
 
 /* The room's "ST" textures (loose files only). */
+/* Sets up the render states and loads the small model for slot i into the model at t + 0x70. */
+void send_op0b_small(u8 *t, u8 slot, u16 id);
+#ifdef NON_MATCHING   /* the original saves four registers (frame 0x50, 2 words more) and keeps t in s3; the compile saves three, so all register numbers differ */
+void send_op0b_small(u8 *t, u8 slot, u16 id) {
+    s32 i = slot;
+    Slot1468 *m;
+
+    set_current_asset_registry_key(0x3000 + i * 8);
+    flSetRenderState(0x15, 2);
+    flSetRenderState(1, 0x800);
+    flSetRenderState(0x12, 0x8000);
+    flSetRenderState(0x62, 0);
+    flSetRenderState(0xC, 1);
+    flSetRenderState(0x66, 0);
+    flSetRenderState(2, 0);
+    flSetRenderState(0, 0);
+    m = (Slot1468 *)(t + 0x70);
+    m->buf = record_pool_reserve(8, 0xB);
+    m->unk0 = (u32 *)(t + 0x890);
+    m->unk818 = t + 0x910;
+    if (D_00306590.unk17 == 0) {
+        load_model_by_file_name(i, -1, m, 3);
+    } else {
+        asset_load_named_or_indexed(NULL, m, i, 3);
+    }
+}
+#endif
+
 // src: PAL-SERVER 0x001D1640 GUESS (confidence: medium)
 void queue_stream_request_2a00_if_online(u16 room) {
     if (D_00306590.unk17 == 0) {

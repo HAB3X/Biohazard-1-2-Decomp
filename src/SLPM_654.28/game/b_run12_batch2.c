@@ -355,3 +355,51 @@ void choose_speech_history_key(s32 id) {
         }
     }
 }
+
+s32 Thing_PickTarget(Thing *t, s32 range);
+u16 func_001ADEF0(s32 n);
+void save_actor_6c_state_and_initialize_requested_action_candidate(Thing *t, s32 a, s32 b);
+void initialize_actor_6c_action_timers_and_saved_yaw_parameter_candidate(Thing *t);
+s32 select_interaction_response_code_from_actor_policy_and_contact_candidate(Thing *t, s32 range, s32 a, f32 far);
+
+/* Picks the actor's next action from its contact response code once a target is found; without a target it takes the idle action. */
+void select_actor_6c_variant_contact_action_after_peer_policy_gate_candidate(Thing *t) {
+    DrawObjFull *target;
+    s32 code;
+
+    if (Thing_PickTarget(t, 0xFA) == 0) {
+        save_actor_6c_state_and_initialize_requested_action_candidate(t, 1, 0xE);
+        return;
+    }
+    target = (DrawObjFull *)t->target;
+    code = (s8)select_interaction_response_code_from_actor_policy_and_contact_candidate(t, 0x10000, 0x18, 400.0f);
+    switch (code) {
+    case 4:
+        if ((target->unkBA0 & 0x02000178) || target->act[0] == 5) {
+            t->act[0] = 1;
+            t->act[1] = 0xE;
+        } else {
+            t->act[0] = 2;
+            if (func_001ADEF0(1) & 1) {
+                t->act[1] = 0;
+            } else {
+                t->act[1] = 1;
+            }
+        }
+        break;
+    case 1:
+    case 2:
+    case 3:
+    default:
+        if (func_001ADEF0(1) & 3) {
+            t->act[0] = 1;
+            t->act[1] = 0xE;
+        } else {
+            t->act[0] = 1;
+            t->act[1] = 0xF;
+        }
+        break;
+    }
+    initialize_actor_6c_action_timers_and_saved_yaw_parameter_candidate(t);
+    t->unkC36 = 1;
+}

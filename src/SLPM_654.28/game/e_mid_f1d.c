@@ -222,3 +222,84 @@ s32 prepare_contact_alignment(DrawObjFull *o, s32 tolerance, f32 radius) {
     v->targetYaw = (s16)yaw + 0x8000;
     return 1;
 }
+
+/* The fixed aim point of an actor, which object.h does not name yet. */
+typedef struct {
+    u8 pad0[0xD24];
+    f32 aim[3];
+} AimView;
+
+typedef struct {
+    f32 x, y, z, w;
+} V4;
+
+typedef struct {
+    f32 v[3][12];
+} QuadSet;
+
+extern QuadSet D_006D8C60;
+extern u16 D_003065AA[];
+void func_00340560(f32 *out, const f32 *a, const f32 *b);
+void func_003404F0(f32 *out, const f32 *a, const f32 *b);
+s32 func_003406C0(const f32 *a, const f32 *b, const f32 *c, f32 *n);
+u8 func_00340AE0(const f32 *a, const f32 *b, const f32 *c, const f32 *p);
+
+/* In scene 0x23 stage 0x18, pushes the actor out along the normal of the first of three fixed quads that its move from its position towards its aim point crosses. */
+void resolve_actor_motion_crossing_three_fixed_quads_in_scene_twenty_three_eighteen_candidate(DrawObjFull *o);
+#ifdef NON_MATCHING   /* 175 vs 195 instructions: the original keeps the addresses of the second and third components of its vectors in saved registers (s3, s6, s7, fp), so its frame is larger and every stack offset shifts; the quad copy, call order and float maths are the same */
+void resolve_actor_motion_crossing_three_fixed_quads_in_scene_twenty_three_eighteen_candidate(DrawObjFull *o) {
+    QuadSet quads;
+    V4 normal;
+    V4 start;
+    V4 hit;
+    V4 rel;
+    V4 dir;
+    f32 t;
+    f32 along;
+    f32 den;
+    u16 i;
+    f32 *q;
+
+    quads = D_006D8C60;
+    if (D_003065AA[0] != 0x23) {
+        return;
+    }
+    if (D_003065AA[1] != 0x18) {
+        return;
+    }
+    start.x = ((AimView *)o)->aim[0];
+    start.y = ((AimView *)o)->aim[1];
+    start.z = ((AimView *)o)->aim[2];
+    func_00340560(&dir.x, o->unk38, &start.x);
+    for (i = 0; i < 3; i++) {
+        q = quads.v[i];
+        if (func_003406C0(q, q + 3, q + 6, &normal.x) != 1) {
+            continue;
+        }
+        if (!(flvecInnerProduct(&normal.x, &dir.x) < 0.0f)) {
+            continue;
+        }
+        func_00340560(&rel.x, q, &start.x);
+        along = flvecInnerProduct(&rel.x, &normal.x);
+        den = flvecInnerProduct(&dir.x, &normal.x);
+        hit.x = start.x + dir.x * along / den;
+        hit.y = start.y + dir.y * along / den;
+        hit.z = start.z + dir.z * along / den;
+        if (dir.x != 0.0f) {
+            t = (hit.x - start.x) / dir.x;
+        } else if (dir.y != 0.0f) {
+            t = (hit.y - start.y) / dir.y;
+        } else {
+            t = (hit.z - start.z) / dir.z;
+        }
+        if (t <= 0.0f || !(t <= 1.0f)) {
+            continue;
+        }
+        if (func_00340AE0(q, q + 3, q + 6, &hit.x) != 0 || func_00340AE0(q + 3, q + 9, q + 6, &hit.x) != 0) {
+            func_003405D0(&normal.x, &normal.x, 20.0f);
+            func_003404F0(o->unk38, &hit.x, &normal.x);
+            return;
+        }
+    }
+}
+#endif

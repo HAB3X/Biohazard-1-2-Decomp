@@ -144,7 +144,13 @@ typedef struct {
 typedef struct {
     u8 unk0[0x2A0];
     u8 roomVariant[0x80]; /* 0x2A0: by room (D_0048AEB0) */
-    u8 unk320[0xBA0 - 0x320];
+    u8 unk320[0x3A0 - 0x320];
+    struct {
+        u8 unk0[6];
+        u16 damageDivided;  /* 0x3A6 + 0xC * scenario: the targets (bits) whose damage is divided */
+        u8 unk8[4];
+    } scenario[170];    /* 0x3A0 */
+    u8 unkB98[8];
     u16 areaA[0x80];    /* 0xBA0: by room */
     u16 areaB[0x80];    /* 0xCA0 */
     u16 type[2];        /* 0xDA0: each group's enemy type now (0xFFFF: none) */

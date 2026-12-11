@@ -181,7 +181,7 @@ void tick_actor_696300_pose_contact_state(Thing *t) {
 
 /* While its enemy set is flagged (0x8) to wither: a thing standing (action 1, or 2 at step 7)
    loses 5 hp a frame and, when that would kill it (and test_actor_room_owner_authority_when_session_submode_requires_it_candidate allows), goes down. */
-#ifdef NON_MATCHING   /* branch layout around the hp checks */
+#ifdef NON_MATCHING   /* 1 word fewer: the original tests hp > 0 with a bgtz that skips a jump to the end and keeps a dead hp - 5 after it; this compiles the test to a single blez to the end, which shifts every later branch */
 void Enemy_Wither(Thing *t) {
     s32 die = 0;
     u8 m;
@@ -194,14 +194,15 @@ void Enemy_Wither(Thing *t) {
     } else {
         return;
     }
-    if (t->hp == 0x7FFF) {
+    hp = t->hp;
+    if (hp == 0x7FFF) {
         return;
     }
-    if (t->hp <= 0) {
+    if (hp <= 0) {
         return;
     }
-    if (t->hp > 0) {
-        t->hp -= 5;
+    if (hp > 0) {
+        t->hp = hp - 5;
         if (t->hp <= 0) {
             if (test_actor_room_owner_authority_when_session_submode_requires_it_candidate(t)) {
                 die = 1;

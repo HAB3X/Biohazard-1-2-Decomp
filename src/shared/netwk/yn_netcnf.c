@@ -529,3 +529,63 @@ void Yn_IfcToConfig(YnConfig *cfg, NetcnfData *data, char *name)
     }
     Yn_Utf8ToSjis(cfg->name, name);
 }
+
+/* Returns the index of the first combo whose data matches the work settings' device identity, login and addresses, or -1. */
+s32 match_compact_settings_to_enumerated_environment_identity_and_addresses(YnConfig *cfg, YnCombo *combo, s32 count);
+#ifdef NON_MATCHING   /* stack layout: the original keeps 0x30 more bytes between the interface data and the name buffer (frame 0x2960 against 0x2930), its loop counter and entry pointer swap registers (s1/s2), and it reads the pppoe byte through a fresh sp+0x2705 address (1 extra instruction) */
+s32 match_compact_settings_to_enumerated_environment_identity_and_addresses(YnConfig *cfg, YnCombo *combo, s32 count)
+{
+    s32 i;
+    NetcnfData *d;
+    char *devVendor;
+    char *devProduct;
+    u8 *ifcDhcp;
+    char *ifcHost;
+    s32 addr;
+    char name[0x20C];
+    NetcnfData ifc;
+    NetcnfData dev;
+
+    name[0] = 0;
+    Yn_ConfigToIfc(cfg, &ifc, name);
+    Yn_ConfigToDev(cfg, &dev);
+    devVendor = dev.vendor;
+    devProduct = dev.product;
+    ifcDhcp = &ifc.dhcp;
+    ifcHost = ifc.dhcpHostname;
+    for (i = 0; i < count; i++, combo++) {
+        d = combo->data;
+        if (d != NULL
+            && strcmp(d->vendor, devVendor) == 0
+            && strcmp(d->product, devProduct) == 0
+            && d->dhcp == *ifcDhcp
+            && strcmp(d->dhcpHostname, ifcHost) == 0
+            && d->pppoe == ifc.pppoe
+            && strcmp(d->authName, ifc.authName) == 0
+            && strcmp(d->authKey, ifc.authKey) == 0) {
+            addr = 0;
+            Yn_ParseAddress((u8 *)d->address, (u8 *)&addr);
+            if (addr == *(s32 *)cfg->address) {
+                addr = 0;
+                Yn_ParseAddress((u8 *)d->netmask, (u8 *)&addr);
+                if (addr == *(s32 *)cfg->netmask) {
+                    addr = 0;
+                    Yn_ParseAddress((u8 *)d->gateway, (u8 *)&addr);
+                    if (addr == *(s32 *)cfg->gateway) {
+                        addr = 0;
+                        Yn_ParseAddress((u8 *)d->dns1Address, (u8 *)&addr);
+                        if (addr == *(s32 *)cfg->dns1) {
+                            addr = 0;
+                            Yn_ParseAddress((u8 *)d->dns2Address, (u8 *)&addr);
+                            if (addr == *(s32 *)cfg->dns2) {
+                                return i;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return -1;
+}
+#endif

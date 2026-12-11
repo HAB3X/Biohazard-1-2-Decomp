@@ -251,19 +251,21 @@ void texset_free_contained_handles(s16 *tex) {
 }
 
 /* Loads a model's textures (up to 7 from its list file; from the archive in the release). */
-#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
+#pragma push
+#pragma opt_propagation off
+#ifdef NON_MATCHING   /* 2 words: the loop test n < 7 is compared into v1 (slti v1,s3,7) where the original uses at */
 void load_model_textures(u8 group, u16 id, s16 *tex) {
-    char line[0x100];
-    char path[0x100];
     char dir[0x100];
-    char *list;
-    char *p;
-    char *q;
-    char *s;
-    s32 base;
+    char path[0x100];
+    char line[0x100];
     s32 size;
     s32 pos;
     s32 n;
+    s32 base;
+    char *s;
+    char *list;
+    char *p;
+    char *q;
 
     *tex = -1;
     base = D_0023A0C4;
@@ -276,9 +278,10 @@ void load_model_textures(u8 group, u16 id, s16 *tex) {
         if (p != NULL) {
             p++;
         }
-        q = p;
         if (*p == 'H') {
             q = p + 1;
+        } else {
+            q = p;
         }
         if (*q == 'E') {
             sprintf(path, D_00238138, p);
@@ -317,7 +320,12 @@ void load_model_textures(u8 group, u16 id, s16 *tex) {
         s++;
         pos++;
         q = strrchr(line, '.');
-        if (q != NULL || (q = strrchr(line, ',')) != NULL) {
+        if (q == NULL) {
+            q = strrchr(line, ',');
+            if (q != NULL) {
+                *q = 0;
+            }
+        } else {
             *q = 0;
         }
         if (strlen(line) == 0) {
@@ -330,8 +338,8 @@ void load_model_textures(u8 group, u16 id, s16 *tex) {
             strcat(path, line);
         }
         strcat(path, D_00238090);
-        n++;
         *tex = load_texture_file_by_id(path, base, 4);
+        n++;
         tex++;
     } while (n < 7);
 end:
@@ -340,6 +348,7 @@ end:
     }
 }
 #endif
+#pragma pop
 
 /* Model slots. */
 

@@ -13,6 +13,14 @@ void save_actor_6c_state_and_initialize_requested_action_candidate(Thing *t, s32
 void choose_actor_6c_path_action(Thing *t);
 s32 Thing_PickTarget(Thing *t, s32 range);
 
+s32 build_up_alignment_quaternion_for_one_or_two_modes_candidate(u8 *a, u8 *b, s8 mode);
+
+typedef struct {
+    u8 pad0[4];
+    Vec4f *src; /* 0x04 */
+} PoseSource;
+
+extern PoseSource *D_006F4C98[];
 extern f32 D_006F4DC0[][3];
 
 void steer_actor_6c_from_vertical_bounds_or_normal_flagged_surface_candidate(Thing *t);
@@ -266,5 +274,38 @@ void tick_actor_6edec0_interaction_entry(Thing *t) {
             func_006BBF30(t, 7);
         }
         activate_actor_animation_track_banks(t);
+    }
+}
+
+/* Plays motion 5 holding the pose, then saves its state and builds the alignment quaternion when the motion ends. */
+void play_actor_6c_alternate_shape_motion_then_enter_alignment_one_candidate(Thing *t) {
+    t->unkBA3 = 3;
+    t->unkBA5 = 1;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        select_actor_6c_motion_with_state_dependent_blend_or_advance_existing_candidate(t, 5, 0.0f);
+        t->unkC70 = *D_006F4C98[0]->src;
+        t->unk1AC = t->unkC70;
+        break;
+    case 1:
+        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+            t->unkBA3 = 1;
+            t->unkC82 = 1;
+            t->unkBE8[0] = t->act[0];
+            t->unkBE8[1] = t->act[1];
+            t->act[0] = 1;
+            t->act[1] = 0;
+            t->act[2] = 0;
+            t->act[3] = 0;
+            select_actor_6c_motion_with_state_dependent_blend_or_advance_existing_candidate(t, 0, 0.0f);
+            activate_actor_animation_track_banks(t);
+            build_up_alignment_quaternion_for_one_or_two_modes_candidate((u8 *)t + VER(0xD18, 0xD30), (u8 *)t + VER(0xD00, 0xD18), t->unkBA3);
+            t->unkC36 = 7;
+            return;
+        }
+        t->unkC70 = *D_006F4C98[0]->src;
+        t->unk1AC = t->unkC70;
+        break;
     }
 }

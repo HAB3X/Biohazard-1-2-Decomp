@@ -8,6 +8,9 @@
 
 extern ItemInfo D_00717580;     /* (for no type) */
 extern u8 *D_0023BDB8;
+extern u8 D_0048AC10[];
+ItemInfo *ItemSlot_TypeInfo(ItemSlot *a);
+void *memset(void *p, s32 c, u32 n);
 
 s32 transform_resource_to_template_half(DrawObjFull *o, u8 slot);
 void route_resource_operation_state_message_candidate(u8 slot, s32 player, s32 value);
@@ -391,3 +394,45 @@ s32 ItemSlot_GetClass(u8 i) {
     }
     return r;
 }
+
+/* Takes id out of bank's list of 8 resource ids and regroups the rest by kind (4 kinds, at most 12 kept). 1 when id was in the list. */
+s8 remove_resource_id_and_regroup_auxiliary_list_candidate(s8 bank, u8 id);
+#ifdef NON_MATCHING   /* about 60 words differ: the original keeps the loop index and slot id in a-registers across the ItemSlot_TypeInfo call (frame 0x60, only s0/s1 saved); here they land in s registers (frame 0x70), and the later loops follow */
+s8 remove_resource_id_and_regroup_auxiliary_list_candidate(s8 bank, u8 id) {
+    struct {
+        s32 n[4];
+        u8 l[4][8];
+    } g;
+    s8 found = 0;
+    s32 i, j, k;
+    u8 *list;
+    u8 s;
+    u8 k8;
+
+    memset(&g, 0, sizeof(g.n));
+    list = D_0048AC10 + bank * 8 + 0x11D2;
+    for (i = 0; i < 8; i++) {
+        s = list[i];
+        if (s != 0) {
+            if (s == id) {
+                found = 1;
+            } else if (D_003967D0[s].active != 0) {
+                k8 = ItemSlot_TypeInfo(&D_003967D0[s])->unk15[0];
+                g.l[k8][g.n[k8]] = s;
+                g.n[k8]++;
+            }
+        }
+    }
+    if (found == 0) {
+        return 0;
+    }
+    memset(list, 0, 8);
+    k = 0;
+    for (i = 3; i >= 0; i--) {
+        for (j = 0; j < g.n[i] && k < 0xC; j++) {
+            list[k++] = g.l[i][j];
+        }
+    }
+    return found;
+}
+#endif

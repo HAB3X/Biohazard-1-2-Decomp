@@ -115,3 +115,13 @@ void func_0069EA80(Thing *t) {
         break;
     }
 }
+
+extern void (*const jtbl_006FD130[6])(Thing *t);
+
+/* Clears the sub-step flag on the first tick, then dispatches on the step to its body. */
+void dispatch_actor_6d_primary_four_and_descriptor_fifteen_response_candidate(Thing *t) {
+    if (t->act[2] == 0) {
+        t->unkBA3 = 0;
+    }
+    jtbl_006FD130[t->act[1]](t);
+}

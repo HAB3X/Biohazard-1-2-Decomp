@@ -3,6 +3,30 @@
 #include "common.h"
 #include "ver.h"
 #include "object.h"
+#include "thing.h"
+
+u16 func_001ADEF0(s32 n);
+extern u8 D_006D7E00[];
+void *create_child_render_work_with_default_callback_tail_adapter_candidate(Mat44 *m, f32 *ofs, s32 mask, s32 id, s32 variant, s32 flags);
+
+/* Every few ticks, creates effect 0x80 at a random offset from a random node of the actor. */
+void periodically_spawn_effect80_near_random_actor_node_candidate(Thing *t) {
+    f32 v[3];
+    u8 **node;
+
+    s32 n = (u8)(t->unkC39 + 1);
+
+    t->unkC39 = n;
+    if (((u16)func_001ADEF0(1) & 1) + 4 < n) {
+        t->unkC39 = 0;
+        node = (u8 **)((u8 *)t->model + 0x820);
+        node = (u8 **)((u8 *)node + D_006D7E00[func_001ADEF0(1) % 10] * 4);
+        v[0] = *(f32 *)(*node + 0x30) + ((s32)(func_001ADEF0(1) % 50) - 25.0f);
+        v[1] = *(f32 *)(*node + 0x34) + ((s32)(func_001ADEF0(1) % 50) - 25.0f);
+        v[2] = *(f32 *)(*node + 0x38) + ((s32)(func_001ADEF0(1) % 50) - 25.0f);
+        create_child_render_work_with_default_callback_tail_adapter_candidate(NULL, v, 0, 0x80, 0, 0x1A193);
+    }
+}
 
 void set_single_actor_goal_and_clear_nested_state_candidate(DrawObjFull *o, u16 a);
 void set_single_actor_action_and_clear_substates(DrawObjFull *o, u16 a);

@@ -29,7 +29,9 @@ typedef struct ObYnWork {
     s8 unk22;           /* 0x22 */
     s8 unk23;           /* 0x23 */
     s8 unk24;           /* 0x24: how many settings entries there are */
-    u8 unk25[0x29 - 0x25];
+    u8 unk25;
+    s8 unk26;           /* 0x26 */
+    u8 unk27[0x29 - 0x27];
     u8 unk29;           /* 0x29 */
     u8 unk2A[2];
     s8 unk2C;           /* 0x2C */
@@ -52,7 +54,8 @@ typedef struct ObYnWork {
     u8 unk50;           /* 0x50 */
     u8 unk51[0x258 - 0x51];
     YnEntry entries[4]; /* 0x258 */
-    u8 unk2A8[0x1180 - 0x2A8];
+    u8 unk2A8[0xED0 - 0x2A8];
+    u8 unk0ED0[0x1180 - 0xED0];
     u8 unk1180[0x1AEC0 - 0x1180];   /* 0x1180: the settings file's entries */
     s32 state;          /* 0x1AEC0: the main state machine, as MH2's YnWork.state */
 } ObYnWork;

@@ -986,6 +986,91 @@ void tick_alpha_activation(DrawObjFull *o) {
     }
 }
 
+s8 classify_actor_room_grid_object_direction_interaction_candidate(u8 id, DrawObjFull *o);
+
+/* Starts action 1 with the given step. */
+static inline void StartObjectAction(DrawObjFull *o, u8 step) {
+    o->act[0] = 1;
+    o->act[1] = step;
+    o->act[2] = 0;
+    o->act[3] = 0;
+    Char_SaveStart(o);
+}
+
+/* Settles who owns a room object several players push: an actor without an object restarts action 1 in motion 0x2050; one next to another pusher of the same object follows that actor's step, or (at step 3) takes the object itself. Returns 1 when it started an action. */
+s32 route_shared_room_object_flag_owner_and_phase3_direction_candidate(DrawObjFull *o);
+#ifdef NON_MATCHING   /* 4 words: the switch on the classify result tests the cases in another order (0 before 3, original goes 4,3,2,1,0 and has an extra jump after the 0 test) */
+s32 route_shared_room_object_flag_owner_and_phase3_direction_candidate(DrawObjFull *o) {
+    u8 i;
+    u8 id =((ObjectView *)o)->unkCB0;
+
+    if (id == 0) {
+        o->unk54F = 0;
+        o->unk548 &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
+        activate_actor_animation_track_banks(o);
+        return 1;
+    }
+    for (i = 0; i < D_0023BE14; i++) {
+        if (o->kind != i) {
+            if ((D_00476DD0[i].unkBA0 & 0x04000000) && id == ((ObjectView *)&D_00476DD0[i])->unkCB0) {
+                switch (classify_actor_room_grid_object_direction_interaction_candidate(id, o)) {
+                case 1:
+                    StartObjectAction(o, 0xB1);
+                    return 1;
+                case 2:
+                    StartObjectAction(o, 0xB1);
+                    return 1;
+                case 3:
+                    StartObjectAction(o, 0xB1);
+                    return 1;
+                case 0:
+                case 4:
+                default:
+                    if (D_00476DD0[i].act[1] == 0xB2) {
+                        StartObjectAction(o, D_00476DD0[i].act[1]);
+                        return 1;
+                    }
+                    if (D_00476DD0[i].unk54F != 8) {
+                        StartObjectAction(o, 0xB1);
+                        return 1;
+                    }
+                    return 0;
+                }
+            }
+        }
+    }
+    if (o->act[2] == 3) {
+        switch (classify_actor_room_grid_object_direction_interaction_candidate(id, o)) {
+        case 0:
+            o->unkBA0 |= 0x04000000;
+            StartObjectAction(o, 0xB2);
+            return 1;
+        case 1:
+            StartObjectAction(o, 0xB0);
+            return 1;
+        case 2:
+            StartObjectAction(o, 0xB1);
+            return 1;
+        case 3:
+            StartObjectAction(o, 0xB1);
+            return 1;
+        case 4:
+            StartObjectAction(o, 0xB1);
+            return 1;
+        default:
+            return 0;
+        }
+    }
+    return 0;
+}
+#endif
+
 /* Gives up a shared room object when another player holding the same one has a lower player number: an actor without an object restarts action 1 in motion 0x2050; one that lost the arbitration ends step 3 by starting action 1/0xB4. Returns 1 when it started an action. */
 s32 arbitrate_shared_object(DrawObjFull *o) {
     u8 i;

@@ -3631,6 +3631,147 @@ void draw_overlay_pool_and_avatars(void) {
 }
 #endif
 
+typedef struct {
+    u8 more;                /* 0x00 0 in the last entry */
+    u8 tex;
+    u16 flags;
+    s16 x;
+    s16 y;
+    s16 w;
+    s16 h;
+    s16 u;
+    s16 v;
+    s16 uw;
+    s16 vh;
+} NetOverlayEntry;
+typedef struct {
+    u8 pad0[0x22];
+    u16 list;
+    u16 flags;
+    s16 ox;
+    s16 oy;
+    u8 pad2A[2];
+    s32 color;
+    u8 pad30[4];
+    s32 z;
+    u8 pad38[4];
+    s16 w;
+    s16 h;
+    s16 xo;
+    s16 yo;
+    s16 wo;
+    s16 ho;
+} NetOverlayTask;
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 w;
+    s16 h;
+    s32 color;
+    s16 u0;
+    s16 v0;
+    s16 u1;
+    s16 v1;
+} NetSpriteDesc;
+extern NetOverlayEntry *D_005D9FC0[];
+void emit_textured_rect_from_desc(NetSpriteDesc *d);
+void emit_scaled_browser_textured_sprite_packet_with_caller_depth(NetSpriteDesc *d, s32 z);
+
+/* Draws the entries of an overlay's list as textured sprites or solid rectangles. */
+#ifdef NON_MATCHING   /* 3 words: the two loads of the entry flags and the overlay flags before the first xor come in the other order (lhu of 0x24 and of 2 swapped) */
+void draw_overlay_definition_chain_as_textured_or_solid_rectangles(MenuTask *task) {
+    NetOverlayTask *t = (NetOverlayTask *)task;
+    NetOverlayEntry *e = D_005D9FC0[t->list];
+    s16 w, h, x, y;
+    s16 tw, th;
+
+    for (;;) {
+
+        if (!(e->flags & 0x2000)) {
+            flSetRenderState(0x5E, 0x32);
+        } else {
+            flSetRenderState(0x5E, 0x12);
+        }
+        if (!((e->flags ^ t->flags) & 0x400)) {
+            w = e->uw;
+            h = e->vh;
+            y = e->v;
+            x = e->u;
+        } else {
+            w = t->wo;
+            h = t->ho;
+            y = t->yo;
+            x = t->xo;
+        }
+        if (!((e->flags ^ t->flags) & 0x200)) {
+            tw = e->w;
+            th = e->h;
+        } else {
+            tw = t->w;
+            th = t->h;
+        }
+        if (!(e->flags & 0x800)) {
+            NetSpriteDesc d;
+            s32 tex;
+            u16 f;
+
+            tex = rescache_lookup_current(e->tex + 0x4000);
+            admit_texture_palette_residency(1, &tex);
+            flSetRenderState(4, tex);
+            d.x = t->ox + e->x;
+            d.y = t->oy + e->y;
+            d.w = tw;
+            d.h = th;
+            if (t->flags & 0x80) {
+                d.color = t->color;
+            } else {
+                d.color = (t->color & 0xFFFFFF) | 0xFF000000;
+            }
+            f = (t->flags ^ e->flags) & 0xC000;
+            if (f & 0x4000) {
+                d.u1 = x;
+                d.u0 = d.u1 + w - 1;
+            } else {
+                d.u0 = x;
+                d.u1 = d.u0 + w - 1;
+            }
+            if (f & 0x8000) {
+                d.v1 = y;
+                d.v0 = d.v1 + h - 1;
+            } else {
+                d.v0 = y;
+                d.v1 = d.v0 + h - 1;
+            }
+            if (e->flags & 0x1000) {
+                flSetRenderState(0x6C, 0);
+                emit_textured_rect_from_desc(&d);
+            } else {
+                flSetRenderState(0x6C, 1);
+                emit_scaled_browser_textured_sprite_packet_with_caller_depth(&d, t->z);
+            }
+        } else {
+            NetBoxQuad q;
+
+            flSetRenderState(0x6C, 1);
+            q.x0 = t->ox + e->x;
+            q.y0 = t->oy + e->y;
+            q.x1 = q.x0 + tw;
+            q.y1 = q.y0 + th;
+            if (!(e->flags & 0x100)) {
+                q.color = t->color;
+            } else {
+                q.color = e->uw | ((e->v << 8) | ((e->vh << 24) | (e->u << 16)));
+            }
+            emit_scaled_browser_solid_rectangle_packet_with_caller_depth(&q, t->z);
+        }
+        if (e->more == 0) {
+            break;
+        }
+        e++;
+    }
+}
+#endif
+
 /* Draws the black boxes of the list D_005DA054. */
 void draw_black_overlay_chain(void) {
     NetBoxEntry *e = D_005DA054[0];
@@ -4756,7 +4897,8 @@ typedef struct {
     u8 *text;                       /* 0x1C */
     u8 unk20;                       /* 0x20 */
     u8 end;                         /* 0x21: set by the drawer at the end of the text */
-    u8 unk22[4];
+    u8 unk22[2];
+    u16 count;                      /* 0x24 */
     u8 unk26;                       /* 0x26 */
 } NetTextDraw;
 extern NetTextDraw D_0064AF60;
@@ -5991,4 +6133,198 @@ void draw_system_menu_and_help(u8 n) {
     item = list[1 + n];
     func_00542BF0(0x68, 0x150, 2, D_005DE030[item][0]);
     func_00542BF0(0x68, 0x166, 2, D_005DE030[item][1]);
+}
+
+typedef struct {
+    s8 *start;      /* 0x0 */
+    u32 flags;      /* 0x4 */
+    u8 color;       /* 0x8 */
+    u8 size;        /* 0x9 */
+    u8 lines;       /* 0xA */
+    u8 len;         /* 0xB */
+} NetTextSeg;
+extern NetTextSeg D_0064AD00[];
+extern s8 *D_0064AF7C[];
+extern u8 D_0064AF80[], D_0064AF81[], D_0064AF82[];
+extern u16 D_0064AF84[];
+void consume_adjacent_markup_tags_until_layout_or_end_flag(NetTextSeg *);
+
+/* Splits the text at the cursor into at most 30 segments of start pointer and byte length; returns the next free segment. */
+#ifdef NON_MATCHING   /* 183 vs 186 words: the Shift-JIS lead test and the segment counter compare use other registers, and the Shift-JIS branch ends with a jump to the shared loop test where this falls into it */
+s32 parse_rich_text_chunk_into_bounded_twelve_byte_segments(void) {
+    NetTextSeg *seg;
+    NetTextSeg *last;
+    u8 n;
+    u8 st;
+
+    memset(D_0064AD00, 0, 0x258);
+    D_0064AF84[0] = 0;
+    seg = D_0064AD00;
+    last = D_0064AD00;
+    D_0064AF82[0] = 0;
+    n = 0;
+    while (D_0064AF82[0] != 4 && D_0064AF82[0] != 8 && D_0064AF82[0] != 9) {
+        for (;;) {
+        if (n >= 0x1F) {
+            D_0064AF81[0] = 1;
+            return (s32)seg;
+        }
+        if (!IsSjisLead(*D_0064AF7C[0])) {
+            if (*D_0064AF7C[0] == 0) {
+                D_0064AF81[0] = 1;
+                return (s32)seg;
+            }
+            D_0064AF82[0] = 0;
+            consume_adjacent_markup_tags_until_layout_or_end_flag(seg);
+            st = D_0064AF82[0];
+            if (st == 0) {
+                D_0064AF84[0] += 1;
+                if (*D_0064AF7C[0] == 0x5C) {
+                    D_0064AF7C[0] += 1;
+                    seg->unk4 = 1;
+                    n++;
+                    last = seg;
+                    seg->start = D_0064AF7C[0];
+                    seg->len = 1;
+                    seg++;
+                } else {
+                    D_0064AF7C[0] += 1;
+                    last->len += 1;
+                }
+            } else if (st == 8 || st == 4 || st == 9) {
+                if (D_0064AF81[0] != 2 && st == 8) {
+                    D_0064AF81[0] = 1;
+                }
+                return (s32)seg;
+            } else {
+                if (*D_0064AF7C[0] == 0x5C) {
+                    D_0064AF7C[0] += 1;
+                    seg->len = 1;
+                    D_0064AF84[0] += 1;
+                } else {
+                    seg->len = 0;
+                }
+                last = seg;
+                n++;
+                seg->start = D_0064AF7C[0];
+                seg++;
+            }
+            continue;
+        } else {
+            if (D_0064AF80[0] == 2) {
+                D_0064AF80[0] = 1;
+                last = seg;
+                seg->unk4 = 1;
+                seg->start = D_0064AF7C[0];
+                seg->len = 0;
+                seg++;
+            }
+            D_0064AF7C[0] += 2;
+            last->len += 2;
+            D_0064AF84[0] += 2;
+            break;
+        }
+        }
+    }
+    return (s32)seg;
+}
+#endif
+
+extern u8 D_005DE560[];
+extern f32 D_005DE570[];
+extern u8 D_0064AA00[];
+
+/* Draws the parsed segments (up to 30): applies each one's layout flags (alignment, size, colour, line breaks), then the text. */
+void apply_rich_text_layout_flags_and_draw_at_most_thirty_segments(s32 n, f32 sizeArg, f32 lineArg) {
+    NetTextSeg *seg;
+    s32 i;
+    s32 bit;
+    u32 flags;
+    s32 size;
+
+    if (D_0064AF60.end != 2) {
+        size = sizeArg;
+        seg = D_0064AD00;
+        for (i = 0; i < 0x1E; seg++, i++) {
+            if (seg->len == 0 && seg->flags == 0) {
+                break;
+            }
+            flags = seg->flags;
+            for (bit = 0; bit < 0x10; bit++) {
+                if (seg->flags & 2) {
+                    D_0064AF60.unk18 = seg->size;
+                }
+                if (flags & 1) {
+                    flags >>= 1;
+                    switch (bit) {
+                    case -1:
+                        break;
+                    case 0:
+                        switch (D_0064AF60.unk26) {
+                        case 5:
+                            D_0064AF60.x = D_0064AF60.curX + (198.0f - (f32)((s32)((u32)D_0064AF60.count >> 1) * 10) * D_005DE570[D_0064AF60.unk18]);
+                            break;
+                        case 6:
+                            D_0064AF60.x = D_0064AF60.curX;
+                            break;
+                        case 7:
+                            D_0064AF60.x = D_0064AF60.curX + (396.0f - D_0064AF60.count * (20.0f * D_005DE570[D_0064AF60.unk18] / 2.0f));
+                            break;
+                        }
+                        break;
+                    case 3:
+                        D_0064AF60.x = D_0064AF60.curX;
+                        if (!lineArg) {
+                            D_0064AF60.y += 24.0f * D_005DE570[D_0064AF60.unk18];
+                        } else {
+                            D_0064AF60.y += lineArg;
+                        }
+                        break;
+                    case 4:
+                        D_0064AF60.unk26 = 5;
+                        D_0064AF60.x = D_0064AF60.curX + (198.0f - 10.0f * (s32)((u32)D_0064AF60.count >> 1) * D_005DE570[D_0064AF60.unk18]);
+                        break;
+                    case 5:
+                        D_0064AF60.unk26 = 6;
+                        D_0064AF60.x = D_0064AF60.curX;
+                        break;
+                    case 6:
+                        D_0064AF60.unk26 = 7;
+                        D_0064AF60.x = D_0064AF60.curX + (396.0f - D_0064AF60.count * (20.0f * D_005DE570[D_0064AF60.unk18] / 2.0f));
+                        break;
+                    case 7:
+                        return;
+                    case 1:
+                        D_0064AF60.unk18 = seg->size;
+                        break;
+                    case 2:
+                    case 9:
+                        ui_draw_set_color(D_005DE560[seg->color]);
+                        break;
+                    case 8:
+                        D_0064AF60.x = D_0064AF60.curX;
+                        D_0064AF60.y += seg->lines * (24.0f * D_005DE570[D_0064AF60.unk18]);
+                        break;
+                    }
+                } else {
+                    flags >>= 1;
+                    if (flags == 0) {
+                        break;
+                    }
+                }
+            }
+            if (seg->len != 0 && seg->start != 0) {
+                memset(D_0064AA00, 0, 0x300);
+                memcpy(D_0064AA00, seg->start, seg->len);
+                D_0064AA00[seg->len] = 0;
+                if (!sizeArg) {
+                    ui_draw_set_size(20.0f * D_005DE570[D_0064AF60.unk18]);
+                } else {
+                    ui_draw_set_size(size);
+                }
+                func_00542BF0(D_0064AF60.x, D_0064AF60.y, D_0064AF60.unk8, D_0064AA00);
+                D_0064AF60.x += seg->len * (20.0f * D_005DE570[D_0064AF60.unk18] / 2.0f);
+            }
+        }
+    }
 }

@@ -1089,6 +1089,46 @@ void func_0057B020(Thing *t) {
     jtbl_006D6280[t->act[1]](t);
 }
 
+#ifndef VERSION_F2
+void activate_actor_animation_track_banks(Thing *t);
+s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
+void func_005B4600(Thing *t, s32 motion, f32 start);
+void func_3404F0(f32 *out, f32 *a, f32 *b);
+
+/* Slides the actor to its saved position over 20 frames, then restores its saved heading and action. */
+void func_005B1E70(Thing *t) {
+    t->unk54A = 5;
+    t->unkC82 = 1;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        t->unkCBC = 0x14;
+        t->unkCB0[0] /= t->unkCBC;
+        t->unkCB0[1] /= t->unkCBC;
+        t->unkCB0[2] /= t->unkCBC;
+        t->unkCC0 /= t->unkCBC;
+        func_005B4600(t, 7, 20.0f);
+        activate_actor_animation_track_banks(t);
+        break;
+    case 1:
+        tick_actor_animation_tracks_candidate(t, 1.0f);
+        func_3404F0(t->pos, t->unkCB0, t->pos);
+        t->rot[1] += t->unkCC0;
+        if (--t->unkCBC <= 0) {
+            *(Vec3 *)t->pos = *(Vec3 *)t->unkCA4;
+            t->rot[1] = t->unkCBE;
+            t->act[0] = t->unkCC2[0];
+            t->act[1] = t->unkCC2[1];
+            t->act[2] = t->unkCC2[2];
+            t->act[3] = t->unkCC2[3];
+            *(s16 *)t->unkC = t->unkCC6;
+            t->unkE = t->unkCC8;
+        }
+        break;
+    }
+}
+#endif
+
 void func_005B2000(Thing *t) {
     jtbl_006D7FE8[t->act[1]](t);
 }

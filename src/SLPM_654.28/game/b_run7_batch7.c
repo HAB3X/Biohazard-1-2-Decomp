@@ -189,3 +189,80 @@ void start_random_motion_c_variant(Thing *t) {
         break;
     }
 }
+
+typedef struct {
+    u8 pad[0xFB7];
+    u8 mode;
+    s8 sub;
+    u8 padFB9[0xFCC - 0xFB9];
+    s8 fcc;
+    s8 stage;        /* 0xFCD */
+    u8 padFCE[0xFD2 - 0xFCE];
+    u8 phase;
+    u8 padFD3[0xFDC - 0xFD3];
+    Vec3 savedPos;   /* 0xFDC */
+    u8 padFE8[0x1024 - 0xFE8];
+    Thing *other;    /* 0x1024 */
+    u8 pad1028[0x113C - 0x1028];
+    s8 pick;         /* 0x113C */
+} RepeatView;
+
+f32 Char_GetDistance(Thing *o, f32 *pos);
+
+/* Starts motion 9, then repeats motion 0xC once a target is within 300 units. */
+void repeat_motion_c_variant_one_after_nearby_target_fcc_completion_candidate(Thing *t) {
+    RepeatView *v = (RepeatView *)t;
+    Thing *other;
+    u8 phase;
+
+    phase = v->phase;
+    switch (phase) {
+    case 0:
+        if (v->mode != 9) {
+            t->act[0] = 2;
+            t->act[1] = 0;
+            t->act[2] = 0;
+            t->act[3] = 0;
+            v->sub = 0;
+        }
+        t->visible = 1;
+        v->mode = 9;
+        v->stage = 8;
+        func_005F3C90(t);
+        other = v->other;
+        if (other != NULL && 300.0f > Char_GetDistance(t, (f32 *)&other->pos[0])) {
+            v->savedPos = *(Vec3 *)&other->pos[0];
+            v->pick = 1;
+            if (v->mode != 0xC) {
+                t->act[0] = 2;
+                t->act[1] = 0;
+                t->act[2] = 0;
+                t->act[3] = 0;
+                v->sub = 0;
+            }
+            t->visible = 1;
+            v->mode = 0xC;
+            v->phase = 2;
+            v->fcc = 1;
+        }
+        break;
+    case 1:
+        if (v->mode != 0xC) {
+            t->act[0] = 2;
+            t->act[1] = 0;
+            t->act[2] = 0;
+            t->act[3] = 0;
+            v->sub = 0;
+        }
+        t->visible = 1;
+        v->mode = 0xC;
+        v->phase = v->phase + 1;
+        v->fcc = 1;
+    case 2:
+        if (v->fcc == 0) {
+            pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(t, 1);
+            v->phase = 0;
+        }
+        break;
+    }
+}

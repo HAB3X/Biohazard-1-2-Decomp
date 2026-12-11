@@ -223,6 +223,30 @@ void flmatCopy33(Mat44 *dst, Mat44 *src) {
 }
 
 /* clang-format off */
+/* Every component of the 4x4 matrix m times s (VU0). */
+asm void scale_all_matrix_components_in_place(f32 s, f32 *m) {
+    .set noreorder
+    mfc1 a2, f12
+    lqc2 vf4, 0x0(a0)
+    lqc2 vf5, 0x10(a0)
+    lqc2 vf6, 0x20(a0)
+    qmtc2.ni a2, vf20
+    lqc2 vf7, 0x30(a0)
+    vnop
+    vnop
+    vmulx.xyzw vf4, vf4, vf20x
+    vmulx.xyzw vf5, vf5, vf20x
+    vmulx.xyzw vf6, vf6, vf20x
+    vmulx.xyzw vf7, vf7, vf20x
+    sqc2 vf4, 0x0(a0)
+    sqc2 vf5, 0x10(a0)
+    sqc2 vf6, 0x20(a0)
+    jr ra
+    sqc2 vf7, 0x30(a0)
+}
+/* clang-format on */
+
+/* clang-format off */
 /* The 3x3 part of m times s (VU0). */
 asm void flmatScale33(f32 *m, f32 s) {
     .set noreorder
@@ -264,3 +288,73 @@ void flvecrRotTransPers(f32 *out, const f32 *v) {
 void copy_scratchpad_matrix_slot(Mat44 *dst, s32 n) {
     *dst = ((Mat44 *)PS2_SPR(0x70003700))[n];
 }
+
+#ifdef NON_MATCHING   /* the original uses VU0 macro-mode instructions (lqc2, vrsqrt, vopmula) that plain C cannot produce */
+extern f32 sqrtf(f32 x);
+
+/* Row 0 is a normalised, row 2 is the normalised cross product of a and b, row 1 completes the basis; column 3 is 0,0,0,1. */
+void build_orthonormal_basis_from_xy_inputs_candidate(f32 *m, const f32 *a, const f32 *b) {
+    f32 ax = a[0], ay = a[1], az = a[2];
+    f32 bx = b[0], by = b[1], bz = b[2];
+    f32 inv;
+    f32 cx, cy, cz;
+
+    inv = 1.0f / sqrtf(ax * ax + ay * ay + az * az);
+    ax *= inv; ay *= inv; az *= inv;
+    inv = 1.0f / sqrtf(bx * bx + by * by + bz * bz);
+    bx *= inv; by *= inv; bz *= inv;
+    cx = ay * bz - az * by;
+    cy = az * bx - ax * bz;
+    cz = ax * by - ay * bx;
+    inv = 1.0f / sqrtf(cx * cx + cy * cy + cz * cz);
+    cx *= inv; cy *= inv; cz *= inv;
+    m[0] = ax; m[1] = ay; m[2] = az; m[3] = 0.0f;
+    m[4] = cy * az - cz * ay;
+    m[5] = cz * ax - cx * az;
+    m[6] = cx * ay - cy * ax;
+    m[7] = 0.0f;
+    m[8] = cx; m[9] = cy; m[10] = cz; m[11] = 0.0f;
+    m[15] = 1.0f;
+}
+#endif
+
+/* Builds a rotation matrix whose z row is the normalised vector b and whose x row is the
+   normalised cross product of a and b; the y row completes the basis. */
+#ifdef NON_MATCHING   /* the original runs on VU0 (quad loads, vrsqrt, vopmula/vopmsub); plain C compiles to scalar float code */
+void build_orthonormal_basis_from_zy_inputs_candidate(f32 *m, const f32 *b, const f32 *a) {
+    f32 x[3];
+    f32 y[3];
+    f32 z[3];
+    f32 za[3];
+    f32 len;
+    s32 i;
+
+    len = 1.0f / sqrtf(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]);
+    for (i = 0; i < 3; i++) {
+        za[i] = a[i] * len;
+    }
+    len = 1.0f / sqrtf(b[0] * b[0] + b[1] * b[1] + b[2] * b[2]);
+    for (i = 0; i < 3; i++) {
+        z[i] = b[i] * len;
+    }
+    x[0] = za[1] * z[2] - za[2] * z[1];
+    x[1] = za[2] * z[0] - za[0] * z[2];
+    x[2] = za[0] * z[1] - za[1] * z[0];
+    len = 1.0f / sqrtf(x[0] * x[0] + x[1] * x[1] + x[2] * x[2]);
+    for (i = 0; i < 3; i++) {
+        x[i] *= len;
+    }
+    y[0] = z[1] * x[2] - z[2] * x[1];
+    y[1] = z[2] * x[0] - z[0] * x[2];
+    y[2] = z[0] * x[1] - z[1] * x[0];
+    for (i = 0; i < 3; i++) {
+        m[i] = x[i];
+        m[4 + i] = y[i];
+        m[8 + i] = z[i];
+    }
+    m[3] = 0.0f;
+    m[7] = 0.0f;
+    m[11] = 0.0f;
+    m[15] = 1.0f;
+}
+#endif

@@ -47,8 +47,10 @@ extern u8 D_00389744[];
 extern void *D_00720990[];
 extern void *D_007209A8[];
 extern u8 D_00724030[];
+extern u32 D_007209A4;
 
 void *memcpy(void *dst, const void *src, u32 n);
+void *memset(void *dst, s32 c, u32 n);
 void route_or_apply_selected_actor_resource_notification_and_peer_cache();
 void request_bank_zero_sound_event_zero(void);
 void request_bank_zero_sound_event_one(void);
@@ -186,9 +188,69 @@ s32 handle_inventory_alternate_confirm(UiScreen *scr, Choice *c) {
     return 1;
 }
 
+/* Clears a 0x800-byte record and fills it with a snapshot of the three inventory menu data blocks, the first capped at 0x5C0 bytes. */
+void func_006AB010(Restore *r);
+#ifdef NON_MATCHING   /* the record pointer and the table pointer swap saved registers (s1 and s0), and the table base address is loaded before the first call instead of after it; same length (43 words), 22 words differ */
+void func_006AB010(Restore *r) {
+    void **t = D_00720990;
+
+    memset(r, 0, 0x800);
+    r->len = D_007209A4 + 0x80;
+    if (r->len >= 0x5C0) {
+        r->len = 0x5C0;
+    }
+    r->src0 = (u8 *)r + 0x40;
+    r->src1 = (u8 *)r + 0x600;
+    r->src2 = (u8 *)r + 0x680;
+    memcpy(r->src0, t[0], r->len);
+    memcpy(r->src1, t[6], 0x80);
+    memcpy(r->src2, D_00724030, 0x200);
+}
+#endif
+
 /* Copies three blocks of inventory menu data from a record into their work areas. */
 void func_006AB0C0(Restore *r) {
     memcpy(D_00720990[0], r->src0, r->len);
     memcpy(D_007209A8[0], r->src1, 0x80);
     memcpy(D_00724030, r->src2, 0x200);
 }
+
+/* The files screen background's sparks: position and velocity per spark. */
+typedef struct {
+    f32 x;
+    f32 y;
+} SparkVec;
+
+typedef struct {
+    u8 pad0[0x12C];
+    SparkVec vel[32];   /* 0x12C */
+    u8 pad22C[0x32C - 0x22C];
+    SparkVec pos[32];   /* 0x32C */
+} SparkBg;
+
+extern SparkBg *D_0023BFD4;
+
+/* Keeps a spark inside the box x 522..580, y 334..392 and flips its velocity on the side it hit. */
+void func_006AAA50(s32 i);
+#ifdef NON_MATCHING   /* 4 words more than the original: the compiler recomputes the spark index times 8 for each access, where the original computes it once and adds the base each time, and the registers differ. */
+void func_006AAA50(s32 i) {
+    SparkBg *bg = D_0023BFD4;
+
+    if (bg->pos[i].x <= 522) {
+        bg->pos[i].x = 522;
+        bg->vel[i].x *= -1;
+    }
+    if (bg->pos[i].y <= 334) {
+        bg->pos[i].y = 334;
+        bg->vel[i].y *= -1;
+    }
+    if (!(bg->pos[i].x < 580)) {
+        bg->pos[i].x = 580;
+        bg->vel[i].x *= -1;
+    }
+    if (!(bg->pos[i].y < 392)) {
+        bg->pos[i].y = 392;
+        bg->vel[i].y *= -1;
+    }
+}
+#endif

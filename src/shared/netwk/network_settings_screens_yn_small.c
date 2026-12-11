@@ -229,3 +229,76 @@ void sce_sync(TitleWork *w);
 void sceNetcnfifSync(TitleWork *w) {
     sce_sync(w);
 }
+
+s32 voice_descriptor_equal(u8 *a, void *b);
+s32 roomlist_query_open(u8 *netcnf);
+s32 func_005C8F90(void);
+s32 func_005C8350(s32 id);
+s32 match_compact_settings_to_enumerated_environment_identity_and_addresses(u8 *a, YnEntry *entries, s32 n);
+void func_005CD7C0(u8 *config);
+void eft26_e(s32 v);
+void request_net_menu_sound_0a(void);
+
+/* The settings screen's first frame step: checks the stored settings and offers them. */
+s32 func_005C92D0(void);
+#ifdef NON_MATCHING   /* the entry offset i*20 is kept in s0 and the switch's case-0/4/5 stores use the early address register; mine is about 9 words shorter and differs from the match-call return onward (87 words differ) */
+s32 func_005C92D0(void) {
+    s32 i;
+    s32 r;
+
+    switch (D_0023C224->unk20) {
+    case 0:
+        D_0023C224->unk20++;
+        D_0023C224->unk26 = 0;
+        D_0023C224->unk2D = 0;
+    case 1:
+        if (voice_descriptor_equal(D_0023C224->unk0ED0, D_0035F920) < 0) {
+            return -4;
+        }
+        D_0023C224->unk20++;
+        D_0023C224->unk2C = 0;
+        break;
+    case 2:
+        r = func_005C8F90();
+        if (r == 1) {
+            i = match_compact_settings_to_enumerated_environment_identity_and_addresses(D_0035EF00, D_0023C224->entries, D_0023C224->unk24);
+            if (i >= 0) {
+                if (D_0023C224->entries[i].id < 0) {
+                    return -3;
+                }
+                if (func_005C8350(D_0023C224->entries[i].id) < 0) {
+                    return -3;
+                }
+                func_005CDA50((s32)D_0023C224->entries[i].config);
+                func_005CD7C0(D_0023C224->entries[i].config);
+                D_0023C224->unk20 = 5;
+                D_0023C224->unk4E = 0x34;
+                eft26_e(5);
+                return 0;
+            }
+        } else if (r == -2) {
+            return -2;
+        }
+        if (roomlist_query_open(D_0023C224->unk1180) != 0) {
+            return -5;
+        }
+        D_0023C224->unk20 = 0;
+        D_0023C224->unk4E = 0;
+        return -1;
+    case 3:
+        D_0023C224->unk20 = 0;
+        D_0023C224->unk4E = 0;
+        return -1;
+    case 4:
+    case 5:
+        if (D_003063E0[0] & 0x20) {
+            D_0023C224->unk20 = 0;
+            D_0023C224->unk4E = 0;
+            request_net_menu_sound_0a();
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+#endif

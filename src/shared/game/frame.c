@@ -1086,7 +1086,11 @@ void spawn_effect41_at_actor_node_xz_and_actor_height_candidate(u8 *t) {
 }
 #endif
 
-#ifdef NON_MATCHING /* the keyframe tables' loads scheduled differently; base register operand order in the copies */
+typedef struct {
+    u8 unk0[0xB20];
+    Mat44 pose[1];
+} PoseTab;
+
 void animate_z_rotation_child_using_split_curve_and_time_tables_candidate(TurnTask *t) {
     s8 j;
     u8 *r;
@@ -1101,7 +1105,7 @@ void animate_z_rotation_child_using_split_curve_and_time_tables_candidate(TurnTa
         t->state++;
         t->frame = 0;
         t->key = 0;
-        t->mtx = *(Mat44 *)(D_00470090 + t->model * 0x40 + 0xB20);
+        t->mtx = *(Mat44 *)((u32)(t->model << 6) + (u32)r + 0xB20);
         bind_model_slot_to_external_pose_and_copy_current_pose(t->model, &t->mtx);
         break;
     case 1:
@@ -1110,8 +1114,8 @@ void animate_z_rotation_child_using_split_curve_and_time_tables_candidate(TurnTa
                 continue;
             }
             k = D_0023AB00 + t->key;
-            e = D_0023AB04 + t->key;
             f = (k[1].v - k[0].v) * (f32)(t->frame - k[0].t) / (f32)(k[1].t - k[0].t);
+            e = D_0023AB04 + t->key;
             f += k[0].v;
             t->frame++;
             if (e[1].t <= t->frame) {
@@ -1133,12 +1137,11 @@ void animate_z_rotation_child_using_split_curve_and_time_tables_candidate(TurnTa
         break;
     case 2:
         unbind_model_slot_and_clear_external_pose_pointer(t->model);
-        *(Mat44 *)(D_00470090 + t->model * 0x40 + 0xB20) = t->mtx;
+        ((PoseTab *)((u32)(t->model << 6) + (u32)r))->pose[0] = t->mtx;
         func_005436F0(t);
         break;
     }
 }
-#endif
 
 /* Loads weapon w's data for player kind (when it holds something). */
 void func_00682750(s32 kind, s32 w) {

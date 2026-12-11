@@ -191,7 +191,9 @@ typedef struct NetListedView {
 
 /* Our own short record for a room's other members (func_00822A30 and the entry's settings) */
 typedef struct {
-    u8 unk0[0xC8];                  /* filled by netaq's func_00822A30 */
+    u8 unk0[4];                     /* filled by netaq's func_00822A30 */
+    s32 unk4;                       /* 0x4 */
+    u8 unk8[0xC0];
     s16 id;                         /* 0xC8: the chosen entry's id */
     s16 kind;                       /* 0xCA */
     s16 sub;                        /* 0xCC */

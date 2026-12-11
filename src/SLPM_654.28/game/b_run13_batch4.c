@@ -86,6 +86,60 @@ void activate_actor_animation_track_banks(Thing *t);
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 void clear_actor_c2b_and_publish_position_dependent_action_record_candidate(Thing *t, s32 a);
 void reset_actor_four_target_selection_bytes_to_ff_candidate_0067A880(Thing *t);
+void save_actor_prior_state_then_route_initial_authority_bank_candidate(Thing *t);
+extern u16 D_003065AA[];
+
+/* Plays motion 8 (timed, or skipped when the three room flags are all 1) and then motion 0x68 on a hidden roster actor, then hands it to state 4, step 0xC. */
+void advance_actor_timed_motion8_then68_sequence_with_room_specific_skip_candidate(Thing *t) {
+    StepsView *v = (StepsView *)t;
+    s16 wait;
+
+    t->unk54A = 5;
+    t->unkBA5 = 1;
+    t->unk32 = 0xFF;
+    t->unkC94 |= 0x201;
+    t->unkC94 |= 8;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        t->visible = 1;
+        clear_actor_c2b_and_publish_position_dependent_action_record_candidate(t, 1);
+        if (D_003065AA[0] == 1 && D_003065AA[1] == 1 && D_003065AA[2] == 1) {
+            t->act[2] = 2;
+            func_00679370(t, 8, 0);
+        } else {
+            t->unkE = 180 / D_0023BF7C;
+            func_00679370(t, 8, 0);
+            activate_actor_animation_track_banks(t);
+        }
+        if (t->unk4 == 1) {
+            v->steps = 0;
+            D_0071A069[t->set].v = 0;
+        }
+        t->unkC37 = 0;
+        reset_actor_four_target_selection_bytes_to_ff_candidate_0067A880(t);
+        break;
+    case 1:
+        tick_actor_animation_tracks_candidate(t, 1.0f);
+        wait = t->unkE - 1;
+        t->unkE = wait;
+        if (wait <= 0) {
+            save_actor_prior_state_then_route_initial_authority_bank_candidate(t);
+        }
+        break;
+    case 2:
+        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+            t->act[2]++;
+            func_00678E60(t, 0x68, 0);
+        }
+        break;
+    case 3:
+        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+            save_previous_actor_state_enter_requested_state_and_initialize_parameters_candidate_00678180(t, 4, 0xC);
+        }
+        break;
+    }
+}
 
 /* Plays motions 0x36, 8 and 0x68 in turn on a hidden roster actor and then hands it to state 4, step 0xC. */
 void play_motion_chain_36_8_68(Thing *t) {

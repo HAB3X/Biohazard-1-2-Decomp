@@ -302,3 +302,20 @@ checkBottom:
     }
     return 1;
 }
+
+/* Draws the dialog frame: four 32 pixel corners and the stretched edges and middle between them. */
+void drawDialogMenu(f32 x0, f32 y0, f32 x1, f32 y1) {
+    f32 w = x1 - x0 - 64.0f;
+    f32 h = y1 - y0 - 64.0f;
+    f32 yt;
+
+    Prim_DrawSprite(-1, PageTex_Get(0), x0, y0, 32, 32, 2, 2, 34, 34);
+    Prim_DrawSprite(-1, PageTex_Get(0), 32.0f + x0, y0, w, 32, 34, 2, 40, 34);
+    Prim_DrawSprite(-1, PageTex_Get(0), x1 - 32.0f, y0, 32, 32, 34, 2, 2, 34);
+    yt = 32.0f + y0;
+    Prim_DrawSprite(-1, PageTex_Get(0), x0, yt, 32, h, 2, 24, 34, 40);
+    Prim_DrawSprite(-1, PageTex_Get(0), 32.0f + x0, yt, w, h, 24, 24, 32, 32);
+    Prim_DrawSprite(-1, PageTex_Get(0), x1 - 32.0f, yt, 32, h, 34, 26, 2, 40);    Prim_DrawSprite(-1, PageTex_Get(0), x0, y1 - 32.0f, 32, 32, 2, 34, 34, 2);
+    Prim_DrawSprite(-1, PageTex_Get(0), 32.0f + x0, y1 - 32.0f, w, 32, 34, 34, 40, 2);
+    Prim_DrawSprite(-1, PageTex_Get(0), x1 - 32.0f, y1 - 32.0f, 32, 32, 34, 34, 2, 2);
+}
