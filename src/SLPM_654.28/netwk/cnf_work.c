@@ -1,5 +1,8 @@
 /* NETWK.BIN, File 1: small functions of the work at D_0068C5F0 (File 2 keeps the same work behind a pointer, in its cnf_work.c). */
 #include "mh1/types.h"
+#include "common.h"
+#include "system.h"
+#include "ps2mem.h"
 
 typedef struct {
     u8 pad0;
@@ -225,4 +228,47 @@ void func_00595320(void) {
     set_active_font_cursor_xy_second_entry((0x280 - len * 0xB) / 2, 0x160);
     draw_formatted_default_font_text(buf);
     set_active_font_draw_order_second_entry(-2);
+}
+
+void copy_quadwords_forward_nonzero_count(u128 *src, u128 *dst, s32 n);
+s32 flPS2psAddQueue(u32 *pkt);
+u32 convert_color_to_half_intensity(u32 c, s32 alphaOnly);
+extern u32 D_005E6B70[];        /* textured sprite packet */
+/* A textured rectangle at depth z (0 is the far plane, negative wraps to the near end), x scaled to the screen's
+   width. */
+void emit_scaled_browser_textured_sprite_packet_with_caller_depth(F1SprDesc *s, s32 z) {
+    s32 ox;
+    s32 oy;
+    s32 x;
+    s32 y;
+    s32 w;
+    s32 h;
+    f32 sx;
+    u32 c;
+
+    if (flPs2State.unk3F4 == 0) {
+        ox = (0x1000 - flPs2State.width) / 2 * 16;
+        oy = (0x1000 - flPs2State.dispHeight) / 2 * 16;
+        sx = flPs2State.width / 640.0f;
+        x = 16.0f * (s->x * sx);
+        y = s->y * 16;
+        w = 16.0f * (s->w * sx);
+        h = s->h * 16;
+        if (flPs2State.field == 0) {
+            y >>= 1;
+            h >>= 1;
+        }
+        x += ox;
+        y += oy;
+        copy_quadwords_forward_nonzero_count((u128 *)D_005E6B70, (u128 *)PS2_SPR(0x70000000), 3);
+        *(u64 *)PS2_SPR(0x70000018) = 0x535310;
+        c = convert_color_to_half_intensity(s->color, 0);
+        *(u64 *)PS2_SPR(0x70000028) = ((u64)((c >> 16) & 0xFF) | ((u64)((c >> 8) & 0xFF) << 8) |
+                                       ((u64)(c & 0xFF) << 16) | ((u64)((c >> 24) & 0xFF) << 24)) | ((u64)1 << 32);
+        *(u64 *)PS2_SPR(0x70000030) = (s64)(s->u0 * 16 + 8) | ((s64)(s->v0 * 16 + 8) << 16);
+        *(u64 *)PS2_SPR(0x70000038) = ((u64)(u32)z << 32) | ((s64)x | ((s64)y << 16));
+        *(u64 *)PS2_SPR(0x70000040) = (s64)(s->u1 * 16 + 8) | ((s64)(s->v1 * 16 + 8) << 16);
+        *(u64 *)PS2_SPR(0x70000048) = ((u64)(u32)z << 32) | ((s64)(x + w) | ((s64)(y + h) << 16));
+        flPS2psAddQueue((u32 *)PS2_SPR(0x70000000));
+    }
 }

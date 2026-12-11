@@ -37,7 +37,9 @@ typedef struct Obj250L {
     s16 unk92;          /* 0x092 */
     u8 unk94[0x9C - 0x94];
     s16 unk9C;          /* 0x09C */
-    u8 unk9E[0xB4 - 0x9E];
+    u8 unk9E[0xA8 - 0x9E];
+    f32 scale;          /* 0x0A8 */
+    u8 unkAC[0xB4 - 0xAC];
     f32 unkB4[3];       /* 0x0B4: its velocity */
     u8 unkC0[0xE8 - 0xC0];
     f32 unkE8;          /* 0x0E8 */

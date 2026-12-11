@@ -358,3 +358,66 @@ void build_orthonormal_basis_from_zy_inputs_candidate(f32 *m, const f32 *b, cons
     m[15] = 1.0f;
 }
 #endif
+
+float sqrtf(float);
+void build_orthonormal_basis_from_yz_inputs_candidate(f32 *m, const f32 *a, const f32 *b) {
+    f32 x[3];
+    f32 y[3];
+    f32 z[3];
+    f32 yb[3];
+    f32 len;
+    s32 i;
+
+    len = 1.0f / sqrtf(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]);
+    for (i = 0; i < 3; i++) {
+        y[i] = a[i] * len;
+    }
+    len = 1.0f / sqrtf(b[0] * b[0] + b[1] * b[1] + b[2] * b[2]);
+    for (i = 0; i < 3; i++) {
+        yb[i] = b[i] * len;
+    }
+    x[0] = y[1] * yb[2] - y[2] * yb[1];
+    x[1] = y[2] * yb[0] - y[0] * yb[2];
+    x[2] = y[0] * yb[1] - y[1] * yb[0];
+    len = 1.0f / sqrtf(x[0] * x[0] + x[1] * x[1] + x[2] * x[2]);
+    for (i = 0; i < 3; i++) {
+        x[i] *= len;
+    }
+    z[0] = x[1] * y[2] - x[2] * y[1];
+    z[1] = x[2] * y[0] - x[0] * y[2];
+    z[2] = x[0] * y[1] - x[1] * y[0];
+    for (i = 0; i < 3; i++) {
+        m[i] = x[i];
+        m[4 + i] = y[i];
+        m[8 + i] = z[i];
+    }
+    m[3] = 0.0f;
+    m[7] = 0.0f;
+    m[11] = 0.0f;
+    m[15] = 1.0f;
+}
+
+/* out[0] = sin(x), out[1] = cos(x), out[2] = out[3] = 0; the angle is first folded into -pi..pi. */
+void flPS2SinCosFast(f32 *out, f32 x) {
+    f32 x2, x4, p;
+    s32 neg;
+
+    if (x <= -3.1415927f || !(x < 3.1415927f)) {
+        s32 n = (s32)(x * 0.31830987f) + (0.0f < x);
+        x -= (f32)(n & ~1) * 3.1415927f;
+    }
+    neg = x < 0.0f;
+    if (neg) {
+        x = 1.5707964f + x;
+    } else {
+        x = 1.5707964f - x;
+    }
+    x2 = x * x;
+    x4 = x2 * x2;
+    p = x + x2 * (-0.16666651f * x) + x4 * (0.0083339f * x) + x2 * x4 * (-0.00019807f * x) + x4 * x4 * (0.0000026017f * x);
+    out[2] = 0.0f;
+    out[3] = 0.0f;
+    out[1] = p;
+    p = sqrtf(1.0f - p * p);
+    out[0] = neg ? -p : p;
+}

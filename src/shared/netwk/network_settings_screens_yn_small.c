@@ -302,3 +302,109 @@ s32 func_005C92D0(void) {
     return 0;
 }
 #endif
+
+void *memset(void *, s32, u32);
+void periph_async_state_reset(u8 *);
+s32 net_endpoint_open_close_a(u8 *);
+void yn_mc_set_current(u8 *, s32);
+void yn_netcnf_get_filename(u8 *, s32);
+s32 roomlist_query_open(u8 *);
+void yn_netcnf_set_current(u8 *, s32);
+s64 sound_dma_transfer_wait(u8 *);
+void yn_netcnf_get_list(u8 *);
+void roomlist_populate_and_send(u8 *);
+void func_005C77C0(u8 *, u8 *);
+#ifdef NON_MATCHING   /* 5 words: after the first sound_dma_transfer_wait call, the s32 truncation of the 64-bit result (dsll32/dsra32) and the settings pointer use swapped registers */
+s32 func_005C8F90(void) {
+    s32 found;
+    u8 slot;
+    s64 count;
+
+    switch (D_0023C224->unk2C) {
+    case 0:
+        D_0023C224->unk2C++;
+        D_0023C224->unk25 = 0;
+        D_0023C224->unk24 = 0;
+        D_0023C224->unk27 = 0;
+        D_0023C224->unk2F = D_0023C224->unk26;
+        periph_async_state_reset((u8 *)D_0023C224 + 0x10D8);
+        memset(D_0023C224->unk1180, 0, 0x19D40);
+        memset(D_0023C224->entries, 0, 0x258);
+    case 1:
+        if (periph_async_poll_sm((u8 *)D_0023C224 + 0x10D8) >= 0) {
+            u8 *mc = (u8 *)D_0023C224 + 0x10D8;
+            D_0023C224->unk25 |= ((mc[2] | mc[3]) >> 1) & 3;
+            if (D_0023C224->unk25 != 0) {
+                D_0023C224->unk2C = 2;
+            } else {
+                D_0023C224->unk2C = 0;
+                return -2;
+            }
+        }
+        break;
+    case 2:
+    case 3:
+        do {
+            slot = D_0023C224->unk2F;
+            if (D_0023C224->unk25 & (1 << slot)) {
+                break;
+            }
+            D_0023C224->unk2F = (slot + 1) % 2;
+            slot = D_0023C224->unk2F;
+        } while (slot != D_0023C224->unk26);
+        if (D_0023C224->unk2C == 3 && slot == D_0023C224->unk26) {
+            D_0023C224->unk2C = 0;
+            D_0023C224->unk26 = D_0023C224->unk2F;
+            yn_mc_set_current((u8 *)D_0023C224 + 0x10D8, D_0023C224->unk2F);
+            return -1;
+        }
+        D_0023C224->unk2C = 4;
+        D_0023C224->unk26 = D_0023C224->unk2F;
+        yn_mc_set_current((u8 *)D_0023C224 + 0x10D8, D_0023C224->unk2F);
+        break;
+    case 4:
+        found = net_endpoint_open_close_a((u8 *)D_0023C224 + 0x10D8);
+        if (found == -2) {
+            break;
+        }
+        if (found == -1) {
+            D_0023C224->unk2C = 5;
+            break;
+        }
+        return -1;
+    case 5:
+        yn_netcnf_get_filename(D_0023C224->unk1180, yn_mc_get_current((u8 *)D_0023C224 + 0x10D8));
+        D_0023C224->unk24 = 0;
+        if (roomlist_query_open(D_0023C224->unk1180) != 0) {
+            return -3;
+        }
+        found = 0;
+        yn_netcnf_set_current(D_0023C224->unk1180, 0);
+        count = sound_dma_transfer_wait(D_0023C224->unk1180);
+        D_0023C224->unk24 = count;
+        if ((s32)count == 0) {
+            found = 1;
+        }
+        yn_netcnf_get_list(D_0023C224->unk1180);
+        yn_netcnf_set_current(D_0023C224->unk1180, 2);
+        if (sound_dma_transfer_wait(D_0023C224->unk1180) == 0) {
+            found = 1;
+        }
+        yn_netcnf_get_list(D_0023C224->unk1180);
+        yn_netcnf_set_current(D_0023C224->unk1180, 1);
+        if (sound_dma_transfer_wait(D_0023C224->unk1180) == 0) {
+            found = 1;
+        }
+        yn_netcnf_get_list(D_0023C224->unk1180);
+        if (found == 0) {
+            roomlist_populate_and_send(D_0023C224->unk1180);
+            func_005C77C0(D_0023C224->unk1180, (u8 *)D_0023C224->entries);
+            D_0023C224->unk2C = 0;
+            return 1;
+        }
+        D_0023C224->unk2C = 0;
+        return -1;
+    }
+    return 0;
+}
+#endif

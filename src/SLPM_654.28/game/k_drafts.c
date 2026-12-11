@@ -361,25 +361,47 @@ extern Vec3 D_006D5D90;
 void spawn_table_counted_directional_type19_effect_burst_candidate(f32 *pos, s32 yaw, s32 n);
 
 /* Counts a room counter down to zero: a burst of effects at each drop and an event flag at 0x50 and at 0. */
-#ifdef NON_MATCHING /* draft, same behaviour: register and branch order differ (183 against 181 instructions) */
-void emit_position_bursts_when_room_counter_crosses_eighty_and_zero_candidate(BurstJob *j) {
-    BurstTail *a = &j->t;
+typedef struct {
+    s32 flag;           /* the event flag */
+    s32 seen;           /* the counter last seen */
+    s32 unk8;
+    s32 row;
+    s32 col;
+    u8 unk14[0x29 - 0x14];
+    s8 unk29;
+} BurstArgs;
+
+typedef struct {
+    u8 unk0[4];
+    s8 step;            /* 0x04 */
+    u8 unk5;
+    s8 count;           /* 0x06 */
+    s8 warned;          /* 0x07: the sound for the last stretch was played */
+    u8 unk8[0x1A - 8];
+    s16 last;           /* 0x1A: the counter at the last burst */
+    u8 unk1C[0x60 - 0x1C];
+    BurstArgs a;        /* 0x60 */
+} BurstJob_11F0;
+
+#ifdef NON_MATCHING /* draft, same behaviour: registers match; the original tests value <= 0x50 once in the delay slot of the first branch, the draft tests it again (186 against 181 instructions) */
+void emit_position_bursts_when_room_counter_crosses_eighty_and_zero_candidate(BurstJob_11F0 *j) {
     Vec3 pos = D_006D5D90;
+    BurstArgs *a = &j->a;
     s16 value;
 
     switch (j->step) {
     case 0:
         j->step++;
         a->unk29 = 0;
-        a->args[1] = D_00472F90[a->args[3]][a->args[4]];
+        a->seen = D_00472F90[a->row][a->col];
         j->count = 0x22;
-        j->last = D_00472F90[a->args[3]][a->args[4]];
+        j->last = D_00472F90[a->row][a->col];
         return;
     case 1:
-        value = D_00472F90[a->args[3]][a->args[4]];
+        value = D_00472F90[a->row][a->col];
         if (value <= 0) {
-            a->args[0] = 0x11;
-            EvFlag_PutAsOurs(a->args[0], 1);
+            a->flag = 0x11;
+            EvFlag_PutAsOurs(a->flag, 1);
             j->step++;
             j->step++;
             request_bank2_sound_remapped(0, 5);
@@ -393,8 +415,8 @@ void emit_position_bursts_when_room_counter_crosses_eighty_and_zero_candidate(Bu
                 request_bank2_sound_remapped(0, 6);
                 request_bank2_sound_remapped(0, 0x93);
             }
-            a->args[0] = 0x10;
-            EvFlag_PutAsOurs(a->args[0], 1);
+            a->flag = 0x10;
+            EvFlag_PutAsOurs(a->flag, 1);
             j->step++;
             spawn_table_counted_directional_type19_effect_burst_candidate(&pos.x, 0, 1);
             j->last = value;
@@ -407,10 +429,10 @@ void emit_position_bursts_when_room_counter_crosses_eighty_and_zero_candidate(Bu
         }
         return;
     case 2:
-        value = D_00472F90[a->args[3]][a->args[4]];
+        value = D_00472F90[a->row][a->col];
         if (value <= 0) {
-            a->args[0] = 0x11;
-            EvFlag_PutAsOurs(a->args[0], 1);
+            a->flag = 0x11;
+            EvFlag_PutAsOurs(a->flag, 1);
             j->step++;
             request_bank2_sound_remapped(0, 5);
             request_bank2_sound_remapped(0, 0x93);

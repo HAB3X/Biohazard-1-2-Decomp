@@ -80,3 +80,83 @@ void func_0056CB70(u8 arg0) {
     }
 }
 #endif
+
+typedef struct ListName {
+    char name[0xD];
+    char text[0xF7];
+} ListName;
+
+typedef struct ListState {
+    s32 state;
+    u8 _pad04[0x100];
+} ListState;
+
+extern ListName D_0068BA70[];
+extern ListState D_0068BB70[];
+extern u8 D_005E3EA0[];
+void parse_list_entry_fields(u8 n, u8 *src);
+#ifdef NON_MATCHING   /* 23 of 92 words differ, all in the first 12: the setup order of the two table addresses and the offset, and which registers hold them; the loops and the state switch match */
+void parse_list_entry_fields(u8 n, u8 *src) {
+    int i = 0;
+    int off = n * 0x104;
+    ListName *e = (ListName *)((u8 *)D_0068BA70 + off);
+    ListState *st = (ListState *)((u8 *)D_0068BB70 + off);
+    int j;
+    u8 c;
+
+    st->state = 0;
+    while (i < 0xC) {
+        c = src[i];
+        if (c == ',') {
+            break;
+        }
+        if (c == 0) {
+            return;
+        }
+        e->name[i] = c;
+        i++;
+    }
+    if (src[i] != ',') {
+        while (i < 0x100) {
+            c = src[i];
+            if (c == ',') {
+                break;
+            }
+            if (c == 0) {
+                return;
+            }
+            i++;
+        }
+    }
+    i++;
+    j = 0;
+    while (i < 0x100 && j < 0xF4) {
+        c = src[i];
+        if (D_005E3EA0[c] & 1) {
+            e->text[j] = c;
+            e->text[j + 1] = src[i + 1];
+            i += 2;
+            j += 2;
+        } else if (c == 0) {
+            return;
+        } else if (c == ',') {
+            break;
+        } else {
+            e->text[j] = c;
+            i++;
+            j++;
+        }
+    }
+    i++;
+    c = src[i];
+    if (c == '0') {
+        st->state = 3;
+    } else if (c == '1') {
+        st->state = 1;
+    } else if (c == '2') {
+        st->state = 2;
+    } else {
+        st->state = 0;
+    }
+}
+#endif
