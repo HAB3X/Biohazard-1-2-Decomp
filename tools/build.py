@@ -450,6 +450,24 @@ class Library:
         return [f"PROVIDE({self.PREFIX}{n} = {a:#x});" for n, a in sorted(self.symbols.items())]
 
 
+def assemble_sources(label, b):
+    """Assemble src/<ELF>/<target>/**.s: code that was written in assembly (Sony's kernel call stubs, exception
+    handlers, the start code). Each function sits in its own `.text.<name>` section, as the C functions do, so it is
+    placed at its address the same way. Returns [(rel, obj, "own")]."""
+    out = []
+    for sdir, shared in source_dirs(label):
+        if shared or not sdir.exists():
+            continue
+        for src in sorted(sdir.rglob("*.s")):
+            rel = src.relative_to(ROOT)
+            obj = b / "c" / (rel.as_posix().replace("/", "_") + ".o")
+            obj.parent.mkdir(parents=True, exist_ok=True)
+            if not obj.exists() or obj.stat().st_mtime < src.stat().st_mtime:
+                run([f"{CROSS}as", *AS_FLAGS, "-o", obj, src])
+            out.append((rel, obj, "own"))
+    return out
+
+
 def compile_sources(label, o, b, library, texts):
     """Compile src/<ELF>/<target>/**.c, src/shared/<target>/**.c and the lender's sources `library` lists. Returns
     {name: (obj, section, size)} of the functions to link."""
@@ -521,6 +539,7 @@ def compile_sources(label, o, b, library, texts):
         if key and audit is None:
             cache_put(key, obj)
         stamp.write_text(stamp_text)
+    srcs += assemble_sources(label, b)
     borrowed = {}
     for rel, obj, origin in srcs:
         shared = origin == "shared"
