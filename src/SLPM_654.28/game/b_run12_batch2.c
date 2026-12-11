@@ -403,3 +403,66 @@ void select_actor_6c_variant_contact_action_after_peer_policy_gate_candidate(Thi
     initialize_actor_6c_action_timers_and_saved_yaw_parameter_candidate(t);
     t->unkC36 = 1;
 }
+/* The front of every actor record (players, NPCs, things): in use, visible, and where it stands. */
+typedef struct {
+    s8 active;          /* 0x00 */
+    s8 visible;         /* 0x01 */
+    u8 pad2[0x38 - 2];
+    f32 pos[3];         /* 0x38 */
+} Occupant;
+
+typedef struct {
+    f32 v[8][2];
+} FootprintOffsets;
+
+extern FootprintOffsets D_006E5880;     /* the eight points around an actor that count as its footprint (x, z) */
+extern u32 D_00710C00[][3];             /* the room grid's cells in use this frame: a bit per row cell */
+extern u32 D_00711080[96][3];           /* the room grid's cells the room itself takes */
+extern f32 D_00395EA4[];                /* the room's floor height */
+extern u8 D_00476DD0[8][0x10E0];
+extern u8 D_003E8230[10][0x1170];
+extern u8 D_003FFCA0[50][0xD90];
+s32 RoomObj_GetCell(s32 *xy, f32 *pos);
+void *memcpy(void *dst, const void *src, u32 n);
+
+/* Each frame, starts the combined room grid from the room's own cells and adds the cells every player, NPC and thing
+   stands on. */
+#ifdef NON_MATCHING /* draft, same behaviour: 252 against 258 instructions; the original keeps the address of each actor's x and z and of the probe and cell slots in saved registers for the whole function, with a 0xD0 byte frame */
+#define MARK_OCCUPIED_CELLS(o)                                                                  \
+    if ((o)->active != 0 && (o)->visible != 0 &&                                                \
+        (s32)(1.0f + ((o)->pos[1] - D_00395EA4[0])) / 50 == 0) {                                \
+        px = &(o)->pos[0];                                                                      \
+        pz = &(o)->pos[2];                                                                      \
+        for (k = 0; k < 8; k++) {                                                               \
+            probe[0] = *px + offsets.v[k][0];                                                   \
+            probe[2] = *pz + offsets.v[k][1];                                                   \
+            if (RoomObj_GetCell(cell, probe) != 0) {                                            \
+                D_00710C00[cell[0]][cell[1] >> 5] |= 1 << (cell[1] & 0x1F);                     \
+            }                                                                                   \
+        }                                                                                       \
+    }
+
+void rebuild_room_grid_combined_object_and_actor_occupancy_candidate(void) {
+    FootprintOffsets offsets = D_006E5880;
+    s32 cell[2];
+    f32 probe[3];
+    f32 *px;
+    f32 *pz;
+    s32 i;
+    s32 k;
+
+    memcpy(D_00710C00, D_00711080, 0x480);
+    for (i = 0; i < 8; i++) {
+        Occupant *o = (Occupant *)D_00476DD0[i];
+        MARK_OCCUPIED_CELLS(o)
+    }
+    for (i = 0; i < 10; i++) {
+        Occupant *o = (Occupant *)D_003E8230[i];
+        MARK_OCCUPIED_CELLS(o)
+    }
+    for (i = 0; i < 50; i++) {
+        Occupant *o = (Occupant *)D_003FFCA0[i];
+        MARK_OCCUPIED_CELLS(o)
+    }
+}
+#endif

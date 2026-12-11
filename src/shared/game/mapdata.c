@@ -362,19 +362,21 @@ void func_006AA0E0(void) {
 
 /* Sets the files screen's background up from its image file: 16 palettes after the image, two
    upload packets after them, and 32 sparks at random. */
-#ifdef NON_MATCHING /* register allocation; logic follows the asm */
+#ifdef NON_MATCHING /* frame and loop code match; the tbp argument is kept in s1 and the packet pointer in s2 (original: s2 and s1), and the colour table loops compare into v1 where the original uses at */
 void func_006A6140(s32 a, u8 *img, s32 count, s32 tbp, s32 size) {
     FileBg *bg = D_0023BFD4;
-    u32 *c;
     u32 *src;
     u8 *b;
-    u8 *p;
     u8 *q;
     FileBgPart *e;
+    u32 *c;
+    u8 *p;
     s32 i;
     s32 j;
     s32 bw;
     s32 x;
+    s32 vtbp;
+    u8 *vsrc;
 
     if (bg == NULL) {
         return;
@@ -382,9 +384,10 @@ void func_006A6140(s32 a, u8 *img, s32 count, s32 tbp, s32 size) {
     bg->nclut = 16;
     bg->unk44 = count;
     bg->src = img;
-    bg->clut = (u8 *)(((u32)img + size + 0x3F) & ~0x3F);
+    img = (u8 *)(((u32)img + size + 0x3F) & ~0x3F);
+    bg->clut = img;
     c = (u32 *)bg->clut;
-    p = (u8 *)(((u32)bg->clut + bg->nclut * 64 + 0x3F) & ~0x3F);
+    p = (u8 *)(((u32)img + bg->nclut * 64 + 0x3F) & ~0x3F);
     memset(c, 0, 4);
     src = D_006FF680;
     for (i = 0; i < 3; i++) {
@@ -416,12 +419,12 @@ void func_006A6140(s32 a, u8 *img, s32 count, s32 tbp, s32 size) {
         bg->pkt[i] = p;
         q = append_item_message_16_color_clut_upload((MapState *)bg, p);
         p += 0x8000;
-        for (e = D_006FF7C0; e->w != 0; e++) {
+        for (e = D_006FF7C0, vtbp = bg->tbp, vsrc = bg->src; e->w != 0; e++) {
             bw = e->w / 64;
             if (bw == 0) {
                 bw = 1;
             }
-            q = (u8 *)append_gs_image_upload_dma_packet((u32 *)q, (u32)(bg->src + e->ofs), bg->tbp + e->tbp, bw, 0x14, 0, 0, e->w, e->h);
+            q = (u8 *)append_gs_image_upload_dma_packet((u32 *)q, (u32)(vsrc + e->ofs), vtbp + e->tbp, bw, 0x14, 0, 0, e->w, e->h);
         }
         bg->pktEnd[i] = q;
     }

@@ -920,9 +920,7 @@ typedef struct {
     s32 unkB48;             /* 0xB48 */
     s32 unkB4C;             /* 0xB4C */
     s32 unkB50;             /* 0xB50 */
-    f32 unkB54;             /* 0xB54 */
-    f32 unkB58;             /* 0xB58 */
-    f32 unkB5C;             /* 0xB5C */
+    f32 aim[3];             /* 0xB54 */
     s32 unkB60;             /* 0xB60 */
     s16 unkB64;             /* 0xB64 */
     s16 unkB66;             /* 0xB66 */
@@ -961,17 +959,31 @@ typedef struct {
     CueWord w[7];       /* 0x04 */
 } CueCommand;
 
+typedef struct {
+    f32 v[3];
+} CueScale;
+
+typedef struct {
+    u8 pad0[0x8];
+    f32 scale;              /* 0x8 */
+    u8 padC[0x4];
+} CueDef;
+
+typedef struct {
+    CueDef *defs;
+    u32 unk4;
+} CueKind;
+
+extern CueKind D_00357500[];
 extern f32 D_006E2498[][5];
-extern u8 *D_00357500[][2];
 extern char D_0070A230[];
 s32 sprintf(char *buf, const char *fmt, ...);
-void func_005A5FC0(void *o, s32 a);
+void func_005A5FC0(void *o);
 void start_named_AFS_member(s32 n, const char *name);
 void claim_and_bind_face_motion_instance_candidate(void *o, u16 a, u8 b, u16 c);
 
 /* Applies one cutscene command to an actor: 0 places and turns it, 1 sets its animation and size, 2 its aim, 3
    binds a face motion by file name, 4 whether it casts a shadow, 5 and 6 two more timed values. */
-#ifdef NON_MATCHING /* draft, same behaviour: register choice and branch order differ (320 against 305 instructions) */
 void apply_seven_cutscene_actor_command_kinds_candidate(CueActor *o, CueCommand *c) {
     char name[0x80];
     f32 size;
@@ -992,7 +1004,7 @@ void apply_seven_cutscene_actor_command_kinds_candidate(CueActor *o, CueCommand 
         o->angleY = 0.5f + 65536.0f * c->w[3].h.hi / 360.0f;
         o->angleZ = 0.5f + 65536.0f * c->w[4].h.lo / 360.0f;
         o->placed = 1;
-        return;
+        break;
     case 1:
         if (c->w[0].i != 0) {
             o->unkB40 = 1;
@@ -1013,64 +1025,60 @@ void apply_seven_cutscene_actor_command_kinds_candidate(CueActor *o, CueCommand 
             o->scale[0] = 1.0f;
             o->scale[1] = 1.0f;
             o->scale[2] = 1.0f;
-            func_005A5FC0(o, 1);
+            func_005A5FC0(o);
         } else {
             if (o->variant == 0) {
-                o->scale[0] = D_006E6CB0[o->character][0];
-                o->scale[1] = D_006E6CB0[o->character][1];
-                o->scale[2] = D_006E6CB0[o->character][2];
+                *(CueScale *)o->scale = *(CueScale *)D_006E6CB0[o->character];
             } else {
                 if (o->variant == 1) {
                     size = D_006E2498[o->unkBB4][0];
                     o->scale[2] = size;
                     o->scale[1] = size;
+                    o->scale[0] = size;
                 } else {
-                    size = ((f32 *)(D_00357500[o->unk3][0] + o->unk54D * 0x10))[2];
+                    size = D_00357500[o->unk3].defs[o->unk54D].scale;
                     o->scale[2] = size;
                     o->scale[1] = size;
+                    o->scale[0] = size;
                 }
-                o->scale[0] = size;
             }
-            func_005A5FC0(o, 1);
+            func_005A5FC0(o);
         }
         o->cueState = 1;
-        return;
+        break;
     case 2:
         o->unkB48 = c->w[0].h.lo;
         o->unkB50 = c->w[1].i;
-        o->unkB54 = c->w[2].f;
-        o->unkB58 = c->w[3].f;
-        o->unkB5C = c->w[4].f;
+        *(CueScale *)o->aim = *(CueScale *)&c->w[2];
         o->unkB60 = c->w[5].i;
         o->unkB4C = D_0035FFD0.sets[c->w[0].h.hi].id;
-        return;
+        break;
     case 3:
         sprintf(name, D_0070A230, D_003065AA[0], D_0035FFD0.a, c->w[0].h.hi, (s8)(o->variant == 0 ? o->character + 1 : 0));
         start_named_AFS_member(2, name);
         claim_and_bind_face_motion_instance_candidate(o, c->w[1].h.lo, D_0035FFD0.a, c->w[0].h.hi);
-        return;
+        break;
     case 4:
         o->castsShadow = c->w[4].i;
-        return;
+        break;
     case 5:
         o->unkB64 = c->w[0].h.lo;
         o->unkB66 = c->w[0].h.hi;
         o->unkB68 = c->w[1].h.lo;
         o->unkC50 = o->unkB64;
-        return;
+        break;
     case 6:
         o->unkB70 = c->w[0].f;
         o->unkB6C = c->w[2].f;
         o->unkB6E = c->w[1].f;
         o->unkB74 = c->w[4].i;
         o->unkB78 = c->w[5].i;
-        return;
+        break;
     default:
         o->cueState = 0;
-        return;
+        break;
     }
 }
-#endif
 
 /* A collision proxy of class zero: what it does to the actor that touched it (a pending interaction, or a timed task). */
 typedef struct {

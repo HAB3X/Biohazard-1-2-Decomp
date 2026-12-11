@@ -23,6 +23,7 @@ typedef struct {
 
 void Thing_RotateVector(void *t, f32 *v, f32 *out);
 void spawn_surface81_effect_at_query_height_with_optional_scale_candidate(f32 *at, f32 *size, s32 a);
+#include "effect.h"
 
 void release_render_work_child_matrix_records_candidate(Obj250L *p);
 s32 func_00620530(Obj250L *p);
@@ -1166,3 +1167,64 @@ void tick_work_three_choice_flag_dependent_confirmation_and_spatial_sound_candid
     }
 }
 #endif
+typedef struct {
+    u8 *obj;
+    u8 pad[0x3C - 4];
+} ItemObjRef;
+
+extern ItemObjRef D_003967EC[];
+extern u8 D_006E5940[][0x44];
+extern f32 D_00239E94;
+extern f32 D_00239CDC;
+void flvecApplyMat33(f32 *out, f32 *v, f32 *m);
+void flmatInit(f32 *m);
+void flmatRotY33(f32 *m, f32 a);
+void flmatRotX33(f32 *m, f32 a);
+void flmatMul33_2(f32 *a, f32 *b);
+void flmatCopy(f32 *dst, f32 *src);
+
+/* Places an effect at its weapon's muzzle: the offset and matrix follow the holder's weapon. */
+void func_00542290(Obj250L *p) {
+    u8 *holder = p->target;
+    u8 *item = D_003967EC[holder[0xC7C]].obj;
+    Vec3 pos;
+    f32 m[16];
+
+    flvecApplyMat33((f32 *)&pos, (f32 *)(D_006E5940[*(u16 *)(holder + 0xCA8)] + 0x38), (f32 *)(item + 0x1C0));
+    pos.x += *(f32 *)(item + 0x200);
+    pos.y += *(f32 *)(item + 0x204);
+    pos.z += *(f32 *)(item + 0x208);
+    flmatInit(m);
+    flmatRotY33(m, D_00239E94);
+    flmatRotX33(m, D_00239CDC);
+    flmatMul33_2(m, (f32 *)(item + 0x1C0));
+    flmatCopy((f32 *)&p->unk50, m);
+    *(Vec3 *)p->ofs = pos;
+}
+#include "item.h"
+#include "model.h"
+
+extern RoomObjModel D_0039A3D0;
+extern void *D_006D5C30[];
+ItemInfo *ItemSlot_GetInfo(u8 i);
+s16 func_00342450(s16 id);
+
+/* Points an item's thing at an item id: its update function and its bone matrices from the room's model. */
+void rebind_resource_instance_content_and_indexed_blocks_candidate(ItemObj *o, u16 id) {
+    s32 i;
+
+    if (o != NULL) {
+        o->id = id;
+        o->update = D_006D5C30[ItemSlot_GetInfo(o->index)->unk14];
+        o->model = func_00342450(id);
+        if (o->model >= 0) {
+            o->unk1 = 1;
+            for (i = 0; i < D_0039A3D0.count[o->model]; i++) {
+                o->partOn[i] = 1;
+                o->parts[i] = D_0039A3D0.world[o->model][i];
+            }
+        } else {
+            o->unk1 = 0;
+        }
+    }
+}

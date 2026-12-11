@@ -139,7 +139,8 @@ void RoomObj_LoadTypes(u16 room);
 void publish_global_light_parameter_blocks(void);
 void *func_00680880(void);
 
-#ifdef NON_MATCHING   /* same stores, scheduled in a different order */
+void func_0067ED70(void);
+#ifdef NON_MATCHING   /* 58 of 325 words differ: the same stores and values, but the compiler schedules the constant loads (0x4304, 0x6F9 as float) and the colour stores in a different order */
 void func_0067ED70(void) {
     D_00305FA0.a[0].w[7] = 0;
     D_00305FA0.a[0].w[6] = 0;

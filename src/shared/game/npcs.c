@@ -20,7 +20,7 @@ typedef struct {
     u8 flags;           /* 0x07: 1 placed, 8 ..., 0x10 ... */
     f32 pos[3];         /* 0x08 */
     u16 heading;        /* 0x14 */
-    s16 hp;             /* 0x16 */
+    u16 hp;             /* 0x16 */
     u8 unk18[0x1E - 0x18];
     u8 state;           /* 0x1E: 1, 2 ... */
     s8 only;            /* 0x1F: only in this random variant (+1; 0: always) */
@@ -409,10 +409,10 @@ s32 func_00652AC0(s32 i, s32 scenario) {
 }
 
 /* Places the scenario's NPCs from their records. */
-#ifdef NON_MATCHING /* first draft; 184 instructions differ (original: 282) */
+#ifdef NON_MATCHING   /* same size (282 words); the original calls the entity registry without a conversion of the record index to 16 bits (2 call sites, 4 words fewer there) and keeps 4 dead delay-slot copies that this C does not produce */
 s32 instantiate_enabled_auxiliary_actor_descriptors_for_room_policy(void) {
-    NpcRecord *r;
     Npc *n;
+    NpcRecord *r;
     s32 i;
     s32 k;
 
@@ -429,9 +429,7 @@ s32 instantiate_enabled_auxiliary_actor_descriptors_for_room_policy(void) {
             register_unique_room_entity_kind_and_id_in_first_free_slot(1, i);
         }
         n->slot = i;
-        n->unk38[0] = r->pos[0];
-        n->unk38[1] = r->pos[1];
-        n->unk38[2] = r->pos[2];
+        *(Vec3 *)n->unk38 = *(Vec3 *)r->pos;
         n->unk92 = r->heading;
         n->unk544 = r->hp;
         *(s8 *)&n->unk31[2] = r->variant;
@@ -482,12 +480,17 @@ s32 instantiate_enabled_auxiliary_actor_descriptors_for_room_policy(void) {
             break;
         case 0x64:
             n->update = dispatch_actor_6bda50_eight_command_states_and_common_post_steps_candidate;
-            if (r->unk38[0] == 9) {
-                n->unk1150 = 0x28;
-            } else if (r->unk38[0] == 6) {
-                n->unk1150 = 0x14;
-            } else {
+            switch (r->unk38[0]) {
+            default:
+            case 3:
                 n->unk1150 = 0;
+                break;
+            case 6:
+                n->unk1150 = 0x14;
+                break;
+            case 9:
+                n->unk1150 = 0x28;
+                break;
             }
             break;
         case 0x6A:
