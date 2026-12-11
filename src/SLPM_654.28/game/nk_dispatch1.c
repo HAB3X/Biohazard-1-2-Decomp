@@ -491,3 +491,441 @@ s32 replace_first_content_and_redistribute_pair_quantities_candidate(ItemSlot *a
     }
     return r;
 }
+s32 is_locally_controlled_actor(void *o);
+void func_34B330(u16 id);
+ItemInfo *ItemSlot_TypeInfo(ItemSlot *a);
+s16 ItemSlot_GetFullCount(u8 slot);
+void Char_TidyItems(void *o);
+void remove_actor_inventory_reference_and_detach_selected_instances_candidate(void *o, s32 id);
+
+/* Uses up one of the item in the slot, or turns the item into the one its type names. */
+s32 consume_or_transform_resource_by_template_flags_candidate(void *o, s32 slot);
+#ifdef NON_MATCHING   /* the result flag lands in s0 and the slot pointer in s1 (swapped), and the two early returns of 0 are laid out differently (about 41 of 83 words differ) */
+s32 consume_or_transform_resource_by_template_flags_candidate(void *o, s32 slot) {
+    ItemSlot *item;
+    s32 result;
+
+    result = 0;
+    if (o == 0) {
+        return 0;
+    }
+    item = &D_003967D0[(u16)slot];
+    if (item->active == 0) {
+        return 0;
+    }
+    if (is_locally_controlled_actor(o) == 1) {
+        func_34B330(item->unk6);
+    }
+    if (ItemSlot_TypeInfo(item)->flags & 0x40000) {
+        item->unk24 = item->unk24 - 1;
+        result = 1;
+        if (item->unk24 <= 0) {
+            remove_actor_inventory_reference_and_detach_selected_instances_candidate(o, (u8)slot);
+            Char_TidyItems(o);
+            ItemSlot_UseUp((u8)slot);
+            result = 1;
+        }
+        return result;
+    } else if (ItemSlot_TypeInfo(item)->flags & 0x80000) {
+        ItemSlot_SetItem(item, ItemSlot_TypeInfo(item)->becomes);
+        result = 1;
+        if (item->unk6 == 0x3717) {
+            item->unk24 = ItemSlot_GetFullCount((u8)slot);
+            result = 1;
+        }
+    }
+    return result;
+}
+#endif
+
+s16 Item_FindCombine(ItemSlot *a, ItemSlot *b, void *out);
+s8 swap_positive_resource_quantity(ItemSlot *a, ItemSlot *b);
+s8 transfer_resource_quantity(ItemSlot *a, ItemSlot *b, s16 n);
+s8 transfer_resource_quantity_to_capacity(ItemSlot *a, ItemSlot *b, s16 n);
+
+/* Moves quantity between two owned items according to how they combine; returns what the transfer returned. */
+s32 apply_owned_resource_quantity_pair_operation_candidate(u8 item, u8 other, s16 n);
+s32 apply_owned_resource_quantity_pair_operation_candidate(u8 item, u8 other, s16 n) {
+    s32 result = 0;
+    ItemSlot *a;
+    ItemSlot *b;
+    s16 out;
+    s32 flags;
+
+    if (n <= 0) {
+        return 0;
+    }
+    a = &D_003967D0[item];
+    if (a->active == 0) {
+        return 0;
+    }
+    if (a->owner != 0) {
+        flags = ItemSlot_TypeInfo(a)->flags;
+        if ((flags & 0xC01) && (flags & 0x100000)) {
+            b = &D_003967D0[other];
+            if (b->active != 0 && b->owner != 0) {
+                s16 k = Item_FindCombine(a, b, &out);
+
+                if (k == 13) {
+                    result = transfer_resource_quantity(a, b, n);
+                } else if (k == 11) {
+                    result = swap_positive_resource_quantity(b, a);
+                } else if (k == 12) {
+                    result = swap_positive_resource_quantity(a, b);
+                } else if (k == 1) {
+                    result = transfer_resource_quantity_to_capacity(a, b, n);
+                }
+            }
+        }
+    }
+    return result;
+}
+#include "room.h"
+
+/* The actor a door or pickup contact proxy acts on. */
+typedef struct {
+    u8 pad0[0x2 - 0x0];
+    u8 unk2;                    /* 0x2: the contact's group */
+    u8 player;                  /* 0x3 */
+    u8 pad4[0x34 - 0x4];
+    struct ContactOwner *owner; /* 0x34 */
+    u8 pad38[0xAB8 - 0x38];
+    s8 unkAB8;                  /* 0xAB8 */
+    u8 unkAB9;                  /* 0xAB9: the message */
+    s8 unkABA;                  /* 0xABA */
+    s8 unkABB;                  /* 0xABB: the model */
+    f32 stand[3];               /* 0xABC */
+    s32 unkAC8;                 /* 0xAC8 */
+    f32 unkACC;                 /* 0xACC */
+    s8 unkAD0;                  /* 0xAD0 */
+    s8 unkAD1;                  /* 0xAD1 */
+    u8 padAD2[0xC82 - 0xAD2];
+    u8 unkC82;                  /* 0xC82: the item slot in hand */
+} ContactActor;
+
+struct ContactOwner {
+    u8 pad0[0x85C];
+    s32 unk85C;                 /* 0x85C */
+};
+
+/* A contact proxy: its door, its answer and what the touch costs or sets. */
+typedef struct {
+    u8 pad0[0x34 - 0x0];
+    ContactActor *actor;        /* 0x34 */
+    u8 pad38[0x3E - 0x38];
+    u8 kind;                    /* 0x3E */
+    u8 pad3F;
+    s32 slot;                   /* 0x40 */
+    u8 part;                    /* 0x44 */
+    u8 pad45[0x48 - 0x45];
+    s32 door;                   /* 0x48 */
+    s32 heading;                /* 0x4C */
+    s32 id;                     /* 0x50 */
+    u8 pad54[0x58 - 0x54];
+    s32 mode;                   /* 0x58 */
+    u8 pad5C[0x64 - 0x5C];
+    s16 hp;                     /* 0x64 */
+    s16 power;                  /* 0x66 */
+    u16 text;                   /* 0x68 */
+    s32 item;                   /* 0x6C */
+    u8 pad70[0x72 - 0x70];
+    s8 unk72;                   /* 0x72 */
+    u8 pad73;
+    u16 unk74;                  /* 0x74 */
+} ContactProxy;
+
+extern u8 D_004747C1[][0x60];
+extern u16 D_003967D6[][0x1E];
+extern u16 D_003065AC[];
+extern Vec3 D_006D7600[];
+extern Vec3 D_006D7630[];
+extern Vec3 D_006D7660[];
+extern Vec3 D_006D7690[];
+
+void func_00590B40(s32 a);
+void func_003404F0(f32 *out, const f32 *a, const f32 *b);
+void flmatGetTrans(f32 *out, const f32 *m);
+void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
+s32 is_locally_controlled_actor(void *o);
+void request_mode2_spk_text(s32 a, s32 b, s32 c);
+void request_mode0_spk_text_with_explicit_delay_lifetime_and_priority(u16 text, s32 a, s32 b, s32 c);
+void request_bank1_sound_no_owner(s32 pos, s32 id);
+void consume_matching_primary_inventory(void *o, u16 item);
+s16 random_content_value_by_difficulty(s16 power, u8 slot, s32 a);
+s32 select_object_scene_program_code(u8 part, s32 a);
+void route_eight_byte_type_seven_three(u8 room, u8 slot, s32 a, s32 b);
+void set_room_flag_channel_two(u8 room, u8 slot, s32 a);
+void set_missing_session_flag(s32 kind, s32 number);
+
+#define CONTACT_MTX(p) ((f32 *)&D_00470090.partMtx[(p)->part])
+
+#ifdef NON_MATCHING /* 953 against 974 instructions: the original lays its branches and the repeated pose and direction blocks out differently, so the words diverge from the first branch */
+/* Works out what a touched contact proxy makes its actor say and where it stands to answer, by group, door state and mode. */
+void collision_proxy_classify_kind_two_room_mask_contact_and_publish_target_candidate(ContactProxy *p) {
+    f32 pos[3];
+    f32 dir[3];
+    ContactActor *a = p->actor;
+    s32 told = 0;
+    s32 st;
+
+    switch (a->unk2) {
+    case 0:
+        if (p->mode == 2) {
+            if (D_004747C1[p->slot][0] == 1) {
+                return;
+            }
+            goto enter;
+        }
+        if (D_004747C1[p->slot][0] == 0 && !((1 << p->slot) & D_0048AFB0[D_003065AC[0]][2])) {
+        enter:
+        a->unkAD0 = p->slot;
+        if (p->kind == 5) {
+            if (a->player == D_0048BF7D[0] && p->mode == 0 && D_004747C1[p->slot][0] == 0
+                && !(D_0048AFB0[D_003065AC[0]][3] & (1 << p->slot))) {
+                a->unkAB8 = 1;
+                a->unkAD0 = p->slot;
+                a->unkAD1 = p->id;
+                a->unkAB9 = D_0023A8F0[p->door] + 0x18;
+                if (!(D_0048AFB0[D_003065AC[0]][5] & (1 << p->slot))) {
+                    FlagWord_SetTold(D_003065AC[0], p->slot, 3);
+                }
+                D_00476DC5[D_0048BF7D[0]] = 1;
+                if (is_locally_controlled_actor(a) != 0) {
+                    D_0048AFB0[D_003065AC[0]][1] |= (u16)(1 << p->slot);
+                }
+                goto place;
+            }
+            return;
+        }
+        if (D_0048AFB0[D_003065AC[0]][0] & (1 << p->slot)) {
+            if (p->mode != 0) {
+                a->unkAB9 = 0;
+            } else {
+                switch (p->kind) {
+                case 2: {
+                    u16 held = D_003967D6[a->unkC82][0];
+
+                    if (held >= 0x19E && held < 0x1A2) {
+                        a->unkAB9 = D_0023A8F0[p->door] + 0x21;
+                        a->unkAB8 = 1;
+                        p->hp = 0xC8;
+                        if (is_locally_controlled_actor(a) != 0) {
+                            D_0048AFB0[D_003065AC[0]][1] |= (u16)(1 << p->slot);
+                        }
+                        clear_gameplay_ui_owner_gate_and_close_candidate();
+                    } else if (p->item == held) {
+                        if (is_locally_controlled_actor(a) != 0) {
+                            func_00590B40(1);
+                            request_mode2_spk_text(2, 0x28, 0x3C);
+                            D_0048AFB0[D_003065AC[0]][1] |= (u16)(1 << p->slot);
+                        }
+                        a->unkAB9 = D_0023A8F0[p->door] + 3;
+                        a->unkAB8 = 1;
+                        FlagWord_ClearTold(D_003065AC[0], p->slot, 0);
+                        consume_matching_primary_inventory(a, p->item);
+                        clear_gameplay_ui_owner_gate_and_close_candidate();
+                    } else {
+                        a->unkAB9 = 0;
+                    }
+                    break;
+                }
+                case 6:
+                    if (p->hp != 0) {
+                        if (!(D_0048AFB0[D_003065AC[0]][5] & (1 << p->slot))) {
+                            p->hp -= random_content_value_by_difficulty(p->power, a->unkC82, 1);
+                        }
+                        if (p->hp <= 0) {
+                            a->unkAB9 = D_0023A8F0[p->door] + 0x25;
+                            if (is_locally_controlled_actor(a) != 0) {
+                                request_mode2_spk_text(2, 0x1E, 0x28);
+                            }
+                            FlagWord_ClearTold(D_003065AC[0], p->slot, 0);
+                            a->unkAB8 = 1;
+                        } else {
+                            a->unkAB9 = D_0023A8F0[p->door] + 0x23;
+                            a->unkAB8 = 0;
+                            request_bank1_sound_no_owner(a->owner->unk85C + 0x30, select_object_scene_program_code(p->part, 1));
+                        }
+                    }
+                    break;
+                default:
+                    if (is_locally_controlled_actor(a) != 0) {
+                        func_00590B40(1);
+                        D_0048AFB0[D_003065AC[0]][1] |= (u16)(1 << p->slot);
+                    }
+                    if (p->item == -2) {
+                        if (is_locally_controlled_actor(a) != 0) {
+                            request_mode2_spk_text(2, 0x28, 0x3C);
+                        }
+                        a->unkAB9 = D_0023A8F0[p->door] + 9;
+                        FlagWord_ClearTold(D_003065AC[0], p->slot, 0);
+                    } else {
+                        a->unkAB9 = D_0023A8F0[p->door] + 5;
+                        if (is_locally_controlled_actor(a) != 0) {
+                            if (p->text != 0xFFFF) {
+                                request_mode0_spk_text_with_explicit_delay_lifetime_and_priority(p->text, 0x14, 0x28, 3);
+                            }
+                            func_00590B40(1);
+                            D_0048AFB0[D_003065AC[0]][1] |= (u16)(1 << p->slot);
+                        }
+                    }
+                    a->unkAB8 = 1;
+                    break;
+                }
+            }
+            a->unkABA = 0;
+            goto place;
+        }
+        if (p->kind == 2) {
+            return;
+        }
+        if (p->kind == 6) {
+            return;
+        }
+        switch (p->mode) {
+        case 0:
+            if (is_locally_controlled_actor(a) != 0) {
+                func_00590B40(1);
+                D_0048AFB0[D_003065AC[0]][1] |= (u16)(1 << p->slot);
+            }
+            if (D_0048AFB0[D_003065AC[0]][3] & (1 << p->slot)) {
+                a->unkAB9 = D_0023A8F0[p->door] + 0x27;
+                told = 1;
+                if (is_locally_controlled_actor(a) != 0) {
+                    request_mode2_spk_text(1, 0x28, 0x3C);
+                }
+            } else {
+                a->unkAB9 = D_0023A8F0[p->door] + 1;
+                FlagWord_ClearTold(D_003065AC[0], p->slot, 3);
+                told = 1;
+            }
+            goto answer;
+        case 1:
+            if (is_locally_controlled_actor(a) != 0) {
+                func_00590B40(1);
+                D_0048AFB0[D_003065AC[0]][1] |= (u16)(1 << p->slot);
+            }
+            a->unkACC = 168.0f;
+            told = 1;
+            a->unkAB9 = 0x1A;
+            goto answer;
+        case 2:
+            if (D_004747C1[p->slot][0] == 0) {
+                route_eight_byte_type_seven_three(D_003065AC[0], p->slot, 1, 2);
+                set_room_flag_channel_two(D_003065AC[0], p->slot, 1);
+                a->unkAB9 = 0x1D;
+            } else {
+                route_eight_byte_type_seven_three(D_003065AC[0], p->slot, 0, 2);
+                set_room_flag_channel_two(D_003065AC[0], p->slot, 0);
+                a->unkAB9 = 0x1E;
+            }
+            goto answer;
+        case 3:
+            if (is_locally_controlled_actor(a) != 0) {
+                func_00590B40(1);
+                D_0048AFB0[D_003065AC[0]][1] |= (u16)(1 << p->slot);
+            }
+            a->unkACC = 168.0f;
+            told = 1;
+            a->unkAB9 = 0x29;
+        answer:
+            a->unkAB8 = 1;
+            a->unkABA = 0;
+            a->unkAD0 = p->slot;
+            a->unkAD1 = p->id;
+        place:
+            flmatGetTrans(pos, CONTACT_MTX(p));
+            if (a->unkAB9 == 0x1A || a->unkAB9 == 0x29) {
+                flvecApplyMat33(dir, &D_006D7630[p->door].x, CONTACT_MTX(p));
+            } else {
+                flvecApplyMat33(dir, &D_006D7600[p->door].x, CONTACT_MTX(p));
+            }
+            if (told != 0 && p->unk72 == 1) {
+                p->unk72 = -1;
+                set_missing_session_flag((s32)(p->unk74 & 0xF000) >> 12, p->unk74 & 0x1FF);
+            }
+            break;
+        }
+        goto tail;
+        } else {
+            return;
+        }
+    case 1:
+        a->unkABA = 0;
+        a->unkAD0 = p->slot;
+        a->unkAD1 = p->id;
+        if (D_0048AFB0[D_003065AC[0]][0] & (1 << p->slot)) {
+            a->unkAB9 = D_0023A8F0[p->door] + 5;
+        } else {
+            a->unkAB9 = D_0023A8F0[p->door] + 1;
+        }
+        flmatGetTrans(pos, CONTACT_MTX(p));
+        if (a->unkAB9 == 0x1A || a->unkAB9 == 0x29) {
+            flvecApplyMat33(dir, &D_006D7630[p->door].x, CONTACT_MTX(p));
+        } else {
+            flvecApplyMat33(dir, &D_006D7600[p->door].x, CONTACT_MTX(p));
+        }
+        goto tail;
+    case 2:
+        st = D_004747C1[p->slot][0];
+        if (st == 2) {
+            a->unkAB9 = 7;
+            a->unkAB8 = 1;
+            flmatGetTrans(pos, CONTACT_MTX(p));
+            if (a->player == 0x29 || a->player == 0x1B || a->player == 0x16 || a->player == 1) {
+                flvecApplyMat33(dir, &D_006D7660[p->door].x, CONTACT_MTX(p));
+            }
+            goto tail;
+        } else if (st == 0) {
+            if (D_0048AFB0[D_003065AC[0]][0] & (1 << p->slot)) {
+                a->unkAB9 = D_0023A8F0[p->door] + 0x27;
+            } else {
+                switch (p->mode) {
+                case 0:
+                    if (D_0048AFB0[D_003065AC[0]][2] & (1 << p->slot)) {
+                        a->unkAB9 = 7;
+                    } else if (D_0048AFB0[D_003065AC[0]][3] & (1 << p->slot)) {
+                        a->unkAB9 = D_0023A8F0[p->door] + 0x27;
+                    } else {
+                        a->unkAB9 = D_0023A8F0[p->door] + 1;
+                    }
+                    break;
+                case 1:
+                    a->unkACC = 168.0f;
+                    a->unkAB9 = 0x1A;
+                    break;
+                case 2:
+                    break;
+                case 3:
+                    a->unkACC = 168.0f;
+                    a->unkAB9 = 0x29;
+                    break;
+                default:
+                    return;
+                }
+            }
+            flmatGetTrans(pos, CONTACT_MTX(p));
+            if (a->player == 0x29 || a->player == 0x1B || a->player == 0x16 || a->player == 1) {
+                if (a->unkAB9 == 0x27 || a->unkAB9 == 0x28) {
+                    flvecApplyMat33(dir, &D_006D7690[p->door].x, CONTACT_MTX(p));
+                } else {
+                    flvecApplyMat33(dir, &D_006D7660[p->door].x, CONTACT_MTX(p));
+                }
+            }
+            a->unkAB8 = 1;
+            goto tail;
+        } else if (st != 1) {
+            goto tail;
+        }
+        break;
+    default:
+    tail:
+        func_003404F0(a->stand, pos, dir);
+        a->unkAC8 = p->heading;
+        a->unkAB8 = 1;
+        a->unkABB = p->part;
+        break;
+    }
+}
+#endif
+

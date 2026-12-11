@@ -829,3 +829,32 @@ void request_positional_sound_and_smooth_gain_pan_changes_over_four_updates_cand
         return;
     }
 }
+void func_005A1680(DrawObjFull *o, s16 motion);
+s32 advance_actor_animation_track_and_extract_motion_candidate(DrawObjFull *o, u16 layer, f32 speed);
+s32 tick_primary_animation_and_accumulate_root_motion_across_wrap_boundary(DrawObjFull *o, f32 speed);
+void restore_model_node_track_ids_from_kind_table(DrawObjFull *o);
+
+/* Steps an actor's motion by tick: a single-layer set with a compatible node layout is stepped under temporary node track ids,
+   any other set is stepped layer by layer. */
+s8 advance_actor_motion_with_temporary_node_track_ids_candidate(f32 tick, DrawObjFull *o);
+#ifdef NON_MATCHING   /* 4 words: in the single-layer path the original sign-extends the step result into v0 before the restore call and returns v0 unsaved; mine keeps it in a saved register */
+s8 advance_actor_motion_with_temporary_node_track_ids_candidate(f32 tick, DrawObjFull *o) {
+    u8 *set = o->motions[0];
+    s32 i;
+    s8 r;
+
+    if (set[1] == 1) {
+        if (is_motion_resource_node_layout_compatible_candidate(o, o->unk1F2)) {
+            func_005A1680(o, o->unk1F2);
+            r = advance_actor_animation_track_and_extract_motion_candidate(o, 0, tick);
+            restore_model_node_track_ids_from_kind_table(o);
+            return r;
+        }
+        return tick_primary_animation_and_accumulate_root_motion_across_wrap_boundary(o, tick);
+    }
+    for (i = set[0] + 1; (u32)i < (u32)(set[0] + set[1]); i++) {
+        advance_actor_animation_track_and_extract_motion_candidate(o, i, tick);
+    }
+    return advance_actor_animation_track_and_extract_motion_candidate(o, set[0], tick);
+}
+#endif

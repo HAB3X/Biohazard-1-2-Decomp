@@ -388,3 +388,41 @@ void draw_offset_predefined_modal_text_pass(s64 modal) {
     }
 }
 #endif
+extern char D_0064A9E0[];
+extern char D_005F2A38[];
+extern u8 D_0064AF81[];
+
+inline static int is_kanji_lead(u8 c) {
+    return (c >= 0x80 && c < 0xA0) || (c >= 0xE0 && c < 0x100);
+}
+
+/* Copies the text up to the next closing angle bracket into D_0064A9E0 and steps past the bracket; with no bracket
+   within 0x19 bytes or at a two-byte character it stores the fixed text D_005F2A38 and sets error code 2 in D_0064AF81. */
+void extract_bounded_angle_bracket_markup_token_or_end_error(void) {
+    char *dst = D_0064A9E0;
+    u16 n;
+    s8 c;
+
+    memset(D_0064A9E0, 0, 0x1E);
+    n = 0;
+    while (1) {
+        c = *D_0064AF7C[0];
+        *dst = c;
+        if (c != 0x3E) {
+            D_0064AF7C[0]++;
+            n++;
+            dst++;
+            if (n < 0x19) {
+                if (is_kanji_lead(*D_0064AF7C[0]) == 0) {
+                    continue;
+                }
+            }
+            memset(D_0064A9E0, 0, 0x1E);
+            strcpy(D_0064A9E0, D_005F2A38);
+            D_0064AF81[0] = 2;
+        } else {
+            D_0064AF7C[0]++;
+        }
+        break;
+    }
+}
