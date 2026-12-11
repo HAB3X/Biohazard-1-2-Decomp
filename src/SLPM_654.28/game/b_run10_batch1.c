@@ -514,3 +514,89 @@ void tick_actor_6d6de0_scenario16_wait_for_flag_candidate(Thing *t) {
         return;
     }
 }
+
+typedef struct {
+    u8 unk0[0xA];
+    s8 unkA;
+    u8 unkB;
+    u8 unkC[0x20C - 0xC];
+    f32 unk20C;
+    u8 unk210;
+    s8 unk211;
+    u8 unk212[0xBA8 - 0x212];
+    f32 unkBA8;
+    u8 unkBAC[0xC83 - 0xBAC];
+    u8 unkC83;
+    u8 unkC84[4];
+    u8 unkC88[0xF80 - 0xC88];
+    s32 unkF80;
+} FrameReqView;
+typedef struct {
+    u8 unk0[2];
+    u8 item;
+    u8 unk3[0x24 - 3];
+    s16 unk24;
+} FrameReqSlot;
+s32 animation_event_crosses_frame_candidate_00543460(f32 frame, f32 speed, s32 layer);
+s8 Char_UseItem(void *o, s32 mode, u8 item, u8 other, s32 holder);
+void *ItemSlot_GetInfo(u8 item);
+void tick_actor_animation_tracks_candidate(f32 speed, void *o);
+
+/* Advances the actor's frame request: uses the item when the event frame is crossed, then settles the action byte. */
+void advance_actor_frame_request_and_select_completion_phase_b_candidate(FrameReqView *o, FrameReqSlot *s, s8 act);
+#ifdef NON_MATCHING   /* 1 word fewer and a few shifted: the 00543460 call sets its int argument in a0 instead of a1, and the final if-chain puts the lui of 0x48BF7D into a delay slot rather than after the branch */
+void advance_actor_frame_request_and_select_completion_phase_b_candidate(FrameReqView *o, FrameReqSlot *s, s8 act) {
+    if (animation_event_crosses_frame_candidate_00543460(o->unk20C, 1.0f, 1) != 0) {
+        switch (Char_UseItem(o, 0, s->item, o->unkC84[o->unkC83], 1)) {
+        case 3:
+            o->unkB = 0xFF;
+            break;
+        default:
+            break;
+        }
+    }
+    tick_actor_animation_tracks_candidate(o->unkBA8, o);
+    if (o->unk211 & 0x40) {
+        if (s->unk24 == ((s16 *)ItemSlot_GetInfo(s->item))[4] || o->unkB == 0xFF) {
+            o->unkB = 0xFF;
+            o->unkA = act;
+        } else if (((u8 *)o)[3] == D_0048BF7D[0] && !(o->unkF80 & 0x800)) {
+            o->unkB = 0xFF;
+            o->unkA = act;
+        }
+    }
+}
+#endif
+
+void func_00340210(s32 x, s32 y, s32 z, f32 *m);
+typedef struct {
+    f32 v[3];
+} V3F;
+
+/* Casts a ray of the given length from the actor along its yaw and the pitch offset; on a surface hit it writes the
+   hit point and the surface normal and returns 1. */
+s32 trace_actor_6c_pitch_yaw_offset_ray_for_surface_normal_and_point_candidate(Thing *t, Vec3 *point, Vec3 *normal, s16 pitch, f32 len) {
+    f32 m[16];
+    s32 kind;
+    V3F hit;
+    V3F dir;
+    Vec3 end;
+    s16 yaw = t->rot[0];
+    s16 tilt = t->rot[1] + pitch;
+
+    dir.v[2] = len;
+    dir.v[1] = 0.0f;
+    dir.v[0] = 0.0f;
+    flmatInit(m);
+    func_00340210(yaw, tilt, 0, m);
+    flvecApplyMat33(&end.x, dir.v, m);
+    func_003404F0(&end.x, &end.x, t->pos);
+    if (shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(t->pos, &end.x, hit.v, dir.v, 0x20FFFF, 0, &kind) != 0) {
+        if ((kind & 0xFF) != 2 && (kind & 0x100000)) {
+            *(V3F *)point = dir;
+            *(V3F *)normal = hit;
+            return 1;
+        }
+    }
+    return 0;
+}

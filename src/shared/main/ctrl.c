@@ -233,13 +233,13 @@ void copy_mapped_input_to_actor(DrawObjFull *p) {
     c->langle = D_0030643A[n].v;
 }
 
-#ifdef NON_MATCHING   /* register use and the order of the loads differ */
+#ifdef NON_MATCHING   /* 24 of 125 words differ: after the call, the order of the loads and of the stores to the repeat field is scheduled differently */
 /* Builds the shared menu controller state from the pads, keeping three frames of history. */
 void build_menu_input_snapshot(void) {
     u32 v;
+    u32 t2;
     u32 t0;
     u32 t1;
-    u32 t2;
 
     D_003063E0.prev[2] = D_003063E0.prev[1];
     D_003063E0.prev[1] = D_003063E0.prev[0];

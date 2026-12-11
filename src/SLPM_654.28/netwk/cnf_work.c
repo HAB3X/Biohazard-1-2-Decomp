@@ -140,3 +140,89 @@ s32 func_00598B80(void) {
     }
     return r;
 }
+
+typedef struct {
+    s16 x, y, w, h;
+    s16 u0, v0, u1, v1;
+    s16 colHi;
+    u16 colLo;
+} F1SprDef;                         /* 0x14 */
+
+typedef struct {
+    s16 x, y, w, h;
+    s32 color;
+    s16 u0, v0, u1, v1;
+} F1SprDesc;
+
+s32 emit_textured_sprite_from_desc(F1SprDesc *);
+
+/* Draws count sprite definitions, shifting each down by dy and trimming one pixel off the right texture edge. */
+void func_00591AE0(F1SprDef *def, s32 count, long dy);
+#ifdef NON_MATCHING   /* the original keeps the addresses of the descriptor fields in saved registers and writes through them (72 words against 56); this plain struct version does not */
+void func_00591AE0(F1SprDef *def, s32 count, long dy) {
+    F1SprDesc d;
+    s32 i;
+
+    for (i = 0; i < count; i++) {
+        d.x = def->x;
+        d.y = def->y;
+        d.y += (s16)dy;
+        d.w = def->w;
+        d.h = def->h;
+        d.u0 = def->u0;
+        d.v0 = def->v0;
+        d.u1 = def->u1;
+        d.u1 -= 1;
+        d.v1 = def->v1;
+        d.color = (def->colHi << 16) | def->colLo;
+        def++;
+        emit_textured_sprite_from_desc(&d);
+    }
+}
+#endif
+extern char *D_0023B628;
+extern s16 D_0068C5F6[];
+void set_second_font_clut(s32, char *);
+void set_second_font_color(u32);
+void set_font_glyph_sizes(s32, s32);
+void set_active_font_draw_order_second_entry(s32);
+void set_active_font_cursor_xy_second_entry(s32, s32);
+void draw_formatted_default_font_text(char *);
+int strlen();
+
+/* Draws the countdown (seconds left, two digits at most) centred on the lower screen. */
+void func_00595320(void) {
+    char buf[8];
+    char *p;
+    char *d;
+    s32 sec;
+    s32 tens;
+    s32 ones;
+    s16 len;
+
+    if (D_0068C5F6[0] > 0) {
+        D_0068C5F6[0]--;
+    }
+    sec = D_0068C5F6[0] / 30;
+    tens = sec / 10;
+    ones = sec % 10;
+    p = buf;
+    if (tens > 0) {
+        d = D_0023B628 + tens * 2;
+        p[0] = d[0];
+        p[1] = d[1];
+        p += 2;
+    }
+    d = D_0023B628 + ones * 2;
+    p[0] = d[0];
+    p[1] = d[1];
+    p[2] = 0;
+    set_second_font_clut(0, p);
+    set_second_font_color(0x80808080);
+    set_font_glyph_sizes(0x16, 0x14);
+    set_active_font_draw_order_second_entry(-0x12);
+    len = strlen(buf);
+    set_active_font_cursor_xy_second_entry((0x280 - len * 0xB) / 2, 0x160);
+    draw_formatted_default_font_text(buf);
+    set_active_font_draw_order_second_entry(-2);
+}

@@ -81,6 +81,15 @@ typedef struct {
     u32 color;                              /* 0x4 */
 } NetBsColor;
 
+/* An item of the browser's page list (NetBrowserWork.unk5FFC0). */
+typedef struct NetBsItem {
+    u8 used;                                /* 0x00 */
+    u8 unk1;
+    u8 type;                                /* 0x02: 4 and 0x13 split the list, 6 and 7 hold a string */
+    u8 unk3[0x64 - 3];
+    u8 *text;                               /* 0x64 */
+} NetBsItem;
+
 typedef struct NetBrowserWork {
     u8 unk00000[0x4BF5C];
     u8 unk4BF5C[0x1000];                    /* 0x4BF5C */
@@ -91,7 +100,9 @@ typedef struct NetBrowserWork {
     u8 unk4F47C[0x4F588 - 0x4F47C];         /* 0x4F47C: a second name cache, also handed to drain_used_browser_decoded_resource */
     u8 unk4F588[0x4F694 - 0x4F588];         /* 0x4F588: the page history (bs_route_queue_back, _forward) */
     u8 unk4F694[0x4F7A0 - 0x4F694];         /* 0x4F694: the request queue (bs_request_queue_add) */
-    u8 unk4F7A0[0x4F97C - 0x4F7A0];         /* 0x4F7A0 */
+    u8 unk4F7A0[0x4F8A4 - 0x4F7A0];         /* 0x4F7A0 */
+    u16 unk4F8A4;                           /* 0x4F8A4: bit 0x20 set: the quit page was asked for */
+    u8 unk4F8A6[0x4F97C - 0x4F8A6];
     u8 unk4F97C[0x4FF6C - 0x4F97C];         /* 0x4F97C: BsUrlSet's work, then the blocks D_0023C090 and D_0023C094
                                              * point at (0x4F980 and 0x4FF48, func_005749A0) */
     NetBsWork works[0x200];                 /* 0x4FF6C */
@@ -105,7 +116,11 @@ typedef struct NetBrowserWork {
     s8 pageTexCount;                        /* 0x609C0 */
     u8 unk609C1[0x60DC4 - 0x609C1];
     u8 unk60DC4;                            /* 0x60DC4: cleared when the account page window is put up (File 2's func_00565BA0) */
-    u8 unk60DC5[0x60DCF - 0x60DC5];
+    u8 unk60DC5[0x60DCA - 0x60DC5];
+    u8 unk60DCA;                            /* 0x60DCA */
+    u8 unk60DCB[0x60DCD - 0x60DCB];
+    u8 unk60DCD;                            /* 0x60DCD: counted up on each page open */
+    u8 unk60DCE[0x60DCF - 0x60DCE];
     u8 texCount;                            /* 0x60DCF: the page textures in texHandle (as MH2's BrowserWork.texCount) */
     u8 cmdBuf[0x8000];                      /* 0x60DD0: the draw commands' strings (as MH2's BrowserWork.cmdBuf) */
     char *unk68DD0;                         /* 0x68DD0: the page to parse */

@@ -399,3 +399,51 @@ void actor_action_one_state1f_secondary_noop(void) {
 /* Empty function. */
 void actor_action_one_state32_noop(void) {
 }
+
+#include "ver.h"
+#include "gamedecl.h"
+#include "object.h"
+
+extern f32 D_006D58F0[][6];
+s32 Player_GetHealthLevel(u8 player);
+void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
+
+/* In step 2 of its action, picks phase 3 or 4: by the chance table for its health level when the table is active,
+   otherwise by the motion frame (below 120: 4, 120 to 130: 3) while the pressed bit 0x20 is set, and then sends its state.
+   Returns 1 when it sent the state. */
+s32 choose_phase_three_or_four_from_scripted_probability_or_frame120_to130_input_window(DrawObjFull *o);
+#ifdef NON_MATCHING   /* 1 word more than the original (93 vs 94): the original keeps the return-0 value out of the branch delay slot (a nop there) and ends the table and frame-window branches in one shared return 0 */
+s32 choose_phase_three_or_four_from_scripted_probability_or_frame120_to130_input_window(DrawObjFull *o) {
+    s32 level;
+
+    if (o->act[2] != 2) {
+        return 0;
+    }
+    if (o->isNpc != 0) {
+        if (o->unkBA0 & 1) {
+            level = 4;
+        } else if (o->unkBA0 & 2) {
+            level = 5;
+        } else {
+            level = Player_GetHealthLevel(o->kind);
+        }
+        if ((f32)(func_001ADEF0(1) % 100) < D_006D58F0[(u8)o->unkB99][level]) {
+            o->act[2] = 3;
+        } else {
+            o->act[2] = 4;
+        }
+    } else if (o->unk1E4 < 130.0f) {
+        if (o->ctrl.pressed & 0x20) {
+            if (o->unk1E4 >= 120.0f && o->unk1E4 < 130.0f) {
+                o->act[2] = 3;
+                serialize_actor_state_message_candidate(o, 1);
+                return 1;
+            }
+            o->act[2] = 4;
+            serialize_actor_state_message_candidate(o, 1);
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif

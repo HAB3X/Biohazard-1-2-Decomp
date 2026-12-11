@@ -49,8 +49,8 @@ typedef struct {
     s32 unk58[10];
 } NbdHeader;
 
-extern u8 *D_003065DC;          /* (Options.unk4C) work memory */
-extern u8 *D_00306640;          /* (Options) */
+extern u8 *D_003065DC[];        /* (Options.unk4C) work memory */
+extern u8 *D_00306640[];        /* (Options) */
 extern u8 *D_0023BCD0;
 extern char D_0022ED60[];   /* "%sPL\\HP%02d.NBD" */
 extern char D_0022ED70[];   /* "COMMON\\" */
@@ -313,11 +313,11 @@ s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 byNumb
 
 /* A character's model file (the release: *.NBD in ROMDATA.AFS): its textures (LZ packed, ids
    0x1000 + 8 * kind, 0x1100 for the high detail), model, motion and what it holds. */
-#ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
-   differently from the original */
+#ifdef NON_MATCHING /* 9 extra words: the name-building branches keep a copy of n = unkBB4 - 1 the original moved into
+   a delay slot and leave two delay slots empty; the rest follows with every branch offset shifted */
 void load_actor_nbd_textures_and_model(s32 slot, DrawObjFull *obj) {
-    char name[0x100];
     NbdHeader hdr;
+    char name[0x100];
     u8 *buf;
     u8 *p;
     u8 *out;
@@ -326,33 +326,39 @@ void load_actor_nbd_textures_and_model(s32 slot, DrawObjFull *obj) {
     s32 size;
     s32 n;
     u8 *held;
+    s32 ntex;
+    s32 tex;
+    s32 cfg;
 
     if (obj->kind >= 0x14) {
         ((Slot1468 *)obj->model)->unk1460 = NULL;
         ((Slot1468 *)obj->model)->unk1464 = NULL;
     }
-    buf = D_003065DC;
+    buf = D_003065DC[0];
     if (obj->unkBB4 != 0) {
-        if (obj->unk54D == 1) {
+        switch (obj->unk54D) {
+        case 1:
             sprintf(name, D_0022ED60, D_0022ED70, obj->unkB98);
-        } else {
+            break;
+        default:
             n = obj->unkBB4 - 1;
             if (n < 10) {
                 sprintf(name, D_0022ED80, D_0022ED70, n);
             } else {
                 sprintf(name, D_0022ED90, D_0022ED70, n);
             }
+            break;
         }
     } else {
         switch (obj->unk54D) {
-        default:
-            sprintf(name, D_0022EDC0, D_0022ED70, obj->unkB98, obj->costume);
+        case 1:
+            sprintf(name, D_0022ED60, D_0022ED70, obj->unkB98);
             break;
         case 0:
             sprintf(name, D_0022EDA0, D_0022ED70, obj->unkB98, obj->costume);
             break;
-        case 1:
-            sprintf(name, D_0022ED60, D_0022ED70, obj->unkB98);
+        default:
+            sprintf(name, D_0022EDC0, D_0022ED70, obj->unkB98, obj->costume);
             break;
         }
     }
@@ -366,12 +372,14 @@ void load_actor_nbd_textures_and_model(s32 slot, DrawObjFull *obj) {
         id = slot * 8 + 0x1000;
     }
     set_current_asset_registry_key(id);
-    if (hdr.tex == 0) {
+    tex = hdr.tex;
+    if (tex == 0) {
         return;
     }
-    p = buf + hdr.tex;
-    out = D_003065DC + 0x180000;
-    for (i = 0; i < hdr.ntex; i++) {
+    p = buf + tex;
+    ntex = hdr.ntex;
+    out = D_003065DC[0] + 0x180000;
+    for (i = 0; i < ntex; i++) {
         size = *(s32 *)p;
         lz_decompress_halfwords(p + 4, out);
         register_texture_bytes((u32)out, id);
@@ -389,10 +397,11 @@ void load_actor_nbd_textures_and_model(s32 slot, DrawObjFull *obj) {
     if (obj->unkBB4 != 0) {
         return;
     }
-    D_0023BCD0 = D_00306640;
-    if (D_0023BCD0 != NULL && hdr.unk44 != 0) {
+    D_0023BCD0 = D_00306640[0];
+    cfg = hdr.unk44;
+    if (D_0023BCD0 != NULL && cfg != 0) {
         p = D_0023BCD0 + obj->kind * 0x1324;
-        flMemcpy(p, buf + hdr.unk44, 0x1324);
+        flMemcpy(p, buf + cfg, 0x1324);
         ((Slot1468 *)obj->model)->unk1460 = p;
         ((Slot1468 *)obj->model)->unk1464 = p + 0x74;
     }
@@ -413,7 +422,7 @@ void load_actor_nbd_textures_and_model(s32 slot, DrawObjFull *obj) {
 void asset_load_named_or_indexed(const char *name, Slot1468 *m, s32 id, u32 flags) {
     char path[0x100];
     NbdHeader hdr;
-    u8 *buf = D_003065DC;
+    u8 *buf = D_003065DC[0];
     u8 *p;
     u8 *out;
     char *s;
@@ -466,7 +475,7 @@ void asset_load_named_or_indexed(const char *name, Slot1468 *m, s32 id, u32 flag
         return;
     }
     p = buf + hdr.tex;
-    out = D_003065DC + 0x180000;
+    out = D_003065DC[0] + 0x180000;
     for (i = 0; i < hdr.ntex; i++) {
         size = *(s32 *)p;
         lz_decompress_halfwords(p + 4, out);
@@ -559,8 +568,9 @@ void func_001A97A0(u8 room, u8 a, u8 b) {
 
 /* The pictures of COMMON\name.NBD as textures from base; ids gets their ids (up to 7, -1
    ends). */
-#ifdef NON_MATCHING /* not matching: register use or instruction order differ; same calls, offsets and constants */
+#ifdef NON_MATCHING /* 78 of 86 words: the original tests 0 < n twice around the loop and keeps base in s1, buf in s2, with unfilled delay slots; ours folds the tests and picks other registers */
 void load_nbd_texture_bundle(const char *name, s16 *ids, s32 base) {
+
     struct {
         s32 w0, off, w2, n, rest[8];
     } hdr;
@@ -584,10 +594,10 @@ void load_nbd_texture_bundle(const char *name, s16 *ids, s32 base) {
     }
     memcpy(&hdr, buf, 0x30);
     set_current_asset_registry_key(base);
-    n = hdr.n;
     if (hdr.off == 0) {
         return;
     }
+    n = hdr.n;
     p = buf + hdr.off;
     tim = (u8 *)D_00306590.unk4C + 0x180000;
     id = (s32 *)(tim + 8);

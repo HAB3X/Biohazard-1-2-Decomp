@@ -69,6 +69,7 @@ extern MotWeapon D_006E5940[];
 
 void flCalcTransVelocity(f32 from, f32 to, f32 *out, AnimRoot *root);
 void flSetMotionEx(void *anim, s32 id, u16 layer);
+void sample_whole_node_tree_tail_adapter(void *anim, f32 frame);
 void func_00192BD0(void *anim, f32 frame, u16 layer); /* frame before layer: the order the original's call sites evaluate them in */
 void copy_track_specific_model_node_transforms_to_secondary_bank_candidate(DrawObjFull *o, u16 layer);
 void consume_model_root_translation_delta(DrawObjFull *o, ObjAnim *a);
@@ -478,6 +479,43 @@ s32 advance_actor_animation_track_and_extract_motion_candidate(DrawObjFull *o, u
         consume_model_root_translation_delta(o, *m);
     }
     blend_actor_animation_track(o, layer);
+    return r;
+}
+
+/* Advances o's layer 0 motion by speed, adds the root travel across a wrap and poses it; the
+   frame advance's result. */
+s8 tick_primary_animation_and_accumulate_root_motion_across_wrap_boundary(DrawObjFull *o, f32 speed) {
+    ObjAnim **m = (ObjAnim **)o->model;
+    ObjLayer *l = (ObjLayer *)&o->unk1E4;
+    f32 prev;
+    Vec3f tmp;
+    s8 r;
+
+    if (D_00306590.unkC) {
+        speed *= 2.0f;
+    }
+    prev = l->start;
+    r = advance_animation_track_frame_and_boundary_flags(l, speed);
+    if (r >= 2) {
+        if (l->start != 0.0f) {
+            sample_whole_node_tree_tail_adapter((*m)->anim, l->start);
+            flCalcTransVelocity(prev, l->unk4, &tmp.x, (*m)->root);
+            flCalcTransVelocity(l->unk8, l->start, R(o), (*m)->root);
+            R(o)[0] += tmp.x;
+            R(o)[1] += Value(tmp.y);
+            R(o)[2] += Value(tmp.z);
+            *(Vec3f *)&R(o)[9] = (*m)->root->delta;
+            (*m)->root->delta.x = 0.0f;
+            (*m)->root->delta.y = 0.0f;
+            (*m)->root->delta.z = 0.0f;
+            return r;
+        }
+        R(o)[9] = 0.0f;
+        R(o)[10] = 0.0f;
+        R(o)[11] = 0.0f;
+    }
+    sample_whole_node_tree_tail_adapter((*m)->anim, l->start);
+    consume_model_root_translation_delta(o, *m);
     return r;
 }
 

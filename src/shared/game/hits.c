@@ -60,12 +60,11 @@ typedef struct Hit {
 /* Adds an attack's damage to target k's total (divided on the targets the scenario marks). */
 #define ADD_DAMAGE(h, k, div)                                                              \
     do {                                                                                   \
-        s16 *total_ = (s16 *)(D_00470090 + 0x4700);                                        \
         if ((k) < 0x10 &&                                                                  \
-            (FIELD(&D_0048AC10, u16, D_00306590.unk1C * 0xC + 0x3A6) & (1 << (k)))) {      \
-            total_[k] = total_[k] + (h)->def2->damage / (div);                             \
+            (D_0048AC10.scenario[D_00306590.unk1C].damageDivided & (1 << (k)))) {          \
+            D_00470090.total[k] += (h)->def2->damage / (div);                              \
         } else {                                                                           \
-            total_[k] += (s16)(h)->def2->damage;                                           \
+            D_00470090.total[k] += (s16)(h)->def2->damage;                                 \
         }                                                                                  \
     } while (0)
 
@@ -81,7 +80,10 @@ typedef struct {
 } Vec3f;
 
 extern Hit *D_0023BDA0;
-extern u8 D_00470090[0x6D40];
+extern struct {
+    u8 unk0[0x4700];
+    s16 total[0x10];    /* 0x4700: each target's damage so far */
+} D_00470090;
 extern u8 *D_003937A0[0x40];    /* the objects that can be hit this frame */
 
 void func_005A9890(Hit *h);
@@ -95,8 +97,8 @@ s32 test_related_actor_flag_clear(u8 *o);
 void apply_pending_route_edge_values(void);
 void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
 
-/* Once a frame. */
-#ifdef NON_MATCHING /* not matching: File 1: 205 instructions differ (original: 405), File 2: 351 instructions differ (original: 445) */
+/* Once a frame: runs each attack's hit test, books its damage and ends the spent ones. */
+#if !defined(VERSION_F2) || defined(NON_MATCHING) /* File 2: 331 of 445 instructions differ */
 void service_linked_contact_packets_dispatch(void) {
     Hit *h = D_0023BDA0;
     Hit *next;
@@ -105,22 +107,37 @@ void service_linked_contact_packets_dispatch(void) {
     s32 r;
     s32 k;
     s32 done;
+    u8 fl;
+    HitDef *d;
 
     while (h != NULL) {
         o = h->owner;
-        if (o == NULL || o[0] == 0 || (o[0x115] & 1)) {
+        if (o == NULL) {
             next = h->next;
             func_005A9890(h);
             h = next;
             continue;
         }
-        h->unk2B = 0;
-        if (o[0x115] & 2) {
+        if (*(s8 *)o == 0) {
+            next = h->next;
+            func_005A9890(h);
+            h = next;
+            continue;
+        }
+        fl = o[0x115];
+        if (fl & 1) {
+            next = h->next;
+            func_005A9890(h);
+            h = next;
+            continue;
+        }
+        if (fl & 2) {
+            h->unk2B = 0;
             h = h->next;
             continue;
         }
-        h->unk2B = 0;
         if (h->active == 0) {
+            h->unk2B = 0;
             h = h->next;
             continue;
         }
@@ -130,14 +147,15 @@ void service_linked_contact_packets_dispatch(void) {
             h = h->next;
             continue;
         }
-        if (h->count == 0) {
+        if (h->count != 0) {
+            if ((h->count & 0xFF) != 0xFF) {
+                TICK(h->count);
+            }
+        } else {
             next = h->next;
             func_005A9890(h);
             h = next;
             continue;
-        }
-        if (h->count != 0xFF) {
-            TICK(h->count);
         }
         if (h->wait != 0) {
             TICK(h->wait);
@@ -145,20 +163,21 @@ void service_linked_contact_packets_dispatch(void) {
             h = h->next;
             continue;
         }
+        d = h->def;
         h->result = 0;
         done = 0;
-        switch (h->def->kind) {
+        switch (d->kind) {
         case 1:
-            r = query_owner_bound_segment_against_scene_and_actor_regions_with_contact_effects_candidate(h, o, h->def, &k, &done);
+            r = query_owner_bound_segment_against_scene_and_actor_regions_with_contact_effects_candidate(h, o, d, &k, &done);
             break;
         case 2:
-            r = query_cached_owner_point_sweep_with_radius_against_actors_and_scene_candidate(h, o, h->def, &k, &done);
+            r = query_cached_owner_point_sweep_with_radius_against_actors_and_scene_candidate(h, o, d, &k, &done);
             break;
         case 3:
-            r = query_owner_bound_segment_with_actor_region_margin_and_scene_effects_candidate(h, o, h->def, &k, &done);
+            r = query_owner_bound_segment_with_actor_region_margin_and_scene_effects_candidate(h, o, d, &k, &done);
             break;
         case 4:
-            r = query_owner_bound_angular_contact_volume_with_scene_length_clipping_candidate(h, o, h->def, &k, &done);
+            r = query_owner_bound_angular_contact_volume_with_scene_length_clipping_candidate(h, o, d, &k, &done);
             break;
         default:
             next = h->next;
@@ -169,49 +188,49 @@ void service_linked_contact_packets_dispatch(void) {
         if (h->result != 0) {
             restore_packet_response_serial(h);
         }
-        if (done == 0) {
-            h = h->next;
-            continue;
-        }
-        if (h->result == 1) {
-            route_packed_sound_byte(o, h->def2->hitSound);
-        }
-        if (r != 0) {
-            if (o != NULL) {
-                switch (o[2]) {
-                case 0:
-                    if (o[3] == D_0048BF60.unk1D) {
-                        ADD_DAMAGE(h, k, 2.0f);
-                    }
-                    break;
-                case 9:
-                    t = h->target;
-                    if (t == NULL) {
-                        break;
-                    }
-                    if (t[2] == 0) {
-                        if (t[3] == D_0048BF60.unk1D) {
+        if (done != 0) {
+            if (h->result == 1) {
+                route_packed_sound_byte(o, h->def2->hitSound);
+            }
+            if (r != 0) {
+                if (o != NULL) {
+                    switch (o[2]) {
+                    case 0:
+                        if (o[3] == D_0048BF60.unk1D) {
                             ADD_DAMAGE(h, k, 2.0f);
                         }
                         break;
+                    case 9:
+                        t = h->target;
+                        if (t == NULL) {
+                            break;
+                        }
+                        if (t[2] == 0) {
+                            if (t[3] == D_0048BF60.unk1D) {
+                                ADD_DAMAGE(h, k, 2.0f);
+                            }
+                            break;
+                        }
+                    default:
+                        if (test_first_room_owner_by_session_mode(D_0048BF60.unk1D) != 0) {
+                            ADD_DAMAGE(h, k, 5.0f);
+                        }
+                        break;
                     }
-                default:
-                    if (test_first_room_owner_by_session_mode(D_0048BF60.unk1D) != 0) {
-                        ADD_DAMAGE(h, k, 5.0f);
-                    }
-                    break;
                 }
+            } else if (h->result == 0 && test_related_actor_flag_clear(o) != 0) {
+                route_packed_sound_byte(o, h->def2->missSound);
             }
-        } else if (h->result == 0 && test_related_actor_flag_clear(o) != 0) {
-            route_packed_sound_byte(o, h->def2->missSound);
-        }
-        if (h->def2->hits < h->hits) {
-            next = h->next;
-            func_005A9890(h);
-            h = next;
+            if (h->def2->hits < h->hits) {
+                next = h->next;
+                func_005A9890(h);
+                h = next;
+                continue;
+            }
+            h->wait = h->def2->interval;
+            h = h->next;
             continue;
         }
-        h->wait = h->def2->interval;
         h = h->next;
     }
     apply_pending_route_edge_values();

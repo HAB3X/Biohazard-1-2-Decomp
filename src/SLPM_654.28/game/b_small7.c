@@ -2,11 +2,21 @@
 
 #include "common.h"
 #include "thing.h"
+#include "object.h"
 
 typedef struct {
-    u8 pad0[4];
+    s8 used;
+    u8 pad1[3];
     u16 type;
-    u8 pad6[0x36];
+    u8 pad6[2];
+    f32 x;
+    u8 padC[4];
+    f32 z;
+    u8 pad14[0x1F - 0x14];
+    s8 halfW;
+    u8 pad20;
+    s8 halfD;
+    u8 pad22[0x3C - 0x22];
 } GridSlot;
 
 typedef struct {
@@ -81,3 +91,38 @@ void save_actor_6d6de0_transform(Thing *t) {
     r->room = t->scenario;
     r->phase = FIELD(t, s32, 0x1150);
 }
+
+/* Sets where an actor stands, and the heading it takes, to go through a room grid object, by the side it faces. */
+void set_actor_room_grid_object_approach_coordinate_and_facing_candidate(DrawObjFull *o, u8 id);
+#ifdef NON_MATCHING   /* 84 vs 89 instructions: the original tests the slot's used flag with a branch over a jump to the end, and sets up both half sizes before the heading; the case layout matches */
+void set_actor_room_grid_object_approach_coordinate_and_facing_candidate(DrawObjFull *o, u8 id) {
+    GridSlot *g = &D_00395720[id & 0x1F];
+    f32 hw, hd;
+
+    if (g != NULL) {
+        if (g->used == 0) {
+            return;
+        }
+        hw = 0.5f * (50.0f * g->halfW);
+        hd = 0.5f * (50.0f * g->halfD);
+        switch ((1 << ((((u16)o->unk92 + 0x2000) / 0x4000) & 3)) & 0xFF) {
+        case 2:
+            o->unkABC[0] = g->x - (50.0f + hw);
+            o->unkAC8 = 0x4000;
+            break;
+        case 8:
+            o->unkABC[0] = g->x + (50.0f + hw);
+            o->unkAC8 = 0xC000;
+            break;
+        case 1:
+            o->unkABC[2] = g->z - (50.0f + hd);
+            o->unkAC8 = 0;
+            break;
+        case 4:
+            o->unkABC[2] = g->z + (50.0f + hd);
+            o->unkAC8 = 0x8000;
+            break;
+        }
+    }
+}
+#endif

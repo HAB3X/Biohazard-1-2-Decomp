@@ -3,6 +3,7 @@
 #include "common.h"
 #include "ver.h"
 #include "object.h"
+#include "thing.h"
 #include "game.h"
 
 extern u8 D_0035FFFF[];
@@ -105,4 +106,89 @@ s32 remap_item_content(DrawObjFull *o, s32 mode, s8 slot) {
     o->unkD92 |= 0x8000;
     o->unkDA2 = slot;
     return result;
+}
+
+typedef struct {
+    u8 pad0[2];
+    u16 id;
+    u8 pad4[2];
+    s16 value;
+    s32 extra;
+    u8 padC[0x18];
+} ListEntry;
+
+typedef struct {
+    u8 pad0[0x140];
+    s32 count;
+    s32 value[15];
+    s32 extra[15];
+} ListOut;
+
+extern struct { ListEntry *list; u8 pad[0x1C]; } D_360E8C[];
+extern u8 D_35FFD0[];
+extern u8 D_360110[];
+
+/* Copies the entries of a slot's list into its output arrays until the 0xFFFF terminator or 15 entries, counting them. */
+void func_005BFE90(s32 slot);
+#ifdef NON_MATCHING   /* register allocation and pointer scheduling differ: 20 of 42 words (the entry pointer, the output base and the count address use other registers, and the extra[] store uses a pre-incremented base) */
+void func_005BFE90(s32 slot) {
+    s32 i;
+    s32 *cnt;
+    ListOut *out;
+    ListEntry *e;
+
+    e = D_360E8C[slot].list;
+    *(s32 *)(D_360110 + slot * 0x8C) = 0;
+    if (e->id != 0xFFFF) {
+        out = (ListOut *)(D_35FFD0 + slot * 0x8C);
+        cnt = &out->count;
+        for (i = 0; i < 15; i++, e++) {
+            if (e->id == 0xFFFF) {
+                break;
+            }
+            *cnt = *cnt + 1;
+            out->value[i] = e->value;
+            out->extra[i] = e->extra;
+        }
+    }
+}
+#endif
+extern u8 D_003E8230[10][0x1170];
+extern f32 D_0023BEE0;
+extern f32 D_0023BEE4;
+extern f32 D_0023BEE8;
+extern u8 D_0023BEEC;
+extern u8 D_0023BEF0;
+s32 Char_IsOutOfGame(void *o, s32 a);
+f32 Thing_MeasureNpcDistance(Thing *t, s8 n);
+
+/* Looks through the ten NPCs for the nearest one within t's range and records it as the best target. */
+void func_00604520(Thing *t, s16 range) {
+    u8 *npc;
+    s16 i;
+
+    for (i = 0; i < 10; i++) {
+        npc = D_003E8230[i];
+        if (Char_IsOutOfGame(npc, 0) != 0) {
+            continue;
+        }
+        if (range < t->unkBF8[1][i]) {
+            D_0023BEE4 = Thing_MeasureNpcDistance(t, i);
+            if (D_0023BEF0 == 0x7F) {
+                D_0023BEF0 = i;
+                D_0023BEEC = 1;
+                D_0023BEE0 = D_0023BEE4;
+            } else if (D_0023BEE0 > D_0023BEE4) {
+                D_0023BEE8 = *(f32 *)(npc + 0x3C) - t->pos[1];
+                if (D_0023BEE8 < 0.0f) {
+                    D_0023BEE8 = D_0023BEE8 * -1.0f;
+                }
+                if ((t->unkC94 & 0x40) || D_0023BEE8 < 170.0f) {
+                    D_0023BEF0 = i;
+                    D_0023BEE0 = D_0023BEE4;
+                    D_0023BEEC = 1;
+                }
+            }
+        }
+    }
 }

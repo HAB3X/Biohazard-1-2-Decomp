@@ -9,9 +9,10 @@ typedef struct {
 } ThingSpeed;
 extern void (*D_006E4A10[])(Thing *);
 extern ThingSpeed D_006F4DC0[];
+extern s32 D_48AD90[];
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 void route_actor_authority_to_alternate_control_bank_or_local_default_candidate(Thing *t);
-s32 return_first_matching_type_c_proxy_payload_only_when_admission_callback_returns_one(u8 type, f32 *pos);
+s32 return_first_matching_type_c_proxy_payload_only_when_admission_callback_returns_one(s32 type, f32 *pos);
 
 /* Runs the handler for the actor's current substate and sets its mode byte to 1. */
 void dispatch_secondary_state(Thing *t) {
@@ -70,3 +71,30 @@ void wait_motion_d_recheck_timer(Thing *t) {
     }
     tick_actor_animation_tracks_candidate(t, D_006F4DC0[t->unkBA1].speed);
 }
+
+/* Finds the first region the actor is inside, latches its index and whether its event is set, then runs the handler for its substate. */
+void latch_first_matching_region_event_then_dispatch_secondary_state(Thing *t);
+#ifdef NON_MATCHING   /* 1 word: the final 'and' of the event bit test has its operands in the other order (and v0,v1,v0 instead of and v0,v0,v1) */
+void latch_first_matching_region_event_then_dispatch_secondary_state(Thing *t) {
+    s8 i;
+    s32 *ev;
+
+    for (i = 0; i < t->unkBAC[4]; i++) {
+        ev = (s32 *)return_first_matching_type_c_proxy_payload_only_when_admission_callback_returns_one(i, t->pos);
+        if (ev != NULL) {
+            break;
+        }
+    }
+    if (i >= t->unkBAC[4]) {
+        t->unkD5B = 0;
+    } else {
+        t->unkD58 = i;
+        if (t->unkD5B != 0 || (((s32 *)D_48AD90)[*ev >> 5] & (1 << (*ev & 0x1F)))) {
+            t->unkD5B = 1;
+        } else {
+            t->unkD5B = 0;
+        }
+    }
+    D_006E4A10[t->act[1]](t);
+}
+#endif

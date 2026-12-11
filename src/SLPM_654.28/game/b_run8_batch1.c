@@ -155,17 +155,26 @@ s8 Nav_NextPoint(Vec3 *out, Vec3 *a, Vec3 *b);
 s32 func_00346C50(f32 *from, f32 *to);
 
 typedef struct {
-    u8 pad[0xFB7];
+    u8 pad[0xBA0];
+    u32 flags;
+    u8 padBA4[0xFB7 - 0xBA4];
     u8 mode;
     s8 sub;
-    u8 padFB9[0x1124 - 0xFB9];
+    u8 padFB9[0xFD0 - 0xFB9];
+    s8 wait;
+    u8 padFD1;
+    u8 step;
+    s8 stepSub;
+    u8 padFD4[0x1124 - 0xFD4];
     Vec3 goal;
+    u8 pad1130[0x1150 - 0x1130];
+    s32 state;
 } ExitView;
 extern Vec3 D_006FBAE8;
 extern Vec3 D_006FBAF8;
 extern u32 D_00477970[][0x10E0 / 4];
 void advance_room_route_script_phase_and_clear_local_subphase_state_candidate(Thing *t);
-void save_actor_6d6de0_transform(void);
+void save_actor_6d6de0_transform();
 
 void Thing_RotateVector(Thing *t, f32 *v, f32 *out);
 void Zone_Trigger(f32 r, f32 *pos, Thing *o, s32 kind);
@@ -625,6 +634,83 @@ void approach_fixed_exit_then_deactivate(Thing *t) {
         advance_room_route_script_phase_and_clear_local_subphase_state_candidate(t);
         FIELD(t, s32, 0x1150) = 0;
         save_actor_6d6de0_transform();
+    }
+}
+
+extern Vec3 D_006FBB08;
+extern Vec3 D_006FBB18;
+extern u32 D_0048AD94[];
+
+/* Places the actor in room 2 when the global flag 0x400 is set, otherwise walks it to the wait point and moves on once
+   it is within 50 units. */
+void place_room_two_actor_then_approach_wait_point_or_skip_on_global400_candidate(Thing *t) {
+    ExitView *g = (ExitView *)t;
+    Vec3 pos;
+    Vec3 dest;
+
+    pos = D_006FBB08;
+    dest = D_006FBB18;
+    if (D_0048AD94[0] & 0x400) {
+        g->wait = 0;
+        g->state = 2;
+        g->step = 0;
+        g->stepSub = 0;
+        save_actor_6d6de0_transform(t);
+        return;
+    }
+    switch (g->step) {
+    case 0:
+        if (!(g->flags & 0x80000)) {
+            if (g->mode != 1) {
+                t->act[0] = 0;
+                t->act[1] = 0;
+                t->act[2] = 0;
+                t->act[3] = 0;
+                g->sub = 0;
+            }
+            g->mode = 1;
+            t->visible = 1;
+        }
+        g->step++;
+        *(Vec3 *)t->pos = pos;
+        t->rot[1] = -0x4000;
+    case 1:
+        g->goal.x = dest.x;
+        g->goal.y = dest.y;
+        g->goal.z = dest.z;
+        Npc_WalkTo(t, &dest.x);
+        if (!(g->flags & 0x80000)) {
+            if (g->mode != 1) {
+                t->act[0] = 0;
+                t->act[1] = 0;
+                t->act[2] = 0;
+                t->act[3] = 0;
+                g->sub = 0;
+            }
+            g->mode = 1;
+            t->visible = 1;
+        }
+        if (!(50.0f <= Char_GetDistance(t, &g->goal.x))) {
+            g->wait = 0;
+            g->state = 1;
+            g->step = 0;
+            g->stepSub = 0;
+            if (!(g->flags & 0x80000)) {
+                if (g->mode != 0) {
+                    t->act[0] = 0;
+                    t->act[1] = 0;
+                    t->act[2] = 0;
+                    t->act[3] = 0;
+                    g->sub = 0;
+                }
+                g->mode = 0;
+                t->visible = 1;
+            }
+            save_actor_6d6de0_transform(t);
+        }
+        break;
+    case 2:
+        break;
     }
 }
 

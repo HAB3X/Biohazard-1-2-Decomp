@@ -544,3 +544,55 @@ s8 RoomObj_ProbeGridFor(GridXY *out, f32 *pos, s8 skip) {
     }
     return r;
 }
+
+typedef struct {
+    f32 v[4][2];
+} Quad8;
+
+typedef struct {
+    f32 v[4];
+} Quad4;
+
+extern Quad8 D_006E5820;
+extern Quad4 D_006E5840;
+extern Quad4 D_006E5850;
+void RoomObj_GetPos(f32 *out, RoomObj *o);
+
+/* The two quads of corners (x, z) around an object's footprint: A pushed out along x, B along z. */
+void build_room_grid_object_pair_of_offset_quads_candidate(RoomObj *o, s32 (*quadA)[2], s32 (*quadB)[2]);
+#ifdef NON_MATCHING   /* 131 of 136 words: the original keeps the addresses of pos.z and off.z in two saved registers across the loop (one more saved register, frame 0x150 not 0x140) and does not take them from the stack pointer each time */
+void build_room_grid_object_pair_of_offset_quads_candidate(RoomObj *o, s32 (*quadA)[2], s32 (*quadB)[2]) {
+    Quad8 corner;
+    Quad4 tableC;
+    Quad4 tableB;
+    Vec3 pos;
+    Vec3 off;
+    f32 mat[16];
+    f32 sx;
+    f32 sz;
+    s32 i;
+
+    corner = D_006E5820;
+    tableC = D_006E5840;
+    tableB = D_006E5850;
+    if (o != NULL) {
+        if (o->active == 0) {
+            return;
+        }
+        sx = 50.0f * o->unk1F[0];
+        sz = 50.0f * o->unk1F[2];
+        RoomObj_GetPos(&pos.x, o);
+        for (i = 0; i < 4; i++) {
+            func_00340310(0, (u16)o->unk14 << 14, 0, mat);
+            off.x = sx * corner.v[i][0];
+            off.y = 0;
+            off.z = sz * corner.v[i][1];
+            flvecApplyMat33_2(&off.x, mat);
+            quadA[i][0] = pos.x + off.x + 10.0f * corner.v[i][0];
+            quadA[i][1] = pos.z + off.z + tableC.v[i];
+            quadB[i][0] = pos.x + off.x + tableB.v[i];
+            quadB[i][1] = pos.z + off.z + 10.0f * corner.v[i][1];
+        }
+    }
+}
+#endif

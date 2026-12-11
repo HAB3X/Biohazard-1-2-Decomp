@@ -58,7 +58,9 @@ extern u8 *D_0023BFB4;
 
 /* The menu state's members that the text-bank loader fills (see UiScreen). */
 typedef struct {
-    u8 pad0[0x3078];
+    u8 pad0[0x3038];
+    u8 unk3038;
+    u8 pad3039[0x3078 - 0x3039];
     s16 unk3078;
     u8 pad307A[0x307E - 0x307A];
     u8 unk307E;
@@ -384,6 +386,62 @@ void func_006B54B0(s32 player) {
         }
     }
 }
+
+extern u8 *D_006FE520[];        /* per action menu: its action list, ended by 0xFF */
+extern s16 D_006FED50[][2];     /* the position of each action's row (x, y) */
+extern UiSprite D_006FED70;     /* the row's background */
+extern UiSprite D_006FED7C;    /* the highlight over the chosen row */
+extern u8 D_00720B82;           /* the chosen row */
+extern u8 D_00720BA0;           /* the popup is open */
+extern u8 D_00720BA1;           /* which action menu */
+void set_active_font_cursor_xy(s32 x, s32 y);
+void set_font_line_and_advance_size(s32 size);
+void set_active_font_packed_rgba(u32 rgba);
+u8 *get_inventory_menu_label(s32 n);
+void func_001B43C0(u8 *text);
+
+/* Draws the item action popup: a background and a label for each action of the open menu, and a highlight behind the
+   chosen one. */
+#ifdef NON_MATCHING   /* 106 vs 123 words: the original keeps the stack addresses of the sprite x and y fields in saved registers and copies the highlight sprite in a 3-step halfword loop; mine copies it with one doubleword and one word move */
+void draw_inventory_action_popup_from_ff_terminated_numeric_action_list_candidate(void) {
+    UiSprite row;
+    UiSprite highlight;
+    u8 *action;
+    s32 i;
+    s16 x;
+    s16 y;
+
+    if (D_00720BA0 == 0) {
+        return;
+    }
+    action = D_006FE520[D_00720BA1];
+    if (action == NULL || ((UiTail *)D_0023BFBC)->unk3038 >= 5) {
+        return;
+    }
+    set_font_line_and_advance_size(0x10);
+    set_active_font_packed_rgba(0x80808080);
+    row = D_006FED70;
+    highlight = D_006FED7C;
+    for (i = 0; *action != 0xFF; i++, action++) {
+        x = D_006FED50[i][0];
+        y = D_006FED50[i][1];
+        row.x = x;
+        row.y = y;
+        draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(&row, 1, -1);
+        if (D_00720B82 == i) {
+            highlight.x = x;
+            highlight.y = y;
+            draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(&highlight, 1, -1);
+        }
+        set_active_font_cursor_xy(x + 0x12, y + 4);
+        if (D_00720BA1 == 9 && *action == 4) {
+            func_001B43C0(get_inventory_menu_label(0xB));
+        } else {
+            func_001B43C0(get_inventory_menu_label(*action - 1));
+        }
+    }
+}
+#endif
 
 /* Draws the whole inventory screen (backdrop pieces, the player tabs and every list) when a player is selected. */
 void func_006B60E0(void) {

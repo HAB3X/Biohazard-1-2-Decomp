@@ -218,3 +218,41 @@ void func_00565CD0(void) {
     }
     D_0023C090->step = 1;
 }
+
+void func_00565C00(void);
+void BsCsInit(void);
+void BsSetRenderState(s32 a, u32 b);
+void func_0056C790(void);
+void show_picture_from_list(s32 n);
+char *strncpy(char *, const char *, u32);
+extern char D_35EBD0[];
+extern char D_35EBDB[];
+
+/* Resets the browser's login form to the default account and shows picture 7. */
+void func_00562100(void) {
+    func_00565C00();
+    D_0023C08C->unk68E81 = 2;
+    D_0023C08C->unk68E80 = 2;
+    D_0023C08C->unk68E82 = 1;
+    SetNextURL((char *)D_0023C08C->unk4F7A0);
+    gBrowserState->pageH = 0;
+    gBrowserState->y = 0;
+    gBrowserState->prevPageMode = 0;
+    gBrowserState->pageMode = 0;
+    BsCsInit();
+    memset(gBrowserState->loginId, 0, 0x11);
+    memset(gBrowserState->password, 0, 0x11);
+    memset(gBrowserState->formLoginId, 0, 0x11);
+    memset(gBrowserState->field2, 0, 0x11);
+    memset(gBrowserState->loginIdSave, 0, 0x11);
+    memset(gBrowserState->field3, 0, 0x11);
+    gBrowserState->unk32 = 0;
+    gBrowserState->menuReached = 0;
+    strncpy((char *)gBrowserState->loginId, D_35EBD0, 0xA);
+    strncpy((char *)gBrowserState->password, D_35EBDB, 8);
+    gBrowserState->page = 0;
+    D_0023C08C->unk68E84 = 2;
+    BsSetRenderState(0x14, 0xFF000000);
+    func_0056C790();
+    show_picture_from_list(7);
+}

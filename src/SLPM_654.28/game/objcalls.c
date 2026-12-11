@@ -3,11 +3,146 @@
    (decomp.me/scratch/27Fn0). */
 
 #include "common.h"
+#include "object.h"
+#include "scene.h"
+#include "thing.h"
+#include "effect.h"
 
 typedef struct Obj250L Obj250L;
+#include "effect.h"
+
+/* The parts of the thing that the landing-effect update reads. */
+typedef struct {
+    u8 pad0[0x38];
+    f32 pos[3];         /* 0x38 */
+    u8 pad44[0xCE4 - 0x44];
+    s16 timer;          /* 0xCE4 */
+    u8 padCE6[2];
+    u8 step;            /* 0xCE8 */
+} LandingFx;
+
+void Thing_RotateVector(void *t, f32 *v, f32 *out);
+void spawn_surface81_effect_at_query_height_with_optional_scale_candidate(f32 *at, f32 *size, s32 a);
 
 void release_render_work_child_matrix_records_candidate(Obj250L *p);
 s32 func_00620530(Obj250L *p);
+
+typedef struct {
+    u8 pad0[1];
+    u8 visible;         /* 0x001 */
+    u8 pad2[2];
+    u8 kind;            /* 0x004 */
+    u8 variant;         /* 0x005 */
+    u8 pad6[2];
+    u8 state;           /* 0x008 */
+    u8 flag9;           /* 0x009 */
+    u8 padA[2];
+    s16 timer;          /* 0x00C */
+    u8 padE[0x32 - 0xE];
+    u8 mode;            /* 0x032 */
+    u8 pad33[0x38 - 0x33];
+    Vec3 pos;           /* 0x038 */
+    Vec3 base;          /* 0x044 */
+    u8 pad50[0x90 - 0x50];
+    s16 rot[3];         /* 0x090 */
+    u8 pad96[2];
+    s16 rotVel[3];      /* 0x098 */
+    u8 pad9E[0xC0 - 0x9E];
+    f32 vel[3];         /* 0x0C0 */
+    f32 acc[3];         /* 0x0CC */
+    f32 off[3];         /* 0x0D8 */
+    u8 padE4[0xF0 - 0xE4];
+    f32 fade;           /* 0x0F0 */
+    u8 padF4[0x214 - 0xF4];
+    f32 opacity;        /* 0x214 */
+    u8 pad218[0x234 - 0x218];
+    s32 spin;           /* 0x234 */
+} SpinFx;
+
+void flmatInit(f32 *m);
+void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
+void flvecApplyMat33(f32 *out, f32 *v, f32 *m);
+void build_render_work_matrix_from_short_angles_and_position_candidate(SpinFx *e);
+u16 func_001ADEF0(s32 n);
+extern f32 D_00239DA4;
+extern f32 D_00239D20;
+
+/* Sets up a spinning particle: random spin speeds, a delay of 5, and a random drift direction and push. */
+void func_0055F580(SpinFx *e);
+#ifdef NON_MATCHING   /* all but the last block match: in the branch for variant != 0 the compiler schedules the float loads, the 1.5 and 10.0 constants and the stores in another order, one instruction shorter (89 words in the original, 88 here), so the later branch offsets shift by one */
+void func_0055F580(SpinFx *e) {
+    f32 t;
+    f32 u;
+
+    e->visible = 1;
+    e->state = 1;
+    e->flag9 = 0;
+    build_render_work_matrix_from_short_angles_and_position_candidate(e);
+    e->base = e->pos;
+    if (e->kind < 2) {
+        e->rotVel[1] = func_001ADEF0(1);
+    } else {
+        e->rotVel[1] = 0;
+    }
+    e->rotVel[0] = func_001ADEF0(1);
+    e->rotVel[2] = func_001ADEF0(1);
+    e->timer = 5;
+    e->fade = D_00239DA4;
+    e->acc[0] = 0.0f;
+    e->acc[1] = D_00239D20;
+    e->acc[2] = 0;
+    e->vel[1] = 5.0f;
+    if (e->variant == 0) {
+        e->vel[0] = 5.0f;
+        e->vel[2] = 0.0f;
+        if (func_001ADEF0(1) & 1) {
+            e->acc[0] = -e->acc[0];
+            e->vel[0] = -e->vel[0];
+        }
+    } else if (e->mode != 5) {
+        t = func_001ADEF0(1) & 3;
+        e->vel[2] = -3.0f - t;
+        u = t - 1.5f;
+        e->vel[1] += u;
+        e->vel[0] = u / 10.0f;
+    }
+}
+#endif
+
+/* Moves a spinning particle: its rotation, its offset (turned by the spin angle) around the base position, the offset's
+   speed and its acceleration; once its delay has run out it fades out and ends. */
+void Effect_UpdateSpinParticle(SpinFx *e) {
+    f32 m[16];
+    f32 rotated[3];
+    s32 left;
+
+    e->rot[0] += e->rotVel[0];
+    e->rot[1] += e->rotVel[1];
+    e->rot[2] += e->rotVel[2];
+    flmatInit(m);
+    func_00340310(0, e->spin, 0, m);
+    flvecApplyMat33(rotated, e->off, m);
+    e->pos.x = e->base.x + rotated[0];
+    e->pos.y = e->base.y + rotated[1];
+    e->pos.z = e->base.z + rotated[2];
+    e->off[0] += e->vel[0];
+    e->off[1] += e->vel[1];
+    e->off[2] += e->vel[2];
+    e->vel[0] += e->acc[0];
+    e->vel[1] += e->acc[1];
+    e->vel[2] += e->acc[2];
+    build_render_work_matrix_from_short_angles_and_position_candidate(e);
+    left = e->timer - 1;
+    e->timer = left;
+    if ((s16)left < 0) {
+        e->opacity -= e->fade;
+        if (e->opacity < 0.0f) {
+            e->opacity = 0.0f;
+            e->state = 2;
+            e->visible = 0;
+        }
+    }
+}
 
 /* Releases an effect's matrix records and returns its slot to the pool. */
 // src: DECOMPME 27Fn0.c func_01F6E490_hospital_b_02 (decomp.me/scratch/27Fn0)
@@ -44,6 +179,60 @@ void func_0055F840(Obj250L *p) {
     func_00620530(p);
 }
 
+/* A spawned spark effect: copies its start position and gives it a random spin and drift. */
+typedef struct {
+    u8 pad0[1];
+    s8 active;          /* 0x01 */
+    u8 pad2[6];
+    s8 unk8;            /* 0x08 */
+    s8 unk9;            /* 0x09 */
+    u8 padA[2];
+    s16 unkC;           /* 0x0C */
+    u8 padE[0x38 - 0xE];
+    Vec3 pos;           /* 0x38 */
+    Vec3 prev;          /* 0x44 */
+    u8 pad50[0x98 - 0x50];
+    s16 spin1;          /* 0x98 */
+    s16 spin0;          /* 0x9A */
+    s16 spin2;          /* 0x9C */
+    u8 pad9E[0xC0 - 0x9E];
+    f32 velX;           /* 0xC0 */
+    f32 velY;           /* 0xC4 */
+    f32 velZ;           /* 0xC8 */
+    f32 unkCC;          /* 0xCC */
+    f32 unkD0;          /* 0xD0 */
+    f32 unkD4;          /* 0xD4 */
+    Vec3 start;         /* 0xD8 */
+    u8 padE4[0xF0 - 0xE4];
+    f32 unkF0;          /* 0xF0 */
+} SparkFx;
+
+extern f32 D_00239D20;
+extern f32 D_00239D24;
+u16 func_001ADEF0(s32 n);
+
+#ifdef NON_MATCHING /* the compiler drops the whole 'rand() & 0' call and stores zero; the original keeps the call and 'and v0,v0,zero' (2 instructions, then the rest of the function shifts) */
+void func_0055F890(SparkFx *p) {
+    p->active = 1;
+    p->unk8 = 1;
+    p->unk9 = 0;
+    p->pos = p->start;
+    p->prev = p->pos;
+    p->spin0 = func_001ADEF0(1) & 0x7FFF;
+    p->spin1 = func_001ADEF0(1) & 0x7FFF;
+    p->spin2 = func_001ADEF0(1) & 0;
+    p->velX = (f32)(func_001ADEF0(1) & 7) - 3.5f;
+    p->velY = 5.0f;
+    p->velZ = (f32)(func_001ADEF0(1) & 0xF) / 10.0f;
+    p->velZ = 0.0f;
+    p->unkCC = 0.0f;
+    p->unkD0 = D_00239D20;
+    p->unkD4 = 0.0f;
+    p->unkC = 5;
+    p->unkF0 = D_00239D24;
+}
+#endif
+
 /* Releases an effect's matrix records and returns its slot to the pool. */
 // src: DECOMPME 27Fn0.c func_01F6E490_hospital_b_02 (decomp.me/scratch/27Fn0)
 void release_room_gated_effect_resources_and_pool_slot_candidate_0055FAF0(Obj250L *p) {
@@ -56,4 +245,790 @@ void release_room_gated_effect_resources_and_pool_slot_candidate_0055FAF0(Obj250
 void release_room_gated_effect_resources_and_pool_slot_candidate_005B92F0(Obj250L *p) {
     release_render_work_child_matrix_records_candidate(p);
     func_00620530(p);
+}
+
+typedef struct RenderEffect {
+    u8 pad0[0xE];
+    s16 unkE;           /* 0x00E */
+    u8 pad10[0x18 - 0x10];
+    void (*draw)(struct RenderEffect *e); /* 0x018 */
+    u8 pad1C[0x200 - 0x1C];
+    f32 unk200[3];      /* 0x200 */
+    u8 pad20C[0x23C - 0x20C];
+    u32 flags;          /* 0x23C */
+    u8 pad240;
+    u8 group;           /* 0x241 */
+} RenderEffect;
+
+typedef struct {
+    u8 pad0[0x18];
+    RenderEffect *effect; /* 0x18 */
+} RenderQueueEntry;
+
+extern Light D_3060D8;
+extern Vec3 D_006D5C00[];
+void *memcpy(void *dst, const void *src, u32 n);
+void flSetRenderState(s32 cmd, u32 arg);
+void publish_base_lighting_block(void);
+void select_top_two_eligible_lights(f32 *p, s32 group);
+
+/* Draws a queued effect with the lighting it needs: a white copy of the first light, or the lights nearest it. */
+void render_queued_resource_instance_with_position_state_candidate(RenderQueueEntry *q) {
+    Light l;
+    RenderEffect *e;
+
+    e = q->effect;
+    memcpy(&l, &D_3060D8, sizeof(Light));
+    l.w[3] = 1.0f;
+    l.w[2] = 1.0f;
+    l.w[1] = 1.0f;
+    l.w[11] = 1.0f;
+    l.w[10] = 1.0f;
+    l.w[9] = 1.0f;
+    if (e->flags & 0x20000) {
+        publish_base_lighting_block();
+        select_top_two_eligible_lights(e->unk200, e->group);
+        e->draw(e);
+        return;
+    }
+    if (e->flags & 0x1000) {
+        memcpy(&l.w[13], &D_006D5C00[e->unkE], sizeof(Vec3));
+        flSetRenderState(0x5A, (u32)&l);
+    } else {
+        publish_base_lighting_block();
+    }
+    select_top_two_eligible_lights(e->unk200, e->group);
+    e->draw(e);
+    if (e->flags & 0x1000) {
+        publish_base_lighting_block();
+    }
+}
+
+/* In step 1 counts its timer down; when it runs out, spawns the surface 0x81 effect 120 units ahead of the thing and
+   moves on to step 2. */
+void func_0055F130(LandingFx *t) {
+    f32 off[3];
+    f32 out[3];
+    f32 at[3];
+    f32 size[3];
+    s16 timer;
+
+    switch (t->step) {
+    case 0:
+        return;
+    case 1:
+        timer = t->timer - 1;
+        t->timer = timer;
+        if (timer <= 0) {
+            *(Vec3 *)at = *(Vec3 *)t->pos;
+            off[0] = 0;
+            off[1] = 0;
+            off[2] = 120.0f;
+            Thing_RotateVector(t, off, out);
+            at[0] += out[0];
+            at[2] += out[2];
+            at[1] = -800.0f;
+            size[0] = 1.0f;
+            size[1] = 1.0f;
+            size[2] = 1.0f;
+            t->step++;
+            spawn_surface81_effect_at_query_height_with_optional_scale_candidate(at, size, 6);
+        }
+        return;
+    case 2:
+        break;
+    }
+}
+/* An item spot: height bounds, the character it is for, the item and the message. */
+typedef struct {
+    u8 unk0[0x20];
+    s32 top;            /* 0x20 */
+    s32 bottom;         /* 0x24 */
+    u8 unk28[0xC];
+    DrawObjFull *who;   /* 0x34 */
+    u8 unk38[8];
+    s32 item;           /* 0x40 */
+    u8 unk44[6];
+    u16 msg;            /* 0x4A */
+} ItemSpotActor;
+
+extern f32 D_006E76E0[];
+
+s32 test_resource_contact_actor_selector_and_expected_boolean_candidate(ItemSpotActor *z, DrawObjFull *o);
+s32 Item_CanTake(u8 who, u8 item);
+void request_mode0_spk_text_with_explicit_lifetime_priority_and_zero_delay(u16 msg, s32 a, s32 b);
+
+/* Sets the pending pick-up and its height band on the character in an item spot. */
+void publish_actor_resource_contact_candidate_and_height_band_candidate(ItemSpotActor *a);
+#ifdef NON_MATCHING   /* 4 words in the prologue: the original tests a0 for NULL and copies it to s1 after loading a->who; this copies first and tests s1 */
+void publish_actor_resource_contact_candidate_and_height_band_candidate(ItemSpotActor *a) {
+    DrawObjFull *o;
+    s32 i;
+    f32 h;
+
+    if (a == NULL) {
+        return;
+    }
+    o = a->who;
+    if (!test_resource_contact_actor_selector_and_expected_boolean_candidate(a, o)) {
+        if (a->msg != 0xFFFF) {
+            request_mode0_spk_text_with_explicit_lifetime_priority_and_zero_delay(a->msg, 0x3C, 3);
+        }
+        return;
+    }
+    o->unkC78 = 1;
+    o->unkC7A = a->item;
+    h = 0.5f * (f32)(a->bottom + a->top) - o->unk38[1];
+    for (i = 0; i < 4; i++) {
+        if (h < D_006E76E0[i]) {
+            break;
+        }
+    }
+    o->unkC79 = i;
+    if (!Item_CanTake(o->kind, a->item)) {
+        o->unkC78 = 3;
+    }
+}
+#endif
+
+#include "game.h"
+#include "item.h"
+
+ItemObj *ItemObj_Alloc(s32 n);
+s16 func_00342450(s16 id);
+void func_00341EB0(void *o);
+void activate_delayed_resource_instance_only_at_exact_zero_counter_candidate(void *o);
+
+/* Starts an item thing for model id with a delayed update, its animation frame halved at the game's slow speed. */
+ItemObj *allocate_resource_instance_with_delayed_update_callback_candidate(s32 id, s32 frame) {
+    ItemObj *o;
+
+    if ((o = ItemObj_Alloc(1)) == NULL) {
+        return NULL;
+    }
+    o->active = 1;
+    o->unk2 = 8;
+    o->id = id;
+    o->unk4 = 0;
+    o->draw = func_00341EB0;
+    o->unk238 = 0xFF;
+    o->update = activate_delayed_resource_instance_only_at_exact_zero_counter_candidate;
+    o->model = func_00342450(id);
+    o->unk1 = 0;
+    o->frame = *(u8 *)0x30659C != 0 ? (s16)frame / 2 : (s16)frame;
+    o->pos[2] = 0.0f;
+    o->pos[1] = 0.0f;
+    o->pos[0] = 0.0f;
+    o->rot[2] = 0;
+    o->rot[1] = 0;
+    o->rot[0] = 0;
+    o->scale[2] = 1.0f;
+    o->scale[1] = 1.0f;
+    o->scale[0] = 1.0f;
+    flmatInit(o->mat);
+    return o;
+}
+
+void rotate_vector_by_low16_turn_angle_about_y_candidate(f32 *v, s32 ang);
+
+/* Places an effect at an actor's position, or at one of its model's joints, plus the offset turned by the actor's heading and raised by 3. */
+void offset_effect_position_from_actor_or_model_node_candidate(f32 *out, DrawObjFull *actor, s32 node, f32 x, f32 z);
+#ifdef NON_MATCHING   /* 5 words: the joint index (node & 0xFF) is kept in a0 instead of a1, so the two andi, the compare, and the joint address loads differ in register only */
+void offset_effect_position_from_actor_or_model_node_candidate(f32 *out, DrawObjFull *actor, s32 node, f32 x, f32 z) {
+    Vec3 off = {0};
+    u8 n;
+
+    if (x != 0.0f || z != 0.0f) {
+        off.x = x;
+        off.y = 0.0f;
+        off.z = z;
+        rotate_vector_by_low16_turn_angle_about_y_candidate(&off.x, actor->unk92);
+    }
+    n = node & 0xFF;
+    if (n != 0xFF) {
+        u8 *joints = (u8 *)actor->model + n * 4;
+        out[0] = off.x + (*(Mat44 **)(joints + 0x820))->m[3][0];
+        out[2] = off.z + (*(Mat44 **)(joints + 0x820))->m[3][2];
+    } else {
+        out[0] = actor->unk38[0] + off.x;
+        out[2] = actor->unk38[2] + off.z;
+    }
+    out[1] += 3.0f;
+}
+#endif
+typedef struct {
+    s16 yaw[4];
+} YawQuad;
+typedef struct {
+    u8 flag[4];
+} FlagQuad;
+typedef struct {
+    Vec3 v[4];
+} PosTab4;
+typedef struct {
+    Vec3 v[2];
+} PosTab2;
+
+extern PosTab2 D_006D5330;
+extern PosTab4 D_006D5350;
+extern YawQuad D_0023A7A8;
+extern FlagQuad D_0023A7B0;
+
+void Job_Clear(void *j);
+void create_pose_shot(s32 a, f32 *m, Vec3 *pos, s32 b);
+void spawn_yaw_pair_and_surface_adjusted_effect3e_candidate(Vec3 *pos, s32 yaw, s32 arg);
+
+/* Places the job's first pose shot and its four optional effects from fixed tables, then clears the job. */
+void func_00544960(s32 *j) {
+    FlagQuad flag;
+    YawQuad yaw;
+    f32 m[16];
+    PosTab2 b;
+    PosTab4 a;
+    s32 i;
+
+    b = D_006D5330;
+    a = D_006D5350;
+    yaw = D_0023A7A8;
+    flag = D_0023A7B0;
+
+    if (j[0x60 / 4] != 0xFF) {
+        flmatInit(m);
+        create_pose_shot(0, m, &b.v[j[0x60 / 4]], 1);
+    }
+    for (i = 1; i < 5; i++) {
+        s32 n = j[0x60 / 4 + i];
+        if (n != 0xFF) {
+            spawn_yaw_pair_and_surface_adjusted_effect3e_candidate(&a.v[n], yaw.yaw[n], flag.flag[n]);
+        }
+    }
+    Job_Clear(j);
+}
+
+typedef struct {
+    s32 keys;           /* 0x0 */
+    s16 unk4;           /* 0x4 */
+    s16 type;           /* 0x6 */
+} PieceChannel;
+
+typedef struct {
+    u8 unk0[4];
+    s32 count;          /* 0x4 */
+    s32 channel[1];     /* 0x8 */
+} PieceChannelList;
+
+typedef struct {
+    u8 unk0[0x808];
+    u8 *lists;          /* 0x808 */
+} PieceSetA;
+
+typedef struct {
+    u8 unk0[4];
+    s32 channelBase;    /* 0x4 */
+} PieceSetB;
+
+typedef struct {
+    u8 unk0[0x18];
+    u8 *a;              /* 0x18 */
+    u8 *b;              /* 0x1C */
+} PieceSets;
+
+typedef struct {
+    u8 unk0[0x10];
+    s16 frame;          /* 0x10 */
+    u8 unk12[0x1E2];
+    PieceSets *sets;    /* 0x1F4 */
+} PieceOwner;
+
+typedef struct {
+    u8 unk0[1];
+    u8 row;             /* 0x1 */
+    u16 block;          /* 0x2 */
+    u8 unk4[0x4C];
+    f32 scale[1];       /* 0x50 */
+} PieceState;
+
+f32 Key_Interpolate(void *, s16, s16, void *);
+
+/* Samples each type-11 channel of a piece and stores one minus its value over 16, times scale. */
+void sample_and_scale_piece_type_eleven_channels_by_supplied_float(PieceOwner *o, PieceState *st, f32 scale);
+#ifdef NON_MATCHING   /* 5 words differ: the pointers and counters sit in different saved registers (sets, a, b swap s3/s4 and the loop counter and row offset swap s1/s2) */
+void sample_and_scale_piece_type_eleven_channels_by_supplied_float(PieceOwner *o, PieceState *st, f32 scale) {
+    PieceSets *sets = o->sets;
+    u8 *b = sets->b;
+    PieceSetA *a = (PieceSetA *)sets->a;
+    u32 i = 0;
+    s32 off = *(s16 *)((u8 *)a + (st->block << 5) + st->row * 2 + 0x1024) * 0x98;
+
+    for (; i <((PieceChannelList *)(a->lists + off))->count; i++) {
+        PieceChannelList *l = (PieceChannelList *)(a->lists + off);
+        PieceChannel *c = (PieceChannel *)(b + ((PieceSetB *)b)->channelBase + l->channel[i] * 8);
+        void *keys = b + c->keys;
+        if (c->type == 11) {
+            f32 *out = &st->scale[i];
+            *out = 1.0f - Key_Interpolate(keys, o->frame, c->unk4, c) / 16.0f;
+            *out = *out * scale;
+        }
+    }
+}
+#endif
+
+extern u8 D_0048BF7D[];
+extern u8 D_0071A05A[];
+extern u8 D_0071A05E[];
+s32 get_first_room_owner(u16 room);
+u8 ItemObj_FindNearestPickup(f32 *pos, u8 *out);
+void activate_actor_animation_track_banks(Thing *t);
+s32 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
+void select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(Thing *t, s32 motion, f32 start);
+void set_variant_f_action_state_and_initialize_counters_candidate(Thing *t, s32 act, s32 step);
+void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 n);
+
+/* Idle action: step 0 starts the idle motion; step 1 waits for the room owner and the actor's row flag, then goes for the nearest pickup. */
+void variant_f_visible_idle_wait_for_resource_then_reentry_seek_candidate(Thing *t) {
+    u8 pick;
+    u8 owner;
+
+    t->unk54A |= 1;
+    t->unk32 = 0;
+    t->unkBA5 = 1;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        t->visible = 1;
+        select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(t, 0, 0.0f);
+        activate_actor_animation_track_banks(t);
+        break;
+    case 1:
+        owner = D_0048BF7D[0];
+        if (owner == get_first_room_owner(t->scenario) && D_0071A05E[t->set * 0x60] != 0) {
+            pick = ItemObj_FindNearestPickup(t->pos, t->unkC44);
+            if (pick != 0) {
+                t->unkC2B = 6;
+                D_0071A05A[t->set * 0x60] = 6;
+                conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x32);
+                set_variant_f_action_state_and_initialize_counters_candidate(t, 5, 5);
+                t->act[3] = pick;
+            }
+        }
+        tick_actor_animation_tracks_candidate(t, 1.0f);
+        break;
+    }
+}
+/* A confirmation task: the step, and the messages for its two exits. */
+typedef struct {
+    u8 unk0[4];
+    s8 step;            /* 0x04 */
+    u8 unk5[0x64 - 5];
+    s32 msg;            /* 0x64 */
+    u16 msgNo;          /* 0x68 */
+    u16 unk6A;
+    u16 msgYes;         /* 0x6C */
+} ConfirmJob;
+
+extern DrawObjFull D_00476DD0[];
+void set_callback_cancel_phase(void *j, s32 a, s32 b);
+void Char_Recover(void *o, s32 a, s32 b);
+void Job_Clear(void *j);
+void publish_actor_pending_interaction_code_candidate(void *o, u8 code);
+void initialize_confirmation_selection_and_register_draw_callback_candidate(void *j, s8 side, s32 b);
+s8 tick_confirmation_input_and_route_parent_task_phase_candidate(void *j, s8 yes, s8 no);
+void display_indexed_task_message_and_two_confirmation_strings_candidate(s32 msg, u16 color);
+void request_mode0_spk_text_with_explicit_lifetime_priority_one(s32 a, s32 d);
+
+/* Runs a yes/no confirmation task for the lead player, ending it when the player's status flag clears. */
+void tick_work_player_flag_gated_confirmation_then_numeric_action_and_message_candidate(ConfirmJob *j);
+#ifdef NON_MATCHING   /* 2 words extra: the switch compares go out with nops in the branch delay slots, where the original fills them with the constants 2 and 3 shared with the call arguments */
+void tick_work_player_flag_gated_confirmation_then_numeric_action_and_message_candidate(ConfirmJob *j) {
+    DrawObjFull *o = &D_00476DD0[D_0048BF60.unk1D];
+
+    set_callback_cancel_phase(j, 3, 0);
+    if (!(o->unkBA0 & 2)) {
+        request_mode0_spk_text_with_explicit_lifetime_priority_one(j->msgYes, 0x3C);
+        j->step = 3;
+    }
+    switch (j->step) {
+    case 0:
+        initialize_confirmation_selection_and_register_draw_callback_candidate(j, 1, 3);
+        display_indexed_task_message_and_two_confirmation_strings_candidate(j->msg, 1);
+        publish_actor_pending_interaction_code_candidate(o, 5);
+        o->unkAD4 = 2;
+        j->step++;
+        return;
+    case 1:
+        tick_confirmation_input_and_route_parent_task_phase_candidate(j, 2, 3);
+        display_indexed_task_message_and_two_confirmation_strings_candidate(j->msg, 1);
+        return;
+    case 2:
+        Char_Recover(o, 3, 3);
+        request_mode0_spk_text_with_explicit_lifetime_priority_one(j->msgNo, 0x3C);
+    case 3:
+        Job_Clear(j);
+        publish_actor_pending_interaction_code_candidate(o, 0);
+        return;
+    }
+}
+#endif
+
+extern u8 *D_006D4F00[];
+extern s8 D_0023A790[8];
+u16 func_001ADEF0(s32 n);
+Obj250L *create_child_render_work_and_optional_parent_matrix_candidate(void *m, f32 *ofs, s32 mask, s32 id, s32 variant, s32 flags, void *update);
+void func_00542D00(void);
+
+/* Starts a particle at an object's joint, coloured by a random pick from a table. */
+Obj250L *spawn_random_policy_joint_particle_with_mode_delay_and_parent_floor_candidate(DrawObjFull *parent, s32 kind, u8 flags) {
+    f32 ofs[3] = {0.0f, 0.0f, 0.0f};
+    Obj250L *fx;
+    u8 colour;
+    s32 i = kind & 0xFF;
+
+    colour = D_006D4F00[i][func_001ADEF0(1) & 0xF];
+    if (flags & 0x80) {
+        colour += 5;
+    }
+    fx = create_child_render_work_and_optional_parent_matrix_candidate(NULL, ofs, 0, 0xB9, 0, 0x1A193, func_00542D00);
+    if (fx != NULL) {
+        fx->kind = 0xB;
+        fx->unk4 = 0x80;
+        fx->unk5 = kind;
+        fx->unk1 = 0;
+        fx->unkE8 = 5.0f + parent->unk38[1];
+        fx->unk32[0] = colour;
+        fx->unkC = D_0023A790[i] + (func_001ADEF0(1) & 0xF);
+        fx->target = parent;
+        fx->owner = parent;
+        fx->unk9C = func_001ADEF0(1);
+    }
+    return fx;
+}
+
+extern s8 D_006D8190[];
+extern u8 func_00343030[];
+void dispatch_room_gated_effect_and_initialize_owner_node_matrix_candidate(void *t);
+Obj250L *create_render_work_for_resolved_resource_candidate(s16 id);
+void select_render_work_resource_variant_candidate(Obj250L *p, u16 id, s16 variant);
+void resolve_global_scene_track_header_and_relative_group_pointer(Obj250L *p, void **out, u16 n);
+void initialize_render_work_child_matrix_records_candidate(Obj250L *p, void *def, void *parts, s32 mask);
+
+/* Starts the type 0x10 effect that follows an owner, when the current room allows it. */
+void allocate_room_gated_owner_effect_type10_variant_candidate(void *owner, s32 mode) {
+    Obj250L *fx;
+    void *out[2];
+    f32 gate = D_006D8190[*(u16 *)0x3065AC];
+
+    if (!(mode & 0x40) && !(*(s32 *)0x48ADD0 & 0x40000) && gate != 0.0f && owner != NULL) {
+        if ((fx = create_render_work_for_resolved_resource_candidate(0x23)) != NULL) {
+            if (mode & 0x80) {
+                fx->unk5 = 0;
+                mode = (u8)((mode == 0x81) ? 5 : 8);
+            } else {
+                fx->unk5 = 1;
+                mode = (u8)((mode == 0x41) ? 5 : 8);
+            }
+            fx->kind = 0x10;
+            fx->unk1 = 0;
+            fx->update = dispatch_room_gated_effect_and_initialize_owner_node_matrix_candidate;
+            fx->draw = func_00343030;
+            fx->unk4 = mode;
+            fx->mtx = &fx->unk50;
+            fx->flags = 0x1A593;
+            fx->target = owner;
+            select_render_work_resource_variant_candidate(fx, 0x23, 0);
+            resolve_global_scene_track_header_and_relative_group_pointer(fx, out, fx->unk206);
+            initialize_render_work_child_matrix_records_candidate(fx, out[0], out[1], -1);
+        }
+    }
+}
+
+extern f32 D_3967D8[][15];
+void request_spatial_actor_sound_bank12(Thing *t, s32 sound, s32 a);
+void choose_variant_f_target_action_or_turn_from_relationship_candidate(Thing *t);
+
+/* Wait action: step 0 loads the route point of the pickup, step 1 follows a change of the nearest pickup and plays a sound at frame 14, step 2 counts down and then turns or heads for the pickup. */
+void variant_f_wait_resource_selection_change_and_emit_frame14_event_candidate(Thing *t) {
+    u8 pick;
+
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(t, 0, 0.0f);
+        activate_actor_animation_track_banks(t);
+        t->unkC38 = t->act[3];
+        *(Vec3 *)t->unkC44 = *(Vec3 *)D_3967D8[t->unkC38];
+        break;
+    case 1:
+        pick = ItemObj_FindNearestPickup(t->pos, t->unkC44);
+        if (t->unkC38 != pick) {
+            t->act[2]++;
+            t->unkC38 = pick;
+        }
+        if (t->layers[0].unk0 == 14.0f) {
+            request_spatial_actor_sound_bank12(t, 9, 0);
+        }
+        tick_actor_animation_tracks_candidate(t, 1.0f);
+        break;
+    case 2:
+        if (--t->unkE < 0) {
+            if (t->unkC38 == 0) {
+                choose_variant_f_target_action_or_turn_from_relationship_candidate(t);
+            } else {
+                set_variant_f_action_state_and_initialize_counters_candidate(t, 1, 7);
+                t->act[3] = t->unkC38;
+            }
+        }
+        tick_actor_animation_tracks_candidate(t, 1.0f);
+        break;
+    }
+}
+
+/* A motion variant table: a base index, a variant count, the entries, and a per-id start index. */
+typedef struct {
+    u8 base;                /* 0x00 */
+    u8 count;               /* 0x01 */
+    u8 pad2[2];
+    u16 entry[0x7D0];       /* 0x04 */
+    u16 start[0x8000];      /* 0xFA4 */
+} MotionVariantTable;
+
+/* Returns the first nonzero entry of an actor's motion variant list, or the entry read last. */
+#ifdef NON_MATCHING /* same 87 instructions, but the compiler orders the blocks differently: the original tests the actor state with two beq/beqz to the table path and one jump to the variant loop; here it branches the other way and the code is laid out in the opposite order */
+u16 lookup_first_nonzero_actor_motion_variant_descriptor_entry_candidate(u8 *actor, MotionVariantTable *t, s32 id) {
+    u8 i;
+    u8 n;
+    s32 k;
+    u16 v;
+
+    if (actor[2] != 1 && actor[2] != 0) {
+        id &= 0xFFFF;
+        n = t->count;
+        k = (id / 100) * 200 + (id % 100) * n;
+        v = 0;
+        for (i = 0; i < n; i++) {
+            v = t->entry[i - t->base + k];
+            if (v != 0) {
+                break;
+            }
+        }
+        return v;
+    }
+    n = t->count;
+    if (n == 1 || t->base != 0) {
+        id &= 0xFFFF;
+        return t->entry[(id / 100) * 200 + (id % 100) * n - t->base];
+    }
+    k = t->start[(id & 0xFFFF) & 0x7FFF];
+    v = 0;
+    for (i = 0; i < n; i++) {
+        v = t->entry[i + k];
+        if (v != 0) {
+            break;
+        }
+    }
+    return v;
+}
+#endif
+
+/* The scalar this update ramps, and the texture sheet it steps. */
+typedef struct {
+    u8 pad0[0x214];
+    f32 ramp;           /* 0x214 */
+} RampFx;
+
+typedef struct {
+    u8 pad0[0x10];
+    s8 cols;            /* 0x10 */
+    s8 rows;            /* 0x11 */
+    s16 delay;          /* 0x12 */
+    s16 interval;       /* 0x14 */
+} SheetGrid;
+
+extern u8 D_23A7FB[4];
+void advance_uv_grid(void *owner, void *grid);
+void initialize_parentless_follow_work_render_fields_and_clear_twenty_two_byte_scratch(Obj250L *p, void *scratch);
+
+/* Update of a delayed effect: a scalar ramps from 0 to 1 over 60 frames after a variant-set delay, while a 2 by 4 texture sheet steps. Stage 2 ends the effect. */
+void apply_variant_delayed_render_scalar_ramp_and_two_by_four_uv_sequence(Obj250L *p, SheetGrid *g) {
+    s16 age;
+    s16 life;
+
+    switch (p->unk8[0]) {
+    case 0:
+        initialize_parentless_follow_work_render_fields_and_clear_twenty_two_byte_scratch(p, g);
+        p->flags |= 0x240;
+        p->unkE = p->unk4 * 200;
+        g->cols = 2;
+        g->rows = 4;
+        g->interval = 2;
+        g->delay = D_23A7FB[p->unk4];
+    case 1:
+        life = p->unkE;
+        age = p->unkC;
+        if (age <= life - 1) {
+            ((RampFx *)p)->ramp = 0.0f;
+        } else if (age <= life + 0x3C) {
+            ((RampFx *)p)->ramp = 256.0f * (f32)(age - life) / 60.0f / 256.0f;
+        } else {
+            ((RampFx *)p)->ramp = 1.0f;
+        }
+        if (p->unkC < 0x4B1) {
+            p->unkC++;
+        }
+        advance_uv_grid(p, g);
+        break;
+    case 2:
+        p->unk8[0]++;
+        p->unk1 = 0;
+        break;
+    case 3:
+    default:
+        func_00620530(p);
+        break;
+    }
+}
+
+/* Four angles copied as one value. */
+typedef struct {
+    s16 x, y, z, w;
+} Rot4;
+
+/* The members of a variant-F actor that its per-frame update reads and writes. */
+typedef struct {
+    u8 pad0[8];
+    u8 action;          /* 0x008 */
+    u8 pad9[0x24 - 9];
+    void *target;       /* 0x024 */
+    u8 pad28[0x32 - 0x28];
+    s8 unk32;           /* 0x032 */
+    u8 pad33[0x38 - 0x33];
+    Vec3 pos;           /* 0x038 */
+    Vec3 prevPos;       /* 0x044 */
+    u8 pad50[0x90 - 0x50];
+    Rot4 rot;           /* 0x090 */
+    u8 pad98[0xA0 - 0x98];
+    Rot4 prevRot;       /* 0x0A0 */
+    u8 padA8[0xC0 - 0xA8];
+    u8 rootMove[0xC];   /* 0x0C0 */
+    u8 padCC[0x13F - 0xCC];
+    u8 unk13F;          /* 0x13F */
+    u8 pad140[0x54A - 0x140];
+    u16 unk54A;         /* 0x54A */
+    u8 pad54C[0xBA5 - 0x54C];
+    u8 unkBA5;          /* 0xBA5 */
+    u8 padBA6[0xBD4 - 0xBA6];
+    f32 targetDist;     /* 0xBD4 */
+    s16 targetAngle;    /* 0xBD8 */
+    u8 padBDA[0xC36 - 0xBDA];
+    s8 unkC36;          /* 0xC36 */
+    u8 padC37[0xC82 - 0xC37];
+    u8 unkC82;          /* 0xC82 */
+    u8 padC83[0xC94 - 0xC83];
+    s32 flags;          /* 0xC94 */
+} VariantFActor;
+
+extern void (*D_006D80E0[])(VariantFActor *);
+s16 Thing_GetTargetAngle(VariantFActor *a, void *target);
+f32 Thing_UpdateTargetDistance(VariantFActor *a, void *target);
+s32 apply_variant_f_damage_and_choose_terminal_state_candidate(VariantFActor *a);
+void func_005B7E40(VariantFActor *a);
+void adjust_variant_f_surface81_height_in_scenario1c_rooms1d21_candidate(VariantFActor *a);
+void hide_variant_f_actor_on_scenario1c_room21_phase6_candidate(VariantFActor *a);
+void apply_variant_f_action_scaled_rotation_root_translation_candidate(VariantFActor *a);
+s32 is_session_submode_1_or_2(void);
+void *memset(void *p, s32 c, u32 n);
+
+/* Per-frame update: saves the previous pose, refreshes the target distance and angle, applies damage, runs the action's handler and the root motion, then flushes the changed record. */
+void tick_variant_f_actor_dispatch_and_root_motion_candidate(VariantFActor *a);
+#ifdef NON_MATCHING   /* 1 word: the original sets v1 to 1 after the last call (addiu v1,zero,1); every other instruction matches */
+void tick_variant_f_actor_dispatch_and_root_motion_candidate(VariantFActor *a) {
+    s32 r;
+    void *target;
+
+    a->prevPos = a->pos;
+    a->prevRot = a->rot;
+    a->unk54A = 0x14;
+    a->unkBA5 = 0;
+    a->unkC82 = 0;
+    a->unk32 = 0;
+    a->unkC36 = 0;
+    a->flags &= ~0x100;
+    a->flags |= 0x201;
+    target = a->target;
+    if (target != NULL) {
+        a->targetDist = Thing_UpdateTargetDistance(a, target);
+        a->targetAngle = Thing_GetTargetAngle(a, target);
+    }
+    if (a->unk13F != 0) {
+        r = apply_variant_f_damage_and_choose_terminal_state_candidate(a) & 0xFF;
+        if (r != 0) {
+            if (r == 1) {
+                func_005B7E40(a);
+            }
+            conditionally_encode_actor_action_and_flush_changed_record_candidate((Thing *)a, 2);
+        }
+    }
+    adjust_variant_f_surface81_height_in_scenario1c_rooms1d21_candidate(a);
+    hide_variant_f_actor_on_scenario1c_room21_phase6_candidate(a);
+    D_006D80E0[a->action](a);
+    if (a->unkC82 == 0) {
+        apply_variant_f_action_scaled_rotation_root_translation_candidate(a);
+    } else {
+        memset(a->rootMove, 0, 0xC);
+    }
+    conditionally_encode_actor_action_and_flush_changed_record_candidate((Thing *)a, a->unkC36);
+    is_session_submode_1_or_2();
+}
+#endif
+
+extern u8 D_006D5B20[];
+extern u8 D_006D5A98[];
+extern f32 D_006D5AB0[][3];
+extern u8 D_363950[];
+extern u8 D_341EB0[];
+extern u8 integrate_type7_local_displacement_apply_two_contact_queries_and_throttle_sound[];
+void flmatGetTrans(f32 *out, f32 *m);
+void flmatSetTrans(f32 x, f32 y, f32 z, f32 *m);
+void func_003404F0(f32 *out, f32 *a, f32 *b);
+s16 func_3426E0(s16 id);
+s32 calculate_turn16_xz_bearing_transformed(f32 *m);
+
+/* Makes a type 7 flying effect at the position of a matrix, turned to face its bearing. */
+void construct_type7_local_flight_effect_from_mapped_style_and_matrix_y_axis_bearing(void *owner, f32 *m, s32 style);
+void construct_type7_local_flight_effect_from_mapped_style_and_matrix_y_axis_bearing(void *owner, f32 *m, s32 style) {
+    f32 pos[3];
+    f32 rot[3];
+    Obj250L *p;
+    u8 idx = D_006D5B20[style];
+    u8 *res;
+    s32 i;
+
+    if (idx != 0xFF) {
+        i = idx & 0xFF;
+        res = &D_006D5A98[i];
+        if ((p = create_render_work_for_resolved_resource_candidate(*res)) != NULL) {
+            p->unk0 = 1;
+            p->unk2 = 6;
+            p->unkC = 0;
+            p->unkE = 0;
+            p->unk10 = 0;
+            p->unk30 = 0;
+            p->id = *res;
+            p->unk23A = func_3426E0(p->id);
+            p->unk1F4 = D_363950;
+            p->kind = 7;
+            p->update = integrate_type7_local_displacement_apply_two_contact_queries_and_throttle_sound;
+            p->unk4 = idx;
+            p->draw = D_341EB0;
+            p->target = owner;
+            flmatInit((f32 *)&p->unk50);
+            flmatGetTrans(pos, m);
+            flvecApplyMat33(rot, D_006D5AB0[i], m);
+            func_003404F0(pos, pos, rot);
+            func_00340210(0, 0x10000 - calculate_turn16_xz_bearing_transformed(m), 0, (f32 *)&p->unk50);
+            flmatSetTrans(pos[0], pos[1], pos[2], (f32 *)&p->unk50);
+            p->mtx = &p->unk50;
+            p->flags = 0x8193;
+            p->unk5 = 0;
+        }
+    }
 }

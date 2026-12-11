@@ -80,3 +80,42 @@ s32 script_op_call_681c70(u32 *args) {
     invalidate_local_registry_ownership();
     return 0;
 }
+
+typedef struct {
+    s8 type;
+    u8 pad1;
+    s8 phase;
+    u8 pad3[0xD];
+    f32 x;
+} SwayState;
+typedef struct {
+    u8 pad0[0xC];
+    s16 amplitude;
+    u16 period;
+} SwayPlace;
+extern SwayPlace D_006E3F30[][4];
+extern SwayState D_3873D0[];
+f32 func_003400C0(s16 a);
+
+/* Moves each swaying part along x by a sine of its phase, then advances the phase. */
+void tick_simple_component_sinusoidal_x_displacements(u8 *t);
+#ifdef NON_MATCHING   /* 15 words differ: same length; the loop counter and the pointer to the actor end up in other registers, so the prologue copies and the first loop instructions are reordered */
+void tick_simple_component_sinusoidal_x_displacements(u8 *t) {
+    s8 base = *(s8 *)(t + 0xCD8);
+    s32 i;
+    s32 k;
+
+    for (i = 0; (k = (s8)i) < *(s8 *)(t + 0xCD9); i = (s8)(k + 1)) {
+        SwayState *s = &D_3873D0[base + k];
+        u16 period = D_006E3F30[s->type][k].period;
+
+        if (period != 0) {
+            s->x = D_006E3F30[s->type][k].amplitude * func_003400C0((s16)(0x10000 / period) * s->phase);
+            s->phase++;
+            if (s->phase >= D_006E3F30[s->type][k].period) {
+                s->phase = 0;
+            }
+        }
+    }
+}
+#endif

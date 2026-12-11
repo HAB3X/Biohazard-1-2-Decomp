@@ -133,30 +133,31 @@ void set_active_font_packed_rgba(u32 color) {
     D_00239F80->color = color;
 }
 
-#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
+#ifdef NON_MATCHING /* 93 words against 94: the format-to-nibbles chain loads its constants in another order, the byte count and packet count use other registers, and the 64-bit field packing is scheduled differently */
 /* GS packet: an image upload of w x h pixels from src to (dx, dy) in the buffer at dbp. */
 u32 *append_gs_image_upload_dma_packet(u32 *p, u32 src, s32 dbp, s32 dbw, s32 psm, s32 dx, s32 dy, s32 w, s32 h) {
     s32 nibbles;
-    u32 n;
     u32 qwc;
+    u32 f;
 
+    f = psm & 7;
     nibbles = 8;
-    if ((psm & 7) == 1) {
+    if (f == 1) {
         nibbles = 6;
     }
-    if ((psm & 7) == 2) {
+    if (f == 2) {
         nibbles = 4;
     }
-    if ((psm & 7) == 3) {
+    if (f == 3) {
         nibbles = 2;
     }
-    if ((psm & 7) == 4) {
+    if (f == 4) {
         nibbles = 1;
     }
-    n = nibbles * (w * h);
-    qwc = n >> 5;
-    if (n & 0x1F) {
-        qwc++;
+    f = nibbles * (w * h);
+    qwc = f >> 5;
+    if ((f & 0x1F) != 0) {
+        qwc = qwc + 1;
     }
     p[0] = 0x10000007;
     p[1] = 0;
@@ -298,26 +299,28 @@ void set_up_main_list_for_font(s32 mode, u8 *font, s32 maxGlyphs, s32 tbp) {
 }
 #endif
 
-#ifdef NON_MATCHING /* not matching: register use or instruction order differ; same calls, offsets and constants */
 /* Load font `mode` (top bit: already loaded) and start the text list. */
+void load_font_and_start_text_list(u32 mode);
+#ifdef NON_MATCHING   /* 55 words vs the original's 54: the original keeps the incoming mode in a saved register, tests the top bit with sltu into a2 and masks once into s1; ours masks the value twice and puts the flag in a1/a2 differently */
 void load_font_and_start_text_list(u32 mode) {
     u8 *buf;
-    u32 m;
+    u32 loaded;
 
     D_00306590.unk16 = 0;
+    loaded = mode & 0x80000000;
     buf = D_00306590.fontBuf;
-    m = mode & 0x7FFFFFFF;
-    if (D_00306590.unk2B == 1 && m == D_0029CD80.mode) {
+    mode &= 0x7FFFFFFF;
+    if (D_00306590.unk2B == 1 && mode == D_0029CD80.mode) {
         goto ready;
     }
-    if (mode & 0x80000000) {
+    if (loaded) {
         return;
     }
-    if (gfx_decode_image_dispatch(D_00216C20[m], buf, 1, 0) > 0) {
+    if (gfx_decode_image_dispatch(D_00216C20[mode], buf, 1, 0) > 0) {
         D_00306590.unk2B = 1;
     }
 ready:
-    set_up_main_list_for_font(m, buf, 0x200, D_00306590.fontTbp);
+    set_up_main_list_for_font(mode, buf, 0x200, D_00306590.fontTbp);
     D_00306590.unk16 = 1;
     set_active_font_control_word_a0(0);
 }
@@ -617,17 +620,19 @@ void advance_queued_text_lifetimes(void) {
     }
 }
 
-#ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
-   differently from the original */
 /* Width of a line in half-width units (tags don't count) */
+s32 measure_first_line_half_width(u8 *s);
+#ifdef NON_MATCHING   /* 1 word fewer than the original and the same logic; the character is kept in $a0 instead of $a3, and the tag copy loop is laid out differently */
 s32 measure_first_line_half_width(u8 *s) {
-    u8 tag[8];
+    char tag[8];
     s32 n = 0;
+    char *mid = &tag[2];
     s32 i;
-    u8 c;
+    u32 c;
 
-    while ((c = *s++) != 0) {
-        if (c == '\n') {
+    for (;;) {
+        c = *s++;
+        if (c == 0 || c == '\n') {
             break;
         }
         if (SJIS_LEAD(c)) {
@@ -647,8 +652,8 @@ s32 measure_first_line_half_width(u8 *s) {
                 tag[i] = s[i - 1];
             }
             tag[i] = 0;
-            if (tag[2] != 0) {
-                tag[2] = ' ';
+            if (*mid != 0) {
+                *mid = ' ';
             }
             if (strcmp((char *)tag, D_00231CB8) == 0) {
                 s += 3;
@@ -665,24 +670,24 @@ s32 measure_first_line_half_width(u8 *s) {
 }
 #endif
 
-#ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
-   differently from the original */
+#ifdef NON_MATCHING /* 207 words against 211: registers and stack slots now agree; the Shift-JIS lead-byte test and the tag-copy loop are laid out differently (the original puts its compares in $at and keeps the character test before the tag branch) */
 /* Draw a string at (x, y); \\n starts a new line at x. */
 void draw_tagged_text_runs(s32 x, s32 y, s32 size, u8 *text, u8 alpha) {
-    u8 tag[8];
+    char tag[8];
     u8 buf[0x200];
-    u8 *o;
-    u32 a;
-    s32 colorIndex;
     s32 centre;
+    s32 colorIndex;
     s32 half;
+    u32 a;
     s32 done;
+    s32 arg;
+    u32 c;
+    u8 *o;
     s32 cx;
+    s32 shift;
     s32 w;
     s32 i;
-    u8 c;
     u8 c2;
-    u8 arg;
 
     if (text == NULL) {
         return;
@@ -727,8 +732,8 @@ void draw_tagged_text_runs(s32 x, s32 y, s32 size, u8 *text, u8 alpha) {
                 break;
             }
             *o++ = c2;
-            cx += size >> 0;
-            continue;
+            shift = 0;
+            goto advance;
         }
         if (c == '<') {
             tag[0] = c;
@@ -756,7 +761,9 @@ void draw_tagged_text_runs(s32 x, s32 y, s32 size, u8 *text, u8 alpha) {
             }
         }
         *o++ = c;
-        cx += size >> 1;
+        shift = 1;
+    advance:
+        cx += size >> shift;
         continue;
     flush:
         *o = 0;
@@ -845,25 +852,27 @@ u8 *expand_glyph_pixels_for_frame(DrawList *dl, s32 glyph) {
     return start;
 }
 
-#ifdef NON_MATCHING   /* register use and the order of the set-up differ */
 /* Expands glyph g's 2-bit pixels to 4-bit ones at dst, turned a quarter when unk84 is set; returns the end. */
 u8 *expand_glyph_2bit_to_4bit(DrawList *dl, u32 g, u8 *dst) {
     u8 pix[20][20];
     u8 rot[20][20];
-    s32 n;
     u8 *src;
-    u16 *out;
+    u8 *end;
     s32 i;
+    s32 n;
     s32 x;
     u8 c;
+    DrawList *m;
 
-    out = (u16 *)dst;
+    m = &D_0029CD80;
+    end = dst;
     src = D_0029CD80.font + g * D_0029CD80.glyphBytes;
     n = (u32)(D_0029CD80.glyphSize * ((D_0029CD80.glyphSize + 3) & ~3)) >> 2;
     if (dl->unk84 == 0) {
         for (i = 0; i < n; i++) {
             c = *src++;
-            *out++ = ((c & 0xC0) >> 6) | (c & 0x30) | ((c & 0xC) << 6) | ((c & 3) << 12);
+            *(u16 *)dst = ((c & 0xC0) >> 6) | (c & 0x30) | ((c & 0xC) << 6) | ((c & 3) << 12);
+            dst += 2;
         }
     } else {
         for (i = 0; i < 20; i++) {
@@ -882,13 +891,13 @@ u8 *expand_glyph_2bit_to_4bit(DrawList *dl, u32 g, u8 *dst) {
         }
         for (i = 0; i < 20; i++) {
             for (x = 0; x < 20; x += 4) {
-                *out++ = rot[i][x] | (rot[i][x + 1] << 4) | (rot[i][x + 2] << 8) | (rot[i][x + 3] << 12);
+                *(u16 *)dst = rot[i][x] | (rot[i][x + 1] << 4) | (rot[i][x + 2] << 8) | (rot[i][x + 3] << 12);
+                dst += 2;
             }
         }
     }
-    return dst + D_0029CD80.uploadBytes;
+    return end + m->uploadBytes;
 }
-#endif
 
 #ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
@@ -1340,6 +1349,98 @@ u32 *end_font_packet_segment(u32 *p, u32 n) {
     DmaQueue_AddChain(0, n & 0x0FFFFFFF, p, flPs2VIF1Control);
     return p + 4;
 }
+
+/* Draws s from glyph pictures already expanded one after another in buf: each glyph twice, first as a shadow
+   (offset 2,2, one layer back, colour reduced to its top bit). Lines run across, or down the screen when
+   vertical (a newline then moves one column left). Gives the end of the glyphs used. */
+s32 append_preexpanded_text_bitmap_glyphs_with_horizontal_or_vertical_layout_candidate(char *s, s32 buf, s32 vertical);
+#ifdef NON_MATCHING   /* 161 of 162 instructions: the draw list pointer is kept in s5 instead of s4, the character byte is loaded into a0 instead of a1 so the single-byte call has no andi, and one instruction is missing */
+s32 append_preexpanded_text_bitmap_glyphs_with_horizontal_or_vertical_layout_candidate(char *s, s32 buf, s32 vertical) {
+    u32 *p;
+    DrawList *dl = &D_0029CCD0;
+    s32 half;
+    s32 glyph;
+    s32 x0;
+    s32 y0;
+    s32 x;
+    s32 y;
+    s32 x1;
+    s32 y1;
+    s32 z;
+    u32 color;
+    u8 c2;
+    u8 c;
+
+    if (buf == 0) {
+        return buf;
+    }
+    x0 = dl->x;
+    y0 = dl->y;
+    p = dl->ptr;
+    for (;;) {
+        c = (u8)*s++;
+        if (c == 0) {
+            break;
+        }
+        if (c == '\n') {
+            if (vertical == 0) {
+                dl->x = x0;
+                dl->y += dl->size;
+            } else {
+                dl->x -= dl->size + 4;
+                dl->y = y0;
+            }
+            continue;
+        }
+        x = dl->x;
+        y = dl->y;
+        if ((c >= 0x80 && c <= 0x9F) || (c >= 0xE0 && c <= 0xFF)) {
+            c2 = *s++;
+            if (c2 == 0) {
+                break;
+            }
+            half = 0;
+            if (((c << 8) | c2) == 0x8141) {
+                dl->x += dl->size >> 1;
+                dl->y -= dl->size >> 1;
+            }
+        } else {
+            remap_single_byte_font_code((u8)c, dl->encoding);
+            half = 1;
+        }
+        glyph = buf;
+        color = dl->color;
+        x1 = dl->x;
+        buf += dl->uploadBytes;
+        y1 = dl->y;
+        z = dl->z;
+        dl->color = color & 0x80000000;
+        dl->x += 2;
+        dl->y += 2;
+        dl->z -= 1;
+        p = append_font_texture_glyph_packet(dl, p, (u8 *)glyph, half);
+        dl->color = color;
+        dl->x = x1;
+        dl->y = y1;
+        dl->z = z;
+        dl->count++;
+        if (dl->count >= dl->maxGlyphs) {
+            break;
+        }
+        p = append_font_texture_glyph_packet(dl, p, (u8 *)glyph, half);
+        dl->count++;
+        dl->x = x;
+        dl->y = y;
+        if (vertical == 0) {
+            dl->x += dl->size >> half;
+        } else {
+            dl->y += dl->size;
+        }
+    }
+    dl->ptr = p;
+    return buf;
+}
+#endif
 
 /* The debug text printer: cell size, cursor, the sprite's depth and colour, and the packet. */
 typedef struct {

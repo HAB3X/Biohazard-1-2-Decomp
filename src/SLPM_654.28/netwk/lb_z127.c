@@ -13,3 +13,50 @@ s32 tagAct_3401(int arg0) {
     get_tag_in_parameter(arg0, bsw + 0xF1C, 0x100);
     return 0;
 }
+
+#include "mh2/html.h"
+#define gHtml ((HtmlState *)bsw)
+#define gCharClass D_005E46F0
+extern u8 gCharClass[256];
+#define Layout_Flush tagoutprintf3
+#define Layout_TextFull tagoutprintf2
+void Layout_Flush(u8 *text);
+
+#pragma optimization_level 3
+#ifdef NON_MATCHING   /* 6 instructions: the length, the last index and the loop's copy of i take other registers */
+/* Lays out the pending text when text[] is full, keeping a Shift-JIS lead byte left at its end for the next text. */
+void Layout_TextFull(u8 *text) {
+    u8 i = 0;
+    u8 ch = 0;
+    s32 n;
+    s32 last;
+    u8 next;
+    u8 *src;
+
+    n = gHtml->textLen;
+    last = n - 1;
+    for (i = 0; i < last; i++) {
+        if (gCharClass[text[i]] & HTML_CHAR_SJIS_LEAD) {
+            i++;
+        }
+    }
+    if (i == last) {
+        src = (u8 *)(n + (s32)text);
+        next = src[-1];
+        if (gCharClass[next] & HTML_CHAR_SJIS_LEAD) {
+            src[-1] = 0;
+            ch = next;
+        }
+    }
+    Layout_Flush(text);
+    if (ch == 0) {
+        gHtml->textLen = 0;
+        text[0] = 0;
+    } else {
+        gHtml->textLen = 1;
+        text[0] = ch;
+        text[1] = 0;
+    }
+}
+#endif
+#pragma optimization_level reset

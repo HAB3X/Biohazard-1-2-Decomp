@@ -8511,7 +8511,7 @@ void prepare_ctx_state_machine(u8 *w, s32 other) {
     }
 }
 
-#ifdef NON_MATCHING   /* about 10 words off: the original leaves the delay slots after the kind tests empty and rotates the outer word loop twice */
+#ifdef NON_MATCHING /* 10 words short: the original leaves the delay slots after the kind tests empty (beqz/beq on kind followed by nop), this compile moves the next instruction into them */
 /* Blanks out each listed word found in text with full-width marks, when the word stands at a boundary (text start, end, or next to a listed two-byte pair). */
 extern s8 D_00218290[];
 extern char *D_00218300[];
@@ -8528,9 +8528,7 @@ void mask_dictionary_terms(char *text) {
     s32 kind;
     s32 textLen;
 
-    w = 0;
-    word = D_00218300[0];
-    while (*word != 0) {
+    for (w = 0, word = D_00218300[0]; *word != 0; word = D_00218300[++w]) {
         while ((hit = strstr(text, word)) != 0) {
             kind = 0;
             if (hit == text) {
@@ -8560,20 +8558,17 @@ void mask_dictionary_terms(char *text) {
                     }
                 }
             }
-            if (kind == 0) {
-                break;
-            }
             if (kind != 0) {
-            for (i = 0; i < len / 2; i++) {
-                hit[0] = 0x81;
-                hit[1] = 0x96;
-                hit += 2;
+                for (i = 0; i < len / 2; i++) {
+                    hit[0] = 0x81;
+                    hit[1] = 0x96;
+                    hit += 2;
+                }
+                continue;
             }
-            } else { break; }
-            } else { break; }
+            }
+            break;
         }
-        w++;
-        word = D_00218300[w];
     }
 }
 #endif

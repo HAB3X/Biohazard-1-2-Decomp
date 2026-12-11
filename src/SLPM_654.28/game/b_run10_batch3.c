@@ -26,6 +26,8 @@ extern Cap8 D_00716001[];
 extern f32 D_00395EA4[];
 s32 is_session_submode_1_or_2(void);
 void increment_room_grid_object_capacity(s32 id);
+void decrement_room_grid_object_capacity(u8 id);
+s32 RoomObj_FindUnder(u8 *area, f32 *pos);
 typedef struct {
     u8 state;
     u8 unk1;
@@ -109,6 +111,31 @@ s8 derive_room_grid_object_entry_half_height_and_conditionally_count_candidate(s
         r = d / 2;
     }
     return r;
+}
+
+/* Half of the actor's height above D_00395EA4 (in units of 50) for the grid object entry under the actor; uncounts
+   the use unless the session is online sub-mode 1 or 2. Returns 0 when the actor is not above the floor or no
+   usable entry is found. */
+s32 derive_room_grid_object_exit_half_height_and_conditionally_uncount_candidate(Thing *t) {
+    u8 id = 0xFF;
+    s8 h = (s32)(1.0f + (t->pos[1] - D_00395EA4[0])) / 50;
+    GridObjEntry *e;
+
+    if (h <= 0) {
+        return 0;
+    }
+    RoomObj_FindUnder(&id, t->pos);
+    if ((s32)id < 0) {
+        return 0;
+    }
+    e = &D_00395720[id & 0x1F];
+    if (e->used == 0 || e->count <= 0) {
+        return 0;
+    }
+    if (is_session_submode_1_or_2() == 0) {
+        decrement_room_grid_object_capacity(id);
+    }
+    return (s8)(h / 2);
 }
 
 /* Finds the record's node in its route sequence, takes the relocation descriptor for its room as the place

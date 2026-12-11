@@ -634,6 +634,116 @@ void func_005D06C0(char *s, s32 x, s32 y, s32 centred, s32 width) {
     func_00542BF0((s16)x, (s16)y, 0, s);
 }
 
+/* One screen layout slot: the positions of a character's five texts (x, y pairs). */
+typedef struct {
+    s16 pos[10];
+} NetCardPos;
+
+extern s16 D_005ECBE0[];
+extern s16 D_005ECBE2[];
+extern NetCardPos D_005ECC20[];
+extern NetCardPos D_005ECC40[];
+extern NetCardPos D_005ECC70[];
+extern NetCardPos D_005ECCB0[];
+extern u8 D_0062EB90[];
+extern s32 D_005DE358[];
+extern char D_005FE678[];
+extern char D_005FE680[];
+extern char D_005FE688[];
+extern char D_005FE690[];
+extern char D_005FE6A0[];
+
+void release_overlay_callback_record(NetWidget *);
+void ui_draw_set_size(s32);
+void ui_draw_set_color(s32);
+s32 get_default_char_name_table_2(s32);
+s32 lookup_id_to_index(s32);
+s32 get_alternate_character_name(s32);
+s32 sprintf(char *, const char *, ...);
+void copy_multibyte_font_pairs(char *, char *);
+
+/* Draws the selected player's name, id, ranks and counts at the slot's positions. */
+void func_005D0330(NetWidget *w);
+#ifdef NON_MATCHING   /* 3 words short and the table base is held in a different saved register: the original keeps the work-area address in s0 from the start (frame and flow match); mine puts it in s3, so most words differ by register */
+void func_005D0330(NetWidget *w) {
+    NetListedView *v = (NetListedView *)D_0062E230;
+    NetMiniData *m;
+    s32 centred;
+    NetCardPos *p;
+    char buf[0x40];
+
+    switch (w->unk4) {
+    case 0:
+        w->unk4++;
+        if (w->unk3 >= D_0062EB90[0]) {
+            w->unk1 = 0;
+            release_overlay_callback_record(w);
+            return;
+        }
+        w->unk26 = D_005ECBE0[w->unk3 * 8 + (D_0062EB90[0] - 1) * 2];
+        w->unk26 = 1.25f * w->unk26;
+        w->unk28 = D_005ECBE2[w->unk3 * 8 + (D_0062EB90[0] - 1) * 2];
+    case 1:
+        switch (D_0062EB90[0]) {
+        case 1:
+            centred = 0;
+            p = D_005ECC20;
+            break;
+        case 2:
+            p = D_005ECC40;
+            centred = w->unk3 == 0;
+            break;
+        case 3:
+            p = D_005ECC70;
+            centred = w->unk3 == 2;
+            break;
+        case 4:
+            p = D_005ECCB0;
+            centred = (w->unk3 & 1) == 0;
+            break;
+        default:
+            release_overlay_callback_record(w);
+            break;
+        }
+        p += w->unk3;
+        m = (NetMiniData *)v->match[w->unk3].info;
+        ui_draw_set_size(0x1C);
+        ui_draw_set_color(0);
+        if (m->kind == 0) {
+            sprintf(buf, D_005FE678, get_default_char_name_table_2(m->id), D_005DE358[m->sub]);
+        } else {
+            s32 i = lookup_id_to_index(m->id);
+
+            if (i < 0) {
+                sprintf(buf, D_005FE680);
+            } else {
+                s32 n = get_alternate_character_name(i);
+
+                if (n != 0) {
+                    sprintf(buf, D_005FE688, n);
+                } else {
+                    sprintf(buf, D_005FE680);
+                }
+            }
+        }
+        func_005D06C0(buf, p->pos[0], p->pos[1], centred, 0x1C);
+        ui_draw_set_size(0x10);
+        sprintf(buf, v->match[w->unk3].name);
+        func_005D06C0(buf, p->pos[2], p->pos[3], centred, 0x10);
+        copy_multibyte_font_pairs(v->match[w->unk3].unk288, buf);
+        func_005D06C0(buf, p->pos[4], p->pos[5], centred, 0x10);
+        sprintf(buf, D_005FE690);
+        func_005D06C0(buf, p->pos[6], p->pos[7], centred, 0x10);
+        sprintf(buf, D_005FE6A0, m->unk4);
+        func_005D06C0(buf, p->pos[8], p->pos[9], centred, 0x10);
+        break;
+    case 2:
+        release_overlay_callback_record(w);
+        break;
+    }
+}
+#endif
+
 void func_005D07A0(NetResult res) {
     if (D_0062E230[0] != 6 && D_0062E65B[0] == BY_GAME(0x19, 0x1A)) {
         D_0062E65B[0] = 0;

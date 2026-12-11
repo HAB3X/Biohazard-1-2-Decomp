@@ -15,6 +15,7 @@ extern TexRange D_00218DA0[], D_00218DA4[];
 extern s8 D_003065A7[];
 extern u16 D_003065AA[];
 void load_texture_list_file(u32 arg, s32 id);
+char *build_texture_file_name(s32 id, u32 arg, s32 kind, s32 alt);
 
 void Loading_Request(void);
 void flSetRenderState(s32 cmd, u32 arg);
@@ -87,6 +88,7 @@ extern u32 D_00306650[];    /* (Options) the event list */
 extern char D_00238190[];   /* "data\rom\scene\item_msg\evelist.dat" */
 s32 func_0034A380(s32 a);
 extern u8 *D_0023BC7C;      /* the load buffer */
+extern u8 *D_0023BC80;
 
 /* Texture file names, by texture id range (see build_texture_file_name); kind 0 is a texture (DATA\ROM\TEX\
    ... .TEX), 1 a model (DATA\ROM\MODEL\...). */
@@ -675,7 +677,7 @@ void load_item_message_text_table(void *buf) {
 
 /* A movie texture (w x h, from SUBMAIN's func_0034A380) as texture id. */
 // src: PAL-SERVER 0x001CB750 GUESS (confidence: high)
-TexSlot *rescache_alloc_load_type4(s32 id, s16 w, s16 h) {
+TexSlot *rescache_alloc_load_type4(s32 id, s32 w, s32 h) {
     TexSlot *t = rescache_find_free_slot();
 
     if (t == NULL) {
@@ -971,17 +973,17 @@ s32 classify_asset_extension(const char *path) {
 
 /* Loads the textures a list file names (one per line, from build_texture_file_name(id, arg)) as ids
    id, id + 1, ...; movie textures become placeholders. */
-#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
 void load_texture_list_file(u32 arg, s32 id) {
     char dir[0x100];
     char path[0x100];
     char line[0x100];
-    char *list;
-    char *p;
-    char *s;
-    char *q;
     s32 size;
     s32 pos;
+    char *s;
+    char *list;
+    char *q;
+    s32 c;
+    char *p;
     s32 movie;
 
     if (id == -1) {
@@ -991,57 +993,58 @@ void load_texture_list_file(u32 arg, s32 id) {
         }
     }
     list = build_texture_file_name(id, arg, 0, 0);
-    if (list == NULL || strlen(list) == 0) {
-        return;
-    }
-    strcpy(dir, list);
-    strrchr(dir, '\\')[1] = 0;
-    s = (char *)D_0023BC7C;
-    size = gfx_decode_image_dispatch(list, s, 1, 0);
-    pos = 0;
-    if (size == 0) {
-        return;
-    }
-    for (;;) {
-        strcpy(path, dir);
-        p = line;
-        for (;;) {
-            if (*s == '\n' || *s == 0) {
-                break;
+    if (list != NULL && strlen(list) != 0) {
+        strcpy(dir, list);
+        strrchr(dir, '\\')[1] = 0;
+        s = (char *)D_0023BC80;
+        size = gfx_decode_image_dispatch(list, s, 1, 0);
+        pos = 0;
+        if (size != 0) {
+            for (;;) {
+                strcpy(path, dir);
+                p = line;
+                while ((c = *s) != '\n' && c != 0) {
+                    pos++;
+                    *p = c;
+                    s++;
+                    p++;
+                    if (pos >= size) {
+                        return;
+                    }
+                }
+                *p = 0;
+                s++;
+                pos++;
+                q = strrchr(line, '.');
+                if (q == NULL) {
+                    q = strrchr(line, ',');
+                    if (q != NULL) {
+                        *q = 0;
+                    }
+                } else {
+                    *q = 0;
+                }
+                if (strlen(line) == 0) {
+                    return;
+                }
+                q = strrchr(line, '/');
+                if (q != NULL) {
+                    strcat(path, q + 1);
+                } else {
+                    strcat(path, line);
+                }
+                strcat(path, D_00238090);
+                movie = classify_asset_extension(path);
+                if (movie < 0) {
+                    load_texture_file_by_id(path, id, 1);
+                } else {
+                    rescache_alloc_load_type4(0xFF0, movie, movie);
+                }
+                id++;
             }
-            pos++;
-            *p++ = *s++;
-            if (pos >= size) {
-                return;
-            }
         }
-        *p = 0;
-        s++;
-        pos++;
-        q = strrchr(line, '.');
-        if (q != NULL || (q = strrchr(line, ',')) != NULL) {
-            *q = 0;
-        }
-        if (strlen(line) == 0) {
-            return;
-        }
-        q = strrchr(line, '/');
-        if (q != NULL) {
-            strcat(path, q + 1);
-        } else {
-            strcat(path, line);
-        }
-        strcat(path, D_00238090);
-        movie = classify_asset_extension(path);
-        if (movie < 0) {
-            load_texture_file_by_id(path, id, 1);
-        } else {
-            rescache_alloc_load_type4(0xFF0, movie, movie);
-        }
-        id++;
     }
 }
-#endif
 
 /* The room's textures (only with loose files; the release has them in its models). */
 void load_selection_texture_list_key_2000(void) {

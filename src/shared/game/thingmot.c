@@ -1358,6 +1358,71 @@ void save_actor_60f710_state_transition_and_select_event_code_candidate(Thing *t
     }
 }
 
+void variant_e_transition_field_reads(Thing *t);
+s16 func_00603480(void);
+
+/* Sets the wait timer (unkE) and saved yaw (unkC) of a starting action 1 by its step. */
+#ifdef NON_MATCHING   /* same 174 instructions and control flow; only register choice differs (action byte kept in v1 and constants in a3/v0 instead of a1/t0/v1) */
+void initialize_actor_6c_action_timers_and_saved_yaw_parameter_candidate(Thing *t) {
+    t->unkE = 0;
+    *(s16 *)t->unkC = 0;
+    switch (t->act[0]) {
+    case 1:
+        switch (t->act[1]) {
+        case 0:
+            t->unkE = func_00603480();
+            break;
+        case 1:
+            t->unkE = (func_001ADEF0(1) % 600 + 300) / D_0023BF7C;
+            break;
+        case 4:
+            if (t->unkBE8[0] == 1 && (t->unkBE8[1] == 0xB || t->unkBE8[1] == 4 || t->unkBE8[1] == 0xF)) {
+                *(s16 *)t->unkC = t->unk9A;
+            } else {
+                *(s16 *)t->unkC = t->rot[1];
+            }
+            t->unkE = 0x1E;
+            break;
+        case 8:
+            *(s16 *)t->unkC = func_001ADEF0(1) & 1;
+            t->unkE = (func_001ADEF0(1) & 0xFFFF) % 2 * 0x1E + 0x1E;
+            break;
+        case 14:
+            if (t->unkBE8[0] == 1 && t->unkBE8[1] == 0xF) {
+                *(s16 *)t->unkC = t->unk9A;
+            } else {
+                *(s16 *)t->unkC = t->rot[1];
+            }
+            t->unkE = ((func_001ADEF0(1) % 6 + 3) * 0x1E) / D_0023BF7C;
+            break;
+        case 11:
+            if (t->unkBE8[0] == 1 && t->unkBE8[1] == 4) {
+                *(s16 *)t->unkC = t->unk9A;
+            } else {
+                *(s16 *)t->unkC = t->rot[1];
+            }
+            break;
+        case 15:
+            *(s16 *)t->unkC = t->unk9A;
+            t->unkE = (func_001ADEF0(1) % 3 + 1) * 10;
+            break;
+        case 16:
+            *(s16 *)t->unkC = t->unk9A;
+            t->unkE = (func_001ADEF0(1) % 3 + 1) * 10;
+            break;
+        }
+        break;
+    case 2:
+        break;
+    case 3:
+        break;
+    case 4:
+        break;
+    }
+    variant_e_transition_field_reads(t);
+}
+#endif
+
 /* The same with initialize_actor_6c_action_timers_and_saved_yaw_parameter_candidate. */
 void save_actor_6c_state_and_initialize_requested_action_candidate(Thing *t, s32 act, s32 step) {
     t->unkBE8[0] = t->act[0];

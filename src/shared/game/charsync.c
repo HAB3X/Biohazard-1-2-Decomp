@@ -1563,3 +1563,87 @@ void remove_resource_position_marker(DrawObjFull *o, s32 slot) {
     }
     remove_first_position_record_id(slot);
 }
+
+extern u32 D_003064E8[][12]; /* the pads: the first word holds the direction bits */
+extern u8 D_00389749[];      /* whether the action after each one exists */
+
+#define PadDir(p) ((D_003064E8[(u8)(p)][0] | ((D_003064E8[(u8)(p)][0] & 0xF0000) >> 16)) & 0xF)
+
+/* Moves one of the item screen's cursors one step by the pad direction (1 less, 2 more): mode 0 the
+   item (0 to 3), mode 1 the action (stopping at the last action that exists), mode 4 a two-way
+   choice, mode 6 the target (0 to 3). Plays the cursor sound when the cursor moved. */
+void move_inventory_slot_action_or_binary_target_cursor_from_prioritized_direction_input_candidate(DrawObjFull *o, s32 mode) {
+    s32 old;
+    s32 v;
+    s32 sel = (is_session_submode_1_or_2() == 1) ? 0 : o->kind;
+    u32 pad = sel & 0xFF;
+
+    switch (mode & 0xFF) {
+    case 0:
+        switch (PadDir(pad)) {
+        case 1:
+            if (D_00389740[0] > 0) {
+                D_00389740[0]--;
+                request_bank_zero_sound_event_two();
+            }
+            break;
+        case 2:
+            if (D_00389740[0] < 3) {
+                D_00389740[0]++;
+                request_bank_zero_sound_event_two();
+            }
+            break;
+        }
+        break;
+    case 1:
+        old = D_00389740[1];
+        switch (PadDir(pad)) {
+        case 1:
+            D_00389740[1] = old - (old > 0);
+            break;
+        case 2:
+            D_00389740[1] += (old >= 7) ? 0 : (D_00389749[old] != 0);
+            break;
+        }
+        if (old != D_00389740[1]) {
+            request_bank_zero_sound_event_two();
+        }
+        break;
+    case 4:
+        v = D_00389740[2];
+        switch (PadDir(pad)) {
+        case 1:
+            D_00389740[2] = v - (v > 0);
+            break;
+        case 2:
+            D_00389740[2] = v + (v < 1);
+            break;
+        }
+        if (v != D_00389740[2]) {
+            request_bank_zero_sound_event_two();
+        }
+        break;
+    case 6:
+        switch (PadDir(pad)) {
+        case 1:
+            if (D_00389740[2] > 0) {
+                D_00389740[2]--;
+                request_bank_zero_sound_event_two();
+            }
+            break;
+        case 2:
+            if (D_00389740[2] < 3) {
+                D_00389740[2]++;
+                request_bank_zero_sound_event_two();
+            }
+            break;
+        }
+        break;
+    case 2:
+    case 3:
+    case 5:
+    case 7:
+    case 8:
+        break;
+    }
+}

@@ -411,6 +411,45 @@ void update_actor_5fa(DrawObjFull *o) {
     conditionally_encode_actor_action_and_flush_changed_record_candidate(o, v->unkC36);
 }
 
+/* The member of an actor that object.h does not name yet: the counter at 0xD14. */
+typedef struct {
+    u8 pad0[0xD14];
+    u16 counter;
+} CounterView;
+
+/* Packs the actor's counter class (thresholds 300 and 700), health class (thresholds 2, 20 and 50) and status bits into one value. */
+s32 pack_actor_health_d14_and_ba0_status_with_thresholds_three_hundred_seven_hundred_candidate(DrawObjFull *o);
+#ifdef NON_MATCHING   /* branch layout: the original's empty first arm jumps to the status load and the health class sits in v1 where this keeps it in a1; 27 words off, original is 2 words longer */
+s32 pack_actor_health_d14_and_ba0_status_with_thresholds_three_hundred_seven_hundred_candidate(DrawObjFull *o) {
+    CounterView *v = (CounterView *)o;
+    s32 result;
+    s32 percent = 100.0f * ((f32)o->unk544 / (f32)o->unk546);
+
+    if (v->counter < 300) {
+        result = 0;
+    } else if (v->counter < 700) {
+        result = 1;
+    } else {
+        result = 2;
+    }
+    if (percent < 2) {
+    } else if (percent < 20) {
+        result += 3;
+    } else if (percent < 50) {
+        result += 6;
+    } else {
+        result += 9;
+    }
+    if (o->unkBA0 & 1) {
+        return result | 0x10;
+    }
+    if (o->unkBA0 & 2) {
+        result |= 0x20;
+    }
+    return result;
+}
+#endif
+
 /* The main update of an actor that can align to surfaces: saves its previous position and angles, applies a pending hit response, runs the state function of its action, moves it by the turned root translation, and finally keeps it above the floor offset and scales its two bone matrices. */
 void update_aligned_actor(DrawObjFull *o) {
     TopView *v = (TopView *)o;
@@ -497,4 +536,45 @@ void update_aligned_actor(DrawObjFull *o) {
         flmatScale33(D_00239E34, (f32 *)((BoneModel *)o->model)->unk8C4 + 0x40 / 4);
         flmatScale33(D_00239E34, (f32 *)((BoneModel *)o->model)->unk8C8 + 0x40 / 4);
     }
+}
+
+/* The velocity members of an actor that object.h does not name yet: the vector at 0xC0 and the one at 0xD0C. */
+typedef struct {
+    u8 pad0[0xC0];
+    f32 vel[3];
+    u8 padCC[0xD0C - 0xCC];
+    f32 aux[3];
+} VelView;
+
+s32 Coll_IsBlockedOnGrid0(f32 *from, f32 *to, s32 mask, s32 flags, s32 *hit);
+
+/* Probes a wall along the actor's travel direction scaled to the given length: returns 1 when the segment from its position is blocked, else 0. */
+s32 test_filtered_segment_along_selected_actor_displacement_length_candidate(DrawObjFull *o, f32 length) {
+    VelView *v = (VelView *)o;
+    Vec3 end;
+    Vec3 dir;
+    s32 hit;
+    f32 len;
+
+    if (length == 0.0f) {
+        return 0;
+    }
+    if (o->act[0] == 2 && o->act[1] == 0 && o->act[2] == 5) {
+        dir.x = v->aux[0];
+        dir.y = 0.0f;
+        dir.z = v->aux[2];
+    } else if (o->act[0] == 3 && o->act[1] == 5 && o->act[2] == 1) {
+        dir.x = v->vel[0];
+        dir.y = 0.0f;
+        dir.z = v->vel[2];
+    } else {
+        dir = *(Vec3 *)v->vel;
+    }
+    len = flvecCalcLength(&dir.x);
+    if (len <= 0.0f) {
+        return 0;
+    }
+    func_003405D0(&dir.x, &dir.x, length / len);
+    func_003404F0(&end.x, &dir.x, o->unk38);
+    return Coll_IsBlockedOnGrid0(o->unk38, &end.x, 0x20FFFF, 0, &hit) != 0;
 }

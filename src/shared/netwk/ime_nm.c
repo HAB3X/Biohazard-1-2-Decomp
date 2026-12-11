@@ -1301,19 +1301,20 @@ void shift_temp(s32 off)
 }
 #endif
 
-#ifdef NON_MATCHING   /* about 40 words off: the original keeps the page and the byte in three registers (a1, v1, a0) and masks at each use */
 /* Row and cell of a JIS X 0208 code (0x2121 to 0x7E7E) turned into the Shift-JIS code, 0 when out of range. */
+int row_cell_to_two_byte_code(int c);
+#ifdef NON_MATCHING   /* same length (56 words), 47 differ: the original masks the byte in v1 before the shift and keeps the page in a0, this one shifts first and puts the page in v0 */
 int row_cell_to_two_byte_code(int c)
 {
     int w;
-    int lo;
-    int hi;
+    u8 lo;
+    u8 hi;
     u8 a;
     u8 b;
 
     w = c & 0xFFFF;
-    lo = c & 0xFF;
-    hi = (w >> 8) & 0xFF;
+    lo = c;
+    hi = w >> 8;
     if (w < 0x2121 || w >= 0x7E7F) {
         return 0;
     }
@@ -1321,7 +1322,7 @@ int row_cell_to_two_byte_code(int c)
     if (a < 0x21 || a >= 0x7F) {
         return 0;
     }
-    a = a + 0x1F;
+    a = lo + 0x1F;
     if (hi & 1) {
         b = hi >> 1;
     } else {
@@ -1336,7 +1337,7 @@ int row_cell_to_two_byte_code(int c)
     } else {
         b = b + 0xB1;
     }
-    return ((b << 8) | a) & 0xFFFF;
+    return (b << 8) | a;
 }
 #endif
 
@@ -1440,7 +1441,6 @@ SRCH *r;
     return 1;
 }
 
-#ifdef NON_MATCHING   /* 19 words off: register numbers (first sits in a1 in the original) */
 // src: MH1 main/ime/ime_nm.c roman_makedisp
 int roman_makedisp(int pos, int n, u16 *buf, int flag)
 {
@@ -1453,17 +1453,18 @@ int roman_makedisp(int pos, int n, u16 *buf, int flag)
     u16 *ip;
     u16 d;
 
+    first = 0;
+    o = buf;
     p = kana_buf + pos;
     end = kana_buf + (pos + n);
-    o = buf;
-    first = 0;
     while (p < end) {
         if (p == pkana_buf) {
             for (ip = qinpc_buf; ip < pinpc_buf; ip++) {
                 c = *ip;
-                d = c & 0xFF;
                 if (c & 0x4000) {
                     d = to_zenkaku(c);
+                } else {
+                    d = c & 0xFF;
                 }
                 if (flag != 0 && ip == cinpc_buf) {
                     k = setmean(o, d, 8);
@@ -1493,20 +1494,18 @@ int roman_makedisp(int pos, int n, u16 *buf, int flag)
     }
     return o - buf;
 }
-#endif
 
-#ifdef NON_MATCHING   /* 38 text-diff lines: the original loads the first key with lhu and keeps the sub-kind in a u16 */
+#ifdef NON_MATCHING   /* 5 words: in the scan loop's last tests the original compares into $at (slti $at,..) where ours uses $v0 */
 // src: MH1 main/ime/ime_nm.c to_roman
 int func_005A3A40(u16 *src, int n, u16 *out, int *cnt)
 {
     u16 *p;
-    u8 t;
+    u16 w;
     int step;
     int kind;
     u8 *r;
-    u16 v;
     int c;
-    int sub;
+    u16 v;
     u8 *e;
 
     step = 1;
@@ -1519,57 +1518,56 @@ int func_005A3A40(u16 *src, int n, u16 *out, int *cnt)
             goto got;
         }
         if (kind <= 8 || roman_japan == 0) {
-            out[0] = to_zenkaku(src[0] & 0xFF);
+            out[0] = to_zenkaku(src[0]);
         } else {
-            out[0] = to_zenkaku_spec(src[0] & 0xFF);
+            out[0] = to_zenkaku_spec(src[0]);
         }
         return 1;
     }
     v = 0;
     if (kind < 0xD) {
         if (kind == 0xC) {
-            out[0] = ext_jis(0x73, src[0] & 0xFF);
+            out[0] = ext_jis(0x73, src[0]);
             v = 1;
         } else {
-            out[0] = to_zenkaku(src[0] & 0xFF);
-            v = 2;
-            if (kind != 0xA) {
-                v = 3;
+            out[0] = to_zenkaku(src[0]);
+            v = 3;
+            if (kind == 0xA) {
+                v = 2;
             }
         }
     }
     if (n == 1) {
-        return -((v & 0xFFFF) != 0);
+        return -(v != 0);
     }
-    t = src[1];
-    c = t & 0xFF;
+    w = src[1];
+    c = w & 0xFF;
     p = src + 1;
-    if (src[0] == c) {
+    if ((src[0] & 0xFF) == c) {
         if (kind == 0xC) {
             return 2;
         }
         if (kind >= 0xD) {
-            out[0] = ext_jis(0x43, t);
+            out[0] = ext_jis(0x43, w);
             return 1;
         }
     }
-    sub = v & 0xFFFF;
-    if (sub == 1 && c == 0x27) {
+    if (v == 1 && c == 0x27) {
         return 2;
     }
     kind = rmtype[c & 0xFF] & 0xF;
-    if (kind == 7 && sub == 3) {
+    if (kind == 7 && v == 3) {
         out[0] = out[0] + 2;
         return 2;
     }
-    if (kind == 6 && sub >= 2) {
+    if (kind == 6 && v >= 2) {
         out[0] = out[0] + 1;
-        if (src[0] == 0xB3) {
-            out[0] = ext_jis(0x74, src[1]);
+        if ((src[0] & 0xFF) == 0xB3) {
+            out[0] = ext_jis(0x74, *p);
         }
         return 2;
     }
-    if (sub >= 2 || (kind > 5 && kind < 0xF && sub == 1)) {
+    if (v >= 2 || (kind > 5 && kind < 0xF && v == 1)) {
         return 1;
     }
     step = 2;
@@ -1586,24 +1584,22 @@ int func_005A3A40(u16 *src, int n, u16 *out, int *cnt)
 got:
                 e = e + (kind - 1) * 2;
             }
-            out[0] = ext_jis(e[0], *p);
-            if (e[1] != 0) {
-                out[1] = ext_jis(e[1], *p);
+            out[0] = ext_jis(*e++, *p);
+            if (*e != 0) {
+                out[1] = ext_jis(*e, *p);
                 *cnt = 2;
             }
             return step;
         }
-        step++;
-        if (step >= n) {
+        if (step++ < n) {
+            p++;
+            kind = rmtype[*p & 0xFF] & 0xF;
+            if ((kind < 6 || kind >= 0xD) && step < 5) {
+                continue;
+            }
+            return -2;
+        } else {
             return 0;
-        }
-        p++;
-        kind = rmtype[*p] & 0xF;
-        if (kind >= 6 && kind < 0xD) {
-            return -2;
-        }
-        if (step >= 5) {
-            return -2;
         }
     }
 }

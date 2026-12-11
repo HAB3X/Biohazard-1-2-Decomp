@@ -37,3 +37,29 @@ void refresh_actor_6c_alignment_quaternion_and_commit_movement_candidate(Actor *
     build_up_alignment_quaternion_for_one_or_two_modes_candidate(a->unkD18, a->unkD00, a->unkBA3);
     consume_actor_6c_alignment_local_world_deltas_and_commit_matrix_candidate(a);
 }
+
+extern f32 D_00239E18;
+void flvecRotY(f32 angle, f32 *v);
+
+/* Advances the local offset (sideways wobble that flips every 12 ticks, capped lift), turns it by the yaw and adds it to the position. */
+void integrate_actor_6c_rotated_oscillating_local_displacement_candidate(Actor *a) {
+    Vec3 d;
+
+    a->localOfs.y += a->wobbleVel;
+    if (--a->wobbleTimer <= 0) {
+        a->wobbleTimer = 12;
+        a->wobbleVel = -a->wobbleVel;
+    }
+    a->localOfs.z += a->liftVel;
+    if (!(a->localOfs.z < 40.0f)) {
+        a->localOfs.z = 40.0f;
+    }
+    d = a->localOfs;
+    flvecRotY(D_00239E18 * (f32)(s32)a->yaw / 65536.0f, &d.x);
+    a->pos.x += d.x;
+    a->pos.y += d.y;
+    a->pos.z += d.z;
+    if (a->groundFlag != 0xFF && a->pos.y < a->floorY) {
+        a->pos.y = a->floorY;
+    }
+}

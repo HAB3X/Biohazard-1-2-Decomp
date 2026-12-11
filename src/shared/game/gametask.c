@@ -767,7 +767,7 @@ void initialize_scenario_from_launch_record_and_room_zero_candidate(GameState *g
     D_00306590.unk1A = D_002F88B0[3];
 }
 
-#ifdef NON_MATCHING /* first draft; 125 instructions differ (original: 281) */
+#ifdef NON_MATCHING /* 276 of the original's 281 instructions; the compiler fills the branch delay slots with the next block's address load (lui) where the original leaves a nop, so every word after the first such branch (case 1) is shifted */
 
 /* State 14: an event (a movie with the game paused behind it), then on to state 1. */
 void func_005D2A90(void) {
@@ -800,7 +800,7 @@ void func_005D2A90(void) {
         break;
     case 2:
         if (query_stream_channel_start_ready(0) != 0) {
-            D_00306590.unk3C = 1;
+            D_00306590.unk3C =1;
             func_00349D00();
             g->step++;
         }
@@ -813,14 +813,14 @@ void func_005D2A90(void) {
         break;
     case 4:
         if (func_0034A2F0() == 0) {
-            D_00306590.unk3C = 0;
+            D_00306590.unk3C =0;
             func_00349E20();
             g->timer = 0x28;
             g->step++;
             break;
         }
         if (g->unkA == 1) {
-            D_00306590.unk3C = 0;
+            D_00306590.unk3C =0;
             func_00349E20();
             stop_three_stream_channels();
             g->timer = 0x5A;
@@ -853,7 +853,7 @@ void func_005D2A90(void) {
         break;
     case 7:
         if (query_stream_channel_start_ready(1) != 0) {
-            D_00306590.unk3C = 1;
+            D_00306590.unk3C =1;
             if (D_0023BD7C != D_0023BD78) {
                 Msg_ShowNext(D_0023BD7C);
                 Msg_Finish();

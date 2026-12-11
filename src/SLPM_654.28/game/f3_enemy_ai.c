@@ -61,6 +61,75 @@ void update_category_nine_actor(Thing *t) {
     forward_actor_6f18a0_transition_code_in_session_mode_one_candidate_005A37B0(t);
 }
 
+/* The members of a walking actor's state that object.h does not name yet. */
+typedef struct {
+    u8 pad0[0xB9D];
+    s8 routeGroup;
+    u8 padB9E[0xBA1 - 0xB9E];
+    u8 speedRow;
+    u8 padBA2[0xBE8 - 0xBA2];
+    u8 savedAct0;
+    u8 savedAct1;
+    u8 padBEA[0xC44 - 0xBEA];
+    f32 goal[3];
+} WalkView;
+typedef struct {
+    f32 speed;
+    u8 pad4[8];
+} SpeedRow;
+extern SpeedRow D_006F4DC0[];
+s16 S16_ClampAbs(s16 v, s16 limit);
+s16 func_346C50(f32 *from, f32 *to);
+void activate_actor_animation_track_banks(DrawObjFull *o);
+s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
+void refresh_heading_selected_route_goal_on_initialize_or_arrival_candidate(DrawObjFull *o, s32 restart, s8 group);
+void switch_secondary_actor_motion_with_blend_policy_or_tick_existing_motion_candidate(DrawObjFull *o, s32 motion, f32 start);
+void choose_secondary_actor_idle_substate_from_cached_route_and_random_nibble_candidate(DrawObjFull *o);
+s32 refresh_related_target_and_resource_choice_then_return_either_success_candidate(DrawObjFull *o);
+void switch_secondary_actor_to_target_policy_or_substate_seven_candidate(DrawObjFull *o);
+s32 probe_forward_interaction_for_numeric_scenario_28_room_32_and_resource_one(DrawObjFull *o);
+void save_actor_primary_state_replace_it_and_initialize_new_state_timer(DrawObjFull *o, s32 a, s32 b);
+
+/* Walks along the heading-selected route: starts motion 2, then turns towards the route goal by a limited step each frame until the timer ends (then picks a new idle) or a target or interaction changes its state. */
+void follow_heading_route_goal_with_limited_turn_and_timed_behavior_refresh_candidate(DrawObjFull *o) {
+    WalkView *v = (WalkView *)o;
+    s32 frames;
+
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        switch_secondary_actor_motion_with_blend_policy_or_tick_existing_motion_candidate(o, 2, 0.0f);
+        activate_actor_animation_track_banks(o);
+        if (v->savedAct0 != 1 || v->savedAct1 != 3) {
+            refresh_heading_selected_route_goal_on_initialize_or_arrival_candidate(o, 0, v->routeGroup);
+        } else {
+            refresh_heading_selected_route_goal_on_initialize_or_arrival_candidate(o, 1, v->routeGroup);
+        }
+        break;
+    case 1:
+        refresh_heading_selected_route_goal_on_initialize_or_arrival_candidate(o, 1, v->routeGroup);
+        o->unk92 += S16_ClampAbs(func_346C50(o->unk38, v->goal) - o->unk92, 0xB6);
+        frames = o->unkE - 1;
+        o->unkE = frames;
+        if ((s16)frames < 0) {
+            choose_secondary_actor_idle_substate_from_cached_route_and_random_nibble_candidate(o);
+        } else if (refresh_related_target_and_resource_choice_then_return_either_success_candidate(o) != 0) {
+            switch_secondary_actor_to_target_policy_or_substate_seven_candidate(o);
+        } else if (probe_forward_interaction_for_numeric_scenario_28_room_32_and_resource_one(o) != 0) {
+            save_actor_primary_state_replace_it_and_initialize_new_state_timer(o, 1, 0xD);
+        }
+        tick_actor_animation_tracks_candidate(o, D_006F4DC0[v->speedRow].speed);
+        break;
+    }
+}
+
+typedef struct {
+    u8 pad0[0x22];
+    u8 room;
+    u8 pad23[0x60 - 0x23];
+} SlotRoom60;
+extern SlotRoom60 D_0071A030[];
+
 #ifdef NON_MATCHING
 /* The members of an actor that object.h does not name yet: the alignment mode at 0xBA3, the pose copy at 0xC70, the state byte at 0xC29, the flags at 0xC94, the previous position at 0xD24 and the slot bank at 0xCD8. */
 typedef struct {
@@ -82,12 +151,6 @@ typedef struct {
     u8 slots[0xD24 - 0xCD8];
     f32 prevPos[3];
 } UpdateView;
-typedef struct {
-    u8 pad0[0x22];
-    u8 room;
-    u8 pad23[0x60 - 0x23];
-} SlotRoom60;
-extern SlotRoom60 D_0071A030[];
 extern void (*D_006D6F20[])(DrawObjFull *o);
 extern u8 D_006D6FC8[];
 s32 func_0059F390(DrawObjFull *o);
@@ -214,3 +277,555 @@ void tick_table_sway_actor(Thing *t) {
     }
 }
 #endif
+
+typedef struct {
+    u8 pad0[0xC6];
+    u16 id;
+    u8 padC8[0xD4 - 0xC8];
+    s32 paramD4;
+    s32 paramD8;
+    u8 padDC[0x15C - 0xDC];
+    s16 table[10];
+} CompBank;
+typedef struct {
+    CompBank **models;
+    CompBank **bank;
+    u8 pad8[0x816 - 8];
+    u16 count;
+} CompSet;
+typedef struct {
+    u8 pad0[0x34];
+    CompSet *set;
+} CompOwner;
+
+/* Copies the parameters of the model component with the given id into the matching slot of the instance's component bank. */
+void copy_matching_model_component_parameters_into_instance_component_bank_candidate(CompOwner *o, u16 id);
+#ifdef NON_MATCHING   /* 8 words off: the offset and model-pointer temporaries use swapped registers (t2/t3 and t5/t6) in the loop */
+void copy_matching_model_component_parameters_into_instance_component_bank_candidate(CompOwner *o, u16 id) {
+    CompSet *s = o->set;
+    CompBank **models = s->models;
+    CompBank **bank = s->bank;
+    u8 i;
+    u8 j;
+
+    if (*bank != 0) {
+        for (i = 0; i < s->count; i++) {
+            if (id == models[i]->id) {
+                bank[i]->paramD4 = models[i]->paramD4;
+                bank[i]->paramD8 = models[i]->paramD8;
+                for (j = 0; j < 10; j++) {
+                    bank[i]->table[j] = models[i]->table[j];
+                }
+            }
+        }
+    }
+}
+#endif
+
+extern Vec3 D_006D7030;
+extern f32 D_00239E18;
+extern u16 D_003065AA[];
+extern u8 D_0048BF7D[];
+s32 get_first_room_owner(u16 room);
+void flvecRotY(f32 angle, f32 *v);
+void func_003404F0(f32 *out, const f32 *a, const f32 *b);
+void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o, s32 kind);
+s32 resolve_resource_byte_id_table16_00551650(u8 id);
+
+/* In stage 28, room 32: probes a point ahead of the actor and returns 1 when what it touches is the model of resource 1. */
+s32 probe_forward_interaction_for_numeric_scenario_28_room_32_and_resource_one(DrawObjFull *o) {
+    Vec3 p = D_006D7030;
+
+    if (D_003065AA[0] != 0x1C || o->unk1E2 != 0x20) {
+        return 0;
+    }
+    if (D_0048BF7D[0] != get_first_room_owner(o->unk1E2)) {
+        return 0;
+    }
+    flvecRotY(D_00239E18 * (s32)(u16)o->unk92 / 65536.0f, &p.x);
+    func_003404F0(&p.x, &p.x, o->unk38);
+    o->unkABB = 0;
+    o->unkAB9 = 0;
+    o->unkAB8 = 0;
+    Zone_Trigger(20.0f, &p.x, o, 4);
+    if (o->unkAB8 == 0) {
+        return 0;
+    }
+    return (u8)o->unkABB == (resolve_resource_byte_id_table16_00551650(1) & 0xFF);
+}
+void *mflRetrieve(u16 handle);
+
+typedef struct {
+    u8 base;
+    u8 stride;
+    u16 pad2;
+    u16 slot[1];
+} MotionSlots;
+
+/* Tells whether the motion in the given slot of the actor's shared motion set is one its current state can play. */
+s32 is_motion_resource_node_layout_compatible_candidate(Thing *t, s64 slot);
+#ifdef NON_MATCHING   /* 1 word differs: after the first switch the original jumps to a shared return-0 with a nop, mine fills the delay slot with the return-0 load */
+s32 is_motion_resource_node_layout_compatible_candidate(Thing *t, s64 slot) {
+    MotionSlots *set = t->motions[0];
+    s16 *m;
+    s32 n = (s16)slot;
+    s32 h = set->slot[(n / 100) * 200 + (n % 100) * set->stride - set->base];
+
+    if (h == 0) {
+        return 1;
+    }
+    m = mflRetrieve(h);
+    if (t->type != 1 && t->type != 0) {
+        return 0;
+    }
+    if (t->unk54D == 1) {
+        switch (m[1]) {
+        case 0x16:
+        case 0x49:
+            return 1;
+        }
+    } else {
+        switch (m[1]) {
+        case 0x16:
+        case 0x24:
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif
+u8 Char_IsFloorKind1Ahead(DrawObjFull *o, f32 *out);
+void Coll_PutOnFloor(const f32 *p, f32 *m, s32 want);
+void flvecApplyMat33(f32 *out, const f32 *v, const f32 *m);
+u32 flConvertRtoS(f32 rad);
+f32 atan2_float_tail_adapter(f32 y, f32 x);
+f32 flAbs(f32 x);
+extern f32 D_00239CE4;
+extern u16 D_0023A8E8[2];
+
+/* The slope of the floor ahead of the actor against its heading: 0xFF with no kind-1 floor ahead, else 2, 0 or 1 by the turn between them. */
+u8 classify_actor_yaw_relative_to_queried_surface_up_axis_projection_candidate(DrawObjFull *o) {
+    f32 n[4];
+    f32 p[4];
+    f32 m[16];
+    f32 v[3];
+    u32 i;
+    s32 d;
+    u8 r = 0xFF;
+
+    if (Char_IsFloorKind1Ahead(o, p) == 1) {
+        Coll_PutOnFloor(p, m, 0xFF);
+        v[1] = 1.0f;
+        v[0] = 0.0f;
+        v[2] = 0.0f;
+        flvecApplyMat33(n, v, m);
+        if (n[0] == 0.0f) {
+            n[0] = D_00239CE4;
+        }
+        d = (s16)flAbs((s16)(o->unk92 - (s16)flConvertRtoS(atan2_float_tail_adapter(n[0], n[2])))) & 0xFFFF;
+        for (i = 0; i < 2; i++) {
+            if (d < D_0023A8E8[i]) {
+                break;
+            }
+        }
+        switch (i) {
+        case 0:
+            r = 2;
+            break;
+        case 1:
+            r = 0;
+            break;
+        case 2:
+            r = 1;
+            break;
+        }
+    }
+    return r;
+}
+
+typedef struct {
+    s16 v[4];
+} MotRefCopy;
+typedef struct {
+    s8 set;
+    u8 pad1[7];
+    s16 frame1;
+    s16 frame0;
+} MotInfoCopy;
+MotRefCopy *Char_GetMotionRef(DrawObjFull *o, s16 id);
+void Char_UnpackMotionRef(DrawObjFull *o, MotInfoCopy *info, MotRefCopy *m);
+void *Char_GetMotionSet(DrawObjFull *o, s8 set);
+void Char_StartMotion(DrawObjFull *o, s32 id, f32 a, f32 b);
+void initialize_actor_animation_channel_in_selected_node_bank_candidate(f32 z, DrawObjFull *o, void *set, s32 frame, s32 layer, s32 d);
+void blend_actor_primary_and_secondary_channel_nodes_candidate(DrawObjFull *o, u16 layer, f32 w, f32 inv);
+
+/* Starts motion id on the primary channel, loads motion id2's two layers from its set and blends the channels by w. */
+void select_primary_motion_and_secondary_motion_id_then_blend_both_channels_candidate(DrawObjFull *o, s16 id, s16 id2, f32 w) {
+    MotInfoCopy info;
+    MotRefCopy m;
+    void *set;
+    f32 inv;
+
+    o->unkB9C = o->unkB9B;
+    if (o->unkBA0 & 8) {
+        o->unkB9B = 3;
+        o->unkB9C = 3;
+    }
+    Char_StartMotion(o, id, 0.0f, 0.0f);
+    o->unk4E4[0] = 0;
+    o->unk4E4[1] = 0;
+    o->unk4E4[2] = 0;
+    m = *Char_GetMotionRef(o, id2);
+    Char_UnpackMotionRef(o, &info, &m);
+    o->unk520 = id2;
+    set = Char_GetMotionSet(o, info.set);
+    if (set != NULL) {
+        initialize_actor_animation_channel_in_selected_node_bank_candidate(0.0f, o, set, info.frame1, 1, 1);
+        initialize_actor_animation_channel_in_selected_node_bank_candidate(0.0f, o, set, info.frame0, 0, 1);
+        o->unk1F8 = w;
+        inv = 1.0f - w;
+        o->unk218 = w;
+        blend_actor_primary_and_secondary_channel_nodes_candidate(o, 1, w, inv);
+        blend_actor_primary_and_secondary_channel_nodes_candidate(o, 0, w, inv);
+    }
+}
+
+typedef struct {
+    u8 pad0[0xBA9];
+    u8 roomGroup;
+} RoomGroupView;
+extern DrawObjFull D_00476DD0[];
+extern s8 D_006FC010[];
+extern u8 D_0048BF7D[];
+extern s8 D_0023BE14;
+s32 get_first_room_owner(u16 room);
+s32 Char_IsOutOfGame(DrawObjFull *o, s32 a);
+s8 reject_room_1b_or_nonvariant_two_room20(u8 group, u16 room);
+u8 find_unowned_flagged_resource_id_by_group_and_content_candidate(u8 group, s32 content);
+s8 return_cached_actor_slot_plus_one(DrawObjFull *o);
+
+/* Decides whether the actor should take its room's resource action: only when we own its room and a player shares it. */
+s32 decide_room_resource_action_from_owner_peer_presence_and_candidate_rooms(DrawObjFull *o) {
+    s32 i;
+    s32 found = 0;
+    DrawObjFull *p = D_00476DD0;
+    s32 hit;
+    s32 room;
+
+    if (o->unkB9A == 0) {
+        return 0;
+    }
+    if (D_0048BF7D[0] != get_first_room_owner(o->unk1E2)) {
+        return 0;
+    }
+    if (o->unk520 == 5) {
+        return 0;
+    }
+    for (i = 0; i < D_0023BE14; i++, p++) {
+        if (p->active != 0 && p->visible != 0 && Char_IsOutOfGame(p, 0) == 0 && p->unk1E2 == o->unk1E2) {
+            found = 1;
+            break;
+        }
+    }
+    if (found == 0) {
+        return 1;
+    }
+    hit = 0;
+    for (room = 1; room < 0x23; room++) {
+        if (D_006FC010[room] != 0 && reject_room_1b_or_nonvariant_two_room20(((RoomGroupView *)o)->roomGroup, room) == 0 &&
+            find_unowned_flagged_resource_id_by_group_and_content_candidate(room, 0x3200) != 0) {
+            hit = 1;
+            if (room == o->unk1E2) {
+                hit = 2;
+                break;
+            }
+        }
+    }
+    if (hit == 1) {
+        return 1;
+    }
+    if (return_cached_actor_slot_plus_one(o) != 0) {
+        return 1;
+    }
+    return (s16)o->unkD2C < 0;
+}
+
+/* The members of a secondary actor's state that object.h does not name yet. */
+typedef struct {
+    u8 padC2B[0xC2B];
+    u8 flagC2B;
+    u8 padC2C[0xD2C - 0xC2C];
+    s16 timerD2C;
+} ReenterView;
+typedef struct {
+    f32 x;
+    s16 y;
+} PointDelays;
+extern f32 D_0023A8A8;
+extern s16 D_0023A8AC;
+extern u8 D_0023BF7C;
+extern u8 D_0071A05A[];
+s8 admit_room_pair_policy_once_and_spawn_scene_matrix_text_work_candidate(s8 room, s8 point);
+s32 copy_room_position_candidate_when_signed_index_in_range_candidate(f32 *out, u8 room, s8 index);
+void func_00542390(DrawObjFull *o);
+
+/* Re-enters the walk after a delay: picks a candidate point of the actor's room, moves the actor there and waits, then plays motion 5 and ends by choosing a new idle. */
+void reenter_secondary_actor_from_cached_room_point_selector_after_policy_delay_candidate(DrawObjFull *o);
+#ifdef NON_MATCHING   /* about 20 words differ: the local copy of the two global delay values is built in a different order, so the argument setup for the room-point call shifts by two instructions */
+void reenter_secondary_actor_from_cached_room_point_selector_after_policy_delay_candidate(DrawObjFull *o) {
+    PointDelays pos;
+    s8 point;
+
+    o->unk54A |= 0xD;
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        o->visible = 0;
+        o->unkC82 = 1;
+        if (D_006FC010[o->unk1E2] > 0) {
+            pos.x = D_0023A8A8;
+            pos.y = D_0023A8AC;
+            point = o->unkBAC;
+            copy_room_position_candidate_when_signed_index_in_range_candidate(o->unk38, o->unk1E2, point);
+            o->unk38[1] += 221.0f;
+            o->unkE = ((s16 *)&pos)[admit_room_pair_policy_once_and_spawn_scene_matrix_text_work_candidate((s8)o->unk1E2, point)];
+            conditionally_encode_actor_action_and_flush_changed_record_candidate(o, 0x35);
+        } else {
+            o->act[2] = 0xFF;
+        }
+        ((ReenterView *)o)->timerD2C = 0xE10 / D_0023BF7C;
+        if (o->unkD33[0] == 0) {
+            func_00542390(o);
+        }
+        break;
+    case 1:
+        o->unkC82 = 1;
+        o->unkE--;
+        if (o->unkE < 0) {
+            o->act[2]++;
+            o->visible = 1;
+            switch_secondary_actor_motion_with_blend_policy_or_tick_existing_motion_candidate(o, 5, 0.0f);
+        }
+        break;
+    case 2:
+        if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
+            ((ReenterView *)o)->flagC2B = 0;
+            D_0071A05A[o->unkB98 * 0x60] = 0;
+            conditionally_encode_actor_action_and_flush_changed_record_candidate(o, 0x32);
+            choose_secondary_actor_idle_substate_from_cached_route_and_random_nibble_candidate(o);
+        }
+        break;
+    }
+}
+#endif
+
+/* The members of a secondary actor's state that thing.h does not name yet. */
+typedef struct {
+    u8 padCE8[0xCE8];
+    s8 flagCE8;
+    u8 padCE9[0xCFC - 0xCE9];
+    s8 flagCFC;
+    u8 padCFD[0xD2C - 0xCFD];
+    s16 timerD2C;
+    u8 padD2E[0xD32 - 0xD2E];
+    s8 noteD32;
+    u8 flagD33;
+} InitView;
+extern f32 D_006E6D10[];
+extern u8 D_006FC02B;
+extern s32 D_006FC0AC;
+extern u8 D_0071A052[];
+extern u8 D_0071A075[];
+void *create_callback_task(void *owner, void *fn);
+s32 is_idle(void);
+void update_phase_fractions(DrawObjFull *o);
+void func_340310(s16 x, s16 y, s16 z, f32 *m);
+void select_secondary_actor_initial_motion(Thing *t);
+void func_0059F200(DrawObjFull *o);
+
+/* Sets a new secondary actor's matrix, colour, speed and timing defaults, puts it in the action its room state calls for and starts its motion and phase task. */
+void initialize_secondary_actor_5cb710_material_motion_defaults_and_room_restore_candidate(Thing *t);
+#ifdef NON_MATCHING   /* 4 words: the original fills three branch delay slots with the next instruction (the table index shift, the action number 5, the room-flag table address) where this compile leaves a nop, so it is 201 words against 197 and the later branch offsets shift */
+void initialize_secondary_actor_5cb710_material_motion_defaults_and_room_restore_candidate(Thing *t) {
+    InitView *v = (InitView *)t;
+    Vec4f *src;
+    u8 c;
+
+    func_340310(t->rot[0], t->rot[1], t->rot[2], t->mtx);
+    t->visible = 1;
+    t->shadow = 1;
+    t->unkF0 = 1.0f;
+    t->unkC80 = 0;
+    t->unk520 = -1;
+    t->unk1A8 = *(void **)0x23B00C;
+    t->unk1D8 = *(void **)0x23B010;
+    src = *(Vec4f **)0x23B014;
+    t->unkC70 = *src;
+    t->unk1AC = t->unkC70;
+    t->unk1BC = t->unk1AC;
+    t->unkC94 |= 0x201;
+    t->unk190 = 0x20FFFF;
+    t->unk194 = 0;
+    t->unk551 = 0xB;
+    t->unk552 = 0x15;
+    v->flagCE8 = 0;
+    v->flagCFC = 0;
+    memset(t->unkBE8, 0, 4);
+    memset(t->unkC, 0, 8);
+    t->unkBD0 = 150.0f;
+    t->unkBCC = 150.0f;
+    t->unkC90 = 0x10000;
+    t->unkC8C = 0x10000;
+    t->unkBDA = 0x2D8;
+    t->unkBDC = 0x71C;
+    t->unkC37 = 0;
+    v->timerD2C = 0xE10 / D_0023BF7C;
+    v->noteD32 = -1;
+    if (t->def < 8) {
+        t->unkAA8 = D_006E6D10[t->def];
+    } else {
+        t->unkAA8 = 0;
+    }
+    c = t->set;
+    if (D_0071A052[c * 0x60] != *(u16 *)0x3065AC) {
+        t->act[0] = 5;
+        t->act[1] = 0;
+        t->act[2] = 0;
+        t->act[3] = 0;
+        t->visible = 0;
+    } else if (t->unkC2B != 0) {
+        t->act[0] = 5;
+        t->act[1] = t->unkC2B - 1;
+        t->act[2] = 0;
+        t->act[3] = 0;
+        t->visible = 0;
+    } else {
+        if (D_0071A075[c * 0x60] & 3) {
+            t->act[0] = 4;
+            t->act[1] = t->unkB9E;
+            t->act[2] = 5;
+            t->act[3] = 0;
+            switch (t->act[1]) {
+            case 0:
+            case 2:
+            case 4:
+            case 6:
+                break;
+            default:
+                t->act[1] = 0;
+                break;
+            }
+            func_0059F200((DrawObjFull *)t);
+        } else {
+            t->act[0] = 1;
+            t->act[1] = 0;
+            t->act[2] = 0;
+            t->act[3] = 0;
+            if (t->hp <= 0) {
+                t->hp = t->maxHp;
+            }
+            func_0059F200((DrawObjFull *)t);
+        }
+        t->unkC36 = 1;
+    }
+    select_secondary_actor_initial_motion(t);
+    if (v->flagD33 == 0) {
+        func_00542390((DrawObjFull *)t);
+    }
+    create_callback_task(t, update_phase_fractions);
+    if (is_idle() == 1) {
+        D_006FC02B = 0;
+        D_006FC0AC = 0;
+    }
+}
+#endif
+
+/* The smoothing block of a positional sound task: gain and pan move from their old value to a new one over four updates. */
+typedef struct SoundSmoothing {
+    s16 gainFrames; /* 0x00: updates left for the gain */
+    s16 panFrames; /* 0x02 */
+    s32 gain; /* 0x04: the value sent to the sound */
+    s32 pan; /* 0x08 */
+    s32 gainTarget; /* 0x0C */
+    s32 panTarget; /* 0x10 */
+    f32 gainStep; /* 0x14 */
+    f32 panStep; /* 0x18 */
+    s16 id; /* 0x1C: the sound */
+} SoundSmoothing;
+
+typedef struct PositionalSoundTask {
+    u8 pad00[8];
+    u8 step; /* 0x08 */
+    u8 pad09[0xC - 0x9];
+    s16 id; /* 0x0C */
+    u8 pad0E[0x70 - 0xE];
+    f32 pos[3]; /* 0x70: where the sound is */
+    u8 pad7C[0x80 - 0x7C];
+    SoundSmoothing smooth; /* 0x80 */
+} PositionalSoundTask;
+
+extern s32 D_00217084[];
+s32 compute_placed_sound_volume_pan(f32 *pos, s32 a, s32 *out1, s32 *out2);
+s32 request_linked_sound_descriptor_events(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2, s32 flag);
+void change_linked_sound_descriptor_events(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
+
+/* Per-frame task of a sound that follows a position: the first call starts the sound at the volume and pan the listener's
+   position gives; later calls ease the volume and pan to a new target over four updates. */
+void request_positional_sound_and_smooth_gain_pan_changes_over_four_updates_candidate(PositionalSoundTask *t) {
+    SoundSmoothing *s = &t->smooth;
+    s32 gain;
+    s32 pan;
+    s32 update;
+    s16 left;
+
+    switch (t->step) {
+    case 0:
+        t->step++;
+        s->id = t->id;
+        compute_placed_sound_volume_pan(t->pos, D_00217084[0], &s->gainTarget, &s->panTarget);
+        s->gain = s->gainTarget;
+        s->pan = s->panTarget;
+        request_linked_sound_descriptor_events(2, (u16)s->id, 0, s->gainTarget, s->panTarget, -1, 0);
+        change_linked_sound_descriptor_events(2, (u16)s->id, 0, s->gainTarget, s->panTarget, 0x2000);
+        t->id = 4;
+    case 1:
+        compute_placed_sound_volume_pan(t->pos, D_00217084[0], &gain, &pan);
+        if (s->gainTarget != gain) {
+            s->gain = s->gainTarget;
+            s->gainTarget = gain;
+            s->gainFrames = 4;
+            s->gainStep = (f32)(s->gainTarget - s->gain) / 4.0f;
+        }
+        if (s->panTarget != pan) {
+            s->pan = s->panTarget;
+            s->panTarget = pan;
+            s->panFrames = 4;
+            s->panStep = (f32)(s->panTarget - s->pan) / 4.0f;
+        }
+        update = 0;
+        if (s->gainFrames != 0) {
+            left = s->gainFrames - 1;
+            s->gainFrames = left;
+            if (left == 0) {
+                s->gain = s->gainTarget;
+            } else {
+                s->gain = (f32)s->gain + s->gainStep;
+            }
+            update = 1;
+        }
+        if (s->panFrames != 0) {
+            left = s->panFrames - 1;
+            s->panFrames = left;
+            if (left == 0) {
+                s->pan = s->panTarget;
+            } else {
+                s->pan = (f32)s->pan + s->panStep;
+            }
+            update = 1;
+        }
+        if (update != 0) {
+            change_linked_sound_descriptor_events(2, (u16)s->id, 0, s->gain, s->pan, 0x2000);
+        }
+        return;
+    }
+}

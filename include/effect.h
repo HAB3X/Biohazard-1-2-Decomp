@@ -29,15 +29,18 @@ typedef struct Obj250L {
     DrawObjFull *owner; /* 0x02C: drawn only when its owner was */
     u8 unk30;
     u8 nparts;          /* 0x031 */
-    u8 unk32[0x38 - 0x32];
+    u8 unk32[0x38 - 0x32]; /* 0x032: [0] its colour */
     Vec3 pos;           /* 0x038 */
     f32 ofs[3];         /* 0x044: (with mtx) the offset from it */
     Mat44 unk50;        /* 0x050: its own copy of the matrix it follows */
     u8 unk90[2];
     s16 unk92;          /* 0x092 */
-    u8 unk94[0xB4 - 0x94];
+    u8 unk94[0x9C - 0x94];
+    s16 unk9C;          /* 0x09C */
+    u8 unk9E[0xB4 - 0x9E];
     f32 unkB4[3];       /* 0x0B4: its velocity */
-    u8 unkC0[0xEC - 0xC0];
+    u8 unkC0[0xE8 - 0xC0];
+    f32 unkE8;          /* 0x0E8 */
     f32 unkEC;          /* 0x0EC */
     f32 unkF0;          /* 0x0F0 */
     u8 unkF4[0x114 - 0xF4];

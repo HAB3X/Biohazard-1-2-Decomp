@@ -325,6 +325,53 @@ void Mem_Fill(void *p, u8 value, s32 size) {
     }
 }
 
+#ifdef NON_MATCHING /* compiles to 9 words: the loop gets two nops and an unfilled branch delay slot; the original is 6 words with count decremented first and the delay slot holding the pointer step */
+/* Zeroes count words starting at dst; count must be at least 1. */
+void zero_positive_count_of_words_forward(u32 *dst, u32 count) {
+    do {
+        count--;
+        *dst = 0;
+        dst++;
+    } while (count != 0);
+}
+#endif
+
+/* Copies count words from src to dst; count must be at least 1. */
+void copy_positive_count_of_words_forward(u32 *src, u32 *dst, u32 count);
+#ifdef NON_MATCHING   /* compiles to 9 words: the loop gets two nops and an unfilled branch delay slot; the original is 8 words with the pointer step in the delay slot */
+void copy_positive_count_of_words_forward(u32 *src, u32 *dst, u32 count) {
+    do {
+        *dst++ = *src++;
+    } while (--count != 0);
+}
+#endif
+
+#ifdef NON_MATCHING /* compiles to 9 words: the count decrement moves after the load and the branch delay slot is left empty (a nop); the original is 8 words with the decrement first and the pointer step in the delay slot */
+/* Copies n 16-byte units from src to dst; n must be at least 1. */
+void copy_quadwords_forward_nonzero_count(u128 *src, u128 *dst, s32 n) {
+    do {
+        n--;
+        *dst++ = *src++;
+    } while (n != 0);
+}
+#endif
+
+/* Copies count blocks of two 16-byte units from src to dst; count must be at least 1. */
+void copy_positive_count_of_two_quadword_blocks_forward(u128 *src, u128 *dst, s32 count);
+#ifdef NON_MATCHING /* 6 of 10 words differ: same loads, stores and steps, but the original loads both units first, stores them, then decrements the count */
+void copy_positive_count_of_two_quadword_blocks_forward(u128 *src, u128 *dst, s32 count) {
+    do {
+        u128 a = src[0];
+        u128 b = src[1];
+        dst[0] = a;
+        dst[1] = b;
+        count--;
+        src += 2;
+        dst += 2;
+    } while (count != 0);
+}
+#endif
+
 // src: MH1 0x0016F770
 /* Allocates from the bottom of the engine's linear heap. */
 u32 flAllocMemory(u32 size) {
@@ -394,6 +441,54 @@ void flCompact(void) {
     mflCompact();
     refresh_render_resource_dma();
 }
+
+/* Copies count 16-byte blocks (count at least 1) from src to dst, one block per pass. */
+void copy_positive_count_of_16_byte_blocks_using_four_word_loads(u32 *src, u32 *dst, s32 count);
+#ifdef NON_MATCHING   /* not matching: 8 of 14 words differ; the compiler moves the count decrement up and loads the 4 words in a different order and registers */
+void copy_positive_count_of_16_byte_blocks_using_four_word_loads(u32 *src, u32 *dst, s32 count) {
+    u32 d, c, b, a;
+    do {
+        a = src[0];
+        b = src[1];
+        c = src[2];
+        d = src[3];
+        dst[0] = a;
+        dst[1] = b;
+        dst[2] = c;
+        dst[3] = d;
+        src += 4;
+        dst += 4;
+    } while (--count != 0);
+}
+#endif
+
+/* Copies count 32-byte blocks (count at least 1) from src to dst, one block per pass. */
+void copy_positive_count_of_32_byte_blocks_using_eight_word_loads(u32 *src, u32 *dst, s32 count);
+#ifdef NON_MATCHING   /* not matching: 12 of 22 words differ; the first word is loaded after the count decrement into another register, so the stores shift by one */
+void copy_positive_count_of_32_byte_blocks_using_eight_word_loads(u32 *src, u32 *dst, s32 count) {
+    u32 h, g, f, e, d, c, b, a;
+    do {
+        a = src[0];
+        b = src[1];
+        c = src[2];
+        d = src[3];
+        e = src[4];
+        f = src[5];
+        g = src[6];
+        h = src[7];
+        dst[0] = a;
+        dst[1] = b;
+        dst[2] = c;
+        dst[3] = d;
+        dst[4] = e;
+        dst[5] = f;
+        dst[6] = g;
+        dst[7] = h;
+        src += 8;
+        dst += 8;
+    } while (--count != 0);
+}
+#endif
 
 /* Moves a group's chains after its memory moved: each NEXT tag's address follows the new base. */
 #ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
@@ -1329,12 +1424,14 @@ void flPS2RetouchMaterialTexData(s32 count, u32 matKind, u32 buf, s32 *tex) {
 /* Draws packet group n (1-based): its matrices (rebuilt when the drawing flags changed, copied
    or rebuilt when the group keeps none), its textures, then its VU1 program's packets, queued
    for DMA (the program itself first when it changed). */
-#ifdef NON_MATCHING /* the end pointer and the draw result trade s0/s1; delay slots */
+#ifdef NON_MATCHING /* 11 words differ: in the last else branch the move of the temp buffer into s1 is not placed in the delay slot of the Model_CollectTextures call; the DMA tag constant 0x50000001 is built in a0 instead of v1, which shifts 3 later instruction slots */
 s32 draw_packet_group(u32 n, s32 unused) {
     u8 mesh[0x30];
     FlPacketGroup *g = &D_0023BA2C[n - 1];
     u32 buf;
     u32 base = g->base;
+    u32 out;
+    u32 end;
     u32 *q;
     VuProg *vp;
 
@@ -1381,10 +1478,10 @@ s32 draw_packet_group(u32 n, s32 unused) {
         Model_BuildPartPackets(g, g->count, ((VuProg *)g->unk4C)->matKind, (u8 *)buf, g->unk60);
     }
     vp = (VuProg *)g->unk4C;
-    base = buf + gModelPktSteps[vp->matKind] * g->count;
+    end = buf + gModelPktSteps[vp->matKind] * g->count;
     D_002821A0[0] = (vp->unkC - vp->unk8) >> 3;
     vp = (VuProg *)g->unk4C;
-    buf = vp->draw(g, (vp->unk4 - vp->unk8) >> 3, buf);
+    out = vp->draw(g, (vp->unk4 - vp->unk8) >> 3, buf);
     if (D_0028219C[0] != g->unk48) {
         D_0028219C[0] = g->unk48;
         q = (u32 *)flPS2GetSystemTmpBuff(0x40, 0x10);
@@ -1398,7 +1495,7 @@ s32 draw_packet_group(u32 n, s32 unused) {
         ((u128 *)q)[1] = U128_ZERO;
         DmaQueue_AddChain(0, (u32)q & 0x0FFFFFFF, q + 8, &flPs2VIF1Control);
     }
-    DmaQueue_AddChain(0, (buf & 0x0FFFFFFF) | 0x50000000, (u32 *)base, &flPs2VIF1Control);
+    DmaQueue_AddChain(0, (out & 0x0FFFFFFF) | 0x50000000, (u32 *)end, &flPs2VIF1Control);
     return 1;
 }
 #endif
@@ -3334,3 +3431,48 @@ void set_render_resource_binding(u32 n, s32 i, s32 tex) {
         g->texList[i] = tex;
     }
 }
+
+/* Stores a 32-bit value into count consecutive words (count is at least 1). */
+void fill_positive_count_of_words_with_supplied_low32_value(u32 *dst, s32 count, u32 value);
+#ifdef NON_MATCHING   /* 9 words vs 6: the loop is the same, but the compiler leaves both branch delay slots as nop and stores before it decrements; the original decrements first and fills the delay slot with the pointer step */
+void fill_positive_count_of_words_with_supplied_low32_value(u32 *dst, s32 count, u32 value) {
+    do {
+        *dst++ = value;
+    } while (--count != 0);
+}
+#endif
+
+/* Copies count 16-byte blocks (count is at least 1), moving each as two doublewords. */
+typedef struct {
+    u64 lo;
+    u64 hi;
+} Block16;
+
+void copy_positive_count_of_16_byte_blocks_using_two_doubleword_loads(Block16 *src, Block16 *dst, s32 count);
+#ifdef NON_MATCHING   /* same 10 words, 6 differ: the compiler moves the counter decrement and pointer steps in between the loads and stores; the original loads both doublewords, stores both, then decrements */
+void copy_positive_count_of_16_byte_blocks_using_two_doubleword_loads(Block16 *src, Block16 *dst, s32 count) {
+    do {
+        *dst++ = *src++;
+    } while (--count != 0);
+}
+#endif
+
+/* Copies count 64-byte blocks (count is at least 1), moving each as four quadwords. */
+#ifdef NON_MATCHING   /* same 14 words, 9 differ: the compiler loads and stores in another register order and moves the counter decrement between the loads and stores; the original loads four quadwords, stores four, then decrements and steps the pointers */
+void copy_positive_count_of_aligned_64byte_blocks(u128 *src, u128 *dst, s32 count) {
+    do {
+        u128 a = src[0];
+        u128 b = src[1];
+        u128 c = src[2];
+        u128 e = src[3];
+
+        dst[0] = a;
+        dst[1] = b;
+        dst[2] = c;
+        dst[3] = e;
+        count--;
+        src += 4;
+        dst += 4;
+    } while (count != 0);
+}
+#endif

@@ -10,11 +10,15 @@ typedef struct {
 } Vec4f;
 
 /* A push on a thing (0x12 bytes). */
+#pragma pack(2)
 typedef struct {
     s16 v; /* 0x00 */
-    u8 unk2[0xF];
+    u8 unk2[4];
+    f32 unk6; /* 0x06 */
+    u8 unkA[7];
     u8 arg; /* 0x11 */
 } ThingPush;
+#pragma pack()
 
 /* A motion layer of a thing. */
 typedef struct {
@@ -54,16 +58,21 @@ typedef struct Thing {
     f32 mtx[16]; /* 0x050: rotation (from rot) */
     s16 rot[3]; /* 0x090 */
     s16 unk96; /* 0x096 */
-    u8 pad098[0x0A0 - 0x098];
+    u8 pad098[0x09A - 0x098];
+    s16 unk9A; /* 0x09A: (a turn speed) */
+    u8 pad09C[0x0A0 - 0x09C];
     s16 prevRot[4]; /* 0x0A0: rot when the frame began */
     u8 pad0A8[0x0B4 - 0x0A8];
     f32 scale[3]; /* 0x0B4 */
     u8 pad0C0[0x0CC - 0x0C0];
     f32 unkCC; /* 0x0CC: (a speed) */
     f32 unkD0; /* 0x0D0 */
-    u8 pad0D4[0x0F0 - 0x0D4];
+    f32 unkD4; /* 0x0D4 */
+    u8 pad0D8[0x0F0 - 0x0D8];
     f32 unkF0; /* 0x0F0 */
-    u8 parts[0x7C]; /* 0x0F4: per model part, drawn */
+    u8 parts[0x4B]; /* 0x0F4: per model part, drawn */
+    u8 unk13F; /* 0x13F: set while it has a hit to answer */
+    u8 parts2[0x30]; /* 0x140 */
     f32 unk170; /* 0x170: the floor's height */
     u8 unk174; /* 0x174: the floor's kind */
     u8 pad175[0x190 - 0x175];
@@ -272,7 +281,8 @@ typedef struct Thing {
     u8 unkBAC[10]; /* 0xBAC */
     u8 unkBB6[4]; /* 0xBB6 */
     u16 def; /* 0xBBA: its D_00357500[kind].defs entry */
-    u8 padBBC[0xBCC - 0xBBC];
+    f32 unkBBC; /* 0xBBC: the distance at which it stops chasing */
+    u8 padBC0[0xBCC - 0xBC0];
     f32 unkBCC; /* 0xBCC */
     f32 unkBD0; /* 0xBD0 */
     f32 unkBD4; /* 0xBD4: distance to its target */
@@ -302,7 +312,7 @@ typedef struct Thing {
     u8 padC32[0xC36 - 0xC32];
     s8 unkC36; /* 0xC36 */
     u8 unkC37; /* 0xC37 */
-    u8 padC38;
+    u8 unkC38; /* 0xC38: the pickup it is heading for */
     u8 unkC39; /* 0xC39: its route point (unkC44) is set */
     u8 padC3A[0xC3C - 0xC3A];
     f32 unkC3C; /* 0xC3C: unkBD4 last frame */
@@ -333,9 +343,19 @@ typedef struct Thing {
     u8 padC9E[0xCA0 - 0xC9E];
     s8 unkCA0; /* 0xCA0 */
     u8 unkCA1; /* 0xCA1 */
-    u8 padCA2[0xCCC - 0xCA2];
+    u8 padCA2[0xCA4 - 0xCA2];
+    f32 unkCA4[3]; /* 0xCA4: pos to restore when the slide ends */
+    f32 unkCB0[3]; /* 0xCB0: the slide step per frame */
+    s16 unkCBC; /* 0xCBC: slide frames left */
+    s16 unkCBE; /* 0xCBE: heading to restore */
+    s16 unkCC0; /* 0xCC0: heading step per frame */
+    u8 unkCC2[4]; /* 0xCC2: act to restore */
+    s16 unkCC6; /* 0xCC6 */
+    s16 unkCC8; /* 0xCC8 */
+    u8 padCCA[0xCCC - 0xCCA];
     u8 color[4]; /* 0xCCC */
-    u8 padCD0[0xCE6 - 0xCD0];
+    u8 padCD0[0xCD8 - 0xCD0];
+    u8 unkCD8[0xCE6 - 0xCD8]; /* 0xCD8 */
     u8 unkCE6; /* 0xCE6 */
     u8 padCE7[0xCF8 - 0xCE7];
     ThingPush pushA; /* 0xCF8 */
@@ -352,7 +372,11 @@ typedef struct Thing {
     s16 unkD4E; /* 0xD4E: the hp it staggers at */
     u8 padD50[0xD55 - 0xD50];
     u8 unkD55; /* 0xD55 */
-    u8 padD56[0xD65 - 0xD56];
+    u8 padD56[0xD58 - 0xD56];
+    s8 unkD58; /* 0xD58 */
+    u8 padD59[0xD5B - 0xD59];
+    s8 unkD5B; /* 0xD5B */
+    u8 padD5C[0xD65 - 0xD5C];
     u8 unkD65; /* 0xD65 */
     u8 padD66[0xD68 - 0xD66];
     u8 unkD68; /* 0xD68 */
