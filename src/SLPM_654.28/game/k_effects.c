@@ -603,3 +603,33 @@ void create_secondary_follow_work_then_walk_pose_on_floor_with_fixed_offset(Walk
         break;
     }
 }
+
+
+/* Creates a shot of weapon `item` in the owner's current room, from a position, matrix and four turn angles, with a kind and a second byte of its own; no contact descriptor is attached. */
+void construct_room_local_pose_work_from_preset_without_initial_descriptor_attachment(DrawObjFull *owner, f32 *matrix, f32 *pos, s16 *rot, s32 item, s32 weapon) {
+    Shot *s;
+
+    if (owner->unk1E2 == D_003065AC[0]) {
+        if ((s = func_00551E30(1)) != NULL) {
+            s->active = 1;
+            s->type = 9;
+            s->item = item;
+            s->kind = D_006D56A0[(u8)item][0];
+            s->kind += 6;
+            s->weapon = weapon;
+            s->unk30 = D_006D56A1[(u8)item][0];
+            s->update = Shot_Update;
+            s->draw = D_00341EB0;
+            s->owner = owner;
+            s->owner2 = owner;
+            s->unk31 = 0x40 - D_0023BDA4;
+            s->life = 180;
+            *(Vec3 *)s->pos = *(Vec3 *)pos;
+            *(Rot4 *)s->rot = *(Rot4 *)rot;
+            s->mtx = *(Mat44 *)matrix;
+            s->unkC4 = 0;
+            s->unkC0 = 0;
+            s->unkC8 = 0;
+        }
+    }
+}

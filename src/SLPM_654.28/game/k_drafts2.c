@@ -2412,7 +2412,7 @@ s32 func_0062ABA0(void *t, f32 *normal, f32 *point);
 void build_up_alignment_quaternion_for_one_or_two_modes_candidate(f32 *quat, f32 *normal, s32 mode);
 void select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(AlignThing *t, s32 motion);
 void activate_actor_animation_track_banks(AlignThing *t);
-s32 tick_actor_animation_tracks_candidate(AlignThing *t, f32 speed);
+s32 tick_actor_animation_tracks_candidate(void *t, f32 speed);
 void select_actor_target_response_then_adjust_approach_turn_and_restore_phase(AlignThing *t);
 void select_actor_base_state_with_scene_override_random_idle_and_previous_state_restore_phase(AlignThing *t);
 
@@ -2454,7 +2454,7 @@ void initialize_surface_alignment_from_cardinal_probe_then_run_timed_motion8_and
 }
 
 extern u32 D_0048AD90[];
-void select_related_actor_motion_or_tick_when_already_selected_candidate(AlignThing *t, s32 motion, f32 start);
+void select_related_actor_motion_or_tick_when_already_selected_candidate(void *t, s32 motion, f32 start);
 
 /* Plays motion 0x14, then 0x11; on entering the second it publishes the actor's scenario bit when it is not set yet. */
 void related_actor_motion14_then11_and_scenario_bit_publish_candidate(AlignThing *t);
@@ -2900,7 +2900,7 @@ void primary_one_state2_signed_fixed_yaw_step_with_timeout_candidate(AlignThing 
 extern u8 D_003FFCA0[][0xD90];
 s8 sample_first_route_point_with_unrestricted_following_node_candidate(f32 *out, s8 node, s8 scen);
 void func_001AF000(s32 kind, u8 *buf, s32 a, s32 size);
-void apply_record_state_to_entity_when_record_room_matches_candidate(void *entity, EnemySet *rec);
+void apply_record_state_to_entity_when_record_room_matches_candidate(Thing *entity, EnemySet *rec);
 
 /* Moves an enemy's set entry to a room and sends where it is (kind 0x33) to the other players; then refreshes the
    thing the entry is linked to. */
@@ -2929,7 +2929,7 @@ void send_type33_record_position_event_and_refresh_linked_entity_candidate(Enemy
         rec->unk23[1] = kind;
         rec->unk39 = 0;
         if (rec->obj != 0xFF) {
-            apply_record_state_to_entity_when_record_room_matches_candidate(D_003FFCA0[rec->obj], rec);
+            apply_record_state_to_entity_when_record_room_matches_candidate((Thing *)D_003FFCA0[rec->obj], rec);
         }
     }
 }
@@ -3555,3 +3555,98 @@ void advance_sixteen_bit_grid_toggle_interaction_task_candidate(GridJob *job) {
     }
 }
 #endif
+
+void set_related_actor_action_and_initialize_transition_candidate(Thing *t, s32 act, s32 step);
+/* Plays the motion sequence 0x12, 0x13, 0x10, each waited out, then hands over to action 4. */
+void func_005802C0(Thing *t) {
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        select_related_actor_motion_or_tick_when_already_selected_candidate(t, 0x12, 0.0f);
+        if (D_003065AA[0] == 2 && D_003065AA[1] == 0x23 && !(*(s32 *)0x48ADB4 & 0x4000)) {
+            EvFlag_PutAsOurs(0x12E, 1);
+        }
+        break;
+    case 1:
+        if ((s8)tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+            t->act[2]++;
+        }
+        break;
+    case 2:
+        t->act[2]++;
+        select_related_actor_motion_or_tick_when_already_selected_candidate(t, 0x13, 0.0f);
+        break;
+    case 3:
+        if ((s8)tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+            t->act[2]++;
+        }
+        break;
+    case 4:
+        t->act[2]++;
+        t->pos[1] = t->unk170;
+        select_related_actor_motion_or_tick_when_already_selected_candidate(t, 0x10, 0.0f);
+        break;
+    case 5:
+        if ((s8)tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+            set_related_actor_action_and_initialize_transition_candidate(t, 4, 1);
+        }
+        break;
+    }
+}
+
+extern u16 D_003065AC[];
+void clear_entity_control_and_assign_category_reset_code_candidate(Thing *t);
+/* Loads a set entry's state into its thing when the entry is in the current room, otherwise clears the thing. */
+void apply_record_state_to_entity_when_record_room_matches_candidate(Thing *t, EnemySet *rec) {
+    if (t != NULL) {
+        if (rec->room == D_003065AC[0]) {
+            t->visible = 0;
+            t->hp = rec->hp;
+            t->unkBA3 = rec->unk20;
+            memset(&t->act[0], 0, 4);
+            memset(&t->unkC[0], 0, 8);
+            switch (t->kind) {
+            case 1:
+                t->act[0] = 7;
+                if (rec->unk23[1] >= 0x10) {
+                    t->act[1] = 5;
+                } else {
+                    t->act[1] = 4;
+                }
+                break;
+            case 22:
+                t->act[0] = 7;
+                if (rec->unk23[1] >= 0x10) {
+                    t->act[1] = 1;
+                } else {
+                    t->act[1] = 0;
+                }
+                break;
+            case 27:
+                t->unkC2B = 2;
+                break;
+            case 32:
+                t->unkC2B = 5;
+                break;
+            case 33:
+                t->unkC2B = 1;
+                break;
+            case 41:
+                t->unkC2B = 1;
+                break;
+            case 43:
+                t->unkC2B = 2;
+                break;
+            case 45:
+                if (rec->unk23[1] >= 0x10) {
+                    t->unkC2B = 3;
+                } else {
+                    t->unkC2B = 2;
+                }
+                break;
+            }
+        } else {
+            clear_entity_control_and_assign_category_reset_code_candidate(t);
+        }
+    }
+}

@@ -16,8 +16,10 @@ extern s16 D_0023BD7C;          /* read position */
 /* A message's set of positions (0x8C bytes). */
 typedef struct {
     s8 type;            /* 0x00: 0-2 its moves play */
-    u8 unk1[3];
-    s32 id;             /* 0x04: (its character, a DrawObjFull *) */
+    s8 unk1;
+    s8 loaded;          /* 0x02: its character is loaded */
+    s8 unk3;
+    s32 id;            /* 0x04: (its character, a DrawObjFull *) */
     s32 n;              /* 0x08 */
     u16 a[16][2];       /* 0x0C */
     u16 b[16][2];       /* 0x4C */
