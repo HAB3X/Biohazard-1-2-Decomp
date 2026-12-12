@@ -930,7 +930,7 @@ typedef struct {
 extern void (*D_006D80E0[])(VariantFActor *);
 s16 Thing_GetTargetAngle(VariantFActor *a, void *target);
 f32 Thing_UpdateTargetDistance(VariantFActor *a, void *target);
-s32 apply_variant_f_damage_and_choose_terminal_state_candidate(VariantFActor *a);
+s32 apply_variant_f_damage_and_choose_terminal_state_candidate(struct VarFDamage *a);
 void func_005B7E40(VariantFActor *a);
 void adjust_variant_f_surface81_height_in_scenario1c_rooms1d21_candidate(VariantFActor *a);
 void hide_variant_f_actor_on_scenario1c_room21_phase6_candidate(VariantFActor *a);
@@ -960,7 +960,7 @@ void tick_variant_f_actor_dispatch_and_root_motion_candidate(VariantFActor *a) {
         a->targetAngle = Thing_GetTargetAngle(a, target);
     }
     if (a->unk13F != 0) {
-        r = apply_variant_f_damage_and_choose_terminal_state_candidate(a) & 0xFF;
+        r = apply_variant_f_damage_and_choose_terminal_state_candidate((struct VarFDamage *)a) & 0xFF;
         if (r != 0) {
             if (r == 1) {
                 func_005B7E40(a);
@@ -1203,6 +1203,7 @@ void func_00542290(Obj250L *p) {
 }
 #include "item.h"
 #include "model.h"
+#include "motionm.h"
 
 extern RoomObjModel D_0039A3D0;
 extern void *D_006D5C30[];
@@ -1550,3 +1551,312 @@ void tick_alternate_work_six_room_proxy_return_pose_and_actor_completion_candida
     }
 }
 #endif
+
+typedef struct PickPlayer {
+    s8 active;
+    s8 visible;
+    u8 pad2[0x24 - 2];
+    struct PickPlayer *target;
+    u8 pad28[0x38 - 0x28];
+    f32 pos[3];
+    u8 pad44[0x1E2 - 0x44];
+    u16 room;
+    u8 pad1E4[0xBA0 - 0x1E4];
+    s32 status;
+    u8 padBA4[0xBF8 - 0xBA4];
+    s16 aimWeight[10];
+    u8 padC0C[0xC25 - 0xC0C];
+    s8 unkC25;
+    s8 unkC26;
+    u8 padC27[0x10E0 - 0xC27];
+} PickPlayer;
+
+extern s8 D_0023BE14;
+s32 Char_IsOutOfGame(PickPlayer *p, s32 a);
+f32 flvecCalcDistance(const f32 *a, const f32 *b);
+/* Picks the nearest visible player in the same room whose status has bit 2 as the aim target and returns 1, or 0 if none. */
+u8 select_nearest_same_room_flagged_actor_priority_target_candidate(PickPlayer *t) {
+    u8 found = 0;
+    s8 i;
+    s8 best = -1;
+    f32 bestDist = 10000;
+    PickPlayer *p = (PickPlayer *)D_00476DD0;
+
+    for (i = 0; i < D_0023BE14; i++, p++) {
+        if (p->active != 0 && p->visible != 0 && Char_IsOutOfGame(p, 0) == 0 && p->room == t->room && (p->status & 2)) {
+            f32 d = flvecCalcDistance(t->pos, p->pos);
+            if (d < bestDist) {
+                bestDist = d;
+                best = i;
+            }
+        }
+    }
+    if (best >= 0) {
+        t->target = &((PickPlayer *)D_00476DD0)[best];
+        t->unkC25 = 0;
+        t->unkC26 = best;
+        t->aimWeight[best] = 0x1FFF;
+        found = 1;
+    }
+    return found;
+}
+
+extern Vec3 D_006D7D98;
+extern f32 D_00239CCC;
+void func_00340310(s32 x, s32 y, s32 z, f32 *m);
+void update_sampled_effect_fade_out(void *e);
+void *create_child_render_work_with_default_callback_tail_adapter_candidate(void *m, Vec3 *ofs, s32 mask, s16 id, s32 variant, s32 flags);
+/* Spawns two effects at a rotated offset and a third one on the floor beneath it, with an optional sound. */
+void spawn_yaw_pair_and_surface_adjusted_effect3e_candidate(Vec3 *pos, s32 yaw, s32 arg) {
+    Mat44 m;
+    Vec3 ofs;
+    u8 kind;
+    Obj250L *fx;
+
+    ofs = D_006D7D98;
+    flmatInit((f32 *)&m);
+    func_00340310(0, (s16)yaw, 0, (f32 *)&m);
+    create_child_render_work_with_default_callback_tail_adapter_candidate(&m, pos, -1, 0x3C, 0, 0x1A193);
+    create_child_render_work_with_default_callback_tail_adapter_candidate(&m, pos, -1, 0x3D, 0, 0x1A193);
+    flvecApplyMat33_2((f32 *)&ofs, (f32 *)&m);
+    ofs.x += pos->x;
+    ofs.y = pos->y;
+    ofs.z += pos->z;
+    ofs.y = 1.0f + Coll_GetFloorHeight((f32 *)&ofs, &kind, 0xFF);
+    fx = create_child_render_work_and_optional_parent_matrix_candidate(&m, (f32 *)&ofs, -1, 0x3E, 0, 0x1A193, update_sampled_effect_fade_out);
+    if (fx != NULL) {
+        fx->unkC = 10;
+        fx->unk12 = 0x384;
+        fx->unkF0 = D_00239CCC;
+    }
+    if (arg != -1)
+        request_bank2_sound_remapped((Vec3 *)pos, arg);
+}
+
+typedef struct {
+    u8 pad0[0xBA5];
+    s8 unkBA5;
+    u8 padBA6[0xBB5 - 0xBA6];
+    u8 slot;
+    u8 padBB6[0xC2B - 0xBB6];
+    s8 unkC2B;
+    u8 padC2C[2];
+    s16 unkC2E;
+    u8 padC30[0xCCC - 0xC30];
+    u8 color[3];
+} HiddenRestoreView;
+
+typedef struct {
+    u8 unk0;
+    u8 unk1;
+    u16 yaw;
+    s32 pos[3];
+} SpawnRecord;
+
+extern u8 D_0071A000[][0x60];
+f32 read_category_resource_float_at_bba_index(DrawObjFull *o);
+SpawnRecord *lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(u16 a, u16 b, u16 slot);
+/* Keeps the actor hidden and restores its health; after its countdown it moves to the room's spawn point (or 400 units above its floor) and re-enters its action. */
+void variant_f_hidden_restore_and_delayed_room_spawn_reposition_candidate(DrawObjFull *o) {
+    HiddenRestoreView *v = (HiddenRestoreView *)o;
+    SpawnRecord *record;
+    f32 f;
+
+    o->unk54A |= 1;
+    v->unkBA5 = 1;
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        o->visible = 0;
+        v->color[0] = v->color[1] = v->color[2] = 0xFF;
+        o->unk544 = o->unk546;
+        f = read_category_resource_float_at_bba_index(o);
+        o->unkB4[2] = f;
+        o->unkB4[1] = f;
+        o->unkB4[0] = f;
+        v->unkC2E = 0;
+        D_0071A000[o->unkB98][0x75] = 0;
+        break;
+    case 1:
+        if (--o->unkE < 0) {
+            record = lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(D_003065AC[0], D_003065AC[1], v->slot);
+            if (record != NULL) {
+                o->unk38[0] = record->pos[0];
+                o->unk38[1] = record->pos[1];
+                o->unk38[2] = record->pos[2];
+                o->unk92 = record->yaw;
+            } else {
+                o->unk38[1] = 400.0f + o->unk170;
+            }
+            v->unkC2B = 0xA;
+            D_0071A000[o->unkB98][0x5A] = 0xA;
+            conditionally_encode_actor_action_and_flush_changed_record_candidate((Thing *)o, 0x32);
+            set_variant_f_action_state_and_initialize_counters_candidate((Thing *)o, 5, 9);
+        }
+        break;
+    }
+}
+
+typedef struct {
+    u8 pad0[0x12];
+    s16 total;          /* 0x012 */
+    u8 pad14[0xBE8 - 0x14];
+    u8 unkBE8;
+} FadeView;
+
+extern u8 D_0023BF7C;
+void spawn_linked_effects_72_73_74(DrawObjFull *o);
+/* Fades the actor out over a counted delay (opacity and vertical scale shrink with the frames left), then ends the fade and enters its next action. */
+void variant_f_counted_opacity_vertical_scale_fade_candidate(DrawObjFull *o) {
+    HiddenRestoreView *v = (HiddenRestoreView *)o;
+    FadeView *w = (FadeView *)o;
+    f32 f;
+    s32 n;
+
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        v->color[0] = v->color[1] = v->color[2] = 0xFF;
+        f = read_category_resource_float_at_bba_index(o);
+        o->unkB4[2] = f;
+        o->unkB4[1] = f;
+        o->unkB4[0] = f;
+        o->unkE = w->total = 0x3C / D_0023BF7C;
+        o->unk544 = 0;
+        if (w->unkBE8 == 2) {
+            spawn_linked_effects_72_73_74(o);
+            request_spatial_actor_sound_bank12((Thing *)o, 0xC, 0);
+        }
+        break;
+    case 1:
+        if (--o->unkE <= 0) {
+            v->unkC2B = 9;
+            D_0071A000[o->unkB98][0x5A] = 9;
+            conditionally_encode_actor_action_and_flush_changed_record_candidate((Thing *)o, 0x32);
+            set_variant_f_action_state_and_initialize_counters_candidate((Thing *)o, 5, 8);
+        } else {
+            n = o->unkE * 0xFF / w->total;
+            v->color[0] = v->color[1] = v->color[2] = n;
+            o->unkB4[1] = (f32)o->unkE / (f32)w->total;
+        }
+        break;
+    }
+    tick_actor_animation_tracks_candidate((Thing *)o, 0.0f);
+}
+
+typedef struct VarFDamage {
+    u8 pad0[8];
+    u8 state;           /* 0x008 */
+    u8 step;            /* 0x009 */
+    u8 sub[2];          /* 0x00A */
+    u8 pad0C[0x115 - 0xC];
+    u8 flags;           /* 0x115 */
+    u8 pad116[0x11C - 0x116];
+    void *held;         /* 0x11C */
+    u8 pad120[0x138 - 0x120];
+    s32 hp;             /* 0x138 */
+    u8 pad13C[0x140 - 0x13C];
+    u8 sex;             /* 0x140 */
+    u8 variant;         /* 0x141 */
+    u8 pad142[0xB98 - 0x142];
+    u8 character;       /* 0xB98 */
+    u8 padB99[0xBE8 - 0xB99];
+    u8 savedState;      /* 0xBE8 */
+    u8 savedStep;       /* 0xBE9 */
+} VarFDamage;
+
+extern void (*D_006F74F0[])(VarFDamage *, s32);
+
+void *Thing_GetHeldObject();
+s64 apply_actor_damage_and_classify_authorized_death_or_accumulated_response_candidate(void *o, void *src, s32 dmg);
+s32 apply_variant_f_damage_and_choose_terminal_state_candidate(struct VarFDamage *o) {
+    void *held = Thing_GetHeldObject();
+
+    o->held = held;
+    if (o->hp <= 0) {
+        return 0;
+    }
+    D_006F74F0[o->variant](o, 0x37);
+    request_spatial_actor_sound_bank12((Thing *)o, 6, 0);
+    if (o->hp > 0) {
+        clear_class_zero_actor_d2c_word_candidate(held);
+    }
+    if ((s8)apply_actor_damage_and_classify_authorized_death_or_accumulated_response_candidate(o, held, 0x3E8) == 1) {
+        D_0071A000[o->character][0x75] = 1;
+    } else {
+        return 0;
+    }
+    o->savedState = o->state;
+    o->savedStep = o->step;
+    if (o->state == 2) {
+        o->flags |= 1;
+        o->state = 4;
+        o->step = 2;
+    } else if (o->state == 4) {
+        return 0;
+    } else if (o->state == 5 && o->step == 4) {
+        o->state = 4;
+        o->step = 4;
+    } else {
+        o->state = 4;
+        if (o->sex == 2) {
+            o->step = 0;
+        } else {
+            o->step = 1;
+        }
+    }
+    o->sub[0] = 0;
+    o->sub[1] = 0;
+    return 1;
+}
+
+typedef struct {
+    u8 pad0[0x1E2];
+    u16 room;           /* 0x1E2 */
+    u8 pad1E4[0xC37 - 0x1E4];
+    u8 burstFlags;      /* 0xC37 */
+    u8 padC38[0xD33 - 0xC38];
+    s8 flagD33;         /* 0xD33 */
+} BurstOwner;
+
+/* Runs an effect's owner-driven bursts: a single burst every 15 to 30 frames, and six or ten joint bursts each frame; ends the effect when the owner is gone or in another room. */
+void tick_owner_effect_flags_for_periodic_single_and_six_or_ten_joint_bursts_candidate(Obj250L *p) {
+    BurstOwner *o = p->target;
+    s32 i;
+    s32 left;
+
+    if (o == NULL || D_003065AC[0] != o->room) {
+        if (o != NULL) {
+            o->flagD33 = 0;
+        }
+        release_render_work_child_matrix_records_candidate(p);
+        func_00620530(p);
+        return;
+    }
+    if (o->burstFlags & 1) {
+        left = p->unkC - 1;
+        p->unkC = left;
+        if ((s16)left < 0) {
+            spawn_random_policy_joint_particle_with_mode_delay_and_parent_floor_candidate((DrawObjFull *)o, 0, 0);
+            p->unkC = (func_001ADEF0(1) & 0xF) + 0xF;
+        }
+    }
+    if (o->burstFlags & 2) {
+        for (i = 0; i < 6; i++) {
+            spawn_random_policy_joint_particle_with_mode_delay_and_parent_floor_candidate((DrawObjFull *)o, 1, i);
+        }
+    } else if (o->burstFlags & 4) {
+        for (i = 0; i < 6; i++) {
+            spawn_random_policy_joint_particle_with_mode_delay_and_parent_floor_candidate((DrawObjFull *)o, 1, i | 0x80);
+        }
+    }
+    if (o->burstFlags & 8) {
+        for (i = 0; i < 10; i++) {
+            spawn_random_policy_joint_particle_with_mode_delay_and_parent_floor_candidate((DrawObjFull *)o, 2, i);
+        }
+    } else if (o->burstFlags & 0x10) {
+        for (i = 0; i < 10; i++) {
+            spawn_random_policy_joint_particle_with_mode_delay_and_parent_floor_candidate((DrawObjFull *)o, 2, i | 0x80);
+        }
+    }
+}

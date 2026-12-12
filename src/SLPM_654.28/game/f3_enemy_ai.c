@@ -6,6 +6,7 @@
 #include "object.h"
 #include "item.h"
 #include "effect.h"
+#include "sprite2d.h"
 
 typedef struct {
     s16 v[4];
@@ -82,13 +83,13 @@ typedef struct {
 extern SpeedRow D_006F4DC0[];
 s16 S16_ClampAbs(s16 v, s16 limit);
 s16 func_346C50(f32 *from, f32 *to);
-void activate_actor_animation_track_banks(DrawObjFull *o);
-s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
+void activate_actor_animation_track_banks(void *o);
+s8 tick_actor_animation_tracks_candidate(void *o, f32 speed);
 void refresh_heading_selected_route_goal_on_initialize_or_arrival_candidate(DrawObjFull *o, s32 restart, s8 group);
-void switch_secondary_actor_motion_with_blend_policy_or_tick_existing_motion_candidate(DrawObjFull *o, s32 motion, f32 start);
-void choose_secondary_actor_idle_substate_from_cached_route_and_random_nibble_candidate(DrawObjFull *o);
-s32 refresh_related_target_and_resource_choice_then_return_either_success_candidate(DrawObjFull *o);
-void switch_secondary_actor_to_target_policy_or_substate_seven_candidate(DrawObjFull *o);
+void switch_secondary_actor_motion_with_blend_policy_or_tick_existing_motion_candidate(void *o, s32 motion, f32 start);
+void choose_secondary_actor_idle_substate_from_cached_route_and_random_nibble_candidate(void *o);
+s32 refresh_related_target_and_resource_choice_then_return_either_success_candidate(void *o);
+void switch_secondary_actor_to_target_policy_or_substate_seven_candidate(void *o);
 s32 probe_forward_interaction_for_numeric_scenario_28_room_32_and_resource_one(DrawObjFull *o);
 void save_actor_primary_state_replace_it_and_initialize_new_state_timer(DrawObjFull *o, s32 a, s32 b);
 
@@ -972,4 +973,341 @@ void spawn_actor_effect82_with_mode_selected_multiplicity_candidate(DrawObjFull 
             fx->scale = 0.5f;
         }
     }
+}
+
+/* Steps an idle actor through its motions: starts each motion, then waits for it to end, counting down a timer or
+   re-checking its target. */
+void tick_idle_motion_zero_with_boundary_timer_and_target_refresh_candidate(Thing *t) {
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        switch_secondary_actor_motion_with_blend_policy_or_tick_existing_motion_candidate(t, 0, 0.0f);
+        activate_actor_animation_track_banks(t);
+        break;
+    case 1:
+        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 2) {
+            if (--t->unkE <= 0) {
+                choose_secondary_actor_idle_substate_from_cached_route_and_random_nibble_candidate(t);
+            }
+        } else if (refresh_related_target_and_resource_choice_then_return_either_success_candidate(t) != 0) {
+            switch_secondary_actor_to_target_policy_or_substate_seven_candidate(t);
+        }
+        break;
+    case 5:
+        t->act[2]++;
+        switch_secondary_actor_motion_with_blend_policy_or_tick_existing_motion_candidate(t, 10, 0.0f);
+        break;
+    case 6:
+        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+            t->act[2] = 0;
+        }
+        break;
+    case 10:
+        t->act[2]++;
+        switch_secondary_actor_motion_with_blend_policy_or_tick_existing_motion_candidate(t, 11, 0.0f);
+        break;
+    case 11:
+        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+            t->act[2] = 0;
+        }
+        break;
+    }
+}
+
+typedef struct {
+    u8 padTo[0xCA4];
+    f32 savedPos[3];
+    f32 step[3];
+    s16 count;
+    s16 savedYaw;
+    s16 yawStep;
+    u8 saved[4];
+    s16 savedC;
+    s16 savedE;
+} ApproachView;
+
+void func_005A3160(Thing *t, f32 a, f32 b, s32 c, s32 d);
+/* Spreads the stored position and yaw offsets over twenty calls, then puts the saved position, yaw and state back. */
+void interpolate_cached_actor_position_and_yaw_over_twenty_calls_then_restore_state(Thing *t) {
+    ApproachView *v = (ApproachView *)t;
+
+    t->unk54A = 5;
+    t->unkC82 = 1;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        v->count = 0x14;
+        v->step[0] /= v->count;
+        v->step[1] /= v->count;
+        v->step[2] /= v->count;
+        v->yawStep /= v->count;
+        func_005A3160(t, 0.0f, 10.0f, 4, 0);
+        activate_actor_animation_track_banks(t);
+        break;
+    case 1:
+        tick_actor_animation_tracks_candidate(t, 1.0f);
+        func_003404F0(t->pos, v->step, t->pos);
+        t->rot[1] += v->yawStep;
+        if (--v->count <= 0) {
+            *(Vec3 *)t->pos = *(Vec3 *)v->savedPos;
+            t->rot[1] = v->savedYaw;
+            t->act[0] = v->saved[0];
+            t->act[1] = v->saved[1];
+            t->act[2] = v->saved[2];
+            t->act[3] = v->saved[3];
+            *(s16 *)&t->unkC[0] = v->savedC;
+            t->unkE = v->savedE;
+        }
+        break;
+    }
+}
+
+typedef struct {
+    f32 color[4];
+    f32 unk10[4];
+    f32 pos[3];
+    f32 range;
+    f32 reach;
+} AnchorLight;
+
+typedef struct {
+    u8 pad0[8];
+    u8 state;
+    u8 pad9[0x28 - 9];
+    s32 record;
+    u8 pad2C[0x70 - 0x2C];
+    f32 pos[3];
+} LightAnchorTask;
+
+typedef struct {
+    u8 pad0[0xABB];
+    u8 sel;
+    u8 padABC[0xAD1 - 0xABC];
+    u8 sub;
+} AnchorView;
+
+typedef struct {
+    u8 pad0[0x44];
+    s32 subPose;
+    u8 subDir;
+    u8 pad49[0x4C - 0x49];
+    s32 pose;
+    u8 pad50[4];
+    u8 dir;
+} AnchorDoor;
+
+typedef struct {
+    f32 m[16];
+} AnchorMat;
+
+typedef struct {
+    u8 pad0[0xB20];
+    AnchorMat pose[1];
+} AnchorPoses;
+
+typedef struct {
+    u8 pad[0x10E0];
+} AnchorViewSlot;
+
+extern AnchorLight D_006D7A20;
+extern f32 D_006D79F0[][3];
+extern AnchorPoses D_470090;
+extern u8 D_476DD0[];
+extern u8 D_003AEF74[];
+s32 find_first_byte_id(u8 sel);
+void *Zone_FindDoor(u8 id, u8 sub);
+void *Zone_FindDoorSub(u8 id, u8 sub);
+void flmatGetTrans(f32 *out, AnchorMat *m);
+void func_3404F0(f32 *out, f32 *a, f32 *b);
+f32 query_floor_height_and_return_class_with_local_scratch_candidate(f32 *p, u8 *sub, s32 want);
+s32 allocate_lighting_primary_record(AnchorLight *def, u8 group, u8 kind);
+void func_00680CA0(s32 record);
+void func_005436F0(void *t);
+/* Builds a light from the preset at D_006D7A20 and binds it to the room surface under the door that the selected
+   player view points at, placed at the actor's position moved by the door's offset. */
+void create_room_surface_tagged_lighting_record_at_selected_actor_interaction_proxy_anchor_candidate(LightAnchorTask *t) {
+    AnchorView *v = (AnchorView *)(D_476DD0 + D_003AEF74[0] * sizeof(AnchorViewSlot));
+    AnchorLight l = D_006D7A20;
+    s32 id;
+    s32 idx;
+    AnchorMat *m;
+    u8 dir;
+    f32 delta[3];
+    u8 sub;
+
+    if (D_003AEF74[1] == 0) {
+        func_00680CA0(t->record);
+        func_005436F0(t);
+        return;
+    }
+    switch (t->state) {
+    case 0:
+        id = find_first_byte_id(v->sel) & 0xFF;
+        if (v->sub == 0xFF) {
+            AnchorDoor *d = Zone_FindDoor(id, v->sub);
+            idx = d->pose;
+            dir = d->dir;
+            m = &D_470090.pose[idx];
+        } else {
+            AnchorDoor *d = Zone_FindDoorSub(id, v->sub);
+            idx = d->subPose;
+            dir = d->subDir;
+            m = &D_470090.pose[idx];
+        }
+        flmatGetTrans(t->pos, m);
+        flvecApplyMat33(delta, D_006D79F0[dir], (f32 *)m);
+        func_3404F0(t->pos, t->pos, delta);
+        *(Vec3 *)l.pos = *(Vec3 *)t->pos;
+        query_floor_height_and_return_class_with_local_scratch_candidate(t->pos, &sub, 0);
+        t->record = allocate_lighting_primary_record(&l, sub, 4);
+        t->state++;
+        break;
+    case 1:
+        break;
+    }
+}
+
+typedef struct {
+    u8 unk0[0x16];
+    u8 blockMask;       /* 0x16 */
+} SegHitDef;
+
+typedef struct {
+    u8 unk0[0x14];
+    SegHitDef *def;     /* 0x14 */
+    u8 unk18;
+    u8 flags;           /* 0x19 */
+    u8 unk1A;
+    u8 result;          /* 0x1B */
+    f32 end[3];         /* 0x1C */
+    u8 unk28;           /* 0x28 */
+} SegHit;
+
+typedef struct {
+    f32 from[3];        /* 0x00 */
+    f32 dir[3];         /* 0x0C */
+    u16 len;            /* 0x18 */
+    u16 bone;           /* 0x1A */
+} SegDef;
+
+typedef struct {
+    u8 unk0[2];
+    u8 kind;            /* 0x02 */
+    u8 unk3[0x34 - 3];
+    u8 *bones;          /* 0x34 */
+    f32 pos[3];         /* 0x38 */
+    u8 unk44[0x50 - 0x44];
+    u8 mat[0x138];      /* 0x50 */
+    s8 unk188;          /* 0x188 */
+} SegOwner;
+
+typedef struct {
+    s32 kind;           /* 0x00 */
+    SegDef *seg;        /* 0x04 */
+} SegHitDefHolder;
+
+typedef struct {
+    Vec3 v0;
+    Vec3 v1;
+    u32 color[2];
+} SegLine;
+
+extern u8 D_4747C1[];
+s32 func_00549EA0(f32 z, SegHit *h, f32 *a, f32 *b, f32 *out);
+void func_341250(f32 *a, f32 *b);
+void dispatch_class_zero_owner_contact_effect_basis_by_scene_event_candidate(SegHit *h, f32 *a, f32 *b, f32 *c, u8 kind);
+s32 query_grid_b_first_list_with_triangle_segment_hit_candidate(f32 *from, f32 *to, f32 *hit, f32 *normal, s32 a, s32 b, u8 *kind);
+s32 shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(f32 *from, f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
+s32 disabled_feature_query_zero(s32 flag);
+void flmatInit(f32 *m);
+void flSetRenderState(s32 state, u32 value);
+/* Sweeps an owner-bound segment against the scene and the actor regions, ends it at the first hit and records the contact. */
+s32 query_owner_bound_segment_against_scene_and_actor_regions_with_contact_effects_candidate(SegHit *h, SegOwner *o, SegHitDefHolder *d, s32 *k, s32 *done) {
+    SegDef *s = d->seg;
+    f32 *m;
+    Vec3 from;
+    Vec3 to;
+    Vec3 point;
+    Vec3 normal;
+    Vec3 hitPoint;
+    Vec3 stop;
+    f32 mat[16];
+    SegLine line;
+    s32 kind;
+    u8 kind2;
+    s32 r = 0;
+
+    if (s->bone == 0xFFFF) {
+        flvecApplyMat33(&from.x, (f32 *)s, (f32 *)o->mat);
+        from.x += o->pos[0];
+        from.y += o->pos[1];
+        from.z += o->pos[2];
+        flvecApplyMat33(&to.x, s->dir, (f32 *)o->mat);
+        to.x = from.x + to.x * s->len;
+        to.y = from.y + to.y * s->len;
+        to.z = from.z + to.z * s->len;
+    } else {
+        m = ((f32 **)o->bones)[0x208 + s->bone];
+        flvecApplyMat33(&from.x, (f32 *)s, (f32 *)m);
+        from.x += m[0xC];
+        from.y += m[0xD];
+        from.z += m[0xE];
+        flvecApplyMat33(&to.x, s->dir, (f32 *)m);
+        to.x = from.x + to.x * s->len;
+        to.y = from.y + to.y * s->len;
+        to.z = from.z + to.z * s->len;
+    }
+    func_341250(&from.x, &to.x);
+    if (h->flags & 0x10) {
+        if (shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(&from.x, &to.x, h->end, &point.x, 0x2FFFF, 0, &kind) == 1) {
+            if ((kind & 0x4002) && !(h->def->blockMask & 8)) {
+                *k = (((u32)(kind & 0xFFFF0000) >> 16) & 0xF00) >> 8;
+                if (kind & 2) {
+                    if (D_4747C1[*k * 0x60] == 0) {
+                        r = 1;
+                    }
+                } else {
+                    r = 2;
+                    *k += 0x10;
+                }
+                to = *(Vec3 *)h->end;
+                h->result = 1;
+                *done = 1;
+            } else {
+                to = *(Vec3 *)h->end;
+                h->result = 1;
+                *done = 1;
+            }
+        }
+    }
+    if (query_grid_b_first_list_with_triangle_segment_hit_candidate(&from.x, &to.x, &hitPoint.x, &normal.x, 0, 0, &kind2) == 1) {
+        to = hitPoint;
+        h->result = 2;
+        *done = 1;
+        r = 0;
+        if (o->kind == 9 && kind2 == 0x81) {
+            o->unk188 = 1;
+        }
+    }
+    if (func_00549EA0(0.0f, h, &from.x, &to.x, &stop.x) != 0) {
+        h->result = 0;
+        r = 0;
+        *done = 1;
+        to = stop;
+    } else if (h->result != 0 && !(h->def->blockMask & (1 << h->result))) {
+        dispatch_class_zero_owner_contact_effect_basis_by_scene_event_candidate(h, &hitPoint.x, &point.x, &normal.x, kind2);
+    }
+    if (disabled_feature_query_zero(0x3D) != 0) {
+        flmatInit(mat);
+        flSetRenderState(0x1A, (u32)mat);
+        line.color[1] = 0xFFFF0000;
+        line.color[0] = 0xFFFF0000;
+        line.v0 = from;
+        line.v1 = to;
+        project_and_emit_gouraud_line((WorldLine *)&line);
+    }
+    if (*done != 0) {
+        h->unk28++;
+    }
+    return r;
 }

@@ -279,7 +279,7 @@ void emit_motion212_specific_frame_events_set(MotionActor *t, f32 speed) {
 }
 
 
-extern u8 D_00476DD0[];
+extern DrawObjFull D_00476DD0[];
 extern f32 D_0023A878;
 u8 *find_linked_interaction_proxy_kind_one_by_id_candidate(u8 id);
 void dispatch_linked_collision_proxy_callback_from_type_high_bit_candidate(u8 *proxy);
@@ -295,7 +295,7 @@ void func_00588680(void *job) {
     v[0] = D_0023A878;
     proxy = find_linked_interaction_proxy_kind_one_by_id_candidate(0);
     *(s32 *)(proxy + 0x48) = ((u8 *)v)[*(u8 *)0x48BF7D];
-    *(u8 **)(proxy + 0x34) = D_00476DD0 + *(u8 *)0x48BF7D * 0x10E0;
+    *(u8 **)(proxy + 0x34) = (u8 *)D_00476DD0 + *(u8 *)0x48BF7D * 0x10E0;
     proxy[0x3E] = proxy[0x31];
     dispatch_linked_collision_proxy_callback_from_type_high_bit_candidate(proxy);
     Job_Clear(job);
@@ -581,6 +581,8 @@ s32 apply_owned_resource_quantity_pair_operation_candidate(u8 item, u8 other, s1
     return result;
 }
 #include "room.h"
+#include "job.h"
+#include "message.h"
 
 /* The actor a door or pickup contact proxy acts on. */
 typedef struct {
@@ -1004,7 +1006,7 @@ s32 apply_owner_bank199_recipe_and_destroy_second_candidate(ItemSlot *a, ItemSlo
     }
     k = (s16)result;
     if (k >= 0) {
-        o = &D_00476DD0[own - 1];
+        o = &((u8 *)D_00476DD0)[own - 1];
         for (i = 0; i < 0x20; i++) {
             p = &o->unkC88[i];
             if (*p != 0) {
@@ -1036,3 +1038,112 @@ s32 apply_owner_bank199_recipe_and_destroy_second_candidate(ItemSlot *a, ItemSlo
     return r;
 }
 #endif
+
+extern u8 D_0023A880[5];        /* the rooms where a player counts as present */
+extern u32 D_0048ACD0[];
+extern u32 D_0048AD90[];        /* the event flags */
+extern u8 D_00477969[];         /* the actors' byte at 0xB99, 0x10E0 apart */
+void EvFlag_PutAsOurs(s32 id, s32 on);
+void PlayerFlag_Put(s32 id, s32 on, u8 player);
+s32 Char_IsOutOfGame(DrawObjFull *p, s32 a);
+/* Picks which player an event belongs to (a random one in the 0x18 branch, else the first partner in one of the five
+   rooms), sets the event and player flags for it, and sets the dead partner's flags in the room 0x14. */
+void choose_flag_owner_from_random_branch_or_admitted_actor_rooms_candidate(Job *j) {
+    s32 who = 0;
+    s32 i;
+    s32 k;
+    u32 bit;
+    DrawObjFull *p;
+
+    if (D_0048AD90[2] & 0x8000) {
+        Job_Clear(j);
+        return;
+    }
+    if (j->args[0] == 0x18) {
+        if (func_001ADEF0(1) & 3) {
+            EvFlag_PutAsOurs(j->args[3], 1);
+            PlayerFlag_Put(j->args[4], 1, 0);
+            PlayerFlag_Put(0x85, 1, 0);
+            bit = j->args[2];
+            who = 1;
+            D_0048ACD0[bit >> 5] |= 1 << (bit & 0x1F);
+        }
+    } else {
+        for (i = 1; i < 3; i++) {
+            p = &D_00476DD0[i];
+            if ((u8)Char_IsOutOfGame(p, 0) || (p->unkBA0 & 8)) {
+                continue;
+            }
+            for (k = 0; k < 5; k++) {
+                if (D_0023A880[k] == D_00476DD0[i].unk1E2) {
+                    EvFlag_PutAsOurs(j->args[3], 1);
+                    ((u8 *)&D_0048AC10)[j->args[3] + 0xFD0] = i + 1;   /* per event flag: who set it + 1 */
+                    PlayerFlag_Put(j->args[4], 1, i);
+                    PlayerFlag_Put(i + 0x85, 1, 0);
+                    who = i + 1;
+                    k = 100;
+                    i = 100;
+                }
+            }
+        }
+    }
+    if (who != 0) {
+        for (i = 0; i < 3; i++) {
+            p = &D_00476DD0[i];
+            if (!(u8)Char_IsOutOfGame(p, 0) && p->unk1E2 == 0x14 && i != who - 1) {
+                if (who != 1) {
+                    PlayerFlag_Put(0x54, 1, 0);
+                }
+                PlayerFlag_Put(0x8B, 1, 0);
+                PlayerFlag_Put(D_00477969[i * 0x10E0] + 0x88, 1, 0);
+                PlayerFlag_Put(j->args[4], 0, who - 1);
+                break;
+            }
+        }
+    }
+    Job_Clear(j);
+}
+
+extern s8 D_0048BF88[];
+extern s8 D_0048C02A[];
+extern s8 D_0048BF9E[];
+extern u8 D_0048AE90[];
+extern u8 D_0048AE91[];
+extern u32 D_0023BE14;          /* how many players */
+void func_005BC7D0(void);
+void start_letterbox_alpha_ramp(s32 a, s32 b);
+void release_actor_model_resource_slot_candidate(s32 slot, void *obj);
+/* Ends the message scene: releases its characters, hands the room back to the scenario and marks every player's actor. */
+void func_005BCBF0(void) {
+    s32 i;
+    u32 n;
+
+    D_0048BF88[0] = 0;
+    D_0048C02A[0] = 0;
+    D_0048BF9E[0] = 0;
+    func_005BC7D0();
+    start_letterbox_alpha_ramp(1, 1);
+    for (i = 0; i < 16; i++) {
+        if (D_0035FFD0.sets[i].type == 0 && D_0035FFD0.sets[i].loaded != 0) {
+            void *o = (void *)D_0035FFD0.sets[i].id;
+            release_actor_model_resource_slot_candidate(((u8 *)o)[3], o);
+        }
+    }
+    release_motion_family0();
+    D_003065AA[0] = D_0035FFD0.room[0];
+    D_003065AA[2] = D_0035FFD0.room[2];
+    if (D_0048AE90[D_0048BF7D[0] * 3] != 0) {
+        D_003065AA[1] = D_0035FFD0.room[1];
+    } else {
+        D_003065AA[1] = D_0048AE91[D_0048BF7D[0] * 3];
+    }
+    for (n = 0; n < D_0023BE14; n++) {
+        D_00476DD0[n].unkBA4 |= 0x80;
+    }
+    D_0035FFD0.objs = 0;
+    D_0035FFD0.things = 0;
+    clear_text_queue_and_unregister();
+    flCompact();
+    stop_port_zero_controller_vibration();
+    init_cutscene_fullscreen_color(0);
+}

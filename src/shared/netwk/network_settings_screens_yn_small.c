@@ -252,7 +252,7 @@ s32 func_005C92D0(void) {
         D_0023C224->unk26 = 0;
         D_0023C224->unk2D = 0;
     case 1:
-        if (voice_descriptor_equal(D_0023C224->unk0ED0, D_0035F920) < 0) {
+        if (voice_descriptor_equal((u8 *)&D_0023C224->unkED0, D_0035F920) < 0) {
             return -4;
         }
         D_0023C224->unk20++;
@@ -408,3 +408,158 @@ s32 func_005C8F90(void) {
     return 0;
 }
 #endif
+
+s32 Yn_IsAddressSet(void *);
+#define W D_0023C224
+/* Draws the parts of the screen that the current screen number shows. */
+void func_005CA990(void) {
+    switch (W->unk4A) {
+    case 1:
+        func_005CD380(5, 0, 0);
+        if (W->unk24 > 2) {
+            func_005CD380(0x1F, 0, 0);
+        }
+        if (W->unk10 < 2) {
+            func_005CD380(7, 0, (s16)(W->unk10 * 0x1A));
+        } else {
+            func_005CD380(7, 0, (s16)((W->unk13 - W->unk14) * 0x1A + 0x3F));
+        }
+        break;
+    case 2:
+        func_005CD380(0x21, 0, 0);
+        func_005CD380(8, 0, (s16)(W->unk10 * 0x28));
+        break;
+    case 3:
+        func_005CD380(0xA, 0, 0);
+        func_005CD380(0xB, 0, 0);
+        func_005CD380(9, 0, (s16)(W->unk11 * 0x38));
+        break;
+    case 4:
+        func_005CD380(0xB, 0, 0);
+        if (W->unk27 >= 4) {
+            func_005CD380(0xE, 0, 0);
+            func_005CD380(0xF, 0, 0);
+        }
+        func_005CD380(0x12, 0, (s16)((W->unk12 - W->unk1D) * 0x1C));
+        break;
+    case 17:
+        func_005CD380(0xB, 0, 0);
+        func_005CD380(0xD, 0, 0);
+        func_005CD380(0xE, 0, 0);
+        func_005CD380(0xF, 0, 0);
+        {
+            s32 d = W->unk4B8 - W->unk1C;
+
+            if (d >= 0 && d < 3) {
+                func_005CD380(0x10, 0, (s16)(d * 0x1C));
+            }
+        }
+        func_005CD380(0x11, 0, (s16)((W->unk1A - W->unk1C) * 0x1C));
+        break;
+    case 5:
+        func_005CD380(0xB, 0, 0);
+        func_005CD380(0xD, 0, 0);
+        func_005CD380(0x13, 0, (s16)(W->unk4B5 * 0x38));
+        func_005CD380(0x14, 0, (s16)(W->unk13 * 0x38));
+        break;
+    case 6:
+        func_005CD380(0xB, 0, 0);
+        func_005CD380(0xC, 0, 0);
+        if (W->unk4BC != 0 && W->unk6BC != 0) {
+            func_005CD380(0xD, 0, 0);
+        }
+        func_005CD380(0x12, 0, (s16)(W->unk14 * 0x38));
+        break;
+    case 7:
+        func_005CD380(0xB, 0, 0);
+        func_005CD380(0xC, 0, 0);
+        func_005CD380(0xD, 0, 0);
+        func_005CD380(0x15, 0, (s16)(W->unk4B6 * 0x38));
+        func_005CD380(0x16, 0, (s16)(W->unk15 * 0x38));
+        break;
+    case 8:
+        func_005CD380(0xB, 0, 0);
+        func_005CD380(0xC, 0, 0);
+        if (Yn_IsAddressSet(&W->addrs[0]) != 0 && Yn_IsAddressSet(&W->addrs[4]) != 0 &&
+            Yn_IsAddressSet(&W->addrs[8]) != 0) {
+            func_005CD380(0xD, 0, 0);
+        }
+        if (W->numEditing == 0) {
+            func_005CD380(0x12, 0, (s16)(W->unk16 * 0x1C));
+        } else {
+            func_005CD380(0x17, (s16)(W->numDigitPos * 0x37), (s16)(W->unk16 * 0x1C));
+        }
+        break;
+    case 9:
+        func_005CD380(0xB, 0, 0);
+        func_005CD380(0xC, 0, 0);
+        func_005CD380(0xD, 0, 0);
+        func_005CD380(0x18, 0, (s16)(W->unk4B7 * 0x38));
+        func_005CD380(0x19, 0, (s16)(W->unk17 * 0x38));
+        break;
+    case 10:
+        func_005CD380(0xB, 0, 0);
+        func_005CD380(0xC, 0, 0);
+        if (Yn_IsAddressSet(&W->addrs[0xC]) != 0) {
+            func_005CD380(0xD, 0, 0);
+        }
+        if (W->numEditing == 0) {
+            func_005CD380(0x12, 0, (s16)(W->unk18 * 0x38));
+        } else {
+            func_005CD380(0x17, (s16)(W->numDigitPos * 0x37), (s16)(W->unk18 * 0x38));
+        }
+        break;
+    case 11:
+        func_005CD380(0xB, 0, 0);
+        func_005CD380(0xC, 0, 0);
+        if (W->unkAD0 != 0) {
+            func_005CD380(0xD, 0, 0);
+        }
+        func_005CD380(0x12, 0, (s16)(0x1C));
+        break;
+    case 14:
+        func_005CD380(0xB, 0, 0);
+        func_005CD380(0xC, 0, 0);
+        func_005CD380(0xD, 0, 0);
+        func_005CD380(0x12, 0, (s16)(0x1C));
+        break;
+    case 12:
+        func_005CD380(0xA, 0, 0);
+        break;
+    case 13:
+        func_005CD380(0xB, 0, 0);
+        if (W->unk24 > 3) {
+            func_005CD380(0xE, 0, 0);
+            func_005CD380(0xF, 0, 0);
+        }
+        func_005CD380(0x12, 0, (s16)((W->unk19 - W->unk1E) * 0x1C));
+        break;
+    case 15:
+        func_005CD380(0xB, 0, 0);
+        func_005CD380(0xD, 0, 0);
+        func_005CD380(0x13, 0, (s16)((1 - W->unkED0) * 0x38));
+        func_005CD380(0x14, 0, (s16)(W->unk15 * 0x38));
+        break;
+    case 16:
+        func_005CD380(0xB, 0, 0);
+        func_005CD380(0xC, 0, 0);
+        if (W->unkED8 != 0 && W->unkED4 != 0) {
+            func_005CD380(0xD, 0, 0);
+        }
+        switch (W->numEditing) {
+        case 0:
+        case 1:
+            func_005CD380(0x12, 0, (s16)(W->unk16 * 0x18 - 0xA));
+            break;
+        case 2:
+            func_005CD380(0x1C, (s16)(0x60), (s16)(W->unk16 * 0x18 - 0x18));
+            func_005CD380(0x1D, (s16)(0x76 - W->numDigitPos * 0xB), (s16)(W->unk16 * 0x18 - 0x18));
+            break;
+        }
+        break;
+    default:
+        return;
+    }
+    func_005CD380(4, 0, 0);
+    func_005CD380(6, 0, 0);
+}
