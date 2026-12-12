@@ -17,7 +17,7 @@ source rebuilds both Japanese executables byte for byte, from one shared source 
 The Japanese games come first, because every other release is a variation of them. After that we will decompile
 every release of both games (US, Europe and the prototypes), each as its own byte-identical build that shares its C
 with the Japanese one. The aim is a version that runs from any disc and plays online with every other version, in
-each player's own language. The plan is Phase 8 of the project roadmap.
+each player's own language. The plan is Phase 8 of the [roadmap](docs/ROADMAP.md).
 
 ## Help wanted
 
