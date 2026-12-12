@@ -12,6 +12,13 @@ source rebuilds both Japanese executables byte for byte, from one shared source 
 > No game code or data is included. You need your own discs; the build disassembles them locally.
 > See [docs/LEGAL.md](docs/LEGAL.md).
 
+## Every version is coming
+
+The Japanese games come first, because every other release is a variation of them. After that we will decompile
+every release of both games (US, Europe and the prototypes), each as its own byte-identical build that shares its C
+with the Japanese one. The aim is a version that runs from any disc and plays online with every other version, in
+each player's own language. The plan is Phase 8 of the project roadmap.
+
 ## Help wanted
 
 About a tenth of File 1 and a seventh of File 2 is left, and it is the hard part. [docs/HELP_WANTED.md](docs/HELP_WANTED.md) says exactly what is left, where, and how to take a function.
