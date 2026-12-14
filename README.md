@@ -98,7 +98,7 @@ Then:
 
 ```sh
 python configure.py f1 f2            # extract, verify, disassemble
-python configure.py --compilers      # Metrowerks and ee-gcc compilers (decomp.me builds)
+python configure.py --tools-only     # Metrowerks and ee-gcc compilers (decomp.me builds)
 python -I tools/build.py f1 f2       # rebuild all 19 binaries and compare byte for byte
 ```
 
