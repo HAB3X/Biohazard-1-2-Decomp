@@ -4,7 +4,7 @@ A matching decompilation of **Biohazard Outbreak** and **Biohazard Outbreak File
 source rebuilds both Japanese executables byte for byte, from one shared source tree.
 
 * Games: Biohazard Outbreak (SLPM-65428), Biohazard Outbreak File 2 (SLPM-65692)
-* Progress: File 1 90.5%, File 2 84.8% of functions ([PROGRESS.md](PROGRESS.md))
+* Progress: File 1 92.8%, File 2 88.1% of functions ([PROGRESS.md](PROGRESS.md))
 * PC port: [OpenOutbreak](https://github.com/HAB3X/OpenOutbreak) (macOS, Windows, Linux)
 * License: CC0 1.0 ([LICENSE](LICENSE)); see [Credits and licences](#credits-and-licences)
 
@@ -23,15 +23,13 @@ each player's own language. The plan is Phase 8 of the [roadmap](docs/ROADMAP.md
 
 About a tenth of File 1 and a seventh of File 2 is left, and it is the hard part. [docs/HELP_WANTED.md](docs/HELP_WANTED.md) says exactly what is left, where, and how to take a function.
 
-AI-assisted contributions are welcome if you understand the code and it is readable: see [docs/AI_POLICY.md](docs/AI_POLICY.md).
-
 ## Current status
 
 <!-- progress -->
 | Game | Functions | Hand-written | Matching | Left |
 |---|---|---|---|---|
-| File 1 | 14,645 | 154 | 13,110 (90.5%) | 1,381 |
-| File 2 | 15,619 | 155 | 13,121 (84.8%) | 2,343 |
+| File 1 | 14,645 | 156 | 13,453 (92.8%) | 1,036 |
+| File 2 | 15,617 | 159 | 13,615 (88.1%) | 1,843 |
 
 Hand-written functions were never C (Sony's kernel call stubs, kernel-register routines, the start code).
 They're counted apart: percentages are of the other functions, so 100% can be reached.
@@ -40,14 +38,14 @@ They're counted apart: percentages are of the other functions, so 100% can be re
 
 | Part | Contents | File 1 matching | File 1 left | File 2 matching | File 2 left | Hand-written (File 1 / File 2) |
 |---|---|---|---|---|---|---|
-| main | engine, sound, video, system libraries | 4,988 / 5,206 (95.8%) | 218 | 4,964 / 5,306 (93.6%) | 342 | 154 / 155 |
-| game | gameplay: enemies, items, scenarios | 3,681 / 4,559 (80.7%) | 878 | 3,552 / 5,246 (67.7%) | 1,694 | 0 / 0 |
-| netwk | online lobby and networking | 2,174 / 2,386 (91.1%) | 212 | 2,205 / 2,395 (92.1%) | 190 | 0 / 0 |
-| nethttp | HTTPS library | 1,532 / 1,552 (98.7%) | 20 | 1,532 / 1,552 (98.7%) | 20 | 0 / 0 |
-| single | offline mode | 316 / 329 (96.0%) | 13 | 326 / 348 (93.7%) | 22 | 0 / 0 |
-| submain | helper code | 173 / 190 (91.1%) | 17 | 171 / 191 (89.5%) | 20 | 0 / 0 |
-| demo | title and demo screens | 153 / 172 (89.0%) | 19 | 265 / 312 (84.9%) | 47 | 0 / 0 |
-| netaq | network extras | 65 / 68 (95.6%) | 3 | 67 / 72 (93.1%) | 5 | 0 / 0 |
+| main | engine, sound, video, system libraries | 5,108 / 5,204 (98.2%) | 96 | 5,170 / 5,300 (97.5%) | 130 | 156 / 159 |
+| game | gameplay: enemies, items, scenarios | 3,827 / 4,559 (83.9%) | 732 | 3,773 / 5,246 (71.9%) | 1,473 | 0 / 0 |
+| netwk | online lobby and networking | 2,237 / 2,386 (93.8%) | 149 | 2,250 / 2,395 (93.9%) | 145 | 0 / 0 |
+| nethttp | HTTPS library | 1,534 / 1,552 (98.8%) | 18 | 1,534 / 1,552 (98.8%) | 18 | 0 / 0 |
+| single | offline mode | 319 / 329 (97.0%) | 10 | 330 / 348 (94.8%) | 18 | 0 / 0 |
+| submain | helper code | 174 / 190 (91.6%) | 16 | 174 / 191 (91.1%) | 17 | 0 / 0 |
+| demo | title and demo screens | 161 / 172 (93.6%) | 11 | 277 / 312 (88.8%) | 35 | 0 / 0 |
+| netaq | network extras | 65 / 68 (95.6%) | 3 | 68 / 72 (94.4%) | 4 | 0 / 0 |
 | netdnas | DNAS online disc check (Sony) | 28 / 29 (96.6%) | 1 | 32 / 33 (97.0%) | 1 | 0 / 0 |
 | insdnas | DNAS installer (Sony, File 2) | 0 / 0 (—) | 0 | 7 / 9 (77.8%) | 2 | 0 / 0 |
 
@@ -55,12 +53,12 @@ They're counted apart: percentages are of the other functions, so 100% can be re
 
 | Kind | File 1 matching | File 1 left | File 2 matching | File 2 left | Hand-written (File 1 / File 2) |
 |---|---|---|---|---|---|
-| Capcom game code | 8,070 / 9,322 (86.6%) | 1,252 | 8,053 / 10,198 (79.0%) | 2,145 | 0 / 0 |
-| CRI ADX and Sofdec | 2,819 / 2,892 (97.5%) | 73 | 2,806 / 2,898 (96.8%) | 92 | 0 / 0 |
-| HTTPS library | 1,532 / 1,552 (98.7%) | 20 | 1,532 / 1,552 (98.7%) | 20 | 0 / 0 |
-| Sony runtime libraries | 628 / 661 (95.0%) | 33 | 602 / 663 (90.8%) | 61 | 154 / 155 |
+| Capcom game code | 8,350 / 9,320 (89.6%) | 970 | 8,442 / 10,194 (82.8%) | 1,752 | 2 / 4 |
+| CRI ADX and Sofdec | 2,857 / 2,892 (98.8%) | 35 | 2,859 / 2,895 (98.8%) | 36 | 0 / 0 |
+| HTTPS library | 1,534 / 1,552 (98.8%) | 18 | 1,534 / 1,552 (98.8%) | 18 | 0 / 0 |
+| Sony runtime libraries | 649 / 661 (98.2%) | 12 | 636 / 663 (95.9%) | 27 | 154 / 155 |
 | Sony DNAS | 28 / 29 (96.6%) | 1 | 39 / 42 (92.9%) | 3 | 0 / 0 |
-| Other | 33 / 35 (94.3%) | 2 | 89 / 111 (80.2%) | 22 | 0 / 0 |
+| Other | 35 / 35 (100.0%) | 0 | 105 / 112 (93.8%) | 7 | 0 / 0 |
 <!-- /progress -->
 
 **Done**
@@ -105,21 +103,41 @@ python -I tools/build.py f1 f2       # rebuild all 19 binaries and compare byte 
 Every target must print `OK` before a commit. The library code builds with Sony's ee-gcc, which runs directly on
 Linux and in a small Linux VM on macOS ([docs/COMPILER.md](docs/COMPILER.md)).
 
-## Repository layout
+## Where to look
 
 | Folder | Contents |
 |---|---|
-| `src/shared/<target>/` | C both games build |
-| `src/SLPM_654.28/<target>/` | C only File 1 has |
-| `src/SLPM_656.92/<target>/` | C only File 2 has |
-| `include/` | headers |
+| [`src/`](src/README.md) | the games' own code, one tree for both games, sorted by subject |
+| [`libraries/`](libraries/README.md) | other companies' code the games were built with (Sony, CRI, RSA, zlib...); you can skip it |
+| `include/` | headers; [include/README.md](include/README.md) explains the subfolders |
 | `config/` | splat configs, symbol lists, per-game skip lists |
 | `tools/` | build, compare and decompiling tools |
 
-Where the games differ, the C uses `#ifdef VERSION_F2`. Details: [docs/LAYOUT.md](docs/LAYOUT.md).
+**Start at [src/](src/README.md).** It has `game` for the gameplay (`enemies`, `items`, `rooms` and so on), `engine`, `menus`,
+`online` and `offline_mode`. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both.
+Every folder has a page that says what each file does. Where the games differ, the C uses `#ifdef VERSION_F2`.
+
+To find a function, by name or address, and see what is next to it, what calls it and what it calls:
+
+```sh
+python3 -I tools/where.py func_00544430
+```
+
+To see the whole game code as a page you can click through, run this and open `build/map.html`. It shows, for each part,
+how much is C and how much of that a person can read. Neither command needs your disc:
+
+```sh
+python -I tools/map.py
+```
+
+New to how the game works? [Follow one enemy](docs/FOLLOW_ONE_ENEMY.md) goes from the room loading to the enemy dying.
+
+Code whose place nobody has worked out yet is in folders called `not_sorted_yet`.
+
 
 ## Documentation
 
+* [Glossary](docs/GLOSSARY.md): what the words and short tags in names mean
 * [Decompiling](docs/DECOMPILING.md): workflow and compiler habits
 * [Layout](docs/LAYOUT.md): what's in the binaries and how the source is arranged
 * [Compilers](docs/COMPILER.md): which compilers built the games and how to run them
@@ -131,4 +149,4 @@ Where the games differ, the C uses `#ifdef VERSION_F2`. Details: [docs/LAYOUT.md
 
 Capcom framework code shared with Monster Hunter 2 comes from
 [mh2-decomp](https://github.com/Batenkaitos-dev/mh2-decomp) (CC0). Code under the MIT licence keeps its notice beside
-it (`include/mh1/LICENSE` and the `LICENSE` files under `src/*/lib/`).
+it (the `borrowed-*.txt` files in [`LICENSES/`](LICENSES)).
