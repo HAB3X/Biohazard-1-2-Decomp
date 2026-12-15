@@ -1,0 +1,42 @@
+# The decomp's C layout (docs/STYLE.md). Whitespace and braces only: nothing here may change the compiled bytes.
+# Run with clang-format 22; check the result with the full build.
+Language: Cpp
+BasedOnStyle: LLVM
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ContinuationIndentWidth: 4
+ColumnLimit: 120
+LineEnding: LF
+InsertNewlineAtEOF: true
+MaxEmptyLinesToKeep: 1
+KeepEmptyLines:
+  AtStartOfBlock: false
+  AtStartOfFile: false
+BreakBeforeBraces: Attach
+InsertBraces: true
+IndentCaseLabels: false
+IndentPPDirectives: None
+PointerAlignment: Right
+SpaceAfterCStyleCast: false
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortEnumsOnASingleLine: true
+BreakAfterReturnType: Automatic
+PenaltyReturnTypeOnItsOwnLine: 1000
+AlignAfterOpenBracket: Align
+AlignOperands: Align
+AlignTrailingComments:
+  Kind: Leave
+AlignEscapedNewlines: DontAlign
+SkipMacroDefinitionBody: true
+TypeNames: [s8, u8, s16, u16, s32, u32, s64, u64, u128, f32, f64]
+ReflowComments: Never
+SortIncludes: Never
+FixNamespaceComments: false
+Cpp11BracedListStyle: true
+SpacesBeforeTrailingComments: 1
+DerivePointerAlignment: false
