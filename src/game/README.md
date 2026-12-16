@@ -11,17 +11,16 @@ Built into GAME.BIN, SINGLE.BIN, SUBMAIN.BIN. A file whose name ends in `_f1` or
 | Folder | What it is | Functions in C |
 |---|---|---|
 | [camera/](camera) | The camera: the room's fixed cameras, rails and paths, which one is in use, and the cut-scene camera | 13 |
-| [combat/](combat) | Hit shapes and damage | 18 |
-| [doors/](doors) | Doors. Not yet: File 2's doors_f2.c holds one step of an enemy following its target (func_00678720), not door code, and stays here for now | 1 |
+| [combat/](combat) | Hit shapes and damage | 16 |
 | [effects/](effects) | Smoke, sparks, blood and other effects | 101 |
-| [enemies/](enemies) | One folder or file per enemy, and what they share | 1,833 |
-| [game_flow/](game_flow) | Starting a game, changing rooms, event flags, record points, the results | 270 |
+| [enemies/](enemies) | One folder or file per enemy, and what they share | 1,927 |
+| [game_flow/](game_flow) | Starting a game, changing rooms, event flags, record points, the results | 194 |
 | [items/](items) | Items in the room and in the inventory | 229 |
-| [not_sorted_yet/](not_sorted_yet) | Code whose place nobody has worked out yet | 785 |
-| [other_characters/](other_characters) | Characters the computer plays | 179 |
-| [partner_ai/](partner_ai) | The partners the computer plays offline: choosing a goal, walking, fighting, using items, talking | 280 |
-| [player/](player) | The players' characters: moving, getting hurt, struggling free, pushing things | 1,304 |
-| [rooms/](rooms) | Collision, room objects and lighting | 260 |
+| [not_sorted_yet/](not_sorted_yet) | Code whose place nobody has worked out yet | 779 |
+| [other_characters/](other_characters) | Characters the computer plays | 225 |
+| [partner_ai/](partner_ai) | The partners the computer plays offline: choosing a goal, walking, fighting, using items, talking | 274 |
+| [player/](player) | The players' characters: moving, getting hurt, struggling free, pushing things | 1,317 |
+| [rooms/](rooms) | Rooms: collision, objects, lighting, door slot motion, enemy sets walking between rooms, room sound tasks | 261 |
 | [scripts/](scripts) | The scripts that run a room's events | 477 |
 | [sound/](sound) | Sound effects | 35 |
 | [talk/](talk) | Spoken lines and when they are said | 139 |

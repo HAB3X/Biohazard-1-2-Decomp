@@ -3,7 +3,7 @@
 
 #include "character.h"
 
-/* The people no one plays: survivors, guards and so on. Ten of them, in D_003E8230; what each is and wants comes from
+/* The people no one plays: survivors, guards and so on. Ten of them, in gNpcPool; what each is and wants comes from
    its record in D_003614F0. */
 #define ACTOR Npc
 typedef struct Npc {
@@ -12,9 +12,17 @@ typedef struct Npc {
         struct {
 #include "actor_fields.h"
 #include "person_fields.h"
-    u8 unk_DA2[VER(0xB6, 0xC2)];
+    u8 unk_DA2[6];
+    u8 unkDA8;                       /* 0xDA8 / 0xDAC */
+    u8 unkDA9[VER(0xAF, 0xBB)];
     f32 eyes[4][2][9];               /* 0xE58 / 0xE68: as Character's */
-    u8 unk_F78[VER(0x3C, 0x48)];
+#ifdef VERSION_F2
+    u8 unk_F78[68];
+    s8 f2_unkFCC;                    /* 0xFCC */
+    u8 unkFBD[3];
+#else
+    u8 unk_F78[60];
+#endif
     u8 held;                         /* 0xFB4 / 0xFD0 */
     u8 slot;                         /* 0xFB5 / 0xFD1: its D_003614F0 record */
     u8 unkFB6;                       /* 0xFB6 / 0xFD2 */
@@ -38,7 +46,9 @@ typedef struct Npc {
     u8 unkFF7[0x28];
     u8 unk101F;                      /* 0x101F / 0x103B */
     u8 unk1020;                      /* 0x1020 / 0x103C */
-    u8 unk1021[0x3];
+    u8 unk1021[1];
+    u8 unk1022;                      /* 0x1022 / 0x103E */
+    u8 unk1023[1];
     struct Character *found;         /* 0x1024 / 0x1040: the player it found */
     u8 unk1028[0x4];
     s8 unk102C;                      /* 0x102C / 0x1048 */
@@ -54,9 +64,11 @@ typedef struct Npc {
     u8 unk1139;                      /* 0x1139 / 0x1151: its argument */
     u8 unk113A[0x2];
     u8 unk113C;                      /* 0x113C / 0x1154 */
-    u8 unk_113D[0x12];
+    u8 unk_113D[3];
+    u8 unk1140;                      /* 0x1140 / 0x1158 */
+    u8 unk1141[14];
     s8 unk114F;                      /* 0x114F / 0x1167 */
-    s32 unk1150;                     /* 0x1150 / 0x1168 */
+    s32 phase;                     /* 0x1150 / 0x1168 */
     u8 unk1154;                      /* 0x1154 / 0x116C */
     u8 unk1155[0xD];
     s8 unk1162;                      /* 0x1162 / 0x117A */

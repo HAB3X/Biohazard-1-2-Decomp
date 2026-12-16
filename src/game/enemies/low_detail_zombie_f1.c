@@ -11,8 +11,9 @@ u16 random_number(s32 n);
 void func_00340310(s32 x, s32 y, s32 z, f32 *m);
 void *memset(void *p, s32 c, u32 n);
 
-/* Takes the next of the crowd's 32 records, clears it and puts an id in it. Returns NULL when all are in use. */
-s8 *func_006632D0(s8 id) {
+/* Takes the next of the crowd's 32 records, clears it and puts an id in it. Returns NULL when all are in use.
+   File 1 only. */
+s8 *Crowd_TakeRecord(s8 id) {
     s8 *e;
 
     if (D_0023BF3C >= 32) {
@@ -25,8 +26,9 @@ s8 *func_006632D0(s8 id) {
     return e;
 }
 
-/* Sets out to a random distance, 0.3 to 0.99 of radius, in the direction heading. */
-void generate_random_radius_heading_offset_with_uninitialized_local_y(s32 heading, f32 *out, f32 radius) {
+/* Sets out to a random distance, 0.3 to 0.99 of radius, in the direction heading.
+   File 1 only. */
+void Crowd_PickRandomPointAhead(s32 heading, f32 *out, f32 radius) {
     f32 v[3]; /* @bug: v[1] is never set, so out gets whatever was on the stack. */
     f32 m[16];
 

@@ -1,5 +1,5 @@
 /* FILE 1 ONLY | game > effects > pool > pool_f1.c */
-/* GAME.BIN (File 1): delayed and sampled effect routines. */
+/* The pool of effects (File 1): sampling a part's pose from the effect's tracks and building the part's matrix. */
 
 #include "common.h"
 #include "ver.h"
@@ -10,7 +10,7 @@
 #include "item.h"
 #include "options.h"
 #include "vu0.h"
-s32 sample_child_transform_into_matrix_work_candidate(Obj250L *e, void *part, s32 id);
+s32 Effect_SamplePartPose(Obj250L *e, void *part, s32 id);
 
 /* The four angles of a piece. */
 typedef struct {
@@ -45,13 +45,14 @@ typedef struct {
     f32 origin[3];
 } ChildOriginView;
 
-extern f32 D_003062E0[];
-void sample_scene_track_group_into_piece_scale_translation_and_angle_channels(Obj250L *e, SampledXform *x, u16 group, s32 id);
+extern f32 gViewMatrix[];
+void Effect_SampleTrackPose(Obj250L *e, SampledXform *x, u16 group, s32 id);
 void sample_piece_type_eleven_channels_as_one_minus_value_over_sixteen(Obj250L *e, void *part);
 
 /* Samples one child part's scale, translation and angles from the effect's scene track and places them in the part's
-   transform; returns 1, or 0 when there is no part or no track id. */
-s32 sample_child_transform_into_matrix_work_candidate(Obj250L *e, void *part, s32 id) {
+   transform; returns 1, or 0 when there is no part or no track id.
+   File 1 only. */
+s32 Effect_SamplePartPose(Obj250L *e, void *part, s32 id) {
     ChildXform *p = part;
     SampledXform x;
     Vec3 out;
@@ -62,7 +63,7 @@ s32 sample_child_transform_into_matrix_work_candidate(Obj250L *e, void *part, s3
             x.trans.x = x.trans.y = x.trans.z = 0.0f;
             x.scale.x = x.scale.y = x.scale.z = 1.0f;
             x.rot.x = x.rot.y = x.rot.z = 0;
-            sample_scene_track_group_into_piece_scale_translation_and_angle_channels(e, &x, e->unk206, id - 1);
+            Effect_SampleTrackPose(e, &x, e->unk206, id - 1);
             sample_piece_type_eleven_channels_as_one_minus_value_over_sixteen(e, p);
             if (e->mtx != 0) {
                 flvecApplyMat33((f32 *)&out, (f32 *)&x.trans, (f32 *)e->mtx);
@@ -70,7 +71,7 @@ s32 sample_child_transform_into_matrix_work_candidate(Obj250L *e, void *part, s3
                 out = x.trans;
             }
             if (p->flags & 0x80000) {
-                flmatInvert(inv, D_003062E0);
+                flmatInvert(inv, gViewMatrix);
                 flvecApplyMat33_2((f32 *)&out, inv);
             }
             p->pos[0] = e->ofs[0] + out.x;
@@ -100,12 +101,13 @@ typedef struct {
 
 void add_matrix_translation_xyz(f32 *m, f32 x, f32 y, f32 z);
 void flmatScaleVector33(f32 *m, f32 *s);
-void func_340210(s32 x, s32 y, s32 z, f32 *m);
-void func_340290(s32 x, s32 y, s32 z, f32 *m);
+void Mtx_RotAngles();
+void Mtx_RotAnglesZYX(s32 x, s32 y, s32 z, f32 *m);
 
 /* Builds the matrix of an effect's child part from its scale, angles and position, turned by its parent's matrix or
-   the camera's, and moved by the parent's position. */
-void compose_child_matrix_from_parent_camera_flags_and_pose_candidate(Obj250L *e, ChildPlace *part, s32 flags, f32 *out) {
+   the camera's, and moved by the parent's position.
+   File 1 only. */
+void Effect_BuildPartMatrix(Obj250L *e, ChildPlace *part, s32 flags, f32 *out) {
     f32 m[16];
     f32 t[3];
 
@@ -113,7 +115,7 @@ void compose_child_matrix_from_parent_camera_flags_and_pose_candidate(Obj250L *e
     t[1] = 0.0f;
     t[0] = 0.0f;
     if (flags & 0x800) {
-        flmatInvert(m, D_003062E0);
+        flmatInvert(m, gViewMatrix);
         if (e->mtx != NULL) {
             flmatGetTrans(t, (f32 *)e->mtx);
         }
@@ -126,9 +128,9 @@ void compose_child_matrix_from_parent_camera_flags_and_pose_candidate(Obj250L *e
     flmatInit(out);
     flmatScaleVector33(out, part->scale);
     if (e->kind == 0x12) {
-        func_340290(part->rot[0], part->rot[1], part->rot[2], out);
+        Mtx_RotAnglesZYX(part->rot[0], part->rot[1], part->rot[2], out);
     } else {
-        func_340210(part->rot[0], part->rot[1], part->rot[2], out);
+        Mtx_RotAngles(part->rot[0], part->rot[1], part->rot[2], out);
     }
     flmatMul33_2(out, m);
     add_matrix_translation_xyz(out, part->pos[0], part->pos[1], part->pos[2]);

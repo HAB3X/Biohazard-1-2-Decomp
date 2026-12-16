@@ -8,6 +8,7 @@
 #include "game.h"
 #include "gamedecl.h"
 #include "item.h"
+#include "effect_pool.h"
 
 /* A spinning particle, as its start sets it up (an Obj250L). */
 typedef struct {
@@ -88,24 +89,24 @@ typedef struct {
 
 extern f32 D_00239D20;
 extern f32 D_00239DA4;
-extern u16 D_003065AC[];        /* the room */
-extern u32 D_0048ADD0[];        /* flags */
+extern u16 gOptionsRoom[];        /* the room */
+extern u32 gGlobalFlags[];        /* flags */
 extern s8 D_006D8190[];         /* per room: the height of the effect that follows its owner (0: none) */
-extern u8 D_00343030[];
+extern u8 Effect_DrawQueuedPart[];
 
 f32 Key_Interpolate(void *keys, s16 frame, s16 n, void *channel);
 void build_render_work_matrix_from_short_angles_and_position_candidate(SpinFx *e);
-Obj250L *create_render_work_for_resolved_resource_candidate(s32 id);
-void dispatch_room_gated_effect_and_initialize_owner_node_matrix_candidate(void *t);
-s32 func_00620530(Obj250L *p);
-void initialize_render_work_child_matrix_records_candidate(Obj250L *p, void *def, void *parts, s32 mask);
-void release_render_work_child_matrix_records_candidate(Obj250L *p);
-void resolve_global_scene_track_header_and_relative_group_pointer(Obj250L *p, void **out, u16 n);
-void rotate_vector_by_low16_turn_angle_about_y_candidate(f32 *v, s32 ang);
-void select_render_work_resource_variant_candidate(Obj250L *p, u16 id, s16 variant);
+Obj250L *Effect_AllocForId(s16 id);
+void Effect_RunOwnerEffectStep(void *t);
+s32 Effect_Free(Obj250L *p);
+void Effect_InitParts();
+void Effect_ReleaseParts(Obj250L *p);
+void Effect_FindDefinition(Obj250L *p, void **out, u16 n);
+void Vec3_RotateAroundY(f32 *v, s32 ang);
 
-/* Sets up a spinning particle: random spin speeds, a delay of 5, and a random drift direction and push. */
-void func_0055F580(SpinFx *e) {
+/* Sets up a spinning particle: random spin speeds, a delay of 5, and a random drift direction and push.
+   File 1 only. */
+void Effect_InitSpinningParticle(SpinFx *e) {
     f32 t;
 
     e->visible = 1;
@@ -143,31 +144,38 @@ void func_0055F580(SpinFx *e) {
     }
 }
 
-/* Releases an effect's matrix records and returns its slot to the pool. */
+/* Releases an effect's matrix records and returns its slot to the pool. The game has three identical copies of this
+   function (Effect_Release, Effect_ReleaseCopyB, Effect_ReleaseCopyC), each its own address, so the three stay apart.
+   File 1 only. */
 // src: DECOMPME 27Fn0.c func_01F6E490_hospital_b_02 (decomp.me/scratch/27Fn0)
-void func_0055F840(Obj250L *p) {
-    release_render_work_child_matrix_records_candidate(p);
-    func_00620530(p);
+void Effect_Release(Obj250L *p) {
+    Effect_ReleaseParts(p);
+    Effect_Free(p);
 }
 
-/* Releases an effect's matrix records and returns its slot to the pool. */
+/* Releases an effect's matrix records and returns its slot to the pool. The game has three identical copies of this
+   function (Effect_Release, Effect_ReleaseCopyB, Effect_ReleaseCopyC), each its own address, so the three stay apart.
+   File 1 only. */
 // src: DECOMPME 27Fn0.c func_01F6E490_hospital_b_02 (decomp.me/scratch/27Fn0)
-void release_room_gated_effect_resources_and_pool_slot_candidate_0055FAF0(Obj250L *p) {
-    release_render_work_child_matrix_records_candidate(p);
-    func_00620530(p);
+void Effect_ReleaseCopyB(Obj250L *p) {
+    Effect_ReleaseParts(p);
+    Effect_Free(p);
 }
 
-/* Releases an effect's matrix records and returns its slot to the pool. */
+/* Releases an effect's matrix records and returns its slot to the pool. The game has three identical copies of this
+   function (Effect_Release, Effect_ReleaseCopyB, Effect_ReleaseCopyC), each its own address, so the three stay apart.
+   File 1 only. */
 // src: DECOMPME 27Fn0.c func_01F6E490_hospital_b_02 (decomp.me/scratch/27Fn0)
-void release_room_gated_effect_resources_and_pool_slot_candidate_005B92F0(Obj250L *p) {
-    release_render_work_child_matrix_records_candidate(p);
-    func_00620530(p);
+void Effect_ReleaseCopyC(Obj250L *p) {
+    Effect_ReleaseParts(p);
+    Effect_Free(p);
 }
 
-/* Places an effect at an actor's position, or at one of its model's joints, plus the offset turned by the actor's
-   heading and raised by 3. */
+/* Works out a point: the actor's position, or one of its model's joints, plus the offset turned by the actor's heading,
+   and raised by 3. Places nothing.
+   File 1 only. */
 #ifdef NON_MATCHING   /* 1 word: the add of the joint index and the model pointer has its two operands swapped */
-void offset_effect_position_from_actor_or_model_node_candidate(f32 *out, DrawObjFull *actor, s32 node, f32 x, f32 z) {
+void Effect_GetSpawnPoint(f32 *out, DrawObjFull *actor, s32 node, f32 x, f32 z) {
     Vec3 off = {0};
     u8 n;
 
@@ -175,7 +183,7 @@ void offset_effect_position_from_actor_or_model_node_candidate(f32 *out, DrawObj
         off.x = x;
         off.y = 0.0f;
         off.z = z;
-        rotate_vector_by_low16_turn_angle_about_y_candidate(&off.x, actor->unk92);
+        Vec3_RotateAroundY(&off.x, actor->unk92);
     }
     n = node & 0xFF;
     if (n != 0xFF) {
@@ -183,15 +191,16 @@ void offset_effect_position_from_actor_or_model_node_candidate(f32 *out, DrawObj
         out[0] = off.x + (*(Mat44 **)(joints + 0x820))->m[3][0];
         out[2] = off.z + (*(Mat44 **)(joints + 0x820))->m[3][2];
     } else {
-        out[0] = actor->unk38[0] + off.x;
-        out[2] = actor->unk38[2] + off.z;
+        out[0] = actor->pos[0] + off.x;
+        out[2] = actor->pos[2] + off.z;
     }
     out[1] += 3.0f;
 }
 #endif
 
-/* Samples each type-11 channel of a piece and stores one minus its value over 16, times scale. */
-void sample_and_scale_piece_type_eleven_channels_by_supplied_float(PieceOwner *o, PieceState *st, f32 scale) {
+/* Samples each type-11 channel of a piece and stores one minus its value over 16, times scale.
+   File 1 only. */
+void Effect_SamplePartChannel11(PieceOwner *o, PieceState *st, f32 scale) {
     PieceSets *sets = o->sets;
     u8 *b = sets->b;
     PieceSetA *a = (PieceSetA *)sets->a;
@@ -213,14 +222,15 @@ void sample_and_scale_piece_type_eleven_channels_by_supplied_float(PieceOwner *o
     }
 }
 
-/* Starts effect 0x23 on an owner, unless flag 0x40000 is set or the current room has no height for it. */
-void allocate_room_gated_owner_effect_type10_variant_candidate(void *owner, s32 mode) {
+/* Starts effect 0x23 on an owner, unless global flag 0x40000 is set or the current room has no height for it.
+   File 1 only. */
+void Effect_StartOwnerEffect(void *owner, s32 mode) {
     Obj250L *fx;
     void *out[2];
-    f32 gate = D_006D8190[D_003065AC[0]];
+    f32 gate = D_006D8190[gOptionsRoom[0]];
 
-    if (!(mode & 0x40) && !(D_0048ADD0[0] & 0x40000) && gate != 0.0f && owner != NULL) {
-        if ((fx = create_render_work_for_resolved_resource_candidate(0x23)) != NULL) {
+    if (!(mode & 0x40) && !(gGlobalFlags[0] & 0x40000) && gate != 0.0f && owner != NULL) {
+        if ((fx = Effect_AllocForId(0x23)) != NULL) {
             if (mode & 0x80) {
                 fx->unk5 = 0;
                 mode = (u8)((mode == 0x81) ? 5 : 8);
@@ -229,16 +239,16 @@ void allocate_room_gated_owner_effect_type10_variant_candidate(void *owner, s32 
                 mode = (u8)((mode == 0x41) ? 5 : 8);
             }
             fx->kind = 0x10;
-            fx->unk1 = 0;
-            fx->update = dispatch_room_gated_effect_and_initialize_owner_node_matrix_candidate;
-            fx->draw = D_00343030;
+            fx->visible = 0;
+            fx->update = Effect_RunOwnerEffectStep;
+            fx->draw = Effect_DrawQueuedPart;
             fx->unk4 = mode;
-            fx->mtx = &fx->unk50;
+            fx->mtx = &fx->mtxCopy;
             fx->flags = 0x1A593;
             fx->target = owner;
-            select_render_work_resource_variant_candidate(fx, 0x23, 0);
-            resolve_global_scene_track_header_and_relative_group_pointer(fx, out, fx->unk206);
-            initialize_render_work_child_matrix_records_candidate(fx, out[0], out[1], -1);
+            Effect_SelectVariant(fx, 0x23, 0);
+            Effect_FindDefinition(fx, out, fx->unk206);
+            Effect_InitParts(fx, out[0], out[1], -1);
         }
     }
 }

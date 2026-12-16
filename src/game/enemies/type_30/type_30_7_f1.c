@@ -69,17 +69,18 @@ typedef struct {
 } ActorView;
 extern s32 D_0023AC38[];
 extern s32 D_0023AC3C[];
-extern u8 D_386310[];
+extern u8 gEnemySetTimer[];
 extern Vec4f *D_0023AC40[];
 void configure_all_animation_tracks_from_category_motion_descriptor_candidate(DrawObjFull *o, s16 motion, f32 start, f32 blend);
-void func_005DD730(DrawObjFull *o);
-void func_006050D0(DrawObjFull *o);
+void Enemy30_SetStepTimers();
+void Enemy_ForgetTargets();
 void func_340310(s16 x, s16 y, s16 z, f32 *m);
 void *memset(void *p, s32 c, u32 n);
 f32 read_category_resource_float_at_bba_index(DrawObjFull *o);
 
 /* Sets up a 0x60BD20-group actor: its rotation matrix, shadow, collision and look state and the scale of its category,
-   then action 1 when its saved state is set, else hidden in action 5. */
+   then action 1 when its saved state is set, else hidden in action 5.
+   File 1 only. */
 void initialize_actor_60bd20(DrawObjFull *o) {
     ActorView *v = (ActorView *)o;
     f32 scale;
@@ -87,30 +88,30 @@ void initialize_actor_60bd20(DrawObjFull *o) {
     func_340310(o->unk90, o->unk92, o->unk94, (f32 *)o->unk50);
     o->visible = 1;
     v->unk553 = 1;
-    o->unkF0 = 1.0f;
+    o->moveScale = 1.0f;
     o->unkC80[0] = 0;
-    o->unk520 = -1;
+    o->motion = -1;
     o->unk1A8 = D_0023AC38[0];
     o->unk1D8 = D_0023AC3C[0];
     v->unkC70 = *D_0023AC40[0];
     *(Vec4f *)&o->unk1AC = v->unkC70;
     *(Vec4f *)&o->unk1BC = *(Vec4f *)&o->unk1AC;
     v->flags |= 0x201;
-    o->unk190 = 0x20FFFF;
+    o->collMask = 0x20FFFF;
     *(s32 *)o->unk194 = 0;
     v->unk551 = 3;
     v->unk552 = 0xB;
     v->unkCE8 = 0;
     v->unkCFC = 0;
     memset(v->look, 0, 4);
-    memset(&o->unkC, 0, 8);
+    memset(&o->timer0, 0, 8);
     v->uD0C.unkD0C[0] = 0;
     v->uD0C.unkD0C[1] = 0;
-    D_386310[o->unkB98] = 0xFF;
+    gEnemySetTimer[o->character] = 0xFF;
     scale = read_category_resource_float_at_bba_index(o);
-    o->unkB4[2] = scale;
-    o->unkB4[1] = scale;
-    o->unkB4[0] = scale;
+    o->scale[2] = scale;
+    o->scale[1] = scale;
+    o->scale[0] = scale;
     v->unkC27 = 0;
     if (v->unkC2B != 0) {
         o->act[0] = 1;
@@ -125,7 +126,7 @@ void initialize_actor_60bd20(DrawObjFull *o) {
     configure_all_animation_tracks_from_category_motion_descriptor_candidate(o, 0, 0.0f, 0.0f);
     o->act[2] = 0;
     o->act[3] = 0;
-    func_006050D0(o);
-    func_005DD730(o);
+    Enemy_ForgetTargets(o);
+    Enemy30_SetStepTimers(o);
     v->unkC36 = 1;
 }

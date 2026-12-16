@@ -42,9 +42,10 @@ s32 query_sound_bank_request_state(s32 id);
 
 void initialize_actor_6c_command_phase(Npc *n);
 
-/* Runs the handler for the NPC's current command state, then its common updates. */
+/* Runs the handler for the NPC's current command state, then its common updates.
+   File 1 only. */
 void dispatch_6c45d0_eight_command_states_and_common_post_steps_candidate(Npc *n) {
-    switch (n->unkFCF) {
+    switch (n->state) {
     case 0:
         initialize_room_route_reset(n);
         break;
@@ -76,87 +77,96 @@ void dispatch_6c45d0_eight_command_states_and_common_post_steps_candidate(Npc *n
     actor_command_post_update_original_noop(n);
 }
 
-/* Clears the NPC's way and step bytes, puts it in action 0 and state 1 and, unless flag 0x80000 is set, shows it. */
+/* Clears the NPC's way and step bytes, puts it in action 0 and state 1 and, unless flag 0x80000 is set, shows it.
+   File 1 only. */
 void initialize_room_route_reset(Npc *n) {
-    n->unkFD0[3] = 0;
-    n->unkFD0[2] = 0;
-    n->unkFD0[1] = 0;
-    n->unkFD0[0] = 0;
+    n->scriptStep[3] = 0;
+    n->scriptStep[2] = 0;
+    n->scriptStep[1] = 0;
+    n->scriptStep[0] = 0;
     n->act[0] = 0;
     n->act[1] = 0;
     n->act[2] = 0;
     n->act[3] = 0;
-    n->unkFB8[0] = 0;
-    n->unkFB7 = 0;
-    n->unkFCF = 1;
-    if (!(n->unkBA0 & 0x80000)) {
-        if (n->unkFB7 != 0) {
+    n->wayStep[0] = 0;
+    n->way = 0;
+    n->state = 1;
+    if (!(n->status & 0x80000)) {
+        if (n->way != 0) {
             n->act[0] = 0;
             n->act[1] = 0;
             n->act[2] = 0;
             n->act[3] = 0;
-            n->unkFB8[0] = 0;
+            n->wayStep[0] = 0;
         }
-        n->unkFB7 = 0;
+        n->way = 0;
         n->visible = 1;
     }
 }
 
-/* Sets the NPC's command state to 2 and shows it. */
+/* Sets the NPC's command state to 2 and shows it.
+   File 1 only. */
 void set_command_state_two(Npc *n) {
-    n->unkFCF = 2;
+    n->state = 2;
     n->visible = 1;
 }
 
-/* Calls tick_actor_saved_transform_restore_sequence_candidate with its arguments. */
+/* Calls tick_actor_saved_transform_restore_sequence_candidate with its arguments.
+   File 1 only. */
 void func_00692210(Npc *n) {
     tick_actor_saved_transform_restore_sequence_candidate(n);
 }
 
-/* Calls tick_actor_route_endpoint_and_room_transfer_sequence_candidate with its arguments. */
+/* Calls tick_actor_route_endpoint_and_room_transfer_sequence_candidate with its arguments.
+   File 1 only. */
 void func_00692220(Npc *n) {
     tick_actor_route_endpoint_and_room_transfer_sequence_candidate(n);
 }
 
-/* Calls poll_actor_command_transition_and_route_primary_state_candidate with its arguments. */
+/* Calls poll_actor_command_transition_and_route_primary_state_candidate with its arguments.
+   File 1 only. */
 void func_00692230(Npc *n) {
     poll_actor_command_transition_and_route_primary_state_candidate(n);
 }
 
-/* Runs the NPC's related record retry sequence. */
+/* Runs the NPC's related record retry sequence.
+   File 1 only. */
 void func_00692240(Npc *n) {
     tick_actor_related_record_retry_sequence_candidate(n, (NpcCycle *)((u8 *)n + 0x10A4));
 }
 
-/* (empty) */
+/* (empty)
+   File 1 only. */
 void func_00692250(Npc *n) {
 }
 
-/* Moves a demo room script to its next phase and clears its sub-phase state. */
+/* Moves a demo room script to its next phase and clears its sub-phase state.
+   File 1 only. */
 void advance_demo_room_script_phase(Npc *n) {
-    n->unkFD0[0] = 0;
-    n->unk1150++;
-    n->unkFD0[2] = 0;
-    n->unkFD0[3] = 0;
+    n->scriptStep[0] = 0;
+    n->phase++;
+    n->scriptStep[2] = 0;
+    n->scriptStep[3] = 0;
 }
 
-/* Starts mode 6 and a notification, then waits for a sound bank and moves the demo script on. */
+/* Starts mode 6 and a notification, then waits for a sound bank and moves the demo script on.
+   File 1 only. */
 void start_motion_six_then_wait_fcc(Npc *n) {
 
-    switch (n->unkFD0[2]) {
+    switch (n->scriptStep[2]) {
     case 0:
-        if (!(n->unkBA0 & 0x80000)) {
-            if (n->unkFB7 != 6) {
+        if (!(n->status & 0x80000)) {
+            if (n->way != 6) {
                 n->act[0] = 0;
                 n->act[1] = 0;
                 n->act[2] = 0;
                 n->act[3] = 0;
-                n->unkFB8[0] = 0;
+                n->wayStep[0] = 0;
             }
-            n->unkFB7 = 6;
+            n->way = 6;
             n->visible = 1;
         }
-        n->unkFD0[2]++;
+        n->scriptStep[2]++;
         n->unkFCC = 1;
         n->visible = 1;
         publish_selected_notification_ID_duration_and_active_record_candidate(7, 0xFFFF);
@@ -169,9 +179,10 @@ void start_motion_six_then_wait_fcc(Npc *n) {
     }
 }
 
-/* Runs the handler for the NPC's current command state, then its common updates. */
+/* Runs the handler for the NPC's current command state, then its common updates.
+   File 1 only. */
 void dispatch_6c52a0_eight_command_states_and_common_post_steps_candidate(Npc *n) {
-    switch (n->unkFCF) {
+    switch (n->state) {
     case 0:
         initialize_command_state_one_without_activation_or_phase_reset_candidate(n);
         break;
@@ -203,38 +214,45 @@ void dispatch_6c52a0_eight_command_states_and_common_post_steps_candidate(Npc *n
     actor_command_post_update_original_noop(n);
 }
 
-/* Sets the NPC's command state to 2, shows it and runs its related record retry sequence. */
+/* Sets the NPC's command state to 2, shows it and runs its related record retry sequence.
+   File 1 only. */
 void enter_related_command_two_enable(Npc *n) {
-    n->unkFCF = 2;
+    n->state = 2;
     n->visible = 1;
     tick_actor_related_record_retry_sequence_candidate(n, (NpcCycle *)((u8 *)n + 0x10A4));
 }
 
-/* Calls tick_actor_saved_transform_restore_sequence_candidate with its arguments. */
+/* Calls tick_actor_saved_transform_restore_sequence_candidate with its arguments.
+   File 1 only. */
 void func_00692ED0(Npc *n) {
     tick_actor_saved_transform_restore_sequence_candidate(n);
 }
 
-/* Calls tick_actor_route_endpoint_and_room_transfer_sequence_candidate with its arguments. */
+/* Calls tick_actor_route_endpoint_and_room_transfer_sequence_candidate with its arguments.
+   File 1 only. */
 void func_00692EE0(Npc *n) {
     tick_actor_route_endpoint_and_room_transfer_sequence_candidate(n);
 }
 
-/* Calls poll_actor_command_transition_and_route_primary_state_candidate with its arguments. */
+/* Calls poll_actor_command_transition_and_route_primary_state_candidate with its arguments.
+   File 1 only. */
 void func_00692EF0(Npc *n) {
     poll_actor_command_transition_and_route_primary_state_candidate(n);
 }
 
-/* Runs the NPC's related record retry sequence. */
+/* Runs the NPC's related record retry sequence.
+   File 1 only. */
 void func_00692F00(Npc *n) {
     tick_actor_related_record_retry_sequence_candidate(n, (NpcCycle *)((u8 *)n + 0x10A4));
 }
 
-/* (empty) */
+/* (empty)
+   File 1 only. */
 void func_00692F10(Npc *n) {
 }
 
-/* For a few scenarios, starts the actor's command phase. */
+/* For a few scenarios, starts the actor's command phase.
+   File 1 only. */
 void admit_actor_6c_command_sequence(Npc *n) {
     switch (*(u16 *)0x3065AA) {
     case 1:
@@ -247,7 +265,7 @@ void admit_actor_6c_command_sequence(Npc *n) {
         initialize_actor_6c_command_phase(n);
         break;
     case 35:
-        if (n->unkBB4 == 0x84 || n->unkBB4 == 0x26) {
+        if (n->npcModel == 0x84 || n->npcModel == 0x26) {
             initialize_actor_6c_command_phase(n);
         }
         break;

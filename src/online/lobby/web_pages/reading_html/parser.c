@@ -13,9 +13,9 @@
 #define gCharClass gParserCharClass
 #define gToUpper gParserToUpper
 
-/* match: stockDrawEndpoint takes its two values as u16 here and as s32 where it is defined; only this gives the
+/* match: grow_page_size_to_u16 takes its two values as u16 here and as s32 where it is defined; only this gives the
    original's code. */
-#define Page_ExtendU16 stockDrawEndpoint
+#define Page_ExtendU16 grow_page_size_to_u16
 
 #include "capcom/common_9.h"
 #include "capcom/browser.h"
@@ -28,12 +28,12 @@ u8 *strstr(const void *s, const void *sub);
 extern HtmlKeyword gGameStyleKeywords[12];
 
 /* The exit number of the page (<GAME-STYLE> EXIT). */
-#define PAGE_EXIT_NO (((u8 *)D_0023C08C)[0x4F8B9])
+#define PAGE_EXIT_NO (D_0023C08C->exitArgs)
 extern char gStrEquals[];   /* "=" */
 extern char gStrOn[];   /* "ON" */
 extern char gStrSemicolon[];   /* ";" */
 extern HtmlKeyword gPageCommentKeywords[42];
-char *strncpy(char *dst, const char *src, u32 n);
+void *strncpy(void *dst, const void *src, u32 n);
 extern char gStrFlagPass[];   /* "MMBB-FLAG-PASS" */
 extern char gStrFlagPassEnd[];   /* "<!--/MMBB-FLAG-PASS-->" */
 extern char gStrCommentEnd[];   /* "-->" */
@@ -46,7 +46,7 @@ extern char gStrNoBackground[];     /* "" */
 void *memset(void *dst, s32 c, u32 n);
 char *strcpy(char *dst, const char *src);
 s32 get_numeric_parameter5(char *str);
-void DispFontSize(u8 bold);
+void set_font_widths(u8 bold);
 extern HtmlTagSet gHtmlModeTags[];
 void Page_SetStyle(u16 flags, char *msg, u8 mode, u8 scroll);
 void Page_ExtendU16(u16 x, u16 y);
@@ -56,14 +56,15 @@ typedef struct HtmlLabel {
     char s[7];
 } HtmlLabel;
 
-void parsetag_init(s8 measure);
+void start_parse_pass(s8 measure);
 extern HtmlLabel gHtmlLabelInit;
 
 /* match: these functions are built at -O4; the game's -O3 gives other code. */
 #pragma push
 #pragma optimization_level 4
 /* The next quoted item into dst (at most max characters, CR and LF dropped), moving the parse position past its
-   closing quote; 0 when read, 1 at a tag, -1 at the page's end. */
+   closing quote; 0 when read, 1 at a tag, -1 at the page's end.
+   Both games. */
 // src: MH2 html_parse.c Html_ReadQuoted
 s32 Html_ReadQuotedText(char *dst, s32 max) {
     u8 *src;
@@ -114,9 +115,10 @@ s32 Html_ReadQuotedText(char *dst, s32 max) {
     return -1;
 }
 
-/* The value of the keyword at text (upper-cased, up to '>') in tbl (size bytes); 0 when none. */
+/* The value of the keyword at text (upper-cased, up to '>') in tbl (size bytes); 0 when none.
+   Both games. */
 // src: MH2 0x00742450
-u8 Html_PageKeyword(u8 *text, HtmlKeyword *tbl, u32 size) {
+u8 lookup_keyword(u8 *text, HtmlKeyword *tbl, u32 size) {
     u8 buf[32];
     u16 k;
     u16 count;
@@ -152,7 +154,8 @@ u8 Html_PageKeyword(u8 *text, HtmlKeyword *tbl, u32 size) {
  * what the page lets the player do (HtmlState.pageStyle, a PAGE_STYLE_*
  * bit per keyword), the page's exit number (EXIT=..:n), the back link
  * (BACK=ON:url, or BACK=ON;url;url... chosen by the exit number), the
- * scroll and front label settings. */
+ * scroll and front label settings.
+ * Both games. */
 void Html_GameStyle(void) {
     char buf[272];
     u8 kind;
@@ -272,7 +275,8 @@ void Html_GameStyle(void) {
  * text up in the tag set: moves *cur past the tag's name, sets the mode
  * (or the comment flag) and calls the tag's handler. 0 when a tag was
  * handled (or an unknown tag skipped), 1 when the text is not a tag, -1
- * on an error. */
+ * on an error.
+ * Both games. */
 s32 Html_ParseTag(u8 **cur, HtmlTagSet *set, u8 *text) {
     u8 name[16];
     HtmlTag *tag;
@@ -286,6 +290,7 @@ s32 Html_ParseTag(u8 **cur, HtmlTagSet *set, u8 *text) {
             break;
         }
         gHtml->parseState = 1;
+        /* falls through: a tag starts here, and is read in the same call */
     case 1:
         tag = set->tags;
         for (k = 0; k < 13 && (*cur)[k] != 0; k++) {
@@ -353,7 +358,8 @@ s32 Html_ParseTag(u8 **cur, HtmlTagSet *set, u8 *text) {
  * <GAME-STYLE> before the comment's end; on the drawing pass, the page
  * keyword at the comment's start (PAGE_KW_*: the page's kind in pageKind,
  * an access key in accessKey, the <CSV> kind in csvKind) and, with a
- * <CSV> kind, a <CSV> block before the comment's end. */
+ * <CSV> kind, a <CSV> block before the comment's end.
+ * Both games. */
 void Html_Comment(void) {
     char id[16];
     s32 skip = 0;
@@ -397,12 +403,13 @@ void Html_Comment(void) {
             gHtml->cur++;
         }
     } else if (gHtml->measure == HTML_PASS_DRAW) {
-        keyword = Html_PageKeyword(gHtml->cur, gPageCommentKeywords, sizeof(gPageCommentKeywords));
+        keyword = lookup_keyword(gHtml->cur, gPageCommentKeywords, sizeof(gPageCommentKeywords));
         switch (keyword) {
         case PAGE_KW_TOP_SIGNUP:
         case 2:
         case PAGE_KW_COMP_SIGNUP:
             gHtml->pageButton = 1;
+            /* falls through: these kinds also share the cases below */
         case PAGE_KW_INP_SIGNUP:
         case 5:
         case PAGE_KW_INP_PWCHANGE:
@@ -495,9 +502,10 @@ void Html_Comment(void) {
 #pragma pop
 
 /* Sets the parser and the layout up for a pass over the page (HTML_PASS_*), with black text and blue links on
-   white. */
+   white.
+   Both games. */
 // src: MH1 0x005F1760
-void parsetag_init(s8 pass) {
+void start_parse_pass(s8 pass) {
     gHtml->parseState = 0;
     gHtml->measure = pass;
     gHtml->lineNo = 0;
@@ -535,7 +543,7 @@ void parsetag_init(s8 pass) {
     gHtml->fontColor[gHtml->fontDepth] = get_numeric_parameter5(gHtml->textColor);
     gHtml->bgColorValue = get_numeric_parameter5(gHtml->bgColor);
     gHtml->linkColorValue = get_numeric_parameter5(gHtml->linkColor);
-    DispFontSize(gHtml->bold);
+    set_font_widths(gHtml->bold);
     memset(&gHtml->meta, 0, sizeof(gHtml->meta));
     gHtml->pageKind = 0;
     gHtml->accessKey = 0;
@@ -545,12 +553,14 @@ void parsetag_init(s8 pass) {
     memset(gHtml->mapName, 0, sizeof(gHtml->mapName));
 }
 
+/* match: this function comes out at optimisation level 4 only (tried: without it the code differs). */
 #pragma push
 #pragma optimization_level 4
 /* Runs the parser from cur until the page's end (returns 0) or until
  * maxTags tags were handled (1); -1 on an error. Text between tags (in
  * <PRE> with its tabs and newlines) collects in text[], which is laid out
- * when it nears its 128 bytes. */
+ * when it nears its 128 bytes.
+ * Both games. */
 // src: MH2 0x00744490
 s32 Html_ParseSome(u16 maxTags) {
     HtmlTagSet *set;
@@ -583,7 +593,7 @@ s32 Html_ParseSome(u16 maxTags) {
                     if (ch != '\r') {
                         if (gHtml->pre) {
                             if (ch == '\n') {
-                                tagoutprintf4(gHtml->text);
+                                lay_out_text_and_end_line(gHtml->text);
                             } else if (ch == '\t') {
                                 /* a tab: four HTML_CHAR_NBSP spaces, if text[] has room */
                                 if (gHtml->textLen > HTML_TEXT_FULL - 3) {
@@ -624,7 +634,8 @@ s32 Html_ParseSome(u16 maxTags) {
 /* Lays out and draws the page in steps (gHtmlParseStep: 0 start, 1 the measuring pass, 2 the second pass, 3 the page's
    frame, 4 the drawing pass), at most maxTags tags per call. Returns 0 while measuring, 1 while drawing, 2 when done
    (or with no page). At the end of the drawing pass it draws the page button and gives the page's kind
-   (Page_SetKind). */
+   (Page_SetKind).
+   Both games. */
 s32 Html_Parse(u8 *page, u16 maxTags, u8 inFrame) {
     HtmlLabel label;
     u16 extra;
@@ -635,15 +646,16 @@ s32 Html_Parse(u8 *page, u16 maxTags, u8 inFrame) {
     }
     switch (gHtmlParseStep) {
     case 0:
-        gHtml = (HtmlState *)((u8 *)D_0023C08C + 0x1A000);
+        gHtml = (HtmlState *)D_0023C08C->imgHeap;
         memset(gHtml, 0, sizeof(HtmlState));
         gHtml->pageWidth = PAGE_VIEW_W;   /* the narrowest page */
         gHtml->width = PAGE_VIEW_W;
         gHtml->cur = page;
-        parsetag_init(HTML_PASS_MEASURE);
+        start_parse_pass(HTML_PASS_MEASURE);
         gHtml->inFrame = inFrame;
         gHtml->pageStyle = HTML_PAGE_STYLE_DEFAULT;
         gHtmlParseStep = 1;
+        /* falls through: the measuring pass starts in the same call */
     case 1:
         if (Html_ParseSome(maxTags) > 0) {
             return 0;
@@ -656,14 +668,15 @@ s32 Html_Parse(u8 *page, u16 maxTags, u8 inFrame) {
         gHtml->width = gHtml->pageWidth;
         gHtmlParseStep = 2;
         gHtml->cur = page;
-        parsetag_init(HTML_PASS_LAYOUT);
+        start_parse_pass(HTML_PASS_LAYOUT);
+        /* falls through: the layout pass starts in the same call */
     case 2:
         if (Html_ParseSome(maxTags) > 0) {
             return 0;
         }
         gHtmlParseStep = 3;
         gHtml->cur = page;
-        parsetag_init(HTML_PASS_DRAW);
+        start_parse_pass(HTML_PASS_DRAW);
         return 1;
     case 3:
         if (gHtml->inFrame == 0) {
@@ -671,6 +684,7 @@ s32 Html_Parse(u8 *page, u16 maxTags, u8 inFrame) {
             Page_SetStyle(gHtml->pageStyle, (char *)gHtml->backUrl, gHtml->frontLabel, gHtml->scroll);
         }
         gHtmlParseStep = 4;
+        /* falls through: the drawing pass starts in the same call */
     case 4:
         label = gHtmlLabelInit;
         extra = 0;
@@ -724,9 +738,10 @@ s32 Html_Parse(u8 *page, u16 maxTags, u8 inFrame) {
     return 2;
 }
 
-/* Sends Html_Parse back to its first step for the next page. */
+/* Sends Html_Parse back to its first step for the next page.
+   Both games. */
 // src: MH2 0x00744D70
-void parsetag_ready(void) {
+void restart_html_parse(void) {
     gHtmlParseStep = 0;
 }
 

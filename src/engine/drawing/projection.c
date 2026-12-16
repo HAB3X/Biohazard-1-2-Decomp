@@ -1,20 +1,10 @@
 /* BOTH GAMES | engine > drawing > projection.c */
 /* The projection: a perspective matrix into one of the scratchpad's matrix slots, then the
    matrices the renderer derives from it. */
-#ifdef VERSION_F2   /* File 2's names for these */
-#define D_00277220 flACRVIEWPORT
-#endif
-#ifdef VERSION_F2   /* File 2's names for these */
-#define D_0023BA4C flViewportDX
-#define func_00196C20 flPS2SendRenderState_SCISSOR
-#endif
 #include "common.h"
 #include "ps2mem.h"
 #include "system.h"
 #include "vu0.h"
-
-
-
 
 extern Mat44 flPS2CLIPPROJ;
 extern f32 flViewportLY;
@@ -22,18 +12,19 @@ extern f32 flViewportLX;
 extern f32 flViewportDH;
 extern f32 flViewportDW;
 extern Mat44 flPS2VIEWPROJ;
-extern Mat44 D_002771E0;
-extern Mat44 D_00277220;
-extern Mat44 flPS2VIEWPORT;
+extern Mat44 gProjViewportMatrix;
+extern Mat44 flACRVIEWPORT;
 extern f32 flViewportCY;
 extern f32 flViewportCX;
 extern f32 flViewportDY;
-extern f32 D_0023BA4C;
+extern f32 flViewportDX;
 extern s32 flHeight;          /* frame buffer height */
 extern s32 flWidth;          /* frame buffer width */
-s32 func_00196C20(s32 x, s32 y, s32 w, s32 h, s32 ctx);
+s32 flPS2SendRenderState_SCISSOR(s32 dx, s32 dy, s32 dw, s32 dh, u32 context);
 
-/* A perspective matrix (fov in radians, aspect = width / height). */
+/* flmatMakeProjection: matrix maths, make projection.
+   A perspective matrix (fov in radians, aspect = width / height).
+   Both games. */
 // src: MH1 0x00171660
 void flmatMakeProjection(void *lpmat, f32 a, f32 b, f32 fov, f32 aspect) {
     Mat44 *m = lpmat;
@@ -51,7 +42,9 @@ void flmatMakeProjection(void *lpmat, f32 a, f32 b, f32 fov, f32 aspect) {
     m->m[3][3] = 0;
 }
 
-/* The projection scaled to the screen. */
+/* flPS2MakeClipProjection: Capcom's PS2 hardware code, make clip projection.
+   The projection scaled to the screen.
+   Both games. */
 // src: MH1 0x00171730
 void flPS2MakeClipProjection(void *m) {
     flmatCopy(&flPS2CLIPPROJ, m);
@@ -60,17 +53,23 @@ void flPS2MakeClipProjection(void *m) {
 }
 
 /* Builds the projection matrix for a slot, with its clip version, from the near and far planes, field of view and
-   aspect ratio. */
+   aspect ratio.
+   Both games. */
 void flmatrMakeProjection(s32 slot, f32 a, f32 b, f32 fov, f32 aspect) {
     Mat44 *m = &((Mat44 *)PS2_SPR(0x70003700))[slot];
 
     flmatMakeProjection(m, a, b, fov, aspect);
     flPS2MakeClipProjection(m);
     flmatMul(&flPS2VIEWPROJ, PS2_SPR(0x70003F00), PS2_SPR(0x70003F80));
-    flmatMul(&D_002771E0, PS2_SPR(0x70003F00), &D_00277220);
+    flmatMul(&gProjViewportMatrix, PS2_SPR(0x70003F00), &flACRVIEWPORT);
 }
 
-/* The viewport: screen matrices for (x, y, w, h) and depths zn..zf. */
+/* flmatMakeViewport: matrix maths, make viewport.
+   Builds the viewport matrix m that puts a picture in the screen area x, y, w, h with depths zn to zf, sets the
+   viewport
+   globals, the clip viewport and the matrix flACRVIEWPORT to it. Both games build this one (the Street Fighter donor's
+   copy that File 2 once held was never linked, so it is gone).
+   Both games. */
 /* match: the matrix is used through the parameter itself; a typed local copy of it changes the register order. */
 void flmatMakeViewport(void *m, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
     s32 hw = w / 2;
@@ -82,15 +81,15 @@ void flmatMakeViewport(void *m, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
 
     fw = hw;
     fh = h / 2;
-    flmatInit(&D_00277220);
-    D_00277220.m[0][0] = fw;
-    D_00277220.m[1][1] = -fh;
-    D_00277220.m[3][2] = zn;
+    flmatInit(&flACRVIEWPORT);
+    flACRVIEWPORT.m[0][0] = fw;
+    flACRVIEWPORT.m[1][1] = -fh;
+    flACRVIEWPORT.m[3][2] = zn;
     dz = zf - zn;
-    D_00277220.m[3][3] = 1.0f;
-    D_00277220.m[2][2] = dz;
-    D_00277220.m[3][0] = (f32)x + fw;
-    D_00277220.m[3][1] = (f32)y + fh;
+    flACRVIEWPORT.m[3][3] = 1.0f;
+    flACRVIEWPORT.m[2][2] = dz;
+    flACRVIEWPORT.m[3][0] = (f32)x + fw;
+    flACRVIEWPORT.m[3][1] = (f32)y + fh;
     if (flPs2State.field == 0) {
         y /= 2;
         h /= 2;
@@ -112,7 +111,7 @@ void flmatMakeViewport(void *m, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
     ((Mat44 *)m)->m[3][2] = 0.5f * flPs2State.zMax;
     flViewportCX = ((Mat44 *)m)->m[3][0];
     flViewportCY = ((Mat44 *)m)->m[3][1];
-    D_0023BA4C = fx;
+    flViewportDX = fx;
     flViewportDY = fy;
     flViewportDW = w;
     flViewportDH = h;
@@ -129,21 +128,23 @@ void flmatMakeViewport(void *m, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
     flPS2MakeClipViewport(0, 0, flViewportLX, flViewportLY, zn, zf);
 }
 
-/* A viewport in matrix slot `slot` (and the GS scissor for it). */
+/* A viewport in matrix slot `slot` (and the GS scissor for it).
+   Both games. */
 void flmatrMakeViewport(s32 slot, s32 x, s32 y, s32 w, s32 h, f32 zn, f32 zf) {
     flmatMakeViewport(&((Mat44 *)PS2_SPR(0x70003700))[slot], x, y, w, h, zn, zf);
     flPS2MakeClipProjection(PS2_SPR(0x70003F00));
     flmatMul(&flPS2VIEWPROJ, PS2_SPR(0x70003F00), PS2_SPR(0x70003F80));
-    flmatMul(&D_002771E0, PS2_SPR(0x70003F00), &D_00277220);
+    flmatMul(&gProjViewportMatrix, PS2_SPR(0x70003F00), &flACRVIEWPORT);
     if (flPs2State.field == 0) {
         y /= 2;
         h /= 2;
     }
-    func_00196C20(x, y, w, h, 2);
+    flPS2SendRenderState_SCISSOR(x, y, w, h, 2);
 }
 
-/* Inverts a rotation + translation matrix in place. */
-void invert_rigid_transform(Mat44 *m) {
+/* Inverts a rotation + translation matrix in place.
+   Both games. */
+void Mat_InvertRigid(Mat44 *m) {
     Vec3 t;
 
     t.x = -m->m[3][0];
@@ -153,14 +154,16 @@ void invert_rigid_transform(Mat44 *m) {
     flvecApplyMat33(m->m[3], &t, m);
 }
 
-/* Moves a matrix by (x, y, z). */
+/* Moves a matrix by (x, y, z).
+   Both games. */
 void add_matrix_translation_xyz(Mat44 *m, f32 x, f32 y, f32 z) {
     m->m[3][0] += x;
     m->m[3][1] += y;
     m->m[3][2] += z;
 }
 
-/* Moves a matrix by v. */
+/* Moves a matrix by v.
+   Both games. */
 // src: MH1 0x00171EA0
 void flmatAddTrans2(void *lpmat, const void *trans) {
     Mat44 *m = lpmat;
@@ -171,7 +174,8 @@ void flmatAddTrans2(void *lpmat, const void *trans) {
     m->m[3][2] += v[2];
 }
 
-/* Sets the translation row. */
+/* Sets the translation row.
+   Both games. */
 // src: MH1 0x00171E90
 void flmatSetTrans(void *lpmat, f32 x, f32 y, f32 z) {
     f32 *m = lpmat;
@@ -181,7 +185,8 @@ void flmatSetTrans(void *lpmat, f32 x, f32 y, f32 z) {
     m[14] = z;
 }
 
-/* A matrix's translation row. */
+/* A matrix's translation row.
+   Both games. */
 // src: MH1 0x00171EE0
 void flmatGetTrans(void *trans, const void *lpmat) {
     f32 *out = trans;
@@ -192,7 +197,9 @@ void flmatGetTrans(void *trans, const void *lpmat) {
     out[2] = m->m[3][2];
 }
 
-/* Copies a matrix's 3x3 part. */
+/* flmatCopy33: matrix maths, copy 33.
+   Copies a matrix's 3x3 part.
+   Both games. */
 // src: MH1-SYM 0x00172CE0
 void flmatCopy33(void *lpdst, const void *lpsrc) {
     Mat44 *dst = lpdst;
@@ -210,8 +217,10 @@ void flmatCopy33(void *lpdst, const void *lpsrc) {
 }
 
 /* clang-format off */
-/* Every component of the 4x4 matrix m times s (VU0). */
-asm void scale_all_matrix_components_in_place(void *m, f32 s) {
+/* Every component of the 4x4 matrix m times s (VU0).
+   Both games. */
+/* match: the VU0 macro instructions have no C form in this compiler, so the body is inline assembly. */
+asm void Mat_ScaleAll(void *m, f32 s) {
     .set noreorder
     mfc1 a2, f12
     lqc2 vf4, 0x0(a0)
@@ -234,7 +243,10 @@ asm void scale_all_matrix_components_in_place(void *m, f32 s) {
 /* clang-format on */
 
 /* clang-format off */
-/* The 3x3 part of m times s (VU0). */
+/* flmatScale33: matrix maths, scale 33.
+   The 3x3 part of m times s (VU0).
+   Both games. */
+/* match: the VU0 macro instructions have no C form in this compiler, so the body is inline assembly. */
 asm void flmatScale33(void *m, f32 s) {
     .set noreorder
     mfc1 a2, f12
@@ -252,7 +264,9 @@ asm void flmatScale33(void *m, f32 s) {
 }
 /* clang-format on */
 
-/* Scales m by (x, y, z). */
+/* flmatScaleFactor33: matrix maths, scale factor 33.
+   Scales m by (x, y, z).
+   Both games. */
 // src: MH1 0x00171E50
 void flmatScaleFactor33(void *m, f32 x, f32 y, f32 z) {
     Mat44 s;
@@ -262,17 +276,19 @@ void flmatScaleFactor33(void *m, f32 x, f32 y, f32 z) {
 }
 
 /* v on screen: through the world-to-view (scratchpad 0x3700), view-to-screen (0x3F40) and
-   D_002771E0 matrices. */
+   gProjViewportMatrix matrices.
+   Both games. */
 void flvecrRotTransPers(void *out, const void *v) {
     Mat44 m;
 
     flmatMul(&m, PS2_SPR(0x70003700), PS2_SPR(0x70003F40));
-    flmatMul2(&m, &D_002771E0);
+    flmatMul2(&m, &gProjViewportMatrix);
     flvecApplyMatTrans(out, v, &m);
 }
 
-/* Copies scratchpad matrix n (at 0x70003700) to dst. */
-void copy_scratchpad_matrix_slot(Mat44 *dst, s32 n) {
+/* Copies scratchpad matrix n (at 0x70003700) to dst.
+   Both games. */
+void Mat_CopySlot(Mat44 *dst, s32 n) {
     *dst = ((Mat44 *)PS2_SPR(0x70003700))[n];
 }
 
@@ -281,11 +297,12 @@ typedef struct {
     f32 x, y, z;
 } BasisAxis;
 
-float sqrtf(float);
-
 #ifdef NON_MATCHING /* 9 words off: the original sets the last column from four float registers */
-/* Row 0 is a normalised, row 2 the normalised cross product of a and b, row 1 completes the basis. */
-void build_orthonormal_basis_from_xy_inputs_candidate(f32 *m, const f32 *a, const f32 *b) {
+/* A rotation basis from two vectors: row 0 (the X axis) is a normalised, row 2 (Z) the normalised cross product of a
+   and b, row 1 (Y) completes the basis. So b only has to lie in the XY plane. Neither game builds this C: both link the
+   original assembly.
+   Both games. */
+void Mat_MakeBasisXAxisXY(f32 *m, const f32 *a, const f32 *b) {
     f32 x[4];
     f32 y[4];
     f32 *px = x;
@@ -293,6 +310,7 @@ void build_orthonormal_basis_from_xy_inputs_candidate(f32 *m, const f32 *a, cons
 
     *(BasisAxis *)px = *(const BasisAxis *)a;
     *(BasisAxis *)py = *(const BasisAxis *)b;
+    /* match: the VU0 vector instructions have no C form in this compiler, so this part is inline assembly. */
     asm {
         .set noreorder
         lqc2 vf4, 0x0(px)
@@ -331,8 +349,10 @@ void build_orthonormal_basis_from_xy_inputs_candidate(f32 *m, const f32 *a, cons
 #endif
 
 #ifdef NON_MATCHING /* 9 words off: the original sets the last column from four float registers */
-/* Row 2 is b normalised, row 0 the normalised cross product of a and b, row 1 completes the basis. */
-void build_orthonormal_basis_from_zy_inputs_candidate(f32 *m, const f32 *b, const f32 *a) {
+/* A rotation basis from two vectors: row 2 (the Z axis) is b normalised, row 0 (X) the normalised cross product of a
+   and b, row 1 (Y) completes the basis. So a only has to lie in the ZY plane. Neither game builds this C either.
+   Both games. */
+void Mat_MakeBasisZAxisZY(f32 *m, const f32 *b, const f32 *a) {
     f32 x[4];
     f32 y[4];
     f32 *px = x;
@@ -340,6 +360,7 @@ void build_orthonormal_basis_from_zy_inputs_candidate(f32 *m, const f32 *b, cons
 
     *(BasisAxis *)px = *(const BasisAxis *)b;
     *(BasisAxis *)py = *(const BasisAxis *)a;
+    /* match: the VU0 vector instructions have no C form in this compiler, so this part is inline assembly. */
     asm {
         .set noreorder
         lqc2 vf4, 0x0(py)
@@ -377,11 +398,11 @@ void build_orthonormal_basis_from_zy_inputs_candidate(f32 *m, const f32 *b, cons
 }
 #endif
 
-/* NOT USED BY FILE 1: its own is not finished yet. */
-/* NOT USED BY FILE 2: its own is not finished yet. */
 #ifdef NON_MATCHING /* 9 words off: the original sets the last column from four float registers */
-/* Row 1 is a normalised, row 0 the normalised cross product of a and b, row 2 completes the basis. */
-void build_orthonormal_basis_from_yz_inputs_candidate(f32 *m, const f32 *a, const f32 *b) {
+/* A rotation basis from two vectors: row 1 (the Y axis) is a normalised, row 0 (X) the normalised cross product of a
+   and b, row 2 (Z) completes the basis. So b only has to lie in the YZ plane. Neither game builds this C either.
+   Both games. */
+void Mat_MakeBasisYAxisYZ(f32 *m, const f32 *a, const f32 *b) {
     f32 x[4];
     f32 y[4];
     f32 *px = x;
@@ -389,6 +410,7 @@ void build_orthonormal_basis_from_yz_inputs_candidate(f32 *m, const f32 *a, cons
 
     *(BasisAxis *)px = *(const BasisAxis *)a;
     *(BasisAxis *)py = *(const BasisAxis *)b;
+    /* match: the VU0 vector instructions have no C form in this compiler, so this part is inline assembly. */
     asm {
         .set noreorder
         lqc2 vf4, 0x0(py)

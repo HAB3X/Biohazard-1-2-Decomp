@@ -28,7 +28,9 @@ extern s32 aq_max_size[11];
 extern s32 recv_buf_adrs[11];
 extern s32 recv_buf_one[11];
 
-/* Empties the two command lists of sender n (1 and up) and gives them their nodes. */
+/* init_AQWork: set up online packet queue work.
+   Empties the two command lists of sender n (1 and up) and gives them their nodes.
+   Both games. */
 // src: MH1 0x0022CD60
 void init_AQWork(int n) {
     AQU *p;

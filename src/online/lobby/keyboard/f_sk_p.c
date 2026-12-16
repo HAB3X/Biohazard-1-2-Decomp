@@ -33,7 +33,8 @@ extern u8 moji_tbl_hira[], moji_tbl_hira_s[], moji_tbl_illust[], moji_tbl_kata[]
 extern u8 moji_tbl_kata_s[], moji_tbl_kata_sh[], moji_tbl_mark[];
 
 /* Gives the free-key and fixed-phrase boards of a group (board_tbl[n + 4] and [n + 5]) the cursor positions, grid and
-   texts of the kind of entry the keyboard is open for. */
+   texts of the kind of entry the keyboard is open for.
+   Both games. */
 void setup_rw_sub(int n) {
     s32 *a = (s32 *)board_tbl[n + 4];
 
@@ -47,7 +48,8 @@ void setup_rw_sub(int n) {
 }
 
 /* Gives the palette keys of every board (key 4 opens the free keys, key 5 the fixed phrases) the label and action of
-   the kind of entry's sets. */
+   the kind of entry's sets.
+   Both games. */
 void setup_rw_moji(void) {
     /* match: a char pointer to the keyboard keeps the original's registers */
     char *k = (char *)lpSKey;

@@ -31,7 +31,7 @@ typedef struct {
     u8 n2;              /* 0x29 */
 } JobRoom1;
 
-/* The players' status words (D_00476DD0's unkBA0) seen through their own symbol. */
+/* The players' status words (gPlayers's unkBA0) seen through their own symbol. */
 typedef struct {
     s32 status;
     u8 pad[0x10E0 - 4];
@@ -60,13 +60,13 @@ typedef struct {
 
 /* The scene's bit arrays (inside D_0048AC10). */
 extern u32 D_0048AC10[];
-extern u32 D_0048AD90[];        /* the event flags */
-extern DrawObjFull D_00476DD0[];
+extern u32 gEventFlags[];        /* the event flags */
+extern DrawObjFull gPlayers[];
 
 extern void (*D_006D5CD0[])(Job *j);   /* room 1's jobs, by kind */
 extern void (*D_006D5D30[])(Job *j);   /* the same, another player's online */
 extern PlayerStatusView D_00477970[];
-extern JobHook D_00387650[];
+extern JobHook gJobHooks[];
 extern s16 D_006D6800[];
 extern PicRects D_006D6820;
 void *memset(void *p, s32 c, u32 n);
@@ -76,15 +76,16 @@ void animate_z_rotation_child_using_split_curve_and_time_tables_candidate(void *
 u8 resolve_resource_byte_id_table32(u8 model);
 void Job_Clear(Job *j);
 void clear_scene_auxiliary_work_bit_by_signed_index_candidate(s32 n);
-void publish_actor_pending_interaction_code_candidate(DrawObjFull *o, s32 a);
+void Actor_QueueReaction(DrawObjFull *o, s32 a);
 void render_registered_timer_digits_or_pulsing_status_glyph_candidate(Job *j);
 void Job_Hook(s32 a, Job *j, void (*fn)(Job *j));
-void emit_textured_sprite_from_desc(SpriteQuad *q);
+s32 Sprite2D_DrawTexRectScreen();
 void register_unique_render_callback_up(void (*fn)(Job *j));
 void unregister_render_callback(void (*fn)(Job *j));
 
 /* Room 1's job kind 7: clears our player's flag args[1], set again while Kevin (0xB98 1) is in
-   action 0x16 with object 0x1D (of type 1). */
+   action 0x16 with object 0x1D (of type 1).
+   File 1 only. */
 void refresh_session_flag(Job *j) {
     s32 *args = j->args;
     DrawObjFull *h;
@@ -92,20 +93,21 @@ void refresh_session_flag(Job *j) {
     DrawObjFull *o;
 
     for (i = 0; i < 8; i++) {
-        o = &D_00476DD0[i];
+        o = &gPlayers[i];
         h = Char_GetLinked(o);
-        if (o->active == 0 || o->kind != D_0048BF60.unk1D) {
+        if (o->active == 0 || o->kind != gGame.playerNo) {
             continue;
         }
         PlayerFlag_Put(args[1], 0, j->player);
-        if (o->unkB98 == 1 && o->unk54F == 0x16 && h->type == 1 && h->unkBB4 == 0x1D) {
+        if (o->character == 1 && o->motionKind == 0x16 && h->type == 1 && h->npcModel == 0x1D) {
             PlayerFlag_Put(args[1], 1, j->player);
         }
     }
 }
 
 /* Room 1's job kind 0x12: starts animate_z_rotation_child_using_split_curve_and_time_tables_candidate for room part args[2], then every 90 frames
-   pokes it (0x10) and plays sound 0x73 or 0x74; step 2 ends the job. */
+   pokes it (0x10) and plays sound 0x73 or 0x74; step 2 ends the job.
+   File 1 only. */
 void periodically_signal_callback605100_child(Job *j) {
     JobRoom1 *d = (JobRoom1 *)j->args;
     u8 *t;
@@ -123,7 +125,7 @@ void periodically_signal_callback605100_child(Job *j) {
         }
         break;
     case 1:
-        if ((D_0048AD90[0] & 2) == 1) {
+        if ((gEventFlags[0] & 2) == 1) {
             j->step++;
             break;
         }
@@ -139,21 +141,23 @@ void periodically_signal_callback605100_child(Job *j) {
     }
 }
 
-/* Room 1's (and 2's) job: by its kind, the online version for another player's. */
+/* Room 1's (and 2's) job: by its kind, the online version for another player's.
+   Both games. */
 void dispatch_scenario_task_by_session_owner(Job *j) {
-    if (is_idle() == 1 && j->player != 0) {
+    if (is_session_offline() == 1 && j->player != 0) {
         D_006D5D30[j->kind](j);
         return;
     }
     D_006D5CD0[j->kind](j);
 }
 
-/* Runs the script routines of the kind-11 zones that ask for it. */
+/* Runs the script routines of the kind-11 zones that ask for it.
+   Both games. */
 void clear_auxiliary_work_bits(void) {
     Zone *z;
 
-    if (D_0023BD88 != 0x80) {
-        for (z = D_0023BD90; z != NULL; z = z->next) {
+    if (gFreeZoneCount != 0x80) {
+        for (z = gZoneList; z != NULL; z = z->next) {
             if (z->kind == 11 && z->unk4C == 1) {
                 clear_scene_auxiliary_work_bit_by_signed_index_candidate(z->unk48);
             }
@@ -161,14 +165,15 @@ void clear_auxiliary_work_bits(void) {
     }
 }
 
-/* The zone of kind 0 or 2 with id `id` (the last one first), or NULL. */
+/* The zone of kind 0 or 2 with id `id` (the last one first), or NULL.
+   Both games. */
 void *Zone_FindDoor(u8 id) {
     Zone *z;
 
-    if (D_0023BD88 == 0x80) {
+    if (gFreeZoneCount == 0x80) {
         return NULL;
     }
-    z = D_0023BD90;
+    z = gZoneList;
     while (z != NULL) {
         if (z->kind == 0) {
             if (z->u.id == id) {
@@ -188,14 +193,15 @@ void *Zone_FindDoor(u8 id) {
 }
 
 /* The zone of kind 0 with id `id`, or of kind 2 with id `id` and sub-id `sub` (the last one
-   first), or NULL. */
+   first), or NULL.
+   Both games. */
 Zone *Zone_FindDoorSub(u8 id, u8 sub) {
     Zone *z;
 
-    if (D_0023BD88 == 0x80) {
+    if (gFreeZoneCount == 0x80) {
         return NULL;
     }
-    z = D_0023BD90;
+    z = gZoneList;
     while (z != NULL) {
         if (z->kind == 0) {
             if (z->u.id == id) {
@@ -214,44 +220,48 @@ Zone *Zone_FindDoorSub(u8 id, u8 sub) {
     return NULL;
 }
 
-/* Whether our player is busy: D_0048BF7E is set or its status has bit 0x80000. */
+/* Whether our player is busy: D_0048BF7E is set or its status has bit 0x80000.
+   File 1 only. */
 s32 test_selected_control_lock_byte_or_player_BA0_mask80000_candidate(void) {
-    if (D_0048BF7E[0] != 0 || (D_00477970[D_0048BF60.unk1D].status & 0x80000)) {
+    if (D_0048BF7E[0] != 0 || (D_00477970[gGame.playerNo].status & 0x80000)) {
         return 1;
     }
     return 0;
 }
 
-/* Whether our player is busy, or its status has bit 0x20000. */
+/* Whether our player is busy, or its status has bit 0x20000.
+   File 1 only. */
 s32 test_selected_player_BA0_mask20000(void) {
-    DrawObjFull *p = &D_00476DD0[D_0048BF60.unk1D];
+    DrawObjFull *p = &gPlayers[gGame.playerNo];
 
-    if ((p->unkBA0 & 0x20000) || test_selected_control_lock_byte_or_player_BA0_mask80000_candidate()) {
+    if ((p->status & 0x20000) || test_selected_control_lock_byte_or_player_BA0_mask80000_candidate()) {
         return 1;
     }
     return 0;
 }
 
 /* When our player is busy (test_selected_player_BA0_mask20000's test), stores v in j[4] and with mode 1
-   publish_actor_pending_interaction_code_candidate; returns whether it was. */
+   Actor_QueueReaction; returns whether it was.
+   Both games. */
 s32 set_callback_cancel_phase(u8 *j, u8 v, s32 mode) {
-    DrawObjFull *p = &D_00476DD0[D_0048BF60.unk1D];
+    DrawObjFull *p = &gPlayers[gGame.playerNo];
 
 #ifdef VERSION_F2
-    if ((p->unkBA0 & 0x4000000) || func_0058EBD0()) {
+    if ((p->status & 0x4000000) || func_0058EBD0()) {
 #else
-    if ((p->unkBA0 & 0x20000) || test_selected_control_lock_byte_or_player_BA0_mask80000_candidate()) {
+    if ((p->status & 0x20000) || test_selected_control_lock_byte_or_player_BA0_mask80000_candidate()) {
 #endif
         j[4] = v;
         if (mode == 1) {
-            publish_actor_pending_interaction_code_candidate(p, 0);
+            Actor_QueueReaction(p, 0);
         }
         return 1;
     }
     return 0;
 }
 
-/* Room job: once scene bit args[2] is set (and no menu is up), hands over to render_registered_timer_digits_or_pulsing_status_glyph_candidate. */
+/* Room job: once scene bit args[2] is set (and no menu is up), hands over to render_registered_timer_digits_or_pulsing_status_glyph_candidate.
+   Both games. */
 void admit_flag68_timer_callback(Job *j) {
     if (!BIT_TEST(D_0048AC10, j->args[2])) {
         Job_Clear(j);
@@ -265,7 +275,7 @@ void admit_flag68_timer_callback(Job *j) {
         if (D_0048BF7E[0] != 0) {
             break;
         }
-        D_00387650[1].unk0 = 1;
+        gJobHooks[1].unk0 = 1;
         Job_Hook(1, j, render_registered_timer_digits_or_pulsing_status_glyph_candidate);
     case 2:
         j->step = 1;
@@ -273,7 +283,8 @@ void admit_flag68_timer_callback(Job *j) {
     }
 }
 
-/* Draws picture pic of D_006D6820 at column col (D_006D6800) in color. */
+/* Draws picture pic of D_006D6820 at column col (D_006D6800) in color.
+   File 1 only. */
 void emit_timer_sprite(s8 col, s8 pic, u32 color) {
     PicRects t;
     SpriteQuad q;
@@ -288,31 +299,34 @@ void emit_timer_sprite(s8 col, s8 pic, u32 color) {
     q.v0 = t.r[pic].v;
     q.u1 = q.u0 + q.w;
     q.v1 = q.v0 + q.h;
-    emit_textured_sprite_from_desc(&q);
+    Sprite2D_DrawTexRectScreen(&q);
 }
 
-/* Clears a job, unhooking it first. */
+/* Clears a job, unhooking it first.
+   Both games. */
 void Job_Clear(Job *j) {
-    if (D_00387650[0].j == j) {
+    if (gJobHooks[0].j == j) {
         Job_Unhook(0);
-    } else if (D_00387650[1].j == j) {
+    } else if (gJobHooks[1].j == j) {
         Job_Unhook(1);
     }
     memset(j, 0, sizeof(Job));
 }
 
-/* Registers a job's draw callback in its hook slot. */
+/* Registers a job's draw callback in its hook slot.
+   Both games. */
 void Job_Hook(s32 a, Job *j, void (*fn)(Job *j)) {
-    JobHook *h = &D_00387650[a];
+    JobHook *h = &gJobHooks[a];
 
     h->j = j;
     h->fn = fn;
     register_unique_render_callback_up(fn);
 }
 
-/* Removes a hook slot's draw callback and clears the slot. */
+/* Removes a hook slot's draw callback and clears the slot.
+   Both games. */
 void Job_Unhook(s32 a) {
-    JobHook *h = &D_00387650[a];
+    JobHook *h = &gJobHooks[a];
 
     if (h->fn != NULL) {
         unregister_render_callback(h->fn);

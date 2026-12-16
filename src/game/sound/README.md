@@ -44,7 +44,7 @@ Drafts that do not match the game yet: `emit_random_sound_below_height`.
 | Function | What it does |
 |---|---|
 | `func_00557F30` | Motion events of things of kind 0xC: the sounds of each motion as its listed frames pass |
-| `func_005E04D0` | Once the actor's motion crosses `frame`, runs func_001B85B0 with the kind (2 for kind 4) and plays a sound of bank 12: entry 4 for kind 2, 2 or 3 for kind 1 ... |
+| `func_005E04D0` | Once the actor's motion crosses `frame`, runs Actor_PlayKindSound with the kind (2 for kind 4) and plays a sound of bank 12: entry 4 for kind 2, 2 or 3 for ... |
 | `func_005E05A0` | Motion events of things of kind 0x16: the sounds and attacks of each motion as its listed frames pass |
 | `dispatch_actor_61c3e0_secondary_motion_sound_crossings_candidate` | Motion events of things of kind 0x1E: the sounds of each motion as its listed frames pass |
 | `func_00601050` | Motion events of things of kind 0x10: the sounds of each motion as its listed frames pass; none while byte 0xBBB is set |
@@ -78,7 +78,7 @@ Drafts that do not match the game yet: `emit_random_sound_below_height`.
 
 | Function | What it does |
 |---|---|
-| `func_00713A40` | Once event flag 0x22F is up, plays sound 0x29, shows text 0x21 if it was not shown before, and ends the task with func_005436F0 |
+| `func_00713A40` | Once event flag 0x22F is up, plays sound 0x29, shows text 0x21 if it was not shown before, and ends the task with Task_Free |
 
 ### [sound_5_f1.c](sound_5_f1.c)
 

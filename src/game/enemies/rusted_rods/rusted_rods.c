@@ -1,5 +1,7 @@
 /* BOTH GAMES | game > enemies > rusted rods > rusted_rods.c */
-/* Cluster of rusted steel rods (type 56). */
+/* Cluster of rusted steel rods (type 56): rods that another thing (the one named by D_0023BE58) spawns.
+   RustedRods_Update runs
+   them each frame; the step tables are run by RustedRods_RunFirstStepTable and the second step table. */
 
 #include "common.h"
 #include "ver.h"
@@ -20,7 +22,7 @@
 extern void (*D_006D5B70[])(Thing *t);
 extern DrawObjFull *D_0023BF98;
 extern DrawObjFull *D_0023BE58;
-void func_0055F430(Thing *t);
+void RustedRods_SendActionOnline(Thing *t);
 
 /* The two variant numbers of an actor. */
 typedef struct {
@@ -36,32 +38,33 @@ void activate_actor_animation_track_banks(DrawObjFull *o);
 extern void (*D_0023A808[1])(DrawObjFull *o);
 extern void (*D_0023A80C[1])(DrawObjFull *o);
 
-/* When the current actor (D_0023BF98) is a thing of kind 0x13, sets the flags of t, runs the handler for its current
-   action and passes its event on to the other players. */
-void func_0055EAB0(Thing *t) {
+/* When the thing that spawned the rods is a thing of the right kind, sets the rods' flags, runs the handler for
+   their current action and passes the event on to the other players.
+   Both games. */
+void RustedRods_Update(Thing *t) {
     DrawObjFull *p;
 
     if ((D_0023BE58 = D_0023BF98) != NULL) {
         p = D_0023BE58;
         if (p->type == 2 && p->kind == 0x13) {
             if (t->unk4 == 0) {
-                t->unkC94 |= 4;
+                t->enemyFlags |= 4;
             }
-            t->unkC94 |= 0x100;
-            t->unk54A = 0x17;
-            t->unkBA5 = 1;
-            t->unkC36 = 0;
-            t->unkC94 |= 0x201;
+            t->enemyFlags |= 0x100;
+            t->moveFlags = 0x17;
+            t->noFloor = 1;
+            t->tellOthers = 0;
+            t->enemyFlags |= 0x201;
             D_006D5B70[t->act[0]](t);
-            func_0055F430(t);
+            RustedRods_SendActionOnline(t);
         }
     }
 }
 
-/* Sets up an actor spawned from another one (D_0023BE58): when its first byte is 0 it shows with the shared motion
-   setup; otherwise it is hidden, turned to its own angles with the first angle set to -0x2000, given a random pair
-   of variant numbers and the motion bank 1, and takes the parent's flags and byte values. */
-void init_actor_variant_placement(DrawObjFull *o) {
+/* Sets up a rod spawned from another thing: it is shown with the shared motion setup, or hidden, turned to its own
+   angles, given random variant numbers and the parent's flags.
+   Both games. */
+void RustedRods_SetUpFromParent(DrawObjFull *o) {
     if (o->unk4[0] == 0) {
         o->act[0] = 1;
         o->visible = 1;
@@ -81,11 +84,13 @@ void init_actor_variant_placement(DrawObjFull *o) {
         o->unk554[0] = D_0023BE58->unk554[0];
         o->unk31[2] = D_0023BE58->unk31[2];
     }
-    *((u8 *)&o->unkBA0 + 1) = *((u8 *)&D_0023BE58->unkBA0 + 1);
+    *((u8 *)&o->status + 1) = *((u8 *)&D_0023BE58->status + 1);
 }
 
-/* Runs the actor's step from D_0023A808 while the actor D_0023BE58 is shown; otherwise hides it and starts action 5. */
-void func_0055EC70(DrawObjFull *o) {
+/* Runs the step of the first step table while the thing that spawned the rods is shown; otherwise hides the rods
+   and starts action 5.
+   File 1 only. */
+void RustedRods_RunFirstStepTable(DrawObjFull *o) {
     if (D_0023BE58->visible == 0) {
         o->act[0] = 5;
         o->visible = 0;
@@ -94,12 +99,15 @@ void func_0055EC70(DrawObjFull *o) {
     }
 }
 
-/* Hides the actor. */
-void func_0055EF10(DrawObjFull *o) {
+/* Hides the rods.
+   File 1 only. */
+void RustedRods_Hide(DrawObjFull *o) {
     o->visible = 0;
 }
 
-/* The same with the steps in D_0023A80C. */
+/* Runs the step of the second step table while the thing that spawned the rods is shown; otherwise hides the rods
+   and starts action 5.
+   File 1 only. */
 void func_0055EF20(DrawObjFull *o) {
     if (D_0023BE58->visible == 0) {
         o->act[0] = 5;

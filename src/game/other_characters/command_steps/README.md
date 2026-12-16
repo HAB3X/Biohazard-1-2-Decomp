@@ -50,6 +50,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `func_006A5640` | Steps the actor's retry sequence |
 | `func_006A5660` | State 2 of an NPC: runs its commands and its retry sequence while it lives; dying, it goes to state 3, dead, to state 4 with no health |
 | `admit_actor_6c_command_sequence` | For a few scenarios, starts the actor's command phase |
+| `request_command_phase_move` | Starts command request 0x64D: the NPC takes way 8 (restarting its action when it was not on it yet) unless it is in the state 0x8000000, and the request is ... |
+| `Npc_HoldCommandPhaseMove` | Holds an NPC in its command's movement, asking for it again each time it ends, until the scenario lets it move on |
 
 ### [command_steps_2_f1.c](command_steps_2_f1.c)
 

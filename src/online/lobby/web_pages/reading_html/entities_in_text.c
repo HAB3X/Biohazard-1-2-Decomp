@@ -23,7 +23,8 @@ extern char gEntityChars[];                   /* the character for each entry ab
 extern char gEntityChars[5];
 #endif
 
-/* Replaces each entity in s by its character, in place. */
+/* Replaces each entity in s by its character, in place.
+   Both games. */
 void check_special_character(char *s) {
     char *p;
     char *e;

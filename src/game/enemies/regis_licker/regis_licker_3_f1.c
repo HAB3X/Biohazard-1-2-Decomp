@@ -9,55 +9,58 @@
 #include "effect.h"
 #include "item.h"
 #include "job.h"
-void finish_related_actor_reaction_by_health_candidate(DrawObjFull *o);
-void initialize_related_actor_transition_counter_or_random_variant_candidate(Thing *o);
-void select_related_actor_motion_or_tick_when_already_selected_candidate(DrawObjFull *o, s32 motion, f32 start);
+void RegisLicker_AfterHitStep(DrawObjFull *o);
+void RegisLicker_SetStepTimers(Thing *o);
+void RegisLicker_StartMotion(DrawObjFull *o, s32 motion, f32 start);
 s8 tick_actor_animation_tracks_candidate(void *o, f32 speed);   /* a DrawObjFull or a Thing */
 
-/* Starts the related actor's motion 0xE, then finishes its reaction by its health when the animation ends. */
+/* Starts the related actor's motion 0xE, then finishes its reaction by its health when the animation ends.
+   File 1 only. */
 void related_actor_motion_e(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        select_related_actor_motion_or_tick_when_already_selected_candidate(o, 0xE, 0.0f);
+        RegisLicker_StartMotion(o, 0xE, 0.0f);
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
-            finish_related_actor_reaction_by_health_candidate(o);
+            RegisLicker_AfterHitStep(o);
         }
         break;
     }
 }
 
-/* Starts the related actor's motion 0xF, then finishes its reaction by its health when the animation ends. */
+/* Starts the related actor's motion 0xF, then finishes its reaction by its health when the animation ends.
+   File 1 only. */
 void related_actor_motion_f(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        select_related_actor_motion_or_tick_when_already_selected_candidate(o, 0xF, 0.0f);
+        RegisLicker_StartMotion(o, 0xF, 0.0f);
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
-            finish_related_actor_reaction_by_health_candidate(o);
+            RegisLicker_AfterHitStep(o);
         }
         break;
     }
 }
 
-/* Saves the related actor's action and moves it to action 2 or to action 1, substate 0, as its wait says. */
+/* Saves the related actor's action and moves it to action 2 or to action 1, substate 0, as its wait says.
+   File 1 only. */
 void reset_related_actor_action(Thing *o) {
-    o->unkBE8[0] = o->act[0];
-    o->unkBE8[1] = o->act[1];
+    o->prevAct[0] = o->act[0];
+    o->prevAct[1] = o->act[1];
     o->act[2] = 0;
     o->act[3] = 0;
-    if (FIELD(o, s16, 0xC) != 0) {
+    if (o->timer0 != 0) {
         o->act[0] = 2;
         o->act[1] = 3;
     } else {
         o->act[0] = 1;
-        o->unkBA0 = 0;
+        o->nextStep = 0;
         o->act[1] = 0;
-        initialize_related_actor_transition_counter_or_random_variant_candidate(o);
+        RegisLicker_SetStepTimers(o);
     }
-    o->unkC36 = 1;
+    o->tellOthers = 1;
 }

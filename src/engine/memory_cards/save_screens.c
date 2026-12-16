@@ -26,12 +26,13 @@
 
 #ifdef VERSION_F2
 
-/* Clears the card work area in the load buffer, lays out its sub-buffers and places the screen's text. */
+/* Clears the card work area in the load buffer, lays out its sub-buffers and places the screen's text.
+   File 2 only. */
 void func_001C2A50(s32 mode, s32 kind) {
-    if (D_00306590.unk0) {
-        gSaveScreenWorkF2 = (SaveScreenWork *)(D_003065DC[0] + 0x1C0000);
+    if (gOptions.inGame) {
+        gSaveScreenWorkF2 = (SaveScreenWork *)(gOptionsWorkMemory[0] + 0x1C0000);
     } else {
-        gSaveScreenWorkF2 = (SaveScreenWork *)(D_003065DC[0] + 0x2BF000);
+        gSaveScreenWorkF2 = (SaveScreenWork *)(gOptionsWorkMemory[0] + 0x2BF000);
     }
     memset(gSaveScreenWorkF2, 0, sizeof(SaveScreenWork));
     gSaveScreenWorkF2->buf0 = (s32)gSaveScreenWorkF2;
@@ -149,12 +150,13 @@ void func_001C2A50(s32 mode, s32 kind) {
     }
 }
 #else
-/* Clears the card work area in the load buffer and lays out its sub-buffers. */
+/* Clears the card work area in the load buffer and lays out its sub-buffers.
+   File 1 only. */
 void func_001C0940(s32 mode, s32 kind) {
-    if (D_00306590.unk0) {
-        gSaveScreenWork = (SaveScreenWork *)(D_003065DC[0] + 0xA0000);
+    if (gOptions.inGame) {
+        gSaveScreenWork = (SaveScreenWork *)(gOptionsWorkMemory[0] + 0xA0000);
     } else {
-        gSaveScreenWork = (SaveScreenWork *)(D_003065DC[0] + 0x2BF000);
+        gSaveScreenWork = (SaveScreenWork *)(gOptionsWorkMemory[0] + 0x2BF000);
     }
     memset(gSaveScreenWork, 0, sizeof(SaveScreenWork));
     gSaveScreenWork->buf0 = (s32)gSaveScreenWork;
@@ -243,7 +245,8 @@ void func_001C0940(s32 mode, s32 kind) {
 
 #ifdef VERSION_F2
 
-/* Saves over what is on the card: takes the card's extra sections over first, asks before writing or formatting. */
+/* Saves over what is on the card: takes the card's extra sections over first, asks before writing or formatting.
+   File 2 only. */
 s32 save_screen_overwrite(SaveScreenWork *w) {
     s32 r;
 
@@ -526,7 +529,8 @@ s32 save_screen_overwrite(SaveScreenWork *w) {
 
 #ifdef VERSION_F2
 
-/* Loads the save from the card and, after asking, takes its extra sections over. */
+/* Loads the save from the card and, after asking, takes its extra sections over.
+   File 2 only. */
 s32 save_screen_load_take_over(SaveScreenWork *w) {
     s32 r;
 
@@ -630,12 +634,13 @@ s32 save_screen_load_take_over(SaveScreenWork *w) {
 
 /* File 1's save screen runner, once a frame: first picks the screen for the work's mode (0 to 4) and kind, then runs
    it; returns 0 when the screen ends. When the work asks for it, a save or load that failed or lost its card goes
-   on to screen 8 or 9, which ask whether to leave. */
+   on to screen 8 or 9, which ask whether to leave.
+   File 1 only. */
 s32 func_001C0C20(void) {
     SaveScreenWork *w = gSaveScreenWork;
 
     w->held = D_003063E8[0];
-    w->pressed = D_003063E0[0];
+    w->pressed = gMenuPad[0];
     w->trigger = D_003063F8[0] | w->pressed;
     switch (w->state) {
     case 0:
@@ -794,7 +799,8 @@ s32 func_001C0C20(void) {
     return 1;
 }
 
-/* Save-data screen, mode 0 (boot): check the memory card in slot 1. */
+/* Save-data screen, mode 0 (boot): check the memory card in slot 1.
+   Both games. */
 s32 save_screen_check_memory_card(SaveScreenWork *w) {
     s32 r;
 
@@ -983,7 +989,7 @@ s32 save_screen_check_memory_card(SaveScreenWork *w) {
             w->cursor = 1;
             break;
         case 0:
-            verify_and_restore_snapshot_block(w);
+            verify_and_restore_update_patch_block(w);
         case MC_BAD_SAVE:
         /* match: one copy, reached by goto as in the original; written out twice it grows (tried) */
         written:
@@ -1031,7 +1037,8 @@ s32 save_screen_check_memory_card(SaveScreenWork *w) {
     return 1;
 }
 
-/* Screen 3: loading: reads the save, asks, loads it and takes it in. */
+/* Screen 3: loading: reads the save, asks, loads it and takes it in.
+   Both games. */
 s32 save_screen_loading(SaveScreenWork *w) {
     s32 r;
 
@@ -1209,7 +1216,7 @@ s32 save_screen_loading(SaveScreenWork *w) {
     case 6:     /* the save just loaded is being written back */
         switch (McActResult()) {
         case 0:
-            verify_and_restore_snapshot_block(w);
+            verify_and_restore_update_patch_block(w);
         default:
             w->msg = 0x20;
             McActNewClr();
@@ -1231,7 +1238,8 @@ s32 save_screen_loading(SaveScreenWork *w) {
 }
 
 /* File 1's screen 7: checks the card and loads the save. When the save held a suspended game, it clears that game
-   and writes the save back. */
+   and writes the save back.
+   File 1 only. */
 s32 save_screen_load_and_rewrite(SaveScreenWork *w) {
     s32 r;
 
@@ -1371,7 +1379,8 @@ s32 save_screen_load_and_rewrite(SaveScreenWork *w) {
     return 1;
 }
 
-/* File 1's screen 6: loads the save from the select screen. */
+/* File 1's screen 6: loads the save from the select screen.
+   File 1 only. */
 s32 save_screen_load_from_select(SaveScreenWork *w) {
     s32 r;
 
@@ -1472,7 +1481,8 @@ s32 save_screen_load_from_select(SaveScreenWork *w) {
     return 1;
 }
 
-/* 1 when the decide button (0x20) is pressed: the menu buttons in mode 3, otherwise the work's own. */
+/* 1 when the decide button (0x20) is pressed: the menu buttons in mode 3, otherwise the work's own.
+   Both games. */
 s32 decide_button_pressed(SaveScreenWork *w) {
     switch (w->mode) {
     case 3:
@@ -1491,7 +1501,8 @@ s32 decide_button_pressed(SaveScreenWork *w) {
 
 #ifdef VERSION_F2
 
-/* Loads the flag block from the card and takes its flag sets over. */
+/* Loads the flag block from the card and takes its flag sets over.
+   File 2 only. */
 s32 save_screen_load_flags(SaveScreenWork *w) {
     s32 r;
 
@@ -1558,7 +1569,8 @@ s32 save_screen_load_flags(SaveScreenWork *w) {
     return 1;
 }
 
-/* Loads the save block from the card, asks, and writes it back. */
+/* Loads the save block from the card, asks, and writes it back.
+   File 2 only. */
 s32 save_screen_rewrite(SaveScreenWork *w) {
     s32 r;
 
@@ -1689,7 +1701,8 @@ s32 save_screen_rewrite(SaveScreenWork *w) {
 #if defined(VERSION_F2) && defined(NON_MATCHING)   /* 3 words differ, as in draw_card_message */
 
 /* File 2's form of draw_card_message, for the card screen on show: it also takes the %t mark, and draws every line
-   of the text that follows. */
+   of the text that follows.
+   File 2 only. */
 void draw_card_screen_message(void) {
     char num[16];
     char *text;
@@ -1704,13 +1717,13 @@ void draw_card_screen_message(void) {
     char *p;
     SaveScreenWork *w = gSaveScreenWorkF2;
     char src[80];
-    Options *opt = &D_00306590;
+    Options *opt = &gOptions;
 
     if (w->msg == 0) {
         return;
     }
     line = get_save_screen_text(w->msg);
-    set_font_line_and_advance_size(0x14);
+    set_font_square_size(0x14);
     set_active_font_packed_rgba(TEXT_WHITE);
     y = w->y;
     more = 0;
@@ -1791,7 +1804,7 @@ void draw_card_screen_message(void) {
 typedef struct {
     s32 frames;         /* play time, 30 to the second */
     u8 unk4;
-    u8 chara;           /* 0x05: index into the character names */
+    u8 difficulty;      /* 0x05: index into the difficulty names (get_difficulty_names) */
     u8 unk6[4];
     u8 extras;          /* 0x0A: bits 0 and 3 add a line each */
 } SaveSummary;
@@ -1804,13 +1817,14 @@ typedef struct {
     char comment[3][0x80];
 } SaveImage;
 
-/* Draws the panel about the save being asked about: who, what it holds, three comment lines and the play time. */
+/* Draws the panel about the save being asked about: who, what it holds, three comment lines and the play time.
+   File 2 only. */
 void draw_save_summary_panel(void) {
     char time[16];
     s32 hours, minutes, seconds;
     SaveScreenWork *w = gSaveScreenWorkF2;
     char (*comment)[0x80] = ((SaveImage *)w->buf2)->comment;
-    char **chara;
+    char **difficulty;
     s32 x, y;
     s32 n;
     s32 frames;
@@ -1818,18 +1832,18 @@ void draw_save_summary_panel(void) {
     SaveSummary *s = &((SaveImage *)w->buf2)->summary;
     char **label;
 
-    set_font_line_and_advance_size(0x14);
+    set_font_square_size(0x14);
     set_active_font_packed_rgba(TEXT_WHITE);
     y = w->y + 0x78;
     x = w->x + 0x28;
     label = get_save_screen_text(0x41);
-    chara = get_character_names();
+    difficulty = get_difficulty_names();
     set_active_font_cursor_xy(x, y);
     draw_text_at_cursor(*label);
-    draw_text_at_cursor(chara[s->chara]);
+    draw_text_at_cursor(difficulty[s->difficulty]);
     label++;
     n = 0;
-    extra = get_extra_names();
+    extra = get_extra_rule_names();
     if (s->extras & 1) {
         y += 0x14;
         set_active_font_cursor_xy(x, y);
@@ -1876,11 +1890,12 @@ void draw_save_summary_panel(void) {
 #endif
 
 /* File 1's screen 8: asks whether to leave without saving. No opens the save screen again
-   (kind 1); Yes ends the screen. */
+   (kind 1); Yes ends the screen.
+   File 1 only. */
 s32 save_screen_ask_quit_unsaved(SaveScreenWork *w) {
     switch (w->step) {
     case 0:
-        if (D_00306590.unk0 == 0) {
+        if (gOptions.inGame == 0) {
             w->msg = CARD_MSG_ASK_QUIT_UNSAVED;
         } else {
             w->msg = CARD_MSG_ASK_QUIT_GAME_UNSAVED;
@@ -1914,7 +1929,8 @@ s32 save_screen_ask_quit_unsaved(SaveScreenWork *w) {
 }
 
 /* File 1's screen 9: asks whether to leave without loading. No opens the load screen again
-   (kind 2); Yes ends the screen. */
+   (kind 2); Yes ends the screen.
+   File 1 only. */
 s32 save_screen_ask_quit_unloaded(SaveScreenWork *w) {
     switch (w->step) {
     case 0:
@@ -1949,7 +1965,8 @@ s32 save_screen_ask_quit_unloaded(SaveScreenWork *w) {
 
 #ifdef NON_MATCHING   /* 3 words differ: the original takes &num[1] into v0 after it stores the digit */
 /* Draws the current message. "%s" becomes slot 1, "%a" the save's size in clusters, and "%r"
-   ends the line with a "press a button" line after the message. */
+   ends the line with a "press a button" line after the message.
+   File 1 only. */
 void draw_card_message(SaveScreenWork *w) {
     s32 y;
     char *text;
@@ -1961,7 +1978,7 @@ void draw_card_message(SaveScreenWork *w) {
     char *end;
     char *q;
     char out[80];
-    Options *opt = &D_00306590;
+    Options *opt = &gOptions;
     char src[80];
     char *p;
 
@@ -1969,7 +1986,7 @@ void draw_card_message(SaveScreenWork *w) {
         return;
     }
     line = get_card_message_group(w->msg);
-    set_font_line_and_advance_size(0x14);
+    set_font_square_size(0x14);
     set_active_font_packed_rgba(TEXT_WHITE);
     y = w->y;
     more = 0;
@@ -2035,7 +2052,8 @@ void draw_card_message(SaveScreenWork *w) {
 }
 #endif
 
-/* Draws the yes/no choice, the chosen one in red. */
+/* Draws the yes/no choice, the chosen one in red.
+   File 1 only. */
 void draw_yes_no_choice(SaveScreenWork *w) {
     char **m;
 
@@ -2043,7 +2061,7 @@ void draw_yes_no_choice(SaveScreenWork *w) {
         return;
     }
     m = get_card_message_group(CARD_MSG_MENU_LABELS);
-    set_font_line_and_advance_size(0x14);
+    set_font_square_size(0x14);
     draw_text_at_cursor("\x81\x40");    /* a full-width space */
     if (w->cursor == 0) {
         set_active_font_packed_rgba(TEXT_RED);
@@ -2061,7 +2079,8 @@ void draw_yes_no_choice(SaveScreenWork *w) {
     draw_text_at_cursor(m[5]);
 }
 
-/* Reads the save pack (gSaveIconPackName) into buf, waiting for it, and takes the save's files from it. */
+/* Reads the save pack (gSaveIconPackName) into buf, waiting for it, and takes the save's files from it.
+   Both games. */
 void load_network_card_icon_asset(void *buf) {
     char *name = gSaveIconPackName;
     ADXF adxf;
@@ -2075,7 +2094,8 @@ void load_network_card_icon_asset(void *buf) {
     compute_card_clusters_needed((s32 *)buf);
 }
 
-/* Loads file name into buf through ADXF, waiting for it, then takes the save's files from it. */
+/* Loads file name into buf through ADXF, waiting for it, then takes the save's files from it.
+   Both games. */
 void read_card_icon_asset(SaveScreenWork *w, s32 buf, char *name) {
     ADXF adxf;
 
