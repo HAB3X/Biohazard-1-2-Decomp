@@ -15,14 +15,14 @@
 #include "effect.h"
 #include "vu0.h"
 
-extern u16 D_0023BBA4;          /* the frame counter */
-void crossing_gated_actor_action_from_saved_abb_byte_candidate(s32 frame, Thing *t, f32 speed);
-s32 crossing_gated_actor_audio_variant_with_global_parity_or_rng_candidate(s32 frame, Thing *t, s32 sound, s32 vary,
+extern u16 gFrameCounter;          /* the frame counter */
+void Enemy_SelectDoorModelAtFrame(s32 frame, Thing *t, f32 speed);
+s32 Enemy_PlayVariedSoundAtFrame(s32 frame, Thing *t, s32 sound, s32 vary,
     f32 speed);
 s32 crossing_gated_collision_flag_and_descriptor_update_candidate(s32 frame, Thing *t, s8 mode, s32 sound, f32 speed);
 void crossing_gated_surface_audio_and_bank_one_variant_candidate(s32 frame, Thing *t, s32 kind, f32 speed);
-void func_00578FA0(s32 frame, Thing *t, s32 kind, s32 unused, s32 part, f32 speed);
-void request_actor_sound_on_primary_animation_frame_crossing_candidate(s32 frame, Thing *t, s32 sound, s32 range,
+void Enemy_SpawnFloorEffectAtFrame(s32 frame, Thing *t, s32 kind, s32 unused, s32 part, f32 speed);
+void Enemy_PlaySoundAtFrame(s32 frame, Thing *t, s32 sound, s32 range,
     f32 speed);
 void request_spatial_actor_sound_bank12(Thing *t, s32 sound, s32 a);
 
@@ -63,35 +63,37 @@ typedef struct {
     Mat44 pose[1];
 } PoseTab;
 
-/* Plays the sounds of six motions of a related actor as their listed frames pass. */
+/* Plays the sounds of six motions of a related actor as their listed frames pass.
+   File 1 only. */
 void request_related_actor_animation_crossing_sounds_for_six_motion_ids_candidate(Thing *t, f32 speed) {
-    switch ((u16)t->layers[0].frame) {
+    switch ((u16)t->layers[0].motion) {
     case 0x6E:
-        if (D_0048BF60.unk18 & 1) {
-            request_actor_sound_on_primary_animation_frame_crossing_candidate(0xC, t, 0, 0, speed);
+        if (gGame.playFrames & 1) {
+            Enemy_PlaySoundAtFrame(0xC, t, 0, 0, speed);
         } else {
-            request_actor_sound_on_primary_animation_frame_crossing_candidate(0xC, t, 1, 0, speed);
+            Enemy_PlaySoundAtFrame(0xC, t, 1, 0, speed);
         }
-        crossing_gated_actor_audio_variant_with_global_parity_or_rng_candidate(0xC, t, 0, 1, speed);
+        Enemy_PlayVariedSoundAtFrame(0xC, t, 0, 1, speed);
         break;
     case 0x70:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0, t, 2, 0, speed);
+        Enemy_PlaySoundAtFrame(0, t, 2, 0, speed);
         break;
     case 0xC8:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x52, t, 3, 2, speed);
+        Enemy_PlaySoundAtFrame(0x52, t, 3, 2, speed);
         break;
     case 0x12E:
     case 0x12F:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(2, t, 8, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(2, t, 7, 0, speed);
+        Enemy_PlaySoundAtFrame(2, t, 8, 0, speed);
+        Enemy_PlaySoundAtFrame(2, t, 7, 0, speed);
         break;
     case 0x132:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(2, t, 8, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(2, t, 7, 0, speed);
+        Enemy_PlaySoundAtFrame(2, t, 8, 0, speed);
+        Enemy_PlaySoundAtFrame(2, t, 7, 0, speed);
         break;
     }
 }
 
+/* File 1 only. */
 void animate_z_rotation_child_using_split_curve_and_time_tables_candidate(TurnTask *t) {
     s8 j;
     u8 *r;
@@ -110,7 +112,7 @@ void animate_z_rotation_child_using_split_curve_and_time_tables_candidate(TurnTa
         bind_model_slot_to_external_pose_and_copy_current_pose(t->model, &t->mtx);
         break;
     case 1:
-        for (j = 0; j < D_00306590.unkC + 1; j++) {
+        for (j = 0; j < gOptions.halfRate + 1; j++) {
             if (t->go != 1) {
                 continue;
             }
@@ -139,54 +141,55 @@ void animate_z_rotation_child_using_split_curve_and_time_tables_candidate(TurnTa
     case 2:
         unbind_model_slot_and_clear_external_pose_pointer(t->model);
         ((PoseTab *)((u32)(t->model << 6) + (u32)r))->pose[0] = t->mtx;
-        func_005436F0(t);
+        Task_Free(t);
         break;
     }
 }
 
-/* Requests the sounds and effects of the actor's motions as their listed frames pass. */
+/* Requests the sounds and effects of the actor's motions as their listed frames pass.
+   File 1 only. */
 void dispatch_actor_key_1f2_frame_crossing_sound_and_collision_schedules_candidate(Thing *t, f32 speed) {
-    switch ((u16)t->layers[0].frame) {
+    switch ((u16)t->layers[0].motion) {
     case 0x66:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(8, t, 0x15, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x18, t, 0x15, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x28, t, 0x15, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x38, t, 0x15, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x40, t, 0x14, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x66, t, 0x17, 0, speed);
+        Enemy_PlaySoundAtFrame(8, t, 0x15, 2, speed);
+        Enemy_PlaySoundAtFrame(0x18, t, 0x15, 2, speed);
+        Enemy_PlaySoundAtFrame(0x28, t, 0x15, 2, speed);
+        Enemy_PlaySoundAtFrame(0x38, t, 0x15, 2, speed);
+        Enemy_PlaySoundAtFrame(0x40, t, 0x14, 0, speed);
+        Enemy_PlaySoundAtFrame(0x66, t, 0x17, 0, speed);
         break;
     case 0xC8:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(8, t, 0, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x20, t, 0, 0, speed);
+        Enemy_PlaySoundAtFrame(8, t, 0, 0, speed);
+        Enemy_PlaySoundAtFrame(0x20, t, 0, 0, speed);
         break;
     case 0xC9:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(8, t, 0, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x60, t, 0, 0, speed);
+        Enemy_PlaySoundAtFrame(8, t, 0, 0, speed);
+        Enemy_PlaySoundAtFrame(0x60, t, 0, 0, speed);
         break;
     case 0xCA:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x10, t, 1, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x24, t, 1, 0, speed);
+        Enemy_PlaySoundAtFrame(0x10, t, 1, 0, speed);
+        Enemy_PlaySoundAtFrame(0x24, t, 1, 0, speed);
         break;
     case 0xCB:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xC, t, 0, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x1C, t, 0, 0, speed);
+        Enemy_PlaySoundAtFrame(0xC, t, 0, 0, speed);
+        Enemy_PlaySoundAtFrame(0x1C, t, 0, 0, speed);
         break;
     case 0x12C:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x10, t, 9, 0, speed);
+        Enemy_PlaySoundAtFrame(0x10, t, 9, 0, speed);
         break;
     case 0x12D:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(2, t, 2, 0, speed);
+        Enemy_PlaySoundAtFrame(2, t, 2, 0, speed);
         break;
     case 0x12E:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x10, t, 8, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x32, t, 0xA, 0, speed);
+        Enemy_PlaySoundAtFrame(0x10, t, 8, 0, speed);
+        Enemy_PlaySoundAtFrame(0x32, t, 0xA, 0, speed);
         crossing_gated_collision_flag_and_descriptor_update_candidate(0x2E, t, 0, 0x67, speed);
         break;
     case 0x12F:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(2, t, 2, 0, speed);
+        Enemy_PlaySoundAtFrame(2, t, 2, 0, speed);
         break;
     case 0x136:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(8, t, 0xA, 0, speed);
+        Enemy_PlaySoundAtFrame(8, t, 0xA, 0, speed);
         if (t->act[0] == 7) {
             crossing_gated_collision_flag_and_descriptor_update_candidate(0x18, t, 0, 0x86, speed);
             crossing_gated_collision_flag_and_descriptor_update_candidate(0x1A, t, 2, 0, speed);
@@ -195,197 +198,200 @@ void dispatch_actor_key_1f2_frame_crossing_sound_and_collision_schedules_candida
         }
         break;
     case 0x137:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x1C, t, 0xA, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x20, t, 0x12, 0, speed);
+        Enemy_PlaySoundAtFrame(0x1C, t, 0xA, 0, speed);
+        Enemy_PlaySoundAtFrame(0x20, t, 0x12, 0, speed);
         crossing_gated_collision_flag_and_descriptor_update_candidate(0x16, t, 0, 0x66, speed);
         break;
     case 0x138:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x12, t, 0, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x9C, t, 0xA, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xAE, t, 0, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xC4, t, 0, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xD6, t, 0, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x16, t, 0x13, 0, speed);
+        Enemy_PlaySoundAtFrame(0x12, t, 0, 0, speed);
+        Enemy_PlaySoundAtFrame(0x9C, t, 0xA, 0, speed);
+        Enemy_PlaySoundAtFrame(0xAE, t, 0, 0, speed);
+        Enemy_PlaySoundAtFrame(0xC4, t, 0, 0, speed);
+        Enemy_PlaySoundAtFrame(0xD6, t, 0, 0, speed);
+        Enemy_PlaySoundAtFrame(0x16, t, 0x13, 0, speed);
         crossing_gated_collision_flag_and_descriptor_update_candidate(0x9C, t, 0, 0x65, speed);
         break;
     case 0x139:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x14, t, 0xA, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x1C, t, 0, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x34, t, 0, 0, speed);
+        Enemy_PlaySoundAtFrame(0x14, t, 0xA, 0, speed);
+        Enemy_PlaySoundAtFrame(0x1C, t, 0, 0, speed);
+        Enemy_PlaySoundAtFrame(0x34, t, 0, 0, speed);
         crossing_gated_collision_flag_and_descriptor_update_candidate(0x14, t, 0, 0x64, speed);
         break;
     case 0x13A:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x1C, t, 0xA, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x1A, t, 0, 0, speed);
+        Enemy_PlaySoundAtFrame(0x1C, t, 0xA, 0, speed);
+        Enemy_PlaySoundAtFrame(0x1A, t, 0, 0, speed);
         crossing_gated_collision_flag_and_descriptor_update_candidate(0x1A, t, 0, 0x7F, speed);
         break;
     case 0x190:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xA, t, 6, 0, speed);
+        Enemy_PlaySoundAtFrame(0xA, t, 6, 0, speed);
         if (t->act[0] == 7) {
-            crossing_gated_actor_action_from_saved_abb_byte_candidate(0x28, t, speed);
+            Enemy_SelectDoorModelAtFrame(0x28, t, speed);
         }
         break;
     case 0x191:
     case 0x192:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(8, t, 6, 0, speed);
+        Enemy_PlaySoundAtFrame(8, t, 6, 0, speed);
         break;
     case 0x193:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xA, t, 6, 0, speed);
+        Enemy_PlaySoundAtFrame(0xA, t, 6, 0, speed);
         break;
     case 0x194:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(8, t, 6, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x1A, t, 0, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x2C, t, 0, 0, speed);
+        Enemy_PlaySoundAtFrame(8, t, 6, 0, speed);
+        Enemy_PlaySoundAtFrame(0x1A, t, 0, 0, speed);
+        Enemy_PlaySoundAtFrame(0x2C, t, 0, 0, speed);
         break;
     case 0x195:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(8, t, 6, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x20, t, 0, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x40, t, 0, 0, speed);
+        Enemy_PlaySoundAtFrame(8, t, 6, 0, speed);
+        Enemy_PlaySoundAtFrame(0x20, t, 0, 0, speed);
+        Enemy_PlaySoundAtFrame(0x40, t, 0, 0, speed);
         break;
     case 0x196:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(8, t, 6, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x34, t, 4, 0, speed);
+        Enemy_PlaySoundAtFrame(8, t, 6, 0, speed);
+        Enemy_PlaySoundAtFrame(0x34, t, 4, 0, speed);
         break;
     case 0x197:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(6, t, 6, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x3C, t, 4, 0, speed);
+        Enemy_PlaySoundAtFrame(6, t, 6, 0, speed);
+        Enemy_PlaySoundAtFrame(0x3C, t, 4, 0, speed);
         break;
     case 0x19A:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x34, t, 5, 0, speed);
+        Enemy_PlaySoundAtFrame(0x34, t, 5, 0, speed);
         break;
     case 0x19C:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(8, t, 7, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x78, t, 4, 0, speed);
+        Enemy_PlaySoundAtFrame(8, t, 7, 0, speed);
+        Enemy_PlaySoundAtFrame(0x78, t, 4, 0, speed);
         break;
     case 0x19D:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(8, t, 7, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x82, t, 4, 0, speed);
+        Enemy_PlaySoundAtFrame(8, t, 7, 0, speed);
+        Enemy_PlaySoundAtFrame(0x82, t, 4, 0, speed);
         break;
     }
 }
 #ifndef VERSION_F2 /* File 2 has its own copy of this function */
 
-/* Plays the sounds of the 61c3e0 actor's secondary motions as their listed frames pass. */
+/* Plays the sounds of the 61c3e0 actor's secondary motions as their listed frames pass.
+   File 1 only. */
 void dispatch_actor_61c3e0_secondary_motion_sound_crossings_candidate(Thing *t, f32 speed) {
-    switch ((u16)t->layers[0].frame) {
+    switch ((u16)t->layers[0].motion) {
     case 0x6E:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(4, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x16, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(4, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x16, t, 0, 2, speed);
         break;
     case 0x6F:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(6, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x10, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(6, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x10, t, 0, 2, speed);
         break;
     case 0xC8:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(4, t, 8, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x10, t, 0xA, 0, speed);
+        Enemy_PlaySoundAtFrame(4, t, 8, 0, speed);
+        Enemy_PlaySoundAtFrame(0x10, t, 0xA, 0, speed);
         break;
     case 0xCA:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x4E, t, 0xB, 4, speed);
+        Enemy_PlaySoundAtFrame(0x4E, t, 0xB, 4, speed);
         break;
     case 0xCB:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(6, t, 2, 2, speed);
+        Enemy_PlaySoundAtFrame(6, t, 2, 2, speed);
         break;
     case 0x130:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(6, t, 7, 2, speed);
+        Enemy_PlaySoundAtFrame(6, t, 7, 2, speed);
         break;
     case 0x132:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(6, t, 7, 2, speed);
+        Enemy_PlaySoundAtFrame(6, t, 7, 2, speed);
         break;
     case 0x133:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0, t, 5, 2, speed);
+        Enemy_PlaySoundAtFrame(0, t, 5, 2, speed);
         break;
     case 0x134:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xE, t, 4, 2, speed);
+        Enemy_PlaySoundAtFrame(0xE, t, 4, 2, speed);
         break;
     case 0x135:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x16, t, 4, 2, speed);
+        Enemy_PlaySoundAtFrame(0x16, t, 4, 2, speed);
         break;
     case 0x136:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0, t, 5, 2, speed);
+        Enemy_PlaySoundAtFrame(0, t, 5, 2, speed);
         break;
     }
 }
 #endif
 #ifndef VERSION_F2 /* File 2 has its own copy of this function */
 
-/* Plays the sounds of fourteen primary motions as their listed frames pass. */
+/* Plays the sounds of fourteen primary motions as their listed frames pass.
+   File 1 only. */
 void request_sound_crossings_for_fourteen_primary_clip_ids_candidate(Thing *t, f32 speed) {
-    switch ((u16)t->layers[0].frame) {
+    switch ((u16)t->layers[0].motion) {
     case 0x69:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(6, t, 8, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x2C, t, 8, 0, speed);
+        Enemy_PlaySoundAtFrame(6, t, 8, 2, speed);
+        Enemy_PlaySoundAtFrame(0x2C, t, 8, 0, speed);
         break;
     case 0x96:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(4, t, 1, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x21, t, 1, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x3E, t, 1, 0, speed);
+        Enemy_PlaySoundAtFrame(4, t, 1, 0, speed);
+        Enemy_PlaySoundAtFrame(0x21, t, 1, 0, speed);
+        Enemy_PlaySoundAtFrame(0x3E, t, 1, 0, speed);
         break;
     case 0x97:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(4, t, 1, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xE, t, 1, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x1C, t, 1, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x26, t, 2, 0, speed);
+        Enemy_PlaySoundAtFrame(4, t, 1, 0, speed);
+        Enemy_PlaySoundAtFrame(0xE, t, 1, 0, speed);
+        Enemy_PlaySoundAtFrame(0x1C, t, 1, 0, speed);
+        Enemy_PlaySoundAtFrame(0x26, t, 2, 0, speed);
         break;
     case 0xFA:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(4, t, 0, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x18, t, 0, 0, speed);
+        Enemy_PlaySoundAtFrame(4, t, 0, 0, speed);
+        Enemy_PlaySoundAtFrame(0x18, t, 0, 0, speed);
         break;
     case 0xFB:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0, t, 0, 0, speed);
+        Enemy_PlaySoundAtFrame(0, t, 0, 0, speed);
         break;
     case 0xFC:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(4, t, 0, 0, speed);
+        Enemy_PlaySoundAtFrame(4, t, 0, 0, speed);
         break;
     case 0xFD:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xA, t, 1, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x26, t, 1, 0, speed);
+        Enemy_PlaySoundAtFrame(0xA, t, 1, 0, speed);
+        Enemy_PlaySoundAtFrame(0x26, t, 1, 0, speed);
         break;
     case 0x12C:
     case 0x12D:
     case 0x12E:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0, t, 6, 0, speed);
+        Enemy_PlaySoundAtFrame(0, t, 6, 0, speed);
         break;
     case 0x130:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(2, t, 4, 0, speed);
+        Enemy_PlaySoundAtFrame(2, t, 4, 0, speed);
         break;
     case 0x132:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x26, t, 0, 0, speed);
+        Enemy_PlaySoundAtFrame(0x26, t, 0, 0, speed);
         break;
     case 0x15E:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(2, t, 0xA, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(6, t, 0xC, 0, speed);
+        Enemy_PlaySoundAtFrame(2, t, 0xA, 0, speed);
+        Enemy_PlaySoundAtFrame(6, t, 0xC, 0, speed);
         break;
     case 0x15F:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(4, t, 1, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x1E, t, 1, 0, speed);
+        Enemy_PlaySoundAtFrame(4, t, 1, 0, speed);
+        Enemy_PlaySoundAtFrame(0x1E, t, 1, 0, speed);
         break;
     }
 }
 #endif
 
 /* Plays the sounds of thirty-seven motions of the actor as their listed frames pass, and spatial sound 0x11 every 30
-   frames. */
+   frames.
+   File 1 only. */
 void dispatch_thirty_seven_motion_audio_schedules_and_periodic_event11_candidate(Thing *t, f32 speed) {
-    if (D_0023BBA4 % 30 == 0) {
+    if (gFrameCounter % 30 == 0) {
         request_spatial_actor_sound_bank12(t, 0x11, 0);
     }
 
-    switch ((u16)t->layers[0].frame) {
+    switch ((u16)t->layers[0].motion) {
     case 0x64:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x14, t, 0x13, 6, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xA8, t, 0x13, 6, speed);
+        Enemy_PlaySoundAtFrame(0x14, t, 0x13, 6, speed);
+        Enemy_PlaySoundAtFrame(0xA8, t, 0x13, 6, speed);
         break;
     case 0x65:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x18, t, 0x13, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x78, t, 0x13, 0, speed);
+        Enemy_PlaySoundAtFrame(0x18, t, 0x13, 0, speed);
+        Enemy_PlaySoundAtFrame(0x78, t, 0x13, 0, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0xC, t, 3, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0xCC, t, 3, speed);
         break;
     case 0x78:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x70, t, 0x13, 6, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xFA, t, 0x13, 6, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x1AE, t, 0x13, 6, speed);
+        Enemy_PlaySoundAtFrame(0x70, t, 0x13, 6, speed);
+        Enemy_PlaySoundAtFrame(0xFA, t, 0x13, 6, speed);
+        Enemy_PlaySoundAtFrame(0x1AE, t, 0x13, 6, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x50, t, 3, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x84, t, 3, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0xBE, t, 3, speed);
@@ -394,9 +400,9 @@ void dispatch_thirty_seven_motion_audio_schedules_and_periodic_event11_candidate
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x1B0, t, 3, speed);
         break;
     case 0x79:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x12, t, 0x13, 6, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x48, t, 0x13, 6, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xAC, t, 0x13, 6, speed);
+        Enemy_PlaySoundAtFrame(0x12, t, 0x13, 6, speed);
+        Enemy_PlaySoundAtFrame(0x48, t, 0x13, 6, speed);
+        Enemy_PlaySoundAtFrame(0xAC, t, 0x13, 6, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x22, t, 1, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x3E, t, 1, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x54, t, 1, speed);
@@ -407,50 +413,50 @@ void dispatch_thirty_seven_motion_audio_schedules_and_periodic_event11_candidate
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0xEC, t, 1, speed);
         break;
     case 0x7A:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0, t, 0x13, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x34, t, 0x13, 6, speed);
+        Enemy_PlaySoundAtFrame(0, t, 0x13, 0, speed);
+        Enemy_PlaySoundAtFrame(0x34, t, 0x13, 6, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x20, t, 1, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x4A, t, 1, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x60, t, 1, speed);
         break;
     case 0x7B:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x50, t, 0x13, 6, speed);
+        Enemy_PlaySoundAtFrame(0x50, t, 0x13, 6, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x7A, t, 0, speed);
         break;
     case 0x7C:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x28, t, 0x13, 6, speed);
+        Enemy_PlaySoundAtFrame(0x28, t, 0x13, 6, speed);
         break;
     case 0x7D:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x12, t, 0x13, 6, speed);
+        Enemy_PlaySoundAtFrame(0x12, t, 0x13, 6, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x18, t, 3, speed);
         break;
     case 0x7E:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x12, t, 0x13, 6, speed);
+        Enemy_PlaySoundAtFrame(0x12, t, 0x13, 6, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x3C, t, 3, speed);
         break;
     case 0x7F:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xC, t, 0x13, 6, speed);
+        Enemy_PlaySoundAtFrame(0xC, t, 0x13, 6, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x18, t, 0, speed);
         break;
     case 0x80:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x38, t, 8, 0, speed);
+        Enemy_PlaySoundAtFrame(0x38, t, 8, 0, speed);
         break;
     case 0x81:
         crossing_gated_surface_audio_and_bank_one_variant_candidate(8, t, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x16, t, 0x13, 6, speed);
+        Enemy_PlaySoundAtFrame(0x16, t, 0x13, 6, speed);
         break;
     case 0x82:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0, t, 0x13, 6, speed);
+        Enemy_PlaySoundAtFrame(0, t, 0x13, 6, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x18, t, 3, speed);
         break;
     case 0x83:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x3C, t, 0x13, 6, speed);
+        Enemy_PlaySoundAtFrame(0x3C, t, 0x13, 6, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x18, t, 3, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0xD8, t, 3, speed);
         break;
     case 0xC8:
     case 0xC9:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x20, t, 0xB, 0, speed);
+        Enemy_PlaySoundAtFrame(0x20, t, 0xB, 0, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x2C, t, 0, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x4C, t, 0, speed);
         break;
@@ -459,19 +465,19 @@ void dispatch_thirty_seven_motion_audio_schedules_and_periodic_event11_candidate
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x14, t, 0, speed);
         break;
     case 0xCB:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xE, t, 0x13, 6, speed);
+        Enemy_PlaySoundAtFrame(0xE, t, 0x13, 6, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x1C, t, 0, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x36, t, 0, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x4A, t, 0, speed);
         break;
     case 0xCC:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x18, t, 0xD, 0, speed);
+        Enemy_PlaySoundAtFrame(0x18, t, 0xD, 0, speed);
         break;
     case 0xCD:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x28, t, 0xD, 0, speed);
+        Enemy_PlaySoundAtFrame(0x28, t, 0xD, 0, speed);
         break;
     case 0xCE:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xA, t, 6, 0, speed);
+        Enemy_PlaySoundAtFrame(0xA, t, 6, 0, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x16, t, 0, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x2E, t, 0, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x4E, t, 0, speed);
@@ -481,29 +487,29 @@ void dispatch_thirty_seven_motion_audio_schedules_and_periodic_event11_candidate
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x20, t, 0, speed);
         break;
     case 0xD0:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x22, t, 0xD, 0, speed);
+        Enemy_PlaySoundAtFrame(0x22, t, 0xD, 0, speed);
         break;
     case 0xD1:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x16, t, 0xD, 0, speed);
+        Enemy_PlaySoundAtFrame(0x16, t, 0xD, 0, speed);
         break;
     case 0xD2:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x32, t, 6, 0, speed);
+        Enemy_PlaySoundAtFrame(0x32, t, 6, 0, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x40, t, 0, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x5A, t, 0, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x78, t, 0, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0xD0, t, 0, speed);
         break;
     case 0x12C:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xA, t, 5, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x4E, t, 0x13, 6, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x90, t, 0x13, 6, speed);
+        Enemy_PlaySoundAtFrame(0xA, t, 5, 0, speed);
+        Enemy_PlaySoundAtFrame(0x4E, t, 0x13, 6, speed);
+        Enemy_PlaySoundAtFrame(0x90, t, 0x13, 6, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x7E, t, 3, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x9C, t, 3, speed);
         break;
     case 0x12D:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xA, t, 5, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x4C, t, 0x13, 6, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x8C, t, 0x13, 6, speed);
+        Enemy_PlaySoundAtFrame(0xA, t, 5, 0, speed);
+        Enemy_PlaySoundAtFrame(0x4C, t, 0x13, 6, speed);
+        Enemy_PlaySoundAtFrame(0x8C, t, 0x13, 6, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x46, t, 0, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x60, t, 0, speed);
         break;
@@ -512,17 +518,17 @@ void dispatch_thirty_seven_motion_audio_schedules_and_periodic_event11_candidate
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x20, t, 0, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x46, t, 0, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x74, t, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x86, t, 0x13, 6, speed);
+        Enemy_PlaySoundAtFrame(0x86, t, 0x13, 6, speed);
         break;
     case 0x12F:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x28, t, 0x13, 6, speed);
+        Enemy_PlaySoundAtFrame(0x28, t, 0x13, 6, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x24, t, 0, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x3A, t, 0, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x6C, t, 0, speed);
         break;
     case 0x130:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0, t, 7, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x10, t, 0x13, 6, speed);
+        Enemy_PlaySoundAtFrame(0, t, 7, 0, speed);
+        Enemy_PlaySoundAtFrame(0x10, t, 0x13, 6, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x1C, t, 0, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x36, t, 0, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x4E, t, 0, speed);
@@ -530,8 +536,8 @@ void dispatch_thirty_seven_motion_audio_schedules_and_periodic_event11_candidate
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x86, t, 2, speed);
         break;
     case 0x131:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0, t, 7, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x19, t, 0x13, 6, speed);
+        Enemy_PlaySoundAtFrame(0, t, 7, 0, speed);
+        Enemy_PlaySoundAtFrame(0x19, t, 0x13, 6, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x18, t, 0, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x2E, t, 0, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x6A, t, 4, speed);
@@ -539,341 +545,345 @@ void dispatch_thirty_seven_motion_audio_schedules_and_periodic_event11_candidate
         break;
     case 0x132:
     case 0x133:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0, t, 7, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x74, t, 0x13, 6, speed);
+        Enemy_PlaySoundAtFrame(0, t, 7, 0, speed);
+        Enemy_PlaySoundAtFrame(0x74, t, 0x13, 6, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x22, t, 4, speed);
         crossing_gated_surface_audio_and_bank_one_variant_candidate(0x50, t, 2, speed);
         break;
     case 0x134:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(2, t, 0x12, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x44, t, 0x12, 0, speed);
+        Enemy_PlaySoundAtFrame(2, t, 0x12, 0, speed);
+        Enemy_PlaySoundAtFrame(0x44, t, 0x12, 0, speed);
         break;
     case 0x135:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x16, t, 0x12, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x52, t, 0x12, 0, speed);
+        Enemy_PlaySoundAtFrame(0x16, t, 0x12, 0, speed);
+        Enemy_PlaySoundAtFrame(0x52, t, 0x12, 0, speed);
         break;
     case 0x136:
     case 0x137:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xA, t, 5, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x4A, t, 0x13, 6, speed);
+        Enemy_PlaySoundAtFrame(0xA, t, 5, 0, speed);
+        Enemy_PlaySoundAtFrame(0x4A, t, 0x13, 6, speed);
         break;
     }
 }
 
-/* Requests the sounds of motion 0x66: one when it starts and one at its frame 12. */
+/* Requests the sounds of motion 0x66: one when it starts and one at its frame 12.
+   Both games. */
 void dispatch_motion66_audio_with_520_duplicate_marker_candidate(Thing *t, f32 speed) {
-    u16 motion = t->layers[0].frame;
+    u16 motion = t->layers[0].motion;
 
     switch (motion) {
     case 0x66:
-        if (t->unk520 != motion) {
-            t->unk520 = motion;
-            request_actor_sound_on_primary_animation_frame_crossing_candidate(0, t, 2, 3, speed);
+        if (t->motion != motion) {
+            t->motion = motion;
+            Enemy_PlaySoundAtFrame(0, t, 2, 3, speed);
         }
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xC, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0xC, t, 0, 2, speed);
         break;
     }
 }
 
-/* Plays the sounds of an actor motion list as their listed frames pass; motion 0x134 depends on its health. */
+/* Plays the sounds of an actor motion list as their listed frames pass; motion 0x134 depends on its health.
+   File 1 only. */
 void func_006999A0(Thing *t, f32 speed) {
-    switch ((u16)t->layers[0].frame) {
+    switch ((u16)t->layers[0].motion) {
     case 0xA0:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x14, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x1A, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x26, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x30, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x38, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x40, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x48, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x14, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x1A, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x26, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x30, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x38, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x40, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x48, t, 0, 2, speed);
         break;
     case 0xA1:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(8, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x14, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x1C, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x28, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(8, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x14, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x1C, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x28, t, 0, 2, speed);
         break;
     case 0xA2:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(2, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xA, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x12, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x1A, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x22, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xE, t, 2, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x1C, t, 2, 0, speed);
+        Enemy_PlaySoundAtFrame(2, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0xA, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x12, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x1A, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x22, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0xE, t, 2, 0, speed);
+        Enemy_PlaySoundAtFrame(0x1C, t, 2, 0, speed);
         break;
     case 0xA3:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(2, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xE, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x16, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x1E, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x10, t, 2, 0, speed);
+        Enemy_PlaySoundAtFrame(2, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0xE, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x16, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x1E, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x10, t, 2, 0, speed);
         break;
     case 0xC8:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x54, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x5C, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x64, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x6C, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x74, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x7C, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x6C, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x54, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x5C, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x64, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x6C, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x74, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x7C, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x6C, t, 0, 2, speed);
         break;
     case 0xFA:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(2, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xA, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x12, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x1A, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(2, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0xA, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x12, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x1A, t, 0, 2, speed);
         break;
     case 0xFB:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(2, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xA, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x12, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x1A, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x22, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x2A, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x32, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x3A, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x42, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x4A, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x52, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x5A, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x18, t, 3, 0, speed);
+        Enemy_PlaySoundAtFrame(2, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0xA, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x12, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x1A, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x22, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x2A, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x32, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x3A, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x42, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x4A, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x52, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x5A, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x18, t, 3, 0, speed);
         break;
     case 0xFC:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(4, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xC, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x14, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(4, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0xC, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x14, t, 0, 2, speed);
         break;
     case 0x12C:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(2, t, 6, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(6, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xE, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x16, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x1E, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x26, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x2E, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x36, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(2, t, 6, 0, speed);
+        Enemy_PlaySoundAtFrame(6, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0xE, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x16, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x1E, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x26, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x2E, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x36, t, 0, 2, speed);
         break;
     case 0x12E:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(2, t, 7, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(6, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xE, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x16, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(2, t, 7, 0, speed);
+        Enemy_PlaySoundAtFrame(6, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0xE, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x16, t, 0, 2, speed);
         break;
     case 0x12F:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(2, t, 4, 0, speed);
+        Enemy_PlaySoundAtFrame(2, t, 4, 0, speed);
         break;
     case 0x131:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x2C, t, 2, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(8, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x12, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x1C, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x24, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x2C, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x2C, t, 2, 0, speed);
+        Enemy_PlaySoundAtFrame(8, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x12, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x1C, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x24, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x2C, t, 0, 2, speed);
         break;
     case 0x132:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(2, t, 9, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(2, t, 5, 0, speed);
+        Enemy_PlaySoundAtFrame(2, t, 9, 0, speed);
+        Enemy_PlaySoundAtFrame(2, t, 5, 0, speed);
         break;
     case 0x133:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(2, t, 7, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(6, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x10, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(2, t, 7, 0, speed);
+        Enemy_PlaySoundAtFrame(6, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x10, t, 0, 2, speed);
         break;
     case 0x134:
         if (t->hp > 0) {
-            request_actor_sound_on_primary_animation_frame_crossing_candidate(2, t, 6, 0, speed);
+            Enemy_PlaySoundAtFrame(2, t, 6, 0, speed);
         } else {
-            request_actor_sound_on_primary_animation_frame_crossing_candidate(2, t, 7, 0, speed);
+            Enemy_PlaySoundAtFrame(2, t, 7, 0, speed);
         }
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(8, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x10, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(8, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x10, t, 0, 2, speed);
         break;
     }
 }
 
-/* Plays the sounds, surface effects and events of the 6ce actor's motions as their listed frames pass. */
+/* Plays the sounds, surface effects and events of the 6ce actor's motions as their listed frames pass.
+   File 1 only. */
 void dispatch_actor_6ce_motion_sound_surface_and_event_crossings_candidate(Thing *t, f32 speed) {
-    switch ((u16)t->layers[0].frame) {
+    switch ((u16)t->layers[0].motion) {
     case 0x64:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(4, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x76, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(4, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x76, t, 0, 2, speed);
         break;
     case 0x6F:
     case 0x70:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(8, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(8, t, 0, 2, speed);
         break;
     case 0xC8:
         crossing_gated_collision_flag_and_descriptor_update_candidate(0xE, t, 0, 0x54, speed);
         break;
     case 0xC9:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(4, t, 3, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x54, t, 4, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x58, t, 0xB, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x6A, t, 2, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x78, t, 4, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xAA, t, 4, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xD8, t, 0xB, 0, speed);
+        Enemy_PlaySoundAtFrame(4, t, 3, 2, speed);
+        Enemy_PlaySoundAtFrame(0x54, t, 4, 2, speed);
+        Enemy_PlaySoundAtFrame(0x58, t, 0xB, 0, speed);
+        Enemy_PlaySoundAtFrame(0x6A, t, 2, 0, speed);
+        Enemy_PlaySoundAtFrame(0x78, t, 4, 2, speed);
+        Enemy_PlaySoundAtFrame(0xAA, t, 4, 2, speed);
+        Enemy_PlaySoundAtFrame(0xD8, t, 0xB, 0, speed);
         crossing_gated_collision_flag_and_descriptor_update_candidate(0x60, t, 0, 0x55, speed);
-        func_00578FA0(0x6E, t, 3, 0, 4, speed);
-        func_00578FA0(0x8C, t, 3, 0, 4, speed);
-        func_00578FA0(0xB4, t, 3, 0, 4, speed);
+        Enemy_SpawnFloorEffectAtFrame(0x6E, t, 3, 0, 4, speed);
+        Enemy_SpawnFloorEffectAtFrame(0x8C, t, 3, 0, 4, speed);
+        Enemy_SpawnFloorEffectAtFrame(0xB4, t, 3, 0, 4, speed);
         break;
     case 0xD2:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xA, t, 3, 0, speed);
-        func_00578FA0(0, t, 2, 0, 0xE, speed);
+        Enemy_PlaySoundAtFrame(0xA, t, 3, 0, speed);
+        Enemy_SpawnFloorEffectAtFrame(0, t, 2, 0, 0xE, speed);
         break;
     case 0xD3:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x1A, t, 3, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x1E, t, 4, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x36, t, 0xB, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x40, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x4A, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x52, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x5C, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x1A, t, 3, 0, speed);
+        Enemy_PlaySoundAtFrame(0x1E, t, 4, 2, speed);
+        Enemy_PlaySoundAtFrame(0x36, t, 0xB, 0, speed);
+        Enemy_PlaySoundAtFrame(0x40, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x4A, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x52, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x5C, t, 0, 2, speed);
         crossing_gated_collision_flag_and_descriptor_update_candidate(0x3E, t, 0, 0x6B, speed);
         break;
     case 0xD4:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x28, t, 3, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x4C, t, 9, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x6E, t, 9, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x90, t, 0xB, 0, speed);
-        func_00578FA0(0x1E, t, 2, 0, 0xE, speed);
-        func_00578FA0(0x3C, t, 2, 0, 0xE, speed);
-        func_00578FA0(0x96, t, 2, 0, 0xE, speed);
+        Enemy_PlaySoundAtFrame(0x28, t, 3, 0, speed);
+        Enemy_PlaySoundAtFrame(0x4C, t, 9, 0, speed);
+        Enemy_PlaySoundAtFrame(0x6E, t, 9, 0, speed);
+        Enemy_PlaySoundAtFrame(0x90, t, 0xB, 0, speed);
+        Enemy_SpawnFloorEffectAtFrame(0x1E, t, 2, 0, 0xE, speed);
+        Enemy_SpawnFloorEffectAtFrame(0x3C, t, 2, 0, 0xE, speed);
+        Enemy_SpawnFloorEffectAtFrame(0x96, t, 2, 0, 0xE, speed);
         break;
     case 0xD5:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x1E, t, 3, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x3C, t, 0xB, 0, speed);
+        Enemy_PlaySoundAtFrame(0x1E, t, 3, 0, speed);
+        Enemy_PlaySoundAtFrame(0x3C, t, 0xB, 0, speed);
         break;
     case 0xD6:
-        func_00578FA0(0x1E, t, 2, 0, 0xE, speed);
-        func_00578FA0(0x5A, t, 2, 0, 0xE, speed);
+        Enemy_SpawnFloorEffectAtFrame(0x1E, t, 2, 0, 0xE, speed);
+        Enemy_SpawnFloorEffectAtFrame(0x5A, t, 2, 0, 0xE, speed);
         crossing_gated_collision_flag_and_descriptor_update_candidate(0x58, t, 0, 0x6B, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x22, t, 3, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x30, t, 4, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x5E, t, 0xB, 0, speed);
+        Enemy_PlaySoundAtFrame(0x22, t, 3, 0, speed);
+        Enemy_PlaySoundAtFrame(0x30, t, 4, 2, speed);
+        Enemy_PlaySoundAtFrame(0x5E, t, 0xB, 0, speed);
         break;
     case 0x12C:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(2, t, 6, 0, speed);
+        Enemy_PlaySoundAtFrame(2, t, 6, 0, speed);
         break;
     case 0x12D:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(4, t, 6, 0, speed);
+        Enemy_PlaySoundAtFrame(4, t, 6, 0, speed);
         break;
     case 0x12E:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(8, t, 6, 0, speed);
+        Enemy_PlaySoundAtFrame(8, t, 6, 0, speed);
         break;
     case 0x136:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(4, t, 7, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x1E, t, 0xB, 0, speed);
-        func_00578FA0(4, t, 2, 0, 0xE, speed);
-        func_00578FA0(6, t, 2, 0, 4, speed);
-        func_00578FA0(0x1E, t, 2, 0, 3, speed);
-        func_00578FA0(0x1E, t, 2, 0, 4, speed);
-        func_00578FA0(0x1E, t, 2, 0, 0x1A, speed);
-        func_00578FA0(0x3C, t, 1, 0, 3, speed);
-        func_00578FA0(0x3C, t, 1, 0, 4, speed);
-        func_00578FA0(0x3C, t, 1, 0, 0x1A, speed);
+        Enemy_PlaySoundAtFrame(4, t, 7, 0, speed);
+        Enemy_PlaySoundAtFrame(0x1E, t, 0xB, 0, speed);
+        Enemy_SpawnFloorEffectAtFrame(4, t, 2, 0, 0xE, speed);
+        Enemy_SpawnFloorEffectAtFrame(6, t, 2, 0, 4, speed);
+        Enemy_SpawnFloorEffectAtFrame(0x1E, t, 2, 0, 3, speed);
+        Enemy_SpawnFloorEffectAtFrame(0x1E, t, 2, 0, 4, speed);
+        Enemy_SpawnFloorEffectAtFrame(0x1E, t, 2, 0, 0x1A, speed);
+        Enemy_SpawnFloorEffectAtFrame(0x3C, t, 1, 0, 3, speed);
+        Enemy_SpawnFloorEffectAtFrame(0x3C, t, 1, 0, 4, speed);
+        Enemy_SpawnFloorEffectAtFrame(0x3C, t, 1, 0, 0x1A, speed);
         break;
     }
 }
 #ifndef VERSION_F2 /* File 2 has its own copy of this function */
 
-/* Plays the sounds of the 6d actor's primary motions as their listed frames pass. */
+/* Plays the sounds of the 6d actor's primary motions as their listed frames pass.
+   File 1 only. */
 void dispatch_actor_6d_motion_primary_track_sound_crossings_candidate(Thing *t, f32 speed) {
-    switch ((u16)t->layers[0].frame) {
+    switch ((u16)t->layers[0].motion) {
     case 0x64:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0, t, 0xB, 0, speed);
+        Enemy_PlaySoundAtFrame(0, t, 0xB, 0, speed);
         break;
     case 0xC8:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(2, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xC, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(2, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0xC, t, 0, 2, speed);
         break;
     case 0xC9:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x10, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x1A, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x32, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x40, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x10, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x1A, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x32, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x40, t, 0, 2, speed);
         break;
     case 0xCA:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x1E, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x34, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x46, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x52, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x6C, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x78, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x1E, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x34, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x46, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x52, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x6C, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x78, t, 0, 2, speed);
         break;
     case 0xCD:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xC, t, 2, 0, speed);
+        Enemy_PlaySoundAtFrame(0xC, t, 2, 0, speed);
         break;
     case 0xCE:
     case 0xCF:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x10, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x1C, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x10, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x1C, t, 0, 2, speed);
         break;
     case 0x12C:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x10, t, 5, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x2A, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x10, t, 5, 0, speed);
+        Enemy_PlaySoundAtFrame(0x2A, t, 0, 2, speed);
         break;
     case 0x12D:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x12, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x1E, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x7E, t, 3, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x98, t, 2, 0, speed);
+        Enemy_PlaySoundAtFrame(0x12, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x1E, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x7E, t, 3, 0, speed);
+        Enemy_PlaySoundAtFrame(0x98, t, 2, 0, speed);
         break;
     case 0x12E:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x2A, t, 5, 0, speed);
+        Enemy_PlaySoundAtFrame(0x2A, t, 5, 0, speed);
         break;
     case 0x12F:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x14, t, 3, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x32, t, 2, 0, speed);
+        Enemy_PlaySoundAtFrame(0x14, t, 3, 0, speed);
+        Enemy_PlaySoundAtFrame(0x32, t, 2, 0, speed);
         break;
     case 0x191:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x16, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x3E, t, 4, 0, speed);
+        Enemy_PlaySoundAtFrame(0x16, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x3E, t, 4, 0, speed);
         break;
     case 0x192:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x16, t, 4, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x22, t, 4, 0, speed);
+        Enemy_PlaySoundAtFrame(0x16, t, 4, 0, speed);
+        Enemy_PlaySoundAtFrame(0x22, t, 4, 0, speed);
         break;
     case 0x193:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0, t, 2, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x20, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x32, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x44, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0, t, 2, 0, speed);
+        Enemy_PlaySoundAtFrame(0x20, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x32, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x44, t, 0, 2, speed);
         break;
     case 0x194:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x36, t, 2, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x3C, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x36, t, 2, 0, speed);
+        Enemy_PlaySoundAtFrame(0x3C, t, 0, 2, speed);
         break;
     case 0x195:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0, t, 7, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x16, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x20, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x60, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x76, t, 0, 2, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xB2, t, 4, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0xC0, t, 4, 0, speed);
+        Enemy_PlaySoundAtFrame(0, t, 7, 0, speed);
+        Enemy_PlaySoundAtFrame(0x16, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x20, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x60, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0x76, t, 0, 2, speed);
+        Enemy_PlaySoundAtFrame(0xB2, t, 4, 0, speed);
+        Enemy_PlaySoundAtFrame(0xC0, t, 4, 0, speed);
         break;
     case 0x196:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0, t, 7, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x16, t, 6, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x16, t, 0xB, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x22, t, 6, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x22, t, 0xB, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x2C, t, 6, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x2C, t, 0xB, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x38, t, 6, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x38, t, 0xB, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x4C, t, 6, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x4C, t, 0xB, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x5E, t, 6, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x5E, t, 0xB, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x6E, t, 0xA, 0, speed);
+        Enemy_PlaySoundAtFrame(0, t, 7, 0, speed);
+        Enemy_PlaySoundAtFrame(0x16, t, 6, 0, speed);
+        Enemy_PlaySoundAtFrame(0x16, t, 0xB, 0, speed);
+        Enemy_PlaySoundAtFrame(0x22, t, 6, 0, speed);
+        Enemy_PlaySoundAtFrame(0x22, t, 0xB, 0, speed);
+        Enemy_PlaySoundAtFrame(0x2C, t, 6, 0, speed);
+        Enemy_PlaySoundAtFrame(0x2C, t, 0xB, 0, speed);
+        Enemy_PlaySoundAtFrame(0x38, t, 6, 0, speed);
+        Enemy_PlaySoundAtFrame(0x38, t, 0xB, 0, speed);
+        Enemy_PlaySoundAtFrame(0x4C, t, 6, 0, speed);
+        Enemy_PlaySoundAtFrame(0x4C, t, 0xB, 0, speed);
+        Enemy_PlaySoundAtFrame(0x5E, t, 6, 0, speed);
+        Enemy_PlaySoundAtFrame(0x5E, t, 0xB, 0, speed);
+        Enemy_PlaySoundAtFrame(0x6E, t, 0xA, 0, speed);
         break;
     case 0x199:
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(8, t, 4, 0, speed);
-        request_actor_sound_on_primary_animation_frame_crossing_candidate(0x20, t, 4, 0, speed);
+        Enemy_PlaySoundAtFrame(8, t, 4, 0, speed);
+        Enemy_PlaySoundAtFrame(0x20, t, 4, 0, speed);
         break;
     }
 }

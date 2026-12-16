@@ -12,7 +12,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `clear_control_gates_and_tail_cleanup_candidate` | Clears D_0048C00C, D_0048C00D, D_0048C00E and D_0048C01D and loads the map display's files for the files screen again |
+| `reset_screen_load_flags_and_reload` | Clears the loaded flags of the screen data (item messages, map, files screen) and one more flag, then loads the files screen's data again |
 
 ### [commands.c](commands.c)
 
@@ -43,7 +43,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `func_005F5CF0` | Returns 0 |
 | `func_005F5D00` | Returns 0 |
 | `func_005F5D10` | Returns 0 |
-| `seed_actor_cdd_and_edge_timer` | On the first step sets the actor's metric to 10 and its timer to 30 frames (15 while D_0030659C is set); 0 |
+| `seed_actor_cdd_and_edge_timer` | On the first step sets the actor's metric to 10 and its timer to 30 frames (15 while gOptionsHalfRate is set); 0 |
 | `func_005F5D60` | Returns 0 |
 | `func_005F5FE0` | Returns 0 |
 | `func_005F6040` | Returns 0 |
@@ -110,7 +110,7 @@ Drafts that do not match the game yet: `tick_actor_route_endpoint_and_room_trans
 | `Npc_GetLifeState` | An NPC's life: 2 dead (0xBA0 & 0x20), 1 dying once its action is 3 or later, else 0 |
 | `Npc_SetState` | The NPC's state becomes s (0xFCF), its steps from the start |
 | `classify_actor_command_target_active_and_saved_link_policy_candidate` | NOT USED BY FILE 2: its own is in game/player/commands/commands_f2.c |
-| `func_005F3C90` | Finds what the NPC looks for (0xFCD's way, 0xFF6) into 0x1024: 0 the player numbered, 1 the character, 2 the NPC of that model, 3 the thing of that kind, 4/5 ... |
+| `Npc_FindWantedTarget` | Finds what the NPC looks for (0xFCD's way, 0xFF6) into 0x1024: 0 the player numbered, 1 the character, 2 the NPC of that model, 3 the thing of that kind, 4/5 ... |
 | `queue_actor_control_publication_mode_candidate` | Queues a pack_actor_transition_selector_message_and_update_local_record_mirror_candidate request (0x1138, 0x1139) |
 | `actor_command_post_update_original_noop` | Empty (a debug hook) |
 | `flush_queued_actor_control_publication_candidate` | Plays the NPC's queued pack_actor_transition_selector_message_and_update_local_record_mirror_candidate request (0x1139), once |

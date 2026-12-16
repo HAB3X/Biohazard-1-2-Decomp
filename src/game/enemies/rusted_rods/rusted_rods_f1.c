@@ -14,11 +14,12 @@ typedef struct {
 } LandingFx;
 
 void Thing_RotateVector(void *t, f32 *v, f32 *out);
-void spawn_surface81_effect_at_query_height_with_optional_scale_candidate(f32 *at, f32 *size, s32 a);
+void Effect_SpawnSurfaceEffectOnFloor(f32 *at, f32 *size, s32 a);
 
 /* In step 1 counts the timer down; when it runs out, starts the effect for floor kind 0x81 120 units ahead of the rods
-   and goes on to step 2. */
-void func_0055F130(LandingFx *t) {
+   and goes on to step 2.
+   File 1 only. */
+void RustedRods_SpawnLandingEffect(LandingFx *t) {
     f32 off[3];
     f32 out[3];
     f32 at[3];
@@ -41,7 +42,7 @@ void func_0055F130(LandingFx *t) {
             size[1] = 1.0f;
             size[2] = 1.0f;
             t->step++;
-            spawn_surface81_effect_at_query_height_with_optional_scale_candidate(at, size, 6);
+            Effect_SpawnSurfaceEffectOnFloor(at, size, 6);
         }
         return;
     case 2:

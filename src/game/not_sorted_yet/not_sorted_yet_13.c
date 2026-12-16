@@ -14,7 +14,7 @@
 s32 lookup_resource_compatibility_type_and_extra_halfword_candidate(ItemSlot *it, s32 id, s16 *out);
 u8 select_actor_inventory_slot_by_type_and_positive_quantity_candidate(DrawObjFull *o, u8 mode, u16 id);
 extern Vec3 D_006D54A0;
-extern u8 D_0030659C[];
+extern u8 gOptionsHalfRate[];
 typedef struct {
     u8 unk0[0x14];
     u8 *info;           /* 0x14: byte 0x16 is a mask of the contact kinds that do nothing */
@@ -38,7 +38,9 @@ typedef struct {
     u8 unk0[4];
     SweepPoint *pt;     /* 0x04 */
 } SweepRef;
+/* File 1 only. */
 static inline s32 IdS32(s32 v) { return v; }
+/* Both games. */
 static inline f32 IdF32(f32 v) { return v; }
 s32 func_0054AB30(f32 r, ContactRec *rec, f32 *prev, f32 *cur);
 s32 query_grid_a_radius_contact_with_fixed_two_by_two_neighborhood_candidate(f32 r, f32 *prev, f32 *cur, f32 *hit, f32 *nrm, u32 mask, s32 b, u32 *flags);
@@ -50,7 +52,8 @@ extern u8 D_004747C1[];
    anchor matrix into the owner's model slot (0x820 + kind * 4), scales it over the window, and after the delay counter runs out
    copies it into the slot at 0x81C + kind * 4 with the target's yaw-turned offset added; ends (0xFF) when the window is over.
    match: IdU32 is an identity inline around the model pointers (the pointer joins the slot address after the index like the
-   original); the matrix copies go through src and dst locals. */
+   original); the matrix copies go through src and dst locals.
+   Both games. */
 static inline u32 IdU32(u32 v) { return v; }
 
 /* Adds the actor's local velocity (0xC0), turned by its three angles (0x90 to 0x94), to its position. */
@@ -63,36 +66,38 @@ u16 random_number(s32 a);
 void *memset(void *p, s32 c, u32 n);
 #endif
 
-#define OUR_ACTOR (&D_00476DD0[D_0048BF60.unk1D])
+#define OUR_ACTOR (&gPlayers[gGame.playerNo])
 
 extern struct {
     u8 used;
     u8 unk1[0x197];
 } D_003AEF84[];
-extern DrawObjFull D_00476DD0[];
-extern u8 D_003AEF55[];
+extern DrawObjFull gPlayers[];
+extern u8 gRoomCamerasCurrent[];
 extern s16 D_003AEF56[];
-extern u32 D_0048AD90[];
+extern u32 gEventFlags[];
 void EvFlag_PutAsOurs(s32 id, s32 on);
 void Job_Clear(Job *j);
 void PlayerFlag_Put(s32 id, s32 on, u8 player);
 s32 classify_timed_claim_slot_against_local(s32 slot);
 void display_indexed_task_message_and_two_confirmation_strings_candidate(s32 msg, u16 color);
 void initialize_confirmation_selection_and_register_draw_callback_candidate(Job *j, s8 side);
-void publish_actor_pending_interaction_code_candidate(void *o, u8 code);
+void Actor_QueueReaction(void *o, u8 code);
 void publish_selected_notification_ID_duration_and_active_record_candidate(u8 n, u16 v);
-void request_mode0_spk_text_with_explicit_lifetime_priority_one(u16 msg, s32 a);
+void TimedText_ShowMode0(u16 msg, s32 a);
 void request_or_release_timed_claim_slot_using_local_session_owner(s32 slot, s32 a, s32 b);
 s32 set_callback_cancel_phase(Job *j, u8 v, s32 mode);
 s32 test_selected_player_BA0_mask20000(void);
 s8 tick_confirmation_input_and_route_parent_task_phase_candidate(Job *j, s8 yes, s8 no);
 
-/* Is event flag n set? (The word is read into a local first: that is the original's operand order.) */
+/* Is event flag n set? (The word is read into a local first: that is the original's operand order.)
+   File 1 only. */
 static inline u32 FlagTest(u32 *flags, u32 n) {
     u32 w = flags[n >> 5];
     return w & (1 << (n & 0x1F));
 }
 
+/* Both games. */
 void task_copy_anchor_matrices_and_delay_offset_for_f6_motion_windows_candidate(DrawObjFull *o) {
     f32 scale = 1.0f;
     Vec3 v = D_006D54A0;
@@ -106,8 +111,8 @@ void task_copy_anchor_matrices_and_delay_offset_for_f6_motion_windows_candidate(
     switch (o->act[0]) {
     case 0:
         o->act[0]++;
-        o->unkC = D_0030659C[0] ? 8 : 0x10;
-        FIELD(owner, u8, 0xF6) = 1;
+        o->timer0 = gOptionsHalfRate[0] ? 8 : 0x10;
+        owner->partShown[2] = 1;
         target = (DrawObjFull *)owner->unk24;
         o->unk24 = (s32)target;
     case 1:
@@ -143,17 +148,17 @@ void task_copy_anchor_matrices_and_delay_offset_for_f6_motion_windows_candidate(
         if (scale != 1.0f) {
             flmatScale33(*(f32 **)(IdU32((s32)owner->model) + (o->kind << 2) + 0x820), scale);
         }
-        if (--o->unkC < 0) {
+        if (--o->timer0 < 0) {
             {
                 Mat44 *src = *(Mat44 **)(IdU32((s32)target->model) + 0x870);
                 Mat44 *dst = *(Mat44 **)(IdU32((s32)owner->model) + (o->kind << 2) + 0x81C);
 
                 *dst = *src;
             }
-            flvecRotY(&v.x, D_00239E18 * (f32)(s32)(u16)target->unk92 / 65536.0f);
-            (*(f32 **)(IdU32((s32)owner->model) + (o->kind << 2) + 0x81C))[12] += v.x * target->unkB4[0];
-            (*(f32 **)(IdU32((s32)owner->model) + (o->kind << 2) + 0x81C))[13] += v.y * target->unkB4[1];
-            (*(f32 **)(IdU32((s32)owner->model) + (o->kind << 2) + 0x81C))[14] += v.z * target->unkB4[2];
+            flvecRotY(&v.x, kTwoPi * (f32)(s32)(u16)target->unk92 / 65536.0f);
+            (*(f32 **)(IdU32((s32)owner->model) + (o->kind << 2) + 0x81C))[12] += v.x * target->scale[0];
+            (*(f32 **)(IdU32((s32)owner->model) + (o->kind << 2) + 0x81C))[13] += v.y * target->scale[1];
+            (*(f32 **)(IdU32((s32)owner->model) + (o->kind << 2) + 0x81C))[14] += v.z * target->scale[2];
         }
         if (FIELD(owner, s8, VER(0xD32, 0xD4A)) != 0) {
             o->act[0] = 0xFF;
@@ -161,34 +166,36 @@ void task_copy_anchor_matrices_and_delay_offset_for_f6_motion_windows_candidate(
         break;
     default:
         FIELD(owner, u8, VER(0xD32, 0xD4A)) = 1;
-        FIELD(owner, u8, 0xF6) = 0;
-        func_005436F0(o);
+        owner->partShown[2] = 0;
+        Task_Free(o);
         break;
     }
 }
 
-/* match: IdF32 around the y and z velocity loads it before the position, like the original. */
+/* match: IdF32 around the y and z velocity loads it before the position, like the original.
+   Both games. */
 void add_rotated_local_velocity_to_pose_work_xyz(DrawObjFull *o) {
     Mat44 m;
     f32 v[3];
 
     flmatInit((f32 *)&m);
-    func_00340310(FIELD(o, s16, 0x90), FIELD(o, s16, 0x92), FIELD(o, s16, 0x94), &m);
+    func_00340310(o->rot[0], o->rot[1], o->rot[2], &m);
     flvecApplyMat33(v, (f32 *)((u8 *)o + 0xC0), (f32 *)&m);
-    o->unk38[0] = o->unk38[0] + v[0];
-    o->unk38[1] += IdF32(v[1]);
-    o->unk38[2] += IdF32(v[2]);
+    o->pos[0] = o->pos[0] + v[0];
+    o->pos[1] += IdF32(v[1]);
+    o->pos[2] += IdF32(v[2]);
 }
 
 /* The slot in o's inventory that goes with room item slot `slot` for a use of `kind` (1 or 0xC), 0xFF for none.
-   @bug: mode is not set for any other kind. */
+   @bug: mode is not set for any other kind.
+   Both games. */
 u8 select_actor_inventory_slot_compatible_with_resource_candidate(DrawObjFull *o, s32 slot, s32 kind) {
     s16 extra;
     s16 type;
     s16 i;
     s32 mode;
 
-    type = lookup_resource_compatibility_type_and_extra_halfword_candidate(&D_003967D0[(u8)slot], kind, &extra);
+    type = lookup_resource_compatibility_type_and_extra_halfword_candidate(&gRoomItems[(u8)slot], kind, &extra);
     if (type == 0) {
         return 0xFF;
     }
@@ -205,7 +212,7 @@ u8 select_actor_inventory_slot_compatible_with_resource_candidate(DrawObjFull *o
         return 0xFF;
     }
     if ((s16)kind == 0xC) {
-        if (D_003967D0[(u8)slot].unk24 >= D_003967D0[o->unkC84[i]].unk24) {
+        if (gRoomItems[(u8)slot].count >= gRoomItems[o->items[i]].count) {
             return 0xFF;
         }
     }
@@ -213,22 +220,23 @@ u8 select_actor_inventory_slot_compatible_with_resource_candidate(DrawObjFull *o
 }
 
 /* Job: a yes/no prompt (message args[4], the next one for character 6); yes sets event flag args[1] and plays sound
-   0x66 at our player. */
+   0x66 at our player.
+   File 1 only. */
 void tick_selected_player_request8_message(Job *j) {
     DrawObjFull *p = OUR_ACTOR;
 
     if (test_selected_player_BA0_mask20000()) {
         j->step = 4;
     } else {
-        D_0048BF60.unkB9 = 3;
+        gGame.unkB9 = 3;
     }
     switch (j->step) {
     case 0:
         j->step++;
-        publish_actor_pending_interaction_code_candidate(p, 8);
-        p->unkAD4 = 2;
+        Actor_QueueReaction(p, 8);
+        p->reactionPending = 2;
         initialize_confirmation_selection_and_register_draw_callback_candidate(j, 1);
-        if (p->unkB98 == 6) {
+        if (p->character == 6) {
             j->args[4] += 1;
         }
         display_indexed_task_message_and_two_confirmation_strings_candidate(j->args[4], 1);
@@ -239,16 +247,17 @@ void tick_selected_player_request8_message(Job *j) {
         break;
     case 2:
         EvFlag_PutAsOurs(j->args[1], 1);
-        publish_actor_pending_interaction_code_candidate(p, 0);
-        request_bank2_sound_remapped(p->unk38, 0x66);
+        Actor_QueueReaction(p, 0);
+        request_bank2_sound_remapped(p->pos, 0x66);
     case 4:
-        publish_actor_pending_interaction_code_candidate(OUR_ACTOR, 0);
+        Actor_QueueReaction(OUR_ACTOR, 0);
         Job_Clear(j);
         break;
     }
 }
 
-/* Job: a yes/no prompt (message args[4], with notification args[3] unless it is 0xFF); yes shows text args[2]. */
+/* Job: a yes/no prompt (message args[4], with notification args[3] unless it is 0xFF); yes shows text args[2].
+   File 1 only. */
 void tick_message_with_optional_notification(Job *j) {
     s32 id;
 
@@ -259,8 +268,8 @@ void tick_message_with_optional_notification(Job *j) {
         if (id != 0xFF) {
             publish_selected_notification_ID_duration_and_active_record_candidate(id, 0xFFFF);
         }
-        publish_actor_pending_interaction_code_candidate(OUR_ACTOR, 5);
-        OUR_ACTOR->unkAD4 = 2;
+        Actor_QueueReaction(OUR_ACTOR, 5);
+        OUR_ACTOR->reactionPending = 2;
         initialize_confirmation_selection_and_register_draw_callback_candidate(j, 1);
         display_indexed_task_message_and_two_confirmation_strings_candidate(j->args[4], 1);
         j->step++;
@@ -270,30 +279,31 @@ void tick_message_with_optional_notification(Job *j) {
         display_indexed_task_message_and_two_confirmation_strings_candidate(j->args[4], 1);
         break;
     case 2:
-        request_mode0_spk_text_with_explicit_lifetime_priority_one(j->args[2], 0x3C);
+        TimedText_ShowMode0(j->args[2], 0x3C);
     case 3:
-        if (D_003AEF55[0] == j->args[3]) {
+        if (gRoomCamerasCurrent[0] == j->args[3]) {
             D_003AEF56[0] = 0;
-            D_003AEF84[D_003AEF55[0]].used = 0;
+            D_003AEF84[gRoomCamerasCurrent[0]].used = 0;
         }
-        publish_actor_pending_interaction_code_candidate(OUR_ACTOR, 0);
+        Actor_QueueReaction(OUR_ACTOR, 0);
         Job_Clear(j);
         break;
     }
 }
 
-/* Job: a yes/no prompt (message args[1]); yes sets event flag args[0] and shows text args[2]. */
+/* Job: a yes/no prompt (message args[1]); yes sets event flag args[0] and shows text args[2].
+   File 1 only. */
 void tick_message64_then_flag60(Job *j) {
     if (test_selected_player_BA0_mask20000()) {
         j->step = 3;
     } else {
-        D_0048BF60.unkB9 = 3;
+        gGame.unkB9 = 3;
     }
     switch (j->step) {
     case 0:
         j->step = 1;
-        publish_actor_pending_interaction_code_candidate(OUR_ACTOR, 5);
-        OUR_ACTOR->unkAD4 = 2;
+        Actor_QueueReaction(OUR_ACTOR, 5);
+        OUR_ACTOR->reactionPending = 2;
         initialize_confirmation_selection_and_register_draw_callback_candidate(j, 1);
         display_indexed_task_message_and_two_confirmation_strings_candidate(j->args[1], 1);
         break;
@@ -303,29 +313,30 @@ void tick_message64_then_flag60(Job *j) {
         break;
     case 2:
         EvFlag_PutAsOurs(j->args[0], 1);
-        request_mode0_spk_text_with_explicit_lifetime_priority_one(j->args[2], 0x3C);
+        TimedText_ShowMode0(j->args[2], 0x3C);
     case 3:
-        publish_actor_pending_interaction_code_candidate(OUR_ACTOR, 0);
+        Actor_QueueReaction(OUR_ACTOR, 0);
         Job_Clear(j);
         break;
     }
 }
 
-/* Job: asks for timed claim args[0] and waits for the answer; when it is ours, sets player flag args[1]. */
+/* Job: asks for timed claim args[0] and waits for the answer; when it is ours, sets player flag args[1].
+   File 1 only. */
 void tick_record_selected_transition_channel(Job *j) {
     DrawObjFull *p = OUR_ACTOR;
 
     if (test_selected_player_BA0_mask20000()) {
         j->step = 2;
     } else {
-        D_0048BF60.unkB9 = 3;
+        gGame.unkB9 = 3;
         p->unk31[1] = 0xFF;
     }
     switch (j->step) {
     case 0:
         j->step = 1;
-        publish_actor_pending_interaction_code_candidate(p, 5);
-        p->unkAD4 = 2;
+        Actor_QueueReaction(p, 5);
+        p->reactionPending = 2;
         request_or_release_timed_claim_slot_using_local_session_owner(j->args[0], 1, 0x12C);
         j->unk3 = 2;
         break;
@@ -334,7 +345,7 @@ void tick_record_selected_transition_channel(Job *j) {
         case 0:
             PlayerFlag_Put(j->args[1], 1, j->player);
         case 1:
-            publish_actor_pending_interaction_code_candidate(p, 0);
+            Actor_QueueReaction(p, 0);
             Job_Clear(j);
             break;
         case 2:
@@ -343,14 +354,15 @@ void tick_record_selected_transition_channel(Job *j) {
         break;
     case 2:
         request_or_release_timed_claim_slot_using_local_session_owner(j->args[0], 0, 0);
-        publish_actor_pending_interaction_code_candidate(p, 0);
+        Actor_QueueReaction(p, 0);
         Job_Clear(j);
         break;
     }
 }
 
 /* Job: a yes/no prompt (message args[4], with notification args[2] unless it is 0xFF); yes sets event flag args[1].
-   Both answers clear player flag args[0] and end the job. */
+   Both answers clear player flag args[0] and end the job.
+   File 1 only. */
 void tick_optional_notification_prompt_flag64(Job *j) {
     s32 id;
 
@@ -372,9 +384,9 @@ void tick_optional_notification_prompt_flag64(Job *j) {
     case 2:
         EvFlag_PutAsOurs(j->args[1], 1);
     case 3:
-        if (D_003AEF55[0] == j->args[2]) {
+        if (gRoomCamerasCurrent[0] == j->args[2]) {
             D_003AEF56[0] = 0;
-            D_003AEF84[D_003AEF55[0]].used = 0;
+            D_003AEF84[gRoomCamerasCurrent[0]].used = 0;
         }
         PlayerFlag_Put(j->args[0], 0, j->player);
         Job_Clear(j);
@@ -382,7 +394,8 @@ void tick_optional_notification_prompt_flag64(Job *j) {
     }
 }
 
-/* As tick_optional_notification_prompt_flag64, also marking our player as busy with the prompt (code 5). */
+/* As tick_optional_notification_prompt_flag64, also marking our player as busy with the prompt (code 5).
+   File 1 only. */
 void tick_request_five_prompt_flag64(Job *j) {
     s32 id;
 
@@ -395,8 +408,8 @@ void tick_request_five_prompt_flag64(Job *j) {
         }
         initialize_confirmation_selection_and_register_draw_callback_candidate(j, 1);
         display_indexed_task_message_and_two_confirmation_strings_candidate(j->args[4], 1);
-        publish_actor_pending_interaction_code_candidate(OUR_ACTOR, 5);
-        OUR_ACTOR->unkAD4 = 2;
+        Actor_QueueReaction(OUR_ACTOR, 5);
+        OUR_ACTOR->reactionPending = 2;
         j->step++;
         break;
     case 1:
@@ -406,24 +419,25 @@ void tick_request_five_prompt_flag64(Job *j) {
     case 2:
         EvFlag_PutAsOurs(j->args[1], 1);
     case 3:
-        if (D_003AEF55[0] == j->args[2]) {
+        if (gRoomCamerasCurrent[0] == j->args[2]) {
             D_003AEF56[0] = 0;
-            D_003AEF84[D_003AEF55[0]].used = 0;
+            D_003AEF84[gRoomCamerasCurrent[0]].used = 0;
         }
         PlayerFlag_Put(j->args[0], 0, j->player);
         Job_Clear(j);
-        publish_actor_pending_interaction_code_candidate(OUR_ACTOR, 0);
+        Actor_QueueReaction(OUR_ACTOR, 0);
         break;
     }
 }
 
 /* As tick_optional_notification_prompt_flag64, but an event flag that is set already counts as yes, and no sets the
-   player flag instead of clearing it. */
+   player flag instead of clearing it.
+   File 1 only. */
 void tick_prompt_with_flag64_completion(Job *j) {
     s32 id;
 
     set_callback_cancel_phase(j, 3, 1);
-    if (FlagTest(D_0048AD90, j->args[1])) {
+    if (FlagTest(gEventFlags, j->args[1])) {
         j->step = 2;
     }
     switch (j->step) {
@@ -442,17 +456,17 @@ void tick_prompt_with_flag64_completion(Job *j) {
         break;
     case 2:
         EvFlag_PutAsOurs(j->args[1], 1);
-        if (D_003AEF55[0] == j->args[2]) {
+        if (gRoomCamerasCurrent[0] == j->args[2]) {
             D_003AEF56[0] = 0;
-            D_003AEF84[D_003AEF55[0]].used = 0;
+            D_003AEF84[gRoomCamerasCurrent[0]].used = 0;
         }
         PlayerFlag_Put(j->args[0], 0, j->player);
         Job_Clear(j);
         break;
     case 3:
-        if (D_003AEF55[0] == j->args[2]) {
+        if (gRoomCamerasCurrent[0] == j->args[2]) {
             D_003AEF56[0] = 0;
-            D_003AEF84[D_003AEF55[0]].used = 0;
+            D_003AEF84[gRoomCamerasCurrent[0]].used = 0;
         }
         PlayerFlag_Put(j->args[0], 1, j->player);
         Job_Clear(j);
@@ -461,6 +475,7 @@ void tick_prompt_with_flag64_completion(Job *j) {
 }
 #ifdef NON_MATCHING /* 8 words: the original builds the two row addresses in other registers (a0/v1 swapped) and starts the loop counter with `andi s5,zero,0xFF` */
 
+/* Both games. */
 u16 select_admitted_response_motion_avoiding_previous_candidate_from_direction_and_impact_class(DrawObjFull *o, u8 dir) {
     u16 cand[4];
     u8 cls;
@@ -473,8 +488,8 @@ u16 select_admitted_response_motion_avoiding_previous_candidate_from_direction_a
     if (o->act[1] == 0x40) {
         cls = 3;
     } else {
-        cls = FIELD(o, u8, 0x140);
-        if (FIELD(o, u8, 0x143) & 1) {
+        cls = o->hitStrength;
+        if (o->hitFlags & 1) {
             return 0x1049;
         }
     }
@@ -502,7 +517,8 @@ u16 select_admitted_response_motion_avoiding_previous_candidate_from_direction_a
    actor of type 9 is told the hit position, normal and the scene hit kind 0x81. Returns 1 or 2 for the grid a-contact kinds that
    the caller reacts to, 0 otherwise.
    match: IdF32 around the first addend and IdS32 around the bone offset are identity inlines (load order, address sum order);
-   found is tested with `& 0xFF`; the vector copies are struct assignments through casts. */
+   found is tested with `& 0xFF`; the vector copies are struct assignments through casts.
+   File 1 only. */
 s32 query_cached_owner_point_sweep_with_radius_against_actors_and_scene_candidate(ContactRec *rec, DrawObjFull *a, SweepRef *ref, u32 *out, s32 *hit) {
     u8 kind;
     u32 flags;
@@ -522,9 +538,9 @@ s32 query_cached_owner_point_sweep_with_radius_against_actors_and_scene_candidat
     }
     if (p->bone == 0xFFFF) {
         flvecApplyMat33(&cur.x, p->v, (f32 *)((u8 *)a + 0x50));
-        cur.x += IdF32(a->unk38[0]);
-        cur.y += a->unk38[1];
-        cur.z += a->unk38[2];
+        cur.x += IdF32(a->pos[0]);
+        cur.y += a->pos[1];
+        cur.z += a->pos[2];
     } else {
         m = *(f32 **)((s32)a->model + IdS32(p->bone << 2) + 0x820);
         flvecApplyMat33(&cur.x, p->v, m);
@@ -583,7 +599,7 @@ s32 query_cached_owner_point_sweep_with_radius_against_actors_and_scene_candidat
                 *hit = 1;
                 if (a->type == 9) {
                     if (kind == 0x81) {
-                        FIELD(a, u8, 0x188) = 1;
+                        a->inWater = 1;
                     }
                 }
             }

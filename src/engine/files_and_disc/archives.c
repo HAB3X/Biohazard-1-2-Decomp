@@ -50,7 +50,8 @@ char *strcpy(char *dst, const char *src);
 char *strrchr(const char *s, s32 c);
 
 /* Loads the file partitions 10, 13 and 14 (File 2: 10 and 13) through the audio library, waiting for each, then
-   sets up the two partition records (ids 11 and 12). */
+   sets up the two partition records (ids 11 and 12).
+   Both games. */
 void load_netbio_partitions(void) {
     char path[256];
 
@@ -78,7 +79,8 @@ void load_netbio_partitions(void) {
     start_default_room_archive();
 }
 
-/* Index of an archive in one of the name tables ("R001.AFS" -> "R001_AFS"), -1 if not there. */
+/* Index of an archive in one of the name tables ("R001.AFS" -> "R001_AFS"), -1 if not there.
+   Both games. */
 s32 find_data_archive_member(const char *path) {
     char name[32];
     char *p;
@@ -111,7 +113,8 @@ s32 find_data_archive_member(const char *path) {
 }
 
 /* Make partition `ptid` out of the archive `name` inside NETBIO0x.DAT (`afs` 0, 1 or 2) and wait
-   for it. */
+   for it.
+   Both games. */
 void load_nested_archive_partition(const char *name, void *ptinfo, s32 ptid, s32 afs) {
     s32 fid;
 
@@ -143,7 +146,8 @@ void load_nested_archive_partition(const char *name, void *ptinfo, s32 ptid, s32
 }
 
 /* Returns the index of the audio archive member that a path names (its file name in upper case, the dot turned
-   into an underscore); -1 when it is not in the table. */
+   into an underscore); -1 when it is not in the table.
+   Both games. */
 s32 find_audio_archive_member(const char *path) {
     char name[32];
     char *p;
@@ -176,12 +180,14 @@ s32 find_audio_archive_member(const char *path) {
 }
 
 #ifdef VERSION_F2
-/* File 2 has no movie archive: always -1. */
+/* File 2 has no movie archive: always -1.
+   File 2 only. */
 s32 find_movie_archive_member(const char *path) {
     return -1;
 }
 #else
-/* As find_audio_archive_member, for the movie archive. */
+/* As find_audio_archive_member, for the movie archive.
+   File 1 only. */
 s32 find_movie_archive_member(const char *path) {
     char name[32];
     char *p;
@@ -214,13 +220,15 @@ s32 find_movie_archive_member(const char *path) {
 }
 #endif
 
-/* Loads the nested archive partition that holds a room part's data. */
+/* Loads the nested archive partition that holds a room part's data.
+   Both games. */
 void load_room_part_partition(const char *name, RoomPart *part, s32 unused) {
     load_nested_archive_partition(name, part->ptinfo, part->ptid, 0);
 }
 
 /* Starts the default room's archive (its partition info, room 0 and its file count; hangs when the tables are
-   missing), then loads the sound archives. */
+   missing), then loads the sound archives.
+   Both games. */
 void start_default_room_archive(void) {
     if (gRoomPartition == NULL) {
         while (1) {
@@ -249,12 +257,14 @@ void start_default_room_archive(void) {
 #endif
 }
 
-/* Loads the sound effect archive, ADXSND.AFS, as partition 3. */
+/* Loads the sound effect archive, ADXSND.AFS, as partition 3.
+   Both games. */
 void initialize_adxsnd_archive_descriptor(void) {
     load_nested_archive_partition(gAdxsndAfsName, gAdxsndPartition, 3, 1);
 }
 
-/* Loads the background music and voice archives, BGM.AFS and PL00_VO.AFS, as partitions 0 and 1. */
+/* Loads the background music and voice archives, BGM.AFS and PL00_VO.AFS, as partitions 0 and 1.
+   Both games. */
 void init_bgm_and_voice_archives(void) {
     s32 i;
     u8 *ptinfo = gSoundPartitions;
@@ -266,7 +276,8 @@ void init_bgm_and_voice_archives(void) {
 }
 
 /* Does nothing in the release. Boot calls it after the partitions are set up; the network settings and the online
-   game call it too. */
+   game call it too.
+   Both games. */
 void empty_adjacent_archive_startup_hook(void) {
 }
 

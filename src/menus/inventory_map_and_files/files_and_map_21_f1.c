@@ -5,81 +5,87 @@
 #include "ver.h"
 #include "gamedecl.h"
 
-#ifdef NON_MATCHING /* registered_ui_render_callback_acquire: 43 words differ
+#ifdef NON_MATCHING /* draw_menu_page: 43 words differ
                        (the original leaves the delay slots after its four resource tests empty); 9 attempts. The three
                        drawers are static copies: they are linked from the shared page code, and this draft inlines
                        them. */
-extern u8 D_00720BE4[];
+extern u8 gOpenMenuPage[];
 extern s32 D_00723EB4[];
 extern s32 D_00723EB8[];
 extern s32 D_00723EBC[];
 extern s32 D_00723EC0[];
 extern u8 D_00723F9E[];
 extern u8 D_006FF560[];
-extern u8 *D_0023BFBC;
 extern s8 D_0048BF88[];
-extern s8 D_0048BF60[];
+extern s8 gGame[];
 
-s32 count_cbyte_ui_descriptors(u8 *d);
-void draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(u8 *d, s32 n, s32 x);
-void flSetRenderState(s32 a, s32 b);
-void publish_combined_render_mode(s32 a, s32 b);
-void func_006B60E0(void);
-void func_006B8670(void);
-void func_006B66F0(void);
-void func_006B7020(s32 a, u8 b);
+s32 count_sprites(UiSprite *s);
+void draw_ui_sprites(u8 *d, s32 n, s32 x);
+void flSetRenderState(s32 cmd, u32 arg);
+void set_blend_mode(s32 a, s32 b);
+void draw_inventory_screen(void);
+void draw_special_item_list_page(void);
+void draw_file_reader_page(void);
+void Inventory_DrawVirusPercent(void);
 void func_006B72D0(s32 a, u8 b);
 void draw_options_screen(void);
-void draw_four_sixteen_pixel_ui_border_rectangles_candidate(void);
-void emit_full_viewport_color_packet(s32 a, s32 b);
-void tick_item_message_background_and_enqueue_selected_packet_candidate(u8 *w);
+void draw_menu_border(void);
+s32 Sprite2D_FillScreenRect(u8 mode, u32 c);
+void queue_menu_background(u8 *w);
 void Loading_Request(void);
 
-/* Draws the interface's sprites and solid rectangles from a table and sets the render mode for what follows. */
-static void func_006B92B0(void) {
-    s32 n = count_cbyte_ui_descriptors(D_006FF560);
+/* Draws the interface's sprites and solid rectangles from a table and sets the render mode for what follows.
+   File 1 only. */
+static void draw_menu_page_five(void) {
+    s32 n = count_sprites(D_006FF560);
 
-    draw_counted_ui_atlas_sprites_or_solid_rectangles_candidate(D_006FF560, n, -1);
+    draw_ui_sprites(D_006FF560, n, -1);
     flSetRenderState(0x6C, 1);
-    publish_combined_render_mode(4, 5);
+    set_blend_mode(4, 5);
 }
 
-/* Draws the interface page picked by a page number, then its border rectangles, and sets the render mode. */
-static void func_006B9300(void) {
+/* Draws the interface page picked by a page number, then its border rectangles, and sets the render mode.
+   File 1 only. */
+static void draw_item_file_pages(void) {
     switch (D_00723F9E[0]) {
     case 0:
-        func_006B60E0();
+        draw_inventory_screen();
         break;
     case 1:
-        func_006B8670();
+        draw_special_item_list_page();
         break;
     case 2:
-        func_006B66F0();
+        draw_file_reader_page();
         break;
     }
-    draw_four_sixteen_pixel_ui_border_rectangles_candidate();
+    draw_menu_border();
     flSetRenderState(0x6C, 1);
-    publish_combined_render_mode(4, 5);
+    set_blend_mode(4, 5);
 }
 
-/* Sets the render state, draws the full-viewport background and the item message background packet. */
-static void func_006B9390(void) {
+/* Sets the render state, draws the full-viewport background and the item message background packet.
+   File 1 only. */
+static void draw_menu_backdrop(void) {
     flSetRenderState(0x6C, 1);
-    emit_full_viewport_color_packet(0, 0);
+    Sprite2D_FillScreenRect(0, 0);
     flSetRenderState(0xD, 0);
     flSetRenderState(0x5F, 5);
     flSetRenderState(0x60, 0);
     flSetRenderState(0x6C, 0);
-    tick_item_message_background_and_enqueue_selected_packet_candidate(D_0023BFBC);
+    queue_menu_background((u8 *)D_0023BFBC);
     flSetRenderState(0x6C, 1);
     Loading_Request();
     flSetRenderState(0x5F, 5);
     flSetRenderState(0x60, 0);
 }
 
-void registered_ui_render_callback_acquire(void) {
-    if (D_00720BE4[0] != 5) {
-        func_006B9390();
+/* Every frame while the menu is open: draws the backdrop (not on page 5), loads the four textures (resources 0x2600 to
+   0x2603) and, once all are there, draws the page gOpenMenuPage names: 1 the item or file page, 2 page 2, 4 the options
+   screen, 5 page 5; with no page it draws the virus meter instead.
+   File 1 only. */
+void draw_menu_page(void) {
+    if (gOpenMenuPage[0] != 5) {
+        draw_menu_backdrop();
     }
     D_00723EB4[0] = rescache_lookup_current(0x2600);
     D_00723EB8[0] = rescache_lookup_current(0x2601);
@@ -89,22 +95,22 @@ void registered_ui_render_callback_acquire(void) {
         if (D_00723EC0[0] == 0) {
             return;
         }
-        switch (D_00720BE4[0]) {
+        switch (gOpenMenuPage[0]) {
         case 1:
-            func_006B9300();
+            draw_item_file_pages();
             return;
         case 2:
-            func_006B72D0(2, D_00720BE4[0]);
+            func_006B72D0(2, gOpenMenuPage[0]);
             return;
         case 4:
             draw_options_screen();
             return;
         case 5:
-            func_006B92B0();
+            draw_menu_page_five();
             return;
         default:
-            if (D_0048BF88[0] == 0 && D_0048BF60[0] == 2) {
-                func_006B7020(2, D_00720BE4[0]);
+            if (D_0048BF88[0] == 0 && gGame[0] == 2) {
+                Inventory_DrawVirusPercent(2, gOpenMenuPage[0]);
             }
             break;
         }

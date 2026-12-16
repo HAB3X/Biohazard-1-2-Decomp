@@ -28,25 +28,27 @@ extern char D_00238748[]; /* "dm%03d.bin" */
 s32 sprintf(char *s, const char *fmt, ...);
 s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 size);
 
-/* Reads the current room's RDT file into its buffer and records its size. */
+/* Reads the current room's RDT file into its buffer and records its size.
+   Both games. */
 void read_room_rdt(void) {
     char name[0x100];
-    Options *o = &D_00306590;
+    Options *o = &gOptions;
 
-    if (D_00306590.unk17 == 0) {
-        sprintf(name, D_00238590, D_002385A8, o->scenario, o->unk1C, o->unk1E);
+    if (gOptions.useArchives == 0) {
+        sprintf(name, D_00238590, D_002385A8, o->scenario, o->room, o->roomVariant);
         o->rdtSize = gfx_decode_image_dispatch(name, o->unk60, 1, 0);
     } else {
-        sprintf(name, D_002385C0, o->scenario, o->unk1C, o->unk1E);
+        sprintf(name, D_002385C0, o->scenario, o->room, o->roomVariant);
         o->rdtSize = read_room_file(name, o->unk60);
     }
 }
 
-/* Loads the room's RDT file, turns its section offsets into pointers and runs each section's loader. */
+/* Loads the room's RDT file, turns its section offsets into pointers and runs each section's loader.
+   Both games. */
 void load_relocate_dispatch_room_sections(void) {
     u8 *copy[2];
     s32 size[2];
-    Options *o = &D_00306590;
+    Options *o = &gOptions;
     u32 *e;
     u32 *parts;
     RoomPart *p;
@@ -54,17 +56,17 @@ void load_relocate_dispatch_room_sections(void) {
     u8 **copy1;
     s32 *size1;
 
-    memset(D_00306590.unk60, 0, 0x300000);
+    memset(gOptions.unk60, 0, 0x300000);
     read_room_rdt();
-    for (i = 0, e = (u32 *)D_00306590.unk60; i < 32; i++, e += 2) {
-        e[0] = (u32)(D_00306590.unk60 + e[0]);
+    for (i = 0, e = (u32 *)gOptions.unk60; i < 32; i++, e += 2) {
+        e[0] = (u32)(gOptions.unk60 + e[0]);
     }
     parts = (u32 *)o->unk60;
     p = D_00218F20;
     size1 = &size[1];
     copy1 = &copy[1];
     size[0] = 0;
-    copy[0] = (u8 *)((u32)D_00306590.unk60 + 0x180000);
+    copy[0] = (u8 *)((u32)gOptions.unk60 + 0x180000);
     copy[0] = (u8 *)(((u32)copy[0] + 3) & ~3);
     *size1 = 0;
     for (; p->call != 999; p++) {
@@ -107,19 +109,20 @@ void load_relocate_dispatch_room_sections(void) {
 }
 
 /* Load the room's dm file (mode 0: to Options.speech, 1: to unk6C + 0x10000); a missing one
-   leaves a zero word. */
+   leaves a zero word.
+   Both games. */
 void load_scenario_dm_event_file(s32 mode) {
     char name[0x80];
-    Options *o = &D_00306590;
+    Options *o = &gOptions;
     s32 *buf;
     s32 size;
 
     if (mode != 0) {
-        buf = (s32 *)((s32)D_00306590.unk6C + 0x10000);
+        buf = (s32 *)((s32)gOptions.unk6C + 0x10000);
     } else {
-        buf = (s32 *)D_00306590.speech;
+        buf = (s32 *)gOptions.speech;
     }
-    if (D_00306590.unk17 == 0) {
+    if (gOptions.useArchives == 0) {
         sprintf(name, D_00238728, D_00238738, o->scenario);
         size = gfx_decode_image_dispatch(name, buf, 1, 0);
     } else {

@@ -1,7 +1,9 @@
 /* BOTH GAMES | online > lobby > web pages > dialogs > error_page.c */
 /* NETWK.BIN: builds the browser's error page.
 
-   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/browser_error_page.c. */
+   From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/browser_error_page.c.
+
+   BsMakeErrorHtml is not in a step table: Portal_ShowErrorPage (signin_error.c) calls it. */
 
 #include "capcom/common_9.h"
 
@@ -12,9 +14,11 @@ extern char gErrorPageEnd[];
 extern char gErrorPageEndBack[];
 extern char gErrorPageCodeLabel[];
 
-/* Copies n bytes to *cursor and moves *cursor to the copy's last byte (a
+/* BsHtmlMemcpy2: lobby web browser, HTML memcpy 2.
+ * Copies n bytes to *cursor and moves *cursor to the copy's last byte (a
  * string's terminator, which the next piece overwrites). Returns memcpy's
- * result. */
+ * result.
+ * Both games. */
 // src: MH2 0x007417E0
 // src: MH1 0x005FDA50
 void *BsHtmlMemcpy2(char **cursor, const void *src, s32 n) {
@@ -24,9 +28,11 @@ void *BsHtmlMemcpy2(char **cursor, const void *src, s32 n) {
     return copy;
 }
 
-/* Builds the error page in buf: the head, the message, the code's label,
+/* BsMakeErrorHtml: lobby web browser, make error HTML.
+ * Builds the error page in buf: the head, the message, the code's label,
  * the error code, and the end, with a link back to the portal's menu when
- * `back` is set. Each piece's length counts its terminator. */
+ * `back` is set. Each piece's length counts its terminator.
+ * Both games. */
 // src: MH2 0x00741830
 // src: MH1 0x005FDAA0
 void BsMakeErrorHtml(char *buf, char *msg, char *code, s32 back) {

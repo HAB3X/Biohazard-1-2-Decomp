@@ -55,7 +55,7 @@ void flmatSetTrans(void *lpmat, f32 trans_x, f32 trans_y, f32 trans_z);
 void flmatAddTrans2(void *lpmat, const void *trans);
 void flmatGetTrans(void *trans, const void *lpmat);
 void flmatScale33(void *lpmat, f32 scale);
-void scale_all_matrix_components_in_place(void *lpmat, f32 scale);
+void Mat_ScaleAll(void *lpmat, f32 scale);
 void flmatScaleFactor33(void *lpmat, f32 x, f32 y, f32 z);
 void flmatRotX33(void *lpmat, f32 x);
 void flmatRotY33(void *lpmat, f32 y);
@@ -68,10 +68,10 @@ void flmatRotZXY33(void *lpmat, f32 x, f32 y, f32 z);
 void flmatSetXZY33(void *lpmat, f32 x, f32 y, f32 z);
 void flmatSetYXZ33(void *lpmat, f32 x, f32 y, f32 z);
 void flmatRotZYX33(void *lpmat, f32 x, f32 y, f32 z);
-void build_orthonormal_basis_from_zy_inputs_candidate(void *lpmat, const void *dir, const void *up);
-void build_orthonormal_basis_from_xy_inputs_candidate(void *lpmat, const void *a, const void *b);
+void Mat_MakeBasisZAxisZY();
+void Mat_MakeBasisXAxisXY(f32 *m, const f32 *a, const f32 *b);
 void build_orthonormal_basis_from_xz_inputs_candidate(void *lpmat, const void *a, const void *b);
-void build_orthonormal_basis_from_yz_inputs_candidate(void *lpmat, const void *a, const void *b);
+void Mat_MakeBasisYAxisYZ(f32 *m, const f32 *a, const f32 *b);
 
 /* Matrix with matrix. */
 void flmatTranspose33(void *lpmat);
@@ -101,6 +101,6 @@ void flvecCopy(void *lpdst, const void *lpsrc);
 u32 flConvertRtoS(f32 rad);
 
 /* SUBMAIN.BIN: out = v * s */
-void func_003405D0(f32 *out, const f32 *v, f32 s);
+void Vec3_Scale(f32 *out, const f32 *v, f32 s);
 
 #endif

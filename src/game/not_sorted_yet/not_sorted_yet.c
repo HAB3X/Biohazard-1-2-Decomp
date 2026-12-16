@@ -37,7 +37,7 @@ extern WeaponSoundByte D_006E5946[];
 
 void claim_timed_slot(s32 slot, s32 a, s32 b, s32 owner);
 s32 classify_timed_claim_slot_with_explicit_owner_fallback(s32 slot, s32 owner);
-void request_mode0_spk_text_with_explicit_lifetime_priority_and_zero_delay(u16 text, s32 life, s32 delay);
+void TimedText_ShowMode0WithPriority(u16 text, s32 life, s32 delay);
 s32 apply_joint_effect_piece_program_rgb_transform_and_optional_camera_offset_candidate(Obj250L *e, void *part, s16 id);
 void attach_contact_descriptor_from_three_banks_to_owner_packet(DrawObjFull *o, s32 a, s32 b);
 
@@ -54,9 +54,9 @@ extern f32 D_00239CBC;
     (o)->act[1] = (kind); \
     (o)->act[2] = 0; \
     (o)->act[3] = 0
-extern u16 D_003065AC[];
+extern u16 gOptionsRoom[];
 extern u32 D_00387F50[];
-extern DrawObjFull D_00476DD0[];
+extern DrawObjFull gPlayers[];
 extern void (*D_006D52D0[])(DrawObjFull *o);
 extern void (*D_006D5300[])(DrawObjFull *o);
 extern u8 D_006D54C0[];
@@ -64,7 +64,7 @@ extern u8 D_006D5FC8[];
 extern void (*D_006D65A0[])(DrawObjFull *o);
 extern void (*D_006D6600[])(DrawObjFull *o);
 extern s32 D_006D67C4[];
-extern u8 D_0071A000[];
+extern u8 gNetMsg[];
 extern u8 D_0071A001[];
 extern u8 D_0071A003[];
 extern u8 D_0071A004[];
@@ -89,7 +89,7 @@ s32 apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(Dr
 void apply_x_displacement_to_bound_pose_and_linked_entity_candidate(DrawObjFull *o);
 void destroy_first_matching_inventory_content(DrawObjFull *o, s32 content);
 void func_001AF000(s32 kind, u8 *buf, s32 a, s32 size);
-void func_00620530(Obj250L *p);
+s32 Effect_Free(Obj250L *p);
 void install_callback_record_in_mode_selected_bank_without_clearing_payload_candidate(u8 slot, u8 kind, s32 fn,
                                                                                       u8 player);
 void integrate_slider_velocity(DrawObjFull *o);
@@ -97,7 +97,7 @@ s32 is_locally_controlled_actor(DrawObjFull *o);
 s32 is_session_submode_1_or_2(void);
 void or_primary_animation_track_flags_82(DrawObjFull *o);
 s8 reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(DrawObjFull *o);
-void release_render_work_child_matrix_records_candidate(Obj250L *p);
+void Effect_ReleaseParts(Obj250L *p);
 void request_authority_actor_controller_vibration_pattern_from_selector_or_resource_candidate(DrawObjFull *o, s32 a);
 void set_actor_ba0_state_bit_and_initialize_mode_two_random_counters_candidate(DrawObjFull *o, s32 a);
 s8 tick_actor_animation_tracks_candidate(void *o, f32 speed);   /* a DrawObjFull or a Thing */
@@ -114,7 +114,7 @@ typedef struct {
 } MotLayer;
 void dispatch_ce_three_motion_indexed_surface(DrawObjFull *o, f32 speed);
 void dispatch_ce_nine_motion_indexed_surface(DrawObjFull *o, f32 speed);
-void dispatch_twenty_three_active_entity_category_callbacks_candidate(DrawObjFull *o, f32 speed);
+void Enemy_RunMotionEvents(DrawObjFull *o, f32 speed);
 
 /* Item motions' timed events (sounds and effects at frames), by the motion (unk212) and the
    second motion (unk1F2). */
@@ -156,14 +156,14 @@ typedef struct EffectFollow {
 extern Obj250L *D_0023BDDC;
 extern u16 D_0023A794[4];
 extern u16 D_0023A798[4];
-extern u8 D_00343030[];
-u8 sample_child_transform_into_matrix_work_candidate(Obj250L *p, void *part, s32 id);
-void adjust_child_position_relative_to_camera_candidate(Obj250L *p, void *part, f32 dist);
-Obj250L *create_render_work_for_resolved_resource_candidate(s16 id);
-void select_render_work_resource_variant_candidate(Obj250L *p, u16 id, s16 variant);
-void resolve_global_scene_track_header_and_relative_group_pointer(s32 unused, void **out, s32 n);
-void initialize_render_work_child_matrix_records_candidate(Obj250L *p, void *def, void *parts, s32 mask);
-void update_sampled_effect(Obj250L *p);
+extern u8 Effect_DrawQueuedPart[];
+s32 Effect_SamplePartPose(Obj250L *e, void *part, s32 id);
+void Effect_PushPartTowardCamera(Obj250L *o, EffectPart *e, f32 s);
+Obj250L *Effect_AllocForId(s16 id);
+void Effect_SelectVariant(Obj250L *p, u16 id, s16 variant);
+void Effect_FindDefinition(s32 unused, void **out, s32 n);
+void Effect_InitParts();
+void Effect_UpdateStandard(Obj250L *p);
 
 extern u8 *D_0030660C[];
 
@@ -178,7 +178,8 @@ void apply_eight_text_bank_auxiliary_bit_commands_except_selector_two_candidate(
 /* Shows up to two text lines of the given message at fixed screen positions. */
 void display_at_most_two_indexed_resource(s32 msg, u16 color, s32 mode);
 
-/* match: the original builds the "no tags left" test as a value before branching on it. */
+/* match: the original builds the "no tags left" test as a value before branching on it.
+   File 1 only. */
 static inline s32 NoTagsLeft(s32 tags) {
     return !(tags != 0);
 }
@@ -270,7 +271,7 @@ typedef struct {
     f32 scale[3];       /* 0x0B4 */
     f32 unkC0[3];       /* 0x0C0 */
     u8 unkCC[0xF0 - 0xCC];
-    s16 frames[0x12];   /* 0x0F0: per channel (interpolate_one_eighteen_work_parameters) */
+    s16 frames[0x12];   /* 0x0F0: per channel (Effect_StepKeyedChannel) */
     u8 unk114[0x130 - 0x114];
     f32 stepA;          /* 0x130 */
     f32 stepB;          /* 0x134 */
@@ -309,26 +310,27 @@ extern s32 D_003639A0[];        /* [0]: lights */
 extern RoomFx D_00363910[];
 extern s32 D_0036399C[];
 extern u8 D_00389750[];
-extern u8 D_004BEEF0[][0x4C];
+extern u8 gMaterials[][0x4C];
 extern RoomFx2 D_003632F0[];
 extern s32 D_003639A4[];
 extern s8 D_0048BF88[];
 
 void tick_scene_render_program_channels_atlas(Obj250L *p);
-Obj250L *func_00620280(Obj250L *at, u8 list, s8 where);
+Obj250L *Effect_Alloc(Obj250L *at, u8 list, s8 where);
 void instantiate_scene_render_program_work(s32 i);
-Obj250L *create_render_work_with_callback_and_owner_candidate(Obj250L *at, void *update, u8 list, s8 where);
+Obj250L *Effect_SpawnWithOwner(Obj250L *at, void *update, u8 list, s8 where);
 void func_00547530(Obj250L *p);
-void func_003419F0(s32 a);
+void EffectMovie_Request(s32 a);
 void func_00547680(Obj250L *p);
-void set_work_visibility_from_selected_bit_of_global_effect_mask_candidate(Obj250L *p);
-void interpolate_one_eighteen_work_parameters(LightFx *p, LightDef *d, s32 ch, s32 n, s32 k);
+void Effect_ShowFromMask(Obj250L *p);
+void Effect_StepKeyedChannel(LightFx *p, LightDef *d, s32 ch, s32 n, s32 k);
 void func_00347040(f32 x, f32 y, f32 *v, f32 *a, f32 *b);
 f32 camera_halfspace_ramp(f32 near, f32 far, f32 *pos);
 void add_matrix_translation_xyz(f32 x, f32 y, f32 z, f32 *m);
 extern u8 func_00341EB0[];      /* the things' draw function (File 2 has it at another address) */
 
-/* i read through this goes second in first + i (as in the original). */
+/* i read through this goes second in first + i (as in the original).
+   Both games. */
 static inline s32 S32Val(s32 v) {
     return v;
 }
@@ -342,17 +344,18 @@ void initialize_scene_texture_frame_workers(void);
 void instantiate_scene_global_color_program(void);
 
 /* Moves an effect's parts one step of their program on, at the place its followed matrix gives; the frame count
-   restarts when it runs out. */
+   restarts when it runs out.
+   File 1 only. */
 void func_005426E0(Obj250L *e) {
     PartTab *t;
     s32 i;
     s32 id;
 
-    e->unk50 = *e->mtx;
+    e->mtxCopy = *e->mtx;
     flvecApplyMat33(e->ofs, (f32 *)&e->unkC0[0xD8 - 0xC0], (f32 *)e->mtx);
-    if (e->unkE < 0) {
-        e->unkE = e->unk240;
-        e->unk10 = 0;
+    if (e->timer1 < 0) {
+        e->timer1 = e->unk240;
+        e->timer2 = 0;
     }
     t = (PartTab *)e->partIds;
     for (i = 0; i < e->nparts; i++) {
@@ -360,34 +363,37 @@ void func_005426E0(Obj250L *e) {
         e->unkF4[i] = apply_joint_effect_piece_program_rgb_transform_and_optional_camera_offset_candidate(
             e, t->parts[i], id);
     }
-    e->unkE -= 2;
-    e->unk10 += 2;
+    e->timer1 -= 2;
+    e->timer2 += 2;
 }
 
-/* Runs the handler for the actor's action from jtbl_006D4F10. */
+/* Runs the handler for the actor's action from jtbl_006D4F10.
+   File 1 only. */
 void func_00542D00(Thing *t) {
     jtbl_006D4F10[t->act[0]](t);
 }
 
-/* Updates an effect, waits out its delay, then fades it out and frees it. */
+/* Updates an effect, waits out its delay, then fades it out and frees it.
+   File 1 only. */
 void tick_effect_fade_after_delay(Obj250L *p) {
     f32 fade;
     s16 delay;
 
     update_effect_subrecords_candidate(p);
-    delay = p->unk12 - 1;
-    p->unk12 = delay;
+    delay = p->timer3 - 1;
+    p->timer3 = delay;
     if (delay < 0) {
         fade = FIELD(p, f32, 0x214) - FIELD(p, f32, 0xF0);
         FIELD(p, f32, 0x214) = fade;
         if (fade < 0.0f) {
-            release_render_work_child_matrix_records_candidate(p);
-            func_00620530(p);
+            Effect_ReleaseParts(p);
+            Effect_Free(p);
         }
     }
 }
 
-/* As func_005426E0, staying where it is and turning each part by the effect's unk9C. */
+/* As func_005426E0, staying where it is and turning each part by the effect's unk9C.
+   File 1 only. */
 /* match: s32 local for the s16 part id (loaded before the part pointer), declaration order from perm2. */
 void update_effect_subrecords_candidate(Obj250L *e) {
     PartTab *t;
@@ -395,9 +401,9 @@ void update_effect_subrecords_candidate(Obj250L *e) {
     EffectPart *p;
     s32 i;
 
-    if (e->unkE < 0) {
-        e->unkE = e->unk240;
-        e->unk10 = 0;
+    if (e->timer1 < 0) {
+        e->timer1 = e->unk240;
+        e->timer2 = 0;
     }
     t = (PartTab *)e->partIds;
     for (i = 0; i < e->nparts; i++) {
@@ -406,22 +412,25 @@ void update_effect_subrecords_candidate(Obj250L *e) {
         e->unkF4[i] = apply_joint_effect_piece_program_rgb_transform_and_optional_camera_offset_candidate(e, p, id);
         p->unk34 += e->unk9C;
     }
-    e->unkE -= 2;
-    e->unk10 += 2;
+    e->timer1 -= 2;
+    e->timer2 += 2;
 }
 
-/* Returns 0. */
+/* Returns 0.
+   File 1 only. */
 static s32 optional_handler_zero_stub_a(void *a, void *b) {
     return 0;
 }
 
-/* Returns 0. */
+/* Returns 0.
+   File 1 only. */
 static s32 optional_handler_zero_stub_b(void *a, void *b) {
     return 0;
 }
 
 /* Runs the optional handler stub chosen by y (0: a, 1: b) when x is 0; both stubs do nothing and return 0.
-   match: the stubs are static and take the two pointers, so the dispatcher keeps them live and masks y in its own register. */
+   match: the stubs are static and take the two pointers, so the dispatcher keeps them live and masks y in its own register.
+   File 1 only. */
 s32 dispatch_optional_zero_stubs(void *a, void *b, u8 x, u8 y) {
     s32 r = 0;
 
@@ -442,24 +451,26 @@ s32 dispatch_optional_zero_stubs(void *a, void *b, u8 x, u8 y) {
     return r;
 }
 
-/* Before the motions advance: characters' and things' own step. */
+/* Before the motions advance: characters' and things' own step.
+   Both games. */
 void dispatch_actor_category_cleanup_candidate(DrawObjFull *o, f32 speed) {
     if (o->type == 0 || o->type == 1) {
         dispatch_actor_ce_effect(o, speed);
     } else if (o->type == 2) {
-        dispatch_twenty_three_active_entity_category_callbacks_candidate(o, speed);
+        Enemy_RunMotionEvents(o, speed);
     }
 }
 
 /* Whether layer's motion passes frame in this step of speed (twice as fast when Options.unkC
-   is 1), wrapping at the loop. */
+   is 1), wrapping at the loop.
+   Both games. */
 s32 animation_event_crosses_frame_candidate_00543460(DrawObjFull *o, u8 layer, f32 frame, f32 speed) {
     MotLayer *l = (MotLayer *)((u8 *)o + layer * 0x20 + 0x1E4);
 
     if (l->flags & 0x10) {
         return 0;
     }
-    if (D_00306590.unkC == 1) {
+    if (gOptions.halfRate == 1) {
         speed *= 2.0f;
     }
     if (l->loop != 0) {
@@ -479,74 +490,77 @@ s32 animation_event_crosses_frame_candidate_00543460(DrawObjFull *o, u8 layer, f
     return 0;
 }
 
-/* Empty function. */
+/* Empty function.
+   File 1 only. */
 void effect_family_noop(void) {
 }
 
 /* Update of an effect that follows the first live effect whose type matches D_0023A794[unk4]; while the target is
-   below height 0x45D it plays sound 0x2E or 0x2F (at random) at the target's world position every 60 frames. */
+   below height 0x45D it plays sound 0x2E or 0x2F (at random) at the target's world position every 60 frames.
+   File 1 only. */
 void update_periodic_sound_effect(Obj250L *p) {
     Obj250L *target;
     f32 pos[3];
 
-    switch (p->unk8[0]) {
+    switch (p->act[0]) {
     case 0:
         for (target = D_0023BDDC; target != NULL; target = target->next) {
-            if (target->unk0 != 0 && target->unk30 == D_0023A794[p->unk4]) {
+            if (target->active != 0 && target->unk30 == D_0023A794[p->unk4]) {
                 break;
             }
         }
         if (target == NULL) {
-            p->unk8[0] = 2;
+            p->act[0] = 2;
             break;
         }
         p->target = target;
-        p->unkC = 0;
-        p->unk8[0]++;
+        p->timer0 = 0;
+        p->act[0]++;
     case 1:
         target = p->target;
         flmatGetTrans(pos, (f32 *)target->mtx);
         pos[0] += target->pos.x;
         pos[1] += target->pos.y;
         pos[2] += target->pos.z;
-        if (p->unkC == 0) {
+        if (p->timer0 == 0) {
             if (pos[1] < (f32)0x45D) {
                 if (random_number(1) & 1) {
                     request_bank2_sound_remapped(pos, 0x2E);
                 } else {
                     request_bank2_sound_remapped(pos, 0x2F);
                 }
-                p->unkC = 0x3C;
+                p->timer0 = 0x3C;
             }
         } else {
-            p->unkC--;
+            p->timer0--;
         }
         break;
     case 2:
-        func_005436F0(p);
+        Task_Free(p);
         break;
     }
 }
 
 /* Update of an effect that follows the first live effect whose type matches D_0023A798[unk4]; plays sound 0x72 at
-   the target's world position when the target crosses z = 0 going positive. */
+   the target's world position when the target crosses z = 0 going positive.
+   File 1 only. */
 void update_z_crossing_sound_effect(Obj250L *p) {
     Obj250L *target;
     f32 pos[3];
 
-    switch (p->unk8[0]) {
+    switch (p->act[0]) {
     case 0:
         for (target = D_0023BDDC; target != NULL; target = target->next) {
-            if (target->unk0 != 0 && target->unk30 == D_0023A798[p->unk4]) {
+            if (target->active != 0 && target->unk30 == D_0023A798[p->unk4]) {
                 break;
             }
         }
         if (target == NULL) {
-            p->unk8[0] = 2;
+            p->act[0] = 2;
             break;
         }
         p->target = target;
-        p->unk8[0]++;
+        p->act[0]++;
         ((EffectFollow *)p)->lastPos = target->pos;
     case 1:
         target = p->target;
@@ -560,15 +574,16 @@ void update_z_crossing_sound_effect(Obj250L *p) {
         ((EffectFollow *)p)->lastPos = target->pos;
         break;
     case 2:
-        func_005436F0(p);
+        Task_Free(p);
         break;
     }
 }
 
 /* Runs the callback for the actor's class: one table when the game is idle and the actor is flagged, another
-   otherwise. */
+   otherwise.
+   File 1 only. */
 void dispatch_work_class_callback_through(DrawObjFull *o) {
-    if (is_idle() == 1 && o->unkF4[0xC] != 0) {
+    if (is_session_offline() == 1 && o->unkF4[0xC] != 0) {
         D_006D5300[o->type](o);
     } else {
         D_006D52D0[o->type](o);
@@ -576,7 +591,8 @@ void dispatch_work_class_callback_through(DrawObjFull *o) {
 }
 
 /* Rewrites the colour tags of a message so that the selected choice shows in one colour and the others in another.
-   The message's first 64 bytes are searched. */
+   The message's first 64 bytes are searched.
+   File 1 only. */
 void patch_selected_color_markup(s32 msg, s32 sel, s32 tags) {
     s32 left = 0x40;
     u8 *pack = D_0030660C[0];
@@ -605,7 +621,8 @@ void patch_selected_color_markup(s32 msg, s32 sel, s32 tags) {
     }
 }
 
-/* Sets up the light effect for room light i. */
+/* Sets up the light effect for room light i.
+   Both games. */
 void instantiate_scene_render_program_work(s32 i) {
     LightFx *p;
     RoomLight *l;
@@ -619,7 +636,7 @@ void instantiate_scene_render_program_work(s32 i) {
         return;
     }
     l = &D_00363310[i];
-    if ((p = (LightFx *)func_00620280(NULL, 1, 0)) == NULL) {
+    if ((p = (LightFx *)Effect_Alloc(NULL, 1, 0)) == NULL) {
         return;
     }
     p->active = 1;
@@ -676,7 +693,7 @@ void instantiate_scene_render_program_work(s32 i) {
     p->unk19C = l->unk20[1];
     p->light = l;
     if (!(p->unk23A & 0x10)) {
-        p->mtx = (Mat44 *)(*(u8 **)((u8 *)&D_00306590 + VER(0x68, 0x78)) + (p->mtxId << 6));
+        p->mtx = (Mat44 *)(*(u8 **)((u8 *)&gOptions + VER(0x68, 0x78)) + (p->mtxId << 6));
     } else {
         flmatInit((f32 *)&p->own);
         p->mtx = &p->own;
@@ -685,7 +702,8 @@ void instantiate_scene_render_program_work(s32 i) {
     p->index = i;
 }
 
-/* Starts the scene's texture, colour and render program workers. */
+/* Starts the scene's texture, colour and render program workers.
+   Both games. */
 void initialize_scene_texture_color_and_render_program_workers_candidate(void) {
     s32 i;
 
@@ -695,12 +713,13 @@ void initialize_scene_texture_color_and_render_program_workers_candidate(void) {
         instantiate_scene_render_program_work(i);
     }
     if (D_0023BB98 == 1 || D_0023BB94 != 0) {
-        D_0048AE9C[0] = -1;
+        gScriptGlobalMask[0] = -1;
     }
 }
 
 /* Creates a render work item for each texture animation record of the scene, and hooks up the texture of the first
-   plain one. */
+   plain one.
+   Both games. */
 void initialize_scene_texture_frame_workers(void) {
     s32 i;
     RoomFx *f;
@@ -714,20 +733,20 @@ void initialize_scene_texture_frame_workers(void) {
             continue;
         }
         if (f->kind & 0x80) {
-            if ((p = create_render_work_with_callback_and_owner_candidate(NULL, func_00547530, 0, 1)) != NULL) {
+            if ((p = Effect_SpawnWithOwner(NULL, func_00547530, 0, 1)) != NULL) {
                 u8 *q = (u8 *)p;
 
                 q[0x13B] = f->kind & 0x7F;
                 q[0x13F] = q[0x13D] = f->unk1;
                 q[0x13E] = f->unk2;
                 q[0x13C] = f->unk3;
-                p->unk10 = f->unk4;
+                p->timer2 = f->unk4;
             }
         } else {
-            func_003419F0(1);
+            EffectMovie_Request(1);
             if (done == 0) {
                 tex = *(u16 *)(D_00389750 + 0x502C + f->kind * 2);
-                e = D_004BEEF0[tex];
+                e = gMaterials[tex];
                 *(s32 *)(e + 0x44) = rescache_lookup_current(0xFF0);
                 done++;
             }
@@ -735,7 +754,8 @@ void initialize_scene_texture_frame_workers(void) {
     }
 }
 
-/* Creates a render work item for each global colour record of the scene and fills in its start values. */
+/* Creates a render work item for each global colour record of the scene and fills in its start values.
+   Both games. */
 void instantiate_scene_global_color_program(void) {
     s32 i;
     RoomFx2 *f;
@@ -743,15 +763,15 @@ void instantiate_scene_global_color_program(void) {
     s32 k;
 
     for (i = 0, f = D_003632F0; i < D_003639A4[0]; i++, f++) {
-        p = create_render_work_with_callback_and_owner_candidate(NULL, func_00547680, 0, 1);
+        p = Effect_SpawnWithOwner(NULL, func_00547680, 0, 1);
         if (p != NULL) {
             u8 *q = (u8 *)p;
 
-            p->unk0 = 1;
-            p->unk1 = 0;
-            p->unkC = 0;
-            p->unkE = 0;
-            p->unk10 = 0;
+            p->active = 1;
+            p->visible = 0;
+            p->timer0 = 0;
+            p->timer1 = 0;
+            p->timer2 = 0;
             p->unk1FF = i;
             for (k = 0; k < 32; k++) {
                 ((s16 *)(q + 0xF0))[k] = 0;
@@ -768,6 +788,7 @@ void instantiate_scene_global_color_program(void) {
 
 #pragma optimization_level 4
 
+/* Both games. */
 void tick_scene_render_program_channels_atlas(Obj250L *p0) {
     LightFx *p = (LightFx *)p0;
     s32 *dl;
@@ -782,7 +803,7 @@ void tick_scene_render_program_channels_atlas(Obj250L *p0) {
     f32 w[3];
     Mat44 m;
 
-    if ((D_0048AE9C[0] & (1 << p->mtxId)) || D_0048BF88[0] != 0) {
+    if ((gScriptGlobalMask[0] & (1 << p->mtxId)) || D_0048BF88[0] != 0) {
         p->active = p->visible = 1;
     } else {
         p->active = p->visible = 0;
@@ -835,7 +856,7 @@ void tick_scene_render_program_channels_atlas(Obj250L *p0) {
     if (p->group != 0) {
         for (i = 0; i < d->groups[p->group - 1].n; i++) {
             e = &d->parts[d->groups[p->group - 1].first + S32Val(i)];
-            interpolate_one_eighteen_work_parameters(p, d, e->c, e->b, e->a);
+            Effect_StepKeyedChannel(p, d, e->c, e->b, e->a);
         }
     }
     p->col[3] *= p->unk198;
@@ -860,7 +881,7 @@ void tick_scene_render_program_channels_atlas(Obj250L *p0) {
         p->pos[0] = 0.0f;
         p->pos[1] = 0.0f;
         p->pos[2] = 0.0f;
-        flmatSetTrans((f32 *)&p->own, D_00306338[0], D_00306338[1], D_00306338[2]);
+        flmatSetTrans((f32 *)&p->own, gCameraPos[0], gCameraPos[1], gCameraPos[2]);
     }
     if (p->blink != 0) {
         if (*(dl = &p->delay) != 0) {
@@ -906,51 +927,56 @@ void tick_scene_render_program_channels_atlas(Obj250L *p0) {
         p->col[3] *= f;
     }
 end:
-    set_work_visibility_from_selected_bit_of_global_effect_mask_candidate(p0);
+    Effect_ShowFromMask(p0);
 }
 
 #pragma pop
 
-/* Runs the handler for the actor's action from jtbl_006D53C8. */
+/* Runs the handler for the actor's action from jtbl_006D53C8.
+   Both games. */
 void func_00547F30(Thing *t) {
     jtbl_006D53C8[t->act[0]](t);
 }
 
-/* Runs the handler for the actor's action from jtbl_006D5480. */
+/* Runs the handler for the actor's action from jtbl_006D5480.
+   Both games. */
 void func_005488B0(Thing *t) {
     jtbl_006D5480[t->act[0]](t);
 }
 
 /* Starts the thing hidden in action 1, shrinks its value at 0xA8 by its number, seeds its random value and runs its
-   first step. */
+   first step.
+   Both games. */
 void func_005488D0(Thing *t) {
     t->act[0] = 1;
     t->act[1] = 0;
     t->act[2] = 0;
     t->visible = 0;
-    FIELD(t, f32, 0xA8) *= 1.0f - D_00239CBC * (f32)(u32)t->unk5;
+    t->forward[0] *= 1.0f - D_00239CBC * (f32)(u32)t->unk5;
     FIELD(t, s32, 0x234) = random_number(1);
     func_00548970(t);
 }
 
-/* Puts the actor in action 1, substate 0xD7 and starts its random counters. */
+/* Puts the actor in action 1, substate 0xD7 and starts its random counters.
+   Both games. */
 void enter_actor_action_one_d7(DrawObjFull *o) {
     o->unkCDD = 0x7F;
     set_actor_ba0_state_bit_and_initialize_mode_two_random_counters_candidate(o, 1);
-    o->unkC = 0x3C;
+    o->timer0 = 0x3C;
     ENTER_ACTION_ONE(o, 0xD7);
     Char_SaveStart(o);
 }
 
-/* Counts down a vibration timer and puts the actor in action 1, substate 0xD8 when its metric changes; returns 0. */
+/* Counts down a vibration timer and puts the actor in action 1, substate 0xD8 when its metric changes; returns 0.
+   Both games. */
 s32 tick_actor_cdd_metric_and_enter_d8(DrawObjFull *o) {
     u8 metric = o->unkCDD;
 
-    if (o->unkC != 0) {
-        o->unkC--;
+    if (o->timer0 != 0) {
+        o->timer0--;
     } else {
         request_authority_actor_controller_vibration_pattern_from_selector_or_resource_candidate(o, 6);
-        o->unkC = 0x3C;
+        o->timer0 = 0x3C;
     }
     if (metric != reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(o)) {
         ENTER_ACTION_ONE(o, 0xD8);
@@ -960,16 +986,17 @@ s32 tick_actor_cdd_metric_and_enter_d8(DrawObjFull *o) {
 }
 
 /* Counts down a vibration timer and, once the metric has run out and a flag is set, clears a player flag and puts
-   the actor in substate 0xD9; returns 0. */
+   the actor in substate 0xD9; returns 0.
+   Both games. */
 s32 tick_actor_cdd_metric_and_enter_d9(DrawObjFull *o) {
-    if (o->unkC != 0) {
-        o->unkC--;
+    if (o->timer0 != 0) {
+        o->timer0--;
     } else {
         request_authority_actor_controller_vibration_pattern_from_selector_or_resource_candidate(o, 6);
-        o->unkC = 0x3C;
+        o->timer0 = 0x3C;
     }
     if (reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(o) <= 0) {
-        if (FIELD(o, s8, 0x1F1) & 0x40) {
+        if (o->motionTracks[0].event & 0x40) {
             PlayerFlag_Put(0xF, 0, o->kind);
             ENTER_ACTION_ONE(o, 0xD9);
             Char_SaveStart(o);
@@ -978,31 +1005,35 @@ s32 tick_actor_cdd_metric_and_enter_d9(DrawObjFull *o) {
     return 0;
 }
 
-/* Returns 0. */
+/* Returns 0.
+   File 1 only. */
 s32 func_0054E960(void) {
     return 0;
 }
 
-/* Returns 0. */
+/* Returns 0.
+   File 1 only. */
 s32 func_0054E970(void) {
     return 0;
 }
 
-/* Returns 0. */
+/* Returns 0.
+   File 1 only. */
 s32 func_0054E980(void) {
     return 0;
 }
 
-/* As play_action2a_descriptor709268, for action 0x25 and the motion D_006D54C0. */
+/* As play_action2a_descriptor709268, for action 0x25 and the motion D_006D54C0.
+   File 1 only. */
 void actor_motion02fe_phase_sequence(DrawObjFull *o) {
-    o->unk54A |= 0x1F;
+    o->moveFlags |= 0x1F;
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
-        o->unk54F = 0x25;
+        o->motionKind = 0x25;
         o->unkD10[0] = 1;
         Char_SaveStart(o);
         o->act[2]++;
@@ -1021,7 +1052,7 @@ void actor_motion02fe_phase_sequence(DrawObjFull *o) {
         }
         break;
     case 3:
-        o->unk54F = 0;
+        o->motionKind = 0;
         o->unk548 &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
@@ -1036,41 +1067,42 @@ void actor_motion02fe_phase_sequence(DrawObjFull *o) {
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/not_sorted_yet_31_f2.c. */
 /* Update of an effect that samples its parts and shifts each one shown by 15 relative to the camera until its time
-   (unkE, down by 2 a frame) is below 0, then frees it; the first call places it at its offset. */
+   (unkE, down by 2 a frame) is below 0, then frees it; the first call places it at its offset.
+   File 1 only. */
 void update_camera_adjusted_effect(Obj250L *p) {
     EffectPartTable *table;
     void *part;
     u8 r;
     s32 i;
 
-    switch (p->unk8[0]) {
+    switch (p->act[0]) {
     case 0:
-        p->unk8[0]++;
-        p->unk1 = 1;
+        p->act[0]++;
+        p->visible = 1;
         p->flags |= 0x8000;
         p->unk1F8 = *(s32 *)((u8 *)p->unk1F4 + 0x18);
         p->pos.x = p->ofs[0];
         p->pos.y = p->ofs[1];
         p->pos.z = p->ofs[2];
     case 1:
-        p->unkE -= 2;
-        if (p->unkE < 0) {
+        p->timer1 -= 2;
+        if (p->timer1 < 0) {
             if (p->flags & 0x2000) {
-                release_render_work_child_matrix_records_candidate(p);
+                Effect_ReleaseParts(p);
             }
-            func_00620530(p);
+            Effect_Free(p);
             break;
         }
         table = (EffectPartTable *)p->partIds;
         for (i = 0; i < p->nparts; i++) {
             part = table->parts[i];
-            r = sample_child_transform_into_matrix_work_candidate(p, part, table->ids[i]);
+            r = Effect_SamplePartPose(p, part, table->ids[i]);
             p->unkF4[i] = r;
             if (r != 0) {
-                adjust_child_position_relative_to_camera_candidate(p, part, 15.0f);
+                Effect_PushPartTowardCamera(p, part, 15.0f);
             }
         }
-        p->unk10 += 2;
+        p->timer2 += 2;
         break;
     case 2:
         break;
@@ -1078,7 +1110,8 @@ void update_camera_adjusted_effect(Obj250L *p) {
 }
 
 /* Shows a weapon's object at step 0; at step 1 plays the weapon's sound, or when a hit is recorded (0x116 to 0x11A)
-   clears its mark and sets bit 0 of 0x115. */
+   clears its mark and sets bit 0 of 0x115.
+   Both games. */
 /* match: the byte store at +0x116 goes through an integer address (a repeated FIELD() makes an address register). */
 void replace_resource_pose_descriptor_after_initial_visible_phase_or_end_contact_effect(DrawObjFull *o) {
     s8 w = func_00584800(o->kind);
@@ -1090,11 +1123,11 @@ void replace_resource_pose_descriptor_after_initial_visible_phase_or_end_contact
         break;
     case 1:
         o->act[0]++;
-        if (FIELD(o, u8, 0x116) != 0 && ((FIELD(o, u8, 0x117) != 0xFF && FIELD(o, u8, 0x118) != 0xFF) ||
-                                           (FIELD(o, u8, 0x119) != 0xFF && FIELD(o, u8, 0x11A) != 0xFF))) {
+        if (o->touched != 0 && ((o->touch1Type != 0xFF && o->touch1Index != 0xFF) ||
+                                           (o->touch2Type != 0xFF && o->touch2Index != 0xFF))) {
             *(u8 *)((s32)o + 0x116) = 0;
-            FIELD(o, u8, 0x115) |= 1;
-            FIELD(o, s16, 0x12) = 1;
+            o->contactFlags |= 1;
+            o->timer3 = 1;
         } else {
             attach_contact_descriptor_from_three_banks_to_owner_packet(o, D_006E5946[w].v + 0x100, 0);
         }
@@ -1102,20 +1135,22 @@ void replace_resource_pose_descriptor_after_initial_visible_phase_or_end_contact
     }
 }
 
-/* Returns 0. */
+/* Returns 0.
+   File 1 only. */
 s32 actor_action_two_default_zero_stub(void) {
     return 0;
 }
 
 /* Tells whether the actor may break off its action: when it is idle in a zone, or when a control in mask 0xB3F is
-   pressed and its policy allows it. */
+   pressed and its policy allows it.
+   File 1 only. */
 s32 allow_broad_action_interrupt_only_when_ce2_bit80_and_control_mask_b3f(DrawObjFull *o) {
     if (o->type == 0) {
         if (Char_CheckZonesAndIdle(o)) {
             return 1;
         }
     }
-    if (o->unkCE2 & 0x80) {
+    if (o->motionPassed & 0x80) {
         if (o->ctrl.cur & 0xB3F) {
             if (apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(o)) {
                 return 1;
@@ -1126,14 +1161,15 @@ s32 allow_broad_action_interrupt_only_when_ce2_bit80_and_control_mask_b3f(DrawOb
 }
 
 /* Puts the actor in action 2, substate 1 when its resource and a control bit allow it (returns 1), else applies
-   the control policy and returns 0. */
+   the control policy and returns 0.
+   Both games. */
 s32 enter_resource_state_one_on_low_control_bits_else_run_policy_but_return_zero(DrawObjFull *o) {
     if (o->type == 0) {
         if (Char_CheckZonesAndIdle(o)) {
             return 1;
         }
     }
-    if ((u16)o->unkCA8 != 0 && (o->ctrl.cur & 3)) {
+    if ((u16)o->weaponKind != 0 && (o->ctrl.cur & 3)) {
         o->act[0] = 2;
         o->act[1] = 1;
         o->act[2] = 0;
@@ -1146,14 +1182,15 @@ s32 enter_resource_state_one_on_low_control_bits_else_run_policy_but_return_zero
 }
 
 /* Tells whether the actor may break off its action: when it is idle in a zone, or when a control in mask 0xB3F is
-   pressed and its policy allows it. */
+   pressed and its policy allows it.
+   File 1 only. */
 s32 allow_second_broad_action_interrupt_only_when_ce2_bit80_and_control_mask_b3f(DrawObjFull *o) {
     if (o->type == 0) {
         if (Char_CheckZonesAndIdle(o)) {
             return 1;
         }
     }
-    if (o->unkCE2 & 0x80) {
+    if (o->motionPassed & 0x80) {
         if (o->ctrl.cur & 0xB3F) {
             if (apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(o)) {
                 return 1;
@@ -1163,14 +1200,15 @@ s32 allow_second_broad_action_interrupt_only_when_ce2_bit80_and_control_mask_b3f
     return 0;
 }
 
-/* Returns 1 when the actor holds item 0x198 in an active slot; takes an inactive copy out of its inventory. */
+/* Returns 1 when the actor holds item 0x198 in an active slot; takes an inactive copy out of its inventory.
+   Both games. */
 s32 check_inventory_content_198_and_remove_inactive_first_match(DrawObjFull *o) {
     u8 slot = Char_FindItemSlot(o, 0x198);
 
     if (slot == 0) {
         return 0;
     }
-    if (D_003967D0[slot].active == 0) {
+    if (gRoomItems[slot].active == 0) {
         Char_TakeOutItem(o, slot);
         Char_TidyItems(o);
         return 0;
@@ -1178,13 +1216,15 @@ s32 check_inventory_content_198_and_remove_inactive_first_match(DrawObjFull *o) 
     return 1;
 }
 
-/* Runs the handler for the actor's action from jtbl_006D5BD8. */
+/* Runs the handler for the actor's action from jtbl_006D5BD8.
+   Both games. */
 void func_0055F560(Thing *t) {
     jtbl_006D5BD8[t->act[0]](t);
 }
 
 /* Job step: claims the item's slot for o for 300 frames, then waits for the answer: step 3 when o got it, step 2
-   (with a message for our player) when somebody else has it. */
+   (with a message for our player) when somebody else has it.
+   File 1 only. */
 /* match: the claim slot is read into a local before the first test (the original loads it in the branch delay slot). */
 void func_00571820(Job *job, DrawObjFull *o) {
     s32 slot = job->args[2];
@@ -1200,7 +1240,7 @@ void func_00571820(Job *job, DrawObjFull *o) {
         job->step = 2;
         job->unk5 = 0;
         if (o->isNpc == 0 && job->args[0] == 10) {
-            request_mode0_spk_text_with_explicit_lifetime_priority_and_zero_delay(job->args[4], 0x3C, 0);
+            TimedText_ShowMode0WithPriority(job->args[4], 0x3C, 0);
         }
         break;
     case 1:
@@ -1212,7 +1252,8 @@ void func_00571820(Job *job, DrawObjFull *o) {
     }
 }
 
-/* Tells whether four digit bytes of a task match the given four-digit code. */
+/* Tells whether four digit bytes of a task match the given four-digit code.
+   Both games. */
 s32 compare_four_task_digit_bytes_against_code(u8 *task, u8 *code) {
     if (code[0] == task[0x14] && code[1] == task[0x16] && code[2] == task[0x18] && code[3] == task[0x1A]) {
         return 1;
@@ -1220,6 +1261,7 @@ s32 compare_four_task_digit_bytes_against_code(u8 *task, u8 *code) {
     return 0;
 }
 
+/* Both games. */
 void display_at_most_two_indexed_resource(s32 msg, u16 color, s32 mode) {
     s32 *p;
     s32 n;
@@ -1241,19 +1283,21 @@ void display_at_most_two_indexed_resource(s32 msg, u16 color, s32 mode) {
     }
 }
 
-/* Shows vol lines of the text table ch, for file frames, with priority 0. */
+/* Shows vol lines of the text table ch, for file frames, with priority 0.
+   Both games. */
 // src: MH1 0x001009B0
 void str_play_vol(int ch, int file, int vol) {
     str_play_sub(ch, file, vol, 0);
 }
 
 /* Counts down the actor's wait, then moves it to its next substate with the sliding contact flag set; until then
-   slides it. */
+   slides it.
+   File 1 only. */
 void enable_sliding_contact_flag(DrawObjFull *o) {
     /* match: the s16 temporary gives the original's sign re-extension of the decremented halfword. */
-    s16 t = o->unkC - 1;
+    s16 t = o->timer0 - 1;
 
-    o->unkC = t;
+    o->timer0 = t;
     if (t < 0) {
         o->act[1] = 3;
         o->act[2] = 0;
@@ -1264,84 +1308,90 @@ void enable_sliding_contact_flag(DrawObjFull *o) {
     }
 }
 
-/* Counts down a pause, then starts the actor's return along positive x with a sound and a 480-frame timer. */
+/* Counts down a pause, then starts the actor's return along positive x with a sound and a 480-frame timer.
+   File 1 only. */
 void begin_positive_x_return_after_pause(DrawObjFull *o) {
     /* match: the s16 temporary gives the original's sign re-extension of the decremented halfword. */
-    s16 t = o->unkC - 1;
+    s16 t = o->timer0 - 1;
 
-    o->unkC = t;
+    o->timer0 = t;
     if (t < 0) {
         o->act[1]++;
-        o->unkC0[0] = 5.75f;
-        o->unkCC[0] = 0.0f;
-        o->unkF0 = 5.75f;
-        o->unkD8[0] = 0.0f;
-        o->unkC = 0x1E0;
-        request_bank2_sound_remapped(o->unk38, 0x7A);
+        o->vel[0] = 5.75f;
+        o->accel[0] = 0.0f;
+        o->moveScale = 5.75f;
+        o->pushLocal[0] = 0.0f;
+        o->timer0 = 0x1E0;
+        request_bank2_sound_remapped(o->pos, 0x7A);
     }
 }
 
-/* Moves the actor along x and, when it reaches its limit, snaps it to its home position and ends the move. */
+/* Moves the actor along x and, when it reaches its limit, snaps it to its home position and ends the move.
+   File 1 only. */
 void advance_positive_x_return_and_snap(DrawObjFull *o) {
     integrate_slider_velocity(o);
     apply_x_displacement_to_bound_pose_and_linked_entity_candidate(o);
-    if (!(o->unk38[0] < FIELD(o, f32, 0x508))) {
+    if (!(o->pos[0] < FIELD(o, f32, 0x508))) {
         o->act[0] = 3;
         o->act[1] = 0;
-        *(Vec3 *)o->unk38 = *(Vec3 *)D_006D5FC8;
+        *(Vec3 *)o->pos = *(Vec3 *)D_006D5FC8;
     }
 }
 
 /* Sets byte 0x40 of an enemy set and, in an online session, sends it to the other players as message 0x39; online a set
-   whose unk2B is 1 stays as it is. */
+   whose unk2B is 1 stays as it is.
+   Both games. */
 void write_record40_and_optionally_send_type39_event_candidate(EnemySet *rec, u8 value) {
     if (is_session_submode_1_or_2() == 1) {
-        if (rec->unk2B == 1) {
+        if (rec->scripted == 1) {
             return;
         }
-        D_0071A000[0] = 0x39;
+        gNetMsg[0] = 0x39;
         D_0071A001[0] = 6;
         D_0071A003[0] = rec->index;
         D_0071A004[0] = value;
-        func_001AF000(8, D_0071A000, 0, 4);
+        func_001AF000(8, gNetMsg, 0, 4);
     }
     rec->unk3B[5] = value;
 }
 
-/* Sets byte 0x39 of an enemy set the same way, with message 0x34. */
+/* Sets byte 0x39 of an enemy set the same way, with message 0x34.
+   File 1 only. */
 void write_record39_and_optionally_send(EnemySet *rec, u8 value) {
     if (is_session_submode_1_or_2() == 1) {
-        if (rec->unk2B == 1) {
+        if (rec->scripted == 1) {
             return;
         }
-        D_0071A000[0] = 0x34;
+        gNetMsg[0] = 0x34;
         D_0071A001[0] = 6;
         D_0071A003[0] = rec->index;
         D_0071A005[0] = value;
-        func_001AF000(8, D_0071A000, 0, 4);
+        func_001AF000(8, gNetMsg, 0, 4);
     }
     rec->unk39 = value;
 }
 
-/* Sets byte 0x2A of an enemy set the same way, with message 0x32. */
+/* Sets byte 0x2A of an enemy set the same way, with message 0x32.
+   File 1 only. */
 void write_record2a_and_optionally_send(EnemySet *rec, u8 value) {
     if (is_session_submode_1_or_2() == 1) {
-        if (rec->unk2B == 1) {
+        if (rec->scripted == 1) {
             return;
         }
-        D_0071A000[0] = 0x32;
+        gNetMsg[0] = 0x32;
         D_0071A001[0] = 6;
         D_0071A003[0] = rec->index;
         D_0071A005[0] = value;
-        func_001AF000(8, D_0071A000, 0, 4);
+        func_001AF000(8, gNetMsg, 0, 4);
     }
-    rec->unk2A = value;
+    rec->hiddenStep = value;
 }
 
 /* Runs the callback for the actor's class: one table when the game is idle and the actor is flagged, another
-   otherwise. */
+   otherwise.
+   Both games. */
 void dispatch_guest_callback_category(DrawObjFull *o) {
-    if (is_idle() == 1 && o->unkF4[0xC] != 0) {
+    if (is_session_offline() == 1 && o->unkF4[0xC] != 0) {
 #ifdef VERSION_F2
         D_0074DEA0[o->type](o);
 #else
@@ -1356,7 +1406,8 @@ void dispatch_guest_callback_category(DrawObjFull *o) {
     }
 }
 
-/* Tells whether four digit bytes of a task match the given four-digit code. */
+/* Tells whether four digit bytes of a task match the given four-digit code.
+   Both games. */
 s32 compare_four_task_digit_bytes_code(u8 *task, u8 *code) {
     if (code[0] == task[0x14] && code[1] == task[0x16] && code[2] == task[0x18] && code[3] == task[0x1A]) {
         return 1;
@@ -1364,34 +1415,39 @@ s32 compare_four_task_digit_bytes_code(u8 *task, u8 *code) {
     return 0;
 }
 
-/* Sets event flag 0x28 when the scenario is 0x23 and the room is 0x20. */
+/* Sets event flag 0x28 when the scenario is 0x23 and the room is 0x20.
+   File 1 only. */
 void set_flag28_only_for_scenario23(void) {
-    if (D_003065AA[0] == 0x23) {
-        if (D_003065AC[0] == 0x20) {
+    if (gOptionsScenario[0] == 0x23) {
+        if (gOptionsRoom[0] == 0x20) {
             EvFlag_PutAsOurs(0x28, 1);
         }
     }
 }
 
-/* Job: destroys the first item 0x34C2 its player carries and ends. */
+/* Job: destroys the first item 0x34C2 its player carries and ends.
+   File 1 only. */
 void consume_inventory_content34C2(Job *j) {
-    destroy_first_matching_inventory_content(&D_00476DD0[j->player], 0x34C2);
+    destroy_first_matching_inventory_content(&gPlayers[j->player], 0x34C2);
     Job_Clear(j);
 }
 
-/* Job: clears the player flag args[0] for the job's player and ends. */
+/* Job: clears the player flag args[0] for the job's player and ends.
+   File 1 only. */
 void clear_flag60_for_record_owner(Job *j) {
     PlayerFlag_Put(j->args[0], 0, j->player);
     Job_Clear(j);
 }
 
-/* Job: sets the player flag args[0] for the job's player and ends. */
+/* Job: sets the player flag args[0] for the job's player and ends.
+   Both games. */
 void set_flag60_for_record_owner(Job *j) {
     PlayerFlag_Put(j->args[0], 1, j->player);
     Job_Clear(j);
 }
 
-/* NOT USED BY FILE 2: its own is in game/not_sorted_yet/not_sorted_yet_31_f2.c. */
+/* NOT USED BY FILE 2: its own is in game/not_sorted_yet/not_sorted_yet_31_f2.c.
+   File 1 only. */
 void dispatch_ce_three_motion_indexed_surface(DrawObjFull *o, f32 speed) {
     switch (o->unk212) {
     case 0x65:
@@ -1469,7 +1525,8 @@ void dispatch_ce_three_motion_indexed_surface(DrawObjFull *o, f32 speed) {
 }
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/not_sorted_yet_41_f2.c. */
-/* The same for another item's motions. */
+/* The same for another item's motions.
+   File 1 only. */
 void dispatch_ce_nine_motion_indexed_surface(DrawObjFull *o, f32 speed) {
     switch (o->unk212) {
     case 0x65:
@@ -1516,7 +1573,8 @@ void dispatch_ce_nine_motion_indexed_surface(DrawObjFull *o, f32 speed) {
 }
 
 /* Starts a message's camera cut from a chunk: each channel in an entry's mask (the first one set) gets the entry's
-   keys, and the cut ends at the last time of channel 1. */
+   keys, and the cut ends at the last time of channel 1.
+   Both games. */
 void install_camera_chunk_channels(u8 *data) {
     CutEntry *entry;
     u32 mask;
@@ -1554,12 +1612,14 @@ void install_camera_chunk_channels(u8 *data) {
     }
 }
 
-/* Empty function. */
+/* Empty function.
+   File 1 only. */
 void collision_proxy_type_ten_empty_original(void) {
 }
 
 /* For a collision proxy of a locally controlled class 0 actor, queues the actor's callback record and stores the
-   proxy's value. */
+   proxy's value.
+   File 1 only. */
 void collision_proxy_request_class_zero_actor(DrawObjFull *proxy) {
     DrawObjFull *a = (DrawObjFull *)proxy->model;
 
@@ -1572,9 +1632,10 @@ void collision_proxy_request_class_zero_actor(DrawObjFull *proxy) {
     }
 }
 
-/* Sets the three floats at 4 of o's model's D_004BEEF0 entry. */
+/* Sets the three floats at 4 of o's model's gMaterials entry.
+   Both games. */
 void set_three_model_instance_scale_fields(void *o, f32 x, f32 y, f32 z) {
-    u8 *e = D_004BEEF0[FIELD(FIELD(o, void *, 0x34), u16, 0x8)];
+    u8 *e = gMaterials[FIELD(FIELD(o, void *, 0x34), u16, 0x8)];
 
     FIELD(e, f32, 0x4) = x;
     FIELD(e, f32, 0x8) = y;
@@ -1582,31 +1643,32 @@ void set_three_model_instance_scale_fields(void *o, f32 x, f32 y, f32 z) {
 }
 
 /* Creates the effect of resource 1 at pos, following a copy of the matrix when one is given, with a variant number,
-   and starts its parts. */
+   and starts its parts.
+   File 1 only. */
 void create_delayed_sample_effect(Mat44 *basis, f32 *pos, u8 variant) {
     Obj250L *p;
     void *table[2];
     void *def;
     void *parts;
 
-    if ((p = create_render_work_for_resolved_resource_candidate(1)) != NULL) {
-        select_render_work_resource_variant_candidate(p, 1, -1);
-        resolve_global_scene_track_header_and_relative_group_pointer((s32)p, table, (u16)p->unk206);
+    if ((p = Effect_AllocForId(1)) != NULL) {
+        Effect_SelectVariant(p, 1, -1);
+        Effect_FindDefinition((s32)p, table, (u16)p->unk206);
         def = table[0];
         parts = table[1];
-        p->unk0 = 1;
-        p->update = update_sampled_effect;
+        p->active = 1;
+        p->update = Effect_UpdateStandard;
         p->unk4 = variant;
-        p->draw = D_00343030;
+        p->draw = Effect_DrawQueuedPart;
         p->ofs[0] = pos[0];
         p->ofs[1] = pos[1];
         p->ofs[2] = pos[2];
         p->mtx = NULL;
         if (basis != NULL) {
-            flmatCopy((f32 *)&p->unk50, (f32 *)basis);
-            p->mtx = &p->unk50;
+            flmatCopy((f32 *)&p->mtxCopy, (f32 *)basis);
+            p->mtx = &p->mtxCopy;
         }
         p->flags = 0x1A193;
-        initialize_render_work_child_matrix_records_candidate(p, def, parts, -0xF);
+        Effect_InitParts(p, def, parts, -0xF);
     }
 }

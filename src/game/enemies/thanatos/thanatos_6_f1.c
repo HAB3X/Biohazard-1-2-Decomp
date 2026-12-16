@@ -7,14 +7,14 @@
 #include "savedtarget.h"
 #include "vu0.h"
 
-extern u8 D_0023BF7C;
+extern u8 gFrameStep;
 extern Thing *D_0023BFF4;
 extern void (*D_0023B290[2])(Thing *);
 extern void (*D_00707AF8[])(Thing *);
 extern s8 D_0023B2EE[8];
 extern s8 D_0023B310[8];
-extern s16 D_0023C000;
-extern DrawObjFull D_00476DD0[];       /* the players */
+extern s16 gSharedLoopCounter;
+extern DrawObjFull gPlayers[];       /* the players */
 
 s32 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 void func_006C4300(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
@@ -22,18 +22,19 @@ s8 gate_related_actor_admission_by_room_owner_authority_candidate(Thing *t, void
 void func_006C4410(Thing *t);
 void PlayerFlag_Put(s32 id, s32 on, u8 player);
 s32 Thing_PickTarget(Thing *t, s32 range);
-void func_006C4640(Thing *t);
-void func_00340560(Vec3 *out, Vec3 *a, Vec3 *b);
+void Thanatos_PickSpottedAction(Thing *t);
+void Vec3_Sub();
 s32 test_actor_6f18a0_target_class_is_one(Thing *t);
 
-/* Action 1, step 1: turns round with motion 7, then waits for a target (action 5). */
-void func_006BFD40(Thing *t) {
+/* Action 1, step 1: turns round with motion 7, then waits for a target (action 5).
+   File 1 only. */
+void Thanatos_TurnAndWaitStep(Thing *t) {
     t->parts[33] |= 1;
     switch (t->act[2]) {
     case 0xFF:
         t->act[2] = 1;
         func_006C4300(t, 7, 0, 0.0f, 10.0f);
-        t->unkC36 = 0x3C;
+        t->tellOthers = 0x3C;
         break;
     case 0:
         t->act[2] = 1;
@@ -42,12 +43,12 @@ void func_006BFD40(Thing *t) {
     case 1:
         if (tick_actor_animation_tracks_candidate(t, 1.0f) != 0) {
             t->act[2]++;
-            FIELD(t, s16, 0xC) = 2 / D_0023BF7C;
+            t->timer0 = 2 / gFrameStep;
         }
         break;
     case 2:
         tick_actor_animation_tracks_candidate(t, 1.0f);
-        if (--FIELD(t, s16, 0xC) <= 0) {
+        if (--t->timer0 <= 0) {
             t->act[0] = 5;
             t->act[1] = 0;
             t->act[2] = 0;
@@ -59,7 +60,8 @@ void func_006BFD40(Thing *t) {
 }
 
 /* Starts action 7 (sub-step 0xFF) at the place and heading it has saved (0xD14, 0xD4C). In rooms 0x50 and 0x56 a table
-   picks step 0 or 1; elsewhere it is step 0. */
+   picks step 0 or 1; elsewhere it is step 0.
+   File 1 only. */
 void func_006C0840(Thing *t) {
     t->act[0] = 7;
     t->act[1] = 0;
@@ -85,8 +87,9 @@ void func_006C0840(Thing *t) {
     t->rot[1] = FIELD(t, s16, 0xD4C);
 }
 
-/* Whether its route point (unkC44) is the place saved at 0xD14. */
-u8 func_006C08F0(Thing *t) {
+/* Whether its route point (unkC44) is the place saved at 0xD14.
+   File 1 only. */
+u8 Thanatos_IsRouteSetToSavedPlace(Thing *t) {
     if (FIELD(t, f32, 0xD14) != ((f32 *)t->unkC44)[0]) {
         return 0;
     }
@@ -96,9 +99,10 @@ u8 func_006C08F0(Thing *t) {
     return FIELD(t, f32, 0xD1C) == ((f32 *)t->unkC44)[2];
 }
 
-/* Whether its route point (unkC44) is where to stand for the door it is heading for (0xABC). */
-u8 func_006C0950(Thing *t) {
-    if (FIELD(t, f32, 0xABC) != ((f32 *)t->unkC44)[0]) {
+/* Whether its route point (unkC44) is where to stand for the door it is heading for (0xABC).
+   File 1 only. */
+u8 Thanatos_IsRouteSetToDoor(Thing *t) {
+    if (t->standPos[0] != ((f32 *)t->unkC44)[0]) {
         return 0;
     }
     if (FIELD(t, f32, 0xAC0) != ((f32 *)t->unkC44)[1]) {
@@ -107,10 +111,11 @@ u8 func_006C0950(Thing *t) {
     return FIELD(t, f32, 0xAC4) == ((f32 *)t->unkC44)[2];
 }
 
-/* Action 5, waiting: goes for a target as soon as it has one, else runs the function of its current step. */
-void func_006C09B0(Thing *t) {
+/* Action 5, waiting: goes for a target as soon as it has one, else runs the function of its current step.
+   File 1 only. */
+void Thanatos_Wait(Thing *t) {
     if (Thing_PickTarget(t, 0xFA) != 0) {
-        func_006C4640(t);
+        Thanatos_PickSpottedAction(t);
         return;
     }
     t->parts[33] |= 1;
@@ -128,13 +133,14 @@ typedef struct {
     f32 unkAD0[2]; /* 0xAD0 */
 } V6C0BE0;
 
-s32 test_actor_room_owner_authority_when_session_submode_requires_it_candidate(Thing *t);
+s32 Enemy_IsRunByThisMachine(Thing *t);
 s8 func_006C4850(u16 scenario, f32 *pos);
-s8 resolve_next_route_edge_pose(Thing *t, f32 *a, f32 *b, f32 *c);
+s32 Enemy_FindNextRouteDoorPose(DrawObjFull *o, s8 *edge, s16 *frame, Vec3 *pos);
 
 /* Compares where it stands with the door it is heading for, by func_006C4850's number for a place in the room. 0 when
    it is not ours to run, is in room 0x56, knows a player (over 250) or has no door to go to; 1 for the same number (and
-   in any room but 0x50), 2 when the door's is higher, 3 when it is lower. */
+   in any room but 0x50), 2 when the door's is higher, 3 when it is lower.
+   File 1 only. */
 s32 func_006C0BE0(Thing *t) {
     V6C0BE0 *v = (V6C0BE0 *)t;
     s16 i;
@@ -142,18 +148,18 @@ s32 func_006C0BE0(Thing *t) {
     s8 theirs;
     s32 result;
 
-    if (!(test_actor_room_owner_authority_when_session_submode_requires_it_candidate(t) & 0xFF)) {
+    if (!(Enemy_IsRunByThisMachine(t) & 0xFF)) {
         return 0;
     }
     if (t->scenario == 0x56) {
         return 0;
     }
     for (i = 0; i < 4; i++) {
-        if (t->unkBF8[0][i] > 0xFA) {
+        if (t->interest[0][i] > 0xFA) {
             return 0;
         }
     }
-    if (resolve_next_route_edge_pose(t, v->unkAD0, v->unkAC8, v->unkABC) == 0) {
+    if (Enemy_FindNextRouteDoorPose(t, v->unkAD0, v->unkAC8, v->unkABC) == 0) {
         return 0;
     }
     if (t->scenario == 0x56 || t->scenario == 0x50) {
@@ -179,7 +185,8 @@ s32 func_006C0BE0(Thing *t) {
 }
 #endif
 
-/* Action 7: runs the function of its current step, or picks another action when it has no target. */
+/* Action 7: runs the function of its current step, or picks another action when it has no target.
+   File 1 only. */
 void func_006C23B0(Thing *t) {
     Thing *target = t->target;
 
@@ -192,15 +199,16 @@ void func_006C23B0(Thing *t) {
     PlayerFlag_Put(0x50, 1, 0);
 }
 
-/* Which of the four players it would notice within 500 behind it (turned half round for the test), or -1. */
-s8 func_006C4A00(Thing *t) {
-    DrawObjFull *p = D_00476DD0;
+/* Which of the four players it would notice within 500 behind it (turned half round for the test), or -1.
+   File 1 only. */
+s8 Thanatos_FindPlayerBehind(Thing *t) {
+    DrawObjFull *p = gPlayers;
 
     t->rot[1] ^= 0x8000;
-    for (D_0023C000 = 0; D_0023C000 < 4; D_0023C000++) {
+    for (gSharedLoopCounter = 0; gSharedLoopCounter < 4; gSharedLoopCounter++) {
         if (gate_related_actor_admission_by_room_owner_authority_candidate(t, p, 0x5550, 0x14, 500.0f)) {
             t->rot[1] ^= 0x8000;
-            return D_0023C000;
+            return gSharedLoopCounter;
         }
         p++;
     }
@@ -209,13 +217,14 @@ s8 func_006C4A00(Thing *t) {
 }
 
 /* When the saved action is 1, 5 or 6, works out the way and the turn to the saved place, and whether it is more than
-   200 away. Returns 1 when it is less than 500 away. */
+   200 away. Returns 1 when it is less than 500 away.
+   File 1 only. */
 s32 test_actor_6f18a0_cached_target_range(Thing *t) {
     SavedTargetThing *v = (SavedTargetThing *)t;
     f32 d;
 
     if (test_actor_6f18a0_target_class_is_one(t) != 0) {
-        func_00340560((Vec3 *)v->toTarget, (Vec3 *)v->savedPos, (Vec3 *)t->pos);
+        Vec3_Sub((Vec3 *)v->toTarget, (Vec3 *)v->savedPos, (Vec3 *)t->pos);
         d = flvecCalcLength((Vec3 *)v->toTarget);
         v->turnError = v->savedYaw - v->yaw;
         if (d >= 500.0f) {

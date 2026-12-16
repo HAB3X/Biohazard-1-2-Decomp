@@ -9,7 +9,8 @@
 extern u32 D_00213720[];   /* 16-colour palette of the boot image */
 extern u8 D_00213760[];    /* boot image: 256x32, 4 bits per pixel */
 
-/* Resets the graphics hardware, clears video memory and draws the boot image with its palette. */
+/* Resets the graphics hardware, clears video memory and draws the boot image with its palette.
+   Both games. */
 void init_boot_graphics_and_image(void) {
     sceGsDBuff db;
     sceGsLoadImage gp;

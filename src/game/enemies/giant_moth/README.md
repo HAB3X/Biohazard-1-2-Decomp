@@ -19,7 +19,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Moth_Move` | Action 1 |
 | `Moth_Idle` | Action 1, step 0 |
 | `Moth_LeaveWall` | Action 1, step 1 |
-| `Moth_Glide` | Action 1, step 4 |
+| `Moth_GlideToSentPose` | Action 1, step 4 |
 | `Moth_Attack` | Action 2 |
 | `Moth_Hurt` | Action 3 |
 | `Moth_HurtOnWall` | Action 3, step 0 |
@@ -43,7 +43,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Moth_HurtMotion` | The motion for a hit in the air: by how hard it was, where it landed and which side the attacker is on |
 | `Moth_SideStep` | Drops off the wall to whichever side has more room (other motions when it is falling already) |
 | `Moth_ProbeWall` | Looks for a wall within reach, at an angle to its heading |
-| `Moth_TickEffect` | Gives off an effect and a sound every so often: every 60 frames while idle, every 15 otherwise |
+| `Moth_EmitEffectAndShot` | Every 60 frames while idle and every 15 otherwise, spawns an effect, fires a shot from bone 3 and requests a sound |
 
 Drafts that do not match the game yet: `Moth_StayOutsideWalls`.
 

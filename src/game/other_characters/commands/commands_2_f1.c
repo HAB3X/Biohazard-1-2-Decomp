@@ -95,7 +95,8 @@ typedef struct {
 extern SavedRec D_003614F0[];
 
 /* Runs the room's script while the NPC lives; when it is hurt or dead, sets its state, zeroes its health and sends
-   the change. */
+   the change.
+   File 1 only. */
 void classify_command_admission_or_tick_room(Npc *n) {
     s32 life = Npc_GetLifeState(n);
 
@@ -105,17 +106,18 @@ void classify_command_admission_or_tick_room(Npc *n) {
         return;
     }
     if (life == 1) {
-        n->unkFCF = 3;
+        n->state = 3;
     } else {
-        n->unkFCF = 4;
-        n->unk544 = 0;
+        n->state = 4;
+        n->hp = 0;
         publish_zero_actor_transition_payload_candidate(n->slot);
     }
     pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(n, 0);
 }
 
 /* Phase 0 clears the actor's held action bytes (when held) and makes it visible, then both phases wait for bit 0 of
-   D_0048AD94 and advance the room route script phase. */
+   D_0048AD94 and advance the room route script phase.
+   File 1 only. */
 void idle_until_global_4b9c04_bit_one_then_advance_room_route_phase_candidate(Thing *t) {
     ScenView *v = (ScenView *)t;
 
@@ -142,7 +144,8 @@ void idle_until_global_4b9c04_bit_one_then_advance_room_route_phase_candidate(Th
 }
 
 /* Runs a six-stage route: it appears at the start, walks to each of two waypoints (the next stage begins within 50 units
-   of the point), then turns, ends the walk motion and finally stands. */
+   of the point), then turns, ends the walk motion and finally stands.
+   File 1 only. */
 #ifdef NON_MATCHING /* 164 against 165 instructions: the jump table and every stage now match except the stage 0 position copy, where the original reloads the start address (sp+0x40) into a register after the motion switch and reads the three floats through it, while this reads them straight from the stack; the code after that point is one word off */
 void tick_six_substate_room_two_two_waypoint_and_motion_d_sequence_candidate(RouteNpc *n) {
     RouteWaypoints waypoints = D_006FBB30;
@@ -186,7 +189,8 @@ void tick_six_substate_room_two_two_waypoint_and_motion_d_sequence_candidate(Rou
 }
 #endif
 
-/* Saves the actor's position, facing, room and phase into its slot of the saved record table. */
+/* Saves the actor's position, facing, room and phase into its slot of the saved record table.
+   File 1 only. */
 void save_actor_6d6de0_transform(Thing *t) {
     SavedRec *r = &D_003614F0[FIELD(t, u8, 0xFB5)];
 
@@ -197,7 +201,8 @@ void save_actor_6d6de0_transform(Thing *t) {
 }
 
 /* Runs the room script while the NPC lives; when it is hurt or dead, sets its state, zeroes its health and sends
-   the change. */
+   the change.
+   File 1 only. */
 void classify_command_admission_or_tick(Npc *n) {
     s32 life = Npc_GetLifeState(n);
 
@@ -207,10 +212,10 @@ void classify_command_admission_or_tick(Npc *n) {
         return;
     }
     if (life == 1) {
-        n->unkFCF = 3;
+        n->state = 3;
     } else {
-        n->unkFCF = 4;
-        n->unk544 = 0;
+        n->state = 4;
+        n->hp = 0;
         publish_zero_actor_transition_payload_candidate(n->slot);
     }
     pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(n, 0);

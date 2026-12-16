@@ -1,5 +1,12 @@
 /* BOTH GAMES | game > enemies > regis licker > regis_licker.c */
-/* Regis Licker (type 20). */
+/* Regis Licker (type 20), both games: a boss licker.
+ *
+ * One function runs each action and calls the step in act[1]:
+ *   Action 1, idle (RegisLicker_RunIdleAction): 0 IdleStep, 1 TurnToFaceTargetStep, 2 WaitInvulnerableStep.
+ *   Action 2, attacking (RegisLicker_RunAttackAction): 0 PitchedAttackStep, the others in regis_licker.c's table.
+ *   Action 3, hurt (RegisLicker_RunHurtAction): 0 Flinch, 1 and 2 reaction motions (regis_licker_flinch_f2.c).
+ *   Action 4, down (RegisLicker_RunDownAction): 0 CollapseStep (File 2) or FallToFloorStep (File 1).
+ * Setting up and updating it each frame: regis_licker_init_f1.c, regis_licker_update_f1.c. */
 
 #include "common.h"
 #include "ver.h"
@@ -16,75 +23,79 @@ s32 Thing_PickTarget(Thing *t, s32 a);
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 void activate_actor_animation_track_banks(Thing *t);
 void attach_contact_descriptor_from_three_banks_to_owner_packet(Thing *t, s32 bank, s32 a);
-extern f32 D_006F4DC8[][3];
+extern f32 gEnemySpeedsColumn2[][3];
 extern void (*jtbl_006D64A8[])(Thing *t);
 extern void (*jtbl_006D64C0[])(Thing *t);
 extern void (*jtbl_006D64D0[])(Thing *t);
 
-void select_related_actor_motion_or_tick_when_already_selected_candidate(Thing *t, s32 motion, f32 start);
-void finish_related_actor_reaction_by_health_candidate(Thing *t);
+void RegisLicker_StartMotion(Thing *t, s32 motion, f32 start);
+void RegisLicker_AfterHitStep(Thing *t);
 void attach_contact_descriptor_from_three_banks_to_owner_packet(Thing *t, s32 a, s32 b);
 
 s32 test_and_apply_related_actor_interaction_admission_candidate(Thing *t, void *p, u32 range, s32 a, f32 far);
-void set_related_actor_action_and_initialize_transition_candidate(Thing *t, s32 act, s32 step);
+void RegisLicker_SetAction(Thing *t, s32 act, s32 step);
 
 void choose_related_actor_pitch_blend_from_node_direction_candidate(Thing *t);
-u8 tick_related_actor_blended_motion_and_consume_root_delta_candidate_00580E50(Thing *t, f32 speed);
+u8 RegisLicker_TickBlendedMotion(Thing *t, f32 speed);
 extern void (*jtbl_23A850)(Thing *t);
 
-/* Runs the handler for the actor's sub-action from the idle table jtbl_006D64A8. */
-void dispatch_related_actor_idle_turn_and_timed_wait_with_embedded_idle_policy_candidate(Thing *t) {
+/* Action 1 (idle): runs the step in act[1]: 0 idle, 1 turn to face the target, 2 wait unhittable.
+   Both games. */
+void RegisLicker_RunIdleAction(Thing *t) {
     jtbl_006D64A8[t->act[1]](t);
 }
 
-/* Idles in motion 0 until the wait ends, then moves the actor to action 1, sub-action 1 when a target within 400 units
-   is admitted. */
-void func_0057F400(Thing *t) {
+/* Action 1, step 0. Idles (motion 0) until the wait ends, then turns to face a target that is within range.
+   Both games. */
+void RegisLicker_IdleStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        select_related_actor_motion_or_tick_when_already_selected_candidate(t, 0, 0.0f);
+        RegisLicker_StartMotion(t, 0, 0.0f);
         activate_actor_animation_track_banks(t);
         break;
     case 1:
         tick_actor_animation_tracks_candidate(t, 1.0f);
-        if (t->unkE > 0) {
-            t->unkE--;
+        if (t->timer1 > 0) {
+            t->timer1--;
         } else if (Thing_PickTarget(t, 0xFA)) {
             if (test_and_apply_related_actor_interaction_admission_candidate(t, t->target, 0x10000, 0xE, 400.0f)) {
-                set_related_actor_action_and_initialize_transition_candidate(t, 1, 1);
+                RegisLicker_SetAction(t, 1, 1);
             }
         }
         break;
     }
 }
 
-/* Starts motion 0 on the related actor, counts down its wait, then returns it to action 1. */
-void suppress_contact_queue(Thing *t) {
-    t->unk32 = 0xFF;
+/* Action 1, step 2. Waits unhittable (motion 0) until its wait is over, then goes back to action 1, step 0.
+   Both games. */
+void RegisLicker_WaitInvulnerableStep(Thing *t) {
+    t->noHitTimer = 0xFF;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        select_related_actor_motion_or_tick_when_already_selected_candidate(t, 0, 0.0f);
+        RegisLicker_StartMotion(t, 0, 0.0f);
         activate_actor_animation_track_banks(t);
         break;
     case 1:
-        if (--t->unkE < 0) {
-            set_related_actor_action_and_initialize_transition_candidate(t, 1, 0);
+        if (--t->timer1 < 0) {
+            RegisLicker_SetAction(t, 1, 0);
         }
         tick_actor_animation_tracks_candidate(t, 1.0f);
         break;
     }
 }
 
-/* Runs the handler for the actor's sub-action from the attack table jtbl_006D64C0. */
-void dispatch_related_actor_attack_and_apply_pitch_blended_joint_scale_candidate(Thing *t) {
+/* Action 2 (attacking): runs the step in act[1].
+   Both games. */
+void RegisLicker_RunAttackAction(Thing *t) {
     jtbl_006D64C0[t->act[1]](t);
 }
 
-/* Plays an attack aimed up or down by the pitch blend, stretching the matrix of one model part by the scale at 0xC40,
-   then goes back to action 1. */
-void func_0057F680(Thing *t) {
+/* Action 2, step 0. Plays an attack aimed up or down by the pitch blend, stretching one model part by the scale it
+   works out, then goes back to action 1.
+   Both games. */
+void RegisLicker_PitchedAttackStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -93,8 +104,8 @@ void func_0057F680(Thing *t) {
         attach_contact_descriptor_from_three_banks_to_owner_packet(t, 0x3E, 1);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, D_006F4DC8[t->unkBA1][0]) > 0) {
-            set_related_actor_action_and_initialize_transition_candidate(t, 1, 0);
+        if (tick_actor_animation_tracks_candidate(t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
+            RegisLicker_SetAction(t, 1, 0);
         }
         if (FIELD(t, f32, VER(0xC40, 0xC5C)) != 1.0f) {
             flmatScaleFactor33((Mat44 *)(*(u8 **)((u8 *)t->model + 0x890) + 0x40), 1.0f, 1.0f,
@@ -102,8 +113,9 @@ void func_0057F680(Thing *t) {
         }
         break;
     case 2:
-        if (tick_related_actor_blended_motion_and_consume_root_delta_candidate_00580E50(t, D_006F4DC8[t->unkBA1][0]) > 0) {
-            set_related_actor_action_and_initialize_transition_candidate(t, 1, 0);
+        if (RegisLicker_TickBlendedMotion(t,
+                gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
+            RegisLicker_SetAction(t, 1, 0);
         }
         if (FIELD(t, f32, VER(0xC40, 0xC5C)) != 1.0f) {
             flmatScaleFactor33((Mat44 *)(*(u8 **)((u8 *)t->model + 0x890) + 0x40), 1.0f, 1.0f,
@@ -113,30 +125,33 @@ void func_0057F680(Thing *t) {
     }
 }
 
-/* Sets bit 0x10 of the actor's set record and runs the handler for its sub-action from jtbl_006D64D0. */
-void related_actor_variant_motion_dispatch_with_class_flag_candidate(Thing *t) {
-    D_0071A075[t->set * 0x60] |= 0x10;
+/* Action 3 (hurt): marks its enemy set as hurt and runs the step in act[1].
+   Both games. */
+void RegisLicker_RunHurtAction(Thing *t) {
+    gEnemySetsDead[t->set * 0x60] |= 0x10;
     jtbl_006D64D0[t->act[1]](t);
 }
 
-/* Plays a reaction motion (0xB + act[3]), then picks the next action by health. */
-void func_00580100(Thing *t) {
+/* Action 3, step 0. Plays a reaction motion (0xB plus the variant in act[3]), then goes on by its health.
+   Both games. */
+void RegisLicker_Flinch(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        select_related_actor_motion_or_tick_when_already_selected_candidate(t, t->act[3] + 0xB, 0.0f);
+        RegisLicker_StartMotion(t, t->act[3] + 0xB, 0.0f);
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
-            finish_related_actor_reaction_by_health_candidate(t);
+            RegisLicker_AfterHitStep(t);
         }
         break;
     }
 }
 
-/* Sets the actor's 0x301 flags and runs the handler for its sub-action from jtbl_23A850. */
-void func_00580290(Thing *t) {
-    t->unk32 = 0xFF;
-    t->unkC94 |= 0x301;
+/* Action 4 (down): makes it unhittable and runs the step in act[1].
+   File 1 only. */
+void RegisLicker_RunDownAction(Thing *t) {
+    t->noHitTimer = 0xFF;
+    t->enemyFlags |= 0x301;
     (&jtbl_23A850)[t->act[1]](t);
 }

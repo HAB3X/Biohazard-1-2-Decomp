@@ -14,7 +14,6 @@
 #include "capcom/gs_setup.h"
 #include "capcom/mem_util.h"
 #include "capcom/libc.h"
-#pragma optimization_level 4
 
 extern s32 gSwizzleBlockCol[32];
 
@@ -31,8 +30,10 @@ void Tex_Swizzle8(s32 width, s32 height, u8 *src, u8 *dst);
 void Tex_Swizzle8Kernel(u8 *src, u8 *dst, s32 widthBlocks);
 
 /*
+ * Tex_Size: textures, size.
  * Bytes of a texture of psm, width x height at the top level, over levels
  * mip levels (each half the width and height of the one before).
+ * Both games.
  */
 // src: MH2 0x0017D4A0
 // src: MH1 0x00189F30
@@ -47,7 +48,7 @@ s32 Tex_Size(u32 psm, s32 width, s32 height, s32 levels) {
             size += width * height * 4;
             break;
         case GS_PSMCT16:
-        case 10:
+        case GS_PSMCT16S:
             size += width * height * 2;
             break;
         case GS_PSMT8:
@@ -64,9 +65,11 @@ s32 Tex_Size(u32 psm, s32 width, s32 height, s32 levels) {
 }
 
 /*
+ * Tex_Swizzle: textures, pixel reordering.
  * Swizzles width x height pixels at src into the GS memory layout at dst:
  * is8Bit 0 for 4-bit pixels (Tex_Swizzle4), 1 for 8-bit (Tex_Swizzle8).
  * Returns 0, -1 for another is8Bit.
+ * Both games.
  */
 // src: MH2 0x0017E1C0
 // src: MH1 0x0018AC90
@@ -83,8 +86,10 @@ s32 Tex_Swizzle(s32 width, s32 height, u8 *src, u8 *dst, s32 is8Bit) {
     }
 }
 
-/* A 128 x 128 block of 4-bit pixels (rows of 64 bytes) into GS memory,
- * as 32 swizzled 32 x 16 pieces. */
+/* Tex_Swizzle4Block: textures, pixel reordering 4 block.
+ * A 128 x 128 block of 4-bit pixels (rows of 64 bytes) into GS memory,
+ * as 32 swizzled 32 x 16 pieces.
+ * Both games. */
 // src: MH2 0x0017E370
 // src: MH1 0x0018AE40
 void Tex_Swizzle4Block(u8 *block, u8 *dst, s32 widthBlocks) {
@@ -108,6 +113,7 @@ void Tex_Swizzle4Block(u8 *block, u8 *dst, s32 widthBlocks) {
  * column groups, each by its table of gTexSwizzle4Tbls giving the source
  * nibble of every destination nibble. widthBlocks sets the destination
  * row stride.
+ * Both games.
  */
 // src: MH2 0x0017E460
 void Tex_Swizzle4Kernel(u8 *src, u8 *dst, s32 widthBlocks) {
@@ -143,8 +149,10 @@ void Tex_Swizzle4Kernel(u8 *src, u8 *dst, s32 widthBlocks) {
     }
 }
 
-/* A 128 x 64 block of 8-bit pixels into GS memory, as 32 swizzled
- * 16 x 16 pieces. */
+/* Tex_Swizzle8Block: textures, pixel reordering 8 block.
+ * A 128 x 64 block of 8-bit pixels into GS memory, as 32 swizzled
+ * 16 x 16 pieces.
+ * Both games. */
 // src: MH2 0x0017E6E0
 // src: MH1 0x0018B1B0
 void Tex_Swizzle8Block(u8 *block, u8 *dst, s32 widthBlocks) {
