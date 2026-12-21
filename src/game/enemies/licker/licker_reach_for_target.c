@@ -7,7 +7,7 @@
 #include "vu0.h"
 
 #ifdef VERSION_F2
-#define transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0 \
+#define Licker_ChangeAction \
     transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005FC950
 #endif
 
@@ -33,7 +33,7 @@ void activate_actor_animation_track_banks(DrawObjFull *o);
 void attach_contact_descriptor_from_three_banks_to_owner_packet(DrawObjFull *o, s32 a, s32 b);
 void Licker_LeaveRestingPoseStep(DrawObjFull *t);
 s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
-void transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(DrawObjFull *t, s32 a, s32 b);
+void Licker_ChangeAction(DrawObjFull *t, s32 a, s32 b);
 
 extern f32 gEnemySpeedsColumn2[][3];
 void prepare_actor_61c3e0_goal_distance_scale_and_pitch_blended_action_candidate(DrawObjFull *o, void *ptr);
@@ -59,7 +59,7 @@ void Licker_ReachForTargetStep(DrawObjFull *o) {
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(o, gEnemySpeedsColumn2[v->animSet][0]) > 0) {
-            transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(o, 1, VER(0xD, 0xA));
+            Licker_ChangeAction(o, 1, VER(0xD, 0xA));
             o->act[2] = 2;
         }
         if (v->scale != 1.0f) {
@@ -69,7 +69,7 @@ void Licker_ReachForTargetStep(DrawObjFull *o) {
     case 2:
         if (Licker_TickBlendedMotion(o, gEnemySpeedsColumn2[v->animSet][0]) > 0) {
             v->unk115 |= 1;
-            transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(o, 1, VER(0xD, 0xA));
+            Licker_ChangeAction(o, 1, VER(0xD, 0xA));
             o->act[2] = 2;
         }
         if (v->scale != 1.0f) {

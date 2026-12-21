@@ -27,7 +27,6 @@ void Nav_GetNodePos(u8 *route, u8 node);
 void activate_actor_animation_track_banks(Thing *o);
 void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
 s32 flGetHierarchySI(const f32 *pos, s8 group);
-s32 func_00605BB0(Thing *t, u8 a);
 void Zombie_SetMotion(Thing *t, s32 motion, s8 mode);
 s32 Enemy_SwitchTargetToAttacker(Thing *t, u8 chance);
 void func_00688410(Thing *t);
@@ -106,6 +105,8 @@ void Zombie_SetMotionFromFrame(Thing *t, s32 motion, s8 mode, f32 frame);
 extern EnemySet gEnemySets[];
 
 /* File 2 only. */
+/* match: an identity inline, for the operand order of one address sum.
+   File 2 only. */
 static inline s32 IdS32(s32 v) {
     return v;
 }
@@ -173,7 +174,7 @@ void Enemy45_Hurt(Thing *t) {
         if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
             if (t->hp <= 0) {
                 Enemy45_SetStep(t, 4, 0);
-            } else if (func_00605BB0(t, 0x1B)) {
+            } else if (Enemy_TakeNoticedTarget(t, 0x1B)) {
                 func_005E8EF0(t);
             } else {
                 Enemy45_GoIdle(t);

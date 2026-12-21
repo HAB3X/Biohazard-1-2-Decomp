@@ -46,7 +46,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Char_CheckTurnReleased` | With both turn buttons (4 and 8) let go, ends the move: sub-step 1 set to 0xFF. Returns 1 when it did |
 | `Char_CheckZonesInStep16` | Step table entry 0x16: for a player, runs Char_CheckZonesAndIdle |
 | `Char_ChooseActionQuickTurning` | Step table entry 0x15 (the quick turn that Char_CheckQuickTurn starts), from frame 6 of motion 0x200B on: obstacles, the action button, zones and idle, two ... |
-| `Char_CheckActionButton` | The confirm button's requests when the character may act: a reaction pending ends the checks; online, a request to a nearby character ... |
+| `Char_CheckActionButton` | The confirm button's requests when the character may act: a reaction pending ends the checks; online, a request to a nearby character (Char_PickPlayerToHelp); ... |
 
 Drafts that do not match the game yet: `Char_DoZoneAction`.
 
@@ -64,6 +64,13 @@ Drafts that do not match the game yet: `Char_DoZoneAction`.
 | `Char_CheckStopTurn` | While running: when forward is let go, turns on the spot to the left (8) or right (4) with the entry of the floor's step set or, with no turn held, ends the ... |
 | `Char_CheckWalkTurn` | Forward is let go while walking: turns on the spot to the left (8) or right (4) with the entry of the floor's step set, unless a status flag is set (File 1 ... |
 | `Char_CheckZonesAndIdle` | What a character does where it stands: touches the zones around it, starts a pending reaction or door (a pending door in motion 0x16 starts step 0xDD when it ... |
+
+### [control_priority.c](control_priority.c)
+
+| Function | What it does |
+|---|---|
+| `Char_StepClip101CRelease` | Evaluates movement, interaction, and release transitions once clip 0x101C reaches frame 6 |
+| `Char_PrioritizeControls` | Evaluates prioritized player control checks while excluding the character matching D_0048BF7E[0] |
 
 ### [step_check_chains.c](step_check_chains.c)
 
@@ -101,9 +108,8 @@ Drafts that do not match the game yet: `Char_DoZoneAction`.
 
 | Function | What it does |
 |---|---|
+| `Char_WaitForServerAnswer` | Step table entry 0x36: takes the server's answer (serverAnswer, for request requestId) |
 | `Char_CheckBackAwayRelease` | Back is let go while backing away: turns left (8) or right (4) with the entry of the floor's step set when a turn button is held, otherwise ends the move ... |
-
-Drafts that do not match the game yet: `Char_WaitForServerAnswer`.
 
 ### [step_check_chains_f2.c](step_check_chains_f2.c)
 

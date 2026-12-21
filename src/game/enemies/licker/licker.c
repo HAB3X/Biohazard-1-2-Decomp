@@ -54,7 +54,7 @@ typedef struct {
     f32 unkD28;              /* 0xD28 (File 2: 0xD40) */
 } Licker;
 
-s32 shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(
+s32 Grid_ShortenSegment(
     const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
 
 /* A character's motion layer (0x20 bytes from 0x1E4). */
@@ -93,7 +93,7 @@ s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 void request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(Thing *t, s32 motion, f32 start);
 void Licker_AfterHitStep(Thing *t);
 void Licker_ChooseLieStepByHealth(Thing *t);
-void transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(Thing *t, s32 act, s32 step);
+void Licker_ChangeAction(Thing *t, s32 act, s32 step);
 void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b);
 void tick_signed_byte_counter_and_emit_actor_node_effect69_candidate(Thing *t, u8 *counter);
 void activate_actor_animation_track_banks(Thing *t);
@@ -101,7 +101,7 @@ void Licker_PickIdleStep(Thing *t);
 void Licker_LeaveRestingPoseStep(Thing *t);
 void Licker_ChooseNextAction(Thing *t);
 void steer_actor_61c3e0_away_from_surface_boundaries_or_segments_candidate(Thing *t);
-void configure_all_animation_tracks_from_category_motion_descriptor_candidate(Thing *t, s32 motion, f32 start,
+void Effect_SetupMotionTracks(Thing *t, s32 motion, f32 start,
                                                                               f32 blend);
 void Enemy_ForgetTargets(Thing *t);
 void refresh_actor_control_and_snapshot_current_substate_candidate(Thing *t);
@@ -222,7 +222,7 @@ void Licker_RecoilFallStep(Thing *t) {
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
-            transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(t, 4, 0);
+            Licker_ChangeAction(t, 4, 0);
         }
         break;
     }
@@ -253,13 +253,13 @@ void Licker_LieStep(Thing *t) {
         n = t->timer1 - 1;
         t->timer1 = n;
         if (n < 0) {
-            transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(t, 4, 1);
+            Licker_ChangeAction(t, 4, 1);
         }
         tick_actor_animation_tracks_candidate(t, 1.0f);
         break;
     case 2:
         if (gEnemySetTimer[t->set] == 0xFF) {
-            transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(t, 4, 1);
+            Licker_ChangeAction(t, 4, 1);
         }
         tick_actor_animation_tracks_candidate(t, 1.0f);
         break;
@@ -312,13 +312,13 @@ void Licker_LieOtherSideStep(Thing *t) {
         n = t->timer1 - 1;
         t->timer1 = n;
         if (n < 0) {
-            transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(t, 4, 5);
+            Licker_ChangeAction(t, 4, 5);
         }
         tick_actor_animation_tracks_candidate(t, 1.0f);
         break;
     case 2:
         if (gEnemySetTimer[t->set] == 0xFF) {
-            transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(t, 4, 5);
+            Licker_ChangeAction(t, 4, 5);
         }
         tick_actor_animation_tracks_candidate(t, 1.0f);
         break;
@@ -344,15 +344,15 @@ void Licker_HideStep(Thing *t) {
 void Licker_ChooseLieStepByHealth(Thing *t) {
     if (t->hp <= 0) {
         if (t->act[1] == 0) {
-            transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(t, 4, 2);
+            Licker_ChangeAction(t, 4, 2);
         } else if (t->act[1] == 4) {
-            transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(t, 4, 6);
+            Licker_ChangeAction(t, 4, 6);
         }
     } else {
         if (t->act[1] == 0) {
-            transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(t, 4, 3);
+            Licker_ChangeAction(t, 4, 3);
         } else if (t->act[1] == 4) {
-            transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(t, 4, 7);
+            Licker_ChangeAction(t, 4, 7);
         }
     }
 }
@@ -495,7 +495,7 @@ void Licker_SnapToSurface(DrawObjFull *o) {
     to[0] = o->pos[0] - 100.0f * licker->normal[0];
     to[1] = o->pos[1] - licker->normal[1];
     to[2] = o->pos[2] - 100.0f * licker->normal[2];
-    if (shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(
+    if (Grid_ShortenSegment(
             from, to, hit, normal, -1, 0, &kind) != 0 && (kind & 1) && (kind & 0x100000)) {
         func_3404F0(o->pos, hit, licker->normal);
         *(Vec3 *)o->prevPos = *(Vec3 *)o->pos;
@@ -540,12 +540,12 @@ void Licker_StartFirstMotion(Thing *t) {
 
     if (t->act[0] == 4) {
         if (t->act[1] == 3) {
-            configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, 0x2C, z, z);
+            Effect_SetupMotionTracks(t, 0x2C, z, z);
         } else {
-            configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, 0x30, z, z);
+            Effect_SetupMotionTracks(t, 0x30, z, z);
         }
     } else {
-        configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, 0, z, z);
+        Effect_SetupMotionTracks(t, 0, z, z);
     }
     activate_actor_animation_track_banks(t);
 }

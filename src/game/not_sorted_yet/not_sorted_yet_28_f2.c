@@ -52,7 +52,7 @@ void Crow_StartActionF2(TurnView *t, s32 act, s32 step);
 s8 tick_actor_animation_tracks_candidate(TurnView *t, f32 speed);
 void Crow_SetMotion(TurnView *t, s32 a, f32 b);
 void activate_actor_animation_track_banks(TurnView *t);
-void func_005BA1A0(f32 *v, f32 a, f32 b, f32 c);
+void SetVector(Vec3 *v, f32 x, f32 y, f32 z);
 extern f32 D_00239D7C;
 
 f32 Enemy_MeasureTargetDistance();
@@ -225,7 +225,7 @@ extern u8 gOptionsHalfRate[];
 s32 lookup_resource_compatibility_type_and_extra_halfword_candidate(void *slot, s16 id, s16 *out);
 s8 Item_TypeOfId(s16 id);
 s32 ItemObj_New(u16 id, s32 a);
-void follow_resource_instance_from_normalized_actor_joint_basis_and_scaled_offset_candidate(DrawObjFull *o, void *fx, s32 joint);
+void Item_FollowBoneBasis(DrawObjFull *o, void *fx, s32 bone);
 void resolve_owner_resource_visual_content_delay_then_create_and_follow_joint_f_candidate(OwnerItemFx *fx);
 
 void dispatch_actor_category_cleanup_candidate(DrawObjFull *o, f32 speed);
@@ -295,7 +295,7 @@ extern void (*jtbl_007268B0[])(Thing *t);
 extern void (*jtbl_0074EE20[])(Thing *t);
 extern void (*jtbl_00750F80[])(Thing *t);
 s32 Char_IsOutOfGame(DrawObjFull *t, s32 a);
-s32 test_actor_category_two_substate_forty_one_candidate(DrawObjFull *t);
+s32 Char2_IsInMotion41(DrawObjFull *t);
 
 /* Runs one frame of this enemy: finds the distance and angle to its target, runs the handler for its current
    action, marks it as down once its health is gone and sends what changed to the other players.
@@ -774,7 +774,7 @@ void resolve_owner_resource_visual_content_delay_then_create_and_follow_joint_f_
             fx->step++;
             fx->obj = ItemObj_New(fx->item, 0);
     case 2:
-            follow_resource_instance_from_normalized_actor_joint_basis_and_scaled_offset_candidate(owner, fx, 0xF);
+            Item_FollowBoneBasis(owner, fx, 0xF);
         }
     }
 }
@@ -1372,8 +1372,8 @@ void Crow_AttackSpinFall(TurnView *t) {
     if (--t->timer <= 0) {
         t->act[2]++;
         t->rot[0] = 0;
-        func_005BA1A0(t->accel, 0.0f, D_00239D7C, 0.0f);
-        func_005BA1A0(t->velocity, 0.0f, 0.0f, 0.0f);
+        SetVector((Vec3 *)t->accel, 0.0f, D_00239D7C, 0.0f);
+        SetVector((Vec3 *)t->velocity, 0.0f, 0.0f, 0.0f);
         Crow_SetMotion(t, 0xC, 0.0f);
         activate_actor_animation_track_banks(t);
     }
@@ -1602,7 +1602,7 @@ u8 Char_IsAvailableToEnemy(DrawObjFull *t) {
     if ((u32)t->status & 8) {
         return 0;
     }
-    return !test_actor_category_two_substate_forty_one_candidate(t);
+    return !Char2_IsInMotion41(t);
 }
 
 /* Tells whether this machine owns the enemy's room, where the session asks for an owner.

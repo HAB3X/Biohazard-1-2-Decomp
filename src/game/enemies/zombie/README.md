@@ -8,6 +8,87 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [action_checks.c](action_checks.c)
+
+### [actions_f1.c](actions_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Zombie_ApproachDetourGoal` | Steps along its detour goal until facing a close target, timing out, arriving within 50 units, losing target lock, or switching to a slope step (7 or 8) |
+| `Zombie_HoldSetOffset` | Holds the zombie at its enemy set's rotated D_006E5548 offset with periodic groans, and enters action 2, step 8 when grabAnswer 1 claims a candidate target |
+| `Zombie_StandUp` | Plays recovery motion 0x25 (unkBA3 == 2) or 0x26, adjusts slope posture past frame 100, and routes to the matching step of action 4 by health and enemy-set ... |
+| `Zombie_SwitchIdleByIncline` | Counts down t->timer1 before entering action 1, step 1, switching between flat (8), uphill (0xC), and downhill (0xE) idle motions as t->unkD45 changes |
+| `Zombie_RunScriptOp` | Executes one decoded op (0..7) from the zombie's scripted command stream |
+| `Zombie_HoldDoorAndStepToSpot` | Holds motion 0x58 until the door opens or triggers, stepping toward spotPos |
+| `Zombie_WaitSlopeAndCrossDoor` | Plays slope-matched wait motions until timer1 expires and crosses the linked door |
+| `Zombie_ChooseBaseAction` | Selects category-0 idle, wall-probe, or pursuit step from target distance and probes |
+| `Zombie_TickScriptWait` | Evaluates the active scripted command's completion condition (countdown, event flag, goal proximity, or door latch) and advances the zombie's script cursor ... |
+| `Zombie_WaitInitialIncline` | Waits out the enemy set's initial D_006E5650 start delay while matching flat (8), uphill (0xC), or downhill (0xE) idle posture, then enters the zombie's ... |
+
+### [chase_and_grab_data.c](chase_and_grab_data.c)
+
+### [effect_f2.c](effect_f2.c)
+
+**File 2 only.**
+
+### [entrance_f1.c](entrance_f1.c)
+
+**File 1 only.**
+
+### [fade_f2.c](fade_f2.c)
+
+**File 2 only.**
+
+### [paired.c](paired.c)
+
+### [script_patterns_f1.c](script_patterns_f1.c)
+
+**File 1 only.**
+
+### [script_zones_f1.c](script_zones_f1.c)
+
+**File 1 only.**
+
+### [step_offsets.c](step_offsets.c)
+
+### [step_offsets_f1.c](step_offsets_f1.c)
+
+**File 1 only.**
+
+### [step_offsets_f2.c](step_offsets_f2.c)
+
+**File 2 only.**
+
+### [step_tables_f1.c](step_tables_f1.c)
+
+**File 1 only.**
+
+### [step_tables_f2.c](step_tables_f2.c)
+
+**File 2 only.**
+
+### [substeps_f1.c](substeps_f1.c)
+
+**File 1 only.**
+
+### [substeps_f2.c](substeps_f2.c)
+
+**File 2 only.**
+
+### [type_45_door_data_f2.c](type_45_door_data_f2.c)
+
+**File 2 only.**
+
+### [type_45_hit_shapes_f2.c](type_45_hit_shapes_f2.c)
+
+**File 2 only.**
+
+### [type_45_steps_f2.c](type_45_steps_f2.c)
+
+**File 2 only.**
+
 ### [zombie.c](zombie.c)
 
 | Function | What it does |
@@ -213,7 +294,6 @@ Drafts that do not match the game yet: `Enemy45_AttackFirst`, `Enemy45_AttackSec
 
 | Function | What it does |
 |---|---|
-| `IdS32` |  |
 | `func_005E6180` | Plays motion 3, turns the actor half a turn and plays motion 4, then moves it to action 1, substate 2 |
 | `func_005E6280` | Plays motion 7 with bit 0 of the byte at 0x115 cleared, then sets it again and moves the actor to action 1, substate 2 |
 | `Enemy45_Hurt` | Shows the actor and binds its cached target, plays one of two motions, then routes the actor by its health when the animation ends |
@@ -322,7 +402,7 @@ Drafts that do not match the game yet: `Enemy45_AttackFirst`, `Enemy45_AttackSec
 
 | Function | What it does |
 |---|---|
-| `Zombie_GoAroundObstacleStart` |  |
+| `Zombie_GoAroundObstacleStart` | Action 1, step 0x11, sub-step 0: checks whether the straight way to its destination is blocked; if it is, it picks the next point on the way round, then starts ... |
 | `func_00679C40` | Snaps the actor to a spot beside its target while its animation plays, then starts motion 0x2E |
 | `func_0067A520` | Snaps the actor to a spot beside its target while its animation plays, then starts motion 0x2E |
 | `Zombie_TurnGrabSettle` | Steps the animation and, from frame 12 on, moves to the next phase and starts motion 0x1C |
@@ -472,6 +552,13 @@ Drafts that do not match the game yet: `func_00683140`.
 | `Zombie_ChooseActionKind5` | Picks the next action for kind 5 zombies: a step of action 1 by how interested it is in its target and how far away that is, unless the tests for acting on its ... |
 | `Zombie_ChooseChaseStepByDistance` | Picks a step of action 1: lie and wait (0x19) when its interest in its target is low, otherwise the reaching chase (0x1B) or step 0x1C by whether the target is ... |
 | `Enemy_SetScenarioEventFlag` | Sets the scenario event flag that belongs to this zombie's enemy set, for this player |
+| `Zombie_ChooseHomeAction` | Chooses lunge, return-to-home, or distance-based pursuit after a reset |
+
+### [zombie_chase_in_home_circle.c](zombie_chase_in_home_circle.c)
+
+| Function | What it does |
+|---|---|
+| `Zombie_ChaseInHomeCircle` | Chases the target while enforcing the variant's D_006E5380 home-circle radius |
 
 ### [zombie_choose_by_home_f1.c](zombie_choose_by_home_f1.c)
 
@@ -659,7 +746,7 @@ Drafts that do not match the game yet: `Zombie_SetWait`.
 | `Enemy_TurnYawLimited` | Turns the zombie toward a heading by at most one step; returns 1 when it has reached the heading, else 0 |
 | `Zombie_RunScriptCommand` | Kind 1 (scripted zombies): runs the next command of its script, trying again until one is accepted and counting the tries |
 | `Zombie_SetMotionBlend` | Starts a motion, blending into it by the mode chosen; the same motion just runs on |
-| `Enemy_ClearAndSendEvent` |  |
+| `Enemy_ClearAndSendEvent` | Clears the enemy's event bytes and records its state change: code 0x32 when the flag is 0, or, after setting its goal position from the node under it, code 0x1E |
 | `Zombie_HasFinishedActionFourMotion` | Tells whether the zombie is in its down action (action 4) and has played its motion past frame 90 |
 | `Enemy_HasNoHealthAndSetFlagged` | Tells whether the zombie is out of health and its enemy set's status is 1: used to tell a zombie that dies lying down from one that gets up |
 | `Enemy_ResetColour` | Puts the enemy's colour back to opaque white (all four colour bytes 255) |

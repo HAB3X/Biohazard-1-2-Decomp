@@ -10,7 +10,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Folder | What it is | Functions in C |
 |---|---|---|
-| [pool/](pool) | Creating, linking and updating effects | 31 |
+| [pool/](pool) | Creating, linking and updating effects | 33 |
 
 ## Files here
 
@@ -48,6 +48,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Effect_SpawnSurfaceEffectOnFloor` | Makes effect kind on the floor under pos when that floor is of kind 0x81; scale (when given) becomes its velocity, with flag 4 |
 | `Effect_RecordHeight` | Keeps the height of a thing of kind 0 to 3 in the table of recorded heights |
+| `Eff_SpawnWaterSplash` | Spawns scaled water-entry or wading surface effects at an actor's water height; match: built at -O3 |
+| `Effect_GetSpawnPoint` | Places an effect at a character's position, or at one of its model's joints, plus the offset turned by the character's heading and raised by 3 |
 
 ### [effect_part_track_readers_f1.c](effect_part_track_readers_f1.c)
 
@@ -108,6 +110,17 @@ Drafts that do not match the game yet: `Effect_SampleTrackPose`.
 | `Effect_FollowParentAndPlaySound` | Follows the follow point of the effect's parent actor; on its first run sets its start mode by the target's type, or releases the effect when it has no parent |
 | `Effect_WaitThenStart` | Counts down an effect's delay and, when it ends, starts its random-yaw update |
 
+### [effect_sample_part_channel11.c](effect_sample_part_channel11.c)
+
+| Function | What it does |
+|---|---|
+| `Effect_InitSpinningParticle` | Sets up a spinning particle: random spin speeds, a delay of 5, and a random drift direction and push |
+| `Effect_Release` | Releases an effect's matrix records and returns its slot to the pool |
+| `Effect_ReleaseCopyB` | Releases an effect's matrix records and returns its slot to the pool |
+| `Effect_ReleaseCopyC` | Releases an effect's matrix records and returns its slot to the pool |
+| `Effect_SamplePartChannel11` | Samples each type-11 channel of a piece and stores one minus its value over 16, times scale |
+| `Effect_StartOwnerEffect` | Starts effect 0x23 on an owner, unless global flag 0x40000 is set or the current room has no height for it |
+
 ### [effect_sampled_update_f2.c](effect_sampled_update_f2.c)
 
 **File 2 only.**
@@ -116,9 +129,7 @@ Drafts that do not match the game yet: `Effect_SampleTrackPose`.
 |---|---|
 | `Effect_UpdateStandard` | A delayed effect that samples the transform of each of its parts every frame: waits out its delay, then runs until its timer ends, when it restarts, holds or ... |
 
-### [effect_sampled_updates_f1.c](effect_sampled_updates_f1.c)
-
-**File 1 only.**
+### [effect_sampled_updates.c](effect_sampled_updates.c)
 
 | Function | What it does |
 |---|---|
@@ -177,23 +188,10 @@ Drafts that do not match the game yet: `Effect_SampleTrackPose`.
 | `request_actor_bank_twelve_sound_at_explicit_position_when_actor_tags_present` | Plays sound a of the effects' sound bank at position b, for an owner that has a sound tag or variant set |
 | `Vec3_RotateAroundY` | Turns the vector v round the y axis by ang, where 0x10000 is a full turn |
 | `Effect_UpdateParts` | Updates an effect: samples every part's transform, advances its frame, ages it by 2 and goes to step 2 once its time has run out |
+| `Eff_SamplePieceChannels` | Samples every type-11 channel of a piece's track list at the effect's frame as 1 - value / 16 into scale |
+| `Eff_StepFacingParts` | Frees a facing effect when its lifetime ends, otherwise samples its parts and offsets their yaw by camera angle |
 
 Drafts that do not match the game yet: `func_005B99B0`.
-
-### [effects_f1.c](effects_f1.c)
-
-**File 1 only.**
-
-| Function | What it does |
-|---|---|
-| `Effect_InitSpinningParticle` | Sets up a spinning particle: random spin speeds, a delay of 5, and a random drift direction and push |
-| `Effect_Release` | Releases an effect's matrix records and returns its slot to the pool |
-| `Effect_ReleaseCopyB` | Releases an effect's matrix records and returns its slot to the pool |
-| `Effect_ReleaseCopyC` | Releases an effect's matrix records and returns its slot to the pool |
-| `Effect_SamplePartChannel11` | Samples each type-11 channel of a piece and stores one minus its value over 16, times scale |
-| `Effect_StartOwnerEffect` | Starts effect 0x23 on an owner, unless global flag 0x40000 is set or the current room has no height for it |
-
-Drafts that do not match the game yet: `Effect_GetSpawnPoint`.
 
 ### [effects_f2.c](effects_f2.c)
 

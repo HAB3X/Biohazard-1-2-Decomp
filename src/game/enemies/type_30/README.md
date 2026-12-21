@@ -8,6 +8,39 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [flight.c](flight.c)
+
+| Function | What it does |
+|---|---|
+| `set_category_scale` | Gives the enemy the size stored for its category, the same on all three axes |
+| `initialize_actor_60bd20` | Start hidden unless the record already has a saved action |
+| `set_flight_rate` | The height above the landing threshold and then the playback rate share a field |
+| `start_flight` | Starts a flight: turns the enemy's heading into a ground step and uses its sideways and forward parts as the flight velocity |
+| `reset_flight_record` | Brings the enemy back into play: visible, at full health, at its category size, marked as having entered and not dead, and records the change |
+| `move_in_flight` | Moves the enemy one frame along its flight velocity, after pulling the velocity down by the enemy's weight |
+| `Type30_BallisticEntry` | Use the flight time to set the playback rate, then switch to motion 7 on landing |
+| `Type30_JumpAndAttach` | Try to attach to the target during the jump |
+| `update_attachment` | Steps the enemy that is attached to a target: it moves on when the target is inactive or hit hard, and lets go (health 0) when the target is in its grab state |
+| `Type30_LatchAndRelease` | The last action byte packs the attachment in two nibbles |
+| `Type30_PickFreeSlot` | Facing the same way opens slots 3 through 9 |
+| `set_attachment_pitch` | Turns the attachment axis to the target's heading and tilts the enemy's pitch to face along it |
+| `func_005DDFB0` | The last four slots lie midway between two bones |
+| `func_005DD8A0` | A hit early in the attachment shortens the hold without changing actions |
+| `Type30_LeapAtTarget` | Action 2, step 0: leaps toward its target, attaches in mid-air when a target bone slot opens, or lands into action 1 step 4 |
+| `Type30_FallFromTarget` | Action 3, step 2: falls backward from the held partner to the floor with motion 13, then enters action 4 at step 0 or step 3 by health |
+
+### [flight_offsets.c](flight_offsets.c)
+
+### [hit_shapes.c](hit_shapes.c)
+
+### [step_tables_f1.c](step_tables_f1.c)
+
+**File 1 only.**
+
+### [step_tables_f2.c](step_tables_f2.c)
+
+**File 2 only.**
+
 ### [type_30.c](type_30.c)
 
 | Function | What it does |
@@ -67,7 +100,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `IdS32` |  |
 | `func_005DB7E0` | Glides an enemy to the pose another player sent over 20 frames, walking with motion 3 (4 when it is more than 200 away), then takes over the action and timers ... |
 | `tick_shrink_timer` | Shrinks a dead enemy away over a second (its height scale runs to 0), then moves it to action 5 |
 | `tick_fade_timer` | As tick_shrink_timer, without clearing its health |

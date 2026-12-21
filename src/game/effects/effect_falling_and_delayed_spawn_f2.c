@@ -25,9 +25,10 @@ typedef struct {
     void *part[16];     /* 0x134 */
 } PartList;
 
-s32 Effect_Free(Obj250L *p);
+void Effect_Free(Obj250L *e);
 void Effect_ReleaseParts(Obj250L *e);
-s8 sample_child_transform_with_flags_and_actor_offsets_candidate(Obj250L *e, void *part, s16 id, s16 flags);
+typedef struct ChildTrackPart ChildTrackPart;
+s32 Eff_SampleChildTrack(Obj250L *e, ChildTrackPart *p, s32 id, s32 flags);
 #define D_004912C8 (*(s8 *)0x4912C8)
 #define D_003B31F5 (*(u8 *)0x3B31F5)
 extern s8 D_3134E4[];
@@ -64,7 +65,7 @@ void Effect_UpdateFalling(Obj250L *e) {
         for (i = 0; i < e->nparts; i++) {
             s32 id = list->id[i];
 
-            e->unkF4[i] = sample_child_transform_with_flags_and_actor_offsets_candidate(e, list->part[i], id,
+            e->unkF4[i] = Eff_SampleChildTrack(e, list->part[i], id,
                 e->unk23E);
         }
         e->timer1 -= 2;

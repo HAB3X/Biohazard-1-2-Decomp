@@ -31,21 +31,13 @@ void AlphaHunter_ChangeMotionF2(Thing *t, s32 motion);
 void activate_actor_animation_track_banks(Thing *t);
 void tick_signed_byte_counter_and_emit_actor_node_effect69_candidate(Thing *t, u8 *counter);
 s16 Enemy_RandomWaitFrames(void);
-s32 Thing_PickTarget(Thing *t, s32 a);
-void request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(Thing *t, s32 motion, f32 start);
-void Licker_ChooseNextAction(Thing *t);
-void Licker_PickIdleStep(Thing *t);
 
 extern u8 gFrameStep;
 
-void Licker_LeaveRestingPoseStep(Thing *t);
-void Licker_ReactToTarget(Thing *t);
 void AlphaHunter_TurnTowardPoint(Thing *t, f32 *to, s32 limit);
 f32 func_003400C0(s16 a);
 f32 func_00340100(s16 a);
 s16 Enemy_GetRandomLongWait();
-s16 S16_ClampAbs(s16 v, s16 limit);
-void transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005FC950(Thing *t, s32 act, s32 step);
 s16 func_00346C50(const f32 *from, const f32 *to);
 extern void (*jtbl_0071CF50[])(ActorD *a);
 void AlphaHunter_ChangeMotionNoBlendF2();
@@ -71,9 +63,9 @@ void compose_actor_model_node_basis_from_signed16_angle_triple_candidate(ActorD 
 s32 Enemy_IsRunByThisMachine(Thing *t);
 void func_005F0DD0(Thing *t);
 
-void func_0057CB50(Thing *t, s16 motion, f32 start, f32 blend);
+void Enemy_StartMotionLayers(Thing *t, s16 motion, f32 start, f32 blend);
 void func_003404F0(f32 *out, const f32 *a, const f32 *b);
-s32 shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(
+s32 Grid_ShortenSegment(
     const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
 
 s32 flGetHierarchySI(const f32 *pos, s8 group);
@@ -322,7 +314,7 @@ void AlphaHunter_ChangeMotionF2(Thing *t, s32 motion) {
         } else if (t->act[0] == 1) {
             blend = 5.0f * (f32)(u32)gFrameStep;
         }
-        func_0057CB50(t, motion, 0.0f, blend);
+        Enemy_StartMotionLayers(t, motion, 0.0f, blend);
     } else {
         tick_actor_animation_tracks_candidate(t, 1.0f);
     }
@@ -343,7 +335,7 @@ s32 AlphaHunter_ProbeForWall(DrawObjFull *a, f32 *normalOut, f32 *hitOut, s16 ya
     to[2] = reach * func_00340100(yaw);
     to[1] = 0.0f;
     func_003404F0(to, to, a->pos);
-    if (shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(a->pos, to, hit, normal,
+    if (Grid_ShortenSegment(a->pos, to, hit, normal,
                                                                                                0x20FFFF, 0, &kind)) {
         *(Vec3 *)normalOut = *(Vec3 *)normal;
         *(Vec3 *)hitOut = *(Vec3 *)hit;

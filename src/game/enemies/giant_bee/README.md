@@ -8,6 +8,20 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [actions_f1.c](actions_f1.c)
+
+**File 1 only.**
+
+### [contact.c](contact.c)
+
+### [flight.c](flight.c)
+
+| Function | What it does |
+|---|---|
+| `GiantBee_SwoopAndBob` | Action 1, step 11 |
+| `GiantBee_GlideStopAndGo` | Action 1, step 15 |
+| `GiantBee_StingDive` | Action 2, step 1 |
+
 ### [giant_bee.c](giant_bee.c)
 
 | Function | What it does |
@@ -136,7 +150,6 @@ Drafts that do not match the game yet: `GiantBee_SetStepTimers`.
 | Function | What it does |
 |---|---|
 | `GiantBee_Move` | Action 1, moving about: updates how interested the bee is in each player, then runs the step it is in |
-| `GiantBee_ChangeSurfaceStep` | Action 1, step 7: changes to another surface: starts the turn motion, waits for it to end, then goes back to the step it was in with the motion it had, now ... |
 | `GiantBee_CommitMovement` | Builds the bee's matrix from its heading and the surface it clings to, moves it by its own and by the outside movement stored for this frame, and clears both |
 | `GiantBee_FindWallAhead` | Looks for a wall within the given distance ahead at the given angle to its heading; returns 1 with the wall's normal and the point hit when there is one |
 
@@ -174,5 +187,52 @@ Drafts that do not match the game yet: `GiantBee_SetStepTimers`.
 | `GiantBee_FallFromCeilingStep` | Action 3, step 8: is hit on the ceiling: lets go (motion 4), turns over, drops to the floor and lands (motion 0x13), then goes to action 4 as after step 7 |
 | `GiantBee_AppearOnWallNowStep` | Action 5, step 3: stays hidden until its set releases it, then appears on the nearest wall and goes to action 1, step 10; with no wall near, to action 1, step 0 |
 | `GiantBee_StartHitReaction` | Starts action 3 at the step for a hit it survives, by what the bee clings to and, on the floor or in the air, by how hard the hit was |
+
+### [hit_shapes.c](hit_shapes.c)
+
+### [relocate.c](relocate.c)
+
+### [step_tables_f1.c](step_tables_f1.c)
+
+**File 1 only.**
+
+### [step_tables_f2.c](step_tables_f2.c)
+
+**File 2 only.**
+
+### [surface_vectors.c](surface_vectors.c)
+
+### [turn_surface.c](turn_surface.c)
+
+| Function | What it does |
+|---|---|
+| `GiantBee_ChangeSurfaceStep` | Action 1, step 7 |
+
+### [update_f1.c](update_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `GiantBee_Update` | Runs one frame of the giant bee: updates target tracking, answers pending hits, dispatches the current action, clamps wall and ceiling height limits, commits ... |
+| `GiantBee_Init` | Places the giant bee in the room: sets its collision sphere, floor and ceiling bounds, posture alignment on walls or ceilings, or dead/hidden state from its ... |
+
+### [wall.c](wall.c)
+
+| Function | What it does |
+|---|---|
+| `save_surface_turn` | Remembers what the bee was doing and starts action 1, step 7 (turning onto another surface) |
+| `start_surface_turn` | As save_surface_turn, at the given sub-step |
+| `turn_onto_wall` | Puts the bee on the wall it touched: turns it to face along it (turned half way round when it hangs on a ceiling and the wall runs across its normal), stands ... |
+| `descend_to_floor` | Lowers the bee 5 units, not below the floor of the room |
+| `adjust_pursuit_height` | Raises or lowers the bee toward its target: below the ceiling when it flies (unkBA7), else clear of the floor and of the target |
+
+### [wander_in_air.c](wander_in_air.c)
+
+| Function | What it does |
+|---|---|
+| `GiantBee_WanderInAir` | Action 1, step 9 |
+| `GiantBee_DieInAir` | Action 3, step 10 |
+| `GiantBee_TakeHit` | Answers a hit, starts the hurt or death reaction, and marks its enemy set dead when killed |
 
 Made by `tools/signs.py`.

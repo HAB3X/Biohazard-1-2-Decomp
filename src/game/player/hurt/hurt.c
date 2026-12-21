@@ -112,7 +112,7 @@ void enter_secondary_three_forced_zero_health(DrawObjFull *o) {
 
 /* Clears the character's status (Char_Recover 3) and puts it back in action 1, step 0 with motion 0x2050.
    File 1 only. */
-void restore_action_one_base_motion_after_actor_status_helper_three_candidate(DrawObjFull *o) {
+void Char_RestoreBaseMotion(DrawObjFull *o) {
     o->unk31[1] = 0xFF;
     Char_Recover(o, 3);
     o->motionKind = 0;
@@ -127,7 +127,8 @@ void restore_action_one_base_motion_after_actor_status_helper_three_candidate(Dr
 }
 
 /* Plays the get-up motion after a fall, cut short when in danger, and returns to the idle state.
-   File 1 only. */
+   Both games; File 2 moved one status bit and can skip the blend.
+   Both games. */
 void Char_StepGetUp(DrawObjFull *o) {
     f32 d;
 
@@ -136,7 +137,7 @@ void Char_StepGetUp(DrawObjFull *o) {
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
-    o->status |= 0x2000000;
+    o->status |= VER(0x2000000, 0x8000);   /* File 2 moved this bit */
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x1F;
@@ -147,7 +148,8 @@ void Char_StepGetUp(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_animation_track_flags_82(o);
-        Char_StartMotion(o, o->act[1] == 0x11 ? 0x103F : 0x1041, 0.0f, 10.0f);
+        /* File 2 starts the motion without a blend when act[3] is set. */
+        Char_StartMotion(o, o->act[1] == 0x11 ? 0x103F : 0x1041, 0.0f, VER(10.0f, o->act[3] != 0 ? 0.0f : 10.0f));
         o->unk548 |= 1;
         o->tilt = 1.0f;
         if (gOptionsHalfRate[0] != 0) {
@@ -352,15 +354,21 @@ void Char_StepSideDrop(DrawObjFull *o) {
     }
 }
 
-/* Turns to face the actor in contact, plays the shove reaction for its side, then knocks the character down.
-   File 1 only. */
+#ifdef VERSION_F2
+void func_0063C500(DrawObjFull *o, s32 a);
+#endif
+
+/* Turns to face the actor in contact, plays the shove reaction for its side, then knocks the character down. File 2
+   also sets move flag 0x10, and knocks it down with its own routine (func_0063C500, with 1). File 2 has three
+   copies of this step; this is the first (0x005A0250).
+   Both games. */
 void Char_StepShoved(DrawObjFull *o) {
     s16 side;
     s16 yaw;
     u8 *t;
     s16 idx;
 
-    o->moveFlags |= 8;
+    o->moveFlags |= VER(8, 0x18);
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
@@ -413,18 +421,24 @@ void Char_StepShoved(DrawObjFull *o) {
             o->unk92 -= 0x4000;
             flmatRotY33((f32 *)(*(u8 **)((u8 *)o->model + 0x824) + 0x40), D_00239CDC);
         }
+#ifdef VERSION_F2
+        func_0063C500(o, 1);
+#else
         Char_KnockDown(o);
+#endif
         break;
     }
 }
 
-/* File 1 only. */
+/* File 2 sets move flag 0x10 too, keeps its fields 0x18 later (two fewer at 0x544) and knocks down with its own
+   routine.
+   Both games. */
 void tick_related_actor_facing_motion_then_inverse_quarter_turn_response_candidate(DrawObjFull *o) {
     u8 *p;
     s16 d;
     s16 idx;
 
-    o->moveFlags |= 8;
+    o->moveFlags |= VER(8, 0x18);
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
@@ -433,12 +447,12 @@ void tick_related_actor_facing_motion_then_inverse_quarter_turn_response_candida
     case 0:
         o->act[2]++;
         o->motionKind = 0x90;
-        FIELD(o, u8, 0xD10) = 1;
+        FIELD(o, u8, VER(0xD10, 0xD14)) = 1;
         Char_SaveStart(o);
         p = Char_Get(o->hitterType, o->hitterIndex);
         if (p == NULL) {
             o->motionKind = 0;
-            FIELD(o, s16, 0x548) &= ~1;
+            FIELD(o, s16, VER(0x548, 0x544)) &= ~1;
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
@@ -449,11 +463,11 @@ void tick_related_actor_facing_motion_then_inverse_quarter_turn_response_candida
         } else {
             d = func_00346C50((f32 *)((u8 *)o + 0x38), (f32 *)(p + 0x38));
             if (flAbs((f32)(s16)(d - o->unk92)) < 16384.0f) {
-                idx = FIELD(o, u8, 0xB99) * 2;
+                idx = FIELD(o, u8, VER(0xB99, 0xBB1)) * 2;
                 o->unk92 = d;
                 o->act[3] = 0;
             } else {
-                idx = FIELD(o, u8, 0xB99) * 2 + 1;
+                idx = FIELD(o, u8, VER(0xB99, 0xBB1)) * 2 + 1;
                 o->unk92 = d + 0x8000;
                 o->act[3] = 1;
             }
@@ -476,7 +490,7 @@ void tick_related_actor_facing_motion_then_inverse_quarter_turn_response_candida
             o->unk92 += 0x4000;
             flmatRotY33((f32 *)(FIELD(o->model, u32, 0x824) + 0x40), D_00239DD8);
         }
-        Char_KnockDown(o);
+        VER(Char_KnockDown(o), func_0063C500(o, 1));
         break;
     }
 }

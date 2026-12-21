@@ -16,7 +16,7 @@ extern u8 gFrameStep;
 u8 Enemy_IsRunByThisMachine(Thing *t);
 u16 random_number(s32 which);
 s32 Char_IsOutOfGame(DrawObjFull *o, s32 a);
-s32 test_actor_category_two_substate_forty_one_candidate(DrawObjFull *o);
+s32 Char2_IsInMotion41(DrawObjFull *o);
 void Enemy_ForgetTargets(Thing *t);
 
 /* With a chance of the given number in 32, an enemy that this machine runs turns on whoever hit it: if that is a
@@ -52,7 +52,7 @@ s32 Enemy_SwitchTargetToAttacker(Thing *t, s32 chance) {
     if (Char_IsOutOfGame(c, 0) != 0) {
         return 0;
     }
-    if (test_actor_category_two_substate_forty_one_candidate(c) != 0) {
+    if (Char2_IsInMotion41(c) != 0) {
         return 0;
     }
     if (c->status & 8) {

@@ -31,7 +31,7 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `func_0054A700` | A menu cursor moved by up (4) or down (8) step at a time within 0..max-1; a sound when it moves |
 | `run_collection_menu_task` | Collection menu task: clears the text queue and runs the menu's current state |
 | `func_00549AC0` | Clears the sub-screen's step and cursor, back to the menu (static, defined before its callers: they keep v0 free of their own temporaries across the call) |
-| `step_disc_source_screen` |  |
+| `step_disc_source_screen` | The disc or hard disk screen (where the game reads its files): fades in, Circle (0x10) takes the choice, left and right (4, 8) switch it, fades out and leaves; ... |
 | `func_00552410` | The records menu drawn: its boxes, the picked line lit, title and prompts (as File 2's draw_records_menu) |
 | `clear_collection_menu_context` | Clears the collection menu's state |
 | `begin_collection_catalogue_ten_update` | Steps of the menu's state machine |
@@ -181,6 +181,26 @@ Drafts that do not match the game yet: `CollectionPicture_ZoomAboutCentre`.
 | `func_0054DC70` | The same as the row text copy for the second list, for the first list |
 | `UnlockList_Build` | Lists the unlocked items of the second screen, keeping the picked one in view |
 
+### [costume_caption_tables_f1.c](costume_caption_tables_f1.c)
+
+**File 1 only.**
+
+### [demo_ptr_tables_f1.c](demo_ptr_tables_f1.c)
+
+**File 1 only.**
+
+### [demo_ptr_tables_f2.c](demo_ptr_tables_f2.c)
+
+**File 2 only.**
+
+### [demo_table_data_f1.c](demo_table_data_f1.c)
+
+**File 1 only.**
+
+### [demo_table_data_f2.c](demo_table_data_f2.c)
+
+**File 2 only.**
+
 ### [flags_f2.c](flags_f2.c)
 
 **File 2 only.**
@@ -195,6 +215,10 @@ Drafts that do not match the game yet: `CollectionPicture_ZoomAboutCentre`.
 | `CollectionRecord_GetEntryValue` | Returns a halfword from a record, picked by row, block, entry and index |
 | `CollectionRecord_GetValue` | Returns a value from a record, picked by row, block and index |
 | `CollectionFlagsD_Test` | Returns the masked word of bit n of a flag array: non-zero when the bit is set |
+
+### [gallery_caption_tables_f1.c](gallery_caption_tables_f1.c)
+
+**File 1 only.**
 
 ### [lists_f2.c](lists_f2.c)
 
@@ -308,5 +332,13 @@ Drafts that do not match the game yet: `func_00554870`, `Travel`, `func_0055D0C0
 | `Shop_DrawPictures` |  |
 
 Drafts that do not match the game yet: `func_0054BC60`, `func_0054C2F0`.
+
+### [record_tables_f1.c](record_tables_f1.c)
+
+**File 1 only.**
+
+### [record_tables_f2.c](record_tables_f2.c)
+
+**File 2 only.**
 
 Made by `tools/signs.py`.

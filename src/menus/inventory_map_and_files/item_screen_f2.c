@@ -99,7 +99,6 @@ void draw_text_at_cursor(char *s);
 void request_bank_zero_sound_event_two(void);
 void request_bank_zero_sound_event_one(void);
 void request_bank_zero_sound_event_zero(void);
-void close_status_menu(void);
 s32 close_menu_if_not_usable(void);
 s32 count_found_files(void);
 void func_006C6520(s32 n);

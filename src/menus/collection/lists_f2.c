@@ -69,8 +69,17 @@ void func_0054BDB0(void *items, void *font, s32 n, u32 color);
 extern SavedOptions *D_0023BE40;
 extern u8 *D_0023BE34;
 extern DemoPages *D_0024B090;
-extern UiDef D_00569AC0[];
-extern UiDef D_00569B30[];
+UiDef D_00569AC0[5] = {
+    { 21, 2, 0, 0, 184, 72, 56, 32, 0, 0, 56, 32 },
+    { 27, 4, 0, 0, 160, 76, 106, 18, 0, 190, 96, 18 },
+    { 27, 0, 0, 0, 176, 144, 72, 16, 96, 190, 72, 16 },
+    { 20, 3, 0, 0, 184, 72, 56, 32, 0, 0, 32, 32 },
+    { 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+};
+UiDef D_00569B30[2] = {
+    { 27, 4, 0, 0, 160, 76, 106, 18, 0, 208, 96, 18 },
+    { 27, 4, 0, 0, 160, 76, 106, 18, 0, 226, 96, 18 },
+};
 
 /* Sets element e up from picture d, kept as its starting place too. Static in the original (its callers keep
    registers over it); the callers still in asm reach it at its address.
@@ -468,8 +477,8 @@ s32 func_001C2E20(void);
 void func_0055C590(void);
 void step_options_menu(OptionTask *w, u16 pressed, u16 held);
 
-/* File 2's options screen: sets its work up from the task (keeping the option unk3D and picking itemCount and extended by
-   flag 0x52 and D_003137B1), runs it (step_options_menu), then leaves, through func_001C2A50 when gOptionsUnsaved
+/* File 2's options screen: sets its work up from the task (keeping the option unk3D and picking itemCount and extended
+   by flag 0x52 and D_003137B1), runs it (step_options_menu), then leaves, through func_001C2A50 when gOptionsUnsaved
    is set; the background scrolls meanwhile.
    File 2 only. */
 void func_00549690(OptionTask *w) {
@@ -761,7 +770,24 @@ typedef struct {
     s16 v[6];
 } Item12;
 
-extern Item12 D_0056ADC0[];     /* the page's boxes */
+Item12 D_0056ADC0[16] = {
+    { { 59, 0, 0, 0, 640, 448 } },
+    { { 3, 0, 0, 32, 144, 56 } },
+    { { 4, 0, 144, 32, 48, 56 } },
+    { { 5, 0, 192, 32, 256, 56 } },
+    { { 4, 256, 448, 32, 48, 56 } },
+    { { 3, 0, 496, 32, 144, 56 } },
+    { { 23, 0, 64, 96, 16, 16 } },
+    { { 23, 256, 560, 96, 16, 16 } },
+    { { 25, 0, 64, 296, 16, 16 } },
+    { { 25, 256, 560, 296, 16, 16 } },
+    { { 24, 0, 80, 96, 480, 16 } },
+    { { 27, 0, 64, 112, 16, 184 } },
+    { { 28, 0, 560, 112, 16, 184 } },
+    { { 26, 0, 80, 296, 480, 16 } },
+    { { 29, 0, 80, 112, 480, 184 } },
+    { { 0, 0, 0, 0, 0, 0 } },
+};
 void func_0054BFF0(Item12 *t, s32 n, u32 color);
 void set_font_square_size(s32 a);
 void set_active_font_cursor_xy(s32 x, s32 y);
@@ -802,7 +828,9 @@ typedef struct {
 extern s16 D_0056B010[][2];     /* the four prompts' places */
 extern u8 D_0056B020[];
 extern u8 D_0056B068[];
-extern u8 D_0056B074[];
+Item12 D_0056B074[] __attribute__((aligned(4))) = {
+    { { 20, 0, 236, 144, 16, 16 } },
+};
 extern u8 D_0056B080[];
 extern u8 D_0056B08C[];
 extern u32 D_002496B4;
@@ -854,8 +882,26 @@ extern u8 D_0056A508[];          /* a choice's box, as three pairs */
 typedef struct {
     s16 x, y, w, h;
 } ChoicePos;
-extern ChoicePos D_0056A520[];  /* each choice's box: y and h */
-extern ChoicePos D_0056A570[];
+ChoicePos D_0056A520[8] = {
+    { 192, 116, 256, 32 },
+    { 208, 156, 224, 32 },
+    { 192, 196, 256, 32 },
+    { 208, 236, 224, 32 },
+    { 240, 276, 160, 32 },
+    { 214, 316, 208, 32 },
+    { 240, 356, 160, 32 },
+    { 0, 0, 0, 0 },
+};
+ChoicePos D_0056A570[8] = {
+    { 192, 106, 256, 32 },
+    { 208, 146, 224, 32 },
+    { 192, 186, 256, 32 },
+    { 208, 226, 224, 32 },
+    { 240, 266, 160, 32 },
+    { 214, 306, 208, 32 },
+    { 240, 346, 160, 32 },
+    { 240, 386, 160, 32 },
+};
 extern s16 D_0056A560[];        /* each line's y */
 extern s16 D_0056A5B0[];
 extern u32 D_002496B0;
@@ -1252,13 +1298,38 @@ void step_pad_settings_screen(void *unused, u16 pressed, u16 held) {
 
 /* A box of the adjust screen (0xC bytes), lit (D_002496B0) or plain. */
 typedef struct {
-    u8 unk0[2];
+    s16 id;
     s8 lit;                 /* 0x2 */
-    u8 unk3[0xC - 3];
+    s8 flip;
+    s16 x, y, w, h;
 } LitBox;
 
-extern LitBox D_0056A9F0[];
-extern s16 D_0056AAF8[][2];     /* the title lines' places */
+LitBox D_0056A9F0[22] = {
+    { 2, 0, 0, 0, 0, 0, 0 },
+    { 0, 0, 0, 64, 32, 512, 384 },
+    { 3, 0, 0, 0, 32, 144, 56 },
+    { 4, 0, 0, 144, 32, 48, 56 },
+    { 5, 0, 0, 192, 32, 256, 56 },
+    { 4, 0, 1, 448, 32, 48, 56 },
+    { 3, 0, 0, 496, 32, 144, 56 },
+    { 23, 0, 0, 256, 192, 16, 16 },
+    { 23, 0, 1, 368, 192, 16, 16 },
+    { 25, 0, 0, 256, 304, 16, 16 },
+    { 25, 0, 1, 368, 304, 16, 16 },
+    { 24, 0, 0, 272, 192, 96, 16 },
+    { 27, 0, 0, 256, 208, 16, 96 },
+    { 28, 0, 0, 368, 208, 16, 96 },
+    { 26, 0, 0, 272, 304, 96, 16 },
+    { 29, 0, 0, 272, 208, 96, 96 },
+    { 19, 0, 0, 312, 200, 16, 16 },
+    { 20, 0, 0, 264, 248, 16, 16 },
+    { 21, 0, 0, 360, 248, 16, 16 },
+    { 22, 0, 0, 312, 296, 16, 16 },
+    { 37, 0, 0, 112, 418, 16, 16 },
+    { 53, 0, 0, 272, 418, 40, 16 },
+};
+/* Positions of the three title lines. */
+s16 D_0056AAF8[][2] = { { 242, 50 }, { 130, 414 }, { 320, 414 } };
 extern char D_0056C608[], D_0056C610[], D_0056C618[], D_0056C620[], D_0056C628[], D_0056C630[];
 char **get_screen_adjust_text(void);
 char *strcpy(char *dst, const char *src);
@@ -1451,6 +1522,29 @@ void step_brightness_screen(void *unused, u16 pressed, u16 held) {
     }
 }
 
+LitBox D_0056A8E0[20] = {
+    { 3, 0, 0, 0, 32, 144, 56 },
+    { 4, 0, 0, 144, 32, 48, 56 },
+    { 5, 0, 0, 192, 32, 256, 56 },
+    { 4, 0, 1, 448, 32, 48, 56 },
+    { 3, 0, 0, 496, 32, 144, 56 },
+    { 23, 0, 0, 122, 240, 16, 16 },
+    { 23, 0, 1, 504, 240, 16, 16 },
+    { 25, 0, 0, 122, 288, 16, 16 },
+    { 25, 0, 1, 504, 288, 16, 16 },
+    { 24, 0, 0, 136, 240, 368, 16 },
+    { 27, 0, 0, 122, 256, 16, 32 },
+    { 28, 0, 0, 504, 256, 16, 32 },
+    { 26, 0, 0, 136, 288, 368, 16 },
+    { 29, 0, 0, 136, 256, 368, 32 },
+    { 17, 0, 0, 128, 352, 128, 16 },
+    { 17, 0, 0, 256, 352, 128, 16 },
+    { 17, 0, 0, 384, 352, 128, 16 },
+    { 18, 0, 0, 310, 320, 24, 24 },
+    { 37, 0, 0, 112, 418, 16, 16 },
+    { 53, 0, 0, 272, 418, 40, 16 },
+};       /* the brightness screen's boxes */
+
 #ifdef NON_MATCHING   /* below 0x80 the marker's old place is loaded one instruction later (7) */
 /* The brightness screen's view of D_0024B08C. */
 typedef struct {
@@ -1460,7 +1554,6 @@ typedef struct {
 
 #define BRIGHT ((BrightMenu *)D_0024B08C)
 
-extern LitBox D_0056A8E0[];
 extern s16 D_0056A9D0[][2];     /* the text lines' places */
 extern f32 D_00249220;          /* the marker's travel per step */
 extern char D_0056C5B8[], D_0056C5C0[], D_0056C5C8[];
@@ -1938,7 +2031,7 @@ void draw_file_source_prompt(void) {
     func_0054BFF0((Item12 *)D_0056B020, 6, -1);
     func_0054BFF0((Item12 *)D_0056B068, 1, D_002496B4);
     if (gFilesFromHddOption[0] == 0) {
-        func_0054BFF0((Item12 *)D_0056B074, 1, -1);
+        func_0054BFF0(D_0056B074, 1, -1);
     } else {
         func_0054BFF0((Item12 *)D_0056B080, 1, -1);
     }
@@ -2079,7 +2172,7 @@ void step_quit_confirm_screen(void *unused, u16 pad) {
 extern s32 flPs2VIF1Control[];            /* the DMA channel and handler to remove */
 extern s32 D_0028FCB8[];
 extern s32 D_0024AC78;              /* the interrupt handler to remove */
-extern char D_0056C6F0[];           /* the program to load */
+char D_0056C6F0[] = "cdrom0:\\NTGUI2\\YN_FILEJ.BIN;1";           /* the program to load */
 extern char *D_002496D0;
 void func_001A83F0(void);
 void flPS2DmaWait(void);
@@ -2150,8 +2243,30 @@ void draw_install_prompt(void) {
     draw_text_at_cursor(msg[0]);
 }
 
-extern Item12 D_0056AE80[];
-extern Item12 D_0056AF40[];
+Item12 D_0056AE80[16] = {
+    { { 59, 0, 0, 0, 640, 448 } },
+    { { 3, 0, 0, 32, 144, 56 } },
+    { { 4, 0, 144, 32, 48, 56 } },
+    { { 5, 0, 192, 32, 256, 56 } },
+    { { 4, 256, 448, 32, 48, 56 } },
+    { { 3, 0, 496, 32, 144, 56 } },
+    { { 23, 0, 64, 96, 16, 16 } },
+    { { 23, 256, 560, 96, 16, 16 } },
+    { { 25, 0, 64, 176, 16, 16 } },
+    { { 25, 256, 560, 176, 16, 16 } },
+    { { 24, 0, 80, 96, 480, 16 } },
+    { { 27, 0, 64, 112, 16, 64 } },
+    { { 28, 0, 560, 112, 16, 64 } },
+    { { 26, 0, 80, 176, 480, 16 } },
+    { { 29, 0, 80, 112, 480, 64 } },
+    { { 0, 0, 0, 0, 0, 0 } },
+};
+Item12 D_0056AF40[4] = {
+    { { 30, 0, 64, 200, 16, 16 } },
+    { { 31, 0, 80, 200, 480, 16 } },
+    { { 30, 256, 560, 200, 16, 16 } },
+    { { 32, 0, 68, 204, 0, 8 } },
+};
 extern f32 D_00249224;
 extern s16 D_002496B8[2][2];
 
@@ -2533,10 +2648,36 @@ void place_wheel_entries(WheelState *s, WheelListWork *w) {
 }
 #pragma pop
 
-extern UiDef D_005692A0[];      /* the wheel's entry pictures, from entry 9 */
+UiDef D_005692A0[9] = {
+    { 1, 0, 0, 0, 0, 0, 60, 128, 0, 128, 56, 128 },
+    { 1, 0, 0, 0, 0, 0, 60, 128, 56, 128, 56, 128 },
+    { 1, 0, 0, 0, 0, 0, 60, 128, 112, 128, 56, 128 },
+    { 1, 0, 0, 0, 0, 0, 60, 128, 168, 128, 56, 128 },
+    { 1, 0, 0, 0, 0, 0, 60, 128, 224, 128, 56, 128 },
+    { 1, 0, 0, 0, 0, 0, 60, 128, 280, 128, 56, 128 },
+    { 1, 0, 0, 0, 0, 0, 60, 128, 336, 128, 56, 128 },
+    { 1, 0, 0, 0, 0, 0, 60, 128, 392, 128, 56, 128 },
+    { 1, 0, 0, 0, 0, 0, 60, 128, 448, 128, 56, 128 },
+};
 extern UiDef D_00569E00[];
 extern u8 D_0056941C[];
-extern SpriteBox D_0056A030[];  /* the screen's 15 pieces */
+SpriteBox D_0056A030[15] = {
+    { 68, 76, 32, 32, 0xFFFFFFFFU, 64, 192, 32, 32 },
+    { 540, 76, 32, 32, 0xFFFFFFFFU, 96, 192, 32, 32 },
+    { 68, 340, 32, 32, 0xFFFFFFFFU, 64, 256, 32, 32 },
+    { 540, 340, 32, 32, 0xFFFFFFFFU, 96, 256, 32, 32 },
+    { 76, 108, 488, 232, 0xFFFFFFFFU, 74, 224, 16, 32 },
+    { 100, 76, 440, 32, 0xFFFFFFFFU, 88, 192, 16, 32 },
+    { 100, 340, 440, 32, 0xFFFFFFFFU, 88, 256, 16, 32 },
+    { 68, 76, 32, 32, 0xFFFFFFFFU, 0, 192, 32, 32 },
+    { 540, 76, 32, 32, 0xFFFFFFFFU, 32, 192, 32, 32 },
+    { 68, 340, 32, 32, 0xFFFFFFFFU, 0, 256, 32, 32 },
+    { 540, 340, 32, 32, 0xFFFFFFFFU, 32, 256, 32, 32 },
+    { 68, 108, 32, 232, 0xFFFFFFFFU, 0, 224, 32, 16 },
+    { 540, 108, 32, 232, 0xFFFFFFFFU, 32, 224, 32, 16 },
+    { 100, 76, 440, 32, 0xFFFFFFFFU, 24, 192, 16, 32 },
+    { 100, 340, 440, 32, 0xFFFFFFFFU, 24, 256, 16, 32 },
+};
 
 /* The choice screen's view of the screen work. */
 typedef struct {
@@ -2582,7 +2723,21 @@ void set_choice_picture(RankWork *w, s32 k) {
     }
 }
 
-extern UiDef D_00568C70[];
+UiDef D_00568C70[13] = {
+    { 34, 0, 0, 0, 0, 0, 256, 192, 0, 0, 256, 192 },
+    { 25, 0, 0, 0, 0, 0, 256, 192, 0, 0, 256, 192 },
+    { 27, 0, 0, 0, 0, 0, 256, 192, 0, 0, 256, 192 },
+    { 26, 0, 0, 0, 0, 0, 256, 192, 0, 0, 256, 192 },
+    { 23, 0, 0, 0, 0, 0, 256, 192, 0, 0, 256, 192 },
+    { 24, 0, 0, 0, 0, 0, 256, 192, 0, 0, 256, 192 },
+    { 28, 0, 0, 0, 0, 0, 256, 192, 0, 0, 256, 192 },
+    { 29, 0, 0, 0, 0, 0, 256, 192, 0, 0, 256, 192 },
+    { 30, 0, 0, 0, 0, 0, 256, 192, 0, 0, 256, 192 },
+    { 31, 0, 0, 0, 0, 0, 256, 192, 0, 0, 256, 192 },
+    { 32, 0, 0, 0, 0, 0, 256, 192, 0, 0, 256, 192 },
+    { 33, 0, 0, 0, 0, 0, 256, 192, 0, 0, 256, 192 },
+    { 0, 0, 0, 0, 0, 0, 256, 192, 0, 0, 256, 192 },
+};
 
 /* As setup_choice_rank_elements, for the screen's own elements (from D_00568C70): hides 0x23-0x3D, 0-0xC and
    0x24-0x3A, then sets 0x3E-0x62 and 0x63 up for the picked entry's rank.
@@ -2890,10 +3045,10 @@ void draw_screen_pieces(void) {
 
 extern u8 gOptionsMovieKind[];         /* movie kind (File 1's gOptionsMovieKind) */
 extern void *gAdxt[];      /* ADXT handles */
-extern char D_0056C4A0[];       /* the music's file names */
-extern char D_0056C4C0[];
-extern char D_0056C4E0[];
-extern char D_0056C500[];
+char D_0056C4A0[] = "demo/opening.adx";       /* the music's file names */
+char D_0056C4C0[] = "demo/Staffroll.adx";
+char D_0056C4E0[] = "demo\\s400000a.adx";
+char D_0056C500[] = "demo\\s060103a.adx";
 void prepare_stream_channel_afs_start(s32 stream, s32 a, s32 name, s32 b);
 void func_0034E310(void);
 void func_0034DC50(s32 n);
@@ -3273,7 +3428,17 @@ typedef struct {
     u32 got[1];
 } RecordBits;
 
-extern Item12 D_0056B170[];     /* the records menu's boxes */
+Item12 D_0056B170[9] = {
+    { { 59, 0, 0, 0, 640, 448 } },
+    { { 3, 0, 0, 32, 144, 56 } },
+    { { 4, 0, 144, 32, 48, 56 } },
+    { { 5, 0, 192, 32, 256, 56 } },
+    { { 4, 256, 448, 32, 48, 56 } },
+    { { 3, 0, 496, 32, 144, 56 } },
+    { { 37, 0, 272, 418, 18, 16 } },
+    { { 0, 1, 160, 176, 320, 32 } },
+    { { 0, 1, 160, 216, 320, 32 } },
+};
 extern s16 D_0056B130[][2];     /* its lines' places */
 extern s16 D_0056B148[];
 extern s16 D_0056B14A[];
@@ -3296,19 +3461,18 @@ void func_005638A0(void);
 
 extern char D_0056CA90[][0x100];    /* the menu's text lines */
 extern char D_0056CB90[];           /* line 1 */
-extern char D_0056CC90[];           /* line 2 */
 extern char D_0056C8C8[];           /* formats */
 extern char D_0056C8D0[];
-extern char D_0056C8D8[];
-extern char D_0056C8F0[];
-extern char D_0056C900[];
-extern char D_0056C930[];
-extern char D_0056C960[];
-extern char D_0056C990[];
-extern char D_0056C9A8[];
-extern char D_0056C9B8[];
-extern char D_0056C9D0[];
-extern char D_0056C9F0[];
+char D_0056C8D8[] = "<c3>%s %s<c0>";
+char D_0056C8F0[] = "    %4d%s/%4d%s";
+char D_0056C900[] = "KEVIN =%4d%s  MARK  =%4d%s  JIM   =%4d%s";
+char D_0056C930[] = "GEORGE=%4d%s  DAVID =%4d%s  ALYSSA=%4d%s";
+char D_0056C960[] = "YOKO  =%4d%s  CINDY =%4d%s  %s=%4d%s";
+char D_0056C990[] = "    %4d%s%2d%s%2d%s";
+char D_0056C9A8[] = "    %7d%s";
+char D_0056C9B8[] = "    %d%s";
+char D_0056C9D0[] = "<c3>%s %s<c0>\x81@\x81@\x81@\x81@%d\x81\x93";
+char D_0056C9F0[] = "<c3>%s %s<c0>        %d%%";
 extern char D_0056CA10[];
 extern char D_0056CA18[];
 extern char D_0056CA20[];

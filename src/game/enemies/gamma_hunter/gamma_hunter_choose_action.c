@@ -13,7 +13,7 @@
 #include "vu0.h"
 #include "gamma_hunter.h"
 
-void configure_all_animation_tracks_from_category_motion_descriptor_candidate(Thing *t, s16 motion, f32 start,
+void Effect_SetupMotionTracks(Thing *t, s16 motion, f32 start,
                                                                               f32 blend);
 
 s32 test_actor_and_related_flag176_bit_zero_candidate(Thing *t);
@@ -183,7 +183,7 @@ void GammaHunter_PlayMotion(Thing *t, s32 motion, f32 start) {
 #ifdef VERSION_F2
         func_0057CC60(t, motion, start, blend);
 #else
-        configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, motion, start, blend);
+        Effect_SetupMotionTracks(t, motion, start, blend);
 #endif
     } else {
         tick_actor_animation_tracks_candidate(t, 1.0f);

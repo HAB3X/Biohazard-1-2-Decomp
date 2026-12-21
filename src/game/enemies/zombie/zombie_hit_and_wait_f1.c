@@ -59,7 +59,6 @@ typedef struct HitThing {
 } HitThing;
 
 extern void (*gHitEffects[])(HitThing *t, u8 a);
-extern u8 gEnemySetsDead[];
 extern u8 D_0023AD28;
 void *Enemy_FindAttacker();
 s32 func_00346C50(f32 *from, f32 *to);
@@ -289,7 +288,6 @@ typedef struct {
 } WaitThing;
 
 extern u8 gFrameStep;           /* frames per game frame */
-u16 random_number(s32 n);
 s16 Enemy_RandomWaitFrames(void);
 s16 sample_difficulty_selector_timer_scale_by_actor_parameter_and_global_factor_candidate(WaitThing *t, u8 kind);
 void Zombie_RandomiseChaseWait(WaitThing *t);
@@ -387,4 +385,3 @@ void Zombie_SetWait(WaitThing *t) {
 s32 func_00346C50(f32 *from, f32 *to);
 
 extern u8 gFrameStep;
-u16 random_number(s32 n);

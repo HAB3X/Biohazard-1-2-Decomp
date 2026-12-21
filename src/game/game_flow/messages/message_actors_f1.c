@@ -12,7 +12,6 @@
 #include "item.h"
 #include "message.h"
 #include "gamedecl.h"
-extern u16 gOptionsScenario[];        /* the scenario */
 
 extern CastEntry *D_00360E80[16][8];
 DrawObjFull *Players_FindFreeSlot(void);
@@ -217,7 +216,7 @@ void Msg_ApplyActorCommand(CueActor *o, CueCommand *c) {
         sprintf(name, D_0070A230, gOptionsScenario[0], gMsgWork.a, c->w[0].h.hi,
                 (s8)(o->variant == 0 ? o->character + 1 : 0));
         start_named_AFS_member(2, name);
-        claim_and_bind_face_motion_instance_candidate(o, c->w[1].h.lo, gMsgWork.a, c->w[0].h.hi);
+        Char_BindFaceMotionSlot(o, c->w[1].h.lo, gMsgWork.a, c->w[0].h.hi);
         break;
     case 4:
         o->castsShadow = c->w[4].i;

@@ -12,7 +12,7 @@
 #include "gamedecl.h"
 
 s32 Char_IsOutOfGame(DrawObjFull *o, s32 a);
-s32 test_actor_category_two_substate_forty_one_candidate(DrawObjFull *o);
+s32 Char2_IsInMotion41(DrawObjFull *o);
 u8 Enemy_IsHiddenFromPlayer(Thing *t, s8 p);
 f32 Thing_MeasurePlayerDistance(Thing *t, s8 p);
 f32 Thing_MeasureNpcDistance(Thing *t, s8 n);
@@ -40,7 +40,7 @@ s8 Thing_Notices(Thing *t, DrawObjFull *o, s32 range, s32 b, f32 farLimit) {
         if (o->status & 8) {
             return 0;
         }
-        if (test_actor_category_two_substate_forty_one_candidate(o)) {
+        if (Char2_IsInMotion41(o)) {
             return 0;
         }
         if (!(o->fadeColor & 0xFF000000)) {

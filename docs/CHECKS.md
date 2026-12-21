@@ -33,7 +33,7 @@ src/game/enemies/crow: unnamed field (unk54): 579, and 578 allowed. Instead: nam
 | Comment naming something that no longer exists | Use the name it has now |
 | Raw offset: `*(s32 *)(p + 0x54)`, `FIELD(...)` | Add the member to the shared struct and use it |
 | Unnamed field: `t->unk54` | Name it, with evidence |
-| Data or a function known only by address: `D_0071A030`, `func_005CB470` | Name it, with evidence |
+| Data or a function known only by address: `D_0071A030`, `Moth_DieInAir` | Name it, with evidence |
 | Name a decompiler made up: `temp_v0`, `var_s1`, `sp20` | Name it for what it holds |
 | `#pragma` or `asm` with no `match:` note | Try without it; if it must stay, say what it forces |
 | Hex for a loop's limit or an array's size | Write it in decimal |
@@ -62,6 +62,10 @@ A newly finished function often uses fields and data that nobody has named yet. 
 `python3 -I tools/ratchet.py --add YOUR_FUNCTION`: it allows that function's unnamed fields and addresses, and nothing
 else. It refuses a function that was already in the code.
 
+A function counts as new for a game when that game did not build a function of that name before. So File 2's copy of a
+function that File 1 already had is new too: `--add` allows it for File 2's file only, and not again for a game that
+already had it.
+
 ### After a merge
 
 Two branches can each lower a folder's count. After merging them, run `--update` once so that the file holds the lower
@@ -85,7 +89,7 @@ A function is readable when it has:
   `_candidate`
 - a comment above it that says what it does
 - no raw offsets and no unnamed fields (`unk54`)
-- no data and no calls known only by address (`D_0071A030`, `func_005CB470`)
+- no data and no calls known only by address (`D_0071A030`, `Moth_DieInAir`)
 - no assembly, except instructions the compiler cannot write (the VU0's and other coprocessors') with a `match:` note
   that says why. A function written wholly in assembly never counts.
 

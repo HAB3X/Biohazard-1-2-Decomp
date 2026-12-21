@@ -15,11 +15,7 @@
 
 void draw_browser_atlas_skin_piece_or_composite_by_selector(s32 piece, s32 mode, f32 x, f32 y, f32 w, f32 h);
 void func_001B5F10(void);
-void BrowserDlg_DrawMsgBox(BrowserObj *);
-void BrowserDlg_DrawYesNo(BrowserObj *);
-void BrowserDlg_DrawOk(BrowserObj *);
 void func_0057BA60(BrowserObj *);
-void BrowserDlg_DrawPortalTop(BrowserObj *);
 
 /* The skin pieces of the scroll bars, as draw_browser_atlas_skin_piece_or_composite_by_selector takes them: the arrows
    (each with a pressed twin four on), the track and the thumb. */

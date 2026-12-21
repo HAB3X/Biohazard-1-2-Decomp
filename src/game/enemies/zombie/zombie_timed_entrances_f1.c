@@ -12,7 +12,6 @@ extern u32 gEventFlags[];       /* the event flags */
 
 s32 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 void activate_actor_animation_track_banks(Thing *t);
-u16 random_number(s32 n);
 void EvFlag_PutAsOurs();
 void Enemy_EnterState(Thing *t, s32 act, s32 step);
 void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 mode);

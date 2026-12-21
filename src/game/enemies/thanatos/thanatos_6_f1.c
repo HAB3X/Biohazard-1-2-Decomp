@@ -6,6 +6,7 @@
 #include "object.h"
 #include "savedtarget.h"
 #include "vu0.h"
+#include "thanatos.h"
 
 extern u8 gFrameStep;
 extern Thing *D_0023BFF4;
@@ -134,10 +135,11 @@ typedef struct {
 } V6C0BE0;
 
 s32 Enemy_IsRunByThisMachine(Thing *t);
-s8 func_006C4850(u16 scenario, f32 *pos);
+s8 Enemy_FindNextRouteDoorPose(Thing *t, f32 *a, f32 *b, f32 *c);
+
 s32 Enemy_FindNextRouteDoorPose(DrawObjFull *o, s8 *edge, s16 *frame, Vec3 *pos);
 
-/* Compares where it stands with the door it is heading for, by func_006C4850's number for a place in the room. 0 when
+/* Compares where it stands with the door it is heading for, by Thanatos_GetRoomFloorBand's number for a place in the room. 0 when
    it is not ours to run, is in room 0x56, knows a player (over 250) or has no door to go to; 1 for the same number (and
    in any room but 0x50), 2 when the door's is higher, 3 when it is lower.
    File 1 only. */
@@ -166,8 +168,8 @@ s32 func_006C0BE0(Thing *t) {
     } else {
         return 1;
     }
-    mine = func_006C4850(t->scenario, t->pos);
-    theirs = func_006C4850(t->scenario, v->unkABC);
+    mine = Thanatos_GetRoomFloorBand(t->scenario, t->pos);
+    theirs = Thanatos_GetRoomFloorBand(t->scenario, v->unkABC);
     if (mine == -1 || theirs == -1) {
         return 0;
     }
@@ -197,6 +199,110 @@ void func_006C23B0(Thing *t) {
     }
     D_0023B290[t->act[1]](t);
     PlayerFlag_Put(0x50, 1, 0);
+}
+
+/* Its jump: how far it moves each frame (0xD58). */
+typedef struct {
+    u8 pad0[0xD58];
+    f32 jump[3];        /* 0xD58 */
+} ThanatosJumpView;
+#define JUMP(t) (((ThanatosJumpView *)(t))->jump)
+/* match: the moves read the jump through a raw offset from 0xD54, the step before it. */
+#define JUMP_RAW(t) ((f32 *)((u8 *)(t) + 0xD54))
+
+extern s16 D_00707EE8[];
+void func_00340310(s32 rx, s32 ry, s32 rz, Mat44 *m);
+void clear_active_byte_zero_for_both_actor_animation_track_banks(Thing *t);
+void *Effect_SpawnWithCounter(s32 id, void *m, f32 *ofs, s32 counter);
+
+/* A jump step (act[2] 0xFF, 0 to 5): starts motion 0xE, and in room 0x50 or 0x56 leaps forward (15 or 8 units a
+   frame, 24 or 20 up, slowed by 4 or 3 a frame) until it lands on its floor, plays motion 0xF and puts effect 0x81
+   on its matrix, then hands over to func_006C4410 when the motion says so. Nothing in the game points at it.
+   File 1 only. */
+void Thanatos_JumpInRoomStep(Thing *t) {
+    Mat44 m;
+    Vec3 out;
+    Vec3 in;
+
+    switch (t->act[2]) {
+    case 0xFF:
+        t->tellOthers = 0x40;
+        /* fall through */
+    case 0:
+        t->act[2] = 1;
+        if (D_00707EE8[0] != (u16)t->layers[0].motion) {
+            func_006C4300(t, 0xE, 0, 0.0f, 20.0f);
+        }
+        in.x = 0.0f;
+        in.y = 0.0f;
+        switch (t->room) {
+        case 0x50:
+            in.z = 15.0f;
+            func_00340310(t->rot[0], t->rot[1], t->rot[2], &m);
+            flvecApplyMat33(&out, &in, &m);
+            *(Vec3 *)JUMP(t) = out;
+            JUMP(t)[1] = 24.0f;
+            t->accel[0] = -0.0f;
+            t->accel[1] = -4.0f;
+            t->accel[2] = -0.0f;
+            break;
+        case 0x56:
+            in.z = 8.0f;
+            func_00340310(t->rot[0], t->rot[1], t->rot[2], &m);
+            flvecApplyMat33(&out, &in, &m);
+            *(Vec3 *)JUMP(t) = out;
+            JUMP(t)[1] = 20.0f;
+            t->accel[0] = -0.0f;
+            t->accel[1] = -3.0f;
+            t->accel[2] = -0.0f;
+            break;
+        }
+        break;
+    case 1:
+        tick_actor_animation_tracks_candidate(t, 1.0f);
+        if (!(t->layers[0].frame < 36.0f)) {
+            t->act[2]++;
+        }
+        break;
+    case 2:
+        tick_actor_animation_tracks_candidate(t, 1.0f);
+        t->noFloor = 1;
+        t->moveFlags = 1;
+        t->pos[1] += JUMP_RAW(t)[2];
+        JUMP(t)[1] += t->accel[1];
+        t->pos[0] += JUMP_RAW(t)[1];
+        JUMP(t)[0] += t->accel[0];
+        t->pos[2] += JUMP_RAW(t)[3];
+        JUMP(t)[2] += t->accel[2];
+        if (JUMP(t)[1] < 0.0f) {
+            t->act[2]++;
+        }
+        break;
+    case 3:
+        tick_actor_animation_tracks_candidate(t, 1.0f);
+        t->noFloor = 1;
+        t->moveFlags = 1;
+        t->pos[1] += JUMP_RAW(t)[2];
+        JUMP(t)[1] += t->accel[1];
+        t->pos[2] += JUMP_RAW(t)[3];
+        if (t->pos[1] < t->floorY) {
+            t->act[2]++;
+            t->pos[1] = t->floorY;
+            func_006C4300(t, 0xF, 0, 0.0f, 10.0f);
+            clear_active_byte_zero_for_both_actor_animation_track_banks(t);
+        }
+        break;
+    case 4:
+        t->act[2]++;
+        Effect_SpawnWithCounter(0x81, t->mtx, NULL, 0);
+        /* fall through */
+    case 5:
+        tick_actor_animation_tracks_candidate(t, 1.0f);
+        if ((s8)t->layers[0].unk4[9] & 0x40) {
+            func_006C4410(t);
+        }
+        break;
+    }
 }
 
 /* Which of the four players it would notice within 500 behind it (turned half round for the test), or -1.
@@ -239,3 +345,25 @@ s32 test_actor_6f18a0_cached_target_range(Thing *t) {
     }
     return 0;
 }
+
+
+/* Plays motion 0x14 and turns toward D_0023BFF4 until the target enters the view cone.
+   File 1 only. */
+// src: BEHAVIOUR (action 6 turn and watch target)
+
+/* Maps a world y coordinate in room 0x50 or 0x56 to floor band 0..2, or -1 outside those bands.
+   File 1 only. */
+// src: BEHAVIOUR (multi-level room floor band)
+
+/* Applies incoming hit damage, runs the hit reaction callback, and sets defeat or flinch actions.
+   File 1 only. */
+// src: BEHAVIOUR (damage intake and defeat check)
+
+typedef struct {
+    u8 pad0[0xC];
+    s16 crossTimer;     /* 0xC: door crossing countdown */
+} ThanatosCrossTimerView;
+
+/* Opens or enters the target door in motions 0x17, 0x12, and 3 while sliding toward saved.
+   File 1 only. */
+// src: BEHAVIOUR (action 8 door open and cross)

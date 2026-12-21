@@ -3,7 +3,8 @@
 
 #include "common.h"
 
-/* The item screen's work block (File 2 layout), for the behaviour drafts in m_drafts*.c: members named by offset where the role is not shown by the code. */
+/* The item screen's work block (File 2 layout), for the behaviour drafts in m_drafts*.c: members named by offset
+   where the role is not shown by the code. */
 typedef struct ItemMenuState {
     u8 pad000;
     s8 unk1; /* 0x001 */

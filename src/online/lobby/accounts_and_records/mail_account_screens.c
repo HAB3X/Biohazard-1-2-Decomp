@@ -255,7 +255,6 @@ void func_005BCF80(s8 *w) {
 
 #ifdef VERSION_F2
 /* File 2 lists the accounts in order, by their count, rather than through the folder table. */
-extern u8 D_0023C0C0;
 /* The account folder menu: moves the cursor through the accounts; confirm opens the chosen one when its total is
    not zero, cancel switches to the leave question. Returns 0 once an account is opened, -2 when leaving and -1
    meanwhile. */
@@ -417,7 +416,7 @@ void build_menu_node_list(void) {
         }
         t[0] = 1;
         t[1] = 1;
-        *(s16 *)(t + 0x22) = d->id;
+        ((NetWidget *)t)->pic = d->id;
         *(void (**)(void))(t + 0xC) = d->fn;
     }
     spawn_room_header_widget(0x1F);
@@ -443,7 +442,7 @@ void register_render_callback(void) {
    amounts with their labels.
    File 1 only. */
 void func_005BDAC0(u8 *w) {
-    char buf[0x20];
+    char buf[32];
     char *rec;
     s32 n;
     s8 *sel = (s8 *)gLobbySelection;

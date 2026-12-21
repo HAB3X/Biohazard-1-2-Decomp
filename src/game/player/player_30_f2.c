@@ -122,13 +122,13 @@ s32 Char_FindItemSlot(ActorD *a, u16 id);
 void Char_SaveStart(ActorD *a);
 void Char_UpdateMatrix(ActorD *a);
 void advance_record_route_cursor_and_wrap_at_negative_sentinel_candidate(EnemySet *set, s8 *seq);
-void build_rotated_actor_displacement_candidate_0062CA30(ActorD *a);
+void Char_RotatedDisplacement(ActorD *a);
 s8 find_signed_byte(s8 room, s8 *list);
 void func_0057B590(ActorD *a, s32 x, s32 y, s32 z);
 void func_0062DDA0(ActorD *a);
 void func_0062E560(ActorD *a);
 void func_00640410(ActorD *a);
-s32 func_0068B020(s8 x, s8 z);
+s8 Grid_FindOccupant(s8 x, s8 z);
 s32 world_position_to_grid_cell(s32 *out, f32 *pos);
 s32 get_first_room_owner(u16 room);
 s32 is_locally_controlled_actor(ActorD *a);
@@ -1234,7 +1234,7 @@ void *func_0063E290(ActorD *a) {
     if ((s8)world_position_to_grid_cell(cell, a->pos) == 0) {
         return NULL;
     }
-    row = (s8)func_0068B020(cell[0], cell[1]);
+    row = (s8)Grid_FindOccupant(cell[0], cell[1]);
     if (row <= 0) {
         return NULL;
     }
@@ -1316,7 +1316,7 @@ void reset_player_frame_and_step(ActorD *a) {
     }
     a->noHitTimer = 0;
     func_00640410(a);
-    build_rotated_actor_displacement_candidate_0062CA30(a);
+    Char_RotatedDisplacement(a);
     Char_UpdateMatrix(a);
 }
 

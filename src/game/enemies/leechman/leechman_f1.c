@@ -3,9 +3,11 @@
  * idle, walking, emerging and leaving-the-room steps. The steps of all actions are listed in leechman_steps_f1.c. */
 
 #include "common.h"
+#include "enemy_knock.h"
 #include "thing.h"
 #include "enemy.h"
 #include "game.h"
+#include "leechman.h"
 #include "object.h"
 #include "options.h"
 #include "vu0.h"
@@ -24,45 +26,28 @@ typedef struct {
     s8 unkCFC;               /* 0xCFC */
     u8 padCFD[0xD2C - 0xCFD];
     s16 wait;                /* 0xD2C: frames before it leaves its room */
-    u8 padD2E[0xD32 - 0xD2E];
+    s16 chaseTime;           /* 0xD2E: frames spent waiting or chasing in this room */
+    u8 padD30[0xD32 - 0xD30];
     s8 unkD32;               /* 0xD32: the player it remembers (-1: none) */
     u8 unkD33;               /* 0xD33 */
 } Leechman;
 
-typedef struct {
-    f32 speed;
-    u8 pad4[8];
-} SpeedRow;
-
-typedef struct {
-    s16 frames[3];
-} ReenterDelays;
-
 extern f32 kTwoPi; /* 2 pi */
-extern ReenterDelays D_0023A8A8; /* the waits, picked by what the point check returns */
 extern void *D_0023B00C[];
 extern void *D_0023B010[];
 extern Vec4f *D_0023B014[];
 extern s8 D_0023BE14; /* how many players are in the game */
 extern u8 gFrameStep; /* frames per game frame */
 extern DrawObjFull gPlayers[]; /* the players */
+extern s8 gRoomLeechmanPointCounts[]; /* per room: how many points it has for a leechman to come out at */
 extern void (*D_006D6F20[])(Thing *t); /* its actions */
-extern u8 D_006D6FC8[];
 extern Vec3 D_006D7030;
 extern f32 D_006E6D10[];
-extern SpeedRow gEnemySpeeds[];
-extern s8 gRoomLeechmanPointCounts[]; /* per room: how many points it has for a leechman to come out at */
 extern u8 D_006FC02B[];
 extern s32 D_006FC0AC[];
-extern EnemySet gEnemySets[];
 
-void activate_actor_animation_track_banks(void *o);
-s8 Room_StartPairCurveOnce(s8 room, s8 point);
-void build_rotated_actor_displacement_candidate_0062CA30(Thing *t);
+void Char_RotatedDisplacement(Thing *t);
 s32 Char_IsOutOfGame(DrawObjFull *o, s32 a);
-void Leechman_ChooseIdleStep(void *o);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
-s32 Leechman_GetSpawnPoint(f32 *out, u8 room, s8 index);
 void *create_callback_task(void *owner, void *fn);
 void Enemy_DecayKnockDown(Thing *t);
 void enqueue_work_pointer_with_tags2_7(void *t);
@@ -70,31 +55,26 @@ u8 find_unowned_flagged_resource_id_by_group_and_content_candidate(u8 group, s32
 void func_340310(s16 x, s16 y, s16 z, f32 *m);
 void func_003404F0(f32 *out, const f32 *a, const f32 *b);
 s16 func_346C50(f32 *from, f32 *to);
-void func_00542390(Thing *t);
-void Enemy_RunKnockbacks();
+void Enemy_RunKnockbacks(Thing *t, void *defs, void *slots);
 void Leechman_SetStepTimers(Thing *t);
-s32 func_0059F390(Thing *t);
 s32 get_first_room_owner(u16 room);
 s32 is_session_offline(void);
 s32 is_session_submode_1_or_2(void);
 void *memset(void *p, s32 c, u32 n);
-s32 Leechman_IsFacingDoor(DrawObjFull *o);
 void Enemy_UpdateRouteGoal(Thing *t, s32 restart, s8 group);
 s32 Leechman_FindTargetOrItem(void *o);
 s8 Leechman_IsRoomClosed(u8 group, u16 room);
 s32 resolve_resource_byte_id_table16_00551650(u8 id);
 s8 Leechman_GetRememberedPlayer(Thing *t);
-s16 S16_ClampAbs(s16 v, s16 limit);
-void Leechman_StartAction(Thing *t, s32 act, s32 step);
 void Leechman_SetStartMotion(Thing *t);
 void send_once_actor_event_from_four_scenario_tables_candidate(Thing *t, s32 a);
-void Leechman_PlayMotion(void *o, s32 motion, f32 start);
 void Leechman_NoticeTarget(void *o);
 void Thing_UpdateTargetRelation(Thing *t, void *target);
-s8 tick_actor_animation_tracks_candidate(void *o, f32 speed); /* > 0: the motion has ended */
 void Leechman_TrackFlaggedPlayers(Thing *t);
 void Leechman_UpdatePulses(DrawObjFull *o);
 void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o, s32 kind);
+
+void Enemy_UpdateRouteGoal(Thing *t, s32 restart, s8 group);
 
 /* Action 1, step 3: walks along the room's route points until its wait ends, it finds a target or an item to go
    for, or it runs into what step 13 is for.
@@ -106,8 +86,8 @@ void Leechman_WalkAlongRouteStep(Thing *t) {
     case 0:
         t->act[2]++;
         Leechman_PlayMotion(t, 2, 0.0f);
-        activate_actor_animation_track_banks(t);
-        if (t->prevAct[0] != 1 || t->prevAct[1] != 3) {
+        activate_actor_animation_track_banks((DrawObjFull *)t);
+        if (t->unkBE8[0] != 1 || t->unkBE8[1] != 3) {
             Enemy_UpdateRouteGoal(t, 0, t->unkB9D);
         } else {
             Enemy_UpdateRouteGoal(t, 1, t->unkB9D);
@@ -125,7 +105,7 @@ void Leechman_WalkAlongRouteStep(Thing *t) {
         } else if (Leechman_IsFacingDoor((DrawObjFull *)t) != 0) {
             Leechman_StartAction(t, 1, 0xD);
         }
-        tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow].speed);
+        tick_actor_animation_tracks_candidate((DrawObjFull *)t, gEnemySpeeds[t->unkBA1].speed);
         break;
     }
 }
@@ -151,7 +131,7 @@ void Leechman_Update(Thing *t) {
         (*(s16 *)t->unkC)--;
     }
     if (t->hitPending != 0) {
-        r = func_0059F390(t) & 0xFF;
+        r = Leechman_TakeHit(t) & 0xFF;
         if (r != 0) {
             if (r == 1) {
                 Leechman_SetStepTimers(t);
@@ -172,7 +152,7 @@ void Leechman_Update(Thing *t) {
     }
     D_006D6F20[t->act[0]](t);
     if (t->unkC82 == 0) {
-        build_rotated_actor_displacement_candidate_0062CA30(t);
+        Char_RotatedDisplacement(t);
     }
     Leechman_TrackFlaggedPlayers(t);
     enqueue_work_pointer_with_tags2_7(t);
@@ -298,7 +278,7 @@ void Leechman_EmergeAtSpawnPoint(Thing *t) {
         }
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) > 0) {
             t->unkC2B = 0;
             gEnemySets[t->set].hiddenStep = 0;
             conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x32);
@@ -398,19 +378,71 @@ void Leechman_Init(Thing *t) {
     }
 }
 
-/* Action 1, step 0: stands still until its wait ends or it finds a target or an item to go for; from some entry
-   points it plays one of two other motions first.
+/* Action 1. Updates target awareness, checks whether it should leave the room, and runs its movement step.
+   File 1 only. */
+void Leechman_RunAction1(Thing *t) {
+    Leechman *leech = (Leechman *)t;
+
+    Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 0x15);
+    if (t->always != 0 && t->act[1] >= 0 && t->act[1] < 4) {
+        leech->wait--;
+    } else if (t->act[1] >= 4 && t->act[1] < 7) {
+        DrawObjFull *target = t->target;
+        u8 found = Leechman_FindTargetOrItem(t);
+
+        if (t->always != 0 && gGame.playerNo == get_first_room_owner(t->room) && t->act[2] != 0 && target != NULL) {
+            if ((target->status & 2) && (target->flags & 0x10000) && t->room != 0x20) {
+                s32 i;
+                s32 count = 0;
+
+                /* match: Leechman_RunAction1 loads the 4-byte player count word with lw; line 213 reads s8. */
+                for (i = 0; i < *(s32 *)&D_0023BE14; i++) {
+                    DrawObjFull *p = &gPlayers[i];
+
+                    if (Char_IsOutOfGame(p, 0) == 0 && p->isNpc != 0 && p != target && t->room == p->room) {
+                        count++;
+                    }
+                }
+                if (count > 0) {
+                    Leechman_StartAction(t, 1, 11);
+                    return;
+                }
+            } else {
+                if (found == 0 && Leechman_GetRememberedPlayer(t) != 0) {
+                    Leechman_StartAction(t, 1, 11);
+                    return;
+                }
+                if (leech->chaseTime > 7200 / gFrameStep) {
+                    Leechman_StartAction(t, 1, 11);
+                    return;
+                }
+            }
+        }
+    }
+    if (t->act[1] == 10) {
+        t->unkC37 = 0;
+    } else {
+        t->unkC37 = 1;
+    }
+    if (t->act[2] == 0) {
+        t->visible = 1;
+    }
+    D_006D6F40[t->act[1]](t);
+}
+
+/* Action 1, step 0. Stands still (motion 0) until its wait is over or it finds a target or an item to go for. From
+   act[2] 5 or 10 it plays motion 10 or 11 first.
    File 1 only. */
 void Leechman_IdleStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
         Leechman_PlayMotion(t, 0, 0.0f);
-        activate_actor_animation_track_banks(t);
+        activate_actor_animation_track_banks((DrawObjFull *)t);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 2) {
-            if (--t->timer1 <= 0) {
+        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) == 2) {
+            if (--t->unkE <= 0) {
                 Leechman_ChooseIdleStep(t);
             }
         } else if (Leechman_FindTargetOrItem(t) != 0) {
@@ -422,7 +454,7 @@ void Leechman_IdleStep(Thing *t) {
         Leechman_PlayMotion(t, 10, 0.0f);
         break;
     case 6:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2] = 0;
         }
         break;
@@ -431,7 +463,7 @@ void Leechman_IdleStep(Thing *t) {
         Leechman_PlayMotion(t, 11, 0.0f);
         break;
     case 11:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2] = 0;
         }
         break;

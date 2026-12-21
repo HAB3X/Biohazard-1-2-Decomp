@@ -195,6 +195,7 @@ void handle_logout_answer(void) {
     }
 }
 
+/* Starts the room front end for the third floor kind: clears its step bytes, the area and floor, the lobby records and the selection, and resets the background. */
 void init_dir3_room_frontend(void);
 void request_modal_close_by_id_or_all_marker(s32);
 
@@ -313,6 +314,8 @@ void NetFront_ResetBackground(u8 *);
 #ifdef VERSION_F2
 extern u8 gLobbyRecords[], gLobbySelection[], gLobbyArea[], gLobbyFloor[];
 /* File 2 only. */
+/* Starts the room front end for the third floor kind (the other game's copy): clears its step bytes, the area and floor, the lobby records and the selection, and resets the background.
+   File 2 only. */
 void init_dir3_room_frontend(void) {
     D_0062E231[0] = 0;
     gNetFront[0] = 2;
@@ -391,6 +394,7 @@ void show_lobby_message(s8 message) {
     gNetFrontStep4[0] = 0;
 }
 
+/* Steps the room list request: shows the room rows and a waiting message, clears the plaza records, starts the request timeout and then waits for the answer. */
 void start_room_list_request();
 void select_room_status_route();
 void dispatch_room_join_frontend_seven_phases();

@@ -20,11 +20,10 @@
 #include "vu0.h"
 #include "gamedecl.h"
 #include "enemy_ai.h"
+#include "giant_spider.h"
+#include "giant_spider_decls.h"
 
-void attach_contact_descriptor_from_three_banks_to_owner_packet(Thing *t, s32 a, s32 b);
-void Char_BounceHeadingOffWall(Thing *t, f32 *v);
 
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 
 typedef struct {
     f32 speed;
@@ -32,8 +31,6 @@ typedef struct {
 } Speed12;
 
 extern Speed12 gEnemySpeedsColumn2[];
-extern Vec3 D_006FD158;
-extern Vec3 D_006FD168;
 
 /* The slide of a spider to a saved pose: where it ends, the step of each of its 20 frames and what to go back to. */
 typedef struct {
@@ -48,17 +45,9 @@ typedef struct {
     s16 savedE;     /* 0xCC8 */
     u8 alt;         /* 0xCCA */
 } SlideView;
-extern void (*jtbl_006FD110[])(Thing *t);
 
 
-s16 Enemy_RandomWaitFrames();
 void GiantSpider_RollTurnSide(Thing *t);
-extern Vec3 D_006FD210;
-extern Vec3 D_006FD220;
-s16 func_00346C50(f32 *a, f32 *b);
-void build_direction_pair_quaternion_from_normalized_sum_candidate(f32 *a, f32 *b, f32 *q);
-void PointToPoint(f32 *out, f32 *a, f32 *b);
-void flQuatMul(f32 *a, f32 *b, f32 *out);
 
 /* Plays its idle motion and counts down its wait; when a target appears or the wait ends it picks its next action.
    Both games. */
@@ -747,7 +736,7 @@ void GiantSpider_TurnOntoWall(Thing *t) {
         if (length > 0.0f) {
             Vec3_Scale(&step.x, t->vel, 130.0f / length);
             func_003404F0(&end.x, &step.x, t->pos);
-            if (shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(
+            if (Grid_ShortenSegment(
                     t->pos, &end.x, &hit.x, &normal.x, -1, 0, &kind)) {
                 angle = GiantSpider_GetYawToPoint(t, &hit.x) - t->rot[1];
                 if ((kind & 1) && (kind & 0x100000) && angle > -0x1000 && angle < 0x1000) {
@@ -829,7 +818,7 @@ void GiantSpider_FollowSurfaceEdge(Thing *t) {
     innerStart.y = start.y - v->refVec.y * inset;
     innerStart.z = start.z - v->refVec.z * inset;
 
-    if (shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(
+    if (Grid_ShortenSegment(
             &start.x, &end.x, &hit.x, &normal.x, -1, 0, &kind)) {
         angle = GiantSpider_GetYawToPoint(t, &hit.x) - t->rot[1];
         if ((kind & 1) && (kind & 0x100000) && angle > -0x1000 && angle < 0x1000) {
@@ -838,7 +827,7 @@ void GiantSpider_FollowSurfaceEdge(Thing *t) {
             goto align;
         }
     }
-    if (shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(
+    if (Grid_ShortenSegment(
             &end.x, &innerEnd.x, &hit.x, &normal.x, -1, 0, &kind)) {
         angle = GiantSpider_GetYawToPoint(t, &hit.x) - t->rot[1];
         if ((kind & 1) && (kind & 0x100000) && angle > -0x1000 && angle < 0x1000) {
@@ -846,7 +835,7 @@ void GiantSpider_FollowSurfaceEdge(Thing *t) {
             goto align;
         }
     }
-    if (shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(
+    if (Grid_ShortenSegment(
             &innerEnd.x, &innerStart.x, &hit.x, &normal.x, -1, 0, &kind)) {
         angle = GiantSpider_GetYawToPoint(t, &hit.x) - t->rot[1];
         if ((kind & 1) && (kind & 0x100000) && angle > -0x1000 && angle < 0x1000) {
@@ -932,13 +921,13 @@ s32 GiantSpider_SteerOffSurface(Thing *t) {
         target = *(Vec3 *)t->pos;
         target.y += reach;
         turn = 1;
-    } else if (shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(
+    } else if (Grid_ShortenSegment(
                    t->pos, &target.x, &hit.x, &normal.x, -1, 0, &kind) &&
                (kind & 1) && (kind & 0x100000)) {
         Vec3_Scale(&target.x, &normal.x, -reach);
         func_003404F0(&target.x, &target.x, t->pos);
         turn = 1;
-    } else if (shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(
+    } else if (Grid_ShortenSegment(
                    &to.x, &from.x, &hit.x, &normal.x, -1, 0, &kind) &&
                (kind & 1) && (kind & 0x100000)) {
         Vec3_Scale(&target.x, &normal.x, reach);
@@ -989,3 +978,77 @@ s16 GiantSpider_GetYawToPoint(Thing *t, f32 *target) {
     }
     return r;
 }
+
+#ifdef VERSION_F1
+/* Resolves hit damage on the giant spider, releases an active grab, plays sound 6, updates the enemy-set status, and
+   picks the reaction or knockdown.
+   File 1 only. */
+s32 Spider_TakeHit(Thing *t) {
+    DrawObjFull *attacker;
+    s8 death;
+
+    attacker = Enemy_FindAttacker(t);
+    t->partner = attacker;
+    if (t->grabAnswer == 1) {
+        t->grabAnswer = 0;
+        ((Thing *)attacker)->grabAnswer = 6;
+    }
+    t->hitWhere = (((Thing_GetPlayerAngleFromFacing(t, attacker->kind) + 0x4000) & 0xFFFFU) >> 15);
+    gHitEffects[t->hitKind](t, 7);
+    request_spatial_actor_sound_bank12(t, 6, 0);
+    if (t->damage > 0) {
+        clear_class_zero_actor_d2c_word_candidate(attacker);
+    }
+    death = Enemy_ApplyHitDamage(t, attacker, 1000);
+    if (death == 1) {
+        gEnemySetsDead[t->set * 0x60] = 1;
+    } else if (death == 2) {
+        gEnemySetsDead[t->set * 0x60] = 2;
+    }
+    t->prevAct[0] = t->act[0];
+    t->prevAct[1] = t->act[1];
+    if (t->act[0] == 2) {
+        t->contactFlags |= 1;
+        if (t->act[1] == 1) {
+            t->act[0] = 4;
+            t->act[1] = 0;
+        } else if (death != 0) {
+            GiantSpider_StartDownAfterHit(t);
+        } else {
+            GiantSpider_StartHitReaction(t);
+        }
+    } else if (t->act[0] == 3) {
+        if (death != 0 && t->act[1] == 0) {
+            GiantSpider_StartDownAfterHit(t);
+        } else {
+            Knockback_StartRandomPair(
+                D_0023B0E0, (Knock *)((SpiderKnocks *)t)->hitSlots);
+            return 2;
+        }
+    } else if (t->act[0] == 4) {
+        if (death == 1 && (t->act[1] == 0 || t->act[1] == 3)) {
+            t->act[0] = 4;
+            t->act[1] += 2;
+        } else {
+            Knockback_StartRandomPair(
+                D_0023B0E0, (Knock *)((SpiderKnocks *)t)->hitSlots);
+            return 2;
+        }
+    } else if (t->act[1] == 7) {
+        Knockback_StartRandomPair(
+            D_0023B0E0, (Knock *)((SpiderKnocks *)t)->hitSlots);
+        return 2;
+    } else if (t->act[1] == 6) {
+        Knockback_StartRandomPair(
+            D_0023B0E0, (Knock *)((SpiderKnocks *)t)->hitSlots);
+        return 2;
+    } else if (death != 0) {
+        GiantSpider_StartDownAfterHit(t);
+    } else {
+        GiantSpider_StartHitReaction(t);
+    }
+    t->act[2] = 0;
+    t->act[3] = 0;
+    return 1;
+}
+#endif

@@ -17,7 +17,7 @@
 #include "zone.h"
 #include "item.h"
 #include "gamedecl.h"
-u32 append_eligible_owned_resources_and_regroup_auxiliary_list_candidate(s8 who, u8 *items, s32 n);
+#include "actor_motion_step.h"
 void *memset(void *p, s32 c, u32 n);
 s32 Player_UpdateVirus(DrawObjFull *o);
 void close_status_menu(void);
@@ -83,9 +83,9 @@ s32 Char_DropHeldItems(DrawObjFull *o, s32 a) {
     if (o->items[0] == 0 && o->extraItems[0] == 0) {
         return -1;
     }
-    n = (s8)append_eligible_owned_resources_and_regroup_auxiliary_list_candidate(o->kind, o->items, 4);
+    n = (s8)Item_AppendOwnedToBank(o->kind, o->items, 4);
     if (o->character == 6) {
-        n = (s8)(n + append_eligible_owned_resources_and_regroup_auxiliary_list_candidate(o->kind, o->extraItems,
+        n = (s8)(n + Item_AppendOwnedToBank(o->kind, o->extraItems,
                 0x20));
     }
 #ifdef VERSION_F2

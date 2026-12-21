@@ -7,7 +7,6 @@
 #define Bone_InitTreeRoot flGetHierarchySI
 #include "capcom/anim_curve.h"
 
-s32 Bone_InitTree(EmBone *bones, s32 skelHandle, s32 unused, s32 mode);
 
 #pragma optimization_level 4
 

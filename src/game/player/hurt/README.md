@@ -13,12 +13,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `enter_secondary_three_forced_zero_health` | Sets up an actor forced to zero health: flags it, drops its held items and moves it to action 4 |
-| `restore_action_one_base_motion_after_actor_status_helper_three_candidate` | Clears the character's status (Char_Recover 3) and puts it back in action 1, step 0 with motion 0x2050 |
+| `Char_RestoreBaseMotion` | Clears the character's status (Char_Recover 3) and puts it back in action 1, step 0 with motion 0x2050 |
 | `Char_StepGetUp` | Plays the get-up motion after a fall, cut short when in danger, and returns to the idle state |
 | `Char_StepDoorHit` | Walks to the door spot, plays the door motion and applies the knock and damage on its hit frame |
 | `Char_StepSideDrop` | Turns with or against the actor in contact, plays the drop motions for its front or back and ends in substate 0x4A |
 | `Char_StepShoved` | Turns to face the actor in contact, plays the shove reaction for its side, then knocks the character down |
-| `tick_related_actor_facing_motion_then_inverse_quarter_turn_response_candidate` |  |
+| `tick_related_actor_facing_motion_then_inverse_quarter_turn_response_candidate` | File 2 sets move flag 0x10 too, keeps its fields 0x18 later (two fewer at 0x544) and knocks down with its own routine |
 | `Char_StepDeathFall` | Plays the fall of a character without health, then its lying motion; our own also plays a sound |
 | `delegate_terminal_actor_motion_to_directional_response_with_reverse_yaw_vector_candidate` | A player dying as if hit from behind: leaves its room, plays our own player's sound 0, sets the hit's direction to half a turn off its heading and leaves the ... |
 
@@ -66,5 +66,15 @@ Drafts that do not match the game yet: `tick_secondary_three_surface_selected_fa
 |---|---|
 | `enter_zero_health_action_four_and_publish_authority_event_zero_once_candidate` | A player dying without a motion: health 0, leaves the room, and our own player makes sound 0 |
 | `actor_action_four_secondary_dispatch` | Runs a character's action 4 (dying) by its step: puts the item in hand away and drops what it carries first |
+| `Char_StepTerminalMotion` | Starts terminal death motion 0x1043 or 0x1044 from torso orientation (or sub-step 1..2) and ticks its tracks |
+
+### [shove_copies_f2.c](shove_copies_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Char_StepShoved2` | The shove step again (0x005A19E0) |
+| `Char_StepShoved3` | The shove step again (0x005A2130) |
 
 Made by `tools/signs.py`.

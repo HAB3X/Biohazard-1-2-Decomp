@@ -33,8 +33,6 @@ extern ResNode *gZoneList;
 extern ResRecord gRoomItems[];
 
 extern DrawObjFull gPlayers[];
-extern s8 D_0023BE14;
-void select_actor_attached_resource_candidate(DrawObjFull *o, u8 v);
 
 void FlagBank_Set(s32 id);
 void Map_ShowLevel(s32 n);
@@ -98,47 +96,6 @@ extern u8 gFrameStep;
 extern u8 D_007092B0[][4];
 s32 func_006D4380(Thing *t);
 void func_006D3F80(Thing *t);
-
-/* script_op_select_actor_type_resource_candidate: room script command, select actor type resource.
-   Script command: for the player of character args[0], selects the attached resource of the first slot whose record id
-   equals args[2]; ids 400 to 420 are looked up in the extra item list, the others in the four-slot list. Returns 0.
-   File 1 only. */
-s32 script_op_select_actor_type_resource_candidate(s8 *args) {
-    s8 who = args[0];
-    s16 id = *(s16 *)(args + 4);
-    s32 n;
-    DrawObjFull *obj;
-    u8 slot;
-    s32 i;
-
-    if (who < 0 || id < 0) {
-        return 0;
-    }
-    obj = gPlayers;
-    for (n = 0; n < D_0023BE14; n++, obj++) {
-        if (obj->active == 0 || obj->character != who) {
-            continue;
-        }
-        if (id >= 400 && id < 421) {
-            for (i = 0; i < 32; i++) {
-                slot = obj->extraItems[i];
-                if (slot != 0 && id == gRoomItems[slot].id) {
-                    select_actor_attached_resource_candidate(obj, slot);
-                    return 0;
-                }
-            }
-        } else {
-            for (i = 0; i < 4; i++) {
-                slot = obj->items[i];
-                if (slot != 0 && id == gRoomItems[slot].id) {
-                    select_actor_attached_resource_candidate(obj, slot);
-                    break;
-                }
-            }
-        }
-    }
-    return 0;
-}
 
 /* script_op_set_matching_resource_triplet: room script command, set matching resource triplet.
    Script command: finds the live kind 0x80 node with the given key and sets its mode to 1 with three values;
@@ -470,6 +427,51 @@ s32 script_op_condition_selected_actor(u32 *args) {
         if (gPlayers[gGamePlayerNo[0]].status & 0x80) {
             Script_SkipFalseIf();
             return 2;
+        }
+    }
+    return 0;
+}
+
+/* Scr_ArmType33Enemies: room script command, arm type 33 records in two pools.
+   Arms the type 0x33 enemies with this owner id in the room records and on the actors already in play.
+   File 1 only. */
+s32 Scr_ArmType33Enemies(u32 *args) {
+    u16 id;
+    u32 value;
+    u16 hp;
+    f32 radius;
+    u32 mode;
+    Thing *t;
+    u16 i;
+    EnemySet *r;
+
+    value = args[1];
+    hp = args[2];
+    radius = args[3];
+    id = args[0];
+    mode = args[4];
+    if (id <= 0 || hp <= 0) {
+        return 0;
+    }
+
+    r = gEnemySets;
+    for (i = 0; i < 256; i++, r++) {
+        if (r->hiddenStep == id && r->type == 0x33 && r->params[0] == 0) {
+            r->hp = hp;
+            r->params[0] = radius;
+            r->params[1] = mode;
+            r->params[2] = value;
+        }
+    }
+    t = gEnemyPool;
+    for (i = 0; i < 50; i++, t++) {
+        if (t->active != 0 && t->unkC2B == id && t->kind == 0x33 && t->params[0] == 0) {
+            t->hp = (s16)hp;
+            t->params[0] = radius;
+            t->params[1] = mode;
+            t->params[2] = value;
+            ((f32 *)t->hitShape)[3] = radius; /* first hit sphere */
+            t->act[0] = 1;
         }
     }
     return 0;

@@ -2,7 +2,7 @@
 """Compile a C file with the game's compiler and compare each function against the original.
 
     python -I tools/try.py f1.game scratch.c                          # every function in the file
-    python -I tools/try.py f1.game src/.../moth_f1.c func_005CB470 -v    # one function, both sides shown
+    python -I tools/try.py f1.game src/.../moth_f1.c Moth_DieInAir -v    # one function, both sides shown
     python -I tools/try.py f1.game scratch.c --flags "-O4,p" --cc mwcps2-2.4-001213
 
 Drafts (under #ifdef NON_MATCHING) are compared too, on lines that start with "draft". Functions are matched by name:

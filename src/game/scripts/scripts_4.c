@@ -8,6 +8,7 @@
 #include "script.h"
 #include "game.h"
 #include "gamedecl.h"
+#include "script_node_angle.h"
 
 /* The scene's tables from the script: header entries 8-11 (lists ending with 0xFF; 10 and 11 start
    with an enemy type each) and 14-15 (lists ending with 0xFFFF). */
@@ -280,9 +281,8 @@ s32 Script_IsIfInstruction(u32 insn) {
     return 0;
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
 /* A false if: skips to the matching else (0xE4, run what follows) or endif (0xE5).
-   File 1 only. */
+   Both games. */
 void Script_SkipFalseIf(void) {
     s32 depth;
     u32 insn;
@@ -391,5 +391,45 @@ void Script_Load(void *src, u32 size) {
         gScript.wait[5] = 0;
         gScript.pc[5] = tbl[0xC];
         gScript.base[5] = tbl;
+    }
+}
+
+/* Scr_StepNodeAnglePair: room script command step node angle pair.
+   Steps up to two scripted bone-angle interpolation slots at 0xCD8/0xCF0 and applies them to model matrices.
+   Both games. */
+void Scr_StepNodeAnglePair(DrawObjFull *actor) {
+    NodeAngleActor *a = (NodeAngleActor *)actor;
+    s8 i;
+
+    for (i = 0; i < 2; i++) {
+        switch (a->slots[i].step) {
+        case 0:
+            return;
+        case 1:
+            if (--a->slots[i].timer == 0) {
+                a->slots[i].step++;
+            }
+            break;
+        case 2:
+            a->slots[i].step++;
+            a->slots[i].rx = D_0023B3E0;
+            a->slots[i].ry = D_0023B3E2;
+            a->slots[i].vx = -(a->slots[i].rx / D_0023B3E4);
+            a->slots[i].vy = -(a->slots[i].ry / D_0023B3E4);
+            a->slots[i].vx *= (s16)gFrameStep;
+            a->slots[i].vy *= (s16)gFrameStep;
+            a->slots[i].timer = D_0023B3E4 / gFrameStep;
+            break;
+        case 3:
+            a->slots[i].rx += a->slots[i].vx;
+            a->slots[i].ry += a->slots[i].vy;
+            if (--a->slots[i].timer <= 0) {
+                a->slots[i].step = 0;
+                a->slots[i].rx = 0;
+                a->slots[i].ry = 0;
+            }
+            break;
+        }
+        apply_three_signed_angles_to_selected_model_node_matrix40(actor, a->slots[i].bone, &a->slots[i].rx);
     }
 }

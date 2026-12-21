@@ -331,7 +331,26 @@ extern u8 D_00558070[];
 extern u8 D_00558071;
 extern u8 D_00558072;
 extern u8 D_00558073[];
-extern Sprite2D gTitleSprites[14];     /* the menu pictures (0: the logo; 13: "PRESS START") */
+#ifdef VERSION_F2
+extern Sprite2D gTitleSprites[14];
+#else
+Sprite2D gTitleSprites[14] = {
+    { 50, 96, 540, 256, 0xFFFFFFFF, 0, 0, 512, 256 },
+    { 0, 48, 640, 352, 0xFFFFFFFF, 0, 0, 512, 352 },
+    { 80, 96, 479, 160, 0xFFFFFFFF, 0, 352, 479, 512 },
+    { 156, 400, 336, 16, 0xFFFFFFFF, 0, 384, 336, 400 },
+    { 256, 256, 128, 20, 0xFFFFFFFF, 0, 432, 128, 452 },
+    { 244, 280, 152, 20, 0xFFFFFFFF, 0, 452, 152, 472 },
+    { 252, 304, 136, 20, 0xFFFFFFFF, 256, 456, 392, 476 },
+    { 236, 328, 168, 20, 0xFFFFFFFF, 256, 384, 424, 404 },
+    { 278, 352, 84, 20, 0xFFFFFFFF, 156, 452, 240, 472 },
+    { 256, 376, 128, 20, 0xFFFFFFFF, 128, 432, 256, 452 },
+    { 270, 280, 108, 20, 0xFFFFFFFF, 256, 476, 364, 496 },
+    { 280, 304, 88, 20, 0xFFFFFFFF, 364, 476, 452, 496 },
+    { 292, 304, 56, 20, 0xFFFFFFFF, 452, 476, 508, 496 },
+    { 212, 320, 220, 20, 0xFFFFFFFF, 0, 492, 220, 511 },
+};
+#endif
 
 /* Draws picture tex with sprite src (copied into s) in the given colour. (Copying from a table
    entry that isn't 16-byte aligned makes MW copy word by word, as the original does.)
@@ -484,7 +503,6 @@ extern u16 D_0056CA80[5];       /* the last five buttons pressed (D_0056CA88 the
 extern u16 D_0056CA88;
 extern u16 D_00568C10[5];       /* the code */
 void set_new_game_flags(void);
-void *memset(void *dst, s32 c, u32 n);
 
 /* File 2: from 0xC3501 on D_00311D34, watches the buttons for the code D_00568C10; 1 when entered.
    File 2 only. */
@@ -640,6 +658,7 @@ extern char D_0056C0D0[];
 #define ATTRACT_ADX1 D_0055FC80
 #endif
 
+/* NOT USED BY FILE 2: its own is not finished yet. */
 /* Attract mode: plays the two demo movies in turn, each with its own sound, then goes back to the intro. It is sub 1
    in File 1 and sub 2 in File 2; both games compile this copy.
    File 1 only. */
@@ -1180,8 +1199,6 @@ void set_active_font_palette_index(s32 clut);
 void set_active_font_packed_rgba(u32 color);
 void draw_text_at_cursor(u8 *s);
 char *get_mode_and_difficulty_label(s32 n);     /* menu text n */
-char *strcpy(char *dst, const char *src);
-s32 strlen(const char *s);
 
 /* The menu's labels, centred, the chosen one in another colour.
    Both games. */
@@ -1733,7 +1750,24 @@ typedef struct {
 
 extern SelectWork *D_003065FC[];    /* (Options) */
 extern u32 gOptionsWorkMemory[];            /* (Options) work buffer */
-extern s32 D_00559540[0x1B];        /* offsets of the pictures in select.tex */
+#ifdef VERSION_F2
+#ifdef VERSION_F2
+extern s32 D_00559540[27];
+#else
+s32 D_00559540[27] = {
+    0, 0x00010500, 0x00020A00, 0x00030F00, 0x00041400, 0x00051900, 0x00071E00, 0x00092300, 0x000A2800,
+    0x000B2D00, 0x000C3200, 0x000D3700, 0x000E3C00, 0x000F4100, 0x00104600, 0x00114B00, 0x00125000, 0x00125900,
+    0x0012DA80, 0x00135C00, 0x0013DD80, 0x00145F00, 0x0014E080, 0x00156200, 0x0015E380, 0x00166500, 0x00166880,
+};
+#endif
+#else
+s32 D_00559540[27] = {
+    0x0, 0x10500, 0x20A00, 0x30F00, 0x41400, 0x51900, 0x71E00,
+    0x92300, 0xA2800, 0xB2D00, 0xC3200, 0xD3700, 0xE3C00, 0xF4100,
+    0x104600, 0x114B00, 0x125000, 0x125900, 0x12DA80, 0x135C00, 0x13DD80,
+    0x145F00, 0x14E080, 0x156200, 0x15E380, 0x166500, 0x166880,
+};
+#endif
 extern char D_00560580[];           /* "data\rom\scene\pit_tex\save.tm2" */
 void set_background_colour(s32 i);
 void load_selection_textures_key_4200(s32 *offsets, s32 *tex, s32 n);
@@ -1742,10 +1776,31 @@ s32 rescache_lookup_current(s32 id);
 s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 byNumber);
 void *rescache_alloc_load_variantA(s32 id, u32 addr);
 
-extern char *D_005581A0[0x44];      /* the prize pictures' names */
+#ifdef VERSION_F2
+extern char *D_005581A0[68];
+#else
+char *D_005581A0[68] = {
+    "prize01.tm2", "prize02.tm2", "gallery01.tm2", "gallery02.tm2",
+    "gallery03.tm2", "gallery04.tm2", "gallery05.tm2", "gallery06.tm2",
+    "gallery07.tm2", "gallery08.tm2", "gallery09.tm2", "gallery10.tm2",
+    "gallery11.tm2", "gallery12.tm2", "gallery13.tm2", "gallery14.tm2",
+    "gallery15.tm2", "gallery16.tm2", "gallery17.tm2", "gallery18.tm2",
+    "gallery19.tm2", "gallery20.tm2", "gallery21.tm2", "gallery22.tm2",
+    "gallery23.tm2", "gallery24.tm2", "scr54_55.tm2", "scr56_57.tm2",
+    "scr58_59.tm2", "scr60_61.tm2", "scr62_63.tm2", "scr64_65.tm2",
+    "scr66_67.tm2", "scr68_69.tm2", "scr70_71.tm2", "scr72_73.tm2",
+    "prize03.tm2", "costume01.tm2", "costume02.tm2", "costume03.tm2",
+    "costume04.tm2", "costume05.tm2", "costume06.tm2", "costume07.tm2",
+    "costume08.tm2", "costume09.tm2", "costume10.tm2", "costume11.tm2",
+    "costume12.tm2", "costume13.tm2", "costume14.tm2", "costume15.tm2",
+    "costume16.tm2", "costume17.tm2", "costume18.tm2", "costume19.tm2",
+    "costume20.tm2", "costume21.tm2", "costume22.tm2", "costume23.tm2",
+    "costume24.tm2", "costume25.tm2", "costume26.tm2", "costume27.tm2",
+    "costume28.tm2", "costume29.tm2", "costume30.tm2", "costume31.tm2",
+};
+#endif
 extern char D_00560130[];           /* "%s%s" */
 extern char D_00560140[];           /* "data\rom\tex\etc\prize\" */
-s32 sprintf(char *s, const char *fmt, ...);
 void release_assets_by_key_range(s32 base, s32 n);
 void flCompact(void);
 void Loading_DrawPictureThrice(void);
@@ -2213,10 +2268,155 @@ void draw_save_picture(SelectWork *s) {
 }
 
 extern UiDef D_005584A8[];      /* the select screen's pictures */
+#ifdef VERSION_F2
+#ifdef VERSION_F2
 extern UiDef D_005589C0[];
+#else
+UiDef D_005589C0[18] = {
+    { 6, 0, 0, 0, 0, 0, 56, 128, 0, 128, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 56, 128, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 112, 128, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 168, 128, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 224, 128, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 280, 128, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 336, 128, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 392, 128, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 448, 128, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 0, 0, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 56, 0, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 112, 0, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 168, 0, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 224, 0, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 280, 0, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 336, 0, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 392, 0, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 448, 0, 56, 128 },
+};
+#endif
+#ifdef VERSION_F2
 extern UiDef D_00559120[];
+#else
+UiDef D_00559120[5] = {
+    { 26, 2, 0, 0, 184, 72, 56, 32, 0, 0, 56, 32 },
+    { 4, 4, 0, 0, 160, 76, 106, 18, 0, 190, 96, 18 },
+    { 4, 0, 0, 0, 176, 144, 72, 16, 96, 190, 72, 16 },
+    { 25, 3, 0, 0, 184, 72, 56, 32, 0, 0, 32, 32 },
+    { 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+};
+#endif
+#ifdef VERSION_F2
 extern UiDef D_00559190[];
+#else
+UiDef D_00559190[27] = {
+    { 7, 0, 0, 0, 288, 112, 352, 320, 0, 0, 256, 256 },
+    { 5, 0, 0, 0, 56, 32, 72, 32, 128, 192, 72, 32 },
+    { 5, 0, 0, 0, 128, 32, 384, 32, 200, 192, 16, 32 },
+    { 5, 0, 1, 0, 512, 32, 72, 32, 128, 192, 72, 32 },
+    { 0, 0, 0, 0, 192, 34, 256, 32, 0, 224, 256, 32 },
+    { 2, 0, 0, 0, 56, 112, 256, 32, 0, 192, 256, 32 },
+    { 15, 0, 0, 0, 88, 112, 192, 32, 0, 0, 192, 32 },
+    { 15, 0, 0, 0, 88, 112, 192, 32, 0, 32, 192, 32 },
+    { 16, 0, 0, 0, 63, 180, 242, 24, 0, 0, 32, 32 },
+    { 1, 0, 0, 0, 56, 176, 256, 32, 0, 224, 256, 32 },
+    { 1, 0, 0, 0, 56, 176, 256, 32, 0, 192, 256, 32 },
+    { 1, 0, 0, 0, 56, 180, 256, 32, 0, 0, 256, 32 },
+    { 1, 0, 0, 0, 56, 224, 256, 32, 0, 192, 256, 32 },
+    { 1, 0, 0, 0, 56, 228, 256, 32, 0, 0, 256, 32 },
+    { 2, 0, 0, 0, 56, 112, 256, 32, 0, 192, 256, 32 },
+    { 15, 0, 0, 0, 104, 112, 160, 32, 0, 64, 160, 32 },
+    { 15, 0, 0, 0, 104, 108, 160, 32, 0, 92, 160, 32 },
+    { 1, 0, 0, 0, 56, 176, 256, 32, 0, 192, 256, 32 },
+    { 1, 0, 0, 0, 56, 180, 256, 32, 0, 0, 256, 32 },
+    { 1, 0, 0, 0, 56, 176, 256, 32, 0, 192, 256, 32 },
+    { 1, 0, 0, 0, 56, 180, 256, 32, 0, 0, 256, 32 },
+    { 1, 0, 0, 0, 56, 224, 256, 32, 0, 192, 256, 32 },
+    { 1, 0, 0, 0, 56, 228, 256, 32, 0, 0, 256, 32 },
+    { 1, 0, 0, 0, 56, 272, 256, 32, 0, 192, 256, 32 },
+    { 1, 0, 0, 0, 56, 280, 256, 32, 0, 0, 256, 32 },
+    { 1, 0, 0, 0, 56, 320, 256, 32, 0, 192, 256, 32 },
+    { 1, 0, 0, 0, 56, 328, 256, 32, 0, 0, 256, 32 },
+};
+#endif
+#ifdef VERSION_F2
 extern UiDef D_00558430[5];     /* a save file's frame, per kind */
+#else
+UiDef D_00558430[5] = {
+    { 2, 0, 0, 0, 0, 0, 256, 192, 0, 0, 256, 192 },
+    { 4, 0, 0, 0, 0, 0, 256, 192, 0, 0, 256, 192 },
+    { 0, 0, 0, 0, 0, 0, 256, 192, 0, 0, 256, 192 },
+    { 3, 0, 0, 0, 0, 0, 256, 192, 0, 0, 256, 192 },
+    { 1, 0, 0, 0, 0, 0, 256, 192, 0, 0, 256, 192 },
+};
+#endif
+#else
+
+UiDef D_005589C0[18] = {
+    { 6, 0, 0, 0, 0, 0, 56, 128, 0, 128, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 56, 128, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 112, 128, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 168, 128, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 224, 128, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 280, 128, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 336, 128, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 392, 128, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 448, 128, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 0, 0, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 56, 0, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 112, 0, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 168, 0, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 224, 0, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 280, 0, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 336, 0, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 392, 0, 56, 128 },
+    { 6, 0, 0, 0, 0, 0, 56, 128, 448, 0, 56, 128 },
+};
+
+UiDef D_00559120[5] = {
+    { 26, 2, 0, 0, 184, 72, 56, 32, 0, 0, 56, 32 },
+    { 4, 4, 0, 0, 160, 76, 106, 18, 0, 190, 96, 18 },
+    { 4, 0, 0, 0, 176, 144, 72, 16, 96, 190, 72, 16 },
+    { 25, 3, 0, 0, 184, 72, 56, 32, 0, 0, 32, 32 },
+    { 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+};
+
+UiDef D_00559190[27] = {
+    { 7, 0, 0, 0, 288, 112, 352, 320, 0, 0, 256, 256 },
+    { 5, 0, 0, 0, 56, 32, 72, 32, 128, 192, 72, 32 },
+    { 5, 0, 0, 0, 128, 32, 384, 32, 200, 192, 16, 32 },
+    { 5, 0, 1, 0, 512, 32, 72, 32, 128, 192, 72, 32 },
+    { 0, 0, 0, 0, 192, 34, 256, 32, 0, 224, 256, 32 },
+    { 2, 0, 0, 0, 56, 112, 256, 32, 0, 192, 256, 32 },
+    { 15, 0, 0, 0, 88, 112, 192, 32, 0, 0, 192, 32 },
+    { 15, 0, 0, 0, 88, 112, 192, 32, 0, 32, 192, 32 },
+    { 16, 0, 0, 0, 63, 180, 242, 24, 0, 0, 32, 32 },
+    { 1, 0, 0, 0, 56, 176, 256, 32, 0, 224, 256, 32 },
+    { 1, 0, 0, 0, 56, 176, 256, 32, 0, 192, 256, 32 },
+    { 1, 0, 0, 0, 56, 180, 256, 32, 0, 0, 256, 32 },
+    { 1, 0, 0, 0, 56, 224, 256, 32, 0, 192, 256, 32 },
+    { 1, 0, 0, 0, 56, 228, 256, 32, 0, 0, 256, 32 },
+    { 2, 0, 0, 0, 56, 112, 256, 32, 0, 192, 256, 32 },
+    { 15, 0, 0, 0, 104, 112, 160, 32, 0, 64, 160, 32 },
+    { 15, 0, 0, 0, 104, 108, 160, 32, 0, 92, 160, 32 },
+    { 1, 0, 0, 0, 56, 176, 256, 32, 0, 192, 256, 32 },
+    { 1, 0, 0, 0, 56, 180, 256, 32, 0, 0, 256, 32 },
+    { 1, 0, 0, 0, 56, 176, 256, 32, 0, 192, 256, 32 },
+    { 1, 0, 0, 0, 56, 180, 256, 32, 0, 0, 256, 32 },
+    { 1, 0, 0, 0, 56, 224, 256, 32, 0, 192, 256, 32 },
+    { 1, 0, 0, 0, 56, 228, 256, 32, 0, 0, 256, 32 },
+    { 1, 0, 0, 0, 56, 272, 256, 32, 0, 192, 256, 32 },
+    { 1, 0, 0, 0, 56, 280, 256, 32, 0, 0, 256, 32 },
+    { 1, 0, 0, 0, 56, 320, 256, 32, 0, 192, 256, 32 },
+    { 1, 0, 0, 0, 56, 328, 256, 32, 0, 0, 256, 32 },
+};
+
+UiDef D_00558430[5] = {
+    { 2, 0, 0, 0, 0, 0, 256, 192, 0, 0, 256, 192 },
+    { 4, 0, 0, 0, 0, 0, 256, 192, 0, 0, 256, 192 },
+    { 0, 0, 0, 0, 0, 0, 256, 192, 0, 0, 256, 192 },
+    { 3, 0, 0, 0, 0, 0, 256, 192, 0, 0, 256, 192 },
+    { 1, 0, 0, 0, 0, 0, 256, 192, 0, 0, 256, 192 },
+};
+#endif
 extern UiDef D_00558494;        /* an empty file */
 extern u8 gSystemSave[];         /* the system save */
 extern u8 D_0030665B[];         /* (Options) */
@@ -2432,7 +2632,53 @@ void show_scenario_wheel(SelectWork *s);
 void show_scenario_item_list(SelectWork *s);
 void draw_scenario_step(SelectWork *s);
 
+#ifdef VERSION_F2
+#ifdef VERSION_F2
 extern s16 D_005593B0[35], D_00559400[35], D_00559450[35], D_005594A0[35];   /* wheel places */
+#else
+s16 D_005593B0[35] = {
+    112, 392, 554, 716, 800, 800, 800, 800, 800, 800, 800, 800,
+    800, 800, 800, 800, 800, 800, 800, 800, 800, 800, 800, 800,
+    800, 800, 800, 800, 800, 800, 800, 800, 800, -220, -66,
+};
+s16 D_00559400[35] = {
+    80, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156,
+    156, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156,
+    156, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156,
+};
+s16 D_00559450[35] = {
+    256, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154,
+    154, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154,
+    154, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154,
+};
+s16 D_005594A0[35] = {
+    192, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116,
+    116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116,
+    116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116,
+};
+#endif
+#else
+s16 D_005593B0[35] = {
+    112, 392, 554, 716, 800, 800, 800, 800, 800, 800, 800, 800,
+    800, 800, 800, 800, 800, 800, 800, 800, 800, 800, 800, 800,
+    800, 800, 800, 800, 800, 800, 800, 800, 800, -220, -66,
+};
+s16 D_00559400[35] = {
+    80, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156,
+    156, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156,
+    156, 156, 156, 156, 156, 156, 156, 156, 156, 156, 156,
+};
+s16 D_00559450[35] = {
+    256, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154,
+    154, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154,
+    154, 154, 154, 154, 154, 154, 154, 154, 154, 154, 154,
+};
+s16 D_005594A0[35] = {
+    192, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116,
+    116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116,
+    116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116,
+};
+#endif
 
 /* Puts the files (scenarios) on the wheel, the current one in front.
    File 1 only. */
@@ -2868,7 +3114,6 @@ void fade_scenario_wheel_arrow(UiElem *e, s32 n) {
 void draw_select_pictures(SelectWork *s, UiElem *e, s32 n);   /* draws n pictures */
 char **get_scenario_description_lines(s32 file);                        /* a file's description lines */
 char *decode_event_list_text(s32 file, s32 item);               /* an item's name */
-s32 sprintf(char *dst, const char *fmt, ...);
 extern char D_00560720[];       /* no items */
 extern char D_00560740[];       /* "%3d%%" (found) */
 extern char *D_00558410[];      /* debug: file names */
@@ -2977,7 +3222,12 @@ typedef struct {
 void flPS2_Mem_move16_16A(u128 *src, u128 *dst, s32 n);
 s32 flPS2psAddQueue(u32 *pkt);
 u32 convert_color_to_half_intensity(u32 c, s32 alphaOnly);
-extern u32 D_00559640[];    /* textured sprite packet */
+u32 D_00559640[20] = {
+    0x70000004, 0x00000000, 0x00000000, 0x00000000, 0x00008001,
+    0x64000000, 0x00535310, 0x00000000, 0x00000156, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+};    /* textured sprite packet */
 
 /* A textured rectangle at depth z (0 is the far plane, negative wraps to the near end), as main's
    Sprite2D_DrawTexRectScreen with its depth passed in.
@@ -3023,7 +3273,16 @@ s32 Sprite2D_DrawRectScreen(Rect2D *r);
 s32 Sprite2D_DrawTexTriScreen(Tri2D *t);
 
 s32 Sprite2D_DrawRectGame(Rect2D *r);
-extern u32 D_0055B210[];        /* 8 rows of 7 colours */
+u32 D_0055B210[56] = {
+    0xFF5A5A5A, 0xFF5A5A00, 0xFF005A5A, 0xFF005A00, 0xFF5A005A, 0xFF5A0000, 0xFF00005A,
+    0xFF3C3C3C, 0xFF3C3C00, 0xFF003C3C, 0xFF003C00, 0xFF3C003C, 0xFF3C0000, 0xFF00003C,
+    0xFF1E1E1E, 0xFF1E1E00, 0xFF001E1E, 0xFF001E00, 0xFF1E001E, 0xFF1E0000, 0xFF00001E,
+    0xFF0F0F0F, 0xFF141408, 0xFF081414, 0xFF081408, 0xFF140814, 0xFF140808, 0xFF080814,
+    0xFF0A0A0A, 0xFF0F0F05, 0xFF050F0F, 0xFF050F05, 0xFF0F050F, 0xFF0F0505, 0xFF05050F,
+    0xFF070707, 0xFF070700, 0xFF000707, 0xFF000700, 0xFF070007, 0xFF070000, 0xFF000007,
+    0xFF040404, 0xFF040400, 0xFF000404, 0xFF000400, 0xFF040004, 0xFF040000, 0xFF000004,
+    0xFF010101, 0xFF010100, 0xFF000101, 0xFF000100, 0xFF010001, 0xFF010000, 0xFF000001,
+};        /* 8 rows of 7 colours */
 
 /* Draws a 7 by 8 grid of the colours D_0055B210 and a red line across it at y 0xC0-0xC1.
    Both games. */
@@ -3890,14 +4149,12 @@ void start_character_wheel_turn(TitleWork *w, SelectWork *s) {
 #endif
 
 
-extern s16 D_00559520[5];       /* the costume arrows' places */
-extern s16 D_0055952A[5];
+extern s16 D_00559520[2][5];    /* the costume arrows' places */
 extern s16 D_005583F0[5][3];    /* the profile lines: x, y, font size */
 extern char *D_00558330[];      /* profile text, five lines per character */
 extern char *D_00558318[];      /* costume names */
 extern s16 D_0023A438[2];       /* where the costume name goes */
 char *get_alternate_character_name(s32 n);     /* an extra character's name */
-s32 strlen(const char *s);
 
 #ifdef NON_MATCHING   /* not matching */
 /* Draws the character screen (or the item list, sel 6).
@@ -3961,7 +4218,7 @@ void draw_character_step(TitleWork *w, SelectWork *s) {
             break;
         }
     }
-    pos = many == 0 ? D_00559520 : D_0055952A;
+    pos = many == 0 ? D_00559520[0] : D_00559520[1];
     e = &s->elems[153];
     for (i = 0; i < 5; i++, e++, pos++) {
         if (*pos == 0) {
@@ -4879,7 +5136,6 @@ typedef struct {
 #define gDemoWork D_0023BE40    /* the demo screen's work */
 extern DemoWork *gDemoWork;
 
-void *memcpy(void *dst, const void *src, u32 n);
 void apply_saved_options(void);
 extern u8 gSavedOptions[];
 

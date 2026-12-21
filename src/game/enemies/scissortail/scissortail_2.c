@@ -23,7 +23,7 @@ extern void (*D_006DE5E0[])(Thing *t);
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed); /* > 0: the motion has ended */
 s32 Thing_PickTarget(Thing *t, s32 a);
 void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b);
-s32 refresh_scene1_room12_forward_proxy_selection_and_latched_scenario_bit_admission(Thing *t);
+void Scissortail_CheckRoom12Gate(Thing *t);
 void activate_actor_animation_track_banks(Thing *t);
 void select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(Thing *t, s32 motion);
 void select_actor_base_state_with_scene_override_random_idle_and_previous_state_restore_phase(Thing *t);
@@ -43,7 +43,7 @@ void attach_contact_descriptor_from_three_banks_to_owner_packet(Thing *t, s32 a,
 void Enemy_ForgetTargets(Thing *t);
 
 s32 admit_room_owned_actor_record_flag_then_select_related_target_by_score(Thing *t);
-s32 attach_primary5_state0_actor_to_forward_surface_and_cache_hit_pose(Thing *t);
+s32 Scissortail_ClingToWall(Thing *t);
 void Scissortail_SetAction(Thing *t, s32 act, s32 step);
 void build_up_alignment_quaternion_for_one_or_two_modes_candidate(f32 *q, f32 *v, s32 mode);
 void *memset(void *p, s32 c, u32 n);
@@ -59,7 +59,7 @@ typedef struct {
 } LeanView;
 
 void func_3404F0(f32 *out, f32 *a, f32 *b);
-s32 shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(const f32 *from,
+s32 Grid_ShortenSegment(const f32 *from,
                                                                                            const f32 *to, f32 *hit,
                                                                                            f32 *normal, s32 mask, s32 b,
                                                                                            s32 *kind);
@@ -81,7 +81,7 @@ void dispatch_actor_655d40_substates(Thing *t) {
         if (t->act[1] >= 4 && t->act[1] < 9) {
             Thing_PickTarget(t, 0xFA);
         }
-        refresh_scene1_room12_forward_proxy_selection_and_latched_scenario_bit_admission(t);
+        Scissortail_CheckRoom12Gate(t);
     }
     if (t->act[2] == 0) {
         t->visible = 1;
@@ -226,7 +226,7 @@ void func_00627B10(Thing *t) {
         break;
     case 1:
         if (admit_room_owned_actor_record_flag_then_select_related_target_by_score(t) &&
-            (s8)attach_primary5_state0_actor_to_forward_surface_and_cache_hit_pose(t)) {
+            (s8)Scissortail_ClingToWall(t)) {
             t->act[2]++;
             Enemy_ForgetTargets(t);
             t->tellOthers = 7;
@@ -335,7 +335,7 @@ void snap_actor_to_support(DrawObjFull *o) {
     end[0] = o->pos[0] - 100.0f * v->lean[0];
     end[1] = o->pos[1] - v->lean[1];
     end[2] = o->pos[2] - 100.0f * v->lean[2];
-    if (shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(
+    if (Grid_ShortenSegment(
             o->pos, end, hit, normal, -1, 0, &kind) != 0) {
         if ((kind & 1) && (kind & 0x100000)) {
             func_3404F0(o->pos, hit, v->lean);

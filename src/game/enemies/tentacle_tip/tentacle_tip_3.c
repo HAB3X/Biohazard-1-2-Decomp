@@ -16,12 +16,12 @@ s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);   /* > 0: the mot
 void activate_actor_animation_track_banks(Thing *t);
 s32 Thing_PickTarget(Thing *t, s32 a);
 u8 TentacleTip_PickNearestPlayer(Thing *t);
-void configure_all_animation_tracks_from_category_motion_descriptor_candidate(Thing *t, s16 motion, f32 start,
+void Effect_SetupMotionTracks(Thing *t, s16 motion, f32 start,
                                                                               f32 blend);
 
 /* Starts motion from frame start, blending by 10 in action 1; the same motion just runs on.
    File 1 only. */
-void select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(Thing *t, s32 motion, f32 start) {
+void Variant_KeepOrPickMotion(Thing *t, s32 motion, f32 start) {
     f32 blend = 0.0f;
     s16 cur = t->motion;
 
@@ -29,7 +29,7 @@ void select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(Th
         if (t->act[0] == 1) {
             blend = 10.0f;
         }
-        configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, motion, start, blend);
+        Effect_SetupMotionTracks(t, motion, start, blend);
     } else {
         tick_actor_animation_tracks_candidate(t, 1.0f);
     }
@@ -150,9 +150,9 @@ u8 refresh_variant_f_contact_and_priority_target_returning_boolean_candidate(Thi
    File 1 only. */
 void reset_variant_f_base_motion_with_action4_special_case_candidate(Thing *t) {
     if (t->act[0] == 4) {
-        configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, 0xB, 50.0f, 0.0f);
+        Effect_SetupMotionTracks(t, 0xB, 50.0f, 0.0f);
     } else {
-        configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, 0, 0.0f, 0.0f);
+        Effect_SetupMotionTracks(t, 0, 0.0f, 0.0f);
         activate_actor_animation_track_banks(t);
     }
 }

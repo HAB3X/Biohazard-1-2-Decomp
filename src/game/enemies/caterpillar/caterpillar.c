@@ -17,11 +17,9 @@
 #include "object.h"
 #include "vu0.h"
 #include "gamedecl.h"
+#include "caterpillar.h"
 
 extern void (*D_006D7490[])(Thing *t);
-extern u8 gFrameStep;
-extern s16 D_0023A8D8[4];
-extern s16 D_006D6434[];
 s32 Thing_PickTarget(Thing *t, s32 a);
 void Caterpillar_ChooseAction(Thing *t);
 /* match: one more (unused) integer parameter than the callee's definition, so the call leaves a2 = 0 as the original
@@ -39,17 +37,13 @@ extern u8 D_006D7503[];
 s32 Caterpillar_IdleIfNotRoomOwner(Thing *t);
 extern u8 D_006D74A0[];
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-void Caterpillar_ChooseNext(Thing *t);
 s32 tick_animation_and_report_timer_expiry(Thing *t);
 
 void Shot_Create();
 
-extern s16 D_006D644C[];
 extern void *D_0023BE64;
 s8 gate_related_actor_admission_by_room_owner_authority_candidate(Thing *t, void *p, s32 a, s32 b, f32 c);
 void Caterpillar_ChooseNearAction(Thing *t);
-s32 periodically_recompute_target_heading_and_return_limited_turn_step_candidate(Thing *t, void *pos, s32 a, u16 view,
-    s8 frames);
 extern void (*jtbl_23A8C8)(Thing *t);
 
 #define ENTER_ACTION_ONE(o, kind) \
@@ -208,13 +202,13 @@ void Caterpillar_CrawlToTarget(Thing *t) {
         }
         break;
     }
-    if (t->targetHidden != 0) {
-        r = periodically_recompute_target_heading_and_return_limited_turn_step_candidate(t, t->unkC44, t->turnSpeed2,
-            0xE38, 0);
+    if (t->unkC83 != 0) {
+        r = periodically_recompute_target_heading_and_return_limited_turn_step_candidate(
+            t, (SeePos *)t->unkC44, t->unkBDC, 0xE38, 0);
         t->rot[1] = t->rot[1] + r;
     } else {
-        r = periodically_recompute_target_heading_and_return_limited_turn_step_candidate(t, t->unkC44, t->turnSpeed,
-            0x6AA4, t->unkC84);
+        r = periodically_recompute_target_heading_and_return_limited_turn_step_candidate(
+            t, (SeePos *)t->unkC44, t->unkBDA, 0x6AA4, t->unkC84);
         t->rot[1] = t->rot[1] + r;
     }
 }

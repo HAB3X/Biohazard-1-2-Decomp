@@ -27,12 +27,24 @@ Drafts that do not match the game yet: `resolve_body_overlap`.
 | `set_shadow_from_hit_shape` | Puts actor o's blob shadow under its hit shape: centred on the shape's middle, as long as the shape and turned the way it points (in the floor plane) |
 | `set_shadow_from_shadow_def` | Puts actor o's blob shadow where its shadow definition says, without building the hit shape: under the point for a sphere (no length, no turn), or as ... |
 
+### [hit_shapes.c](hit_shapes.c)
+
+| Function | What it does |
+|---|---|
+| `Hit_RecordActorPair` | Records the attacker and target actor identities on a hit, increments the attacker's hit serial, and mirrors the log to a projectile's owner when present |
+
+### [hit_sphere_contacts.c](hit_sphere_contacts.c)
+
+| Function | What it does |
+|---|---|
+| `Hit_TestSegmentSphere` | Finds the entry contact point of segment (a, b) against the sphere at center of given radius; returns 1 on hit |
+
 ### [overlap_tests.c](overlap_tests.c)
 
 | Function | What it does |
 |---|---|
 | `test_sphere_overlap` | Tests two spheres; when they overlap, writes in `push` the move that takes sphere A out of sphere B (nothing when the centres coincide) and returns 1 |
-| `test_capsule_sphere_overlap` | Tests a capsule against a sphere (given by its radius and centre); when they overlap, writes in `push` the move that takes the capsule out of the sphere: ... |
+| `test_capsule_sphere_overlap` |  |
 | `scale_push_to_depth` | Makes `push` the vector `direction` (which is `distance` long) stretched to the depth of the overlap, `reach` - `distance`. Leaves `push` alone when `distance` ... |
 | `find_closest_point_on_segment` | Gives the point of the segment from `start` to `end` (along `dir`, `length` long) that lies closest to `point` |
 | `get_push_past_sphere` | get_push_past_sphere: collision, push out of sphere along |
@@ -45,7 +57,7 @@ Drafts that do not match the game yet: `test_capsule_capsule_overlap`.
 |---|---|
 | `set_push_wall` | Turns on a wall of the given kind where actor \*obj stands |
 | `clear_push_wall` | Turns the wall off when it is of the given kind |
-| `clear_push_walls` |  |
+| `clear_push_walls` | File 1's copy of the same call: turns every wall off |
 | `run_push_wall` | Runs the wall once a frame: keeps the players behind it while it is on |
 
 Drafts that do not match the game yet: `push_players_behind_wall`.

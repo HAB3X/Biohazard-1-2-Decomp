@@ -56,6 +56,8 @@ typedef struct {
 } TurnView;
 
 /* File 1 only. */
+/* match: an identity inline, for the operand order of one address sum.
+   File 2 only. */
 static inline s32 IdS32(s32 v) {
     return v;
 }

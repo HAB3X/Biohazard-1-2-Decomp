@@ -32,7 +32,6 @@
 #include "capcom/common_9.h"
 #include "capcom/html.h"
 
-void *memset(void *dst, s32 c, u32 n);
 char *strcpy(char *dst, const char *src);
 void BsUrlBaseSet(char *url);
 #define PAGE_TITLE_MAX 60
@@ -41,14 +40,12 @@ u32 strlen(const void *s);
 extern char D_005F3490[];           /* " " */
 extern char D_005F3498[];           /* a double-byte space */
 s32 strcmp(const void *a, const void *b);
-void Page_Extend(s32 x, s32 y);
 extern const char gAnchorNameFormat[8]; /* "#%s" */
 s32 sprintf(char *dst, const char *fmt, ...);
 extern BrowserState *D_0023C090;
 void Page_SetMargins(u8 mode, s32 marginMode);
 void stockStartPulldown(u8 *name);
 void stockTitle(u8 *text);
-void *memcpy(void *dst, const void *src, u32 n);
 void draw_table_cell(u16 x, u16 y, u16 right, u16 bottom, u8 size, s32 color, u8 border, s32 borderColor,
                        u8 *background);
 

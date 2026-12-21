@@ -32,7 +32,7 @@ extern EnemySet gEnemySets[];
 void func_3404F0(f32 *out, f32 *a, f32 *b);
 void activate_actor_animation_track_banks(DrawObjFull *o);
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-void select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(Thing *t, s32 id, f32 blend);
+void Variant_KeepOrPickMotion(Thing *t, s32 id, f32 blend);
 void set_variant_f_action_state_and_initialize_counters_candidate(Thing *t, s32 a, s32 b);
 void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
 
@@ -70,10 +70,10 @@ void variant_f_twenty_update_saved_transform_interpolation_candidate(Thing *t) {
         l->delta[2] /= l->count;
         l->turn /= l->count;
         if (l->flag != 0) {
-            select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(t, 2, 0.0f);
+            Variant_KeepOrPickMotion(t, 2, 0.0f);
             activate_actor_animation_track_banks((DrawObjFull *)t);
         } else {
-            select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(t, 1, 0.0f);
+            Variant_KeepOrPickMotion(t, 1, 0.0f);
             activate_actor_animation_track_banks((DrawObjFull *)t);
         }
         break;

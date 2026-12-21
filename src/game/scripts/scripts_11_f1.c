@@ -19,9 +19,6 @@ static inline s32 Equal(u32 a, u32 b) {
 }
 
 extern DrawObjFull gPlayers[];
-extern ItemSlot gRoomItems[];
-extern s8 D_0023BE14;
-void select_actor_attached_resource_candidate(DrawObjFull *o, u8 v);
 typedef struct {
     s32 v;
     u8 pad[0x1C];
@@ -100,9 +97,6 @@ extern Thing gEnemyPool[50];
 int is_session_submode_1_or_2(void);
 void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s8 code);
 extern u8 gFrameStep;
-extern u8 D_0023B3B0[8];
-extern u8 D_0023B3B1[8];
-void queue_camera_mode_five_task_parameters_and_clear_phase_candidate(f32 a, s32 b, s32 c, s8 d);
 typedef struct {
     u8 pad0[0xD6D];
     u8 mode;
@@ -131,46 +125,6 @@ extern s8 D_0023C030;
 void func_006D3980(Thing *t);
 s32 func_006D0840(Thing *t);
 extern s16 D_0070950A[];
-
-/* script_op_select_actor_resource_by_id_candidate: room script command, select actor resource by ID.
-   Script op: selects the attached resource of player args[0] when the item id args[1] is in one of that player's item
-   slots; ids 400 to 420 are looked up in the extra item list at 0xC88, the others in the four-slot list.
-   File 1 only. */
-s32 script_op_select_actor_resource_by_id_candidate(s8 *args) {
-    s8 who = args[0];
-    s16 id = *(s16 *)(args + 4);
-    DrawObjFull *obj;
-    u8 slot;
-    s32 i;
-
-    if (who < 0 || id < 0) {
-        return 0;
-    }
-    if (who < D_0023BE14) {
-        obj = &gPlayers[who];
-        if (obj->active == 0) {
-            return 0;
-        }
-        if (id >= 400 && id < 421) {
-        for (i = 0; i < 32; i++) {
-            slot = obj->extraItems[i];
-            if (slot != 0 && id == gRoomItems[slot].itemId) {
-                select_actor_attached_resource_candidate(obj, slot);
-                break;
-            }
-        }
-        } else {
-        for (i = 0; i < 4; i++) {
-            slot = obj->items[i];
-            if (slot != 0 && id == gRoomItems[slot].itemId) {
-                select_actor_attached_resource_candidate(obj, slot);
-                break;
-            }
-        }
-        }
-    }
-    return 0;
-}
 
 /* script_op_queue_actor_control: room script command, queue actor control.
    Script command: for actor args[0] (4: our player), command 0xF0 restores its saved transform with the position from
@@ -507,33 +461,6 @@ s32 script_op_1ad_mark_active_first_three(u32 *args) {
     o->unk31[1] = 1;
     o->status |= 0x400000;
     return 0;
-}
-
-/* Camera step sequence (mode 1 to 3 at +0xD6D, countdown at +0xD6E): when the countdown ends it queues the next
-   camera task from the D_0023B3B0 table and advances the mode; mode 4 resets it.
-   File 1 only. */
-void func_006D0030(Thing *t) {
-    CamView *v = (CamView *)t;
-
-    switch (v->mode) {
-    case 0:
-        v->timer = 0;
-        break;
-    case 1:
-    case 2:
-    case 3:
-        if (--v->timer <= 0) {
-            v->timer = D_0023B3B1[v->mode * 2];
-            v->timer = v->timer / gFrameStep;
-            queue_camera_mode_five_task_parameters_and_clear_phase_candidate((f32)D_0023B3B0[v->mode * 2], 0, 0,
-                                                                             v->timer);
-            v->mode++;
-        }
-        break;
-    case 4:
-        v->mode = 0;
-        break;
-    }
 }
 
 /* Plays motion 0xA, waits two frames (scaled by the frame rate) after it ends, then turns the actor half a turn and

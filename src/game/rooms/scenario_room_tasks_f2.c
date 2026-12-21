@@ -60,7 +60,7 @@ s32 advance_enemy_set_route(EnemySet *rec, EnemySetRouteWork *place, ROUTE_TARGE
             pos, to, a, from, (s8)place->nearestPoint);
     }
     seed_record_route_work_timer(rec, place);
-    send_type3a_record_state_auxiliary_position_event_candidate(rec, (u8)to, edge, random_number(1) & 7);
+    Npc_SendRouteArrivePacket(rec, (u8)to, edge, random_number(1) & 7);
     write_record40_and_optionally_send_type39_event_candidate(rec, rec->routeNode);
     return 1;
 }

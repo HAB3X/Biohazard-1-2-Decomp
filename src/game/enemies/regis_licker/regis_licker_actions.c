@@ -5,16 +5,11 @@
 
 #include "common.h"
 #include "thing.h"
-#include "gamedecl.h"
+#include "regis_licker.h"
 
-extern u8 gFrameStep;           /* frames per game frame (1, or 2 at 30 fps) */
-
-void RegisLicker_SetStepTimers(Thing *t);
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);   /* > 0: the motion has ended */
 void activate_actor_animation_track_banks(Thing *t);
-void choose_related_actor_followup_from_counter_and_target_geometry_candidate(Thing *t);
-void configure_all_animation_tracks_from_category_motion_descriptor_candidate(Thing *t, s16 motion, f32 start,
-                                                                              f32 blend);
+void attach_contact_descriptor_from_three_banks_to_owner_packet(Thing *t, s32 bank, s32 a);
 
 /* Starts an action at a step: remembers the old action, sets the step's timers and tells the others.
    Both games. */
@@ -42,7 +37,7 @@ void RegisLicker_StartMotion(Thing *t, s32 motion, f32 start) {
         } else if (t->act[0] == 1) {
             blend = 10.0f;
         }
-        configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, motion, start, blend);
+        Effect_SetupMotionTracks(t, motion, start, blend);
     } else {
         tick_actor_animation_tracks_candidate(t, 1.0f);
     }
@@ -70,7 +65,7 @@ void RegisLicker_AfterHitStep(Thing *t) {
         }
         RegisLicker_SetAction(t, 4, 0);
     } else {
-        choose_related_actor_followup_from_counter_and_target_geometry_candidate(t);
+        RegisLicker_ChooseNextAction(t);
     }
 }
 
@@ -79,10 +74,57 @@ void RegisLicker_AfterHitStep(Thing *t) {
    File 1 only. */
 void RegisLicker_StartFirstMotion(Thing *t) {
     if (t->act[0] == 4) {
-        configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, 0x11, 0.0f, 0.0f);
+        Effect_SetupMotionTracks(t, 0x11, 0.0f, 0.0f);
         activate_actor_animation_track_banks(t);
     } else {
-        configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, 0, 0.0f, 0.0f);
+        Effect_SetupMotionTracks(t, 0, 0.0f, 0.0f);
         activate_actor_animation_track_banks(t);
+    }
+}
+
+/* Action 2, step 3: chains motions 8, 9 and 10 with paired hit descriptors (0x58/0x84, then 0x59/0x85).
+   Both games. */
+void RegisLicker_TripleSlash(Thing *t) {
+    t->noHitTimer = 0xFF;
+    switch (t->act[2]) {
+    case 0:
+        t->act[2]++;
+        RegisLicker_StartMotion(t, 8, 0.0f);
+        activate_actor_animation_track_banks(t);
+        t->timer1 = 2;
+        break;
+    case 1:
+        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 2 && --t->timer1 <= 0) {
+            t->act[2]++;
+        }
+        break;
+    case 2:
+        t->act[2]++;
+        RegisLicker_StartMotion(t, 9, 0.0f);
+        activate_actor_animation_track_banks(t);
+        t->contactFlags &= ~1;
+        attach_contact_descriptor_from_three_banks_to_owner_packet(t, 0x58, 1);
+        attach_contact_descriptor_from_three_banks_to_owner_packet(t, 0x84, 1);
+        t->timer0 = 0;
+        t->timer1 = 2;
+        break;
+    case 3:
+        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 2 && --t->timer1 <= 0) {
+            t->act[2]++;
+            t->contactFlags |= 1;
+        }
+        break;
+    case 4:
+        t->act[2]++;
+        RegisLicker_StartMotion(t, 10, 0.0f);
+        t->contactFlags &= ~1;
+        attach_contact_descriptor_from_three_banks_to_owner_packet(t, 0x59, 1);
+        attach_contact_descriptor_from_three_banks_to_owner_packet(t, 0x85, 1);
+        return;
+    case 5:
+        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+            RegisLicker_ChooseNextAction(t);
+        }
+        break;
     }
 }

@@ -1,5 +1,7 @@
 /* What Character and Npc share after actor_fields.h (0xB1C to 0xDA1). Included inside those two structs only. */
-#ifdef VERSION_F2
+#ifdef PAL_CHARACTER
+    u8 unk_B1C[0x30];
+#elif defined(VERSION_F2)
     u8 unk_B1C_2;                    /* 0xB1C */
     u8 unkB1D[25];
     u8 f2_unkB36;                    /* 0xB36 */
@@ -54,7 +56,10 @@
     u16 virusHold2;                  /* 0xBB8 / 0xBCC */
     u16 virusHold3;                  /* 0xBBA / 0xBCE */
     u8 costume;                      /* 0xBBC / 0xBD0 */
-    u8 unkBBD;                       /* 0xBBD / 0xBD1 */
+    union {
+        u8 unkBBD;                       /* 0xBBD / 0xBD1 */
+        u8 pushFrames;
+    };
     u8 virusRate;                    /* 0xBBE / 0xBD2: (NPCs) low 3 bits: row of D_006E6BF0 */
 #ifdef VERSION_F2
     u8 f2_unkBD3[0x1];
@@ -74,7 +79,11 @@
     s16 headAngle[2];                /* 0xBD8 / 0xBF0: the head's angles (x, y) */
     s16 headAngleSet[2];             /* 0xBDC / 0xBF4: the same, as last set */
     struct Character *lookAt;        /* 0xBE0 / 0xBF8: who it looks at */
+#ifdef PAL_CHARACTER
+    u8 unkBE4[4];
+#else
     u8 unkBE4[VER(0xC, 0x4)];
+#endif
     f32 headMtx[16];                 /* 0xBF0 / 0xC00: the head bone's matrix */
     s16 lookWait;                    /* 0xC30 / 0xC40: frames before it looks for someone else */
     u16 unk_C32;                     /* 0xC32 / 0xC42 */
@@ -146,7 +155,10 @@
             u16 unkCAE;              /* 0xCAE / 0xCBE */
         };
     };
-    u8 unkCB0;                       /* 0xCB0 / 0xCC0: (Players_Update) its area; (pushing) the room object */
+    union {
+        u8 unkCB0;                       /* 0xCB0 / 0xCC0: (Players_Update) its area; (pushing) the room object */
+        u8 pushObject;
+    };
     u8 unk_CB1;
     u8 sphereTime;                   /* 0xCB2 / 0xCC2: frames sphere takes to reach sphereGoal */
     u8 unkCB3[0x5];

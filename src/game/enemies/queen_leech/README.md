@@ -8,6 +8,10 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [action_data.c](action_data.c)
+
+### [actions.c](actions.c)
+
 ### [queen_leech.c](queen_leech.c)
 
 | Function | What it does |
@@ -40,6 +44,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `QueenLeech_ChooseNext` | Picks the nearest player as its target and its next step (QueenLeech_ChooseStep), and sets its shadow and collision sphere |
 | `QueenLeech_PickRandomAction` | Starts one of 16 actions at random from the table, unless it is not ours to run |
+| `QueenLeech_InitTailSwing` | Sets the 16 joint oscillators to their starting angle and frame-rate-scaled speed, with paired start delays |
+| `QueenLeech_StepJointSwing` | Steps one joint oscillator through its initial delay, outward swing, deceleration, reversal, and return |
 
 ### [queen_leech_flinch.c](queen_leech_flinch.c)
 
@@ -58,8 +64,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `QueenLeech_FindPlayerWithin` | The number (from 1) of the first player closer than limit, of those in the game, without status 8 and not (as character 2) in motion 0x41; 0 when there is ... |
 | `QueenLeech_SendActionOnline` | In an online session, tells the other players about the queen leech's new action |
 | `QueenLeech_StartGlide` | Starts action 5 (gliding back to its saved place) at step 0 |
-
-Drafts that do not match the game yet: `QueenLeech_InitTailSwing`.
 
 ### [queen_leech_helpers_f2.c](queen_leech_helpers_f2.c)
 
@@ -96,5 +100,7 @@ Drafts that do not match the game yet: `QueenLeech_InitTailSwing`.
 |---|---|
 | `QueenLeech_StaggerStep` | Action 3, step 2 |
 | `QueenLeech_GlideToSavedSpotStep` | Action 5 |
+
+### [step_tables.c](step_tables.c)
 
 Made by `tools/signs.py`.

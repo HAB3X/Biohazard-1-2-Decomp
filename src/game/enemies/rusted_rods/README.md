@@ -15,8 +15,10 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `RustedRods_Update` | When the thing that spawned the rods is a thing of the right kind, sets the rods' flags, runs the handler for their current action and passes the event on to ... |
 | `RustedRods_SetUpFromParent` | Sets up a rod spawned from another thing: it is shown with the shared motion setup, or hidden, turned to its own angles, given random variant numbers and the ... |
 | `RustedRods_RunFirstStepTable` | Runs the step of the first step table while the thing that spawned the rods is shown; otherwise hides the rods and starts action 5 |
+| `RustedRods_SyncMotion` | Enters action 4 when Queen Leech does, or switches to and advances the rod motion matching Queen Leech's frame |
 | `RustedRods_Hide` | Hides the rods |
 | `func_0055EF20` | Runs the step of the second step table while the thing that spawned the rods is shown; otherwise hides the rods and starts action 5 |
+| `RustedRods_FallAndStrike` | Counts down, drops a visible rod cluster with hit collision 0x48 and landing sound while Queen Leech stays in phase 1, then hides it again in action 3 |
 
 ### [rusted_rods_f1.c](rusted_rods_f1.c)
 
@@ -46,6 +48,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
+| `RustedRods_StartDropAhead` | Places a waiting rod cluster ahead of Queen Leech during phase 2, spawns surface effect 89 and sound 15, and starts action 2 |
 | `RustedRods_SendActionOnline` | In an online session, tells the other players about the rods' new action |
+
+### [step_tables_f1.c](step_tables_f1.c)
+
+**File 1 only.**
+
+### [step_tables_f2.c](step_tables_f2.c)
+
+**File 2 only.**
 
 Made by `tools/signs.py`.

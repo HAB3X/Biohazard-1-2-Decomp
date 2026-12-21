@@ -10,11 +10,12 @@
 #include "sprite2d.h"
 #include "job.h"
 #include "vu0.h"
+#include "model.h"
+#include "actor_step.h"
 
 u16 random_number(s32 n);
 extern u8 gGamePlayerNo[];
 u8 Char_IsFloorKind1Ahead(DrawObjFull *o, f32 *out);
-void Coll_PutOnFloor(const f32 *p, f32 *m, s32 want);
 f32 flArcTan2(f32 y, f32 x);
 extern f32 kTinyX;
 extern u16 D_0023A8E8[2];
@@ -78,18 +79,15 @@ typedef struct {
     s32 obj;            /* 0x2C */
 } OwnerItemFx;
 
-extern u8 gOptionsHalfRate[];
 s32 lookup_resource_compatibility_type_and_extra_halfword_candidate(void *slot, s16 id, s16 *out);
 s8 Item_TypeOfId(s16 id);
 s32 ItemObj_New(u16 id, s32 a);
-void follow_resource_instance_from_normalized_actor_joint_basis_and_scaled_offset_candidate(DrawObjFull *o, void *fx, s32 joint);
 void resolve_owner_resource_visual_content_delay_then_create_and_follow_joint_f_candidate(OwnerItemFx *fx);
 
 void dispatch_actor_category_cleanup_candidate(DrawObjFull *o, f32 speed);
 s8 advance_and_evaluate_actor_animation_channel_in_bank_candidate(DrawObjFull *o, s32 a, f32 speed, s32 b);
 
 Obj250L *Effect_Spawn(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update);
-void Effect_UpdateSimple(Obj250L *e);
 
 typedef struct {
     f32 color[4];
@@ -199,12 +197,9 @@ typedef struct {
 
 extern u8 D_4747C1[];
 s32 func_00549EA0(f32 z, SegHit *h, f32 *a, f32 *b, f32 *out);
-void pull_point_into_positive_xz(f32 *a, f32 *b);
-void dispatch_class_zero_owner_contact_effect_basis_by_scene_event_candidate(SegHit *h, f32 *a, f32 *b, f32 *c, u8 kind);
-s32 query_grid_b_first_list_with_triangle_segment_hit_candidate(f32 *from, f32 *to, f32 *hit, f32 *normal, s32 a, s32 b, u8 *kind);
-s32 shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(f32 *from, f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
+s32 Grid_FirstTriangleHit(f32 *from, f32 *to, f32 *hit, f32 *normal, s32 a, s32 b, u8 *kind);
+s32 Grid_ShortenSegment(f32 *from, f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
 s32 disabled_feature_query_zero(s32 flag);
-void flSetRenderState(s32 state, u32 value);
 extern void (*D_00708290[])(Thing *);
 extern void (*D_00708230[])(Thing *);
 extern s16 D_0023B378[4];
@@ -350,7 +345,7 @@ void resolve_owner_resource_visual_content_delay_then_create_and_follow_joint_f_
             fx->step++;
             fx->obj = ItemObj_New(fx->item, 0);
     case 2:
-            follow_resource_instance_from_normalized_actor_joint_basis_and_scaled_offset_candidate(owner, fx, 0xF);
+            Item_FollowBoneBasis(owner, fx, 0xF);
         }
     }
 }
@@ -462,6 +457,8 @@ void Task_PlaceDoorLight(LightAnchorTask *t) {
     }
 }
 
+void pull_point_into_positive_xz(f32 *a, f32 *b);
+
 /* Sweeps a segment tied to an owner against the room and the characters, ends it at the first hit and records the
    contact.
    File 1 only. */
@@ -502,7 +499,7 @@ s32 query_owner_bound_segment_against_scene_and_actor_regions_with_contact_effec
     }
     pull_point_into_positive_xz(&from.x, &to.x);
     if (h->flags & 0x10) {
-        if (shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(&from.x, &to.x, h->end, &point.x, 0x2FFFF, 0, &kind) == 1) {
+        if (Grid_ShortenSegment(&from.x, &to.x, h->end, &point.x, 0x2FFFF, 0, &kind) == 1) {
             if ((kind & 0x4002) && !(h->def->blockMask & 8)) {
                 *k = (((u32)(kind & 0xFFFF0000) >> 16) & 0xF00) >> 8;
                 if (kind & 2) {
@@ -523,7 +520,7 @@ s32 query_owner_bound_segment_against_scene_and_actor_regions_with_contact_effec
             }
         }
     }
-    if (query_grid_b_first_list_with_triangle_segment_hit_candidate(&from.x, &to.x, &hitPoint.x, &normal.x, 0, 0, &kind2) == 1) {
+    if (Grid_FirstTriangleHit(&from.x, &to.x, &hitPoint.x, &normal.x, 0, 0, &kind2) == 1) {
         to = hitPoint;
         h->result = 2;
         *done = 1;
@@ -538,7 +535,7 @@ s32 query_owner_bound_segment_against_scene_and_actor_regions_with_contact_effec
         *done = 1;
         to = stop;
     } else if (h->result != 0 && !(h->def->blockMask & (1 << h->result))) {
-        dispatch_class_zero_owner_contact_effect_basis_by_scene_event_candidate(h, &hitPoint.x, &point.x, &normal.x, kind2);
+        Eff_SpawnPlayerHitByFloor((ContactBasisHit *)h, &hitPoint.x, &point.x, &normal.x, kind2);
     }
     if (disabled_feature_query_zero(0x3D) != 0) {
         flmatInit(mat);
@@ -598,6 +595,283 @@ void Char_RunHandlerForType(Thing *t) {
     D_00708230[t->type](t);
 }
 
+/* A Task_SlideModelSlotKeyframes task as the job that starts it sees it. */
+typedef struct {
+    u8 pad0[6];
+    u8 slot;            /* 0x06: the model slot it moves */
+    u8 pad7;
+    u8 step;            /* 0x08: 0x63 stops it */
+    u8 pad9[0x12 - 9];
+    s16 delay;          /* 0x12: frames between its two moves */
+} SlideChild;
+
+/* The job's arguments and state at 0x60. */
+typedef struct {
+    s32 pad0;
+    s32 flag;           /* 0x04: the player flag raised while it runs */
+    s32 slots;          /* 0x08: the resource id of the first model slot */
+    s32 mask;           /* 0x0C: the upper scene render mask bit */
+    u32 stop;           /* 0x10: the event flag that stops it */
+    SlideChild *children[2]; /* 0x14 */
+    u8 started;         /* 0x1C: how many children it started */
+    u8 done;            /* 0x1D: how many moves have finished (the children count them) */
+} SlideJobArgs;
+
+void PlayerFlag_Put(u32 n, s32 on, u8 player);
+void Task_SlideModelSlotKeyframes();
+void *create_callback_task(void *owner, void *fn);
+u8 resolve_resource_byte_id_table32(u8 id);
+void set_indexed_upper_scene_render_mask_bit_candidate(s32 i);
+void clear_indexed_upper_scene_render_mask_bit_candidate(s32 i);
+
+/* Job: starts two Task_SlideModelSlotKeyframes tasks on the model slots from resource args[2] on, and raises player
+   flag args[1] while it runs. When the first moves are done it sets upper scene render mask bit args[3], when the
+   second are done it clears it, and after the third it waits and then lowers the flag and ends. Event flag args[4]
+   stops it and its tasks early. The wait is 600 or 1200 frames kept in a byte, so it is really 88 or 176.
+   File 1 only. */
+void Job_SlideModelSlotPair(Job *j) {
+    s16 i;
+    s16 delay;
+    SlideChild *c;
+    SlideJobArgs *a;
+
+    a = (SlideJobArgs *)j->args;
+    switch (j->step) {
+    case 0:
+        j->step = 1;
+        a->started = 0;
+        a->done = 0;
+        delay = gOptionsHalfRate[0] != 0 ? 120 : 240;
+        for (i = 0; i < 2; i++) {
+            if ((c = create_callback_task(j, Task_SlideModelSlotKeyframes)) != NULL) {
+                c->slot = resolve_resource_byte_id_table32(a->slots + i);
+                c->delay = delay;
+                a->children[i] = c;
+                a->started++;
+            } else {
+                a->children[i] = NULL;
+            }
+        }
+        PlayerFlag_Put(a->flag, 1, j->player);
+        j->unk3 = 6;
+        return;
+    case 1:
+        if (a->done == a->started) {
+            j->step = 2;
+            set_indexed_upper_scene_render_mask_bit_candidate(a->mask);
+            for (i = 0; i < 2; i++) {
+                if (a->children[i] == NULL) {
+                    a->done++;
+                }
+            }
+        }
+        break;
+    case 2:
+        if (a->done == a->started * 2) {
+            j->step = 3;
+            clear_indexed_upper_scene_render_mask_bit_candidate(a->mask);
+            for (i = 0; i < 2; i++) {
+                if (a->children[i] == NULL) {
+                    a->done++;
+                }
+            }
+        }
+        break;
+    case 3:
+        if (a->done >= a->started * 3) {
+            j->step = 4;
+            j->unk7[2] = gOptionsHalfRate[0] != 0 ? 600 : 1200;
+        }
+        break;
+    case 4:
+        if (*(s8 *)&j->unk7[2] == 0) {
+            j->step = 5;
+        }
+        (*(s8 *)&j->unk7[2])--;
+        break;
+    case 5:
+        PlayerFlag_Put(a->flag, 0, j->player);
+        Job_Clear(j);
+        return;
+    case 6:
+        clear_indexed_upper_scene_render_mask_bit_candidate(a->mask);
+        PlayerFlag_Put(a->flag, 0, j->player);
+        Job_Clear(j);
+        return;
+    }
+    if (((u32 *)&D_0048AC10)[a->stop >> 5] & (1 << (a->stop & 0x1F))) {
+        clear_indexed_upper_scene_render_mask_bit_candidate(a->mask);
+        PlayerFlag_Put(a->flag, 0, j->player);
+        for (i = 0; i < 2; i++) {
+            if (a->children[i] != NULL) {
+                a->children[i]->step = 0x63;
+                a->children[i] = NULL;
+            }
+        }
+        Job_Clear(j);
+    }
+}
+
+/* The job's view used by Job_WatchRoomCounterAlarm: args[0] the event flag it raises, args[3] and args[4] the room counter it
+   watches, the counter's last value at 0x1A. */
+typedef struct {
+    u8 pad0[4];
+    s8 step;
+    u8 pad5[0x1A - 5];
+    s16 last;
+} CounterJob;
+
+typedef struct {
+    s32 flag;
+    s32 seen;
+    s32 pad8;
+    s32 row;
+    s32 col;
+    u8 pad14[0x29 - 0x14];
+    u8 done;
+} CounterArgs;
+
+extern s16 gRoomCounters[0x80][0x18];
+extern u32 gEventFlags[];
+void EvFlag_PutAsOurs(s32 id, s32 on);
+void Job_Clear(Job *j);
+
+extern u32 D_0023BE14;
+void PlayerFlag_Put(u32 n, s32 on, u8 player);
+s32 count_matching_resource_contents_across_actor_four_and_thirty_two_slot_banks_candidate(DrawObjFull *o, u16 code);
+s32 test_mode_selected_active_actor_ba4_flag_one_thousand_candidate(void);
+#define PLAYERS ((DrawObjFull *)gPlayers)
+extern s8 D_00477968[][0x10E0]; /* gPlayers[0].character */
+
+/* Job: counts our player's items 0x138. With player flag 0x1000 it raises player flag 0x40 for none or 0x41 for any;
+   otherwise 0x40 for one and 0x41 for two or more, and for none it raises 0x43 to 0x46 when both characters of our
+   character's pair are here and active, or 0x42 when not. Then it raises event flag 0x9E and ends.
+   File 1 only. */
+void Job_PutFlagsByItemCountAndPair(Job *j) {
+    s32 here[8];
+    s8 n;
+    s16 i;
+    s8 who;
+
+    for (i = 0; i < 8; i++) {
+        here[i] = 0;
+    }
+    n = count_matching_resource_contents_across_actor_four_and_thirty_two_slot_banks_candidate(&PLAYERS[gGamePlayerNo[0]], 0x138);
+    if (test_mode_selected_active_actor_ba4_flag_one_thousand_candidate() == 1) {
+        if (n == 0) {
+            PlayerFlag_Put(0x40, 1, j->player);
+        } else {
+            PlayerFlag_Put(0x41, 1, j->player);
+        }
+    } else {
+        if (n == 1) {
+            PlayerFlag_Put(0x40, 1, j->player);
+        }
+        if (n >= 2) {
+            PlayerFlag_Put(0x41, 1, j->player);
+        }
+        if (n == 0) {
+            for (i = 0; i < D_0023BE14; i++) {
+                if ((PLAYERS[i].status & 0x5E0) || PLAYERS[i].active == 0) {
+                    here[PLAYERS[i].character] = 0;
+                } else {
+                    here[PLAYERS[i].character] = 1;
+                }
+            }
+            /* match: the original reads the character through its own symbol at gPlayers[0].character. */
+            if (is_session_offline() == 1) {
+                who = D_00477968[0][0];
+            } else {
+                who = D_00477968[gGamePlayerNo[0]][0];
+            }
+            switch (who) {
+            case 0:
+            case 2:
+                if (here[0] && here[2]) {
+                    PlayerFlag_Put(0x45, 1, j->player);
+                } else {
+                    PlayerFlag_Put(0x42, 1, j->player);
+                }
+                break;
+            case 1:
+            case 4:
+                if (here[1] && here[4]) {
+                    PlayerFlag_Put(0x44, 1, j->player);
+                } else {
+                    PlayerFlag_Put(0x42, 1, j->player);
+                }
+                break;
+            case 5:
+            case 6:
+                if (here[5] && here[6]) {
+                    PlayerFlag_Put(0x46, 1, j->player);
+                } else {
+                    PlayerFlag_Put(0x42, 1, j->player);
+                }
+                break;
+            case 3:
+            case 7:
+                if (here[3] && here[7]) {
+                    PlayerFlag_Put(0x43, 1, j->player);
+                } else {
+                    PlayerFlag_Put(0x42, 1, j->player);
+                }
+                break;
+            }
+        }
+    }
+    EvFlag_PutAsOurs(0x9E, 1);
+    Job_Clear(j);
+}
+
+/* Job: watches room counter gRoomCounters[row][col]. Each change plays sound 0xCB; when it first drops to 0xA0 or
+   below it raises event flag 0xA0, at 0x50 or below 0xA1, and at 0 flag 0xA2 (each with sound 0xCC), after which
+   the job ends.
+   File 1 only. */
+void Job_WatchRoomCounterAlarm(CounterJob *j) {
+    CounterArgs *a = (CounterArgs *)((u8 *)j + 0x60);
+    s16 v;
+
+    switch (j->step) {
+    case 0:
+        j->step++;
+        a->done = 0;
+        a->seen = gRoomCounters[a->row][a->col];
+        j->last = gRoomCounters[a->row][a->col];
+        break;
+    case 1:
+        v = gRoomCounters[a->row][a->col];
+        if (j->last != v) {
+            request_bank2_sound_remapped(NULL, 0xCB);
+        }
+        if (v <= 0) {
+            j->step++;
+            a->flag = 0xA2;
+            EvFlag_PutAsOurs(a->flag, 1);
+            request_bank2_sound_remapped(NULL, 0xCC);
+            break;
+        }
+        if (v <= 0x50) {
+            if (!(gEventFlags[0xA1 >> 5] & (1 << (0xA1 & 0x1F)))) {
+                a->flag = 0xA1;
+                EvFlag_PutAsOurs(a->flag, 1);
+                request_bank2_sound_remapped(NULL, 0xCC);
+            }
+        } else if (v <= 0xA0) {
+            if (!(gEventFlags[0xA0 >> 5] & (1 << (0xA0 & 0x1F)))) {
+                a->flag = 0xA0;
+                EvFlag_PutAsOurs(a->flag, 1);
+                request_bank2_sound_remapped(NULL, 0xCC);
+            }
+        }
+        j->last = gRoomCounters[a->row][a->col];
+        break;
+    case 2:
+        Job_Clear((Job *)j);
+        break;
+    }
+}
+
 /* Spawns an effect at a table spot for each of the job's five numbers that is set (1 based), plays sound 165 and
    ends the job.
    File 1 only. */
@@ -615,3 +889,4 @@ void Job_SpawnEffectListThenSound(Job *j) {
     request_bank2_sound_remapped(NULL, 0xA5);
     Job_Clear(j);
 }
+

@@ -14,6 +14,9 @@
 #include "item.h"
 #include "gamedecl.h"
 #include "thing.h"
+#ifndef VERSION_F2
+#include "npc_door_f1.h"
+#endif
 
 typedef struct {
     u8 active;          /* 0x00 */
@@ -61,8 +64,11 @@ typedef struct {
 
 /* Unless held (0xBA0 & 0x80000): its mode 0xFB7 becomes m (restarting its actions if it changes),
    and it's shown. */
-#define NPC_MODE(n, m)                      \
-    if (!((n)->status & 0x80000)) {         \
+#define NPC_MODE(n, m) NPC_MODE_HELD(n, m, 0x80000)
+
+/* The same with the held bit given. */
+#define NPC_MODE_HELD(n, m, held)           \
+    if (!((n)->status & (held))) {          \
         if ((n)->way != (m)) {           \
             (n)->act[0] = 0;                \
             (n)->act[1] = 0;                \
@@ -87,7 +93,7 @@ s32 is_session_submode_1_or_2(void);
 
 s32 test_registry_entity_owned_by_current_local_actor(s32 a, s32 slot);
 void pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(Npc *n, s32 a);
-void advance_actor_phase_1150_and_clear_fd0_fd2_fd3(Npc *n);
+void Job_AdvanceNpcStep(Npc *n);
 f32 Char_GetDistance(Npc *n, f32 *pos);
 s32 test_script_position_or_global_flag8_without_flag20000_candidate(Npc *n);
 void steer_actor_toward_indexed_fixed_script_position_candidate(Npc *n, s32 a);
@@ -100,7 +106,6 @@ void tail_follow_script_roster_target_6bcba0(Npc *n);
 s32 complete_script_phase_near_fixed_position_or_publish_when_bit8_clear_candidate(Npc *n);
 s32 test_active_roster_record_id_one_in_same_room_without_ba0_1f0_candidate(Npc *n);
 void EvFlag_PutAsOurs(s32 a, s32 b);
-s32 admit_script_target_portal_or_stage_transition_points_candidate(Npc *n);
 s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 
 /* The next point on the way from b to a through the room's route nodes (navnodes.c). */
@@ -122,7 +127,7 @@ void publish_zero_actor_transition_payload_candidate(u8 slot);
 
 /* Starts NPC n's next step: unkFD0 cleared, the step count up.
    File 1 only. */
-void advance_actor_phase_1150_and_clear_fd0_fd2_fd3(Npc *n) {
+void Job_AdvanceNpcStep(Npc *n) {
     n->scriptStep[0] = 0;
     n->phase++;
     n->scriptStep[2] = 0;
@@ -180,32 +185,42 @@ s32 refresh_script_target_from_625230_with_eight_tick_change_cooldown_candidate(
 
 /* The player it follows (0x1020, 1-based; 0 none): while held (0xBA0 & 0x80000) the one holding
    it (0xC66), else it lets go of one that's down (0xBA0 & 0x1E0) unless refresh_script_target_from_625230_with_eight_tick_change_cooldown_candidate says.
-   File 1 only. */
+   File 2 keeps it at 0x1022 and its held bit is 0x8000000. */
+#ifdef VERSION_F2
+#define FOLLOW_HELD 0x8000000
+#define FOLLOWED unk1022
+#else
+#define FOLLOW_HELD 0x80000
+#define FOLLOWED unk1020
+#endif
+/* Both games. */
 u8 Npc_GetFollowedPlayer(Npc *n) {
     u8 i;
 
-    if (n->status & 0x80000) {
+    if (n->status & FOLLOW_HELD) {
         s32 v = (u16)n->unkC66 + 1;
 
-        if (n->unk1020 == v) {
-            return n->unk1020;
+        if (n->FOLLOWED == v) {
+            return n->FOLLOWED;
         }
-        n->unk1020 = v;
+        n->FOLLOWED = v;
     } else {
-        i = n->unk1020 & 0xFF;
-        if (n->unk1020 == 0) {
+        i = n->FOLLOWED & 0xFF;
+        if (n->FOLLOWED == 0) {
             if (!refresh_script_target_from_625230_with_eight_tick_change_cooldown_candidate(n)) {
-                NPC_WAKE(n);
-                n->unk1020 = 0;
+                NPC_MODE_HELD(n, 0, FOLLOW_HELD);
+                n->FOLLOWED = 0;
             }
         } else if ((gPlayers[i - 1].status & 0x1E0)
                 && !refresh_script_target_from_625230_with_eight_tick_change_cooldown_candidate(n)) {
-            NPC_WAKE(n);
-            n->unk1020 = 0;
+            NPC_MODE_HELD(n, 0, FOLLOW_HELD);
+            n->FOLLOWED = 0;
         }
     }
-    return n->unk1020;
+    return n->FOLLOWED;
 }
+#undef FOLLOW_HELD
+#undef FOLLOWED
 
 /* Lets go of its player once they're in different rooms; always 1.
    File 1 only. */
@@ -290,6 +305,76 @@ void Npc_WalkTo(Npc *n, f32 *to) {
     }
 }
 
+/* Follows the tracked player into a door or room transition, or walks to the nearer side of the doorway.
+   File 1 only. */
+#ifndef VERSION_F2
+s32 Npc_FollowThroughDoor(Npc *n) {
+    u8 kind;
+    u8 room;
+    u8 bit;
+    s32 angle1;
+    s32 angle2;
+    Vec3 p1;
+    Vec3 p2;
+    Character *p;
+
+    kind = 0;
+    p = &gPlayers[n->followedPlayer - 1];
+    n->doorTarget = *(u8 *)&p->doorId;
+    if (unpack_linked_interaction_proxy_endpoint_bank_and_id_candidate(n->doorTarget, &kind, &room, &bit) == 1) {
+        if (kind != 0) {
+            if (func_00652AC0(n->slot, room) >= 0 &&
+                test_scene_route_node_edges_for_signed_byte_neighbor_candidate((s8)n->room, (s8)n->doorTarget) == 1) {
+                n->state = 6;
+                n->noHitTimer = 0xFF;
+                *(Vec3 *)n->walkGoal = *(Vec3 *)p->pos;
+                resolve_interaction_pose_through_two_id_banks_candidate(n->doorTarget, (Character *)n, n->walkGoal,
+                    &angle1, 0);
+                n->walkHeading = angle1;
+                if (kind != 0) {
+                    publish_actor_transition_pair_payload_candidate((s32)n->slot, room, 0);
+                }
+                if (n->way != 1) {
+                    NPC_MODE(n, 1);
+                    queue_actor_control_publication_mode_candidate(n, 1);
+                }
+                n->status &= ~0x80000;
+                return 1;
+            }
+        } else {
+            /* match: integer field address keeps doorSide in a saved register across the two pose lookups. */
+            *(Vec3 *)n->walkGoal = *(Vec3 *)p->pos;
+            resolve_interaction_pose_through_two_id_banks_candidate((s32)n->doorTarget, (Character *)n, n->walkGoal,
+                &angle2, *(u8 *)((s32)p + (s32)&((Character *)0)->doorSide));
+            n->walkHeading = angle2;
+            p1 = *(Vec3 *)p->pos;
+            resolve_interaction_pose_through_two_id_banks_candidate((s32)n->doorTarget, (Character *)n, &p1.x, &angle2,
+                *(u8 *)((s32)p + (s32)&((Character *)0)->doorSide));
+            p2 = p1;
+            func_00347240(160.0f, &p2.x, n->walkHeading);
+            if (Char_GetDistance(n, &p1.x) < Char_GetDistance(n, &p2.x)) {
+                *(Vec3 *)n->walkGoal = p1;
+                n->walkHeading = angle2;
+            } else {
+                queue_actor_control_publication_mode_candidate(n, 1);
+                n->state = 6;
+                n->lookWait2 = 0;
+                n->status &= ~0x1000000;
+                n->noHitTimer = 0xFF;
+                return 1;
+            }
+            if (n->way != 1) {
+                NPC_MODE(n, 1);
+                queue_actor_control_publication_mode_candidate(n, 1);
+            }
+            n->status &= ~0x80000;
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif
+
 /* Following its player (0x1020): stays put near (100), walks up (Npc_WalkToPlayer) further away,
    and gives up past 300.
    File 1 only. */
@@ -305,7 +390,7 @@ void Npc_FollowPlayer(Npc *n) {
             if (d > 300.0f) {
                 Npc_StopFollowing(n);
                 NPC_WAKE(n);
-            } else if (!(p->status & 0x10000) || !admit_script_target_portal_or_stage_transition_points_candidate(n)) {
+            } else if (!(p->status & 0x10000) || !Npc_FollowThroughDoor(n)) {
                 if (d > 100.0f) {
                     NPC_MODE(n, 1);
                     Npc_WalkToPlayer(n, p);
@@ -317,108 +402,108 @@ void Npc_FollowPlayer(Npc *n) {
     }
 }
 
-/* An NPC's scripted job (0x1150): each step calls advance_actor_phase_1150_and_clear_fd0_fd2_fd3 once it's done.
+/* An NPC's scripted job (0x1150): each step calls Job_AdvanceNpcStep once it's done.
    File 1 only. */
 void tick_actor_sixteen_phase_fixed_position_command_script_candidate(Npc *n) {
     switch (n->phase) {
     case 0:
         Npc_FollowPlayer(n);
         if (Npc_IsNearSpot(n, 0)) {
-            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
+            Job_AdvanceNpcStep(n);
             return;
         }
         break;
     case 1:
         Npc_FollowPlayer(n);
         if (test_script_position_or_global_flag8_without_flag20000_candidate(n)) {
-            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
+            Job_AdvanceNpcStep(n);
         }
         break;
     case 2:
         steer_actor_toward_indexed_fixed_script_position_candidate(n, 0);
         if (test_near_script_position(n)) {
-            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
+            Job_AdvanceNpcStep(n);
         } else if (test_actor_within_20_of_script_position_1124_candidate(n, 0)) {
-            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
+            Job_AdvanceNpcStep(n);
         }
         break;
     case 3:
         start_scripted_motion(n, 0);
         if (test_near_script_position(n)) {
-            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
+            Job_AdvanceNpcStep(n);
         } else if (test_actor_signed_fcc_equals_zero(n)) {
-            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
+            Job_AdvanceNpcStep(n);
         }
         break;
     case 4:
         NPC_WAKE(n);
         if (test_script_position_or_global_flag20000_candidate(n)) {
-            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
+            Job_AdvanceNpcStep(n);
         }
         break;
     case 5:
         tail_follow_script_roster_target_6bcba0(n);
         if (complete_script_phase_near_fixed_position_or_publish_when_bit8_clear_candidate(n)) {
-            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
+            Job_AdvanceNpcStep(n);
         }
         break;
     case 6:
         steer_actor_toward_indexed_fixed_script_position_candidate(n, 1);
         if (!(gRoomState[5][0] & 8)) {
             pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(n, 1);
-            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
+            Job_AdvanceNpcStep(n);
         } else if (test_actor_within_20_of_script_position_1124_candidate(n, 1)) {
-            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
+            Job_AdvanceNpcStep(n);
         }
         break;
     case 7:
         start_scripted_motion(n, 1);
         if (!(gRoomState[5][0] & 8)) {
             pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(n, 1);
-            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
+            Job_AdvanceNpcStep(n);
         } else if (test_actor_signed_fcc_equals_zero(n)) {
             EvFlag_PutAsOurs(0x3E, 1);
-            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
+            Job_AdvanceNpcStep(n);
         }
         break;
     case 8:
         NPC_WAKE(n);
         if (!(gRoomState[5][0] & 8)) {
-            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
+            Job_AdvanceNpcStep(n);
         }
         break;
     case 9:
         Npc_FollowPlayer(n);
         if (Npc_IsNearSpot(n, 1)) {
-            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
+            Job_AdvanceNpcStep(n);
         }
         break;
     case 10:
         steer_actor_toward_indexed_fixed_script_position_candidate(n, 2);
         if (gEventFlags[0] & 0x2000) {
-            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
+            Job_AdvanceNpcStep(n);
         } else if (test_actor_within_20_of_script_position_1124_candidate(n, 2)) {
-            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
+            Job_AdvanceNpcStep(n);
         }
         break;
     case 11:
         start_scripted_motion(n, 2);
         if (gEventFlags[0] & 0x2000) {
-            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
+            Job_AdvanceNpcStep(n);
         } else if (test_actor_signed_fcc_equals_zero(n)) {
-            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
+            Job_AdvanceNpcStep(n);
         }
         break;
     case 12:
         NPC_WAKE(n);
         if (gEventFlags[0] & 0x2000) {
-            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
+            Job_AdvanceNpcStep(n);
         }
         break;
     case 13:
         Npc_FollowPlayer(n);
         if (Npc_IsNearSpot(n, 2)) {
-            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
+            Job_AdvanceNpcStep(n);
         }
         break;
     case 14:
@@ -427,7 +512,7 @@ void tick_actor_sixteen_phase_fixed_position_command_script_candidate(Npc *n) {
             EvFlag_PutAsOurs(0x35, 1);
             n->hp = 0;
             Npc_SetState(n, 4);
-            advance_actor_phase_1150_and_clear_fd0_fd2_fd3(n);
+            Job_AdvanceNpcStep(n);
         }
         break;
     case 15:

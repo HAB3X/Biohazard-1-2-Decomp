@@ -11,7 +11,7 @@
 extern DrawObjFull gPlayers[];       /* the players */
 
 s32 Char_IsOutOfGame(DrawObjFull *o, s32 a);
-s32 test_actor_category_two_substate_forty_one_candidate(DrawObjFull *o);
+s32 Char2_IsInMotion41(DrawObjFull *o);
 s32 Enemy_IsRunByThisMachine(Thing *t);
 f32 Thing_GetPlayerDistance(Thing *t, s8 p);
 void Vec3_Sub();
@@ -30,7 +30,7 @@ s32 QueenLeech_FindPlayerWithin(Thing *t, f32 limit) {
     for (i = 0; i < 4; i++) {
         o = &gPlayers[i];
         if (Char_IsOutOfGame(o, 0) == 0 && !(o->status & 8) &&
-            test_actor_category_two_substate_forty_one_candidate(o) == 0 &&
+            Char2_IsInMotion41(o) == 0 &&
             Thing_GetPlayerDistance(t, (s8)i) < limit) {
             return (i + 1) & 0xFF;
         }

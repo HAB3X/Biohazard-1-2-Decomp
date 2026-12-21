@@ -36,7 +36,6 @@ void activate_actor_animation_track_banks(Thing *t);
 void GiantSpider_ChooseAction(Thing *t);
 void GiantSpider_StartRandomIdle(Thing *t);
 u16 random_number(s32 n);
-void func_340310(s32 x, s32 y, s32 z, f32 *m);
 s32 func_00346C50(const f32 *a, const f32 *b);
 s32 get_first_room_owner(u16 room);
 void Enemy_UpdateChaseGoal(Thing *t, s32 restart);

@@ -2,7 +2,7 @@
 
 These steps take you from a fresh copy of the project to your first matched function: C that the game's own compiler
 turns into exactly the bytes on the disc. Allow an hour the first time, most of it for the first build. The examples use
-`func_005CB470`, one of the giant moth's unfinished functions in File 1.
+`Moth_DieInAir`, one of the giant moth's unfinished functions in File 1.
 
 ## 1. Set up and build once
 
@@ -41,13 +41,13 @@ Say in an issue which function you are taking, so that nobody else does it at th
 To see where the function sits, what is next to it, what calls it and what it calls:
 
 ```sh
-python3 -I tools/where.py func_005CB470
+python3 -I tools/where.py Moth_DieInAir
 ```
 
 ## 3. Write a first draft
 
 ```sh
-python -I tools/draft.py f1.game func_005CB470
+python -I tools/draft.py f1.game Moth_DieInAir
 ```
 
 This needs [m2c](https://github.com/matt-kempster/m2c) cloned next to this project (`git clone
@@ -67,7 +67,7 @@ still uses the original:
 ```c
 #ifdef NON_MATCHING /* 9 words differ: the original keeps t in a saved register */
 /* One sentence saying what it does in the game. */
-void func_005CB470(Thing *t) {
+void Moth_DieInAir(Thing *t) {
     ...
 }
 #endif
@@ -76,7 +76,7 @@ void func_005CB470(Thing *t) {
 Then compare it with the original. This takes a few seconds and needs no full build, so run it as often as you like:
 
 ```sh
-python -I tools/try.py f1.game src/game/enemies/giant_moth/moth_f1.c func_005CB470 -v
+python -I tools/try.py f1.game src/game/enemies/giant_moth/moth_f1.c Moth_DieInAir -v
 ```
 
 It prints one line: `OK` when the function matches, `XX` when it does not, or `draft` while it is under
@@ -94,7 +94,7 @@ When `try.py` says the draft is the same, take away the `#ifdef NON_MATCHING` an
 ## 5. Name it and describe it
 
 - **Name:** a verb and a noun, 40 letters at most, that say what it does in the game. If it turns out to make the moth
-  climb a wall, `Moth_ClimbWall`. If you cannot tell, keep `func_005CB470`.
+  climb a wall, `Moth_ClimbWall`. If you cannot tell, keep `Moth_DieInAir`.
 - **Description:** one sentence above it, in the game's terms.
 - **How sure the name is:** in the symbol list (`config/<ELF>/*symbol_addrs.txt`), either a `// src:` line above the
   name with your evidence, or the word `guess` at the end of its line:

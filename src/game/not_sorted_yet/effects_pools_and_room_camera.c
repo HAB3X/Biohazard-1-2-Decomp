@@ -29,6 +29,9 @@
 #include "vu0.h"
 #include "task.h"
 #include "shot.h"
+#include "actor_step.h"
+#include "cam_height_step.h"
+s32 is_locally_controlled_actor(Character *o);
 
 #define ENTER_ACTION_ONE(o, kind) \
     (o)->act[0] = 1; \
@@ -42,7 +45,6 @@ extern u8 D_0048C01D[];
 extern u8 *D_003065F4[];
 extern Obj250L *D_0023BDDC;
 extern void (*D_006D5680[])(DrawObjFull *o);
-extern u32 gEventFlags[];
 extern u8 D_003AEF52[];
 extern u8 D_003AEF75[];
 extern u8 D_003AEF77[];
@@ -67,8 +69,6 @@ void EvFlag_PutAsOurs(s32 id, s32 on);
 void set_scene_auxiliary_work_bit_by_signed_index_candidate(s32 n);
 void clear_scene_auxiliary_work_bit_by_signed_index_candidate(s32 n);
 Obj250L *Effect_Spawn(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update);
-void Effect_UpdateSimple(Obj250L *p);
-void flSetRenderState(int state, u32 value);
 void Actor_QueueReaction(DrawObjFull *o, u8 code);
 extern u8 D_0023A7D0;
 extern u8 D_0023A7D8;
@@ -103,17 +103,12 @@ extern Phase6 D_006D5FF0;
 extern void (*D_006D5E70[])(Job *j, DrawObjFull *p);
 extern DrawObjFull gPlayers[];
 extern u8 D_0048C019[];
-extern u8 gNetMsg[];
-extern u8 D_0071A001[];
-extern u8 D_0071A003[];
-extern u8 D_0071A004[];
 extern u8 gCharacterModelSlots[];
 void push_shape_contacts_outside_sliding_model_xz_rectangle_candidate(Thing *t);
 s32 test_selected_control_lock_byte_or_player_BA0_mask80000_candidate(void);
 #ifdef VERSION_F2
 s32 func_0058EBD0(void);
 #endif
-s32 is_session_submode_1_or_2(void);
 void func_001AF000(s32 type, void *msg, s32 a, s32 b);
 void spawn_fade_effect51(s32 id, s16 flag);
 
@@ -166,7 +161,6 @@ extern u8 D_00470090[];
 
 void RoomCamera_RunItemOrDoorView();
 void Task_PlaceDoorLight(void);
-void func_005A94E0(void);
 s32 Room_FindModelIndex(u8 door);
 void *Zone_FindDoor(u8 id);
 void func_003404F0(f32 *out, const f32 *a, const f32 *b);
@@ -762,7 +756,7 @@ void RoomCamera_UpdateOverride(void) {
     case 5:
         switch (f->step) {
         case 0:
-            o = create_callback_task(0, func_005A94E0);
+            o = create_callback_task(0, Task_StepCamHeightCurve);
             if (o != NULL) {
                 o[4] = f->unk27;
                 *(s16 *)(o + 0x10) = f->unk2C;
@@ -1120,9 +1114,14 @@ void func_005E8600(void) {
     D_0070E6D0[0] = -1;
 }
 
+#ifdef VERSION_F2
+s32 f2_func_00688010(Thing *t);
+#endif
+
 /* While its enemy set is flagged to wither, an enemy that is standing (action 1, or action 2 at step 7) loses 5
-   health a frame; when that would kill it, and this machine runs it, it goes down.
-   File 1 only. */
+   health a frame; when that would kill it, and this machine runs it, it goes down. Kinds 6 and 9 go down in step 6
+   and 8 in File 1, 7 and 9 in File 2.
+   Both games. */
 void Enemy_Wither(Thing *t) {
     s32 die = 0;
     u8 m;
@@ -1153,17 +1152,27 @@ void Enemy_Wither(Thing *t) {
     }
     if (die) {
         if (t->unk4 == 6) {
+#ifdef VERSION_F2
+            t->act[1] = 7;
+            t->posture = 2;
+            m = 8;
+#else
             t->act[1] = 6;
             m = 8;
             t->posture = 2;
+#endif
         } else if (t->unk4 == 9) {
             m = 9;
-            t->act[1] = 8;
+            t->act[1] = VER(8, 9);
             t->posture = 1;
         } else {
             t->act[1] = 2;
             t->posture = 1;
+#ifdef VERSION_F2
+            if (f2_func_00688010(t)) {   /* File 2's own version */
+#else
             if (Enemy_HasNoHealthAndSetFlagged(t)) {
+#endif
                 m = 0xB;
             } else {
                 m = 2;
@@ -1183,3 +1192,99 @@ void Enemy_Wither(Thing *t) {
    Both games. */
 void Overlay_EmptyStub(void) {
 }
+
+#ifndef VERSION_F2
+/* Steps a shutter or breakable lock zone hit by a player, updating its lock durability, flags, and stand pose.
+   File 1 only. */
+void Zone_StepShutterHit(ShutterZone *z) {
+    DrawObjFull *o = z->who;
+
+    if (o->type != 0) {
+        return;
+    }
+    switch (z->kind) {
+    case 2:
+        o->doorAction = 0x2A;
+        z->lock = 200;
+        clear_gameplay_ui_owner_gate_and_close_candidate();
+        o->doorPending = 1;
+        break;
+    case 6:
+        if (z->lock != 0) {
+            z->lock -= (s16)Lockpick_RollProgress(z->power, o->usedSlot);
+            if (z->lock <= 0) {
+                o->doorAction = 0x2C;
+                if (is_locally_controlled_actor(o) != 0) {
+                    TimedText_ShowMode2Delayed(2, 0x28, 0x3C);
+                }
+                if (z->flagScope == 0) {
+                    EvFlag_PutAsOurs(z->flagId, 1);
+                } else if (z->flagScope == 1) {
+                    if (is_session_offline() == 1) {
+                        PlayerFlag_Put(z->flagId, 1, o->kind);
+                    } else {
+                        PlayerFlag_Put(z->flagId, 1, 0);
+                    }
+                }
+                o->doorPending = 1;
+            } else {
+                o->doorAction = 0x2B;
+                o->doorPending = 0;
+                request_bank1_sound_no_owner(&z->standPos.x, 0xD);
+            }
+        }
+        break;
+    }
+    o->standHeading = z->standHeading;
+    *(ShutterStandPos *)o->standPos = z->standPos;
+    o->doorPending = 1;
+}
+#endif
+
+#ifndef VERSION_F2
+/* Steps a keyframed vertical camera offset on gCameraPos[1] and [4] while camera override mode 5 is active.
+   File 1 only. */
+void Task_StepCamHeightCurve(void *taskIn) {
+    CamHeightTask *t = (CamHeightTask *)taskIn;
+    CamHeightKey *k;
+    f32 delta;
+
+    if (D_003AEF75[0] != 5) {
+        Task_Free(t);
+        return;
+    }
+    switch (t->step) {
+    case 0:
+        if (--t->age >= 0) {
+            break;
+        }
+        t->frame = 0;
+        t->keyIdx = 0;
+        t->age = 0;
+        t->step++;
+    case 1:
+        k = &D_0023A91C[t->bank][t->keyIdx];
+        delta = ((k[1].val - k[0].val) * (f32)(t->frame - k[0].frame)) / (f32)(k[1].frame - k[0].frame);
+        delta += k[0].val;
+        delta *= t->scale;
+        gCameraPos[1] += delta;
+        gCameraPos[4] += delta;
+        t->frame++;
+        if (t->maxAge != -1) {
+            t->age++;
+            if (t->age >= t->maxAge) {
+                Task_Free(t);
+                break;
+            }
+        }
+        if (k[1].frame < t->frame) {
+            t->keyIdx++;
+            if (k[2].frame == -1) {
+                t->frame = 0;
+                t->keyIdx = 0;
+            }
+        }
+        break;
+    }
+}
+#endif

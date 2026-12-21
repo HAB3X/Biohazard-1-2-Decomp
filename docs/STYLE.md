@@ -59,7 +59,7 @@ Code whose part nobody knows yet is in `not_sorted_yet`. If you work out where s
 ## Names
 
 - Functions are `System_Verb`, a verb and a noun, 40 letters at most: `Moth_LeaveWall`. Never an address and never
-  `_candidate`, `_maybe` or similar in the name. If you can't tell what it does, keep `func_005C9A80`.
+  `_candidate`, `_maybe` or similar in the name. If you can't tell what it does, keep `Moth_FlyAndPerch`.
 - Every function name says in the symbol list how sure it is: a `// src:` line above it with the evidence, or `guess`
   at the end of its line. [CHECKS.md](CHECKS.md#how-sure-is-a-name) explains the levels.
 - Data and struct members are named only with evidence: they spread everywhere, so a wrong one costs more. Record the

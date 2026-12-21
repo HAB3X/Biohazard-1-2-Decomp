@@ -5,10 +5,12 @@
    Zombie_ChooseActionKind5). */
 
 #include "common.h"
+#include "zombie_script_f1.h"
 #include "ver.h"
 #include "thing.h"
 #include "object.h"
 #include "vu0.h"
+#include "zombie_home.h"
 
 typedef struct {
     f32 speed;
@@ -144,16 +146,7 @@ typedef struct {
     u8 pad[0x5F];
 } Row60B;
 
-/* One point of an actor's route: where it is. */
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 pad[2];
-} StepRow;
-
 extern Row60B D_0071A069[];
-extern StepRow *D_0023AD68[2];
 s32 Thing_Notices(f32 range, Thing *t, Thing *target, s32 flags, u8 kind);
 void Enemy_ClearAndSendEvent(Thing *t, s32 a);
 void Enemy_ResetColour(Thing *t);
@@ -977,7 +970,7 @@ void Zombie_AppearTimedOrSkip(Thing *t) {
    File 1 only. */
 void Zombie_ChooseMarkStep(Thing *t) {
     Thing *target = t->target;
-    StepRow *row;
+    ZombieMark *row;
     f32 dx;
     f32 dz;
     f32 dist;
@@ -990,7 +983,7 @@ void Zombie_ChooseMarkStep(Thing *t) {
         Zombie_ChooseActionByTargetHeight(t) == 0) {
         if (t->unkD5B != 0) {
             /* match: the row address is table + index * 10 with the table first; &D[a][b] adds them the other way. */
-            row = (StepRow *)((s32)D_0023AD68[t->unkD58] + t->params[3] * 10);
+            row = (ZombieMark *)((s32)D_0023AD68[t->unkD58] + t->params[3] * 10);
             dx = row->x - t->pos[0];
             dz = row->z - t->pos[2];
             if (Math_SafeSqrt(dx * dx + dz * dz) <= 50.0f) {
@@ -1142,4 +1135,50 @@ void Enemy_SetScenarioEventFlag(s32 idx, s32 on) {
         /* match: the cast pair extends k again before the multiply */
         EvFlag_PutAsOurs(D_006E57E0[rec->unk29 + (s8)(s32)k * 4], on);
     }
+}
+
+/* Chooses lunge, return-to-home, or distance-based pursuit after a reset.
+   File 1 only. */
+// src: BEHAVIOUR (category 6 home-circle action choice)
+void Zombie_ChooseHomeAction(Thing *t) {
+    Thing *target = t->target;
+    f32 dx;
+    f32 dz;
+    f32 r;
+    f32 dist;
+    f32 targetDist;
+
+    t->unkBE8[0] = t->act[0];
+    t->unkBE8[1] = t->act[1];
+    t->act[2] = 0;
+    t->act[3] = 0;
+    if (Zombie_CanChaseTarget(t) != 0 &&
+        Thing_Notices(150.0f, t, target, 0x10000, t->unkD55) != 0) {
+        Enemy_EnterState(t, 2, 0xC);
+        return;
+    }
+    dx = (f32)D_006E5380[t->unkBA7].x - t->pos[0];
+    dz = (f32)D_006E5380[t->unkBA7].z - t->pos[2];
+    r = (f32)D_006E5380[t->unkBA7].radius;
+    dist = Math_SafeSqrt(dx * dx + dz * dz);
+    targetDist = t->unkBD4;
+    if (!(r < dist)) {
+        if (target != NULL && t->unkBF8[(u8)t->unkC25][t->unkC26] >= 4000) {
+            if (targetDist > 150.0f) {
+                t->act[0] = 1;
+                t->act[1] = 0x13;
+            } else {
+                t->act[0] = 1;
+                t->act[1] = 6;
+            }
+        } else {
+            t->act[0] = 1;
+            t->act[1] = 0;
+        }
+    } else {
+        t->act[0] = 1;
+        t->act[1] = 0x14;
+    }
+    Zombie_SetWait(t);
+    Enemy_SetEventCode(t, 0);
 }

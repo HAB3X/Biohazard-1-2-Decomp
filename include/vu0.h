@@ -68,10 +68,10 @@ void flmatRotZXY33(void *lpmat, f32 x, f32 y, f32 z);
 void flmatSetXZY33(void *lpmat, f32 x, f32 y, f32 z);
 void flmatSetYXZ33(void *lpmat, f32 x, f32 y, f32 z);
 void flmatRotZYX33(void *lpmat, f32 x, f32 y, f32 z);
-void Mat_MakeBasisZAxisZY();
-void Mat_MakeBasisXAxisXY(f32 *m, const f32 *a, const f32 *b);
-void build_orthonormal_basis_from_xz_inputs_candidate(void *lpmat, const void *a, const void *b);
-void Mat_MakeBasisYAxisYZ(f32 *m, const f32 *a, const f32 *b);
+void Mat_MakeBasisXAxisXY(void *lpmat, const void *a, const void *b);
+void Mat_BuildBasisXZ(void *lpmat, const void *a, const void *b);
+void Mat_MakeBasisYAxisYZ(void *lpmat, const void *a, const void *b);
+void Mat_MakeBasisZAxisZY(void *lpmat, const void *dir, const void *up);
 
 /* Matrix with matrix. */
 void flmatTranspose33(void *lpmat);

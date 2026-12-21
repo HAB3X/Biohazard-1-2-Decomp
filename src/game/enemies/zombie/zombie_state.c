@@ -38,12 +38,11 @@ void Zombie_PickStagger(Thing *t);
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);   /* > 0: the motion has ended */
 void Enemy_SetEventCode(Thing *t, s32 n);
 void Zombie_ReadScriptCommand();
-s32 func_00665360(Thing *t);
+s32 Zombie_RunScriptOp(Thing *t);
 s32 flGetHierarchySI(const f32 *pos, s8 group);
 s16 func_00346C50(const f32 *from, const f32 *to);
 u8 Enemy_TurnYawLimited(Thing *t, s16 turn, s16 step);
-s32 func_00605BB0(Thing *t, u8 a);
-void configure_all_animation_tracks_from_category_motion_descriptor_candidate(Thing *t, s16 motion, f32 start, f32 blend);
+void Effect_SetupMotionTracks(Thing *t, s16 motion, f32 start, f32 blend);
 void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 se);
 void Enemy_StartMotionOnTrack(Thing *t, s16 motion, s8 layer, f32 start, f32 blend);
 
@@ -164,7 +163,7 @@ void Zombie_RunScriptCommand(Thing *t) {
 
     while (!done) {
         Zombie_ReadScriptCommand(t);
-        done = func_00665360(t);
+        done = Zombie_RunScriptOp(t);
         t->unkD7B++;
     }
     t->unkD78 = 0;
@@ -229,7 +228,7 @@ void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 mode) {
             Enemy_StartMotionOnTrack(t, motion, 1, start, blend);
             break;
         default:
-            configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, motion, start, blend);
+            Effect_SetupMotionTracks(t, motion, start, blend);
             break;
         }
     } else {
@@ -243,8 +242,10 @@ extern u8 D_0071A05A[];
 /* Clears one flag of the zombie and tells the other players what it is doing. With flag 0 it sends event 0x32; with
    any other value it also reads the route node at its feet into its goal and sends event 0x1E. Both games do the same;
    they differ only in which field the clear touches (File 2 also clears the byte of its enemy set at D_0071A05A).
-   Both games. */
+   File 1 only. */
 #ifdef VERSION_F2
+/* Clears the enemy's event bytes and records its state change: code 0x32 when the flag is 0, or, after setting its goal position from the node under it, code 0x1E.
+   File 2 only. */
 void Enemy_ClearAndSendEvent(Thing *t, s32 flag) {
     FIELD(t, u8, 0xC48) = 0;
     D_0071A05A[t->set * 0x60] = 0;
@@ -531,7 +532,7 @@ void Zombie_SetMotionFromFrame(Thing *t, s32 motion, s8 mode, f32 start) {
             Enemy_StartMotionOnTrack(t, motion, 1, start, blend);
             break;
         default:
-            configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, motion, start, blend);
+            Effect_SetupMotionTracks(t, motion, start, blend);
             break;
         }
     } else {
@@ -556,7 +557,7 @@ void Zombie_SetMotion(Thing *t, s32 motion, s8 mode) {
             Enemy_StartMotionOnTrack(t, motion, 1, start, 0.0f);
             break;
         default:
-            configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, motion, start, 0.0f);
+            Effect_SetupMotionTracks(t, motion, start, 0.0f);
             break;
         }
     } else {
@@ -603,7 +604,7 @@ void Zombie_EnterHitReaction(Thing *t) {
    (lying and waiting for kind 9).
    Both games. */
 void Zombie_ChooseAfterGetUp(Thing *t) {
-    if (func_00605BB0(t, t->unkD55)) {
+    if (Enemy_TakeNoticedTarget(t, t->unkD55)) {
         Enemy_EndAction(t);
     } else if (t->unk4 == 9) {
         Enemy_EnterState(t, 1, 0x19);

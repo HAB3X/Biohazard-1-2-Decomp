@@ -8,6 +8,41 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [distance_score.c](distance_score.c)
+
+### [hit_effect_f2.c](hit_effect_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy_ShowHitEffect` | Face back along the hit direction in the horizontal plane |
+
+### [hit_effects.c](hit_effects.c)
+
+### [hit_points_f1.c](hit_points_f1.c)
+
+**File 1 only.**
+
+### [player_choice_f1.c](player_choice_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Enemy_PickBestPlayer` | Picks a player target in t->unkBB6 order, or locks onto a close unflagged player when unkC32 is 0 |
+| `Enemy_ScoreTargetInView` | Updates t's interest in target from proximity, sight cone and close range, or decays it when unseen |
+
+### [random_waits.c](random_waits.c)
+
+### [target_priorities_f1.c](target_priorities_f1.c)
+
+**File 1 only.**
+
+### [target_priorities_f2.c](target_priorities_f2.c)
+
+**File 2 only.**
+
 ### [targeting.c](targeting.c)
 
 | Function | What it does |
@@ -45,7 +80,6 @@ Drafts that do not match the game yet: `Enemy_DecayInterest`.
 | `Enemy_GetAngleToPoint` | The angle, seen from above, from the enemy's heading to the direction of (x, z): positive one way round, negative the other |
 | `Enemy_GetTurnStep` | How far to turn from one angle towards another this time: step, or a single unit once less than step is left; 0 when they are equal |
 | `gate_related_actor_admission_by_room_owner_authority_candidate` | Whether t notices p, when t is ours to run; 0 otherwise |
-| `func_00612140` | Empty function |
 | `update_nearest_npc_choice` | Looks through the ten NPCs for the nearest one that a knows well enough (0xC14 above limit) and keeps it as the best target (its number in D_24B148, its ... |
 | `Enemy_PickEnemyTarget` | Takes another enemy as the best target when a knows it well enough (0xC28 above limit): kind 2 and the enemy of set 0xC43 |
 | `func_006128C0` | Whether enemy a can pick player slot: 1 when they are in the same room and the player is in the game, without status 8 or flag 0x10000, not in motion 10 or (as ... |
@@ -63,7 +97,7 @@ Drafts that do not match the game yet: `Enemy_FadeAwareness`, `Enemy_GetViewSide
 | `return_geometric_target_bearing_relative` | The direction from o to t, measured now, counted from a quarter turn before o's heading: under 0x8000 is in front of it |
 | `return_cached_target_bearing_relative` | The direction of player t from o, by the relation table, counted from an eighth of a turn before o's heading: under 0x4000 is within 45 degrees of it |
 | `emit_type_one_visual_effect_from_world_position_and_euler_halves_candidate` | Starts contact effect 0 at pos, turned by three angles |
-| `func_00603FF0` | Empty function |
+| `Enemy_NoHitEffect` | No effect for hit kind zero |
 | `func_00604690` | Whether enemy a can pick player idx: 1 when they are in the same room and the player is in the game, without status 8 and not in motion 10 or (as character 2) ... |
 | `derive_positive_counter` | How far to turn at once towards something at distance base: half of angle, less factor times a fifth of the distance (kept between 10 and 1000), at least 1 |
 
@@ -103,5 +137,7 @@ Drafts that do not match the game yet: `sample_difficulty_selector_timer_scale_b
 | Function | What it does |
 |---|---|
 | `Thing_Notices` | Tells whether thing t notices character o: o must be within farLimit and in t's view, and then either a close, flagged player or one the cached target check or ... |
+
+### [timer_choices.c](timer_choices.c)
 
 Made by `tools/signs.py`.

@@ -21,7 +21,6 @@ void Disp_Title(u8 *text);
 void stockBaseURL(char *url);
 s32 finish_body_tag(u8 **cur, u8 *text);
 void apply_body_settings(void);
-void get_tag_in_parameter3(u8 **cur, char *buf, s32 size);
 void stockMetaRefresh(s32 secs, char *url);
 void stockBgColor(u32 color);
 void stockBgImage(char *name);

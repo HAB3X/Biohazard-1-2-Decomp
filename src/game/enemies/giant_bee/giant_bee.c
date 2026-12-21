@@ -69,10 +69,10 @@ void Enemy_ForgetTargets(Thing *t);
 extern u8 gFrameStep;
 s32 flGetHierarchySI(const f32 *pos, s8 group);
 void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
-void configure_all_animation_tracks_from_category_motion_descriptor_candidate(Thing *t, s16 motion, f32 a, f32 b);
+void Effect_SetupMotionTracks(Thing *t, s16 motion, f32 a, f32 b);
 
 #ifdef VERSION_F2
-void func_0057CB50(Thing *t, s16 motion, f32 a, f32 b);
+void Enemy_StartMotionLayers(Thing *t, s16 motion, f32 a, f32 b);
 #endif
 
 extern Vec3 D_006FC280;
@@ -829,9 +829,9 @@ void GiantBee_StartHover(Thing *t) {
 void GiantBee_PlayMotionNoBlend(Thing *t, s32 motion, f32 start) {
     if (t->motion != motion) {
 #ifdef VERSION_F2
-        func_0057CB50(t, motion, start, 0.0f);
+        Enemy_StartMotionLayers(t, motion, start, 0.0f);
 #else
-        configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, motion, start, 0.0f);
+        Effect_SetupMotionTracks(t, motion, start, 0.0f);
 #endif
     }
     tick_actor_animation_tracks_candidate(t, 1.0f);
@@ -874,13 +874,13 @@ void GiantBee_SteerOffSurface(Thing *t) {
         target = *(Vec3 *)t->pos;
         target.y += reach;
         turn = 1;
-    } else if (shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(
+    } else if (Grid_ShortenSegment(
                    t->pos, &target.x, &hit.x, &normal.x, 0x20FFFF, 0, &kind) &&
                (u8)kind != 2 && (kind & 0x100000)) {
         Vec3_Scale(&target.x, &normal.x, -reach);
         func_003404F0(&target.x, &target.x, t->pos);
         turn = 1;
-    } else if (shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(
+    } else if (Grid_ShortenSegment(
                    &to.x, &from.x, &hit.x, &normal.x, 0x20FFFF, 0, &kind) &&
                (u8)kind != 2 && (kind & 0x100000)) {
         Vec3_Scale(&target.x, &normal.x, reach);
@@ -966,7 +966,7 @@ void GiantBee_FollowSurfaceEdge(Thing *t) {
     innerStart.z = start.z - v->refVec.z * inset;
 
     /* Trace the front edge, then across the surface and back along its inner edge. */
-    if (shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(
+    if (Grid_ShortenSegment(
             &start.x, &end.x, &hit.x, &normal.x, 0x20FFFF, 0, &kind)) {
         if ((u8)kind != 2 && (kind & 0x100000)) {
             start_surface_turn(t, 0);
@@ -974,14 +974,14 @@ void GiantBee_FollowSurfaceEdge(Thing *t) {
             goto align;
         }
     }
-    if (shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(
+    if (Grid_ShortenSegment(
             &end.x, &innerEnd.x, &hit.x, &normal.x, 0x20FFFF, 0, &kind)) {
         if ((u8)kind != 2 && (kind & 0x100000)) {
             side = 1;
             goto align;
         }
     }
-    if (shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(
+    if (Grid_ShortenSegment(
             &innerEnd.x, &innerStart.x, &hit.x, &normal.x, 0x20FFFF, 0, &kind)) {
         if ((u8)kind != 2 && (kind & 0x100000)) {
             start_surface_turn(t, 1);
@@ -1080,7 +1080,7 @@ void GiantBee_TurnOntoWall(Thing *t) {
     }
     Vec3_Scale(&step.x, t->vel, 73.0f / length);
     func_003404F0(&end.x, &step.x, t->pos);
-    if (shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(
+    if (Grid_ShortenSegment(
             t->pos, &end.x, &hit.x, &normal.x, 0x20FFFF, 0, &kind) &&
         (u8)kind != 2 && (kind & 0x100000)) {
         turn_onto_wall(t, &hit, &normal, &origin);
@@ -1108,7 +1108,7 @@ s32 GiantBee_FindWall(Thing *t, f32 *normal, f32 *point) {
 
         func_003404F0(&probes.offsets[i].x, &probes.offsets[i].x, t->pos);
         hit = &hits[i];
-        if (shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(
+        if (Grid_ShortenSegment(
                 t->pos, &probes.offsets[i].x, &hit->x, &face.x, 0x20FFFF, 0, &kind) &&
             (u8)kind != 2 && (kind & 0x100000)) {
             distance = flvecCalcDistance(t->pos, &hit->x);

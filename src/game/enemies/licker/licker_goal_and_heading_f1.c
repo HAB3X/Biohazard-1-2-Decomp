@@ -50,7 +50,7 @@ void prepare_actor_61c3e0_goal_distance_scale_and_pitch_blended_action_candidate
 void Licker_PickIdleStep(DrawObjFull *o, s32 a);
 s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
 u8 Licker_TickBlendedMotion(DrawObjFull *o, f32 speed);
-void transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(DrawObjFull *t, s32 a, s32 b);
+void Licker_ChangeAction(DrawObjFull *t, s32 a, s32 b);
 
 /* An actor as the heading function reads it. */
 typedef struct {
@@ -83,7 +83,7 @@ void Licker_ReachForGoalStep(DrawObjFull *o) {
             if (!BitSet(gEventFlags[t->pickup >> 5], t->pickup & 0x1F)) {
                 Licker_PickIdleStep(o, 1);
             } else {
-                transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(o, 1, 0x13);
+                Licker_ChangeAction(o, 1, 0x13);
                 o->act[3] = t->pickup;
             }
         }
@@ -96,7 +96,7 @@ void Licker_ReachForGoalStep(DrawObjFull *o) {
             if (!BitSet(gEventFlags[t->pickup >> 5], t->pickup & 0x1F)) {
                 Licker_PickIdleStep(o, 1);
             } else {
-                transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(o, 1, 0x13);
+                Licker_ChangeAction(o, 1, 0x13);
                 o->act[3] = t->pickup;
             }
         }

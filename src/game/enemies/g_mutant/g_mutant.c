@@ -29,22 +29,16 @@
 #include "savedtarget.h"
 #include "zonerec.h"
 #include "enemy_update.h"
+#include "g_mutant_health.h"
 #include "g_mutant.h"
+#include "g_mutant_pattern.h"
 
 extern Thing gEnemyPool[50];
 s32 Enemy_IsRunByThisMachine(Thing *t);
 
 extern void (*D_006E0500[])(Thing *);
 extern void (*D_006E0550[])(Thing *);
-extern u8 D_006E0710[][6];
 extern s32 D_0023BF24;
-
-/* The route pattern bytes of an actor (0xD23: which pattern, 0xD24: its cursor). */
-typedef struct {
-    u8 pad[VER(0xD23, 0xD3B)];
-    u8 pattern;
-    u8 cursor;
-} PatternView;
 
 s32 Thing_PickTarget(Thing *t, s32 range);
 s32 Enemy_TickEverySecond(Thing *t);
@@ -65,14 +59,6 @@ extern f32 D_0023BF20;
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 
 extern void (*jtbl_006E0520[])(Thing *t);
-
-typedef struct {
-    s8 hit;
-    u8 id;
-} HpStep;
-extern HpStep D_0023AD10[4];
-extern u8 D_0023ACD8[8];
-extern u8 D_0023ACE0[8];
 
 extern s16 D_006DF5F0[];
 extern s16 D_006DF5F6[];
@@ -260,7 +246,7 @@ void GMutant_Attack(Thing *t) {
 }
 
 /* Plays motion 7, then picks the next step of its pattern when the animation ends.
-   File 1 only. */
+   Both games. */
 void GMutant_PlayMotion7Step(Thing *t) {
     switch (t->act[2]) {
     case 0xFF:

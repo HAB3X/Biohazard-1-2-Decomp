@@ -27,10 +27,8 @@ f32 func_00340100(s16 a);
 extern f32 gEnemySpeedsColumn1[];
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 void Enemy_UpdateChaseGoal(Thing *t, s32 restart);
-void Enemy_TurnTowardPoint(Thing *t, f32 *pos, s16 step);
 s32 Zombie_CanChaseTarget(Thing *t);
 s32 Zombie_ChooseActionByTargetHeight(Thing *t);
-void Enemy_EnterState(Thing *t, s32 act, s32 step);
 void Enemy_EndAction(Thing *t);
 
 /* The wait at 0xC and the goal at 0xC44, which thing.h has as bytes. */
@@ -40,7 +38,6 @@ typedef struct {
     u8 padE[0xC44 - 0xE];
     f32 goal[3];
 } ChaseView;
-extern u8 gEnemySetTimer[];
 typedef struct {
     s32 v;
     u8 pad[0x5C];
@@ -48,18 +45,13 @@ typedef struct {
 extern Row60W D_0071A040[];
 extern Row60W D_0071A044[];
 extern Row60W D_0071A048[];
-void Enemy_ForgetTargets(Thing *t);
-void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 mode);
-s32 Enemy_IsRunByThisMachine(Thing *t);
 void Enemy_ResetColour(Thing *t);
-extern u8 gFrameStep;
 typedef struct {
     u8 v;
     u8 pad[0x5F];
 } Row60;
 extern Row60 gEnemySetsReleased[];
 extern Row60 gEnemySetsStartDelay[];
-void Enemy_ClearAndSendEvent(Thing *t, s32 a);
 typedef struct {
     s16 v;
     u8 pad[0x5E];
@@ -67,7 +59,6 @@ typedef struct {
 extern Row60 D_0071A054[];
 extern Row60 D_0071A073[];
 extern Row60S D_0071A06E[];
-void Enemy_SaveStateAndEndAction(Thing *t);
 
 /* Moves the zombie five units toward a point on the ground plane, unless it is already close enough.
    File 1 only. */

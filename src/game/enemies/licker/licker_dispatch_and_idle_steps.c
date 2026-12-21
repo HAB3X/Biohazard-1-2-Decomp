@@ -10,7 +10,6 @@
 #include "object.h"
 #include "gamedecl.h"
 
-extern u8 gEnemySetsDead[];
 
 extern void (*jtbl_006DBC20[])(Thing *t);
 extern void (*jtbl_006DBC30[])(Thing *t);
@@ -82,7 +81,7 @@ void activate_actor_animation_track_banks(Thing *t);
 #ifdef VERSION_F2
 #define request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810 \
     request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40
-#define transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0 \
+#define Licker_ChangeAction \
     transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005FC950
 #endif
 void request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(Thing *t, s32 motion, f32 start);
@@ -300,7 +299,7 @@ void Licker_IdleStep(Thing *t) {
 }
 s16 S16_ClampAbs(s16 v, s16 limit);
 
-void transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(Thing *t, s32 act, s32 step);
+void Licker_ChangeAction(Thing *t, s32 act, s32 step);
 
 /* Action 1, step 7. Side steps (motion 0xA or 0xB, by act[3]) while turning toward the target, until the wait ends,
    then picks the next action.
@@ -353,7 +352,7 @@ void Licker_TurnToFaceTargetStep(Thing *t) {
         n = t->timer1 - 1;
         t->timer1 = n;
         if (n < 0 || (t->targetAngle < 0x800 && t->targetAngle > -0x800)) {
-            transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(t, 1, t->act[3]);
+            Licker_ChangeAction(t, 1, t->act[3]);
         } else {
             t->rot[1] += S16_ClampAbs(t->targetAngle, t->unk9A);
         }

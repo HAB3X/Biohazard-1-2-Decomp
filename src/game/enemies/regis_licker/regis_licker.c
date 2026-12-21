@@ -18,8 +18,8 @@
 #include "job.h"
 #include "options.h"
 #include "vu0.h"
+#include "regis_licker.h"
 
-s32 Thing_PickTarget(Thing *t, s32 a);
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 void activate_actor_animation_track_banks(Thing *t);
 void attach_contact_descriptor_from_three_banks_to_owner_packet(Thing *t, s32 bank, s32 a);
@@ -29,14 +29,8 @@ extern void (*jtbl_006D64C0[])(Thing *t);
 extern void (*jtbl_006D64D0[])(Thing *t);
 
 void RegisLicker_StartMotion(Thing *t, s32 motion, f32 start);
-void RegisLicker_AfterHitStep(Thing *t);
-void attach_contact_descriptor_from_three_banks_to_owner_packet(Thing *t, s32 a, s32 b);
 
-s32 test_and_apply_related_actor_interaction_admission_candidate(Thing *t, void *p, u32 range, s32 a, f32 far);
-void RegisLicker_SetAction(Thing *t, s32 act, s32 step);
-
-void choose_related_actor_pitch_blend_from_node_direction_candidate(Thing *t);
-u8 RegisLicker_TickBlendedMotion(Thing *t, f32 speed);
+u8 RegisLicker_TickBlendedMotion(DrawObjFull *o, f32 speed);
 extern void (*jtbl_23A850)(Thing *t);
 
 /* Action 1 (idle): runs the step in act[1]: 0 idle, 1 turn to face the target, 2 wait unhittable.
@@ -99,7 +93,7 @@ void RegisLicker_PitchedAttackStep(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        choose_related_actor_pitch_blend_from_node_direction_candidate(t);
+        RegisLicker_AimTongueSlash(t);
         t->parts[33] &= 0xFE;
         attach_contact_descriptor_from_three_banks_to_owner_packet(t, 0x3E, 1);
         break;
@@ -113,8 +107,7 @@ void RegisLicker_PitchedAttackStep(Thing *t) {
         }
         break;
     case 2:
-        if (RegisLicker_TickBlendedMotion(t,
-                gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
+        if (RegisLicker_TickBlendedMotion((DrawObjFull *)t, gEnemySpeedsColumn2[t->unkBA1][0]) > 0) {
             RegisLicker_SetAction(t, 1, 0);
         }
         if (FIELD(t, f32, VER(0xC40, 0xC5C)) != 1.0f) {

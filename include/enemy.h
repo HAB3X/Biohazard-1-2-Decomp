@@ -3,6 +3,13 @@
 
 #include "actor.h"
 
+/* Four line ends around an enemy, one on each side along x and z, for the wall probes. The u128 view copies them
+   16 bytes at a time. */
+typedef union {
+    f32 p[4][3];
+    u128 q[3];
+} CardinalPts;
+
 /* The models, textures and motions loaded for the room's enemies (and NPCs): 16 model slots,
    16 texture slots and 4 motion buffers, shared by every object of a kind and counted. A slot's
    flags say what holds it: 1 the room, 2 (flag 0x40000000), 4 the scenario (0x80000000). Group
@@ -98,7 +105,7 @@ typedef struct {
     union {
         struct {
             u8 unk23a;
-            u8 place;   /* 0x24: which of the room's places it comes in at */
+            s8 place;   /* 0x24: which of the room's places it comes in at */
             u8 unk25;
         };
         u8 unk23[3];
@@ -136,17 +143,17 @@ typedef struct {
     u8 unk47;           /* 0x47: Enemy.unk5 */
     u8 unk48;
     u8 unk49;
-    union { u8 sightRangeRow; u8 unk4A; };  /* 0x4A: rows of D_006F6E80 (distances) */
+    union { u8 sightRangeRow; u8 unk4A; };  /* 0x4A: rows of gEnemySightRanges (distances) */
     u8 unk4B;           /* 0x4B: (the same) Enemy.unkBD0 */
-    union { u8 sightAngleRow; u8 unk4C; };  /* 0x4C: row of D_006F6E40 (angles) */
-    u8 unk4D;           /* 0x4D: row of D_006F6E60 (angles): Enemy.unkC90 */
+    union { u8 sightAngleRow; u8 unk4C; };  /* 0x4C: row of gEnemySightAngles (angles) */
+    u8 unk4D;           /* 0x4D: row of gEnemySecondaryAngles (angles): Enemy.unkC90 */
     u8 unk4E;
     u8 unk4F;
     union { u8 waitRow; u8 unk50; };  /* 0x50: Enemy.waitRow */
     u8 unk51;
     u8 unk52;
     union { u8 speedRow; u8 unk53; };  /* 0x53: Enemy.speedRow */
-    union { u8 turnRow; u8 unk54; };  /* 0x54: row of D_006F78E0 and D_006F7960 (Enemy.turnSpeed, turnSpeed2) */
+    union { u8 turnRow; u8 unk54; };  /* 0x54: row of gEnemyTurnSpeeds and gEnemyRouteTurnSpeeds */
     u8 unk55;
     u8 unk56;
     u8 scale[3];        /* 0x57: % (0: the type's) */
@@ -222,15 +229,18 @@ typedef struct Enemy {
     union {
         struct {
 #include "actor_fields.h"
+
 #ifdef VERSION_F2
     u8 unk_B1C[2];
     s8 f2_unkB1E;                    /* 0xB1E */
     u8 f2_unkB1F;                    /* 0xB1F */
     u8 unk_B20[21];
+#elif defined(VERSION_F1_PAL)
+    u8 unk_B1C[1 + 0x18];            /* SLES_515.89 moves the File 1 fields after 0xB1C by 0x18 */
 #else
     u8 unk_B1C[1];
 #endif
-    u8 foundIndex;                   /* 0xB1D / 0xB35: a target it was offered this frame: number */
+    u8 foundIndex;                  /* 0xB1D / 0xB35: a target it was offered this frame: number */
     u8 grabAnswer;                   /* 0xB1E / 0xB36: (holding a player) how the player's struggle goes */
     u8 hitWhere;                     /* 0xB1F / 0xB37: 8: where the hit landed (the name is a guess) */
     u8 unkB20[0x4];
@@ -271,11 +281,11 @@ typedef struct Enemy {
     s16 unk_BC0;                     /* 0xBC0 / 0xBD8 */
     s16 unkBC2;                      /* 0xBC2 / 0xBDA */
     u8 unkBC4[8];
-    f32 sightRange;                  /* 0xBCC / 0xBE4: from its set's unk4A (D_006F6E80) */
+    f32 sightRange;                  /* 0xBCC / 0xBE4: from its set's unk4A (gEnemySightRanges) */
     f32 unkBD0;                      /* 0xBD0 / 0xBE8: a second range (its set's unk4B), passed beside it */
     f32 targetDist;                  /* 0xBD4 / 0xBEC */
 #ifdef VERSION_F2
-    u8 f2_unkBF0[0x4];
+    f32 f2_unkBF0;                   /* 0xBF0 (File 2 only): Enemy_SetUpFromSet starts it at 1.0 */
 #endif
     s16 targetAngle;                 /* 0xBD8 / 0xBF4: its target's direction from its heading */
     s16 turnSpeed;                   /* 0xBDA / 0xBF6 */
@@ -326,7 +336,10 @@ typedef struct Enemy {
 #endif
     f32 prevTargetDist;              /* 0xC3C / 0xC58: targetDist last frame */
     f32 unkC40;                      /* 0xC40 / 0xC5C: the start frame of the next motion 0x1A */
-    f32 goalPos[3];                  /* 0xC44 / 0xC60: where its route leads next (Nav_GetNodePos) */
+    union {
+        f32 goalPos[3];              /* 0xC44 / 0xC60: where its route leads next (Nav_GetNodePos) */
+        Vec3 goalPosVec;
+    };
     s16 unk_C50;                     /* 0xC50 / 0xC6C */
     s16 unkC52;                      /* 0xC52 / 0xC6E */
     u8 unkC54[2];
@@ -351,7 +364,7 @@ typedef struct Enemy {
     u8 unkC89;                       /* 0xC89 / 0xCA5 */
     u8 unkC8A;                       /* 0xC8A / 0xCA6 */
     u8 unkC8B;                       /* 0xC8B / 0xCA7 */
-    s32 sightAngle;                  /* 0xC8C / 0xCA8: half the angle it sees (its set's unk4C, D_006F6E40) */
+    s32 sightAngle;                  /* 0xC8C / 0xCA8: half the angle it sees (its set's unk4C, gEnemySightAngles) */
     s32 unkC90;                      /* 0xC90 / 0xCAC: a second angle (its set's unk4D) */
     /* 0xC94 / 0xCB0: 0x800 it has a target, 0x400 it makes no sound, 0x200 partners ignore it, 0x40 measures
        distance directly */
@@ -360,7 +373,10 @@ typedef struct Enemy {
     u8 unkC99;
     u8 node;                         /* 0xC9A / 0xCB6: the route node it is at */
     u8 nextNode;                     /* 0xC9B / 0xCB7: and goes to (0xFF none) */
-    u8 unkC9C;                       /* 0xC9C / 0xCB8 */
+    union {
+        u8 unkC9C;                       /* 0xC9C / 0xCB8 */
+        u8 touchingPushObject;
+    };
     s8 lookTimer;                    /* 0xC9D / 0xCB9: frames to the next look at its target */
 #ifdef VERSION_F1
     u8 unkC9E[0x2];
@@ -380,13 +396,18 @@ typedef struct Enemy {
     s16 unkCC6;                      /* 0xCC6 / 0xCDE */
     s16 unkCC8;                      /* 0xCC8 / 0xCE0 */
     u8 unkCCA[1];
-    u8 unkCCB;                       /* 0xCCB / 0xCE3 */
+    u8 slideBlock;                   /* 0xCCB / 0xCE3: nonzero blocks a slide for the giant spider and scissortail */
     u8 color[4];                     /* 0xCCC / 0xCE4: r, g, b, opacity */
     s8 unk_CD0;                      /* 0xCD0 / 0xCE8 */
     u8 unkCD1[6];
     s8 unkCD7;                       /* 0xCD7 / 0xCEF */
-    /* 0xCD8 / 0xCF0 */
-    u8 unkCD8[2];
+    union {
+        u8 unkCD8[2];                /* 0xCD8 / 0xCF0 */
+        struct {
+            s8 crowdFirst;           /* 0xCD8 / 0xCF0 */
+            s8 crowdCount;           /* 0xCD9 / 0xCF1 */
+        };
+    };
     u8 unkCDA;                       /* 0xCDA / 0xCF2 */
     u8 unkCDB[1];
     f32 unkCDC;                      /* 0xCDC / 0xCF4 */
@@ -492,7 +513,11 @@ typedef struct Enemy {
     u8 unkD7C;
 #endif
     u8 unkD7D;                       /* 0xD7D / 0xD95: it stands in water (floor kind 0x81) */
+#ifdef VERSION_F1_PAL
+    u8 unkD7E[0x12 + 0x8];           /* SLES_515.89 steps through gEnemyPool by 0xDB0 */
+#else
     u8 unkD7E[VER(0x12, 0x1A)];
+#endif
         };
         /* <old names>: the old struct, until no file uses its names (old_names/thing.h) */
         struct {
@@ -507,6 +532,19 @@ typedef struct Enemy {
 /* </old names> */
 
 SIZE_CHECK(EnemySet, 0x60);
+#ifdef VERSION_F1_PAL
+SIZE_CHECK(Enemy, 0xDB0);
+OFFSET_CHECK(Enemy, sceneFlag, 0xBC1);
+#else
 SIZE_CHECK(Enemy, VER(0xD90, 0xDB0));
+#endif
+
+typedef struct {
+    u8 pad0[VER(0xC32, 0xC50)];
+    s16 holdTimer;
+} TargetHoldView;
+
+/* match: empty parameter list preserves u8 caller promotion in zombie files while matching s32 flag in definition. */
+s32 Enemy_TakeNoticedTarget();
 
 #endif

@@ -103,7 +103,25 @@ void set_animation_layer_flags(u8 *);
 s32 animation_event_crosses_frame(u8 *, s32, f32, f32);
 
 extern s16 gLobbyDialogGrow[];
-extern u8 D_005D6200[][0xF];
+#ifndef VERSION_F2
+u8 D_005D6200[15][0xF] = {
+    { 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
+    { 6, 3, 4, 12, 11, 6, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
+    { 9, 2, 3, 4, 5, 10, 12, 11, 6, 7, 7, 0, 0, 0, 0 },
+    { 5, 3, 4, 11, 6, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
+    { 10, 2, 3, 4, 8, 9, 5, 10, 11, 6, 7, 0, 0, 0, 0 },
+    { 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
+    { 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
+    { 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
+    { 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
+    { 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
+    { 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
+    { 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
+    { 3, 11, 6, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
+    { 4, 1, 11, 6, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
+    { 8, 2, 3, 5, 10, 12, 11, 6, 7, 7, 7, 0, 0, 0, 0 },
+};
+#endif
 extern u8 D_005D62E8[];
 void request_bank12_random_actor_sound(u8 *);
 void request_bank12_actor_sound(s32, u8 *);
@@ -114,7 +132,7 @@ typedef struct { f32 x, y, z; } NetCamVec;
 extern NetCamVec gCameraPos[], gCameraTarget[];
 typedef struct MenuTask { s8 active; s8 unk1; u8 pad2[0xA]; void (*fn)(struct MenuTask *); u8 pad10[0x1C]; s32 unk2C; u8 pad30[4]; s32 unk34; u8 pad38[BY_GAME(0x14, 0x1C)]; } MenuTask;
 extern MenuTask D_00639AF0[];
-extern char D_005ED800[];
+char D_005ED800[] = "data/rom/netwk/biodic.dic";
 extern u8 D_0063ADF0[][0x1F44];
 extern s8 gNetFront[], D_0062E681[], D_0062E776[];
 s32 sprintf(char *, const char *, ...);
@@ -1004,7 +1022,7 @@ s8 func_0034B0C0(u8);
 void func_0034AA60(void);
 void func_0034AAE0(void);
 s32 resolve_session_profile_blob_workspace(void);
-void choose_session_variant_avoiding_previous_choices_candidate(s32);
+void Session_PickVariant(s32);
 void select_lobby_song(u8 *, s32);
 void start_music_if_idle(s32);
 
@@ -1040,7 +1058,7 @@ void func_00541560(NetFrontWork *w) {
                 w->unkC = D_002F88B8[0];
                 w->unk8 = D_002F88BC[0];
                 w->unk9 = 0;
-                choose_session_variant_avoiding_previous_choices_candidate(resolve_session_profile_blob_workspace());
+                Session_PickVariant(resolve_session_profile_blob_workspace());
                 w->unk6 = D_002F88B6[0];
                 D_002F88B6[0] = LobbyDialog_GetGrow();
                 D_002F88B3[0] = func_0034B0C0(LobbyDialog_GetGrow());
@@ -1090,7 +1108,7 @@ s8 func_0034B0C0(u8);
 void func_0034AA60(void);
 void func_0034AAE0(void);
 s32 resolve_session_profile_blob_workspace(void);
-void choose_session_variant_avoiding_previous_choices_candidate(s32);
+void Session_PickVariant(s32);
 void select_lobby_song(u8 *, s32);
 void fade_screen_out(s32, s32);
 void fade_screen_in(s32, s32);
@@ -1132,7 +1150,7 @@ void func_00541B30(NetFrontWork *w) {
         D_002F88B8[0] = w->unkC;
         D_002F88BC[0] = w->unk8;
         w->unk9 = 0;
-        choose_session_variant_avoiding_previous_choices_candidate(resolve_session_profile_blob_workspace());
+        Session_PickVariant(resolve_session_profile_blob_workspace());
         w->unk6 = D_002F88B6[0];
         D_002F88B6[0] = LobbyDialog_GetGrow();
         D_002F88B3[0] = func_0034B0C0(LobbyDialog_GetGrow());
@@ -3105,7 +3123,7 @@ typedef struct {
 
 void func_00340310(s16 x, s16 y, s16 z, Mat44 *m);
 
-/* The same code as GAME.BIN's build_rotated_actor_displacement_candidate_0062CA30: turns the character's root travel
+/* The same code as GAME.BIN's Char_RotatedDisplacement: turns the character's root travel
    into the world and adds it to the character's position.
    File 1 only. */
 void apply_root_motion_to_position(DrawObjFull *o) {
@@ -3531,7 +3549,41 @@ void clear_task_busy_flag(u8 *o) {
 
 #ifdef VERSION_F2
 extern u8 D_0023C0C0;
-extern u8 D_005D4220[][16], D_005D4310[][15];
+u8 D_005D4220[15][16] = {
+    { 3, 11, 6, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0 },
+    { 4, 12, 11, 6, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0 },
+    { 7, 2, 5, 10, 12, 11, 6, 7, 7, 7, 7, 0, 0, 0, 0, 0 },
+    { 3, 11, 6, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0 },
+    { 7, 8, 9, 5, 10, 11, 6, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
+    { 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0 },
+    { 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0 },
+    { 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0 },
+    { 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0 },
+    { 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0 },
+    { 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0 },
+    { 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0 },
+    { 7, 2, 5, 10, 12, 11, 6, 7, 7, 7, 7, 0, 0, 0, 0, 0 },
+    { 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0 },
+    { 3, 11, 6, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0 },
+};
+u8 D_005D4310[16][15] = {
+    { 2, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
+    { 3, 12, 6, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
+    { 6, 2, 5, 10, 12, 6, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
+    { 2, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
+    { 6, 8, 9, 5, 10, 6, 7, 7, 7, 7, 7, 7, 0, 0, 0 },
+    { 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
+    { 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
+    { 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
+    { 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
+    { 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
+    { 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
+    { 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
+    { 6, 2, 5, 10, 12, 6, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
+    { 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
+    { 2, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+};
 /* File 2 only. */
 u8 *select_popup_menu_items(void) {
     if (D_0023C0C0 > 1) {
@@ -3706,7 +3758,7 @@ void invoke_overlay_callbacks(void) {
 }
 
 void func_00549CE0(u8 *, u32);
-void prepare_avatar_bone_matrices_and_submit_visible_submeshes(s8 *, s8 *);
+void Lobby_DrawAvatarModel(void *obj, u8 *shown);
 extern s8 D_0062E67A[];
 
 typedef struct {
@@ -3728,7 +3780,7 @@ typedef struct {
 } NetBoxQuad;
 extern NetBoxEntry *D_005DA054[];
 void flSetRenderState();
-void emit_scaled_browser_solid_rectangle_packet_with_caller_depth(NetBoxQuad *q, s32 z);
+void Browser_EmitSolidRect(NetBoxQuad *q, s32 z);
 
 #pragma push
 #pragma optimize_for_size off
@@ -3961,7 +4013,7 @@ void draw_overlay_rectangles(MenuTask *task) {
             } else {
                 q.color = e->uw | ((e->v << 8) | ((e->vh << 24) | (e->u << 16)));
             }
-            emit_scaled_browser_solid_rectangle_packet_with_caller_depth(&q, t->z);
+            Browser_EmitSolidRect(&q, t->z);
         }
         if (e->more == 0) {
             break;
@@ -3988,7 +4040,7 @@ void draw_black_overlay_chain(void) {
         q.x1 = q.x0 + e->w;
         q.y1 = q.y0 + e->h;
         q.color = 0xFF000000;
-        emit_scaled_browser_solid_rectangle_packet_with_caller_depth(&q, -0x1E);
+        Browser_EmitSolidRect(&q, -0x1E);
         if (e->more == 0) {
             break;
         }
@@ -4013,8 +4065,51 @@ void submit_visible_lobby_avatars(void) {
 
         if (o[0] != 0 && o[1] != 0 && D_0062E67A[0] == 0) {
             func_00549CE0((u8 *)o + 0x38, D_003065F4[0] + 0x15370);
-            prepare_avatar_bone_matrices_and_submit_visible_submeshes(o, o + 0xF4);
+            Lobby_DrawAvatarModel(o, (u8 *)o + 0xF4);
         }
+    }
+}
+
+extern u8 gMaterials[][0x4C];
+void flSetSkinTransMatrixList(s32 h, u32 a);
+void flSetSkinTrans(u32 b);
+void flSetMatrixList(u8 *list, s32 h);
+s32 flExecuteClay(u32 n, s32 unused);
+
+/* Draws a lobby avatar's model with its skin matrices (kept in the lobby work area at +0x12A40): each part that has a
+   packet group and is shown, with its materials. The same steps as the game's model drawing (func_003435F0 in
+   ingame.c) without its sorted and glowing parts.
+   File 1 only. */
+void Lobby_DrawAvatarModel(void *obj, u8 *shown) {
+    DrawObjFull *o = obj;
+    Mat44 m;
+    s32 i;
+    Slot1468 *model;
+    s32 j;
+    ModelPart *part;
+
+    model = (Slot1468 *)o->model;
+    flmatMakeTrans(&m, 0.0f, 0.0f, 0.0f);
+    flmatSetXYZ33(&m, 0.0f, 0.0f, 0.0f);
+    flSetRenderState(0x19, (u32)&m);
+    flSetRenderState(0x5E, 0x32);
+    if (model->unk818 != NULL) {
+        flSetSkinTransMatrixList(D_003065F4[0] + 0x12A40, *model->blocks);
+    } else {
+        flSetSkinTrans(*model->blocks);
+    }
+    for (i = 0; i < model->nparts; i++) {
+        part = &((ModelPart *)model->buf)[i];
+        if (part->group == -1 || part->group == 0 || shown[i] == 0) {
+            continue;
+        }
+        for (j = 0; j < ((ModelPart *)model->buf)[i].nmats; j++) {
+            flSetRenderState((u8)(j + 0x3A), (u32)gMaterials[model->ids[((ModelPart *)model->buf)[i].mats[j]]]);
+        }
+        if (model->unk818 != NULL) {
+            flSetMatrixList(model->unk818 + i * 0x42, D_003065F4[0] + 0x12A40);
+        }
+        flExecuteClay(((ModelPart *)model->buf)[i].group, 0);
     }
 }
 
@@ -4424,9 +4519,9 @@ s32 run_default_configuration_name_and_confirmation_candidate(u8 *, s8 *);
 
 extern u8 D_008B90A5[];
 
-extern char D_005F2860[];
-extern char D_005F2880[];
-extern char D_005F28A0[];
+char D_005F2860[] = "\215\305\220V\227\230\227p\213K\226\361\202\314\202\302\202\340\202\350";
+char D_005F2880[] = "\202\305\202\340DOD\202\252\202\310\202\242\202\314\202\305\202\310\202\265";
+char D_005F28A0[] = "\201\233\203{\203^\203\223\202\360\211\237\202\265\202\304\211\272\202\263\202\242";
 
 /* Steps of a three-line notice: waits for the confirm button (0x20) while drawing the three lines at 0x104, 0x11B and
    0x132, then moves the start-up flow on to its step 2. */
@@ -4995,6 +5090,117 @@ void func_0054E4C0(CNET_RES res) {
     }
 }
 
+#ifdef VERSION_F2
+extern u8 D_0063449C[], D_0062FC0C[], D_0062FA1C[], D_0062FA30[], D_008B9120[], D_008B9128[];
+extern s8 D_0062E762[];
+extern s32 D_0062E344[], D_0062E348[], D_0062E34C[];
+void func_00557750(s32 *out);
+void func_00557760(s32 *out);
+#define LOGIN_WARNING D_0063449C
+#define LOGIN_HANDLE D_0062FA1C
+#define LOGIN_MINI D_0062FA30
+#define LOGIN_ID_COPY D_008B9120
+#define LOGIN_HANDLE_COPY D_008B9128
+#define LOGIN_NOTICE D_0062E762
+#else
+extern u8 D_006387A8[], D_0062FC0C[], D_0062FC14[], D_0062FC28[], D_008B9120[], D_008B9128[];
+extern s8 D_0062EB7A[];
+#define LOGIN_WARNING D_006387A8
+#define LOGIN_HANDLE D_0062FC14
+#define LOGIN_MINI D_0062FC28
+#define LOGIN_ID_COPY D_008B9120
+#define LOGIN_HANDLE_COPY D_008B9128
+#define LOGIN_NOTICE D_0062EB7A
+#endif
+void enter_screen_mode(s32 mode);
+
+/* The lobby server's answers while logging in (res.val -1 for a refusal, res.id which answer). Answer 4 asks for the
+   login warning, 1 moves on to step 3 (straight on, or by step 7 when the account state D_008B90A5 is set), 2 keeps
+   the decided user ID, handle and mini data and copies the ID and handle aside, 5, 3 and 0 move to steps 1, 8 and 5.
+   File 2 also takes answer 12: the two values of the server's notice, as counts of half seconds (x 30 frames, not
+   below 0), around func_005BE050. A refusal with id 7 or 8 shows the server's message (the notice kind 1 or 2) and
+   id 9 goes to screen mode 4.
+   Both games: File 2 adds answer 12, which makes its switch a chain of tests instead of a jump table.
+   Both games. */
+void CallBack_Event_Login(CNET_RES res) {
+#ifdef VERSION_F2
+    s32 t;
+#endif
+
+    if (res.val != -1) {
+        switch (res.id) {
+        case 4:
+            gNetFrontStep2[0] = 0;
+            gNetFrontStep[0] = 2;
+            cnLBS_Get_LoginWarningMessage(LOGIN_WARNING);
+            break;
+        case 1:
+            if (D_008B90A5[0] == 0) {
+                gNetFrontStep2[0] = 0;
+                gNetFrontStep[0] = 3;
+                gNetFrontStep3[0] = 0;
+            } else {
+                gNetFrontStep3[0] = 0;
+                gNetFrontStep[0] = 3;
+                gNetFrontStep2[0] = 7;
+            }
+            break;
+        case 2:
+            cnetGet_Login_DecideUserID(D_0062FC0C);
+            cnetGet_Login_DecideUserHandle(LOGIN_HANDLE);
+            cnetGet_Login_DecideUserMiniData(LOGIN_MINI);
+            memcpy(LOGIN_ID_COPY, D_0062FC0C, 8);
+            memcpy(LOGIN_HANDLE_COPY, LOGIN_HANDLE, 0x11);
+            break;
+        case 5:
+            gNetFrontStep2[0] = 0;
+            gNetFrontStep[0] = 1;
+            break;
+        case 3:
+            gNetFrontStep2[0] = 0;
+            gNetFrontStep[0] = 8;
+            break;
+        case 0:
+            gNetFrontStep[0] = 5;
+            gNetFrontStep2[0] = 1;
+            break;
+#ifdef VERSION_F2
+        case 12:
+            func_00557750(&t);
+            D_0062E348[0] = t * 30;
+            if (D_0062E348[0] < 0) {
+                D_0062E348[0] = 0;
+            }
+            func_005BE050(D_0062E344);
+            func_00557760(&t);
+            D_0062E34C[0] = t * 30;
+            if (D_0062E34C[0] < 0) {
+                D_0062E34C[0] = 0;
+            }
+            break;
+#endif
+        }
+    } else {
+        switch (res.id) {
+        case 7:
+            gNetFrontStep2[0] = 0;
+            gNetFrontStep[0] = 4;
+            LOGIN_NOTICE[0] = 1;
+            cnLBS_Get_ServerMessage(gNetFrontServerMessage);
+            break;
+        case 8:
+            gNetFrontStep2[0] = 0;
+            gNetFrontStep[0] = 4;
+            LOGIN_NOTICE[0] = 2;
+            cnLBS_Get_ServerMessage(gNetFrontServerMessage);
+            break;
+        case 9:
+            enter_screen_mode(4);
+            break;
+        }
+    }
+}
+
 /* Both games. */
 void func_0054E750(CNET_RES res) {
     if (gNetFront[0] != 6) {
@@ -5094,6 +5300,122 @@ s32 wait_request_or_leave(void) {
     return 0;
 }
 
+#ifndef VERSION_F2
+/* The record of a finished match that the lobby server asks for: played when there is a stored time, the stage
+   numbers, the session's name, the memory card error and, for the other players in the four shop slots (not this
+   player's ID), each one's character slot (+8 for a second costume, with the costume's base slot looked up in
+   D_00358F00, which ends at 999), whether that slot is in use, ID and handle. */
+typedef struct BattleResult {
+    u8 played;
+    s8 unk1;
+    s8 unk2;
+    u8 unk3;
+    s32 time0;
+    u32 time1;
+    u8 kind[3];
+    u8 slot[3];
+    char id[3][8];
+    char handle[3][17];
+    char name[16];
+    u8 unk6D;
+    u8 pad6E[4];
+    s16 error;
+    u8 pad74[0x10];
+} BattleResult;
+typedef struct SlotMap { u16 from; u8 to; u8 pad[9]; } SlotMap;
+typedef struct ResultScreen { u8 pad0[8]; u8 unk8; s8 unk9; u8 padA[2]; s16 unkC; u8 padE[0x42B]; u8 unk439; } ResultScreen;
+extern SlotMap D_00358F00[];
+extern s32 D_008B910C[];
+extern u8 D_008B9110[], D_008B9120[];
+extern s8 D_008B90AA[], D_008B90AB[];
+extern u8 D_008B90A7[];
+extern s16 D_008B90A8[];
+/* GAME.BIN's get_stored_times, get_shop_slot_state_by_id and get_network_auxiliary_flag_byte, which NETWK.BIN's link
+   knows only by address. */
+#define get_stored_times func_822DA0
+#define get_shop_slot_state_by_id func_8242F0
+#define get_network_auxiliary_flag_byte func_824370
+void get_stored_times(s32 *a, u32 *b);
+s32 read_shop_slot(s8 id, s8 *a, s8 *b, void *name, void *second);
+s8 get_shop_slot_state_by_id(s8 id);
+s32 get_network_auxiliary_flag_byte(void);
+s16 mcsls_get_error_code(void);
+void cnLBS_Set_BattleResult(void *src);
+
+/* Fills in the record of the match just played (BattleResult) and hands it to the lobby client to send; also copies
+   the stage numbers to the screen (w) and sets unk439 when, in account state 3, a time is stored and
+   get_network_auxiliary_flag_byte is 0.
+   File 1 only: File 2's twin (f2_func_0054DE90) also checks the boot information and fills more fields.
+   File 1 only. */
+void record_battle_result(ResultScreen *w) {
+    BattleResult r;
+    char handle[17];
+    char id[9];
+    s8 a;
+    s8 b;
+    s32 i;
+    s32 n;
+    s32 k;
+
+    memset(&r, 0, sizeof(r));
+    r.unk6D = D_008B910C[0];
+    memcpy(r.name, D_008B9110, 16);
+    get_stored_times(&r.time0, &r.time1);
+    r.played = r.time0 != 0;
+    r.unk1 = D_008B90A3[0];
+    w->unkC = r.unk3 = D_008B90A8[0];
+    w->unk9 = D_008B90AA[0];
+    if (D_008B90AA[0] != 0) {
+        r.unk3 += 8;
+    }
+    w->unk8 = D_008B90A7[0];
+    r.unk2 = D_008B90AB[0];
+    r.error = mcsls_get_error_code();
+    for (i = 0, n = 0; i < 4; i++) {
+        memset(id, 0, 9);
+        memset(handle, 0, 17);
+        read_shop_slot(i, &a, &b, id, handle);
+        if (id[0] != 0 && strcmp(id, (char *)D_008B9120) != 0) {
+            r.slot[n] = a;
+            if (b != 0) {
+                r.slot[n] += 8;
+                k = 0;
+                while (1) {
+                    if (D_00358F00[k].from == 999) {
+                        break;
+                    }
+                    if (a - 1 == D_00358F00[k].from) {
+                        a = D_00358F00[k].to;
+                        break;
+                    }
+                    k++;
+                }
+            }
+            if (get_shop_slot_state_by_id(a) != 0) {
+                r.kind[n] = 1;
+            } else {
+                r.kind[n] = 2;
+            }
+            strcpy(r.id[n], id);
+            strcpy(r.handle[n], handle);
+            n++;
+        }
+    }
+    cnLBS_Set_BattleResult(&r);
+    w->unk439 = 0;
+    if (D_008B90A5[0] == 3) {
+        if (r.time0 == 0) {
+            w->unk439 = 0;
+        } else if (get_network_auxiliary_flag_byte() == 0) {
+            w->unk439 = 1;
+        }
+    }
+}
+#endif
+#undef get_stored_times
+#undef get_shop_slot_state_by_id
+#undef get_network_auxiliary_flag_byte
+
 extern u8 D_0023C0C0;
 extern u8 D_0068BA70[];
 
@@ -5168,7 +5490,37 @@ void draw_caption_text(u8 table, u8 place, u8 index) {
 
 extern WidgetDef *D_005DE9C0[], *D_005DF000[];
 extern s8 D_0062E673[];
-extern NetMenuPos D_005DF090[];
+#ifdef VERSION_F2
+NetMenuPos D_005DF090[76] = {
+    { 0, 0 }, { 440, 176 }, { 440, 216 }, { 40, 152 }, { 560, 152 }, { 424, 328 },
+    { 208, 72 }, { 208, 112 }, { 208, 152 }, { 208, 192 }, { 208, 232 }, { 208, 272 },
+    { 208, 312 }, { 40, 332 }, { 184, 360 }, { 272, 335 }, { 408, 335 }, { 40, 80 },
+    { 40, 108 }, { 40, 136 }, { 40, 164 }, { 40, 192 }, { 40, 220 }, { 40, 248 },
+    { 40, 276 }, { 40, 304 }, { 40, 332 }, { 184, 360 }, { 166, 274 }, { 346, 274 },
+    { 40, 360 }, { 216, 360 }, { 344, 360 }, { 472, 360 }, { 584, 96 }, { 584, 336 },
+    { 308, 56 }, { 308, 328 }, { 584, 312 }, { 424, 0 }, { 552, 0 }, { 40, 360 },
+    { 184, 360 }, { 328, 360 }, { 472, 360 }, { 144, 192 }, { 360, 192 }, { 192, 120 },
+    { 192, 168 }, { 192, 280 }, { 192, 328 }, { 40, 328 }, { 232, 328 }, { 424, 328 },
+    { 104, 88 }, { 104, 144 }, { 104, 200 }, { 216, 336 }, { 344, 336 }, { 472, 336 },
+    { 120, 160 }, { 480, 160 }, { 72, 360 }, { 344, 360 }, { 456, 124 }, { 544, 124 },
+    { 556, 312 }, { 556, 224 }, { 584, 120 }, { 584, 312 }, { 80, 360 }, { 256, 360 },
+    { 432, 360 }, { 0, 0 }, { 0, 0 }, { 0, 0 },
+};
+#else
+NetMenuPos D_005DF090[63] = {
+    { 0, 0 }, { 440, 176 }, { 440, 216 }, { 40, 152 }, { 560, 152 }, { 424, 328 },
+    { 208, 72 }, { 208, 112 }, { 208, 152 }, { 208, 192 }, { 208, 232 }, { 208, 272 },
+    { 208, 312 }, { 40, 332 }, { 184, 360 }, { 272, 335 }, { 408, 335 }, { 40, 80 },
+    { 40, 108 }, { 40, 136 }, { 40, 164 }, { 40, 192 }, { 40, 220 }, { 40, 248 },
+    { 40, 276 }, { 40, 304 }, { 40, 332 }, { 184, 360 }, { 166, 274 }, { 346, 274 },
+    { 40, 328 }, { 216, 328 }, { 344, 328 }, { 472, 328 }, { 584, 96 }, { 584, 336 },
+    { 308, 56 }, { 308, 328 }, { 584, 312 }, { 424, 0 }, { 552, 0 }, { 40, 360 },
+    { 184, 360 }, { 328, 360 }, { 472, 360 }, { 144, 192 }, { 360, 192 }, { 192, 120 },
+    { 192, 168 }, { 192, 280 }, { 192, 328 }, { 40, 328 }, { 232, 328 }, { 424, 328 },
+    { 104, 88 }, { 104, 144 }, { 104, 200 }, { 216, 336 }, { 344, 336 }, { 472, 336 },
+    { 120, 160 }, { 480, 160 }, { 11000, 95 },
+};
+#endif
 
 /* the text drawer's work */
 typedef struct {
@@ -5951,6 +6303,69 @@ s32 resolve_current_selection_entry(s8 i) {
     }
     return (s8)e->list[sel];
 }
+
+/* A session record in the profile blob (0x48 bytes): the ids that may follow, and the ids for the last step. */
+typedef struct {
+    u8 unk0[0x23];
+    s8 n;           /* 0x23 */
+    s8 ids[16];     /* 0x24 1-based */
+    s8 nlast;       /* 0x34 */
+    s8 last[19];    /* 0x35 1-based */
+} VariantRec;
+extern u8 D_00306645[];
+extern u8 D_002F88B6[];
+s32 get_selected_room_field(s32 field);
+u16 random_number(s32 n);
+
+/* Picks the next session variant into D_002F88B6 for the selected slot list: with nothing chosen, D_00306645 * 16;
+   at the list's last step, a random one of the chosen record's last ids; else a random id of the record not chosen
+   before (any of its ids when all were).
+   File 1 only. */
+#ifdef NON_MATCHING   /* right length, 21 of 104 words differ: the chosen index sits in v1 and the slot list in a0, the original has a2/v1. Declaration orders, types and access forms searched */
+void Session_PickVariant(s32 blob) {
+    s32 k;
+    SlotList *e;
+    s32 sel;
+    VariantRec *rec;
+    s32 n;
+    s8 *ids;
+    s32 i;
+    s32 j;
+    s8 r;
+    s8 left[16];
+
+    k = get_selected_room_field(0);
+    sel = ((SlotWork *)gSystemSave)->slots[k].sel;
+    e = &((SlotWork *)gSystemSave)->slots[k];
+    if (sel == 0) {
+        r = D_00306645[0] << 4;
+    } else {
+        rec = &((VariantRec *)blob)[e->list[sel]];
+        if (e->unk0[1] - 1 <= sel) {
+            r = rec->last[random_number(1) % rec->nlast] - 1;
+        } else {
+            ids = rec->ids;
+            n = 0;
+            for (i = 0; i < rec->n; i++) {
+                for (j = 0; j < sel; j++) {
+                    if (e->list[1 + j] == ids[i] - 1) {
+                        break;
+                    }
+                }
+                if (j == sel) {
+                    left[n++] = ids[i] - 1;
+                }
+            }
+            if (n != 0) {
+                r = left[random_number(1) % n];
+            } else {
+                r = ids[random_number(1) % rec->n];
+            }
+        }
+    }
+    D_002F88B6[0] = r;
+}
+#endif
 
 /* Returns a signed byte of selection entry i in the system save.
    File 1 only. */

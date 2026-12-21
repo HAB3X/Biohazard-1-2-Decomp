@@ -56,6 +56,7 @@ SRC_PROGRAMS = {
     "engine/maths/geom.c": "submain",
     "engine/models_and_animation/chardata.c": "submain",
     "engine/models_and_animation/skel.c": "submain",
+    "engine/sound/enemy_sound_files.c": "submain",
     "engine/not_sorted_yet/helpers_own1.c": "submain",
     "engine/not_sorted_yet/helpers_stubs.c": "submain",
     "game": "game",

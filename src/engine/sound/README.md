@@ -4,7 +4,7 @@
 
 **This folder:** Sound effects and music.
 
-Built into the main executable. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
+Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or File 2 only; the others are for both games.
 
 ## Files here
 
@@ -23,12 +23,28 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 |---|---|
 | `SdrDelayThread` | Sleeps for time horizontal lines: sets an alarm that wakes the thread |
 
+### [enemy_sound_files_f1.c](enemy_sound_files_f1.c)
+
+**File 1 only.**
+
+### [enemy_sound_files_f2.c](enemy_sound_files_f2.c)
+
+**File 2 only.**
+
 ### [enemysnd.c](enemysnd.c)
 
 | Function | What it does |
 |---|---|
 | `clear_enemy_sound_state` | Clears the enemy sound state table |
 | `load_enemy_sounds_step` | Loads the sounds of the enemy types in types (four at most, 0 for none), one step a call: the common bank first |
+
+### [motion_sound_choices_f1.c](motion_sound_choices_f1.c)
+
+**File 1 only.**
+
+### [motion_sound_choices_f2.c](motion_sound_choices_f2.c)
+
+**File 2 only.**
 
 ### [sdr.c](sdr.c)
 
@@ -147,6 +163,14 @@ Drafts that do not match the game yet: `queue_sound_bank_transfers`, `pad_sound_
 |---|---|
 | `lookup_room_part_name` | Looks a file name up in the table of 1397 names at gRoomPartNames (the movie player's lookup) |
 | `func_001B7FF0` | Plays sound 4 of bank 0 with default settings |
+
+### [sebank_tables_f1.c](sebank_tables_f1.c)
+
+**File 1 only.**
+
+### [sebank_tables_f2.c](sebank_tables_f2.c)
+
+**File 2 only.**
 
 ### [sound_p.c](sound_p.c)
 

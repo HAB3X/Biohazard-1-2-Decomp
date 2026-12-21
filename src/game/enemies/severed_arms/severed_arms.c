@@ -2,7 +2,7 @@
 /* Pair of severed arms (type 59). */
 
 #include "common.h"
-#include "thing.h"
+#include "severed_arms.h"
 #include "ver.h"
 
 extern void (*D_0023B270[2])(Thing *t);
@@ -10,27 +10,19 @@ extern void (*D_0023B278[2])(Thing *t);
 extern void (*D_0023B254[2])(Thing *t);
 extern void (*D_0023B258[2])(Thing *t);
 void activate_actor_animation_track_banks(Thing *t);
+s32 Thing_TakeCandidateTarget(Thing *t);
+extern void (*D_0023B240[2])(Thing *t);
+void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, u8 b);
 void SeveredArms_SetMotion(Thing *t, s32 motion);
 u16 random_number(s32 n);
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-s32 Thing_PickTarget(Thing *t, s32 range);
+s16 func_00346C50(const f32 *a, const f32 *b);
+void refresh_actor_control_and_store_explicit_substate_candidate(Thing *t, s32 step);
 
 typedef struct {
     u8 pad[0x10];
     s16 timer;
 } TimerView;
-
-void request_spatial_actor_sound_bank12(Thing *t, s32 sound, s32 a);
-void func_006BBB60(Thing *t, s32 a, s32 b);
-
-extern u8 gFrameStep;
-/* match: declared with 2 entries (8 bytes) so that it is addressed through gp, as in the original; its real length is
-   not known. */
-extern void (*D_0023B248[2])(Thing *);
-extern void (*jtbl_006FFFB8[])(Thing *t);
-
-extern EnemySet gEnemySets[];
-extern void (*D_0023B250[2])(Thing *);
 
 /* Hides the actor, sets its flags and byte 0x32 to 0xFF, then runs the handler for its current phase.
    Both games. */
@@ -263,3 +255,55 @@ void SeveredArms_ResetStep(Thing *t) {
         break;
     }
 }
+
+/* Action 1: keeps track of its target and runs the function of its current step. File 2 does not
+   pick a target here.
+   Both games. */
+void tick_actor_6edec0_primary_one_tracking(Thing *t) {
+    if (t->scripted != 1) {
+        Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, t->unkD55);
+    }
+#ifndef VERSION_F2
+    Thing_PickTarget(t, 0xFA0);
+#endif
+    D_0023B240[t->act[1]](t);
+}
+
+#ifdef VERSION_F2
+/* File 2 takes the target with its own routine. */
+s32 func_0057E600(Thing *t);
+#define Thing_TakeCandidateTarget func_0057E600
+#endif
+
+/* Plays its motion until it touches someone, whom it then grabs (action 2, step 1). When its target stays 500 or more
+   away for 300 frames it gives up (action 3). File 2 also sets enemy flag 0x2000 when it grabs, and takes the target
+   with its own routine.
+   Both games. */
+void tick_actor_6edec0_link_response(Thing *t) {
+    tick_actor_animation_tracks_candidate(t, 1.0f);
+    if (t->grabAnswer == 1) {
+        if (Thing_TakeCandidateTarget(t) != 0) {
+            if (t->hitWhere == 0) {
+                t->hasGoal = 0;
+            } else {
+                t->hasGoal = 1;
+            }
+            func_006BBB60(t, 2, 1);
+#ifdef VERSION_F2
+            t->enemyFlags |= 0x2000;
+#endif
+        }
+    } else if (!(t->targetDist < 500.0f)) {
+        if (t->timer1 != 0) {
+            if (--t->timer1 <= 0) {
+                t->parts[33] |= 1;
+                func_006BBB60(t, 3, 0);
+            }
+        } else {
+            t->timer1 = 300 / gFrameStep;
+        }
+    }
+}
+#ifdef VERSION_F2
+#undef Thing_TakeCandidateTarget
+#endif

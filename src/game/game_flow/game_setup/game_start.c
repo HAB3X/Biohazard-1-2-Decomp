@@ -22,7 +22,6 @@
 #include "relation.h"
 #include "room.h"
 
-extern DrawObjFull gPlayers[8];   /* the players */
 extern s8 D_0023BB28;
 extern u8 D_0048AEA4[];
 extern s8 D_0023BD84;

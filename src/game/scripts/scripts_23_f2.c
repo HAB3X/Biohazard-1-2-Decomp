@@ -21,11 +21,7 @@
 #define ITEMSTEP_PLACE 2
 #endif
 #ifdef NON_MATCHING
-extern s16 gFreeZoneCount; /* how many scene records */
-void EvFlag_PutAsOurs(s32 id, s32 on);
 void func_00340310(s16 rx, s16 ry, s16 rz, f32 *m);
-void func_003404F0(f32 *out, const f32 *a, const f32 *b);
-void Actor_QueueReaction(void *o, s32 code);
 
 /* A cutscene's scene record (a linked list) and the actor that is placed from the last one of a category. */
 typedef struct SceneRec {
@@ -64,78 +60,7 @@ typedef struct {
     u8 unkBB1;              /* 0xBB1 */
 } PlacedActor;
 
-extern SceneRec *gZoneList;
-extern u8 D_006D6D70[];
-extern Vec3 D_006D7720[];
-extern Vec3 D_006D7780[];
 
-/* REWRITE | 85 words off (185 vs 227) | confidence high | next: the original writes the similar cases (0, 7, 2 to 5) out instead of sharing the tail.
-   Places an actor where the last scene record of a category says (position, facing, action and timer by the record's
-   kind) and sets the record's event flag; kind 6 also publishes interaction 0xB.
-   File 2 only. */
-void place_actor_from_last_matching_category_one_scene_record_candidate(PlacedActor *o, s32 category) {
-    SceneRec *rec;
-    SceneRec *last = NULL;
-    f32 mat[16];
-    f32 dir[3];
-
-    if (gFreeZoneCount == 0x80) {
-        return;
-    }
-    for (rec = gZoneList; rec != NULL; rec = rec->next) {
-        if (rec->type == 1 && rec->category == (u8)category) {
-            last = rec;
-        }
-    }
-    if (last == NULL) {
-        return;
-    }
-    o->action = D_006D6D70[last->kind];
-    if (last->flag != 0xFFFF) {
-        EvFlag_PutAsOurs(last->flag, 1);
-        o->action = 0x31;
-    }
-    switch (last->kind) {
-    case 0:
-    case 7:
-        o->unkAC8 = last->yaw;
-        o->yaw = last->yaw;
-        o->target = last->pos;
-        o->pos = o->target;
-        o->unkACC = last->timer;
-        break;
-    case 1:
-        o->unkAC8 = last->yaw - 0x8000;
-        o->yaw = last->yaw - 0x8000;
-        func_00340310(0, o->yaw, 0, mat);
-        flvecApplyMat33(dir, &D_006D7720[o->unkBB1].x, mat);
-        func_003404F0(&o->pos.x, &last->pos.x, dir);
-        o->target = o->pos;
-        o->unkACC = 0.0f;
-        o->unkABB = last->pose;
-        break;
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-        o->unkAC8 = last->yaw;
-        o->yaw = last->yaw;
-        func_00340310(0, o->yaw, 0, mat);
-        flvecApplyMat33(dir, &D_006D7780[o->unkBB1].x, mat);
-        func_003404F0(&o->pos.x, &last->pos.x, dir);
-        o->target = o->pos;
-        o->unkACC = last->timer;
-        break;
-    case 6:
-        o->unkAC8 = last->yaw;
-        o->yaw = last->yaw;
-        o->target = last->pos;
-        o->pos = o->target;
-        Actor_QueueReaction(o, 0xB);
-        return;
-    }
-    o->placed = 1;
-}
 #endif
 #ifdef NON_MATCHING
 #include "message.h"

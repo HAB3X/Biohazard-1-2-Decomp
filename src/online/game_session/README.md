@@ -10,7 +10,7 @@ Built into GAME.BIN, NETAQ.BIN. A file whose name ends in `_f1` or `_f2` is for 
 
 | Folder | What it is | Functions in C |
 |---|---|---|
-| [keeping_players_in_step/](keeping_players_in_step) | Telling the other players of an online game what happens here, and acting on what they tell | 55 |
+| [keeping_players_in_step/](keeping_players_in_step) | Telling the other players of an online game what happens here, and acting on what they tell | 54 |
 
 ## Files here
 
@@ -40,6 +40,8 @@ Built into GAME.BIN, NETAQ.BIN. A file whose name ends in `_f1` or `_f2` is for 
 | `copy_shop_slot_data_by_code` | Copies the name and the 0x10 bytes after it from the used shop slot found by code (by player id when code is 0); 1 when found |
 | `set_shop_slot_state_by_code` | Writes the state of every used shop slot found by code (by player id when code is 0) |
 | `get_shop_slot_state_by_code` | The state of the used shop slot found by code (by player id when code is 0), or 0 |
+
+### [aq_labels.c](aq_labels.c)
 
 ### [aq_leaf.c](aq_leaf.c)
 
@@ -120,6 +122,22 @@ Drafts that do not match the game yet: `func_007D4B30`.
 | Function | What it does |
 |---|---|
 | `Lb_shop_init` |  |
+
+### [netaq_ptr_tables_f1.c](netaq_ptr_tables_f1.c)
+
+**File 1 only.**
+
+### [netaq_ptr_tables_f2.c](netaq_ptr_tables_f2.c)
+
+**File 2 only.**
+
+### [netaq_table_data_f1.c](netaq_table_data_f1.c)
+
+**File 1 only.**
+
+### [netaq_table_data_f2.c](netaq_table_data_f2.c)
+
+**File 2 only.**
 
 ### [own1_f2.c](own1_f2.c)
 

@@ -12,6 +12,8 @@
 #include "options.h"
 #include "vu0.h"
 #include "enemy_ai.h"
+#include "giant_spider.h"
+#include "giant_spider_f1_decls.h"
 
 /* The spider's own fields, which thing.h does not have yet. */
 typedef struct {
@@ -30,21 +32,10 @@ typedef struct {
     f32 tilt[4];             /* 0xD18: the quaternion that turns it to the surface it holds on to */
 } GiantSpider;
 
-extern u8 gFrameStep; /* frames per game frame */
-extern u8 gEnemySetTimer[]; /* per enemy set: a timer (0xFF: off) */
-extern void (*D_006FD0E0[])(Thing *t); /* the steps of action 1 */
 extern void (*jtbl_006FD120[])(Thing *); /* the steps of action 3 */
 extern void (*const jtbl_006FD130[6])(Thing *t); /* the steps of action 4 */
-extern EnemySet gEnemySets[];
 
-void configure_all_animation_tracks_from_category_motion_descriptor_candidate(Thing *t, s16 motion, f32 start,
-                                                                              f32 blend);
-void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b);
-s32 get_first_room_owner(u16 room);
-void refresh_actor_control_and_snapshot_current_substate_candidate(Thing *t);
-void GiantSpider_StartDownAfterHit(Thing *t);
 s32 GiantSpider_IsBlockedByUnclimbableWall(Thing *t);
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed); /* > 0: the motion has ended */
 
 /* Action 1, moving about: updates how interested the spider is in each player, looks for a target in steps 3 to 6,
    and runs the step it is in.
@@ -275,6 +266,151 @@ void GiantSpider_DieOtherSideStep(Thing *t) {
     }
 }
 
+/* Keeps the spider on its wall: looks 100 units into the wall and moves it onto the point hit.
+   File 1 only. */
+void GiantSpider_SnapToWall(Thing *t) {
+    s32 kind;
+    f32 hit[3];
+    f32 normal[3];
+    f32 to[3];
+    GiantSpider *spider = (GiantSpider *)t;
+
+    to[0] = t->pos[0] - 100.0f * spider->normal[0];
+    to[1] = t->pos[1] - spider->normal[1]; /* @bug: not scaled by 100 as x and z are */
+    to[2] = t->pos[2] - 100.0f * spider->normal[2];
+    if (Grid_ShortenSegment(
+            t->pos, to, hit, normal, -1, 0, &kind) != 0 && (kind & 1) && (kind & 0x100000)) {
+        func_003404F0(t->pos, hit, spider->normal);
+        *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
+    }
+}
+
+/* Scenario 0x29 only: tells whether a spider on the ceiling with no route point meets, within 130 units, a surface
+   it cannot climb.
+   File 1 only. */
+s32 GiantSpider_IsBlockedByUnclimbableWall(Thing *t) {
+    f32 normal[4];
+    f32 end[4];
+    f32 dir[4];
+    f32 hit[3];
+    s32 kind;
+    GiantSpider *spider = (GiantSpider *)t;
+    f32 len;
+
+    if (gOptions.scenario != 0x29) {
+        return 0;
+    }
+    if (t->hasGoal != 0) {
+        return 0;
+    }
+    if (t->posture != 2) {
+        return 0;
+    }
+    len = flvecCalcLength(spider->vel);
+    if (len <= 0.0f) {
+        return 0;
+    }
+    Vec3_Scale(dir, spider->vel, 130.0f / len);
+    func_003404F0(end, dir, t->pos);
+    if (Grid_ShortenSegment(
+            t->pos, end, hit, normal, -1, 0, &kind) != 0) {
+        if (kind & 1) {
+            if (!(kind & 0x100000)) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+/* Starts the motion of a spider that has just been set up, by its action and step.
+   File 1 only. */
+void GiantSpider_SetRestingMotion(Thing *t) {
+    if (t->act[0] == 4) {
+        if (t->act[1] == 2) {
+            Effect_SetupMotionTracks(t, 0x15, 0.0f, 0.0f);
+        } else {
+            Effect_SetupMotionTracks(t, 0x14, 0.0f, 0.0f);
+        }
+    } else {
+        Effect_SetupMotionTracks(t, 0, 0.0f, 0.0f);
+    }
+    activate_actor_animation_track_banks((DrawObjFull *)t);
+}
+
+/* Starts a jump or fall: keeps its speed and gravity and sets its timer to the number of frames it takes to come
+   down the given height.
+   File 1 only. */
+void GiantSpider_SetFallTimer(Thing *t, f32 h, f32 v) {
+    f32 g;
+
+    g = (f32)(u32)gFrameStep;
+    ((GiantSpider *)t)->fallSpeed = v;
+    t->unkD0 = g;
+    t->timer1 = (v + Math_SafeSqrt(v * v + 2.0f * g * h)) / g;
+    if (t->timer1 == 0) {
+        t->timer1 = 1;
+    }
+}
+
+/* Probes floor height at two points along the spider's heading while on the floor and sets its pitch from the slope.
+   File 1 only. */
+void Spider_TiltToFloor(Thing *t) {
+    u8 kindA;
+    u8 kindB;
+    Vec3 ptB;
+    Vec3 ptA;
+    Vec3 flat;
+    Vec3 probeB;
+    Vec3 probeA;
+    Vec3 offA = D_006FD1F0;
+    Vec3 offB = D_006FD200;
+
+    if ((t->noFloor != 1 || t->act[0] == 2) && t->posture == 0) {
+        flvecRotY(&offA.x, kTwoPi * (f32)(s32)(u16)t->rot[1] / 65536.0f);
+        func_003404F0(&probeA.x, &offA.x, t->pos);
+        probeA.y = Coll_GetFloorHeight(&probeA.x, &kindA, 0xFF);
+        flvecRotY(&offB.x, kTwoPi * (f32)(s32)(u16)t->rot[1] / 65536.0f);
+        func_003404F0(&probeB.x, &offB.x, t->pos);
+        probeB.y = Coll_GetFloorHeight(&probeB.x, &kindB, 0xFF);
+        if (kindA == 0xFF || kindB == 0xFF) {
+            return;
+        }
+        {
+            f32 diff = flAbs(probeA.y - t->pos[1]);
+
+            if (kindA == 1 || kindB == 1) {
+                ptA = probeA;
+                ptB = probeB;
+            } else if (diff > 5.0f && diff < 99.0f) {
+                ptA = probeA;
+                ptB = probeB;
+            } else {
+                t->rot[0] = 0;
+                return;
+            }
+            flat.x = ptA.x;
+            flat.y = ptB.y;
+            flat.z = ptA.z;
+            {
+                f32 horiz = flvecCalcDistance(&ptB.x, &flat.x);
+                f32 hyp = flvecCalcDistance(&ptB.x, &ptA.x);
+                f32 angle;
+
+                if (hyp == 0.0f) {
+                    hyp = kTinyX;
+                }
+                angle = flArcCos(horiz / hyp);
+                if (ptB.y <= ptA.y) {
+                    t->rot[0] = -(s16)((s16)(0.5f + 65536.0f * angle / kTwoPi) & 0xFFFF);
+                } else {
+                    t->rot[0] = (s16)(0.5f + 65536.0f * angle / kTwoPi);
+                }
+            }
+        }
+    }
+}
+
 /* match: the identity wrapper keeps the compiler's operand order of the vertical and depth position adds.
    File 1 only. */
 static inline f32 IdF32(f32 v) {
@@ -347,91 +483,4 @@ void GiantSpider_ApplyMovement(Thing *t) {
     m[12] = t->pos[0];
     m[13] = t->pos[1];
     m[14] = t->pos[2];
-}
-
-/* Keeps the spider on its wall: looks 100 units into the wall and moves it onto the point hit.
-   File 1 only. */
-void GiantSpider_SnapToWall(Thing *t) {
-    s32 kind;
-    f32 hit[3];
-    f32 normal[3];
-    f32 to[3];
-    GiantSpider *spider = (GiantSpider *)t;
-
-    to[0] = t->pos[0] - 100.0f * spider->normal[0];
-    to[1] = t->pos[1] - spider->normal[1]; /* @bug: not scaled by 100 as x and z are */
-    to[2] = t->pos[2] - 100.0f * spider->normal[2];
-    if (shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(
-            t->pos, to, hit, normal, -1, 0, &kind) != 0 && (kind & 1) && (kind & 0x100000)) {
-        func_003404F0(t->pos, hit, spider->normal);
-        *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
-    }
-}
-
-/* Scenario 0x29 only: tells whether a spider on the ceiling with no route point meets, within 130 units, a surface
-   it cannot climb.
-   File 1 only. */
-s32 GiantSpider_IsBlockedByUnclimbableWall(Thing *t) {
-    f32 normal[4];
-    f32 end[4];
-    f32 dir[4];
-    f32 hit[3];
-    s32 kind;
-    GiantSpider *spider = (GiantSpider *)t;
-    f32 len;
-
-    if (gOptions.scenario != 0x29) {
-        return 0;
-    }
-    if (t->hasGoal != 0) {
-        return 0;
-    }
-    if (t->posture != 2) {
-        return 0;
-    }
-    len = flvecCalcLength(spider->vel);
-    if (len <= 0.0f) {
-        return 0;
-    }
-    Vec3_Scale(dir, spider->vel, 130.0f / len);
-    func_003404F0(end, dir, t->pos);
-    if (shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(
-            t->pos, end, hit, normal, -1, 0, &kind) != 0) {
-        if (kind & 1) {
-            if (!(kind & 0x100000)) {
-                return 1;
-            }
-        }
-    }
-    return 0;
-}
-
-/* Starts the motion of a spider that has just been set up, by its action and step.
-   File 1 only. */
-void GiantSpider_SetRestingMotion(Thing *t) {
-    if (t->act[0] == 4) {
-        if (t->act[1] == 2) {
-            configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, 0x15, 0.0f, 0.0f);
-        } else {
-            configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, 0x14, 0.0f, 0.0f);
-        }
-    } else {
-        configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, 0, 0.0f, 0.0f);
-    }
-    activate_actor_animation_track_banks((DrawObjFull *)t);
-}
-
-/* Starts a jump or fall: keeps its speed and gravity and sets its timer to the number of frames it takes to come
-   down the given height.
-   File 1 only. */
-void GiantSpider_SetFallTimer(Thing *t, f32 h, f32 v) {
-    f32 g;
-
-    g = (f32)(u32)gFrameStep;
-    ((GiantSpider *)t)->fallSpeed = v;
-    t->unkD0 = g;
-    t->timer1 = (v + Math_SafeSqrt(v * v + 2.0f * g * h)) / g;
-    if (t->timer1 == 0) {
-        t->timer1 = 1;
-    }
 }

@@ -8,6 +8,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [action_data_f1.c](action_data_f1.c)
+
+**File 1 only.**
+
+### [action_data_f2.c](action_data_f2.c)
+
+**File 2 only.**
+
 ### [caterpillar.c](caterpillar.c)
 
 | Function | What it does |
@@ -37,6 +45,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Caterpillar_Update` | Runs the caterpillar for a frame: remembers where it was, measures the distance to its target, answers a hit, runs its action and moves it, and tells the other ... |
 | `Caterpillar_GlideToSentPose` | Action 7 |
+| `Caterpillar_Init` | Action 0 |
 
 ### [caterpillar_f2.c](caterpillar_f2.c)
 
@@ -87,6 +96,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `tick_animation_and_report_timer_expiry` | Ticks the actor's animation; returns whether it ended, or for motion 3 whether the actor's wait ran out |
 | `prepare_pose_interpolation_delta` | Works out how far the actor is from the place its target was last seen and how far its heading is off the saved one; returns 0 when hasSaved is not 1 or 5 or ... |
+| `Caterpillar_CrawlAlongRoute` | Action 1, step 2: picks the next route node and crawls toward it with motion 4 until within 30 units of its target |
 
 ### [caterpillar_3_f1.c](caterpillar_3_f1.c)
 
@@ -103,6 +113,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Caterpillar_ChooseNext` | Picks what to do next (Caterpillar_ChooseMoveStep) and resets two of its pointers and its four floats to their starting values |
+
+### [caterpillar_flinch_back.c](caterpillar_flinch_back.c)
+
+| Function | What it does |
+|---|---|
+| `Caterpillar_WaitAndDropIn` | Action 6: hangs hidden until its set triggers, waits out timer0, drops to the floor and plays landing motion 15 |
+| `Caterpillar_FlinchBack` | Action 3: flinches with motion 6 and slides backward along its hit direction for 6 game frames, then resumes idle |
+| `Caterpillar_DieAndShrink` | Action 4: dies |
+| `Caterpillar_TakeHit` | Applies incoming hit damage when owned locally, records the hit quarter-turn side and enters action 4 |
+| `Caterpillar_WaitCrawlAndRest` | Action 1, step 3: idles for a random timer, crawls along its route until close to the target, then rests again |
 
 ### [caterpillar_saved_pose_f2.c](caterpillar_saved_pose_f2.c)
 
@@ -126,5 +146,25 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Caterpillar_IsPathBlocked` | Tells whether the line from the actor to its target is blocked on grid 0 |
 | `Caterpillar_WaitIfNotRoomOwner` | If this machine does not run the enemy, puts it in action 5 for a random wait and returns 1; otherwise returns 0 |
 | `Caterpillar_IsRoomOwner` | Whether this player owns the actor's room, where the session asks for an owner |
+
+### [hit_shapes_f1.c](hit_shapes_f1.c)
+
+**File 1 only.**
+
+### [hit_shapes_f2.c](hit_shapes_f2.c)
+
+**File 2 only.**
+
+### [move_choices_f2.c](move_choices_f2.c)
+
+**File 2 only.**
+
+### [step_tables_f1.c](step_tables_f1.c)
+
+**File 1 only.**
+
+### [step_tables_f2.c](step_tables_f2.c)
+
+**File 2 only.**
 
 Made by `tools/signs.py`.

@@ -4,6 +4,7 @@
 #include "thing.h"
 #include "common.h"
 #include "zonerec.h"
+#include "reloc_record.h"
 
 f32 Math_SafeSqrt(f32 x);
 
@@ -58,12 +59,6 @@ typedef struct {
     u8 v;
     u8 pad[0x5F];
 } Row60;
-typedef struct {
-    u8 state;
-    u8 unk1;
-    u16 yaw;
-    s32 pos[3];
-} RelocRecord;
 extern u8 gRoomVariant[];
 extern Row60 D_0071A073[];
 extern Row60 gEnemySetsDead[];
@@ -103,6 +98,9 @@ void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing 
 s32 classify_interaction_status_from_room_masks_and_scene_slot_state_candidate(s32 id);
 
 /* File 2 only. */
+/* Action 1, step 0x11, sub-step 0: checks whether the straight way to its destination is blocked; if it is, it
+   picks the next point on the way round, then starts walking.
+   File 2 only. */
 void Zombie_GoAroundObstacleStart(Thing *t) {
     RouteView *v = (RouteView *)t;
     s32 blocked;

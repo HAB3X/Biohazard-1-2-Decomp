@@ -216,7 +216,7 @@ void MotEvent_Footstep(s32 frame, DrawObjFull *o, s32 se, f32 speed);
 void MotEvent_Sound(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed);
 void create_class_two_actor_callback(s32 frame, DrawObjFull *o, f32 speed);
 s32 Char_DoZoneAction(DrawObjFull *o, u8 b);
-void dispatch_actor_secondary_action_immediately_candidate(DrawObjFull *o);
+void Char_RunSecondaryAction(DrawObjFull *o);
 
 void select_resource_use_action_from_quantity_class_template_and_character_flags(DrawObjFull *o);
 
@@ -296,7 +296,8 @@ void compose_model_node_matrix(u8 *bone, f32 *parent, f32 *scale, f32 px, f32 py
 void update_model_hierarchy(void *root, f32 *m);
 void func_005A5370(IkChain *ik, u8 *bone, f32 *parent);
 void solve_two_link_model_constraint(IkChain *ik, u8 *bone, f32 *parent);
-void construct_two_link_constraint_frames(IkChain *ik, s32 mode, f32 angle, u8 *b0, u8 *b1, u8 *b2, f32 *scale, f32 x, f32 y, f32 z);
+void construct_two_link_constraint_frames(IkChain *ik, s32 mode, f32 angle, u8 *b0, u8 *b1, u8 *b2, f32 *scale,
+        f32 x, f32 y, f32 z);
 void Actor_PoseSkeleton(void *p);
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, u8 want); /* match: the floor kind is passed without a widening */
 void func_005A5BA0(DrawObjFull *o);
@@ -1093,7 +1094,7 @@ void tick_FB7_eight_action_one_48_or_49_with_command_halfword_candidate(DrawObjF
             Char_SaveStart(o);
         }
     case 2:
-        dispatch_actor_secondary_action_immediately_candidate(o);
+        Char_RunSecondaryAction(o);
         break;
     case 3:
         o->unkFCC = 0;
@@ -1122,7 +1123,7 @@ void tick_FB7_nine_enter_action_two_and_acknowledge_dispatch_phase_candidate(Dra
         }
         break;
     case 2:
-        dispatch_actor_secondary_action_immediately_candidate(o);
+        Char_RunSecondaryAction(o);
     case 3:
         o->unkFCC = 0;
         break;
@@ -1150,20 +1151,20 @@ void tick_FB7_ten_action_two_refresh_then_wait_for_substate_one_candidate(DrawOb
         }
         break;
     case 2:
-        dispatch_actor_secondary_action_immediately_candidate(o);
+        Char_RunSecondaryAction(o);
         if (o->act[1] == 1) {
             select_resource_use_action_from_quantity_class_template_and_character_flags(o);
             o->wayStep++;
         }
         break;
     case 3:
-        dispatch_actor_secondary_action_immediately_candidate(o);
+        Char_RunSecondaryAction(o);
         if (o->act[1] == 1) {
             o->wayStep++;
         }
         break;
     case 4:
-        dispatch_actor_secondary_action_immediately_candidate(o);
+        Char_RunSecondaryAction(o);
     case 5:
         o->unkFCC = 0;
         break;
@@ -1189,13 +1190,13 @@ void tick_FB7_eleven_action_two_substate_seven_until_return_to_action_one_candid
         }
         break;
     case 2:
-        dispatch_actor_secondary_action_immediately_candidate(o);
+        Char_RunSecondaryAction(o);
         if (o->act[0] == 1) {
             o->wayStep++;
         }
         break;
     case 3:
-        dispatch_actor_secondary_action_immediately_candidate(o);
+        Char_RunSecondaryAction(o);
     case 4:
         o->unkFCC = 0;
         break;
@@ -1244,7 +1245,7 @@ void tick_FB7_twelve_or_fourteen_repeated_target_action_two_sequence_candidate(D
             o->unk92 = func_00346C50(o->pos, target->pos);
         }
 #endif
-        dispatch_actor_secondary_action_immediately_candidate(o);
+        Char_RunSecondaryAction(o);
         if (o->act[1] == 1) {
             select_resource_use_action_from_quantity_class_template_and_character_flags(o);
             o->wayStep++;
@@ -1254,7 +1255,7 @@ void tick_FB7_twelve_or_fourteen_repeated_target_action_two_sequence_candidate(D
 #ifdef VERSION_F2
         Char_LeanToAim(o);
 #endif
-        dispatch_actor_secondary_action_immediately_candidate(o);
+        Char_RunSecondaryAction(o);
         if (o->act[1] == 1) {
             o->wayStep++;
         }
@@ -1265,7 +1266,7 @@ void tick_FB7_twelve_or_fourteen_repeated_target_action_two_sequence_candidate(D
         }
         break;
     case 4:
-        dispatch_actor_secondary_action_immediately_candidate(o);
+        Char_RunSecondaryAction(o);
         if (--((Npc *)o)->unk113C != 0) {
             select_resource_use_action_from_quantity_class_template_and_character_flags(o);
             o->wayStep = 3;
@@ -1283,18 +1284,18 @@ void tick_FB7_twelve_or_fourteen_repeated_target_action_two_sequence_candidate(D
         }
         break;
     case 5:
-        dispatch_actor_secondary_action_immediately_candidate(o);
+        Char_RunSecondaryAction(o);
         if (o->act[0] == 1) {
             o->wayStep++;
         }
         break;
     case 6:
-        dispatch_actor_secondary_action_immediately_candidate(o);
+        Char_RunSecondaryAction(o);
     case 7:
         o->unkFCC = 0;
         break;
     case 8:
-        dispatch_actor_secondary_action_immediately_candidate(o);
+        Char_RunSecondaryAction(o);
         if (o->act[1] != 0x3F) {
             o->wayStep = 0;
         }
@@ -1651,7 +1652,7 @@ void construct_two_link_constraint_frames(IkChain *ik, s32 mode, f32 angle, u8 *
     d[2] = w1[14] - w0[14];
     len0 = Math_SafeSqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
     flmatCopy(t, w0);
-    build_orthonormal_basis_from_xz_inputs_candidate(t, d, n);
+    Mat_BuildBasisXZ(t, d, n);
     flmatInvert(inv, t);
     flmatMul(ik->m0, w0, inv);
     d[0] = w2[12] - w1[12];
@@ -1659,7 +1660,7 @@ void construct_two_link_constraint_frames(IkChain *ik, s32 mode, f32 angle, u8 *
     d[2] = w2[14] - w1[14];
     len1 = Math_SafeSqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
     flmatCopy(t, w1);
-    build_orthonormal_basis_from_xz_inputs_candidate(t, d, n);
+    Mat_BuildBasisXZ(t, d, n);
     flmatInvert(inv, t);
     flmatMul(ik->m1, w1, inv);
     ik->mode = mode;
@@ -2152,6 +2153,78 @@ void spawn_effect41_at_actor_node_xz_and_actor_height_candidate(u8 *t) {
 #endif
     }
 #ifndef VERSION_F2
+}
+#endif
+
+#ifdef VERSION_F1
+extern f32 D_00239CBC;
+extern f32 D_00239CF0;
+extern f32 D_00239CCC;
+void func_00340310(s32 rx, s32 ry, s32 rz, Mat44 *m);
+void Effect_UpdateThenFadeOut(Obj250L *e);
+void Effect_SetTint(Obj250L *p, f32 r, f32 g, f32 b);
+Obj250L *Effect_SpawnStandard(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags);
+void func_00547F30(void *t);
+void request_spatial_actor_sound_bank12(DrawObjFull *o, s32 se, s32 unused);
+
+/* Bursts effects from a bone of an enemy (type 1: bone 14 or 20 by its variant, others bone 2): effects 0x72 and
+   0x73 on the bone, a fading effect 0x74 3 units above its feet turned a random way, then 8 to 11 pieces of 0x75
+   from the bone, and sound 10.
+   File 1 only. */
+void Effect_SpawnBurst72To75(DrawObjFull *t) {
+    f32 at[3] = {0};
+    Mat44 m;
+    Obj250L *e;
+    ThingDef *defs;
+    s32 n;
+    FlBone **bones;
+    s32 idx;
+    FlBone **bone;
+
+    bones = (FlBone **)(FIELD(t, u8 *, 0x34) + 0x820);
+    defs = gThingKinds[t->kind].defs;
+    if (t->kind == 1) {
+        idx = (defs[FIELD(t, u16, 0xBBA)].unk5 != 1) ? 20 : 14;
+    } else {
+        idx = 2;
+    }
+    bone = &bones[idx];
+    if ((e = Effect_SpawnStandard((Mat44 *)*bone, at, 0, 0x72, 0, 0x1A193)) != NULL) {
+        e->unk4 = 0;
+        Effect_SetTint(e, D_00239CF0, 0.0f, 0.0f);
+    }
+    if ((e = Effect_SpawnStandard((Mat44 *)*bone, at, 0, 0x73, 0, 0x1A193)) != NULL) {
+        e->unk4 = 1;
+        Effect_SetTint(e, D_00239CF0, 0.0f, 0.0f);
+    }
+    flmatInit(m.m[0]);
+    func_00340310(0x4000, random_number(1), 0, &m);
+    *(Vec3 *)at = *(Vec3 *)t->pos;
+    at[1] += 3.0f;
+    if ((e = Effect_Spawn(&m, at, 0xFFFF, 0x74, 0, 0x1A193, Effect_UpdateThenFadeOut)) != NULL) {
+        e->unk4 = 2;
+        e->timer3 = 300;
+        e->unkF0 = D_00239CCC;
+        Effect_SetTint(e, D_00239CBC, 0.0f, 0.0f);
+    }
+    n = (random_number(1) & 3) + 8;
+    do {
+        if ((e = Effect_AllocForId(0x75)) != NULL) {
+            Effect_SelectVariant(e, 0x75, 0);
+            e->active = 1;
+            e->visible = 0;
+            e->update = func_00547F30;
+            e->draw = D_00341EB0;
+            e->kind = 0x13;
+            *(Vec3 *)e->ofs = *(Vec3 *)(*bone)->world[3];
+            e->timer0 = random_number(1) & 3;
+            e->mtx = NULL;
+            e->flags = 0x8193;
+            e->unk1F4 = D_00363950;
+            e->unk30 = random_number(1) & 3;
+        }
+    } while (--n != 0 && e != NULL);
+    request_spatial_actor_sound_bank12(t, 10, 0);
 }
 #endif
 

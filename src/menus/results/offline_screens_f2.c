@@ -20,6 +20,8 @@ typedef struct {
     s32 size;
 } PackPair;
 
+extern char gResultTexturePath[];
+
 /* The head of a texture pack: a word, the number of textures, then one PackPair each. */
 typedef struct {
     s32 unk0;
@@ -28,7 +30,7 @@ typedef struct {
 } PackHeader;
 
 extern s32 gOptionsWorkMemory[];
-extern char gResultTexturePath[];
+char D_007F2650[] = "data\\rom\\scene\\pit_tex\\result.tex";
 char *strcpy(char *d, const char *s);
 s32 gfx_decode_image_dispatch(char *name, void *buf, s32 flags, s32 unused);
 void lz_decompress_halfwords(void *src, void *dst);
@@ -39,8 +41,8 @@ void func_006BA8C0(void);
 void load_item_message_files(s32 a);
 extern s32 D_00313814[];
 extern s32 D_0031381C[];
-extern char gChapterTextPath[];
-extern char gNotesPath[];
+char D_007F2680[] = "data\\rom\\scene\\item_msg\\evelist.dat";
+char D_007F26B0[] = "data\\rom\\scene\\item_msg\\newfact.dat";
 void func_001DAC80(void);
 s32 get_first_screen_pack(void);
 void func_0034F0B0(s32 a);
@@ -81,6 +83,10 @@ void ResultsScreen_LoadTextures(void) {
         load_item_message_files(-1);
     }
 }
+
+extern char gChapterTextPath[];
+
+extern char gNotesPath[];
 
 /* Opens the results screen: clears its work, loads the chapters' lines and the notes (two message files, the notes
    straight after the lines) and the textures, and sets what the loaders need.

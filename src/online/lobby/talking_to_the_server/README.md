@@ -27,7 +27,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `func_00597570` | One frame of a notice dialogue over the title picture: after 10 frames it waits for the player to accept it (is_confirm_pressed) or to cancel it |
 | `func_00598B80` | One frame of the connection error message: after 20 frames it puts up the dialogue box and shows the message for the error code in D_0031F86F (-2, -3, -5 and ... |
 | `Value` |  |
-| `func_00591AE0` |  |
+| `func_00591AE0` | Draws count sprite definitions, shifting each down by dy and trimming one pixel off the right texture edge |
 
 ### [cnf_work_f2.c](cnf_work_f2.c)
 
@@ -495,6 +495,14 @@ Drafts that do not match the game yet: `draw_id_and_handle_windows`.
 | `func_0054CAC0` | A message from another player: unless the sender is in D_008B5440, moves the kept message lines down one (up to 8), puts the new one first and plays the ... |
 | `func_0054D2D0` | A player left: drops them from the four member slots, moves the others up and clears the last |
 | `func_0054E9D0` | A member leaving the room (screen 0xC): removes it from the room's member list and from the 0x820-byte records at 0xC3048 of the data D_003065F4 points to, ... |
+
+### [lobby_modal_tables_f1.c](lobby_modal_tables_f1.c)
+
+**File 1 only.**
+
+### [lobby_modal_tables_f2.c](lobby_modal_tables_f2.c)
+
+**File 2 only.**
 
 ### [lobby_net.c](lobby_net.c)
 

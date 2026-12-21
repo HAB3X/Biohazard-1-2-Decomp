@@ -47,7 +47,6 @@ extern ByteSlot4 D_003967B3[];
 extern Flags3C D_00395744[];
 extern Pair D_0048BF00[];
 extern u32 D_0048ACD0[];
-extern DrawObjFull gPlayers[];
 extern s32 D_0023BE14;
 extern EnemySet gEnemySets[];
 extern u8 D_0048C01E[];
@@ -65,25 +64,8 @@ extern u8 D_00389696[];
 void publish_terminal_state(DrawObjFull *p);
 void bind_model_slot_to_external_pose_and_copy_current_pose(s32 slot, void *pose);
 void tick_ten_channel_scene_curve_matrix_task_and_release_bound_slot_candidate(void *task);
-extern u16 gRoomCounters[0x80][0x18];
-extern u32 gEventFlags[];
-extern u8 *D_003065F4[];   /* the room data loaded for the current stage */
-void Job_Clear(Job *j);
-void EvFlag_PutAsOurs(s32 id, u8 arg);
-void PlayerFlag_Put(s32 id, s32 on, u8 player);
+extern DrawObjFull gPlayers[];
 
-/* Whether bit n of a flag array is set.
-   File 1 only. */
-static inline s32 FlagSet(u32 *a, u32 n) {
-    u32 *w = &a[n >> 5];
-
-    return *w & (1 << (n & 0x1F));
-}
-
-void Actor_QueueReaction(DrawObjFull *o, s32 code);
-extern void (*D_006D67AC[])(Job *j);
-void Player_StartYawModelTask(DrawObjFull *o, u8 a, u8 b);
-void claim_timed_slot(s32 a, s32 b, s32 c, u8 player);
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 extern s16 D_0070951C[];
 extern Thing *D_0023C028;
@@ -334,6 +316,68 @@ s32 script_op_condition_any_actor_excluded_predicate(s32 *args) {
     return 2;
 }
 
+/* Scr_IfPlayerCountInRoom: room script command if player count in room.
+   Op 0x153 checks the number of characters in room args[0]. For args[1] above 6, subtract
+   6 and count those out of the game. 5 means any, 6 means everyone. Room -1 tests the
+   total number of characters directly.
+   File 1 only. */
+s32 Scr_IfPlayerCountInRoom(u32 *args) {
+    u32 room;
+    s32 condition;
+    u32 expected;
+    u32 count;
+    u32 i;
+    s32 inGame;
+    s32 outOfGame;
+    DrawObjFull *p;
+    s32 result;
+
+    room = args[0];
+    expected = args[1];
+    condition = args[2];
+    count = 0;
+    inGame = 1;
+    outOfGame = 0;
+    gScriptIfDepth[D_0048BF51[0]]++;
+    if (room == -1) {
+        if (expected == D_0023BE14) {
+            count = 1;
+        }
+    } else {
+        if (expected > 6) {
+            expected -= 6;
+            inGame = 0;
+            outOfGame = 1;
+        }
+        if (expected == 6) {
+            expected = D_0023BE14;
+        }
+        for (i = 0; i < D_0023BE14; i++) {
+            p = &gPlayers[i];
+            if (room == p->room) {
+                if ((u8)Char_IsOutOfGame(p, 0) == 0) {
+                    count += inGame;
+                } else {
+                    count += outOfGame;
+                }
+            }
+        }
+        if (expected != 5) {
+            if (expected != count) {
+                count = 0;
+            } else {
+                count = 1;
+            }
+        }
+    }
+    result = 0;
+    if ((condition == 1 && count == 0) || (condition == 0 && count != 0)) {
+        Script_SkipFalseIf();
+        result = 2;
+    }
+    return result;
+}
+
 /* script_op_update_matching_scene_record_transform: room script command, update matching scene record transform.
    Script op: rewrites the position and one word of the first scene record that matches the given two bytes.
    File 1 only. */
@@ -422,49 +466,6 @@ s32 script_op_set_session_flag_from_actor_resource_test(u32 *args) {
     return 0;
 }
 
-/* script_op_start_actor_callback: room script command, start actor callback.
-   Op 0x95: once room counter args[2] is used up and flag args[4] is not set, ends the player's job in slot args[3]
-   (when it is the mode 6 callback), starts the actor bound callback task args[0] (mode 6 when args[1] is set) and
-   sets the flag.
-   File 1 only. */
-s32 script_op_start_actor_callback(u32 *args) {
-    s32 table = args[0];
-    s32 sel = args[1];
-    s32 col = args[2];
-    s32 slot = args[3];
-    u32 flag = args[4];
-    s32 free = 0;
-    Job *j;
-    u8 *rec;
-    s32 id;
-
-    if ((s16)gRoomCounters[*(u16 *)0x3065AC][col] <= 0) {
-        free = 1;
-    }
-    if (free != 0 && !FlagSet(gEventFlags, flag)) {
-        j = &gJobs[gGame.playerNo][slot];
-        if (j->active != 0 && j->fn == D_006D67AC[0] && j->step == 6) {
-            clear_gameplay_ui_owner_gate_and_close_candidate();
-            Actor_QueueReaction(&gPlayers[gGame.playerNo], 0x1C);
-            rec = (u8 *)j->args[1];
-            if (*(s32 *)(rec + 0x58) == 2) {
-                PlayerFlag_Put(*(s32 *)(rec + 0x5C), 0, gGame.playerNo);
-            }
-            if ((s8)j->unk7[1] != 0) {
-                claim_timed_slot(j->args[0], 0, 0, gGame.playerNo);
-            }
-            Job_Clear(j);
-        }
-        id = (*(u8 **)(D_003065F4[0] + 0x8004))[table];
-        if (sel != 0) {
-            sel = 6;
-        }
-        Player_StartYawModelTask(&gPlayers[gGame.playerNo], id, sel);
-        EvFlag_PutAsOurs(flag, 1);
-    }
-    return 0;
-}
-
 /* Motion step (act[2] 0xFF, 0 to 3): starts motion 5 or 0x19/0x1A by the current frame and act[1], waits for the
    animation and the view check, then hands over to func_006D3980.
    File 1 only. */
@@ -508,4 +509,144 @@ void func_006D1360(Thing *t) {
         }
         break;
     }
+}
+
+extern s16 D_0070958E[];
+extern void *D_00707D74[];
+extern u32 D_00709280[];
+void flmatInit(Mat44 *m);
+void *Effect_SpawnWithCounter(s32 id, Mat44 *m, f32 *ofs, s32 counter);
+
+/* Motion step (act[2] 0xFF, 0 to 3): starts motion 5 or 0x17 by the motion now playing, and at frame 110 of 0x17
+   puts effect 0x81 on the floor under two bones of its model; then hands over to func_006D3980 unless feature 0x27
+   is off. Alongside (act[3]), motion D_0070958E swaps its shadow from frame 104 to frame 284.
+   File 1 only. */
+void Scr_MotionStepSpawningFloorEffects(Thing *t) {
+    Mat44 m;
+    f32 *bone;
+
+    switch (t->act[2]) {
+    case 0xFF:
+        if (D_0070951C[0] != (u16)t->layers[0].motion) {
+            t->act[2] = 2;
+            func_006D36F0(t, 0x17, 0, 0.0f, 10.0f);
+        } else {
+            t->act[2] = 1;
+            func_006D36F0(t, 5, 0, 0.0f, 5.0f);
+            t->parts[33] |= 1;
+        }
+        t->tellOthers = 0x3C;
+        break;
+    case 0:
+        if (D_0070951C[0] != (u16)t->layers[0].motion) {
+            t->act[2] = 2;
+            func_006D36F0(t, 0x17, 0, 0.0f, 10.0f);
+        } else {
+            t->act[2] = 1;
+            func_006D36F0(t, 5, 0, 0.0f, 5.0f);
+            t->parts[33] |= 1;
+        }
+        break;
+    case 1:
+        if (tick_actor_animation_tracks_candidate(t, 1.0f)) {
+            t->act[2]++;
+            func_006D36F0(t, 0x17, 0, 0.0f, 10.0f);
+        }
+        break;
+    case 2:
+        tick_actor_animation_tracks_candidate(t, 1.0f);
+        if (!(t->layers[0].frame < 110.0f)) {
+            t->act[2]++;
+            t->unkD6D[0] = 1;
+            flmatInit(&m);
+            bone = FIELD(t->model, f32 *, 0x8C4);
+            bone[13] = t->floorY;
+            Effect_SpawnWithCounter(0x81, &m, &bone[12], 0);
+            bone = FIELD(t->model, f32 *, 0x8D0);
+            bone[13] = t->floorY;
+            Effect_SpawnWithCounter(0x81, &m, &bone[12], 0);
+        }
+        break;
+    case 3:
+        if (!disabled_feature_query_zero(0x27) && tick_actor_animation_tracks_candidate(t, 1.0f)) {
+            func_006D3980(t);
+            return;
+        }
+        break;
+    }
+    switch (t->act[3]) {
+    case 0:
+        if (D_0070958E[0] == (u16)t->layers[0].motion && !(t->layers[0].frame < 104.0f)) {
+            t->act[3] = 1;
+            t->shadowDef = D_00707D74[1];
+            t->unkC80 = 1;
+            t->unkC81 = 1;
+            t->unkC70.v[2] = (f32)(u32)((u16 *)D_00709280)[0];
+            t->unkC68 = (f32)(u32)((u16 *)D_00709280)[1];
+        }
+        break;
+    case 1:
+        if (D_0070958E[0] == (u16)t->layers[0].motion && !(t->layers[0].frame < 284.0f)) {
+            t->act[3]++;
+            t->shadowDef = D_00707D74[0];
+        }
+        break;
+    }
+}
+
+extern s16 D_0023C034;
+extern void *D_00707D74[];
+extern void *D_0023B31C[];
+extern Vec4f **D_006F4D2C[];
+u8 Enemy_FindFirstPlayerInPlay(Thing *t);
+void func_00340310(s32 x, s32 y, s32 z, Mat44 *m);
+void *memset(void *p, s32 c, u32 n);
+
+/* Sets up an enemy of the kind func_006D3980 finishes: targets the first player in play (D_0023C028), builds its
+   matrix, shows it, starts motion 0, sets its full hp and the hp it staggers at (1000 less), clears its motion
+   layers' byte 0x1B, its timers and prevAct, and gives it its collision mask, shadow, hit shape and start pose.
+   Its name stays a number: the File 1 pointer tables hold 0x006D0150 as a pair of screen coordinates.
+   File 1 only. */
+void func_006D0150(Thing *t) {
+    t->target = D_0023C028 = (Thing *)&gPlayers[Enemy_FindFirstPlayerInPlay(t)];
+    t->targetIndex = D_0023C028->kind;
+    t->unkD45 = 0;
+    func_00340310(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
+    t->visible = 1;
+    t->castsShadow = 0;
+    t->enemyFlags |= 0x201;
+    func_006D36F0(t, 0, 0, 0.0f, 0.0f);
+    t->moveScale = 1.0f;
+    t->unkC80 = 0;
+    t->motion = -1;
+    t->knockDown = 0;
+    t->unk_D56 = 0;
+    t->unkD66[1] = 0;
+    t->unk_D4A = 1;
+    t->unk_D50 = 0;
+    t->nextNode = 0;
+    t->node = 0;
+    t->maxHp = t->hp;
+    t->staggerHp = t->hp - 1000;
+    for (D_0023C034 = 0; D_0023C034 < t->anims->per; D_0023C034++) {
+        t->layers[D_0023C034].unk10[0xB] = 0;
+    }
+    t->unkD30[1] = 8;
+    t->unkD41[2] = 12;
+    t->shadowDef = D_00707D74[0];
+    t->hitShape = D_0023B31C[0];
+    t->unkC70 = *D_006F4D2C[0][1];
+    t->unk1AC = t->unkC70;
+    t->unk1BC = t->unk1AC;
+    t->collMask = 0x20FFFF;
+    t->collMask2 = 0;
+    t->unk551 = 0x10;
+    t->lookBone = 0x16;
+    t->unkC84 = 1;
+    t->unkD48 = 0;
+    FIELD(t, u8, 0xCE8) = 0;
+    FIELD(t, u8, 0xCFC) = 0;
+    memset(t->prevAct, 0, 4);
+    memset(&t->timer0, 0, 8);
+    func_006D3980(t);
 }

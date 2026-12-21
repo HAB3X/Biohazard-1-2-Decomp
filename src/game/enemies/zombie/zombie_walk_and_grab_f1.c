@@ -9,6 +9,7 @@
 #include "thing.h"
 #include "object.h"
 #include "savedtarget.h"
+#include "reloc_record.h"
 
 typedef struct {
     u8 pad0[0xAD0];
@@ -44,12 +45,6 @@ typedef struct {
     Vec3 nav;
 } NavView;
 
-typedef struct {
-    u8 state;
-    u8 unk1;
-    u16 yaw;
-    s32 pos[3];
-} RelocRecord;
 
 extern List3 D_0023AE48;
 extern List3 D_0023AE50;

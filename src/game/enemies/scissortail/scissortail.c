@@ -17,7 +17,7 @@ void flinch_when_wounded(Thing *t);
 void select_actor_base_state_with_scene_override_random_idle_and_previous_state_restore_phase(Thing *t);
 s32 admit_room_owned_actor_record_flag_then_select_related_target_by_score(Thing *t);
 void Enemy_ForgetTargets(Thing *t);
-void configure_all_animation_tracks_from_category_motion_descriptor_candidate(Thing *t, s16 motion, f32 start,
+void Effect_SetupMotionTracks(Thing *t, s16 motion, f32 start,
     f32 blend);
 void run_phase_a_motion6_then_clear_phase_after_positive_completion(Thing *t);
 void refresh_actor_control_and_snapshot_current_substate_candidate(Thing *t);
@@ -508,22 +508,22 @@ void tick_motion_08(Thing *t) {
    File 1 only. */
 void select_terminal_motion(Thing *t) {
     if (t->act[0] == 4) {
-        configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, 0x27, 0.0f, 0.0f);
+        Effect_SetupMotionTracks(t, 0x27, 0.0f, 0.0f);
     } else if (t->act[0] == 5) {
         switch (t->act[1]) {
         case 0:
-            configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, 0x29, 0.0f, 0.0f);
+            Effect_SetupMotionTracks(t, 0x29, 0.0f, 0.0f);
             break;
         case 2:
-            configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, 0x2B, 0.0f, 0.0f);
+            Effect_SetupMotionTracks(t, 0x2B, 0.0f, 0.0f);
             break;
         default:
-            configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, 0, 0.0f, 0.0f);
+            Effect_SetupMotionTracks(t, 0, 0.0f, 0.0f);
             break;
         }
     } else {
         /* match: the original sign-extends the byte before the call. */
-        configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, (s16)(s32)t->act[3], 0.0f, 0.0f);
+        Effect_SetupMotionTracks(t, (s16)(s32)t->act[3], 0.0f, 0.0f);
     }
     activate_actor_animation_track_banks(t);
 }

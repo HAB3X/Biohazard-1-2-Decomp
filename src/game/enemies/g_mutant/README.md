@@ -8,6 +8,21 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [action_timers.c](action_timers.c)
+
+### [actions_f1.c](actions_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `GMutant_Init` | Initializes a G-Mutant instance: picks an active player target, builds its initial matrix and collision capsules, clears its work buffers, and starts action 4 ... |
+| `GMutant_HeavyHitSequence` | Plays the heavy-hit motion sequence from D_006E0650 or D_006E065E (by hit side) until sentinel 0x7FFF, clearing accumulated stun on recovery |
+| `GMutant_DeathSequence` | Records the kill, sets scenario 0x23 flag 28, zeroes hit points, and plays the two-part death motion sequence from D_006E0680 or D_006E0688 |
+| `GMutant_ChaseAlongRoute` | Follows its target along route waypoints, pivoting in place with motion 4 or 5 when the waypoint lies outside its forward cone and switching to action 2 when ... |
+| `GMutant_TakeHit` | Applies an incoming hit: determines the hit side, doubles weak-point damage, updates enemy set health, and selects death (action 4), flinch/stagger (action 3), ... |
+| `GMutant_RunPendingCues` | Services pending cue bits in cueMask: bit 0 spawns room-local pose work, bit 1 starts the next reaction motion from D_0023ACD8 or D_0023ACE0, and bit 2 ... |
+
 ### [g_mutant.c](g_mutant.c)
 
 | Function | What it does |
@@ -109,9 +124,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `GMutant_SetMotion` | Starts a motion with the motion banks of one variation on its layers |
 | `GMutant_RunHitEffect` | Runs the effect of the hit it took and resets the record the attacker keeps for the hit |
+| `GMutant_StartNextPatternStep` | Starts the next pattern step with a random wait and a route node ahead |
 | `GMutant_IsInDeathRouteStep` | Tells whether it is in step 2 at phase 2 or 3, or in step 4 at phase 0 or 1 |
-
-Drafts that do not match the game yet: `GMutant_StartNextPatternStep`.
 
 ### [g_mutant_set_motion_f2.c](g_mutant_set_motion_f2.c)
 
@@ -131,5 +145,36 @@ Drafts that do not match the game yet: `GMutant_StartNextPatternStep`.
 | `GMutant_Die` | Action 4, step 1: dies as in GMutant_DieBySide, with motion 0x13 |
 | `GMutant_FollowTarget` | Action 5, following: sets where it walks to and runs the step: straight at its target, or to the next route point toward it while the target is hidden (a new ... |
 | `GMutant_CanGlideToSentPose` | Measures the vector from the G-Mutant to the stored point and the heading difference, and says whether it should glide there: yes when the point is less than ... |
+
+### [hit_shapes.c](hit_shapes.c)
+
+### [joint_scale.c](joint_scale.c)
+
+### [knockbacks.c](knockbacks.c)
+
+### [motion_data.c](motion_data.c)
+
+### [motion_data_f1.c](motion_data_f1.c)
+
+**File 1 only.**
+
+### [motion_data_f2.c](motion_data_f2.c)
+
+**File 2 only.**
+
+### [shared_actions.c](shared_actions.c)
+
+| Function | What it does |
+|---|---|
+| `GMutant_WalkAlongRoute` | Walks along its route nodes, advancing to the next node within 40 units and turning toward its current waypoint until the pattern timer expires |
+| `GMutant_StaggerSequence` | Steps through the stagger motion pairs in D_006E0670 until sentinel 0x7FFF, holding on step 2 for a difficulty-scaled timer before resuming |
+
+### [step_tables_f1.c](step_tables_f1.c)
+
+**File 1 only.**
+
+### [step_tables_f2.c](step_tables_f2.c)
+
+**File 2 only.**
 
 Made by `tools/signs.py`.

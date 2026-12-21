@@ -11,25 +11,20 @@
 #include "game.h"
 #include "object.h"
 #include "model.h"
+#include "face_bones.h"
 #include "vu0.h"
 #include "thing.h"
 #include "relation.h"
 #include "zone.h"
 #include "item.h"
 #include "gamedecl.h"
+#include "actor_motion_step.h"
 
 /* A character's skeleton: its bones by number (0x14 the neck, 0x15 the head); none when [0] is. */
 #define OBJ_BONES(o) ((FlBone **)((u8 *)(o)->model + 0x820))
 
 /* An angle in radians as the game's (0x10000 a turn), rounded. */
 #define ANG(r) ((s16)(0.5f + 65536.0f * (r) / kTwoPi) & 0xFFFF)
-
-/* A bone link: bone's link kind (0 0xC8, 1 0xD0, 2 0xCC) to parent (0xFF none). */
-typedef struct {
-    u8 bone;
-    u8 kind;
-    u8 parent;
-} BoneLink;
 
 /* An eye (or a pair of them) of a face: a chain of bones turned to look at a point ahead. */
 typedef struct {
@@ -328,7 +323,6 @@ s32 is_locally_controlled_actor(DrawObjFull *o);
 #endif
 s32 Menu_IsOptionsPageOpen(void);
 void set_actor_flag400_and_reset_motion_candidate(DrawObjFull *o);
-void actor_recovery_or_action_four_transition_candidate(DrawObjFull *o, s32 a);
 void notify_progression_gauge_threshold_crossings_candidate(DrawObjFull *o, u32 from, u32 to);
 void relocate_single_actor_to_admitted_plain_node_candidate(DrawObjFull *o);     /* SINGLE.BIN */
 s32 Player_UpdateVirus(DrawObjFull *o);
@@ -346,17 +340,18 @@ f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 f32 func_00340100(s16 a);
 
 s32 Char_HandleJointRequest(DrawObjFull *o);
-void update_command_actor_terminal_flags_then_secondary_or_FB7_dispatch_candidate(DrawObjFull *o);
+void Command_UpdateEndFlags(DrawObjFull *o);
 void Char_TakePendingHit(DrawObjFull *o);
 void func_005C41A0(DrawObjFull *o);
-void select_terminal_or_recovery_action_from_ba0_and_actor143_flags_candidate(DrawObjFull *o, s32 a);
+void Char_PickEndAction(DrawObjFull *o, s32 a);
 s32 Char_CheckZonesAndIdle(DrawObjFull *o);
 f32 func_003400C0(s16 a);
-u8 shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
+u8 Grid_ShortenSegment(const f32 *from,
+        const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
 void dispatch_first_proxy_outside_polygon(f32 *pos, DrawObjFull *o, u8 a);
 void ready_held_item_use(DrawObjFull *o);
 s8 calculate_actor_cdd_reduction_from_input_edges_or_owned_actor_gate_candidate(DrawObjFull *o);
-void set_actor_flag_10000_and_local_status_byte_on_authority_candidate(DrawObjFull *o);
+void Char_SetStopStatus(DrawObjFull *o);
 void execute_admitted_aux_actor_cross_room_action_then_reset_flags_and_state_candidate(DrawObjFull *o);
 void clear_actor_action_latches_and_send_compact_sequenced_event_candidate(DrawObjFull *o, s32 a, u8 b);
 s32 test_actor_action_one_substate_admission_set_candidate(DrawObjFull *o);
@@ -369,12 +364,13 @@ DrawObjFull *Char_GetLinked(DrawObjFull *o);
 u16 Char_GetNetId(DrawObjFull *o);
 void activate_actor_animation_track_banks(DrawObjFull *o);
 s32 Char_DropHeldItems(DrawObjFull *o, s32 a);
-void dispatch_actor_secondary_action_immediately_candidate(DrawObjFull *o);
+void Char_RunSecondaryAction(DrawObjFull *o);
 void remove_item_object_for_actor(DrawObjFull *o, s32 a, u8 b);
 void Player_PutAwayHandItem(DrawObjFull *o);
 void clear_actor_ba0_bit_80000(DrawObjFull *o);
 void clear_nonnull_class_zero_actor_d28_word(DrawObjFull *o);
-void func_00636F90(DrawObjFull *o);
+void Char_GuardBlockFrontHit(DrawObjFull *o);
+void *Char_Get(u8 type, u8 n);
 s32 override_hit_reaction(DrawObjFull *o);
 f32 Char_GetFloorDistance(DrawObjFull *o, f32 *to);
 void Char_RunKindStep(DrawObjFull *o);
@@ -418,9 +414,12 @@ void Char_StepDoor(DrawObjFull *o);
 s32 Char_SlideToDoorSpot(DrawObjFull *o);
 CmMotRef *Char_GetMotionRef(DrawObjFull *o, u16 motion);
 void Char_UnpackMotionRef(DrawObjFull *o, CmMotInfo *info, CmMotRef *m);
-void configure_animation_from_actor_resource518_then_store_selected_motion_halfword(DrawObjFull *o, s16 frame, s32 a, f32 start, f32 blend);
-void select_primary_motion_and_secondary_motion_id_then_blend_both_channels_candidate(DrawObjFull *o, u16 a, u16 b, f32 c);
-s8 advance_four_animation_bank_channels_then_blend_and_publish_class_zero_motion_flags_candidate(DrawObjFull *o, f32 speed, f32 w);
+void configure_animation_from_actor_resource518_then_store_selected_motion_halfword(DrawObjFull *o, s16 frame, s32 a,
+        f32 start, f32 blend);
+void select_primary_motion_and_secondary_motion_id_then_blend_both_channels_candidate(DrawObjFull *o, u16 a, u16 b,
+        f32 c);
+s8 advance_four_animation_bank_channels_then_blend_and_publish_class_zero_motion_flags_candidate(DrawObjFull *o,
+        f32 speed, f32 w);
 void dispatch_actor_category_cleanup_candidate(DrawObjFull *o, f32 speed);
 s8 advance_and_evaluate_actor_animation_channel_in_bank_candidate(DrawObjFull *o, s32 a, s32 b, f32 speed);
 void blend_actor_primary_and_secondary_channel_nodes_candidate(DrawObjFull *o, s32 a, f32 w, f32 inv);
@@ -763,7 +762,7 @@ void Char_UpdateHeadLook(DrawObjFull *o, u8 mode) {
 
 /* Runs advance_actor_ce8_highbyte_increase_candidate for flag 0x4000 (unkBA4), else advance_actor_ce8_highbyte_decrease_candidate for 0x8000.
    Both games. */
-void tick_actor_ce8_highbyte_direction_from_ba4_priority_adapter(DrawObjFull *o) {
+void Char_TickCe8Direction(DrawObjFull *o) {
     s32 f = o->flags;
 
     if (f & 0x4000) {
@@ -893,7 +892,7 @@ void Net_ReportHit(DrawObjFull *o) {
 
 /* o stops (unkBD0) with status 0x10000; for our own player D_003065A8 is set.
    Both games. */
-void set_actor_flag_10000_and_local_status_byte_on_authority_candidate(DrawObjFull *o) {
+void Char_SetStopStatus(DrawObjFull *o) {
     o->unkBD0 = 0;
     o->status |= VER(0x10000, 0x2000000);
     if (is_locally_controlled_actor(o) == 1) {
@@ -1494,7 +1493,7 @@ void Char_UpdateFace(DrawObjFull *o) {
 
 /* A character's move for the frame (ours, or anyone's with D_0048BF88): the step itself
    (Char_MoveCollSphere, noting how far it went in 0xCF4), the floor it ends on (its height, kept
-   halfway on stairs unless 0xBA4 has 0x80) and the walls (constrain_xz_movement_by_room_grid_footprint_and_bounded_slide_candidate).
+   halfway on stairs unless 0xBA4 has 0x80) and the walls (Grid_ConstrainMove).
    File 1 only. */
 void Char_StepMove(DrawObjFull *o) {
     MoveVec v;
@@ -1568,7 +1567,7 @@ void Char_StepMove(DrawObjFull *o) {
     }
     if (!(o->moveFlags & 1) || ((o->moveFlags & 1) && (o->status & 0x4000))) {
         if (!(o->moveFlags & 2)) {
-            constrain_xz_movement_by_room_grid_footprint_and_bounded_slide_candidate(o->pos, o->prevPos, v.v);
+            Grid_ConstrainMove(o->pos, o->prevPos, v.v);
             *(MoveVec *)o->pos = v;
         }
     }
@@ -1629,7 +1628,7 @@ void Char_SetUpPush(DrawObjFull *o) {
 /* o is put down (status 0x18) with action 1 step 0x60 (sub-step step); one that is out (0x800) or
    held (0x143 bit 8) instead goes to action 4 (status 0x40000800, motion 0xA0).
    File 1 only. */
-void select_terminal_or_recovery_action_from_ba0_and_actor143_flags_candidate(DrawObjFull *o, s32 step) {
+void Char_PickEndAction(DrawObjFull *o, s32 step) {
     if ((o->status & 0x800) || (o->hitFlags & 8)) {
         o->status |= 0x40000800;
         Char_DropHeldItems(o, 0);
@@ -2003,7 +2002,7 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
 #ifdef VERSION_F2
             func_00633540(o, 2);
 #else
-            actor_recovery_or_action_four_transition_candidate(o, 2);
+            Char_EnterDownOrDead(o, 2);
 #endif
             if (o->type == 0 && o->isNpc && o->room != gOptions.room) {
 #ifdef VERSION_F2
@@ -2116,7 +2115,7 @@ void Char_KnockDown(DrawObjFull *o) {
             o->act[3] = 0;
             Char_SaveStart(o);
         } else {
-            select_terminal_or_recovery_action_from_ba0_and_actor143_flags_candidate(o, 10);
+            Char_PickEndAction(o, 10);
         }
         switch (o->motion) {
         case 0x1043:
@@ -2146,7 +2145,7 @@ void Char_KnockDown(DrawObjFull *o) {
 
 /* tick_room29_type3717_inventory_quantities_and_transform_at_zero_candidate for o, unless it's ours and the map's request is on, or in motion 0x15.
    Both games. */
-void actor_auxiliary_tick_unless_ui_or_state15(DrawObjFull *o) {
+void Char_TickAuxiliary(DrawObjFull *o) {
     if ((is_locally_controlled_actor(o) != 1 || !func_006AC490()) && o->motionKind != 0x15) {
         tick_room29_type3717_inventory_quantities_and_transform_at_zero_candidate(o);
     }
@@ -2179,11 +2178,51 @@ void Player_UpdateDyingInfection(DrawObjFull *o) {
 
 /* Whether o (character 2) is in motion 0x41.
    Both games. */
-s32 test_actor_category_two_substate_forty_one_candidate(DrawObjFull *o) {
+s32 Char2_IsInMotion41(DrawObjFull *o) {
     if (o->character != 2) {
         return 0;
     }
     return o->motionKind == 0x41;
+}
+
+/* NOT USED BY FILE 2: its own is not finished yet. */
+/* Mark (character 1) guarding, in motion kind 0x41 or motion 0x1049, blocks a hit from in front unless it is of
+   strength 2: the hit comes along the line from the hitter to Mark (along the hitter's heading turned by unk14C when
+   either is set, or along hitDir with no hitter), and when that line meets Mark's forward vector head on, the hit is
+   marked as blocked (hitFlags 1) and its damage dropped.
+   File 1 only. */
+void Char_GuardBlockFrontHit(DrawObjFull *o) {
+    Vec3 dir = gGuardAheadDir;
+    DrawObjFull *hitter;
+
+    if (o->type == 0 && o->character == 1 && (o->motionKind == 0x41 || o->motion == 0x1049) &&
+        o->hitStrength != 2) {
+        /* match: a switch, not an if; it puts the call after the partner case. */
+        switch (o->hitterType) {
+        case 9:
+            hitter = o->partner;
+            break;
+        default:
+            hitter = Char_Get(o->hitterType, o->hitterIndex);
+            break;
+        }
+        if (hitter == NULL) {
+            dir = *(Vec3 *)o->hitDir;
+        } else if (hitter->unk92 == 0 && o->unk14C == 0) {
+            dir.x = o->pos[0] - hitter->pos[0];
+            dir.y = o->pos[1] - hitter->pos[1];
+            dir.z = o->pos[2] - hitter->pos[2];
+            flvecNormalize(&dir);
+        } else {
+            flvecRotY(&dir, D_00239D30 * (s32)(u16)(hitter->unk92 + ((s16)o->unk14C << 8)) / 65536.0f);
+        }
+        if (flvecInnerProduct(o->forward, &dir) < 0.0f) {
+            o->hitFlags |= 1;
+            if (o->damage > 0) {
+                o->damage = 0;
+            }
+        }
+    }
 }
 
 /* o starts to use item (motion 0x17, action 1/0x2F) unless it's gone or o can't now.
@@ -2249,11 +2288,11 @@ s32 Char_StartPickUp(DrawObjFull *o, u8 item) {
 
 /* (Offline) a player not in our scenario: kept still.
    Both games. */
-void tick_actor_persistent_response_gauge_auxiliary_and_terminal_flags_candidate(DrawObjFull *o) {
+void Char_TickGaugeFlags(DrawObjFull *o) {
     o->flags |= 0x100;
     Char_UpdateBleedPoison(o);
     Player_UpdateVirus(o);
-    actor_auxiliary_tick_unless_ui_or_state15(o);
+    Char_TickAuxiliary(o);
     Player_UpdateDyingInfection(o);
     Player_StepHeldStill(o);
 }
@@ -2354,7 +2393,7 @@ s32 Char_TiltToGround(DrawObjFull *o) {
    kind 3). Stepping onto kind 3 with no such step starts step 0's; when hit (0xBA0 0x88) it goes
    back to where it was instead.
    File 1 only. */
-void remap_actor_substate_after_surface_type_change_candidate(DrawObjFull *o) {
+void Char_RemapStep(DrawObjFull *o) {
     Vec3 p;
     u8 kind;
     u8 was;
@@ -2698,7 +2737,7 @@ void Char_CheckDeath(DrawObjFull *o) {
                     o->act[3] = 0;
                     Char_SaveStart(o);
                 } else if (o->flags & 0x100) {
-                    select_terminal_or_recovery_action_from_ba0_and_actor143_flags_candidate(o, 0);
+                    Char_PickEndAction(o, 0);
                 }
             } else if (f & VER(0x80, 0x20)) {
                 if (o->deathWait != 0) {
@@ -2743,7 +2782,7 @@ s32 Char_ProbeAhead(DrawObjFull *o, s32 mask, s32 b, f32 dist) {
     p[0] = o->pos[0] + dist * func_003400C0(o->unk92);
     p[2] = o->pos[2] + dist * func_00340100(o->unk92);
     p[1] = 10.0f + o->pos[1];
-    o->probeHitSomething = shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(
+    o->probeHitSomething = Grid_ShortenSegment(
             o->pos, p, o->probeHit, o->probeNormal, mask, b, &kind);
     if (o->probeHitSomething) {
 #ifdef VERSION_F2
@@ -3110,6 +3149,12 @@ Thing *func_006328D0(DrawObjFull *o, s32 mode, s16 fov, u8 nth, f32 range);
 #endif
 
 /* NOT USED BY FILE 2: its own is in game/player/player_38_f2.c.
+   File 1 only. */
+/* File 2's copy of Player_SetStickButtons (src/game/player/player.c has both games in one function). Its File 2
+   branch reads the computer-partner flag through unkB9C, a different byte from the one File 2 reads (isNpc, 0xBB4), so
+   the shared function stays out of File 2. File 2's stick-out status is bit 0x800000 and its free turn on a held back
+   button is bit 0x20; the nearest-target search is File 2's own (func_006328D0); the function also waits out a floor of
+   kind 3, keeps the stick's heading (unkBCE) turning with it across a camera cut, and leaves it in action 2, 0x32.
    File 1 only. */
 void Player_SetStickButtons(DrawObjFull *o) {
     s32 dir;
@@ -3531,7 +3576,7 @@ void Player_Step(DrawObjFull *o) {
         Char_CheckDeath(o);
         Char_TakePendingHit(o);
         Player_UpdateVirus(o);
-        actor_auxiliary_tick_unless_ui_or_state15(o);
+        Char_TickAuxiliary(o);
         Player_UpdateDyingInfection(o);
         if (o->type == 0) {
             Char_StartReaction(o);
@@ -3590,7 +3635,7 @@ void Player_Step(DrawObjFull *o) {
 void service_actor_resource_and_pose_helpers_without_action_dispatch_candidate(DrawObjFull *o) {
     Char_UpdateFloor(o);
     Char_HandleJointRequest(o);
-    update_command_actor_terminal_flags_then_secondary_or_FB7_dispatch_candidate(o);
+    Command_UpdateEndFlags(o);
     Char_Breathe(o, 1.0f);
 }
 
@@ -3621,6 +3666,11 @@ typedef struct {
 } HitView;
 
 /* NOT USED BY FILE 2: its own is in game/player/player_46_f2.c.
+   File 1 only. */
+/* Applies the hit this character took this frame: a fall into a pit kills it, a bleeding character loses reserve
+   health, otherwise it takes the damage and reacts with action 3 (action 5 for strong hits). File 2 adds the virus
+   gauge change and the extra effect bits.
+   match: the attacker tests are switches and the early returns are separate ifs.
    File 1 only. */
 void Char_TakePendingHit(DrawObjFull *o) {
     HitView *h = (HitView *)o;
@@ -3722,7 +3772,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
     if (is_locally_controlled_actor(o) == 1) {
         show_virus_meter();
     }
-    func_00636F90(o);
+    Char_GuardBlockFrontHit(o);
     if (is_locally_controlled_actor(o) == 1 && !(h->f143 & 1)) {
         D_00389694[0] = 1;
     }
@@ -3781,15 +3831,14 @@ void Char_TakePendingHit(DrawObjFull *o) {
     }
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
 /* Runs the action's after-step (jtbl_006DECD0 by act[0]).
-   File 1 only. */
-void dispatch_actor_secondary_action_immediately_candidate(DrawObjFull *o) {
+   Both games. */
+void Char_RunSecondaryAction(DrawObjFull *o) {
     jtbl_006DECD0[o->act[0]](o);
 }
 
 /* Action 0: the character appears (then the action's kind runs at once).
-   File 1 only. */
+   Both games. */
 void Char_ActAppear(DrawObjFull *o) {
     o->act[0]++;
     o->visible = 1;
@@ -3802,11 +3851,10 @@ void Char_ActAppear(DrawObjFull *o) {
     Char_RunKindStep(o);
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
-/* Runs the handler of the action's step (act[1], jtbl_006DED10), with status 0x200 cleared.
-   File 1 only. */
+/* Clears the status bit before calling the handler for this step of the action.
+   Both games. */
 void Char_RunKindStep(DrawObjFull *o) {
-    o->status &= ~0x200;
+    o->status &= ~VER(0x200, 0x400);
     jtbl_006DED10[o->act[1]](o);
 }
 /* How fast the character turns this frame (0x10000 a turn): by its action, condition and
@@ -3955,7 +4003,8 @@ s16 Char_GetTurnSpeed(DrawObjFull *o) {
 #endif
 
 /* Kind 1/2 of action 1: turning on the spot (act[1] 1 one way, else the other).
-   File 1 only. */
+   Both games; File 2 tests other status bits.
+   Both games. */
 void Char_StepTurn(DrawObjFull *o) {
     s16 m;
 
@@ -3987,12 +4036,12 @@ void Char_StepTurn(DrawObjFull *o) {
         if (o->status & 8) {
             o->motionSpeed = 1.0f;
         }
-        if (o->status & 0x80) {
+        if (o->status & VER(0x80, 0x20)) {
             o->motionSpeed = D_00239DFC;
         }
     case 1:
         o->act[2]++;
-        if (!(o->status & 0x2000)) {
+        if (!(o->status & VER(0x2000, 0x800000))) {
             or_primary_animation_track_flags_82(o);
             switch (o->motion) {
             case 0x2003:
@@ -4479,9 +4528,75 @@ void Char_StepWalkLayer(DrawObjFull *o) {
         }
     }
 }
+/* Preserves float expression evaluation order before accumulating into pos.
+   Both games. */
+static inline f32 OffsetValF32(f32 v) {
+    return v;
+}
+
+/* Preserves short expression evaluation order before accumulating into rot.
+   Both games. */
+static inline s16 OffsetValS16(s16 v) {
+    return v;
+}
+
+/* Steps a scripted motion's pending 0x23 request, chest bone interpolation, and local displacement vector.
+   Both games. */
+void Char_StepScriptedOffset(Character *o) {
+    ScriptedOffsetView *v = (ScriptedOffsetView *)o;
+    f32 rotStep[3];
+    f32 step[3];
+    Mat44 m;
+
+    if (v->reqFlags & 2) {
+        o->act[1] = 0x23;
+        v->reqFlags &= ~2;
+        v->subClear = 0;
+        o->act[3] = 0;
+        o->act[2] = 0;
+    }
+    if (v->scaleMove == 0) {
+        o->moveFlags |= 8;
+    }
+    if (v->inFrames != 0) {
+        Char_LerpBreathNodes(o, v->inFrames, 0);
+        if (--v->inFrames == 0) {
+            o->breathTimer = v->holdFrames;
+        }
+    } else if (v->holdFrames != 0) {
+        Char_LerpBreathNodes(o, v->holdFrames, 1);
+        if (--v->holdFrames == 0) {
+            o->breathTimer = v->outFrames;
+        }
+    } else if (v->outFrames != 0) {
+        Char_LerpBreathNodes(o, v->outFrames, 2);
+        if (--v->outFrames == 0) {
+            o->breathTimer = 0;
+        }
+    }
+    if (v->moveSteps != 0) {
+        flmatInit(&m);
+        func_00340310(v->pitch, v->yaw, 0, &m);
+        step[0] = 0.0f;
+        step[1] = 0.0f;
+        step[2] = v->stepZ;
+        flvecApplyMat33(rotStep, step, &m);
+        o->pos[0] += rotStep[0];
+        o->pos[1] += OffsetValF32(rotStep[1]);
+        o->pos[2] += OffsetValF32(rotStep[2]);
+        o->rot[1] += OffsetValS16(v->turnStep);
+        v->moveSteps--;
+        if (v->moveSteps == 0) {
+            v->turnWord = 0;
+            v->stepZ = v->pitch = v->yaw = 0;
+        }
+    }
+}
+
 /* Action 1/0x16: picking up item unkC7A (Char_StartPickUp): (0-2) the motion for its height (or a
    carried one's), (3) until the frame it's taken, then asks for it (online: the server answers
-   in unkB34, 4), (5) partners wait and take it (execute_single_inventory_admission_result_candidate), players until pickup_confirmation_ui_service says,
+   in unkB34, 4), (5) partners wait and take it (execute_single_inventory_admission_result_candidate),
+           players until pickup_confirmation_ui_service says,
    (6) the rest of the motion, (7) back to standing.
    File 1 only. */
 #ifdef NON_MATCHING /* a first draft (508 vs 526): the finishing block is shared in the original, registers differ */
@@ -4746,7 +4861,8 @@ void Char_StepTakeInHand(DrawObjFull *o) {
 /* Going through a door (collision_proxy_classify_kind_zero_room_mask_contact_and_publish_target_candidate set it up): (0) stands where it should,
    (1-3) Char_StepToDoorSpot until (4) the door motion (D_006E78F0 by unkAB9), (5) its root moves
    start, (6) until the door opens (Actor_StartDoorModelProgram) and the motion's done (then it's moved by the
-   root moves, Char_StartColorFade), (7) the room change (online the partner waits, execute_admitted_aux_actor_cross_room_action_then_reset_flags_and_state_candidate),
+   root moves, Char_StartColorFade), (7) the room change (online the partner waits,
+           execute_admitted_aux_actor_cross_room_action_then_reset_flags_and_state_candidate),
    then standing.
    Both games. */
 #ifdef NON_MATCHING /* first draft; File 1: 191 instructions differ (original: 376), File 2: 192 instructions differ (original: 376) */
@@ -4812,7 +4928,7 @@ void Char_StepDoor(DrawObjFull *o) {
         }
         if (o->type == 0 && animation_event_crosses_frame_candidate_00543460(o, 0, D_006E78F0[o->doorAction].open,
                 o->motionSpeed) != 0) {
-            set_actor_flag_10000_and_local_status_byte_on_authority_candidate(o);
+            Char_SetStopStatus(o);
         }
         if ((s8)tick_actor_animation_tracks_candidate(o, o->motionSpeed) > 0) {
             flmatInit(m);

@@ -162,8 +162,8 @@ void flSetRenderState(s32 cmd, u32 arg);
 #else
 void flSetRenderState(s32 cmd, u32 arg);
 #endif
-s32 Sprite2D_FillScreenRect(u8 mode, u32 c);
-void queue_menu_background(u8 *w);
+void Sprite2D_FillScreenRect(s32 a, s32 b);
+void queue_menu_background(s32 onlySpark);
 void Loading_Request(void);
 void fill_item_cell_text(s32 a, u8 *out);
 
@@ -172,7 +172,6 @@ extern char D_0070DB98[];
 s32 func_005C1060(DrawObjFull *p);
 
 #ifdef VERSION_F2
-void set_blend_mode(s32 a, s32 b);
 extern u8 *D_24B22C;
 #endif
 
@@ -1158,6 +1157,7 @@ s32 count_found_files(void) {
     return n;
 }
 
+
 /* Draws the menu backdrop: a full-screen colour and the scrolling background, then queues the Loading request, each
    with its render states.
    Both games. */
@@ -1169,9 +1169,9 @@ void draw_menu_backdrop(void) {
     flSetRenderState(0x60, 0);
     flSetRenderState(0x6C, 0);
 #ifdef VERSION_F2
-    queue_menu_background(D_24B22C);
+    queue_menu_background((s32)D_24B22C);
 #else
-    queue_menu_background((u8 *)D_0023BFBC);
+    queue_menu_background((s32)D_0023BFBC);
     flSetRenderState(0x6C, 1);
 #endif
     Loading_Request();

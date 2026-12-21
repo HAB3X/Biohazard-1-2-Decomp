@@ -4,20 +4,7 @@
 #include "common.h"
 #include "object.h"
 #include "thing.h"
-
-/* A character's motion layer (0x20 bytes from 0x1E4). */
-typedef struct {
-    f32 start;          /* 0x00: the frame it started on */
-    f32 unk4;           /* 0x04: the motion's length */
-    f32 unk8;           /* 0x08 */
-    s8 unkC;            /* 0x0C */
-    s8 flags;           /* 0x0D: 0x8 blending in, 0x10 (the blend time was negative) */
-    s16 motion;         /* 0x0E */
-    f32 blendStep;      /* 0x10 */
-    f32 blendPos;       /* 0x14: 0 to 1 */
-    u16 blendFrames;    /* 0x18 */
-    u8 unk1A[6];
-} ObjLayer;
+#include "regis_licker.h"
 
 typedef struct {
     f32 x, y, z;
@@ -35,15 +22,10 @@ typedef struct {
     AnimRoot *root;     /* 0x4 */
 } ObjAnim;
 
-extern u8 gFrameStep;
-
 void RegisLicker_StartMotion(Thing *t, s32 motion, f32 start);
-void choose_related_actor_followup_from_counter_and_target_geometry_candidate(Thing *t);
-s16 S16_ClampAbs(s16 v, s16 lim);
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 void activate_actor_animation_track_banks(DrawObjFull *o);
 void consume_model_root_translation_delta(DrawObjFull *o, ObjAnim *a);
-void blend_actor_primary_and_secondary_channel_nodes_candidate(DrawObjFull *o, u16 layer, f32 w, f32 inv);
 void dispatch_actor_category_cleanup_candidate(DrawObjFull *o, f32 speed);
 s32 advance_actor_animation_track_and_extract_motion_candidate(DrawObjFull *o, u16 layer, f32 speed);
 s8 advance_and_evaluate_actor_animation_channel_in_bank_candidate(DrawObjFull *o, u16 layer, f32 speed, s32 which);
@@ -65,7 +47,7 @@ void RegisLicker_TurnToFaceTargetStep(Thing *t) {
         break;
     case 1:
         if (t->targetAngle < 0x800 && t->targetAngle > -0x800) {
-            choose_related_actor_followup_from_counter_and_target_geometry_candidate(t);
+            RegisLicker_ChooseNextAction(t);
         } else {
             t->rot[1] += S16_ClampAbs(t->targetAngle, t->unk9A);
         }
@@ -84,8 +66,48 @@ u8 RegisLicker_TickBlendedMotion(DrawObjFull *o, f32 speed) {
     advance_and_evaluate_actor_animation_channel_in_bank_candidate(o, 0, speed, 1);
     advance_actor_animation_track_and_extract_motion_candidate(o, 1, speed);
     r = advance_and_evaluate_actor_animation_channel_in_bank_candidate(o, 0, speed, 0);
-    blend_actor_primary_and_secondary_channel_nodes_candidate(o, 0, ((ObjLayer *)&o->unk1E4)->blendPos,
-                                                         1.0f - ((ObjLayer *)&o->unk1E4)->blendPos);
+    blend_actor_primary_and_secondary_channel_nodes_candidate(o, 0, ((RegisTrack *)&o->unk1E4)->blendPos,
+                                                         1.0f - ((RegisTrack *)&o->unk1E4)->blendPos);
     consume_model_root_translation_delta(o, *(ObjAnim **)o->model);
     return r;
 }
+
+#ifdef VERSION_F1
+/* Checks whether a target below the Regis Licker is within 100 units and starts the tongue snare (action 2, step 1).
+   File 1 only. */
+s32 RegisLicker_TryCloseSnare(Thing *t) {
+    DrawObjFull *target = t->target;
+    s32 i;
+
+    if (t->hp <= 0) {
+        return 0;
+    }
+    if (target == NULL) {
+        return 0;
+    }
+    if (t->pos[1] < target->unk38[1]) {
+        return 0;
+    }
+    if (t->act[0] == 1 && t->act[1] == 2) {
+        return 0;
+    }
+    if (t->act[0] == 1 || t->act[0] == 3 || (t->act[0] == 2 && t->act[1] == 0)) {
+        f32 tongueY = ((RegisBones *)t->model)->headBone->world[3][1];
+
+        for (i = 0; i < 4; i++) {
+            if (!(gPlayers[t->unkBB6[i]].unk38[1] <= tongueY)) {
+                t->unkBB6[i] = 0;
+            }
+        }
+        Enemy_UpdatePlayerInterest(t, t->sightRange, t->unkC8C, t->unkBD0, 0xE);
+        Thing_PickTarget(t, 250);
+        if (test_and_apply_related_actor_interaction_admission_candidate(t, target, 0x10000, 0xE, 100.0f) != 0) {
+            RegisLicker_SetAction(t, 2, 1);
+            t->contactFlags |= 1;
+            tick_actor_animation_tracks_candidate(t, 1.0f);
+            return 1;
+        }
+    }
+    return 0;
+}
+#endif

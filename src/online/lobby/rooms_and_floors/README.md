@@ -50,6 +50,10 @@ Drafts that do not match the game yet: `AvatarScene_LoadFog`, `AvatarScene_LoadL
 
 Drafts that do not match the game yet: `CharChoice_Build`.
 
+### [character_layout_f1.c](character_layout_f1.c)
+
+**File 1 only.**
+
 ### [character_portrait_f1.c](character_portrait_f1.c)
 
 **File 1 only.**
@@ -435,6 +439,10 @@ Drafts that do not match the game yet: `func_005D0330`.
 | Function | What it does |
 |---|---|
 | `func_005AB490` | Restarts the front end's second screen: resets the member list, clears the steps, the chosen area and floor and the lobby selection (File 1 only) |
+
+### [room_label_tables_f1.c](room_label_tables_f1.c)
+
+**File 1 only.**
 
 ### [room_list_and_entry_widgets.c](room_list_and_entry_widgets.c)
 

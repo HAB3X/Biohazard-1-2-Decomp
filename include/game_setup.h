@@ -56,6 +56,6 @@ extern void (*D_006D8A70[16])(void);
 s32 sprintf(char *buf, const char *fmt, ...);
 void func_005A5FC0(void *o);
 void start_named_AFS_member(s32 n, const char *name);
-void claim_and_bind_face_motion_instance_candidate(void *o, u16 a, u8 b, u16 c);
+void Char_BindFaceMotionSlot(void *o, u16 a, u16 b, u16 c);
 
 #endif

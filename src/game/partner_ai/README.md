@@ -285,6 +285,14 @@ Drafts that do not match the game yet: `pick_partner_item_for_request`.
 |---|---|
 | `Partner_ChooseCapsuleMedicine` | Which item the partner loads an empty capsule shooter with: the hemostat when the player bleeds, else the recovery medicine when the player's health is at or ... |
 
+### [partner_zone_tables_f1.c](partner_zone_tables_f1.c)
+
+**File 1 only.**
+
+### [partner_zone_tables_f2.c](partner_zone_tables_f2.c)
+
+**File 2 only.**
+
 ### [picking_up_items.c](picking_up_items.c)
 
 | Function | What it does |

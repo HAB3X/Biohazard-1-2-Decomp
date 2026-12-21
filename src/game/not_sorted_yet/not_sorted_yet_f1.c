@@ -10,6 +10,7 @@
 #include "item.h"
 #include "thing.h"
 #include "vu0.h"
+#include "room_model_keys.h"
 
 /* An enemy as the hit-reaction code sees it. */
 typedef struct HitThing {
@@ -97,8 +98,6 @@ typedef struct {
 } DoorActor;
 
 extern DoorTrigger *gZoneList;
-extern s16 gFreeZoneCount;
-extern u8 D_0023A8F0[];         /* per door shape: its first motion */
 extern u8 D_00470090[];
 extern u8 D_0048BFC4[];
 extern u8 D_004747C1[];
@@ -107,8 +106,6 @@ extern u16 D_0048AFB4[][6];
 extern f32 D_006D7600[][3];
 extern f32 D_006D7630[][3];
 extern f32 D_006D76C0[][3];
-extern u16 gOptionsScenario[];
-void FlagWord_ClearTold(s32 row, s32 bit, s32 col);
 void RoomCamera_SetOverride(s32 a);
 void func_003404F0(f32 *out, const f32 *a, const f32 *b);
 
@@ -256,8 +253,6 @@ void func_00550220(u8 opener, s32 doorId, DoorActor *a) {
     *(Vec3 *)a->startPos = *(Vec3 *)a->pos;
     a->atDoor = 1;
 }
-u16 random_number(s32 n);
-extern u16 gOptionsScenario[];
 
 /* A player character as the ready-weapon action sees it. */
 typedef struct {
@@ -297,8 +292,6 @@ typedef struct {
 
 extern WeaponInfo gWeapons[];
 extern f32 D_006D5700[];
-extern ItemSlot gRoomItems[];
-extern u8 gOptionsHalfRate[];
 s32 Char_CheckZonesAndIdle(ReadyActor *o);
 void Char_SaveStart(ReadyActor *o);
 void Char_TakeOutItem(ReadyActor *o, u8 item);
@@ -395,11 +388,6 @@ s32 apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(Re
 }
 #endif
 
-/* A key of a move: the offset it reaches and the frame it is reached at (a negative frame ends the list). */
-typedef struct {
-    f32 offset;
-    s32 frame;
-} MoveKey;
 
 /* A task that moves a bound model slot along keyframes, and the task that spawned it. */
 typedef struct SlotTask SlotTask;
@@ -439,8 +427,6 @@ struct SlotTask {
 extern u8 D_00470090[];
 void bind_model_slot_to_external_pose_and_copy_current_pose(s32 slot, void *pose);
 void unbind_model_slot_and_clear_external_pose_pointer(s32 slot);
-void request_bank2_sound_remapped(f32 *pos, s32 a);
-extern u8 gOptionsHalfRate[];
 
 /* match: a helper, not a plain sum: it gives the original's operand order
    File 1 only. */
@@ -514,6 +500,72 @@ s32 Hit_ComputeDamage(ContactActor *attacker, ContactActor *victim,
         *reactionOut = 0;
         percent = 100;
     }
+    {
+        s16 basePercent = D_00700090[rec->code];
+
+        damage = basePercent * percent / 100;
+    }
+    if (victim->type == 0 && victim->character == 1) {
+        u8 c = rec->code;
+        switch (c) {
+        case 0x22:
+        case 0x23:
+        case 0x26:
+        case 0x27:
+        case 0x29:
+        case 0x2A:
+        case 0x35:
+        case 0x36:
+        case 0x37:
+            damage = 1.5f * damage;
+            break;
+        }
+    }
+    value = (f32)damage * victim->damageScale;
+    value *= scale;
+    value = value < (f32)-0x7FFF ? (f32)-0x7FFF : (value > (f32)0x7FFF ? (f32)0x7FFF : value);
+    result = (s16)value;
+    if (!(scale <= 1.0f) && *reactionOut < 2) {
+        (*reactionOut)++;
+    }
+    return result;
+}
+
+extern s16 D_007074B0[];
+
+/* As Hit_ComputeDamage, for the attackers whose table is the flat D_007074B0 (by hit code and distance band, no
+   per-kind table). A record from 200 on gives its own power unscaled.
+   File 1 only. */
+s32 Hit_ComputeDamageFromFlatTable(ContactActor *attacker, ContactActor *victim,
+                                                                ContactRecord *rec, u8 *reactionOut, f32 scale) {
+    f32 dist;
+    f32 value;
+    s16 band;
+    s16 percent;
+    s16 damage;
+    s32 result;
+    s16 *entry;
+    u8 code = rec->code;
+
+    if (code >= 200) {
+        *reactionOut = rec->reaction;
+        return rec->power;
+    }
+    if (code > 0x7F) {
+        *reactionOut = 0;
+        return 0;
+    }
+    dist = flvecCalcDistance(attacker->pos, victim->pos);
+    if (dist < 200.0f) {
+        band = 0;
+    } else if (dist < 600.0f) {
+        band = 1;
+    } else {
+        band = 2;
+    }
+    entry = &D_007074B0[(band + rec->code * 3) * 2];
+    percent = entry[0];
+    *reactionOut = entry[1];
     {
         s16 basePercent = D_00700090[rec->code];
 
@@ -699,7 +751,6 @@ typedef struct {
 extern u8 D_006D6D70[];         /* per zone kind: its motion */
 extern f32 D_006D7740[][3];
 extern f32 D_006D7760[][3];
-extern u16 gOptionsScenario[];
 s32 is_locally_controlled_actor(void *o);
 void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
 void set_missing_session_flag(s32 kind, s32 number);
@@ -950,13 +1001,14 @@ typedef struct {
 } EffectPiece;
 
 void Effect_SampleTrackPose(JointProgram *p, PieceChannels *out, u16 group, s32 index);
-void sample_piece_type_eleven_channels_as_one_minus_value_over_sixteen(JointProgram *p, EffectPiece *piece);
+typedef struct Obj250L Obj250L;
+typedef struct PieceScalePart PieceScalePart;
+void Eff_SamplePieceChannels(Obj250L *e, PieceScalePart *st);
 void Effect_SampleTextureOffsets(JointProgram *p, EffectPiece *piece, u16 group, s32 index);
-void Effect_PushPartTowardCamera();
-/* Fills a part of a joint effect from the effect's track at `index` (counted from 1): its position (with the
-   effect's own offset), colour, angles and scale, pushed toward the camera unless the part follows its own angles.
-   Returns 1 when it filled the part.
-   A draft: 109 of the original's instructions differ (the original copies the offset as a doubleword and a word).
+void Effect_PushPartTowardCamera(JointProgram *p, EffectPiece *piece, f32 distance);
+/* Fills a piece of a joint effect from the effect's scene track at `index` (counted from 1): its position (with the
+   effect's own offset), colour, angles and scale, shifted to face the camera unless the piece follows its own angles.
+   Returns 1 when it filled the piece.
    File 1 only. */
 #ifdef NON_MATCHING /* REG-ONLY, 109 words off, confidence high: asm read in full; the original keeps the piece and program pointers in saved registers and copies the vector as a doubleword and a word; next: copy the offset with a struct assignment */
 s32 apply_joint_effect_piece_program_rgb_transform_and_optional_camera_offset_candidate(JointProgram *p, EffectPiece *piece, s32 index) {
@@ -975,7 +1027,7 @@ s32 apply_joint_effect_piece_program_rgb_transform_and_optional_camera_offset_ca
         ch.angle[i] = 0;
     }
     Effect_SampleTrackPose(p, &ch, p->trackGroup, index - 1);
-    sample_piece_type_eleven_channels_as_one_minus_value_over_sixteen(p, piece);
+    Eff_SamplePieceChannels(p, piece);
     Effect_SampleTextureOffsets(p, piece, p->trackGroup, index - 1);
     if (!(p->matrix != NULL)) {
         offset[0] = ch.translation[0];
@@ -1041,61 +1093,7 @@ typedef struct {
     u8 *slotByModel;        /* 0x8004 */
 } SceneWork;
 
-extern SceneWork *D_003065F4[];
-extern RoomPair D_006D5240[0x22];
-extern u32 gGlobalFlags[];
-extern void *D_0023A7A0[];      /* per kind: the curve channels */
-void *create_callback_task(void *arg, void *fn);
 void EvFlag_PutAsOurs(s32 id, s32 on);
-void request_bank1_sound_no_owner(f32 *pos, s32 sound);
-void tick_delayed_ten_channel_matrix_curve_task_and_conditional_commit_candidate(void *t);
-/* The first time a player enters one of the listed room pairs, raises the pair's event flag and starts a task that
-   moves a room model along a curve, with a sound; returns the kind it started (2 when the pair was already done, 0
-   when it is not listed).
-   @bug: when no task can be made the sound call still reads the task's pose through a NULL pointer.
-   A draft: the table-scan loop is laid out differently (2 instructions more).
-   File 1 only. */
-#ifdef NON_MATCHING /* 123 words here against 121: logic and constants match, the table-scan loop does not. The original enters the loop with a jump to its test and keeps the index in a saved register (s2) with the kind in s3; here the compiler drops the first test and puts the index in a temporary, which shifts every register after it. */
-s8 Room_StartPairCurveOnce(s8 room, s8 other) {
-    CurveSpawn *task;
-    u32 i;
-    s8 model = -1;
-    s32 bit;
-    s8 kind;
-    RoomPair *p = D_006D5240;
-
-    for (i = 0; i < 34; i++, p++) {
-        if (p->room == room && p->other == other) {
-            model = p->model;
-            kind = (((u32 *)&D_0048AC10)[((s32)i + 0x60) >> 5] & (1 << (((s32)i + 0x60) & 0x1F))) != 0;
-            break;
-        }
-    }
-    if (model == -1) {
-        return kind;
-    }
-    bit = 1 << (((s32)i + 0x60) & 0x1F);
-    if ((gGlobalFlags[((s32)i + 0x60) >> 5] & bit) || room != gOptionsScenario[1]) {
-        return 2;
-    }
-    EvFlag_PutAsOurs((s32)i + 0x60, 1);
-    gGlobalFlags[((s32)i + 0x60) / 32] |= bit;
-    if (kind >= 2) {
-        kind = 0;
-    }
-    task = create_callback_task(0, tick_delayed_ten_channel_matrix_curve_task_and_conditional_commit_candidate);
-    if (task != NULL) {
-        task->slot = D_003065F4[0]->slotByModel[model];
-        task->channelSet = 0;
-        bind_model_slot_to_external_pose_and_copy_current_pose(task->slot, task->pose);
-        task->channels = D_0023A7A0[kind];
-        task->delay = 0;
-    }
-    request_bank1_sound_no_owner(&task->pose[12], kind + 0x29);
-    return kind;
-}
-#endif
-
 /* A 4x4 matrix copied as one block. */
 typedef struct {
     f32 m[16];
@@ -1324,56 +1322,6 @@ void CodeEntry_EditDigitsAndWriteGlyphs(DigitEntry *j, s32 max, s32 cancelStep, 
 s32 func_00346C50(f32 *from, f32 *to);
 void func_003404F0(f32 *out, const f32 *a, const f32 *b);
 
-extern MoveKey *D_0023B330;         /* the fixed lift keys */
-
-#pragma push
-#pragma opt_loop_invariants off
-/* Lifts a bound room model along a fixed curve of key frames, sounds 170 at the start, ends the task at the last
-   key and releases the model.
-   File 1 only. */
-/* match: the original reads the step limit again on every pass, so loop-invariant motion is off. */
-void Task_LiftRoomModelWithSound(SlotTask *t) {
-    u8 *base = D_00470090;
-    MoveKey *key;
-    f32 y;
-    s8 i;
-
-    switch (t->step) {
-    case 0:
-        t->step++;
-        t->time = 0;
-        t->key = 0;
-        *(Pose16 *)t->pose = *(Pose16 *)((u8 *)((t->slot << 6) + (s32)base) + 0xB20);
-        bind_model_slot_to_external_pose_and_copy_current_pose(t->slot, t->pose);
-        request_bank2_sound_remapped(NULL, 0xAA);
-        break;
-    case 1:
-        for (i = 0; i < gOptionsHalfRate[0] + 1; i++) {
-            key = &D_0023B330[t->key];
-            y = (key[1].offset - key[0].offset) * (f32)(t->time - key[0].frame) / (f32)(key[1].frame - key[0].frame);
-            y += key[0].offset;
-            t->time++;
-            if (key[1].frame <= t->time) {
-                key++;
-                t->key++;
-            }
-            if (key[1].frame < 0) {
-                t->step++;
-            }
-            t->pose[12] = ((f32 *)(base + (t->slot << 6)))[0xB50 / 4];
-            t->pose[13] = Raised(((f32 *)(base + (t->slot << 6)))[0xB54 / 4], y);
-            t->pose[14] = ((f32 *)(base + (t->slot << 6)))[0xB58 / 4];
-            t->pose[15] = ((f32 *)(base + (t->slot << 6)))[0xB5C / 4];
-        }
-        break;
-    case 2:
-        unbind_model_slot_and_clear_external_pose_pointer(t->slot);
-        *(Pose16 *)((u8 *)((t->slot << 6) + (s32)base) + 0xB20) = *(Pose16 *)t->pose;
-        Task_Free(t);
-        break;
-    }
-}
-#pragma pop
 
 extern MoveKey *D_0023B334;        /* the radian yaw keys */
 void EvFlag_PutAsOurs(s32 id, s32 on);
@@ -1432,59 +1380,6 @@ void Task_TurnRoomModelByCurve(SlotTask *t) {
     }
 }
 #pragma pop
-
-extern Vec3 D_006D6210;
-extern Vec3 D_006D6220;
-void func_00340310(s32 x, s32 y, s32 z, f32 *m);
-
-/* Mirrors an enemy's heading across the horizontal line whose direction comes from the given vector.
-   File 1 only. */
-void Char_BounceHeadingOffWall(HitThing *t, f32 *vec);
-/* Bounces a character's heading off a wall: the wall's direction is the cross product of up and the given normal
-   vector, and the character's forward direction is mirrored across it to give its new heading. Does nothing when
-   the vector is straight up.
-   File 1 only. */
-void Char_BounceHeadingOffWall(HitThing *t, f32 *vec) {
-    Vec3 fwd = D_006D6210;
-    f32 spare[3] = {0};
-    Vec3 up = D_006D6220;
-    f32 m[16];
-    f32 side[3];
-    f32 out[3];
-    /* match: one declaration each, in this order: it gives the original's float registers */
-    f32 a;
-    f32 c;
-    f32 d;
-    f32 n;
-    f32 k;
-    f32 fx;
-    f32 aa;
-    f32 cc;
-    f32 fz;
-    f32 ac;
-
-    func_00340310(0, t->yaw, 0, m);
-    flvecApplyMat33_2(&fwd.x, m);
-    flvecOuterProduct(side, &up.x, vec);
-    if (side[0] == 0.0f && side[1] == 0.0f && side[2] == 0.0f) {
-        return;
-    }
-    flvecNormalize(side);
-    out[1] = 0.0f;
-    a = side[0];
-    c = side[2];
-    fz = fwd.z;
-    fx = fwd.x;
-    cc = c * c;
-    ac = a * c;
-    aa = a * a;
-    n = aa + cc;
-    k = ac * -2.0f;
-    d = aa - cc;
-    out[0] = (k * fz - d * fx) / n;
-    out[2] = (k * fx + d * fz) / n;
-    t->yaw = func_00346C50(out, spare);
-}
 
 extern u8 gEnemyPool[][0xD90];
 s8 Enemy_PickRoutePoint(f32 *out, s8 node, s8 scen);
@@ -1549,7 +1444,6 @@ typedef struct {
     u8 player;              /* 0x100 */
 } RotaryJob;
 
-extern u8 gGamePlayerNo[];
 #define SCENE_BITS ((u32 *)&D_0048AC10)
 extern u32 D_0048ADCC[];
 extern u32 D_00477970[][0x10E0 / 4];
@@ -1562,7 +1456,6 @@ void display_indexed_task_message_and_two_confirmation_strings_candidate(s32 msg
 s32 test_selected_control_lock_byte_or_player_BA0_mask80000_candidate(void);
 void PlayerFlag_Put(s32 id, s32 on, u8 player);
 void Job_Clear(void *j);
-u16 random_number(s32 n);
 
 #define HIDE_DIAL_MODEL(id) \
     j->slot = resolve_resource_byte_id_table32(id); \
@@ -1798,7 +1691,6 @@ typedef struct {
 
 void set_remapped_model_slot_style_word(u8 slot, s32 word);
 void reset_all_128_model_slot_style_words_to_minus_one(void);
-extern u8 gGameDifficulty[];
 
 void Job_RunLightPuzzleB(GridJob *job);
 /* The 4 by 4 light puzzle of Job_RunLightPuzzle with other start patterns, other toggle masks and other event

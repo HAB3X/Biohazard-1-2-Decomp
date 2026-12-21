@@ -24,12 +24,14 @@ void request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F
 void Licker_PickIdleStep(DrawObjFull *o, s32 a);
 s32 Thing_PickTarget(DrawObjFull *t, s32 range);
 void Licker_LeaveRestingPoseStep(DrawObjFull *t);
+/* match: empty parameter list accepts DrawObjFull * while agreeing with Thing * in reactions.c. */
+void Licker_StepRandomHeadTrack();
 s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
 
 void Licker_ClearLookHistory(DrawObjFull *o);
 u16 random_number(s32 n);
 void Licker_ReactToTarget(DrawObjFull *o);
-void tick_actor_61c3e0_two_axis_random_tracking_and_return_cycle_candidate(DrawObjFull *o, s32 mode);
+void Licker_StepRandomHeadTrack(DrawObjFull *o, s32 mode);
 
 /* Action 1, step 2. Idles for a number of motion cycles, starting a random look around every one to two seconds;
    goes for a target when one comes near, else picks another idle when the cycles are over.
@@ -61,19 +63,19 @@ void Licker_LookAroundStep(DrawObjFull *o) {
                 break;
             }
             if (o->timer1 == 1) {
-                tick_actor_61c3e0_two_axis_random_tracking_and_return_cycle_candidate(o, 2);
+                Licker_StepRandomHeadTrack(o, 2);
                 o->timer0 = 0x7FFF;
             }
         } else if (Thing_PickTarget(o, 0xFA) != 0) {
             Licker_ReactToTarget(o);
-            tick_actor_61c3e0_two_axis_random_tracking_and_return_cycle_candidate(o, 2);
+            Licker_StepRandomHeadTrack(o, 2);
             break;
         }
         if (--o->timer0 < 0) {
             o->timer0 = (random_number(1) % 60 + 0x3C) / gFrameStep;
-            tick_actor_61c3e0_two_axis_random_tracking_and_return_cycle_candidate(o, 1);
+            Licker_StepRandomHeadTrack(o, 1);
         } else {
-            tick_actor_61c3e0_two_axis_random_tracking_and_return_cycle_candidate(o, 0);
+            Licker_StepRandomHeadTrack(o, 0);
         }
         break;
     case 10:

@@ -14,7 +14,6 @@
 #include "capcom/html.h"
 #include "html_tag_handlers.h"
 
-void set_align_data(HtmlCell *cell);
 void DISP_HR_LINE(s32 center);
 extern HtmlKeyword tr_align_dat[4];
 

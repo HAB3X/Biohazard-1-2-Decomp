@@ -30,8 +30,6 @@ typedef struct {
 } SpawnRecord;
 
 extern EnemySet gEnemySets[];
-extern DrawObjFull gPlayers[];        /* the players */
-extern s8 D_0023BE14;                   /* how many players */
 extern f32 D_3967D8[][15];              /* where the room's items lie (pos of gRoomItems) */
 extern u16 gOptionsRoom[];                /* the room, its variant */
 extern u8 gFrameStep;                   /* frames per game frame */
@@ -42,7 +40,7 @@ s32 get_first_room_owner(u16 room);
 u8 ItemObj_FindNearestPickup(f32 *pos, u8 *out);
 void activate_actor_animation_track_banks(Thing *t);
 s32 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-void select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(Thing *t, s32 motion, f32 start);
+void Variant_KeepOrPickMotion(Thing *t, s32 motion, f32 start);
 void set_variant_f_action_state_and_initialize_counters_candidate(Thing *t, s32 act, s32 step);
 void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 n);
 void request_spatial_actor_sound_bank12(Thing *t, s32 sound, s32 a);
@@ -51,12 +49,11 @@ s16 Thing_GetTargetAngle(Thing *t, void *target);
 f32 Enemy_MeasureTargetDistance();
 s32 TentacleTip_HandleHit(Thing *t);
 void func_005B7E40(Thing *t);
-void adjust_variant_f_surface81_height_in_scenario1c_rooms1d21_candidate(Thing *t);
+void TentacleTip_CheckPoolFloor(Thing *t);
 void hide_variant_f_actor_on_scenario1c_room21_phase6_candidate(Thing *t);
-void apply_variant_f_action_scaled_rotation_root_translation_candidate(Thing *t);
+void TentacleTip_ApplyRootMotion(Thing *t);
 s32 is_session_submode_1_or_2(void);
 void *memset(void *p, s32 c, u32 n);
-s32 Char_IsOutOfGame(DrawObjFull *p, s32 a);
 f32 read_category_resource_float_at_bba_index(Thing *t);
 SpawnRecord *lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(u16 a, u16 b, u16 slot);
 void spawn_linked_effects_72_73_74(Thing *t);
@@ -78,7 +75,7 @@ void TentacleTip_WaitForItem(Thing *t) {
     case 0:
         t->act[2]++;
         t->visible = 1;
-        select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(t, 0, 0.0f);
+        Variant_KeepOrPickMotion(t, 0, 0.0f);
         activate_actor_animation_track_banks(t);
         break;
     case 1:
@@ -107,7 +104,7 @@ void TentacleTip_HeadForItem(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(t, 0, 0.0f);
+        Variant_KeepOrPickMotion(t, 0, 0.0f);
         activate_actor_animation_track_banks(t);
         t->pickup = t->act[3];
         *(Vec3 *)t->unkC44 = *(Vec3 *)D_3967D8[t->pickup];
@@ -167,11 +164,11 @@ void TentacleTip_Update(Thing *t) {
             conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 2);
         }
     }
-    adjust_variant_f_surface81_height_in_scenario1c_rooms1d21_candidate(t);
+    TentacleTip_CheckPoolFloor(t);
     hide_variant_f_actor_on_scenario1c_room21_phase6_candidate(t);
     D_006D80E0[t->act[0]](t);
     if (t->unkC82 == 0) {
-        apply_variant_f_action_scaled_rotation_root_translation_candidate(t);
+        TentacleTip_ApplyRootMotion(t);
     } else {
         memset(t->pad0C0, 0, 0xC);
     }
@@ -179,37 +176,6 @@ void TentacleTip_Update(Thing *t) {
     if (is_session_submode_1_or_2() == 1) {     /* match: the answer goes unused, but the test stays */
         return;
     }
-}
-
-/* Makes the nearest visible player in its room with status 2 its target and returns 1, or 0 when there is
-   none.
-   File 1 only. */
-u8 TentacleTip_PickNearestPlayer(Thing *t) {
-    u8 found = 0;
-    s8 i;
-    s8 best = -1;
-    f32 bestDist = 10000;
-    DrawObjFull *p = gPlayers;
-
-    for (i = 0; i < D_0023BE14; i++, p++) {
-        if (p->active != 0 && p->visible != 0 && Char_IsOutOfGame(p, 0) == 0 && p->room == t->scenario &&
-            (p->status & 2)) {
-            f32 d = flvecCalcDistance(t->pos, p->pos);
-
-            if (d < bestDist) {
-                bestDist = d;
-                best = i;
-            }
-        }
-    }
-    if (best >= 0) {
-        t->target = &gPlayers[best];
-        t->unkC25 = 0;
-        t->targetIndex = best;
-        t->interest[0][best] = 0x1FFF;
-        found = 1;
-    }
-    return found;
 }
 
 /* Hides it with full health and, after a wait, puts it at its respawn point (number 0xBB5), or 400 above the floor when

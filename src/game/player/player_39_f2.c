@@ -97,7 +97,7 @@ typedef struct AuxRecord {
 } AuxRecord;
 
 extern AuxRecord gNpcModelTable[];
-extern s32 D_00724130[];
+extern s32 D_006E2480[];
 extern s32 D_00729430;
 extern f32 **D_00729450;
 extern u8 D_003F3090[];
@@ -175,7 +175,8 @@ void serialize_actor_state_message_candidate(ActorM *a, s32 flag);
 #endif
 extern u8 D_0048AC10[];
 extern u8 D_007530B2[];
-void initialize_each_bank_track_and_store_motion_selector_candidate(DrawObjFull *o, void *ms, s32 motion, f32 start, f32 blend);
+void initialize_each_bank_track_and_store_motion_selector_candidate(DrawObjFull *o, void *ms, s32 motion, f32 start,
+        f32 blend);
 s32 is_session_submode_1_or_2(void);
 s32 Msg_TestLocalAck(u8 slot);
 void func_001AF000(s32 kind, u8 *buf, s32 a, s32 size);
@@ -217,8 +218,10 @@ extern SavedRec D_003614F0[];
 #ifdef NON_MATCHING
 
 /* Draft, 2 words off: the original leaves the delay slot of the 130 test empty.
-   For an actor in step 2 of its action: with the chance table active (byte 0xBB4), rolls against the chance for its health level (or levels 4 and 5 by flags)
-   and goes to phase 3 or 4; otherwise, inside the frame window 120 to 130 with flag 0x20 set, goes to phase 3 (or 4 below 120) and sends its state.
+   For an actor in step 2 of its action: with the chance table active (byte 0xBB4),
+           rolls against the chance for its health level (or levels 4 and 5 by flags)
+   and goes to phase 3 or 4; otherwise, inside the frame window 120 to 130 with flag 0x20 set,
+           goes to phase 3 (or 4 below 120) and sends its state.
    Returns 1 when it sent the state.
    File 2 only. */
 s32 choose_phase_three_or_four_from_scripted_probability_or_frame120_to130_input_window(ActorM *a) {
@@ -259,7 +262,7 @@ s32 choose_phase_three_or_four_from_scripted_probability_or_frame120_to130_input
    at once.
    File 2 only. */
 /* match: the goal is moved on through x, y, z members, which gives the original's operand order. */
-void align_action30_pose_to_saved_goal_plus_motion_delta_then_complete_event(ActorAlign *a) {
+void Char_AlignAction30ToGoal(ActorAlign *a) {
     f32 delta[3];
     f32 total;
     s32 i;
@@ -433,7 +436,7 @@ AuxActor *construct_auxiliary_actor_with_alternate_behavior_and_optional_child_s
     a->unk1BC[3] = a->unk1AC[3];
     a->unkCC8 = *D_00729450;
     a->unkAB0 = *(s32 *)0x249E38;
-    a->unk1D8 = D_00724130[rec->unk4];
+    a->unk1D8 = D_006E2480[rec->unk4];
     a->unk1DC = a->unkAEC;
     a->unkBBC |= 2;
     a->unk514 = D_0048D990;

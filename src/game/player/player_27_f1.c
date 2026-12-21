@@ -28,16 +28,6 @@ s32 is_session_submode_1_or_2(void);
 s32 Msg_TestLocalAck(u8 slot);
 void func_001AF000(s32 kind, u8 *buf, s32 a, s32 size);
 void Msg_MarkPlayerAcknowledged(u8 slot, u16 *ack);
-typedef struct {
-    u8 pad[0xCA4];
-    f32 from[3];
-    f32 delta[3];
-    s16 padBC;
-    s16 headingTo;
-    s16 turn;
-} TargetView;
-void Vec3_Sub(f32 *out, f32 *a, f32 *b);
-
 /* The motion fields of an actor using an item: the event frame and the track flags. */
 typedef struct {
     u8 pad0[0x20C];
@@ -104,7 +94,7 @@ void start_random_motion_c_variant(Thing *t, s32 index);
 void repeat_motion_c_variant_one_after_nearby_target_fcc_completion_candidate(Thing *t);
 void steer_motion_two(Thing *t);
 void recompute_near_fixed_position_motion_e_state_and_stage_second_point_candidate(Thing *t);
-void start_motion_eight_when_114c_enabled_then_idle_after_fcc_completion_candidate(Thing *t);
+void Npc_StepMotionEightIdle(Thing *t);
 void serialize_actor_state_message_candidate(Thing *t, s32 kind);
 
 /* File 1 only. */
@@ -355,37 +345,8 @@ void dispatch_class64_script_phases(Thing *t) {
     } else {
         FIELD(t, s32, 0xBA0) |= 0x400000;
         t->noHitTimer = 0xFF;
-        start_motion_eight_when_114c_enabled_then_idle_after_fcc_completion_candidate(t);
+        Npc_StepMotionEightIdle(t);
     }
-}
-
-/* Refreshes the cached offset to the target (0xCB0) and its turn (0xCC0) and returns 1 when the target is within
-   500 units; only for a target of class 1 and kind 0 to 5 when the actor has no pending flag.
-   File 1 only. */
-s32 test_actor_6d_cached_target_class_one_within_500_candidate(Thing *t) {
-    TargetView *v = (TargetView *)t;
-    s32 r = 0;
-    f32 len;
-
-    if (FIELD(t, u8, 0xBA3) == 0 && FIELD(t, u8, 0xCCB) == 0 && FIELD(t, u8, 0xCC2) == 1) {
-        switch (FIELD(t, u8, 0xCC3)) {
-        case 0:
-        case 1:
-        case 2:
-        case 3:
-        case 4:
-        case 5:
-            Vec3_Sub(v->delta, v->from, t->pos);
-            len = flvecCalcLength(v->delta);
-            v->turn = v->headingTo - t->rot[1];
-            if (!(len < 500.0f)) {
-                return 0;
-            }
-            r = 1;
-            break;
-        }
-    }
-    return r;
 }
 
 /* Puts the actor in action 1, substate 0xE1, saves its start state and publishes the change.

@@ -10,7 +10,6 @@
 #include "vu0.h"
 #include "gamedecl.h"
 
-f32 Math_SafeSqrt(f32 x);
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 void Enemy_TurnTowardPoint(Thing *t, f32 *pos, s16 a);
 s32 Zombie_CanChaseTarget(Thing *t);
@@ -60,7 +59,6 @@ typedef struct {
 /* Starts walking to the destination: the route point is the destination itself when the straight line is clear, else the next navigation point. */
 void Zombie_GoAroundObstacleStart(Thing *t);
 
-extern u8 gEnemySetsDead[];
 extern u8 gEnemySetTimer[];
 typedef struct {
     s16 v;
@@ -75,8 +73,6 @@ void Enemy_SetEventCode(Thing *t, s32 a);
 void Enemy_EnterState(Thing *t, s32 act, s32 step);
 s32 Enemy_IsRunByThisMachine(Thing *t);
 s16 sample_difficulty_selector_timer_scale_by_actor_parameter_and_global_factor_candidate(Thing *t, u8 a);
-u16 random_number(s32 n);
-extern f32 kTwoPi;
 extern u8 D_0071A054[];
 extern Row60S D_0071A06E[];
 extern s16 D_006E56E0[];

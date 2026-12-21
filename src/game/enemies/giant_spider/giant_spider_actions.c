@@ -15,7 +15,7 @@ extern u8 gFrameStep; /* frames per game frame */
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed); /* > 0: the motion has ended */
 void GiantSpider_PlayMotion(Thing *t, s32 motion, f32 start);
 void GiantSpider_SetStepTimers(Thing *t);
-void configure_all_animation_tracks_from_category_motion_descriptor_candidate(Thing *t, s16 motion, f32 start,
+void Effect_SetupMotionTracks(Thing *t, s16 motion, f32 start,
                                                                               f32 blend);
 
 /* Starts a motion, blending into it over 5 frames in action 1 (except from some motions). Leaving a motion that
@@ -38,7 +38,7 @@ void GiantSpider_PlayMotion(Thing *t, s32 motion, f32 start) {
         if (t->act[0] == 1 && cur != 2 && cur != 3 && cur != 0x11 && cur != 0x16 && cur != 5 && cur != 0xC) {
             blend = 5.0f * gFrameStep;
         }
-        configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, motion, start, blend);
+        Effect_SetupMotionTracks(t, motion, start, blend);
     } else {
         tick_actor_animation_tracks_candidate(t, 1.0f);
     }

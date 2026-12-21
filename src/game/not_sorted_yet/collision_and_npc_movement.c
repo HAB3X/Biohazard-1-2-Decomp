@@ -4,14 +4,14 @@
  * split yet.
  *
  * Collision: casting a segment through the first grid
- * (shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate) or the second
- * (query_grid_b_first_list_with_triangle_segment_hit_candidate), asking whether a segment is blocked
+ * (Grid_ShortenSegment) or the second
+ * (Grid_FirstTriangleHit), asking whether a segment is blocked
  * (Coll_IsBlockedOnGrid0, Coll_IsLineBlocked), the cells a segment crosses (Coll_Grid0CellsOnSegment,
  * Coll_Grid1CellsOnSegment) and
- * sliding along the room's boxes (constrain_xz_movement_by_room_grid_footprint_and_bounded_slide_candidate). Zones:
+ * sliding along the room's boxes (Grid_ConstrainMove). Zones:
  * Zone_Trigger, Zone_Contains, Zone_CheckFloorSwitches.
  *
- * Computer-run characters: update_command_actor_terminal_flags_then_secondary_or_FB7_dispatch_candidate runs one
+ * Computer-run characters: Command_UpdateEndFlags runs one
  * each frame. Its way of moving is Npc_StepWay, which calls one function per way: 0 stand (Npc_WayStand),
  * 1 walk to a point (Npc_WayWalkTo), and ways 2 to 15 in other files. Also here: breathing (Char_Breathe), the
  * collision sphere (Char_MoveCollSphere),
@@ -25,6 +25,9 @@
 #include "ver.h"
 #include "vu0.h"
 #include "gamedecl.h"
+#include "actor_step.h"
+#include "actor_motion_step.h"
+#include "batch_gameplay_step.h"
 #include "doormot.h"
 #include "options.h"
 #include "game.h"
@@ -93,7 +96,8 @@ typedef struct {
     u8 unk5[3];
 } GridCell;
 
-/* The probes of constrain_xz_movement_by_room_grid_footprint_and_bounded_slide_candidate round the next cell boundary: blocked (2 and up) or not. */
+/* The probes of Grid_ConstrainMove round the next cell
+   boundary: blocked (2 and up) or not. */
 #define GRID_BLOCKED(c, q, floor) (RoomObj_ProbeGridFor(c, q, floor) >= 2)
 
 /* The head every character and thing shares. */
@@ -112,7 +116,8 @@ extern ObjGrid gRoomGrid;
 extern GridObj gRoomObjects[];
 s32 Coll_SegmentCrossTriangle(CollTri *t, const f32 *from, const f32 *to, f32 *hit, u8 *flag);
 s32 filter_collision_record_by_type_masks(CollTri *t, u32 want, u32 skip, s32 open);
-s32 find_nearest_two_sided_triangle_segment_hit_in_record_list_candidate(s32 *cell, const f32 *from, const f32 *to, f32 *hit, s32 a, u8 *kind);
+s32 Coll_FindNearestTriHit(CollTri **list, const f32 *from,
+        const f32 *to, f32 *hitOut, f32 *nrmOut, u8 *kindOut);
 
 void PointToPoint(f32 *out, const f32 *a, const f32 *b);
 s8 RoomObj_GetCell(GridCell *c, const f32 *p);
@@ -135,11 +140,6 @@ typedef struct {
     DrawObjFull *o;     /* 0x4 */
 } CharRequest;
 
-/* The breathing curve: (value, time) keys, ended by a time of -1. */
-typedef struct {
-    f32 val;
-    f32 t;
-} BreathKey;
 
 /* The model's animation and two of its bones (0x60, 0x68). */
 typedef struct {
@@ -197,8 +197,6 @@ typedef struct {
 extern s8 D_0048BF88[];
 extern u8 D_00470090[0x6D40];
 extern CharRequest D_00386650[32];
-extern BreathKey D_006D75A0[];  /* the own models' */
-extern BreathKey D_006D75D0[];  /* the shared models' */
 extern NpcModelScale gNpcModelTable[];  /* per NPC model (from 1) */
 extern f32 D_00239E8C;
 extern f32 D_00239E90;
@@ -210,16 +208,16 @@ s32 Polygon_ContainsPointInt();
 void dispatch_linked_collision_proxy_callback_from_type_high_bit_candidate(Zone *z);
 s32 Polygon_IsPointInsideOrNear(s32 (*pts)[2], const s32 *p, s32 n, f32 r);
 s32 admit_collision_proxy_by_actor_class_policy_and_local_identity_candidate(Zone *z, DrawObjFull *o);
-s32 RoomObj_IsAtPushSide(DrawObjFull *o, u8 item);
+s32 RoomObj_IsAtPushSide(Character *o, u8 item);
 void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o, s32 kind);
 void Char_MoveCollSphere(DrawObjFull *o);
 void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b);
-void update_command_actor_terminal_flags_then_secondary_or_FB7_dispatch_candidate(DrawObjFull *o);
+void Command_UpdateEndFlags(DrawObjFull *o);
 void Char_TakePendingHit(DrawObjFull *o);
 s32 Char_CheckZonesAndIdle(DrawObjFull *o);
 void activate_actor_animation_track_banks(DrawObjFull *o);
 s32 Char_DropHeldItems(DrawObjFull *o, s32 a);
-void dispatch_actor_secondary_action_immediately_candidate(DrawObjFull *o);
+void Char_RunSecondaryAction(DrawObjFull *o);
 void Npc_StepWay(DrawObjFull *o);
 void Npc_WayStand(DrawObjFull *o);
 void Npc_WayWalkTo(DrawObjFull *o);
@@ -237,7 +235,6 @@ void tick_FB7_twelve_or_fourteen_repeated_target_action_two_sequence_candidate(D
 void tick_FB7_thirteen_align_explicit_command_yaw_and_clear_acknowledgement_candidate(DrawObjFull *o);
 void tick_FB7_fifteen_classify_command_yaw_then_point_steer_substate_six_candidate(DrawObjFull *o);
 u8 Char_GetStepToward(DrawObjFull *o, f32 *to, s16 tol);
-f32 Char_GetFloorDistance(DrawObjFull *o, f32 *to);
 void Char_TurnToward(DrawObjFull *o, s32 a);
 void Char_RunKindStep(DrawObjFull *o);
 s16 func_346C50(f32 *from, f32 *to);
@@ -258,7 +255,6 @@ extern PhaseMap *D_00719F00[4][4]; /* danger */
 
 f32 Char_GetMotionEndFrame(DrawObjFull *o, u16 id, s32 c);
 #endif
-void func_005AE980(ItemObj *o, s32 a, s32 b);
 s32 Coll_Grid0CellsOnSegment(const f32 *from, const f32 *to, s32 **out);
 s32 Coll_CellTriangleBlocksSegment(CollTri **list, const f32 *from, const f32 *to, u32 kind, u32 a, s32 *which);
 
@@ -304,7 +300,8 @@ void Hit_ChangeReaction3To9(HitHead *o) {
 /* Counts the triangles of one cell (of the wanted kinds) that the segment from-to crosses, and gives the nearest
    hit with its normal and kind (0xFF for none).
    Both games. */
-s32 Coll_NearestTriangleHitInCell(CollTri **list, const f32 *from, f32 *to, f32 *hit, f32 *normal, u32 mask, s32 b, s32 *kind) {
+s32 Coll_NearestTriangleHitInCell(CollTri **list, const f32 *from, f32 *to, f32 *hit, f32 *normal, u32 mask, s32 b,
+        s32 *kind) {
     f32 p[3];
     u8 flag;
     s32 i = 0;
@@ -423,7 +420,8 @@ s32 Coll_SegmentCrossTriangle(CollTri *t, const f32 *from, const f32 *to, f32 *h
 /* Finds the nearest hit along from-to on the first collision grid and the room objects' triangles (of the wanted
    kinds); returns 1 when there is one, with the hit, its normal and kind.
    Both games. */
-s32 shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind) {
+s32 Grid_ShortenSegment(const f32 *from,
+        const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind) {
     s32 *cells[256];
     Vec3 end;
     Vec3 tmp;
@@ -571,7 +569,7 @@ s32 Coll_GetPairKind(HitHead *a, HitHead *b) {
    815 of the original's 994 instructions differ.
    File 1 only. */
 #ifdef NON_MATCHING /* not matching: 815 instructions differ (original: 994) */
-void constrain_xz_movement_by_room_grid_footprint_and_bounded_slide_candidate(f32 *to, f32 *from, f32 *out) {
+void Grid_ConstrainMove(f32 *to, f32 *from, f32 *out) {
     f32 lim[4];
     Vec3f d0;
     f32 e[3];
@@ -933,7 +931,8 @@ s32 Coll_AnyTriangleBlocksSegment(CollTri **list, const f32 *from, const f32 *to
 /* Casts the segment from-to through the second collision grid and stops at the first cell that has a hit; returns
    how many cells hit.
    Both games. */
-s32 query_grid_b_first_list_with_triangle_segment_hit_candidate(const f32 *from, const f32 *to, f32 *hit, s32 a, s32 unused4, s32 unused5, u8 *kind) {
+s32 Grid_FirstTriangleHit(const f32 *from, const f32 *to, f32 *hit, s32 a,
+        s32 unused4, s32 unused5, u8 *kind) {
     /* match: the loop is written with gotos because that form compiles to the original. */
     s32 *cells[256];
     s32 hits;
@@ -945,7 +944,8 @@ s32 query_grid_b_first_list_with_triangle_segment_hit_candidate(const f32 *from,
     i = 0;
     goto test;
 loop:
-    if (find_nearest_two_sided_triangle_segment_hit_in_record_list_candidate(cells[i], from, to, hit, a, kind)) {
+    if (Coll_FindNearestTriHit((CollTri **)cells[i], from, to, hit,
+            (f32 *)a, kind)) {
         i = n;
         hits++;
     }
@@ -1045,7 +1045,7 @@ void Shot_DrawAll(void) {
 /* Runs a computer-run character each frame: starts its down action when its health is 0, takes any pending hit,
    then runs its current action or, while it is free, the step of its way of moving.
    File 1 only. */
-void update_command_actor_terminal_flags_then_secondary_or_FB7_dispatch_candidate(DrawObjFull *o) {
+void Command_UpdateEndFlags(DrawObjFull *o) {
     if (o->hp == 0) {
         switch (o->act[0]) {
         case 3:
@@ -1078,7 +1078,7 @@ void update_command_actor_terminal_flags_then_secondary_or_FB7_dispatch_candidat
     Char_TakePendingHit(o);
     if (o->act[0] >= 3) {
         o->status |= 0x100000;
-        dispatch_actor_secondary_action_immediately_candidate(o);
+        Char_RunSecondaryAction(o);
         if (o->act[0] < 3) {
             o->wayStep = 0;
             o->unkFB9[0] = 0;
@@ -1089,7 +1089,7 @@ void update_command_actor_terminal_flags_then_secondary_or_FB7_dispatch_candidat
     } else {
         o->status &= ~0x100000;
         if (o->status & 0x80000) {
-            dispatch_actor_secondary_action_immediately_candidate(o);
+            Char_RunSecondaryAction(o);
         } else {
             Npc_StepWay(o);
         }
@@ -1189,7 +1189,7 @@ void Npc_WayStand(DrawObjFull *o) {
         }
         break;
     case 2:
-        dispatch_actor_secondary_action_immediately_candidate(o);
+        Char_RunSecondaryAction(o);
         break;
     case 3:
         o->unkFCC = 0;
@@ -1370,7 +1370,7 @@ void Char_Breathe(DrawObjFull *o, f32 s) {
 /* While a character's head bone is higher above its feet than a limit, sets the model root's height offset from how
    far it is, scaled by the character's size and gravity value (never below the scaled value).
    File 1 only. */
-void adjust_model_root_y_from_reference_joint_height_and_actor_scale_parameter_candidate(DrawObjFull *o) {
+void Model_AdjustRootY(DrawObjFull *o) {
     ModelBones *b;
     f32 h;
     f32 s;
@@ -1760,15 +1760,15 @@ s32 Zone_Contains(Zone *z, f32 *p) {
 void func_005AE8E0(ItemObj *o) {
     switch (o->id) {
     case 0x6E:
-        func_005AE980(o, 0, 0xBF);
+        Eff_SpawnAtItemSlotOffset(o, 0, 0xBF);
         break;
     case 0x6F:
     case 0x6A:
-        func_005AE980(o, 1, 0xC0);
+        Eff_SpawnAtItemSlotOffset(o, 1, 0xC0);
         break;
     case 0x74:
-        func_005AE980(o, 2, 0x5A);
-        func_005AE980(o, 3, 0x5B);
+        Eff_SpawnAtItemSlotOffset(o, 2, 0x5A);
+        Eff_SpawnAtItemSlotOffset(o, 3, 0x5B);
         break;
     }
 }
@@ -1787,3 +1787,220 @@ s32 Char_TryZoneOrIdleAction(DrawObjFull *o) {
     }
     return 0;
 }
+
+
+/* Steps a keyframed RGB color fade into D_00470924 across 4-short entries in D_0023A908[bank].
+   Both games. */
+void Task_StepColorFade(void *task) {
+    ColorFadeTask *t = (ColorFadeTask *)task;
+    s16 *k;
+
+    switch (t->step) {
+    case 0:
+        t->step++;
+        t->keyIdx = 0;
+        t->frame = 0;
+        t->keys = D_0023A908[t->bank];
+        if (t->keys == NULL) {
+            t->step = 2;
+        } else {
+            D_00470924[0] = (t->keys[1] << 16) | 0xFF000000 | (t->keys[2] << 8) | t->keys[3];
+        }
+        break;
+    case 1:
+        t->frame++;
+        k = &t->keys[t->keyIdx];
+        if (t->frame >= k[4]) {
+            if (k[8] < 0) {
+                t->step++;
+            } else {
+                t->keyIdx += 4;
+                t->frame = 0;
+            }
+            D_00470924[0] = (k[5] << 16) | 0xFF000000 | (k[6] << 8) | k[7];
+        } else {
+            D_00470924[0] = (((s16)(k[1] + ((k[5] - k[1]) * t->frame) / k[4])) << 16) | 0xFF000000 |
+                            (((s16)(k[2] + ((k[6] - k[2]) * t->frame) / k[4])) << 8) |
+                            ((s16)(k[3] + ((k[7] - k[3]) * t->frame) / k[4]));
+        }
+        break;
+    case 2:
+        Task_Free(t);
+        break;
+    }
+}
+
+/* Emits periodic bone-15 effects while the owner stays in action 1/0x24 or 1/0x40 on clip 0xD0.
+   Both games. */
+void Eff_StepBonePeriodicD0(Obj250L *fxIn) {
+    D0JointFx *e = (D0JointFx *)fxIn;
+    StepVec3 off;
+    Mat16Block mtx;
+    D0OwnerView *owner = e->owner;
+    Mat16Block **bones;
+
+    if (owner->act0 != 1 || (owner->act1 != 0x24 && owner->act1 != 0x40) || owner->clip != 0xD0) {
+        e->step = 0xFF;
+    }
+    switch (e->step) {
+    case 0:
+        e->step++;
+        e->timer = 0;
+    case 1:
+        if (--e->timer < 0) {
+            bones = owner->model->bones;
+            off = D_006D79C0;
+            mtx = *bones[15];
+            flmatGetTrans(e->pos, (f32 *)bones[15]);
+            flvecApplyMat33(&off.x, &off.x, mtx.m);
+            func_003404F0(e->pos, e->pos, &off.x);
+            e->step++;
+            e->timer = 0;
+            spawn_random_resource_periodic_effect_and_update_packed_cycle_candidate(e->pos, &e->packed);
+        }
+        break;
+    case 2:
+        e->timer++;
+        if (e->timer >= 4) {
+            e->timer = e->packed & 0xFFF;
+            e->step = 1;
+        }
+        break;
+    default:
+        Task_Free(e);
+        break;
+    }
+}
+
+/* Spawns a jittered burst of 0x7B child effects around pos with either random or offset delays.
+   Both games. */
+void Eff_SpawnJitterBurst7B(void *owner, f32 *pos, s32 baseDelay,
+        s32 fast) {
+    f32 spawnPos[3];
+    Burst7BChild *c;
+    s32 delayBase;
+    s32 count;
+    s32 r;
+
+    r = random_number(1);
+    if (fast == 0) {
+        count = (r % 6) + 5;
+    } else {
+        count = (r & 3) + 3;
+    }
+    delayBase = (s16)baseDelay + 20;
+    do {
+        spawnPos[0] = pos[0] + (f32)((random_number(1) % 200) - 100);
+        spawnPos[1] = pos[1];
+        spawnPos[2] = pos[2] + (f32)((random_number(1) % 200) - 100);
+        c = (Burst7BChild *)Effect_Spawn(
+            NULL, spawnPos, 0, 0x7B, 0, 0x1A193, Effect_UpdateWithSound);
+        if (c == NULL) {
+            break;
+        }
+        c->kind = 0xD;
+        c->sub = 2;
+        c->life = 7;
+        c->owner = owner;
+        if (fast == 0) {
+            c->wait = random_number(1) % 6;
+        } else {
+            c->wait = delayBase + (random_number(1) & 3);
+        }
+        c->waitCopy = c->wait;
+        count--;
+    } while (count > 0);
+}
+
+/* Finds the nearest two-sided triangle hit along from..to in list, writing hit, normal, and kind.
+   Both games. */
+s32 Coll_FindNearestTriHit(CollTri **list, const f32 *from,
+        const f32 *to, f32 *hitOut, f32 *nrmOut, u8 *kindOut) {
+    u8 flip;
+    f32 hit[3];
+    s32 i = 0;
+    s32 hits = 0;
+    CollTri *tri;
+    f32 bestDist = 0.0f;
+
+    *kindOut = 0xFF;
+    while ((tri = list[i]) != (CollTri *)-1) {
+        flip = 1;
+        if (Coll_SegmentCrossTriangle(tri, from, to, hit, &flip) != 0) {
+            if (hits != 0) {
+                f32 dist = flvecCalcDistance((f32 *)from, hit);
+                if (!(bestDist <= dist)) {
+                    if (flip != 0) {
+                        nrmOut[0] = -1.0f * tri->n[0];
+                        nrmOut[1] = -1.0f * tri->n[1];
+                        nrmOut[2] = -1.0f * tri->n[2];
+                    } else {
+                        nrmOut[0] = tri->n[0];
+                        nrmOut[1] = tri->n[1];
+                        nrmOut[2] = tri->n[2];
+                    }
+                    bestDist = dist;
+                    hitOut[0] = hit[0];
+                    hitOut[1] = hit[1];
+                    hitOut[2] = hit[2];
+                    *kindOut = tri->info;
+                }
+            } else {
+                if (flip != 0) {
+                    nrmOut[0] = -1.0f * tri->n[0];
+                    nrmOut[1] = -1.0f * tri->n[1];
+                    nrmOut[2] = -1.0f * tri->n[2];
+                } else {
+                    nrmOut[0] = tri->n[0];
+                    nrmOut[1] = tri->n[1];
+                    nrmOut[2] = tri->n[2];
+                }
+                hitOut[0] = hit[0];
+                hitOut[1] = hit[1];
+                hitOut[2] = hit[2];
+                bestDist = flvecCalcDistance((f32 *)from, hitOut);
+                *kindOut = tri->info;
+            }
+            hits++;
+        }
+        i++;
+    }
+    return hits;
+}
+
+#ifndef VERSION_F2
+/* Evaluates all four directional pose track combinations and blends primary and secondary nodes.
+   File 1 only. */
+u8 Char_StepDirectionalPose(DrawObjFull *actor, f32 speed) {
+    DirPoseActor *o = (DirPoseActor *)actor;
+    u32 i;
+    u8 done;
+    f32 *blend;
+    f32 w;
+
+    dispatch_actor_category_cleanup_candidate(actor, speed);
+    for (i = 0; i < o->layerCount; i++) {
+        o->curRoot = o->prevRoot;
+        blend = &o->layers[i].blend;
+        o->layers[i].flags = 2;
+        o->layers[i].zero = 0;
+        w = flAbs((f32)(s16)(o->angB + o->angA) / 8192.0f);
+        *blend = w;
+        if (w > 1.0f) {
+            w = 1.0f;
+        }
+        *blend = 1.0f - w;
+    }
+    advance_and_evaluate_actor_animation_channel_in_bank_candidate(actor, 1, speed, 1);
+    advance_and_evaluate_actor_animation_channel_in_bank_candidate(actor, 0, speed, 1);
+    advance_and_evaluate_actor_animation_channel_in_bank_candidate(actor, 1, speed, 0);
+    done = advance_and_evaluate_actor_animation_channel_in_bank_candidate(actor, 0, speed, 0);
+    blend_actor_primary_and_secondary_channel_nodes_candidate(actor, 1, o->layers[1].blend, 1.0f - o->layers[1].blend);
+    blend_actor_primary_and_secondary_channel_nodes_candidate(actor, 0, o->layers[0].blend, 1.0f - o->layers[0].blend);
+    consume_model_root_translation_delta(actor, *o->model);
+    for (i = 0; i < o->layerCount; i++) {
+        o->layers[i].flags = 0;
+    }
+    return done;
+}
+#endif

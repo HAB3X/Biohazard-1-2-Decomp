@@ -43,14 +43,14 @@ extern EnemyMotions D_0048FDB0[];
 
 extern u8 D_006FB4E0[][8][5]; /* by unkBA4 and the set's unk42: the four numbers for unkBB6 */
 extern u8 D_006FB508[][5]; /* its rows for unkBA4 1 */
-extern s32 D_006F6E40[];
-extern s32 D_006F6E60[];
-extern f32 D_006F6E80[];
-extern s16 D_006F78E0[][8];
-extern s16 D_006F7960[][8];
+extern s32 gEnemySightAngles[];
+extern s32 gEnemySecondaryAngles[];
+extern f32 gEnemySightRanges[];
+extern s16 gEnemyTurnSpeeds[][8];
+extern s16 gEnemyRouteTurnSpeeds[][8];
 extern u8 D_006F7AE0[];
-extern u8 gNpcPool[][0x1170]; /* the enemies */
-extern u8 gPlayers[][0x10E0]; /* the players */
+extern u8 gNpcPool[][VER(0x1170, 0x1180)]; /* the enemies */
+extern u8 gPlayers[][VER(0x10E0, 0x1100)]; /* the players */
 extern s8 gFrameStep;
 extern u8 D_0023BF84[4];
 extern u8 D_0023BD80;
@@ -406,7 +406,8 @@ void Enemy_LoadTargetPriorities(Thing *t) {
 
 /* Sets an enemy up from its enemy set: health, place and direction, size, target and the numbers that say how it
    behaves.
-   File 1 only. */
+   Both games; File 2 also starts a few more fields.
+   Both games. */
 void Enemy_SetUpFromSet(Thing *t, EnemySet *e) {
     s16 i;
 
@@ -446,6 +447,10 @@ void Enemy_SetUpFromSet(Thing *t, EnemySet *e) {
     }
     t->unkBA6 = 0;
     t->knockDown = 0;
+#ifdef VERSION_F2
+    *(s16 *)((u8 *)t + 0xC52) = 0;   /* File 2 also clears the half-word at 0xC52 */
+    t->f2_unkBF0 = 1.0f;
+#endif
     t->weight = get_actor_weight(t);
     t->scale[0] = t->scale[1] = t->scale[2] = gThingKinds[t->kind].defs[t->def].scale;
     if (e->scale[0] != 0) {
@@ -464,16 +469,21 @@ void Enemy_SetUpFromSet(Thing *t, EnemySet *e) {
     t->waitRow = e->waitRow;
     t->unkC87 = e->unk51;
     t->unkC88 = e->unk52;
-    t->sightAngle = D_006F6E40[e->sightAngleRow];
-    t->unkC90 = D_006F6E60[e->unk4D];
-    t->sightRange = D_006F6E80[e->sightRangeRow];
-    t->unkBD0 = D_006F6E80[e->unk4B];
+    t->sightAngle = gEnemySightAngles[e->sightAngleRow];
+    t->unkC90 = gEnemySecondaryAngles[e->unk4D];
+    t->sightRange = gEnemySightRanges[e->sightRangeRow];
+    t->unkBD0 = gEnemySightRanges[e->unk4B];
     t->unkC89 = e->unk48;
     t->unkC8A = e->unk49;
-    t->turnSpeed = D_006F78E0[e->turnRow][random_number(0) & 7];
-    t->turnSpeed2 = D_006F7960[e->turnRow][random_number(0) & 7];
+    t->turnSpeed = gEnemyTurnSpeeds[e->turnRow][random_number(0) & 7];
+    t->turnSpeed2 = gEnemyRouteTurnSpeeds[e->turnRow][random_number(0) & 7];
+#ifdef VERSION_F2
+    t->f2_unkC28[0x14] = 1;   /* File 2 sets the byte at 0xC3C here instead of clearing unkC21 */
+    t->unkC20 = 1;
+#else
     t->unkC20 = 1;
     t->unkC21 = 0;
+#endif
     t->unkC22 = 0;
     t->unkC23 = 0;
     t->unkC24 = D_006F7AE0[t->kind];

@@ -26,8 +26,6 @@ typedef struct {
 extern u8 gFrameStep; /* frames per game frame */
 extern void (*D_0073CC00[])(Thing *t); /* the steps of action 1 */
 
-void activate_actor_animation_track_banks(Thing *t);
-void build_up_alignment_quaternion_for_one_or_two_modes_candidate(f32 *q, f32 *v, s8 mode);
 void Actor_BuildRotationFromTurns(s32 rx, s32 ry, s32 rz, f32 *m);
 u16 random_number(s32 n);
 void Mtx_RotAngles();
@@ -35,10 +33,8 @@ void func_00340310(s32 x, s32 y, s32 z, f32 *m);
 void func_003404F0(f32 *out, f32 *a, f32 *b);
 s16 Enemy_RandomWaitFrames(void);
 void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b);
-void GiantBee_PlayMotion(Thing *t, s32 motion, f32 start);
-s32 shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(
+s32 Grid_ShortenSegment(
     const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed); /* > 0: the motion has ended */
 void GiantBee_ReadStepOnly(Thing *t);
 
 /* Action 1, moving about: updates how interested the bee is in each player, then runs the step it is in.
@@ -48,94 +44,7 @@ void GiantBee_Move(Thing *t) {
     D_0073CC00[t->act[1]](t);
 }
 
-/* Action 1, step 7: changes to another surface: starts the turn motion, waits for it to end, then goes back to the
-   step it was in with the motion it had, now clinging to the floor, a wall or the ceiling as the turn says.
-   File 2 only. */
-void GiantBee_ChangeSurfaceStep(Thing *t) {
-    GiantBee *bee = (GiantBee *)t;
-
-    t->noFloor = 1;
-    switch (t->act[2]) {
-    case 0:
-        t->act[2] = 4;
-        t->unkC82 = 1;
-        GiantBee_PlayMotion(t, 9, 0.0f);
-        break;
-    case 1:
-        t->act[2] = 4;
-        t->unkC82 = 1;
-        GiantBee_PlayMotion(t, 0xA, 0.0f);
-        break;
-    case 2:
-        t->act[2] = 5;
-        t->unkC82 = 1;
-        GiantBee_PlayMotion(t, 9, 0.0f);
-        break;
-    case 3:
-        t->act[2] = 6;
-        t->unkC82 = 1;
-        GiantBee_PlayMotion(t, 9, 0.0f);
-        break;
-    case 4:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
-            t->unkC82 = 1;
-            t->prevAct[0] = t->act[0];
-            t->prevAct[1] = t->act[1];
-            t->act[1] = t->act[3];
-            t->act[2] = 1;
-            t->act[3] = 0;
-            GiantBee_PlayMotion(t, bee->oldMotion, 0.0f);
-            activate_actor_animation_track_banks(t);
-            build_up_alignment_quaternion_for_one_or_two_modes_candidate(bee->tilt, bee->normal, (s8)t->posture);
-            t->tellOthers = 7;
-        }
-        break;
-    case 5:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
-            t->unkC82 = 1;
-            t->prevAct[0] = t->act[0];
-            t->prevAct[1] = t->act[1];
-            t->act[1] = t->act[3];
-            t->act[2] = 1;
-            t->act[3] = 0;
-            if (t->posture == 1) {
-                t->posture = 0;
-            } else {
-                t->posture = 1;
-            }
-            GiantBee_PlayMotion(t, bee->oldMotion, 0.0f);
-            activate_actor_animation_track_banks(t);
-            build_up_alignment_quaternion_for_one_or_two_modes_candidate(bee->tilt, bee->normal, (s8)t->posture);
-            t->tellOthers = 7;
-        }
-        break;
-    case 6:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
-            t->unkC82 = 1;
-            t->prevAct[0] = t->act[0];
-            t->prevAct[1] = t->act[1];
-            t->act[1] = t->act[3];
-            t->act[2] = 1;
-            t->act[3] = 0;
-            if (t->posture == 1) {
-                t->posture = 2;
-            } else {
-                t->posture = 1;
-            }
-            GiantBee_PlayMotion(t, bee->oldMotion, 0.0f);
-            activate_actor_animation_track_banks(t);
-            build_up_alignment_quaternion_for_one_or_two_modes_candidate(bee->tilt, bee->normal, (s8)t->posture);
-            t->tellOthers = 7;
-        }
-        break;
-    }
-    t->mtx[12] = t->pos[0];
-    t->mtx[13] = t->pos[1];
-    t->mtx[14] = t->pos[2];
-}
-
-/* Sets the wait (timer1) and the heading to keep that a step of action 1 starts with. File 1's twin is in
-   giant_bee_actions.c.
+/* Sets the wait (unkE) and the heading to keep (unkC) that a step of action 1 starts with.
    File 2 only. */
 #ifdef NON_MATCHING /* 148 instructions, not 174: the step is compared in another order, and 15 and 16 share a block */
 void GiantBee_SetStepTimers(Thing *t) {
@@ -186,6 +95,8 @@ void GiantBee_SetStepTimers(Thing *t) {
     GiantBee_ReadStepOnly(t);
 }
 #endif
+
+void Actor_BuildRotationFromTurns(s32 rx, s32 ry, s32 rz, f32 *m);
 
 /* Builds the bee's matrix from its heading and the surface it clings to, moves it by its own and by the outside
    movement stored for this frame, and clears both.
@@ -241,7 +152,7 @@ s32 GiantBee_FindWallAhead(Thing *t, Vec3 *normalOut,
     Mtx_RotAngles(pitch, yaw, 0, m);
     flvecApplyMat33(&end.x, dir.v, m);
     func_003404F0(&end.x, &end.x, t->pos);
-    if (shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(
+    if (Grid_ShortenSegment(
             t->pos, &end.x, hit.v, dir.v, 0x20FFFF, 0, &kind) != 0) {
         if ((kind & 0xFF) != 2 && (kind & 0x100000)) {
             *(V3F *)normalOut = dir;

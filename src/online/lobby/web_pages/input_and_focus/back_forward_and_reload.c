@@ -15,13 +15,6 @@
 #include "capcom/browser.h"
 #include "netwk_browser.h"
 
-s32 BsRouteForwardCheck(void);
-char *BsRouteForward(void);
-void SetNextURL(char *url);
-void To_BodyMain_ActDsp(void);
-void To_BodyMain_RcvSrc(void);
-s32 BsRouteReloadCheck(void);
-char *BrowserReq_Reload(void);
 
 /* Opens the next page of the history, or shows this one again when there is none.
    Both games. */

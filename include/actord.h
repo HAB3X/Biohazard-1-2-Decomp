@@ -21,7 +21,8 @@ typedef struct SnapshotRec {
     u8 unk1C[0x60 - 0x1C];
 } SnapshotRec;
 
-/* An actor (DrawObjFull) as File 2 lays it out, for the game code between 0x5C0000 and 0x640000: members named by offset until their meaning is known. */
+/* An actor (DrawObjFull) as File 2 lays it out, for the game code between 0x5C0000 and 0x640000: members named by
+   offset until their meaning is known. */
 typedef struct ActorD {
     s8 active; /* 0x000 */
     s8 visible; /* 0x001 */

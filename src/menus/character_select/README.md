@@ -13,6 +13,38 @@ See also:
 
 ## Files here
 
+### [chardata_path_tables_f2.c](chardata_path_tables_f2.c)
+
+**File 2 only.**
+
+### [custom_actor_tables_f1.c](custom_actor_tables_f1.c)
+
+**File 1 only.**
+
+### [enemy_type_tables_f1.c](enemy_type_tables_f1.c)
+
+**File 1 only.**
+
+### [enemy_type_tables_f2.c](enemy_type_tables_f2.c)
+
+**File 2 only.**
+
+### [held_curve_tables_f1.c](held_curve_tables_f1.c)
+
+**File 1 only.**
+
+### [held_curve_tables_f2.c](held_curve_tables_f2.c)
+
+**File 2 only.**
+
+### [npc_asset_tables_f1.c](npc_asset_tables_f1.c)
+
+**File 1 only.**
+
+### [npc_asset_tables_f2.c](npc_asset_tables_f2.c)
+
+**File 2 only.**
+
 ### [scores_stats_and_restore.c](scores_stats_and_restore.c)
 
 | Function | What it does |
@@ -41,5 +73,49 @@ See also:
 | `copy_record_log` | Copies the record log into D_008B4C40 (D_0023C28C entries); of its entries with id 0x26 only the last, put at the end |
 
 Drafts that do not match the game yet: `capture_game_state`.
+
+### [submain_const_tables_f1.c](submain_const_tables_f1.c)
+
+**File 1 only.**
+
+### [submain_const_tables_f2.c](submain_const_tables_f2.c)
+
+**File 2 only.**
+
+### [submain_extra_tables_f1.c](submain_extra_tables_f1.c)
+
+**File 1 only.**
+
+### [submain_extra_tables_f2.c](submain_extra_tables_f2.c)
+
+**File 2 only.**
+
+### [submain_ptr_tables_f1.c](submain_ptr_tables_f1.c)
+
+**File 1 only.**
+
+### [submain_ptr_tables_f2.c](submain_ptr_tables_f2.c)
+
+**File 2 only.**
+
+### [submain_table_data_f1.c](submain_table_data_f1.c)
+
+**File 1 only.**
+
+### [submain_table_data_f2.c](submain_table_data_f2.c)
+
+**File 2 only.**
+
+### [time_band_tables_f2.c](time_band_tables_f2.c)
+
+**File 2 only.**
+
+### [unlock_step_tables_f1.c](unlock_step_tables_f1.c)
+
+**File 1 only.**
+
+### [unlock_step_tables_f2.c](unlock_step_tables_f2.c)
+
+**File 2 only.**
 
 Made by `tools/signs.py`.

@@ -9,6 +9,7 @@
 #include "object.h"
 #include "effect.h"
 #include "gamedecl.h"
+#include "message.h"
 
 /* A 2D sprite (12 bytes): its picture (D_006FE570), or (kind not 0) a plain box. */
 typedef struct {
@@ -102,9 +103,8 @@ void register_menu_draw(void) {
 
 #pragma optimize_for_size off
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
 /* Draws n sprites in color.
-   File 1 only. */
+   Both games. */
 void draw_ui_sprites(Sprite2 *s, s32 n, u32 color) {
     /* match: the loop is written with gotos because that form compiles to the original. */
     u32 tex;
@@ -124,7 +124,11 @@ loop: {
         qp = &q;
         if (tex != 0) {
             set_blend_mode(4, 5);
+#ifdef VERSION_F2
+            flSetRenderState(0x63, 0);
+#else
             flSetRenderState(0x63, 0x10000);
+#endif
             flSetRenderState(0x6C, 0);
             flReloadTexture(1, &tex);
             flSetRenderState(4, tex);
@@ -161,6 +165,10 @@ test:
     if (i < n) {
         goto loop;
     }
+#ifdef VERSION_F2
+    /* File 2 turns state 0x63 back on once, after the sprites. */
+    flSetRenderState(0x63, 0x10000);
+#endif
 }
 
 #pragma pop
@@ -235,6 +243,39 @@ void decode_message_text_range(void *a, u8 *src, s32 from, s32 to) {
 #else
     String_CopyInverted(buf, a);
 #endif
+}
+
+extern s32 D_00360010[];
+extern char D_0070DBB8[];   /* the "same time" marker in Japanese */
+extern char D_0070DBC8[];   /* a bar before the text */
+char *strchr(const char *s, s32 c);
+
+/* Like set_window_text_en for the Japanese text: the text after the marker line gets a bar in front of it.
+   Both games. */
+void set_window_text_jp(TextWindow *window, char *id) {
+    char text[0x80];
+    char line[0x80];
+    char *eol;
+    char *rest;
+
+#ifdef VERSION_F2
+    decode_ff_xor_message_string(id, text);
+#else
+    String_CopyInverted(id, text);
+#endif
+    if (gEventFlagOwners[D_00360010[0]] == gGamePlayerNo[0] + 1) {
+        strcpy(line, text);
+        eol = strchr(line, 0xA);
+        if (eol != NULL) {
+            *eol = 0;
+            if (strcmp(line, D_0070DBB8) == 0) {
+                rest = strchr(text, 0xA) + 1;
+                sprintf(window->text, D_0070DBC8, rest);
+                return;
+            }
+        }
+    }
+    strcpy(window->text, text);
 }
 
 /* Clears bit 0x80 of the first of gPositionRecords's 0x40 entries that has it with id in its byte

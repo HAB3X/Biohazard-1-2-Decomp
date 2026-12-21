@@ -70,11 +70,10 @@ Drafts that do not match the game yet: `StrLen`, `roma_ck_sub`.
 | `sk_palette_cursor_set` | On the free-key and fixed-phrase palettes, puts the key cursor where the palette starts |
 | `sk_daisyo_chg` | Switches the board to its twin (daisyo: big and small): small and big kana, or small letters and capitals (sk_daisyo_check, KBD_SET_SHIFTED), keeping the key ... |
 | `SoftKeyboard_set` | Opens the keyboard for a kind of entry and an input mode, with the longest text allowed and the text to start with; resets everything else |
+| `sk_cursor_mv` | The pad's direction buttons (keys, with key repeat): on the key grid, move the key cursor (off the grid past the top or bottom row); while converting, Up and ... |
 | `sk_moji_input` | Types a character key: a half-width board types one byte into the text; a full-width board types the character into the letters typed, or joins a voicing mark ... |
 | `SoftKeyboard_move` | Runs the keyboard for one frame: the USB keyboard, then the pad (held: the buttons held; pressed: those newly pressed) |
 | `kbd_Disp_KouhoGun` | Draws the kanji candidate box while converting: three candidates, the chosen one in colour, and "n/total" |
-
-Drafts that do not match the game yet: `sk_cursor_mv`.
 
 ### [f_sk_2.c](f_sk_2.c)
 
@@ -119,6 +118,14 @@ Drafts that do not match the game yet: `palette_ng_sub`.
 | `Han2zen` | Copies the two-byte characters of src to dst; a pair that starts with an ASCII letter becomes the full-width letter |
 | `cmd_dakuten` | The dakuten key (゛): on the hiragana, katakana and half-width katakana boards, joins the mark to the kana before the cursor; elsewhere, or when that kana takes ... |
 | `cmd_handakuten` | The handakuten key (゜): the same as cmd_dakuten, with the p-sound mark |
+
+### [romaji_tables_f1.c](romaji_tables_f1.c)
+
+**File 1 only.**
+
+### [romaji_tables_f2.c](romaji_tables_f2.c)
+
+**File 2 only.**
 
 ### [soft_keyboard_steps_f2.c](soft_keyboard_steps_f2.c)
 

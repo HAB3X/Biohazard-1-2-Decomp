@@ -40,7 +40,6 @@ extern u8 D_0049134C[];
 extern u8 D_0049134D[];
 extern u8 D_0049134E[];
 extern s32 gOptionsWorkMemory[];
-extern u16 gOptionsScenario[];
 s32 sprintf(char *dst, const char *fmt, ...);
 extern char D_00755000[];
 extern char D_00755030[];

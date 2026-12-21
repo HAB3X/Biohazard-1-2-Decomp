@@ -2,6 +2,7 @@
 /* Player. */
 
 #include "common.h"
+#include "script.h"
 #include "ver.h"
 #include "object.h"
 #include "item.h"
@@ -12,6 +13,9 @@
 #include "options.h"
 #include "model.h"
 #include "relation.h"
+#ifdef VERSION_F2
+#include "char_action_steps.h"
+#endif
 
 void activate_actor_animation_track_banks(DrawObjFull *o);
 s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
@@ -19,7 +23,6 @@ s32 is_locally_controlled_actor(DrawObjFull *o);
 void notify_progression_gauge_threshold_crossings_candidate(DrawObjFull *o, u32 from, u32 to);
 f32 Player_GetVirusPercent(void);
 void actor_gauge_threshold(DrawObjFull *o, f32 pct);
-void Log_EventRecordWithValues();
 extern f32 D_00239DC8;
 s32 Char_TakeMotionChange(DrawObjFull *o);
 void Char_SaveStart(DrawObjFull *o);
@@ -51,7 +54,6 @@ u8 Char_IsFloorKind1Ahead(DrawObjFull *o, f32 *out);
 void Char_StartWalkMotion(DrawObjFull *o, u8 n);
 void Char_StepWalkLayer(DrawObjFull *o);
 s16 Char_GetTurnSpeed(DrawObjFull *o);
-extern u8 D_0048BE24[0x40];
 extern u8 gClaimHolders[0x10];
 extern u8 gClaimTimes[0x10];
 extern u8 gClaimCounts[0x10];
@@ -157,7 +159,7 @@ s32 admit_resource_disassociation_action_and_clear_matching_current_equipment_ca
 #endif
 
 /* Idles in the standing pose: starts the stand motion, then plays it out and its follow-up.
-   File 1 only. */
+   Both games. */
 void Char_StepStand(DrawObjFull *o) {
     o->flags |= 0x100;
     o->unk548 &= ~1;
@@ -165,6 +167,9 @@ void Char_StepStand(DrawObjFull *o) {
         o->act[2] = 0;
     }
     if (Char_CheckConditionChange(o)) {
+#ifdef VERSION_F2
+        Char_PlayConditionMotion((ActorF2 *)o);
+#endif
         return;
     }
     switch (o->act[2]) {
@@ -173,7 +178,7 @@ void Char_StepStand(DrawObjFull *o) {
     case 0:
         o->act[2]++;
         o->motionKind = 0;
-        o->unkD10[0] = 0;
+        o->unk_D10 = 0;
         Char_ClearStart(o);
         o->vel[0] = 0;
         o->vel[1] = 0;
@@ -185,7 +190,7 @@ void Char_StepStand(DrawObjFull *o) {
     case 1:
         o->act[2] = 0xA;
         o->motionKind = 0;
-        o->unkD10[0] = 0;
+        o->unk_D10 = 0;
         Char_ClearStart(o);
         o->motionSpeed = 1.0f;
     case 0xA:
@@ -256,12 +261,12 @@ void actor_action_one_states_09_0a_0b(DrawObjFull *o) {
             break;
         }
         o->motionKind = 2;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         break;
     case 1:
         o->act[2]++;
         o->motionKind = 2;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         switch (o->act[1]) {
         case 9:
         case 0xA:
@@ -323,7 +328,7 @@ void Char_StepDoorAlign(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x1A;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_SaveStart(o);
         o->motionSpeed = 1.0f;
         o->moveStart[0] = o->standPos[0];
@@ -487,7 +492,7 @@ void initialize_claim_owner_arrays(void) {
 /* Clears the four session members' pending command slots.
    File 1 only. */
 void clear_four_pending_command_slots(void) {
-    memset(D_0048BE24, 0, sizeof(D_0048BE24));
+    memset(gScriptTimers, 0, sizeof(gScriptTimers));
 }
 #ifdef NON_MATCHING /* not matching: File 1: 510 instructions differ (original: 711), File 2: 539 instructions differ (original: 716) */
 

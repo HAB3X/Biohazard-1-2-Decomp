@@ -3,7 +3,8 @@
 
 #include "common.h"
 
-/* An actor as File 2 lays it out, for the behaviour drafts in m_drafts*.c: the members the drafts read, named by offset where the role is not shown by the code. */
+/* An actor as File 2 lays it out, for the behaviour drafts in m_drafts*.c: the members the drafts read, named by
+   offset where the role is not shown by the code. */
 typedef struct ActorM {
     s8 active; /* 0x000 */
     s8 visible; /* 0x001 */

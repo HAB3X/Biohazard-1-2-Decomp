@@ -12,6 +12,7 @@
 #include "item.h"
 #include "model.h"
 #include "gamedecl.h"
+#include "item_bank_step.h"
 
 typedef struct {
     s16 with;           /* the other item's id */
@@ -37,7 +38,7 @@ s8 fill_first_quantity(ItemSlot *a, ItemSlot *b);
 void ItemSlot_ChangeItem(u8 slot, s32 id);
 s8 replace_first_content_and_redistribute_pair_quantities_candidate(ItemSlot *a, ItemSlot *b, s16 arg);
 s8 replace_target_content(ItemSlot *a, ItemSlot *b, s16 arg);
-s32 apply_owner_bank199_recipe_and_destroy_second_candidate(ItemSlot *a, ItemSlot *b, s32 arg);
+s32 Item_ApplyBank199Recipe(ItemSlot *a, ItemSlot *b, s32 arg);
 s8 consume_type19a_quantity(ItemSlot *a, ItemSlot *b, s16 arg);
 s8 replace_pair_content_with_reverse_type14_followup_candidate(ItemSlot *a, ItemSlot *b, s16 arg);
 s16 classify_owner_inventory_199_special_resource_recipe_candidate(ItemSlot *a, ItemSlot *b, s16 *arg);
@@ -221,7 +222,7 @@ s16 Item_FindCombine(ItemSlot *a, ItemSlot *b, s16 *arg) {
 /* Spends one of the herb case's charges (item 0x199) in the owner's inventory, turns a into item arg and uses b up;
    3 when it did. Item 0x1D keeps the count of whichever of the two was item 0x1C.
    File 1 only. */
-s32 apply_owner_bank199_recipe_and_destroy_second_candidate(ItemSlot *a, ItemSlot *b, s32 arg) {
+s32 Item_ApplyBank199Recipe(ItemSlot *a, ItemSlot *b, s32 arg) {
     s32 r = 0;
     s16 count = 1;
     s32 i;
@@ -360,7 +361,7 @@ s8 Item_Combine(u8 ia, u8 ib) {
             r = replace_target_content(b, a, arg);
             break;
         case 17:
-            r = apply_owner_bank199_recipe_and_destroy_second_candidate(a, b, arg);
+            r = Item_ApplyBank199Recipe(a, b, arg);
             break;
         case 18:
             r = consume_type19a_quantity(a, b, arg);
@@ -794,3 +795,62 @@ s32 regroup_active_auxiliary_resource_list_and_return_count_candidate(s8 bank) {
     }
     return (s8)k;
 }
+
+#pragma push
+#pragma optimization_level 4
+#pragma optimize_for_size on
+/* Appends eligible owned item ids from extra into bank's 8-slot list and regroups them by category.
+   match: optimization_level 4 keeps the slot count check unhoisted before the store.
+   Both games. */
+s32 Item_AppendOwnedToBank(s8 bank, u8 *extra, s32 extraCount) {
+    u8 ids[4][8];
+    s32 n[4];
+    u8 s;
+    u8 kind;
+    s32 added = 0;
+    s32 i, j, k;
+    ItemSlot *e;
+    BankIds *list;
+
+    ClearBytes((u8 *)n, sizeof(n));
+    list = (BankIds *)(D_0048AC10 + bank * 8);
+    for (i = 0; i < 8; i++) {
+        s = list->id[i];
+        if (s != 0) {
+            e = &gRoomItems[s];
+            if (e->active != 0) {
+                kind = ItemSlot_TypeInfo(e)->unk15[0];
+                ids[kind][n[kind]] = s;
+                n[kind]++;
+            }
+        }
+    }
+    for (i = 0; i < extraCount; i++) {
+        if (extra[i] != 0) {
+            e = &gRoomItems[extra[i]];
+            if (e->active != 0 && ItemSlot_TestFlags(extra[i], 0x40) == 0 && e->owner == bank + 1) {
+                kind = ItemSlot_TypeInfo(e)->unk15[0];
+                if (n[kind] < 8) {
+                    e->reservedBy = 0;
+                    ids[kind][n[kind]] = extra[i];
+                    added = (s8)(added + 1);
+                    n[kind]++;
+                }
+            }
+        }
+    }
+    if ((s8)added <= 0) {
+        return 0;
+    }
+    memset(list->id, 0, 8);
+    for (i = 3, k = 0; i >= 0; i--) {
+        for (j = 0; j < n[i]; j++) {
+            if (k >= 8) {
+                break;
+            }
+            list->id[k++] = ids[i][j];
+        }
+    }
+    return added;
+}
+#pragma pop

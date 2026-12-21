@@ -16,7 +16,6 @@
 #include "capcom/html.h"
 #include "html_tag_handlers.h"
 
-void *memset(void *dst, s32 c, u32 n);
 s32 strcmp(const char *a, const char *b);
 extern char gHtmlShapeRect[];
 char *strcpy(char *dst, const char *src);

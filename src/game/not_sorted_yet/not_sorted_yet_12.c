@@ -11,12 +11,13 @@
 #include "options.h"
 #include "thing.h"
 #include "vu0.h"
+#include "shot_pose.h"
 
 /* File 2's names for the same functions and data. */
 #ifdef VERSION_F2
 #define D_00341EB0 func_00341EB0
-#define select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390 select_variant_f_motion_or_tick_when_already_selected_candidate_005BCC30
-#define configure_all_animation_tracks_from_category_motion_descriptor_candidate func_0057CC60
+#define Variant_KeepOrPickMotion select_variant_f_motion_or_tick_when_already_selected_candidate_005BCC30
+#define Effect_SetupMotionTracks func_0057CC60
 #endif
 
 /* A pose work that rises: its height (pos y) grows by a speed that itself grows each frame. */
@@ -137,11 +138,11 @@ void func_00554740(Obj250L *p, s32 k, s32 b, DrawObjFull *owner);
 void set_three_model_instance_scale_fields(void *o, f32 x, f32 y, f32 z);
 Obj250L *Effect_AllocForId(s16 id);
 void func_00548520(s32 owner, void *w, s32 a, s32 b, s32 c);
-void select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(DrawObjFull *o, s32 motion, f32 start);
+void Variant_KeepOrPickMotion(DrawObjFull *o, s32 motion, f32 start);
 void update_effect_subrecords_candidate(Obj250L *p);
 Shot *Shot_Alloc(s32 last);
 void Shot_Update(Shot *s);
-void configure_all_animation_tracks_from_category_motion_descriptor_candidate(DrawObjFull *o, s16 motion, f32 start,
+void Effect_SetupMotionTracks(DrawObjFull *o, s16 motion, f32 start,
                                                                               f32 blend);
 
 /* Finds the first live zone of kind 0x83 and the given sub-kind and, if the point is outside its outline, notes who
@@ -415,6 +416,70 @@ s32 find_fixed_interaction_pose(s32 id, DrawObjFull *o, f32 *pos, s32 *angle) {
     return 1;
 }
 
+typedef struct {
+    u8 pad0[0x820];
+    Mat44 *bones[1];    /* 0x820 */
+} BoneModel;
+
+extern f32 D_00239D20;
+extern f32 D_00239D24;
+void integrate_local_effect_motion(Obj250L *e);
+
+/* Step 0 of the coloured particle (Effect_SpawnRandomColourParticle): shortens its life by a random even amount,
+   puts it within 15 units of its bone on the character (kind 3: within 7 of its offset), gives it a random turn and
+   spin, a rise that grows with its kind and a slow drift, then moves it once (step 1 does so from then on).
+   File 1 only. */
+void Effect_StartColourParticle(Obj250L *e) {
+    LocalMotionView *v = (LocalMotionView *)e;
+    Mat44 *m;
+    s16 r;
+
+    e->act[0] = 1;
+    e->visible = 1;
+    r = random_number(1) & 0xE;
+    if (r >= e->unk240) {
+        r = 0;
+    }
+    e->timer1 -= r;
+    e->timer2 = r;
+    if (e->unk5 != 3) {
+        m = ((BoneModel *)((DrawObjFull *)e->target)->model)->bones[e->unk32[0]];
+        e->pos.x = m->m[3][0] + ((random_number(1) & 0x1F) - 0xF);
+        e->pos.y = m->m[3][1] + ((random_number(1) & 0x1F) - 0xF);
+        e->pos.z = m->m[3][2] + ((random_number(1) & 0x1F) - 0xF);
+    } else {
+        e->pos.x = e->ofs[0] + ((random_number(1) & 0xF) - 7);
+        e->pos.y = e->ofs[1] + ((random_number(1) & 0xF) - 7);
+        e->pos.z = e->ofs[2] + ((random_number(1) & 0xF) - 7);
+    }
+    v->angle = random_number(1);
+    v->accel[0] = 0.0f;
+    v->accel[1] = D_00239D20;
+    v->accel[2] = 0.0f;
+    v->angleZ = random_number(1);
+    v->vel[0] = 0.0f;
+    switch (e->unk5) {
+    case 0:
+        v->vel[1] = random_number(1) & 3;
+        v->vel[2] = (random_number(1) & 3) / 10.0f;
+        break;
+    case 1:
+        v->vel[1] = 1.0f + (random_number(1) & 3);
+        v->vel[2] = (random_number(1) & 0xF) / 10.0f;
+        break;
+    case 2:
+        v->vel[1] = 3.0f + (random_number(1) & 7);
+        v->vel[2] = (random_number(1) & 0x1F) / 10.0f;
+        break;
+    case 3:
+        v->vel[1] = 3.0f + (random_number(1) & 3);
+        v->vel[2] = (random_number(1) & 0x1F) / 10.0f;
+        break;
+    }
+    e->unkF0 = D_00239D24;
+    integrate_local_effect_motion(e);
+}
+
 /* Moves an effect's local offset by its speed (which accelerates), places the effect at its position plus the offset
    turned by its own angle, and when it falls to the floor level puts it on it, turns it a quarter turn left or right
    at random and starts its 15-frame end.
@@ -548,3 +613,87 @@ void init_model_bound_effect(Obj250L *e) {
     e->draw = Effect_DrawQueuedPart;
     e->owner = parent;
 }
+
+#ifdef VERSION_F1
+s32 Effect_UpdateOnJoint(Obj250L *e);
+void release_room_gated_effect_resources(Obj250L *e);
+void Effect_AdjustPartFade(Obj250L *e, f32 delta);
+
+/* Steps one of the three model works create_three_model_works makes. The main one (kind 0, then 4) puts out a
+   helper 0x6E every 15 frames while it follows its joint; kinds 1 to 3 just follow it. Once it is fading (act[1]),
+   after its wait the main one goes to kind 4 and moves the model's scale one step toward its target each frame,
+   and every fading work loses opacity until it hides.
+   File 1 only. */
+void Effect_UpdateModelWork(Obj250L *e) {
+    Obj250L *p;
+    DrawObjFull *owner = e->target;
+
+    switch (e->unk4) {
+    case 4:
+    case 0:
+        if (--e->timer0 == 0) {
+            e->timer0 = 0xF;
+            if ((p = Effect_AllocForId(0x6E)) != NULL) {
+                func_00554740(p, 1, e->unk5, owner);
+                if (e->unk32[0] != 0) {
+                    p->unk32[0] = 1;
+                    p->act[1] = 1;
+                    p->timer3 = -1;
+                    *(f32 *)&p->unk_C0 = *(f32 *)&e->unk_C0;
+                    p->unk214 -= p->unkF0 * (f32)(u32)e->act[3];
+                }
+            }
+        }
+        Effect_UpdateOnJoint(e);
+        break;
+    case 1:
+        if (Effect_UpdateOnJoint(e)) {
+            e->act[0] = 3;
+        }
+        break;
+    case 2:
+        Effect_UpdateOnJoint(e);
+        break;
+    case 3:
+        if (Effect_UpdateOnJoint(e)) {
+            e->act[0] = 3;
+        }
+        break;
+    default:
+        release_room_gated_effect_resources(e);
+        break;
+    }
+    if (e->act[1] != 0) {
+        if (e->timer3 < 0) {
+            switch (e->unk4) {
+            case 0:
+                if (e->act[2] == 0) {
+                    e->act[2] = 1;
+                } else {
+                    e->unk4 = 4;
+                }
+                break;
+            case 4:
+                e->act[3]++;
+                /* match: the base colour is read again for each argument, as the original does. */
+                set_three_model_instance_scale_fields(owner, *(volatile f32 *)&D_00239D14 + ((BurstStep *)e)->step[0] * (f32)(u32)e->act[3],
+                                                      *(volatile f32 *)&D_00239D18 + ((BurstStep *)e)->step[1] * (f32)(u32)e->act[3],
+                                                      *(volatile f32 *)&D_00239D18 + ((BurstStep *)e)->step[2] * (f32)(u32)e->act[3]);
+            case 1:
+            case 2:
+                e->unk214 -= e->unkF0;
+                if (e->unk214 < 0.0f) {
+                    e->unk214 = 0.0f;
+                    e->visible = 0;
+                    e->act[0] = 3;
+                }
+                Effect_AdjustPartFade(e, -*(f32 *)&e->unk_C0);
+                *(f32 *)&e->unk_C0 += e->unkF0;
+                break;
+            }
+        } else {
+            e->timer3--;
+        }
+    }
+}
+#endif

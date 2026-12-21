@@ -22,8 +22,8 @@ void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
 void request_random_actor_sound_variant(DrawObjFull *o);
 void Effect_RecordHeight(DrawObjFull *o);
 void request_class0_actor_sound(DrawObjFull *o, s32 a);
-void play_footstep_sound(DrawObjFull *o, s8 kind);
-void spawn_actor_surface_height_effects_by_mode_candidate(DrawObjFull *o, s32 a);
+void play_footstep_sound(DrawObjFull *o, s32 a);
+void Eff_SpawnWaterSplash(DrawObjFull *o, s32 which);
 void spawn_effect41_at_actor_node_xz_and_actor_height_candidate(DrawObjFull *o);
 
 /* The model's root part, whose offset the sinking sequence moves. */
@@ -35,6 +35,7 @@ typedef struct {
 extern Vec3 D_006D6F00;
 extern u8 D_006DC208[];
 extern u8 D_006DC210[];
+
 
 /* Runs a character's drop onto a surface: it looks at the floor under it to choose a fall, a landing or a sinking
    motion, plays it, and ends with the character knocked down.
@@ -129,7 +130,7 @@ void tick_secondary_three_surface_selected_fall_land_or_model_sink_sequence_cand
         or_primary_animation_track_flags_82(o);
         Char_StartMotion(o, 0x1019, 0.0f, 20.0f);
         activate_actor_animation_track_banks(o);
-        spawn_actor_surface_height_effects_by_mode_candidate(o, 1);
+        Eff_SpawnWaterSplash(o, 1);
         return;
     case 0xE:
         if (tick_actor_animation_tracks_candidate(o, o->motionSpeed) == 1) {

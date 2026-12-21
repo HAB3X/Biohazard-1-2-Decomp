@@ -21,6 +21,7 @@
 #include "doormot.h"
 #include "shot.h"
 #include "model.h"
+#include "batch_gameplay_step.h"
 
 extern u8 *D_00360104[];
 
@@ -61,6 +62,9 @@ s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
 void Char_StartMotion(DrawObjFull *o, s16 id, f32 start, f32 blend);
 void or_primary_animation_track_flags_82(DrawObjFull *o);
 void InteractionJob_FinishForPlayer(DrawObjFull *o);
+#ifdef VERSION_F2
+void func_00590380(DrawObjFull *o); /* File 2's InteractionJob_FinishForPlayer */
+#endif
 void func_00558440(DrawObjFull *o);
 void func_00590380(DrawObjFull *o);
 /* The character index, as a row number. */
@@ -70,6 +74,9 @@ s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how);
 s32 animation_event_crosses_frame_candidate_00543460(DrawObjFull *o, s32 layer, f32 frame, f32 speed);
 
 u8 classify_rotated_side_offset_forward_probe_surface_bits_candidate(DrawObjFull *o, s16 angle);
+#ifdef VERSION_F2
+u8 func_00559050(DrawObjFull *o, s16 angle); /* File 2's side probe, with a fifth answer */
+#endif
 void consume_motion_x_distance_budget_and_set_phase_when_nonpositive(Thing *t, s32 step);
 extern f32 D_0023BE50;
 extern f32 D_0023BE54;
@@ -93,7 +100,8 @@ extern f32 D_006D58F0[][6];
 s32 Player_GetHealthLevel(u8 player);
 
 /* In step 2 of its action, picks phase 3 or 4: by the chance table for its health level when the table is active,
-   otherwise by the motion frame (below 120: 4, 120 to 130: 3) while the pressed bit 0x20 is set, and then sends its state.
+   otherwise by the motion frame (below 120: 4, 120 to 130: 3) while the pressed bit 0x20 is set,
+           and then sends its state.
    Returns 1 when it sent the state. */
 s32 choose_phase_three_or_four_from_scripted_probability_or_frame120_to130_input_window(DrawObjFull *o);
 
@@ -105,7 +113,6 @@ typedef struct {
     s8 unkC;
 } AnimTrack;
 
-extern u8 gOptionsHalfRate[];
 s8 advance_animation_track_frame_and_boundary_flags(void *l, f32 speed);
 void Anim_PoseLayer(void *anim, f32 frame, u16 layer);
 
@@ -231,7 +238,8 @@ void initialize_numeric_action27_contact(DrawObjFull *o) {
 
 /* Rolls to one side (substate 0xD0 or 0xD1); by what the probe finds there it rolls on, stops after one of two
    distances and enters that follow-up substate, or stays in place.
-   File 1 only. */
+   Both games; File 2's side probe can also answer 4, handled like 0.
+   Both games. */
 void Char_StepSideRoll(DrawObjFull *o) {
     u8 side;
 
@@ -260,10 +268,13 @@ void Char_StepSideRoll(DrawObjFull *o) {
         activate_actor_animation_track_banks(o);
         break;
     case 2:
-        side =
-            classify_rotated_side_offset_forward_probe_surface_bits_candidate(o, o->act[1] == 0xD0 ? 0xC000 : 0x4000);
+        side = VER(classify_rotated_side_offset_forward_probe_surface_bits_candidate, func_00559050)(
+            o, o->act[1] == 0xD0 ? 0xC000 : 0x4000);
         switch (side) {
         case 0:
+#ifdef VERSION_F2
+        case 4:   /* File 2 has a fifth answer, handled like 0 */
+#endif
             tick_actor_animation_tracks_candidate(o, 1.0f);
             break;
         case 1:
@@ -320,12 +331,12 @@ void Char_StepSideRoll(DrawObjFull *o) {
 }
 
 /* Plays the motion of step 0xD2 or 0xD3, turns a quarter turn to that step's side and goes back to step 0xCD.
-   File 1 only. */
+   Both games. */
 void play_d2_d3_recovery_motion(DrawObjFull *o) {
     s32 angle;
 
     o->moveFlags |= 0x1F;
-    o->status |= 0x800000;
+    o->status |= VER(0x800000, 0x2000);   /* File 2 moved this bit */
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
         o->act[0] = 1;
@@ -478,6 +489,13 @@ s32 func_00558A50(void) {
 #ifdef NON_MATCHING   /* 1 word more than the original (93 vs 94): the original keeps the return-0 value out of the branch delay slot (a nop there) and ends the table and frame-window branches in one shared return 0 */
 
 /* Both games. */
+/* Draft, 2 words off: the original leaves the delay slot of the 130 test empty.
+   For an actor in step 2 of its action: with the chance table active (byte 0xBB4),
+           rolls against the chance for its health level (or levels 4 and 5 by flags)
+   and goes to phase 3 or 4; otherwise, inside the frame window 120 to 130 with flag 0x20 set,
+           goes to phase 3 (or 4 below 120) and sends its state.
+   Returns 1 when it sent the state.
+   Both games. */
 s32 choose_phase_three_or_four_from_scripted_probability_or_frame120_to130_input_window(DrawObjFull *o) {
     s32 level;
 
@@ -677,10 +695,10 @@ void delay_action3d_motion(DrawObjFull *o) {
 }
 
 /* Plays motion D_006D5988 without a shadow, completes the event job's request and stands.
-   File 1 only. */
+   Both games. */
 void play_ba0_flagged_action30(DrawObjFull *o) {
     o->moveFlags |= 0x1F;
-    o->status |= 0x800000;
+    o->status |= VER(0x800000, 0x2000);   /* File 2 moved this bit */
     o->flags |= 0x40;
     o->unk31[1] = 0xFF;
     o->castsShadow = 0;
@@ -707,7 +725,7 @@ void play_ba0_flagged_action30(DrawObjFull *o) {
         }
         break;
     case 3:
-        InteractionJob_FinishForPlayer(o);
+        VER(InteractionJob_FinishForPlayer, func_00590380)(o);
         o->motionKind = 0;
         o->unk548 &= ~1;
         o->act[0] = 1;
@@ -830,8 +848,8 @@ void set_actor_flag400_and_reset_motion_candidate(DrawObjFull *o) {
     Char_DropHeldItems(o, 0);
 }
 
-/* Sets a state flag on the actor for mode 1, or for mode 2 starts a random-length countdown and an effect, once. */
-/* NOT USED BY FILE 2: its own is in game/player/player_45_f2.c.
+/* NOT USED BY FILE 2: its own is in game/player/player_45_f2.c. */
+/* Sets a state flag on the actor for mode 1, or for mode 2 starts a random-length countdown and an effect, once.
    File 1 only. */
 /* match: each range bound is written out as its own ternary (the original evaluates the low bound twice), the
    remainder is a u16. */
@@ -973,7 +991,8 @@ void actor_action_one_state1f_secondary_noop(void) {
 
 /* Walks to the door spot, then plays the door's motion from the table and starts the door at the motion's event
    frame.
-   File 1 only. */
+   Both games; File 2 starts no door model program for actions 0x26 and 0x27.
+   Both games. */
 void Char_StepDoorMotion(DrawObjFull *o) {
     o->moveFlags |= 0xD;
     o->unk31[1] = 0xFF;
@@ -1029,7 +1048,9 @@ void Char_StepDoorMotion(DrawObjFull *o) {
         case 0x27:
             if (animation_event_crosses_frame_candidate_00543460(o, 0, D_006E78F0[o->doorAction].frame[CHAR_KIND(o)],
                                                                  o->motionSpeed)) {
-                func_00683D40(o, o->doorModel);
+#ifndef VERSION_F2
+                func_00683D40(o, o->doorModel);   /* File 2 does not start this door model */
+#endif
                 o->act[2] = 4;
             }
             break;
@@ -1172,3 +1193,66 @@ void reset_room_entity_payload_and_owner_change_queue_counts(void) {
     ((s32 *)D_0070F8B0)[0] = 0;
     ((s32 *)D_0070F8B0)[1] = 0;
 }
+
+#ifndef VERSION_F2
+/* Enters downed state (or action 4 death when idle) after clearing poison/bleed and setting the down timer.
+   File 1 only. */
+void Char_EnterDownOrDead(DrawObjFull *actor, u8 kind) {
+    DownActorView *o = (DownActorView *)actor;
+
+    o->status &= ~0x38;
+    o->status |= 0x80;
+    o->downTimer = gOptions.halfRate ? 3600 : 7200;
+    Char_Recover(actor, 5);
+    Char_Recover(actor, 8);
+    if (is_locally_controlled_actor(actor) == 1) {
+        clear_gameplay_ui_owner_gate_and_close_candidate();
+    }
+    if (is_session_offline() == 1) {
+        o->status &= ~0x80;
+        o->status |= 0x40000000;
+        Char_DropHeldItems(actor, 0);
+        o->motionKind = 0xA0;
+        o->act[0] = 4;
+        o->act[1] = 0;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        Char_SaveStart(actor);
+        serialize_actor_state_message_candidate(actor, 1);
+        Char_DropHeldItems(actor, 0);
+        return;
+    }
+    refresh_actor_b9b_class_from_flags_and_percentage_candidate(actor);
+    o->lifeState = 2;
+    switch (kind) {
+    case 0:
+        o->act[0] = 3;
+        o->act[1] = 0x11;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        Char_SaveStart(actor);
+        break;
+    case 1:
+        o->act[0] = 3;
+        o->act[1] = 0x10;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        Char_SaveStart(actor);
+        break;
+    case 2:
+    default:
+        o->motionKind = 0;
+        o->unk548 &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        Char_SaveStart(actor);
+        Char_StartMotion(actor, 0x2050, 0.0f, 10.0f);
+        activate_actor_animation_track_banks(actor);
+        break;
+    }
+    serialize_actor_state_message_candidate(actor, 1);
+    set_actor_flag400_and_reset_motion_candidate(actor);
+}
+#endif

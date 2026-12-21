@@ -54,16 +54,14 @@ extern EnemySet gEnemySets[];
 
 void activate_actor_animation_track_banks(Thing *t);
 void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
-void func_005AF150(Thing *t);
 void AlphaHunter_ClearAim();
-s32 func_005E43C0(Thing *t);
+s32 AlphaHunter_TryStartAttack(Thing *t);
 void Enemy_ForgetTargets(Thing *t);
 RelocRecord *lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(u16 a, u16 b, u16 slot);
 void Enemy_UpdateChaseGoal(Thing *t, s32 a);
 void Enemy_UpdateRouteGoal(Thing *t, s32 restart, s8 group);
 void AlphaHunter_ChangeMotionNoBlend(Thing *t, s32 a);
 s16 sample_factor_scaled_actor_timer_from_eight_value_row_candidate(u8 row);
-void AlphaHunter_ChangeAction(Thing *t, s32 a, s32 b);
 void AlphaHunter_ChangeMotion(Thing *t, s32 motion);
 s32 Thing_PickTarget(Thing *t, s32 range);
 s32 Thing_TurnBy(Thing *t, s16 diff, s16 step);
@@ -157,7 +155,7 @@ void AlphaHunter_ChaseTarget(Thing *t) {
             if ((s16)frames <= 0) {
                 *(s16 *)t->unkC = 0;
             }
-        } else if (func_005E43C0(t) != 0) {
+        } else if (AlphaHunter_TryStartAttack(t) != 0) {
             AlphaHunter_ClearAim(t);
             break;
         }
@@ -193,63 +191,6 @@ void AlphaHunter_ChaseTarget(Thing *t) {
         t->timer1 = frames;
         if ((s16)frames <= 0) {
             AlphaHunter_ChangeAction(t, 1, 4);
-        }
-        break;
-    }
-}
-
-/* Action 1, step 4. Closes in on its target with motion 3, with a half turn first when the target is within 200 and
-   almost behind it. Goes to step 0 when it loses the target and to step 3 when the timer runs out.
-   File 1 only. */
-void AlphaHunter_ApproachTarget(Thing *t) {
-    s32 frames;
-
-    switch (t->act[2]) {
-    case 0:
-        t->act[2]++;
-        Enemy_UpdateChaseGoal(t, 0);
-        AlphaHunter_ChangeMotion(t, 3);
-        activate_actor_animation_track_banks(t);
-        AlphaHunter_ClearAim(t);
-        break;
-    case 1:
-        if (*(s16 *)t->unkC != 0) {
-            frames = *(s16 *)t->unkC - 1;
-            *(s16 *)t->unkC = frames;
-            if ((s16)frames <= 0) {
-                *(s16 *)t->unkC = 0;
-            }
-        } else if (func_005E43C0(t) != 0) {
-            AlphaHunter_ClearAim(t);
-            break;
-        }
-        tick_actor_animation_tracks_candidate(t, 1.0f);
-        Enemy_UpdateChaseGoal(t, 1);
-        AlphaHunter_TurnTowardPoint(t, (f32 *)t->unkC44, 0x200);
-        AlphaHunter_AimBodyAtTarget(t, 1);
-        if (!(Thing_PickTarget(t, 0xFA) & 0xFF)) {
-            AlphaHunter_ChangeAction(t, 1, 0);
-            break;
-        }
-        frames = t->timer1 - 1;
-        t->timer1 = frames;
-        if ((s16)frames <= 0) {
-            AlphaHunter_ChangeAction(t, 1, 3);
-            break;
-        }
-        if (t->targetDist <= 200.0f && (t->targetAngle >= 0x6000 || t->targetAngle < -0x5FFF)) {
-            t->act[2]++;
-            AlphaHunter_ChangeMotion(t, 0x1C);
-            AlphaHunter_ClearAim(t);
-        }
-        break;
-    case 2:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
-            t->act[2] = 1;
-            t->rot[1] = t->rot[1] - 0x8000;
-            AlphaHunter_ChangeMotionNoBlend(t, 3);
-            activate_actor_animation_track_banks(t);
-            AlphaHunter_ClearAim(t);
         }
         break;
     }
@@ -468,6 +409,131 @@ void AlphaHunter_RecoverFromHit(Thing *t) {
     }
 }
 
+extern f32 D_00239E18;
+void flvecRotY(void *lpvec, f32 angle);
+s32 flip_cached_target_bearing_half_turn_and_return_signed16_candidate(Thing *t, Thing *target);
+
+/* Step 3 of the hurt action: turns to face whoever hit it (partner), or away from them when the hit landed behind
+   (hitWhere), and hops away from them at 5 units a frame, backward or forward, with an upward speed of 12 (motion
+   0x1A or 0x1B). It
+   lands on the floor with motion 5 and then picks a target and its next action, or idles.
+   File 1 only. */
+void AlphaHunter_HopFromHit(Thing *t) {
+    Thing *target = t->partner;
+    s16 yaw;
+    s32 motion;
+    f32 floorY;
+    u8 kind;
+
+    switch (t->act[2]) {
+    case 0:
+        t->unkC70 = *D_006F4CD8[0]->pose;
+        t->unk1AC = t->unkC70;
+        t->unk1BC = t->unk1AC;
+        t->act[2]++;
+        yaw = flip_cached_target_bearing_half_turn_and_return_signed16_candidate(t, target);
+        if (t->hitWhere != 0) {
+            t->rot[1] = yaw ^ 0x8000;
+            t->unkD4 = 5.0f;
+            motion = 0x1B;
+        } else {
+            t->rot[1] = yaw;
+            t->unkD4 = -5.0f;
+            motion = 0x1A;
+        }
+        t->unkD0 = 0.0f;
+        t->unkCC = 0.0f;
+        flvecRotY(&t->unkCC, D_00239E18 * (s32)(u16)t->rot[1] / 65536.0f);
+        t->unkD0 = 12.0f;
+        *(s16 *)t->unk10 = 0;
+        AlphaHunter_ChangeMotion(t, motion);
+        break;
+    case 1:
+        t->unkC70 = *D_006F4CD8[0]->pose;
+        t->unk1AC = t->unkC70;
+        t->unk1BC = t->unk1AC;
+        tick_actor_animation_tracks_candidate(t, 1.0f);
+        func_003404F0(t->pos, t->pos, &t->unkCC);
+        t->unkD0 += D_00239E3C;
+        floorY = Coll_GetFloorHeight(t->pos, &kind, 0xFF);
+        if (!(floorY < t->pos[1])) {
+            t->act[2]++;
+            t->noFloor = 0;
+            t->pos[1] = floorY;
+            *(s16 *)t->unk10 = 1;
+            AlphaHunter_ChangeMotion(t, 5);
+        }
+        break;
+    case 2:
+        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+            if (Thing_PickTarget(t, 0xFA) != 0) {
+                AlphaHunter_ChooseNextAction(t);
+            } else {
+                AlphaHunter_StartIdleOrRoam(t);
+            }
+        }
+        break;
+    }
+}
+
+/* Step 7 of the hurt action: the same hop, kept from being hit again (enemyFlags bit 0), ending in step 5 of the
+   hurt action (AlphaHunter_KnockedDown).
+   File 1 only. */
+void AlphaHunter_HopFromHitThenKnockDown(Thing *t) {
+    Thing *target = t->partner;
+    s16 yaw;
+    s32 motion;
+    f32 floorY;
+    u8 kind;
+
+    t->enemyFlags |= 1;
+    switch (t->act[2]) {
+    case 0:
+        t->unkC70 = *D_006F4CD8[0]->pose;
+        t->unk1AC = t->unkC70;
+        t->unk1BC = t->unk1AC;
+        t->act[2]++;
+        yaw = flip_cached_target_bearing_half_turn_and_return_signed16_candidate(t, target);
+        if (t->hitWhere != 0) {
+            t->rot[1] = yaw ^ 0x8000;
+            t->unkD4 = 5.0f;
+            motion = 0x1B;
+        } else {
+            t->rot[1] = yaw;
+            t->unkD4 = -5.0f;
+            motion = 0x1A;
+        }
+        t->unkD0 = 0.0f;
+        t->unkCC = 0.0f;
+        flvecRotY(&t->unkCC, D_00239E18 * (s32)(u16)t->rot[1] / 65536.0f);
+        t->unkD0 = 12.0f;
+        *(s16 *)t->unk10 = 0;
+        AlphaHunter_ChangeMotion(t, motion);
+        break;
+    case 1:
+        t->unkC70 = *D_006F4CD8[0]->pose;
+        t->unk1AC = t->unkC70;
+        t->unk1BC = t->unk1AC;
+        tick_actor_animation_tracks_candidate(t, 1.0f);
+        func_003404F0(t->pos, t->pos, &t->unkCC);
+        t->unkD0 += D_00239E3C;
+        floorY = Coll_GetFloorHeight(t->pos, &kind, 0xFF);
+        if (!(floorY < t->pos[1])) {
+            t->act[2]++;
+            t->noFloor = 0;
+            t->pos[1] = floorY;
+            *(s16 *)t->unk10 = 1;
+            AlphaHunter_ChangeMotion(t, 5);
+        }
+        break;
+    case 2:
+        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+            AlphaHunter_ChangeAction(t, 3, 5);
+        }
+        break;
+    }
+}
+
 /* Action 4, step 4. Dead: lies still, fades out and is hidden. Once its set's timer is off and there is a place for
    it to come back, it goes there with full health and starts action 10.
    File 1 only. */
@@ -528,87 +594,6 @@ void AlphaHunter_FadeOutAndRelocate(Thing *t) {
                 t->noFloor = 1;
                 AlphaHunter_ChangeAction(t, 0xA, record->unk0);
             }
-        }
-        break;
-    }
-}
-
-/* Action 10, step 2. Waits until its set starts and then as many seconds as the set says, plays motion 0x19 and then
-   0x18 while its alpha runs down from 0xFF, and chooses to idle or roam.
-   File 1 only. */
-void AlphaHunter_AppearAfterDelay(Thing *t) {
-    s32 frames;
-
-    t->noHitTimer = 0xFF;
-    t->enemyFlags |= 0x209;
-    switch (t->act[2]) {
-    case 0:
-        t->act[2]++;
-        t->visible = 1;
-        t->posture = 0;
-        t->weight = 0x64;
-        AlphaHunter_ChangeMotion(t, 0);
-        activate_actor_animation_track_banks(t);
-        break;
-    case 1:
-        if (gEnemySets[t->set].released != 0) {
-            t->act[2]++;
-            t->timer1 = (s16)gEnemySets[t->set].startDelay * 60 / gFrameStep;
-            t->unkC2B = 0;
-            conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x32);
-        }
-        tick_actor_animation_tracks_candidate(t, 0.0f);
-        break;
-    case 2:
-        tick_actor_animation_tracks_candidate(t, 0.0f);
-        frames = t->timer1 - 1;
-        t->timer1 = frames;
-        if ((s16)frames <= 0) {
-            t->act[2]++;
-            t->timer1 = 0x1E;
-            t->unkCA0 = 1;
-            t->unkCA1 = 0xFF;
-            AlphaHunter_ChangeMotion(t, 0x19);
-            func_005AF150(t);
-        }
-        break;
-    case 3:
-        if (t->unkCA1 >= 3) {
-            t->unkCA1 -= 3;
-        } else {
-            t->unkCA1 = 0;
-        }
-        frames = t->timer1 - 1;
-        t->timer1 = frames;
-        if ((s16)frames <= 0) {
-            t->act[2]++;
-        }
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
-            t->act[2] = 5;
-            t->parts[1] = 0;
-            t->unkCA0 = -1;
-            t->unkCA1 = 0xFF;
-            AlphaHunter_ChangeMotion(t, 0x18);
-        }
-        break;
-    case 4:
-        if (t->unkCA1 >= 0x3C) {
-            t->unkCA1 -= 0x3C;
-        } else {
-            t->unkCA1 = 0;
-        }
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
-            t->act[2]++;
-            t->parts[1] = 0;
-            t->unkCA0 = -1;
-            t->unkCA1 = 0xFF;
-            AlphaHunter_ChangeMotion(t, 0x18);
-            t->weight = get_actor_weight(t);
-        }
-        break;
-    case 5:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
-            AlphaHunter_StartIdleOrRoam(t);
         }
         break;
     }

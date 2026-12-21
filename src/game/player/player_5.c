@@ -20,13 +20,13 @@ s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
 s32 refresh_actor_b9b_class_from_flags_and_percentage_candidate(DrawObjFull *obj);
 void start_actor_ce8_highbyte_increase(DrawObjFull *o, s32 a, s32 b);
 void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
-extern u8 gOptionsHalfRate[];
 extern u16 D_006E77B0[][4];
 void Job_SendOwnKind4ToStep5(void *h);
 s32 is_locally_controlled_actor(DrawObjFull *o);
 s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how);
 typedef struct MotionSet MotionSet;
-void initialize_each_bank_track_and_store_motion_selector_candidate(DrawObjFull *o, MotionSet *ms, s32 motion, f32 start, f32 blend);
+void initialize_each_bank_track_and_store_motion_selector_candidate(DrawObjFull *o, MotionSet *ms, s32 motion,
+        f32 start, f32 blend);
 
 /* Action one's base state again: idle motion 0x2050 (what the held and played motion states end in). */
 #define RETURN_TO_ACTION_ONE_IDLE(o, blend) \
@@ -40,13 +40,13 @@ void initialize_each_bank_track_and_store_motion_selector_candidate(DrawObjFull 
     Char_StartMotion(o, 0x2050, 0.0f, blend); \
     activate_actor_animation_track_banks(o)
 
-u8 func_00550F10(s32 which, DrawObjFull *o);
+#include "lift_zone.h"
 
 s16 Char_GetTurnSpeed(DrawObjFull *o);
 
 void Effect_RecordHeight(DrawObjFull *o);
-void play_footstep_sound(DrawObjFull *o, s8 kind);
-void spawn_actor_surface_height_effects_by_mode_candidate(DrawObjFull *o, s32 a);
+void play_footstep_sound(DrawObjFull *o, s32 a);
+void Eff_SpawnWaterSplash(DrawObjFull *o, s32 which);
 
 s32 animation_event_crosses_frame_candidate_00543460(DrawObjFull *o, s32 layer, f32 frame, f32 speed);
 
@@ -114,7 +114,7 @@ void actor_action_one_state0f_motion205d(DrawObjFull *o) {
         }
         break;
     case 3:
-        switch (func_00550F10(0, o)) {
+        switch ((u8)Zone_CheckLiftFloor(0, o)) {
         case 0:
             o->act[0] = 1;
             o->act[1] = 0x34;
@@ -164,7 +164,7 @@ void actor_action_one_state10_motion205e(DrawObjFull *o) {
         }
         break;
     case 3:
-        switch (func_00550F10(1, o)) {
+        switch ((u8)Zone_CheckLiftFloor(1, o)) {
         case 0:
             o->act[0] = 1;
             o->act[1] = 0x34;
@@ -505,6 +505,9 @@ void actor_action_one_state20_motion204d(DrawObjFull *o) {
 
 /* NOT USED BY FILE 2: its own is in game/player/player_47_f2.c.
    File 1 only. */
+/* Plays the list of motions of action 1 step 0x21 or 0x22, turning a remote player by the stored step meanwhile, then
+   returns the character to idle.
+   File 1 only. */
 void actor_action_one_states21_22_motion(DrawObjFull *o) {
     o->moveFlags |= 0xD;
     if (Char_TakeMotionChange(o)) {
@@ -531,7 +534,8 @@ void actor_action_one_states21_22_motion(DrawObjFull *o) {
         o->act[2]++;
         o->motionSpeed = 1.0f;
         /* match: the record pointer is read through an integer address, so no register keeps it across the calls */
-        Char_StartMotion(o, (s16)(*(MotRec **)((s32)o + 0xB8C))->motion, (*(MotRec **)((s32)o + 0xB8C))->start, (*(MotRec **)((s32)o + 0xB8C))->blend);
+        Char_StartMotion(o, (s16)(*(MotRec **)((s32)o + 0xB8C))->motion, (*(MotRec **)((s32)o + 0xB8C))->start,
+                (*(MotRec **)((s32)o + 0xB8C))->blend);
         FIELD(o, MotRec *, 0xB8C) += 1;
         if (o->kind != gGame.playerNo) {
             FIELD(o, s16, 0xC4E) = 0;
@@ -552,7 +556,8 @@ void actor_action_one_states21_22_motion(DrawObjFull *o) {
             if ((*(MotRec **)((s32)o + 0xB8C))->motion == 0xFFFF) {
                 o->act[2]++;
             } else {
-                Char_StartMotion(o, (s16)(*(MotRec **)((s32)o + 0xB8C))->motion, (*(MotRec **)((s32)o + 0xB8C))->start, (*(MotRec **)((s32)o + 0xB8C))->blend);
+                Char_StartMotion(o, (s16)(*(MotRec **)((s32)o + 0xB8C))->motion,
+                        (*(MotRec **)((s32)o + 0xB8C))->start, (*(MotRec **)((s32)o + 0xB8C))->blend);
                 FIELD(o, MotRec *, 0xB8C) += 1;
             }
         }
@@ -925,13 +930,15 @@ void actor_action_one_states48_49_direct(DrawObjFull *o) {
             FIELD(o, u8, 0xCE0) = 0;
             FIELD(o, u8, 0xCE1) = (u8)o->motionGroup != 0;
             or_primary_animation_track_flags_82(o);
-            initialize_each_bank_track_and_store_motion_selector_candidate(o, o->motions[1], FIELD(o, s16, 0x522), 0.0f, 0.0f);
+            initialize_each_bank_track_and_store_motion_selector_candidate(o, o->motions[1], FIELD(o, s16, 0x522),
+                    0.0f, 0.0f);
             break;
         case 0x49:
             FIELD(o, u8, 0xCE0) = 0;
             FIELD(o, u8, 0xCE1) = 10;
             or_primary_animation_track_flags_82(o);
-            initialize_each_bank_track_and_store_motion_selector_candidate(o, o->motions[2], FIELD(o, s16, 0x522), 0.0f, 0.0f);
+            initialize_each_bank_track_and_store_motion_selector_candidate(o, o->motions[2], FIELD(o, s16, 0x522),
+                    0.0f, 0.0f);
             break;
         }
         break;
@@ -1138,6 +1145,7 @@ void actor_action_one_state57_align_mode3(DrawObjFull *o) {
     }
 }
 
+
 /* File 1 only. */
 void actor_action_one_state58_vertical(DrawObjFull *o) {
     o->moveFlags |= 0x17;
@@ -1189,7 +1197,7 @@ void actor_action_one_state58_vertical(DrawObjFull *o) {
         or_primary_animation_track_flags_82(o);
         Char_StartMotion(o, 0x1019, 0.0f, 20.0f);
         activate_actor_animation_track_banks(o);
-        spawn_actor_surface_height_effects_by_mode_candidate(o, 1);
+        Eff_SpawnWaterSplash(o, 1);
         break;
     case 5:
         if (tick_actor_animation_tracks_candidate(o, o->motionSpeed) == 1) {

@@ -7,10 +7,12 @@
 #include "options.h"
 #include "relation.h"
 #include "room.h"
+#include "sliding_model_f1.h"
 #include "thing.h"
 #include "game.h"
 #include "talkcond.h"
 #include "vu0.h"
+#include "actor_step.h"
 
 #define OUR_ACTOR (&gPlayers[gGame.playerNo])
 
@@ -19,28 +21,6 @@ typedef struct {
     u16 flag[2];
 } FlagPair;
 
-typedef struct {
-    s8 live;            /* 0x00 */
-    s8 shown;           /* 0x01 */
-    u8 unk2[0x38 - 2];
-    f32 x;              /* 0x38 */
-} XLink;
-
-typedef struct {
-    u8 unk0[0x30];
-    f32 x;              /* 0x30 */
-    u8 unk34[0x64 - 0x34];
-    XLink *link;        /* 0x64 */
-} XBound;
-
-typedef struct {
-    u8 unk0[6];
-    u8 index;           /* 0x06 */
-    u8 unk7[0xD8 - 7];
-    f32 dx;             /* 0xD8 */
-    u8 unkDC[0xC40 - 0xDC];
-    XBound *bound;      /* 0xC40 */
-} XMover;
 extern f32 D_00239EA0;
 extern f32 D_00239EA4;
 extern f32 D_00239EA8;
@@ -61,7 +41,7 @@ void Job_Clear(void *j);
 void Actor_QueueReaction(void *o, u8 code);
 void EvFlag_PutAsOurs(u32 flag, s32 on);
 void integrate_slider_velocity(void *t);
-void apply_x_displacement_to_bound_pose_and_linked_entity_candidate(XMover *o);
+void apply_x_displacement_to_bound_pose_and_linked_entity_candidate(SlidingModel *o);
 void emit_grid_sized_rectangle_from_signed_coordinates_candidate(s16 x, s16 y, s16 w, s16 h, u32 color);
 void *Effect_SpawnStandard(Mat44 *m, f32 *ofs, s32 mask, s16 id,
                                                                             s32 variant, s32 flags);
@@ -137,16 +117,16 @@ void begin_negative_x_acceleration_after_signed_timer_expiry_candidate(DrawObjFu
         o->timer0 = 0xB4;
     } else {
         integrate_slider_velocity(o);
-        apply_x_displacement_to_bound_pose_and_linked_entity_candidate((XMover *)o);
+        apply_x_displacement_to_bound_pose_and_linked_entity_candidate((SlidingModel *)o);
     }
 }
 
 /* Copies the sliding model's matrix from the room, moved along x by dx, and gives dx to the thing linked to it when
    that one is shown.
    File 1 only. */
-void apply_x_displacement_to_bound_pose_and_linked_entity_candidate(XMover *o) {
-    flmatCopy((Mat44 *)o->bound, &D_00470090.partMtx[o->index]);
-    o->bound->x += o->dx;
+void apply_x_displacement_to_bound_pose_and_linked_entity_candidate(SlidingModel *o) {
+    flmatCopy(&o->bound->matrix, &D_00470090.partMtx[o->index]);
+    o->bound->matrix.m[3][0] += o->dx;
     if (o->bound->link != NULL && o->bound->link->live != 0 && o->bound->link->shown != 0) {
         o->bound->link->x = o->dx;
     }
@@ -184,3 +164,36 @@ void spawn_yaw_effect5c_then_selector5_directional_burst_candidate(f32 *pos, s32
     Effect_SpawnStandard(&m, pos, D_006DE4DC[0], 0x5C, 0, 0x1A193);
     spawn_table_counted_directional_type19_effect_burst_candidate(pos, yaw, 5);
 }
+
+#ifndef VERSION_F2
+Obj250L *Effect_Spawn(
+    Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update);
+
+/* Spawns effect 0x5C at pos turned by yaw, three rotated pairs of effects 0x3C and 0x3D, and optional sound sfx.
+   File 1 only. */
+void Eff_SpawnTurned5cPairs(void *pos, s32 yaw, s32 sfx) {
+    Vec3 world;
+    Mat44 m;
+    ThreeOffsetVecs offsets = D_006D7D70;
+    Obj250L *e;
+    s32 i;
+
+    flmatInit((f32 *)&m);
+    func_00340310(0, (s16)yaw, 0, &m);
+    e = Effect_Spawn(
+        &m, pos, D_006DE4DC[0], 0x5C, 0, 0x1A193, Effect_UpdateSimple);
+    if (e != NULL) {
+        e->unk23E = 0x100;
+        e->scale = 0.5f;
+    }
+    for (i = 0; i < 3; i++) {
+        flvecApplyMat33(&world.x, &offsets.v[i].x, (f32 *)&m);
+        func_003404F0(&world.x, pos, &world.x);
+        Effect_SpawnStandard(&m, &world.x, -1, 0x3C, 1, 0x1A193);
+        Effect_SpawnStandard(&m, &world.x, -1, 0x3D, 1, 0x1A193);
+    }
+    if (sfx != -1) {
+        request_bank2_sound_remapped(pos, sfx);
+    }
+}
+#endif

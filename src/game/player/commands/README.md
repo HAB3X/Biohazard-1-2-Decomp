@@ -18,7 +18,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `route_actor_command_transition_result_or_retry_related_record_candidate` | Runs an NPC's conversation turn while it lives; when it is dying or dead, notes that (state 3 or 4) and tells the others |
+| `Command_RouteResult` | Runs an NPC's conversation turn while it lives; when it is dying or dead, notes that (state 3 or 4) and tells the others |
 | `poll_actor_command_transition_and_route_primary_state_candidate` | Waits for an NPC's life to settle: alive, it is shown again and goes to state 2 with its way dropped; dead, it goes to state 4 |
 | `set_actor_ad5_selected_action_snapshot_and_publish_selector_three_candidate` | Starts action 1 at step sel, or at 0x71 or 0x72 for pending interaction 0xD or 0xE, and tells the others |
 | `set_actor_secondary8c_or8d` | Puts the actor in action 1 with substate 0x8C when it was in one of 0x88 to 0x8B and substate 0x8D otherwise, and saves its start state |
@@ -51,6 +51,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `func_005F60B0` | Returns 0 |
 | `func_005F60C0` | Returns 0 |
 | `func_005F61B0` | Returns 0 |
+| `Char_StepCddEdgeAction` | Ticks the 0xCDD struggle counter for motion set 0x304 and routes edge buttons 8 or 4 to action 0x82 or 0x83 |
 
 ### [commands_f1.c](commands_f1.c)
 
@@ -115,6 +116,7 @@ Drafts that do not match the game yet: `tick_actor_route_endpoint_and_room_trans
 | `actor_command_post_update_original_noop` | Empty (a debug hook) |
 | `flush_queued_actor_control_publication_candidate` | Plays the NPC's queued pack_actor_transition_selector_message_and_update_local_record_mirror_candidate request (0x1139), once |
 | `publish_actor_transition_pair_payload_candidate` | Queues message 1 for id with the bytes 1, 1, b, c for our player |
+| `tick_actor_saved_transform_restore_sequence_candidate` | Restores an NPC to its saved stand position and heading, waits five frames, and walks it back onto the floor |
 
 ### [commands_4.c](commands_4.c)
 

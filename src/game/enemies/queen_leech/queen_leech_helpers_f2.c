@@ -26,7 +26,7 @@ extern DrawObjFull gPlayers[];
 extern s16 D_24B210;
 s32 Char_IsOutOfGame(ActorF2 *a, s32 x);
 f32 Thing_MeasurePlayerDistance(ActorF2 *t, s8 p);
-s32 test_actor_category_two_substate_forty_one_candidate(ActorF2 *a);
+s32 Char2_IsInMotion41(ActorF2 *a);
 s32 is_session_submode_1_or_2(void);
 void conditionally_encode_actor_action_and_flush_changed_record_candidate(ActorF2 *a, s8 se);
 
@@ -64,7 +64,7 @@ u8 QueenLeech_FindNearestPlayer(ActorF2 *who) {
            that is entry 0xFF, past the table. */
         if (Char_IsOutOfGame((ActorF2 *)&gPlayers[D_24B210], 0) == 0
             && !(((ActorF2 *)&gPlayers[best])->unkBB8 & 8)
-            && test_actor_category_two_substate_forty_one_candidate((ActorF2 *)&gPlayers[D_24B210]) == 0) {
+            && Char2_IsInMotion41((ActorF2 *)&gPlayers[D_24B210]) == 0) {
             dist = Thing_MeasurePlayerDistance(who, D_24B210);
             if (dist < bestDist) {
                 best = D_24B210;

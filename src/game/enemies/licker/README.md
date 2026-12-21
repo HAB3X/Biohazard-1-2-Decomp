@@ -8,6 +8,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [actions_f1.c](actions_f1.c)
+
+**File 1 only.**
+
+### [bearing.c](bearing.c)
+
+### [goal_vectors.c](goal_vectors.c)
+
 ### [licker.c](licker.c)
 
 | Function | What it does |
@@ -55,12 +63,19 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Licker_ChooseNextAction` | Picks the next action toward its target when a step has finished, unless scenario 2 wants it elsewhere |
-| `transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0` | Starts an action at a step: remembers the old action, clears act[2] and act[3], sets the step's timers and tells the others |
+| `Licker_ChangeAction` | Starts an action at a step: remembers the old action, clears act[2] and act[3], sets the step's timers and tells the others |
 | `request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810` | Starts a motion from a frame, blending -6 into motions 0x15 to 0x17 and 10 frames in action 1 (not from a few motions); a motion that is playing already plays ... |
 | `Licker_LeaveRestingPoseStep` | Stages 10 to 13 of act[2] that several steps share: motion 0x15 leaves the resting crouch, and motion 0x16 (0x17 on the ceiling) takes it up again, then the ... |
 | `Licker_PickIdleStep` | Starts an idle step of action 1: from the plain idle it picks at random one of four idle steps (0 to 3), leaving its resting crouch first, then sets the step's ... |
 | `Licker_ClearLookHistory` | Clears the numbers the look-around step keeps between frames |
 | `Licker_AfterHitStep` | Goes on after a hit |
+
+### [licker_choose_close_attack.c](licker_choose_close_attack.c)
+
+| Function | What it does |
+|---|---|
+| `Licker_PitchToSlope` | Pitches rot[0] to match the floor slope ahead while walking on the ground |
+| `Licker_ChooseCloseAttack` | Selects the licker's attack or reposition step from its posture (floor, wall, ceiling), bearing, and vertical gap |
 
 ### [licker_crouch_wait.c](licker_crouch_wait.c)
 
@@ -149,11 +164,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Licker_HideInFlaggedRooms` | Hides the licker in scenarios 0x15 to 0x17 while the event flag with the number of the room we see is set |
 | `Licker_GetFacingAngle` | Returns which way it faces: its yaw, or on the ceiling a fixed direction turned by its yaw and its tilt |
 
+### [licker_pounce.c](licker_pounce.c)
+
+| Function | What it does |
+|---|---|
+| `Licker_PounceStep` | Action 2, step 2 |
+
 ### [licker_probe_surfaces_f1.c](licker_probe_surfaces_f1.c)
 
 **File 1 only.**
-
-Drafts that do not match the game yet: `Licker_ProbeSurfaces`.
 
 ### [licker_reach_for_target.c](licker_reach_for_target.c)
 
@@ -171,8 +190,6 @@ Drafts that do not match the game yet: `Licker_ProbeSurfaces`.
 | `Licker_ReviveOtherSideStep` | Action 4, step 5 |
 | `transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005FC950` | Starts an action at a step: remembers the old action, clears act[2] and act[3], sets the step's timers and tells the others |
 | `Licker_ApplyTiltAndMove` | Builds its tilt from the surface it holds on to and moves it for this frame |
-
-Drafts that do not match the game yet: `Licker_ProbeSurfaces`.
 
 ### [licker_start_and_recoil_f2.c](licker_start_and_recoil_f2.c)
 
@@ -192,17 +209,17 @@ Drafts that do not match the game yet: `Licker_ProbeSurfaces`.
 
 | Function | What it does |
 |---|---|
-| `Licker_WalkRouteStep` | Action 1, step 1 |
+| `Licker_ChangeSurfaceStep` | Action 1, step 15 (File 2: step 12) |
+| `Licker_WalkToGoalStep` | Action 1, step 18 |
 | `Licker_RestWhileFlagStep` | Action 1, step 19 |
-| `Licker_PounceStep` | Action 2, step 2 |
 | `Licker_HoldTargetStep` | Action 2, step 3 |
 | `Licker_ReturnFromHidingStep` | Action 5, step 1 |
 | `Licker_DropInStep` | Action 5, step 2 |
 | `Licker_PickResponseAction` | The licker picks how to answer its target (keep its distance, go for it, or attack when close), seeing 300 units all round from the ceiling and 600 units ... |
-| `Licker_ReactToTarget` | The licker picks its next action toward its target unless scenario 2 sends it elsewhere first, idling when the target interests it too little and turning to ... |
 | `Licker_BuildMatrixAndMove` | Builds the licker's matrix from its rotation (and the tilt of the wall or ceiling it holds), moves it by its own movement and the outside push stored for this ... |
 | `Licker_RestoreStepMotion` | Goes back to the motion of the given step after the licker has changed to another surface |
 | `Licker_GetHeadingToPoint` | Returns the heading from the licker to a point, as seen on the surface it holds on to |
+| `Licker_ReactToTarget` | The licker picks its next action toward its target unless scenario 2 sends it elsewhere first, idling when the target interests it too little and turning to ... |
 
 Drafts that do not match the game yet: `Licker_KnockedOffSurfaceStep`.
 
@@ -243,5 +260,42 @@ Drafts that do not match the game yet: `Licker_KnockedOffSurfaceStep`.
 | `tick_spin_in_place` | Action 1, step 3 |
 | `Licker_FadeOutStep` | Action 4, step 8 |
 | `Licker_HiddenSignalStep` | Action 5, step 4 |
+
+### [licker_walk_route.c](licker_walk_route.c)
+
+| Function | What it does |
+|---|---|
+| `Licker_WalkRouteStep` | Action 1, step 1 |
+
+### [probe_surfaces.c](probe_surfaces.c)
+
+| Function | What it does |
+|---|---|
+| `Licker_ProbeSurfaces` | Looks for a wall to hold on to: casts four lines out from the licker, one on each side along x and z, keeps the nearest wall hit, writes its normal and point ... |
+
+### [reactions.c](reactions.c)
+
+| Function | What it does |
+|---|---|
+| `Licker_TurnToSurface` | Turns toward the nearest cardinal wall or the saved reference vector before advancing to wall climb |
+| `Licker_RecoilAndFall` | Pushes the licker horizontally away from its attacker in motion 0x28 and drops it to the floor |
+| `Licker_StepHeadTrack` | Interpolates clamped head-track angles toward target and updates bone 15 and 21 transforms |
+| `Licker_StepRandomHeadTrack` | Steps the licker's random two-axis head-look cycle (cmd 1 starts a look, cmd 2 returns to neutral, cmd 0 holds) |
+
+### [step_tables_f1.c](step_tables_f1.c)
+
+**File 1 only.**
+
+### [step_tables_f2.c](step_tables_f2.c)
+
+**File 2 only.**
+
+### [surface_vectors_f1.c](surface_vectors_f1.c)
+
+**File 1 only.**
+
+### [surface_vectors_f2.c](surface_vectors_f2.c)
+
+**File 2 only.**
 
 Made by `tools/signs.py`.

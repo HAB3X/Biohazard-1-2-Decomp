@@ -110,7 +110,7 @@ pictures (netwk.tex).
 |---|---|
 | The scroll bar | `src/online/lobby/menus/scroll_bar_f1.c`, `Lobby_RunScrollBar` (File 2: `option_screen_f2.c`) |
 | One line of the ranking list | `ranking_line_f1.c`, `Lobby_RunRankingLine`; the types are in `include/netwk_ranking.h` |
-| The account screen's waiting state | `mail_wait_f1.c` (a draft; File 2's copy is in `accounts_and_records/online_results_and_rankings_small.c`) |
+| The account screen's waiting state | `mail_wait_f1.c` (a draft) |
 | The wait before the online side starts (File 2) | `title_wait_f2.c`, then `boottask_f2.c` |
 | The online screens' pictures (File 2) | `netwk_textures_f2.c` |
 | The lobby's music (File 2) | `lobby_music_f2.c` |

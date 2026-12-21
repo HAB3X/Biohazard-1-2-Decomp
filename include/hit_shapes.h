@@ -8,7 +8,7 @@
 #include "object.h"
 
 /* What an actor is registered as for the frame's pushing (HitEntry.kind). Characters and NPCs register as 1, enemies as
-   2 (the actors' own update code does it: enqueue_actor_tag1_with_class_and_locality_selected_tag0_or3_candidate for
+   2 (the actors' own update code does it: Actor_QueueTagged for
    characters and NPCs, enqueue_work_pointer_with_tags2_7 for enemies). */
 enum HitKind {
     HIT_KIND_CHARACTER = 1,
@@ -82,7 +82,7 @@ s32 test_sphere_overlap(const f32 *centerA, const f32 *centerB, f32 radiusA, f32
 s32 test_capsule_sphere_overlap(HitShape *capsule, const f32 *center, f32 *push, f32 radius);
 #else
 u8 test_sphere_overlap(f32 radiusA, f32 radiusB, f32 *centerA, f32 *centerB, f32 *push);
-u8 test_capsule_sphere_overlap(f32 radius, HitShape *capsule, f32 *center, f32 *push);
+u8 test_capsule_sphere_overlap(f32 radius, HitShape *capsule, const f32 *center, f32 *push);
 #endif
 u8 test_capsule_capsule_overlap(HitShape *a, HitShape *b, f32 *push);
 void scale_push_to_depth(f32 reach, f32 distance, f32 *direction, f32 *push);

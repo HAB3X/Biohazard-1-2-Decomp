@@ -2,6 +2,7 @@
 /* Enemy type 30, not identified. */
 
 #include "common.h"
+#include "enemy_knock.h"
 #include "ver.h"
 #include "actord.h"
 #include "enemy.h"
@@ -26,13 +27,12 @@ static inline s32 FlagTest(u32 *flags, s32 n) {
 
 extern EnemySet gEnemySets[];
 extern u32 gEventFlags[];
-extern u8 D_0071CB80[];
 extern u8 gFrameStep;
 extern void (*D_0071CAF0[])(ActorD *a);
 s16 S16_ClampAbs(s16 v, s16 limit);
 s32 Thing_PickTarget(ActorD *a, s32 range);
 void Thing_UpdateTargetRelation(ActorD *t, void *target);
-void build_rotated_actor_displacement_candidate_0062CA30(ActorD *a);
+void Char_RotatedDisplacement(ActorD *a);
 /* match: no prototype, because the callers pass two or three arguments. */
 void conditionally_encode_actor_action_and_flush_changed_record_candidate();
 void Enemy_DecayKnockDown();
@@ -90,7 +90,7 @@ void update_actor_frame(ActorD *a) {
     D_0071CAF0[a->act[0]](a);
     Enemy30_HideInFlaggedRooms(a);
     if (a->unkC9E == 0) {
-        build_rotated_actor_displacement_candidate_0062CA30(a);
+        Char_RotatedDisplacement(a);
     }
     Enemy_RunKnockbacks(a, D_0071CB80, &a->unkCF0);
     conditionally_encode_actor_action_and_flush_changed_record_candidate(a, (s8)a->unkC54);

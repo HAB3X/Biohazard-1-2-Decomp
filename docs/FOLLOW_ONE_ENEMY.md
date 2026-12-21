@@ -16,8 +16,8 @@ named yet; many of the long names are old guesses that will be replaced by short
 | Until it sees you | It waits on the wall | `Moth_Idle` |
 | It sees you, or gets bored | It drops off the wall and flies | `Moth_LeaveWall` |
 | In the air | It picks what to do next | `Moth_ChooseAction` |
-| You hit it | It flinches or dies | `func_005CC280`, then `Moth_Hurt` |
-| It is dead | It falls, then is hidden | `func_005CB470`, then `Moth_Hide` |
+| You hit it | It flinches or dies | `Moth_TakeHit`, then `Moth_Hurt` |
+| It is dead | It falls, then is hidden | `Moth_DieInAir`, then `Moth_Hide` |
 | Every frame, last | It is drawn | `walk_actor_list_tail_to_head` |
 
 ## 1. The room loads
@@ -68,7 +68,7 @@ So `D_006D8B60[t->act[0]](t)` in `Moth_Update` means "run the function of the cu
 - **`Moth_Idle`** (action 1, step 0) plays the resting animation and counts down. It leaves when `Thing_PickTarget` finds
   someone, or when its random waiting time runs out.
 - **`Moth_LeaveWall`** (step 1) drops it sideways, turns it round, and sets `t->unkBA3` to 1: in the air.
-- **`func_005C9A80`** and **`func_005C9FC0`** (steps 2 and 3) are the flying. Nobody has decompiled them yet.
+- **`Moth_FlyAndPerch`** and **`Moth_SwoopAcrossPit`** (steps 2 and 3) are the flying. Nobody has decompiled them yet.
 - **`Moth_ChooseAction`** decides what comes next. With nobody near it keeps flying. With someone in reach it starts action 2,
   the attack, unless they are in a state it should leave alone.
 
@@ -78,14 +78,14 @@ So `D_006D8B60[t->act[0]](t)` in `Moth_Update` means "run the function of the cu
    ([not_sorted_yet_18.c](../src/game/not_sorted_yet/not_sorted_yet_18.c)).
 2. When your shot or swing touches the moth, the game stores the hit on it: `t->unk13F` becomes non-zero and
    `t->attacker` says who did it.
-3. On its next turn `Moth_Update` sees `unk13F` and calls `func_005CC280`, which takes the damage off its health. That
+3. On its next turn `Moth_Update` sees `unk13F` and calls `Moth_TakeHit`, which takes the damage off its health. That
    function is not decompiled yet.
 4. If it lives, `Moth_ChooseHurtStep` picks how it flinches: weak, medium or strong, on the wall or in the air.
 5. If it dies, `Moth_ChooseDeathStep` picks step 7 (on the wall) or step 6 (in the air).
 
 ## 6. It dies
 
-`Moth_DieOnWall` (action 3, step 7) lets go of the wall and hands over to step 6, `func_005CB470`, which drops the moth
+`Moth_DieOnWall` (action 3, step 7) lets go of the wall and hands over to step 6, `Moth_DieInAir`, which drops the moth
 until it is gone and then starts action 4. `Moth_Hide` makes it invisible and takes it out of play.
 
 ## 7. It is drawn

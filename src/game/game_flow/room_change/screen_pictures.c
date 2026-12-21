@@ -39,7 +39,7 @@ typedef struct {
     u8 unk2[10];
 } Entry358F00;
 
-/* What func_005D1D50 draws a picture at. */
+/* What RoomChange_DrawSprites draws a picture at. */
 typedef struct {
     s32 unk0;
     s16 unk4;
@@ -59,7 +59,7 @@ extern char D_0070A7A0[];
 void flSetRenderState(s32 cmd, u32 arg);
 s32 Sprite2D_DrawTexRectScreen();
 s32 Sprite2D_DrawRectScreen();
-void func_005D1D50(void *pic, SpriteAt *at, s32 n, u32 color, s32 a);
+void RoomChange_DrawSprites(void *pic, SpriteAt *at, s32 n, u32 color, s32 a);
 void func_001CFC50(void);
 
 /* match: this function and its neighbours were built with size optimisation off (the default here is on). */
@@ -210,7 +210,7 @@ void ResultScreen_DrawCursor(void) {
     at.w = 0x20;
     at.h = 0x19;
     at.unk6 = 0;
-    func_005D1D50(D_006D9A78, &at, 1, 0xFF804000, 0);
+    RoomChange_DrawSprites(D_006D9A78, &at, 1, 0xFF804000, 0);
     ScreenSprites_Draw(D_006D9A60, 2, -1, 0);
     gResultWork->cursorFrame = (gResultWork->cursorFrame + 1) & 0x1F;
 }
@@ -225,7 +225,7 @@ void ResultScreen_DrawPictureCursor(u16 n) {
     at.w = 0x20;
     at.h = 0x20;
     at.unk6 = 0;
-    func_005D1D50(&D_006D98F0[n + 5], &at, 1, 0xFF804000, 0);
+    RoomChange_DrawSprites(&D_006D98F0[n + 5], &at, 1, 0xFF804000, 0);
     gResultWork->cursorFrame = (gResultWork->cursorFrame + 1) & 0x1F;
 }
 

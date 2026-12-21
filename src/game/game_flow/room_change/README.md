@@ -67,6 +67,7 @@ Drafts that do not match the game yet: `GamePhase_Playing`.
 | `OnlineStart_SendRandomSeed` | When the session is up, tells the other players the game's random seed (message 0) |
 | `GamePhase_WaitForOnlinePlayers` | Phase 7: starts an online game: waits for the other players, telling them about ours every 32 frames, sends the random seed and goes on to phase 14; after 3600 ... |
 | `GamePhase_WaitForExitRequest` | Phase 6: when D_0048BF89 is set, sets D_0048BF8B, calls the session's end call and leaves for phase 12 |
+| `GamePhase_ChangeRoom` | Phase 3, a door to the next room: fades out and stops the sound (steps 0 to 2), takes the next scenario and room, reloads the room (3, 4), then fades in and ... |
 
 ### [game_phases_f1.c](game_phases_f1.c)
 
@@ -74,7 +75,6 @@ Drafts that do not match the game yet: `GamePhase_Playing`.
 
 | Function | What it does |
 |---|---|
-| `GamePhase_ChangeRoom` | Phase 3, a door to the next room: fades out and stops the sound (steps 0 to 2), takes the next scenario and room, reloads the room (3, 4), then fades in and ... |
 | `GamePhase_ReturnToRoom` | Phase 8: puts the players back in the room: reloads the scene, fades in and goes to phase 2 |
 | `Game_LoadItemMessagesAndMap` | Loads the item message lists and the map file into the message buffer one after the other, each starting at a multiple of 64 bytes |
 | `GamePhase_LeaveGame` | Phase 15: clears the screen after the scenario; online it loads the item messages and the map and goes to the network screens, offline it releases the shell's ... |
@@ -88,8 +88,6 @@ Drafts that do not match the game yet: `GamePhase_Playing`.
 | `Game_LoadMapAfterSpeech` | Passes the next multiple of 64 bytes after the speech data's block to the map loader |
 | `GamePhase_LeaveGame` | Phase 15: clears the screen after the scenario and goes to the network screens (online) or to the front end |
 | `ScenarioIntro_StartMusic` | Starts the opening music, on stream channel 0, of End of the Road, Wild Things, Underbelly, Desperate Times and Flashback, from a file named by the scenario ... |
-
-Drafts that do not match the game yet: `GamePhase_ChangeRoom`.
 
 ### [game_task.c](game_task.c)
 
@@ -140,6 +138,7 @@ Drafts that do not match the game yet: `GamePhase_ChangeRoom`.
 | `SaveNotice_ReleasePicture` | Releases resource 0x2600, the picture SaveNotice_Draw shows |
 | `SaveNotice_Draw` | Draws the picture in resource 0x2600 (probably the save picture, or in session mode 1 results picture 0, as the results pictures are loaded first) and, in ... |
 | `GamePhase_ShowResultsOnline` | Phase 13 in session mode 1: loads the results files and pictures, shows the results screen and the save notice, fades and goes on to phase 15 |
+| `ResultScreen_DrawStatsPage` | Draws the stats page: its panels, fourteen headings (the fifth and sixth only while their flag is clear), twelve values (five counts func_34CE90 fills in, the ... |
 | `ResultScreen_DrawEventList` | Draws a page of the events list: its panels, a heading with the completion rate, and up to eight event names from the first one shown |
 
 ### [results_f2.c](results_f2.c)
@@ -156,6 +155,15 @@ Drafts that do not match the game yet: `GamePhase_ChangeRoom`.
 | `ResultScreen_DecodeNote` | Decodes note `n` of the second text file (every byte inverted) into the note buffer and returns it |
 | `ErrorPicture_Release` | Releases the error picture (resource 0x4000) |
 | `SaveNotice_ReleasePicture` | Releases the save picture (resource 0x2600) |
+
+### [results_sprites.c](results_sprites.c)
+
+### [room_change.c](room_change.c)
+
+| Function | What it does |
+|---|---|
+| `RoomChange_DrawSprites` | Draws n sprites in color using an explicit picture UV rectangle (or solid boxes when kind is nonzero) |
+| `GamePhase_PlayMessage` | State 4: changing rooms: (0) out with a fade (or straight to 2 for a cut), (1) until the streams stop, (2) the old room goes, (3) the new one loads ... |
 
 ### [screen_pictures.c](screen_pictures.c)
 

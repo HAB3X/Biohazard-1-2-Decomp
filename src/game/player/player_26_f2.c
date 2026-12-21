@@ -2,6 +2,7 @@
 /* Player. */
 
 #include "common.h"
+#include "enemy_motion.h"
 #include "object.h"
 #include "model.h"
 #include "effect.h"
@@ -13,6 +14,7 @@
 #include "job.h"
 #include "actor_f2.h"
 #include "enemy.h"
+#include "enemy_splash.h"
 #include "actord.h"
 #include "vu0.h"
 #include "motionm.h"
@@ -37,7 +39,6 @@ typedef struct {
     s16 frame0;         /* 0x0A */
 } MotEntry;
 
-extern MotEntry *gEnemyMotionTables[];
 s32 configure_actor_animation_track_candidate(Thing *t, void *ms, s32 frame, u16 layer);
 
 extern Vec3 D_00718728;
@@ -104,7 +105,6 @@ void func_0065C9F0(s32 frame, void *t, s32 base, s32 count, f32 speed);
 void func_0065CA90(s32 frame, void *t, f32 scale, f32 speed);
 s32 animation_event_crosses_frame_candidate_00543460(void *a, u8 layer, f32 frame, f32 speed);
 void func_00595390(s32 a, s32 b, s32 c, s32 d, f32 e);
-void Enemy_SpawnFloorEffectAtFrame(s32 frame, void *t, s32 kind, s32 unused, s32 part, f32 speed);
 
 s32 func_00638BB0(DrawObjFull *t);
 
@@ -1672,7 +1672,7 @@ void dispatch_motion66_68_6e_6f_c8_c9_ca_d2_d3_d4_crossing_events_candidate(Moti
     switch ((u16)t->layers[0].motion) {
     case 0x66:
         if (t->unk9 == 6) {
-            Enemy_SpawnFloorEffectAtFrame(0x4E, t, 4, 0, 0x10, speed);
+            Enemy_SpawnFloorEffectAtFrame(0x4E, (Enemy *)t, 4, 0, 0x10, speed);
         }
         Enemy_PlayVariedSoundAtFrame(8, t, 0, 1, speed);
         Enemy_PlaySoundAtFrame(0x52, t, 4, 0, speed);
@@ -1693,9 +1693,9 @@ void dispatch_motion66_68_6e_6f_c8_c9_ca_d2_d3_d4_crossing_events_candidate(Moti
         Enemy_PlayVariedSoundAtFrame(0x30, t, 0, 1, speed);
         Enemy_PlayVariedSoundAtFrame(0x40, t, 9, 0, speed);
         Enemy_PlayVariedSoundAtFrame(0x4C, t, 0, 1, speed);
-        Enemy_SpawnFloorEffectAtFrame(0x42, t, 4, 0, 0x10, speed);
-        Enemy_SpawnFloorEffectAtFrame(0x48, t, 4, 0, 0x10, speed);
-        Enemy_SpawnFloorEffectAtFrame(0x4E, t, 4, 0, 0x10, speed);
+        Enemy_SpawnFloorEffectAtFrame(0x42, (Enemy *)t, 4, 0, 0x10, speed);
+        Enemy_SpawnFloorEffectAtFrame(0x48, (Enemy *)t, 4, 0, 0x10, speed);
+        Enemy_SpawnFloorEffectAtFrame(0x4E, (Enemy *)t, 4, 0, 0x10, speed);
         crossing_gated_collision_flag_and_descriptor_update_candidate(0x44, t, 0, 0x46, speed);
         Enemy_PlayVariedSoundAtFrame(0x72, t, 0, 1, speed);
         Enemy_PlayVariedSoundAtFrame(0x86, t, 0, 1, speed);
@@ -1704,7 +1704,7 @@ void dispatch_motion66_68_6e_6f_c8_c9_ca_d2_d3_d4_crossing_events_candidate(Moti
     case 0xC9:
         crossing_gated_collision_flag_and_descriptor_update_candidate(0x12, t, 0, 0x8A, speed);
         Enemy_PlayVariedSoundAtFrame(0x14, t, 0, 1, speed);
-        Enemy_SpawnFloorEffectAtFrame(0x14, t, 1, 0, 0x11, speed);
+        Enemy_SpawnFloorEffectAtFrame(0x14, (Enemy *)t, 1, 0, 0x11, speed);
         Enemy_PlaySoundAtFrame(0x1E, t, 2, 0, speed);
         Enemy_PlayVariedSoundAtFrame(0x54, t, 0, 1, speed);
         crossing_gated_collision_flag_and_descriptor_update_candidate(0x4A, t, 0, 0x47, speed);
@@ -1736,7 +1736,7 @@ void dispatch_motion66_68_6e_6f_c8_c9_ca_d2_d3_d4_crossing_events_candidate(Moti
         Enemy_PlayVariedSoundAtFrame(0x11C, t, 0, 1, speed);
         Enemy_PlayVariedSoundAtFrame(0x152, t, 0, 1, speed);
         Enemy_PlaySoundAtFrame(0x172, t, 0xF, 0, speed);
-        Enemy_SpawnFloorEffectAtFrame(0x172, t, 0, 0, 0x11, speed);
+        Enemy_SpawnFloorEffectAtFrame(0x172, (Enemy *)t, 0, 0, 0x11, speed);
         break;
     }
 }
