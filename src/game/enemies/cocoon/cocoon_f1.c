@@ -22,7 +22,7 @@ typedef struct {
     void (*fn[5])(DrawObjFull *o);
 } StateTable;
 extern StateTable D_006D57B0;
-void configure_all_animation_tracks_from_category_motion_descriptor_candidate(void *t, s16 motion, f32 start,
+void Effect_SetupMotionTracks(void *t, s16 motion, f32 start,
                                                                               f32 blend);
 void follow_linked_sequence_actor(DrawObjFull *o);
 void advance_fallback_sequence_and_enable_selected_parts_after_signed_timer(DrawObjFull *o);
@@ -135,7 +135,7 @@ void Cocoon_Hide(DrawObjFull *o) {
 /* Starts a motion on all layers without a blend.
    File 1 only. */
 void select_linked_sequence_motion_with_signed_selector_and_zero_blend_arguments(void *t, s32 motion) {
-    configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, motion, 0.0f, 0.0f);
+    Effect_SetupMotionTracks(t, motion, 0.0f, 0.0f);
 }
 
 /* Shows parts 3 to 5 of the model and hides 0, 1, 2 and 6.

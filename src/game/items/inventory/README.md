@@ -20,7 +20,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Combine_ChangeUseUp` | Combine kind: a becomes item arg, b is used up (3) |
 | `Combine_ChangeKeep` | Combine kind: a becomes item arg, b stays (1) |
 | `Item_FindCombine` | How items a and b combine (and its arg): character 4 carrying both has her own ways for some (classify_owner_inventory_199_special_resource_recipe_candidate); ... |
-| `apply_owner_bank199_recipe_and_destroy_second_candidate` | Spends one of the herb case's charges (item 0x199) in the owner's inventory, turns a into item arg and uses b up; 3 when it did |
+| `Item_ApplyBank199Recipe` | Spends one of the herb case's charges (item 0x199) in the owner's inventory, turns a into item arg and uses b up; 3 when it did |
 | `Item_GetCombineKind` | How item slots ia and ib combine (Item_FindCombine); 0 when either is empty |
 | `Item_Combine` | File 2 still lacks names for three of the functions it calls |
 | `ItemSlot_UseUp` | Uses up the carried item in slot i (ItemSlot_RemoveObj, and its thing) |
@@ -36,6 +36,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `replace_depleted_owned_resource` | Turns a used-up item into its replacement item with a full count, plays a sound and returns 1 |
 | `remove_resource_id_and_regroup_auxiliary_list_candidate` | Takes id out of bank's list of 8 resource ids and regroups the rest by kind (4 kinds, at most 12 kept) |
 | `regroup_active_auxiliary_resource_list_and_return_count_candidate` | Regroups bank's 8 resource ids by kind (kinds 3 down to 0, at most 12) and returns how many there are |
+| `Item_AppendOwnedToBank` | Appends eligible owned item ids from extra into bank's 8-slot list and regroups them by category |
 
 ### [inventory.c](inventory.c)
 
@@ -75,7 +76,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `ClassifyUse` | The use result of an item from its type flags: 1 for the usable kinds, 2 otherwise |
 | `update_resource_quantity_cost_and_classify_use_result_candidate` | Takes the use cost off an item's count (more for some characters) and classifies the result: 3 when it ran out, 1 when its type is used up, else 2 |
 | `replace_first_content_and_redistribute_pair_quantities_candidate` | Gives a the item and as much of b's count as a full stack holds; a's old count goes to b as the item matching a's old id (0x17-0x1B), or the overflow stays in ... |
-| `apply_owned_resource_quantity_pair_operation_candidate` |  |
+| `apply_owned_resource_quantity_pair_operation_candidate` | Moves quantity between two owned items according to how they combine; returns what the transfer returned |
 
 Drafts that do not match the game yet: `consume_or_transform_resource_by_template_flags_candidate`.
 

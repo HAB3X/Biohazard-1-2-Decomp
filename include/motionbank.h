@@ -25,8 +25,10 @@ void MotEvent_Attack(s32 frame, BankMotionActor *t, s32 what, s32 b, f32 speed);
 void MotEvent_Effect(s32 frame, BankMotionActor *t, s32 a, s32 b, s32 c, f32 speed);
 void MotEvent_Sound(s32 frame, BankMotionActor *t, s32 n, s32 base, f32 speed);
 void MotionEvents_005755B0(BankMotionActor *t, f32 speed);
-void create_actor_effect_callback_after_resource_frame_crossing_candidate(s32 frame, BankMotionActor *t, s32 unused, f32 speed);
-void dispatch_actor_6b4420_control_on_frame_crossing_candidate(s32 frame, BankMotionActor *t, s32 what, s32 unused, f32 speed);
+void create_actor_effect_callback_after_resource_frame_crossing_candidate(s32 frame, BankMotionActor *t, s32 unused,
+        f32 speed);
+void dispatch_actor_6b4420_control_on_frame_crossing_candidate(s32 frame, BankMotionActor *t, s32 what, s32 unused,
+        f32 speed);
 void emit_actor_1b8c70_event_on_frame_crossing_candidate(s32 frame, BankMotionActor *t, s32 unused, s32 se, f32 speed);
 void emit_model_node_audio_selector_on_frame_crossing_candidate(s32 frame, BankMotionActor *t, s32 a, f32 speed);
 void emit_position_audio_event_on_frame_crossing_candidate(s32 frame, BankMotionActor *t, s32 a, f32 speed);

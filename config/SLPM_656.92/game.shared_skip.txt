@@ -13,11 +13,10 @@ Char_CheckZonesInStep16  # File 2 builds its own copy, in step_check_chains_f2.c
 Char_Get  # try.py: 1 of 44 instructions differ
 Char_GetItemPlace  # try.py: 28 of 30 instructions differ (26 here)
 Char_IsFloorKind1Ahead  # try.py: 80 of 92 instructions differ (81 here)
-Char_RunKindStep  # try.py: 100 of 111 instructions differ (12 here)
 Char_StartMotion  # try.py: 3 of 255 instructions differ
-Char_StepBurstFire  # try.py: 1 of 198 instructions differ
 Char_StepWalk  # try.py: 126 of 204 instructions differ (209 here)
 Char_TakePendingHit  # try.py: 466 of 493 instructions differ (381 here)
+Char_GuardBlockFrontHit  # try.py: 144 of 109 instructions differ (146 here): File 2 reworked the guard
 Char_TakeStepMove  # try.py: 3 of 75 instructions differ
 Char_TouchZones  # try.py: 114 of 119 instructions differ (112 here)
 Char_TurnToward  # try.py: 3 of 124 instructions differ
@@ -43,17 +42,12 @@ RoomObj_AddCollision  # try.py: 384 of 387 instructions differ (342 here)
 RoomObj_BuildBlockedGrid  # try.py: 111 of 33 instructions differ (119 here)
 RoomObj_FindById  # try.py: 2 of 22 instructions differ
 RoomObj_GetPos  # try.py: 93 of 57 instructions differ (95 here)
-RoomObj_IsAtPushSide  # try.py: 130 of 138 instructions differ (140 here)
 RoomObj_LoadGrid  # try.py: 2 of 82 instructions differ
 RoomObj_MakeThing  # try.py: 53 of 61 instructions differ (57 here)
-Scr_IfDifficulty  # bytes: links, but differs
 Scr_IfKindInGame  # link: multiple definition of `Scr_IfKindInGame'; build/SLPM_656.92/game/c/src_shared_game_scriptops.c.o:(.
 Scr_IfOurKind  # link: multiple definition of `Scr_IfOurKind'; build/SLPM_656.92/game/c/src_shared_game_scriptops.c.o:(.tex
-Scr_Skip  # try.py: 18 of 4 instructions differ (22 here)
-Script_SkipFalseIf  # try.py: 79 of 48 instructions differ (127 here)
 Script_Update  # try.py: 31 of 34 instructions differ (29 here)
 Talk_Update  # try.py: 180 of 203 instructions differ (140 here)
-Enemy_FindAttacker  # try.py: 154 of 160 instructions differ (170 here)
 Thing_IsInView  # try.py: 27 of 34 instructions differ (40 here)
 Thing_Notices  # try.py: 111 of 117 instructions differ (90 here)
 Thing_PickTarget  # try.py: 144 of 175 instructions differ (134 here)
@@ -61,7 +55,7 @@ actor_action_one_states21_22_motion  # try.py: 10 of 141 instructions differ
 actor_gauge_threshold  # link: multiple definition of `actor_gauge_threshold'; build/SLPM_656.92/game/c/src_SLPM_656.92_game_d_more
 adjust_actor_signed_health_with_mode_clamp_and_zero_result_candidate  # try.py: 67 of 76 instructions differ (45 here)
 Effect_PushPartTowardCamera  # try.py: 5 of 30 instructions differ
-adjust_model_root_y_from_reference_joint_height_and_actor_scale_parameter_candidate  # link: multiple definition of `adjust_model_root_y_from_reference_joint_height_and_actor_scale_parameter_ca
+Model_AdjustRootY  # link: multiple definition of `adjust_model_root_y_from_reference_joint_height_and_actor_scale_parameter_ca
 Effect_SpawnSurfaceEffect  # try.py: 44 of 46 instructions differ (48 here)
 Enemy_ApplyHitDamage  # try.py: 81 of 93 instructions differ (64 here)
 push_actor_pair_apart  # try.py: 221 of 245 instructions differ (244 here)
@@ -81,13 +75,11 @@ Char_HandleJointRequest  # try.py: 193 of 250 instructions differ (240 here)
 Enemy_CopyPoseAndAdvanceStep  # link: multiple definition of `Enemy_CopyPoseAndAdvanceStep'; build/SLPM_656.92/game/c/src_SLPM_656.92_game_
 Effect_Spawn  # try.py: 49 of 75 instructions differ (69 here)
 destroy_first_matching_inventory_content  # try.py: 65 of 24 instructions differ (68 here)
-dispatch_actor_secondary_action_immediately_candidate  # try.py: 26 of 34 instructions differ (8 here)
 Enemy_RunKindHandler0  # link: undefined reference to `D_006DC7E0'
 dispatch_ce_nine_motion_indexed_surface  # try.py: 153 of 189 instructions differ (176 here)
 dispatch_ce_three_motion_indexed_surface  # try.py: 378 of 420 instructions differ (290 here)
 dispatch_scene_record_operation  # try.py: 45 of 40 instructions differ (53 here)
 Enemy_RunMotionEvents  # try.py: 154 of 18 instructions differ (158 here)
-draw_ui_sprites  # try.py: 34 of 132 instructions differ (130 here)
 enter_actor_6edec0_primary_three_and_classify_byte140_candidate  # try.py: 18 of 7 instructions differ (18 here)
 Licker_FadeOutStep  # link: multiple definition of `Licker_FadeOutStep'; build/SLPM_656.92/game/c/src_shared_game_a_more20.c.
 Effect_FollowParentAndPlaySound  # link: multiple definition of `Effect_FollowParentAndPlaySound'; build/SLPM_656.92/game/c/src_shared_game_e_mid1.c.o:(
@@ -105,7 +97,6 @@ Licker_WalkOntoCeilingStep  # link: uses a discarded function
 Npc_FindWantedTarget  # try.py: 147 of 258 instructions differ (247 here)
 func_00651040  # try.py: 4 of 39 instructions differ
 func_00651660  # try.py: 16 of 50 instructions differ (46 here)
-GMutant_PlayMotion7Step  # try.py: 16 of 36 instructions differ (52 here)
 GMutant_SetMotion  # try.py: 52 of 52 instructions differ (51 here)
 GMutant_RunHitEffect  # try.py: 22 of 15 instructions differ (24 here)
 Zombie_SetMotionBlend  # try.py: 259 of 264 instructions differ (261 here)
@@ -150,9 +141,7 @@ play_target_motion_then_respond  # link: multiple definition of `play_target_mot
 play_visual37_descriptorf6  # link: multiple definition of `play_visual37_descriptorf6'; build/SLPM_656.92/game/c/src_shared_game_a_more
 play_visual_42_then_return  # link: first defined here
 Licker_CheckSavedPose  # try.py: 1 of 60 instructions differ
-Crow_CheckSavedPose  # link: multiple definition of `Crow_CheckSavedPose'; build/SLPM_656.92/game/c/src_shared_game_a_more28.
 AlphaHunter_ProbeForWall  # link: multiple definition of `AlphaHunter_ProbeForWall'; build/SLPM_656.92/game/c/src_SLPM_656.92_game_d_mor
-publish_scene_primary_color_adjustment  # try.py: 58 of 44 instructions differ (102 here)
 publish_terminal_state  # link: multiple definition of `publish_terminal_state'; build/SLPM_656.92/game/c/src_SLPM_656.92_game_d_mor
 query_cached_owner_point_sweep_with_radius_against_actors_and_scene_candidate  # try.py: 204 of 326 instructions differ (297 here)
 GiantSpider_RollTurnSide  # link: multiple definition of `GiantSpider_RollTurnSide'; build/SLPM_656.92/game/c/src_shared_game_b_run8
@@ -163,7 +152,6 @@ refresh_script_target_from_625230_with_eight_tick_change_cooldown_candidate  # t
 refresh_variant_f_contact_and_priority_target_returning_boolean_candidate  # link: undefined reference to `TentacleTip_PickNearestPlayer'
 remove_bank_item  # link: multiple definition of `remove_bank_item'; build/SLPM_656.92/game/c/src_SLPM_656.92_game_d_more1.c.o
 remove_item_object_for_actor  # link: multiple definition of `remove_item_object_for_actor'; build/SLPM_656.92/game/c/src_SLPM_656.92_game
-request_or_release_timed_claim_slot_using_local_session_owner  # try.py: 19 of 106 instructions differ (102 here)
 reset_actor_contact_result_and_enqueue_collision_shape_with_cooldown_candidate  # try.py: 29 of 34 instructions differ (33 here)
 GammaHunter_StartMoving  # try.py: 28 of 60 instructions differ (64 here)
 reset_camera_notification_duration  # try.py: 4 of 7 instructions differ (5 here)
@@ -173,14 +161,14 @@ resolve_scenario_callback_pointer  # try.py: 58 of 62 instructions differ (53 he
 Crow_ChooseNextMoveStep  # link: uses a discarded function
 Licker_AfterHitStep  # try.py: 1 of 29 instructions differ
 route_actor_by_stick  # link: multiple definition of `route_actor_by_stick'; build/SLPM_656.92/game/c/src_SLPM_656.92_game_d_more1
-route_actor_command_transition_result_or_retry_related_record_candidate  # try.py: 122 of 122 instructions differ (45 here)
+Command_RouteResult  # try.py: 122 of 122 instructions differ (45 here)
 Char_PlayMotion64A64BFootsteps  # try.py: 50 of 69 instructions differ (61 here)
 script_op_random_filtered_type_five  # try.py: 88 of 117 instructions differ (125 here)
 Licker_PickIdleStep  # try.py: 66 of 60 instructions differ (67 here)
 GiantSpider_PlayMotion  # link: uses a discarded function
 select_actor_target_response_then_adjust_approach_turn_and_restore_phase  # try.py: 100 of 112 instructions differ (99 here)
 RegisLicker_StartMotion  # link: uses a discarded function
-select_terminal_or_recovery_action_from_ba0_and_actor143_flags_candidate  # try.py: 61 of 62 instructions differ (58 here)
+Char_PickEndAction  # try.py: 61 of 62 instructions differ (58 here)
 send_or_apply_scenario_flag_owner_byte  # try.py: 1 of 51 instructions differ
 AlphaHunter_StartChase  # try.py: 30 of 31 instructions differ (21 here)
 set_actor_ba0_state_bit_and_initialize_mode_two_random_counters_candidate  # try.py: 65 of 73 instructions differ (64 here)
@@ -214,7 +202,7 @@ tick_spk_text_task  # link: multiple definition of `tick_spk_text_task'; build/S
 Char_CheckTurnPressed  # try.py: 39 of 44 instructions differ (39 here)
 resume_turn_step_from_held_button  # try.py: 49 of 50 instructions differ (46 here)
 update_camera_adjusted_effect  # link: multiple definition of `update_camera_adjusted_effect'; build/SLPM_656.92/game/c/src_SLPM_656.92_gam
-update_command_actor_terminal_flags_then_secondary_or_FB7_dispatch_candidate  # try.py: 28 of 95 instructions differ
+Command_UpdateEndFlags  # try.py: 28 of 95 instructions differ
 Effect_UpdateSimple  # link: multiple definition of `Effect_UpdateSimple'; build/SLPM_656.92/game/c/src_SLPM_656.92_gam
 update_local_actor_resource_pose_pitch_candidate  # try.py: 2 of 182 instructions differ
 Effect_UpdateFallingSpinner  # link: multiple definition of `Effect_UpdateFallingSpinner'; build/SLPM_656.92/game/c/src_SLPM_656.92_game_

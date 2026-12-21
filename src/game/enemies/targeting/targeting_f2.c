@@ -35,7 +35,7 @@ s32 func_00611900(Thing *t, void *p, s32 a, s32 b, f32 c);
 s32 Enemy_IsRunByThisMachine(Thing *t);
 s32 Char_IsOutOfGame(ActorD *p, s32 a);
 f32 Thing_MeasureNpcDistance(ActorD *t, s8 n);
-s32 test_actor_category_two_substate_forty_one_candidate(ActorD *a);
+s32 Char2_IsInMotion41(ActorD *a);
 
 /* The angle, seen from above, from the enemy's heading to the direction of (x, z): positive one way round, negative the
    other.
@@ -103,11 +103,6 @@ s8 gate_related_actor_admission_by_room_owner_authority_candidate(Thing *t, void
     return func_00611900(t, p, a, b, c);
 }
 
-/* Empty function.
-   File 2 only. */
-void func_00612140(void) {
-}
-
 /* Looks through the ten NPCs for the nearest one that a knows well enough (0xC14 above limit) and keeps it as the best
    target (its number in D_24B148, its distance in D_24B130). A nearer one only replaces the first found when a has flag
    0x40 or the height between them is under 170.
@@ -171,7 +166,7 @@ s32 func_006128C0(ActorD *a, s16 slot) {
     if (e->unkBB8.word & 8) {
         return -1;
     }
-    if (test_actor_category_two_substate_forty_one_candidate(e) != 0) {
+    if (Char2_IsInMotion41(e) != 0) {
         return -1;
     }
     if (e->unkBBC.word & 0x10000) {

@@ -9,6 +9,7 @@
 #include "common.h"
 #include "ver.h"
 #include "enemy.h"
+#include "common_update.h"
 #include "thing.h"
 #include "object.h"
 #include "gamedecl.h"
@@ -204,7 +205,7 @@ void EnemySet_ClearFollowFlag(EnemySet *set) {
 
 /* Returns the player, NPC, enemy or object that hit the enemy, named by the hit's kind and number (a player, an NPC,
    the enemy of a set, or an object of two pools); falls back to the hit before it. NULL when it is gone.
-   File 1 only. */
+   Both games. */
 void *Enemy_FindAttacker(Thing *t) {
     void *p = NULL;
     u8 i;

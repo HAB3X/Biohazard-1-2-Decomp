@@ -38,7 +38,6 @@ extern u8 D_00720B8C[];
 extern u16 D_00723EA0[];
 extern s8 D_00723F94[];
 
-void close_status_menu(void);
 void place_inventory_cursor(s32 a, u8 *b, u8 c, s32 d, s32 e);
 void request_bank_zero_sound_event_zero(void);
 void request_bank_zero_sound_event_one(void);

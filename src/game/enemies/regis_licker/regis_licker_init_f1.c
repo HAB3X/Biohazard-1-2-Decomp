@@ -2,9 +2,7 @@
 /* Regis Licker (type 20), File 1: setting it up when it appears (RegisLicker_Init, a draft). */
 
 #include "common.h"
-#include "gamedecl.h"
-
-#ifdef NON_MATCHING   /* 167 instructions against 169, 69 differ, most of them in registers */
+#include "regis_licker.h"
 
 typedef struct {
     f32 x, y, z, w;
@@ -62,23 +60,20 @@ typedef struct {
     u8 padCE9[0xCFC - 0xCE9];
     s8 unkCFC;              /* 0xCFC */
     u8 padCFD[0xD00 - 0xCFD];
-} RelatedActorInit;
+} RegisInitView;
 
 extern s32 D_0023AC20[];        /* the blob shadow's first value */
 extern s32 D_0023AC24[];
 extern Vec4 *D_0023AC28[];
-extern u8 gFrameStep;           /* frames per game frame */
 extern u8 gEnemySetsStartDelay[];         /* per enemy set (0x60 bytes each): seconds it waits first */
 void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
-void *memset(void *p, s32 c, u32 n);
-void RegisLicker_SetStepTimers(void *o);
 void RegisLicker_StartFirstMotion(void *o);
 
-/* Sets the Regis Licker up: its matrix, shadow and draw flags, then its first action: lying dead, waiting as long
-   as its set says, or standing. In room 0x23 of scenario 2 it also gets a fixed height.
+/* Sets the Regis Licker up: its matrix, shadow and draw flags, then its first action: lying dead, waiting as long as
+   its set says, or standing. In room 0x23 of scenario 2 it also gets a fixed height.
    File 1 only. */
-void RegisLicker_Init(RelatedActorInit *o) {
-    s32 seconds;
+void RegisLicker_Init(RegisInitView *o) {
+    u8 seconds;
 
     func_00340310(o->angleX, o->angleY, o->angleZ, o->rot);
     o->visible = 1;
@@ -112,7 +107,7 @@ void RegisLicker_Init(RelatedActorInit *o) {
     } else {
         seconds = gEnemySetsStartDelay[o->set * 0x60];
         if (seconds > 0) {
-            o->timerE = seconds * 60 / gFrameStep;
+            o->timerE = (s16)seconds * 60 / gFrameStep;
             o->act[0] = 1;
             o->act[1] = 2;
             o->act[2] = 0;
@@ -123,7 +118,7 @@ void RegisLicker_Init(RelatedActorInit *o) {
             o->act[1] = 0;
             o->act[2] = 0;
             o->act[3] = 0;
-            RegisLicker_SetStepTimers(o);
+            RegisLicker_SetStepTimers((Thing *)o);
             o->unkC36 = 1;
         }
     }
@@ -138,4 +133,3 @@ void RegisLicker_Init(RelatedActorInit *o) {
     o->posBefore = o->pos;
     RegisLicker_StartFirstMotion(o);
 }
-#endif

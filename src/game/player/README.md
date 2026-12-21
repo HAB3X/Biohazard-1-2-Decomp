@@ -10,14 +10,40 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Folder | What it is | Functions in C |
 |---|---|---|
-| [commands/](commands) | Starting, refusing and cancelling a character's actions | 77 |
-| [hurt/](hurt) | Falling, getting up, being shoved and dying | 24 |
+| [commands/](commands) | Starting, refusing and cancelling a character's actions | 79 |
+| [hurt/](hurt) | Falling, getting up, being shoved and dying | 27 |
 | [motion_events/](motion_events) | Sounds, attacks and effects that go with each character motion | 88 |
-| [movement/](movement) | Standing, walking, running, turning and aiming from the controls | 77 |
-| [push_and_scripted/](push_and_scripted) | Pushing objects, holding and releasing others, scripted walking | 99 |
+| [movement/](movement) | Standing, walking, running, turning and aiming from the controls | 80 |
+| [push_and_scripted/](push_and_scripted) | Pushing objects, holding and releasing others, scripted walking | 100 |
 | [struggle/](struggle) | Breaking free of a grab (button mashing) | 40 |
 
 ## Files here
+
+### [action_tables_f1.c](action_tables_f1.c)
+
+**File 1 only.**
+
+### [action_tables_f2.c](action_tables_f2.c)
+
+**File 2 only.**
+
+### [ground_vectors.c](ground_vectors.c)
+
+### [interaction_marker_f1.c](interaction_marker_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `InteractionJob_QueueMarker` | Sets where the character stands and which way to face, then queues the reaction once |
+
+### [npc_step_motion_eight_idle_f1.c](npc_step_motion_eight_idle_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Npc_StepMotionEightIdle` | Starts movement way 8 with request 0x640 when the NPC's 0x114C flag is set, then returns to way 0 once done |
 
 ### [player.c](player.c)
 
@@ -26,9 +52,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Char_GetBonePos` | Where o's bone b is (its position when it has no skeleton) |
 | `Char_TurnHead` |  |
 | `Char_ReadHeadTurn` | The head's turn (from the skeleton's head bone) as angles |
-| `tick_actor_ce8_highbyte_direction_from_ba4_priority_adapter` | Runs advance_actor_ce8_highbyte_increase_candidate for flag 0x4000 (unkBA4), else advance_actor_ce8_highbyte_decrease_candidate for 0x8000 |
+| `Char_TickCe8Direction` | Runs advance_actor_ce8_highbyte_increase_candidate for flag 0x4000 (unkBA4), else advance_actor_ce8_highbyte_decrease_candidate for 0x8000 |
 | `Net_ReportHit` | o was hit by its attacker (unkB24) on behalf of player 0x149 (or 0x14B): an online hit counts (D_00389692) and is reported (messages 7 and 8) unless both are ... |
-| `set_actor_flag_10000_and_local_status_byte_on_authority_candidate` | o stops (unkBD0) with status 0x10000; for our own player D_003065A8 is set |
+| `Char_SetStopStatus` | o stops (unkBD0) with status 0x10000; for our own player D_003065A8 is set |
 | `Player_StepHeldStill` | Our player's control step while it is held still (ST_HOLD): hidden, or shown standing (action 4, 1) |
 | `Face_LinkBones` | Links the face's bones (a list ended by 0xFF) to their parents |
 | `Char_LinkFace` | Links the bones of the character's face, picked by kind, costume, NPC model and the zombie form (0x54D); nothing for a character without one (0xFF) |
@@ -38,20 +64,21 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `S16Val` | An s16 read into a local: the call loads it before its other arguments (as the original does) |
 | `Char_GetTurnStepTo` | The turn per frame from o's heading to to over frames frames |
 | `Char_SetUpPush` | Sets up o's push (0xD74 and 0xD8C over 0xD90 frames) |
-| `select_terminal_or_recovery_action_from_ba0_and_actor143_flags_candidate` | o is put down (status 0x18) with action 1 step 0x60 (sub-step step); one that is out (0x800) or held (0x143 bit 8) instead goes to action 4 (status 0x40000800, ... |
+| `Char_PickEndAction` | o is put down (status 0x18) with action 1 step 0x60 (sub-step step); one that is out (0x800) or held (0x143 bit 8) instead goes to action 4 (status 0x40000800, ... |
 | `Char_UpdateBleedPoison` | Bleeding (0xBA0 & 1: 1 damage every 20 frames) and poison (& 2: 5 every 60, for a random 40-150 seconds, then it wears off), while above 1 health; 0x18 cleared ... |
 | `Player_UpdateVirus` |  |
 | `Char_TakeHitByKind` | Character o is hit by kind: our own player (or, online, a character we run) takes damage from the kind's sets, picked at random by difficulty, and staggers by ... |
 | `Char_GetCritFactor` | Damage factor of o's hit with item: 2 on a critical (the weapon's chance plus o's unkBB0, sure with status 0x800), else 1 |
 | `Char_KnockDown` | o is knocked down: facing the hit (from model point 0x874) or not picks the motion; already hurt (unk544) or out (status 0x80) it goes to action 3 step 0x11 / ... |
-| `actor_auxiliary_tick_unless_ui_or_state15` | tick_room29_type3717_inventory_quantities_and_transform_at_zero_candidate for o, unless it's ours and the map's request is on, or in motion 0x15 |
+| `Char_TickAuxiliary` | tick_room29_type3717_inventory_quantities_and_transform_at_zero_candidate for o, unless it's ours and the map's request is on, or in motion 0x15 |
 | `Player_UpdateDyingInfection` | Infected for good (0xBA4 & 0x1000): no virus gauge, and once dying (0xBA0 & 0x18) it turns after 3 (6 at 60 fps) minutes |
-| `test_actor_category_two_substate_forty_one_candidate` | Whether o (character 2) is in motion 0x41 |
+| `Char2_IsInMotion41` | Whether o (character 2) is in motion 0x41 |
+| `Char_GuardBlockFrontHit` | Mark (character 1) guarding, in motion kind 0x41 or motion 0x1049, blocks a hit from in front unless it is of strength 2: the hit comes along the line from the ... |
 | `Char_StartUseItem` | o starts to use item (motion 0x17, action 1/0x2F) unless it's gone or o can't now |
 | `Char_StartPickUp` | o starts to pick up item (motion 9, action 1/0x16) at the height it lies (or 2: carried by someone); 1 if it can't |
-| `tick_actor_persistent_response_gauge_auxiliary_and_terminal_flags_candidate` | (Offline) a player not in our scenario: kept still |
+| `Char_TickGaugeFlags` | (Offline) a player not in our scenario: kept still |
 | `Char_StartColorFade` | Starts o's colour fade (status 0x8000): alpha a over b frames, as 0xFFFFFF \| a &lt;&lt; 24 and the step (a / b) &lt;&lt; 24 |
-| `remap_actor_substate_after_surface_type_change_candidate` | Walking from one kind of floor onto the other: a character in action 1 (and without 0x54A bit 1) whose step is in the other floor's table takes the same step ... |
+| `Char_RemapStep` | Walking from one kind of floor onto the other: a character in action 1 (and without 0x54A bit 1) whose step is in the other floor's table takes the same step ... |
 | `Angle_Ease` | h eased (Hermite, 0 to 1) from \*from to \*to over n frames, t in |
 | `Char_IsOutOfGame` | Whether the character is out of the game (gone, or status 0x5E0); with a != 0 always 0 |
 | `Char_SaveStart` | Remembers o's position and heading as where its action started |
@@ -72,15 +99,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Char_TouchZones` | Sets off the trigger zones at the player (what 0), just ahead of it (1, 3) or what is in front of it (2, dispatch_first_proxy_outside_polygon), for zone kind ... |
 | `Char_RunStep` | Action 1 (standing, walking): its step, unless held (0xBA4 & 4) |
 | `Char_StartReaction` | A pending reaction (0xAD4, which 0xAD5) starts, unless the player is busy (0xBA0 & 0x80) |
-| `Player_SetStickButtons` | NOT USED BY FILE 2: its own is in game/player/player_38_f2.c |
+| `Player_SetStickButtons` | File 2's copy of Player_SetStickButtons (src/game/player/player.c has both games in one function) |
 | `test_actor_action_one_or_two_substate_context_admission_candidate` | likely: Char_IsMinorStepChange (medium; Player_Step sends no message for these changes) |
 | `periodically_serialize_selected_actor_substate_set_candidate` | likely: Player_SendWalkUpdate (medium; every 30 frames serialize_actor_state_message_candidate(o, 2) while walking) |
 | `Player_Step` | A player's frame: the position and angles before the move kept, controls and the action's step (for those we run), then the after-step, breathing and 0xBA0 & ... |
 | `service_actor_resource_and_pose_helpers_without_action_dispatch_candidate` | The reduced per-frame step: the floor, a pending event, death and the action, breathing |
-| `Char_TakePendingHit` | NOT USED BY FILE 2: its own is in game/player/player_46_f2.c |
-| `dispatch_actor_secondary_action_immediately_candidate` | Runs the action's after-step (jtbl_006DECD0 by act[0]) |
+| `Char_TakePendingHit` | Applies the hit this character took this frame: a fall into a pit kills it, a bleeding character loses reserve health, otherwise it takes the damage and reacts ... |
+| `Char_RunSecondaryAction` | Runs the action's after-step (jtbl_006DECD0 by act[0]) |
 | `Char_ActAppear` | Action 0: the character appears (then the action's kind runs at once) |
-| `Char_RunKindStep` | Runs the handler of the action's step (act[1], jtbl_006DED10), with status 0x200 cleared |
+| `Char_RunKindStep` | Clears the status bit before calling the handler for this step of the action |
 | `Char_StepTurn` | Kind 1/2 of action 1: turning on the spot (act[1] 1 one way, else the other) |
 | `Char_GetDistance` | How far pos is from o |
 | `Char_GetFloorDistance` | How far pos is from o across the floor (the height left out) |
@@ -92,6 +119,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Char_StepTurnRound` | Action 1, step 0x15 (?): turning round on the spot (motion 0x200A, then 0x200B), then standing |
 | `Char_StepRun` |  |
 | `Char_StepWalkLayer` | Steps an extra motion layer along with the main one (twice as fast with gOptionsHalfRate set) |
+| `OffsetValF32` | Preserves float expression evaluation order before accumulating into pos |
+| `OffsetValS16` | Preserves short expression evaluation order before accumulating into rot |
+| `Char_StepScriptedOffset` | Steps a scripted motion's pending 0x23 request, chest bone interpolation, and local displacement vector |
 | `Char_StepTakeInHand` | Action 1/0x2F: taking item unkC7F in hand (Char_StartUseItem): (0) the motion, the item into the hand (or put away if it's the one held), its effect's frames; ... |
 
 Drafts that do not match the game yet: `Char_UpdateHeadLook`, `Face_UpdateEyes`, `Coll_SphereCapsule`, `Char_UpdateHangingBones`, `Char_FaceType`, `Char_FaceForm`, `Char_UpdateFace`, `Char_GetStepTo`, `Char_TiltToGround`, `Char_StepNetPush`, `Char_PlaceHandItem`, `Char_GetTurnSpeed`, `Char_StepPickUp`, `Char_StepDoor`, `Char_StepToDoorSpot`, `Char_SlideToDoorSpot`.
@@ -103,12 +133,12 @@ Drafts that do not match the game yet: `Char_UpdateHeadLook`, `Face_UpdateEyes`,
 | Function | What it does |
 |---|---|
 | `combine_items` | Combines two held items: a recipe that applies at once is done on the spot, anything else starts the combine action on the actor |
-| `initialize_or_advance_scripted_actor_motion_and_apply_pending_track_two_motion` | Starts a scripted actor's motion on its first step and advances it afterwards, applying a pending second track motion |
 | `func_0064A660` | (empty) |
 | `func_0064A6E0` | Calls advance_face_motion_weights_and_apply_node_matrices_candidate |
 | `request_sound_crossings_for_primary_clip67d440_family_candidate` | Plays the sounds of the primary motions of the 67d440 actor family as their listed frames pass |
 | `claim_timed_slot` | Claims or releases a player's timed slot and, in a running session, sends the new state to the other players |
 | `tick_follow_effect` | Tick of an effect that follows a matrix and carries parts: copies the followed matrix, applies the offset, restarts when asked and evaluates the parts' scalar ... |
+| `Effect_TickFacingCamera` | Tick of an effect that faces the camera: its offset is turned by a basis built from the camera's view direction and up vector and placed at the camera, and its ... |
 | `func_006511E0` | Takes one thing out of the room's thing list, queues it in D_00386BA0 (up to 10) and clears its 0x1170 bytes, keeping its kind |
 | `initialize_command_state_one` | Marks the actor's record (D_003614F0) with flags 9, clears the action bytes and the held state, and selects the script start from the byte-0x1040 word: 0x28 ... |
 | `enter_command_state_two` | Sets the NPC's command state to 2, shows it and runs its related record retry sequence |
@@ -122,6 +152,7 @@ Drafts that do not match the game yet: `Char_UpdateHeadLook`, `Face_UpdateEyes`,
 | `steer_motion_seven` | Walks to one of five fixed script positions chosen by idx; when within 100 units, publishes the transition message and advances the class 64 script phase |
 | `steer_motion_two` | Walks to the fixed script position (D_006FB840); within 100 units it publishes the transition message and advances the class 64 script phase |
 | `return_zero_o2_terminal_adapter` | Returns 0 |
+| `Char_UseHandItemAtDoorSpot` | The last entry of the player's scripted action table: walks to the door spot (standPos, standHeading), plays motion D_0023B3E8 with the top flag of the item in ... |
 
 ### [player_f2.c](player_f2.c)
 
@@ -251,6 +282,7 @@ Drafts that do not match the game yet: `Char_UpdateHeadLook`, `Face_UpdateEyes`,
 | `select_scripted_animation_tick_factor_one_or_half_from_b40` | The animation speed: 1, or a half while byte 0xB40 is set |
 | `select_scripted_blend_duration_factor_one_or_two_from_b40` | The factor for blend times: 1, or 2 while byte 0xB40 is set |
 | `reset_room_entity_payload_and_owner_change_queue_counts` |  |
+| `Char_EnterDownOrDead` | Enters downed state (or action 4 death when idle) after clearing poison/bleed and setting the down timer |
 
 Drafts that do not match the game yet: `choose_phase_three_or_four_from_scripted_probability_or_frame120_to130_input_window`.
 
@@ -281,6 +313,8 @@ Drafts that do not match the game yet: `choose_phase_three_or_four_from_scripted
 | `lookup_actor_current_descriptor_motion_variant_entry_candidate` | lookup_first_nonzero_actor_motion_variant_descriptor_entry_candidate with o's motion set (0x518) |
 | `evaluate_curve_matrix` | Sets the owner's matrix from six curves at a time (translation x y z, then rotation x y z); returns 1 once a curve has run out of keys |
 | `update_ramp_follow_effect` | Update of a follow effect: for its first 600 frames a scalar rises from 0 to 75/256, then it eases to 128/256 over 200 frames and stays at 0.5; two other ... |
+| `Eff_StepFollowCurveSix` | Ramps a follow effect's opacity and y-scale over 300 frames while stepping two looped key curves |
+| `Eff_StepFollowCurveSeven` | Ramps a follow effect's opacity and y-scale up to 1.5 over 400 frames while stepping two looped key curves |
 | `advance_uv_grid` | Steps a texture sheet by one frame: after an initial delay it moves one cell every interval frames, a column along u and a row along v, and starts again from ... |
 | `func_005C1060` | Whether player p may open the map now (in one of its plain standing or moving actions): 0 no, 1 yes, 2 yes but hurt (status 0x480) |
 | `dispatch_actor_61c3e0_motion_primary_track_sound_crossings_candidate` | Plays the sounds of the 61c3e0 actor's primary motions as their listed frames pass |
@@ -304,6 +338,7 @@ Drafts that do not match the game yet: `choose_phase_three_or_four_from_scripted
 | `func_0063FC40` | Goes through a door from where it stands: plays motion 0x205D (step 0x44) or 0x205E for the frames the door type's row gives, then fades out and changes room |
 | `actor_action_six_secondary_initialize_and_tick` | Runs action 6, a scripted motion: clears the movement and the motion layers at step 0, shows the actor at step 1, then plays the script's motion and its ... |
 | `func_0064A670` | Empties the tables at 0x70F670, 0x70F770 and 0x70F7B0 and sets the first word of 0x70F670 to the options' word at 0x74 plus 0x6000 |
+| `Char_BindFaceMotionSlot` |  |
 | `dispatch_actor_67ce70_primary_motion_sound_variant_and_collision_crossings_candidate` | Plays the sounds, variant sounds and collision events of the 67ce70 actor's motions as their listed frames pass |
 | `apply_received_scene_ack_tuple_for_packet_sender_candidate` | A player told us it got an item (byte 2 who, byte 4 on which): marks it, online only |
 | `unregister_first_room_entity_matching` | Removes the first room entity with the given kind and id from the registry |
@@ -322,7 +357,7 @@ Drafts that do not match the game yet: `choose_phase_three_or_four_from_scripted
 
 | Function | What it does |
 |---|---|
-| `U8Val` | A u8 read into a local: the call loads it before m->unk8 (as the original does) |
+| `U8Val` | A u8 read into a local: the call loads it before m->targetRoom (as the original does) |
 | `play_single_descriptor10_transition` | Plays the motion D_006D5820 of action 0x27, then puts the actor in action 1, substate 0xCD |
 | `play_numeric_action2a_descriptor` | Plays the motion D_006D5920 of action 0x2A, then puts the actor in action 1, substate 0xBA |
 | `initialize_action3b_then_play` | Plays the motion D_006DC328 of action 0x3B and holds its last frame |
@@ -337,7 +372,7 @@ Drafts that do not match the game yet: `choose_phase_three_or_four_from_scripted
 | `service_disconnected_timed_claim_owners` | Releases the timed claims of players who have left the session |
 | `cancel_four_pending_commands` | Cancels the four pending commands of each player slot and tells the others, unless the session is idle |
 | `decrement_remote_claim_timers` | Counts down the timers of claims held by other players and releases a claim when its timer runs out |
-| `apply_pending_route_edge_values` |  |
+| `apply_pending_route_edge_values` | File 2 has 32 switches (at 0x4F00) and sends only the entries it fills |
 | `route_six_byte_type_six_two_argument` | Tells the others enemy i's unk2E (v) |
 | `route_eight_byte_type_seven_three` | Tells the others three bytes (a, b, c) as message 7 |
 | `apply_type_D_resource_notification_only` | For a message about our player (its byte 3): show_item_notice_lines with its word at 4 and bytes 2 and 6 |
@@ -346,17 +381,18 @@ Drafts that do not match the game yet: `choose_phase_three_or_four_from_scripted
 | `derive_entity_registry_owner` | Returns the owner of a room entity (its room's first owner plus 1), 0xFF when it has none, or 0 for unknown types |
 | `find_entity_registry_index_matching_kind` | The mark (type, id) of a player (-1: none), or -1 |
 | `enqueue_four_byte_entity_payload_for_matching_registry_owner` | Queues a 5-byte message about that mark: its index and b[0..3] |
-| `func_0064FC00` | One mark's state from a message: kind 0 the four state bytes, kind 1 (unless is_session_up) unk3 |
-| `test_registry_entity_owned_by_current_local_actor` | Whether (type, id) is marked by us (unk3: the player + 1) |
+| `RoomMark_ApplyUpdate` | One mark's state from a message: kind 0 the four state bytes, kind 1 (unless is_session_up) the owner |
+| `RoomMark_ReadMessage` | A mark-state message: kind 0 carries one mark, otherwise pairs of (id, byte) fill the rest |
+| `test_registry_entity_owned_by_current_local_actor` | Whether (type, id) is marked by us (owner is the player number plus one) |
 | `invalidate_registry_owner` | Player's marks lose their owner (0xFF) when it leaves |
 | `publish_changed_local_actor_action` | Once a frame: tells (serialize_actor_state_message_candidate) when our character's effects change |
-| `test_registry_kind_two_actor_id_owned_locally` | Whether o's enemy slot (type 2, id unkB98) has a mark of our player's (unk3: player + 1) |
+| `test_registry_kind_two_actor_id_owned_locally` | Whether o's enemy slot (type 2, id unkB98) has a mark of our player's (owner is the player number plus one) |
 | `invalidate_local_registry_ownership` | (Online) tells the others we are leaving the game |
 | `find_resource_id` | Where id is in the frame scratch's list of s16s (count at 0x820, ids from 0x824); -1 when it is not there |
 | `pack_actor_transition_selector_message_and_update_local_record_mirror_candidate` | Sends an NPC's state (kinds 0-7) to the other players, keeping its D_3614F0 record up to date |
 | `apply_auxiliary_actor_descriptor` | Receives an NPC's state message (pack_actor_transition_selector_message_and_update_local_record_mirror_candidate's kinds) into its D_3614F0 record and the NPC |
 
-Drafts that do not match the game yet: `service_room_entity_owner_changes_and_flush_queued_payloads`, `parse_type_zero_single`.
+Drafts that do not match the game yet: `service_room_entity_owner_changes_and_flush_queued_payloads`.
 
 ### [player_5.c](player_5.c)
 
@@ -371,7 +407,7 @@ Drafts that do not match the game yet: `service_room_entity_owner_changes_and_fl
 | `actor_action_one_state1e_motion_three` |  |
 | `actor_action_one_state39_anchor` |  |
 | `actor_action_one_state20_motion204d` | Plays motion 0x204D, then returns the actor to its idle state when it ends |
-| `actor_action_one_states21_22_motion` | NOT USED BY FILE 2: its own is in game/player/player_47_f2.c |
+| `actor_action_one_states21_22_motion` | Plays the list of motions of action 1 step 0x21 or 0x22, turning a remote player by the stored step meanwhile, then returns the character to idle |
 | `actor_action_one_state25_completion` | Plays motion 0x2057, then at the end of its animation plays motion 0x2051 and returns the actor to action 1 |
 | `actor_action_one_state2d_snap` |  |
 | `actor_action_one_states45_5c_consume` |  |
@@ -417,6 +453,7 @@ Drafts that do not match the game yet: `Net_RecvFlagMsg`.
 | `clear_actor_action_latches_and_send_compact_sequenced_event_candidate` | About item: online, our player tells the server (kinds 1, 3, 5 are new requests, answered in unkB34); offline those are granted at once |
 | `set_actor_room_object_reply_code` | The server's answer r (1 yes, 2 no) to player to's (1-based) item request req |
 | `classify_timed_claim_slot_with_explicit_owner_fallback` | Tells who holds a timed claim slot: 0 the owner (online: us, with its two values at 0x48AE50 and 0x48AE70 equal), 1 nobody (its value at 0x48AE30 is 0), 2 ... |
+| `Char_AlignAction30ToGoal` | Action 0x30: eases the character to its saved goal plus motion root travel, plays out the motion, and finishes |
 
 Drafts that do not match the game yet: `serialize_actor_state_message_candidate`.
 
@@ -459,6 +496,7 @@ Drafts that do not match the game yet: `serialize_actor_state_message_candidate`
 | `set_inactive_auxiliary_descriptor_room_position_and_heading` | Where an unplaced NPC of a model will be: its scenario, position and heading |
 | `Npc_UnplaceModel` | The NPC of a model is no longer placed |
 | `Npc_FindByModel` | The NPC with model id (0xBB4), or NULL |
+| `Npc_DispatchCommandStep` | @bug: case 0 lacks a break and falls into case 1, and case 2's hurt/dead branch falls into case 3 |
 
 ### [player_9_f2.c](player_9_f2.c)
 
@@ -503,6 +541,7 @@ Drafts that do not match the game yet: `serialize_actor_state_message_candidate`
 | `admit_cached_steering_target_inside_five_hundred_and_update_distance_band` | Whether an enemy can glide to the pose another player sent: it has one in action 1 with an allowed step (0 to 9 and 11 to 13), less than 500 away |
 | `admit_received_actor_command_by_opcode_distance_and_yaw_difference_candidate` | Whether an enemy can glide to the pose another player sent: it has one in action 1 with an allowed step (0, 1 and 3 to 14), less than 500 away |
 | `admit_actor_60bd20_received_command_by_state_distance_and_yaw_candidate` | Whether an enemy can glide to the pose another player sent: it has one in action 1 with an allowed step (1 to 7), less than 500 away |
+| `Eff_StepParentDelayedUvGrid` | Caches a follow effect's parent position and steps its 2x4 UV grid every two frames after a 22-frame delay |
 
 ### [player_11.c](player_11.c)
 
@@ -656,7 +695,7 @@ Drafts that do not match the game yet: `Pick_Step`, `func_0070D990`.
 | `classify_command_admission` | Runs the NPC's script phases while it lives; when it is hurt or dead, sets its state, zeroes its health and sends the change |
 | `dispatch_record_relocation_queries_when_auxiliary_gate_zero_candidate` | While the gate byte is 0, mode 0 rolls the relocation timers and mode 1 runs func_0069C4C0; returns the result, or 0 |
 
-Drafts that do not match the game yet: `is_motion_resource_node_layout_compatible_candidate`, `advance_actor_motion_with_temporary_node_track_ids_candidate`, `interpolate_position_smooth`, `initialize_custom_actor`.
+Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_actor_motion_with_temporary_node_track_ids_candidate`, `interpolate_position_smooth`, `initialize_custom_actor`.
 
 ### [player_26_f2.c](player_26_f2.c)
 
@@ -739,7 +778,6 @@ Drafts that do not match the game yet: `is_motion_resource_node_layout_compatibl
 | `func_00652820` | Finds the active entry of the first list (gNpcList) whose character byte is who |
 | `route_auxiliary_descriptor_room_and_parameter_type_eight_message` | Sends the descriptor's position and id with two parameter bytes as message 9 (type 8), then publishes the actor transition for the record carrying the same id |
 | `dispatch_class64_script_phases` | In room 0x64, runs the handler for the NPC's script phase (0x1150): phases 0 to 13 repeat a wait, a walk and a random motion for points 0 to 4, and 14, 20 and ... |
-| `test_actor_6d_cached_target_class_one_within_500_candidate` | Refreshes the cached offset to the target (0xCB0) and its turn (0xCC0) and returns 1 when the target is within 500 units; only for a target of class 1 and kind ... |
 | `enter_actor_action_one_substate_e1` | Puts the actor in action 1, substate 0xE1, saves its start state and publishes the change |
 
 ### [player_28_f2.c](player_28_f2.c)
@@ -757,7 +795,7 @@ Drafts that do not match the game yet: `is_motion_resource_node_layout_compatibl
 | `func_00579FA0` | Sets the actor's byte 0x32 to 0xFF and flags 0x201, runs the handler for its current substate and then func_0057A790 |
 | `func_0057A140` | Starts motion 0x12D and clears the actor's counters, then returns it to action 1 when the animation ends |
 | `func_0057A730` | Starts motion 0x12C from frame 110 in action 4, or motion 0x64 otherwise, on all tracks |
-| `func_0057CB50` | Starts motion id of the thing's kind on each layer of its bank, each at its start frame (layers past two use the first) |
+| `Enemy_StartMotionLayers` | Starts motion id of the thing's kind on each layer of its bank, each at its start frame (layers past two use the first) |
 | `func_0057CC60` | Starts motion id of the thing's kind on each layer of its bank that is not marked (byte 0x1FF of the layer), each at its start frame; a marked layer is only ... |
 | `func_0058B9D0` | Tracks the actor's target, picks a new one in the chase substates and runs the handler for its current substate |
 | `func_0058BA50` | Starts motion 0, then moves the actor on when the animation ends or reacts to a target, with a sound for some actors |
@@ -804,6 +842,7 @@ Drafts that do not match the game yet: `is_motion_resource_node_layout_compatibl
 | `func_00701AC0` | Reacts to a hit with the motion D_24A590 gives for its direction (0xB37), turning it half round first when motion D_0071A0D4 was playing, then runs ... |
 | `func_00704610` | Counts down the actor's wait and, when it ends, moves it to its next step |
 | `func_00705370` | Starts motion 0x1B on the actor and ticks it until its animation ends, then runs the next step |
+| `func_00705410` | Tests whether the first motion layer is inside the strike window of one of four motions, like Thanatos_IsInStrikeFrames with this actor's own motions and frames |
 | `func_00707F10` | Reacts to a hit with the motion D_24A5C8 gives for its direction (0xB37), turning it half round first when motion D_0071A0D4 was playing, then runs ... |
 | `func_00709C00` | Starts a motion in its first substate and steps the animation in its second |
 | `func_0070BA50` | Starts a motion and ticks it, then moves the actor on when the animation ends or a target appears |
@@ -976,7 +1015,7 @@ Drafts that do not match the game yet: `func_0062E1D0`, `interpolate_position_sm
 |---|---|
 | `func_00640100` | Resets an actor's per-room state when it changes rooms: clears its flags and speed, clears its twelve motion layers, clears the link words at 0xCF0 to 0xCF8 ... |
 | `func_00641A80` | Action handler of a player: step 0 enters state 0x1A (byte 0x54B) and falls into step 1, which starts motion 0x205D, blending over 6 frames unless it comes ... |
-| `func_00641C10` | The same steps as func_00641A80 with motion 0x205E, asking func_00550F10 with 1 |
+| `func_00641C10` | The same steps as func_00641A80 with motion 0x205E, asking Zone_CheckLiftFloor with 1 |
 | `func_00644680` | Action handler: step 0 enters state 0xD, step 1 starts motion 0x204B and starts adding up the root motion's x, step 2 adds each frame's move until the sum ... |
 | `func_00645DD0` | Action handler for entering a door: step 0 enters state 0xB, requests the room owner when the actor has the byte at 0xABA, remembers the door spot from the ... |
 | `func_00647490` | Action handler: step 0 refreshes the actor's class, moves it to its saved position and starts the effect, step 1 starts motion 0x205D or 0x205E by the action ... |
@@ -985,7 +1024,7 @@ Drafts that do not match the game yet: `func_0062E1D0`, `interpolate_position_sm
 | `func_0064C1B0` | Action handler of a player going to a door: step 0 keeps the spot at 0xABC and the heading at 0xAC8 and starts walking there, and steps go on until the player ... |
 | `func_0064C340` | Action handler for leaving a door: on a motion change it restarts the action 1 step 0x4A; otherwise step 0 remembers the door spot from the actor's members and ... |
 | `func_0064C4F0` | Action handler for a door jump: step 0 remembers the door spot and steps toward it; later steps start motion 0x1018, wait for it, fall until the actor reaches ... |
-| `func_0064CA50` | Action handler: picks the motion from the table D_00728F40 by the byte at 0xBB3 and the actor's condition (column 3 while flag 8 is set), starts it and waits ... |
+| `Char_PlayConditionMotion` | Action handler: picks the motion from the table D_00728F40 by the byte at 0xBB3 and the actor's condition (column 3 while flag 8 is set), starts it and waits ... |
 | `func_00651290` | Action handler: step 0 enters state 0x80 and clears the speed vector, step 1 starts the motion reference D_0071E018; step 2 jumps to step 3 (motion 0x307B) ... |
 | `func_006537A0` | Start of an actor that belongs to an enemy of kind 0x40: builds its matrix, hides it, sets its defaults and takes the first active enemy of that kind as its ... |
 | `func_00653E70` | Moves the actor by its speed at 0x4E4, turned by its rotation, with only the height kept and scaled by 0xC58, times the factor at 0xF0 |
@@ -1041,7 +1080,7 @@ Drafts that do not match the game yet: `func_0062E1D0`, `interpolate_position_sm
 | `play_reaction_then_enter_action_4` | Plays reaction motion 0x21 and, when the animation ends, switches to action 4 step 0 |
 | `dispatch_step_62CF20` | Runs the handler for the actor's current step after marking it when it has no health left and, on the first tick, showing it with full colour |
 | `run_reaction_motion_steps` | Reaction action: step 0 starts the motion (turning the actor a little when it was playing motion 0x23 or 0x24; an actor with no health left goes to step 2), ... |
-| `select_terminal_or_recovery_action_from_ba0_and_actor143_flags_candidate` | Sends the actor to its dying state or to a recovery state by its flags, drops what it holds and tells the others |
+| `Char_PickEndAction` | Sends the actor to its dying state or to a recovery state by its flags, drops what it holds and tells the others |
 | `Char_Get` | Returns a character by type and number: 0 a player, 1 an NPC, 2 the enemy that an enemy set placed |
 | `Player_GetVirusPercent` | Returns the current player's virus percentage |
 | `test_actor_inactive_flagged_or_selected_action_one_response_states_candidate` | Tells whether the actor is hidden, flagged out, or in one of the action 1 states that must not be broken off |
@@ -1239,6 +1278,14 @@ Drafts that do not match the game yet: `func_00661020`.
 | `func_00703860` | Raises flag 0x4000, resets the step and shows the actor when flag 0x8000000 is clear, and runs the two follow-up steps when bit 0x400 of the global flags is set |
 | `func_007038F0` | Sets the actor up for the pose 0x65B in state 8 and runs the two follow-up steps |
 
+### [player_param_tables_f1.c](player_param_tables_f1.c)
+
+**File 1 only.**
+
+### [player_param_tables_f2.c](player_param_tables_f2.c)
+
+**File 2 only.**
+
 ### [reaction_steps.c](reaction_steps.c)
 
 | Function | What it does |
@@ -1260,5 +1307,22 @@ Drafts that do not match the game yet: `func_00661020`.
 | `Reaction2A_EnterStep41` | Puts the character into step 0x41 of action 1, saves where it starts and sends its state to the other players; slot 42 (0x2A) of the reaction table |
 | `Actor_EnterStepB6` | Puts the character into step 0xB6 of action 1, saves where it starts and sends its state (message kind 1); it is not in the table, func_0061FFC0 calls it ... |
 | `Action1_RunStep12` | File 1 only |
+
+### [recovery_prompt_f1.c](recovery_prompt_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Job_RollRoomPairFlags` | Job: rolls this game's random flags |
+| `Job_AskThenRecoverPlayer` | args[1] is the question |
+
+### [scripted_actor_motion.c](scripted_actor_motion.c)
+
+| Function | What it does |
+|---|---|
+| `initialize_or_advance_scripted_actor_motion_and_apply_pending_track_two_motion` | Starts a scripted actor's motion on its first step and advances it afterwards, applying a pending second track motion |
+
+### [turn_timer.c](turn_timer.c)
 
 Made by `tools/signs.py`.

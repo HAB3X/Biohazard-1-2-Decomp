@@ -39,7 +39,6 @@ extern u8 D_0048D994[];
 extern u8 D_0048CD04[];
 extern u8 D_0048C074[];
 void *memset(void *p, s32 c, u32 n);
-s32 sprintf(char *dst, const char *fmt, ...);
 s32 func_005C08C0(u8 *p);
 void release_asset_key_range_from_pair_table(s32 a);
 void release_model_and_node_ownership(void *m);

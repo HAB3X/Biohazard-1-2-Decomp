@@ -13,6 +13,8 @@
 #include "job.h"
 #include "options.h"
 #include "gamedecl.h"
+#include "actor_step.h"
+#include "actor_motion_step.h"
 #include "vu0.h"
 #include "task.h"
 #include "camera.h"
@@ -60,14 +62,10 @@ extern DrawObjFull gPlayers[];
 extern void (*D_006D52D0[])(DrawObjFull *o);
 extern void (*D_006D5300[])(DrawObjFull *o);
 extern u8 D_006D54C0[];
-extern u8 D_006D5FC8[];
+extern Vec3 gSlidingModelHome;
 extern void (*D_006D65A0[])(DrawObjFull *o);
 extern void (*D_006D6600[])(DrawObjFull *o);
 extern s32 D_006D67C4[];
-extern u8 gNetMsg[];
-extern u8 D_0071A001[];
-extern u8 D_0071A003[];
-extern u8 D_0071A004[];
 #ifdef VERSION_F2
 extern void (*D_0074DE40[])(DrawObjFull *o);
 extern void (*D_0074DEA0[])(DrawObjFull *o);
@@ -83,7 +81,6 @@ s32 Char_TakeOutItem(DrawObjFull *o, u8 slot);
 void Char_TidyItems(DrawObjFull *o);
 void EvFlag_PutAsOurs(s32 id, s32 on);
 void Job_Clear(Job *j);
-void PlayerFlag_Put(s32 id, s32 on, u8 player);
 void activate_actor_animation_track_banks(DrawObjFull *o);
 s32 apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(DrawObjFull *o);
 void apply_x_displacement_to_bound_pose_and_linked_entity_candidate(DrawObjFull *o);
@@ -94,10 +91,10 @@ void install_callback_record_in_mode_selected_bank_without_clearing_payload_cand
                                                                                       u8 player);
 void integrate_slider_velocity(DrawObjFull *o);
 s32 is_locally_controlled_actor(DrawObjFull *o);
-s32 is_session_submode_1_or_2(void);
 void or_primary_animation_track_flags_82(DrawObjFull *o);
 s8 reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(DrawObjFull *o);
 void Effect_ReleaseParts(Obj250L *p);
+void Effect_UpdateStandard(Obj250L *p);
 void request_authority_actor_controller_vibration_pattern_from_selector_or_resource_candidate(DrawObjFull *o, s32 a);
 void set_actor_ba0_state_bit_and_initialize_mode_two_random_counters_candidate(DrawObjFull *o, s32 a);
 s8 tick_actor_animation_tracks_candidate(void *o, f32 speed);   /* a DrawObjFull or a Thing */
@@ -156,13 +153,9 @@ typedef struct EffectFollow {
 extern Obj250L *D_0023BDDC;
 extern u16 D_0023A794[4];
 extern u16 D_0023A798[4];
-extern u8 Effect_DrawQueuedPart[];
-s32 Effect_SamplePartPose(Obj250L *e, void *part, s32 id);
-void Effect_PushPartTowardCamera(Obj250L *o, EffectPart *e, f32 s);
-Obj250L *Effect_AllocForId(s16 id);
-void Effect_SelectVariant(Obj250L *p, u16 id, s16 variant);
-void Effect_FindDefinition(s32 unused, void **out, s32 n);
-void Effect_InitParts();
+u8 Effect_SamplePartPose(Obj250L *p, void *part, s32 id);
+void Effect_PushPartTowardCamera(Obj250L *p, void *part, f32 dist);
+void Effect_InitParts(Obj250L *p, void *def, void *parts, s32 mask);
 void Effect_UpdateStandard(Obj250L *p);
 
 extern u8 *D_0030660C[];
@@ -327,7 +320,6 @@ void Effect_StepKeyedChannel(LightFx *p, LightDef *d, s32 ch, s32 n, s32 k);
 void func_00347040(f32 x, f32 y, f32 *v, f32 *a, f32 *b);
 f32 camera_halfspace_ramp(f32 near, f32 far, f32 *pos);
 void add_matrix_translation_xyz(f32 x, f32 y, f32 z, f32 *m);
-extern u8 func_00341EB0[];      /* the things' draw function (File 2 has it at another address) */
 
 /* i read through this goes second in first + i (as in the original).
    Both games. */
@@ -429,7 +421,8 @@ static s32 optional_handler_zero_stub_b(void *a, void *b) {
 }
 
 /* Runs the optional handler stub chosen by y (0: a, 1: b) when x is 0; both stubs do nothing and return 0.
-   match: the stubs are static and take the two pointers, so the dispatcher keeps them live and masks y in its own register.
+   match: the stubs are static and take the two pointers,
+           so the dispatcher keeps them live and masks y in its own register.
    File 1 only. */
 s32 dispatch_optional_zero_stubs(void *a, void *b, u8 x, u8 y) {
     s32 r = 0;
@@ -1223,10 +1216,11 @@ void func_0055F560(Thing *t) {
 }
 
 /* Job step: claims the item's slot for o for 300 frames, then waits for the answer: step 3 when o got it, step 2
-   (with a message for our player) when somebody else has it.
-   File 1 only. */
+   (with a message for our player) when somebody else has it. File 1 shows message args[4] when args[0] is 10, File 2
+   shows message args[3] unless it is -1.
+   Both games. */
 /* match: the claim slot is read into a local before the first test (the original loads it in the branch delay slot). */
-void func_00571820(Job *job, DrawObjFull *o) {
+void InteractionJob_ClaimItemSlot(Job *job, DrawObjFull *o) {
     s32 slot = job->args[2];
 
     if (*(s8 *)&job->unk5 == 0) {
@@ -1239,9 +1233,15 @@ void func_00571820(Job *job, DrawObjFull *o) {
     case 0:
         job->step = 2;
         job->unk5 = 0;
+#ifdef VERSION_F2
+        if (o->isNpc == 0 && job->args[3] != -1) {
+            TimedText_ShowMode0WithPriority(job->args[3], 0x3C, 0);
+        }
+#else
         if (o->isNpc == 0 && job->args[0] == 10) {
             TimedText_ShowMode0WithPriority(job->args[4], 0x3C, 0);
         }
+#endif
         break;
     case 1:
         job->step = 3;
@@ -1334,7 +1334,7 @@ void advance_positive_x_return_and_snap(DrawObjFull *o) {
     if (!(o->pos[0] < FIELD(o, f32, 0x508))) {
         o->act[0] = 3;
         o->act[1] = 0;
-        *(Vec3 *)o->pos = *(Vec3 *)D_006D5FC8;
+        *(Vec3 *)o->pos = gSlidingModelHome;
     }
 }
 
@@ -1672,3 +1672,175 @@ void create_delayed_sample_effect(Mat44 *basis, f32 *pos, u8 variant) {
         Effect_InitParts(p, def, parts, -0xF);
     }
 }
+
+/* Builds a basis or look-at matrix for a player owner's contact hit and spawns its floor-dependent hit effect.
+   Both games. */
+void Eff_SpawnPlayerHitByFloor(ContactBasisHit *h, f32 *pos, f32 *nrm,
+        f32 *vel, u8 floorKind) {
+    f32 up[3];
+    f32 eye[3];
+    Mat44 m;
+
+    if (h->owner != NULL && h->owner->kind == 0) {
+        switch (h->basisKind) {
+        case 1:
+            up[0] = 0.0f;
+            up[1] = 1.0f;
+            up[2] = 0.0f;
+            Mat_MakeBasisZAxisZY(&m, nrm, up);
+            m.m[3][2] = 0.0f;
+            m.m[3][1] = 0.0f;
+            m.m[3][0] = 0.0f;
+            spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate(
+                (Character *)h->owner, (f32 *)&m, &h->pos, h->effectKind);
+            break;
+        case 2:
+            func_003404F0(eye, pos, vel);
+            up[0] = 0.0f;
+            up[1] = 0.0f;
+            up[2] = 1.0f;
+            flmatMakeLookAt(&m, eye, pos, up);
+            m.m[3][2] = 0.0f;
+            m.m[3][1] = 0.0f;
+            m.m[3][0] = 0.0f;
+            if ((floorKind & 0x81) == 0x81) {
+                *(Vec3 *)up = *(Vec3 *)pos;
+                up[1] += 1.0f;
+                spawn_table_selected_actor_effect_and_position_notification_candidate(
+                    h->owner, 0, up, h->effectKind);
+            } else {
+                spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate(
+                    (Character *)h->owner, (f32 *)&m, (Vec3 *)pos, h->effectKind);
+            }
+            break;
+        }
+    }
+}
+
+/* Counts down a particle's delay, then jitters its base position, randomizes its spin, and starts it.
+   Both games. */
+void Eff_StepSpinShrinkFade(Obj250L *p) {
+    SpinFadeEffect *e = (SpinFadeEffect *)p;
+
+    if (--e->timer <= 0) {
+        e->visible = 1;
+        e->step = 1;
+        e->pos.x = (e->base.x + (f32)(random_number(1) & 0xF)) - 7.0f;
+        e->pos.y = (e->base.y + (f32)(random_number(1) & 0xF)) - 7.0f;
+        e->pos.z = (e->base.z + (f32)(random_number(1) & 0xF)) - 7.0f;
+        e->base = e->pos;
+        e->rot[0] = e->spinX = random_number(1);
+        e->rot[1] = e->spinY = random_number(1);
+        e->rot[2] = e->spinZ = random_number(1);
+        build_render_work_matrix_from_short_angles_and_position_candidate((Enemy *)e);
+        e->vel[0] = 0.0f;
+        e->vel[1] = 5.0f + (f32)(random_number(1) & 0xF);
+        e->vel[2] = (f32)(random_number(1) & 0x7F) / 10.0f;
+        e->seed = random_number(1);
+        e->acc[0] = 0.0f;
+        e->acc[1] = D_00239D20;
+        e->acc[2] = 0.0f;
+        e->timer = 3;
+        e->fade = D_00239D24;
+    }
+}
+
+/* Interpolates chest breath bone y-offsets 24 and 26 toward, at, or back from the first keyframe over breathTimer.
+   Both games. */
+void Char_LerpBreathNodes(Character *o, s32 step,
+        u8 phase) {
+    BreathKey *k;
+    BreathJointMat **joints;
+    u32 dur;
+
+    if (o->form == 0 && D_0048BF88[0] != 0) {
+        if ((u8)o->motionGroup != 0) {
+            k = D_006D75D0;
+        } else {
+            k = D_006D75A0;
+        }
+        joints = ((BreathModelView *)o->model)->joints;
+        switch (phase) {
+        case 0:
+            dur = o->breathTimer;
+            joints[24]->y = k[0].val + ((k[1].val - k[0].val) / (f32)dur) * ((f32)dur - (f32)step);
+            break;
+        case 1:
+            joints[24]->y = k[1].val;
+            break;
+        case 2:
+            dur = o->breathTimer;
+            joints[24]->y = k[1].val + ((k[0].val - k[1].val) / (f32)dur) * ((f32)dur - (f32)step);
+            break;
+        }
+        joints[26]->y = joints[24]->y;
+    }
+}
+
+#ifndef VERSION_F2
+/* Spawns effect resId at room item slot's table offset rotated into world space.
+   File 1 only. */
+void Eff_SpawnAtItemSlotOffset(ItemObj *item, s32 slot, s32 resId) {
+    f32 world[3];
+    Obj250L *e;
+
+    if ((e = Effect_AllocForId(resId)) != NULL) {
+        Effect_SelectVariant(e, resId, 0);
+        e->active = 1;
+        e->visible = 0;
+        e->update = func_0055F870;
+        e->draw = func_00341EB0;
+        e->kind = 0x1B;
+        e->unk4 = slot;
+        e->unk30 = 0;
+        flmatInit(&e->mtxCopy);
+        flmatCopy33(&e->mtxCopy, item->mat);
+        flmatGetTrans(&e->unkC0[0x18], item->mat);
+        flvecApplyMat33(world, &D_006D7DB0[slot].x, item->mat);
+        func_003404F0((f32 *)&e->unkC0[0x18], (f32 *)&e->unkC0[0x18], world);
+        e->mtx = &e->mtxCopy;
+        e->flags = 0x8193;
+        e->unk1F4 = D_00363950;
+    }
+}
+
+/* Sets one of four fixed stand positions, headings, and walk radii from job args[0] (0x30..0x34) once.
+   File 1 only. */
+void Job_InitFourTargetPoses(Job *j, Character *o) {
+    if ((s8)j->unk5 == 0) {
+        j->unk5 = 1;
+        if (j->args[0] == 0x30) {
+            o->standPos[0] = 10100;
+            o->standPos[1] = 1100;
+            o->standPos[2] = 10720;
+            o->standHeading = 0x8000;
+            o->walkOn = 200.0f;
+            Actor_QueueReaction((DrawObjFull *)o, 0x18);
+        }
+        if (j->args[0] == 0x31) {
+            o->standPos[0] = 10100;
+            o->standPos[1] = 1100;
+            o->standPos[2] = 10500;
+            o->standHeading = 0;
+            o->walkOn = 200.0f;
+            Actor_QueueReaction((DrawObjFull *)o, 0x18);
+        }
+        if (j->args[0] == 0x33) {
+            o->standPos[0] = 9416;
+            o->standPos[1] = 300.0f;
+            o->standPos[2] = 9469;
+            o->standHeading = 0xB798;
+            o->walkOn = 210.0f;
+            Actor_QueueReaction((DrawObjFull *)o, 0x18);
+        }
+        if (j->args[0] == 0x34) {
+            o->standPos[0] = 9228;
+            o->standPos[1] = 300.0f;
+            o->standPos[2] = 9432;
+            o->standHeading = 0x391C;
+            o->walkOn = 200.0f;
+            Actor_QueueReaction((DrawObjFull *)o, 0x18);
+        }
+    }
+}
+#endif

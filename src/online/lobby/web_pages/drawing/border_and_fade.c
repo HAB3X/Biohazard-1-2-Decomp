@@ -10,8 +10,6 @@
 
 #define gBrowserState ((BrowserState *)D_0023C090)
 
-void Prim_DrawSprite(u32 color, u32 tex, s16 x, s16 y, s16 w, s16 h, s16 u1, s16 v1, s16 u2, s16 v2);
-void Draw_RectClipped(s32 color, f32 left, f32 top, f32 right, f32 bottom);
 void drawScreenFilter(void);
 int strlen(const char *);
 

@@ -89,10 +89,14 @@ extern struct {
 extern u8 *D_003937A0[0x40];    /* the objects that can be hit this frame */
 
 void func_005A9890(Hit *h);
-s32 query_owner_bound_segment_against_scene_and_actor_regions_with_contact_effects_candidate(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done);
-s32 query_cached_owner_point_sweep_with_radius_against_actors_and_scene_candidate(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done);
-s32 query_owner_bound_segment_with_actor_region_margin_and_scene_effects_candidate(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done);
-s32 query_owner_bound_angular_contact_volume_with_scene_length_clipping_candidate(Hit *h, u8 *o, HitDef *d, s32 *k, s32 *done);
+s32 query_owner_bound_segment_against_scene_and_actor_regions_with_contact_effects_candidate(Hit *h, u8 *o,
+        HitDef *d, s32 *k, s32 *done);
+s32 query_cached_owner_point_sweep_with_radius_against_actors_and_scene_candidate(Hit *h, u8 *o, HitDef *d, s32 *k,
+        s32 *done);
+s32 query_owner_bound_segment_with_actor_region_margin_and_scene_effects_candidate(Hit *h, u8 *o, HitDef *d, s32 *k,
+        s32 *done);
+s32 query_owner_bound_angular_contact_volume_with_scene_length_clipping_candidate(Hit *h, u8 *o, HitDef *d, s32 *k,
+        s32 *done);
 void restore_packet_response_serial(Hit *h);
 void route_packed_sound_byte(u8 *o, u8 sound);
 s32 is_owner_active();

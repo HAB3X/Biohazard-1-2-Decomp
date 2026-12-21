@@ -37,12 +37,15 @@ typedef struct BmpHeader {
     u16 bitCount;   /* 0x1C: 8 or 24 */
 } BmpHeader;
 
-extern char gMsgNotBmp[];
-extern char gMsgBmpDepth[];
+char gMsgNotBmp[] = "This is not BMP image. @plBMPSetContextFromImage";
+char gMsgBmpDepth[] = "Not support except 8bit or 24bit. @plCreateContextFromBMPImage";
 void *flPS2GetSystemMemoryHandle(u32 size, s32 flag);
 void *Mem_GetAddr(void *handle);
 void Mem_Free(void *handle);
-extern u8 gClutOrder[32];
+u8 gClutOrder[32] = {
+    0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17,
+    0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F,
+};
 
 /* The palette of an 8-bit BMP as a palette handle (256 colours in the
  * GS's CLUT order, from BGRA). */

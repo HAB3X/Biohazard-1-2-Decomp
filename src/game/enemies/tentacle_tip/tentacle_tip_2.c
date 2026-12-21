@@ -24,7 +24,7 @@ void choose_variant_f_target_action_or_turn_from_relationship_candidate(Thing *t
 void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
 s32 get_first_room_owner(u16 room);
 s32 refresh_variant_f_contact_and_priority_target_returning_boolean_candidate(Thing *t);
-void select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(Thing *t, s32 motion, f32 start);
+void Variant_KeepOrPickMotion(Thing *t, s32 motion, f32 start);
 void select_variant_f_motion_or_tick_when_already_selected_candidate_005BCC30(Thing *t, s32 motion, f32 start);
 void set_variant_f_action_state_and_initialize_counters_candidate(Thing *t, s32 act, s32 step);
 s8 tick_actor_animation_tracks_candidate(void *o, f32 speed);   /* a DrawObjFull or a Thing */
@@ -44,7 +44,7 @@ void variant_f_motion0_boundary_count(Thing *o) {
 #ifdef VERSION_F2
         select_variant_f_motion_or_tick_when_already_selected_candidate_005BCC30(o, 0, 0.0f);
 #else
-        select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(o, 0, 0.0f);
+        Variant_KeepOrPickMotion(o, 0, 0.0f);
 #endif
         activate_actor_animation_track_banks(o);
         break;
@@ -73,7 +73,7 @@ void variant_f_motion1_countdown(Thing *o) {
 #ifdef VERSION_F2
         select_variant_f_motion_or_tick_when_already_selected_candidate_005BCC30(o, 1, 0.0f);
 #else
-        select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(o, 1, 0.0f);
+        Variant_KeepOrPickMotion(o, 1, 0.0f);
 #endif
         activate_actor_animation_track_banks(o);
         break;
@@ -96,7 +96,7 @@ void variant_f_motion_terminal_effect(Thing *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(o, 0xA, 0.0f);
+        Variant_KeepOrPickMotion(o, 0xA, 0.0f);
         Enemy_ForgetTargets(o);
         spawn_linked_effects_72_73_74(o);
         request_spatial_actor_sound_bank12(o, 0xC, 0);
@@ -116,7 +116,7 @@ void variant_f_motion_b_terminal_effect(Thing *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(o, 0xB, 0.0f);
+        Variant_KeepOrPickMotion(o, 0xB, 0.0f);
         Enemy_ForgetTargets(o);
         spawn_linked_effects_72_73_74(o);
         request_spatial_actor_sound_bank12(o, 0xC, 0);

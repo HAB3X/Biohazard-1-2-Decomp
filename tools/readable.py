@@ -29,7 +29,7 @@ TESTS = {                                                    # what stops a func
     "raw offsets": lambda f: problems.RAW_OFFSET.search(f.code),
     "unnamed fields (unk54)": lambda f: problems.UNNAMED_FIELD.search(f.code),
     "data known only by address (D_0071A030)": lambda f: problems.ADDRESS_DATA.search(f.code),
-    "calls known only by address (func_005CB470)": lambda f: problems.ADDRESS_CALL.search(f.code),
+    "calls known only by address (Moth_DieInAir)": lambda f: problems.ADDRESS_CALL.search(f.code),
     "assembly in the C": lambda f: needless_assembly(f),
     "no comment saying what it does": lambda f: not f.description,
 }

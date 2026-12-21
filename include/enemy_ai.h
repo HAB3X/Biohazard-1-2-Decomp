@@ -6,18 +6,12 @@
    file. The data tables the actions read are in gamedecl.h. */
 
 #include "common.h"
+#include "crowd_place.h"
 #include "ver.h"
 #include "thing.h"
 #include "object.h"
 #include "capcom/objhead.h"
 #include "reloc_record.h"
-
-/* Where a figure stands and how it sways (the crowd), and where a hidden enemy comes back: four places in a row. */
-typedef struct {
-    f32 pos[3];             /* 0x00 */
-    s16 amplitude;          /* 0x0C */
-    u16 period;             /* 0x0E: in frames (0: it stands still) */
-} CrowdPlace;
 
 /* Giant bee (type 0x6C) and giant spider (0x6D): what they keep past the fields Enemy names, from 0xD00
    (File 2: 0xD18). They cling to floors, walls and ceilings: refVec is the normal of the surface they hold on to
@@ -96,20 +90,20 @@ void request_spatial_actor_sound_bank12(DrawObjFull *o, s32 se, s32 unused);
 void set_push_wall(s8 kind, DrawObjFull **actor);
 u8 Enemy_FindFirstPlayerInPlay(Thing *t);
 f32 Coll_GetFloorHeight(const f32 *pos, u8 *kind, s32 want);
-void QueenLeech_InitTailSwing(Thing *t);
+void QueenLeech_InitTailSwing(Enemy *t);
 void construct_actor_attached_type32_effect_unless_definition_excludes_candidate(Thing *t, s8 n);
 void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b);
 void GMutant_MoveByMotionStep(Thing *t);
 void apply_three_signed_angles_to_selected_model_node_matrix40(DrawObjFull *o, u8 node, s16 *ang);
 void QueenLeech_SendActionOnline(Thing *t);
-void func_0068EBF0(Thing *t, u8 index);
+void QueenLeech_StepJointSwing(Enemy *t, u8 index);
 void Enemy_RunHitReaction(Thing *t, s32 kind);
 void func_005457D0(s32 kind, s32 flag);
 void clear_push_wall(s8 kind);
 void Effect_SpawnSurfaceEffectOnFloor(f32 *pos, f32 *scale, s32 kind);
 s32 Enemy_TickEverySecond(Thing *t);
 f32 Thing_GetPlayerDistance(Thing *t, s8 p);
-s32 test_actor_category_two_substate_forty_one_candidate(DrawObjFull *o);
+s32 Char2_IsInMotion41(DrawObjFull *o);
 s32 classify_substate_eighty_bcd_modes_into_one_two_three_candidate(DrawObjFull *o);
 void *Enemy_FindAttacker(Thing *t);
 void Player_CountHit(DrawObjFull *o);
@@ -128,7 +122,6 @@ typedef struct {
 } WallProbes;
 
 /* Data */
-extern CrowdPlace D_006E3F30[][4];
 extern u8 gFrameStep;               /* frames per game frame (1, or 2 at 30 fps) */
 extern f32 gEnemySpeeds[][3];         /* per speed row (Enemy.speedRow): its three speeds */
 extern EnemySet gEnemySets[];       /* the scenario's enemy sets */
@@ -202,8 +195,8 @@ void Thing_UpdateTargetRelation(Thing *t, ObjHead *target);
 void Enemy_DecayKnockDown(Thing *t);
 void enqueue_work_pointer_with_tags2_7(Thing *t);
 void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 code);
-void build_rotated_actor_displacement_candidate_0062CA30(DrawObjFull *o);
-s32 func_006BBC80(Thing *t, s32 a);
+void Char_RotatedDisplacement(DrawObjFull *o);
+s32 SeveredArms_TakeHit(Thing *t, s32 a);
 
 /* The giant bee (type 0x6C) */
 s16 GiantBee_GetYawToPoint(Thing *t, f32 *target);
@@ -215,7 +208,7 @@ void GiantBee_TurnBy(Thing *t, s16 a);
 void GiantBee_Bob(Thing *t, s8 mode, s8 idx);
 s32 GiantBee_FindWallAhead(Thing *t, Vec3 *normal, Vec3 *point,
                                                                                s16 pitch, f32 length);
-s32 shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(
+s32 Grid_ShortenSegment(
     f32 *from, f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
 void build_up_alignment_quaternion_for_one_or_two_modes_candidate(f32 *q, f32 *v, s8 mode);
 void build_direction_pair_quaternion_from_normalized_sum_candidate(f32 *a, f32 *b, f32 *q);

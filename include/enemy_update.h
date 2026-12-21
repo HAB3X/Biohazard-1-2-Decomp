@@ -32,7 +32,7 @@ s16 Enemy_RandomWaitFrames(void);
 s32 Coll_IsLineBlocked(const f32 *from, const f32 *to, s32 kind, s32 skip);
 
 /* from enemy_messages_knockback_and_motions.c */
-void configure_all_animation_tracks_from_category_motion_descriptor_candidate(Thing *t, s16 motion, f32 start,
+void Effect_SetupMotionTracks(Thing *t, s16 motion, f32 start,
                                                                               f32 blend);
 void refresh_actor_control_and_snapshot_current_substate_candidate(Thing *t);
 
@@ -40,6 +40,7 @@ void refresh_actor_control_and_snapshot_current_substate_candidate(Thing *t);
 void Char_SaveStart(DrawObjFull *o);
 
 /* from player_28_f2.c */
+void Enemy_StartMotionLayers(Thing *t, s16 id, f32 start, f32 blend);
 void func_0057CC60(Thing *t, s16 id, f32 start, f32 blend);
 
 /* from collision.c */
@@ -50,10 +51,10 @@ u8 *encode_float_xyz(f32 *v, u8 *p, s8 bit, s8 *end);
 
 /* from (no definition in the source: not decompiled yet) */
 void choose_actor_6055e0_next_action_with_policy_cached_target_and_turn_interposition_candidate(Thing *t);
-s32 func_005D8920(Thing *t);
-void func_005D9380(Thing *t);
-void func_006564A0(Thing *t);
-void func_00657EE0(Thing *t);
+s32 Dog_TakeHit(Thing *t);
+void Dog_PitchToSlope(Thing *t);
+void GMutant_WalkAlongRoute(Thing *t);
+void GMutant_ChaseAlongRoute(Thing *t);
 void func_006EC7E0(Thing *t, EnemySet *set);
 void func_006ECA70(Thing *t, EnemySet *set);
 void func_006ECD30(Thing *t, EnemySet *set);

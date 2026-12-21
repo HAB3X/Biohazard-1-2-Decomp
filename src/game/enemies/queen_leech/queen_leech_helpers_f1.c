@@ -11,7 +11,7 @@ extern s16 D_0023BF94;                 /* a shared loop counter */
 void QueenLeech_WatchPlayersStep(Thing *t);
 s32 Char_IsOutOfGame(DrawObjFull *o, s32 a);
 f32 Thing_MeasurePlayerDistance(s32 who, s8 p);
-s32 test_actor_category_two_substate_forty_one_candidate(DrawObjFull *o);
+s32 Char2_IsInMotion41(DrawObjFull *o);
 s32 Enemy_IsRunByThisMachine(Thing *t);
 f32 Thing_GetPlayerDistance(Thing *t, s8 p);
 int is_session_submode_1_or_2(void);
@@ -39,7 +39,7 @@ u8 QueenLeech_FindNearestPlayer(s32 who) {
     bestd = (f32)999999;
     for (D_0023BF94 = 0; D_0023BF94 < 4; D_0023BF94++) {
         if (Char_IsOutOfGame(&gPlayers[D_0023BF94], 0) == 0 && !(gPlayers[best].status & 8) &&
-            test_actor_category_two_substate_forty_one_candidate(&gPlayers[D_0023BF94]) == 0) {
+            Char2_IsInMotion41(&gPlayers[D_0023BF94]) == 0) {
             d = Thing_MeasurePlayerDistance(who, (s8)D_0023BF94);
             if (d < bestd) {
                 best = D_0023BF94;
@@ -63,7 +63,7 @@ s32 QueenLeech_FindPlayerWithin(Thing *t, f32 limit) {
     for (i = 0; i < 4; i++) {
         o = &gPlayers[i];
         if (Char_IsOutOfGame(o, 0) == 0 && !(o->status & 8) &&
-            test_actor_category_two_substate_forty_one_candidate(o) == 0 &&
+            Char2_IsInMotion41(o) == 0 &&
             Thing_GetPlayerDistance(t, (s8)i) < limit) {
             return (i + 1) & 0xFF;
         }
@@ -78,59 +78,6 @@ void QueenLeech_SendActionOnline(Thing *t) {
         conditionally_encode_actor_action_and_flush_changed_record_candidate(t, t->tellOthers);
     }
 }
-
-#ifdef NON_MATCHING   /* 8 of 63 instructions differ: the last loop's registers */
-/* How one joint sways. */
-typedef struct {
-    s8 unk0;
-    s8 unk1;
-    s16 unk2;
-    s16 unk4;
-    s16 unk6;
-    u8 pad8[6];
-    s16 unkE;
-    u8 pad10[6];
-    s16 unk16;
-    u8 pad18[2];
-    u8 unk1A;
-    u8 pad1B;
-} Joint1C;              /* 0x1C */
-
-extern Joint1C D_00720130[16];
-extern u8 D_006FB960[16];
-extern u8 gFrameStep;
-
-/* Sets the sixteen joints' sway to its start: the speeds by the frame rate, and one phase for each pair of joints.
-   File 1 only. */
-void QueenLeech_InitTailSwing(Thing *t) {
-    u8 count = gFrameStep;
-    s8 step = 2;
-    s16 i;
-    s16 k;
-    s16 scale = count;
-
-    for (i = 0; i < 16; i++) {
-        Joint1C *j = &D_00720130[i];
-
-        j->unk0 = 0;
-        j->unk1A = D_006FB960[i];
-        j->unk2 = 0;
-        j->unk4 = 0;
-        j->unk6 = 0x666;
-        j->unkE = 0x18A;
-        j->unkE = j->unkE * scale;
-        j->unk16 = 0;
-        j->unk16 = j->unk16 * scale;
-    }
-    for (k = 0; k < 16; k += 2) {
-        s32 q = step / count;
-
-        step += 12;
-        D_00720130[k].unk1 = q;
-        D_00720130[k + 1].unk1 = q;
-    }
-}
-#endif
 
 /* Starts action 5 (gliding back to its saved place) at step 0.
    File 1 only. */

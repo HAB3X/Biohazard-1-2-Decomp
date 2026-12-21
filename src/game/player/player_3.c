@@ -9,9 +9,12 @@
 #include "game.h"
 #include "effect.h"
 #include "thing.h"
+#include "enemy_splash.h"
 #include "zone.h"
 #include "options.h"
 #include "gamedecl.h"
+#include "actor_step.h"
+#include "actor_motion_step.h"
 #include "vu0.h"
 #include "task.h"
 #include "camera.h"
@@ -21,6 +24,7 @@
 #include "enemy.h"
 #include "job.h"
 #include "savedtarget.h"
+#include "capcom/common_9.h"
 
 extern u8 D_006DC2D8[];
 extern u8 D_006DC328[];
@@ -37,7 +41,7 @@ s32 Char_DoZoneAction(DrawObjFull *o, u8 b);
 void or_primary_animation_track_flags_82(DrawObjFull *o);
 void Char_StartMotion(DrawObjFull *o, s32 id, f32 start, f32 blend);
 s32 animation_event_crosses_frame_candidate_00543460(DrawObjFull *o, s32 layer, f32 frame, f32 speed);
-void set_actor_flag_10000_and_local_status_byte_on_authority_candidate(DrawObjFull *o);
+void Char_SetStopStatus(DrawObjFull *o);
 void execute_admitted_aux_actor_cross_room_action_then_reset_flags_and_state_candidate(DrawObjFull *o);
 void Char_StartColorFade(DrawObjFull *o, s32 a, s32 b);
 s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how);
@@ -71,9 +75,6 @@ typedef struct {
     u16 ids[1];         /* 0x4 */
 } MotionSet;
 
-typedef struct {
-    f32 x, y, z;
-} Vec3f;
 
 /* The model's root bone: 0x70 its motion this frame. */
 typedef struct {
@@ -99,9 +100,10 @@ void Char_CopyMotionTrackBones(DrawObjFull *o, u16 layer);
 void consume_model_root_translation_delta(DrawObjFull *o, ObjAnim *a);
 u8 blend_actor_animation_track(DrawObjFull *o, u16 layer);
 void *memset(void *p, s32 c, u32 n);
-s32 configure_actor_animation_track_candidate(DrawObjFull *o, MotionSet *ms, s32 motion, u16 layer, f32 start, f32 blend);
+s32 configure_actor_animation_track_candidate(DrawObjFull *o, MotionSet *ms, s32 motion, u16 layer, f32 start,
+        f32 blend);
 void flBlendMotionEx(void *anim, void *other, u16 layer, f32 w, f32 inv);
-void lookup_first_nonzero_actor_motion_variant_descriptor_entry_candidate(DrawObjFull *o, s32 m, s32 x);
+s32 lookup_first_nonzero_actor_motion_variant_descriptor_entry_candidate(DrawObjFull *o, s32 m, s32 x);
 void dispatch_actor_category_cleanup_candidate(DrawObjFull *o, f32 speed);
 
 /* Advances o's motion layer by speed (twice as fast at 30 fps) and poses the model; layer 0
@@ -113,7 +115,7 @@ static inline f32 Value(f32 x) {
 }
 
 #ifdef VERSION_F2
-void func_0055F9D0(DrawObjFull *o, s32 m, s32 x);
+s32 func_0055F9D0(DrawObjFull *o, s32 m, s32 x);
 #endif
 
 typedef struct CurveRef {
@@ -189,7 +191,7 @@ void set_single_actor_action_and_clear_substates(DrawObjFull *o, u16 a);
 extern u8 gOptionsHalfRate[];
 extern f32 D_006E6C30[];
 extern f32 D_006E6C50[];
-s32 select_nearby_eligible_related_actor_and_record_request_candidate(DrawObjFull *o);
+s32 Char_PickPlayerToHelp(DrawObjFull *o);
 void start_substate_a1_and_publish_related_actor_request_candidate(DrawObjFull *o, s32 a);
 
 extern u32 D_0023BE14;
@@ -207,14 +209,13 @@ void func_00346DE0(DrawObjFull *o, DrawObjFull *p, s16 *ang);
 s32 apply_owned_resource_effect_by_exact_template_mask_candidate(s32 slot, DrawObjFull *p);
 void remove_actor_inventory_reference_and_detach_selected_instances_candidate(DrawObjFull *o, s32 slot);
 void Char_TidyItems(DrawObjFull *o);
-void consume_scripted_motion_request_sequence_node_offsets_and_apply_counted_local_displacement(DrawObjFull *o);
 void service_scripted_motion_callback_only_for_secondary23(DrawObjFull *o);
 
 extern s32 D_0023BF1C;
 extern s32 D_0023BF18;
-extern u8 D_0070F7B0[];
-extern u8 D_0070F770[];
-extern s32 D_0070F670[];
+extern FaceMotionSlot D_0070F7B0[];
+extern FaceMotionTarget D_0070F770[];
+extern FaceMotionBank D_0070F670[];
 
 int is_session_submode_1_or_2(void);
 void Msg_MarkPlayerAcknowledged(u8 a, u8 *b);
@@ -255,7 +256,6 @@ typedef struct {
     u16 yaw;            /* 0x14 */
     u8 unk16[0x10];
 } PosHeadingMessage;
-void Enemy_SpawnFloorEffectAtFrame(s32 frame, Thing *t, s32 kind, s32 unused, s32 part, f32 speed);
 extern void (*D_0023B020[2])(Thing *t);
 
 /* One row of the wait table: how many wait units the pick is worth and its weight in the roll. */
@@ -342,10 +342,10 @@ void align_actor_to_saved_goal(DrawObjFull *o) {
 
 /* Plays two motions one after the other (a pair each for steps 0xD4 and 0xD5), then holds still until told to stand
    up.
-   File 1 only. */
+   Both games. */
 void play_d4_d5_two_stage_motion(DrawObjFull *o) {
     o->moveFlags |= 0x1F;
-    o->status |= 0x800000;
+    o->status |= VER(0x800000, 0x2000);   /* File 2 moved this bit */
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
@@ -439,7 +439,8 @@ void play_paired_related_actor_motion(DrawObjFull *o) {
    match: the layer's address and the index-table read (the 0x7D0 entries behind ids) are written as byte-address sums so the
    operands join in the original's order; the type test is a switch.
    Both games. */
-s32 configure_actor_animation_track_candidate(DrawObjFull *o, MotionSet *ms, s32 motion, u16 layer, f32 start, f32 blend) {
+s32 configure_actor_animation_track_candidate(DrawObjFull *o, MotionSet *ms, s32 motion, u16 layer, f32 start,
+        f32 blend) {
     ObjLayer *l = (ObjLayer *)((s32)o + ((u32)layer << 5) + 0x1E4);
     ObjAnim *a = *(ObjAnim **)o->model;
     f32 speed;
@@ -544,7 +545,8 @@ s32 configure_actor_animation_track_candidate(DrawObjFull *o, MotionSet *ms, s32
 /* Starts motion on every layer the set has (from start, blending over blend frames) and notes
    it in each layer.
    Both games. */
-void initialize_each_bank_track_and_store_motion_selector_candidate(DrawObjFull *o, MotionSet *ms, s32 motion, f32 start, f32 blend) {
+void initialize_each_bank_track_and_store_motion_selector_candidate(DrawObjFull *o, MotionSet *ms, s32 motion,
+        f32 start, f32 blend) {
     u32 i;
 
     for (i = 0; i < ms->nlayers; i++) {
@@ -888,11 +890,11 @@ s8 advance_and_evaluate_actor_animation_channel_in_bank_candidate(DrawObjFull *o
 
 /* lookup_first_nonzero_actor_motion_variant_descriptor_entry_candidate with o's motion set (0x518).
    Both games. */
-void lookup_actor_current_descriptor_motion_variant_entry_candidate(DrawObjFull *o, s32 x) {
+s32 lookup_actor_current_descriptor_motion_variant_entry_candidate(DrawObjFull *o, s32 x) {
 #ifdef VERSION_F2
-    func_0055F9D0(o, FIELD(o, s32, 0x518), x);
+    return func_0055F9D0(o, FIELD(o, s32, 0x518), x);
 #else
-    lookup_first_nonzero_actor_motion_variant_descriptor_entry_candidate(o, FIELD(o, s32, 0x518), x);
+    return lookup_first_nonzero_actor_motion_variant_descriptor_entry_candidate(o, FIELD(o, s32, 0x518), x);
 #endif
 }
 
@@ -955,6 +957,116 @@ void update_ramp_follow_effect(Obj250L *p, FollowClocks *clocks) {
         fx->unk230 = D_00239D44 * (Key_Interpolate(D_006D5A30, clocks->frameB, 5) / 100.0f);
         clocks->frameB++;
         if (clocks->frameB >= 0xB5) {
+            clocks->frameB = 0;
+        }
+        break;
+    case 2:
+        p->act[0]++;
+        p->visible = 0;
+        break;
+    case 3:
+    default:
+        Effect_Free(p);
+        break;
+    }
+}
+
+/* Ramps a follow effect's opacity and y-scale over 300 frames while stepping two looped key curves.
+   Both games. */
+void Eff_StepFollowCurveSix(Obj250L *p, void *clocksIn) {
+    FollowFxScalars *fx = (FollowFxScalars *)p;
+    FollowClocks *clocks = (FollowClocks *)clocksIn;
+    s16 age;
+    s16 life;
+
+    switch (p->act[0]) {
+    case 0:
+        initialize_parentless_follow_work_render_fields_and_clear_twenty_two_byte_scratch(p, clocks);
+        p->flags |= 0x240;
+        p->timer1 = 300;
+    case 1:
+        life = p->timer1;
+        age = p->timer0;
+        if (age <= life - 1) {
+            fx->unk214 = (32.0f + 32.0f * ((f32)age / (f32)(life - 1))) / 256.0f;
+        } else if (age <= life * 2) {
+            fx->unk214 = (64.0f + 191.0f * ((f32)(age - life) / (f32)life)) / 256.0f;
+        } else {
+            fx->unk214 = 1.0f;
+        }
+        life = p->timer1;
+        age = p->timer0;
+        if (age <= life / 3) {
+            ((FollowFxScaleY *)p)->scaleY = D_00239D80 + D_00239CF0 * ((f32)age / ((f32)life / 3.0f));
+        } else {
+            ((FollowFxScaleY *)p)->scaleY = 1.0f;
+        }
+        if (p->timer0 < 1201) {
+            p->timer0++;
+        }
+        fx->unk21C = Key_Interpolate(D_006D5A50, clocks->frameA, 4) / 100.0f;
+        clocks->frameA++;
+        if (clocks->frameA >= 55) {
+            clocks->frameA = 0;
+        }
+        fx->unk230 = D_00239D44 * (Key_Interpolate(D_006D5A60, clocks->frameB, 5) / 100.0f);
+        clocks->frameB++;
+        if (clocks->frameB >= 181) {
+            clocks->frameB = 0;
+        }
+        break;
+    case 2:
+        p->act[0]++;
+        p->visible = 0;
+        break;
+    case 3:
+    default:
+        Effect_Free(p);
+        break;
+    }
+}
+
+/* Ramps a follow effect's opacity and y-scale up to 1.5 over 400 frames while stepping two looped key curves.
+   Both games. */
+void Eff_StepFollowCurveSeven(Obj250L *p, void *clocksIn) {
+    FollowFxScalars *fx = (FollowFxScalars *)p;
+    FollowClocks *clocks = (FollowClocks *)clocksIn;
+    s16 age;
+    s16 life;
+
+    switch (p->act[0]) {
+    case 0:
+        initialize_parentless_follow_work_render_fields_and_clear_twenty_two_byte_scratch(p, clocks);
+        p->flags |= 0x240;
+        p->timer1 = 400;
+    case 1:
+        life = p->timer1;
+        age = p->timer0;
+        if (age <= life - 1) {
+            fx->unk214 = 64.0f * ((f32)age / (f32)(life - 1)) / 256.0f;
+        } else if (age <= life * 2) {
+            fx->unk214 = (64.0f + 191.0f * ((f32)(age - life) / (f32)life)) / 256.0f;
+        } else {
+            fx->unk214 = 1.0f;
+        }
+        life = p->timer1;
+        age = p->timer0;
+        if (age <= life) {
+            ((FollowFxScaleY *)p)->scaleY = kTinyX + 1.5f * ((f32)age / (f32)life);
+        } else {
+            ((FollowFxScaleY *)p)->scaleY = 1.5f;
+        }
+        if (p->timer0 < 1201) {
+            p->timer0++;
+        }
+        fx->unk21C = Key_Interpolate(D_0023A800, clocks->frameA, 2) / 100.0f;
+        clocks->frameA++;
+        if (clocks->frameA >= 40) {
+            clocks->frameA = 0;
+        }
+        fx->unk230 = D_00239D44 * (Key_Interpolate(D_006D5A80, clocks->frameB, 5) / 100.0f);
+        clocks->frameB++;
+        if (clocks->frameB >= 181) {
             clocks->frameB = 0;
         }
         break;
@@ -1415,7 +1527,7 @@ s32 admit_target_actor_resource_use_set_turn_delta_and_apply_effect_candidate(Dr
    when no actor was found.
    Both games. */
 s32 start_nearby_related_actor_request_and_clear_interaction_bytes_candidate(DrawObjFull *o) {
-    s32 a = select_nearby_eligible_related_actor_and_record_request_candidate(o);
+    s32 a = Char_PickPlayerToHelp(o);
 
     if (a == 0) {
         return 1;
@@ -1481,7 +1593,7 @@ void func_0063F5D0(DrawObjFull *o) {
         break;
     case 3:
         if (animation_event_crosses_frame_candidate_00543460(o, 0, 500.0f, o->motionSpeed) && o->type == 0) {
-            set_actor_flag_10000_and_local_status_byte_on_authority_candidate(o);
+            Char_SetStopStatus(o);
         }
         if (tick_actor_animation_tracks_candidate(o, o->motionSpeed) > 0) {
             o->act[2]++;
@@ -1547,7 +1659,7 @@ void func_0063FC40(DrawObjFull *o) {
         if (o->timer0 != 0) {
             if (--o->timer0 == 0) {
                 if (o->type == 0) {
-                    set_actor_flag_10000_and_local_status_byte_on_authority_candidate(o);
+                    Char_SetStopStatus(o);
                 }
                 o->act[2]++;
                 Char_StartColorFade(o, 0xFF, gOptions.halfRate ? 0xF : 0x1E);
@@ -1594,7 +1706,7 @@ void actor_action_six_secondary_initialize_and_tick(DrawObjFull *o) {
         o->act[2] = 0;
         o->act[3] = 0;
     case 2:
-        consume_scripted_motion_request_sequence_node_offsets_and_apply_counted_local_displacement(o);
+        Char_StepScriptedOffset((Character *)o);
         service_scripted_motion_callback_only_for_secondary23(o);
         break;
     }
@@ -1612,8 +1724,44 @@ void func_0064A670(void) {
     memset(D_0070F7B0, 0, 0x100);
     memset(D_0070F770, 0, 0x40);
     memset(D_0070F670, 0, 0x100);
-    D_0070F670[0] = *(s32 *)&gOptions.unk70[4] + 0x6000;
+    D_0070F670[0].offsets = (s32 *)(*(s32 *)&gOptions.unk70[4] + 0x6000);
 }
+
+/* Claims a free face-motion slot for owner and binds its target index and five track pointers from the bank.
+   Both games. */
+/* match: optimization_level 4 keeps the scaled slot offset live across the inner target and bank loops. */
+#pragma push
+#pragma optimization_level 4
+void Char_BindFaceMotionSlot(void *owner, u16 kind, u16 group, u16 id) {
+    s32 i;
+    s32 j;
+    s32 k;
+
+    for (i = 0; i < 8; i++) {
+        if (D_0070F7B0[i].active == 0) {
+            for (j = 0; j < D_0023BF1C; j++) {
+                if (D_0070F770[j].owner == owner && D_0070F770[j].kind == kind) {
+                    D_0070F7B0[i].targetIdx = j;
+                    break;
+                }
+            }
+            for (j = 0; j < D_0023BF18; j++) {
+                if (D_0070F670[j].group == group && D_0070F670[j].id == id) {
+                    s32 *base = D_0070F670[j].offsets;
+                    for (k = 0; k < 5; k++) {
+                        D_0070F7B0[i].tracks[k] = (u8 *)base + base[k];
+                    }
+                    break;
+                }
+            }
+            D_0070F7B0[i].active = 1;
+            D_0070F7B0[i].frame = 0;
+            D_0070F7B0[i].owner = owner;
+            break;
+        }
+    }
+}
+#pragma pop
 
 /* Plays the sounds, variant sounds and collision events of the 67ce70 actor's motions as their listed frames pass.
    File 1 only. */
@@ -1809,6 +1957,8 @@ void route_auxiliary_descriptor_position(u8 *d) {
     func_001AF000(9, (u8 *)&m, 0, 4);
 }
 #ifndef VERSION_F2 /* File 2 has its own copy of this function */
+
+void Enemy_SpawnFloorEffectAtFrame(s32 frame, Thing *t, s32 kind, s32 unused, s32 part, f32 speed);
 
 /* Requests the sounds and attack and collision events of the actor's motions as their listed frames pass.
    File 1 only. */

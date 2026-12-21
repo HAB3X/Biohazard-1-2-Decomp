@@ -14,7 +14,10 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `dispatch_sliding_model_controller_and_two_stage_initialization_candidate` | Keeps the sliding model's last position and runs the handler for its action |
+| `SlidingModel_Run` | Keeps the sliding model's last position and runs the handler for its action |
+| `SlidingModel_Init` | First set up the actor at home |
+
+### [animation_speeds.c](animation_speeds.c)
 
 ### [common.c](common.c)
 
@@ -35,6 +38,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Thing_GetTargetAngle` | target's direction relative to t's heading |
 | `Thing_TakeCandidateTarget` | Takes t's candidate target when it is a player or an NPC; otherwise clears its answer |
 | `test_actor_and_related_flag176_bit_zero_candidate` | Whether t and its target both stand on floors whose id has bit 0 clear; File 2 also wants the target's status bit 0x2000 clear |
+| `GammaHunter_Update` | Runs a gamma hunter (type 23) for one frame: refreshes target distance and angle, reacts to hits, steps its action, applies root movement, queues it for ... |
+| `GammaHunter_Init` | Sets up a gamma hunter's collision spheres, shadow, turn speeds and initial or dead pose |
 
 ### [common_f2.c](common_f2.c)
 
@@ -44,6 +49,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Enemy_RunMotionEvents` | Runs the callback for a visible object's kind, if the kind has one |
 | `Enemy_PlayLoopingMotion` | Starts motion 0x64 on all tracks in its first phase and steps the animation in its second |
+
+### [draw_values_f1.c](draw_values_f1.c)
+
+**File 1 only.**
+
+### [draw_values_f2.c](draw_values_f2.c)
+
+**File 2 only.**
 
 ### [enemy_action_steps_f2.c](enemy_action_steps_f2.c)
 
@@ -63,6 +76,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_RunMotionEvents` | Does what the enemy's type has for the frames its motion passes in this step of speed; nothing while it is hidden |
 | `Enemy_PlaySoundAtFrame` | Plays sound, or one of the range sounds from it on at random, when the motion passes frame |
 | `Enemy_PlayVariedSoundAtFrame` | Plays sound or a variation of it when the motion passes frame: vary 1 takes turns between two by the frame count, more picks one of vary at random |
+| `Enemy_SpawnFloorEffectAtFrame` | Makes a splash or another floor effect under part of the enemy's model, by kind, when the motion passes frame |
 | `Enemy_PlayEitherSoundAtFrame` | Plays one of two sounds when the motion passes frame: sound2 when test_actor_sound_selector_not_one says so, else sound |
 | `Enemy_FireShotAtFrame` | Fires a shot (Shot_Create) at a fixed point of the enemy's own space when the motion passes frame |
 | `crossing_gated_collision_flag_and_descriptor_update_candidate` | When the motion passes frame: mode 2 sets its contact flag; mode 0 clears it, attaches contact descriptor `sound` to the enemy and returns 1 |
@@ -70,7 +84,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `crossing_gated_descriptor_update_excluding_actions3_and4_candidate` | Attaches contact descriptor `sound` to the enemy when the motion passes frame, unless it is hurt or down (action 3 or 4) |
 | `Enemy_PlaySoundAtPointAtFrame` | Plays sound at pos, or one of the range sounds from it on at random, when the motion passes frame |
 
-Drafts that do not match the game yet: `Enemy_SpawnFloorEffectAtFrame`.
+### [motion_events_f2.c](motion_events_f2.c)
+
+**File 2 only.**
 
 ### [motion_events_unidentified_enemy_f2.c](motion_events_unidentified_enemy_f2.c)
 
@@ -98,10 +114,10 @@ Drafts that do not match the game yet: `Enemy_SpawnFloorEffectAtFrame`.
 | `Enemy32_CheckSavedPose` | Enemy type 32 (not named yet), table slot 32: like GammaHunter_CheckSavedPose, but for steps 0 to 7, 9, 11 to 14 and 17, and it does not note whether the place ... |
 | `Dog_CheckSavedPose` | The dog (ENEMY_DOG, table slot 2; slot 65 uses it too): like GammaHunter_CheckSavedPose, for steps 0 to 7 |
 | `Enemy30_CheckSavedPose` | Enemy type 30 (src/game/enemies/type_30), table slot 30: the same check as Dog_CheckSavedPose |
-| `GammaHunter_EnterStep8` | Gamma hunter, table slot 23 of D_006DC970: enters action 1, step 8 |
-| `Crow_EnterStepD` | Crow, table slot 5 of D_006DC970: enters action 1, step 0xD |
+| `GammaHunter_EnterStep8` | Gamma hunter, table slot 23 of gEnemySlideStarts: enters action 1, step 8 |
+| `Crow_EnterStepD` | Crow, table slot 5 of gEnemySlideStarts: enters action 1, step 0xD |
 | `TentacleTip_CheckSavedPose` | Tentacle tip (ENEMY_TENTACLE_TIP), table slot 55: like GammaHunter_CheckSavedPose, for steps 0 to 8 |
-| `TentacleTip_EnterStep9` | Tentacle tip, table slot 55 of D_006DC970: enters action 1, step 9 |
+| `TentacleTip_EnterStep9` | Tentacle tip, table slot 55 of gEnemySlideStarts: enters action 1, step 9 |
 
 ### [set_route_start.c](set_route_start.c)
 

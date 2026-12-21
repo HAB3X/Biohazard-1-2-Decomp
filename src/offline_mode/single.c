@@ -145,9 +145,9 @@ void func_008201D0(void) {
 
 extern s32 gSingleLargestFrameSize;
 extern f32 gSingleFrameCounter;
-extern char gSingleSentReceivedFmt[];
-extern char gSingleFlagSizeFmt[];
-extern char gSingleFourNumbersFmt[];
+char gSingleSentReceivedFmt[] = "S=%3d / R=%3d";
+char gSingleFlagSizeFmt[] = "FLAG %d , SIZE %d (%d)";
+char gSingleFourNumbersFmt[] = "%d %d %d %d";
 
 s32 disabled_feature_query_zero(s32 slot);
 void draw_debug_text_at_cursor(s32 x, s32 line, const char *fmt, ...);
@@ -388,7 +388,7 @@ typedef struct {
 } Msg;
 
 void wrap_and_append_single_outgoing_message(s32 to, Msg *m, s32 kind, s32 a3);
-extern char gSingleAqBufferFullFmt[];
+char gSingleAqBufferFullFmt[] = "AQ buff full (%d)";
 extern char D_0083B188[];
 
 /* Sends what the four outgoing buffers hold.
@@ -1008,8 +1008,8 @@ s32 func_00821C80(s32 p) {
     return 0;
 }
 
-extern char gSingleSendDataFullFmt[];
-extern char gSinglePlayerDataFullFmt[];
+char gSingleSendDataFullFmt[] = "!!Send data full (%d)!!";
+char gSinglePlayerDataFullFmt[] = "!!PL DATA full (%d)!!";
 void coalesce_single_outgoing_peer_message(s32 to, Msg *m, s32 kind);
 
 /* Sends message m to 'to' (1-9; 10 means 8): to players 1-4 (kind 0) it is queued, else it is sent now when there is
@@ -1187,7 +1187,7 @@ void Net_RecvFlagMsg(u8 *m, s32 from);
 void ignore_channel6_roster_message(u8 a, u8 *p);
 void set_actor_room_object_reply_code(u8 a, u8 b, u8 c);
 void func_00821B10(s32 player, s32 room, s32 gone);
-void parse_type_zero_single(u8 n, u8 *m, s32 a);
+void RoomMark_ReadMessage(u8 channel, void *data, s32 unused);
 void decode_inbound_actor_snapshot_events_and_apply_resolved_entity_updates_candidate(s32 n, u8 *m, s32 a);
 void apply_auxiliary_actor_descriptor(u8 *m, s32 a);
 
@@ -1302,7 +1302,7 @@ void dispatch_single_gameplay_message(s32 n, u8 *m) {
         break;
     case 8:
         if ((u8)from & 0x80) {
-            parse_type_zero_single(n, m, 0);
+            RoomMark_ReadMessage(n, m, 0);
         } else if (gGame.unkA6 == 0) {
             decode_inbound_actor_snapshot_events_and_apply_resolved_entity_updates_candidate(n, m, 0);
         }
@@ -1396,12 +1396,12 @@ typedef struct {
 } DrawObjByte;
 extern DrawObjByte D_00476FB2[];
 
+/* NOT USED BY FILE 2: its own is in offline_mode/item_request_f2.c. */
 /* (Offline, standing in for the server) an item request from player to, of the kind in the message (1 reserve an
    item, 2 release it, 3 to 6 the room grid object's claims and counts), answered with
-   send_item_request_reply (1 yes, 2 no); with c, ours is only granted when func_00821C30 says. */
-void func_00821D60(ForwardMsg *f, s32 to, s32 c);
-/* NOT USED BY FILE 2: its own is in offline_mode/item_request_f2.c.
+   send_item_request_reply (1 yes, 2 no); with c, ours is only granted when func_00821C30 says.
    File 1 only. */
+void func_00821D60(ForwardMsg *f, s32 to, s32 c);
 void func_00821D60(ForwardMsg *f, s32 to, s32 c) {
     s32 r;
     s32 kind;

@@ -24,6 +24,7 @@
 #include "job.h"
 #include "gamedecl.h"
 #include "vu0.h"
+#include "lift_zone.h"
 
 #ifdef VERSION_F2
 typedef struct Aot {
@@ -129,7 +130,8 @@ typedef struct {
     u16 msg;            /* 0x58: 0xFFFF none */
 } ZoneSnd;
 
-/* A door's trigger zone (an Aot of kind 5) as collision_proxy_classify_kind_zero_room_mask_contact_and_publish_target_candidate reads it. */
+/* A door's trigger zone (an Aot of kind 5) as
+   collision_proxy_classify_kind_zero_room_mask_contact_and_publish_target_candidate reads it. */
 typedef struct {
     u8 unk0[0x34];
     DrawObjFull *who;   /* 0x34: who stepped in */
@@ -195,7 +197,8 @@ s32 is_locally_controlled_actor(DrawObjFull *o);
 void Map_ShowLevel(s32 n);
 s32 FlagBank_Test(u16 id);
 void FlagBank_Set(u16 id);
-void install_callback_record_in_mode_selected_bank_without_clearing_payload_candidate(u8 slot, u8 kind, void (*fn)(Job *j), u8 player);
+void install_callback_record_in_mode_selected_bank_without_clearing_payload_candidate(u8 slot, u8 kind,
+        void (*fn)(Job *j), u8 player);
 void EvFlag_PutAsOurs(s32 id, s32 arg);
 void PlayerFlag_Put(s32 id, s32 arg, s32 arg2);
 void TimedText_ShowMode0WithPriority(u16 msg, s32 a, s32 b);
@@ -295,7 +298,7 @@ Aot *Zone_Alloc(s32 at) {
 #define SCRIPT_FIRST_TABLE 0x8000 /* where the room script keeps the pointer to its first table */
 /* Sets up the room's zones from the room data; their starting values come from the room script's first table. A
    draft: 123 of the original's 216 instructions differ.
-   File 1 only. */
+   Both games. */
 #ifdef NON_MATCHING /* first draft; 123 instructions differ (original: 216) */
 void Zone_LoadRoomZones(AotFile *f) {
     u32 i = 0;
@@ -1214,4 +1217,165 @@ Aot *Zone_CreateKind86(void *src, s32 b, s32 c) {
     memset((u8 *)a + 0x40, 0, 0x80);
     a->on = 1;
     return a;
+}
+
+/* Places character actor on the room's matching type-6 lift zone (sub-kind 4 for low bit, 5 for high bit of arg). */
+/* @bug: called elsewhere with an unmasked s32 while taking u8 arg here (K&R promotion). */
+void Zone_PlaceActorAtLift(arg, actor)
+    u8 arg;
+    void *actor;
+{
+    LiftActor *o = (LiftActor *)actor;
+    f32 trans[3];
+    f32 off[3];
+    Mat44 rot;
+    Aot *z;
+    Aot *found;
+    s32 id;
+    s32 hi;
+    s32 kind;
+
+    if (gFreeZoneCount == 0x80) {
+        return;
+    }
+    z = gZoneList;
+    id = arg & 0x7F;
+    hi = arg & 0x80;
+    found = NULL;
+    while (z != NULL) {
+        if (z->type != 6) {
+            z = z->prev;
+        } else {
+            kind = z->p.w[3];
+            if (!(kind == 4 || kind == 5)) {
+                z = z->prev;
+            } else if (z->p.w[5] != id) {
+                z = z->prev;
+            } else if (kind == 4 && hi != 0) {
+                z = z->prev;
+            } else if (kind == 5 && hi == 0) {
+                z = z->prev;
+            } else {
+                found = z;
+                z = z->prev;
+            }
+        }
+    }
+    if (found != NULL) {
+        func_00340310(0, found->p.w[2], 0, (f32 *)&rot);
+        flvecApplyMat33(off, &D_006D77F0[(u8)o->motionGroup].x, &rot);
+        flmatGetTrans(trans, D_00470090.mats[found->p.w[8]]);
+        func_003404F0(o->pos, off, trans);
+        o->pos[1] = (f32)found->unk20[0];
+        *(LiftStandVec *)o->standPos = *(LiftStandVec *)o->pos;
+        o->rot[1] = o->standHeading = found->p.w[2];
+        o->unkACC = 200.0f;
+        o->unkABB = found->p.w[8];
+        o->doorPending = 1;
+    }
+}
+
+/* Places actor on the matching type-6 zone (sub-kind 4 or 5 by side's high bit) and sets door action 0x10 or 0x0F. */
+/* @bug: called elsewhere with a pointer argument while taking u8 side here.
+   Both games. */
+void Zone_PlaceActorAtSide(void *actor, u8 side) {
+    Character *o = (Character *)actor;
+    f32 trans[3];
+    f32 off[3];
+    Mat44 rot;
+    Aot *z;
+    Aot *found;
+    s32 id;
+    s32 hi;
+    s32 kind;
+
+    if (gFreeZoneCount == 0x80) {
+        return;
+    }
+    z = gZoneList;
+    id = side & 0x7F;
+    hi = side & 0x80;
+    found = NULL;
+    while (z != NULL) {
+        if (z->type != 6) {
+            z = z->prev;
+        } else {
+            kind = z->p.w[3];
+            if (!(kind == 4 || kind == 5)) {
+                z = z->prev;
+            } else if (z->p.w[5] != id) {
+                z = z->prev;
+            } else if (kind == 4 && hi != 0) {
+                z = z->prev;
+            } else if (kind == 5 && hi == 0) {
+                z = z->prev;
+            } else {
+                found = z;
+                z = z->prev;
+            }
+        }
+    }
+    if (found != NULL) {
+        func_00340310(0, found->p.w[2], 0, (f32 *)&rot);
+        flvecApplyMat33(off, &D_006D77F0[(u8)o->motionGroup].x, &rot);
+        flmatGetTrans(trans, D_00470090.mats[found->p.w[8]]);
+        func_003404F0(o->pos, off, trans);
+        o->pos[1] = (f32)found->unk20[0];
+        *(LiftStandVec *)o->standPos = *(LiftStandVec *)o->pos;
+        o->rot[1] = o->standHeading = found->p.w[2];
+        o->walkOn = 200.0f;
+        o->doorModel = found->p.w[8];
+        o->doorPending = 1;
+        if (found->p.w[3] == 4) {
+            o->doorAction = 0x10;
+        } else {
+            o->doorAction = 0x0F;
+        }
+    }
+}
+
+/* Checks whether actor has reached the matching type-6 lift floor zone (upper 0 or 1) and returns 0..3.
+   Both games. */
+s32 Zone_CheckLiftFloor(s32 upper, DrawObjFull *actor) {
+    f32 trans[3];
+    Aot *z;
+    Aot *found;
+
+    if (gFreeZoneCount == 0x80) {
+        return 0;
+    }
+    z = gZoneList;
+    found = NULL;
+    while (z != NULL) {
+        if (z->type != 6) {
+            z = z->prev;
+        } else if (z->p.w[3] != 3) {
+            z = z->prev;
+        } else if (z->p.w[8] != (u8)actor->unkABB) {
+            z = z->prev;
+        } else {
+            found = z;
+            z = z->prev;
+        }
+    }
+    if (found == NULL) {
+        return 0;
+    }
+    flmatGetTrans(trans, D_00470090.mats[found->p.w[8]]);
+    if ((u8)upper == 0) {
+        if ((f32)found->unk20[1] - actor->unk38[1] < 25.0f) {
+            if (found->p.w[4] & 1) {
+                return 0;
+            }
+            if (6.0f == (f32)Zone_GetKind6Value(found->p.b[20])) {
+                return 3;
+            }
+            return 2;
+        }
+    } else {
+        if (actor->unk38[1] - trans[1] < 75.0f) {
+            return (found->p.w[4] & 2) ? 0 : 2;
+        }
+    }
+    return 1;
 }

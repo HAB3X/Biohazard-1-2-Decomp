@@ -17,10 +17,8 @@ static inline s32 EvFlag_IsSet(s32 id) {
 #include "vu0.h"
 
 s16 func_00346C50(const f32 *a, const f32 *b);
-void func_003404F0(f32 *out, const f32 *a, const f32 *b);
 s32 query_actor_rotated_probe_and_dynamic_two_bit_state_candidate(Thing *t, Vec3 *a, s16 ang, Vec3 *c, Vec3 *b);
 void Enemy_EndAction(Thing *t);
-void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 mode);
 
 /* The members of a File 2 thing that thing.h places elsewhere. */
 typedef struct {
@@ -28,7 +26,6 @@ typedef struct {
     f32 route[3]; /* 0xC60 */
 } ThingF2Route;
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-extern u8 gEnemySetTimer[];
 typedef struct {
     s32 v;
     u8 pad[0x5C];
@@ -36,18 +33,13 @@ typedef struct {
 extern Row60W D_0071A040[];
 extern Row60W D_0071A044[];
 extern Row60W D_0071A048[];
-void Enemy_ForgetTargets(Thing *t);
-void Enemy_EnterState(Thing *t, s32 act, s32 step);
-s32 Enemy_IsRunByThisMachine(Thing *t);
 void reset_actor_four_target_selection_bytes_to_ff_candidate_00688060(Thing *t);
-extern u8 gFrameStep;
 typedef struct {
     u8 v;
     u8 pad[0x5F];
 } Row60;
 extern Row60 gEnemySetsReleased[];
 extern Row60 gEnemySetsStartDelay[];
-void Enemy_ClearAndSendEvent(Thing *t, s32 a);
 typedef struct {
     s16 v;
     u8 pad[0x5E];

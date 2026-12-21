@@ -28,7 +28,7 @@ s32 run_hellfire_enemy_set_operation(s32 a, s32 b, s32 gate, s32 mode) {
         if (gate & 0xFF) {
             ret = 0;
         } else {
-            ret = choose_record_interaction_substate_or_prepare_route_relocation();
+            ret = Room_ChooseRecordStep();
         }
     }
     if (m == 1) {

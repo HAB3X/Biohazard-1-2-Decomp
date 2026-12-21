@@ -13,6 +13,7 @@
  * code lock Task_RunCodeEntry (with CodeEntry_RedrawLine) and the special item's text update_item_text_task. */
 
 #include "common.h"
+#include "motion_ref.h"
 #include "game.h"
 #include "object.h"
 #include "options.h"
@@ -24,24 +25,21 @@
 #include "room.h"
 #include "thing.h"
 #include "vu0.h"
+#include "model_slot_curve.h"
+#include "actord.h"
 
 extern u8 D_00386650[0x100];
 
 void *memset(void *p, s32 c, u32 n);
 void func_00550220(u8 opener, s32 doorId, DrawObjFull *o);
 void func_005508A0(s32 id, DrawObjFull *o);
-void func_00550CF0(s32 id, DrawObjFull *o);
+void Zone_PlaceActorAtLift(s32 id, DrawObjFull *o);
 s32 func_005510C0(u8 id, DrawObjFull *o, f32 *pos, s32 *angle);
 s32 find_fixed_interaction_pose(u8 id, DrawObjFull *o, f32 *pos, s32 *angle);
 #ifdef VERSION_F2
 void clear_push_walls(void);
 #endif
 void clear_push_walls(void);
-
-/* A motion reference: which set and entry, and two more numbers. */
-typedef struct {
-    s16 v[4];
-} MotRef;
 
 /* (0x44 bytes each, by DrawObjFull.unkCA8) */
 typedef struct {
@@ -101,9 +99,6 @@ typedef struct {
     f32 start;          /* 0xCE4 */
 } StepView;
 
-typedef struct {
-    s16 v[4];
-} Rot4;
 
 /* Fields of the room's items (0x3C bytes, gRoomItems) and the weapons (0x44, gWeapons) read through their own
    symbols. */
@@ -145,8 +140,8 @@ void clear_pose_work_active_and_render_flags_then_return_pool_record(Shot *s);
 void Shot_ShowOnFirstFrame(Shot *s);
 void replace_resource_pose_descriptor_after_initial_visible_phase_or_end_contact_effect(Shot *s);
 void Effect_FollowHeldItemMuzzle(Shot *s);
-void advance_forward_falling_pose_effect_and_request_owner_sound_on_floor_contact(Shot *s);
-void launch_pose_arc_toward_selected_actor_then_emit_four_landing_children(Shot *s);
+void Pose_FallForward(Shot *s);
+void Pose_LaunchArc(Shot *s);
 void tick_falling_pose_work(Shot *s);
 void func_00553300(Shot *s);
 void tick_upward_falling_pose_work(Shot *s);
@@ -156,7 +151,7 @@ void func_005539F0(Shot *s);
 void Shot_ReleaseWhenDone(Shot *s);
 void tick_rising_pose_work(Shot *s);
 void Shot_FlyStraightThenReplace(Shot *s);
-void launch_owner_state_dependent_pose_work_then_release_below_floor(Shot *s);
+void Shot_StepDropBelowFloor(Shot *s);
 void spawn_effect55_and_scene_position_response_then_count_down_hidden_pose_work(Shot *s);
 void Effect_WalkOnFloorWithFollower(Shot *s);
 
@@ -311,7 +306,6 @@ extern CodeLine *D_0070E2A4[];
 extern u8 D_0023A820;
 extern u8 D_0023A821;
 extern u8 D_006D5CC0[][4];
-extern u8 gOptionsHalfRate[];
 extern u8 D_0048C01D[];
 extern u16 D_0048BE02[];
 extern u8 D_00709CB0[];
@@ -322,7 +316,6 @@ s32 resolve_resource_byte_id_table32(u8 id);
 void EvFlag_PutAsOurs(s32 id, s32 on);
 void PlayerFlag_Put(s32 id, s32 on, u8 player);
 void Job_Clear(void *j);
-void animate_x_rotation_child_and_clear_two_parent_signal_halfwords_candidate(void);
 void animate_x_rotation_child_with_terminal_ack_flag_candidate(void);
 void bind_model_slot_to_external_pose_and_copy_current_pose(s32 slot, void *pose);
 void animate_z_translation_child_through_three_parent_acknowledgements_candidate(void);
@@ -347,14 +340,15 @@ void create_text_message_unless_suppressed(s32 a, s32 b, s32 c, s32 d, s32 e, ch
 void TimedText_ShowMode2WithPriority(s32 text, s32 life, s32 prio);
 extern u8 D_006D7E00[];
 void *Effect_SpawnStandard(Mat44 *m, f32 *ofs, s32 mask, s32 id, s32 variant, s32 flags);
-void func_00623A10(void);
+typedef struct Obj250L Obj250L;
+void Eff_StepFacingParts(Obj250L *e);
 void *Effect_Spawn(void *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update);
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 void CodeEntry_RedrawLine(CodeEntryTask *task);
 void CharRequest_ClearQueue(void);
 
-/* Finds where character o stands and which way it faces for pose id: from 16 on a fixed pose, below that the pose
-   of another table. Returns 0 when there is none.
+/* Where character o stands, and which way it faces, for pose id: from 0x10 on a fixed pose
+   (find_fixed_interaction_pose), below that func_005510C0's. Returns 0 when there is none.
    Both games. */
 s32 resolve_interaction_pose_through_two_id_banks_candidate(u8 id, DrawObjFull *o, f32 *pos, s32 *angle) {
     if (id >= 0x10) {
@@ -379,7 +373,7 @@ void dispatch_interaction_update_mode_zero_through_five_adapter_candidate(u8 mod
         func_005508A0(id, o);
         break;
     case 4:
-        func_00550CF0(id, o);
+        Zone_PlaceActorAtLift(id, o);
         break;
     }
 }
@@ -517,7 +511,7 @@ void Shot_Update(Shot *s) {
         Char_ShowAtActionStart(s);
         break;
     case 6:
-        advance_forward_falling_pose_effect_and_request_owner_sound_on_floor_contact(s);
+        Pose_FallForward(s);
         break;
     case 7:
         break;
@@ -530,7 +524,7 @@ void Shot_Update(Shot *s) {
         tick_rising_pose_work(s);
         break;
     case 12:
-        launch_pose_arc_toward_selected_actor_then_emit_four_landing_children(s);
+        Pose_LaunchArc(s);
         break;
     case 13:
         tick_falling_pose_work(s);
@@ -548,7 +542,7 @@ void Shot_Update(Shot *s) {
         func_005534E0(s);
         break;
     case 18:
-        launch_owner_state_dependent_pose_work_then_release_below_floor(s);
+        Shot_StepDropBelowFloor(s);
         break;
     case 19:
         func_00553990(s);
@@ -618,7 +612,7 @@ void Shot_Update(Shot *s) {
         break;
 
     case 6:
-        advance_forward_falling_pose_effect_and_request_owner_sound_on_floor_contact(s);
+        Pose_FallForward(s);
 
         break;
 
@@ -644,7 +638,7 @@ void Shot_Update(Shot *s) {
         break;
 
     case 12:
-        launch_pose_arc_toward_selected_actor_then_emit_four_landing_children(s);
+        Pose_LaunchArc(s);
 
         break;
 
@@ -674,7 +668,7 @@ void Shot_Update(Shot *s) {
         break;
 
     case 18:
-        launch_owner_state_dependent_pose_work_then_release_below_floor(s);
+        Shot_StepDropBelowFloor(s);
 
         break;
 
@@ -784,7 +778,7 @@ void Task_TurnRoomPartByCounter(WatchTask *task) {
         d->unk29 = 0;
         d->last = gRoomCounters[d->row][d->col];
         if ((child = create_callback_task(
-                 task, animate_x_rotation_child_and_clear_two_parent_signal_halfwords_candidate)) != NULL) {
+                 task, ModelSlot_TurnXByCurve)) != NULL) {
             child->slot = resolve_resource_byte_id_table32(d->childId);
             child->unk4 = 0;
             d->child = child;
@@ -885,6 +879,86 @@ void Task_MoveFourRoomParts(HandshakeTask *task) {
         task->timer--;
         break;
     case 5:
+        Job_Clear(task);
+        break;
+    }
+}
+
+extern ChildModes D_0023A810;
+extern u32 D_003938E8[];
+
+/* Task_MoveFourRoomParts with the modes D_0023A810, which also holds a player flag while it runs, and sets its room
+   grid's bit (D_003938E8, bit col + 28) between the first and the second acknowledgement. At the end it clears the
+   player flag and, for a task of kind 2, its event flag.
+   File 1 only. */
+void Task_MoveFourRoomPartsWithGridBit(HandshakeTask *task) {
+    ChildModes modes = D_0023A810;
+    s16 i;
+    s16 delay;
+    HandshakeChild *child;
+    HandshakeData *d = &task->data;
+
+    switch (task->step) {
+    case 0:
+        task->step++;
+        d->started = 0;
+        d->acked = 0;
+        delay = gOptionsHalfRate[0] ? 0x78 : 0xF0;
+        for (i = 0; i < 4; i++) {
+            if ((child = create_callback_task(
+                     task, animate_z_translation_child_through_three_parent_acknowledgements_candidate)) != NULL) {
+                child->unk6 = resolve_resource_byte_id_table32((u8)(d->base + i));
+                child->unk4 = modes.mode[i];
+                child->unk12 = delay;
+                d->kids[i] = child;
+                d->started++;
+            }
+        }
+        PlayerFlag_Put(FIELD(d, s32, 4), 1, FIELD(task, u8, 0x100));
+        request_bank2_sound_remapped(NULL, 0x19);
+        break;
+    case 1:
+        if (d->acked == d->started) {
+            task->step++;
+            D_003938E8[0] |= 0x1000 << (FIELD(d, s32, 0xC) + 0x10);
+            for (i = 0; i < 4; i++) {
+                if (d->kids[i] == NULL) {
+                    d->acked++;
+                }
+            }
+        }
+        break;
+    case 2:
+        if (d->acked == d->started * 2) {
+            task->step++;
+            D_003938E8[0] &= ~(0x1000 << (FIELD(d, s32, 0xC) + 0x10));
+            request_bank2_sound_remapped(NULL, 0x1A);
+            for (i = 0; i < 4; i++) {
+                if (d->kids[i] == NULL) {
+                    d->acked++;
+                }
+            }
+        }
+        break;
+    case 3:
+        if (d->acked >= d->started * 3) {
+            task->step++;
+            task->timer = gOptionsHalfRate[0] ? 0x258 : 0x4B0;
+        }
+        break;
+    case 4:
+        if (task->timer == 0) {
+            task->step++;
+            d->flag = 0x78;
+            EvFlag_PutAsOurs(d->flag, 1);
+        }
+        task->timer--;
+        break;
+    case 5:
+        PlayerFlag_Put(FIELD(d, s32, 4), 0, FIELD(task, u8, 0x100));
+        if (FIELD(task, u8, 2) == 2) {
+            EvFlag_PutAsOurs(d->flag, 0);
+        }
         Job_Clear(task);
         break;
     }
@@ -1570,7 +1644,7 @@ void Effect_Spawn54AtOffset(void *m, f32 *ofs) {
     if (ofs != NULL) {
         *(Vec3 *)v = *(Vec3 *)ofs;
     }
-    Effect_Spawn(m, v, 0, 0x54, 0, 0x1A193, func_00623A10);
+    Effect_Spawn(m, v, 0, 0x54, 0, 0x1A193, Eff_StepFacingParts);
 }
 
 /* Every fifth or sixth call, makes effect 128 within 25 units of a randomly picked one of ten parts of an enemy's

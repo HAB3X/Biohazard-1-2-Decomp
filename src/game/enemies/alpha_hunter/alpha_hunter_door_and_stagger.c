@@ -11,13 +11,13 @@
 
 /* File 2 names these callees by its own addresses. */
 #ifdef VERSION_F2
-#define select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390 \
+#define Variant_KeepOrPickMotion \
     select_variant_f_motion_or_tick_when_already_selected_candidate_005BCC30
 #define request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810 \
     request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40
 #define AlphaHunter_ChangeMotionNoBlend \
     AlphaHunter_ChangeMotionNoBlendF2
-#define transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0 \
+#define Licker_ChangeAction \
     transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005FC950
 #define AlphaHunter_ChangeMotion \
     AlphaHunter_ChangeMotionF2
@@ -27,11 +27,11 @@ void AlphaHunter_ChangeMotion(Thing *t, s32 motion);
 void dispatch_interaction_update_mode_zero_through_five_adapter_candidate(u8 a, s32 b, DrawObjFull *player);
 void AlphaHunter_ChangeMotionNoBlend(Thing *t, s32 a);
 void request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(Thing *t, s32 motion, f32 start);
-void transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(Thing *t, s32 act, s32 step);
+void Licker_ChangeAction(Thing *t, s32 act, s32 step);
 s32 Thing_PickTarget(); /* match: no prototype, as tick_spin_in_place leaves the range out */
 void activate_actor_animation_track_banks(Thing *t);
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-void select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(Thing *t, s32 motion, f32 start);
+void Variant_KeepOrPickMotion(Thing *t, s32 motion, f32 start);
 
 /* Appears at its stored place and heading, plays motion 1 for 30 frames, then idles or roams.
    Both games. */

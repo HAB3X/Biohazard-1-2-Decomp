@@ -7,6 +7,7 @@
 #include "game.h"
 #include "object.h"
 #include "effect.h"
+#include "effect_parts.h"
 #include "gamedecl.h"
 #include "vu0.h"
 #include "effect_pool.h"
@@ -20,9 +21,8 @@ extern Obj250L *gRenderWorkHead[2];  /* each list's first */
 extern u8 D_00343330[];         /* (SUBMAIN.BIN) draws one effect */
 
 void add_matrix_translation_xyz(Mat44 *m, f32 x, f32 y, f32 z);
-s32 DrawCb_AddByDepth(void *fn, void *arg, s32 depth);
-void enqueue_enabled_render_work_subparts_candidate(Obj250L *o);
-s32 Camera_IsPointOnScreen();
+void DrawCb_AddByDepth(void *fn, void *a, void *b);
+s32 Camera_IsPointOnScreen(Vec3 *pos);
 void Effect_QueuePictureDraw(Obj250L *o);
 
 /* Empties the pool: links the 168 effects into the free list, clears both lists and frees the effect parts.
@@ -130,7 +130,7 @@ void Effect_QueueList0(void) {
         }
         if (o->flags & 0x8000) {
             if (o->flags & 0x2000) {
-                enqueue_enabled_render_work_subparts_candidate(o);
+                Eff_QueueParts(o);
             } else {
                 if (o->mtx != NULL) {
                     flmatCopy(&m, o->mtx);
@@ -156,6 +156,7 @@ void Effect_QueueList0(void) {
 
 #pragma push
 #pragma optimize_for_size off
+
 
 /* NOT USED BY FILE 2: its own is in game/effects/pool/pool_f2.c. */
 /* Queues the visible effects of list 1 for drawing: by their distance from the camera, or in a fixed order with flag

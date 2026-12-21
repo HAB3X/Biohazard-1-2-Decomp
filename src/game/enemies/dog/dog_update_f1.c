@@ -3,6 +3,7 @@
    uses. */
 
 #include "common.h"
+#include "enemy_knock.h"
 #include "ver.h"
 #include "thing.h"
 #include "options.h"
@@ -30,7 +31,6 @@ typedef struct {
 } Dog;
 
 extern void (*D_006DA8A0[])(Thing *t); /* its actions */
-extern u8 D_006DA968[];
 
 void Dog_StartStepTimers(Thing *t);
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 mask);
@@ -62,7 +62,7 @@ void Dog_Update(Thing *t) {
     Thing_UpdateTargetRelation(t, t->target);
     Enemy_DecayKnockDown(t);
     if (t->hitPending != 0) {
-        result = func_005D8920(t) & 0xFF;
+        result = Dog_TakeHit(t) & 0xFF;
         if (result != 0) {
             if (result == 1) {
                 Dog_StartStepTimers(t);
@@ -82,7 +82,7 @@ void Dog_Update(Thing *t) {
     } else {
         memset(dog->vel, 0, sizeof(dog->vel));
     }
-    func_005D9380(t);
+    Dog_PitchToSlope(t);
     enqueue_work_pointer_with_tags2_7(t);
     Enemy_RunKnockbacks(t, D_006DA968, dog->slots);
     conditionally_encode_actor_action_and_flush_changed_record_candidate(t, t->tellOthers);

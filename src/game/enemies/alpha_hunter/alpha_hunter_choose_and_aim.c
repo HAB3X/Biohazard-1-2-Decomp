@@ -25,10 +25,10 @@ s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);   /* > 0: the mot
 #ifdef VERSION_F2   /* File 2 has its own version of this function */
 #define AlphaHunter_SetStepTimers func_005F0DD0
 #endif
-s32 func_005E43C0(Thing *t);
+s32 AlphaHunter_TryStartAttack(Thing *t);
 s16 func_00346C50(const f32 *from, const f32 *to);
-void func_005E3C10(Thing *t, s16 *v);
-void configure_all_animation_tracks_from_category_motion_descriptor_candidate(Thing *t, s16 motion, f32 start,
+void AlphaHunter_StepAimJoints(Thing *t, s16 *v);
+void Effect_SetupMotionTracks(Thing *t, s16 motion, f32 start,
     f32 blend);
 
 /* Starts action 1 at step 1 (roam) or, one time in four, step 0 (idle), and tells the other players. In File 2 an enemy
@@ -74,7 +74,7 @@ void AlphaHunter_ChooseNextAction(Thing *t) {
         AlphaHunter_StartIdleOrRoam(t);
         return;
     }
-    if (func_005E43C0(t) == 0) {
+    if (AlphaHunter_TryStartAttack(t) == 0) {
         t->act[0] = 1;
         t->act[1] = 3;
         AlphaHunter_SetStepTimers(t);
@@ -95,7 +95,7 @@ void AlphaHunter_ChangeMotion(Thing *t, s32 motion) {
         } else if (t->act[0] == 1) {
             blend = 5.0f * (f32)(u32)gFrameStep;
         }
-        configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, motion, 0.0f, blend);
+        Effect_SetupMotionTracks(t, motion, 0.0f, blend);
     } else {
         tick_actor_animation_tracks_candidate(t, 1.0f);
     }
@@ -123,7 +123,7 @@ void AlphaHunter_ChangeAction(Thing *t, s32 act, s32 step) {
    File 1 only. */
 void AlphaHunter_ChangeMotionNoBlend(Thing *t, s32 motion) {
     if (t->motion != motion) {
-        configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, motion, 0.0f, 0.0f);
+        Effect_SetupMotionTracks(t, motion, 0.0f, 0.0f);
     } else {
         tick_actor_animation_tracks_candidate(t, 1.0f);
     }
@@ -174,7 +174,7 @@ void AlphaHunter_AimBodyAtTarget(Thing *t, s32 aim) {
     v[0] = D_0023BEC0->unk4C[3];
     v[1] = D_0023BEC0->unk4C[4];
     v[2] = D_0023BEC0->unk4C[5];
-    func_005E3C10(t, v);
+    AlphaHunter_StepAimJoints(t, v);
 }
 
 /* Turns t toward the point `to` by at most step.

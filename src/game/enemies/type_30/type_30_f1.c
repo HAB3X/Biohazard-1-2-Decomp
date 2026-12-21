@@ -2,6 +2,7 @@
 /* Enemy type 30, not identified. */
 
 #include "common.h"
+#include "enemy_knock.h"
 #include "thing.h"
 #include "gamedecl.h"
 
@@ -11,14 +12,13 @@ typedef struct {
 } Rot4;
 
 extern void (*D_006DACB0[])(Thing *t);
-extern u8 D_006DAD40[];
 
-void build_rotated_actor_displacement_candidate_0062CA30(Thing *t);
+void Char_RotatedDisplacement(Thing *t);
 void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s8 n);
 void Enemy_DecayKnockDown(Thing *t);
 void Enemy_RunKnockbacks();
 void Enemy30_SetStepTimers(Thing *t);
-s32 func_005DD8A0(Thing *t);
+s32 func_005DD8A0(Enemy *t);
 void Thing_UpdateTargetRelation(Thing *t, void *target);
 
 /* The enemy's frame: keeps its old position and angles, looks at its target, answers a hit, runs the function of its
@@ -54,7 +54,7 @@ void tick_enemy_updated_by_action(Thing *t) {
     t->unkC29 = t->posture;
     D_006DACB0[t->act[0]](t);
     if (t->unkC82 == 0) {
-        build_rotated_actor_displacement_candidate_0062CA30(t);
+        Char_RotatedDisplacement(t);
     }
     Enemy_RunKnockbacks(t, D_006DAD40, t->unkCD8);
     conditionally_encode_actor_action_and_flush_changed_record_candidate(t, t->tellOthers);

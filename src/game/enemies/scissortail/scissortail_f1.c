@@ -4,6 +4,7 @@
  * t->unkBA3 says how it is aligned: 0 upright on the floor, 1 or 2 to the normal of the surface it clings to. */
 
 #include "common.h"
+#include "enemy_knock.h"
 #include "object.h"
 #include "enemy.h"
 #include "game.h"
@@ -39,7 +40,6 @@ typedef struct {
 } ProbeView;
 
 extern void (*D_006DE5C0[])(Thing *t);  /* its actions */
-extern u8 D_006DE6A8[];
 extern f32 D_00239E34;
 extern ActionWeaponRow gWeapons[];
 extern u8 D_00389695[];
@@ -64,7 +64,7 @@ s32 func_006295B0(Thing *t);
 void Scissortail_BuildMatrixAndMove(Thing *t);
 void func_00629C30(Thing *t);
 void func_00629F70(Thing *t);
-void func_0062AE20(Thing *t);
+void Scissortail_PitchToSlope(Thing *t);
 s16 heading_to_target_aligned(void *v, f32 *target);
 void hide_c37_actor_and_periodically_request_state_e_under_room_owner_gate_candidate(Thing *t);
 void *memset(void *p, s32 c, u32 n);
@@ -82,10 +82,10 @@ s32 get_first_room_owner(u16 room);
 RelocDescriptor *lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(u16 a, u16 b, u16 slot);
 void refresh_actor_control_and_snapshot_current_substate_candidate(Thing *t);
 void select_actor_target_response_then_adjust_approach_turn_and_restore_phase(Thing *t);
-void choose_actor_approach_or_attack_state_from_target_distance_bearing_and_alignment_mode(Thing *t);
+void Scissortail_ChooseTargetAction(Thing *t);
 s32 select_interaction_response_code_from_actor_policy_and_contact_candidate(Thing *t, s32 range, s32 a, f32 far);
 void func_003404F0(f32 *out, const f32 *a, const f32 *b);
-s32 shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(const f32 *from,
+s32 Grid_ShortenSegment(const f32 *from,
                                                                                            const f32 *to,
                                                                                            f32 *hit, f32 *normal, s32 mask,
                                                                                            s32 b, s32 *kind);
@@ -141,7 +141,7 @@ void update_aligned_actor(Thing *t) {
     } else {
         t->shadow = 1;
     }
-    func_0062AE20(t);
+    Scissortail_PitchToSlope(t);
     hide_c37_actor_and_periodically_request_state_e_under_room_owner_gate_candidate(t);
     if (t->posture == 1) {
         t->moveFlags |= 4;
@@ -304,7 +304,7 @@ s32 choose_state_from_response(Thing *t) {
         break;
     case 3:
         if ((random_number(1) & 0xF) < 0xA && !(target->status & 0x02000000) && t->prevAct[0] != 2) {
-            choose_actor_approach_or_attack_state_from_target_distance_bearing_and_alignment_mode(t);
+            Scissortail_ChooseTargetAction(t);
         } else if (t->targetDist <= t->chaseRange) {
             t->act[0] = 1;
             t->act[1] = 5;
@@ -314,7 +314,7 @@ s32 choose_state_from_response(Thing *t) {
         }
         break;
     case 4:
-        choose_actor_approach_or_attack_state_from_target_distance_bearing_and_alignment_mode(t);
+        Scissortail_ChooseTargetAction(t);
         break;
     default:
         t->act[0] = 1;
@@ -420,7 +420,7 @@ s32 probe_sideways_and_turn(Thing *t, s32 yaw, s8 side) {
     /* match: the angle is narrowed to 16 bits here as well, both signed and unsigned. */
     flvecRotY(&dir.x, kTwoPi * (f32)(s32)(u16)(s16)angle / 65536.0f);
     func_003404F0(&dir.x, &dir.x, t->pos);
-    if (shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(t->pos, &dir.x, hit,
+    if (Grid_ShortenSegment(t->pos, &dir.x, hit,
                                                                                                normal, 0x20FFFF, 0,
                                                                                           &kind) != 0) {
         if (t->act[1] >= 4 && t->act[1] < 9) {

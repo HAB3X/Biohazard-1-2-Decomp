@@ -80,7 +80,7 @@ typedef struct {
 extern s32 D_0023A7F4[];
 extern u8 gEnemySetTimer[];             /* per enemy set: a counter */
 extern u8 D_0071A004[];             /* (the message being written) */
-ActorF2 *EnemySet_FindThing(EnemySet *set);   /* the set's actor, if it is in the room */
+ActorF2 *Enemy_FindActiveOfSet(EnemySet *set);   /* the set's actor, if it is in the room */
 
 /* The short message record at gNetMsg: its four action bytes at 4 and two halfwords at 8. */
 typedef struct {
@@ -112,7 +112,6 @@ typedef struct {
     s16 row[6][10]; /* 0xC00 */
 } ActorRows;
 u8 *read_low_order_integer_bits(s32 *value, u8 *p, s8 bit, s32 width, s8 *outBit);
-extern void (*jtbl_0074E790[])(Thing *t);
 
 /* File 2's copy of Enemy_FollowPendingTarget.
    File 2 only. */
@@ -325,7 +324,7 @@ ActorF2 *Enemy_ApplyHealthMsg8(EnemySet *set, s16 *msg) {
     ActorF2 *a;
 
     set->hp = *msg;
-    a = EnemySet_FindThing(set);
+    a = Enemy_FindActiveOfSet(set);
     if (a == NULL) {
         return NULL;
     }
@@ -390,7 +389,7 @@ void Enemy_WriteAllFieldsMsg(ActorF2 *a, EnemySet *set) {
 /* Message 20, apply: moves a set's enemy to the x position in the message and puts it in action 2, step 3.
    File 2 only. */
 void Enemy_ApplyPlaceXMsg20(EnemySet *set, s16 *msg) {
-    ActorF2 *a = EnemySet_FindThing(set);
+    ActorF2 *a = Enemy_FindActiveOfSet(set);
 
     if (a != NULL) {
         a->pos[0] = *msg;
@@ -420,7 +419,7 @@ void Enemy_WriteMoveStepMsg28(ActorF2 *a, EnemySet *set) {
    Returns it or NULL.
    File 2 only. */
 ActorF2 *Enemy_ApplyMoveStepMsg28(EnemySet *set, StepMsg *msg) {
-    ActorF2 *a = EnemySet_FindThing(set);
+    ActorF2 *a = Enemy_FindActiveOfSet(set);
 
     if (a == NULL) {
         return NULL;
@@ -438,7 +437,7 @@ ActorF2 *Enemy_ApplyMoveStepMsg28(EnemySet *set, StepMsg *msg) {
    Returns it or NULL.
    File 2 only. */
 ActorF2 *Enemy_ApplyHurtStartMsg29(EnemySet *set, PlaceMsg *msg) {
-    ActorF2 *a = EnemySet_FindThing(set);
+    ActorF2 *a = Enemy_FindActiveOfSet(set);
 
     if (a == NULL) {
         return NULL;
@@ -562,7 +561,7 @@ ActorF2 *Enemy_ApplyDeathMsg54(EnemySet *set) {
     ActorF2 *a;
 
     set->hp = -1;
-    a = EnemySet_FindThing(set);
+    a = Enemy_FindActiveOfSet(set);
     if (a == NULL) {
         return NULL;
     }
@@ -585,7 +584,7 @@ void Enemy_WriteRouteBytesMsg56(ActorF2 *a) {
 /* Message 56, apply: gives a set's enemy the two route bytes of the message. Returns it or NULL.
    File 2 only. */
 ActorF2 *Enemy_ApplyRouteBytesMsg56(EnemySet *set, u8 *msg) {
-    ActorF2 *a = EnemySet_FindThing(set);
+    ActorF2 *a = Enemy_FindActiveOfSet(set);
 
     if (a == NULL) {
         return NULL;
@@ -615,7 +614,7 @@ ActorF2 *Enemy_ApplyHitBytesMsg63(EnemySet *set, StateMsg *msg) {
     ActorF2 *a;
 
     set->hp = msg->setHp;
-    a = EnemySet_FindThing(set);
+    a = Enemy_FindActiveOfSet(set);
     if (a == NULL) {
         return NULL;
     }
@@ -652,7 +651,7 @@ ActorF2 *Enemy_ApplyDeadMsg66(EnemySet *set, u8 *msg) {
 
     set->hp = -1;
     set->dead = 1;
-    a = EnemySet_FindThing(set);
+    a = Enemy_FindActiveOfSet(set);
     if (a == NULL) {
         return NULL;
     }
@@ -673,7 +672,7 @@ ActorF2 *Enemy_ApplyHitBytesSameAsMsg63(EnemySet *set, StateMsg *msg) {
     ActorF2 *a;
 
     set->hp = msg->hp;
-    a = EnemySet_FindThing(set);
+    a = Enemy_FindActiveOfSet(set);
     if (a == NULL) {
         return NULL;
     }
@@ -697,7 +696,7 @@ ActorF2 *Enemy_ApplyDeadStartToSet(EnemySet *set, u8 *msg) {
 
     set->hp = -1;
     set->dead = 1;
-    a = EnemySet_FindThing(set);
+    a = Enemy_FindActiveOfSet(set);
     if (a == NULL) {
         return NULL;
     }
@@ -790,20 +789,13 @@ u8 *Enemy_UnpackInterest(ActorF2 *a, u8 *p, s8 bit, s8 *end, u16 group, u16 coun
     return p;
 }
 
-/* Does nothing and returns 0; probably an entry of a per-type handler table.
+/* Reject a saved pose for types that do not slide.
    File 2 only. */
-s32 Enemy_ZeroHandlerC(void) {
+s32 Enemy_ZeroHandlerC(Thing *t) {
     return 0;
 }
 
-/* Does nothing; probably an entry of a per-type handler table.
+/* Do nothing for types without a slide.
    File 2 only. */
-void Enemy_EmptyHandlerD(void) {
-}
-
-/* Runs the handler that a per-type table holds for the enemy's type (File 2 has a table of its own). Which phase of
-   the enemy's update it is is not known.
-   File 2 only. */
-void Enemy_RunKindHandler0(Thing *t) {
-    jtbl_0074E790[t->kind](t);
+void Enemy_EmptyHandlerD(Thing *t) {
 }

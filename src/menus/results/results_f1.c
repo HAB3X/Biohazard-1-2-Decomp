@@ -19,24 +19,64 @@ extern u32 D_0083A838[];
 extern u32 D_0083A83C[];
 extern SglSprite D_0083A840[];          /* per chapter, its title */
 extern SglSprite D_0083A8B0[];
-extern SglSprite D_0083A9C0[];
-extern SglSprite D_0083AA20[];
+SglSprite D_0083A9C0[8] = {
+    { 101, 0, 0, 71, 140, 403, 16 },
+    { 101, 0, 0, 71, 164, 403, 16 },
+    { 101, 0, 0, 71, 188, 403, 16 },
+    { 101, 0, 0, 71, 212, 403, 16 },
+    { 101, 0, 0, 71, 236, 403, 16 },
+    { 101, 0, 0, 71, 260, 403, 16 },
+    { 101, 0, 0, 71, 284, 403, 16 },
+    { 101, 0, 0, 191, 332, 377, 24 },
+};
+SglSprite D_0083AA20[24] = {
+    { 27, 0, 0, 64, 136, 16, 24 },
+    { 29, 0, 0, 80, 136, 384, 24 },
+    { 28, 0, 0, 464, 136, 16, 24 },
+    { 27, 0, 0, 64, 160, 16, 24 },
+    { 29, 0, 0, 80, 160, 384, 24 },
+    { 28, 0, 0, 464, 160, 16, 24 },
+    { 27, 0, 0, 64, 184, 16, 24 },
+    { 29, 0, 0, 80, 184, 384, 24 },
+    { 28, 0, 0, 464, 184, 16, 24 },
+    { 27, 0, 0, 64, 208, 16, 24 },
+    { 29, 0, 0, 80, 208, 384, 24 },
+    { 28, 0, 0, 464, 208, 16, 24 },
+    { 27, 0, 0, 64, 232, 16, 24 },
+    { 29, 0, 0, 80, 232, 384, 24 },
+    { 28, 0, 0, 464, 232, 16, 24 },
+    { 27, 0, 0, 64, 256, 16, 24 },
+    { 29, 0, 0, 80, 256, 384, 24 },
+    { 28, 0, 0, 464, 256, 16, 24 },
+    { 27, 0, 0, 64, 280, 16, 24 },
+    { 29, 0, 0, 80, 280, 384, 24 },
+    { 28, 0, 0, 464, 280, 16, 24 },
+    { 23, 0, 0, 184, 328, 16, 32 },
+    { 25, 0, 0, 200, 328, 360, 32 },
+    { 24, 0, 0, 560, 328, 16, 32 },
+};
 extern SglSprite D_0083AB40[];
 extern SglSprite D_0083AB4C[];
 extern SglSprite D_0083AB58[];
 extern SglSprite D_0083AB9C[];
 extern SglSprite D_0083ABA8[];
 extern SglSprite D_0083ABB8[];
-extern SglPos D_0083ABD0[];             /* the headings' places */
-extern SglPos D_0083AC00[];             /* the values' places */
+SglPos D_0083ABD0[12] = {
+    { 80, 138 }, { 80, 162 }, { 80, 186 }, { 80, 210 }, { 80, 234 }, { 80, 258 },
+    { 86, 282 }, { 288, 282 }, { 200, 332 }, { 0, 0 }, { 0, 0 }, { 0, 0 },
+};
+SglPos D_0083AC00[12] = {
+    { 464, 138 }, { 464, 162 }, { 464, 186 }, { 464, 210 }, { 474, 234 }, { 424, 235 },
+    { 464, 234 }, { 464, 258 }, { 348, 332 }, { 0, 0 }, { 0, 0 }, { 0, 0 },
+};
 extern char D_0083B6B8[];
 extern char D_0083B6C0[];
-extern char D_0083B6D0[];
-extern char D_0083B6E8[];
+char D_0083B6D0[] = "RANK %c  %02d:%02d:%02d";
+char D_0083B6E8[] = "%1d       ";
 extern char D_0083B6F8[];
-extern char D_0083B700[];
+char D_0083B700[] = "    %1d\220l";
 extern char D_0083B710[];
-extern char D_0083B718[];
+char D_0083B718[] = "%8d pts.";
 extern s8 D_0048C007[];
 extern u8 gGameDifficulty[];
 extern u8 D_0048AEA9[];
@@ -52,7 +92,10 @@ extern s32 gMenuPad[];                /* the pad's buttons pressed */
 extern s32 D_003063F8[];                /* and repeating */
 extern s32 D_00306500[];
 extern u16 gOptionsScenario[];                /* the stage's number */
-extern s32 D_0083B030[];                /* the chapters' stage numbers */
+s32 D_0083B030[20] = {
+    1, 35, 28, 2, 41, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+};
 extern u32 gScoreRecords[];
 extern s32 D_0048BF78[];                /* the play time in frames */
 extern u16 D_0048AC10[];

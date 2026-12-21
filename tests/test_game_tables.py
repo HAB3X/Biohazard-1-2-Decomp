@@ -1,0 +1,279 @@
+"""Live data section placement with compiler sections, assembled objects and map entries."""
+import sys
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import build
+import mwo_sections
+
+
+class GameTables(unittest.TestCase):
+    def setUp(self):
+        self.obj = build.ROOT / "build/main/c/test.o"
+        self.section = ".rodata.action"
+        self.live = [(self.obj, self.section, 0x200010)]
+        self.tables = [
+            (self.obj, self.section, 0x200010, 12),
+            (self.obj, self.section + ".1", 0x200020, 8),
+        ]
+
+    def test_duplicate_sections_keep_alignment_without_padding_credit(self):
+        sections = [(self.section, 12), (self.section + ".1", 8)]
+        with (patch.object(build.mwo_sections, "sections", return_value=sections),
+              patch.object(build.mwo_sections, "section_alignments", return_value={})):
+            self.assertEqual(build.game_tables(self.live), self.tables)
+            with self.assertRaises(SystemExit):
+                build.game_tables(self.live + self.live)
+        with (patch.object(build.mwo_sections, "sections", return_value=[(".rodata.msg", 33)]),
+              patch.object(build.mwo_sections, "section_alignments", return_value={".rodata.msg": 8})):
+            self.assertEqual(build.game_tables([(self.obj, ".rodata.msg", 0x200008)]),
+                             [(self.obj, ".rodata.msg", 0x200008, 33)])
+            with self.assertRaises(SystemExit):
+                build.game_tables([(self.obj, ".rodata.msg", 0x200004)])
+
+    def test_only_loaded_sections_count(self):
+        lines = (" .rodata.action\n   0x00200010 0xc build/main/c/test.o\n"
+                 " .rodata.action.1\n   0x00200020 0x8 build/main/c/test.o\n")
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "link.map"
+            for actual in (lines, lines.replace("0x8", "0x4"), lines.replace("test.o", "other.o"), ""):
+                # A duplicate outside .load0 is never evidence.
+                path.write_text("\n.load0 0x100000\n" + actual + "\n.load0_bss\n" + lines)
+                if actual == lines:
+                    build.verify_game_tables(path, self.tables)
+                else:
+                    with self.assertRaises(SystemExit):
+                        build.verify_game_tables(path, self.tables)
+
+    def test_elf_data_splicing_preserves_gaps_relocations_and_padding_checks(self):
+        asm = """.section .data, "aw"
+.global D_00200000
+D_00200000:
+    .word ext_func
+    .word 0x00000000, 0x00000000, 0x00000000
+.global jtbl_00200010
+jtbl_00200010:
+    .word 0x00100010, 0x00100020, 0x00100030, 0x00000000
+.global jtbl_00200020
+jtbl_00200020:
+    .word 0x00100040, 0x00100050
+.global D_00200028
+D_00200028:
+    .asciz "abc"
+    .word D_00200000
+"""
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            src = folder / "vu_data.data.s"
+            src.write_text(asm)
+            labels = []
+            pieces = build.splice_game_data(src, self.live, self.tables, folder, 0x200000, 0, labels)
+            self.assertEqual([(sec, off) for _, sec, off in pieces],
+                             [(".gap_200000", 0), (".rodata.action", 0x10), (".gap_20001c", 0x1c),
+                              (".rodata.action.1", 0x20), (".gap_200028", 0x28)])
+            self.assertEqual(labels, [("jtbl_00200010", 0x200010), ("jtbl_00200020", 0x200020)])
+            spliced = folder / "chunks/vu_data.data_spliced.o"
+            secs = dict(mwo_sections.sections(spliced))
+            self.assertEqual((secs[".gap_200000"], secs[".gap_200028"]), (16, 8))
+            self.assertTrue(mwo_sections.has_relocations(spliced, ".gap_200000"))
+            self.assertTrue(mwo_sections.has_relocations(spliced, ".gap_200028"))
+
+            bad = folder / "bad.data.s"
+            bad.write_text(asm.replace("0x00100030, 0x00000000", "0x00100030, 0x00000001"))
+            with self.assertRaises(SystemExit):
+                build.splice_game_data(bad, self.live, self.tables, folder, 0x200000, 0, [])
+
+
+    def test_gnu_and_mwcc_global_data_renaming(self):
+        asm = """.section .data, "aw"
+.global first_tbl
+.type first_tbl, @object
+first_tbl:
+    .word 1, 2
+.global second_tbl
+.type second_tbl, @object
+second_tbl:
+    .word 3, 4
+.section .text.fn, "ax"
+.global fn
+.type fn, @function
+fn:
+    jr $31
+    nop
+"""
+        with TemporaryDirectory() as tmp:
+            obj = Path(tmp) / "gnu.o"
+            build.run_as(Path(tmp, "gnu.s"), obj) if Path(tmp, "gnu.s").write_text(asm) else None
+            self.assertEqual(mwo_sections.rename_gnu_data(obj, ".data"), ".data.first_tbl")
+            self.assertEqual(mwo_sections.defined_objects(obj, ".data.first_tbl"),
+                             [(0, "first_tbl"), (8, "second_tbl")])
+            self.assertIn("first_tbl", mwo_sections.non_rodata_symbols(obj))
+
+
+    def test_mwcc_pointer_table_rodata_pool_attachment(self):
+        asm = """.section .rodata, "a"
+Lstr1:
+    .asciz "alpha"
+.section .pool_data, "aw"
+.global gPoolNames
+.type gPoolNames, @object
+gPoolNames:
+    .word Lstr1
+.section .text, "ax"
+.global use_pool
+.type use_pool, @function
+use_pool:
+    jr $31
+    nop
+"""
+        with TemporaryDirectory() as tmp:
+            raw = Path(tmp) / "raw.o"
+            out = Path(tmp) / "out.o"
+            Path(tmp, "raw.s").write_text(asm)
+            build.run_as(Path(tmp, "raw.s"), raw)
+            build.run([f"{build.CROSS}objcopy", "--redefine-sym=Lstr1=@1", "--rename-section=.pool_data=.data", raw])
+            mwo_sections.rename(raw, out)
+            secs = [n for n, _ in mwo_sections.sections(out)]
+            self.assertIn(".rodata.gPoolNames", secs)
+            self.assertIn(".data.gPoolNames", secs)
+            self.assertEqual(mwo_sections.data_rodata_offset(out, ".data.gPoolNames", ".rodata.gPoolNames"), 0)
+
+
+
+    def test_gnu_data_repoints_text_relocations_and_attaches_rodata_pool(self):
+        asm = """.section .rodata, "a"
+Lpool:
+    .asciz "RC4"
+    .align 3
+    .asciz "ALL"
+.section .data, "aw"
+.global gAliases
+.type gAliases, @object
+gAliases:
+    .word Lpool + 8
+    .word Lpool
+.section .text.get_alias, "ax"
+.global get_alias
+.type get_alias, @function
+get_alias:
+    lui $2, %hi(gAliases)
+    addiu $2, $2, %lo(gAliases)
+    jr $31
+    nop
+"""
+        with TemporaryDirectory() as tmp:
+            obj = Path(tmp) / "gnu_pool.o"
+            Path(tmp, "gnu_pool.s").write_text(asm)
+            build.run_as(Path(tmp, "gnu_pool.s"), obj)
+            self.assertEqual(mwo_sections.rename_gnu_data(obj, ".data"), ".data.gAliases")
+            self.assertEqual(mwo_sections.rename_gnu_data(obj, ".rodata"), ".rodata.gAliases")
+            self.assertEqual(mwo_sections.relocation_symbols(obj, ".text.get_alias"), {"gAliases"})
+            self.assertEqual(mwo_sections.data_rodata_offset(obj, ".data.gAliases", ".rodata.gAliases"), 4)
+
+
+
+
+    def test_library_adapt_places_attached_rodata_and_borrowed_func_relocs(self):
+        asm = """.section .rodata, "a"
+Lpool:
+    .asciz "DES"
+    .align 3
+    .asciz "ALL"
+.section .data, "aw"
+.global gSuites
+.type gSuites, @object
+gSuites:
+    .word Lpool + 8
+    .word Lpool
+    .word other_borrowed_fn
+.section .text.own_fn, "ax"
+.global own_fn
+.type own_fn, @function
+own_fn:
+    jr $31
+    nop
+"""
+        import struct
+        with TemporaryDirectory() as tmp:
+            obj = Path(tmp) / "lib_obj.o"
+            Path(tmp, "lib_obj.s").write_text(asm)
+            build.run_as(Path(tmp, "lib_obj.s"), obj)
+            mwo_sections.rename_gnu_data(obj, ".data")
+            mwo_sections.rename_gnu_data(obj, ".rodata")
+            lib = build.Library.__new__(build.Library)
+            lib.path = Path(tmp) / "netdnas.lib.txt"
+            lib.funcs = {"lib.c": {"own_fn": 0x700000}, "other.c": {"other_borrowed_fn": 0x700100}}
+            lib.func_addrs = {"own_fn": 0x700000, "other_borrowed_fn": 0x700100}
+            lib.symbols = {"gSuites": 0x750000}
+            lib.jumps = {}
+            lib.pieces = {0x700000: "func_00700000", 0x700100: "func_00700100"}
+            lib.dropped_syms = set()
+            orig = bytearray(0x60000)
+            struct.pack_into("<III", orig, 0x50000, 0x751008, 0x751000, 0x700100)
+            loads = [("data", 0x750000, 0x50000, [(None, ".data", 0)], 0x10000)]
+            saved_placed = list(build.DATA_PLACED)
+            try:
+                build.DATA_PLACED.clear()
+                out, drop = lib.adapt("lib.c", obj, orig_bytes=bytes(orig), loads=loads)
+                placed = {(sec, addr) for _, sec, addr in build.DATA_PLACED}
+            finally:
+                build.DATA_PLACED[:] = saved_placed
+            self.assertEqual(drop, [])
+            self.assertIn((".data.lib__gSuites", 0x750000), placed)
+            self.assertIn((".rodata.lib__gSuites", 0x751000), placed)
+            self.assertIn("PROVIDE(lib__other_borrowed_fn = 0x700100);", lib.provides())
+
+
+    def test_rename_gnu_data_splits_multiple_objects_in_pure_data_unit(self):
+        asm = """.section .rodata, "a"
+.balign 8
+.global gFirstStr
+.type gFirstStr, @object
+.size gFirstStr, 8
+gFirstStr:
+    .asciz "alpha"
+    .byte 0, 0
+.balign 8
+.global gSecondStr
+.type gSecondStr, @object
+.size gSecondStr, 12
+gSecondStr:
+    .asciz "bravo_two"
+    .byte 0, 0
+.section .data, "aw"
+.balign 8
+.global gFirstPtr
+.type gFirstPtr, @object
+.size gFirstPtr, 8
+gFirstPtr:
+    .word gFirstStr
+    .word 7
+.balign 8
+.global gSecondPtr
+.type gSecondPtr, @object
+.size gSecondPtr, 8
+gSecondPtr:
+    .word gSecondStr
+    .word 9
+"""
+        with TemporaryDirectory() as tmp:
+            obj = Path(tmp) / "multi_gnu.o"
+            src = Path(tmp) / "multi_gnu.s"
+            src.write_text(asm)
+            build.run_as(src, obj)
+            mwo_sections.rename_gnu_data(obj, ".rodata")
+            mwo_sections.rename_gnu_data(obj, ".data")
+            secs = dict(mwo_sections.sections(obj))
+            self.assertEqual(secs[".rodata.gFirstStr"], 8)
+            self.assertEqual(secs[".rodata.gSecondStr"], 12)
+            self.assertEqual(secs[".data.gFirstPtr"], 8)
+            self.assertEqual(secs[".data.gSecondPtr"], 8)
+            self.assertEqual(mwo_sections.relocation_symbols(obj, ".data.gFirstPtr"), {"gFirstStr"})
+            self.assertEqual(mwo_sections.relocation_symbols(obj, ".data.gSecondPtr"), {"gSecondStr"})
+
+
+if __name__ == "__main__":
+    unittest.main()

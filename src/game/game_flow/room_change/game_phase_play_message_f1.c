@@ -23,8 +23,6 @@ void configure_stream_channel_level_ramp(s32 n, s32 a, s32 b);
 void run_pending_player_resets(void);
 void stop_stream_channel(s32 n);
 void Vram_DeleteAllTextures(void);
-void Msg_BeginNext(void);
-s32 Msg_PlayQueued(void);
 void func_0064A6E0(void);
 void Players_RunTransition(void);
 void Players_FinishFaces(void);

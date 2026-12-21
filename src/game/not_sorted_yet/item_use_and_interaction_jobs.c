@@ -28,6 +28,7 @@
 #include "object.h"
 #include "effect.h"
 #include "thing.h"
+#include "batch_gameplay_step.h"
 #include "item.h"
 #include "vu0.h"
 #include "game.h"
@@ -92,7 +93,6 @@ extern Vec3 D_006D5F38;
 void flSetRenderState(s32 cmd, u32 arg);
 Obj250L *Effect_SpawnStandard();
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
-void emit_bounded_jittered_effect7b_burst_with_mode_selected_delay_candidate(void *a, f32 *pos, s32 count, s32 mode);
 void Effect_SetTint(Obj250L *p, f32 r, f32 g, f32 b);
 void attach_contact_descriptor_from_three_banks_to_owner_packet(DrawObjFull *o, s32 a, s32 b);
 void request_bank2_sound_remapped(f32 *pos, s32 a);
@@ -131,7 +131,6 @@ void request_or_release_timed_claim_slot_using_local_session_owner(s32 slot, s32
 void create_text_message_unless_suppressed(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 void func_005426E0(Obj250L *e);
 void func_00547AA0(Obj250L *e);
-s32 is_locally_controlled_actor(DrawObjFull *o);
 void publish_selected_notification_ID_duration_and_active_record_candidate(u8 id, u16 duration);
 void RoomCamera_ReleaseForced(void);
 void Licker_AlignAndMove(void *a);
@@ -240,7 +239,7 @@ extern s16 D_0023BD98;
 extern PoolRecB *D_0023BD9C;
 extern PoolRecB *D_0023BDA0;
 extern PoolRecB *D_00386750[];
-extern Vec3 D_006D5DE8;
+extern Vec3 gPoseShotPosition;
 extern Vec3 D_006D66D0;
 void create_pose_shot(s32 a, f32 *m, Vec3 *pos, s32 b);
 void clear_pose_work_active_and_render_flags_then_return_pool_record(void *w);
@@ -248,27 +247,13 @@ s32 classify_timed_claim_slot_against_local(s32 slot);
 void spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate(DrawObjFull *o, f32 *m,
     Vec3 *pos, s32 a);
 
-typedef struct {
-    s32 n0;
-    s32 n1;
-    s32 n2;
-    u8 data[1];         /* 0x0C */
-} RoomBlk;
-
-typedef struct {
-    u8 unk0[8];
-    u8 *t0;             /* 0x08 */
-    u8 *t1;             /* 0x0C */
-    u8 *t2;             /* 0x10 */
-} RoomBlkRef;
-
-void memcpy(void *dst, const void *src, s32 n);
-void RoomData_CopyThreeTables(RoomBlk *src, RoomBlkRef *out, u8 *dst);
-
 s32 is_session_submode_1_or_2(void);
 void func_001AF000(s32 kind, u8 *buf, s32 a, s32 size);
 u8 *encode_float_xyz(f32 *v, u8 *p, s8 bit, s8 *end);
 void EnemySet_ApplyToEnemy(void *entity, EnemySet *rec);
+#ifdef VERSION_F2
+void func_0057D4E0(void *entity, EnemySet *rec);
+#endif
 
 extern u8 gEnemyPool[][VER(0xD90, 0xDB0)];
 extern u8 D_0071A005[];
@@ -299,17 +284,17 @@ void play_bank_sound_default(s32 id, s32 bank);
 void CodeEntry_WriteCellsWithLetters(CodeInput *e);
 void display_indexed_task_message_without_extra_parameter_candidate(s32 msg, u16 color);
 void display_at_most_two_resource_pointer_lines_at_coordinates_candidate(u8 **lines, u16 color, u8 n, s32 x, s32 y);
-s32 shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(const f32 *from,
+s32 Grid_ShortenSegment(const f32 *from,
                                                                                            const f32 *to, f32 *hit,
                                                                                            f32 *normal, s32 mask, s32 b,
                                                                                            s32 *kind);
-s32 query_grid_b_first_list_with_triangle_segment_hit_candidate(f32 *prev, f32 *cur, f32 *a, f32 *b, s32 c, s32 d,
+s32 Grid_FirstTriangleHit(f32 *prev, f32 *cur, f32 *a, f32 *b, s32 c, s32 d,
                                                                 u8 *kind);
 void func_003404F0(f32 *out, f32 *a, f32 *b);
 
 void func_006C5950(Thing *t, void *rec, s32 kind);
-void place_actor_from_last_matching_category_one_scene_record_candidate(Thing *t, void *rec);
-void place_actor_from_category_six_record_selected_by_id_and_side_bit_candidate(Thing *t, void *rec);
+void Actor_PlaceFromScenarioRecord(Thing *t, void *rec);
+void Zone_PlaceActorAtSide();
 void refresh_single_actor_active_room_transition_candidate(Thing *t, s32 a);
 
 extern s32 D_00281DB4[];    /* 0 when the display draws half the lines */
@@ -522,9 +507,11 @@ void Effect_SpawnFloorBurst(void *owner, f32 *pos, s32 count) {
         e->timer0 = count;
         burst = *(Vec3 *)pos;
         burst.y = Coll_GetFloorHeight(pos, &kind, 0xFF);
-        emit_bounded_jittered_effect7b_burst_with_mode_selected_delay_candidate(owner, (f32 *)&burst, count, 1);
+        Eff_SpawnJitterBurst7B(owner, (f32 *)&burst, count, 1);
     }
 }
+
+void Effect_SetTint(Obj250L *p, f32 r, f32 g, f32 b);
 
 /* Fills in an effect of type 13 from a parameter block: its scale, then an optional new tint and size.
    Both games. */
@@ -953,20 +940,6 @@ void select_actor_resource_action_exit_by_locality_and_flag2_candidate(DrawObjFu
     }
 }
 
-/* Copies a block's three tables to a new place and points the result at the copies.
-   Both games. */
-#ifdef NON_MATCHING   /* a reload of out->t0 */
-void RoomData_CopyThreeTables(RoomBlk *src, RoomBlkRef *out, u8 *dst) {
-    s32 n0 = src->n0;
-    s32 n1 = src->n1;
-
-    memcpy(dst, src->data, n0 * 8 + n1 * 8 + src->n2 * 4);
-    out->t0 = dst;
-    out->t1 = out->t0 + n0 * 8;
-    out->t2 = out->t1 + n1 * 8;
-}
-#endif
-
 /* Runs the step of a character's interaction job; ends the wait when the character has the end flag, and records
    whether the character is a real player or a partner.
    File 1 only. */
@@ -1084,7 +1057,7 @@ void InteractionJob_FinishForPlayer(DrawObjFull *o) {
    File 1 only. */
 void Job_SpawnPoseShot(Job *j) {
     f32 m[16];
-    Vec3 pos = D_006D5DE8;
+    Vec3 pos = gPoseShotPosition;
 
     switch (j->step) {    /* match: a one-case switch gives the original's branch over the return */
     case 0:
@@ -1357,7 +1330,7 @@ void write_record_position_flags(EnemySet *rec, f32 *pos, u8 a, u8 b) {
 
 /* In an online game, stores a position, room and flag in an enemy set that this machine runs, tells the other
    players (event 0x33) and brings the live enemy up to date when it has one.
-   File 1 only. */
+   Both games. */
 void EnemySet_MoveToRoomAndTell(EnemySet *rec, s32 room, f32 *pos, s32 value) {
     s8 end;
 
@@ -1377,7 +1350,12 @@ void EnemySet_MoveToRoomAndTell(EnemySet *rec, s32 room, f32 *pos, s32 value) {
         rec->unk23[1] = value;
         rec->unk39 = 0;
         if (rec->obj != 0xFF) {
+#ifdef VERSION_F2
+            /* File 2 has its own version of EnemySet_ApplyToEnemy. */
+            func_0057D4E0(gEnemyPool[rec->obj], rec);
+#else
             EnemySet_ApplyToEnemy(gEnemyPool[rec->obj], rec);
+#endif
         }
     }
 }
@@ -1447,6 +1425,58 @@ void Job_SpawnEffectsOnPlayer(Job *j) {
         &gPlayers[gGame.playerNo], m, &pos, 1);
     Job_Clear(j);
 }
+
+#ifdef NON_MATCHING /* 21 words off: only the saved registers differ (the original keeps the loop index in s5, the job in s1 and the matrix, then the effect, in s4) */
+/* For each player in this room (unk1E2 the room's id) not flagged 0x160, counts its timer in the job (unkC, one
+   s16 a player) down; past 0 it spawns effect 0x1F at (0, -10, 20) turned by the player's model matrix and
+   following the player, and sets the timer again to half the effect's unk240 plus 0 to 15 frames.
+   File 1 only. */
+u16 random_number(s32 n);
+
+/* File 1 only. */
+void Job_SpawnEffectOnRoomPlayers(Job *j) {
+    Vec3 at;
+    f32 *py = &at.y;
+    f32 *pz = &at.z;
+    s32 i;
+    DrawObjFull *p;
+    f32 *m;
+    Obj250L *e;
+    s16 *t;
+
+    for (i = 0; i < 4; i++) {
+        p = &gPlayers[i];
+        if (FIELD(p, u16, 0x1E2) != *(u16 *)VER(0x3065AC, 0x3137BC)) {
+            continue;
+        }
+        if (FIELD(p, u32, 0xBA0) & 0x160) {
+            continue;
+        }
+        t = &(&j->unkC)[i];
+        if (--*t >= 0) {
+            continue;
+        }
+        m = FIELD(FIELD(p, u8 *, 0x34), f32 *, 0x874);
+        at.x = 0.0f;
+        *py = -10.0f;
+        *pz = 20.0f;
+        flvecApplyMat33_2(&at, m);
+        at.x += m[12];
+        *py += m[13];
+        *pz += m[14];
+        if ((e = Effect_SpawnStandard(0, &at, 0, 0x1F, 0, 0x1A193)) != NULL) {
+            e->visible = 0;
+            e->target = p;
+            e->kind = 0x16;
+            e->unk4 = 0;
+            *t = e->unk240 / 2 + (random_number(1) & 0xF);
+        }
+    }
+}
+
+/* Waits for one of eight random times and then sets a player flag; a time of 0 ends the job without the flag.
+   File 1 only. */
+#endif
 
 /* Waits for one of eight random times and then sets a player flag; a time of 0 ends the job without the flag.
    File 1 only. */
@@ -1681,12 +1711,12 @@ u8 trace_contact_surface(f32 *from, f32 *to, f32 *hit, Mat44 *basis) {
     result = 0;
     mask = 0x2FFFF;
     *(Vec3 *)start = *(Vec3 *)to;
-    if (shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate(
+    if (Grid_ShortenSegment(
             from, start, hit, normalA, mask, 0, &kindA) == 1) {
         result = 1;
         *(Vec3 *)start = *(Vec3 *)hit;
     }
-    if (query_grid_b_first_list_with_triangle_segment_hit_candidate(from, start, hit, normalB, 0, 0, &kindB) == 1) {
+    if (Grid_FirstTriangleHit(from, start, hit, normalB, 0, 0, &kindB) == 1) {
         result = 2;
         *(Vec3 *)start = *(Vec3 *)hit;
     }
@@ -1807,16 +1837,60 @@ void Actor_PlaceFromRoomData(Thing *t, s16 id, void *rec, s32 kind) {
             func_006C5950(t, rec, kind);
             break;
         case 2:
-            place_actor_from_last_matching_category_one_scene_record_candidate(t, rec);
+            Actor_PlaceFromScenarioRecord(t, rec);
             break;
         case 4:
-            place_actor_from_category_six_record_selected_by_id_and_side_bit_candidate(t, rec);
+            Zone_PlaceActorAtSide(t, rec);
             break;
         case 6:
-            place_actor_from_last_matching_category_one_scene_record_candidate(t, rec);
+            Actor_PlaceFromScenarioRecord(t, rec);
             break;
         }
     }
     FIELD(t, s16, 0x1E2) = id;
     refresh_single_actor_active_room_transition_candidate(t, 1);
 }
+
+#ifndef VERSION_F2
+/* Picks one of 22 8-flag scenario presets (0x1F2..0x1F9), sets player flag 0x5E, and sets one of 0x20..0x23.
+   File 1 only. */
+void Job_RandomizeEightFlags(Job *j) {
+    s32 *args = j->args;
+    s16 pick;
+    s16 pick4;
+
+    pick = random_number(0) % 22;
+    args[0] = 0x1F2;
+    EvFlag_PutAsOurs(args[0], D_006D5E80[pick].b[0]);
+    args[0] = 0x1F3;
+    EvFlag_PutAsOurs(args[0], D_006D5E80[pick].b[1]);
+    args[0] = 0x1F4;
+    EvFlag_PutAsOurs(args[0], D_006D5E80[pick].b[2]);
+    args[0] = 0x1F5;
+    EvFlag_PutAsOurs(args[0], D_006D5E80[pick].b[3]);
+    args[0] = 0x1F6;
+    EvFlag_PutAsOurs(args[0], D_006D5EC0[pick].b[0]);
+    args[0] = 0x1F7;
+    EvFlag_PutAsOurs(args[0], D_006D5EC0[pick].b[1]);
+    args[0] = 0x1F8;
+    EvFlag_PutAsOurs(args[0], D_006D5EC0[pick].b[2]);
+    args[0] = 0x1F9;
+    EvFlag_PutAsOurs(args[0], D_006D5EC0[pick].b[3]);
+    args[0] = 0x5E;
+    PlayerFlag_Put(args[0], 1, j->player);
+    pick4 = (random_number(0) >> 6) % 4;
+    if (pick4 == 0) {
+        PlayerFlag_Put(0x20, 1, j->player);
+    }
+    if (pick4 == 1) {
+        PlayerFlag_Put(0x21, 1, j->player);
+    }
+    if (pick4 == 2) {
+        PlayerFlag_Put(0x22, 1, j->player);
+    }
+    if (pick4 == 3) {
+        PlayerFlag_Put(0x23, 1, j->player);
+    }
+    Job_Clear(j);
+}
+#endif

@@ -24,7 +24,8 @@
 /* match: declared with more arguments, as collision_and_npc_movement.c needs; this file keeps its own declaration. */
 void flmatInit(void *lpmat);
 
-s32 sample_child_transform_with_flags_and_actor_offsets_candidate(Obj250L *e, void *part, s32 id, s32 flags);
+typedef struct ChildTrackPart ChildTrackPart;
+s32 Eff_SampleChildTrack(Obj250L *e, ChildTrackPart *p, s32 id, s32 flags);
 
 /* An effect's partIds and parts as one table. */
 typedef struct {
@@ -35,7 +36,7 @@ typedef struct {
 /* The floats at 0x208 of an effect. */
 #define EFFECT_FLOATS(e) ((f32 *)(e)->unk208)
 s32 Effect_Free(Obj250L *p);
-s32 query_grid_b_first_list_with_triangle_segment_hit_candidate(
+s32 Grid_FirstTriangleHit(
     const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 unused4, s32 unused5, f32 *kind);
 
 /* Updates an effect on a joint of its character for one frame: takes the joint's matrix (for kind 3 only its
@@ -61,7 +62,7 @@ s32 Effect_UpdateOnJoint(Obj250L *e) {
     }
     tab = (EffectPartTab *)e->partIds;
     for (i = 0; i < e->nparts; i++) {
-        e->unkF4[i] = sample_child_transform_with_flags_and_actor_offsets_candidate(e, tab->parts[i], tab->ids[i],
+        e->unkF4[i] = Eff_SampleChildTrack(e, tab->parts[i], tab->ids[i],
             e->unk23E);
     }
     e->timer2 += 2;
@@ -116,7 +117,7 @@ void Effect_UpdateDriftingFragment(ActorM *a) {
             a->visible = 0;
         }
     }
-    if (query_grid_b_first_list_with_triangle_segment_hit_candidate(a->prevPos, a->pos, hit, normal, 0, 0, kind) != 0) {
+    if (Grid_FirstTriangleHit(a->prevPos, a->pos, hit, normal, 0, 0, kind) != 0) {
         a->act[0] = 2;
         a->visible = 0;
     }

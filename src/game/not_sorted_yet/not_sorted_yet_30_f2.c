@@ -2,7 +2,7 @@
 /* File 2 code that has no folder of its own yet. It holds the enter-step functions of the reaction and enemy tables
  * (Reaction23_EnterStepDA, GammaHunter_EnterStep7, Crow_EnterStepD, TentacleTip_EnterStep7, Dog_EnterStep8 and the
  * others named for their table slot), the scenario special steps (Scenario_RunSpecialStep), the room's collision
- * proxies and push contacts (CollisionProxy_..., Count_PushContact), effect starters, and the crow's attack steps
+ * proxies (CollisionProxy_...), effect starters, and the crow's attack steps
  * (Crow_AttackStep0, Crow_AttackSetUp, Crow_AttackStep1). */
 
 #include "common.h"
@@ -111,41 +111,6 @@ extern u8 D_00470090[];
 void func_00340310(s16 rx, s16 ry, s16 rz, f32 *m);
 
 /* The record of a room object being pushed against (File 2 layout), named by offset. */
-typedef struct PushRecord {
-    u8 pad00[0x34];
-    struct PushActor *actor; /* 0x34 */
-    u8 pad38[0x40 - 0x38];
-    struct PushObject *object; /* 0x40 */
-    u8 unk44; /* 0x44 */
-} PushRecord;
-
-typedef struct PushActor {
-    u8 pad00[2];
-    u8 type; /* 0x02 */
-    u8 pad03[0x38 - 0x3];
-    f32 pos[3]; /* 0x38 */
-    u8 pad44[0x92 - 0x44];
-    s16 yaw; /* 0x92 */
-    u8 pad94[0xBD1 - 0x94];
-    u8 unkBD1; /* 0xBD1 */
-    u8 padBD2[0xCB8 - 0xBD2];
-    s8 unkCB8; /* 0xCB8 */
-    u8 padCB9[0xCC0 - 0xCB9];
-    u8 unkCC0; /* 0xCC0 */
-} PushActor;
-
-typedef struct PushObject {
-    u8 pad000[0x200];
-    f32 pos[3]; /* 0x200 */
-    u8 pad20C[0x240 - 0x20C];
-    u8 unk240; /* 0x240 */
-} PushObject;
-
-extern f32 D_006D6DA0[3];
-void PointToPoint(f32 *out, const f32 *a, const f32 *b);
-f32 func_00340100(s16 a);
-s32 RoomObj_IsAtPushSide(PushActor *o, u8 item);
-
 /* A collision proxy record (File 2 layout), named by offset. */
 typedef struct ProxyRec {
     u8 pad00[0x24];
@@ -186,23 +151,11 @@ void reset_collision_proxy_type_five_contact_status_fields_candidate(ProxyRec *p
 void reproject_only_proxy_corners_one(ProxyRec *p);
 
 /* The effect source of a class-zero owner (File 2 layout), named by offset. */
-typedef struct EffectSource {
-    u8 pad00[0xD];
-    u8 unkD; /* 0x0D */
-    u8 pad0E[0x1B - 0xE];
-    u8 unk1B; /* 0x1B: which basis to build */
-    f32 pos[3]; /* 0x1C */
-    u8 pad28[0x2C - 0x28];
-    struct EffectOwner *owner; /* 0x2C */
-} EffectSource;
-
 typedef struct EffectOwner {
     u8 pad00[2];
     u8 type; /* 0x02 */
 } EffectOwner;
 
-void spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate(EffectOwner *o, f32 *m, f32 *pos, s32 a);
-void spawn_table_selected_actor_effect_and_position_notification_candidate(EffectOwner *o, s32 a, f32 *pos, s32 b);
 
 void func_00340310(s16 rx, s16 ry, s16 rz, f32 *m);
 #endif
@@ -221,7 +174,7 @@ extern s8 D_006D8030[][3];
 void Crow_ChooseNextMoveStep(Thing *t);
 void Crow_StartStepTimersF2(Thing *t);
 s32 Thing_PickTarget(Thing *t, s32 a);
-u8 func_005BCD40(Thing *t);
+u8 TentacleTip_PickNearestPlayer(Thing *t);
 
 void func_0057CC60(Thing *t, s16 motion, f32 start, f32 blend);
 void Crow_ChooseNextMoveStep(Thing *t);
@@ -544,46 +497,6 @@ void CollisionProxy_LoadRoomRecords(u8 *list) {
 void CollisionProxy_ClearTouch(ZoneTouch *z) {
     z->unk3C = 0;
 }
-#ifdef NON_MATCHING
-
-/* Counts one frame of an actor pushing against a pushable object: when the object is in front of it and the actor
-   stands at its push side the push counter rises (up to 255). For a type-2 actor it sets a flag instead.
-   File 2 only. */
-void Count_PushContact(PushRecord *rec) {
-    f32 forward[3];
-    f32 toObject[3];
-    f32 world[3];
-    f32 rot[16];
-    PushActor *actor;
-    PushObject *object;
-    f32 facing;
-
-    forward[0] = D_006D6DA0[0];
-    forward[1] = D_006D6DA0[1];
-    forward[2] = D_006D6DA0[2];
-    actor = rec->actor;
-    switch (actor->type) {
-    case 0:
-        object = rec->object;
-        PointToPoint(toObject, object->pos, actor->pos);
-        flvecNormalize(toObject);
-        func_00340310(0, actor->yaw, 0, rot);
-        flvecApplyMat33(world, forward, rot);
-        facing = flvecInnerProduct(toObject, world);
-        if (!(facing < func_00340100(0x2000)) && RoomObj_IsAtPushSide(actor, object->unk240) != 0) {
-            if (actor->unkBD1 != 0xFF) {
-                actor->unkBD1++;
-            }
-            actor->unkCC0 = rec->unk44;
-        }
-        break;
-    case 2:
-        actor->unkCB8 = 1;
-        break;
-    }
-}
-#endif
-
 /* When a character we control touches the zone, starts job 9 in slot 8 with the zone's values.
    File 2 only. */
 void CollisionProxy_StartJobOnTouch(ZoneTouch *z) {
@@ -596,54 +509,6 @@ void CollisionProxy_StartJobOnTouch(ZoneTouch *z) {
         *(s32 *)0x3896D4 = z->unk40;
     }
 }
-#ifdef NON_MATCHING
-
-/* Spawns the contact effect of a character that owns the effect source. Style 1 builds the matrix from a direction
-   and an up vector. Style 2 looks from the summed point at the contact point; with flags 0x81 it spawns the table
-   effect one unit above the contact point.
-   File 2 only. */
-void dispatch_class_zero_owner_contact_effect_basis_by_scene_event_candidate(EffectSource *src, f32 *contact, f32 *dir, f32 *offset, u32 flags) {
-    f32 m[16];
-    f32 up[3];
-    f32 eye[3];
-    f32 point[3];
-
-    if (src->owner == NULL || src->owner->type != 0) {
-        return;
-    }
-    switch (src->unk1B) {
-    case 1:
-        up[0] = 0.0f;
-        up[1] = 1.0f;
-        up[2] = 0.0f;
-        Mat_MakeBasisZAxisZY(m, dir, up);
-        m[12] = 0.0f;
-        m[13] = 0.0f;
-        m[14] = 0.0f;
-        spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate(src->owner, m, src->pos, src->unkD);
-        break;
-    case 2:
-        func_003404F0(eye, contact, offset);
-        up[0] = 0.0f;
-        up[1] = 0.0f;
-        up[2] = 1.0f;
-        flmatMakeLookAt(m, eye, contact, up);
-        m[12] = 0.0f;
-        m[13] = 0.0f;
-        m[14] = 0.0f;
-        if ((flags & 0xFF & 0x81) == 0x81) {
-            point[0] = contact[0];
-            point[1] = contact[1];
-            point[2] = contact[2];
-            point[1] += 1.0f;
-            spawn_table_selected_actor_effect_and_position_notification_candidate(src->owner, 0, point, src->unkD);
-        } else {
-            spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate(src->owner, m, contact, src->unkD);
-        }
-        break;
-    }
-}
-#endif
 
 /* Starts an effect and, unless `scale` is 1, gives it that scale.
    File 2 only. */
@@ -885,7 +750,7 @@ void reset_variant_f_base_motion_with_action4_special_case_candidate(Thing *t) {
    File 2 only. */
 u8 refresh_variant_f_contact_and_priority_target_returning_boolean_candidate(Thing *t) {
     u8 a = Thing_PickTarget(t, 0xFA);
-    u8 b = func_005BCD40(t);
+    u8 b = TentacleTip_PickNearestPlayer(t);
 
     return a || b;
 }

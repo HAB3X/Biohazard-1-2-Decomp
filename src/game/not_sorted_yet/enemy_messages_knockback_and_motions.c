@@ -7,21 +7,22 @@
  * out): Knockback_StartRandomPair sets two up and Enemy_RunKnockbacks runs them, using
  * build_up_alignment_quaternion_for_one_or_two_modes_candidate and
  * build_direction_pair_quaternion_from_normalized_sum_candidate. Motions:
- * configure_all_animation_tracks_from_category_motion_descriptor_candidate (all tracks) and Enemy_StartMotionOnTrack.
+ * Effect_SetupMotionTracks (all tracks) and Enemy_StartMotionOnTrack.
  * Reactions: refresh_actor_control_and_snapshot_current_substate_candidate and
  * refresh_actor_control_and_store_explicit_substate_candidate;
  * test_and_apply_related_actor_interaction_admission_candidate and read_category_resource_float_at_bba_index. */
 
 #include "common.h"
+#include "enemy_motion.h"
 #include "ver.h"
 #include "thing.h"
+#include "enemy_knock.h"
 #include "game.h"
 #include "options.h"
 #include "object.h"
 #include "effect.h"
 #include "gamedecl.h"
 #include "vu0.h"
-#include "knockback.h"
 
 /* A character as test_and_apply_related_actor_interaction_admission_candidate sees it. */
 typedef struct {
@@ -46,12 +47,12 @@ typedef struct {
     u8 nlayers;         /* 0x1 */
 } MotionSet;
 
+
 typedef struct {
     f32 v[3];
 } AxisVec;
 
 extern u8 gFrameStep;           /* frames per game frame (1, or 2 at 30 fps) */
-extern ThingMotion *gEnemyMotionTables[];       /* by enemy type */
 extern u8 *D_006D61E0[4];       /* per mode: per room, the message */
 extern AxisVec D_006D61F0;      /* (an axis) */
 extern AxisVec D_006D6200;      /* (another axis) */
@@ -77,7 +78,8 @@ void *Char_Get(u8 type, u8 n);
 s8 Thing_Notices(Thing *t, Victim *p, u32 range, s32 a, f32 far);
 void Enemy_StartSetTimerByDifficulty(Thing *t, u8 a);
 s32 get_first_room_owner(u16 slot);
-void configure_all_animation_tracks_from_category_motion_descriptor_candidate(Thing *t, s16 motion, f32 start, f32 blend);
+void Effect_SetupMotionTracks(Thing *t, s16 motion, f32 start,
+        f32 blend);
 
 /* In an online game, tells the other players about an enemy (event se; 0 means none) when its message has something
    new.
@@ -287,9 +289,10 @@ s32 Enemy_HasTouchedCharacter(Thing *t) {
 
 /* Starts a motion on all of an enemy's motion tracks, from the motion table of its type.
    File 1 only. */
-void configure_all_animation_tracks_from_category_motion_descriptor_candidate(Thing *t, s16 motion, f32 start, f32 blend) {
+void Effect_SetupMotionTracks(Thing *t, s16 motion, f32 start,
+        f32 blend) {
     s32 i;
-    ThingMotion *m = &gEnemyMotionTables[t->kind][motion];
+    ThingMotion *m = &((ThingMotion *)gEnemyMotionTables[t->kind])[motion];
     MotionSet *ms = t->motions[m->set];
     s32 frames[2];
     s32 f;
@@ -311,7 +314,7 @@ void configure_all_animation_tracks_from_category_motion_descriptor_candidate(Th
 /* Starts a motion on one motion track of an enemy, from the motion table of its type.
    File 1 only. */
 void Enemy_StartMotionOnTrack(Thing *t, s16 motion, s8 layer, f32 start, f32 blend) {
-    ThingMotion *m = &gEnemyMotionTables[t->kind][motion];
+    ThingMotion *m = &((ThingMotion *)gEnemyMotionTables[t->kind])[motion];
     MotionSet *ms = t->motions[m->set];
     s32 f;
 

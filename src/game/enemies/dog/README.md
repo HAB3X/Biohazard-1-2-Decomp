@@ -8,6 +8,20 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [action_offsets.c](action_offsets.c)
+
+### [actions_f1.c](actions_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Dog_BiteHeldTarget` | Action 2, step 2 |
+| `Dog_StepBallisticRecoil` | Action 3, step 4 |
+| `Dog_LieDownAndTwitch` | Action 4, step 1 |
+| `Dog_ChooseTargetAction` | Chooses the dog's next chase, circle, or leap-attack step from target status, distance, relative facing, and RNG |
+| `Dog_TakeHit` | Applies incoming hit damage, sound, and enemy-set death state to the dog and selects its recoil, knockdown, or knockback slot response |
+
 ### [dog.c](dog.c)
 
 | Function | What it does |
@@ -51,6 +65,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Dog_IsPathBlocked` | Tells whether a wall is within the given distance of the dog in the direction it moves |
 | `Dog_CountWallTurnFrames` | Looks 120 units ahead for a wall |
 | `Dog_StartWallTurn` | Looks 150 units ahead for a wall |
+| `Dog_PitchToSlope` | Pitches rot[0] to the floor's slope 60 units ahead while the dog moves |
 
 ### [dog_f2.c](dog_f2.c)
 
@@ -171,5 +186,13 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Dog_WaitOutDelayStep` | A dog hidden until its enemy set calls it while this machine owns the room; after the number of seconds the set gives it tells the others and enters action 5, ... |
 | `Dog_GlideToSentPose` | Glides the dog over 20 frames to the pose another player sent, walking with motion 5 (8 when it is more than 200 away), then takes over the action and timers ... |
+
+### [step_tables_f1.c](step_tables_f1.c)
+
+**File 1 only.**
+
+### [step_tables_f2.c](step_tables_f2.c)
+
+**File 2 only.**
 
 Made by `tools/signs.py`.

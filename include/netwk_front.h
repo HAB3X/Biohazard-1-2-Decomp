@@ -65,7 +65,7 @@ typedef struct NetFrontWork {
     u16 unk452;                     /* 0x452 */
     u16 unk454;                     /* 0x454 */
     u8 unk456;                      /* 0x456 */
-    u8 unk457[0x498 - 0x457];
+    u8 unk457[0x498 - 0x457 + NETFRONT_US(8)];
     s8 unk498;                      /* 0x498: three bytes of cnLBS_Get_MatchInfomation's answer */
     s8 unk499;                      /* 0x499 */
     s8 unk49A;                      /* 0x49A */
@@ -115,7 +115,7 @@ typedef struct NetFrontWork {
     u8 unk97F[0x981 - 0x97F];
     u8 unk981;                      /* 0x981: a message is waiting */
     s8 unk982;                      /* 0x982: frames it shows, counted up to 0 */
-    u8 unk983[0xF0A - 0x983];
+    u8 unk983[0xF0A - 0x983 + NETFRONT_US(BY_GAME(0x50, 0x70))];
     char unkF0A[0xF26 - 0xF0A];     /* 0xF0A */
     char unkF26[0xFA7 - 0xF26];     /* 0xF26 */
     u8 unkFA7;                      /* 0xFA7 */
@@ -174,11 +174,11 @@ typedef struct NetListedView {
     u8 unk449[0x496 - 0x449];
     s8 unk496;                      /* 0x496 */
     s8 unk497;                      /* 0x497: the member being sent our data */
-    u8 unk498[0x8D6 - 0x498 + BY_GAME(0, 0x25)];
+    u8 unk498[0x8D6 - 0x498 + BY_GAME(0, 0x25) + NETFRONT_US(8)];
     s8 choice;                      /* 0x8D6: the menu entry (func_005B2380) */
     s8 cur;                         /* 0x8D7: the room shown */
     s8 unk8D8;                      /* 0x8D8 */
-    u8 unk8D9[0x19DC - 0x8D9 + BY_GAME(0, 0x21F)];
+    u8 unk8D9[0x19DC - 0x8D9 + BY_GAME(0, 0x21F) + NETFRONT_US(BY_GAME(0x50, 0x70))];
     char own[0x10];                 /* 0x19DC: compared with the rooms' names to find ours (func_005B2C10) */
     u8 unk19EC[0x1AC0 - 0x19EC];
     s16 unk1AC0;                    /* 0x1AC0: copied to the front work's unkC (take_match_characters) */

@@ -3514,3 +3514,4 @@ SetSendStringData = 0x00558D90; // type:func
 Write_Socket = 0x00558F30; // type:func
 // src: MH1-SYM MH1 0x005E9350 (review-8: source and header call the list name)
 BsUrlSchemeGet = 0x00575AB0; // type:func
+D_0071D670 = 0x0071D670;

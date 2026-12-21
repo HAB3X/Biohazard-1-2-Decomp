@@ -8,6 +8,41 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [camera_step_sequence.c](camera_step_sequence.c)
+
+| Function | What it does |
+|---|---|
+| `Thing_StepCameraSequence` | Camera step sequence (mode 1 to 3 at +0xD6D, countdown at +0xD6E): when the countdown ends it queues the next camera task from the D_0023B3B0 table and ... |
+
+### [enemy_zone.c](enemy_zone.c)
+
+| Function | What it does |
+|---|---|
+| `Scr_SetFlagWhenEnemiesInZone` | Op 0x167 raises the event or scene flag for enemies with scene flag args[3] |
+
+### [room_model_turn.c](room_model_turn.c)
+
+| Function | What it does |
+|---|---|
+| `RoomCounter` | File 1 has 24 counters per room and File 2 has 32 |
+| `RoomEventSet` | Whether the room event has already fired |
+| `Scr_TriggerRoomModelTurn` | Signal the job and start the turn when the counter runs out with the flag clear |
+| `script_op_start_actor_callback` | Op 0x95: once room counter args[2] is used up and flag args[4] is not set, ends the player's job in slot args[3] (when it is the mode 6 callback), starts the ... |
+
+### [scr_pick_range_action.c](scr_pick_range_action.c)
+
+| Function | What it does |
+|---|---|
+| `Scr_PickRangeAction` | Picks a near or far (>120) action triple from D_007093F0 and sets a random wait from D_0023B3D0 |
+| `Scr_RemapAbsentChars` | Records absent playable character indices in ABSENT_CHARS and remaps placeholder NPC and spawn models |
+
+### [script_op_select_resource.c](script_op_select_resource.c)
+
+| Function | What it does |
+|---|---|
+| `script_op_select_actor_resource_by_id_candidate` | Script op: selects the attached resource of player args[0] when the item id args[1] is in one of that player's item slots; ids 400 to 420 (400 to 417 in File ... |
+| `script_op_select_actor_type_resource_candidate` | Script command: for the player of character args[0], selects the attached resource of the first slot whose record id equals args[2]; ids 400 to 420 (400 to 417 ... |
+
 ### [scripts.c](scripts.c)
 
 | Function | What it does |
@@ -116,7 +151,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `script_op_select_actor_type_resource_candidate` | Script command: for the player of character args[0], selects the attached resource of the first slot whose record id equals args[2]; ids 400 to 420 are looked ... |
 | `script_op_set_matching_resource_triplet` | Script command: finds the live kind 0x80 node with the given key and sets its mode to 1 with three values; returns 0 |
 | `script_op_set_matching_resource_two` | Script command: finds the live kind 0x80 node with the given key and sets its mode to 2 with three values; returns 0 |
 | `script_op_flag_value_adapter` | Script command: sets a flag in the bounded byte bank |
@@ -140,6 +174,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `script_op_set_selected_actor_flag400` | Script command: sets flag 0x400 on the selected actor and closes the gameplay interface |
 | `script_op_set_bounded_actor_flag80000` | Script command: sets flag 0x80000 on one of the four player actors (4 means the selected one) |
 | `script_op_condition_selected_actor` | Script condition: skips the false branch when the selected actor has flag 0x80 set |
+| `Scr_ArmType33Enemies` | Scr_ArmType33Enemies: room script command, arm type 33 records in two pools |
 | `script_op_set_armed_type33_toggle` | Script command: switches the armed type 0x33 enemies with the given id on or off, in the room's records and in the things placed from them |
 | `script_op_resource_signed_byte_adapter` | Script command: sets or clears the glint on an item place |
 | `script_op_secondary_noop_192` | Returns 0 |
@@ -273,6 +308,7 @@ Drafts that do not match the game yet: `func_0066B860`, `func_0066E770`, `func_0
 | `func_006D4330` | Picks a random value for a session variable and puts the actor in action 2, substate 3 |
 | `func_006D4410` | Returns 2 while the actor plays the second of two motions between frames 110 and 240, 1 in the rest of it or in the first motion, else 0 |
 | `dispatch_actor_703300_motion_frame_audio_and_event_crossings_candidate` | Plays the sounds and applies the collision and descriptor changes of the 703300 actor's motions as their listed frames pass |
+| `ScriptOp_DrawTickTimer` | ScriptOp_DrawTickTimer: room script command, draw tick timer |
 
 ### [scripts_3.c](scripts_3.c)
 
@@ -293,7 +329,7 @@ Drafts that do not match the game yet: `func_0066B860`, `func_0066E770`, `func_0
 | `script_op_1a1_set_single_actor_weight` | Op 0x1A1 online: the partner AI mode args[2] for player args[1] (args[0] 0), or for the partners playing character args[1] |
 | `script_op_1a4_set_active_single_actor` | Op 0x1A4 online: The partner script ops (offline): on player args[0] when it is a partner |
 | `script_op_1a5_set_eight_active_single` | Op 0x1A5 online: Every partner: unk1034 = (args[0] == 1) |
-| `script_op_1a6_set_single_actor` | Op 0x1A6 online |
+| `script_op_1a6_set_single_actor` |  |
 | `script_op_1a7_clear_single_actor` | Op 0x1A7 online |
 | `script_op_1a8_set_eight_active_single` | Op 0x1A8 online: Every partner: unk10A8 = args[0] (0-2) |
 | `script_op_1a9_deactivate_single_actor` | Op 0x1A9 online: Partner args[0] leaves |
@@ -336,6 +372,7 @@ Drafts that do not match the game yet: `func_006CCEE0`.
 | `Script_SkipElse` | At an else: skips to the matching endif |
 | `Script_StartIdleThreads` | Starts threads 1-3 on the built-in idle script and thread 5 on the empty one |
 | `Script_Load` | Takes the room script (size bytes) into the script buffer at 0x8000, turns its 16 routine offsets into pointers and, online, starts threads 1 and 5 on routines ... |
+| `Scr_StepNodeAnglePair` | Steps up to two scripted bone-angle interpolation slots at 0xCD8/0xCF0 and applies them to model matrices |
 
 ### [scripts_5.c](scripts_5.c)
 
@@ -372,6 +409,7 @@ Drafts that do not match the game yet: `func_006CCEE0`.
 | `func_006D3980` | func_006C4410 for another kind (start point D_006F4D2C's second); a kind that has lost 1000 hp since unkD4E staggers (action 2-4) instead of func_006D3A80 |
 | `func_006D4380` | Unless Enemy_IsRunByThisMachine says so, starts action 5 with a random one of D_0023B3D0's waits |
 | `func_006D4040` | Whether player p is hidden from t (Thing_IsPlayerHidden) |
+| `Thanatos_TakeHitB` | Takes a hit on Thanatos in its second update (func_006CFD10; Thanatos_TakeHit is the first one's): notes the attacker and from which eighth around it the hit ... |
 
 ### [scripts_8_f1.c](scripts_8_f1.c)
 
@@ -401,7 +439,6 @@ Drafts that do not match the game yet: `func_006CCEE0`.
 
 | Function | What it does |
 |---|---|
-| `script_op_select_actor_resource_by_id_candidate` | Script op: selects the attached resource of player args[0] when the item id args[1] is in one of that player's item slots; ids 400 to 420 are looked up in the ... |
 | `script_op_queue_actor_control` | Script command: for actor args[0] (4: our player), command 0xF0 restores its saved transform with the position from entry args[8] of D_00489C10, 0xF1 restores ... |
 | `script_op_queue_actor_control_with_mode` | Script command: the same as script_op_queue_actor_control, but first stores the mode args[0xC] in the actor (0xAD5) and marks it as set (0xAD4) |
 | `script_op_create_actor_callback_task` | Script command: creates a callback task for an actor resource and binds a model slot to it |
@@ -415,7 +452,6 @@ Drafts that do not match the game yet: `func_006CCEE0`.
 | `script_op_disarm_type33_records` | Script command: disarms every type 0x33 slot and kills every type 0x33 actor that belongs to the given owner id; returns 0 |
 | `script_op_arm_type35_records` | Script command: arms every type 0x35 slot and actor that belongs to the given owner id with a health and two values; returns 0 |
 | `script_op_1ad_mark_active_first_three` | Script command: sets a flag on one of the first three player actors when it is active |
-| `func_006D0030` | Camera step sequence (mode 1 to 3 at +0xD6D, countdown at +0xD6E): when the countdown ends it queues the next camera task from the D_0023B3B0 table and ... |
 | `func_006D0C00` | Plays motion 0xA, waits two frames (scaled by the frame rate) after it ends, then turns the actor half a turn and puts it in action 5 |
 | `func_006D11C0` | Plays the actor's current motion, then waits out its timer and the end of the animation before handing over |
 | `func_006D2B30` | The same as func_006C21E0, but with the whole low byte of the frame |
@@ -470,7 +506,7 @@ Drafts that do not match the game yet: `func_006CCEE0`.
 | `func_006D08F0` | Whether the actor's points at 0xD2C and 0xC60 are the same |
 | `func_006D0950` | Whether the actor's points at 0xABC and 0xC60 are the same |
 | `func_006D0E20` | Runs the handler for the enemy's current substate, then sets player flag 0x50 outside scenes 0x15 to 0x17 |
-| `f2_func_006D1360` | Works out the turn step and the number of frames the actor needs to face a target point |
+| `Thanatos_SetTurnToPoint` | Works out the turn step and the number of frames the actor needs to face a target point |
 | `func_006C21E0` | The frames of motion 0xC8 that start something: returns 0x2A, 0x18, 0x1A or 0x28 on them and 0 on the others; 1 during another motion, 0 while the target is ... |
 | `filter_kind_by_distance` | Returns the requested kind while the target is within that kind's range, else 0; while its score (0xC00) is below 250 the range does not matter |
 | `func_006D2760` | Runs the handler for the enemy's current substate with its target in D_24B264 (func_006C4410 without one), then sets player flag 0x50 outside scenes 0x15 to ... |
@@ -496,7 +532,6 @@ Drafts that do not match the game yet: `func_006CCEE0`.
 
 | Function | What it does |
 |---|---|
-| `FlagSet` | Whether bit n of a flag array is set |
 | `script_op_restart_type_five_byte_parameter_candidate` | Script op: restarts every type 5 zone with the given id and sets its on flag and three parameters |
 | `script_op_selected_actor_transition_candidate` | Script command: unless the selected player is out of the game, sets two flags and publishes its terminal state |
 | `script_op_set_all_actor_byte54d` | Script command: stores a byte in every player actor's field at 0x54D |
@@ -506,11 +541,13 @@ Drafts that do not match the game yet: `func_006CCEE0`.
 | `script_op_condition_alternate_flag_transition_pair` | Script condition on a pair of flag banks (D_0048AC10 and D_0048ACD0): with the second word set both bits must be set and clear respectively to continue, ... |
 | `func_00660F70` | Script op: like script_op_restart_type_five_byte_parameter_candidate with the full parameter set |
 | `script_op_condition_any_actor_excluded_predicate` | Script condition over the actors (gPlayers, D_0023BE14 of them): with the flag set it skips the false branch as soon as one is out of the game; with the flag ... |
+| `Scr_IfPlayerCountInRoom` | Op 0x153 checks the number of characters in room args[0] |
 | `script_op_update_matching_scene_record_transform` | Script op: rewrites the position and one word of the first scene record that matches the given two bytes |
 | `script_op_set_resource_quantity_with_cap_candidate` | Script op: sets the owned item's count, capped at its maximum; an item that cannot be kept at zero is taken from its holder instead |
 | `script_op_set_session_flag_from_actor_resource_test` | Script op: sets or clears a bit of the session flag words according to Char_FindItemSlot on the local player |
-| `script_op_start_actor_callback` | Op 0x95: once room counter args[2] is used up and flag args[4] is not set, ends the player's job in slot args[3] (when it is the mode 6 callback), starts the ... |
 | `func_006D1360` | Motion step (act[2] 0xFF, 0 to 3): starts motion 5 or 0x19/0x1A by the current frame and act[1], waits for the animation and the view check, then hands over to ... |
+| `Scr_MotionStepSpawningFloorEffects` | Motion step (act[2] 0xFF, 0 to 3): starts motion 5 or 0x17 by the motion now playing, and at frame 110 of 0x17 puts effect 0x81 on the floor under two bones of ... |
+| `func_006D0150` | Sets up an enemy of the kind func_006D3980 finishes: targets the first player in play (D_0023C028), builds its matrix, shows it, starts motion 0, sets its full ... |
 
 ### [scripts_12_f2.c](scripts_12_f2.c)
 
@@ -529,7 +566,7 @@ Drafts that do not match the game yet: `func_006CCEE0`.
 | `func_006736A0` | Script condition: skips the following block unless our character has status 0x20 (when args[0] is 0: unless it has not); returns 2 when it skips |
 | `func_006741B0` | Script condition: skips the following block unless an item args[4] lies in room args[0] (when args[8] is 0: unless none does); returns 2 when it skips |
 | `f2_func_00674260` | Script op: takes item args[1] from the inventory of player args[0] (the local player when it is 4) |
-| `func_006D09B0` | Once past its first phase, an actor with unkD65 clear that finds a target goes on to func_006D4BC0; otherwise runs the handler for its substate and, outside ... |
+| `func_006D09B0` | Once past its first phase, an actor with unkD65 clear that finds a target goes on to Thanatos_PickSpottedAction; otherwise runs the handler for its substate ... |
 | `func_006D35A0` | Moves the actor's record along its route to the next point and updates its position |
 | `Thanatos_PlaceAtRoomEntry` | Puts the actor at the fixed position and heading of scenarios 0x51, 0x53, 0x56 and 0x5B (two of them by an event flag) and returns 0 or 1; any other scenario ... |
 | `func_006D3F40` | Waits 180 frames (scaled by the frame rate), then sets the actor up again; outside scenes 0x15 to 0x17 it keeps player flag 0x50 set |
@@ -562,7 +599,6 @@ Drafts that do not match the game yet: `script_op_scenario1c_reassign_type1b_roo
 
 | Function | What it does |
 |---|---|
-| `FlagSet` | Whether bit n of a flag array is set |
 | `f2_func_0066C3E0` | Script command: moves the script's counter to its next entry and loads its program position |
 | `f2_func_0066CC60` | Script command: takes an item from its holder |
 | `Scr_MessageF2` | Op 0x62 (File 2): a message (args[0..4]); a stock one when our character is in no state to (status 0x30) |
@@ -571,7 +607,6 @@ Drafts that do not match the game yet: `script_op_scenario1c_reassign_type1b_roo
 | `func_006704A0` | Script command: sets flag 0x20 on the active room object with the given id; returns 0 |
 | `func_00670530` | Script command: sets flag 0x40 on the active room object with the given id; returns 0 |
 | `script_op_random_filtered_type_five` | Script op: when the local player is the one in charge, arms the kind 5 zone args[0] with the position that args[1..4] holds for the current difficulty (File 1 ... |
-| `script_op_start_actor_callback` | Op 0x95: once room counter args[2] is used up and flag args[4] is not set, ends the player's job in slot args[3] (when it is the mode 6 callback), starts the ... |
 | `script_op_warp_partner_to_room` | Script op 0x1A2: moves a player character to a room and place, restarts its state and binds the route to it (or refreshes its room transition) |
 | `script_op_set_partner_action` | Script op 0x1A3: sets a player character's scripted action and heading, restarts its state and, for another room's character, plays the reaction when the ... |
 | `script_op_give_slot_partner_item` | Script op: gives the item args->item to the computer-controlled partner in player slot args->player |
@@ -622,7 +657,7 @@ Drafts that do not match the game yet: `script_op_scenario1c_reassign_type1b_roo
 | `func_006D5890` | The same steps as func_00679230 with motions 4 and 3; the halfword at 0xBD2 chooses between two motion routines |
 | `func_006D9760` | When the player record named by the first value is in use and its byte 0xBB4 is set, clears its fields at 0x10C4 and 0x10C8 and runs two reset calls |
 | `func_006DC4F0` | Runs the handler for the enemy's current substate with its target in D_24B298 and the target's position in unkC60; func_006D3980 without a target |
-| `func_006E5030` | Job: starts the callback task func_006E5310, resets camera args[2] when it is the one in use, and ends |
+| `func_006E5030` | Job: starts the callback task Task_LiftRoomModelWithSound, resets camera args[2] when it is the one in use, and ends |
 
 ### [scripts_19_f1.c](scripts_19_f1.c)
 
@@ -662,7 +697,5 @@ Drafts that do not match the game yet: `task_slide_door_slot_along_z`.
 ### [scripts_23_f2.c](scripts_23_f2.c)
 
 **File 2 only.**
-
-Drafts that do not match the game yet: `place_actor_from_last_matching_category_one_scene_record_candidate`.
 
 Made by `tools/signs.py`.

@@ -11,6 +11,7 @@
 #include "thing.h"
 #include "object.h"
 #include "gamedecl.h"
+#include "script_range_step.h"
 extern s16 D_0023C034;          /* (a shared loop counter) */
 extern u8 D_007092A0[][5];      /* per variation: each layer's motion bank */
 void activate_actor_animation_track_banks(Thing *t);

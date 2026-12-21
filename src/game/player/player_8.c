@@ -13,6 +13,7 @@
 #include "model.h"
 #include "item.h"
 #include "gamedecl.h"
+#include "actor_motion_step.h"
 #include "thing.h"
 
 typedef struct {
@@ -116,6 +117,10 @@ extern NpcPlaceS32 D_00361518[0x40];    /* .unk28 */
 
 void *memset(void *p, s32 c, u32 n);
 void Player_Step(Npc *n);
+#ifdef VERSION_F2
+void func_00640410(Npc *n);
+extern u8 func_00341EB0[];
+#endif
 void Npc_LoadModelSlot(u8 slot, u8 model, u8 a, u8 b);
 void refresh_actor_b9b_class_from_flags_and_percentage_candidate(void *o);
 u8 get_actor_weight(void *actor);
@@ -137,16 +142,15 @@ void dispatch_6c20b0_eight_command_states_and_common_post_steps_candidate(Npc *n
 s32 instantiate_enabled_auxiliary_actor_descriptors_for_room_policy(void);
 void Zone_CheckFloorSwitches(Npc *n);
 void Char_UpdateHeldItem(Npc *n);
-void remap_actor_substate_after_surface_type_change_candidate(Npc *n);
+void Char_RemapStep(Npc *n);
 void Char_UpdateFace(Npc *n);
 void Char_LinkFace(Npc *n);
-void Character_TurnSphereCentre();
-void func_00652910(Npc *n);
+void Character_TurnSphereCentre(void *o);
 void Zone_Trigger(f32 r, f32 *pos, void *o, s32 a);
 void Char_UpdateMatrix(void *o);
-void build_rotated_actor_displacement_candidate_0062CA30(void *o);
+void Char_RotatedDisplacement(void *o);
 void Char_StepCollSphere(void *o);
-void enqueue_actor_tag1_with_class_and_locality_selected_tag0_or3_candidate(void *o);
+void Actor_QueueTagged(void *o);
 s32 RoomObj_FindUnder(s8 *area, f32 *pos);
 s32 Npc_FindRecord(s32 model, s32 hp, u32 flags);
 s32 set_inactive_auxiliary_descriptor_room_position_and_heading(s32 model, s8 scenario, f32 *pos, u16 heading);
@@ -186,8 +190,9 @@ Npc *Npc_Alloc(s32 back) {
 }
 
 /* A new NPC of model, at the origin with its model type's size, health and motions.
+   File 2 also sets bytes 0x551 (11) and lookBone (21).
    match: the shared flag is tested as 0 for the class pair, and read as u8.
-   File 1 only. */
+   Both games. */
 Npc *construct_auxiliary_actor_from_owned_template_and_standard_callbacks(u16 model) {
     Npc *n;
     NpcModelInfo *info;
@@ -202,8 +207,12 @@ Npc *construct_auxiliary_actor_from_owned_template_and_standard_callbacks(u16 mo
     n->npcModel = model;
     n->unk4[0] = info->shared == 0 ? 3 : 5;
     n->type = 1;
+#ifdef VERSION_F2
+    n->update = func_00640410;   /* File 2 steps its NPCs with its own routine */
+#else
     n->update = Player_Step;
-    n->draw = (void *)D_00341EB0;
+#endif
+    n->draw = (void *)VER(D_00341EB0, func_00341EB0);   /* the in-game draw routine; File 2 names it by its File 1 address */
     n->model = (ObjModel *)D_003F3090[n->kind];
     n->form = 0;
     n->held = 0xFF;
@@ -256,7 +265,13 @@ Npc *construct_auxiliary_actor_from_owned_template_and_standard_callbacks(u16 mo
         n->unkF4[1] = 0;
     }
     n->room = gOptions.room;
+#ifdef VERSION_F2
+    ((u8 *)n)[0xFF5] = 0;   /* File 2 clears the byte at 0xFF5, not unkFD7 (0xFF3): its layout here is not mapped yet */
+    n->unk551 = 11;
+    n->lookBone = 21;
+#else
     n->unkFD7 = 0;
+#endif
     n->critChance = 0;
     n->virus = 0;
     n->virusHold1 = 0;
@@ -299,7 +314,6 @@ void func_005E91A0(Npc *n) {
         }
     }
 }
-void publish_zero_actor_transition_payload_candidate(u8 slot);
 
 /* Whether NPC record i's model is one the scenario loads (1) or not (-1).
    Both games. */
@@ -475,7 +489,7 @@ void func_00651660(void) {
         if (n->status & 0x80000000) {
             Char_UpdateHeldItem(n);
         }
-        remap_actor_substate_after_surface_type_change_candidate(n);
+        Char_RemapStep(n);
         Char_UpdateFace(n);
         n = n->next;
     }
@@ -501,6 +515,8 @@ void func_005AE270(f32 radius, f32 *pos, Npc *n, s32 kind);
 #else
 #define NPC_MOVE_FLOOR(n, now, prev) RoomObj_MoveChar(now, prev)
 #endif
+
+void Character_TurnSphereCentre();
 
 /* Runs every NPC in our scenario for a frame: flags from its record, its step routine, floor triggers, movement,
    collision and the floor it stands on. The others are only hidden.
@@ -568,7 +584,7 @@ void func_00651340(void) {
         if (n->update != NULL) {
             ((void (*)(Npc *))n->update)(n);
         } else {
-            func_00652910(n);
+            Npc_DispatchCommandStep(n);
         }
         Zone_Trigger(50.0f, n->pos, n, 1);
 #ifdef VERSION_F2
@@ -578,11 +594,11 @@ void func_00651340(void) {
             Char_UpdateMatrix(n);
             n->moveFlags |= 4;
         } else {
-            build_rotated_actor_displacement_candidate_0062CA30(n);
+            Char_RotatedDisplacement(n);
             Char_UpdateMatrix(n);
         }
         Char_StepCollSphere(n);
-        enqueue_actor_tag1_with_class_and_locality_selected_tag0_or3_candidate(n);
+        Actor_QueueTagged(n);
         if (n->flags & 0x08000000) {
             n->flags &= ~0x08000000;
             Character_TurnSphereCentre(n);
@@ -747,4 +763,83 @@ Npc *Npc_FindByModel(s32 id) {
         }
     }
     return NULL;
+}
+
+/* Dispatches the default NPC command step (0..7) and runs pose and transition post-updates. */
+/* @bug: case 0 lacks a break and falls into case 1, and case 2's hurt/dead branch falls into case 3.
+   Both games. */
+void Npc_DispatchCommandStep(Npc *n) {
+    s32 life;
+
+    switch (n->state) {
+    case 0:
+        n->scriptStep[3] = 0;
+        n->scriptStep[2] = 0;
+        n->scriptStep[1] = 0;
+        n->scriptStep[0] = 0;
+        n->act[0] = 0;
+        n->act[1] = 0;
+        n->act[2] = 0;
+        n->act[3] = 0;
+        n->wayStep[0] = 0;
+        n->way = 0;
+        n->state = 1;
+        if (!(n->status & VER(0x80000, 0x8000000))) {
+            if (n->way != 0) {
+                n->act[0] = 0;
+                n->act[1] = 0;
+                n->act[2] = 0;
+                n->act[3] = 0;
+                n->wayStep[0] = 0;
+            }
+            n->way = 0;
+            n->visible = 1;
+        }
+    case 1:
+        n->scriptStep[3] = 0;
+        n->scriptStep[2] = 0;
+        n->scriptStep[1] = 0;
+        n->scriptStep[0] = 0;
+        n->act[3] = 0;
+        n->act[2] = 0;
+        n->act[1] = 0;
+        n->act[0] = 0;
+        n->state = 2;
+        n->visible = 1;
+        tick_actor_related_record_retry_sequence_candidate(n, (NpcCycle *)&n->unk_104C[0x58]);
+        break;
+    case 2:
+        life = Npc_GetLifeState(n);
+        if (life == 0) {
+            Command_RouteResult(n);
+            tick_actor_related_record_retry_sequence_candidate(n, (NpcCycle *)&n->unk_104C[0x58]);
+            break;
+        }
+        if (life == 1) {
+            n->state = 3;
+        } else {
+            n->state = 4;
+            n->hp = 0;
+            publish_zero_actor_transition_payload_candidate(n->slot);
+        }
+        pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(n, 0);
+    case 3:
+        poll_actor_command_transition_and_route_primary_state_candidate(n);
+        break;
+    case 5:
+        tick_actor_saved_transform_restore_sequence_candidate(n);
+        break;
+    case 6:
+        break;
+    case 7:
+        tick_actor_related_record_retry_sequence_candidate(n, (NpcCycle *)&n->unk_104C[0x58]);
+        break;
+    case 4:
+        break;
+    }
+    if (n->unkFF7[VER(0, 4)] == 0) {
+        service_actor_resource_and_pose_helpers_without_action_dispatch_candidate((DrawObjFull *)n);
+    }
+    schedule_actor_transition_messages_by_half_counter_modulo_thirty_and_action_candidate(n);
+    actor_command_post_update_original_noop(n);
 }

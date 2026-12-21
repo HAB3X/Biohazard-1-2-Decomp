@@ -74,7 +74,7 @@ void GMutant_MoveStep5(Thing *t) {
         break;
     }
     *(s16 *)t->unkC = 0x7FFF;
-    func_006564A0(t);
+    GMutant_WalkAlongRoute(t);
 }
 
 /* Action 2, step 1: plays motion 8, then picks the next action. Coming in with phase 0xFF it picks the route point
@@ -138,7 +138,7 @@ void GMutant_FollowStep2(Thing *t) {
         }
         break;
     }
-    func_00657EE0(t);
+    GMutant_ChaseAlongRoute(t);
 }
 
 /* Moves the G-Mutant by what its motion moves it this frame, turned and scaled as it is.

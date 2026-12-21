@@ -37,6 +37,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `GiantSpider_FollowSurfaceEdge` | The giant spider follows the surface it clings to round a corner, or goes back to the last place that held it |
 | `GiantSpider_SteerOffSurface` | The giant spider looks ahead along its path and turns away from the floor or ceiling limit or a surface in its way, and returns 1 when it turned |
 | `GiantSpider_GetYawToPoint` | Returns the heading from the spider to a point: in the world on the floor, otherwise in the frame turned to the surface it clings to |
+| `Spider_TakeHit` | Resolves hit damage on the giant spider, releases an active grab, plays sound 6, updates the enemy-set status, and picks the reaction or knockdown |
 
 ### [giant_spider_f1.c](giant_spider_f1.c)
 
@@ -54,12 +55,13 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `GiantSpider_DieStep` | Action 4, step 2: dies: plays its fall, then stays down for good |
 | `GiantSpider_GetUpOtherSideStep` | Action 4, step 4: gets up from the other side (with its health full again if it had none), then picks its next action |
 | `GiantSpider_DieOtherSideStep` | Action 4, step 5: dies on the other side: plays its fall, then stays down for good |
-| `GiantSpider_MoveByMotion` | Moves the giant spider by the movement its motion gives this frame, tilted to the wall or ceiling it holds on to |
-| `GiantSpider_ApplyMovement` | The giant spider turns its matrix to the surface it clings to and moves by this frame's movement, its own and from outside |
 | `GiantSpider_SnapToWall` | Keeps the spider on its wall: looks 100 units into the wall and moves it onto the point hit |
 | `GiantSpider_IsBlockedByUnclimbableWall` | Scenario 0x29 only: tells whether a spider on the ceiling with no route point meets, within 130 units, a surface it cannot climb |
 | `GiantSpider_SetRestingMotion` | Starts the motion of a spider that has just been set up, by its action and step |
 | `GiantSpider_SetFallTimer` | Starts a jump or fall: keeps its speed and gravity and sets its timer to the number of frames it takes to come down the given height |
+| `Spider_TiltToFloor` | Probes floor height at two points along the spider's heading while on the floor and sets its pitch from the slope |
+| `GiantSpider_MoveByMotion` | Moves the giant spider by the movement its motion gives this frame, tilted to the wall or ceiling it holds on to |
+| `GiantSpider_ApplyMovement` | The giant spider turns its matrix to the surface it clings to and moves by this frame's movement, its own and from outside |
 
 ### [giant_spider_f2.c](giant_spider_f2.c)
 
@@ -123,5 +125,39 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `GiantSpider_DieStep` | Action 4, step 2: dies: plays motion 0x13, then stays in motion 0x15 |
 | `GiantSpider_DieOtherSideStep` | Action 4, step 5: dies: plays motion 0x12, then stays in motion 0x14 |
 | `GiantSpider_ApplyMotionMovement` | Moves the spider by its motion's movement this frame, turned and scaled as the spider is, and tilted with the wall or ceiling it holds on to |
+
+### [hit_shapes.c](hit_shapes.c)
+
+### [saved_pose.c](saved_pose.c)
+
+| Function | What it does |
+|---|---|
+| `GiantSpider_CheckSavedPose` | On the floor, save the distance vector and turn for slides in action 1 |
+
+### [step_tables_f1.c](step_tables_f1.c)
+
+**File 1 only.**
+
+### [step_tables_f2.c](step_tables_f2.c)
+
+**File 2 only.**
+
+### [surface.c](surface.c)
+
+| Function | What it does |
+|---|---|
+| `prepare_drop` | Starts the fall of a drop from a surface: it is falling, so no floor holds it, and it turns to face along the surface it left |
+| `tick_drop` | The two drops start differently, but both run the falling motion until the timer expires |
+| `finish_drop` | The end of a drop: when the landing motion ends it goes to action 4, step 1 alive, else step 2 |
+| `restore_surface_action` | Gets the spider back to the action it was in before a turn onto another surface: restores the saved step and the motion for the new surface |
+| `surface_rotation` | Turns the matrix m by the bee's yaw and then by its alignment to the surface it holds on to |
+| `move_axis` | The Y and Z steps load the position before the displacement |
+| `apply_root_motion` | Moves the bee by the root motion of its animation, turned by m and scaled as the bee is |
+| `apply_surface_deltas` | Adds the enemy's local move, turned by the matrix, and its world move to its position, clears both moves and writes the position back into the matrix |
+| `turn_onto_surface` | Puts the spider on the surface it met: turns it to face along it (turned half way round when it hangs on a ceiling and the surface runs across its normal), ... |
+| `start_surface_turn` | As save_surface_turn, at the given sub-step |
+| `Spider_TraceNearestWall` | Traces four horizontal axes around the spider for the nearest climbable wall (bits 0 and 20 of kind), writes the wall normal and hit point when requested, and ... |
+
+### [surface_vectors.c](surface_vectors.c)
 
 Made by `tools/signs.py`.

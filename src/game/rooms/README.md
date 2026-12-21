@@ -11,8 +11,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Folder | What it is | Functions in C |
 |---|---|---|
 | [collision/](collision) | Floor heights, walls and triangles of the room | 16 |
-| [lights/](lights) | Room lighting and fog | 48 |
-| [objects/](objects) | Objects in the room, the grid they stand on, and pushing them | 100 |
+| [lights/](lights) | Room lighting and fog | 49 |
+| [objects/](objects) | Objects in the room, the grid they stand on, and pushing them | 101 |
 
 ## Files here
 
@@ -24,6 +24,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `init_bone_tree_mode2` | Builds a bone tree from skeleton `skel` by calling Bone_InitTree with mode 2 (its third argument, which it does not use, is 0) |
 | `init_bone_tree_mode1` | Builds a bone tree from skeleton `skel` by calling Bone_InitTree with mode 1; the caller's third argument goes on unchanged (Bone_InitTree does not use it) |
+
+### [door_init_slot_program.c](door_init_slot_program.c)
+
+| Function | What it does |
+|---|---|
+| `start_door_slot_program_from_zone` | Chooses a room door slot's program sequence from its door zone, binds its pose, and primes step 1 |
 
 ### [door_slot_motion_f1.c](door_slot_motion_f1.c)
 
@@ -57,6 +63,8 @@ Drafts that do not match the game yet: `set_door_slot_pose_from_first_key`, `sta
 | `run_enemy_action_handler` | Runs the handler for an enemy's action and passes its event on; an enemy that has been hit goes to action 2 first when this machine owns the room |
 | `tick_enemy_wait_step` | Counts down an enemy's wait step |
 
+### [enemy_route_timers.c](enemy_route_timers.c)
+
 ### [enemy_set_routes_f1.c](enemy_set_routes_f1.c)
 
 **File 1 only.**
@@ -83,6 +91,14 @@ Drafts that do not match the game yet: `set_door_slot_pose_from_first_key`, `sta
 | `run_underbelly_enemy_set_operation` | The enemy set operation of Underbelly (scenario 10): for step 0 it starts the set's route the usual way (variant 0) or through func_006B2460 (variant 1) and ... |
 | `run_desperate_times_enemy_set_operation` | The enemy set operation of Desperate Times (scenario 15): for step 0 it starts the set's route the usual way (variant 0) or through func_006B2460 (variant 1), ... |
 
+### [model_keys_f1.c](model_keys_f1.c)
+
+**File 1 only.**
+
+### [model_keys_f2.c](model_keys_f2.c)
+
+**File 2 only.**
+
 ### [player_zone_actions_f2.c](player_zone_actions_f2.c)
 
 **File 2 only.**
@@ -91,6 +107,26 @@ Drafts that do not match the game yet: `set_door_slot_pose_from_first_key`, `sta
 |---|---|
 | `handle_zone_action_phase` | One step of a character's action that looks for zone actions |
 | `check_player_zones_and_idle` | For a player (type 0), runs the zone and idle checks; returns 1 when they start an action |
+
+### [push_zone.c](push_zone.c)
+
+| Function | What it does |
+|---|---|
+| `Count_PushContact` | Counts frames facing a pushable object from its push side |
+| `Zone_MarkTouchingCharacter` | Asks the character in the zone to push its object unless already pushing that one |
+| `Char_TurnToGridExitSide` | Faces the character toward a free side of the object and requests the second push action |
+
+### [room_switch_tables_f1.c](room_switch_tables_f1.c)
+
+**File 1 only.**
+
+### [room_switch_tables_f2.c](room_switch_tables_f2.c)
+
+**File 2 only.**
+
+### [room_variant_schedule_f2.c](room_variant_schedule_f2.c)
+
+**File 2 only.**
 
 ### [rooms.c](rooms.c)
 
@@ -116,7 +152,7 @@ Drafts that do not match the game yet: `set_door_slot_pose_from_first_key`, `sta
 
 | Function | What it does |
 |---|---|
-| `choose_record_interaction_substate_or_prepare_route_relocation` | Picks the next step (o's byte 0x18) for an enemy set entry that is not enabled (8), marked by bits 1 and 2 of 0x45 (0x14 to 0x16) or free to walk (its route is ... |
+| `Room_ChooseRecordStep` | Picks the next step (o's byte 0x18) for an enemy set entry that is not enabled (8), marked by bits 1 and 2 of 0x45 (0x14 to 0x16) or free to walk (its route is ... |
 | `func_005A1250` | Returns 0 |
 | `publish_fixed_scenario_spawn_xyz_when_record_gate_is_set` | Writes the scenario's fixed position for an enemy set entry (by its byte 0x34) into it when the entry is enabled (byte 0x2E), and marks in w whether it did; ... |
 | `publish_fixed_scenario_spawn_xyz_once_when_work_substate_zero` | The same, but only the first time the entry is enabled, and without clearing the mark |
@@ -130,6 +166,7 @@ Drafts that do not match the game yet: `set_door_slot_pose_from_first_key`, `sta
 | `request_position_sound_with_scenario_slot_byte_or_event_half_candidate` | Plays a sound at a position: its number is the scenario's byte for the slot, with the extra bits added |
 | `clear_record_route_cursor_and_publish_ff_candidate` | Takes an enemy set off its route and tells the other players |
 | `initialize_record_route_from_integer_xyz` | Starts an enemy set on its route: finds its room in the route, picks its first point and publishes its position |
+| `Room_StepVariantEActor` | Runs a crow/variant-E enemy's per-frame hit, floor-height, action table, displacement, and sync steps |
 
 ### [rooms_3.c](rooms_3.c)
 
@@ -145,6 +182,8 @@ Drafts that do not match the game yet: `set_door_slot_pose_from_first_key`, `sta
 | `choose_scene_program_from_resource_type_and_descriptor_first_byte_candidate` | Sets switch n up as its zone (kind 0 or 2) says, in state 1: its animation by type, its model and first key |
 | `restart_current_scene_program_curve_group_at_existing_cursor_candidate` |  |
 | `restart_scene_slot_curve_from_direct_remap_selector_candidate` |  |
+| `Npc_SendRouteArrivePacket` | Samples an enemy set's arrival point, sends packet 0x3A to other players, and refreshes its active enemy |
+| `Door_ChooseSlotProgram` | Chooses a room door slot's program sequence from its door zone, binds its pose, and primes step 1 |
 
 Drafts that do not match the game yet: `tick_scene_slot_matrix_curve_and_scheduled_position_sound_candidate`, `commit_admitted_scene_program_terminal_first_segment_matrix_candidate`.
 
@@ -180,13 +219,21 @@ Drafts that do not match the game yet: `tick_scene_slot_matrix_curve_and_schedul
 
 | Function | What it does |
 |---|---|
-| `advance_record_work_timer_then_latch_class_selected_flag_and_clear_active_byte` | Counts a record's timer up and, once it passes its limit in seconds, sets the class's event flag and deactivates the record |
+| `Record_AdvanceWorkTimer` | Counts a record's timer up and, once it passes its limit in seconds, sets the class's event flag and deactivates the record |
 
 ### [rooms_7.c](rooms_7.c)
 
 | Function | What it does |
 |---|---|
 | `reset_runtime_route_point_records_and_count_candidate` | Clears the 32 route point records, marks each one's link as unset and resets the count |
+
+### [scenario_callbacks_f1.c](scenario_callbacks_f1.c)
+
+**File 1 only.**
+
+### [scenario_callbacks_f2.c](scenario_callbacks_f2.c)
+
+**File 2 only.**
 
 ### [scenario_room_tasks_f1.c](scenario_room_tasks_f1.c)
 
@@ -216,6 +263,10 @@ Drafts that do not match the game yet: `tick_scene_slot_matrix_curve_and_schedul
 | `advance_enemy_set_route` | Sets an enemy set up for its next walk along its route, toward room `to`: steps the route cursor, picks the route points to walk to (the first, then a jittered ... |
 | `start_room_scenario_sound` | Task: in rooms 0x19, 0x1D, 0x1F and 0x20 hands that room's table to func_005AAE20, then frees its own task |
 
+### [scenario_routes_f2.c](scenario_routes_f2.c)
+
+**File 2 only.**
+
 ### [script_job_hooks_f2.c](script_job_hooks_f2.c)
 
 **File 2 only.**
@@ -225,5 +276,19 @@ Drafts that do not match the game yet: `tick_scene_slot_matrix_curve_and_schedul
 | `draw_choice_cursor` | Draws the cursor rectangle of a two-way choice (yes or no) once, on the left or the right choice; its width comes from a table indexed by the byte ... |
 | `func_0057D6F0` | Sets `released` (a waiting enemy may start) of the first enemy set whose scene flag is `id` and whose group number is `variant` to `value` |
 | `hold_flag_job_while_character_flagged` | Job: while the character has flag 0x40 set in `flags`, the global byte D_0048BF50 is 0 and (for a partner) the character is in the room the game goes to next, ... |
+
+### [table_copy.c](table_copy.c)
+
+| Function | What it does |
+|---|---|
+| `RoomData_CopyThreeTables` | Copies the room block as one piece, then points at the three tables in the copy |
+
+### [variant_yaw_tables_f1.c](variant_yaw_tables_f1.c)
+
+**File 1 only.**
+
+### [variant_yaw_tables_f2.c](variant_yaw_tables_f2.c)
+
+**File 2 only.**
 
 Made by `tools/signs.py`.

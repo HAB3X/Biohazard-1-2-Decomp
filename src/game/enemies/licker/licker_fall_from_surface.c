@@ -9,7 +9,7 @@
 #ifdef VERSION_F2
 #define request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810 \
     request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40
-#define transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0 \
+#define Licker_ChangeAction \
     transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005FC950
 #endif
 
@@ -36,7 +36,7 @@ void activate_actor_animation_track_banks(DrawObjFull *o);
 void request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(DrawObjFull *t, s32 motion,
                                                                                      f32 start);
 s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
-void transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(DrawObjFull *t, s32 act, s32 step);
+void Licker_ChangeAction(DrawObjFull *t, s32 act, s32 step);
 
 extern f32 D_00239E80;
 void Char_BounceHeadingOffWall(DrawObjFull *o, f32 *v);
@@ -75,7 +75,7 @@ void Licker_FallFromSurfaceStep(DrawObjFull *o) {
         o->pos[1] += v->fallSpeed;
         if (--o->timer1 < 0 || o->pos[1] <= D_00239E80 + v->surfaceOfs) {
             o->pos[1] = D_00239E80 + v->surfaceOfs;
-            transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(o, 4, 0);
+            Licker_ChangeAction(o, 4, 0);
         }
         tick_actor_animation_tracks_candidate(o, 1.0f);
         break;

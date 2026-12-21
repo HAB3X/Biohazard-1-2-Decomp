@@ -8,14 +8,11 @@
 #include "object.h"
 #include "gamedecl.h"
 #include "vu0.h"
+#include "enemy_angles.h"
 
 typedef struct {
     f32 v[3];
 } ThingVec;
-
-typedef struct {
-    f32 v[3];
-} SeePos;
 
 extern u8 gNpcPool[][0x1170];     /* the NPCs */
 extern u8 gPlayers[][0x10E0];     /* the players */
@@ -29,15 +26,16 @@ extern u8 D_0023AC78[8];
 
 void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
 s32 Char_IsOutOfGame(DrawObjFull *o, s32 a);
-s32 test_actor_category_two_substate_forty_one_candidate(DrawObjFull *o);
+s32 Char2_IsInMotion41(DrawObjFull *o);
 u8 Enemy_IsHiddenFromPlayer(Thing *t, s8 p);
 f32 Thing_MeasurePlayerDistance(Thing *t, s8 p);
 f32 Thing_MeasureNpcDistance(Thing *t, s8 n);
 s32 Thing_IsInView(Thing *t, f32 *to, u32 range);
-void func_00604220(Thing *t, s32 range);
-void Enemy_PickNpcTarget();
+/* match: declared s32 here so Thing_PickTarget passes range without sign-extending to 16 bits. */
+void Enemy_PickBestPlayer();
+void Enemy_PickNpcTarget(Thing *t, s32 range);
 s16 Enemy_GetPlayerAngleOrOverride(Thing *t, s8 p);
-u16 Enemy_GetAngleToPlayerOrOverride(Thing *o, s8 k);
+s16 Enemy_GetAngleToPlayerOrOverride(Thing *t, s8 n);
 void Geom_PitchAndHeadingTo(s16 *ang, const f32 *from, const f32 *to);
 s16 derive_positive_counter(f32 dist, f32 rate, s32 a);
 s32 choose_unit_turn_step_inside_signed_limit_or_limit_step_outside_candidate(s16 from, s16 to, s16 step);
@@ -72,7 +70,7 @@ s8 Thing_Notices(Thing *t, void *p, s32 range, s32 b, f32 far) {
     if (o->status & 8) {
         return 0;
     }
-    if (test_actor_category_two_substate_forty_one_candidate(o)) {
+    if (Char2_IsInMotion41(o)) {
         return 0;
     }
     if (range == 0) {
@@ -112,6 +110,9 @@ void Thing_RotateVector(Thing *t, f32 *v, f32 *out) {
     *(ThingVec *)out = r;
 }
 
+s16 Enemy_GetPlayerAngleOrOverride(Thing *t, s8 p);
+
+
 /* NOT USED BY FILE 2: its own is not finished yet. */
 /* Picks t's target among those it knows well enough (unkBF8 above range): a player (unkBA4 0), a player before an NPC
    (1) or an NPC before a player (2). Keeps its direction and distance; returns 0 when there is none.
@@ -125,10 +126,10 @@ s32 Thing_PickTarget(Thing *t, s32 range) {
     D_0023BEF0 = 0x7F;
     switch (t->targetChoice) {
     case 0:
-        func_00604220(t, range);
+        Enemy_PickBestPlayer(t, range);
         break;
     case 1:
-        func_00604220(t, range);
+        Enemy_PickBestPlayer(t, range);
         if (D_0023BEF0 == 0x7F) {
             Enemy_PickNpcTarget(t, range);
         }
@@ -136,7 +137,7 @@ s32 Thing_PickTarget(Thing *t, s32 range) {
     case 2:
         Enemy_PickNpcTarget(t, range);
         if (D_0023BEF0 == 0x7F) {
-            func_00604220(t, range);
+            Enemy_PickBestPlayer(t, range);
         }
         break;
     }

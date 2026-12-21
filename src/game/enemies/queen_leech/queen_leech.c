@@ -109,7 +109,7 @@ void QueenLeech_Update(Thing *t) {
     /* The odd joints swing independently. The preceding even joint mirrors each one. */
     if (t->act[0] != 4 && t->active) {
         for (D_0023BF94 = 1; D_0023BF94 < 16; D_0023BF94 += 2) {
-            func_0068EBF0(t, D_0023BF94);
+            QueenLeech_StepJointSwing(t, D_0023BF94);
         }
         for (D_0023BF94 = 1; D_0023BF94 < 16; D_0023BF94 += 2) {
             joint = &D_00720130[D_0023BF94];
@@ -729,7 +729,7 @@ void QueenLeech_ChooseStep(Thing *t) {
     u8 row;
     u16 motion;
 
-    if (test_actor_category_two_substate_forty_one_candidate(D_0023BF8C) ||
+    if (Char2_IsInMotion41(D_0023BF8C) ||
         Char_IsOutOfGame(D_0023BF8C, 0) || (D_0023BF8C->unkBA0 & 8)) {
         t->act[0] = 1;
         t->act[1] = 4;

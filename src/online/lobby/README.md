@@ -14,11 +14,11 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | [chat/](chat) | Chat | 19 |
 | [friends_and_mail/](friends_and_mail) | Friend lists and messages | 153 |
 | [japanese_typing/](japanese_typing) | Turning typed letters into Japanese | 17 |
-| [keyboard/](keyboard) | The on-screen and USB keyboards | 102 |
-| [menus/](menus) | The lobby's menus and options | 388 |
+| [keyboard/](keyboard) | The on-screen and USB keyboards | 103 |
+| [menus/](menus) | The lobby's menus and options | 392 |
 | [network_settings/](network_settings) | Setting up the network connection | 211 |
 | [rooms_and_floors/](rooms_and_floors) | Choosing an area and a room, and waiting in it | 276 |
 | [talking_to_the_server/](talking_to_the_server) | The messages to and from the lobby server | 492 |
-| [web_pages/](web_pages) | The small web browser that shows the lobby's pages | 552 |
+| [web_pages/](web_pages) | The small web browser that shows the lobby's pages | 555 |
 
 Made by `tools/signs.py`.

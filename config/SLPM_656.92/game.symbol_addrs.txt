@@ -108,24 +108,10 @@ func_007046E0 = 0x007046E0; // type:func
 func_00705080 = 0x00705080; // type:func
 func_00713EE0 = 0x00713EE0; // type:func
 f2_func_00656CA0 = 0x00656CA0; // type:func
-f2_func_00665A40 = 0x00665A40; // type:func
-f2_func_00666FB0 = 0x00666FB0; // type:func
-f2_func_00667370 = 0x00667370; // type:func
-f2_func_00668200 = 0x00668200; // type:func
-f2_func_006693C0 = 0x006693C0; // type:func
-f2_func_00669530 = 0x00669530; // type:func
-f2_func_0066BF20 = 0x0066BF20; // type:func
-f2_func_0066C2C0 = 0x0066C2C0; // type:func
-f2_func_0066D3C0 = 0x0066D3C0; // type:func
-f2_func_00673C30 = 0x00673C30; // type:func
-f2_func_0068C860 = 0x0068C860; // type:func
-f2_func_0068D260 = 0x0068D260; // type:func
-f2_func_0069DEA0 = 0x0069DEA0; // type:func
 // src: BEHAVIOUR plays motion 0x10 and from frame 18 sinks to the floor, or waits and plays motion 0xE when there is no floor
 GiantBee_SinkToFloor = 0x006A8750; // type:func
 // src: BEHAVIOUR chooses move or one of two attacks once the target is in reach
 GiantBee_PickAttackOrMove = 0x006A9F50; // type:func
-f2_func_006BB420 = 0x006BB420; // type:func
 func_006783F0 = 0x006783F0; // type:func
 func_00679180 = 0x00679180; // type:func
 func_00683880 = 0x00683880; // type:func
@@ -764,3 +750,245 @@ Crow_ProbeForward = 0x005BA430; // type:func
 Reaction2B_EnterStepB9 = 0x00601C60; // type:func
 // src: BEHAVIOUR slot 229 (op 0xE5) of the script op table, File 1's Scr_EndIf; lowers gScriptIfDepth
 Scr_EndIfF2 = 0x006709C0; // type:func
+
+D_0023AE18 = 0x00249DD8; // Four motion IDs read by f2_func_00680E20.
+D_0023AFF8 = 0x00249FF8; // Initial colours used by func_006A0F40.
+D_0023BF94 = 0x0024B210; // Motion layer and joint index in func_006A0F40 and func_006A0C10.
+// src: BEHAVIOUR target bones and offsets used when a tentacle tip attaches to a player
+gTentacleAttachNodes = 0x0071A220;
+// src: BEHAVIOUR second bone of each limb pair used by the last four tentacle attachment nodes
+gTentaclePairBones = 0x0071A320;
+// src: BEHAVIOUR type 30's ten slots on the target, each a bone and an offset
+gType30AttachSlots = 0x0071CA50;
+// src: BEHAVIOUR half angles of vision indexed by the enemy set's sightAngleRow
+gEnemySightAngles = 0x00737410;
+// src: BEHAVIOUR angles indexed by the enemy set's byte at 0x4D
+gEnemySecondaryAngles = 0x00737430;
+// src: BEHAVIOUR distances indexed by the enemy set's sightRangeRow
+gEnemySightRanges = 0x00737450;
+// src: BEHAVIOUR rows of turn speeds picked for the enemy's turnSpeed
+gEnemyTurnSpeeds = 0x00737850;
+// src: BEHAVIOUR rows of turn speeds picked for turnSpeed2, used when following a route or fleeing
+gEnemyRouteTurnSpeeds = 0x007378D0;
+// src: BEHAVIOUR room script starts the player model turn on counter expiry or an early flag
+Scr_TriggerRoomModelTurn = 0x0066F780; // type:func
+// src: BEHAVIOUR callback installed by a kind 4 zone and checked by both room model commands
+gZoneInteractionJob = 0x0071880C;
+// src: BEHAVIOUR gHitEffects handler that orients the effect opposite hitDir and draws it at the hit point
+Enemy_ShowHitEffect = 0x00611EC0; // type:func
+// src: BEHAVIOUR empty handler at index zero in gHitEffects
+Enemy_NoHitEffect = 0x00612140; // type:func
+// src: BEHAVIOUR checks a giant spider saved pose for action 1, steps 0 through 5
+GiantSpider_CheckSavedPose = 0x006B17E0; // type:func
+// src: BEHAVIOUR per-type table that checks whether an enemy can move to a saved pose
+gEnemyPoseChecks = 0x0074E600;
+// src: BEHAVIOUR per-type table that starts the move to a saved pose
+gEnemySlideStarts = 0x0074E790;
+// src: BEHAVIOUR crow move step 13, the same twenty-frame glide to the received pose as File 1
+Crow_GlideToSentPose = 0x005B7750; // type:func
+
+// src: BEHAVIOUR takes the motion bank and two frame indices from gEnemyMotionTables and starts every layer
+Enemy_StartMotionLayers = 0x0057CB50; // type:func
+// The jump through each action table ends its dispatcher. The first handler follows it.
+// src: BEHAVIOUR jtbl_006D62A0[0] tests the water flag and selects a hit motion from the low bit of act[3].
+GammaHunter_Flinch = 0x00580BC0; // type:func
+// src: BEHAVIOUR jtbl_006D62B0[0] sets the downed flags and runs the lie-down motion.
+GammaHunter_LieDownStep = 0x005813D0; // type:func
+// src: BEHAVIOUR jtbl_006DECD0[0] makes the character visible, advances act[0] and calls Char_RunKindStep.
+Char_ActAppear = 0x006407F0; // type:func
+// src: BEHAVIOUR jtbl_006DED10[0] sets the standing flags and checks for motion and condition changes.
+Char_StepStand = 0x006408A0; // type:func
+
+// The shared character dispatchers index these tables with act[0] and act[1].
+jtbl_006DECD0 = 0x0071FB80;
+jtbl_006DED10 = 0x0071FBC0;
+
+// The gamma hunter's attack offsets in the same order as its action 2 handlers.
+D_006D6310 = 0x00718510;
+D_006D6320 = 0x00718520;
+D_006D6330 = 0x00718530;
+D_006D6340 = 0x00718540;
+// The root-motion scales and the water checks after them.
+D_006D6360 = 0x00718560;
+D_006D6390 = 0x00718590;
+D_006D63A0 = 0x007185A0;
+D_006D63B0 = 0x007185B0;
+
+// Scissortail's two lists of cardinal probe endpoints and the pitch check.
+D_006DE730 = 0x0071F790;
+D_006DE760 = 0x0071F7C0;
+D_006DE790 = 0x0071F7F0;
+
+// src: BEHAVIOUR selects a motion from D_00728F40 by condition and returns to standing for motion 0x2050
+Char_PlayConditionMotion = 0x0064CA50; // type:func
+
+// src: BEHAVIOUR actions 3 and 4 set noHitTimer on death before dispatching the hurt and down steps
+GammaHunter_Hurt = 0x00580B60; // type:func
+// src: BEHAVIOUR the down action runs the step in act[1] from the nine handlers starting with GammaHunter_LieDownStep
+GammaHunter_Down = 0x005813A0; // type:func
+jtbl_006D62A0 = 0x007184A0;
+jtbl_006D62B0 = 0x007184B0;
+
+// The dog's two attack offsets and the four waits selected by the low two bits.
+D_006DA978 = 0x0071C638;
+D_006DA988 = 0x0071C648;
+D_006DA9A0 = 0x0071C660;
+
+// The giant spider's four wall probes and its two floor samples.
+// File 2 uses the same wall probes but samples closer to the spider.
+D_006FD190 = 0x0073E100;
+D_006FD1C0 = 0x0073E130;
+D_006FD1F0 = 0x0073E160;
+D_006FD200 = 0x0073E170;
+
+// func_00631EE0 indexes the offset by weapon hold style and character before calling Shot_Fire.
+D_006E6D30 = 0x007285C0;
+
+// G-mutant scale tracks. D_006DF170 holds five sets of three pointers,
+// the last set sharing a single track for all three axes.
+D_006DF1B0 = 0x00720340;
+D_006DF1F0 = 0x00720380;
+D_006DF230 = 0x007203C0;
+D_006DF270 = 0x00720400;
+D_006DF2A0 = 0x00720430;
+D_006DF2D0 = 0x00720460;
+D_006DF300 = 0x00720490;
+D_006DF330 = 0x007204C0;
+D_006DF360 = 0x007204F0;
+D_006DF390 = 0x00720520;
+D_006DF3D0 = 0x00720560;
+D_006DF410 = 0x007205A0;
+D_006DF450 = 0x007205E0;
+
+// GMutant_ChooseNext reads the shadow and hit list via 0x249D00 and 0x249D04,
+// then the four drawing values through D_006F4CF4 and 0x249D08.
+D_006DF500 = 0x00720690;
+D_006DF540 = 0x007206D0;
+D_006DF5D0 = 0x00720760;
+
+// Actor shapes from MAIN. Type 30 reads its three pointers from 0x249C28.
+D_006DBDB0 = 0x0071DA20;
+D_006DBDF0 = 0x0071DA60;
+D_006DBE20 = 0x0071DA90;
+
+// Giant bee, 0x24A068 through 0x24A074, including both drawing vectors.
+D_006FC2A0 = 0x0073CD70;
+D_006FC2E0 = 0x0073CDB0;
+D_006FC330 = 0x0073CE00;
+D_006FC340 = 0x0073CE10;
+
+// Giant spider, 0x24A088 and 0x24A08C. Its drawing vectors moved in File 2.
+D_006FD230 = 0x0073E1A0;
+D_006FD270 = 0x0073E1E0;
+
+// SeveredArms_Init loads the hit spheres through 0x24A268.
+D_006FFF00 = 0x00740D00;
+
+// The per-type drawing values. Index 1 is D_00735044 (zombie),
+// index 6 D_006F4C98 (giant bee), and index 29 D_006F4CF4 (G-mutant).
+gEnemyDrawValues = 0x00735040;
+
+// Count_PushContact rotates this unit vector by the character heading.
+gPushForward = 0x00718E70;
+// Nav_SetUp reads up to 32 nodes into the room navigation array.
+gRoomNavNodes = 0x00396610;
+// The fallback pointer list shared by unassigned enemy types.
+gDefaultEnemyDraw = 0x00249F88;
+// src: BEHAVIOUR same grid exit directions and saved heading as File 1
+Char_TurnToGridExitSide = 0x0059BFC0; // type:func
+// src: BEHAVIOUR checks the object limit and the character grid cell before requesting a push
+Grid_CanStartPush = 0x0068ABA0; // type:func
+// src: BEHAVIOUR checks the grid cell in the requested push direction
+Grid_CanPushFromCell = 0x0068ACB0; // type:func
+// src: BEHAVIOUR walks the occupied rectangles and returns the slot covering a cell or -1
+Grid_FindOccupant = 0x0068B020; // type:func
+// Grid_CanPushFromCell tests the cell bit in one of three words per row.
+gRoomGridMask = 0x003976A0;
+
+// Thanatos. The local movement and the values that follow the turn.
+D_00707B70 = 0x0074C8F0;
+D_00707B74 = 0x0074C8F4;
+D_00707B78 = 0x0074C8F8;
+D_00707B7C = 0x0074C8FC;
+
+// The five layer banks per variation and the two 16-row action choices.
+D_00707B88 = 0x0074C908;
+D_00707BA0 = 0x0074C920;
+D_00707BE0 = 0x0074C960;
+
+// Thanatos. The first four entries are the capsule definitions reached
+// through the four pointers at 0x74CAF0. MAIN selects either hit list
+// through 0x24A320 and 0x24A324.
+D_00707C70 = 0x0074C9F0;
+D_00707CB0 = 0x0074CA30;
+D_00707CF0 = 0x0074CA70;
+D_00707D30 = 0x0074CAB0;
+D_00707D70 = 0x0074CAF0;
+D_00707D80 = 0x0074CB00;
+D_00707DD0 = 0x0074CB50;
+
+// Thanatos's third action choice and the headings for nodes 18 through 25.
+// The halfword lookup at 0x6D5654 indexes from 0x74C9BC by node number.
+D_00707C20 = 0x0074C9A0;
+D_00707C60 = 0x0074C9E0;
+
+// Task_StepCamHeightCurve reads the key list through MAIN at 0x24980C.
+D_006D7AF0 = 0x00719A00;
+
+// Regis Licker, base axis used when pulling a held victim.
+D_006D64F0 = 0x00718620;
+
+// Paired actor positioning. Each step uses a local XYZ offset.
+// File 2 inserts two more offsets before the rotated joint offsets.
+D_006DD8A8 = 0x0071EA80;
+D_006DD8B8 = 0x0071EA90;
+D_006DD8C8 = 0x0071EAC0;
+D_006DD8D8 = 0x0071EAD0;
+D_006DD8E8 = 0x0071EAE0;
+D_006DD8F8 = 0x0071EAF0;
+D_006DD910 = 0x0071EB10;
+
+// Results scene. Both games draw the same three lists of 22, 2 and 10 sprites.
+D_006D9580 = 0x0071B690;
+D_006D9688 = 0x0071B798;
+D_006D96A0 = 0x0071B7B0;
+
+// The entries shared by scenarios without their own door graph point here.
+gDefaultRoomGraph = 0x00249848;
+
+// Scenario enemy lists. The offline branch formats sgl_e%03d.emd, the other e%03d.emd.
+D_0070BFB0 = 0x00753C70;
+D_0070BFE0 = 0x00753CA0;
+
+// Scissortail motion offsets, same steps on either side of the knockback offset.
+D_006DE6F0 = 0x0071F748;
+D_006DE700 = 0x0071F758;
+D_006DE720 = 0x0071F778;
+
+// src: BEHAVIOUR (0, 0, 1): the guard check's direction before it is turned to the hitter's heading (motion 0x1049)
+gGuardAheadDir = 0x0071FB28;
+
+// Room lists for search_room_route. The final signed byte is -1.
+D_0071AD00 = 0x0071AD00; // type:s8 size:0x11
+D_0071AD18 = 0x0071AD18; // type:s8 size:0xE
+D_0071AD28 = 0x0071AD28; // type:s8 size:0xB
+D_0071AD38 = 0x0071AD38; // type:s8 size:0xB
+D_0071AD48 = 0x0071AD48; // type:s8 size:0xE
+D_0071AD58 = 0x0071AD58; // type:s8 size:0xB
+D_0071AD68 = 0x0071AD68; // type:s8 size:0xE
+D_0071AD78 = 0x0071AD78; // type:s8 size:0xB
+D_0071AD88 = 0x0071AD88; // type:s8 size:0xB
+D_0071AE40 = 0x0071AE40; // type:s8 size:0x11
+D_0071AE90 = 0x0071AE90; // type:s8 size:0xB
+D_0071AEA0 = 0x0071AEA0; // type:s8 size:0xB
+D_0071AEF0 = 0x0071AEF0; // type:s8 size:0xE
+D_0071AF00 = 0x0071AF00; // type:s8 size:0xB
+D_0071AF10 = 0x0071AF10; // type:s8 size:0x11
+D_0071AF28 = 0x0071AF28; // type:s8 size:0xB
+D_0071AF40 = 0x0071AF40; // type:s8 size:0x11
+D_0071AF58 = 0x0071AF58; // type:s8 size:0xB
+Char_StepShoved2 = 0x005A19E0; // type:func guess
+Char_StepShoved3 = 0x005A2130; // type:func guess
+Crow_DescendAndLand2 = 0x006F4130; // type:func guess
+Crow_DiveAndLand2 = 0x006F5DE0; // type:func guess
+Crow_WaitReleaseTakeOff2 = 0x006F6940; // type:func guess

@@ -14,14 +14,14 @@
 #include "collection_f2.h"
 
 extern ShopWork *gShopWork;
-extern s32 gOptionsWorkMemory[];        /* File 2's gOptions (Options) at 0x5C; include/options.h lacks File 2's
-                                           layout */
+char D_0056C030[] = "%sdm%03d.bin";       /* a path format */
+extern s32 gOptionsWorkMemory[];        /* File 2's gOptions (Options) at 0x5C; include/options.h lacks File 2's layout */
 extern s32 D_00311D34[];
 extern volatile s16 D_003064FC[];   /* the left stick (File 1's D_003064FC) */
 extern volatile s16 D_003064FE[];
-extern char D_0056B9C8[];       /* "COLLECTION" */
-extern char D_0056BC60[];       /* "COLLECTION MENU" */
-extern char D_0056BC70[];       /* "DATA CONVERT" */
+char D_0056B9C8[] = "COLLECTION";       /* "COLLECTION" */
+char D_0056BC60[] = "COLLECTION MENU";       /* "COLLECTION MENU" */
+char D_0056BC70[] = "DATA CONVERT";       /* "DATA CONVERT" */
 
 s32 Vram_AllocBlock(u32 size);
 void set_active_font_draw_order(s32 a);
@@ -41,13 +41,71 @@ void func_00548CE0(void);
 void CollectionPictures_Draw(void);
 void CollectionFrame_Draw(s32 x, s32 y, s32 w, s32 h);
 void CollectionPicture_DrawPackets(void);
+s32 Collection_IsFlagSet(s32 row, s32 n);
+
+/* The files that unlock things (D_0035A080, id 999 ends them). */
+typedef struct {
+    u16 id;
+    u8 unk2[0xA];
+} UnlockFile;               /* 0xC */
+
+/* The unlockable list of the second screen. */
+typedef struct {
+    u16 unk0;
+    u16 n;                  /* 0x2 */
+    u16 unk4;
+    s16 id;                 /* 0x6 */
+} UnlockItem;
+UnlockItem D_00565450[14] = {
+    { 1, 0, 0, 0 },
+    { 1, 1, 1, 1 },
+    { 1, 2, 2, 2 },
+    { 1, 3, 3, 3 },
+    { 1, 4, 4, 4 },
+    { 1, 5, 5, 5 },
+    { 1, 6, 6, 6 },
+    { 1, 7, 7, 7 },
+    { 1, 8, 8, 8 },
+    { 1, 9, 9, 9 },
+    { 1, 10, 10, 10 },
+    { 1, 11, 11, 11 },
+    { 1, 12, 12, 12 },
+    { 1, 13, 13, 13 },
+};
 
 
 
 
 
-
-
+SpriteBox D_00568AE0[15] = {
+    { 68, 312, 32, 32, 0xFFFFFFFFU, 64, 192, 32, 32 },
+    { 540, 312, 32, 32, 0xFFFFFFFFU, 96, 192, 32, 32 },
+    { 68, 376, 32, 32, 0xFFFFFFFFU, 64, 256, 32, 32 },
+    { 540, 376, 32, 32, 0xFFFFFFFFU, 96, 256, 32, 32 },
+    { 76, 344, 488, 32, 0xFFFFFFFFU, 74, 224, 16, 32 },
+    { 100, 312, 440, 32, 0xFFFFFFFFU, 88, 192, 16, 32 },
+    { 100, 376, 440, 32, 0xFFFFFFFFU, 88, 256, 16, 32 },
+    { 68, 312, 32, 32, 0xFFFFFFFFU, 0, 192, 32, 32 },
+    { 540, 312, 32, 32, 0xFFFFFFFFU, 32, 192, 32, 32 },
+    { 68, 376, 32, 32, 0xFFFFFFFFU, 0, 256, 32, 32 },
+    { 540, 376, 32, 32, 0xFFFFFFFFU, 32, 256, 32, 32 },
+    { 68, 344, 32, 32, 0xFFFFFFFFU, 0, 224, 32, 16 },
+    { 540, 344, 32, 32, 0xFFFFFFFFU, 32, 224, 32, 16 },
+    { 100, 312, 440, 32, 0xFFFFFFFFU, 24, 192, 16, 32 },
+    { 100, 376, 440, 32, 0xFFFFFFFFU, 24, 256, 16, 32 },
+};
+char D_0056C050[] = "dm%02d%02d%c.bin";       /* the subtitle file's path format */
+/* A packed table being appended to (24-byte records, their offsets relative to its base). */
+typedef struct {
+    s32 base;               /* 0x00 */
+    s32 n;                  /* 0x04 */
+    s32 unk8;
+    s32 unkC;
+    u8 *rec;                /* 0x10 */
+} PackTable;
+void start_message_queue(void);
+void *memset(void *p, s32 c, u32 n);
+s32 rescache_lookup_current(s32 id);
 
 /* match: Collection_SwitchScreen passes its screen to these, as the original does, so they have no prototypes here. */
 void func_00546170();
@@ -70,7 +128,7 @@ s32 ADXF_GetStat(void *adxf);
 void ADXF_Close(void *adxf);
 void Collection_FreeModels(s32 a);
 
-extern char D_0056BC50[];
+char D_0056BC50[] = "GALLERY.DAT";
 void *flPS2GetSystemMemoryHandle(u32 size, s32 mode);
 u32 flPS2GetSystemBuffAdrs(void *handle);
 void Collection_LoadPictures(void);
@@ -145,7 +203,23 @@ void Collection_Start(u8 *w) {
 
 extern u8 D_00568530[];
 extern u8 D_00568570[], D_005685B6[], D_005685C4[];
-extern SpriteBox D_005685E0[];
+SpriteBox D_005685E0[15] = {
+    { 68, 276, 32, 32, 0xFFFFFFFFU, 64, 192, 32, 32 },
+    { 540, 276, 32, 32, 0xFFFFFFFFU, 96, 192, 32, 32 },
+    { 68, 340, 32, 32, 0xFFFFFFFFU, 64, 256, 32, 32 },
+    { 540, 340, 32, 32, 0xFFFFFFFFU, 96, 256, 32, 32 },
+    { 76, 308, 488, 32, 0xFFFFFFFFU, 74, 224, 16, 32 },
+    { 100, 276, 440, 32, 0xFFFFFFFFU, 88, 192, 16, 32 },
+    { 100, 340, 440, 32, 0xFFFFFFFFU, 88, 256, 16, 32 },
+    { 68, 276, 32, 32, 0xFFFFFFFFU, 0, 192, 32, 32 },
+    { 540, 276, 32, 32, 0xFFFFFFFFU, 32, 192, 32, 32 },
+    { 68, 340, 32, 32, 0xFFFFFFFFU, 0, 256, 32, 32 },
+    { 540, 340, 32, 32, 0xFFFFFFFFU, 32, 256, 32, 32 },
+    { 68, 308, 32, 32, 0xFFFFFFFFU, 0, 224, 32, 16 },
+    { 540, 308, 32, 32, 0xFFFFFFFFU, 32, 224, 32, 16 },
+    { 100, 276, 440, 32, 0xFFFFFFFFU, 24, 192, 16, 32 },
+    { 100, 340, 440, 32, 0xFFFFFFFFU, 24, 256, 16, 32 },
+};
 char **func_001C1DA0(void);
 void func_0054C050(void *items, void *font, s32 n, u32 color);
 
@@ -869,8 +943,26 @@ typedef struct {
     s16 h;                  /* 0xC */
 } MenuBox;
 
-extern MenuBox D_005673A0[];    /* the boxes for mode 2 */
-extern MenuBox D_00567410[];    /* and the others */
+MenuBox D_005673A0[8] = {
+    { { 5, 0, 1 }, 388, 278, 242, 128 },
+    { { 10, 0, 1 }, 399, 291, 68, 16 },
+    { { 11, 0, 1 }, 420, 311, 22, 20 },
+    { { 12, 0, 1 }, 404, 333, 22, 20 },
+    { { 16, 0, 1 }, 432, 333, 22, 20 },
+    { { 8, 0, 1 }, 420, 357, 18, 16 },
+    { { 9, 0, 1 }, 420, 379, 18, 16 },
+    { { 0, 0, 0 }, 0, 0, 0, 0 },
+};
+MenuBox D_00567410[8] = {
+    { { 5, 0, 1 }, 388, 278, 242, 128 },
+    { { 10, 0, 1 }, 399, 291, 68, 16 },
+    { { 15, 0, 1 }, 399, 313, 68, 16 },
+    { { 11, 0, 1 }, 420, 333, 22, 20 },
+    { { 12, 0, 1 }, 404, 355, 22, 20 },
+    { { 16, 0, 1 }, 432, 355, 22, 20 },
+    { { 8, 0, 1 }, 420, 379, 18, 16 },
+    { { 9, 0, 1 }, 420, 401, 18, 16 },
+};
 extern char *D_005684D0[];      /* the lines under them, NULL-ended */
 extern char *D_005684F0[];
 extern u8 D_00567250[];
@@ -924,7 +1016,12 @@ void CollectionFrame_Draw(s32 x, s32 y, s32 w, s32 h) {
 }
 
 extern MenuBox D_0056734A[];
-extern MenuBox D_00567480[];
+MenuBox D_00567480[4] = {
+    { { 0, 2, 0 }, 0, 0, 640, 100 },
+    { { 0, 2, 0 }, 0, 0, 70, 448 },
+    { { 0, 2, 0 }, 400, 0, 240, 448 },
+    { { 0, 2, 0 }, 0, 388, 640, 60 },
+};
 extern MenuBox D_00567320[];
 extern MenuBox D_00567360[];
 extern MenuBox D_0056736E[];

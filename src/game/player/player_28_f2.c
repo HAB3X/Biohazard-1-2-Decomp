@@ -2,6 +2,7 @@
 /* Player. */
 
 #include "common.h"
+#include "enemy_motion.h"
 #include "thing.h"
 #include "object.h"
 #include "game.h"
@@ -78,7 +79,6 @@ typedef struct {
     s16 frame1;         /* 0x06 */
 } MotEntry8;
 
-extern MotEntry12 *gEnemyMotionTables[];
 void configure_actor_animation_track_candidate(Thing *t, MotBank *ms, s32 frame, u16 layer, f32 start, f32 blend);
 void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b);
 s32 Thing_PickTarget(Thing *t, s32 a);
@@ -292,7 +292,7 @@ void func_0057A730(Thing *t) {
 /* Starts motion id of the thing's kind on each layer of its bank, each at its start frame (layers past two use the
    first).
    File 2 only. */
-void func_0057CB50(Thing *t, s16 id, f32 start, f32 blend) {
+void Enemy_StartMotionLayers(Thing *t, s16 id, f32 start, f32 blend) {
     MotEntry12 *table = gEnemyMotionTables[t->kind];
     MotEntry12 *entry;
     s32 frames[2];
@@ -1325,6 +1325,35 @@ void func_00705370(Thing *t) {
         }
         break;
     }
+}
+
+/* Tests whether the first motion layer is inside the strike window of one of four motions, like
+   Thanatos_IsInStrikeFrames with this actor's own motions and frames.
+   File 2 only. */
+s32 func_00705410(Thing *t) {
+    switch ((u16)t->layers[0].motion) {
+    case 0x82:
+        if (t->layers[0].frame >= 0.0f && t->layers[0].frame <= 28.0f) {
+            return 1;
+        }
+        break;
+    case 0xC8:
+        if (t->layers[0].frame >= 26.0f && t->layers[0].frame <= 40.0f) {
+            return 1;
+        }
+        break;
+    case 0xC9:
+        if (t->layers[0].frame >= 120.0f && t->layers[0].frame <= 148.0f) {
+            return 1;
+        }
+        break;
+    case 0xCA:
+        if (t->layers[0].frame >= 134.0f && t->layers[0].frame <= 150.0f) {
+            return 1;
+        }
+        break;
+    }
+    return 0;
 }
 
 /* Reacts to a hit with the motion D_24A5C8 gives for its direction (0xB37), turning it half round first when motion

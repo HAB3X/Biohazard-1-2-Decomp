@@ -193,6 +193,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `start_heading_cell_tag` | &lt;TH>: the same without attributes |
 | `start_cell_with_attributes_tag` | &lt;TD ...>: opens a cell |
 | `start_cell_tag` | &lt;TD>: the same without attributes |
+| `finish_cell_tag` | &lt;TD ...>/&lt;TH ...>'s ">": lays the new cell out in its row (pushing its BACKGROUND image on the drawing pass), continues the ROWSPAN cells from above, then ... |
 | `read_cell_nowrap_attribute` | &lt;TD NOWRAP>, &lt;TH NOWRAP>, read on the measuring pass |
 | `Html_TagEndTd` | &lt;/TD>, &lt;/TH> |
 | `init_table_data` | Clears &lt;TABLE>'s attributes: no colours, 2 dots between cells |

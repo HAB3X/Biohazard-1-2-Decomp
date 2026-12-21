@@ -17,6 +17,7 @@
 #include "vu0.h"
 #include "shot.h"
 #include "gamedecl.h"
+#include "batch_gameplay_step.h"
 
 void Char_SaveStart(DrawObjFull *o);
 s32 check_action_button_for_local_player(DrawObjFull *o);
@@ -50,7 +51,7 @@ s32 Char_CheckNothingAfterStickFlick(DrawObjFull *o);
 /* Runs an NPC's conversation turn while it lives; when it is dying or dead, notes that (state 3 or 4) and tells the
    others.
    File 1 only. */
-void route_actor_command_transition_result_or_retry_related_record_candidate(Npc *o) {
+void Command_RouteResult(Npc *o) {
     s32 r = Npc_GetLifeState(o);
 
     if (r == 0) {
@@ -565,3 +566,64 @@ s32 func_005F60C0(void) {
 s32 func_005F61B0(void) {
     return 0;
 }
+
+#ifndef VERSION_F2
+/* Ticks the 0xCDD struggle counter for motion set 0x304 and routes edge buttons 8 or 4 to action 0x82 or 0x83.
+   File 1 only. */
+s32 Char_StepCddEdgeAction(DrawObjFull *actor) {
+    CddActorView *o = (CddActorView *)actor;
+    u8 prev;
+
+    if (Char_CheckNothingAfterStickFlick(actor) != 0) {
+        return 1;
+    }
+    if (lookup_actor_current_descriptor_motion_variant_entry_candidate(actor, 0x304) != 0) {
+        if (o->lockDir != 0) {
+            o->edgeBtns &= ~0xF;
+            o->heldBtns &= ~0xF;
+        }
+        switch (o->act[2]) {
+        case 0:
+            if (o->motionKind != 0x31) {
+                o->cdd = 10;
+                o->timer = gOptions.halfRate ? 15 : 30;
+            }
+            break;
+        case 1:
+        case 2:
+            prev = o->cdd;
+            if (o->timer-- <= 0) {
+                o->timer = gOptions.halfRate ? 15 : 30;
+                o->cdd = 10;
+            }
+            if (reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(actor) <= 0) {
+                o->act[0] = 1;
+                o->act[1] = 0xD6;
+                o->act[2] = 0;
+                o->act[3] = 0;
+                Char_SaveStart(actor);
+            } else if (o->cdd != prev) {
+                o->timer = gOptions.halfRate ? 15 : 30;
+            }
+            break;
+        }
+    }
+    if (o->edgeBtns & 8) {
+        o->act[0] = 1;
+        o->act[1] = 0x82;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        Char_SaveStart(actor);
+        return 1;
+    }
+    if (o->edgeBtns & 4) {
+        o->act[0] = 1;
+        o->act[1] = 0x83;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        Char_SaveStart(actor);
+        return 1;
+    }
+    return 0;
+}
+#endif

@@ -26,7 +26,7 @@ void request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F
 s8 steer_actor_61c3e0_away_from_surface_boundaries_or_segments_candidate(Thing *t);
 void Licker_LeaveRestingPoseStep(Thing *t);
 s8 tick_actor_animation_tracks_candidate(void *o, f32 speed);   /* a DrawObjFull or a Thing */
-void transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(Thing *t, s32 act, s32 step);
+void Licker_ChangeAction(Thing *t, s32 act, s32 step);
 
 /* Starts motion 0x2A and clears the actor's counters, then picks its next action when the animation ends.
    File 1 only. */
@@ -88,9 +88,9 @@ void tick_actor_61c3e0_primary_four_motion2b(Thing *o) {
     case 1:
         if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
             if (gEnemySets[o->set].unk43[1] == 1) {
-                transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(o, 4, 8);
+                Licker_ChangeAction(o, 4, 8);
             } else {
-                transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(o, 4, 3);
+                Licker_ChangeAction(o, 4, 3);
             }
         }
         break;
@@ -111,9 +111,9 @@ void tick_actor_61c3e0_primary_four_motion2f(Thing *o) {
     case 1:
         if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
             if (gEnemySets[o->set].unk43[1] == 1) {
-                transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(o, 4, 8);
+                Licker_ChangeAction(o, 4, 8);
             } else {
-                transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(o, 4, 7);
+                Licker_ChangeAction(o, 4, 7);
             }
         }
         break;

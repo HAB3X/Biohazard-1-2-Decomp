@@ -70,13 +70,13 @@ Drafts that do not match the game yet: `load_files_screen_data`, `init_files_bac
 | `func_006AB010` | Clears a 0x800-byte record and fills it with a snapshot of the three inventory menu data blocks, the first capped at 0x5C0 bytes |
 | `func_006AB0C0` | Copies three blocks of inventory menu data from a record into their work areas |
 | `set_window_text_en` | Puts the message text into the speaker line |
-| `set_window_text_jp` | Like set_window_text_en for the Japanese text: the text after the marker line gets a bar in front of it |
-| `show_virus_meter` | Starts the stat notification for the local player or extends its time to 300 frames |
 | `run_item_confirm_screen_a` | Handles the item confirmation screen: confirm applies the item and closes it, cancel closes it; returns 0 on cancel and 1 otherwise |
 | `run_item_confirm_screen_b` | Handles the second item confirmation screen: confirm applies the item and closes it, cancel closes it; returns 0 on cancel and 1 otherwise |
 | `run_room_item_take_request` | Steps of the item pickup choice that goes through the server: step 0 records the item and sends the request, then waits up to 600 or 1200 frames; step 1 waits ... |
 | `find_next_listed_player` | Returns the next player in the menu's player list (forward when button bit 3 is held, else backward, skipping empty entries) after the selected one, or -1 when ... |
 | `draw_item_screen_item_model` | When byte 0 of the menu state is 0: picks the record at 0x1CA0 of the menu state (or D_00720B84 when the local player's byte 0x54F is not 9), and if its first ... |
+
+Drafts that do not match the game yet: `func_006AAE20`.
 
 ### [files_and_map_f2.c](files_and_map_f2.c)
 
@@ -118,9 +118,6 @@ Drafts that do not match the game yet: `load_files_screen_data`, `init_files_bac
 | Function | What it does |
 |---|---|
 | `set_item_icon_drawing` | Switches the item icon drawing on (1) or off (0); it stays off when the icon buffer was never allocated |
-| `set_item_icon_palette` | Sets the palette the item message's packet uses |
-| `set_item_icon_color` | Sets the colour the item message's packet uses |
-| `get_item_icon_row` | The pixel row y of an item icon's picture |
 | `find_npc_floor` | Looks up the floor that shows the NPC's room at its height |
 | `find_next_map_view` | Returns the index of the next map view that is set and differs from the current one, or -1 |
 | `write_background_scroll_uv` | Writes the scrolling texture coordinates of the item message background |
@@ -174,6 +171,7 @@ Drafts that do not match the game yet: `mark_room_seen`.
 | `set_item_message` | Keeps v (scaled down by gOptions.unkC) and 0x80 bytes of text from src, ending it with 0 |
 | `find_room_message_block` | The record of D_0023BFC4's four whose first byte is id; NULL when none (or no records) |
 | `decode_message_text_range` | String_CopyInverted with a and the text src[from..to) as a string |
+| `set_window_text_jp` | Like set_window_text_en for the Japanese text: the text after the marker line gets a bar in front of it |
 | `deactivate_first_position_record` | Clears bit 0x80 of the first of gPositionRecords's 0x40 entries that has it with id in its byte 1 |
 
 ### [files_and_map_5.c](files_and_map_5.c)
@@ -287,12 +285,6 @@ Drafts that do not match the game yet: `store_position_record`.
 
 Drafts that do not match the game yet: `append_sprite_blend_state`, `append_sprite_texture_setup`, `append_sprite_geometry`, `write_dma_tag`, `append_background_sprite`.
 
-### [files_and_map_17_f1.c](files_and_map_17_f1.c)
-
-**File 1 only.**
-
-Drafts that do not match the game yet: `flAdjustScreen`, `set_item_icon_palette`, `set_item_icon_color`, `get_item_icon_row`, `Value`, `append_consecutive_item_icon_uploads`.
-
 ### [files_and_map_19_f1.c](files_and_map_19_f1.c)
 
 **File 1 only.**
@@ -309,7 +301,9 @@ Drafts that do not match the game yet: `flAdjustScreen`, `set_item_icon_palette`
 
 **File 1 only.**
 
-Drafts that do not match the game yet: `draw_menu_page_five`, `draw_item_file_pages`, `draw_menu_backdrop`, `draw_menu_page`.
+| Function | What it does |
+|---|---|
+| `draw_menu_page` | Draws the current item-window page once its four resources are loaded |
 
 ### [files_and_map_23_f1.c](files_and_map_23_f1.c)
 
@@ -348,6 +342,23 @@ Drafts that do not match the game yet: `draw_menu_page_five`, `draw_item_file_pa
 | `combine_selected_items` | Combines the item in \*slot with the one in the selected storage slot and reacts to Item_Combine's answer: 0 they do not combine (error sound), 1 a result ... |
 | `draw_inventory_screen` | Draws the whole inventory screen (backdrop pieces, the player tabs and every list) when a player is selected |
 | `draw_item_counts` | Draws, for the local player, the item count next to each of its listed slots (and the extra storage slot), marking the slot of the item in hand |
+
+### [item_icon_uploads.c](item_icon_uploads.c)
+
+| Function | What it does |
+|---|---|
+| `flAdjustScreen` | Sets the screen position adjustment |
+| `set_item_icon_palette` | Sets the palette choice for item message packets |
+| `set_item_icon_color` | Sets the colour word for item message packets |
+| `get_item_icon_row` | Returns the address of row y of a texture's pixels |
+| `Value` |  |
+| `append_consecutive_item_icon_uploads` | Adds the packets for a run of item icons to the item message, one after the other |
+
+### [item_msg_step_background.c](item_msg_step_background.c)
+
+| Function | What it does |
+|---|---|
+| `queue_menu_background` | Scrolls and draws the item-message or file-screen background packet, submits it to VIF1, and flips its buffer |
 
 ### [item_notices_f2.c](item_notices_f2.c)
 
@@ -422,5 +433,11 @@ Drafts that do not match the game yet: `setup_file_image_packet_buffers`.
 |---|---|
 | `get_open_file_page` | While a file is open on the item screen's page 2, returns the file's number (the screen state's byte 0x3077, in the high half) and the page being read (low ... |
 | `show_local_player_obtained_item_text` | Shows the "obtained &lt;item>" line, centred, when the item went to the local player |
+
+### [virus_meter.c](virus_meter.c)
+
+| Function | What it does |
+|---|---|
+| `show_virus_meter` | Starts the stat notification for the local player or extends its time to 300 frames |
 
 Made by `tools/signs.py`.

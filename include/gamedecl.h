@@ -12,6 +12,7 @@ extern f32 D_00239CA8;   /* 0.001 */
 extern f32 D_00239CD0;   /* 0.1 */
 extern f32 D_00239D30;   /* 2 pi */
 extern f32 kTwoPi;   /* 2 pi */
+extern Vec3 gGuardAheadDir;   /* (0, 0, 1): straight ahead, turned to the hitter's heading by Char_GuardBlockFrontHit */
 extern f32 D_00239E88;   /* how close to the axis counts as on it */
 extern u8 D_0023A8F0[];   /* per door type: its first message */
 #ifdef D_0023AE88_IS_ARRAY
@@ -132,7 +133,7 @@ s32 Task_Free(void *t);
 void func_005437C0(void);
 void *create_callback_task(void *owner, void *fn);
 void run_four_active_large_callbacks(void);
-void constrain_xz_movement_by_room_grid_footprint_and_bounded_slide_candidate(f32 *to, f32 *from, f32 *out);
+void Grid_ConstrainMove(f32 *to, f32 *from, f32 *out);
 void func_00560880(void);
 void func_00566D90(void);
 void ItemSlot_ClearAllReservations(void);
@@ -150,7 +151,8 @@ void Msg_TickCue(void);
 void clear_gameplay_ui_owner_gate_and_close_candidate(void);
 void GamePhase_Playing(void);
 f32 query_floor_height_and_return_class_with_local_scratch_candidate(const f32 *p, u8 *sub, s32 want);
-s32 query_swept_sphere_grid_and_collect_contacts_candidate(f32 r, f32 *from, f32 *to, f32 *n, f32 *push, f32 *q, u32 mask, u32 mask2, s32 thing);
+s32 query_swept_sphere_grid_and_collect_contacts_candidate(f32 r, f32 *from, f32 *to, f32 *n, f32 *push, f32 *q,
+        u32 mask, u32 mask2, s32 thing);
 void func_005E8600(void);
 void reset_runtime_route_point_records_and_count_candidate(void);   /* (pools.c) clears the nodes */
 void force_player_terminal_state(s32 a);

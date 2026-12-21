@@ -8,6 +8,7 @@
 #include "game.h"
 #include "object.h"
 #include "model.h"
+#include "actor_step.h"
 
 /* A falling-pose effect (a body part or an item that tumbles forward and lands). */
 typedef struct FallingPose {
@@ -35,7 +36,6 @@ extern f32 D_00239D50;          /* the fall acceleration */
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 void attach_contact_descriptor_from_three_banks_to_owner_packet(void *o, s32 a, s32 b);
 void request_actor_bone_offset_child_resource64_with_callback580230_candidate(void *o);
-void construct_actor_bone_offset_resource65_with_callback57fd50_candidate(void *o);
 void clear_pose_work_active_and_render_flags_then_return_pool_record(void *o);
 void request_spatial_actor_sound_bank12(s32 owner, s32 sound, s32 a);
 /* match: the original leaves two pointers in a1 and a2 when it calls flmatInit, so this file declares it with more
@@ -47,7 +47,7 @@ void flvecRotY(void *lpvec, f32 y);
    the second moves it forward by 1.5 times its facing and drops it by the fall speed, and when it reaches the floor
    it lands, marks itself done, frees its pose and plays its owner's landing sound.
    File 1 only. */
-void advance_forward_falling_pose_effect_and_request_owner_sound_on_floor_contact(FallingPose *e) {
+void Pose_FallForward(FallingPose *e) {
     f32 rot[16];
     f32 moved[3];
     f32 forward[3];
@@ -63,7 +63,7 @@ void advance_forward_falling_pose_effect_and_request_owner_sound_on_floor_contac
         e->floorY = Coll_GetFloorHeight(e->pos, &kind, 0xFF);
         attach_contact_descriptor_from_three_banks_to_owner_packet(e, 3, 1);
         request_actor_bone_offset_child_resource64_with_callback580230_candidate(e);
-        construct_actor_bone_offset_resource65_with_callback57fd50_candidate(e);
+        Eff_SpawnBoneFollow65(e);
         break;
     case 1:
         Mtx_RotAngles(e->angle[0], e->angle[1], e->angle[2], rot);
@@ -90,7 +90,7 @@ void advance_forward_falling_pose_effect_and_request_owner_sound_on_floor_contac
 Obj250L *Effect_Spawn(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update);
 
 void flmatGetTrans(void *trans, const void *lpmat);
-s32 query_grid_b_first_list_with_triangle_segment_hit_candidate(f32 *prev, f32 *cur, f32 *a, f32 *b, s32 c, s32 d, u8 *kind);
+s32 Grid_FirstTriangleHit(f32 *prev, f32 *cur, f32 *a, f32 *b, s32 c, s32 d, u8 *kind);
 Obj250L *Effect_SpawnStandard(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags);
 void request_actor_bank_twelve_sound_at_explicit_position_when_actor_tags_present(Thing *t, s32 a, f32 *pos);
 
@@ -141,7 +141,7 @@ void func_00547E10(Obj250L *e, f32 *pos) {
         to = *(Vec3 *)pos;
         from = *(Vec3 *)pos;
         to.y -= 30.0f;
-        if (query_grid_b_first_list_with_triangle_segment_hit_candidate(&from.x, &to.x, &trans.x, &normal.x, 0, 0, (u8 *)&kind) != 0) {
+        if (Grid_FirstTriangleHit(&from.x, &to.x, &trans.x, &normal.x, 0, 0, (u8 *)&kind) != 0) {
             e->act[3] = 1;
             hit.x = pos[0];
             hit.y = 3.0f + trans.y;
@@ -212,7 +212,8 @@ void Effect_FollowHeldItemMuzzle(LinkedPose *e) {
     }
 }
 
-s32 sample_child_transform_with_flags_and_actor_offsets_candidate(Obj250L *e, void *part, s32 id, s32 flags);
+typedef struct ChildTrackPart ChildTrackPart;
+s32 Eff_SampleChildTrack(Obj250L *e, ChildTrackPart *p, s32 id, s32 flags);
 
 /* Refreshes the matrix an effect follows from a bone of its target, samples each of its parts into the part flags,
    then steps its two render counters by 2. Returns -1 when the effect is hidden, 1 when the countdown wraps and 0
@@ -237,7 +238,7 @@ s32 Effect_UpdateOnJoint(Obj250L *e) {
     }
     base = (u8 *)e + 0x114;
     for (i = 0; i < e->nparts; i++) {
-        e->unkF4[i] = sample_child_transform_with_flags_and_actor_offsets_candidate(e, *(void **)(base + i * 4 + 0x20), *(s16 *)(base + i * 2), e->unk23E);
+        e->unkF4[i] = Eff_SampleChildTrack(e, *(void **)(base + i * 4 + 0x20), *(s16 *)(base + i * 2), e->unk23E);
     }
     e->timer2 += 2;
     e->timer1 -= 2;
@@ -349,7 +350,6 @@ typedef struct AnchorJob {
 } AnchorJob;
 
 extern Vec3 D_006D5490;
-extern f32 kTwoPi;      /* 2 pi */
 void flmatScale33(void *lpmat, f32 scale);
 
 /* Copies the source character's matrix into the owner's two matrix slots, scaling the first by a factor that
@@ -422,10 +422,8 @@ void Task_CopyMatricesScaledByFrame(AnchorJob *job) {
 }
 
 #include "shot.h"
+#include "actord.h"
 
-typedef struct {
-    s16 v[4];
-} Rot4;
 
 Shot *Shot_Alloc(s32 last);
 void Shot_Update(Shot *s);
@@ -433,8 +431,6 @@ extern s8 D_006D56A0[][5];
 extern s8 D_006D56A1[][5];
 extern s8 D_006D56A2[][5];
 extern u16 gOptionsRoom[];
-extern s16 gFreeShotCount;
-extern u8 D_00341EB0[];
 
 /* Creates a shot for a character in the current room: it flies from the given matrix, position and angles for 180
    frames. `item` picks the shot's kind and sound; `weapon` is stored in it. Does nothing when the character is in
@@ -546,4 +542,68 @@ void Shot_CreateSilent(DrawObjFull *owner, f32 *matrix, f32 *pos, s16 *rot, s32 
             s->unkC8 = 0;
         }
     }
+}
+
+void flmatSetTrans(void *lpmat, f32 x, f32 y, f32 z);
+void Effect_InitParts(Obj250L *p, void *def, void *parts, s32 mask);
+
+/* Spawns child effect 0x65 at the target enemy's bone offset (bone 14 or 21) and binds its matrix records.
+   File 1 only. */
+void Eff_SpawnBoneFollow65(void *o) {
+    Vec3 off = D_006D5508;
+    f32 pos[3];
+    void *grp[2];
+    f32 rot[16];
+    Thing *t;
+    Obj250L *c;
+    s32 bone;
+
+    t = ((Obj250L *)o)->target;
+    if (t != 0) {
+        ThingDef *defs = gThingKinds[t->kind].defs;
+        flmatInit(rot, &off, &D_006D5508);
+        Mtx_RotAngles(0, t->rot[1], 0, rot);
+        bone = defs[t->def].unk5 != 1 ? 21 : 14;
+        flvecApplyMat33((f32 *)&off, (f32 *)&off, *(f32 **)&t->model->blockTable[bone * 4]);
+        flmatGetTrans(pos, *(f32 **)&t->model->blockTable[bone * 4]);
+        func_003404F0(pos, pos, (f32 *)&off);
+        if ((c = Effect_AllocForId(0x65)) != NULL) {
+            Effect_SelectVariant(c, 0x65, 0);
+            Effect_FindDefinition((s32)c, grp, (u16)c->unk206);
+            c->update = update_child_resource65_delay_follow_and_detach_work_candidate;
+            c->unk4 = 0;
+            c->draw = Effect_DrawQueuedPart;
+            c->kind = 5;
+            c->ofs[0] = pos[0];
+            c->ofs[1] = 0.0f;
+            c->ofs[2] = pos[2];
+            flmatCopy((f32 *)&c->mtxCopy, rot);
+            c->mtx = &c->mtxCopy;
+            c->flags = 0x1A193;
+            Effect_InitParts(c, grp[0], grp[1], -1);
+            c->target = o;
+        }
+    }
+}
+
+/* Emits child effects 0x66 at the work matrix offset and 0x67 snapped onto the floor beneath it.
+   File 1 only. */
+void Eff_StepBoneFollow65Children(Obj250L *e) {
+    Mat44 m;
+    Vec3 pos;
+    Thing *owner = e->target;
+
+    flmatCopy(&m, &e->mtxCopy);
+    flmatGetTrans(&pos, &m);
+    flmatSetTrans(&m, 0.0f, 0.0f, 0.0f);
+    pos.x += e->pos.x;
+    pos.y += owner->pos[1];
+    pos.z += e->pos.z;
+    Effect_SpawnStandard(&m, &pos.x, 0, 0x66, 0, 0x1A193);
+    flmatInit((f32 *)&m);
+    Coll_PutOnFloor(&pos.x, (f32 *)&m, 0xFF);
+    flmatGetTrans(&pos, &m);
+    pos.y += 3.0f;
+    flmatSetTrans(&m, 0.0f, 0.0f, 0.0f);
+    Effect_SpawnStandard(&m, &pos.x, 0xFFFF, 0x67, 0, 0x1A193);
 }

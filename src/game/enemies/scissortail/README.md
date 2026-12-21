@@ -8,6 +8,46 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [actions_f1.c](actions_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Scissortail_TurnAway` | Plays motion 6, then turns away from its target in motion 0x10 or 0x11 until its timer ends or it faces within 0x1000 of the opposite direction, before ... |
+| `Scissortail_GoToProbePoint` | Walks in motion 8 toward the probe point in D_006DE6C0 selected by its step and probeIndex, then picks its target response once within 100 units |
+| `Scissortail_DropInOnTarget` | Waits hidden until this machine owns the room and selects a target, then drops to the floor in motion 0x2C, plays landing motion 0x15, and chooses its next ... |
+| `Scissortail_LeapInAndLand` | Enters at full health in motion 0x14 while advancing forward, snaps to floorY for landing motion 0x15, clears its set's respawn byte, and picks a target ... |
+| `Scissortail_ClingToWall` | In action 5, step 0, probes forward for a climbable wall (flag 0x100001), aligns the scissortail's pose and quaternion to that surface, caches the hit point ... |
+| `Scissortail_CheckRoom12Gate` | Probes forward type-C triggers in scenario 1, room 0x12 and latches probeActive from gEventFlags |
+| `Scissortail_PitchToSlope` | Pitches rot[0] to match the floor slope ahead while walking on the ground |
+| `Scissortail_ChooseTargetAction` | Chooses floor or wall attack/approach step from target range and bearing |
+
+### [hit_shapes_f2.c](hit_shapes_f2.c)
+
+**File 2 only.**
+
+### [probes.c](probes.c)
+
+### [probes_f1.c](probes_f1.c)
+
+**File 1 only.**
+
+### [reactions.c](reactions.c)
+
+| Function | What it does |
+|---|---|
+| `Scissortail_LaunchOffWall` | Launches off its wall normal in motion 0x22, tilts downward into motion 0x23, and falls vertically onto floorY before entering action 4 |
+| `Scissortail_KnockbackAndFall` | Knocked away from t->partner in motion 0x24: steps horizontally at 10 units per frame for 9 frames, then drops straight to floorY and enters action 4 |
+| `Scissortail_StepBackAndFall` | Offsets the scissortail from t->partner along D_006DE710, travels 150 units away over its fall duration in motion 0x24, and enters action 4 on landing |
+| `Scissortail_StepSurfaceTurn` | Plays surface-turn or flip motions and restores the queued step and alignment quaternion |
+
+### [route_walk.c](route_walk.c)
+
+| Function | What it does |
+|---|---|
+| `Scissortail_WalkRoute` | Walks along the scissortail's route in motion 8, steering toward the next route node or switching to step 3 on a wall when routes are absent, until its timer ... |
+
 ### [scissortail.c](scissortail.c)
 
 | Function | What it does |
@@ -136,5 +176,19 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 **File 1 only.**
 
 Drafts that do not match the game yet: `Char_FindAimTarget`.
+
+### [step_tables_f1.c](step_tables_f1.c)
+
+**File 1 only.**
+
+### [step_tables_f2.c](step_tables_f2.c)
+
+**File 2 only.**
+
+### [wall_probe.c](wall_probe.c)
+
+| Function | What it does |
+|---|---|
+| `Scissortail_ProbeNearestWall` | Probes four cardinal segments around the scissortail, writes the nearest wall normal and hit point when requested, and returns the signed heading delta toward ... |
 
 Made by `tools/signs.py`.

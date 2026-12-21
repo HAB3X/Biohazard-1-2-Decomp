@@ -13,7 +13,8 @@ typedef struct {
     f32 v[4];
 } Quad;
 extern Quad *D_0023B028;
-void configure_all_animation_tracks_from_category_motion_descriptor_candidate(Thing *t, s32 motion, f32 start, f32 blend);
+void Effect_SetupMotionTracks(Thing *t, s32 motion, f32 start,
+        f32 blend);
 
 #ifdef VERSION_F2
 void select_all_track_motion_from_actor_bank51c_adapter_candidate_0055E740(Thing *t, s32 motion, f32 start, f32 blend);
@@ -45,7 +46,7 @@ void initialize_actor_parity_idle_motion64(Thing *t) {
 #ifdef VERSION_F2
     select_all_track_motion_from_actor_bank51c_adapter_candidate_0055E740(t, 0x64, 0.0f, 0.0f);
 #else
-    configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, 0x64, 0.0f, 0.0f);
+    Effect_SetupMotionTracks(t, 0x64, 0.0f, 0.0f);
 #endif
     activate_actor_animation_track_banks((DrawObjFull *)t);
 }

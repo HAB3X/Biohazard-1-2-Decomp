@@ -28,7 +28,6 @@ void push_players_behind_wall(PushWall *wall);
 
 /* match: declared as bytes; as an array of PushWall the store of `on` takes one more instruction */
 extern u8 gPushWalls[0x40];
-extern DrawObjFull gPlayers[];
 extern u32 D_0023BE14;          /* how many players and partners there are */
 
 /* Turns on a wall of the given kind where actor *obj stands.
@@ -60,6 +59,8 @@ void clear_push_wall(s8 kind) {
    differently (both are the same call), so the two are not shared.
    File 2 only. */
 #ifdef VERSION_F2
+/* File 1's copy of the same call: turns every wall off.
+   File 2 only. */
 void clear_push_walls(void) {
     memset(gPushWalls, 0, sizeof(gPushWalls));
 }

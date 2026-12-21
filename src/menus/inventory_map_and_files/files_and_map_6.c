@@ -47,7 +47,6 @@ typedef struct {
 } MapView;
 
 extern MapData gMapScreen;
-extern MapDef *D_00720B18[];       /* gMapScreen.defs */
 extern DrawObjFull gPlayers[];
 f32 read_selected_map_view_float_scale(s32 map);
 

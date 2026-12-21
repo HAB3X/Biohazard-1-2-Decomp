@@ -17,6 +17,7 @@
  *   jtbl_006E4C60   the steps of action 10 */
 
 #include "common.h"
+#include "enemy_knock.h"
 #include "ver.h"
 #include "thing.h"
 #include "options.h"
@@ -38,7 +39,6 @@ typedef struct {
 } ThingSpeed;
 
 extern void (*D_006E49E0[])(Thing *t);
-extern u8 D_006E4C78[];
 extern EnemySet gEnemySets[];
 extern s8 *D_0023AD30[2];
 extern f32 D_00239E7C;          /* -9.8 */
@@ -88,7 +88,7 @@ void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing 
 void Coll_GetFloorHeight(f32 *p, u8 *kind, s32 want);
 void Enemy_Wither(Thing *t);
 void Zone_CheckFloorSwitches(Thing *t);
-void build_rotated_actor_displacement_candidate_0062CA30(Thing *t);
+void Char_RotatedDisplacement(Thing *t);
 void Enemy_RunKnockbacks();
 void compose_actor_model_node_basis_from_signed16_angle_triple_candidate(Thing *t, u8 arg, void *p);
 void send_once_actor_event_from_four_scenario_tables_candidate(Thing *t, s32 mode);
@@ -179,7 +179,7 @@ void Zombie_Update(Thing *t) {
         Zone_CheckFloorSwitches(t);
     }
     if (t->unkC82 == 0) {
-        build_rotated_actor_displacement_candidate_0062CA30(t);
+        Char_RotatedDisplacement(t);
     }
     enqueue_work_pointer_with_tags2_7(t);
     Enemy_RunKnockbacks(t, D_006E4C78, t->unkD1C);

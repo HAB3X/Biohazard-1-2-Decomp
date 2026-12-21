@@ -40,6 +40,14 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `run_named_configuration_confirmation_and_name_edit_candidate` | Asks to confirm a configuration (yes or back), then opens its name editor when it can be renamed |
 | `run_default_configuration_name_and_confirmation_candidate` | Names a new configuration from scratch: name it, choose to keep or retype it, and on cancel ask what to do with the ones already saved |
 
+### [connection_text_f1.c](connection_text_f1.c)
+
+**File 1 only.**
+
+### [connection_text_f2.c](connection_text_f2.c)
+
+**File 2 only.**
+
 ### [countdown_and_sprites.c](countdown_and_sprites.c)
 
 | Function | What it does |
@@ -47,7 +55,10 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `Net_DrawCountdown` | Draws the countdown (seconds left, two digits at most) centred on the lower screen |
 | `emit_scaled_sprite` | A textured rectangle at depth z (0 is the far plane, negative wraps to the near end), x scaled to the screen's width, sent with the given packet header |
 | `emit_scaled_browser_textured_sprite_packet_with_caller_depth` | Draws a scaled browser sprite at the depth the caller gives, with the browser's own sprite settings |
+| `Browser_EmitSolidRect` | Draws a scaled browser rectangle in one colour at the depth the caller gives (0 is the far plane, negative wraps to the near end) |
 | `Sprite_DrawScaledAlt` | The same rectangle with the second packet header; only File 1 has this copy |
+
+Drafts that do not match the game yet: `Prim_Tri`.
 
 ### [end_of_netwk_short.c](end_of_netwk_short.c)
 
@@ -108,6 +119,14 @@ Drafts that do not match the game yet: `func_005D22C0`.
 | `presence_list_reset` | The friend list's first step: removes the old widgets, darkens the screen and starts the sound |
 | `leave_joined_room_after_fade` | Waits for the sound, asks the server to let the player leave the room (func_0055B020), then goes back to the front end's step 1 |
 
+### [error_html_tables_f1.c](error_html_tables_f1.c)
+
+**File 1 only.**
+
+### [error_html_tables_f2.c](error_html_tables_f2.c)
+
+**File 2 only.**
+
 ### [front_end_menu_widgets_f1.c](front_end_menu_widgets_f1.c)
 
 **File 1 only.**
@@ -149,9 +168,33 @@ Drafts that do not match the game yet: `func_005D22C0`.
 
 **File 1 only.**
 
+### [frontend_text_tables_f1.c](frontend_text_tables_f1.c)
+
+**File 1 only.**
+
+### [frontend_text_tables_f2.c](frontend_text_tables_f2.c)
+
+**File 2 only.**
+
 ### [item_label.c](item_label.c)
 
 Drafts that do not match the game yet: `lookup_grouped_obfuscated_item_label_or_scenario_item_literal`.
+
+### [lobby_caption_tables_f1.c](lobby_caption_tables_f1.c)
+
+**File 1 only.**
+
+### [lobby_caption_tables_f2.c](lobby_caption_tables_f2.c)
+
+**File 2 only.**
+
+### [lobby_const_tables_f1.c](lobby_const_tables_f1.c)
+
+**File 1 only.**
+
+### [lobby_const_tables_f2.c](lobby_const_tables_f2.c)
+
+**File 2 only.**
 
 ### [lobby_music_f2.c](lobby_music_f2.c)
 
@@ -160,6 +203,30 @@ Drafts that do not match the game yet: `lookup_grouped_obfuscated_item_label_or_
 | Function | What it does |
 |---|---|
 | `func_0058AD50` | Plays music 10 on stream 0 (request_stream_or_prior_transition keeps it going if it already plays) |
+
+### [lobby_param_tables_f1.c](lobby_param_tables_f1.c)
+
+**File 1 only.**
+
+### [lobby_param_tables_f2.c](lobby_param_tables_f2.c)
+
+**File 2 only.**
+
+### [lobby_ptr_tables_f1.c](lobby_ptr_tables_f1.c)
+
+**File 1 only.**
+
+### [lobby_ptr_tables_f2.c](lobby_ptr_tables_f2.c)
+
+**File 2 only.**
+
+### [lobby_table_data_f1.c](lobby_table_data_f1.c)
+
+**File 1 only.**
+
+### [lobby_table_data_f2.c](lobby_table_data_f2.c)
+
+**File 2 only.**
 
 ### [mail_wait_f1.c](mail_wait_f1.c)
 
@@ -370,7 +437,7 @@ Drafts that do not match the game yet: `NetScreens_LoadTextures`.
 | `change_avatar_anim` | Switches the avatar to motion mot from frame a, blended over b frames, unless it plays it already, and restarts its animation layers |
 | `update_avatar_anim_and_motion` |  |
 | `latch_anim_target_frame_cross` | Sets the avatar's event latch once its animation passes frame a |
-| `apply_root_motion_to_position` | The same code as GAME.BIN's build_rotated_actor_displacement_candidate_0062CA30: turns the character's root travel into the world and adds it to the ... |
+| `apply_root_motion_to_position` | The same code as GAME.BIN's Char_RotatedDisplacement: turns the character's root travel into the world and adds it to the character's position |
 | `commit_avatar_displacement` | Moves the lobby character by its pending moves: unkD8 turned by its rotation and unkE4 as it is; then rebuilds its matrix and its forward vector (unkA8) |
 | `consume_model_root_translation_delta` | The same code as consume_model_root_translation_delta, other symbols |
 | `copy_track_node_transforms` |  |
@@ -399,6 +466,7 @@ Drafts that do not match the game yet: `NetScreens_LoadTextures`.
 | `draw_overlay_rectangles` | Draws the entries of an overlay's list as textured sprites or solid rectangles |
 | `draw_black_overlay_chain` | Draws the black boxes of the list D_005DA054 |
 | `submit_visible_lobby_avatars` |  |
+| `Lobby_DrawAvatarModel` | Draws a lobby avatar's model with its skin matrices (kept in the lobby work area at +0x12A40): each part that has a packet group and is shown, with its ... |
 | `load_lobby_dictionary_into_workspace` | Reads the lobby dictionary's image file into the workspace (File 1: +0x47640, File 2: +0x32100) |
 | `select_lobby_song` | Selects lobby song i: keeps its table entry (D_005DB040) in the work at +0x8C8 and loads sound bank i |
 | `load_lobby_scene_files` |  |
@@ -445,6 +513,7 @@ Drafts that do not match the game yet: `NetScreens_LoadTextures`.
 | `latch_mode_3_4_13_event` |  |
 | `func_0054E470` |  |
 | `func_0054E4C0` |  |
+| `CallBack_Event_Login` | The lobby server's answers while logging in (res.val -1 for a refusal, res.id which answer) |
 | `func_0054E750` |  |
 | `func_0054E8D0` |  |
 | `func_0054E8E0` | A lobby callback: someone else left the room |
@@ -452,6 +521,7 @@ Drafts that do not match the game yet: `NetScreens_LoadTextures`.
 | `func_0054EC70` |  |
 | `start_request_timeout` | Starts a wait of 0xE10 frames and clears its time-out flag |
 | `wait_request_or_leave` | Counts the wait down by one frame; when it runs out sets the flag, enters screen mode 4 and returns 1 |
+| `record_battle_result` | Fills in the record of the match just played (BattleResult) and hands it to the lobby client to send; also copies the stage numbers to the screen (w) and sets ... |
 | `func_0054EFD0` | Which kinds the accounts (D_0068BA70, 0x104 bytes each, D_0023C0C0 of them) have: 1 for state 1 or 3, 2 for state 2 or 3 |
 | `func_0054F080` |  |
 | `func_0054F0E0` |  |
@@ -507,7 +577,7 @@ Drafts that do not match the game yet: `NetScreens_LoadTextures`.
 | `draw_popup_menu_and_help` | Draws the popup menu's list of items, the chosen one highlighted, and item n's two lines of help |
 | `draw_text_segments` | Draws the parsed segments (up to 30): applies each one's layout flags (alignment, size, colour, line breaks), then the text |
 
-Drafts that do not match the game yet: `split_text_into_segments`.
+Drafts that do not match the game yet: `Session_PickVariant`, `split_text_into_segments`.
 
 ### [option_screen_f2.c](option_screen_f2.c)
 
@@ -530,6 +600,14 @@ Drafts that do not match the game yet: `split_text_into_segments`.
 | `tagAct_103` | The server's layout tag 103: has the layout draw an image |
 | `tagAct_140` | The server's layout tag 140: tells the layout an input field ends |
 
+### [overlay_box_tables_f1.c](overlay_box_tables_f1.c)
+
+**File 1 only.**
+
+### [overlay_box_tables_f2.c](overlay_box_tables_f2.c)
+
+**File 2 only.**
+
 ### [overlay_dialogs_f2.c](overlay_dialogs_f2.c)
 
 **File 2 only.**
@@ -541,6 +619,10 @@ Drafts that do not match the game yet: `split_text_into_segments`.
 | `DownloadDialog_Run` | Runs the file download box when one is waiting and the screen allows it |
 | `Dialog_EndToFrontEnd` | Ends the dialogs over the screen and goes back to the front end's lobby state |
 | `tick_minute_flag` | While on, counts 1800 frames (a minute at 30 a second), then raises a flag and starts again |
+
+### [plaza_scene_tables_f1.c](plaza_scene_tables_f1.c)
+
+**File 1 only.**
 
 ### [quit_input.c](quit_input.c)
 

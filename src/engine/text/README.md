@@ -8,6 +8,34 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 ## Files here
 
+### [card_message_groups_f1.c](card_message_groups_f1.c)
+
+**File 1 only.**
+
+### [card_message_tables_f1.c](card_message_tables_f1.c)
+
+**File 1 only.**
+
+### [card_message_tables_f2.c](card_message_tables_f2.c)
+
+**File 2 only.**
+
+### [card_prompt_tables_f1.c](card_prompt_tables_f1.c)
+
+**File 1 only.**
+
+### [card_prompt_tables_f2.c](card_prompt_tables_f2.c)
+
+**File 2 only.**
+
+### [extra_char_tables_f1.c](extra_char_tables_f1.c)
+
+**File 1 only.**
+
+### [extra_char_tables_f2.c](extra_char_tables_f2.c)
+
+**File 2 only.**
+
 ### [font.c](font.c)
 
 | Function | What it does |
@@ -80,6 +108,14 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 Drafts that do not match the game yet: `append_gs_image_upload_dma_packet`, `set_up_main_list_in_own_memory`, `draw_expanded_glyphs_with_shadow`.
 
+### [gallery_label_tables_f2.c](gallery_label_tables_f2.c)
+
+**File 2 only.**
+
+### [hdd_prompt_tables_f2.c](hdd_prompt_tables_f2.c)
+
+**File 2 only.**
+
 ### [knjsub.c](knjsub.c)
 
 | Function | What it does |
@@ -87,11 +123,51 @@ Drafts that do not match the game yet: `append_gs_image_upload_dma_packet`, `set
 | `sjis2jis_nec` | Converts a Shift JIS code to a JIS X 0208 code in the NEC arrangement |
 | `ascii2sjis_sce` | Returns the Shift JIS code that Sony's font has for an ASCII or half-width katakana character |
 
+### [language_tables_f2.c](language_tables_f2.c)
+
+**File 2 only.**
+
+### [menu_labels_f1.c](menu_labels_f1.c)
+
+**File 1 only.**
+
+### [menu_prompt_tables_f1.c](menu_prompt_tables_f1.c)
+
+**File 1 only.**
+
+### [option_label_tables_f2.c](option_label_tables_f2.c)
+
+**File 2 only.**
+
+### [ranking_label_tables_f2.c](ranking_label_tables_f2.c)
+
+**File 2 only.**
+
+### [room_archive_label_tables_f1.c](room_archive_label_tables_f1.c)
+
+**File 1 only.**
+
+### [room_archive_label_tables_f2.c](room_archive_label_tables_f2.c)
+
+**File 2 only.**
+
+### [scenario_label_tables_f2.c](scenario_label_tables_f2.c)
+
+**File 2 only.**
+
 ### [sjis_to_jis.c](sjis_to_jis.c)
 
 | Function | What it does |
 |---|---|
 | `Font_SjisToJis` | Converts a Shift JIS code (the first byte gives the row pair, the second the column) to a JIS X 0208 code |
+
+### [status_label_tables_f1.c](status_label_tables_f1.c)
+
+**File 1 only.**
+
+### [story_line_tables_f2.c](story_line_tables_f2.c)
+
+**File 2 only.**
 
 ### [tagged_text.c](tagged_text.c)
 

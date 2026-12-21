@@ -188,7 +188,8 @@
     u8 unkC9B; /* 0xC9B */
     u8 o_unkC9C; /* 0xC9C */
     s8 unkC9D; /* 0xC9D: frames to the next look at its target */
-    u8 f2padCBA[0x2];
+    s8 unkCBA; /* 0xCBA (File 2 only): the alpha hunter keeps its appearance fade here */
+    u8 unkCBB; /* 0xCBB (File 2 only) */
     s8 unkCA0; /* 0xCA0 */
     u8 unkCA1; /* 0xCA1 */
     u8 f2padCBE[0x26];
@@ -220,6 +221,9 @@
     u8 o_unkD7D; /* 0xD7D: standing on a kind-0x81 floor */
     u8 f2padD96[0x1A];
 #else
+#ifdef VERSION_F1_PAL
+    u8 palpadB1D[0x18]; /* PAL File 1 moves the rest by 0x18 (as Enemy in enemy.h) */
+#endif
     u8 unkB1D; /* 0xB1D: (Thing_TakeCandidateTarget) the candidate's number */
     u8 unkB1E; /* 0xB1E */
     u8 unkB1F; /* 0xB1F: (bit 3: where the hit landed) */
@@ -355,5 +359,9 @@
     u8 o_unkD7B; /* 0xD7B: (Zombie_RunScriptCommand) tries */
     u8 padD7C;
     u8 o_unkD7D; /* 0xD7D: standing on a kind-0x81 floor */
+#ifdef VERSION_F1_PAL
+    u8 padD7E[0xD90 - 0xD7E + 0x8];
+#else
     u8 padD7E[0xD90 - 0xD7E];
+#endif
 #endif

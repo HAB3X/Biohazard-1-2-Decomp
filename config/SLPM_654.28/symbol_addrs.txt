@@ -10902,8 +10902,8 @@ derive_M2V_two_software_double_aspect_values_from_code_and_dimensions_candidate 
 MPV_copy_handle_error_record_20_bytes_candidate = 0x00158BF8; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 MPV_copy_public_video_metadata_84_bytes_candidate = 0x00158F28; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-MPV_publish_M2V_metadata_bitrate_VBV_and_GOP_fields_candidate = 0x0015B650; // type:func
+// src: DW4 src/cri/mpv.c mpv_GetLowerInf, called the same way after M2V_DecodePicAtr
+mpv_GetLowerInf = 0x0015B650; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 movie_return_only_entry_160AD8_candidate = 0x00160818; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -11077,8 +11077,8 @@ flmatRotZYX33 = 0x00190700; // type:func
 Mat_InvertRigid = 0x00190BF0; // type:func guess
 // src: BEHAVIOUR row 0 (X) is a normalised, row 2 the cross product of a and b: b lies in the XY plane; the old name had 48 letters (review-44)
 Mat_MakeBasisXAxisXY = 0x00190F50; // type:func
-// src: COMMUNITY unverified community label (probable)
-build_orthonormal_basis_from_xz_inputs_candidate = 0x00191030; // type:func
+// src: BEHAVIOUR builds an orthonormal 4x4 basis matrix from X and Z input vectors on VU0
+Mat_BuildBasisXZ = 0x00191030; // type:func
 // src: BEHAVIOUR row 1 (Y) is a normalised, row 0 the cross product of a and b: b lies in the YZ plane (review-44)
 Mat_MakeBasisYAxisYZ = 0x00191110; // type:func
 // src: BEHAVIOUR row 2 (Z) is b normalised, row 0 the cross product of a and b: a lies in the ZY plane (review-44)
@@ -13237,3 +13237,18 @@ gModelPartPool = 0x0029B140;
 gMaterialInUse = 0x004BDA90;
 // src: BEHAVIOUR body: frees the movies' GS memory (review-49)
 Movie_FreeGsMemory = 0x00347950; // type:func
+npio2_hw = 0x0021AD80;
+gBootImagePalette = 0x00213720;
+gBootImagePixels = 0x00213760;
+gSwizzle4NibblesEven = 0x00212F00;
+gSwizzle4NibblesOdd = 0x00213100;
+
+// src: DATA card screen message tag and colour strings in save_screens.c
+gCardTagSlot = 0x00234B28;
+gCardColorRed = 0x00234B30;
+gCardFullWidthOne = 0x00234B38;
+gCardColorWhite = 0x00234B40;
+gCardTagClusters = 0x00234B48;
+gCardDecimalFmt = 0x00234B50;
+gCardTagPressButton = 0x00234B58;
+D_0023AB4C = 0x0023AB4C; // size:0x4

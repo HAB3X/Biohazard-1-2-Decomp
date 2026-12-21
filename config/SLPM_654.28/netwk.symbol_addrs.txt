@@ -1227,6 +1227,8 @@ store_plaza_joined_users = 0x0054DC70; // type:func guess
 start_request_timeout = 0x0054ECE0; // type:func guess
 // src: BEHAVIOUR read the code and its callers (review 57 fixes) (review-57)
 wait_request_or_leave = 0x0054ED00; // type:func guess
+// src: BEHAVIOUR fills the match record (memset 0x84, the shop slots' IDs and handles) and passes it to cnLBS_Set_BattleResult
+record_battle_result = 0x0054ED50; // type:func
 // src: PAL-SERVER netwk 0x005B6F90 GUESS (confidence: medium)
 // src: BEHAVIOUR menus: the comment above it and the body say what it does
 apply_markup_tag = 0x0054F2C0; // type:func guess
@@ -3117,7 +3119,7 @@ draw_black_overlay_chain = 0x00548610; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 submit_visible_lobby_avatars = 0x005486F0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
-prepare_avatar_bone_matrices_and_submit_visible_submeshes = 0x005487D0; // type:func guess
+Lobby_DrawAvatarModel = 0x005487D0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 load_lobby_dictionary_into_workspace = 0x005489A0; // type:func guess
 // src: BEHAVIOUR read the code and its callers (review 57 fixes)
@@ -3219,6 +3221,8 @@ empty_registered_session_callback = 0x0054DE80; // type:func guess
 latch_mode3_event = 0x0054DE90; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 latch_mode_3_4_13_event = 0x0054DEE0; // type:func guess
+// src: BEHAVIOUR the lobby client's login callback: answers 0 to 5 and refusals 7 to 9 move the login steps, ask for the login warning and keep the decided user ID and handle
+CallBack_Event_Login = 0x0054E540; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 // src: BEHAVIOUR menus: the comment above it and the body say what it does
 copy_markup_tag = 0x0054F1A0; // type:func guess
@@ -3280,7 +3284,7 @@ read_profile_blob_signed_mode_byte = 0x00552C40; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 read_session_selection_count = 0x00552C60; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
-choose_session_variant_avoiding_previous_choices_candidate = 0x00552C80; // type:func guess
+Session_PickVariant = 0x00552C80; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 resolve_current_selection_entry = 0x00552E20; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
@@ -3352,7 +3356,7 @@ draw_page_image = 0x00577960; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 emit_scaled_browser_textured_sprite_packet_with_caller_depth = 0x00598DC0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
-emit_scaled_browser_solid_rectangle_packet_with_caller_depth = 0x00599040; // type:func guess
+Browser_EmitSolidRect = 0x00599040; // type:func guess
 // src: BEHAVIOUR the front end's task: set-up, then frames
 run_front_end_task = 0x00599570; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
@@ -4648,3 +4652,4 @@ BrowserDlg_DrawPortalTop = 0x0057BEC0; // type:func guess
 Prim_Sprite = 0x00574550; // type:func guess
 // src: MH2 Dialog_ChoiceStep (include/capcom/browser.h BDLG_MODE_CHOICE): it is entry 3 of gDialogModeSteps (0x005E1A00, read from the linked ELF) and its calls are the box's answer: Dialog_ResetBoxState, historyBack, To_ReqCancelWait
 Dialog_ChoiceStep = 0x00566C00; // type:func guess
+rmtbl = 0x005E6C90;

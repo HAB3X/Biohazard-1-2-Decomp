@@ -188,65 +188,8 @@ void Job_SpawnShotAndEffectsFromTables(s32 *j) {
 }
 
 extern u8 gGamePlayerNo[];
-/* A confirmation task: the step, and the messages for its two exits. */
-typedef struct {
-    u8 unk0[4];
-    s8 step;            /* 0x04 */
-    u8 unk5[0x64 - 5];
-    s32 msg;            /* 0x64 */
-    u16 msgNo;          /* 0x68 */
-    u16 unk6A;
-    u16 msgYes;         /* 0x6C */
-} ConfirmJob;
-
 extern DrawObjFull gPlayers[];
-void set_callback_cancel_phase(void *j, s32 a, s32 b);
-void Char_Recover(void *o, s32 a, s32 b);
-void Job_Clear(void *j);
 void Actor_QueueReaction(void *o, u8 code);
-void initialize_confirmation_selection_and_register_draw_callback_candidate(void *j, s8 side, s32 b);
-s8 tick_confirmation_input_and_route_parent_task_phase_candidate(void *j, s8 yes, s8 no);
-void display_indexed_task_message_and_two_confirmation_strings_candidate(s32 msg, u16 color);
-void TimedText_ShowMode0(s32 a, s32 d);
-
-/* Runs a yes/no confirmation task for the lead player, ending it when the player's status flag clears.
-   File 1 only. */
-void Job_AskThenRecoverPlayer(ConfirmJob *j);
-/* A job that asks the player to confirm: when the character's status lacks bit 2 it shows its first message and
-   ends; otherwise it asks, and on the answer that continues it restores the character (Char_Recover) and shows the
-   other message. A draft: 2 instructions extra.
-   File 1 only. */
-#ifdef NON_MATCHING   /* 2 words extra: the switch compares go out with nops in the branch delay slots, where the original fills them with the constants 2 and 3 shared with the call arguments */
-void Job_AskThenRecoverPlayer(ConfirmJob *j) {
-    DrawObjFull *o = &gPlayers[gGame.playerNo];
-
-    set_callback_cancel_phase(j, 3, 0);
-    if (!(o->status & 2)) {
-        TimedText_ShowMode0(j->msgYes, 0x3C);
-        j->step = 3;
-    }
-    switch (j->step) {
-    case 0:
-        initialize_confirmation_selection_and_register_draw_callback_candidate(j, 1, 3);
-        display_indexed_task_message_and_two_confirmation_strings_candidate(j->msg, 1);
-        Actor_QueueReaction(o, 5);
-        o->reactionPending = 2;
-        j->step++;
-        return;
-    case 1:
-        tick_confirmation_input_and_route_parent_task_phase_candidate(j, 2, 3);
-        display_indexed_task_message_and_two_confirmation_strings_candidate(j->msg, 1);
-        return;
-    case 2:
-        Char_Recover(o, 3, 3);
-        TimedText_ShowMode0(j->msgNo, 0x3C);
-    case 3:
-        Job_Clear(j);
-        Actor_QueueReaction(o, 0);
-        return;
-    }
-}
-#endif
 
 extern u8 *D_006D4F00[];
 extern s8 D_0023A790[8];
@@ -520,7 +463,90 @@ void Effect_PlaceAtWeaponMuzzle(Obj250L *p) {
 extern u8 D_006D4D00[];           /* pairs: resource id, variant */
 extern u8 gEffectMasks[];
 extern u8 Effect_DrawQueuedPart[];
-extern u8 tick_actor_owned_effect_channel_parent_state_latch_and_five_tick_mirror_spawn_candidate[];
+void Effect_RunOwnedBurst(Obj250L *p);
+s32 Effect_SamplePartPose(Obj250L *e, void *part, s32 id);
+void Effect_ReleaseParts(Obj250L *p);
+void Effect_CreateOwnedByMode(void *owner, f32 *m, f32 *ofs, s32 mode, u32 sel);
+
+/* An effect's parts: their ids, then the parts. */
+typedef struct {
+    s16 ids[16];
+    void *parts[16];
+} EffectPartSet;
+
+/* The update of an effect made by Effect_CreateOwnedByMode. A leader (unk5 0) stays at its holder's weapon muzzle
+   and every 5 frames makes a follower of the next of four variants there; it ends once its holder (target) is no
+   longer in step 2/2 (latched in the byte at 0x1E0). A follower (unk5 1) only lives out timer1. Each frame the parts'
+   poses are sampled and timer2 goes up by 2.
+   File 1 only. */
+/* match: the declaration order (holder, parts, index) gives the original's registers. */
+void Effect_RunOwnedBurst(Obj250L *p) {
+    u8 *t = p->target;
+    EffectPartSet *ps;
+    s32 i;
+
+    switch (p->act[0]) {
+    case 0:
+        p->act[0]++;
+        p->visible = 1;
+        p->unk1F8 = ((s32 *)p->unk1F4)[6];
+        p->timer3 = 5;
+        p->unk174[0x1E0 - 0x174] = 0;
+    case 1:
+        if (p->unk174[0x1E0 - 0x174] == 0) {
+            if (t[8] != 2 || t[9] != 2) {
+                p->unk174[0x1E0 - 0x174] = 1;
+            }
+        }
+        switch (p->act[1]) {
+        case 0:
+            p->visible = 1;
+            p->act[1]++;
+            p->pos = *(Vec3 *)p->ofs;
+        case 1:
+            break;
+        default:
+            goto end;
+        }
+        if (p->unk5 == 0) {
+            if (p->visible && --p->timer1 < 0) {
+                p->visible = 0;
+            }
+            if (p->unk174[0x1E0 - 0x174] != 0) {
+                p->act[0]++;
+                p->act[1] = 0;
+                p->visible = 0;
+                return;
+            }
+            if (--p->timer3 <= 0) {
+                p->timer3 = 5;
+                p->timer0++;
+                if (p->timer0 >= 4) {
+                    p->timer0 = 0;
+                }
+                Effect_PlaceAtWeaponMuzzle(p);
+                Effect_CreateOwnedByMode(t, (f32 *)p->mtx, p->ofs, p->unk4, p->timer0 | 0x80000000);
+            }
+        } else if (--p->timer1 < 0) {
+            p->act[0]++;
+            p->act[1] = 0;
+            p->visible = 0;
+            return;
+        }
+        ps = (EffectPartSet *)p->partIds;
+        for (i = 0; i < p->nparts; i++) {
+            p->unkF4[i] = Effect_SamplePartPose(p, ps->parts[i], ps->ids[i]);
+        }
+        p->timer2 += 2;
+        break;
+    case 2:
+        Effect_ReleaseParts(p);
+        Effect_Free(p);
+        break;
+    }
+end:;
+}
+
 
 /* Creates an effect owned by a character, picked from a table by its mode and variant, at an offset and optional
    matrix.
@@ -544,7 +570,7 @@ void Effect_CreateOwnedByMode(void *owner, f32 *m, f32 *ofs, s32 mode, u32 sel) 
         Effect_FindDefinition(p, def, p->unk206);
         first = def[0];
         second = def[1];
-        p->update = tick_actor_owned_effect_channel_parent_state_latch_and_five_tick_mirror_spawn_candidate;
+        p->update = Effect_RunOwnedBurst;
         p->unk4 = mode;
         p->draw = Effect_DrawQueuedPart;
         p->timer0 = idx;

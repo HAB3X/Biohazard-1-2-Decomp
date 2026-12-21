@@ -100,6 +100,10 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 ### [one_line_of_text.c](one_line_of_text.c)
 
+| Function | What it does |
+|---|---|
+| `Prim_Sprite` | Draws a part of the current texture (u0, v0 to u1, v1) in the rectangle at (x, y) of size w, h, at the far plane (zMax), x scaled to the screen's width; always ... |
+
 Drafts that do not match the game yet: `Page_DrawTextLine`.
 
 ### [page_background.c](page_background.c)
@@ -124,8 +128,7 @@ Drafts that do not match the game yet: `Page_DrawTextLine`.
 | Function | What it does |
 |---|---|
 | `DlgPage_Draw` | The page's draw task: draws the items' backgrounds from the last one, then the items in order, shading the chosen one |
-
-Drafts that do not match the game yet: `DlgMenu_Draw`.
+| `DlgMenu_Draw` | The menu window's draw task: its frame, its three lines and a box around the chosen one |
 
 ### [queueing_the_passes.c](queueing_the_passes.c)
 

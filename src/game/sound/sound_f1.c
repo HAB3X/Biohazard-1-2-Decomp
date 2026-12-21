@@ -12,12 +12,11 @@
 #include "ver.h"
 #include "gamedecl.h"
 #include "vu0.h"
+#include "actor_motion_step.h"
 
 extern Npc *gNpcList;
 extern s16 D_23AAE0[4];
 void request_class1_actor_sound(void *o, s32 id, s32 flag);
-extern Obj250L *D_0023BDDC;
-extern u16 D_23AAE8[4];
 
 /* A key of a drop: the height it reaches and the frame it is reached at (a negative frame ends the list). */
 typedef struct {
@@ -47,7 +46,6 @@ typedef struct {
 
 extern DropKey *D_0023AB08;
 extern u8 D_00470090[];
-extern u8 gOptionsHalfRate[];
 void bind_model_slot_to_external_pose_and_copy_current_pose(s32 slot, void *pose);
 void unbind_model_slot_and_clear_external_pose_pointer(s32 slot);
 void EvFlag_PutAsOurs(s32 id, s32 on);
@@ -95,54 +93,6 @@ void repeat_npc_sound(Obj250L *e) {
         break;
     }
 }
-#ifdef NON_MATCHING   /* 21 words (the original fills the delay slot of the no-target test with the load of the finished state); next: try a goto from the loop */
-
-/* Follows an actor of the effect's kind and, every 30 frames while the actor is below height -199, plays one of two sounds at its position; ends when no such actor exists.
-   File 1 only. */
-void emit_random_sound_below_height(Obj250L *e) {
-    Obj250L *target;
-    f32 at[3];
-
-    switch (e->act[0]) {
-    case 0:
-        for (target = D_0023BDDC; target != NULL; target = target->next) {
-            if (target->active != 0 && target->unk30 == D_23AAE8[e->unk4]) {
-                break;
-            }
-        }
-        if (target == NULL) {
-            e->act[0] = 2;
-            return;
-        }
-        e->target = target;
-        e->timer0 = 0;
-        e->act[0]++;
-    case 1:
-        target = e->target;
-        flmatGetTrans(at, (f32 *)target->mtx);
-        at[0] += target->pos.x;
-        at[1] += target->pos.y;
-        at[2] += target->pos.z;
-        if (e->timer0 == 0) {
-            if (at[1] < -199.0f) {
-                if (random_number(1) & 1) {
-                    request_bank2_sound_remapped(at, 0x2E);
-                } else {
-                    request_bank2_sound_remapped(at, 0x2F);
-                }
-                e->timer0 = 0x1E;
-                return;
-            }
-            return;
-        }
-        e->timer0--;
-        return;
-    case 2:
-        Task_Free(e);
-        break;
-    }
-}
-#endif
 
 /* Lowers a bound model slot along the keyed heights while the task is awake; at the last key it raises its event flag
    and sounds 0x82, a step later it writes the matrix back and ends.

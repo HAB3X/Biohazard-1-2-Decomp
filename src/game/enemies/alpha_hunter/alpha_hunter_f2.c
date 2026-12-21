@@ -37,7 +37,6 @@ s32 Thing_PickTarget(ActorD *a, s32 range);
 s16 sample_factor_scaled_actor_timer_from_eight_value_row_candidate(u8 row);
 void AlphaHunter_AimBodyAtTarget();
 s32 func_005F1230(ActorD *a);
-void func_003404F0(f32 *out, f32 *a, f32 *b);
 extern u8 D_0071A06E[];
 extern u8 gEnemySetsStartDelay[];
 extern void (*jtbl_0071CEE0[])(ActorD *a);
@@ -46,11 +45,10 @@ extern void (*jtbl_0071CF70[])(ActorD *a);
 extern void (*jtbl_249B48[2])(ActorD *a);
 s32 flGetHierarchySI(const f32 *pos, s8 group);
 void Nav_GetNodePos(u8 *route, u8 node);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(ActorD *a, s32 action);
+s32 conditionally_encode_actor_action_and_flush_changed_record_candidate();
 extern u8 gFrameStep;
-void AlphaHunter_SendHiddenState(ActorD *a, s32 flag);
 
-void func_0057CB50(ActorD *a, s16 motion, f32 start, f32 blend);
+void Enemy_StartMotionLayers(ActorD *a, s16 motion, f32 start, f32 blend);
 
 /* Roaming step handler: step 0 starts motion 1 and picks a route goal. Step 1 keeps the goal fresh and turns toward the
    route point, picks the next idle or roam action when its timer runs out, and arms a reaction delay once it
@@ -130,45 +128,6 @@ void AlphaHunter_StandAndAimF2(ActorD *a) {
         a->timer1 = left;
         if (left <= 0) {
             AlphaHunter_ChooseNextAction(a);
-        }
-        break;
-    }
-}
-
-/* Glides the actor to a stored point over 20 steps with a motion, then restores the action bytes saved in the actor.
-   File 2 only. */
-void AlphaHunter_GlideToSentPose(ActorD *a) {
-    a->moveFlags = 5;
-    a->unkC9E = 1;
-    switch (a->act[2]) {
-    case 0:
-        a->act[2]++;
-        a->unkCD4 = 20;
-        a->unkCC8[0] /= a->unkCD4;
-        a->unkCC8[1] /= a->unkCD4;
-        a->unkCC8[2] /= a->unkCD4;
-        a->unkCD8 /= a->unkCD4;
-        if (a->unkCE2 != 0) {
-            AlphaHunter_ChangeMotionF2(a, 3);
-            activate_actor_animation_track_banks(a);
-        } else {
-            AlphaHunter_ChangeMotionF2(a, 1);
-            activate_actor_animation_track_banks(a);
-        }
-        break;
-    case 1:
-        tick_actor_animation_tracks_candidate(a, 1.0f);
-        func_003404F0(a->pos, a->unkCC8, a->pos);
-        a->rot[1] += a->unkCD8;
-        if (--a->unkCD4 <= 0) {
-            *(Vec3 *)a->pos = *(Vec3 *)((SavedTargetThing *)a)->savedPos;
-            a->rot[1] = a->unkCD6;
-            a->act[0] = a->unkCDA;
-            a->act[1] = a->unkCDB;
-            a->act[2] = a->unkCDC;
-            a->act[3] = a->unkCDD;
-            a->timer0 = a->unkCDE;
-            a->timer1 = a->unkCE0;
         }
         break;
     }
@@ -551,6 +510,8 @@ void AlphaHunter_HideF2(ActorD *a) {
     a->unkCB0 |= 8;
 }
 
+void AlphaHunter_SendHiddenState(ActorD *a, s32 flag);
+
 /* Waiting action with four steps: starts motion 0x20, waits for the flag of its enemy set, counts down the set's delay
    in seconds, then plays out the animation and chooses an idle or roam state.
    File 2 only. */
@@ -649,7 +610,7 @@ void AlphaHunter_SetMotion(ActorD *a, s32 motion, f32 start) {
         if (a->act[0] == 5 && a->act[1] == 5 && motion == 4) {
             blend = 0.0f;
         }
-        func_0057CB50(a, motion, start, blend);
+        Enemy_StartMotionLayers(a, motion, start, blend);
         return;
     }
     tick_actor_animation_tracks_candidate(a, 1.0f);

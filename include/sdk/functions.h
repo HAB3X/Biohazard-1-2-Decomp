@@ -4847,7 +4847,7 @@ s32 func_00194A98(s32 fd);
 void func_00195088(s32 arg0);
 s32 func_001950A0(const char *s);
 void func_001966E8(void);
-void func_001966F0(void);
+void Render_GetState(void);
 s32 func_001966F8(void);
 s32 func_00196708(nl_FILE *arg0);
 void func_00196820(void *arg0, s16 arg1, s16 arg2, s32 arg3);

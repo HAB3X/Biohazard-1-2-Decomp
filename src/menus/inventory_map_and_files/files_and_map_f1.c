@@ -11,6 +11,7 @@
 #include "uiscreen.h"
 #include "sce.h"
 #include "game.h"
+#include "message.h"
 
 extern u8 D_003065D5[16];
 extern s32 D_00306620[16];
@@ -92,28 +93,13 @@ extern FilesBackground *gFilesBackground;
 /* Keeps a spark inside the box x 522..580, y 334..392 and flips its velocity on the side it hit. */
 void bounce_spark_in_box(s32 i);
 
-/* A text window of the message screen: the speaker line and the text line. */
-typedef struct {
-    u8 pad0[0x28];
-    char speaker[0x40]; /* 0x28 */
-    char text[0x80];    /* 0x68 */
-} TextWindow;
-
 extern u8 gEventFlagOwners[];
 extern s32 D_00360010[];
 extern char D_0070DBA8[];   /* "same time" */
-extern char D_0070DBB8[];   /* the same marker in Japanese */
-extern char D_0070DBC8[];   /* a bar before the text */
 
 char *strchr(const char *s, s32 c);
 void String_CopyInverted();
 
-extern u8 gOpenMenuPage[];
-void load_item_message_files(s32);
-void reset_files_background_tint(void);
-void play_bank_sound_default(s32, s32);
-void register_unique_render_callback_up(void *);
-void Inventory_DrawVirusPercent(void);
 typedef struct {
     u8 v;
     u8 pad[0x10DF];
@@ -346,6 +332,82 @@ void bounce_spark_in_box(s32 i) {
 }
 #pragma pop
 
+#ifdef NON_MATCHING /* 78 words off, two instructions short: the original works out &spr.depth and &spr.y once before the loop and keeps them in t9 and t8 across the calls; the rest is the same code in other saved registers */
+/* One player's record (stride 0x10E0), seen at its flags word. */
+typedef struct {
+    u32 flags;
+    u8 pad4[0x10E0 - 4];
+} PlayerFlagsWord;
+typedef struct FileBgSprite FileBgSprite;
+struct FileBgSprite {
+    s16 x;
+    s16 y;
+    s16 w;
+    s16 h;
+    s16 u;
+    s16 v;
+    u16 tw;
+    u16 th;
+    s32 color;
+    s32 depth;
+    s8 part;
+    s8 clut;
+    u8 flipU;
+    u8 unk1B;
+    u8 unk1C;
+    u8 flush;
+    u8 blend;
+    u8 mode;
+    void **uvSlots;
+};
+extern u8 D_0048C00E[];
+extern PlayerFlagsWord D_00477974[];
+extern FileBgSprite D_006FFB70[4];
+extern s32 D_006FFC10[8];
+void func_006AAB60(void);
+void append_background_sprite(FileBgSprite *p);
+
+/* Queues the files screen's four background sprites (D_006FFB70) after func_006AAB60, unless D_0048C00E is clear or
+   this player's flag 0x1000 is set: the second with the picture for the virus level (D_006FFC10), the third once at
+   each of the first tintSteps sparks, the others as they are.
+   File 1 only. */
+void func_006AAE20(void) {
+    FilesBackground *bg = gFilesBackground;
+    FileBgSprite *t;
+    FileBgSprite spr;
+    s32 i;
+    s32 j;
+
+    if (D_0048C00E[0] == 0) {
+        return;
+    }
+    if (D_00477974[gGamePlayerNo[0]].flags & 0x1000) {
+        return;
+    }
+    func_006AAB60();
+    for (i = 0, t = D_006FFB70; i < 4; i++, t++) {
+        switch (i) {
+        case 1:
+            spr = *t;
+            spr.depth = D_006FFC10[bg->virusLevel];
+            append_background_sprite(&spr);
+            break;
+        case 2:
+            spr = *t;
+            for (j = 0; j < bg->tintSteps; j++) {
+                spr.x = bg->pos[j].x;
+                spr.y = bg->pos[j].y;
+                append_background_sprite(&spr);
+            }
+            break;
+        default:
+            append_background_sprite(t);
+            break;
+        }
+    }
+}
+#endif
+
 /* Clears a 0x800-byte record and fills it with a snapshot of the three inventory menu data blocks, the first capped
    at 0x5C0 bytes.
    File 1 only. */
@@ -397,52 +459,6 @@ void set_window_text_en(TextWindow *window, char *id) {
         }
     }
     strcpy(window->speaker, text);
-}
-
-/* Like set_window_text_en for the Japanese text: the text after the marker line gets a bar in front of it.
-   File 1 only. */
-void set_window_text_jp(TextWindow *window, char *id) {
-    char text[0x80];
-    char line[0x80];
-    char *eol;
-    char *rest;
-
-    String_CopyInverted(id, text);
-    if (gEventFlagOwners[D_00360010[0]] == gGamePlayerNo[0] + 1) {
-        strcpy(line, text);
-        eol = strchr(line, 0xA);
-        if (eol != NULL) {
-            *eol = 0;
-            if (strcmp(line, D_0070DBB8) == 0) {
-                rest = strchr(text, 0xA) + 1;
-                sprintf(window->text, D_0070DBC8, rest);
-                return;
-            }
-        }
-    }
-    strcpy(window->text, text);
-}
-
-/* Starts the stat notification for the local player or extends its time to 300 frames.
-   File 1 only. */
-void show_virus_meter(void) {
-    GameState *g = &gGame;
-
-    if (*(u8 *)0x3065A2 == 0 && g->unkBD == 0 && gOpenMenuPage[0] == 0) {
-        load_item_message_files(0);
-        if (g->unkB0 != 0) {
-            g->unkB2 = 0x12C;
-        } else {
-            g->unkB0 = 1;
-            g->unkB1 = 1;
-            g->unkB2 = 0x12C;
-            if (!(gPlayers[g->playerNo].status & 8)) {
-                play_bank_sound_default(9, 0);
-            }
-        }
-        reset_files_background_tint();
-        register_unique_render_callback_up(&Inventory_DrawVirusPercent);
-    }
 }
 
 /* Handles the item confirmation screen: confirm applies the item and closes it, cancel closes it; returns 0 on

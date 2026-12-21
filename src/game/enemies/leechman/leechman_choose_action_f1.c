@@ -40,7 +40,7 @@ void Leechman_StartAction(Thing *t, s32 act, s32 step);
 void Leechman_SetStepTimers(Thing *t);
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed); /* > 0: the motion has ended */
 void or_primary_animation_track_flags_82(Thing *t);
-void configure_all_animation_tracks_from_category_motion_descriptor_candidate(Thing *t, s16 motion, f32 start,
+void Effect_SetupMotionTracks(Thing *t, s16 motion, f32 start,
                                                                               f32 blend);
 
 /* Starts a motion, blending into it over 40 frames except into 5 (and from it into 6), 0xF to 0x16, 0x21 and 0x22.
@@ -62,7 +62,7 @@ void Leechman_PlayMotion(Thing *t, s32 motion,
         if ((cur == 2 || cur == 3) && (motion == 14 || motion == 0)) {
             or_primary_animation_track_flags_82(t);
         }
-        configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, motion, start, blend);
+        Effect_SetupMotionTracks(t, motion, start, blend);
     } else {
         tick_actor_animation_tracks_candidate(t, 1.0f);
     }

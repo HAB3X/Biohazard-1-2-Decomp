@@ -97,8 +97,12 @@ Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or 
 | [SFTIM_InitTtu_f2.c](SFTIM_InitTtu_f2.c) | File 2 only | `SFTIM_InitTtu` |
 | [SUD_Init_f2.c](SUD_Init_f2.c) | File 2 only | `SUD_Init` |
 | [adx_rnaa_3.c](adx_rnaa_3.c) | Both games | `CFT_Ycc420plnToYcc422pix2UserTable` |
-| [cft.c](cft.c) | Both games | `CFT_Init`, `CFT_Finish`, `CFT_GetVersionStr`, `CFT_SetMaxAlpha`, `CFT_GetMaxAlpha` and 16 more |
+| [cft.c](cft.c) | Both games | `CFT_Init`, `CFT_Finish`, `CFT_GetVersionStr`, `CFT_SetMaxAlpha`, `CFT_GetMaxAlpha` and 18 more |
 | [cft_f2.c](cft_f2.c) | File 2 only | `CFT_GetVersionStr`, `CFT_GetMaxAlpha` |
+| [cri_msg_tables_f1.c](cri_msg_tables_f1.c) | File 1 only |  |
+| [cri_msg_tables_f2.c](cri_msg_tables_f2.c) | File 2 only |  |
+| [cri_sdk_tables_f1.c](cri_sdk_tables_f1.c) | File 1 only |  |
+| [cri_sdk_tables_f2.c](cri_sdk_tables_f2.c) | File 2 only |  |
 | [func_00BF4F48_f2.c](func_00BF4F48_f2.c) | File 2 only | `mwPlyFxSetOutBufPitchHeight` |
 | [func_00BF4F48_1_f2.c](func_00BF4F48_1_f2.c) | File 2 only | `mwPlyFxSetOutBufSize` |
 | [func_0015D4E0_f2.c](func_0015D4E0_f2.c) | File 2 only | `mwPlyGetFrmSync` |
@@ -208,7 +212,7 @@ Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or 
 | [mwsffrm.c](mwsffrm.c) | Both games | `mwl_convBufFmtFromSFD`, `mwl_convPtypeFromSFD`, `mwPlyCalcYccPlane`, `mwl_convFrmInfToSFD`, `mwl_convBufFmtToSFD` and 4 more |
 | [mwsffrm_f2.c](mwsffrm_f2.c) | File 2 only | `mwPlyGetFrmSync`, `mwPlyGetNumSkipDisp` |
 | [mwsffrm_2_f2.c](mwsffrm_2_f2.c) | File 2 only | `mwl_convFrmInfToSFD` |
-| [mwsffrm_scan.c](mwsffrm_scan.c) | Both games | `mwPlySetFrmSync`, `mwsffrm_SetPicUsrInf` |
+| [mwsffrm_scan.c](mwsffrm_scan.c) | Both games | `mwPlySetFrmSync`, `mwsffrm_SetPicUsrInf`, `mwsffrm_CalcFrmCnt` |
 | [mwsffrm_scan2.c](mwsffrm_scan2.c) | Both games | `mwsffrm_DecideFrmType`, `MWSFD_GetPicUsrDat`, `MWSFD_IsEnablePicUsr`, `mwPlyRelCurFrm`, `MWSFD_GetLastFrmCnt` and 3 more |
 | [mwsffrm_scan3.c](mwsffrm_scan3.c) | Both games | `MWSFD_GetFrmSync`, `mwsffrm_CheckAinf`, `mwsffrm_CheckColAdjByFrm`, `mwsffrm_CheckColAdj`, `mwsffrm_SfhColAdj` and 4 more |
 | [mwsflsc.c](mwsflsc.c) | Both games | `mwPlyEntryFname`, `mwPlyStartSeamless`, `mwPlyEntryAfs` |
@@ -466,7 +470,7 @@ Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or 
 | [sfdtrn.c](sfdtrn.c) | Both games | `SFTRN_Init`, `SFTRN_Finish`, `sftrn_CallTrEntry`, `SFTRN_InitHn`, `sftrn_InitTrData` and 7 more |
 | [sfdtrn_scan.c](sfdtrn_scan.c) | Both games | `sftrn_BuildAll`, `sftrn_BuildSystem`, `SFTRN_CallTrSetup`, `SFTRN_CallTrtTrif` |
 | [sfdtrn_scan2.c](sfdtrn_scan2.c) | Both games | `sftrn_ConnTrnBuf`, `sftrn_ConnBufTrn`, `SFTRN_SetPrepFlg`, `SFTRN_GetPrepFlg`, `SFTRN_GetTermFlg` and 2 more |
-| [sfdtst.c](sfdtst.c) | Both games | `SFTST_Create`, `sftst_ResetHist`, `SFTST_SetTstFlg`, `SFTST_SetTolerance`, `SFTST_SetExcessErr` and 11 more |
+| [sfdtst.c](sfdtst.c) | Both games | `SFTST_Create`, `sftst_ResetHist`, `SFTST_SetTstFlg`, `SFTST_SetTolerance`, `SFTST_SetExcessErr` and 12 more |
 | [sfdtst_f2.c](sfdtst_f2.c) | File 2 only | `SFDEB_InitTst` |
 | [sfdusr.c](sfdusr.c) | Both games | `SFAOAP_Init`, `SFAOAP_Finish`, `SFAOAP_ExecServer`, `sfaoap_OutputServer`, `sfaoap_InitInf` and 9 more |
 | [sfdusr_f2.c](sfdusr_f2.c) | File 2 only | `sfaoap_ChkTermFlg` |
@@ -556,7 +560,7 @@ Built into the main executable, NETHTTP.BIN. A file whose name ends in `_f1` or 
 | [sfxcnv_scan.c](sfxcnv_scan.c) | Both games | `sfxcnv_MakeAlpLumiTbl`, `sfxcnv_MakeAlp3Tbl` |
 | [sfxcnv_scan2.c](sfxcnv_scan2.c) | Both games | `sfxcnv_MakeTable`, `sfxcnv_IsNeedUpdateTbl`, `sfxcnv_MakeZ16Tbl`, `sfxcnv_MakeZ32Tbl`, `sfxcnv_IsCnvUpHalf` |
 | [sfxcnv_scan3.c](sfxcnv_scan3.c) | Both games | `sfxcnv_CnvFrmArgb8888mbToArgb8888`, `sfxcnv_CnvFrmArgb8888mbToArgb8888mb`, `sfxcnv_CnvFrmARGB8888`, `sfxcnv_CnvFrmYUV422`, `sfxcnv_CnvFrmRGB888` and 10 more |
-| [sfxz.c](sfxz.c) | Both games | `SFXZ_Create`, `SFXZ_SetTagInf`, `sfxzmv_SetTagGrp`, `SFXZ_GetTagInf`, `sfxzmv_MakeOrgZTbl` and 13 more |
+| [sfxz.c](sfxz.c) | Both games | `SFXZ_Create`, `SFXZ_SetTagInf`, `sfxzmv_SetTagGrp`, `SFXZ_GetTagInf`, `sfxzmv_MakeOrgZTbl` and 14 more |
 | [sfxz_f2.c](sfxz_f2.c) | File 2 only |  |
 | [sfxz_scan.c](sfxz_scan.c) | Both games | `sfxzmv_InitLibWork`, `sfxcnv_CnvFrmZcmn`, `sfxcnv_CnvFrmYcc420plnToZ`, `sfxcnv_CnvFrmArgb8888mbToZ` |
 | [sfxz_scan2.c](sfxz_scan2.c) | Both games | `SFXZ_GetZfrmRange` |

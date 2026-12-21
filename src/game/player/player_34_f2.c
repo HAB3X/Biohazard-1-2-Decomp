@@ -36,10 +36,10 @@ void conditionally_encode_actor_action_and_flush_changed_record_candidate(ActorF
 s32 animation_event_crosses_frame_candidate_00543460(ActorF2 *o, s32 layer, f32 frame, f32 speed);
 s32 Char_StepToDoorSpot(ActorF2 *o, u8 how);
 void Char_StartColorFade(ActorF2 *a, s32 a1, s32 b);
-void set_actor_flag_10000_and_local_status_byte_on_authority_candidate(ActorF2 *a);
+void Char_SetStopStatus(ActorF2 *a);
 void execute_admitted_aux_actor_cross_room_action_then_reset_flags_and_state_candidate(ActorF2 *a);
 void Effect_RecordHeight(ActorF2 *a);
-void spawn_actor_surface_height_effects_by_mode_candidate(ActorF2 *a, s32 mode);
+void Eff_SpawnWaterSplash(DrawObjFull *o, s32 which);
 void Char_StartMotionRef(ActorF2 *a, f32 start, f32 blend, void *ref);
 
 /* The door spot and heading a player keeps at 0xC44 while walking there (ActorF2 has other members here). */
@@ -56,7 +56,7 @@ extern u8 D_007200A0[];
 void request_spatial_actor_sound_bank12(ActorF2 *a, s32 bank, s32 id);
 void Zombie_SetMotionBlend();
 void func_00340310(s16 rx, s16 ry, s16 rz, Mat44 *m);
-u8 func_00550F10(s32 which, ActorF2 *o);
+#include "lift_zone.h"
 s32 Thing_GetTargetAngle(ActorF2 *t, ActorF2 *target);
 s32 is_locally_controlled_actor(ActorF2 *a);
 void Job_SendOwnKind4ToStep5F2(ActorF2 *a);
@@ -81,7 +81,8 @@ s8 func_0065AB10(ActorF2 *a, f32 *out);
 s8 func_0065AC00(ActorF2 *a);
 extern u32 gEventFlags[];
 void EvFlag_PutAsOurs(s32 id, s32 on);
-void initialize_each_bank_track_and_store_motion_selector_candidate(ActorF2 *a, s32 set, s32 motion, f32 start, f32 blend);
+void initialize_each_bank_track_and_store_motion_selector_candidate(ActorF2 *a, s32 set, s32 motion, f32 start,
+        f32 blend);
 #define gRoomCamerasCurrent (*(u8 *)0x3B31D5)
 
 /* One function per variant (byte 5), copied to the stack before the call. */
@@ -193,8 +194,8 @@ void func_00640100(ActorF2 *a) {
 }
 
 /* Action handler of a player: step 0 enters state 0x1A (byte 0x54B) and falls into step 1, which starts motion 0x205D,
-   blending over 6 frames unless it comes from motion 0x205C. When the motion has ended, step 3 asks func_00550F10 with
-   0: on 1 it plays on from step 2, otherwise it goes to action 1 step 0x34.
+   blending over 6 frames unless it comes from motion 0x205C. When the motion has ended, step 3 asks
+   Zone_CheckLiftFloor with 0: on 1 it plays on from step 2, otherwise it goes to action 1 step 0x34.
    File 2 only. */
 void func_00641A80(ActorF2 *a) {
     a->moveFlags |= 0xF;
@@ -221,7 +222,7 @@ void func_00641A80(ActorF2 *a) {
         }
         break;
     case 3:
-        switch (func_00550F10(0, a)) {
+        switch ((u8)Zone_CheckLiftFloor(0, (DrawObjFull *)a)) {
         case 0:
             a->act[0] = 1;
             a->act[1] = 0x34;
@@ -245,7 +246,7 @@ void func_00641A80(ActorF2 *a) {
     }
 }
 
-/* The same steps as func_00641A80 with motion 0x205E, asking func_00550F10 with 1.
+/* The same steps as func_00641A80 with motion 0x205E, asking Zone_CheckLiftFloor with 1.
    File 2 only. */
 void func_00641C10(ActorF2 *a) {
     a->moveFlags |= 0xF;
@@ -272,7 +273,7 @@ void func_00641C10(ActorF2 *a) {
         }
         break;
     case 3:
-        switch (func_00550F10(1, a)) {
+        switch ((u8)Zone_CheckLiftFloor(1, (DrawObjFull *)a)) {
         case 0:
             a->act[0] = 1;
             a->act[1] = 0x34;
@@ -399,7 +400,7 @@ void func_00645DD0(ActorF2 *a) {
         break;
     case 3:
         if (animation_event_crosses_frame_candidate_00543460(a, 0, 500.0f, a->unkBC0) != 0 && a->type == 0) {
-            set_actor_flag_10000_and_local_status_byte_on_authority_candidate(a);
+            Char_SetStopStatus(a);
         }
         if ((s8)tick_actor_animation_tracks_candidate(a, a->unkBC0) > 0) {
             a->act[2]++;
@@ -726,7 +727,7 @@ void func_0064C4F0(ActorF2 *a) {
         or_primary_animation_track_flags_82(a);
         Char_StartMotion(a, 0x1019, 0.0f, 20.0f);
         activate_actor_animation_track_banks(a);
-        spawn_actor_surface_height_effects_by_mode_candidate(a, 1);
+        Eff_SpawnWaterSplash((DrawObjFull *)a, 1);
         break;
     case 5:
         if ((s8)tick_actor_animation_tracks_candidate(a, a->unkBC0) == 1) {
@@ -747,7 +748,7 @@ void func_0064C4F0(ActorF2 *a) {
    while flag 8 is set), starts it and waits for the animation; the motion 0x2050 or the end of the animation restarts
    the action at step 1.
    File 2 only. */
-void func_0064CA50(ActorF2 *a) {
+void Char_PlayConditionMotion(ActorF2 *a) {
     u8 row;
     u16 motion;
 

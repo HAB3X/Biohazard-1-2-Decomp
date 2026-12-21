@@ -11,13 +11,12 @@
 #include "enemy_update.h"
 
 extern Thing gEnemyPool[50];            /* the enemies */
-extern void (*D_006DC7E0[])(Thing *t);  /* per enemy type */
 
 s32 get_first_room_owner(u16 room);
 
 /* Finds the enemy of a set for a message about it: marks and returns it when it is in the loaded room and past action
    0; in another room it only takes the position the set gives. NULL when there is none.
-   File 1 only. */
+   Both games. */
 Thing *Enemy_FindActiveOfSet(EnemySet *set) {
     Thing *found;
     s8 i;
@@ -183,13 +182,6 @@ u8 *decode_int_xyz(s32 *out, u8 *p, s8 bit, s8 *end) {
     }
     *end = b;
     return p;
-}
-
-/* Runs the handler that a per-type table holds for the enemy's type (File 2 has a table of its own). Which phase of
-   the enemy's update it is is not known.
-   File 1 only. */
-void Enemy_RunKindHandler0(Thing *t) {
-    D_006DC7E0[t->kind](t);
 }
 
 /* Tells whether flag 8 of the enemy's flags is clear; what the flag means is not known.

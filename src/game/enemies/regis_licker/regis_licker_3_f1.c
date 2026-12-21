@@ -9,8 +9,7 @@
 #include "effect.h"
 #include "item.h"
 #include "job.h"
-void RegisLicker_AfterHitStep(DrawObjFull *o);
-void RegisLicker_SetStepTimers(Thing *o);
+#include "regis_licker.h"
 void RegisLicker_StartMotion(DrawObjFull *o, s32 motion, f32 start);
 s8 tick_actor_animation_tracks_candidate(void *o, f32 speed);   /* a DrawObjFull or a Thing */
 
@@ -24,7 +23,7 @@ void related_actor_motion_e(DrawObjFull *o) {
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
-            RegisLicker_AfterHitStep(o);
+            RegisLicker_AfterHitStep((Thing *)o);
         }
         break;
     }
@@ -40,7 +39,7 @@ void related_actor_motion_f(DrawObjFull *o) {
         break;
     case 1:
         if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
-            RegisLicker_AfterHitStep(o);
+            RegisLicker_AfterHitStep((Thing *)o);
         }
         break;
     }

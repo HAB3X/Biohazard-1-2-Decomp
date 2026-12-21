@@ -56,7 +56,6 @@ extern u8 D_0038E774[];
 extern u8 D_0070E4D4[];         /* D_0070E4D0.slot */
 
 extern DrawObjFull *gEnemyList;     /* the things in use */
-void set_current_asset_registry_key(s32 base);
 void destroy_model_nodes_and_parts(Slot1468 *m);
 void release_active_model_record(u8 *held);
 void release_char_motion_record(u8 *p);

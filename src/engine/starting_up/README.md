@@ -88,6 +88,10 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `load_event_list_to_addr` | Loads the event list to addr |
 | `load_event_list` | Loads the event list to addr |
 
+### [bootinit_tables_f2.c](bootinit_tables_f2.c)
+
+**File 2 only.**
+
 ### [boottask.c](boottask.c)
 
 | Function | What it does |
@@ -99,6 +103,56 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `init_transition_frontend` | Starts the front end and loads the demo's shared textures |
 | `run_boot_sequence` | The boot sequence: controllers, memory card, hard disk, then the logos, then the title (DEMO.BIN) |
 | `run_boot_step` | Runs the boot sequence for the task |
+
+### [character_motion_refs_f1.c](character_motion_refs_f1.c)
+
+**File 1 only.**
+
+### [empty_script.c](empty_script.c)
+
+### [enemy_choices_f1.c](enemy_choices_f1.c)
+
+**File 1 only.**
+
+### [enemy_choices_f2.c](enemy_choices_f2.c)
+
+**File 2 only.**
+
+### [enemy_shape_lists_f1.c](enemy_shape_lists_f1.c)
+
+**File 1 only.**
+
+### [enemy_shape_lists_f2.c](enemy_shape_lists_f2.c)
+
+**File 2 only.**
+
+### [engine_const_tables_f1.c](engine_const_tables_f1.c)
+
+**File 1 only.**
+
+### [engine_const_tables_f2.c](engine_const_tables_f2.c)
+
+**File 2 only.**
+
+### [engine_param_tables_f1.c](engine_param_tables_f1.c)
+
+**File 1 only.**
+
+### [engine_param_tables_f2.c](engine_param_tables_f2.c)
+
+**File 2 only.**
+
+### [engine_table_data_f1.c](engine_table_data_f1.c)
+
+**File 1 only.**
+
+### [engine_table_data_f2.c](engine_table_data_f2.c)
+
+**File 2 only.**
+
+### [face_links_f1.c](face_links_f1.c)
+
+**File 1 only.**
 
 ### [frame.c](frame.c)
 
@@ -130,6 +184,8 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `draw_debug_text_at_cursor` | printf at (x, y) in the 8x12 font, white |
 
 Drafts that do not match the game yet: `flPS2DrawPreparation`.
+
+### [g_mutant_motions.c](g_mutant_motions.c)
 
 ### [gamedata.c](gamedata.c)
 
@@ -345,6 +401,10 @@ Drafts that do not match the game yet: `record_pool_reserve`, `func_001B1E70`.
 | `copy_saved_settings` | Copies the settings the save keeps into gSavedOptions |
 | `restart_stream_backend` | Restarts stream n's playlist from its files, seamless, at its target volume |
 
+### [room_links_f2.c](room_links_f2.c)
+
+**File 2 only.**
+
 ### [roomdata.c](roomdata.c)
 
 | Function | What it does |
@@ -431,5 +491,9 @@ Drafts that do not match the game yet: `decode_npc_set_file_to_spawns`, `refresh
 | Function | What it does |
 |---|---|
 | `func_001B7A10` | Replaces the task in slot 4 and requests overlays 3 and 9 |
+
+### [zombie_step_pairs_f2.c](zombie_step_pairs_f2.c)
+
+**File 2 only.**
 
 Made by `tools/signs.py`.

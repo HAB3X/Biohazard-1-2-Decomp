@@ -13,6 +13,7 @@
 #include "relation.h"
 #include "item.h"
 #include "gamedecl.h"
+#include "player_movement.h"
 
 /* A character's skeleton: its bones by number (0x14 the neck, 0x15 the head); none when [0] is. */
 #define OBJ_BONES(o) ((FlBone **)((u8 *)(o)->model + 0x820))
@@ -21,16 +22,6 @@ typedef struct {
     f32 v[4];
 } F32x4;     /* four floats copied as one (four loads, then four stores) */
 
-/* Per weapon (0x44 bytes): what it allows, and how it sits in the hand. */
-typedef struct {
-    u32 flags;          /* 0x00: 1 aiming, 4 its run */
-    u8 unk4;
-    u8 hold;            /* 0x05: how it is held (0xC: two-handed, its own way in motion 0x80) */
-    u8 unk6[0xA];
-    f32 ofs[2][3];      /* 0x10: in the hand (own, shared motions) */
-    u16 rot[2][4];      /* 0x28: its turn in the hand (0x10000 a turn) */
-    u8 unk38[0xC];
-} WeaponInfo;
 
 extern Thing gEnemyPool[50];
 extern WeaponInfo gWeapons[];
@@ -67,7 +58,7 @@ void Char_StepCollSphere(DrawObjFull *o) {
 /* Queues the character for this frame's later work, unless bit 2 of 0x54A or the game state's unk28 says not: request
    (1, 0) for an NPC or, online, another player, else (1, 3).
    Both games. */
-void enqueue_actor_tag1_with_class_and_locality_selected_tag0_or3_candidate(DrawObjFull *o) {
+void Actor_QueueTagged(DrawObjFull *o) {
     if (gGame.unk28 != 1 && !(o->moveFlags & 4)) {
         if (is_session_offline() == 0 && o->type == 0 && o->kind != gGame.playerNo) {
             register_hit_entry(o, 1, 0);
@@ -140,7 +131,7 @@ Thing *Char_FindThingInView(DrawObjFull *o, s32 mode, s16 fov, u8 nth, f32 range
    of 0x54A says not, and times its speed factor. */
 /* likely: Char_ApplyVelocity (high; it only does what the line above says)
    Both games. */
-void build_rotated_actor_displacement_candidate_0062CA30(DrawObjFull *o) {
+void Char_RotatedDisplacement(DrawObjFull *o) {
     f32 v[4];
     f32 m[16];
     f32 s[16];

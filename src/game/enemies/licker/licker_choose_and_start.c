@@ -1,6 +1,6 @@
 /* BOTH GAMES | game > enemies > licker > licker_choose_and_start.c */
 /* Licker (type 0): choosing its next action (Licker_ChooseNextAction), starting an action
-   (transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0) or a motion
+   (Licker_ChangeAction) or a motion
    (request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810), picking an idle step, and the
    stages that leave and take up its resting crouch. */
 
@@ -14,14 +14,14 @@
 #include "gamedecl.h"
 
 s8 Licker_PickResponseAction(Thing *t);
-void configure_all_animation_tracks_from_category_motion_descriptor_candidate(Thing *t, s16 motion, f32 start,
+void Effect_SetupMotionTracks(Thing *t, s16 motion, f32 start,
                                                                               f32 blend);
 
 s32 start_room23_mask_action(Thing *t);
 void Licker_PickIdleStep(Thing *t);
 void Licker_SetStepTimers(Thing *t);
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-void transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(Thing *t, s32 act, s32 step);
+void Licker_ChangeAction(Thing *t, s32 act, s32 step);
 void Licker_ChooseNextAction(Thing *t);
 
 /* Picks the next action toward its target when a step has finished, unless scenario 2 wants it elsewhere. It idles
@@ -58,7 +58,7 @@ void Licker_ChooseNextAction(Thing *t) {
 /* Starts an action at a step: remembers the old action, clears act[2] and act[3], sets the step's timers and tells
    the others.
    File 1 only. */
-void transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(Thing *t, s32 act, s32 step) {
+void Licker_ChangeAction(Thing *t, s32 act, s32 step) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
     t->act[0] = act;
@@ -83,7 +83,7 @@ void request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F
                    cur != 0x26 && cur != 0x13) {
             blend = 10.0f;
         }
-        configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, motion, start, blend);
+        Effect_SetupMotionTracks(t, motion, start, blend);
     } else {
         tick_actor_animation_tracks_candidate(t, 1.0f);
     }
@@ -191,9 +191,9 @@ void Licker_AfterHitStep(Thing *t) {
         if (t->hp < 0) {
             t->hp = 0;
         }
-        transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(t, 4, 4);
+        Licker_ChangeAction(t, 4, 4);
     } else if (t->motion == 0x21) {
-        transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(t, 1, 0xD);
+        Licker_ChangeAction(t, 1, 0xD);
     } else {
         Licker_ChooseNextAction(t);
     }

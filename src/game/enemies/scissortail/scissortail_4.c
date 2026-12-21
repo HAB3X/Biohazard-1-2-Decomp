@@ -19,7 +19,7 @@ void select_category_motion_with_previous_state_blend_and_special_initial_frame_
 void select_actor_base_state_with_scene_override_random_idle_and_previous_state_restore_phase(Thing *t);
 s32 choose_state_from_response(Thing *t);
 s32 enter_probe_state_by_distance(Thing *t);
-void configure_all_animation_tracks_from_category_motion_descriptor_candidate(Thing *t, s16 motion, f32 start,
+void Effect_SetupMotionTracks(Thing *t, s16 motion, f32 start,
                                                                               f32 blend);
 
 /* Starts action act at step step, keeping the old pair in unkBE8, with that step's timers, and tells the others (unkC36
@@ -124,7 +124,7 @@ void select_category_motion_with_previous_state_blend_and_special_initial_frame_
 #ifdef VERSION_F2 /* File 2's own version of the function */
         func_0057CC60(t, motion, start, blend);
 #else
-        configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, motion, start, blend);
+        Effect_SetupMotionTracks(t, motion, start, blend);
 #endif
     } else {
         tick_actor_animation_tracks_candidate(t, 1.0f);

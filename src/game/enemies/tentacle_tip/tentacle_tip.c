@@ -27,7 +27,7 @@ void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b);
 s32 refresh_variant_f_contact_and_priority_target_returning_boolean_candidate(Thing *t);
 void enter_variant_f_resource_seek(Thing *t);
 void activate_actor_animation_track_banks(Thing *t);
-void select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(Thing *t, s32 motion, f32 start);
+void Variant_KeepOrPickMotion(Thing *t, s32 motion, f32 start);
 void choose_variant_f_target_action_or_turn_from_relationship_candidate(Thing *t);
 void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
 void set_variant_f_action_state_and_initialize_counters_candidate(Thing *t, s32 act, s32 step);
@@ -66,7 +66,7 @@ void func_005B5380(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(t, 0, 0.0f);
+        Variant_KeepOrPickMotion(t, 0, 0.0f);
         activate_actor_animation_track_banks(t);
         break;
     case 1:

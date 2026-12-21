@@ -6,12 +6,7 @@
 #include "gamedecl.h"
 #include "object.h"
 #include "vu0.h"
-
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-} Angles16;
+#include "enemy_angles.h"
 
 extern s8 D_006F7700[][8];
 extern u8 gFrameStep;
@@ -23,7 +18,7 @@ void dispatch_actor_contact_effect_type_to_bounded_emission_helpers_candidate(s3
 s32 Enemy_GetRawPlayerAngle(DrawObjFull *t, s8 p);
 void func_00346DE0(DrawObjFull *o, DrawObjFull *p, s16 *ang);
 u8 Char_IsOutOfGame(DrawObjFull *p, s32 a);
-s32 test_actor_category_two_substate_forty_one_candidate(DrawObjFull *o);
+s32 Char2_IsInMotion41(DrawObjFull *o);
 
 /* Queues the enemy for this frame's later work (request 2, 7), unless bit 2 of 0x54A says not.
    Both games. */
@@ -126,9 +121,9 @@ void emit_type_one_visual_effect_from_world_position_and_euler_halves_candidate(
     dispatch_actor_contact_effect_type_to_bounded_emission_helpers_candidate(0, &m, pos, 1);
 }
 
-/* Empty function.
-   File 1 only. */
-void func_00603FF0(void) {
+/* No effect for hit kind zero.
+   Both games. */
+void Enemy_NoHitEffect(Thing *t, u8 enemyType) {
 }
 
 /* Whether enemy a can pick player idx: 1 when they are in the same room and the player is in the game, without status 8
@@ -146,7 +141,7 @@ s32 func_00604690(DrawObjFull *a, s16 idx) {
     if (p->status & 8) {
         return -1;
     }
-    if (test_actor_category_two_substate_forty_one_candidate(p)) {
+    if (Char2_IsInMotion41(p)) {
         return -1;
     }
     if (p->motionKind == 10) {

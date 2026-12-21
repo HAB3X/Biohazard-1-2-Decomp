@@ -8,11 +8,26 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [hit_shapes_f1.c](hit_shapes_f1.c)
+
+**File 1 only.**
+
 ### [neptune_shark.c](neptune_shark.c)
 
 | Function | What it does |
 |---|---|
 | `Neptune_WaitForPlayerStep` | Action 1, step 0 |
+
+### [neptune_shark_f1.c](neptune_shark_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Neptune_Init` | Sets up Neptune's target, collision spheres, shadow, water height (-1280) and turn speeds, or its floating corpse pose when already dead |
+| `Neptune_LungeAndBite` | Action 2, steps 1 and 2: dives with motion 6, surfaces 400 units from its target to lunge with motion 7, and either bites the grabbed victim (motion 8) or ... |
+| `Neptune_SwimAndSpotTarget` | Action 5, step 1: swims toward its goal, turning around when the goal is behind it, and switches to attack when it spots the target within 500 units |
+| `Neptune_SwimRoute` | Action 1, steps 1 to 3: swims from route node to route node |
 
 ### [neptune_shark_2_f1.c](neptune_shark_2_f1.c)
 
@@ -47,6 +62,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Neptune_StartIdleOrAttackAction` | Starts action 1 at step 0, or action 2 at step 1 for the second kind of shark |
 | `Neptune_TakeHit` | Takes a hit: remembers the attacker and the side it came from (unkB1F, in quarter turns), takes the damage off and starts action 3 at the step for how hard it ... |
 | `Neptune_SendActionOnline` | In an online session, tells the other players about the shark's new action |
+| `Neptune_DieAndFloat` | Action 4: plays its death motion (14 then 15), counts a kill for the target and floats up 20 units after 50 frames |
 
 Drafts that do not match the game yet: `Neptune_PickStartPosition`.
 
@@ -66,5 +82,9 @@ Drafts that do not match the game yet: `Neptune_PickStartPosition`.
 |---|---|
 | `Neptune_FindPlayerInTriggerBox` | Looks for a player in the shark's trigger box (not in action 21 to 24); the first one found becomes its target |
 | `Neptune_ForceDepth` | Puts the shark at a fixed depth (-1280) when its floor handling is in the state Neptune_Update sets every frame |
+
+### [step_tables_f1.c](step_tables_f1.c)
+
+**File 1 only.**
 
 Made by `tools/signs.py`.

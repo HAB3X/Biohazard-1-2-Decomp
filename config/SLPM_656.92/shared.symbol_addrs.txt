@@ -1702,7 +1702,8 @@ MPVM2V_Finish = 0x0015B4C8; // type:func
 MPVM2V_Create = 0x0015B4E0; // type:func
 MPVM2V_Destroy = 0x0015B4F8; // type:func
 MPVM2V_DecodePicAtr = 0x0015B510; // type:func
-MPV_publish_M2V_metadata_bitrate_VBV_and_GOP_fields_candidate = 0x0015B5D0; // type:func
+// src: DW4 src/cri/mpv.c mpv_GetLowerInf, called the same way after M2V_DecodePicAtr
+mpv_GetLowerInf = 0x0015B5D0; // type:func
 UTY_MulDiv = 0x0015B740; // type:func
 UTY_MulDivRound = 0x0015B7B0; // type:func
 mwsfcre_CalcWorkStmBuf = 0x0015B860; // type:func
@@ -3028,7 +3029,8 @@ flmatCopy = 0x001912B0; // type:func
 flmatCopy33 = 0x001912E0; // type:func
 // src: BEHAVIOUR row 0 (X) is a normalised, row 2 the cross product of a and b: b lies in the XY plane; the old name had 48 letters (review-44)
 Mat_MakeBasisXAxisXY = 0x00191330; // type:func
-build_orthonormal_basis_from_xz_inputs_candidate = 0x00191410; // type:func
+// src: BEHAVIOUR builds an orthonormal 4x4 basis matrix from X and Z input vectors on VU0
+Mat_BuildBasisXZ = 0x00191410; // type:func
 // src: BEHAVIOUR row 1 (Y) is a normalised, row 0 the cross product of a and b: b lies in the YZ plane (review-44)
 Mat_MakeBasisYAxisYZ = 0x001914F0; // type:func
 // src: BEHAVIOUR row 2 (Z) is b normalised, row 0 the cross product of a and b: a lies in the ZY plane (review-44)
@@ -5068,8 +5070,8 @@ gDigitalPadMap = 0x002176A0;
 gDpadCancelTable = 0x00217720;
 // src: BEHAVIOUR padread.c: direction bits for the 16 stick angles
 gStickDirectionBits = 0x00217730;
-D_00213720 = 0x00217770;
-D_00213760 = 0x002177B0;
+gBootImagePalette = 0x00217770;
+gBootImagePixels = 0x002177B0;
 gRoomPartNames = 0x00218830;
 D_00216380 = 0x0021BB10;
 // src: BEHAVIOUR template copied by the drawer of a textured rectangle in 640x448 screen coordinates
@@ -5686,6 +5688,7 @@ D_0021FF68 = 0x00226B68;
 D_0021FF70 = 0x00226B70;
 D_0021FF78 = 0x00226B78;
 D_0021FF80 = 0x00226B80;
+D_0021FF90 = 0x00226B90;
 val_picrate = 0x00226BD0;
 tbl_block_count = 0x00226C50;
 val_dar = 0x00226C60;
@@ -9752,3 +9755,15 @@ draw_text_no_shadow = 0x001B7130; // type:func
 get_default_character_name_unchecked = 0x001C17D0; // type:func
 // src: BEHAVIOUR File 2's twin of File 1's get_results_heading_group (the results screen's heading list)
 get_results_heading_group = 0x001C1A70; // type:func
+npio2_hw = 0x00221980;
+gSwizzle4NibblesEven = 0x00216F80;
+gSwizzle4NibblesOdd = 0x00217180;
+
+// src: DATA card screen message tag and colour strings in save_screens.c
+gCardTagSlot = 0x002437F0;
+gCardColorRed = 0x002437F8;
+gCardFullWidthOne = 0x00243800;
+gCardColorWhite = 0x00243808;
+gCardTagClusters = 0x00243810;
+gCardDecimalFmt = 0x00243818;
+gCardTagPressButton = 0x00243820;

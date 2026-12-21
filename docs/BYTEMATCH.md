@@ -1,0 +1,174 @@
+# Retail progress
+
+| Title | Release | ByteMatch | Files |
+| --- | --- | --- | ---: |
+| Biohazard Outbreak | Japan 1.04 | [SLPM_654.28](https://bytematch.dev/zm2283145/Biohazard-1-2-Decomp/SLPM_654.28) | 9 |
+| Resident Evil Outbreak | USA 1.01 | [SLUS_207.65_v1.01](https://bytematch.dev/zm2283145/Biohazard-1-2-Decomp/SLUS_207.65_v1.01) | 10 |
+| Resident Evil Outbreak | USA 2.00 | [SLUS_207.65_v2.00](https://bytematch.dev/zm2283145/Biohazard-1-2-Decomp/SLUS_207.65_v2.00) | 10 |
+| Resident Evil Outbreak | Europe / Australia 1.01 | [SLES_515.89](https://bytematch.dev/zm2283145/Biohazard-1-2-Decomp/SLES_515.89) | 5 |
+| Biohazard Outbreak File #2 | Japan 1.03 | [SLPM_656.92](https://bytematch.dev/zm2283145/Biohazard-1-2-Decomp/SLPM_656.92) | 10 |
+| Resident Evil Outbreak File #2 | USA 1.05 | [SLUS_209.84](https://bytematch.dev/zm2283145/Biohazard-1-2-Decomp/SLUS_209.84) | 10 |
+| Resident Evil Outbreak File #2 | Europe 1.02 | [SLES_533.19](https://bytematch.dev/zm2283145/Biohazard-1-2-Decomp/SLES_533.19) | 15 |
+
+The Japanese builds share C. A function earns credit only in a target that linked it and
+rebuilt the full retail file byte for byte.
+
+The US and PAL reports track the main executable and every program overlay on each disc.
+Both US revisions of the first game share a serial. Their version suffixes keep them separate.
+Each regional build reuses Japanese C where the linked bytes match at the regional address.
+The verifier checks the entire unpacked gameplay overlay and the loaded text and initialized data
+of the main executable and each other linked overlay. A link can include bytes from the original disc to fill gaps.
+Only live C sections with matching addresses and sizes earn credit. The PAL release of File #2
+also includes five language overlays. Files without a verified link retain their measured size
+and zero credit.
+
+For these versions, the main executable's text ends at the first VU program. The rest of
+the file-backed load segment counts as data. Overlay sizes come from the MWo3 headers
+after decompression. The pairs in `config/bytematch.json` list code and data bytes in that order.
+Run `python -I tools/region_progress.py --verify` with the five discs' program files under
+`orig/<version>/` to check every SHA-1 and size against that inventory.
+
+## Reading the reorganized tree
+
+The report follows the same folders and filename suffixes as the build. A file ending in
+`_f1.c` or `_f2.c` belongs to that game. The shared category includes files built for both.
+Source links use `src/` and `libraries/`. A move or split can change which files are fully
+linked even when the same functions still match.
+
+Seven Japanese switches in `tools/build.py` use the original tables because their compiled
+entries differ. The matching instructions count as code. Those tables receive no data
+credit and their source files remain incomplete.
+
+## Reading the bars
+
+* **Code** covers every byte of the configured text ranges. Linked C earns its actual section
+  size. Handwritten assembly, drafts, skipped shared definitions, original assembly and gaps
+  earn no C bytes. A version-specific C replacement can still match when the shared copy is skipped.
+* **Fully linked code** is the subset from source files whose known functions in that target all
+  come from matching C. A file with a draft, assembly function or other known fallback gets
+  credit for its matching functions but no fully linked bytes. Source files approximate the
+  original compilation units. Unknown functions without a source stay in separate units.
+* **Data** covers initialized, file-backed data ranges in the split configurations. These include
+  some unsplit VU microcode. Each executable and overlay earns credit for live C `.rodata`,
+  `.data` and `.sdata` sections (switch tables, lookup tables, string literals and initialized
+  globals) linked into `.load0` at the retail address that survive the full file comparison. The source that owns the section gets those
+  bytes. They count as fully linked data only when that source also has matched functions and all of its
+  known functions match; standalone data-only units earn matched data without counting as complete units.
+  Alignment gaps, original assembly and constants checked in NOLOAD sections earn no data credit.
+  Headers, ELF tails and BSS are outside both bars.
+* **Functions** includes sized retail labels and additional functions with a verified linked
+  section, especially reused HTTPS code in DNAS. The [upstream tables](../PROGRESS.md) count
+  sized labels only, exclude the original handwritten routines and treat 37 assembly routines
+  in C files in each main executable as C. ByteMatch leaves those routines out of the C numerator.
+
+The US and PAL gameplay inventories use direct jump and call targets, aligned starts after
+returns and tail calls, and verified link addresses. An unnamed range may include padding or
+more than one function. Outside GAME.BIN the regional reports list verified functions only.
+Unidentified code still contributes to the total code bytes. Use the byte bars for regional
+comparisons. The number of functions remaining outside Japan is unknown.
+
+A regional source file earns fully linked credit only when every known function in the
+corresponding Japanese unit links in that release. The regional linkers also verify each
+relocated switch destination and read-only literal against the disc before placing the section in
+the output. Identifying the
+address of a constant alone earns no data credit.
+
+Choose an executable or overlay to see its code and data together. Game code, Sony SDK,
+middleware, runtime and subsystem filters use source paths and symbol families. Mixed files
+use the most common classification in the unit. These are estimates. The filters overlap,
+so adding their totals would double-count code. Shared and reused library filters show where
+the measured code comes from. The same library can occupy bytes in several different overlays.
+
+## Updating Japanese progress
+
+With the normal Linux build prerequisites and both Japanese games configured, run from the root
+of a clean build environment with the project virtual environment active.
+
+```sh
+python configure.py f1 f2 --compilers
+python -I tools/bytematch.py build
+python -I tools/bytematch.py stage
+python -I tools/bytematch.py ci
+python -I tests/test_bytematch.py
+python -I tests/test_region_objects.py
+python -I tests/test_game_tables.py
+python -I tools/firewall.py
+```
+
+From a Windows checkout, `bash tools/verify_retail.sh` in WSL runs the private build in a
+fresh Linux directory and copies the verified results back to `build/bytematch/`. Run
+`stage` and `ci` in the checkout using the project's Python environment. Review and commit
+the two CSVs and manifest under `config/progress/` with the source changes.
+
+The private build checks all retail SHA-1s and byte comparisons. It records a source digest,
+function names, addresses, sizes, source paths, flags and hashes. The draft flag comes from
+scanning conditional blocks. It helps locate work and never awards credit. The skip flag
+applies to the shared definition even when another source supplies the function.
+
+## Updating US and PAL progress
+
+First build both Japanese versions and stage their progress in the same Linux checkout.
+Keep the Japanese link maps, objects and original files in place. Put each regional disc's
+program files under its own `orig/<version>/` directory, then run the following commands.
+
+```sh
+python -I tools/us_gameplay.py --all-regions
+python -I tools/region_objects.py
+python -I tools/region_progress.py --stage-us --stage-pal
+python -I tools/region_progress.py --verify
+```
+
+The first command builds C for GAME.BIN. It checks switch destinations, external references
+and the final linked bytes. The second reuses the object sections in the Japanese link maps
+for the other modules. An address inferred from a reference does not give the referenced
+function any credit. For short or repeated functions,
+the verifier also checks direct calls from uniquely placed routines. One caller suffices for
+an exact body with no relocations that occurs only once. Repeated bodies or bodies with
+relocations need two distinct callers for this check. Conflicting names, overlapping ranges
+and unsupported relocations stay uncredited.
+
+For a field with only one caller, the verifier checks selected offsets in the enemy, options,
+game state and scene flag records. The record base and a second member must each have one
+address supported by at least two other callers. Their spacing and the field offset must
+agree with the Japanese layout for that game, including File #2’s larger options record.
+This check can verify a relocation in code. It earns no data credit.
+
+File 1 PAL uses a later layout for some actors. For example, the zone check reads the
+enemy scene flag at offset 0xBC1 instead of 0xBA9. For shared gameplay files the verifier
+also tests the same functions compiled with File #2’s layout. It uses one object per file
+and keeps the later layout only when it adds a placement and preserves every previous
+placement, size and reference in that file. Every credited function must already match
+Japanese File 1 and pass the final PAL link.
+
+File 1 PAL also has a distinct player array. The room count script advances 0x10F0 bytes
+per character. Relative to Japan, the character ID and status move by 0x18 and the item in
+hand by 0x10. The verifier tries this layout on File 1 gameplay files that refer to the
+array. Both views of the player structure have compile-time offset checks. The same
+whole-file placement rules apply, and the NPC layout stays unchanged.
+
+Both tools accept individual release IDs. Without arguments, `us_gameplay.py` builds the
+three US versions and `region_objects.py` checks all five regional versions.
+
+The private evidence is under `build/us/`, `build/pal/` and `build/regions/`. Staging reads
+the corresponding discs and evidence. It writes function metadata and hashes to the regional
+CSVs, `*.objects.json`, `us.json` and `pal.json` under `config/progress/`. The Japanese and
+regional manifests record each linked switch table by function, address and size. A function
+can own more than one table. The verifier checks the bounds and excludes overlaps.
+The two staging flags can run separately. Rebuild both regions whenever the shared inputs
+change. To reproduce the five reports without discs, run `python -I tools/region_progress.py`.
+
+For a fresh Linux build from a Windows checkout in WSL, run
+`bash tools/verify_retail.sh --all-regions`. It copies the private evidence back to the checkout.
+There, run `python tools/bytematch.py stage` followed by
+`python tools/region_progress.py --stage-us --stage-pal`. The older `--us` option still
+checks just the Japanese and US releases.
+
+## Continuous integration
+
+On a push to this fork's `main`, GitHub Actions checks the metadata against the inputs,
+regenerates the Japanese objdiff v2 JSON and compares both SHA-256 hashes with the local results.
+CI has no discs and cannot independently verify the retail link. It checks all three US and both
+PAL reports against their hashes and uploads only
+`report.json` in each of seven `<version>_report` artifacts, following the
+[ByteMatch artifact format](https://bytematch.dev/docs/getting-started). A stale source digest,
+unexpected fields, overlapping functions or a changed report hash stop publication.

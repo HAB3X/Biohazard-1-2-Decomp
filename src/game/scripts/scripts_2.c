@@ -12,6 +12,8 @@
 #include "options.h"
 #include "game.h"
 #include "item.h"
+#include "actor_step.h"
+#include "actor_motion_step.h"
 
 extern s16 D_0048B5B0[][0x80];
 
@@ -36,7 +38,6 @@ extern u32 D_0048BFA0[];
 void set_control_gate_4bae8d(void);
 void reset_screen_load_flags_and_reload(void);
 
-extern s32 D_00470924[];
 extern u8 D_0048AEA7[];
 
 void stop_stream_channel(s32 stream);
@@ -55,7 +56,6 @@ typedef struct {
     f32 z;
 } CallbackTask;
 extern u8 gRoomNpcIds[];
-void func_005A7F90(void);
 
 /* An entry of D_003614F0 (0x78 bytes), the NPCs' records. */
 typedef struct {
@@ -750,7 +750,7 @@ s32 script_op_remove_object_pairs_row(u32 *args) {
 /* Script command: creates a callback task and gives it the first argument.
    Both games. */
 s32 script_op_create_callback_task_5d8850(u32 *args) {
-    u8 *task = create_callback_task(NULL, func_005A7F90);
+    u8 *task = create_callback_task(NULL, Task_StepColorFade);
 
     if (task != NULL) {
         task[3] = args[0];
@@ -1196,3 +1196,56 @@ void dispatch_actor_703300_motion_frame_audio_and_event_crossings_candidate(Thin
     }
 }
 #endif
+
+/* ScriptOp_DrawTickTimer: room script command, draw tick timer.
+   Draws the eight-digit MM:SS:CC countdown timer for the selected timer slot using texture 0x2500.
+   Both games. */
+s32 ScriptOp_DrawTickTimer(s32 *args) {
+    u32 tex;
+    s32 ticks;
+    s32 mins;
+    s32 secs;
+    s32 csecs;
+
+    if (D_0048BF7E[0] != 0) {
+        return 0;
+    }
+    tex = rescache_lookup_current(0x2500);
+    flSetRenderState(0x6C, 1);
+    set_blend_mode(4, 5);
+    flReloadTexture(1, &tex);
+    flSetRenderState(4, tex);
+    SetFilterMode(0);
+    ticks = D_0048BF18[args[2]];
+    mins = ticks / 1800;
+    secs = (ticks % 1800) / 30;
+    csecs = ((ticks % 30) * 100) / 30;
+    if (mins > 99) {
+        mins = 99;
+    }
+    if (mins < 0) {
+        mins = 0;
+    }
+    if (secs > 59) {
+        secs = 59;
+    }
+    if (secs < 0) {
+        secs = 0;
+    }
+    if (csecs > 99) {
+        csecs = 99;
+    }
+    if (csecs < 0) {
+        csecs = 0;
+    }
+    emit_table_selected_timer_digit(0, mins / 10);
+    emit_table_selected_timer_digit(1, mins % 10);
+    emit_table_selected_timer_digit(2, 10);
+    emit_table_selected_timer_digit(3, secs / 10);
+    emit_table_selected_timer_digit(4, secs % 10);
+    emit_table_selected_timer_digit(5, 10);
+    emit_table_selected_timer_digit(6, csecs / 10);
+    emit_table_selected_timer_digit(7, csecs % 10);
+    flSetRenderState(0x6C, 0);
+    return 0;
+}

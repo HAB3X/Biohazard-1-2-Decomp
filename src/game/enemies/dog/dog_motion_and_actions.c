@@ -36,7 +36,7 @@ void Dog_ChangeMotion(Thing *t, s32 motion, f32 start) {
         } else if (cur == 0x14 && motion == 0x15) {
             blend = 0.0f;
         }
-        configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, motion, start, blend);
+        Effect_SetupMotionTracks(t, motion, start, blend);
     } else {
         tick_actor_animation_tracks_candidate(t, 1.0f);
     }
@@ -101,9 +101,9 @@ void Dog_StartTurnToTargetSide(Thing *t) {
    File 1 only. */
 void Dog_StartSetupMotion(Thing *t) {
     if (t->act[0] == 4) {
-        configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, 0x2B, 102.0f, 0.0f);
+        Effect_SetupMotionTracks(t, 0x2B, 102.0f, 0.0f);
     } else {
-        configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, (s16)(s32)t->act[3], 0.0f, 0.0f);
+        Effect_SetupMotionTracks(t, (s16)(s32)t->act[3], 0.0f, 0.0f);
         activate_actor_animation_track_banks(t);
     }
 }

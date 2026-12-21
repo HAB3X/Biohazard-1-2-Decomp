@@ -70,7 +70,7 @@ s32 disabled_feature_query_zero(s32 id);
 s32 FlagBank_Test(u32 n);
 void flSetRenderState(s32 cmd, u32 arg);
 void set_blend_mode(s32 a, s32 b);
-void queue_menu_background(s32 n);
+void queue_menu_background(s32 onlySpark);
 s32 rescache_lookup_current(s32 id);
 f32 Player_GetVirusPercent(void);
 s32 fptodp(f32 v);
@@ -157,6 +157,8 @@ void draw_file_reader_page(void) {
         }
     }
 }
+
+void queue_menu_background(s32 n);
 
 /* Draws the item message background (unless D_00723F95 is set), then the local player's virus percentage as sprite
    digits, unless the player's flag 0x1000 is set or one of the four textures is missing.

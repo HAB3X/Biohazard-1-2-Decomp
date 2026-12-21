@@ -8,13 +8,26 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [bounce_heading_off_wall.c](bounce_heading_off_wall.c)
+
+| Function | What it does |
+|---|---|
+| `Char_BounceHeadingOffWall` | Bounces a character's heading off a wall: the wall's direction is the cross product of up and the given normal vector, and the character's forward direction is ... |
+
+### [char_blend_two_motions.c](char_blend_two_motions.c)
+
+| Function | What it does |
+|---|---|
+| `Char_BlendTwoMotions` | Applies motion ref1 on the primary channel, unpacks ref2 across the secondary channels, and blends both by w |
+| `tick_signed_byte_counter_and_emit_actor_node_effect69_candidate` | Counts down a signed byte timer on enemy o and spawns blood-drip effect 0x69 on one of its bones when negative |
+
 ### [character_common_work.c](character_common_work.c)
 
 | Function | What it does |
 |---|---|
 | `Char_StepCollSphere` | Keeps last frame's collision sphere (0x1AC), then moves it towards the one it is changing to (0xCB8) over the frames left in 0xCB2 |
-| `enqueue_actor_tag1_with_class_and_locality_selected_tag0_or3_candidate` | Queues the character for this frame's later work, unless bit 2 of 0x54A or the game state's unk28 says not: request (1, 0) for an NPC or, online, another ... |
-| `build_rotated_actor_displacement_candidate_0062CA30` | likely: Char_ApplyVelocity (high; it only does what the line above says) |
+| `Actor_QueueTagged` | Queues the character for this frame's later work, unless bit 2 of 0x54A or the game state's unk28 says not: request (1, 0) for an NPC or, online, another ... |
+| `Char_RotatedDisplacement` | likely: Char_ApplyVelocity (high; it only does what the line above says) |
 | `Char_UpdateMatrix` | The character's world matrix (at 0x50) from its angles and position, its facing (0xA8), and the frame's pushes (0xD8 in its own frame, 0xE4 in the world's) ... |
 | `Char_UpdateHeldItem` | Uses the item in hand, as bit 31 of unkBA0 asked |
 | `Char_IsInFrontOf` | Whether p's heading (how 0) or the direction to p (how 1) is within 90 degrees of o's heading |
@@ -32,19 +45,19 @@ Drafts that do not match the game yet: `Char_FindThingInView`.
 | `Hit_ChangeReaction3To9` | Changes reaction 3 of an enemy or an actor of type 3 into reaction 9 |
 | `Coll_NearestTriangleHitInCell` | Counts the triangles of one cell (of the wanted kinds) that the segment from-to crosses, and gives the nearest hit with its normal and kind (0xFF for none) |
 | `Coll_SegmentCrossTriangle` | Whether the segment from-to crosses the triangle; hit gets the crossing (nudged past it) |
-| `shorten_segment_endpoint_across_grid_lists_and_global_list_copy_contact_type_candidate` | Finds the nearest hit along from-to on the first collision grid and the room objects' triangles (of the wanted kinds); returns 1 when there is one, with the ... |
+| `Grid_ShortenSegment` | Finds the nearest hit along from-to on the first collision grid and the room objects' triangles (of the wanted kinds); returns 1 when there is one, with the ... |
 | `Coll_Grid0CellsOnSegment` | Lists the cells of the first collision grid that the segment from-to crosses, in order and without repeats, stepping 0.4 of a cell; the list ends with 0 |
 | `Coll_IsBlockedOnGrid0` | Tells whether anything on the first collision grid, or among the room objects' triangles, blocks the segment from-to |
 | `Coll_CellTriangleBlocksSegment` | Tells whether a triangle of a cell's list (of the wanted kinds) blocks the segment from-to; gives the blocker's kind (0xFF for none) |
 | `Coll_GetPairKind` | What kind of pair a and b are: 0 player on enemy, 1 enemy on player, 2 two players, 3 two enemies; 0x63 anything else |
 | `Coll_Grid1CellsOnSegment` | The cells of grid 1 the segment from-to crosses (in x/z), in order, without repeats; out ends with 0 |
 | `Coll_AnyTriangleBlocksSegment` | Tells whether any triangle of a cell's list blocks the segment from-to; kind 0xFF means any kind and skip is a kind to ignore |
-| `query_grid_b_first_list_with_triangle_segment_hit_candidate` | Casts the segment from-to through the second collision grid and stops at the first cell that has a hit; returns how many cells hit |
+| `Grid_FirstTriangleHit` | Casts the segment from-to through the second collision grid and stops at the first cell that has a hit; returns how many cells hit |
 | `Coll_IsLineBlocked` | Whether anything of kind (0xFF: any) other than skip blocks the line from-to |
 | `resolve_resource_byte_id_table32` | Returns the entry of the room data's second table for a room model (below 32); 0 for a higher number |
 | `Zone_CheckFloorSwitches` | The floor switches (zones of kind 0x85 whose switch is armed) a character steps on |
 | `Shot_DrawAll` | Draws each active, visible shot |
-| `update_command_actor_terminal_flags_then_secondary_or_FB7_dispatch_candidate` | Runs a computer-run character each frame: starts its down action when its health is 0, takes any pending hit, then runs its current action or, while it is ... |
+| `Command_UpdateEndFlags` | Runs a computer-run character each frame: starts its down action when its health is 0, takes any pending hit, then runs its current action or, while it is ... |
 | `Npc_StepWay` | Runs the movement step of a character's current way of moving: standing, walking to a point and the other ways, one function for each |
 | `Char_TurnToward` | Turns the character toward its walking goal (kind 2 turns away from it), eased, by at most 1024 angle units a frame |
 | `Npc_WayWalkTo` | Way 1: walks to the goal (Char_GetStepToward picks the step: 3 when facing it, 1 or 2 turning, 21 turning round), then stands once within 20 units |
@@ -52,7 +65,7 @@ Drafts that do not match the game yet: `Char_FindThingInView`.
 | `Zone_ItemAllows` | (Item zones, kind 0x81) whether o sets the zone off: anyone but a player does; a player when RoomObj_IsAtPushSide says so for the zone's item |
 | `Char_StepAlwaysOne` | Always answers yes (the entry of a step table that has nothing to check) |
 | `Char_Breathe` | Makes a character breathe: while it is alive and idle, moves its chest bones to the next point of the breathing curve at the breath timer, then advances the ... |
-| `adjust_model_root_y_from_reference_joint_height_and_actor_scale_parameter_candidate` | While a character's head bone is higher above its feet than a limit, sets the model root's height offset from how far it is, scaled by the character's size and ... |
+| `Model_AdjustRootY` | While a character's head bone is higher above its feet than a limit, sets the model root's height offset from how far it is, scaled by the character's size and ... |
 | `Task_HideTakenItem` | Each frame, keeps the item in the owner's hand hidden until the time is up or the owner stops taking it (motion 23), then shows it again and ends the task |
 | `Char_MoveCollSphere` | Moves a character's collision sphere with it, from where it was to where it is now, and pushes the character out of any wall it meets |
 | `register_hit_entry` | Adds a request (a, b) for a character to the queue of 32 that the game empties each frame |
@@ -60,8 +73,13 @@ Drafts that do not match the game yet: `Char_FindThingInView`.
 | `func_005AE8E0` | Sets up the parts of a room item by its id (four ids have their own part numbers) |
 | `Char_StepAlwaysZero` | Always answers no (the entry of a step table that has nothing to do) |
 | `Char_TryZoneOrIdleAction` | Tells whether a player's character started a zone action or an idle action |
+| `Task_StepColorFade` | Steps a keyframed RGB color fade into D_00470924 across 4-short entries in D_0023A908[bank] |
+| `Eff_StepBonePeriodicD0` | Emits periodic bone-15 effects while the owner stays in action 1/0x24 or 1/0x40 on clip 0xD0 |
+| `Eff_SpawnJitterBurst7B` | Spawns a jittered burst of 0x7B child effects around pos with either random or offset delays |
+| `Coll_FindNearestTriHit` | Finds the nearest two-sided triangle hit along from..to in list, writing hit, normal, and kind |
+| `Char_StepDirectionalPose` | Evaluates all four directional pose track combinations and blends primary and secondary nodes |
 
-Drafts that do not match the game yet: `constrain_xz_movement_by_room_grid_footprint_and_bounded_slide_candidate`, `Npc_WayStand`, `Char_GetStrideFrame`, `Zone_Trigger`.
+Drafts that do not match the game yet: `Grid_ConstrainMove`, `Npc_WayStand`, `Char_GetStrideFrame`, `Zone_Trigger`.
 
 ### [effects_pools_and_room_camera.c](effects_pools_and_room_camera.c)
 
@@ -120,6 +138,8 @@ Drafts that do not match the game yet: `constrain_xz_movement_by_room_grid_footp
 | `func_005E8600` | Empties the list of the room objects' triangles |
 | `Enemy_Wither` | While its enemy set is flagged to wither, an enemy that is standing (action 1, or action 2 at step 7) loses 5 health a frame; when that would kill it, and this ... |
 | `Overlay_EmptyStub` | Does nothing; a function table of the overlay points at it |
+| `Zone_StepShutterHit` | Steps a shutter or breakable lock zone hit by a player, updating its lock durability, flags, and stand pose |
+| `Task_StepCamHeightCurve` | Steps a keyframed vertical camera offset on gCameraPos[1] and [4] while camera override mode 5 is active |
 
 Drafts that do not match the game yet: `RoomCamera_UpdateOverride`.
 
@@ -134,7 +154,7 @@ Drafts that do not match the game yet: `RoomCamera_UpdateOverride`.
 | `build_up_alignment_quaternion_for_one_or_two_modes_candidate` | Builds the turn that lines a direction up with a fixed axis: kind 1 is one turn, kind 2 two turns multiplied together, any other kind is no turn |
 | `build_direction_pair_quaternion_from_normalized_sum_candidate` | Builds the turn that carries direction a onto direction b (from the normalised sum of the two, their outer and inner products) |
 | `Enemy_HasTouchedCharacter` | Tells whether the character that an enemy has touched still exists (the second one it touched, or the first when there is no second) |
-| `configure_all_animation_tracks_from_category_motion_descriptor_candidate` | Starts a motion on all of an enemy's motion tracks, from the motion table of its type |
+| `Effect_SetupMotionTracks` | Starts a motion on all of an enemy's motion tracks, from the motion table of its type |
 | `Enemy_StartMotionOnTrack` | Starts a motion on one motion track of an enemy, from the motion table of its type |
 | `select_actor_action_one_variant_from_session_mode_zero_candidate` | Puts an enemy in action 1: step 31 in an offline game and step 6 in an online one in File 1; File 2 always uses step 31 |
 | `test_and_apply_related_actor_interaction_admission_candidate` | Tells whether enemy t notices victim p: not while t is in action 2 or p is out of the fight (when p is down it forgets p), nor while p is in some motions; ... |
@@ -153,6 +173,12 @@ Drafts that do not match the game yet: `Enemy_RunKnockbacks`.
 | Function | What it does |
 |---|---|
 | `Enemy_HideAndZeroHealth` | Hides the actor and its shadow, clears four of its bytes and takes its health |
+
+### [item_follow_bone_basis.c](item_follow_bone_basis.c)
+
+| Function | What it does |
+|---|---|
+| `Item_FollowBoneBasis` | Aligns an attached item's matrix and position to a normalized bone basis and scaled offset on character o |
 
 ### [item_use_and_interaction_jobs.c](item_use_and_interaction_jobs.c)
 
@@ -215,8 +241,9 @@ Drafts that do not match the game yet: `Enemy_RunKnockbacks`.
 | `Effect_SpawnWithCounter` | Makes effect number id on a matrix at an offset (or at its middle) and sets its counter |
 | `test_actor_substate_blocks_resource_action_with_auxiliary_mode_exception_candidate` | Tells whether a character is too busy to use an item: not in action 1, or in one of ten steps; a partner in an offline game is free in steps 0 to 11 |
 | `Actor_PlaceFromRoomData` | When the room matches, places the actor from the room data of the given kind, then stores the room id and refreshes the actor's room |
+| `Job_RandomizeEightFlags` | Picks one of 22 8-flag scenario presets (0x1F2..0x1F9), sets player flag 0x5E, and sets one of 0x20..0x23 |
 
-Drafts that do not match the game yet: `Map_AddTileSprite`, `RoomData_CopyThreeTables`, `CodeInput_EditDigits`.
+Drafts that do not match the game yet: `Map_AddTileSprite`, `CodeInput_EditDigits`, `Job_SpawnEffectOnRoomPlayers`.
 
 ### [linked_sequence_actor_f1.c](linked_sequence_actor_f1.c)
 
@@ -226,11 +253,17 @@ Drafts that do not match the game yet: `Map_AddTileSprite`, `RoomData_CopyThreeT
 |---|---|
 | `follow_linked_sequence_actor` | A linked sequence actor that follows the actor in unk24 |
 
+### [model_component_parameters.c](model_component_parameters.c)
+
+| Function | What it does |
+|---|---|
+| `copy_matching_model_component_parameters_into_instance_component_bank_candidate` | Copies the parameters of the model part with the given id into the matching slot of the instance's part bank |
+
 ### [motions_shots_and_room_part_tasks.c](motions_shots_and_room_part_tasks.c)
 
 | Function | What it does |
 |---|---|
-| `resolve_interaction_pose_through_two_id_banks_candidate` | Finds where character o stands and which way it faces for pose id: from 16 on a fixed pose, below that the pose of another table |
+| `resolve_interaction_pose_through_two_id_banks_candidate` | Where character o stands, and which way it faces, for pose id: from 0x10 on a fixed pose (find_fixed_interaction_pose), below that func_005510C0's |
 | `dispatch_interaction_update_mode_zero_through_five_adapter_candidate` | Starts a character on a door or pose by kind: 1 and 5 walk through the door, 2 and 4 use their own starts, 0 and 3 do nothing |
 | `Room_FindModelIndex` | Finds where a room model number is in the room data's table of 16 and returns its index; 0xFF when it is not there |
 | `Shot_Fire` | A character fires its held weapon: starts a shot from the muzzle matrix and position (or from the weapon's own model for weapons that need it), with the ... |
@@ -238,6 +271,7 @@ Drafts that do not match the game yet: `Map_AddTileSprite`, `RoomData_CopyThreeT
 | `Task_ShakeRoomPartByCounter` | Follows one of the room's counters with a child that shakes a room part: the child starts again from the part's pose when the counter drops to 0 or changes, ... |
 | `Task_TurnRoomPartByCounter` | Follows one of the room's counters (two event flags can clear it): starts a child that turns a room part, tells it each time the counter changes (with a ... |
 | `Task_MoveFourRoomParts` | Starts four children that each slide a room part, steps through their three acknowledgements (with a sound after the first and the second), waits, then sets ... |
+| `Task_MoveFourRoomPartsWithGridBit` | Task_MoveFourRoomParts with the modes D_0023A810, which also holds a player flag while it runs, and sets its room grid's bit (D_003938E8, bit col + 28) between ... |
 | `Task_RunCodeEntry` | Runs the four-digit code lock: asks first, lets the player enter the digits, then compares them with one of four codes chosen by room flags |
 | `CodeEntry_RedrawLine` | Redraws the four-digit code line: the digit under the cursor in the selected style, each digit as its character |
 | `update_item_text_task` | Runs the text of a special item: asks for confirmation with the item's name and prompts shown; on yes it notes the item among those collected and deactivates it |
@@ -322,6 +356,11 @@ Drafts that do not match the game yet: `Char_ApplyMotionRef`.
 | `collision_proxy_request_class_zero_actor` | For a collision proxy of a locally controlled class 0 actor, queues the actor's callback record and stores the proxy's value |
 | `set_three_model_instance_scale_fields` | Sets the three floats at 4 of o's model's gMaterials entry |
 | `create_delayed_sample_effect` | Creates the effect of resource 1 at pos, following a copy of the matrix when one is given, with a variant number, and starts its parts |
+| `Eff_SpawnPlayerHitByFloor` | Builds a basis or look-at matrix for a player owner's contact hit and spawns its floor-dependent hit effect |
+| `Eff_StepSpinShrinkFade` | Counts down a particle's delay, then jitters its base position, randomizes its spin, and starts it |
+| `Char_LerpBreathNodes` | Interpolates chest breath bone y-offsets 24 and 26 toward, at, or back from the first keyframe over breathTimer |
+| `Eff_SpawnAtItemSlotOffset` | Spawns effect resId at room item slot's table offset rotated into world space |
+| `Job_InitFourTargetPoses` | Sets one of four fixed stand positions, headings, and walk radii from job args[0] (0x30..0x34) once |
 
 ### [not_sorted_yet_f1.c](not_sorted_yet_f1.c)
 
@@ -331,15 +370,15 @@ Drafts that do not match the game yet: `Char_ApplyMotionRef`.
 |---|---|
 | `func_00550220` | Starts character `a` walking through the door whose switch is `doorId`: picks its motion and the offset it starts from by the door's state and shape, and ... |
 | `Hit_ComputeDamage` | Works out the damage of a hit `rec` from `attacker` on `victim` (scaled by `scale`) and the class of reaction it asks for (0 to 2, written to `reactionOut`) |
+| `Hit_ComputeDamageFromFlatTable` | As Hit_ComputeDamage, for the attackers whose table is the flat D_007074B0 (by hit code and distance band, no per-kind table) |
 | `DoorZone_TouchPrompt` | Hands the character standing in a door's trigger zone the door's motion and facing; this machine's own character also marks the door as seen and notes the room ... |
 | `EnemySet_RecordRoomChangeAndTell` | Records a change to an enemy's set entry (its new room, and for event 0x33 the position it was last at) in the shared message and tells the other players; only ... |
-| `Char_BounceHeadingOffWall` | Bounces a character's heading off a wall: the wall's direction is the cross product of up and the given normal vector, and the character's forward direction is ... |
 | `EnemySet_MoveToRoomOnline` | Moves an enemy's set entry to a room and tells the other players where it is (event 0x33); then refreshes the enemy the entry is linked to |
 | `Job_RunDialLock` | The three-digit dial lock: picks one of eight codes, turns the dial on the model as the player steps through the digits against a time limit (9000 frames), and ... |
 | `Job_RunLightPuzzleB` | The 4 by 4 light puzzle of Job_RunLightPuzzle with other start patterns, other toggle masks and other event flags (0x1EF and 0x11C when solved) |
 | `EnemySet_ApplyToEnemy` | Loads an enemy set entry's state into its enemy when the entry is in the current room (health, posture and the action its type starts in); otherwise hides the ... |
 
-Drafts that do not match the game yet: `apply_ordered_action_two_control_resource_target_and_repeat_timing_policy`, `Shot_FlyStraightThenReplace`, `Zone_StartDoorWalkFromKind1`, `apply_joint_effect_piece_program_rgb_transform_and_optional_camera_offset_candidate`, `Room_StartPairCurveOnce`, `CodeEntry_EditDigitsWithRedraw`, `CodeEntry_EditDigitsAndRedrawLine`, `CodeEntry_EditDigitsAndWriteGlyphs`.
+Drafts that do not match the game yet: `apply_ordered_action_two_control_resource_target_and_repeat_timing_policy`, `Shot_FlyStraightThenReplace`, `Zone_StartDoorWalkFromKind1`, `apply_joint_effect_piece_program_rgb_transform_and_optional_camera_offset_candidate`, `CodeEntry_EditDigitsWithRedraw`, `CodeEntry_EditDigitsAndRedrawLine`, `CodeEntry_EditDigitsAndWriteGlyphs`.
 
 ### [not_sorted_yet_f2.c](not_sorted_yet_f2.c)
 
@@ -374,7 +413,7 @@ Drafts that do not match the game yet: `apply_ordered_action_two_control_resourc
 | `Job_SendOwnKind4ToStep5F2` | Sets the step of the first matching job of kind 4 to 5 |
 | `InteractionJob_BeginAtStep1` | Starts an interaction job at step 1 and gives the character reaction 5 |
 | `route_matching_actor_event_record` | Ends the player's job in slot 3 when it is of kind 11, with its count set so that the player is not told |
-| `update_command_actor_terminal_flags_then_secondary_or_FB7_dispatch_candidate` | A computer-run character's frame: at health 0 it goes down (action 4, dropping what it holds); then it takes its pending hit and runs its action, on its own ... |
+| `Command_UpdateEndFlags` | A computer-run character's frame: at health 0 it goes down (action 4, dropping what it holds); then it takes its pending hit and runs its action, on its own ... |
 | `tick_FB7_two_point_approach_using_substate_six_candidate` | Way 2: turns the character toward its point, then moves to it (step 6) until it is within 20 units |
 | `tick_FB7_seven_reverse_point_approach_then_face_away_candidate` | Way 7: turns the character's back to its point, then moves to it facing away (step 9) until it is within 20 units |
 | `tick_FB7_thirteen_align_explicit_command_yaw_and_clear_acknowledgement_candidate` | Way 13: turns the character to the facing it is given, then stands and ends the way |
@@ -397,7 +436,6 @@ Drafts that do not match the game yet: `apply_ordered_action_two_control_resourc
 | `Effect_SpawnWithCounter` | Spawns an effect by id with the given matrix, offset and counter |
 | `Enemy_StepWithInterest10` | Updates the enemy's interest in the players (reach 10), then runs the function for its current step |
 | `Char_StartAction3ByFlag` | Puts the character in action 3, step 7 when a flag is set and step 6 otherwise |
-| `func_005BA1A0` | Stores x, y and z in a vector |
 | `Enemy_StepWithInterest4` | Updates the enemy's interest in the players (reach 4), looks for a target in steps 3 to 6, shows the enemy in white at its type's scale on its first frame and ... |
 | `choose_variant_f_random_primary_one_state_zero_to_two_candidate` | Saves the enemy's action and moves it to action 1 with a random step from 0 to 2, and tells the other players |
 | `Effect_FreePartsAndSlotDF2` | Releases an effect's matrix records and returns its slot to the pool |
@@ -471,6 +509,7 @@ Drafts that do not match the game yet: `apply_ordered_action_two_control_resourc
 | `set_indexed_upper_scene_render_mask_bit_candidate` | Sets bit n + 28 of D_003938E8 |
 | `spawn_random_resource_periodic_effect_and_update_packed_cycle_candidate` |  |
 | `spawn_effect41_at_actor_node_xz_and_actor_height_candidate` |  |
+| `Effect_SpawnBurst72To75` | Bursts effects from a bone of an enemy (type 1: bone 14 or 20 by its variant, others bone 2): effects 0x72 and 0x73 on the bone, a fading effect 0x74 3 units ... |
 | `construct_type1a_effect_copying_parent_matrix_candidate` | Makes a hidden effect of kind 0x1A that starts at o's matrix and follows o, adding effect 0x10 as it goes |
 
 Drafts that do not match the game yet: `solve_two_link_model_constraint`, `construct_two_link_constraint_frames`.
@@ -481,7 +520,7 @@ Drafts that do not match the game yet: `solve_two_link_model_constraint`, `const
 
 | Function | What it does |
 |---|---|
-| `launch_pose_arc_toward_selected_actor_then_emit_four_landing_children` | Launches a pose effect in an arc toward a stored position (step 0), then moves it along the arc until it reaches the floor (step 1): there it makes a sound, ... |
+| `Pose_LaunchArc` | Launches a pose effect in an arc toward a stored position (step 0), then moves it along the arc until it reaches the floor (step 1): there it makes a sound, ... |
 
 ### [not_sorted_yet_11.c](not_sorted_yet_11.c)
 
@@ -501,6 +540,7 @@ Drafts that do not match the game yet: `solve_two_link_model_constraint`, `const
 | `Job_Clear` | Clears a job, unhooking it first |
 | `Job_Hook` | Registers a job's draw callback in its hook slot |
 | `Job_Unhook` | Removes a hook slot's draw callback and clears the slot |
+| `Job_StepPromptWait` | @bug: calls display_indexed_task_message_without_extra_parameter_candidate without its second color argument |
 
 ### [not_sorted_yet_12.c](not_sorted_yet_12.c)
 
@@ -515,10 +555,12 @@ Drafts that do not match the game yet: `solve_two_link_model_constraint`, `const
 | `create_three_model_works` | Creates three effects on an actor (resources 0x70, 0x6E and 0x6F) |
 | `tick_upward_falling_pose_work` | The second falling pose work: like the first but thrown more upward (4 and 8), and it tells its owner at the start |
 | `find_fixed_interaction_pose` | Looks up the last kind 1 zone with the given id |
+| `Effect_StartColourParticle` | Step 0 of the coloured particle (Effect_SpawnRandomColourParticle): shortens its life by a random even amount, puts it within 15 units of its bone on the ... |
 | `integrate_local_effect_motion` | Moves an effect's local offset by its speed (which accelerates), places the effect at its position plus the offset turned by its own angle, and when it falls ... |
 | `create_pose_shot` | Creates a shot of weapon `item` for an owner at a position, with the matrix it flies by and no end of life: its kind, one byte at 0x30 and the contact ... |
 | `create_shot` | Creates a shot of the given kind and weapon item for an owner, with the optional position and matrix to start from and a life in frames, and attaches its ... |
 | `IdS32` |  |
+| `Effect_UpdateModelWork` | Steps one of the three model works create_three_model_works makes |
 
 ### [not_sorted_yet_13.c](not_sorted_yet_13.c)
 
@@ -530,16 +572,24 @@ Drafts that do not match the game yet: `solve_two_link_model_constraint`, `const
 | `FlagTest` | Is event flag n set? (The word is read into a local first: that is the original's operand order.) |
 | `task_copy_anchor_matrices_and_delay_offset_for_f6_motion_windows_candidate` |  |
 | `select_actor_inventory_slot_compatible_with_resource_candidate` | The slot in o's inventory that goes with room item slot `slot` for a use of `kind` (1 or 0xC), 0xFF for none |
+| `Job_PlayModelCurvesOnCountdowns` | Job: follows two countdowns (D_473160[0] and [1]), each with a flag (args[0], args[1], in player flag block 6), a room model (args[2], args[3]) and a curve ... |
+| `Job_AskThenSetThreeFlags` | Job: a yes/no prompt (message args[0]) |
+| `Job_AskThenSwapNotices` | Job: shows notice args[3] and a yes/no prompt (message args[1]) |
+| `Job_AskAllInRoomThenSetFlags` | Job: a yes/no prompt (message args[2]) |
 | `tick_selected_player_request8_message` | Job: a yes/no prompt (message args[4], the next one for character 6); yes sets event flag args[1] and plays sound 0x66 at our player |
 | `tick_message_with_optional_notification` | Job: a yes/no prompt (message args[4], with notification args[3] unless it is 0xFF); yes shows text args[2] |
+| `Job_OfferClaimedChoice` | Job: claims timed slot 1 and, when the claim is ours, raises notification 7 and asks message args[4] |
+| `Job_OfferItem135Use` | Job: shows text args[1] and, when our player carries item 0x135, claims timed slot 2 and counts 60 frames down (twice as fast while the claim is pending) |
 | `tick_message64_then_flag60` | Job: a yes/no prompt (message args[1]); yes sets event flag args[0] and shows text args[2] |
+| `Job_RollRandomScenarioChoices` | Job: rolls this game's random choices |
 | `tick_record_selected_transition_channel` | Job: asks for timed claim args[0] and waits for the answer; when it is ours, sets player flag args[1] |
 | `tick_optional_notification_prompt_flag64` | Job: a yes/no prompt (message args[4], with notification args[2] unless it is 0xFF); yes sets event flag args[1] |
 | `tick_request_five_prompt_flag64` | As tick_optional_notification_prompt_flag64, also marking our player as busy with the prompt (code 5) |
 | `tick_prompt_with_flag64_completion` | As tick_optional_notification_prompt_flag64, but an event flag that is set already counts as yes, and no sets the player flag instead of clearing it |
 | `query_cached_owner_point_sweep_with_radius_against_actors_and_scene_candidate` | Sweeps the point `ref` (on the actor's skeleton, or its own bone) from where the record last saw it to where it is now: against the actor grid (kind 1, twice ... |
+| `Job_StepRoom18VisitGate` | Tracks room 0x18 entries in gScriptCounters and claims slot 0 once the visit threshold is met to set flags |
 
-Drafts that do not match the game yet: `select_admitted_response_motion_avoiding_previous_candidate_from_direction_and_impact_class`.
+Drafts that do not match the game yet: `tick_message_audio75_and_flag60_set_clear_with_twenty_count_followup_candidate`, `select_admitted_response_motion_avoiding_previous_candidate_from_direction_and_impact_class`.
 
 ### [not_sorted_yet_14.c](not_sorted_yet_14.c)
 
@@ -583,6 +633,7 @@ Drafts that do not match the game yet: `select_admitted_response_motion_avoiding
 | `clear_matching_notification_and_reset_selected_player_request_candidate` | Stops camera n when it is the one in use and takes back our player's pending interaction |
 | `func_00590AE0` | The full angle of view for x (0 counts as 1): twice the arc tangent of D_00239EA4 / (D_00239EA0 \* x), times D_00239EA8 |
 | `spawn_yaw_effect5c_then_selector5_directional_burst_candidate` | Puts effect 0x5C at pos, turned to yaw, and a burst of effect 0x19 the same way |
+| `Eff_SpawnTurned5cPairs` | Spawns effect 0x5C at pos turned by yaw, three rotated pairs of effects 0x3C and 0x3D, and optional sound sfx |
 
 ### [not_sorted_yet_17.c](not_sorted_yet_17.c)
 
@@ -614,8 +665,6 @@ Drafts that do not match the game yet: `select_admitted_response_motion_avoiding
 | `restore_packet_response_serial` | Copies the response serial of a packet into the actor (and its linked partner) and clears four related bytes |
 | `allow_narrow_action_interrupt_only_when_ce2_bit80_and_control_mask440` | Tells whether the actor may break off its action: when idle in a zone, or when a control in mask 0x440 is pressed and its policy allows it |
 
-Drafts that do not match the game yet: `collision_proxy_publish_grid_object`.
-
 ### [not_sorted_yet_20.c](not_sorted_yet_20.c)
 
 | Function | What it does |
@@ -639,6 +688,7 @@ Drafts that do not match the game yet: `collision_proxy_publish_grid_object`.
 | `update_saved_target_band` | Updates the turn error toward the saved target and whether it is in the near band (within 200) or the far band (within 500); tells whether the target is within ... |
 | `spawn_job_effects` | Spawns the table effect for each of the job's five selected entries, then clears the job |
 | `signal_category_nine_variant` | Sets one of four completion flags of the job's player by a random pick, then the common flag, and ends the job |
+| `Job_StepPairVerticalCurve` | Spawns two vertical-curve slot tasks once flag 0x2000 in gEventFlags[5] is set, waits 30 frames, and sets flag 0x83 |
 
 ### [not_sorted_yet_23_f1.c](not_sorted_yet_23_f1.c)
 
@@ -662,12 +712,6 @@ Drafts that do not match the game yet: `collision_proxy_publish_grid_object`.
 |---|---|
 | `Bone_InitTreeRoot` | @note: the donor's types and parameter names; see the file comment |
 
-### [not_sorted_yet_26.c](not_sorted_yet_26.c)
-
-| Function | What it does |
-|---|---|
-| `Display_SetOffset` | Moves the picture by (x, y) |
-
 ### [not_sorted_yet_27_f1.c](not_sorted_yet_27_f1.c)
 
 **File 1 only.**
@@ -689,7 +733,7 @@ Drafts that do not match the game yet: `collision_proxy_publish_grid_object`.
 | `Effect_SpawnThreeAtSpot` | Makes three effects at a spot: ids 60 and 61 at the spot turned by a yaw, and id 62 on the floor under a turned offset (it fades out); plays a sound when one ... |
 | `Effect_RunOwnerParticleBursts` | Runs an effect's bursts of particles on its owner: one every 15 to 30 frames, and six or ten every frame, as the owner's flags ask; ends the effect when the ... |
 
-Drafts that do not match the game yet: `Job_AskThenRecoverPlayer`, `Job_AskThreeChoicesThenReply`.
+Drafts that do not match the game yet: `Job_AskThreeChoicesThenReply`.
 
 ### [not_sorted_yet_28_f2.c](not_sorted_yet_28_f2.c)
 
@@ -765,19 +809,6 @@ Drafts that do not match the game yet: `Job_AskThenRecoverPlayer`, `Job_AskThree
 | Function | What it does |
 |---|---|
 | `PoseAt` |  |
-| `Job_FollowRoomCounterWithTwoTasks` | Follows one counter of the room: starts two child tasks, wakes them whenever the counter changes (the second one also sounds 0x8C), and when they are done sets ... |
-| `Char_StartAction7ByDoorId` | Puts the character in action 7, step 1 when its door id is 16 or more and step 0 otherwise |
-| `Zombie_StartAction3IfFlagZero` | When the flag is 0, puts the zombie in action 3, step 2 and makes it wait |
-| `GiantSpider_AlignAndMove` | Rebuilds the giant spider's up-direction alignment and applies its movement; in action 1, step 7 it first copies its position into its matrix |
-| `GiantSpider_StartAction1Step8` | Puts the giant spider in action 1, step 8 |
-| `place_actor_from_last_matching_category_one_scene_record_candidate` | Places a character where the last kind-1 zone of a category says (position, facing, action and timer by the zone's own kind) and sets the zone's event flag; ... |
-| `Zone_StartKind1ForPlayer` | Starts the link between this actor and the player: closes the status menu, plays sound 184, stores the actor and the player in the zone of kind 1 with id 0, ... |
-| `Job_SpawnEffectTripleList` | Spawns the three-part effect at a table spot for each of the job's five numbers that is set (1 based), then ends the job |
-| `CodeEntry_DigitsMatch` | Tells whether four code digits match the four digits entered in the task |
-| `CodeEntry_WriteGlyphs` | Fills the four entries of the code menu's table: a mark that shows which digit is selected and the glyph of each digit |
-| `Job_PlaySoundWhenFlagSet` | A job that waits for event flag 15 (bit 0x8000 of word 0), plays sound 56 once and ends |
-
-Drafts that do not match the game yet: `Job_WatchRoomCounterWithBurstsA`, `Job_WatchRoomCounterWithBurstsB`, `Zone_StartInteractionForCharacter`, `Job_MoveRoomLift`.
 
 ### [not_sorted_yet_30_f2.c](not_sorted_yet_30_f2.c)
 
@@ -843,7 +874,7 @@ Drafts that do not match the game yet: `Job_WatchRoomCounterWithBurstsA`, `Job_W
 | `Task_StartTableEffect` | A task that starts the effect listed in a table, picked by the task's own byte, and then ends |
 | `Enemy_Hide` | Hides the enemy |
 
-Drafts that do not match the game yet: `CollisionProxy_LoadRoomRecords`, `Count_PushContact`, `dispatch_class_zero_owner_contact_effect_basis_by_scene_event_candidate`.
+Drafts that do not match the game yet: `CollisionProxy_LoadRoomRecords`.
 
 ### [not_sorted_yet_31_f1.c](not_sorted_yet_31_f1.c)
 
@@ -851,7 +882,7 @@ Drafts that do not match the game yet: `CollisionProxy_LoadRoomRecords`, `Count_
 
 | Function | What it does |
 |---|---|
-| `advance_forward_falling_pose_effect_and_request_owner_sound_on_floor_contact` | Per-frame task of a falling pose effect: the first step starts the fall (speed -2, the floor height under it); the second moves it forward by 1.5 times its ... |
+| `Pose_FallForward` | Per-frame task of a falling pose effect: the first step starts the fall (speed -2, the floor height under it); the second moves it forward by 1.5 times its ... |
 | `request_actor_bone_offset_child_resource64_with_callback580230_candidate` | Starts effect 100 on the effect's target at a fixed offset turned by the target's yaw and carried by one of its bones (bone 14, or bone 21 when the target's ... |
 | `func_00547E10` | Plays the effect's start sound once, then casts a segment 30 units down from the given position; on the first hit it marks the effect and starts the splash ... |
 | `Effect_FollowHeldItemMuzzle` | Per-frame task: copies the held item's muzzle position and matrix each frame until the item is gone or its owner's flag 1 is set, then marks the effect done ... |
@@ -861,6 +892,8 @@ Drafts that do not match the game yet: `CollisionProxy_LoadRoomRecords`, `Count_
 | `Shot_Create` | Creates a shot for a character in the current room: it flies from the given matrix, position and angles for 180 frames |
 | `Effect_WalkOnFloorWithFollower` | Per-frame task: the first step makes the follower effect (or frees itself when none can be made) and sets its timer; then every frame it moves by a fixed ... |
 | `Shot_CreateSilent` | The same as Shot_Create but it plays no sound for the new shot |
+| `Eff_SpawnBoneFollow65` | Spawns child effect 0x65 at the target enemy's bone offset (bone 14 or 21) and binds its matrix records |
+| `Eff_StepBoneFollow65Children` | Emits child effects 0x66 at the work matrix offset and 0x67 snapped onto the floor beneath it |
 
 ### [not_sorted_yet_31_f2.c](not_sorted_yet_31_f2.c)
 
@@ -875,7 +908,7 @@ Drafts that do not match the game yet: `CollisionProxy_LoadRoomRecords`, `Count_
 | `update_camera_adjusted_effect` | Updates an effect that has several parts: the first frame takes the owner's value; each frame it samples every part, pushes the ones that were sampled toward ... |
 | `Enemy_RaiseEventFlagWhenTimeUp` | Keeps the enemy from being hit and counts its timer down |
 | `Enemy_ResetKindBAndEDelays` | Resets the delay of every active enemy of type 0xB or 0xE in the room's pool to one second |
-| `launch_pose_arc_toward_selected_actor_then_emit_four_landing_children` | An effect that is thrown in an arc toward the chosen target |
+| `Pose_LaunchArc` | An effect that is thrown in an arc toward the chosen target |
 | `func_005542A0` | A task that waits a number of frames and then ends as soon as its event flag is set |
 | `Enemy_IsTypeAllowed` | Tells whether an enemy type may appear: its bit is set in the allowed table |
 | `dispatch_ce_three_motion_indexed_surface` | Plays the sounds, footsteps, attacks and effects for the characters whose motion set is 3, as the frames of each motion pass: motions 0x65 to 0x68, 0x12C to ... |
@@ -886,7 +919,7 @@ Drafts that do not match the game yet: `CollisionProxy_LoadRoomRecords`, `Count_
 | `Char_TurnToward` | Turns the character toward its walk goal (mode 2: away from it), eased, by at most 0x400 a frame |
 | `Npc_WayWalkTo` | The NPC's walking way 1: walks to its walk goal (the step function picks walking on or turning) and stands once it is within 20 units |
 | `DoorZone_TouchPrompt` | A character stands on a door's zone |
-| `adjust_model_root_y_from_reference_joint_height_and_actor_scale_parameter_candidate` | While the head bone is higher above the feet than a limit, lowers the model's root bone by the excess, scaled by the character's size, so that tall poses stay ... |
+| `Model_AdjustRootY` | While the head bone is higher above the feet than a limit, lowers the model's root bone by the excess, scaled by the character's size, so that tall poses stay ... |
 | `Room_ClearUnusedScratch` | Clears a 12-byte local buffer that nothing reads afterwards, so it does nothing the game can see |
 | `Room_FillCellsByDifficulty` | Fills the 128 by 32 cells of the room work area with the value the difficulty table gives for the current difficulty |
 | `query_cached_owner_point_sweep_with_radius_against_actors_and_scene_candidate` | Sweeps a point on an actor's skeleton from where the contact record last saw it to where it is now, against the other actors and then the room |
@@ -907,6 +940,9 @@ Drafts that do not match the game yet: `CollisionProxy_LoadRoomRecords`, `Count_
 | `query_owner_bound_segment_against_scene_and_actor_regions_with_contact_effects_candidate` | Sweeps a segment tied to an owner against the room and the characters, ends it at the first hit and records the contact |
 | `Effect_Spawn82Cluster` | Makes effect 130 on a character; with mode 2 it makes two more at half size, each a random height (0 to 31) above it |
 | `Char_RunHandlerForType` | Runs the function for the character's type: from the offline table when the game is offline and the character has a part set, from the normal table otherwise |
+| `Job_SlideModelSlotPair` | Job: starts two Task_SlideModelSlotKeyframes tasks on the model slots from resource args[2] on, and raises player flag args[1] while it runs |
+| `Job_PutFlagsByItemCountAndPair` | Job: counts our player's items 0x138 |
+| `Job_WatchRoomCounterAlarm` | Job: watches room counter gRoomCounters[row][col] |
 | `Job_SpawnEffectListThenSound` | Spawns an effect at a table spot for each of the job's five numbers that is set (1 based), plays sound 165 and ends the job |
 
 ### [not_sorted_yet_33_f2.c](not_sorted_yet_33_f2.c)
@@ -925,6 +961,8 @@ Drafts that do not match the game yet: `CollisionProxy_LoadRoomRecords`, `Count_
 | `TentacleTip_CheckSavedPose` | Tells whether the tentacle tip can glide to the pose another player sent: the saved action is 1 with one of the first seven steps and the place is more than 10 ... |
 | `Enemy_RunFrameUnhittable` | Runs one frame of this enemy: sets its movement and enemy flags, makes it unhittable and runs the handler for its action |
 | `Job_ResetAndAskOtherToWait` | A job step: resets the actor to type 3 and asks the other actor to wait for an interaction (reaction 5) |
+| `Eff_SpawnBoneFollow65` | Spawns child effect 0x65 at the target enemy's bone offset (bone 14 or 21) and binds its matrix records |
+| `Eff_StepBoneFollow65Children` | Emits child effects 0x66 at the work matrix offset and 0x67 snapped onto the floor beneath it |
 
 ### [not_sorted_yet_34_f1.c](not_sorted_yet_34_f1.c)
 
@@ -940,7 +978,7 @@ Drafts that do not match the game yet: `CollisionProxy_LoadRoomRecords`, `Count_
 | `CodeEntry_WriteCellsWithLetters` | Fills the four cells of the code line: the selected one in the highlight style, each with the glyph code of its digit (digits from 10 up use the second table) |
 | `Job_GiveEventToPlayer` | A job that decides which player an event belongs to and sets the event and player flags for that player; then, if another player is still in the game in room ... |
 
-Drafts that do not match the game yet: `Zone_OnDoorTouched`, `Char_TurnToGridExitSide`.
+Drafts that do not match the game yet: `Zone_OnDoorTouched`.
 
 ### [not_sorted_yet_35_f2.c](not_sorted_yet_35_f2.c)
 
@@ -969,9 +1007,8 @@ Drafts that do not match the game yet: `Zone_OnDoorTouched`, `Char_TurnToGridExi
 |---|---|
 | `Char_StartAction1Step37` | Puts the character in action 1, step 37 and clears its next step |
 | `Job_ClearViaTableEntry` | Ends the job: a table entry that only calls Job_Clear |
+| `Job_BlinkModelPairs` | Job: args[2] pairs of room models, numbered from args[3] (two each), resolved to model slots (kept in args[0x13]) |
 | `Job_RunLightPuzzle` | Runs the 4 by 4 light puzzle: pad presses move a cursor over the grid and flip a pattern of lights around it; when all 16 are lit it sets an event flag |
-
-Drafts that do not match the game yet: `Char_QueueMarkerReaction`.
 
 ### [not_sorted_yet_37_f2.c](not_sorted_yet_37_f2.c)
 
@@ -979,7 +1016,7 @@ Drafts that do not match the game yet: `Char_QueueMarkerReaction`.
 
 | Function | What it does |
 |---|---|
-| `advance_forward_falling_pose_effect_and_request_owner_sound_on_floor_contact` | A falling effect: it starts a fall at speed -2, moves forward by one and a half times its facing and down by the fall speed, and when it reaches the floor ... |
+| `Pose_FallForward` | A falling effect: it starts a fall at speed -2, moves forward by one and a half times its facing and down by the fall speed, and when it reaches the floor ... |
 | `Char_StartStanding` | Puts the character in action 1, step 0 and starts its standing motion |
 | `request_positional_sound_and_smooth_gain_pan_changes_over_four_updates_candidate` | A task for a sound that follows a place: it starts the sound at the volume and pan the listener's position gives and, each update, eases them toward the new ... |
 | `select_variant_f_motion_or_tick_when_already_selected_candidate_005BCC30` | Starts a motion from the given frame, blended over 10 frames in action 1, unless it is playing already, in which case the animation just goes on |
@@ -1059,14 +1096,6 @@ Drafts that do not match the game yet: `Char_QueueMarkerReaction`.
 
 Drafts that do not match the game yet: `record_hit_on_target`, `Hit_SweepSphereOnTargets`, `record_volume_hit`, `Hit_SweepAngularVolume`, `Zone_StartReactionOnTouch`.
 
-### [not_sorted_yet_45_f1.c](not_sorted_yet_45_f1.c)
-
-**File 1 only.**
-
-| Function | What it does |
-|---|---|
-| `copy_matching_model_component_parameters_into_instance_component_bank_candidate` | Copies the parameters of the model part with the given id into the matching slot of the instance's part bank |
-
 ### [not_sorted_yet_46_f2.c](not_sorted_yet_46_f2.c)
 
 **File 2 only.**
@@ -1108,6 +1137,35 @@ Drafts that do not match the game yet: `record_hit_on_target`, `Hit_SweepSphereO
 | Function | What it does |
 |---|---|
 | `func_005B5380` | Starts motion 0, counts down the tentacle tip's wait and then chooses its next action or turn toward its target |
+
+### [place_actor_from_scene_record.c](place_actor_from_scene_record.c)
+
+| Function | What it does |
+|---|---|
+| `PoseAt` |  |
+| `Job_FollowRoomCounterWithTwoTasks` | Follows one counter of the room: starts two child tasks, wakes them whenever the counter changes (the second one also sounds 0x8C), and when they are done sets ... |
+| `Job_DropRoomModelByChance` | Starts a child that lowers a room model |
+| `Char_StartAction7ByDoorId` | Puts the character in action 7, step 1 when its door id is 16 or more and step 0 otherwise |
+| `Zombie_StartAction3IfFlagZero` | When the flag is 0, puts the zombie in action 3, step 2 and makes it wait |
+| `GiantSpider_AlignAndMove` | Rebuilds the giant spider's up-direction alignment and applies its movement; in action 1, step 7 it first copies its position into its matrix |
+| `GiantSpider_StartAction1Step8` | Puts the giant spider in action 1, step 8 |
+| `Actor_PlaceFromScenarioRecord` | Places a character where the last kind-1 zone of a category says (position, facing, action and timer by the zone's own kind) and sets the zone's event flag; ... |
+| `Zone_StartKind1ForPlayer` | Starts the link between this actor and the player: closes the status menu, plays sound 184, stores the actor and the player in the zone of kind 1 with id 0, ... |
+| `Job_SpawnEffectTripleList` | Spawns the three-part effect at a table spot for each of the job's five numbers that is set (1 based), then ends the job |
+| `CodeEntry_DigitsMatch` | Tells whether four code digits match the four digits entered in the task |
+| `CodeEntry_WriteGlyphs` | Fills the four entries of the code menu's table: a mark that shows which digit is selected and the glyph of each digit |
+| `Job_PlaySoundWhenFlagSet` | A job that waits for event flag 15 (bit 0x8000 of word 0), plays sound 56 once and ends |
+| `Job_WalkPlayerOutOfRoom` | Job: walks our player out of this room |
+
+Drafts that do not match the game yet: `Job_WatchRoomCounterWithBurstsA`, `Job_WatchRoomCounterWithBurstsB`, `Zone_StartInteractionForCharacter`, `Job_MoveRoomLift`.
+
+### [room_model_lift.c](room_model_lift.c)
+
+### [shot_step_drop_below_floor.c](shot_step_drop_below_floor.c)
+
+| Function | What it does |
+|---|---|
+| `Shot_StepDropBelowFloor` | Launches a shot's pose effect by its owner's action, steps its velocity, and frees it once it drops below floor |
 
 ### [task_pool_room_sound_and_camera_control.c](task_pool_room_sound_and_camera_control.c)
 
@@ -1157,6 +1215,8 @@ Drafts that do not match the game yet: `SoundSource_BoxContainsPoint`.
 | `set_missing_session_flag` | Sets flag n when it is not set yet: an event flag (which 0, told to the other players) or a bit of the first row of the player flags |
 | `Zone_GetKind6Value` | Gives the value (2 or 6) of the first kind-6 zone with this id that has one of those values; -1 when there is none |
 | `Zone_CreateKind86` | Makes a zone of kind 0x86 from a copy of a footprint and two heights; NULL when no zone is free |
+| `Zone_PlaceActorAtSide` | @bug: called elsewhere with a pointer argument while taking u8 side here |
+| `Zone_CheckLiftFloor` | Checks whether actor has reached the matching type-6 lift floor zone (upper 0 or 1) and returns 0..3 |
 
 Drafts that do not match the game yet: `Zone_LoadRoomZones`, `create_type84_proxy`, `Zone_SetFlagOnEntry`, `Zone_ShowMessageOnEntry`, `collision_proxy_classify_kind_zero_room_mask_contact_and_publish_target_candidate`.
 

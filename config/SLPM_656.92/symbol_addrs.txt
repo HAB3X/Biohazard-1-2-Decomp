@@ -848,3 +848,34 @@ get_screen_adjust_text = 0x001C1C40; // type:func
 set_new_game_flags = 0x001B0300; // type:func
 // src: BEHAVIOUR include/drawlist.h: DrawList.unkA4 is the no-shadow switch; the function stores its argume
 set_text_no_shadow = 0x001B5030; // type:func
+
+// Fallback room list used by GAME when the scenario has no door graph.
+gDefaultRoomGraph = 0x00249848;
+
+// Enemy_PickIdleMotion and Zombie_PickFlinchMotion each copy two motion
+// IDs and a final 0xFFFF halfword. The end marker is not a pointer.
+D_00249DF0 = 0x00249DF0; // type:u16 size:0x6
+D_00249E00 = 0x00249E00; // type:u16 size:0x6
+D_00249E08 = 0x00249E08; // type:u16 size:0x6
+
+// Alpha Hunter reads a byte motion ID by entrance step (game 0x005EA574).
+D_00249B40 = 0x00249B40; // type:u8 size:0x7
+
+// CRI audio. The File 1 addresses are retail EE code. The prototype offsets
+// refer to the CRI_ADX_Driver IOP symbol table, not retail addresses.
+// src: TWIN File 1 0x0013EF38, File 1 December prototype CRI_ADX_Driver +0x4EB0
+RNACRS_Init = 0x0013EEB8; // type:func
+// src: TWIN File 1 0x0013EF48
+SJCRS_Finish = 0x0013EEC8; // type:func
+// src: TWIN File 1 0x0013F1A0, File 1 December prototype CRI_ADX_Driver +0x8B90
+SJMEM_GetUuid = 0x0013F120; // type:func
+// src: TWIN File 1 0x0013F508, File 1 December prototype CRI_ADX_Driver +0x8F30
+SJMEM_GetBufPtr = 0x0013F488; // type:func
+// src: TWIN File 1 0x0013F510, File 1 December prototype CRI_ADX_Driver +0x8F3C
+SJMEM_GetBufSize = 0x0013F490; // type:func
+// src: TWIN File 1 0x0013F718, File 1 December prototype CRI_ADX_Driver +0x5244
+SJRBF_GetUuid = 0x0013F698; // type:func
+// src: TWIN File 1 0x0013F720, File 1 December prototype CRI_ADX_Driver +0x5250
+SJRBF_EntryErrFunc = 0x0013F6A0; // type:func
+// src: TWIN File 1 0x00140E98, File 1 December prototype CRI_ADX_Driver +0x6BE8
+sjx_sndcbf_iop = 0x00140E18; // type:func

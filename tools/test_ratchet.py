@@ -155,7 +155,7 @@ class Ratchet(unittest.TestCase):
         self.refuses("known only by address", "crow.c:14")
 
     def test_call_known_by_address(self):
-        self.plant("    func_005CB470(t);\n")
+        self.plant("    Moth_DieInAir(t);\n")
         self.refuses("known only by address", "crow.c:14")
 
     def test_extern_in_a_c_file(self):

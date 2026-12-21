@@ -22,6 +22,10 @@
 #include "task.h"
 #include "doormot.h"
 
+/* Two status bits the release routines set: File 1 bits 29 and 17, which File 2 moved to bits 11 and 26. */
+#define STATUS_BIT29 VER(0x20000000, 0x800)
+#define STATUS_BIT17 VER(0x20000, 0x4000000)
+
 s32 Char_CheckZonesAndIdle(DrawObjFull *o);
 void TimedText_ShowMode2For60(s32 id);
 
@@ -41,10 +45,13 @@ typedef struct {
     s8 active;          /* 0x00 */
     u8 unk1[7];
     f32 pos[3];         /* 0x08 */
-    u8 unk14[0x24 - 0x14];
-    u32 flags;          /* 0x24 */
-    u32 unk28;          /* 0x28 */
-    u8 unk2C[0x3C - 0x2C];
+    u8 unk14[VER(0x24, 0x20) - 0x14];
+    u32 flags;          /* 0x24 / 0x20 */
+#ifdef VERSION_F2
+    u8 unk24[0x2C - 0x24];
+#endif
+    u32 unk28;          /* 0x28 / 0x2C */
+    u8 unk2C[VER(0x3C - 0x2C, 0x40 - 0x30)];   /* File 2's records are 0x40 bytes */
 } RoomGridObject;
 
 extern u8 D_006DC188[];
@@ -107,6 +114,9 @@ void Player_StartYawModelTask(DrawObjFull *o, u8 a, s32 b);
 void set_resource_instance_high_flag(u8 a, s32 b);
 s32 is_locally_controlled_actor(DrawObjFull *o);
 void request_matching_category_three_callback_phase_seven_candidate(DrawObjFull *o);
+#ifdef VERSION_F2
+void Job_SendOwnKind3ToStep7(DrawObjFull *o); /* File 2's copy of the routine above */
+#endif
 u8 classify_rotated_side_offset_forward_probe_surface_bits_candidate(DrawObjFull *o, s16 angle);
 s32 lookup_actor_current_descriptor_motion_variant_entry_candidate(DrawObjFull *o, s32 id);
 s32 animation_event_crosses_frame_candidate_00543460(DrawObjFull *o, u8 layer, f32 frame, f32 speed);
@@ -411,7 +421,8 @@ s32 actor_category_zero_transition_predicate_candidate_005F82E0(DrawObjFull *o) 
 
 /* Goes to a door's spot, plays motion D_006DC110 and starts the door's model at the frame the door type's row gives,
    then goes on to step 0x70.
-   File 1 only. */
+   Both games. File 2 also sends the actor's state when a motion change cuts it short.
+   Both games. */
 /* match: the two blend values come from a two-label switch (the original tests 0x201C, then 0x201B, and shares the
    -10.0 call). */
 void align_actor_then_play_descriptor2d3(DrawObjFull *o) {
@@ -427,6 +438,9 @@ void align_actor_then_play_descriptor2d3(DrawObjFull *o) {
         Char_SaveStart(o);
         Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
         activate_actor_animation_track_banks(o);
+#ifdef VERSION_F2
+        serialize_actor_state_message_candidate(o, 1);   /* File 2 also sends its new state */
+#endif
         return;
     }
     switch (o->act[2]) {
@@ -539,12 +553,13 @@ void play_resource_flagged_descriptor2d5(DrawObjFull *o) {
 
 /* Plays motion D_006DC120 with the door's model moving along and the top flag of the item in hand's object cleared,
    turns half round with motion D_006DC140 and stands.
-   File 1 only. */
+   Both games. File 2 uses other status bits and also clears our player's stick angle at the end.
+   Both games. */
 void play_resource_release_descriptors2d7_26e(DrawObjFull *o) {
     o->moveFlags |= 0x1F;
     o->flags |= 0x40;
     o->unk31[1] = 0xFF;
-    o->status |= 0x20000000;
+    o->status |= STATUS_BIT29;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
@@ -557,7 +572,7 @@ void play_resource_release_descriptors2d7_26e(DrawObjFull *o) {
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
-        o->status |= 0x20000;
+        o->status |= STATUS_BIT17;
         set_resource_instance_high_flag(o->handItem, 1);
     case 1:
         o->act[2]++;
@@ -582,9 +597,12 @@ void play_resource_release_descriptors2d7_26e(DrawObjFull *o) {
         }
         break;
     case 0xFF:
-        request_matching_category_three_callback_phase_seven_candidate(o);
+        VER(request_matching_category_three_callback_phase_seven_candidate, Job_SendOwnKind3ToStep7)(o);
         if (is_locally_controlled_actor(o) == 1) {
             o->keepDirection = 0;
+#ifdef VERSION_F2
+            o->cutStick = 0;   /* File 2 also forgets the stick angle */
+#endif
         }
         o->motionKind = 0;
         o->unk548 &= ~1;
@@ -600,7 +618,8 @@ void play_resource_release_descriptors2d7_26e(DrawObjFull *o) {
 }
 
 /* Puts o at the door's spot and heading at once and holds motion D_006DC130 there.
-   File 1 only. */
+   Both games. File 2 also sends the actor's state when a motion change cuts it short.
+   Both games. */
 void snap_saved_target_and_loop_descriptor2d4(DrawObjFull *o) {
     o->moveFlags |= 0x1F;
     o->unk31[1] = 0xFF;
@@ -614,6 +633,9 @@ void snap_saved_target_and_loop_descriptor2d4(DrawObjFull *o) {
         Char_SaveStart(o);
         Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
         activate_actor_animation_track_banks(o);
+#ifdef VERSION_F2
+        serialize_actor_state_message_candidate(o, 1);   /* File 2 also sends its new state */
+#endif
         return;
     }
     switch (o->act[2]) {
@@ -642,12 +664,13 @@ void snap_saved_target_and_loop_descriptor2d4(DrawObjFull *o) {
 
 /* Waits 30 frames, then plays motion D_006DC148 with the top flag of the item in hand's object cleared and a sound
    at frame 16, and stands. Our player logs event 0x11.
-   File 1 only. */
+   Both games. File 2 uses other status bits and also clears our player's stick angle at the end.
+   Both games. */
 void delay_resource_release(DrawObjFull *o) {
     o->moveFlags |= 0x1F;
     o->flags |= 0x40;
     o->unk31[1] = 0xFF;
-    o->status |= 0x20000000;
+    o->status |= STATUS_BIT29;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
@@ -660,7 +683,7 @@ void delay_resource_release(DrawObjFull *o) {
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
-        o->status |= 0x20000;
+        o->status |= STATUS_BIT17;
         o->timer0 = gOptions.halfRate ? 0xFU : 0x1EU;
         set_resource_instance_high_flag(o->handItem, 1);
         if (is_locally_controlled_actor(o) == 1) {
@@ -693,6 +716,9 @@ void delay_resource_release(DrawObjFull *o) {
         o->moveFlags &= ~1;
         if (is_locally_controlled_actor(o) == 1) {
             o->keepDirection = 0;
+#ifdef VERSION_F2
+            o->cutStick = 0;   /* File 2 also forgets the stick angle */
+#endif
         }
         o->motionKind = 0;
         o->unk548 &= ~1;
@@ -924,10 +950,10 @@ void align_then_play_descriptor399(DrawObjFull *o) {
 }
 
 /* Plays motions D_006DC1F0 and D_006DC200 without a shadow, then stands.
-   File 1 only. */
+   Both games. */
 void play_descriptors39c_39e_clear_mask2(DrawObjFull *o) {
     o->moveFlags |= 0x1F;
-    o->status |= 0x800000;
+    o->status |= VER(0x800000, 0x2000);   /* File 2 moved this bit */
     o->unk31[1] = 0xFF;
     o->castsShadow = 0;
     if (Char_TakeMotionChange(o)) {
@@ -1395,7 +1421,7 @@ void Char_StepReleasePair(DrawObjFull *o) {
 }
 
 /* Turns o square to the grid and holds motion D_006DC360 at a room grid object; when the object is gone o stands.
-   File 1 only. */
+   Both games. */
 void validate_room_object(DrawObjFull *o) {
     u8 slot;
 
@@ -1885,8 +1911,8 @@ void hold_visual1e_secondary_descriptor(DrawObjFull *o) {
 }
 
 /* Plays the blow D_006DC428 and, when it hit something (0x116), the follow-up D_006DC430, then stands. Counts our
-   player's blows in D_00389660.
-   File 1 only. */
+   player's blows in D_00389660. File 2 also sets the track flags again when the follow-up ends.
+   Both games. */
 void actor_action_two_state14_event_followup(DrawObjFull *o) {
     if (Char_TakeMotionChange(o)) {
         o->motionKind = 0;
@@ -1943,6 +1969,9 @@ void actor_action_two_state14_event_followup(DrawObjFull *o) {
         break;
     case 4:
         if (tick_actor_animation_tracks_candidate(o, 1.0f) == 1) {
+#ifdef VERSION_F2
+            or_primary_animation_track_flags_82(o);
+#endif
             o->motionKind = 0;
             o->unk548 &= ~1;
             o->act[0] = 1;
@@ -2241,4 +2270,78 @@ u8 count_other_visual_state8_actors_sharing_room_object_id_candidate(DrawObjFull
         }
     }
     return n;
+}
+
+/* Plays the motion that ends an interaction (steps 0x92 to 0x95, another one when in danger), then stands; the first
+   two also make a sound (kind 0 in File 1, 3 in File 2) and log event 0x12 for our player.
+   Both games. */
+void play_visual33_exit_descriptors(DrawObjFull *o) {
+    u16 v;
+
+    o->moveFlags |= 0x1F;
+    if (Char_TakeMotionChange(o)) {
+        o->motionKind = 0;
+        o->unk548 &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
+        activate_actor_animation_track_banks(o);
+        return;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->motionKind = 0x33;
+        o->unkD10[0] = 1;
+        Char_SaveStart(o);
+        o->act[2]++;
+        o->unk4E4[0] = 0;
+        o->unk4E4[1] = 0;
+        o->unk4E4[2] = 0;
+    case 1:
+        o->act[2]++;
+        switch (o->act[1]) {
+        case 0x92:
+            v = 2;
+            emit_model_node_audio_selected_by_kind_and_surface_table_candidate(o, VER(0, 3));
+            if (is_locally_controlled_actor(o) == 1 && o->doorAction != 0x2C) {
+                Log_EventRecordWithValues(0x12, 0, 0);
+            }
+            break;
+        case 0x93:
+            v = 7;
+            emit_model_node_audio_selected_by_kind_and_surface_table_candidate(o, VER(0, 3));
+            if (is_locally_controlled_actor(o) == 1 && o->doorAction != 0x2C) {
+                Log_EventRecordWithValues(0x12, 0, 0);
+            }
+            break;
+        case 0x94:
+            v = 2;
+            break;
+        case 0x95:
+            v = 7;
+            break;
+        }
+        v += o->condition == 2 ? 2 : 0;
+        Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC270 + v * 8);
+        break;
+    case 2:
+        if (tick_actor_animation_tracks_candidate(o, 1.0f) == 1) {
+            o->act[2] = 0xFF;
+        }
+        break;
+    case 0xFF:
+        o->motionKind = 0;
+        o->unk548 &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
+        activate_actor_animation_track_banks(o);
+        break;
+    }
 }

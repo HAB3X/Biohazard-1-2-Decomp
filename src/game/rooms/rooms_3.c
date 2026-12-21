@@ -18,6 +18,7 @@
 #include "vu0.h"
 #include "task.h"
 #include "model.h"
+#include "route_packet.h"
 
 /* Where an actor is going along a route. */
 typedef struct RouteCursor {
@@ -51,15 +52,14 @@ s32 test_route_edge_bit_in_node_halfword_offset_zero_candidate(u16 row, u8 bit);
 s16 read_record_type_route_wait_parameter_candidate(void *e);
 s32 Enemy_SetScenarioEventFlag(s32 a, s32 b);
 s8 Enemy_PickRoutePoint(f32 *pos, s8 to, s8 from);
-void send_type3a_record_state_auxiliary_position_event_candidate(void *e, s32 to, s32 edge, s32 r);
 s32 get_enemy_type_route_value(EnemySet *e);
 void apply_route_edge_auxiliary_value_and_serialize_type30_candidate(u8 id, u8 edge, s32 value);
-s32 choose_record_interaction_substate_or_prepare_route_relocation(void *a, void *b);
+s32 Room_ChooseRecordStep(void *a, void *b);
 s32 func_005A1250(void);
 s32 publish_fixed_scenario_spawn_xyz_when_record_gate_is_set(void *a, void *b);
 s32 initialize_record_route_work_phase_from_flags_candidate(void *a, void *b);
 s32 service_record_route_substates_waits_point_progress_and_pose_transitions(void *a, void *b);
-s32 advance_record_work_timer_then_latch_class_selected_flag_and_clear_active_byte(void *a, void *b);
+s32 Record_AdvanceWorkTimer(void *a, void *b);
 s32 publish_fixed_scenario_spawn_xyz_once_when_work_substate_zero(void *a, void *b);
 s32 advance_record_route_work_phase_and_select_next_segment_candidate(void *a, void *b);
 extern u8 *D_006D71F0[];
@@ -265,7 +265,7 @@ s32 publish_next_route_node_transition_after_edge_lookup_and_optional_resampling
         w->unk16 = sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(
             pos, to, a, from, (s8)w->unk10);
     }
-    send_type3a_record_state_auxiliary_position_event_candidate(e, (u8)to, (u8)edge, (s16)(random_number(1) & 7));
+    Npc_SendRouteArrivePacket(e, (u8)to, (u8)edge, (s16)(random_number(1) & 7));
     return 1;
 }
 
@@ -331,7 +331,7 @@ s32 dispatch_actor_resource_operation_by_family_and_mode_candidate(void *a, void
     if (mode == 0) {
         switch (kind) {
         case 0:
-            r = choose_record_interaction_substate_or_prepare_route_relocation(a, b);
+            r = Room_ChooseRecordStep(a, b);
             break;
         case 1:
             r = func_005A1250();
@@ -350,7 +350,7 @@ s32 dispatch_actor_resource_operation_by_family_and_mode_candidate(void *a, void
             r = service_record_route_substates_waits_point_progress_and_pose_transitions(a, b);
             break;
         case 1:
-            r = advance_record_work_timer_then_latch_class_selected_flag_and_clear_active_byte(a, b);
+            r = Record_AdvanceWorkTimer(a, b);
             break;
         case 2:
             r = publish_fixed_scenario_spawn_xyz_once_when_work_substate_zero(a, b);
@@ -594,4 +594,91 @@ void restart_scene_slot_curve_from_direct_remap_selector_candidate(u8 v, u8 i) {
 
     e->unk4 = 1;
     e->unk9 = D_006ED800[v] << 2;
+}
+
+/* Samples an enemy set's arrival point, sends packet 0x3A to other players, and refreshes its active enemy.
+   Both games. */
+void Npc_SendRouteArrivePacket(EnemySet *rec, s32 node, s32 place, s16 aux) {
+    f32 pos[3];
+    s8 spare;
+
+    if (is_session_submode_1_or_2() != 0 && rec->unk2B != 1) {
+        if (Enemy_PickRoutePoint(pos, (s8)node, rec->room) < 0) {
+            pos[0] = (f32)rec->pos[0];
+            pos[1] = (f32)rec->pos[1];
+            pos[2] = (f32)rec->pos[2];
+        }
+        gNetMsg[0] = 0x3A;
+        gNetMsg[1] = 0x10;
+        gNetMsg[3] = rec->index;
+        spare = 0;
+        gNetMsg[4] = node;
+        gNetMsg[5] = place;
+        D_0071A006[0] = aux;
+        encode_float_xyz(pos, &gNetMsg[8], 0, &spare);
+        func_001AF000(8, gNetMsg, 0, 4);
+        rec->pos[0] = (s32)pos[0];
+        rec->pos[1] = (s32)pos[1];
+        rec->pos[2] = (s32)pos[2];
+        rec->room = node;
+        rec->unk23[1] = place;
+        ((RouteSetAux *)rec)->msgAux = aux;
+        rec->unk39 = 0;
+        if (rec->obj != 0xFF) {
+#ifdef VERSION_F2
+            func_0057D4E0((Enemy *)gEnemyPool[rec->obj], rec);
+#else
+            EnemySet_ApplyToEnemy((Enemy *)gEnemyPool[rec->obj], rec);
+#endif
+        }
+    }
+}
+
+/* Chooses a room door slot's program sequence from its door zone, binds its pose, and primes step 1.
+   Both games. */
+void Door_ChooseSlotProgram(u8 slot) {
+    DoorSlotEntry *s = &((DoorSlotWork *)D_00470090)->entries[slot];
+    DoorRec *z = (DoorRec *)Zone_FindDoor(slot);
+    u8 model;
+    u8 var;
+    u8 *seq;
+    u16 f;
+
+    if (z != NULL) {
+        /* @bug: leaves model and var uninitialized unless z->kind is 0 or 2, and s->prog unchanged for var 2. */
+        switch (z->kind) {
+        case 0:
+            model = z->model0;
+            var = z->var0;
+            break;
+        case 2:
+            model = z->model2;
+            var = z->var2;
+            break;
+        }
+        switch (var) {
+        case 0:
+            s->prog = 0x10;
+            break;
+        case 1:
+        case 3:
+            s->prog = 0x1C;
+            break;
+        }
+        bind_model_slot_to_external_pose_and_copy_current_pose(model, &s->pose);
+        s->doorModel = model;
+        s->active = 1;
+        s->visible = 1;
+        seq = D_006ED840[s->prog];
+        s->step = 0;
+        s->motion = seq[s->step];
+        s->step++;
+        s->model = D_006ED780[seq[s->step]][0];
+        f = gRoomState[gOptionsScenario[1]][3];
+        if (f & (1 << slot)) {
+            s->flags9 = (seq[s->step] << 2) + 2;
+        } else {
+            s->flags9 = seq[s->step] << 2;
+        }
+    }
 }

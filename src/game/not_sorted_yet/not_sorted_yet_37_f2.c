@@ -68,7 +68,7 @@ extern s32 D_0021C954[];
 extern f32 D_0024917C; /* the fall acceleration */
 void attach_contact_descriptor_from_three_banks_to_owner_packet(void *o, s32 a, s32 b);
 void Effect_StartAtTargetBone(void *o);
-void construct_actor_bone_offset_resource65_with_callback57fd50_candidate(void *o);
+void Eff_SpawnBoneFollow65(void *o);
 void clear_pose_work_active_and_render_flags_then_return_pool_record(void *o);
 void request_spatial_actor_sound_bank12(void *owner, s32 sound, s32 a);
 s32 compute_placed_sound_volume_pan(f32 *pos, s32 a, s32 *out1, s32 *out2);
@@ -83,7 +83,7 @@ void func_0057CC60(Thing *t, s16 motion, f32 start, f32 blend);
 void func_006F1F50(Thing *t, s32 a);
 
 extern u8 gFrameStep;
-void func_0057CB50(Thing *t, s16 motion, f32 start, f32 blend);
+void Enemy_StartMotionLayers(Thing *t, s16 motion, f32 start, f32 blend);
 extern void (*D_00750340[])(ActorF2 *);
 void func_0070AB80(ActorF2 *a);
 
@@ -98,7 +98,7 @@ typedef struct Pos3 {
 /* A falling effect: it starts a fall at speed -2, moves forward by one and a half times its facing and down by the
    fall speed, and when it reaches the floor lands, frees its work area and plays the owner's landing sound.
    File 2 only. */
-void advance_forward_falling_pose_effect_and_request_owner_sound_on_floor_contact(FallingPose *e) {
+void Pose_FallForward(FallingPose *e) {
     f32 rot[16];
     f32 moved[3];
     f32 forward[3];
@@ -114,7 +114,7 @@ void advance_forward_falling_pose_effect_and_request_owner_sound_on_floor_contac
         e->floorY = Coll_GetFloorHeight(e->pos, &kind, 0xFF);
         attach_contact_descriptor_from_three_banks_to_owner_packet(e, 3, 1);
         Effect_StartAtTargetBone(e);
-        construct_actor_bone_offset_resource65_with_callback57fd50_candidate(e);
+        Eff_SpawnBoneFollow65(e);
         break;
     case 1:
         Mtx_RotAngles(e->angle[0], e->angle[1], e->angle[2], rot);
@@ -267,7 +267,7 @@ void func_006F1F50(Thing *t, s32 motion) {
         if (t->act[0] == 0) {
             blend = 0.0f;
         }
-        func_0057CB50(t, motion, 0.0f, blend);
+        Enemy_StartMotionLayers(t, motion, 0.0f, blend);
         return;
     }
     tick_actor_animation_tracks_candidate(t, 1.0f);

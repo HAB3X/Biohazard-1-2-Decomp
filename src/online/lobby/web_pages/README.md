@@ -12,8 +12,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 |---|---|---|
 | [browser_steps/](browser_steps) | The browser's steps: starting, each frame, waiting for a page, leaving | 52 |
 | [dialogs/](dialogs) | The browser's dialog boxes and its error pages | 18 |
-| [drawing/](drawing) | Drawing the page and what is around it: shapes, the page's items, scroll bars, the menu, the pointer | 100 |
-| [html_tags/](html_tags) | What each HTML tag does, one file per kind of tag | 153 |
+| [drawing/](drawing) | Drawing the page and what is around it: shapes, the page's items, scroll bars, the menu, the pointer | 102 |
+| [html_tags/](html_tags) | What each HTML tag does, one file per kind of tag | 154 |
 | [input_and_focus/](input_and_focus) | The pad, the pointer and the keyboard on a page: scrolling, the item with the focus, going back | 14 |
 | [loading_and_cache/](loading_and_cache) | Getting pages: addresses, the request queue, the history and the cache, the browser's memory | 80 |
 | [page_layout/](page_layout) | Laying out the page: lines of text, inputs, tables and their cells, the page's size | 75 |

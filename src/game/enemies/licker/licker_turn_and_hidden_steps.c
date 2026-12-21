@@ -11,13 +11,13 @@
 
 /* File 2 names these callees by its own addresses. */
 #ifdef VERSION_F2
-#define select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390 \
+#define Variant_KeepOrPickMotion \
     select_variant_f_motion_or_tick_when_already_selected_candidate_005BCC30
 #define request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810 \
     request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40
 #define AlphaHunter_ChangeMotionNoBlend \
     AlphaHunter_ChangeMotionNoBlendF2
-#define transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0 \
+#define Licker_ChangeAction \
     transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005FC950
 #define AlphaHunter_ChangeMotion \
     AlphaHunter_ChangeMotionF2
@@ -34,12 +34,12 @@ s16 S16_ClampAbs(s16 v, s16 lim);
 void AlphaHunter_ChangeMotion(Thing *t, s32 motion);
 void AlphaHunter_ChangeMotionNoBlend(Thing *t, s32 a);
 void request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(Thing *t, s32 motion, f32 start);
-void transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(Thing *t, s32 act, s32 step);
+void Licker_ChangeAction(Thing *t, s32 act, s32 step);
 void Licker_LeaveRestingPoseStep(Thing *t);
 void Licker_ChooseNextAction(Thing *t);
 void activate_actor_animation_track_banks(Thing *t);
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-void select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(Thing *t, s32 motion, f32 start);
+void Variant_KeepOrPickMotion(Thing *t, s32 motion, f32 start);
 
 /* Action 5, step 3. Walks in (motion 6) for five seconds, then tells its enemy set it is out and goes to action 1.
    File 1 only. */
@@ -58,7 +58,7 @@ void Licker_WalkInStep(Thing *t) {
             FIELD(t, u8, VER(0xC2B, 0xC48)) = 0;
             gEnemySets[t->set].hiddenStep = 0;
             conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x32);
-            transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(t, 1, 0);
+            Licker_ChangeAction(t, 1, 0);
         }
         tick_actor_animation_tracks_candidate(t, 1.0f);
         break;
@@ -111,7 +111,7 @@ void Licker_TurnAwayStep(Thing *t) {
         break;
     case 1:
         if (--t->timer1 < 0 || t->targetAngle > 0x7000 || t->targetAngle < -0x7000) {
-            transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(t, 1, 0xB);
+            Licker_ChangeAction(t, 1, 0xB);
         } else {
             t->rot[1] += S16_ClampAbs((s16)(u16)(t->targetAngle + 0x8000), t->unk9A);
         }
@@ -178,7 +178,7 @@ void Licker_FadeOutStep(Thing *t) {
         break;
     case 1:
         if (--t->timer1 <= 0) {
-            transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(t, 5, 1);
+            Licker_ChangeAction(t, 5, 1);
             FIELD(t, u8, VER(0xC2B, 0xC48)) = 2;
             gEnemySets[t->set].hiddenStep = 2;
             conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x32);

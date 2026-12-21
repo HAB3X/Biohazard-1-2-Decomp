@@ -57,11 +57,7 @@ extern const char D_0070AA60[];
 extern const char D_0070AA90[];
 extern s32 D_006DA2F0[];
 void *memset(void *p, s32 c, u32 n);
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
-s32 rescache_lookup_current(s32 id);
 void flSetRenderState(int state, u32 value);
-void flReloadTexture(s32 n, u32 *tex);
-void set_blend_mode(s32 a, s32 b);
 s32 Sprite2D_DrawTexRectScreen();
 void set_font_square_size(s32 a);
 s32 set_active_font_palette_index(s32 a);
@@ -71,10 +67,8 @@ void draw_text_at_cursor(char *s);
 void draw_menu_backdrop_and_border(void);
 void set_active_font_draw_order(s32 a);
 s32 func_005CFB00(void);
-void load_item_message_files(s32 a);
 void func_1D6CF0(void);
 void func_34BBC0(s32 a);
-void release_assets_by_key_range(s32 first, s32 n);
 extern u32 D_006D9520[];
 extern ScreenSprite D_006DA0B0[];
 extern ScreenSprite D_006DA0BC[];
@@ -357,6 +351,149 @@ void GamePhase_ShowResultsOnline(void) {
         GamePhase_Enter(GAME_PHASE_LEAVE_GAME);
         break;
     }
+}
+
+extern ScreenSprite D_006D9C50[];
+extern ScreenSprite D_006D9C80[];
+extern ScreenSprite D_006D9CE0[];
+extern ScreenSprite D_006D9D58[];
+extern u32 D_006D9530[];
+extern s16 D_006D9FE0[];
+extern char *D_006DA020[];
+extern s16 D_006DA060[];
+extern s16 D_006DA090[];
+extern u8 D_0023BEA8[5];
+extern u8 D_00389694[];
+extern u16 D_00389688[];
+extern const char D_0070AB88[];
+extern const char D_0070AB90[];
+extern const char D_0070AB98[];
+void func_34CE90(u8 *out);
+f32 Player_GetVirusPercent(void);
+char *func_006AB9D0(u16 id);
+char *strcat(char *dst, const char *src);
+
+/* Draws the stats page: its panels, fourteen headings (the fifth and sixth only while their flag is clear), twelve
+   values (five counts func_34CE90 fills in, the virus percent and six totals) and the names of the special items found.
+   match: each loop has its own pointer and counter, which keeps the compiler's register choices.
+   File 1 only. */
+void ResultScreen_DrawStatsPage(void) {
+    char text[64];
+    s32 k;
+    s16 *p;
+    s16 *q;
+    char **name;
+    s16 *pos;
+    s32 i;
+    s32 x;
+    s32 y;
+    s32 v;
+
+    ResultScreen_DrawFrame();
+    ScreenSprites_Draw(D_006D9C50, 4, 0xFFB712FF, 0);
+    ScreenSprites_Draw(D_006D9C80, 8, -1, 0);
+    ScreenSprites_Draw(D_006D9CE0, 10, 0xFF2006C0, 0);
+    ScreenSprites_Draw(D_006D9D58, 0x35, -1, 0);
+    ResultScreen_DrawCursor();
+    set_active_font_draw_order(-2);
+    set_active_font_palette_index(0);
+    pos = D_006D9FE0;
+    name = D_006DA020;
+    for (i = 0; i < 14; i++, name++) {
+        set_active_font_packed_rgba(D_006D9530[0]);
+        x = pos[0];
+        y = pos[1];
+        pos += 2;
+        if (i == 5) {
+            set_active_font_packed_rgba(D_006D9520[0]);
+            if (D_00389694[1] == 0) {
+                set_font_square_size(0x12);
+                set_active_font_cursor_xy(x, y);
+                draw_text_at_cursor(*name);
+            }
+        } else if (i == 6) {
+            set_active_font_packed_rgba(D_006D9520[0]);
+            if (D_00389694[0] == 0) {
+                set_font_square_size(0x12);
+                set_active_font_cursor_xy(x, y);
+                draw_text_at_cursor(*name);
+            }
+        } else {
+            if (i < 7) {
+                set_font_square_size(0x12);
+            } else {
+                set_font_square_size(0x10);
+            }
+            set_active_font_cursor_xy(x, y);
+            draw_text_at_cursor(*name);
+        }
+    }
+    set_active_font_packed_rgba(D_006D9520[0]);
+    q = D_006DA060;
+    v = 0;
+    func_34CE90(D_0023BEA8);
+    for (i = 0; i < 12; i++) {
+        switch (i) {
+        case 0:
+            v = D_0023BEA8[0];
+            break;
+        case 1:
+            v = D_0023BEA8[1];
+            break;
+        case 2:
+            v = D_0023BEA8[2];
+            break;
+        case 3:
+            v = D_0023BEA8[3];
+            break;
+        case 4:
+            v = D_0023BEA8[4];
+            break;
+        case 5:
+            v = Player_GetVirusPercent();
+            break;
+        case 6:
+            v = D_00389688[0];
+            break;
+        case 7:
+            v = D_00389688[1];
+            break;
+        case 8:
+            v = D_00389688[2];
+            break;
+        case 9:
+            v = D_00389688[3];
+            break;
+        case 10:
+            v = D_00389688[4];
+            break;
+        case 11:
+            v = D_00389688[5];
+            break;
+        }
+        sprintf(text, D_0070AB88, v);
+        if (i >= 6) {
+            strcat(text, D_0070AB90);
+        } else {
+            strcat(text, D_0070AB98);
+        }
+        x = q[0];
+        y = q[1];
+        q += 2;
+        set_font_square_size(0x10);
+        set_active_font_cursor_xy(x, y);
+        draw_text_at_cursor(text);
+    }
+    set_font_square_size(0x10);
+    p = D_006DA090;
+    for (k = 0; k < D_0048AEA9[0]; k++) {
+        x = p[0];
+        y = p[1];
+        p += 2;
+        set_active_font_cursor_xy(x, y);
+        draw_text_at_cursor(func_006AB9D0(((u16 *)&D_0048AC10)[k + 0x8F9]));
+    }
+    flSetRenderState(0x6C, 1);
 }
 
 /* Draws a page of the events list: its panels, a heading with the completion rate, and up to eight event names from

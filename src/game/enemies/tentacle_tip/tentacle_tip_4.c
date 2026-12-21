@@ -9,13 +9,13 @@
 
 /* File 2 names these callees by its own addresses. */
 #ifdef VERSION_F2
-#define select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390 \
+#define Variant_KeepOrPickMotion \
     select_variant_f_motion_or_tick_when_already_selected_candidate_005BCC30
 #define request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810 \
     request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40
 #define AlphaHunter_ChangeMotionNoBlend \
     AlphaHunter_ChangeMotionNoBlendF2
-#define transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0 \
+#define Licker_ChangeAction \
     transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005FC950
 #define AlphaHunter_ChangeMotion \
     AlphaHunter_ChangeMotionF2
@@ -26,10 +26,10 @@ void set_variant_f_action_state_and_initialize_counters_candidate(Thing *t, s32 
 void AlphaHunter_ChangeMotion(Thing *t, s32 motion);
 void AlphaHunter_ChangeMotionNoBlend(Thing *t, s32 a);
 void request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(Thing *t, s32 motion, f32 start);
-void transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(Thing *t, s32 act, s32 step);
+void Licker_ChangeAction(Thing *t, s32 act, s32 step);
 void activate_actor_animation_track_banks(Thing *t);
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-void select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(Thing *t, s32 motion, f32 start);
+void Variant_KeepOrPickMotion(Thing *t, s32 motion, f32 start);
 void choose_variant_f_target_action_or_turn_from_relationship_candidate(Thing *t);
 s16 S16_ClampAbs(s16 v, s16 lim);
 
@@ -40,7 +40,7 @@ void tick_variant_f_turn(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(t, 1, 0.0f);
+        Variant_KeepOrPickMotion(t, 1, 0.0f);
         activate_actor_animation_track_banks(t);
         t->unk9A = gFrameStep * 0x16C;
         break;
@@ -65,7 +65,7 @@ void tick_variant_f_turn_2(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(t, 2, 0.0f);
+        Variant_KeepOrPickMotion(t, 2, 0.0f);
         activate_actor_animation_track_banks(t);
         t->unk9A = gFrameStep * 0x16C;
         break;
@@ -92,9 +92,9 @@ void tick_variant_f_turn_3(Thing *t) {
     case 0:
         t->act[2]++;
         if (t->targetAngle < 0) {
-            select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(t, 3, 0.0f);
+            Variant_KeepOrPickMotion(t, 3, 0.0f);
         } else {
-            select_variant_f_motion_or_tick_when_already_selected_candidate_005B8390(t, 4, 0.0f);
+            Variant_KeepOrPickMotion(t, 4, 0.0f);
         }
         activate_actor_animation_track_banks(t);
         t->unk9A = gFrameStep * 0x16C;

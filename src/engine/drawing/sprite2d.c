@@ -15,12 +15,8 @@ u32 flPS2GetSystemTmpBuff(u32 size, s32 align);
 
 void flPS2_Mem_move16_16A(u128 *src, u128 *dst, s32 n);   /* copy n quadwords (assembly) */
 
-extern u32 gScreenRectPacket[];    /* sprite packet: tags, PRIM, RGBAQ, XYZ2 x2 */
-extern u64 gScreenClearPacket[];    /* full-screen packet */
 extern s32 flHeight;
 extern s32 flWidth;
-extern u32 gScreenTexturedRectPacket[];    /* textured sprite packet: tags, PRIM, RGBAQ, UV, XYZ2, UV, XYZ2 */
-extern u32 gScreenTexturedTrianglePacket[]; /* textured triangle packet: tags, PRIM, RGBAQ, (UV, XYZ2) x3 */
 extern s32 gScreenOffsetX[]; /* the screen's x offset */
 extern s32 gScreenOffsetY[]; /* and y */
 extern f32 gSysZMax[]; /* (an array: read absolutely) */
@@ -29,9 +25,94 @@ extern f32 gSysZMax[]; /* (an array: read absolutely) */
 #define ZMAX_ABS (*(f32 *)&flPs2State.zMax)
 
 /* GS packet templates (DMA tag, GIF tag, PRIM), one per primitive. */
-extern u128 gFlatRectPacket[], gTexturedRectPacket[], gFlatTrianglePacket[], gTexturedTrianglePacket[];
-extern u128 gFloatSpritePacket[], gFloatTexturedSpritePacket[], gWorldLinePacket[];
-extern u128 gWorldSpritePacket[], gWorldTexturedSpritePacket[], gWorldTexturedTrianglePacket[];
+u32 gFlatRectPacket[16] = {
+    0x70000003U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00008001U, 0x44000000U, 0x00005510U, 0x00000000U,
+    0x00000041U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
+};
+
+u32 gTexturedRectPacket[20] = {
+    0x70000004U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00008001U, 0x64000000U, 0x00535310U, 0x00000000U,
+    0x00000156U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
+    0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
+};
+
+u32 gFlatTrianglePacket[20] = {
+    0x70000004U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00008001U, 0x54000000U, 0x00055510U, 0x00000000U,
+    0x0000004BU, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
+    0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
+};
+
+u32 gTexturedTrianglePacket[24] = {
+    0x70000005U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00008001U, 0x84000000U, 0x53535310U, 0x00000000U,
+    0x00000153U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
+    0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
+};
+
+u32 gFloatSpritePacket[16] = {
+    0x70000003U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00008001U, 0x44000000U, 0x00005510U, 0x00000000U,
+    0x00000046U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
+};
+
+u32 gFloatTexturedSpritePacket[20] = {
+    0x70000004U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00008001U, 0x64000000U, 0x00525210U, 0x00000000U,
+    0x00000056U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
+    0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
+};
+
+u32 gWorldLinePacket[20] = {
+    0x70000004U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00008001U, 0x54000000U, 0x00051510U, 0x00000000U,
+    0x00000049U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
+    0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
+};
+
+u32 gWorldSpritePacket[16] = {
+    0x70000003U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00008001U, 0x44000000U, 0x00005510U, 0x00000000U,
+    0x00000046U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
+};
+
+u32 gWorldTexturedSpritePacket[20] = {
+    0x70000004U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00008001U, 0x64000000U, 0x00525210U, 0x00000000U,
+    0x00000056U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
+    0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
+};
+
+u32 gWorldTexturedTrianglePacket[28] = {
+    0x70000006U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00008001U, 0xA4000000U, 0x15215210U, 0x00000052U,
+    0x0000005BU, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
+    0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
+    0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
+};
+
+u64 gScreenClearPacket[16] = {
+    0x70000007ULL, 0x0ULL, 0x1000000000008006ULL, 0xEULL,
+    0x0ULL, 0x47ULL, 0x6ULL, 0x0ULL,
+    0x0ULL, 0x1ULL, 0x0ULL, 0x5ULL,
+    0x0ULL, 0x5ULL, 0x0ULL, 0x47ULL,
+};
+
+u32 gScreenTexturedRectPacket[20] = {
+    0x70000004U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00008001U, 0x64000000U, 0x00535310U, 0x00000000U,
+    0x00000156U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
+    0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
+};
+
+u32 gScreenRectPacket[16] = {
+    0x70000003U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00008001U, 0x44000000U, 0x00005510U, 0x00000000U,
+    0x00000046U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
+};
+
+u32 gScreenGradientRectPacket[28] = {
+    0x70000006U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00008001U, 0x94000000U, 0x15151510U, 0x00000005U,
+    0x0000004CU, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
+    0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
+    0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
+};
+
+u32 gScreenTexturedTrianglePacket[24] = {
+    0x70000005U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00008001U, 0x84000000U, 0x53535310U, 0x00000000U,
+    0x00000153U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
+    0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
+};
 extern u16 D_0023BAA8;      /* the current texture */
 extern f32 gProjViewportMatrix[];    /* the third of the three matrices a 3D point goes through */
 
@@ -110,7 +191,7 @@ s32 Sprite2D_DrawRectGame(Rect2D *r) {
     if (flPs2State.drawOff != 0) {
         return 1;
     }
-    flPS2_Mem_move16_16A(gFlatRectPacket, (u128 *)PS2_SPR(0x70000000), 3);
+    flPS2_Mem_move16_16A((u128 *)gFlatRectPacket, (u128 *)PS2_SPR(0x70000000), 3);
     c = convert_color_to_half_intensity(r->color, 1);
     *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, 1);
     x = flPS2ConvScreenX(r->x0);
@@ -141,7 +222,7 @@ s32 Sprite2D_DrawTexRectGame(Sprite2D *s) {
     if (flPs2State.drawOff != 0) {
         return 1;
     }
-    flPS2_Mem_move16_16A(gTexturedRectPacket, (u128 *)PS2_SPR(0x70000000), 3);
+    flPS2_Mem_move16_16A((u128 *)gTexturedRectPacket, (u128 *)PS2_SPR(0x70000000), 3);
     c = convert_color_to_half_intensity(s->color, 0);
     *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, 1);
     *(u64 *)PS2_SPR(0x70000030) = (s64)(s->u0 << 4) | ((s64)(s->v0 << 4) << 16);
@@ -167,7 +248,7 @@ s32 emit_flat_screen_triangle(FlatTri2D *t) {
     if (flPs2State.drawOff != 0) {
         return 1;
     }
-    flPS2_Mem_move16_16A(gFlatTrianglePacket, (u128 *)PS2_SPR(0x70000000), 3);
+    flPS2_Mem_move16_16A((u128 *)gFlatTrianglePacket, (u128 *)PS2_SPR(0x70000000), 3);
     c = convert_color_to_half_intensity(t->color, 1);
     *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, 1);
     x = flPS2ConvScreenX(t->x0);
@@ -195,7 +276,7 @@ s32 Sprite2D_DrawTexTriGame(TexTri2D *t) {
     if (flPs2State.drawOff != 0) {
         return 1;
     }
-    flPS2_Mem_move16_16A(gTexturedTrianglePacket, (u128 *)PS2_SPR(0x70000000), 3);
+    flPS2_Mem_move16_16A((u128 *)gTexturedTrianglePacket, (u128 *)PS2_SPR(0x70000000), 3);
     tex = &flTexture[D_0023BAA8 - 1];
     *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(0x80808080, 1);
     flPS2CheckUV((s16 *)tex, (u16 *)&t->u0, (u16 *)&t->v0);
@@ -229,7 +310,7 @@ s32 emit_float_screen_sprite(Sprite3D *l) {
     if (flPs2State.drawOff != 0) {
         return 1;
     }
-    flPS2_Mem_move16_16A(gFloatSpritePacket, (u128 *)PS2_SPR(0x70000000), 3);
+    flPS2_Mem_move16_16A((u128 *)gFloatSpritePacket, (u128 *)PS2_SPR(0x70000000), 3);
     c = convert_color_to_half_intensity(l->color, 1);
     *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, *(u32 *)&l->q0);
     x = flPS2ConvScreenFX(l->x0);
@@ -259,7 +340,7 @@ s32 emit_float_textured_sprite(TexSprite3D *s) {
     if (flPs2State.drawOff != 0) {
         return 1;
     }
-    flPS2_Mem_move16_16A(gFloatTexturedSpritePacket, (u128 *)PS2_SPR(0x70000000), 3);
+    flPS2_Mem_move16_16A((u128 *)gFloatTexturedSpritePacket, (u128 *)PS2_SPR(0x70000000), 3);
     c = convert_color_to_half_intensity(s->color, 0);
     *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(c, *(u32 *)&s->q0);
     st = s->s0 * s->q0;
@@ -302,7 +383,7 @@ s32 project_and_emit_gouraud_line(WorldLine *l) {
     if (flPs2State.drawOff != 0) {
         return 1;
     }
-    flPS2_Mem_move16_16A(gWorldLinePacket, (u128 *)PS2_SPR(0x70000000), 3);
+    flPS2_Mem_move16_16A((u128 *)gWorldLinePacket, (u128 *)PS2_SPR(0x70000000), 3);
     flmatMul(m, (f32 *)PS2_SPR(0x70003700), (f32 *)PS2_SPR(0x70003F40));
     flmatMul(m, m, gProjViewportMatrix);
     flvecApplyMatTrans(v, l->v0, m);
@@ -345,7 +426,7 @@ s32 project_and_emit_flat_sprite(WorldSprite *l) {
     if (flPs2State.drawOff != 0) {
         return 1;
     }
-    flPS2_Mem_move16_16A(gWorldSpritePacket, (u128 *)PS2_SPR(0x70000000), 3);
+    flPS2_Mem_move16_16A((u128 *)gWorldSpritePacket, (u128 *)PS2_SPR(0x70000000), 3);
     flmatMul(m, (f32 *)PS2_SPR(0x70003700), (f32 *)PS2_SPR(0x70003F40));
     flmatMul(m, m, gProjViewportMatrix);
     flvecApplyMatTrans(v, l->v0, m);
@@ -382,7 +463,7 @@ s32 project_and_emit_textured_sprite(TexWorldSprite *s) {
     if (flPs2State.drawOff != 0) {
         return 1;
     }
-    flPS2_Mem_move16_16A(gWorldTexturedSpritePacket, (u128 *)PS2_SPR(0x70000000), 3);
+    flPS2_Mem_move16_16A((u128 *)gWorldTexturedSpritePacket, (u128 *)PS2_SPR(0x70000000), 3);
     flmatMul(m, (f32 *)PS2_SPR(0x70003700), (f32 *)PS2_SPR(0x70003F40));
     flmatMul(m, m, gProjViewportMatrix);
     c = convert_color_to_half_intensity(s->color, 0);
@@ -425,7 +506,7 @@ s32 project_textured_triangle_packet(WorldTri *t) {
     if (flPs2State.drawOff != 0) {
         return 1;
     }
-    flPS2_Mem_move16_16A(gWorldTexturedTrianglePacket, (u128 *)PS2_SPR(0x70000000), 3);
+    flPS2_Mem_move16_16A((u128 *)gWorldTexturedTrianglePacket, (u128 *)PS2_SPR(0x70000000), 3);
     flmatMul(m, (f32 *)PS2_SPR(0x70003700), (f32 *)PS2_SPR(0x70003F40));
     flmatMul(m, m, gProjViewportMatrix);
     c = convert_color_to_half_intensity(t->color[0], 0);
@@ -661,7 +742,6 @@ s32 Sprite2D_DrawTexTriScreen(Tri2D *t) {
     return 1;
 }
 
-extern u128 gScreenGradientRectPacket[];   /* the four-colour rectangle's packet */
 
 typedef struct {
     s16 x0, y0;
@@ -687,7 +767,7 @@ s32 Sprite2D_DrawGradientRect(GradientRect2D *r) {
     if (flPs2State.drawOff != 0) {
         return 1;
     }
-    flPS2_Mem_move16_16A(gScreenGradientRectPacket, (u128 *)PS2_SPR(0x70000000), 3);
+    flPS2_Mem_move16_16A((u128 *)gScreenGradientRectPacket, (u128 *)PS2_SPR(0x70000000), 3);
     ox = (0x1000 - flPs2State.width) / 2 << 4;
     oy = (0x1000 - flPs2State.dispHeight) / 2 << 4;
     scale = (f32)flPs2State.width / 640.0f;

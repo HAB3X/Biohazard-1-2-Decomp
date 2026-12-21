@@ -154,7 +154,8 @@ s32 LobbyServer_Connect(s32 unused) {
             D_0023C206 = 0;
             return -1;
         }
-        if ((D_0031E814[0] = connect_ps2(addr, (u16)(((D_0023C1D4 << 8) & 0xFF00) | ((D_0023C1D4 >> 8) & 0xFF)), 0)) < 0) {
+        if ((D_0031E814[0] = connect_ps2(addr, (u16)(((D_0023C1D4 << 8) & 0xFF00) | ((D_0023C1D4 >> 8) & 0xFF)),
+                0)) < 0) {
             return -1;
         }
         D_0023C204 = 0;
@@ -260,8 +261,8 @@ s32 CpInetTcpSend(s32, void *, s16);
    encoded with the server's number. Gives up (step 99) when the time runs out, on a read error or on a short send.
    Both games. */
 void LobbyConnect_StepAnswerChallenge(void) {
-    u8 out[0x20];
-    u8 coded[0x10];
+    u8 out[32];
+    u8 coded[16];
     s32 size;
 
     if (gInetRetry.b-- < 0) {

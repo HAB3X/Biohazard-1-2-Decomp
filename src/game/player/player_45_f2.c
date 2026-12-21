@@ -17,7 +17,7 @@ void reroll_actor_step(Thing *t);
 s32 choose_response_action(Thing *t);
 void func_0062E560(Thing *t);
 s32 Char_IsOutOfGame(DrawObjFull *o, s32 a);
-s32 test_actor_category_two_substate_forty_one_candidate(DrawObjFull *o);
+s32 Char2_IsInMotion41(DrawObjFull *o);
 u8 Enemy_IsHiddenFromPlayer(Thing *t, s8 p);
 f32 Thing_MeasurePlayerDistance(Thing *t, s8 p);
 f32 Thing_MeasureNpcDistance(Thing *t, s8 n);
@@ -52,7 +52,7 @@ s32 test_and_apply_related_actor_interaction_admission_candidate(Thing *t, DrawO
     if (Char_IsOutOfGame(p, 0)) {
         return 0;
     }
-    if (test_actor_category_two_substate_forty_one_candidate(p)) {
+    if (Char2_IsInMotion41(p)) {
         return 0;
     }
     if (range == 0) {

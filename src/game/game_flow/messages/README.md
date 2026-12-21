@@ -29,6 +29,12 @@ Drafts that do not match the game yet: `ReserveListedCharacter`, `ReserveFirstFr
 
 Drafts that do not match the game yet: `ReserveListedCharacter`, `ReserveFirstFreeCharacter`, `Msg_ReserveCharacters`.
 
+### [message_attach_f1.c](message_attach_f1.c)
+
+**File 1 only.**
+
+Drafts that do not match the game yet: `Msg_AngleToRadians`, `Msg_AttachThing`.
+
 ### [message_characters.c](message_characters.c)
 
 | Function | What it does |
@@ -59,6 +65,10 @@ Drafts that do not match the game yet: `ReserveListedCharacter`, `ReserveFirstFr
 | `Msg_RunEmptySlot` | Does nothing; it fills one of the 16 slots of the per-frame function table D_006D8A70 |
 
 Drafts that do not match the game yet: `Msg_RunSetMoves`, `Msg_RunThingMoves`.
+
+### [message_frame_steps_f2.c](message_frame_steps_f2.c)
+
+**File 2 only.**
 
 ### [message_load.c](message_load.c)
 

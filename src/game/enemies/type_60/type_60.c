@@ -6,6 +6,7 @@
 #include "ver.h"
 #include "object.h"
 #include "script.h"
+#include "actor_hit_sphere.h"
 
 typedef struct {
     s16 v[4];
@@ -22,8 +23,13 @@ typedef struct {
     u8 startStep; /* 0xC2B */
 } StartView;
 
+/* The initial sphere has zero radius. */
+ActorHitSphere D_006FB560[2] = {
+    { { 0.0f, 0.0f, 0.0f },  0.0f, 0 },
+    { { 0.0f, 0.0f, 0.0f }, -1.0f, 0 },
+};
+
 extern u16 gOptionsRoom[];
-extern u8 D_006FB560[];
 extern EnemySet gEnemySets[];
 void func_00340310(s32 x, s32 y, s32 z, f32 *m);
 void Enemy60_SetStepTimers(Thing *t);

@@ -1,119 +1,40 @@
+// cc: mwcps2-3.0b52-030722 -O3 -str readonly -sdatathreshold 0
 /* FILE 1 ONLY | menus > inventory map and files > files_and_map_21_f1.c */
-/* GAME.BIN (File 1 only): the in-game UI page render callback and the three file-local page drawers above it. */
+/* The item window's per-frame page callback for File 1, built with -sdatathreshold 0 so its resource pointers are
+   addressed without gp. */
 
-#include "common.h"
-#include "ver.h"
-#include "gamedecl.h"
+#include "ui_page_cb.h"
 
-#ifdef NON_MATCHING /* draw_menu_page: 43 words differ
-                       (the original leaves the delay slots after its four resource tests empty); 9 attempts. The three
-                       drawers are static copies: they are linked from the shared page code, and this draft inlines
-                       them. */
-extern u8 gOpenMenuPage[];
-extern s32 D_00723EB4[];
-extern s32 D_00723EB8[];
-extern s32 D_00723EBC[];
-extern s32 D_00723EC0[];
-extern u8 D_00723F9E[];
-extern u8 D_006FF560[];
-extern s8 D_0048BF88[];
-extern s8 gGame[];
-
-s32 count_sprites(UiSprite *s);
-void draw_ui_sprites(u8 *d, s32 n, s32 x);
-void flSetRenderState(s32 cmd, u32 arg);
-void set_blend_mode(s32 a, s32 b);
-void draw_inventory_screen(void);
-void draw_special_item_list_page(void);
-void draw_file_reader_page(void);
-void Inventory_DrawVirusPercent(void);
-void func_006B72D0(s32 a, u8 b);
-void draw_options_screen(void);
-void draw_menu_border(void);
-s32 Sprite2D_FillScreenRect(u8 mode, u32 c);
-void queue_menu_background(u8 *w);
-void Loading_Request(void);
-
-/* Draws the interface's sprites and solid rectangles from a table and sets the render mode for what follows.
-   File 1 only. */
-static void draw_menu_page_five(void) {
-    s32 n = count_sprites(D_006FF560);
-
-    draw_ui_sprites(D_006FF560, n, -1);
-    flSetRenderState(0x6C, 1);
-    set_blend_mode(4, 5);
-}
-
-/* Draws the interface page picked by a page number, then its border rectangles, and sets the render mode.
-   File 1 only. */
-static void draw_item_file_pages(void) {
-    switch (D_00723F9E[0]) {
-    case 0:
-        draw_inventory_screen();
-        break;
-    case 1:
-        draw_special_item_list_page();
-        break;
-    case 2:
-        draw_file_reader_page();
-        break;
-    }
-    draw_menu_border();
-    flSetRenderState(0x6C, 1);
-    set_blend_mode(4, 5);
-}
-
-/* Sets the render state, draws the full-viewport background and the item message background packet.
-   File 1 only. */
-static void draw_menu_backdrop(void) {
-    flSetRenderState(0x6C, 1);
-    Sprite2D_FillScreenRect(0, 0);
-    flSetRenderState(0xD, 0);
-    flSetRenderState(0x5F, 5);
-    flSetRenderState(0x60, 0);
-    flSetRenderState(0x6C, 0);
-    queue_menu_background((u8 *)D_0023BFBC);
-    flSetRenderState(0x6C, 1);
-    Loading_Request();
-    flSetRenderState(0x5F, 5);
-    flSetRenderState(0x60, 0);
-}
-
-/* Every frame while the menu is open: draws the backdrop (not on page 5), loads the four textures (resources 0x2600 to
-   0x2603) and, once all are there, draws the page gOpenMenuPage names: 1 the item or file page, 2 page 2, 4 the options
-   screen, 5 page 5; with no page it draws the virus meter instead.
+/* Draws the current item-window page once its four resources are loaded.
    File 1 only. */
 void draw_menu_page(void) {
-    if (gOpenMenuPage[0] != 5) {
+    if (gOpenMenuPage != 5) {
         draw_menu_backdrop();
     }
-    D_00723EB4[0] = rescache_lookup_current(0x2600);
-    D_00723EB8[0] = rescache_lookup_current(0x2601);
-    D_00723EBC[0] = rescache_lookup_current(0x2602);
-    D_00723EC0[0] = rescache_lookup_current(0x2603);
-    if (D_00723EB4[0] != 0 && D_00723EB8[0] != 0 && D_00723EBC[0] != 0) {
-        if (D_00723EC0[0] == 0) {
-            return;
+    D_00723EB4 = rescache_lookup_current(0x2600);
+    D_00723EB8 = rescache_lookup_current(0x2601);
+    D_00723EBC = rescache_lookup_current(0x2602);
+    D_00723EC0 = rescache_lookup_current(0x2603);
+    if (D_00723EB4 == 0 || D_00723EB8 == 0 || D_00723EBC == 0 || D_00723EC0 == 0) {
+        return;
+    }
+    switch (gOpenMenuPage) {
+    case 1:
+        draw_item_file_pages();
+        break;
+    case 2:
+        func_006B72D0();
+        break;
+    case 4:
+        draw_options_screen();
+        break;
+    case 5:
+        func_006B92B0();
+        break;
+    default:
+        if (D_0048BF88[0] == 0 && gGame[0] == 2) {
+            Inventory_DrawVirusPercent();
         }
-        switch (gOpenMenuPage[0]) {
-        case 1:
-            draw_item_file_pages();
-            return;
-        case 2:
-            func_006B72D0(2, gOpenMenuPage[0]);
-            return;
-        case 4:
-            draw_options_screen();
-            return;
-        case 5:
-            draw_menu_page_five();
-            return;
-        default:
-            if (D_0048BF88[0] == 0 && gGame[0] == 2) {
-                Inventory_DrawVirusPercent(2, gOpenMenuPage[0]);
-            }
-            break;
-        }
+        break;
     }
 }
-#endif

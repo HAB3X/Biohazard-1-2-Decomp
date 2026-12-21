@@ -9,26 +9,20 @@
 #include "thing.h"
 #include "object.h"
 #include "gamedecl.h"
+#include "neptune_shark.h"
+#include "actord.h"
 
 typedef struct {
     u8 pad0[0xCE4];
     s16 cool0;
     s16 cool1;
 } CoolView;
-extern Thing *D_0023BFAC;
 extern void (*D_006FC480[])(Thing *t);
 extern void (*D_006FC4A0[])(Thing *t);
-typedef struct {
-    s16 v[4];
-} Rot4;
 f32 Thing_GetPlayerDistance(Thing *t, s8 p);
 void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b);
-s32 Neptune_TakeHit(Thing *t);
-void GMutant_MoveByMotionStep(Thing *t);
 void *memset(void *, int, int);
 void Neptune_ForceDepth(u8 *o);
-void enqueue_work_pointer_with_tags2_7(Thing *t);
-void Neptune_SendActionOnline(Thing *t);
 extern void (*jtbl_006FC4C0[])(Thing *t);
 extern void (*jtbl_006FC4D0[])(Thing *t);
 extern u8 gFrameStep;
@@ -38,7 +32,6 @@ extern s32 D_0048BF78[];
 void construct_actor_attached_type32_effect_unless_definition_excludes_candidate(Thing *t, s32 a);
 void set_actor_6ce_descriptor_after_track_count_scan_candidate(f32 f, Thing *t, s32 a, s32 b, s32 c);
 void clear_active_byte_zero_for_both_actor_animation_track_banks(Thing *t);
-void Neptune_ResetForNextAttack(Thing *t);
 typedef struct {
     u8 pad0[0xCE4];
     s16 wait;
@@ -48,7 +41,6 @@ extern void (*jtbl_006FC4E0[])(Thing *);
 
 extern Vec4f **D_006F4CE8[];
 void Enemy_ForgetTargets(Thing *t);
-void Neptune_StartIdleAction(Thing *t);
 
 /* Runs the shark for one frame: clears its per-frame flags and speed, keeps its last position, picks its target,
    reacts to a hit, runs the handler for its action and counts down its two cooldowns.
@@ -228,3 +220,10 @@ void Neptune_ResetForNextAttack(Thing *t) {
     t->unk1AC = t->unkC70;
     t->unk1BC = t->unk1AC;
 }
+
+typedef struct {
+    u8 pad0[0xCE8];
+    s8 grabbed;
+} NeptuneGrabView;
+
+/* match: declared s32 so the call site tests $v0 without s8 sign-extension shifts */

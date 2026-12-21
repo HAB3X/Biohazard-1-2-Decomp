@@ -13,7 +13,7 @@ void pick_random_step(Thing *t);
 void Enemy30_SetStepTimers(Thing *t);
 s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);   /* > 0: the motion has ended */
 void save_actor_60bd20_previous_state_and_reset_seed_transition_candidate(Thing *t, s32 act, s32 step);
-void configure_all_animation_tracks_from_category_motion_descriptor_candidate(Thing *t, s16 motion, f32 start,
+void Effect_SetupMotionTracks(Thing *t, s16 motion, f32 start,
                                                                               f32 blend);
 void choose_actor_60bd20_target_approach_or_contact_state_candidate(Thing *t);
 
@@ -35,7 +35,7 @@ void switch_actor_60bd20_motion_with_zero_offset_and_state_blend_candidate(Thing
                 blend = 10.0f;
             }
         }
-        configure_all_animation_tracks_from_category_motion_descriptor_candidate(t, motion, 0.0f, blend);
+        Effect_SetupMotionTracks(t, motion, 0.0f, blend);
     } else {
         tick_actor_animation_tracks_candidate(t, 1.0f);
     }

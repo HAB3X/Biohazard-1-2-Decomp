@@ -36,7 +36,7 @@ void request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F
 
 extern u16 gOptionsRoom[];
 extern u32 D_0048ADA0[];
-void transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(DrawObjFull *o, s32 act, s32 step);
+void Licker_ChangeAction(DrawObjFull *o, s32 act, s32 step);
 
 /* Glides an enemy to the pose another player sent over 20 frames, walking with motion 6 (7 when it is more than 200
    away), then takes over the action and timers sent with it.
@@ -90,7 +90,7 @@ s32 start_room23_mask_action(DrawObjFull *o) {
     if (((u8 *)&o->status)[3] == 0) {
         if (o->act[1] != 0xF && o->act[1] < 0x12) {
             if ((D_0048ADA0[0] & 0x20) || (D_0048ADA0[0] & 0x40) || (D_0048ADA0[0] & 0x80)) {
-                transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005F06E0(o, 1, 0x12);
+                Licker_ChangeAction(o, 1, 0x12);
                 if (D_0048ADA0[0] & 0x20) {
                     o->act[3] = 0x85;
                 } else if (D_0048ADA0[0] & 0x40) {

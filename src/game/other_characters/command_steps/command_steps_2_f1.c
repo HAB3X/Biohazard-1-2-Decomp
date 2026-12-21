@@ -6,6 +6,7 @@
 #include "ver.h"
 #include "thing.h"
 #include "uiscreen.h"
+#include "npc_script_f1.h"
 
 s32 Npc_GetLifeState(Npc *n);
 void admit_actor_6c_command_sequence(Npc *n);
@@ -15,9 +16,6 @@ s32 publish_zero_actor_transition_payload_candidate(u8 id);
 s32 pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(Npc *n, s32 a);
 void wait_global4_then_resolve_target_enqueue(Npc *n);
 void start_motion_six_then_wait_fcc(Npc *n);
-void func_00692560(Npc *n);
-void func_00692820(Npc *n);
-void func_00692A20(Npc *n);
 
 typedef struct {
     u8 pad[0xBA0];
@@ -37,8 +35,6 @@ typedef struct {
     s8 flag1155;
 } ScenarioView;
 
-extern u16 gOptionsScenario[];
-extern s32 D_0048AD94[];
 
 /* Runs the room 8 demo phases while the NPC lives; when it is hurt or dead, sets its state, zeroes its health and
    sends the change.
@@ -75,14 +71,14 @@ void dispatch_room8_four_demo_phases(Npc *n) {
             start_motion_six_then_wait_fcc(n);
             return;
         case 2:
-            func_00692560(n);
+            Npc_StepRoom8DemoTalk(n);
             return;
         case 3:
-            func_00692820(n);
+            Npc_StepRoom8DemoExit(n);
             return;
         }
     } else if (room == 11) {
-        func_00692A20(n);
+        Npc_StepRoom11Patrol(n);
     }
 }
 
@@ -105,56 +101,4 @@ void gate_actor_6c_command_adapter(Npc *n) {
         publish_zero_actor_transition_payload_candidate(n->slot);
     }
     pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(n, 0);
-}
-
-/* Keeps an NPC at request 0x64D (way 8), asking again each time it ends, and moves to the next phase once scenario
-   halfword 0 is not 1, the NPC's 0xBB4 is 0x79 and global flag 0x100 is set.
-   File 1 only. */
-void initialize_actor_6c_command_phase(Thing *t) {
-    ScenarioView *v = (ScenarioView *)t;
-    u8 phase = v->phase;
-    switch (phase) {
-    case 0:
-        v->request = 0x64D;
-        v->flag1155 = 1;
-        v->fcc = 1;
-        v->mode = 0xFF;
-        if (!(v->bits & 0x80000)) {
-            if (v->mode != 8) {
-                t->act[0] = 0;
-                t->act[1] = 0;
-                t->act[2] = 0;
-                t->act[3] = 0;
-                v->sub = 0;
-            }
-            v->mode = 8;
-            t->visible = 1;
-        }
-        v->phase++;
-        break;
-    case 1:
-        if (gOptionsScenario[0] != 1 && v->unkBB4 == 0x79 && (D_0048AD94[0] & 0x100)) {
-            v->phase = phase + 1;
-        }
-        if (v->fcc == 0) {
-            v->request = 0x64D;
-            v->flag1155 = 1;
-            v->fcc = 1;
-            v->mode = 0xFF;
-            if (!(v->bits & 0x80000)) {
-                if (v->mode != 8) {
-                    t->act[0] = 0;
-                    t->act[1] = 0;
-                    t->act[2] = 0;
-                    t->act[3] = 0;
-                    v->sub = 0;
-                }
-                v->mode = 8;
-                t->visible = 1;
-            }
-        }
-        break;
-    case 2:
-        break;
-    }
 }

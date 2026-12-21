@@ -43,7 +43,7 @@ extern s32 D_0071A350[];
 void Effect_UpdateSimple(Obj250L *e);
 Obj250L *Effect_Spawn();
 void Effect_SetDefaultTint(Obj250L *p);
-void dispatch_actor_secondary_action_immediately_candidate(DrawObjFull *o);
+void Char_RunSecondaryAction(DrawObjFull *o);
 void Player_StepHeldStill(DrawObjFull *o);
 void Npc_StepWay(DrawObjFull *o);
 void Char_TakePendingHit(DrawObjFull *o);
@@ -496,7 +496,7 @@ void route_matching_actor_event_record(DrawObjFull *o) {
    pending hit and runs its action, on its own for actions 3 and up and with status 0x8000000, otherwise by its way
    of moving.
    File 2 only. */
-void update_command_actor_terminal_flags_then_secondary_or_FB7_dispatch_candidate(DrawObjFull *o) {
+void Command_UpdateEndFlags(DrawObjFull *o) {
     if (o->hp == 0) {
         switch (o->act[0]) {
         case 3:
@@ -531,7 +531,7 @@ void update_command_actor_terminal_flags_then_secondary_or_FB7_dispatch_candidat
     }
     Char_TakePendingHit(o);
     if (o->act[0] >= 3) {
-        dispatch_actor_secondary_action_immediately_candidate(o);
+        Char_RunSecondaryAction(o);
         if (o->act[0] < 3) {
             o->wayStep = 0;
             o->unkFB9[0] = 0;
@@ -541,7 +541,7 @@ void update_command_actor_terminal_flags_then_secondary_or_FB7_dispatch_candidat
         return;
     } else {
         if (o->status & 0x8000000) {
-            dispatch_actor_secondary_action_immediately_candidate(o);
+            Char_RunSecondaryAction(o);
         } else {
             Npc_StepWay(o);
         }
@@ -1129,14 +1129,6 @@ void Char_StartAction3ByFlag(DrawObjFull *o) {
     } else {
         o->act[1] = 6;
     }
-}
-
-/* Stores x, y and z in a vector.
-   File 2 only. */
-void func_005BA1A0(f32 *v, f32 x, f32 y, f32 z) {
-    v[0] = x;
-    v[1] = y;
-    v[2] = z;
 }
 
 /* Updates the enemy's interest in the players (reach 4), looks for a target in steps 3 to 6, shows the enemy in

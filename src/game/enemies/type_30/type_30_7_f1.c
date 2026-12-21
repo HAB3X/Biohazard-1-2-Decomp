@@ -71,7 +71,7 @@ extern s32 D_0023AC38[];
 extern s32 D_0023AC3C[];
 extern u8 gEnemySetTimer[];
 extern Vec4f *D_0023AC40[];
-void configure_all_animation_tracks_from_category_motion_descriptor_candidate(DrawObjFull *o, s16 motion, f32 start, f32 blend);
+void Effect_SetupMotionTracks(DrawObjFull *o, s16 motion, f32 start, f32 blend);
 void Enemy30_SetStepTimers();
 void Enemy_ForgetTargets();
 void func_340310(s16 x, s16 y, s16 z, f32 *m);
@@ -123,7 +123,7 @@ void initialize_actor_60bd20(DrawObjFull *o) {
         v->unkC2B = 0;
         o->visible = 0;
     }
-    configure_all_animation_tracks_from_category_motion_descriptor_candidate(o, 0, 0.0f, 0.0f);
+    Effect_SetupMotionTracks(o, 0, 0.0f, 0.0f);
     o->act[2] = 0;
     o->act[3] = 0;
     Enemy_ForgetTargets(o);

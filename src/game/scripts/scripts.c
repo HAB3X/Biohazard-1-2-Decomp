@@ -271,10 +271,9 @@ s32 Scr_LoopBack(u32 *args) {
     return 1;
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
 /* Scr_Skip: room script command skip.
    Op 0x03: goes forward args[0] instructions
-   File 1 only. */
+   Both games. */
 s32 Scr_Skip(u32 *args) {
     gScript.pc[CUR] = Script_SkipInstructions(gScript.pc[CUR], args[0]);
     return 1;
@@ -296,12 +295,12 @@ s32 Scr_StartTimer(u32 *args) {
     s32 c = args[1];
     u8 a = args[2];
 
-    if (D_0048BE24[gGame.playerNo].on[i] != 0) {
+    if (gScriptTimers[gGame.playerNo].on[i] != 0) {
         return 0;
     }
-    D_0048BE24[gGame.playerNo].on[i] = 1;
-    D_0048BE24[gGame.playerNo].arg[i] = a;
-    D_0048BE24[gGame.playerNo].count[i] = c;
+    gScriptTimers[gGame.playerNo].on[i] = 1;
+    gScriptTimers[gGame.playerNo].arg[i] = a;
+    gScriptTimers[gGame.playerNo].count[i] = c;
     return 0;
 }
 
@@ -309,7 +308,7 @@ s32 Scr_StartTimer(u32 *args) {
    Op 0x06: stops our timer args[0]
    File 1 only. */
 s32 Scr_StopTimer(u32 *args) {
-    D_0048BE24[gGame.playerNo].on[args[0]] = 0;
+    gScriptTimers[gGame.playerNo].on[args[0]] = 0;
     return 0;
 }
 
@@ -1193,10 +1192,9 @@ s32 Scr_IfFlagAB(u32 *args) {
     return 0;
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
 /* Scr_IfDifficulty: room script command if difficulty.
    Op 0xEE: if gGame.unkBA compares with (byte) args[0] by (byte) args[1]: ==, !=, >=, <=, >, <
-   File 1 only. */
+   Both games. */
 s32 Scr_IfDifficulty(u32 *args) {
     u8 v = *(u8 *)&args[0];
     u8 op = *(u8 *)&args[1];

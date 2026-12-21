@@ -151,7 +151,7 @@ Drafts that do not match the game yet: `Backdrop_UpdateColour`.
 | `build_view_matrix` | The view matrix from the camera |
 | `Camera_SendToRenderer` | Hands the camera to the renderer |
 | `AdxDelete__Fv` | Clears the effect work and starts the in-game screen's per-frame work: registers its render callbacks and resets the user interface |
-| `Model_GetSkinWorkArea` |  |
+| `Model_GetSkinWorkArea` | The glow pass n's 8 KiB of the work area (0xFF: the current pass); 0 past 8 |
 | `Camera_SetFixedView` | A fixed camera (D_00358B90 looking at D_00358B9C) |
 | `Character_QueueHeldItemParts` | Queues what a character holds (held + 4) for sorted drawing: each part with a packet group, placed by the bone of the character that anim->alphaXf names for it |
 | `reset_texture_matrix` | Resets the texture matrix (render state 0x19) to the identity |
@@ -211,6 +211,12 @@ Drafts that do not match the game yet: `Camera_SetDefaults`, `func_00341B80`, `f
 | `Loading_DrawPictureThrice` | The "now loading" picture (texture 0, a 256x128 sprite at 368,320) drawn for 3 frames |
 | `Loading_DrawPicture` | Draws the "now loading" picture (texture 0) into the frame being built |
 
+### [mat_build_basis_xy.c](mat_build_basis_xy.c)
+
+| Function | What it does |
+|---|---|
+| `Mat_MakeBasisYAxisYZ` | Builds an orthonormal 4x4 basis matrix: row 0 is a normalised, row 2 is a x b normalised, and row 1 completes the basis |
+
 ### [ordering_table.c](ordering_table.c)
 
 | Function | What it does |
@@ -248,11 +254,13 @@ Drafts that do not match the game yet: `Camera_SetDefaults`, `func_00341B80`, `f
 | `flmatSetTrans` | Sets the translation row |
 | `flmatGetTrans` | A matrix's translation row |
 | `flmatCopy33` | Copies a matrix's 3x3 part |
+| `Mat_MakeBasisXAxisXY` | Builds an orthonormal 4x4 basis matrix: row 0 is a normalised, row 2 is a x b normalised, and row 1 completes the basis |
+| `Mat_BuildBasisXZ` | Builds an orthonormal 4x4 basis matrix: row 0 is a normalised, row 1 is b x a normalised, and row 2 completes the basis |
+| `Mat_MakeBasisYAxisYZ` | Builds an orthonormal 4x4 basis matrix: row 1 is a normalised, row 0 is a x b normalised, and row 2 completes the basis |
+| `Mat_MakeBasisZAxisZY` | Builds an orthonormal 4x4 basis matrix: row 2 is dir normalised, row 0 is up x dir normalised, and row 1 completes the basis |
 | `flmatScaleFactor33` | Scales m by (x, y, z) |
 | `flvecrRotTransPers` | v on screen: through the world-to-view (scratchpad 0x3700), view-to-screen (0x3F40) and gProjViewportMatrix matrices |
 | `Mat_CopySlot` | Copies scratchpad matrix n (at 0x70003700) to dst |
-
-Drafts that do not match the game yet: `Mat_MakeBasisXAxisXY`, `Mat_MakeBasisZAxisZY`, `Mat_MakeBasisYAxisYZ`.
 
 ### [sprite2d.c](sprite2d.c)
 

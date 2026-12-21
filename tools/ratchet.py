@@ -3,7 +3,8 @@
 
     python3 -I tools/ratchet.py                      # one line when all is well, else the lines that made it worse
     python3 -I tools/ratchet.py --update             # after a clean-up or a move: keep the better numbers
-    python3 -I tools/ratchet.py --add func_005C9A80  # after finishing a new function: allow its unnamed fields and data
+    python3 -I tools/ratchet.py --add Moth_FlyAndPerch  # after finishing a new function: allow its unnamed fields and data
+                                                        # (new means new for a game: File 2's copy of a File 1 function is new)
 
 config/ratchet.tsv holds how much of each problem (tools/problems.py) each folder may have. It is a ratchet: --update only
 lowers the numbers. Code that moves takes its share along, so moving files does not count as damage; to see what moved, the
@@ -22,6 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import csource  # noqa: E402
 import folders  # noqa: E402
+import game_lines  # noqa: E402
 import problems  # noqa: E402
 from problems import PROBLEMS  # noqa: E402
 
@@ -180,20 +182,48 @@ def worse(now, allowed):
     return allowed, said
 
 
+_INDEXED = {}
+
+
+def games_in(side):
+    """{name: {game: [path]}}: for each function of the games' own code, the games whose programs compile a definition
+    of it. A file for one game, or a block under #ifdef VERSION_F1/F2, builds for that game only."""
+    if id(side) not in _INDEXED:
+        found = collections.defaultdict(lambda: collections.defaultdict(list))
+        for p, t in side.items():
+            if p.endswith(".c") and not csource.is_library(p):
+                for d in game_lines.definitions(p, t, collections.defaultdict(set), collections.defaultdict(set)):
+                    for game in d.compiled:
+                        found[d.function.name][game].append(p)
+        _INDEXED[id(side)] = found
+    return _INDEXED[id(side)]
+
+
+def games_of(side, name):
+    return games_in(side).get(name, {})
+
+
+def is_new(name, files, old):
+    """(here, there): where the function is defined now and, for the games it is new in, where not before. A function
+    counts as new when a game builds it that did not build a function of that name when the numbers last changed, so
+    File 2's copy of a function that File 1 already had is new."""
+    here, there = games_of(files, name), games_of(old, name)
+    return here, {game: paths for game, paths in here.items() if game not in there}
+
+
 def allow_new(names, now, allowed):
     """Raise the numbers by the unnamed fields and addresses that newly finished functions use."""
     files = csource.project_files()
     _, old = before()
     for name in names:
-        is_defined = re.compile(rf"\b{re.escape(name)}\b")
-        here, there = ([fn for p, t in side.items() if p.endswith(".c") and not csource.is_library(p) and is_defined.search(t)
-                        for fn in csource.parse(p, t).functions if fn.name == name] for side in (files, old))
+        here, fresh = is_new(name, files, old)
         if not here:
             sys.exit(f"ratchet: no C file of the games' own code defines {name}")
-        if there:
-            sys.exit(f"ratchet: {name} is not new: it was already in {there[0].file.path}")
+        if not fresh:
+            sys.exit(f"ratchet: {name} is not new: both games already built it in {next(iter(games_of(old, name).values()))[0]}")
+        where = {p for paths in fresh.values() for p in paths}
         for f in now:
-            if f.key == name and f.problem in WITH_NEW_CODE:
+            if f.key == name and f.problem in WITH_NEW_CODE and f.path in where:
                 allowed[f.folder, f.problem] += 1
     return allowed
 

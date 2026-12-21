@@ -8,6 +8,16 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [action_data_f2.c](action_data_f2.c)
+
+**File 2 only.**
+
+### [aim_joints.c](aim_joints.c)
+
+| Function | What it does |
+|---|---|
+| `AlphaHunter_StepAimJoints` | Clamps target aim angles to +-0x2FFF, steps D_0023BEC0's joint angles over framesLeft ticks, adds joint 22's animated Euler angles, and multiplies by the ... |
+
 ### [alpha_hunter.c](alpha_hunter.c)
 
 | Function | What it does |
@@ -38,14 +48,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `BitSet` | Whether flag `bit` of a word is set |
 | `AlphaHunter_Roam` | Action 1, step 1 |
 | `AlphaHunter_ChaseTarget` | Action 1, step 3 |
-| `AlphaHunter_ApproachTarget` | Action 1, step 4 |
 | `AlphaHunter_HopForward` | Action 1, step 6 |
 | `AlphaHunter_TurnAroundStep1` | Action 2, step 1 |
 | `AlphaHunter_TurnAroundStep3` | Action 2, step 3 |
 | `AlphaHunter_TurnAroundStep5` | Action 2, step 5 |
 | `AlphaHunter_RecoverFromHit` | Action 3, step 2 |
+| `AlphaHunter_HopFromHit` | Step 3 of the hurt action: turns to face whoever hit it (partner), or away from them when the hit landed behind (hitWhere), and hops away from them at 5 units ... |
+| `AlphaHunter_HopFromHitThenKnockDown` | Step 7 of the hurt action: the same hop, kept from being hit again (enemyFlags bit 0), ending in step 5 of the hurt action (AlphaHunter_KnockedDown) |
 | `AlphaHunter_FadeOutAndRelocate` | Action 4, step 4 |
-| `AlphaHunter_AppearAfterDelay` | Action 10, step 2 |
 | `AlphaHunter_WaitForEventFlag` | Action 10, step 3 |
 
 ### [alpha_hunter_f2.c](alpha_hunter_f2.c)
@@ -56,7 +66,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `AlphaHunter_Roam` | Roaming step handler: step 0 starts motion 1 and picks a route goal |
 | `AlphaHunter_StandAndAimF2` | File 2's copy of AlphaHunter_StandAndAim: stands and aims at its target, and picks its next action when its timer runs out |
-| `AlphaHunter_GlideToSentPose` | Glides the actor to a stored point over 20 steps with a motion, then restores the action bytes saved in the actor |
 | `AlphaHunter_RunTurnActionF2` | Action 2 (turn), File 2: sets the unknown state byte to 1 (unknowns.tsv) and runs the current step |
 | `AlphaHunter_TurnAroundStep0F2` | Turn-and-play action: step 0 picks the heading to the target and starts motion 0x12, step 1 turns toward it between frames 6 and 15, step 2 waits for the ... |
 | `AlphaHunter_TurnAroundStep1` | Step handler that turns during motion 0x13: step 0 picks the heading (measured to the target when a mode byte of it is 2, otherwise from the stored bearing) ... |
@@ -75,6 +84,13 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `AlphaHunter_RunResetActionF2` | Action 10 (reset): clears the actor's state byte (what it records is unknown, see unknowns.tsv) and runs the current step |
 | `AlphaHunter_ResetStep` | One-shot entry state: hides the actor, copies three bytes of its enemy set into its own fields, restarts its motion, looks up its route node and switches to ... |
 | `AlphaHunter_SetMotion` | Starts motion `motion` with a 10 frame blend (none when going from action 5 step 5 to motion 4) unless it is already the actor's motion, in which case it only ... |
+
+### [alpha_hunter_approach.c](alpha_hunter_approach.c)
+
+| Function | What it does |
+|---|---|
+| `AlphaHunter_ApproachTarget` | Action 1, step 4 |
+| `AlphaHunter_AppearAfterDelay` | Action 10, step 2 |
 
 ### [alpha_hunter_choose_action_f2.c](alpha_hunter_choose_action_f2.c)
 
@@ -180,5 +196,38 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `AlphaHunter_SendHiddenState` | Clears the hidden step the enemy and its set keep and tells the other players: event 0x32, or with flag its nearest route point and event 0x1E |
 | `AlphaHunter_ApplyAimTurns` | Turns the model nodes of the work block's two turns, and clears both unless the floor is of kind 1 |
 | `AlphaHunter_EaseAimBack` | Brings the first angle of both turns back toward 0, by 0x200 a frame |
+
+### [glide.c](glide.c)
+
+| Function | What it does |
+|---|---|
+| `AlphaHunter_GlideToSentPose` | Glides the actor to its stored position and yaw over 20 frames with motion 1 or 3, then restores its saved action and timers |
+
+### [hops_f1.c](hops_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `AlphaHunter_Update` | Runs the alpha hunter for one frame: points D_0023BEC0 at its work block, remembers where it was, answers a hit, sets its collision sphere, runs its action ... |
+| `AlphaHunter_BackHop` | Hops backward (action 1, step 7) at frame 18 with speed 20 opposite its facing direction and 32 upward, falls to the floor, plays landing motion 5, and chooses ... |
+| `AlphaHunter_TurnAndPounce` | Turns toward its target during motion 0x16, leaps forward at frame 18, lands once the jump arc and motion finish, plays recovery motion 0x17, and picks its ... |
+| `AlphaHunter_RiseAndDropIn` | Waits for its enemy set to trigger and its start delay to expire, rises upward while playing motion 4, leaps forward along its facing direction, and lands with ... |
+
+### [step_tables_f1.c](step_tables_f1.c)
+
+**File 1 only.**
+
+### [step_tables_f2.c](step_tables_f2.c)
+
+**File 2 only.**
+
+### [target_attack_f1.c](target_attack_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `AlphaHunter_TryStartAttack` | Checks whether the hunter owns the room and can attack its target, choosing a close slash (fatal when the target is at a quarter health or below), a mid-range ... |
 
 Made by `tools/signs.py`.

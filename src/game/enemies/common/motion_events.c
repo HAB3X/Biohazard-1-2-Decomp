@@ -5,6 +5,7 @@
 #include "common.h"
 #include "ver.h"
 #include "thing.h"
+#include "enemy_splash.h"
 #include "game.h"
 #include "gamedecl.h"
 #include "vu0.h"
@@ -13,7 +14,9 @@ typedef struct {
     f32 m[16];
 } ThingMat;
 
-extern f32 D_006F4D80[];        /* (a point in the thing's space) */
+/* The shot origin in the enemy's local coordinates. */
+f32 D_006F4D80[3] = { 0.0f, 100.0f, 90.0f };
+
 extern s8 D_0023A828[8];        /* x offsets the hit marks take in turn */
 void request_651350_clip_sounds(Thing *t, f32 speed);
 void request_auxiliary_actor_animation_sound_schedule_by_primary_motion(Thing *t, f32 speed);
@@ -23,7 +26,7 @@ void request_sound_crossings_for_fourteen_primary_clip_ids_candidate(Thing *t, f
 void func_006999A0(Thing *t, f32 speed);
 void dispatch_actor_6d_motion_primary_track_sound_crossings_candidate(Thing *t, f32 speed);
 void request_60f710_clip_sounds(Thing *t, f32 speed);
-void request_related_actor_animation_crossing_sounds_for_six_motion_ids_candidate(Thing *t, f32 speed);
+void Sound_PlayMotionCrossings(Thing *t, f32 speed);
 void request_sound_crossings_for_primary_clip67d440_family_candidate(Thing *t, f32 speed);
 void dispatch_motion66_68_6e_6f_c8_c9_ca_d2_d3_d4_crossing_events_candidate(Thing *t, f32 speed);
 void dispatch_actor_61c3e0_motion_primary_track_sound_crossings_candidate(Thing *t, f32 speed);
@@ -47,8 +50,7 @@ void Shot_Create();
 void attach_contact_descriptor_from_three_banks_to_owner_packet(Thing *t, u8 sound, s32 a);
 void spawn_surface_effect89(u8 *at);
 void Effect_SpawnSurfaceEffectOnFloor(u8 *at, f32 *size, s32 a);
-void Effect_SpawnSurfaceEffectAtBone();
-void Enemy_SpawnFloorEffectAtFrame(s32 frame, Thing *t, s32 kind, s32 unused, s32 part, f32 speed);
+void Effect_SpawnSurfaceEffectAtBone(Thing *t, s32 part, s32 a, f32 *size, s32 b, s32 c);
 s32 test_actor_sound_selector_not_one(Thing *t);
 
 /* NOT USED BY FILE 2: its own is in game/enemies/common/common_f2.c. */
@@ -83,7 +85,7 @@ void Enemy_RunMotionEvents(Thing *t, f32 speed) {
             request_60f710_clip_sounds(t, speed);
             break;
         case 0xA:
-            request_related_actor_animation_crossing_sounds_for_six_motion_ids_candidate(t, speed);
+            Sound_PlayMotionCrossings(t, speed);
             break;
         case 0x12:
             request_sound_crossings_for_primary_clip67d440_family_candidate(t, speed);
@@ -176,29 +178,28 @@ PLAYED_T Enemy_PlayVariedSoundAtFrame(s32 frame, Thing *t, s32 sound,
 
 /* Makes a splash or another floor effect under part of the enemy's model, by kind, when the motion passes frame.
    Both games. */
-#ifdef NON_MATCHING   /* 51 words: registers; the original works part << 2 out again in each case */
 void Enemy_SpawnFloorEffectAtFrame(s32 frame, Thing *t, s32 kind, s32 unused, s32 part, f32 speed) {
     f32 size[3];
-    u8 *b;
+    FlBone *b;
 
     if (animation_event_crosses_frame_candidate_00543460(t, 0, frame, speed)) {
         switch (kind) {
         case 0:
-            spawn_surface_effect89(((u8 **)t->model->blockTable)[part] + 0x30);
+            spawn_surface_effect89((u8 *)((FlBone **)t->model->blockTable)[part]->world[3]);
             break;
         case 1:
+            b = ((FlBone **)t->model->blockTable)[part];
             size[0] = 3.0f;
             size[1] = 3.0f;
             size[2] = 3.0f;
-            Effect_SpawnSurfaceEffectOnFloor(((u8 **)t->model->blockTable)[part]
-                    + 0x30, size, 0);
+            Effect_SpawnSurfaceEffectOnFloor((u8 *)b->world[3], size, 0);
             break;
         case 2:
+            b = ((FlBone **)t->model->blockTable)[part];
             size[0] = 3.0f;
             size[1] = 3.0f;
             size[2] = 3.0f;
-            Effect_SpawnSurfaceEffectOnFloor(((u8 **)t->model->blockTable)[part]
-                    + 0x30, size, 1);
+            Effect_SpawnSurfaceEffectOnFloor((u8 *)b->world[3], size, 1);
             break;
         case 3:
             size[0] = 3.0f;
@@ -207,20 +208,19 @@ void Enemy_SpawnFloorEffectAtFrame(s32 frame, Thing *t, s32 kind, s32 unused, s3
             Effect_SpawnSurfaceEffectAtBone(t, part, 0, size, 0, 1);
             break;
         case 4:
+            b = ((FlBone **)t->model->blockTable)[part];
             size[0] = 2.0f;
             size[1] = 2.0f;
             size[2] = 2.0f;
             t->unkC37 &= 7;
-            b = ((u8 **)t->model->blockTable)[part];
-            *(f32 *)(b + 0x30) = t->pos[0] + D_0023A828[t->unkC37];
-            Effect_SpawnSurfaceEffectOnFloor(b + 0x30, size, 1);
+            b->world[3][0] = t->pos[0] + D_0023A828[t->unkC37];
+            Effect_SpawnSurfaceEffectOnFloor((u8 *)b->world[3], size, 1);
             t->unkC37++;
             t->unkC37 &= 7;
             break;
         }
     }
 }
-#endif
 
 /* Plays one of two sounds when the motion passes frame: sound2 when test_actor_sound_selector_not_one says so, else
    sound. With alt, the one after it every other two frames.

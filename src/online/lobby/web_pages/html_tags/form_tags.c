@@ -22,7 +22,6 @@
 void stockActionURL(u8 *action, u8 post);
 void reset_input_record(void);
 void add_dropdown_option_text(u8 *text);
-void *memset(void *dst, s32 c, u32 n);
 void Disp_Start_PullDown(void);
 void Disp_End_PullDown(void);
 
