@@ -198,7 +198,7 @@ u32 D_006DED10[228] = {
     (u32)Player_StepPairedAction, (u32)Player_StepPairedAction,
     (u32)Player_StepPairedAction, (u32)Player_StepPairedAction, (u32)Player_StepPairedAction,
     (u32)Player_StepPairedAction,
-    (u32)enter_reciprocal_actor_pair_control_with_alignment_and_dual_motion_candidate,
+    (u32)Char_ShoulderPartner,
     (u32)Char_StepReleasePair,
     (u32)service_partner_statesa3_throughac_with_link_phase_and_recovery_candidate,
     (u32)service_partner_statesa3_throughac_with_link_phase_and_recovery_candidate,

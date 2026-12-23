@@ -1864,6 +1864,7 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
 }
 #pragma pop
 
+/* NOT USED BY FILE 2: its own is not finished yet. */
 /* Character o is hit by kind: our own player (or, online, a character we run) takes damage from
    the kind's sets, picked at random by difficulty, and staggers by its chance (in %).
    File 1 only. */
@@ -3653,7 +3654,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart(o);
-        memset(&o->unk_B1C_2, 0, 0x18);
+        memset(&o->grabHeld, 0, 0x18);
     } else {
         hp = o->hp;
         if (h->f138 > 0) {

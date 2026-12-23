@@ -23,7 +23,7 @@
 #include "player_action_30_descriptors_decls.h"
 #include "enums/actor_type.h"
 
-void Char_StartMotionRef(DrawObjFull *o, void *ref, f32 start, f32 blend);
+void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 
 typedef struct {
     u8 kind;            /* 0x00 */
@@ -85,7 +85,7 @@ void Player_InteractionMotionA(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_006D5958, 0.0f, 10.0f);
+        Char_StartMotionRef(o, 0.0f, 10.0f, D_006D5958);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:
@@ -137,7 +137,7 @@ void Player_InteractionMotionB(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_006D5968, 0.0f, 10.0f);
+        Char_StartMotionRef(o, 0.0f, 10.0f, D_006D5968);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:
@@ -182,7 +182,7 @@ void hold_action30_descriptor7092c8(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_006D5998, 0.0f, 20.0f);
+        Char_StartMotionRef(o, 0.0f, 20.0f, D_006D5998);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:
@@ -216,7 +216,7 @@ void f2_func_0055D6D0(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_007179A0, 0.0f, 20.0f);
+        Char_StartMotionRef(o, 0.0f, 20.0f, D_007179A0);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:
@@ -261,7 +261,7 @@ void func_0055DD90(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_007179C0, 0.0f, 20.0f);
+        Char_StartMotionRef(o, 0.0f, 20.0f, D_007179C0);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:
@@ -312,7 +312,7 @@ void play_ba0_ba4_flagged_action30(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_006D59A0, 0.0f, 20.0f);
+        Char_StartMotionRef(o, 0.0f, 20.0f, D_006D59A0);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:
@@ -352,7 +352,7 @@ void hold_action30_descriptor7092d8(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_006D59A8, 0.0f, 20.0f);
+        Char_StartMotionRef(o, 0.0f, 20.0f, D_006D59A8);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:
@@ -385,7 +385,7 @@ void play_ba0_ba4_flagged_action30_c5(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_006D59B0, 0.0f, 20.0f);
+        Char_StartMotionRef(o, 0.0f, 20.0f, D_006D59B0);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:
@@ -1068,7 +1068,7 @@ void Char_AlignAction30ToGoal(DrawObjFull *a) {
     case 1:
         a->act[2]++;
         or_primary_motion_track_flags_82(a);
-        Char_StartMotionRef(a, D_006D5970, 0.0f, 10.0f);
+        Char_StartMotionRef(a, 0.0f, 10.0f, D_006D5970);
         *(StepVec3Val *)a->moveSum = *(StepVec3Val *)a->pos;
         *(s16 *)a->unkC4E = a->rot[1];
         a->timer3 = (gOptionsHalfRate[0] != 0) ? 0xA : 0x14;

@@ -119,7 +119,7 @@ extern u8 Player_StartAction1StepC3AndTell[];
 extern u8 Player_StartAction1StepCEAndTell[];
 extern u8 Player_StartAction1StepCFAndTell[];
 extern u8 Reaction21_EnterAction3Step13[];
-extern u8 enter_reciprocal_actor_pair_control_with_alignment_and_dual_motion_candidate[];
+extern u8 Char_ShoulderPartner[];
 extern u8 finish_interaction_then_loop_ab9_pair[];
 extern u8 Char_EndGridPush[];
 extern u8 Job_SpawnShotAndEffectsFromTables[];

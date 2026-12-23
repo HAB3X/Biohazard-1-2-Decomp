@@ -2400,8 +2400,6 @@ Actor_StepHitThenDie = 0x005988F0; // type:func
 hurt_three_second_forwards_to_ballistic = 0x00598B30; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 Char_StepSideDrop = 0x00598B40; // type:func guess
-// src: COMMUNITY unverified community label (confirmed)
-tick_secondary_three_ballistic_response_using_parameter_rows_two_and_three_candidate = 0x005990B0; // type:func
 // src: BEHAVIOUR blind reading round 4: ours is a long candidate name or bare address name; reader name says what it does
 Actor_StepHitThenDieB = 0x005998D0; // type:func
 // src: BEHAVIOUR blind reading round 4: ours is a long candidate name or bare address name; reader name says what it does
@@ -3835,8 +3833,6 @@ play_visual34_descriptor16d = 0x005FB3A0; // type:func guess
 // src: COMMUNITY unverified community label (high)
 play_visual34_descriptor16e = 0x005FB500; // type:func guess
 // src: COMMUNITY unverified community label (high)
-enter_reciprocal_actor_pair_control_with_alignment_and_dual_motion_candidate = 0x005FB660; // type:func
-// src: COMMUNITY unverified community label (high)
 Char_StepReleasePair = 0x005FC5B0; // type:func guess
 // src: COMMUNITY unverified community label (high)
 service_partner_statesa3_throughac_with_link_phase_and_recovery_candidate = 0x005FC940; // type:func
@@ -3965,7 +3961,7 @@ Enemy_FindActiveOfSet = 0x0060D670; // type:func
 // src: BEHAVIOUR sets the target from a player or NPC id (bit 7 means NPC) (the community label was bind_actor_target_from_packed_group_and_slot_byte_candidate)
 Enemy_SetTargetById = 0x0060D780; // type:func
 // src: COMMUNITY unverified community label (high)
-classify_actor_state_tuple_for_snapshot_policy_candidate = 0x0060D820; // type:func
+Enemy_HasActionTwoFlag = 0x0060D820; // type:func
 // src: COMMUNITY unverified community label (high)
 // src: COMMUNITY unverified community label (high)
 set_shared_control_byte = 0x0060DC60; // type:func
@@ -4039,8 +4035,6 @@ Actor_RunActionFive = 0x0060F340; // type:func
 // src: COMMUNITY unverified community label (high)
 update_actor_paired_contact_response_phases_and_partner_signals_candidate = 0x0060F3F0; // type:func
 // src: COMMUNITY unverified community label (high)
-update_paired_actor_response_with_orientation_banks_terminal_loops_and_partner_offsets_candidate = 0x0060FBA0; // type:func
-// src: COMMUNITY unverified community label (high)
 update_paired_response_wait62_active63_and_release4_sequence_candidate = 0x00610AC0; // type:func
 // src: COMMUNITY unverified community label (high)
 update_paired_timed_turn_wait62_response_with_three_release_branches_candidate = 0x00613AD0; // type:func
@@ -4052,8 +4046,6 @@ update_paired_opposite_yaw_one62_stage_then63_terminal_candidate = 0x006149F0; /
 update_paired_opposite_yaw_joint_alignment_then_recoil_and_directional_release_candidate = 0x00615080; // type:func
 // src: COMMUNITY unverified community label (high)
 update_paired_same_yaw_two_descriptor_ground3_release_candidate = 0x00615840; // type:func
-// src: COMMUNITY unverified community label (high)
-update_paired_directional_health_escape_and_terminal_motion_variants_candidate = 0x00618750; // type:func
 // src: COMMUNITY unverified community label (high)
 update_paired_directional_offset_interpolation_yaw_and_health_events_candidate = 0x00618F60; // type:func
 // src: COMMUNITY unverified community label (high)
@@ -9158,3 +9150,73 @@ gGMutantJointScales = 0x00710100;
 gGMutantScaleJoints = 0x006E06A0;
 // src: BEHAVIOUR the frames each joint waits before it starts to swell
 gGMutantScaleDelays = 0x006E06D0;
+// src: BEHAVIOUR action 5, step 19: hangs from bone 19 of an enemy that bites four times and swallows it, as GammaHunter_GrabSwallowFront
+Char_HeldInJaws = 0x00615CC0; // type:func
+// src: BEHAVIOUR action 5, step 20: as Char_HeldInJaws, for GammaHunter_GrabSwallowJump
+Char_HeldInLeapingJaws = 0x006168B0; // type:func
+// src: BEHAVIOUR action 5, step 8: answers the dog with 5 when it kicks it off, which only Dog_BiteHeldTarget reads
+Char_HeldByDog = 0x00618750; // type:func
+// src: BEHAVIOUR action 5, step 1: held from the front or behind, bitten, then bitten on the floor
+Char_HeldByZombie = 0x0060FBA0; // type:func
+// src: BEHAVIOUR action 5, step 11: waits for the 0x62 that leechman_grabs_f1.c sends, then four motions from the front or behind
+Char_HeldByLeechman = 0x006110B0; // type:func
+// src: BEHAVIOUR action 5, step 4: held at bone 20 (gHoldBone) of the enemy
+Char_HeldAtBone = 0x00612710; // type:func
+// src: BEHAVIOUR action 1, step 0x97: steps beside its partner and takes it on its shoulder, before step 0x98
+Char_ShoulderPartner = 0x005FB660; // type:func
+// src: BEHAVIOUR action 3: flies by gFlightDefs, lands, slides and is knocked down
+Char_StepBlownAway = 0x005990B0; // type:func
+// src: BEHAVIOUR action 3: staggers by the hit's strength, or falls and slides
+Char_StepStruck = 0x00596850; // type:func
+// src: BEHAVIOUR motions of Char_HeldAtBone, four for each motion group
+gHeldAtBoneMotions = 0x006DD460;
+// src: BEHAVIOUR motions of Char_HeldByDog, six for each motion group
+gHeldByDogMotions = 0x006DD7D0;
+// src: BEHAVIOUR motions of Char_HeldInJaws, six for each motion group
+gHeldInJawsMotions = 0x006DD630;
+// src: BEHAVIOUR motions of Char_HeldInLeapingJaws, six for each motion group
+gHeldInLeapingJawsMotions = 0x006DD690;
+// src: BEHAVIOUR where Char_HeldInJaws puts the character from the jaw bone when it is caught
+gJawsCatchOffset = 0x006DD8C8;
+// src: BEHAVIOUR where Char_HeldInJaws keeps the character from the jaw bone
+gJawsHoldOffset = 0x006DD8D8;
+// src: BEHAVIOUR where Char_HeldInLeapingJaws puts the character from the jaw bone when it is caught
+gLeapingJawsCatchOffset = 0x006DD8E8;
+// src: BEHAVIOUR where Char_HeldInLeapingJaws keeps the character from the jaw bone
+gLeapingJawsHoldOffset = 0x006DD8F8;
+// src: BEHAVIOUR motions of Char_HeldByLeechman, held from the front
+gLeechmanFrontMotions = 0x006DD390;
+// src: BEHAVIOUR motions of Char_HeldByLeechman, held from behind
+gLeechmanBehindMotions = 0x006DD3D0;
+// src: BEHAVIOUR where Char_HeldByLeechman puts the character from the enemy when it is caught
+gLeechmanCatchOffset = 0x006DD8A8;
+// src: BEHAVIOUR where Char_HeldByLeechman puts the character from the enemy when it falls
+gLeechmanFallOffset = 0x006DD8B8;
+// src: BEHAVIOUR read by Char_HeldByZombie: how many bites, then 0 or 1 for which bite motion
+gZombieBiteOrder = 0x006DD1A0;
+// src: BEHAVIOUR motions of Char_HeldByZombie, held from the front
+gZombieFrontMotions = 0x006DD210;
+// src: BEHAVIOUR motions of Char_HeldByZombie, held from behind
+gZombieBehindMotions = 0x006DD270;
+// src: BEHAVIOUR motions of Char_HeldByZombie on the floor
+gZombieFloorMotions = 0x006DD2D0;
+// src: BEHAVIOUR the motion a character starts in Char_HeldByZombie when it pushes the zombie off
+gKickOffMotions = 0x006DC460;
+// src: BEHAVIOUR the bone of an enemy Char_HeldAtBone hangs from
+gHoldBone = 0x0023AC90;
+// src: BEHAVIOUR rows of FlightDef read by Char_StepStruck and Char_StepBlownAway: how a character flies
+gFlightDefs = 0x006D6DB0;
+// src: BEHAVIOUR the vector Char_StepStruck turns by the heading of the hit
+gStruckDirection = 0x006D6EF0;
+// src: BEHAVIOUR the vector Char_StepBlownAway turns by the heading of the hit
+gBlownDirection = 0x006D6F10;
+// src: BEHAVIOUR motions of the one who carries in Char_ShoulderPartner
+gShoulderCarrierMotions = 0x006DC2D0;
+// src: BEHAVIOUR motions of the partner in Char_ShoulderPartner
+gShoulderPartnerMotions = 0x006DC320;
+// src: BEHAVIOUR where the two of Char_ShoulderPartner stand from each other
+gShoulderOffset = 0x006DC508;
+// src: BEHAVIOUR which motion the carrier of Char_ShoulderPartner starts, by whether the partner is down
+gShoulderCarrierFirst = 0x006DC4F8;
+// src: BEHAVIOUR which motion the partner of Char_ShoulderPartner starts, by whether it is down
+gShoulderPartnerFirst = 0x006DC500;

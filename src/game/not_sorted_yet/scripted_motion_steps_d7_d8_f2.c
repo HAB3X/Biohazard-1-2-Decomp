@@ -21,7 +21,7 @@
 #include "and_scripted_play_motion_f1_decls.h"
 #include "collapse_and_room_sound_steps_f2_decls.h"
 
-void Char_StartMotionRef(DrawObjFull *o, void *ref, f32 start, f32 blend);
+void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 
 /* Step 0xD7 of action 1: plays one scripted motion of the character (motion class 0x25), frozen in place without a
    shadow, and keeps the animation going.
@@ -44,7 +44,7 @@ void Char_StepScriptedMotionD7(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_00717390, 0.0f, 10.0f);
+        Char_StartMotionRef(o, 0.0f, 10.0f, D_00717390);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:
@@ -74,7 +74,7 @@ void Char_StepScriptedMotionD8(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_00717398, 0.0f, 10.0f);
+        Char_StartMotionRef(o, 0.0f, 10.0f, D_00717398);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:

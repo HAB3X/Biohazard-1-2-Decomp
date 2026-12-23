@@ -4,14 +4,12 @@
     u8 unk_B1C[0x30];
 #elif defined(VERSION_F2)
     u8 unk_B1C_2;                    /* 0xB1C */
-    u8 unkB1D[25];
-    u8 f2_unkB36;                    /* 0xB36 */
-    u8 unk_B37[5];
+    u8 unkB1D[23];
+#include "person_grab_fields.h"
     struct Character *unkB24;        /* 0xB3C */
     u8 unk_B40[12];
 #else
-    u8 unk_B1C_2;                    /* 0xB1C */
-    u8 unkB1D[7];
+#include "person_grab_fields.h"
     struct Character *unkB24;        /* 0xB24 */
     u8 unkB28[12];
 #endif

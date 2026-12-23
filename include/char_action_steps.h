@@ -29,25 +29,25 @@ void actor_dispatch_noop(void);
 
 /* Action 5, paired motions. */
 void update_actor_paired_contact_response_phases_and_partner_signals_candidate(DrawObjFull *o);
-void update_paired_actor_response_with_orientation_banks_terminal_loops_and_partner_offsets_candidate(DrawObjFull *o);
+void Char_HeldByZombie(DrawObjFull *o);
 void update_paired_response_wait62_active63_and_release4_sequence_candidate(DrawObjFull *o);
 void update_paired_timed_turn_wait62_response_with_three_release_branches_candidate(DrawObjFull *o);
-void func_00612710(DrawObjFull *o);
+void Char_HeldAtBone(DrawObjFull *o);
 void func_006180F0(DrawObjFull *o);
 void func_00612210(DrawObjFull *o);
 void func_00611B80(DrawObjFull *o);
-void update_paired_directional_health_escape_and_terminal_motion_variants_candidate(DrawObjFull *o);
+void Char_HeldByDog(DrawObjFull *o);
 void update_paired_same_yaw_two62_stages_then63_release_candidate(DrawObjFull *o);
 void update_paired_opposite_yaw_one62_stage_then63_terminal_candidate(DrawObjFull *o);
-void func_006110B0(DrawObjFull *o);
+void Char_HeldByLeechman(DrawObjFull *o);
 void func_00612EF0(DrawObjFull *o);
 void func_00613480(DrawObjFull *o);
 void update_paired_opposite_yaw_joint_alignment_then_recoil_and_directional_release_candidate(DrawObjFull *o);
 void func_006178C0(DrawObjFull *o);
 void update_paired_directional_offset_interpolation_yaw_and_health_events_candidate(DrawObjFull *o);
 void update_paired_same_yaw_two_descriptor_ground3_release_candidate(DrawObjFull *o);
-void func_00615CC0(DrawObjFull *o);
-void func_006168B0(DrawObjFull *o);
+void Char_HeldInJaws(DrawObjFull *o);
+void Char_HeldInLeapingJaws(DrawObjFull *o);
 void func_00617440(DrawObjFull *o);
 #else
 
@@ -153,7 +153,7 @@ void func_00607DE0(DrawObjFull *o);
 void func_00607FA0(DrawObjFull *o);
 void play_visual33_exit_descriptors(DrawObjFull *o);
 void func_00608D70(DrawObjFull *o);
-void func_00608450(DrawObjFull *o);
+void Char_ShoulderPartner(DrawObjFull *o);
 void Char_StepReleasePair(DrawObjFull *o);
 void func_006098B0(DrawObjFull *o);
 void func_00609F20(DrawObjFull *o);
@@ -203,22 +203,22 @@ void func_006DEF70(DrawObjFull *o);
 
 /* Action 5, paired motions. */
 void func_00617530(ActorD *a);
-void func_00617CA0(ActorD *a);
+void Char_HeldByZombie(DrawObjFull *o);
 void func_00618BA0(ActorD *a);
 void Char_ReturnToStanding(DrawObjFull *t);
-void func_0061A7E0(ActorD *a);
+void Char_HeldAtBone(DrawObjFull *o);
 void func_0061E030(ActorD *a);
 void func_0061A2F0(ActorD *a);
 void func_00619C50(ActorD *a);
-void func_0061E660(ActorD *a);
-void func_00619180(ActorD *a);
+void Char_HeldByDog(DrawObjFull *o);
+void Char_HeldByLeechman(DrawObjFull *o);
 void func_0061AF90(ActorD *a);
 void func_0061B760(ActorD *a);
 void func_0061BC80(ActorD *a);
 void func_0061F8B0(ActorD *a);
 void func_0061C440(ActorD *a);
-void func_0061C8B0(ActorD *a);
-void func_0061D4A0(ActorD *a);
+void Char_HeldInJaws(DrawObjFull *o);
+void Char_HeldInLeapingJaws(DrawObjFull *o);
 void func_0061EE60(ActorD *a);
 #endif
 

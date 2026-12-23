@@ -91,7 +91,7 @@ extern void (*D_0074DEA0[])(DrawObjFull *o);
 
 u8 Char_FindItemSlot(DrawObjFull *o, u16 id);
 void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b);
-void Char_StartMotionRef(DrawObjFull *o, void *ref, f32 start, f32 blend);
+void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 s32 Char_StepReadyWeapon(DrawObjFull *o);
 void Slider_MoveAlongX(DrawObjFull *o);
 void install_job(u8 slot, u8 kind, s32 fn,
@@ -1021,7 +1021,7 @@ void Char_RecoverFromGrab(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_006D54C0, 0.0f, 10.0f);
+        Char_StartMotionRef(o, 0.0f, 10.0f, D_006D54C0);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:

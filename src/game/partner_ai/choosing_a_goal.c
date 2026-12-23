@@ -869,7 +869,7 @@ void func_00822520(DrawObjFull *obj) {
     if (obj->flags & 0x400000) {
         say = 1;
     }
-    if (obj->motionKind == 0xB0 && obj->f2_unkB36 == 6 && p->f97 == 1) {
+    if (obj->motionKind == 0xB0 && obj->grabSignal == 6 && p->f97 == 1) {
         say = 19;
     }
     if (say != -1) {

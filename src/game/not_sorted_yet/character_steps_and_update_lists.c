@@ -95,7 +95,7 @@ extern u32 D_003938E8[];
 
 
 
-void Char_StartMotionRef(DrawObjFull *o, void *ref, f32 start, f32 blend);
+void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 s32 Char_StepReadyWeapon(DrawObjFull *o);
 s32 Char_StartOwnSpecialStep(DrawObjFull *o);
 u8 Char_FindItemSlot(void *o, s32 id);      /* inventory.c takes a u16; this caller passes id on as it is */
@@ -146,7 +146,7 @@ void actor_phase_sequence_motion02fc(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_006D54B0, 0.0f, 10.0f);
+        Char_StartMotionRef(o, 0.0f, 10.0f, D_006D54B0);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:
@@ -175,7 +175,7 @@ void actor_phase_sequence_motion02fd(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_006D54B8, 0.0f, 10.0f);
+        Char_StartMotionRef(o, 0.0f, 10.0f, D_006D54B8);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:

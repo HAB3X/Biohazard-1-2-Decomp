@@ -11,7 +11,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Folder | What it is | Functions in C |
 |---|---|---|
 | [commands/](commands) | Starting, refusing and cancelling a character's actions | 79 |
-| [hurt/](hurt) | Falling, getting up, being shoved and dying | 35 |
+| [hurt/](hurt) | Falling, getting up, being shoved and dying | 37 |
 | [motion_events/](motion_events) | Sounds, attacks and effects that go with each character motion | 96 |
 | [movement/](movement) | Standing, walking, running, turning and aiming from the controls | 81 |
 | [push_and_scripted/](push_and_scripted) | Pushing objects, holding and releasing others, scripted walking | 100 |
@@ -46,6 +46,39 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
 
 ### [ground_vectors.c](ground_vectors.c)
+
+### [held_at_bone.c](held_at_bone.c)
+
+| Function | What it does |
+|---|---|
+| `Char_HeldAtBone` | Action 5, step 4: the character is drawn under bone HOLD_BONE of the enemy over a few frames, blending in by how far it was, and hurt there; when the enemy ... |
+
+### [held_by_dog.c](held_by_dog.c)
+
+| Function | What it does |
+|---|---|
+| `Char_HeldByDog` | Action 5, step 8: a dog has jumped at the character: it falls on its back or its face, is bitten while it struggles with the dog, and gets up, kicks the dog ... |
+
+### [held_by_gamma_hunter.c](held_by_gamma_hunter.c)
+
+| Function | What it does |
+|---|---|
+| `hang_from_jaws` | Puts the character in the jaws (bone 19), at an offset in their space |
+| `Char_HeldInJaws` | Action 5, step 19: caught by a gamma hunter from the front |
+| `Char_HeldInLeapingJaws` | Action 5, step 20: caught by a gamma hunter that leapt at it; otherwise as Char_HeldInJaws, but a hunter that is hurt before it bites lets the character go ... |
+
+### [held_by_leechman.c](held_by_leechman.c)
+
+| Function | What it does |
+|---|---|
+| `Char_HeldByLeechman` | Action 5, step 11: a Leechman has hold of the character: it is pulled into place, squeezed, and lets itself go or falls dead |
+
+### [held_by_zombie.c](held_by_zombie.c)
+
+| Function | What it does |
+|---|---|
+| `by_side` | Picks a number by whether the zombie holds the character from the front or from behind |
+| `Char_HeldByZombie` | Action 5, step 1: a zombie has hold of the character |
 
 ### [initialize_scene_record_request.c](initialize_scene_record_request.c)
 
@@ -1320,6 +1353,12 @@ Drafts that do not match the game yet: `choose_step_3_or_4_by_chance_or_frames`.
 | Function | What it does |
 |---|---|
 | `Char_StepScriptedMotion` | Starts a scripted actor's motion on its first step and advances it afterwards, applying a pending second track motion |
+
+### [shoulder_partner.c](shoulder_partner.c)
+
+| Function | What it does |
+|---|---|
+| `Char_ShoulderPartner` | Action 1, step 0x97: waits for the partner, steps beside it while both turn, plays the motions that put its arm over the character's shoulder, and goes on to ... |
 
 ### [turn_timer.c](turn_timer.c)
 

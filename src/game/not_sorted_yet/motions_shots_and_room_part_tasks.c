@@ -1531,7 +1531,7 @@ void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b) {
 /* Starts motion reference m on a character and records its id (the reference's last number) as the character's
    current motion.
    Both games. */
-void Char_StartMotionRef(DrawObjFull *o, MotRef *m, f32 a, f32 b) {
+void Char_StartMotionRef(DrawObjFull *o, f32 a, f32 b, MotRef *m) {
     o->motion = ((u16 *)m->v)[3];
     APPLY_MOTION(o, m, a, b);
 }

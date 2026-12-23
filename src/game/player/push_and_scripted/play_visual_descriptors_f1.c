@@ -12,7 +12,7 @@
 #include "player_movement.h"
 #include "player_push_and_scripted_f1_decls.h"
 #include "push_and_scripted_5_f1_decls.h"
-void Char_StartMotionRef(DrawObjFull *o, void *ref, f32 start, f32 blend);
+void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 
 /* Plays the motion D_006DC2C0 of action 0x34, then puts the actor back in action 1, standing (motion 0x2050).
    File 1 only. */
@@ -33,7 +33,7 @@ void play_visual34_descriptor16d(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_006DC2C0, 0.0f, 20.0f);
+        Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC2C0);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:
@@ -74,7 +74,7 @@ void play_visual34_descriptor16e(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_006DC2C8, 0.0f, 20.0f);
+        Char_StartMotionRef(o, 0.0f, 20.0f, D_006DC2C8);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:
@@ -116,7 +116,7 @@ void initialize_visual31_and_loop(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_006DC1D8, 0.0f, 10.0f);
+        Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC1D8);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:

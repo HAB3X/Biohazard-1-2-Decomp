@@ -13551,3 +13551,5 @@ gRoomModelList = 0x0023BDDC;
 gShadowPacketPos = 0x0023BCF8;
 // src: BEHAVIOUR the f32 used in place of a sine of exactly 1 before flArcSin
 kAlmostOne = 0x00239E30;
+// src: BEHAVIOUR the bone of an enemy Char_HeldAtBone hangs from
+gHoldBone = 0x0023AC90;

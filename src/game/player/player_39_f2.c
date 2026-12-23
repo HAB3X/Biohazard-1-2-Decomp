@@ -32,7 +32,7 @@
 s32 Char_TakeMotionChange(void *a);
 void Char_SaveStart(void *a);
 void Char_StartMotion(void *a, s32 motion, f32 start, f32 blend);
-void Char_StartMotionRef(void *a, void *ref, f32 start, f32 blend);
+void Char_StartMotionRef(void *a, f32 start, f32 blend, void *ref);
 void or_primary_motion_track_flags_82(void *a);
 void Actor_SetTrackRestartMarks(void *a);
 s8 Actor_AdvanceMotionTracks(void *a, f32 speed);
@@ -156,7 +156,7 @@ void Char_AlignAction30ToGoal(ActorAlign *a) {
     case 1:
         a->act[2]++;
         or_primary_motion_track_flags_82(a);
-        Char_StartMotionRef(a, D_006D5970, 0.0f, 10.0f);
+        Char_StartMotionRef(a, 0.0f, 10.0f, D_006D5970);
         *(Vec3Copy *)a->start = *(Vec3Copy *)a->pos;
         a->startYaw = a->yaw;
         a->timer = (*(u8 *)0x3137AC != 0) ? 0xA : 0x14;

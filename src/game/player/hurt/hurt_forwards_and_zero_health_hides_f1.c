@@ -19,16 +19,16 @@
 #include "hurt_3_f1_decls.h"
 #include "enums/actor_type.h"
 
-/* Only passes on to func_00596850.
+/* Only passes on to Char_StepStruck.
    File 1 only. */
 void hurt_three_forwards_to_ballistic(void *o) {
-    func_00596850(o);
+    Char_StepStruck(o);
 }
 
-/* Only passes on to func_00596850.
+/* Only passes on to Char_StepStruck.
    File 1 only. */
 void hurt_three_second_forwards_to_ballistic(void *o) {
-    func_00596850(o);
+    Char_StepStruck(o);
 }
 
 /* Takes a dead character out of the game: hidden, health 0, its status set and its movement stopped. A player leaves

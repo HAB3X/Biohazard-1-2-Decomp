@@ -53,7 +53,7 @@ s32 Actor_StartMotionTrack(Thing *t, void *ms, s32 frame, u16 layer, f32 start, 
 void func_00562600(Thing *t);
 extern void (*D_00717C20[])(Thing *t);
 
-void Char_StartMotionRef(DrawObjFull *o, void *ref, f32 start, f32 blend);
+void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 void func_00590380(DrawObjFull *o);
 
 extern void (*D_0071C400[])(Thing *);
@@ -238,7 +238,7 @@ void f2_func_0055C520(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_00717958, 0.0f, 10.0f);
+        Char_StartMotionRef(o, 0.0f, 10.0f, D_00717958);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:
@@ -291,7 +291,7 @@ void func_0055C870(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_00717968, 0.0f, 10.0f);
+        Char_StartMotionRef(o, 0.0f, 10.0f, D_00717968);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:
@@ -336,7 +336,7 @@ void func_0055D440(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_00717998, 0.0f, 20.0f);
+        Char_StartMotionRef(o, 0.0f, 20.0f, D_00717998);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:
@@ -367,7 +367,7 @@ void func_0055D830(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         or_primary_motion_track_flags_82(o);
-        Char_StartMotionRef(o, D_007179A8, 0.0f, 20.0f);
+        Char_StartMotionRef(o, 0.0f, 20.0f, D_007179A8);
         Actor_SetTrackRestartMarks(o);
         break;
     case 2:

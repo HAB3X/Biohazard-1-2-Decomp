@@ -244,16 +244,16 @@ typedef struct Enemy {
     u8 unk_B1C[2];
     s8 f2_unkB1E;                    /* 0xB1E */
     u8 f2_unkB1F;                    /* 0xB1F */
-    u8 unk_B20[21];
+    u8 unk_B20[20];
 #elif defined(VERSION_F1_PAL)
-    u8 unk_B1C[1 + 0x18];            /* SLES_515.89 moves the File 1 fields after 0xB1C by 0x18 */
-#else
-    u8 unk_B1C[1];
+    u8 unk_B1C[0x18];                /* SLES_515.89 moves the File 1 fields after 0xB1C by 0x18 */
 #endif
+    u8 grabHeld;                    /* 0xB1C / 0xB34: 1 while it holds a character */
     u8 foundIndex;                  /* 0xB1D / 0xB35: a target it was offered this frame: number */
     u8 grabAnswer;                   /* 0xB1E / 0xB36: (holding a player) how the player's struggle goes */
     u8 hitWhere;                     /* 0xB1F / 0xB37: 8: where the hit landed (the name is a guess) */
-    u8 unkB20[0x4];
+    u8 grabKind;                    /* 0xB20 / 0xB38: (holding a player) which hold it is */
+    u8 unkB21[3];
     void *found;                     /* 0xB24 / 0xB3C: the target it was offered */
     f32 carryMove[3];                /* 0xB28 / 0xB40: moved by this while moveFlags has 0x20 */
     u8 unkB34[3];

@@ -2251,7 +2251,7 @@ game	006094A0	59	Enemy_PublishNetMessage	C	64FD50
 game	00609590	4152	decode_inbound_actor_snapshot_events_and_apply_resolved_entity_updates_candidate	left	60E9D0 60E830 60D670 60F1E0 60F200 60D780 605A10 605D80 577EE0 602250 578910 554600 60EE50 60EF90 551550 60F230 5CD370 60F260 60DD00 60F290 602EA0
 game	0060D670	66	Enemy_FindActiveOfSet	C	
 game	0060D780	38	Enemy_SetTargetById	C	
-game	0060D820	231	classify_actor_state_tuple_for_snapshot_policy_candidate	left	
+game	0060D820	231	Enemy_HasActionTwoFlag	left	
 game	0060DBC0	39	Enemy_CopyPoseAndAdvanceStep	C	
 game	0060DC60	6	set_shared_control_byte	C	
 game	0060DC80	32	Enemy_StartSetTimerByDifficulty	C	

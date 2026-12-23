@@ -421,6 +421,7 @@ Effect_UpdateFalling = 0x0055FD20; // type:func
 Effect_WaitThenFall = 0x0055FCE0; // type:func
 // src: BEHAVIOUR File 2's copy of the same two calls (pool_f2.c)
 Effect_QueueBothListsF2 = 0x00626B80; // type:func
+// src: BEHAVIOUR File 2 twin of the same name
 Enemy_HasActionTwoFlag = 0x00614DD0; // type:func guess
 Actor_TriggerOnMotionFrame = 0x00617370; // type:func guess
 // src: BEHAVIOUR File 2 copy of Actor_RunActionFive
@@ -963,12 +964,18 @@ D_006D64F0 = 0x00718620;
 
 // Paired actor positioning. Each step uses a local XYZ offset.
 // File 2 inserts two more offsets before the rotated joint offsets.
-D_006DD8A8 = 0x0071EA80;
-D_006DD8B8 = 0x0071EA90;
-D_006DD8C8 = 0x0071EAC0;
-D_006DD8D8 = 0x0071EAD0;
-D_006DD8E8 = 0x0071EAE0;
-D_006DD8F8 = 0x0071EAF0;
+// src: BEHAVIOUR where Char_HeldByLeechman puts the character from the enemy when it is caught
+gLeechmanCatchOffset = 0x0071EA80;
+// src: BEHAVIOUR where Char_HeldByLeechman puts the character from the enemy when it falls
+gLeechmanFallOffset = 0x0071EA90;
+// src: BEHAVIOUR where Char_HeldInJaws puts the character from the jaw bone when it is caught
+gJawsCatchOffset = 0x0071EAC0;
+// src: BEHAVIOUR where Char_HeldInJaws keeps the character from the jaw bone
+gJawsHoldOffset = 0x0071EAD0;
+// src: BEHAVIOUR where Char_HeldInLeapingJaws puts the character from the jaw bone when it is caught
+gLeapingJawsCatchOffset = 0x0071EAE0;
+// src: BEHAVIOUR where Char_HeldInLeapingJaws keeps the character from the jaw bone
+gLeapingJawsHoldOffset = 0x0071EAF0;
 D_006DD910 = 0x0071EB10;
 
 // Results scene. Both games draw the same three lists of 22, 2 and 10 sprites.
@@ -1933,3 +1940,57 @@ Vec3_ZeroTinyParts = 0x00343810; // type:func
 Scissortail_FollowSurfaceEdge = 0x0062F100; // type:func
 // src: TWIN File 1's Licker_FollowSurfaceEdge (0x005F15A0): a test added at the start, another turning step
 Licker_FollowSurfaceEdge = 0x005FD890; // type:func
+// src: TWIN File 1's Char_HeldInJaws (0x00615CC0)
+Char_HeldInJaws = 0x0061C8B0; // type:func
+// src: TWIN File 1's Char_HeldInLeapingJaws (0x006168B0)
+Char_HeldInLeapingJaws = 0x0061D4A0; // type:func
+// src: TWIN File 1's Char_HeldByDog (0x00618750)
+Char_HeldByDog = 0x0061E660; // type:func
+// src: TWIN File 1's Char_HeldByZombie (0x0060FBA0)
+Char_HeldByZombie = 0x00617CA0; // type:func
+// src: TWIN File 1's Char_HeldByLeechman (0x006110B0)
+Char_HeldByLeechman = 0x00619180; // type:func
+// src: TWIN File 1's Char_HeldAtBone (0x00612710)
+Char_HeldAtBone = 0x0061A7E0; // type:func
+// src: TWIN File 1's Char_ShoulderPartner (0x005FB660)
+Char_ShoulderPartner = 0x00608450; // type:func
+// src: TWIN File 1's Char_StepBlownAway (0x005990B0)
+Char_StepBlownAway = 0x005A0960; // type:func
+// src: BEHAVIOUR motions of Char_HeldAtBone, four for each motion group
+gHeldAtBoneMotions = 0x0071E7A0;
+// src: BEHAVIOUR motions of Char_HeldByDog, six for each motion group
+gHeldByDogMotions = 0x0071E960;
+// src: BEHAVIOUR motions of Char_HeldInJaws, six for each motion group
+gHeldInJawsMotions = 0x0071E880;
+// src: BEHAVIOUR motions of Char_HeldInLeapingJaws, six for each motion group
+gHeldInLeapingJawsMotions = 0x0071E8E0;
+// src: BEHAVIOUR motions of Char_HeldByLeechman, held from the front
+gLeechmanFrontMotions = 0x0071E6D0;
+// src: BEHAVIOUR motions of Char_HeldByLeechman, held from behind
+gLeechmanBehindMotions = 0x0071E710;
+// src: BEHAVIOUR read by Char_HeldByZombie: how many bites, then 0 or 1 for which bite motion
+gZombieBiteOrder = 0x0071E540;
+// src: BEHAVIOUR motions of Char_HeldByZombie, held from the front
+gZombieFrontMotions = 0x0071E590;
+// src: BEHAVIOUR motions of Char_HeldByZombie, held from behind
+gZombieBehindMotions = 0x0071E5F0;
+// src: BEHAVIOUR motions of Char_HeldByZombie on the floor
+gZombieFloorMotions = 0x0071E650;
+// src: BEHAVIOUR the motion a character starts in Char_HeldByZombie when it pushes the zombie off
+gKickOffMotions = 0x0071DFA0;
+// src: BEHAVIOUR rows of FlightDef read by Char_StepStruck and Char_StepBlownAway: how a character flies
+gFlightDefs = 0x00718E80;
+// src: BEHAVIOUR the vector Char_StepBlownAway turns by the heading of the hit
+gBlownDirection = 0x00719140;
+// src: BEHAVIOUR motions of the one who carries in Char_ShoulderPartner
+gShoulderCarrierMotions = 0x0071DE00;
+// src: BEHAVIOUR motions of the partner in Char_ShoulderPartner
+gShoulderPartnerMotions = 0x0071DE40;
+// src: BEHAVIOUR where the two of Char_ShoulderPartner stand from each other
+gShoulderOffset = 0x0071E0A0;
+// src: BEHAVIOUR which motion the carrier of Char_ShoulderPartner starts, by whether the partner is down
+gShoulderCarrierFirst = 0x00249C60;
+// src: BEHAVIOUR which motion the partner of Char_ShoulderPartner starts, by whether it is down
+gShoulderPartnerFirst = 0x00249C64;
+// src: BEHAVIOUR File 1 twin of the same name: hits a character by the kind of attack
+Char_TakeHitByKind = 0x0063BEF0; // type:func
