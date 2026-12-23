@@ -64,8 +64,8 @@ enqueue_outgoing_net_message = 0x00822800; // type:func guess
 refresh_joined_player_flags = 0x00822940; // type:func guess
 // src: BEHAVIOUR body: CngNetPS2ModuleBootInitialize(1, 11); call sites in title_wait_f2.c and boottask_f2.c (review-53)
 configure_network_backend = 0x00822A20; // type:func guess
-// src: BEHAVIOUR body: byte 2 (the slot state) of the used shop slot whose id byte is id
-get_shop_slot_state_by_id = 0x008242F0; // type:func guess
+// src: BEHAVIOUR the state byte of the match player with that id (record_battle_result sorts the players by it)
+MatchPlayer_GetState = 0x008242F0; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 set_network_auxiliary_flag_byte = 0x00824360; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
@@ -75,15 +75,15 @@ clear_saved_session_record = 0x00824380; // type:func guess
 // src: BEHAVIOUR body: counts the rows of the table of 50 whose used byte is 0, so free rows; the old name said the opposite
 count_free_name_rows = 0x008243B0; // type:func guess
 // called here, defined in game
-increment_room_grid_object_capacity = 0x0067D060; // type:func guess
+Grid_IncrementCount = 0x0067D060; // type:func guess
 // called here, defined in game
-decrement_room_grid_object_capacity = 0x0067D0C0; // type:func guess
+Grid_DecrementCount = 0x0067D0C0; // type:func guess
 // called here, defined in game
-test_room_grid_object_counter_below_capacity_and_not_transitioning_candidate = 0x0067D110; // type:func
+Grid_HasCapacity = 0x0067D110; // type:func
 // called here, defined in game
-claim_room_grid_object_secondary_direction_when_input_gate_allows_candidate = 0x0067E0F0; // type:func
+Grid_ClaimSecondaryDirection = 0x0067E0F0; // type:func
 // called here, defined in game
-clear_room_grid_object_secondary = 0x0067E290; // type:func guess
+Grid_ClearSecondaryClaim = 0x0067E290; // type:func guess
 // called here, defined in netwk
 Map_FindLabel = 0x00599C80; // type:func guess
 poll_session_up = 0x00822330; // type:func guess
@@ -92,20 +92,21 @@ copy_room_table_to_snapshots = 0x008223D0; // type:func guess
 set_session_time_clamped = 0x00822D60; // type:func guess
 clamp_time_value = 0x00822D40; // type:func guess
 format_aq_record_text = 0x00822F90; // type:func guess
-is_lb_shop_entry_ready = 0x00823F60; // type:func guess
-// src: BEHAVIOUR body: writes byte 2 (the slot's state, set to 1 when it is filled) of the used shop slot whose id byte is id
-set_shop_slot_state_by_id = 0x00824290; // type:func guess
+// src: BEHAVIOUR 1 when the match player slot (of 4) with that id is used and coded; the slots hold the match's four players (record_battle_result, FriendList_ScanPlayers)
+MatchPlayer_IsCoded = 0x00823F60; // type:func
+// src: BEHAVIOUR writes the state byte of the match player with that id
+MatchPlayer_SetState = 0x00824290; // type:func
 lookup_session_name = 0x008243F0; // type:func guess
-// src: BEHAVIOUR body: sets byte 3 of the slot whose id byte is id to 1
-set_shop_slot_flag = 0x00824490; // type:func guess
+// src: BEHAVIOUR sets the flag byte of the match player with that id
+MatchPlayer_SetFlag = 0x00824490; // type:func
 receive_session_packets = 0x00822430; // type:func guess
 get_result_text_line = 0x00822E40; // type:func guess
 start_online_session = 0x00822300; // type:func guess
 // src: BEHAVIOUR body: only calls CngNetAQcommandExec, which returns the next command due from a sender's list
 get_next_received_command = 0x00822420; // type:func guess
 copy_record_label_one_line = 0x00823EE0; // type:func guess
-// src: BEHAVIOUR body: copies the 8-byte name and 0x10 bytes of the used slot with that id out
-copy_shop_slot_data_by_id = 0x008241F0; // type:func guess
+// src: BEHAVIOUR copies the user id and handle of the match player with that id
+MatchPlayer_GetNames = 0x008241F0; // type:func
 // src: BEHAVIOUR body: totals, percentages and best times of the tally into the summary; File 2 twin func_007D4B30; call site in end_of_netwk_short.c (review-53)
 build_play_statistics = 0x00822A30; // type:func
 // src: BEHAVIOUR aq_msg.c declares it as AQSTATE; reset_network_overlay_state clears it ('the AQ session's state, player tables and message lists')
@@ -114,7 +115,25 @@ gAqState = 0x00825CF0;
 count_result_record_lines = 0x00822DD0; // type:func
 // src: BEHAVIOUR body: returns D_0023C288 and D_0023C284, the two times set_session_time_clamped and clamp_time_value store
 get_stored_times = 0x00822DA0; // type:func
-// src: BEHAVIOUR body: copies a shop slot's code, coded, name and 0x10 bytes out, returns its flag; call site in end_of_netwk_short.c (review-53)
-read_shop_slot = 0x00824140; // type:func
+// src: BEHAVIOUR copies a match player slot's code, user id and handle out (record_battle_result, FriendList_ScanPlayers read the four players with it)
+MatchPlayer_Get = 0x00824140; // type:func
 // src: BEHAVIOUR body: CngNetAQSessionExit_online and clears the session flags; call site in boottask_f2.c (review-53)
 leave_online_session = 0x008229F0; // type:func
+// src: BEHAVIOUR process_received_messages hands it each data block; the same switch over channels 1 to 9 as SINGLE.BIN's dispatch_single_gameplay_message
+dispatch_received_gameplay_message = 0x00820080; // type:func guess
+// called by dispatch_received_gameplay_message, defined in game
+Item_ApplyReceivedAck = 0x0064C5E0; // type:func
+mark_member_bit = 0x00650100; // type:func
+Item_SetRequestReply = 0x0064E590; // type:func
+RoomMark_ReadMessage = 0x0064FCB0; // type:func
+decode_inbound_actor_snapshot_events_and_apply_resolved_entity_updates_candidate = 0x00609590; // type:func
+apply_auxiliary_actor_descriptor = 0x006531C0; // type:func
+// src: BEHAVIOUR get_result_text_line asks it for the three lines of a result record; it sprintfs the time and a text chosen by the record id
+Result_FormatRecordLines = 0x00823050; // type:func guess
+Script_StartPlayerThreads = 0x006CCD20; // type:func guess
+Script_StartPartnerThread = 0x006CCDA0; // type:func guess
+Script_RunOwnRoomThread = 0x006CCDE0; // type:func guess
+// src: BEHAVIOUR fills match player slot id (0 to 3): used, state 1, code, user id and handle (MatchPlayer_Get reads them back)
+MatchPlayer_Set = 0x00823FF0; // type:func
+// src: BEHAVIOUR Takes a player out of play: releases its room ownership and held grid object, then starts its down action (dro (blind reading round 4)
+Player_BecomeZombie = 0x00637ED0; // type:func

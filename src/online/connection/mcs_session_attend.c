@@ -5,12 +5,9 @@
    contributors; LICENSES/borrowed-mh1.txt): src/main/net/mcsls_r01.c. */
 #include "capcom/types_4.h"
 #include "capcom/mcsls.h"
-
-void mcsls_send_command_syncfrag(int flag);
-int mcsls_check_syncflag(int flag);
-void mcsls_set_status(int st);
-void mcsls_send_command_ping(int id);
-void *memset(void *, int, u32);
+#include "collection_f2.h"
+#include "online_connection_decls.h"
+#include "mcs_session_attend_decls.h"
 
 /* Moves the online session to status 1.
    Both games. */

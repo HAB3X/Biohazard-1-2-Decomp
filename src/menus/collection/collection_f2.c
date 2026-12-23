@@ -2,8 +2,9 @@
 /* FILE 2 ONLY | menus > collection > collection_f2.c */
 /* DEMO.BIN, File 2 only: the Collection menu ("COLLECTION MENU", "DATA CONVERT") and the two screens it opens on a
    picked entry. Start with Collection_RunTask, which sets the menu up (Collection_Start) and then runs the screen the
-   mode names: 0 nothing, 1 the list (func_00549BB0, in the list files), 2 the pictures (CollectionPictures_Run), 3 the
-   3D preview (CollectionPreview_Run) and 4 to 6 three more screens (func_00546180, func_005461A0, func_005461C0).
+   mode names: 0 nothing, 1 the list (Shop_CountPoints, in the list files), 2 the pictures (CollectionPictures_Run),
+   3 the 3D preview (CollectionPreview_Run) and 4 to 6 three more screens (CollectionScreen4_Run to
+   CollectionScreen6_Run).
    CollectionChoice_RunTask is the earlier choice screen. Unlocks and subtitles are in collection_unlocks_f2.c and
    collection_subtitles_f2.c. */
 #include "common.h"
@@ -12,50 +13,37 @@
 #include "demoui.h"
 #include "object.h"
 #include "collection_f2.h"
+#include "game_setup.h"
+#include "mcjob.h"
+#include "engine_memory_cards_decls.h"
+#include "engine_sound_decls.h"
+#include "engine_starting_up_decls.h"
+#include "menus_collection_decls.h"
+#include "menus_collection_types.h"
+#include "src/engine/memory_cards/save_work.h"
+#include "src/game/game_flow/room_change/game_phases.h"
+#include "capcom/mem_util.h"
+#include "menus_collection_f2_decls.h"
 
-extern ShopWork *gShopWork;
 char D_0056C030[] = "%sdm%03d.bin";       /* a path format */
-extern s32 gOptionsWorkMemory[];        /* File 2's gOptions (Options) at 0x5C; include/options.h lacks File 2's layout */
+/* File 2's gOptions (Options) at 0x5C; include/options.h lacks File 2's layout */
 extern s32 D_00311D34[];
-extern volatile s16 D_003064FC[];   /* the left stick (File 1's D_003064FC) */
-extern volatile s16 D_003064FE[];
 char D_0056B9C8[] = "COLLECTION";       /* "COLLECTION" */
 char D_0056BC60[] = "COLLECTION MENU";       /* "COLLECTION MENU" */
 char D_0056BC70[] = "DATA CONVERT";       /* "DATA CONVERT" */
 
-s32 Vram_AllocBlock(u32 size);
-void set_active_font_draw_order(s32 a);
+u32 Vram_AllocBlock(u32 size);
 
-void clear_frame_callbacks(void);
-void register_unique_render_callback_up(void (*fn)(void));
-void set_background_colour(s32 a);
 void release_assets_by_key_range(s32 id, s32 n);
 void stop_three_stream_channels(void);
-void set_frame_wait_and_remember(s32 a);
 void release_vram_block(u16 id);
 void flPS2ReleaseSystemMemory(void *p);
-void draw_scrolling_menu_background(void);
-void Shop_DrawScreen(void);
 void CollectionPreview_Draw(void);
-void func_00548CE0(void);
 void CollectionPictures_Draw(void);
 void CollectionFrame_Draw(s32 x, s32 y, s32 w, s32 h);
 void CollectionPicture_DrawPackets(void);
-s32 Collection_IsFlagSet(s32 row, s32 n);
-
-/* The files that unlock things (D_0035A080, id 999 ends them). */
-typedef struct {
-    u16 id;
-    u8 unk2[0xA];
-} UnlockFile;               /* 0xC */
 
 /* The unlockable list of the second screen. */
-typedef struct {
-    u16 unk0;
-    u16 n;                  /* 0x2 */
-    u16 unk4;
-    s16 id;                 /* 0x6 */
-} UnlockItem;
 UnlockItem D_00565450[14] = {
     { 1, 0, 0, 0 },
     { 1, 1, 1, 1 },
@@ -96,45 +84,21 @@ SpriteBox D_00568AE0[15] = {
 };
 char D_0056C050[] = "dm%02d%02d%c.bin";       /* the subtitle file's path format */
 /* A packed table being appended to (24-byte records, their offsets relative to its base). */
-typedef struct {
-    s32 base;               /* 0x00 */
-    s32 n;                  /* 0x04 */
-    s32 unk8;
-    s32 unkC;
-    u8 *rec;                /* 0x10 */
-} PackTable;
-void start_message_queue(void);
-void *memset(void *p, s32 c, u32 n);
-s32 rescache_lookup_current(s32 id);
 
-/* match: Collection_SwitchScreen passes its screen to these, as the original does, so they have no prototypes here. */
-void func_00546170();
-void func_00546190();
-void func_005461B0();
 void CollectionPreview_Leave(void *w);
 void CollectionPictures_Leave();
-extern char D_0056BC80[];       /* a file name made from an entry's */
-u32 *append_gs_image_upload_dma_packet();
-void func_00546870(u32 *p, void *arg);
-void Shop_ReadPickedEntry(ShopWork *l);
 extern u32 flPs2VIF1Control[];
 s32 flPS2DmaAddQueue(u32 entry, void *q);
-void flPS2DmaWait(void);
+s32 flPS2DmaWait(void);
 s32 measure_text_width(char *s);
 void *open_archive_member_by_name(char *name, s32 mode);
 s32 ADXF_GetFsizeSct(void *adxf);
 s32 ADXF_ReadNw(void *adxf, s32 sectors, void *buf);
 s32 ADXF_GetStat(void *adxf);
 void ADXF_Close(void *adxf);
-void Collection_FreeModels(s32 a);
 
 char D_0056BC50[] = "GALLERY.DAT";
-void *flPS2GetSystemMemoryHandle(u32 size, s32 mode);
 u32 flPS2GetSystemBuffAdrs(void *handle);
-void Collection_LoadPictures(void);
-void func_00544B40(void);
-void initialize_model_part_record_arena(s32 a);
-void func_00547C50(s32 a);
 
 /* Starts the Collection menu in the task's memory: the shop's work, then its own (gCollectionWork) with the draw
    buffers, and the list file loaded after them with the arrays its counts ask for; then the file loads.
@@ -144,65 +108,63 @@ void Collection_Start(u8 *w) {
     u32 queue;
     s32 size;
 
-    set_frame_wait_and_remember(0);
+    Options_SetFrameWait(0);
     Collection_LoadPictures();
     gShopWork = (ShopWork *)w;
     memset(gShopWork, 0, sizeof(ShopWork));
     gCollectionWork = (CollectionWork *)(w + 0xB40);
     memset(gCollectionWork, 0, sizeof(CollectionWork));
-    gCollectionWork->unk40 = flPS2GetSystemMemoryHandle(0x38283F, 1);
-    gCollectionWork->pics = (CollectionPic *)((flPS2GetSystemBuffAdrs(gCollectionWork->unk40) + 0x3F) & ~0x3F);
+    gCollectionWork->memory = flPS2GetSystemMemoryHandle(0x38283F, 1);
+    gCollectionWork->pics = (CollectionPic *)((flPS2GetSystemBuffAdrs(gCollectionWork->memory) + 0x3F) & ~0x3F);
     /* match: added as a number (seven CollectionPic slots in) */
-    gCollectionWork->unk2114 = (u8 *)((u32)gCollectionWork->pics + 7 * sizeof(CollectionPic));
+    gCollectionWork->readBuffer = (u8 *)((u32)gCollectionWork->pics + 7 * sizeof(CollectionPic));
     queue = (u32)(w + 0xB40 + sizeof(CollectionWork) + 0x3F) & ~0x3F;
     buf = (u8 *)((queue + 0x4BF) & ~0x3F);
     gCollectionWork->queue[0] = queue;
     gCollectionWork->queue[1] = queue + 0x240;
-    gCollectionWork->unk2244 = (u32 *)buf;
-    size = gfx_decode_image_dispatch(D_0056BC50, gCollectionWork->unk2244, 0x10001, 0);
+    gCollectionWork->listFile = (u32 *)buf;
+    size = gfx_decode_image_dispatch(D_0056BC50, gCollectionWork->listFile, 0x10001, 0);
     if (size != 0) {
-        u8 *p = (u8 *)gCollectionWork->unk2244;    /* match: the header and then the arrays through one pointer */
+        u8 *p = (u8 *)gCollectionWork->listFile;   /* match: the header and then the arrays through one pointer */
 
         gCollectionWork->unk2248 = (CollectionEntry *)(p + ((u32 *)p)[0]);
-        gCollectionWork->unk224C = ((u32 *)p)[1];
-        gCollectionWork->unk2250 = (CollectionFile *)((u8 *)gCollectionWork->unk2244 + ((u32 *)p)[2]);
+        gCollectionWork->entryCount = ((u32 *)p)[1];
+        gCollectionWork->unk2250 = (CollectionFile *)((u8 *)gCollectionWork->listFile + ((u32 *)p)[2]);
         gCollectionWork->unk2254 = ((u32 *)p)[3];
-        gCollectionWork->unk2258 = (CollectionRow *)((u8 *)gCollectionWork->unk2244 + ((u32 *)p)[4]);
+        gCollectionWork->unk2258 = (CollectionRow *)((u8 *)gCollectionWork->listFile + ((u32 *)p)[4]);
         gCollectionWork->unk225C = ((u32 *)p)[5];
-        gCollectionWork->unk2260 = (CollectionRow *)((u8 *)gCollectionWork->unk2244 + ((u32 *)p)[6]);
+        gCollectionWork->unk2260 = (CollectionRow *)((u8 *)gCollectionWork->listFile + ((u32 *)p)[6]);
         gCollectionWork->unk2264 = ((u32 *)p)[7];
-        gCollectionWork->unk2268 = (CollectionRow *)((u8 *)gCollectionWork->unk2244 + ((u32 *)p)[8]);
+        gCollectionWork->unk2268 = (CollectionRow *)((u8 *)gCollectionWork->listFile + ((u32 *)p)[8]);
         gCollectionWork->unk226C = ((u32 *)p)[9];
-        p = (u8 *)gCollectionWork->unk2244 + size;
+        p = (u8 *)gCollectionWork->listFile + size;
         gCollectionWork->unk2274 = p;
-        p += gCollectionWork->unk224C;
+        p += gCollectionWork->entryCount;
         gCollectionWork->unk2278 = p;
         p += gCollectionWork->unk2254;
         gCollectionWork->unk2288 = p;
-        p += gCollectionWork->unk224C;
+        p += gCollectionWork->entryCount;
         gCollectionWork->unk228C = p;
         p += gCollectionWork->unk2254;
         gCollectionWork->unk229C = p;
-        p += gCollectionWork->unk224C;
+        p += gCollectionWork->entryCount;
         gCollectionWork->unk22A0 = p;
         p += gCollectionWork->unk2254;
         buf = (u8 *)(((u32)p + 0x3F) & ~0x3F);
-        gCollectionWork->unk2270 = buf;
+        gCollectionWork->loadBuffer = buf;
         buf += 0x100000;        /* the load buffer's size */
-        func_00544B40();
+        Collection_BuffersReadyHook();
     }
-    gCollectionWork->unk22D8 = gCollectionWork->unk2270;
-    gCollectionWork->unk22DC = (s32 *)((u32)gCollectionWork->unk22D8 + 0x8000);
-    gCollectionWork->unk22BC = buf - (w + 0xB40);
+    gCollectionWork->subtitleRecords = gCollectionWork->loadBuffer;
+    gCollectionWork->subtitleFile = (s32 *)((u32)gCollectionWork->subtitleRecords + 0x8000);
+    gCollectionWork->workEnd = buf - (w + 0xB40);
     initialize_model_part_record_arena(0x400);
-    gCollectionWork->unkE8 = 0;
-    func_00547C50(0);
+    gCollectionWork->motionLoaded = 0;
+    Viewer_Start(0);
     load_font_and_start_text_list(7);
     start_message_queue();
 }
 
-extern u8 D_00568530[];
-extern u8 D_00568570[], D_005685B6[], D_005685C4[];
 SpriteBox D_005685E0[15] = {
     { 68, 276, 32, 32, 0xFFFFFFFFU, 64, 192, 32, 32 },
     { 540, 276, 32, 32, 0xFFFFFFFFU, 96, 192, 32, 32 },
@@ -220,8 +182,8 @@ SpriteBox D_005685E0[15] = {
     { 100, 276, 440, 32, 0xFFFFFFFFU, 24, 192, 16, 32 },
     { 100, 340, 440, 32, 0xFFFFFFFFU, 24, 256, 16, 32 },
 };
-char **func_001C1DA0(void);
-void func_0054C050(void *items, void *font, s32 n, u32 color);
+char **SaveConfirm_GetText(void);
+void Layout_DrawSpritesOwnTex(void *items, void *font, s32 n, u32 color);
 
 /* The Collection menu's screen: its title and two entries (the one not picked is greyed), the frame and the
    centred heading, then the four lines about the picked entry. Two of the task's steps leave out the frame and the
@@ -239,16 +201,16 @@ void CollectionChoice_Draw(void) {
     SpriteBox *p;
     SpriteBox s;
 
-    func_0054C050(D_00568570, D_00568530, 5, -1);
+    Layout_DrawSpritesOwnTex(D_00568570, D_00568530, 5, -1);
     w = gCollectionWork;
     o = w->unk22B0;
     if (o == NULL || !((u32)(o[2] - 4) <= 1)) {
         if (w->sel == 0) {
-            func_0054C050(D_005685B6, D_00568530, 1, -1);
-            func_0054C050(D_005685C4, D_00568530, 1, 0xFF505050);
+            Layout_DrawSpritesOwnTex(D_005685B6, D_00568530, 1, -1);
+            Layout_DrawSpritesOwnTex(D_005685C4, D_00568530, 1, 0xFF505050);
         } else {
-            func_0054C050(D_005685B6, D_00568530, 1, 0xFF505050);
-            func_0054C050(D_005685C4, D_00568530, 1, -1);
+            Layout_DrawSpritesOwnTex(D_005685B6, D_00568530, 1, 0xFF505050);
+            Layout_DrawSpritesOwnTex(D_005685C4, D_00568530, 1, -1);
         }
         tex = rescache_lookup_current(0xC);
         if (tex != 0) {
@@ -269,7 +231,7 @@ void CollectionChoice_Draw(void) {
             }
         }
     }
-    msg = func_001C1DA0();
+    msg = SaveConfirm_GetText();
     set_active_font_draw_order(-2);
     set_font_square_size(0x18);
     set_active_font_palette_index(0);
@@ -296,11 +258,8 @@ void CollectionChoice_Draw(void) {
 
 extern f32 D_0024B098, D_0024B09C;      /* the background's scroll */
 extern f32 D_00249198, D_002491EC;      /* its speeds */
-void request_bank_twelve_sound_by_event(s32 id);
-void func_001C2A50(s32 a, s32 b);
-s32 func_001C2E20(void);
-s32 McActResult(void);
-void func_00544250(s32 w);      /* (title_screen/own1_f2.c; the task's address) */
+s32 SaveScreen_RunF2(void);
+void Collection_ReturnToMainMenu(s32 w);      /* (title_screen/own1_f2.c; the task's address) */
 void CollectionChoice_Draw(void);
 
 /* The task of the choice screen (COLLECTION or DATA CONVERT): fades in, waits for a choice (left or right picks,
@@ -328,11 +287,11 @@ void CollectionChoice_RunTask(s8 *w) {
         register_unique_render_callback_up(CollectionChoice_Draw);
         AreaFade_Start(8);
         gCollectionWork->unk22B0 = w;
-        gCollectionWork->unk24 = 0x14;
+        gCollectionWork->waitFrames = 0x14;
         w[2]++;
         break;
     case 1:
-        if (--gCollectionWork->unk24 == 0) {
+        if (--gCollectionWork->waitFrames == 0) {
             w[2]++;
         }
         break;
@@ -354,7 +313,7 @@ void CollectionChoice_RunTask(s8 *w) {
             } else if (hit & 0x10) {
                 request_bank_twelve_sound_by_event(1);
                 AreaFade_Start(7);
-                gCollectionWork->unk24 = 0x14;
+                gCollectionWork->waitFrames = 0x14;
                 w[2] = 0x63;
             }
         }
@@ -362,51 +321,47 @@ void CollectionChoice_RunTask(s8 *w) {
     }
     case 3:
         if (gCollectionWork->sel == 0) {
-            func_001C2A50(5, 1);
+            Card_SetUpScreenF2(5, 1);
         } else {
-            func_001C2A50(5, 2);
+            Card_SetUpScreenF2(5, 2);
         }
         w[2]++;
         break;
     case 4:
-        if (func_001C2E20() == 0) {
+        if (SaveScreen_RunF2() == 0) {
             if (gCollectionWork->sel == 1 && McActResult() >= 0) {
-                func_001C2A50(1, 1);
+                Card_SetUpScreenF2(1, 1);
                 w[2]++;
             } else {
-                gCollectionWork->unk24 = 5;
+                gCollectionWork->waitFrames = 5;
                 w[2] = 1;
             }
         }
         break;
     case 5:
-        if (func_001C2E20() == 0) {
-            gCollectionWork->unk24 = 5;
+        if (SaveScreen_RunF2() == 0) {
+            gCollectionWork->waitFrames = 5;
             w[2] = 1;
         }
         break;
     case 0x63:
-        if (--gCollectionWork->unk24 == 0) {
-            func_00544250((s32)w);
+        if (--gCollectionWork->waitFrames == 0) {
+            Collection_ReturnToMainMenu((s32)w);
         }
         break;
     }
 }
 
 void Collection_PumpFileRequest(void);
-void func_00546420(void);
+void Collection_Close(void);
 void Collection_ReturnToList(u8 *w);
 void Collection_Start(u8 *w);
-void return_to_main_menu();
-void func_001DAC90(void);
-void clear_voice_archive_slot_bytes(void);
-void func_001DAC60(void);
-void func_00549BB0(s8 *w);      /* (the screens: some take no argument) */
+void Shop_CountPoints(s8 *w);      /* (the screens: some take no argument) */
 void CollectionPictures_Run(s8 *w);
 void CollectionPreview_Run(s8 *w);
-void func_00546180(s8 *w);
-void func_005461A0(s8 *w);
-void func_005461C0(s8 *w);
+void CollectionScreen4_Run(s8 *w);
+void CollectionScreen5_Run(s8 *w);
+void CollectionScreen6_Run(s8 *w);
 
 /* The Collection's task: sets the menu's work up, waits until the task is ready before going to the list
    (Collection_ReturnToList), then runs the screen the mode picks with the pad's buttons, and leaves. The background
@@ -436,7 +391,7 @@ void Collection_RunTask(s8 *w) {
         break;
     case 1:
         gCollectionWork->pressed = *(u16 *)(w + 0x58);
-        gCollectionWork->unk36 = *(u16 *)(w + 0x56);
+        gCollectionWork->held = *(u16 *)(w + 0x56);
         gCollectionWork->unk38 = *(u16 *)(w + 0x5A);
         if (*(s32 *)(w + 0x68) == 0) {
             Collection_ReturnToList((u8 *)w);
@@ -444,13 +399,13 @@ void Collection_RunTask(s8 *w) {
         break;
     case 2:
         gCollectionWork->pressed = *(u16 *)(w + 0x58);
-        gCollectionWork->unk36 = *(u16 *)(w + 0x56);
+        gCollectionWork->held = *(u16 *)(w + 0x56);
         gCollectionWork->unk38 = *(u16 *)(w + 0x5A);
         switch (gCollectionWork->mode) {
         case 0:
             break;
         case 1:
-            func_00549BB0(w);
+            Shop_CountPoints(w);
             break;
         case 2:
             CollectionPictures_Run(w);
@@ -459,13 +414,13 @@ void Collection_RunTask(s8 *w) {
             CollectionPreview_Run(w);
             break;
         case 4:
-            func_00546180(w);
+            CollectionScreen4_Run(w);
             break;
         case 5:
-            func_005461A0(w);
+            CollectionScreen5_Run(w);
             break;
         case 6:
-            func_005461C0(w);
+            CollectionScreen6_Run(w);
             break;
         }
         Collection_PumpFileRequest();
@@ -476,7 +431,7 @@ void Collection_RunTask(s8 *w) {
         load_font_and_start_text_list(6);
         func_001DAC60();
         unregister_render_callback(draw_scrolling_menu_background);
-        func_00546420();
+        Collection_Close();
         return_to_main_menu(w);
         break;
     }
@@ -494,7 +449,7 @@ void Collection_RequestExit(void) {
    File 2 only. */
 void CollectionPictures_Enter(s32 sel) {
     gCollectionWork->mode = 2;
-    gCollectionWork->unk8 = 0;
+    gCollectionWork->step = 0;
     gCollectionWork->sel = sel;
     unregister_render_callback(draw_scrolling_menu_background);
     unregister_render_callback(Shop_DrawScreen);
@@ -504,7 +459,7 @@ void CollectionPictures_Enter(s32 sel) {
    File 2 only. */
 void CollectionPreview_Enter(s32 sel) {
     gCollectionWork->mode = 3;
-    gCollectionWork->unk8 = 0;
+    gCollectionWork->step = 0;
     gCollectionWork->sel = sel;
 }
 
@@ -513,14 +468,14 @@ void CollectionPreview_Enter(s32 sel) {
 void Collection_ReturnToList(u8 *w) {
     w[2] = 2;
     gCollectionWork->mode = 1;
-    gCollectionWork->unk8 = 0;
+    gCollectionWork->step = 0;
     gCollectionWork->sel = 0;
 }
 
 /* The small title and the two plain lines COLLECTION and DATA CONVERT, the picked one lit; CollectionChoice_Draw draws
    the full choice screen with its sprites.
    File 2 only. */
-void func_00544B50(void) {
+void CollectionChoice_DrawText(void) {
     set_active_font_draw_order(-2);
     set_font_square_size(0x18);
     set_active_font_palette_index(0);
@@ -551,8 +506,8 @@ void CollectionPictures_Setup(void) {
     gCollectionWork->unk50 = gCollectionWork->unk54;
     gCollectionWork->unk58 = gCollectionWork->unk54;
     gCollectionWork->unk5C = 7;
-    gCollectionWork->unk2218 = (u16)Vram_AllocBlock(0x82000);
-    gCollectionWork->unk221C = gCollectionWork->unk2218;
+    gCollectionWork->gsMem = (u16)Vram_AllocBlock(0x82000);
+    gCollectionWork->unk221C = gCollectionWork->gsMem;
     gCollectionWork->unk2220 = gCollectionWork->unk221C + 0x800;
     gCollectionWork->entries = (CollectionEntry *)gCollectionWork->unk2250;
     gCollectionWork->unk4C = gCollectionWork->unk2254;
@@ -595,16 +550,16 @@ s32 Collection_SwitchScreen(void *w) {
         CollectionPreview_Leave(w);
         break;
     case 4:
-        func_00546170(w);
+        CollectionScreen4_Leave(w);
         break;
     case 5:
-        func_00546190(w);
+        CollectionScreen5_Leave(w);
         break;
     case 6:
-        func_005461B0(w);
+        CollectionScreen6_Leave(w);
         break;
     }
-    gCollectionWork->unk8 = 0;
+    gCollectionWork->step = 0;
     gCollectionWork->mode = mode;
     return 1;
 }
@@ -612,7 +567,7 @@ s32 Collection_SwitchScreen(void *w) {
 /* Builds the file name of entry i's picture from its name, or leaves it empty.
    File 2 only. */
 void Collection_BuildPictureFileName(s32 i) {
-    char buf[0x40];
+    char buf[64];
     CollectionFile *e;
 
     gCollectionWork->name[0] = 0;
@@ -630,16 +585,16 @@ void Collection_BuildPictureFileName(s32 i) {
    File 2 only. */
 void Collection_ReadStick(void) {
     gCollectionWork->stick = 0;
-    if (D_003064FC[0] > 0) {
+    if (D_003064FC[0][0] > 0) {
         gCollectionWork->stick |= 8;
     }
-    if (D_003064FC[0] < 0) {
+    if (D_003064FC[0][0] < 0) {
         gCollectionWork->stick |= 4;
     }
-    if (D_003064FE[0] > 0) {
+    if (D_003064FE[0][0] > 0) {
         gCollectionWork->stick |= 2;
     }
-    if (D_003064FE[0] < 0) {
+    if (D_003064FE[0][0] < 0) {
         gCollectionWork->stick |= 1;
     }
 }
@@ -662,7 +617,8 @@ static inline void SetCapped(f32 *v, f32 x, f32 max) {
     }
 }
 
-/* File 2 only. */
+/* Stores x in *v, but never less than min.
+   File 2 only. */
 static inline void SetFloored(f32 *v, f32 x, f32 min) {
     if (min < x) {
         *v = x;
@@ -679,14 +635,15 @@ static inline void KeepCovered(f32 *v, f32 size, f32 edge) {
     }
 }
 
-/* File 2 only. */
+/* Subtracts by from *v.
+   File 2 only. */
 static inline void PullBack(f32 *v, f32 by) {
     *v -= by;
 }
 
-#ifdef NON_MATCHING   /* DELAY-SLOT: three delay slots the original leaves empty are filled; 91 words at -O3,p */
 /* Zooms the picture (640 x 402) from shown toward zoom about its middle, keeping it over the screen.
    File 2 only. */
+/* match: the zoom-in half ends with `return;` (not an else); that keeps the delay slots as the original has them. */
 void CollectionPicture_ZoomAboutCentre(void) {
     f32 d;
     f32 right;
@@ -706,21 +663,17 @@ void CollectionPicture_ZoomAboutCentre(void) {
         if (bottom < 425) {
             gCollectionWork->y -= bottom - 425;
         }
-    } else if (!(gCollectionWork->shown <= gCollectionWork->zoom)) {
+        return;
+    }
+    if (!(gCollectionWork->shown <= gCollectionWork->zoom)) {
         d = gCollectionWork->shown - gCollectionWork->zoom;
         gCollectionWork->x -= 640.0f * d / 2.0f;
         gCollectionWork->y -= 402.0f * d / 2.0f;
-        if (640.0f * gCollectionWork->shown + gCollectionWork->x < 640.0f) {
-            gCollectionWork->x = 640.0f - 640.0f * gCollectionWork->shown;
-        }
-        if (402.0f * gCollectionWork->shown + gCollectionWork->y < 425) {
-            gCollectionWork->y = 425 - 402.0f * gCollectionWork->shown;
-        }
+        KeepCovered(&gCollectionWork->x, 640.0f * gCollectionWork->shown, 640.0f);
+        KeepCovered(&gCollectionWork->y, 402.0f * gCollectionWork->shown, 425);
     }
 }
-#endif
 
-extern f32 D_00249210;          /* the zoom's step */
 /* The alpha byte of a packed colour. */
 #define COLOR_ALPHA(c) (((c) >> 24) & 0xFF)
 #define SET_COLOR_ALPHA(c, a) ((c) = ((c) & 0xFFFFFF) | ((((a) & 0xFF) << 24) & 0xFF000000))
@@ -733,7 +686,6 @@ s32 Collection_CancelPressed(void);
 void CollectionPicture_BuildPackets(void);
 void CollectionPicture_SetTint(u32 color);
 void CollectionPicture_ZoomAboutCentre(void);
-void lz_decompress_halfwords(void *src, void *dst);
 
 /* The Collection's picture screen: loads the picked entry's picture and fades it in, then lets the player zoom and
    scroll it, show or hide the help, move to the previous or next unlocked entry, or leave.
@@ -743,43 +695,43 @@ void CollectionPictures_Run(s8 *w) {
     u8 *step;
 
     Collection_ReadStick();
-    step = &gCollectionWork->unk8;
+    step = &gCollectionWork->step;
     switch (*step) {
     case 0:
         CollectionPictures_Setup();
-        gCollectionWork->unk8++;
+        gCollectionWork->step++;
         /* fallthrough */
     case 1:
         gCollectionWork->unkA0 = gCollectionWork->sel;
-        gCollectionWork->unk8++;
+        gCollectionWork->step++;
         /* fallthrough */
     case 2:
         Collection_BuildPictureFileName(gCollectionWork->unkA0);
         if (gCollectionWork->name[0] == 0) {
             gCollectionWork->sel = (s16)gCollectionWork->unkA0;
-            gCollectionWork->unk8 = 1;
+            gCollectionWork->step = 1;
             break;
         }
-        gCollectionWork->unk8++;
+        gCollectionWork->step++;
         /* fallthrough */
     case 3:
         if (Collection_RequestFile(gCollectionWork->unkA0, gCollectionWork->unk54, 0) != 0) {
             break;
         }
-        gCollectionWork->unk8++;
+        gCollectionWork->step++;
         /* fallthrough */
     case 4:
         if (Collection_FileStatus(gCollectionWork->unk54) == 0) {
             break;
         }
-        lz_decompress_halfwords(gCollectionWork->unk2110, &gCollectionWork->pics[gCollectionWork->unk54]);
+        lz_decompress_halfwords(gCollectionWork->dest, &gCollectionWork->pics[gCollectionWork->unk54]);
         gCollectionWork->unk3C = 0;
         CollectionPicture_BuildPackets();
         gCollectionWork->zoom = 1.0f;
         gCollectionWork->shown = 1.0f;
         gCollectionWork->x = 0.0f;
         gCollectionWork->y = 22.0f;
-        gCollectionWork->unk8 = 10;
+        gCollectionWork->step = 10;
         gCollectionWork->tint = 0x808080;
         break;
     case 5: {
@@ -831,14 +783,14 @@ void CollectionPictures_Run(s8 *w) {
                 goto draw;
             }
             gCollectionWork->sel = (s16)gCollectionWork->unkA0;
-            gCollectionWork->unk8 = 11;
+            gCollectionWork->step = 11;
             break;
         }
     check_leave:
         if (Collection_CancelPressed() != 0) {
             request_bank_twelve_sound_by_event(7);
             gCollectionWork->sel = (s16)gCollectionWork->unkA0;
-            gCollectionWork->unk8 = 1;
+            gCollectionWork->step = 1;
             break;
         }
         gCollectionWork->zoom = gCollectionWork->shown;
@@ -849,19 +801,19 @@ void CollectionPictures_Run(s8 *w) {
             SetFloored(&gCollectionWork->shown, gCollectionWork->shown - D_00249210, 1.0f);
             CollectionPicture_ZoomAboutCentre();
         } else if (!(gCollectionWork->shown <= 1.0f)) {
-            if (gCollectionWork->unk36 & 8) {
+            if (gCollectionWork->held & 8) {
                 gCollectionWork->x -= 4.0f * gCollectionWork->shown;
                 KeepCovered(&gCollectionWork->x, 640.0f * gCollectionWork->shown, 640.0f);
             }
-            if (gCollectionWork->unk36 & 4) {
+            if (gCollectionWork->held & 4) {
                 gCollectionWork->x += 4.0f * gCollectionWork->shown;
                 LimitHigh(&gCollectionWork->x, 0.0f);
             }
-            if (gCollectionWork->unk36 & 2) {
+            if (gCollectionWork->held & 2) {
                 gCollectionWork->y -= 4.0f * gCollectionWork->shown;
                 KeepCovered(&gCollectionWork->y, 402.0f * gCollectionWork->shown, 425);
             }
-            if (gCollectionWork->unk36 & 1) {
+            if (gCollectionWork->held & 1) {
                 gCollectionWork->y += 4.0f * gCollectionWork->shown;
                 LimitHigh(&gCollectionWork->y, 22.0f);
             }
@@ -911,16 +863,16 @@ void CollectionPictures_Leave(void) {
     unregister_render_callback(CollectionPictures_Draw);
     register_unique_render_callback_up(draw_scrolling_menu_background);
     register_unique_render_callback_up(Shop_DrawScreen);
-    gCollectionWork->unk8 = 0;
-    release_vram_block(gCollectionWork->unk2218);
-    gCollectionWork->unk2218 = 0;
+    gCollectionWork->step = 0;
+    release_vram_block(gCollectionWork->gsMem);
+    gCollectionWork->gsMem = 0;
 }
 
 /* Draw callback of the picture screen: in its steps 5, 10 and 11 draws the picture, then the frame unless the
    player hid it.
    File 2 only. */
 void CollectionPictures_Draw(void) {
-    switch (gCollectionWork->unk8) {
+    switch (gCollectionWork->step) {
     case 1:
         break;
     case 5:
@@ -933,15 +885,6 @@ void CollectionPictures_Draw(void) {
         CollectionFrame_Draw(0, 0, 0xF2, 0x80);
     }
 }
-
-/* A box of the menu's background: what to draw, its place and its size. */
-typedef struct {
-    s16 v[3];
-    s16 x;                  /* 0x6 */
-    s16 y;                  /* 0x8 */
-    s16 w;                  /* 0xA */
-    s16 h;                  /* 0xC */
-} MenuBox;
 
 MenuBox D_005673A0[8] = {
     { { 5, 0, 1 }, 388, 278, 242, 128 },
@@ -963,10 +906,7 @@ MenuBox D_00567410[8] = {
     { { 8, 0, 1 }, 420, 379, 18, 16 },
     { { 9, 0, 1 }, 420, 401, 18, 16 },
 };
-extern char *D_005684D0[];      /* the lines under them, NULL-ended */
-extern char *D_005684F0[];
-extern u8 D_00567250[];
-void func_0054BDB0(void *items, void *font, s32 n, u32 color);
+void draw_collection_layout_spritesF2(void *items, void *font, s32 n, u32 color);
 
 /* The NULL-ended lines from (x, y), 0x16 apart. match: y before x in the list, and the call adds the offsets into
    the frame's own x and y; otherwise x + 0x1D6 is added inside the loop.
@@ -1006,7 +946,7 @@ void CollectionFrame_Draw(s32 x, s32 y, s32 w, s32 h) {
             b.w = w;
             b.h = h;
         }
-        func_0054BDB0(&b, D_00567250, 1, color);
+        draw_collection_layout_spritesF2(&b, D_00567250, 1, color);
     }
     set_active_font_draw_order(-2);
     set_font_square_size(0x10);
@@ -1015,20 +955,12 @@ void CollectionFrame_Draw(s32 x, s32 y, s32 w, s32 h) {
     DrawMenuLines(lines, y += 0x120, x += 0x1D6);
 }
 
-extern MenuBox D_0056734A[];
 MenuBox D_00567480[4] = {
     { { 0, 2, 0 }, 0, 0, 640, 100 },
     { { 0, 2, 0 }, 0, 0, 70, 448 },
     { { 0, 2, 0 }, 400, 0, 240, 448 },
     { { 0, 2, 0 }, 0, 388, 640, 60 },
 };
-extern MenuBox D_00567320[];
-extern MenuBox D_00567360[];
-extern MenuBox D_0056736E[];
-extern MenuBox D_00567380[];
-extern MenuBox D_0056738E[];
-void Shop_DrawTitle();
-s32 Sprite2D_FillScreenRect(u8 mode, u32 c);
 void CollectionEntry_DrawText(void);
 
 /* Draw callback of the preview screen (CollectionPreview_Setup registers it): the list behind it, black bars, in
@@ -1036,31 +968,31 @@ void CollectionEntry_DrawText(void);
    File 2 only. */
 void CollectionPreview_Draw(void) {
     flSetRenderState(0x6C, 0);
-    func_0054BDB0(D_0056734A, D_00567250, 1, 0x40FFFFFF);
+    draw_collection_layout_spritesF2(D_0056734A, D_00567250, 1, 0x40FFFFFF);
     Shop_DrawTitle(gShopWork);
     flSetRenderState(0x6C, 1);
-    func_0054BDB0(D_00567480, D_00567250, 4, 0xFF000000);
-    if (gCollectionWork->unk8 == 4) {
-        func_00548CE0();
+    draw_collection_layout_spritesF2(D_00567480, D_00567250, 4, 0xFF000000);
+    if (gCollectionWork->step == 4) {
+        Viewer_DrawCharacters();
     }
     flSetRenderState(0x6C, 1);
     Sprite2D_FillScreenRect(0, 0);
     flSetRenderState(0x6C, 0);
     if (gCollectionWork->unk3D != 2) {
-        func_0054BDB0(D_00567320, D_00567250, 3, -1);
+        draw_collection_layout_spritesF2(D_00567320, D_00567250, 3, -1);
         switch (gCollectionWork->unk3C) {
         case 0:
-            func_0054BDB0(D_00567360, D_00567250, 1, -1);
-            func_0054BDB0(D_0056736E, D_00567250, 1, -1);
+            draw_collection_layout_spritesF2(D_00567360, D_00567250, 1, -1);
+            draw_collection_layout_spritesF2(D_0056736E, D_00567250, 1, -1);
             CollectionEntry_DrawText();
             break;
         case 1:
-            func_0054BDB0(D_00567360, D_00567250, 1, -1);
-            func_0054BDB0(D_0056738E, D_00567250, 1, -1);
+            draw_collection_layout_spritesF2(D_00567360, D_00567250, 1, -1);
+            draw_collection_layout_spritesF2(D_0056738E, D_00567250, 1, -1);
             break;
         case 2:
-            func_0054BDB0(D_00567380, D_00567250, 1, -1);
-            func_0054BDB0(D_0056736E, D_00567250, 1, -1);
+            draw_collection_layout_spritesF2(D_00567380, D_00567250, 1, -1);
+            draw_collection_layout_spritesF2(D_0056736E, D_00567250, 1, -1);
             break;
         }
         if (gCollectionWork->unk3D != 1) {
@@ -1073,10 +1005,10 @@ void CollectionPreview_Draw(void) {
    File 2 only. */
 void CollectionPreview_Setup(void) {
     gCollectionWork->entries = gCollectionWork->unk2248;
-    gCollectionWork->unk4C = gCollectionWork->unk224C;
+    gCollectionWork->unk4C = gCollectionWork->entryCount;
     gCollectionWork->unk9C = 1;
     gCollectionWork->unkA0 = 0;
-    gCollectionWork->unkE0 = 100;
+    gCollectionWork->motion = 100;
     gCollectionWork->unk3C = 0;
     gCollectionWork->unk3D = 0;
     register_unique_render_callback_up(CollectionPreview_Draw);
@@ -1089,11 +1021,11 @@ void CollectionPreview_Leave(void *w) {
     gShopWork->sel = gCollectionWork->sel;
     gShopWork->top = gShopWork->sel / 16 * 16;
     Shop_ReadPickedEntry(gShopWork);
-    unregister_render_callback(func_00548CE0);
+    unregister_render_callback(Viewer_DrawCharacters);
     unregister_render_callback(CollectionPreview_Draw);
     Collection_FreeModels(1);
     set_background_colour(0);
-    gCollectionWork->unk8 = 0;
+    gCollectionWork->step = 0;
 }
 
 /* Takes the picked entry's parts (four bytes each, at most 8) into the menu; returns how many.
@@ -1132,37 +1064,32 @@ s32 CollectionPreview_LoadItems(void) {
 s32 CollectionPreview_LoadItems(void);
 void CollectionPreview_Setup(void);
 s32 Collection_CancelPressed(void);
-void func_005488F0(void);
-void Collection_ResetView(void);
-s32 func_00548370(DrawObjFull *o);
-void func_00548AC0(DrawObjFull *o);
-void func_00549040(DrawObjFull *o);
 
 /* The Collection's preview screen: shows the picked entry's items, loading them one model at a time, then lets the
    player turn them, show or hide the help, move to the previous or next unlocked entry, or leave.
    File 2 only. */
 void CollectionPreview_Run(s8 *w) {
     Collection_ReadStick();
-    switch (gCollectionWork->unk8) {
+    switch (gCollectionWork->step) {
     case 0:
         CollectionPreview_Setup();
-        gCollectionWork->unk8++;
+        gCollectionWork->step++;
         /* fallthrough */
     case 1:
         gCollectionWork->unkA0 = gCollectionWork->sel;
-        gCollectionWork->unk8++;
-        gCollectionWork->unk24 = 3;
+        gCollectionWork->step++;
+        gCollectionWork->waitFrames = 3;
         break;
     case 2:
-        if (--gCollectionWork->unk24 != 0) {
+        if (--gCollectionWork->waitFrames != 0) {
             break;
         }
-        gCollectionWork->unk8++;
+        gCollectionWork->step++;
         if (CollectionPreview_LoadItems() == 0) {
-            gCollectionWork->unk8 = 5;
+            gCollectionWork->step = 5;
             break;
         }
-        func_00547C50(1);
+        Viewer_Start(1);
         Collection_ResetView();
         /* fallthrough */
     case 3: {
@@ -1174,16 +1101,16 @@ void CollectionPreview_Run(s8 *w) {
             gCollectionWork->unkA9[0] = gCollectionWork->unkB4[gCollectionWork->unk3F];
             gCollectionWork->unkA9[1] = gCollectionWork->unkBC[gCollectionWork->unk3F];
             gCollectionWork->unkA9[2] = gCollectionWork->unkC4[gCollectionWork->unk3F];
-            if (func_00548370(o) != 0) {
-                gCollectionWork->unk8 = 1;
+            if (Viewer_SetUpCharacter(o) != 0) {
+                gCollectionWork->step = 1;
             } else {
-                func_00548AC0(gCollectionWork->objs);
-                func_00549040(gCollectionWork->objs);
+                Viewer_ResetCharacter(gCollectionWork->objs);
+                Viewer_PoseSkeleton(gCollectionWork->objs);
                 gCollectionWork->unk3F++;
             }
             break;
         }
-        gCollectionWork->unk8 = 4;
+        gCollectionWork->step = 4;
         set_background_colour(0);
         gCollectionWork->unk3C = 0;
     }
@@ -1200,16 +1127,16 @@ void CollectionPreview_Run(s8 *w) {
             break;
         }
         o = gCollectionWork->objs;
-        func_005488F0();
+        Viewer_UpdateCamera();
         for (i = 0; i < gCollectionWork->unk3E; i++, o++) {
-            if (gCollectionWork->unk36 & 0x40) {
+            if (gCollectionWork->held & 0x40) {
                 o->unk92 += 0x80;
             }
-            if (gCollectionWork->unk36 & 0x80) {
+            if (gCollectionWork->held & 0x80) {
                 o->unk92 -= 0x80;
             }
-            func_00548AC0(o);
-            func_00549040(o);
+            Viewer_ResetCharacter(o);
+            Viewer_PoseSkeleton(o);
         }
         if (gCollectionWork->pressed & 0x200) {
             gCollectionWork->unk3D ^= 1;
@@ -1221,7 +1148,7 @@ void CollectionPreview_Run(s8 *w) {
                 s32 *p = &gCollectionWork->sel;      /* match: the address held over the test */
 
                 if (*p == 0) {
-                    *p = gCollectionWork->unk224C - 1;
+                    *p = gCollectionWork->entryCount - 1;
                 } else {
                     (*p)--;
                 }
@@ -1234,7 +1161,7 @@ void CollectionPreview_Run(s8 *w) {
         if (gCollectionWork->pressed & 0x400) {
             do {
                 gCollectionWork->sel++;
-                if (gCollectionWork->sel == gCollectionWork->unk224C) {
+                if (gCollectionWork->sel == gCollectionWork->entryCount) {
                     gCollectionWork->sel = 0;
                 }
                 if (sel == gCollectionWork->sel) {
@@ -1244,7 +1171,7 @@ void CollectionPreview_Run(s8 *w) {
             gCollectionWork->unk3C = 1;
         }
         if (sel != gCollectionWork->sel) {
-            gCollectionWork->unk8 = 1;
+            gCollectionWork->step = 1;
             Collection_FreeModels(1);
             set_background_colour(0);
             request_bank_twelve_sound_by_event(4);
@@ -1261,7 +1188,7 @@ void CollectionPreview_Run(s8 *w) {
 /* Prints the picked entry's text.
    File 2 only. */
 void CollectionEntry_DrawText(void) {
-    char buf[0x100];
+    char buf[256];
     CollectionEntry *e = gCollectionWork->entries;
 
     e += gCollectionWork->sel;
@@ -1283,25 +1210,25 @@ void Collection_PumpFileRequest(void) {
     if (gCollectionWork == NULL) {
         return;
     }
-    switch (gCollectionWork->unk20F0) {
+    switch (gCollectionWork->requestQueued) {
     case 0:
         break;
     case 1:
         if ((gCollectionWork->adxf = open_archive_member_by_name(gCollectionWork->name, 1)) == NULL) {
-            gCollectionWork->unk20F0 = 0;
-            gCollectionWork->unk2100[gCollectionWork->unk20FC] = 0;
+            gCollectionWork->requestQueued = 0;
+            gCollectionWork->slotState[gCollectionWork->requestSlot] = 0;
             break;
         }
         gCollectionWork->sectors = ADXF_GetFsizeSct(gCollectionWork->adxf);
-        ADXF_ReadNw(gCollectionWork->adxf, gCollectionWork->sectors, gCollectionWork->unk2114);
-        gCollectionWork->unk20F0 = 2;
+        ADXF_ReadNw(gCollectionWork->adxf, gCollectionWork->sectors, gCollectionWork->readBuffer);
+        gCollectionWork->requestQueued = 2;
     case 2:
         if (ADXF_GetStat(gCollectionWork->adxf) == 3) {
             if (gCollectionWork->unk20F4 == 0) {
-                memcpy(gCollectionWork->unk2110, gCollectionWork->unk2114, gCollectionWork->sectors << 11);
+                memcpy(gCollectionWork->dest, gCollectionWork->readBuffer, gCollectionWork->sectors << 11);
             }
-            gCollectionWork->unk2100[gCollectionWork->unk20FC] = 2;
-            gCollectionWork->unk20F0 = 0;
+            gCollectionWork->slotState[gCollectionWork->requestSlot] = 2;
+            gCollectionWork->requestQueued = 0;
             ADXF_Close(gCollectionWork->adxf);
             gCollectionWork->adxf = NULL;
         }
@@ -1310,9 +1237,9 @@ void Collection_PumpFileRequest(void) {
         if (gCollectionWork->adxf != NULL) {
             ADXF_Close(gCollectionWork->adxf);
             gCollectionWork->adxf = NULL;
-            gCollectionWork->unk2100[gCollectionWork->unk20FC] = 0;
+            gCollectionWork->slotState[gCollectionWork->requestSlot] = 0;
         }
-        gCollectionWork->unk20F0 = 0;
+        gCollectionWork->requestQueued = 0;
         break;
     }
 }
@@ -1329,7 +1256,7 @@ static void CollectionPicture_PrepareSlot(s32 slot) {
     gCollectionWork->h[slot] = 0;
     gCollectionWork->pixels = NULL;
     gCollectionWork->clut = NULL;
-    if (gCollectionWork->unk2100[slot] == 2) {
+    if (gCollectionWork->slotState[slot] == 2) {
         pic = &gCollectionWork->pics[slot];
         gCollectionWork->w[slot] = pic->w;
         gCollectionWork->h[slot] = pic->h;
@@ -1377,15 +1304,15 @@ s32 Collection_RequestFile(s32 a, s32 slot, s32 c) {
     if (gCollectionWork == NULL) {
         return 1;
     }
-    if (gCollectionWork->unk20F0 != 0) {
+    if (gCollectionWork->requestQueued != 0) {
         return 1;
     }
-    gCollectionWork->unk2110 = (u8 *)gOptionsWorkMemory[0];
+    gCollectionWork->dest = (u8 *)gOptionsWorkMemory[0];
     gCollectionWork->unk20F4 = c;
     gCollectionWork->unk20F8 = a;
-    gCollectionWork->unk20FC = slot;
-    gCollectionWork->unk20F0 = 1;
-    gCollectionWork->unk2100[slot] = 1;
+    gCollectionWork->requestSlot = slot;
+    gCollectionWork->requestQueued = 1;
+    gCollectionWork->slotState[slot] = 1;
     return 0;
 }
 
@@ -1397,7 +1324,7 @@ s32 Collection_FileStatus(s32 slot) {
     if (gCollectionWork == NULL) {
         return -1;
     }
-    s = gCollectionWork->unk2100[slot];
+    s = gCollectionWork->slotState[slot];
     if (s == 1) {
         return 0;
     } else if (s == 2) {
@@ -1419,28 +1346,28 @@ s32 Collection_CancelPressed(void) {
 /* Closes the Collection menu: saves the shop's points, frees its memory, stops the music streams and resets its
    pointer.
    File 2 only. */
-void func_00546420(void) {
+void Collection_Close(void) {
     D_00311D34[0] = gShopWork->points;
     Collection_FreeModels(0);
     release_assets_by_key_range(0x2600, 0x10);
-    if (gCollectionWork->unk40 != NULL) {
-        flPS2ReleaseSystemMemory(gCollectionWork->unk40);
+    if (gCollectionWork->memory != NULL) {
+        flPS2ReleaseSystemMemory(gCollectionWork->memory);
     }
     gCollectionWork = NULL;
     stop_three_stream_channels();
-    set_frame_wait_and_remember(1);
+    Options_SetFrameWait(1);
 }
 
 /* match: v itself. Reading the value through a call changes the order MW loads the arguments in.
    File 2 only. */
-static inline s32 S32Val(s32 v) {
+static inline s32 Identity(s32 v) {
     return v;
 }
 
 /* The GS packet that sends the picture's 256-colour CLUT.
    File 2 only. */
 u32 *CollectionPicture_AddClutPacket(u32 *p) {
-    return append_gs_image_upload_dma_packet(p, gCollectionWork->clut, S32Val(gCollectionWork->unk2220), 1, 0, 0, 0,
+    return append_gs_image_upload_dma_packet(p, gCollectionWork->clut, Identity(gCollectionWork->unk2220), 1, 0, 0, 0,
             16, 16);
 }
 
@@ -1485,8 +1412,9 @@ void CollectionPicture_BuildPackets(void) {
         gif[7] = 0x42;
         gif[8] = 5;
         gif[9] = 8;
-        func_00546870(gCollectionWork->unk2234[i] = CollectionPicture_AddPixelsPacket(CollectionPicture_AddClutPacket(p
-                + 0x14)), 0);
+        func_00546870(gCollectionWork->drawStart[i] =
+                          CollectionPicture_AddPixelsPacket(CollectionPicture_AddClutPacket(p + 0x14)),
+                      0);
     }
     gCollectionWork->queueSide = 0;
     gCollectionWork->unk2240 = 1;
@@ -1495,6 +1423,6 @@ void CollectionPicture_BuildPackets(void) {
 /* Sets the tint colour of the picture in both of its draw packets.
    File 2 only. */
 void CollectionPicture_SetTint(u32 color) {
-    func_00546870(gCollectionWork->unk2234[0], (void *)color);
-    func_00546870(gCollectionWork->unk2234[1], (void *)color);
+    func_00546870(gCollectionWork->drawStart[0], (void *)color);
+    func_00546870(gCollectionWork->drawStart[1], (void *)color);
 }

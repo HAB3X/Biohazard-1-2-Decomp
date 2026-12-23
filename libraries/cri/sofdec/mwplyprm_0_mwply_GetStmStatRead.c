@@ -7,8 +7,8 @@
 
 /* Whether the player's file stream is reading, or else the stream of its list of files; 0 without a handle or a
    stream. */
-// src: DW4 src/cri/mwplyprm.c mwply_GetStmStatRead
-int mwply_GetStmStatRead(MwsfdPly *ply) {
+// src: DW4 src/cri/mwplyprm.c mwPlyGetStatRead
+int mwPlyGetStatRead(MwsfdPly *ply) {
     void *stm;
     struct LscObj *lsc;
 

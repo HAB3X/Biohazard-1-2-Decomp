@@ -1,0 +1,59 @@
+/* BOTH GAMES | include > inventory_map_and_files_f2_decls.h */
+#ifndef INVENTORY_MAP_AND_FILES_F2_DECLS_H
+#define INVENTORY_MAP_AND_FILES_F2_DECLS_H
+
+#include "common.h"
+#include "inventory_ui_screen.h"
+
+extern u8 D_00361811[];
+extern u8 D_00361812[];
+extern s32 D_0076A70C[];
+extern s32 D_00740AD0[];
+s32 start_object_stream();
+extern u8 *D_0076A6E0[]; /* the loaded scenario data's entries */
+extern s32 D_0076A6C0[];
+extern s32 D_00491360[];
+extern u8 D_0038AE32[];
+extern u8 D_00755218[];
+extern u8 *D_24B230;
+extern u8 D_00755090[];
+extern u8 D_00755098[];
+extern u8 D_00755088[];
+s32 func_006BCF00(void);
+void unregister_menu_draw(void);
+s32 scenario_silences_map_close(void);
+extern u8 *D_0076A6FC[];
+extern s32 D_0076A6BC[];
+extern s32 D_0023BFC8;
+extern s32 D_0023BFCC;
+extern s32 D_0076A6C4[];
+extern s32 D_0076A704[];
+extern u8 D_0049134C[];
+extern u8 D_0049134D[];
+extern u8 D_0049134E[];
+extern char D_00755000[];
+extern char D_00755030[];
+extern u8 *D_0076A6F0[];
+extern u8 *D_0076A6F4[];
+extern u8 *D_0076A6F8[];
+extern s32 D_0076A6A0[];
+extern s32 D_0076A6B0[];
+extern s32 D_0076A6B4[];
+extern s32 D_0076A6B8[];
+extern s32 D_0076A708[];
+extern s32 D_0076A710[];
+extern s32 D_0076A714[];
+extern s32 D_0076A718[];
+extern u8 *D_0023BFD0;
+s32 f2_func_006B5440(void);
+s32 func_006B5E40(u8 *map);
+extern s32 D_00767128[];
+extern s32 D_00767114[];
+extern s32 D_0076711C[];
+extern s32 D_00767120[];
+extern s32 D_00767124[];
+extern s32 D_0076712C[];
+extern s32 D_00767154[];
+extern s32 D_0076A6EC[];
+
+#endif

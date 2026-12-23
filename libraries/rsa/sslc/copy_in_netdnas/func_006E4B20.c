@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > copy in netdnas > func_006E4B20.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_006E4B20.c */
 /* netdnas: SSL-C's accessor for a digest context's method. Syphon Filter's decomp matched the same bytes under a
    name from its own library; that name does not fit this code. */
 

@@ -1,18 +1,18 @@
-/* BOTH GAMES | online > lobby > menus > end_of_netwk_small.c */
+/* FILE 1 JP/US + FILE 2 ONLY | online > lobby > menus > end_of_netwk_small.c */
 /* NETWK.BIN: small functions of the end of netwk. */
 #include "capcom/types_4.h"
 #include "netwk_front.h"
+#include "online_lobby_menus_decls.h"
+#include "lobby_accounts_and_records_decls.h"
+#include "end_of_netwk_small_decls.h"
 
 /* Does nothing in the released game.
-   File 1 only. */
+   File 1 JP/US only. */
 void do_nothing_a(void) {
 }
 
-extern NetFrontWork gNetFront;
-void NetFront_ResetBackground();
-
 /* Starts the front end's screen 12 at its first step.
-   File 1 only. */
+   File 1 JP/US only. */
 void init_auto_frontend_mode12(void) {
     gNetFront.step = 0;
     gNetFront.step2 = 0;
@@ -23,21 +23,14 @@ void init_auto_frontend_mode12(void) {
 }
 
 /* Does nothing in the released game.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void do_nothing_b(void) {
 }
 
-void clear_overlay_callback_pool(void);
-void enable_special_black_overlay_pass(void);
-void fade_screen_in(s32, s32);
-s32 collect_contact_identities();
-s32 upsert_pending_contact_rows();
-s32 show_notice_one_second();
-s32 presence_list_net_tick();
 s32 presence_list_reset(void *w, s8 *step);
 
 /* The friend list: runs the step held in its work (gNetFront).
-   Both games. */
+   File 1 JP/US + File 2 only. */
 s32 dispatch_contact_reconcile(void) {
     s8 *step = (s8 *)gNetFront.unk8D0;
 
@@ -45,19 +38,19 @@ s32 dispatch_contact_reconcile(void) {
     case 0:
         return presence_list_reset(&gNetFront, step);
     case 1:
-        return collect_contact_identities(&gNetFront, step);
+        return FriendList_ScanPlayers(&gNetFront, step);
     case 2:
-        return upsert_pending_contact_rows(&gNetFront, step);
+        return FriendList_MergeFound(&gNetFront, step);
     case 3:
         return show_notice_one_second(&gNetFront, step);
     case 4:
-        return presence_list_net_tick(&gNetFront, step);
+        return FriendList_SaveStep(&gNetFront, step);
     }
     return 0;
 }
 
 /* The friend list's first step: removes the old widgets, darkens the screen and starts the sound.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 s32 presence_list_reset(void *w, s8 *step) {
     clear_overlay_callback_pool();
     (*step)++;
@@ -66,17 +59,11 @@ s32 presence_list_reset(void *w, s8 *step) {
     return 0;
 }
 
-void fade_screen_out(s32, s32);
-s32 is_fade_idle(void);
-void start_request_timeout(void);
-void func_0055B020(void (*)());
-void func_005D3450();
-s32 wait_request_or_leave(void);
-void clear_lobby_avatar_slots(void);
+void Room_RequestLeave(void (*)());
 
-/* Waits for the sound, asks the server to let the player leave the room (func_0055B020), then goes back to the front
-   end's step 1.
-   File 1 only. */
+/* Waits for the sound, asks the server to let the player leave the room (Room_RequestLeave), then goes back to the
+   front end's step 1.
+   File 1 JP/US only. */
 void leave_joined_room_after_fade(NetFrontWork *w) {
     switch (w->step3) {
     case 0:
@@ -88,7 +75,7 @@ void leave_joined_room_after_fade(NetFrontWork *w) {
             w->step3++;
             start_request_timeout();
             w->awaitedRequest = 0x18;
-            func_0055B020(func_005D3450);
+            Room_RequestLeave(func_005D3450);
         }
         break;
     case 2:

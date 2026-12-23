@@ -6,7 +6,7 @@
 EnemyStep D_006D5B70[6] = {
     (EnemyStep)RustedRods_SetUpFromParent,
     (EnemyStep)RustedRods_RunFirstStepTable,
-    (EnemyStep)func_0055EF20,
+    (EnemyStep)RustedRods_RunSecondStepTable,
     (EnemyStep)RustedRods_StartDropAhead,
     RustedRods_PlayHoldMotionStep,
     (EnemyStep)RustedRods_Hide,

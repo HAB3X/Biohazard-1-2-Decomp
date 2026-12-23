@@ -15,9 +15,18 @@
 #include "effect.h"
 #include "vu0.h"
 #include "model_slot_curve.h"
+#include "collection_f2.h"
+#include "crow_actions.h"
+#include "inventory_screens_f2.h"
+#include "game_effects_decls.h"
+#include "shared_decls.h"
+#include "game_not_sorted_yet_types.h"
+#include "game_types.h"
+#include "actor_step.h"
+#include "game_setup.h"
+#include "alpha_hunter_actions.h"
+#include "place_actor_from_scene_record_decls.h"
 
-void EvFlag_PutAsOurs(s32 id, s32 on);
-void PlayerFlag_Put(s32 id, s32 on, u8 player);
 void Job_Clear(void *j);
 void Actor_QueueReaction(void *o, u8 code);
 
@@ -25,11 +34,6 @@ extern s16 gRoomCounters[0x80][0x18];  /* the scenario's halfword table: [row][c
 extern u8 D_00470090[];
 
 /* The room-counter burst task: its job (a counter falls from above 0x50 to 0; bursts and sounds mark the way). */
-typedef struct {
-    s32 args[5];        /* [0] the event flag, [1] the counter last seen, [3] row, [4] column */
-    u8 unk14[0x29 - 0x14];
-    s8 unk29;
-} BurstTail;
 
 typedef struct {
     u8 unk0[4];
@@ -43,64 +47,16 @@ typedef struct {
     BurstTail t;
 } BurstJob;
 
-extern Vec3 D_006D5D90;
 void spawn_table_counted_directional_type19_effect_burst_candidate(f32 *pos, s32 yaw, s32 n);
 
 /* Counts a room counter down to zero: a burst of effects at each drop and an event flag at 0x50 and at 0. */
-typedef struct {
-    s32 flag;           /* the event flag */
-    s32 seen;           /* the counter last seen */
-    s32 unk8;
-    s32 row;
-    s32 col;
-    u8 unk14[0x29 - 0x14];
-    s8 unk29;
-} BurstArgs;
 
-typedef struct {
-    u8 unk0[4];
-    s8 step;            /* 0x04 */
-    u8 unk5;
-    s8 count;           /* 0x06 */
-    s8 warned;          /* 0x07: the sound for the last stretch was played */
-    u8 unk8[0x1A - 8];
-    s16 last;           /* 0x1A: the counter at the last burst */
-    u8 unk1C[0x60 - 0x1C];
-    BurstArgs a;        /* 0x60 */
-} BurstJob_11F0;
 
-extern Vec3 D_006D5DA0;
-void Effect_Spawn62AtPoint(f32 *pos);
-void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
-void *memset(void *p, s32 c, u32 n);
+/* A collision proxy of class zero: what it does to the actor that touched it (a pending interaction, or a timed
+   task). */
 
-/* A collision proxy of class zero: what it does to the actor that touched it (a pending interaction, or a timed task). */
-typedef struct {
-    u8 pad0[0x2 - 0x0];
-    u8 unk2;                /* 0x2 */
-    u8 player;              /* 0x3 */
-    u8 pad4[0x92 - 0x4];
-    s16 yaw;                /* 0x92 */
-    u8 pad94[0xAB9 - 0x94];
-    s8 unkAB9;              /* 0xAB9 */
-    u8 padABA[0xABB - 0xABA];
-    s8 unkABB;              /* 0xABB */
-    Vec3 target;            /* 0xABC */
-    s32 unkAC8;             /* 0xAC8 */
-    u8 padACC[0xB99 - 0xACC];
-    u8 unkB99;              /* 0xB99 */
-} ProxyActor;
-
-extern Vec3 D_006D7810[];
-extern Vec3 D_006D7840;
-extern Vec3 D_006D7860;
-extern Vec3 D_006D7880[];
-extern Vec3 D_006D78B0;
-extern Vec3 D_006D78C0;
 extern Vec3 D_006D7600[];
-extern Vec3 D_006D6D90;
-void func_003404F0(f32 *out, const f32 *a, const f32 *b);
-void install_callback_record_in_mode_selected_bank_without_clearing_payload_candidate(u8 slot, u8 kind, void (*fn)(Job *j), u8 player);
+void install_job(u8 slot, u8 kind, void (*fn)(Job *j), u8 player);
 
 #define POSE_MATRIX(i) ((f32 *)(D_00470090 + ((i) << 6) + 0xB20))
 #ifdef NON_MATCHING /* draft, same behaviour: the flag blocks and compare chain match with -O3,p, which pads case
@@ -125,24 +81,6 @@ void install_callback_record_in_mode_selected_bank_without_clearing_payload_cand
 #endif
 
 /* A cutscene's scene record (a linked list) and the actor that is placed from the last one of a category. */
-typedef struct SceneRec {
-    u8 pad0[0x28 - 0x0];
-    struct SceneRec *next;  /* 0x28 */
-    u8 pad2C[0x30 - 0x2C];
-    u8 type;                /* 0x30 */
-    u8 pad31[0x40 - 0x31];
-    s32 category;           /* 0x40 */
-    u8 pad44[0x4C - 0x44];
-    Vec3 pos;               /* 0x4C */
-    s32 yaw;                /* 0x58 */
-    u8 pad5C[0x6C - 0x5C];
-    u32 kind;               /* 0x6C */
-    u32 timer;              /* 0x70 */
-    u8 pad74[0x78 - 0x74];
-    s32 pose;               /* 0x78 */
-    u8 pad7C[0x86 - 0x7C];
-    u16 flag;               /* 0x86 */
-} SceneRec;
 
 typedef struct {
     u8 pad0[0x38 - 0x0];
@@ -163,8 +101,6 @@ typedef struct {
 
 extern SceneRec *gZoneList;
 extern u8 D_006D6D70[];
-extern Vec3 D_006D7720[];
-extern Vec3 D_006D7780[];
 
 /* A model in the room's list of models: whether it is in use, which kind it is and where, and the parameters its sound
    jobs watch. */
@@ -187,34 +123,9 @@ typedef struct ListedModel {
 extern ListedModel *D_0023BDDC;
 
 /* The puzzle lift job: raises or lowers the room's models (up when args[2] is set) by `offset`. */
-typedef struct {
-    u8 pad0[3];
-    u8 type;                /* 0x03 */
-    s8 step;                /* 0x04: 0 start, 1 move, 2 finish, 0x63 resume */
-    s8 savedStep;           /* 0x05 */
-    u8 pad6[0xC - 6];
-    s16 offset;             /* 0x0C: how far the models are lifted */
-    s16 timer;              /* 0x0E */
-    u8 pad10[0x60 - 0x10];
-    s32 args[3];            /* 0x60: its time, its event flag and the direction */
-} LiftJob;
 
 /* A model of the room's list as the lift moves it: its base height and its height now. */
-typedef struct LiftedModel {
-    s8 active;              /* 0x00 */
-    s8 visible;             /* 0x01 */
-    u8 pad2[3];
-    u8 kind;                /* 0x05 */
-    u8 pad6[0x1C - 6];
-    struct LiftedModel *next;   /* 0x1C */
-    u8 pad20[0x3C - 0x20];
-    f32 y;                  /* 0x3C */
-    u8 pad40[0xC4 - 0x40];
-    f32 baseY;              /* 0xC4 */
-} LiftedModel;
-extern u32 D_0023BE14;          /* how many players */
-extern DrawObjFull gPlayers[];
-s32 Char_IsOutOfGame(DrawObjFull *o, s32 a);
+u8 Char_IsOutOfGame(DrawObjFull *o, s32 a);
 
 /* Moves every visible model of the room's list (except kind 0x1A) to its base height plus the lift's offset. */
 #define LIFT_LIST_MODELS(job) \
@@ -234,18 +145,6 @@ s32 Char_IsOutOfGame(DrawObjFull *o, s32 a);
     } while (0)
 
 /* The counter job's own data. */
-typedef struct {
-    s32 flag;               /* 0x00: the event flag it sets at the end */
-    s32 last;               /* 0x04: the counter's value when it last looked */
-    s32 firstResource;      /* 0x08: the resource of the first child */
-    s32 row;                /* 0x0C: the counter's room */
-    s32 col;                /* 0x10: and its slot */
-    u8 pad14[4];
-    void *child[2];         /* 0x18 */
-    u8 pad20[8];
-    u8 children;            /* 0x28: how many it started */
-    u8 started;             /* 0x29 */
-} CounterData;
 
 /* A job that follows a counter of the room table gRoomCounters with two child tasks. */
 typedef struct {
@@ -258,34 +157,13 @@ typedef struct {
 } CounterJob;
 
 /* A child task of the counter job. */
-typedef struct {
-    u8 pad0[4];
-    u8 kind;                /* 0x04 */
-    u8 pad5;
-    u8 resource;            /* 0x06 */
-    u8 pad7[0x10 - 7];
-    s16 wake;               /* 0x10 */
-} CounterChild;
-
-typedef struct { u8 v[2]; } ChildKinds;
-extern ChildKinds D_0023A824;   /* the kind of each child */
 
 /* The part of the scene tables (D_00470090) that holds the counters' target values. */
-typedef struct {
-    u8 pad0[0x2F00];
-    s16 target[0x80][0x18];     /* 0x2F00: per room and counter, the value the room's file expects */
-} CounterTargets;
-u8 resolve_resource_byte_id_table32(u8 id);
 void Zombie_SetWait(Thing *t);
 
-extern u32 gEventFlags[];
-void request_bank1_sound_no_owner(s32 pos, s32 id);
-s32 build_up_alignment_quaternion_for_one_or_two_modes_candidate(u8 *a, u8 *b, s8 mode);
+s32 Quat_AlignToAxis(u8 *a, u8 *b, s8 mode);
 s32 GiantSpider_ApplyMovement(u8 *o);
 
-typedef struct {
-    f32 m[16];
-} PoseMat;
 
 /* The model slots' external poses (D_470090). */
 typedef struct {
@@ -316,30 +194,24 @@ typedef struct {
 
 extern PoseTab D_470090;
 extern CurveKey *D_0023B338;
-void bind_model_slot_to_external_pose_and_copy_current_pose(s32 slot, void *pose);
-void unbind_model_slot_and_clear_external_pose_pointer(u8 n);
+void bind_model_slot_to_pose(s32 slot, void *pose);
+void Model_ClearSlotFlag(u8 n);
 
-/* File 1 only. */
+/* Returns a pointer to the pose stored in slot slot of a pose table.
+   File 1 only. */
 static inline PoseMat *PoseAt(PoseTab *tab, u8 slot) {
     return &tab->pose[slot];
 }
 
-typedef struct {
-    s32 id;
-    s32 flag;
-} CategorySixWork;
 
-void close_status_menu(void);
-u8 *find_linked_interaction_proxy_kind_one_by_id_candidate(u8 id);
-void dispatch_linked_collision_proxy_callback_from_type_high_bit_candidate(u8 *proxy);
-extern Vec3 D_00708320[];
-extern s16 D_00708390[];
-extern s32 D_007083B0[];
+u8 *Zone_FindKind1ById(u8 id);
+void Zone_RunKindCallback(u8 *proxy);
 void Effect_SpawnThreeAtSpot(Vec3 *pos, s32 yaw, s32 arg);
 extern u8 *D_0070E2A4[];
-extern u8 D_0023B370[2];
 
-#ifdef NON_MATCHING /* draft, same behaviour: registers match; the original tests value <= 0x50 once in the delay slot of the first branch, the draft tests it again (186 against 181 instructions) */
+/* draft, same behaviour: registers match; the original tests value <= 0x50 once in the delay slot of the first branch,
+   the draft tests it again (186 against 181 instructions) */
+#ifdef NON_MATCHING
 
 #ifdef VERSION_F1
 /* A job that watches one of the room's counters. Each time it drops it makes a burst of effects and a sound; at 80
@@ -417,7 +289,10 @@ void Job_WatchRoomCounterWithBurstsA(BurstJob_11F0 *j) {
 /* The same job as Job_WatchRoomCounterWithBurstsA with another set of effects, sounds and event flags (0x105 at 80,
    0x104 at 0). A draft: 5 instructions more than the original.
    File 1 only. */
-#ifdef NON_MATCHING /* same behaviour, 167 against 162 instructions: the original fills five branch delay slots (the switch compares, the effect call's pointer argument) that ours leaves as nops */
+/* same behaviour, 167 against 162 instructions: the original fills five branch delay slots (the switch compares, the
+   effect call's pointer argument) that ours leaves as nops
+   File 1 only. */
+#ifdef NON_MATCHING
 #ifdef VERSION_F1
 void Job_WatchRoomCounterWithBurstsB(BurstJob *j) {
     BurstTail *a = &j->t;
@@ -532,12 +407,10 @@ void Job_FollowRoomCounterWithTwoTasks(CounterJob *job) {
     }
 }
 
-void animate_y_translation_child_and_set_selector_scenario_flag_candidate(void *t);
+void ModelSlot_LowerByKeys(void *t);
 void *Effect_Spawn(void *m, void *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update);
-void Effect_SetTint(void *p, f32 r, f32 g, f32 b);
-void Effect_UpdateSimple(void *e);
+void Effect_UpdateSimple(Obj250L *e);
 extern f32 D_00239D64;
-extern f32 D_00239CF0;
 extern f32 D_00239D7C;
 extern u8 D_006D5F00[];
 extern u8 D_006D5F0C[];
@@ -559,7 +432,8 @@ void Job_DropRoomModelByChance(CounterJob *job) {
         d->children = 0;
         d->started = 0;
         d->last = gRoomCounters[d->row][d->col];
-        if ((child = create_callback_task(job, animate_y_translation_child_and_set_selector_scenario_flag_candidate)) != NULL) {
+        if ((child = create_callback_task(job,
+            ModelSlot_LowerByKeys)) != NULL) {
             child->resource = resolve_resource_byte_id_table32(d->firstResource);
             d->child[0] = child;
             d->children++;
@@ -627,10 +501,10 @@ void Job_DropRoomModelByChance(CounterJob *job) {
    4 then queues the kind as the character's reaction.
    File 1 only. */
 void Zone_StartInteractionForCharacter(ProxyCmd *c) {
-    f32 spE0[3];
-    f32 spD0[3];
-    f32 spC0[3];
-    f32 spB0[3];
+    f32 offset[3];
+    f32 facing[3];
+    f32 zonePos[3];
+    f32 spot[3];
     f32 mat[16];
     Vec3 forward = D_006D6D90;
     ProxyActor *a = c->actor;
@@ -645,33 +519,33 @@ void Zone_StartInteractionForCharacter(ProxyCmd *c) {
     if (is_session_offline() == 1) {
         who = a->player;
     }
-    func_00340310(0, c->yaw, 0, mat);
-    flmatGetTrans(spC0, POSE_MATRIX(c->pose));
+    Mtx_SetAngles(0, c->yaw, 0, (Mat44 *)mat);
+    flmatGetTrans(zonePos, POSE_MATRIX(c->pose));
     switch (c->kind) {
     case 2:
         a->unkAC8 = c->yaw;
         a->unkABB = c->pose;
-        flvecApplyMat33(spE0, &D_006D7810[a->unkB99].x, mat);
-        func_003404F0(spB0, spC0, spE0);
-        flvecNormalize(spE0);
-        func_00340310(0, a->yaw, 0, mat);
-        flvecApplyMat33(spD0, &forward.x, mat);
-        if (flvecInnerProduct(spE0, spD0) <= 0.0f) {
-            flvecCopy(&a->target.x, spB0);
+        flvecApplyMat33(offset, &D_006D7810[a->unkB99].x, mat);
+        Vec3_Add(spot, zonePos, offset);
+        flvecNormalize(offset);
+        Mtx_SetAngles(0, a->yaw, 0, (Mat44 *)mat);
+        flvecApplyMat33(facing, &forward.x, mat);
+        if (flvecInnerProduct(offset, facing) <= 0.0f) {
+            flvecCopy(&a->target.x, spot);
             break;
         }
         return;
     case 3:
         slot = c->id1;
         memset(&gJobs[who][slot], 0, 0x110);
-        install_callback_record_in_mode_selected_bank_without_clearing_payload_candidate(slot, 4, D_006D67B0[0], a->player);
+        install_job(slot, 4, D_006D67B0[0], a->player);
         gJobs[who][slot].args[0] = c->mode1;
         gJobs[who][slot].args[1] = (s32)c;
         return;
     case 4:
         slot = c->id1;
         memset(&gJobs[who][slot], 0, 0x110);
-        install_callback_record_in_mode_selected_bank_without_clearing_payload_candidate(slot, 3, gZoneInteractionJob[0], a->player);
+        install_job(slot, 3, gZoneInteractionJob[0], a->player);
         gJobs[who][slot].args[0] = c->mode1;
         gJobs[who][slot].args[1] = (s32)c;
         return;
@@ -679,8 +553,8 @@ void Zone_StartInteractionForCharacter(ProxyCmd *c) {
         a->unkAC8 = c->yaw;
         a->unkABB = c->pose;
         a->unkAB9 = 0x13;
-        flvecApplyMat33(spE0, &D_006D7840.x, mat);
-        func_003404F0(&a->target.x, spC0, spE0);
+        flvecApplyMat33(offset, &D_006D7840.x, mat);
+        Vec3_Add(&a->target.x, zonePos, offset);
         APPLY_PROXY_FLAG(c->mode1, c->id1);
         APPLY_PROXY_FLAG(c->mode2, c->id2);
         break;
@@ -688,8 +562,8 @@ void Zone_StartInteractionForCharacter(ProxyCmd *c) {
         a->unkAC8 = c->yaw;
         a->unkABB = c->pose;
         a->unkAB9 = 0x13;
-        flvecApplyMat33(spE0, &D_006D7860.x, mat);
-        func_003404F0(&a->target.x, spC0, spE0);
+        flvecApplyMat33(offset, &D_006D7860.x, mat);
+        Vec3_Add(&a->target.x, zonePos, offset);
         APPLY_PROXY_FLAG(c->mode1, c->id1);
         APPLY_PROXY_FLAG(c->mode2, c->id2);
         break;
@@ -710,35 +584,35 @@ void Zone_StartInteractionForCharacter(ProxyCmd *c) {
         a->unkAC8 = c->yaw;
         a->unkABB = c->pose;
         pose = a->unkB99 + (c->kind - 0x1A) * 2;
-        flvecApplyMat33(spE0, &D_006D7880[pose].x, POSE_MATRIX(c->pose));
-        func_003404F0(&a->target.x, spC0, spE0);
+        flvecApplyMat33(offset, &D_006D7880[pose].x, POSE_MATRIX(c->pose));
+        Vec3_Add(&a->target.x, zonePos, offset);
         break;
     case 31:
         a->unkAC8 = c->yaw;
         a->unkABB = c->pose;
-        flvecApplyMat33(spE0, &D_006D78B0.x, POSE_MATRIX(c->pose));
-        func_003404F0(&a->target.x, spC0, spE0);
+        flvecApplyMat33(offset, &D_006D78B0.x, POSE_MATRIX(c->pose));
+        Vec3_Add(&a->target.x, zonePos, offset);
         break;
     case 33:
         a->unkAC8 = c->yaw;
         a->unkABB = c->pose;
         a->unkAB9 = 0x2E;
-        flmatGetTrans(spC0, POSE_MATRIX(c->pose));
-        flvecApplyMat33(spE0, &D_006D7600[c->matrix].x, POSE_MATRIX(c->pose));
-        func_003404F0(&a->target.x, spC0, spE0);
+        flmatGetTrans(zonePos, POSE_MATRIX(c->pose));
+        flvecApplyMat33(offset, &D_006D7600[c->matrix].x, POSE_MATRIX(c->pose));
+        Vec3_Add(&a->target.x, zonePos, offset);
         APPLY_PROXY_FLAG(c->mode1, c->id1);
         APPLY_PROXY_FLAG(c->mode2, c->id2);
         break;
     case 34:
         a->unkAC8 = c->yaw;
         a->unkABB = c->pose;
-        flvecApplyMat33(spE0, &D_006D78C0.x, POSE_MATRIX(c->pose));
-        func_003404F0(spB0, spC0, spE0);
-        flvecNormalize(spE0);
-        func_00340310(0, a->yaw, 0, mat);
-        flvecApplyMat33(spD0, &forward.x, mat);
-        if (flvecInnerProduct(spE0, spD0) <= 0.0f) {
-            flvecCopy(&a->target.x, spB0);
+        flvecApplyMat33(offset, &D_006D78C0.x, POSE_MATRIX(c->pose));
+        Vec3_Add(spot, zonePos, offset);
+        flvecNormalize(offset);
+        Mtx_SetAngles(0, a->yaw, 0, (Mat44 *)mat);
+        flvecApplyMat33(facing, &forward.x, mat);
+        if (flvecInnerProduct(offset, facing) <= 0.0f) {
+            flvecCopy(&a->target.x, spot);
             APPLY_PROXY_FLAG(c->mode1, c->id1);
             APPLY_PROXY_FLAG(c->mode2, c->id2);
             break;
@@ -787,7 +661,7 @@ void GiantSpider_AlignAndMove(Thing *t) {
         t->mtx[13] = t->pos[1];
         t->mtx[14] = t->pos[2];
     }
-    build_up_alignment_quaternion_for_one_or_two_modes_candidate((u8 *)t + 0xD18, (u8 *)t + 0xD00, FIELD(t, s8, 0xBA3));
+    Quat_AlignToAxis((u8 *)t + 0xD18, (u8 *)t + 0xD00, FIELD(t, s8, 0xBA3));
     GiantSpider_ApplyMovement((u8 *)t);
 }
 
@@ -845,9 +719,9 @@ void Actor_PlaceFromScenarioRecord(PlacedActor *o, s32 category) {
         break;
     case 1:
         o->yaw = o->unkAC8 = last->yaw - 0x8000;
-        func_00340310(0, o->yaw, 0, mat);
+        Mtx_SetAngles(0, o->yaw, 0, (Mat44 *)mat);
         flvecApplyMat33(dir, &D_006D7720[o->unkB99].x, mat);
-        func_003404F0(&o->pos.x, &last->pos.x, dir);
+        Vec3_Add(&o->pos.x, &last->pos.x, dir);
         o->target = o->pos;
         o->unkACC = 0.0f;
         o->unkABB = last->pose;
@@ -855,18 +729,18 @@ void Actor_PlaceFromScenarioRecord(PlacedActor *o, s32 category) {
     case 2:
     case VER(3, 4):   /* File 2 pairs kinds 2 and 4, and 3 and 5 */
         o->yaw = o->unkAC8 = last->yaw;
-        func_00340310(0, o->yaw, 0, mat);
+        Mtx_SetAngles(0, o->yaw, 0, (Mat44 *)mat);
         flvecApplyMat33(dir, &D_006D7780[o->unkB99].x, mat);
-        func_003404F0(&o->pos.x, &last->pos.x, dir);
+        Vec3_Add(&o->pos.x, &last->pos.x, dir);
         o->target = o->pos;
         o->unkACC = last->timer;
         break;
     case VER(4, 3):
     case 5:
         o->yaw = o->unkAC8 = last->yaw;
-        func_00340310(0, o->yaw, 0, mat);
+        Mtx_SetAngles(0, o->yaw, 0, (Mat44 *)mat);
         flvecApplyMat33(dir, &D_006D7780[o->unkB99].x, mat);
-        func_003404F0(&o->pos.x, &last->pos.x, dir);
+        Vec3_Add(&o->pos.x, &last->pos.x, dir);
         o->target = o->pos;
         o->unkACC = last->timer;
         break;
@@ -900,7 +774,7 @@ void Task_SlideRoomModelAlongX(CurveTask *task) {
         task->key = 0;
         task->unk4 = 3;
         task->pose = poses->pose[task->slot];
-        bind_model_slot_to_external_pose_and_copy_current_pose(task->slot, &task->pose);
+        bind_model_slot_to_pose(task->slot, &task->pose);
         break;
     case 1:
         for (i = 0; i < gOptionsHalfRate[0] + 1; i++) {
@@ -926,7 +800,7 @@ void Task_SlideRoomModelAlongX(CurveTask *task) {
         }
         break;
     case 2:
-        unbind_model_slot_and_clear_external_pose_pointer(task->slot);
+        Model_ClearSlotFlag(task->slot);
         poses->pose[task->slot] = task->pose;
         Task_Free(task);
         break;
@@ -958,7 +832,7 @@ void Task_SlideRoomModelAlongY(CurveTask *task) {
         task->unk4 = 3;
         request_bank2_sound_remapped(NULL, 0xB2);
         task->pose = poses->pose[task->slot];
-        bind_model_slot_to_external_pose_and_copy_current_pose(task->slot, &task->pose);
+        bind_model_slot_to_pose(task->slot, &task->pose);
         break;
     case 1:
         for (i = 0; i < gOptionsHalfRate[0] + 1; i++) {
@@ -984,7 +858,7 @@ void Task_SlideRoomModelAlongY(CurveTask *task) {
         }
         break;
     case 2:
-        unbind_model_slot_and_clear_external_pose_pointer(task->slot);
+        Model_ClearSlotFlag(task->slot);
         poses->pose[task->slot] = task->pose;
         Task_Free(task);
         break;
@@ -996,7 +870,10 @@ void Task_SlideRoomModelAlongY(CurveTask *task) {
 /* Runs the lift of a puzzle room while a player is in room 62: it raises or lowers the room's models, and when its
    time is up sets its event flag and ends. A draft: the same instructions, other registers.
    File 1 only. */
-#ifdef NON_MATCHING /* REG-ONLY, 17 words off: same 193 instructions; in the group loop the original keeps the group counter in a2, the constant 5 in a1 and the model offset in a0, mine uses t0, a0 and a1 */
+/* REG-ONLY, 17 words off: same 193 instructions; in the group loop the original keeps the group counter in a2, the
+   constant 5 in a1 and the model offset in a0, mine uses t0, a0 and a1
+   File 1 only. */
+#ifdef NON_MATCHING
 #ifdef VERSION_F1
 void Job_MoveRoomLift(LiftJob *job) {
     s32 *args = job->args;
@@ -1048,7 +925,8 @@ void Job_MoveRoomLift(LiftJob *job) {
                 s32 model = *first + j;
 
                 if (model != 5) {
-                    ((f32 *)(scene + (model << 6) + 0xB20))[13] = ((f32 *)(scene + (model << 6) + 0x4D30))[13] + job->offset;
+                    ((f32 *)(scene + (model << 6) + 0xB20))[13] = ((f32 *)(scene + (model << 6) + 0x4D30))[13]
+                            + job->offset;
                 }
             }
         }
@@ -1081,13 +959,13 @@ void Zone_StartKind1ForPlayer(Thing *t) {
 
     close_status_menu();
     request_bank2_sound_remapped(NULL, 0xB8);
-    proxy = find_linked_interaction_proxy_kind_one_by_id_candidate(0);
+    proxy = Zone_FindKind1ById(0);
     *(s32 *)(proxy + 0x44) = w->id;
     *(s32 *)(proxy + 0x48) = *(u8 *)0x48BF7D + 1;
     *(DrawObjFull **)(proxy + 0x34) = &gPlayers[*(u8 *)0x48BF7D];
     proxy[0x3E] = proxy[0x31];
     PlayerFlag_Put(w->flag, 1, t->parts[12]);
-    dispatch_linked_collision_proxy_callback_from_type_high_bit_candidate(proxy);
+    Zone_RunKindCallback(proxy);
 }
 
 /* Spawns the three-part effect at a table spot for each of the job's five numbers that is set (1 based), then ends
@@ -1168,9 +1046,6 @@ typedef struct {
     u16 pad4;
 } ReturnRoute;
 
-typedef struct {
-    f32 v[3];
-} RouteSpot;
 
 /* The part of an interaction proxy this job reads: its zone first, then where to stand. */
 typedef struct {
@@ -1182,9 +1057,7 @@ typedef struct {
 } RouteProxy;
 
 extern ReturnRoute D_007082F0[7];
-extern u16 D_003065AC[];
 s32 Zone_Contains(void *z, f32 *p);
-void func_829640(f32 *out, DrawObjFull *o); /* copy_actor_destination_xyz, in SINGLE.BIN */
 void set_actor_xyz_and_clear_delta(DrawObjFull *o, f32 *pos);
 
 #ifdef VERSION_F1
@@ -1212,7 +1085,7 @@ void Job_WalkPlayerOutOfRoom(Job *j) {
         }
         j->step = 1;
         j->unkC = i;
-        e = (RouteProxy *)find_linked_interaction_proxy_kind_one_by_id_candidate(D_007082F0[j->unkC].proxy);
+        e = (RouteProxy *)Zone_FindKind1ById(D_007082F0[j->unkC].proxy);
         p->unkAEA = 0x3C;
         p->standHeading = e->standHeading;
         *(RouteSpot *)p->standPos = e->standPos;
@@ -1221,7 +1094,7 @@ void Job_WalkPlayerOutOfRoom(Job *j) {
         Actor_QueueReaction(p, 0x1D);
         break;
     case 1:
-        e = (RouteProxy *)find_linked_interaction_proxy_kind_one_by_id_candidate(D_007082F0[j->unkC].proxy);
+        e = (RouteProxy *)Zone_FindKind1ById(D_007082F0[j->unkC].proxy);
         if (!Zone_Contains(e, p->pos)) {
             break;
         }

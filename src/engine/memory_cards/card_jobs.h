@@ -1,3 +1,4 @@
+/* BOTH GAMES | engine > memory cards > card_jobs.h */
 /* The memory card jobs' own data and helpers (card_jobs.c). What starts a job, runs it and reads its result is in
    include/mcjob.h. */
 #ifndef CARD_JOBS_H

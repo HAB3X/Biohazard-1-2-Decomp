@@ -1,5 +1,5 @@
-// cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > rcom > r_eitems_find_item.c */
+// cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > r_eitems_find_item.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_eitems_find.c).
    R_EITEMS_find_item: finds an item by its two keys, from a given position. */
 

@@ -1,45 +1,37 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 1 ONLY | menus > collection > collection_f1.c */
+/* The collection menu (File 1): its backgrounds, layout sprites and reward points. */
 #include "common.h"
 #include "syssave.h"
 #include "demopages.h"
 #include "options.h"
+#include "actor_step.h"
+#include "collection_f2.h"
+#include "sce.h"
+#include "engine_controllers_and_keyboard_decls.h"
+#include "engine_files_and_disc_decls.h"
+#include "engine_memory_cards_decls.h"
+#include "engine_movies_decls.h"
+#include "engine_sound_decls.h"
+#include "engine_text_decls.h"
+#include "menus_character_select_decls.h"
+#include "shared_decls.h"
+#include "menus_types.h"
+#include "src/game/game_flow/room_change/game_phases.h"
+#include "partner_ai_file2.h"
+#include "menus_collection_types.h"
+#include "sprite2d.h"
+#include "engine_drawing_decls.h"
+#include "menus_title_screen_decls.h"
+#include "lobby_rooms_and_floors_f1_decls.h"
+#include "menus_collection_f1_decls.h"
+#include "afs_files_decls.h"
 
 /* File 1's demo menus: text items drawn with draw_collection_layout_sprites. */
 
-typedef struct {
-    s16 id;             /* 0x0: the picture (font entry) */
-    s8 kind;            /* 0x2: 0 a picture, else a filled box */
-    s8 flip;            /* 0x3: mirrored */
-    s16 x;              /* 0x4 */
-    s16 y;              /* 0x6 */
-    s16 w;              /* 0x8 */
-    s16 h;              /* 0xA */
-} MenuText;             /* 0xC */
 
-typedef struct {
-    s32 tex;            /* 0x0: its texture (rescache id - 0x2600) */
-    u16 u, v, w, h;     /* 0x4 */
-} MenuFont;             /* 0xC */
-
-typedef struct {
-    s16 x, y, w, h;
-    u32 color;
-    s16 u0, v0, u1, v1;
-} Sprite2D;
-
-typedef struct {
-    s16 r[4];           /* x0, y0, x1, y1 */
-    u32 c[1];
-} Box2D;
 
 void draw_collection_layout_sprites(MenuText *t, MenuFont *font, s32 n, u32 color);
-s32 rescache_lookup_current(s32 id);
-void set_blend_mode(s32 a, s32 b);
-void flSetRenderState(s32 cmd, u32 arg);
-s32 flReloadTexture(s32 n, s32 *handles);
-s32 Sprite2D_DrawTexRectScreen(Sprite2D *s);
-s32 Sprite2D_DrawRectScreen();
 void create_text_message_unless_suppressed(s32 a, s32 x, s32 y, s32 b, s32 c, const char *text);
 
 MenuFont gCollectionFonts[74] = {
@@ -268,7 +260,7 @@ typedef struct {
     s32 value;          /* 0xC */
 } MenuNum;
 
-/* value as decimal digits (strings 0x15 on), right to left from D_0055CF08's place.
+/* value as decimal digits (strings 0x15 on), right to left from the place of gCollectionLayout[22].
    File 1 only. */
 void draw_collection_reward_points_decimal(MenuNum *m) {
     MenuText t = gCollectionLayout[22];
@@ -342,20 +334,18 @@ void draw_collection_layout_sprites(MenuText *t, MenuFont *font, s32 n, u32 colo
     }
 }
 
-extern void *D_0023BE40;        /* the demo work */
 void stop_three_stream_channels(void);
-void request_bank_twelve_sound_by_event(s32 id);
 
-/* Clears the music stream pointer and stops the three stream channels.
+/* Lets go of the demo work (gDemoWork = NULL) and stops the three stream channels.
    File 1 only. */
-void func_0054BFE0(void) {
-    D_0023BE40 = NULL;
+void DemoWork_Release(void) {
+    gDemoWork = NULL;
     stop_three_stream_channels();
 }
 
 /* A menu cursor moved by up (4) or down (8) step at a time within 0..max-1; a sound when it moves.
    File 1 only. */
-s32 func_0054A700(u16 keys, s32 cur, s32 max, s32 step) {
+s32 Demo_MoveListCursor(u16 keys, s32 cur, s32 max, s32 step) {
     s32 old = cur;
 
     if ((keys & 4) && cur - step >= 0) {
@@ -370,10 +360,7 @@ s32 func_0054A700(u16 keys, s32 cur, s32 max, s32 step) {
     return cur;
 }
 
-/* A menu's per-frame step: state D_005A4420[0] 0 runs dispatch_collection_state on it, 1 advances c[1]. */
-extern u8 D_005A4420[];
 void dispatch_collection_state(u8 *s);
-void clear_message_queue(void);
 
 /* Collection menu task: clears the text queue and runs the menu's current state.
    File 1 only. */
@@ -392,62 +379,44 @@ void run_collection_menu_task(s8 *c) {
 /* A menu's state (D_005A4420; 0x48 bytes): its step and a frame count. */
 typedef struct {
     u8 unk0;
-    u8 unk1;            /* 0x01: the screen (D_0055FAF0) */
+    u8 screen;          /* 0x01: the screen (D_0055FAF0) */
     u8 step;            /* 0x02 */
     u8 sub;             /* 0x03 */
-    s8 unk4;            /* 0x04: which list (gRecordLists) */
+    s8 list;            /* 0x04: which list (gRecordLists) */
     s8 unk5;            /* 0x05 */
-    s16 unk6;           /* 0x06: the entry picked */
+    s16 pick;           /* 0x06: the entry picked */
     s16 wait;           /* 0x08: frames left */
     u8 unkA[0xC - 0xA];
     s32 value;          /* 0x0C: the number shown (draw_collection_reward_points_decimal) */
-    s16 unk10;          /* 0x10: the first entry of the page shown */
-    s16 unk12;          /* 0x12: frames left (stops at 0) */
+    s16 top;            /* 0x10: the first entry of the page shown */
+    s16 timer;          /* 0x12: frames left (stops at 0) */
     u8 unk14[4];
     s32 low;            /* 0x18: value counts down to this */
     s32 rate;           /* 0x1C */
-    s16 unk20;          /* 0x20: the pages in all the records seen (build_purchased_picture_page_counts) */
-    s16 unk22;          /* 0x22: the page shown, among those */
-    s16 unk24;          /* 0x24: the record shown */
-    s16 unk26;          /* 0x26: its page */
-    s8 unk28;           /* 0x28: the record list picked */
-    s8 unk29;           /* 0x29: its record */
-    s8 unk2A;           /* 0x2A: the first list shown */
-    s8 unk2B;           /* 0x2B: the first record shown */
-    s8 unk2C;           /* 0x2C: lists */
-    s8 cursor;          /* 0x2D: unk6's line among the ones shown */
+    s16 pageCount;      /* 0x20: the pages in all the records seen (build_purchased_picture_page_counts) */
+    s16 page;           /* 0x22: the page shown, among those */
+    s16 record;         /* 0x24: the record shown */
+    s16 recordPage;     /* 0x26: its page */
+    s8 recordList;      /* 0x28: the record list picked */
+    s8 listRecord;      /* 0x29: its record */
+    s8 firstList;       /* 0x2A: the first list shown */
+    s8 firstRecord;     /* 0x2B: the first record shown */
+    s8 listCount;       /* 0x2C: lists */
+    s8 cursor;          /* 0x2D: pick's line among the ones shown */
     s8 first;           /* 0x2E: the first line shown */
     s8 lines;           /* 0x2F */
     u8 unk30[0x35 - 0x30];
     s8 unk35;           /* 0x35 */
-    u8 unk36;           /* 0x36: the points didn't cover a record */
+    u8 shortOfPoints;   /* 0x36: the points didn't cover a record */
     u8 unk37[2];
-    s8 unk39;           /* 0x39: the picked line is not lit */
-    s8 unk3A;           /* 0x3A: a record was bought */
+    s8 unlit;           /* 0x39: the picked line is not lit */
+    s8 bought;          /* 0x3A: a record was bought */
     u8 unk3B;
     s32 music;          /* 0x3C: the menu's movie runs */
     s32 frames;         /* 0x40 */
     s32 paused;         /* 0x44 */
 } MenuState;            /* 0x48 */
 
-/* An entry of the records lists (0x14 bytes). */
-typedef struct {
-    s8 who;             /* 0x00: -1: all three */
-    u8 unk1;
-    u16 bit;            /* 0x02: its flag */
-    s32 cost;           /* 0x04: the points to buy it */
-    u8 unk8[0x10 - 8];
-    u16 id;             /* 0x10 */
-    u8 unk12[2];
-} RecordEntry;
-
-typedef struct {
-    u16 id;
-    u16 unk2;
-} RecordLine;
-
-extern u32 D_00305E54[][8];             /* gSystemSave.seen */
-extern s32 gMenuPad[];                /* buttons pressed */
 RecordEntry D_0055BEF0[16] = {
     { 0, 0, 0x9B, 1000, { 0x9E, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, 1, { 0x00, 0x00 } },
     { 0, 0, 0x9C, 1000, { 0x9F, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, 2, { 0x00, 0x00 } },
@@ -467,27 +436,9 @@ RecordEntry D_0055BEF0[16] = {
     { 0, 0, 0xAA, 2000, { 0xAD, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, 16, { 0x00, 0x00 } },
 };
 extern RecordEntry *gRecordLists[];       /* per list */
-extern RecordLine D_005A4080[];
 extern void (*D_0055FAF0[])(u8 *s);     /* the screens' steps */
 extern void (*D_0055FB80[])(MenuState *m);
 
-typedef struct {
-    u8 unk0[4];
-    u16 pick;           /* 0x04: the records menu's line */
-    u8 unk6[0x18 - 6];
-    s32 tex[0x10];      /* 0x18 */
-    s32 unk58;          /* 0x58 */
-    u8 unk5C[4];
-    s32 unk60;          /* 0x60 */
-    u8 unk64[0x154 - 0x64];
-    s32 wait;           /* 0x154: frames left */
-    u8 unk158[4];
-    s32 unk15C;         /* 0x15C */
-} MenuWork;
-typedef struct {
-    s16 x;
-    s16 y;
-} MenuPos;
 MenuText D_0055A5F0[9] = {
     { 2, 0, 0, 0, 32, 640, 384 },
     { 3, 0, 0, 0, 32, 144, 56 },
@@ -499,69 +450,22 @@ MenuText D_0055A5F0[9] = {
     { 0, 1, 0, 160, 176, 320, 32 },
     { 0, 1, 0, 160, 216, 320, 32 },
 };
-extern MenuPos D_0055A5A0[];
 extern char *D_0055A5D0[];
-extern u32 D_0023A448;            /* a box's colour, and the picked one's */
-extern u32 D_0023A44C;
-s32 strlen(const char *s);
-extern void *D_0023BE40;        /* the demo work */
-void func_0054BFF0(MenuText *t, s32 n, u32 color);
-void set_font_square_size(s32 a);
-void set_active_font_cursor_xy(s32 x, s32 y);
-void set_active_font_draw_order(s32 a);
-void set_active_font_palette_index(s32 a);
-void set_active_font_packed_rgba(u32 color);
-void draw_text_at_cursor(char *s);
-void Movie_StopAndDestroy(void);
-void switch_file_source_hdd_or_disc(s32 install);
-void AreaFade_Start(s32 n);
+void MenuText_DrawList(MenuText *t, s32 n, u32 color);
 void stop_three_stream_channels(void);
-void request_bank_twelve_sound_by_event(s32 id);
-extern MenuPos D_0055A4A0[];        /* where each line's text goes */
-extern MenuText D_0055A4B0[];       /* the boxes (6, one lit, the rest) */
-extern MenuText D_0055A4F8[];
-extern MenuText D_0055A504[];
-extern MenuText D_0055A510[];
-extern MenuText D_0055A51C[];
 char *D_0055B1E0[4] = {
     "HDD SETTINGS", "DVD-ROM",
     "HDD", ":EXIT",
 };
 extern char *D_0055B1F0[][2];       /* per setting: the two prompt lines (first) ... */
-extern char *D_0055B1F4[][2];       /* ... and (second) */
-extern u8 gFilesFromHddOption[];             /* the setting this screen changes */
 
-/* The settings screens' view of the screen work (D_0023BE40). */
-typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u8 step;                /* 0x2 */
-    u8 unk3;
-    u8 unk4[2];
-    u16 line;               /* 0x6: the picked line */
-    u16 unk8;
-    u16 unkA;
-    u8 sound;               /* 0xC: mono or stereo */
-    u8 bgmVol;              /* 0xD */
-    u8 seVol;               /* 0xE */
-    u8 padType;             /* 0xF: controller layout A to F */
-    u8 vibration;           /* 0x10 */
-    u8 brightness;          /* 0x11: being set */
-    s8 adjustX;             /* 0x12: the screen position being set */
-    s8 adjustY;             /* 0x13 */
-    u8 savedBrightness;     /* 0x14: as it was on entry */
-    u8 unk15;
-    u8 unk16[0x15C - 0x16];
-    s32 unk15C;             /* 0x15C */
-    s32 timer;              /* 0x160: frames left in the step */
-} SettingsScreenWork;
 
-#define SUB ((SettingsScreenWork *)D_0023BE40)
+#define SUB (&gDemoWork->settings)
 
 /* Clears the sub-screen's step and cursor, back to the menu (static, defined before its callers: they keep v0
    free of their own temporaries across the call).
    File 1 only. */
-static void func_00549AC0(void) {
+static void Menu_ClearSubScreen(void) {
     SUB->unk3 = 0;
     SUB->step = 0;
     SUB->unk1 = 0;
@@ -573,7 +477,6 @@ static void func_00549AC0(void) {
 /* The disc or hard disk screen (where the game reads its files): fades in, Circle (0x10) takes the choice, left and
    right (4, 8) switch it, fades out and leaves; draws itself.
    File 1 only. */
-void step_disc_source_screen(void *unused, u16 pressed);
 void step_disc_source_screen(void *unused, u16 pressed) {
     s32 i;
     SettingsScreenWork *w = SUB;
@@ -616,19 +519,19 @@ void step_disc_source_screen(void *unused, u16 pressed) {
         break;
     case 4:
         if (--w->timer == 0) {
-            func_00549AC0();
+            Menu_ClearSubScreen();
             return;
         }
         break;
     }
-    func_0054BFF0(D_0055A4B0, 6, -1);
-    func_0054BFF0(D_0055A4F8, 1, D_0023A44C);
+    MenuText_DrawList(D_0055A4B0, 6, -1);
+    MenuText_DrawList(D_0055A4F8, 1, D_0023A44C);
     if (gFilesFromHddOption[0] == 0) {
-        func_0054BFF0(D_0055A504, 1, -1);
+        MenuText_DrawList(D_0055A504, 1, -1);
     } else {
-        func_0054BFF0(D_0055A510, 1, -1);
+        MenuText_DrawList(D_0055A510, 1, -1);
     }
-    func_0054BFF0(D_0055A51C, 0xA, -1);
+    MenuText_DrawList(D_0055A51C, 0xA, -1);
     set_active_font_draw_order(-2);
     set_font_square_size(0x18);
     set_active_font_palette_index(0);
@@ -654,20 +557,20 @@ void step_disc_source_screen(void *unused, u16 pressed) {
 /* The records menu drawn: its boxes, the picked line lit, title and prompts (as File 2's
    draw_records_menu).
    File 1 only. */
-void func_00552410(void *work) {
+void RecordsMenu_Draw(void *work) {
     MenuText box;
     s32 i;
     s32 x;
     s32 y;
     s32 w;
 
-    func_0054BFF0(D_0055A5F0, 7, -1);
+    MenuText_DrawList(D_0055A5F0, 7, -1);
     for (i = 0; i < 2; i++) {
         box = D_0055A5F0[i + 7];
-        if (i == ((MenuWork *)D_0023BE40)->pick) {
-            func_0054BFF0(&box, 1, D_0023A44C);
+        if (i == (&gDemoWork->menu)->pick) {
+            MenuText_DrawList(&box, 1, D_0023A44C);
         } else {
-            func_0054BFF0(&box, 1, D_0023A448);
+            MenuText_DrawList(&box, 1, D_0023A448);
         }
     }
     set_active_font_draw_order(-2);
@@ -689,6 +592,78 @@ void func_00552410(void *work) {
     }
     set_active_font_cursor_xy(D_0055A5A0[6].x, D_0055A5A0[6].y);
     draw_text_at_cursor(D_0055A5D0[6]);
+}
+
+/* The record page drawn: its boxes with the page's tab lit, the scroll bar (pieces of 16 down its length), the
+   title for the kind of play, the prompts, and the heading with up to twelve lines from the first one shown.
+   File 1 only. */
+void func_00552840(DemoScreenWork *work) {
+    MenuText box;
+    s32 line;
+    s32 n;
+    s32 y;
+    s32 j;
+    s32 first;
+    s16 down;
+    s32 i;
+
+    MenuText_DrawList(D_0055A660, 0x14, -1);
+    for (i = 0; i < 5; i++) {
+        if (i == (&gDemoWork->records)->page) {
+            box = D_0055A660[i + 0x14];
+            MenuText_DrawList(&box, 1, D_0023A44C);
+        }
+    }
+    MenuText_DrawList(&D_0055A660[25], 0xA, -1);
+    box = D_0055A660[35];
+    n = (s32)gDemoWork->list.bar;
+    if (n >= 0) {
+        down = (f32)(u32)(&gDemoWork->records)->scroll * gDemoWork->list.step;
+        box.y = box.y + down;
+        box.h = 0x10;
+        for (;;) {
+            MenuText_DrawList(&box, 1, -1);
+            if (n - 0x10 <= 0) {
+                if (n <= 0) {
+                    break;
+                }
+                box.h = n;
+                n = 0;
+            } else {
+                n -= 0x10;
+            }
+            box.y += 0x10;
+        }
+    }
+    set_active_font_draw_order(-2);
+    set_font_square_size(0x18);
+    set_active_font_palette_index(0);
+    set_active_font_packed_rgba(0x80808080);
+    i = (&gDemoWork->records)->kind;
+    set_active_font_cursor_xy(D_0055A5A0[i + 8].x, D_0055A5A0[i + 8].y);
+    draw_text_at_cursor(D_0055A5D0[i + 1]);
+    set_font_square_size(0x14);
+    for (i = 4; i < 6; i++) {
+        set_active_font_cursor_xy(D_0055A5A0[i].x, D_0055A5A0[i].y);
+        draw_text_at_cursor(D_0055A5D0[i]);
+    }
+    set_font_square_size(0x14);
+    y = 0x86;
+    first = (&gDemoWork->records)->scroll;
+    set_active_font_cursor_xy(0x28, y);
+    set_active_font_packed_rgba(0x80808080);
+    draw_text_with_colour_tags(gRecordPageLines[0], 0x28, y, 0x14);
+    y += 0x14;
+    for (j = 1; j < 13; j++) {
+        line = first + j;
+        if (!(line < work->records.lines)) {
+            break;
+        }
+        set_active_font_cursor_xy(0x28, y);
+        set_active_font_packed_rgba(0x80808080);
+        draw_text_with_colour_tags(gRecordPageLines[line], 0x28, y, 0x14);
+        y += 0x14;
+    }
 }
 
 /* Clears the collection menu's state.
@@ -735,7 +710,7 @@ void finish_collection_purchase_delay(MenuState *m) {
 void finish_collection_insufficient_points(MenuState *m) {
     if (--m->wait <= 0) {
         m->step = 3;
-        m->unk36 = 0;
+        m->shortOfPoints = 0;
     }
 }
 
@@ -751,9 +726,9 @@ void finish_collection_purchase_close_delay(MenuState *m) {
 /* Counts the cursor's blink timer down to zero.
    File 1 only. */
 void tick_collection_cursor_blink_countdown(MenuState *m) {
-    if (m->unk12 != 0) {
-        if (--m->unk12 <= 0) {
-            m->unk12 = 0;
+    if (m->timer != 0) {
+        if (--m->timer <= 0) {
+            m->timer = 0;
         }
     }
 }
@@ -769,11 +744,13 @@ typedef struct {
     u8 mode;            /* 0x35 */
 } MenuFade;
 
-/* File 1 only. */
-u8 animate_collection_modal_open_or_close(MenuFade *f, s32 in) {
+/* One frame of the collection modal's cover fade, with sound: opening (closing 0) takes the cover's alpha from 0xFF
+   down to 0, closing (closing 1) takes it from 0 up to 0xFF; returns 1 once the fade has finished.
+   File 1 only. */
+u8 animate_collection_modal_open_or_close(MenuFade *f, s32 closing) {
     u8 done = 0;
 
-    if (in) {
+    if (closing) {
         switch (f->state) {
         case 0:
             f->state++;
@@ -842,7 +819,8 @@ u8 animate_collection_modal_open_or_close(MenuFade *f, s32 in) {
     return done;
 }
 
-/* Draws n menu items like draw_collection_layout_sprites, with the title's fonts (D_00559690, textures from the demo work's list
+/* Draws n menu items like draw_collection_layout_sprites, with the title's fonts (D_00559690, textures from the demo
+   work's list
    at 0x18; entry 2 is left out while its 0x15C is set). */
 MenuFont D_00559690[58] = {
     { 0, 0, 0, 512, 384 },
@@ -905,8 +883,9 @@ MenuFont D_00559690[58] = {
     { 0, 280, 432, 16, 16 },
 };
 
-/* File 1 only. */
-void func_0054BFF0(MenuText *t, s32 n, u32 color) {
+/* Draws n menu texts in color: the textured ones from their font entry (D_00559690), the others as filled boxes.
+   File 1 only. */
+void MenuText_DrawList(MenuText *t, s32 n, u32 color) {
     s32 tex;
     Box2D b;
     Sprite2D s;
@@ -925,10 +904,10 @@ void func_0054BFF0(MenuText *t, s32 n, u32 color) {
         if (t->kind == 0) {
             f = &D_00559690[t->id];
             sp = &s;
-            if (((MenuWork *)D_0023BE40)->unk15C != 0 && t->id == 2) {
+            if ((&gDemoWork->menu)->unk15C != 0 && t->id == 2) {
                 continue;
             }
-            tex = ((MenuWork *)D_0023BE40)->tex[f->tex];
+            tex = (&gDemoWork->menu)->tex[f->tex];
             if (tex == 0) {
                 continue;
             }
@@ -965,7 +944,6 @@ void func_0054BFF0(MenuText *t, s32 n, u32 color) {
     }
 }
 
-extern DemoPages *D_0023BE44;
 MenuText D_0055A250[16] = {
     { 2, 0, 0, 0, 32, 640, 384 },
     { 3, 0, 0, 0, 32, 144, 56 },
@@ -984,17 +962,9 @@ MenuText D_0055A250[16] = {
     { 29, 0, 0, 80, 112, 480, 184 },
     { 0, 0, 0, 0, 0, 0, 0 },
 };
-extern char *D_0023A780;        /* the page's heading */
-void set_font_square_size(s32 a);
-void set_active_font_cursor_xy(s32 x, s32 y);
-void set_active_font_draw_order(s32 a);
-void set_active_font_palette_index(s32 a);
-void set_active_font_packed_rgba(u32 color);
-void draw_text_at_cursor(char *s);
-s32 strlen(const char *s);
 
-void func_0054CDD0(void);
-void func_0054CEC0(void);
+void HddInstall_DrawFrame(void);
+void HddInstall_DrawProgress(void);
 /* The demo's task work: the title's, with the demo work after it. */
 typedef struct {
     u8 unk0;
@@ -1005,59 +975,22 @@ typedef struct {
     u16 pressed;        /* 0x58: buttons pressed (sticks too) */
     u16 held;           /* 0x5A: passed on with pressed */
     u8 unk5C[0x224 - 0x5C];
-    u8 demo[0x188];     /* 0x224: D_0023BE40 */
+    u8 demo[0x188];     /* 0x224: gDemoWork */
 } DemoTask;
-extern u8 *gOptionsWorkMemory[];            /* (Options) work buffer */
-void AreaFade_Start(s32 n);
-void load_download_sound_bank(void);
-void load_start_sound_bank(void);
 void flSndAllStop(void);
-void AreaFade_ResetAndClearPause(void);
-void clear_session_byte_3243CD(void);
-void return_to_main_menu();
-void func_0054BFE0(void);
+void DemoWork_Release(void);
 
-/* The options screen's work (D_0023BE40, at the task's 0x224). */
-typedef struct {
-    u8 unk0;
-    u8 step;            /* 0x01 */
-    s8 unk2;
-    u8 unk3;
-    u16 cursor;         /* 0x04: the picked line */
-    u8 unk6[0x18 - 6];
-    s32 unk18;          /* 0x18: the textures */
-    s32 unk1C;
-    s32 unk20;
-    u8 unk24[0x154 - 0x24];
-    s32 timer;          /* 0x154: frames left in the step */
-    u8 unk158[4];
-    s32 unk15C;
-    u8 unk160[0x168 - 0x160];
-    s32 itemCount;      /* 0x168: lines to pick from */
-    s32 extended;       /* 0x16C: set when the longer list is shown */
-    u8 unk170[0x17C - 0x170];
-    s32 unk17C;         /* 0x17C: frames counted while unk15C is set (and flag 0x52 clear) */
-    s32 unk180;
-    u8 unk184[4];
-} OptionWork;           /* 0x188 */
 
-#define OPT ((OptionWork *)D_0023BE40)
+#define OPT (&gDemoWork->option)
 
-extern u8 D_003065A1[];
-extern u8 gUnsavedChanges[];
 s32 disabled_feature_query_zero(s32 id);
-void func_001C0940(s32 a, s32 b);
-s32 func_001C0C20(void);
-void Movie_Destroy(void);
-void Movie_StartOptionsLoop(void);
-void func_005498E0(void);
 void step_options_menu(DemoTask *w, u16 pressed, u16 held);
 
 /* The options screen: sets its work up from the task (picking itemCount and extended by flag 0x52 and D_003065A1),
    runs it (step_options_menu); while unk15C is set it counts frames, calling Movie_Destroy after 108000 and
-   Movie_StartOptionsLoop ten later, over again. It leaves through func_001C0940 when gUnsavedChanges is set.
+   Movie_StartOptionsLoop ten later, over again. It leaves through Card_SetUpScreen when gUnsavedChanges is set.
    File 1 only. */
-void func_00549690(DemoTask *w) {
+void Options_RunScreen(DemoTask *w) {
     u16 pressed = w->pressed;
     u16 held = w->held;
 
@@ -1065,10 +998,10 @@ void func_00549690(DemoTask *w) {
     default:
         return;
     case 0:
-        D_0023BE40 = w->demo;
+        gDemoWork = (DemoScreenWork *)w->demo;
         gUnsavedChanges[0] = 0;
-        memset(D_0023BE40, 0, sizeof(OptionWork));
-        func_005498E0();
+        memset(gDemoWork, 0, sizeof(OptionWork));
+        Title_SaveDemoOptions();
         OPT->unk18 = w->tex[0];
         OPT->unk1C = w->tex[1];
         OPT->unk20 = w->tex[3];
@@ -1112,15 +1045,15 @@ void func_00549690(DemoTask *w) {
     case 2:
         if (gUnsavedChanges[0] != 0) {
             w->sub++;
-            func_001C0940(1, 1);
+            Card_SetUpScreen(1, 1);
         } else {
-            func_0054BFE0();
+            DemoWork_Release();
             return_to_main_menu(w);
         }
         break;
     case 3:
-        if (func_001C0C20() == 0) {
-            func_0054BFE0();
+        if (SaveScreen_Run() == 0) {
+            DemoWork_Release();
             return_to_main_menu(w);
         }
         break;
@@ -1155,8 +1088,6 @@ s16 D_00559A00[8][4] = {
     { 240, 356, 160, 32 },
     { 0, 0, 0, 0 },
 };
-extern s16 D_005599E0[][2];
-extern s16 D_00559A40[][2];
 extern char *D_0055B050[];
 char *D_0055B070[8] = {
     "OPTIONS", "CONTROLLER SETTINGS",
@@ -1164,34 +1095,27 @@ char *D_0055B070[8] = {
     "SCREEN ADJUST", "SAVE/LOAD",
     "EXIT", 0,
 };
-void Frame_RunSystemFrames(s32 n);
-void Movie_StopAndDestroy(void);
 void step_pad_settings_screen(DemoTask *w, u16 pressed, u16 held);
 void step_sound_settings_screen(DemoTask *w, u16 pressed, u16 held);
 void step_brightness_screen(DemoTask *w, u16 pressed, u16 held);
 void step_position_screen(DemoTask *w, u16 pressed, u16 held);
 void step_save_data_screen(DemoTask *w, u16 pressed, u16 held);
 
-extern s16 D_005599E0[][2];
-extern s16 D_00559A40[][2];
 extern char *D_0055B050[];
-extern char *D_0055B070[];
-void Frame_RunSystemFrames(s32 n);
-void Movie_StopAndDestroy(void);
 void step_pad_settings_screen(DemoTask *w, u16 pressed, u16 held);
 void step_sound_settings_screen(DemoTask *w, u16 pressed, u16 held);
 void step_brightness_screen(DemoTask *w, u16 pressed, u16 held);
 void step_position_screen(DemoTask *w, u16 pressed, u16 held);
 void step_save_data_screen(DemoTask *w, u16 pressed, u16 held);
 
+#pragma push
+#pragma optimization_level 4
 /* The options screen's step: fades in, lets the player pick a line (0x10 jumps to the last line or takes it, 0x20 backs
    out, up and down move), fades out, then runs the picked line's own screen. Steps 2 to 4 draw the lines and their
    texts.
    File 1 only. */
 /* match: level 4 for the delay slots; goto draw shares the one copy of the drawing between steps 2 to 4; the empty
    last cases make the jump tables one entry longer; the cast copies the template a halfword pair at a time. */
-#pragma push
-#pragma optimization_level 4
 void step_options_menu(DemoTask *w, u16 pressed, u16 held) {
     MenuText label;
     s32 i;
@@ -1254,7 +1178,7 @@ void step_options_menu(DemoTask *w, u16 pressed, u16 held) {
             }
         }
     draw:
-        func_0054BFF0(D_00559950, 6, -1);
+        MenuText_DrawList(D_00559950, 6, -1);
         label = *(MenuText *)D_00559998;
         box = OPT->extended == 0 ? D_005599B0[0] : D_00559A00[0];
         for (i = 0; i < OPT->itemCount; i++) {
@@ -1264,9 +1188,9 @@ void step_options_menu(DemoTask *w, u16 pressed, u16 held) {
             label.h = box[3];
             box += 4;
             if (i == OPT->cursor && OPT->step != 0) {
-                func_0054BFF0(&label, 1, D_0023A44C);
+                MenuText_DrawList(&label, 1, D_0023A44C);
             } else {
-                func_0054BFF0(&label, 1, D_0023A448);
+                MenuText_DrawList(&label, 1, D_0023A448);
             }
         }
         set_active_font_draw_order(-2);
@@ -1292,7 +1216,7 @@ void step_options_menu(DemoTask *w, u16 pressed, u16 held) {
                 Movie_StopAndDestroy();
                 OPT->unk15C = 0;
                 Frame_RunSystemFrames(3);
-                AreaFade_ResetAndClearPause();
+                Fade_ResetAll();
                 w->sub++;
                 return;
             } else {
@@ -1353,11 +1277,6 @@ void step_options_menu(DemoTask *w, u16 pressed, u16 held) {
 #undef OPT
 
 
-/* A text's place and width. */
-typedef struct {
-    s16 x, y, w;
-} TextSpan;
-
 MenuText D_00559AE0[52] = {
     { 2, 0, 0, 0, 32, 640, 384 },
     { 3, 0, 0, 0, 32, 144, 56 },
@@ -1412,7 +1331,6 @@ MenuText D_00559AE0[52] = {
     { 52, 0, 0, 456, 116, 20, 16 },
     { 0, 0, 0, 0, 0, 0, 0 },
 };
-extern u32 D_00559D50[];            /* the layout diagram's colour, per layout */
 TextSpan D_00559A60[21] = {
     { 157, 92, 148 },
     { 21, 132, 148 },
@@ -1438,11 +1356,6 @@ TextSpan D_00559A60[21] = {
 };
 extern char *D_0055B090[];          /* the lines */
 extern char **D_0055B140[];         /* each layout's three button lines */
-
-s32 func_0054A610(u16 pad, s32 cur, s32 n, s32 step);
-s32 func_0054A680(u16 pad, s32 cur, s32 n, s32 step);
-void func_0054A0C0(void);
-void start_vibration_pattern_ungated(s32 a, s32 b);
 
 /* step_pad_settings_screen: step controller settings screen.
    The controller settings screen: Circle (0x10) accepts, 0x4000 restores the defaults, up and down pick a line,
@@ -1481,20 +1394,20 @@ void step_pad_settings_screen(DemoTask *w, u16 pressed, u16 held) {
             SUB->vibration = 1;
         } else {
             s32 pad = held | pressed;
-            s32 v = func_0054A610(pad, SUB->line, 2, 1);
+            s32 v = Title_MoveListCursor(pad, SUB->line, 2, 1);
 
             if (v != SUB->line) {
                 SUB->line = v;
             } else {
                 switch (SUB->line) {
                 case 0:
-                    v = func_0054A680(pad, SUB->padType, 6, 1);
+                    v = Title_MoveListCursorWrap(pad, SUB->padType, 6, 1);
                     if (v != SUB->padType) {
                         SUB->padType = v;
                     }
                     break;
                 case 1:
-                    v = func_0054A700(pad, SUB->vibration, 2, 1);
+                    v = Demo_MoveListCursor(pad, SUB->vibration, 2, 1);
                     if (v != SUB->vibration) {
                         SUB->vibration = v;
                         if (SUB->vibration == 1) {
@@ -1522,11 +1435,11 @@ void step_pad_settings_screen(DemoTask *w, u16 pressed, u16 held) {
             if (gOptions.buttonType != x || gOptions.vibration != cur->vibration) {
                 gOptions.buttonType = x;
                 gOptions.vibration = cur->vibration;
-                func_0054A0C0();
+                Title_ApplyDemoOptions();
                 gUnsavedChanges[0] = 1;
-                func_00549AC0();
+                Menu_ClearSubScreen();
             } else {
-                func_00549AC0();
+                Menu_ClearSubScreen();
             }
         }
         return;
@@ -1536,17 +1449,17 @@ void step_pad_settings_screen(DemoTask *w, u16 pressed, u16 held) {
             continue;
         }
         if (t->kind == 0) {
-            func_0054BFF0(t, 1, -1);
+            MenuText_DrawList(t, 1, -1);
         } else if (k >= 7 && k < 9) {
             if (k - 7 == SUB->line) {
-                func_0054BFF0(t, 1, D_0023A44C);
+                MenuText_DrawList(t, 1, D_0023A44C);
             } else {
-                func_0054BFF0(t, 1, D_0023A448);
+                MenuText_DrawList(t, 1, D_0023A448);
             }
         } else if (k >= 0x11 && k < 0x1E) {
-            func_0054BFF0(t, 1, D_00559D50[SUB->padType]);
+            MenuText_DrawList(t, 1, D_00559D50[SUB->padType]);
         } else {
-            func_0054BFF0(t, 1, D_0023A448);
+            MenuText_DrawList(t, 1, D_0023A448);
         }
     }
     set_active_font_draw_order(-2);
@@ -1653,11 +1566,7 @@ MenuPos D_0055A0B0[12] = {
 };
 extern char *D_0055B190[];          /* the lines */
 
-s32 request_stream_or_prior_transition(s32 a, s32 b, s32 c);
 void stop_three_stream_channels(void);
-void apply_stereo_mono_option(s32 sound);
-void apply_bgm_volume(s32 vol);
-void apply_se_volume(s32 vol);
 
 /* The sound screen: Circle (0x10) accepts, 0x4000 restores the defaults; up and down pick output, music and
    effect volume, left and right change them (applied at once); on leaving, changes are kept.
@@ -1701,28 +1610,28 @@ void step_sound_settings_screen(DemoTask *w, u16 pressed, u16 held) {
             apply_se_volume(SUB->seVol);
         } else {
             s32 pad = held | pressed;
-            s32 v = func_0054A610(pad, SUB->line, 3, 1);
+            s32 v = Title_MoveListCursor(pad, SUB->line, 3, 1);
 
             if (v != SUB->line) {
                 SUB->line = v;
             } else {
                 switch (SUB->line) {
                 case 0:
-                    v = func_0054A680(pad, SUB->sound, 2, 1);
+                    v = Title_MoveListCursorWrap(pad, SUB->sound, 2, 1);
                     if (v != SUB->sound) {
                         SUB->sound = v;
                         apply_stereo_mono_option(SUB->sound);
                     }
                     break;
                 case 1:
-                    v = func_0054A700(pad, SUB->bgmVol, 8, 1);
+                    v = Demo_MoveListCursor(pad, SUB->bgmVol, 8, 1);
                     if (SUB->bgmVol != v) {
                         SUB->bgmVol = v;
                         apply_bgm_volume(SUB->bgmVol);
                     }
                     break;
                 case 2:
-                    v = func_0054A700(pad, SUB->seVol, 8, 1);
+                    v = Demo_MoveListCursor(pad, SUB->seVol, 8, 1);
                     if (SUB->seVol != v) {
                         SUB->seVol = v;
                         apply_se_volume(SUB->seVol);
@@ -1751,47 +1660,47 @@ void step_sound_settings_screen(DemoTask *w, u16 pressed, u16 held) {
                 gOptions.sound = x;
                 gOptions.seVol = SUB->seVol;
                 gOptions.bgmVol = SUB->bgmVol;
-                func_0054A0C0();
+                Title_ApplyDemoOptions();
                 gUnsavedChanges[0] = 1;
-                func_00549AC0();
+                Menu_ClearSubScreen();
                 return;
             }
-            func_00549AC0();
+            Menu_ClearSubScreen();
             return;
         }
         break;
     }
     for (i = 0, t = D_00559FA0; i < 13; i++, t++) {
         if (t->kind == 0) {
-            func_0054BFF0(t, 1, -1);
+            MenuText_DrawList(t, 1, -1);
         } else if (i >= 8 && i < 11) {
             if (i - 8 == SUB->line) {
-                func_0054BFF0(t, 1, D_0023A44C);
+                MenuText_DrawList(t, 1, D_0023A44C);
             } else {
-                func_0054BFF0(t, 1, D_0023A448);
+                MenuText_DrawList(t, 1, D_0023A448);
             }
         } else {
-            func_0054BFF0(t, 1, D_0023A448);
+            MenuText_DrawList(t, 1, D_0023A448);
         }
     }
     for (boxY = &box.p[1].b; i < 20; i++, t++) {
         box = *(BoxPairs *)t;
         if (i - 13 < SUB->bgmVol) {
-            func_0054BFF0((MenuText *)&box, 1, -1);
+            MenuText_DrawList((MenuText *)&box, 1, -1);
         } else {
-            func_0054BFF0((MenuText *)&box, 1, 0xFF404040);
+            MenuText_DrawList((MenuText *)&box, 1, 0xFF404040);
         }
         *boxY += 0x30;
-        func_0054BFF0((MenuText *)&box, 1, 0xFF404040);
+        MenuText_DrawList((MenuText *)&box, 1, 0xFF404040);
         if (i - 13 < SUB->seVol) {
-            func_0054BFF0((MenuText *)&box, 1, -1);
+            MenuText_DrawList((MenuText *)&box, 1, -1);
         } else {
-            func_0054BFF0((MenuText *)&box, 1, 0xFF404040);
+            MenuText_DrawList((MenuText *)&box, 1, 0xFF404040);
         }
     }
     for (; i < 22; i++, t++) {
         box = *(BoxPairs *)t;
-        func_0054BFF0((MenuText *)&box, 1, -1);
+        MenuText_DrawList((MenuText *)&box, 1, -1);
     }
     set_active_font_draw_order(-2);
     set_font_square_size(0x18);
@@ -1809,9 +1718,6 @@ void step_sound_settings_screen(DemoTask *w, u16 pressed, u16 held) {
     }
 }
 
-s32 sprintf(char *buf, const char *fmt, ...);
-void func_0054C240(void);
-void Brightness_DrawTint(void);
 void step_brightness_screen(DemoTask *w, u16 pressed, u16 held);
 
 MenuText D_00559D70[20] = {
@@ -1837,17 +1743,15 @@ MenuText D_00559D70[20] = {
     { 53, 0, 0, 272, 418, 40, 16 },
 };       /* the brightness screen's boxes */
 
-#ifdef NON_MATCHING   /* 7 words: below 0x80 the marker's x is loaded after the multiply, not before it */
 extern MenuPos D_00559E60[];        /* each line's place */
 extern char *D_0055B160[];          /* the lines */
 extern f32 D_00239CC4;              /* how far the marker moves per step */
 extern char D_00560E88[], D_00560E90[], D_00560E98[];
 
-void Movie_StopAndDestroy(void);
 
 /* How far the brightness marker moves for v steps.
    File 1 only. */
-static inline s16 MarkerTravel(s32 v) {
+static inline s32 MarkerTravel(s32 v) {
     return D_00239CC4 * v;
 }
 
@@ -1859,7 +1763,7 @@ void step_brightness_screen(DemoTask *w, u16 pressed, u16 held) {
     BoxPairs box;
     s32 v;
     MenuText *t;
-    char buf[0x10];
+    char buf[16];
     s32 old;
     s32 pad;
     u8 *step = &SUB->step;
@@ -1941,13 +1845,13 @@ void step_brightness_screen(DemoTask *w, u16 pressed, u16 held) {
 
             if (cur->savedBrightness != gOptions.brightness) {
                 gOptions.brightness = cur->brightness;
-                func_0054A0C0();
+                Title_ApplyDemoOptions();
                 gUnsavedChanges[0] = 1;
-                func_00549AC0();
+                Menu_ClearSubScreen();
                 return;
             }
             gOptions.brightness = cur->savedBrightness;
-            func_00549AC0();
+            Menu_ClearSubScreen();
             return;
         }
         break;
@@ -1955,11 +1859,11 @@ void step_brightness_screen(DemoTask *w, u16 pressed, u16 held) {
     gOptions.brightness = SUB->brightness;
     for (t = D_00559D70, i = 0; i < 17; i++, t++) {
         if (t->kind == 0) {
-            func_0054BFF0(t, 1, -1);
+            MenuText_DrawList(t, 1, -1);
         } else if (i == 5) {
-            func_0054BFF0(t, 1, D_0023A44C);
+            MenuText_DrawList(t, 1, D_0023A44C);
         } else {
-            func_0054BFF0(t, 1, D_0023A448);
+            MenuText_DrawList(t, 1, D_0023A448);
         }
     }
     box = *(BoxPairs *)t;
@@ -1976,11 +1880,11 @@ void step_brightness_screen(DemoTask *w, u16 pressed, u16 held) {
             box.p[1].a -= d;
         }
     }
-    func_0054BFF0((MenuText *)&box, 1, -1);
+    MenuText_DrawList((MenuText *)&box, 1, -1);
     for (i = 0; i < 2; i++, t++) {
-        func_0054BFF0(t, 1, -1);
+        MenuText_DrawList(t, 1, -1);
     }
-    func_0054C240();
+    Title_DrawColourGrid();
     set_active_font_draw_order(-2);
     set_font_square_size(0x18);
     set_active_font_palette_index(0);
@@ -2000,7 +1904,6 @@ void step_brightness_screen(DemoTask *w, u16 pressed, u16 held) {
     draw_text_at_cursor(buf);
     Brightness_DrawTint();
 }
-#endif
 
 MenuText D_00559E80[22] = {
     { 2, 0, 0, 0, 0, 0, 0 },
@@ -2028,12 +1931,8 @@ MenuText D_00559E80[22] = {
 };       /* the screen position screen's boxes */
 /* Locations of the three screen adjustment labels. */
 MenuPos D_00559F88[] = { { 242, 50 }, { 130, 414 }, { 320, 414 } };
-extern char *D_0055B178[];          /* the lines */
 extern char D_00560ED8[], D_00560EE0[], D_00560EE8[];   /* the sideways offset: zero, positive, negative */
 extern char D_00560EF0[], D_00560EF8[], D_00560F00[];   /* the same, up and down */
-
-char *strcpy(char *dst, const char *src);
-void set_screen_adjust(s32 x, s32 y);
 
 /* The screen position screen: the directions (held: 8 right, 4 left, 2 down, 1 up) move the picture, 0x4000 centres
    it, Circle (0x10) keeps it.
@@ -2041,7 +1940,7 @@ void set_screen_adjust(s32 x, s32 y);
 void step_position_screen(DemoTask *w, u16 pressed, u16 held) {
     s32 i;
     MenuText *t;
-    char buf[0x10];
+    char buf[16];
     s32 v;
 
     switch (SUB->step) {
@@ -2108,21 +2007,21 @@ void step_position_screen(DemoTask *w, u16 pressed, u16 held) {
             if (x != gOptions.adjustX || cur->adjustY != gOptions.adjustY) {
                 gOptions.adjustX = x;
                 gOptions.adjustY = cur->adjustY;
-                func_0054A0C0();
+                Title_ApplyDemoOptions();
                 gUnsavedChanges[0] = 1;
-                func_00549AC0();
+                Menu_ClearSubScreen();
                 return;
             }
-            func_00549AC0();
+            Menu_ClearSubScreen();
             return;
         }
         break;
     }
     for (i = 0, t = D_00559E80; i < 22; i++, t++) {
         if (t->kind == 0) {
-            func_0054BFF0(t, 1, -1);
+            MenuText_DrawList(t, 1, -1);
         } else {
-            func_0054BFF0(t, 1, D_0023A448);
+            MenuText_DrawList(t, 1, D_0023A448);
         }
     }
     set_active_font_draw_order(-2);
@@ -2196,13 +2095,7 @@ MenuText D_0055A170[16] = {
     { 29, 0, 0, 112, 144, 416, 136 },
     { 0, 0, 0, 0, 0, 0, 0 },
 };
-extern MenuPos D_0055A230[];        /* each line's place */
 extern char *D_0055B1C0[];          /* the lines */
-extern u8 gAutosaveOn[];             /* auto save is on */
-
-void func_001C0940(s32 slot, s32 task);
-s32 func_001C0C20(void);
-void func_005498E0(void);
 
 /* The save data screen: save, load, or auto save on and off (left and right on the third line); Circle (0x10)
    leaves. Saving and loading show a message while the memory card task runs.
@@ -2272,26 +2165,26 @@ void step_save_data_screen(DemoTask *w, u16 pressed, u16 held) {
         }
         break;
     case 3:
-        func_001C0940(1, 1);
+        Card_SetUpScreen(1, 1);
         SUB->step = 5;
         break;
     case 4:
-        func_001C0940(1, 2);
+        Card_SetUpScreen(1, 2);
         SUB->step = 7;
         break;
     case 5:
-        if (func_001C0C20() == 0) {
-            func_005498E0();
+        if (SaveScreen_Run() == 0) {
+            Title_SaveDemoOptions();
             SUB->step = 2;
         }
         break;
     case 6:
-        func_001C0940(1, 3);
+        Card_SetUpScreen(1, 3);
         SUB->step = 5;
         break;
     case 7:
-        if (func_001C0C20() == 0) {
-            func_005498E0();
+        if (SaveScreen_Run() == 0) {
+            Title_SaveDemoOptions();
             SUB->step = 2;
         }
         break;
@@ -2302,7 +2195,7 @@ void step_save_data_screen(DemoTask *w, u16 pressed, u16 held) {
         break;
     case 9:
         if (--SUB->timer == 0) {
-            func_00549AC0();
+            Menu_ClearSubScreen();
             return;
         }
         break;
@@ -2313,20 +2206,20 @@ void step_save_data_screen(DemoTask *w, u16 pressed, u16 held) {
     case 2:
     case 8:
     case 9:
-        func_0054BFF0(D_0055A0E0, 6, -1);
+        MenuText_DrawList(D_0055A0E0, 6, -1);
         for (i = 6, t = D_0055A128; i < 9; i++, t++) {
             if (i - 6 == SUB->line) {
-                func_0054BFF0(t, 1, D_0023A44C);
+                MenuText_DrawList(t, 1, D_0023A44C);
             } else {
-                func_0054BFF0(t, 1, D_0023A448);
+                MenuText_DrawList(t, 1, D_0023A448);
             }
         }
         if (gAutosaveOn[0] == 1) {
-            func_0054BFF0(D_0055A14C, 1, -1);
+            MenuText_DrawList(D_0055A14C, 1, -1);
         } else {
-            func_0054BFF0(D_0055A158, 1, -1);
+            MenuText_DrawList(D_0055A158, 1, -1);
         }
-        func_0054BFF0(D_0055A164, 1, -1);
+        MenuText_DrawList(D_0055A164, 1, -1);
         set_active_font_draw_order(-2);
         set_font_square_size(0x18);
         set_active_font_palette_index(0);
@@ -2348,7 +2241,7 @@ void step_save_data_screen(DemoTask *w, u16 pressed, u16 held) {
     case 5:
     case 6:
     case 7:
-        func_0054BFF0(D_0055A170, 0xF, -1);
+        MenuText_DrawList(D_0055A170, 0xF, -1);
         set_active_font_draw_order(-2);
         set_font_square_size(0x18);
         set_active_font_palette_index(0);
@@ -2359,28 +2252,28 @@ void step_save_data_screen(DemoTask *w, u16 pressed, u16 held) {
     }
 }
 
-/* The demo screen's pages: sets its work up, runs the pages (func_0054C370) until page 100, then
+/* The demo screen's pages: sets its work up, runs the pages (HddInstall_RunPage) until page 100, then
    goes back to the title.
    File 1 only. */
-void func_0054CBB0(DemoTask *w) {
+void HddInstall_RunScreen(DemoTask *w) {
     u16 pressed = w->pressed;
 
     switch (w->sub) {
     case 0:
-        D_0023BE40 = w->demo;
-        memset(D_0023BE40, 0, 0x188);
-        ((MenuWork *)D_0023BE40)->tex[0] = w->tex[0];
-        ((MenuWork *)D_0023BE40)->tex[1] = w->tex[1];
-        ((MenuWork *)D_0023BE40)->tex[2] = w->tex[2];
-        ((MenuWork *)D_0023BE40)->tex[3] = w->tex[3];
-        ((MenuWork *)D_0023BE40)->unk58 = 0;
-        ((MenuWork *)D_0023BE40)->unk60 = 0;
+        gDemoWork = (DemoScreenWork *)w->demo;
+        memset(gDemoWork, 0, 0x188);
+        (&gDemoWork->menu)->tex[0] = w->tex[0];
+        (&gDemoWork->menu)->tex[1] = w->tex[1];
+        (&gDemoWork->menu)->tex[2] = w->tex[2];
+        (&gDemoWork->menu)->tex[3] = w->tex[3];
+        (&gDemoWork->menu)->unk58 = 0;
+        (&gDemoWork->menu)->unk60 = 0;
         AreaFade_Start(10);
-        ((MenuWork *)D_0023BE40)->wait = 10;
+        (&gDemoWork->menu)->wait = 10;
         w->sub++;
         break;
     case 1:
-        if (--((MenuWork *)D_0023BE40)->wait == 0) {
+        if (--(&gDemoWork->menu)->wait == 0) {
             load_download_sound_bank();
             request_bank_twelve_sound_by_event(0);
             D_0023BE44 = (DemoPages *)gOptionsWorkMemory[0];
@@ -2390,40 +2283,40 @@ void func_0054CBB0(DemoTask *w) {
         break;
     case 2:
         D_0023BE44->pressed = pressed;
-        func_0054C370(D_0023BE44, w);
+        HddInstall_RunPage(D_0023BE44, w);
         if (D_0023BE44->page == 100) {
             w->sub++;
         }
         break;
     case 3:
         AreaFade_Start(9);
-        ((MenuWork *)D_0023BE40)->wait = 10;
+        (&gDemoWork->menu)->wait = 10;
         w->sub++;
         break;
     case 4:
-        if (--((MenuWork *)D_0023BE40)->wait == 0) {
+        if (--(&gDemoWork->menu)->wait == 0) {
             flSndAllStop();
-            AreaFade_ResetAndClearPause();
+            Fade_ResetAll();
             load_start_sound_bank();
             clear_session_byte_3243CD();
             return_to_main_menu(w);
-            func_0054BFE0();
+            DemoWork_Release();
             return;
         }
         break;
     }
     if (w->sub >= 2) {
         if (D_0023BE44->page >= 3 && D_0023BE44->page < 11) {
-            func_0054CEC0();
+            HddInstall_DrawProgress();
         } else {
-            func_0054CDD0();
+            HddInstall_DrawFrame();
         }
     }
 }
 
 /* Draws the page's boxes (6 once past page 10, 15 before) and its heading centred.
    File 1 only. */
-void func_0054CDD0(void) {
+void HddInstall_DrawFrame(void) {
     MenuText *t;
     s32 i;
     s32 width;
@@ -2431,11 +2324,11 @@ void func_0054CDD0(void) {
     t = D_0055A250;
     if (D_0023BE44->page > 10) {
         for (i = 0; i < 6; i++, t++) {
-            func_0054BFF0(t, 1, -1);
+            MenuText_DrawList(t, 1, -1);
         }
     } else {
         for (i = 0; i < 15; i++, t++) {
-            func_0054BFF0(t, 1, -1);
+            MenuText_DrawList(t, 1, -1);
         }
     }
     set_active_font_draw_order(-2);
@@ -2447,10 +2340,6 @@ void func_0054CDD0(void) {
     draw_text_at_cursor(D_0023A780);
 }
 
-typedef struct {
-    s16 x;
-    s16 y;
-} PagePos;
 MenuText D_0055A310[16] = {
     { 2, 0, 0, 0, 32, 640, 384 },
     { 3, 0, 0, 0, 32, 144, 56 },
@@ -2475,15 +2364,11 @@ MenuText D_0055A3D0[4] = {
     { 30, 0, 1, 560, 200, 16, 16 },
     { 32, 0, 0, 68, 204, 0, 8 },
 };
-extern f32 D_00239CC8;
-extern PagePos D_0023A450[2];
-extern char *D_0023A784;
 char **get_hdd_install_msg_group(s32 a);
-void func_0054D050(void);
 
 /* A page of the demo: its boxes, the bar (page 10 has none), the two prompts and the heading.
    File 1 only. */
-void func_0054CEC0(void) {
+void HddInstall_DrawProgress(void) {
     MenuText bar;
     MenuText *t;
     f32 len;
@@ -2495,19 +2380,19 @@ void func_0054CEC0(void) {
     set_font_square_size(0x12);
     set_active_font_palette_index(0);
     set_active_font_packed_rgba(0x80808080);
-    func_0054BFF0(D_0055A310, 0xF, -1);
+    MenuText_DrawList(D_0055A310, 0xF, -1);
     if (D_0023BE44->page != 10) {
         len = D_0023BE44->percent;
         if (len < 0.0f) {
             len = 0.0f;
         }
         for (t = D_0055A3D0, i = 0; i < 3; i++, t++) {
-            func_0054BFF0(t, 1, -1);
+            MenuText_DrawList(t, 1, -1);
         }
         bar = *t;
         bar.w = D_00239CC8 * len;
-        func_0054BFF0(&bar, 1, -1);
-        func_0054D050();
+        MenuText_DrawList(&bar, 1, -1);
+        Puzzle_Draw();
         msg = get_hdd_install_msg_group(9);
         set_active_font_cursor_xy(D_0023A450[0].x, D_0023A450[0].y);
         draw_text_at_cursor(msg[0]);
@@ -2528,16 +2413,10 @@ static inline s32 PageCount(s32 n) {
     return n;
 }
 
-extern char gRecordPageLines[][0x100];    /* the record page's lines */
-extern char *D_002167B0[];           /* per scenario, two pieces of its name */
-extern char *D_00216790[];
-extern char *D_00216770[];
 char *D_0055B200[4] = {
     "(EASY)", "(NORMAL)",
     "(HARD)", "(VERY HARD)",
 };
-extern u8 D_00306645[];
-extern f32 D_00239CC0;
 char D_00560FA0[] = "<c1>\201y\212\356\226{\203f\201[\203^(\221\215\215\207)\201z<c0>";
 char D_00560FC0[] = "<c2>\201\203\203v\203\214\203C\216\236\212\324\201\204<c0>";
 char D_00560FD8[] = "%4d\216\236\212\324%2d\225\252";
@@ -2548,9 +2427,7 @@ char D_00561040[] = "KEVIN =%3d\201\223       MARK  =%3d\201\223       JIM   =%3
 char D_00561080[] = "GEORGE=%3d\201\223       DAVID =%3d\201\223       ALYSSA=%3d\201\223";
 char D_005610C0[] = "YOKO  =%3d\201\223       CINDY =%3d\201\223       \202\273\202\314\221\274=%3d\201\223";
 char D_00561100[] = "<c2>\201\203\210\332\223\256\213\227\227\243\201\204<c0>";
-extern char D_00561118[];
 char D_00561120[] = "<c2>\201\203\220\266\221\266\227\246\201\204<c0>";
-extern char D_00561138[];
 char D_00561140[] = "<c2>\201\203\214\222\215N\217\363\221\324\201\204<c0>";
 char D_00561158[] = "FINE     %3d\201\223";
 char D_00561168[] = "CAUTION  %3d\201\223";
@@ -2561,7 +2438,6 @@ char D_005611B0[] =
     "<c2>\201\203\203Q\201[\203\200\217I\227\271\216\236\202\314\225\275\213\317\212\264\220\365\227\246\201\204<c0>";
 char D_005613B0[] = "<c1>\201y\220\355\223\254\201\225\213\246\227\315\203f\201[\203^(\221\215\215\207)\201z<c0>";
 char D_005613E0[] = "<c2>\201\203\211\361\225\234\203A\203C\203e\203\200\216g\227p\211\361\220\224\201\204<c0>";
-extern char D_00561408[];
 char D_00561410[] =
     "<c2>\201\203\225\220\212\355\203J\203e\203S\203\212\201[\226\210\202\314\216g\227p\227\246\201\204<c0>";
 char D_00561438[] = "\221\305\214\202    %3d\201\223";
@@ -2592,7 +2468,6 @@ char D_005612F0[] = "GEORGE=%4d\211\361       DAVID =%4d\211\361       ALYSSA=%4
 char D_00561330[] = "YOKO  =%4d\211\361       CINDY =%4d\211\361       \202\273\202\314\221\274=%4d\211\361";
 char D_00561370[] = "<c2>\201\203\203V\203i\203\212\203I\222B\220\254\215\200\226\332\201\204<c0>";
 char D_00561390[] = "<c3>%s %s<c0>";
-extern char D_005613A0[];
 char D_005617C0[] = "<c1>\201y\203X\203y\203V\203\203\203\213\203A\203C\203e\203\200\203f\201[\203^\201z<c0>";
 char D_005617F0[] =
     "<c2>\201\203\212e\203V\203i\203\212\203I\226\210\202\314\212l\223\276SP\203A\203C\203e\203\200\201\204<c0>";
@@ -2607,14 +2482,6 @@ char D_00561890[] = "<c3>DAVID<c0>";
 char D_005618A0[] = "<c3>ALYSSA<c0>";
 char D_005618B0[] = "<c3>YOKO<c0>";
 char D_005618C0[] = "<c3>CINDY<c0>";
-s32 sprintf(char *s, const char *f, ...);
-char *decode_event_list_text(s32 file, s32 item);  /* an item's name */
-char *decode_description_name(s32 n);                /* a description's name */
-void func_0034D2B0(u8 n, u8 *out);
-void func_0034D3C0(u8 n, u8 *out);
-void func_0034D120(u8 n, u8 *out);
-s8 func_0034D020(u8 n);
-u8 func_0034D4C0(u8 n);
 
 /* match: a count capped at 9999, read twice (a local instead changes the register use). */
 #define CAP9999(n) ((n) > 9999 ? 9999 : (n))
@@ -2632,12 +2499,12 @@ u8 func_0034D4C0(u8 n);
         }                                                                           \
     }
 
+#pragma push
+#pragma optimization_level 4
 /* The record pages, each filling gRecordPageLines's lines for one file's block of the save and returning how
    many there are. First: the play time, the money, the share of each kind of enemy beaten, the
    distance, the items, the shares of func_0034D120 and func_0034D4C0.
    File 1 only. */
-#pragma push
-#pragma optimization_level 4
 static inline s32 PlayPage(s32 file) {
     u8 pct[9];
     u32 t;
@@ -2796,7 +2663,6 @@ char D_00561570[] = "<c1>\201y\203X\203y\203V\203\203\203\213\203f\201[\203^\201
 char D_00561590[] =
     "<c2>\201\203\225\220\212\355\226\242\216g\227p\202\305\203N\203\212\203A\202\265\202\275\203V\203i\203\212\203"
     "I\201\204<c0>";
-extern char D_005615C0[];
 char D_005615D0[] =
     "<c2>\201\203\203m\201[\203_\203\201\201[\203W\202\305\203N\203\212\203A\202\265\202\275\203V\203i\203\212\203I"
     "\201\204<c0>";
@@ -2823,7 +2689,8 @@ char D_00561790[] =
         }                                                                           \
     }
 
-/* A heading, then each of file f's listed scenarios' time k, column c, as hours, minutes and seconds (at most 99 hours). */
+/* A heading, then each of file f's listed scenarios' time k, column c, as hours, minutes and seconds (at most 99
+   hours). */
 #define TIME_LINES(f, heading, k, c)                                                \
     line += 2;                                                                      \
     strcpy(gRecordPageLines[line], heading);                                              \
@@ -2938,12 +2805,9 @@ s32 format_single_play_special_item(void) {
 
 /* File 0's pages.
    File 1 only. */
-#pragma push
-#pragma optimization_level 4
-s32 func_0054F660(void) {
+s32 Records_FormatNetworkPlay(void) {
     return PlayPage(0);
 }
-#pragma pop
 
 /* Returns the network-play scenario clear records page.
    File 1 only. */
@@ -3049,10 +2913,6 @@ s32 format_network_play_special_item(void) {
     return FoundPage(0);
 }
 
-/* Bit `bit` of player who's (-1: the first) two 256-bit sets. */
-extern u32 D_00305DF4[][8];
-extern u32 D_00305E54[][8];
-
 /* 1 when who (-1: the first) has bit in D_00305DF4.
    File 1 only. */
 s32 test_collection_entry_available_bit(s8 who, u16 bit) {
@@ -3071,12 +2931,11 @@ s32 test_collection_entry_available_bit(s8 who, u16 bit) {
     return 0;
 }
 
-/* match: these sit above test_collection_entry_purchased_bit's body (as in the original), so they keep their values in saved
+/* match: these sit above test_collection_entry_purchased_bit's body (as in the original), so they keep their values in
+   saved
    registers across the call. */
 static s32 test_collection_entry_purchased_bit(s8 who, u16 bit);
 
-extern s32 D_003063F8[];        /* buttons repeating */
-extern u16 D_0055B2F0[];         /* per list: its entries */
 s32 test_collection_entry_available_bit(s8 who, u16 bit);
 
 /* The records list's controls: up and down move the entry (a page of 16 from unk10), left and right jump
@@ -3091,158 +2950,143 @@ void handle_collection_grid_category(MenuState *m) {
     RecordEntry *list;
 
     if (gMenuPad[0] & 4 || (repeat = D_003063F8[0]) & 4) {
-        if (--m->unk6 < 0) {
-            m->unk6 = 0;
+        if (--m->pick < 0) {
+            m->pick = 0;
         } else {
             request_bank_twelve_sound_by_event(0);
         }
-        if (m->unk10 > m->unk6) {
-            m->unk10 -= 8;
+        if (m->top > m->pick) {
+            m->top -= 8;
         }
     } else if (gMenuPad[0] & 8 || repeat & 8) {
-        if (++m->unk6 >= D_0055B2F0[m->unk4]) {
-            m->unk6 = D_0055B2F0[m->unk4] - 1;
+        if (++m->pick >= D_0055B2F0[m->list]) {
+            m->pick = D_0055B2F0[m->list] - 1;
         } else {
             request_bank_twelve_sound_by_event(0);
         }
-        if (m->unk10 + 0x10 <= m->unk6) {
-            m->unk10 += 8;
+        if (m->top + 0x10 <= m->pick) {
+            m->top += 8;
         }
     } else if (gMenuPad[0] & 1 || repeat & 1) {
-        to = m->unk6 - 8;
+        to = m->pick - 8;
         if (to < 0) {
             to = 0;
-            if (m->unk6 / 8 * 8 == 0) {
-                to = m->unk6;
+            if (m->pick / 8 * 8 == 0) {
+                to = m->pick;
             } else {
                 request_bank_twelve_sound_by_event(0);
             }
         } else {
             request_bank_twelve_sound_by_event(0);
         }
-        m->unk6 = to;
-        if (m->unk10 > m->unk6) {
-            m->unk10 -= 8;
+        m->pick = to;
+        if (m->top > m->pick) {
+            m->top -= 8;
         }
     } else if (gMenuPad[0] & 2 || repeat & 2) {
-        n = D_0055B2F0[m->unk4];
-        to = m->unk6 + 8;
+        n = D_0055B2F0[m->list];
+        to = m->pick + 8;
         if (to >= n) {
             to = n - 1;
-            if (to / 8 * 8 == m->unk6 / 8 * 8) {
-                to = m->unk6;
+            if (to / 8 * 8 == m->pick / 8 * 8) {
+                to = m->pick;
             } else {
                 request_bank_twelve_sound_by_event(0);
             }
         } else {
             request_bank_twelve_sound_by_event(0);
         }
-        m->unk6 = to;
-        if (m->unk10 + 0x10 <= m->unk6) {
-            m->unk10 += 8;
+        m->pick = to;
+        if (m->top + 0x10 <= m->pick) {
+            m->top += 8;
         }
     } else if (gMenuPad[0] & 0x800) {
         request_bank_twelve_sound_by_event(2);
-        if (--m->unk4 < 0) {
-            m->unk4 = 4;
+        if (--m->list < 0) {
+            m->list = 4;
         }
-        n = D_0055B2F0[m->unk4];
-        if (m->unk6 >= n) {
+        n = D_0055B2F0[m->list];
+        if (m->pick >= n) {
             if (n > 0) {
-                m->unk6 = n - 1;
+                m->pick = n - 1;
             } else {
-                m->unk6 = 0;
+                m->pick = 0;
             }
         }
-        if (D_0055B2F0[m->unk4] < 0x10) {
-            m->unk10 = 0;
+        if (D_0055B2F0[m->list] < 0x10) {
+            m->top = 0;
         } else {
-            top = m->unk6 / 8 * 8;
-            if (top + 8 >= D_0055B2F0[m->unk4]) {
-                m->unk10 = top - 8;
+            top = m->pick / 8 * 8;
+            if (top + 8 >= D_0055B2F0[m->list]) {
+                m->top = top - 8;
             } else {
-                m->unk10 = top;
+                m->top = top;
             }
         }
     } else if (gMenuPad[0] & 0x400) {
         request_bank_twelve_sound_by_event(2);
-        if (++m->unk4 > 4) {
-            m->unk4 = 0;
+        if (++m->list > 4) {
+            m->list = 0;
         }
-        n = D_0055B2F0[m->unk4];
-        if (m->unk6 >= n) {
+        n = D_0055B2F0[m->list];
+        if (m->pick >= n) {
             if (n > 0) {
-                m->unk6 = n - 1;
+                m->pick = n - 1;
             } else {
-                m->unk6 = 0;
+                m->pick = 0;
             }
         }
-        if (D_0055B2F0[m->unk4] < 0x10) {
-            m->unk10 = 0;
+        if (D_0055B2F0[m->list] < 0x10) {
+            m->top = 0;
         } else {
-            top = m->unk6 / 8 * 8;
-            if (top + 8 >= D_0055B2F0[m->unk4]) {
-                m->unk10 = top - 8;
+            top = m->pick / 8 * 8;
+            if (top + 8 >= D_0055B2F0[m->list]) {
+                m->top = top - 8;
             } else {
-                m->unk10 = top;
+                m->top = top;
             }
         }
     }
     if (gMenuPad[0] & 0x20) {
-        list = gRecordLists[m->unk4];
-        if (test_collection_entry_purchased_bit(list[m->unk6].who, list[m->unk6].bit)) {
-            switch (m->unk4) {
+        list = gRecordLists[m->list];
+        if (test_collection_entry_purchased_bit(list[m->pick].who, list[m->pick].bit)) {
+            switch (m->list) {
             case 0:
-                m->unk1 = 4;
+                m->screen = 4;
                 break;
             case 1:
-                m->unk1 = 5;
+                m->screen = 5;
                 break;
             case 2:
-                m->unk1 = 6;
+                m->screen = 6;
                 break;
             case 3:
-                m->unk1 = 7;
+                m->screen = 7;
                 break;
             }
             m->step = 0;
             m->sub = 0;
-        } else if (D_0055B2F0[m->unk4] > 0 && test_collection_entry_available_bit(list[m->unk6].who, list[m->unk6].bit)) {
-            m->unk1 = 3;
+        } else if (D_0055B2F0[m->list] > 0
+                && test_collection_entry_available_bit(list[m->pick].who, list[m->pick].bit)) {
+            m->screen = 3;
             m->step = 0;
             m->sub = 0;
         }
         request_bank_twelve_sound_by_event(1);
     } else if (gMenuPad[0] & 0x10) {
-        m->unk1 = 8;
+        m->screen = 8;
         m->step = 0;
         request_bank_twelve_sound_by_event(7);
     }
 }
 
-/* A record's pictures (D_0055CA30 by its id): its pages and each page's picture. */
-typedef struct {
-    s16 pages;              /* 0x0 */
-    s16 moves;              /* 0x2: 0 the first page is shown by itself */
-    s16 pic[1];             /* 0x4 */
-} RecordPics;
-typedef struct {
-    s16 page;
-    s16 unk2;
-} RecordPage;
 extern RecordPics *D_0055CA30[];
-extern RecordPage D_005A4082[];
-s32 play_collection_picture_sound(s32 i);
-void draw_collection_sixteen_entry_grid_with_lock_and_price_state(MenuState *m);
+void draw_collection_grid_of_sixteen(MenuState *m);
 void build_purchased_sound_collection_rows(MenuState *m);
 void draw_collection_sound_browser_track_rows(MenuState *m);
 void draw_collection_animated_modal_frame(MenuFade *f, u8 k);
 u8 animate_collection_modal_open_or_close(MenuFade *f, s32 in);
-void request_bank_twelve_sound_by_event(s32 id);
-void start_ADXT_archive_member(s32 a, s32 b, s32 c);
-void configure_stream_channel_level_ramp(s32 a, s32 b, s32 c);
-extern s32 gMenuPad[];
-extern s32 D_003063F8[];
+s32 start_ADXT_archive_member(s32 n, s32 fid, s32 ptid);
 
 /* The record window: opens, picks a record (unk2D from unk2E) and turns its pages (D_005A4082), shows one
    (a movie or a picture) with 0x20, and closes.
@@ -3258,7 +3102,7 @@ void run_collection_purchased_soundtrack(MenuState *m) {
         m->wait = 5;
         m->unk30[3] = 0;
         m->unk30[4] = 0;
-        m->unk39 = 0;
+        m->unlit = 0;
         build_purchased_sound_collection_rows(m);
         break;
     case 1:
@@ -3323,7 +3167,7 @@ void run_collection_purchased_soundtrack(MenuState *m) {
                 r = D_0055CA30[(s16)D_005A4080[m->cursor].id];
                 if (r->moves == 0) {
                     m->sub++;
-                    m->unk39 = 1;
+                    m->unlit = 1;
                     configure_stream_channel_level_ramp(0, 0, 0xA);
                     m->wait = 0xF;
                 } else {
@@ -3353,7 +3197,7 @@ void run_collection_purchased_soundtrack(MenuState *m) {
         case 3:
             if (--m->wait <= 0) {
                 m->sub = 0;
-                m->unk39 = 0;
+                m->unlit = 0;
             }
             break;
         }
@@ -3381,7 +3225,7 @@ void run_collection_purchased_soundtrack(MenuState *m) {
         break;
     }
     draw_collection_background_and_heading(m);
-    draw_collection_sixteen_entry_grid_with_lock_and_price_state(m);
+    draw_collection_grid_of_sixteen(m);
     draw_collection_reward_points_decimal((MenuNum *)m);
     draw_collection_sound_browser_track_rows(m);
     draw_collection_animated_modal_frame((MenuFade *)m, 4);
@@ -3427,12 +3271,6 @@ typedef struct {
     u32 unkC[6];
 } SaveWords;
 
-void load_start_sound_bank(void);
-void AreaFade_ResetAndClearPause(void);
-void unregister_render_callback(void (*fn)(void));
-void draw_queued_messages(void);
-void func_001C0940(s32 a, s32 b);
-s32 func_001C0C20(void);
 
 /* Leaving the records: marks what the records seen unlock (the second and fifth lists), then saves.
    File 1 only. */
@@ -3488,7 +3326,7 @@ void apply_purchased_collection_unlocks(MenuState *m) {
                 }
             }
         }
-        if (m->unk3A) {
+        if (m->bought) {
             m->step++;
         } else {
             m->step = 3;
@@ -3497,16 +3335,16 @@ void apply_purchased_collection_unlocks(MenuState *m) {
         stop_three_stream_channels();
         load_start_sound_bank();
         unregister_render_callback(draw_queued_messages);
-        AreaFade_ResetAndClearPause();
+        Fade_ResetAll();
         break;
     case 1:
         if (--m->wait == 0) {
-            func_001C0940(2, 1);
+            Card_SetUpScreen(2, 1);
             m->step++;
         }
         break;
     case 2:
-        if (!func_001C0C20()) {
+        if (!SaveScreen_Run()) {
             m->step++;
         }
         break;
@@ -3536,16 +3374,9 @@ static s32 test_collection_entry_purchased_bit(s8 who, u16 bit) {
     return 0;
 }
 
-/* Draws n boxes (the items' places) shaded with four corner colours. */
-typedef struct {
-    s16 r[4];           /* x0, y0, x1, y1 */
-    u32 c[4];
-} Box4;
-s32 Sprite2D_DrawGradientRect();
-
 /* Draws a coloured rectangle for each of n menu text boxes.
    File 1 only. */
-void func_00557AF0(MenuText *t, MenuFont *unused, s32 n, u32 c0, u32 c1, u32 c2, u32 c3) {
+void MenuText_DrawGradientBoxes(MenuText *t, MenuFont *unused, s32 n, u32 c0, u32 c1, u32 c2, u32 c3) {
     Box4 b;
     s32 i;
     s16 *y0;
@@ -3569,13 +3400,6 @@ void func_00557AF0(MenuText *t, MenuFont *unused, s32 n, u32 c0, u32 c1, u32 c2,
         Sprite2D_DrawGradientRect(&b);
     }
 }
-
-/* A white box at D_0055FBC0[k] that shrinks to its centre as f closes (a quarter of its width per hold
-   step, a third of its height per wait step, 2 high at last), drawn in f's alpha. */
-typedef struct {
-    u16 x, y, w, h;
-} MenuRect;
-extern MenuRect D_0055FBC0[];
 
 /* The yes/no window over the records (unk35 2: with the cursor and the question).
    File 1 only. */
@@ -3601,10 +3425,11 @@ void draw_collection_return(MenuState *m) {
     }
 }
 
-/* Draws the collection screen's popup frame, growing it from a thin line to its full size as it opens.
-   File 1 only. */
+/* match: level 4 for this function: at the file's level 70 of its 84 instructions differ. */
 #pragma push
 #pragma optimization_level 4
+/* Draws the collection screen's popup frame, growing it from a thin line to its full size as it opens.
+   File 1 only. */
 void draw_collection_animated_modal_frame(MenuFade *f, u8 k) {
     MenuText t;
     u16 cw;
@@ -3639,15 +3464,6 @@ void draw_collection_animated_modal_frame(MenuFade *f, u8 k) {
 }
 #pragma pop
 
-/* A list's scroll bar for page kind (0-4): its line count (0x158), the bar's share of 200 (13 lines show) and
-   its step per line. */
-typedef struct {
-    u8 unk0[0x158];
-    s32 lines;          /* 0x158 */
-    u8 unk15C[0x170 - 0x15C];
-    f32 bar;            /* 0x170 */
-    f32 step;           /* 0x174 */
-} MenuList;
 s32 func_0054D8D0(void);
 s32 format_single_play_battle(void);
 s32 format_single_play_scenario_clear(void);
@@ -3717,9 +3533,7 @@ void draw_collection_segmented_scrollbar(void *w, s16 x, s16 y, s16 shown, s16 t
     }
 }
 
-extern char D_005A3F80[];           /* the count being formatted */
 extern char *D_0055FB40[];          /* its digits (full width) */
-extern char *D_0055FB3C[];          /* and what goes before it */
 char *D_0055FA50[18] = {
     "\203I\201[\203v\203j\203\223\203O", "\201@  \224\255\201@\201@\220\266",
     "\201@\201@\227\353\201@\201@\211\272", "\201@\201@\221\203\201@\201@\214A",
@@ -3731,19 +3545,7 @@ char *D_0055FA50[18] = {
     " \203\210\201[\203R\201@ VOICE", "\203V\203\223\203f\203B  VOICE",
     " \202d\202s\202b   VOICE", 0,
 };
-char *strcpy(char *to, const char *from);
-char *strcat(char *to, const char *from);
 
-/* A record's pages (14 bytes). */
-typedef struct {
-    s16 id;             /* the picture (D_0055DF90) */
-    s16 n;              /* its sprites */
-} PagePic;
-typedef struct {
-    u16 count;          /* 0x0: pages */
-    PagePic page[3];    /* 0x2 */
-} RecordPages;          /* 0xE */
-extern RecordPages D_0055C0A0[];
 MenuText D_0055DF90[62] = {
     { 0, 0, 0, 128, 32, 281, 384 },
     { 1, 0, 0, 128, 32, 281, 384 },
@@ -3881,13 +3683,13 @@ void draw_record_page_fraction(MenuState *m) {
     s16 *x;
     s16 x0;
 
-    draw_collection_layout_sprites(&D_0055DF90[D_0055C0A0[m->unk24].page[m->unk26].id], D_0055DCA0,
-                  D_0055C0A0[m->unk24].page[m->unk26].n, -1);
+    draw_collection_layout_sprites(&D_0055DF90[D_0055C0A0[m->record].page[m->recordPage].id], D_0055DCA0,
+                  D_0055C0A0[m->record].page[m->recordPage].n, -1);
     draw_collection_layout_sprites(&gCollectionLayout[84], gCollectionFonts, 2, -1);
     draw_collection_layout_sprites(&gCollectionLayout[86], gCollectionFonts, 2, -1);
     t = gCollectionLayout[102];
     x = &t.x;
-    v = m->unk20;
+    v = m->pageCount;
     x0 = *x;
     if (v <= 0) {
         v = 0;
@@ -3899,10 +3701,10 @@ void draw_record_page_fraction(MenuState *m) {
         v /= 10;
     } while (v > 0);
     *x = x0 - 0x30;
-    if (m->unk22 <= 0) {
+    if (m->page <= 0) {
         v = 0;
     } else {
-        v = m->unk22;
+        v = m->page;
     }
     do {
         t.id = v % 10 + 0x15;
@@ -3980,22 +3782,14 @@ MenuFont D_0055E280[32] = {
     { 67, 0, 0, 256, 256 },
     { 0, 0, 0, 0, 0 },
 };
-extern char **D_0055F610[];         /* per record: its text's lines, NULL-ended */
-extern char **D_0055F880[];         /* per record: its second text */
 extern char *D_0055F900[];
-
-extern char *D_0055FB28[];      /* before a line and the cost: full width spaces */
-extern char **D_0055F0B0[];     /* per record bit: its text's lines, NULL ends */
-extern char D_005A3F80[];
-char *strcpy(char *to, const char *from);
-char *strcat(char *to, const char *from);
 
 /* The record's window over the records (unk35 2: with the yes/no cursor, the question, the record's text and
    cost), and the not-enough-points message (unk36).
    File 1 only. */
 void draw_collection_purchase_yes_no_price(MenuState *m) {
     MenuText t;
-    char tmp[0x100];
+    char tmp[256];
     char **line;
     s32 cost;
     s16 y;
@@ -4016,14 +3810,14 @@ void draw_collection_purchase_yes_no_price(MenuState *m) {
         create_text_message_unless_suppressed(0, 0x80, 0xE8, 1, 0x14, gCollectionStrings[6]);
         create_text_message_unless_suppressed(0, 0xEE, 0xFC, 1, 0x14, gCollectionStrings[3]);
         create_text_message_unless_suppressed(0, 0x16E, 0xFC, 1, 0x14, gCollectionStrings[4]);
-        list = gRecordLists[m->unk4];
-        for (line = D_0055F0B0[list[m->unk6].bit], y = 0xA8; *line != NULL; line++, y += 0x14) {
+        list = gRecordLists[m->list];
+        for (line = D_0055F0B0[list[m->pick].bit], y = 0xA8; *line != NULL; line++, y += 0x14) {
             strcpy(D_005A3F80, D_0055FB28[0]);
             strcat(D_005A3F80 + 4, *line);
             create_text_message_unless_suppressed(0, 0x78, y, 1, 0x14, D_005A3F80);
         }
         create_text_message_unless_suppressed(0, 0x1E0, 0xA8, 1, 0x14, gCollectionStrings[13]);
-        cost = list[m->unk6].cost;
+        cost = list[m->pick].cost;
         x = 0x1CC;
         if (cost <= 0) {
             cost = 0;
@@ -4042,7 +3836,7 @@ void draw_collection_purchase_yes_no_price(MenuState *m) {
         create_text_message_unless_suppressed(0, x, 0xA8, 0, 0x14, D_005A3F80);
         break;
     }
-    if (m->unk36) {
+    if (m->shortOfPoints) {
         draw_collection_layout_sprites(&gCollectionLayout[57], gCollectionFonts, 6, -1);
         create_text_message_unless_suppressed(0, 0x148, 0x114, 1, 0x14, gCollectionStrings[1]);
     }
@@ -4058,16 +3852,16 @@ void draw_collection_costume_preview(MenuState *m) {
     case 1:
         draw_collection_layout_sprites(&gCollectionLayout[64], gCollectionFonts, 0xB, -1);
         draw_collection_layout_sprites(&gCollectionLayout[129], gCollectionFonts, 1, -1);
-        draw_collection_layout_sprites(&D_0055E400[m->unk6], D_0055E280, 1, -1);
+        draw_collection_layout_sprites(&D_0055E400[m->pick], D_0055E280, 1, -1);
         break;
     case 2:
         draw_collection_layout_sprites(&gCollectionLayout[64], gCollectionFonts, 0xB, -1);
         draw_collection_layout_sprites(&gCollectionLayout[129], gCollectionFonts, 1, -1);
-        draw_collection_layout_sprites(&D_0055E400[m->unk6], D_0055E280, 1, -1);
-        for (line = D_0055F610[m->unk6], y = 0x74; *line != NULL; line++, y += 0x14) {
+        draw_collection_layout_sprites(&D_0055E400[m->pick], D_0055E280, 1, -1);
+        for (line = D_0055F610[m->pick], y = 0x74; *line != NULL; line++, y += 0x14) {
             create_text_message_unless_suppressed(0, 0x158, y, 1, 0x14, *line);
         }
-        for (line = D_0055F880[m->unk6], y = 0xEA; *line != NULL; line++, y += 0x14) {
+        for (line = D_0055F880[m->pick], y = 0xEA; *line != NULL; line++, y += 0x14) {
             create_text_message_unless_suppressed(0, 0x158, y, 1, 0x14, *line);
         }
         for (line = D_0055F900, y = 0x138; *line != NULL; line++, y += 0x14) {
@@ -4080,15 +3874,13 @@ void draw_collection_costume_preview(MenuState *m) {
 /* The record list window (unk35 1: without its list): the picked line lit with its scroll bar,
    four records with the number of times each was seen, and the prompts.
    File 1 only. */
-#pragma push
-#pragma opt_loop_invariants off
 void draw_collection_sound_browser_track_rows(MenuState *m) {
     RecordLine *r;
     s16 total;
     MenuText t;
     u16 i;
     s16 n;
-    char num[0x100];
+    char num[256];
     s16 x;
     s32 y;
     s8 k;
@@ -4099,13 +3891,13 @@ void draw_collection_sound_browser_track_rows(MenuState *m) {
         break;
     case 2:
         draw_collection_layout_sprites(&gCollectionLayout[88], gCollectionFonts, 3, -1);
-        if (m->unk39 == 0) {
+        if (m->unlit == 0) {
             t = gCollectionLayout[105];
             t.y += (s16)((m->cursor - m->first) * 24);
-            func_00557AF0(&t, gCollectionFonts, 1, 0, 0xFFFF0000, 0, 0xFFFF0000);
+            MenuText_DrawGradientBoxes(&t, gCollectionFonts, 1, 0, 0xFFFF0000, 0, 0xFFFF0000);
             t = gCollectionLayout[125];
             t.y += (s16)((m->cursor - m->first) * 24);
-            func_00557AF0(&t, gCollectionFonts, 1, 0xFFFF0000, 0, 0xFFFF0000, 0);
+            MenuText_DrawGradientBoxes(&t, gCollectionFonts, 1, 0xFFFF0000, 0, 0xFFFF0000, 0);
         }
         draw_collection_layout_sprites(&gCollectionLayout[91], gCollectionFonts, 8, -1);
         total = m->lines - 4;
@@ -4148,10 +3940,9 @@ void draw_collection_sound_browser_track_rows(MenuState *m) {
         break;
     }
 }
-#pragma pop
 
 /* The same for the second set of pages. */
-s32 func_0054F660(void);
+s32 Records_FormatNetworkPlay(void);
 s32 format_network_play_battle(void);
 s32 format_network_play_scenario_clear(void);
 s32 format_network_play_special_records(void);
@@ -4165,7 +3956,7 @@ void build_network_play_record_page(MenuList *l, s32 kind) {
 
     switch (kind) {
     case 0:
-        n = func_0054F660();
+        n = Records_FormatNetworkPlay();
         break;
     case 1:
         n = format_network_play_battle();
@@ -4195,27 +3986,13 @@ void build_network_play_record_page(MenuList *l, s32 kind) {
     l->lines = (s16)n;
 }
 
-/* The records screens' view of the screen work (D_0023BE40). */
-typedef struct {
-    u8 unk0;
-    u8 step;                /* 0x1 */
-    u8 unk2[2];
-    u16 kind;               /* 0x4: single play, network play or the third */
-    u16 page;               /* 0x6: its category, 0 to 4 */
-    u16 scroll;             /* 0x8: the first line shown */
-    u8 unkA[0x158 - 0xA];
-    s32 lines;              /* 0x158 */
-} RecordsScreenWork;
 
-#define RECORDS ((RecordsScreenWork *)D_0023BE40)
-
-void func_00552840(void *work);
-void set_active_font_no_shadow(s32 a);
+#define RECORDS (&gDemoWork->records)
 
 /* The records screen: the menu of the three record kinds (left and right pick, 0x20 opens, Circle (0x10) leaves),
    then the chosen page: 0x400 and 0x800 change the category, up and down scroll, Circle returns to the menu.
    File 1 only. */
-void func_00551F80(DemoTask *w, u16 pressed, u16 held) {
+void Records_RunScreen(DemoTask *w, u16 pressed, u16 held) {
     s32 pad;
     u8 *step = &RECORDS->step;
 
@@ -4237,15 +4014,15 @@ void func_00551F80(DemoTask *w, u16 pressed, u16 held) {
             switch (RECORDS->kind) {
             case 0:
                 RECORDS->step = 2;
-                build_single_play_record_page((MenuList *)D_0023BE40, RECORDS->page);
+                build_single_play_record_page(&gDemoWork->list, RECORDS->page);
                 break;
             case 1:
                 RECORDS->step = 3;
-                build_network_play_record_page((MenuList *)D_0023BE40, RECORDS->page);
+                build_network_play_record_page(&gDemoWork->list, RECORDS->page);
                 break;
             case 2:
                 RECORDS->step = 4;
-                build_single_play_record_page((MenuList *)D_0023BE40, RECORDS->page);
+                build_single_play_record_page(&gDemoWork->list, RECORDS->page);
                 break;
             }
         } else if ((held & 1) && RECORDS->kind != 0) {
@@ -4255,7 +4032,7 @@ void func_00551F80(DemoTask *w, u16 pressed, u16 held) {
             request_bank_twelve_sound_by_event(2);
             RECORDS->kind++;
         }
-        func_00552410(D_0023BE40);
+        RecordsMenu_Draw(gDemoWork);
         break;
     case 2:
         if (pressed & 0x10) {
@@ -4268,7 +4045,7 @@ void func_00551F80(DemoTask *w, u16 pressed, u16 held) {
             if (RECORDS->page >= 5) {
                 RECORDS->page = 0;
             }
-            build_single_play_record_page((MenuList *)D_0023BE40, RECORDS->page);
+            build_single_play_record_page(&gDemoWork->list, RECORDS->page);
             RECORDS->scroll = 0;
         } else if (pressed & 0x800) {
             request_bank_twelve_sound_by_event(2);
@@ -4277,7 +4054,7 @@ void func_00551F80(DemoTask *w, u16 pressed, u16 held) {
             } else {
                 RECORDS->page--;
             }
-            build_single_play_record_page((MenuList *)D_0023BE40, RECORDS->page);
+            build_single_play_record_page(&gDemoWork->list, RECORDS->page);
             RECORDS->scroll = 0;
         } else {
             pad = pressed | held;
@@ -4289,7 +4066,7 @@ void func_00551F80(DemoTask *w, u16 pressed, u16 held) {
                 RECORDS->scroll++;
             }
         }
-        func_00552840(D_0023BE40);
+        func_00552840(gDemoWork);
         break;
     case 3:
         if (pressed & 0x10) {
@@ -4302,7 +4079,7 @@ void func_00551F80(DemoTask *w, u16 pressed, u16 held) {
             if (RECORDS->page >= 5) {
                 RECORDS->page = 0;
             }
-            build_network_play_record_page((MenuList *)D_0023BE40, RECORDS->page);
+            build_network_play_record_page(&gDemoWork->list, RECORDS->page);
             RECORDS->scroll = 0;
         } else if (pressed & 0x800) {
             request_bank_twelve_sound_by_event(2);
@@ -4311,7 +4088,7 @@ void func_00551F80(DemoTask *w, u16 pressed, u16 held) {
             } else {
                 RECORDS->page--;
             }
-            build_network_play_record_page((MenuList *)D_0023BE40, RECORDS->page);
+            build_network_play_record_page(&gDemoWork->list, RECORDS->page);
             RECORDS->scroll = 0;
         } else {
             pad = pressed | held;
@@ -4323,18 +4100,18 @@ void func_00551F80(DemoTask *w, u16 pressed, u16 held) {
                 RECORDS->scroll++;
             }
         }
-        func_00552840(D_0023BE40);
+        func_00552840(gDemoWork);
         break;
     case 4:
         if (pressed & 0x10) {
             *step = 1;
         }
-        func_00552840(D_0023BE40);
+        func_00552840(gDemoWork);
         break;
     }
 }
 
-/* A menu screen's step: fades in (state 0x30), then goes on.
+/* A menu screen's step: plays the purchase modal's opening fade (the cover goes from opaque to clear), then goes on.
    File 1 only. */
 void open_collection_purchase_modal_animation(MenuState *m) {
     if (m->sub == 0) {
@@ -4347,7 +4124,8 @@ void open_collection_purchase_modal_animation(MenuState *m) {
     }
 }
 
-/* Fades out, then resets the cursor.
+/* Plays the purchase modal's closing fade (the cover goes from clear to opaque), then hands control back to the
+   collection screen.
    File 1 only. */
 void close_collection_purchase_modal(MenuState *m) {
     if (m->sub == 0) {
@@ -4375,12 +4153,7 @@ void draw_collection_catalogue_navigation(MenuState *m) {
 }
 
 extern void (*D_0055FB68[])(MenuState *m);
-extern char **D_0055F0B0[];     /* per record bit: its text's lines, NULL ends */
-extern char *D_0055FAB4[];
-extern char *D_0055FAD8[];      /* the cost's unit */
-char *strcpy(char *to, const char *from);
-char *strcat(char *to, const char *from);
-void draw_collection_sixteen_entry_grid_with_lock_and_price_state(MenuState *m);
+void draw_collection_grid_of_sixteen(MenuState *m);
 
 /* The record's page: its step, the menu's drawing, the record's text when it is bought or seen, a note
    when seen, and otherwise its cost in full width digits (up to six).
@@ -4393,26 +4166,27 @@ void update_collection_catalogue(MenuState *m) {
     s32 cost;
     u16 i;
     s32 limit;
-    char out[0x40];
-    char tmp[0x40];
+    char out[64];
+    char tmp[64];
 
     D_0055FB68[m->step](m);
     draw_collection_background_and_heading(m);
-    draw_collection_sixteen_entry_grid_with_lock_and_price_state(m);
+    draw_collection_grid_of_sixteen(m);
     draw_collection_reward_points_decimal((MenuNum *)m);
     draw_collection_catalogue_navigation(m);
-    list = gRecordLists[m->unk4];
-    line = D_0055F0B0[list[m->unk6].bit];
-    if (!test_collection_entry_available_bit(list[m->unk6].who, list[m->unk6].bit) && !test_collection_entry_purchased_bit(list[m->unk6].who, list[m->unk6].bit)) {
+    list = gRecordLists[m->list];
+    line = D_0055F0B0[list[m->pick].bit];
+    if (!test_collection_entry_available_bit(list[m->pick].who, list[m->pick].bit)
+            && !test_collection_entry_purchased_bit(list[m->pick].who, list[m->pick].bit)) {
         return;
     }
     for (y = 0x12C; *line != NULL; line++, y += 0x14) {
         create_text_message_unless_suppressed(0, 0x1C, y, 1, 0x14, *line);
     }
-    if (test_collection_entry_purchased_bit(list[m->unk6].who, list[m->unk6].bit)) {
+    if (test_collection_entry_purchased_bit(list[m->pick].who, list[m->pick].bit)) {
         create_text_message_unless_suppressed(0, 0x124, 0x168, 1, 0x14, D_0055FAB4[0]);
     }
-    cost = list[m->unk6].cost;
+    cost = list[m->pick].cost;
     for (limit = 1, i = 0; i < 6; i++) {
         limit *= 10;
     }
@@ -4432,16 +4206,10 @@ void update_collection_catalogue(MenuState *m) {
     create_text_message_unless_suppressed(0, x, 0x12C, 1, 0x14, out);
 }
 
-void clear_voice_archive_slot_bytes(void);
-void start_ADXT_archive_member(s32 a, s32 b, s32 c);
-void start_message_queue(void);
-void AreaFade_Start(s32 n);
-void Movie_StartOptionsLoop(void);
-void Movie_StopAndDestroy(void);
-void func_005549E0(void);
+s32 start_ADXT_archive_member(s32 n, s32 fid, s32 ptid);
 void build_purchased_picture_page_counts(MenuState *m);
 void step_purchased_picture_pages(MenuState *m, s32 up);
-void draw_collection_sixteen_entry_grid_with_lock_and_price_state(MenuState *m);
+void draw_collection_grid_of_sixteen(MenuState *m);
 void draw_collection_purchase_yes_no_price(MenuState *m);
 void draw_record_page_fraction(MenuState *m);
 void set_collection_entry_purchased_bit(s8 who, u16 bit);
@@ -4454,8 +4222,8 @@ void dispatch_collection_state(u8 *s) {
     MenuState *m = (MenuState *)s;
 
     tick_collection_cursor_blink_countdown(m);
-    D_0055FAF0[m->unk1](s);
-    if (m->unk1 >= 2 && m->unk1 < 8) {
+    D_0055FAF0[m->screen](s);
+    if (m->screen >= 2 && m->screen < 8) {
         if (m->music) {
             m->frames++;
             if (!m->paused) {
@@ -4478,9 +4246,9 @@ void dispatch_collection_state(u8 *s) {
 /* Screen 0: starts the records: 30 frames, the save's number, sound and movie.
    File 1 only. */
 void initialize_collection_menu_points(MenuState *m) {
-    m->unk1++;
+    m->screen++;
     m->wait = 30;
-    m->unk3A = 0;
+    m->bought = 0;
     m->value = gSystemSave.value;
     clear_voice_archive_slot_bytes();
     start_ADXT_archive_member(0, 0x43, 0);
@@ -4495,10 +4263,10 @@ void initialize_collection_menu_points(MenuState *m) {
    File 1 only. */
 void advance_collection_opening_delay(MenuState *m) {
     if (--m->wait <= 0) {
-        m->unk1++;
+        m->screen++;
     }
     draw_collection_background_and_heading(m);
-    draw_collection_sixteen_entry_grid_with_lock_and_price_state(m);
+    draw_collection_grid_of_sixteen(m);
     draw_collection_reward_points_decimal((MenuNum *)m);
     AreaFade_Start(8);
 }
@@ -4509,7 +4277,7 @@ void advance_collection_opening_delay(MenuState *m) {
 void dispatch_collection_purchase_dialogue(MenuState *m) {
     D_0055FB80[m->step](m);
     draw_collection_background_and_heading(m);
-    draw_collection_sixteen_entry_grid_with_lock_and_price_state(m);
+    draw_collection_grid_of_sixteen(m);
     draw_collection_reward_points_decimal((MenuNum *)m);
     if (m->step >= 2) {
         draw_collection_purchase_yes_no_price(m);
@@ -4528,14 +4296,14 @@ void animate_collection_points_deduction(MenuState *m) {
         gSystemSave.value = m->low;
         m->value = m->low;
         /* match: the address as integers keeps the original's operand order. */
-        e = (RecordEntry *)((s32)gRecordLists[m->unk4] + m->unk6 * (s32)sizeof(RecordEntry));
+        e = (RecordEntry *)((s32)gRecordLists[m->list] + m->pick * (s32)sizeof(RecordEntry));
         set_collection_entry_purchased_bit(e->who, e->bit);
-        m->unk3A = 1;
+        m->bought = 1;
     }
     request_bank_twelve_sound_by_event(3);
 }
 
-void draw_collection_sixteen_entry_grid_with_lock_and_price_state(MenuState *m);
+void draw_collection_grid_of_sixteen(MenuState *m);
 void draw_collection_costume_preview(MenuState *m);
 u8 animate_collection_modal_open_or_close(MenuFade *f, s32 in);
 
@@ -4549,13 +4317,13 @@ void handle_collection_purchase_yes_no(MenuState *m) {
     }
     if (gMenuPad[0] & 0x20) {
         if (m->unk5 == 0) {
-            RecordEntry *list = gRecordLists[m->unk4];
+            RecordEntry *list = gRecordLists[m->list];
 
-            if (m->value >= list[m->unk6].cost) {
+            if (m->value >= list[m->pick].cost) {
                 m->step++;
-                m->low = gSystemSave.value - list[m->unk6].cost;
+                m->low = gSystemSave.value - list[m->pick].cost;
                 m->value = gSystemSave.value;
-                m->rate = list[m->unk6].cost / 37;
+                m->rate = list[m->pick].cost / 37;
                 if (m->rate < 7) {
                     m->rate = 7;
                 } else if (m->rate % 10 < 2) {
@@ -4565,7 +4333,7 @@ void handle_collection_purchase_yes_no(MenuState *m) {
             } else {
                 m->step += 2;
                 m->wait = 30;
-                m->unk36 = 1;
+                m->shortOfPoints = 1;
                 request_bank_twelve_sound_by_event(8);
             }
         } else {
@@ -4632,45 +4400,21 @@ void run_collection_costume_information_modal(MenuState *m) {
         break;
     }
     draw_collection_background_and_heading(m);
-    draw_collection_sixteen_entry_grid_with_lock_and_price_state(m);
+    draw_collection_grid_of_sixteen(m);
     draw_collection_reward_points_decimal((MenuNum *)m);
     draw_collection_costume_preview(m);
     draw_collection_animated_modal_frame((MenuFade *)m, 2);
 }
 
 void run_collection_prerecorded_movie(MenuState *m);
-void draw_collection_sixteen_entry_grid_with_lock_and_price_state(MenuState *m);
+void draw_collection_grid_of_sixteen(MenuState *m);
 void build_purchased_movie_groups(MenuState *m);
 void draw_collection_movie_group_or_clip_list(MenuState *m);
 void draw_collection_return(MenuState *m);
 void draw_collection_animated_modal_frame(MenuFade *f, u8 k);
 u8 animate_collection_modal_open_or_close(MenuFade *f, s32 in);
-void request_bank_twelve_sound_by_event(s32 id);
-void AreaFade_Start(s32 n);
-void start_ADXT_archive_member(s32 a, s32 b, s32 c);
-void configure_stream_channel_level_ramp(s32 a, s32 b, s32 c);
-s32 func_00549210(s32 id);
-s32 is_demo_stream_ready(void);
-void func_00549640(void);
-s32 is_demo_cutscene_done(void);
-void Movie_StartOptionsLoop(void);
-void Movie_StopAndDestroy(void);
-extern s32 D_003063F8[];            /* buttons repeating */
-extern u16 gOptionsScenario[];            /* the room */
-/* The records' list window's lists (0x7A bytes each). */
-typedef struct {
-    s16 n;
-    s16 id[0x3C];
-} RecordList;
-extern RecordList D_005A40C2[];
+s32 start_ADXT_archive_member(s32 n, s32 fid, s32 ptid);
 
-/* The groups shown (0x7A bytes each; D_005A40C2 views them from count). */
-typedef struct {
-    s16 id;                 /* 0x0: -1 free */
-    s16 count;              /* 0x2 */
-    s16 line[0x3B];         /* 0x4 */
-} RecordGroup;
-extern RecordGroup D_005A40C0[];
 char *D_0055F910[8] = {
     "<p1>\203I\201[\203v\203j\203\223\203O", "<p1>\224\255\201@\201@\220\266",
     "<p1>\227\353\201@\201@\211\272", "<p1>\221\203\201@\201@\214A",
@@ -4679,7 +4423,7 @@ char *D_0055F910[8] = {
 };
 extern char *D_0055F930[];      /* per record in a group: its name */
 void draw_collection_segmented_scrollbar(void *w, s16 x, s16 y, s16 shown, s16 total, s16 pos, s16 height);
-void func_00557AF0(MenuText *t, MenuFont *unused, s32 n, u32 c0, u32 c1, u32 c2, u32 c3);
+void MenuText_DrawGradientBoxes(MenuText *t, MenuFont *unused, s32 n, u32 c0, u32 c1, u32 c2, u32 c3);
 
 /* The grouped records' window (unk35 2): while picking a group (steps 3 and 10), four groups' names, the
    cursor and the two prompts; while picking a record (step 8), four of the group's records.
@@ -4701,12 +4445,12 @@ void draw_collection_movie_group_or_clip_list(MenuState *m) {
     case 2:
         draw_collection_layout_sprites(&gCollectionLayout[99], gCollectionFonts, 3, -1);
         if (m->step == 3 || m->step == 0xA) {
-            total = m->unk2C - 4;
+            total = m->listCount - 4;
             if (total < 0) {
                 total = 0;
             }
-            draw_collection_segmented_scrollbar(m, 0x204, 0xB8, 7, total, m->unk2A, 0x38);
-            first = m->unk2A;
+            draw_collection_segmented_scrollbar(m, 0x204, 0xB8, 7, total, m->firstList, 0x38);
+            first = m->firstList;
             for (i = 0; i < 4; i++) {
                 id = D_005A40C0[first + i].id;
                 if (id == -1) {
@@ -4715,34 +4459,35 @@ void draw_collection_movie_group_or_clip_list(MenuState *m) {
                 create_text_message_unless_suppressed(0, 0x12E, i * 24 + 0xA8, 1, 0x14, D_0055F910[(s16)id]);
             }
             t = gCollectionLayout[105];
-            t.y += (s16)((m->unk28 - m->unk2A) * 24);
-            func_00557AF0(&t, gCollectionFonts, 1, 0, 0xFFFF0000, 0, 0xFFFF0000);
+            t.y += (s16)((m->recordList - m->firstList) * 24);
+            MenuText_DrawGradientBoxes(&t, gCollectionFonts, 1, 0, 0xFFFF0000, 0, 0xFFFF0000);
             t = gCollectionLayout[125];
-            t.y += (s16)((m->unk28 - m->unk2A) * 24);
-            func_00557AF0(&t, gCollectionFonts, 1, 0xFFFF0000, 0, 0xFFFF0000, 0);
+            t.y += (s16)((m->recordList - m->firstList) * 24);
+            MenuText_DrawGradientBoxes(&t, gCollectionFonts, 1, 0xFFFF0000, 0, 0xFFFF0000, 0);
             draw_collection_layout_sprites(&gCollectionLayout[106], gCollectionFonts, 2, -1);
             create_text_message_unless_suppressed(0, 0x98, 0x108, 1, 0x14, gCollectionStrings[11]);
             create_text_message_unless_suppressed(0, 0x128, 0x108, 1, 0x14, gCollectionStrings[8]);
         } else if (m->step == 8) {
-            total = D_005A40C2[m->unk28].n - 4;
+            total = D_005A40C2[m->recordList].n - 4;
             if (total < 0) {
                 total = 0;
             }
-            draw_collection_segmented_scrollbar(m, 0x204, 0xB8, 7, total, m->unk2B, 0x38);
-            from = m->unk2B;
+            draw_collection_segmented_scrollbar(m, 0x204, 0xB8, 7, total, m->firstRecord, 0x38);
+            from = m->firstRecord;
             for (k = 0; k < 4; k++) {
                 n = from + k;
-                if (!(n < D_005A40C0[m->unk28].count)) {
+                if (!(n < D_005A40C0[m->recordList].count)) {
                     break;
                 }
-                create_text_message_unless_suppressed(0, 0x100, k * 24 + 0xA8, 1, 0x14, D_0055F930[D_005A40C0[m->unk28].line[n]]);
+                create_text_message_unless_suppressed(0, 0x100, k * 24
+                        + 0xA8, 1, 0x14, D_0055F930[D_005A40C0[m->recordList].line[n]]);
             }
             t = gCollectionLayout[105];
-            t.y += (s16)((m->unk29 - m->unk2B) * 24);
-            func_00557AF0(&t, gCollectionFonts, 1, 0, 0xFFFF0000, 0, 0xFFFF0000);
+            t.y += (s16)((m->listRecord - m->firstRecord) * 24);
+            MenuText_DrawGradientBoxes(&t, gCollectionFonts, 1, 0, 0xFFFF0000, 0, 0xFFFF0000);
             t = gCollectionLayout[125];
-            t.y += (s16)((m->unk29 - m->unk2B) * 24);
-            func_00557AF0(&t, gCollectionFonts, 1, 0xFFFF0000, 0, 0xFFFF0000, 0);
+            t.y += (s16)((m->listRecord - m->firstRecord) * 24);
+            MenuText_DrawGradientBoxes(&t, gCollectionFonts, 1, 0xFFFF0000, 0, 0xFFFF0000, 0);
             draw_collection_layout_sprites(&gCollectionLayout[108], gCollectionFonts, 4, -1);
             create_text_message_unless_suppressed(0, 0x98, 0x108, 1, 0x12, gCollectionStrings[7]);
             create_text_message_unless_suppressed(0, 0x128, 0x108, 1, 0x12, gCollectionStrings[12]);
@@ -4753,8 +4498,8 @@ void draw_collection_movie_group_or_clip_list(MenuState *m) {
     }
 }
 
-/* The records' list window: opens, picks a list (unk28, shown from unk2A), then one of its records
-   (unk29 from unk2B), plays it (run_collection_prerecorded_movie), closes.
+/* The records' list window: opens, picks a list (recordList, shown from firstList), then one of its records
+   (listRecord from firstRecord), plays it (run_collection_prerecorded_movie), closes.
    File 1 only. */
 void run_collection_purchased_movie_group(MenuState *m) {
     s32 pad;
@@ -4787,32 +4532,32 @@ void run_collection_purchased_movie_group(MenuState *m) {
     case 3:
         pad = gMenuPad[0] | D_003063F8[0];
         if (pad & 1) {
-            if (m->unk28 > 0) {
-                m->unk28--;
+            if (m->recordList > 0) {
+                m->recordList--;
                 request_bank_twelve_sound_by_event(0);
             } else {
-                m->unk28 = 0;
+                m->recordList = 0;
             }
-            if (m->unk2A > m->unk28) {
-                if (--m->unk2A < 0) {
-                    m->unk2A = 0;
+            if (m->firstList > m->recordList) {
+                if (--m->firstList < 0) {
+                    m->firstList = 0;
                 }
             }
         } else if (pad & 2) {
-            if (m->unk28 < m->unk2C - 1) {
-                m->unk28++;
+            if (m->recordList < m->listCount - 1) {
+                m->recordList++;
                 request_bank_twelve_sound_by_event(0);
             } else {
-                m->unk28 = m->unk2C - 1;
+                m->recordList = m->listCount - 1;
             }
-            if (m->unk2A + 4 <= m->unk28) {
-                m->unk2A++;
+            if (m->firstList + 4 <= m->recordList) {
+                m->firstList++;
             }
         }
         if (gMenuPad[0] & 0x20) {
             m->step = 8;
-            m->unk2B = 0;
-            m->unk29 = 0;
+            m->firstRecord = 0;
+            m->listRecord = 0;
             request_bank_twelve_sound_by_event(1);
         } else if (gMenuPad[0] & 0x10) {
             request_bank_twelve_sound_by_event(7);
@@ -4824,26 +4569,26 @@ void run_collection_purchased_movie_group(MenuState *m) {
     case 8:
         pad = gMenuPad[0] | D_003063F8[0];
         if (pad & 1) {
-            if (m->unk29 > 0) {
-                m->unk29--;
+            if (m->listRecord > 0) {
+                m->listRecord--;
                 request_bank_twelve_sound_by_event(0);
             } else {
-                m->unk29 = 0;
+                m->listRecord = 0;
             }
-            if (m->unk2B > m->unk29) {
-                if (--m->unk2B < 0) {
-                    m->unk2B = 0;
+            if (m->firstRecord > m->listRecord) {
+                if (--m->firstRecord < 0) {
+                    m->firstRecord = 0;
                 }
             }
         } else if (pad & 2) {
-            if (m->unk29 < D_005A40C2[m->unk28].n - 1) {
-                m->unk29++;
+            if (m->listRecord < D_005A40C2[m->recordList].n - 1) {
+                m->listRecord++;
                 request_bank_twelve_sound_by_event(0);
             } else {
-                m->unk29 = D_005A40C2[m->unk28].n - 1;
+                m->listRecord = D_005A40C2[m->recordList].n - 1;
             }
-            if (m->unk2B + 4 <= m->unk29) {
-                m->unk2B++;
+            if (m->firstRecord + 4 <= m->listRecord) {
+                m->firstRecord++;
             }
         }
         if (gMenuPad[0] & 0x20) {
@@ -4881,18 +4626,18 @@ void run_collection_purchased_movie_group(MenuState *m) {
     }
     if (m->step != 9) {
         draw_collection_background_and_heading(m);
-        draw_collection_sixteen_entry_grid_with_lock_and_price_state(m);
+        draw_collection_grid_of_sixteen(m);
         draw_collection_reward_points_decimal((MenuNum *)m);
         draw_collection_movie_group_or_clip_list(m);
         draw_collection_animated_modal_frame((MenuFade *)m, 3);
     }
 }
 
-/* The records' sound and movie player: stops the menu's movie, plays record unk28/unk29's, waits
+/* The records' sound and movie player: stops the menu's movie, plays record recordList/listRecord's, waits
    for it (or buttons 0x10 or 0x20), then restarts the menu's movie, back at screen 8.
    File 1 only. */
 void run_collection_prerecorded_movie(MenuState *m) {
-    s32 id = D_005A40C2[m->unk28].id[m->unk29];
+    s32 id = D_005A40C2[m->recordList].id[m->listRecord];
 
     switch (m->sub) {
     case 0:
@@ -4909,7 +4654,7 @@ void run_collection_prerecorded_movie(MenuState *m) {
         }
         break;
     case 2:
-        if (func_00549210(id) == -1) {
+        if (DemoCut_Start(id) == -1) {
             m->sub = 6;
         } else {
             m->sub++;
@@ -4922,7 +4667,7 @@ void run_collection_prerecorded_movie(MenuState *m) {
         } else {
             m->wait++;
             if (m->wait > 0x96) {
-                func_00549640();
+                Title_StopDemoMusicAndMovie();
                 m->wait = 10;
                 m->sub = 4;
             }
@@ -4933,7 +4678,7 @@ void run_collection_prerecorded_movie(MenuState *m) {
             m->wait = 10;
             m->sub++;
         } else if (gMenuPad[0] & 0x30) {
-            func_00549640();
+            Title_StopDemoMusicAndMovie();
             m->wait = 10;
             m->sub++;
         }
@@ -5025,7 +4770,7 @@ void run_collection_exit_yes_no_modal(MenuState *m) {
         break;
     case 6:
         if (--m->wait <= 0) {
-            m->unk1 = 9;
+            m->screen = 9;
             m->step = 0;
             m->sub = 0;
             Movie_StopAndDestroy();
@@ -5033,7 +4778,7 @@ void run_collection_exit_yes_no_modal(MenuState *m) {
         break;
     }
     draw_collection_background_and_heading(m);
-    draw_collection_sixteen_entry_grid_with_lock_and_price_state(m);
+    draw_collection_grid_of_sixteen(m);
     draw_collection_reward_points_decimal((MenuNum *)m);
     draw_collection_return(m);
     draw_collection_animated_modal_frame((MenuFade *)m, 1);
@@ -5077,8 +4822,6 @@ void set_collection_entry_purchased_bit(s8 who, u16 bit) {
     }
 }
 
-/* The record pages' list: D_0055B2F0 entries in D_0055B300. */
-extern u16 D_0055B2F0[];
 RecordEntry D_0055B300[62] = {
     { 0, 0, 0xC, 500, { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, 0, { 0x00, 0x00 } },
     { 0, 0, 0xD, 500, { 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }, 1, { 0x00, 0x00 } },
@@ -5156,29 +4899,29 @@ void build_purchased_picture_page_counts(MenuState *m) {
     u16 n;
     RecordEntry *e;
 
-    m->unk22 = 0;
-    m->unk26 = 0;
+    m->page = 0;
+    m->recordPage = 0;
     n = D_0055B2F0[0];
     for (i = 0; i < n; i++) {
         e = &D_0055B300[i];
         if (test_collection_entry_purchased_bit(e->who, e->bit)) {
             pages += D_0055C0A0[e->id].count;
             if (!found) {
-                m->unk24 = i;
+                m->record = i;
                 found = 1;
             }
             if (!here) {
-                if (i == m->unk6) {
+                if (i == m->pick) {
                     here = 1;
-                    m->unk22 = before + 1;
-                    m->unk24 = m->unk6;
+                    m->page = before + 1;
+                    m->record = m->pick;
                 } else {
                     before += D_0055C0A0[e->id].count;
                 }
             }
         }
     }
-    m->unk20 = pages;
+    m->pageCount = pages;
 }
 
 /* Turns to the page before (up) or after, moving to the next record seen when the record's pages run out.
@@ -5190,46 +4933,48 @@ void step_purchased_picture_pages(MenuState *m, s32 up) {
     u16 n;
 
     if (up) {
-        e = &D_0055B300[m->unk24];
-        if (--m->unk26 < 0) {
+        e = &D_0055B300[m->record];
+        if (--m->recordPage < 0) {
             n = D_0055B2F0[0];
             for (k = 0; k < n; k++) {
-                j = m->unk24 - 1 - k;
+                j = m->record - 1 - k;
                 if (j < 0) {
                     j += (s16)n;
                 }
                 e = &D_0055B300[j];
                 if (test_collection_entry_purchased_bit(e->who, e->bit)) {
-                    m->unk24 = j;
+                    m->record = j;
                     break;
                 }
             }
-            m->unk26 = (s16)D_0055C0A0[e->id].count - 1;
+            m->recordPage = (s16)D_0055C0A0[e->id].count - 1;
         }
-        if (--m->unk22 <= 0) {
-            m->unk22 = m->unk20;
+        if (--m->page <= 0) {
+            m->page = m->pageCount;
         }
     } else {
-        e = &D_0055B300[m->unk24];
-        if (++m->unk26 >= (s16)D_0055C0A0[e->id].count) {
+        e = &D_0055B300[m->record];
+        if (++m->recordPage >= (s16)D_0055C0A0[e->id].count) {
             n = D_0055B2F0[0];
             for (k = 0; k < n; k++) {
-                j = (m->unk24 + 1 + k) % n;
+                j = (m->record + 1 + k) % n;
                 e = &D_0055B300[j];
                 if (test_collection_entry_purchased_bit(e->who, e->bit)) {
-                    m->unk24 = j;
+                    m->record = j;
                     break;
                 }
             }
-            m->unk26 = 0;
+            m->recordPage = 0;
         }
-        if (++m->unk22 > m->unk20) {
-            m->unk22 = 1;
+        if (++m->page > m->pageCount) {
+            m->page = 1;
         }
     }
 }
 
-#ifdef NON_MATCHING   /* one word longer: the second inner loop sign-extends n before it scales j, and keeps j and the place in other registers */
+/* one word longer: the second inner loop sign-extends n before it scales j, and keeps j and the place in other
+   registers */
+#ifdef NON_MATCHING
 /* A record's place in the second list's groups (0xA bytes): its group and the lines it adds. */
 typedef struct {
     s16 group;              /* 0x0 */
@@ -5360,11 +5105,9 @@ RecordPlace D_0055C550[59] = {
     { 6, 1, { 70, 0, 0 } },
 };
 
-/* Groups the unlocked entries of D_0055BA50, and places the cursor on entry unk6's line, four groups and
+/* Groups the unlocked entries of D_0055BA50, and places the cursor on entry pick's line, four groups and
    four lines shown.
    File 1 only. */
-#pragma push
-#pragma optimization_level 4
 void build_purchased_movie_groups(MenuState *m) {
     u16 i;
     RecordEntry *e;
@@ -5381,10 +5124,10 @@ void build_purchased_movie_groups(MenuState *m) {
         D_005A40C0[i].id = -1;
         D_005A40C0[i].count = 0;
     }
-    m->unk28 = 0;
-    m->unk29 = 0;
-    m->unk2A = 0;
-    m->unk2B = 0;
+    m->recordList = 0;
+    m->listRecord = 0;
+    m->firstList = 0;
+    m->firstRecord = 0;
     total = D_0055B2F4[0];
     for (i = 0; i < total; i++) {
         e = &D_0055BA50[i];
@@ -5403,9 +5146,9 @@ void build_purchased_movie_groups(MenuState *m) {
                 p = &D_005A40C0[g];
                 c = &p->count;
                 n = *c;
-                if (i == m->unk6) {
-                    m->unk28 = g;
-                    m->unk29 = n;
+                if (i == m->pick) {
+                    m->recordList = g;
+                    m->listRecord = n;
                 }
                 for (j = 0; j < D_0055C550[e->id].n; j++) {
                     p->line[n] = D_0055C550[e->id].line[j];
@@ -5422,23 +5165,22 @@ void build_purchased_movie_groups(MenuState *m) {
     }
     groups = i;
     if (groups < 4) {
-        m->unk2A = 0;
-    } else if (groups - m->unk28 >= 4) {
-        m->unk2A = m->unk28;
+        m->firstList = 0;
+    } else if (groups - m->recordList >= 4) {
+        m->firstList = m->recordList;
     } else {
-        m->unk2A = groups - 4;
+        m->firstList = groups - 4;
     }
-    m->unk2C = groups;
-    n = D_005A40C0[m->unk28].count;
+    m->listCount = groups;
+    n = D_005A40C0[m->recordList].count;
     if (n < 4) {
-        m->unk2B = 0;
-    } else if (n - m->unk29 >= 4) {
-        m->unk2B = m->unk29;
+        m->firstRecord = 0;
+    } else if (n - m->listRecord >= 4) {
+        m->firstRecord = m->listRecord;
     } else {
-        m->unk2B = n - 4;
+        m->firstRecord = n - 4;
     }
 }
-#pragma pop
 #endif
 
 /* Lists the unlocked entries of D_0055BEF0 and places the cursor on unk6, four lines shown.
@@ -5452,7 +5194,7 @@ void build_purchased_sound_collection_rows(MenuState *m) {
         if (test_collection_entry_purchased_bit(D_0055BEF0[i].who, D_0055BEF0[i].bit)) {
             D_005A4080[n].id = D_0055BEF0[i].id;
             D_005A4080[n].unk2 = 0;
-            if (i == m->unk6) {
+            if (i == m->pick) {
                 m->cursor = n;
             }
             n++;
@@ -5655,11 +5397,14 @@ MenuFont D_0055D420[179] = {
 void draw_collection_category_tabs(MenuState *m);
 
 #ifdef NON_MATCHING   /* 7 words: the list pointer's index and base take each other's registers in
-                         &gRecordLists[unk4][k] */
+                         &gRecordLists[unk4][k]. Also tried gRecordLists[m->list] + k and two-step forms.
+   2026-12-23: the game has the list number in a0, the table address in v1 and k * 20 in a1; here a1, a0, v1.
+   17 spellings (pointer and integer sums in both orders, list / base / table locals, two steps): 7 to 9.
+   ng-rest: gRecordLists as `*const`, sized [8], or both: 7. */
 /* The pictures list's page: sixteen cells (two rows of eight) from entry unk10, each with its picture (a lock until it
    is open), its number and its price, under the list's tabs, scroll bar and blinking cursor.
    File 1 only. */
-void draw_collection_sixteen_entry_grid_with_lock_and_price_state(MenuState *m) {
+void draw_collection_grid_of_sixteen(MenuState *m) {
     MenuText icon;
     MenuText frame;
     MenuText number;
@@ -5678,21 +5423,21 @@ void draw_collection_sixteen_entry_grid_with_lock_and_price_state(MenuState *m) 
     draw_collection_layout_sprites(&gCollectionLayout[6], gCollectionFonts, 3, -1);
     draw_collection_category_tabs(m);
     draw_collection_layout_sprites(&gCollectionLayout[9], gCollectionFonts, 4, -1);
-    draw_collection_layout_sprites(&gCollectionLayout[m->unk4 + 0x11], gCollectionFonts, 1, -1);
+    draw_collection_layout_sprites(&gCollectionLayout[m->list + 0x11], gCollectionFonts, 1, -1);
     draw_collection_layout_sprites(&gCollectionLayout[13], gCollectionFonts, 4, -1);
-    if ((s16)D_0055B2F0[m->unk4] > 0) {
-        s32 count = (s16)D_0055B2F0[m->unk4];
+    if ((s16)D_0055B2F0[m->list] > 0) {
+        s32 count = (s16)D_0055B2F0[m->list];
         s16 n = count;
         s16 rows = n / 8 + !!(n % 8) - 2;
 
         if (rows < 0) {
             rows = 0;
         }
-        draw_collection_segmented_scrollbar(m, 0x25C, 0x8E, 0xC, rows, m->unk10 / 8, 0x60);
+        draw_collection_segmented_scrollbar(m, 0x25C, 0x8E, 0xC, rows, m->top / 8, 0x60);
     }
-    if (D_0055B2F0[m->unk4] > 0 && !(m->unk12 & 1)) {
+    if (D_0055B2F0[m->list] > 0 && !(m->timer & 1)) {
         MenuText cursor = gCollectionLayout[47];
-        s32 at = m->unk6 - m->unk10;
+        s32 at = m->pick - m->top;
 
         if (at / 8 != 0) {
             cursor.y += 0x48;
@@ -5705,9 +5450,9 @@ void draw_collection_sixteen_entry_grid_with_lock_and_price_state(MenuState *m) 
     number = gCollectionLayout[44];
     mark = gCollectionLayout[45];
     price = gCollectionLayout[46];
-    for (i = 0, k = m->unk10; i < 16; i++, k++) {
+    for (i = 0, k = m->top; i < 16; i++, k++) {
 
-        if (k >= D_0055B2F0[m->unk4]) {
+        if (k >= D_0055B2F0[m->list]) {
             break;
         }
         if (i == 8) {
@@ -5722,7 +5467,7 @@ void draw_collection_sixteen_entry_grid_with_lock_and_price_state(MenuState *m) 
             price = gCollectionLayout[46];
             price.y += 0x48;
         }
-        e = &gRecordLists[m->unk4][k];
+        e = &gRecordLists[m->list][k];
         flag = &e->bit;
         if (test_collection_entry_available_bit(e->who, e->bit) || test_collection_entry_purchased_bit(e->who, *flag)) {
             icon.id = *flag;
@@ -5771,8 +5516,6 @@ void draw_collection_sixteen_entry_grid_with_lock_and_price_state(MenuState *m) 
 }
 #endif
 
-extern u8 D_0055FBA0[2][5][2];     /* dim and lit tabs */
-
 /* The list tabs: all five dim, then the picked list's two pictures lit.
    File 1 only. */
 void draw_collection_category_tabs(MenuState *m) {
@@ -5782,6 +5525,6 @@ void draw_collection_category_tabs(MenuState *m) {
         draw_collection_layout_sprites(&gCollectionLayout[D_0055FBA0[0][i][0]], gCollectionFonts, 1, 0xFF808080);
         draw_collection_layout_sprites(&gCollectionLayout[D_0055FBA0[0][i][1]], gCollectionFonts, 1, 0xFF808080);
     }
-    draw_collection_layout_sprites(&gCollectionLayout[D_0055FBA0[1][m->unk4][0]], gCollectionFonts, 1, -1);
-    draw_collection_layout_sprites(&gCollectionLayout[D_0055FBA0[1][m->unk4][1]], gCollectionFonts, 1, -1);
+    draw_collection_layout_sprites(&gCollectionLayout[D_0055FBA0[1][m->list][0]], gCollectionFonts, 1, -1);
+    draw_collection_layout_sprites(&gCollectionLayout[D_0055FBA0[1][m->list][1]], gCollectionFonts, 1, -1);
 }

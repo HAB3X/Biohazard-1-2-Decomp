@@ -14,6 +14,13 @@
 #include "gamedecl.h"
 #include "vu0.h"
 #include "effect_pool.h"
+#include "batch_gameplay_step.h"
+#include "game_effects_pool_decls.h"
+#include "game_types.h"
+#include "engine_maths_decls.h"
+#include "crow_actions.h"
+#include "game_effects_decls.h"
+#include "game_effects_file_types.h"
 
 typedef struct {
     u8 unk0[4];
@@ -23,12 +30,6 @@ typedef struct {
     u8 unk7;
 } EffectPartDef;        /* 0x8 */
 
-typedef struct {
-    u8 unk0[0xC];
-    u16 nparts;         /* 0xC */
-    u8 unkE[4];
-    s16 unk12;          /* 0x12 */
-} EffectDef;
 
 struct EffectPart {
     u8 unk0;
@@ -45,13 +46,7 @@ typedef struct {
     EffectPart *parts[16];
 } EffectPartTab;
 
-/* A bone that makes splashes. */
-typedef struct {
-    s32 bone;
-    f32 lo;             /* 0x04: the band, from the water */
-    f32 hi;             /* 0x08 */
-    f32 vel[3];         /* 0x0C: the splash's */
-} SplashBone;           /* 0x18 */
+          /* 0x18 */
 
 /* What the splash effect keeps between frames. */
 typedef struct {
@@ -60,29 +55,17 @@ typedef struct {
     s8 waitB[11];       /* 0x8F */
 } SplashState;
 
-extern u8 D_003639B0[];
-extern s8 D_00363BB0[];
-extern f32 D_0048BE14[4];
-extern u8 *D_0036396C[];        /* match: one pointer; declared as an array so it is not gp-addressed */
 extern u8 Effect_DrawQueuedPart[];
-extern s8 D_0023A940[4][2];     /* per kind: its first SplashBone, how many */
 extern SplashBone D_006D8220[];
-extern f32 D_006D8580[][3];
-extern u16 D_0048AEAA[];
-extern u8 D_006DE4B6[];
-extern u8 D_006DE4B3[];
-s16 Effect_FindModelIndex(s16 id);     /* match: s32, because the callers extend their s16 id for the call */
-void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
-s32 Effect_Free(Obj250L *p);
+void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 void Effect_UpdateSimple(Obj250L *p);
-f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 void attenuate_spatial_sound_and_request(s32 a, s32 b, u8 c, s32 d, s32 e, s32 f, u8 g);
 void Effect_InitParts(Obj250L *p, EffectDef *def, EffectPartDef *parts, s32 mask);
 
 /* t's matrix from its angles and position.
    Both games. */
-void build_render_work_matrix_from_short_angles_and_position_candidate(Thing *t) {
-    func_00340310(t->rot[0], t->rot[1], t->rot[2], t->mtx);
+void build_matrix_from_rotation_and_position(Thing *t) {
+    Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
     t->mtx[12] = t->pos[0];
     t->mtx[13] = t->pos[1];
     t->mtx[14] = t->pos[2];
@@ -186,14 +169,12 @@ void Effect_SpawnPlayerFollowers(DrawObjFull *player) {
         p->unk1FF = 0;
     }
 }
-Obj250L *Effect_Spawn(Mat44 *m, f32 *ofs, s32 mask, s16 id,
-    s32 variant, s32 flags, void *update);
 #ifdef NON_MATCHING   /* s-register numbering; the original reads p[1] through an address register */
 /* The splashes a character makes: for each of its bones in the table of splash bones (the effect's kind picks the
    set), one splash where the bone is in the water's band and one where it crosses the surface or moves along it,
    each with its own wait.
    Both games. */
-void func_005B99B0(Obj250L *e) {
+void Effect_SpawnCharacterSplashes(Obj250L *e) {
     DrawObjFull *o = e->target;
     SplashState *st = (SplashState *)&e->partIds;
     SplashBone *d;
@@ -312,7 +293,7 @@ void Effect_ShowFromMask(Obj250L *p) {
 
 /* Plays sound a of the effects' sound bank at position b, for an owner that has a sound tag or variant set.
    Both games. */
-void request_actor_bank_twelve_sound_at_explicit_position_when_actor_tags_present(Thing *t, s32 a, s32 b) {
+void play_bank_12_sound_when_tagged(Thing *t, s32 a, s32 b) {
     s32 k = t->unk554;
 
     if (k != 0 || t->variant != 0) {

@@ -5,42 +5,28 @@
 #include "model.h"
 #include "object.h"
 #include "vu0.h"
+#include "collection_f2.h"
+#include "g_mutant_actions.h"
+#include "engine_maths_decls.h"
+#include "engine_starting_up_decls.h"
+#include "src/engine/memory_cards/save_work.h"
+#include "engine_maths_f2_decls.h"
+#include "geom_f2_decls.h"
 
-void clear_frame_callbacks(void);
-void register_unique_render_callback_up(void (*fn)(void));
-void start_message_queue(void);
-void draw_message_screen(void);
 
 /* Opens the message screen: clears the effect work, then starts its drawing and the interface's.
    File 2 only. */
-void func_00344C80(void) {
+void MessageScreen_Open(void) {
     clear_frame_callbacks();
     register_unique_render_callback_up(draw_message_screen);
     start_message_queue();
 }
 
 /* A 0x40-byte block of the room object model. */
-typedef struct {
-    s32 v[0x10];
-} Block64;
 
 /* File 2's room object model, as far as this reads it: blocks per set, and the objects' ids with their sets. */
-typedef struct {
-    u8 unk0[0x820];
-    Block64 blocks[0xC0][6];    /* 0x820: per set */
-    s16 nroots;             /* 0x12820 */
-    u8 unk12822[2];
-    s16 nBlocks[0x60];      /* 0x12824: per set */
-    struct {
-        s16 id;
-        s8 set;
-        u8 unk3;
-    } root[0x60];           /* 0x128E4 */
-} RoomObjModel2;
 
-extern RoomObjModel2 D_0039B740;
-
-/* What func_00345610 fills of its caller's work. */
+/* What RoomModel_LoadBlockSet fills of its caller's work. */
 typedef struct {
     u8 unk0[0x30];
     u8 on[0x10];            /* 0x30 */
@@ -51,7 +37,7 @@ typedef struct {
 
 /* Copies object id's set of blocks from the room object model into w; the set (-1: no such object).
    File 2 only. */
-s32 func_00345610(ModelBlocks *w, s16 id) {
+s32 RoomModel_LoadBlockSet(ModelBlocks *w, s16 id) {
     s32 i;
     s32 j;
 
@@ -68,9 +54,9 @@ s32 func_00345610(ModelBlocks *w, s16 id) {
     return -1;
 }
 
-/* As SUBMAIN's func_00342450: which of the room's object models is id (-1: none).
+/* As SUBMAIN's RoomModel_FindRoot: which of the room's object models is id (-1: none).
    File 2 only. */
-s16 func_00345710(s16 id) {
+s16 RoomModel_FindRootF2(s16 id) {
     s32 i;
 
     for (i = 0; i < D_0039B740.nroots; i++) {
@@ -85,9 +71,9 @@ typedef struct {
     s16 a, b, c, d;
 } Angles4;
 
-void Geom_PitchAndHeadingTo(s16 *ang, const f32 *from, const f32 *to);
 
-/* File 2 only. */
+/* Tells whether the actor's model has a bone set loaded (1) or not (0).
+   File 2 only. */
 static inline s32 HasBones(DrawObjFull *o) {
     s32 has = 0;
 
@@ -121,12 +107,10 @@ void get_angles_between_bones(DrawObjFull *o, u16 bone, DrawObjFull *p, u16 pbon
     }
 }
 
-extern Vec3 D_00353200;         /* up */
-
 /* Where the line from p along d crosses the one from q along e, on the ground plane: 1 with it in out (z 0),
    0 when either direction is zero or they are parallel.
    File 2 only. */
-s32 func_00344340(f32 *out, const f32 *p, const f32 *d, const f32 *q, const f32 *e) {
+s32 Ground_IntersectLines(f32 *out, const f32 *p, const f32 *d, const f32 *q, const f32 *e) {
     Vec3 a;
     f32 t;
     Vec3 b;

@@ -1,5 +1,5 @@
 /* FILE 2 ONLY | game > effects > effect_falling_and_delayed_spawn_f2.c */
-/* Effects. */
+/* File 2 effects: one that falls, a player's effect callback task, and effects spawned later at a list of places. */
 
 #include "common.h"
 #include "object.h"
@@ -14,33 +14,27 @@
 #include "vu0.h"
 #include "ver.h"
 #include "effect_pool.h"
+#include "alpha_hunter_actions.h"
+#include "game_effects_pool_decls.h"
+#include "game_types.h"
+#include "game_effects_decls.h"
 
-void func_003404F0(f32 *out, f32 *a, f32 *b);
 
 /* The effect's children (Obj250L.partIds and parts) as one block.
    match: the original keeps one pointer to both; read as e->partIds[i] and e->parts[i] the loop is 2 instructions
    shorter. */
-typedef struct {
-    s16 id[16];         /* 0x114 */
-    void *part[16];     /* 0x134 */
-} PartList;
 
-void Effect_Free(Obj250L *e);
 void Effect_ReleaseParts(Obj250L *e);
 typedef struct ChildTrackPart ChildTrackPart;
 s32 Eff_SampleChildTrack(Obj250L *e, ChildTrackPart *p, s32 id, s32 flags);
 #define D_004912C8 (*(s8 *)0x4912C8)
 #define D_003B31F5 (*(u8 *)0x3B31F5)
-extern s8 D_3134E4[];
-extern u8 D_3134E8[];
-void func_005ABAE0(void);
+void OwnerTimer_Task(void);
 
 typedef struct {
     u8 pad00[0x60];
     s32 w[2]; /* 0x60 */
 } EffectJob;
-extern Vec3 *D_24A3C8[2];
-extern u8 D_24A3D0[8];
 void Job_Clear(void *j);
 s16 *func_005521C0(s32 a, f32 *m, Vec3 *pos, s32 id);
 
@@ -52,7 +46,7 @@ void Effect_UpdateFalling(Obj250L *e) {
     PartList *list;
     s32 i;
 
-    func_003404F0((f32 *)&e->pos, (f32 *)&e->pos, &FIELD(e, f32, 0xC0));
+    Vec3_Add((f32 *)&e->pos, (f32 *)&e->pos, &FIELD(e, f32, 0xC0));
     FIELD(e, f32, 0xC4) += FIELD(e, f32, 0xD0);
     *(Vec3 *)e->ofs = e->pos;
     if (owner->visible == 0 || e->pos.y <= owner->floorY) {
@@ -76,7 +70,7 @@ void Effect_UpdateFalling(Obj250L *e) {
 /* Starts the effect callback task of a living player unless one is running (it records the low two bits of flags
    for the task); does nothing while either of two global switches is set.
    File 2 only. */
-void func_0068FCB0(ActorF2 *a, s32 flags) {
+void func_0068FCB0(Actor *a, s32 flags) {
     if (D_004912C8 == 0 && a != NULL && a->hp > 0) {
         switch (D_003B31F5) {
         default:
@@ -84,7 +78,7 @@ void func_0068FCB0(ActorF2 *a, s32 flags) {
         case 0:
             break;
         }
-        if (D_3134E4[a->kind] < 0 && create_callback_task(a, func_005ABAE0) != 0) {
+        if (D_3134E4[a->kind] < 0 && create_callback_task(a, OwnerTimer_Task) != 0) {
             D_3134E4[a->kind] = 0xF;
             D_3134E8[a->kind] = flags & 3;
         }

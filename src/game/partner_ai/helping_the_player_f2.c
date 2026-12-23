@@ -2,30 +2,22 @@
 /* SINGLE.BIN, File 2 only, the computer-controlled partner: which of its items the lead player needs, and bringing
    it. */
 #include "partner_ai_file2.h"
+#include "game_partner_ai_decls.h"
+#include "helping_the_player_f2_decls.h"
+#include "enums/condition.h"
+#include "enums/character.h"
 
-s32 select_position_node_query_mode(DrawObjFull *obj, f32 *pos, s32 mode);
-void copy_single_room_node_xyz(f32 *out, s32 room, s32 place);
-s32 test_single_actor_busy_state(DrawObjFull *o);
-s32 test_other_single_actor_busy_state(DrawObjFull *o, DrawObjFull *other);
-s32 func_005C5EC0(DrawObjFull *o, u8 item);
-s32 ItemSlot_TestFlags(u8 item, s32 flag);
+s32 Partner_OtherIsBusy(DrawObjFull *o, DrawObjFull *other);
 
 /* match: both games' files have these return u8; this file reads the whole register and masks it itself. */
-s32 find_compatible_partner_id(DrawObjFull *o, u8 item);
+s32 Partner_FindReloadItem(DrawObjFull *o, u8 item);
 extern s32 (*D_0083A1D0[])(DrawObjFull *o, u8 *slots, s32 n);
 
 /* By the partner's character, the order to try the three item choices in. */
-typedef struct {
-    s8 v[8][3];
-} ChoiceOrder;
-
-extern ChoiceOrder D_007EFFE0;
-extern f32 D_00728774[];
-extern Vec3 D_008055E0[];       /* by character: the lead's place the partner walks to */
 
 /* The item among slots the partner should pick for the lead: for characters 3 and 7 first by the lead's
    state (low health, status, the partner's status), then by what it can load, by the character's
-   choices, and last by flag 0x10; 0 none. 
+   choices, and last by flag 0x10; 0 none.
 
    match: the range 0x12F-0x132 as one unsigned compare; two compares add an instruction.
    File 2 only. */
@@ -41,9 +33,9 @@ u8 choose_partner_item_for_lead(DrawObjFull *o, u8 *slots, s32 n) {
     ChoiceOrder order;
     s32 m;
 
-    if (o->character == 3 || o->character == 7) {
+    if (o->character == CHARACTER_GEORGE || o->character == CHARACTER_CINDY) {
         low = (f32)lead->maxHp * D_00728774[0] / 100.0f;
-        if (!(lead->status & 8) && lead->condition == 2 && lead->hp > 0 && (f32)lead->hp < low) {
+        if (!(lead->status & 8) && lead->condition == CONDITION_DANGER && lead->hp > 0 && (f32)lead->hp < low) {
             for (at = -1, i = 0; i < n; i++) {
                 if (slots[i] != 0 && (gRoomItems[slots[i]].itemId == 0x12C ||
                                       (u32)(gRoomItems[slots[i]].itemId - 0x12F) <= 3 ||
@@ -92,8 +84,8 @@ u8 choose_partner_item_for_lead(DrawObjFull *o, u8 *slots, s32 n) {
     }
     m = flatten_single_actor_carried_item_ids(lead, own, 8);
     for (i = 0; i < m; i++) {
-        if (own[i] > 0 && ItemSlot_TestFlags(own[i], 1) && !(u8)find_compatible_partner_id(lead, own[i]) &&
-            (r = find_compatible_partner_id(o, own[i])) != 0) {
+        if (own[i] > 0 && ItemSlot_TestFlags(own[i], 1) && !(u8)Partner_FindReloadItem(lead, own[i]) &&
+            (r = Partner_FindReloadItem(o, own[i])) != 0) {
             return r;
         }
     }
@@ -122,7 +114,6 @@ u8 choose_partner_item_for_lead(DrawObjFull *o, u8 *slots, s32 n) {
 /* For a lead's request item (0x136, 0x137, 0x13A, 0x13C), picks the partner's item among its 0xF-0x12
    (the one asked for first, an empty one at once) into *out; 1 when the item picked isn't needed.
    File 2 only. */
-#ifdef NON_MATCHING   /* registers: the element pointer and the id take each other's (a2/t0); the .lit4 constants are fine now */
 u8 pick_partner_item_for_request(DrawObjFull *o, u8 item, u8 *out) {
     u8 r = 0;
     u8 state = 3;
@@ -131,9 +122,10 @@ u8 pick_partner_item_for_request(DrawObjFull *o, u8 item, u8 *out) {
     u8 slots[8];
     s32 n;
     s32 i;
+    s32 want;
     DrawObjFull *lead;
-    ItemSlot *e;
     u8 slot;
+    ItemSlot *e;
     u16 id;
 
     switch (*(u16 *)gRoomItemId[item]) {
@@ -176,6 +168,7 @@ u8 pick_partner_item_for_request(DrawObjFull *o, u8 item, u8 *out) {
         break;
     }
     n = flatten_single_actor_carried_item_ids(o, slots, 8);
+    want = kind;    /* match: the original masks kind to 16 bits once here, into its own register */
     for (i = 0; i < n; i++) {
         /* @bug: tests the first slot instead of slot i. */
         if (slots[0] != 0) {
@@ -187,10 +180,10 @@ u8 pick_partner_item_for_request(DrawObjFull *o, u8 item, u8 *out) {
                     *out = slot;
                     state = 0;
                     break;
-                } else if (state > 1 && kind == id) {
+                } else if (state > 1 && want == id) {
                     *out = slot;
                     state = 1;
-                } else if (state > 2 && kind != id) {
+                } else if (state > 2 && want != id) {
                     *out = slot;
                     state = 2;
                 }
@@ -247,7 +240,6 @@ u8 pick_partner_item_for_request(DrawObjFull *o, u8 item, u8 *out) {
     }
     return r;
 }
-#endif
 
 /* The partner's step bringing the lead his item (unk10AC): walks to him (and back to where he was), waits
    within 200, and hands over; gives up when the lead is busy or gone or the item is.
@@ -260,7 +252,7 @@ s32 run_partner_bring_item_step(DrawObjFull *o) {
     s32 place;
 
     o->unk108A = 0;
-    FIELD(o, u16, 0x10B2) = WAIT_FRAMES(0x1C20, 0x1C20);
+    o->f2_unk_10B2 = WAIT_FRAMES(0x1C20, 0x1C20);
     if (test_single_actor_goal_interruption_mask(o, 0x986)) {
         wait = 1;
     }
@@ -272,7 +264,7 @@ s32 run_partner_bring_item_step(DrawObjFull *o) {
         wait = 1;
         break;
     }
-    if (test_other_single_actor_busy_state(o, lead)) {
+    if (Partner_OtherIsBusy(o, lead)) {
         wait = 1;
     }
     if (lead->room != o->room) {
@@ -288,8 +280,8 @@ s32 run_partner_bring_item_step(DrawObjFull *o) {
                 o->moveSubStep[0] = 2;
             }
         } else {
-            set_single_actor_action_and_clear_substates(o, 0);
-            set_single_actor_goal_and_clear_nested_state_candidate(o, 0);
+            Partner_SetAction(o, 0);
+            Partner_SetGoal(o, 0);
             return 0;
         }
     }
@@ -300,61 +292,61 @@ s32 run_partner_bring_item_step(DrawObjFull *o) {
     case 1:
         if (dist <= 200.0f) {
             o->thinkStep[0] = 4;
-            set_single_actor_action_and_clear_substates(o, 9);
+            Partner_SetAction(o, 9);
         } else {
             o->thinkStep[0]++;
             pos = *(Vec3 *)lead->pos;
             D_008055E0[o->kind] = pos;
             place = (s8)select_position_node_query_mode(lead, &pos.x, 1);
             if (place == -1) {
-                set_single_actor_goal_and_clear_nested_state_candidate(o, 0);
+                Partner_SetGoal(o, 0);
                 return 0;
             }
             copy_single_room_node_xyz(&pos.x, lead->room, place);
             if (set_single_actor_navigation_destination(o, &pos.x, lead->room) == -1) {
-                set_single_actor_goal_and_clear_nested_state_candidate(o, 0);
+                Partner_SetGoal(o, 0);
                 return 0;
             }
-            set_single_actor_action_and_clear_substates(o, 2);
+            Partner_SetAction(o, 2);
         }
         break;
     case 2:
         o->navResult = advance_single_actor_navigation(o);
         if (o->navResult < 0) {
-            set_single_actor_action_and_clear_substates(o, 0);
-            set_single_actor_goal_and_clear_nested_state_candidate(o, 0);
+            Partner_SetAction(o, 0);
+            Partner_SetGoal(o, 0);
             return 0;
         }
         if (dist <= 200.0f) {
-            if (!test_single_actor_busy_state(o)) {
+            if (!Partner_IsBusy(o)) {
                 o->thinkStep[0] = 4;
-                set_single_actor_action_and_clear_substates(o, 9);
+                Partner_SetAction(o, 9);
             }
         } else if (o->navResult == 1 && o->aiStep == 0) {
             o->thinkStep[0]++;
             pos = D_008055E0[o->kind];
             if (set_single_actor_navigation_destination(o, &pos.x, lead->room) == -1) {
-                set_single_actor_goal_and_clear_nested_state_candidate(o, 0);
+                Partner_SetGoal(o, 0);
                 return 0;
             }
-            set_single_actor_action_and_clear_substates(o, 2);
+            Partner_SetAction(o, 2);
         }
         break;
     case 3:
         o->navResult = advance_single_actor_navigation(o);
         if (o->navResult < 0) {
-            set_single_actor_action_and_clear_substates(o, 0);
-            set_single_actor_goal_and_clear_nested_state_candidate(o, 0);
+            Partner_SetAction(o, 0);
+            Partner_SetGoal(o, 0);
             return 0;
         }
         if (dist <= 200.0f) {
-            if (!test_single_actor_busy_state(o)) {
+            if (!Partner_IsBusy(o)) {
                 o->thinkStep[0] = 4;
-                set_single_actor_action_and_clear_substates(o, 9);
+                Partner_SetAction(o, 9);
             }
         } else if (o->navResult == 1 && o->aiStep == 0) {
             if (o->thinkTimer[0] == 0) {
-                set_single_actor_goal_and_clear_nested_state_candidate(o, 0);
+                Partner_SetGoal(o, 0);
             } else {
                 o->thinkTimer[0]--;
                 o->thinkStep[0] = 1;
@@ -377,10 +369,10 @@ s32 run_partner_bring_item_step(DrawObjFull *o) {
     case 6:
         if (o->motionKind != 0x15 && o->aiStep == 0) {
             o->inventoryEvents = 0xF;
-            if (service_inventory_event_mask(o)) {
+            if (Partner_ServiceInventoryEvents(o)) {
                 return 1;
             }
-            set_single_actor_goal_and_clear_nested_state_candidate(o, 0);
+            Partner_SetGoal(o, 0);
         }
         break;
     }

@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > door_slot_tasks.h */
 #ifndef DOOR_SLOT_TASKS_H
 #define DOOR_SLOT_TASKS_H
 
@@ -118,12 +119,12 @@ typedef struct {
 } DoorSlotZone;
 
 /* The model slots a door task binds to a matrix of its own, and lets go of again. */
-void bind_model_slot_to_external_pose_and_copy_current_pose(u8 slot, Mat44 *pose);
-void unbind_model_slot_and_clear_external_pose_pointer(u8 slot);
+void bind_model_slot_to_pose(u8 slot, Mat44 *pose);
+void Model_ClearSlotFlag(u8 slot);
 void *Zone_FindDoor(u8 id);
 u8 Room_FindModelIndex(u8 model);
 /* Builds the rotation matrix of three angles (a door only turns about the vertical axis). */
-void func_00340310(s32 rx, s32 ry, s32 rz, Mat44 *m);
+void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 
 /* Tables of the door slot code (File 1's addresses; File 2's names are the same). */
 extern DoorCurveKey *D_0023B198[2];     /* per move: the curve of the sliding task */

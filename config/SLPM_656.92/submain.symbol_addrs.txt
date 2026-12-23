@@ -14,3 +14,80 @@ play_survivor_movie = 0x0034DFD0; // type:func guess
 play_title_movie = 0x0034E0C0; // type:func guess
 play_ending_movie = 0x0034DCB0; // type:func guess
 Char_GetHeldWeaponKind = 0x005C5B30; // type:func
+// src: BEHAVIOUR File 2's Movie_PlayMessageMovies: queues the movie of every shown message (blind reading round 3)
+Movie_PlayMessageMoviesF2 = 0x0034D220; // type:func
+// src: BEHAVIOUR File 2: clears the effect work and starts the message screen's drawing
+MessageScreen_Open = 0x00344C80; // type:func
+// src: BEHAVIOUR where two lines cross on the ground plane
+Ground_IntersectLines = 0x00344340; // type:func
+// src: BEHAVIOUR File 2: adds the finished game's time, tallies, bests and finds to the system save's results block
+Results_AddToSystemSave = 0x0034F0B0; // type:func guess
+// src: BEHAVIOUR writes the state byte of the match players found by code
+MatchPlayer_SetStateByCode = 0x007D6B80; // type:func
+// src: BEHAVIOUR (netaq) Results_AddToSystemSave calls it with the score
+clamp_time_value = 0x007D4EF0; // type:func guess
+// src: BEHAVIOUR (netaq) Results_AddToSystemSave calls it with the play time
+set_session_time_clamped = 0x007D4F10; // type:func guess
+// src: BEHAVIOUR (game) Results_AddToSystemSave adds its result to the block's virus total
+Player_GetVirusPercent = 0x0063BD60; // type:func
+// GAME.BIN's functions and tables that Ingame_RenderFrameF2 and Actor_DrawByKindF2 use
+func_0068FD80 = 0x0068FD80; // type:func
+publish_base_lighting_block = 0x0068F0A0; // type:func guess
+f2_func_0065B660 = 0x0065B660; // type:func
+Char_SetPartOpacity = 0x005F1900; // type:func
+CrowdProp_DrawSwayGroup = 0x00674430; // type:func
+LowZombie_DrawCrowd = 0x00674840; // type:func
+// src: BEHAVIOUR blind reading round 4: reader name clearer than auxiliary actor
+Npcs_Draw = 0x00662600; // type:func
+Enemies_DrawAll = 0x00695990; // type:func
+f2_func_00564CA0 = 0x00564CA0; // type:func
+Shot_DrawAll = 0x005519E0; // type:func
+Actor_DrawSecondaryList = 0x00545970; // type:func
+Effect_QueueBothListsF2 = 0x00626B80; // type:func
+D_00356850 = 0x00357960;
+D_0034F680 = 0x00353490;
+D_00355A40 = 0x00356BA0;
+// src: BEHAVIOUR starts PS2opening.sfd once as the menu's movie, no loop (blind reading round 3)
+Movie_StartOpeningOnce = 0x0034E310; // type:func
+// src: BEHAVIOUR File 2's copy of Angle_Sin16 (blind reading round 3)
+Angle_Sin16F2 = 0x003430C0; // type:func
+// src: BEHAVIOUR File 2's copy of Angle_Cos16 (blind reading round 3)
+Angle_Cos16F2 = 0x00343100; // type:func
+// src: BEHAVIOUR File 2's copy of Mtx_SetAngles (blind reading round 3)
+Mtx_SetAnglesF2 = 0x00343310; // type:func
+// src: BEHAVIOUR File 2's form of the in-game frame draw (blind reading round 3)
+Ingame_RenderFrameF2 = 0x00344CB0; // type:func
+// src: BEHAVIOUR File 2's form of Actor_DrawByKind (blind reading round 3)
+Actor_DrawByKindF2 = 0x00345030; // type:func
+// src: BEHAVIOUR render callback that runs Effect_Draw on its argument (blind reading round 3)
+Effect_DrawCallbackF2 = 0x003466B0; // type:func
+// src: BEHAVIOUR File 2's RoomModel_FindRoot (blind reading round 3)
+RoomModel_FindRootF2 = 0x00345710; // type:func
+// src: BEHAVIOUR copies an object's set of blocks from the room object model (blind reading round 3)
+RoomModel_LoadBlockSet = 0x00345610; // type:func
+// src: BEHAVIOUR puts two header messages before the shown ones (blind reading round 3)
+Msg_InsertTwoHeaders = 0x0034CFD0; // type:func
+// src: BEHAVIOUR puts three header messages before the shown ones (blind reading round 3)
+Msg_InsertThreeHeaders = 0x0034D0F0; // type:func
+// src: BEHAVIOUR File 2's start of in-game drawing: registers its frame callback (blind reading round 3)
+Ingame_StartDrawingF2 = 0x00344BC0; // type:func
+// src: BEHAVIOUR registers draw_message_screen and resets the interface (blind reading round 3)
+MsgScreen_StartDrawing = 0x00344C40; // type:func
+// src: BEHAVIOUR plays ending movie n after starting its sound (blind reading round 3)
+Ending_Start = 0x0034DC50; // type:func
+// src: BEHAVIOUR 1 for scenarios 0x15, 0x16, 0x17, 0x1B, 0x1D and 0x1E (blind reading round 3)
+Scenario_IsSpecial = 0x0034E530; // type:func
+// src: BEHAVIOUR File 2's Records_CopyLog (blind reading round 3)
+Records_CopyLogF2 = 0x00351000; // type:func
+// src: BEHAVIOUR clears gSuspendedGame (blind reading round 3)
+SuspendedGame_Clear = 0x00351EF0; // type:func
+// src: BEHAVIOUR File 2's Score_CalcTotal (blind reading round 3)
+Score_CalcTotalF2 = 0x0034FDF0; // type:func
+// src: BEHAVIOUR File 2's Score_CalcScenario (blind reading round 3)
+Score_CalcScenarioF2 = 0x003501F0; // type:func
+// src: BEHAVIOUR the player's four tallies as percentages of their sum (blind reading round 3)
+Save_GetTallyPercents = 0x00350A70; // type:func
+// src: BEHAVIOUR File 2's Score_GetTimeFactor (blind reading round 3)
+Score_GetTimeFactorF2 = 0x00350DC0; // type:func
+// src: BEHAVIOUR calls release_effect_movie and returns its value (blind reading round 3)
+Effect_ReleaseMovieF2 = 0x00344AD0; // type:func

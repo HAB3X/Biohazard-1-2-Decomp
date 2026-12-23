@@ -1,10 +1,8 @@
 /* FILE 2 ONLY | game > partner ai > using_items_f2.c */
 /* SINGLE.BIN, File 2 only, the computer-controlled partner: loading the items it carries. */
 #include "partner_ai_file2.h"
-
-extern s16 *D_00725530[];
-s32 find_single_carried_item_id_by_type(DrawObjFull *o, u16 id);
-void combine_inventory_pair(DrawObjFull *o, u8 item, u8 v);
+#include "game_partner_ai_decls.h"
+#include "using_items_f2_decls.h"
 
 typedef struct {
     u8 unk0[2];

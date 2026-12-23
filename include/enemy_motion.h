@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > enemy_motion.h */
 #ifndef ENEMY_MOTION_H
 #define ENEMY_MOTION_H
 

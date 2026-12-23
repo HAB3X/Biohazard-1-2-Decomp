@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > model_slot_curve.h */
 #ifndef MODEL_SLOT_CURVE_H
 #define MODEL_SLOT_CURVE_H
 

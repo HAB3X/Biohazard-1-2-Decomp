@@ -1,4 +1,4 @@
-/* FILE 1 ONLY | online > lobby > menus > frontend_text_tables_f1.c */
+/* FILE 1 JP/US ONLY | online > lobby > menus > frontend_text_tables_f1.c */
 /* Lobby front-end tagged text caption string arrays. */
 
 #include "common.h"

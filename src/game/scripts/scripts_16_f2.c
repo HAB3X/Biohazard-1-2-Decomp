@@ -1,22 +1,18 @@
 /* FILE 2 ONLY | game > scripts > scripts_16_f2.c */
-/* Scripts. */
+/* File 2 room script ops for kind 0x80 nodes, start points, an actor's matrix and a grid object's cell, and
+   the model slot tasks they start. */
 
 #include "common.h"
 #include "thing.h"
 #include "object.h"
+#include "vu0.h"
+#include "game_scripts_decls.h"
+#include "shared_decls.h"
+#include "game_scripts_types.h"
+#include "game_types.h"
+#include "game_setup.h"
+#include "game_talk_speech_decls.h"
 
-typedef struct ResNode {
-    u8 pad0[0x28];
-    struct ResNode *next;
-    u8 pad2C[4];
-    u8 kind;
-    u8 pad31[0xF];
-    s32 recIdx;
-    s16 mode;
-    u16 a;
-    u16 b;
-    u16 c;
-} ResNode;
 
 typedef struct {
     u8 pad0[3];
@@ -39,28 +35,15 @@ typedef struct {
     u8 pad18[0x20 - 0x18];
 } SpawnPoint;
 
-extern DrawObjFull gPlayers[];
-extern u8 gGamePlayerNo[];
 extern u8 D_0048BF50[];
 extern u8 D_4900F0[][3];    /* per player: 0 until it is placed, args[4], its start point */
 extern SpawnPoint D_48EC70[];
-void restore_actor_saved_transform(DrawObjFull *t);
+void restore_actor_saved_transform(Actor *t);
 
-typedef struct {
-    f32 rot[3];
-    f32 off[3];
-} MatrixAdjust;
 
-extern MatrixAdjust D_006E3530[];
 extern u8 D_00470090[];
 
 u8 resolve_resource_byte_id_table32(u8 model);
-/* match: the original caller leaves the table and the index in a1 and a2 for flmatInit, so they are passed on. */
-void flmatInit();
-void flvecApplyMat33(void *vertex_out, const void *vertex_in, const void *lpmat);
-void flmatRotXYZ33(void *lpmat, f32 x, f32 y, f32 z);
-void flmatMul33_2(void *lpsrc1andres, const void *lpsrc2);
-void flmatCopy33(void *lpdst, const void *lpsrc);
 
 typedef struct {
     s8 used;
@@ -77,67 +60,20 @@ extern GridObjectSlot gRoomObjects[];
 extern s16 D_0039721C[];
 extern s16 D_0039721E[];
 
-void publish_room_grid_object_center(u8 slot);
+void Grid_UpdatePositionRecord(u8 slot);
 
-extern s32 gScriptIfDepth[];
-extern u8 D_0048BF51[];
 extern u32 gScriptCounters[];
-void Script_SkipFalseIf();
 
-/* match: passing both values through parameters keeps the compiler's operand order of the equality tests.
+/* Whether a equals b.
+   match: passing both values through parameters keeps the compiler's operand order of the equality tests.
    File 2 only. */
 static inline s32 Equal(u32 a, u32 b) {
     return a == b;
 }
 
 /* An enemy as the hit-reaction code sees it. */
-typedef struct HitThing {
-    s8 active;              /* 0x000 */
-    s8 visible;             /* 0x001 */
-    u8 type;                /* 0x002 */
-    u8 pad3;
-    u8 unk4;                /* 0x004: 6 and 9 are the two kinds with their own reaction */
-    u8 pad5[3];
-    u8 act[4];              /* 0x008: action, its step and sub-steps */
-    u8 pad0C[0x38 - 0xC];
-    f32 pos[3];             /* 0x038 */
-    u8 pad44[0x92 - 0x44];
-    s16 yaw;                /* 0x092 */
-    u8 pad94[0x115 - 0x94];
-    u8 flags115;            /* 0x115 */
-    u8 pad116[0x11C - 0x116];
-    void *held;             /* 0x11C: the object it is holding or held by */
-    u8 pad120[0x138 - 0x120];
-    s32 unk138;             /* 0x138 */
-    u8 pad13C[4];
-    u8 unk140;              /* 0x140: how it was hit: 1 or 2 count as a hard hit */
-    u8 handler;             /* 0x141: its entry in gHitEffects */
-    u8 pad142;
-    u8 unk143;              /* 0x143: bit 4 raises the alarm */
-    u8 pad144[0x544 - 0x144];
-    s16 hp;                 /* 0x544 */
-    u8 pad546[0xB1E - 0x546];
-    u8 unkB1E;              /* 0xB1E: 1 hit by the held object, 6 hit */
-    u8 behind;              /* 0xB1F: the held object is behind it */
-    u8 padB20[0xB24 - 0xB20];
-    struct HitThing *unkB24;    /* 0xB24: the one that hit it */
-    u8 padB28[0xB98 - 0xB28];
-    u8 set;                 /* 0xB98: its entry in gEnemySets */
-    u8 padB99[2];
-    u8 unkB9B;              /* 0xB9B */
-    u8 padB9C[2];
-    u8 unkB9E;              /* 0xB9E */
-    u8 padB9F[0xBA3 - 0xB9F];
-    u8 unkBA3;              /* 0xBA3 */
-    u8 padBA4[0xBE8 - 0xBA4];
-    u8 lastAct[2];          /* 0xBE8: action and step before this update */
-    u8 padBEA[0xCEF - 0xBEA];
-    u8 unkCEF;              /* 0xCEF */
-    u8 padCF0[0xD1C - 0xCF0];
-    u8 slots[0x10];         /* 0xD1C */
-} HitThing;
 
-extern void (*gHitEffects[])(HitThing *t, u8 a);
+extern void (*gHitEffects[])(HitEnemy *t, u8 a);
 extern u8 gOptionsHalfRate[];
 
 /* The standing ready-weapon action of a player: takes the weapon out, starts the aim, the fire or the reload
@@ -178,8 +114,7 @@ struct SlotTask {
     f32 angle;              /* 0x80: (the yaw task) its angle in degrees */
     f32 angleStep;          /* 0x84: degrees per frame */
 };
-void bind_model_slot_to_external_pose_and_copy_current_pose(s32 slot, void *pose);
-void unbind_model_slot_and_clear_external_pose_pointer(s32 slot);
+void bind_model_slot_to_pose(s32 slot, void *pose);
 void request_bank2_sound_remapped(f32 *pos, s32 a);
 extern u8 gOptionsHalfRate[];
 
@@ -187,9 +122,6 @@ extern u8 gOptionsHalfRate[];
    curve task and sound; returns the kind it started (2 when the pair was already done, 0 when it is not listed). */
 
 /* A 4x4 matrix copied as one block. */
-typedef struct {
-    f32 m[16];
-} Pose16;
 
 /* match: the sum as a call keeps the matrix height as the first operand.
    File 2 only. */
@@ -272,7 +204,7 @@ s32 func_0066D590(u16 *args) {
 /* Script command: books start point args[8] for player args[0] (4: ours). args[4] 0xF0 puts the player there at once,
    0xF1 back where its action started. Returns 0.
    File 2 only. */
-s32 func_0066E800(u8 *args) {
+s32 Scr_BookStartPoint(u8 *args) {
     u8 who;
     u8 a;
     u8 b;
@@ -293,7 +225,7 @@ s32 func_0066E800(u8 *args) {
         t->standPos[2] = D_48EC70[b].z;
         t->standHeading = D_48EC70[b].yaw;
     case 0xF1:
-        restore_actor_saved_transform(t);
+        restore_actor_saved_transform(&t->actor);
         break;
     default:
         D_4900F0[who][0] = 0;
@@ -310,7 +242,7 @@ s32 func_0066E800(u8 *args) {
 /* Script command: books start point args[8] for player args[0] (4: ours). args[4] 0xF0 puts the player there at once,
    0xF1 back where its action started. Also asks for reaction args[0xC]. Returns 0.
    File 2 only. */
-s32 func_0066E9B0(u8 *args) {
+s32 Scr_BookStartPointAndReact(u8 *args) {
     s32 who;
     u8 a;
     u8 b;
@@ -334,7 +266,7 @@ s32 func_0066E9B0(u8 *args) {
         t->standPos[2] = D_48EC70[b].z;
         t->standHeading = D_48EC70[b].yaw;
     case 0xF1:
-        restore_actor_saved_transform(t);
+        restore_actor_saved_transform(&t->actor);
         break;
     default:
         D_4900F0[who][0] = 0;
@@ -398,18 +330,19 @@ s32 script_op_set_grid_object_pos(u32 *args) {
         if (obj->used != 0 && obj->id == id) {
             obj->x = x;
             obj->y = y;
-            publish_room_grid_object_center(obj->slot);
+            Grid_UpdatePositionRecord(obj->slot);
             break;
         }
     }
     return 0;
 }
 
-/* script_op_condition_counter_four_unsigned_compare: room script command, condition counter four unsigned compare.
+/* script_op_if_counter_unsigned_compare: room script command, if counter unsigned compare.
+   Room script command, condition counter four unsigned compare.
    Script condition: compares one of eight counters with a value (by the mode word: equal, different, below, above, at
    most or at least) and skips the false branch when the test holds.
    File 2 only. */
-s32 script_op_condition_counter_four_unsigned_compare(u32 *args) {
+s32 script_op_if_counter_unsigned_compare(u32 *args) {
     u32 value = args[1];
     u32 mode = args[2];
     u32 counter = args[0];
@@ -459,10 +392,13 @@ s32 script_op_condition_counter_four_unsigned_compare(u32 *args) {
     return 0;
 }
 
+/* match: loop invariants off: the original reads the slot's matrix inside the loop on every pass. */
 #pragma push
 #pragma opt_loop_invariants off
-/* File 2 only. */
-void func_006E50E0(SlotTask *t) {
+/* A model slot task: binds the slot to its own pose, plays sound 1, raises the slot by the offsets keyed in
+   D_0024A3A4 one frame at a time, then writes the pose back and frees the task.
+   File 2 only. */
+void Task_StepModelRiseA(SlotTask *t) {
     u8 *base = D_00470090;
     MoveKey *key;
     f32 y;
@@ -474,7 +410,7 @@ void func_006E50E0(SlotTask *t) {
         t->time = 0;
         t->key = 0;
         *(Pose16 *)t->pose = *(Pose16 *)((u8 *)((t->slot << 6) + (s32)base) + 0xB20);
-        bind_model_slot_to_external_pose_and_copy_current_pose(t->slot, t->pose);
+        bind_model_slot_to_pose(t->slot, t->pose);
         request_bank2_sound_remapped(NULL, 1);
         break;
     case 1:
@@ -497,7 +433,7 @@ void func_006E50E0(SlotTask *t) {
         }
         break;
     case 2:
-        unbind_model_slot_and_clear_external_pose_pointer(t->slot);
+        Model_ClearSlotFlag(t->slot);
         *(Pose16 *)((u8 *)((t->slot << 6) + (s32)base) + 0xB20) = *(Pose16 *)t->pose;
         Task_Free(t);
         break;
@@ -505,10 +441,13 @@ void func_006E50E0(SlotTask *t) {
 }
 #pragma pop
 
+/* match: loop invariants off: the original reads the slot's matrix inside the loop on every pass. */
 #pragma push
 #pragma opt_loop_invariants off
-/* File 2 only. */
-void func_006E5550(SlotTask *t) {
+/* A model slot task: binds the slot to its own pose, plays sound 4, raises the slot by the offsets keyed in
+   D_0024A3AC one frame at a time, then writes the pose back and frees the task.
+   File 2 only. */
+void Task_StepModelRiseB(SlotTask *t) {
     u8 *base = D_00470090;
     MoveKey *key;
     f32 y;
@@ -520,7 +459,7 @@ void func_006E5550(SlotTask *t) {
         t->time = 0;
         t->key = 0;
         *(Pose16 *)t->pose = *(Pose16 *)((u8 *)((t->slot << 6) + (s32)base) + 0xB20);
-        bind_model_slot_to_external_pose_and_copy_current_pose(t->slot, t->pose);
+        bind_model_slot_to_pose(t->slot, t->pose);
         request_bank2_sound_remapped(NULL, 4);
         break;
     case 1:
@@ -543,7 +482,7 @@ void func_006E5550(SlotTask *t) {
         }
         break;
     case 2:
-        unbind_model_slot_and_clear_external_pose_pointer(t->slot);
+        Model_ClearSlotFlag(t->slot);
         *(Pose16 *)((u8 *)((t->slot << 6) + (s32)base) + 0xB20) = *(Pose16 *)t->pose;
         Task_Free(t);
         break;
@@ -551,10 +490,13 @@ void func_006E5550(SlotTask *t) {
 }
 #pragma pop
 
+/* match: loop invariants off: the original reads the slot's matrix inside the loop on every pass. */
 #pragma push
 #pragma opt_loop_invariants off
-/* File 2 only. */
-void func_006E5C40(SlotTask *t) {
+/* A model slot task: binds the slot to its own pose, plays sound 1, raises the slot by the offsets keyed in
+   D_0024A3B8 one frame at a time, then writes the pose back and frees the task.
+   File 2 only. */
+void Task_StepModelRiseC(SlotTask *t) {
     u8 *base = D_00470090;
     MoveKey *key;
     f32 y;
@@ -566,7 +508,7 @@ void func_006E5C40(SlotTask *t) {
         t->time = 0;
         t->key = 0;
         *(Pose16 *)t->pose = *(Pose16 *)((u8 *)((t->slot << 6) + (s32)base) + 0xB20);
-        bind_model_slot_to_external_pose_and_copy_current_pose(t->slot, t->pose);
+        bind_model_slot_to_pose(t->slot, t->pose);
         request_bank2_sound_remapped(NULL, 1);
         break;
     case 1:
@@ -589,7 +531,7 @@ void func_006E5C40(SlotTask *t) {
         }
         break;
     case 2:
-        unbind_model_slot_and_clear_external_pose_pointer(t->slot);
+        Model_ClearSlotFlag(t->slot);
         *(Pose16 *)((u8 *)((t->slot << 6) + (s32)base) + 0xB20) = *(Pose16 *)t->pose;
         Task_Free(t);
         break;

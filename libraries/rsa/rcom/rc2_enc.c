@@ -1,5 +1,6 @@
-// cc: ee-gcc2.9-991111+as210 -O0 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > rcom > rc2_enc.c */
+// cc: ee-gcc2.9-991111+as210 -O0 -G0 -Iinclude/newlib -Iinclude/gcc
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > rc2_enc.c */
+/* From open-bn (MatteoTurri/open-bn, MIT; LICENSES/borrowed-openbn.txt): ref/rcom-1.1.0/rc2_enc.c. */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (rc2_enc.c).
    No function: only what rc2_enc.c declares remains here; its functions are in the sibling files. */
 

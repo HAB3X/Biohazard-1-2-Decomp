@@ -15,7 +15,8 @@
 #include "message.h"
 
 /* Motion events of the characters' motion set 2: the footsteps, sounds, attacks and effects of layer 1's motion,
-   then what func_0056AC10 plays for layer 0's (probably footsteps). The empty cases are kept so that the switch
+   then what Actor_SoundAtMainFrame plays for layer 0's (probably footsteps). The empty cases are kept so that the
+   switch
    compiles to the original's jump table.
    File 2 only. */
 void MotionEvents_Set2(BankMotionActor *t, f32 speed) {
@@ -96,26 +97,26 @@ void MotionEvents_Set2(BankMotionActor *t, f32 speed) {
 
     switch ((u16)t->layers[0].motion) {
     case 0x11F:
-        func_0056AC10(0x1C, t, 0, 0, speed);
-        func_0056AC10(0x4E, t, 0, 0, speed);
+        Actor_SoundAtMainFrame(0x1C, t, 0, 0, speed);
+        Actor_SoundAtMainFrame(0x4E, t, 0, 0, speed);
         break;
     case 0x120:
-        func_0056AC10(0x1C, t, 0, 0, speed);
-        func_0056AC10(0x4E, t, 0, 0, speed);
+        Actor_SoundAtMainFrame(0x1C, t, 0, 0, speed);
+        Actor_SoundAtMainFrame(0x4E, t, 0, 0, speed);
         break;
     case 0x121:
-        func_0056AC10(0x24, t, 0, 0, speed);
-        func_0056AC10(0x54, t, 0, 0, speed);
+        Actor_SoundAtMainFrame(0x24, t, 0, 0, speed);
+        Actor_SoundAtMainFrame(0x54, t, 0, 0, speed);
         break;
     case 0x122:
-        func_0056AC10(0x38, t, 0, 0, speed);
-        func_0056AC10(0x70, t, 0, 0, speed);
+        Actor_SoundAtMainFrame(0x38, t, 0, 0, speed);
+        Actor_SoundAtMainFrame(0x70, t, 0, 0, speed);
         break;
     case 0x17A:
-        func_0056AC10(0xA, t, 0, 0, speed);
+        Actor_SoundAtMainFrame(0xA, t, 0, 0, speed);
         break;
     case 0x17B:
-        func_0056AC10(8, t, 0, 0, speed);
+        Actor_SoundAtMainFrame(8, t, 0, 0, speed);
         break;
     }
 }

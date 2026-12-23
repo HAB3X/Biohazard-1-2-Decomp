@@ -1,4 +1,4 @@
-/* FILE 1 ONLY | online > lobby > accounts and records > mail_account_screens_f1.c */
+/* FILE 1 JP/US ONLY | online > lobby > accounts and records > mail_account_screens_f1.c */
 /* NETWK.BIN, File 1: the marker beside the chosen entry of the account lists. */
 #include "common.h"
 #include "capcom/types_4.h"
@@ -11,7 +11,7 @@
 typedef struct { u8 unk0; u8 unk1; u8 unk2[2]; s8 unk4; u8 unk5[0x1D]; s16 unk22; } ObMark;
 
 /* Picks the marker's picture by which of the two lists the chosen account is in (File 1 only).
-   File 1 only. */
+   File 1 JP/US only. */
 void switch_account_marker(ObMark *m) {
     NetLobbySel *sel = gLobbySelection;
 

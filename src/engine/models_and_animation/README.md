@@ -40,6 +40,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | Function | What it does |
 |---|---|
 | `save_motion_layer_pose` | Applies save_layer_pose to the first bone of a layer, if the layer exists |
+| `save_layer_pose` | Keeps the pose of every bone of layer id from n on: its scale and its local matrix's first two rows and translation are copied to its saved members (0x12C to ... |
 
 ### [anim_curve.c](anim_curve.c)
 
@@ -61,9 +62,9 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `move_pos_by_angle` | Moves pos by dist along angle (0x10000 per turn) around y, from the direction D_00358BB8 |
 | `get_char_data_base` | Looks up the character data blocks' address and keeps it in D_0023BCD0 |
 | `Character_LoadDataBlock` | Loads o's data block (players by character, NPCs, enemies whose type has one); other types: just file D_00358310[table][index] |
-| `func_00347580` | An empty function in the original |
+| `Char_DataLoadHook` | An empty function in the original |
 | `attach_char_data_block` | Points o's model at data block i |
-| `func_00347040` | How far v sits off the camera's view, as two shares (sideways and up) of a turn, each scaled by x / y, fractional part kept |
+| `Camera_GetScrollUV` | How far v sits off the camera's view, as two shares (sideways and up) of a turn, each scaled by x / y, fractional part kept |
 
 ### [charload.c](charload.c)
 
@@ -83,12 +84,13 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `load_room_texture_list` | Loads the room's texture list from loose files into buffer a or b; load_room_objects loads the rest |
 | `load_room_objects` | Loads the models and textures of a room's objects, or the saved ones when the session flag is set |
 | `load_held_item_model` | Load the model of what a character holds into that character's slot |
+| `load_room_collision_files` | Loads a room's two collision files, the walls and then the floor, from loose files or the archive into the buffer at D_003065FC[0], and sets each up; returns 1 ... |
 | `room_collision_load_adapter` | Loads a room's paired data files (collision data) |
 | `load_held_item_model_file` |  |
 | `load_file_list_screen_model` | Sets up the screen that lists the files: its model and picture in the work area after the frame's buffers |
 | `load_object_model_with_pictures` | Loads model n (by number, or by name when the named files are in use) into its slot, then its picture file |
 
-Drafts that do not match the game yet: `load_room_effects`, `load_room_collision_files`.
+Drafts that do not match the game yet: `load_room_effects`.
 
 ### [chunk.c](chunk.c)
 
@@ -173,7 +175,6 @@ Drafts that do not match the game yet: `ConvertModelMeshAMO_WeightModel`, `Conve
 | `modelcache_bulk_clear_by_flags` | Lets go of every model slot of group (-1: all) for mode |
 | `load_enemy_model_and_textures` | Loads model id with textures tex (or takes the slots that have them) for owner (NULL: just keep them loaded); flags 0x80000000 the scenario holds them, ... |
 | `acquire_model_and_textures` | The same, held by the scenario when it is for no object |
-| `load_cached_model_files` |  |
 | `models_share_part_group` | Whether two models share a part group |
 | `scenario_model_shares_part_group` | Whether a scenario model shares part groups with m |
 | `scenario_model_shares_part_group_twin` | The same test as scenario_model_shares_part_group, a second copy in the original |
@@ -219,24 +220,23 @@ Drafts that do not match the game yet: `reconcile_enemy_asset_caches`.
 | Function | What it does |
 |---|---|
 | `flCreateClayHandle` | Makes a clay from a mesh and returns its handle (its number, from 1), or 0 when its packets couldn't be built |
+| `flPS2CreateClay` | Sets a clay up from its mesh: picks the VU1 program, sizes and allocates its data, builds the VIF and part packets and collects the textures |
+| `flPS2GetMLCLAY` | flPS2GetMLCLAY: Capcom's PS2 hardware code, get the clay's mesh |
+| `flPS2GetClaySize` | The mesh's primitives batched for the group's VU1 program: the counts, the materials used and the packet memory (its size and layout) for them |
 | `flPS2HalfColorSub` | Converts one colour component to the range a lit program wants: a half-intensity value in units of 1 (0xFF gives 128), or a fraction of 255 clamped to 0..1 |
+| `Model_BuildPartPackets` | Writes the DMA packets of the n parts mat[] of a clay from dst (flPS2SetMaterialData, a step of gModelPktSteps[prog] bytes each), closed by an END tag |
+| `flPS2SetMaterialData` | A material's part of the group's packet: a DMA call of its chain (chain) after the material's registers and colours for the VU program (by matKind), ending in ... |
 | `flPS2RetouchMaterialTexData` | Writes the registers of count textures into the material blocks at pkt, one texture to a block |
 | `flPS2SetMaterialData_sub` | Writes one texture's GS registers into a material block, or zeros when it has none |
 | `flPS2SetMaterialData_sub_mult` | Writes the GS registers of two textures into a material block: the first for drawing context 1, the second for context 2 |
+| `Model_CollectTextures` | Collects a clay's textures: partTex[i] = the texture of part i's material, tex[] the distinct ones |
 | `flPS2ClayRetouchMaterialTag` | Repairs the DMA links of every clay after the engine has moved its memory |
+| `flPS2ClayRetouchMaterialTag_sub` | Moves a group's chains after its memory moved: each NEXT tag's address follows the new base |
+| `flExecuteClay` | Ported from Monster Hunter 2's decomp (mh2-decomp, CC0): Model_Draw |
 | `flReleaseClayHandle` | Frees a clay and its memory, once the packets being sent are finished |
 | `set_clay_texture` | Gives one of a clay's materials another texture |
 
-Drafts that do not match the game yet: `flPS2GetClaySize`, `flPS2ConvClayData`, `flPS2SetMaterialData`, `flPS2ClayRetouchMaterialTag_sub`, `flExecuteClay`.
-
-### [model_draw.c](model_draw.c)
-
-| Function | What it does |
-|---|---|
-| `Model_Setup` | Sets up model entry from its mesh hdr: picks the VU1 program, sizes and allocates its data, builds the VIF and part packets and collects the textures |
-| `Model_ReadHeader` | Rebuilds the mesh hdr from model entry's copy of the file: its 36-byte header, with strips and verts pointed into the copy (the strips at +0x30, the vertices ... |
-| `Model_BuildPartPackets` | The DMA packets of the n parts mat[] of model e (flPS2SetMaterialData, a step of gModelPktSteps[prog] bytes each) from dst, closed by an END tag |
-| `Model_CollectTextures` | The textures of e: partTex[i] = the texture of part i's material, tex[] the distinct ones |
+Drafts that do not match the game yet: `flPS2ConvClayData`.
 
 ### [model_file.c](model_file.c)
 
@@ -263,9 +263,9 @@ Drafts that do not match the game yet: `flPS2GetClaySize`, `flPS2ConvClayData`, 
 | Function | What it does |
 |---|---|
 | `decode_motion_file_20_groups` | Motion file: {u16 count, u16 per, ...} then the groups at 8 |
-| `decode_player_motion_file` |  |
+| `decode_player_motion_file` | Decodes the player motion file: the player's groups at 8, the shared ones at 0xA8 |
 | `load_common_player_motion_once` | Loads the common player motion file the first time it is needed |
-| `load_character_motion_banks` |  |
+| `load_character_motion_banks` | Loads one character's motion file from disc into the work memory and decodes it as the player motion set |
 | `load_scenario_motion_table` | The room's motions |
 | `convert_raw_curve_set` | Builds a motion set from a raw animation curve file |
 | `load_enemy_type_sounds` | Loads the sounds of the room's enemy types |
@@ -273,14 +273,14 @@ Drafts that do not match the game yet: `flPS2GetClaySize`, `flPS2ConvClayData`, 
 | `load_model_skeleton` | The model's skeleton from its motion file (kept in memory of its own), and a 0x190-byte block per bone for it |
 | `load_model_skeleton_second_set` | Blocks for the model's second set too |
 | `load_model_motion_by_id` | Set a model's motion up by its texture id range: characters (0x1800-, 0x2000-, 0x2100-, 0x2400-), things 0x2A00-, others the plain way |
-| `load_object_model_skeletons` | The room objects' bones (a skeleton root each): for each, its root bone's id and the world and bind-pose matrices of the bones under it |
+| `load_object_model_skeletons` | The room objects' bones (a skeleton root each): the world and bind-pose matrices of the bones under each root |
 | `load_body_part_bone_ids` | Builds, for each body part of a character, its root bone id and the list of bone ids it holds |
 | `load_effects_bone_matrices` | Models 0x2100-0x23FF: the world matrices of root 0's numbered bones (unk174) into Options.unk68 |
 | `decode_motion_groups_8` | Another motion file layout: up to 8 groups {count, offset of count motion offsets}; group k's motions go to anims[base + k \* stride + i] |
 | `decode_motion_file_8_groups` | That file: {u16 count, u16 per, ...}, the groups at 8 |
 | `load_demo_motions` | Loads the demo characters' three motion files: room's and a's set, its second, and the third |
-| `func_001D5100` | Empty function |
-| `func_001D50F0` | Empty function |
+| `Enemy_TexLoadHook` | Empty function |
+| `Npc_ModelLoadHook` | Empty function |
 | `load_demo_bg_motion` | Reads the file D_00238490 names for (a, b) into the work buffer and decodes it into D_48C070 |
 
 Drafts that do not match the game yet: `decode_motion_groups_20`, `load_door_skeleton_matrices`, `load_model_picture_sets`.
@@ -334,13 +334,14 @@ Drafts that do not match the game yet: `decode_motion_groups_20`, `load_door_ske
 | `init_room_sound_records_and_cue` | Sets the room's up to four sounds up from the room data, and the reverb; hangs when a sound's kind has no function |
 | `service_active_room_sounds` | Once a frame: runs the function of each of the room's sounds |
 | `clear_one_room_sound_work_record` | Clears one 0x3C-byte room sound work record |
-| `end_room_sounds_and_clear` | Leaving the room: the sounds that don't loop play their end, then all are cleared |
+| `RoomSounds_EndAndClear` | Leaving the room: the sounds that don't loop play their end, then all are cleared |
 | `copy_sound_source_position` | Where an object is, by its type: the position of types 0-3 and 9, type 5's at 0x70; 0 (and zeros) for the rest |
 
 ### [vu1_headers.c](vu1_headers.c)
 
 | Function | What it does |
 |---|---|
+| `Vu1_SelectProgram` | The VU1 program for the group: by its drawing flags (the low 24 bits; none above) and its mesh's flags and format (meshKey) |
 | `flPS2matMul` | out = a \* b (4x4, rows) |
 | `flPS2matMul2` | ab = a \* b, dst = ab \* c (4x4): the model-view matrix and model to clip space in one |
 | `flPS2matMulNormalize33` | m = a \* b; n = m's 3x3 rows normalized (w 0) |
@@ -375,7 +376,5 @@ Drafts that do not match the game yet: `decode_motion_groups_20`, `load_door_ske
 | `Vu1Pkt_Dir3ScrollFogBones` | Skinned, three directional lights: the bones' matrices, light directions and colour, fog and UV scroll |
 | `Vu1Pkt_LitFogScrollBones` | The same as Vu1Pkt_LitFogBones with UV scroll |
 | `Vu1Pkt_FadeScrollView` | The same for the unlit programs: the matrices only |
-
-Drafts that do not match the game yet: `Vu1_SelectProgram`.
 
 Made by `tools/signs.py`.

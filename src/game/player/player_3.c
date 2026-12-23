@@ -25,46 +25,30 @@
 #include "job.h"
 #include "savedtarget.h"
 #include "capcom/common_9.h"
+#include "alpha_hunter_actions.h"
+#include "collection_f2.h"
+#include "enemy_update.h"
+#include "giant_moth.h"
+#include "game_setup.h"
+#include "game_effects_pool_decls.h"
+#include "shared_types.h"
+#include "game_items_types.h"
+#include "game_partner_ai_decls.h"
+#include "game_effects_decls.h"
+#include "game_player_movement_decls.h"
+#include "game_player_push_and_scripted_decls.h"
+#include "game_player_decls.h"
+#include "player_3_decls.h"
+#include "enums/actor_type.h"
 
-extern u8 D_006DC2D8[];
-extern u8 D_006DC328[];
-extern u8 D_006D57D0[];
-extern f32 D_006E78FC[];
-
-s32 Char_TakeMotionChange(DrawObjFull *o);
-void Char_SaveStart(DrawObjFull *o);
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
-void activate_actor_animation_track_banks(DrawObjFull *o);
-s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
-DrawObjFull *Char_GetLinked(DrawObjFull *o);
-s32 Char_DoZoneAction(DrawObjFull *o, u8 b);
-void or_primary_animation_track_flags_82(DrawObjFull *o);
-void Char_StartMotion(DrawObjFull *o, s32 id, f32 start, f32 blend);
-s32 animation_event_crosses_frame_candidate_00543460(DrawObjFull *o, s32 layer, f32 frame, f32 speed);
-void Char_SetStopStatus(DrawObjFull *o);
-void execute_admitted_aux_actor_cross_room_action_then_reset_flags_and_state_candidate(DrawObjFull *o);
-void Char_StartColorFade(DrawObjFull *o, s32 a, s32 b);
-s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how);
+void Actor_SetTrackRestartMarks(DrawObjFull *o);
+s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
+void or_primary_motion_track_flags_82(DrawObjFull *o);
 
 /* A character's motion layer (0x20 bytes from 0x1E4). */
-typedef struct {
-    f32 start;          /* 0x00: the frame it started on */
-    f32 unk4;           /* 0x04: the motion's length */
-    f32 unk8;           /* 0x08 */
-    s8 unkC;            /* 0x0C */
-    s8 flags;           /* 0x0D: 0x8 blending in, 0x10 (the blend time was negative) */
-    s16 motion;         /* 0x0E */
-    f32 blendStep;      /* 0x10 */
-    f32 blendPos;       /* 0x14: 0 to 1 */
-    u16 blendFrames;    /* 0x18 */
-    u8 unk1A[6];
-} ObjLayer;
 
 /* The four motion layers inside a character. */
-typedef struct {
-    u8 unk0[0x1E4];
-    ObjLayer l[4];
-} ObjLayers;
 
 /* A loaded motion set: the motion ids per (motion, layer). */
 typedef struct {
@@ -80,43 +64,31 @@ typedef struct {
 typedef struct {
     u8 unk0[0x70];
     Vec3f delta;        /* 0x70 */
-} AnimRoot;
+} MotionRoot;
 
 /* What a character's model animates with: the animation and its root bone. */
 typedef struct {
     void *anim;
-    AnimRoot *root;     /* 0x4 */
-} ObjAnim;
+    MotionRoot *root;     /* 0x4 */
+} ModelMotion;
 
 /* The root positions (0x4E4, 0x4F0, 0x4FC, 0x508). */
 #define R(o) ((f32 *)(o)->unk4E4)
 
-void flCalcTransVelocity(f32 from, f32 to, f32 *out, AnimRoot *root);
-void flSetMotionEx(void *anim, s32 id, u16 layer);
-void sample_whole_node_tree_tail_adapter(void *anim, f32 frame);
+void flCalcTransVelocity(f32 from, f32 to, f32 *out, MotionRoot *root);
 void Anim_PoseLayer(void *anim, f32 frame, u16 layer); /* frame before layer: the order the original's call sites
                                                           evaluate them in */
-void Char_CopyMotionTrackBones(DrawObjFull *o, u16 layer);
-void consume_model_root_translation_delta(DrawObjFull *o, ObjAnim *a);
-u8 blend_actor_animation_track(DrawObjFull *o, u16 layer);
-void *memset(void *p, s32 c, u32 n);
-s32 configure_actor_animation_track_candidate(DrawObjFull *o, MotionSet *ms, s32 motion, u16 layer, f32 start,
+void consume_model_root_translation_delta(DrawObjFull *o, ModelMotion *a);
+u8 blend_actor_motion_track(DrawObjFull *o, u16 layer);
+s32 Actor_StartMotionTrack(DrawObjFull *o, MotionSet *ms, s32 motion, u16 layer, f32 start,
         f32 blend);
-void flBlendMotionEx(void *anim, void *other, u16 layer, f32 w, f32 inv);
-s32 lookup_first_nonzero_actor_motion_variant_descriptor_entry_candidate(DrawObjFull *o, s32 m, s32 x);
-void dispatch_actor_category_cleanup_candidate(DrawObjFull *o, f32 speed);
+s32 lookup_first_nonzero_motion_entry(DrawObjFull *o, s32 m, s32 x);
 
-/* Advances o's motion layer by speed (twice as fast at 30 fps) and poses the model; layer 0
-   also moves the root (0x4E4) by the motion's root travel. Returns advance_animation_track_frame_and_boundary_flags's result. */
 /* x itself. Reading a value through it makes MW load that operand first (the original's order).
    Both games. */
 static inline f32 Value(f32 x) {
     return x;
 }
-
-#ifdef VERSION_F2
-s32 func_0055F9D0(DrawObjFull *o, s32 m, s32 x);
-#endif
 
 typedef struct CurveRef {
     void *keys;
@@ -164,86 +136,27 @@ typedef struct FollowClocks {
     s16 frameA;         /* 0x06 */
     s16 frameB;         /* 0x08 */
 } FollowClocks;
-extern f32 D_00239D44;
-extern u8 D_006D5A20[];
-extern u8 D_006D5A30[];
 
-s32 Effect_Free(Obj250L *p);
-f32 evaluate_float_time_pairs_linear_and_mark_end_candidate(void *keys, s32 frame, s32 count, s32 *end);
 f32 Key_Interpolate(void *keys, s32 frame, s32 n);
-void initialize_parentless_follow_work_render_fields_and_clear_twenty_two_byte_scratch(Obj250L *p, void *scratch);
+void Effect_InitFollowerRender(Obj250L *p, void *scratch);
 
-/* Both games. */
+/* Returns one divided by n.
+   Both games. */
 static inline f32 Reciprocal(s32 n) {
     return 1.0f / n;
 }
-void Enemy_PlayEitherSoundAtFrame(s32 frame, Thing *t, s32 sound2, s32 sound,
-    s32 alt, f32 speed);
 s32 Enemy_PlayVariedSoundAtFrame(s32 frame, Thing *t, s32 sound, s32 vary,
     f32 speed);
-s32 crossing_gated_collision_flag_and_descriptor_update_candidate(s32 frame, Thing *t, s8 mode, s32 sound, f32 speed);
-void Enemy_PlaySoundAtFrame(s32 frame, Thing *t, s32 sound, s32 range,
-    f32 speed);
 
-void set_single_actor_goal_and_clear_nested_state_candidate(DrawObjFull *o, u16 a);
-void set_single_actor_action_and_clear_substates(DrawObjFull *o, u16 a);
+void Char_StartJointAction(DrawObjFull *o, s32 a);
 
-extern u8 gOptionsHalfRate[];
-extern f32 D_006E6C30[];
-extern f32 D_006E6C50[];
-s32 Char_PickPlayerToHelp(DrawObjFull *o);
-void start_substate_a1_and_publish_related_actor_request_candidate(DrawObjFull *o, s32 a);
-
-extern u32 D_0023BE14;
-extern DrawObjFull *gNpcList;
-extern DrawObjFull gPlayers[];
-s16 func_346C50(f32 *from, f32 *to);
-s32 admit_related_actor_and_update_shared_distance_bound_candidate(DrawObjFull *o, DrawObjFull *other, f32 *bound,
-    s32 mode);
-s32 Char_DropHeldItems(DrawObjFull *o, s32 a);
 void send_local_player_actor_full_or_auxiliary_state_event_candidate(DrawObjFull *o, s32 kind);
-extern u8 D_0048C007[];
-f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
-s32 test_actor_flags_and_mode_specific_resource_action_blocking_candidate(DrawObjFull *o, u8 what);
-void func_00346DE0(DrawObjFull *o, DrawObjFull *p, s16 *ang);
-s32 apply_owned_resource_effect_by_exact_template_mask_candidate(s32 slot, DrawObjFull *p);
-void remove_actor_inventory_reference_and_detach_selected_instances_candidate(DrawObjFull *o, s32 slot);
-void Char_TidyItems(DrawObjFull *o);
-void service_scripted_motion_callback_only_for_secondary23(DrawObjFull *o);
+void Char_LetGoOfItem(DrawObjFull *o, s32 slot);
 
-extern s32 D_0023BF1C;
-extern s32 D_0023BF18;
-extern FaceMotionSlot D_0070F7B0[];
-extern FaceMotionTarget D_0070F770[];
-extern FaceMotionBank D_0070F670[];
-
-int is_session_submode_1_or_2(void);
 void Msg_MarkPlayerAcknowledged(u8 a, u8 *b);
 
-typedef struct {
-    u8 used;
-    u8 kind;
-    u8 pad2[2];
-    s16 id;
-    u8 pad6[0xA];
-    s16 unk10;
-    s16 unk12;
-    s16 unk14;
-    s16 unk16;
-    u8 pad18[4];
-} RoomEntity;
 
-extern RoomEntity gRoomEntityRegistry[0x40];
-
-extern u8 D_0023BDF8[4];
-
-void *memcpy(void *dst, const void *src, u32 n);
-
-s16 find_resource_id(s32 id);
-extern s32 D_0023BE0C;
-extern u8 D_00489810[];
-
-void func_001AF000(s32 kind, u8 *buf, s32 a, s32 size);
+s16 IdList_IndexOf(s32 id);
 
 /* A type 7 message: a header, a position and a heading. */
 typedef struct {
@@ -259,10 +172,6 @@ typedef struct {
 extern void (*D_0023B020[2])(Thing *t);
 
 /* One row of the wait table: how many wait units the pick is worth and its weight in the roll. */
-typedef struct {
-    s8 mult;
-    s8 weight;
-} WaitRow;
 
 /* The two timers set when a record is relocated. */
 typedef struct {
@@ -271,8 +180,7 @@ typedef struct {
     s16 refreshTime; /* 0x16 */
 } TimerView;
 
-extern WaitRow D_0023B0D0[4];
-void dispatch_actor_703300_motion_frame_audio_and_event_crossings_candidate(Thing *t, f32 speed);
+void MotionActor_PlayFrameSounds(Thing *t, f32 speed);
 
 /* Walks to a spot, plays a motion, turns a quarter turn with the next one and goes on to step 0xCD (steps 0xCE and
    0xCF turn opposite ways).
@@ -280,14 +188,14 @@ void dispatch_actor_703300_motion_frame_audio_and_event_crossings_candidate(Thin
 void align_actor_to_saved_goal(DrawObjFull *o) {
     o->moveFlags |= 0x1F;
     o->status |= 0x800000;
-    o->unk31[1] = 0xFF;
+    o->noHitTimer = 0xFF;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x27;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_SaveStart(o);
         o->moveStart[0] = o->standPos[0];
         o->moveStart[2] = o->standPos[2];
@@ -304,30 +212,30 @@ void align_actor_to_saved_goal(DrawObjFull *o) {
         o->act[2]++;
         o->motionKind = 0x27;
         o->motionSpeed = 1.0f;
-        or_primary_animation_track_flags_82(o);
+        or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006D57D0 + (o->act[1] == 0xCE ? 1 : 2) * 8);
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(o, o->motionSpeed)) {
+        if (Actor_AdvanceMotionTracks(o, o->motionSpeed)) {
             o->act[2]++;
         }
         break;
     case 3:
         o->act[2]++;
-        or_primary_animation_track_flags_82(o);
-        o->unk92 += (s16)(o->act[1] == 0xCE ? 0x4000 : 0xC000);
+        or_primary_motion_track_flags_82(o);
+        o->rot[1] += (s16)(o->act[1] == 0xCE ? 0x4000 : 0xC000);
         Char_StartMotionRef(o, 0.0f, 0.0f, D_006D57D0 + (o->act[1] == 0xCE ? 3 : 4) * 8);
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         break;
     case 4:
-        if (tick_actor_animation_tracks_candidate(o, o->motionSpeed) == 1) {
+        if (Actor_AdvanceMotionTracks(o, o->motionSpeed) == 1) {
             o->act[2]++;
         }
         break;
     case 5:
-        if (tick_actor_animation_tracks_candidate(o, o->motionSpeed) == 1) {
+        if (Actor_AdvanceMotionTracks(o, o->motionSpeed) == 1) {
             o->act[2] = 0xFF;
-            or_primary_animation_track_flags_82(o);
+            or_primary_motion_track_flags_82(o);
         }
         break;
     case 0xFF:
@@ -343,59 +251,59 @@ void align_actor_to_saved_goal(DrawObjFull *o) {
 /* Plays two motions one after the other (a pair each for steps 0xD4 and 0xD5), then holds still until told to stand
    up.
    Both games. */
-void play_d4_d5_two_stage_motion(DrawObjFull *o) {
+void play_d4_d5_two_motions(DrawObjFull *o) {
     o->moveFlags |= 0x1F;
     o->status |= VER(0x800000, 0x2000);   /* File 2 moved this bit */
-    o->unk31[1] = 0xFF;
+    o->noHitTimer = 0xFF;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x27;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_SaveStart(o);
         o->act[2]++;
-        o->unk4E4[0] = 0;
-        o->unk4E4[1] = 0;
-        o->unk4E4[2] = 0;
+        o->rootMove[0] = 0;
+        o->rootMove[1] = 0;
+        o->rootMove[2] = 0;
     case 1:
         o->act[2]++;
-        or_primary_animation_track_flags_82(o);
+        or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006D57D0 + (o->act[1] == 0xD4 ? 3 : 4) * 8);
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(o, o->motionSpeed) == 1) {
+        if (Actor_AdvanceMotionTracks(o, o->motionSpeed) == 1) {
             o->act[2]++;
         }
         break;
     case 3:
-        if (tick_actor_animation_tracks_candidate(o, o->motionSpeed) == 1) {
+        if (Actor_AdvanceMotionTracks(o, o->motionSpeed) == 1) {
             o->act[2]++;
         }
         break;
     case 4:
         o->act[2]++;
-        or_primary_animation_track_flags_82(o);
+        or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006D57D0 + (o->act[1] == 0xD4 ? 7 : 8) * 8);
         break;
     case 5:
-        if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             o->act[2] = 0xFF;
         }
         break;
     case 0xFF:
-        or_primary_animation_track_flags_82(o);
+        or_primary_motion_track_flags_82(o);
         o->motionKind = 0;
-        o->unk548 &= ~1;
+        o->actionFlags &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
         Char_SaveStart(o);
         Char_StartMotion(o, 0x2050, 0.0f, 20.0f);
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         break;
     }
 }
@@ -408,7 +316,7 @@ void play_paired_related_actor_motion(DrawObjFull *o) {
 
     o->moveFlags |= 0x18;
     o->moveFlags |= 0x4000;
-    o->unk31[1] = 0xFF;
+    o->noHitTimer = 0xFF;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
@@ -416,7 +324,7 @@ void play_paired_related_actor_motion(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x16;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_SaveStart(o);
         o->act[2]++;
     case 1:
@@ -425,8 +333,8 @@ void play_paired_related_actor_motion(DrawObjFull *o) {
         Char_StartMotionRef(r, 0.0f, 10.0f, D_006DC328);
         break;
     case 2:
-        tick_actor_animation_tracks_candidate(r, 1.0f);
-        if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
+        Actor_AdvanceMotionTracks(r, 1.0f);
+        if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             o->status &= ~VER(0x80000, 0x8000000);
             Char_DoZoneAction(o, 0);
         }
@@ -436,13 +344,14 @@ void play_paired_related_actor_motion(DrawObjFull *o) {
 
 /* Starts motion (in ms) on layer of o from frame start, blending over blend frames. 1 when
    there's no such motion (layer 2's is then cleared).
-   match: the layer's address and the index-table read (the 0x7D0 entries behind ids) are written as byte-address sums so the
+   match: the layer's address and the index-table read (the 0x7D0 entries behind ids) are written as byte-address sums
+   so the
    operands join in the original's order; the type test is a switch.
    Both games. */
-s32 configure_actor_animation_track_candidate(DrawObjFull *o, MotionSet *ms, s32 motion, u16 layer, f32 start,
+s32 Actor_StartMotionTrack(DrawObjFull *o, MotionSet *ms, s32 motion, u16 layer, f32 start,
         f32 blend) {
-    ObjLayer *l = (ObjLayer *)((s32)o + ((u32)layer << 5) + 0x1E4);
-    ObjAnim *a = *(ObjAnim **)o->model;
+    ActorMotionTrack *l = (ActorMotionTrack *)((s32)o + ((u32)layer << 5) + 0x1E4);
+    ModelMotion *a = *(ModelMotion **)o->model;
     f32 speed;
     f32 scale;
     u32 id;
@@ -466,7 +375,7 @@ s32 configure_actor_animation_track_candidate(DrawObjFull *o, MotionSet *ms, s32
 #endif
         if (id == 0 && layer == 2) {
             find_and_clear_animation_track_links(a->anim, layer);
-            memset(l, 0, sizeof(ObjLayer));
+            memset(l, 0, sizeof(ActorMotionTrack));
             return 1;
         }
         break;
@@ -510,8 +419,8 @@ s32 configure_actor_animation_track_candidate(DrawObjFull *o, MotionSet *ms, s32
             consume_model_root_translation_delta(o, a);
         } else {
             switch (o->type) {
-            case 0:
-            case 1:
+            case ACTOR_TYPE_PLAYER:
+            case ACTOR_TYPE_NPC:
                 scale = o->motionSpeed;
                 break;
             default:
@@ -525,7 +434,7 @@ s32 configure_actor_animation_track_candidate(DrawObjFull *o, MotionSet *ms, s32
         }
         *(Vec3f *)&R(o)[3] = *(Vec3f *)&R(o)[0];
     }
-    blend_actor_animation_track(o, layer);
+    blend_actor_motion_track(o, layer);
     l->unk4 = flGetMotionSetTime(id);
     l->unkC = flGetMotionSetLoopInfo(id, &l->unk8);
     if (l->unk8 < 0.0f) {
@@ -545,20 +454,20 @@ s32 configure_actor_animation_track_candidate(DrawObjFull *o, MotionSet *ms, s32
 /* Starts motion on every layer the set has (from start, blending over blend frames) and notes
    it in each layer.
    Both games. */
-void initialize_each_bank_track_and_store_motion_selector_candidate(DrawObjFull *o, MotionSet *ms, s32 motion,
+void Actor_StartMotionOnAllTracks(DrawObjFull *o, MotionSet *ms, s32 motion,
         f32 start, f32 blend) {
     u32 i;
 
     for (i = 0; i < ms->nlayers; i++) {
-        configure_actor_animation_track_candidate(o, ms, motion, i, start, blend);
-        ((ObjLayer *)((u8 *)o + i * 0x20 + 0x1E4))->motion = motion;
+        Actor_StartMotionTrack(o, ms, motion, i, start, blend);
+        ((ActorMotionTrack *)((u8 *)o + i * 0x20 + 0x1E4))->motion = motion;
     }
 }
 
 /* Advances layer l by speed (backwards when negative). 0 within the motion; 1 when it reached
    an end (0x40), 2 when it wrapped round (looping layers; 0x20 too), 3 for an empty motion.
    Both games. */
-s8 advance_animation_track_frame_and_boundary_flags(ObjLayer *l, f32 speed) {
+s8 Actor_AdvanceTrackFrame(ActorMotionTrack *l, f32 speed) {
     f32 over;
 
     l->flags &= ~0x60;
@@ -619,26 +528,28 @@ s8 advance_animation_track_frame_and_boundary_flags(ObjLayer *l, f32 speed) {
     return 0;
 }
 
-/* Both games. */
-s32 advance_actor_animation_track_and_extract_motion_candidate(DrawObjFull *o, u16 layer, f32 speed) {
-    ObjAnim **m;
-    ObjLayer *l;
+/* Advances o's motion layer by speed (twice as fast at 30 fps) and poses the model; layer 0
+   also moves the root (0x4E4) by the motion's root travel. Returns Actor_AdvanceTrackFrame's result.
+   Both games. */
+s32 advance_track_and_extract_motion(DrawObjFull *o, u16 layer, f32 speed) {
+    ModelMotion **m;
+    ActorMotionTrack *l;
     f32 prev;
     Vec3f tmp;
     s32 r;
 
     l = &((struct {
-             u8 pad[0x1E4];
-             ObjLayer l[4];
+             u8 pad[484];
+             ActorMotionTrack l[4];
          } *)o)
              ->l[layer];
-    m = (ObjAnim **)o->model;
+    m = (ModelMotion **)o->model;
 
     if (gOptions.halfRate) {
         speed *= 2.0f;
     }
     prev = l->start;
-    r = advance_animation_track_frame_and_boundary_flags(l, speed);
+    r = Actor_AdvanceTrackFrame(l, speed);
     if (r >= 2 && layer == 0) {
         if (l->start != 0.0f) {
             Anim_PoseLayer((*m)->anim, l->start, layer);
@@ -651,7 +562,7 @@ s32 advance_actor_animation_track_and_extract_motion_candidate(DrawObjFull *o, u
             (*m)->root->delta.x = 0.0f;
             (*m)->root->delta.y = 0.0f;
             (*m)->root->delta.z = 0.0f;
-            blend_actor_animation_track(o, layer);
+            blend_actor_motion_track(o, layer);
             return r;
         }
         R(o)[9] = 0.0f;
@@ -662,7 +573,7 @@ s32 advance_actor_animation_track_and_extract_motion_candidate(DrawObjFull *o, u
     if (layer == 0) {
         consume_model_root_translation_delta(o, *m);
     }
-    blend_actor_animation_track(o, layer);
+    blend_actor_motion_track(o, layer);
     return r;
 }
 
@@ -670,24 +581,24 @@ s32 advance_actor_animation_track_and_extract_motion_candidate(DrawObjFull *o, u
    held). For players, 0xCE2 tells whether the motion is past its frame 0xCE3 (0x80) and, for
    ours, whether 0xF80 has any of 0xF3F (0x40).
    Both games. */
-s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed) {
+s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed) {
     s8 i;
     s8 r;
 
-    dispatch_actor_category_cleanup_candidate(o, speed);
+    Actor_RunMotionEvents(o, speed);
     for (i = 1; i < (u8)o->layerCount; i++) {
         if (!(((u8 *)o)[0x1FE + i * 0x20] & 1)) {
-            advance_actor_animation_track_and_extract_motion_candidate(o, i, speed);
+            advance_track_and_extract_motion(o, i, speed);
         }
     }
     if (((u8 *)o)[0x1FE] & 1) {
         r = -1;
     } else {
-        r = advance_actor_animation_track_and_extract_motion_candidate(o, 0, speed);
+        r = advance_track_and_extract_motion(o, 0, speed);
     }
-    if (o->type == 0) {
+    if (o->type == ACTOR_TYPE_PLAYER) {
         if (o->motionMark != 0) {
-            o->motionPassed = (o->unk1E4 >= (f32)(u32)o->motionMark) ? 0x80 : 0;
+            o->motionPassed = (o->motionTracks[0].frame >= (f32)(u32)o->motionMark) ? 0x80 : 0;
             if (o->kind == gGame.playerNo) {
                 o->motionPassed |= (u8)(((s32)o->ctrl.cur & 0xF3F) ? 0x40 : 0);
             }
@@ -703,13 +614,13 @@ s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed) {
    match: the layer's address is formed before the frame-count test, and the plain blend goes through pointers to the
    current and saved positions.
    Both games. */
-u8 blend_actor_animation_track(DrawObjFull *o, u16 layer) {
+u8 blend_actor_motion_track(DrawObjFull *o, u16 layer) {
     void **m;
-    ObjLayer *l;
+    ActorMotionTrack *l;
     f32 w;
     f32 inv;
 
-    if (!(((ObjLayer *)&o->unk1E4)[layer].flags & 8)) {
+    if (!(((ActorMotionTrack *)&o->motionTracks[0].frame)[layer].flags & 8)) {
         return 0;
     }
     m = (void **)o->model;
@@ -721,7 +632,7 @@ u8 blend_actor_animation_track(DrawObjFull *o, u16 layer) {
     w = plFCVFcurveInterpolateHermite(l->blendPos, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f);
     inv = 1.0 - w;
     if (*(void **)m[1] != NULL) {
-        flBlendMotionEx(((ObjAnim *)m[0])->anim, *(void **)m[1], layer, w, inv);
+        flBlendMotionEx(((ModelMotion *)m[0])->anim, *(void **)m[1], layer, w, inv);
     }
     if (!(l->flags & 2) && layer == 0) {
         if (l->flags & 0x10) {
@@ -749,7 +660,7 @@ u8 blend_actor_animation_track(DrawObjFull *o, u16 layer) {
 /* Takes the root's motion since the last frame (from where it was, 0x508) into o's 0x4E4, and
    clears it.
    Both games. */
-void consume_model_root_translation_delta(DrawObjFull *o, ObjAnim *a) {
+void consume_model_root_translation_delta(DrawObjFull *o, ModelMotion *a) {
     R(o)[0] = a->root->delta.x - R(o)[9];
     R(o)[1] = a->root->delta.y - R(o)[10];
     R(o)[2] = a->root->delta.z - R(o)[11];
@@ -761,7 +672,7 @@ void consume_model_root_translation_delta(DrawObjFull *o, ObjAnim *a) {
 
 /* Builds the rotation r (x, y, z) into o's model part k's matrix (+0x40).
    Both games. */
-void compose_actor_model_node_basis_from_signed16_angle_triple_candidate(DrawObjFull *o, u8 k, s16 *r) {
+void Model_SetPartRotation(DrawObjFull *o, u8 k, s16 *r) {
     u8 *m = (u8 *)o->model;
 
     Mtx_RotAngles(r[0], r[1], r[2], (f32 *)(((u8 **)(m + 0x820))[k] + 0x40));
@@ -769,7 +680,7 @@ void compose_actor_model_node_basis_from_signed16_angle_triple_candidate(DrawObj
 
 /* Clears the start-over mark of every motion layer of o (both copies, 0x1F0 and 0x370).
    Both games. */
-void clear_active_byte_zero_for_both_actor_animation_track_banks(DrawObjFull *o) {
+void Actor_ClearTrackRestartMarks(Actor *o) {
     u32 i;
 
     for (i = 0; i < (u8)o->layerCount; i++) {
@@ -780,7 +691,7 @@ void clear_active_byte_zero_for_both_actor_animation_track_banks(DrawObjFull *o)
 
 /* Marks every motion layer of o (both copies, 0x1F0 and 0x370) to start over.
    Both games. */
-void activate_actor_animation_track_banks(DrawObjFull *o) {
+void Actor_SetTrackRestartMarks(DrawObjFull *o) {
     u32 i;
 
     for (i = 0; i < (u8)o->layerCount; i++) {
@@ -791,14 +702,14 @@ void activate_actor_animation_track_banks(DrawObjFull *o) {
 
 /* Sets bits 1 and 7 of the first motion layer's flags (0x1F1).
    Both games. */
-void or_primary_animation_track_flags_82(DrawObjFull *o) {
+void or_primary_motion_track_flags_82(DrawObjFull *o) {
     ((s8 *)o)[0x1F1] |= 0x82;
 }
 
 /* Starts motion set ms on anim's layer 0 at frame start and fills layer l: the start, the
    motion's length, its loop frame (not below 0) and loop flag.
    Both games. */
-void initialize_scalar_frame_record_bind(void *anim, ObjLayer *l, s32 ms, f32 start) {
+void initialize_scalar_frame_record_bind(void *anim, ActorMotionTrack *l, s32 ms, f32 start) {
     l->start = start;
     flSetMotionEx(anim, ms, 0);
     Anim_PoseLayer(anim, l->start, 0);
@@ -812,9 +723,9 @@ void initialize_scalar_frame_record_bind(void *anim, ObjLayer *l, s32 ms, f32 st
 /* Advances o's layer 0 motion by speed, adds the root travel across a wrap and poses it; the
    frame advance's result.
    Both games. */
-s8 tick_primary_animation_and_accumulate_root_motion_across_wrap_boundary(DrawObjFull *o, f32 speed) {
-    ObjAnim **m = (ObjAnim **)o->model;
-    ObjLayer *l = (ObjLayer *)&o->unk1E4;
+s8 Actor_AdvanceMainMotion(DrawObjFull *o, f32 speed) {
+    ModelMotion **m = (ModelMotion **)o->model;
+    ActorMotionTrack *l = (ActorMotionTrack *)&o->motionTracks[0].frame;
     f32 prev;
     Vec3f tmp;
     s8 r;
@@ -823,7 +734,7 @@ s8 tick_primary_animation_and_accumulate_root_motion_across_wrap_boundary(DrawOb
         speed *= 2.0f;
     }
     prev = l->start;
-    r = advance_animation_track_frame_and_boundary_flags(l, speed);
+    r = Actor_AdvanceTrackFrame(l, speed);
     if (r >= 2) {
         if (l->start != 0.0f) {
             sample_whole_node_tree_tail_adapter((*m)->anim, l->start);
@@ -849,33 +760,33 @@ s8 tick_primary_animation_and_accumulate_root_motion_across_wrap_boundary(DrawOb
 
 /* Mixes layer's motion into o's other motion by w (and inv), when it has one.
    Both games. */
-void blend_actor_primary_and_secondary_channel_nodes_candidate(DrawObjFull *o, u16 layer, f32 w, f32 inv) {
+void Actor_BlendTracks(DrawObjFull *o, u16 layer, f32 w, f32 inv) {
     void **m = (void **)o->model;
 
     if (*(void **)m[1] != NULL) {
-        flBlendMotionEx(((ObjAnim *)m[0])->anim, *(void **)m[1], layer, w, inv);
+        flBlendMotionEx(((ModelMotion *)m[0])->anim, *(void **)m[1], layer, w, inv);
     }
 }
 
 /* Advances layer of o's first (which 0) or second motion by speed (twice at 30 fps) and poses
-   it; advance_animation_track_frame_and_boundary_flags's result, -1 when there is no such motion.
+   it; Actor_AdvanceTrackFrame's result, -1 when there is no such motion.
    Both games. */
-s8 advance_and_evaluate_actor_animation_channel_in_bank_candidate(DrawObjFull *o, u16 layer, f32 speed, s32 which) {
+s8 Actor_AdvanceTrackAndEvaluate(DrawObjFull *o, u16 layer, f32 speed, s32 which) {
     void **m = (void **)o->model;
     s32 first = (which != 0) ^ 1;
     void *anim;
     s8 r;
-    ObjLayer *l;
+    ActorMotionTrack *l;
 
     if (first) {
-        anim = ((ObjAnim *)m[0])->anim;
+        anim = ((ModelMotion *)m[0])->anim;
     } else {
         anim = *(void **)m[1];
     }
     if (first) {
-        l = (ObjLayer *)((u8 *)o + (layer << 5) + 0x1E4);
+        l = (ActorMotionTrack *)((u8 *)o + (layer << 5) + 0x1E4);
     } else {
-        l = (ObjLayer *)((u8 *)o + (layer << 5) + 0x364);
+        l = (ActorMotionTrack *)((u8 *)o + (layer << 5) + 0x364);
     }
     if (anim == NULL) {
         return -1;
@@ -883,18 +794,18 @@ s8 advance_and_evaluate_actor_animation_channel_in_bank_candidate(DrawObjFull *o
     if (gOptions.halfRate) {
         speed *= 2.0f;
     }
-    r = advance_animation_track_frame_and_boundary_flags(l, speed);
+    r = Actor_AdvanceTrackFrame(l, speed);
     Anim_PoseLayer(anim, l->start, layer);
     return r;
 }
 
-/* lookup_first_nonzero_actor_motion_variant_descriptor_entry_candidate with o's motion set (0x518).
+/* lookup_first_nonzero_motion_entry with o's motion set (0x518).
    Both games. */
-s32 lookup_actor_current_descriptor_motion_variant_entry_candidate(DrawObjFull *o, s32 x) {
+s32 Char_LookUpMotionVariantEntry(DrawObjFull *o, s32 x) {
 #ifdef VERSION_F2
     return func_0055F9D0(o, FIELD(o, s32, 0x518), x);
 #else
-    return lookup_first_nonzero_actor_motion_variant_descriptor_entry_candidate(o, FIELD(o, s32, 0x518), x);
+    return lookup_first_nonzero_motion_entry(o, FIELD(o, s32, 0x518), x);
 #endif
 }
 
@@ -915,7 +826,7 @@ u8 evaluate_curve_matrix(CurveMatrixOwner *owner, CurveRef *curves, f32 time) {
         v[i] = 0.0f;
         c = &curves[i];
         if (c->keys != NULL && c->count != 0) {
-            v[i] = evaluate_float_time_pairs_linear_and_mark_end_candidate(c->keys, frame, c->count, &end);
+            v[i] = interpolate_key_pairs_and_mark_end(c->keys, frame, c->count, &end);
         }
     }
     flmatSetXYZ33(owner->matrix, v[3], v[4], v[5]);
@@ -933,7 +844,7 @@ void update_ramp_follow_effect(Obj250L *p, FollowClocks *clocks) {
 
     switch (p->act[0]) {
     case 0:
-        initialize_parentless_follow_work_render_fields_and_clear_twenty_two_byte_scratch(p, clocks);
+        Effect_InitFollowerRender(p, clocks);
         p->flags |= 0x240;
         p->timer1 = 600;
     case 1:
@@ -981,7 +892,7 @@ void Eff_StepFollowCurveSix(Obj250L *p, void *clocksIn) {
 
     switch (p->act[0]) {
     case 0:
-        initialize_parentless_follow_work_render_fields_and_clear_twenty_two_byte_scratch(p, clocks);
+        Effect_InitFollowerRender(p, clocks);
         p->flags |= 0x240;
         p->timer1 = 300;
     case 1:
@@ -1036,7 +947,7 @@ void Eff_StepFollowCurveSeven(Obj250L *p, void *clocksIn) {
 
     switch (p->act[0]) {
     case 0:
-        initialize_parentless_follow_work_render_fields_and_clear_twenty_two_byte_scratch(p, clocks);
+        Effect_InitFollowerRender(p, clocks);
         p->flags |= 0x240;
         p->timer1 = 400;
     case 1:
@@ -1114,23 +1025,37 @@ void advance_uv_grid(UvOwner *owner, UvGrid *grid) {
     grid->timer--;
 }
 
+/* File 2 also keeps the map shut while gGame.unkBD is set. */
+#ifdef VERSION_F2
+#define PLAYERS_HELD_FROM_MAP (gGame.unkBD != 0)
+#else
+#define PLAYERS_HELD_FROM_MAP 0
+#endif
+
 /* Whether player p may open the map now (in one of its plain standing or moving actions):
-   0 no, 1 yes, 2 yes but hurt (status 0x480).
-   File 1 only. */
-s32 func_005C1060(DrawObjFull *p) {
-    if (p->unkBD0 != 0) {
+   0 no, 1 yes, 2 yes but hurt (status 0x480; File 2: 0x30, or control bit 0x200 in step 0xA3).
+   Both games. */
+s32 Player_CanOpenMap(DrawObjFull *p) {
+    if (p->unkBD0 != 0 || PLAYERS_HELD_FROM_MAP) {
         return 0;
     }
     if (gGame.unkB9 & 1) {
         return 0;
     }
-    if (p->status & 0x160) {
+    if (p->status & VER(0x160, 0x1C0)) {
         return 0;
     }
     if (p->act[0] != 1) {
         return 0;
     }
     switch (p->act[1]) {
+#ifdef VERSION_F2
+    case 0xA3:
+        /* File 2: in step 0xA3, "hurt" also while control bit 0x200 is pressed. */
+        if (p->ctrl.pressed & 0x200) {
+            return 2;
+        }
+#endif
     case 0:
     case 0x1A:
     case 0x34:
@@ -1139,10 +1064,18 @@ s32 func_005C1060(DrawObjFull *p) {
     case 0x74:
     case 0x81:
     case 0x98:
+#ifndef VERSION_F2
     case 0xA3:
+#endif
     case 0xC5:
     case 0xCD:
-        return (p->status & 0x480) != 0 ? 2 : 1;
+#ifdef VERSION_F2
+    case 0xBA:
+#endif
+        if (p->status & VER(0x480, 0x30)) {
+            return 2;
+        }
+        return 1;
     }
     return 0;
 }
@@ -1203,7 +1136,7 @@ void dispatch_actor_61c3e0_motion_primary_track_sound_crossings_candidate(Thing 
    (D_006E6C30),
    else 0.
    Both games. */
-u8 sample_actor_category_cdd_reduction_at_global_byte_cadence_candidate(DrawObjFull *o) {
+u8 roll_periodic_reduction(DrawObjFull *o) {
     u8 r = 0;
     s32 period = gOptionsHalfRate[0] ? 5 : 10;
 
@@ -1220,7 +1153,7 @@ u8 sample_actor_category_cdd_reduction_at_global_byte_cadence_candidate(DrawObjF
    character table gives; every other actor always gets the flag.
    File 1 only. */
 void choose_actor_gauge_flag(DrawObjFull *o) {
-    if (o->type == 0 && is_session_offline() == 1 && o->isNpc != 0) {
+    if (o->type == ACTOR_TYPE_PLAYER && is_session_offline() == 1 && o->isNpc != 0) {
         if ((f32)(random_number(1) % 100) < D_006E6C50[o->character]) {
             o->flags |= 0x800000;
         } else {
@@ -1246,7 +1179,7 @@ void set_actor_d90_target_xyz(DrawObjFull *o, f32 *p, u16 n) {
 /* Counts down the actor's colour fade and raises its colour value by a step each call; at the end, clears the fade
    flag.
    Both games. */
-void advance_actor_ce8_highbyte_increase_candidate(DrawObjFull *o) {
+void Char_FadeColourUp(DrawObjFull *o) {
     if (--o->fadeTime != 0) {
         o->fadeColor = (s32)o->fadeColor + o->fadeStep; /* match: signed add gives the original's operand order */
     } else {
@@ -1259,7 +1192,7 @@ void advance_actor_ce8_highbyte_increase_candidate(DrawObjFull *o) {
 /* Counts down the actor's colour fade and lowers its colour value by a step each call; at the end, clears the fade
    flag.
    Both games. */
-void advance_actor_ce8_highbyte_decrease_candidate(DrawObjFull *o) {
+void Char_FadeColourDown(DrawObjFull *o) {
     if (--o->fadeTime != 0) {
         o->fadeColor = o->fadeColor - o->fadeStep;
     } else {
@@ -1333,9 +1266,9 @@ s32 check_yaw_opposite_heading(DrawObjFull *o, s32 limit) {
     zero[0] = 0.0f;
     zero[1] = 0.0f;
     zero[2] = 0.0f;
-    heading = func_346C50(zero, o->probeNormal);
+    heading = Geom_HeadingTo(zero, o->probeNormal);
     if ((s16)limit != 0) {
-        if (!(flAbs((s16)(o->unk92 - ((s16)heading + 0x8000))) <= limit)) {
+        if (!(flAbs((s16)(o->rot[1] - ((s16)heading + 0x8000))) <= limit)) {
             return 0;
         }
     }
@@ -1345,7 +1278,7 @@ s32 check_yaw_opposite_heading(DrawObjFull *o, s32 limit) {
 /* Puts our player in its terminal state (health 0, status flags set, held items dropped, action 4, substate 7) and
    sends it to the others; with restore 1 the health, status, action and byte 0x54F are put back afterwards.
    File 1 only. */
-void force_player_terminal_state(s32 restore) {
+void Player_ForceDead(s32 restore) {
     DrawObjFull *p;
     s32 status;
     s16 health;
@@ -1361,7 +1294,7 @@ void force_player_terminal_state(s32 restore) {
         p = &gPlayers[gGamePlayerNo[0]];
     }
     D_0048C007[0] = 1;
-    clear_gameplay_ui_owner_gate_and_close_candidate();
+    ItemMenu_CloseStatus();
     Log_EventRecordWithValues(0x26, 0, 0);
     if (restore == 1) {
         health = p->hp;
@@ -1473,7 +1406,7 @@ void start_action_one_for_request(DrawObjFull *o, s32 request) {
 
 /* Tells whether the actor's action code is 0x21 to 0x24.
    File 1 only. */
-s32 test_actor_action_code_byte54f_is_21(DrawObjFull *o) {
+s32 Char_IsMotionKind21To24(DrawObjFull *o) {
     switch (o->motionKind) {
     case 0x21:
     case 0x22:
@@ -1487,7 +1420,7 @@ s32 test_actor_action_code_byte54f_is_21(DrawObjFull *o) {
 /* Starts o using item slot on p: turns towards p over a few frames and applies the effect; an item used up is taken
    from o. Returns 1 when o cannot do it now.
    Both games. */
-s32 admit_target_actor_resource_use_set_turn_delta_and_apply_effect_candidate(DrawObjFull *o, DrawObjFull *p,
+s32 Char_UseItemOnCharacter(DrawObjFull *o, DrawObjFull *p,
                                                                               s32 slot) {
     u16 ang[4];
     s8 r;
@@ -1495,7 +1428,7 @@ s32 admit_target_actor_resource_use_set_turn_delta_and_apply_effect_candidate(Dr
     if (gRoomItems[(u8)slot].active == 0) {
         return 1;
     }
-    if (test_actor_flags_and_mode_specific_resource_action_blocking_candidate(o, 9) != 0) {
+    if (Char_ItemActionBlocked(o, 9) != 0) {
         return 1;
     }
     o->motionKind = 0x12;
@@ -1504,17 +1437,17 @@ s32 admit_target_actor_resource_use_set_turn_delta_and_apply_effect_candidate(Dr
     o->act[2] = 0;
     o->act[3] = 0;
     Char_SaveStart(o);
-    func_00346DE0(o, p, (s16 *)ang);
+    get_angles_between_characters(o, p, (s16 *)ang);
     o->timer0 = gOptions.halfRate ? 5 : 10;
-    *(s16 *)o->unkC4E = (s16)(ang[1] - (u16)o->unk92) / o->timer0;
-    r = apply_owned_resource_effect_by_exact_template_mask_candidate(slot, p);
+    *(s16 *)o->unkC4E = (s16)(ang[1] - (u16)o->rot[1]) / o->timer0;
+    r = Item_UseOnCharacter(slot, p);
     switch (r) {
     case 0:
         break;
     case 1:
         break;
     case 2:
-        remove_actor_inventory_reference_and_detach_selected_instances_candidate(o, slot);
+        Char_LetGoOfItem(o, slot);
         Char_TidyItems(o);
         break;
     case 3:
@@ -1526,13 +1459,13 @@ s32 admit_target_actor_resource_use_set_turn_delta_and_apply_effect_candidate(Dr
 /* Starts a request with a nearby eligible actor and clears the interaction bytes; returns 0 when it started and 1
    when no actor was found.
    Both games. */
-s32 start_nearby_related_actor_request_and_clear_interaction_bytes_candidate(DrawObjFull *o) {
+s32 Char_StartRequestWithNearbyActor(DrawObjFull *o) {
     s32 a = Char_PickPlayerToHelp(o);
 
     if (a == 0) {
         return 1;
     }
-    start_substate_a1_and_publish_related_actor_request_candidate(o, a);
+    Char_StartJointAction(o, a);
     o->doorPending = 0;
     o->pickUpAsked = 0;
     o->actionAsked = 0;
@@ -1545,12 +1478,12 @@ s32 start_nearby_related_actor_request_and_clear_interaction_bytes_candidate(Dra
 void set_actor_xyz_and_clear_delta(DrawObjFull *o, Vec3 *pos) {
     *(Vec3 *)o->pos = *pos;
     *(Vec3 *)o->prevPos = *(Vec3 *)o->pos;
-    o->unk4E4[0] = 0;
-    o->unk4E4[1] = 0;
-    o->unk4E4[2] = 0;
-    if (o->type == 0 && FIELD(o, u8, 0xFF0) != 0) {
-        set_single_actor_goal_and_clear_nested_state_candidate(o, 0);
-        set_single_actor_action_and_clear_substates(o, 0);
+    o->rootMove[0] = 0;
+    o->rootMove[1] = 0;
+    o->rootMove[2] = 0;
+    if (o->type == ACTOR_TYPE_PLAYER && FIELD(o, u8, 0xFF0) != 0) {
+        Partner_SetGoal(o, 0);
+        Partner_SetAction(o, 0);
     }
 }
 
@@ -1560,17 +1493,17 @@ void set_actor_xyz_and_clear_delta(DrawObjFull *o, Vec3 *pos) {
 void func_0063F5D0(DrawObjFull *o) {
     o->moveFlags |= 0x1F;
     o->flags |= 0x10000;
-    o->unk31[1] = 0xFF;
+    o->noHitTimer = 0xFF;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0xB;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_SaveStart(o);
         o->motionSpeed = 1.0f;
-        if (o->atDoor != 0 && o->type == 0) {
+        if (o->atDoor != 0 && o->type == ACTOR_TYPE_PLAYER) {
             announce_own_player_left_room(o->kind);
         }
         o->status |= 0x10000;
@@ -1592,27 +1525,27 @@ void func_0063F5D0(DrawObjFull *o) {
         Char_StartMotion(o, 0x2053, 0.0f, 0.0f);
         break;
     case 3:
-        if (animation_event_crosses_frame_candidate_00543460(o, 0, 500.0f, o->motionSpeed) && o->type == 0) {
+        if (Motion_PassesFrame(o, 0, 500.0f, o->motionSpeed) && o->type == ACTOR_TYPE_PLAYER) {
             Char_SetStopStatus(o);
         }
-        if (tick_actor_animation_tracks_candidate(o, o->motionSpeed) > 0) {
+        if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
             o->act[2]++;
             Char_StartColorFade(o, 0xFF, gOptions.halfRate ? 0xF : 0x1E);
         }
         break;
     case 4:
-        if (o->type == 1) {
+        if (o->type == ACTOR_TYPE_NPC) {
             o->motionKind = 0;
-            o->unk548 &= ~1;
+            o->actionFlags &= ~1;
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
             Char_SaveStart(o);
             Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            activate_actor_animation_track_banks(o);
+            Actor_SetTrackRestartMarks(o);
         } else if (o->fadeTime == 0) {
-            execute_admitted_aux_actor_cross_room_action_then_reset_flags_and_state_candidate(o);
+            Npc_TakePartnerThroughDoor(o);
         }
         break;
     }
@@ -1621,10 +1554,10 @@ void func_0063F5D0(DrawObjFull *o) {
 /* Goes through a door from where it stands: plays motion 0x205D (step 0x44) or 0x205E for the frames the door type's
    row gives, then fades out and changes room.
    Both games. */
-void func_0063FC40(DrawObjFull *o) {
+void Char_GoThroughDoor(DrawObjFull *o) {
     o->moveFlags |= 0x1F;
     o->flags |= 0x10000;
-    o->unk31[1] = 0xFF;
+    o->noHitTimer = 0xFF;
     o->castsShadow = 0;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
@@ -1632,11 +1565,11 @@ void func_0063FC40(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x1A;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_SaveStart(o);
         o->motionSpeed = 1.0f;
         o->act[2]++;
-        if (o->atDoor != 0 && o->type == 0) {
+        if (o->atDoor != 0 && o->type == ACTOR_TYPE_PLAYER) {
             announce_own_player_left_room(o->kind);
         }
         o->status |= VER(0x10000, 0x2000000);
@@ -1644,7 +1577,7 @@ void func_0063FC40(DrawObjFull *o) {
         o->act[2]++;
         o->timer0 = D_006E78FC[o->doorAction * 4];
         o->timer0 = o->timer0 / (s16)(gOptions.halfRate ? 2 : 1);
-        or_primary_animation_track_flags_82(o);
+        or_primary_motion_track_flags_82(o);
         if (o->act[1] == 0x44) {
             if (o->motion != 0x205D) {
                 Char_StartMotion(o, 0x205D, 0.0f, 6.0f);
@@ -1652,13 +1585,13 @@ void func_0063FC40(DrawObjFull *o) {
         } else if (o->motion != 0x205E) {
             Char_StartMotion(o, 0x205E, 0.0f, 6.0f);
         }
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         break;
     case 2:
-        tick_actor_animation_tracks_candidate(o, o->motionSpeed);
+        Actor_AdvanceMotionTracks(o, o->motionSpeed);
         if (o->timer0 != 0) {
             if (--o->timer0 == 0) {
-                if (o->type == 0) {
+                if (o->type == ACTOR_TYPE_PLAYER) {
                     Char_SetStopStatus(o);
                 }
                 o->act[2]++;
@@ -1667,14 +1600,14 @@ void func_0063FC40(DrawObjFull *o) {
         }
         break;
     case 3:
-        if (o->type == 1) {
+        if (o->type == ACTOR_TYPE_NPC) {
             o->act[0] = 1;
             o->act[1] = 0x34;
             o->act[2] = 0;
             o->act[3] = 0;
             Char_SaveStart(o);
         } else if (o->fadeTime == 0) {
-            execute_admitted_aux_actor_cross_room_action_then_reset_flags_and_state_candidate(o);
+            Npc_TakePartnerThroughDoor(o);
         }
         break;
     }
@@ -1683,7 +1616,7 @@ void func_0063FC40(DrawObjFull *o) {
 /* Runs action 6, a scripted motion: clears the movement and the motion layers at step 0, shows the actor at step 1,
    then plays the script's motion and its callback.
    Both games. */
-void actor_action_six_secondary_initialize_and_tick(DrawObjFull *o) {
+void Char_StepAction6(DrawObjFull *o) {
     u8 i;
 
     switch (*(s8 *)&o->unkB36[2]) {
@@ -1692,9 +1625,9 @@ void actor_action_six_secondary_initialize_and_tick(DrawObjFull *o) {
         o->act[1] = 0;
         o->act[2] = 0;
         o->act[3] = 0;
-        o->unk4E4[0] = 0;
-        o->unk4E4[1] = 0;
-        o->unk4E4[2] = 0;
+        o->rootMove[0] = 0;
+        o->rootMove[1] = 0;
+        o->rootMove[2] = 0;
         for (i = 0; i < 12; i++) {
             memset((u8 *)o + (i << 5) + 0x1E4, 0, 0x20);
         }
@@ -1707,7 +1640,7 @@ void actor_action_six_secondary_initialize_and_tick(DrawObjFull *o) {
         o->act[3] = 0;
     case 2:
         Char_StepScriptedOffset((Character *)o);
-        service_scripted_motion_callback_only_for_secondary23(o);
+        Char_StepScriptedMotionAtStep23(o);
         break;
     }
     if (o->flags & 2) {
@@ -1727,11 +1660,11 @@ void func_0064A670(void) {
     D_0070F670[0].offsets = (s32 *)(*(s32 *)&gOptions.unk70[4] + 0x6000);
 }
 
+#pragma push
+#pragma optimization_level 4
 /* Claims a free face-motion slot for owner and binds its target index and five track pointers from the bank.
    Both games. */
 /* match: optimization_level 4 keeps the scaled slot offset live across the inner target and bank loops. */
-#pragma push
-#pragma optimization_level 4
 void Char_BindFaceMotionSlot(void *owner, u16 kind, u16 group, u16 id) {
     s32 i;
     s32 j;
@@ -1798,11 +1731,11 @@ void dispatch_actor_67ce70_primary_motion_sound_variant_and_collision_crossings_
     case 0xC8:
         Enemy_PlayVariedSoundAtFrame(0xA, t, 0x33, 1, speed);
         Enemy_PlaySoundAtFrame(0x36, t, 0xA, 0, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x2C, t, 0, 0x1D, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x56, t, 2, 0, speed);
+        set_flag_or_sound_on_frame_crossing(0x2C, t, 0, 0x1D, speed);
+        set_flag_or_sound_on_frame_crossing(0x56, t, 2, 0, speed);
         Enemy_PlaySoundAtFrame(0x64, t, 9, 0, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x6A, t, 0, 0x1E, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x8A, t, 2, 0, speed);
+        set_flag_or_sound_on_frame_crossing(0x6A, t, 0, 0x1E, speed);
+        set_flag_or_sound_on_frame_crossing(0x8A, t, 2, 0, speed);
         break;
     case 0xC9:
         Enemy_PlayVariedSoundAtFrame(0xA, t, 0x33, 0, speed);
@@ -1813,12 +1746,12 @@ void dispatch_actor_67ce70_primary_motion_sound_variant_and_collision_crossings_
         Enemy_PlaySoundAtFrame(0xB4, t, 0xA, 0, speed);
         Enemy_PlayEitherSoundAtFrame(0xDA, t, 0, 0xF, 1, speed);
         Enemy_PlayEitherSoundAtFrame(0x116, t, 0, 0xF, 1, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x2A, t, 0, 0x1D, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x48, t, 2, 0, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x68, t, 0, 0x1E, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x80, t, 2, 0, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0xB2, t, 0, 0x1D, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0xCC, t, 2, 0, speed);
+        set_flag_or_sound_on_frame_crossing(0x2A, t, 0, 0x1D, speed);
+        set_flag_or_sound_on_frame_crossing(0x48, t, 2, 0, speed);
+        set_flag_or_sound_on_frame_crossing(0x68, t, 0, 0x1E, speed);
+        set_flag_or_sound_on_frame_crossing(0x80, t, 2, 0, speed);
+        set_flag_or_sound_on_frame_crossing(0xB2, t, 0, 0x1D, speed);
+        set_flag_or_sound_on_frame_crossing(0xCC, t, 2, 0, speed);
         break;
     case 0x12C:
     case 0x12D:
@@ -1828,7 +1761,7 @@ void dispatch_actor_67ce70_primary_motion_sound_variant_and_collision_crossings_
     case 0x131:
     case 0x132:
     case 0x133:
-        if (t->parts2[8] == 2) {
+        if (t->hitterType == 2) {
             Enemy_PlayVariedSoundAtFrame(4, t, 0x32, 0, speed);
         } else {
             Enemy_PlayVariedSoundAtFrame(4, t, 0x30, 1, speed);
@@ -1836,7 +1769,7 @@ void dispatch_actor_67ce70_primary_motion_sound_variant_and_collision_crossings_
         Enemy_PlayEitherSoundAtFrame(0x18, t, 4, 0x11, 0, speed);
         break;
     case 0x136:
-        if (t->parts2[8] == 2) {
+        if (t->hitterType == 2) {
             Enemy_PlayVariedSoundAtFrame(4, t, 0x32, 0, speed);
         } else {
             Enemy_PlayVariedSoundAtFrame(4, t, 0x30, 1, speed);
@@ -1845,7 +1778,7 @@ void dispatch_actor_67ce70_primary_motion_sound_variant_and_collision_crossings_
         break;
     case 0x13D:
     case 0x13E:
-        if (t->parts2[8] == 2) {
+        if (t->hitterType == 2) {
             Enemy_PlayVariedSoundAtFrame(4, t, 0x32, 0, speed);
         } else {
             Enemy_PlayVariedSoundAtFrame(4, t, 0x30, 1, speed);
@@ -1857,7 +1790,7 @@ void dispatch_actor_67ce70_primary_motion_sound_variant_and_collision_crossings_
 
 /* A player told us it got an item (byte 2 who, byte 4 on which): marks it, online only.
    Both games. */
-void apply_received_scene_ack_tuple_for_packet_sender_candidate(u8 *p) {
+void Item_ApplyReceivedAck(u8 *p) {
     if (is_session_submode_1_or_2()) {
         Msg_MarkPlayerAcknowledged(p[2], p + 4);
     }
@@ -1865,10 +1798,10 @@ void apply_received_scene_ack_tuple_for_packet_sender_candidate(u8 *p) {
 
 /* Removes the first room entity with the given kind and id from the registry.
    Both games. */
-void unregister_first_room_entity_matching(s32 kind, s64 id) {
+void unregister_first_room_actor_matching(s32 kind, s64 id) {
     s32 i;
     s32 found;
-    RoomEntity *e;
+    RoomActor *e;
 
     found = 0;
     i = 0;
@@ -1908,13 +1841,13 @@ void bind_effect_resource_id_model_index(Thing *t, s16 id, s16 variant) {
     u8 *catalogue = (u8 *)(*(s32 *)VER(0x3065DC, 0x3137FC) + 0x301100);
 
     FIELD(t, s16, 0x204) = id;
-    FIELD(t, s16, 0x23A) = find_resource_id(id);
+    FIELD(t, s16, 0x23A) = IdList_IndexOf(id);
     FIELD(t, s16, 0x206) = variant + catalogue[(u16)id];
 }
 
 /* Claims the first free of four attachment slots and returns its index, or 0xFF when all are taken.
    Both games. */
-u8 claim_first_of_four_auxiliary_actor_attachment_slots(void) {
+u8 Npc_ClaimAttachmentSlot(void) {
     u8 i;
 
     for (i = 0; i < 4; i++) {
@@ -1954,11 +1887,10 @@ void route_auxiliary_descriptor_position(u8 *d) {
     m.pos[1] = *(f32 *)(d + 0xC);
     m.pos[2] = *(f32 *)(d + 0x10);
     m.yaw = *(u16 *)(d + 0x14);
-    func_001AF000(9, (u8 *)&m, 0, 4);
+    Session_SendMessage(9, (u8 *)&m, 0, 4);
 }
 #ifndef VERSION_F2 /* File 2 has its own copy of this function */
 
-void Enemy_SpawnFloorEffectAtFrame(s32 frame, Thing *t, s32 kind, s32 unused, s32 part, f32 speed);
 
 /* Requests the sounds and attack and collision events of the actor's motions as their listed frames pass.
    File 1 only. */
@@ -1990,18 +1922,18 @@ void dispatch_motion66_68_6e_6f_c8_c9_ca_d2_d3_d4_crossing_events_candidate(Thin
         Enemy_SpawnFloorEffectAtFrame(0x42, t, 4, 0, 0x10, speed);
         Enemy_SpawnFloorEffectAtFrame(0x48, t, 4, 0, 0x10, speed);
         Enemy_SpawnFloorEffectAtFrame(0x4E, t, 4, 0, 0x10, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x44, t, 0, 0x46, speed);
+        set_flag_or_sound_on_frame_crossing(0x44, t, 0, 0x46, speed);
         Enemy_PlayVariedSoundAtFrame(0x72, t, 0, 1, speed);
         Enemy_PlayVariedSoundAtFrame(0x86, t, 0, 1, speed);
         Enemy_PlayVariedSoundAtFrame(0xAC, t, 0, 1, speed);
         break;
     case 0xC9:
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x12, t, 0, 0x8A, speed);
+        set_flag_or_sound_on_frame_crossing(0x12, t, 0, 0x8A, speed);
         Enemy_PlayVariedSoundAtFrame(0x14, t, 0, 1, speed);
         Enemy_SpawnFloorEffectAtFrame(0x14, t, 1, 0, 0x11, speed);
         Enemy_PlaySoundAtFrame(0x1E, t, 2, 0, speed);
         Enemy_PlayVariedSoundAtFrame(0x54, t, 0, 1, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x4A, t, 0, 0x47, speed);
+        set_flag_or_sound_on_frame_crossing(0x4A, t, 0, 0x47, speed);
         break;
     case 0xCA:
         Enemy_PlaySoundAtFrame(0x32, t, 5, 0, speed);
@@ -2066,7 +1998,7 @@ s32 roll_relocation_timers(s32 unused, TimerView *r) {
    File 1 only. */
 void MotionEvents_006C5480(Thing *t, f32 speed) {
     if (t->def != 0) {
-        dispatch_actor_703300_motion_frame_audio_and_event_crossings_candidate(t, speed);
+        MotionActor_PlayFrameSounds(t, speed);
         return;
     }
 
@@ -2074,8 +2006,8 @@ void MotionEvents_006C5480(Thing *t, f32 speed) {
     case 0x65:
         switch (t->act[0]) {
         case 9:
-            crossing_gated_collision_flag_and_descriptor_update_candidate(0x14, t, 0, 0x87, speed);
-            crossing_gated_collision_flag_and_descriptor_update_candidate(0x16, t, 2, 0, speed);
+            set_flag_or_sound_on_frame_crossing(0x14, t, 0, 0x87, speed);
+            set_flag_or_sound_on_frame_crossing(0x16, t, 2, 0, speed);
             Enemy_PlayVariedSoundAtFrame(0x16, t, 7, 0, speed);
             break;
         }
@@ -2095,13 +2027,13 @@ void MotionEvents_006C5480(Thing *t, f32 speed) {
     case 0xCB:
         switch (t->act[0]) {
         case 9:
-            crossing_gated_collision_flag_and_descriptor_update_candidate(0x14, t, 0, 0x87, speed);
+            set_flag_or_sound_on_frame_crossing(0x14, t, 0, 0x87, speed);
             Enemy_PlayVariedSoundAtFrame(0x16, t, 7, 0, speed);
             break;
         case 8:
-            crossing_gated_collision_flag_and_descriptor_update_candidate(0x14, t, 0, 0x87, speed);
+            set_flag_or_sound_on_frame_crossing(0x14, t, 0, 0x87, speed);
         default:
-            crossing_gated_collision_flag_and_descriptor_update_candidate(0x14, t, 0, 0x6E, speed);
+            set_flag_or_sound_on_frame_crossing(0x14, t, 0, 0x6E, speed);
             Enemy_PlayVariedSoundAtFrame(0x16, t, 7, 0, speed);
             break;
         }
@@ -2110,27 +2042,27 @@ void MotionEvents_006C5480(Thing *t, f32 speed) {
         break;
     case 0x12C:
         Enemy_PlayVariedSoundAtFrame(4, t, 0x33, 1, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x20, t, 0, 0x6C, speed);
+        set_flag_or_sound_on_frame_crossing(0x20, t, 0, 0x6C, speed);
         Enemy_PlayVariedSoundAtFrame(0x22, t, 7, 0, speed);
         break;
     case 0x12D:
         Enemy_PlayVariedSoundAtFrame(4, t, 0x33, 1, speed);
         Enemy_PlayVariedSoundAtFrame(0x9A, t, 8, 0, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0xA0, t, 0, 0x79, speed);
+        set_flag_or_sound_on_frame_crossing(0xA0, t, 0, 0x79, speed);
         break;
     case 0x136:
         Enemy_PlayVariedSoundAtFrame(0x24, t, 3, 0, speed);
         break;
     case 0x137:
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0, t, 2, 0, speed);
+        set_flag_or_sound_on_frame_crossing(0, t, 2, 0, speed);
         Enemy_PlayVariedSoundAtFrame(0, t, 0, 1, speed);
         break;
     case 0x138:
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0, t, 0, 0x89, speed);
+        set_flag_or_sound_on_frame_crossing(0, t, 0, 0x89, speed);
         break;
     case 0x139:
         Enemy_PlayVariedSoundAtFrame(4, t, 0x33, 1, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x18, t, 0, 0x82, speed);
+        set_flag_or_sound_on_frame_crossing(0x18, t, 0, 0x82, speed);
         Enemy_PlayVariedSoundAtFrame(0x1E, t, 7, 0, speed);
         break;
     case 0x190:

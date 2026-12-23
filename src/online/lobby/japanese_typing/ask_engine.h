@@ -1,3 +1,4 @@
+/* FILE 1 JP/US + FILE 2 ONLY | online > lobby > japanese typing > ask_engine.h */
 #ifndef ASK_ENGINE_H
 #define ASK_ENGINE_H
 

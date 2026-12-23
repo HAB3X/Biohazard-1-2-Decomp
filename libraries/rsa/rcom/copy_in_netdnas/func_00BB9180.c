@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > rcom > copy in netdnas > func_00BB9180.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BB9180.c */
 /* netdnas: serialises an operation context's BER items: returns the needed length, and writes the bytes when a
    buffer is given. */
 

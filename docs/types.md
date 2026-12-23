@@ -76,7 +76,9 @@ include vu0.h.
 
 | Header | What it names |
 |---|---|
-| include/enemy_types.h | the enemy types (`Enemy.kind`): `ENEMY_ZOMBIE`, `ENEMY_LICKER`, ...; Capcom's ID is `e` and the number in two digits (e00 the licker), from the motion file names |
-| include/characters.h | the eight playable characters (a person's `character`): `CHARACTER_KEVIN` (0) to `CHARACTER_CINDY` (7), in the order of the game's name table |
-| include/scenarios.h | the scenarios by the number the game loads them by (`Options.room`, the r%03d files): `SCENARIO_OUTBREAK` (1) ... `SCENARIO_END_OF_THE_ROAD` (6), from the game's pair table and name lists |
-| include/item_ids.h | the items, weapons, herbs, medicine and ammunition by item id (`ItemSlot.unk6`): `ITEM_HANDGUN` (0x0), `ITEM_GREEN_HERB` (0x12C), ...; and the weapon kinds (`ItemInfo.unkF`): `WEAPON_HANDGUN` (1), ...; from the game's item label files and the scenarios' item tables |
+| include/enums/enemy_type.h | the enemy types (`Enemy.kind`): `ENEMY_ZOMBIE`, `ENEMY_LICKER`, ...; Capcom's ID is `e` and the number in two digits (e00 the licker), from the motion file names |
+| include/enums/character.h | the eight playable characters (a person's `character`): `CHARACTER_KEVIN` (0) to `CHARACTER_CINDY` (7), in the order of the game's name table |
+| include/enums/scenario.h | the scenarios by the number the game loads them by (`Options.room`, the r%03d files): `SCENARIO_OUTBREAK` (1) ... `SCENARIO_END_OF_THE_ROAD` (6), from the game's pair table and name lists |
+| include/enums/item_id.h | the items, weapons, herbs, medicine and ammunition by item id (`ItemSlot.itemId`): `ITEM_HANDGUN` (0x0), `ITEM_GREEN_HERB` (0x12C), ...; from the game's item label files and the scenarios' item tables. Three ids mean different things in the two games (0x13, 0x6C, 0x9D): each game's build sees its own name |
+| include/enums/weapon_kind.h | the weapon kinds (`ItemInfo.unkF`): `WEAPON_KIND_HANDGUN` (1), ... |
+| include/enums/*.h | every header in this folder is made by `tools/enums.py --emit include/enums` from a family file in config/enums/, where each name carries its evidence: change the family file and run the tool, never the header. The rest: actor types, conditions, difficulty (File 2), floor kinds, hit kinds and shapes, and each enemy's actions (act_*.h) |

@@ -4,10 +4,7 @@
    contributors; LICENSES/borrowed-mh1.txt): src/main/net/netdev16.c. */
 #include "capcom/types_4.h"
 #include "capcom/net_tcp.h"
-
-extern NetMsgState InetSys;
-
-int InetDisconnectAll();
+#include "connect_disconnect_step_decls.h"
 
 /* Disconnects, a step a call; returns NET_STEP_STOPPED and goes back to the first protocol step when done, 0 before.
    Both games. */
@@ -35,4 +32,188 @@ int prot_02(s8 *handler, s8 *step, s8 *discStep, s16 *timer, s16 *cancelHold, s1
     default:
         return 0;
     }
+}
+
+/* Takes the network down, a step a call (step and timer are the caller's): closes the session's socket, waits for
+   the interface, lets DNS go, takes the route and the interface down, gives DHCP's address back, stops PPP or the
+   Ethernet layer and cleans it up, then stops TCP. Returns 1 when everything is down, 0 before.
+   Both games. */
+int InetDisconnectAll(s8 *step, s16 *timer) {
+    s32 ret;
+
+    InetDbgPrint(1, 0x1A, 1, D_00234E40 /* "TCP&PPP DISCONNECTING...\n" */);
+    switch (*step) {
+    case 0:
+        if (CpInetInterfaceGetStatus() == 0) {
+            *step = 20;
+            *timer = 0;
+        } else if (CpInetInterfaceGetStatus() == 3) {
+            *step = *step + 1;
+            *timer = 0;
+            return 0;
+        } else {
+            *step = 2;
+            *timer = 0;
+        }
+        return 0;
+    case 1:
+        CpInetTcpClose(gConnSocket);
+        memset(ConnWork, 0, sizeof(ConnWork));
+        gConnSocket[0] = -1;
+        *step = *step + 1;
+        *timer = 0;
+        return 0;
+    case 2:
+        if (0 < (*timer)--) {
+            return 0;
+        }
+        *timer = 0;
+        if (CpInetInterfaceGetStatus() == 2) {
+            *step = 6;
+        } else {
+            *step = *step + 1;
+        }
+        return 0;
+    case 3:
+        CpInetDnsDispose();
+        if (CurDevice->type == 1) {
+            switch (MyEtherInitMode) {
+            case 0:
+                CpInetRouteDel(0, MyGateway);
+                CpInetNdgIfDown(0);
+                *step = 6;
+                break;
+            case 1:
+                CpInetRouteDel(0, MyGateway);
+                CpInetNdgIfDown(0);
+                *step = *step + 1;
+                break;
+            case 2:
+                CpInetPppIfDown(0);
+                *step = 6;
+                break;
+            }
+        } else {
+            CpInetPppIfDown(0);
+            *step = 6;
+        }
+        return 0;
+    case 4:
+        gNetDhcpBuf[0] = MyIPAddr;
+        gNetDhcpBuf[1] = 0;
+        if (CpInetDhcpReleaseNb(gNetDhcpBuf, 5) != 0) {
+            CpInetDhcpDispose();
+            *step = *step + 2;
+        } else {
+            *step = *step + 1;
+            *timer = 300;
+        }
+        return 0;
+    case 5:
+        switch (CpInetDhcpTimer()) {
+        default:
+            if (0 < (*timer)--) {
+                break;
+            }
+            *timer = 0;
+            /* fall through */
+        case 0:
+        case -2:
+        case -1:
+            CpInetDhcpDispose();
+            *step = *step + 1;
+            *timer = 0;
+            break;
+        }
+        return 0;
+    case 6:
+        switch (CurDevice->type) {
+        case 2:
+        case 3:
+            CpInetPppFinish(0);
+            *timer = 300;
+            *step = *step + 1;
+            break;
+        case 1:
+            switch (MyEtherInitMode) {
+            case 2:
+                CpInetPppFinish(0);
+                *timer = 300;
+                *step = *step + 1;
+                break;
+            case 1:
+            case 0:
+                CpInetNdgFinish();
+                *timer = 30;
+                *step = *step + 2;
+                break;
+            }
+            break;
+        }
+        return 0;
+    case 7:
+        (*timer)--;
+        if (*timer <= -1) {
+            *step = *step + 1;
+            *timer = 0;
+        } else if (*timer % 30 == 0) {
+            ret = CpInetPppGetStatus(&PppStatusv);
+            if (PppStatusv.phase == 0 || ret < 0) {
+                *step = *step + 1;
+                *timer = 0;
+            }
+        }
+        return 0;
+    case 8:
+        if (0 < (*timer)--) {
+            return 0;
+        }
+        *timer = 0;
+        switch (CurDevice->type) {
+        case 2:
+        case 3:
+            CpInetPppCleanup();
+            break;
+        case 1:
+            switch (MyEtherInitMode) {
+            case 2:
+                CpInetPppCleanup();
+                break;
+            case 1:
+            case 0:
+                CpInetNdgCleanup();
+                break;
+            }
+            break;
+        }
+        *step = *step + 1;
+        *timer = 20;
+        return 0;
+    case 9:
+        if (0 < (*timer)--) {
+            return 0;
+        }
+        *timer = 0;
+        CpInetTcpTerminate();
+        *step = *step + 1;
+        *timer = 20;
+        return 0;
+    case 10:
+        if (0 < (*timer)--) {
+            return 0;
+        }
+        *timer = 0;
+        *step = 20;
+        *timer = 0;
+        return 0;
+    case 20:
+        if (0 < (*timer)--) {
+            return 0;
+        }
+        *timer = 0;
+        *step = 0;
+        *timer = 0;
+        return 1;
+    }
+    return 0;
 }

@@ -1,4 +1,4 @@
-/* BOTH GAMES | online > secure web > lb_z08.c */
+/* FILE 1 JP/US + FILE 2 ONLY | online > secure web > lb_z08.c */
 /* NETHTTP.BIN: state 2 of Capcom's HTTP client: makes the libhttp client.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
    contributors; LICENSES/borrowed-mh1.txt): src/lobby/f/lb_z08.c. */
@@ -6,7 +6,9 @@
 
 struct sceHTTPClient *sceHTTPCreate(void);
 
-/* Both games. */
+/* State 2 of the HTTP task: makes the libhttp client, or ends the task with an error when it was aborted or the
+   client cannot be made.
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005D9C70
 void http_test_02(CpHttp *http) {
     struct sceHTTPClient *client;

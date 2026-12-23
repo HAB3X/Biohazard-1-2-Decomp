@@ -9,7 +9,7 @@ typedef struct MwsfdPly MwsfdPly;
 /* the player's function table (mwply_vtbl); CRI's mwPly* calls on a handle go through it */
 typedef struct MwsfdPlyVtbl {
     void *reserved0[3];
-    void (*vsyncProc)(void);                                  /* 12: mwsfsvr_VsyncProc */
+    void (*vsyncProc)(void);                                  /* 12: mwSfdVsync */
     int (*execSvrHndl)(MwsfdPly *ply);                        /* 16: mwPlyExecSvrHndl */
     void (*destroy)(MwsfdPly *ply);                           /* 20: mwSfdDestroy */
     void (*startFname)(MwsfdPly *ply, char *fname);           /* 24: mwPlyStartFname */
@@ -108,7 +108,7 @@ typedef struct MwsfdFrm {
     MwsfdFrmTail tail;        /* 80 */
 } MwsfdFrm;
 
-/* The picture information of the frame handed out, as SFX takes it (mwsfsfx_SetPicFmtToSfx). */
+/* The picture information of the frame handed out, as SFX takes it (mwsfsfx_SetFrmDetail). */
 typedef struct MwsfdPicInf {
     unsigned int pictureStructure; /* 0 */
     unsigned int chromaFormat;     /* 4 */

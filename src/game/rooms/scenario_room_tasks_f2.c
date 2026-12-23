@@ -44,10 +44,10 @@ s32 advance_enemy_set_route(EnemySet *rec, EnemySetRouteWork *place, ROUTE_TARGE
     s8 from;
     s8 a;
 
-    if (lookup_direct_or_recursive_route_neighbor_and_edge_candidate(rec->room, to, (s8 *)&edge) < 0) {
+    if (Room_NextRoomOnRoute(rec->room, to, (s8 *)&edge) < 0) {
         return 0;
     }
-    advance_record_route_cursor_and_wrap_at_negative_sentinel_candidate(rec, seq);
+    EnemySet_AdvanceRouteCursor(rec, seq);
     a = seq[rec->routeNode + 1];
     from = rec->room;
     if (a < 0) {
@@ -61,7 +61,7 @@ s32 advance_enemy_set_route(EnemySet *rec, EnemySetRouteWork *place, ROUTE_TARGE
     }
     seed_record_route_work_timer(rec, place);
     Npc_SendRouteArrivePacket(rec, (u8)to, edge, random_number(1) & 7);
-    write_record40_and_optionally_send_type39_event_candidate(rec, rec->routeNode);
+    EnemySet_SetByte40AndSend(rec, rec->routeNode);
     return 1;
 }
 

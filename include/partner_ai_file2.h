@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > partner_ai_file2.h */
 /* The computer-controlled partner, File 2's own part (src/game/partner_ai/): what its files share */
 #ifndef PARTNER_AI_FILE2_H
 #define PARTNER_AI_FILE2_H
@@ -14,14 +15,15 @@ extern u8 gGameDifficulty[];
 extern ItemSlot gRoomItems[];
 extern DrawObjFull gPlayers[];
 u16 random_number(s32 a);
-void set_single_actor_action_and_clear_substates(DrawObjFull *o, u16 v);
-s32 service_inventory_event_mask(DrawObjFull *o);
-void set_single_actor_goal_and_clear_nested_state_candidate(DrawObjFull *o, s32 a);
+void Partner_SetAction(DrawObjFull *o, u16 v);
+s32 Partner_ServiceInventoryEvents(DrawObjFull *o);
+void Partner_SetGoal(DrawObjFull *o, u16 a);
+/* match: the function returns u8; its callers here were built against this declaration. */
 s32 Char_FindItemSlot(DrawObjFull *o, u16 id);
 u8 get_single_inventory_priority_byte(DrawObjFull *o, u8 item);
 s32 set_single_actor_navigation_destination(DrawObjFull *obj, f32 *pos, s32 room);
 s32 advance_single_actor_navigation(DrawObjFull *obj);
-void Partner_QueueAdLib(DrawObjFull *o, s32 id);
+void Partner_QueueAdLib(DrawObjFull *o, u32 id);
 s32 test_single_actor_goal_interruption_mask(DrawObjFull *o, s32 mask);
 
 /* Random frames from base up to base + range, half as many at 30 frames a second. */

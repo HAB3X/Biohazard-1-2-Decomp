@@ -2,13 +2,11 @@
 // functions and variables that are the same as File 1's, so the same C builds for both games; f2_ marks a
 // File 2 symbol whose address name File 1 also uses for something else.
 f2_func_00100000 = 0x00100000; // type:func
-D_0010012C = 0x0010012C;
-D_00100158 = 0x00100158;
-D_00100178 = 0x00100178;
 Newlib_SysExit_Thunk = 0x00100218; // type:func
 thread_exit_syscall_with_embedded_cdvd_callback_registration_entry_candidate = 0x00100220; // type:func
 _sceCd_cd_callback = 0x001002B8; // type:func
-func_00100338 = 0x00100358; // type:func
+_sceCd_cbLoop = 0x00100358; // type:func
+sceCdInitEeCB = 0x00100428; // type:func
 _sceCd_cd_read_intr = 0x001004F8; // type:func
 cmd_sem_init = 0x001005B0; // type:func
 cdvd_exit = 0x00100668; // type:func
@@ -33,12 +31,12 @@ sceCdGetError = 0x00101B08; // type:func
 sceCdBreak = 0x00101BA0; // type:func
 sceCdMmode = 0x00101C58; // type:func
 sceCdReadClock = 0x00101D28; // type:func
-test_VU0_low_status_nibble_equals_one_candidate = 0x00101E20; // type:func
+test_VU0_status_nibble_is_one = 0x00101E20; // type:func
 sceDevVu0Reset = 0x00101E38; // type:func
 read_VU_control_vi28_bit_two = 0x00101F60; // type:func
 read_VU_control_vi28_bit_three = 0x00101F70; // type:func
-classify_VU0_status_bits_in_priority_two_four_eight_one_candidate = 0x00101F80; // type:func
-write_low16_VU0_micro_address_and_issue_vcallmsr_candidate = 0x00101FC0; // type:func
+classify_VU0_status = 0x00101F80; // type:func
+vcallmsr_at_address = 0x00101FC0; // type:func
 read_low16_VU_control_vi26 = 0x00101FD0; // type:func
 save_VU0_vector_and_selected_control_context_unless_running_predicate_candidate = 0x00101FE0; // type:func
 restore_VU0_vector_and_selected_control_context_unless_running_predicate_candidate = 0x00102150; // type:func
@@ -46,19 +44,24 @@ sceVuCheckBusy = 0x001022B8; // type:func
 sceVu0MemWriteQ = 0x001022E8; // type:func
 sceVu0MemReadQ = 0x00102328; // type:func
 sceDevVu1Reset = 0x00102370; // type:func
-read_VU_control_vi28_bit_ten = 0x00102498; // type:func
-read_VU_control_vi28_bit_eleven = 0x001024A8; // type:func
-classify_VU1_status_bits_in_priority_200_400_800_100_candidate = 0x001024B8; // type:func
-write_low16_VU_control_vi31_candidate = 0x00102500; // type:func
-read_low16_resume_address_from_VU_window_selector_43A_candidate = 0x00102510; // type:func
+// src: SOR-SYM identical code (f1 main 00102530, f2 main 00102498; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name read_VU_control_vi28_bit_ten
+sceDevVu1GetDBit = 0x00102498; // type:func
+// src: SOR-SYM identical code (f1 main 00102540, f2 main 001024A8; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name read_VU_control_vi28_bit_eleven
+sceDevVu1GetTBit = 0x001024A8; // type:func
+// src: SOR-SYM identical code (f1 main 00102550, f2 main 001024B8; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name classify_VU1_status
+sceDevVu1Sync = 0x001024B8; // type:func
+// src: SOR-SYM identical code (f1 main 00102598, f2 main 00102500; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name write_vi31_low16
+sceDevVu1Exec = 0x00102500; // type:func
+read_VU_resume_address = 0x00102510; // type:func
 sceDevVu1GetCnd = 0x00102538; // type:func
 sceDevVu1PutCnd = 0x001026C8; // type:func
 sceDevVif0Reset = 0x00102810; // type:func
-classify_VIF0_status_by_low_state_stall_and_interrupt_masks_candidate = 0x00102910; // type:func
-snapshot_VIF0_register_fields_for_status_classes_zero_or_one_candidate = 0x00102960; // type:func
+classify_VIF0_status = 0x00102910; // type:func
+snapshot_VIF0_registers = 0x00102960; // type:func
 sceDevVif1Reset = 0x00102B40; // type:func
-classify_VIF1_status_by_low_state_stall_and_interrupt_masks_candidate = 0x00102C40; // type:func
-snapshot_VIF1_register_fields_for_status_classes_zero_or_one_candidate = 0x00102C90; // type:func
+classify_VIF1_status = 0x00102C40; // type:func
+// src: SOR-SYM identical code (f1 main 00102D28, f2 main 00102C90; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name snapshot_VIF1_registers
+sceDevVif1GetCnd = 0x00102C90; // type:func
 sceDevVif1GetFifo = 0x00102EC8; // type:func
 WaitDma = 0x00102F28; // type:func
 WatchDma = 0x00102F98; // type:func
@@ -209,7 +212,8 @@ exponent = 0x0010E6B8; // type:func
 __svfscanf = 0x0010E798; // type:func
 __sccl = 0x0010F428; // type:func
 vsprintf = 0x0010F528; // type:func
-Newlib_VsprintfR = 0x0010F580; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001A68A8 has the same name (f1 main 0010F618, f2 main 0010F580; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name Newlib_VsprintfR
+vsprintf_r = 0x0010F580; // type:func
 _write_r = 0x0010F5D8; // type:func
 __swsetup = 0x0010F638; // type:func
 __muldi3 = 0x0010F748; // type:func
@@ -486,7 +490,6 @@ InitTLB32MB = 0x0011CD90; // type:func
 func_0011D040 = 0x0011CFC0; // type:func
 D_0011D140 = 0x0011D0C0;
 D_0011D280 = 0x0011D200;
-D_0011D37C = 0x0011D2FC;
 DIntr = 0x0011D320; // type:func
 EIntr = 0x0011D378; // type:func
 supplement_crt0 = 0x0011D390; // type:func
@@ -541,7 +544,8 @@ iStartTimerCounter = 0x0011E788; // type:func
 StartTimerCounter = 0x0011E838; // type:func
 iStopTimerCounter = 0x0011E888; // type:func
 SetTimerCount = 0x0011E9A0; // type:func
-isceTimerGetBaseTime = 0x0011EA70; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x0025EEB0 has the same name (f1 main 0011EAF0, f2 main 0011EA70; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name isceTimerGetBaseTime
+iGetTimerBaseTime = 0x0011EA70; // type:func
 iGetTimerCount = 0x0011EB08; // type:func
 iSetTimerHandler = 0x0011EBC8; // type:func
 SetTimerHandler = 0x0011ECC0; // type:func
@@ -549,7 +553,8 @@ TimerBusClock2USec = 0x0011ED40; // type:func
 TimerUSec2BusClock = 0x0011EDE8; // type:func
 TimerBusClock2Freq = 0x0011EE58; // type:func
 TimerFreq2BusClock = 0x0011EEB0; // type:func
-_sceTimerAlarmInit = 0x0011EEE8; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x0025F328 has the same name (f1 main 0011EF68, f2 main 0011EEE8; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name _sceTimerAlarmInit
+_InitAlarm = 0x0011EEE8; // type:func
 AlarmHandler = 0x0011EF38; // type:func
 SetTimerAlarm = 0x0011EF98; // type:func
 iSetTimerAlarm = 0x0011F0C8; // type:func
@@ -760,8 +765,10 @@ ADXT_StartFnameLp = 0x0012A520; // type:func
 ADXT_ReleaseSeamless = 0x0012A5A8; // type:func
 ADXT_GetNumFiles = 0x0012A5B0; // type:func
 ADXT_ResetEntry = 0x0012A5E8; // type:func
-_adxm_lock = 0x0012A628; // type:func
-_adxm_unlock = 0x0012A6B0; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001FB958 has the same name (f1 main 0012A6A8, f2 main 0012A628; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name _adxm_lock
+adxm_lock = 0x0012A628; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001FB9E0 has the same name (f1 main 0012A730, f2 main 0012A6B0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name _adxm_unlock
+adxm_unlock = 0x0012A6B0; // type:func
 adxm_goto_svr_border = 0x0012A720; // type:func
 adxm_goto_mwidle_border = 0x0012A7F8; // type:func
 adxm_goto_usridle_border = 0x0012A820; // type:func
@@ -771,7 +778,8 @@ adxm_usrvsync_proc = 0x0012A8B8; // type:func
 adxm_vsync_proc = 0x0012A950; // type:func
 adxm_fs_proc = 0x0012AA30; // type:func
 adxm_mwidle_proc = 0x0012AB10; // type:func
-adxm_usridle_thrd = 0x0012AC20; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001FBF50 has the same name (f1 main 0012ACA0, f2 main 0012AC20; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name adxm_usridle_thrd
+adxm_usridle_proc = 0x0012AC20; // type:func
 adxm_iWakeupThread = 0x0012ACF8; // type:func
 adxm_WakeupThread = 0x0012AD48; // type:func
 adxm_SleepThread = 0x0012AD98; // type:func
@@ -810,7 +818,7 @@ expand_legacy_four_word_CRI_worker_configuration_and_initialize = 0x0012BD80; //
 ADXPS2_ExecServerLocked = 0x0012BDF8; // type:func
 initialize_extended_six_worker_cri_configuration_on_first_reference_candidate = 0x0012BE90; // type:func
 ADXM_ShutdownThrdEx = 0x0012C048; // type:func
-set_both_htci_and_dvci_diagnostic_verbosity_words = 0x0012C160; // type:func
+set_htci_and_dvci_debug_level = 0x0012C160; // type:func
 ADXPS2_SetupVoice = 0x0012C188; // type:func
 ADXPS2_GetNumDataSjtmp = 0x0012C1A0; // type:func
 ADXPS2_GetNumRoomSjtmp = 0x0012C1E0; // type:func
@@ -930,7 +938,8 @@ ADXSJE_SetInSj = 0x0012FA88; // type:func
 adxsje_encode_prep = 0x0012FAB0; // type:func
 adxsje_encode_exec = 0x0012FC20; // type:func
 ADXSJE_ExecServer = 0x0012FCF8; // type:func
-ADXSTMF_SetRtimNum = 0x0012FD68; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x002011D8 has the same name (f1 main 0012FDE8, f2 main 0012FD68; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name ADXSTMF_SetRtimNum
+ADXT_SetupNrmlNumStm = 0x0012FD68; // type:func
 ADXSTM_Init = 0x0012FD88; // type:func
 ADXSTM_Finish = 0x0012FDC0; // type:func
 ADXSTMF_SetupHandleMember = 0x0012FDC8; // type:func
@@ -953,7 +962,7 @@ ADXSTM_Stop = 0x00130408; // type:func
 ADXSTM_EntryEosFunc = 0x00130458; // type:func
 ADXSTM_SetEos = 0x00130468; // type:func
 adxstm_sj_internal_error = 0x001304A8; // type:func
-service_CRI_file_stream_read_completion_and_reserve_next_sector_chunk_candidate = 0x001304C0; // type:func
+adxstmf_stat_exec = 0x001304C0; // type:func
 ADXSTMF_ExecHndl = 0x00130838; // type:func
 ADXSTM_ExecServer = 0x00130A08; // type:func
 ADXSTM_GetBufSize = 0x00130AB8; // type:func
@@ -971,7 +980,8 @@ ADXSTM_OpenCvfs = 0x00130CA8; // type:func
 adxps2_err_dvd = 0x00130D30; // type:func
 ADXPS2_SetupDvdFs = 0x00130D48; // type:func
 ADXPS2_LoadFileListDvd = 0x00130E50; // type:func
-ADXPS2_LoadFcacheDvdMem = 0x00130EB0; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x00202280 has the same name (f1 main 00130F30, f2 main 00130EB0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name ADXPS2_LoadFcacheDvdMem
+ADXPS2_SetFcacheDvd = 0x00130EB0; // type:func
 ADXPS2_SetRdModeDvd = 0x00130F18; // type:func
 adxps2_err_host = 0x00130FE0; // type:func
 ADXPS2_SetupHstFs = 0x00130FF8; // type:func
@@ -1203,7 +1213,8 @@ htci_is_exec_hn = 0x0013ACB8; // type:func
 htci_is_exec_hn_one = 0x0013AD08; // type:func
 htci_zero_padding = 0x0013AD70; // type:func
 htCiExecServer = 0x0013AE98; // type:func
-htCiIsExistFileOnHost = 0x0013AF28; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x0020C450 has the same name (f1 main 0013AFA8, f2 main 0013AF28; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name htCiIsExistFileOnHost
+htCiIsExistFile = 0x0013AF28; // type:func
 htCiGetFileSize = 0x0013AFC8; // type:func
 htCiGetFileSize64 = 0x0013AFF0; // type:func
 htci_get_fsize_opened = 0x0013B1E8; // type:func
@@ -1262,7 +1273,8 @@ LSC_Init = 0x0013D258; // type:func
 LSC_Finish = 0x0013D2D8; // type:func
 lsc_StatWait = 0x0013D398; // type:func
 lsc_StatRead = 0x0013D4C0; // type:func
-lsc_EndStm = 0x0013D570; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x0020EA98 has the same name (f1 main 0013D5F0, f2 main 0013D570; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name lsc_EndStm
+lsc_StatEnd = 0x0013D570; // type:func
 lsc_ExecHndl = 0x0013D678; // type:func
 PS2RNA_SetupVoice = 0x0013D748; // type:func
 ps2rna_init_psj = 0x0013D808; // type:func
@@ -1270,13 +1282,16 @@ ps2rna_finish_psj = 0x0013DB00; // type:func
 ps2rna_get_psj = 0x0013DBE0; // type:func
 ps2rna_release_psj = 0x0013DC58; // type:func
 ps2rna_rcvcbf = 0x0013DC60; // type:func
-serialize_PS2RNA_group_control_deltas_into_DTX_command_block_candidate = 0x0013DCC0; // type:func
+ps2rna_sndcbf = 0x0013DCC0; // type:func
 PS2RNA_Init = 0x0013DF78; // type:func
-PS2RNA_SendOutMode = 0x0013E228; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x002103A8 has the same name (f1 main 0013E2A8, f2 main 0013E228; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name PS2RNA_SendOutMode
+PS2RNA_RestoreIopSnd = 0x0013E228; // type:func
 initialize_remote_PS2RNA_service_through_RPC_0c_candidate = 0x0013E258; // type:func
 PS2RNA_FinishIopSnd = 0x0013E280; // type:func
-PS2RNA_StartAux = 0x0013E2A8; // type:func
-PS2RNA_StopAux = 0x0013E300; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x00210440 has the same name (f1 main 0013E328, f2 main 0013E2A8; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name PS2RNA_StartAux
+PS2RNA_SetupDolby = 0x0013E2A8; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x00210498 has the same name (f1 main 0013E380, f2 main 0013E300; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name PS2RNA_StopAux
+PS2RNA_ShutdownDolby = 0x0013E300; // type:func
 PS2RNA_SetAuxSw = 0x0013E348; // type:func
 PS2RNA_Finish = 0x0013E380; // type:func
 PS2RNA_Create = 0x0013E430; // type:func
@@ -1291,12 +1306,14 @@ PS2RNA_GetNumRoom = 0x0013E9B0; // type:func
 PS2RNA_ExecHndl = 0x0013E9E8; // type:func
 PS2RNA_ExecServer = 0x0013EBA8; // type:func
 PS2RNA_SetSfreq = 0x0013EC40; // type:func
-set_PS2RNA_clamped_volume_attenuation_candidate = 0x0013ECF8; // type:func
+set_PS2RNA_volume_clamped = 0x0013ECF8; // type:func
 set_PS2RNA_channel_pan_clamped_minus_fifteen_to_fifteen_candidate = 0x0013ED18; // type:func
 PS2RNA_SetBitPerSmpl = 0x0013ED40; // type:func
 f2_func_0013ED78 = 0x0013ED78; // type:func
-PS2RNA_GetSjUni = 0x0013EE88; // type:func
-PS2RNA_GetSjRmt = 0x0013EEA0; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x002110B8 has the same name (f1 main 0013EF08, f2 main 0013EE88; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name PS2RNA_GetSjUni
+PS2RNA_GetSjtmp = 0x0013EE88; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x002110D0 has the same name (f1 main 0013EF20, f2 main 0013EEA0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name PS2RNA_GetSjRmt
+PS2RNA_GetSjiop = 0x0013EEA0; // type:func
 SJCRS_BeginSvr = 0x0013EED8; // type:func
 SJCRS_EndSvr = 0x0013EEF0; // type:func
 SJCRS_Init = 0x0013EF08; // type:func
@@ -1464,8 +1481,10 @@ _endPicture = 0x001468F8; // type:func
 _pictureTimeStamp = 0x00146920; // type:func
 _outputFrame = 0x00146A98; // type:func
 _outputFieldPair = 0x00146BA8; // type:func
-_dmaRefImage = 0x00146D60; // type:func
-_sprClear = 0x00146ED0; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001B5BC0 has the same name (f1 main 00146DE0, f2 main 00146D60; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name _dmaRefImage
+dmaRefImage = 0x00146D60; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001B5D30 has the same name (f1 main 00146F50, f2 main 00146ED0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name _sprClear
+receiveDataFromIPU = 0x00146ED0; // type:func
 _doCSC = 0x00146F58; // type:func
 _ch3dmaCSC = 0x00147080; // type:func
 _doCSC2 = 0x001471C8; // type:func
@@ -1537,12 +1556,16 @@ CFT_Ycc420mbToArgb8888mb = 0x0014F370; // type:func
 CFT_Ycc420mbToArgb8888mbUserTable = 0x0014F390; // type:func
 CFT_Ycc420mbToArgb8888 = 0x0014F488; // type:func
 CFT_Ycc420mbToArgb8888UserTable = 0x0014F4A8; // type:func
-cft_MakeYccTbl = 0x0014F5C8; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001C42A8 has the same name (f1 main 0014F648, f2 main 0014F5C8; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name cft_MakeYccTbl
+CFT_MakeArgb8888AlpLumiTbl = 0x0014F5C8; // type:func
 CFT_MakeArgb8888Alp3Tbl = 0x0014F898; // type:func
 CFT_MakeArgb8888ColAdjTbl = 0x0014FB50; // type:func
-cft_MergeArgb8888mbAlpha = 0x0014FC10; // type:func
-cft_CopyMbAlphaToArgb8888 = 0x0014FCC0; // type:func
-cft_CopyMbAlphaToArgb8888mb = 0x0014FDD0; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001C48F0 has the same name (f1 main 0014FC90, f2 main 0014FC10; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name cft_MergeArgb8888mbAlpha
+CFT_Argb8888mbToA256V = 0x0014FC10; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001C49A0 has the same name (f1 main 0014FD40, f2 main 0014FCC0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name cft_CopyMbAlphaToArgb8888
+CFT_Ycc420mbToA256UserTable = 0x0014FCC0; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001C4AB0 has the same name (f1 main 0014FE50, f2 main 0014FDD0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name cft_CopyMbAlphaToArgb8888mb
+CFT_Ycc420mbToA256mbUserTable = 0x0014FDD0; // type:func
 UTY_CmpTime = 0x0014FEA8; // type:func
 mpvhook_IsInstalled = 0x0014FEF0; // type:func
 mpvhook_Init = 0x0014FF30; // type:func
@@ -1560,21 +1583,21 @@ m2v_GetErrInf = 0x001502B0; // type:func
 M2VERR_SetCode = 0x00150330; // type:func
 m2v_SkipFrm = 0x001503B8; // type:func
 m2v_DecodeFrm = 0x00150470; // type:func
-copy_M2V_public_metadata_record_after_handle_validation_candidate = 0x00150478; // type:func
+copy_M2V_pic_attributes_checked = 0x00150478; // type:func
 m2v_GetBitRate = 0x001505A0; // type:func
 m2v_GetVbvBufSiz = 0x00150600; // type:func
 m2v_GetLinkFlg = 0x00150690; // type:func
 M2VHDEC_Init = 0x00150708; // type:func
 M2VHDEC_InitHn = 0x00150738; // type:func
-set_M2V_user_data_stream_completion_callback_and_userdata_at_unchecked_index_candidate = 0x00150788; // type:func
-set_M2V_user_data_copy_buffer_capacity_and_clear_length_candidate = 0x001507B0; // type:func
-copy_optional_M2V_user_data_buffer_pointer_and_copied_length_candidate = 0x001507C8; // type:func
+set_M2V_user_data_callback_unchecked = 0x00150788; // type:func
+set_M2V_user_data_buffer = 0x001507B0; // type:func
+get_M2V_user_data_buffer = 0x001507C8; // type:func
 m2v_DecodePicAtr = 0x001507F0; // type:func
 m2vhdec_SetPicAtr = 0x00150858; // type:func
 m2vhdec_ParseSj = 0x00150900; // type:func
 resetQuantiserMatrix = 0x00150AC0; // type:func
 calcHvSize = 0x00150AC8; // type:func
-derive_M2V_two_software_double_aspect_values_from_code_and_dimensions_candidate = 0x00150B90; // type:func
+derive_M2V_aspect_ratios = 0x00150B90; // type:func
 calcNumberOfFrameCentreOffsets = 0x00150D30; // type:func
 calcPictureCodingExt = 0x00150D80; // type:func
 calcDarSar = 0x00150DF0; // type:func
@@ -1587,16 +1610,19 @@ parseGsc = 0x00154938; // type:func
 parsePsc = 0x00154E68; // type:func
 mpv_InstallHooks = 0x001554C0; // type:func
 M2V_GetVersionStr = 0x00155660; // type:func
-M2V_Init = 0x00155670; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001CA3A0 has the same name (f1 main 001556F0, f2 main 00155670; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name M2V_Init
+m2v_Init = 0x00155670; // type:func
 m2vlib_InitObjTbl = 0x00155700; // type:func
 m2vlib_InitWork = 0x00155748; // type:func
 m2vlib_InitPicAtr = 0x001557E8; // type:func
 M2V_Finish = 0x00155848; // type:func
 M2V_Create = 0x00155850; // type:func
 m2vlib_InitHn = 0x001558D8; // type:func
-M2V_Destroy = 0x00155998; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001CA6D0 has the same name (f1 main 00155A18, f2 main 00155998; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name M2V_Destroy
+m2v_Destroy = 0x00155998; // type:func
 M2V_MbCbFn = 0x001559E8; // type:func
-M2V_SetCond = 0x001559F0; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001CA728 has the same name (f1 main 00155A70, f2 main 001559F0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name M2V_SetCond
+m2v_SetCond = 0x001559F0; // type:func
 m2vlib_SetCondAll = 0x00155AA0; // type:func
 M2VLIB_CheckHn = 0x00155AF8; // type:func
 MEM_Copy = 0x00155B20; // type:func
@@ -1606,7 +1632,8 @@ UTY_MemsetByte = 0x00155EC0; // type:func
 UTY_MemsetDword = 0x00155F90; // type:func
 mpsutl_Init = 0x00156058; // type:func
 mpsutl_Finish = 0x00156060; // type:func
-MPS_DecodeChunk = 0x001560C0; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001CADF8 has the same name (f1 main 00156140, f2 main 001560C0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name MPS_DecodeChunk
+MPS_DecHd = 0x001560C0; // type:func
 mpsdec_DecOneHd = 0x00156208; // type:func
 mpsdec_DecPackHd = 0x001562F8; // type:func
 mpsdec_DecSysHd = 0x00156758; // type:func
@@ -1646,13 +1673,13 @@ MPV_IsEmptyBpic = 0x00158628; // type:func
 MPVERR_Init = 0x00158AD0; // type:func
 MPVERR_InitErrInf = 0x00158AF0; // type:func
 MPV_SetErrFunc = 0x00158B08; // type:func
-MPV_copy_handle_error_record_20_bytes_candidate = 0x00158B78; // type:func
+MPV_copy_error_record = 0x00158B78; // type:func
 MPVERR_SetCode = 0x00158BF8; // type:func
 MPV_DecodeFrm = 0x00158C80; // type:func
 MPV_SkipFrm = 0x00158D30; // type:func
 MPV_DecPicSj = 0x00158DE8; // type:func
 MPV_SkipFrmSj = 0x00158DF0; // type:func
-MPV_copy_public_video_metadata_84_bytes_candidate = 0x00158EA8; // type:func
+MPV_copy_pic_attributes = 0x00158EA8; // type:func
 MPV_GetBitRate = 0x00158FD8; // type:func
 MPV_GetVbvBufSiz = 0x00159038; // type:func
 MPV_GetLinkFlg = 0x00159100; // type:func
@@ -1678,8 +1705,10 @@ MPV_Init = 0x0015AD38; // type:func
 mpvlib_ChkFatal = 0x0015AE08; // type:func
 mpvlib_ChkCacheMode = 0x0015AE80; // type:func
 MPVLIB_ConvOix = 0x0015AEA8; // type:func
-mpv_InitClampTable = 0x0015AEC8; // type:func
-mpv_BuildClampTable = 0x0015AF18; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001CFC20 has the same name (f1 main 0015AF48, f2 main 0015AEC8; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mpv_InitClampTable
+mpvlib_InitClip = 0x0015AEC8; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001CFC70 has the same name (f1 main 0015AF98, f2 main 0015AF18; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mpv_BuildClampTable
+mpvlib_InitClip0255 = 0x0015AF18; // type:func
 mpvlib_InitObjTbl = 0x0015AFA0; // type:func
 mpv_BindHnBuffers = 0x0015AFE8; // type:func
 mpv_InitHw = 0x0015B018; // type:func
@@ -1697,7 +1726,8 @@ MPV_MbCbFn = 0x0015B360; // type:func
 MPV_SetCond = 0x0015B368; // type:func
 mpvlib_SetCondAll = 0x0015B420; // type:func
 MPVLIB_CheckHn = 0x0015B470; // type:func
-mpv_InitLower = 0x0015B498; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D01F8 has the same name (f1 main 0015B518, f2 main 0015B498; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mpv_InitLower
+MPVM2V_Init = 0x0015B498; // type:func
 MPVM2V_Finish = 0x0015B4C8; // type:func
 MPVM2V_Create = 0x0015B4E0; // type:func
 MPVM2V_Destroy = 0x0015B4F8; // type:func
@@ -1710,7 +1740,8 @@ mwsfcre_CalcWorkStmBuf = 0x0015B860; // type:func
 mwsfcre_CalcFrmRes = 0x0015B948; // type:func
 mwsfcre_CalcWorkFrmBuf = 0x0015B998; // type:func
 mwsfcre_ConvBufFmtFromMwsfd = 0x0015BA80; // type:func
-mpv_GetFixedWorkSizes = 0x0015BAD0; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D0840 has the same name (f1 main 0015BB50, f2 main 0015BAD0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mpv_GetFixedWorkSizes
+mwsfcre_CalcWorkCtrl = 0x0015BAD0; // type:func
 mwsfcre_GetAlignMargin = 0x0015BAF0; // type:func
 mwPlyCalcWorkSfd = 0x0015BAF8; // type:func
 mwPlyCalcWorkCompo = 0x0015BBB0; // type:func
@@ -1729,7 +1760,8 @@ mwsfcre_CreateSj = 0x0015C918; // type:func
 mwPlyCreateSofdec = 0x0015C940; // type:func
 mwsfcre_IsOkUsrMalloc = 0x0015CCB8; // type:func
 mwsfcre_InitMemMng = 0x0015CD08; // type:func
-mwsfcre_CheckCprm = 0x0015CD60; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D1AD0 has the same name (f1 main 0015CDE0, f2 main 0015CD60; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsfcre_CheckCprm
+mwsfcre_IsOkCprm = 0x0015CD60; // type:func
 mwsfcre_MallocCompoWork = 0x0015CDC8; // type:func
 mwSfdDestroy = 0x0015CE90; // type:func
 mwPlyGetHdrInf = 0x0015CF98; // type:func
@@ -1797,6 +1829,7 @@ mwPlySfdAddWritePtr = 0x0015EBE8; // type:func
 mwPlyIsPause = 0x0015EC18; // type:func
 mw_sfd_start_ex = 0x0015EC78; // type:func
 mwsfd_InitForStart = 0x0015ED68; // type:func
+// src: STRING the game's own CRI error messages say "mwPlyStartFname: handle is invalid." (CFE and MH1 call it mwSfdStartFname: their CRI version renamed it)
 mwPlyStartFname = 0x0015ED78; // type:func
 mwSfdStartFnameSub = 0x0015EE00; // type:func
 mwSfdStartMem = 0x0015EE80; // type:func
@@ -1851,7 +1884,8 @@ mwPlyGetInputSj = 0x00160498; // type:func
 mwPlyGetPlyInf = 0x001604D8; // type:func
 mwPlySetReloadTime = 0x00160570; // type:func
 mwPlyGetFsizeByte = 0x001605C8; // type:func
-mwply_GetStmStatRead = 0x001605F8; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D5368 has the same name (f1 main 00160678, f2 main 001605F8; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwply_GetStmStatRead
+mwPlyGetStatRead = 0x001605F8; // type:func
 mwPlySetFloatSpeed = 0x001606C8; // type:func
 MWSFSFX_Init = 0x001607C0; // type:func
 mwsfsfx_SfxErrCbFn = 0x001607E8; // type:func
@@ -1866,10 +1900,12 @@ mwsfsfx_SetYcc420plnInfToSfx = 0x00160950; // type:func
 mwsfsfx_SetNfrm = 0x00160A08; // type:func
 mwsfsfx_SetSfxBufInf = 0x00160A18; // type:func
 mwsfsfx_SetSfxInfTag = 0x00160A28; // type:func
-mwsfsfx_SetPicFmtToSfx = 0x00160A70; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D5848 has the same name (f1 main 00160AF0, f2 main 00160A70; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsfsfx_SetPicFmtToSfx
+mwsfsfx_SetFrmDetail = 0x00160A70; // type:func
 mwsfsfx_CnvPictureStructure = 0x00160AE8; // type:func
 mwsfsfx_CnvSfxChromaFormat = 0x00160B58; // type:func
-mwsfsfx_CnvChromaPosToSfx = 0x00160BC8; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D59A0 has the same name (f1 main 00160C48, f2 main 00160BC8; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsfsfx_CnvChromaPosToSfx
+mwsfsfx_CnvSfxChromaPos = 0x00160BC8; // type:func
 mwPlyFxCnvFrmY84C44 = 0x00160D98; // type:func
 mwPlyFxSetCompoMode = 0x001610F8; // type:func
 MWSFSFX_SetCompoMode = 0x001611A8; // type:func
@@ -1900,6 +1936,7 @@ MWSFSFX_IsFrmCcs = 0x00161D68; // type:func
 MWSFD_IsFrmDivField = 0x00161D80; // type:func
 mwPlyEntryFname = 0x001621D0; // type:func
 mwPlyStartSeamless = 0x00162290; // type:func
+// src: STRING "E1122641: mwPlySetLpFlg: handle is invalid." (CRI's error text in the game; MH1 and CFE's newer CRI call it mwPlySetSeamlessLp)
 mwPlySetLpFlg = 0x00162320; // type:func
 mwPlyStartFnameLp = 0x00162378; // type:func
 mwPlyReleaseLp = 0x00162410; // type:func
@@ -1913,25 +1950,36 @@ MWSFLSC_GetStmFname = 0x001626E8; // type:func
 MWSFLSC_IsFsStatErr = 0x00162730; // type:func
 MWSFLSC_SetFlowLimit = 0x00162758; // type:func
 mwPlyLinkStm = 0x001627B8; // type:func
-mwsst_GetWorkSizes = 0x001628D0; // type:func
-mwsst_GetWorkSizesLarge = 0x00162900; // type:func
-mwsst_ChangeStm = 0x00162950; // type:func
-mwsst_Init = 0x001629E0; // type:func
-mwsst_Finish = 0x00162A48; // type:func
-mwsst_CalcWork = 0x00162AA8; // type:func
-mwsst_CreateExt = 0x00162B10; // type:func
-mwsst_DestroyExt = 0x00162B68; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D76A8 has the same name (f1 main 00162950, f2 main 001628D0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsst_GetWorkSizes
+MWSST_CalcAdxWorkSize = 0x001628D0; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D76D8 has the same name (f1 main 00162980, f2 main 00162900; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsst_GetWorkSizesLarge
+MWSST_CalcAixWorkSize = 0x00162900; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D7728 has the same name (f1 main 001629D0, f2 main 00162950; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsst_ChangeStm
+MWSFD_SetSstCh = 0x00162950; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D77B8 has the same name (f1 main 00162A60, f2 main 001629E0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsst_Init
+MWSST_Init = 0x001629E0; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D7820 has the same name (f1 main 00162AC8, f2 main 00162A48; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsst_Finish
+MWSST_Finish = 0x00162A48; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D7880 has the same name (f1 main 00162B28, f2 main 00162AA8; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsst_CalcWork
+MWSST_CalcWorkSize = 0x00162AA8; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D78E8 has the same name (f1 main 00162B90, f2 main 00162B10; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsst_CreateExt
+MWSST_CreateCoreHn = 0x00162B10; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D7940 has the same name (f1 main 00162BE8, f2 main 00162B68; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsst_DestroyExt
+MWSST_DestroyCoreHn = 0x00162B68; // type:func
 mwsst_Start = 0x00162BB0; // type:func
-mwsst_Stop = 0x00162C08; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D79E0 has the same name (f1 main 00162C88, f2 main 00162C08; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsst_Stop
+MWSST_Stop = 0x00162C08; // type:func
 mwsst_GetStat = 0x00162C60; // type:func
-mwsst_Call32 = 0x00162CC8; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D7AA0 has the same name (f1 main 00162D48, f2 main 00162CC8; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsst_Call32
+MWSST_GetTime = 0x00162CC8; // type:func
 mwsst_Pause = 0x00162D38; // type:func
 MWSST_Create = 0x00162E60; // type:func
 MWSST_Reset = 0x00162F80; // type:func
 MWSST_Destroy = 0x00163030; // type:func
 mwsst_GetCb = 0x001630D0; // type:func
 mwsst_GetCbTbl = 0x001630E0; // type:func
-mwsst_IsActive = 0x00163100; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D7ED8 has the same name (f1 main 00163180, f2 main 00163100; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsst_IsActive
+MWSST_IsEnable = 0x00163100; // type:func
 MWSFSVM_Init = 0x00163140; // type:func
 MWSFSVM_Finish = 0x00163180; // type:func
 MWSFSVM_EntryVint = 0x00163198; // type:func
@@ -1959,17 +2007,29 @@ mwsfsvr_StartSfd = 0x00163768; // type:func
 mwsfsvr_StartStream = 0x001637F0; // type:func
 mwlSfdExecDecSvrPlaying = 0x001638B0; // type:func
 mwSfdExecDecSvrHndl = 0x00163938; // type:func
-mwsfsvr_CheckStmErr = 0x001639B0; // type:func
-mwsfsvr_VsyncSvr = 0x00163A18; // type:func
-mwsfsvr_MainSvr = 0x00163A60; // type:func
-mwsfsvr_IdleSvr = 0x00163AE0; // type:func
-mwsfsvr_IsDecSvr = 0x00163B48; // type:func
-mwsfsvr_ExecVsync = 0x00163B68; // type:func
-mwsfsvr_VsyncProc = 0x00163BA0; // type:func
-mwsfsvr_SetSvrHooks = 0x00163C40; // type:func
-mwsfsvr_CallPreSvr = 0x00163C98; // type:func
-mwsfsvr_CallPostSvr = 0x00163CC8; // type:func
-mwsfsvr_ExecServer = 0x00163CF8; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D8788 has the same name (f1 main 00163A30, f2 main 001639B0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsfsvr_CheckStmErr
+mwsfd_CheckFsErr = 0x001639B0; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D87F0 has the same name (f1 main 00163A98, f2 main 00163A18; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsfsvr_VsyncSvr
+MWSFSVR_VsyncThrdProc = 0x00163A18; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D8838 has the same name (f1 main 00163AE0, f2 main 00163A60; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsfsvr_MainSvr
+MWSFSVR_MainThrdProc = 0x00163A60; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D88B8 has the same name (f1 main 00163B60, f2 main 00163AE0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsfsvr_IdleSvr
+MWSFSVR_IdleThrdProc = 0x00163AE0; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D8920 has the same name (f1 main 00163BC8, f2 main 00163B48; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsfsvr_IsDecSvr
+MWSFSVR_GetDecSvrFromIprm = 0x00163B48; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D8940 has the same name (f1 main 00163BE8, f2 main 00163B68; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsfsvr_ExecVsync
+MWSFSVR_TimeServer = 0x00163B68; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D8978 has the same name (f1 main 00163C20, f2 main 00163BA0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsfsvr_VsyncProc
+mwSfdVsync = 0x00163BA0; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D8A18 has the same name (f1 main 00163CC0, f2 main 00163C40; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsfsvr_SetSvrHooks
+MWSFD_SetCbDecSvr = 0x00163C40; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D8A70 has the same name (f1 main 00163D18, f2 main 00163C98; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsfsvr_CallPreSvr
+mwsfsvr_ExecCbFnDecSvrTop = 0x00163C98; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D8AA0 has the same name (f1 main 00163D48, f2 main 00163CC8; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsfsvr_CallPostSvr
+mwsfsvr_ExecCbFnDecSvrEnd = 0x00163CC8; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D8AD0 has the same name (f1 main 00163D78, f2 main 00163CF8; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsfsvr_ExecServer
+MWSFSVR_DecodeServer = 0x00163CF8; // type:func
+// src: STRING the game's own CRI error message says "mwPlyExecSvrHndl: NULL handle." (CFE and MH1 call it mwSfdExecSvrHndl: their CRI version renamed it)
 mwPlyExecSvrHndl = 0x00163D98; // type:func
 mwsfd_ExecSvrHndl = 0x00163E38; // type:func
 MWSFSVR_SetMwsfdSvrFlg = 0x00163F30; // type:func
@@ -2162,13 +2222,17 @@ SFHDS_GetMuxVerNum = 0x00169640; // type:func
 SFHDS_GetColType = 0x00169678; // type:func
 SFD_IsHnSize = 0x001696B0; // type:func
 SFD_Init = 0x001696C0; // type:func
-sfd_InitLib = 0x00169728; // type:func
-sfd_ClearSvrCnt = 0x001697E8; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001DE4E0 has the same name (f1 main 001697A8, f2 main 00169728; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name sfd_InitLib
+sflib_InitLibWork = 0x00169728; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001DE5A0 has the same name (f1 main 00169868, f2 main 001697E8; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name sfd_ClearSvrCnt
+sflib_InitResetPara = 0x001697E8; // type:func
 SFD_Finish = 0x001697F8; // type:func
 sfd_InitErr = 0x001698A0; // type:func
 sfd_ClearErr = 0x001698B8; // type:func
-sfd_ReportError = 0x001698D0; // type:func
-sfd_RecordError = 0x00169940; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001DE688 has the same name (f1 main 00169950, f2 main 001698D0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name sfd_ReportError
+SFLIB_SetErr = 0x001698D0; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001DE6F8 has the same name (f1 main 001699C0, f2 main 00169940; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name sfd_RecordError
+sflib_SetErrSub = 0x00169940; // type:func
 SFD_SetErrFn = 0x00169980; // type:func
 sfd_SetErrFn = 0x00169A18; // type:func
 SFD_GetErrInf = 0x00169A28; // type:func
@@ -2207,7 +2271,7 @@ sfmps_ExecCopySj = 0x0016AAE8; // type:func
 sfmps_CopyDstBuft = 0x0016AB60; // type:func
 sfmps_SetTermDst = 0x0016AC88; // type:func
 sfmps_GetTermDst = 0x0016AD00; // type:func
-Sofdec_increment_program_context_word14_candidate = 0x0016AD70; // type:func
+Sofdec_increment_picture_count = 0x0016AD70; // type:func
 sfmps_ChkSupply = 0x0016AD88; // type:func
 sfmps_IsEffectiveEndcode = 0x0016AED8; // type:func
 sfmps_ProcPrep = 0x0016AF28; // type:func
@@ -2279,9 +2343,9 @@ sfmpv_DetectTcErr = 0x0016D8B8; // type:func
 sfmpv_DoReformTc = 0x0016D948; // type:func
 sfmpv_Pts2Tc = 0x0016DA58; // type:func
 sfmpv_NextTc = 0x0016DC40; // type:func
-Sofdec_latch_first_video_timecode_baseline_with_zero_reference_candidate = 0x0016DCF8; // type:func
-Sofdec_publish_relative_video_timecode_and_non_decreasing_latest_record_candidate = 0x0016DDA0; // type:func
-Sofdec_repack_seven_video_timecode_metadata_words_candidate = 0x0016DEB0; // type:func
+Sofdec_latch_first_timecode = 0x0016DCF8; // type:func
+Sofdec_publish_relative_timecode = 0x0016DDA0; // type:func
+Sofdec_repack_timecode_words = 0x0016DEB0; // type:func
 sfmpv_FirstPicAtr = 0x0016DEF0; // type:func
 sfmpv_SetMpvHd = 0x0016E020; // type:func
 sfmpv_SetMvInf = 0x0016E138; // type:func
@@ -2299,11 +2363,12 @@ sfmpv_SkipFrm = 0x0016E808; // type:func
 sfmpv_SetSkipTtu = 0x0016E8E0; // type:func
 sfmpv_DecodeFrm = 0x0016E950; // type:func
 Sofdec_reserve_or_reuse_picture_record_and_prepare_reference_request_candidate = 0x0016EBD8; // type:func
-Sofdec_latch_first_published_picture_baseline_with_B_reference_policy_candidate = 0x0016EEF0; // type:func
+Sofdec_latch_first_picture_offset = 0x0016EEF0; // type:func
 Sofdec_publish_picture_timestamp_and_track_latest_movie_position_candidate = 0x0016EFF8; // type:func
 Sofdec_preserve_reference_userdata_and_select_B_picture_userdata_candidate = 0x0016F0F8; // type:func
 sfmpv_PeekPicUsr = 0x0016F1A0; // type:func
-sfmpv_CopyPicUsr = 0x0016F318; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001E4180 has the same name (f1 main 0016F398, f2 main 0016F318; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name sfmpv_CopyPicUsr
+sfmpv_CopyPicUsrInf = 0x0016F318; // type:func
 sfmpv_GoDdelim = 0x0016F360; // type:func
 sfmpv_RingAddRead = 0x0016F438; // type:func
 SFMPV_Create = 0x0016F458; // type:func
@@ -2388,7 +2453,8 @@ SFD_SetSpeed = 0x00171F90; // type:func
 sfply_ChkCondDfl = 0x001720F8; // type:func
 SFD_VbIn = 0x00172140; // type:func
 SFD_IsHnSvrWait = 0x00172160; // type:func
-SFD_IsSvrDone = 0x00172188; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001E6FF8 has the same name (f1 main 00172208, f2 main 00172188; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name SFD_IsSvrDone
+SFD_IsSvrWait = 0x00172188; // type:func
 SFD_ExecOne = 0x001721F0; // type:func
 SFD_ExecServer = 0x00172248; // type:func
 sfply_ExecOne = 0x001722A0; // type:func
@@ -2508,7 +2574,7 @@ sftim_GetVtimeTmr = 0x00175C28; // type:func
 SFTIM_IsStagnant = 0x00175CC0; // type:func
 sftim_IsAudioStagnant = 0x00175D00; // type:func
 Sofdec_convert_cached_clock118_by_sample_rate_over22500_candidate = 0x00175D80; // type:func
-Sofdec_choose_available_video_position_pair_and_convert_to_audio_rate_candidate = 0x00175DD0; // type:func
+Sofdec_video_position_in_audio_rate = 0x00175DD0; // type:func
 Sofdec_store_audio_synchronization_position_pair_candidate = 0x00175E48; // type:func
 SFD_GetTime = 0x00175E58; // type:func
 SFTIM_GetTimeSub = 0x00175ED0; // type:func
@@ -2520,7 +2586,7 @@ sftim_GetTimeVsync = 0x001761B8; // type:func
 sftim_GetTimeUfrm = 0x00176218; // type:func
 query_external_movie_clock_with_optional_delta_accumulation_candidate = 0x00176238; // type:func
 SFTIM_ChkRegularTime = 0x00176330; // type:func
-request_movie_clock_counter_step_and_pending_work_candidate = 0x00176380; // type:func
+request_movie_clock_step = 0x00176380; // type:func
 SFD_CmpTime = 0x00176438; // type:func
 SFD_SetUsrTimeFn = 0x00176450; // type:func
 SFD_SetExtClockFn = 0x001764C8; // type:func
@@ -2530,9 +2596,9 @@ SFTIM_SetTimeFn = 0x00176670; // type:func
 SFTIM_Tc2Time = 0x00176680; // type:func
 sftim_Tc2TimeN = 0x00176720; // type:func
 sftim_Tc2Time59N = 0x00176800; // type:func
-convert_movie_timecode_with_24_base_minute_correction_candidate = 0x00176838; // type:func
-convert_movie_timecode_with_30_base_minute_correction_candidate = 0x001768B8; // type:func
-convert_movie_timecode_with_60_base_minute_correction_candidate = 0x00176938; // type:func
+convert_timecode_24_base = 0x00176838; // type:func
+convert_timecode_30_base = 0x001768B8; // type:func
+convert_timecode_60_base = 0x00176938; // type:func
 SFTIM_Pause = 0x001769C8; // type:func
 sftim_AddHnVbIn = 0x00176A28; // type:func
 sftim_AddExtClock = 0x00176A70; // type:func
@@ -2541,7 +2607,7 @@ SFD_GetFps = 0x00176AE8; // type:func
 SFD_GetPlayFps = 0x00176B60; // type:func
 SFTIM_IsGetFrmTime = 0x00176BF0; // type:func
 SFTIM_IsGetFrmTimeTunit = 0x00176C28; // type:func
-Sofdec_publish_requested_picture_pair_sequence_and_pending_candidate = 0x00176C60; // type:func
+Sofdec_publish_display_sync = 0x00176C60; // type:func
 SFD_IsDrawTime = 0x00176CE8; // type:func
 SFTIM_IsExecTime = 0x00176DB0; // type:func
 sftim_IsTakeOffExecTime = 0x00176F00; // type:func
@@ -2745,8 +2811,10 @@ SFX_GetColAdj = 0x0017D128; // type:func
 SFX_ShiftYccPtrByLine = 0x0017D150; // type:func
 sfxset_ShiftBufInfByLine = 0x0017D1B0; // type:func
 SFX_SetMaxRowToYccPln = 0x0017D1D8; // type:func
-sfx_ClipFrame = 0x0017D200; // type:func
-sfx_ClipBufInf = 0x0017D288; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001F20A8 has the same name (f1 main 0017D280, f2 main 0017D200; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name sfx_ClipFrame
+SFX_ShiftYccPtrByPix = 0x0017D200; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001F2130 has the same name (f1 main 0017D308, f2 main 0017D288; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name sfx_ClipBufInf
+sfxset_ShiftBufInfByPix = 0x0017D288; // type:func
 SFX_SetMaxAlpha = 0x0017D2B0; // type:func
 SFXSUD_Init = 0x0017D2F8; // type:func
 SFXSUD_Finish = 0x0017D310; // type:func
@@ -2761,7 +2829,7 @@ sfxzmv_SetTagGrp = 0x0017D510; // type:func
 SFXZ_GetZfrmRange = 0x0017D628; // type:func
 sfxzmv_GetZfrmInf = 0x0017D730; // type:func
 sfxzmv_MakeOrgZ32TblByDirect = 0x0017D7C8; // type:func
-func_0017D988 = 0x0017D908; // type:func
+sfxzmv_MakeOrgZ32TblByCcir = 0x0017D908; // type:func guess
 SFXZ_MakeCnvZ16Tbl = 0x0017DB20; // type:func
 sfxzmv_MakeCnvZ16Tbl = 0x0017DB70; // type:func
 sfxzmv_MakeZ16TblFromOrgZ32 = 0x0017DBC0; // type:func
@@ -2926,8 +2994,8 @@ flPS2VIF1CodeAddDirectHL = 0x0018C6F0; // type:func
 flPS2VIF1CalcLoadImageSize = 0x0018C710; // type:func
 flPS2VIF1CalcEndLoadImageSize = 0x0018C750; // type:func
 Dma_BuildLoadImage = 0x0018C760; // type:func
-// src: BEHAVIOUR writes an END tag and a GIF packet with one write of 0 to TEXFLUSH (review-44)
-Dma_BuildTexFlushPacket = 0x0018CBA0; // type:func
+// src: MH1-SYM 0x0016E150 near-identical code (2 words differ) (map/mh1-matches.csv, MH1's C compiled); our earlier name Dma_BuildTexFlushPacket
+flPS2VIF1MakeEndLoadImage = 0x0018CBA0; // type:func
 IntGsStoreImageHandler = 0x0018CC10; // type:func
 flPS2DmaInitControl = 0x0018CCC0; // type:func
 flPS2DmaAddQueue = 0x0018CD80; // type:func
@@ -3469,6 +3537,8 @@ initialize_adxsnd_archive_descriptor = 0x001AAC80; // type:func guess
 lookup_sound_archive_name = 0x001AACA0; // type:func guess
 // src: BEHAVIOUR scenario.c: string s%02denv.afs loaded as an archive partition (review-47)
 load_scenario_env_archive = 0x001AACE0; // type:func guess
+// src: BEHAVIOUR the viewer's load of a character's model file (blind reading round 3)
+Viewer_LoadCharacterNbd = 0x001AA1F0; // type:func
 // src: BEHAVIOUR scenario.c: string movie%03d.afs loaded as an archive partition (review-47)
 load_scenario_movie_archive = 0x001AAD20; // type:func guess
 init_bgm_and_voice_archives = 0x001AADB0; // type:func guess
@@ -3536,13 +3606,15 @@ query_stream_channel_start_ready = 0x001AE2F0; // type:func guess
 conditionally_release_stream_start_wait = 0x001AE380; // type:func guess
 select_stream_backend_afs_entry_by_name = 0x001AE3D0; // type:func guess
 restart_stream_backend = 0x001AE450; // type:func guess
-stop_stream_channel_after_backend_noop = 0x001AE4E0; // type:func guess
+// src: BEHAVIOUR unless feature 0xE is off, releases and stops ADX stream n (blind reading round 2)
+Stream_StopChannel = 0x001AE4E0; // type:func
 clear_heap_checkpoints = 0x001AE570; // type:func guess
 // src: BEHAVIOUR gamestart.c: seeds the two random number generators (D_0023BBA0, D_0023BB9C) from the clock seconds
 seed_random_numbers = 0x001AE5A0; // type:func
 random_number = 0x001AE5C0; // type:func
 reset_saved_settings = 0x001AE690; // type:func guess
-copy_saved_settings = 0x001AE6E0; // type:func guess
+// src: BEHAVIOUR copies the settings the save keeps from gOptions into gSavedOptions (blind reading round 3)
+Options_CopyToSave = 0x001AE6E0; // type:func
 clamp_saved_options = 0x001AE770; // type:func guess
 // src: BEHAVIOUR misc2.c: calls flBeginRender unless a pass is open (D_0023BB80) (review-47)
 begin_render_pass_once = 0x001AE8D0; // type:func guess
@@ -3554,7 +3626,7 @@ set_blend_mode = 0x001AEA70; // type:func guess
 SetFilterMode = 0x001AEAC0; // type:func
 clr_shell_work = 0x001AEB00; // type:func
 release_scene_subsystems = 0x001AEB80; // type:func guess
-release_scene_model_motion_caches_and_mode3_service_candidate = 0x001AEBE0; // type:func
+release_models_and_motion_caches = 0x001AEBE0; // type:func
 clear_two_scene_state_blocks = 0x001AECE0; // type:func
 // src: BEHAVIOUR gamedata.c: stops sound, runs three frames, clears the tasks and the game's work, then starts the front end
 return_to_front_end = 0x001AED20; // type:func
@@ -3581,7 +3653,7 @@ DrawCb_ResetAndRun = 0x001AF3A0; // type:func guess
 route_session_op_8101D0_or_811BB0 = 0x001AF400; // type:func guess
 route_session_op_810AC0_or_812B80 = 0x001AF470; // type:func guess
 service_online_file_load = 0x001AF560; // type:func guess
-func_001AF000 = 0x001AF640; // type:func
+Session_SendMessage = 0x001AF640; // type:func guess
 is_session_up = 0x001AF6E0; // type:func guess
 // src: BEHAVIOUR options.c: asks the session-mode overlay whether player i is in the session; answers i == 0 outside the network modes
 is_player_in_session = 0x001AF750; // type:func
@@ -3603,7 +3675,7 @@ Loading_DrawPictureThrice = 0x001AFD40; // type:func guess
 Loading_DrawPicture = 0x001AFDE0; // type:func guess
 update_player_ctrls = 0x001B0430; // type:func
 repeat_menu_directions = 0x001B06A0; // type:func guess
-func_001AFB80 = 0x001B07D0; // type:func
+CharPads_Clear = 0x001B07D0; // type:func guess
 set_object_pad = 0x001B07E0; // type:func guess
 copy_mapped_input_to_actor = 0x001B08B0; // type:func
 build_menu_input_snapshot = 0x001B0AE0; // type:func guess
@@ -3619,8 +3691,8 @@ reset_memory_handles_in_use = 0x001B0DF0; // type:func guess
 add_memory_handle_in_use = 0x001B0E30; // type:func
 // src: BEHAVIOUR gamedata.c: removes a handle from gMemoryHandlesInUse
 remove_memory_handle_in_use = 0x001B0E80; // type:func
-func_001B0230 = 0x001B0EC0; // type:func
-func_001B02B0 = 0x001B0F40; // type:func
+NodeBlocks_Reset = 0x001B0EC0; // type:func guess
+Materials_Clear = 0x001B0F40; // type:func guess
 // src: BEHAVIOUR gamedata.c: pops a free 0x190-byte node block from the stack, NULL when none is left
 take_node_block = 0x001B0FC0; // type:func
 is_block_free = 0x001B1000; // type:func guess
@@ -3650,7 +3722,8 @@ release_motion_families_one_and_two = 0x001B1B10; // type:func guess
 release_all_char_motion_families = 0x001B1B40; // type:func guess
 release_motion_store_pairs = 0x001B1C20; // type:func guess
 release_scene_motion_resources = 0x001B1D30; // type:func guess
-f2_func_001B1E30 = 0x001B1E30; // type:func
+// src: BEHAVIOUR clears a 0x820-byte collection slot, its 0x810 halfword to 0xFFFF (blind reading round 3)
+CollectionSlot_Clear = 0x001B1E30; // type:func
 // src: BEHAVIOUR gamedata.c: clears one 0xC84-byte store of 0x640 motions
 clear_640_motion_store = 0x001B1E70; // type:func
 // src: BEHAVIOUR gamedata.c: clears one MotionSet
@@ -3679,7 +3752,8 @@ DrawCb_Return = 0x001B2530; // type:func
 DrawCb_InsertByDistance = 0x001B2560; // type:func
 initialize_model_part_record_arena = 0x001B25C0; // type:func guess
 clear_model_part_arena = 0x001B26A0; // type:func guess
-reuse_inactive_model_part_span_by_length_candidate = 0x001B26F0; // type:func
+// src: BEHAVIOUR a free part buffer of the same size handed out before, given to owner again (blind reading round 3)
+PartPool_ReuseBuffer = 0x001B26F0; // type:func
 record_pool_reserve = 0x001B2780; // type:func
 clear_model_part_span = 0x001B28A0; // type:func guess
 trim_model_part_arena_tail = 0x001B2940; // type:func guess
@@ -3815,7 +3889,8 @@ load_enemy_sounds_step = 0x001B7B40; // type:func guess
 apply_stereo_mono_option = 0x001B7E60; // type:func guess
 apply_se_volume = 0x001B7E90; // type:func guess
 apply_bgm_volume = 0x001B7F10; // type:func guess
-func_001B6E70 = 0x001B7F80; // type:func
+// src: BEHAVIOUR points D_0023BB50 at gSoundFalloffTables (blind reading round 3)
+Sound_SetFalloffTable = 0x001B7F80; // type:func
 // src: BEHAVIOUR it calls request_sound_default_params(bank, id, 0); no camera is involved (review-46)
 play_bank_sound_default = 0x001B7F90; // type:func
 request_bank_zero_sound_event_zero = 0x001B7FB0; // type:func guess
@@ -3875,7 +3950,8 @@ poll_cd_clock = 0x001BA8B0; // type:func guess
 update_all_controllers = 0x001BA8F0; // type:func guess
 start_boot_systems = 0x001BA960; // type:func guess
 reset_game_start_state = 0x001BA9C0; // type:func guess
-func_001B98A0 = 0x001BAA30; // type:func
+// src: BEHAVIOUR the build id "YYMMDDhhmm" from the executable's build date and time (blind reading round 3)
+Build_MakeStamp = 0x001BAA30; // type:func
 // src: BEHAVIOUR task: moves the level fade's level toward 1 or 0 each frame (review-44)
 LevelFade_Update = 0x001BABF0; // type:func guess
 // src: BEHAVIOUR level rises 0 to 1: the picture fades out to the colour (rooms call it when leaving) (review-44)
@@ -3904,8 +3980,8 @@ clear_fade_work = 0x001BB710; // type:func
 Fade_StepFullAndArea = 0x001BB740; // type:func guess
 // src: BEHAVIOUR starts area fade n: the alpha goes from the area's from to its to; the old prefix covered two different fades (review-44)
 AreaFade_Start = 0x001BB9E0; // type:func
-// src: BEHAVIOUR resets the area fade to idle and clears the pause work; it leaves the full-screen fade alone (review-44)
-AreaFade_ResetAndClearPause = 0x001BBAB0; // type:func guess
+// src: BEHAVIOUR resets the area fade to idle and clears the full-screen fade (clear_fullscreen_fade) (blind reading round 3)
+Fade_ResetAll = 0x001BBAB0; // type:func
 // src: BEHAVIOUR starts the full-screen fade over a number of frames: the cover starts opaque and fades away, or the picture fades to the colour (review-44)
 FullFade_Start = 0x001BBAE0; // type:func guess
 // src: BEHAVIOUR gamestart.c: clears gFullscreenFade (second reader) (review-47)
@@ -4028,7 +4104,8 @@ unscramble_save_image = 0x001C7170; // type:func guess
 load_network_card_icon_asset = 0x001C7310; // type:func guess
 read_card_icon_asset = 0x001C73B0; // type:func guess
 request_card_confirm_sound = 0x001C7460; // type:func guess
-PlComebackCameraRequest = 0x001C7470; // type:func
+// src: BEHAVIOUR plays the cursor sound; the earlier MH1 pairing (PlComebackCameraRequest) matched only a one-call wrapper's shape (blind readings rounds 1 and 2)
+Sound_PlayCursor = 0x001C7470; // type:func
 Ave_SifBindRpc = 0x001C74B0; // type:func
 Ave_SifUnBindRpc = 0x001C7580; // type:func
 Ave_SifCallRpc = 0x001C75B0; // type:func
@@ -4192,7 +4269,8 @@ CngNetAQDisconnectUserIDGet = 0x001CC100; // type:func
 mcsls_get_execute_state = 0x001CC110; // type:func
 // src: MH1 mcsls_run_game_move: same body (clears the session's hold-start byte) and the same place
 mcsls_run_game_move = 0x001CC120; // type:func
-f2_func_001CC130 = 0x001CC130; // type:func
+// src: MH1 mcsls_preinit (mh1-xbox src/main/net/cnmsg_nm.c, MIT): empty, just after mcsls_run_game_move, and CngNetMcsP2PInit calls it first
+mcsls_preinit = 0x001CC130; // type:func
 // src: MHG Capcom symbol mcsls_init (mh1-xbox MHG symbol list); body ported from it
 mcsls_init = 0x001CC140; // type:func
 mcsls_r0_wait_attend = 0x001CC670; // type:func
@@ -4320,7 +4398,7 @@ InetDisconnectAll = 0x001D29A0; // type:func
 write_col_numeric = 0x001D2FA0; // type:func
 read_col_numeric = 0x001D2FF0; // type:func
 mmbbc_encode = 0x001D3040; // type:func
-func_001CF5A0 = 0x001D30F0; // type:func
+Movie_UseTexture = 0x001D30F0; // type:func guess
 init_movie_player = 0x001D3110; // type:func guess
 // src: BEHAVIOUR function: builds eff_NNN.mov's path, reads the file and lays out the IPU decoder's buffers after it; its only caller is a function table (review-46)
 load_effect_movie = 0x001D3170; // type:func
@@ -4328,7 +4406,7 @@ load_effect_movie = 0x001D3170; // type:func
 release_effect_movie = 0x001D3300; // type:func
 gfx_decode_image_dispatch = 0x001D3390; // type:func
 reset_resource_table = 0x001D33E0; // type:func guess
-func_001CFC50 = 0x001D3430; // type:func
+TexCache_FreeAll = 0x001D3430; // type:func guess
 resource_release_low_high_handles = 0x001D34A0; // type:func
 rescache_find_free_slot = 0x001D34F0; // type:func
 rescache_decref_and_free = 0x001D3540; // type:func
@@ -4353,7 +4431,8 @@ build_numbered_asset_name_sub = 0x001D3E40; // type:func guess
 build_room_texture_file_name = 0x001D3F60; // type:func
 build_room_asset_name = 0x001D3FE0; // type:func guess
 build_texture_file_name = 0x001D4140; // type:func guess
-classify_asset_extension = 0x001D4A40; // type:func
+// src: BEHAVIOUR 0x40 for MOVIE64.TM2, 0x80 for MOVIE128.TM2, else -1 (blind reading round 3)
+Movie_GetTextureSize = 0x001D4A40; // type:func
 load_texture_list_file = 0x001D4AB0; // type:func guess
 // src: BEHAVIOUR picks how the model's motion file is read from the texture id range
 load_model_motion_by_id = 0x001D4C80; // type:func
@@ -4457,8 +4536,10 @@ load_character_motion_set_if_empty = 0x001D89C0; // type:func
 load_demo_motions = 0x001D8B10; // type:func
 load_demo_bg_motion = 0x001D8C50; // type:func
 select_actor_texture_list = 0x001D8CC0; // type:func guess
-func_001D50F0 = 0x001D8D80; // type:func
-func_001D5100 = 0x001D8D90; // type:func
+// src: BEHAVIOUR empty; called before an NPC slot's model loads (blind reading round 3)
+Npc_ModelLoadHook = 0x001D8D80; // type:func
+// src: BEHAVIOUR empty; called where an enemy type's textures load (blind reading round 3)
+Enemy_TexLoadHook = 0x001D8D90; // type:func
 // src: BEHAVIOUR loads the texture list of room (room, a, b) under key 0x1800 + buffer
 load_room_texture_list = 0x001D8DA0; // type:func
 load_demo_common_texture = 0x001D8E00; // type:func guess
@@ -7310,6 +7391,9 @@ D_00238678 = 0x00247A28;
 D_00238688 = 0x00247A38;
 D_002386A0 = 0x00247A50;
 D_002386B8 = 0x00247A68;
+D_002388D0 = 0x00247C80;
+D_002388E0 = 0x00247C90;
+D_002388F8 = 0x00247CA8;
 D_002386C8 = 0x00247A78;
 D_002386E0 = 0x00247A90;
 D_002386F8 = 0x00247AA8;
@@ -7683,7 +7767,7 @@ D_0023BB20 = 0x0024AD28;
 D_0023BB24 = 0x0024AD2C;
 D_0023BB28 = 0x0024AD30;
 D_0023BB2C = 0x0024AD38;
-D_0023BB30 = 0x0024AD3C;
+gFrameCallbackCount = 0x0024AD3C;
 gCharacterPads = 0x0024AD40;
 // src: BEHAVIOUR request_bank2_sound_remapped stores the sound id it played in it and nothing else reads it
 gLastRemappedSound = 0x0024AD4C;
@@ -7731,7 +7815,7 @@ m_bTimerInitialized = 0x0024AE2C;
 old_time = 0x0024AE30;
 // src: MH1 MH1 symbol; CngNetTimeGet's seconds total
 total_time = 0x0024AE34;
-D_0023BC08 = 0x0024AE40;
+gNetDhcpBuf = 0x0024AE40;
 D_0023BC0C = 0x0024AE44;
 D_0023BC10 = 0x0024AE48;
 // src: BEHAVIOUR MH1-SYM (names-mh1-symbols.csv, paired functions)
@@ -7761,11 +7845,11 @@ TotalDeviceNum = 0x0024AE88;
 UsbDeviceNum = 0x0024AE8C;
 CurDevice = 0x0024AE90;
 gNetHostCacheNext = 0x0024AE94;
-D_0023BC5C = 0x0024AE98;
+gNetDnsReq = 0x0024AE98;
 Ppp_dial_param = 0x0024AEA0;
 D_0023BC62 = 0x0024AEA2;
 D_0023BC64 = 0x0024AEA4;
-D_0023BC68 = 0x0024AEA8;
+Ppp_start_param = 0x0024AEA8;
 D_0023BC6C = 0x0024AEAC;
 D_0023BC6E = 0x0024AEAE;
 D_0023BC6F = 0x0024AEAF;
@@ -7788,7 +7872,7 @@ gUsbKbSetUp = 0x0024AED4;
 gUsbKbLastResult = 0x0024AEDC;
 D_0023BCA0 = 0x0024AEE0;
 D_0023BCA4 = 0x0024AEE4;
-D_0023BD3C = 0x0024AEF8;
+gBrowserKeepAccount = 0x0024AEF8;
 D_0023BD40 = 0x0024AEFC;
 D_0023BD48 = 0x0024AF00;
 D_0023BD4C = 0x0024AF04;
@@ -7812,13 +7896,13 @@ D_0023BD94 = 0x0024AF4C;
 D_0023BD98 = 0x0024AF50;
 D_0023BD9C = 0x0024AF54;
 D_0023BDA0 = 0x0024AF58;
-// src: BEHAVIOUR gamedecl.h comment 'shots free'; Shot_Free returns a shot of the 64-record pool and increments it; create_pose_shot numbers a shot by 0x40 minus it
+// src: BEHAVIOUR gamedecl.h comment 'shots free'; Shot_Free returns a shot of the 64-record pool and increments it; Shot_CreateFromItem numbers a shot by 0x40 minus it
 gFreeShotCount = 0x0024AF5C;
 D_0023BDA8 = 0x0024AF60;
 D_0023BDAC = 0x0024AF64;
 D_0023BDB0 = 0x0024AF68;
 D_0023BDB4 = 0x0024AF6C;
-// src: BEHAVIOUR items.c comment 'its last'; ItemObj_Alloc links a new item object after it (o->prev = D_0023BDB8) and the walkers follow ->prev from it
+// src: BEHAVIOUR items.c comment 'its last'; ItemActor_Alloc links a new item object after it (o->prev = D_0023BDB8) and the walkers follow ->prev from it
 gLastItemObj = 0x0024AF70;
 D_0023BDBC = 0x0024AF74;
 D_0023BDC0 = 0x0024AF78;
@@ -7878,7 +7962,8 @@ D_0023BE34 = 0x0024B070;
 D_0023BE40 = 0x0024B08C;
 D_0023BE48 = 0x0024B0A0;
 D_0023BE4C = 0x0024B0A4;
-D_0023BE58 = 0x0024B0B4;
+// src: BEHAVIOUR rusted_rods.c copies gQueenLeech into it each frame: the queen leech that spawned the rods, whose visibility and motion the rods then follow
+gRustedRodsOwner = 0x0024B0B4;
 D_0023BE5C = 0x0024B0B8;
 D_0023BE74 = 0x0024B0BC;
 D_0023BE78 = 0x0024B0C0;
@@ -7895,7 +7980,8 @@ D_0023BE9C = 0x0024B0E8;
 D_0023BEA0 = 0x0024B0EC;
 // src: BEHAVIOUR the results screen sets it up and keeps its pictures in it
 gResultWork = 0x0024B0F0;
-D_0023BEC0 = 0x0024B10C;
+// src: BEHAVIOUR the alpha hunter's update points it at its own work block (t + 0xCD8) each frame; only hunter code reads it
+gHunterWork = 0x0024B10C;
 D_0023BEC4 = 0x0024B110;
 D_0023BEC8 = 0x0024B114;
 D_0023BECC = 0x0024B118;
@@ -7904,8 +7990,10 @@ gNavNodeCount = 0x0024B128;
 D_0023BF18 = 0x0024B170;
 D_0023BF1C = 0x0024B174;
 D_0023BF20 = 0x0024B178;
-D_0023BF24 = 0x0024B17C;
-D_0023BF28 = 0x0024B180;
+// src: BEHAVIOUR the G mutant files set it to Enemy_FindAttacker(t) (seven places) or t->attacker before answering a hit
+gGMutantAttacker = 0x0024B17C;
+// src: BEHAVIOUR the G mutant files set it with its target: t->target = D_0023BF28 = &gPlayers[...]
+gGMutantTarget = 0x0024B180;
 D_0023BF2C = 0x0024B184;
 // src: BEHAVIOUR a loop counter shared by many functions
 gLoopIndex = 0x0024B188;
@@ -7913,9 +8001,9 @@ D_0023BF34 = 0x0024B18C;
 D_0023BF38 = 0x0024B190;
 D_0023BF3C = 0x0024B194;
 D_0023BF40 = 0x0024B198;
-// src: BEHAVIOUR gamedecl.h comment 'objects placed'; RoomObj_SetUpRoom increments it and RoomObj_ClearAll clears it
+// src: BEHAVIOUR gamedecl.h comment 'objects placed'; Grid_SetUpRoom increments it and Grid_ClearAll clears it
 gRoomObjectsPlaced = 0x0024B1A4;
-// src: BEHAVIOUR objects.c comment 'objects are on'; RoomObj_LoadGrid sets it, RoomObj_ClearAll clears it, RoomObj_BuildBlockedGrid tests it
+// src: BEHAVIOUR objects.c comment 'objects are on'; Grid_LoadGrid sets it, Grid_ClearAll clears it, Grid_BuildBlockedGrid tests it
 gRoomObjectsActive = 0x0024B1A8;
 D_0023BF54 = 0x0024B1AC;
 D_0023BF58 = 0x0024B1B0;
@@ -7925,15 +8013,20 @@ D_0023BF7A = 0x0024B1CE;
 // src: BEHAVIOUR frames per game step: frame counts are divided by it
 gFrameStep = 0x0024B1D0;
 D_0023BF84 = 0x0024B1D8;
-D_0023BF88 = 0x0024B204;
-D_0023BF8C = 0x0024B208;
-D_0023BF90 = 0x0024B20C;
-D_0023BF94 = 0x0024B210;
-D_0023BF98 = 0x0024B214;
+// src: BEHAVIOUR queen_leech.c sets it to Enemy_FindAttacker(t) or t->partner: the player that hit the queen leech
+gQueenLeechAttacker = 0x0024B204;
+// src: BEHAVIOUR the queen leech files set it with its target: t->target = D_0023BF8C = &gPlayers[player]
+gQueenLeechTarget = 0x0024B208;
+// src: BEHAVIOUR the queen leech files set it to random_number(1) & 7 or & 0xF and pick a row of D_006FB920 by it
+gQueenLeechRandom = 0x0024B20C;
+// src: BEHAVIOUR the queen leech files use it as their for-loop variable (motion tracks and joints)
+gQueenLeechLoop = 0x0024B210;
+// src: BEHAVIOUR queen_leech.c points it at the queen leech being updated; the rusted rods read it to find their queen leech
+gQueenLeech = 0x0024B214;
 D_0023BFB4 = 0x0024B224;
 // src: BEHAVIOUR passed to load_map_definition_bind_relative in the map reload functions; reload_map_if_loaded 'reloads the map, when there is one'
 gMapDefinition = 0x0024B228;
-D_0023BFBC = 0x0024B22C;
+gUiScreen = 0x0024B22C;
 D_0023BFC0 = 0x0024B230;
 D_0023BFC4 = 0x0024B234;
 D_0023BFC8 = 0x0024B238;
@@ -7943,15 +8036,18 @@ gFilesBackground = 0x0024B244;
 D_0023BFD8 = 0x0024B248;
 D_0023BFDC = 0x0024B24C;
 D_0023BFE0 = 0x0024B250;
-D_0023BFE4 = 0x0024B254;
-D_0023BFE8 = 0x0024B258;
-D_0023BFEC = 0x0024B25C;
+// src: BEHAVIOUR the Thanatos files set it to Math_SafeSqrt(gThanatosDx * gThanatosDx + gThanatosDz * gThanatosDz)
+gThanatosDistance = 0x0024B254;
+// src: BEHAVIOUR the Thanatos files set it to a z difference (goal z - its z), the partner of gThanatosDx
+gThanatosDz = 0x0024B258;
+// src: BEHAVIOUR the Thanatos files set it to an x difference (goal x - its x) and take Math_SafeSqrt(dx * dx + dz * dz) with gThanatosDz
+gThanatosDx = 0x0024B25C;
 D_0023BFF0 = 0x0024B260;
-// src: BEHAVIOUR thanatos_4.c comment 'a shared loop counter'; several functions use it as their for-loop variable and return it
+// src: BEHAVIOUR thanatos_set_motion.c comment 'a shared loop counter'; several functions use it as their for-loop variable and return it
 gSharedLoopCounter = 0x0024B270;
-// src: BEHAVIOUR scripts_3.c comment: the player it runs as, 1-based (0: the scene); set to o->kind + 1 before a script thread runs
+// src: BEHAVIOUR scripts_room_script_online.c comment: the player it runs as, 1-based (0: the scene); set to o->kind + 1 before a script thread runs
 gScriptPlayerNo = 0x0024B274;
-// src: BEHAVIOUR set to the actor's room (scripts_3.c), indexes the room table
+// src: BEHAVIOUR set to the actor's room (scripts_room_script_online.c), indexes the room table
 gScriptRoom = 0x0024B278;
 // src: BEHAVIOUR whose script is running: 0 ours, 1 another player's, 2 the room
 gScriptOwner = 0x0024B27C;
@@ -7966,38 +8062,39 @@ D_0023C038 = 0x0024B2FC;
 D_0023C03A = 0x0024B2FE;
 D_0023C03C = 0x0024B300;
 D_0023C03E = 0x0024B302;
-D_0023C050 = 0x0024B314;
+lpSKey = 0x0024B314;
 seq_no = 0x0024B318;
 pl_infoget_ctr = 0x0024B31C;
 // src: BEHAVIOUR leaving.c comment 'the browser's result: BROWSER_*'; Browser_Leave and BsPosterInit set it to 0, 1 or -0x64 and func_005615F0 returns it
 gBrowserResult = 0x0024B320;
 BcRoute_cur = 0x0024B32C;
-D_0023C064 = 0x0024B330;
+BcImageBuf = 0x0024B330;
 D_0023C068 = 0x0024B334;
 D_0023C06C = 0x0024B338;
 D_0023C070 = 0x0024B33C;
 D_0023C074 = 0x0024B340;
-D_0023C07C = 0x0024B348;
-D_0023C080 = 0x0024B34C;
+gDlgQuestion = 0x0024B344;
+ParseRet = 0x0024B348;
+ParseArg = 0x0024B34C;
 ParseCk_ret = 0x0024B350;
 ParseReq = 0x0024B354;
-D_0023C08C = 0x0024B358;
-D_0023C090 = 0x0024B35C;
-D_0023C094 = 0x0024B360;
+gBrowserWork = 0x0024B358;
+gBrowserState = 0x0024B35C;
+gBrowserSub = 0x0024B360;
 D_0023C098 = 0x0024B364;
 gPersonalDataEdit = 0x0024B368;
 gDrawCallbackSpare = 0x0024B374;
 gDrawCallbackCount = 0x0024B378;
-D_0023C0A8 = 0x0024B37C;
+gHtml = 0x0024B37C;
 gHtmlParseStep = 0x0024B380;
 D_0023C0B4 = 0x0024B384;
 D_0023C0B8 = 0x0024B388;
 D_0023C0BC = 0x0024B38C;
-D_0023C0C4 = 0x0024B390;
+bs_end_type = 0x0024B390;
 // src: BEHAVIOUR browser.h names gBrowserTopMode as the browser top mode (which pages the browser runs, gBrowserTopModes); used as the index in gBrowserTopModes[D_0023C0C8](); starting.c comment says 'set: the browser
 gBrowserTopMode = 0x0024B394;
 D_0023C0CC = 0x0024B398;
-D_0023C0D4 = 0x0024B39C;
+gNetFadeRunning = 0x0024B39C;
 D_0023C0D8 = 0x0024B3A0;
 D_0023C0F0 = 0x0024B3A8;
 D_0023C0F4 = 0x0024B3AC;
@@ -8059,14 +8156,14 @@ D_0023C1F0 = 0x0024B4A8;
 gInetRetry = 0x0024B4B0;
 D_0023C1FA = 0x0024B4B2;
 D_0023C1FC = 0x0024B4B4;
-D_0023C208 = 0x0024B4C0;
-D_0023C20C = 0x0024B4C4;
-D_0023C210 = 0x0024B4C8;
-D_0023C214 = 0x0024B4CC;
-D_0023C224 = 0x0024B4D0;
+gLobbyRecvGot = 0x0024B4C0;
+gLobbyRecvSize = 0x0024B4C4;
+gLobbyRecvPart = 0x0024B4C8;
+gLobbyRecvHdrDone = 0x0024B4CC;
+gNetSettingsWork = 0x0024B4D0;
 D_0023C228 = 0x0024B4D4;
 D_0023C22C = 0x0024B4D8;
-D_0023C230 = 0x0024B4DC;
+gNetSettingsStep = 0x0024B4DC;
 D_0023C234 = 0x0024B4E0;
 D_0023C248 = 0x0024B4F4;
 D_0023C24C = 0x0024B4F8;
@@ -8596,7 +8693,7 @@ D_0029B074 = 0x002AA834;
 D_0029B0A8 = 0x002AA868;
 // src: BEHAVIOUR three ADXT handles
 gAdxt = 0x002AA878;
-D_0029B0D0 = 0x002AA890;
+gFrameCallbacks = 0x002AA890;
 // src: BEHAVIOUR gameinit.c: the small bump allocator over a memory range
 gSmallArena = 0x002AA8B0;
 D_0029B0F4 = 0x002AA8B4;
@@ -8612,7 +8709,7 @@ D_0029BC80 = 0x002AB440;
 D_0029C480 = 0x002ABC40;
 D_0029CC80 = 0x002AC440;
 D_0029CC94 = 0x002AC454;
-D_0029CCD0 = 0x002AC490;
+gFontDrawList = 0x002AC490;
 D_0029CCD4 = 0x002AC494;
 D_0029CCD8 = 0x002AC498;
 D_0029CCDC = 0x002AC49C;
@@ -8829,7 +8926,7 @@ D_003065A3 = 0x003137B3;
 D_003065A5 = 0x003137B5;
 D_003065A6 = 0x003137B6;
 D_003065A7 = 0x003137B7;
-// src: BEHAVIOUR Options+0x1A, the scenario number (include/scenarios.h)
+// src: BEHAVIOUR Options+0x1A, the scenario number (include/enums/scenario.h)
 gOptionsScenario = 0x003137BA;
 // src: BEHAVIOUR Options+0x1C: the room we see (load_room_nbd_bundle, player->room tests)
 gOptionsRoom = 0x003137BC;
@@ -9009,7 +9106,7 @@ PppStatusv = 0x0032BE30;
 D_0031E7FC = 0x0032BE3C;
 D_0031E800 = 0x0032BE40;
 ConnWork = 0x0032BE50;
-D_0031E814 = 0x0032BE54;
+gConnSocket = 0x0032BE54;
 D_0031E834 = 0x0032BE74;
 InetBuf = 0x0032BE80;
 InetGame = 0x0032CE80;
@@ -9041,12 +9138,12 @@ D_00320138 = 0x0032D878;
 D_0032013C = 0x0032D87C;
 D_00320140 = 0x0032D880;
 gNetHostCache = 0x0032D890;
-D_00320970 = 0x0032E0B0;
+Ppp_serial_param = 0x0032E0B0;
 D_00320972 = 0x0032E0B2;
 D_00320974 = 0x0032E0B4;
 D_00320976 = 0x0032E0B6;
 D_00320978 = 0x0032E0B8;
-D_00320980 = 0x0032E0C0;
+Ppp_open_param = 0x0032E0C0;
 D_00320984 = 0x0032E0C4;
 D_00320988 = 0x0032E0C8;
 D_0032098C = 0x0032E0CC;
@@ -9337,7 +9434,7 @@ htCiGetFileSystem64 = 0x0013ABD8; // type:func
 htCiGetLockHost = 0x0013AC08; // type:func
 htCiEntryErrFunc = 0x0013AF10; // type:func
 htCiGetSctLen = 0x0013B8A0; // type:func
-get_PS2RNA_configured_channel_pan_candidate = 0x0013EDB0; // type:func
+get_PS2RNA_channel_pan = 0x0013EDB0; // type:func
 PS2RNA_Flush = 0x0013EE10; // type:func
 SJUNI_GetUuid = 0x0013FEA0; // type:func
 SJUNI_EntryErrFunc = 0x0013FEA8; // type:func
@@ -9368,7 +9465,8 @@ MEM_CopySq = 0x00155B80; // type:func
 MEM_CopySq4 = 0x00155B98; // type:func
 MEM_CopySq8 = 0x00155BB0; // type:func
 MEM_CopySq32 = 0x00155BC8; // type:func
-MPS_SetPesSw = 0x00156068; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001CADA0 has the same name (f1 main 001560E8, f2 main 00156068; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name MPS_SetPesSw
+MPS_SetPketLenField = 0x00156068; // type:func
 MPVFRM_Init = 0x00158DE0; // type:func
 MPV_GetVersionStr = 0x0015AD28; // type:func
 MPVLIB_ConvIix = 0x0015AE88; // type:func
@@ -9382,7 +9480,7 @@ MWSFD_SetTrSct = 0x0015FC48; // type:func
 MWSFD_GetSfxHn = 0x0015FCA8; // type:func
 movie_return_only_entry_160AD8_candidate = 0x00160798; // type:func
 movie_return_only_entry_160AE0_candidate = 0x001607A0; // type:func
-movie_main_context_delegate_169ff0_adapter_candidate = 0x001607A8; // type:func
+Mwsfd_forward_to_sfd = 0x001607A8; // type:func
 MWSFD_CnvFrmInfToSfx = 0x00160860; // type:func
 MWSFD_SetSfxCnvTbl = 0x00160C18; // type:func
 MWSFD_GetSfxCnvTbl = 0x00160C30; // type:func
@@ -9400,8 +9498,10 @@ mwPlyGetDolbyDigitalWorkSize = 0x00162858; // type:func
 MWSST_CalcWorkAlt = 0x00162880; // type:func
 MWSST_CalcWorkLarge = 0x001628A8; // type:func
 MWSST_SetStmNo = 0x00162938; // type:func
-mwsst_Call40 = 0x00162D98; // type:func
-mwsst_Call44 = 0x00162DF8; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D7B70 has the same name (f1 main 00162E18, f2 main 00162D98; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsst_Call40
+MWSST_SetOutVol = 0x00162D98; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D7BD0 has the same name (f1 main 00162E78, f2 main 00162DF8; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsst_Call44
+MWSST_GetOutVol = 0x00162DF8; // type:func
 mwsfd_SetInputCbTbl = 0x001630F0; // type:func
 MWSFSVM_LockVar = 0x00163318; // type:func
 MWSFSVM_UnlockVar = 0x00163338; // type:func
@@ -9522,8 +9622,8 @@ mc_act_remove = 0x001C09B0; // type:func
 gAutosaveOn = 0x00313866;
 // File 2 twins of File 1's main functions and data, found by aligning the two games' main executables in link
 // order (identical code with addresses masked) and reading the symbol each instruction names
-write_combined_VIF0_error_control_fields_candidate = 0x001028E0; // type:func
-write_combined_VIF1_error_control_fields_candidate = 0x00102C10; // type:func
+write_VIF0_ERR = 0x001028E0; // type:func
+write_VIF1_ERR = 0x00102C10; // type:func
 MWSFD_CnvFrmUpHalfARGB8888 = 0x00161E58; // type:func
 MWSFD_CnvFrmLowHalfARGB8888 = 0x00161E90; // type:func
 MWSFD_CnvFrmClipARGB8888 = 0x00161EC8; // type:func
@@ -9546,7 +9646,7 @@ SFX_CnvFrmClipYUV422 = 0x0017B7A8; // type:func
 // File 2 addresses of data File 2's code reaches as literals (read from the twin functions)
 // File 2 twins of File 1's main functions and data, found by aligning the two games' main executables in link
 // order (identical code with addresses masked) and reading the symbol each instruction names
-func_001AFBB0 = 0x001B0800; // type:func
+Players_AssignPads = 0x001B0800; // type:func guess
 mcsls_send = 0x001CD5F0; // type:func
 mcsls_send_size_get = 0x001CDFC0; // type:func
 // File 2 addresses read from the same function's own code
@@ -9668,8 +9768,8 @@ D_0021F518 = 0x00226118;
 D_00222F48 = 0x00229B48;
 D_00222F78 = 0x00229B78;
 // File 2 twins of File 1 functions still in assembly, found by the same link-order alignment
-read_VIF0_error_control_register_candidate = 0x00102900; // type:func
-read_VIF1_error_control_register_candidate = 0x00102C30; // type:func
+read_VIF0_ERR = 0x00102900; // type:func
+read_VIF1_ERR = 0x00102C30; // type:func
 iRotateThreadReadyQueue = 0x001141A0; // type:func
 RFU085_iClearEventFlag = 0x00114430; // type:func
 RFU086_WaitEvnetFlag = 0x00114440; // type:func
@@ -9767,3 +9867,13 @@ gCardColorWhite = 0x00243808;
 gCardTagClusters = 0x00243810;
 gCardDecimalFmt = 0x00243818;
 gCardTagPressButton = 0x00243820;
+// src: BEHAVIOUR File 2's caterpillar files use it as their for-loop variable
+gCaterpillarLoop = 0x0024B200;
+// src: BEHAVIOUR File 2's caterpillar steps set it to random_number(1) & 0xF before picking a step
+gCaterpillarRandom = 0x0024B1F8;
+// src: BEHAVIOUR geom.c: out = a + b for 3-vectors (VU0 vadd.xyz)
+Vec3_Add = 0x003434F0; // type:func
+// src: BEHAVIOUR geom.c: the heading (0x10000 a turn) from a to b in the x-z plane
+Geom_HeadingTo = 0x00349ED0; // type:func
+// src: BEHAVIOUR the 64 NPC records (NpcRecord[0x40]): the NPC code reads and writes each record's model, state and flags by NPC index
+gNpcRecords = 0x00362C70;

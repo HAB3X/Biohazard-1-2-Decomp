@@ -25,7 +25,7 @@ const char E2013_mwPlyCreate_cant_create_SJ[] = "E2013 mwPlyCreate:can't create 
 const char E2020_mwPlyCreate_cant_create_SJ[] = "E2020 mwPlyCreate:can't create SJ";
 const char E201185_cant_create_SfxHn[] = "E201185: can't create SfxHn";
 const char E201212_mwPlyCreate_cant_set_AddInfSJ[] = "E201212 mwPlyCreate: can't set AddInfSJ";
-int mwsfcre_CheckCprm(MwsfdCreInf *cprm);
+int mwsfcre_IsOkCprm(MwsfdCreInf *cprm);
 int mwsfcre_IsOkUsrMalloc(MwsfdCreInf *cprm);
 void mwsfcre_InitMemMng(MwsfdPly *ply, MwsfdCreInf *cprm);
 void *mwsfcre_CreateSfd(MwsfdPly *ply, MwsfdCreInf *cprm);
@@ -38,6 +38,9 @@ void LSC_SetStmHndl(struct LscObj *lsc, void *stm);
 void MWSFCRE_SetCondSfd(MwsfdPly *ply, MwsfdCreInf *cprm, int dispCycle, int dispLatency);
 void MWSFTAG_InitTagInf(void *hn);
 
+#ifdef NON_MATCHING /* mwPlyCreateSofdec: 16 words off (same length): without a volatile read of ply->used in the search
+   loop the index and the pointer become other loop counters; nothing shows the flag is volatile (CRI's own headers
+   declare such flags plain) */
 /* Creates a movie player: finds a free handle, builds its Sofdec decoder, stream joints, stream manager, command
    list, effects and tag handles, and returns it (null with the reason printed when any step fails). The same code as
    DW4's mwPlyCreateSofdec; Outbreak's sets less (no sprite callback, picture log or sync flag). */
@@ -60,15 +63,14 @@ MwsfdPly *mwPlyCreateSofdec(MwsfdCreInf *cprm) {
         MWSFSVM_Error(E1122612_mwPlyCreateSofdec_cprm_is_NULL);
         return 0;
     }
-    if (mwsfcre_CheckCprm(cprm) != 1) {
+    if (mwsfcre_IsOkCprm(cprm) != 1) {
         return 0;
     }
     work = MWSFLIB_GetLibWorkPtr();
     prm = &work->prm;
     for (i = 0; i < MWSFD_NPLY; i++) {
         ply = &work->ply[i];
-        /* match: read as volatile; a plain read turns the index and the pointer into other loop counters. */
-        if (*(volatile int *)&ply->used == 0) {
+        if (ply->used == 0) {
             break;
         }
     }
@@ -158,3 +160,4 @@ MwsfdPly *mwPlyCreateSofdec(MwsfdCreInf *cprm) {
     ply->used = 1;
     return ply;
 }
+#endif

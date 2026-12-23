@@ -6,8 +6,8 @@
 #include "object.h"
 #include "effect.h"
 #include "thing.h"
+#include "alpha_hunter_actions.h"
 void Enemy_StartMotionLayers(void *t, s16 motion, f32 start, f32 blend);
-s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
 
 /* Starts the motion without blending, or steps the animation when the actor is already in it.
    File 2 only. */
@@ -15,6 +15,6 @@ void AlphaHunter_ChangeMotionNoBlendF2(DrawObjFull *o, s32 motion) {
     if (o->motion != motion) {
         Enemy_StartMotionLayers(o, motion, 0.0f, 0.0f);
     } else {
-        tick_actor_animation_tracks_candidate(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f);
     }
 }

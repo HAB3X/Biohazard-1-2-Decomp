@@ -1,5 +1,6 @@
-// cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -fno-strength-reduce -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > sony > libhttp > scehttps_verify.c */
+// cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -fno-strength-reduce -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttps_verify.c */
+/* Source: decompiled for this project from the game's code, on open-bn's SSL-C headers; no donor code. */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttps.c): SSL-C's certificate verification callback. Only this
    function needs -fno-strength-reduce: the original indexes certs[i] in its loop that prints the certificates. */
 

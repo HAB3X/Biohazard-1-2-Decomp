@@ -1,4 +1,5 @@
 /* BOTH GAMES | engine > movies > movie.c */
+/* Movie playback: the graphics memory and VRAM textures it uses. */
 #include "common.h"
 #include "options.h"
 #include "sce.h"
@@ -7,6 +8,13 @@
 #include "libdma.h"
 #include "cri.h"
 #include "game.h"
+#include "game_setup.h"
+#include "gamedecl.h"
+#include "room_change_decls.h"
+#include "engine_pictures_and_textures_decls.h"
+#include "engine_sound_decls.h"
+#include "engine_starting_up_decls.h"
+#include "engine_text_decls.h"
 
 /* SUBMAIN.BIN: the game's movie player on CRI Sofdec. Movies come from the AFS archives; each
    decoded frame (RGBA, 16x16 macroblocks one after another) is uploaded to GS memory and drawn
@@ -51,7 +59,6 @@ extern u32 D_0023BD24;      /* the frame being shown */
 extern MovieMem *gMovieMem;
 extern s32 D_0023A148;
 extern s8 gMovieFileName[];
-extern s8 D_0048BF88[];
 extern u8 D_0048BF9B[];
 extern s8 D_0048BF9C[];
 extern struct { u8 used, id; } D_0035C810[0x14];
@@ -72,17 +79,10 @@ extern s32 D_00281DBC[];    /* width */
 extern s32 D_00281DC0[];    /* display height */
 extern void *D_0028217C[];  /* the GIF DMA channel */
 
-s32 lookup_sound_archive_name(const char *name);
-s32 disabled_feature_query_zero(s32 slot);
-void Frame_RunSystemFrames(s32 a);
 u32 Vram_AllocBlock(u32 size);
-void release_vram_block(u32 addr);
-s32 flPS2psAddQueue(u32 *pkt);
-s32 flPS2DmaWait(void);
-void draw_debug_text_colored(s32 a, s32 line, s32 color, const char *s);
 
-void func_003479A0(void);
-void func_003478F0(void);
+void Movie_ClearSlots(void);
+void Movie_SetFullScreenVram(void);
 void alloc_movie_gs_memory(s32 w, s32 h);
 void release_movie_gs_memory(void);
 u32 *build_movie_upload_packet(u32 *p, u32 src, s32 dbp, s32 psm, s32 w, s32 h);
@@ -99,7 +99,7 @@ void Movie_Destroy(void);
 
 /* Empties the 20 movie slots: each unused and numbered by its place.
    Both games. */
-void func_003479A0(void) {
+void Movie_ClearSlots(void) {
     s32 i;
 
     for (i = 0; i < 20; i++) {
@@ -125,29 +125,28 @@ extern s32 D_0024B004;      /* File 2: cleared whenever the picture's memory is 
 
 /* GS memory for a full-width 448-line picture.
    Both games. */
-void func_003478F0(void) {
-#ifdef VERSION_F2   /* File 2 also clears D_0024B004 and runs func_003479A0 when the memory is already there */
+void Movie_SetFullScreenVram(void) {
+#ifdef VERSION_F2   /* File 2 also clears D_0024B004 and runs Movie_ClearSlots when the memory is already there */
     if (D_003065D5[0] != 0) {
         D_0024B004 = 0;
-        func_003479A0();
+        Movie_ClearSlots();
     } else {
         D_003065E8[0] = D_00281DBC[0] * 0x380;
         D_003065E6[0] = Vram_AllocBlock(D_003065E8[0]);
         D_0024B004 = 0;
         D_003065D5[0] = 1;
-        func_003479A0();
+        Movie_ClearSlots();
     }
 #else
     if (D_003065D5[0] == 0) {
         D_003065E8[0] = D_00281DBC[0] * 0x380;
         D_003065E6[0] = Vram_AllocBlock(D_003065E8[0]);
         D_003065D5[0] = 1;
-        func_003479A0();
+        Movie_ClearSlots();
     }
 #endif
 }
 
-s32 flPS2DeleteAllVramList(void);
 
 /* Vram_DeleteAllTextures: graphics memory delete all textures.
    Drops the textures cached in GS memory.
@@ -202,7 +201,7 @@ void release_movie_gs_memory(void) {
         D_003065E6[0] = 0;
         D_003065E8[0] = 0;
         if (gOptions.inGame != 0) {
-            func_003478F0();
+            Movie_SetFullScreenVram();
         }
     }
 }
@@ -283,7 +282,9 @@ void point_movie_upload_at_frame(u32 *p, u32 src, s32 w, s32 h) {
     }
 }
 
-#ifdef NON_MATCHING   /* the packet's last values are scheduled differently (39 instructions) */
+#ifdef NON_MATCHING   /* the packet's last values are scheduled differently: 26 aligned differences with this
+   declaration order (ng-rest's climb; 42 before)
+   Also tried: Sony's SCE_GS_SET_XYZ / SCE_GS_SET_UV for the two vertices and the UVs (38, 61, 26) */
 /* A GS vertex position: x, y (12.4) and z.
    Both games. */
 static inline u64 GsXyz(s32 x, s32 y, s32 z) {
@@ -293,9 +294,9 @@ static inline u64 GsXyz(s32 x, s32 y, s32 z) {
 /* The sprite packet: the picture at (x, y), w x h on screen.
    Both games. */
 u32 *build_movie_sprite_packet(u32 *p, s32 x, s32 y, s32 z, s32 w, s32 h) {
-    s32 x1;
     s32 x0;
     s32 y0;
+    s32 x1;
     s32 tw;
     s32 r;
     s32 y1;
@@ -367,7 +368,7 @@ u32 *build_movie_sprite_packet(u32 *p, s32 x, s32 y, s32 z, s32 w, s32 h) {
 /* (Re)builds the packets for the current picture size.
    Both games. */
 void rebuild_movie_packets(void) {
-    u8 zero[0x400];
+    u8 zero[1024];
     s32 h;
 
     gMovieMem->vram = D_003065E6[0];
@@ -554,10 +555,12 @@ extern char D_0035BA80[];           /* (English titles) */
 
 /* Plays the opening movie once, from the movie archive: PS2opening.sfd (D_0035BA70), or with english
    PS2opening_Evl.sfd (D_0035BA80). File 2's caller passes which name to use; File 1 reads it from D_003065CD.
-   Both games. */
+   File 2 only. */
 #ifdef VERSION_F2
 void Movie_PlayOpening(s32 english) {
 #else
+/* File 1 reads which movie to play from D_003065CD.
+   File 1 only. */
 void Movie_PlayOpening(void) {
 #endif
     s32 fid;
@@ -595,14 +598,9 @@ void Movie_PlayOpening(void) {
     mwPlyReleaseSeamless(gMovie->ply);
 }
 
-void set_background_colour(s32 a);
-char *strcpy(char *dst, const char *src);
-s32 sprintf(char *s, const char *fmt, ...);
 extern char D_0035BA50[];   /* "PS2continue.sfd" */
 extern char D_0035BA60[];   /* "%02d_%d_%d" */
 
-s32 strlen(const char *s);
-s32 strcmp(const char *a, const char *b);
 
 /* The message movies by scenario: names (each byte inverted) and their AFS file ids. */
 typedef struct {
@@ -620,7 +618,7 @@ extern ScenarioMsgMovies D_00358B60[];
 /* The AFS file id of this scenario's message movie name (-1: none; scenario 6: 0).
    File 1 only. */
 s32 Movie_FindMessageMovieId(const char *name) {
-    char buf[0x100];
+    char buf[256];
     ScenarioMsgMovies *r;
     MsgMovie *m;
     s32 len;
@@ -669,7 +667,6 @@ s32 Movie_QueueContinue(void) {
 /* Play the movies of the messages being shown ("<text>_<text>_<speaker>"; kind 0x63: the
    continue movie); none found stops the player.
    File 1 only. */
-void Movie_PlayMessageMovies(void);
 void Movie_PlayMessageMovies(void) {
     s32 skip;
     s32 i;
@@ -773,7 +770,7 @@ void update_movie(void) {
     MwsfdFrmObj frm;
     StatNames names = D_00358E80;
     MwsfdPlyInf inf;
-    char s[0x100];
+    char s[256];
     s32 t;
     s32 line;
 
@@ -944,9 +941,7 @@ void Movie_StartMenuLoop(void) {
 
 extern char D_0035BB48[];        /* "PS2select.sfd" */
 
-void unpause_three_nonnull_stream_channels(void);
 void func_001A8BA0(void);
-s32 adxm_lock_counted(void);
 
 /* Stops the movie, the streams and the DMA.
    Both games. */
@@ -974,7 +969,7 @@ u32 flCreateTextureHandle(u32 *tex, u32 flag);
 
 /* Creates the movie frame texture, w by h (the first argument is not used), and returns its handle.
    Both games. */
-u32 func_0034A380(s32 unused, s32 w, s32 h) {
+u32 Movie_CreateTexture(s32 unused, s32 w, s32 h) {
     D_00358EA4[0] = w;
     D_00358EA8[0] = h;
     D_00358EAC[0] = w * 4;
@@ -1009,7 +1004,7 @@ void Movie_StartSelectLoop(void) {
 
 /* The small movie (256 x 224), looping AFS file 5 of archive 2.
    File 1 only. */
-void func_0034AA60(void) {
+void Movie_PlaySmallLoop(void) {
     if (disabled_feature_query_zero(0xE) == 0) {
         gOptionsMovieKind[0] = 3;
         gMovie = &gMovieWork;
@@ -1025,11 +1020,10 @@ void func_0034AA60(void) {
 }
 
 void load_font_and_start_text_list(u32 mode);
-void set_active_font_render_flag(s32 a);
 
 /* Ends the movie, then loads the font, starts the text list in mode 7 and sets the font control word to 1.
    File 1 only. */
-void func_0034AAE0(void) {
+void Movie_EndAndLoadFont(void) {
     Movie_Destroy();
     load_font_and_start_text_list(7);
     set_active_font_render_flag(1);
@@ -1038,6 +1032,7 @@ void func_0034AAE0(void) {
 #ifdef VERSION_F2
 extern char D_0035BC38[];
 #else
+/* File 1 only. */
 char D_0035BC38[] = "PS2option.sfd";
 #endif
 
@@ -1082,7 +1077,7 @@ void Movie_StopAndDestroy(void) {
 
 /* A 512 x 128 movie, looping AFS file fid of archive 2.
    File 1 only. */
-void func_0034ABF0(s32 fid) {
+void Movie_LoopFile(s32 fid) {
     if (disabled_feature_query_zero(0xE) == 0) {
         gOptionsMovieKind[0] = 0;
         gMovie = &gMovieWork;
@@ -1103,7 +1098,7 @@ char D_0035BC58[] = "PS2demo02.sfd";
 #ifndef VERSION_F2
 /* As create_movie_player with a fixed 3 Mbps player held (unk91) at the start; -1 when it can't be made.
    File 1 only. */
-s32 func_0034AE10(s16 w, s16 h) {
+s32 Movie_CreateFixedPlayer(s16 w, s16 h) {
     MwsfdCrePrm *c;
 
     D_0023BD20 = 0;
@@ -1181,8 +1176,6 @@ void Movie_PlayDemo(s32 which) {
 extern char D_0035BB78[];   /* the first one's name */
 extern char D_0035BB88[];
 extern char D_0035BBA0[];
-void start_named_AFS_member(s32 a, const char *name);
-void pause_ADXT_channel(s32 n);
 
 #ifndef VERSION_F2
 extern char D_0035BB58[], D_0035BB68[];
@@ -1299,9 +1292,9 @@ void Movie_PlayContinue(void) {
 
 #include "fltex.h"
 #include "system.h"
-
-void flPS2DeleteVramList(FlTexture *t);
-void flPS2_Mem_move64();
+#include "engine_pictures_and_textures_decls.h"
+#include "engine_movies_decls.h"
+#include "movie_decls.h"
 
 /* Copies a movie frame (w x h pixels, in 16 x 16 macroblocks) out of src.
    File 1 only. */
@@ -1336,6 +1329,6 @@ void copy_movie_frame_blocks(u8 *dst, u8 *src, s32 w, s32 h) {
 void write_movie_frame_to_texture(u16 h, u8 *src, s32 w, s32 ht) {
     FlTexture *t = &flTexture[h - 1];
 
-    copy_movie_frame_blocks((u8 *)flPS2GetSystemBuffAdrs(t->mem), src, w, ht);
+    copy_movie_frame_blocks((u8 *)flPS2GetSystemBuffAdrs(t->mem_handle), src, w, ht);
     flPS2DeleteVramList(t);
 }

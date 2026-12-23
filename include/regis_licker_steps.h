@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > regis_licker_steps.h */
 #ifndef REGIS_LICKER_STEPS_H
 #define REGIS_LICKER_STEPS_H
 
@@ -24,7 +25,7 @@ void RegisLicker_RunDownAction(Thing *t);
 
 /* Actions. */
 void func_00583CA0(Thing *t);
-void func_00584E10(Thing *t);
+void RegisLicker_RunDownAction(Thing *t);
 
 /* Attacks. */
 void func_00584340(Thing *t);
@@ -38,8 +39,8 @@ void RegisLicker_TurnToFaceTargetStep(Thing *t);
 void RegisLicker_WaitInvulnerableStep(Thing *t);
 void RegisLicker_Flinch(Thing *t);
 #ifdef VERSION_F1
-void related_actor_motion_e(DrawObjFull *o);
-void related_actor_motion_f(DrawObjFull *o);
+void RegisLicker_RecoilA(DrawObjFull *o);
+void RegisLicker_RecoilB(DrawObjFull *o);
 #else
 void RegisLicker_FlinchSecondStep(DrawObjFull *o);
 void RegisLicker_FlinchThirdStep(DrawObjFull *o);

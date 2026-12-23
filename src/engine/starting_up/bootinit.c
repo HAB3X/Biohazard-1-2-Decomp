@@ -6,38 +6,25 @@
 #include "options.h"
 #include "task.h"
 #include "tim2.h"
+#include "actor_step.h"
+#include "collection_f2.h"
+#include "gamedecl.h"
+#include "engine_files_and_disc_decls.h"
+#include "engine_sound_decls.h"
+#include "engine_starting_up_decls.h"
+#include "shared_decls.h"
+#include "capcom/draw_helpers.h"
+#include "capcom/packet_tim2.h"
+#include "engine_starting_up_types.h"
+#include "afs_files_decls.h"
 
-/* Two columns of one table of {first texture, count} pairs, each read through its own symbol. */
-typedef struct {
-    s32 v;
-    s32 pad;
-} TexRange;
-extern TexRange D_00218DA0[], D_00218DA4[];
-extern s8 D_003065A7[];
-extern u16 gOptionsScenario[];
 void load_texture_list_file(u32 arg, s32 id);
 char *build_texture_file_name(s32 id, u32 arg, s32 kind, s32 alt);
 
-void Loading_Request(void);
-void flSetRenderState(s32 cmd, u32 arg);
-void DrawCb_Init(void);
-void DrawCb_Reset(void);
-void select_font6_reset_text_workspace(void);
-void Tsk_Execute(void (*fn)(Task *), s16 slot);
-void load_common_sound_bank(void);
-void LevelFade_Update(Task *t);
-void Letterbox_Update(Task *t);
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 byNumber);
 typedef struct TexSlot TexSlot;
 
-extern u8 D_003065D0[];     /* (Options) */
 extern void *gLabelFile[];
 extern void *D_00306654[];
-extern char D_002381C0[];
-extern char D_002381F0[];
-extern u8 D_003065D1[];
-extern u8 D_003065D2[];
-extern u8 D_003065D3[];
 
 /* Background colour presets (r, g, b). */
 u8 gBackgroundColourPresets[16][3] = {
@@ -59,111 +46,45 @@ u8 gBackgroundColourPresets[16][3] = {
     { 0, 0, 0 },
 };
 
-extern u8 gBackgroundColour[];
-
-/* Loaded textures: 256 slots of {texture, id, ...}. */
-struct TexSlot {
-    s32 tex;            /* texture handle */
-    s32 id;
-    s16 w, h;
-    s16 bpp;
-    s16 refs;
-};
-
 extern TexSlot gTextureCache[0x100];
-extern u8 D_0023BE2C;
-extern s32 gAssetKeyBase;          /* texture id base for the next loads */
-s32 flReleaseTextureHandle(u32 tex);
-s32 flReleasePaletteHandle(u32 pal);
-void *memset(void *dst, s32 c, u32 n);
-s32 Tex_CreateFromTim2(void *tim, u32 owner);
-s32 flRetrieveTextureInfo(PixFormat *fmt, s32 handle);
-u32 flCreateTextureFromBMP_mem(u8 *bmp, u32 flag);
-extern u8 *gOptionsWorkMemory[];    /* (Options) work memory */
 #ifdef VERSION_F2
-extern s32 D_00218E60[3];
-extern s32 D_00218E70[3];
 #else
+/* File 1 only. */
 s32 D_00218E60[3] = { 0x0, 0x40440, 0xe1340 };
+/* File 1 only. */
 s32 D_00218E70[3] = { 1, 2, 3 };
 #endif
-extern s8 DP_end, DP_cnt, DP_r_no, DR_NO_0;
 
 /* The DNAS check (in NETDNAS.BIN), run a step per frame during the logos: 1 nothing to check,
    2 passed, -1 failed, 0 still running. */
-typedef struct {
-    u8 unk0[0x14];
-    s32 size;           /* 0x14: bytes to check (0: none) */
-} DnasData;
 
 extern DnasData gUpdatePatchInfo;
 extern u8 gUpdatePatch[0x8000];
 extern u8 gUpdatePatchWork[0x8000];
-s32 func_743F50(s8 *a, s8 *b, u8 *data, s32 size, s32 bufSize);
-void PatchInitCS(void);
-void apply_overlay_patch(s32 a);
-void *memcpy(void *dst, const void *src, u32 n);
-void flCompact(void);
 #ifdef VERSION_F2
-extern s32 D_00218E80[6];
-extern s32 D_00218EA0[6];
 #else
+/* File 1 only. */
 s32 D_00218E80[6] = { 0x80940, 0xa0e40, 0x121840, 0x161d40, 0x1a2240, 0x1eac40 };
+/* File 1 only. */
 s32 D_00218EA0[6] = { 1, 2, 3, 4, 5, 6 };
 #endif
-extern char D_00238560[];   /* "data\rom\scene\pit_tex\select.tex" */
 extern u32 D_00306650[];    /* (Options) the event list */
-extern char D_00238190[];   /* "data\rom\scene\item_msg\evelist.dat" */
-s32 func_0034A380(s32 a);
+s32 Movie_CreateTexture(s32 a);
 extern u8 *gTextureLoadBuffer;      /* the load buffer */
 extern u8 *gTextureListBuffer;
 
 /* Texture file names, by texture id range (see build_texture_file_name); kind 0 is a texture (DATA\ROM\TEX\
    ... .TEX), 1 a model (DATA\ROM\MODEL\...). */
-extern char *gAssetNamePrefixes[2];
 
-extern char gAssetFileName[];   /* the name */
 char D_00237F50[] = "%s%s%02d";
 char D_00237F60[] = "%s%s%03d";
-extern char kTexSuffix[];
 char D_00237F78[] = "%s%s%02d_%02d";
 char D_00237F88[] = "%s%s%03d_%02d";
 char D_00237FA0[] = "%sST\\R%03d\\R%03d%02d%02d";
 char D_00237FC0[] = "%sST\\R%03d\\E%03d%02d%02d";
-extern char D_00237FE0[];   /* "%sEFFECT\ef%02d" */
-extern char D_00237FF0[];   /* "%sEFFECT\def%02d" */
-extern char D_00238008[];   /* "NPC\LOW\N" */
-extern char D_00238018[];   /* "NPC\N" */
-extern char D_00238020[];   /* "PL\LOW\P" */
-extern char D_00238030[];   /* "PL\P" */
-extern char D_00238038[];   /* "PL\EP" */
-extern char D_00238040[];   /* "PL\HIGH\HP" */
-extern char D_00238050[];   /* "PL\HP" */
-extern char D_00238058[];   /* "NPC\HIGH\HN" */
-extern char D_00238068[];   /* "NPC\HN" */
-extern char *D_0023A080[1];
-extern char *D_0023A084[1];
-extern char *D_0023A088[1];
-extern char *D_0023A08C[1];
-extern char *D_0023A090[1];
-extern char *D_0023A094[1];
-extern char *D_0023A098[1];
-extern char *D_0023A09C[1];
-extern char *D_0023A0A0[1];
-extern char *D_0023A0A4[1];
-extern char *D_0023A0A8[1];
-extern char *D_0023A0AC[1];
-extern char *D_0023A0B0[1];
-extern char *D_0023A0B4[1];
-extern char *D_0023A0B8[1];
-extern char *D_0023A0BC[1];
-extern char *D_0023A0C0[1];
 #ifdef VERSION_F2
-extern char *D_002187F0[];
-extern char *D_00218A30[];
-extern char *D_00218AB0[];
-extern char *D_00218D20[];
 #else
+/* File 1 only. */
 char *D_002187F0[144] = {
     "DATA\\ROM\\TEX\\EM\\E00\\E00_00.TEX", "DATA\\ROM\\TEX\\EM\\E00\\E00_01.TEX",
     "DATA\\ROM\\TEX\\EM\\E01\\E01_00.TEX", "DATA\\ROM\\TEX\\EM\\E01\\E01_01.TEX",
@@ -239,6 +160,7 @@ char *D_002187F0[144] = {
     "DATA\\ROM\\TEX\\EM\\E61\\E61_00.TEX", "DATA\\ROM\\TEX\\EM\\E61\\E61_01.TEX",
 };
 
+/* File 1 only. */
 char *D_00218A30[32] = {
     "DATA\\ROM\\TEX\\EM\\HE00\\HE00_00.TEX", "DATA\\ROM\\TEX\\EM\\HE00\\HE00_01.TEX",
     "DATA\\ROM\\TEX\\EM\\HE01\\HE01_00.TEX", "DATA\\ROM\\TEX\\EM\\HE01\\HE01_01.TEX",
@@ -257,6 +179,7 @@ char *D_00218A30[32] = {
     "DATA\\ROM\\TEX\\EM\\HE36\\HE36_00.TEX", "DATA\\ROM\\TEX\\EM\\HE43\\HE43_01.TEX", 0, 0,
 };
 
+/* File 1 only. */
 char *D_00218AB0[156] = {
     "DATA\\ROM\\MODEL\\EM\\E00_00", "DATA\\ROM\\MODEL\\EM\\E00_01",
     "DATA\\ROM\\MODEL\\EM\\E01_00", "DATA\\ROM\\MODEL\\EM\\E01_01",
@@ -337,6 +260,7 @@ char *D_00218AB0[156] = {
     "DATA\\ROM\\MODEL\\EM\\E61_01", 0, 0, 0,
 };
 
+/* File 1 only. */
 char *D_00218D20[32] = {
     "DATA\\ROM\\MODEL\\EM\\HE00_00", "DATA\\ROM\\MODEL\\EM\\HE00_01",
     "DATA\\ROM\\MODEL\\EM\\HE01_00", "DATA\\ROM\\MODEL\\EM\\HE01_01",
@@ -355,11 +279,8 @@ char *D_00218D20[32] = {
     "DATA\\ROM\\MODEL\\EM\\HE36_00", "DATA\\ROM\\MODEL\\EM\\HE43_01", 0, 0,
 };
 #endif
-extern char D_00320B50[][0x40];
-extern char D_00320F50[][0x40];
 char D_00238070[] = "MOVIE64.TM2";
 char D_00238080[] = "MOVIE128.TM2";
-extern char D_00238090[];
 
 /* Default render state: fog from 500 to 10000 etc. With keep set only the last few.
    Both games. */
@@ -572,7 +493,7 @@ void rescache_decref_and_free(TexSlot *t) {
 
 /* Frees every texture slot but the first, and forgets the texture id base.
    Both games. */
-void func_001CFC50(void) {
+void TexCache_FreeAll(void) {
     TexSlot *t = gTextureCache;
     s32 i;
 
@@ -657,12 +578,11 @@ TexSlot *rescache_alloc_load_variantB(s32 id, u32 addr) {
 
 /* Loads the textures shared by the demo screens (texture 0) unless they're loaded. */
 #ifdef VERSION_F2
-extern char D_00247810[];     /* "data\\rom\\scene\\pit_tex\\demo_com.tex" */
 
 /* File 2 loads only the archive's last entry.
    File 2 only. */
 void load_demo_common_texture(void) {
-    char name[0x100];
+    char name[256];
     u32 out;
     u32 buf;
     u32 *e;
@@ -686,7 +606,7 @@ void load_demo_common_texture(void) {
 /* Loads the common demo texture file (data\rom\scene\pit_tex\demo_com.tex) unless it is already loaded.
    File 1 only. */
 void load_demo_common_texture(void) {
-    char name[0x100];
+    char name[256];
     u32 out;
     u32 buf;
 
@@ -721,7 +641,7 @@ void reset_front_end_graphics(void) {
 /* The demo screens' shared textures: three pictures in demo_com.tex.
    File 1 only. */
 void load_demo_shared_textures(void) {
-    char name[0x100];
+    char name[256];
     u32 out;
     u32 buf;
     s32 i;
@@ -749,7 +669,7 @@ void PatchLoadinDNAS_Init(void) {
 
 /* Runs one step of loading the DNAS data block and returns the status once it has finished.
    File 1 only. */
-s32 func_001D99C0(void) {
+s32 UpdatePatch_LoadStep(void) {
     s32 r;
     DnasData *f = &gUpdatePatchInfo;
 
@@ -839,14 +759,14 @@ void release_common_ui_keys(void) {
 
 /* Boot task end.
    File 1 only. */
-void func_001BB200(void) {
+void BootTask_End(void) {
     release_common_ui_keys();
 }
 
 /* The title's textures (six pictures in demo_com.tex), their handles to tex[].
    File 1 only. */
 void load_demo_common_textures(s32 *tex) {
-    char name[0x100];
+    char name[256];
     u32 out;
     u32 buf;
     s32 i;
@@ -931,7 +851,7 @@ void load_item_message_text_table(void *buf) {
     gfx_decode_image_dispatch(D_002381F0, buf, 1, 0);
 }
 
-/* A movie texture (w x h, from SUBMAIN's func_0034A380) as texture id.
+/* A movie texture (w x h, from SUBMAIN's Movie_CreateTexture) as texture id.
    Both games. */
 // src: PAL-SERVER 0x001CB750 GUESS (confidence: high)
 TexSlot *rescache_alloc_load_type4(s32 id, s32 w, s32 h) {
@@ -940,7 +860,7 @@ TexSlot *rescache_alloc_load_type4(s32 id, s32 w, s32 h) {
     if (t == NULL) {
         return NULL;
     }
-    t->tex = func_0034A380(0);
+    t->tex = Movie_CreateTexture(0);
     if (t->tex != 0) {
         t->id = id;
         t->w = w;
@@ -1077,8 +997,8 @@ char *build_room_asset_name(s32 room, u32 n, s32 kind) {
 }
 
 /* Builds the file name of asset n of the given kind in a shared text buffer and returns it.
-   File 1 only. */
-char *func_001D0880(s32 n, s32 kind) {
+   Both games. */
+char *Effect_MakeFileName(s32 n, s32 kind) {
     sprintf(gAssetFileName, D_00237FE0, gAssetNamePrefixes[kind], n);
     if (kind == 0) {
         strcat(gAssetFileName, kTexSuffix);
@@ -1087,8 +1007,8 @@ char *func_001D0880(s32 n, s32 kind) {
 }
 
 /* Builds the file name of asset n of the given kind, with another format, in a shared text buffer and returns it.
-   File 1 only. */
-char *func_001D08F0(s32 n, s32 kind) {
+   Both games. */
+char *Effect_MakeDefFileName(s32 n, s32 kind) {
     sprintf(gAssetFileName, D_00237FF0, gAssetNamePrefixes[kind], n);
     if (kind == 0) {
         strcat(gAssetFileName, kTexSuffix);
@@ -1096,10 +1016,30 @@ char *func_001D08F0(s32 n, s32 kind) {
     return gAssetFileName;
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+#ifdef VERSION_F2   /* File 2's names for the tables and functions build_texture_file_name uses */
+#define D_0023A09C D_002495B8
+#define D_0023A0C0 D_00249608
+#define D_00238008 D_002472E8
+#define D_00238018 D_002472F8
+#define D_00238020 D_00247300
+#define D_00238030 D_00247310
+#define D_00238038 D_00247318
+#define D_00238040 D_00247320
+#define D_00238050 D_00247330
+#define D_002187F0 D_0021F420
+#define D_00218AB0 D_0021F710
+#define D_00218A30 D_0021F680
+#define D_00218D20 D_0021F9A0
+#define D_00238058 D_00247338
+#define D_00238068 D_00247348
+#define Effect_MakeFileName Effect_MakeFileNameF2
+#define Effect_MakeDefFileName Effect_MakeDefFileNameF2
+#define D_0023A0A0 D_002495BC
+#endif
+
 /* The file name for texture id (kind 0) or model (kind 1); arg is the id's argument (low 16
-   bits a number, high 16 bits a sub-number).
-   File 1 only. */
+   bits a number, high 16 bits a sub-number). File 2 has more scenarios in the 0x2A00 range.
+   Both games. */
 char *build_texture_file_name(s32 id, u32 arg, s32 kind, s32 alt) {
     u32 sub = (arg & 0xFFFF0000) >> 16;
 
@@ -1161,12 +1101,100 @@ char *build_texture_file_name(s32 id, u32 arg, s32 kind, s32 alt) {
         return build_room_asset_name(sub, arg & 0xFFFF, kind);
     }
     if (id >= 0x2000 && id < 0x2100) {
-        return func_001D0880(arg & 0xFFFF, kind);
+        return Effect_MakeFileName(arg & 0xFFFF, kind);
     }
     if (id >= 0x2400 && id < 0x2500) {
-        return func_001D08F0(arg & 0xFFFF, kind);
+        return Effect_MakeDefFileName(arg & 0xFFFF, kind);
     }
     if (id >= 0x2A00 && id < 0x3000) {
+#ifdef VERSION_F2
+        if (kind == 0) {
+            switch (sub) {
+            case 0:
+                return D_002495B0[arg & 0xFFFF];
+            case 1:
+                return D_00249570[arg & 0xFFFF];
+            case 2:
+                return D_00249574[arg & 0xFFFF];
+            case 6:
+                return D_00249578[arg & 0xFFFF];
+            case 10:
+                return D_0024957C[arg & 0xFFFF];
+            case 15:
+                return D_00249580[arg & 0xFFFF];
+            case 20:
+                return D_00249584[arg & 0xFFFF];
+            case 21:
+                return D_00249588[arg & 0xFFFF];
+            case 22:
+                return D_0024958C[arg & 0xFFFF];
+            case 23:
+                return D_00249590[arg & 0xFFFF];
+            case 24:
+                return D_00249594[arg & 0xFFFF];
+            case 26:
+                return D_00249598[arg & 0xFFFF];
+            case 27:
+                return D_0024959C[arg & 0xFFFF];
+            case 28:
+                return D_002495A0[arg & 0xFFFF];
+            case 29:
+                return D_002495A4[arg & 0xFFFF];
+            case 30:
+                return D_002495A8[arg & 0xFFFF];
+            case 35:
+                return D_002495AC[arg & 0xFFFF];
+            case 40:
+                return D_002495B0[arg & 0xFFFF];
+            case 41:
+                return D_002495B4[arg & 0xFFFF];
+            default:
+                return D_00249594[arg & 0xFFFF];
+            }
+        }
+        switch (sub) {
+        case 0:
+            return D_00249600[arg & 0xFFFF];
+        case 1:
+            return D_002495C0[arg & 0xFFFF];
+        case 2:
+            return D_002495C4[arg & 0xFFFF];
+        case 6:
+            return D_002495C8[arg & 0xFFFF];
+        case 10:
+            return D_002495CC[arg & 0xFFFF];
+        case 15:
+            return D_002495D0[arg & 0xFFFF];
+        case 20:
+            return D_002495D4[arg & 0xFFFF];
+        case 21:
+            return D_002495D8[arg & 0xFFFF];
+        case 22:
+            return D_002495DC[arg & 0xFFFF];
+        case 23:
+            return D_002495E0[arg & 0xFFFF];
+        case 24:
+            return D_002495E4[arg & 0xFFFF];
+        case 26:
+            return D_002495E8[arg & 0xFFFF];
+        case 27:
+            return D_002495EC[arg & 0xFFFF];
+        case 28:
+            return D_002495F0[arg & 0xFFFF];
+        case 29:
+            return D_002495F4[arg & 0xFFFF];
+        case 30:
+            return D_002495F8[arg & 0xFFFF];
+        case 35:
+            return D_002495FC[arg & 0xFFFF];
+        case 40:
+            return D_00249600[arg & 0xFFFF];
+        case 41:
+            return D_00249604[arg & 0xFFFF];
+        default:
+            return D_002495E4[arg & 0xFFFF];
+        }
+#else
         if (kind == 0) {
             switch (sub) {
             case 0:
@@ -1209,6 +1237,7 @@ char *build_texture_file_name(s32 id, u32 arg, s32 kind, s32 alt) {
         default:
             return D_0023A0AC[arg & 0xFFFF];
         }
+#endif
     }
     if (id >= 0x3000 && id < 0x3100) {
         if (kind == 0) {
@@ -1225,8 +1254,8 @@ char *build_texture_file_name(s32 id, u32 arg, s32 kind, s32 alt) {
 /* Movie textures: 0x40 for MOVIE64.TM2, 0x80 for MOVIE128.TM2, else -1.
    Both games. */
 // src: PAL-SERVER 0x001CCB10 GUESS (confidence: high)
-s32 classify_asset_extension(const char *path) {
-    char name[0x100];
+s32 Movie_GetTextureSize(const char *path) {
+    char name[256];
 
     strcpy(name, strrchr(path, '\\') + 1);
     strupr(name);
@@ -1243,9 +1272,9 @@ s32 classify_asset_extension(const char *path) {
    id, id + 1, ...; movie textures become placeholders.
    Both games. */
 void load_texture_list_file(u32 arg, s32 id) {
-    char dir[0x100];
-    char path[0x100];
-    char line[0x100];
+    char dir[256];
+    char path[256];
+    char line[256];
     s32 size;
     s32 pos;
     char *s;
@@ -1303,7 +1332,7 @@ void load_texture_list_file(u32 arg, s32 id) {
                     strcat(path, line);
                 }
                 strcat(path, D_00238090);
-                movie = classify_asset_extension(path);
+                movie = Movie_GetTextureSize(path);
                 if (movie < 0) {
                     load_texture_file_by_id(path, id, 1);
                 } else {

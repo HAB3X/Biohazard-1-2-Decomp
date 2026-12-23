@@ -1,0 +1,10 @@
+# Made by tools/donors.py at a060258ad (with game); do not edit. Again: python -I tools/donors.py --objects DIR (DIR: the workspace's tools/cross-match/compile.py output for mh2, mh1 and mhg). A score says where to look first, not that a port works.
+game	program	function	instructions	from	rank	donor	score	evidence
+f2	netaq	func_007D4B30	225	MH	1	MH1 mh1-xbox/src/main/fl/fltex02.c:PageConv4to32	0.05	shape 0.11 (56/60 instructions)
+f2	netaq	func_007D4B30	225	MH	2	MH1 mh1-xbox/src/main/fl/fltex02.c:PageConv8to32	0.05	shape 0.11 (56/60 instructions)
+f2	netaq	func_007D4B30	225	MH	3	MH2 mh2-decomp/src/main/texconv.c:Tex_Swizzle4Block	0.05	shape 0.11 (56/60 instructions)
+f2	netaq	func_007D4B30	225	MH	4	MH2 mh2-decomp/src/main/texconv.c:Tex_Swizzle8Block	0.05	shape 0.11 (56/60 instructions)
+f2	netaq	func_007D4B30	225	MH	5	MH2 mh2-decomp/src/lobby/box_sort.c:BoxEquip_ShellSort	0.05	shape 0.11 (109/130 instructions)
+f2	netaq	func_007D4B30	225	twin	1	f1:netaq:build_play_statistics	0.36	shape 0.71 (196 instructions)
+f2	netaq	func_007D4B30	225	twin	2	f1:submain:func_0034D3C0	0.09	shape 0.17 (61 instructions)
+f2	netaq	func_007D4B30	225	twin	3	f2:submain:get_hits_per_100_shots	0.08	shape 0.16 (43 instructions)

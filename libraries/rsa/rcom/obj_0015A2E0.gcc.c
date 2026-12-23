@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > rsa > rcom > obj_0015A2E0.gcc.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > obj_0015A2E0.gcc.c */
 /* NETHTTP.BIN: SSL-C: the RSA private-key decoding table, and the callback RSA verifies with.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/cvfs/obj_0015A2E0.gcc.c. */
 

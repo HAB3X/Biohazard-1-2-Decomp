@@ -6,9 +6,13 @@
 #include "enemy.h"
 #include "enemy_type30.h"
 #include "flight_decls.h"
+#include "enemy_update.h"
+#include "game_enemies_types.h"
+#include "enums/act_type_30.h"
+#include "enums/actor_type.h"
 
 #ifdef VERSION_F2
-#define Effect_SetupMotionTracks func_0057CC60
+#define Enemy_StartMotion func_0057CC60
 #endif
 
 
@@ -23,22 +27,16 @@ typedef struct {
     u8 slot;
 } FlightView;
 
-typedef struct {
-    u8 v;
-    u8 pad[0x5F];
-} Row60;
 
 extern Row60 D_0071A05A[];
 extern Row60 gEnemySetsDead[];
 
-void Effect_SetupMotionTracks(Thing *t, s16 motion, f32 start,
-        f32 blend);
 
 /* Both games. */
 /* Gives the enemy the size stored for its category, the same on all three axes.
    Both games. */
 static inline void set_category_scale(Enemy *t) {
-    f32 scale = read_category_resource_float_at_bba_index(t);
+    f32 scale = Enemy_GetScale(t);
 
     t->scale[2] = scale;
     t->scale[1] = scale;
@@ -47,10 +45,10 @@ static inline void set_category_scale(Enemy *t) {
 
 /* Start hidden unless the record already has a saved action.
    Both games. */
-void initialize_actor_60bd20(Enemy *t) {
+void Enemy30_Init(Enemy *t) {
     FlightView *v = (FlightView *)t;
 
-    func_00340310(t->rot[0], t->rot[1], t->rot[2], t->mtx);
+    Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
     t->visible = 1;
     t->shadow = 1;
     t->unkF0 = 1.0f;
@@ -58,17 +56,17 @@ void initialize_actor_60bd20(Enemy *t) {
     t->unk520 = -1;
     t->unk1A8 = D_0023AC38[0];
     t->unk1D8 = D_0023AC3C[0];
-    t->unkC70 = *D_0023AC40[0];
-    t->unk1AC = t->unkC70;
-    t->unk1BC = t->unk1AC;
-    t->unkC94 |= 0x201;
+    t->postureQuat = *D_0023AC40[0];
+    t->quat = t->postureQuat;
+    t->prevQuat = t->quat;
+    t->enemyFlags |= 0x201;
     t->unk190 = 0x20FFFF;
     t->unk194 = 0;
     t->unk551 = 3;
     t->unk552 = 0xB;
     FIELD(t, u8, VER(0xCE8, 0xD00)) = 0;
     FIELD(t, u8, VER(0xCFC, 0xD14)) = 0;
-    memset(t->unkBE8, 0, 4);
+    memset(t->prevAct, 0, 4);
     memset(&t->unkC, 0, 8);
     v->targetKindPlusOne = 0;
     v->slot = 0;
@@ -85,12 +83,12 @@ void initialize_actor_60bd20(Enemy *t) {
         v->entered = 0;
         t->visible = 0;
     }
-    Effect_SetupMotionTracks(t, 0, 0.0f, 0.0f);
+    Enemy_StartMotion(t, 0, 0.0f, 0.0f);
     t->act[2] = 0;
     t->act[3] = 0;
     Enemy_ForgetTargets(t);
     Enemy30_SetStepTimers(t);
-    t->unkC36 = 1;
+    t->tellOthers = 1;
 }
 
 /* The height above the landing threshold and then the playback rate share a field.
@@ -103,7 +101,7 @@ static inline void set_flight_rate(Enemy *t, FlightView *v) {
     if (height <= D_00239E14) {
         v->rate = D_00239E14;
     }
-    initialize_variant_f_vertical_flight_count_from_height_candidate_005DDCD0(t, v->rate, 10.0f);
+    init_vertical_flight_frames(t, v->rate, 10.0f);
     if (t->timer1 > 0) {
         v->rate = FIELD(t, f32, 0x1E8) / (f32)t->timer1;
     } else {
@@ -129,11 +127,11 @@ static inline void reset_flight_record(Enemy *t, FlightView *v) {
     t->visible = 1;
     set_category_scale(t);
     t->hp = t->maxHp;
-    t->unkC2E = 0;
+    t->knockDown = 0;
     gEnemySetsDead[t->set].v = 0;
     v->entered = 1;
     D_0071A05A[t->set].v = 1;
-    conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x32);
+    Enemy_SendChangedMessage(t, 0x32);
 }
 
 /* Both games. */
@@ -141,7 +139,7 @@ static inline void reset_flight_record(Enemy *t, FlightView *v) {
    Both games. */
 static inline void move_in_flight(Enemy *t, FlightView *v) {
     v->velocity.y -= t->unkD0;
-    func_003404F0(t->pos, t->pos, &v->velocity.x);
+    Vec3_Add(t->pos, t->pos, &v->velocity.x);
 }
 
 /* Use the flight time to set the playback rate, then switch to motion 7 on landing.
@@ -150,11 +148,11 @@ void Type30_BallisticEntry(Enemy *t) {
     FlightView *v = (FlightView *)t;
     Vec3 step = D_006DAD50;
 
-    t->unkBA5 = 1;
+    t->noFloor = 1;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        switch_actor_60bd20_motion_with_zero_offset_and_state_blend_candidate(t, 6);
+        switch_motion_with_action_blend(t, 6);
         start_flight(t, v, &step);
         set_flight_rate(t, v);
         reset_flight_record(t, v);
@@ -164,14 +162,14 @@ void Type30_BallisticEntry(Enemy *t) {
         if (--t->timer1 < 0) {
             t->act[2]++;
             t->pos[1] = t->unk170;
-            switch_actor_60bd20_motion_with_zero_offset_and_state_blend_candidate(t, 7);
+            switch_motion_with_action_blend(t, 7);
         } else {
-            tick_actor_animation_tracks_candidate(t, v->rate);
+            Actor_AdvanceMotionTracks(t, v->rate);
         }
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
-            save_actor_60bd20_previous_state_and_reset_seed_transition_candidate(t, 1, 1);
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+            set_action_and_step_keeping_previous(t, 1, 1);
         }
         break;
     }
@@ -189,13 +187,13 @@ void Type30_JumpAndAttach(Enemy *t) {
     if (!t->target) {
         return;
     }
-    t->unkBA5 = 1;
+    t->noFloor = 1;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
         t->contactFlags &= 0xFE;
-        switch_actor_60bd20_motion_with_zero_offset_and_state_blend_candidate(t, 6);
-        attach_contact_descriptor_from_three_banks_to_owner_packet(t, 0x15, 1);
+        switch_motion_with_action_blend(t, 6);
+        Sound_StartFromBank(t, 0x15, 1);
         start_flight(t, v, &step);
         set_flight_rate(t, v);
         reset_flight_record(t, v);
@@ -206,36 +204,36 @@ void Type30_JumpAndAttach(Enemy *t) {
             t->act[2]++;
             t->pos[1] = t->unk170;
             t->contactFlags |= 1;
-            switch_actor_60bd20_motion_with_zero_offset_and_state_blend_candidate(t, 7);
+            switch_motion_with_action_blend(t, 7);
         } else {
             if ((s8)Enemy_HasTouchedCharacter(t) &&
                 (s8)Type30_PickFreeSlot(t)) {
-                save_actor_60bd20_previous_state_and_reset_seed_transition_candidate(t, 2, 1);
+                set_action_and_step_keeping_previous(t, 2, 1);
             }
-            tick_actor_animation_tracks_candidate(t, v->rate);
+            Actor_AdvanceMotionTracks(t, v->rate);
         }
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
-            save_actor_60bd20_previous_state_and_reset_seed_transition_candidate(t, 1, 4);
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+            set_action_and_step_keeping_previous(t, 1, 4);
         }
         break;
     }
 }
 
 
-void func_005DDFB0(Enemy *t);
+void Enemy30_PlaceSlotsOnBones(Enemy *t);
 
 /* Both games. */
 /* Steps the enemy that is attached to a target: it moves on when the target is inactive or hit hard, and lets go
    (health 0) when the target is in its grab state.
    Both games. */
 static inline void update_attachment(Enemy *t, Enemy *target) {
-    if ((u8)test_actor_inactive_flagged_or_selected_action_one_response_states_candidate(target)) {
+    if ((u8)Char_CannotBeDisturbed(target)) {
         t->act[2]++;
     } else if (target->act[0] == 3 && target->act[1] == 0x41) {
         t->hp = 0;
-        save_actor_60bd20_previous_state_and_reset_seed_transition_candidate(t, 3, 2);
+        set_action_and_step_keeping_previous(t, 3, 2);
         t->act[2] = 10;
         FIELD(t, Enemy *, 0x11C) = target;
     } else if (FIELD(target, u8, VER(0x54F, 0x54B)) == 0xA0 ||
@@ -243,16 +241,16 @@ static inline void update_attachment(Enemy *t, Enemy *target) {
         t->act[2]++;
     } else if (t->timer0 < 0) {
         t->act[2]++;
-    } else if (tick_actor_animation_tracks_candidate(t, 1.0f) == 2) {
+    } else if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
         if (--t->timer1 < 0) {
             t->act[2]++;
         } else if (t->timer1 % 5 == 0) {
             t->contactFlags &= 0xFE;
-            attach_contact_descriptor_from_three_banks_to_owner_packet(t, 0x14, 1);
+            Sound_StartFromBank(t, 0x14, 1);
         }
     }
-    t->timer0 -= calculate_actor_cdd_reduction_from_input_edges_or_owned_actor_gate_candidate(target);
-    func_005DDFB0(t);
+    t->timer0 -= Player_MashReductionThisFrame(target);
+    Enemy30_PlaceSlotsOnBones(t);
 }
 
 /* The last action byte packs the attachment in two nibbles. Turn away before jumping off.
@@ -267,20 +265,20 @@ void Type30_LatchAndRelease(Enemy *t) {
         return;
     }
     if (t->act[2] < 2) {
-        t->unk54A |= 1;
+        t->moveFlags |= 1;
     }
-    t->unkBA5 = 1;
-    t->unkC94 |= 0x201;
+    t->noFloor = 1;
+    t->enemyFlags |= 0x201;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        switch_actor_60bd20_motion_with_zero_offset_and_state_blend_candidate(t, 8);
-        activate_actor_animation_track_banks(t);
+        switch_motion_with_action_blend(t, 8);
+        Actor_SetTrackRestartMarks(t);
         t->timer1 = 10;
         t->timer0 = 25;
         v->targetKindPlusOne = (t->act[3] >> 4) & 0xF;
         v->slot = t->act[3] & 0xF;
-        func_005DDFB0(t);
+        Enemy30_PlaceSlotsOnBones(t);
         break;
     case 1:
         update_attachment(t, target);
@@ -289,7 +287,7 @@ void Type30_LatchAndRelease(Enemy *t) {
         t->act[2]++;
         t->rot[1] += 0x8000;
         t->rot[0] = 0;
-        switch_actor_60bd20_motion_with_zero_offset_and_state_blend_candidate(t, 6);
+        switch_motion_with_action_blend(t, 6);
         flvecRotY(&offset.x, kTwoPi * (f32)(s32)(u16)t->rot[1] / 65536.0f);
         t->pos[0] -= offset.x;
         t->pos[2] -= offset.z;
@@ -304,17 +302,17 @@ void Type30_LatchAndRelease(Enemy *t) {
         if (--t->timer1 < 0) {
             t->act[2]++;
             t->pos[1] = t->unk170;
-            switch_actor_60bd20_motion_with_zero_offset_and_state_blend_candidate(t, 7);
+            switch_motion_with_action_blend(t, 7);
         } else {
-            tick_actor_animation_tracks_candidate(t, v->rate);
+            Actor_AdvanceMotionTracks(t, v->rate);
         }
         break;
     case 4:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             if (t->hp > 0) {
-                save_actor_60bd20_previous_state_and_reset_seed_transition_candidate(t, 1, 4);
+                set_action_and_step_keeping_previous(t, 1, 4);
             } else {
-                save_actor_60bd20_previous_state_and_reset_seed_transition_candidate(t, 4, 6);
+                set_action_and_step_keeping_previous(t, 4, 6);
             }
         }
         break;
@@ -327,7 +325,7 @@ typedef struct {
 } Attachment;
 
 #ifdef VERSION_F2
-s32 test_actor_and_related_flag176_bit_zero_candidate(Enemy *t);
+s32 test_actor_target_floor_bit_clear(Enemy *t);
 #endif
 
 typedef struct {
@@ -368,13 +366,13 @@ s32 Type30_PickFreeSlot(Enemy *t) {
         return 0;
     }
 #ifdef VERSION_F2
-    if (target->type != 0) {
+    if (target->type != ACTOR_TYPE_PLAYER) {
         return 0;
     }
-    if (!(s8)test_actor_and_related_flag176_bit_zero_candidate(t)) {
+    if (!(s8)test_actor_target_floor_bit_clear(t)) {
         return 0;
     }
-    if ((u8)test_actor_inactive_flagged_or_selected_action_one_response_states_candidate(target)) {
+    if ((u8)Char_CannotBeDisturbed(target)) {
         return 0;
     }
 #endif
@@ -401,7 +399,7 @@ s32 Type30_PickFreeSlot(Enemy *t) {
             f32 distance;
 
             flvecRotY(&pos.x, kTwoPi * (f32)(s32)(u16)target->rot[1] / 65536.0f);
-            func_003404F0(&pos.x, &pos.x, ((BoneView *)target->model)->bones[slot->bone]->world[3]);
+            Vec3_Add(&pos.x, &pos.x, ((BoneView *)target->model)->bones[slot->bone]->world[3]);
             distance = flvecCalcDistance(t->pos, &pos.x);
             if (!(best <= distance)) {
                 closest = i;
@@ -445,7 +443,7 @@ static inline void set_attachment_pitch(Enemy *t, Enemy *target, Vec3 *axis) {
 
 /* The last four slots lie midway between two bones. The others follow a single bone.
    Both games. */
-void func_005DDFB0(Enemy *t) {
+void Enemy30_PlaceSlotsOnBones(Enemy *t) {
     FlightView *v = (FlightView *)t;
     Attachment *slot;
     Enemy *target = t->target;
@@ -466,7 +464,7 @@ void func_005DDFB0(Enemy *t) {
 #else
             flvecRotY(&offset.x, kTwoPi * (f32)(s32)(u16)target->rot[1] / 65536.0f);
 #endif
-            func_003404F0(t->pos, &offset.x, ((FlBone **)target->model->blockTable)[slot->bone]->world[3]);
+            Vec3_Add(t->pos, &offset.x, ((FlBone **)target->model->blockTable)[slot->bone]->world[3]);
 #ifdef VERSION_F2
             if (v->slot == 3 || v->slot == 4) {
                 BoneView *model = (BoneView *)target->model;
@@ -480,9 +478,9 @@ void func_005DDFB0(Enemy *t) {
 
             flvecApplyMat33(&offset.x, &slot->offset.x, &((BoneView *)target->model)->bones[slot->bone]->world[0][0]);
             bones = ((BoneView *)target->model)->bones;
-            func_003404F0(&middle.x, bones[partners.bone[v->slot - 6]]->world[3], bones[slot->bone]->world[3]);
+            Vec3_Add(&middle.x, bones[partners.bone[v->slot - 6]]->world[3], bones[slot->bone]->world[3]);
             Vec3_Scale(&middle.x, &middle.x, 0.5f);
-            func_003404F0(t->pos, &offset.x, &middle.x);
+            Vec3_Add(t->pos, &offset.x, &middle.x);
             bones = ((BoneView *)target->model)->bones;
             PointToPoint(&axis.x, bones[slot->bone]->world[3], bones[partners.bone[v->slot - 6]]->world[3]);
             set_attachment_pitch(t, target, &axis);
@@ -496,9 +494,12 @@ void func_005DDFB0(Enemy *t) {
 #endif
 extern u8 D_0023AB30[8];
 
-/* A hit early in the attachment shortens the hold without changing actions.
+/* Its hit handler: finds who hit it, shows the hit effect and plays sound 6, takes the damage (marking its set beaten
+   when that kills it), then picks the step: hurt (action 3) or dying (action 4, step 6). A hit early in step 1 of its
+   attack only ends the hold (timer0 = 0) without changing actions, and one while already hurt starts a knockback
+   pair. Returns 0 when the action stays, 1 when it changed, 2 for the knockback.
    Both games. */
-s32 func_005DD8A0(Enemy *t) {
+s32 Enemy30_OnHit(Enemy *t) {
     void *held = Enemy_FindAttacker(t);
     s8 result;
 
@@ -506,7 +507,7 @@ s32 func_005DD8A0(Enemy *t) {
     gHitEffects[t->hitKind](t, 0x1E);
     request_spatial_actor_sound_bank12(t, 6, 0);
     if (t->damage > 0) {
-        clear_class_zero_actor_d2c_word_candidate(held);
+        Player_ClearFrameCounterD2C(held);
     }
     result = Enemy_ApplyHitDamage(t, held, 1000);
     if (result == 1) {
@@ -514,31 +515,31 @@ s32 func_005DD8A0(Enemy *t) {
     } else if (result == 2) {
         gEnemySetsDead[t->set].v = 2;
     }
-    t->unkBE8[0] = t->act[0];
-    t->unkBE8[1] = t->act[1];
-    if (t->act[0] == 2) {
+    t->prevAct[0] = t->act[0];
+    t->prevAct[1] = t->act[1];
+    if (t->act[0] == TYPE_30_ACT_ATTACK) {
         t->contactFlags |= 1;
         if (t->act[1] == 1 && t->act[2] < 3) {
             t->timer0 = 0;
             return 0;
         }
-        t->act[0] = 3;
+        t->act[0] = TYPE_30_ACT_RUN_HURT_ACTION;
         t->act[1] = 2;
-    } else if (t->act[0] == 3) {
+    } else if (t->act[0] == TYPE_30_ACT_RUN_HURT_ACTION) {
         Knockback_StartRandomPair(D_0023AB30, (u8 *)t + VER(0xCD8, 0xCF0));
         return 2;
-    } else if (t->act[0] == 4) {
+    } else if (t->act[0] == TYPE_30_ACT_DIE) {
         return 0;
     } else if (t->hitStrength == 0) {
         if (t->hp <= 0) {
-            t->act[0] = 4;
+            t->act[0] = TYPE_30_ACT_DIE;
             t->act[1] = 6;
         } else {
-            t->act[0] = 3;
+            t->act[0] = TYPE_30_ACT_RUN_HURT_ACTION;
             t->act[1] = 0;
         }
     } else {
-        t->act[0] = 3;
+        t->act[0] = TYPE_30_ACT_RUN_HURT_ACTION;
         t->act[1] = 1;
     }
     t->act[2] = 0;
@@ -563,10 +564,10 @@ void Type30_LeapAtTarget(Enemy *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        switch_actor_60bd20_motion_with_zero_offset_and_state_blend_candidate(t, 5);
+        switch_motion_with_action_blend(t, 5);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->act[2]++;
         }
         break;
@@ -576,35 +577,35 @@ void Type30_LeapAtTarget(Enemy *t) {
         t->act[2]++;
         t->noFloor = 1;
         t->timer3 = 0;
-        dur = derive_actor_60bd20_symmetric_ballistic_duration_and_vertical_step_candidate(t, (&heights.x)[t->act[3]],
+        dur = derive_ballistic_duration_and_step(t, (&heights.x)[t->act[3]],
                                                                                            7.0f);
         dir.z = (&dists.x)[t->act[3]] / dur;
         flvecRotY(&dir.x, kTwoPi * (f32)(s32)(u16)t->rot[1] / 65536.0f);
         v->velocity.x = dir.x;
         v->velocity.z = dir.z;
         v->rate = 28.0f / gFrameStep / dur;
-        switch_actor_60bd20_motion_with_zero_offset_and_state_blend_candidate(t, 6);
+        switch_motion_with_action_blend(t, 6);
         flvecRotY(&off.x, kTwoPi * (f32)(s32)(u16)t->rot[1] / 65536.0f);
-        func_003404F0(t->pos, t->pos, &off.x);
+        Vec3_Add(t->pos, t->pos, &off.x);
         break;
     }
     case 3:
         t->noFloor = 1;
-        func_003404F0(t->pos, t->pos, &v->velocity.x);
+        Vec3_Add(t->pos, t->pos, &v->velocity.x);
         v->velocity.y -= t->accel[1];
         floorY = t->floorY;
-        if (tick_actor_animation_tracks_candidate(t, v->rate) > 0) {
+        if (Actor_AdvanceMotionTracks(t, v->rate) > 0) {
             t->act[2]++;
         } else if (t->motionTracks[0].frame >= 14.0f) {
             if (t->timer3 == 0) {
                 t->timer3 = 1;
                 t->contactFlags &= ~1;
-                attach_contact_descriptor_from_three_banks_to_owner_packet(t, 21, 1);
+                Sound_StartFromBank(t, 21, 1);
             } else {
                 if ((s8)Enemy_HasTouchedCharacter(t) != 0 &&
                     (s8)Type30_PickFreeSlot(t) != 0) {
                     t->contactFlags |= 1;
-                    save_actor_60bd20_previous_state_and_reset_seed_transition_candidate(t, 2, 1);
+                    set_action_and_step_keeping_previous(t, 2, 1);
                     return;
                 }
                 if (25.0f + floorY >= t->pos[1]) {
@@ -617,11 +618,11 @@ void Type30_LeapAtTarget(Enemy *t) {
         t->act[2]++;
         t->pos[1] = t->floorY;
         t->contactFlags |= 1;
-        switch_actor_60bd20_motion_with_zero_offset_and_state_blend_candidate(t, 7);
+        switch_motion_with_action_blend(t, 7);
         break;
     case 5:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
-            save_actor_60bd20_previous_state_and_reset_seed_transition_candidate(t, 1, 4);
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+            set_action_and_step_keeping_previous(t, 1, 4);
         }
         break;
     }
@@ -669,30 +670,30 @@ void Type30_FallFromTarget(Enemy *t) {
         if (h <= D_00239E14) {
             v->rate = D_00239E14;
         }
-        initialize_variant_f_vertical_flight_count_from_height_candidate_005DDCD0(t, v->rate, 0.0f);
+        init_vertical_flight_frames(t, v->rate, 0.0f);
         if (t->timer1 > 0) {
             v->rate = 20.0f / gFrameStep / t->timer1;
         } else {
             v->rate = 1.0f;
         }
-        switch_actor_60bd20_motion_with_zero_offset_and_state_blend_candidate(t, 13);
+        switch_motion_with_action_blend(t, 13);
         break;
     case 1:
         t->noFloor = 1;
         v->velocity.y -= t->accel[1];
-        func_003404F0(t->pos, t->pos, &v->velocity.x);
+        Vec3_Add(t->pos, t->pos, &v->velocity.x);
         if (--t->timer1 < 0) {
             t->act[2]++;
             t->pos[1] = t->floorY;
         }
-        tick_actor_animation_tracks_candidate(t, v->rate);
+        Actor_AdvanceMotionTracks(t, v->rate);
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             if (t->hp > 0) {
-                save_actor_60bd20_previous_state_and_reset_seed_transition_candidate(t, 4, 0);
+                set_action_and_step_keeping_previous(t, 4, 0);
             } else {
-                save_actor_60bd20_previous_state_and_reset_seed_transition_candidate(t, 4, 3);
+                set_action_and_step_keeping_previous(t, 4, 3);
             }
         }
         break;

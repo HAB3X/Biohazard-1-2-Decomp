@@ -9,15 +9,15 @@
 #include "item.h"
 #include "gamedecl.h"
 #include "actor_f2.h"
+#include "motion_events_9_f2_decls.h"
 
 void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c);
 void MotEvent_Sound(s32 id, Thing *t, s32 a, s32 b, f32 speed);
-void Actor_SoundAtFrame(s32 frame, Thing *t, s32 id, s32 arg, f32 speed);
 
 /* In motions 3 and 0x35, starts effect 0x14 when the motion crosses frame 0x1A.
    File 2 only. */
 void func_00576470(DrawObjFull *o) {
-    switch (o->unk212) {
+    switch (o->motionTracks[1].motion) {
     case 3:
     case 0x35:
         MotEvent_Effect(0x1A, o, 0, 0x14, 1);
@@ -40,7 +40,7 @@ void func_00576B20(Thing *t, f32 speed) {
 /* In motions 3 and 0x35, starts effect 0x14 when the motion crosses frame 0x1A.
    File 2 only. */
 void func_00576F70(DrawObjFull *o) {
-    switch (o->unk212) {
+    switch (o->motionTracks[1].motion) {
     case 3:
     case 0x35:
         MotEvent_Effect(0x1A, o, 0, 0x14, 1);

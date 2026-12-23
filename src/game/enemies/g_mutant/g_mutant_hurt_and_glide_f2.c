@@ -7,13 +7,17 @@
 #include "enemy.h"
 #include "gamedecl.h"
 #include "g_mutant.h"
+#include "thanatos.h"
+#include "game_enemies_g_mutant_decls.h"
+#include "hit_shapes_decls.h"
+#include "enums/act_g_mutant.h"
 
 /* G-Mutant's own fields, and those thing.h does not have for File 2 or has in another place. */
 typedef struct {
     u8 thing[0xB37];
     u8 hitSide;              /* 0xB37: the side it was hit on (File 1's unkB1F) */
     u8 padB38[0xC60 - 0xB38];
-    u8 route[0xCBC - 0xC60]; /* 0xC60: thing.h's unkC44 */
+    u8 route[0xCBC - 0xC60]; /* 0xC60: enemy.h's goalPos */
     f32 goal[3];             /* 0xCBC: the stored place it glides to */
     f32 glide[3];            /* 0xCC8: how far it glides a frame */
     s16 glideFrames;         /* 0xCD4 */
@@ -30,28 +34,20 @@ typedef struct {
     u8 patternStep;          /* 0xD3C */
     u8 padD3D[0xD3F - 0xD3D];
     u8 hurtMotion;           /* 0xD3F: which of the eight flinches comes next */
-} GMutant;
+} HurtGlideGMutant;
 
-extern u8 D_0023ACD8[8];
-extern u8 D_0023ACE0[8];
-extern Thing *D_24B17C; /* who hit it */
-extern s16 gLoopIndex; /* a shared loop counter */
-extern u8 D_006E0730[][6]; /* the patterns: steps of action 5, 0xFF ends one */
-extern u16 D_0070BF30[];
+extern Thing *gGMutantAttacker; /* who hit it */
 extern EnemySet gEnemySets[];
 
-void activate_actor_animation_track_banks(Thing *t);
-void clear_active_byte_zero_for_both_actor_animation_track_banks(Thing *t);
-void func_003404F0(f32 *out, f32 *a, f32 *b);
+void Actor_SetTrackRestartMarks(Thing *t);
 u8 Nav_NeighbourToward(u8 *out, f32 *pos, s8 from, s32 limit, s8 group, s16 ang);
 void Player_CountHit(Thing *t);
-void *Enemy_FindAttacker(Thing *t);
-s32 tick_actor_animation_tracks_candidate(Thing *t, f32 speed); /* > 0: the motion has ended */
+s32 Actor_AdvanceMotionTracks(Thing *t, f32 speed); /* > 0: the motion has ended */
 
 /* Returns its argument; it exists only so the compiler reads the divisor first, as the original does.
    File 2 only. */
 /* match: reads the divisor first, as the original does */
-static inline s16 S16Val(s16 v) {
+static inline s16 Identity_S16(s16 v) {
     return v;
 }
 
@@ -59,7 +55,7 @@ static inline s16 S16Val(s16 v) {
    hit on, then picks the next action.
    File 2 only. */
 void GMutant_Flinch(Thing *t) {
-    GMutant *g = (GMutant *)t;
+    HurtGlideGMutant *g = (HurtGlideGMutant *)t;
     s32 motion;
 
     switch (t->act[2]) {
@@ -69,8 +65,8 @@ void GMutant_Flinch(Thing *t) {
         t->tellOthers = 0x11;
     /* falls through into step 0 */
     case 0:
-        D_24B17C = Enemy_FindAttacker(t);
-        t->attacker = D_24B17C;
+        gGMutantAttacker = Enemy_FindAttacker(t);
+        t->attacker = gGMutantAttacker;
         GMutant_RunHitEffect(t);
         t->act[2] = 1;
         if (g->hitSide == 1) {
@@ -79,10 +75,10 @@ void GMutant_Flinch(Thing *t) {
             motion = D_0023ACE0[g->hurtMotion];
         }
         GMutant_SetMotion(t, motion, 0, 0.0f, 0.0f);
-        clear_active_byte_zero_for_both_actor_animation_track_banks(t);
+        Actor_ClearTrackRestartMarks(t);
         break;
     case 1:
-        if ((s8)tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if ((s8)Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             GMutant_ChooseNext(t);
         }
         break;
@@ -92,15 +88,15 @@ void GMutant_Flinch(Thing *t) {
 /* Action 3, step 1: a harder hit: plays motion 0xF or 0x10, by the side it was hit on, then picks the next action.
    File 2 only. */
 void GMutant_HurtHard(Thing *t) {
-    GMutant *g = (GMutant *)t;
+    HurtGlideGMutant *g = (HurtGlideGMutant *)t;
 
     switch (t->act[2]) {
     case 0xFF:
         t->tellOthers = 0x11;
     /* falls through into step 0 */
     case 0:
-        D_24B17C = Enemy_FindAttacker(t);
-        t->attacker = D_24B17C;
+        gGMutantAttacker = Enemy_FindAttacker(t);
+        t->attacker = gGMutantAttacker;
         GMutant_RunHitEffect(t);
         t->act[2] = 1;
         for (gLoopIndex = 0; gLoopIndex < t->anims->per; gLoopIndex++) {
@@ -111,10 +107,10 @@ void GMutant_HurtHard(Thing *t) {
         } else {
             GMutant_SetMotion(t, 0x10, 0, 0.0f, 0.0f);
         }
-        clear_active_byte_zero_for_both_actor_animation_track_banks(t);
+        Actor_ClearTrackRestartMarks(t);
         break;
     case 1:
-        if ((s8)tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if ((s8)Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             GMutant_ChooseNext(t);
         }
         break;
@@ -125,7 +121,7 @@ void GMutant_HurtHard(Thing *t) {
    with motion 0x20 or 0x21, by the side it was hit on. Then stays there.
    File 2 only. */
 void GMutant_DieBySide(Thing *t) {
-    GMutant *g = (GMutant *)t;
+    HurtGlideGMutant *g = (HurtGlideGMutant *)t;
 
     switch (t->act[2]) {
     case 0xFF:
@@ -133,7 +129,7 @@ void GMutant_DieBySide(Thing *t) {
     /* falls through into step 0 */
     case 0:
         GMutant_RunHitEffect(t);
-        Player_CountHit(D_24B17C);
+        Player_CountHit(gGMutantAttacker);
         t->act[2] = 1;
         t->hasGoal = 0;
         t->hp = -1;
@@ -147,11 +143,11 @@ void GMutant_DieBySide(Thing *t) {
         } else {
             GMutant_SetMotion(t, 0x21, 0, 0.0f, 0.0f);
         }
-        clear_active_byte_zero_for_both_actor_animation_track_banks(t);
+        Actor_ClearTrackRestartMarks(t);
         break;
     case 1:
         t->moveFlags |= 5;
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     }
 }
@@ -165,7 +161,7 @@ void GMutant_Die(Thing *t) {
     /* falls through into step 0 */
     case 0:
         GMutant_RunHitEffect(t);
-        Player_CountHit(D_24B17C);
+        Player_CountHit(gGMutantAttacker);
         t->act[2] = 1;
         t->hasGoal = 0;
         t->hp = -1;
@@ -177,7 +173,7 @@ void GMutant_Die(Thing *t) {
         break;
     default:
         t->moveFlags |= 5;
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     }
 }
@@ -186,9 +182,9 @@ void GMutant_Die(Thing *t) {
    wait and the next route point in the direction it faces.
    File 2 only. */
 void GMutant_StartFollowPattern(Thing *t) {
-    GMutant *g = (GMutant *)t;
+    HurtGlideGMutant *g = (HurtGlideGMutant *)t;
 
-    t->act[0] = 5;
+    t->act[0] = G_MUTANT_ACT_FOLLOW_TARGET;
     t->act[1] = D_006E0730[g->pattern][g->patternStep];
     t->act[2] = 0xFF;
     t->act[3] = 0;
@@ -210,11 +206,11 @@ void GMutant_StartFollowPattern(Thing *t) {
    goes back to what it was doing.
    File 2 only. */
 void GMutant_GlideToSentPose(Thing *t) {
-    GMutant *g = (GMutant *)t;
+    HurtGlideGMutant *g = (HurtGlideGMutant *)t;
     s16 n;
 
     t->moveFlags = 5;
-    t->unkC82 = 1;
+    t->skipRootMotion = 1;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -222,18 +218,18 @@ void GMutant_GlideToSentPose(Thing *t) {
         g->glide[0] = g->glide[0] / (f32)g->glideFrames;
         g->glide[1] = g->glide[1] / (f32)g->glideFrames;
         g->glide[2] = g->glide[2] / (f32)g->glideFrames;
-        g->glideYaw = g->glideYaw / S16Val(g->glideFrames);
+        g->glideYaw = g->glideYaw / Identity_S16(g->glideFrames);
         if (g->far != 0) {
             GMutant_SetMotion(t, 3, 0, 0.0f, 10.0f);
-            activate_actor_animation_track_banks(t);
+            Actor_SetTrackRestartMarks(t);
         } else {
             GMutant_SetMotion(t, 2, 0, 0.0f, 10.0f);
-            activate_actor_animation_track_banks(t);
+            Actor_SetTrackRestartMarks(t);
         }
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
-        func_003404F0(t->pos, g->glide, t->pos);
+        Actor_AdvanceMotionTracks(t, 1.0f);
+        Vec3_Add(t->pos, g->glide, t->pos);
         t->rot[1] = t->rot[1] + g->glideYaw;
         n = g->glideFrames - 1;
         g->glideFrames = n;

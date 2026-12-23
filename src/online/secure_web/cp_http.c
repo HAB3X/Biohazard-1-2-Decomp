@@ -1,19 +1,24 @@
 // cc: mwcps2-3.0b38-030307 -O3 -str readonly
-/* BOTH GAMES | online > secure web > cp_http.c */
+/* FILE 1 JP/US + FILE 2 ONLY | online > secure web > cp_http.c */
 /* NETHTTP.BIN: Capcom's HTTP client over Sony's libhttp: the slots of a transfer, its state handlers and what they
    clean up. http_test_proc dispatches on `state` through the table at jtbl_00719EF0; a handler that fails sets the
    error and its stage and goes to a state that cleans up. The names HttpTask* and http_test_* are Monster Hunter's,
    whose table holds the same handlers at the same places. */
 #include "nethttp/cp_http.h"
+#include "collection_f2.h"
+#include "engine_files_and_disc_decls.h"
+#include "online_connection_decls.h"
+#include "online_secure_web_decls.h"
+#include "cri/stdlib_2.h"
+#include "cp_http_decls.h"
+#include "capcom/lobby_cmd.h"
 
 /* netwk's functions, by the names its lists give them: File 1's nethttp lists don't have those, File 2's don't
    have the address names. */
 #ifndef VERSION_F2
-#define SetSendData16 interrupt_to_c4_on_roster_c3_phase_two_else_consume_twenty_metric_units
+#define SetSendData16 Player_HeldUntilMashedOrHelped20
 #define SetSendStringData2 func_00558DF0
 #define lbs_encode_ex func_005BF6A0
-#define CP_CMD_URL 0xC7  /* the commands http_test_13 sends */
-#define CP_CMD_FORM 0xC8
 #else
 #define func_00574C70 BsMemAlloc
 #define func_00574D40 BsMemFree
@@ -22,24 +27,15 @@
 #define func_00575690 BsUrlParse
 #define D_0068B540 send_work
 #define D_0068AF30 recv_work
-#define CP_CMD_URL 0xCB
-#define CP_CMD_FORM 0xCC
 #endif
 
 /* the network test's work area, as far as the client reaches it */
-typedef struct CpWork {
-    /* 0x00000 */ char unk_00000[0x4DB5C];
-    /* 0x4DB5C */ char *mem_files[3]; /* the pages built into memory */
-    /* 0x4DB68 */ char unk_4DB68[0x1D54];
-    /* 0x4F8BC */ CpHttp http[1];
-} CpWork;
 
 typedef struct {
     const void *data;
     int size;
 } CaData;
 
-extern CpWork *D_0023C08C;
 extern struct sceHTTPHeaderList *D_0023C24C;
 extern struct sceHTTPHeaderList *D_0023C250;
 extern struct sceHTTPHeaderList *D_0023C254;
@@ -110,29 +106,12 @@ const char D_00719AF0[1024] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
-extern CpHttp *D_0023C248;
 extern unsigned char D_0068B540[];
-typedef struct {
-    /* 0x0 */ unsigned int status;
-    /* 0x4 */ char unk_4[0x9];
-    /* 0xD */ unsigned char unk_D; /* set once a request has been sent to the lobby server */
-    /* 0xE */ unsigned short unk_E; /* the seed lbs_encode_ex takes */
-} CpRecv;
-extern CpRecv D_0064C690;
-extern int D_0062EB70[];
-extern unsigned char D_0068B534[], D_0068B535[]; /* the length the server announced, big-endian */
-extern signed char D_0068B538[];
 extern unsigned char D_0068AF30[]; /* the part of the reply just received */
 
-void *memset(void *p, int c, unsigned int n);
-void *memmove(void *d, const void *s, unsigned int n);
-void CpInetHttpInitialize(void);
-void Browser_InitHeap(void);
 void func_00574C70(void);
 void func_00574DB0(void);
 void func_00574D40(void);
-int sceHTTPInit(void);
-int get_CA_size(void);
 int sceHTTPSInitCertFromMemory(int a, int n, CaData *ca, int b, int c);
 void sceHTTPSetMallocFunction(void (*f)(void));
 void sceHTTPSetReallocFunction(void (*f)(void));
@@ -141,52 +120,27 @@ void sceHTTPDestroy(struct sceHTTPClient *client);
 int sceHTTPFreeAuthList(struct sceHTTPAuthList *list);
 void sceHTTPFreeHeaderList(struct sceHTTPHeaderList *list);
 void sceHTTPFreeURI(struct sceHTTPParsedURI *uri);
-int atoi(const char *s);
 unsigned int strlen(const char *s);
-void *memcpy(void *d, const void *s, unsigned int n);
-void *strncpy();
-int CpInetInterfaceProblemEnable(int on);
-int CpInetInterfaceGetStatus(void);
 int sceHTTPAbort(struct sceHTTPClient *client);
 int sceHTTPOpen(struct sceHTTPClient *client);
 int sceHTTPRequest(struct sceHTTPClient *client);
-void CpInetHttpSignalThread(void);
 int sceHTTPClose(struct sceHTTPClient *client);
 int sceHTTPGetClientError(struct sceHTTPClient *client);
-int BsUrlSchemeGet(char *url);
-void euc_string_to_sjis_in_place(unsigned char *buf);
-int SlashToBackslash(char *path);
-int flFileLength(char *path);
-int flFileRead(char *name, void *buf, int size);
 /* Looks for a byte only Shift-JIS starts a character with (0x81-0xA0, not 0x8E) and remembers the answer. */
 int is_sjis(CpHttp *http, unsigned char *s, int n);
-int read_room_file_by_number(int n, unsigned char *buf);
 void http_test_proc(CpHttp *http);
 extern void (*jtbl_00719EF0[])(CpHttp *http); /* http_test_00 to http_test_20 */
 /* libhttp's open and request callbacks: store their result in the byte given as the argument */
-void func_00712A80(int unused, unsigned char value, unsigned char *dst);
+void Http_StoreOptionResult(int unused, unsigned char value, unsigned char *dst);
 void func_00712A90(int unused, unsigned char value, unsigned char *dst);
 struct sceHTTPHeaderList *sceHTTPAddHeaderList(struct sceHTTPHeaderList *list, const char *name, const char *value);
 void SetSendCommand(unsigned char *buf, int cmd);
-void SetSendCommandLen(unsigned char *buf);
 void SetSendData16(unsigned char *buf, unsigned short v);
-void SetSendStringData(unsigned char *buf, unsigned char *data, unsigned short len);
 void SetSendStringData2(unsigned char *buf, char *data, unsigned short len);
-void Write_Socket(unsigned char *buf);
 int lbs_encode_ex(unsigned char *dst, char *src, int key, int n, int seed);
-extern const char D_0071FB40[]; /* "Content-Length" */
-extern const char D_0071FB50[]; /* "Content-Type" */
-extern const char D_0071FB60[]; /* "application/x-www-form-urlencoded" */
-extern const char D_0071FB88[]; /* "0" */
-extern const char D_0071FB90[]; /* the user agent */
-extern const char D_0071FBB0[]; /* "Referer" */
-extern const char D_0071FBB8[];
-extern const char D_0071FBC0[]; /* "no-cache" */
-extern const char D_0071FBD0[]; /* "Cache-Control" */
 CpLocations *sceHTTPParseLocations(CpResponse *response);
 void sceHTTPFreeLocations(CpLocations *loc);
 void func_00575110(unsigned char *dst, char *src);
-void clear_browser_base_url_scratch_buffer(void);
 void func_00575690(char *dst, unsigned char *src);
 int sceHTTPFreeAuthInfo(struct sceHTTPAuthInfo *info);
 struct sceHTTPAuthInfo *sceHTTPParseAuthInfo(CpResponse *response);
@@ -196,14 +150,11 @@ int sceHTTPCleanUpResponse(struct sceHTTPClient *client);
 int sceHTTPSetOption(struct sceHTTPClient *client, int option, ...);
 int sceHTTPSetBasicAuth(struct sceHTTPClient *client, char *user, char *password, int proxy);
 int sceHTTPSetDigestAuth(struct sceHTTPClient *client, CpDigest *digest, int proxy);
-int rand(void);
-int sprintf(char *s, const char *fmt, ...);
-extern const char D_0071FBE0[];
 
 
 /* Clears the header lists and the first transfer slot, starts libhttp with the browser's allocator and loads the one CA
    certificate for libhttps. Returns 0, or -1 when either fails.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 int HttpTaskInitialize(void) {
     CaData ca;
 
@@ -211,7 +162,7 @@ int HttpTaskInitialize(void) {
     D_0023C254 = 0;
     D_0023C24C = 0;
     D_0023C250 = 0;
-    memset(&D_0023C08C->http[0], 0, sizeof(CpHttp));
+    memset(&gBrowserWork->http[0], 0, sizeof(CpHttp));
     CpInetHttpInitialize();
     Browser_InitHeap();
     sceHTTPSetMallocFunction(func_00574C70);
@@ -226,12 +177,12 @@ int HttpTaskInitialize(void) {
 }
 
 /* Hands out a free transfer slot (there is one), cleared and set to run the state table; 0 when none is free.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 CpHttp *HttpTaskPull(void) {
     unsigned int i;
     CpHttp *http;
 
-    for (i = 0, http = &D_0023C08C->http[0]; i < 1; http++, i++) {
+    for (i = 0, http = &gBrowserWork->http[0]; i < 1; http++, i++) {
         if (http->used == 0) {
             memset(http, 0, sizeof(CpHttp));
             http->used = 1;
@@ -244,12 +195,12 @@ CpHttp *HttpTaskPull(void) {
 }
 
 /* Returns 1 when a transfer slot is free.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 int HttpTaskPullCheck(void) {
     unsigned int i;
     CpHttp *http;
 
-    for (i = 0, http = &D_0023C08C->http[0]; i < 1; http++, i++) {
+    for (i = 0, http = &gBrowserWork->http[0]; i < 1; http++, i++) {
         if (http->used == 0) {
             return 1;
         }
@@ -258,23 +209,26 @@ int HttpTaskPullCheck(void) {
 }
 
 /* A transfer's `run`: calls the handler of its state.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void http_test_proc(CpHttp *http) {
     jtbl_00719EF0[http->state](http);
 }
 
-/* Both games. */
-void func_00712A80(int unused, unsigned char value, unsigned char *dst) {
+/* Stores value at dst.
+   File 1 JP/US + File 2 only. */
+void Http_StoreOptionResult(int unused, unsigned char value, unsigned char *dst) {
     *dst = value;
 }
 
-/* Both games. */
+/* Stores value at dst.
+   File 1 JP/US + File 2 only. */
 void func_00712A90(int unused, unsigned char value, unsigned char *dst) {
     *dst = value;
 }
 
 /* is_sjis: is Shift-JIS text.
-   Both games. */
+   Sets and returns whether the first n bytes of the text contain a Shift-JIS lead byte (0x81-0x8D or 0x8F-0xA0).
+   File 1 JP/US + File 2 only. */
 int is_sjis(CpHttp *http, unsigned char *s, int n) {
     while (n > 0) {
         if ((*s >= 0x81 && *s <= 0x8D) || (*s >= 0x8F && *s <= 0xA0)) {
@@ -289,7 +243,7 @@ int is_sjis(CpHttp *http, unsigned char *s, int n) {
 }
 
 /* State 9: frees what the request made, the libhttp client and the URLs, and steps on.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void http_test_09(CpHttp *http) {
     if (http->auth_list != 0) {
         sceHTTPFreeAuthList(http->auth_list);
@@ -337,39 +291,41 @@ void http_test_09(CpHttp *http) {
 }
 
 /* State 18: has read_room_file_by_number fill the buffer for the number at url + 9, and steps on.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void http_test_18(CpHttp *http) {
     http->len = read_room_file_by_number(atoi(http->url + 9), http->buf);
     http->state++;
 }
 
 /* States 10 and 12: the transfer is over; turns the interface-problem checks back on.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void http_test_10(CpHttp *http) {
     http->used = 2;
     CpInetInterfaceProblemEnable(1);
 }
 
-/* Both games. */
+/* Marks the HTTP task as in use (2) and turns on the network interface problem check.
+   File 1 JP/US + File 2 only. */
 void http_test_12(CpHttp *http) {
     http->used = 2;
     CpInetInterfaceProblemEnable(1);
 }
 
 /* States 15 and 17: the transfer is over.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void http_test_15(CpHttp *http) {
     http->used = 2;
 }
 
-/* Both games. */
+/* Marks the request as used with value 2.
+   File 1 JP/US + File 2 only. */
 void http_test_17(CpHttp *http) {
     http->used = 2;
 }
 
 /* State 11, after an error: releases as much as error_stage says was set up (each case falls into the next), turns
    libhttp's error into the number left in error_stage (1 to 8), and goes to state 12.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void http_test_11(CpHttp *http) {
     int code;
 
@@ -467,9 +423,9 @@ void http_test_11(CpHttp *http) {
 
 /* State 0: picks by the URL's scheme what to do: a file, one of the three pages built into memory, a request to the
    lobby server, or a request over the network.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void http_test_00(CpHttp *http) {
-    char path[0x100];
+    char path[256];
     int size;
     int n;
 
@@ -510,14 +466,14 @@ void http_test_00(CpHttp *http) {
         if (n < 0 || n >= 3) {
             CP_HTTP_END(http, 1, 0, 0xB);
         } else {
-            size = strlen(D_0023C08C->mem_files[n]);
+            size = strlen(gBrowserWork->mem_files[n]);
             if (size == 0) {
                 CP_HTTP_END(http, 1, 0, 0xB);
             } else {
                 if (http->buf_size <= size) {
                     size = http->buf_size - 1;
                 }
-                memcpy(http->buf, D_0023C08C->mem_files[n], size);
+                memcpy(http->buf, gBrowserWork->mem_files[n], size);
                 http->buf[size] = 0;
                 http->len = size;
                 if (http->convert) {
@@ -564,7 +520,7 @@ void http_test_00(CpHttp *http) {
 
 /* State 7: closes the connection and goes by the status code: follows a redirection, asks for the user's name and
    password on 401 and 407, notes other errors, and checks the Authentication-Info the server sent.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void http_test_07(CpHttp *http) {
     CpLocations *loc;
 
@@ -590,9 +546,9 @@ void http_test_07(CpHttp *http) {
             return;
         }
         func_00575110(http->buf, loc->url);
-        clear_browser_base_url_scratch_buffer();
+        Url_ClearBase();
         func_00575690(http->url, http->buf);
-        clear_browser_base_url_scratch_buffer();
+        Url_ClearBase();
         sceHTTPFreeLocations(loc);
         CP_HTTP_END(http, 0x12, 2, 0xB);
         return;
@@ -675,7 +631,7 @@ void http_test_07(CpHttp *http) {
 
 /* State 8: answers the server's or the proxy's authentication challenge (Basic or Digest) and sends the request
    again.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void http_test_08(CpHttp *http) {
     short status;
     int method;
@@ -769,7 +725,7 @@ void http_test_08(CpHttp *http) {
 }
 
 /* State 3: sets the request's options, step 0, and the Referer and no-cache headers, step 1.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void http_test_03(CpHttp *http) {
     int version;
 
@@ -855,7 +811,7 @@ void http_test_03(CpHttp *http) {
             CP_HTTP_END(http, 3, 2, 0xB);
             return;
         }
-        if (sceHTTPSetOption(http->client, 0x17, func_00712A80, &http->result) < 0) {
+        if (sceHTTPSetOption(http->client, 0x17, Http_StoreOptionResult, &http->result) < 0) {
             CP_HTTP_END(http, 3, 2, 0xB);
             return;
         }
@@ -921,7 +877,7 @@ void http_test_03(CpHttp *http) {
 
 /* State 13: sends the request through the lobby server instead: the URL, or for a POST the URL and each form field
    encoded.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void http_test_13(CpHttp *http) {
     int count = 1;
 
@@ -934,14 +890,14 @@ void http_test_13(CpHttp *http) {
         CP_HTTP_END(http, 0x11, 0, 0x10);
         return;
     case 1:
-        SetSendCommand(D_0068B540, CP_CMD_URL);
+        SetSendCommand(D_0068B540, LOBBY_CMD_HTTP_GET);
         SetSendStringData2(D_0068B540, http->url + 0xA, strlen(http->url) - 0xA);
         SetSendCommandLen(D_0068B540);
         Write_Socket(D_0068B540);
         break;
     case 2: {
-        unsigned char *send = (unsigned char *)D_0023C08C + 0x1A000;
-        unsigned char *code = (unsigned char *)D_0023C08C + 0x29000;
+        unsigned char *send = (unsigned char *)gBrowserWork + 0x1A000;
+        unsigned char *code = (unsigned char *)gBrowserWork + 0x29000;
         int key;
         int r;
         char *q;
@@ -949,7 +905,7 @@ void http_test_13(CpHttp *http) {
         unsigned short len;
         char *start;
 
-        SetSendCommand(send, CP_CMD_FORM);
+        SetSendCommand(send, LOBBY_CMD_HTTP_POST);
         key = (unsigned short)((unsigned short)(send[0xA] << 8) + send[0xB]);
         len = strlen(http->url) - 0xA;
         r = lbs_encode_ex(code, http->url + 0xA, key, len, D_0064C690.unk_E);
@@ -987,7 +943,7 @@ void http_test_13(CpHttp *http) {
 
 /* State 14: when the first word of D_0062EB70 is negative or the caller set abort, marks the request as failed
    (unk_D 2, error 0x11, nothing to release) and goes to state 16.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void http_test_14(CpHttp *http) {
     if (D_0062EB70[0] < 0) {
         D_0064C690.unk_D = 2;
@@ -1008,7 +964,7 @@ void http_test_14(CpHttp *http) {
    follow, and always leaves a byte for the terminator). With the last part (status 1) it goes on to the next state,
    or ends the transfer with error 0x11 when D_0068B538 is set. Otherwise it drops the first length-prefixed record and
    keeps the second as the body, converted to Shift-JIS when convert is set.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void func_00714A40(void) {
     unsigned short n;
     CpHttp *http;
@@ -1053,7 +1009,7 @@ void func_00714A40(void) {
 }
 
 /* State 4: opens the connection, step 0, and waits for libhttp to answer, step 1; steps 10 and 11 leave the error.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void http_test_04(CpHttp *http) {
     switch (http->step) {
     case 0:
@@ -1135,7 +1091,7 @@ void http_test_04(CpHttp *http) {
 }
 
 /* State 5: sends the request, step 0, and waits for libhttp to answer, step 1; steps 10 and 11 leave the error.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void http_test_05(CpHttp *http) {
     switch (http->step) {
     case 0:

@@ -11,14 +11,11 @@
 #include "object.h"
 #include "gamedecl.h"
 #include "g_mutant.h"
+#include "gamma_hunter_f1.h"
+#include "game_enemies_g_mutant_decls.h"
 
-extern s16 D_00720774[][3];
-extern u8 D_007213E0[][5];
-extern s16 gLoopIndex;
-void initialize_unmarked_bank_tracks_from_slot_selected_six_byte_motion_record_candidate(Thing *t, s16 motion,
+void start_motion_on_unmarked_tracks(Thing *t, s16 motion,
     s32 blend, f32 start);
-void activate_actor_animation_track_banks(Thing *t);
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 
 /* Starts a motion with the motion banks of one variation on its layers, or only plays it on if it is playing already.
    File 2 only. */
@@ -27,9 +24,9 @@ void GMutant_SetMotion(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
         for (gLoopIndex = 0; gLoopIndex < t->anims->per; gLoopIndex++) {
             t->layers[gLoopIndex].unk10[0xB] = D_007213E0[set][gLoopIndex];
         }
-        initialize_unmarked_bank_tracks_from_slot_selected_six_byte_motion_record_candidate(t, motion, blend, start);
-        activate_actor_animation_track_banks(t);
+        start_motion_on_unmarked_tracks(t, motion, blend, start);
+        Actor_SetTrackRestartMarks(t);
     } else {
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
     }
 }

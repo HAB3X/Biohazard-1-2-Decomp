@@ -1,5 +1,5 @@
-// cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > ssl > t1_enc_scan3.c */
+// cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > t1_enc_scan3.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (t1_enc.c).
    No function: only what t1_enc.c declares remains here; its functions are in the sibling files. */
 

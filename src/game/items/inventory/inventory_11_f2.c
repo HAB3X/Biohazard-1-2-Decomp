@@ -13,11 +13,10 @@
 #include "talkcond.h"
 #include "actord.h"
 #include "gamedecl.h"
+#include "game_items_inventory_decls.h"
+#include "partner_ai_file2.h"
 
-extern ItemSlot gRoomItems[];
-void func_0058A830(u8 i, u16 item, ItemSlot *slot);
-void route_resource_operation_state_message_candidate(u16 slot, u8 b, u8 op);
-void func_0058A890(u16 i);
+void RoomItem_SendRemove(u8 i, u16 item, ItemSlot *slot);
 
 /* Swaps the counts of two item slots. Returns 1.
    File 2 only. */
@@ -30,7 +29,7 @@ s32 func_00587A50(ItemSlot *a, ItemSlot *b) {
 }
 
 /* Takes one from the count of an item slot that holds item 0x2B01; with none left, hands the slot to
-   func_0058A830.
+   RoomItem_SendRemove.
    File 2 only. */
 void func_0058A460(u16 i) {
     ItemSlot *slot = &gRoomItems[i];
@@ -41,17 +40,17 @@ void func_0058A460(u16 i) {
         if (item == 0x2B01) {
             slot->count--;
             if (slot->count <= 0) {
-                func_0058A830(i, item, slot);
+                RoomItem_SendRemove(i, item, slot);
             }
         }
     }
 }
 
-/* Asks for operation 4 on an item slot in use and lets func_0058A890 take its item out of the room.
+/* Asks for operation 4 on an item slot in use and lets RoomItem_RemoveSingleUse take its item out of the room.
    File 2 only. */
-void func_0058A830(u8 i, u16 item, ItemSlot *slot) {
+void RoomItem_SendRemove(u8 i, u16 item, ItemSlot *slot) {
     if (gRoomItems[i].active != 0) {
-        route_resource_operation_state_message_candidate(i, 0, 4);
-        func_0058A890(i);
+        Item_SendOperation(i, 0, 4);
+        RoomItem_RemoveSingleUse(i);
     }
 }

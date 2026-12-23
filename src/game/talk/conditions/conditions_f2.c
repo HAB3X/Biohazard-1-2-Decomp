@@ -18,13 +18,15 @@
 #include "gamecond.h"
 #include "job.h"
 #include "thing.h"
+#include "inventory_screens_f2.h"
+#include "game_talk_conditions_decls.h"
+#include "enums/actor_type.h"
 
-/* Halfwords of a player that File 2 keeps inside unkD10 and unkD30. */
-#define HALF_D18(p) (*(u16 *)&(p)->unkD10[4])
-#define HALF_D1A(p) (*(u16 *)&(p)->unkD10[6])
+/* Halfwords of a player that File 2 keeps at 0xD18 and 0xD1A, and inside unkD30. */
+#define HALF_D18(p) ((p)->unkD14)
+#define HALF_D1A(p) ((p)->unkD16)
 #define HALF_D34(p) (*(u16 *)(p)->unkD30)
 s8 test_actor_inventory_resource_predicate_by_selector_candidate(DrawObjFull *p, s32 sel);
-s32 pack_actor_health_d14_and_ba0_status_with_thresholds_three_hundred_seven_hundred_candidate(DrawObjFull *p);
 s32 pack_actor_health_d14_and_ba0_status(DrawObjFull *p);
 s32 pack_actor_health_d14(DrawObjFull *p);
 s32 pack_actor_health_d14_and_ba0_hundred(DrawObjFull *p);
@@ -45,7 +47,6 @@ extern DrawObjFull *gNpcList;     /* the NPCs in use */
 #define WORDS_D38(p) ((u32 *)((u8 *)(p) + 0xD38))
 #define WORDS_D58(p) ((u32 *)((u8 *)(p) + 0xD58))
 s32 func_006BBCB0(void);
-s32 get_open_file_page(void);
 
 /* Compares the u16 at 0xD18 of p with val, by the comparison the condition names (==, !=, <, >, <=, >=).
    File 2 only. */
@@ -89,9 +90,10 @@ s32 func_005CB4F0(TalkCond *c, DrawObjFull *p) {
     }
 }
 
-/* Script condition: counts the other visible actors in this actor's room and compares the count with the record's value by the record's operator.
+/* Script condition: counts the other visible actors in this actor's room and compares the count with the record's value
+   by the record's operator.
    File 2 only. */
-s32 func_005CB690(CondRec *rec) {
+s32 TalkCond_CountOthersInRoom(CondRec *rec) {
     u8 count = 0;
     ActorD *actor;
     u8 i;
@@ -129,7 +131,7 @@ s32 func_005CB690(CondRec *rec) {
 /* Script condition: compares the record's value with the character of the player the actor talks to (0xDD2); fails for
    an NPC (0xDD7 not negative) and for nobody.
    File 2 only. */
-s32 func_005CB9C0(CondRecord *r, ActorD *a) {
+s32 TalkCond_ListenerCharacter(CondRecord *r, ActorD *a) {
     s16 slot;
 
     if (a->unkDD7 >= 0) {
@@ -140,15 +142,15 @@ s32 func_005CB9C0(CondRecord *r, ActorD *a) {
         return 0;
     }
     if (r->invert == 0) {
-        return r->value == gPlayers[slot].unkBB0;
+        return r->value == gPlayers[slot].set;
     }
     if (r->invert == 1) {
-        return r->value != gPlayers[slot].unkBB0;
+        return r->value != gPlayers[slot].set;
     }
     return 0;
 }
 
-/* The same condition as func_005CB9C0, for the second kind of script record.
+/* The same condition as TalkCond_ListenerCharacter, for the second kind of script record.
    File 2 only. */
 s32 func_005CBA60(CondRecord *r, ActorD *a) {
     s16 slot;
@@ -161,17 +163,17 @@ s32 func_005CBA60(CondRecord *r, ActorD *a) {
         return 0;
     }
     if (r->invert == 0) {
-        return r->value == gPlayers[slot].unkBB0;
+        return r->value == gPlayers[slot].set;
     }
     if (r->invert == 1) {
-        return r->value != gPlayers[slot].unkBB0;
+        return r->value != gPlayers[slot].set;
     }
     return 0;
 }
 
 /* Kind 0xB: p talks to an NPC (unkDC2 its model + 1) whose model is val (or not).
    File 2 only. */
-s32 func_005CBB00(TalkCond *c, DrawObjFull *p) {
+s32 TalkCond_TalksToNpcF2(TalkCond *c, DrawObjFull *p) {
     DrawObjFull *q;
     s16 m;
 
@@ -206,7 +208,7 @@ s32 func_005CBB00(TalkCond *c, DrawObjFull *p) {
 
 /* Kind 0xB: p talks to an NPC (unkDC2 its model + 1) whose model is val (or not).
    File 2 only. */
-s32 func_005CBBB0(TalkCond *c, DrawObjFull *p) {
+s32 TalkCond_ListenerIsNpc(TalkCond *c, DrawObjFull *p) {
     DrawObjFull *q;
     s16 m;
 
@@ -298,7 +300,7 @@ s32 func_005CC800(TalkCond *c, DrawObjFull *p) {
    or an NPC through Npc_FindByModel when 0xDD7 is not negative). Passes on equal when the word at 4 is set and on
    different when it is clear; fails when there is nobody.
    File 2 only. */
-s32 func_005CC840(CondRecordW *r, ActorD *a) {
+s32 TalkCond_ListenerMotionKindIs(CondRecordW *r, ActorD *a) {
     ActorD *e;
 
     if (a->unkDD7 < 0) {
@@ -522,7 +524,7 @@ s32 func_005CD590(TalkCond *c, DrawObjFull *p) {
     hasItem = test_actor_inventory_resource_predicate_by_selector_candidate(p, 2);
     hasItem |= test_actor_inventory_resource_predicate_by_selector_candidate(p, 3);
     hasItem |= test_actor_inventory_resource_predicate_by_selector_candidate(p, 4);
-    state = pack_actor_health_d14_and_ba0_status_with_thresholds_three_hundred_seven_hundred_candidate(p);
+    state = pack_health_band_by_counter_300_700(p);
     if (hasItem != 0) {
         state |= 0x40;
     }
@@ -601,7 +603,7 @@ s32 func_005CDB80(void) {
 /* Script condition: whether an active, visible enemy of the record's kind is in the list (those with flag 1 at 0xCB0 do
    not count).
    File 2 only. */
-s32 f2_func_005CDB90(CondRecord *r) {
+s32 TalkCond_EnemyKindPresent(CondRecord *r) {
     ActorD *e = gEnemyList;
     s32 found = 0;
 
@@ -619,7 +621,7 @@ s32 f2_func_005CDB90(CondRecord *r) {
 
 /* Script condition: the same test on the high 16 bits of the word.
    File 2 only. */
-s32 func_005CDC10(CondRecord *r) {
+s32 TalkCond_OpenFileGroupIs(CondRecord *r) {
     s32 id = get_open_file_page();
     s32 ok;
 
@@ -657,11 +659,11 @@ s32 func_005CDC80(CondRecord *r) {
    partner.
    File 2 only. */
 /* match: the casts give the original's two masks of the value already loaded. */
-s32 func_005CDCE0(TalkCond *c, DrawObjFull *p) {
+s32 TalkCond_GlobalValueIs(TalkCond *c, DrawObjFull *p) {
     s32 now = *(u16 *)0x3B31FC;
 
     if (now != 0) {
-        if (p->type == 0 && p->isNpc != 0) {
+        if (p->type == ACTOR_TYPE_PLAYER && p->isNpc != 0) {
             return 0;
         }
         if (c->not == 0) {
@@ -676,7 +678,7 @@ s32 func_005CDCE0(TalkCond *c, DrawObjFull *p) {
    when
    there is none (-1).
    File 2 only. */
-s32 func_005CDD50(CondRecord *r) {
+s32 TalkCond_OpenFilePage(CondRecord *r) {
     s32 id = get_open_file_page();
     s32 ok;
 

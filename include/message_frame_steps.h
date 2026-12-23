@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > message_frame_steps.h */
 #ifndef MESSAGE_FRAME_STEPS_H
 #define MESSAGE_FRAME_STEPS_H
 
@@ -7,7 +8,7 @@ void Msg_RunSectionMoves(void);
 void Msg_RunSetMoves(void);
 void func_005C2DA0(void);
 void Msg_RunEffects(void);
-void func_005C3440(void);
+void MsgPlay_StartDueCues(void);
 void Msg_RunLightChanges(void);
 void MsgPlay_RunDueActions(void);
 void MsgPlay_StartDueVibrations(void);

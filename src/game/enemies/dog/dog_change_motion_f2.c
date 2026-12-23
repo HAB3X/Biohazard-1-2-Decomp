@@ -11,8 +11,9 @@
 #include "item.h"
 #include "gamedecl.h"
 #include "enemy_update.h"
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-void or_primary_animation_track_flags_82(Thing *t);
+#include "gamma_hunter.h"
+#include "giant_spider_decls.h"
+#include "enums/act_dog.h"
 
 /* File 2's version of the function that starts a motion. It blends into the new motion over 10 frames in action 1
    (except from motions 0xC, 0xD and 0x1A), when the new motion is 0x25, and when it is 0x14, 0x26 or comes after
@@ -23,21 +24,21 @@ void Dog_ChangeMotion(Thing *t, s32 motion, f32 start) {
     s16 cur = t->motion;
 
     if (cur != motion) {
-        if (t->act[0] == 1 && cur != 0x1A && cur != 0xD && cur != 0xC) {
+        if (t->act[0] == DOG_ACT_RUN_MOVE_ACTION_F2 && cur != 0x1A && cur != 0xD && cur != 0xC) {
             blend = 10.0f;
         } else if (cur == 0x10 && motion == 0x11) {
             blend = 0.0f;
         } else if (motion == 0x25) {
             blend = 10.0f;
         } else if (motion == 0x14) {
-            or_primary_animation_track_flags_82(t);
+            or_primary_motion_track_flags_82(t);
             blend = 10.0f;
         } else if (cur == 0x25 || motion == 0x26) {
-            or_primary_animation_track_flags_82(t);
+            or_primary_motion_track_flags_82(t);
             blend = 10.0f;
         }
         func_0057CC60(t, motion, start, blend);
     } else {
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
     }
 }

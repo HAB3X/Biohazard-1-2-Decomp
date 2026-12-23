@@ -11,10 +11,7 @@
 #include "capcom/engine_util.h"
 #include "capcom/libgcc.h"
 #include "capcom/libm.h"
-
-extern char gNotBmpImageMessage[];   /* "This is not BMP image. @plCreateContextFromBMPImage" */
-
-f32 sqrtf(f32 x);   /* not in libm.h */
+#include "engine_util_decls.h"
 
 /* The pixels of the BMP file bmp (its header's offBits on from its start), or NULL with a debug message when bmp
    does not start with BMP_SIGNATURE.

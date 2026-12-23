@@ -20,18 +20,18 @@ void Thanatos_StepDoorBreakthrough(Thing *t) {
         door = D_0071A054[t->set].v;
         PlayerFlag_Put(0x50, 1, 0);
         if ((u8)door < 16) {
-            dispatch_interaction_update_mode_zero_through_five_adapter_candidate(1, door, t);
-            switch (classify_interaction_status_from_room_masks_and_scene_slot_state_candidate((u8)door)) {
+            Char_StartDoorOrPose(1, door, t);
+            switch (Switch_GetStatus((u8)door)) {
             case 2:
             case 3:
             case 4:
                 t->timer0 = 90 / gFrameStep;
-                func_006C4300(t, 0, 0, 0.0f, 0.0f);
+                Thanatos_SetMotion(t, 0, 0, 0.0f, 0.0f);
                 break;
             case 5:
             case 6:
                 t->timer0 = 1;
-                choose_scene_program_from_resource_type_and_descriptor_first_byte_candidate(t, door);
+                Switch_SetUpFromZone(t, door);
                 break;
             case 1:
                 t->timer0 = 1;
@@ -44,19 +44,19 @@ void Thanatos_StepDoorBreakthrough(Thing *t) {
                 t->act[1] = 2;
                 t->act[2] = 0;
                 t->act[3] = 0;
-                func_006C4300(t, 3, 0, 0.0f, 0.0f);
+                Thanatos_SetMotion(t, 3, 0, 0.0f, 0.0f);
                 return;
             case 1:
                 t->act[1] = 1;
                 t->act[2] = 0;
                 t->act[3] = 0;
-                func_006C4300(t, 6, 0, 0.0f, 0.0f);
+                Thanatos_SetMotion(t, 6, 0, 0.0f, 0.0f);
                 return;
             default:
                 t->act[1] = 2;
                 t->act[2] = 0;
                 t->act[3] = 0;
-                func_006C4300(t, 3, 0, 0.0f, 0.0f);
+                Thanatos_SetMotion(t, 3, 0, 0.0f, 0.0f);
                 break;
             }
         }
@@ -64,16 +64,16 @@ void Thanatos_StepDoorBreakthrough(Thing *t) {
         *(Vec3 *)t->pos = *(Vec3 *)t->standPos;
         break;
     case 1:
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         if (--t->timer0 <= 0) {
             t->act[2]++;
-            func_006C4300(t, 0x12, 0, 0.0f, 10.0f);
+            Thanatos_SetMotion(t, 0x12, 0, 0.0f, 10.0f);
         }
-        t->unkC82 = 1;
+        t->skipRootMotion = 1;
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) != 0) {
-            func_006C4410(t);
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) != 0) {
+            Thanatos_ChooseNext(t);
             Enemy_ForgetTargets(t);
         }
         break;

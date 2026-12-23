@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > sony > libhttp > http_gettime.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > http_gettime.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp): the current time, from the disc drive's clock. The clock is read
    again only once an alarm has marked the last reading as old. */
 

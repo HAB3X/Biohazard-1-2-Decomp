@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > sony > medius > copy in nethttp > medius_2F2C28.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > medius > copy in nethttp > medius_2F2C28.c */
 /* NETHTTP.BIN: library code: md5Init.
    From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/medius/medius_2F2C28.c. */
 

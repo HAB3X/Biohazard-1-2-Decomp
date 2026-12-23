@@ -7,28 +7,24 @@
 #include "thing.h"
 #include "object.h"
 #include "alpha_hunter.h"
+#include "gamma_hunter_f1.h"
+#include "hit_shapes.h"
+#include "regis_licker.h"
+#include "game_enemies_alpha_hunter_decls.h"
 
 #ifdef VERSION_F2
 /* File 2's own versions of these. */
 #define AlphaHunter_ChangeMotion AlphaHunter_ChangeMotionF2
 #define AlphaHunter_ChangeMotionNoBlend AlphaHunter_ChangeMotionNoBlendF2
-#define AlphaHunter_TryStartAttack func_005F1230
+#define AlphaHunter_TryStartAttack AlphaHunter_TryStartAttackF2
 #endif
 
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-void activate_actor_animation_track_banks(Thing *t);
 void Enemy_UpdateChaseGoal(Thing *t, s32 a);
 void AlphaHunter_ChangeMotion(Thing *t, s32 motion);
 void AlphaHunter_ChangeMotionNoBlend(Thing *t, s32 motion);
 void AlphaHunter_ClearAim(Thing *t);
 s32 AlphaHunter_TryStartAttack(Thing *t);
-void AlphaHunter_TurnTowardPoint(Thing *t, void *pos, s32 limit);
-s32 Thing_PickTarget(Thing *t, s32 range);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
-s32 get_actor_weight(Thing *t);
-void func_005AF150(Thing *t);
-extern EnemySet gEnemySets[];
-extern u8 gFrameStep;
+void Enemy_SendChangedMessage(Thing *t, s32 a);
 
 /* The fade of its appearance: a mode and an alpha, at 0xCA0 in File 1 and at 0xCBA in File 2. */
 #define FADE_MODE(t) VER((t)->unkCA0, (t)->unkCBA)
@@ -49,7 +45,7 @@ void AlphaHunter_ApproachTarget(Thing *t) {
         t->act[2]++;
         Enemy_UpdateChaseGoal(t, 0);
         AlphaHunter_ChangeMotion(t, 3);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         AlphaHunter_ClearAim(t);
         break;
     case 1:
@@ -63,11 +59,11 @@ void AlphaHunter_ApproachTarget(Thing *t) {
             AlphaHunter_ClearAim(t);
             break;
         }
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         Enemy_UpdateChaseGoal(t, 1);
-        AlphaHunter_TurnTowardPoint(t, (f32 *)t->unkC44, 0x200);
+        AlphaHunter_TurnTowardPoint(t, t->goalPos, 0x200);
         AlphaHunter_AimBodyAtTarget(t, 1);
-        if (!(Thing_PickTarget(t, 0xFA) & 0xFF)) {
+        if (!(Enemy_PickTarget(t, 0xFA) & 0xFF)) {
             AlphaHunter_ChangeAction(t, 1, 0);
             break;
         }
@@ -84,11 +80,11 @@ void AlphaHunter_ApproachTarget(Thing *t) {
         }
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->act[2] = 1;
             t->rot[1] = t->rot[1] - 0x8000;
             AlphaHunter_ChangeMotionNoBlend(t, 3);
-            activate_actor_animation_track_banks(t);
+            Actor_SetTrackRestartMarks(t);
             AlphaHunter_ClearAim(t);
         }
         break;
@@ -111,19 +107,19 @@ void AlphaHunter_AppearAfterDelay(Thing *t) {
         t->posture = 0;
         t->weight = 0x64;
         AlphaHunter_ChangeMotion(t, 0);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
         if (gEnemySets[t->set].released != 0) {
             t->act[2]++;
             t->timer1 = (s16)gEnemySets[t->set].startDelay * 60 / gFrameStep;
             t->unkC2B = 0;
-            conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x32);
+            Enemy_SendChangedMessage(t, 0x32);
         }
-        tick_actor_animation_tracks_candidate(t, 0.0f);
+        Actor_AdvanceMotionTracks(t, 0.0f);
         break;
     case 2:
-        tick_actor_animation_tracks_candidate(t, 0.0f);
+        Actor_AdvanceMotionTracks(t, 0.0f);
         frames = t->timer1 - 1;
         t->timer1 = frames;
         if ((s16)frames <= 0) {
@@ -148,7 +144,7 @@ void AlphaHunter_AppearAfterDelay(Thing *t) {
         if ((s16)frames <= 0) {
             t->act[2]++;
         }
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->act[2] = 5;
             t->parts[1] = 0;
             FADE_MODE(t) = -1;
@@ -162,17 +158,17 @@ void AlphaHunter_AppearAfterDelay(Thing *t) {
         } else {
             FADE_ALPHA(t) = 0;
         }
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->act[2]++;
             t->parts[1] = 0;
             FADE_MODE(t) = -1;
             FADE_ALPHA(t) = 0xFF;
             AlphaHunter_ChangeMotion(t, 0x18);
-            t->weight = get_actor_weight(t);
+            t->weight = Actor_GetPushWeight(t);
         }
         break;
     case 5:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             AlphaHunter_StartIdleOrRoam(t);
         }
         break;

@@ -14,6 +14,9 @@
 #include "enemy_ai.h"
 #include "giant_spider.h"
 #include "giant_spider_f1_decls.h"
+#include "game_enemies_giant_spider_decls.h"
+#include "enums/act_giant_spider.h"
+#include "enums/scenario.h"
 
 /* The spider's own fields, which thing.h does not have yet. */
 typedef struct {
@@ -32,8 +35,6 @@ typedef struct {
     f32 tilt[4];             /* 0xD18: the quaternion that turns it to the surface it holds on to */
 } GiantSpider;
 
-extern void (*jtbl_006FD120[])(Thing *); /* the steps of action 3 */
-extern void (*const jtbl_006FD130[6])(Thing *t); /* the steps of action 4 */
 
 s32 GiantSpider_IsBlockedByUnclimbableWall(Thing *t);
 
@@ -43,7 +44,7 @@ s32 GiantSpider_IsBlockedByUnclimbableWall(Thing *t);
 void GiantSpider_Move(Thing *t) {
     Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 3);
     if (t->act[1] >= 3 && t->act[1] < 7) {
-        Thing_PickTarget(t, 250);
+        Enemy_PickTarget(t, 250);
     }
     D_006FD0E0[t->act[1]](t);
 }
@@ -56,13 +57,13 @@ void GiantSpider_WalkAboutStep(Thing *t) {
     case 0:
         t->act[2]++;
         GiantSpider_PlayMotion(t, 1, 0.0f);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         *(s16 *)t->unkC = 10 / gFrameStep;
         break;
     case 1:
         if (--t->timer1 < 0) {
             GiantSpider_StartRandomIdle(t);
-        } else if (t->timer3 == 0 && Thing_PickTarget(t, 250) != 0) {
+        } else if (t->timer3 == 0 && Enemy_PickTarget(t, 250) != 0) {
             GiantSpider_ChooseAction(t);
         } else if (t->posture == 0 && --*(s16 *)t->unkC < 0 && ((GiantSpider *)t)->unk16C != 0) {
             GiantSpider_StartAction(t, 1, 2);
@@ -71,7 +72,7 @@ void GiantSpider_WalkAboutStep(Thing *t) {
         } else {
             GiantSpider_SteerOffSurface(t);
         }
-        tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow][0]);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
         break;
     }
 }
@@ -95,15 +96,15 @@ void GiantSpider_Flinch(Thing *t) {
     case 0:
         t->act[2]++;
         GiantSpider_PlayMotion(t, 0xD, 0.0f);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             if (t->hp <= 0) {
                 GiantSpider_StartDownAfterHit(t);
                 break;
             }
-            if (gGame.playerNo == get_first_room_owner(t->scenario)) {
+            if (gGame.playerNo == get_first_room_owner(t->room)) {
                 if (t->posture == 0) {
                     turn = t->targetAngle;
                     if (turn < 0x2000 && turn > -0x2000 && random_number(1) % 3 == 0) {
@@ -138,7 +139,7 @@ void GiantSpider_FallDownStep(Thing *t) {
         GiantSpider_PlayMotion(t, 0xF, 0.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             if (t->hp > 0) {
                 GiantSpider_StartAction(t, 4, 1);
             } else {
@@ -164,7 +165,7 @@ void GiantSpider_GetUpStep(Thing *t) {
         gEnemySets[t->set].dead = 0;
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             if (t->hp <= 0) {
                 GiantSpider_StartAction(t, 4, 0);
             } else {
@@ -186,23 +187,23 @@ void GiantSpider_DieStep(Thing *t) {
         t->act[2]++;
         t->hp = 0;
         GiantSpider_PlayMotion(t, 0x13, 0.0f);
-        refresh_actor_control_and_snapshot_current_substate_candidate(t);
+        Enemy_StartReactionTimer(t);
         gEnemySets[t->set].dead = 1;
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->act[2]++;
             GiantSpider_PlayMotion(t, 0x15, 0.0f);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
         }
         break;
     case 2:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     case 5:
         t->act[2] = 2;
         GiantSpider_PlayMotion(t, 0x15, 0.0f);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     }
 }
@@ -223,7 +224,7 @@ void GiantSpider_GetUpOtherSideStep(Thing *t) {
         gEnemySets[t->set].dead = 0;
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             if (t->hp <= 0) {
                 GiantSpider_StartAction(t, 4, 0);
             } else {
@@ -245,23 +246,23 @@ void GiantSpider_DieOtherSideStep(Thing *t) {
         t->act[2]++;
         t->hp = 0;
         GiantSpider_PlayMotion(t, 0x12, 0.0f);
-        refresh_actor_control_and_snapshot_current_substate_candidate(t);
+        Enemy_StartReactionTimer(t);
         gEnemySets[t->set].dead = 1;
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->act[2]++;
             GiantSpider_PlayMotion(t, 0x14, 0.0f);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
         }
         break;
     case 2:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     case 5:
         t->act[2] = 2;
         GiantSpider_PlayMotion(t, 0x14, 0.0f);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     }
 }
@@ -280,7 +281,7 @@ void GiantSpider_SnapToWall(Thing *t) {
     to[2] = t->pos[2] - 100.0f * spider->normal[2];
     if (Grid_ShortenSegment(
             t->pos, to, hit, normal, -1, 0, &kind) != 0 && (kind & 1) && (kind & 0x100000)) {
-        func_003404F0(t->pos, hit, spider->normal);
+        Vec3_Add(t->pos, hit, spider->normal);
         *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
     }
 }
@@ -297,7 +298,7 @@ s32 GiantSpider_IsBlockedByUnclimbableWall(Thing *t) {
     GiantSpider *spider = (GiantSpider *)t;
     f32 len;
 
-    if (gOptions.scenario != 0x29) {
+    if (gOptions.scenario != SCENARIO_DECISIONS_DECISIONS) {
         return 0;
     }
     if (t->hasGoal != 0) {
@@ -311,7 +312,7 @@ s32 GiantSpider_IsBlockedByUnclimbableWall(Thing *t) {
         return 0;
     }
     Vec3_Scale(dir, spider->vel, 130.0f / len);
-    func_003404F0(end, dir, t->pos);
+    Vec3_Add(end, dir, t->pos);
     if (Grid_ShortenSegment(
             t->pos, end, hit, normal, -1, 0, &kind) != 0) {
         if (kind & 1) {
@@ -326,16 +327,16 @@ s32 GiantSpider_IsBlockedByUnclimbableWall(Thing *t) {
 /* Starts the motion of a spider that has just been set up, by its action and step.
    File 1 only. */
 void GiantSpider_SetRestingMotion(Thing *t) {
-    if (t->act[0] == 4) {
+    if (t->act[0] == GIANT_SPIDER_ACT_DOWN) {
         if (t->act[1] == 2) {
-            Effect_SetupMotionTracks(t, 0x15, 0.0f, 0.0f);
+            Enemy_StartMotion(t, 0x15, 0.0f, 0.0f);
         } else {
-            Effect_SetupMotionTracks(t, 0x14, 0.0f, 0.0f);
+            Enemy_StartMotion(t, 0x14, 0.0f, 0.0f);
         }
     } else {
-        Effect_SetupMotionTracks(t, 0, 0.0f, 0.0f);
+        Enemy_StartMotion(t, 0, 0.0f, 0.0f);
     }
-    activate_actor_animation_track_banks((DrawObjFull *)t);
+    Actor_SetTrackRestartMarks((DrawObjFull *)t);
 }
 
 /* Starts a jump or fall: keeps its speed and gravity and sets its timer to the number of frames it takes to come
@@ -366,12 +367,12 @@ void Spider_TiltToFloor(Thing *t) {
     Vec3 offA = D_006FD1F0;
     Vec3 offB = D_006FD200;
 
-    if ((t->noFloor != 1 || t->act[0] == 2) && t->posture == 0) {
+    if ((t->noFloor != 1 || t->act[0] == GIANT_SPIDER_ACT_ATTACK) && t->posture == 0) {
         flvecRotY(&offA.x, kTwoPi * (f32)(s32)(u16)t->rot[1] / 65536.0f);
-        func_003404F0(&probeA.x, &offA.x, t->pos);
+        Vec3_Add(&probeA.x, &offA.x, t->pos);
         probeA.y = Coll_GetFloorHeight(&probeA.x, &kindA, 0xFF);
         flvecRotY(&offB.x, kTwoPi * (f32)(s32)(u16)t->rot[1] / 65536.0f);
-        func_003404F0(&probeB.x, &offB.x, t->pos);
+        Vec3_Add(&probeB.x, &offB.x, t->pos);
         probeB.y = Coll_GetFloorHeight(&probeB.x, &kindB, 0xFF);
         if (kindA == 0xFF || kindB == 0xFF) {
             return;
@@ -411,9 +412,10 @@ void Spider_TiltToFloor(Thing *t) {
     }
 }
 
-/* match: the identity wrapper keeps the compiler's operand order of the vertical and depth position adds.
+/* Returns v unchanged.
+   match: the identity wrapper keeps the compiler's operand order of the vertical and depth position adds.
    File 1 only. */
-static inline f32 IdF32(f32 v) {
+static inline f32 Identity_F32(f32 v) {
     return v;
 }
 
@@ -427,17 +429,17 @@ void GiantSpider_MoveByMotion(Thing *t) {
 
     if (t->posture == 0) {
         flmatInit(rot);
-        func_00340310(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)rot);
-    } else if (t->act[0] == 1 && t->act[1] == 7) {
+        Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)rot);
+    } else if (t->act[0] == GIANT_SPIDER_ACT_MOVE && t->act[1] == 7) {
         flmatCopy(rot, t->mtx);
     } else if (t->posture == 1) {
         flmatInit(rot);
-        func_00340310(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)rot);
+        Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)rot);
         flQuatCnv(v->alignQuat, quat);
         flmatMul33_2(rot, quat);
     } else if (t->posture == 2) {
         flmatInit(rot);
-        func_00340310(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)rot);
+        Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)rot);
         flQuatCnv(v->alignQuat, quat);
         flmatMul33_2(rot, quat);
     }
@@ -451,8 +453,8 @@ void GiantSpider_MoveByMotion(Thing *t) {
     t->vel[1] *= t->moveScale;
     t->vel[2] *= t->moveScale;
     t->pos[0] += t->vel[0];
-    t->pos[1] = IdF32(t->pos[1] + t->vel[1]);
-    t->pos[2] = IdF32(t->pos[2] + t->vel[2]);
+    t->pos[1] = Identity_F32(t->pos[1] + t->vel[1]);
+    t->pos[2] = Identity_F32(t->pos[2] + t->vel[2]);
 }
 
 /* The giant spider turns its matrix to the surface it clings to and moves by this frame's movement, its own and from
@@ -465,7 +467,7 @@ void GiantSpider_ApplyMovement(Thing *t) {
     GiantSpider *spider = (GiantSpider *)t;
 
     flmatInit(m);
-    func_00340310(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)m);
+    Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)m);
     if (t->posture != 0) {
         flQuatCnv(spider->tilt, q);
         flmatMul33_2(m, q);

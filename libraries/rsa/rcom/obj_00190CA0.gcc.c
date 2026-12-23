@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > rsa > rcom > obj_00190CA0.gcc.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > obj_00190CA0.gcc.c */
 /* NETHTTP.BIN: SSL-C's coding operations: a step with nothing to do, and the table of all of them.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/misc/obj_00190CA0.gcc.c. */
 

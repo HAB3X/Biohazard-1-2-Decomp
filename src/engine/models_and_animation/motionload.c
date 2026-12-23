@@ -10,8 +10,14 @@
 #include "object.h"
 #include "model.h"
 #include "vu0.h"
+#include "collection_f2.h"
+#include "engine_decls.h"
+#include "engine_models_and_animation_decls.h"
+#include "engine_not_sorted_yet_decls.h"
+#include "engine_sound_decls.h"
+#include "engine_starting_up_decls.h"
+#include "game_setup.h"
 
-extern char D_00238490[];
 #ifdef VERSION_F2   /* File 2's name */
 #define D_48C070 D_0048C070
 #endif
@@ -36,55 +42,26 @@ typedef struct {
 extern MotionBase D_00218E40[];
 s32 flCreateMotionSetHandle(MotionTmp *tmp);
 void convert_raw_curve_set(MotionTmp *tmp, u8 *work, s32 *src);
-s32 flReleaseMotionSetHandle(s32 handle);
 void plCreateMotionSetFromAAN(MotionTmp *tmp, u8 *work, s32 *src);
 
 void decode_motion_groups_20(u8 *base, MotionSet *set, MotionGroup *g, s32 size, u8 mode);
 
-extern MotionSet D_004B9AF0;
 extern MotionSet D_0048D990;
 extern MotionSet D_0048CD00;
-extern char D_00238400[];
-extern char D_00238430[];
-extern char D_00238460[];
 void decode_motion_file_8_groups(u16 *file, MotionSet *set, s32 size, s32 stride, s32 base);
-extern MotionSet D_004B7BA0;
 void load_common_player_motion_once(void);
-extern char D_00238350[];   /* "data\\rom\\motion\\player\\pc_000.bin" */
-void release_motion_family0(void);
-void clear_two_shared_motion_bank_cursors(void);
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
 void load_scenario_motion_table(u8 room);
-extern char D_00238380[];   /* "data\\rom\\motion\\player\\pc_%03d.bin" */
-extern char D_002383B0[];   /* "data\\rom\\motion\\player\\pl%02d_pc_%03d.bin" */
-extern DrawObjFull gPlayers[];
-extern MotionSet gCharacterMotionSets[8];
-extern char D_002383E0[];   /* "data\\rom\\motion\\rn%02d_tbl.bin" */
 extern MotionSet D_004948D0;
-void cmdring_push_byte(s32 a);
-void clear_enemy_sound_state(void);
-s32 load_enemy_sounds_step(u8 *types);
-s32 install_merged_sound_bank_and_wait(u8 *data, u8 *work, u32 slot);
 extern Mat44 D_00470BB0[];
-extern Mat44 D_00474DC0[];
 s32 plCreateInitMotionSetFromAHI(void *hdr, void *out, void *motion, s32 root);
-s32 flCreateInitMotionSetHandle(u32 *hdr);
-void add_memory_handle_in_use(s32 handle);
-s32 get_skeleton_bone_count(s32 h);
-u8 *take_node_block(void);
-s32 build_bone_list_maya(FlBone **bones, s32 skel);
 void load_door_skeleton_matrices(Slot1468 *m, void *motion, Mat44 *world, Mat44 *pose);
 void load_effects_bone_matrices(Slot1468 *m, void *motion);
 void load_object_model_skeletons(Slot1468 *m, void *motion);
 void load_body_part_bone_ids(Slot1468 *m, void *motion, s32 kind);
 extern RoomObjModel D_0039A3D0;
-s32 plAHIGetModelNum(void *p);
 s32 plAHIGetTreeNum(void *f);
 s32 plAHIGetTreeRootModel(void *f, u32 n);
-s32 flReleaseInitMotionSetHandle(s32 handle);
-void remove_memory_handle_in_use(s32 handle);
 s32 build_bone_run_maya(FlBone *bones, s32 skel);
-void flCalcTransSI(FlBone *b, f32 *parent);
 
 /* A character's body parts (one skeleton root each): for each, its root bone's id and the ids
    (unk174) of the bones it holds; kind 0 into D_00389750, else work memory. */
@@ -189,11 +166,11 @@ void decode_motion_file_20_groups(u16 *file, MotionSet *set, s32 size, u8 mode) 
     decode_motion_groups_20((u8 *)file, set, (MotionGroup *)(file + 4), size, mode);
 }
 
-/* The player motion file: the player's groups at 8, the shared ones at 0xA8.
-   Both games. */
-// src: PAL-SERVER 0x001D0A50 GUESS (confidence: high)
 #pragma push
 #pragma opt_propagation off
+/* Decodes the player motion file: the player's groups at 8, the shared ones at 0xA8.
+   Both games. */
+// src: PAL-SERVER 0x001D0A50 GUESS (confidence: high)
 void decode_player_motion_file(s32 *file, s32 size, u8 mode) {
     s32 count = file[0];
     s32 per = file[1];
@@ -213,12 +190,11 @@ void decode_player_motion_file(s32 *file, s32 size, u8 mode) {
 /* The player motions (once). */
 #ifdef VERSION_F2
 extern char D_00247680[];
-void f2_func_001B29F0(void);
 
 /* Loads the common player motion file the first time it is needed.
    File 2 only. */
 void load_common_player_motion_once(void) {
-    char name[0x80];
+    char name[128];
     u8 *buf;
 
     if (gGame.playerMotionsLoaded == 0) {
@@ -234,7 +210,7 @@ void load_common_player_motion_once(void) {
 /* Loads the common player motion file the first time it is needed.
    File 1 only. */
 void load_common_player_motion_once(void) {
-    char name[0x80];
+    char name[128];
     u8 *buf;
 
     if (gGame.playerMotionsLoaded == 0) {
@@ -252,9 +228,10 @@ void load_common_player_motion_once(void) {
 #ifdef VERSION_F2
 extern char D_002476B0[];
 
-/* File 2 only. */
+/* Loads one character's motion file from disc into the work memory and decodes it as the player motion set.
+   File 2 only. */
 void load_character_motion_banks(u16 id) {
-    char name[0x80];
+    char name[128];
     u8 *buf;
 
     if (id != 0) {
@@ -267,7 +244,7 @@ void load_character_motion_banks(u16 id) {
 /* Loads the motion banks of one character id from its file and installs them in the character's slots.
    File 1 only. */
 void load_character_motion_banks(u16 id) {
-    char name[0x80];
+    char name[128];
     s32 size;
     u8 *buf = (u8 *)gOptions.workMemory;
     s32 i;
@@ -294,7 +271,7 @@ void load_character_motion_banks(u16 id) {
 /* The room's motions.
    File 1 only. */
 void load_scenario_motion_table(u8 room) {
-    char name[0x80];
+    char name[128];
     u8 *buf = gOptionsWorkMemory[0];
 
     sprintf(name, D_002383E0, room);
@@ -394,12 +371,80 @@ void load_model_motion_by_id(s32 id, Slot1468 *m, void *motion) {
     }
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
+#ifdef VERSION_F2
+/* One set of pictures a model's materials can be switched to. */
+typedef struct {
+    u16 id;
+    s8 mat;             /* the model's part the materials are taken from */
+    s8 n;               /* how many materials */
+} PictureSet;
+
+/* The room's object model in File 2 (D_39B740): a model slot's header, then for each skeleton root (object) the world
+   and bind-pose matrices of up to 6 bones, their number, and the picture sets (load_model_picture_sets). */
+typedef struct {
+    u8 slot[0x820];         /* 0x00000: as Slot1468 */
+    Mat44 world[0x60][6];   /* 0x00820 */
+    Mat44 pose[0x60][6];    /* 0x09820 */
+    s16 nsets;              /* 0x12820 */
+    u8 unk12822[2];
+    s16 count[0x60];        /* 0x12824: bones in world and pose, per root */
+    PictureSet sets[0x60];  /* 0x128E4 */
+    s32 mats[0x60][32];     /* 0x12A64 */
+} RoomObjModelF2;
+
+extern RoomObjModelF2 D_39B740;
+
+#pragma push
+/* match: -O4, as the pad readers; at -O3 the row addresses are worked out in another order. */
+#pragma optimization_level 4
+/* The room objects' bones (a skeleton root each): the world and bind-pose matrices of the bones under each root.
+   Unlike File 1's copy it keeps neither the number of roots nor their ids.
+   File 2 only. */
+void load_object_model_skeletons(Slot1468 *m, void *motion) {
+    u16 first[97];
+    u32 hdr[4];
+    f32 ident[4][4];
+    u16 k;
+    FlBone *b;
+    FlBone *buf;
+    u16 r;
+    s32 nroots;
+
+    m->nblocks = plAHIGetModelNum(motion);
+    nroots = plAHIGetTreeNum(motion);
+    for (r = 0; r < nroots; r++) {
+        first[r] = plAHIGetTreeRootModel(motion, r);
+    }
+    first[r] = m->nblocks;
+    buf = (FlBone *)(gOptions.workMemory + 0x200000);
+    flmatInit((f32 *)ident);
+    for (r = 0; r < nroots; r++) {
+        create_init_motion_set(hdr, buf, motion, r);
+        m->motionHandle = flCreateInitMotionSetHandle(hdr);
+        add_memory_handle_in_use(m->motionHandle);
+        build_bone_run_maya(buf, m->motionHandle);
+        flCalcTransSI(buf, (f32 *)ident);
+        D_39B740.count[r] = 0;
+        b = buf;
+        for (k = first[r]; k < first[r + 1]; k++, b++) {
+            if (k != first[r]) {
+                D_39B740.world[r][D_39B740.count[r]] = *(Mat44 *)b->world;
+                D_39B740.pose[r][D_39B740.count[r]] = *(Mat44 *)b->pose;
+                D_39B740.count[r]++;
+            }
+        }
+        flReleaseInitMotionSetHandle(m->motionHandle);
+        remove_memory_handle_in_use(m->motionHandle);
+        m->motionHandle = 0;
+    }
+}
+#pragma pop
+#else
 /* The room objects' bones (a skeleton root each): for each, its root bone's id and the world and
    bind-pose matrices of the bones under it.
    File 1 only. */
 void load_object_model_skeletons(Slot1468 *m, void *motion) {
-    u16 first[0x61];
+    u16 first[97];
     u32 hdr[4];
     f32 ident[4][4];
     u16 k;
@@ -437,6 +482,7 @@ void load_object_model_skeletons(Slot1468 *m, void *motion) {
         m->motionHandle = 0;
     }
 }
+#endif
 
 /* Builds, for each body part of a character, its root bone id and the list of bone ids it holds.
    Both games. */
@@ -448,7 +494,7 @@ void load_body_part_bone_ids(Slot1468 *m, void *motion, s32 kind) {
     u16 *rootStart;
     u16 *rootId;
     BodyParts *bp;
-    u16 first[0x208];
+    u16 first[520];
     s16 *boneCount;
     u32 hdr[4];
 
@@ -463,7 +509,7 @@ void load_body_part_bone_ids(Slot1468 *m, void *motion, s32 kind) {
         first[r] = plAHIGetTreeRootModel(motion, r);
     }
     first[r] = m->nblocks;
-    buf = (FlBone *)((u32)gOptionsWorkMemory[0] + 0x200000);
+    buf = (FlBone *)(gOptions.workMemory + 0x200000);
     for (r = 0; r < bp->nroots; r++) {
         create_init_motion_set(hdr, buf, motion, r);
         m->motionHandle = flCreateInitMotionSetHandle(hdr);
@@ -494,7 +540,7 @@ void load_body_part_bone_ids(Slot1468 *m, void *motion, s32 kind) {
    Both games. */
 #ifdef NON_MATCHING /* 48 words off: r, k, b and the saved pointers sit in each other's registers */
 void load_door_skeleton_matrices(Slot1468 *m, void *motion, Mat44 *world, Mat44 *pose) {
-    u16 first[0x20];
+    u16 first[32];
     Mat44 *poseOut = pose;
     u32 hdr[4];
     f32 ident[4][4];
@@ -653,7 +699,7 @@ void decode_motion_file_8_groups(u16 *file, MotionSet *set, s32 size, s32 stride
 /* Loads the demo characters' three motion files: room's and a's set, its second, and the third.
    Both games. */
 void load_demo_motions(s32 room, s32 a) {
-    char name[0x80];
+    char name[128];
     u8 *buf;
     s32 n;
     char *path;
@@ -680,18 +726,18 @@ void load_demo_motions(s32 room, s32 a) {
 
 /* Empty function.
    Both games. */
-void func_001D5100(void) {
+void Enemy_TexLoadHook(void) {
 }
 
 /* Empty function.
    Both games. */
-void func_001D50F0(void) {
+void Npc_ModelLoadHook(void) {
 }
 
 /* Reads the file D_00238490 names for (a, b) into the work buffer and decodes it into D_48C070.
    Both games. */
 void load_demo_bg_motion(s32 a, s32 b) {
-    char name[0x80];
+    char name[128];
     u8 *buf = (u8 *)gOptionsWorkMemory[0];
     s32 n;
 
@@ -703,26 +749,7 @@ void load_demo_bg_motion(s32 a, s32 b) {
 }
 
 #ifdef VERSION_F2
-/* One set of pictures a model's materials can be switched to. */
-typedef struct {
-    u16 id;
-    s8 mat;             /* the model's part the materials are taken from */
-    s8 n;               /* how many materials */
-} PictureSet;
-
-/* A model with up to 0x60 picture sets, and the materials built for each. */
-typedef struct {
-    Slot1468 slot;
-    u8 unk1468[0x12820 - 0x1468];
-    s16 nsets;              /* 0x12820 */
-    u8 unk12822[0x128E4 - 0x12822];
-    PictureSet sets[0x60];  /* 0x128E4 */
-    s32 mats[0x60][32];     /* 0x12A64 */
-} PictureModel;
-
-extern PictureModel D_39B740;
 extern Material gMaterials[];
-u16 take_material_slot(void);
 
 /* Reads the model's picture sets from data (a count, then from 0x10 one 8-byte record a set: id, part, number of
    materials, offset of the colours): makes a copy of each listed material with the set's two colours. */
@@ -747,8 +774,8 @@ void load_model_picture_sets(u8 *data) {
             for (j = 0; j < D_39B740.sets[i].n; j++, col += 8) {
                 D_39B740.mats[i][j] = take_material_slot();
                 m = &gMaterials[D_39B740.mats[i][j]];
-                *m = gMaterials[D_39B740.slot.ids[*(s32 *)(D_39B740.slot.buf + D_39B740.sets[i].mat * 0x98 + j * 4
-                        + 8)]];
+                *m = gMaterials[((Slot1468 *)&D_39B740)->ids[*(s32 *)(((Slot1468 *)&D_39B740)->buf
+                        + D_39B740.sets[i].mat * 0x98 + j * 4 + 8)]];
                 m->col1[0] = col[0];
                 m->col1[1] = col[1];
                 m->col1[2] = col[2];

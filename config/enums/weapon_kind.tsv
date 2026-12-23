@@ -1,0 +1,64 @@
+#: enum WeaponKind
+#: header weapon_kind.h
+#: about Which weapon: ItemInfo.unkF, what Char_GetHeldWeaponKind returns for the item in hand, and the row of gWeapons.
+#: about It is not the item id (the handgun is item 0 and weapon kind 1). What proves a number: the scenarios' item
+#: about tables of both games give an item the same kind wherever they give it one. A kind no item has is not named.
+#: returns Char_GetHeldWeaponKind
+#: field ItemInfo unkF
+#: field DrawObjFull,Thing,Character,Enemy,Npc,ActorF2,ActorD weaponKind
+value	name	games	confidence	evidence
+1	WEAPON_KIND_HANDGUN	both	proven	item tables of both games
+2	WEAPON_KIND_HANDGUN_SG	both	proven	item tables of both games
+3	WEAPON_KIND_HANDGUN_GL	both	proven	item tables of both games
+4	WEAPON_KIND_MAGNUM_HANDGUN	both	proven	item tables of both games
+5	WEAPON_KIND_MAGNUM_REVOLVER	both	proven	item tables of both games
+6	WEAPON_KIND_HANDGUN_HP	both	proven	item tables of both games
+7	WEAPON_KIND_KEVIN_45	both	proven	item tables of both games
+8	WEAPON_KIND_REVOLVER	both	proven	item tables of both games
+9	WEAPON_KIND_BURST_HANDGUN	both	proven	item tables of both games
+11	WEAPON_KIND_SUBMACHINE_GUN	both	proven	item tables of both games
+12	WEAPON_KIND_SHOTGUN	both	proven	item tables of both games
+13	WEAPON_KIND_SHOTGUN_E	both	proven	item tables of both games
+14	WEAPON_KIND_HUNTING_RIFLE	both	proven	item tables of both games
+15	WEAPON_KIND_ASSAULT_RIFLE	both	proven	item tables of both games
+20	WEAPON_KIND_ROCKET_LAUNCHER	both	proven	item tables of both games
+22	WEAPON_KIND_GRENADE_LAUNCHER_BURST	both	proven	item tables of both games
+23	WEAPON_KIND_GRENADE_LAUNCHER_FLAME	both	proven	item tables of both games
+24	WEAPON_KIND_GRENADE_LAUNCHER_ACID	both	proven	item tables of both games
+26	WEAPON_KIND_GRENADE_LAUNCHER_GAS	both	proven	item tables of both games
+27	WEAPON_KIND_PESTICIDE_SPRAY	both	proven	item tables of both games
+28	WEAPON_KIND_FLAME_SPRAY	both	proven	item tables of both games; the lighter too, in some File 2 scenarios
+29	WEAPON_KIND_FIREBOMB	both	proven	item tables of both games
+30	WEAPON_KIND_NAIL_GUN	both	proven	item tables of both games
+31	WEAPON_KIND_SURVIVAL_KNIFE	both	proven	item tables of both games
+32	WEAPON_KIND_FOLDING_KNIFE	both	proven	item tables of both games; David's knife too
+33	WEAPON_KIND_KITCHEN_KNIFE	both	proven	item tables of both games
+34	WEAPON_KIND_IRON_PIPE	both	proven	item tables of both games
+35	WEAPON_KIND_BENT_IRON_PIPE	both	proven	item tables of both games
+36	WEAPON_KIND_BROKEN_IRON_PIPE	both	proven	item tables of both games
+37	WEAPON_KIND_LONG_POLE	both	proven	item tables of both games
+38	WEAPON_KIND_SQUARE_TIMBER	both	proven	item tables of both games
+40	WEAPON_KIND_AXE	both	proven	item tables of both games
+41	WEAPON_KIND_DECK_BRUSH	both	proven	item tables of both games
+42	WEAPON_KIND_WOODEN_STICK	both	proven	item tables of both games
+43	WEAPON_KIND_STICK_STUB	both	proven	item tables of both games
+44	WEAPON_KIND_SPEAR	both	proven	item tables of both games
+50	WEAPON_KIND_WRENCH	both	proven	item tables of both games
+51	WEAPON_KIND_MARK_HANDGUN	both	proven	item tables of both games
+52	WEAPON_KIND_FIRST_AID_SPRAY	both	proven	item tables of both games
+53	WEAPON_KIND_HAMMER	both	proven	item tables of both games
+54	WEAPON_KIND_CRUTCH	both	proven	item tables of both games
+55	WEAPON_KIND_STUN_ROD	both	proven	item tables of both games
+56	WEAPON_KIND_CONCRETE_PIECE	both	proven	item tables of both games
+59	WEAPON_KIND_BOTTLE_SOLVENT	both	proven	item tables of both games
+60	WEAPON_KIND_BOTTLE_YELLOW	both	proven	item tables of both games
+61	WEAPON_KIND_BOTTLE_GREY	both	proven	item tables of both games
+62	WEAPON_KIND_BROKEN_CRUTCH	both	proven	item tables of both games
+63	WEAPON_KIND_AMPOULE_SHOOTER	both	proven	item tables of both games
+64	WEAPON_KIND_STUN_GUN	both	proven	item tables of both games
+65	WEAPON_KIND_CAPSULE_SHOOTER_BLUE	both	proven	item tables of both games
+66	WEAPON_KIND_CAPSULE_SHOOTER_RED	both	proven	item tables of both games
+67	WEAPON_KIND_CAPSULE_SHOOTER_GREEN	both	proven	item tables of both games
+68	WEAPON_KIND_CAPSULE_SHOOTER_WHITE	both	proven	item tables of both games
+69	WEAPON_KIND_DETONATOR_SWITCH	both	proven	item tables of both games
+70	WEAPON_KIND_MINE_DETECTOR	both	proven	item tables of both games

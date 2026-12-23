@@ -13,11 +13,11 @@
 #include "gamedecl.h"
 #include "vu0.h"
 #include "actor_step.h"
+#include "actor_motion_step.h"
 
-/* The NPC cycle record at 0x10A4 of an NPC (npcs.c). */
+/* The NPC cycle record at 0x10A4 of an NPC (game/other_characters/scripted_jobs/scripted_jobs.c). */
 typedef struct NpcCycle NpcCycle;
 
-void pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(Npc *n, u8 kind);
 
 #define SET_NPC_WAY_F1(n, w) \
     do { \
@@ -47,7 +47,7 @@ void Npc_StepMotionEightIdle(Thing *t) {
             n->demoQueued = 1;
             n->scriptKind = 1;
             SET_NPC_WAY_F1(n, 8);
-            pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(n, 1);
+            Npc_SendActionToOthers(n, 1);
         } else {
             SET_NPC_WAY_F1(n, 0);
         }

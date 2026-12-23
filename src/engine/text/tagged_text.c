@@ -6,29 +6,18 @@
 #include "cri.h"
 #include "mcjob.h"
 #include "src/engine/memory_cards/save_work.h"
+#include "collection_f2.h"
+#include "shared_types.h"
+#include "actor_steps_f2.h"
+#include "engine_drawing_decls.h"
+#include "tagged_text_decls.h"
 
 /* The memory card: the save-data screens (SaveScreenWork, one step a frame), their messages in tagged text,
    and the card job (McJob over libmc2) that checks the card and reads or writes the save. */
 
 
 
-extern char gTagSaveSize[], gTagColour2[], gNumberFmt[], gTagColour7[], gTagRetry[];
-void Text_WidenToDoubleByte();
-void set_active_font_palette_index(s32 clut);
-
 s32 classify_font_char_span(char *s);
-void set_active_font_draw_order(s32 z);
-void draw_text_no_shadow(char *s);
-extern u32 gTagColours[];    /* text colours */
-extern char gFullWidthDigits[];   /* "０１２...９" */
-typedef struct {
-    s32 offset;
-    s32 count;
-} PackEntry;
-
-extern u8 *D_0030660C[];        /* a message pack: {u32, then {offset, count} entries} */
-extern s32 gPowerOffModes[2];
-void create_text_message_unless_suppressed(s32 a, s32 x, s32 y, s32 c, s32 d, void *s);
 
 #ifdef VERSION_F2
 #define SAVE_KB 0x480
@@ -37,7 +26,7 @@ void create_text_message_unless_suppressed(s32 a, s32 x, s32 y, s32 c, s32 d, vo
 #endif
 
 #ifdef VERSION_F2   /* File 2 keeps the save's directory name in the job */
-#define SAVE_DIR_NAME mc->f2_unk50
+#define SAVE_DIR_NAME mc->dir
 #else
 #define SAVE_DIR_NAME d->files[0].name
 #endif
@@ -62,10 +51,11 @@ s32 *create_resource_message_lines(s32 id) {
     return lines;
 }
 
-/* An entry of the two-entry table gPowerOffModes.
+/* One of the two messages that say why an item cannot be used here (gItemUseRejectionTexts): 0 "no need to use it
+   now", 1 "no more can be put in this room"; i is not checked.
    File 1 only. */
 s32 get_item_use_rejection_text_unchecked(s32 i) {
-    return gPowerOffModes[i];
+    return gItemUseRejectionTexts[i];
 }
 
 /* Returns the group of message lines with the given id for the card screens.
@@ -75,7 +65,6 @@ char **get_card_message_group(s32 id) {
 }
 
 #ifdef VERSION_F2
-extern u8 D_003065CD[];         /* (Options) the language */
 
 /* Returns the status message lines with the given id, in the current language in File 2.
    File 2 only. */
@@ -94,7 +83,7 @@ u32 *get_hdd_status_msg_group(s32 id) {
    Returns how many characters were drawn when it stopped early, else 0.
    Both games. */
 s32 draw_color_tagged_text(s32 x, s32 y, char *s, s32 max) {
-    char text[0x8C];
+    char text[140];
     char one[4];
     s32 i;
     s32 n;
@@ -137,7 +126,7 @@ s32 draw_color_tagged_text(s32 x, s32 y, char *s, s32 max) {
 /* The same in front of everything (z -2), for mode 4.
    Both games. */
 s32 draw_tagged_text_front(s32 x, s32 y, char *s, s32 max) {
-    char text[0x8C];
+    char text[140];
     char one[4];
     s32 i;
     s32 n;
@@ -260,10 +249,10 @@ void copy_three_digit_glyphs(char *buf, s32 n) {
    language 0) and cutting each line at "%r".
    Both games. */
 void draw_message_line_list(char **line, s32 x, s32 y) {
-    char digits[0x10];
-    char out[0x50];
-    char src[0x50];
-    char num[0x30];
+    char digits[16];
+    char out[80];
+    char src[80];
+    char num[48];
     char *q;
     char *p;
     Options *opt = &gOptions;

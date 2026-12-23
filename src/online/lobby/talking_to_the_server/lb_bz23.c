@@ -1,24 +1,17 @@
-/* BOTH GAMES | online > lobby > talking to the server > lb_bz23.c */
+/* FILE 1 JP/US + FILE 2 ONLY | online > lobby > talking to the server > lb_bz23.c */
 /* NETWK.BIN: the lobby servers already tried, and the restart of the lobby's screens.
  *
  * From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
  * contributors; LICENSES/borrowed-mh1.txt): src/lobby/b/lb_bz23.c. */
 #include "capcom/lobby_f.h"
 #include "netwk_ver.h"
+#include "lobby_accounts_and_records_decls.h"
+#include "online_lobby_friends_and_mail_decls.h"
+#include "lb_bz23_decls.h"
 
-
-extern u8 D_0023C1E0;
-extern char D_008B8F00[][0x14];
-extern char D_008B8EE0[];
-extern u8 gNetFront[];
-extern u8 D_0062E64A[];         /* the lobby's screen (0 to 9) */
-
-void LobbyConnect_Reset(void);
-void clear_overlay_callback_pool(void);
-void func_00542DD0(void);
 
 /* Notes the server of this connection as tried, so it is not chosen again; at most 10 are kept.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005B5D70
 void cnLbc_Set_NgServerId(void) {
     if (D_0023C1E0 < 0xA) {
@@ -28,13 +21,13 @@ void cnLbc_Set_NgServerId(void) {
 }
 
 /* Starts the lobby over: clears the lobby's work and goes to lobby screen 3, the screen that connects to the lobby
-   server again (func_005400D0 in File 1, menu_state3_step in File 2). The mail screens, the results and rankings
-   screens and File 1's func_005BCE30 call it.
-   Both games. */
+   server again (LobbyServer_ConnectStep in File 1, Menu_State3Step in File 2). The mail screens, the results and
+   rankings screens and AccountScreens_RunMenu call it.
+   File 1 JP/US + File 2 only. */
 void func_005BC990(void) {
     LobbyConnect_Reset();
     clear_overlay_callback_pool();
     memset(gNetFront, 0, BY_GAME(0xB8B4, 0x79F4));
-    D_0062E64A[0] = 3;
-    func_00542DD0();
+    gLobbyScreen[0] = 3;
+    FrontEnd_ClearFade();
 }

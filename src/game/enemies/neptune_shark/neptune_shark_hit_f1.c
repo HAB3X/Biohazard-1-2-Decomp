@@ -7,6 +7,11 @@
 #include "thing.h"
 #include "enemy.h"
 #include "neptune_shark.h"
+#include "actor_step.h"
+#include "enemy_splash.h"
+#include "gamedecl.h"
+#include "regis_licker.h"
+#include "enums/act_neptune_shark.h"
 
 /* Neptune's own fields, which thing.h does not have yet. */
 typedef struct {
@@ -15,22 +20,13 @@ typedef struct {
 } Neptune;
 
 extern s16 D_0023B0B0[4]; /* by the side it was hit on: how fast it turns */
-extern u8 gFrameStep; /* frames per game frame */
 extern void *D_0023BFA8; /* who hit it */
-extern void (*gHitEffects[])(Thing *, s32); /* the effects of the kinds of hits */
-extern EnemySet gEnemySets[];
 
-s32 Enemy_ApplyHitDamage(Thing *t, void *o, s16 lim);
-void clear_class_zero_actor_d2c_word_candidate(void *o);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s8 code);
 void Enemy_RunHitReaction(Thing *t, s32 a);
-u16 random_number(s32 n);
-int is_session_submode_1_or_2(void);
 void Player_CountHit(void *o);
 u16 return_cached_target_bearing_relative(Thing *t, void *o);
-void set_actor_6ce_descriptor_after_track_count_scan_candidate(Thing *t, s32 motion, s32 a, s32 b, f32 start);
-void *Enemy_FindAttacker(Thing *t);
-s32 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
+void start_motion_and_activate_banks(Thing *t, s32 motion, s32 a, s32 b, f32 start);
+s32 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
 
 /* Puts the shark at its start: level with the player in z, or at a random point along the pool two times in three,
    facing across the pool.
@@ -41,7 +37,7 @@ void Neptune_PickStartPosition(Thing *t) {
     u32 n;
 
     FIELD(t, u32, 0x38) = 0x43E10000;
-    t->pos[2] = D_0023BFAC->pos[2];
+    t->pos[2] = gNeptuneTarget->pos[2];
     t->rot[1] = 0x4000;
     pick = ((random_number(1) & 0xFFFF) % 3U) & 0xFFFF;
     if (pick != 0) {
@@ -64,7 +60,7 @@ void Neptune_Flinch(Thing *t) {
             t->tellOthers = 0x3E;
         }
         t->act[2] = 1;
-        t->unk9A = D_0023B0B0[t->hitWhere];
+        t->turnStep = D_0023B0B0[t->hitWhere];
         switch (t->act[1]) {
         case 0:
         case 1:
@@ -75,10 +71,10 @@ void Neptune_Flinch(Thing *t) {
             break;
         }
         /* match: one argument more than the function takes, as in the original */
-        set_actor_6ce_descriptor_after_track_count_scan_candidate(t, motion, 0xA, 0, 0.0f);
+        start_motion_and_activate_banks(t, motion, 0xA, 0, 0.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) != 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) != 0) {
             Neptune_ResetForNextAttack(t);
         }
         break;
@@ -89,12 +85,12 @@ void Neptune_Flinch(Thing *t) {
    File 1 only. */
 void Neptune_StartIdleAction(Thing *t) {
     if (t->unk4 == 0) {
-        t->act[0] = 1;
+        t->act[0] = NEPTUNE_SHARK_ACT_MOVE;
         t->act[1] = 0;
         t->act[2] = 0xFF;
         t->act[3] = 0;
     } else {
-        t->act[0] = 1;
+        t->act[0] = NEPTUNE_SHARK_ACT_MOVE;
         t->act[1] = 1;
         t->act[2] = 0xFF;
         t->act[3] = 0;
@@ -105,12 +101,12 @@ void Neptune_StartIdleAction(Thing *t) {
    File 1 only. */
 void Neptune_StartIdleOrAttackAction(Thing *t) {
     if (t->unk4 == 0) {
-        t->act[0] = 1;
+        t->act[0] = NEPTUNE_SHARK_ACT_MOVE;
         t->act[1] = 0;
         t->act[2] = 0xFF;
         t->act[3] = 0;
     } else {
-        t->act[0] = 2;
+        t->act[0] = NEPTUNE_SHARK_ACT_ATTACK;
         t->act[1] = 1;
         t->act[2] = 0xFF;
         t->act[3] = 0;
@@ -118,7 +114,7 @@ void Neptune_StartIdleOrAttackAction(Thing *t) {
 }
 
 /* Takes a hit: remembers the attacker and the side it came from (unkB1F, in quarter turns), takes the damage off and
-   starts action 3 at the step for how hard it was (parts2[0]). Returns 0, with action 4 started, when the hit kills
+   starts action 3 at the step for how hard it was (hitStrength). Returns 0, with action 4 started, when the hit kills
    it.
    File 1 only. */
 s32 Neptune_TakeHit(Thing *t) {
@@ -130,29 +126,29 @@ s32 Neptune_TakeHit(Thing *t) {
     *(s16 *)t->unk10 = 8 / gFrameStep;
     ((Neptune *)t)->unk115 |= 1;
     result = Enemy_ApplyHitDamage(t, D_0023BFA8, 1000);
-    gHitEffects[t->parts2[1]](t, 0x1A);
+    gHitEffects[t->hitKind](t, 0x1A);
     gEnemySets[t->set].hp = t->hp;
-    clear_class_zero_actor_d2c_word_candidate(D_0023BFA8);
+    Player_ClearFrameCounterD2C(D_0023BFA8);
     if (result == 1) {
         t->noHitTimer = 0xFF;
-        t->act[0] = 4;
+        t->act[0] = NEPTUNE_SHARK_ACT_DIE_AND_FLOAT;
         t->act[1] = 0;
         t->act[2] = 0xFF;
         t->act[3] = 0;
         Player_CountHit(D_0023BFA8);
         return 0;
     }
-    switch (t->parts2[0]) {
+    switch (t->hitStrength) {
     case 0:
         break;
     case 1:
-        t->act[0] = 3;
+        t->act[0] = NEPTUNE_SHARK_ACT_HURT;
         t->act[1] = 1;
         t->act[2] = 0xFF;
         t->act[3] = 0;
         break;
     case 2:
-        t->act[0] = 3;
+        t->act[0] = NEPTUNE_SHARK_ACT_HURT;
         t->act[1] = 2;
         t->act[2] = 0xFF;
         t->act[3] = 0;
@@ -165,7 +161,7 @@ s32 Neptune_TakeHit(Thing *t) {
    File 1 only. */
 void Neptune_SendActionOnline(Thing *t) {
     if (is_session_submode_1_or_2() == 1) {
-        conditionally_encode_actor_action_and_flush_changed_record_candidate(t, t->tellOthers);
+        Enemy_SendChangedMessage(t, t->tellOthers);
     }
 }
 
@@ -178,7 +174,7 @@ void Neptune_DieAndFloat(Thing *t) {
     switch (t->act[2]) {
     case 0:
         Enemy_RunHitReaction(t, t->kind);
-        Player_CountHit(D_0023BFAC);
+        Player_CountHit(gNeptuneTarget);
         /* fall through */
     case 0xFF:
         if (t->act[2] == 0xFF) {
@@ -190,16 +186,16 @@ void Neptune_DieAndFloat(Thing *t) {
         gEnemySets[t->set].hp = -1;
         t->timer0 = 50;
         t->shadowDef = NULL;
-        set_actor_6ce_descriptor_after_track_count_scan_candidate(t, 14, 10, 0, 0.0f);
+        start_motion_and_activate_banks(t, 14, 10, 0, 0.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, D_00239D14) != 0) {
+        if (Actor_AdvanceMotionTracks(t, D_00239D14) != 0) {
             t->act[2] = 99;
-            set_actor_6ce_descriptor_after_track_count_scan_candidate(t, 15, 10, 0, 0.0f);
+            start_motion_and_activate_banks(t, 15, 10, 0, 0.0f);
         }
         break;
     default:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     }
     switch (t->act[3]) {

@@ -7,6 +7,9 @@
 #include "thing.h"
 #include "enemy.h"
 #include "vu0.h"
+#include "actor_steps_f2.h"
+#include "engine_maths_decls.h"
+#include "neptune_shark.h"
 
 /* How well an enemy knows each player, NPC and enemy: a row of ten for each kind. */
 typedef struct ScoreTable {
@@ -16,31 +19,27 @@ typedef struct ScoreTable {
 
 extern u32 D_0073C200[];
 extern u8 gNpcPool[][0x1180];
-extern f32 D_24B130;
 extern f32 D_24B134;
+extern f32 gBestTargetDist;
+extern u8 gBestTargetKind;
+extern u8 gBestTargetIndex;
 extern f32 D_24B13C;
-extern u8 D_24B144;
-extern u8 D_24B148;
-extern EnemySet gEnemySets[];
 extern ActorD gPlayers[];
 extern ActorD *gEnemyList;
 extern u8 D_00766730[];
 
-void Geom_PitchAndHeadingTo(s16 *ang, const f32 *from, const f32 *to);
 /* match: the angle parameter is declared s16 here (the definition takes s32), which gives the original's argument
    order. */
-void write_length10_yaw_forward_xz_leaving_y_unchanged_candidate(f32 *out, s32 unused1, s32 unused2, s16 ang);
-f32 flSin(f32 x);
+void Vec_StepForward10(f32 *out, s32 unused1, s32 unused2, s16 ang);
 s32 func_00611900(Thing *t, void *p, s32 a, s32 b, f32 c);
-s32 Enemy_IsRunByThisMachine(Thing *t);
 s32 Char_IsOutOfGame(ActorD *p, s32 a);
-f32 Thing_MeasureNpcDistance(ActorD *t, s8 n);
+f32 Enemy_MeasureNpcDistance(ActorD *t, s8 n);
 s32 Char2_IsInMotion41(ActorD *a);
 
 /* The angle, seen from above, from the enemy's heading to the direction of (x, z): positive one way round, negative the
    other.
    File 2 only. */
-s16 Enemy_GetAngleToPoint(ActorD *a, f32 x, f32 z) {
+s16 Enemy_GetAngleToPoint(Actor *a, f32 x, f32 z) {
     f32 cosA;
     f32 sinA;
     f32 rad;
@@ -56,7 +55,7 @@ s16 Enemy_GetAngleToPoint(ActorD *a, f32 x, f32 z) {
     to[2] = z - a->pos[2];
     dx = to[0];
     dz = to[2];
-    write_length10_yaw_forward_xz_leaving_y_unchanged_candidate(out, 5, 0, a->rot[1]);
+    Vec_StepForward10(out, 5, 0, a->rot[1]);
     fwd[0] = out[0];
     fwd[1] = 0.0f;
     fwd[2] = out[2];
@@ -96,7 +95,7 @@ s16 Enemy_GetTurnStep(s16 cur, u16 target, s16 step) {
 
 /* Whether t notices p, when t is ours to run; 0 otherwise.
    File 2 only. */
-s8 gate_related_actor_admission_by_room_owner_authority_candidate(Thing *t, void *p, s32 a, s32 b, f32 c) {
+s8 notice_if_run_by_this_machine(Thing *t, void *p, s32 a, s32 b, f32 c) {
     if ((u8)Enemy_IsRunByThisMachine(t) == 0) {
         return 0;
     }
@@ -104,10 +103,10 @@ s8 gate_related_actor_admission_by_room_owner_authority_candidate(Thing *t, void
 }
 
 /* Looks through the ten NPCs for the nearest one that a knows well enough (0xC14 above limit) and keeps it as the best
-   target (its number in D_24B148, its distance in D_24B130). A nearer one only replaces the first found when a has flag
-   0x40 or the height between them is under 170.
+   target (its number in gBestTargetIndex, its distance in gBestTargetDist). A nearer one only replaces the first found
+   when a has flag 0x40 or the height between them is under 170.
    File 2 only. */
-void update_nearest_npc_choice(ActorD *a, s16 limit) {
+void Enemy_PickNpcTarget(ActorD *a, s16 limit) {
     ActorD *npc;
     s16 j;
     f32 dist;
@@ -116,22 +115,22 @@ void update_nearest_npc_choice(ActorD *a, s16 limit) {
         npc = (ActorD *)gNpcPool[j];
         if (Char_IsOutOfGame(npc, 0) == 0) {
             if (limit < a->unkC00[1][j]) {
-                D_24B134 = Thing_MeasureNpcDistance(a, j);
-                if (D_24B148 == 0x7F) {
-                    D_24B148 = j;
-                    D_24B144 = 1;
-                    D_24B130 = D_24B134;
+                D_24B134 = Enemy_MeasureNpcDistance(a, j);
+                if (gBestTargetIndex == 0x7F) {
+                    gBestTargetIndex = j;
+                    gBestTargetKind = 1;
+                    gBestTargetDist = D_24B134;
                 } else {
                     dist = D_24B134;
-                    if (!(D_24B130 <= dist)) {
+                    if (!(gBestTargetDist <= dist)) {
                         D_24B13C = npc->pos[1] - a->pos[1];
                         if (D_24B13C < 0.0f) {
                             D_24B13C = D_24B13C * -1.0f;
                         }
                         if ((a->unkCB0 & 0x40) || D_24B13C < 170.0f) {
-                            D_24B148 = j;
-                            D_24B130 = dist;
-                            D_24B144 = 1;
+                            gBestTargetIndex = j;
+                            gBestTargetDist = dist;
+                            gBestTargetKind = 1;
                         }
                     }
                 }
@@ -145,8 +144,8 @@ void update_nearest_npc_choice(ActorD *a, s16 limit) {
    File 2 only. */
 void Enemy_PickEnemyTarget(ActorD *a, s16 limit) {
     if (a->unkC28 > limit) {
-        D_24B144 = 2;
-        D_24B148 = gEnemySets[a->unkC43].obj;
+        gBestTargetKind = 2;
+        gBestTargetIndex = gEnemySets[a->unkC43].obj;
     }
 }
 
@@ -154,7 +153,7 @@ void Enemy_PickEnemyTarget(ActorD *a, s16 limit) {
    status 8 or flag 0x10000, not in motion 10 or (as character 2) 0x41, with byte 0xBE8 clear and not fully
    transparent; otherwise -1.
    File 2 only. */
-s32 func_006128C0(ActorD *a, s16 slot) {
+s32 Enemy_CanTargetPlayerF2(ActorD *a, s16 slot) {
     ActorD *e = &gPlayers[slot];
 
     if (e->room != a->room) {
@@ -212,7 +211,7 @@ void Enemy_ListActive(void) {
 /* Lowers how well t knows a player, NPC or enemy, by a step that shrinks as kind's divisor grows; it goes back to 0
    when it leaves 0 to 0x1FFF.
    File 2 only. */
-void Enemy_FadeAwareness(ScoreTable *t, s32 unused, u8 kind, u8 row, u8 col) {
+void Enemy_DecayInterest(ScoreTable *t, s32 unused, u8 kind, u8 row, u8 col) {
     s16 *p = &t->value[row][col];
 
     *p -= (s16)(0x9C4 / D_0073C200[kind & 7] + 1);
@@ -232,30 +231,29 @@ s32 Enemy_IsPointInHeadingRange(ActorD *a, f32 *to, u32 range) {
     return range >= (u16)((u16)ang[1] + (u16)(range >> 1));
 }
 
-#ifdef NON_MATCHING   /* 11 of 41 instructions differ: the yaw, 0x10000 and the angle are in other registers */
 /* Where the direction from `from` to `to` lies in a's view, range wide: 0xFFFF for an all-round view (0x10000),
    0x8002 or 0x8001 in view on one side of its heading or the other, 2 or 1 out of view on those sides.
    File 2 only. */
 s32 Enemy_GetViewSide(ActorD *a, f32 *from, f32 *to, u32 range) {
-    u16 ang[4];
+    s16 ang[4];
     u32 half;
-    u32 d;
+    u16 d;
 
     if (range == 0x10000) {
         return 0xFFFF;
     }
-    Geom_PitchAndHeadingTo((s16 *)ang, from, to);
+    Geom_PitchAndHeadingTo(ang, from, to);
     half = range >> 1;
-    d = (u16)(ang[1] + (u16)(0x10000 - (u16)a->rot[1]));
+    d = ang[1];
+    d += 0x10000 - (u16)a->rot[1];
     if (d < half) {
         return 0x8002;
     }
-    if (0x10000 - half < d) {
+    if (d > 0x10000 - half) {
         return 0x8001;
     }
-    if ((s32)d >= 0x8000) {
+    if (d >= 0x8000) {
         return 1;
     }
     return 2;
 }
-#endif

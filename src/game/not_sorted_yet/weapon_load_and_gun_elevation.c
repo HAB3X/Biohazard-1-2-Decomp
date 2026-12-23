@@ -1,0 +1,160 @@
+// cc: mwcps2-3.0b38-030307 -O3 -str readonly
+/* BOTH GAMES | game > not sorted yet > weapon_load_and_gun_elevation.c */
+/* Whether a character can load the weapon in a slot (room in it and ammunition at hand), and our player's gun
+   elevation from the stick. */
+
+#include "common.h"
+#include "options.h"
+#include "object.h"
+#include "effect.h"
+#include "thing.h"
+#include "item.h"
+#include "game.h"
+#include "gamedecl.h"
+#include "vu0.h"
+#include "batch_gameplay_step.h"
+#include "effect_pool.h"
+#include "g_mutant_actions.h"
+#include "engine_maths_decls.h"
+#include "game_effects_pool_decls.h"
+#include "game_types.h"
+#include "game_weapons_decls.h"
+#include "game_not_sorted_yet_decls.h"
+#include "item_and_owner_effects_decls.h"
+#include "ctrl_bits.h"
+#include "enums/actor_type.h"
+
+/* (weapon flags, gWeapons: 0x1E0 its class) */
+typedef struct {
+    u32 flags;
+    u8 unk4[0x40];
+} EffWeapon;
+typedef struct {
+    u8 v;
+    u8 pad[0xD90 - 1];
+} ActorByte;
+extern EffWeapon gWeapons[];
+extern ActorByte D_004001F1[];          /* a thing's bone others aim at (0x551) */
+extern Thing gEnemyPool[50];
+s16 Item_GetWeaponKind(s32 slot);
+ItemInfo *ItemSlot_GetInfo(s32 i);
+
+/* Whether o can load the weapon in slot now (not full, and ammunition of its kinds at hand,
+   Char_FindItemPlaceForUse).
+   Both games. */
+s32 Char_CanLoadWeapon(DrawObjFull *o, s32 slot) {
+    u16 w = Item_GetWeaponKind(slot);
+    s16 n;
+
+    if (o->status & 8) {
+        return 0;
+    }
+    if (slot == 0) {
+        return 0;
+    }
+    n = gRoomItems[slot & 0xFF].count;
+    if (!(n < ItemSlot_GetInfo(slot)->max)) {
+        return 0;
+    }
+    switch (gWeapons[w].flags & 0x1E0) {
+    case 0x20:
+    case 0x40:
+        if (Char_FindItemPlaceForUse(o, slot, 0xC) != 0xFF) {
+            break;
+        }
+        /* fall through */
+    case 0x80:
+    case 0x100:
+        if (Char_FindItemPlaceForUse(o, slot, 1) != 0xFF) {
+            break;
+        }
+        return 0;
+    default:
+        return 0;
+    }
+    return 1;
+}
+
+#ifndef VERSION_F2
+/* Our player's gun elevation (0xBC8) from the stick's up and down (ctrl bits 1, 2): eased toward +-0x1FFF when
+   smooth, else set to +-0x2000; a computer partner (offline) aims at its target's thing (0xCDC, an enemy set slot)
+   instead, within +-0x2000. File 2's own version, which also aims with button 0x800, is in player/player_38_f2.c.
+   File 1 only. */
+void Player_UpdateGunElevation(DrawObjFull *o, s32 smooth) {
+    s16 angle[4];
+
+    Thing *t;
+
+    u8 k;
+
+    if (o->type == ACTOR_TYPE_NPC) {
+        return;
+    }
+
+    if (o->kind != gGame.playerNo) {
+        return;
+    }
+
+    if (is_session_offline() == 1 && o->isNpc) {
+        if (single_actor_special_reason_or_slot_flag(o)) {
+            o->aimPitch = 0;
+
+            return;
+        }
+
+        if (o->unkCDC != 0xFF && (k = D_0071A031[o->unkCDC].v, t = &gEnemyPool[k], t->active != 0)) {
+            get_angles_between_bones(o, 0xB, t, D_004001F1[k].v, angle);
+
+            o->aimPitch = angle[0];
+
+            if (o->aimPitch > 0x2000) {
+                o->aimPitch = 0x2000;
+            }
+
+            if (o->aimPitch < -0x2000) {
+                o->aimPitch = -0x2000;
+            }
+        } else {
+            o->aimPitch = 0;
+        }
+
+        return;
+    }
+
+    if (smooth) {
+        switch (o->ctrl.cur & (CTRL_FORWARD | CTRL_BACK)) {
+        case 1:
+            Angle_TurnToward(&o->aimPitch, 0x1FFF, 0x492);
+
+            break;
+
+        case 2:
+            Angle_TurnToward(&o->aimPitch, -0x1FFF, 0x492);
+
+            break;
+
+        default:
+            Angle_TurnToward(&o->aimPitch, 0, 0xAAA);
+
+            break;
+        }
+    } else {
+        switch (o->ctrl.cur & (CTRL_FORWARD | CTRL_BACK)) {
+        case 1:
+            o->aimPitch = 0x2000;
+
+            break;
+
+        case 2:
+            o->aimPitch = -0x2000;
+
+            break;
+
+        default:
+            o->aimPitch = 0;
+
+            break;
+        }
+    }
+}
+#endif

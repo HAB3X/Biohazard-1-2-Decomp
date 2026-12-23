@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > func_00BCF088.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BCF088.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    ssl_init_wbio_buffer: creates or resets the buffering BIO used during handshakes and puts it on or takes it off
    the write chain.

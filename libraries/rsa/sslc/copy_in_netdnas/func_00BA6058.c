@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* BOTH GAMES | libraries > rsa > sslc > copy in netdnas > func_00BA6058.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BA6058.c */
 /* netdnas: subtracts one word from a big number. Adapted from SSLeay 0.9.1b, crypto/bn/bn_word.c (BN_sub_word).
    licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

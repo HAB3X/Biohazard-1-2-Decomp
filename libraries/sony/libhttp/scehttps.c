@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > sony > libhttp > scehttps.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttps.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttps.c).
    HTTPS debug traces: the SSL state and alert callbacks, which print one character per step, the BIO byte capture
    and the layer's shutdown. */

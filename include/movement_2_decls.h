@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > movement_2_decls.h */
 #ifndef MOVEMENT_2_DECLS_H
 #define MOVEMENT_2_DECLS_H
 

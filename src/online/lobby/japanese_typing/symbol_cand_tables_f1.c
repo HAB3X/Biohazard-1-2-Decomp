@@ -1,4 +1,4 @@
-/* FILE 1 ONLY | online > lobby > japanese typing > symbol_cand_tables_f1.c */
+/* FILE 1 JP/US ONLY | online > lobby > japanese typing > symbol_cand_tables_f1.c */
 /* File 1 soft-keyboard punctuation and symbol candidate table. */
 
 #include "common.h"

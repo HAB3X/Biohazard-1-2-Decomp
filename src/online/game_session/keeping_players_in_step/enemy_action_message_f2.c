@@ -5,6 +5,7 @@
 #include "gamedecl.h"
 #include "actor_f2.h"
 #include "enemy.h"
+#include "actor_step.h"
 
 /* The message: an enemy's action, its step and its health. */
 typedef struct {
@@ -12,7 +13,6 @@ typedef struct {
     s16 hp;                 /* 0x2 */
 } ActMsg;
 
-extern u8 D_0071A004[];     /* the message being written */
 
 ActorF2 *Enemy_FindActiveOfSet(EnemySet *set);  /* the set's enemy, if it is in the room */
 

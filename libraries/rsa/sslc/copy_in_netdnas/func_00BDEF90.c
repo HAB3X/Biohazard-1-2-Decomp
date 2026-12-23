@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* BOTH GAMES | libraries > rsa > sslc > copy in netdnas > func_00BDEF90.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BDEF90.c */
 /* netdnas: builds the chain from a certificate to a self-signed root, first from the untrusted certificates and then
    from the store, reports what is missing through the verify callback, and runs the verification. The source path is
    ./crypto/x509/x509_vfy.c. SSL-C 2.1.0, the overlay's SSL library.

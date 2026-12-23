@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2
-/* BOTH GAMES | libraries > rsa > sslc > func_00BAD258.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BAD258.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
    crypto_sslc_digest_update: feeds data into the digest, through HMAC_Update for an HMAC context (type 3) and
    EVP_DigestUpdate otherwise.

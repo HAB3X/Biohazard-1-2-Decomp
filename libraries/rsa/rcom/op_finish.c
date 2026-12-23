@@ -1,5 +1,5 @@
-// cc: ee-gcc2.9-991111+as210 -O2 -G0 -DNO_ERR -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > rcom > op_finish.c */
+// cc: ee-gcc2.9-991111+as210 -O2 -G0 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > op_finish.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0 (op_finish.c). op_finish: final opcode of the RCOM BER interpreter. */
 
 #include "nethttp/rcom-1.1.0/op_ctx.h"

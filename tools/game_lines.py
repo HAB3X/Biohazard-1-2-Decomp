@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""End the comment above every function of the games' own C with the games that build it.
+"""End the comment above every function of the games' own C, and above every data table that is not for all the releases
+its file is for, with the releases that build it.
 
     python3 -I tools/game_lines.py            # counts them
     python3 -I tools/game_lines.py --mark     # writes the line where it is missing and corrects a wrong one
     python3 -I tools/game_lines.py --check    # changes nothing; fails when a line is missing or wrong
 
-The line is `Both games.`, `File 1 only.` or `File 2 only.` It comes from what the build reads, so it needs no disc: what
-each game compiles of a file (the preprocessor), what each game's programs contain (config/<ELF>/functions.tsv, under the
-names of the symbol lists) and what a game does not build from a shared file (config/<ELF>/<program>.shared_skip.txt).
-A small helper that no program lists belongs to the games whose functions use it. Run --mark after adding a function or
+The line is `Both games.`, `File 1 only.`, `File 2 only.` or a finer one such as `File 1 PAL only.` (docs/VERSIONS.md).
+It comes from what the build reads, so it needs no disc: what each game compiles of a file (the preprocessor), what each
+game's programs contain (config/<ELF>/functions.tsv, under the names of the symbol lists), what a game does not build
+from a shared file (config/<ELF>/<program>.shared_skip.txt), and for each release what its build defines and which
+programs its disc has (tools/versions.py). A small helper that no program lists belongs to the games whose functions use
+it. A table without its own line is for every release its file's sign names. Run --mark after adding a function or
 changing a skip list, then tools/bugs.py --write. Only comments change. Library code is left as it was.
 """
 import argparse
@@ -21,18 +24,24 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import csource  # noqa: E402
 import folders  # noqa: E402
 import functions as function_list  # noqa: E402
+import signs  # noqa: E402
 import todo  # noqa: E402
+import versions  # noqa: E402
 
-SAYS = csource.GAME_SAYS
 SHOWN = 10
 DEFINE = re.compile(r"(?m)^[ \t]*#[ \t]*define[ \t]+(\w+)[ \t]+(\w+)[ \t]*$")
 ASM_LABEL = re.compile(r'\b(\w+)\s*\([^;{}]*\)\s*(?:__asm__|asm)\s*\(\s*"(\w+)"')
 DIRECTIVE = re.compile(r"\s*#\s*(\w+)")
-FILE_SIGN = re.compile(r"/\* (?:FILE [12] ONLY|BOTH GAMES) \|")                # the first line of a file, not a function's
+FILE_SIGN = re.compile(rf"/\* {versions.SIGN} \|")                     # the first line of a file, not a function's
+SAYS = re.compile(versions.LINE)
+# a data definition outside any function: `static const s16 table[4] = {`, `Thing things[] = {`
+TABLE = re.compile(r"^(?!typedef\b|extern\b|return\b)[A-Za-z_][\w \t*]*?\b(\w+)[ \t]*(?:\[[^\]\n]*\][ \t]*)*=", re.M)
 EVIDENCE = re.compile(r"//\s*(?:src|cc|likely):")
 TRICK_NOTE = re.compile(r"(?:/\*|//)\s*match:")
 
-Defined = collections.namedtuple("Defined", "function compiled games")     # games is empty until it is known
+# games is empty until it is known; releases None means every release of those games
+Defined = collections.namedtuple("Defined", "function compiled games releases", defaults=(None,))
+Table = collections.namedtuple("Table", "name start")
 
 
 def what_games_have():
@@ -99,6 +108,48 @@ def with_helpers(found):
                 changed = True
     return {path: [d._replace(games=games[path, i] or d.compiled) for i, d in enumerate(defined)]
             for path, defined in found.items()}
+
+
+def with_releases(found, texts):
+    """{path: [Defined]} with the releases of each function: those of its games whose build keeps it (the defines of
+    config/versions.json) and whose disc has its program."""
+    out = {}
+    for path, defined in found.items():
+        if not defined:
+            out[path] = defined
+            continue
+        code = csource.parse(path, texts[path]).code
+        program = folders.program_of(path) if path.startswith("src/") else None
+        left = {r.name: versions.kept(code, r) for r in versions.RELEASES}
+        out[path] = [d._replace(releases=frozenset(
+            r.name for r in versions.RELEASES if r.game in d.games and r.name in versions.having([r.game], program)
+            and not csource.inside(left[r.name], d.function.start))) for d in defined]
+    return out
+
+
+def tables(path, text):
+    """[Defined] of the data tables of a file that need their own line: those under one comment that together are not
+    for every release the file's sign names, and those whose comment already has a line (so that it stays right)."""
+    parsed = csource.parse(path, text)
+    inside_functions = [(fn.start, fn.end) for fn in parsed.functions]
+    found = [Table(m[1], m.start()) for m in TABLE.finditer(parsed.code) if not csource.inside(inside_functions, m.start())]
+    if not found:
+        return []
+    whole = signs.releases(csource.ROOT / path)
+    left = {r.name: versions.kept(parsed.code, r) for r in versions.RELEASES}
+    lines = text.split("\n")
+    groups = collections.defaultdict(list)
+    for table in found:
+        releases = frozenset(r for r in whole if not csource.inside(left[r], table.start))
+        if releases:
+            at = text.count("\n", 0, table.start)
+            groups[comment_above(lines, at, table.name) or ("new", at)].append(Defined(table, set(), set(), releases))
+    out = []
+    for block, defined in groups.items():
+        union = frozenset().union(*(d.releases for d in defined))
+        if union != whole or block[0] != "new" and says_a_game(lines[block[0]:block[1] + 1]):
+            out += defined
+    return out
 
 
 def directive(line):
@@ -176,42 +227,54 @@ def start_of_new_comment(lines, at):
     return at
 
 
+def is_line(words):
+    return bool(SAYS.fullmatch(words))
+
+
+def releases_of(d):
+    """The releases a Defined is for: its own, else every release of its games."""
+    if d.releases is not None:
+        return d.releases
+    return frozenset(r.name for r in versions.RELEASES if r.game in d.games)
+
+
 def ended(block, says):
     """The lines of a comment with `says` as its last line."""
     indent = block[0][:len(block[0]) - len(block[0].lstrip())]
     if block[0].lstrip().startswith("//"):
-        keep = block[:-1] if block[-1].strip().removeprefix("//").strip() in SAYS.values() else block
+        keep = block[:-1] if is_line(block[-1].strip().removeprefix("//").strip()) else block
         return [*keep, f"{indent}// {says}"]
     inner = block[-1].rstrip().removesuffix("*/").rstrip()
     words = inner.strip().removeprefix("/*").removeprefix("*").strip()
     star = len(block) > 1 and block[1].lstrip().startswith("*") and not block[1].lstrip().startswith("*/")
     lead = indent + (" * " if star else "   ")
-    if words in SAYS.values():
+    if is_line(words):
         return [*block[:-1], (f"{indent}/* " if len(block) == 1 else lead) + f"{says} */"]
     if not inner.strip():                                    # the closing */ stands on its own line
         above = block[-2].strip().removeprefix("*").strip()
-        return [*block[:-2 if above in SAYS.values() else -1], lead + says, block[-1]]
+        return [*block[:-2 if is_line(above) else -1], lead + says, block[-1]]
     return [*block[:-1], inner, f"{lead}{says} */"]
 
 
 def marked(text, defined, stats=None):
-    """The file's text with the line at the end of each function's comment. stats counts what had to change: `new`
-    comments, lines `added` to a comment, wrong lines `corrected`."""
+    """The file's text with the line at the end of each function's or table's comment. stats counts what had to
+    change: `new` comments, lines `added` to a comment, wrong lines `corrected`."""
     lines = text.split("\n")
     stats = collections.Counter() if stats is None else stats
-    places = collections.defaultdict(set)                    # (first, end, new comment?) -> games
+    places = collections.defaultdict(set)                    # (first, end, new comment?) -> releases
     for d in defined:
         at = text.count("\n", 0, d.function.start)
         block = comment_above(lines, at, d.function.name)
         if block:
-            places[block[0], block[1] + 1, False] |= d.games
+            places[block[0], block[1] + 1, False] |= releases_of(d)
         else:
             at = start_of_new_comment(lines, at)
-            places[at, at, True] |= d.games
-    for (first, end, new), games in sorted(places.items(), reverse=True):
-        says = SAYS.get(tuple(sorted(games)))
-        if not says:
-            sys.exit(f"game_lines: no game builds the function at line {first + 1}: is it under an #if no game defines?")
+            places[at, at, True] |= releases_of(d)
+    for (first, end, new), releases in sorted(places.items(), reverse=True):
+        if not releases:
+            sys.exit(f"game_lines: no release builds what is at line {first + 1}: is it under an #if no release defines, "
+                     "or in a program no disc of its game has?")
+        says = versions.line(releases)
         if new:
             code = lines[first]
             lines.insert(first, f"{code[:len(code) - len(code.lstrip())]}/* {says} */")
@@ -225,10 +288,10 @@ def marked(text, defined, stats=None):
 
 
 def says_a_game(block):
-    """Whether the comment already ends with a game line (which is then the wrong one)."""
+    """Whether the comment already ends with a release line (which is then the wrong one)."""
     last = block[-1].strip().removesuffix("*/").strip().removeprefix("/*").removeprefix("//").strip(" *")
     previous = block[-2].strip().removeprefix("*").strip() if len(block) > 1 else ""
-    return last in SAYS.values() or (not last and previous in SAYS.values())
+    return is_line(last) or (not last and is_line(previous))
 
 
 def main():
@@ -243,23 +306,26 @@ def main():
         if not csource.is_library(path):
             texts[path] = (csource.ROOT / path).read_text(encoding="utf-8", errors="surrogateescape")
             found[path] = definitions(path, texts[path], listed, skipped)
-    found = with_helpers(found)
+    found = with_releases(with_helpers(found), texts)
+    data = {path: tables(path, texts[path]) for path in texts if signs.signs_it(path)}
     old, stats = [], collections.Counter()
-    for path, defined in found.items():
-        new = marked(texts[path], defined, stats)
+    for path in texts:
+        new = marked(texts[path], found[path] + data.get(path, []), stats)
         if new != texts[path]:
             old.append(path)
             if args.mark:
                 (csource.ROOT / path).write_text(new, encoding="utf-8", errors="surrogateescape")
-    todo_now = (f"{stats['new']:,} functions have no comment, {stats['added']:,} comments lack the line, "
+    todo_now = (f"{stats['new']:,} functions or tables have no comment, {stats['added']:,} comments lack the line, "
                 f"{stats['corrected']:,} have the wrong one")
     if args.check and old:
         sys.exit(f"game_lines: {todo_now}, in {len(old)} files; run tools/game_lines.py --mark:\n" +
                  "\n".join(old[:SHOWN]))
-    counts = collections.Counter(SAYS[tuple(sorted(d.games))] for defined in found.values() for d in defined)
+    counts = collections.Counter(versions.line(releases_of(d)) for defined in found.values() for d in defined)
+    marked_tables = sum(map(len, data.values()))
     written = f"; {todo_now}; {len(old)} files written" if args.mark else ""
     print(f"game_lines: {sum(counts.values()):,} functions: " +
-          ", ".join(f"{counts[says]:,} '{says}'" for says in SAYS.values()) + written)
+          ", ".join(f"{n:,} '{says}'" for says, n in counts.most_common()) +
+          f"; {marked_tables:,} tables with their own line" + written)
 
 
 if __name__ == "__main__":

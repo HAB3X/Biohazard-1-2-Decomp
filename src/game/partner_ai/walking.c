@@ -3,13 +3,11 @@
 /* SINGLE.BIN, the computer-controlled partner: setting off for a place, going from one place to the next, climbing and
    squeezing through on the way, and turning all that into the controller input of the frame. */
 #include "partner_ai.h"
+#include "enemy_ai.h"
+#include "walking_decls.h"
 
 extern void (*jtbl_00839490[])(DrawObjFull *obj); /* the moving steps' movements (by unk1054) */
-s32 Grid_ShortenSegment(const f32 *from, const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b,
-                  s32 *kind);
 s32 check_yaw_opposite_heading(DrawObjFull *obj, s32 a, f32 r);
-extern f32 gCameraPos[3];       /* the camera */
-extern f32 gCameraTarget[3];       /* and what it looks at */
 
 /* Each step of the partner's walk: on to the next place when it reaches the one it heads for
    (within 50, 100 when running); 1 when it has arrived, -1 when there is no way.
@@ -58,7 +56,7 @@ s32 advance_single_actor_navigation(DrawObjFull *obj) {
                 b.v[1] = 0.0f;
                 break;
             }
-            if (positions_not_strictly_within_radius(r, a.v, b.v) == 0) {
+            if (Dist_AtLeast(r, a.v, b.v) == 0) {
                 res = refresh_single_actor_route_and_action(obj);
             }
         }
@@ -74,7 +72,7 @@ s32 advance_single_actor_navigation(DrawObjFull *obj) {
             b.v[1] = 0.0f;
             break;
         }
-        if (positions_not_strictly_within_radius(r, a.v, b.v) == 0) {
+        if (Dist_AtLeast(r, a.v, b.v) == 0) {
             res = 1;
         }
     }
@@ -217,7 +215,7 @@ s32 set_single_actor_navigation_destination(DrawObjFull *obj, f32 *pos, s32 room
                         } else {
                             rr = 50.0f;
                         }
-                        if (positions_not_strictly_within_radius(rr, obj->pos, v) != 0) {
+                        if (Dist_AtLeast(rr, obj->pos, v) != 0) {
                             turn = 1;
                         }
                     }
@@ -251,7 +249,7 @@ void dispatch_single_waypoint_action(DrawObjFull *obj) {
     s32 i;
 
     if ((u8)obj->moveWay != (u8)obj->unk1056) {
-        if (obj->unk103A == 0) {
+        if (obj->wayBusy == 0) {
             obj->moveWay = obj->unk1056;
             for (i = 0; i < 4; i++) {
                 obj->moveSubStep[i] = 0;
@@ -263,8 +261,8 @@ void dispatch_single_waypoint_action(DrawObjFull *obj) {
     jtbl_00839490[(u8)obj->moveWay](obj);
 }
 
-/* Thinking step: going through the zone obj->unk1054 >> 8 names (a door or the like): (0, 1)
-   until derive_actor_steering_mode gets it there, (2) by what classify_interaction_status_from_room_masks_and_scene_slot_state_candidate says of it (2 done, 3-5 ..., 1 / 6
+/* Thinking step: going through the zone obj->moveWay >> 8 names (a door or the like): (0, 1)
+   until Partner_PickHeading gets it there, (2) by what Switch_GetStatus says of it (2 done, 3-5 ..., 1 / 6
    turn to it), into motion 10 or the 0x20000 state, (3) until it's through (or back to 2).
    Both games. */
 void run_waypoint_region_actions_3_4(DrawObjFull *obj) {
@@ -274,7 +272,7 @@ void run_waypoint_region_actions_3_4(DrawObjFull *obj) {
     Zone *z;
     s32 id;
 
-    z = find_region_object_for_actor(obj, (obj->moveWay >> 8) & 0xFF);
+    z = Partner_FindChosenZone(obj, (obj->moveWay >> 8) & 0xFF);
     if (z == NULL) {
         return;
     }
@@ -285,19 +283,19 @@ void run_waypoint_region_actions_3_4(DrawObjFull *obj) {
         id = z->u.id;
         dir = *(s32 *)&z->unk56[2] - 0x8000;
     }
-    k = classify_interaction_status_from_room_masks_and_scene_slot_state_candidate(id & 0xFFFF);
+    k = Switch_GetStatus(id & 0xFFFF);
     switch (obj->moveSubStep[0]) {
     case 0:
         obj->moveSubStep[0]++;
-        obj->unk103A = 1;
+        obj->wayBusy = 1;
         /* fall through */
     case 1:
 #ifdef VERSION_F2
         if (z->kind == 2 && k == 6) {
-            obj->unk103A = 0;
+            obj->wayBusy = 0;
         }
 #endif
-        r = derive_actor_steering_mode(obj, (obj->moveWay >> 8) & 0xFF);
+        r = Partner_PickHeading(obj, (obj->moveWay >> 8) & 0xFF);
         if (r == 0) {
             break;
         }
@@ -305,10 +303,10 @@ void run_waypoint_region_actions_3_4(DrawObjFull *obj) {
         obj->moveSubStep[0]++;
         /* fall through */
     case 2:
-        r = derive_actor_steering_mode(obj, (obj->moveWay >> 8) & 0xFF);
+        r = Partner_PickHeading(obj, (obj->moveWay >> 8) & 0xFF);
         switch (k) {
         case 2:
-            set_single_actor_action_and_clear_substates(obj, 0);
+            Partner_SetAction(obj, 0);
             return;
         case 3:
         case 4:
@@ -331,13 +329,13 @@ void run_waypoint_region_actions_3_4(DrawObjFull *obj) {
         } else if (obj->motionKind != 10 && !(obj->flags & 0x20000)) {
             break;
         }
-        obj->unk103A = 0;
+        obj->wayBusy = 0;
         obj->moveSubStep[0]++;
         /* fall through */
     case 3:
         if ((u8)obj->moveWay == 3) {
             if (obj->navResult == 1) {
-                set_single_actor_action_and_clear_substates(obj, 0);
+                Partner_SetAction(obj, 0);
                 return;
             }
         } else if (!(obj->flags & 0x10000)) {
@@ -373,7 +371,7 @@ s32 test_near_selected_waypoint_collision(DrawObjFull *obj) {
         case 0x80:
 #ifdef VERSION_F2   /* File 2: and only when it faces within 0xE39 of the heading kept at 0x1038 */
             if (flvecCalcDistance(obj->pos, hit) < 55.0f &&
-                flAbs((s16)(obj->unk92 - obj->wantHeading)) <= 0xE39 && check_yaw_opposite_heading(obj, 0x2000,
+                flAbs((s16)(obj->rot[1] - obj->wantHeading)) <= 0xE39 && check_yaw_opposite_heading(obj, 0x2000,
                         50.0f) != 0) {
 #else
         case 0x800:
@@ -392,7 +390,7 @@ s32 test_near_selected_waypoint_collision(DrawObjFull *obj) {
    zone of switch sw (its own heading for kinds 0/1/2/6, else toward it); 0 when it may walk
    on, 2 when it must turn first, -1 otherwise. sw -2: whether it faces unk1038 already.
    Both games. */
-s32 derive_actor_steering_mode(DrawObjFull *obj, s32 sw) {
+s32 Partner_PickHeading(DrawObjFull *obj, s32 sw) {
     s32 r = -1;
     Zone *z;
     u16 a;
@@ -405,13 +403,13 @@ s32 derive_actor_steering_mode(DrawObjFull *obj, s32 sw) {
         obj->wantHeading = get_yaw_between_points(obj->pos, obj->nextPos);
         r = 0;
     } else if (sw == -2) {
-        if ((u16)((u16)((u16)obj->unk92 - obj->wantHeading) + 0x800) < 0x1000) {
+        if ((u16)((u16)((u16)obj->rot[1] - obj->wantHeading) + 0x800) < 0x1000) {
             r = -1;
         } else {
             r = 2;
         }
     } else {
-        z = find_region_object_for_actor(obj, sw);
+        z = Partner_FindChosenZone(obj, sw);
         switch (z->kind) {
         default:
         case 3:
@@ -439,7 +437,7 @@ s32 derive_actor_steering_mode(DrawObjFull *obj, s32 sw) {
             a = FIELD(z, u16, 0x48);
             break;
         }
-        d = (u16)obj->unk92 - a;
+        d = (u16)obj->rot[1] - a;
         if (find_region_for_actor_condition(obj, D_0084E0A0, D_0023C264, sw) != 0) {
             r = -1;
             obj->unkFF2[1] = 1;
@@ -503,7 +501,7 @@ s32 derive_actor_steering_mode(DrawObjFull *obj, s32 sw) {
                 rr += flvecCalcDistance(c, p);
                 break;
             }
-            if (positions_not_strictly_within_radius(rr, obj->pos, c) != 0) {
+            if (Dist_AtLeast(rr, obj->pos, c) != 0) {
                 obj->wantHeading = get_yaw_between_points(obj->pos, obj->nextPos);
                 r = 0;
             } else {
@@ -538,7 +536,7 @@ void apply_actor_steering_flags(DrawObjFull *obj, s32 how) {
     default:
     case 0:
         h = obj->wantHeading;
-        d = (u16)obj->unk92 - h;
+        d = (u16)obj->rot[1] - h;
         if ((u16)(d - 0x7800) < 0x1000) {
             if (obj->motionKind != 5) {
                 obj->ctrl.cur |= 2;
@@ -553,7 +551,7 @@ void apply_actor_steering_flags(DrawObjFull *obj, s32 how) {
                 obj->ctrl.cur |= 4;
             }
         } else {
-            cam = func_00346C50(gCameraPos, gCameraTarget);
+            cam = Geom_HeadingTo(gCameraPos, gCameraTarget);
             obj->ctrl.rangle = obj->wantHeading - cam;
             obj->ctrl.rmag = 0x7F;
         }
@@ -567,7 +565,7 @@ void apply_actor_steering_flags(DrawObjFull *obj, s32 how) {
         break;
     case 2:
         h = obj->wantHeading;
-        d = (u16)obj->unk92 - h;
+        d = (u16)obj->rot[1] - h;
         if ((u16)(d + 0x100) > 0x200) {
             if (d < 0x8001) {
                 obj->ctrl.cur |= 8;
@@ -585,7 +583,7 @@ void apply_actor_steering_flags(DrawObjFull *obj, s32 how) {
         break;
     case 4:
         h = obj->wantHeading;
-        d = (u16)obj->unk92 - h;
+        d = (u16)obj->rot[1] - h;
         if ((u16)(d - 0x7800) < 0x1000) {
             if (obj->motionKind != 5) {
                 obj->ctrl.cur |= 2;
@@ -620,9 +618,9 @@ void apply_actor_steering_flags(DrawObjFull *obj, s32 how) {
    Both games. */
 void steer_single_waypoint_default_action(DrawObjFull *obj) {
     if (obj->navResult == 1) {
-        set_single_actor_action_and_clear_substates(obj, 0);
+        Partner_SetAction(obj, 0);
     } else {
-        apply_actor_steering_flags(obj, derive_actor_steering_mode(obj, -1));
+        apply_actor_steering_flags(obj, Partner_PickHeading(obj, -1));
     }
 }
 
@@ -637,13 +635,13 @@ void run_waypoint_actions_1_2_8_9(DrawObjFull *obj) {
     switch (obj->moveSubStep[0]) {
     case 0:
         obj->moveSubStep[0]++;
-        obj->unk103A = 1;
+        obj->wayBusy = 1;
         /* fallthrough */
     case 1:
         if (obj->motionKind == 0x1A) {
             obj->moveSubStep[0]++;
         } else {
-            r = derive_actor_steering_mode(obj, (u8)(obj->moveWay >> 8));
+            r = Partner_PickHeading(obj, (u8)(obj->moveWay >> 8));
             if (r == -1) {
                 obj->unkFF2[1] = 1;     /* 0xFF3 */
             } else if (obj->stuckTime >= 0x1E) {
@@ -693,14 +691,14 @@ void run_waypoint_actions_1_2_8_9(DrawObjFull *obj) {
         /* fallthrough */
     case 3:
         if (obj->navResult == 1) {
-            set_single_actor_action_and_clear_substates(obj, 0);
+            Partner_SetAction(obj, 0);
         } else {
-            obj->unk103A = 0;
+            obj->wayBusy = 0;
             obj->moveSubStep[0]++;
         }
         break;
     case 4:
-        set_single_actor_action_and_clear_substates(obj, 0);
+        Partner_SetAction(obj, 0);
         break;
     }
     apply_actor_steering_flags(obj, r);
@@ -714,20 +712,20 @@ void single_actor_idle_action_noop(DrawObjFull *obj) {
 /* Moving step: takes the zone of way unk1054's high byte and moves by it; gives up when there is none.
    Both games. */
 void run_waypoint_condition_action_5(DrawObjFull *obj) {
-    Zone *z = find_region_object_for_actor(obj, (obj->moveWay >> 8) & 0xFF);
+    Zone *z = Partner_FindChosenZone(obj, (obj->moveWay >> 8) & 0xFF);
     s32 r;
 
     if (z == NULL) {
-        set_single_actor_action_and_clear_substates(obj, 0);
+        Partner_SetAction(obj, 0);
         return;
     }
     /* match: a switch with default first leaves the original's unfilled delay slots; if/else fills them. */
     switch (z->unk31) {
     default:
-        r = derive_actor_steering_mode(obj, -1);
+        r = Partner_PickHeading(obj, -1);
         break;
     case 0:
-        r = derive_actor_steering_mode(obj, (obj->moveWay >> 8) & 0xFF);
+        r = Partner_PickHeading(obj, (obj->moveWay >> 8) & 0xFF);
         if (r == -1) {
             obj->unkFF2[1] = 1;
         }
@@ -744,12 +742,12 @@ void run_single_waypoint_actions_six_seven(DrawObjFull *obj) {
     switch (obj->moveSubStep[0]) {
     case 0:
         obj->moveSubStep[0]++;
-        obj->unk103A = 1;
+        obj->wayBusy = 1;
     case 1:
         if (obj->motionKind == 0x27) {
             obj->moveSubStep[0]++;
         } else {
-            how = derive_actor_steering_mode(obj, (obj->moveWay >> 8) & 0xFF);
+            how = Partner_PickHeading(obj, (obj->moveWay >> 8) & 0xFF);
             if (how == -1) {
                 obj->unkFF2[1] = 1;
             }
@@ -757,7 +755,7 @@ void run_single_waypoint_actions_six_seven(DrawObjFull *obj) {
         }
     case 2:
         if (obj->motionKind == 0x27) {
-            if ((u16)((u16)obj->unk92 - get_yaw_between_points(obj->pos, obj->nextPos)) > 0x8000) {
+            if ((u16)((u16)obj->rot[1] - get_yaw_between_points(obj->pos, obj->nextPos)) > 0x8000) {
                 obj->wantHeading = 0;
             } else {
                 obj->wantHeading = 1;
@@ -765,9 +763,9 @@ void run_single_waypoint_actions_six_seven(DrawObjFull *obj) {
             obj->unkFF2[0] = 0;
             how = 3;
         } else if (obj->navResult == 1) {
-            set_single_actor_action_and_clear_substates(obj, 0);
+            Partner_SetAction(obj, 0);
         } else {
-            obj->unk103A = 0;
+            obj->wayBusy = 0;
             obj->wantHeading = get_yaw_between_points(obj->pos, obj->nextPos);
             how = 0;
         }
@@ -785,12 +783,12 @@ void run_single_waypoint_action_ten(DrawObjFull *obj) {
     case 0:
         obj->moveSubStep[0]++;
     case 1:
-        how = derive_actor_steering_mode(obj, (obj->moveWay >> 8) & 0xFF);
+        how = Partner_PickHeading(obj, (obj->moveWay >> 8) & 0xFF);
         if (how == -1) {
             obj->unkFF2[1] = 1;
         }
         if (obj->navResult == 1) {
-            set_single_actor_action_and_clear_substates(obj, 0);
+            Partner_SetAction(obj, 0);
         }
         break;
     }
@@ -806,7 +804,7 @@ void run_waypoint_actions_11_12(DrawObjFull *obj) {
     case 0:
         obj->moveSubStep[0]++;
     case 1:
-        how = derive_actor_steering_mode(obj, (obj->moveWay >> 8) & 0xFF);
+        how = Partner_PickHeading(obj, (obj->moveWay >> 8) & 0xFF);
         if (how == -1) {
             obj->unkFF2[1] = 1;
         }
@@ -823,12 +821,12 @@ void run_single_waypoint_action_thirteen(DrawObjFull *obj) {
     switch (obj->moveSubStep[0]) {
     case 0:
         obj->moveSubStep[0]++;
-        obj->unk103A = 1;
+        obj->wayBusy = 1;
     case 1:
         if (obj->motionKind == 0x31) {
             obj->moveSubStep[0]++;
         } else {
-            how = derive_actor_steering_mode(obj, (obj->moveWay >> 8) & 0xFF);
+            how = Partner_PickHeading(obj, (obj->moveWay >> 8) & 0xFF);
             if (how == -1) {
                 obj->unkFF2[1] = 1;
             }
@@ -836,7 +834,7 @@ void run_single_waypoint_action_thirteen(DrawObjFull *obj) {
         }
     case 2:
         if (obj->motionKind == 0x31) {
-            if ((u16)((u16)obj->unk92 - get_yaw_between_points(obj->pos, obj->nextPos)) > 0x8000) {
+            if ((u16)((u16)obj->rot[1] - get_yaw_between_points(obj->pos, obj->nextPos)) > 0x8000) {
                 obj->wantHeading = 0;
             } else {
                 obj->wantHeading = 1;
@@ -844,9 +842,9 @@ void run_single_waypoint_action_thirteen(DrawObjFull *obj) {
             obj->unkFF2[0] = 0;
             how = 3;
         } else if (obj->navResult == 1) {
-            set_single_actor_action_and_clear_substates(obj, 0);
+            Partner_SetAction(obj, 0);
         } else {
-            obj->unk103A = 0;
+            obj->wayBusy = 0;
             obj->wantHeading = get_yaw_between_points(obj->pos, obj->nextPos);
             how = 0;
         }
@@ -863,7 +861,7 @@ void clear_substates_and_snap_to_node(DrawObjFull *obj) {
     for (i = 0; i < 4; i++) {
         obj->moveSubStep[i] = 0;
     }
-    obj->unk103A = 0;
+    obj->wayBusy = 0;
 #ifdef VERSION_F2
     if (!(obj->status & 0x40)) {
 #else
@@ -876,7 +874,7 @@ void clear_substates_and_snap_to_node(DrawObjFull *obj) {
 /* Back to moving step 0.
    Both games. */
 void reset_single_actor_action_to_zero(DrawObjFull *obj) {
-    set_single_actor_action_and_clear_substates(obj, 0);
+    Partner_SetAction(obj, 0);
 }
 
 #pragma push
@@ -884,7 +882,7 @@ void reset_single_actor_action_to_zero(DrawObjFull *obj) {
 /* Sends the partner to the nearest other place without a switch that it can reach, and starts it
    walking there; not from a place whose own mark (unk3C) holds it.
    Both games. */
-void relocate_single_actor_to_admitted_plain_node_candidate(DrawObjFull *obj) {
+void Partner_WalkToNearestPlace(DrawObjFull *obj) {
     SglPlace *pl;
     s32 i;
     s32 j;
@@ -895,8 +893,8 @@ void relocate_single_actor_to_admitted_plain_node_candidate(DrawObjFull *obj) {
     f32 d;
     F3 posA;
     F3 posB;
-    s8 ids[0x80];
-    f32 cost[0x80];
+    s8 ids[128];
+    f32 cost[128];
 
     pl = &gPartnerRooms[obj->room].places[obj->waitPlace];
     if (pl->sw == -1) {
@@ -945,8 +943,8 @@ void relocate_single_actor_to_admitted_plain_node_candidate(DrawObjFull *obj) {
     }
     obj->waitPlace = ids[0];
     copy_single_room_node_xyz(obj->pos, obj->room, obj->waitPlace);
-    set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
-    set_single_actor_action_and_clear_substates(obj, 0);
+    Partner_SetGoal(obj, 0);
+    Partner_SetAction(obj, 0);
     obj->motionKind = 0;
 }
 

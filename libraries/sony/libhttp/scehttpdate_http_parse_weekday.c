@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > sony > libhttp > scehttpdate_http_parse_weekday.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttpdate_http_parse_weekday.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpdate.c).
    wkday: the day number of an abbreviated weekday name. */
 

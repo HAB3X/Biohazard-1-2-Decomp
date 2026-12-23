@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* BOTH GAMES | libraries > rsa > sslc > func_00BB3380.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BB3380.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    ERR_put_error: records an error code with its source file (directories stripped) and line in the thread's ring of
    recent errors. Derived from SSLeay / OpenSSL (notice below). */

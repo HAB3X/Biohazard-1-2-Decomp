@@ -1,0 +1,16 @@
+#: enum CrowAction
+#: header act_crow.h
+#: about The actions of the enemy in src/game/enemies/crow: act[0], the row of its action table. Made by
+#: about tools/enums.py --actions from the tables in its step_tables files: an action is named after the
+#: about function in its row, so a better function name gives a better action name. Rows whose function
+#: about has no proper name yet are not listed.
+#: self Thing,Enemy,ActorF2,ActorD act[0] under src/game/enemies/crow/
+#: review Thing,Enemy,ActorF2,ActorD act[0] under src/game/enemies/crow/
+value	name	games	confidence	evidence
+1	CROW_ACT_RUN_MOVE_ACTION	f1	good	step_tables_f1.c: entry 1 of the action table D_006D7F90 is Crow_RunMoveAction
+1	CROW_ACT_STEP_WITH_INTEREST10	f2	lead	step_tables_f2.c: entry 1 of the action table D_0071A160 is Enemy_StepWithInterest10 (a name marked guess)
+2	CROW_ACT_ATTACK	f1	good	step_tables_f1.c: entry 2 of the action table D_006D7F90 is Crow_Attack
+2	CROW_ACT_ATTACK_F2	f2	good	step_tables_f2.c: entry 2 of the action table D_0071A160 is Crow_AttackF2
+3	CROW_ACT_RUN_HURT_ACTION	f1	good	step_tables_f1.c: entry 3 of the action table D_006D7F90 is Crow_RunHurtAction
+4	CROW_ACT_DOWN	f1	good	step_tables_f1.c: entry 4 of the action table D_006D7F90 is Crow_Down
+5	CROW_ACT_WAITING	f1	good	step_tables_f1.c: entry 5 of the action table D_006D7F90 is Crow_Waiting

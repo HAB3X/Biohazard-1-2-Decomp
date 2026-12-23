@@ -4,27 +4,27 @@
    zombie that waits hidden for its enemy set or for an event flag. */
 #include "thing.h"
 #include "gamedecl.h"
+#include "actor_step.h"
+#include "regis_licker.h"
+#include "game_enemies_alpha_hunter_decls.h"
+#include "game_enemies_licker_decls.h"
 
-extern u8 gFrameStep;          /* frames per game frame */
-extern u8 gEnemySetsReleased[];
-extern u8 gEnemySetsStartDelay[];
-extern u32 gEventFlags[];       /* the event flags */
 
-s32 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-void activate_actor_animation_track_banks(Thing *t);
+s32 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
+void Actor_SetTrackRestartMarks(Thing *t);
 void EvFlag_PutAsOurs();
-void Enemy_EnterState(Thing *t, s32 act, s32 step);
+void Enemy_EnterAction(Thing *t, s32 act, s32 step);
 void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 mode);
 void Zombie_SetMotionFromFrame(Thing *t, s32 motion, s8 mode, f32 frame);
 void Enemy_ClearAndSendEvent(Thing *t, s32 flag);
 void Zombie_SetMotion(Thing *t, s32 motion, s8 mode);
-void Enemy_SaveStateAndEndAction(Thing *t);
+void Enemy_SaveOldActionAndEnd(Thing *t);
 
 /* The entrance's own byte: its wait in seconds or its event flag. */
 typedef struct {
     u8 pad0[0xBB1];
     u8 value; /* 0xBB1 */
-} EntranceThing;
+} EntranceEnemy;
 
 /* Action 5, timed entrance: it stays hidden until its enemy set is ready and takes that set's delay; then it shows
    itself and walks for a time its parameters name, plays its next motion and gets up (action 4, step 0xC); when the
@@ -61,41 +61,42 @@ void Zombie_HideThenWalkAndGetUp(Thing *t) {
                 Zombie_SetMotionBlend(t, 0x36, 0);
             } else {
                 t->act[2]++;
-                t->timer1 = ((EntranceThing *)t)->value * 0x3C / gFrameStep;
+                t->timer1 = ((EntranceEnemy *)t)->value * 0x3C / gFrameStep;
                 Zombie_SetMotion(t, 8, 0);
-                activate_actor_animation_track_banks(t);
+                Actor_SetTrackRestartMarks(t);
             }
         }
         break;
     case 2:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         left = t->timer1 - 1;
         t->timer1 = left;
         if (left <= 0) {
-            Enemy_SaveStateAndEndAction(t);
+            Enemy_SaveOldActionAndEnd(t);
         }
         break;
     case 3:
-        if ((s8)tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if ((s8)Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->act[2]++;
             Zombie_SetMotionBlend(t, 8, 0);
         }
         break;
     case 4:
-        if ((s8)tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if ((s8)Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->act[2]++;
             Zombie_SetMotionBlend(t, 0x68, 0);
         }
         break;
     case 5:
-        if ((s8)tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
-            Enemy_EnterState(t, 4, 0xC);
+        if ((s8)Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+            Enemy_EnterAction(t, 4, 0xC);
         }
         break;
     }
 }
 
-/* File 1 only. */
+/* Tells whether event flag id is set in the global event-flag table (a bit array of 32 flags per word).
+   File 1 only. */
 static inline s32 EvFlagIsSet(s32 id) {
     u8 b = id;
     u32 word = gEventFlags[b >> 5];
@@ -120,8 +121,8 @@ void Zombie_StandThenRaiseFlag(Thing *t) {
     case 0:
         t->act[2]++;
         t->visible = 1;
-        if (((EntranceThing *)t)->value != 0) {
-            if (EvFlagIsSet(((EntranceThing *)t)->value)) {
+        if (((EntranceEnemy *)t)->value != 0) {
+            if (EvFlagIsSet(((EntranceEnemy *)t)->value)) {
                 t->act[2] = 3;
                 Zombie_SetMotionBlend(t, 0, 0);
                 Enemy_ClearAndSendEvent(t, 1);
@@ -129,22 +130,22 @@ void Zombie_StandThenRaiseFlag(Thing *t) {
             }
         }
         Zombie_SetMotionFromFrame(t, 0x58, 0, (f32)(s32)(random_number(1) % 0x50));
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         if (gEnemySetsReleased[t->set * 0x60] != 0) {
             t->act[2]++;
             t->timer1 = (s16)gEnemySetsStartDelay[t->set * 0x60] * 0x3C / gFrameStep;
         }
         break;
     case 2:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         left = t->timer1 - 1;
         t->timer1 = left;
         if (left <= 0) {
             t->act[2]++;
-            id = ((EntranceThing *)t)->value;
+            id = ((EntranceEnemy *)t)->value;
             if (id != 0) {
                 flag = id;
                 if (!EvFlagIsSet(flag)) {
@@ -156,8 +157,8 @@ void Zombie_StandThenRaiseFlag(Thing *t) {
         }
         break;
     case 3:
-        if ((s8)tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
-            Enemy_EnterState(t, 1, 1);
+        if ((s8)Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
+            Enemy_EnterAction(t, 1, 1);
         }
         break;
     }

@@ -12,13 +12,12 @@
 #include "options.h"
 #include "vu0.h"
 #include "regis_licker.h"
+#include "gamma_hunter.h"
+#include "gamma_hunter_f1.h"
+#include "game_enemies_licker_decls.h"
+#include "game_enemies_regis_licker_decls.h"
 
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-void activate_actor_animation_track_banks(Thing *t);
-void attach_contact_descriptor_from_three_banks_to_owner_packet(Thing *t, s32 bank, s32 a);
-extern f32 gEnemySpeedsColumn2[][3];
 
-void RegisLicker_StartMotion(Thing *t, s32 motion, f32 start);
 
 
 /* Action 2, step 1: shoots its tongue toward the target's bone with motion 5, rotates the head bone toward the goal
@@ -40,7 +39,7 @@ void RegisLicker_TongueSnare(Thing *t) {
     case 0:
         t->act[2]++;
         RegisLicker_StartMotion(t, 5, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         *(RegisVec3 *)t->goalPos = *(RegisVec3 *)((RegisBones *)target->model)->targetBone->world[3];
         t->vel[0] = (t->pos[0] - t->goalPos[0]) / 38.0f * gFrameStep;
         t->vel[1] = 0.0f;
@@ -53,12 +52,12 @@ void RegisLicker_TongueSnare(Thing *t) {
         t->unkC40 = dist / (headPos.v[1] - t->goalPos[1]);
         t->grabAnswer = 0;
         t->contactFlags &= ~1;
-        attach_contact_descriptor_from_three_banks_to_owner_packet(t, 0x3F, 1);
+        Sound_StartFromBank(t, 0x3F, 1);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
+        if (Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
             RegisLicker_ChooseNextAction(t);
-        } else if (t->grabAnswer == 1 && Thing_TakeCandidateTarget(t) != 0) {
+        } else if (t->grabAnswer == 1 && Enemy_TakeCandidateTarget(t) != 0) {
             RegisLicker_SetAction(t, 2, 2);
         }
         headPos = *(RegisVec3 *)((RegisBones *)t->model)->headBone->world[3];
@@ -66,12 +65,12 @@ void RegisLicker_TongueSnare(Thing *t) {
         if (dir[0] != 0.0f || dir[1] != 0.0f || dir[2] != 0.0f) {
             flvecRotY(dir, kTwoPi * (f32)(s32)(u16)(-t->rot[1]) / 65536.0f);
             flvecNormalize(dir);
-            build_direction_pair_quaternion_from_normalized_sum_candidate(baseAxis.v, dir, q);
+            Quat_FromDirections(baseAxis.v, dir, q);
             flQuatCnv(q, &m);
             flmatMul33_2(((RegisBones *)t->model)->headBone->local, &m);
         }
         if (!(t->motionTracks[0].frame < 40.0f)) {
-            func_003404F0(t->goalPos, t->goalPos, t->vel);
+            Vec3_Add(t->goalPos, t->goalPos, t->vel);
         }
         if (t->unkC40 != 1.0f) {
             f32 s;
@@ -107,7 +106,7 @@ void RegisLicker_PullHeldVictim(Thing *t) {
     case 0:
         t->act[2]++;
         RegisLicker_StartMotion(t, 6, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         t->timer1 = 4;
         ((RegisView *)t)->unkD32 = 1;
         break;
@@ -123,13 +122,13 @@ void RegisLicker_PullHeldVictim(Thing *t) {
         if (t->grabAnswer == 4 || ((RegisView *)target)->grabMotion != 0xB0) {
             t->act[2]++;
             RegisLicker_StartMotion(t, 7, 0.0f);
-        } else if (tick_actor_animation_tracks_candidate(t, 1.0f) == 2 && --t->timer1 <= 0) {
+        } else if (Actor_AdvanceMotionTracks(t, 1.0f) == 2 && --t->timer1 <= 0) {
             t->act[2]++;
             target->grabAnswer = 0x63;
             RegisLicker_StartMotion(t, 7, 0.0f);
         }
         if (t->motionTracks[0].frame == 10.0f) {
-            task = create_callback_task(t, task_copy_anchor_matrices_and_delay_offset_for_f6_motion_windows_candidate);
+            task = create_callback_task(t, Task_CopyTargetAnchor);
             if (task != NULL) {
                 ((RegisView *)t)->unkD32 = 0;
                 task->kind = 0x23;
@@ -141,7 +140,7 @@ void RegisLicker_PullHeldVictim(Thing *t) {
         flmatScaleFactor33((Mat44 *)((RegisBones *)t->model)->scaleBone->local, 1.0f, 1.0f, t->unkC40);
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             if (t->hp > 0) {
                 RegisLicker_ChooseNextAction(t);
             } else {

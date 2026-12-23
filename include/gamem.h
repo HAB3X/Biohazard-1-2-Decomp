@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > gamem.h */
 #ifndef GAMEM_H
 #define GAMEM_H
 #include "common.h"

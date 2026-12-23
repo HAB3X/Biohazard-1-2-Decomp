@@ -1,4 +1,4 @@
-/* BOTH GAMES | libraries > access > ask kana kanji > imeu.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > access > ask kana kanji > imeu.c */
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): the priority of a clause's candidates, and the kinds
    of ASCII characters.
    C from Monster Hunter's decomp (mh1-xbox, MIT licence, Copyright (c) 2026 itsbigcforme67 and the mh1-xbox

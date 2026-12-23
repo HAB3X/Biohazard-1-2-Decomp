@@ -7,22 +7,16 @@
 #include "options.h"
 #include "task.h"
 #include "tim2.h"
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 byNumber);
+#include "collection_f2.h"
+#include "engine_starting_up_decls.h"
 extern u32 D_00306650[];    /* (Options) the event list */
 extern u32 D_00306654[];
-extern char D_00247470[];
-extern char D_002474A0[];
 /* Texture file names, by texture id range (see build_texture_file_name); kind 0 is a texture (DATA\ROM\TEX\
    ... .TEX), 1 a model (DATA\ROM\MODEL\...). */
-extern char *gAssetNamePrefixes[2];
-extern char gAssetFileName[];   /* the name */
-extern char kTexSuffix[];   /* ".TEX" */
-extern char D_002472C0[];
-extern char D_002472D0[];
 
 /* Builds the file name of asset n of the given kind, in File 2's format, in a shared text buffer and returns it.
    File 2 only. */
-char *func_001D4060(s32 n, s32 kind) {
+char *Effect_MakeFileNameF2(s32 n, s32 kind) {
     sprintf(gAssetFileName, D_002472C0, gAssetNamePrefixes[kind], n);
     if (kind == 0) {
         strcat(gAssetFileName, kTexSuffix);
@@ -33,7 +27,7 @@ char *func_001D4060(s32 n, s32 kind) {
 /* Builds the file name of asset n of the given kind, in File 2's second format, in a shared text buffer and
    returns it.
    File 2 only. */
-char *func_001D40D0(s32 n, s32 kind) {
+char *Effect_MakeDefFileNameF2(s32 n, s32 kind) {
     sprintf(gAssetFileName, D_002472D0, gAssetNamePrefixes[kind], n);
     if (kind == 0) {
         strcat(gAssetFileName, kTexSuffix);

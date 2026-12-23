@@ -2,6 +2,12 @@
 /* Pinned bite, ballistic recoil, downed twitching, target action choice, and hit reaction for Cerberus (type 2). */
 
 #include "dog_f1.h"
+#include "crow_actions.h"
+#include "game_enemies_dog_file_types.h"
+#include "game_enemies_dog_decls.h"
+#include "game_enemies_licker_decls.h"
+#include "enums/act_dog.h"
+#include "enums/floor_kind.h"
 
 /* Action 2, step 2. Pins its target at a character-scaled offset in motion 0x18, takes 500 damage if shaken off with
    grabAnswer 5, or releases after 4 bite cycles into motion 0x19 before exiting by slope pitch.
@@ -22,7 +28,7 @@ void Dog_BiteHeldTarget(Thing *t) {
         } else {
             t->act[2]++;
             Dog_ChangeMotion(t, 0x18, 0.0f);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
             t->timer1 = 4;
             ofs = D_006DA988;
             if (target->set == 1) {
@@ -44,20 +50,20 @@ void Dog_BiteHeldTarget(Thing *t) {
             Dog_ChangeMotion(t, 0x1B, 0.0f);
         } else if (t->grabAnswer == 4 || target->motionKind != 0xB0) {
             t->act[2] = 3;
-            t->unkC82 = 1;
+            t->skipRootMotion = 1;
             Dog_ChangeMotion(t, 0x19, 0.0f);
-        } else if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) == 2 && --t->timer1 <= 0) {
+        } else if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 2 && --t->timer1 <= 0) {
             t->act[2]++;
             target->grabAnswer = 0x63;
         }
         break;
     case 2:
         t->act[2]++;
-        t->unkC82 = 1;
+        t->skipRootMotion = 1;
         Dog_ChangeMotion(t, 0x19, 0.0f);
         break;
     case 3:
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (t->rot[0] != 0) {
                 Dog_StartAction(t, 3, 5);
             } else {
@@ -110,14 +116,14 @@ void Dog_StepBallisticRecoil(Thing *t) {
     case 1:
         t->noFloor = 1;
         dog->recoilVel[1] -= t->accel[1];
-        func_003404F0(t->pos, t->pos, dog->recoilVel);
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 18.0f / (f32)t->timer1) > 0) {
+        Vec3_Add(t->pos, t->pos, dog->recoilVel);
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 18.0f / (f32)t->timer1) > 0) {
             t->act[2]++;
             Dog_ChangeMotion(t, 0x23, 0.0f);
         }
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->pos[1] = t->floorY;
             if (t->rot[0] != 0) {
                 Dog_StartAction(t, 3, 5);
@@ -151,7 +157,7 @@ void Dog_LieDownAndTwitch(Thing *t) {
         Dog_ChangeMotion(t, 0x2B, 102.0f);
         Enemy_ForgetTargets(t);
         if (t->timer1 < 0) {
-            refresh_actor_control_and_snapshot_current_substate_candidate(t);
+            Enemy_StartReactionTimer(t);
             t->act[2] = 2;
             t->hp = 0;
         }
@@ -164,7 +170,7 @@ void Dog_LieDownAndTwitch(Thing *t) {
             t->act[2] = 3;
             Dog_ChangeMotion(t, 0x27, 0.0f);
         }
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, 0.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f);
         break;
     case 2:
         if (--t->timer3 < 0) {
@@ -174,12 +180,12 @@ void Dog_LieDownAndTwitch(Thing *t) {
         if (gEnemySetTimer[t->set] == 0xFF) {
             Dog_StartAction(t, 4, 2);
         }
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, 0.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f);
         break;
     case 3:
     case 4:
         t->timer1--;
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2] -= 2;
             t->timer3 = ((random_number(1) % 120) + 60) / gFrameStep;
             Dog_ChangeMotion(t, 0x2B, 102.0f);
@@ -204,7 +210,7 @@ void Dog_ChooseTargetAction(Thing *t) {
         return;
     }
     if (((DogTargetFlags *)target)->targetFlags & 0x02000000) {
-        t->act[0] = 1;
+        t->act[0] = DOG_ACT_RUN_MOVE_ACTION;
         if (random_number(1) & 1) {
             t->act[1] = 10;
         } else {
@@ -212,16 +218,16 @@ void Dog_ChooseTargetAction(Thing *t) {
         }
         return;
     }
-    diff = Enemy_GetRawPlayerAngle(t, (s8)target->kind) - target->rot[1];
+    diff = Enemy_GetRawPlayerAngle(&t->actor, (s8)target->kind) - target->rot[1];
     if (!(t->targetDist < 300.0f) &&
-        test_and_apply_related_actor_interaction_admission_candidate(
+        Npc_MayInteractWith(
             t, (DrawObjFull *)target, 0x1554, 0x11, 500.0f) != 0) {
-        t->act[0] = 2;
+        t->act[0] = DOG_ACT_ATTACK;
         t->act[1] = 0;
-    } else if (test_and_apply_related_actor_interaction_admission_candidate(
+    } else if (Npc_MayInteractWith(
                    t, (DrawObjFull *)target, 0x2AA8, 0x11, 200.0f) != 0) {
-        t->act[0] = 2;
-        if (test_actor_and_related_flag176_bit_zero_candidate(t) == 0) {
+        t->act[0] = DOG_ACT_ATTACK;
+        if (test_actor_target_floor_bit_clear(t) == 0) {
             t->act[1] = 0;
         } else if (t->rot[0] == 0 && diff < 0x4000 && diff > -0x4000) {
             t->act[1] = 1;
@@ -229,7 +235,7 @@ void Dog_ChooseTargetAction(Thing *t) {
             t->act[1] = 0;
         }
     } else {
-        t->act[0] = 1;
+        t->act[0] = DOG_ACT_RUN_MOVE_ACTION;
         if (target->motionKind == 3) {
             t->act[1] = 5;
         } else if (!(t->targetDist <= 800.0f)) {
@@ -245,7 +251,7 @@ void Dog_ChooseTargetAction(Thing *t) {
             if (r < 2) {
                 t->act[1] = 12;
                 t->timer3 = 1;
-                if (test_actor_and_related_flag176_bit_zero_candidate(t) == 0) {
+                if (test_actor_target_floor_bit_clear(t) == 0) {
                     t->act[1] = 0;
                 } else if (t->targetDist < 300.0f && diff < 0x4000 && diff > -0x4000) {
                     t->act[3] = 1;
@@ -278,7 +284,7 @@ s32 Dog_TakeHit(Thing *t) {
     gHitEffects[t->hitKind](t, 2);
     request_spatial_actor_sound_bank12(t, 6, 0);
     if (t->damage > 0) {
-        clear_class_zero_actor_d2c_word_candidate((DrawObjFull *)hit);
+        Player_ClearFrameCounterD2C((DrawObjFull *)hit);
     }
     res = Enemy_ApplyHitDamage(t, hit, 1000);
     if (res == 1) {
@@ -289,7 +295,7 @@ s32 Dog_TakeHit(Thing *t) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
     act0 = t->act[0];
-    if (act0 == 2) {
+    if (act0 == DOG_ACT_ATTACK) {
         t->contactFlags |= 1;
         if (t->act[1] == 2) {
             if (t->act[2] < 2) {
@@ -303,36 +309,36 @@ s32 Dog_TakeHit(Thing *t) {
             return 2;
         }
         if (t->act[1] == 0) {
-            t->act[0] = 3;
+            t->act[0] = DOG_ACT_RUN_HURT_ACTION;
             t->act[1] = 4;
         } else {
-            t->act[0] = 3;
+            t->act[0] = DOG_ACT_RUN_HURT_ACTION;
             t->act[1] = 1;
         }
-    } else if (act0 == 3) {
+    } else if (act0 == DOG_ACT_RUN_HURT_ACTION) {
         if (res != 0) {
-            t->act[0] = 3;
+            t->act[0] = DOG_ACT_RUN_HURT_ACTION;
             t->act[1] = 1;
         } else {
             Knockback_StartRandomPair(D_0023AB10, (Knock *)t->unkCD8);
             return 2;
         }
-    } else if (act0 == 4) {
+    } else if (act0 == DOG_ACT_RUN_DOWN_ACTION) {
         if (res == 1 && (t->act[1] == 2 || t->act[1] == 3)) {
-            t->act[0] = 4;
+            t->act[0] = DOG_ACT_RUN_DOWN_ACTION;
             t->act[1] = 0;
         } else if (t->act[1] == 1 && res == 1) {
-            t->act[0] = 4;
+            t->act[0] = DOG_ACT_RUN_DOWN_ACTION;
             t->act[1] = 0;
         } else {
-            t->act[0] = 4;
+            t->act[0] = DOG_ACT_RUN_DOWN_ACTION;
             t->act[1] = 4;
         }
-    } else if (act0 == 1 && t->act[1] == 5) {
-        t->act[0] = 3;
+    } else if (act0 == DOG_ACT_RUN_MOVE_ACTION && t->act[1] == 5) {
+        t->act[0] = DOG_ACT_RUN_HURT_ACTION;
         t->act[1] = 3;
     } else {
-        t->act[0] = 3;
+        t->act[0] = DOG_ACT_RUN_HURT_ACTION;
         if (t->hitStrength == 0) {
             t->act[1] = 0;
         } else {
@@ -344,15 +350,7 @@ s32 Dog_TakeHit(Thing *t) {
     return 1;
 }
 
-typedef struct {
-    f32 v[4];
-} DogScaleRow;
 
-extern u32 gEventFlags[];
-extern u8 D_0071A05A[];
-extern DogScaleRow D_006DA9A0;
-void EvFlag_PutAsOurs(s32 id, s32 on);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
 
 /* Action 5, step 3: the dog appears (motion 0x14 from frame 18), raises event flag params[5] if it is clear and takes
    its size from D_006DA9A0 by params[6]. Then, with motion 0x15, it falls to the floor in at least 14 frames (a jump
@@ -386,14 +384,14 @@ void Dog_DropInStep(Thing *t) {
         dog->recoilVel[1] = 0.0f;
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++;
         }
         break;
     case 2:
         t->act[2]++;
         Dog_ChangeMotion(t, 0x15, 0.0f);
-        if (t->floorKind != 0xFF) {
+        if (t->floorKind != FLOOR_KIND_NONE) {
             dy = t->pos[1] - t->floorY;
             if (dy == 0.0f) {
                 dy = D_00239E14;
@@ -412,12 +410,12 @@ void Dog_DropInStep(Thing *t) {
         rate = 14.0f / (f32)t->timer1;
         dog->recoilVel[1] -= t->accel[1];
         t->pos[1] += dog->recoilVel[1];
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, rate) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, rate) > 0) {
             t->pos[1] = floorY;
             Dog_StartAction(t, 1, 5);
             t->unkC2B = 0;
             D_0071A05A[t->set * 0x60] = 0;
-            conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x32);
+            Enemy_SendChangedMessage(t, 0x32);
         }
         if (t->pos[1] < floorY) {
             t->pos[1] = floorY;

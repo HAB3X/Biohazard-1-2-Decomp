@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > shot_pose.h */
 #ifndef SHOT_POSE_H
 #define SHOT_POSE_H
 

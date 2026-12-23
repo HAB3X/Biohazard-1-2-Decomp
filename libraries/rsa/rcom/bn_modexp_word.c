@@ -1,5 +1,5 @@
-// cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > rcom > bn_modexp_word.c */
+// cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > bn_modexp_word.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_modexp_word.c). bn_mod_exp_word: the modular
    exponentiation of the word method, run on word arrays. The exponent program (BN_gen_exp_bits) is a 4-byte header,
    whose byte 3 is the size of the window table, then (idx, nsq) byte pairs: nsq squarings, then a multiplication by

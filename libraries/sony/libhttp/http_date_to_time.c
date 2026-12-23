@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > sony > libhttp > http_date_to_time.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > http_date_to_time.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpdate.c). */
 
 int asctime_date2time(const char *str, int len, long long *out);

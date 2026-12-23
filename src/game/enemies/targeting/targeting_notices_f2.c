@@ -1,0 +1,75 @@
+// cc: mwcps2-3.0b52-030722 -O4,s -str readonly
+/* FILE 2 ONLY | game > enemies > targeting > targeting_notices_f2.c */
+/* File 2 version of the check whether a character notices a player or NPC. */
+
+#include "common.h"
+#include "options.h"
+#include "game.h"
+#include "model.h"
+#include "enemy.h"
+#include "thing.h"
+#include "object.h"
+#include "gamedecl.h"
+#include "batch_gameplay_step.h"
+#include "g_mutant_actions.h"
+#include "enums/actor_type.h"
+
+s32 Char2_IsInMotion41(DrawObjFull *o);
+u8 Enemy_IsHiddenFromPlayer(Actor *t, s8 p);
+f32 Enemy_MeasurePlayerDistance(Thing *t, s8 p);
+f32 Enemy_MeasureNpcDistance(Thing *t, s8 n);
+s32 Coll_IsBlockedOnGrid0(f32 *from, f32 *to, u32 mask, s32 a, u8 *out);
+
+/* Tells whether thing t notices character o: o must be within farLimit and in t's view, and then either a close,
+   flagged player or one the cached target check or the collision grid does not hide. Players that are out of the game
+   or flagged are never noticed.
+   File 2 only. */
+s8 Enemy_Notices(Thing *t, DrawObjFull *o, s32 range, s32 b, f32 farLimit) {
+    f32 dist;
+    s32 blocked;
+
+    if (range == 0) {
+        return 0;
+    }
+    if (o->type == ACTOR_TYPE_PLAYER) {
+        if (o->status & 0x400) {
+            return 0;
+        }
+        if (Char_IsOutOfGame(o, 0)) {
+            return 0;
+        }
+        if (o->status & 8) {
+            return 0;
+        }
+        if (Char2_IsInMotion41(o)) {
+            return 0;
+        }
+        if (!(o->fadeColor & 0xFF000000)) {
+            return 0;
+        }
+    }
+    switch (o->type) {
+    case ACTOR_TYPE_PLAYER:
+        dist = Enemy_MeasurePlayerDistance(t, o->kind);
+        break;
+    case ACTOR_TYPE_NPC:
+        dist = Enemy_MeasureNpcDistance(t, o->kind);
+        break;
+    default:
+        dist = t->targetDist;
+        break;
+    }
+    if (!(farLimit < dist)) {
+        if (Enemy_IsInView(&t->actor, o->pos, range)) {
+            if (o->type == ACTOR_TYPE_PLAYER && !(300.0f < dist) && (o->status & 0x800)) {
+                return 1;
+            }
+            switch (o->type) {
+            case ACTOR_TYPE_PLAYER:
+                return Enemy_IsHiddenFromPlayer(&t->actor, o->kind) == 0;
+            }
+            return Coll_IsBlockedOnGrid0(t->pos, o->pos, 0x4FFFF, 0, (u8 *)&blocked) != 1;
+        }
+    }
+    return 0;
+}

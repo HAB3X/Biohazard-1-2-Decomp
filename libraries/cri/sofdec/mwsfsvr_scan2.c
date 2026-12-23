@@ -9,7 +9,7 @@
 extern char D_00222180[];
 
 void mwsfsvr_VsyncEnd(void *obj);
-void mwsfsvr_VsyncProc(void);
+void mwSfdVsync(void);
 int MWSFSVM_LockSync(void);
 
 /* The server's step for a playing player: after the link switch went off, ends the supply once the file list is empty,
@@ -32,11 +32,11 @@ void mwlSfdExecDecSvrPlaying(MwsfdPly *ply) {
 }
 
 /* The vertical sync step, under the sync lock. */
-// src: DW4 src/cri/mwsfsvr.c mwsfsvr_ExecVsync
-int mwsfsvr_ExecVsync(void *obj) {
+// src: DW4 src/cri/mwsfsvr.c MWSFSVR_TimeServer
+int MWSFSVR_TimeServer(void *obj) {
     int lock = MWSFSVM_LockSync();
 
-    mwsfsvr_VsyncProc();
+    mwSfdVsync();
     mwsfsvr_VsyncEnd((void *)lock);
     return 0;
 }

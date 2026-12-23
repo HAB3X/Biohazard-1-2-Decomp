@@ -14,9 +14,17 @@
 #include "item.h"
 #include "gamedecl.h"
 #include "player_movement.h"
+#include "thanatos.h"
+#include "caterpillar_init_f1.h"
+#include "hit_shapes_decls.h"
+#include "game_enemies_scissortail_decls.h"
+#include "game_enemies_targeting_decls.h"
+#include "game_not_sorted_yet_decls.h"
+#include "character_common_work_decls.h"
+#include "enums/actor_type.h"
 
 /* A character's skeleton: its bones by number (0x14 the neck, 0x15 the head); none when [0] is. */
-#define OBJ_BONES(o) ((FlBone **)((u8 *)(o)->model + 0x820))
+#define ACTOR_BONES(o) ((FlBone **)((u8 *)(o)->model + 0x820))
 
 typedef struct {
     f32 v[4];
@@ -24,18 +32,9 @@ typedef struct {
 
 
 extern Thing gEnemyPool[50];
-extern WeaponInfo gWeapons[];
 
-void register_hit_entry(DrawObjFull *o, s32 a, s32 b);
-void func_00340310(s16 rx, s16 ry, s16 rz, Mat44 *m);
-s32 func_00346C50(const f32 *a, const f32 *b);
-s32 Char_TiltToGround(DrawObjFull *o);
 s32 apply_item_use_result(DrawObjFull *o, u8 item);
-void func_0062CF10(DrawObjFull *o, u8 item);
-s8 test_owned_resource_use_by_template_flag_priority_candidate(u8 item, DrawObjFull *o);
-void request_actor_sound_or_class1_remap(DrawObjFull *o, s32 a);
-void func_00346DE0(DrawObjFull *o, DrawObjFull *p, s16 *ang);
-s32 Char_FindAimTarget(DrawObjFull *o, f32 range);
+s8 ItemSlot_CanUseByTypeFlag(u8 item, DrawObjFull *o);
 s32 Char_PickAimTarget(DrawObjFull *o);
 
 /* Keeps last frame's collision sphere (0x1AC), then moves it towards the one it is changing to (0xCB8) over the frames
@@ -58,11 +57,11 @@ void Char_StepCollSphere(DrawObjFull *o) {
 /* Queues the character for this frame's later work, unless bit 2 of 0x54A or the game state's unk28 says not: request
    (1, 0) for an NPC or, online, another player, else (1, 3).
    Both games. */
-void Actor_QueueTagged(DrawObjFull *o) {
+void Actor_QueueTagged(Actor *o) {
     if (gGame.unk28 != 1 && !(o->moveFlags & 4)) {
-        if (is_session_offline() == 0 && o->type == 0 && o->kind != gGame.playerNo) {
+        if (is_session_offline() == 0 && o->type == ACTOR_TYPE_PLAYER && o->kind != gGame.playerNo) {
             register_hit_entry(o, 1, 0);
-        } else if (o->type == 1) {
+        } else if (o->type == ACTOR_TYPE_NPC) {
             register_hit_entry(o, 1, 0);
         } else {
             register_hit_entry(o, 1, 3);
@@ -75,7 +74,7 @@ void Actor_QueueTagged(DrawObjFull *o) {
    most 300 above and 100 below, in sight, and within half of fov of o's heading: by the direction kept in the
    relation tables, or with mode 1 by the line from o's bone 11 to the bone others look at.
    File 1 only. */
-Thing *Char_FindThingInView(DrawObjFull *o, s32 mode, s16 fov, u8 nth, f32 range) {
+Thing *Char_FindEnemyInView(DrawObjFull *o, s32 mode, s16 fov, u8 nth, f32 range) {
     Vec3 eye;
     Vec3 to;
     s32 half;
@@ -87,7 +86,7 @@ Thing *Char_FindThingInView(DrawObjFull *o, s32 mode, s16 fov, u8 nth, f32 range
 
     i = 0;
     n = 0;
-    if (o->type == 0) {
+    if (o->type == ACTOR_TYPE_PLAYER) {
         list = D_003840E0[o->kind];
         rel = gPlayerRelations[o->kind];
     } else {
@@ -108,13 +107,13 @@ Thing *Char_FindThingInView(DrawObjFull *o, s32 mode, s16 fov, u8 nth, f32 range
                 continue;
             }
         } else {
-            eye = *(Vec3 *)OBJ_BONES(o)[0xB]->world[3];
+            eye = *(Vec3 *)ACTOR_BONES(o)[0xB]->world[3];
             if (((FlBone **)t->model->blockTable)[0] != NULL) {
                 to = *(Vec3 *)((FlBone **)t->model->blockTable)[t->lookBone]->world[3];
             } else {
                 to = *(Vec3 *)t->pos;
             }
-            if (!(flAbs((s16)((s16)func_00346C50(&eye.x, &to.x) - o->unk92)) <= flAbs(half))) {
+            if (!(flAbs((s16)((s16)Geom_HeadingTo(&eye.x, &to.x) - o->unk92)) <= flAbs(half))) {
                 continue;
             }
         }
@@ -137,7 +136,7 @@ void Char_RotatedDisplacement(DrawObjFull *o) {
     f32 s[16];
 
     flmatInit(m);
-    func_00340310(o->unk90, o->unk92, o->unk94, (Mat44 *)m);
+    Mtx_SetAngles(o->unk90, o->unk92, o->unk94, (Mat44 *)m);
     if (!(o->moveFlags & 8)) {
         flmatMakeScale(s, o->scale[0], 1.0f, o->scale[2]);
         flmatMul2(m, s);
@@ -163,7 +162,7 @@ void Char_UpdateMatrix(DrawObjFull *o) {
 
     flmatInit(m);
     flmatInit(r);
-    func_00340310(0, o->unk92, 0, (Mat44 *)r);
+    Mtx_SetAngles(0, o->unk92, 0, (Mat44 *)r);
     z[2] = 1.0f;
     z[0] = 0.0f;
     z[1] = 0.0f;
@@ -185,7 +184,7 @@ void Char_UpdateMatrix(DrawObjFull *o) {
     m[14] = o->pos[2];
 }
 
-/* Uses the item in hand, as bit 31 of unkBA0 asked.
+/* Uses the item in hand, as bit 31 of status asked.
    File 1 only. */
 void Char_UpdateHeldItem(DrawObjFull *o) {
     u8 item = o->handItem;
@@ -194,13 +193,13 @@ void Char_UpdateHeldItem(DrawObjFull *o) {
     if (item == 0) {
         return;
     }
-    if (o->type == 0 && o->kind == gGame.playerNo) {
+    if (o->type == ACTOR_TYPE_PLAYER && o->kind == gGame.playerNo) {
         if (apply_item_use_result(o, item) != 0) {
             func_0062CF10(o, item);
         }
     } else {
-        if (o->type == 1) {
-            switch (test_owned_resource_use_by_template_flag_priority_candidate(item, o)) {
+        if (o->type == ACTOR_TYPE_NPC) {
+            switch (ItemSlot_CanUseByTypeFlag(item, o)) {
             case 0:
                 request_actor_sound_or_class1_remap(o, 1);
                 return;
@@ -224,7 +223,7 @@ s32 Char_IsInFrontOf(DrawObjFull *o, DrawObjFull *p, s8 how) {
     case 0:
         return (u16)(s16)(p->unk92 - o->unk92 + 0x4000) < 0x8001;
     case 1:
-        func_00346DE0(o, p, ang);
+        get_angles_between_characters(o, p, ang);
         return (u16)(ang[1] - o->unk92 + 0x4000) < 0x8001;
     }
 }
@@ -232,7 +231,7 @@ s32 Char_IsInFrontOf(DrawObjFull *o, DrawObjFull *p, s8 how) {
 /* Our own player puts the item in hand away: it is remembered in unkC7F, and item event 0x20 (unkD92) is raised.
    File 1 only. */
 void Player_PutAwayHandItem(DrawObjFull *o) {
-    if (o->type == 0 && o->kind == gGame.playerNo) {
+    if (o->type == ACTOR_TYPE_PLAYER && o->kind == gGame.playerNo) {
         o->useItem = o->handItem;
         o->itemEvents |= 0x20;
         o->itemA = o->kind;

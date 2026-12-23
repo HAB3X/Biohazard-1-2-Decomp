@@ -5,42 +5,22 @@
 #include "capcom/types_4.h"
 #include "cngnet.h"
 #include "capcom/aqcmd.h"
+#include "online_connection_decls.h"
+#include "packet_queue_send_receive_decls.h"
 
-int CngNet_MSG_Clear();
 
-int CngNet_MSG_Write();
 
 void *memset(void *, int, int);
 
-int CngNetAQdataToObj(AQUNIT *w, void *m, u8 mode);
 
-s8 CngIsHost(CNGP2P *s);
 
-int CngGetConnectID(CNGP2P *s);
 
-u8 *CngGetSessionInfo(CNGP2P *s);
-
-void CngHostIPSet(CNGP2P *s, char *ip);
-
-f32 CngSessionTimeGet(CNGP2P *s);
-
-int CngNetAQPacketMake();
 
 void CngNetAQImageTrans(CNGAQ *q);
 
-int CngRecvMsg();
 
-int CngNet_MSG_GetReadSize();
 
-int CngNet_MSG_ReadTop();
 
-void *memmove(void *, const void *, int);
-
-int CngSendMsg(CNGP2P *s, int a1, CNGMSG *msg);
-
-int CngGetTrafficLevel(CNGP2P *s);
-
-void CngNetAQSendBuffReset(CNGAQ *q);
 
 /* CngNetAQPacketSend: in-game network library, net online packet queue packet send.
    Builds the queued data into a packet. Mode 0 only builds it into the outgoing message and empties the queue;
@@ -170,20 +150,20 @@ u8 CngNetAQJoinNumGet(CNGAQ *q) {
    Both games. */
 // src: MH1 0x0022F0F0
 u8 CngNetAQBuffCheck(CNGAQ *q) {
-    int v = (q->rbuf + q->rsize - q->rcur) * 5;
+    int v = (q->cmdBuf + q->cmdSize - q->cmdNext) * 5;
 
-    return v / q->rsize;
+    return v / q->cmdSize;
 }
 
 /* Sets up the buffer of commands to send, with the size of one entry, and clears it.
    Both games. */
 // src: MH1 0x0022F130
 void CngNetAQBuffInit(CNGAQ *q, u8 *buf, int size, u8 esize) {
-    q->rbuf = buf;
-    q->rcur = buf;
-    q->rsize = size;
+    q->cmdBuf = buf;
+    q->cmdNext = buf;
+    q->cmdSize = size;
     q->esize = esize;
-    memset(q->rbuf, 0, q->rsize);
+    memset(q->cmdBuf, 0, q->cmdSize);
 }
 
 /* Sets up the send buffer and clears it.

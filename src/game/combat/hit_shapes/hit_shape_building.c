@@ -13,10 +13,10 @@
 #include "gamedecl.h"
 #include "vu0.h"
 #include "hit_shapes.h"
+#include "leechman.h"
 
-void func_003404F0(Vec3 *out, Vec3 *a, Vec3 *b);        /* vector add: out = a + b (SUBMAIN.BIN) */
+void Vec3_Add(f32 *out, const f32 *a, const f32 *b);        /* vector add: out = a + b (SUBMAIN.BIN) */
 void Vec3_Sub();    /* vector subtract: out = to - from (SUBMAIN.BIN) */
-s32 func_00346C50(const f32 *a, const f32 *b);          /* the heading from a to b in the floor plane (SUBMAIN.BIN) */
 
 /* Clears n bytes (the game's inline loop). match: the NULL test and the do-while are the original's. */
 #define CLEAR(p, n)                                                                         \
@@ -49,7 +49,7 @@ void get_shape_point(DrawObjFull *o, f32 *out, u8 bone1, u8 bone2, f32 *offset1,
     }
     if (bone1 != NO_BONE) {
         flvecApplyMat33(&point1, (Vec3 *)offset1, (Mat44 *)*(FlBone **)((s32)o->model + (bone1 << 2) + 0x820));
-        func_003404F0(&point1, &point1, (Vec3 *)(*(FlBone **)((bone1 << 2) + (s32)o->model + 0x820))->world[3]);
+        Vec3_Add(&point1.x, &point1.x, (f32 *)(*(FlBone **)((bone1 << 2) + (s32)o->model + 0x820))->world[3]);
         if (bone2 == NO_BONE) {
             *(Vec3 *)out = *&point1;
             return;
@@ -57,7 +57,7 @@ void get_shape_point(DrawObjFull *o, f32 *out, u8 bone1, u8 bone2, f32 *offset1,
     }
     if (bone2 != NO_BONE) {
         flvecApplyMat33(&point2, (Vec3 *)offset2, (Mat44 *)*(FlBone **)((s32)o->model + (bone2 << 2) + 0x820));
-        func_003404F0(&point2, &point2, (Vec3 *)(*(FlBone **)((bone2 << 2) + (s32)o->model + 0x820))->world[3]);
+        Vec3_Add(&point2.x, &point2.x, (f32 *)(*(FlBone **)((bone2 << 2) + (s32)o->model + 0x820))->world[3]);
         if (bone1 == NO_BONE) {
             *(Vec3 *)out = *&point2;
             return;
@@ -67,7 +67,7 @@ void get_shape_point(DrawObjFull *o, f32 *out, u8 bone1, u8 bone2, f32 *offset1,
     out[1] = 0.5f * (point1.y + point2.y);
     out[2] = 0.5f * (point1.z + point2.z);
     Vec3_Sub(&moved, (Vec3 *)o->pos, (Vec3 *)o->prevPos);
-    func_003404F0((Vec3 *)out, (Vec3 *)out, &moved);
+    Vec3_Add((f32 *)out, (f32 *)out, &moved.x);
 }
 
 /* Builds actor o's hit shape from its shadow definition (a sphere, or a capsule between two points), moved by how far
@@ -118,7 +118,7 @@ void set_shadow_from_hit_shape(DrawObjFull *o, HitShape *shape) {
     dx = shape->start[0] - shape->middle[0];
     dz = shape->start[2] - shape->middle[2];
     o->shadowLength = Math_SafeSqrt(dx * dx + dz * dz);
-    o->shadowHeading = func_00346C50(shape->start, shape->end);
+    o->shadowHeading = Geom_HeadingTo(shape->start, shape->end);
 }
 
 /* Puts actor o's blob shadow where its shadow definition says, without building the hit shape: under the point for a
@@ -155,6 +155,6 @@ void set_shadow_from_shadow_def(DrawObjFull *o) {
         dx = end1[0] - o->shadowX;
         dz = end1[2] - o->shadowZ;
         o->shadowLength = Math_SafeSqrt(dx * dx + dz * dz);
-        o->shadowHeading = func_00346C50(end1, end2);
+        o->shadowHeading = Geom_HeadingTo(end1, end2);
     }
 }

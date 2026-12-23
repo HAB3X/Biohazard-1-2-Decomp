@@ -4,47 +4,25 @@
 #include "common.h"
 #include "netwk_f2.h"
 #include "netwk_widget.h"
+#include "netwk_list_scroll.h"
 #include "capcom/lbnet_proto.h"
 #include "netwk_front.h"
 #include "netwk_browser.h"
 #include "capcom/types_4.h"
 #include "netwk_f2_screens.h"
+#include "netwk_message_boxes.h"
+#include "online_lobby_decls.h"
+#include "online_lobby_rooms_and_floors_decls.h"
+#include "cri/stdio_2.h"
+#include "screen_widgets_f2_decls.h"
 
-void ListWidget_Setup(s32 unused, NetWidget *w);
 void Screen_BuildWidgets(void *unused, s32 kind);
-extern s32 D_005EC1E8[];
-void draw_lobby_text(s32 x, s32 y, s8 align, void *s);
-s32 ui_draw_set_color(s32);
-s32 ui_draw_set_size(s32);
 typedef struct { u8 unk0[0x430]; s8 step; s8 timer; } TwinMsgBox;
-extern char **D_005DCDE4[];
-void create_modal_for_tagged_text();
-void create_predefined_modal_text_callback();
-s32 input_pressed(s32);
-extern u8 f2_D_006354A0[];
-s32 PlazaTable_IsChanged(void);
-extern s32 D_005DE070[][2], D_005DE090[][2];
-extern s8 f2_D_0062E230[];
-s32 widget_channel_matches(NetWidget *);
-void release_overlay_callback_record(NetWidget *);
+s32 Widget_ChannelMatches(NetWidget *);
 void clock_widget_cb(void);
-extern u32 D_0062E210[];
-extern u8 f2_D_005F1370[];
 void frames_to_clock_time(u32 frames, u32 *hours, u32 *minutes, u32 *seconds);
-int sprintf(char *, const char *, ...);
-extern s8 D_24AA2C;
-extern s8 D_24AA30;
-extern WidgetDef *D_005E8B98[];
-extern NetMenuPos D_005E8BA8[];
 NetWidget *alloc_menu_widget_obj(WidgetDef *);
-extern s32 f2_D_005F94A8[];
-extern u8 *D_005DC3AC[];
-void draw_text_items();
-extern s32 func_005CDE80[];
 
-extern u8 D_0062E66E[], D_0062E66F[];
-NetWidget *allocate_first_free_overlay_callback(void);
-extern s8 D_0062E66D[];
 void func_005511B0();
 
 /* Widget callback: the plaza list's title, "AREA select" (Japanese on screen).
@@ -115,7 +93,7 @@ void PlazaSettings_TakeChanged(NetResult res) {
 void draw_yes_no_cursor(NetWidget *w) {
     s8 *page = w->unk10;
 
-    if (widget_channel_matches(w) != 0) {
+    if (Widget_ChannelMatches(w) != 0) {
         release_overlay_callback_record(w);
         return;
     }
@@ -164,7 +142,7 @@ void spawn_clock_widget(void) {
    File 2 only. */
 void clock_widget_cb(void) {
     s32 h, m, s;
-    char text[0x80];
+    char text[128];
 
     frames_to_clock_time(D_0062E210[0], (u32 *)&h, (u32 *)&m, (u32 *)&s);
     ui_draw_set_size(0x10);
@@ -175,15 +153,15 @@ void clock_widget_cb(void) {
 
 /* Sets a list widget up for its kind of list: which rows it shows and how far it can scroll.
    File 2 only. */
-void ListWidget_Setup(s32 unused, NetWidget *w) {
-    w->unk5[2] = 0;
-    w->unk8 = 6;
+void ListWidget_Setup(s32 unused, ListScroll *w) {
+    w->top = 0;
+    w->lineHeight = 6;
     /* match: the two tables sit in the small data, which a scalar declaration reaches by the global pointer; an
        array of unknown size does not. */
-    w->unk9 = *(&D_24AA30 + w->step);
-    w->unkA = *(&D_24AA2C + w->step);
-    w->unk16 = (w->unk9 - (s8)w->unkA) - 1;
-    w->unk14 = 0;
+    w->rows = *(&D_24AA30 + w->page);
+    w->shown = *(&D_24AA2C + w->page);
+    w->last = (w->rows - (s8)w->shown) - 1;
+    w->offset = 0;
 }
 
 /* Makes a screen's widgets from its list, with its heading.
@@ -212,9 +190,10 @@ void Screen_BuildWidgets(void *unused, s32 kind) {
     enable_special_black_overlay_pass();
 }
 
-/* Widget callback: the "NO RECORD" line above the widget.
+/* Widget callback: the "NO RECORD" line above the widget; the ranking list's line calls it for a row with no record,
+   with the row, its slot and the view, which it does not use.
    File 2 only. */
-void Widget_DrawTitle(s32 unused, NetWidget *w) {
+void Widget_DrawTitle(void *row, NetWidget *w, s32 slot, s8 view) {
     ui_draw_set_color(0);
     ui_draw_set_size(0x18);
     draw_lobby_text(w->x, (s16)(w->y - 0x18), 0, f2_D_005F94A8);

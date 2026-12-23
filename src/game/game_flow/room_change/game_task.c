@@ -14,47 +14,25 @@
 #include "message.h"
 #include "gamedecl.h"
 #include "src/game/game_flow/room_change/game_phases.h"
+#include "game_setup.h"
+#include "room_change_decls.h"
+#include "game_game_flow_room_change_types.h"
+#include "game_game_flow_room_change_decls.h"
 
-typedef struct {
-    u8 unk0[0x280];
-    u8 players[4][3];   /* 0x280: (byte 1) the player's id */
-} ScenePlayers;
 
-extern s32 D_0023BE98;
 extern ScenePlayers D_0048AC10;
-void GameTask_Init(void);
-void Effect_ResetPool(void);
-void route_session_op_810200_or_811DE0(void);
-void route_session_op_810840_or_812920(void);
-void advance_queued_text_lifetimes(void);
-void GamePhase_LeaveGame(void);
 void GamePhase_Start(void);
 void GamePhase_EnterRoom(void);
-void GamePhase_ReturnToRoom(void);
-void GamePhase_ChangeRoom(void);
-void GamePhase_PlayMessage(void);
-void GamePhase_BeforeOnlineWait(void);
-void GamePhase_WaitForExitRequest(void);
-void GamePhase_WaitForOnlinePlayers(void);
-void func_005CECA0(void);
-void GamePhase_ShowResults(void);
-void GamePhase_ScenarioIntro(void);
-void func_001B69A0();
-void set_session_byte_3243CD(void);
-void Scenario_LoadAllResources(void);
-void restore_saved_players(void);
 
 #ifdef VERSION_F2
 s32 func_1AC0A0(void);
 void func_1AC0F0(void);
 void func_005CEED0(void);
-void GamePhase_ChangeRoom(void);
 void func_005CF640(void);
 void func_005CEB70(void);
 void func_005CFFF0(void);
 void func_005D3A00(void);
 void func_005D3D80(void);
-void GamePhase_LeaveGame(void);
 #endif
 
 
@@ -172,9 +150,9 @@ void GamePhase_Enter(s8 state) {
     gGame.timer = 0;
 }
 
-/* Phase 0, the start of the game: offline it goes to phase 8 when byte gBootInfo[0x20] (File 2: 0x22) is set and to
-   phase 14 otherwise (what the byte means is not known); online it steps through its steps 0 to 2 and goes to phase
-   5.
+/* Phase 0, the start of the game: offline it goes to phase 8 (back into the saved room) when gBootInfo.resume is
+   set (the player chose to go on with a suspended game) and to phase 14, the scenario's opening, otherwise; online it
+   steps through its steps 0 to 2 and goes to phase 5.
    Both games. */
 void GamePhase_Start(void) {
     switch (gGame.step) {
@@ -186,7 +164,7 @@ void GamePhase_Start(void) {
             break;
         }
         func_001B69A0(1);
-        if (gBootInfo[VER(0x20, 0x22)] != 0) {
+        if (gBootInfo.resume != 0) {
             if (gOptions.unk19 != 0) {
                 gGame.unk29 = 0;
                 gOptions.unk19 = 0;
@@ -203,7 +181,7 @@ void GamePhase_Start(void) {
             }
             GamePhase_Enter(GAME_PHASE_SCENARIO_INTRO);
         }
-        AdxDelete__Fv();
+        Ingame_StartDrawing();
         break;
     case 1:
         gGame.step++;
@@ -231,7 +209,7 @@ void GamePhase_EnterRoom(void) {
     Camera_SetDefaults();
     LevelFade_FromColour(0x10, 0xFF000000);
     GamePhase_Enter(GAME_PHASE_PLAYING);
-    AdxDelete__Fv();
+    Ingame_StartDrawing();
     select_font6_reset_text_workspace();
     gOptions.unk10[2] = 0;
 }
@@ -243,7 +221,7 @@ void Players_RestoreRooms(void) {
     s32 i;
     u8 id;
 
-    reset_model_slot_bindings_styles_and_sixteen_interaction_records_candidate();
+    Room_ClearWork();
     Effect_ResetPool();
     Scenario_LoadAllResources();
     if (D_0023BB98 == 0) {

@@ -8,7 +8,7 @@
 #define MWSFSEE_ChkSupply func_0015F7F8
 #define mwlSfdExecDecSvrPlaying func_00163930
 #define mwply_UpdateStat func_00163628
-#define mwsfsvr_CheckStmErr func_00163A30
+#define mwsfd_CheckFsErr func_00163A30
 #ifdef VERSION_F2   /* File 2's names for these */
 #define func_00163628 mwlSfdExecDecSvrPrep
 #endif
@@ -29,7 +29,7 @@
 #include "cri/svm.h"
 #include "libc/newlib_stdio.h"
 #ifdef VERSION_F2   /* File 2's names for these */
-#define func_00163A30 mwsfsvr_CheckStmErr
+#define func_00163A30 mwsfd_CheckFsErr
 #define func_0015F7F8 MWSFSEE_ChkSupply
 #endif
 
@@ -37,7 +37,7 @@ void mwply_UpdateStat(MwsfdPly *ply);
 
 void mwlSfdExecDecSvrPlaying(MwsfdPly *ply);
 
-void mwsfsvr_CheckStmErr(MwsfdPly *ply);
+void mwsfd_CheckFsErr(MwsfdPly *ply);
 
 // src: DW4 src/cri/mwsfsvr.c mwSfdExecDecSvrHndl
 int mwSfdExecDecSvrHndl(MwsfdPly *ply)  {
@@ -54,7 +54,7 @@ int mwSfdExecDecSvrHndl(MwsfdPly *ply)  {
     default:
         break;
     }
-    mwsfsvr_CheckStmErr(ply);
+    mwsfd_CheckFsErr(ply);
     MWSFSEE_ChkSupply(ply);
     return 0;
 }

@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > message_cue.h */
 #ifndef MESSAGE_CUE_H
 #define MESSAGE_CUE_H
 

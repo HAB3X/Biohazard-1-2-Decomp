@@ -4,8 +4,8 @@
    contributors; LICENSES/borrowed-mh1.txt): src/main/net/cnmsg02.c. */
 #include "capcom/types_4.h"
 #include "cngnet.h"
+#include "online_connection_decls.h"
 
-void mcsls_critical_error(int);
 
 /* Skips n bytes of a message, and raises a session error when fewer are left.
    Both games. */

@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > crypto > evp > evp_bytes_to_key.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > evp_bytes_to_key.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (evp_bytes_to_key.c).
    EVP_BytesToKey: derives a key and IV from a passphrase and salt by repeated digests. */
 

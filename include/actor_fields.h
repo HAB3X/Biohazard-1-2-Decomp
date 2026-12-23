@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > actor_fields.h */
 /* What every actor starts with (0x000 to 0xB1B). Included inside struct Character, struct Npc and struct Enemy, with
    ACTOR set to the struct's own name; it is not a header to include anywhere else. */
     s8 active;                       /* 0x000: in use */
@@ -125,7 +126,9 @@
     u8 unk541[0x3];
     s16 hp;                          /* 0x544 / 0x540: health */
     s16 maxHp;                       /* 0x546 / 0x542 */
-    s16 unk548;                      /* 0x548 / 0x544: flags; actions clear bit 0 when they start */
+    /* 0x548 / 0x544: set during an action, and each action clears bit 0 as it starts. 1: tilting to the ground
+       (Char_TiltToGround runs tilt on by tiltStep); 2 (File 2): the hold style 0xC weapon is up */
+    s16 actionFlags;
     /* 0x54A / 0x546: for this frame: 1 no wall collision, 2 keep the floor, 4 cannot be hit, 8 its motion's
        move unscaled, 0x20 carried by carryMove */
     u16 moveFlags;

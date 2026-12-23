@@ -1,4 +1,4 @@
-/* BOTH GAMES | online > lobby > talking to the server > cnlbsh.c */
+/* FILE 1 JP/US + FILE 2 ONLY | online > lobby > talking to the server > cnlbsh.c */
 /* NETWK.BIN: the lobby client's packet writer and readers: starting a message, adding bytes, words and strings, the
  * encoding of a packet, and reading the same back from a received one; also logging out and the server's notices.
  * Start at SetSendCommand, which begins nearly every message.
@@ -11,7 +11,7 @@
 
 /* cnLBS_LogoutLobbyServer: lobby server request, logout lobby server.
    Logs out of the lobby server; cb is the callback. Returns the request's slot, -1 when none is free.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AD7E0
 int cnLBS_LogoutLobbyServer(int cb) {
     int slot = __cnetSub_Set_BgProcess(1, 0, cb);
@@ -25,7 +25,7 @@ int cnLBS_LogoutLobbyServer(int cb) {
 
 /* _cnet_RecvFromLbs_AnswerLogOut: message from the lobby server, answer log out.
    The answer to request 0x6002: gives the result to the request's callback.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AD8A0 (same shape as _cnet_RecvFromLbs_AnswerShutDown)
 void _cnet_RecvFromLbs_AnswerLogOut(void) {
     CNET_RES res;
@@ -43,7 +43,7 @@ void _cnet_RecvFromLbs_AnswerLogOut(void) {
 
 /* _cnet_RecvFromLbs_AnswerShutDown: message from the lobby server, answer shut down.
    The answer to the shutdown request (0x6006): gives the result to the request's callback.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AD9C0
 void _cnet_RecvFromLbs_AnswerShutDown(void) {
     CNET_RES res;
@@ -61,7 +61,7 @@ void _cnet_RecvFromLbs_AnswerShutDown(void) {
 
 /* _cnet_RecvFromLbs_NoticeShutDown: message from the lobby server, notice shut down.
    The server shuts down: keeps its message and raises event 2.
-   File 1 only. */
+   File 1 JP/US only. */
 // src: MH1 0x005ADAC0
 void _cnet_RecvFromLbs_NoticeShutDown(void) {
     __cnet_Recv_ServerMessage();
@@ -70,7 +70,7 @@ void _cnet_RecvFromLbs_NoticeShutDown(void) {
 
 /* _cnet_RecvFromLbs_NoticeShutDownOpponent: message from the lobby server, notice shut down opponent.
    Notice 0x6004, another player was cut off: raises event 6.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005ADAF0
 void _cnet_RecvFromLbs_NoticeShutDownOpponent(void) {
     _cnetEvent_JumpCallBack(6, 0);
@@ -78,7 +78,7 @@ void _cnet_RecvFromLbs_NoticeShutDownOpponent(void) {
 
 /* _cnet_RecvFromLbs_NoticeMatchCancel: message from the lobby server, notice match cancel.
    The match is cancelled: keeps the server's message and raises event 7.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005ADB00
 void _cnet_RecvFromLbs_NoticeMatchCancel(void) {
     __cnet_Recv_ServerMessage();
@@ -87,7 +87,7 @@ void _cnet_RecvFromLbs_NoticeMatchCancel(void) {
 
 /* _cnet_RecvFromLbs_NoticeLobbyFull: message from the lobby server, notice lobby full.
    The lobby is full: keeps the server's message and raises event 8.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005ADB30
 void _cnet_RecvFromLbs_NoticeLobbyFull(void) {
     __cnet_Recv_ServerMessage();
@@ -96,7 +96,8 @@ void _cnet_RecvFromLbs_NoticeLobbyFull(void) {
 
 /* Sets the packet's category.
    match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so
-   callers' arguments arrive promoted to int. */
+   callers' arguments arrive promoted to int.
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AE070
 void SetSendCategory(w, v)
 SEND_WORK *w;
@@ -106,7 +107,8 @@ s8 v; {
 
 /* Appends a string to the packet, encoded, after its length and sum.
    match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so
-   callers' arguments arrive promoted to int. */
+   callers' arguments arrive promoted to int.
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AE1C0
 void SetSendStringData2(w, src, len)
 SEND_WORK *w;
@@ -123,7 +125,8 @@ int len; {
 
 /* Appends a string to the packet, encoded, after its length and sum; the same code as SetSendStringData2.
    match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so
-   callers' arguments arrive promoted to int. */
+   callers' arguments arrive promoted to int.
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AE260
 void SetSendEncodeStringData(w, src, len)
 SEND_WORK *w;
@@ -140,18 +143,17 @@ int len; {
 
 /* Sends the packet, its 12-byte header included.
    match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so
-   callers' arguments arrive promoted to int. */
+   callers' arguments arrive promoted to int.
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AE300
 void Write_Socket(w)
 SEND_WORK *w; {
     CpInetTcpSend(CnetSys_w.sock, &w->magic, (s16)(w->total + 0xC));
 }
 
-int __cnet_SendReq_RoomSetFinish(void);
-
 /* cnLBS_Set_RoomRuleFinish: lobby server request, set room rule finish.
    Ends the settings of a new room; cb is the callback. Returns the request's slot, -1 when none is free.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005A53E0 (same shape as cnLBS_LogoutLobbyServer)
 int cnLBS_Set_RoomRuleFinish(int cb) {
     int slot = __cnetSub_Set_BgProcess(1, 0, cb);
@@ -164,7 +166,7 @@ int cnLBS_Set_RoomRuleFinish(int cb) {
 }
 
 /* Reads the server's message from the received packet.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005ADCE0
 void __cnet_Recv_ServerMessage(void) {
     memset(CnetSys_w.srvmsg, 0, sizeof(CnetSys_w.srvmsg));
@@ -173,7 +175,8 @@ void __cnet_Recv_ServerMessage(void) {
 
 /* Starts a packet: command cmd's code and category, and the next sequence number (an answer repeats the request's).
    match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so
-   callers' arguments arrive promoted to int. */
+   callers' arguments arrive promoted to int.
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005ADEE0
 u16 SetSendCommand(w, cmd)
 SEND_WORK *w;
@@ -206,7 +209,8 @@ int cmd; {
 /* Encodes len bytes with the 8-byte key string, the key and their position; returns the sum of the plain bytes, -1
    without a buffer.
    match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so
-   callers' arguments arrive promoted to int. */
+   callers' arguments arrive promoted to int.
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AE320
 int lbs_encode_ex(out, in, key, len, extra)
 u8 *out;
@@ -233,7 +237,8 @@ int extra; {
 
 /* Reads a byte from the received packet.
    match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so
-   callers' arguments arrive promoted to int. */
+   callers' arguments arrive promoted to int.
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005ADD20
 void __cnet_Recv_Byte(dst)
 void *dst; {
@@ -242,7 +247,8 @@ void *dst; {
 
 /* Reads two halfwords from the received packet.
    match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so
-   callers' arguments arrive promoted to int. */
+   callers' arguments arrive promoted to int.
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005ADE10
 void __cnet_Recv_WordWord(first, second)
 void *first;
@@ -252,7 +258,8 @@ void *second; {
 
 /* Reads a halfword and a word from the received packet.
    match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so
-   callers' arguments arrive promoted to int. */
+   callers' arguments arrive promoted to int.
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005ADE50
 void __cnet_Recv_WordLong(first, second)
 void *first;
@@ -262,7 +269,8 @@ void *second; {
 
 /* Reads a halfword and a byte from the received packet.
    match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so
-   callers' arguments arrive promoted to int. */
+   callers' arguments arrive promoted to int.
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005ADDD0 (same shape as __cnet_Recv_WordLong)
 void __cnet_Recv_WordByte(first, second)
 void *first;

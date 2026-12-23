@@ -1,4 +1,4 @@
-/* BOTH GAMES | online > lobby > talking to the server > lb_cli.c */
+/* FILE 1 JP/US + FILE 2 ONLY | online > lobby > talking to the server > lb_cli.c */
 /* NETWK.BIN: what the lobby client knows of the plaza, lobby and room chosen, and two notices about rooms.
  * Each function stands alone; read them in any order.
  *
@@ -7,17 +7,14 @@
 #include "common.h"
 #include "capcom/lbnet_proto.h"
 #include "netwk_front.h"
+#include "online_lobby_decls.h"
+#include "online_lobby_rooms_and_floors_decls.h"
+#include "lb_cli_decls.h"
 
-
-extern u8 ClassInfo_by39[];         /* the number chosen at each lobby level, 4 bytes apart */
-extern NetPlazaInfo PlazaInfo[];
-extern s8 D_0062E238[], D_0062E239[];
-extern s16 D_0062E23C[];
-extern u8 D_008B90A5[];             /* how the lobby was entered */
 
 /* cnLbc_CheckInFloorOrder: lobby client, check in floor order.
    Returns the number chosen at a lobby level: 0 plaza, 1 lobby, 2 room.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005C09B0
 s32 cnLbc_CheckInFloorOrder(s32 level) {
     s32 r;
@@ -36,7 +33,6 @@ s32 cnLbc_CheckInFloorOrder(s32 level) {
     return r;
 }
 
-s32 lookup_id_to_byte(s32);
 
 /* Returns one of the three values the offline game takes back when the online play ends
    (start_game_from_lobby keeps them at D_002F88B8, D_002F88C0 and D_002F88BC). The front end's byte 9
@@ -44,7 +40,7 @@ s32 lookup_id_to_byte(s32);
    character choice lists; 0 when it is not there), value 1 is the id itself and value 2 is 0; when clear, value 0 is
    the id, value 1 is 0 and value 2 is byte 8. What the three values mean to the offline game is not known yet, so
    the name is a placeholder.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 s32 get_selected_room_field(s32 field) {
     s32 value;
 
@@ -73,17 +69,17 @@ s32 get_selected_room_field(s32 field) {
 }
 
 /* Notice: reads the property of the room the server has just named into its PlazaInfo entry.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005C1570
 void CallBack_Event_RoomProperty(void) {
     u16 room;
 
     cnetGet_Room_LastRecvNumber(&room);
-    cnLBS_Get_RoomProperty(room, &PlazaInfo[room - 1].unk14);
+    cnLBS_Get_RoomProperty(room, &PlazaInfo[room - 1].prop);
 }
 
 /* Notice: reads the five counts of the room the server has just named into its PlazaInfo entry.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005C1600
 void CallBack_Event_RoomCapacity(void) {
     u16 room;
@@ -91,12 +87,12 @@ void CallBack_Event_RoomCapacity(void) {
 
     cnetGet_Room_LastRecvNumber(&room);
     info = &PlazaInfo[room - 1];
-    cnLBS_Get_RoomJoinInfo(room, &info->unk4, &info->unk6, &info->unk8, &info->unkA, &info->unkC);
+    cnLBS_Get_RoomJoinInfo(room, &info->ri[0], &info->ri[1], &info->ri[2], &info->ri[3], &info->ri[4]);
 }
 
 /* True when the lobby was entered in a way (D_008B90A5) that level lets through: 1 only way 1, 2 ways 1 and 3, 3 all
    three. The lobby shows the server's top information by this, with the level that comes with it.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 s32 check_top_information_level(s32 level) {
     switch (level & 0xFF) {
     case 0:

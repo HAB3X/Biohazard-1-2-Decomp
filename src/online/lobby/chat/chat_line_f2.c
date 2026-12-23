@@ -9,22 +9,12 @@
 #include "netwk_f2.h"
 #include "capcom/lbnet_proto.h"
 #include "netwk_f2_screens.h"
+#include "actor_step.h"
+#include "online_lobby_decls.h"
+#include "online_lobby_chat_f2_decls.h"
+#include "chat_line_f2_decls.h"
 
-extern s8 D_0062DE03[], D_0062DE04[], D_0062E777[];
-extern char D_0062E354[];
-extern s32 gNetPad[], D_0062DCD8[], D_0062DCE0[];
-s8 SoftKeyboard_alive_check(void);
-void SoftKeyboard_pos_set(f32, s16);
-void SoftKeyboard_set(s32, u8, u16, char *);
-s32 SoftKeyboard_move();
-s32 func_005A8E20(char *);
 void Chat_Send(u8, char *, s32);
-void SoftKeyboard_exit(void);
-void request_bank1_sound_no_owner(s32, s32);
-void request_bank12_sound_by_event(s32);
-s32 input_pressed(s32);
-
-void update_chat_row_markers(NetWidget *);
 
 /* Sends the typed line as a chat message; the first byte of the lobby's work says where to.
    File 2 only. */
@@ -63,7 +53,7 @@ s32 run_chat_line(void) {
                 }
                 break;
             case 1:
-                if (func_005A8E20(D_0062E354) != 0 && strlen(D_0062E354) != 0) {
+                if (Chat_CanSend(D_0062E354) != 0 && strlen(D_0062E354) != 0) {
                     SendChat();
                 }
                 D_0062DE03[0] = 0;
@@ -93,7 +83,7 @@ s32 run_chat_line(void) {
 
 /* Makes the chat log's line widgets: 10, 5 or 11 by side.
    File 2 only. */
-void chatlog_spawn_line_objs(s32 side) {
+void ChatLog_SpawnLineObjs(s32 side) {
     NetWidget *w;
     s32 i;
     s32 n;

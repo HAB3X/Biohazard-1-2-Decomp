@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > rcom > r_mem.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > r_mem.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_mem.c). The memory functions of RCOM: R_malloc,
    R_realloc, R_free and their locked forms, and the functions an application installs behind them (R_mem_ctrl,
    R_set/get[_locked]_mem_functions). */

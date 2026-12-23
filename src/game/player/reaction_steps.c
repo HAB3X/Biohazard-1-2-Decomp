@@ -5,11 +5,13 @@
    job is to put the character into one step of action 1 (or 3), save where it starts (Char_SaveStart) and, for most,
    send its new state to the other players (state message kind 3). A name gives the slot and the step, both in hex:
    Reaction18_EnterStep12 is slot 0x18, which enters step 0x12 of action 1. File 1's other slots are in
-   player/commands/commands_2_f1.c and player/player_2.c. Doors queue reactions 0x12 and 0x27 (Door_EndInteraction);
-   slot 0x12 holds set_actor_secondary8c_or8d, not a function of this file. */
+   player/commands/room2_route_commands_f1.c and player/player_start_action_steps.c. Doors queue reactions 0x12 and 0x27
+   (Door_EndInteraction); slot 0x12 holds set_actor_secondary8c_or8d, not a function of this file. */
 
 #include "common.h"
 #include "object.h"
+#include "enemy_update.h"
+#include "player_movement.h"
 
 /* Puts the character into step `step` of action `action`. */
 #define ENTER_STEP(o, action, step) \
@@ -18,8 +20,6 @@
     (o)->act[2] = 0;                \
     (o)->act[3] = 0
 
-void Char_SaveStart(DrawObjFull *o);
-void serialize_actor_state_message_candidate(DrawObjFull *o, s32 kind);
 
 /* Puts the character into step 0x12 of action 1, saves where it starts and sends its state to the other players;
    slot 24 (0x18) of the reaction table.
@@ -27,7 +27,7 @@ void serialize_actor_state_message_candidate(DrawObjFull *o, s32 kind);
 void Reaction18_EnterStep12(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0x12);
     Char_SaveStart(o);
-    serialize_actor_state_message_candidate(o, 3);
+    Char_SendUpdate(o, 3);
 }
 
 /* Puts the character into step 0x13 of action 3, saves where it starts and sends its state to the other players;
@@ -36,7 +36,7 @@ void Reaction18_EnterStep12(DrawObjFull *o) {
 void Reaction21_EnterAction3Step13(DrawObjFull *o) {
     ENTER_STEP(o, 3, 0x13);
     Char_SaveStart(o);
-    serialize_actor_state_message_candidate(o, 3);
+    Char_SendUpdate(o, 3);
 }
 
 #ifdef VERSION_F2
@@ -47,7 +47,7 @@ void Reaction21_EnterAction3Step13(DrawObjFull *o) {
 void Reaction02_EnterStep1D(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0x1D);
     Char_SaveStart(o);
-    serialize_actor_state_message_candidate(o, 3);
+    Char_SendUpdate(o, 3);
 }
 
 /* Puts the character into step 0x1A of action 1, saves where it starts and sends its state to the other players;
@@ -56,7 +56,7 @@ void Reaction02_EnterStep1D(DrawObjFull *o) {
 void Reaction03_EnterStep1A(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0x1A);
     Char_SaveStart(o);
-    serialize_actor_state_message_candidate(o, 3);
+    Char_SendUpdate(o, 3);
 }
 
 /* Puts the character into step 0x6B of action 1, saves where it starts and sends its state to the other players;
@@ -65,7 +65,7 @@ void Reaction03_EnterStep1A(DrawObjFull *o) {
 void Reaction04_EnterStep6B(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0x6B);
     Char_SaveStart(o);
-    serialize_actor_state_message_candidate(o, 3);
+    Char_SendUpdate(o, 3);
 }
 
 /* Puts the character into step 0x70 of action 1, saves where it starts and does not send its state; slot 15 (0xF) of
@@ -90,7 +90,7 @@ void Reaction11_EnterStep6C(DrawObjFull *o) {
 void Reaction14_EnterStepC2(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0xC2);
     Char_SaveStart(o);
-    serialize_actor_state_message_candidate(o, 3);
+    Char_SendUpdate(o, 3);
 }
 
 /* Puts the character into step 0xC3 of action 1, saves where it starts and sends its state to the other players;
@@ -99,7 +99,7 @@ void Reaction14_EnterStepC2(DrawObjFull *o) {
 void Reaction15_EnterStepC3(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0xC3);
     Char_SaveStart(o);
-    serialize_actor_state_message_candidate(o, 3);
+    Char_SendUpdate(o, 3);
 }
 
 /* Puts the character into step 0xCE of action 1, saves where it starts and sends its state to the other players;
@@ -108,7 +108,7 @@ void Reaction15_EnterStepC3(DrawObjFull *o) {
 void Reaction1B_EnterStepCE(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0xCE);
     Char_SaveStart(o);
-    serialize_actor_state_message_candidate(o, 3);
+    Char_SendUpdate(o, 3);
 }
 
 /* Puts the character into step 0x61 of action 1, saves where it starts and sends its state to the other players;
@@ -117,7 +117,7 @@ void Reaction1B_EnterStepCE(DrawObjFull *o) {
 void Reaction1D_EnterStep61(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0x61);
     Char_SaveStart(o);
-    serialize_actor_state_message_candidate(o, 3);
+    Char_SendUpdate(o, 3);
 }
 
 /* Puts the character into step 0x39 of action 1, saves where it starts and sends its state to the other players;
@@ -126,7 +126,7 @@ void Reaction1D_EnterStep61(DrawObjFull *o) {
 void Reaction1E_EnterStep39(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0x39);
     Char_SaveStart(o);
-    serialize_actor_state_message_candidate(o, 3);
+    Char_SendUpdate(o, 3);
 }
 
 /* Puts the character into step 0x7F of action 1, saves where it starts and sends its state to the other players;
@@ -135,7 +135,7 @@ void Reaction1E_EnterStep39(DrawObjFull *o) {
 void Reaction1F_EnterStep7F(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0x7F);
     Char_SaveStart(o);
-    serialize_actor_state_message_candidate(o, 3);
+    Char_SendUpdate(o, 3);
 }
 
 /* Puts the character into step 0x80 of action 1, saves where it starts and does not send its state; slot 32 (0x20)
@@ -152,7 +152,7 @@ void Reaction20_EnterStep80(DrawObjFull *o) {
 void Reaction2A_EnterStep41(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0x41);
     Char_SaveStart(o);
-    serialize_actor_state_message_candidate(o, 3);
+    Char_SendUpdate(o, 3);
 }
 
 /* Puts the character into step 0xB6 of action 1, saves where it starts and sends its state (message kind 1); it is
@@ -161,7 +161,7 @@ void Reaction2A_EnterStep41(DrawObjFull *o) {
 void Actor_EnterStepB6(DrawObjFull *o) {
     ENTER_STEP(o, 1, 0xB6);
     Char_SaveStart(o);
-    serialize_actor_state_message_candidate(o, 1);
+    Char_SendUpdate(o, 1);
 }
 
 #endif

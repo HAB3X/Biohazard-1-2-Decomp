@@ -94,7 +94,7 @@ draw_collection_background_and_heading = 0x00555990; // type:func
 // src: COMMUNITY unverified community label (verified)
 draw_collection_category_tabs = 0x005559E0; // type:func guess
 // src: COMMUNITY unverified community label (verified)
-draw_collection_sixteen_entry_grid_with_lock_and_price_state = 0x00555B30; // type:func
+draw_collection_grid_of_sixteen = 0x00555B30; // type:func
 // src: COMMUNITY unverified community label (verified)
 draw_collection_reward_points_decimal = 0x005562A0; // type:func guess
 // src: COMMUNITY unverified community label (verified)
@@ -124,6 +124,7 @@ step_brightness_screen = 0x0054A100; // type:func guess
 step_position_screen = 0x0054B3A0; // type:func guess
 step_save_data_screen = 0x0054B7E0; // type:func guess
 step_disc_source_screen = 0x0054BCE0; // type:func guess
+D_005595D0 = 0x005595D0; // size:0x10
 D_0055A230 = 0x0055A230; // size:0x1C
 D_0055B1C0 = 0x0055B1C0; // size:0x1C
 // src: BEHAVIOUR body: stops and destroys the movie player
@@ -138,7 +139,7 @@ stop_movie_and_set_wait = 0x005411F0; // type:func
 gTitleSprites = 0x00558080;
 // src: BEHAVIOUR collection_f1.c comment 'per list'; the records screen picks its list as D_0055C080[m->unk4] (RecordEntry *)
 gRecordLists = 0x0055C080;
-// src: BEHAVIOUR collection menu: File 1's draw_collection_layout_sprites takes D_0055CA80 and File 2's twin func_0054BDB0 takes D_00565540 as its font table (MenuFont[])
+// src: BEHAVIOUR collection menu: File 1's draw_collection_layout_sprites takes D_0055CA80 and File 2's twin draw_collection_layout_spritesF2 takes D_00565540 as its font table (MenuFont[])
 gCollectionFonts = 0x0055CA80;
 // src: BEHAVIOUR collection_f1.c comment 'the menus' texts' (MenuText[]); File 2's matching code reads D_005658C0[22] as the digit entry just as File 1 reads D_0055CE00[22]
 gCollectionLayout = 0x0055CE00;
@@ -161,11 +162,11 @@ run_title_frame = 0x00540220; // type:func
 // src: BEHAVIOUR read in title.c: see the comment above each function and its callers
 run_title_intro = 0x00540340; // type:func
 // src: BEHAVIOUR read in title.c: see the comment above each function and its callers
-restart_intro_at_sub_0 = 0x00540C40; // type:func
+Title_RestartAtSub0 = 0x00540C40; // type:func
 // src: BEHAVIOUR read in title.c: see the comment above each function and its callers
 restart_intro_at_opening_movie = 0x00540C60; // type:func
 // src: BEHAVIOUR read in title.c: see the comment above each function and its callers
-restart_intro_at_sub_1 = 0x00540C90; // type:func
+Title_RestartAtSub1 = 0x00540C90; // type:func
 // src: BEHAVIOUR read in title.c: see the comment above each function and its callers
 enter_main_menu_state = 0x00540CD0; // type:func
 // src: BEHAVIOUR read in title.c: see the comment above each function and its callers
@@ -225,7 +226,7 @@ run_scenario_step = 0x00544620; // type:func
 // src: BEHAVIOUR read in title.c: see the comment above each function and its callers
 draw_scenario_step = 0x00544B80; // type:func
 // src: BEHAVIOUR read in title.c: see the comment above each function and its callers
-fade_scenario_wheel_arrow = 0x005440C0; // type:func
+ScenarioWheel_FadeArrow = 0x005440C0; // type:func
 // src: BEHAVIOUR read in title.c: see the comment above each function and its callers
 hide_scenario_wheel_arrows = 0x00544370; // type:func
 // src: BEHAVIOUR read in title.c: see the comment above each function and its callers
@@ -249,7 +250,7 @@ show_character_item_list = 0x00544570; // type:func
 // src: BEHAVIOUR read in title.c: see the comment above each function and its callers
 place_character_portraits = 0x00545290; // type:func
 // src: BEHAVIOUR read in title.c: see the comment above each function and its callers
-fade_character_arrow = 0x00545840; // type:func
+CharWheel_FadeArrow = 0x00545840; // type:func
 // src: BEHAVIOUR read in title.c: see the comment above each function and its callers
 step_character_wheel_turn = 0x00545530; // type:func
 // src: BEHAVIOUR read in title.c: see the comment above each function and its callers
@@ -272,10 +273,10 @@ run_difficulty_step = 0x005482F0; // type:func
 draw_difficulty_step = 0x00547CF0; // type:func
 // src: BEHAVIOUR read in title.c: see the comment above each function and its callers
 start_chosen_game = 0x00540B10; // type:func
-// src: BEHAVIOUR read in title.c: see the comment above each function and its callers
-start_e3_mix_music = 0x00549130; // type:func
-// src: BEHAVIOUR read in title.c: see the comment above each function and its callers
-start_demo_s414_music = 0x005491A0; // type:func
+// src: BEHAVIOUR demo cut 0: plays the opening movie and readies E3-Bio_Mix.adx (blind reading round 3)
+DemoCut_StartOpening = 0x00549130; // type:func
+// src: BEHAVIOUR demo cut 0x46: plays the ending movie and readies demo/s414000a.adx (blind reading round 3)
+DemoCut_StartEnding = 0x005491A0; // type:func
 // src: BEHAVIOUR read in title.c: see the comment above each function and its callers
 draw_text_with_colour_tags = 0x005525D0; // type:func
 // src: BEHAVIOUR read in title.c: see the comment above each function and its callers
@@ -287,9 +288,9 @@ run_entry_three_page = 0x0054D800; // type:func
 // src: BEHAVIOUR good guess: it starts the movie that run_opening_movie_and_title begins with, unless feature 0xE is off
 start_opening_movie_if_enabled = 0x00541240; // type:func
 // src: BEHAVIOUR the main menu's background movie: title.c's note on func_0034A970
-start_menu_movie_if_enabled = 0x00541270; // type:func
+Menu_StartMovieIfEnabled = 0x00541270; // type:func
 // src: BEHAVIOUR the function has no code
-empty_render_callback = 0x00541FA0; // type:func
+Render_EmptyCallback = 0x00541FA0; // type:func
 // src: BEHAVIOUR body: finds a message movie name in the scenario's table and returns its AFS file id (review-49)
 Movie_FindMessageMovieId = 0x003418C0; // type:func
 // src: BEHAVIOUR body: queues PS2continue.sfd (review-49)
@@ -314,3 +315,54 @@ Vram_DeleteAllTextures = 0x00348DA0; // type:func
 is_demo_cutscene_done = 0x00549470; // type:func
 // src: BEHAVIOUR it tells whether the cutscene stream is ready (used by collection_f1.c) (review-61)
 is_demo_stream_ready = 0x00549550; // type:func
+MenuText_DrawList = 0x0054BFF0; // type:func guess
+Menu_ClearSubScreen = 0x00549AC0; // type:func guess
+MenuText_DrawGradientBoxes = 0x00557AF0; // type:func guess
+// src: BEHAVIOUR leaving the select screen: stops the music and frees select.tex
+Title_LeaveSelectScreen = 0x00542F70; // type:func
+// src: BEHAVIOUR copies the demo work's saved options to gSavedOptions and applies them
+Title_ApplyDemoOptions = 0x0054A0C0; // type:func
+// src: BEHAVIOUR runs the title task's current step
+Title_RunTaskStep = 0x00540080; // type:func
+// src: BEHAVIOUR puts back the options the demo saved
+Title_RestoreDemoOptions = 0x00549A50; // type:func
+// src: BEHAVIOUR hides the arrows and the characters' highlights
+Title_HideArrowsAndHighlights = 0x00545A70; // type:func
+// src: BEHAVIOUR moves a list's cursor by step for pad bits 1 and 2 within 0 to n-1, with a sound
+Title_MoveListCursor = 0x0054A610; // type:func
+// src: BEHAVIOUR moves a list's cursor for pad bits 4 and 8, wrapping round at the ends
+Title_MoveListCursorWrap = 0x0054A680; // type:func
+// src: BEHAVIOUR a textured rectangle at depth z, as Sprite2D_DrawTexRectScreen with its depth passed in
+Sprite2D_DrawTexRectAtDepth = 0x00548EB0; // type:func
+// src: BEHAVIOUR clears the card work area, lays out its buffers and places the screen's text; File 2's twin is Card_SetUpScreenF2 (blind reading round 2)
+Card_SetUpScreen = 0x001C0940; // type:func
+SaveScreen_Run = 0x001C0C20; // type:func
+// src: BEHAVIOUR draws the sliding puzzle: n by n tiles from the picture, and the corner frame while frame is set
+Puzzle_Draw = 0x0054D050; // type:func
+// src: BEHAVIOUR draws a 7 by 8 grid of colours with a red line across it
+Title_DrawColourGrid = 0x0054C240; // type:func
+// src: BEHAVIOUR stops the demo's music (by how it was started) and the movie
+Title_StopDemoMusicAndMovie = 0x00549640; // type:func
+// src: BEHAVIOUR the character screen's pictures: which are shown at first, and where
+CharScreen_PlacePictures = 0x00544FA0; // type:func
+// src: BEHAVIOUR saves the options for the demo's screen, keeping them in range, then puts them back
+Title_SaveDemoOptions = 0x005498E0; // type:func
+Movie_CreateFixedPlayer = 0x0034AE10; // type:func
+DemoWork_Release = 0x0054BFE0; // type:func guess
+Demo_MoveListCursor = 0x0054A700; // type:func guess
+RecordsMenu_Draw = 0x00552410; // type:func guess
+Options_RunScreen = 0x00549690; // type:func guess
+HddInstall_RunScreen = 0x0054CBB0; // type:func guess
+HddInstall_DrawFrame = 0x0054CDD0; // type:func guess
+HddInstall_DrawProgress = 0x0054CEC0; // type:func guess
+Records_FormatNetworkPlay = 0x0054F660; // type:func guess
+Records_RunScreen = 0x00551F80; // type:func guess
+Stats_GetItemsFoundPercent = 0x0034D610; // type:func guess
+// src: BEHAVIOUR starts demo cut scene n: its room, movie, voices and music (blind reading round 3)
+DemoCut_Start = 0x00549210; // type:func
+// src: BEHAVIOUR highlights the chosen entry by blinking it (blind reading round 3)
+Title_BlinkChoice = 0x005403E0; // type:func
+// src: BEHAVIOUR the menu's labels, centred, the chosen one in another colour (blind reading round 3)
+Title_DrawMenuLabels = 0x00540940; // type:func
+// src: BEHAVIOUR runs the hard disk install page: questions, the job with its percentage and time left, the result (blind reading round 3)
+HddInstall_RunPage = 0x0054C370; // type:func

@@ -157,7 +157,7 @@ void SFX_SetProgOut(SfxHn *hn, int value);
 int SFX_GetProgOut(SfxHn *hn);
 void SFX_SetCnvBottomUp(SfxHn *hn, int value);
 int SFX_GetCnvBottomUp(SfxHn *hn);
-void sfx_ClipFrame(SfxFrame *frm, int second, int first);
+void SFX_ShiftYccPtrByPix(SfxFrame *frm, int second, int first);
 void SFX_SetOutBufSize(SfxHn *hn, int width, int height);
 void SFX_SetUnitWidth(SfxHn *hn, int value);
 void SFX_SetMaxAlpha(SfxHn *hn, int value);

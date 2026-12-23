@@ -22,18 +22,15 @@
 #include "model.h"
 #include "relation.h"
 #include "room.h"
+#include "motion_events_set2_decls.h"
 
-void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed);
-void MotEvent_Footstep(s32 frame, DrawObjFull *o, s32 se, f32 speed);
-void MotEvent_Sound(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed);
-void MotEvent_Attack(s32 frame, DrawObjFull *o, s32 what, s32 b, f32 speed);
-
+/* NOT USED BY FILE 2: its own is in game/player/motion_events/motion_set2_events_f2.c. */
 /* Plays the footsteps, sounds, attacks and effects of the motions in layer 1 (unk212) and then layer 0 (unk1F2) of
    one character at their frames. File 2 skips this copy and uses its own
    of the same name in player/motion_events/motion_set2_events_f2.c.
    File 1 only. */
 void MotionEvents_Set2(DrawObjFull *o, f32 speed) {
-    switch (o->unk212) {
+    switch (o->motionTracks[1].motion) {
     case 0x65:
         MotEvent_Footstep(0x1E, o, 0, speed);
         MotEvent_Footstep(0x48, o, 0, speed);
@@ -87,7 +84,7 @@ void MotionEvents_Set2(DrawObjFull *o, f32 speed) {
         MotEvent_Footstep(0x10, o, 0, speed);
         break;
     }
-    switch (o->unk1F2) {
+    switch (o->motionTracks[0].motion) {
     case 0x17A:
         MotEvent_Footstep(0xA, o, 0, speed);
         break;

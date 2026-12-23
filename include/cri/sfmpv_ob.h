@@ -257,12 +257,12 @@ typedef struct SfdFrameInfo {
     int time_per_file;       /* 48 */
     int cat_time;            /* 52 */
     SfdSjChunk *picUsr;      /* 56 */
-    int picture_structure;   /* 60: the picture attributes from picture_structure on */
-    int chroma_format;       /* 64 */
+    M2vPicStruct picture_structure;  /* 60: the picture attributes from picture_structure on */
+    M2vChromaFormat chroma_format;   /* 64 */
     int progressive_frame;   /* 68 */
     int top_field_first;     /* 72 */
     int repeat_first_field;  /* 76 */
-    int rsv[2];              /* 80 */
+    SfdChromaPos rsv[2];     /* 80: the chroma sample positions, across and down (MwsfdPicInf takes them) */
 } SfdFrameInfo;
 
 /* A frame of the handle's frame buffer: whether it is handed out, and the information handed out with it. */

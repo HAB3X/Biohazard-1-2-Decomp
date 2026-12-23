@@ -8,51 +8,21 @@
 #include "netwk_f2.h"
 #include "common.h"
 #include "netwk_f2_screens.h"
+#include "lobby_talking_to_the_server_f2_decls.h"
+#include "lobby_server_requests_f2_decls.h"
+#include "capcom/lobby_cmd.h"
 
 
 /* one downloadable file as File 2's list gives it: the size, and where it comes from (floats to the copy, as
    in File 1's ObDlRow) */
-typedef struct { f32 f0, f1, f2; } F2DlRow;
-extern F2DlRow f2_D_005FF660[];
-extern s32 D_003065F4[];
-s32 cnLBS_Get_FileDownloadInfo();
 int memcpy();           /* declared this way: the original loads the source before the length */
-extern s32 D_006294A2[];
-s32 func_0055EC90(s32 *);
-extern s32 D_0064C69E[];
+s32 Cnet_GetAnnexPlayerCount(s32 *);
 void func_00557670(void);
-extern u16 D_0064C6DC[], D_0064C6DE[], D_00638E5C[];
-extern u8 D_0064C6E0[];
-void func_00557770(void);
-extern u8 D_0064C4E8[];
-s32 func_00556C90();
-extern u8 D_0064C608[], D_0064C60A[];
-extern u16 D_0064C696[], D_0064C69A[];
-extern s8 D_0064C69C[];
 
 /* File 2's records are 3 columns (0x118 bytes each, 0xC08 a row) at CnetSys_w + 0x33544. */
 #define TWIN_RECORD(a, b) ((u8 *)&CnetSys_w + 0x33544 + (a) * 0xC08 + (b) * 0x118)
-extern u8 D_00638E42[];
-extern u32 f2_D_00671A20[], f2_D_00671A24[];
-extern s32 D_00671A20[];
-extern s32 D_00671A24[];
-extern s32 D_0063C54C[];
 #define CNET_ROOM_SIZE 0x164
 typedef struct { u8 pad0[0x4746]; u16 list[0x164 / 2]; } TwinRoomList;
-extern u16 D_0064FF3E[];
-extern u8 D_006500CE[];
-extern s32 D_0064FF40[];
-extern u8 D_00654904[];
-extern u8 D_00654905[];
-extern s32 D_00654906[];
-extern u16 D_0067E498[];
-extern u16 D_0067E49A[];
-extern u16 D_0067E49C[];
-extern u8 D_0067E49F[];
-int func_0055F710(int);
-s32 func_703A40();
-extern s32 D_006850D0[];
-extern s32 D_0066BE14[];
 
 /* Copies the files already received into one buffer.
    File 2 only. */
@@ -88,7 +58,7 @@ void Download_TakeFiles(NetResult res) {
 /* Copies a halfword of the lobby work to D_006294A2.
    File 2 only. */
 void copy_lobby_halfword(void) {
-    func_0055EC90(D_006294A2);
+    Cnet_GetAnnexPlayerCount(D_006294A2);
 }
 
 /* Reads the connection pair from the reply, sends it back and asks for the next step.
@@ -139,7 +109,7 @@ void func_005565B0(void) {
    File 2 only. */
 void Lbs_SendMatchRecord(void) {
     if (D_0064C4E8[0] != 0) {
-        func_00556C90();
+        Lbs_AnswerMatchRecord();
     }
 }
 
@@ -200,7 +170,7 @@ void Record_ReadPersonalText(void) {
 /* Sends the lobby server the command that follows the connection pair.
    File 2 only. */
 void func_00557670(void) {
-    SetSendCommand(send_work, 0x23);
+    SetSendCommand(send_work, LOBBY_CMD_61A0);
     SetSendData8(send_work, D_00638E42[0]);
     SetSendCommandLen(send_work);
     Write_Socket(send_work);
@@ -226,13 +196,13 @@ void Notice_Read(void) {
 
 /* Gives the first value of the last server notice.
    File 2 only. */
-void func_00557750(s32 *out) {
+void ServerNotice_GetFirst(s32 *out) {
     *out = D_00671A20[0];
 }
 
 /* Gives the second value of the last server notice.
    File 2 only. */
-void func_00557760(s32 *out) {
+void ServerNotice_GetSecond(s32 *out) {
     *out = D_00671A24[0];
 }
 
@@ -245,13 +215,13 @@ void Lbs_RecvServerMsg(void) {
 
 /* Records the result of a send request.
    File 2 only. */
-void func_005587F0(void *request, s8 result) {
+void Request_SetResult(void *request, s8 result) {
     FIELD(request, s8, 0xC) = result;
 }
 
 /* Reads how many pieces a reply has, when it has no error, and returns to its caller.
    File 2 only. */
-void func_00559300(void) {
+void Reply_ReadPieceCount(void) {
     if (D_0064C69C[0] == 0) {
         __cnet_Recv_NumOfPiece(D_0063C54C);
     }
@@ -397,7 +367,7 @@ int UserSearch_Send(int arg0, int arg1) {
     int slot = __cnetSub_Set_BgProcess(1, 0, arg1);
 
     if (slot != -1) {
-        CnetSys_w.bg[slot].cmd = func_0055F710(arg0);
+        CnetSys_w.bg[slot].cmd = UserSearch_RequestByIdF2(arg0);
         return slot;
     }
     return -1;

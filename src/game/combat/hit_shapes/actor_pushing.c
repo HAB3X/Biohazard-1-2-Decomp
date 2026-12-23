@@ -22,6 +22,8 @@
 #include "vu0.h"
 #include "hit_shapes.h"
 #include "libc/string_3.h"
+#include "actor_step.h"
+#include "enums/actor_type.h"
 
 /* The eight weights of gPartnerWeights, copied as one value. */
 typedef struct {
@@ -36,15 +38,15 @@ extern u8 gEnemyWeightsOffline[];
 extern Bytes8 gPartnerWeights;
 
 void CharRequest_ClearQueue(void);
-s32 is_session_submode_1_or_2(void);
 
+/* NOT USED BY FILE 2: its own is not finished yet. */
 /* Runs once a frame, after every actor has registered itself: gives each registered actor its hit shape and shadow,
    pushes the actors that overlap apart, keeps the players behind the Queen Leech's wall and empties the registrations.
    Its old name hides what it does: it updates every hit shape (proposed rename: reports/review-14-names-for-lead.tsv).
    File 2 does not build this function from this C: it keeps its own original assembly (the function is on File 2's
    skip list, game.shared_skip.txt), which differs from File 1's.
    File 1 only. */
-void update_all_hit_shapes(void) {
+void Actors_UpdatePushing(void) {
     HitShape shape;
     HitEntry *entry;
     s32 i;
@@ -53,7 +55,7 @@ void update_all_hit_shapes(void) {
     memset(gHitPushes, 0, D_0023BD94 * sizeof(HitPush));
     for (i = 0; i < D_0023BD94; i++) {
         o = D_00386650[i].obj;
-        if (o->type == 0) {
+        if (o->type == ACTOR_TYPE_PLAYER) {
             o->hasTarget = 0;
         }
     }
@@ -186,11 +188,11 @@ u8 resolve_body_overlap(DrawObjFull *o, HitShape *shape, u16 mask, s8 i) {
         break;
     }
     if (overlap) {
-        if (o->type == 0) {
+        if (o->type == ACTOR_TYPE_PLAYER) {
             o->hasTarget = 1;
             o->targetId = (s32)other;
         }
-        if (other->type == 0) {
+        if (other->type == ACTOR_TYPE_PLAYER) {
             other->hasTarget = 1;
             other->targetId = (s32)o;
         }
@@ -209,6 +211,7 @@ u8 resolve_body_overlap(DrawObjFull *o, HitShape *shape, u16 mask, s8 i) {
 }
 #endif
 
+/* NOT USED BY FILE 2: its own is not finished yet. */
 /* Pushes registered actors ki and kj apart by `push` (the move that takes ki out of kj), and adds what they moved to
    gHitPushes. The lighter actor (by the weight function below) moves all the way. When the weights are equal, the one
    that has moved this frame moves all the way, or both move half when both have or neither has. Online, each pair is
@@ -285,24 +288,24 @@ void push_actor_pair_apart(s8 ki, s8 kj, f32 *push) {
    the computer's partners aside; a partner weighs what its character does (gPartnerWeights), an NPC 30 in File 1 and
    90 in File 2, and an enemy what its type does (gEnemyWeightsOffline offline, gEnemyWeightsOnline online).
    Both games. */
-u8 get_actor_weight(void *actor) {
+u8 Actor_GetPushWeight(void *actor) {
     DrawObjFull *obj = actor;
     /* match: the table is copied into a local first, as the original does */
     Bytes8 partnerWeights = gPartnerWeights;
     u8 weight = 0;
 
     switch (obj->type) {
-    case 0:
+    case ACTOR_TYPE_PLAYER:
         if (obj->isNpc == 0) {
             weight = 10;
         } else {
             weight = partnerWeights.b[obj->character];
         }
         break;
-    case 1:
+    case ACTOR_TYPE_NPC:
         weight = VER(30, 90);
         break;
-    case 2:
+    case ACTOR_TYPE_ENEMY:
         if (is_session_offline() == 1) {
             weight = gEnemyWeightsOffline[obj->kind];
         } else {

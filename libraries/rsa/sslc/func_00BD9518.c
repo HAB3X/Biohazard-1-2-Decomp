@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > func_00BD9518.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BD9518.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    SSL_SESSION_list_remove: unlinks a session from the context's cache list, whose end links point at the context's
    head and tail fields.

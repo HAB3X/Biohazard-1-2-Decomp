@@ -18,19 +18,9 @@
 #include "capcom/engine_math.h"
 #include "capcom/gs_regs.h"
 #include "capcom/libm.h"
+#include "actor_step.h"
+#include "engine_math_decls.h"
 #pragma optimization_level 4
-
-/* The identity matrix; declared here because its own header cannot be included with this compiler. */
-extern f32 flPS2INITMATRIX[16];
-
-#ifdef VERSION_F2
-void flPS2SinCosFastTail(void);     /* File 2: the second piece of flPS2SinCosFast */
-#endif
-
-extern f32 gSinCosMinusPi;         /* -pi */
-extern f32 gSinCosPi;              /* pi */
-extern f32 gSinCosFold[4];         /* 1/pi, pi, 0, 0: for folding the angle */
-extern f32 gSinCosSeries[4];       /* the sine polynomial's coefficients */
 
 /* flPS2SinCosFast: Capcom's PS2 hardware code, sin cos fast.
    out[0] = sin(x), out[1] = cos(x), out[2] = out[3] = 0, from a polynomial on VU0; the angle is first folded into
@@ -55,7 +45,8 @@ static void flPS2SinCosFast(f32 *out, f32 x) {
     }
     x2 = x * x;
     x4 = x2 * x2;
-    p = x + x2 * (-0.16666651f * x) + x4 * (0.0083339f * x) + x2 * x4 * (-0.00019807f * x) + x4 * x4 * (0.0000026017f * x);
+    p = x + x2 * (-0.16666651f * x) + x4 * (0.0083339f * x) + x2 * x4 * (-0.00019807f * x)
+            + x4 * x4 * (0.0000026017f * x);
     out[2] = 0.0f;
     out[3] = 0.0f;
     out[1] = p;
@@ -63,6 +54,7 @@ static void flPS2SinCosFast(f32 *out, f32 x) {
     out[0] = neg ? -p : p;
 }
 #else
+/* match: the hand-written VU0 routine itself (see the comment above the C version). */
 #ifdef VERSION_F2   /* File 2's symbol list starts a second piece at L_poly; the routine runs on into it */
 static asm void flPS2SinCosFast(f32 *out, f32 x) {
     .set noreorder
@@ -378,6 +370,7 @@ asm void flmatMakeTrans(void *lpmat, f32 trans_x, f32 trans_y, f32 trans_z) {
 /* clang-format off */
 /* The 3x3 part of m = m * (rotation by angle about x); the rotation's rows are (1, 0, 0), (0, c, s), (0, -s, c).
    Inlined into every rotation below.
+   match: VU0 macro instructions (lqc2, vmul, vsqrt and the like) in an asm block: the compiler cannot write them.
    Both games. */
 static inline void RotateX(f32 *m, f32 angle) {
     f32 sinCos[4];
@@ -421,6 +414,7 @@ static inline void RotateX(f32 *m, f32 angle) {
 
 /* The 3x3 part of m = m * (rotation by angle about y); the rotation's rows are (c, 0, -s), (0, 1, 0), (s, 0, c).
    Inlined into every rotation below.
+   match: VU0 macro instructions (lqc2, vmul, vsqrt and the like) in an asm block: the compiler cannot write them.
    Both games. */
 static inline void RotateY(f32 *m, f32 angle) {
     f32 sinCos[4];
@@ -464,6 +458,7 @@ static inline void RotateY(f32 *m, f32 angle) {
 
 /* The 3x3 part of m = m * (rotation by angle about z); the rotation's rows are (c, s, 0), (-s, c, 0), (0, 0, 1).
    Inlined into every rotation below.
+   match: VU0 macro instructions (lqc2, vmul, vsqrt and the like) in an asm block: the compiler cannot write them.
    Both games. */
 static inline void RotateZ(f32 *m, f32 angle) {
     f32 sinCos[4];
@@ -681,6 +676,7 @@ asm void flmatTranspose33(void *lpmat) {
 
 /* flmatMul: matrix maths, mul.
    dst = lhs * rhs.
+   match: VU0 macro instructions (lqc2, vmul, vsqrt and the like) in an asm block: the compiler cannot write them.
    Both games. */
 // src: MH2 0x002EDD70
 void flmatMul(void *lpdst, const void *lpsrc1, const void *lpsrc2) {
@@ -719,6 +715,7 @@ void flmatMul(void *lpdst, const void *lpsrc1, const void *lpsrc2) {
 
 /* flmatMul2: matrix maths, mul 2.
    m = m * other.
+   match: VU0 macro instructions (lqc2, vmul, vsqrt and the like) in an asm block: the compiler cannot write them.
    Both games. */
 // src: MH2 0x002EDDF0
 // src: MH1 0x00172AB0
@@ -758,6 +755,7 @@ void flmatMul2(void *lpsrc1andres, const void *lpsrc2) {
 
 /* flmatMul33: matrix maths, mul 33.
    The 3x3 part of dst = lhs * rhs (3x3); the rest of dst stays.
+   match: VU0 macro instructions (lqc2, vmul, vsqrt and the like) in an asm block: the compiler cannot write them.
    Both games. */
 // src: MH2 0x002EDE70
 // src: MH1 0x00172B30
@@ -790,6 +788,7 @@ void flmatMul33(void *lpdst, const void *lpsrc1, const void *lpsrc2) {
 
 /* flmatMul33_2: matrix maths, mul 33 2.
    The 3x3 part of m = m * other (3x3).
+   match: VU0 macro instructions (lqc2, vmul, vsqrt and the like) in an asm block: the compiler cannot write them.
    Both games. */
 // src: MH2 0x002EDED0
 // src: MH1 0x00172B90
@@ -1122,6 +1121,7 @@ void flvecRotZ(f32 *vec, f32 angle) {
 
 /* clang-format off */
 /* The length of vec.
+   match: VU0 macro instructions (lqc2, vmul, vsqrt and the like) in an asm block: the compiler cannot write them.
    Both games. */
 // src: MH2 0x002EE530
 // src: MH1 0x001730F0
@@ -1148,6 +1148,7 @@ f32 flvecCalcLength(const void *lpvec) {
 }
 
 /* The distance between from and to.
+   match: VU0 macro instructions (lqc2, vmul, vsqrt and the like) in an asm block: the compiler cannot write them.
    Both games. */
 // src: MH2 0x002EE580
 // src: MH1 0x00173140
@@ -1217,6 +1218,7 @@ asm void flvecNormalize(void *lpvec) {
 
 /* flvecInnerProduct: vector maths, inner product.
    The dot product of lhs and rhs (three components).
+   match: VU0 macro instructions (lqc2, vmul, vsqrt and the like) in an asm block: the compiler cannot write them.
    Both games. */
 // src: MH2 0x002EE660
 // src: MH1 0x00173220
@@ -1286,6 +1288,7 @@ asm void flvecOuterProduct(void *lpdst, const void *lpvec1, const void *lpvec2) 
 
 /* flSqrt: Capcom's low-level library, sqrt.
    The square root of x, on VU0.
+   match: VU0 macro instructions (lqc2, vmul, vsqrt and the like) in an asm block: the compiler cannot write them.
    Both games. */
 // src: MH2 0x002EEAD0
 // src: MH1 0x00173680

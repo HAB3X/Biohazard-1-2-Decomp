@@ -1,5 +1,5 @@
 /* FILE 2 ONLY | game > scripts > scripts_20_f2.c */
-/* Scripts. */
+/* File 2 script commands for the session counters. */
 
 #include "common.h"
 #include "ver.h"
@@ -13,13 +13,10 @@
 #include "gamem.h"
 #include "options.h"
 #include "vu0.h"
+#include "batch_gameplay_step.h"
+#include "game_scripts_f2_decls.h"
 
 extern u8 D_0048AC10[];
-extern s32 gScriptCounters[];
-#ifdef NON_MATCHING
-s32 Task_Free(void *task);
-#endif
-
 /* A key of a scripted curve: the value at a frame. A key whose frame is -1 ends the list. */
 typedef struct CurveKey {
     f32 value; /* 0x00 */
@@ -27,9 +24,34 @@ typedef struct CurveKey {
 } CurveKey;
 
 extern u8 D_00470090[];
-void unbind_model_slot_and_clear_external_pose_pointer(u8 slot);
+
+/* Clears four bytes of a counter table.
+   File 2 only. */
+s32 Script_ClearPlayerTally(void) {
+    s32 i;
+
+    for (i = 3; i >= 0; i--) {
+        D_0048AC10[0x29C + i] = 0;
+    }
+    return 0;
+}
+
+/* Script command: sums four counters into a session variable.
+   File 2 only. */
+s32 Script_SumPlayerTally(u32 *args) {
+    u32 i;
+    s32 n = args[0];
+    s32 sum = 0;
+
+    for (i = 0; i < 4; i++) {
+        sum += D_0048AC10[0x29C + i];
+    }
+    gScriptCounters[n] = sum;
+    return 0;
+}
 #ifdef NON_MATCHING
-/* A sound cue of a scripted curve: the sound to play once the task's frame passes the cue's frame. A cue whose frame is -1 ends the list. */
+/* A sound cue of a scripted curve: the sound to play once the task's frame passes the cue's frame. A cue whose frame is
+   -1 ends the list. */
 typedef struct CurveCue {
     s32 id; /* 0x00 */
     s32 frame; /* 0x04 */
@@ -57,38 +79,12 @@ extern u8 D_00470090[];
 extern u8 D_00472F10[];
 extern CurveKey *D_249F50[];
 extern CurveCue **D_249F60[];
-void request_bank2_sound_remapped(f32 *pos, s32 id);
-void unbind_model_slot_and_clear_external_pose_pointer(u8 slot);
-#endif
+void Model_ClearSlotFlag(u8 slot);
 
-/* Clears four bytes of a counter table.
-   File 2 only. */
-s32 func_006720D0(void) {
-    s32 i;
-
-    for (i = 3; i >= 0; i--) {
-        D_0048AC10[0x29C + i] = 0;
-    }
-    return 0;
-}
-
-/* Script command: sums four counters into a session variable.
-   File 2 only. */
-s32 func_00672100(u32 *args) {
-    u32 i;
-    s32 n = args[0];
-    s32 sum = 0;
-
-    for (i = 0; i < 4; i++) {
-        sum += D_0048AC10[0x29C + i];
-    }
-    gScriptCounters[n] = sum;
-    return 0;
-}
-#ifdef NON_MATCHING
-
-/* REWRITE | 150 words off (200 vs 210) | confidence high | next: the original copies the matrix with 8-byte moves from a pointer pair it advances; keep the key and cue pointers in saved registers.
-   Task that moves an actor's model along a scripted curve along its local z axis (one or two passes per frame by option),
+/* REWRITE | 150 words off (200 vs 210) | confidence high | next: the original copies the matrix with 8-byte moves from
+   a pointer pair it advances; keep the key and cue pointers in saved registers.
+   Task that moves an actor's model along a scripted curve along its local z axis (one or two passes per frame by
+   option),
    plays the curve's sound cues, and on the last key hands the slot's matrix back and ends.
    File 2 only. */
 void task_slide_door_slot_along_z(CurveTask *t) {
@@ -122,7 +118,8 @@ void task_slide_door_slot_along_z(CurveTask *t) {
             }
             local[0] = 0.0f;
             local[1] = 0.0f;
-            local[2] = (key[1].value - key[0].value) * (f32)(t->frame - key[0].frame) / (f32)(key[1].frame - key[0].frame) + key[0].value;
+            local[2] = (key[1].value - key[0].value) * (f32)(t->frame - key[0].frame) / (f32)(key[1].frame
+                    - key[0].frame) + key[0].value;
             flvecApplyMat33(moved, local, t->mat);
             t->mat[12] += moved[0];
             t->mat[14] += moved[2];
@@ -155,7 +152,7 @@ void task_slide_door_slot_along_z(CurveTask *t) {
                 saved[i] = t->mat[i];
             }
         }
-        unbind_model_slot_and_clear_external_pose_pointer(t->slot);
+        Model_ClearSlotFlag(t->slot);
         Task_Free(t);
         break;
     }

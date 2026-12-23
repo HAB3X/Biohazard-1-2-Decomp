@@ -2,6 +2,7 @@
 """Compile existing gameplay C for US and PAL discs and link it into each loaded GAME.BIN.
 
 Run python -I tools/us_gameplay.py --all-regions after staging the Japanese builds.
+Each disc's C is compiled with its release's names from config/versions.json (outbreak_regions.defines).
 The JP gameplay overlay and main executable supply extra evidence for single-caller symbols.
 Only a verified linker section earns credit. The disc supplies all gaps between code and switch tables.
 """
@@ -28,8 +29,8 @@ import bytematch
 import mwo_sections
 from outbreak_regions import VERSIONS, loaded_sections, unpack
 from region_progress import REGIONS, game_starts, gameplay_tools, inventory
+from versions import RELEASES, for_disc
 
-OUT = ROOT / "build/us"
 US = REGIONS["US"]
 
 
@@ -44,7 +45,7 @@ def verified_source(row):
 def regional_flags(source):
     # The JP record buffer and the array of 0x60-byte actor records share
     # one label. On the regional discs their bases differ by 16 bytes.
-    if source == "src/game/player/player_5.c":
+    if source == "src/game/player/player_action_one_steps.c":
         return " -DgNetMsg=actor_records"
     # JP pools these two floats. The regional overlay keeps private copies
     # beside the 6D actor's other constants.
@@ -89,11 +90,16 @@ class Function:
     jp_address: int = 0
 
 
-def compile_gameplay(game, manifest, *, pal_actors=False, pal_sources=(), pal_enemy_ver=False):
-    if pal_sources and game != "f2":
-        raise ValueError("the PAL source overrides are specific to File 2")
-    if pal_actors and game != "f1":
-        raise ValueError("the PAL actor layout is specific to File 1")
+def japanese(game):
+    """The Japanese release of a game (versions.RELEASES)."""
+    return next(r for r in RELEASES if r.game == game and r.region == "JP")
+
+
+def compile_gameplay(release, manifest, *, trial=()):
+    """Compile the gameplay C that the release's game links in its Japanese build with the release's names from
+    config/versions.json, plus `trial`: names no release defines (PAL_ENEMY_VER), for a layout search. A source that
+    does not compile with a trial name has no such variant and is left out."""
+    game = release.game
     elf = build.VERSIONS[game]["elf"]
     path = ROOT / "config/progress" / (elf + ".csv")
     if bytematch.sha256(path) != manifest[elf]["audit"]:
@@ -106,29 +112,21 @@ def compile_gameplay(game, manifest, *, pal_actors=False, pal_sources=(), pal_en
             files[row["source"]].add(row["name"])
 
     compilers = ROOT / "tools/compilers"
-    output = ROOT / "build/pal" / game if pal_actors or pal_sources else OUT / game
-    if pal_enemy_ver:
-        output = output.with_name(game + "_ver")
+    output = ROOT / "build" / release.region.lower() / "_".join([release.name, *map(str.lower, trial)])
     output.mkdir(parents=True, exist_ok=True)
+    defines = [f"-D{name}" for name in (*release.defines, *trial)]
     for source, names in sorted(files.items()):
-        if pal_sources and source not in pal_sources:
-            continue
         cc, flags = build.compiler_for(ROOT / source, game)
         # The regional overlays use absolute loads for small globals that the JP
         # compiler addresses through GP, including the enemy route motion IDs.
         if "-sdatathreshold" not in flags:
             flags += " -sdatathreshold 0"
         flags += regional_flags(source)
-        if pal_actors:
-            flags += " -DVERSION_F1_PAL" + (" -DPAL_ENEMY_VER" if pal_enemy_ver else "")
-        elif pal_sources:
-            flags += " -DVERSION_F2_PAL"
         exe = compilers / cc / "mwccps2.exe"
         obj = output / (source.replace("/", "_") + ".o")
         raw = obj.with_suffix(".raw.o")
-        result = build.run_mwcc(compilers, cc, exe, flags, [f"-DVERSION_{game.upper()}"],
-                                raw, source, dict(os.environ, MWCIncludes="."))
-        if result.returncode and pal_enemy_ver:
+        result = build.run_mwcc(compilers, cc, exe, flags, defines, raw, source, dict(os.environ, MWCIncludes="."))
+        if result.returncode and trial:
             continue  # VER() of something that is not a number: no such variant
         if result.returncode:
             raise SystemExit(source + "\n" + result.stdout + result.stderr)
@@ -1402,13 +1400,6 @@ def verify(version, functions, inputs, later=(), actors=(), enemy_ver=()):
     print(f"{version}: OK {len(matches)} functions, {sum(m['size'] for m in matches):,} code bytes")
 
 
-def file2_pal(functions, manifest):
-    """Replace whole translation units so PAL and US sections never mix within a file."""
-    sources = {"src/game/player/player_4.c"}
-    other = [f for f in functions if f.source not in sources]
-    return other + list(compile_gameplay("f2", manifest, pal_sources=sources))
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--all-regions", action="store_true", help="link all three US and both PAL builds")
@@ -1421,23 +1412,25 @@ def main():
     if not set(versions) <= set(supported):
         parser.error("expected a US or PAL version from config/bytematch.json")
     inputs = bytematch.input_digest()
-    manifest = json.loads((ROOT / "config/progress/manifest.json").read_text())
+    manifest = bytematch.read_manifest(bytematch.PROGRESS)
     if manifest["inputs"] != inputs:
         raise ValueError("stale JP progress, stage the Japanese builds first")
-    games = {VERSIONS[v]["game"] for v in versions}
-    if "SLES_515.89" in versions:
-        games.add("f2")  # alternate layout of shared File 1 gameplay sources
-    compiled = {game: list(compile_gameplay(game, manifest)) for game in sorted(games)}
+    compiled = {}
+
+    def gameplay(release, trial=()):
+        if (release, trial) not in compiled:
+            compiled[release, trial] = list(compile_gameplay(release, manifest, trial=trial))
+        return compiled[release, trial]
+
     for version in versions:
-        functions = compiled[VERSIONS[version]["game"]]
+        release = for_disc(version)
         if version == "SLES_515.89":
-            actors = list(compile_gameplay("f1", manifest, pal_actors=True))
-            enemy_ver = list(compile_gameplay("f1", manifest, pal_actors=True, pal_enemy_ver=True))
-            verify(version, functions, inputs, compiled["f2"], actors, enemy_ver)
-        elif version == "SLES_533.19":
-            verify(version, file2_pal(functions, manifest), inputs)
+            # The disc mixes layouts (file1_pal): start from the Japanese one, then try File 2's, the disc's own and
+            # the disc's own with the enemy layout trial.
+            verify(version, gameplay(japanese("f1")), inputs, gameplay(japanese("f2")), gameplay(release),
+                   gameplay(release, ("PAL_ENEMY_VER",)))
         else:
-            verify(version, functions, inputs)
+            verify(version, gameplay(release), inputs)
 
 
 if __name__ == "__main__":

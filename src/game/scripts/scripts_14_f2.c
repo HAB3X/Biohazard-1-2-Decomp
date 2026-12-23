@@ -1,6 +1,7 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* FILE 2 ONLY | game > scripts > scripts_14_f2.c */
-/* Scripts. */
+/* File 2 room script ops: the script counter, taking an item from its holder, a room's open bits, room object
+   flags and partners' items. */
 
 #include "common.h"
 #include "options.h"
@@ -13,45 +14,24 @@
 #include "zone.h"
 #include "gamedecl.h"
 #include "ver.h"
+#include "batch_gameplay_step.h"
+#include "game_scripts_types.h"
+#include "src/game/game_flow/room_change/game_phases.h"
+#include "game_scripts_f2_decls.h"
+#include "game_items_room_items_decls.h"
 
-void Item_TakeFromHolder(s16 a);
-
-/* The ids of the zones that script_op_random_filtered_type_five armed (inside D_0048AC10). */
+/* The ids of the zones that Scr_ArmZoneRandom armed (inside D_0048AC10). */
 typedef struct {
     u8 unk0[0x12F6];
     u16 ids[8]; /* 0x12F6 */
 } SceneArmed;
 
-/* The arguments of the item script ops: each value sits in the low half of a four byte slot. */
-typedef struct {
-    s16 player; /* 0x00: the player's slot */
-    u8 pad2[2];
-    s16 item;   /* 0x04 */
-    u8 pad6[2];
-    s16 param;  /* 0x08: handed to the item slot as it is made */
-    u8 padA[2];
-    s16 count;  /* 0x0C */
-} GiveItemArgs;
-extern u32 D_007251E0[];
-void kill_player_actor(s32 a);
 extern u32 D_0048AC10[];
-extern u16 gOptionsRoom[];
 extern s8 D_0023BE14;
-void Char_SaveStart(DrawObjFull *o);
-void Char_StartReaction(DrawObjFull *o);
-void reset_collision_proxy_type_five_contact_status_fields_candidate(Zone *z);
-s32 is_locally_controlled_actor(DrawObjFull *o);
-void create_flag_gated_periodic_effect_task_at_source_payload_xyz_candidate(Zone *z);
-ItemSlot *ItemSlot_NewOwned(u16 who, u16 id, s16 count);
-void func_7D7050(f32 *out, s32 room, s32 place);
-s32 func_7D9630(s32 room, s32 place);
-s32 query_or_execute_single_cross_room_action_candidate(DrawObjFull *o, s32 a);
-void refresh_single_actor_active_room_transition_candidate(DrawObjFull *p, s32 a);
+void Zone_ResetKind5(Zone *z);
 void func_7EA9E0(DrawObjFull *o, u16 a);
 void func_7DA650(DrawObjFull *o, u16 a);
-void func_7E9040(DrawObjFull *obj, u8 item, s16 count);
 
-extern DrawObjFull gPlayers[];
 
 typedef struct {
     s8 active;
@@ -66,7 +46,7 @@ extern RoomExtraSlot gRoomObjects[16];
 
 /* Script command: moves the script's counter to its next entry and loads its program position.
    File 2 only. */
-s32 f2_func_0066C3E0(u32 *args) {
+s32 Script_NextRoutine(u32 *args) {
     gScript.entry[(u8)gScript.cur]++;
     gScript.pc[(u8)gScript.cur] = gScript.base[(u8)gScript.cur][gScript.entry[(u8)gScript.cur]];
     return 1;
@@ -74,7 +54,7 @@ s32 f2_func_0066C3E0(u32 *args) {
 
 /* Script command: takes an item from its holder.
    File 2 only. */
-s32 f2_func_0066CC60(u32 *args) {
+s32 Script_TakeItem(u32 *args) {
     Item_TakeFromHolder(*(s16 *)args);
     return 0;
 }
@@ -155,7 +135,7 @@ s32 func_0066FFF0(u32 *args) {
 
 /* Script command: sets flag 0x10 on the active room object with the given id; returns 0.
    File 2 only. */
-s32 func_00670380(u8 *args) {
+s32 Script_SetGridFlag10(u8 *args) {
     u8 id = args[0];
     s16 i;
     RoomExtraSlot *s;
@@ -174,7 +154,7 @@ s32 func_00670380(u8 *args) {
 
 /* Script command: sets flag 0x20 on the active room object with the given id; returns 0.
    File 2 only. */
-s32 func_006704A0(u8 *args) {
+s32 Script_SetGridFlag20(u8 *args) {
     u8 id = args[0];
     s16 i;
     RoomExtraSlot *s;
@@ -193,7 +173,7 @@ s32 func_006704A0(u8 *args) {
 
 /* Script command: sets flag 0x40 on the active room object with the given id; returns 0.
    File 2 only. */
-s32 func_00670530(u8 *args) {
+s32 Script_SetGridFlag40(u8 *args) {
     u8 id = args[0];
     s16 i;
     RoomExtraSlot *s;
@@ -210,11 +190,12 @@ s32 func_00670530(u8 *args) {
     return 0;
 }
 
-/* script_op_random_filtered_type_five: room script command, random filtered type five.
+/* Scr_ArmZoneRandom: room script command arm zone random.
+   Scr_ArmZoneRandom: room script command, random filtered type five.
    Script op: when the local player is the one in charge, arms the kind 5 zone args[0] with the position that
    args[1..4] holds for the current difficulty (File 1 picks one of four by a random column of a difficulty table).
    File 2 only. */
-s32 script_op_random_filtered_type_five(u32 *args) {
+s32 Scr_ArmZoneRandom(u32 *args) {
     Zone *z;
     s32 id = args[0];
     s32 c[4];
@@ -253,10 +234,10 @@ s32 script_op_random_filtered_type_five(u32 *args) {
                 }
                 if (z->on == 0) {
                     if (*(u8 *)0x308096 != 0) {
-                        create_flag_gated_periodic_effect_task_at_source_payload_xyz_candidate(z);
+                        create_periodic_effect_task(z);
                     }
                 }
-                reset_collision_proxy_type_five_contact_status_fields_candidate(z);
+                Zone_ResetKind5(z);
                 z->on = 1;
                 z->unk32--;
                 z->unk52 = *(u16 *)e | 0x4000;
@@ -308,11 +289,11 @@ s32 script_op_warp_partner_to_room(s32 *args) {
         o->moveWay = move;
         o->goalPlace = place;
         o->goalRoom = room;
-        if (query_or_execute_single_cross_room_action_candidate(o, 1) == -1) {
+        if (Partner_TakeWayToRoom(o, 1) == -1) {
             return 0;
         }
     }
-    refresh_single_actor_active_room_transition_candidate(o, 1);
+    Partner_EnterOrLeaveRoom(o, 1);
     return 0;
 }
 

@@ -1,8 +1,17 @@
+/* BOTH GAMES | include > cngnet.h */
 #ifndef CNGNET_H
 #define CNGNET_H
 
 /* The Capcom network library's in-game session ("Cng") and its message buffers, as Monster Hunter's decomp lays
    them out. Include after the project's types. */
+
+/* The library's own true and false. They are enum constants, not the numbers 1 and 0: where a condition picks one
+   of them, the compiler selects with a branch or a movn instead of comparing (CngRecvMsg, CngSessionStart_online).
+   The names are ours. */
+typedef enum CngBool {
+    CNG_FALSE,
+    CNG_TRUE
+} CngBool;
 
 /* A message buffer: bytes are appended at wr and read back from rd. */
 typedef struct CNGMSG {
@@ -57,11 +66,11 @@ typedef struct CNGAQ {
     CNGMSG rxm;         /* 0x00 */
     CNGMSG txm;         /* 0x14 */
     CNGP2P p2p;         /* 0x28 */
-    u8 *rbuf;           /* 0x1A8 receive packet buffer */
-    u8 *rcur;           /* 0x1AC next free slot (0: none) */
-    u16 rsize;          /* 0x1B0 total size */
+    u8 *cmdBuf;         /* 0x1A8 the buffer of commands to send */
+    u8 *cmdNext;        /* 0x1AC its next free entry (0: none) */
+    u16 cmdSize;        /* 0x1B0 its size in bytes */
     u8 pad1B2[2];
-    u16 esize;          /* 0x1B4 slot size */
+    u16 esize;          /* 0x1B4 the size of one entry */
     u8 *sbuf;           /* 0x1B8 send image buffer */
     u8 *scur;           /* 0x1BC */
     u16 ssize;          /* 0x1C0 */

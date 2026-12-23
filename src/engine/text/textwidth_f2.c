@@ -1,15 +1,13 @@
 /* FILE 2 ONLY | engine > text > textwidth_f2.c */
 /* File 2 only: how wide a string is on screen, counted in half-width cells of the main draw list, for UTF-8 text. */
 #include "drawlist.h"
+#include "sce.h"
+#include "engine_text_decls.h"
 
-s32 strlen(const char *s);
-s32 utf82unicode(const u8 **str);
-s32 lookup_font_codepoint(DrawList *dl, u32 c);
-s32 is_glyph_in_range(DrawList *dl, u32 glyph);
 
 /* Returns how many cells wide s is: its length unless the font is UTF-8; then 2 for a control character, 1 for
    ASCII (when the font does not map all of Unicode), else 1 when the glyph number is below the glyph count and 2
-   when it is not. File 2 only.
+   when it is not.
    File 2 only. */
 s32 measure_text_width(const u8 *s) {
     s32 w;

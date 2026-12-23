@@ -3,10 +3,7 @@
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
    contributors; LICENSES/borrowed-mh1.txt): src/main/net/netdev04.c. */
 #include "capcom/types_4.h"
-
-extern u8 PppRecognize;
-
-extern s16 Ppp_connection_param[8];
+#include "netdev_ppp_recognition_decls.h"
 
 /* Moves the PPP connection parameter on (1, 3, 2, 0, then 1 again) after a failed attempt; returns -1 once it is back
    at PppRecognize, so every value has been tried.

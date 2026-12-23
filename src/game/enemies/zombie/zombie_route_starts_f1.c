@@ -8,26 +8,22 @@
 #include "thing.h"
 #include "ver.h"
 #include "vu0.h"
+#include "gamma_hunter_f1.h"
+#include "game_enemies_zombie_decls.h"
+#include "partner_ai.h"
+#include "thanatos.h"
+#include "game_enemies_zombie_file_types.h"
+#include "enums/act_zombie.h"
 
-typedef struct {
-    u8 v;
-    u8 pad[0x5F];
-} B60;
 
-typedef struct {
-    s16 v;
-    u8 pad[0x5E];
-} S60;
 
 extern B60 gEnemySetsDead[];
 extern B60 D_0071A054[];
 extern S60 D_0071A06E[];
-extern s16 D_006E56E0[];
 
 void create_three_model_works();
 void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 mode);
-void activate_actor_animation_track_banks(Thing *t);
-s32 dispatch_interaction_update_mode_zero_through_five_adapter_candidate(s32 mode, s32 a, Thing *t);
+s32 Char_StartDoorOrPose(s32 mode, s32 a, Thing *t);
 
 typedef struct {
     u8 pad0[0x38];
@@ -44,26 +40,20 @@ typedef struct {
     Vec3 goal;
 } TableDestView;
 
-s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
 s8 Nav_NextPoint(Vec3 *out, Vec3 *a, Vec3 *b);
 void Enemy_EndAction(Thing *t);
 
-extern u16 D_006E5280[];
 
 void Enemy_UpdateRouteGoal(Thing *t, s32 restart, s8 group);
 
 typedef struct {
     u8 pad[0xD62];
     s16 motion;
-} MotionView;
-s16 func_00346C50(const f32 *a, const f32 *b);
-void func_003404F0(f32 *out, const f32 *a, const f32 *b);
-s32 query_actor_rotated_probe_and_dynamic_two_bit_state_candidate(Thing *t, Vec3 *a, s16 ang, Vec3 *c, Vec3 *b);
+} RouteMotionView;
+void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
+s32 probe_rotated_offset_against_grid(Thing *t, Vec3 *a, s16 ang, Vec3 *c, Vec3 *b);
 extern u8 gFrameStep;
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-s32 classify_interaction_status_from_room_masks_and_scene_slot_state_candidate(u8 id);
-void choose_scene_program_from_resource_type_and_descriptor_first_byte_candidate(Thing *t, s32 id);
-void Actor_StartDoorModelProgram(Thing *t, u8 model);
+void Actor_StartDoorModelProgram(void *t, u8 model);
 typedef struct {
     u8 pad0[0xAD0];
     u8 link;
@@ -79,25 +69,25 @@ void Enemy_ResetColour(Thing *t);
 /* Action 1, step 0xA, sub-step 0: picks its next motion from a table and starts it.
    File 1 only. */
 void Zombie_PatrolStart(Thing *t) {
-    MotionView *m = (MotionView *)t;
+    RouteMotionView *m = (RouteMotionView *)t;
     u16 v;
 
     if (t->prevAct[0] == 1 && t->prevAct[1] == 0xA) {
         t->act[2] = 2;
         Zombie_SetMotionBlend(t, m->motion, 0);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
     } else {
         v = D_006E5280[t->timer0 + t->params[1] * 8];
         m->motion = v;
         if ((s16)(s32)v == 5) {
             t->act[2] = 2;
             Zombie_SetMotionBlend(t, m->motion, 0);
-            activate_actor_animation_track_banks(t);
+            Actor_SetTrackRestartMarks(t);
             t->unkC37 = 0;
         } else {
             t->act[2]++;
             Zombie_SetMotionBlend(t, 8, 0);
-            activate_actor_animation_track_banks(t);
+            Actor_SetTrackRestartMarks(t);
             t->unkC37 = 1;
         }
     }
@@ -116,16 +106,16 @@ void Zombie_ApproachObstacleStart(Thing *t) {
     a.y = 110.0f;
     a.z = 150.0f;
     a.x = 0.0f;
-    if (query_actor_rotated_probe_and_dynamic_two_bit_state_candidate(t, &a, t->rot[1], &c, &b) == 1) {
+    if (probe_rotated_offset_against_grid(t, &a, t->rot[1], &c, &b) == 1) {
         Vec3_Scale(&b.x, &b.x, 20.0f);
-        func_003404F0((f32 *)t->unkC44, &c.x, &b.x);
-        t->unk9A = func_00346C50(t->pos, &c.x);
+        Vec3_Add(t->goalPos, &c.x, &b.x);
+        t->turnStep = Geom_HeadingTo(t->pos, &c.x);
     } else {
         Enemy_EndAction(t);
         return;
     }
     Zombie_SetMotionBlend(t, 5, 0);
-    activate_actor_animation_track_banks(t);
+    Actor_SetTrackRestartMarks(t);
     t->unkC37 = 0;
 }
 
@@ -157,7 +147,7 @@ void Zombie_WalkToMarkStart(Thing *t) {
         v->next = v->goal;
     }
     Zombie_SetMotionBlend(t, 8, 0);
-    activate_actor_animation_track_banks(t);
+    Actor_SetTrackRestartMarks(t);
     t->unkC37 = 1;
 }
 
@@ -165,8 +155,8 @@ void Zombie_WalkToMarkStart(Thing *t) {
    File 1 only. */
 void Zombie_WaitAtDoor(Thing *t) {
     t->moveFlags = 0xC;
-    tick_actor_animation_tracks_candidate(t, 1.0f);
-    switch (classify_interaction_status_from_room_masks_and_scene_slot_state_candidate((u8)t->doorId)) {
+    Actor_AdvanceMotionTracks(t, 1.0f);
+    switch (Switch_GetStatus((u8)t->doorId)) {
     case 1:
     case 6:
         t->act[2] = 3;
@@ -174,8 +164,8 @@ void Zombie_WaitAtDoor(Thing *t) {
         t->timer1 = 0x78 / gFrameStep;
         t->noHitTimer = 0xFF;
         Zombie_SetMotionBlend(t, 8, 0);
-        activate_actor_animation_track_banks(t);
-        choose_scene_program_from_resource_type_and_descriptor_first_byte_candidate(t, ((LinkViewX *)t)->link);
+        Actor_SetTrackRestartMarks(t);
+        Switch_SetUpFromZone(t, ((LinkViewX *)t)->link);
         break;
     case 4:
         t->act[2] = 5;
@@ -184,7 +174,7 @@ void Zombie_WaitAtDoor(Thing *t) {
         t->noHitTimer = 0xFF;
         Actor_StartDoorModelProgram(t, (u8)t->doorModel);
         Zombie_SetMotionBlend(t, 0, 0);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 5:
         break;
@@ -201,7 +191,7 @@ void Zombie_WalkOutOfDoorStart(Thing *t) {
     if (gEnemySetsDead[t->set].v & 8) {
         create_three_model_works(t, 3);
     }
-    dispatch_interaction_update_mode_zero_through_five_adapter_candidate(2, (D_0071A054[t->set].v - 0x10) & 0xFF, t);
+    Char_StartDoorOrPose(2, (D_0071A054[t->set].v - 0x10) & 0xFF, t);
     t->rot[1] = t->standHeading;
     *(Vec3 *)t->pos = FIELD(t, Vec3, 0xABC);
     dir = t->unkD45;
@@ -215,7 +205,7 @@ void Zombie_WalkOutOfDoorStart(Thing *t) {
         FIELD(t, u8, 0xD7C) = 0;
         Zombie_SetMotionBlend(t, 8, 0);
     }
-    activate_actor_animation_track_banks(t);
+    Actor_SetTrackRestartMarks(t);
     t->timer1 = D_006E56E0[D_0071A06E[t->set].v];
 }
 
@@ -236,7 +226,7 @@ void Zombie_ReturnToRoomStart(Thing *t) {
         D_0071A06E[t->set].v = gEnemySetsStartDelay[t->set].v % 8;
         t->timer1 = 0xA;
         Zombie_SetMotion(t, 0, 0);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         Enemy_ClearAndSendEvent(t, 1);
         if (t->unk4 == 1) {
             t->unkD58 = 0;
@@ -247,7 +237,7 @@ void Zombie_ReturnToRoomStart(Thing *t) {
     case 1:
         t->visible = 0;
         if (--t->timer1 <= 0) {
-            t->act[0] = 7;
+            t->act[0] = ZOMBIE_ACT_USE_DOOR;
             t->act[1] = 6;
             t->act[2] = 0;
             t->act[3] = 0;

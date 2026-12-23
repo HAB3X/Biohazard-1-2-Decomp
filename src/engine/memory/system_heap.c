@@ -3,19 +3,19 @@
    gives a handle (compacting the heap if it must), flPS2GetSystemBuffAdrs turns it into an address. */
 #include "system.h"
 #include "plmem.h"
+#include "engine_models_and_animation_decls.h"
+#include "engine_memory_decls.h"
+#include "system_heap_decls.h"
 
 s32 mflRegisterS(u32 size);
 s32 mflRegister(u32 size);
 u32 mflRetrieve(s32 handle);
 s32 mflRelease(s32 handle);
 u32 mflCompact(void);
-void flPS2DmaTerminate(void);
-void flPS2ClayRetouchMaterialTag(void);
 void flCompact(void);
 
 s32 flPS2GetSystemMemoryHandle(u32 size, s32 unused);
 extern Heap sysmemmgr;              /* the game's block memory */
-extern HeapBlock D_00282290[4096];     /* its slots */
 
 /* Allocates from the bottom of the engine's linear heap.
    Both games. */
@@ -60,10 +60,9 @@ s32 flPS2GetSystemMemoryHandle(u32 size, s32 unused) {
     return handle;
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
 /* flPS2ReleaseSystemMemory: Capcom's PS2 hardware code, release system memory.
    Releases a block of movable system memory by handle.
-   File 1 only. */
+   Both games. */
 // src: MH1-SYM 0x0016F850
 s32 flPS2ReleaseSystemMemory(s32 handle) {
     return mflRelease(handle);
@@ -125,7 +124,7 @@ u32 mflRetrieve(s32 handle) {
 
 /* mflRelease: engine memory allocator, release.
    Frees a block of the system allocator.
-   File 1 only. */
+   Both games. */
 s32 mflRelease(s32 handle) {
     return plmemRelease(&sysmemmgr, handle);
 }

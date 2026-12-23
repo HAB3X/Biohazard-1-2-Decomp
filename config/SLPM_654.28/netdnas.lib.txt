@@ -122,6 +122,7 @@
 0x006d3be0 BN_add libraries/rsa/sslc/func_00BA3248.c
 0x006d3cb8 BN_uadd libraries/rsa/sslc/func_00BA3320.c
 0x006d3fe0 BN_sub libraries/rsa/sslc/func_00BA3648.c
+0x006d4118 BN_div libraries/rsa/rcom/bn_div.c
 0x006d47a0 BN_mod libraries/rsa/sslc/func_00BA3E08.c
 0x006d47d8 BN_mod_inverse libraries/rsa/sslc/func_00BA3E40.c
 0x006d4a20 BN_mod_inverse_word libraries/rsa/rcom/bn_modinv_word.c
@@ -162,6 +163,7 @@
 0x006d76e0 BN_bnme_delete libraries/rsa/rcom/bn_bnme.c
 0x006d7768 BN_bnme_insert libraries/rsa/rcom/bn_bnme_scan.c
 0x006d7838 BN_bnme_clear libraries/rsa/rcom/bn_bnme.c
+0x006d7848 BN_bnme_set libraries/rsa/rcom/bn_bnme.c
 0x006d7b28 BN_bnme_get libraries/rsa/rcom/bn_bnme_get.c
 0x006d7bd0 BN_library_init libraries/rsa/rcom/bn_bnme.c
 0x006d7c48 BN_gen_exp_bits libraries/rsa/rcom/bn_genexp.c
@@ -178,6 +180,7 @@
 0x006d97a8 BN_rand libraries/rsa/rcom/bn_rand.c
 0x006d9930 BN_get_default_exp_table libraries/rsa/sslc/crypto/bio/bss_file.c
 0x006d9940 BN_default_init libraries/rsa/sslc/func_00BA8FA8.c
+0x006d9978 bn_div_words libraries/rsa/rcom/bn_div_words.c
 0x006d9b58 BIO_open_file libraries/rsa/sslc/crypto/bio/bss_file.c
 0x006d9ba0 BIO_new_file libraries/rsa/sslc/func_00BA9208.c
 0x006d9c10 BIO_new_fp libraries/rsa/sslc/func_00BA9278.c
@@ -193,6 +196,7 @@
 0x006da0b8 scefd_free libraries/rsa/sslc/func_00BA9720.c
 0x006da110 scefd_read libraries/rsa/sslc/func_00BA9778.c
 0x006da1a8 scefd_write libraries/rsa/sslc/func_00BA9810.c
+0x006da228 scefd_ctrl libraries/rsa/sslc/bio_scefd.c
 0x006da4f0 scefd_puts libraries/rsa/sslc/func_00BA2868_2.c
 0x006da538 scefd_gets libraries/rsa/sslc/bio_scefd.c
 0x006da628 BIO_s_mem libraries/rsa/sslc/crypto/bio/bss_mem.c
@@ -504,6 +508,10 @@
 0x006e6a98 md2_block libraries/rsa/sslc/func_00BB6AA8.c
 0x006e6cc0 MD2_Final libraries/rsa/sslc/func_00BB6CD0.c
 0x006e6db0 MD5_Init libraries/rsa/sslc/crypto/md5/md5_dgst.c
+0x006e6e00 MD5_Update libraries/rsa/sslc/crypto/md5/md5_dgst.c
+0x006e6fc8 md5_block_small libraries/rsa/sslc/crypto/md5/md5_dgst.c
+0x006e7340 MD5_Final libraries/rsa/sslc/crypto/md5/md5_dgst.c
+0x006e74f8 MD5_Transform libraries/rsa/sslc/crypto/md5/md5_dgst.c
 0x006e7678 OBJ_NAME_init libraries/rsa/sslc/func_00BB7688.c
 0x006e76c0 OBJ_NAME_new_index libraries/rsa/sslc/func_00BB76D0.c
 0x006e7848 obj_name_cmp libraries/rsa/sslc/func_00BB7858.c
@@ -939,7 +947,7 @@
 0x00704520 ssl3_dispatch_alert libraries/rsa/sslc/ssl/s3_pkt.c
 0x00704718 SIO_socket_nbio libraries/rsa/sslc/func_00BD4B00.c
 0x00704748 sceGetTime libraries/rsa/sslc/ps2_clock.c
-0x007047f0 decode_one_packed_bcd_byte_without_digit_validation libraries/rsa/sslc/helpers.c
+0x007047f0 decode_packed_bcd_byte libraries/rsa/sslc/helpers.c
 0x00704810 get_yday libraries/rsa/sslc/ps2_clock.c
 0x00704880 mktime libraries/rsa/sslc/ps2_clock.c
 0x00704998 ydhms_tm_diff libraries/rsa/sslc/ps2_clock.c
@@ -953,6 +961,7 @@
 0x00705598 SHA1_Setup libraries/rsa/sslc/crypto/sha/sha1dgst.c
 0x007055a8 SHA1_Init libraries/rsa/sslc/crypto/sha/sha1dgst.c
 0x00705bd8 SHA1_Transform libraries/rsa/sslc/crypto/sha/sha1dgst.c
+0x00705ce8 sha1_block libraries/rsa/sslc/crypto/sha/sha1dgst.c
 0x00706208 SHA1_Final libraries/rsa/sslc/func_00BD65F0.c
 0x00706500 dsa_sign_cb libraries/rsa/sslc/crypto/dsa/dsa_sign_cb_sign_cb.c
 0x007067e8 dsa_sign_setup_cb libraries/rsa/sslc/crypto/dsa/dsa_sign_cb.c
@@ -1468,7 +1477,7 @@
 = BN_bin2bn 0x006d5228
 = BN_bn2bin 0x006d5368
 = BN_bnme_get 0x006d7b28
-= BN_bnme_set 0x006d7848
+= BN_bnme_insert 0x006d7768
 = BN_clear_free 0x006d4c48
 = BN_cmp 0x006d5478
 = BN_copy 0x006d5068
@@ -1493,6 +1502,7 @@
 = BN_mul_word 0x006d6b68
 = BN_new 0x006d4e28
 = BN_num_bits 0x006d4c00
+= BN_num_bits_word 0x006d4b20
 = BN_rand 0x006d97a8
 = BN_rshift 0x006d62d8
 = BN_set_bit 0x006d5540
@@ -1608,6 +1618,7 @@
 = D_007167B8 0x00755e90
 = D_007168D8 0x00755fb0
 = D_00716908 0x00755fe0
+= D_00716980 0x00756058
 = D_00716A08 0x007560d8
 = D_00716A50 0x00756120
 = D_00716A98 0x00756168
@@ -1667,6 +1678,7 @@
 = D_00719268 0x00758978
 = D_00719270 0x00758980
 = D_00719278 0x00758988
+= D_00719280 0x00758990
 = D_00719300 0x00758a10
 = D_00719348 0x00758a58
 = D_00719378 0x00758a88
@@ -1705,6 +1717,9 @@
 = D_0071C1B0 0x00776060
 = D_0071C1C8 0x00776078
 = D_0071C240 0x007760c8
+= D_0071C278 0x00776100
+= D_0071C368 0x007761f0
+= D_0071C3A8 0x00776230
 = D_0071D1E0 0x00777060
 = D_0071D1E8 0x00777068
 = D_0071D260 0x007770e0
@@ -2362,7 +2377,7 @@
 = d2i_X509_VAL 0x00711af0
 = d2i_X509_bio 0x0070d508
 = d_cbc_cipher 0x00755ec0
-= decode_one_packed_bcd_byte_without_digit_validation 0x007047f0
+= decode_packed_bcd_byte 0x007047f0
 = des_check_parity 0x00704af0
 = des_decrypt3 0x006e0c48
 = des_ede3_cbc_encrypt 0x006e15c0
@@ -2460,7 +2475,7 @@
 = obj_cmp 0x006e8520
 = obj_name_cmp 0x006e7848
 = obj_name_hash 0x006e78c0
-jt des_set_odd_parity 0x00779010 libraries/rsa/sslc/func_00BD4EA0.c
+= odd_parity 0x00779010
 = op_pop 0x006e9e60
 = op_push 0x006e9d70
 = passwd_read_pw_string 0x006df598
@@ -2495,12 +2510,13 @@ jt des_set_odd_parity 0x00779010 libraries/rsa/sslc/func_00BD4EA0.c
 = sceNetGlueRecv 0x001c72e0
 = sceNetGlueSend 0x001c75c0
 = sceNetGlueShutdown 0x001c7740
+= sceOpen 0x001187b0
 = sceRead 0x00118df0
 = sceWrite 0x00119050
+= scefd_free 0x006da0b8
 = scefd_write 0x006da1a8
 = set_dh 0x006fc588
 = set_rsa 0x006fc610
-= sha1_block 0x00705ce8
 = sk_clear 0x00709b98
 = sk_delete 0x00709888
 = sk_dup 0x007095f0
@@ -2646,6 +2662,7 @@ jt des_set_odd_parity 0x00779010 libraries/rsa/sslc/func_00BD4EA0.c
 = vsprintf 0x0010f5c0
 jt ConvertAlgaeError 0x007799b0 libraries/rsa/rcom/lent_to_disc_check/alga.c
 jt RC2_cbc_encrypt 0x007774a0 libraries/rsa/rcom/rc2_enc_cbc.c
+jt RC2_set_key 0x007774e0 libraries/rsa/sslc/crypto/rc2/rc2_skey_bn.c
 jt R_lock_get_name 0x00777408 libraries/rsa/rcom/r_lock.c
 jt R_mem_ctrl 0x00777440 libraries/rsa/rcom/r_mem_ctrl.c
 jt SSLCERT_OID_to_string 0x00775c90 libraries/rsa/rcom/cert_oid_SSLCERT_OID_to_string.c
@@ -2657,6 +2674,8 @@ jt SSL_ctrl 0x00777df0 libraries/rsa/sslc/ssl/ssl_lib_ctrl_ctrl.c
 jt d2i_ASN1_TYPE 0x00775400 libraries/rsa/sslc/crypto/asn1/a_type_d2i_asn1_type.c
 jt des_ede3_cbc_encrypt 0x00775f80 libraries/rsa/sslc/crypto/des/des_enc_des_ede3_cbc_encrypt.c
 jt des_ncbc_encrypt 0x00775f40 libraries/rsa/sslc/crypto/des/des_enc_des_ncbc_encrypt.c
+jt des_set_key 0x00778010 libraries/rsa/sslc/func_00BD4F90.c
+jt des_set_odd_parity 0x00779010 libraries/rsa/sslc/func_00BD4EA0.c
 jt file_ctrl 0x007755f0 libraries/rsa/sslc/crypto/bio/bss_file_file_ctrl.c
 jt op_asn1_encode 0x00777070 libraries/rsa/rcom/op_asn1_encode.c
 jt op_if 0x007770a0 libraries/rsa/rcom/op_if_if.c
@@ -2664,6 +2683,7 @@ jt op_mark 0x00777030 libraries/rsa/rcom/op_mark_mark.c
 jt op_maths 0x007770c0 libraries/rsa/rcom/op_if_maths.c
 jt pk_rsa_sslc 0x00777250 libraries/rsa/rcom/pk_rsa_pk_rsa_sslc.c
 jt rsa_get_pk_ctx 0x00777678 libraries/rsa/sslc/crypto/rsa/rsa_pk.c
+jt scefd_ctrl 0x00775850 libraries/rsa/sslc/bio_scefd.c
 jt ssl3_alert_code 0x00777870 libraries/rsa/sslc/ssl/s3_enc_ssl3_alert_code.c
 jt ssl3_ctrl 0x00777ce0 libraries/rsa/sslc/ssl/s3_lib_ctrl.c
 jt ssl3_ctx_ctrl 0x00777d10 libraries/rsa/sslc/ssl/s3_lib_ctx_ctrl.c
@@ -2675,7 +2695,3 @@ jt tls1_change_cipher_state 0x00779410 libraries/rsa/sslc/ssl/t1_enc_change_ciph
 jt tls1_enc 0x00779458 libraries/rsa/sslc/ssl/t1_enc_enc.c
 jt tls1_generate_key_block 0x00779400 libraries/rsa/sslc/ssl/t1_enc_key_block.c
 jt tls1_generate_master_secret 0x00779468 libraries/rsa/sslc/ssl/t1_enc_master_secret.c
-jt des_set_key 0x00778010 libraries/rsa/sslc/func_00BD4F90.c
-jt RC2_set_key 0x007774e0 libraries/rsa/sslc/crypto/rc2/rc2_skey_bn.c
-= D_00719280 0x00758990
-= D_00716980 0x00756058

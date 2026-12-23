@@ -1,4 +1,4 @@
-/* BOTH GAMES | libraries > access > ask kana kanji > imej.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > access > ask kana kanji > imej.c */
 /* ACCESS's ASK kana-kanji engine (the game's Japanese typing): dictionary entries, their handles and learning
    counters, and the temporary pages.
    C from Monster Hunter's decomp (mh1-xbox, MIT licence, Copyright (c) 2026 itsbigcforme67 and the mh1-xbox

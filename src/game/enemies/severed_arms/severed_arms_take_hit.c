@@ -4,9 +4,11 @@
 #include "common.h"
 #include "severed_arms.h"
 #include "ver.h"
+#include "g_mutant_actions.h"
+#include "enums/act_severed_arms.h"
+#include "enums/actor_type.h"
 
-s16 func_00346C50(const f32 *a, const f32 *b);
-void refresh_actor_control_and_store_explicit_substate_candidate(Thing *t, s32 step);
+void Enemy_StartReactionTimerAtStep(Thing *t, s32 step);
 
 /* Resolves hit damage on the severed arms, interrupts any active grab, plays a hit sound, and starts the reaction or
    knockdown.
@@ -20,18 +22,18 @@ s32 SeveredArms_TakeHit(Thing *t, s32 unused) {
     t->partner = attacker;
     if (t->grabAnswer == 1) {
         t->grabAnswer = 0;
-        if (attacker != NULL && (attacker->type == 0 || attacker->type == 1)) {
+        if (attacker != NULL && (attacker->type == ACTOR_TYPE_PLAYER || attacker->type == ACTOR_TYPE_NPC)) {
             ((Thing *)attacker)->grabAnswer = 6;
         }
     }
     if (attacker != NULL) {
-        t->hitWhere = (((func_00346C50(t->pos, attacker->pos) - t->rot[1]) & 0xFFFFU) + 0x4000 & 0xFFFFU) >> 15;
+        t->hitWhere = (((Geom_HeadingTo(t->pos, attacker->pos) - t->rot[1]) & 0xFFFFU) + 0x4000 & 0xFFFFU) >> 15;
     } else {
         t->hitWhere = 0;
     }
     gHitEffects[t->hitKind](t, 0x3B);
     if (t->damage > 0) {
-        clear_class_zero_actor_d2c_word_candidate(attacker);
+        Player_ClearFrameCounterD2C(attacker);
     }
     death = Enemy_ApplyHitDamage(t, attacker, 1000);
     if (death == 2) {
@@ -40,7 +42,7 @@ s32 SeveredArms_TakeHit(Thing *t, s32 unused) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
     request_spatial_actor_sound_bank12(t, (s32)random_number(1) % 2 + 48, 0);
-    if (t->act[0] == 2) {
+    if (t->act[0] == SEVERED_ARMS_ACT_RUN_ATTACK_ACTION) {
         t->contactFlags |= 1;
         switch (t->act[1]) {
         case 1:
@@ -51,12 +53,12 @@ s32 SeveredArms_TakeHit(Thing *t, s32 unused) {
                 }
                 Net_ReportHit((DrawObjFull *)t);
                 if (death) {
-                    enter_actor_6edec0_primary_four_clear_secondary_and_phase_candidate(t);
+                    enter_action_four(t);
                 } else {
-                    enter_actor_6edec0_primary_three_and_classify_byte140_candidate(t);
+                    enter_action_3_and_test_part(t);
                 }
             } else if (death) {
-                enter_actor_6edec0_primary_four_clear_secondary_and_phase_candidate(t);
+                enter_action_four(t);
             } else {
                 Knockback_StartRandomPair(
                     D_0023B260, (Knock *)((SeveredArmsKnocks *)t)->hitSlots);
@@ -64,25 +66,25 @@ s32 SeveredArms_TakeHit(Thing *t, s32 unused) {
             break;
         default:
             if (death) {
-                enter_actor_6edec0_primary_four_clear_secondary_and_phase_candidate(t);
+                enter_action_four(t);
             } else {
-                enter_actor_6edec0_primary_three_and_classify_byte140_candidate(t);
+                enter_action_3_and_test_part(t);
             }
             break;
         }
-    } else if (t->act[0] == 3) {
+    } else if (t->act[0] == SEVERED_ARMS_ACT_HURT) {
         Knockback_StartRandomPair(
             D_0023B260, (Knock *)((SeveredArmsKnocks *)t)->hitSlots);
     } else if (t->act[0] == 4) {
         Knockback_StartRandomPair(
             D_0023B260, (Knock *)((SeveredArmsKnocks *)t)->hitSlots);
     } else if (death) {
-        enter_actor_6edec0_primary_four_clear_secondary_and_phase_candidate(t);
+        enter_action_four(t);
     } else {
-        enter_actor_6edec0_primary_three_and_classify_byte140_candidate(t);
+        enter_action_3_and_test_part(t);
     }
     if (death == 1) {
-        refresh_actor_control_and_store_explicit_substate_candidate(t, 0);
+        Enemy_StartReactionTimerAtStep(t, 0);
         gEnemySetsDead[t->set * 0x60] = 1;
     }
     return 1;

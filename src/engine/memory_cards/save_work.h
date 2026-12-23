@@ -1,3 +1,4 @@
+/* BOTH GAMES | engine > memory cards > save_work.h */
 /* The save screens' work area (gSaveScreenWork): the screen, its step, the pad, the message shown and the
    buffers, with the shared end steps and the functions the save screens and the save image code call. Private to the
    memory card files and File 2's own save screens (own3_f2.c). */
@@ -5,10 +6,11 @@
 #define SAVE_WORK_H
 
 #include "common.h"
+#include "boot_info.h"
 
 typedef struct SaveScreenWork {
     u8 unk0;
-    s8 state;           /* 0x01: which screen runs (func_001C0C20) */
+    s8 state;           /* 0x01: which screen runs (SaveScreen_Run) */
     s8 step;            /* 0x02: the screen's step (SAVE_STEP_* for the shared end steps) */
     s8 subStep;         /* 0x03: a step within a step (a question's: first start the card check, then wait) */
     u8 unk4[4];
@@ -68,20 +70,20 @@ extern SaveScreenWork *gSaveScreenWorkF2;
 #define SAVE_ASK_TAKE_OVER  2       /* write over the save that is there? */
 
 /* The save screens (save_screens.c, save_screens_saving.c). */
-s32 save_screen_check_memory_card(SaveScreenWork *w);
-s32 save_screen_saving(SaveScreenWork *w);
-s32 save_screen_loading(SaveScreenWork *w);
-s32 save_screen_automatic_save(SaveScreenWork *w);
-s32 save_screen_confirmed_save(SaveScreenWork *w);
-s32 save_screen_load_from_select(SaveScreenWork *w);
-s32 save_screen_load_and_rewrite(SaveScreenWork *w);
-s32 save_screen_ask_quit_unsaved(SaveScreenWork *w);
-s32 save_screen_ask_quit_unloaded(SaveScreenWork *w);
+s32 SaveScreen_CheckMemoryCard(SaveScreenWork *w);
+s32 SaveScreen_Saving(SaveScreenWork *w);
+s32 SaveScreen_Loading(SaveScreenWork *w);
+s32 SaveScreen_AutomaticSave(SaveScreenWork *w);
+s32 SaveScreen_ConfirmedSave(SaveScreenWork *w);
+s32 SaveScreen_LoadFromSelect(SaveScreenWork *w);
+s32 SaveScreen_LoadAndRewrite(SaveScreenWork *w);
+s32 SaveScreen_AskQuitUnsaved(SaveScreenWork *w);
+s32 SaveScreen_AskQuitUnloaded(SaveScreenWork *w);
 s32 decide_button_pressed(SaveScreenWork *w);
 void draw_card_message(SaveScreenWork *w);
 void draw_yes_no_choice(SaveScreenWork *w);
 void read_card_icon_asset(SaveScreenWork *w, s32 buf, char *name);
-void load_network_card_icon_asset(void *buf);
+s32 load_network_card_icon_asset(void *buf);
 
 /* The save image (save_data.c). */
 void build_save_image(SaveScreenWork *w);
@@ -90,18 +92,18 @@ void clear_suspended_game_from_menus(SaveScreenWork *w);
 
 /* Called from the save screens, kept elsewhere. */
 void request_card_confirm_sound(void);
-void PlComebackCameraRequest(void);
+void Sound_PlayCursor(void);
 char **get_card_message_group(s32 id);
 extern s32 ps2_v_counter;
 
 #ifdef VERSION_F2   /* what File 2's save screens call and use */
 s32 get_card_job_save_block(SaveScreenWork *w, s32 which);    /* the callee reads only w */
 s32 save_block_has_extra_text(s32 block);
-s32 verify_and_restore_flag_block(SaveScreenWork *w);
+s32 verify_and_restore_flag_block(void *w);
 s32 verify_and_restore_save_block(SaveScreenWork *w);
 s32 verify_and_restore_save_sections(void *work);
 s32 verify_and_restore_update_patch_block(void *work);
-s32 verify_save_block_84d0(SaveScreenWork *w);
+s32 verify_save_block_84d0(void *w);
 void fill_and_sign_save_image(SaveScreenWork *w);
 void draw_save_summary_panel(void);
 void load_save_sections_from_block(s32 block);
@@ -123,7 +125,6 @@ extern u8 gSuspendedGame[];         /* the game left part-way (SavedGame in scor
 extern u8 gUpdatePatch[], gUpdatePatchInfo[];   /* the downloaded update patch and its header */
 extern u8 gSavedOptions[];             /* the options as saved */
 extern u8 gSystemSave[];             /* the game records (GameState) */
-extern u8 gBootInfo[];             /* the game setup choices */
 extern u8 gLoadedSuspendedGame[];   /* 1 when the save just loaded held a suspended game */
 extern s32 gOptionsWorkMemory[];            /* (Options) work memory */
 extern s32 gMenuPad[];            /* the pad: buttons just pressed */
@@ -155,6 +156,22 @@ extern char gTagTimeF2[];
 char **get_save_screen_text(s32 n);
 char **get_difficulty_names(void);
 char **get_extra_rule_names(void);
+/* File 2's screens (SaveScreen_RunF2 runs them) and its two drawing steps. */
+s32 func_001C4810(SaveScreenWork *w);
+s32 func_001C50A0(void *w);
+s32 SaveScreen_CheckedSave(SaveScreenWork *w);
+s32 SaveScreen_LoadTakeOver(SaveScreenWork *w);
+s32 SaveScreen_Overwrite(SaveScreenWork *w);
+s32 SaveScreen_Rewrite(SaveScreenWork *w);
+s32 SaveScreen_LoadFlags(SaveScreenWork *w);
+s32 card_confirm_msg37(SaveScreenWork *w);
+s32 card_confirm_msg38(SaveScreenWork *w);
+s32 card_confirm_msg37_twin(SaveScreenWork *w);
+s32 card_confirm_msg38_twin(SaveScreenWork *w);
+s32 card_confirm_msg47_with_list(SaveScreenWork *w);
+void draw_card_screen_message(void);
+void draw_save_yes_no_choice(void);
+void unregister_render_callback(void (*fn)(void));
 #endif
 
 /* The card screens' messages (tagged_text.c reads them): groups of lines of text, each NULL-terminated, by number. */

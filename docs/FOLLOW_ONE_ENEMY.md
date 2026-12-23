@@ -18,7 +18,7 @@ named yet; many of the long names are old guesses that will be replaced by short
 | In the air | It picks what to do next | `Moth_ChooseAction` |
 | You hit it | It flinches or dies | `Moth_TakeHit`, then `Moth_Hurt` |
 | It is dead | It falls, then is hidden | `Moth_DieInAir`, then `Moth_Hide` |
-| Every frame, last | It is drawn | `walk_actor_list_tail_to_head` |
+| Every frame, last | It is drawn | `Enemy_DrawAll` |
 
 ## 1. The room loads
 
@@ -65,7 +65,7 @@ So `D_006D8B60[t->act[0]](t)` in `Moth_Update` means "run the function of the cu
 
 - **`Moth_Init`** (action 0) runs once. It looks for a wall ahead and puts the moth on it. If the room's record says the moth
   is already dead, it goes straight to action 4, hidden.
-- **`Moth_Idle`** (action 1, step 0) plays the resting animation and counts down. It leaves when `Thing_PickTarget` finds
+- **`Moth_Idle`** (action 1, step 0) plays the resting animation and counts down. It leaves when `Enemy_PickTarget` finds
   someone, or when its random waiting time runs out.
 - **`Moth_LeaveWall`** (step 1) drops it sideways, turns it round, and sets `t->unkBA3` to 1: in the air.
 - **`Moth_FlyAndPerch`** and **`Moth_SwoopAcrossPit`** (steps 2 and 3) are the flying. Nobody has decompiled them yet.
@@ -75,7 +75,7 @@ So `D_006D8B60[t->act[0]](t)` in `Moth_Update` means "run the function of the cu
 ## 5. You hit it
 
 1. Each frame the game clears last frame's hits and lists everything that can be hit
-   ([not_sorted_yet_18.c](../src/game/not_sorted_yet/not_sorted_yet_18.c)).
+   ([attacks_in_progress.c](../src/game/combat/attacks_in_progress.c)).
 2. When your shot or swing touches the moth, the game stores the hit on it: `t->unk13F` becomes non-zero and
    `t->attacker` says who did it.
 3. On its next turn `Moth_Update` sees `unk13F` and calls `Moth_TakeHit`, which takes the damage off its health. That
@@ -90,7 +90,7 @@ until it is gone and then starts action 4. `Moth_Hide` makes it invisible and ta
 
 ## 7. It is drawn
 
-After all the updates, `walk_actor_list_tail_to_head` in [placement_5_f1.c](../src/game/enemies/placement/placement_5_f1.c) goes through the same list and draws
+After all the updates, `Enemy_DrawAll` in [placement_draw_f1.c](../src/game/enemies/placement/placement_draw_f1.c) goes through the same list and draws
 every enemy that is active, visible and in view.
 
 ## Where to go next

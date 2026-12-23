@@ -12,6 +12,7 @@
 #include "item.h"
 #include "options.h"
 #include "vu0.h"
+#include "engine_maths_decls.h"
 s32 Effect_SamplePartPose(Obj250L *e, void *part, s32 id);
 
 /* The members of an effect's child part that effect.h does not name yet: its flags, the transform it is given and its
@@ -95,8 +96,6 @@ typedef struct {
 } ChildPlace;
 
 void add_matrix_translation_xyz(f32 *m, f32 x, f32 y, f32 z);
-void flmatScaleVector33(f32 *m, f32 *s);
-void Mtx_RotAngles();
 void Mtx_RotAnglesZYX(s32 x, s32 y, s32 z, f32 *m);
 
 /* Builds the matrix of an effect's child part from its scale, angles and position, turned by its parent's matrix or

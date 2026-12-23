@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > walk_step_sets.h */
 #ifndef WALK_STEP_SETS_H
 #define WALK_STEP_SETS_H
 

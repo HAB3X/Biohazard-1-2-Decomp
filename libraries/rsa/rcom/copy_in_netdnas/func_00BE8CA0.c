@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > rsa > rcom > copy in netdnas > func_00BE8CA0.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BE8CA0.c */
 /* netdnas: reads a two-byte INTEGER and requires it to equal the expected value. */
 
 #include "rcom/netdnas_bsafe.h"

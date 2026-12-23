@@ -8,15 +8,13 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
-### [actions_f1.c](actions_f1.c)
-
-**File 1 only.**
+### [actions.c](actions.c)
 
 | Function | What it does |
 |---|---|
-| `GammaHunter_CheckWaterEdge` | When the gamma hunter touches a wall while following a route, probes the floor ahead and at its route goal and switches to step 6 (or step 7 at node 0xC in ... |
-| `GammaHunter_ApplyRootMotion` | Scales and rotates rootMove into vel for the active action/step and advances pos |
+| `GammaHunter_CheckWaterEdge` | When the gamma hunter touches a wall while following a route, probes the floor ahead and at its route goal and switches to step 6 (in File 1, step 7 at node ... |
 | `GammaHunter_UpdateWaterFloor` | Probes floor and water surfaces below the hunter and updates its water posture and collision sphere |
+| `GammaHunter_AlignToFloor` | Pitches the gamma hunter to the floor under it while it is hurt or down (actions 3 and 4) out of the water: the floor height behind and in front gives the slope |
 | `GammaHunter_GrabSwallowFront` | Runs the 5-step standing grab-and-swallow sequence in motions 0x14..0x17 |
 | `GammaHunter_GrabSwallowJump` | Runs the 5-step leaping grab-and-swallow sequence in motions 0x19..0x1C |
 | `GammaHunter_StepSwallowPull` | Action 2, step 2 |
@@ -139,6 +137,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `GammaHunter_ChaseTarget` | Pursues the gamma hunter's target along route nodes in motion 6 (or 5 in water) until its timer expires, it closes within 120 units, or its water flag changes |
 | `GammaHunter_FinishFall` | Chooses the knockdown motion by hit side and whether the hunter is in water |
 | `GammaHunter_GlideToSavedSpot` | Glides the gamma hunter over 20 frames to slideEnd/slideHeading while matching land or water motion |
+| `GammaHunter_ApplyRootMotion` | Scales and rotates rootMove into vel for the active action/step and advances pos |
 
 ### [step_tables_f1.c](step_tables_f1.c)
 

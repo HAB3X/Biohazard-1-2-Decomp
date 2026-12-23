@@ -13,7 +13,7 @@ int SFD_GetFrm(void *sfd, int *out) {
 
     *out = 0;
     if (SFLIB_CheckHn(h) != 0) {
-        return sfd_ReportError(0, 0xFF000136);
+        return SFLIB_SetErr(0, 0xFF000136);
     }
     result = SFTRN_CallTrtTrif(h, 6, 11, (int)out, 0);
     value = *out;

@@ -18,59 +18,43 @@
 #include "message.h"
 #include "ctrl.h"
 #include "vu0.h"
+#include "collection_f2.h"
+#include "hit_shapes.h"
+#include "actor_step.h"
+#include "game_enemies_common_decls.h"
+#include "game_setup.h"
+#include "motionm.h"
+#include "game_player_f2_decls.h"
+#include "game_items_item_actions_decls.h"
+#include "player_36_f2_decls.h"
+#include "enums/floor_kind.h"
+#include "enums/actor_type.h"
 
-extern EnemySet gEnemySets[];
-extern u32 gEventFlags[];
 extern void (*jtbl_0071C470[])(ActorD *a);
 extern void (*jtbl_0071F6D0[])(ActorD *a);
 extern void (*jtbl_0071F6F0[])(ActorD *a);
-s32 Effect_Free();
-s32 get_first_room_owner(u16 slot);
-s8 tick_actor_animation_tracks_candidate(ActorD *a, f32 speed);
+s8 Actor_AdvanceMotionTracks(ActorD *a, f32 speed);
 typedef struct ChildTrackPart ChildTrackPart;
 s32 Eff_SampleChildTrack(Obj250L *e, ChildTrackPart *p, s32 id, s32 flags);
-void activate_actor_animation_track_banks(ActorD *a);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(ActorD *a, s32 action);
-void Actor_SetAction();
-void func_005DA1D0(ActorD *a, s32 i);
-void Scissortail_SetAction();
-void func_0062E170(ActorD *a);
-void Effect_ReleaseParts();
-void select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(ActorD *a, s32 motion);
-extern f32 gEnemySpeedsColumn2[][3];
-void attach_contact_descriptor_from_three_banks_to_owner_packet(ActorD *a, s32 x, s32 y);
-RoomObjRec *func_0063E290(ActorD *a);
+void Actor_SetTrackRestartMarks(ActorD *a);
+void Enemy_SendChangedMessage(ActorD *a, s32 action);
+void Enemy_SetSpawnSpot(ActorD *a, s32 i);
+void Scissortail_StartMotion(ActorD *a, s32 motion);
+void Sound_StartFromBank(ActorD *a, s32 x, s32 y);
 s32 func_0063E440(RoomObjRec *rec, f32 *out);
 s32 func_0063E600(RoomObjRec *rec, f32 *out);
-s32 func_0063E650(RoomObjRec *rec, f32 *pos, f32 *out);
-void select_actor_target_response_then_adjust_approach_turn_and_restore_phase(ActorD *a);
+void Scissortail_ReactToTarget(ActorD *a);
 
-extern DrawObjFull gPlayers[];
-f32 func_0063BCD0(DrawObjFull *o);
-void Char_SaveStart(DrawObjFull *o);
+f32 Virus_GetPercent(DrawObjFull *o);
 /* A thing in the room's pool: 0xDB0 bytes, 4 more than Thing has for File 2. */
-typedef struct {
-    u8 pad[0xDB0];
-} ThingSlot;
-extern Npc gNpcPool[];
-extern ThingSlot gEnemyPool[];
-s32 serialize_actor_state_message_candidate(void *, s32);
-s32 Char_DropHeldItems(DrawObjFull *o, s32 a);
 
-extern s32 D_00720940[];
 extern void (*f2_D_00720130[])(ActorF2 *a);
-void func_0065A670(ActorF2 *a, s32 x);
-s32 Thing_PickTarget(ActorF2 *a, s32 range);
-f32 read_category_resource_float_at_bba_index(ActorF2 *a);
-u8 get_actor_weight(void *actor);
+s32 Enemy_PickTarget(ActorF2 *a, s32 range);
+f32 Enemy_GetScale(ActorF2 *a);
 void Enemy_UpdatePlayerInterest(ActorF2 *a, f32 c, s32 n, f32 d, s32 m);
-s32 Enemy_GoToNearestItem(ActorF2 *a);
 
-extern NpcRecord D_003614F0[];
-extern ActorFlagsF2 *gNpcList;
 void Zone_CheckFloorSwitches(void *a);
 void update_held_item(void *a);
-void func_00639F40(void *a);
 void Char_UpdateHeadLook(void *a, u8 mode);
 void Char_UpdateFace(void *a);
 
@@ -86,22 +70,15 @@ typedef struct {
     u8 pad61[0x100 - 0x61];
     u8 player; /* 0x100 */
 } ProxyJob;
-extern void *D_24B2EC;
 extern void (*D_00750160[])(ActorF2 *a);
-extern s16 D_0071A140[];
-extern s16 D_0071A146[];
-extern u8 gFrameStep;
-void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
-void func_006F21E0(ActorF2 *a, s32 motion);
-void *memset(void *dst, s32 c, u32 n);
+void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
+void Enemy_StartMotionBlended(ActorF2 *a, s32 motion);
 void func_00708430(ActorF2 *a);
-void func_00708780(ActorF2 *a);
-s32 func_00708350(ActorF2 *a);
-s32 gate_related_actor_admission_by_room_owner_authority_candidate(ActorF2 *a, void *p, s32 c, s32 d, f32 range);
+s32 Player_OwnsActorRoom(ActorF2 *a);
+s32 notice_if_run_by_this_machine(ActorF2 *a, void *p, s32 c, s32 d, f32 range);
 void Job_Clear(void *j);
-f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 void func_005B29C0(ActorF2 *a, s32 b);
-void find_linked_interaction_proxy_kind_one_by_id_candidate(s32 id, s32 player);
+void Zone_FindKind1ById(s32 id, s32 player);
 void Actor_QueueReaction(ActorF2 *a, s32 code);
 
 /* An effect job: the values it was started with are the words from 0x60; 0x68 and 0x100 are read by one handler
@@ -110,28 +87,16 @@ typedef struct {
     u8 pad00[0x60];
     s32 w[6]; /* 0x60 */
 } EffectJob;
-extern Vec3 D_0074FD70[];
-s16 *func_005521C0(s32 a, f32 *m, Vec3 *pos, s32 id);
 void func_00709C60(ActorF2 *a, s32 x, f32 blend);
 void func_00709E40(ActorF2 *a, f32 blend);
-void func_0070DE40(ActorF2 *a, u8 x, u8 y);
-s32 func_0070FC40(ActorF2 *a, s32 x, s32 y);
-void Enemy_PickRoutePoint(Vec3 *out, s32 node, s32 scen);
-void update_actor_record_position_from_resolved_interaction_descriptor_candidate(ActorF2 *a, void *b, s32 c, s16 d);
-extern ActorF2 *gEnemyList;
-void apply_three_signed_angles_to_selected_model_node_matrix40(ActorF2 *t, u8 node, s16 *ang);
-void func_00703860(ActorF2 *t);
-void func_007038F0(ActorF2 *t);
-void func_007039B0(ActorF2 *t);
-void func_00703A00(ActorF2 *t);
+void EnemySet_MoveThroughLinkAndTell(ActorF2 *a, void *b, s32 c, s16 d);
+void Model_SetBoneAngles(Actor *t, u8 node, s16 *ang);
 extern void (*D_00750150[])(ActorF2 *);
-s32 func_00704D90(ActorF2 *a, s32 x, f32 y);
-void func_007086A0(ActorF2 *a);
 
 /* Runs the handler for the actor's current step; on the first tick it first sets the actor's alpha (0xCE7) to full and
    its 0x115 flag.
    File 2 only. */
-void dispatch_step_5D7DE0(ActorD *a) {
+void Boss_UpdateTable1(ActorD *a) {
     a->noHitTimer = 0xFF;
     if (a->act[2] == 0) {
         a->unkCE7 = 0xFF;
@@ -163,11 +128,11 @@ void hold_actor_hidden_until_scene_ready(ActorD *a) {
             break;
         }
         if (gGamePlayerNo[0] == get_first_room_owner(a->room)) {
-            if (gEnemySets[a->unkBB0].released != 0) {
-                func_005DA1D0(a, 2);
+            if (gEnemySets[a->set].released != 0) {
+                Enemy_SetSpawnSpot(a, 2);
                 a->unkC48 = 2;
-                gEnemySets[a->unkBB0].hiddenStep = 2;
-                conditionally_encode_actor_action_and_flush_changed_record_candidate(a, 0x32);
+                gEnemySets[a->set].hiddenStep = 2;
+                Enemy_SendChangedMessage(a, 0x32);
                 Actor_SetAction(a, 5, 1);
             }
         }
@@ -226,18 +191,18 @@ void update_pose_following_effect(RenderWork *rw) {
 /* While the actor has a target, plays motion 0x12 with a contact descriptor, waits for the animation (timed from a
    table) and then responds to the target.
    File 2 only. */
-void play_target_motion_then_respond(ActorD *a) {
+void Scissortail_AttackTarget(ActorD *a) {
     if (a->target != NULL) {
         switch (a->act[2]) {
         case 0:
             a->act[2]++;
             a->contactFlags &= 0xFE;
-            select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(a, 0x12);
-            attach_contact_descriptor_from_three_banks_to_owner_packet(a, 0x17, 1);
+            Scissortail_StartMotion(a, 0x12);
+            Sound_StartFromBank(a, 0x17, 1);
             break;
         case 1:
-            if (tick_actor_animation_tracks_candidate(a, gEnemySpeedsColumn2[a->unkBB8.byte[1]][0]) > 0) {
-                select_actor_target_response_then_adjust_approach_turn_and_restore_phase(a);
+            if (Actor_AdvanceMotionTracks(a, gEnemySpeedsColumn2[a->unkBB8.byte[1]][0]) > 0) {
+                Scissortail_ReactToTarget(a);
             }
             break;
         }
@@ -247,11 +212,11 @@ void play_target_motion_then_respond(ActorD *a) {
 /* Runs the handler for the actor's current step after flagging its enemy set (0x10), marking it when it has no health
    left and, on the first tick, showing it with full colour.
    File 2 only. */
-void dispatch_step_62C6B0(ActorD *a) {
+void Boss_UpdateTable2(ActorD *a) {
     if (a->hp <= 0) {
         a->noHitTimer = 0xFF;
     }
-    gEnemySets[a->unkBB0].dead |= 0x10;
+    gEnemySets[a->set].dead |= 0x10;
     if (a->act[2] == 0) {
         a->visible = 1;
         a->unkCE6 = 0xFF;
@@ -269,10 +234,10 @@ void play_category_motion_then_follow_up(ActorD *a) {
     switch (a->act[2]) {
     case 0:
         a->act[2]++;
-        select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(a, a->act[3] + 0x1C);
+        Scissortail_StartMotion(a, a->act[3] + 0x1C);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(a, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
             func_0062E170(a);
         }
         break;
@@ -281,14 +246,14 @@ void play_category_motion_then_follow_up(ActorD *a) {
 
 /* Plays reaction motion 0x21 and, when the animation ends, switches to action 4 step 0.
    File 2 only. */
-void play_reaction_then_enter_action_4(ActorD *a) {
+void Scissortail_RecoilThenFall(ActorD *a) {
     switch (a->act[2]) {
     case 0:
         a->act[2]++;
-        select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(a, 0x21);
+        Scissortail_StartMotion(a, 0x21);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(a, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
             Scissortail_SetAction(a, 4, 0);
         }
         break;
@@ -298,7 +263,7 @@ void play_reaction_then_enter_action_4(ActorD *a) {
 /* Runs the handler for the actor's current step after marking it when it has no health left and, on the first tick,
    showing it with full colour.
    File 2 only. */
-void dispatch_step_62CF20(ActorD *a) {
+void Boss_UpdateTable3(ActorD *a) {
     if (a->hp <= 0) {
         a->noHitTimer = 0xFF;
     }
@@ -324,8 +289,8 @@ void run_reaction_motion_steps(ActorD *a) {
         if (a->motion == 0x23 || a->motion == 0x24) {
             a->rot[1] += 0xE39;
         }
-        select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(a, 0x25);
-        activate_actor_animation_track_banks(a);
+        Scissortail_StartMotion(a, 0x25);
+        Actor_SetTrackRestartMarks(a);
         if (a->hp <= 0) {
             a->act[2] = 2;
         }
@@ -338,10 +303,10 @@ void run_reaction_motion_steps(ActorD *a) {
                 Scissortail_SetAction(a, 4, 2);
             }
         }
-        tick_actor_animation_tracks_candidate(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f);
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(a, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
             Scissortail_SetAction(a, 4, 2);
         }
         break;
@@ -362,7 +327,7 @@ void Char_PickEndAction(DrawObjFull *o, s32 step) {
         o->act[2] = step;
         o->act[3] = 0;
         Char_SaveStart(o);
-        serialize_actor_state_message_candidate(o, 1);
+        Char_SendUpdate(o, 1);
         Char_DropHeldItems(o, 0);
     } else {
         o->hp = 0;
@@ -373,7 +338,7 @@ void Char_PickEndAction(DrawObjFull *o, s32 step) {
         o->act[2] = step;
         o->act[3] = 0;
         Char_SaveStart(o);
-        serialize_actor_state_message_candidate(o, 1);
+        Char_SendUpdate(o, 1);
     }
 }
 
@@ -399,12 +364,12 @@ void *Char_Get(u8 type, u8 n) {
 /* Returns the current player's virus percentage.
    File 2 only. */
 f32 Player_GetVirusPercent(void) {
-    return func_0063BCD0(&gPlayers[gGame.playerNo]);
+    return Virus_GetPercent(&gPlayers[gGame.playerNo]);
 }
 
 /* Tells whether the actor is hidden, flagged out, or in one of the action 1 states that must not be broken off.
    File 2 only. */
-s32 test_actor_inactive_flagged_or_selected_action_one_response_states_candidate(DrawObjFull *o) {
+s32 Char_CannotBeDisturbed(DrawObjFull *o) {
     if (o->visible == 0) {
         return 1;
     }
@@ -485,12 +450,12 @@ s32 nudge_actor_by_surface_offset(ActorD *a) {
    its collision mask and its value from D_00720940. Every frame it runs the handler for its step from f2_D_00720130,
    and below step 7 it may go after an item pickup.
    File 2 only. */
-void func_00654900(ActorF2 *a) {
+void Enemy_Update(ActorF2 *a) {
     f32 size;
 
     Enemy_UpdatePlayerInterest(a, a->unkBE4, a->unkCA8, a->unkBE8, 0x11);
     if ((a->act[1] >= 3 && a->act[1] <= 6) || a->act[1] == 0xB || a->act[1] == 0xC) {
-        Thing_PickTarget(a, 0xFA);
+        Enemy_PickTarget(a, 0xFA);
     }
     if (a->act[2] == 0) {
         a->visible = 1;
@@ -502,11 +467,11 @@ void func_00654900(ActorF2 *a) {
             } else {
                 func_0065A670(a, 0);
             }
-            size = read_category_resource_float_at_bba_index(a);
+            size = Enemy_GetScale(a);
             a->unkB4 = a->unkB8 = a->unkBC = size;
         }
         if (is_session_offline() == 1 && a->unk5 != 2) {
-            a->weight = get_actor_weight(a);
+            a->weight = Actor_GetPushWeight(a);
         }
         if (a->unk5 == 0) {
             a->shadowDef = D_00720940[a->unk5];
@@ -518,9 +483,9 @@ void func_00654900(ActorF2 *a) {
     }
 }
 
-/* Runs the per-frame update of every active actor in the list that is in the local player's room.
+/* Once a frame, for each NPC in our player's room: its floor switches, held item, step, head and face.
    File 2 only. */
-void func_00651660(void) {
+void Actors_UpdateInOurRoom(void) {
     ActorFlagsF2 *n = gNpcList;
 
     while (n != NULL) {
@@ -551,9 +516,9 @@ s32 Npc_UnplaceModel(u32 model) {
     u8 i;
 
     for (i = 0; i < 64; i++) {
-        if (model == D_003614F0[i].unk4) {
-            if (D_003614F0[i].unk3 == 0) {
-                D_003614F0[i].unk7 &= 0xFE;
+        if (model == gNpcRecords[i].unk4) {
+            if (gNpcRecords[i].unk3 == 0) {
+                gNpcRecords[i].unk7 &= 0xFE;
                 break;
             }
         }
@@ -564,12 +529,12 @@ s32 Npc_UnplaceModel(u32 model) {
 /* Once, hands the player's actor the interaction proxy named by the job (its own position and heading become the place
    to stand), then waits 150 frames and ends the job.
    File 2 only. */
-void func_006E7BD0(ProxyJob *job) {
+void Job_PlacePlayerAtProxy(ProxyJob *job) {
     ActorF2 *a;
 
     if (job->step == 0) {
         a = (ActorF2 *)&gPlayers[job->player];
-        find_linked_interaction_proxy_kind_one_by_id_candidate(job->proxy, job->player);
+        Zone_FindKind1ById(job->proxy, job->player);
         a->standHeading = a->rot[1];
         *(Vec3 *)a->standPos = *(Vec3 *)a->pos;
         a->walkOn = 100.0f;
@@ -586,8 +551,8 @@ void func_006E7BD0(ProxyJob *job) {
 /* Puts the actor into its start pose: builds its matrix from its rotation, clears its counters and flags and starts
    action 4 (hidden) when event flag 0x55 is up, otherwise action 1.
    File 2 only. */
-void func_006F2010(ActorF2 *a) {
-    func_00340310(a->rot[0], a->rot[1], a->rot[2], a->mtx);
+void Npc_InitActor(ActorF2 *a) {
+    Mtx_SetAngles(a->rot[0], a->rot[1], a->rot[2], (Mat44 *)a->mtx);
     a->visible = 1;
     a->unkC9C = 0;
     a->motion = -1;
@@ -595,7 +560,7 @@ void func_006F2010(ActorF2 *a) {
     a->hitShape = 0;
     memset(&a->unkBFC, 0, 4);
     memset(&a->timer0, 0, 8);
-    func_006F21E0(a, 0);
+    Enemy_StartMotionBlended(a, 0);
     if (gEventFlags[2] & 0x200000) {
         a->act[0] = 4;
         a->act[1] = 0;
@@ -613,7 +578,7 @@ void func_006F2010(ActorF2 *a) {
 /* Moves to the next action step, sets a blend length from the frame rate and spreads its velocity and the return to
    level pitch over that time.
    File 2 only. */
-void func_006F5200(ActorF2 *a) {
+void Actor_BeginSlide(ActorF2 *a) {
     a->act[2]++;
     a->contactFlags |= 1;
     a->timer1 = 0xA / gFrameStep;
@@ -624,11 +589,11 @@ void func_006F5200(ActorF2 *a) {
 /* Keeps the actor at or above its floor limit, finds the floor 500 units above its position down to it, and starts
    func_005B29C0 when it dropped through that floor this frame.
    File 2 only. */
-void func_006F5440(ActorF2 *a) {
+void Actor_CheckSpecialFloor(ActorF2 *a) {
     u8 kind;
     Vec3 probe;
 
-    if (a->floorKind != 0xFF) {
+    if (a->floorKind != FLOOR_KIND_NONE) {
         if (!(a->floorY < a->pos[1])) {
             a->pos[1] = a->floorY;
         }
@@ -643,6 +608,41 @@ void func_006F5440(ActorF2 *a) {
     }
 }
 
+/* Chooses what the actor does about its target, as Crow_ChooseActionF2 does for the crow: keeps going (action 1,
+   step 8) when the target is in a state it ignores, is not noticed within 800 units or interests it little; otherwise
+   action 2, with step 0 ten times in 16. With its timer set, action 1 step 10.
+   File 2 only. */
+void func_006F6F10(Thing *t) {
+    DrawObjFull *target = t->target;
+
+    if (target != NULL) {
+        t->prevAct[0] = t->act[0];
+        t->prevAct[1] = t->act[1];
+        t->act[2] = 0;
+        t->act[3] = 0;
+        if (t->timer3 != 0) {
+            t->act[0] = 1;
+            t->act[1] = 0xA;
+        } else {
+            if (t->interest[(u8)t->unkC25][t->targetIndex] < 250 || (target->status & 0x8DC8)) {
+                t->act[0] = 1;
+                t->act[1] = 8;
+            } else if (Enemy_Notices(t, target, 0x10000, 10, 800.0f) == 0) {
+                t->act[0] = 1;
+                t->act[1] = 8;
+            } else if ((random_number(1) & 0xF) < 10) {
+                t->act[0] = 2;
+                t->act[1] = 0;
+            } else {
+                t->act[0] = 2;
+                t->act[1] = 1;
+            }
+        }
+        Enemy_InitStepTimer(t);
+        t->tellOthers = 1;
+    }
+}
+
 /* Saves the actor's action and substate, enters a new action and substate and sets its control value (0x20 in
    action 10, 1 otherwise).
    File 2 only. */
@@ -653,7 +653,7 @@ void Enemy_EnterActionStep(Thing *t, s32 act, s32 step) {
     t->act[1] = step;
     t->act[2] = 0;
     t->act[3] = 0;
-    func_006F70D0(t);
+    Enemy_InitStepTimer(t);
     if ((u8)act == 10) {
         t->tellOthers = 0x20;
     } else {
@@ -663,7 +663,7 @@ void Enemy_EnterActionStep(Thing *t, s32 act, s32 step) {
 
 /* Starts effect 12 at four positions, giving each the job's first two values, then ends the job.
    File 2 only. */
-void func_006FD260(EffectJob *job) {
+void Job_SpawnFourEffects(EffectJob *job) {
     f32 m[16];
     s32 i;
     s16 *e;
@@ -681,7 +681,7 @@ void func_006FD260(EffectJob *job) {
 
 /* Returns 1 while motion 0x82 is between frame 0 and 28 or motion 0xD3 is between frame 150 and 168, otherwise 0.
    File 2 only. */
-s32 func_006FF560(ActorF2 *a) {
+s32 Motion_IsInHitWindow(ActorF2 *a) {
     f32 frame;
 
     switch (a->unk1F2) {
@@ -704,17 +704,17 @@ s32 func_006FF560(ActorF2 *a) {
 /* Samples a node's first route point, which it does not use, and updates the actor's record with a random descriptor
    index 0 to 7.
    File 2 only. */
-void func_00701590(ActorF2 *a, s32 node, s32 slot) {
+void Npc_PickRouteSpot(ActorF2 *a, s32 node, s32 slot) {
     Vec3 pos;
 
     Enemy_PickRoutePoint(&pos, (s8)node, (s8)a->room);
-    update_actor_record_position_from_resolved_interaction_descriptor_candidate(a, (void *)slot, 0x23,
+    EnemySet_MoveThroughLinkAndTell(a, (void *)slot, 0x23,
                                                                               (s16)(random_number(1) & 7));
 }
 
 /* Tells whether the actor's motion at 0x1F2 is 0x6E, 0x6F or 0x70 and differs from the one at 0x212.
    File 2 only. */
-s32 func_00702570(ActorF2 *a) {
+s32 Npc_IsInSpecialMotion(ActorF2 *a) {
     u16 second = a->unk1F2;
 
     if (second == a->unk212) {
@@ -729,18 +729,18 @@ s32 func_00702570(ActorF2 *a) {
 /* Applies the actor's two stored angle triples (at 0xD2C and 0xD3E) to model nodes (the first to the node at 0xD3D and
    to node 4, the second to the node at 0xD4F), or switches both off when the byte at 0xD51 is 0.
    File 2 only. */
-void func_00702B90(ActorF2 *a) {
+void Npc_ApplyBoneAngles(ActorF2 *a) {
     if (a->unkD51 == 0) {
         a->unkD2C = 0;
         a->unkD3E = 0;
         return;
     }
     if (a->unkD2C != 0) {
-        apply_three_signed_angles_to_selected_model_node_matrix40(a, a->unkD3D, &a->unkD2C);
-        apply_three_signed_angles_to_selected_model_node_matrix40(a, 4, &a->unkD2C);
+        Model_SetBoneAngles(&a->actor, a->unkD3D, &a->unkD2C);
+        Model_SetBoneAngles(&a->actor, 4, &a->unkD2C);
     }
     if (a->unkD3E != 0) {
-        apply_three_signed_angles_to_selected_model_node_matrix40(a, a->unkD4F, &a->unkD3E);
+        Model_SetBoneAngles(&a->actor, a->unkD4F, &a->unkD3E);
     }
 }
 
@@ -749,7 +749,7 @@ void func_00702B90(ActorF2 *a) {
 void func_007037C0(ActorF2 *t) {
     switch (t->unk1168) {
     case 0:
-        func_00703860(t);
+        Npc_StartConversation(t);
         break;
     case 1:
         func_007038F0(t);
@@ -766,8 +766,8 @@ void func_007037C0(ActorF2 *t) {
 /* Runs the handler of the actor's current step; while the byte at 0xD6B is 0 and it finds a target it goes to
    func_00708780 or func_007086A0 instead.
    File 2 only. */
-void func_00704EA0(ActorF2 *a) {
-    if (a->unkD6B == 0 && Thing_PickTarget(a, 0xFA) != 0) {
+void Npc_UpdateBrainA(ActorF2 *a) {
+    if (a->unkD6B == 0 && Enemy_PickTarget(a, 0xFA) != 0) {
         if (func_00704D90(a, 0x8000, 150.0f) != 0) {
             func_00708780(a);
             return;
@@ -781,7 +781,7 @@ void func_00704EA0(ActorF2 *a) {
 /* Follows the actor's target: with no target runs func_00708430; when the target gate admits it hands over to
    func_00708780; otherwise runs the handler for the current step.
    File 2 only. */
-void func_00705610(ActorF2 *a) {
+void Npc_UpdateBrainB(ActorF2 *a) {
     void *target = a->target;
 
     D_24B2EC = target;
@@ -789,17 +789,46 @@ void func_00705610(ActorF2 *a) {
         func_00708430(a);
         return;
     }
-    if (func_00708350(a) != 0 && a->unk1F2 != D_0071A140[0] && a->unk1F2 != D_0071A146[0]
-        && gate_related_actor_admission_by_room_owner_authority_candidate(a, D_24B2EC, 0x4718, 0xE, 100.0f) != 0) {
+    if (Player_OwnsActorRoom(a) != 0 && a->unk1F2 != D_0071A140[0] && a->unk1F2 != D_0071A146[0]
+        && notice_if_run_by_this_machine(a, D_24B2EC, 0x4718, 0xE, 100.0f) != 0) {
         func_00708780(a);
         return;
     }
     D_00750160[a->act[1]](a);
 }
 
-/* Same test as func_00702570, for another kind's table.
+/* 1 when the target in D_24B2EC should be dropped: a player or NPC who is out of the game, has bit 0x400 or 8 of
+   0xBB8 set or is in motion kind 0xA; any other target when the actor's flag 0xC4A is clear.
+   Caterpillar_ShouldDropTarget for this target.
    File 2 only. */
-s32 func_00708A10(ActorF2 *a) {
+s32 func_00705AA0(ActorF2 *a) {
+    ActorF2 *t;
+
+    t = D_24B2EC;
+    switch (t->type) {
+    case ACTOR_TYPE_PLAYER:
+    case ACTOR_TYPE_NPC:
+        if (Char_IsOutOfGame((DrawObjFull *)t, 0) == 0) {
+            t = D_24B2EC;
+            if (!(t->unkBB8 & 0x400)) {
+                if (t->motionKind != 0xA && !(t->unkBB8 & 8)) {
+                    break;
+                }
+            }
+        }
+        return 1;
+    default:
+        if (a->unkC4A == 0) {
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+/* Same test as Npc_IsInSpecialMotion, for another kind's table.
+   File 2 only. */
+s32 Npc_IsInSpecialMotion2(ActorF2 *a) {
     u16 second = a->unk1F2;
 
     if (second == a->unk212) {
@@ -811,10 +840,10 @@ s32 func_00708A10(ActorF2 *a) {
     return 0;
 }
 
-/* Counts the frames in which func_00708350 holds and after 30 of them sets byte 0xC54 to 0x47 and starts again.
+/* Counts the frames in which Player_OwnsActorRoom holds and after 30 of them sets byte 0xC54 to 0x47 and starts again.
    File 2 only. */
-void func_00708F90(ActorF2 *a) {
-    if (func_00708350(a) != 0) {
+void Npc_TickLoopTimer(ActorF2 *a) {
+    if (Player_OwnsActorRoom(a) != 0) {
         a->unkD66++;
         if (a->unkD66 >= 0x1E) {
             a->unkC54 = 0x47;
@@ -823,27 +852,27 @@ void func_00708F90(ActorF2 *a) {
     }
 }
 
-/* Same as func_00702B90, for another kind.
+/* Same as Npc_ApplyBoneAngles, for another kind.
    File 2 only. */
-void func_00709220(ActorF2 *a) {
+void Npc_ApplyBoneAngles2(ActorF2 *a) {
     if (a->unkD51 == 0) {
         a->unkD2C = 0;
         a->unkD3E = 0;
         return;
     }
     if (a->unkD2C != 0) {
-        apply_three_signed_angles_to_selected_model_node_matrix40(a, a->unkD3D, &a->unkD2C);
-        apply_three_signed_angles_to_selected_model_node_matrix40(a, 4, &a->unkD2C);
+        Model_SetBoneAngles(&a->actor, a->unkD3D, &a->unkD2C);
+        Model_SetBoneAngles(&a->actor, 4, &a->unkD2C);
     }
     if (a->unkD3E != 0) {
-        apply_three_signed_angles_to_selected_model_node_matrix40(a, a->unkD4F, &a->unkD3E);
+        Model_SetBoneAngles(&a->actor, a->unkD4F, &a->unkD3E);
     }
 }
 
 /* Step 0 sets the x and z scales to 1.0 and calls func_00709C60, step 1 runs func_00709E40, any other step hides the
    actor.
    File 2 only. */
-void func_00709800(ActorF2 *a) {
+void Actor_PlayThenHide(ActorF2 *a) {
     switch (a->act[1]) {
     case 0:
         a->act[1]++;
@@ -863,7 +892,7 @@ void func_00709800(ActorF2 *a) {
 /* Looks up the first live actors of kind 0xF and 0x2A in the actor list and links them at 0xD38 and 0xD3C when not
    linked yet.
    File 2 only. */
-void func_0070EBA0(ActorLinksF2 *a) {
+void Enemy_FindLinkedKinds(ActorLinksF2 *a) {
     ActorF2 *p;
 
     if (a->unkD38 == NULL) {
@@ -887,7 +916,7 @@ void func_0070EBA0(ActorLinksF2 *a) {
 /* Switches the actor to action 4 (step 2 when it has no health left, step 0 when func_0070FC40 allows); returns 1 when
    it switched.
    File 2 only. */
-s32 func_0070F9B0(ActorF2 *a) {
+s32 Enemy_CheckDeathOrHit(ActorF2 *a) {
     if (a->hp <= 0) {
         func_0070DE40(a, 4, 2);
         return 1;

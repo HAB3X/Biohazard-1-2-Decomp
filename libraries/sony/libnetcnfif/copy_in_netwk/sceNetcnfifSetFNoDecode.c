@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0
-/* BOTH GAMES | libraries > sony > libnetcnfif > copy in netwk > sceNetcnfifSetFNoDecode.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libnetcnfif > copy in netwk > sceNetcnfifSetFNoDecode.c */
 /* NETWK.BIN: libnetcnfif's switch that stops the settings files being decoded. */
 extern int _f_no_decode;
 

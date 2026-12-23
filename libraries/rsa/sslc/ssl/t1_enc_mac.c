@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > ssl > t1_enc_mac.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > t1_enc_mac.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (t1_enc.c).
    tls1_final_finish_mac: the 12-byte FINISHED value from both handshake digests. */
 

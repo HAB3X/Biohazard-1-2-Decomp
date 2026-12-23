@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > rcom > r_time.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > r_time.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_time.c). The time object of RCOM (R_time_*): 12
    opaque bytes whose functions an application installs (R_time_set_*_func). Each entry point calls the installed
    function, or returns 0 when there is none. R_time_from_int and R_time_to_int convert an int through a 4-byte

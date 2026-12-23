@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > enemy.h */
 #ifndef ENEMY_H
 #define ENEMY_H
 
@@ -63,7 +64,7 @@ typedef struct {
     u8 unk6;            /* 0x6 */
     s8 variant;         /* 0x7 */
     f32 scale;          /* 0x8 */
-    s8 unkC;            /* 0xC: passed to func_005902F0 */
+    s8 unkC;            /* 0xC: passed to Zone_IsNearCamera */
     s8 hasData;         /* 0xD: has its own character data block */
     s16 data;           /* 0xE: which (D_00358310[0][data], block data + 5) */
 } ThingDef;             /* 0x10 */
@@ -75,13 +76,13 @@ typedef struct {
 
 extern ThingKind gThingKinds[];      /* (SUBMAIN.BIN) by enemy type */
 
-/* The enemy kinds the room's enemy sets use, for the two enemy groups (kinds and the motion
-   file of each); prev* are the lists before. */
+/* The enemy kinds the room's enemy sets use, for the enemy groups (two in File 1, three in File 2; kinds and the
+   motion file of each); prev* are the lists before. */
 typedef struct {
-    s32 kinds[2][32];   /* 0x000 */
-    s32 models[2][32];  /* 0x100 */
-    s32 prevKinds[2][32]; /* 0x200 */
-    s32 prevModels[2][32]; /* 0x300 */
+    s32 kinds[VER(2, 3)][32];       /* 0x000 */
+    s32 models[VER(2, 3)][32];      /* 0x100 (File 2: 0x180) */
+    s32 prevKinds[VER(2, 3)][32];   /* 0x200 (File 2: 0x300) */
+    s32 prevModels[VER(2, 3)][32];  /* 0x300 (File 2: 0x480) */
 } RoomEnemyKinds;
 
 /* A place an enemy can appear at, and what is remembered about that enemy while it is not in the room. The scenario's
@@ -164,7 +165,9 @@ typedef struct {
 typedef struct {
     u8 unk0[0x280];
     u8 players[4][3];     /* 0x280: per player (byte 1) the room it is in */
-    u8 unk28C[0x2A0 - 0x28C];
+    u8 unk28C[0x299 - 0x28C];
+    u8 factCount;         /* 0x299: facts collected (D_0048AEA9) */
+    u8 unk29A[0x2A0 - 0x29A];
     u8 roomVariant[0x80]; /* 0x2A0: by room (gRoomVariant) */
     u8 unk320[0x3A0 - 0x320];
     struct {
@@ -183,6 +186,12 @@ typedef struct {
     u16 modelA[0x80];   /* 0xDB0: by area */
     u16 modelB[0x80];   /* 0xEB0 */
     u32 flags[0x10];    /* 0xFB0 */
+#ifdef VERSION_F2
+    u8 unkFF0[0x12F6 - 0xFF0];
+#else
+    u8 unkFF0[0x11F2 - 0xFF0];
+#endif
+    u16 facts[1];       /* 0x11F2 (File 2: 0x12F6): the facts collected, factCount of them; the room is not proven */
 } SceneEnemies;
 
 /* The NPC models a scenario loads (0xFFFF: none). */
@@ -227,6 +236,7 @@ typedef struct {
 typedef struct Enemy {
 #define ACTOR_MODEL Slot1468
     union {
+        Actor actor;                 /* the members every actor has, as one type */
         struct {
 #include "actor_fields.h"
 
@@ -312,7 +322,7 @@ typedef struct Enemy {
     u8 unkC2A;                       /* 0xC2A / 0xC47 */
     u8 unkC2B;                       /* 0xC2B / 0xC48 */
 #ifdef VERSION_F2
-    /* 0xC49 (File 2 only): send_once_actor_event_from_four_scenario_tables_candidate has told the others */
+    /* 0xC49 (File 2 only): Enemy_SendScenarioMessageOnce has told the others */
     u8 unkC49;
 #endif
     u8 toldOthers;                   /* 0xC2C / 0xC4A: (online) */
@@ -351,10 +361,11 @@ typedef struct Enemy {
     u8 unkC67[1];
     f32 unkC68;                      /* 0xC68 / 0xC84 */
     u8 unkC6C[4];
-    ThingVec4 unkC70;                /* 0xC70 / 0xC8C: a quaternion: how posture turns it */
+    ThingVec4 postureQuat;           /* 0xC70 / 0xC8C: a quaternion: how posture turns it */
     u8 unkC80;                       /* 0xC80 / 0xC9C */
     u8 unkC81;
-    u8 unkC82;                       /* 0xC82 / 0xC9E: 1 each frame it is hidden and out of play */
+    u8 skipRootMotion;               /* 0xC82 / 0xC9E: 1: no root-motion move this frame (the update clears it; steps
+                                        that place it themselves, such as glides and hidden waits, set it) */
     u8 targetHidden;                 /* 0xC83 / 0xC9F: its target is out of view */
     s8 unkC84;                       /* 0xC84 / 0xCA0 */
     u8 unkC85;                       /* 0xC85 / 0xCA1 */
@@ -512,7 +523,7 @@ typedef struct Enemy {
 #else
     u8 unkD7C;
 #endif
-    u8 unkD7D;                       /* 0xD7D / 0xD95: it stands in water (floor kind 0x81) */
+    u8 standsInWater;                /* 0xD7D / 0xD95: the floor under it is kind 0x81, water (zombie.c) */
 #ifdef VERSION_F1_PAL
     u8 unkD7E[0x12 + 0x8];           /* SLES_515.89 steps through gEnemyPool by 0xDB0 */
 #else

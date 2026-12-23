@@ -558,8 +558,8 @@ typedef struct SfdTmrInf {
 
 /* The library's V-sync count (sftim.c). */
 typedef struct SfdTimLib {
-    int vcount;               /* 0 */
-    int rsv;                  /* 4: cleared by SFTIM_Init; never read */
+    volatile int vcount;      /* 0: volatile, like rsv: SFTIM_Init's stores keep their order */
+    volatile int rsv;         /* 4: cleared by SFTIM_Init; never read */
     int vrate;                /* 8: V-syncs per 1000 seconds */
 } SfdTimLib;
 
@@ -654,7 +654,7 @@ long SFD_Init(struct SfdInitPrm *prm);
 int SFD_Finish(void);
 void sfd_ClearErr(SfdErrInf *err);
 int SFD_SetErrFn(void *sfd, SfdErrFn func, void *obj);
-int sfd_ReportError(void *sfd, int code);
+int SFLIB_SetErr(void *sfd, int code);
 int SFLIB_CheckHn(void *sfd);
 void sfd_Lock(void *guard);
 void sfd_Unlock(void *guard);
@@ -669,7 +669,7 @@ int SFD_SetVideoCh(void *sfd, int value);
 void sfmpvps2_Init(void);
 void SFD_VsyncSvr(void);
 int SFD_IsHnSvrWait(void *sfd);
-int SFD_IsSvrDone(void);
+int SFD_IsSvrWait(void);
 int SFD_ExecOne(void *sfd);
 int SFPLY_DecideSvrStat(void);
 void SFPLY_AddSkipPic(void *sfd, int delta, int arg);

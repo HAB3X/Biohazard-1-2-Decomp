@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > enemy_knock.h */
 #ifndef ENEMY_KNOCK_H
 #define ENEMY_KNOCK_H
 

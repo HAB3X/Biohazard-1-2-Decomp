@@ -1,5 +1,5 @@
-// cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > rcom > bn_modmulmont.c */
+// cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > bn_modmulmont.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_modmulmont.c). BN_mod_mul_montgomery of RCOM: calls
    the word kernels directly (bn_sqr_comba8 or bn_sqr_normal to square, bn_mul_comba8 or bn_mul_normal to multiply,
    comba when the operands have 8 words), zeroes the product up to 2 * nl words and reduces it with

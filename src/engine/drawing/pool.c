@@ -5,21 +5,11 @@
 #include "drawcb.h"
 #include "camera.h"
 #include "vu0.h"
+#include "gamedecl.h"
+#include "engine_starting_up_decls.h"
+#include "engine_drawing_decls.h"
 
-void plplInit(s32 count, u32 *items);   /* ordering_table.c */
-
-extern u32 gDrawCallbackBuckets[0xA0];
-extern u8 D_0023BB7C;
-extern u16 *gCallbackIdTop;          /* top of the id stack */
-extern DrawCb gDrawCallbackPool[0x100]; /* the callbacks; the id stack grows down from here */
-extern s16 gCallbackIdCount;           /* ids on the stack */
-
-extern s32 D_0023BB30;           /* per-frame callbacks registered */
-extern void (*D_0029B0D0[])(void);
-extern s16 D_0023BB74;
-u32 plplNext(u32 *list);  /* ordering_table.c */
-void plplAdd(u32 *item, u32 *list);  /* ordering_table.c */
-extern f32 D_00239CD0;
+extern void (*gFrameCallbacks[])(void);
 DrawCb *DrawCb_Take(void);
 void DrawCb_Return(void);
 void DrawCb_InsertByDistance(DrawCb *e, u32 *head);
@@ -52,8 +42,8 @@ void DrawCb_ResetAndRun(void) {
     s32 n;
 
     DrawCb_Init();
-    n = D_0023BB30;
-    cb = D_0029B0D0;
+    n = gFrameCallbackCount;
+    cb = gFrameCallbacks;
     while (n != 0) {
         (*cb)();
         n--;

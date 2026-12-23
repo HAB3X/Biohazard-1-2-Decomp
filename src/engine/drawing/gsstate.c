@@ -3,26 +3,12 @@
    buffer and queues it. ctx: 0 context 1, 1 context 2, 2 both. */
 #include "system.h"
 #include "capcom/render_state.h"
-
-s32 DmaQueue_AddChain(s32 mode, u32 entry, u32 *tag, DmaQueue *q);
-u32 flPS2GetSystemTmpBuff(u32 size, s32 align);
+#include "countdown_and_sprites_decls.h"
+#include "engine_drawing_decls.h"
+#include "gsstate_decls.h"
 
 #define PHYS(p) ((u32)(p) & 0x0FFFFFFF)
 
-/* The texture-state packet in .data: a header and six A+D writes (TEXA, TEX1, TEX0, CLAMP,
-   MIPTBP1, MIPTBP2) that Gs_SendTexRegisters fills in for one texture and sends. */
-extern u32 gTextureRegisterPacket[];
-
-extern u64 gTexaWrite[];
-extern u64 gTex1Write[];
-extern u64 gTex0Write[];
-extern u64 gClampWrite[];
-extern u64 gMiptbp1Write[];
-extern u64 gMiptbp2Write[];
-extern s32 gMipmapK; /* mipmap K (cmd 6) */
-extern u32 gMipmapL; /* mipmap L (cmd 7) */
-extern s32 flSystemRenderOperation;
-s32 flPS2psAddQueue(u32 *pkt);
 /* match: int here (fltex.c returns s16): the original stores the result without sign-extending it */
 s32 Tex_LevelVram(FlTexture *t, u32 mip);
 s32 Gs_BuildTexRegisters(u32 h, u64 *texa, u64 *tex1, u64 *tex0, u64 *clamp, u64 *mip1, u64 *mip2, u32 flags);
@@ -84,26 +70,26 @@ s32 Gs_BuildTexRegisters(u32 h, u64 *texa, u64 *tex1, u64 *tex0, u64 *clamp, u64
     if ((h & 0xFFFF) == 0) {
         return 0;
     }
-    if (t->vram == 0) {
+    if (t->tbp == 0) {
         return 0;
     }
-    if (t->inVram == 0) {
+    if (t->vram_on_flag == 0) {
         return 0;
     }
-    if (t->flags & 4) {
+    if (t->desc & 4) {
         if ((h & 0xFFFF0000) >> 16 == 0) {
             return 0;
         }
         c = &gPalRecs[((h & 0xFFFF0000) >> 16) - 1];
-        if (c->vram == 0) {
+        if (c->tbp == 0) {
             return 0;
         }
-        if (c->inVram == 0) {
+        if (c->vram_on_flag == 0) {
             return 0;
         }
     }
 
-    if (!(flags & 0xC00000) || t->mips == 1) {
+    if (!(flags & 0xC00000) || t->tex_num == 1) {
         if ((flags & 0x10000) == 0x10000) {
             *tex1 = 0;
         } else {
@@ -112,42 +98,42 @@ s32 Gs_BuildTexRegisters(u32 h, u64 *texa, u64 *tex1, u64 *tex0, u64 *clamp, u64
     } else if ((flags & 0xC00000) == 0x400000) {
         if ((flags & 0x10000) == 0x10000) {
             *tex1 =
-                ((u64)(t->mips - 1) << 2 | 0x80) | (u64)gMipmapL << 19 | (u64)(u32)((gMipmapK << 4) & 0xFFF) << 32;
+                ((u64)(t->tex_num - 1) << 2 | 0x80) | (u64)gMipmapL << 19 | (u64)(u32)((gMipmapK << 4) & 0xFFF) << 32;
         } else {
             *tex1 =
-                ((u64)(t->mips - 1) << 2 | 0x120) | (u64)gMipmapL << 19 | (u64)(u32)((gMipmapK << 4) & 0xFFF) << 32;
+                ((u64)(t->tex_num - 1) << 2 | 0x120) | (u64)gMipmapL << 19 | (u64)(u32)((gMipmapK << 4) & 0xFFF) << 32;
         }
     } else {
         if ((flags & 0x10000) == 0x10000) {
             *tex1 =
-                ((u64)(t->mips - 1) << 2 | 0xC0) | (u64)gMipmapL << 19 | (u64)(u32)((gMipmapK << 4) & 0xFFF) << 32;
+                ((u64)(t->tex_num - 1) << 2 | 0xC0) | (u64)gMipmapL << 19 | (u64)(u32)((gMipmapK << 4) & 0xFFF) << 32;
         } else {
             *tex1 =
-                ((u64)(t->mips - 1) << 2 | 0x160) | (u64)gMipmapL << 19 | (u64)(u32)((gMipmapK << 4) & 0xFFF) << 32;
+                ((u64)(t->tex_num - 1) << 2 | 0x160) | (u64)gMipmapL << 19 | (u64)(u32)((gMipmapK << 4) & 0xFFF) << 32;
         }
     }
 
-    bw = t->w / 64;
+    bw = t->width / 64;
     if (bw == 0) {
         bw = 1;
     }
-    if (t->flags & 4) {
+    if (t->desc & 4) {
         c = &gPalRecs[((h & 0xFFFF0000) >> 16) - 1];
-        if (c->bpp == 3) {
+        if (c->bitdepth == 3) {
             *texa = 0x80 | (u64)0x80 << 32;
         } else {
             *texa = (u64)0x80 << 32;
         }
-        *tex0 = (u64)t->vram | (u64)bw << 14 | (u64)t->format << 20 | (u64)t->tw << 26 | (u64)t->th << 30 |
-                (u64)4 << 32 | (u64)c->vram << 37 | (u64)(u32)c->psm << 51 | (u64)0x40000000 << 32;
+        *tex0 = (u64)t->tbp | (u64)bw << 14 | (u64)t->uformat << 20 | (u64)t->tw << 26 | (u64)t->th << 30 |
+                (u64)4 << 32 | (u64)c->tbp << 37 | (u64)(u32)c->format << 51 | (u64)0x40000000 << 32;
     } else {
-        if (t->bpp == 3) {
+        if (t->bitdepth == 3) {
             *texa = 0x80 | (u64)0x80 << 32;
         } else {
             *texa = (u64)0x80 << 32;
         }
         *tex0 =
-            (u64)t->vram | (u64)bw << 14 | (u64)t->format << 20 | (u64)t->tw << 26 | (u64)t->th << 30 | (u64)4 << 32;
+            (u64)t->tbp | (u64)bw << 14 | (u64)t->uformat << 20 | (u64)t->tw << 26 | (u64)t->th << 30 | (u64)4 << 32;
     }
 
     switch (flags & 0x60000) {
@@ -156,19 +142,19 @@ s32 Gs_BuildTexRegisters(u32 h, u64 *texa, u64 *tex1, u64 *tex0, u64 *clamp, u64
         break;
     case 0x20000:
     default:
-        *clamp = ((u64)t->w << 14 | 0xA) | (u64)t->h << 34;
+        *clamp = ((u64)t->width << 14 | 0xA) | (u64)t->height << 34;
         break;
     }
 
     *mip1 = 0;
     *mip2 = 0;
-    if (t->mips > 1) {
+    if (t->tex_num > 1) {
         for (i = 5; i >= 0; i--) {
             tbp[i] = 0;
             tbw[i] = 0;
         }
-        w = t->w >> 1;
-        for (i = 0; i < t->mips - 1; i++) {
+        w = t->width >> 1;
+        for (i = 0; i < t->tex_num - 1; i++) {
             tbp[i] = Tex_LevelVram(t, i + 1);
             tbw[i] = w / 64;
             if (tbw[i] == 0) {

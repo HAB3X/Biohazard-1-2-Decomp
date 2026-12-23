@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* BOTH GAMES | libraries > rsa > sslc > func_00BDF920.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BDF920.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    X509_NAME_delete_entry: removes a name entry and closes the gap in the set numbers. Derived from SSLeay / OpenSSL
    (notice below). */

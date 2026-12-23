@@ -1,4 +1,4 @@
-// cc: ee-gcc2.9-991111-01+as210 -O2 -G0 -DXPT_TGT_EE
+// cc: ee-gcc2.9-991111-01+as210 -O2 -G0
 /* FILE 1 ONLY | libraries > cri > sofdec > sfd_mem_scan_f1.c */
 /* From Resident Evil 4's GameCube decomp (adonis-singh/re4, used at the owner's word, PERMISSIONS.md round 4): its CRI C, recompiled for the PS2: src/lib/sfd_mem.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the

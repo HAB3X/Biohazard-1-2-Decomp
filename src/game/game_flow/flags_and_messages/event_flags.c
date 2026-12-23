@@ -1,7 +1,7 @@
 /* BOTH GAMES | game > game flow > flags and messages > event_flags.c */
 /* The game's flag bits. Three sets live here:
    - gEventFlags, one bit per event flag of the scenario (EvFlag_Set, EvFlag_Clear). EvFlag_PutAsOurs and
-     EvFlag_PutAsScenario also tell the other players (send_or_apply_scenario_flag_owner_byte).
+     EvFlag_PutAsScenario also tell the other players (EventFlagOwner_Set).
    - the per-player flag blocks at the start of D_0048AC10, 512 flags (0x10 words) for each player, written with
      PlayerFlag_Set and PlayerFlag_Clear. Online, every player uses block 0; offline each player has a block.
      File 2 ignores a flag number of 512 or more; File 1 does not check.
@@ -13,13 +13,12 @@
 #include "game.h"
 #include "options.h"
 #include "gamedecl.h"
+#include "shared_decls.h"
+#include "room_model_turn.h"
 
-extern u32 gEventFlags[];
 extern u32 D_0048AC10[][0x10];
-extern u8 D_0048AE10[];         /* 128 flags, a bit each */
-extern u16 D_0048BDE0[];        /* the map levels shown, a bit each */
 
-void send_or_apply_scenario_flag_owner_byte(s32 id, s32 on, s32 player);
+void EventFlagOwner_Set(s32 id, s32 on, s32 player);
 
 /* Sets event flag n.
    Both games. */
@@ -51,7 +50,7 @@ void EvFlag_PutAsOurs(s32 id, s32 on) {
     } else {
         EvFlag_Clear(id);
     }
-    send_or_apply_scenario_flag_owner_byte(id, on, (u8)(gGame.playerNo + 1));
+    EventFlagOwner_Set(id, on, (u8)(gGame.playerNo + 1));
 }
 
 /* Sets (on) or clears an event flag and tells the other players it came from the scenario, not from a player.
@@ -62,7 +61,7 @@ void EvFlag_PutAsScenario(s32 id, s32 on) {
     } else {
         EvFlag_Clear(id);
     }
-    send_or_apply_scenario_flag_owner_byte(id, on, 0);
+    EventFlagOwner_Set(id, on, 0);
 }
 
 /* Sets flag n in the flag block of a player (offline) or in block 0 (online).

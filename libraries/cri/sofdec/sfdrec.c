@@ -8,7 +8,7 @@
 // src: DW4 src/cri/sfdrec.c SFD_StartHeadAnaly
 void SFD_StartHeadAnaly(SfdPly *h) {
     if (SFLIB_CheckHn(h) != 0) {
-        sfd_ReportError(0, 0xFF000153);
+        SFLIB_SetErr(0, 0xFF000153);
         return;
     }
     SFSET_SetCond(h, 47, 1);

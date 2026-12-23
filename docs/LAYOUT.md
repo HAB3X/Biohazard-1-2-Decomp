@@ -29,10 +29,10 @@ name), then .text and .data, loaded verbatim at the load address. The ELF lists 
 (addresses masked), from `tools/xmatch.py`. Those functions are decompiled once and built for both games.
 `nethttp` is the same library in both; `netdnas` is Sony's DNAS code (few, very large, obfuscated functions).
 
-Names come from the overlay headers. Guesses to confirm: `submain` (front end/menus), `game` (scenario
-gameplay), `netwk` (online lobby + game-session code: the Obsrv-critical one), `nethttp` (HTTP/TLS client for
-the KDDI login pages), `netdnas`/`insdnas` (DNAS authentication/installation), `single` and `netaq` (offline
-mode and network setup helpers).
+Names come from the overlay headers. What each one holds, as the source tree sorts it (`PROGRAMS` in
+`tools/folders.py`): `game` the gameplay, `main` the engine, `netwk` the online lobby, `demo` the title screen,
+`single` the offline mode, `submain` helpers of the game, `netaq` the online game session, `nethttp` the secure web
+library for the login pages, `netdnas` and `insdnas` the disc check (DNAS) library and its installer.
 
 ## Main ELF layout
 
@@ -98,6 +98,6 @@ The game code is sorted by `config/<ELF>/game.parts.tsv`, which gives every stre
   functions only one game has; the other game leaves them out.
 - **Where File 2 differs** (its structs are often bigger), the shared headers and C use `#ifdef VERSION_F2`.
   `tools/build.py` compiles every file with `-DVERSION_F1` or `-DVERSION_F2`.
-- Names in shared C are File 1's, so `func_001AF000` means File 1's address 0x1AF000. In File 2 such a name only
+- Names in shared C are File 1's, so `Session_SendMessage` means File 1's address 0x1AF000. In File 2 such a name only
   resolves through File 2's symbol lists; one File 2 doesn't have stays undefined, and the link says which function
   needs it.

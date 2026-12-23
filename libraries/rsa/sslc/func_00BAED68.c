@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* BOTH GAMES | libraries > rsa > sslc > func_00BAED68.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BAED68.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    d2i_DSAPublicKey: decodes a DSA public key, either a bare INTEGER or the sequence public key, p, q, g
    (write_params then 1).

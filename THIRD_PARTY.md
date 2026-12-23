@@ -7,6 +7,10 @@ OpenSSL, so parts of `libraries/rsa/`, `include/http/`, `include/nethttp/` and
 `include/ssl/` are the original
 authors' code or follow it closely. Their copyright notices stay in the files.
 
+Much of this C comes from open-bn's decompilation (MatteoTurri/open-bn, MIT: `LICENSES/borrowed-openbn.txt`). RSA
+never released RCOM or SSL-C as source, so open-bn's `ref/rcom-1.1.0` and `ref/sslc-2.1.0` trees are rebuilt from a
+binary, not upstream code; only their SSLeay and OpenSSL parts have a public original.
+
 This product includes cryptographic software written by Eric Young (eay@cryptsoft.com).
 This product includes software developed by the OpenSSL Project for use in the OpenSSL Toolkit
 (http://www.openssl.org/).
@@ -34,3 +38,11 @@ original zlib; the notices stay in the files.
 
 `libraries/sony/libhttp/httpmd5.c` follows the reference code of RFC 1321 and is derived from the RSA Data
 Security, Inc. MD5 Message-Digest Algorithm.
+
+## Notes on File 2's data formats
+
+caprado (the REOF2 project) shared notes on File 2's data formats on 10 December 2026
+(https://github.com/caprado/REOF2/issues/9). They are the source of the File 2 enemy type and script opcode leads and
+of the difficulty order in `config/enums/` (enemy_type.tsv, script_op.tsv, difficulty.tsv); each family or row that
+uses them says "caprado", and each was checked against the disc or our own code before it was used. No text of
+the notes is copied here.

@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > copy in netdnas > func_00BDD620.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BDD620.c */
 /* netdnas: takes another reference to a store object's certificate. */
 
 #include "ssl/netdnas_sslc.h"

@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > rcom > copy in netdnas > func_00BB5888.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BB5888.c */
 /* netdnas: sets an HMAC's method and key (a long key is hashed first) and starts the inner and outer digests with
    the padded key. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

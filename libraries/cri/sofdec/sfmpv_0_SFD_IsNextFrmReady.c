@@ -11,7 +11,7 @@ int SFMPVF_IsNextFrmReady(SfdPly *player);
 int SFD_IsNextFrmReady(void *sfd) {
     SfdPly *player = sfd;
     if (SFLIB_CheckHn(player) != 0) {
-        sfd_ReportError(0, 0xFF000183);
+        SFLIB_SetErr(0, 0xFF000183);
         return 0;
     }
     return SFMPVF_IsNextFrmReady(player);

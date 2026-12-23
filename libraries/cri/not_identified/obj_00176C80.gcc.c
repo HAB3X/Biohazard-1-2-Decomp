@@ -17,8 +17,8 @@ int func_00180560(void *sfd, int id, void *sj, void *cb, void *cbObj);
 void func_00176D70(void *obj, char *msg);
 
 /* Sends one element of the player's movie, named by its stream ID, to a stream joint. */
-// src: DMC3 src/lib/sdk/obj_00176C80.gcc.c movie_main_context_delegate_169ff0_adapter_candidate
-int movie_main_context_delegate_169ff0_adapter_candidate(MwsfdPly *ply, int id, void *sj, void *cb, void *cbObj) {
+// src: DMC3 src/lib/sdk/obj_00176C80.gcc.c Mwsfd_forward_to_sfd
+int Mwsfd_forward_to_sfd(MwsfdPly *ply, int id, void *sj, void *cb, void *cbObj) {
     return func_00180560(ply->sfd, id, sj, cb, cbObj);
 }
 

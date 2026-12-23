@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > crowd_place.h */
 #ifndef CROWD_PLACE_H
 #define CROWD_PLACE_H
 

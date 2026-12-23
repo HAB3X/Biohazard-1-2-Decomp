@@ -5,43 +5,19 @@
 #include "netwk_front.h"
 #include "netwk_widget.h"
 #include "netwk_f2.h"
+#include "collection_f2.h"
+#include "keyboard_functions.h"
+#include "online_lobby_menus_decls.h"
+#include "online_lobby_rooms_and_floors_decls.h"
+#include "netwk_ranking.h"
+#include "plaza_list_f2_decls.h"
 
 typedef struct { u16 pos[10][2]; } F2FloorPos;
 
 extern F2FloorPos D_005D4130, D_005D4160, D_005D4190;
-extern NetPlazaInfo f2_D_0062CAE0[10];
-extern char f2_D_005EC1E0[];          /* "%4d人" ("%4d people") */
-u8 *PlazaTable_GetName(u16 i);
-void PlazaList_ReadPlayerCounts(u8, u16 *);
-int sprintf(char *, const char *, ...);
-void ui_draw_set_size(s32);
-void ui_draw_set_color(s32);
-void draw_lobby_text(s32 x, s32 y, s8 align, void *s);
-extern u8 gLobbyArea[], gLobbyFloor[];
-extern u8 gLobbyRecords[];
-extern u16 D_0062D87A[];
-void *memset(void *, int, unsigned int);
-void start_request_timeout(void);
-s32 wait_request_or_leave(void);
-void func_005596D0(s32, s32, void *);
-void PlazaList_TakeAnswer(NetResult res);
-s32 cnLbc_CheckInFloorOrder(s32);
-s32 PlazaList_CheckEntry(NetF2Work *, s32);
-void cnLBS_PlazaEntry(u16, void *);
-void PlazaList_TakeEntryAnswer();
-void create_modal_for_tagged_text(s32, char *);
-s32 input_pressed(s32);
-void request_bank12_sound_by_event(s32);
+void Lbs_StartPlazaBurst(s32, s32, void *);
 NetWidget *allocate_first_free_overlay_callback(void);
-void func_00547640(NetWidget *);
-void PlazaList_DrawBar();
-void PlazaList_DrawCursorLine();
-void widget_cb_row_highlight(NetWidget *);
-void PlazaExplain_Draw();
 void PlazaList_DrawRow();
-void func_00546CA0(NetWidget *);
-void TextLine_Draw();
-void spawn_clock_widget(void);
 
 /* Screen step: reads the floor list from the server, enters the chosen floor and shows the server's message.
    File 2 only. */
@@ -55,11 +31,11 @@ void PlazaList_StepEnterChosen(NetF2Work *w) {
         memset(f2_D_0062CAE0, 0, sizeof(f2_D_0062CAE0));
         memset(gLobbyRecords, 0, 0x1464);
         for (i = 9; i >= 0; i--) {
-            f2_D_0062CAE0[i].unkE = 0;
+            f2_D_0062CAE0[i].status = 0;
         }
         start_request_timeout();
         w->request = 3;
-        func_005596D0(0, 0xF, PlazaList_TakeAnswer);
+        Lbs_StartPlazaBurst(0, 0xF, PlazaList_TakeAnswer);
         w->step2++;
         break;
     case 1:
@@ -124,7 +100,7 @@ void PlazaList_Build(void) {
     }
     t->inUse = 1;
     t->drawn = 1;
-    t->task = func_00547640;
+    t->task = Backdrop_Scroll;
     t->unk30 = 1;
     t = allocate_first_free_overlay_callback();
     if (t == NULL) {
@@ -151,7 +127,7 @@ void PlazaList_Build(void) {
         }
         t->inUse = 1;
         t->drawn = 1;
-        t->task = widget_cb_row_highlight;
+        t->task = Widget_CbRowHighlight;
         t->unk3 = i;
         t->pic = 0x135;
     }
@@ -210,7 +186,7 @@ void PlazaList_DrawRow(NetWidget *w) {
     F2FloorPos at = D_005D4130;
     F2FloorPos names = D_005D4160;
     F2FloorPos counts = D_005D4190;
-    char buf[0x20];
+    char buf[32];
     u16 n[2];
     s32 total;
 
@@ -220,14 +196,14 @@ void PlazaList_DrawRow(NetWidget *w) {
         w->y = at.pos[w->unk3][1];
         w->step++;
     case 1:
-        if (f2_D_0062CAE0[w->unk3].unkE != 3) {
+        if (f2_D_0062CAE0[w->unk3].status != 3) {
             ui_draw_set_color(0xB);
         } else {
             ui_draw_set_color(0);
         }
         ui_draw_set_size(0xE);
         draw_lobby_text(names.pos[w->unk3][0], names.pos[w->unk3][1], 0,
-                      (char *)f2_D_0062CAE0[w->unk3].unk18);
+                      (char *)f2_D_0062CAE0[w->unk3].name);
         draw_lobby_text(names.pos[w->unk3][0], names.pos[w->unk3][1] + 0xE, 0, PlazaTable_GetName(w->unk3));
         ui_draw_set_size(0xE);
         PlazaList_ReadPlayerCounts(w->unk3 + 1, n);

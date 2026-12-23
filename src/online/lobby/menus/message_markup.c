@@ -1,9 +1,12 @@
-/* BOTH GAMES | online > lobby > menus > message_markup.c */
+/* FILE 1 JP/US + FILE 2 ONLY | online > lobby > menus > message_markup.c */
 /* NETWK.BIN: reading the markup tags of a page: the tags that follow one another, one tag's text and what it asks for
    (File 1 still links its own copies of the first two, in lobby_events_f1.c). */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_front.h"
+#include "collection_f2.h"
+#include "sce.h"
+#include "message_markup_decls.h"
 
 typedef struct {
     char *str;      /* 0x0 */
@@ -13,25 +16,18 @@ typedef struct {
     u8 lf;          /* 0xA lines to feed */
 } NetHtmlRun;
 
-extern char *D_0064AF7C[];
-extern char D_0064A9E0[];
-extern char D_005F2A38[];
-extern u8 D_0064AF81[];
-
 void apply_markup_tag(NetHtmlRun *);
 void copy_markup_tag(void);
-void *memset(void *, int, u32);
-char *strcpy(char *, const char *);
 
 /* a lead byte of a two-byte Shift-JIS character
-   Both games. */
+   File 1 JP/US + File 2 only. */
 static inline int is_kanji_lead(u8 c) {
     return (c >= 0x80 && c < 0xA0) || (c >= 0xE0 && c < 0x100);
 }
 
 /* Reads the markup tags that follow one another at the text cursor, stopping after a tag that sets a line break, a feed
    or the end flag.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 /* match: the return in the taken arm leaves the branch delay slots empty */
 void read_markup_tags(NetHtmlRun *run) {
     if (*D_0064AF7C[0] != '\\' && *D_0064AF7C[0] == '<') {
@@ -51,7 +47,7 @@ void read_markup_tags(NetHtmlRun *run) {
 
 /* Copies the text up to the next closing angle bracket into D_0064A9E0 and steps past the bracket; with no bracket
    within 0x19 bytes or at a two-byte character it stores the fixed text D_005F2A38 and sets error code 2 in D_0064AF81.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void copy_markup_tag(void) {
     char *dst = D_0064A9E0;
     u16 n;
@@ -81,10 +77,6 @@ void copy_markup_tag(void) {
     }
 }
 
-extern char *D_005DE530[];      /* the tag names */
-extern u8 D_0064AF80[], D_0064AF82[];
-char *strstr(const char *, const char *);
-
 /* the value of a hexadecimal digit */
 #define TAG_DIGIT(to, c)                        \
     if ((c) >= '0' && (c) <= '9') {             \
@@ -96,7 +88,7 @@ char *strstr(const char *, const char *);
     }
 
 /* Finds which tag the text in D_0064A9E0 is and records it in run: its flag bit and its colour, size or line count.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 lobby/f/lb_cli.c Analysis_TagCode
 void apply_markup_tag(NetHtmlRun *run) {
     char spare[8];      /* cleared for a colour tag and never read */

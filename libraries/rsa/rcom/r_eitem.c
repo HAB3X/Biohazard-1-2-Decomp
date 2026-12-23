@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > rcom > r_eitem.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > r_eitem.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (r_eitem.c). The R_EITEM items of RCOM: the list of
    type-coded extra items that replaces the BIGNUM fields of the key objects (R_EITEM_init, R_EITEM_set, R_EITEMS_dup,
    R_EITEM_free). */

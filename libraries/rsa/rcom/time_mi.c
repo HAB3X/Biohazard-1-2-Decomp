@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > rcom > time_mi.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > time_mi.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (time_mi.c). The machine-independent time of RCOM:
    time_mi_loffset and time_mi_cmp. The functions work on a 20-byte scratch: an 8-byte header and the 12-byte time
    (R_TimeMiPayload). */

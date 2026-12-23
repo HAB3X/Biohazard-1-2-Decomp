@@ -4,6 +4,10 @@
 #include "common.h"
 #include "options.h"
 #include "gamedecl.h"
+#include "collection_f2.h"
+#include "engine_starting_up_decls.h"
+#include "game_enemies_placement_decls.h"
+#include "actor_steps_f2.h"
 
 /* Offline and online placements for the selected scenario. */
 char D_0070BFB0[] = "data/rom/scene/em_set/sgl_e%03d.emd";
@@ -48,7 +52,7 @@ typedef struct {
     u8 unk4A;
     u8 unk4B;
     u8 unk4C[0x60 - 0x4C];
-} EnemyRec;             /* 0x60 */
+} EnemyEnemyRec;             /* 0x60 */
 
 /* An enemy set as it is filled in here (enemy.h's EnemySet is the same record). */
 typedef struct {
@@ -104,21 +108,12 @@ typedef struct {
     u8 unk5E[2];
 } EnemySlot;            /* 0x60 */
 
-extern EnemySlot gEnemySets[0x100];
 extern u8 gEnemySetTimer[0x100];
 extern s8 D_007200B0[0x80];         /* each room's first slot */
 extern s8 D_00720030[0x80];         /* each room's number of slots */
-extern s16 D_006F5EC0[][4][8];      /* hit points by type, difficulty and index */
-extern s16 D_006F4F40[][4][8];
-extern u8 D_0023AFD0[];
-extern s8 D_0048C01E[];
 
-s32 sprintf(char *buf, const char *fmt, ...);
-void *memset(void *p, s32 c, u32 n);
-u8 test_current_session_mode_equals_one_candidate(void);
 void Enemy_FindRouteIndex(EnemySlot *s);
-void clear_scene_resource_trackers(void);
-s8 *lookup_record_route_sequence_for_type_bank_and_selector_candidate(EnemySlot *s);
+s8 *EnemySet_FindRouteList(EnemySlot *s);
 s8 find_signed_byte(s8 room, s8 *list);
 
 #ifdef NON_MATCHING /* 363 instructions against 369, 204 differ: the record pointer is in s0 (s5 in the original), the
@@ -127,9 +122,9 @@ s8 find_signed_byte(s8 room, s8 *list);
    of this difficulty and game variant into the table of enemy sets, noting where each room's enemies start and how
    many there are.
    Both games. */
-void load_scenario_emd_records_and_expand_selected_spawn_group_candidate(void) {
-    char name[0x100];
-    EnemyRec *r;
+void Placement_LoadEnemyList(void) {
+    char name[256];
+    EnemyEnemyRec *r;
     EnemySlot *s;
     s16 i;
     s16 n;
@@ -140,11 +135,11 @@ void load_scenario_emd_records_and_expand_selected_spawn_group_candidate(void) {
     u8 diff;
     s16 hp;
 
-    memset(gEnemySets, 0, sizeof(gEnemySets));
+    memset(gEnemySets, 0, 0x100 * sizeof(EnemySet));
     for (i = 0; i < 256; i++) {
         gEnemySetTimer[i] = 0xFF;
     }
-    r = (EnemyRec *)gOptions.workMemory;
+    r = (EnemyEnemyRec *)gOptions.workMemory;
     for (i = 0; i < 256; i++) {
         name[i] = 0;
     }
@@ -157,7 +152,7 @@ void load_scenario_emd_records_and_expand_selected_spawn_group_candidate(void) {
         return;
     }
     diff = 1 << gGameDifficulty[0];
-    r = (EnemyRec *)((s32 *)r + *(s32 *)r / 4);
+    r = (EnemyEnemyRec *)((s32 *)r + *(s32 *)r / 4);
     for (i = 0; i < 128; i++) {
         D_007200B0[i] = 0;
         D_00720030[i] = 0;
@@ -179,7 +174,7 @@ void load_scenario_emd_records_and_expand_selected_spawn_group_candidate(void) {
             r++;
             continue;
         }
-        s = &gEnemySets[n];
+        s = (EnemySlot *)&gEnemySets[n];
         s->index = count;
         s->unk27 = count;
         s->type = r->type;
@@ -206,7 +201,7 @@ void load_scenario_emd_records_and_expand_selected_spawn_group_candidate(void) {
         }
         hp = 0x7FFF;
         if (r->hpIndex < 8) {
-            if (test_current_session_mode_equals_one_candidate()) {
+            if (Session_IsOfflineGame()) {
                 hp = D_006F5EC0[s->type][gGameDifficulty[0] & 3][r->hpIndex];
             } else {
                 hp = D_006F4F40[s->type][gGameDifficulty[0] & 3][r->hpIndex];
@@ -257,7 +252,7 @@ void load_scenario_emd_records_and_expand_selected_spawn_group_candidate(void) {
         }
         s->index = n;
         if (s->unk26 != 0) {
-            register_unique_room_entity_kind_and_id_in_first_free_slot(2, n);
+            Room_RegisterActor(2, n);
         }
         n++;
         count++;
@@ -280,7 +275,7 @@ void Enemy_FindRouteIndex(EnemySlot *s) {
     s8 *list;
     s8 r = -1;
 
-    if ((list = lookup_record_route_sequence_for_type_bank_and_selector_candidate(s)) != NULL) {
+    if ((list = EnemySet_FindRouteList(s)) != NULL) {
         r = find_signed_byte(s->room, list);
         if (r < 0) {
             r = -1;

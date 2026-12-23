@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > ssl > s23_lib.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s23_lib.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s23_lib.c).
    The two small functions of the version-negotiating method: nothing pending, and a 300 second session timeout. */
 

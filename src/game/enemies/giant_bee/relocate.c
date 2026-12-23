@@ -6,12 +6,9 @@
 #include "enemy.h"
 #include "options.h"
 #include "reloc_record.h"
+#include "game_enemies_types.h"
 
 
-typedef struct {
-    u8 v;
-    u8 pad[0x5F];
-} Row60;
 
 
 struct Character;

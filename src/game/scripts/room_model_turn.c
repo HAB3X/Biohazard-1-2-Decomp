@@ -93,14 +93,14 @@ s32 script_op_start_actor_callback(u32 *args) {
     if (free != 0 && !RoomEventSet(flag)) {
         j = &gJobs[gGame.playerNo][slot];
         if (j->active != 0 && j->fn == gZoneInteractionJob[0] && j->step == 6) {
-            clear_gameplay_ui_owner_gate_and_close_candidate();
+            ItemMenu_CloseStatus();
             Actor_QueueReaction(&gPlayers[gGame.playerNo], 0x1C);
             rec = (ProxyCmd *)j->args[1];
             if (rec->mode2 == 2) {
                 PlayerFlag_Put(rec->id2, 0, gGame.playerNo);
             }
             if (j->interaction.hasClaim != 0) {
-                claim_timed_slot(j->args[0], 0, 0, gGame.playerNo);
+                Claim_TakeOrRelease(j->args[0], 0, 0, gGame.playerNo);
             }
             Job_Clear(j);
         }

@@ -9,6 +9,7 @@
 #include "options.h"
 #include "object.h"
 #include "model.h"
+#include "engine_files_and_disc_decls.h"
 
 typedef struct {
     u32 magic;          /* 0x00: "MWo3" */
@@ -33,10 +34,8 @@ extern u32 gOverlayAddrs[];           /* where each is read to */
 extern s8 gOverlayLow;              /* overlay at 0x540000, -1 none */
 extern s8 gOverlayHigh;              /* overlay at 0x820000 */
 extern s8 gOverlayMid;              /* overlay at 0x6C0000 */
-void apply_overlay_patch(s32 id);        /* apply the patches downloaded for overlay `id` */
 extern u8 gLastNetOverlay[];     /* the network overlay last loaded (4 to 6), also the one to come back to */
 
-s32 sprintf(char *dst, const char *fmt, ...);
 
 /* Copy a loaded overlay to where it runs and start it.
    Both games. */

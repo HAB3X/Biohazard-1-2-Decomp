@@ -42,6 +42,8 @@
 #define CNET_GAP_CUT 0
 #endif
 
+#include "online/net_room_make.h"
+
 typedef struct CNET_SYS {
     s32 active;                 /* 0x0000 */
     u8 _pad0004[0x10];
@@ -80,7 +82,7 @@ typedef struct CNET_SYS {
     CNET_FIRSTDATA firstdata;   /* 0x1180 first data sent after login (MH1 0x10D0) */
     u8 _pad11A4[0x6];
     CNET_PDATA pdata;           /* 0x11AA personal data being registered (MH1 0x10FA) */
-    u8 unk_0x137A[0x6A];        /* MH1 has its room rule (CNET_RULE, 0x16B bytes) here; Outbreak's is not seen yet */
+    NetRoomMake rule;           /* 0x137A the room being made (MH1's CNET_RULE, 0x16B bytes, has an explanation too) */
     CNET_BATRES batres;         /* 0x13E4 battle result being reported (MH1 0x1436; from one near match only) */
     u8 unk_0x140C[0x5C];
     u8 n_login_user;            /* 0x1468 (MH1 0x145E) */

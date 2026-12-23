@@ -1,0 +1,51 @@
+/* FILE 1 ONLY | game > other characters > command steps > wait_global4_then_resolve_target_enqueue_f1.c */
+/* GAME.BIN (File 1 only): actor state ticks and script operations, addresses 0x662xxx to 0x692xxx. */
+
+#include "common.h"
+#include "ver.h"
+#include "thing.h"
+#include "crow_actions.h"
+
+typedef struct {
+    u8 pad[0xABC];
+    Vec3 saved;
+    s32 savedYaw;
+    u8 padAC8[0xFB7 - 0xAC8 - 4];
+    u8 mode;
+    s8 sub;
+    u8 padFB9[0x1124 - 0xFB9];
+    Vec3 goal;
+} WaitGoalView;
+void advance_demo_room_script_phase(Thing *t);
+void Switch_PlaceById(u8 a, Thing *t);
+s32 enqueue_sound_bank_load();
+extern u8 D_0070C180[];
+
+/* Keeps the actor hidden until a global flag is set, then places it at its saved position, queues a request and
+   moves the demo script on.
+   File 1 only. */
+void wait_global4_then_resolve_target_enqueue(Thing *t) {
+    WaitGoalView *g = (WaitGoalView *)t;
+
+    if (!(FIELD(t, s32, 0xBA0) & 0x80000)) {
+        if (g->mode != 0) {
+            t->act[0] = 0;
+            t->act[1] = 0;
+            t->act[2] = 0;
+            t->act[3] = 0;
+            g->sub = 0;
+        }
+        g->mode = 0;
+        t->visible = 1;
+    }
+    if (gEventFlags[0] & 4) {
+        t->visible = 0;
+        Switch_PlaceById(0, t);
+        *(Vec3 *)t->pos = g->saved;
+        t->rot[1] = g->savedYaw;
+        enqueue_sound_bank_load(D_0070C180, 0xC);
+        advance_demo_room_script_phase(t);
+        return;
+    }
+    t->visible = 0;
+}

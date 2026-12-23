@@ -3,13 +3,11 @@
 /* Outbreak's own CpInet helpers (compiled -O3,p, unlike the MH1 files around them): TCP abort and delete
    after CpInetTcpClose (cpinet_tcp_close.c), and the HTTP thread's wait. */
 #include "common.h"
+#include "online_connection_decls.h"
+#include "capcom/ave.h"
 
-s16 Ave_TcpAbort(s16 sock);
-s16 Ave_TcpDelete(s16 sock);
-s32 common_error(s32 r);
 
 s32 CpInetTcpDelete(s32 *sock);
-void CpInetDelayThread(s32 ms);
 
 /* CpInetTcpAbort: network layer, TCP abort.
    Aborts a TCP socket; AVE's result is passed back unchanged.

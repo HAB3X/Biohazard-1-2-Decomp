@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > clearbytes.h */
 #ifndef CLEARBYTES_H
 #define CLEARBYTES_H
 

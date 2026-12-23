@@ -1,7 +1,8 @@
 /* FILE 2 ONLY | game > rooms > enemy_set_routes_f2.c */
 /* Enemy sets that walk from room to room, File 2.
 
-   File 2's part of the route code described in enemy_set_routes_f1.c (the rest is in rooms_2.c to rooms_5.c), in the
+   File 2's part of the route code described in enemy_set_routes_f1.c (the rest is in rooms_2.c to
+   rooms_route_search.c), in the
    game's order:
    - EnemySet_MoveToRoomOnline puts a set in a room and tells the other
      players;
@@ -39,7 +40,7 @@ void EnemySet_MoveToRoomOnline(EnemySet *rec, s32 room, s32 kind) {
         gNetMsg[4] = room;
         gNetMsg[5] = kind;
         encode_float_xyz(pos, &gNetMsg[6], 0, &spare);
-        func_001AF000(8, gNetMsg, 0, 4);
+        Session_SendMessage(8, gNetMsg, 0, 4);
         rec->pos[0] = pos[0];
         rec->pos[1] = pos[1];
         rec->pos[2] = pos[2];
@@ -47,7 +48,7 @@ void EnemySet_MoveToRoomOnline(EnemySet *rec, s32 room, s32 kind) {
         rec->unk23[1] = kind;
         rec->unk39 = 0;
         if (rec->obj != 0xFF) {
-            func_0057D4E0((ActorF2 *)gEnemyPool[rec->obj], (NetRecord *)rec);
+            EnemySet_ApplyToEnemy((ActorF2 *)gEnemyPool[rec->obj], (NetRecord *)rec);
         }
     }
 }
@@ -69,7 +70,7 @@ s8 search_room_route(s8 from, s8 to, s8 *tbl, s32 depth, s32 *steps) {
         return -1;
     }
     D_0070E650[depth] = from;
-    if ((p = find_route_graph_node_list_by_signed_id_candidate(from, tbl)) != NULL) {
+    if ((p = Route_FindNodeList(from, tbl)) != NULL) {
         for (; p[0] != -1 && *steps == 0; p += 3) {
             if (to == p[0]) {
                 *steps = p[1] + 1;
@@ -101,11 +102,11 @@ void start_enemy_set_route(EnemySet *rec, EnemySetRouteWork *place) {
     s8 at;
     RelocRecord *r;
 
-    if ((seq = lookup_record_route_sequence_for_type_bank_and_selector_candidate(rec)) != NULL) {
+    if ((seq = EnemySet_FindRouteList(rec)) != NULL) {
         at = find_signed_byte(rec->room, seq);
         if (at >= 0) {
             build_previous_current_next_route_node((u8 *)rec, seq, at, node);
-            r = lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(rec->room,
+            r = Epp_LookUpRespawnPoint(rec->room,
                                                                                    gRoomVariant[rec->room],
                                                                                    rec->params[9]);
             if (r != NULL) {
@@ -133,13 +134,13 @@ s32 poll_enemy_set_door_gate(EnemySet *rec, EnemySetRouteWork *t, s8 to) {
     s32 r = 0;
     s8 next;
 
-    if (lookup_direct_or_recursive_route_neighbor_and_edge_candidate(rec->room, to, &next) < 0) {
+    if (Room_NextRoomOnRoute(rec->room, to, &next) < 0) {
         return 0;
     }
     if (--t->wait <= 0) {
-        if (next < 0x10 && (test_route_edge_bit_in_node_halfword_offset_six_candidate(rec->room, next) != 0 ||
-                            test_route_edge_bit_in_node_halfword_offset_zero_candidate(rec->room, next) != 0)) {
-            t->wait = read_record_type_route_wait_parameter_candidate(rec);
+        if (next < 0x10 && (Route_Word3BitSet(rec->room, next) != 0 ||
+                            Route_Word0BitSet(rec->room, next) != 0)) {
+            t->wait = EnemySet_RouteWaitValue(rec);
             r = -1;
         } else {
             r = 1;
@@ -159,7 +160,7 @@ s32 run_underbelly_enemy_set_operation(void *set, void *work, u8 step, u8 varian
     if (variant == 0) {
         switch (step) {
         case 0:
-            r = initialize_record_route_work_phase_from_flags_candidate(set, work);
+            r = EnemySet_InitRouteWorkPhase(set, work);
             break;
         }
     }
@@ -183,7 +184,7 @@ s32 run_desperate_times_enemy_set_operation(void *set, void *work, u8 step, u8 v
     if (variant == 0) {
         switch (step) {
         case 0:
-            r = initialize_record_route_work_phase_from_flags_candidate(set, work);
+            r = EnemySet_InitRouteWorkPhase(set, work);
             break;
         }
     }

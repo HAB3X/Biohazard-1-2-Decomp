@@ -15,6 +15,8 @@
 #include "gamedecl.h"
 #include "vu0.h"
 #include "task.h"
+#include "alpha_hunter_actions.h"
+#include "game_not_sorted_yet_f1_decls.h"
 
 /* The halfword at 0x3E of an enemy set.
    match: at its own symbol; as a cast of EnemySet's bytes the offset goes into the store instead of the address. */
@@ -22,13 +24,8 @@ typedef struct {
     s16 v;
     u8 pad2[0x5E];
 } EnemySetHalf3E;
-extern EnemySet gEnemySets[];
 extern EnemySetHalf3E D_0071A06E[];
-void activate_actor_animation_track_banks(DrawObjFull *o);
-void AlphaHunter_ChangeMotionNoBlend(Thing *t, s32 a);
-s32 flGetHierarchySI(const f32 *pos, s8 group);
-void Nav_GetNodePos(u8 *route, u8 node);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
+void Nav_GetNodePos(f32 *route, u8 node);
 
 /* On its first step resets an enemy with its first motion: white, on the route node nearest to it, its enemy set's
    bytes set again, the others told; then starts action 7 step 3.
@@ -50,10 +47,10 @@ void AlphaHunter_ResetStep(Thing *t) {
         gEnemySets[t->set].unk23[1] = gEnemySets[t->set].unk43[0];
         D_0071A06E[t->set].v = gEnemySets[t->set].startDelay % 8;
         AlphaHunter_ChangeMotionNoBlend(t, 0);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         FIELD(t, u8, VER(0xC2B, 0xC48)) = 0;
-        Nav_GetNodePos(t->unkC44, flGetHierarchySI(t->pos, -1));
-        conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x1E);
+        Nav_GetNodePos(t->goalPos, flGetHierarchySI(t->pos, -1));
+        Enemy_SendChangedMessage(t, 0x1E);
         t->color[2] = 0xFF;
         t->color[1] = 0xFF;
         t->color[0] = 0xFF;

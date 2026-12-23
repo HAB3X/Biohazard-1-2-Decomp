@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0 -mlong32 -fno-strength-reduce -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > sony > libhttp > http_set_option.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > http_set_option.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp): sceHTTPSetOption. A callback or write function is saved with the
    caller's global pointer. Returns 0, or -1 with the client's error set (a URI that can't be copied sets none).
    Written from the original code: open-bn's Linux build has other options. */

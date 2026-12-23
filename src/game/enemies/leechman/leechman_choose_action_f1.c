@@ -11,11 +11,13 @@
 #include "effect.h"
 #include "gamedecl.h"
 #include "vu0.h"
+#include "enemy_update.h"
+#include "gamma_hunter.h"
+#include "regis_licker.h"
+#include "game_enemies_leechman_decls.h"
+#include "game_enemies_leechman_file_types.h"
+#include "enums/act_leechman.h"
 
-/* A vector that is copied as a whole, float by float. */
-typedef struct {
-    f32 v[3];
-} ThingV3;
 
 /* The leechman's own fields, which thing.h does not have yet. */
 typedef struct {
@@ -24,24 +26,15 @@ typedef struct {
     s16 unkD2E;              /* 0xD2E (File 2: 0xD46) */
 } Leechman;
 
-extern u8 gFrameStep; /* frames per game frame */
-extern ThingV3 D_006D7008;
 
-s32 test_and_apply_related_actor_interaction_admission_candidate(Thing *t, DrawObjFull *p, u32 range, s32 a,
-                                                                         f32 far);
-u16 Enemy_GetBearingToPlayer(Thing *t, s8 p);
-s32 Leechman_FindTargetOrItem(Thing *t);
+u8 Leechman_FindTargetOrItem(Thing *t);
 s32 Leechman_CanAttackNearTarget(Thing *t);
-s32 Leechman_ShouldLeaveRoom(Thing *t);
-s32 query_actor_rotated_probe_and_dynamic_two_bit_state_candidate(Thing *t, f32 *off, s16 ang, f32 *hit,
+s32 probe_rotated_offset_against_grid(Thing *t, f32 *off, s16 ang, f32 *hit,
                                                                   f32 *normal);
 void Leechman_ChooseIdleStep(Thing *t);
 void Leechman_StartAction(Thing *t, s32 act, s32 step);
 void Leechman_SetStepTimers(Thing *t);
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed); /* > 0: the motion has ended */
-void or_primary_animation_track_flags_82(Thing *t);
-void Effect_SetupMotionTracks(Thing *t, s16 motion, f32 start,
-                                                                              f32 blend);
+s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed); /* > 0: the motion has ended */
 
 /* Starts a motion, blending into it over 40 frames except into 5 (and from it into 6), 0xF to 0x16, 0x21 and 0x22.
    Walking (2, 3) into 0 or 0xE sets two flags of the motion layer first. A motion that is playing already plays on.
@@ -60,11 +53,11 @@ void Leechman_PlayMotion(Thing *t, s32 motion,
             blend = 0.0f;
         }
         if ((cur == 2 || cur == 3) && (motion == 14 || motion == 0)) {
-            or_primary_animation_track_flags_82(t);
+            or_primary_motion_track_flags_82(t);
         }
-        Effect_SetupMotionTracks(t, motion, start, blend);
+        Enemy_StartMotion(t, motion, start, blend);
     } else {
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
     }
 }
 
@@ -124,7 +117,7 @@ void Leechman_ChooseIdleStep(Thing *t) {
 void Leechman_ChooseAction(Thing *t) {
     f32 hit[3];
     f32 normal[3];
-    ThingV3 off = D_006D7008;
+    ActorV3 off = D_006D7008;
     DrawObjFull *p = t->target;
 
     if (p == NULL) {
@@ -142,22 +135,22 @@ void Leechman_ChooseAction(Thing *t) {
         return;
     }
     if ((p->status & 0x20000000) && t->targetDist <= 350.0f &&
-        query_actor_rotated_probe_and_dynamic_two_bit_state_candidate(
+        probe_rotated_offset_against_grid(
             t, off.v, (s16)Enemy_GetBearingToPlayer(t, p->kind), hit, normal) == 2) {
         Leechman_StartAction(t, 1, 0xE);
         return;
     }
     if (Leechman_CanAttackNearTarget(t)) {
         if (flAbs(p->pos[1] - t->pos[1]) < 20.0f) {
-            t->act[0] = 2;
+            t->act[0] = LEECHMAN_ACT_ATTACK;
             t->act[1] = 1;
         } else {
-            t->act[0] = 2;
+            t->act[0] = LEECHMAN_ACT_ATTACK;
             t->act[1] = 0;
         }
-    } else if (test_and_apply_related_actor_interaction_admission_candidate(t, p, 0x8000, 0x15, 350.0f)) {
+    } else if (Npc_MayInteractWith(t, p, 0x8000, 0x15, 350.0f)) {
         if (t->prevAct[0] != 2 && *(s16 *)t->unkC == 0) {
-            t->act[0] = 2;
+            t->act[0] = LEECHMAN_ACT_ATTACK;
             t->act[1] = 0;
         } else if (!(t->targetDist <= 100.0f)) {
             t->act[0] = 1;
@@ -182,7 +175,7 @@ void Leechman_ChooseAction(Thing *t) {
         t->act[0] = 1;
         t->act[1] = 6;
     }
-    if (t->act[0] == 2) {
+    if (t->act[0] == LEECHMAN_ACT_ATTACK) {
         ((Leechman *)t)->unkD2E = 0;
     }
     Leechman_SetStepTimers(t);
@@ -202,10 +195,7 @@ void Leechman_StartAction(Thing *t, s32 act, s32 step) {
     t->tellOthers = 1;
 }
 
-s32 is_session_offline(void);
-s32 test_actor_and_related_flag176_bit_zero_candidate(Thing *t);
-s32 test_and_apply_related_actor_interaction_admission_candidate(Thing *t, DrawObjFull *p, u32 range, s32 a,
-                                                                         f32 far);
+s32 test_actor_target_floor_bit_clear(Thing *t);
 
 /* Whether the leechman may not come out in a room. Only with session mode 0: not in room 0x1B, and in room 0x20 only
    the one whose scene flag (unkBA9) is 2.
@@ -234,10 +224,10 @@ s32 Leechman_CanAttackNearTarget(Thing *t) {
     if (target == NULL) {
         return 0;
     }
-    if (!(s8)test_actor_and_related_flag176_bit_zero_candidate(t)) {
+    if (!(s8)test_actor_target_floor_bit_clear(t)) {
         return 0;
     }
-    if ((s8)test_and_apply_related_actor_interaction_admission_candidate(t, target, 0x8000, 0x15, 100.0f)) {
+    if ((s8)Npc_MayInteractWith(t, target, 0x8000, 0x15, 100.0f)) {
         return 1;
     }
     return 0;

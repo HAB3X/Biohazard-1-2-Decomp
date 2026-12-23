@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > rcom > func_00BC0418.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > func_00BC0418.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
    R_lockid_new: returns the identifier of an application lock of this name, creating it after the 27 built-in ones;
    0 on failure. Derived from SSLeay / OpenSSL (notice below). */

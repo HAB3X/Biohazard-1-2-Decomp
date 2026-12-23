@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > neptune_shark.h */
 #ifndef NEPTUNE_SHARK_H
 #define NEPTUNE_SHARK_H
 
@@ -11,17 +12,17 @@ extern f32 D_00239D14;
 extern f32 D_00239E38;
 extern void *D_0023B0B8[];
 extern void *D_0023B0C0[];
-extern Thing *D_0023BFAC;
-extern s16 D_0023BFB0;
+extern Thing *gNeptuneTarget;
+extern s16 gNeptuneLoop;
 
-void func_00340310(s32 rx, s32 ry, s32 rz, Mat44 *m);
+void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 void Geom_PitchAndHeadingTo(s16 *ang, const f32 *from, const f32 *to);
-s32 Thing_TakeCandidateTarget(Thing *t);
+s32 Enemy_TakeCandidateTarget(Thing *t);
 u8 Enemy_FindFirstPlayerInPlay(Thing *t);
-s32 Thing_IsInView(Thing *t, f32 *to, u32 range);
-s32 periodically_recompute_target_heading_and_return_limited_turn_step_candidate(Thing *t, SeePos *pos, s32 a, u16 view,
+s32 Enemy_IsInView(Actor *t, f32 *to, u32 range);
+s32 Enemy_TurnTowardPos(Thing *t, SeePos *pos, s32 a, u16 view,
                                                                                 s8 frames);
-void rotate_xyz_by_three_packed_signed16_angles_candidate(Angles16 ang, f32 *v, f32 *out);
+void Vec_RotateByAngles(Angles16 ang, f32 *v, f32 *out);
 void enqueue_work_pointer_with_tags2_7(Thing *t);
 s32 Enemy_IsRunByThisMachine(Thing *t);
 

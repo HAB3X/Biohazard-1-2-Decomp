@@ -1,3 +1,4 @@
+/* FILE 2 ONLY | include > room_variant_schedule_f2.h */
 #ifndef ROOM_VARIANT_SCHEDULE_F2_H
 #define ROOM_VARIANT_SCHEDULE_F2_H
 

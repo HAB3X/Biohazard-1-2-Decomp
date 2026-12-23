@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > func_00BCC5D0.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BCC5D0.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    set_dh: replaces a temporary DH slot with a copy of the parameters carrying a fresh key pair. */
 

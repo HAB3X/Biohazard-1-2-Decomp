@@ -15,7 +15,7 @@ unsigned int ADXPS2_GetNumDataSjtmp(AdxtObj *adxt, int ch);
 unsigned int ADXPS2_GetNumRoomSjtmp(AdxtObj *adxt, int ch);
 unsigned int ADXPS2_GetNumDataSjiop(AdxtObj *adxt, int ch);
 unsigned int ADXPS2_GetNumRoomSjiop(AdxtObj *adxt, int ch);
-void ADXPS2_RestoreIopSnd(AdxtObj *adxt, int sw);
+void ADXPS2_SetStmType(AdxtObj *adxt, int sw);
 void ADXPS2_BeginDolbyDigital(AdxtObj *adxt, int sw);
 void ADXPS2_EndDolbyDigital(AdxtObj *adxt);
 void ADXRNA_Init(void);

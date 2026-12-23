@@ -13,24 +13,20 @@ extern char cri_sfd_version[];
 extern char *volatile sfd_build_str;
 extern int sfd_hn_size;
 
-long sfd_InitLib(SfdInitPrm *prm);
-void sfd_InitSj(int size);
+long sflib_InitLibWork(SfdInitPrm *prm);
+void sfd_InitSj(void);
 void sfd_InitModules(void);
 void sfd_InitOther(void);
 
 /* Starts the library. */
-/* match: the do while (0) keeps the size in the register the next call takes it in; without it there is one instruction
-   more. */
 // src: DW4 src/cri/sfdlib.c SFD_Init
 long SFD_Init(SfdInitPrm *prm) {
     long ret;
 
     sfd_build_str = cri_sfd_version;
     sfd_hn_size = SFD_HN_SIZE;
-    do {
-    } while (0);
-    sfd_InitSj(sfd_hn_size);
-    ret = sfd_InitLib(prm);
+    sfd_InitSj();
+    ret = sflib_InitLibWork(prm);
     if (ret != 0) {
         return ret;
     }

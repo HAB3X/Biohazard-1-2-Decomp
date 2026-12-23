@@ -1,0 +1,236 @@
+/* FILE 1 ONLY | game > not sorted yet > code_entry_menus_f1.c */
+/* GAME.BIN: the two four-character code entry menus (a task of the job list, run by the job runner each frame).
+   Phase (j->step): 0 start, 1 confirm, 2 edit the digits, 3 compare with the codes, 4 wait after success,
+   5 and 6 clean up. args[1] is the event flag a correct code sets, args[3] the notification id, args[4] the first
+   message. */
+
+#include "common.h"
+#include "object.h"
+#include "game.h"
+#include "effect_parts.h"
+#include "npc_script_f1.h"
+#include "game_setup.h"
+#include "game_not_sorted_yet_f1_decls.h"
+
+typedef struct {
+    u8 unk0[4];
+    s8 step;            /* 0x04 */
+    u8 unk5[0xC - 5];
+    s16 time;           /* 0x0C: frames left after success */
+    u8 unkE[0x12 - 0xE];
+    s16 cursor;         /* 0x12 */
+    s16 digit[4];       /* 0x14: the four characters */
+    u8 unk1C[0x60 - 0x1C];
+    s32 args[5];        /* 0x60 */
+} CodeJob;
+
+/* Is event flag n set? (The word is read into a local first: that is the original's operand order.)
+   File 1 only. */
+static inline u32 FlagTest(u32 *flags, u32 n) {
+    u32 w = flags[n >> 5];
+    return w & (1 << (n & 0x1F));
+}
+
+extern u32 D_0048AC10[];        /* the scene data: its first words hold the game's mode bits */
+extern u8 *D_0070E2A4[];
+
+s32 Player_IsBusyOrFlagged(void);
+void Actor_QueueReaction(DrawObjFull *o, u8 code);
+void Camera_ForceRoomCamera(u8 n, u16 v);
+void Prompt_StartChoice(CodeJob *j, s8 side);
+s8 Prompt_StepChoice(CodeJob *j, s8 yes, s8 no);
+void Prompt_ShowMessage(s32 msg, u16 color);
+void Prompt_ShowMessageAndConfirm(s32 msg, u16 color);
+void Prompt_DrawLines(u8 **lines, u16 color, u8 n, s32 x, s32 y);
+void CodeInput_EditDigits(CodeJob *j, s32 a, s32 b, s32 msg);
+s32 compare_four_task_digit_bytes_code(CodeJob *task, u8 *code);
+void CodeEntry_WriteCellsWithLetters(CodeJob *j);
+void EvFlag_PutAsOurs(s32 id, s32 on);
+void Job_Clear(CodeJob *j);
+
+extern u8 gRoomCamerasCurrent[];
+extern s16 D_003AEF56[];
+extern struct {
+    u8 used;
+    u8 unk1[0x197];
+} D_003AEF84[];
+
+#define OUR_ACTOR (&gPlayers[gGame.playerNo])
+
+/* The menu of a four digit number: confirm, edit, compare with the code of the game's mode; the right code sets the
+   event flag. It ends the same way when the flag is set meanwhile.
+   File 1 only. */
+void tick_four_decimal_digit_code_menu(CodeJob *j) {
+    s32 kind;
+    s32 flags;
+    s16 t;
+    s32 n;
+
+    if (Player_IsBusyOrFlagged() != 0) {
+        j->step = 6;
+    } else {
+        gGame.unkB9 = 3;
+    }
+    if (j->step < 4 && FlagTest(gEventFlags, j->args[1])) {
+        Actor_QueueReaction(OUR_ACTOR, 5);
+        OUR_ACTOR->reactionPending = 2;
+        j->args[3] = 3;
+        Camera_ForceRoomCamera(j->args[3], 0xFFFF);
+        j->step = 4;
+        j->time = 0x78;
+    }
+    switch (j->step) {
+    case 0:
+        j->step = 1;
+        Actor_QueueReaction(OUR_ACTOR, 5);
+        OUR_ACTOR->reactionPending = 2;
+        Camera_ForceRoomCamera(j->args[3], 0xFFFF);
+        Prompt_StartChoice(j, 1);
+        j->digit[3] = 0;
+        j->digit[2] = 0;
+        j->digit[1] = 0;
+        j->digit[0] = 0;
+        j->cursor = 0;
+        CodeEntry_WriteCellsWithLetters(j);
+        Prompt_ShowMessageAndConfirm(j->args[4], 1);
+        return;
+    case 1:
+        if (Prompt_StepChoice(j, 2, 6) == 2) {
+            j->args[4]++;
+            Prompt_ShowMessage(j->args[4], 1);
+            Prompt_DrawLines(D_0070E2A4, 1, 1, 0x50, 0x198);
+            return;
+        }
+        Prompt_ShowMessageAndConfirm(j->args[4], 1);
+        return;
+    case 2:
+        CodeInput_EditDigits(j, 9, 6, j->args[4]);
+        return;
+    case 3:
+        flags = D_0048AC10[0];
+        kind = 0;
+        if (flags & 0x20000000) {
+            kind = 1;
+        }
+        if (flags & 0x40000000) {
+            kind = 2;
+        }
+        if (compare_four_task_digit_bytes_code(j, D_006D6570[kind]) == 1) {
+            EvFlag_PutAsOurs(j->args[1], 1);
+            j->args[3] = 3;
+            Camera_ForceRoomCamera(j->args[3], 0xFFFF);
+            j->step = 4;
+            j->time = 0x78;
+            request_bank2_sound_remapped(0, 0x4F);
+            return;
+        }
+        j->step = 5;
+        j->args[4]++;
+        TimedText_ShowMode0((u16)j->args[4], 0x3C);
+        return;
+    case 4:
+        t = j->time - 1;
+        j->time = t;
+        if (t >= 0) {
+            return;
+        }
+    case 5:
+    case 6:
+        n = j->args[3];
+        if (n != 0xFF) {
+            if (gRoomCamerasCurrent[0] == n) {
+                D_003AEF56[0] = 0;
+                D_003AEF84[gRoomCamerasCurrent[0]].used = 0;
+            }
+        }
+        Actor_QueueReaction(OUR_ACTOR, 0);
+        Job_Clear(j);
+    }
+}
+
+/* The menu of a four character code: each of three codes sets its own event flag (args[0] to args[2]), the third only
+   after flag 0x13; message args[4] + n tells what happened.
+   File 1 only. */
+void tick_four_alphanumeric_code_menu(CodeJob *j) {
+    s32 kind;
+    s32 flags;
+    s32 which;
+    u16 n;
+    u32 flag;
+
+    if (Player_IsBusyOrFlagged() != 0) {
+        j->step = 4;
+    } else {
+        gGame.unkB9 = 3;
+    }
+    switch (j->step) {
+    case 0:
+        j->step++;
+        Actor_QueueReaction(OUR_ACTOR, 5);
+        OUR_ACTOR->reactionPending = 2;
+        Camera_ForceRoomCamera(j->args[3], 0xFFFF);
+        Prompt_StartChoice(j, 1);
+        j->digit[3] = 0;
+        j->digit[2] = 0;
+        j->digit[1] = 0;
+        j->digit[0] = 0;
+        j->cursor = 0;
+        CodeEntry_WriteCellsWithLetters(j);
+        Prompt_ShowMessageAndConfirm(j->args[4], 1);
+        return;
+    case 1:
+        if (Prompt_StepChoice(j, 2, 4) == 2) {
+            Prompt_ShowMessage(j->args[4] + 1, 1);
+            Prompt_DrawLines(D_0070E2A4, 1, 1, 0x50, 0x198);
+            return;
+        }
+        Prompt_ShowMessageAndConfirm(j->args[4], 1);
+        return;
+    case 2:
+        CodeInput_EditDigits(j, 0x23, 4, j->args[4] + 1);
+        return;
+    case 3:
+        kind = 3;
+        flags = D_0048AC10[1];
+        if (flags & 0x40000000) {
+            kind = 4;
+        }
+        if (flags & 0x80000000) {
+            kind = 5;
+        }
+        which = -1;
+        n = 6;
+        if (compare_four_task_digit_bytes_code(j, D_006D6570[kind]) == 1) {
+            which = 0;
+        }
+        if (compare_four_task_digit_bytes_code(j, D_006D6570[kind + 3]) == 1) {
+            which = 1;
+        }
+        if (compare_four_task_digit_bytes_code(j, D_006D6570[9]) == 1) {
+            if (gEventFlags[0] & 0x80000) {
+                which = 2;
+            } else {
+                n = 7;
+            }
+        }
+        if (which != -1) {
+            flag = j->args[which];
+            n = 5;
+            if (!FlagTest(gEventFlags, flag)) {
+                EvFlag_PutAsOurs(flag, 1);
+                request_bank2_sound_remapped(0, 0x4F);
+                n = which + 2;
+            }
+        }
+        if (n != 4) {
+            TimedText_ShowMode0((j->args[4] + n) & 0xFFFF, 0x3C);
+        }
+    case 4:
+        if (gRoomCamerasCurrent[0] == j->args[3]) {
+            D_003AEF56[0] = 0;
+            D_003AEF84[gRoomCamerasCurrent[0]].used = 0;
+        }
+        Actor_QueueReaction(OUR_ACTOR, 0);
+        Job_Clear(j);
+    }
+}

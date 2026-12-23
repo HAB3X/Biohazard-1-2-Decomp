@@ -1,6 +1,6 @@
 // cc: mwcps2-3.0b52-030722 -O4,s -str readonly
 /* BOTH GAMES | game > scripts > scr_pick_range_action.c */
-/* The room's things: the enemies (and such) its enemy sets place, from the pool gEnemyPool. */
+/* An enemy picks a near or far action, and the room records which playable characters are absent. */
 
 #include "common.h"
 #include "ver.h"
@@ -12,7 +12,7 @@
 #include "object.h"
 #include "gamedecl.h"
 #include "script_range_step.h"
-extern s16 D_0023C034;          /* (a shared loop counter) */
+#include "game_scripts_decls.h"
 
 /* Picks a near or far (>120) action triple from D_007093F0 and sets a random wait from D_0023B3D0.
    Both games. */
@@ -71,8 +71,8 @@ s32 Scr_RemapAbsentChars(void) {
         }
     }
     for (i = 0; i < 64; i++) {
-        if (D_003614F0[i].active != 0 && D_003614F0[i].model >= 200) {
-            D_003614F0[i].model = ABSENT_CHARS[D_003614F0[i].model - 200] + 200;
+        if (gNpcRecords[i].active != 0 && gNpcRecords[i].model >= 200) {
+            gNpcRecords[i].model = ABSENT_CHARS[gNpcRecords[i].model - 200] + 200;
         }
     }
     for (j = 0; j < 128; j++) {

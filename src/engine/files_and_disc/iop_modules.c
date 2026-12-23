@@ -3,6 +3,7 @@
    set_up_hdd_driver_stack loads the hard disk drivers in order: DEV9, ATAD, HDD, PFS. */
 #include "sce.h"
 #include "kernel.h"
+#include "engine_files_and_disc_decls.h"
 
 extern char gCantLoadModuleMsg[];   /* "Can't load module %s" */
 
@@ -20,8 +21,6 @@ extern char gPfsIrxPath[];   /* "...PFS.IRX;1" */
 extern char gHddDevice[];   /* "hdd0:" */
 extern char gHddIrxArgs[];   /* HDD.IRX args: "-o" "2" "-n" "3" */
 extern char gPfsIrxArgs[];   /* PFS.IRX args: "-m" "2" "-n" "24" "-o" "8" */
-void ps2HddPowerOffSet(void);
-void check_game_file_sizes(void);
 
 /* flPS2IopModuleLoad: Capcom's PS2 hardware code, second processor (IOP) module load.
    Load an IOP module from disc, retrying `tries` times (0: once, report failure).

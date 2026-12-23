@@ -28,11 +28,11 @@ int SFMPV_Create(SfdPly *player) {
     SFMPVP_Create(player);
     dec = MPV_Create();
     if (dec == 0) {
-        return sfd_ReportError(player, 0xFF000F0A);
+        return SFLIB_SetErr(player, 0xFF000F0A);
     }
     if (MPV_SetErrFunc(dec, sfmpv_ErrFn, player) != 0) {
         sfmpv_DestroySub(dec);
-        return sfd_ReportError(player, 0xFF000F0B);
+        return SFLIB_SetErr(player, 0xFF000F0B);
     }
     MPV_SetCond(dec, 1, SFSET_GetCond(player, 0));
     MPV_SetCond(dec, 2, SFSET_GetCond(player, 1));

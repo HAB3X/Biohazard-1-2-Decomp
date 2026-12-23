@@ -54,7 +54,7 @@ void SFTRN_InitHn(void *sfd, SfdTrnSlot *s, SfdCrePrm *prm, int arg) {
         sftrn_InitTrData(&s[i], config->fns[i]);
     }
     if (sftrn_BuildAll(hn, config) != 0) {
-        sfd_ReportError(hn, 0xFF000302);
+        SFLIB_SetErr(hn, 0xFF000302);
     }
 }
 

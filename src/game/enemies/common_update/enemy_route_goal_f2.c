@@ -11,9 +11,8 @@
 #include "game.h"
 #include "item.h"
 #include "gamedecl.h"
-s32 flGetHierarchySI(const f32 *pos, s8 group);
+#include "crow_actions.h"
 u8 Nav_NeighbourToward(u8 *route, f32 *pos, s8 from, s32 a, s8 group, s16 ang);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
 
 /* Moves the enemy along a route of the given group (any group when it is set to follow any): from the node at its feet
    when restarting, else on to the next node once it is within 50 units of the one it walks to, and tells the other
@@ -34,7 +33,7 @@ void Enemy_UpdateRouteGoal(Thing *t, s32 restart, s8 group) {
         t->node = t->nextNode;
         t->nextNode = Nav_NeighbourToward((u8 *)((s32)t + 0xC60), t->pos, t->node, 0, g, t->rot[1]);
         if (t->nextNode != 0xFF && t->scripted != 1) {
-            conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x38);
+            Enemy_SendChangedMessage(t, 0x38);
         }
     } else {
         dx = FIELD(t, f32, 0xC60) - t->pos[0];
@@ -43,7 +42,7 @@ void Enemy_UpdateRouteGoal(Thing *t, s32 restart, s8 group) {
             t->node = t->nextNode;
             t->nextNode = Nav_NeighbourToward((u8 *)((s32)t + 0xC60), t->pos, t->node, 0, g, t->rot[1]);
             if (t->nextNode != 0xFF && t->scripted != 1) {
-                conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x38);
+                Enemy_SendChangedMessage(t, 0x38);
             }
         }
     }

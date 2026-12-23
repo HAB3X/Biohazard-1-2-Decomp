@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > crypto > x509 > by_dir.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > x509 > by_dir.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (by_dir.c).
    X509_LOOKUP_hash_dir: the directory lookup method. */
 

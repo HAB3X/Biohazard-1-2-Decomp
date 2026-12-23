@@ -12,6 +12,12 @@
 #include "capcom/lbnet_proto.h"
 #include "netwk_f2_screens.h"
 #include "netwk_f2_mail.h"
+#include "keyboard_functions.h"
+#include "engine_maths_decls.h"
+#include "online_lobby_decls.h"
+#include "gamedecl.h"
+#include "cri/stdio_2.h"
+#include "player_list_f2_decls.h"
 
 /* one player of the player list (D_005FE6C0) and of the shown copy (D_00695410) */
 typedef struct {
@@ -19,7 +25,6 @@ typedef struct {
     u32 key;                        /* 0x20: D_0062E210 when the player was last seen */
     u32 flag;                       /* 0x24: bit 0 set by the player, bit 7 that it changed */
 } F2SeenPlayer; /* 0x28 */
-typedef struct { u32 flag; u8 unk4[0x24]; } F2PlayerFlag;
 
 typedef struct {
     u8 state;                       /* 0x0 */
@@ -31,33 +36,14 @@ typedef struct {
 } F2PlayerView;
 
 extern F2SeenPlayer D_00695410[100], D_005FE6C0[100];
-extern F2PlayerFlag D_00695434[];
 
-void *memcpy(void *, const void *, unsigned int);
 int strncmp(const char *, const char *, unsigned int);
-s32 input_pressed(s32);
-void request_bank12_sound_by_event(s32);
 void Menu_MoveListCursor(s16 *, s16 *, u8, s32, s32);
 void PlayerList_Build(F2PlayerView *);
 void PlayerList_AddShown(F2PlayerView *d, F2SeenPlayer *e);
 
-extern s16 D_005E8118[], D_005E8128[];
-extern NetListLine *D_005DC728[];
-extern char f2_D_005F8C90[];
-extern f32 kTwoPi;           /* match: the float literal in small data, kept as data */
-void ui_draw_set_size(s32);
-void ui_draw_set_color(s32);
-void draw_lobby_text(s32 x, s32 y, s8 align, void *s);
-int sprintf(char *, const char *, ...);
-f32 flSin(f32);
-
-extern u8 D_005FE640[];
-
-extern u8 tmp_friend_data[];
 s32 count_nonempty_names(u8 *, s32);
 void FriendRows_Build(u8 *owner, s32 kind);
-
-extern WidgetDef *D_0024AB00[2];
 
 /* Leaves the screen: writes the changed flags back into the player list, by the player id.
    File 2 only. */
@@ -90,7 +76,7 @@ void PlayerList_Leave(NetF2Work *w) {
    PlayerList_AddShown moves a new entry one place up when it was seen before the one above it, so an unflagged player
    can end up above a flagged one.
    File 2 only. */
-void func_005A42B0(F2PlayerView *d) {
+void PlayerList_BuildShown(F2PlayerView *d) {
     s32 i;
 
     d->count = 0;
@@ -113,7 +99,7 @@ void func_005A42B0(F2PlayerView *d) {
 /* Steps the player list screen: up and down move the cursor, left or right flags or unflags the chosen player, and
    cancel leaves the screen (returns 1).
    File 2 only. */
-s32 func_005A43A0(F2PlayerView *d) {
+s32 PlayerList_Step(F2PlayerView *d) {
     s32 n;
 
     Menu_MoveListCursor(&d->top, &d->sel, d->count, 7, 2);
@@ -168,13 +154,6 @@ void PlayerList_AddShown(F2PlayerView *d, F2SeenPlayer *e) {
         }
     }
 }
-
-NetWidget *allocate_first_free_overlay_callback(void);
-void clear_overlay_callback_pool(void);
-void spawn_room_header_widget(s32);
-void enable_special_black_overlay_pass(void);
-extern s16 D_005E8138[];
-extern NetListLine *D_005DC724[];
 
 /* Widget task of the players page: two widgets at the cursor line's height, shown when a player is listed; the first
    also draws the page's captions, the second scrolls its picture.
@@ -347,7 +326,7 @@ void PlayerList_DrawCursorMark(NetWidget *w) {
 /* @bug: with nothing shown, the line's x position takes an unset value.
    File 2 only. */
 void PlayerList_DrawLine(NetWidget *w) {
-    char buf[0x40];
+    char buf[64];
     F2PlayerView *d;
     s16 x;
     s16 n;
@@ -391,10 +370,8 @@ void PlayerList_DrawLine(NetWidget *w) {
     w->y += 8;
 }
 
-extern char D_0062FC0C[];
-extern u32 D_0062E210[];
-
-/* File 2 only. */
+/* Stores the player's id (8 bytes) and name (16 bytes) in a seen-names entry, clearing the entry first.
+   File 2 only. */
 static inline void SeenName(F2SeenPlayer *e, char *id, char *name) {
     memset(e->name, 0, 0xC);
     memset(e->name + 0xC, 0, 0x14);
@@ -402,13 +379,13 @@ static inline void SeenName(F2SeenPlayer *e, char *id, char *name) {
     memcpy(e->name + 0xC, name, 0x10);
 }
 
+#pragma push
+#pragma optimization_level 4
 /* Records that a player was seen now: a player already in the player list gets the new time, and the return says
    whether that player is flagged. A new player takes a free entry, or else replaces the unflagged player seen most
    recently. The player's own id, or a call with skip set, changes nothing and returns 0.
    File 2 only. */
 /* match: only -O4 allocates the second loop's offset and entry registers as the original does. */
-#pragma push
-#pragma optimization_level 4
 s32 PlayerList_MarkSeen(char *id, char *name, s32 skip) {
     s32 i;
     s32 pick;
@@ -459,15 +436,15 @@ void PlayerList_Reset(NetF2Work *work) {
 
 /* Runs one frame of the player list screen: the step it is on.
    File 2 only. */
-s32 playerlist_ui_dispatch(void) {
+s32 PlayerList_UiDispatch(void) {
     u8 *step = D_005FE640;
 
     switch (D_005FE640[0]) {
     case 0:
-        func_005A42B0((F2PlayerView *)step);
+        PlayerList_BuildShown((F2PlayerView *)step);
         break;
     case 1:
-        return func_005A43A0((F2PlayerView *)step);
+        return PlayerList_Step((F2PlayerView *)step);
     }
     return 0;
 }

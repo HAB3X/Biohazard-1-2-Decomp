@@ -315,7 +315,7 @@ extern unsigned char htCiGetFileSize[];
 extern unsigned char htCiGetNumTr[];
 extern unsigned char htCiGetSctLen[];
 extern unsigned char htCiGetStat[];
-extern unsigned char htCiIsExistFileOnHost[];
+extern unsigned char htCiIsExistFile[];
 extern unsigned char htCiOpen[];
 extern unsigned char htCiOptFn1[];
 extern unsigned char htCiReqRd[];
@@ -1360,7 +1360,7 @@ unsigned int htci_vtbl[26] = {
     0x00000000U, (unsigned int)htCiOpen, (unsigned int)htCiClose, (unsigned int)htCiSeek,
     (unsigned int)htCiTell, (unsigned int)htCiReqRd, 0x00000000U, (unsigned int)htCiStopTr,
     (unsigned int)htCiGetStat, (unsigned int)htCiGetSctLen, 0x00000000U, (unsigned int)htCiGetNumTr,
-    0x00000000U, (unsigned int)htCiIsExistFileOnHost, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
+    0x00000000U, (unsigned int)htCiIsExistFile, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
     0x00000000U, 0x00000000U, 0x00000000U, (unsigned int)htCiOptFn1, 0x00000000U,
 };
 

@@ -1,0 +1,24 @@
+#: enum ZombieAction
+#: header act_zombie.h
+#: about The actions of the enemy in src/game/enemies/zombie: act[0], the row of its action table. Made by
+#: about tools/enums.py --actions from the tables in its step_tables files: an action is named after the
+#: about function in its row, so a better function name gives a better action name. Rows whose function
+#: about has no proper name yet are not listed.
+#: self Thing,Enemy,ActorF2,ActorD act[0] under src/game/enemies/zombie/
+#: review Thing,Enemy,ActorF2,ActorD act[0] under src/game/enemies/zombie/
+value	name	games	confidence	evidence
+0	ZOMBIE_ACT_INIT	f1	good	step_tables_f1.c: entry 0 of the action table D_006E49E0 is Zombie_Init
+1	ZOMBIE_ACT_MOVE	f1	good	step_tables_f1.c: entry 1 of the action table D_006E49E0 is Zombie_Move
+1	ZOMBIE_ACT_MOVE	f2	good	step_tables_f2.c: entry 1 of the action table D_00726530 is Zombie_Move
+2	ZOMBIE_ACT_RUN_GRAB	f1	good	step_tables_f1.c: entry 2 of the action table D_006E49E0 is Zombie_RunGrab
+2	ZOMBIE_ACT_RUN_GRAB	f2	good	step_tables_f2.c: entry 2 of the action table D_00726530 is Zombie_RunGrab
+3	ZOMBIE_ACT_MARK_SET_AND_RUN_STEP	f1	lead	step_tables_f1.c: entry 3 of the action table D_006E49E0 is Zombie_MarkSetAndRunStep (a name marked guess)
+3	ZOMBIE_ACT_MARK_SET_AND_RUN_STEP	f2	lead	step_tables_f2.c: entry 3 of the action table D_00726530 is Zombie_MarkSetAndRunStep (a name marked guess)
+4	ZOMBIE_ACT_DOWNED	f1	good	step_tables_f1.c: entry 4 of the action table D_006E49E0 is Zombie_Downed
+4	ZOMBIE_ACT_DOWNED	f2	good	step_tables_f2.c: entry 4 of the action table D_00726530 is Zombie_Downed
+5	ZOMBIE_ACT_RUN_SPECIAL_STEP	f1	good	step_tables_f1.c: entry 5 of the action table D_006E49E0 is Zombie_RunSpecialStep
+5	ZOMBIE_ACT_WAIT_TO_APPEAR	f2	good	step_tables_f2.c: entry 5 of the action table D_00726530 is Zombie_WaitToAppear
+7	ZOMBIE_ACT_USE_DOOR	f1	good	step_tables_f1.c: entry 7 of the action table D_006E49E0 is Zombie_UseDoor
+7	ZOMBIE_ACT_USE_DOOR	f2	good	step_tables_f2.c: entry 7 of the action table D_00726530 is Zombie_UseDoor
+10	ZOMBIE_ACT_REENTER_ROOM	f1	good	step_tables_f1.c: entry 10 of the action table D_006E49E0 is Zombie_ReenterRoom
+10	ZOMBIE_ACT_RETURN_TO_ROOM	f2	good	step_tables_f2.c: entry 10 of the action table D_00726530 is Zombie_ReturnToRoom

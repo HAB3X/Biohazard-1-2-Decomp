@@ -2,6 +2,8 @@
 /* File 1 HUD, map, room transition, and script parameter arrays. */
 
 #include "common.h"
+#include "script.h"
+#include "enums/script_op.h"
 
 s32 D_006D5690[4] = {
     -5, -60, -25, 0,
@@ -254,9 +256,17 @@ u8 gEffectMasks[16] = {
     1, 3, 1, 0,
 };
 
-u32 D_006E34F0[8] = {
-    0x00000012u, 0x01000020u, 0x00000000u, 0x00000021u, 0x00000025u, 0x00000001u,
-    0x0000000Au, 0x00000000u,
+/* The routine script threads 1 to 3 start on (Script_StartIdleThreads): turns every camera on, picks light set 0, turns
+   every light on, then loops, yielding each frame.
+   Opcode 33 is an unused row (it does nothing); the last word is padding. */
+u32 gScriptBuiltInRoutine[8] = {
+    SCR_OP_ALL_CAMERAS_ON,
+    SCRIPT_INSN(SCR_OP_SELECT_LIGHT_SET, 1), 0,
+    33,
+    SCR_OP_ALL_LIGHTS_ON,
+    SCR_OP_LOOP_START,
+    SCR_OP_LOOP_BACK_AND_YIELD,
+    0,
 };
 
 u32 D_006E3510[8] = {
@@ -269,12 +279,14 @@ s16 D_006E35F0[16] = {
     0, 0, 0, 0,
 };
 
-s32 D_006E3640[36] = {
-    230, 8, 227, 52, 233, 234, 236, 237,
-    20, 275, 336, 337, 338, 339, 341, 342,
-    194, 195, 238, 54, 71, 72, 73, 77,
-    183, 184, 344, 384, 345, 23, 426, 428,
-    -1, 0, 0, 0,
+/* The opcodes that open an if-block (Script_IsIfInstruction), ended by -1; numbers are opcodes with no name yet
+   (docs/SCRIPT_OPCODES.md). */
+s32 gScriptIfOpcodes[36] = {
+    SCR_OP_IF_GLOBAL_FLAG, SCR_OP_IF_EVENT_FLAG, 227, SCR_OP_IF_ITEM_TAKEN, 233, SCR_OP_IF_CHARACTER_IN_GAME,
+    SCR_OP_IF_EVENT_FLAG_ONLY, SCR_OP_IF_FLAG_PAIR, 20, SCR_OP_IF_COUNTER, SCR_OP_IF_PLAYER_IN_ROOM,
+    SCR_OP_IF_ALL_PLAYERS_IN_ROOM, SCR_OP_IF_NOBODY_OUT, SCR_OP_IF_PLAYER_COUNT, SCR_OP_IF_OUR_CHARACTER,
+    SCR_OP_IF_PLAYER_TEST, SCR_OP_IF_ROOM_PART, 195, SCR_OP_IF_DIFFICULTY, SCR_OP_IF_ITEM_COUNT, 71, 72, 73, 77, 183,
+    SCR_OP_IF_FLAG_WORD, 344, SCR_OP_IF_PLAY_MODE, 345, SCR_OP_IF_CAMERA, 426, 428, -1, 0, 0, 0,
 };
 
 u8 D_006E3860[16] = {

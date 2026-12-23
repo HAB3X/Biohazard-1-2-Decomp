@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > func_00BB5638.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BB5638.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    HMAC_new: an HMAC context with its three digest contexts. Derived from SSLeay / OpenSSL (notice below). */
 

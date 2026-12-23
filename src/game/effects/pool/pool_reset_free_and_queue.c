@@ -11,17 +11,14 @@
 #include "gamedecl.h"
 #include "vu0.h"
 #include "effect_pool.h"
+#include "game_effects_pool_decls.h"
 
-extern Obj250L D_003CE5B0[168]; /* the effects */
-extern Obj250L D_003E67E0;      /* the last of them */
 extern Obj250L *D_0023BDC8;     /* the free list: its first */
 extern Obj250L *D_0023BDC4;     /* its last */
 extern Obj250L *gRenderWorkTail[2];  /* each list's last */
 extern Obj250L *gRenderWorkHead[2];  /* each list's first */
-extern u8 D_00343330[];         /* (SUBMAIN.BIN) draws one effect */
 
 void add_matrix_translation_xyz(Mat44 *m, f32 x, f32 y, f32 z);
-void DrawCb_AddByDepth(void *fn, void *a, void *b);
 s32 Camera_IsPointOnScreen(Vec3 *pos);
 void Effect_QueuePictureDraw(Obj250L *o);
 

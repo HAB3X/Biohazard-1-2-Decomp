@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > copy in netdnas > func_00BA5600.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BA5600.c */
 /* netdnas: allocates a Montgomery context, flagged as one to free. Adapted from SSLeay 0.9.1b, crypto/bn/bn_mont.c
    (BN_MONT_CTX_new). licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

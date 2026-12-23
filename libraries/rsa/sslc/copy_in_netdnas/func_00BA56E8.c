@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* BOTH GAMES | libraries > rsa > sslc > copy in netdnas > func_00BA56E8.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BA56E8.c */
 /* netdnas: multiplies two big numbers, through a scratch number when the result is one of them. Adapted from OpenSSL
    0.9.4, crypto/bn/bn_mul.c (BN_mul). licence: ssleay (see THIRD_PARTY.md) */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

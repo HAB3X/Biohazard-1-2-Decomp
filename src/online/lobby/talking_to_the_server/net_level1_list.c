@@ -1,4 +1,4 @@
-/* BOTH GAMES | online > lobby > talking to the server > net_level1_list.c */
+/* FILE 1 JP/US + FILE 2 ONLY | online > lobby > talking to the server > net_level1_list.c */
 /* NETWK.BIN: the lobby server's list of lobbies: asking for the number of lobbies and for each lobby's name.
  *
  * From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/net_level1_list.c. */
@@ -10,7 +10,7 @@
 
 /* cnLBS_Read_LobbyCount: lobby server request, read lobby count.
    Asks for the number of lobbies (0x6301); onReply gets the answer. Returns the request's slot, -1 if none is free.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x00703410
 s32 cnLBS_Read_LobbyCount(void (*onReply)(NetMsg, NetMsg *)) {
     s32 i;
@@ -26,7 +26,7 @@ s32 cnLBS_Read_LobbyCount(void (*onReply)(NetMsg, NetMsg *)) {
 /* cnLBS_Read_LobbyName: lobby server request, read lobby name.
    Asks for the name of lobby id (request 0x6302); onReply gets the reply. Returns the request's slot, -1 if none is
    free.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x007034E0
 s32 cnLBS_Read_LobbyName(u16 id, void (*onReply)(NetMsg, NetMsg *)) {
     s32 i;

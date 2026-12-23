@@ -1,4 +1,4 @@
-/* BOTH GAMES | online > lobby > talking to the server > cnlbsd.c */
+/* FILE 1 JP/US + FILE 2 ONLY | online > lobby > talking to the server > cnlbsd.c */
 /* NETWK.BIN: the lobby client's background jobs that read the rule table: the number of rules, then each rule's
  * caption, choices and the choice set now.
  *
@@ -9,7 +9,7 @@
 
 /* _cnet_CallBack_Result_Rule_NumOfRule: lobby client, call back result rule count of rule.
    Burst job 5's callback for a count, and for the name and password permission answers: moves the job on.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005A7B20
 void _cnet_CallBack_Result_Rule_NumOfRule(CNET_RES res) {
     if (res.val == 0) {
@@ -20,7 +20,7 @@ void _cnet_CallBack_Result_Rule_NumOfRule(CNET_RES res) {
 }
 
 /* Reports one more answered room rule request to the caller.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005A7B60
 void _cnet_CallBack_Result_RoomRuleCaption(void) {
     CNET_RES r;
@@ -30,18 +30,16 @@ void _cnet_CallBack_Result_RoomRuleCaption(void) {
     CnetSys_w.burst[5].cb(r, &r);
 }
 
-int cnLBS_Read_RoomRuleCount(int, int);
-int cnLBS_Read_RoomNamePermission(int, int);
-int func_0055BD80(int, u8, void (*)());
-int func_0055BE00(int, u8, void (*)());
-int func_0055BE80(int, u8, void (*)());
-int func_0055C010(int, int, u8, void (*)());
+int RoomRule_RequestCaption(int, u8, void (*)());
+int RoomRule_RequestChoiceCount(int, u8, void (*)());
+int RoomRule_RequestChoice(int, u8, void (*)());
+int RoomRule_RequestChoiceValues(int, int, u8, void (*)());
 int LobbyReq_Level1SetGroupInfo(int, u8, void (*)());
-int LobbyReq_TownMsgTo(int, int, u8, void (*)());
+int RoomRule_RequestChoiceName(int, int, u8, void (*)());
 
 /* Burst job 5: reads one room's rules, rule by rule and choice by choice (their count, caption, choices and the choice
    made), then reports the result.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void __cnet_bgProg_ReadRoomRule(void) {
     CNET_BURST *b = &CnetSys_w.burst[5];
     CNET_RES res;
@@ -76,7 +74,7 @@ void __cnet_bgProg_ReadRoomRule(void) {
         case 3: {
             int k = b->a0C;
             if (__cnetSub_Get_RestBgWork() > 0) {
-                func_0055BE00((u16)b->x14, k, _cnet_CallBack_Result_RoomRuleCaption);
+                RoomRule_RequestChoiceCount((u16)b->x14, k, _cnet_CallBack_Result_RoomRuleCaption);
                 b->a0C++;
                 if (k + 1 >= CnetSys_w.ruletbl.unk_0x2) {
                     b->x21++;
@@ -153,8 +151,8 @@ void __cnet_bgProg_ReadRoomRule(void) {
         case 10: {
             int k = b->a0C;
             if (__cnetSub_Get_RestBgWork() >= 3) {
-                func_0055BD80((u16)b->x14, k, _cnet_CallBack_Result_RoomRuleCaption);
-                func_0055BE80((u16)b->x14, k, _cnet_CallBack_Result_RoomRuleCaption);
+                RoomRule_RequestCaption((u16)b->x14, k, _cnet_CallBack_Result_RoomRuleCaption);
+                RoomRule_RequestChoice((u16)b->x14, k, _cnet_CallBack_Result_RoomRuleCaption);
                 LobbyReq_Level1SetGroupInfo((u16)b->x14, k, _cnet_CallBack_Result_RoomRuleCaption);
                 b->a0C++;
                 if (k + 1 >= CnetSys_w.ruletbl.unk_0x2) {
@@ -194,8 +192,8 @@ void __cnet_bgProg_ReadRoomRule(void) {
                 break;
             }
             if (__cnetSub_Get_RestBgWork() >= 2) {
-                LobbyReq_TownMsgTo((u16)b->x14, (u8)b->a08, k, _cnet_CallBack_Result_RoomRuleCaption);
-                func_0055C010((u16)b->x14, (u8)b->a08, k, _cnet_CallBack_Result_RoomRuleCaption);
+                RoomRule_RequestChoiceName((u16)b->x14, (u8)b->a08, k, _cnet_CallBack_Result_RoomRuleCaption);
+                RoomRule_RequestChoiceValues((u16)b->x14, (u8)b->a08, k, _cnet_CallBack_Result_RoomRuleCaption);
                 b->a0C++;
                 if (k + 1 >= CnetSys_w.ruletbl.e[b->a08].numof) {
                     b->x21++;

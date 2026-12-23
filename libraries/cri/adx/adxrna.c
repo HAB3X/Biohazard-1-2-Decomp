@@ -46,24 +46,24 @@ unsigned int ADXPS2_GetNumRoomSjiop(AdxtObj *adxt, int ch) {
 /* Sends the output mode (mono, stereo and so on) to the sound processor. */
 // src: DW4 src/cri/adxrna.c ADXPS2_SendOutMode
 void ADXPS2_SendOutMode(int outmode) {
-    PS2RNA_SendOutMode(outmode);
+    PS2RNA_RestoreIopSnd(outmode);
 }
 
 /* Switches the auxiliary (Dolby) output on. */
 // src: DW4 src/cri/adxrna.c ADXPS2_StartAux
 void ADXPS2_StartAux(void) {
-    PS2RNA_StartAux();
+    PS2RNA_SetupDolby();
 }
 
 /* Switches the auxiliary (Dolby) output off. */
 // src: DW4 src/cri/adxrna.c ADXPS2_StopAux
 void ADXPS2_StopAux(void) {
-    PS2RNA_StopAux();
+    PS2RNA_ShutdownDolby();
 }
 
 /* Sets whether a player uses the auxiliary (Dolby) output. */
-// src: DW4 src/cri/adxrna.c ADXPS2_RestoreIopSnd
-void ADXPS2_RestoreIopSnd(AdxtObj *adxt, int sw) {
+// src: DW4 src/cri/adxrna.c ADXPS2_SetStmType
+void ADXPS2_SetStmType(AdxtObj *adxt, int sw) {
     PS2RNA_SetAuxSw(adxt->rna, sw);
 }
 

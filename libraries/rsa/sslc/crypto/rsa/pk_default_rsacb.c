@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > crypto > rsa > pk_default_rsacb.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > rsa > pk_default_rsacb.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (pk_default_rsacb.c).
    RSA_sign_ASN1_OCTET_STRING and its verify, through the installed callbacks; 0 without one. */
 

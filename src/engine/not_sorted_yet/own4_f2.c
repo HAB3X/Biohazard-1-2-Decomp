@@ -3,39 +3,37 @@
    someone works out what they do. */
 #include "common.h"
 #include "drawlist.h"
+#include "actor_step.h"
+#include "crow_actions.h"
+#include "gamedecl.h"
+#include "engine_memory_cards_decls.h"
+#include "engine_sound_decls.h"
+#include "shared_decls.h"
+#include "capcom/lobby_a.h"
+#include "sdk/libmc2.h"
+#include "engine_not_sorted_yet_f2_decls.h"
 
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 byNumber);
 void lz_decompress_halfwords(void *src, void *dst);
 void rescache_alloc_load_variantA(s32 id, void *data);
-s32 rescache_lookup_current(s32 id);
 char *strcpy();
-void attenuate_spatial_sound_and_request(s32 a, s32 b, s32 c, f32 *pos, s32 e, s32 f, s32 g);
 s32 copy_sound_source_position(s32 obj, f32 *pos);
 
 extern u8 *gOptionsWorkMemory[];
-extern char D_002478B0[];
-extern char D_00247810[];
 
-/* One picture of the init.tex bundle's table, which starts at byte 8: where its packed data is, from the start of the bundle. */
+/* One picture of the init.tex bundle's table, which starts at byte 8: where its packed data is, from the start of the
+   bundle. */
 typedef struct {
     s32 offset;
     s32 unk4;
 } InitTexEntry;
 
-extern s32 D_0021FAD0[4];    /* the four pictures' offsets in the unpacked file */
-extern char D_00247840[];
-extern char D_00247868[];
-extern char D_00247880[];
-extern char D_002478A0[];
-extern s8 D_003065A7[];
 s32 sprintf();
-extern u16 gOptionsScenario[];
 
 /* Loads pictures 0x2600 to 0x2603 from one packed file and then, unless it is already cached, the language's or
    the numbered picture as 0x2604.
    File 2 only. */
 void load_cockpit_pictures(void) {
-    char path[0x100];
+    char path[256];
     s32 size;
     u8 *buf = gOptionsWorkMemory[0];
     s32 id = 0x2600;
@@ -73,9 +71,10 @@ void load_cockpit_pictures(void) {
 /* Loads the pictures of the init.tex bundle into the resource cache: at most four, the last one under the id 0xA.
    File 2 only. */
 void load_init_tex_pictures(void) {
-    char path[0x100];
+    char path[256];
     u8 *buf = gOptionsWorkMemory[0];
-    u8 *out = (u8 *)((u32)buf + 0x100000); /* match: added as an integer, so the constant is built in a register first */
+    /* match: added as an integer, so the constant is built in a register first */
+    u8 *out = (u8 *)((u32)buf + 0x100000);
     InitTexEntry *p;
     s32 n;
     s32 next;
@@ -102,9 +101,10 @@ void load_init_tex_pictures(void) {
 /* The same bundle read for the ids 1 up: each picture's cache entry is stored in the array given.
    File 2 only. */
 void load_demo_common_pictures(s32 *entries) {
-    char path[0x100];
+    char path[256];
     u8 *buf = gOptionsWorkMemory[0];
-    u8 *out = (u8 *)((u32)buf + 0x100000); /* match: added as an integer, so the constant is built in a register first */
+    /* match: added as an integer, so the constant is built in a register first */
+    u8 *out = (u8 *)((u32)buf + 0x100000);
     s32 n;
     InitTexEntry *p;
     s32 id;
@@ -125,48 +125,39 @@ void load_demo_common_pictures(s32 *entries) {
     }
 }
 
-#ifdef NON_MATCHING /* OTHER, 21 words: the original copies buf to a3 in the delay slot of the mode test and walks the data with a0 */
-
-s32 unscramble_save_image(u16 *s);
-
 /* Decodes a profile container in place: each halfword after the 16-byte header is xored with a running key (the key
    starts at the halfword at 2 and steps by x * 0xB0 mod 65363), and their sum has to equal the halfword at 4. 0 when
    it does, -2 when it doesn't. Mode 5 is a fixed-length container with a decoder of its own.
    File 2 only. */
 s32 Profile_DecodeInPlace(u8 *buf, s32 len, s32 mode) {
-    u16 *p;
+    s32 i;
     u16 key;
     u16 sum;
-    s32 i;
     s32 n;
+    u16 *head = (u16 *)buf;
 
-    switch (mode) {
-    case 5:
-        return unscramble_save_image(buf);
+    if (mode == 5) {
+        return unscramble_save_image((u16 *)buf);
     }
-    key = *(u16 *)(buf + 2);
-    p = (u16 *)(buf + 0x10);
+    key = head[1];
+    /* match: the length of the data is taken before the pointer moves and halved after the sum is cleared */
+    n = len - 0x10;
+    buf = (u8 *)(head + 8);
     sum = 0;
-    n = (len - 0x10) / 2;
+    n /= 2;
     for (i = 0; i < n; i++) {
-        *p ^= key;
-        sum += *p;
-        p++;
+        *(u16 *)buf ^= key;
+        sum += *(u16 *)buf;
+        buf += 2;
         if (key == 0) {
             key = 1;
         }
         key = (key * 0xB0) % 65363;
     }
-    return *(u16 *)(buf + 4) != sum ? -2 : 0;
+    return head[2] != sum ? -2 : 0;
 }
-#endif
-
-s32 is_session_offline(void);
-void func_543780(void *p);
 
 extern u32 D_0023BE14;
-extern u8 D_4747E0[];
-extern u8 D_47BD25[];
 extern u8 gPlayers[];
 
 /* Once the game is idle, updates each player object that is flagged and clears its flag.
@@ -192,12 +183,12 @@ void update_flagged_player_objects(void) {
 }
 
 
-extern s32 gSoundFalloffTables[];
-extern s8 D_00249429;
-s32 change_bank_sound(s32 bank, s32 id, s32 unused, u32 vol, s32 pan, s32 unused2);
 s32 compute_placed_sound_volume_pan(f32 *pos, s32 a, s32 *out1, s32 *out2);
 
-/* match: pos is f32[3] (8-aligned in the frame), the countdown is re-extended from a local (s16)t, and `default:` shares case 2's return.
+/* Keeps a bank 2 sound on its source: starts it at the source's position (or with none, and stops following), then
+   every 5 frames sets its volume and pan again from where the source is.
+   match: pos is f32[3] (8-aligned in the frame), the countdown is re-extended from a local (s16)t, and `default:`
+   shares case 2's return.
    File 2 only. */
 void update_following_room_sound(u8 *o) {
     f32 pos[3];
@@ -235,12 +226,8 @@ void update_following_room_sound(u8 *o) {
     }
 }
 
-#ifdef NON_MATCHING /* 38 differ: the original reads gOptionsScenario once and lays the two branches out differently
-                       (permuter best: 6 words) */
-extern u16 gOptionsScenario[];
 extern s16 D_47C270[];
 extern s16 D_47C272[];
-void request_bank1_sound_no_owner();
 
 /* Asks for a sound effect from bank 0: 0x50 or 0x51 in three of the game's modes, else 0 or 1, plus 2 when the
    player's first counter is under 40 percent of the second. flag picks the variant of each pair.
@@ -251,14 +238,16 @@ void request_bank0_event_sound(s32 flag, s32 unused, u8 who) {
     s32 mode;
 
     if ((*(s32 *)0x48FE70 & 0x40000) && ((mode = gOptionsScenario[0]) == 0x1B || mode == 0x1D || mode == 0x1E)) {
-        snd = 0x51;
         if (flag == 0) {
             snd = 0x50;
+        } else {
+            snd = 0x51;
         }
     } else {
-        snd = 1;
         if (flag == 0) {
             snd = 0;
+        } else {
+            snd = 1;
         }
         who = *(u8 *)0x4912BD;
         off = who * 0x1100;
@@ -266,13 +255,9 @@ void request_bank0_event_sound(s32 flag, s32 unused, u8 who) {
             snd += 2;
         }
     }
-    request_bank1_sound_no_owner(0, snd, who);
+    request_bank1_sound_no_owner(0, snd);
 }
 
-#endif
-
-extern s8 D_00247710[];
-extern char D_00247720[];
 extern u8 D_004948D0[];
 s32 sprintf();
 s32 decode_motion_file_20_groups();
@@ -281,7 +266,7 @@ s32 decode_motion_file_20_groups();
    the roster grid, from the file named after the id and its place in the list.
    File 2 only. */
 void load_npc_motion_table_if_allowed(u8 id) {
-    char name[0x80];
+    char name[128];
     s8 *list;
     u8 *buf;
     s32 i;
@@ -299,11 +284,6 @@ void load_npc_motion_table_if_allowed(u8 id) {
 }
 
 s32 utf82unicode(u8 **str);
-s32 lookup_font_codepoint(DrawList *dl, u32 c);
-s32 is_glyph_in_range(DrawList *dl, u32 glyph);
-extern char D_00231CB8[];
-extern char D_00231CC0[];
-s32 strcmp();
 
 /* Counts the character cells of a text: a lead byte of a two-byte character counts 2 with its trail byte, a line
    feed none, and the three-character tags <p> and <c> (the two strings at D_00231CB8 and D_00231CC0) none; every
@@ -460,12 +440,12 @@ typedef struct F2SoundSlot {
 } F2SoundSlot;
 
 extern F2SoundSlot gRoomSounds[];
-void *memset();
 
-/* Starts the position sound of each of the four active slots (a fixed place, the slot's own position or the
-   position of the object it follows) and then clears the table.
+/* File 2's RoomSounds_EndAndClear, for leaving the room: each of the four active slots whose sound does not
+   loop plays its end sound (the next sound, id + 1) at its place (a fixed place, the slot's own position or the
+   position of the object it follows); then the table is cleared.
    File 2 only. */
-void end_room_sounds_and_clear_twin(void) {
+void RoomSounds_EndAndClearF2(void) {
     f32 pos[4];
     s32 i;
     F2SoundSlot *s;
@@ -494,57 +474,51 @@ void end_room_sounds_and_clear_twin(void) {
     memset(gRoomSounds, 0, 0xF0);
 }
 
-u16 random_number(s32 which);
-void scramble_save_image();
 
-#ifdef NON_MATCHING /* 33 differ: the original keeps buf in s1 and len in s0, here the other way round */
 /* Encodes a profile container in place (the decoder is Profile_DecodeInPlace): 16 random bytes, the header halfwords,
-   then each
-   halfword of the rest is added to the checksum at 4 and xored with a running key (the key at 2). Mode 5 has an encoder
-   of its own.
+   then each halfword of the rest is added to the checksum at 4 and xored with a running key (the key at 2). Mode 5 has
+   an encoder of its own.
    File 2 only. */
 void encode_profile_container(u8 *buf, s32 len, s32 mode) {
-    u8 *p = buf;
-    u16 *w;
-    u16 *sum;
-    u16 key;
     s32 k;
-    s32 i;
+    u8 *p = buf;
+    u16 *head = (u16 *)buf;
+    s32 left = len;
+    u16 r;
+    u16 key;
+    u16 *sum;
     s32 n;
+    s32 i;
 
     if (mode == 5) {
-        scramble_save_image();
+        scramble_save_image((u16 *)buf);
         return;
     }
     for (k = 0; k < 16; k++) {
-        *p++ = (u16)random_number(1);
-        len--;
+        r = random_number(1);
+        *p++ = r;
+        left--;
     }
-    *(u16 *)buf = 0x9012;
-    sum = (u16 *)(buf + 4);
+    head[0] = 0x9012;
+    buf = p;
+    sum = head + 2;
     *sum = 0;
-    key = *(u16 *)(buf + 2);
-    n = len / 2;
-    w = (u16 *)p;
-    for (i = 0; i < n; i++) {
-        *sum += *w;
-        *w ^= key;
-        w++;
+    /* match: the counter is cleared before the key is read */
+    i = 0;
+    key = head[1];
+    n = left / 2;
+    for (; i < n; i++) {
+        *sum += *(u16 *)buf;
+        *(u16 *)buf ^= key;
+        buf += 2;
         if (key == 0) {
             key = 1;
         }
         key = (key * 0xB0) % 65363;
     }
 }
-#endif
 
-extern s32 D_0021C954[];
-extern u8 D_48C001[];
-extern s16 D_47BF12[];
 s32 compute_placed_sound_volume_pan();
-s32 query_stream_channel();
-s32 request_stream_or_prior_transition();
-void set_stream_channel_level();
 
 /* Starts the stream with this id on channel ch + 1 for the object o, from the stream slot the object names (4 when its
    byte 2 is set), and sets the channel's level from the object's distance, a third of it when the object's id at 0x1E2
@@ -591,24 +565,23 @@ typedef struct F2BundleEntry {
     s32 size;
 } F2BundleEntry;
 
-extern char D_002474D0[];
-extern char D_00247500[];
-extern s32 D_00313868[];
 extern s32 gLabelFile[];
-void *memcpy();
 s32 sprintf();
 
-#ifdef NON_MATCHING /* about 40 differ: the saved registers of dst, the total and the entry pointer are allocated differently */
+/* 41 of 83 words differ: this file's compiler folds the second loop (3 steps) into one add. With mwcps2-3.0.3-020716
+   the loop stays and 20 words differ, all from buf and dst being in each other's registers (s0/s2). */
+#ifdef NON_MATCHING
 /* Loads the last picture of one archive and the fourth of the language's own archive into the memory at dst
    (the second one 0x40-aligned after the first); the total size.
    File 2 only. */
 s32 load_archive_pictures_to_memory(s32 dst) {
-    char name[0x100];
+    char name[256];
     u8 *buf = gOptionsWorkMemory[0];
     F2BundleEntry *e;
     s32 total = 0;
     s32 n;
     s32 i;
+    s32 j;
 
     gLabelFile[0] = dst;
     if (gfx_decode_image_dispatch(D_002474D0, buf, 1, 0) != 0) {
@@ -617,26 +590,28 @@ s32 load_archive_pictures_to_memory(s32 dst) {
             e++;
         }
         n = e->size;
-        total = n;
+        total += n;
         memcpy((void *)dst, buf + e->offset, n);
         dst = (n + dst + 0x3F) & ~0x3F;
     }
     D_00313868[0] = dst;
     sprintf(name, D_00247500, gOptionsScenario[0]);
-    if (gfx_decode_image_dispatch(name, buf, 0x10001, 0) != 0) {
-        e = (F2BundleEntry *)(buf + 8);
-        for (i = 0; i < 3; i++) {
-            e++;
-        }
-        n = e->size;
-        total += n;
-        memcpy((void *)dst, buf + e->offset, n);
+    if (gfx_decode_image_dispatch(name, buf, 0x10001, 0) == 0) {
+        return total;
     }
+    e = (F2BundleEntry *)(buf + 8);
+    j = 0;
+    do {
+        j++;
+        e++;
+    } while (j < 3);
+    n = e->size;
+    total += n;
+    memcpy((void *)dst, buf + e->offset, n);
     return total;
 }
 #endif
 
-#ifdef NON_MATCHING   /* 52 of 52 words, 6 differ: the picture count and the loop counter are in each other's registers */
 extern char D_002478D0[];
 void set_current_asset_registry_key(s32 key);
 
@@ -647,20 +622,22 @@ void load_select_pictures(s32 unused, s32 *entries) {
     u8 *buf;
     u8 *out;
     InitTexEntry *p;
-    s32 i;
+    s32 offset;
     s32 n;
 
     set_current_asset_registry_key(0x4200);
     buf = gOptionsWorkMemory[0];
     out = (u8 *)((u32)buf + 0x100000); /* match: added as an integer, so the constant is built in a register first */
     if (gfx_decode_image_dispatch(D_002478D0, buf, 1, 0) != 0) {
+        s32 i; /* match: declared here, and offset kept apart, or i and n swap registers */
+
         p = (InitTexEntry *)(buf + 8);
         n = *(s32 *)(buf + 4);
         for (i = 0; i < n; i++) {
-            lz_decompress_halfwords(buf + p++->offset, out);
+            offset = p++->offset;
+            lz_decompress_halfwords(buf + offset, out);
             rescache_alloc_load_variantA(0x4200 + i, out);
             *entries++ = rescache_lookup_current(0x4200 + i);
         }
     }
 }
-#endif

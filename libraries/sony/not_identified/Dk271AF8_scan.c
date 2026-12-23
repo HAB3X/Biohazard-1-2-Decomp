@@ -10,7 +10,7 @@
 /* Sets which error reports VIF0 masks (ERR bits 0 to 2: the interrupt bit, tag mismatch, bad code); returns the
    value. */
 // src: BOKURA src/Dk271AF8.cpp func_00272728
-u32 write_combined_VIF0_error_control_fields_candidate(u32 mii, u32 me0, u32 me1) {
+u32 write_VIF0_ERR(u32 mii, u32 me0, u32 me1) {
     u32 v = mii | (me0 << 1) | (me1 << 2);
 
     HWREG(0x10003820) = v;
@@ -20,7 +20,7 @@ u32 write_combined_VIF0_error_control_fields_candidate(u32 mii, u32 me0, u32 me1
 /* Sets which error reports VIF1 masks (ERR bits 0 to 2: the interrupt bit, tag mismatch, bad code); returns the
    value. */
 // src: BOKURA src/Dk271AF8.cpp func_00272A58
-u32 write_combined_VIF1_error_control_fields_candidate(u32 mii, u32 me0, u32 me1) {
+u32 write_VIF1_ERR(u32 mii, u32 me0, u32 me1) {
     u32 v = mii | (me0 << 1) | (me1 << 2);
 
     HWREG(0x10003C20) = v;

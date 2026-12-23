@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > mcjob.h */
 #ifndef MCJOB_H
 #define MCJOB_H
 
@@ -47,7 +48,9 @@ s32 sceMc2CheckAsync(s32 *cmd, s32 *result);
 s32 sceMc2Init(s32 mode);
 s32 sceMc2CreateSocket(sceMc2SocketParam *param, void *buffer);
 
-/* The memory card job: an operation on the save, run a step per frame by McActMain. */
+/* The memory card job: an operation on the save, run a step per frame by McActMain. Capcom calls it memcard_work
+   (Capcom Fighting Evolution's debug build, laid out as File 2's); the members it names that ours had not are
+   Capcom's names. */
 typedef struct {
     s32 step;           /* 0x00 */
     s32 sub;            /* 0x04 */
@@ -60,13 +63,15 @@ typedef struct {
     s32 retries;        /* 0x20 */
     s32 result;         /* 0x24: -1 while busy, 0 done, else an error */
 #ifdef VERSION_F2
-    u8 f2_unk28[0xC];   /* File 2: card, free and newCards sit 0xC higher */
+    s32 info_type;      /* 0x28: File 2 only: card, free and newCards sit 0xC higher */
+    s32 info_free;      /* 0x2C */
+    s32 info_format;    /* 0x30 */
 #endif
     s32 card[3];        /* 0x28: per port: 0 none, 1 ok, 2 new card, 3 unformatted */
     s32 free[3];        /* 0x34: free clusters */
     s32 newCards;       /* 0x40: bit per port, cleared by McActNewClr */
 #ifdef VERSION_F2
-    u8 f2_unk50[0x22];
+    char dir[0x22];     /* 0x50: File 2: the save's directory name */
     char path[0x46];    /* File 2: 0x72 */
 #else
     char path[0x40];    /* 0x44: "<dir>/<file>" */
@@ -79,13 +84,13 @@ typedef struct {
     s32 job;            /* 0x98: index into mc_act_jmp */
     s32 buf;            /* 0x9C */
     s32 layout;         /* 0xA0: index into mc_file_tbl */
-    s32 unkA4;
+    s32 file_no;        /* 0xA4 (File 2: 0xD8) */
 #ifdef VERSION_F2
-    s32 f2_unkDC;       /* File 2 only */
+    s32 icon;           /* 0xDC: File 2 only */
 #endif
     s32 writing;        /* 0xA8: 1 from McActSaveSet or McActFormatSet until McActStopSet (McActSave0Set leaves it) */
 #ifdef VERSION_F2
-    u32 f2_unkE4;       /* File 2: (McActSaveSet) bit per file after the first one saved */
+    u32 mask;           /* 0xE4: File 2: (McActSaveSet) bit per file after the first one saved */
 #endif
 } McJob;
 

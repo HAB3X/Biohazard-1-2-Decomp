@@ -4,20 +4,19 @@
 #include "common.h"
 #include "actorm.h"
 #include "enemy.h"
+#include "severed_arms.h"
+#include "actor_step.h"
+#include "game_enemies_alpha_hunter_decls.h"
+#include "alpha_hunter_event_flag_wait_f2_decls.h"
 
-extern u32 gEventFlags[];            /* the scene's flags */
-extern EnemySet gEnemySets[];
-extern u8 gFrameStep;                 /* frames per game frame */
 
-void activate_actor_animation_track_banks(void *a);
 void AlphaHunter_StartIdleOrRoam(ActorM *a);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(ActorM *a, s32 flag);
-void AlphaHunter_ChangeMotionNoBlendF2();
-s8 tick_actor_animation_tracks_candidate(void *a, f32 speed);
+void Enemy_SendChangedMessage(ActorM *a, s32 flag);
+s8 Actor_AdvanceMotionTracks(void *a, f32 speed);
 
 /* Whether flag `bit` of a word is set. match: passing the table word through a parameter keeps the operand order.
    File 2 only. */
-static inline s32 BitSet(u32 word, s32 bit) {
+static inline s32 IsBitSet(u32 word, s32 bit) {
     return word & (1 << bit);
 }
 
@@ -36,33 +35,110 @@ void AlphaHunter_WaitForEventFlag(ActorM *a) {
         a->act[2]++;
         a->visible = 1;
         AlphaHunter_ChangeMotionNoBlendF2(a, 0);
-        activate_actor_animation_track_banks(a);
+        Actor_SetTrackRestartMarks(a);
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f);
         if (gEnemySets[a->unkBB0].released != 0) {
             a->unkE = (s16)gEnemySets[a->unkBB0].startDelay * 60 / gFrameStep;
             sbit = a->unkBC9;
-            if (sbit == 0 || BitSet(gEventFlags[(u8)sbit >> 5], (u8)sbit & 0x1F)) {
+            if (sbit == 0 || IsBitSet(gEventFlags[(u8)sbit >> 5], (u8)sbit & 0x1F)) {
                 a->act[2] = 3;
             } else {
                 a->act[2]++;
             }
             a->unkC48 = 0;
-            conditionally_encode_actor_action_and_flush_changed_record_candidate(a, 0x32);
+            Enemy_SendChangedMessage(a, 0x32);
         }
         break;
     case 2:
-        tick_actor_animation_tracks_candidate(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f);
         bit = a->unkBC9;
-        if (BitSet(gEventFlags[bit >> 5], bit & 0x1F)) {
+        if (IsBitSet(gEventFlags[bit >> 5], bit & 0x1F)) {
             a->act[2]++;
         }
         break;
     case 3:
-        tick_actor_animation_tracks_candidate(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f);
         if (--a->unkE <= 0) {
             AlphaHunter_StartIdleOrRoam(a);
+        }
+        break;
+    }
+}
+
+/* Waits for its enemy set to trigger and its start delay to expire, rises upward while playing
+   motion 4, leaps forward along its facing direction, and lands with motion 5.
+   File 2 also hides it while it waits out the delay, and lands with no blend.
+   File 2 only. */
+void AlphaHunter_RiseAndDropIn(Thing *t) {
+    Vec3 step = D_006DAF18;
+    f32 probe[3];
+    f32 floorY;
+    u8 kind;
+
+    t->unk54A = 5;
+    t->unk32 = 0xFF;
+    t->enemyFlags |= 0x209;
+    t->noFloor = 1;
+    switch (t->act[2]) {
+    case 0:
+        t->visible = 0;
+        if (gEnemySets[t->set].unk2E != 0) {
+            t->act[2]++;
+            t->unkE = (s16)gEnemySets[t->set].unk41 * 60 / gFrameStep;
+            t->unkC2B = 0;
+            Enemy_SendChangedMessage((ActorM *)t, 0x32);
+        }
+        break;
+    case 1:
+#ifdef VERSION_F2
+        t->visible = 0;
+#endif
+        if (--t->unkE <= 0) {
+            t->act[2]++;
+            t->visible = 1;
+            t->unkE = t->params[5] * 10;
+            AlphaHunter_ChangeMotionNoBlendF2(t, 4);
+        }
+        break;
+    case 2:
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        t->pos[1] += 16.0f;
+        if (--t->unkE <= 0) {
+            t->act[2]++;
+            flvecRotY(&step, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
+            *(Vec3 *)&t->unkCC = step;
+            t->unkD0 = 16.0f;
+            gHunterWork->startY = t->pos[1];
+        }
+        break;
+    case 3:
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
+        Vec3_Add(t->pos, t->pos, &t->unkCC);
+        t->unkD0 += D_00239E3C;
+        probe[0] = 0.0f;
+        probe[1] = -2000.0f;
+        probe[2] = 0.0f;
+        Vec3_Add(probe, probe, t->pos);
+        if (Coll_IsLineBlocked(t->pos, probe, 0xFF, 0x81) == 1) {
+            floorY = Coll_GetFloorHeight(t->pos, &kind, 0xFF);
+            if (!(floorY < t->pos[1])) {
+                t->act[2]++;
+                t->noFloor = 0;
+                t->pos[1] = floorY;
+                AlphaHunter_ChangeMotionNoBlendF2(t, 5);
+            }
+        } else if (!(gHunterWork->startY < t->pos[1])) {
+            t->act[2]++;
+            t->noFloor = 0;
+            AlphaHunter_ChangeMotionNoBlendF2(t, 5);
+        }
+        break;
+    case 4:
+        t->noFloor = 0;
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
+            AlphaHunter_StartIdleOrRoam((ActorM *)t);
         }
         break;
     }

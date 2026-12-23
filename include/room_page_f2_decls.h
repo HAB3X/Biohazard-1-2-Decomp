@@ -1,0 +1,18 @@
+/* BOTH GAMES | include > room_page_f2_decls.h */
+#ifndef ROOM_PAGE_F2_DECLS_H
+#define ROOM_PAGE_F2_DECLS_H
+
+#include "common.h"
+
+void Room_RequestTiming();
+void func_005B3B30();
+void Room_FillOwnRecord();
+void NetFront_ResetBackground();
+void enter_screen_mode(s32);
+s32 FrontEnd_HandleRequests();
+s32 Cnet_GetAnnexMember();
+extern s32 D_003065F4[];
+extern s16 D_0024AA10[2][2], D_0024AA18;
+extern s8 D_0062EBAA[], D_0062EBAE[];
+
+#endif

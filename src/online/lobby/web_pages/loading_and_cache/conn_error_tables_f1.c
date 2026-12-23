@@ -1,4 +1,4 @@
-/* FILE 1 ONLY | online > lobby > web pages > loading and cache > conn_error_tables_f1.c */
+/* FILE 1 JP/US ONLY | online > lobby > web pages > loading and cache > conn_error_tables_f1.c */
 /* File 1 browser connection error text table. */
 
 #include "common.h"

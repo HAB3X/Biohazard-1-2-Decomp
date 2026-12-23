@@ -6,12 +6,11 @@
 #include "object.h"
 #include "effect.h"
 #include "thing.h"
+#include "crow_actions.h"
+#include "game_effects_pool_decls.h"
+#include "game_types.h"
 
 /* The effect's child records: their ids, then their parts. */
-typedef struct {
-    s16 id[16];         /* 0x114 */
-    void *part[16];     /* 0x134 */
-} PartList;
 
 typedef struct {
     s8 active;          /* 0x000 */
@@ -47,8 +46,6 @@ typedef struct {
     u8 pad1FC[4];
     u32 flags;          /* 0x200 */
 } DropFx;
-s16 random_number(s32 n);
-void Effect_Free(Obj250L *e);
 void Effect_ReleaseParts(Obj250L *e);
 typedef struct ChildTrackPart ChildTrackPart;
 s32 Eff_SampleChildTrack(Obj250L *e, ChildTrackPart *p, s32 id, s32 flags);

@@ -7,22 +7,22 @@
 #include "actor_f2.h"
 #include "effect.h"
 #include "job.h"
+#include "crow_actions.h"
+#include "gamedecl.h"
 
-/* An NPC's retry sequence work, at 0x10C0. */
+/* An NPC's conversation turn (NpcCycle), at 0x10C0. */
 typedef struct NpcCycle NpcCycle;
 #define NPC_CYCLE(n) ((NpcCycle *)((u8 *)(n) + 0x10C0))
 
-void tick_actor_related_record_retry_sequence_candidate(Npc *n, NpcCycle *c);
-void tick_actor_saved_transform_restore_sequence_candidate(Thing *t);
+void Npc_StepConversationTurn(Npc *n, NpcCycle *c);
+void Npc_StepRestoreSavedPose(Thing *t);
 void func_00600A70(Npc *n);
-void poll_actor_command_transition_and_route_primary_state_candidate(Npc *n);
+void Npc_WaitForLifeToSettle(Npc *n);
 
 f32 Char_GetDistance(void *o, f32 *pos);
-void Npc_WalkTo(ActorF2 *a, f32 *to);
-void EvFlag_PutAsOurs(s32 id, s32 on);
-s32 pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(ActorF2 *t, s32 a);
+void Npc_WalkTo(Npc *a, f32 *to);
+s32 Npc_SendActionToOthers(ActorF2 *t, s32 a);
 
-extern u32 D_0048FFF4[];
 extern u32 D_0048FE80[];
 extern u8 D_0074ED30[];
 extern u8 D_0074ED34[];
@@ -33,7 +33,7 @@ extern f32 D_00249324;
    File 2 only. */
 void func_006F8330(Thing *t) {
     t->noHitTimer = 0xFF;
-    tick_actor_saved_transform_restore_sequence_candidate(t);
+    Npc_StepRestoreSavedPose(t);
 }
 
 /* State 6 of an NPC: steps its walk to the end of its route and into the next room.
@@ -45,13 +45,13 @@ void func_006F8340(Npc *n) {
 /* State 3 of an NPC (dying): looks for a change of its command.
    File 2 only. */
 void func_006F8350(Npc *n) {
-    poll_actor_command_transition_and_route_primary_state_candidate(n);
+    Npc_WaitForLifeToSettle(n);
 }
 
-/* Steps the actor's retry sequence.
+/* Steps the NPC's conversation turn (Npc_StepConversationTurn).
    File 2 only. */
 void func_006F8360(Npc *n) {
-    tick_actor_related_record_retry_sequence_candidate(n, NPC_CYCLE(n));
+    Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 
 /* Empty function.
@@ -73,7 +73,7 @@ static void func_006F8730(ActorF2 *a) {
 void func_006F8750(ActorF2 *a) {
     if (a->room == 0x3F || a->room == 0x41) {
         func_006F8730(a);
-        pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(a, 1);
+        Npc_SendActionToOthers(a, 1);
     }
     if (a->room == 0x41) {
         a->unkBB8 |= 0x4000;
@@ -99,7 +99,7 @@ void func_006F89F0(ActorF2 *a) {
     a->unk113C[0] = *(f32 *)(D_0074ED30 + off);
     a->unk113C[1] = *(f32 *)(D_0074ED34 + off);
     a->unk113C[2] = *(f32 *)(D_0074ED38 + off);
-    Npc_WalkTo(a, a->unk113C);
+    Npc_WalkTo((Npc *)a, a->unk113C);
     ActorF2_EnterState(a, 1);
     if (a->unkBB8 & 0x08000000) {
         a->unkFD3 = 0;
@@ -115,7 +115,7 @@ void func_006F8AF0(ActorF2 *a) {
         func_006F8730(a);
         a->unk1168 = 0xA;
         a->unk103E = 0;
-        pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(a, 1);
+        Npc_SendActionToOthers(a, 1);
         return;
     }
     if (Char_GetDistance(a, a->unk113C) < 20.0f) {
@@ -126,7 +126,7 @@ void func_006F8AF0(ActorF2 *a) {
             func_006F8730(a);
         }
         func_006F8730(a);
-        pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(a, 1);
+        Npc_SendActionToOthers(a, 1);
     }
 }
 
@@ -137,7 +137,7 @@ void func_006F8C00(ActorF2 *a) {
         a->timer0 = 8;
         ActorF2_EnterState(a, 0);
         func_006F8730(a);
-        pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(a, 1);
+        Npc_SendActionToOthers(a, 1);
     }
 }
 
@@ -158,7 +158,7 @@ void func_006F8C80(ActorF2 *a) {
         a->unkFD3 = 0xFF;
         ActorF2_EnterState(a, 8);
         func_006F8730(a);
-        pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(a, 1);
+        Npc_SendActionToOthers(a, 1);
     }
 }
 
@@ -208,7 +208,7 @@ void func_006F91F0(ActorF2 *a) {
         ActorF2_EnterState(a, 1);
         func_006F8730(a);
         a->unk1168 = 0xA;
-        pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(a, 1);
+        Npc_SendActionToOthers(a, 1);
     }
 }
 
@@ -243,7 +243,7 @@ void func_006F93C0(ActorF2 *a) {
     if (!(Char_GetDistance(a, a->unk113C) <= 40.0f)) {
         func_006F8730(a);
         a->unk1168 = 1;
-        pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(a, 1);
+        Npc_SendActionToOthers(a, 1);
     }
 }
 

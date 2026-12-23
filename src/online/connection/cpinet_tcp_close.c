@@ -4,10 +4,9 @@
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
    contributors; LICENSES/borrowed-mh1.txt): src/main/net/cpinet14.c. */
 #include "capcom/types_4.h"
+#include "online_connection_decls.h"
 
-int Ave_TcpClose();
 
-int common_error(int);
 
 /* CpInetTcpClose: network layer, TCP close.
    Closes a TCP socket, sets the handle to -1 and returns any error.

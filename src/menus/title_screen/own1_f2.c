@@ -4,41 +4,28 @@
 #include "common.h"
 #include "collection.h"
 #include "demoui.h"
+#include "actor_step.h"
+#include "game_setup.h"
+#include "engine_movies_decls.h"
+#include "engine_starting_up_decls.h"
+#include "menus_collection_decls.h"
+#include "menus_decls.h"
+#include "shared_decls.h"
+#include "menus_types.h"
+#include "sce.h"
+#include "src/engine/memory_cards/save_work.h"
+#include "src/game/game_flow/room_change/game_phases.h"
+#include "menus_title_screen_decls.h"
+#include "boottask_f2_decls.h"
+#include "engine_drawing_decls.h"
+#include "menus_title_screen_f2_decls.h"
+#include "own1_f2_externs.h"
+s32 flReloadTexture(s32 n, s32 *handles);
 
-/* A title menu item. */
-typedef struct {
-    s16 id;             /* 0x0: the picture (font entry) */
-    s8 kind;            /* 0x2: 0 a picture, else a filled box */
-    s8 flip;            /* 0x3: mirrored */
-    s16 x;              /* 0x4 */
-    s16 y;              /* 0x6 */
-    s16 w;              /* 0x8 */
-    s16 h;              /* 0xA */
-} MenuText;
-
-/* A font's picture: its texture and its place in it. */
-typedef struct {
-    s32 tex;            /* 0x0 */
-    u16 u, v, w, h;     /* 0x4 */
-} MenuFont;
-
-typedef struct {
-    s16 x, y, w, h;
-    u32 color;
-    s16 u0, v0, u1, v1;
-} Sprite2D;
 
 /* A box in one colour. */
-typedef struct {
-    s16 r[4];           /* x0, y0, x1, y1 */
-    u32 c[1];
-} Box2D;
 
 /* A box with a colour per corner. */
-typedef struct {
-    s16 r[4];           /* x0, y0, x1, y1 */
-    u32 c[4];
-} Box4;
 
 /* The title menu's work, as far as its texture list. */
 typedef struct {
@@ -60,24 +47,6 @@ typedef struct {
     s32 unk60;          /* 0x60 */
 } TitleHead;
 
-/* The list screens' work (ScreenWork and RankWork in lists_f2.c), as far as the functions here use it. */
-typedef struct {
-    u8 unk0[8];
-    s8 state;               /* 0x0008 */
-    s8 unk9;
-    s8 unkA;
-    u8 unkB[0x998 - 0xB];
-    UiElem elems[0x80];     /* 0x0998: the screen's own */
-    UiElem choice[0x6B];    /* 0x2D98: the choice screen's */
-} ListWork;
-
-extern s32 D_0024B080;
-extern s32 D_0024B084;                  /* the music's state */
-extern s32 D_0024B08C;                  /* the title menu's work */
-extern u8 *D_0031381C[];
-extern u8 D_00311D53[];                 /* unlock flags */
-extern u8 D_00311D55[];
-extern u32 D_00312758[][0x964 / 4];
 MenuFont D_00565540[74] = {
     { 1, 0, 0, 512, 384 },
     { 0, 160, 16, 16, 40 },
@@ -154,9 +123,6 @@ MenuFont D_00565540[74] = {
     { 1, 336, 440, 56, 40 },
     { 0, 336, 136, 32, 17 },
 };
-extern MenuText2 D_005658CE[];
-extern char *D_00568480[];
-extern Sprite2D D_00568AB0;
 Sprite2D D_00568AC4 __attribute__((aligned(4))) = {
     16, 408, 140, 24, 0xFFFFFFFF, 0, 56, 128, 80,
 };
@@ -235,64 +201,25 @@ MenuFont D_0056A160[72] = {
     { 0, 0, 0, 0, 0 },
 };
 
-void *memset(void *dst, s32 c, u32 n);
-void flSetRenderState(s32 state, u32 value);
-s32 flReloadTexture(s32 n, s32 *handles);
-s32 Sprite2D_DrawTexRectScreen(Sprite2D *s);
-s32 Sprite2D_DrawGradientRect();
-s32 Sprite2D_DrawRectScreen();
-void stop_stream_channel(s32 n);
-void stop_three_stream_channels(void);
-void stop_stream_channel_after_backend_noop(s32 n);
-void begin_render_pass_once(void);
-void set_blend_mode(s32 a, s32 b);
-void set_background_colour(s32 n);
-void unregister_render_callback(void (*fn)(void));
-void load_font_and_start_text_list(u32 mode);
-void set_font_square_size(s32 size);
-void set_active_font_cursor_xy(s32 x, s32 y);
-void set_active_font_draw_order(s32 z);
-void set_active_font_palette_index(s32 clut);
-void set_active_font_packed_rgba(u32 color);
 s32 measure_text_width(char *s);
-s32 rescache_lookup_current(s32 id);
 s32 disabled_feature_query_zero(s32 id);
-void AreaFade_ResetAndClearPause(void);
-void func_001B5090(char *s);
-void Frame_RunSystemFrames(s32 frames);
-void func_001DAC60(void);
-void func_0034E0C0(void);
-void Movie_Destroy(void);
-void return_to_main_menu();
-void func_00542F70(void *w);
-void CollectionChoice_Draw(void);
-void draw_scrolling_menu_background(void);
-void Collection_SetFlagBit(s32 row, s32 n);
-void Collection_ClearFlag(s32 row, s32 n);
-void func_0054BDB0(MenuText2 *t, MenuFont *font, s32 n, u32 color);
-void func_0054D8C0(s32 n);
-void func_0054D8F0(s32 n);
-void func_0054D910(s32 n);
-void draw_filled_rectangle();
-void func_00553420(void);
-void func_00554870(void);
-void func_00557110(void);
-void func_00557DC0(void);
+void Title_LeaveSelectScreen(void *w);
+void draw_collection_layout_spritesF2(MenuText2 *t, MenuFont *font, s32 n, u32 color);
 
-/* Loads font 6, removes two draw callbacks, ends the profile fade and runs the exit step.
+/* Loads font 6, removes two draw callbacks, resets the fades and goes back to the main menu.
    File 2 only. */
-void func_00544250(void *w) {
+void Collection_ReturnToMainMenu(void *w) {
     load_font_and_start_text_list(6);
     func_001DAC60();
     unregister_render_callback(draw_scrolling_menu_background);
     unregister_render_callback(CollectionChoice_Draw);
-    AreaFade_ResetAndClearPause();
+    Fade_ResetAll();
     return_to_main_menu(w);
 }
 
 /* Sends the shop to its state 4, at its first step.
    File 2 only. */
-void func_00544650(ShopWork *w) {
+void Shop_GoToState4(ShopWork *w) {
     w->next = 4;
     w->sub = 0;
     w->subStep = 0;
@@ -300,7 +227,7 @@ void func_00544650(ShopWork *w) {
 
 /* Sends the shop to its state 5, at its first step.
    File 2 only. */
-void func_00544670(ShopWork *w) {
+void Shop_GoToState5(ShopWork *w) {
     w->next = 5;
     w->sub = 0;
     w->subStep = 0;
@@ -308,7 +235,7 @@ void func_00544670(ShopWork *w) {
 
 /* Sends the shop to its state 2, at step 2.
    File 2 only. */
-void func_005447C0(ShopWork *w) {
+void Shop_BackToState2(ShopWork *w) {
     w->next = 2;
     w->sub = 2;
     w->subStep = 0;
@@ -324,12 +251,10 @@ void Collection_SetFlag(s32 row, s32 n, s32 on) {
     Collection_ClearFlag(row, n);
 }
 
-extern MenuFont gCollectionFonts[];
-
 /* Draws five pictures and the shop's title text, centred at the top.
    File 2 only. */
 void Shop_DrawTitle(void) {
-    func_0054BDB0(D_005658CE, gCollectionFonts, 5, -1);
+    draw_collection_layout_spritesF2(D_005658CE, gCollectionFonts, 5, -1);
     set_active_font_draw_order(-2);
     set_active_font_palette_index(0);
     set_active_font_packed_rgba(0x80808080);
@@ -340,7 +265,7 @@ void Shop_DrawTitle(void) {
 
 /* Passes the number that belongs to entry n (0 to 10) to the function for its group.
    File 2 only. */
-void func_0054D970(u32 n) {
+void Collection_UnlockEntry(u32 n) {
     switch (n) {
     case 0:
         func_0054D8C0(2);
@@ -358,52 +283,29 @@ void func_0054D970(u32 n) {
         func_0054D8F0(8);
         break;
     case 5:
-        func_0054D910(6);
+        Unlock_SetFlag(6);
         break;
     case 6:
-        func_0054D910(7);
+        Unlock_SetFlag(7);
         break;
     case 7:
-        func_0054D910(8);
+        Unlock_SetFlag(8);
         break;
     case 8:
-        func_0054D910(9);
+        Unlock_SetFlag(9);
         break;
     case 9:
-        func_0054D910(0xA);
+        Unlock_SetFlag(0xA);
         break;
     case 10:
-        func_0054D910(0xB);
+        Unlock_SetFlag(0xB);
         break;
     }
 }
 
-/* Sends the title screen to sub-state 3 and clears its steps and timers.
-   File 2 only. */
-void func_0054F1C0(TitleHead *w) {
-    w->sub = 3;
-    w->step = 0;
-    w->unk3 = 0;
-    w->unk8 = 0;
-    w->unkA = 0;
-    w->unk60 = 0;
-}
-
-/* Sends the title screen to sub-state 1 and clears its steps, timers and the skip flag.
-   File 2 only. */
-void func_0054F1E0(TitleHead *w) {
-    w->sub = 1;
-    w->step = 0;
-    w->unk3 = 0;
-    w->unk8 = 0;
-    w->unkA = 0;
-    w->unk60 = 0;
-    w->skip = 0;
-}
-
 /* Sends the title screen to sub-state 2 and clears its steps and timers.
    File 2 only. */
-void func_0054F210(TitleHead *w) {
+void Title_RestartAtSub2(TitleHead *w) {
     w->sub = 2;
     w->step = 0;
     w->unk3 = 0;
@@ -414,7 +316,7 @@ void func_0054F210(TitleHead *w) {
 
 /* Draws two sprites of the picture loaded under key 0xB.
    File 2 only. */
-void func_0054F3D0(void) {
+void Title_DrawPictureB(void) {
     s32 tex;
 
     tex = rescache_lookup_current(0xB);
@@ -441,101 +343,69 @@ void func_0054FAA0(void) {
     }
 }
 
-/* Bit `bit` of row `row` of a bit table (0x964 bytes a row).
-   File 2 only. */
-s32 func_00551690(s32 row, s32 bit) {
-    u32 w = D_00312758[row][bit >> 5];
-
-    return w & (1 << (bit % 32));
-}
-
 /* Returns bit n of the second unlock byte.
    File 2 only. */
-s32 func_005516E0(s32 n) {
+s32 Title_GetSecondUnlockBit(s32 n) {
     return D_00311D55[0] & (1 << n);
 }
 
 /* Returns bit 0 of the first unlock byte.
    File 2 only. */
-s32 func_00551810(void) {
+s32 Unlocks_TestBit0(void) {
     return D_00311D53[0] & 1;
 }
 
 /* Returns bit 2 of the first unlock byte.
    File 2 only. */
-s32 func_00551830(void) {
+s32 Unlocks_TestBit2(void) {
     return D_00311D53[0] & 4;
 }
 
-/* Sends the list screen to state 8, at its first step.
+/* Removes four draw callbacks, runs three system frames, resets the fades and leaves the select screen.
    File 2 only. */
-void func_00552B50(ListWork *w) {
-    w->state = 8;
-    w->unk9 = 0;
-    w->unkA = 0;
-}
-
-/* Sends the list screen to state 0xB, at its first step.
-   File 2 only. */
-void func_00552BB0(ListWork *w) {
-    w->state = 0xB;
-    w->unk9 = 0;
-    w->unkA = 0;
-}
-
-/* Sends the list screen to state 0xF, at its first step.
-   File 2 only. */
-void func_00552C60(ListWork *w) {
-    w->state = 0xF;
-    w->unk9 = 0;
-    w->unkA = 0;
-}
-
-/* Removes four draw callbacks, runs three system frames, cancels the profile fade and runs the exit step.
-   File 2 only. */
-void func_00552C80(void *w) {
-    unregister_render_callback(func_00553420);
+void SelectScreen_Leave(void *w) {
+    unregister_render_callback(draw_scenario_stepF2);
     unregister_render_callback(func_00554870);
     unregister_render_callback(func_00557110);
     unregister_render_callback(func_00557DC0);
     Frame_RunSystemFrames(3);
-    AreaFade_ResetAndClearPause();
-    func_00542F70(w);
+    Fade_ResetAll();
+    Title_LeaveSelectScreen(w);
 }
 
 /* Hides the screen's element 0x59.
    File 2 only. */
-void func_0055ADA0(ListWork *w) {
+void Select_HideElem89(SelectWork *w) {
     w->elems[89].visible = 0;
 }
 
 /* Shows the screen's element 0x59.
    File 2 only. */
-void func_0055ADB0(ListWork *w) {
+void Select_ShowElem89(SelectWork *w) {
     w->elems[89].visible = 1;
 }
 
-/* Hides the choice screen's elements 0x39 to 0x5D and 0x6A.
+/* Hides the choice screen's elements 0x39 to 0x5D and 0x6A (the choice screen's are elements 128 and up).
    File 2 only. */
-void func_0055ADC0(ListWork *w) {
+void Choice_HideGroup(SelectWork *w) {
     s32 i;
-    UiElem *e = &w->choice[57];
+    UiElem *e = &w->elems[128 + 57];
 
     for (i = 57; i < 94; i++, e++) {
         e->visible = 0;
     }
-    w->choice[106].visible = 0;
+    w->elems[128 + 106].visible = 0;
 }
 
 /* Hides the choice screen's element 0x54.
    File 2 only. */
-void func_0055AF40(ListWork *w) {
-    w->choice[84].visible = 0;
+void Choice_HideElem84(SelectWork *w) {
+    w->elems[128 + 84].visible = 0;
 }
 
 /* Clears palette entry 0 and the 0xAD00-byte work area at D_0031381C, and keeps the area's address.
    File 2 only. */
-void func_0055BAE0(void) {
+void Title_ClearScreenWork(void) {
     u8 *work;
 
     set_background_colour(0);
@@ -546,21 +416,21 @@ void func_0055BAE0(void) {
 
 /* Stops stream channel 0 in the way the music's state asks for, then runs Movie_Destroy.
    File 2 only. */
-void func_0055C2F0(void) {
+void Lists_StopMusicAndMovie(void) {
     s32 state = D_0024B084;
 
     if (state == 2) {
         stop_stream_channel(0);
     } else if (state != 0) {
         D_0024B084 = 0;
-        stop_stream_channel_after_backend_noop(0);
+        Stream_StopChannel(0);
     }
     Movie_Destroy();
 }
 
 /* Drops the title menu's work, stops the three stream channels and loads font 6.
    File 2 only. */
-void func_0055F720(void) {
+void Lists_StopAudioAndFont(void) {
     D_0024B08C = 0;
     stop_three_stream_channels();
     load_font_and_start_text_list(6);
@@ -593,11 +463,11 @@ void draw_shaded_boxes(MenuText2 *t, s32 unused, s32 n, u32 c0, u32 c1, u32 c2, 
     }
 }
 
-/* File 2's take on File 1's title menu drawing (collection_f1.c func_0054BFF0): fonts D_0056A160, textures from
+/* File 2's take on File 1's title menu drawing (collection_f1.c MenuText_DrawList): fonts D_0056A160, textures from
    the demo work's list at 0x20, entry 0x3B left out, and bilinear filtering (state 0x63) only for pictures
    drawn at their own width (the id ranges the test names can never all hold).
    File 2 only. */
-void func_0054BFF0(MenuText *t, s32 n, u32 color) {
+void MenuText_DrawList(MenuText *t, s32 n, u32 color) {
     s32 tex;
     Box2D b;
     Sprite2D s;
@@ -663,7 +533,7 @@ void func_0054BFF0(MenuText *t, s32 n, u32 color) {
 /* File 2's draw_collection_layout_sprites: n items of 0xE bytes, pictures from font, plain boxes (kind 1) or boxes
    drawn by draw_filled_rectangle (kind 2), then bilinear filtering back on.
    File 2 only. */
-void func_0054BDB0(MenuText2 *t, MenuFont *font, s32 n, u32 color) {
+void draw_collection_layout_spritesF2(MenuText2 *t, MenuFont *font, s32 n, u32 color) {
     s32 tex;
     Box2D b;
     Sprite2D s;
@@ -732,9 +602,9 @@ void func_0054BDB0(MenuText2 *t, MenuFont *font, s32 n, u32 color) {
     flSetRenderState(0x63, 0x10000);
 }
 
-/* func_0054BDB0 with the font's texture ids as given (not from 0x2600).
+/* draw_collection_layout_spritesF2 with the font's texture ids as given (not from 0x2600).
    File 2 only. */
-void func_0054C050(MenuText2 *t, MenuFont *font, s32 n, u32 color) {
+void Layout_DrawSpritesOwnTex(MenuText2 *t, MenuFont *font, s32 n, u32 color) {
     s32 tex;
     Box2D b;
     Sprite2D s;

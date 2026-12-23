@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > sony > libhttp > func_00C0C3E8.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > func_00C0C3E8.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp).
    sceHTTPLibTerminateMemory: shuts the library's own allocator down when it is the one in use. */
 

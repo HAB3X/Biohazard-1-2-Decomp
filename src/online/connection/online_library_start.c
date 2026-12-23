@@ -5,10 +5,9 @@
 
 #include "capcom/types_4.h"
 #include "cngnet.h"
+#include "online_connection_decls.h"
 
-extern CNGLIB cng_net_lib_w;
 
-void CnInetNetworkAveTcpEnvSet(s8 v);
 
 /* CnInetNetworkInitialize_online: in-game network, network initialize online.
    Switches the online network library on and sets its status to 2.

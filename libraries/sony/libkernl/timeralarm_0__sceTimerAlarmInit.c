@@ -20,8 +20,8 @@ extern Alarm timerAlarms[TIMER_ALARMS];
 
 extern Alarm *freeAlarms;
 
-// src: DW4 src/sony/libkernl/timeralarm.c _sceTimerAlarmInit
-int _sceTimerAlarmInit(void)  {
+// src: DW4 src/sony/libkernl/timeralarm.c _InitAlarm
+int _InitAlarm(void)  {
     int i;
     freeAlarms = timerAlarms;
     for (i = TIMER_ALARMS - 1; i >= 0; i--) timerAlarms[i].next = &timerAlarms[i + 1];

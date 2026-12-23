@@ -1,4 +1,4 @@
-/* BOTH GAMES | online > lobby > talking to the server > cnlbsg.c */
+/* FILE 1 JP/US + FILE 2 ONLY | online > lobby > talking to the server > cnlbsg.c */
 /* NETWK.BIN: more of the lobby client:
  * - the login messages: the key and password pair, the first data, the user id, the echo and login finished;
  * - chat: messages and binaries to everyone or to one user (cnLBS_Get_ChatMessage, cnLBS_Get_ChatBinary);
@@ -16,15 +16,18 @@
 #include "common.h"
 #include "capcom/lbnet_proto.h"
 #include "netwk_ver.h"
+#include "lobby_talking_to_the_server_types.h"
+#include "cnlbsg_decls.h"
+#include "capcom/lobby_cmd.h"
 
 /* __cnet_SendSet_ConnectionPair: lobby client, send set connection pair.
    Answers the server's 0x6101 with the encoded key and the password of the login.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AB430
 void __cnet_SendSet_ConnectionPair(void) {
-    char code[0x10];
+    char code[16];
 
-    SetSendCommand(&send_work, 0xD);
+    SetSendCommand(&send_work, LOBBY_CMD_CONNECTION_PAIR);
     mmbbc_encode(code, CnetSys_w.login.key, (((send_work.seq_h << 8) & 0xFFFF) + send_work.seq_l) & 0xFFFF);
     SetSendData16(&send_work, 0xA);
     SetSendStringData(&send_work, code, 0xA);
@@ -35,54 +38,51 @@ void __cnet_SendSet_ConnectionPair(void) {
 
 /* __cnet_SendSet_LoginFinish: lobby client, send set login finish.
    Tells the server that the login is done (0x6141).
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AB680
 void __cnet_SendSet_LoginFinish(void) {
-    SetSendCommand(&send_work, 0x1A);
+    SetSendCommand(&send_work, LOBBY_CMD_LOGIN_FINISH);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
 }
 
 /* __cnet_SendSet_TelephoneNumber: lobby client, send set telephone number.
    Answers the server's 0x6102 with the telephone number.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AB6C0
 void __cnet_SendSet_TelephoneNumber(void) {
-    SetSendCommand(&send_work, 0xF);
+    SetSendCommand(&send_work, LOBBY_CMD_TELEPHONE_NUMBER);
     SetSendStringData2(&send_work, CnetSys_w.login.tel, strlen(CnetSys_w.login.tel) & 0xFFFF);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
 }
 
 /* Registers the user's mini data (request 0x6190); returns the packet's sequence number.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AB720
 int __cnet_SendSet_MiniDataRegist(int data, int len) {
-    int seq = SetSendCommand(&send_work, 0x21) & 0xFFFF;
+    int seq = SetSendCommand(&send_work, LOBBY_CMD_MINI_DATA_REGIST) & 0xFFFF;
     SetSendStringData2(&send_work, data, len);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
     return seq;
 }
 
-extern char D_005F2E20[];
-
 /* __cnet_SendReq_EchoPacket: request to the lobby server, echo packet.
    Sends an echo (request 0x600E) and restarts the count until it comes back.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AB7A0
 void __cnet_SendReq_EchoPacket(void) {
     CnetSys_w.rcnt = 0;
-    SetSendCommand(&send_work, 0xA);
+    SetSendCommand(&send_work, LOBBY_CMD_ECHO);
     SetSendStringData2(&send_work, D_005F2E20 /* "0" */, 1);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
 }
 
-void __cnet_SendReq_MatchGameRule();
 
 /* Reads the users the login server returned, three at most: the id, handle and mini data of each.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 NetLogin_ReadCharas
 int __cnet_Recv_UserIDandHandle(void) {
     u8 n;
@@ -105,15 +105,14 @@ int __cnet_Recv_UserIDandHandle(void) {
 
 /* _cnet_RecvFromLbs_AnswerPersonalDataChange: message from the lobby server, answer personal data change.
    The answer to request 0x6181: reports the result to the request's callback.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void _cnet_RecvFromLbs_AnswerPersonalDataChange(void) {
     _cnet_Return_CallBack(0);
 }
 
 /* Enters the room's match (enter 1) or takes the entry back (enter 0); the callback gets the server's answer.
    Returns the request's slot, -1 when none is free.
-   Both games. */
-// src: MH1-SYM 0x005ABF90 cnLBS_MatchEntry has this code (the name waits for the callers' owner)
+   File 1 JP/US + File 2 only. */
 int Lobby_AskMatchEntry(int enter, int cb) {
     int slot = __cnetSub_Set_BgProcess(1, 0, cb);
 
@@ -126,7 +125,7 @@ int Lobby_AskMatchEntry(int enter, int cb) {
 
 /* _cnet_RecvFromLbs_MatchBattleCode: message from the lobby server, match battle code.
    The match's answer 0x6915: keeps its string and asks for the game rule.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AC690 (same shape as MH1's _cnet_RecvFromLbs_MatchBattleCode; calls __cnet_SendReq_MatchGameRule)
 void _cnet_RecvFromLbs_MatchBattleCode(void) {
     CNET_RES res;
@@ -146,11 +145,10 @@ void _cnet_RecvFromLbs_MatchBattleCode(void) {
     }
 }
 
-void __cnet_SendReq_MatchMcsIpAddr();
 
 /* _cnet_RecvFromLbs_MatchGameRule: message from the lobby server, match game rule.
    The match's game rule (0x6914): keeps its string and asks for the game server.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AC720 (same shape as MH1's _cnet_RecvFromLbs_MatchGameRule; calls __cnet_SendReq_MatchMcsIpAddr)
 void _cnet_RecvFromLbs_MatchGameRule(void) {
     CNET_RES res;
@@ -171,7 +169,7 @@ void _cnet_RecvFromLbs_MatchGameRule(void) {
 }
 
 /* The answer to a chat message to one user: reports the result to the request's callback.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005ABD10
 void _cnet_RecvFromLbs_AnswerChatMessageTU(void) {
     _cnet_Return_CallBack(0);
@@ -179,7 +177,7 @@ void _cnet_RecvFromLbs_AnswerChatMessageTU(void) {
 
 /* _cnet_RecvFromLbs_MatchStart: message from the lobby server, match start.
    The match starts: raises event 1.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005ABF80
 void _cnet_RecvFromLbs_MatchStart(void) {
     _cnetEvent_JumpCallBack(1, 0);
@@ -187,10 +185,10 @@ void _cnet_RecvFromLbs_MatchStart(void) {
 
 /* __cnet_SendReq_PersonalDataChange: request to the lobby server, personal data change.
    Asks to change the personal data (request 0x6181); returns the packet's sequence number.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005A3470
 int __cnet_SendReq_PersonalDataChange(void) {
-    int seq = SetSendCommand(&send_work, BY_GAME(0xAD, 0xB1)) & 0xFFFF;
+    int seq = SetSendCommand(&send_work, LOBBY_CMD_PERSONAL_DATA_CHANGE) & 0xFFFF;
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
     return seq;
@@ -198,7 +196,7 @@ int __cnet_SendReq_PersonalDataChange(void) {
 
 /* _cnet_RecvFromLbs_NoticePatchStart: message from the lobby server, notice patch start.
    The server starts to send a patch: reads what it is and starts at the beginning of the download buffer.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005ACC20
 void _cnet_RecvFromLbs_NoticePatchStart(void) {
     if (CnetSys_w.burst[0].state != 0) {
@@ -217,10 +215,10 @@ void _cnet_RecvFromLbs_NoticePatchStart(void) {
 }
 
 /* Reads a patch's two names, version and size from the received packet.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005ACCA0
 void __cnet_Recv_PatchStart(void) {
-    char b[0x18];
+    char b[24];
 
     memset(b, 0, 0x18);
     GetRecvData32(&CnetSys_w.patch_size, GetRecvData32(&CnetSys_w.patch_ver,
@@ -232,7 +230,7 @@ void __cnet_Recv_PatchStart(void) {
 }
 
 /* Appends a part of a patch to the download buffer.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005ACD90
 void __cnet_Recv_PatchData(void) {
     u16 a;
@@ -244,7 +242,7 @@ void __cnet_Recv_PatchData(void) {
 
 /* _cnet_RecvFromLbs_RequestPatchFinish: message from the lobby server, request patch finish.
    The patch is complete: checks its sum and gives the login's callback result 3, or 9 when it is wrong.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005ACEB0
 void _cnet_RecvFromLbs_RequestPatchFinish(void) {
     CNET_RES res;
@@ -264,7 +262,7 @@ void _cnet_RecvFromLbs_RequestPatchFinish(void) {
 
 /* cnLBS_Get_PatchInformation: lobby server request, get patch information.
    Gives the patch's version and its two names.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005ACFC0
 int cnLBS_Get_PatchInformation(u8 *p) {
     memset(p, 0, 0x1C);
@@ -274,9 +272,11 @@ int cnLBS_Get_PatchInformation(u8 *p) {
     return 0;
 }
 
-/* Ends a received packet: a notice raises event arg, an answer gives the result to the request's callback.
+/* _cnet_Return_CallBack: lobby client, return call back.
+   Ends a received packet: a notice raises event arg, an answer gives the result to the request's callback.
    match: an old-style definition, as in Monster Hunter's source; lbnet_proto.h declares it without a prototype, so
-   callers' arguments arrive promoted to int. */
+   callers' arguments arrive promoted to int.
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AD1B0
 void _cnet_Return_CallBack(arg)
 int arg; {
@@ -300,7 +300,7 @@ int arg; {
 }
 
 /* Clears the burst slots.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AD260
 void cnLBS_Init_LobbyBgBurstProcess(void) {
     memset(CnetSys_w.burst, 0, sizeof(CnetSys_w.burst));
@@ -308,7 +308,7 @@ void cnLBS_Init_LobbyBgBurstProcess(void) {
 
 /* Frees a request's slot and calls its callback: mode 1 finds it by the packet's sequence number, mode 2 takes slot.
    Returns the slot, -1 when there is none.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AD310
 int __cnetSub_Return_BgProcess(CNET_RES res, int mode, int slot) {
     if (mode == 1) {
@@ -335,7 +335,7 @@ int __cnetSub_Return_BgProcess(CNET_RES res, int mode, int slot) {
 }
 
 /* Runs the requests and burst jobs that have work to do each frame.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AD440
 void __cnetSub_Run_BgProcess(void) {
     int i;
@@ -358,21 +358,20 @@ void __cnetSub_Run_BgProcess(void) {
 
 /* __cnet_SendReq_MatchRejection: request to the lobby server, match rejection.
    Refuses the match (0x6918); returns the packet's sequence number.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005ACB00
 int __cnet_SendReq_MatchRejection(void) {
-    int seq = SetSendCommand(&send_work, BY_GAME(0xA8, 0xAC)) & 0xFFFF;
+    int seq = SetSendCommand(&send_work, LOBBY_CMD_MATCH_REJECTION) & 0xFFFF;
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
     return seq;
 }
 
 /* match: a seven-byte result; with the eight bytes of CNET_RES _cnet_RecvFromLbs_MatchJoin and _MatchPlSide differ */
-typedef struct { s8 val; u8 pad[6]; } R7;
 
 /* _cnet_RecvFromLbs_AnswerPersonalRecordHeader: message from the lobby server, answer personal record header.
    The header of the player's record: how many parts it has, 2 at least, and their types.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AAFC0
 void _cnet_RecvFromLbs_AnswerPersonalRecordHeader(void) {
     u8 n;
@@ -399,7 +398,7 @@ void _cnet_RecvFromLbs_AnswerPersonalRecordHeader(void) {
 
 /* _cnet_RecvFromLbs_AnswerPersonalRecordData: message from the lobby server, answer personal record data.
    One entry of the player's record: its numbers and, for part 1, the ids and handles of two groups of three users.
-   File 1 only. */
+   File 1 JP/US only. */
 // src: MH1 0x005AB0C0
 void _cnet_RecvFromLbs_AnswerPersonalRecordData(void) {
     u8 a;
@@ -435,7 +434,7 @@ void _cnet_RecvFromLbs_AnswerPersonalRecordData(void) {
 }
 
 /* The text and six bytes of one entry of the player's record.
-   File 1 only. */
+   File 1 JP/US only. */
 // src: MH1 0x005AB310
 void _cnet_RecvFromLbs_AnswerPersonalRecordVide(void) {
     u8 a;
@@ -456,34 +455,34 @@ void _cnet_RecvFromLbs_AnswerPersonalRecordVide(void) {
 
 /* __cnet_SendSet_FirstData: lobby client, send set first data.
    Answers the server's 0x6103 with the first data of the login.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AB4F0
 void __cnet_SendSet_FirstData(void) {
     CNET_FIRSTDATA *first = &CnetSys_w.firstdata;
 
-    SetSendCommand(&send_work, 0x11);
-    SetSendData8(&send_work, ((u8 *)first)[0]);
-    SetSendData8(&send_work, ((u8 *)first)[1]);
-    SetSendData8(&send_work, ((u8 *)first)[2]);
-    SetSendStringData2(&send_work, &first->h[2], 0xA);
-    SetSendData16(&send_work, (u16)first->h[10]);
-    SetSendData16(&send_work, (u16)first->h[11]);
-    SetSendData16(&send_work, (u16)first->h[12]);
-    SetSendData16(&send_work, (u16)first->h[13]);
-    SetSendData16(&send_work, (u16)first->h[14]);
-    SetSendData16(&send_work, (u16)first->h[15]);
-    SetSendData16(&send_work, (u16)first->h[16]);
-    SetSendData16(&send_work, (u16)first->h[17]);
+    SetSendCommand(&send_work, LOBBY_CMD_FIRST_DATA);
+    SetSendData8(&send_work, first->x00[0]);
+    SetSendData8(&send_work, first->x00[1]);
+    SetSendData8(&send_work, first->x00[2]);
+    SetSendStringData2(&send_work, first->version, 0xA);
+    SetSendData16(&send_work, first->state[0]);
+    SetSendData16(&send_work, first->state[1]);
+    SetSendData16(&send_work, first->state[2]);
+    SetSendData16(&send_work, first->state[3]);
+    SetSendData16(&send_work, first->state[4]);
+    SetSendData16(&send_work, first->state[5]);
+    SetSendData16(&send_work, first->state[6]);
+    SetSendData16(&send_work, first->state[7]);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
 }
 
 /* __cnet_SendReq_UserID: request to the lobby server, user ID.
    Sends the id and handle of the user who logs in (request 0x6132).
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AB600
 void __cnet_SendReq_UserID(void) {
-    SetSendCommand(&send_work, 0x16);
+    SetSendCommand(&send_work, LOBBY_CMD_USER_ID);
     SetSendStringData2(&send_work, CnetSys_w.login_users[3].id, 6);
     SetSendStringData2(&send_work, CnetSys_w.login_users[3].handle, strlen(CnetSys_w.login_users[3].handle) & 0xFFFF);
     SetSendCommandLen(&send_work);
@@ -491,7 +490,7 @@ void __cnet_SendReq_UserID(void) {
 }
 
 /* Reads the id the server gives the user who logs in.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AB8D0
 int __cnet_Recv_UserID(void) {
     GetRecvDataOption3(CnetSys_w.login_users[3].id, 8, &recv_work);
@@ -500,10 +499,10 @@ int __cnet_Recv_UserID(void) {
 
 /* __cnet_SendSet_ChatMessage: lobby client, send set chat message.
    Sends a chat line: len bytes of text, then its kind.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AB960
 void __cnet_SendSet_ChatMessage(int kind, int text, int len) {
-    SetSendCommand(&send_work, BY_GAME(0xDE, 0xE3));
+    SetSendCommand(&send_work, LOBBY_CMD_CHAT_MESSAGE);
     SetSendStringData2(&send_work, text, len);
     SetSendData8(&send_work, kind);
     SetSendCommandLen(&send_work);
@@ -512,17 +511,17 @@ void __cnet_SendSet_ChatMessage(int kind, int text, int len) {
 
 /* cnLBS_MatchStart: lobby server request, match start.
    Asks the server to start the match (0x6508).
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AC090
 int cnLBS_MatchStart(void) {
-    SetSendCommand(&send_work, BY_GAME(0x9C, 0xA0));
+    SetSendCommand(&send_work, LOBBY_CMD_MATCH_START);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
     return 0;
 }
 
 /* Starts to read the match's information in burst slot 7; -1 when it is already running.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AC0D0
 int cnLBS_Read_MatchInfomation(int cb) {
     if (CnetSys_w.burst[7].state == 0) {
@@ -539,7 +538,7 @@ int cnLBS_Read_MatchInfomation(int cb) {
 
 /* _cnet_RecvFromLbs_MatchJoin: message from the lobby server, match join.
    The number of players in the match (0x6911): keeps it and asks for the player's own side.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AC150
 void _cnet_RecvFromLbs_MatchJoin(void) {
     u8 v;
@@ -562,7 +561,7 @@ void _cnet_RecvFromLbs_MatchJoin(void) {
 }
 
 /* The player's side in the match (0x6912), from 1: keeps it from 0 and asks about the first player.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AC1E0
 void _cnet_RecvFromLbs_MatchPlSide(void) {
     u8 v;
@@ -589,7 +588,7 @@ void _cnet_RecvFromLbs_MatchPlSide(void) {
 }
 
 /* The game server's address and port (0x6916): keeps them and ends the match information.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AC7B0
 void _cnet_RecvFromLbs_MatchGameServerAddr(void) {
     CNET_RES res;
@@ -613,37 +612,37 @@ void _cnet_RecvFromLbs_MatchGameServerAddr(void) {
 
 /* __cnet_SendReq_MatchJoin: request to the lobby server, match join.
    Asks how many players the match has (request 0x6911); returns the packet's sequence number.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AC8D0
 int __cnet_SendReq_MatchJoin(void) {
-    int seq = SetSendCommand(&send_work, BY_GAME(0x9E, 0xA2)) & 0xFFFF;
+    int seq = SetSendCommand(&send_work, LOBBY_CMD_MATCH_JOIN) & 0xFFFF;
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
     return seq;
 }
 
 /* Asks for the player's side in the match (request 0x6912).
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AC920
 void __cnet_SendReq_MatchPlSide(int side) {
-    SetSendCommand(&send_work, BY_GAME(0xA0, 0xA4));
+    SetSendCommand(&send_work, LOBBY_CMD_MATCH_PL_SIDE);
     SetSendData8(&send_work, side);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
 }
 
 /* Asks for the information of one player of the match (request 0x6913).
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AC980
 void __cnet_SendReq_MatchOpponentInfo(int index) {
-    SetSendCommand(&send_work, BY_GAME(0xA4, 0xA8));
+    SetSendCommand(&send_work, LOBBY_CMD_MATCH_OPPONENT_INFO);
     SetSendData8(&send_work, index);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
 }
 
 /* Copies out the match's information.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005ACB50
 int cnLBS_Get_MatchInfomation(CNET_W5D4 *d) {
     *d = CnetSys_w.matchinfo;
@@ -652,7 +651,7 @@ int cnLBS_Get_MatchInfomation(CNET_W5D4 *d) {
 
 /* cnLBS_Get_GameServerAddress: lobby server request, get game server address.
    Gives the game server's address and its port, the port in network byte order.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005ACB90
 void cnLBS_Get_GameServerAddress(u32 *addr, u16 *port) {
     int p;
@@ -672,7 +671,7 @@ void cnLBS_Get_GameServerAddress(u32 *addr, u16 *port) {
 
 /* cnLBS_Get_ChatMessage: lobby server request, get chat message.
    Copies out the received chat message.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AB920
 void cnLBS_Get_ChatMessage(CNET_CHAT *d) {
     *d = CnetSys_w.chat;
@@ -680,7 +679,7 @@ void cnLBS_Get_ChatMessage(CNET_CHAT *d) {
 
 /* _cnet_RecvFromLbs_NoticeChatMessage: message from the lobby server, notice chat message.
    A chat message: keeps the sender, the text and its last four bytes and raises event 5.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AB9F0
 void _cnet_RecvFromLbs_NoticeChatMessage(void) {
     memset(&CnetSys_w.chat, 0, sizeof(CnetSys_w.chat));
@@ -692,7 +691,7 @@ void _cnet_RecvFromLbs_NoticeChatMessage(void) {
 
 /* cnLBS_Get_ChatBinary: lobby server request, get chat binary.
    Copies out the received binary message.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005ABAC0
 void cnLBS_Get_ChatBinary(CNET_B308 *d) {
     *d = CnetSys_w.chatbin;
@@ -700,7 +699,7 @@ void cnLBS_Get_ChatBinary(CNET_B308 *d) {
 
 /* _cnet_RecvFromLbs_NoticeChatBinary: message from the lobby server, notice chat binary.
    A binary message: keeps the sender and the data and raises event 0xC.
-   File 1 only. */
+   File 1 JP/US only. */
 // src: MH1 0x005ABB70
 void _cnet_RecvFromLbs_NoticeChatBinary(void) {
     GetRecvDataOption3(&CnetSys_w.chatbin.b[8], 0x300, GetRecvDataOption3(&CnetSys_w.chatbin, 8, &recv_work));
@@ -708,7 +707,7 @@ void _cnet_RecvFromLbs_NoticeChatBinary(void) {
 }
 
 /* A chat message from one user: keeps the sender, the text and its last four bytes and raises event 0x2A.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005ABD20
 void _cnet_RecvFromLbs_NoticeChatMessageTU(void) {
     memset(&CnetSys_w.chat, 0, sizeof(CnetSys_w.chat));
@@ -720,7 +719,7 @@ void _cnet_RecvFromLbs_NoticeChatMessageTU(void) {
 
 /* __cnet_Return_MatchInformation: lobby client, return match information.
    Ends the match information and calls its callback; on an error the match is refused first.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH1 0x005AC860
 void __cnet_Return_MatchInformation(CNET_RES res) {
     if (res.val == -1) {

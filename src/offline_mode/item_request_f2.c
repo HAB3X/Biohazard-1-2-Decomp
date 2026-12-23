@@ -7,23 +7,15 @@
    does the same in single.c, and the online code has its own twin in src/online/game_session/aq_msg.c. */
 #include "common.h"
 #include "offline_item_request.h"
+#include "game_items_decls.h"
+#include "offline_mode_decls.h"
+#include "gamedecl.h"
 
 #define AQPLAYER_SIZE 4352      /* File 2's player record */
 
 extern u8 D_47BF12[][AQPLAYER_SIZE];    /* each player's room byte */
-extern u8 gGamePlayerNo[];                 /* this console's player */
 
-s32 func_00821C30(s32 player);          /* whether the player is the room's first owner */
-s32 ItemSlot_IsReservedByOther(u8 item, u8 who);
-void ItemSlot_Reserve(u8 item, u8 who);
-void ItemSlot_Release(u8 item, u8 who);
 /* declared without arguments on purpose: its arguments (to, answer, request) then pass as they are, not narrowed */
-void send_item_request_reply();
-s32 func_68B700(u8 item, u16 n, u8 who);    /* claims a room object's secondary direction */
-void func_68B880(u8 item, u8 who);          /* clears that claim */
-s32 func_68AAE0(u8 item, u8 who);           /* whether the object's counter is below its capacity */
-void func_68AA40(u8 item, u8 who);          /* counts it up */
-void func_68AA90(u8 item, u8 who);          /* counts it down */
 
 /* Answers the request record d that player idx sent. With x nonzero a request is granted only if its room is the room
    of this console's player and that player is the room's first owner; with x 0 every request is granted. Kinds 1, 3, 4

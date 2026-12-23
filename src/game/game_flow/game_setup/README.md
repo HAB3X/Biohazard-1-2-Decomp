@@ -13,22 +13,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Msg_RunFrame` | Runs what is due this frame in the messages being shown (a cue, actions, vibrations), counts the cue down and advances the message clock by one frame, or by ... |
-| `S32Val` | Read through a call so the argument is loaded first |
+| `Identity_S32` | Read through a call so the argument is loaded first |
 | `Msg_StartDueCues` | Starts the next cue of the loaded messages once the message clock reaches its time: its caption lines are shown for the cue's duration |
 | `Msg_RunDueActions` | Runs each action of the loaded messages whose time has come, once: kind 0 retires the entry, kind 1 sets the scene flag table and the camera's two words, kind ... |
 | `MsgPlay_RunDueActions` | Same as Msg_RunDueActions, timed by the message work that gMsgWorkPtr points to (no caller has been found yet, so it is not proven to be the message played in ... |
+| `MsgPlay_StartDueCues` | Same as Msg_StartDueCues, timed by the message work that gMsgWorkPtr points to and reading the lines from the room's speech data (File 2 runs it from a step ... |
 | `Msg_StartDueVibrations` | Starts the controller vibration of each vibration entry whose time has come, once |
 | `MsgPlay_StartDueVibrations` | Same as Msg_StartDueVibrations, timed by the message work that gMsgWorkPtr points to (no caller has been found yet) |
 | `Msg_TickCue` | Counts the running cue's duration down and clears the cue when it reaches 0 |
-
-### [event_message_cues_f1.c](event_message_cues_f1.c)
-
-**File 1 only.**
-
-| Function | What it does |
-|---|---|
-| `S32Val` | Read through a call so the argument is loaded first |
-| `MsgPlay_StartDueCues` | Same as Msg_StartDueCues, timed by the message work that gMsgWorkPtr points to and reading the lines from the room's speech data (no caller has been found yet) |
 
 ### [event_message_scene.c](event_message_scene.c)
 
@@ -80,6 +72,7 @@ Drafts that do not match the game yet: `MsgSet_LoadMoves`, `configure_scene_acto
 | `Msg_ClearQueue` | Empties the message queue, clears the message work and the players' acknowledgement bits |
 | `func_005C25E0` | Empty function |
 | `func_005C5670` | Empty function |
+| `Char_IsBusyForItem` | Tells whether a character is too busy to use an item: not in action 1, or in one of ten steps; a partner in an offline game is free in steps 0 to 11 |
 
 ### [game_setup.c](game_setup.c)
 
@@ -95,6 +88,21 @@ Drafts that do not match the game yet: `MsgSet_LoadMoves`, `configure_scene_acto
 | `Room_ReloadResources` | Loads a room's resources again (for the scenario, room and variant numbers) and gives each player a model slot |
 | `Room_FinishLoading` | Last step of loading a room: motions, enemy caches, NPC models, doors and items, players and sound, then the room's overlay and doors |
 | `Room_ClearForLeaving` | Leaving a room: hides the players, saves the enemy sets and releases models, then clears the callbacks, routes, crowd and contacts |
+
+### [game_setup_from_select.c](game_setup_from_select.c)
+
+| Function | What it does |
+|---|---|
+| `lookup_halfword_from_one_two_matching` | Returns the value for a room from the table of the first matching type, or 0xFFFF when none matches |
+| `Prompt_CachePromptStrings` | Copies ten of the interaction prompt strings into bounded slots, cutting each to 38 characters |
+| `Prompt_ShowMessage` | display_at_most_two_indexed_resource in mode 0 |
+| `Prompt_ShowMessageAndConfirm` | display_at_most_two_indexed_resource in mode 0, then display_two_cached_confirmation_strings |
+| `Prompt_DrawLines` | Draws the first one or two of n text lines at x, y (the second 0x16 lower) in color |
+| `Prompt_StartChoice` | Shows side's message lines (D_0070E280: both marked 0x37) for 15 frames, run by draw_choice_cursor |
+| `Prompt_StepChoice` | The yes/no choice of job j: after its timer, up and down (or the 0x10 button) pick a side, with a sound; the 0x20 button takes it (yes for side 0, else no) |
+| `set_first_matching_record2e_and_emit` | The enemy of group (its number sub in it): unk2E = v, told on |
+| `display_two_cached_confirmation_strings` | Draws the two lines D_0070E280[0] and [1] at (0x188, 0x198) and (0x1D0, 0x198) in color |
+| `Prompt_DrawBox` | Draws a box in color round w by h cells of 24 at x, y |
 
 ### [game_start.c](game_start.c)
 

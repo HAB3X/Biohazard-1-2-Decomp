@@ -7,50 +7,30 @@
 #include "game.h"
 #include "model.h"
 #include "enemy.h"
+#include "collection_f2.h"
+#include "gamedecl.h"
+#include "enemy_placement.h"
+#include "engine_starting_up_decls.h"
+#include "src/game/game_flow/room_change/game_phases.h"
+#include "enemyload_decls.h"
 
-extern s32 gAssetKeyBase;      /* texture id base for the next loads */
 extern u8 *gTextureLoadBuffer;      /* the load buffer */
-extern u8 *gTextureListBuffer;
-extern Slot1468 *D_0023BC84;
 
 void init_model_caches(GameWork *w);
 
 void texset_free_contained_handles(s16 *tex);
 void load_model_textures(u8 group, u16 id, s16 *tex);
-void release_assets_by_key_range(s32 first, s32 n);
-char *build_texture_file_name(s32 id, u32 arg, s32 kind, s32 alt);
 void load_nbd_texture_bundle(const char *name, s16 *tex, s32 base, s32 a);
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
-s32 load_texture_file_by_id(const char *name, s32 id, s32 mode);
-extern char D_00238090[];   /* ".tm2" */
-extern char D_00238138[];   /* "EM\\%s" */
-extern char D_00238140[];   /* "NPC\\%s" */
 static EnemyModel *modelcache_find_by_key(u8 group, u16 id);
 void modelcache_decref_and_free(EnemyModel *m);
-void release_model_parts_and_motion(Slot1468 *m);
-void load_cached_model_files(u16 id, Slot1468 *m, s16 *tex, u32 flags, s32 load, s32 shared, s32 group, Slot1468 *owner);
+void load_cached_model_files(u16 id, Slot1468 *m, s16 *tex, u32 flags, s32 load, s32 shared, s32 group,
+                             Slot1468 *owner);
 void load_nbd_model_sections(const char *name, Slot1468 *m, s16 *tex, s32 base, u32 flags, s32 load, Slot1468 *owner);
-void load_model_materials(Slot1468 *m, void *model, s16 *tex);
-void func_001B1D30(Slot1468 *m);
-void load_model_parts(Slot1468 *m, void *model, u8 mode);
 void load_model_motion_by_id(s32 id, Slot1468 *m, void *motion);
 extern char D_00238098[];   /* ".AMO" */
 extern char D_002380A0[];   /* ".AHI" */
-extern char D_00238148[];   /* "_N.AMO" */
-void release_all_motion_handles(u16 *anims);
 void decode_motion_file_8_groups(u16 *file, EnemyMotions *out, u32 size, s32 per, s32 base);
-extern char D_00238150[];   /* "%se%02d_%03d.bin" */
-extern char D_00238170[];   /* "..\\data\\rom\\motion\\enemy\\" */
-void flCompact(void);
-void set_current_asset_registry_key(s32 base);
-void set_model_load_render_state(void);
-extern u8 D_0048C030[];
 void reconcile_enemy_asset_caches(void);
-extern ThingKind D_00357E60[];
-extern s16 D_0023BB98;
-extern Slot1468 D_0042A2C0[];
-u8 *record_pool_reserve(s32 count, s32 owner);
-void clear_model_part_span(u8 *buf);
 void load_thing_slot_model(u8 kind, u8 slot, u8 n, u8 sub, s32 shared);
 
 /* A 500-anim motion bank (an enemy type's extra motions). */
@@ -64,11 +44,9 @@ typedef struct {
 
 extern EnemyMotions D_0048FDB0[6];
 extern EnemyMotions500 D_0048E620[6];
-extern char *D_00358050[]; /* motion files by def unk2 */
 extern char *D_00358110[]; /* extra motion files (< 50) */
 void assign_enemy_motion_banks(s32 unused, u8 type, u8 variant);
 extern Slot1468 D_003F3090[]; /* the NPCs' models */
-void load_held_item_model(u8 held, u8 model);
 void load_slot_character_model(u8 slot, u8 model, u8 kind, u8 held);
 
 /* Clears the texture, model and motion slots and gives each model slot its buffers in the work memory.
@@ -257,9 +235,9 @@ void texset_free_contained_handles(s16 *tex) {
    @bug: the texture array holds 6 entries, so a seventh id and the end mark -1 are written past its end.
    Both games. */
 void load_model_textures(u8 group, u16 id, s16 *tex) {
-    char dir[0x100];
-    char path[0x100];
-    char line[0x100];
+    char dir[256];
+    char path[256];
+    char line[256];
     s32 size;
     s32 pos;
     s32 n;
@@ -550,15 +528,17 @@ void acquire_model_and_textures(Slot1468 *owner, u16 id, u16 texId, u32 flags, s
     load_enemy_model_and_textures(owner, id, texId, flags, shared);
 }
 
+#pragma push
+#pragma opt_propagation off
 /* Loads a model (load & 0x7F >= 2: its mesh, then its skeleton when for an object; 0x80: the _N
    variant, without one).
    Both games. */
-/* match: opt_propagation off for this function (it keeps the path and the model name in the original's registers); `alt` is
+/* match: opt_propagation off for this function (it keeps the path and the model name in the original's registers);
+   `alt` is
    declared before `base`, and q is set in an if/else. */
-#pragma push
-#pragma opt_propagation off
-void load_cached_model_files(u16 id, Slot1468 *m, s16 *tex, u32 flags, s32 load, s32 shared, s32 group, Slot1468 *owner) {
-    char name[0x100];
+void load_cached_model_files(u16 id, Slot1468 *m, s16 *tex, u32 flags, s32 load, s32 shared, s32 group,
+                             Slot1468 *owner) {
+    char name[256];
     char *path;
     char *p;
     char *q;
@@ -787,12 +767,13 @@ s32 copy_enemy_motion_slot(EnemyMotions *dst, u16 type, s32 kind, u16 a) {
     return 1;
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
 /* Loads type's motion file kind into a free buffer.
-   File 1 only. */
-void load_enemy_motion_variant(u16 type, s16 sub, u8 kind) {
+   match: kind is const. File 2's 16-bit kind is then masked once on entry, as the original is; without it the
+   mask comes at each use and the registers change.
+   Both games. */
+void load_enemy_motion_variant(u16 type, s16 sub, const EnemyMotionKind kind) {
     EnemyMotionSlot *s;
-    char name[0x100];
+    char name[256];
     s32 size;
 
     s = find_enemy_motion_slot(type, kind);
@@ -885,8 +866,8 @@ void collect_npc_cache_ids(u16 *models, u16 *texs) {
 #ifdef NON_MATCHING /* not matching, and not checked instruction by instruction: some offsets, constants or calls read
    differently from the original */
 void reconcile_enemy_asset_caches(void) {
-    u16 models[0x10];
-    u16 texs[0x10];
+    u16 models[16];
+    u16 texs[16];
     u16 motions[4][2];
     ThingDef *defs;
     ThingDef *d;
@@ -1000,8 +981,8 @@ void reconcile_enemy_asset_caches(void) {
    need.
    Both games. */
 void release_unused_npc_models(void) {
-    u16 models[0x10];
-    u16 texs[0x10];
+    u16 models[16];
+    u16 texs[16];
     u16 *tex;
     u8 *texEntry;
     s32 i;

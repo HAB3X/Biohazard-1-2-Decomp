@@ -1,4 +1,4 @@
-/* BOTH GAMES | online > lobby > menus > online_front_end_small.c */
+/* FILE 1 JP/US + FILE 2 ONLY | online > lobby > menus > online_front_end_small.c */
 /* NETWK.BIN: short functions of the online front end. */
 #include "common.h"
 #include "capcom/types_4.h"
@@ -10,100 +10,68 @@
 #include "model.h"
 #include "options.h"
 #include "netwk_widget.h"
+#include "netwk_cnfwork.h"
 #include "netwk_ver.h"
 #include "vu0.h"
-#define lpSKey D_0023C050
-typedef struct { s16 unk0; u8 unk2[2]; f32 unk4[3]; f32 unk10; } NetArea;
+#include "actor_step.h"
+#include "crow_actions.h"
+#include "game_setup.h"
+#include "actor_motion_step.h"
+#include "online_connection_decls.h"
+#include "online_decls.h"
+#include "online_game_session_decls.h"
+#include "online_lobby_chat_decls.h"
+#include "online_lobby_decls.h"
+#include "online_lobby_network_settings_decls.h"
+#include "lobby_web_pages_browser_steps_decls.h"
+#include "shared_decls.h"
+#include "shared_types.h"
+#include "capcom/lobby_f.h"
+#include "cri/string_2.h"
+#include "src/engine/memory_cards/save_work.h"
+#include "lobby_lights_and_grid_f1_decls.h"
+#include "src/game/game_flow/room_change/game_phases.h"
+#include "enemy_splash.h"
+#include "online_front_end_small_externs.h"
+#include "capcom/common_9.h"
+#include "capcom/cnet_login.h"
+#include "enums/actor_type.h"
 struct NetCamSpot;
-typedef struct { u8 unk0[4]; struct NetCamSpot *unk4; f32 *unk8; NetArea *unkC; } NetAreaList;
-extern NetAreaList *D_0062EAF8[];
+/* What D_0062EAF8[0] points at here: the lobby area's camera spots, a float table and the area itself. */
+typedef struct { u8 unk0[4]; struct NetCamSpot *unk4; f32 *unk8; NetArea *unkC; } NetAreaScene;
+extern NetAreaScene *D_0062EAF8[];
 #define NULL 0
-extern s32 D_003065F4[];
 
-extern s8 D_0062E64A[];
-extern s8 D_0062E64B[];
-void func_00540500();
-void func_005407F0(u8 *o);
-int func_00541270();
+void FrontEnd_RunFrame();
+void FrontEnd_RunFirstStep(u8 *o);
+int TopMenu_RunStep();
 int reset_to_frontend_mode_11();
-void clear_fade_work(void);
-extern s32 gNetPad[];
-extern s32 D_0062EB70[];
-extern s32 D_0062EB74[];
-extern s8 D_0062EBA8[];
-/* match: volatile makes func_00552880 reload the progress after each use, as the original does. */
-extern volatile f32 D_0062EB9C[];
 
 void *memset(void *, s32, u32);
-void *memcpy(void *, const void *, u32);
-extern u8 D_008B90A0[];
-extern s8 D_0023C290;
-extern s8 D_0023C0BC;
-extern u8 D_008B5440[];
-extern u8 CNFile[], tmp_friend_data[], Friend_data[];
-extern s32 D_005D6080[];
-void SoftKeyboard_exit(void);
-void func_00540820(NetFrontWork *w);
-#ifdef VERSION_F2
-void Lobby_StepEnterLevels(NetF2Work *w);
-#endif
-void set_second_font_color(s32);
-void set_font_glyph_sizes(s32, s32);
-s32 Net_fade_execute(s16, s32, s16);
-int Net_fade_check(void);
+void PlazaList_RunTask(NetFrontWork *w);
 s32 read_profile_blob_signed_mode_byte(void);
-extern u8 *D_0062EAFC[];
-extern s8 D_0062EBA8[], D_0062E66E[], D_0062E66D[];
-#ifdef VERSION_F2
-extern s8 D_0062E237[];
-#endif
-extern u8 D_005DB040[][24];
-extern u8 D_0062DCE8[], D_006294A2[], softkeyboard[];
-extern u8 gSystemSave[];
-extern u8 *D_0023C050;
 void dispatch_eight_lobby_avatar_action_modes(u8 *);
 void set_avatar_action(s8 *, s32);
 void run_chosen_popup_item(s8 *);
 void load_lobby_sound_bank(s32);
-void hk_get_key_state(u8 *);
-void stop_stream_channel(s32);
-void func_0055EC90(void *);
+void Cnet_GetAnnexPlayerCount(void *);
 
-char *strcpy(char *, const char *);
-void FlushCache(s32);
-extern s8 gNetFront[], gNetFrontStep[];
-extern u8 gNetFrontServerMessage[];
-extern s8 gBrowserTopMode;
-extern s32 gOptionsWorkMemory[], D_003065F4[];
-extern s32 D_0062DCD8[], D_0062DCE0[];
-extern u8 D_0062DCEA[];
 void cnLBS_Get_ServerMessage(void *);
 void clear_overlay_callback_pool(void);
 void stop_music(void);
-void func_0034AAE0(void);
-void Browser_SetWorkArea();
-void Browser_Start(u8 mode);
 void fade_screen_in(s32 id, s32 a1);
 s32 is_fade_idle(void);
 s32 load_lobby_dictionary_into_workspace(void);
-void func_0059A740(s32, s32);
-void cnLBS_Init_LobbyBgProcess(void);
-void cnLBS_Init_LobbyBgBurstProcess(void);
-s32 rescache_lookup_current(s32);
-s32 flReloadTexture(s32 n, s32 *handles);
-void flSetRenderState(s32 cmd, u32 arg);
-typedef struct CNET_RES { s8 val; s8 id; u8 _pad02[6]; } CNET_RES;
 
 #define F(T, p, o) (*(T *)((u8 *)(p) + (o)))
-void flCalcTransSI();
 typedef struct { f32 x, y, z; } VEC3;
 s32 find_nearby_interaction_trigger(u8 *);
 void Avatar_SetMotion(u8 *, u16, f32, f32);
 void set_animation_layer_flags(u8 *);
 s32 animation_event_crosses_frame(u8 *, s32, f32, f32);
 
-extern s16 gLobbyDialogGrow[];
 #ifndef VERSION_F2
+/* File 1 JP/US only. */
 u8 D_005D6200[15][0xF] = {
     { 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
     { 6, 3, 4, 12, 11, 6, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
@@ -122,50 +90,40 @@ u8 D_005D6200[15][0xF] = {
     { 8, 2, 3, 5, 10, 12, 11, 6, 7, 7, 7, 0, 0, 0, 0 },
 };
 #endif
-extern u8 D_005D62E8[];
 void request_bank12_random_actor_sound(u8 *);
 void request_bank12_actor_sound(s32, u8 *);
 u8 *allocate_first_free_overlay_callback(void);
-void Avatar_HoldAction();
 
-typedef struct { f32 x, y, z; } NetCamVec;
-extern NetCamVec gCameraPos[], gCameraTarget[];
-typedef struct MenuTask { s8 active; s8 unk1; u8 pad2[0xA]; void (*fn)(struct MenuTask *); u8 pad10[0x1C]; s32 unk2C; u8 pad30[4]; s32 unk34; u8 pad38[BY_GAME(0x14, 0x1C)]; } MenuTask;
+typedef struct MenuTask {
+    s8 active;
+    s8 shown;           /* 0x01: drawn only while this and active are set */
+    u8 pad2[0xA];
+    void (*fn)(struct MenuTask *);
+    u8 pad10[0x1C];
+    s32 unk2C;
+    s32 layer;          /* 0x30: the drawing pass it is drawn in (draw_overlay_pool_and_avatars) */
+    s32 unk34;
+    u8 pad38[BY_GAME(0x14, 0x1C)];
+} MenuTask;
 extern MenuTask D_00639AF0[];
 char D_005ED800[] = "data/rom/netwk/biodic.dic";
-extern u8 D_0063ADF0[][0x1F44];
-extern s8 gNetFront[], D_0062E681[], D_0062E776[];
-s32 sprintf(char *, const char *, ...);
 s32 gfx_decode_image_dispatch(char *, s32, s32, s32);
 void release_char_motion_record(void *);
-void flCompact(void);
-s32 query_stream_channel(s32, s32);
-void start_ADXT_archive_member(s32, s32, s32);
 typedef struct { char from[8]; char x[0x14]; char msg[0x100]; u8 a, b, c, d; } ChatMsg;
 void cnLBS_Get_ChatMessage(ChatMsg *);
-void ChatLog_AddMessage(char *, char *, char *, s32, s32, s32, s32);
 
-extern u8 D_006397AC[], D_006397AD[], D_006397BE[];
-extern s8 gNetFront[], D_0062EB91[], D_0062E776[], D_0062E688[];
-extern u8 D_0062DA00[], D_0062BED0[], PlazaInfo[];
 void cnLBS_Get_RecvMessage(void *, void *, void *);
-void cnetGet_Room_LastRecvNumber(u16 *);
 s32 Lobby_ReadPlazaJoinedUsers(u16, void *);
 s32 Lobby_ReadLobbyJoinedUsers(u16, void *);
 s32 Lobby_ReadRoomName(u16, void *);
 s32 Lobby_ReadRoomJoinedUsers(u16, void *);
-s32 cnLBS_Get_LobbyStatus(u16, void *);
 
-extern s8 gNetFront[], D_0062E681[], D_0062E689[], gNetFrontStep2[], D_0062EBA9[];
-extern u8 D_0062E682[], D_0062E684[];
-extern s32 D_0062EB70[], D_0062EB74[];
 void cnLBS_Get_MatchEntryJoinUser(u16, void *, void *);
 typedef struct { s32 kind; s32 val; } ChatBinHead;
 typedef struct { u8 head[8]; ChatBinHead h; u8 rest[0x300]; } ChatBin;
 void cnLBS_Get_ChatBinary(ChatBin *);
-void func_005B30A0(ChatBin *);
-void enter_screen_mode(s32);
-void func_0054F0E0(u8 *);
+void Chat_AppendChunk(ChatBin *);
+void Caption_DrawFromTable(u8 *);
 
 s32 select_avatar_interaction(u8 *);
 s32 select_avatar_half_turn(u8 *);
@@ -173,7 +131,6 @@ s32 select_avatar_walk_action(u8 *, s32);
 s32 select_avatar_turn_action(u8 *);
 void rotate_avatar_heading(u8 *);
 f32 distance_between_points_ignoring_y(f32 *, f32 *);
-void create_predefined_modal_text_callback();
 void create_two_modal_choice_cursor_callbacks(s32, s32, s32);
 void draw_header_label(u8 *);
 
@@ -181,8 +138,9 @@ void draw_lobby_text(s32, s32, s8, void *);
 typedef struct { s8 end; s8 size; s8 color; s8 c; s16 x; s16 y; void *ptr; } DrawItem;
 typedef struct { u8 pad0; s8 unk1; s8 unk2; char name[0x41]; s32 key; } LbEntry;
 
-/* Both games. */
-void func_00540080(void) {
+/* Clears the lobby's small record and its counter.
+   File 1 JP/US + File 2 only. */
+void LobbyRecord_Clear(void) {
     memset(D_008B90A0, 0, BY_GAME(0x9C, 0xA4));
     D_0023C290 = 0;
 }
@@ -196,25 +154,24 @@ typedef struct {
     f32 unkB4[3];   /* 0xB4 scale */
 } LbPlayerView;
 
-/* Sets the lobby screen mode (D_0062E64A, the one Lobby_RunFrame switches on) to 4 and clears D_0062E64B.
-   Both games. */
+/* Sets the lobby screen mode (gLobbyScreen, the one Lobby_RunFrame switches on) to 4 and clears gLobbyScreenStep.
+   File 1 JP/US + File 2 only. */
 void enter_lobby_screen_mode_4(void) {
-    D_0062E64B[0] = 0;
-    D_0062E64A[0] = 4;
+    gLobbyScreenStep[0] = 0;
+    gLobbyScreen[0] = 4;
 }
 
-extern s8 D_0062E64B[], gNetFront[];
-void LobbyConnect_Reset(void);
-s32 poll_lobby_connect(void);
-void arm_screen_state1_mode7(void);
 void invoke_overlay_callbacks(void);
 
-/* File 1 only. */
-void func_005400D0(void) {
+/* Connects to the lobby server, one step a frame: resets the connection, then polls it. On a failure it clears the
+   overlay callbacks and arms screen state 1 mode 7; once connected it clears the four lobby screen bytes (mode, step
+   and the two after them). Runs the overlay callbacks every frame.
+   File 1 JP/US only. */
+void LobbyServer_ConnectStep(void) {
     s8 *w = gNetFront;
     s32 r;
 
-    switch (D_0062E64B[0]) {
+    switch (gLobbyScreenStep[0]) {
     case 0:
         LobbyConnect_Reset();
         w[0x41B]++;
@@ -238,95 +195,66 @@ void func_005400D0(void) {
     invoke_overlay_callbacks();
 }
 
-void *memset(void *, int, unsigned int);
-extern s8 gNetFront[];
-void func_00542DD0(void);
-void set_background_colour(s32);
+void FrontEnd_ClearFade(void);
 void init_lobby_avatar_workspace(void);
-void Loading_DrawPictureThrice(void);
-void func_00540240(void);
-void reset_net_session_state(void);
-void clear_frame_callbacks(void);
-void register_unique_render_callback_up(void (*)(void));
 void draw_overlay_pool_and_avatars(void);
 void Lobby_InitKeyboard(void);
-void func_0059A980(void);
-void func_00542E90(void);
-void cpn_GetCNData(void);
-void func_005BC9E0(void);
+void FriendBuffer_Clear(void);
 
-/* File 1 only. */
-void func_00540190(void) {
+/* Resets the lobby front end: clears its work area and the options byte, sets up the avatar workspace, overlay
+   pool, loading picture, session state and keyboard, and registers the overlay drawing callback.
+   File 1 JP/US only. */
+void FrontEnd_Reset(void) {
     *(u8 *)&gOptions = 0;
     memset(gNetFront, 0, 0xB8B4);
-    func_00542DD0();
+    FrontEnd_ClearFade();
     set_background_colour(0);
     init_lobby_avatar_workspace();
     clear_overlay_callback_pool();
     Loading_DrawPictureThrice();
-    func_00540240();
+    Lobby_LoadFontAndDictionary();
     reset_net_session_state();
     clear_frame_callbacks();
     register_unique_render_callback_up(draw_overlay_pool_and_avatars);
     Lobby_InitKeyboard();
     func_0059A980();
-    func_00542E90();
+    FriendBuffer_Clear();
     cpn_GetCNData();
-    func_005BC9E0();
+    AccountScreens_Restart();
 }
 
-/* File 1 only. */
-void func_005404A0(void) {
-    func_00540500();
+/* Calls FrontEnd_RunFrame.
+   File 1 JP/US only. */
+void FrontEnd_RunFrameTask(void) {
+    FrontEnd_RunFrame();
 }
 
-extern s32 D_0031E814[];
-s32 cnLBS_RecvData(s32);
-s32 func_005429B0();
-void func_00542B70();
-s32 func_005423E0();
+s32 FrontEnd_WaitTimers();
+void LobbyTimers_CountDown();
+s32 AdminMessage_Check();
 void invoke_overlay_callbacks(void);
 void update_camera(void);
 void run_startup_step();
-void func_005407D0();
-void func_005AB620();
-void run_lobby_subscreen();
-void dispatch_joined_room_modes();
-void func_005BF710();
-void run_game_start_screen();
-void func_00540CC0();
-void dispatch_handoff_frontend();
-void func_00542F40(NetFrontWork *w);
-void route_connection_ended_steps();
-void run_member_notice();
-void enter_lobby_levels();
-void func_005407E0();
-void service_auto_room_flow();
+void FrontEnd_RunFirstStepTask();
+void PersonalData_Run();
+void TwoStateScreen_Run(NetFrontWork *w);
+void TopMenu_RunStepTask();
 void open_popup_menu_on_button();
-s32 func_00542890();
+s32 FrontEnd_HandleRequests();
 void clear_task_busy_flag();
 void run_popup_item_if_chosen();
 
-#ifdef VERSION_F2
-void PlazaList_RunStep(s32 w);
-void lobby_page_dispatcher(u8 *w);
-s32 DownloadDialog_Run();
-s32 NoticeDialog_Run();
-void tick_minute_flag(u8 *w);
-void FriendTimers_CountDown(void);
-#endif
-
-/* The online front end's frame: waits on the network (func_005429B0), runs the screen's task (w->unk0) or, while a
-   dialog is up (unk42C), the dialog's, and counts down the message timer.
-   Both games. */
-void func_00540500(void) {
+/* The online front end's frame: waits on the network (FrontEnd_WaitTimers), runs the screen's task (w->unk0) or,
+   while a dialog is up (unk42C), the dialog's, and counts down the message timer.
+   File 1 JP/US + File 2 only. */
+void FrontEnd_RunFrame(void) {
     NetFrontWork *w = (NetFrontWork *)gNetFront;
 
-    if (cnLBS_RecvData(D_0031E814[0]) != 0) {
+    if (cnLBS_RecvData(gConnSocket[0]) != 0) {
         w->unk53C = 0xE10;
     }
-    if (func_005429B0(w) == 0) {
-        func_00542B70(w);
+    if (FrontEnd_WaitTimers(w) == 0) {
+        LobbyTimers_CountDown(w);
 #ifdef VERSION_F2
         tick_minute_flag((u8 *)w);
         FriendTimers_CountDown();
@@ -340,13 +268,14 @@ void func_00540500(void) {
             invoke_overlay_callbacks();
         } else if (NoticeDialog_Run((u8 *)w) != 0) {
             invoke_overlay_callbacks();
-        } else {
+        } else
 #else
-        if (func_005423E0(w) != 0) {
+        if (AdminMessage_Check(w) != 0) {
             invoke_overlay_callbacks();
             update_camera();
-        } else {
+        } else
 #endif
+        {
             w->unk962 = 0;
             if (w->unk42C == 0) {
                 switch (w->unk0) {
@@ -357,11 +286,11 @@ void func_00540500(void) {
 #ifdef VERSION_F2
                     PlazaList_RunStep((s32)w);
 #else
-                    func_005407D0(w);
+                    FrontEnd_RunFirstStepTask(w);
 #endif
                     break;
                 case 2:
-                    func_005AB620(w);
+                    FrontEnd_RunSecondScreen(w);
                     break;
                 case 3:
                     run_lobby_subscreen(w);
@@ -370,17 +299,17 @@ void func_00540500(void) {
                     dispatch_joined_room_modes(w);
                     break;
                 case 10:
-                    func_005BF710(w);
+                    FrontMenu_Run(w);
                     break;
                 case 5:
                     run_game_start_screen(w);
                     break;
                 case 7:
-                    func_00540CC0(w);
+                    PersonalData_Run(w);
                     break;
 #ifdef VERSION_F2
                 case 12:
-                    lobby_page_dispatcher((u8 *)w);
+                    RoomScreen_Run((u8 *)w);
                     break;
                 case 14:
                     service_auto_room_flow(w);
@@ -391,7 +320,7 @@ void func_00540500(void) {
                     break;
 #endif
                 case 15:
-                    func_00542F40(w);
+                    TwoStateScreen_Run(w);
                     break;
                 case 6:
                     route_connection_ended_steps(w);
@@ -404,7 +333,7 @@ void func_00540500(void) {
                     break;
 #ifndef VERSION_F2
                 case 12:
-                    func_005407E0(w);
+                    TopMenu_RunStepTask(w);
                     break;
                 case 13:
                     service_auto_room_flow(w);
@@ -430,7 +359,7 @@ void func_00540500(void) {
                 case 13:
 #endif
                 case 5:
-                    if (func_00542890(w) != 0) {
+                    if (FrontEnd_HandleRequests(w) != 0) {
                         clear_task_busy_flag(w);
                         invoke_overlay_callbacks();
                     } else {
@@ -455,7 +384,8 @@ void func_00540500(void) {
     }
 }
 
-/* Both games. */
+/* Marks the screen object as reset (first byte 1, two fields cleared) and closes the soft keyboard.
+   File 1 JP/US + File 2 only. */
 void reset_screen_object_and_close_keyboard(u8 *o) {
     o[0] = 1;
     o[0xE] = 0;
@@ -463,65 +393,51 @@ void reset_screen_object_and_close_keyboard(u8 *o) {
     SoftKeyboard_exit();
 }
 
-/* File 1 only. */
-void func_005407D0(u8 *o) {
-    func_005407F0(o);
+/* Calls FrontEnd_RunFirstStep with the same work area.
+   File 1 JP/US only. */
+void FrontEnd_RunFirstStepTask(u8 *o) {
+    FrontEnd_RunFirstStep(o);
 }
 
-/* File 1 only. */
-void func_005407E0(void) {
-    func_00541270();
+/* Calls TopMenu_RunStep.
+   File 1 JP/US only. */
+void TopMenu_RunStepTask(void) {
+    TopMenu_RunStep();
 }
 
-/* Both games. */
-void func_005407F0(u8 *o) {
+/* Runs the first step of the lobby front end (the other steps do nothing here): the enter-levels step in File 2,
+   PlazaList_RunTask in File 1.
+   File 1 JP/US + File 2 only. */
+void FrontEnd_RunFirstStep(u8 *o) {
     switch (((s8 *)o)[BY_GAME(0xE, 0xF)]) {
     case 0:
 #ifdef VERSION_F2
         Lobby_StepEnterLevels((NetF2Work *)o);
 #else
-        func_00540820((NetFrontWork *)o);
+        PlazaList_RunTask((NetFrontWork *)o);
 #endif
         break;
     }
 }
 
-extern s8 gNetFrontStep2[];
-extern s8 gNetFrontStep3[];
-extern s8 gNetFrontStep4[];
-extern s8 D_0062E242[];
-extern u8 gNetFrontAwaitedRequest[];
-extern s8 D_008B90A3[];
-void init_auto_frontend_mode12(void);
-void func_005AB490(void);
 void fade_screen_in(s32, s32);
 
-extern u16 D_0062DCBA[];
-extern u8 gNetFrontServerMessage[];
-s32 func_005597A0(u16 *count);
 s32 cnLBS_Get_PlazaStatus(u16 n, void *status);
 s32 Lobby_ReadPlazaJoinedUsers(u16, void *);
 
-/* The plaza list's reply: on success reads the count and each plaza's status and name into D_0062DA00 (0x15C bytes
-   each); on failure keeps the server's message. */
-extern u8 ClassInfo_by39[], gLobbyArea[], gLobbyFloor[];
-extern s8 D_008B90A3[];
 void clear_lobby_avatar_slots(void);
-void func_0034AA60(void);
-void func_005596D0();
-void func_00540AD0();
-void func_005409C0();
-s32 cnLbc_CheckInFloorOrder(s32);
-void cnLBS_PlazaEntry();
+void Lbs_StartPlazaBurst();
+void FrontEnd_TakeStartAnswer();
+void PlazaList_OnAnswer();
 void start_request_timeout();
 s32 wait_request_or_leave();
 void start_music_if_idle(s32);
 
 /* NOT USED BY FILE 2: its own is not finished yet. */
-/* The plaza list's task: clears the plaza info, asks for the list (func_005409C0) and then enters the plaza the
-   floor order gives (func_00540AD0).
-   File 1 only. */
-void func_00540820(NetFrontWork *w) {
+/* The plaza list's task: clears the plaza info, asks for the list (PlazaList_OnAnswer) and then enters the plaza the
+   floor order gives (FrontEnd_TakeStartAnswer).
+   File 1 JP/US only. */
+void PlazaList_RunTask(NetFrontWork *w) {
     s32 i;
 
     switch (w->step2) {
@@ -534,16 +450,16 @@ void func_00540820(NetFrontWork *w) {
         gLobbyFloor[0] = 0;
         memset(D_0062DA00, 0, 2 * sizeof(NetPlazaInfo));
         for (i = 1; i >= 0; i--) {
-            ((NetPlazaInfo *)D_0062DA00)[i].unkE = 0;
+            ((NetPlazaInfo *)D_0062DA00)[i].status = 0;
         }
         w->step2++;
-        func_0034AA60();
+        Movie_PlaySmallLoop();
         start_music_if_idle(0x3D);
         break;
     case 1:
         start_request_timeout();
         w->awaitedRequest = 3;
-        func_005596D0(0, 3, func_005409C0);
+        Lbs_StartPlazaBurst(0, 3, PlazaList_OnAnswer);
         w->step2++;
         break;
     case 2:
@@ -558,7 +474,7 @@ void func_00540820(NetFrontWork *w) {
         w->step2++;
         start_request_timeout();
         w->awaitedRequest = 1;
-        cnLBS_PlazaEntry((u16)cnLbc_CheckInFloorOrder(0), func_00540AD0);
+        cnLBS_PlazaEntry((u16)cnLbc_CheckInFloorOrder(0), FrontEnd_TakeStartAnswer);
         break;
     case 4:
         wait_request_or_leave();
@@ -566,13 +482,16 @@ void func_00540820(NetFrontWork *w) {
     }
 }
 
-/* File 1 only. */
-void func_005409C0(NetResult res) {
+/* The answer to the plaza list request: when the front end still waits for it (request 3) and it did not fail with
+   2, a 0 fills each plaza's entry (its number, status and joined users) and goes on to step 3; any other answer
+   goes on to step 3 too, with the server's message.
+   File 1 JP/US only. */
+void PlazaList_OnAnswer(NetResult res) {
     s32 i;
 
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == 3 && res.val != 2) {
         if (res.val == 0) {
-            func_005597A0(D_0062DCBA);
+            Cnet_GetPlazaCount(D_0062DCBA);
             for (i = 0; i < D_0062DCBA[0]; i++) {
                 u8 *e = D_0062DA00 + i * 0x15C;
 
@@ -592,15 +511,17 @@ void func_005409C0(NetResult res) {
     }
 }
 
-/* File 1 only. */
-void func_00540AD0(NetResult res) {
+/* On the answer to awaited lobby request 1: clears the request; on result 0 starts the front end and fades in,
+   otherwise resets the three step counters.
+   File 1 JP/US only. */
+void FrontEnd_TakeStartAnswer(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == 1) {
         gNetFrontAwaitedRequest[0] = 0;
         if (res.val == 0) {
             if (D_008B90A3[0] == 0) {
                 init_auto_frontend_mode12();
             } else {
-                func_005AB490();
+                FrontEnd_RestartSecondScreen();
             }
             fade_screen_in(0, 0xA);
         } else {
@@ -613,8 +534,8 @@ void func_00540AD0(NetResult res) {
 }
 
 /* Makes the screen object o a kind-7 screen and clears its step counters.
-   File 1 only. */
-void screen_obj_init_kind7(u8 *o) {
+   File 1 JP/US only. */
+void Screen_ObjInitKind7(u8 *o) {
     o[0] = 7;
     o[1] = 0;
     o[0xE] = 0;
@@ -624,24 +545,18 @@ void screen_obj_init_kind7(u8 *o) {
 }
 
 /* Returns the front end to its screen 11.
-   File 1 only. */
+   File 1 JP/US only. */
 void return_to_front_end_mode_11(void) {
     reset_to_frontend_mode_11();
 }
 
-extern char D_0068C4A0[], D_005ED4F0[];
-char *strcpy(char *, const char *);
 s32 memcmp(const void *, const void *, u32);
 void cnLBS_RegistPersonalData();
 void create_modal_for_tagged_text(u8 kind, void *arg);
 void return_to_front_end_mode_11(void);
-#ifdef VERSION_F2
-void PlazaScreen_Open(void);
-#endif
-void func_00540F30();
-int func_00540FA0();
+void FrontEnd_OnAnswerStep8();
+int LobbyPage_RunBrowserStep();
 void fade_screen_out(s32, s32);
-void configure_stream_channel_level_ramp(s32, s32, s32);
 s32 is_fade_idle(void);
 void clear_overlay_callback_pool(void);
 void fade_screen_in(s32, s32);
@@ -649,10 +564,10 @@ s32 input_pressed(s32);
 void start_request_timeout();
 s32 wait_request_or_leave();
 
-/* The personal data screen: saves a copy of the data, runs its steps (func_00540FA0) and, if the data changed, sends
-   it to the server; then shows message 0x14 for up to 300 frames.
-   Both games. */
-void func_00540CC0(NetFrontWork *w) {
+/* The personal data screen: saves a copy of the data, runs its steps (LobbyPage_RunBrowserStep) and, if the data
+   changed, sends it to the server; then shows message 0x14 for up to 300 frames.
+   File 1 JP/US + File 2 only. */
+void PersonalData_Run(NetFrontWork *w) {
     w->unk964 = 1;
     switch (w->step) {
     case 0:
@@ -668,13 +583,13 @@ void func_00540CC0(NetFrontWork *w) {
             D_0062E237[0] = 0;
 #endif
             D_0064A810 = D_008B59E0;
-            memset(D_0068C4A0, 0, 0x100);
-            strcpy(D_0068C4A0, D_005ED4F0);
+            memset(gBrowserStartUrl, 0, 0x100);
+            strcpy(gBrowserStartUrl, D_005ED4F0);
             w->unk963 = 0;
         }
         break;
     case 2:
-        switch (func_00540FA0(w)) {
+        switch (LobbyPage_RunBrowserStep(w)) {
         case 0:
             break;
         case 1:
@@ -688,7 +603,7 @@ void func_00540CC0(NetFrontWork *w) {
         if (memcmp(&D_0064A810, &D_008B59E0, sizeof(NetPersonalData)) != 0) {
             start_request_timeout();
             w->step++;
-            cnLBS_RegistPersonalData(&D_008B59E0, func_00540F30);
+            cnLBS_RegistPersonalData(&D_008B59E0, FrontEnd_OnAnswerStep8);
         } else {
             w->step = 8;
         }
@@ -725,8 +640,10 @@ void func_00540CC0(NetFrontWork *w) {
     }
 }
 
-/* Both games. */
-void func_00540F30(CNET_RES res) {
+/* Answer to a lobby request: on success jumps to step 8; otherwise moves one step on and fetches the server's
+   message.
+   File 1 JP/US + File 2 only. */
+void FrontEnd_OnAnswerStep8(CNET_RES res) {
     if (gNetFront[0] != 6) {
         if (res.val == 0) {
             gNetFrontStep[0] = 8;
@@ -737,27 +654,27 @@ void func_00540F30(CNET_RES res) {
     }
 }
 
-int func_00541050();
-int func_00541080();
+int LobbyPage_BrowserBegin();
+int LobbyPage_BrowserPrepare();
 int start_browser_from_front_end();
 int wait_for_fade_then_advance();
-int func_00541180();
+int LobbyPage_RunBrowserFrame();
 int advance_screen_step();
 int func_00541210();
 /* Runs the step byte 0x963 of o selects.
-   Both games. */
-int func_00540FA0(u8 *o) {
+   File 1 JP/US + File 2 only. */
+int LobbyPage_RunBrowserStep(u8 *o) {
     switch (*(s8 *)(o + BY_GAME(0x963, 0x98B))) {
     case 0:
-        return func_00541050(o);
+        return LobbyPage_BrowserBegin(o);
     case 1:
-        return func_00541080(o);
+        return LobbyPage_BrowserPrepare(o);
     case 2:
         return start_browser_from_front_end(o);
     case 3:
         return wait_for_fade_then_advance(o);
     case 4:
-        return func_00541180(o);
+        return LobbyPage_RunBrowserFrame(o);
     case 5:
         return advance_screen_step(o);
     case 6:
@@ -766,8 +683,9 @@ int func_00540FA0(u8 *o) {
     return 0;
 }
 
-/* Both games. */
-s32 func_00541050(u8 *w) {
+/* Moves the lobby page on to its next step, clears one of its flags, sets another and returns 0.
+   File 1 JP/US + File 2 only. */
+s32 LobbyPage_BrowserBegin(u8 *w) {
     ((s8 *)w)[BY_GAME(0x963, 0x98B)]++;
     w[BY_GAME(0x456, 0x45A)] = 0;
     D_0023C0BC = 0;
@@ -775,10 +693,11 @@ s32 func_00541050(u8 *w) {
     return 0;
 }
 
-/* Both games. */
-s32 func_00541080(u8 *w) {
+/* Clears the overlay pool, calls Movie_EndAndLoadFont, stops the music and moves the lobby page on one step; returns 0.
+   File 1 JP/US + File 2 only. */
+s32 LobbyPage_BrowserPrepare(u8 *w) {
     clear_overlay_callback_pool();
-    func_0034AAE0();
+    Movie_EndAndLoadFont();
     stop_music();
 #ifdef VERSION_F2
     ((s8 *)w)[0x447] = 0;
@@ -788,7 +707,7 @@ s32 func_00541080(u8 *w) {
 }
 
 /* Moves the screen on a step, starts a screen fade and opens the in-game browser.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 s32 start_browser_from_front_end(u8 *w) {
     ((s8 *)w)[BY_GAME(0x963, 0x98B)]++;
     gBrowserTopMode = 0;
@@ -800,7 +719,7 @@ s32 start_browser_from_front_end(u8 *w) {
 }
 
 /* Moves the screen on one step once no screen fade is running.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 s32 wait_for_fade_then_advance(u8 *w) {
     if (is_fade_idle() == 0) {
         return 0;
@@ -809,35 +728,33 @@ s32 wait_for_fade_then_advance(u8 *w) {
     return 0;
 }
 
-s32 Browser_RunFrame(void);
-void close_browser_and_restore_font(void);
-void set_active_font_render_flag(s32);
-
 #ifdef VERSION_F2
-void LobbyPage_RequestReload(void);
-void screen_gfx_reset(void);   /* File 2's own routine here, not close_browser_and_restore_font */
-/* File 2 only. */
-s32 func_00541180(NetFrontWork *w) {
+/* Runs the browser page one frame; on a result of 0 it waits, on 1 or -1 it resets the screen graphics and moves
+   on, on any other result it first asks for the lobby page to reload. Returns 0.
+   File 2 only. */
+s32 LobbyPage_RunBrowserFrame(NetFrontWork *w) {
     switch (Browser_RunFrame()) {
     case 0:
         break;
     case 1:
     case -1:
-        screen_gfx_reset();
+        Screen_GfxReset();
         w->unk963++;
         break;
     case -0x64:
     default:
         LobbyPage_RequestReload();
-        screen_gfx_reset();
+        Screen_GfxReset();
         w->unk963++;
         break;
     }
     return 0;
 }
 #else
-/* File 1 only. */
-s32 func_00541180(NetFrontWork *w) {
+/* Runs the browser page one frame; on a result of 0 it waits, on 1 or -1 it resets the screen graphics and moves
+   on, on any other result it first asks for the lobby page to reload. Returns 0.
+   File 1 JP/US only. */
+s32 LobbyPage_RunBrowserFrame(NetFrontWork *w) {
     switch (Browser_RunFrame()) {
     case 0:
         break;
@@ -853,13 +770,15 @@ s32 func_00541180(NetFrontWork *w) {
 #endif
 
 /* Moves the front end screen on one step.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 s32 advance_screen_step(u8 *w) {
     ((s8 *)w)[BY_GAME(0x963, 0x98B)]++;
     return 0;
 }
 
-/* Both games. */
+/* Clears three lobby flags, loads the lobby dictionary into the workspace and hands it (or 0, 0 when it did not
+   load) to func_0059A740; returns 1.
+   File 1 JP/US + File 2 only. */
 s32 func_00541210(u8 *w) {
     s32 r;
 
@@ -875,29 +794,27 @@ s32 func_00541210(u8 *w) {
     return 1;
 }
 
-void func_00541340();
-void func_00541380(u8 *w);
-void func_005414B0();
-void func_00541560();
-void func_00541750();
-void func_00541B30();
+void TopMenu_Begin();
+void TopMenu_Run(u8 *w);
+void TopMenu_FadeToCharSelect();
+void CharSelect_RunTask();
+void RoomSettings_AskReturn();
 void load_lobby_scene_files();
-void init_auto_frontend_mode13();
 /* Runs the step byte 0xe of o selects.
-   File 1 only. */
-int func_00541270(u8 *o) {
+   File 1 JP/US only. */
+int TopMenu_RunStep(u8 *o) {
     switch (*(s8 *)(o + 0xe)) {
     case 0:
-        func_00541340(o);
+        TopMenu_Begin(o);
         break;
     case 1:
-        func_00541380(o);
+        TopMenu_Run(o);
         break;
     case 2:
-        func_005414B0(o);
+        TopMenu_FadeToCharSelect(o);
         break;
     case 3:
-        func_00541560(o);
+        CharSelect_RunTask(o);
         break;
     case 4:
         load_lobby_scene_files(o);
@@ -907,16 +824,18 @@ int func_00541270(u8 *o) {
         init_auto_frontend_mode13(o);
         break;
     case 6:
-        func_00541750(o);
+        CharList_RunTask(o);
         break;
     case 7:
-        func_00541B30(o);
+        RoomSettings_AskReturn(o);
         break;
     }
 }
 
-/* File 1 only. */
-void func_00541340(u8 *o) {
+/* Moves the front end on to its next step, or straight to step 7 when byte 0x439 is set, and zeroes the two sub-
+   steps.
+   File 1 JP/US only. */
+void TopMenu_Begin(u8 *o) {
     if (((s8 *)o)[0x439] == 0) {
         ((s8 *)o)[0xE]++;
         o[0xF] = 0;
@@ -929,40 +848,36 @@ void func_00541340(u8 *o) {
 }
 
 void fade_screen_out(s32, s32);
-void configure_stream_channel_level_ramp(s32, s32, s32);
-void stop_three_stream_channels(void);
 
-void func_00541ED0(u8 *w);
-void screen_obj_init_kind7(u8 *o);
-void func_005C10D0(u8 *w);
-void *memset(void *, int, unsigned int);
-void func_00541380(u8 *w);
-void func_00542DD0(void);
+void FourLine_BuildWidgets(u8 *w);
+void Screen_ObjInitKind7(u8 *o);
+void TopMenu_Run(u8 *w);
+void FrontEnd_ClearFade(void);
 void enable_special_black_overlay_pass(void);
-void func_0054F080(s32, s32, void *);
-s32 func_00541D60(u8 *w);
+void Caption_Spawn(s32, s32, void *);
+s32 FrontEnd_RunSubMenu(u8 *w);
 void fade_screen_in(s32, s32);
 void clear_overlay_callback_pool(void);
 
-/* The front end's top menu: step 0 opens its four-entry list (at 0x8D0); step 1 waits for func_00541D60 and goes to
-   screen 2 or 6, func_005C10D0 or screen_obj_init_kind7 by the entry chosen (0x8D6).
-   File 1 only. */
-void func_00541380(u8 *w) {
+/* The front end's top menu: step 0 opens its four-entry list (at 0x8D0); step 1 waits for FrontEnd_RunSubMenu and
+   goes to screen 2 or 6, FrontEnd_GoToScreen10 or Screen_ObjInitKind7 by the entry chosen (0x8D6).
+   File 1 JP/US only. */
+void TopMenu_Run(u8 *w) {
     switch ((s8)w[0xF]) {
     case 0:
         clear_overlay_callback_pool();
         memset(w + 0x8D0, 0, 0x20);
         ((s8 *)w)[0xF]++;
-        func_00541ED0(w);
-        func_0054F080(3, 1, w + 0x8D6);
+        FourLine_BuildWidgets(w);
+        Caption_Spawn(3, 1, w + 0x8D6);
         enable_special_black_overlay_pass();
         w[0x456] = 1;
         w[0x450] = 1;
-        func_00542DD0();
+        FrontEnd_ClearFade();
         fade_screen_in(0, 1);
         break;
     case 1:
-        if (func_00541D60(w) == 1) {
+        if (FrontEnd_RunSubMenu(w) == 1) {
             switch ((s8)w[0x8D6]) {
             case 0:
                 w[0xE] = 2;
@@ -977,11 +892,11 @@ void func_00541380(u8 *w) {
                 w[0x456] = 0;
                 break;
             case 2:
-                func_005C10D0(w);
+                FrontEnd_GoToScreen10(w);
                 break;
             case 3:
                 w[0x456] = 0;
-                screen_obj_init_kind7(w);
+                Screen_ObjInitKind7(w);
                 break;
             }
         }
@@ -989,8 +904,10 @@ void func_00541380(u8 *w) {
     }
 }
 
-/* File 1 only. */
-void func_005414B0(NetFrontWork *w) {
+/* Lobby screen step: fades the screen out with the sound, then after 16 frames goes to step 3 and clears the sound
+   channels and overlays.
+   File 1 JP/US only. */
+void TopMenu_FadeToCharSelect(NetFrontWork *w) {
     switch (w->step2) {
     case 0:
         fade_screen_out(0, 0xA);
@@ -1003,24 +920,16 @@ void func_005414B0(NetFrontWork *w) {
             w->step = 3;
             w->step2 = 0;
             stop_three_stream_channels();
-            func_0034AAE0();
+            Movie_EndAndLoadFont();
             clear_overlay_callback_pool();
         }
         break;
     }
 }
 
-extern u8 D_002F88B3[], D_002F88B6[], D_002F88B8[], D_002F88BC[];
 void stop_music(void);
-s32 CharSelect_Step(void);
-void initialize_eight_character_selection_ui_and_sixty_sprite_records(void);
-void func_005D4A10(s32);
-s32 func_005D4A70(void);
-void load_named_assets_pair(void);
 u8 LobbyDialog_GetGrow(void);
 s8 func_0034B0C0(u8);
-void func_0034AA60(void);
-void func_0034AAE0(void);
 s32 resolve_session_profile_blob_workspace(void);
 void Session_PickVariant(s32);
 void select_lobby_song(u8 *, s32);
@@ -1028,8 +937,8 @@ void start_music_if_idle(s32);
 
 /* A front end screen's task: opens CharSelect_Step's dialog; when it is accepted, remembers the room's settings and
    goes on through func_005D4A70's, when refused, leaves for screen 1.
-   File 1 only. */
-void func_00541560(NetFrontWork *w) {
+   File 1 JP/US only. */
+void CharSelect_RunTask(NetFrontWork *w) {
     s32 r;
 
     switch (w->step2) {
@@ -1038,11 +947,11 @@ void func_00541560(NetFrontWork *w) {
         clear_overlay_callback_pool();
         memset(w->unk8D0, 0, sizeof(w->unk8D0));
         w->step2++;
-        func_0034AAE0();
+        Movie_EndAndLoadFont();
         stop_music();
         D_002F88B3[0] = func_0034B0C0(LobbyDialog_GetGrow());
         w->step3 = 0;
-        initialize_eight_character_selection_ui_and_sixty_sprite_records();
+        CharSelect_Init();
         fade_screen_in(0, 1);
         break;
     case 1:
@@ -1066,7 +975,7 @@ void func_00541560(NetFrontWork *w) {
         }
         break;
     case 2:
-        func_005D4A10(0);
+        DemoWork_Setup(0);
         w->step2++;
         break;
     case 3:
@@ -1087,7 +996,7 @@ void func_00541560(NetFrontWork *w) {
             w->step = 1;
             w->step2 = 0;
             load_named_assets_pair();
-            func_0034AA60();
+            Movie_PlaySmallLoop();
             start_music_if_idle(0x3D);
             w->unk456 = 0;
         }
@@ -1095,18 +1004,10 @@ void func_00541560(NetFrontWork *w) {
     }
 }
 
-extern u8 D_002F88B3[], D_002F88B6[], D_002F88B8[], D_002F88BC[];
-void request_bank12_sound_by_event(s32);
-void stop_three_stream_channels(void);
 void create_modal_with_choice_cursor(s32, void *);
 void stop_music(void);
-void func_005D4A10(s32);
-s32 func_005D4A70(void);
-void load_named_assets_pair(void);
 u8 LobbyDialog_GetGrow(void);
 s8 func_0034B0C0(u8);
-void func_0034AA60(void);
-void func_0034AAE0(void);
 s32 resolve_session_profile_blob_workspace(void);
 void Session_PickVariant(s32);
 void select_lobby_song(u8 *, s32);
@@ -1115,13 +1016,133 @@ void fade_screen_in(s32, s32);
 void clear_overlay_callback_pool(void);
 s32 input_pressed(s32);
 
-/* A front end screen's task: asks yes or no (message -0x61); yes goes back to the room's settings and on through
-   func_005D4A70, no and cancel leave for the first screen.
-   File 1 only. */
-void func_00541B30(NetFrontWork *w) {
+#ifndef VERSION_F2 /* the pick list is at another place in File 2's work, which has no such task */
+/* A front end screen's task: fades out, lists the entries resolve_current_selection_entry finds among the eight
+   (leaving when there is none), lets the player pick one or cancel, keeps the pick as the boot information's
+   character with its saved choice, then runs the opening pictures and goes on to step 4.
+   File 1 JP/US only. */
+void CharList_RunTask(NetFrontWork *w) {
+    s32 i;
+
     switch (w->step2) {
     case 0:
-        func_0034AA60();
+        switch (w->step3) {
+        case 0:
+            w->step3++;
+            w->countdown = 10;
+            fade_screen_out(0, 10);
+            break;
+        case 1:
+            if (--w->countdown < 0) {
+                w->step2++;
+                w->step3 = 0;
+                w->unk456 = 1;
+                Movie_EndAndLoadFont();
+            }
+            break;
+        }
+        break;
+    case 1:
+        switch (w->step3) {
+        case 0:
+            clear_overlay_callback_pool();
+            memset(w->unk8D0, 0, sizeof(w->unk8D0));
+            w->step3++;
+            memset(w->pick, -1, sizeof(w->pick));
+            w->picks = 0;
+            for (i = 0; i < 8; i++) {
+                if ((s8)resolve_current_selection_entry((s8)i) >= 0) {
+                    w->pick[w->picks] = i;
+                    w->picks++;
+                }
+            }
+            if (w->picks == 0) {
+                w->step2 = 4;
+                w->unk962 = 0;
+            } else {
+                ((NetListedView *)w)->cur = 0;
+                SubMenu_BuildWidgets((u8 *)w);
+                w->countdown = 10;
+                fade_screen_in(0, 10);
+            }
+            break;
+        case 1:
+            if (--w->countdown < 0) {
+                w->step2++;
+                w->step3 = 0;
+            }
+            break;
+        }
+        break;
+    case 2:
+        w->unk962 = 1;
+        if (input_pressed(0x20) != 0) {
+            w->step2 = 3;
+            request_bank12_sound_by_event(1);
+            w->unk962 = 0;
+            fade_screen_out(0, 10);
+            w->countdown = 10;
+            configure_stream_channel_level_ramp(0, 0, 8);
+        } else if (input_pressed(0x10) != 0) {
+            w->step2 = 4;
+            request_bank12_sound_by_event(2);
+            w->unk962 = 0;
+            fade_screen_out(0, 10);
+        } else {
+            cursor_nav_byte(&((NetListedView *)w)->cur, (u8)(w->picks - 1), 2);
+        }
+        break;
+    case 3:
+        if (--w->countdown < 0) {
+            w->step2 = 5;
+            clear_overlay_callback_pool();
+            Movie_EndAndLoadFont();
+            w->unkC = D_002F88B8[0] = w->pick[((NetListedView *)w)->cur];
+            w->unk8 = D_002F88BC[0] = read_session_selection_count(w->unkC);
+            w->unk9 = 0;
+            Session_PickVariant(resolve_session_profile_blob_workspace());
+            w->unk6 = D_002F88B6[0];
+            D_002F88B6[0] = LobbyDialog_GetGrow();
+            D_002F88B3[0] = func_0034B0C0(LobbyDialog_GetGrow());
+        }
+        break;
+    case 4:
+        if (--w->countdown < 0) {
+            w->step = 0;
+            w->step2 = 0;
+            clear_overlay_callback_pool();
+            Movie_PlaySmallLoop();
+        }
+        break;
+    case 5:
+        fade_screen_in(0, 1);
+        DemoWork_Setup(1);
+        w->step2++;
+        break;
+    case 6:
+        if (func_005D4A70() != 0) {
+            fade_screen_out(0, 1);
+            w->unk456 = 0;
+            w->step2++;
+        }
+        break;
+    case 7:
+        w->step = 4;
+        w->step2 = 0;
+        load_named_assets_pair();
+        select_lobby_song((u8 *)w, w->unk6);
+        break;
+    }
+}
+#endif
+
+/* A front end screen's task: asks yes or no (message -0x61); yes goes back to the room's settings and on through
+   func_005D4A70, no and cancel leave for the first screen.
+   File 1 JP/US only. */
+void RoomSettings_AskReturn(NetFrontWork *w) {
+    switch (w->step2) {
+    case 0:
+        Movie_PlaySmallLoop();
         stop_music();
         w->step2++;
         w->unk43C = 0;
@@ -1146,7 +1167,7 @@ void func_00541B30(NetFrontWork *w) {
         }
         break;
     case 2:
-        func_0034AAE0();
+        Movie_EndAndLoadFont();
         D_002F88B8[0] = w->unkC;
         D_002F88BC[0] = w->unk8;
         w->unk9 = 0;
@@ -1169,7 +1190,7 @@ void func_00541B30(NetFrontWork *w) {
         break;
     case 4:
         fade_screen_in(0, 1);
-        func_005D4A10(1);
+        DemoWork_Setup(1);
         w->step2++;
         break;
     case 5:
@@ -1188,22 +1209,19 @@ void func_00541B30(NetFrontWork *w) {
     }
 }
 
-/* File 1 only. */
-s32 func_00541D60(u8 *w) {
+/* Runs the sub-menu at offset 0x8D0 of the work area, or returns -1 when that sub-menu's first byte is set.
+   File 1 JP/US only. */
+s32 FrontEnd_RunSubMenu(u8 *w) {
     if (((s8 *)w)[0x8D0] != 0) {
         return -1;
     }
-    return func_00541D90(w, w + 0x8D0);
+    return Menu_RunFourLines(w, w + 0x8D0);
 }
 
-extern WidgetDef D_005D60F0[];
 u8 *alloc_menu_widget_obj(WidgetDef *);
 void spawn_menu_widgets_from_table(s32, s32, void *, s32);
 void enable_special_black_overlay_pass(void);
 
-extern s8 D_23B3F8[4];
-extern s16 D_23B400[4];
-extern u8 *D_005D60E0[];
 void ui_draw_set_size(s32);
 void ui_draw_set_color(s16);
 
@@ -1211,12 +1229,15 @@ s32 resolve_current_selection_entry(s8 i);
 s32 cursor_nav_byte(u8 *, s32, s32);
 s32 input_pressed(s32);
 
-/* The top menu's list at m: waits for a choice (the second entry only while one of the 8 slots resolve_current_selection_entry reads
+/* The top menu's list at m: waits for a choice (the second entry only while one of the 8 slots
+   resolve_current_selection_entry reads
    is used), then 1 two frames later. */
 typedef struct { u8 unk_0x0; s8 step; u8 unk_0x2[4]; s8 cursor; u8 unk_0x7[0x11]; s32 wait; } NetTopList;
 
-/* File 1 only. */
-s32 func_00541D90(u8 *w, NetTopList *m) {
+/* A four-line menu: moves its cursor and, on confirm, accepts the line (line 1 only when one of the eight selection
+   entries is set, else the refusal sound), then returns 1 two frames later.
+   File 1 JP/US only. */
+s32 Menu_RunFourLines(u8 *w, NetTopList *m) {
     switch (m->step) {
     case 0:
         w[0x962] = 1;
@@ -1255,14 +1276,13 @@ s32 func_00541D90(u8 *w, NetTopList *m) {
     return 0;
 }
 
-extern s16 D_0023B3F0[4];
-void func_00542070(void);
-void func_00542140();
+void TopMenu_DrawEntries(void);
+void BlinkMark_Update();
 
 /* The four-line screen's widgets: for each line its mark (type 0x11) and two blinking marks (0x10, 0x19) over
    w->unk8D0, then the frame and its task. Gives up when the widgets run out.
-   File 1 only. */
-void func_00541ED0(u8 *w) {
+   File 1 JP/US only. */
+void FourLine_BuildWidgets(u8 *w) {
     NetWidget *o;
     s32 i;
 
@@ -1289,7 +1309,7 @@ void func_00541ED0(u8 *w) {
         o->x = 0xC0;
         o->y = D_0023B3F0[i];
         o->unk10 = ((NetFrontWork *)w)->unk8D0;
-        o->task = (void *)func_00542140;
+        o->task = (void *)BlinkMark_Update;
         o->channel = 1;
     }
     for (i = 0; i < 4; i++) {
@@ -1304,7 +1324,7 @@ void func_00541ED0(u8 *w) {
         o->x = 0xC0;
         o->y = D_0023B3F0[i];
         o->unk10 = ((NetFrontWork *)w)->unk8D0;
-        o->task = (void *)func_00542140;
+        o->task = (void *)BlinkMark_Update;
         o->channel = 0;
     }
     o = (NetWidget *)allocate_first_free_overlay_callback();
@@ -1320,11 +1340,13 @@ void func_00541ED0(u8 *w) {
     }
     o->inUse = 1;
     o->drawn = 0;
-    o->task = (void *)func_00542070;
+    o->task = (void *)TopMenu_DrawEntries;
 }
 
-/* File 1 only. */
-void func_00542070(void) {
+/* Draws the four menu entries in the big font, the selected one (the number at offset 0x8D6) in colour 0xF and the
+   rest in colour 0.
+   File 1 JP/US only. */
+void TopMenu_DrawEntries(void) {
     s32 i;
     s8 *w = gNetFront;
 
@@ -1361,8 +1383,10 @@ typedef struct {
     s16 unk46;
 } NetBlinkMark;
 
-/* File 1 only. */
-void func_00542140(NetBlinkMark *m) {
+/* A blinking mark's record: the first frame sets its colour and flags, then each frame scrolls its pattern; the mark
+   shows (unk1) while its owner's chosen line (unk10->unk6) is the mark's line (unk3).
+   File 1 JP/US only. */
+void BlinkMark_Update(NetBlinkMark *m) {
     if (m->unk2 == 0) {
         switch (m->unk4) {
         case 0:
@@ -1387,8 +1411,10 @@ void func_00542140(NetBlinkMark *m) {
     }
 }
 
-/* File 1 only. */
-void func_005421F0(u8 *w) {
+/* Creates the widgets of the sub-menu table (each pointing at the sub-menu at offset 0x8D0) and then widget set
+   0x21, and turns on the black overlay pass.
+   File 1 JP/US only. */
+void SubMenu_BuildWidgets(u8 *w) {
     WidgetDef *d;
 
     for (d = D_005D60F0; d->kind >= 0; d++) {
@@ -1405,26 +1431,20 @@ void func_005421F0(u8 *w) {
 
 void clear_task_busy_flag(u8 *o);
 void request_modal_close_by_id_or_all_marker(s32 id);
-void func_00542540(u8 *w);
-void func_005426D0(u8 *w);
-void func_00542800(u8 *w);
+void OverlayDialog_Countdown(u8 *w);
+void AdminMessage_Show(u8 *w);
+void LobbyWork_ClearFlags(u8 *w);
 
-/* The front end's overlay dialog, while one is queued at 0xB57C and the screen allows it: runs it by its state
-   0xB88E; 1 while it is up. */
-extern s8 D_0062E6CE[][2];
-extern char D_005ED620[];
-extern char D_005ED630[];
-extern char D_005ED638[];
-extern char **D_005DE2D8[];
 char *resolve_profile_record_name(s8 n);
 s8 read_first_selection_entry_signed_byte(s8 id);
 u32 strlen(const char *s);
 
-/* Draws a friend row's name (w->0x10 byte 7 picks the id): the name resolve_profile_record_name gives or a blank, then the count
+/* Draws a friend row's name (w->0x10 byte 7 picks the id): the name resolve_profile_record_name gives or a blank, then
+   the count
    read_first_selection_entry_signed_byte gives (at most 99) and the caption D_005DE2D8.
-   File 1 only. */
+   File 1 JP/US only. */
 void func_00542270(u8 *w) {
-    char buf[0x80];
+    char buf[128];
     s8 id = D_0062E6CE[((s8 *)*(u8 **)(w + 0x10))[7]][0];
     s8 slot;
     s32 count;
@@ -1454,8 +1474,11 @@ void func_00542270(u8 *w) {
     draw_lobby_text(0x95, 0x17C, 0, D_005DE2D8[0][0]);
 }
 
-/* File 1 only. */
-s32 func_005423E0(u8 *w) {
+/* Runs the administrator's message, when one waits (w[0xB57C]) and the screen allows it (not screens 0, 5, 6 or 7,
+   nor while busy): closes any open message box, then steps the message (OverlayDialog_Countdown, AdminMessage_Show,
+   LobbyWork_ClearFlags). Returns 1 when it ran.
+   File 1 JP/US only. */
+s32 AdminMessage_Check(u8 *w) {
     if (w[0xB57C] == 0) {
         return 0;
     }
@@ -1486,34 +1509,28 @@ s32 func_005423E0(u8 *w) {
     }
     switch (w[0xB88E]) {
     case 0:
-        func_00542540(w);
+        OverlayDialog_Countdown(w);
         break;
     case 1:
-        func_005426D0(w);
+        AdminMessage_Show(w);
         break;
     case 2:
-        func_00542800(w);
+        LobbyWork_ClearFlags(w);
         break;
     }
     return 1;
 }
 
-extern char **D_005DE1F4[];
-void cnLBS_AnswerAdminMessage(void);
-
-/* The overlay dialog's confirm step: on button 0x20 (sound 1) waits six frames, then calls cnLBS_AnswerAdminMessage and
-   moves the dialog on. */
-extern char D_005ED640[];
 void create_modal_for_tagged_text(u8 kind, void *arg);
-void func_00542540(u8 *w);
+void OverlayDialog_Countdown(u8 *w);
 void ui_draw_set_size(s32 size);
-int sprintf(char *, const char *, ...);
 
-/* The overlay dialog's countdown: opens it (create_modal_for_tagged_text on the text at 0xB58E), waits for the flag 0xB897, then
+/* The overlay dialog's countdown: opens it (create_modal_for_tagged_text on the text at 0xB58E), waits for the flag
+   0xB897, then
    counts 300 frames down on screen in seconds and moves the dialog on.
-   File 1 only. */
-void func_00542540(u8 *w) {
-    char buf[0x20];
+   File 1 JP/US only. */
+void OverlayDialog_Countdown(u8 *w) {
+    char buf[32];
 
     switch (w[0xB88F]) {
     case 0:
@@ -1545,8 +1562,10 @@ void func_00542540(u8 *w) {
     }
 }
 
-/* File 1 only. */
-void func_005426D0(u8 *w) {
+/* The administrator's message: shows the prompt until confirm is pressed, then closes the message box and, 6 frames
+   later, answers the server (cnLBS_AnswerAdminMessage) and goes on to the next step.
+   File 1 JP/US only. */
+void AdminMessage_Show(u8 *w) {
     switch (w[0xB88F]) {
     case 0:
         if (input_pressed(0x20) != 0) {
@@ -1571,8 +1590,9 @@ void func_005426D0(u8 *w) {
     }
 }
 
-/* File 1 only. */
-void func_00542800(u8 *w) {
+/* Clears five flag bytes in the lobby workspace.
+   File 1 JP/US only. */
+void LobbyWork_ClearFlags(u8 *w) {
     w[0xB57C] = 0;
     w[0xB88E] = 0;
     w[0xB88F] = 0;
@@ -1581,7 +1601,7 @@ void func_00542800(u8 *w) {
 }
 
 /* Clears the background request flags in the front end work and restarts the lobby background and its burst effect.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void NetFront_ResetBackground(u8 *w) {
     memset(w + BY_GAME(0x457, 0x45B), 0, 3);
     w[BY_GAME(0x451, 0x455)] = 0;
@@ -1593,8 +1613,6 @@ void NetFront_ResetBackground(u8 *w) {
 
 typedef struct { u8 unk0[BY_GAME(0x94F, 0x977)]; u8 unk94F; s32 unk950; s32 unk954; s32 unk958; } NetFrontTimer;
 
-void start_game_start_screen();
-void open_member_notice_screen();
 void switch_front_subscreen(u8 *w, s32 kind);
 void enter_room_leave_flow(void);
 void init_auto_room_exit(void);
@@ -1602,15 +1620,13 @@ void init_auto_room_exit(void);
 /* Runs whichever screen overlays the front end; 1 while one does.
    File 1 only. */
 #ifdef VERSION_F2
-/* File 2 has a screen more (2) and screen 14 for File 1's 13. */
-void start_game_start_screen();
-void open_member_notice_screen();
-void PlazaMenu_Return();
 void switch_front_subscreen(u8 *w, s32 kind);
 void enter_room_leave_flow(void);
 void RoomEntry_Restart(u8 *w, s32 kind);
-/* File 2 only. */
-s32 func_00542890(u8 *w) {
+/* While w[0x45A] is set, acts on the front end's request flags: the game start screen, a member's notice, or leaving
+   the plaza, the lobby or the room, by the screen it is on. Returns 1 when it started one of them.
+   File 2 only. */
+s32 FrontEnd_HandleRequests(u8 *w) {
     if ((s8)w[0x45A] != 0) {
         if ((s8)w[0x455] != 0) {
             start_game_start_screen();
@@ -1658,7 +1674,9 @@ s32 func_00542890(u8 *w) {
     return 0;
 }
 #else
-s32 func_00542890(u8 *w) {
+/* File 1's version, with its own offsets and screens; screen 0xD leaves the room automatically.
+   File 1 JP/US only. */
+s32 FrontEnd_HandleRequests(u8 *w) {
     if ((s8)w[0x456] != 0) {
         if ((s8)w[0x451] != 0) {
             start_game_start_screen();
@@ -1701,25 +1719,18 @@ s32 func_00542890(u8 *w) {
 }
 #endif
 
-s32 CpInetGetStatus(void);
-void func_005BE050(s32 *);
-
 /* Counts down the screen's two timers while it waits on the network: leaves for another screen mode (returning 1)
    once one runs out, the connection drops or D_0023C0BC asks; before the request is sent (unk456), only flags
    D_0023C0BC.
-   Both games. */
-s32 func_005429B0(NetFrontWork *w) {
+   File 1 JP/US + File 2 only. */
+s32 FrontEnd_WaitTimers(NetFrontWork *w) {
     w->unk53C--;
     if (w->unk0 != 6) {
         if ((s8)w->unk456 != 0) {
             if (gNetPad[0] != 0 || D_0062DCE8[0] != 0) {
-                func_005BE050(&w->unk540);
+                Lobby_GetTimeLimit(&w->unk540);
             }
-#ifdef VERSION_F2
-            if (w->unk544 != 0 && --w->unk540 < 0) {
-#else
-            if (--w->unk540 < 0) {
-#endif
+            if (BY_GAME(1, w->unk544 != 0) && --w->unk540 < 0) {
                 enter_screen_mode(3);
                 return 1;
             }
@@ -1742,7 +1753,7 @@ s32 func_005429B0(NetFrontWork *w) {
         } else if (w->unk449 == 1) {
             if (*(u8 *)&D_0023C0BC == 0) {
                 if (gNetPad[0] != 0 || D_0062DCE8[0] != 0) {
-                    func_005BE050(&w->unk540);
+                    Lobby_GetTimeLimit(&w->unk540);
                 }
                 if (w->unk53C < 0) {
                     D_0023C0BC = 1;
@@ -1765,8 +1776,10 @@ s32 func_005429B0(NetFrontWork *w) {
     return 0;
 }
 
-/* Both games. */
-void func_00542B70(NetFrontTimer *w) {
+/* Counts the lobby timers down: every 30 frames steps the first counter, which at zero sets the second to 4; when
+   the second reaches below zero it is reloaded with 20 and a flag is raised.
+   File 1 JP/US + File 2 only. */
+void LobbyTimers_CountDown(NetFrontTimer *w) {
     w->unk954--;
     if (w->unk954 < 0) {
         w->unk954 = 0x1E;
@@ -1785,13 +1798,7 @@ void func_00542B70(NetFrontTimer *w) {
     }
 }
 
-void set_active_font_draw_order_second_entry(s32);
-void set_active_font_cursor_xy_second_entry(s32, s32);
-void draw_text_no_shadow(char *);
-
 #ifdef VERSION_F2
-/* File 2 has a fourth alignment. */
-void draw_text_no_shadow(char *s);
 /* Draws the string s at (x, y) in one of three text layers chosen by align (0, 1 or 2).
    File 2 only. */
 void draw_lobby_text(s32 x, s32 y, s8 align, void *s) {
@@ -1818,7 +1825,7 @@ void draw_lobby_text(s32 x, s32 y, s8 align, void *s) {
 }
 #else
 /* Draws the string s at (x, y) in one of three text layers chosen by align (0, 1 or 2).
-   File 1 only. */
+   File 1 JP/US only. */
 void draw_lobby_text(s32 x, s32 y, s8 align, void *s) {
     switch ((u8)align) {
     case 0:
@@ -1839,7 +1846,9 @@ void draw_lobby_text(s32 x, s32 y, s8 align, void *s) {
 }
 #endif
 
-/* File 1 only. */
+/* Draws a line of text at x, y without shadow, first setting the draw order for left (0), centre (1) or right (2)
+   alignment.
+   File 1 JP/US only. */
 void Lobby_DrawTextAlignedPlain(s32 x, s32 y, u8 align, char *s) {
     switch (align) {
     case 0:
@@ -1856,62 +1865,68 @@ void Lobby_DrawTextAlignedPlain(s32 x, s32 y, u8 align, char *s) {
     draw_text_no_shadow(s);
 }
 
-/* Both games. */
+/* Sets the second font's colour to entry i of the colour table.
+   File 1 JP/US + File 2 only. */
 void ui_draw_set_color(s16 i) {
     set_second_font_color(D_005D6080[i]);
 }
 
 /* Sets the width and height of the lobby text to a.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void ui_draw_set_size(s32 a) {
     set_font_glyph_sizes(a, a);
 }
 
 /* Starts the screen fade id lasting a1 frames in mode 0.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void fade_screen_in(s32 id, s32 a1) {
     Net_fade_execute(id, a1, 0);
 }
 
 /* Starts the screen fade id lasting a1 frames in mode 1.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void fade_screen_out(s32 id, s32 a1) {
     Net_fade_execute(id, a1, 1);
 }
 
 /* Returns 1 when no screen fade is running.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 s32 is_fade_idle(void) {
     return !Net_fade_check();
 }
 
-/* Both games. */
-void func_00542DD0(void) {
+/* Clears the fade work area.
+   File 1 JP/US + File 2 only. */
+void FrontEnd_ClearFade(void) {
     clear_fade_work();
 }
 
-/* Both games. */
+/* Copies the temporary friend list (0x960 bytes) into the saved friend file.
+   File 1 JP/US + File 2 only. */
 void copy_temp_friends_to_cnfile(void) {
     memcpy(CNFile, tmp_friend_data, 0x960);
 }
 
-/* Both games. */
+/* Copies the temporary friend list (0x960 bytes) back into the friend data.
+   File 1 JP/US + File 2 only. */
 void restore_friends_from_temp(void) {
     memcpy(Friend_data, tmp_friend_data, 0x960);
 }
 
 /* Copies the friend list into the temporary friend buffer.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void FriendData_CopyToTemp(void) {
     memcpy(tmp_friend_data, Friend_data, 0x960);
 }
 
-/* Both games. */
-void func_00542E90(void) {
+/* Clears the 0x5A0-byte friend buffer.
+   File 1 JP/US + File 2 only. */
+void FriendBuffer_Clear(void) {
     memset(D_008B5440, 0, 0x5A0);
 }
 
-/* Both games. */
+/* Copies name into the first empty entry of a 30-entry name table; returns 0, or 1 if the table is full.
+   File 1 JP/US + File 2 only. */
 s32 add_name_to_first_free_slot(char (*tbl)[0x30], const char *name) {
     s32 i;
 
@@ -1924,8 +1939,9 @@ s32 add_name_to_first_free_slot(char (*tbl)[0x30], const char *name) {
     return 1;
 }
 
-/* Both games. */
-void func_00542F10(u8 *o) {
+/* The task of screen 15's choice widget: shows picture 0x1E while the two-state choice it points to is 0, else 0x1F.
+   File 1 JP/US + File 2 only. */
+void TwoStateWidget_PickPicture(u8 *o) {
     if ((*(s8 **)(o + 0x10))[BY_GAME(6, 7)] == 0) {
         *(s16 *)(o + 0x22) = 0x1E;
     } else {
@@ -1937,21 +1953,18 @@ typedef struct { s8 state; u8 unk1[BY_GAME(5, 6)]; u8 cursor; u8 unk7[BY_GAME(0x
 s32 cursor_nav_byte(u8 *, s32, s32);
 s32 input_pressed(s32);
 
-extern char D_005ED648[], D_005ED658[], D_005ED660[], D_005ED670[], D_005ED678[], D_005ED688[], D_005ED690[],
-    D_005ED6B0[], D_005ED6D0[];
-extern s8 D_008B90A3[];
-s32 func_005431D0();
-void func_00542F10();
+s32 SubMenu_RunTwoState();
+void TwoStateWidget_PickPicture();
 void clear_overlay_callback_pool(void);
 u8 *allocate_first_free_overlay_callback(void);
 void ui_draw_set_color(s16);
 void ui_draw_set_size(s32);
 void draw_lobby_text(s32, s32, s8, void *);
 
-/* Screen 15: two arrows, a list over w->unk8D0 and a frame, with the screen's text; func_005431D0 finishes it and
+/* Screen 15: two arrows, a list over w->unk8D0 and a frame, with the screen's text; SubMenu_RunTwoState finishes it and
    keeps the choice in D_008B90A3.
-   Both games. */
-void func_00542F40(NetFrontWork *w) {
+   File 1 JP/US + File 2 only. */
+void TwoStateScreen_Run(NetFrontWork *w) {
     NetWidget *o;
     s32 i;
 
@@ -1980,7 +1993,7 @@ void func_00542F40(NetFrontWork *w) {
         o->drawn = 1;
         o->pic = 0x1E;
         o->unk10 = w->unk8D0;
-        o->task = (void *)func_00542F10;
+        o->task = (void *)TwoStateWidget_PickPicture;
         o = (NetWidget *)allocate_first_free_overlay_callback();
         if (o == NULL) {
             return;
@@ -1997,7 +2010,7 @@ void func_00542F40(NetFrontWork *w) {
         o->pic = 5;
         break;
     case 1:
-        if (func_005431D0(w) == 1) {
+        if (SubMenu_RunTwoState(w) == 1) {
             w->unk0 = 1;
             w->step = 0;
             w->step2 = 0;
@@ -2028,8 +2041,9 @@ void func_00542F40(NetFrontWork *w) {
     draw_lobby_text(0x78, 0x164, 2, D_005ED6D0);
 }
 
-/* Both games. */
-s32 func_005431D0(u8 *w) {
+/* Runs a two-state sub-menu: moves its cursor, and once the confirm button is pressed returns 1.
+   File 1 JP/US + File 2 only. */
+s32 SubMenu_RunTwoState(u8 *w) {
     NetSubMenu *m = (NetSubMenu *)(w + BY_GAME(0x8D0, 0x8F8));
 
     switch (m->state) {
@@ -2049,38 +2063,43 @@ s32 func_005431D0(u8 *w) {
     return 0;
 }
 
-/* Makes the texture of resource 0x4100 the current render texture.
-   File 1 only. */
-void bind_resource_4100_texture(void) {
+#ifndef VERSION_F2   /* File 2 has its own copies, in front_end_setup_f2.c */
+/* SoftkeyTextureSet: soft key texture set.
+   Makes the on-screen keyboard's texture (resource 0x4100) the current render texture. Name: Capcom's; Monster
+   Hunter's DispSoftkeyboard calls it at the same place.
+   File 1 JP/US only. */
+void SoftkeyTextureSet(void) {
     s32 tex = rescache_lookup_current(0x4100);
 
     flReloadTexture(1, &tex);
     flSetRenderState(4, tex);
 }
 
-/* A lobby hook that does nothing.
-   File 1 only. */
-void empty_lobby_hook(void) {
+/* SetBlendingMode: set blending mode.
+   Does nothing in Outbreak; the keyboard's drawing still calls it as Monster Hunter's does (Capcom's name, from
+   Monster Hunter's DispSoftkeyboard).
+   File 1 JP/US only. */
+void SetBlendingMode(s32 mode) {
 }
+#endif
 
 /* Lb_eat_to_eat: lobby code from Monster Hunter, eat to eat.
    Keeps the lobby's system menu shut for 4 frames, so the button press that closed the keyboard does not open it too
    (it "eats" the press; Capcom's name, from Monster Hunter's lobby). SoftKeyboard_exit calls it.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void Lb_eat_to_eat(void) {
     ((NetFrontWork *)gNetFront)->eatFrames = 4;
 }
 
-/* Both games. */
+/* Returns the profile's signed mode byte.
+   File 1 JP/US + File 2 only. */
 s8 read_profile_signed_mode_byte(void) {
     return read_profile_blob_signed_mode_byte();
 }
 
-extern u8 D_0062DCEA[];
-
 /* Moves the cursor of a list of entries 0 to max with the pad (axis 0 and 2: up and down, else left and right; the
-   key codes of D_0062DCEA too): axis 0 and 1 wrap, 2 and 3 stop at the ends. 1 when it moved (sound 0).
-   Both games. */
+   key codes of gNetUsbKey too): axis 0 and 1 wrap, 2 and 3 stop at the ends. 1 when it moved (sound 0).
+   File 1 JP/US + File 2 only. */
 s32 cursor_nav_byte(u8 *cursor, s32 max, s32 which) {
     u8 axis = which;
     s32 back;
@@ -2099,7 +2118,7 @@ s32 cursor_nav_byte(u8 *cursor, s32 max, s32 which) {
         backKey = 0x50;
         forwardKey = 0x4F;
     }
-    if (input_pressed(back) != 0 || D_0062DCEA[0] == backKey) {
+    if (input_pressed(back) != 0 || gNetUsbKey[0] == backKey) {
         if (axis < 2) {
             if (*(s8 *)cursor == 0) {
                 *cursor = max;
@@ -2115,7 +2134,7 @@ s32 cursor_nav_byte(u8 *cursor, s32 max, s32 which) {
         request_bank12_sound_by_event(0);
         return 1;
     }
-    if (input_pressed(forward) != 0 || D_0062DCEA[0] == forwardKey) {
+    if (input_pressed(forward) != 0 || gNetUsbKey[0] == forwardKey) {
         if (axis < 2) {
             if (*(s8 *)cursor == (u8)max) {
                 *cursor = 0;
@@ -2135,7 +2154,7 @@ s32 cursor_nav_byte(u8 *cursor, s32 max, s32 which) {
 }
 
 /* cursor_nav_byte for a halfword cursor.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 s32 cursor_nav_short(s16 *cursor, s32 max, s32 which) {
     u8 axis = which;
     s32 forward;
@@ -2154,7 +2173,7 @@ s32 cursor_nav_short(s16 *cursor, s32 max, s32 which) {
         backKey = 0x50;
         forwardKey = 0x4F;
     }
-    if (input_pressed(back) != 0 || D_0062DCEA[0] == backKey) {
+    if (input_pressed(back) != 0 || gNetUsbKey[0] == backKey) {
         if (axis < 2) {
             if (*cursor == 0) {
                 *cursor = max;
@@ -2170,7 +2189,7 @@ s32 cursor_nav_short(s16 *cursor, s32 max, s32 which) {
         request_bank12_sound_by_event(0);
         return 1;
     }
-    if (input_pressed(forward) != 0 || D_0062DCEA[0] == forwardKey) {
+    if (input_pressed(forward) != 0 || gNetUsbKey[0] == forwardKey) {
         if (axis < 2) {
             if (*cursor == (u16)max) {
                 *cursor = 0;
@@ -2189,22 +2208,16 @@ s32 cursor_nav_short(s16 *cursor, s32 max, s32 which) {
     return 0;
 }
 
-extern u16 D_0023C038;
-extern u16 D_0023C03A;
-extern u16 D_0023C03C;
-extern u16 D_0023C03E;
-extern u8 D_0062DCE8[];
-extern u8 D_0062DCEB[];
 s32 test_requested_held_menu_input_mask();
 s32 input_pressed(s32);
-void request_bank12_sound_by_event(s32);
 
-/* match: the locals are declared in the order the registers want (found by search), the repeat counter is read into a u16 local
+/* match: the locals are declared in the order the registers want (found by search), the repeat counter is read into a
+   u16 local
    (the original masks it), and the two step blocks follow the key tests in the order forward, back. */
 /* cursor_nav_byte with auto repeat: a fresh press waits 0x14 frames, a held one steps every 10 (D_0023C038 counts
    the up and down axis, D_0023C03A the other).
-   Both games. */
-s32 func_00543610(s8 *cursor, s8 max, s32 which) {
+   File 1 JP/US + File 2 only. */
+s32 Cursor_NavRepeat(s8 *cursor, s8 max, s32 which) {
     u8 axis = which;
     u16 *rep;
     u16 t;
@@ -2226,11 +2239,11 @@ s32 func_00543610(s8 *cursor, s8 max, s32 which) {
         forwardKey = 0x4F;
         rep = &D_0023C03A;
     }
-    if (input_pressed(back) != 0 || D_0062DCEA[0] == backKey) {
+    if (input_pressed(back) != 0 || gNetUsbKey[0] == backKey) {
         *rep = 0x14;
         goto stepBack;
     }
-    if (input_pressed(forward) != 0 || D_0062DCEA[0] == forwardKey) {
+    if (input_pressed(forward) != 0 || gNetUsbKey[0] == forwardKey) {
         *rep = 0x14;
         goto stepForward;
     }
@@ -2279,8 +2292,11 @@ stepBack:
     return 1;
 }
 
-/* Both games. */
-s32 func_00543840(s8 *cursor, s8 max, s32 which) {
+/* cursor_nav_byte with its own repeat counters (D_0023C03C, D_0023C03E) that also reads the USB keyboard: the arrow
+   keys, and Tab (with Shift: back). which 0 and 2 move with up and down, 1 and 3 with left and right; 0 and 1 wrap
+   round from one end of 0..max to the other, 2 and 3 stop at the ends. Returns 1 when the cursor moved.
+   File 1 JP/US + File 2 only. */
+s32 Cursor_NavRepeatKeyboard(s8 *cursor, s8 max, s32 which) {
     u8 axis = which;
     u16 *rep;
     u16 t;
@@ -2302,11 +2318,11 @@ s32 func_00543840(s8 *cursor, s8 max, s32 which) {
         forwardKey = 0x4F;
         rep = &D_0023C03E;
     }
-    if (input_pressed(back) != 0 || D_0062DCEA[0] == backKey || (D_0062DCEA[0] == 0x2B && (D_0062DCEB[0] & 0x22))) {
+    if (input_pressed(back) != 0 || gNetUsbKey[0] == backKey || (gNetUsbKey[0] == 0x2B && (gNetUsbMods[0] & 0x22))) {
         *rep = 0x14;
         goto stepBack;
     }
-    if (input_pressed(forward) != 0 || D_0062DCEA[0] == forwardKey || D_0062DCEA[0] == 0x2B) {
+    if (input_pressed(forward) != 0 || gNetUsbKey[0] == forwardKey || gNetUsbKey[0] == 0x2B) {
         *rep = 0x14;
         goto stepForward;
     }
@@ -2315,7 +2331,7 @@ s32 func_00543840(s8 *cursor, s8 max, s32 which) {
         return 0;
     }
     if (test_requested_held_menu_input_mask(back) != 0 || D_0062DCE8[0] == backKey
-        || (D_0062DCE8[0] == 0x2B && (D_0062DCEB[0] & 0x22))) {
+        || (D_0062DCE8[0] == 0x2B && (gNetUsbMods[0] & 0x22))) {
         *rep = 10;
         goto stepBack;
     }
@@ -2356,15 +2372,13 @@ stepBack:
     return 1;
 }
 
-extern u16 D_0023C040;
 s32 test_requested_held_menu_input_mask();
 s32 input_pressed(s32);
-void request_bank12_sound_by_event(s32);
 
 /* Moves a cursor through a list of count entries that shows lines at a time (top is the first shown, row the cursor
    among them), with the up and down pad bits and auto repeat. 1 when it moved. File 2's version takes a fifth
    argument: below 2 the cursor wraps round from one end of the list to the other, from 2 on it stops at the ends.
-   Both games. */
+   File 2 only. */
 #ifdef VERSION_F2
 s32 Menu_MoveListCursor(s8 *top, u8 *row, u8 count, s32 lines, s32 mode) {
     s32 last;
@@ -2452,6 +2466,8 @@ down:
     return 1;
 }
 #else
+/* File 1's version: the same with no fifth argument; the cursor stops at the ends of the list.
+   File 1 JP/US only. */
 s32 Menu_MoveListCursor(s8 *top, u8 *row, s32 count, s32 lines) {
     s32 last;
 
@@ -2510,106 +2526,101 @@ down:
 #endif
 
 /* 1 when the confirm button (pad 0x20) or the Enter key is pressed.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 s32 input_confirm_pressed(void) {
-    if ((D_0062DCE0[0] | D_0062DCD8[0]) & 0x20 || D_0062DCEA[0] == 0x28) {
+    if ((D_0062DCE0[0] | D_0062DCD8[0]) & 0x20 || gNetUsbKey[0] == 0x28) {
         return 1;
     }
     return 0;
 }
 
 /* 1 when the cancel button (pad 0x10) or the Escape key is pressed.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 s32 input_cancel_pressed(void) {
-    if (((D_0062DCE0[0] & 0xF000F) | D_0062DCD8[0]) & 0x10 || D_0062DCEA[0] == 0x29) {
+    if (((D_0062DCE0[0] & 0xF000F) | D_0062DCD8[0]) & 0x10 || gNetUsbKey[0] == 0x29) {
         return 1;
     }
     return 0;
 }
-
-extern s32 D_0062DCD8[], D_0062DCE0[];
-extern u8 D_0062DCEA[];
 
 /* 1 when one of the pad bits in mask was pressed, or the keyboard key that stands for the first of them.
    @bug: the keyboard is tried only for the first button group of mask in the else-if chain below, but callers pass two
    groups (0x30 at sixteen places in the C alone, also 0x210, 0x8010 and 0xC000C), so for 0x30 the Escape key never
    counts, only Return.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 s32 input_pressed(s32 mask) {
     if (((D_0062DCE0[0] & 0xF000F) | D_0062DCD8[0]) & mask) {
         return 1;
     }
     if (mask & 0x20) {
-        if (D_0062DCEA[0] == 0x28) {
+        if (gNetUsbKey[0] == 0x28) {
             return 1;
         }
     } else if (mask & 0x10) {
-        if (D_0062DCEA[0] == 0x29) {
+        if (gNetUsbKey[0] == 0x29) {
             return 1;
         }
     } else if (mask & 0x40004) {
-        if (D_0062DCEA[0] == 0x50) {
+        if (gNetUsbKey[0] == 0x50) {
             return 1;
         }
     } else if (mask & 0x80008) {
-        if (D_0062DCEA[0] == 0x4F) {
+        if (gNetUsbKey[0] == 0x4F) {
             return 1;
         }
     } else if (mask & 0x10001) {
-        if (D_0062DCEA[0] == 0x52) {
+        if (gNetUsbKey[0] == 0x52) {
             return 1;
         }
     } else if (mask & 0x20002) {
-        if (D_0062DCEA[0] == 0x51) {
+        if (gNetUsbKey[0] == 0x51) {
             return 1;
         }
     } else if (mask & 0x800) {
-        if (D_0062DCEA[0] == 0x4E) {
+        if (gNetUsbKey[0] == 0x4E) {
             return 1;
         }
     } else if (mask & 0x400) {
-        if (D_0062DCEA[0] == 0x4B) {
+        if (gNetUsbKey[0] == 0x4B) {
             return 1;
         }
     } else if (mask & 0x80) {
-        if (D_0062DCEA[0] == 0x4D) {
+        if (gNetUsbKey[0] == 0x4D) {
             return 1;
         }
     } else if (mask & 0x40) {
-        if (D_0062DCEA[0] == 0x4A) {
+        if (gNetUsbKey[0] == 0x4A) {
             return 1;
         }
     } else if (mask & 0x8000) {
-        if (D_0062DCEA[0] == 0x3A) {
+        if (gNetUsbKey[0] == 0x3A) {
             return 1;
         }
     } else if (mask & 0x100) {
-        if (D_0062DCEA[0] == 0x3B) {
+        if (gNetUsbKey[0] == 0x3B) {
             return 1;
         }
     }
     return 0;
 }
 
-/* NOT USED BY FILE 2: its own is in online/lobby/menus/menu_input_f2.c.
-   File 1 only. */
+/* NOT USED BY FILE 2: its own is in online/lobby/menus/menu_input_f2.c. */
+/* True when any button of the mask is down on the network pad.
+   File 1 JP/US only. */
 s32 test_requested_held_menu_input_mask(s32 arg0) {
     return (gNetPad[0] & arg0) != 0;
 }
 
-extern s32 D_0062DCD8[];
-extern u8 D_0062DCEA[];
-
 /* 1 when a typed key is a character: not a control key (below 4), not a function or editing key, or on the pad's
    0x200.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 s32 is_typing_key_pressed(void) {
     u8 key;
 
     if (D_0062DCD8[0] & 0x200) {
         return 1;
     }
-    key = D_0062DCEA[0];
+    key = gNetUsbKey[0];
     if (key < 4 || (key >= 0x3A && key <= 0x48) || (key >= 0x53 && key <= 0x86) || key >= 0x8C) {
         return 0;
     }
@@ -2638,7 +2649,8 @@ s32 is_typing_key_pressed(void) {
     return 1;
 }
 
-/* File 1 only. */
+/* Clears the 8 lobby avatar records and gives each its index as slot and character number.
+   File 1 JP/US only. */
 void clear_lobby_avatar_slots(void) {
     s32 i;
     u8 *p = (u8 *)D_003065F4[0];
@@ -2656,7 +2668,7 @@ void init_lobby_avatar(u8 *, u8, s32);
 
 /* Starts the lobby avatar id in the given state: in slot, or when slot is negative in the first free slot from 1
    to 7 (it stops early when an avatar with that id is already there).
-   File 1 only. */
+   File 1 JP/US only. */
 void activate_lobby_avatar_slot(s32 slot, s32 id, u8 state) {
     u8 *p;
     s32 i;
@@ -2681,9 +2693,10 @@ void activate_lobby_avatar_slot(s32 slot, s32 id, u8 state) {
 }
 
 void set_object_pad(u8 *, s8);
-extern s16 D_0062E23C[];
 
-/* File 1 only. */
+/* Clears an avatar record and sets it up: slot, character, scale 1, start position from the lobby spot, a fresh
+   matrix and its model data, and the pad for the player's own character.
+   File 1 JP/US only. */
 void init_lobby_avatar(u8 *o, u8 slot, s32 kind) {
     f32 *p;
 
@@ -2711,7 +2724,7 @@ void init_lobby_avatar(u8 *o, u8 slot, s32 kind) {
 //! @bug when which is 0 or more and no avatar has that id, clear_lobby_avatar goes on to clear the 0x10E0 bytes just
 //! past the eighth avatar. The one call in the disc code (File 1's netwk, 0x0054E43C) passes -1, so the shipped game
 //! never takes that path.
-// File 1 only.
+// File 1 JP/US only.
 void clear_lobby_avatar(s32 which, s32 kind) {
     if (which < 0) {
         u8 *o = Avatar_Get(0);
@@ -2746,19 +2759,14 @@ void clear_lobby_avatar(s32 which, s32 kind) {
 }
 
 typedef struct { f32 x, y, z; } NetPos;
-extern char D_005ED6F0[];
-void copy_mapped_input_to_actor();
-void Avatar_StickToButtons();
 void dispatch_avatar_init_or_action(u8 *w);
-void func_00549F50(f32 *, f32 *, f32 *, s32);
 s32 disabled_feature_query_zero(s32);
 void disabled_positioned_debug_text_sink(s32 a, s32 line, const char *fmt, ...);
 void publish_avatar_scale_and_root();
-void func_005471F0();
 
 /* Runs the lobby's up to 8 characters: moves each, lets the walls push it back (not while step 7 of act 1), and
    prints its position while the debug flag 0x76 is on.
-   File 1 only. */
+   File 1 JP/US only. */
 void update_lobby_avatars(void) {
     s32 i;
     DrawObjFull *o;
@@ -2770,7 +2778,7 @@ void update_lobby_avatars(void) {
             Avatar_StickToButtons(o);
             dispatch_avatar_init_or_action((u8 *)o);
             if (o->act[0] != 1 || o->motionKind != 7) {
-                func_00549F50(o->pos, o->prevPos, pos, D_003065F4[0] + 0x14A40);
+                AvatarGrid_SlideStep(o->pos, o->prevPos, pos, D_003065F4[0] + 0x14A40);
                 *(NetPos *)o->pos = *(NetPos *)pos;
             }
             if (disabled_feature_query_zero(0) != 0 && disabled_feature_query_zero(0x76) != 0) {
@@ -2779,12 +2787,13 @@ void update_lobby_avatars(void) {
                 disabled_positioned_debug_text_sink(0x2F, i * 4 + 0x16, D_005ED6F0, o->pos[2]);
             }
             publish_avatar_scale_and_root(o);
-            func_005471F0(o);
+            Avatar_UpdateHangingBones(o);
         }
     }
 }
 
-/* File 1 only. */
+/* For a live avatar, writes its scale into the model's matrix and its root position.
+   File 1 JP/US only. */
 void publish_avatar_scale_and_root(LbPlayerView *o) {
     if (o->unk0 != 0) {
         flmatMakeScale(F(u8 *, o->unk34, 0x820) + 0x40, o->unkB4[0], o->unkB4[1], o->unkB4[2]);
@@ -2797,7 +2806,9 @@ void init_avatar_idle(u8 *);
 void dispatch_avatar_action(u8 *);
 void update_avatar_anim_and_motion(u8 *);
 
-/* File 1 only. */
+/* Runs an avatar by its mode (0 sets it up idle, 1 copies a position and runs its action), then updates its
+   animation and motion.
+   File 1 JP/US only. */
 void dispatch_avatar_init_or_action(u8 *w) {
     switch (w[8]) {
     case 0:
@@ -2815,11 +2826,10 @@ void dispatch_avatar_init_or_action(u8 *w) {
 }
 
 void change_avatar_anim_default(u8 *, s32);
-typedef struct { f32 x, y, z; } NetScale;
-extern NetScale D_005D6120[];
-extern f32 D_005D6180[];
 
-/* File 1 only. */
+/* Puts an avatar into its idle pose: the first call shows its parts (all but the second), sets its scale and size
+   for its model and the default animation; the next sets action 7.
+   File 1 JP/US only. */
 void init_avatar_idle(u8 *w) {
     s32 i;
 
@@ -2846,7 +2856,7 @@ void init_avatar_idle(u8 *w) {
 }
 
 /* Runs the avatar's control step for its action mode (only mode 0 exists).
-   File 1 only. */
+   File 1 JP/US only. */
 void dispatch_avatar_action(u8 *o) {
     switch (o[9]) {
     case 0:
@@ -2860,10 +2870,8 @@ void run_avatar_walk_action();
 void run_avatar_turn_action();
 void run_avatar_half_turn();
 void run_avatar_direction_action();
-void Avatar_ShowTextLines();
-void place_or_walk_avatar_to_entry_position_and_face_camera();
 /* Runs the step byte 0x54f of o selects.
-   File 1 only. */
+   File 1 JP/US only. */
 void dispatch_eight_lobby_avatar_action_modes(u8 *o) {
     switch (*(u8 *)(o + 0x54f)) {
     case 0:
@@ -2886,20 +2894,23 @@ void dispatch_eight_lobby_avatar_action_modes(u8 *o) {
         Avatar_ShowTextLines(o);
         break;
     case 7:
-        place_or_walk_avatar_to_entry_position_and_face_camera(o);
+        Avatar_WalkToPlace(o);
         break;
     }
 }
 
 /* While the avatar stands: starts an interaction, half turn, walk or turn from the pad, else steers its heading.
-   File 1 only. */
+   File 1 JP/US only. */
 void run_avatar_idle_action(u8 *o) {
-    if (select_avatar_interaction(o) == 0 && select_avatar_half_turn(o) == 0 && select_avatar_walk_action(o, 0) == 0 && select_avatar_turn_action(o) == 0) {
+    if (select_avatar_interaction(o) == 0 && select_avatar_half_turn(o) == 0 && select_avatar_walk_action(o, 0) == 0
+            && select_avatar_turn_action(o) == 0) {
         rotate_avatar_heading(o);
     }
 }
 
-/* File 1 only. */
+/* Runs an avatar's walk: tries an interaction, a half turn or a walk step first, otherwise goes to a turn or back
+   to idle, and turns its heading.
+   File 1 JP/US only. */
 void run_avatar_walk_action(u8 *w) {
     if (select_avatar_interaction(w) == 0 && select_avatar_half_turn(w) == 0 && select_avatar_walk_action(w, 1) == 0) {
         if (!(*(s32 *)(w + 0xF80) & 0x30003)) {
@@ -2914,7 +2925,7 @@ void run_avatar_walk_action(u8 *w) {
 
 /* While the avatar turns: starts an interaction, half turn or walk from the pad, else stops the turn once left and
    right are released and steers its heading.
-   File 1 only. */
+   File 1 JP/US only. */
 void run_avatar_turn_action(u8 *o) {
     if (select_avatar_interaction(o) == 0 && select_avatar_half_turn(o) == 0 && select_avatar_walk_action(o, 0) == 0) {
         if (!(F(s32, o, 0xF80) & 0xC)) {
@@ -2926,7 +2937,9 @@ void run_avatar_turn_action(u8 *o) {
 
 void change_avatar_anim(u8 *, s32, f32, f32);
 
-/* File 1 only. */
+/* Plays an avatar's half turn: starts the turn animation, flips its heading by half a circle and goes back to the
+   idle action when the animation ends.
+   File 1 JP/US only. */
 void run_avatar_half_turn(u8 *w) {
     switch (w[0xA]) {
     case 0:
@@ -2946,7 +2959,7 @@ void run_avatar_half_turn(u8 *w) {
 
 /* While the avatar walks: chooses walk action 1 or 2 from the pad, stops it when no direction bit is left and
    steers its heading.
-   File 1 only. */
+   File 1 JP/US only. */
 void run_avatar_direction_action(u8 *o) {
     if (select_avatar_walk_action(o, 0) == 0) {
         if (!(F(s32, o, 0xF80) & 0xF000F)) {
@@ -2958,7 +2971,7 @@ void run_avatar_direction_action(u8 *o) {
 
 /* Starts walk action 1 or 2 when pad bit 1 or 2 is set (in the held bits when held is set, else in the new bits);
    returns 1 if it did.
-   File 1 only. */
+   File 1 JP/US only. */
 s32 select_avatar_walk_action(u8 *o, s32 held) {
     s32 b;
 
@@ -2978,7 +2991,8 @@ s32 select_avatar_walk_action(u8 *o, s32 held) {
     return 0;
 }
 
-/* File 1 only. */
+/* Starts the avatar's turn action (3) when a turn button (bits 0xC) is held; returns 1 if it did.
+   File 1 JP/US only. */
 s32 select_avatar_turn_action(u8 *o) {
     if (*(s32 *)(o + 0xF80) & 0xC) {
         set_avatar_action((s8 *)o, 3);
@@ -2988,7 +3002,7 @@ s32 select_avatar_turn_action(u8 *o) {
 }
 
 /* Starts the half-turn action (4) when pad bit 2 is new and bit 0x10 is held; returns 1 if it did.
-   File 1 only. */
+   File 1 JP/US only. */
 s32 select_avatar_half_turn(u8 *o) {
     if (F(s32, o, 0xF80) & 2 && F(s32, o, 0xF78) & 0x10) {
         set_avatar_action((s8 *)o, 4);
@@ -2999,7 +3013,7 @@ s32 select_avatar_half_turn(u8 *o) {
 
 /* Starts the interaction action (6) when the confirm button is held and an interaction trigger is near; returns 1
    if it did.
-   File 1 only. */
+   File 1 JP/US only. */
 s32 select_avatar_interaction(u8 *o) {
     if ((F(s32, o, 0xF78) & 0x20) && find_nearby_interaction_trigger(o) != 0) {
         set_avatar_action((s8 *)o, 6);
@@ -3010,7 +3024,7 @@ s32 select_avatar_interaction(u8 *o) {
 
 /* the distance between a and b in the horizontal plane (y ignored) */
 
-/* File 1 only. */
+/* File 1 JP/US only. */
 s32 find_nearby_interaction_trigger(u8 *w) {
     NetArea *a;
 
@@ -3029,7 +3043,7 @@ s32 find_nearby_interaction_trigger(u8 *w) {
 }
 
 /* the distance between a and b in the horizontal plane (y ignored)
-   File 1 only. */
+   File 1 JP/US only. */
 f32 distance_between_points_ignoring_y(f32 *a, f32 *b) {
     VEC3 v;
 
@@ -3042,7 +3056,7 @@ f32 distance_between_points_ignoring_y(f32 *a, f32 *b) {
 }
 
 /* Turns the avatar's heading one step: pad bit 8 turns it one way, bit 4 the other.
-   File 1 only. */
+   File 1 JP/US only. */
 void rotate_avatar_heading(u8 *o) {
     s32 b = F(s32, o, 0xF80);
 
@@ -3055,7 +3069,7 @@ void rotate_avatar_heading(u8 *o) {
 
 /* Switches the avatar to motion mot (from frame 0, blended over 15 frames) unless it plays it already, and
    restarts its animation layers.
-   File 1 only. */
+   File 1 JP/US only. */
 void change_avatar_anim_default(u8 *o, s32 mot) {
     if (F(u16, o, 0x1F2) != mot) {
         o[0xB9B] = 0;
@@ -3067,7 +3081,7 @@ void change_avatar_anim_default(u8 *o, s32 mot) {
 
 /* Switches the avatar to motion mot from frame a, blended over b frames, unless it plays it already, and restarts
    its animation layers.
-   File 1 only. */
+   File 1 JP/US only. */
 void change_avatar_anim(u8 *o, s32 mot, f32 a, f32 b) {
     if (F(u16, o, 0x1F2) != mot) {
         o[0xB9B] = 0;
@@ -3077,17 +3091,18 @@ void change_avatar_anim(u8 *o, s32 mot, f32 a, f32 b) {
     }
 }
 
-void dispatch_avatar_animation_frame_events_and_thresholds(u8 *);
 void apply_root_motion_to_position(DrawObjFull *);
 s32 advance_avatar_tracks(u8 *, f32);
 void commit_avatar_displacement(DrawObjFull *o);
 
-/* File 1 only. */
+/* Updates an avatar's animation (frame events, track advance), clears its movement when the flag is up, then
+   applies root motion to its position and commits the displacement.
+   File 1 JP/US only. */
 void update_avatar_anim_and_motion(u8 *w) {
     if (w[0xB9B] != 0) {
         w[0xB9D] = 1;
     }
-    dispatch_avatar_animation_frame_events_and_thresholds(w);
+    Avatar_RunMotionEvents(w);
     if (w[0xB9D] == 0 || w[0xB9B] == 0) {
         advance_avatar_tracks(w, *(f32 *)(w + 0xBA8));
     }
@@ -3100,8 +3115,98 @@ void update_avatar_anim_and_motion(u8 *w) {
     commit_avatar_displacement((DrawObjFull *)w);
 }
 
+/* The avatar's motion events: its step sounds, at frames that depend on the motion (0x65, 0x66, 0x85, 0x86) and on
+   the character, and the event latch at frame 30 of motions 0xC1, 0xC4 and 0xC7.
+   File 1 JP/US only. */
+void Avatar_RunMotionEvents(u8 *o) {
+    switch (F(u16, o, 0x1F2)) {
+    case 0x64:
+        break;
+    case 0x65:
+        switch (o[0xB98]) {
+        case 0:
+            play_random_sound_at_frame(0x12, o);
+            play_random_sound_at_frame(0x36, o);
+            break;
+        case 1:
+            play_random_sound_at_frame(0x16, o);
+            play_random_sound_at_frame(0x42, o);
+            break;
+        case 2:
+            play_random_sound_at_frame(0x12, o);
+            play_random_sound_at_frame(0x34, o);
+            break;
+        case 3:
+            play_random_sound_at_frame(0xE, o);
+            play_random_sound_at_frame(0x32, o);
+            break;
+        case 4:
+            play_random_sound_at_frame(0x12, o);
+            play_random_sound_at_frame(0x3A, o);
+            break;
+        case 5:
+            play_random_sound_at_frame(0x12, o);
+            play_random_sound_at_frame(0x38, o);
+            break;
+        case 6:
+            play_random_sound_at_frame(0x14, o);
+            play_random_sound_at_frame(0x3A, o);
+            break;
+        case 7:
+            play_random_sound_at_frame(0x10, o);
+            play_random_sound_at_frame(0x2E, o);
+            break;
+        }
+        break;
+    case 0x66:
+        switch (o[0xB98]) {
+        case 0: case 1: case 2: case 3: case 4:
+            play_random_sound_at_frame(0x8, o);
+            play_random_sound_at_frame(0x2E, o);
+            break;
+        case 5: case 6: case 7:
+            play_random_sound_at_frame(0x10, o);
+            play_random_sound_at_frame(0x30, o);
+            break;
+        }
+        break;
+    case 0x85:
+        switch (o[0xB98]) {
+        case 0: case 1: case 2: case 3: case 4:
+            play_random_sound_at_frame(0x8, o);
+            break;
+        case 5: case 6: case 7:
+            play_random_sound_at_frame(0xE, o);
+            break;
+        }
+        break;
+    case 0x86:
+        switch (o[0xB98]) {
+        case 0: case 1: case 2: case 3: case 4:
+            play_random_sound_at_frame(0x2, o);
+            break;
+        case 5: case 6: case 7:
+            play_random_sound_at_frame(0x6, o);
+            break;
+        }
+        break;
+    case 0x67:
+    case 0x68:
+        break;
+    case 0xC1:
+        latch_anim_target_frame_cross(o, 30.0f);
+        break;
+    case 0xC4:
+        latch_anim_target_frame_cross(o, 30.0f);
+        break;
+    case 0xC7:
+        latch_anim_target_frame_cross(o, 30.0f);
+        break;
+    }
+}
+
 /* Sets the avatar's event latch once its animation passes frame a.
-   File 1 only. */
+   File 1 JP/US only. */
 void latch_anim_target_frame_cross(u8 *o, f32 a) {
     if (animation_event_crosses_frame(o, 0, a, F(f32, o, 0xBA8)) != 0) {
         o[0xB9B] = 1;
@@ -3110,29 +3215,25 @@ void latch_anim_target_frame_cross(u8 *o, f32 a) {
 
 #define R(o) ((f32 *)(o)->unk4E4)
 typedef struct {
-    f32 x, y, z;
-} Vec3f;
-typedef struct {
     u8 unk0[0x70];
     Vec3f delta;
-} AnimRoot;
+} MotionRoot;
 typedef struct {
     void *anim;
-    AnimRoot *root;
-} ObjAnim;
+    MotionRoot *root;
+} ModelMotion;
 
-void func_00340310(s16 x, s16 y, s16 z, Mat44 *m);
 
 /* The same code as GAME.BIN's Char_RotatedDisplacement: turns the character's root travel
    into the world and adds it to the character's position.
-   File 1 only. */
+   File 1 JP/US only. */
 void apply_root_motion_to_position(DrawObjFull *o) {
     f32 v[4];
     f32 m[16];
     f32 s[16];
 
     flmatInit(m);
-    func_00340310(o->unk90, o->unk92, o->unk94, (Mat44 *)m);
+    Mtx_SetAngles(o->unk90, o->unk92, o->unk94, (Mat44 *)m);
     if (!(o->moveFlags & 8)) {
         flmatMakeScale(s, o->scale[0], 1.0f, o->scale[2]);
         flmatMul2(m, s);
@@ -3147,11 +3248,9 @@ void apply_root_motion_to_position(DrawObjFull *o) {
     o->pos[2] += v[2];
 }
 
-void Mtx_RotAngles();
-
 /* Moves the lobby character by its pending moves: unkD8 turned by its rotation and unkE4 as it is; then rebuilds
    its matrix and its forward vector (unkA8).
-   File 1 only. */
+   File 1 JP/US only. */
 void commit_avatar_displacement(DrawObjFull *o) {
     f32 d[4];
     f32 v[4];
@@ -3160,7 +3259,7 @@ void commit_avatar_displacement(DrawObjFull *o) {
 
     flmatInit(w);
     flmatInit(m);
-    func_00340310(0, o->unk92, 0, (Mat44 *)m);
+    Mtx_SetAngles(0, o->unk92, 0, (Mat44 *)m);
     v[0] = 0.0f;
     v[1] = 0.0f;
     v[2] = 1.0f;
@@ -3177,9 +3276,58 @@ void commit_avatar_displacement(DrawObjFull *o) {
     w[14] = o->pos[2];
 }
 
+/* Advances layer's blend: mixes the motion in (and, on layer 0, the root position). Returns the
+   blend frames left (0 when not blending).
+   match: the layer's address is formed before the frame-count test, and the plain blend goes through pointers to the
+   current and saved positions.
+   The same code as GAME.BIN's blend_actor_motion_track (game/player/player_3.c).
+   File 1 JP/US only. */
+u8 blend_actor_motion_track(DrawObjFull *o, u16 layer) {
+    void **m;
+    ActorMotionTrack *l;
+    f32 w;
+    f32 inv;
+
+    if (!(((ActorMotionTrack *)&o->motionTracks[0].frame)[layer].flags & 8)) {
+        return 0;
+    }
+    m = (void **)o->model;
+    l = &((ObjLayers *)o)->l[layer];
+    if (((ObjLayers *)o)->l[layer].blendFrames == 0) {
+        return 0;
+    }
+    l->blendPos += l->blendStep;
+    w = plFCVFcurveInterpolateHermite(l->blendPos, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f);
+    inv = 1.0 - w;
+    if (*(void **)m[1] != NULL) {
+        flBlendMotionEx(((ModelMotion *)m[0])->anim, *(void **)m[1], layer, w, inv);
+    }
+    if (!(l->flags & 2) && layer == 0) {
+        if (l->flags & 0x10) {
+            R(o)[0] = R(o)[3] * l->blendPos + R(o)[6] * (1.0f - l->blendPos);
+            R(o)[1] = R(o)[4] * l->blendPos + R(o)[7] * (1.0f - l->blendPos);
+            R(o)[2] = R(o)[5] * l->blendPos + R(o)[8] * (1.0f - l->blendPos);
+        } else {
+            f32 *cur = R(o);
+            f32 *saved = cur + 6;
+
+            cur[0] = cur[0] * l->blendPos + saved[0] * (1.0f - l->blendPos);
+            cur[1] = cur[1] * l->blendPos + saved[1] * (1.0f - l->blendPos);
+            cur[2] = cur[2] * l->blendPos + saved[2] * (1.0f - l->blendPos);
+        }
+    }
+    l->blendFrames--;
+    if (l->blendFrames == 0) {
+        l->flags &= ~8;
+        l->flags &= ~0x10;
+        l->flags &= ~2;
+    }
+    return l->blendFrames;
+}
+
 /* The same code as consume_model_root_translation_delta, other symbols.
-   File 1 only. */
-void consume_model_root_translation_delta(DrawObjFull *o, ObjAnim *a) {
+   File 1 JP/US only. */
+void consume_model_root_translation_delta(DrawObjFull *o, ModelMotion *a) {
     R(o)[0] = a->root->delta.x - R(o)[9];
     R(o)[1] = a->root->delta.y - R(o)[10];
     R(o)[2] = a->root->delta.z - R(o)[11];
@@ -3189,23 +3337,13 @@ void consume_model_root_translation_delta(DrawObjFull *o, ObjAnim *a) {
     a->root->delta.z = 0.0f;
 }
 
-typedef struct {
-    f32 start;
-    f32 unk4;
-    f32 unk8;
-    s8 unkC;
-    s8 flags;
-    s16 motion;
-    f32 blendStep;
-    f32 blendPos;
-    u16 blendFrames;
-    u8 unk1A[6];
-} ObjLayer;
 
-/* The same code as GAME.BIN's Char_CopyMotionTrackBones (charmot.c, built -O4,p).
-   File 1 only. */
+/* match: built at optimization level 4; without the pragma this function compiles differently. */
 #pragma push
 #pragma optimization_level 4
+/* The same code as GAME.BIN's Char_CopyMotionTrackBones (game/not_sorted_yet/motions_shots_and_room_part_tasks.c,
+   built -O4,p).
+   File 1 JP/US only. */
 void copy_track_node_transforms(DrawObjFull *o, u16 layer) {
     u8 i;
     Slot1468 *m;
@@ -3227,11 +3365,125 @@ void copy_track_node_transforms(DrawObjFull *o, u16 layer) {
         }
     }
 }
+
+void flCalcTransVelocity(f32 from, f32 to, f32 *out, MotionRoot *root);
+
+/* The motion set as Actor_StartMotionTrack reads it (GAME.BIN's player_3.c has the same view); motion.h's
+   MotionSet is the same memory, but its byte 2 is signed and this code reads it unsigned. */
+typedef struct {
+    u8 first;           /* 0x0: its first layer */
+    u8 nlayers;         /* 0x1 */
+    u8 kind;            /* 0x2: 0 and 2 by frame/100 and frame%100; 1 through an index */
+    u8 pad3;
+    u16 ids[1];         /* 0x4 */
+} LayerMotionSet;
+/* Starts motion (in ms) on layer of o from frame start, blending over blend frames. 1 when
+   there's no such motion (layer 2's is then cleared).
+   match: the index-table read (the 0x7D0 entries behind ids) is written as a byte-address sum so the operands join
+   in the original's order; the type test is a switch. The same code as GAME.BIN's
+   Actor_StartMotionTrack (game/player/player_3.c), without the 0x4000 check, and the frame counts are left as they
+   are when D_0023BB98 is 1.
+   File 1 JP/US only. */
+s32 Avatar_StartMotionTrack(DrawObjFull *o, LayerMotionSet *ms, s32 motion, u16 layer, f32 start,
+        f32 blend) {
+    ActorMotionTrack *l = &((ObjLayers *)o)->l[layer];
+    ModelMotion *a = *(ModelMotion **)o->model;
+    f32 speed;
+    f32 scale;
+    u32 id;
+
+    if (motion >= 2000) {
+        return 1;
+    }
+    switch (ms->kind) {
+    case 0:
+    case 2:
+        id = ms->ids[(layer - ms->first) + (motion / 100 * 200 + motion % 100 * ms->nlayers)];
+        break;
+    case 1:
+        id = ms->ids[*(u16 *)((u8 *)ms + 0xFA4 + (motion & 0x7FFF) * 2) + layer];
+        if (id == 0 && layer == 2) {
+            find_and_clear_animation_track_links(a->anim, layer);
+            memset(l, 0, sizeof(ActorMotionTrack));
+            return 1;
+        }
+        break;
+    }
+    if (id == 0) {
+        return 1;
+    }
+    l->motion = motion;
+    l->start = start;
+    if (gOptions.halfRate) {
+        speed = 2.0f;
+    } else {
+        speed = 1.0f;
+    }
+    blend /= speed;
+    l->blendFrames = blend;
+    l->flags &= ~8;
+    l->flags &= ~0x10;
+    if (blend != 0.0f) {
+        if (blend < 0.0f) {
+            l->flags |= 0x10;
+            blend = flAbs(blend);
+            l->blendFrames = blend;
+        }
+        l->flags |= 8;
+        l->blendStep = 1.0f / (1.0f + blend);
+        l->blendPos = 0.0f;
+        copy_track_node_transforms(o, layer);
+        if (layer == 0) {
+            *(Vec3f *)&R(o)[6] = *(Vec3f *)&R(o)[0];
+        }
+    }
+    id = (u16)id;
+    flSetMotionEx(a->anim, id, layer);
+    Anim_PoseLayer(a->anim, start, layer);
+    if (layer == 0) {
+        if (start < speed) {
+            R(o)[9] = 0.0f;
+            R(o)[10] = 0.0f;
+            R(o)[11] = 0.0f;
+            consume_model_root_translation_delta(o, a);
+        } else {
+            switch (o->type) {
+            case ACTOR_TYPE_PLAYER:
+            case ACTOR_TYPE_NPC:
+                scale = o->motionSpeed;
+                break;
+            default:
+                scale = 1.0f;
+            }
+            flCalcTransVelocity(start - speed * scale, start, R(o), a->root);
+            *(Vec3f *)&R(o)[9] = a->root->delta;
+            a->root->delta.x = 0.0f;
+            a->root->delta.y = 0.0f;
+            a->root->delta.z = 0.0f;
+        }
+        *(Vec3f *)&R(o)[3] = *(Vec3f *)&R(o)[0];
+    }
+    blend_actor_motion_track(o, layer);
+    l->unk4 = flGetMotionSetTime(id);
+    l->unkC = flGetMotionSetLoopInfo(id, &l->unk8);
+    if (l->unk8 < 0.0f) {
+        l->unk8 = 0.0f;
+    }
+    if (D_0023BB98 != 1) {
+        if ((s32)l->unk4 % 2 != 0) {
+            l->unk4 -= 1.0f;
+        }
+        if (l->unkC % 2 != 0) {
+            l->unkC -= 1.0f;
+        }
+    }
+    return 0;
+}
 #pragma pop
 
-/* The same code as advance_animation_track_frame_and_boundary_flags, other symbols.
-   File 1 only. */
-s8 advance_anim_track_frame(ObjLayer *l, f32 speed) {
+/* The same code as Actor_AdvanceTrackFrame, other symbols.
+   File 1 JP/US only. */
+s8 advance_anim_track_frame(ActorMotionTrack *l, f32 speed) {
     f32 over;
 
     l->flags &= ~0x60;
@@ -3292,27 +3544,25 @@ s8 advance_anim_track_frame(ObjLayer *l, f32 speed) {
     return 0;
 }
 
-s32 Anim_PoseLayer(FlBone *root, u16 id, f32 frame);
-void flCalcTransVelocity(f32 from, f32 to, f32 *out, AnimRoot *root);
-u8 blend_actor_animation_track_and_root_motion_candidate_00545810(DrawObjFull *o, u16 layer);
 
 /* Returns x unchanged.
-   File 1 only. */
+   File 1 JP/US only. */
 static inline f32 Value(f32 x) {
     return x;
 }
 
-/* The same code as GAME.BIN's advance_actor_animation_track_and_extract_motion_candidate: steps layer's motion by speed and, on layer 0, adds the root's travel.
-   File 1 only. */
+/* The same code as GAME.BIN's advance_track_and_extract_motion: steps layer's motion by speed
+   and, on layer 0, adds the root's travel.
+   File 1 JP/US only. */
 s32 advance_avatar_anim_track(DrawObjFull *o, u16 layer, f32 speed) {
-    ObjAnim **m;
-    ObjLayer *l;
+    ModelMotion **m;
+    ActorMotionTrack *l;
     f32 prev;
     Vec3f tmp;
     s32 r;
 
-    l = &((struct { u8 pad[0x1E4]; ObjLayer l[4]; } *)o)->l[layer];
-    m = (ObjAnim **)o->model;
+    l = &((struct { u8 pad[0x1E4]; ActorMotionTrack l[4]; } *)o)->l[layer];
+    m = (ModelMotion **)o->model;
 
     if (gOptions.halfRate) {
         speed *= 2.0f;
@@ -3321,7 +3571,7 @@ s32 advance_avatar_anim_track(DrawObjFull *o, u16 layer, f32 speed) {
     r = advance_anim_track_frame(l, speed);
     if (r >= 2 && layer == 0) {
         if (l->start != 0.0f) {
-            Anim_PoseLayer((*m)->anim, layer, l->start);
+            Anim_PoseLayer((*m)->anim, l->start, layer);
             flCalcTransVelocity(prev, l->unk4, &tmp.x, (*m)->root);
             flCalcTransVelocity(l->unk8, l->start, R(o), (*m)->root);
             R(o)[0] += tmp.x;
@@ -3331,23 +3581,23 @@ s32 advance_avatar_anim_track(DrawObjFull *o, u16 layer, f32 speed) {
             (*m)->root->delta.x = 0.0f;
             (*m)->root->delta.y = 0.0f;
             (*m)->root->delta.z = 0.0f;
-            blend_actor_animation_track_and_root_motion_candidate_00545810(o, layer);
+            blend_actor_motion_track(o, layer);
             return r;
         }
         R(o)[9] = 0.0f;
         R(o)[10] = 0.0f;
         R(o)[11] = 0.0f;
     }
-    Anim_PoseLayer((*m)->anim, layer, l->start);
+    Anim_PoseLayer((*m)->anim, l->start, layer);
     if (layer == 0) {
         consume_model_root_translation_delta(o, *m);
     }
-    blend_actor_animation_track_and_root_motion_candidate_00545810(o, layer);
+    blend_actor_motion_track(o, layer);
     return r;
 }
 
 /* Moves the avatar's animation layers on by speed frames (layer 0 last) and returns layer 0's result.
-   File 1 only. */
+   File 1 JP/US only. */
 s32 advance_avatar_tracks(u8 *w, f32 speed) {
     s8 i;
 
@@ -3358,7 +3608,7 @@ s32 advance_avatar_tracks(u8 *w, f32 speed) {
 }
 
 /* Sets two flags (bytes 0x1F0 and 0x370 of each 0x20-byte block) on each of the avatar's animation layers.
-   File 1 only. */
+   File 1 JP/US only. */
 void set_animation_layer_flags(u8 *o) {
     u32 i;
 
@@ -3377,8 +3627,8 @@ typedef struct {
     u8 unkE[0x20 - 0xE];
 } NetMotLayer;
 
-/* The same code as GAME.BIN's animation_event_crosses_frame_candidate_00543460: whether layer's motion passes frame in this step.
-   File 1 only. */
+/* The same code as GAME.BIN's Motion_PassesFrame: whether layer's motion passes frame in this step.
+   File 1 JP/US only. */
 s32 animation_event_crosses_frame(u8 *o, s32 layer, f32 frame, f32 speed) {
     NetMotLayer *l = (NetMotLayer *)(o + (u8)layer * 0x20 + 0x1E4);
 
@@ -3406,7 +3656,7 @@ s32 animation_event_crosses_frame(u8 *o, s32 layer, f32 frame, f32 speed) {
 }
 
 /* Plays a random actor sound for the avatar when its motion on layer 1 passes frame n.
-   File 1 only. */
+   File 1 JP/US only. */
 void play_random_sound_at_frame(s32 n, u8 *o) {
     if (animation_event_crosses_frame(o, 1, n, F(f32, o, 0xBA8)) != 0) {
         request_bank12_random_actor_sound(o);
@@ -3414,18 +3664,15 @@ void play_random_sound_at_frame(s32 n, u8 *o) {
 }
 
 /* Plays sound a0 at the avatar unless gLobbyDialogGrow is 1 or 3.
-   File 1 only. */
+   File 1 JP/US only. */
 void play_actor_sound_unless_dialog(s32 a0, u8 *a1) {
     if (gLobbyDialogGrow[0] != 1 && gLobbyDialogGrow[0] != 3) {
         request_bank12_actor_sound(a0, a1 + 8);
     }
 }
 
-f32 flArcTan2(f32 y, f32 x);
-extern f32 kTinyX;
-
 /* The same code as get_yaw_between_points, other symbols.
-   File 1 only. */
+   File 1 JP/US only. */
 u16 func_005469A0(const f32 *a, const f32 *b) {
     f32 x = b[0] - a[0];
     f32 z = b[2] - a[2];
@@ -3437,7 +3684,7 @@ u16 func_005469A0(const f32 *a, const f32 *b) {
 }
 
 /* Sets the request flag and the value a in the task made by create_avatar_hold_task, if there is one.
-   File 1 only. */
+   File 1 JP/US only. */
 void request_avatar_hold(s32 a) {
     u8 *p = D_0062EAFC[0];
     if (p != NULL) {
@@ -3446,7 +3693,8 @@ void request_avatar_hold(s32 a) {
     }
 }
 
-/* File 1 only. */
+/* Creates the overlay task that keeps the avatars' hold action running, unless that task already exists.
+   File 1 JP/US only. */
 void create_avatar_hold_task(void) {
     u8 *t;
 
@@ -3461,7 +3709,7 @@ void create_avatar_hold_task(void) {
 }
 
 /* Runs the popup menu's chosen item once the cursor widget has set byte 0x438.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void run_popup_item_if_chosen(u8 *o) {
     if (((s8 *)o)[0x438]) {
         run_chosen_popup_item((s8 *)o);
@@ -3472,14 +3720,12 @@ u8 *select_popup_menu_items(void);
 void draw_popup_menu_and_help(u8);
 s32 cursor_nav_byte(u8 *, s32, s32);
 s32 input_pressed(s32);
-void request_bank12_sound_by_event(s32);
 void release_overlay_callback_record(void *);
-extern s16 D_005D6300[];
 
 /* The popup menu's cursor widget (w->unk10 the front work): lets the cursor move over the menu's items
    (select_popup_menu_items: their count, then each item's value), circle confirms, cross or 0x8000 leaves; the
    second widget (w->channel set) follows the cursor until an item is chosen.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void run_popup_menu_cursor(NetWidget *w) {
     NetFrontWork *f = (NetFrontWork *)w->unk10;
 
@@ -3542,13 +3788,13 @@ void run_popup_menu_cursor(NetWidget *w) {
 }
 
 /* Clears flag 0x42C of the front end work, which is set while the popup menu or one of its message boxes is open.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void clear_task_busy_flag(u8 *o) {
     o[0x42C] = 0;
 }
 
 #ifdef VERSION_F2
-extern u8 D_0023C0C0;
+/* File 2 only. */
 u8 D_005D4220[15][16] = {
     { 3, 11, 6, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0 },
     { 4, 12, 11, 6, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0 },
@@ -3566,6 +3812,7 @@ u8 D_005D4220[15][16] = {
     { 0, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0 },
     { 3, 11, 6, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0 },
 };
+/* File 2 only. */
 u8 D_005D4310[16][15] = {
     { 2, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
     { 3, 12, 6, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
@@ -3584,15 +3831,17 @@ u8 D_005D4310[16][15] = {
     { 2, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 0, 0, 0, 0 },
     { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
 };
-/* File 2 only. */
+/* Returns the popup menu's item table for the current lobby screen, from one of two tables chosen by a flag.
+   File 2 only. */
 u8 *select_popup_menu_items(void) {
-    if (D_0023C0C0 > 1) {
+    if (gAccountCount > 1) {
         return D_005D4220[gNetFront[0]];
     }
     return D_005D4310[gNetFront[0]];
 }
 #else
-/* File 1 only. */
+/* Returns the popup menu's item table for the current lobby screen, from one of two tables chosen by a flag.
+   File 1 JP/US only. */
 u8 *select_popup_menu_items(void) {
     u8 *r;
 
@@ -3609,14 +3858,13 @@ u8 *select_popup_menu_items(void) {
 }
 #endif
 
-extern char **D_005DE244[];
-
-/* A message box widget: shows its message (at 0xA57C or 0x4BF4 of the work, else create_predefined_modal_text_callback), waits 16 frames,
-   then for button 0x8010 (sound 2), and closes 8 frames later. */
 typedef struct { u8 unk_0x0[0x430]; s8 step; s8 timer; } NetMsgBox;
 
-/* File 1 only. */
-void func_00547D10(u8 *w) {
+/* A message box widget: shows its message (at 0xA57C or 0x4BF4 of the work, else
+   create_predefined_modal_text_callback), waits 16 frames, then for button 0x8010 (sound 2), and closes 8 frames
+   later.
+   File 1 JP/US only. */
+void MessageBox_Run(u8 *w) {
     NetMsgBox *m = (NetMsgBox *)w;
 
     switch (m->step) {
@@ -3659,15 +3907,13 @@ void func_00547D10(u8 *w) {
 
 void create_modal_with_choice_cursor(s32, void *);
 s32 input_pressed(s32);
-void request_bank12_sound_by_event(s32);
 void request_modal_close_by_id_or_all_marker(s32);
 void clear_task_busy_flag(u8 *);
 s32 cursor_nav_byte(u8 *, s32, s32);
-void enter_screen_mode(s32);
 
 /* A yes/no box over the screen (message 0x21, cursor unk435, 1 first): waits 4 frames, then circle answers (unk43F)
    and cross cancels; with 0 (yes) chosen it leaves to screen mode 1.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void msgbox_task_yesno(NetFrontWork *w) {
     switch (w->unk430) {
     case 0:
@@ -3713,7 +3959,8 @@ void msgbox_task_yesno(NetFrontWork *w) {
     }
 }
 
-/* Both games. */
+/* Clears the pool of overlay callback tasks and resets the counters that go with it.
+   File 1 JP/US + File 2 only. */
 void clear_overlay_callback_pool(void) {
     D_0062EBA8[0] = 0;
     D_0062E66E[0] = 0;
@@ -3724,7 +3971,9 @@ void clear_overlay_callback_pool(void) {
     memset(D_00639AF0, 0, BY_GAME(0x1300, 0x1500));
 }
 
-/* Both games. */
+/* Marks the first unused slot of the 64-entry overlay callback pool as used and returns it, or null when the pool
+   is full.
+   File 1 JP/US + File 2 only. */
 u8 *allocate_first_free_overlay_callback(void) {
     s32 i;
 
@@ -3740,12 +3989,13 @@ u8 *allocate_first_free_overlay_callback(void) {
 }
 
 /* Clears one overlay callback record so the pool can use it again.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void release_overlay_callback_record(void *p) {
     memset(p, 0, BY_GAME(0x4C, 0x54));
 }
 
-/* Both games. */
+/* Calls the function of every used slot in the overlay callback pool.
+   File 1 JP/US + File 2 only. */
 void invoke_overlay_callbacks(void) {
     s32 i;
     MenuTask *t = D_00639AF0;
@@ -3757,9 +4007,7 @@ void invoke_overlay_callbacks(void) {
     }
 }
 
-void func_00549CE0(u8 *, u32);
 void Lobby_DrawAvatarModel(void *obj, u8 *shown);
-extern s8 D_0062E67A[];
 
 typedef struct {
     u8 more;                /* 0x00 0 in the last entry */
@@ -3779,32 +4027,21 @@ typedef struct {
     s32 color;
 } NetBoxQuad;
 extern NetBoxEntry *D_005DA054[];
-void flSetRenderState();
 void Browser_EmitSolidRect(NetBoxQuad *q, s32 z);
 
+/* match: built optimized for speed; without the pragma this function compiles differently. */
 #pragma push
 #pragma optimize_for_size off
-extern s8 D_0062EBA8[];
-extern s16 D_0062EB94[];
-void begin_render_pass_once(void);
-void flSetRenderState();
-s32 Sprite2D_FillScreenRect(u8 mode, u32 c);
 void draw_overlay_rectangles(MenuTask *t);
 void submit_visible_lobby_avatars(void);
 void draw_black_overlay_chain(void);
 s32 SoftKeyboard_alive_check(void);
-void func_00554E60(s32 mode);
 
-/* Draws the menu tasks: first those with an own layer (0x30), then the others, then the boxes and the software
-   keyboard.
-   File 1 only. */
 #ifdef VERSION_F2
-/* File 2 draws a third layer of widgets (unk30 2) over the message, and two of its own steps. */
 extern s8 D_0062E237[], f2_D_0062E23E[];
-extern s16 D_0062E77C[];
-void draw_two_overlay_chains(void);
-void Loading_DrawPicture(void);
-/* File 2 only. */
+/* Draws the menu tasks by layer (0x30: 1, then 0, then 2 over the black cover), the software keyboard and the
+   loading picture; File 2 draws no avatars here.
+   File 2 only. */
 void draw_overlay_pool_and_avatars(void) {
     s32 i;
     MenuTask *t;
@@ -3820,12 +4057,12 @@ void draw_overlay_pool_and_avatars(void) {
         draw_two_overlay_chains();
     }
     for (t = D_00639AF0, i = 0; i < 64; i++, t++) {
-        if ((t->active & t->unk1) && *(s32 *)((u8 *)t + 0x30) == 1) {
+        if ((t->active & t->shown) && t->layer == 1) {
             draw_overlay_rectangles(t);
         }
     }
     for (u = D_00639AF0, k = 0; k < 64; k++, u++) {
-        if ((u->active & u->unk1) && *(s32 *)((u8 *)u + 0x30) == 0) {
+        if ((u->active & u->shown) && u->layer == 0) {
             draw_overlay_rectangles(u);
         }
     }
@@ -3833,20 +4070,23 @@ void draw_overlay_pool_and_avatars(void) {
         draw_black_overlay_chain();
     }
     for (v = D_00639AF0, m = 0; m < 64; m++, v++) {
-        if ((v->active & v->unk1) && *(s32 *)((u8 *)v + 0x30) == 2) {
+        if ((v->active & v->shown) && v->layer == 2) {
             draw_overlay_rectangles(v);
         }
     }
     flSetRenderState(0x63, 0);
     flSetRenderState(0x6C, 1);
-    if (SoftKeyboard_alive_check() != 0 && D_0062E77C[0] == 0) {
-        func_00554E60(0);
+    if (SoftKeyboard_alive_check() != 0 && gNetFrontVars.hideKeyboard == 0) {
+        DispSoftkeyboard(0);
     }
     if (f2_D_0062E23E[0] != 0) {
         Loading_DrawPicture();
     }
 }
 #else
+/* Draws the menu tasks with a layer of their own (0x30 not 0), the lobby's avatars, then the other tasks, the black
+   cover and the software keyboard.
+   File 1 JP/US only. */
 void draw_overlay_pool_and_avatars(void) {
     s32 i;
     MenuTask *t;
@@ -3857,7 +4097,7 @@ void draw_overlay_pool_and_avatars(void) {
     flSetRenderState(0x6C, 1);
     flSetRenderState(0x63, 0x10000);
     for (t = D_00639AF0, i = 0; i < 64; i++, t++) {
-        if ((t->active & t->unk1) && *(s32 *)((u8 *)t + 0x30) != 0) {
+        if ((t->active & t->shown) && t->layer != 0) {
             draw_overlay_rectangles(t);
         }
     }
@@ -3866,7 +4106,7 @@ void draw_overlay_pool_and_avatars(void) {
     Sprite2D_FillScreenRect(0, 0);
     flSetRenderState(0x63, 0x10000);
     for (u = D_00639AF0, k = 0; k < 64; k++, u++) {
-        if ((u->active & u->unk1) && *(s32 *)((u8 *)u + 0x30) == 0) {
+        if ((u->active & u->shown) && u->layer == 0) {
             draw_overlay_rectangles(u);
         }
     }
@@ -3875,25 +4115,12 @@ void draw_overlay_pool_and_avatars(void) {
     if (D_0062EBA8[0] != 0) {
         draw_black_overlay_chain();
     }
-    if (SoftKeyboard_alive_check() != 0 && D_0062EB94[0] == 0) {
-        func_00554E60(0);
+    if (SoftKeyboard_alive_check() != 0 && gNetFrontVars.hideKeyboard == 0) {
+        DispSoftkeyboard(0);
     }
 }
 #endif
 
-typedef struct {
-    u8 more;                /* 0x00 0 in the last entry */
-    u8 tex;
-    u16 flags;
-    s16 x;
-    s16 y;
-    s16 w;
-    s16 h;
-    s16 u;
-    s16 v;
-    s16 uw;
-    s16 vh;
-} NetOverlayEntry;
 typedef struct {
     u8 pad0[0x22];
     u16 list;
@@ -3923,12 +4150,10 @@ typedef struct {
     s16 u1;
     s16 v1;
 } NetSpriteDesc;
-extern NetOverlayEntry *D_005D9FC0[];
-s32 Sprite2D_DrawTexRectGame();
-void emit_scaled_browser_textured_sprite_packet_with_caller_depth(NetSpriteDesc *d, s32 z);
+void emit_scaled_sprite_with_depth(NetSpriteDesc *d, s32 z);
 
 /* Draws the entries of an overlay's list as textured sprites or solid rectangles.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void draw_overlay_rectangles(MenuTask *task) {
     NetOverlayTask *t = (NetOverlayTask *)task;
     NetOverlayEntry *e = D_005D9FC0[t->list];
@@ -3998,7 +4223,7 @@ void draw_overlay_rectangles(MenuTask *task) {
                 Sprite2D_DrawTexRectGame(&d);
             } else {
                 flSetRenderState(0x6C, 1);
-                emit_scaled_browser_textured_sprite_packet_with_caller_depth(&d, t->z);
+                emit_scaled_sprite_with_depth(&d, t->z);
             }
         } else {
             NetBoxQuad q;
@@ -4023,7 +4248,7 @@ void draw_overlay_rectangles(MenuTask *task) {
 }
 
 /* Draws the black boxes of the list D_005DA054.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void draw_black_overlay_chain(void) {
     NetBoxEntry *e = D_005DA054[0];
 
@@ -4049,7 +4274,9 @@ void draw_black_overlay_chain(void) {
 }
 #pragma pop
 
-/* File 1 only. */
+/* Sets the render state, then draws each of the eight lobby avatars that is active and visible, unless D_0062E67A
+   is set.
+   File 1 JP/US only. */
 void submit_visible_lobby_avatars(void) {
     s32 i;
 
@@ -4064,22 +4291,20 @@ void submit_visible_lobby_avatars(void) {
         s8 *o = (s8 *)Avatar_Get(i);
 
         if (o[0] != 0 && o[1] != 0 && D_0062E67A[0] == 0) {
-            func_00549CE0((u8 *)o + 0x38, D_003065F4[0] + 0x15370);
+            LobbyLights_PickTwo((u8 *)o + 0x38, D_003065F4[0] + 0x15370);
             Lobby_DrawAvatarModel(o, (u8 *)o + 0xF4);
         }
     }
 }
 
-extern u8 gMaterials[][0x4C];
 void flSetSkinTransMatrixList(s32 h, u32 a);
 void flSetSkinTrans(u32 b);
 void flSetMatrixList(u8 *list, s32 h);
-s32 flExecuteClay(u32 n, s32 unused);
 
 /* Draws a lobby avatar's model with its skin matrices (kept in the lobby work area at +0x12A40): each part that has a
-   packet group and is shown, with its materials. The same steps as the game's model drawing (func_003435F0 in
+   packet group and is shown, with its materials. The same steps as the game's model drawing (Model_DrawParts in
    ingame.c) without its sorted and glowing parts.
-   File 1 only. */
+   File 1 JP/US only. */
 void Lobby_DrawAvatarModel(void *obj, u8 *shown) {
     DrawObjFull *o = obj;
     Mat44 m;
@@ -4114,9 +4339,9 @@ void Lobby_DrawAvatarModel(void *obj, u8 *shown) {
 }
 
 /* Reads the lobby dictionary's image file into the workspace (File 1: +0x47640, File 2: +0x32100).
-   Both games. */
+   File 1 JP/US + File 2 only. */
 s32 load_lobby_dictionary_into_workspace(void) {
-    char path[0x80];
+    char path[128];
     char *dead;
     char *file;
     s32 dst;
@@ -4127,28 +4352,27 @@ s32 load_lobby_dictionary_into_workspace(void) {
 #else
     dst = D_003065F4[0] + 0x47640;
 #endif
-    /* match: the chained assignment through a local nothing reads makes the compiler form the buffer's address after the offset constants */
+    /* match: the chained assignment through a local nothing reads makes the compiler form the buffer's address after
+       the offset constants */
     dead = file = path;
     return gfx_decode_image_dispatch(file, dst, 0x10001, 0);
 }
 
 /* Selects lobby song i: keeps its table entry (D_005DB040) in the work at +0x8C8 and loads sound bank i.
-   File 1 only. */
+   File 1 JP/US only. */
 void select_lobby_song(u8 *o, s32 i) {
     *(s32 *)(o + 0x8C8) = 0;
     *(u8 **)(o + 0x8C8) = D_005DB040[i];
     load_lobby_sound_bank(i);
 }
 
-extern char D_005ED820[], D_005ED828[], D_005ED830[];
-void replace_lobby_room_texture_key(s32, s32, s32);
 void load_scene_grid_header_and_fixed_bitmap(u8 *, char *);
-void AvatarScene_LoadLights();
-void AvatarScene_LoadFog();
 
-/* File 1 only. */
+/* Loads the lobby room's files: the room texture key, the grid header and bitmap and the lights, each named by the
+   room's number.
+   File 1 JP/US only. */
 void load_lobby_scene_files(void) {
-    char text[0x80];
+    char text[128];
     s32 n;
 
     replace_lobby_room_texture_key(0, 0, gLobbyDialogGrow[0]);
@@ -4161,15 +4385,9 @@ void load_lobby_scene_files(void) {
     AvatarScene_LoadFog(text);
 }
 
-void initialize_model_part_record_arena(s32);
-void reset_packet_groups_in_use(void);
-void reset_memory_handles_in_use(void);
-void zero_motion_stores_reset_id_map(void);
-void func_001B0230(void);
-void func_001B02B0(void);
-void Camera_SetDefaults(void);
-
-/* Both games. */
+/* Sets up the lobby's avatar workspace: the model part arena, packet groups, memory handles, motion stores and the
+   default camera.
+   File 1 JP/US + File 2 only. */
 void init_lobby_avatar_workspace(void) {
     s32 i;
     u8 *p;
@@ -4178,8 +4396,8 @@ void init_lobby_avatar_workspace(void) {
     reset_packet_groups_in_use();
     reset_memory_handles_in_use();
     zero_motion_stores_reset_id_map();
-    func_001B0230();
-    func_001B02B0();
+    NodeBlocks_Reset();
+    Materials_Clear();
     Camera_SetDefaults();
 #ifndef VERSION_F2
     p = (u8 *)D_003065F4[0];
@@ -4192,8 +4410,9 @@ void init_lobby_avatar_workspace(void) {
 #endif
 }
 
-/* File 1 only. */
-void func_00548CD0(void) {
+/* Releases the motion records of the 8 lobby avatars and compacts the memory.
+   File 1 JP/US only. */
+void LobbyAvatars_ReleaseMotions(void) {
     s8 i;
 
     for (i = 0; i < 8; i++) {
@@ -4202,33 +4421,11 @@ void func_00548CD0(void) {
     flCompact();
 }
 
-typedef struct NetCamSpot {
-    NetCamVec unk0;             /* 0x00 */
-    NetCamVec unkC;             /* 0x0C */
-    s16 unk18;
-    s16 unk1A;
-    s16 unk1C;
-    s16 unk1E;
-    f32 unk20;
-} NetCamSpot;
-extern f32 D_00306380[];
-extern s32 D_00306384[], D_00306388[], D_0030638C[];
-
-int sprintf(char *, const char *, ...);
 int gfx_decode_image_dispatch(char *, int, int, int);
 void decode_motion_groups_20(s32 *, u8 *, s32 *, s32, s32);
-extern char D_005ED8C0[];
-extern int gOptionsWorkMemory[];
-
-void load_texture_list_file(u32 arg, s32 id);
-void set_current_asset_registry_key(s32 base);
-s32 load_model_by_file_name(u32 arg, s32 id, Slot1468 *m, u32 flags);
-u8 *record_pool_reserve(s32 count, s32 owner);
-void Loading_Request(void);
-void Avatar_LoadModelFile();
 
 /* Sets up the model slot of a lobby character (w[3] the slot, w[0xB98] the kind) and starts loading it.
-   File 1 only. */
+   File 1 JP/US only. */
 void load_avatar_model_resources(u8 *w) {
     Slot1468 *m;
 
@@ -4259,9 +4456,11 @@ void load_avatar_model_resources(u8 *w) {
     }
 }
 
-/* File 1 only. */
+/* Loads the avatar's motion file for its character and, if that worked, replaces the avatar slot's motion record
+   with it.
+   File 1 JP/US only. */
 void load_mp80_motion_table(u8 *w) {
-    char name[0x80];
+    char name[128];
     s32 *s;
     s32 r;
 
@@ -4277,8 +4476,9 @@ void load_mp80_motion_table(u8 *w) {
     }
 }
 
-/* File 1 only. */
-void func_00549200(void) {
+/* Copies the lobby camera spot's position, target and four more camera values into the camera globals.
+   File 1 JP/US only. */
+void LobbyCamera_LoadSpot(void) {
     NetCamSpot *s = D_0062EAF8[0]->unk4;
 
     gCameraPos[0] = s->unk0;
@@ -4289,19 +4489,12 @@ void func_00549200(void) {
     D_00306380[0] = s->unk20;
 }
 
-extern char D_005ED8F0[];
-extern char D_005ED910[];
-extern char D_005ED930[];
-extern char D_005ED950[];
 s32 disabled_feature_query_zero(s32);
-void AvatarScene_MoveDebugCamera(void);
-void Camera_MoveAndAim(void);
-void Camera_SendToRenderer(void);
 void disabled_positioned_debug_text_sink(s32 a, s32 line, const char *fmt, ...);
 
 /* Each frame: with debug display 0x2B on, lets the debug camera move and prints the camera's values on lines 0x30 to
    0x33; otherwise sends the camera to the renderer.
-   File 1 only. */
+   File 1 JP/US only. */
 void update_camera(void) {
     if (disabled_feature_query_zero(0x2B) != 0) {
         AvatarScene_MoveDebugCamera();
@@ -4316,13 +4509,14 @@ void update_camera(void) {
     }
 }
 
-/* File 1 only. */
+/* Reads the current USB keyboard key state into the lobby's keyboard snapshot.
+   File 1 JP/US only. */
 void populate_lobby_keyboard_snapshot_adapter(void) {
     hk_get_key_state(D_0062DCE8);
 }
 
 /* Starts archive member a0 on stream channel 0 when that channel's status is 0 or 5.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void start_music_if_idle(s32 a0) {
     s32 r = query_stream_channel(0, 0);
 
@@ -4332,13 +4526,13 @@ void start_music_if_idle(s32 a0) {
 }
 
 /* Stops stream channel 0.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void stop_music(void) {
     stop_stream_channel(0);
 }
 
 /* Adds an overlay callback record of kind 38 and switches it on.
-   File 1 only. */
+   File 1 JP/US only. */
 void create_overlay_draw_item_26(void) {
     u8 *t = allocate_first_free_overlay_callback();
 
@@ -4350,15 +4544,12 @@ void create_overlay_draw_item_26(void) {
     }
 }
 
-f32 flCos(f32 x);
-extern f32 D_00239CDC;
 
-typedef struct { u8 used; u8 unk1[0x37]; } ObNode38;
-extern s8 D_0023C044;
-
-/* File 1 only. */
-ObNode38 *func_00549B30(ObNode38 *pool) {
-    ObNode38 *n = NULL;
+/* Takes the first unused of the eight pool nodes, marks it used and returns it; returns null when all eight are in
+   use.
+   File 1 JP/US only. */
+LobbyLight *NodePool_Take(LobbyLight *pool) {
+    LobbyLight *n = NULL;
     s32 i;
 
     if (D_0023C044 >= 8) {
@@ -4375,14 +4566,15 @@ ObNode38 *func_00549B30(ObNode38 *pool) {
     return n;
 }
 
-ObNode38 *func_00549B30(ObNode38 *);
-void *memcpy(void *, const void *, unsigned int);
+LobbyLight *NodePool_Take(LobbyLight *);
 
-/* File 1 only. */
-ObNode38 *func_00549BA0(void *src, u8 a, u8 b, ObNode38 *pool) {
-    ObNode38 *n;
+/* Takes a node from the pool and fills it with the 0x34-byte record src and two bytes a and b; returns null when
+   the pool is full.
+   File 1 JP/US only. */
+LobbyLight *NodePool_AddRecord(void *src, u8 a, u8 b, LobbyLight *pool) {
+    LobbyLight *n;
 
-    if ((n = func_00549B30(pool)) != 0) {
+    if ((n = NodePool_Take(pool)) != 0) {
         memcpy((u8 *)n + 4, src, 0x34);
         ((u8 *)n)[1] = a;
         ((u8 *)n)[2] = b;
@@ -4390,53 +4582,16 @@ ObNode38 *func_00549BA0(void *src, u8 a, u8 b, ObNode38 *pool) {
     return n;
 }
 
-/* The same code as evaluate_cosine_radial_light_weight, other symbols.
-   File 1 only. */
-f32 func_00549C10(f32 *l, f32 *p) {
-    f32 r = 0.0f;
-    f32 d;
-    f32 m;
+typedef struct { f32 x, y, z; } NetShopVec;
 
-    if (l == NULL || p == NULL) {
-        return -1.0f;
-    }
-    if (l[12] == 0.0f) {
-        return r;
-    }
-    d = flvecCalcDistance(l + 8, p);
-    if (d <= l[12]) {
-        r = flCos(D_00239CDC * (d / l[12]));
-        m = l[0];
-        if (m < l[1]) {
-            m = l[1];
-        }
-        if (m < l[2]) {
-            m = l[2];
-        }
-        r *= m;
-    }
-    return r;
-}
-
-void bootstrap_callback_registry_and_local_identity_request();
 void show_three_line_notice(u8 *w);
-void func_0054AFE0();
-void run_auxiliary_resource_transition_and_restore_render_callback();
-void enumerate_select_and_submit_configuration_identity_records_candidate();
 void show_timed_message();
 void choose_connection_mode(u8 *obj);
-void TopInfo_StepNotice();
-void coordinate_profile_dictionary_and_avatar_scene_entry();
-void save_personal_data_and_load_dictionary();
-typedef struct { f32 x, y, z; } NetShopVec;
-extern char D_005F2818[], D_005F2820[];
-
-typedef struct { f32 x; f32 y; f32 z; s16 w; s16 h; } NetGrid;
 
 /* Turns a world position (x and z) into a cell of the 50-unit scene grid g; stores the cell and returns 1 when it
    lies inside the grid.
-   File 1 only. */
-s32 xz_to_grid_coords(s32 *cell, f32 *pos, NetGrid *g) {
+   File 1 JP/US only. */
+s32 xz_to_grid_coords(s32 *cell, f32 *pos, NetGridMap *g) {
     f32 x;
     f32 z;
 
@@ -4461,9 +4616,10 @@ s32 xz_to_grid_coords(s32 *cell, f32 *pos, NetGrid *g) {
     return 1;
 }
 
-/* File 1 only. */
+/* Reads the image file `name` into work memory and copies its header and 0x480 bytes of grid data into `dst`.
+   File 1 JP/US only. */
 void load_scene_grid_header_and_fixed_bitmap(u8 *dst, char *name) {
-    char path[0x40];
+    char path[64];
     u8 *buf = (u8 *)gOptionsWorkMemory[0];
 
     sprintf(path, D_005F2818, D_005F2820, name);
@@ -4477,20 +4633,20 @@ void load_scene_grid_header_and_fixed_bitmap(u8 *dst, char *name) {
 
 /* Runs the start-up step that byte 0xE of o selects (identity request, notice, configuration choice, timed message,
    connection mode and the later steps up to 9).
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void run_startup_step(u8 *o) {
     switch (*(s8 *)(o + 0xe)) {
     case 0:
-        bootstrap_callback_registry_and_local_identity_request(o);
+        LobbyLogin_RunStep(o);
         break;
     case 1:
         show_three_line_notice(o);
         break;
     case 2:
-        func_0054AFE0(o);
+        LoginWarning_RunStep(o);
         break;
     case 3:
-        enumerate_select_and_submit_configuration_identity_records_candidate(o);
+        AccountChoice_RunStep(o);
         break;
     case 4:
         show_timed_message(o);
@@ -4502,22 +4658,153 @@ void run_startup_step(u8 *o) {
         TopInfo_StepNotice(o);
         break;
     case 7:
-        coordinate_profile_dictionary_and_avatar_scene_entry(o);
+        LoginFinish_RunStep(o);
         break;
     case 9:
         save_personal_data_and_load_dictionary(o);
         break;
     case 8:
-        run_auxiliary_resource_transition_and_restore_render_callback(o);
+        LobbyPatch_RunStep(o);
+        break;
+    }
+}
+
+/* The start-up screens' work as the login steps use it: the screen (0xE) and its step (0xF), a frame timer, the text
+   the message screen shows, and the top information and login warning the server sent. */
+typedef struct {
+    u8 unk_0x0[0xE];
+    s8 unk_0xE;
+    s8 step;
+    u8 unk_0x10[6];
+    s16 timer;                      /* 0x16 */
+    s16 unk_0x18;                   /* 0x18 */
+    u8 unk_0x1A[BY_GAME(0x456, 0x45A) - 0x1A];
+    s8 unk_0x456;                   /* 0x456 / 0x45A */
+    u8 unk_0x457[BY_GAME(0x534, 0x548) - BY_GAME(0x457, 0x45B)];
+    s32 unk_0x534;                  /* 0x534 / 0x548 */
+    s32 unk_0x538;                  /* 0x538 / 0x54C */
+    u8 unk_0x53C[BY_GAME(0x5C8, 0x5E4) - BY_GAME(0x53C, 0x550)];
+    char screenText[BY_GAME(0x4BF0 - 0x5C8, 0x4E38 - 0x5E4)]; /* 0x5C8 / 0x5E4: the message screen's text */
+    u8 level;                       /* 0x4BF0 / 0x4E38: the top information's level */
+    u8 unk_0x4BF1[3];
+    char message[BY_GAME(0xA578 - 0x4BF4, 0x66AC - 0x4E3C)]; /* 0x4BF4 / 0x4E3C: the top information */
+    u8 warnLevel;                   /* 0xA578 / 0x66AC: the login warning's level (test_notice_priority) */
+    u8 unk_0xA579;
+    u16 warnWait;                   /* 0xA57A / 0x66AE: seconds before the warning can be closed */
+    char warnText[0x300];           /* 0xA57C / 0x66B0: the login warning */
+    u8 unk_0xA87C[BY_GAME(0xB57C - 0xA87C, 0x76BC - 0x69B0)];
+    u8 unk_0xB57C[0x31C];           /* 0xB57C / 0x76BC */
+} NetSessionTextWork;
+
+/* The start-up's login step: registers the lobby server's notice handlers and the first data the login sends (the
+   game's version and the network device's state), then fades in and logs in to the lobby server with the account's
+   key and password.
+   File 1 JP/US + File 2 only. */
+void LobbyLogin_RunStep(NetSessionTextWork *w) {
+    s16 vendor = 0;
+    s16 product = 0;
+    s16 kbReady = 0;
+    s16 speed = 0;
+    CNET_LOGIN login;
+    CNET_FIRSTDATA first;
+
+    switch (w->step) {
+    case 0:
+        cnLBS_Init_LoginLobbyServer();
+        memset(w->unk_0xB57C, 0, sizeof(w->unk_0xB57C));
+        memset(&w->warnLevel, 0, 0x1004);
+        memset(&w->level, 0, 0x1004);
+        cnLBS_Set_CallBackNoticeEvent(1, BY_GAME(ServerMessage_BlockOnScreens, RoomScreen_NoteUpdate));
+        cnLBS_Set_CallBackNoticeEvent(2, flag_server_notice_1);
+        cnLBS_Set_CallBackNoticeEvent(5, BY_GAME(Chat_FetchMessage, Chat_ShowPushedLine));
+        cnLBS_Set_CallBackNoticeEvent(3, BY_GAME(func_0054DA20, func_0054CAC0));
+        cnLBS_Set_CallBackNoticeEvent(4, capture_session_text_notice);
+        cnLBS_Set_CallBackNoticeEvent(6, mark_mode_five_session_notice_state_one);
+        cnLBS_Set_CallBackNoticeEvent(7, mark_mode5_notice_state2);
+        cnLBS_Set_CallBackNoticeEvent(8, flag_server_notice_2);
+        cnLBS_Set_CallBackNoticeEvent(0xF, BY_GAME(store_plaza_joined_users, PlazaRecord_ReadPlayerCount));
+        cnLBS_Set_CallBackNoticeEvent(0x15, BY_GAME(store_lobby_joined_users, LobbyRecord_ReadPlayerCount));
+        cnLBS_Set_CallBackNoticeEvent(0x14, BY_GAME(store_lobby_joined_users, LobbyRecord_ReadPlayerCount));
+        cnLBS_Set_CallBackNoticeEvent(0x18, BY_GAME(store_room_name, RoomRecord_ReadName));
+        cnLBS_Set_CallBackNoticeEvent(0x1A, BY_GAME(CallBack_Event_RoomStatus, RoomRecord_ReadStatus));
+        cnLBS_Set_CallBackNoticeEvent(0x19, BY_GAME(store_room_joined_users, RoomRecord_ReadPlayerCount));
+        cnLBS_Set_CallBackNoticeEvent(0x1D, CallBack_Event_RoomCapacity);
+        cnLBS_Set_CallBackNoticeEvent(0x1E, BY_GAME(store_lobby_status, RoomRecord_ReadPasswordInfo));
+        cnLBS_Set_CallBackNoticeEvent(0x29, CallBack_Event_RoomProperty);
+        cnLBS_Set_CallBackNoticeEvent(9, BY_GAME(empty_registered_session_callback, PlazaScreen_TakeNotice));
+        cnLBS_Set_CallBackNoticeEvent(0xA, latch_mode3_event);
+        cnLBS_Set_CallBackNoticeEvent(0xB, latch_mode_3_4_13_event);
+        cnLBS_Set_CallBackNoticeEvent(0x1F, BY_GAME(Room_TakeJoiner, RoomMembers_TakeJoiner));
+        cnLBS_Set_CallBackNoticeEvent(0x20, BY_GAME(Room_RemoveLeaver, RoomMembers_DropLeaver));
+        cnLBS_Set_CallBackNoticeEvent(0x21, BY_GAME(MatchEntry_ReadJoin, RoomScreen_ReadJoinCount));
+        cnLBS_Set_CallBackNoticeEvent(0x23, BY_GAME(Annex_ReadPlayerCount, copy_lobby_halfword));
+        cnLBS_Set_CallBackNoticeEvent(0x24, Room_OtherLeftCallback);
+        cnLBS_Set_CallBackNoticeEvent(0x25, RoomMember_Leave);
+        cnLBS_Set_CallBackNoticeEvent(0xC, ChatBinary_OnReceive);
+#ifdef VERSION_F2
+        cnLBS_Set_CallBackNoticeEvent(0x2B, PlazaSettings_TakeChanged);
+#endif
+        w->step++;
+        w->unk_0x534 = 1;
+        w->unk_0x538 = 0;
+        w->unk_0x456 = 1;
+        memset(&first, 0, sizeof(first));
+        DeviceGetOptionalStatus(&vendor, &product, &kbReady, &speed);
+        first.x00[1] = 1;
+        first.x00[2] = BY_GAME(2, 5);
+        first.x00[0] = 0;
+#ifdef VERSION_F2
+        if (D_003065A1[0] != 0) {
+            kbReady |= 4;
+        }
+#endif
+        strncpy(first.version, D_002F87F0, 0xA);
+        first.state[4] = 0;
+        first.state[5] = 0;
+        first.state[0] = vendor;
+        first.state[1] = product;
+        first.state[2] = kbReady;
+        first.state[3] = speed;
+        first.state[6] = 0;
+        first.state[7] = 0;
+        cnLBS_Set_LoginFirstData(&first);
+#ifdef VERSION_F2
+        f2_func_0054DE90(w);
+#else
+        record_battle_result(w);
+        Movie_PlaySmallLoop();
+        start_music_if_idle(0x3D);
+#endif
+        break;
+    case 1:
+        clear_overlay_callback_pool();
+        create_predefined_modal_text_callback(0x51);
+        fade_screen_in(0, 0xA);
+        enable_special_black_overlay_pass();
+        w->step++;
+        break;
+    case 2:
+        if (is_fade_idle() != 0) {
+            memset(&login, 0, sizeof(login));
+            w->step++;
+            start_request_timeout();
+            login.x00[0] = 1;
+            login.patch_buf = (s32)BY_GAME(gUpdatePatch, D_00672AB0);
+            login.x00[1] = 0;
+            strncpy(login.key, D_008B5BC1, 0xA);
+            strncpy(login.pass, gAccountTexts, 0x10);
+            cnLBS_LoginLobbyServer(login, CallBack_Event_Login);
+        }
+        break;
+    case 3:
+        wait_request_or_leave();
         break;
     }
 }
 
 s32 init_config_chooser(u8 *, s8 *);
-s32 run_named_configuration_confirmation_and_name_edit_candidate(u8 *, s8 *);
-s32 run_default_configuration_name_and_confirmation_candidate(u8 *, s8 *);
-
-extern u8 D_008B90A5[];
+s32 ConfigName_ConfirmOrRename(u8 *, s8 *);
+s32 ConfigName_NameNew(u8 *, s8 *);
 
 char D_005F2860[] = "\215\305\220V\227\230\227p\213K\226\361\202\314\202\302\202\340\202\350";
 char D_005F2880[] = "\202\305\202\340DOD\202\252\202\310\202\242\202\314\202\305\202\310\202\265";
@@ -4527,7 +4814,9 @@ char D_005F28A0[] = "\201\233\203{\203^\203\223\202\360\211\237\202\265\202\304\
    0x132, then moves the start-up flow on to its step 2. */
 typedef struct { u8 unk_0x0[0xE]; s8 unk_0xE; s8 step; } NoticeWidget;
 
-/* Both games. */
+/* Shows a three-line notice until the confirm button is pressed, then hands back to the caller by setting its mode
+   to 2 and restarting.
+   File 1 JP/US + File 2 only. */
 void show_three_line_notice(u8 *obj) {
     NoticeWidget *w = (NoticeWidget *)obj;
 
@@ -4557,7 +4846,7 @@ void show_three_line_notice(u8 *obj) {
 /* Whether a notice of the given level (0 to 4) may be shown for the account state in D_008B90A5 (0 to 3): level 0
    always, level 4 for every state, the levels between for the states listed in each case. What the states mean is not
    known.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 s32 test_notice_priority(u8 level) {
     switch (level) {
     case 0:
@@ -4604,10 +4893,262 @@ s32 test_notice_priority(u8 level) {
     return 0;
 }
 
-void create_modal_for_tagged_text(u8, void *);
-void request_bank12_sound_by_event(s32);
+/* The start-up's login warning step: shows the server's warning message when its level calls for it (after the
+   seconds it asks to wait, until the confirm button), else hands it to the message screen, then tells the server it
+   was seen.
+   File 1 JP/US + File 2 only. */
+void LoginWarning_RunStep(NetSessionTextWork *w) {
+    switch (w->step) {
+    case 0:
+        if (test_notice_priority(w->warnLevel) == 0) {
+            w->step = 7;
+            start_request_timeout();
+            cnLBS_Answer_LoginWarningMessage(0);
+        } else {
+            w->step++;
+            fade_screen_out(0, 0xA);
+        }
+        break;
+    case 1:
+        if (is_fade_idle() != 0) {
+            w->step++;
+            clear_overlay_callback_pool();
+            enable_special_black_overlay_pass();
+            fade_screen_in(0, 0xA);
+        }
+        break;
+    case 2:
+        if (is_fade_idle() != 0) {
+            w->step++;
+            w->timer = 0x1E;
+        }
+        break;
+    case 3:
+        w->step++;
+        if (w->warnLevel != 0) {
+            w->unk_0x18 = 0x10;
+            create_modal_for_tagged_text(0x14, w->warnText);
+        } else {
+            memcpy(w->screenText, w->warnText, 0x300);
+            enter_screen_mode(5);
+        }
+        break;
+    case 4:
+        if (w->warnWait != 0) {
+            w->timer--;
+            if ((s8)w->timer <= 0) {
+                w->timer = 0x1E;
+                w->warnWait--;
+                if ((s16)w->warnWait < 0) {
+                    w->warnWait = 0;
+                }
+            }
+        } else {
+            if (input_pressed(0x20) != 0) {
+                w->step++;
+                request_bank12_sound_by_event(1);
+            }
+            ui_draw_set_color(4);
+#ifdef VERSION_F2
+            ui_draw_set_size(0x14);
+#endif
+            draw_lobby_text(0xD2, 0x160, 2, D_005F28A0);
+        }
+        break;
+    case 5:
+        w->step++;
+        fade_screen_out(0, 0xA);
+        break;
+    case 6:
+        if (is_fade_idle() != 0) {
+            w->step++;
+            start_request_timeout();
+            cnLBS_Answer_LoginWarningMessage(1);
+        }
+        break;
+    case 7:
+        wait_request_or_leave();
+        break;
+    }
+}
 
-/* Both games. */
+/* The start-up's patch step: reads the patch information, fades out, runs the network screens that apply the patch
+   until they finish (or fail), then reports the patch done to the server and goes back to the lobby screen.
+   File 1 JP/US + File 2 only. */
+void LobbyPatch_RunStep(s8 *w) {
+    s32 r;
+
+    switch (w[0xF]) {
+    case 0:
+        w[0xF]++;
+        w[BY_GAME(0x456, 0x45A)] = 0;
+        cnLBS_Get_PatchInformation(w + BY_GAME(0xB898, 0x79D8));
+        ms_net_patch_set_init();
+        fade_screen_out(0, 0xA);
+        break;
+    case 1:
+        if (is_fade_idle() != 0) {
+            Movie_EndAndLoadFont();
+            clr_set_work();
+            clear_frame_callbacks();
+            unregister_render_callback(draw_overlay_pool_and_avatars);
+            clear_frame_callbacks();
+            clear_overlay_callback_pool();
+            reset_net_screens(0);
+#ifdef VERSION_F2
+            NetScreens_LoadTextures(net_common_w.tex, net_common_w.tex2);
+#else
+            load_net_pictures(&net_common_w.tex[1], net_common_w.tex2);
+#endif
+            w[0xF]++;
+        }
+        break;
+    case 2:
+        r = ms_net_patch_set();
+        Net_trans_set(0);
+        if (r == 1) {
+            w[0xF]++;
+            reset_net_screens(0);
+            clear_overlay_callback_pool();
+            clr_set_work();
+            enable_special_black_overlay_pass();
+        } else if (r == -1) {
+            w[0xF] = 6;
+            reset_net_screens(0);
+            clear_overlay_callback_pool();
+            clr_set_work();
+            enable_special_black_overlay_pass();
+        }
+        break;
+    case 3:
+        w[0xF]++;
+        load_missing_lobby_textures(0, 0, 0);
+        clear_frame_callbacks();
+        register_unique_render_callback_up(draw_overlay_pool_and_avatars);
+        break;
+    case 4:
+        w[0xF]++;
+        w[BY_GAME(0x456, 0x45A)] = 1;
+        start_request_timeout();
+        cnLBS_Answer_PatchFinish();
+        break;
+    case 5:
+        wait_request_or_leave();
+        break;
+    case 6:
+        w[0xF]++;
+        load_missing_lobby_textures(0, 0, 0);
+        clear_frame_callbacks();
+        register_unique_render_callback_up(draw_overlay_pool_and_avatars);
+        break;
+    case 7:
+        w[BY_GAME(0x456, 0x45A)] = 1;
+        enter_screen_mode(1);
+        break;
+    }
+}
+
+/* The start-up's account step: reads the accounts the login server returned (ids, handles and mini data) into the
+   configuration list, lets the player choose one (or goes straight to the dictionary step when there is none), and
+   logs in to it with this save's play statistics.
+   File 1 JP/US + File 2 only. */
+void AccountChoice_RunStep(NetFrontWork *w) {
+    NetMiniData mini;
+    s32 i;
+    s32 slot;
+    u8 *rec;
+    ConfigList *list;
+
+    switch (w->step2) {
+    case 0:
+        list = &gLoginUsers;
+        memset(gLoginUsers.ids, 0, sizeof(gLoginUsers.ids));
+        memset(gLoginUsers.names, 0, sizeof(gLoginUsers.names));
+        memset(D_0062E124, 0, 0x14);
+        gLoginUsers.used = cnetGet_Login_NoOfUserAccount();
+        for (i = 0; i < list->used; i++) {
+            cnetGet_Login_UserID(i, list->ids[i]);
+            cnetGet_Login_UserHandle(i, list->names[i]);
+            cnetGet_Login_UserMiniData(i, (char *)list->mini[i]);
+        }
+        w->step2++;
+        if (list->used == 0) {
+            w->step = 9;
+            w->step2 = 0;
+            w->step3 = 0;
+        }
+        break;
+    case 1:
+        w->step2++;
+        memset(w->unk8D0, 0, sizeof(w->unk8D0));
+        clear_overlay_callback_pool();
+        enable_special_black_overlay_pass();
+        fade_screen_in(0, 0xA);
+        break;
+    case 2:
+        if (is_fade_idle() != 0) {
+            w->step2++;
+        }
+        break;
+    case 3:
+        switch (dispatch_config_selection_modes((u8 *)w)) {
+        case 0:
+            break;
+        case 1:
+            w->step2++;
+            break;
+        case 2:
+            break;
+        }
+        break;
+    case 4:
+        fade_screen_out(0, 0xA);
+        w->step2++;
+        clear_overlay_callback_pool();
+        enable_special_black_overlay_pass();
+        break;
+    case 5:
+        if (is_fade_idle() != 0) {
+            list = &gLoginUsers;
+            w->step2++;
+            slot = ((s8 *)w->unk8D0)[BY_GAME(6, 7)];
+            rec = list->mini[slot];
+            memset(rec, 0, sizeof(NetMiniData));
+            build_play_statistics(rec);
+            if (gLoginUsers.ids[slot][0] == 0) {
+                cnLBS_Send_LoginUserAccount(NULL, list->names[slot], list->mini[slot]);
+            } else {
+                cnLBS_Send_LoginUserAccount(list->ids[slot], list->names[slot], list->mini[slot]);
+            }
+            start_request_timeout();
+        }
+        break;
+    case 6:
+    case 8:
+        wait_request_or_leave();
+        break;
+    case 7:
+        w->step2++;
+        start_request_timeout();
+        memset(&mini, 0, sizeof(mini));
+        build_play_statistics(&mini);
+        mini.id = D_008B90A8[0];
+        mini.kind = D_008B90AA[0];
+        mini.sub = D_008B90A7[0];
+        mini.scenario = D_00306645[0];
+        w->unkC = mini.id;
+        w->unk9 = mini.kind;
+        w->unk8 = mini.sub;
+        cnLBS_Send_LoginUserAccount(D_008B9120, D_008B9128, &mini);
+        break;
+    }
+}
+
+void create_modal_for_tagged_text(u8, void *);
+
+/* Shows a tagged text message for up to 300 frames with a fade; the confirm button (once under 240 frames are
+   left) or the timer ends it and the screen fades out.
+   File 1 JP/US + File 2 only. */
 void show_timed_message(s8 *w) {
     switch (w[0xF]) {
     case 0:
@@ -4641,15 +5182,12 @@ void show_timed_message(s8 *w) {
 }
 
 void enable_special_black_overlay_pass(void);
-void cnLbc_Init_NgServerId(void);
-s32 func_0054EFD0(void);
+s32 AccountList_GetKinds(void);
 
-/* Leaves the lobby's connect screen: step 1 records from func_0054EFD0 which way it was reached (D_008B90A3,
-   D_008B90A5), then enters screen mode 0 the first time, else sends the widget on to state 6.
-   File 1 only. */
 #ifdef VERSION_F2
-extern u8 D_0023C0C0;
-/* File 2 only. */
+/* Leaves the lobby's connect screen: step 1 enters screen mode 0 the first time (unless there is one account only),
+   else sends the widget on to state 6.
+   File 2 only. */
 void choose_connection_mode(u8 *obj) {
     switch (((s8 *)obj)[0xF]) {
     case 0:
@@ -4660,7 +5198,7 @@ void choose_connection_mode(u8 *obj) {
         cnLbc_Init_NgServerId();
         if (D_008B90A5[0] == 0) {
             D_008B90A5[0] = 1;
-            if (D_0023C0C0 != 1) {
+            if (gAccountCount != 1) {
                 enter_screen_mode(0);
             }
         } else {
@@ -4671,6 +5209,9 @@ void choose_connection_mode(u8 *obj) {
     }
 }
 #else
+/* Leaves the lobby's connect screen: step 1 records from AccountList_GetKinds which way it was reached (D_008B90A3,
+   D_008B90A5), then enters screen mode 0 the first time, else sends the widget on to state 6.
+   File 1 JP/US only. */
 void choose_connection_mode(u8 *obj) {
     switch (((s8 *)obj)[0xF]) {
     case 0:
@@ -4679,15 +5220,15 @@ void choose_connection_mode(u8 *obj) {
         clear_overlay_callback_pool();
         enable_special_black_overlay_pass();
         cnLbc_Init_NgServerId();
-        if (func_0054EFD0() != 3) {
-            if (func_0054EFD0() == 1) {
+        if (AccountList_GetKinds() != 3) {
+            if (AccountList_GetKinds() == 1) {
                 D_008B90A3[0] = 0;
             }
-            if (func_0054EFD0() == 2) {
+            if (AccountList_GetKinds() == 2) {
                 D_008B90A3[0] = 1;
             }
         }
-        if (D_008B90A5[0] == 0 && func_0054EFD0() != 3) {
+        if (D_008B90A5[0] == 0 && AccountList_GetKinds() != 3) {
             D_008B90A5[0] = 1;
         }
         if (D_008B90A5[0] == 0) {
@@ -4702,9 +5243,216 @@ void choose_connection_mode(u8 *obj) {
 }
 #endif
 
+/* Steps the top information notice: asks the server for it, shows its message when this player's level says so,
+   and waits for the confirm (circle) button.
+   File 1 JP/US + File 2 only. */
+void TopInfo_StepNotice(NetSessionTextWork *w) {
+    switch (w->step) {
+    case 0:
+        w->step++;
+        start_request_timeout();
+        cnLBS_Read_TopInformation(FrontEnd_OnAnswerSubStepOr7);
+        break;
+    case 1:
+        wait_request_or_leave();
+        break;
+    case 2:
+        w->step++;
+        cnLBS_Get_TopInformation(&w->level);
+        break;
+    case 3:
+        if (check_top_information_level(w->level)) {
+            w->step++;
+            clear_overlay_callback_pool();
+            enable_special_black_overlay_pass();
+            fade_screen_in(0, 0xA);
+        } else {
+            w->step = 7;
+        }
+        break;
+    case 4:
+        if (is_fade_idle()) {
+            w->step++;
+            w->timer = 0x4C;
+            create_modal_for_tagged_text(0x14, w->message);
+        }
+        break;
+    case 5:
+        if (w->timer != 0) {
+            w->timer--;
+            if ((s8)w->timer < 0) {
+                w->timer = 0;
+            }
+        } else {
+            if (input_pressed(0x20)) {
+                w->step++;
+                request_bank12_sound_by_event(1);
+                fade_screen_out(0, 0xA);
+            }
+            ui_draw_set_color(4);
+#ifdef VERSION_F2
+            ui_draw_set_size(0x14);
+#endif
+            draw_lobby_text(0xD2, 0x160, 2, D_005F28A0);
+        }
+        break;
+    case 6:
+        if (!is_fade_idle()) {
+            break;
+        }
+        clear_overlay_callback_pool();
+        enable_special_black_overlay_pass();
+        /* fall through: step 7 leaves the same way */
+    case 7:
+        w->unk_0xE = 7;
+        w->step = 0;
+        break;
+    }
+}
+
+/* The start-up's last login step: sends this save's mini data, downloads the file list, asks for the personal
+   records of the profiles that have one, then (for a new account) starts the avatar scene and the contact list, and
+   tells the server the login is finished before handing over to the lobby.
+   File 1 JP/US + File 2 only. */
+void LoginFinish_RunStep(NetFrontWork *w) {
+    NetMiniData mini;
+    u32 i;
+    s32 n;
+
+    switch (w->step2) {
+    case 0:
+        switch (w->step3) {
+        case 0:
+#ifdef VERSION_F2
+            if (read_boot_state_byte() == 0) {
+                fade_screen_out(0, 0xA);
+            }
+#else
+            fade_screen_out(0, 0xA);
+#endif
+            w->step3++;
+            w->countdown = 0xA;
+            break;
+        case 1:
+            if (--w->countdown < 0) {
+                w->step3++;
+            }
+            break;
+        case 2:
+            start_request_timeout();
+            w->awaitedRequest = BY_GAME(0xC, 0xD);
+            memset(&mini, 0, sizeof(mini));
+            build_play_statistics(&mini);
+            mini.id = D_008B90A8[0];
+            mini.kind = D_008B90AA[0];
+            mini.sub = D_008B90A7[0];
+            mini.scenario = D_00306645[0];
+            memcpy(BY_GAME(D_0062FC28, D_0062FA30), &mini, sizeof(mini));
+#ifdef VERSION_F2
+            PersonalData_RequestSendF2((u8 *)&mini, sizeof(mini), FrontEnd_OnAnswerSubStepOn);
+#else
+            cnLBS_Send_UserMiniData(&mini, sizeof(mini), FrontEnd_OnAnswerSubStepOn);
+#endif
+            w->step3++;
+            break;
+        case 3:
+            wait_request_or_leave();
+            break;
+        }
+        break;
+    case 1:
+        w->step2++;
+        start_request_timeout();
+        async_request_begin(gOptionsWorkMemory[6] + BY_GAME(0x17640, 0x2100),
+                            BY_GAME(Download_TakeList, Download_TakeFiles));
+        break;
+    case 2:
+        wait_request_or_leave();
+        break;
+    case 3:
+        w->step2++;
+        start_request_timeout();
+        memset(w->recordNumbers, 0, sizeof(w->recordNumbers));
+        for (i = BY_GAME(0, 1), n = 0; i <= BY_GAME(4, 0xB); i++) {
+            if (resolve_profile_record_name(i) != 0) {
+                w->recordNumbers[n] = i;
+                n++;
+            }
+        }
+        cnLBS_Read_PersonalRecord(n, w->recordNumbers, PersonalRecord_OnAnswer);
+        break;
+    case 4:
+        wait_request_or_leave();
+        break;
+    case 5:
+        if (D_008B90A5[0] == 3) {
+            w->step2 = 6;
+            w->step3 = 0;
+            w->step4 = 0;
+        } else {
+            w->step2 = 7;
+        }
+        w->step3 = 0;
+        break;
+    case 6:
+        switch (w->step3) {
+        case 0:
+#ifdef VERSION_F2
+            w->step3++;
+            w->step4 = 0;
+#else
+            if (AvatarScene_StepStart(w) != 0) {
+                w->step3++;
+                w->step4 = 0;
+            }
+#endif
+            break;
+        case 1:
+#ifndef VERSION_F2
+            Movie_PlaySmallLoop();
+#endif
+            memset(w->unk8D0, 0, sizeof(w->unk8D0));
+            w->step3++;
+            break;
+        case 2:
+            if (dispatch_contact_reconcile() != 0) {
+                w->step3++;
+                start_music_if_idle(BY_GAME(0x3D, 3));
+            }
+            break;
+        case 3:
+            cnLBS_Send_LoginFinish();
+            D_008B90A5[0] = 2;
+#ifdef VERSION_F2
+            init_handoff_frontend_14();
+#else
+            if (D_008B90A3[0] == 1) {
+                init_handoff_frontend_14();
+            } else {
+                reset_screen_object_and_close_keyboard((u8 *)w);
+            }
+#endif
+            break;
+        }
+        break;
+    case 7:
+#ifndef VERSION_F2
+        if (AvatarScene_StepStart(w) != 0)
+#endif
+        {
+            w->step3 = 0;
+            w->step4 = 0;
+            cnLBS_Send_LoginFinish();
+            D_008B90A5[0] = 2;
+            reset_screen_object_and_close_keyboard((u8 *)w);
+        }
+        break;
+    }
+}
+
 /* Runs the step of the configuration chooser: 0 sets it up, 1 chooses, 2 confirms a named configuration, 3 a
    default one; -1 for any other step.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 s32 dispatch_config_selection_modes(u8 *w) {
     s8 *step = (s8 *)(w + BY_GAME(0x8D0, 0x8F8));
 
@@ -4714,25 +5462,26 @@ s32 dispatch_config_selection_modes(u8 *w) {
     case 1:
         return choose_config_and_route(w, step);
     case 2:
-        return run_named_configuration_confirmation_and_name_edit_candidate(w, step);
+        return ConfigName_ConfirmOrRename(w, step);
     case 3:
-        return run_default_configuration_name_and_confirmation_candidate(w, step);
+        return ConfigName_NameNew(w, step);
     }
     return -1;
 }
 
-extern u8 D_0062DCF0[];
 void create_overlay_layout_lists(s8);
 void spawn_room_header_widget(s32);
-void func_0054F080(s32, s32, void *);
+void Caption_Spawn(s32, s32, void *);
 
-/* Both games. */
+/* Step 0 of the configuration chooser: with step[4] set, or no configuration saved (gLoginUsers), it goes straight on
+   to naming a new one (step 3); otherwise it lays out the list and its menu widgets and goes on to choosing (step 1).
+   File 1 JP/US + File 2 only. */
 s32 init_config_chooser(u8 *w, s8 *step) {
     if (step[4] != 0) {
         step[0] = 3;
         step[1] = 0;
         step[BY_GAME(6, 7)] = 0;
-    } else if (D_0062DCF0[0] == 0) {
+    } else if (gLoginUsers.used == 0) {
         step[0] = 3;
         step[1] = 0;
         step[BY_GAME(6, 7)] = 0;
@@ -4743,7 +5492,7 @@ s32 init_config_chooser(u8 *w, s8 *step) {
         spawn_menu_widgets_from_table(0xB, 0, (u8 *)step + BY_GAME(6, 7), 3);
         enable_special_black_overlay_pass();
         w[BY_GAME(0x450, 0x454)] = 1;
-        func_0054F080(2, 1, 0);
+        Caption_Spawn(2, 1, 0);
         step[0] = 1;
         step[1] = 0;
         step[BY_GAME(6, 7)] = 0;
@@ -4754,10 +5503,10 @@ s32 init_config_chooser(u8 *w, s8 *step) {
 typedef struct { u8 unk0[3]; s8 step; u8 unk4[0x14]; s32 timer; } NetNotice;
 void request_modal_close_by_id_or_all_marker(s32);
 
-extern s8 D_0062DCF4[];
-extern char D_0062E124[];
-
-/* Both games. */
+/* Step 1 of the configuration chooser: moves the cursor over the three configurations; on confirm it copies the
+   chosen one's name into D_0062E124 and, two frames later, goes on to confirm it (step 2) when it has a user id,
+   else to naming it (step 3; sub step 4 when it already has a name).
+   File 1 JP/US + File 2 only. */
 s32 choose_config_and_route(void *w, s8 *s) {
     switch (s[1]) {
     case 0:
@@ -4765,7 +5514,7 @@ s32 choose_config_and_route(void *w, s8 *s) {
             s[1]++;
             *(s32 *)(s + 0x18) = 2;
             request_bank12_sound_by_event(1);
-            strcpy(D_0062E124, (char *)(D_0062DCF0 + s[BY_GAME(6, 7)] * 0x14 + 0x24));
+            strcpy(D_0062E124, gLoginUsers.names[s[BY_GAME(6, 7)]]);
         }
         break;
     case 1:
@@ -4774,10 +5523,10 @@ s32 choose_config_and_route(void *w, s8 *s) {
         }
         break;
     case 2: {
-        s8 *host = (s8 *)D_0062DCF0;
+        ConfigList *list = &gLoginUsers;
 
-        if (D_0062DCF4[s[BY_GAME(6, 7)] * 8] == 0) {
-            if (host[s[BY_GAME(6, 7)] * 0x14 + 0x24] == 0) {
+        if (gLoginUsers.ids[s[BY_GAME(6, 7)]][0] == 0) {
+            if (list->names[s[BY_GAME(6, 7)]][0] == 0) {
                 s[0] = 3;
                 s[1] = 0;
                 s[2] = 0;
@@ -4798,7 +5547,7 @@ s32 choose_config_and_route(void *w, s8 *s) {
 }
 
 /* Shows an error notice for 60 frames, closes the modal with id 0x4C, waits 60 more frames, then returns 1.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 s32 show_notice_then_finish(NetNotice *n) {
     switch (n->step) {
     case 0:
@@ -4823,20 +5572,15 @@ s32 show_notice_then_finish(NetNotice *n) {
     return 0;
 }
 
-extern WidgetDef *D_005DE3F0[], *D_005DE4C0[];
-extern NetMenuPos D_005DE4F0[];
-extern s8 D_0062E66D[];
-
 /* the confirm box's own state: its step and wait */
 typedef struct { u8 unk0[3]; s8 step; u8 unk4[0x14]; s32 wait; } NetConfirm;
 s32 input_pressed(s32);
-void request_bank12_sound_by_event(s32);
 void request_modal_close_by_id_or_all_marker(s32);
 s32 cursor_nav_byte(u8 *, s32, s32);
 
 /* A box of count buttons over the front end (cursor unk43C): circle confirms (unk43F), cross by kind: 0 closes the
    box at once, 1 moves the cursor to the last button, 2 nothing. Returns 1 once closed.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 s32 run_confirm_choice_box(NetFrontWork *w, NetConfirm *c, u8 count, u8 kind) {
     switch (c->step) {
     case 0:
@@ -4895,7 +5639,9 @@ s32 run_confirm_choice_box(NetFrontWork *w, NetConfirm *c, u8 count, u8 kind) {
     return 0;
 }
 
-/* Both games. */
+/* Creates the menu widgets of layout id from its two lists (D_005DE3F0 and D_005DE4C0), each placed by its position
+   entry in D_005DE4F0, and clears the dialog's answer (D_0062E66D to -1).
+   File 1 JP/US + File 2 only. */
 void create_overlay_layout_lists(s8 id) {
     WidgetDef *d;
     NetWidget *o;
@@ -4929,8 +5675,10 @@ void create_overlay_layout_lists(s8 id) {
     }
 }
 
-/* Both games. */
-void func_0054D8D0(NetResult res) {
+/* Answer to the lobby request awaited as 0xC (File 1) or 0xD (File 2): when it ends with success or -1, clears it
+   and moves the second step counter on one.
+   File 1 JP/US + File 2 only. */
+void FrontEnd_OnAnswerSubStepOn(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0xC, 0xD)) {
         if (res.val == 0 || res.val == -1) {
             gNetFrontAwaitedRequest[0] = 0;
@@ -4940,8 +5688,10 @@ void func_0054D8D0(NetResult res) {
     }
 }
 
-/* File 1 only. */
-void func_0054D940(void) {
+/* Raises the server-message block flag (D_0062E681) on lobby screens 0xB and 0xD, or on screen 4 when byte 3 of
+   the server record is set.
+   File 1 JP/US only. */
+void ServerMessage_BlockOnScreens(void) {
     if (((s8 *)D_008B90A0)[3] == 0) {
         if (gNetFront[0] == 0xB || gNetFront[0] == 0xD) {
             D_0062E681[0] = 1;
@@ -4952,7 +5702,7 @@ void func_0054D940(void) {
 }
 
 /* The answer to a request: sets D_0062E776 to 1 and reads the server's message.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void flag_server_notice_1(CNET_RES res) {
     if (gNetFront[0] != 6) {
         D_0062E776[0] = 1;
@@ -4960,33 +5710,36 @@ void flag_server_notice_1(CNET_RES res) {
     }
 }
 
-/* File 1 only. */
-void func_0054D9E0(CNET_RES res) {
+/* Fetches one chat message from the lobby server and adds it to the chat log.
+   File 1 JP/US only. */
+void Chat_FetchMessage(CNET_RES res) {
     ChatMsg m;
 
     cnLBS_Get_ChatMessage(&m);
     ChatLog_AddMessage(m.from, m.x, m.msg, m.a, m.b, m.c, m.d);
 }
 
-/* Both games. */
+/* Clears the notice record, reads the session's received text message into it and marks it set.
+   File 1 JP/US + File 2 only. */
 void capture_session_text_notice(CNET_RES res) {
-    u8 buf[0x20];
+    u8 buf[32];
 
     memset(D_006397AC, 0, 0x31C);
     cnLBS_Get_RecvMessage(buf, D_006397AD, D_006397BE);
     D_006397AC[0] = 1;
 }
 
-/* Both games. */
+/* In lobby mode 5, fetches the server's message and sets the notice state to 2.
+   File 1 JP/US + File 2 only. */
 void mark_mode5_notice_state2(CNET_RES res) {
     if (gNetFront[0] != 6 && gNetFront[0] == 5) {
         cnLBS_Get_ServerMessage(gNetFrontServerMessage);
-        D_0062EB91[0] = 2;
+        gNetFrontVars.failState = 2;
     }
 }
 
 /* The answer to a request: sets D_0062E776 to 2 and reads the server's message.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void flag_server_notice_2(CNET_RES res) {
     if (gNetFront[0] != 6) {
         D_0062E776[0] = 2;
@@ -4995,7 +5748,7 @@ void flag_server_notice_2(CNET_RES res) {
 }
 
 /* Stores the joined-users record of the room just received (cnet's last receive number) in the plaza list.
-   File 1 only. */
+   File 1 JP/US only. */
 void store_plaza_joined_users(void) {
     u16 n;
 
@@ -5004,7 +5757,7 @@ void store_plaza_joined_users(void) {
 }
 
 /* Stores the joined-users record of the room just received in the lobby list.
-   File 1 only. */
+   File 1 JP/US only. */
 void store_lobby_joined_users(void) {
     u16 n;
 
@@ -5013,7 +5766,7 @@ void store_lobby_joined_users(void) {
 }
 
 /* Stores the name of the room just received in its PlazaInfo entry.
-   File 1 only. */
+   File 1 JP/US only. */
 void store_room_name(void) {
     u16 n;
 
@@ -5022,7 +5775,7 @@ void store_room_name(void) {
 }
 
 /* Stores the joined users of the room just received in its PlazaInfo entry.
-   File 1 only. */
+   File 1 JP/US only. */
 void store_room_joined_users(void) {
     u16 n;
 
@@ -5031,20 +5784,21 @@ void store_room_joined_users(void) {
 }
 
 /* Stores the lobby status of the room just received in its PlazaInfo entry.
-   File 1 only. */
+   File 1 JP/US only. */
 void store_lobby_status(void) {
     u16 n;
 
     cnetGet_Room_LastRecvNumber(&n);
-    cnLBS_Get_LobbyStatus(n, PlazaInfo + (n - 1) * 0x15C + 0xF);
+    cnLBS_Get_RoomPasswordInfo(n, PlazaInfo + (n - 1) * 0x15C + 0xF);
 }
 
 /* A session callback that does nothing.
-   File 1 only. */
+   File 1 JP/US only. */
 void empty_registered_session_callback(void) {
 }
 
-/* Both games. */
+/* In lobby mode 3, the first time only, sets the latch and fetches the server's message.
+   File 1 JP/US + File 2 only. */
 void latch_mode3_event(CNET_RES res) {
     if (gNetFront[0] != 6 && gNetFront[0] == 3 && D_0062E688[0] == 0) {
         D_0062E688[0] = 1;
@@ -5052,7 +5806,9 @@ void latch_mode3_event(CNET_RES res) {
     }
 }
 
-/* Both games. */
+/* On lobby screens 3, 4 and 13 (14 in File 2), once and while no block flag is set, latches the event and fetches
+   the server message.
+   File 1 JP/US + File 2 only. */
 void latch_mode_3_4_13_event(CNET_RES res) {
     if (gNetFront[0] != 6) {
         if ((u32)(gNetFront[0] - 3) <= 1 || gNetFront[0] == BY_GAME(0xD, 0xE)) {
@@ -5064,8 +5820,9 @@ void latch_mode_3_4_13_event(CNET_RES res) {
     }
 }
 
-/* File 1 only. */
-void func_0054E470(CNET_RES res) {
+/* In lobby mode 4, reads the last received room number and the user who joined the match entry.
+   File 1 JP/US only. */
+void MatchEntry_ReadJoin(CNET_RES res) {
     u16 n;
 
     if (gNetFront[0] == 4) {
@@ -5074,8 +5831,10 @@ void func_0054E470(CNET_RES res) {
     }
 }
 
-/* Both games. */
-void func_0054E4C0(CNET_RES res) {
+/* Reads the chat binary: kind 0 stores its value in D_0062EBA9; kind 1 on screen 0xE (0xC in File 2) is passed to
+   Chat_AppendChunk.
+   File 1 JP/US + File 2 only. */
+void ChatBinary_OnReceive(CNET_RES res) {
     ChatBin b;
     ChatBinHead *h;
 
@@ -5085,17 +5844,15 @@ void func_0054E4C0(CNET_RES res) {
         if (h->kind == 0) {
             D_0062EBA9[0] = h->val;
         } else if (h->kind == 1 && gNetFront[0] == BY_GAME(0xE, 0xC)) {
-            func_005B30A0(&b);
+            Chat_AppendChunk(&b);
         }
     }
 }
 
 #ifdef VERSION_F2
 extern u8 D_0063449C[], D_0062FC0C[], D_0062FA1C[], D_0062FA30[], D_008B9120[], D_008B9128[];
-extern s8 D_0062E762[];
 extern s32 D_0062E344[], D_0062E348[], D_0062E34C[];
-void func_00557750(s32 *out);
-void func_00557760(s32 *out);
+void ServerNotice_GetSecond(s32 *out);
 #define LOGIN_WARNING D_0063449C
 #define LOGIN_HANDLE D_0062FA1C
 #define LOGIN_MINI D_0062FA30
@@ -5104,7 +5861,6 @@ void func_00557760(s32 *out);
 #define LOGIN_NOTICE D_0062E762
 #else
 extern u8 D_006387A8[], D_0062FC0C[], D_0062FC14[], D_0062FC28[], D_008B9120[], D_008B9128[];
-extern s8 D_0062EB7A[];
 #define LOGIN_WARNING D_006387A8
 #define LOGIN_HANDLE D_0062FC14
 #define LOGIN_MINI D_0062FC28
@@ -5112,16 +5868,15 @@ extern s8 D_0062EB7A[];
 #define LOGIN_HANDLE_COPY D_008B9128
 #define LOGIN_NOTICE D_0062EB7A
 #endif
-void enter_screen_mode(s32 mode);
 
 /* The lobby server's answers while logging in (res.val -1 for a refusal, res.id which answer). Answer 4 asks for the
    login warning, 1 moves on to step 3 (straight on, or by step 7 when the account state D_008B90A5 is set), 2 keeps
    the decided user ID, handle and mini data and copies the ID and handle aside, 5, 3 and 0 move to steps 1, 8 and 5.
    File 2 also takes answer 12: the two values of the server's notice, as counts of half seconds (x 30 frames, not
-   below 0), around func_005BE050. A refusal with id 7 or 8 shows the server's message (the notice kind 1 or 2) and
+   below 0), around Lobby_GetTimeLimit. A refusal with id 7 or 8 shows the server's message (the notice kind 1 or 2) and
    id 9 goes to screen mode 4.
    Both games: File 2 adds answer 12, which makes its switch a chain of tests instead of a jump table.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void CallBack_Event_Login(CNET_RES res) {
 #ifdef VERSION_F2
     s32 t;
@@ -5166,13 +5921,13 @@ void CallBack_Event_Login(CNET_RES res) {
             break;
 #ifdef VERSION_F2
         case 12:
-            func_00557750(&t);
+            ServerNotice_GetFirst(&t);
             D_0062E348[0] = t * 30;
             if (D_0062E348[0] < 0) {
                 D_0062E348[0] = 0;
             }
-            func_005BE050(D_0062E344);
-            func_00557760(&t);
+            Lobby_GetTimeLimit(D_0062E344);
+            ServerNotice_GetSecond(&t);
             D_0062E34C[0] = t * 30;
             if (D_0062E34C[0] < 0) {
                 D_0062E34C[0] = 0;
@@ -5201,8 +5956,9 @@ void CallBack_Event_Login(CNET_RES res) {
     }
 }
 
-/* Both games. */
-void func_0054E750(CNET_RES res) {
+/* Answer to a lobby request: on success moves the second step counter on one; otherwise sets it to 7.
+   File 1 JP/US + File 2 only. */
+void FrontEnd_OnAnswerSubStepOr7(CNET_RES res) {
     if (gNetFront[0] != 6) {
         if (res.val == 0) {
             gNetFrontStep2[0]++;
@@ -5212,21 +5968,20 @@ void func_0054E750(CNET_RES res) {
     }
 }
 
-/* File 1 only. */
-void func_0054E8D0(void) {
-    func_0055EC90(D_006294A2);
+/* Calls Cnet_GetAnnexPlayerCount with D_006294A2.
+   File 1 JP/US only. */
+void Annex_ReadPlayerCount(void) {
+    Cnet_GetAnnexPlayerCount(D_006294A2);
 }
 
-extern s8 gNetFrontStep3[], gNetFrontStep2[];
-extern u8 gNetFrontServerMessage[], D_00633E24[];
-void func_00557500(void *);
+void LobbyRecord_CopyPersonal(void *);
 
 typedef struct { char id[8]; char handle[0x14]; u8 prop[0xF0]; } NetLeaver;
 void cnLBS_Get_RoomLeaveUser(NetLeaver *);
 
 /* A lobby callback: someone else left the room. It does not read the result.
-   Both games. */
-void func_0054E8E0(NetResult r) {
+   File 1 JP/US + File 2 only. */
+void Room_OtherLeftCallback(NetResult r) {
     NetLeaver u;
     s32 i;
     u8 *e;
@@ -5254,13 +6009,108 @@ void func_0054E8E0(NetResult r) {
     }
 }
 
-/* Both games. */
-void func_0054EBE0(NetResult res) {
+#ifdef VERSION_F2
+/* the front end work moved up by i rooms, so that rec[0] is listed room i */
+#define ROOM_AT(i) ((NetListedView *)(gNetFront + (i) * sizeof(NetRoomRec)))
+
+/* Takes a player who joins our room (File 1's Room_TakeJoiner): on screen 5 it only tells the joiner 2. On screens
+   4 and 0xE, when one of the members already plays the same character (kinds alike and ids the same, or id 0x5B of
+   one kind against id 6 of the other), it tells the joiner 1 (refused); otherwise it tells it 0, puts it in the
+   first free member place and, on screen 0xE, sends the room's property to the lobby again.
+   File 2 only. */
+void RoomMembers_TakeJoiner(void) {
+    s32 msg[2];
+    NetLeaver u;
+    struct {
+        u8 unused[16];         /* match: the frame keeps 0x10 bytes below the copy */
+        NetMiniData mini;
+    } copy;
+    s32 i;
+    NetListedView *at;
+    NetMiniData *p;
+    s32 attr;
+    s16 id;
+    s16 kind;
+
+    if (gNetFront[0] == 5) {
+        cnLBS_Get_RoomLeaveUser(&u);
+        if (D_0062EB7E[0] != 0) {
+            msg[1] = 2;
+            msg[0] = 0;
+            LobbyReq_ChatData(&u, msg, 8, 0);
+        }
+        return;
+    }
+    if (gNetFront[0] == 4 || gNetFront[0] == 0xE) {
+        cnLBS_Get_RoomLeaveUser(&u);
+        memcpy(&copy.mini, u.prop, sizeof(copy.mini));
+        id = copy.mini.id;
+        kind = copy.mini.kind;
+        msg[0] = 0;
+        for (i = 0; i < 4; i++) {
+            if (ROOM_AT(i)->rec[0].name[0] == 0) {
+                continue;
+            }
+            p = (NetMiniData *)ROOM_AT(i)->rec[0].info;
+            if (kind != 0) {
+                if (p->kind != 0) {
+                    if (p->id == id) {
+                        goto clash;
+                    }
+                } else if (id - 1 == 0x5A && p->id == 6) {
+                    goto clash;
+                }
+            } else {
+                if (p->kind == 0) {
+                    if (p->id == id) {
+                        goto clash;
+                    }
+                } else if (id == 6 && p->id - 1 == 0x5A) {
+                    goto clash;
+                }
+            }
+            continue;
+        /* match: the four tests jump to one answer, as the original's do */
+        clash:
+            if (D_0062EB7E[0] != 0) {
+                msg[1] = 1;
+                LobbyReq_ChatData(&u, msg, 8, 0);
+            }
+            return;
+        }
+        if (D_0062EB7E[0] != 0) {
+            msg[1] = 0;
+            LobbyReq_ChatData(&u, msg, 8, 0);
+        }
+        for (i = 0; i < 4; i++) {
+            at = ROOM_AT(i);
+            if (at->rec[0].name[0] == 0) {
+                strcpy(at->rec[0].name, u.id);
+                strcpy(at->rec[0].unk288, u.handle);
+                memcpy(at->rec[0].info, u.prop, 0xF0);
+                break;
+            }
+        }
+        attr = 0;
+        if (gNetFront[0] == 0xE) {
+            if (D_0062EB7E[0] != 0) {
+                attr |= D_003065A1[0] == 2 ? 0x20000 : 0x10000;
+                cnLBS_Set_RoomProperty(attr, 0);
+            }
+        }
+    }
+}
+#endif
+
+/* On a server answer: with result 0 calls LobbyRecord_CopyPersonal, otherwise fetches the server message; either way it
+   resets step 3 and advances step 2.
+   File 1 JP/US + File 2 only. */
+void PersonalRecord_OnAnswer(NetResult res) {
     if (gNetFront[0] != 6) {
         if (res.val == 0) {
             gNetFrontStep3[0] = 0;
             gNetFrontStep2[0]++;
-            func_00557500(D_00633E24);
+            LobbyRecord_CopyPersonal(D_00633E24);
         } else {
             cnLBS_Get_ServerMessage(gNetFrontServerMessage);
             gNetFrontStep3[0] = 0;
@@ -5269,8 +6119,10 @@ void func_0054EBE0(NetResult res) {
     }
 }
 
-/* Both games. */
-void func_0054EC70(CNET_RES res) {
+/* Answer to a lobby request: on success jumps to step 8 of the second counter; otherwise moves on one step and
+   fetches the server's message.
+   File 1 JP/US + File 2 only. */
+void FrontEnd_OnAnswerSubStep8(CNET_RES res) {
     if (gNetFront[0] != 6) {
         if (res.val == 0) {
             gNetFrontStep2[0] = 8;
@@ -5282,14 +6134,14 @@ void func_0054EC70(CNET_RES res) {
 }
 
 /* Starts a wait of 0xE10 frames and clears its time-out flag.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void start_request_timeout(void) {
     D_0062EB74[0] = 0;
     D_0062EB70[0] = 0xE10;
 }
 
 /* Counts the wait down by one frame; when it runs out sets the flag, enters screen mode 4 and returns 1.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 s32 wait_request_or_leave(void) {
     D_0062EB70[0]--;
     if (D_0062EB70[0] < 0) {
@@ -5323,30 +6175,33 @@ typedef struct BattleResult {
     u8 pad74[0x10];
 } BattleResult;
 typedef struct SlotMap { u16 from; u8 to; u8 pad[9]; } SlotMap;
-typedef struct ResultScreen { u8 pad0[8]; u8 unk8; s8 unk9; u8 padA[2]; s16 unkC; u8 padE[0x42B]; u8 unk439; } ResultScreen;
+typedef struct ResultScreen {
+    u8 pad0[8];
+    u8 unk8;
+    s8 unk9;
+    u8 padA[2];
+    s16 unkC;
+    u8 padE[0x42B];
+    u8 unk439;
+} ResultScreen;
 extern SlotMap D_00358F00[];
-extern s32 D_008B910C[];
 extern u8 D_008B9110[], D_008B9120[];
 extern s8 D_008B90AA[], D_008B90AB[];
 extern u8 D_008B90A7[];
 extern s16 D_008B90A8[];
-/* GAME.BIN's get_stored_times, get_shop_slot_state_by_id and get_network_auxiliary_flag_byte, which NETWK.BIN's link
+/* GAME.BIN's get_stored_times, MatchPlayer_GetState and get_network_auxiliary_flag_byte, which NETWK.BIN's link
    knows only by address. */
 #define get_stored_times func_822DA0
-#define get_shop_slot_state_by_id func_8242F0
+#define MatchPlayer_GetState func_8242F0
 #define get_network_auxiliary_flag_byte func_824370
-void get_stored_times(s32 *a, u32 *b);
-s32 read_shop_slot(s8 id, s8 *a, s8 *b, void *name, void *second);
-s8 get_shop_slot_state_by_id(s8 id);
-s32 get_network_auxiliary_flag_byte(void);
-s16 mcsls_get_error_code(void);
+s8 MatchPlayer_GetState(s8 id);
 void cnLBS_Set_BattleResult(void *src);
 
 /* Fills in the record of the match just played (BattleResult) and hands it to the lobby client to send; also copies
    the stage numbers to the screen (w) and sets unk439 when, in account state 3, a time is stored and
    get_network_auxiliary_flag_byte is 0.
    File 1 only: File 2's twin (f2_func_0054DE90) also checks the boot information and fills more fields.
-   File 1 only. */
+   File 1 JP/US only. */
 void record_battle_result(ResultScreen *w) {
     BattleResult r;
     char handle[17];
@@ -5374,7 +6229,7 @@ void record_battle_result(ResultScreen *w) {
     for (i = 0, n = 0; i < 4; i++) {
         memset(id, 0, 9);
         memset(handle, 0, 17);
-        read_shop_slot(i, &a, &b, id, handle);
+        MatchPlayer_Get(i, &a, &b, id, handle);
         if (id[0] != 0 && strcmp(id, (char *)D_008B9120) != 0) {
             r.slot[n] = a;
             if (b != 0) {
@@ -5391,7 +6246,7 @@ void record_battle_result(ResultScreen *w) {
                     k++;
                 }
             }
-            if (get_shop_slot_state_by_id(a) != 0) {
+            if (MatchPlayer_GetState(a) != 0) {
                 r.kind[n] = 1;
             } else {
                 r.kind[n] = 2;
@@ -5413,29 +6268,26 @@ void record_battle_result(ResultScreen *w) {
 }
 #endif
 #undef get_stored_times
-#undef get_shop_slot_state_by_id
+#undef MatchPlayer_GetState
 #undef get_network_auxiliary_flag_byte
 
-extern u8 D_0023C0C0;
-extern u8 D_0068BA70[];
-
-/* Which kinds the accounts (D_0068BA70, 0x104 bytes each, D_0023C0C0 of them) have: 1 for state 1 or 3, 2 for
+/* Which kinds the accounts (gAccountList, 0x104 bytes each, gAccountCount of them) have: 1 for state 1 or 3, 2 for
    state 2 or 3.
-   File 1 only. */
-s32 func_0054EFD0(void) {
-    u8 n = D_0023C0C0;
+   File 1 JP/US only. */
+s32 AccountList_GetKinds(void) {
+    u8 n = gAccountCount;
     s32 r = 0;
     s32 i;
     s32 state;
 
-    for (i = 0; i < D_0023C0C0; i++) {
-        state = *(s32 *)(D_0068BA70 + i * 0x104 + 0x100);
+    for (i = 0; i < gAccountCount; i++) {
+        state = *(s32 *)(gAccountList + i * 0x104 + 0x100);
         if (state == 1 || state == 3) {
             r |= 1;
         }
     }
     for (i = 0; i < n; i++) {
-        state = *(s32 *)(D_0068BA70 + i * 0x104 + 0x100);
+        state = *(s32 *)(gAccountList + i * 0x104 + 0x100);
         if (state == 2 || state == 3) {
             r |= 2;
         }
@@ -5443,29 +6295,28 @@ s32 func_0054EFD0(void) {
     return r;
 }
 
-/* Both games. */
-void func_0054F080(s32 a, s32 b, void *c) {
+/* Allocates an overlay callback slot that runs Caption_DrawFromTable to draw a caption from a table, a code and a row
+   pointer.
+   File 1 JP/US + File 2 only. */
+void Caption_Spawn(s32 a, s32 b, void *c) {
     u8 *t = allocate_first_free_overlay_callback();
 
     if (t != NULL) {
         t[1] = 0;
-        *(void (**)(u8 *))(t + 0xC) = func_0054F0E0;
+        *(void (**)(u8 *))(t + 0xC) = Caption_DrawFromTable;
         t[3] = a;
         t[0x38] = b;
         F(s32, t, 0x10) = (s32)c;
     }
 }
 
-extern u8 D_0062E680[];
-extern s32 *D_005DE180[];
-extern f32 D_005DE510[][2];
-extern f32 D_005DE514[][2];
 void draw_tagged_text_sized(f32 x, f32 y, f32 unk8, f32 a, f32 b, u8 *text);
 
 void draw_caption_text(u8, u8, u8);
 
-/* Both games. */
-void func_0054F0E0(u8 *w) {
+/* Draws the caption text for a table, a code and the row's index (0 when there is no row).
+   File 1 JP/US + File 2 only. */
+void Caption_DrawFromTable(u8 *w) {
     u8 *row = *(u8 **)(w + 0x10);
     u8 table = w[3];
     u8 idx;
@@ -5480,7 +6331,7 @@ void func_0054F0E0(u8 *w) {
 
 /* Draws caption text number index of table at the place of D_005DE510 (x) and D_005DE514 (y), while D_0062E680 is
    set.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void draw_caption_text(u8 table, u8 place, u8 index) {
     if ((s8)D_0062E680[0] != 0) {
         draw_tagged_text_sized(D_005DE510[place][0], D_005DE514[place][0], 0.0f, 0.0f, 22.0f,
@@ -5488,9 +6339,8 @@ void draw_caption_text(u8 table, u8 place, u8 index) {
     }
 }
 
-extern WidgetDef *D_005DE9C0[], *D_005DF000[];
-extern s8 D_0062E673[];
 #ifdef VERSION_F2
+/* File 2 only. */
 NetMenuPos D_005DF090[76] = {
     { 0, 0 }, { 440, 176 }, { 440, 216 }, { 40, 152 }, { 560, 152 }, { 424, 328 },
     { 208, 72 }, { 208, 112 }, { 208, 152 }, { 208, 192 }, { 208, 232 }, { 208, 272 },
@@ -5507,6 +6357,7 @@ NetMenuPos D_005DF090[76] = {
     { 432, 360 }, { 0, 0 }, { 0, 0 }, { 0, 0 },
 };
 #else
+/* File 1 JP/US only. */
 NetMenuPos D_005DF090[63] = {
     { 0, 0 }, { 440, 176 }, { 440, 216 }, { 40, 152 }, { 560, 152 }, { 424, 328 },
     { 208, 72 }, { 208, 112 }, { 208, 152 }, { 208, 192 }, { 208, 232 }, { 208, 272 },
@@ -5523,52 +6374,38 @@ NetMenuPos D_005DF090[63] = {
 #endif
 
 /* the text drawer's work */
-typedef struct {
-    f32 x;                          /* 0x00 */
-    f32 y;                          /* 0x04 */
-    f32 unk8;                       /* 0x08 */
-    f32 curX;                       /* 0x0C */
-    f32 curY;                       /* 0x10 */
-    s32 unk14;                      /* 0x14 */
-    s32 unk18;                      /* 0x18 */
-    u8 *text;                       /* 0x1C */
-    u8 unk20;                       /* 0x20 */
-    u8 end;                         /* 0x21: set by the drawer at the end of the text */
-    u8 unk22[2];
-    u16 count;                      /* 0x24 */
-    u8 unk26;                       /* 0x26 */
-} NetTextDraw;
-extern NetTextDraw D_0064AF60;
 s32 split_text_into_segments(void);
 void draw_text_segments(s32, f32, f32);
 
 /* IsSjisLead: is Shift-JIS text lead.
    a Shift-JIS lead byte
-   Both games. */
-static inline int IsSjisLead(u8 c) {
-    return (c >= 0x80 && c < 0xA0) || (c >= 0xE0 && c < 0x100);
+   File 1 JP/US + File 2 only. */
+static inline int IsSjisLead(s32 c) {
+    u8 b = c;
+
+    return (b >= 0x80 && b < 0xA0) || (b >= 0xE0 && b < 0x100);
 }
 /* Draws up to 26 pieces of text from (x, y), if it starts with a single-byte character (not a Shift-JIS lead).
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void draw_tagged_text_default_font(u8 *text, f32 x, f32 y, f32 unk8) {
     s32 i;
 
     if (!IsSjisLead(*text)) {
-        D_0064AF60.unk8 = unk8;
-        D_0064AF60.unk18 = 5;
-        D_0064AF60.unk26 = 6;
-        D_0064AF60.x = x;
-        D_0064AF60.curX = x;
-        D_0064AF60.y = y;
-        D_0064AF60.curY = y;
-        D_0064AF60.unk14 = 0;
-        D_0064AF60.text = text;
-        D_0064AF60.unk20 = 0;
-        D_0064AF60.end = 0;
+        gNetTextDraw.unk8 = unk8;
+        gNetTextDraw.unk18 = 5;
+        gNetTextDraw.unk26 = 6;
+        gNetTextDraw.x = x;
+        gNetTextDraw.curX = x;
+        gNetTextDraw.y = y;
+        gNetTextDraw.curY = y;
+        gNetTextDraw.unk14 = 0;
+        gNetTextDraw.text = text;
+        gNetTextDraw.unk20 = 0;
+        gNetTextDraw.end = 0;
         ui_draw_set_color(0);
         for (i = 0; i < 26; i++) {
             draw_text_segments(split_text_into_segments(), 0.0f, 0.0f);
-            if (D_0064AF60.end != 0) {
+            if (gNetTextDraw.end != 0) {
                 break;
             }
         }
@@ -5577,26 +6414,26 @@ void draw_tagged_text_default_font(u8 *text, f32 x, f32 y, f32 unk8) {
 }
 
 /* draw_tagged_text_default_font with the glyph size (a) and the line height (b) given.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void draw_tagged_text_sized(f32 x, f32 y, f32 unk8, f32 a, f32 b, u8 *text) {
     s32 i;
 
     if (!IsSjisLead(*text)) {
-        D_0064AF60.unk8 = unk8;
-        D_0064AF60.unk18 = 5;
-        D_0064AF60.unk26 = 6;
-        D_0064AF60.x = x;
-        D_0064AF60.curX = x;
-        D_0064AF60.y = y;
-        D_0064AF60.curY = y;
-        D_0064AF60.unk14 = 0;
-        D_0064AF60.text = text;
-        D_0064AF60.unk20 = 0;
-        D_0064AF60.end = 0;
+        gNetTextDraw.unk8 = unk8;
+        gNetTextDraw.unk18 = 5;
+        gNetTextDraw.unk26 = 6;
+        gNetTextDraw.x = x;
+        gNetTextDraw.curX = x;
+        gNetTextDraw.y = y;
+        gNetTextDraw.curY = y;
+        gNetTextDraw.unk14 = 0;
+        gNetTextDraw.text = text;
+        gNetTextDraw.unk20 = 0;
+        gNetTextDraw.end = 0;
         ui_draw_set_color(0);
         for (i = 0; i < 26; i++) {
             draw_text_segments(split_text_into_segments(), a, b);
-            if (D_0064AF60.end != 0) {
+            if (gNetTextDraw.end != 0) {
                 break;
             }
         }
@@ -5605,7 +6442,7 @@ void draw_tagged_text_sized(f32 x, f32 y, f32 unk8, f32 a, f32 b, u8 *text) {
 }
 
 /* Opens list page id's widgets from its two tables, each watching obj, until the widget pool runs out.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void spawn_menu_widgets_from_table(s32 id, s32 unk38, void *obj, s32 unkB) {
     WidgetDef *d;
     NetWidget *o;
@@ -5641,7 +6478,7 @@ void spawn_menu_widgets_from_table(s32 id, s32 unk38, void *obj, s32 unkB) {
 
 /* Takes a free overlay pool entry and fills it from the widget definition d (kind, update function, channel); NULL
    when the pool is full.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 u8 *alloc_menu_widget_obj(WidgetDef *d) {
     u8 *t = allocate_first_free_overlay_callback();
 
@@ -5656,17 +6493,11 @@ u8 *alloc_menu_widget_obj(WidgetDef *d) {
     return t;
 }
 
-extern u8 D_0062E66F[];
-void func_005511B0(void);
-extern NetListLine *D_005DDBD0[];
-extern s8 D_0062DCBE[];
-extern s8 D_0062E673[];
-extern s8 D_0062E677[], D_0062E676[];
-extern char D_005F2AF0[];
+void func_005511B0(NetWidget *);
 
 /* A line of a list page (w->channel the page, w->unk3 the line), lit while the page has chosen it; page 8 only has
-   D_0062DCBE lines.
-   Both games. */
+   gLobbyCount lines.
+   File 1 JP/US + File 2 only. */
 void draw_choice_row(NetWidget *w) {
     s8 *page = w->unk10;
     NetListLine *line;
@@ -5692,7 +6523,7 @@ void draw_choice_row(NetWidget *w) {
         } else if (D_0062E673[0] == 1) {
             release_overlay_callback_record(w);
         } else {
-            if (w->channel == 8 && w->unk3 >= *(u16 *)D_0062DCBE) {
+            if (w->channel == 8 && w->unk3 >= *(u16 *)gLobbyCount) {
                 return;
             }
             line = D_005DDBD0[w->channel];
@@ -5724,9 +6555,9 @@ void draw_choice_row(NetWidget *w) {
 
 /* A line of a list page's text: w[2] the page, w[3] the line; lit (w[1]) while it is the chosen one (D_0062E677).
    Page 6 numbers its lines from D_0062E676.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void draw_scrolled_choice_row(s8 *w) {
-    char buf[0x50];
+    char buf[80];
     s8 chosen;
     NetListLine *line;
 
@@ -5740,7 +6571,7 @@ void draw_scrolled_choice_row(s8 *w) {
             w[5] = 0;
         } else if (D_0062E673[0] == 1) {
             release_overlay_callback_record(w);
-        } else if (w[3] < *(u16 *)D_0062DCBE) {
+        } else if (w[3] < *(u16 *)gLobbyCount) {
             line = D_005DDBD0[(u8)w[2]];
             line += w[3];
             chosen = D_0062E677[0];
@@ -5767,19 +6598,12 @@ void draw_scrolled_choice_row(s8 *w) {
 }
 
 /* the found players' rows at gNetAreaList */
-typedef struct {
-    u8 unk0[0x56];
-    char name[0x14A8 - 0x56];       /* 0x56 */
-} NetFoundRow;                      /* 0x14A8 bytes */
-extern NetFoundRow gNetAreaList[];
-extern u8 D_005FFF94[];
-extern s8 D_0062E673[];
 
-/* widget_cb_icon_anim: widget callback icon motion.
+/* Widget_CbIconAnim: widget callback icon motion.
    The animated icon beside a list page's lines: lit while the page has chosen its line, its frame moving back by
    unk3A each frame.
-   Both games. */
-void widget_cb_icon_anim(NetWidget *w) {
+   File 1 JP/US + File 2 only. */
+void Widget_CbIconAnim(NetWidget *w) {
     s8 *page = w->unk10;
 
     switch (w->step) {
@@ -5826,7 +6650,7 @@ void widget_cb_icon_anim(NetWidget *w) {
 }
 
 /* A label of a list page (w[2] the page, w[3] the label); labels 2 to 8 are the names of the found players' rows.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void draw_choice_labels(s8 *w) {
     s8 *page = *(s8 **)(w + 0x10);
     NetListLine *line;
@@ -5877,7 +6701,7 @@ void draw_choice_labels(s8 *w) {
 
 /* Opens a modal message with a choice cursor for message a (b goes to the choice callbacks); File 2 picks another
    choice variant for messages 0x86, 0x88 and 0xAF.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void create_modal_with_choice_cursor(s32 a, void *b) {
     create_predefined_modal_text_callback();
 #ifdef VERSION_F2
@@ -5895,8 +6719,10 @@ void create_modal_with_choice_cursor(s32 a, void *b) {
 
 void draw_tagged_text_modal(NetWidget *w);
 
-/* File 1 only. */
-void create_modal_with_payload(s32 kind, s32 arg, s32 obj) {
+/* Opens a two-choice dialog of the given kind: an overlay record that func_005511B0 runs, and its two choice cursors
+   (create_two_modal_choice_cursor_callbacks). Clears the dialog's answer (D_0062E66D to -1).
+   File 1 JP/US only. */
+void create_modal_with_payload(s32 kind, void *arg, void *obj) {
     u8 *t;
 
     D_0062E66F[0] = 0;
@@ -5908,17 +6734,19 @@ void create_modal_with_payload(s32 kind, s32 arg, s32 obj) {
         *(s32 *)(t + 0x30) = 0;
         *(s32 *)(t + 0x34) = -0x1A;
         t[2] = kind;
-        *(void (**)(void))(t + 0xC) = func_005511B0;
+        *(void (**)(NetWidget *))(t + 0xC) = func_005511B0;
         *(s16 *)(t + 0x22) = 0x84;
-        *(s32 *)(t + 0x10) = obj;
-        create_two_modal_choice_cursor_callbacks(0, kind, arg);
+        *(void **)(t + 0x10) = obj;
+        create_two_modal_choice_cursor_callbacks(0, kind, (s32)arg);
     }
 }
 
 void update_modal_choice_cursor(s8 *);
 
-/* NOT USED BY FILE 2: its own is in online/lobby/menus/screen_widgets_f2.c.
-   File 1 only. */
+/* NOT USED BY FILE 2: its own is in online/lobby/menus/screen_widgets_f2.c. */
+/* Adds the two cursor records (pictures 0x77 and 0x78) of a two-choice dialog of the given kind for its owner; both
+   run update_modal_choice_cursor.
+   File 1 JP/US only. */
 void create_two_modal_choice_cursor_callbacks(s32 owner, s32 kind, s32 obj) {
     u8 *t;
     u8 k;
@@ -5950,7 +6778,8 @@ void create_two_modal_choice_cursor_callbacks(s32 owner, s32 kind, s32 obj) {
     }
 }
 
-/* Both games. */
+/* Allocates an overlay task that draws a tagged-text modal for the given argument, and resets the modal counters.
+   File 1 JP/US + File 2 only. */
 void create_modal_for_tagged_text(u8 kind, void *arg) {
     u8 *t;
 
@@ -5968,8 +6797,10 @@ void create_modal_for_tagged_text(u8 kind, void *arg) {
     }
 }
 
-/* Both games. */
-s32 widget_channel_matches(u8 *o) {
+/* Tells whether a widget belongs to the active channel: true if its channel equals the active one, or if the
+   active one is 0x4C.
+   File 1 JP/US + File 2 only. */
+s32 Widget_ChannelMatches(u8 *o) {
     s8 v = D_0062E66D[0];
     if (v == o[2]) {
         return 1;
@@ -5978,12 +6809,11 @@ s32 widget_channel_matches(u8 *o) {
 }
 
 void draw_tagged_text_default_font(u8 *, f32, f32, f32);
-s32 widget_channel_matches(u8 *o);
-extern u8 D_00639AC7[];
+s32 Widget_ChannelMatches(u8 *o);
 
 /* A widget showing the page at w->unk10 (w->channel == 1: with the received handle above it) until the page's channel
    changes.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void draw_tagged_text_modal(NetWidget *w) {
     switch (w->step) {
     case 0:
@@ -5992,7 +6822,7 @@ void draw_tagged_text_modal(NetWidget *w) {
         if (w->channel == 1) {
             D_00639AC7[0] = 1;
         }
-        if (widget_channel_matches((u8 *)w) != 0) {
+        if (Widget_ChannelMatches((u8 *)w) != 0) {
             if (D_0062E66D[0] != -1) {
                 D_0062E66E[0] = 0;
             }
@@ -6002,7 +6832,7 @@ void draw_tagged_text_modal(NetWidget *w) {
     case 1:
         if (w->unk10 == NULL) {
             w->step = 2;
-        } else if (widget_channel_matches((u8 *)w) != 0) {
+        } else if (Widget_ChannelMatches((u8 *)w) != 0) {
             if (D_0062E66D[0] != -1) {
                 D_0062E66E[0] = 0;
             }
@@ -6022,8 +6852,128 @@ void draw_tagged_text_modal(NetWidget *w) {
     }
 }
 
+#ifdef VERSION_F2
+/* Draws the windows for choosing and confirming the player's ID and handle name (File 1's
+   draw_id_and_handle_windows, with the chosen row at the selection's byte 7 and the windows of kinds 3, 5 and 8
+   moved by -0x1A): their rows of text ("ID:", "HN:", and the text for an empty one), then the status line.
+   File 2 only. */
+void draw_id_and_handle_windowsF2(NetWidget *w) {
+    char buf[80];
+    s8 *sel;
+    ConfigList *rec;
+    s32 i;
+    DrawItem *e;
+    s32 c;
+    s32 x;
+
+    switch (w->step) {
+    case 0:
+        w->step++;
+        if ((u16)w->pic == 0x25) {
+            w->colour = 0xFF000000;
+        }
+        switch (w->channel) {
+        case 5:
+        case 8:
+        case 3:
+            w->unk34 = -0x1A;
+            w->unk30 = 0;
+            break;
+        default:
+            w->unk30 = 1;
+            break;
+        }
+    case 1:
+        if (D_0062E66D[0] == 0x4C) {
+            w->step++;
+            w->unk5[0] = 0;
+            /* match: the answer is read again here because it is volatile (declared as File 1's file does) */
+            if (D_0062E66D[0] != -1) {
+                D_0062E66E[0] = 0;
+            }
+            return;
+        } else if (w->unk3 != 0) {
+            for (e = (DrawItem *)D_005DBD90[w->channel];; e++) {
+                ui_draw_set_size(e->size);
+                ui_draw_set_color(e->color);
+                draw_lobby_text(e->x, e->y, 2, e->ptr);
+                if (e->end != 0) {
+                    break;
+                }
+            }
+            sel = (s8 *)&gLobbySelection;
+            rec = &gLoginUsers;
+            switch (w->channel) {
+            case 9:
+                w->drawn = 0;
+                ui_draw_set_size(0x14);
+                for (i = 0; i < 3; i++) {
+                    c = sel[7] == i ? 0xF : 0xE;
+                    ui_draw_set_color((s16)c);
+                    draw_lobby_text(0xA0, i * 0x38 + 0x5E, 2, *D_005DCDE8[0]);
+                    ui_draw_set_color(0x10);
+                    if (rec->ids[i][0] == 0) {
+                        draw_lobby_text(0xC8, i * 0x38 + 0x5E, 2, *D_005DCD80[0]);
+                    } else {
+                        draw_lobby_text(0xC8, i * 0x38 + 0x5E, 2, rec->ids[i]);
+                    }
+                    ui_draw_set_color((s16)c);
+                    draw_lobby_text(0x118, i * 0x38 + 0x5E, 2, *D_005DCDEC[0]);
+                    ui_draw_set_color(0x11);
+                    if (rec->names[i][0] == 0) {
+                        draw_lobby_text(0x140, i * 0x38 + 0x5E, 2, *D_005DCD80[0]);
+                    } else {
+                        draw_lobby_text(0x140, i * 0x38 + 0x5E, 2, rec->names[i]);
+                    }
+                }
+                break;
+            case 1:
+                ui_draw_set_size(0x14);
+                ui_draw_set_color(0);
+                Text_WidenToDoubleByte(rec->ids[sel[7]], buf);
+                draw_lobby_text(0xC5, 0x5E, 2, buf);
+                ui_draw_set_color(0x11);
+                draw_lobby_text(0xC5, 0x86, 2, rec->names[sel[7]]);
+                break;
+            case 2:
+                ui_draw_set_size(0x14);
+                ui_draw_set_color(0);
+                Text_WidenToDoubleByte(rec->ids[sel[7]], buf);
+                draw_lobby_text(0xC5, 0x5E, 2, buf);
+                ui_draw_set_color(0x11);
+                Text_WidenToDoubleByte(rec->names[sel[7]], buf);
+                draw_lobby_text(0xC5, 0x86, 2, buf);
+                break;
+            case 3:
+                ui_draw_set_color(0);
+                draw_lobby_text(0xC0, 0x90, 2, rec->names[sel[7]]);
+                break;
+            case 7:
+                ui_draw_set_color(0);
+                draw_lobby_text(0xC0, 0x90, 2, rec->names[sel[7]]);
+                break;
+            case 8:
+                ui_draw_set_color(e[1].color);
+                ui_draw_set_size(e[1].size);
+                sprintf(buf, f2_D_005F1268, e[1].ptr, D_005FFF42);
+                x = 0x140 - (s32)((u32)strlen(buf) >> 1) * 0x14 / 2;
+                draw_lobby_text(x, 0xD3, 2, e[1].ptr);
+                x += e[1].size / 2 * 0xB;
+                ui_draw_set_color(0x12);
+                draw_lobby_text(x, 0xD3, 2, D_005FFF42);
+                break;
+            }
+        }
+        break;
+    case 2:
+        release_overlay_callback_record(w);
+        return;
+    }
+}
+#endif
+
 /* Draws the text items starting at e one after another up to the item marked as last.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void draw_text_items(DrawItem *e) {
     for (;;) {
         ui_draw_set_color(e->color);
@@ -6037,7 +6987,7 @@ void draw_text_items(DrawItem *e) {
 }
 
 /* Draws the text item e with the string p in place of its own.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void draw_text_item(DrawItem *e, void *p) {
     ui_draw_set_color(e->color);
     ui_draw_set_size(e->size);
@@ -6045,7 +6995,7 @@ void draw_text_item(DrawItem *e, void *p) {
 }
 
 /* Adds an overlay entry on channel chan that draws the room header label.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void spawn_room_header_widget(s32 chan) {
     u8 *t = allocate_first_free_overlay_callback();
 
@@ -6057,11 +7007,11 @@ void spawn_room_header_widget(s32 chan) {
 }
 
 void release_overlay_callback_record(void *);
-extern u16 D_005DF1B0[];
-extern u8 D_008B90AC[];
 
-/* NOT USED BY FILE 2: its own is in online/lobby/rooms_and_floors/room_header_f2.c.
-   File 1 only. */
+/* NOT USED BY FILE 2: its own is in online/lobby/rooms_and_floors/room_header_f2.c. */
+/* The room header's label record: takes its picture from D_005DF1B0 by the record's index and frees itself when
+   there is none; a text label (picture bit 0x8000) draws D_008B90AC at (0x30, 0x38) instead.
+   File 1 JP/US only. */
 void draw_header_label(u8 *obj) {
     NetWidget *w = (NetWidget *)obj;
     u16 id;
@@ -6093,16 +7043,16 @@ void draw_header_label(u8 *obj) {
     }
 }
 
-/* Both games. */
+/* Turns on the special black overlay pass.
+   File 1 JP/US + File 2 only. */
 void enable_special_black_overlay_pass(void) {
     D_0062EBA8[0] = 1;
 }
 
-extern s16 D_0023B58C[2];
-extern f32 D_0062EB98[];
-void func_00552880(NetWidget *w);
+void ProgressBar_Draw(NetWidget *w);
 
-/* Both games. */
+/* Creates two overlay tasks for the progress bar and sets the bar's start value to 0 and its end to 100.
+   File 1 JP/US + File 2 only. */
 void create_progress_overlay(s32 total) {
     s32 i;
 
@@ -6113,35 +7063,33 @@ void create_progress_overlay(s32 total) {
             return;
         }
         t[0] = 1;
-        *(void (**)(NetWidget *))(t + 0xC) = func_00552880;
+        *(void (**)(NetWidget *))(t + 0xC) = ProgressBar_Draw;
         t[2] = i;
         *(s16 *)(t + 0x22) = D_0023B58C[i];
-        *(f32 **)(t + 0x10) = (f32 *)D_0062EB9C;
+        *(f32 **)(t + 0x10) = &gNetFrontVars.progress;
         *(s32 *)(t + 0x34) = -0x18;
     }
-    D_0062EB9C[0] = 0.0f;
-    D_0062EB98[0] = 100.0f / (f32)total;
+    gNetFrontVars.progress = 0.0f;
+    gNetFrontVars.progressStep = 100.0f / (f32)total;
 }
 
-/* Both games. */
+/* Dismisses the progress gauge by setting its value to 255.
+   File 1 JP/US + File 2 only. */
 void progress_gauge_dismiss(void) {
-    D_0062EB9C[0] = 255.0f;
+    gNetFrontVars.progress = 255.0f;
 }
 
-extern NetMenuPos D_0023B590[2], D_0023B598[2];
-extern f32 D_00239EB4;
-extern char D_005F2B30[], D_005F2B38[];
-void Han2zen(char *, char *);
-
-/* The bar and percentage shown while D_0062EB9C counts up to 200: widget 0 the frame, widget 1 the bar, its width
+/* The bar and percentage shown while the progress counts up to 200: widget 0 the frame, widget 1 the bar, its width
    D_00239EB4 per unit, and the number in full width digits below.
-   Both games. */
-void func_00552880(NetWidget *w) {
-    char text[0x20];
-    char zen[0x20];
+   match: the progress is read again after each store into the widget because it is a member of gNetFrontVars, an
+   object bigger than 8 bytes (match-rest, 2026-12-23).
+   File 1 JP/US + File 2 only. */
+void ProgressBar_Draw(NetWidget *w) {
+    char text[32];
+    char zen[32];
     s32 len;
 
-    if (!(D_0062EB9C[0] < 200.0f)) {
+    if (!(gNetFrontVars.progress < 200.0f)) {
         release_overlay_callback_record(w);
         return;
     }
@@ -6155,13 +7103,13 @@ void func_00552880(NetWidget *w) {
         w->unk3E = D_0023B598[w->channel].y;
     case 1:
         if (w->channel == 1) {
-            if (D_0062EB9C[0] <= 0.0f) {
+            if (gNetFrontVars.progress <= 0.0f) {
                 w->drawn = 0;
             } else {
                 w->drawn = 1;
-                w->unk3C = (f32)D_00239EB4 * D_0062EB9C[0];
+                w->unk3C = (f32)D_00239EB4 * gNetFrontVars.progress;
             }
-            sprintf(text, D_005F2B30, (s32)D_0062EB9C[0]);
+            sprintf(text, D_005F2B30, (s32)gNetFrontVars.progress);
             Han2zen(text, zen);
             sprintf(text, D_005F2B38, zen);
             len = strlen(text);
@@ -6178,7 +7126,7 @@ void func_00552880(NetWidget *w) {
 
 /* Returns the work area at D_003065F4[0] + 0x15540, which the functions below read as 0x48-byte records with names and
    labels. "Profile" is a guess: the same area also holds a file the lobby downloads (see unknowns.tsv).
-   File 1 only. */
+   File 1 JP/US only. */
 s32 resolve_session_profile_blob_workspace(void) {
     return D_003065F4[0] + 0x15540;
 }
@@ -6186,11 +7134,10 @@ s32 resolve_session_profile_blob_workspace(void) {
 typedef struct { u8 unk0[3]; char unk3[0x41]; s32 unk44; } ObRec48;
 
 #ifdef VERSION_F2
-extern char D_00636F70[];
-extern char f2_D_005F1390[];
 s32 func_001C1EC0(s32);
-s32 func_001C1EF0(s32);
-/* File 2 only. */
+/* Formats the name and number of profile record i (0 to 0xB) into a text buffer and returns it; returns 0 when i
+   is above 0xB.
+   File 2 only. */
 char *resolve_profile_record_name(s8 i) {
     s32 name;
 
@@ -6202,7 +7149,9 @@ char *resolve_profile_record_name(s8 i) {
     return D_00636F70;
 }
 #else
-/* File 1 only. */
+/* Formats the name and number of profile record i (0 to 0xB) into a text buffer and returns it; returns 0 when i
+   is above 0xB.
+   File 1 JP/US only. */
 char *resolve_profile_record_name(s8 i) {
     ObRec48 *r = (ObRec48 *)resolve_session_profile_blob_workspace();
 
@@ -6215,7 +7164,8 @@ char *resolve_profile_record_name(s8 i) {
 
 typedef struct { u8 unk0[0x44]; s32 unk44; } ObRec48b;
 
-/* File 1 only. */
+/* Returns the text of profile record i from the session's profile data, or 0 when the record has none.
+   File 1 JP/US only. */
 char *resolve_profile_record_resource(s8 i) {
     ObRec48b *t = (ObRec48b *)resolve_session_profile_blob_workspace();
     char *text = (char *)t + 0xE08;
@@ -6223,7 +7173,8 @@ char *resolve_profile_record_resource(s8 i) {
     return t[i].unk44 >= 0 ? text + t[i].unk44 : 0;
 }
 
-/* File 1 only. */
+/* Returns byte 2 of leaderboard entry i when its key is set, otherwise 0.
+   File 1 JP/US only. */
 s8 read_profile_record_byte_two_when_valid(s8 i) {
     LbEntry *e = (LbEntry *)(i * (s32)sizeof(LbEntry) + resolve_session_profile_blob_workspace());
 
@@ -6243,7 +7194,7 @@ s8 read_profile_record_byte_one_when_valid(s8 i) {
 #else
 /* Returns byte 1 of profile record i when the record is in use, else 0 (File 2 has no such byte and always returns
    0).
-   File 1 only. */
+   File 1 JP/US only. */
 s8 read_profile_record_byte_one_when_valid(s8 i) {
     LbEntry *e = (LbEntry *)(i * (s32)sizeof(LbEntry) + resolve_session_profile_blob_workspace());
 
@@ -6255,13 +7206,13 @@ s8 read_profile_record_byte_one_when_valid(s8 i) {
 #endif
 
 /* Returns the address of label record i inside the session profile blob.
-   File 1 only. */
+   File 1 JP/US only. */
 u8 *resolve_profile_label_record(s8 i) {
     return (u8 *)resolve_session_profile_blob_workspace() + i * 32 + 0xDA8;
 }
 
 /* Returns the profile blob's signed mode byte (File 2 has none and returns 0).
-   Both games. */
+   File 1 JP/US + File 2 only. */
 s32 read_profile_blob_signed_mode_byte(void) {
 #ifdef VERSION_F2
     return 0;
@@ -6271,7 +7222,7 @@ s32 read_profile_blob_signed_mode_byte(void) {
 }
 
 /* Returns the count byte of selection entry i in the system save.
-   File 1 only. */
+   File 1 JP/US only. */
 u8 read_session_selection_count(s32 i) {
     u8 *p = gSystemSave + i * 12;
     return p[0x4154];
@@ -6288,7 +7239,7 @@ typedef struct {
     SlotList slots[8];
 } SlotWork;
 /* The chosen entry of slot i's list; with none chosen, 4 if the list is not empty and -1 if it is.
-   File 1 only. */
+   File 1 JP/US only. */
 s32 resolve_current_selection_entry(s8 i) {
     SlotList *e = &((SlotWork *)gSystemSave)->slots[i];
     u8 sel = ((SlotWork *)gSystemSave)->slots[i].sel;
@@ -6312,16 +7263,16 @@ typedef struct {
     s8 nlast;       /* 0x34 */
     s8 last[19];    /* 0x35 1-based */
 } VariantRec;
-extern u8 D_00306645[];
-extern u8 D_002F88B6[];
-s32 get_selected_room_field(s32 field);
-u16 random_number(s32 n);
 
 /* Picks the next session variant into D_002F88B6 for the selected slot list: with nothing chosen, D_00306645 * 16;
    at the list's last step, a random one of the chosen record's last ids; else a random id of the record not chosen
    before (any of its ids when all were).
    File 1 only. */
-#ifdef NON_MATCHING   /* right length, 21 of 104 words differ: the chosen index sits in v1 and the slot list in a0, the original has a2/v1. Declaration orders, types and access forms searched */
+/* right length, 21 of 104 words differ: the chosen index sits in v1 and the slot list in a0, the original has a2/v1.
+   Declaration orders, types and access forms searched. The original computes the slot's address (+ 0x4154) after
+   reading sel through the base; six access views tried.
+   File 1 JP/US only. */
+#ifdef NON_MATCHING
 void Session_PickVariant(s32 blob) {
     s32 k;
     SlotList *e;
@@ -6368,7 +7319,7 @@ void Session_PickVariant(s32 blob) {
 #endif
 
 /* Returns a signed byte of selection entry i in the system save.
-   File 1 only. */
+   File 1 JP/US only. */
 s8 read_first_selection_entry_signed_byte(s8 i) {
     return ((s8 *)(gSystemSave + i * 12))[0x4157];
 }
@@ -6376,7 +7327,7 @@ s8 read_first_selection_entry_signed_byte(s8 i) {
 void ui_draw_set_color(s16);
 
 /* Sets the lobby text colour to kind (the switch passes every kind on unchanged).
-   File 1 only. */
+   File 1 JP/US only. */
 void set_lobby_text_colour(s32 kind) {
     s32 colour;
 
@@ -6395,42 +7346,37 @@ void set_lobby_text_colour(s32 kind) {
 }
 
 /* Sets the lobby text size to 20 by 20.
-   File 1 only. */
+   File 1 JP/US only. */
 void set_text_cell_20(void) {
     set_font_glyph_sizes(0x14, 0x14);
 }
 
 /* Does nothing and returns 0.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 s32 Softkey_free_0(void) {
     return 0;
 }
 
 #ifndef VERSION_F2   /* File 2's Softkey_free_1 is its own copy, in soft_keyboard_steps_f2.c */
 /* Does nothing and returns 0.
-   File 1 only. */
+   File 1 JP/US only. */
 s32 Softkey_free_1(void) {
     return 0;
 }
 #endif
 
-#ifdef VERSION_F2
-int sceUsbKbSetRepeat();
-int sceUsbKbClearRbuf();
-#endif
-/* Both games. */
+/* Remembers the soft keyboard, clears its flag byte and, in File 2, sets the USB keyboard's repeat rate and
+   empties its read buffer.
+   File 1 JP/US + File 2 only. */
 void Lobby_InitKeyboard(void) {
-    D_0023C050 = softkeyboard;
-    D_0023C050[0x3B] = 0;
+    lpSKey = softkeyboard;
+    lpSKey[0x3B] = 0;
 #ifdef VERSION_F2
     sceUsbKbSetRepeat(0, 0x14, 4);
     sceUsbKbClearRbuf(0);
 #endif
 }
 
-void sk_yn_kigou_func();
-void func_005A5610(u8 *);
-extern u8 *lpSKey;
 #define SKB(o) (*(u8 *)(lpSKey + SKO(o)))
 #define SKS8(o) (*(s8 *)(lpSKey + SKO(o)))
 static void sk_moji_input(u8 *);
@@ -6442,7 +7388,7 @@ typedef struct { u8 unk0[0x1C]; u32 repeatKeys; s8 repeatWait; } NetPadRepeat;
 /* sk_key_repeat: soft keyboard, key repeat.
    Key repeat for the on-screen keyboard: the buttons newly pressed (trig), or, after 10 frames and then every 3
    (File 2: 2), those of them still held. sk_key_repeat(0, 0) stops the repeat.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 u32 sk_key_repeat(u32 held, u32 trig) {
     u32 r = trig & 0xF0CFF;
 
@@ -6465,9 +7411,11 @@ u32 sk_key_repeat(u32 held, u32 trig) {
 
 /* Types a key: while the pad has the keyboard (skbActive 1), the on-screen key goes to the symbol list's own input
    (symbolMode), or to sk_moji_input while converting or while the cursor is on the grid; while the USB keyboard has
-   it, func_005A5610 types the USB key instead. Offsets: skbActive, symbolMode, converting, offGrid (keyboard.h).
-   Both games. */
-// src: MH1 0x00209B80 (the code of sk_cmd_input; calls sk_key_repeat, sk_moji_input, func_005A5610, sk_yn_kigou_func)
+   it, hk_kbd_input_sub types the USB key instead. Offsets: skbActive, symbolMode, converting, offGrid (keyboard.h).
+   File 1 JP/US + File 2 only. */
+// src: MH1 0x00209B80 (the code of sk_cmd_input; calls sk_key_repeat, sk_moji_input, hk_kbd_input_sub,
+// sk_yn_kigou_func)
+// File 1 JP/US + File 2 only.
 void sk_cmd_input(u8 *key) {
     s8 m = SKS8(BY_GAME(0x30, 0x34));
 
@@ -6485,11 +7433,10 @@ void sk_cmd_input(u8 *key) {
             sk_moji_input(key);
         }
     } else {
-        func_005A5610(key);
+        hk_kbd_input_sub(key);
     }
 }
 
-void cmd_kakutei_all(void);
 s32 kbd_insert(void *, char *, u16, u16);
 typedef struct { u8 unk0[0xC]; char *unkC; } NetReibunText;
 typedef struct { u8 unk0[0xC]; NetReibunText *unkC; } NetReibunRef;
@@ -6499,20 +7446,20 @@ typedef struct { u8 unk0[0xC]; NetReibunText *unkC; } NetReibunRef;
    Types the example phrase of the keyboard's phrase palette into the text; File 2 sounds 5 when the phrase is empty.
    File 2 only. */
 void sk_reibun_input(void) {
-    char text[0x100];
+    char text[256];
     char *src;
     s32 n;
 
-    if (((NetReibunRef *)D_0023C050)->unkC != 0) {
+    if (((NetReibunRef *)lpSKey)->unkC != 0) {
         cmd_kakutei_all();
-        src = (char *)((NetReibunRef *)D_0023C050)->unkC->unkC;
+        src = (char *)((NetReibunRef *)lpSKey)->unkC->unkC;
         if (src == 0) {
             request_bank12_sound_by_event(5);
         } else {
             strcpy(text, src);
-            n = kbd_insert(D_0023C050 + 0x4C, text, *(u16 *)(D_0023C050 + 0x2E), *(u16 *)(D_0023C050 + 0x3E));
-            *(u16 *)(D_0023C050 + 0x2E) = *(u16 *)(D_0023C050 + 0x2E) + n;
-            D_0023C050[0x2D] = (*(u8 **)D_0023C050)[0x10] & 0x7F;
+            n = kbd_insert(lpSKey + 0x4C, text, *(u16 *)(lpSKey + 0x2E), *(u16 *)(lpSKey + 0x3E));
+            *(u16 *)(lpSKey + 0x2E) = *(u16 *)(lpSKey + 0x2E) + n;
+            lpSKey[0x2D] = (*(u8 **)lpSKey)[0x10] & 0x7F;
             request_bank12_sound_by_event(1);
         }
     }
@@ -6522,28 +7469,26 @@ void sk_reibun_input(void) {
 // sk_reibun_input: soft keyboard, input fixed phrase.
 //! @bug sk_reibun_input hands the phrase pointer to strcpy without testing it for zero; File 2 tests it and sounds 5,
 //! which shows the later code knew the pointer could be empty.
-// File 1 only.
+// File 1 JP/US only.
 void sk_reibun_input(void) {
-    char text[0x100];
+    char text[256];
     s32 n;
 
-    if (((NetReibunRef *)D_0023C050)->unkC != 0) {
+    if (((NetReibunRef *)lpSKey)->unkC != 0) {
         cmd_kakutei_all();
-        strcpy(text, ((NetReibunRef *)D_0023C050)->unkC->unkC);
-        n = kbd_insert(D_0023C050 + 0x48, text, *(u16 *)(D_0023C050 + 0x2E), *(u16 *)(D_0023C050 + 0x3E));
-        *(u16 *)(D_0023C050 + 0x2E) = *(u16 *)(D_0023C050 + 0x2E) + n;
-        D_0023C050[0x2D] = (*(u8 **)D_0023C050)[0x10] & 0x7F;
+        strcpy(text, ((NetReibunRef *)lpSKey)->unkC->unkC);
+        n = kbd_insert(lpSKey + 0x48, text, *(u16 *)(lpSKey + 0x2E), *(u16 *)(lpSKey + 0x3E));
+        *(u16 *)(lpSKey + 0x2E) = *(u16 *)(lpSKey + 0x2E) + n;
+        lpSKey[0x2D] = (*(u8 **)lpSKey)[0x10] & 0x7F;
         request_bank12_sound_by_event(1);
     }
 }
 #endif
 
-extern s8 D_0062E673[];
-extern s8 D_0062DCBE[];
 /* A marker beside a list line: set up, then each frame shown (drawn flag 1) while the watched page's chosen line
    (page[0]) is not this widget's line (w[3]), and hidden when it is; on page 6 also hidden for lines past the list's
    end.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void show_unchosen_entry_marker(s8 *w) {
     s8 *page = *(s8 **)(w + 0x10);
 
@@ -6573,7 +7518,7 @@ void show_unchosen_entry_marker(s8 *w) {
             }
             switch ((u8)w[2]) {
             case 6:
-                if (w[3] >= *(u16 *)D_0062DCBE) {
+                if (w[3] >= *(u16 *)gLobbyCount) {
                     w[1] = 0;
                 }
                 break;
@@ -6586,12 +7531,152 @@ void show_unchosen_entry_marker(s8 *w) {
     }
 }
 
+/* A choice arrow beside a list: set up, then each frame hidden while D_0062E673 is set (and removed), or by kind:
+   hidden when the list's chosen line (page[0]) is the arrow's end (0 for unk3 0, else unkB - 1); the lists of kinds
+   6, 8, 10 and 17 use their own first-line and count values instead (hidden at the top, or when no more lines are
+   below), and kind 2 is shown only while D_0062EB08 is 0; its brightness follows a sine wave. File 2 adds kinds 0x22
+   and 0x23, which read a list dialog's count and first line.
+   File 1 JP/US + File 2 only. */
+void ChoiceArrow_Step(NetWidget *w) {
+    s8 *page = w->unk10;
+    s8 last;
+    s8 cur;
+#ifdef VERSION_F2
+    NetF2Dialog *list;
+#endif
+    f32 s;
+
+    switch (w->step) {
+    case 0:
+        w->step++;
+        w->unk8 = 0x14;
+        w->unk9 = 0;
+        *(s8 *)&w->unkA = -1;
+        w->fadeSpeed = 0;
+        w->flags |= 0x80;
+        /* fallthrough */
+    case 1:
+        w->drawn = 1;
+        if (D_0062E673[0] != 0) {
+            release_overlay_callback_record(w);
+            break;
+        }
+        switch (w->channel) {
+        case 8:
+            if (w->unk3 == 0) {
+                if (D_0062E674[0] == 0) {
+                    w->drawn = 0;
+                }
+            } else if (*(u16 *)D_0062DCC2 >= 5) {
+                if (D_0062E674[0] == *(u16 *)D_0062DCC2 - 5) {
+                    w->drawn = 0;
+                }
+            } else {
+                w->drawn = 0;
+            }
+            break;
+        case 6:
+            if (w->unk3 == 0) {
+                if (D_0062E676[0] == 0) {
+                    w->drawn = 0;
+                }
+            } else if (*(u16 *)gLobbyCount >= 7) {
+                if (D_0062E676[0] == *(u16 *)gLobbyCount - 7) {
+                    w->drawn = 0;
+                }
+            } else {
+                w->drawn = 0;
+            }
+            break;
+        case 0x11:
+        case 0xA:
+            if (w->unk3 == 0) {
+                if ((s8)D_0062EB07[0] == 0) {
+                    w->drawn = 0;
+                }
+            } else if ((s8)D_0062EB05[0] >= 7) {
+                if ((s8)D_0062EB07[0] == (s8)D_0062EB05[0] - 7) {
+                    w->drawn = 0;
+                }
+            } else {
+                w->drawn = 0;
+            }
+            break;
+#ifdef VERSION_F2
+        case 0x23:
+            if (((NetF2Dialog *)w->unk10)->count < 7) {
+                w->drawn = 0;
+            }
+            break;
+        case 0x22:
+            list = w->unk10;
+            if (w->unk3 == 0) {
+                if (list->unk_E == 0) {
+                    w->drawn = 0;
+                }
+            } else if (list->count >= 7) {
+                if (list->unk_E == list->count - 7) {
+                    w->drawn = 0;
+                }
+            } else {
+                w->drawn = 0;
+            }
+            break;
+#endif
+        case 2:
+            cur = page[0];
+            last = w->unkB - 1;
+            if (w->unk3 == 0) {
+                if (!cur) {
+                    w->drawn = 0;
+                }
+            } else if (cur == last) {
+                w->drawn = 0;
+            }
+            if ((s8)D_0062EB08[0] == 0) {
+                w->drawn = 1;
+            } else {
+                w->drawn = 0;
+            }
+            break;
+        case 0x20:
+            break;
+        case 0x21:
+            w->unk30 = 0;
+            /* fallthrough */
+        default:
+            cur = page[0];
+            last = w->unkB - 1;
+            if (w->unk3 == 0) {
+                if (!cur) {
+                    w->drawn = 0;
+                }
+            } else if (cur == last) {
+                w->drawn = 0;
+            }
+            break;
+        }
+        *(u16 *)&w->fadeSpeed += 0x400;
+        *(u16 *)&w->fadeSpeed &= 0x7FFF;
+        if (w->unk9 != 0) {
+            w->fadeSpeed = 0x4000;
+            w->unk9 = 0;
+        }
+        s = flSin(kTwoPi * (s32)*(u16 *)&w->fadeSpeed / 65536.0f);
+        w->colour &= 0xFFFFFF;
+        w->colour |= (u32)(255.0f * s) << 24;
+        break;
+    case 2:
+        release_overlay_callback_record(w);
+        break;
+    }
+}
+
 s32 SoftKeyboard_alive_check(void);
 void run_popup_menu_cursor();
-extern f32 D_005D61A0[];
 /* Opens the popup menu when the pad's 0x8000 button is pressed (and none is open, no keyboard, the page has items):
    allocates its two widgets, which run run_popup_menu_cursor, and sets flag 0x42C.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void open_popup_menu_on_button(s8 *w) {
     u8 *list = select_popup_menu_items();
     u8 *arrow;
@@ -6627,7 +7712,7 @@ void open_popup_menu_on_button(s8 *w) {
 }
 
 /* Sets the avatar's action number to kind and starts that action's motion.
-   File 1 only. */
+   File 1 JP/US only. */
 void set_avatar_action(s8 *w, s32 kind) {
     w[0x54F] = kind;
     w[9] = 0;
@@ -6660,19 +7745,11 @@ void set_avatar_action(s8 *w, s32 kind) {
     }
 }
 
-void set_screen_page_1();
-void reset_frontend_phases_and_set_mode_two();
-void func_005A9900();
 void msgbox_task_notice();
 void msgbox_task_yesno();
-void set_screen_page_6();
-void set_screen_page_7();
-void func_00547D10();
+void MessageBox_Run();
 #ifdef VERSION_F2
-void MemberPage_Open();
 void clear_overlay_callback_pool(void);
-void UserSearch_OpenFromMenu();
-void Mailbox_Open();
 void ServerMessageBox_Run(s8 *w);
 /* Carries out the popup menu's chosen item (byte 0x42D): the member page, user search, mailbox, a message box, a
    transaction or a screen change; a message box also sets flag 0x42C until it ends.
@@ -6723,7 +7800,7 @@ void run_chosen_popup_item(s8 *w) {
 #else
 /* Carries out the popup menu's chosen item (byte 0x42D): the member page, user search, mailbox, a message box, a
    transaction or a screen change; a message box also sets flag 0x42C until it ends.
-   File 1 only. */
+   File 1 JP/US only. */
 void run_chosen_popup_item(s8 *w) {
     w[0x42C] = 0;
     switch (w[0x42D]) {
@@ -6737,7 +7814,7 @@ void run_chosen_popup_item(s8 *w) {
         reset_frontend_phases_and_set_mode_two(w);
         break;
     case 4:
-        func_005A9900(w);
+        FrontEnd_SetMode3(w);
         break;
     case 5:
     case 10:
@@ -6759,7 +7836,7 @@ void run_chosen_popup_item(s8 *w) {
         break;
     case 12:
         w[0x42C] = 1;
-        func_00547D10(w);
+        MessageBox_Run(w);
         break;
     case 0:
     case 7:
@@ -6769,7 +7846,7 @@ void run_chosen_popup_item(s8 *w) {
 #endif
 
 /* A message that waits, takes a button and closes.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void msgbox_task_notice(s8 *w) {
     switch (w[0x430]) {
     case 0:
@@ -6804,14 +7881,12 @@ void msgbox_task_notice(s8 *w) {
     }
 }
 
-extern s32 D_005DF1A0[][2];
-extern s8 D_0062E670[];
 /* A marker beside a list widget: lights up and scrolls its shine until the page closes.
-   File 1 only. */
+   File 1 JP/US only. */
 void update_modal_choice_cursor(s8 *w) {
     s8 *page = *(s8 **)(w + 0x10);
 
-    if (widget_channel_matches((u8 *)w) != 0) {
+    if (Widget_ChannelMatches((u8 *)w) != 0) {
         release_overlay_callback_record(w);
         return;
     }
@@ -6844,9 +7919,9 @@ void update_modal_choice_cursor(s8 *w) {
 }
 
 /* The fewest of the n players' three flags set against the entry that mode picks, at most 3.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 s8 classify_member_field(u8 *w, u8 *limits, s8 n, s8 mode) {
-    u8 slot[0xD0];
+    u8 slot[208];
     s8 least = 3;
     s32 i = 0;
     u16 *limit;
@@ -6870,13 +7945,8 @@ s8 classify_member_field(u8 *w, u8 *limits, s8 n, s8 mode) {
     return least;
 }
 
-extern s8 D_0062E65F[];
-extern s16 D_005D6320[];
-extern void *D_005DDFF0[];
-extern void *D_005DE030[][2];
-
 /* Draws the popup menu's list of items, the chosen one highlighted, and item n's two lines of help.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void draw_popup_menu_and_help(u8 n) {
     s32 i;
     u8 *list;
@@ -6911,9 +7981,9 @@ typedef struct {
 extern NetTextSeg D_0064AD00[];
 void read_markup_tags(NetTextSeg *);
 
-/* Splits the text at the cursor into at most 30 segments of start pointer and byte length; returns the next free segment.
-   Both games. */
-#ifdef NON_MATCHING   /* 7 words: the lead byte and its unsigned copy sit in v1/a0, the original has a0/v1; the last branch loads the cursor after bumping the count */
+/* Splits the text at the cursor into at most 30 segments of start pointer and byte length; returns the next free
+   segment.
+   File 1 JP/US + File 2 only. */
 s32 split_text_into_segments(void) {
     NetTextSeg *seg;
     NetTextSeg *last;
@@ -6922,84 +7992,80 @@ s32 split_text_into_segments(void) {
     s8 ch;
 
     memset(D_0064AD00, 0, 0x258);
-    D_0064AF60.count = 0;
+    gNetTextDraw.count = 0;
     seg = D_0064AD00;
     last = D_0064AD00;
-    D_0064AF60.unk22[0] = 0;
+    gNetTextDraw.unk22[0] = 0;
     n = 0;
-    while (D_0064AF60.unk22[0] != 4 && D_0064AF60.unk22[0] != 8 && D_0064AF60.unk22[0] != 9) {
+    while (gNetTextDraw.unk22[0] != 4 && gNetTextDraw.unk22[0] != 8 && gNetTextDraw.unk22[0] != 9) {
         for (;;) {
         if (n > 30) {
-            D_0064AF60.end = 1;
+            gNetTextDraw.end = 1;
             return (s32)seg;
         }
-        ch = *D_0064AF60.text;
-        if (!IsSjisLead(ch)) {
-            if ((s8)*D_0064AF60.text == 0) {
-                D_0064AF60.end = 1;
+        ch = *gNetTextDraw.text;
+        if (!IsSjisLead((s8)*gNetTextDraw.text)) {
+            if (ch == 0) {
+                gNetTextDraw.end = 1;
                 return (s32)seg;
             }
-            D_0064AF60.unk22[0] = 0;
+            gNetTextDraw.unk22[0] = 0;
             read_markup_tags(seg);
-            st = D_0064AF60.unk22[0];
+            st = gNetTextDraw.unk22[0];
             if (st == 0) {
-                D_0064AF60.count += 1;
-                if ((s8)*D_0064AF60.text == 0x5C) {
-                    D_0064AF60.text += 1;
+                gNetTextDraw.count += 1;
+                if ((s8)*gNetTextDraw.text == 0x5C) {
+                    gNetTextDraw.text += 1;
                     seg->flags = 1;
                     n++;
                     last = seg;
-                    seg->start = (s8 *)D_0064AF60.text;
+                    seg->start = (s8 *)gNetTextDraw.text;
                     seg->len = 1;
                     seg++;
                 } else {
-                    D_0064AF60.text += 1;
+                    gNetTextDraw.text += 1;
                     last->len += 1;
                 }
             } else if (st == 8 || st == 4 || st == 9) {
-                if (D_0064AF60.end != 2 && st == 8) {
-                    D_0064AF60.end = 1;
+                if (gNetTextDraw.end != 2 && st == 8) {
+                    gNetTextDraw.end = 1;
                 }
                 return (s32)seg;
             } else {
-                if ((s8)*D_0064AF60.text == 0x5C) {
-                    D_0064AF60.text += 1;
+                if ((s8)*gNetTextDraw.text == 0x5C) {
+                    gNetTextDraw.text += 1;
                     seg->len = 1;
-                    D_0064AF60.count += 1;
+                    gNetTextDraw.count += 1;
                 } else {
                     seg->len = 0;
                 }
-                seg->start = (s8 *)D_0064AF60.text;
+                seg->start = (s8 *)gNetTextDraw.text;
                 n++;
                 last = seg;
                 seg++;
             }
             continue;
         } else {
-            if (D_0064AF60.unk20 == 2) {
-                D_0064AF60.unk20 = 1;
+            if (gNetTextDraw.unk20 == 2) {
+                gNetTextDraw.unk20 = 1;
                 last = seg;
                 seg->flags = 1;
-                seg->start = (s8 *)D_0064AF60.text;
+                seg->start = (s8 *)gNetTextDraw.text;
                 seg->len = 0;
                 seg++;
             }
-            D_0064AF60.text += 2;
+            gNetTextDraw.text += 2;
             last->len += 2;
-            D_0064AF60.count += 2;
+            gNetTextDraw.count += 2;
         }
         }
     }
     return (s32)seg;
 }
-#endif
 
-extern u8 D_005DE560[];
-extern f32 D_005DE570[];
-extern u8 D_0064AA00[];
-
-/* Draws the parsed segments (up to 30): applies each one's layout flags (alignment, size, colour, line breaks), then the text.
-   Both games. */
+/* Draws the parsed segments (up to 30): applies each one's layout flags (alignment, size, colour, line breaks), then
+   the text.
+   File 1 JP/US + File 2 only. */
 void draw_text_segments(s32 n, f32 sizeArg, f32 lineArg) {
     NetTextSeg *seg;
     s32 i;
@@ -7007,7 +8073,7 @@ void draw_text_segments(s32 n, f32 sizeArg, f32 lineArg) {
     u32 flags;
     s32 size;
 
-    if (D_0064AF60.end != 2) {
+    if (gNetTextDraw.end != 2) {
         size = sizeArg;
         seg = D_0064AD00;
         for (i = 0; i < 30; seg++, i++) {
@@ -7017,7 +8083,7 @@ void draw_text_segments(s32 n, f32 sizeArg, f32 lineArg) {
             flags = seg->flags;
             for (bit = 0; bit < 16; bit++) {
                 if (seg->flags & 2) {
-                    D_0064AF60.unk18 = seg->size;
+                    gNetTextDraw.unk18 = seg->size;
                 }
                 if (flags & 1) {
                     flags >>= 1;
@@ -7025,50 +8091,54 @@ void draw_text_segments(s32 n, f32 sizeArg, f32 lineArg) {
                     case -1:
                         break;
                     case 0:
-                        switch (D_0064AF60.unk26) {
+                        switch (gNetTextDraw.unk26) {
                         case 5:
-                            D_0064AF60.x = D_0064AF60.curX + (198.0f - (f32)((s32)((u32)D_0064AF60.count >> 1) * 10) * D_005DE570[D_0064AF60.unk18]);
+                            gNetTextDraw.x = gNetTextDraw.curX + (198.0f
+                                    - (f32)((s32)((u32)gNetTextDraw.count >> 1) * 10) * D_005DE570[gNetTextDraw.unk18]);
                             break;
                         case 6:
-                            D_0064AF60.x = D_0064AF60.curX;
+                            gNetTextDraw.x = gNetTextDraw.curX;
                             break;
                         case 7:
-                            D_0064AF60.x = D_0064AF60.curX + (396.0f - D_0064AF60.count * (20.0f * D_005DE570[D_0064AF60.unk18] / 2.0f));
+                            gNetTextDraw.x = gNetTextDraw.curX + (396.0f
+                                    - gNetTextDraw.count * (20.0f * D_005DE570[gNetTextDraw.unk18] / 2.0f));
                             break;
                         }
                         break;
                     case 3:
-                        D_0064AF60.x = D_0064AF60.curX;
+                        gNetTextDraw.x = gNetTextDraw.curX;
                         if (!lineArg) {
-                            D_0064AF60.y += 24.0f * D_005DE570[D_0064AF60.unk18];
+                            gNetTextDraw.y += 24.0f * D_005DE570[gNetTextDraw.unk18];
                         } else {
-                            D_0064AF60.y += lineArg;
+                            gNetTextDraw.y += lineArg;
                         }
                         break;
                     case 4:
-                        D_0064AF60.unk26 = 5;
-                        D_0064AF60.x = D_0064AF60.curX + (198.0f - 10.0f * (s32)((u32)D_0064AF60.count >> 1) * D_005DE570[D_0064AF60.unk18]);
+                        gNetTextDraw.unk26 = 5;
+                        gNetTextDraw.x = gNetTextDraw.curX + (198.0f
+                                - 10.0f * (s32)((u32)gNetTextDraw.count >> 1) * D_005DE570[gNetTextDraw.unk18]);
                         break;
                     case 5:
-                        D_0064AF60.unk26 = 6;
-                        D_0064AF60.x = D_0064AF60.curX;
+                        gNetTextDraw.unk26 = 6;
+                        gNetTextDraw.x = gNetTextDraw.curX;
                         break;
                     case 6:
-                        D_0064AF60.unk26 = 7;
-                        D_0064AF60.x = D_0064AF60.curX + (396.0f - D_0064AF60.count * (20.0f * D_005DE570[D_0064AF60.unk18] / 2.0f));
+                        gNetTextDraw.unk26 = 7;
+                        gNetTextDraw.x = gNetTextDraw.curX + (396.0f
+                                - gNetTextDraw.count * (20.0f * D_005DE570[gNetTextDraw.unk18] / 2.0f));
                         break;
                     case 7:
                         return;
                     case 1:
-                        D_0064AF60.unk18 = seg->size;
+                        gNetTextDraw.unk18 = seg->size;
                         break;
                     case 2:
                     case 9:
                         ui_draw_set_color(D_005DE560[seg->color]);
                         break;
                     case 8:
-                        D_0064AF60.x = D_0064AF60.curX;
-                        D_0064AF60.y += seg->lines * (24.0f * D_005DE570[D_0064AF60.unk18]);
+                        gNetTextDraw.x = gNetTextDraw.curX;
+                        gNetTextDraw.y += seg->lines * (24.0f * D_005DE570[gNetTextDraw.unk18]);
                         break;
                     }
                 } else {
@@ -7083,12 +8153,12 @@ void draw_text_segments(s32 n, f32 sizeArg, f32 lineArg) {
                 memcpy(D_0064AA00, seg->start, seg->len);
                 D_0064AA00[seg->len] = 0;
                 if (!sizeArg) {
-                    ui_draw_set_size(20.0f * D_005DE570[D_0064AF60.unk18]);
+                    ui_draw_set_size(20.0f * D_005DE570[gNetTextDraw.unk18]);
                 } else {
                     ui_draw_set_size(size);
                 }
-                draw_lobby_text(D_0064AF60.x, D_0064AF60.y, D_0064AF60.unk8, D_0064AA00);
-                D_0064AF60.x += seg->len * (20.0f * D_005DE570[D_0064AF60.unk18] / 2.0f);
+                draw_lobby_text(gNetTextDraw.x, gNetTextDraw.y, gNetTextDraw.unk8, D_0064AA00);
+                gNetTextDraw.x += seg->len * (20.0f * D_005DE570[gNetTextDraw.unk18] / 2.0f);
             }
         }
     }

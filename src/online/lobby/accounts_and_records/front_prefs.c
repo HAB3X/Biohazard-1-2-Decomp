@@ -1,40 +1,26 @@
-/* BOTH GAMES | online > lobby > accounts and records > front_prefs.c */
-/* NETWK.BIN: the personal data screen's steps as the preferences update runs them (func_00540CC0 in
+/* FILE 1 JP/US + FILE 2 ONLY | online > lobby > accounts and records > front_prefs.c */
+/* NETWK.BIN: the personal data screen's steps as the preferences update runs them (PersonalData_Run in
    online_front_end_small.c is the same screen's other version); it ends by loading the lobby dictionary. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_front.h"
 #include "netwk_personal.h"
+#include "collection_f2.h"
+#include "netwk_f2_screens.h"
+#include "online_lobby_menus_decls.h"
+#include "cri/string_2.h"
+#include "access_ask_kana_kanji_decls.h"
+#include "lobby_accounts_and_records_decls.h"
+#include "front_prefs_decls.h"
 
 #ifndef VERSION_F2
-extern char D_0068C4A0[], D_005F29D8[];
-#endif
-extern s32 D_003065F4[];
-
-#ifndef VERSION_F2
-void *memset(void *, int, unsigned int);
-char *strcpy(char *, const char *);
 #endif
 s32 memcmp(const void *, const void *, u32);
-void fade_screen_in(s32, s32);
-void fade_screen_out(s32, s32);
-s32 is_fade_idle(void);
-s32 input_pressed(s32);
-void clear_overlay_callback_pool(void);
-void start_request_timeout();
-s32 wait_request_or_leave();
 void cnLBS_RegistPersonalData();
-void create_modal_for_tagged_text(u8 kind, void *arg);
-void func_0054EC70();
-int func_00540FA0();
-void func_0034AA60(void);
-void func_0059A980(void);
-void func_0059A740(s32, s32);
-s32 load_lobby_dictionary_into_workspace(void);
 
-/* Saves a copy of the personal data, runs its steps (func_00540FA0) and, if the data changed, sends it to the
-   server; then shows message 0x14 for up to 300 frames and goes on to load the lobby dictionary.
-   Both games. */
+/* Saves a copy of the personal data, runs its steps (LobbyPage_RunBrowserStep) and, if the data changed, sends it to
+   the server; then shows message 0x14 for up to 300 frames and goes on to load the lobby dictionary.
+   File 1 JP/US + File 2 only. */
 void save_personal_data_and_load_dictionary(NetFrontWork *w) {
     s32 r;
 
@@ -52,14 +38,14 @@ void save_personal_data_and_load_dictionary(NetFrontWork *w) {
 #else
             w->step2++;
             D_0064A810 = D_008B59E0;
-            memset(D_0068C4A0, 0, 0x100);
-            strcpy(D_0068C4A0, D_005F29D8);
+            memset(gBrowserStartUrl, 0, 0x100);
+            strcpy(gBrowserStartUrl, D_005F29D8);
             w->unk963 = 0;
 #endif
         }
         break;
     case 2:
-        switch (func_00540FA0(w)) {
+        switch (LobbyPage_RunBrowserStep(w)) {
         case 0:
             break;
         case 1:
@@ -73,11 +59,11 @@ void save_personal_data_and_load_dictionary(NetFrontWork *w) {
         if (memcmp(&D_0064A810, &D_008B59E0, sizeof(NetPersonalData)) != 0) {
             start_request_timeout();
             w->step2++;
-            cnLBS_RegistPersonalData(&D_008B59E0, func_0054EC70);
+            cnLBS_RegistPersonalData(&D_008B59E0, FrontEnd_OnAnswerSubStep8);
         } else {
             w->step2 = 8;
         }
-        func_0034AA60();
+        Movie_PlaySmallLoop();
         break;
     case 4:
         wait_request_or_leave();

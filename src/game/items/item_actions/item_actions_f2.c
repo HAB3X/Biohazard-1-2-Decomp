@@ -18,16 +18,16 @@
 #include "gamecond.h"
 #include "rwork.h"
 #include "sce.h"
+#include "engine_text_decls.h"
+#include "cri/globals_2.h"
+#include "game_items_item_actions_f2_decls.h"
+#include "game_items_item_actions_decls.h"
+#include "enums/item_id.h"
+#include "enums/actor_type.h"
 
-extern char D_00755C40[];
-char *get_language_text(s32 a);
-s32 test_actor_flags_and_mode_specific_resource_action_blocking_candidate(ActorD *a, u8 what);
-s32 func_005C6DD0(ActorD *a, u8 *p);
-void ItemSlot_RemoveObj(s32 i);
-void regroup_active_auxiliary_resource_list_and_return_count_candidate(s8 bank);
-s8 remove_resource_id_and_regroup_auxiliary_list_candidate(s8 bank, s8 id);
-extern u8 gGamePlayerNo[];
-extern u8 gGamePlayerNo[];
+s32 Char_ItemActionBlocked(ActorD *a, u8 what);
+void ItemSlot_RemoveActor(s32 i);
+s8 Item_RemoveFromBankList(s8 bank, s8 id);
 
 s32 Char_FindItemSlot(ActorD *a, u16 id);
 s8 remap_active_resource_content_zero_one_b(s32 id);
@@ -80,7 +80,7 @@ s32 func_005C6CD0(void) {
 s32 func_005C8220(ActorD *a, u8 *p) {
     s32 bit;
 
-    if (test_actor_flags_and_mode_specific_resource_action_blocking_candidate(a, 7)) {
+    if (Char_ItemActionBlocked(a, 7)) {
         return 1;
     }
     if (gRoomItems[p[0]].itemId == 0x2CF4) {
@@ -94,10 +94,10 @@ s32 func_005C8220(ActorD *a, u8 *p) {
 
 /* Does nothing for this kind of actor.
    File 2 only. */
-void func_005C8A00(ActorD *a) {
+void func_005C8A00(DrawObjFull *o) {
     /* match: the one-case switch is what leaves the original's unused read of the kind byte. */
-    switch (a->type) {
-    case 0:
+    switch (o->type) {
+    case ACTOR_TYPE_PLAYER:
         return;
     }
 }
@@ -106,8 +106,8 @@ void func_005C8A00(ActorD *a) {
    for the others (returns -1 otherwise); any other mode, or an actor of type 1, always works. Except for mode 1 the
    slot is then recorded in the actor.
    File 2 only. */
-s32 remove_item_object_for_actor(ActorD *a, u8 mode, s32 slot) {
-    if (a->type != 1) {
+s32 Item_RemoveFromRoomForActor(ActorD *a, u8 mode, s32 slot) {
+    if (a->type != ACTOR_TYPE_NPC) {
         switch (mode) {
         case 0:
             if (a->kind != gGamePlayerNo[0]) {
@@ -121,7 +121,7 @@ s32 remove_item_object_for_actor(ActorD *a, u8 mode, s32 slot) {
             break;
         }
     }
-    ItemSlot_RemoveObj(slot);
+    ItemSlot_RemoveActor(slot);
     if (mode == 1) {
         return 1;
     }
@@ -138,7 +138,7 @@ s8 remove_bank_item(ActorD *a, u8 mode, s8 bank, s8 id) {
     s8 result;
     s32 index;
 
-    if (a->type != 0) {
+    if (a->type != ACTOR_TYPE_PLAYER) {
         return -1;
     }
     switch (mode) {
@@ -154,8 +154,8 @@ s8 remove_bank_item(ActorD *a, u8 mode, s8 bank, s8 id) {
         break;
     }
     index = bank - 1;
-    result = remove_resource_id_and_regroup_auxiliary_list_candidate(index, id);
-    regroup_active_auxiliary_resource_list_and_return_count_candidate(index);
+    result = Item_RemoveFromBankList(index, id);
+    Item_RegroupBankList(index);
     if (mode == 1) {
         return result;
     }
@@ -165,13 +165,14 @@ s8 remove_bank_item(ActorD *a, u8 mode, s8 bank, s8 id) {
     return result;
 }
 
-/* Like remove_item_object_for_actor, but remaps the active item and puts the held one away when it is the same: mode 0 only works for the local player's actor, mode 1 only for the others
+/* Like Item_RemoveFromRoomForActor, but remaps the active item and puts the held one away when it is the same: mode 0
+   only works for the local player's actor, mode 1 only for the others
    (returns -1 otherwise); returns the remap result, or 0 when it was not 1.
    File 2 only. */
 s32 remap_item_content(ActorD *a, s32 mode, s32 id) {
     s32 result = 0;
 
-    if (a->type != 1) {
+    if (a->type != ACTOR_TYPE_NPC) {
         switch ((u8)mode) {
         case 0:
             if (a->kind != gGamePlayerNo[0]) {
@@ -185,7 +186,7 @@ s32 remap_item_content(ActorD *a, s32 mode, s32 id) {
             break;
         }
     }
-    if (!(Char_FindItemSlot(a, 0x1A3) & 0xFF)) {
+    if (!(Char_FindItemSlot(a, ITEM_LUCKY_COIN) & 0xFF)) {
         result = remap_active_resource_content_zero_one_b(id);
     }
     /* match: the default case comes first, as in the original's block order. */

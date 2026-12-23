@@ -61,9 +61,6 @@ s32 *gTexSwizzle4Tbls[4] = {
     gSwizzle4NibblesEven, gSwizzle4NibblesOdd, gSwizzle4NibblesEven, gSwizzle4NibblesOdd,
 };
 
-void Tex_Swizzle4(s32 width, s32 height, u8 *src, u8 *dst);
-void Tex_Swizzle8(s32 width, s32 height, u8 *src, u8 *dst);
-void Tex_Swizzle8Kernel(u8 *src, u8 *dst, s32 widthBlocks);
 
 /*
  * Tex_Size: textures, size.

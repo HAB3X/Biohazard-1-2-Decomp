@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* BOTH GAMES | libraries > rsa > sslc > func_00BCF310.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BCF310.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    SSL_use_certificate: sets this connection's certificate, giving it its own certificate set first if it shares the
    context's.

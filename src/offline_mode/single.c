@@ -1,4 +1,5 @@
 /* BOTH GAMES | offline mode > single.c */
+/* The offline game (SINGLE.BIN): its room navigation, its session reset and the players in the session. */
 #include "common.h"
 #include "game.h"
 #include "object.h"
@@ -21,7 +22,8 @@
    computer-run character: a different thing, so gPartnerWork (Capcom's name for this work) is not renamed. */
 
 #include "sgl.h"
-void *memcpy(void *dst, const void *src, u32 n);
+#include "collection_f2.h"
+#include "offline_mode_decls.h"
 
 /* Clears the offline room link table and the per-room navigation records.
    Both games. */
@@ -78,15 +80,9 @@ typedef struct {
     u8 data[0xF4];
 } MsgRec;
 
-extern u8 D_0083BD60[0x80][4];   /* by room: the four players in it (0xFF: empty); the first is the room's owner */
-extern u8 D_0083BB60[0x80][4];   /* the same, as sent last */
-extern u8 D_0083B960[0x80][4];
-extern u8 *D_00838800[10];
-extern u8 *D_00838830[10];
 extern MsgQueue D_0084DFD0[10];
 extern MsgQueue D_0084DF60[10];
 extern MsgQueue D_0083B930[4];
-extern u8 D_0083B780[4][0x6C];
 
 /* Sets up the offline session: clears its state, sets the three room tables to 0xFF (empty) and gives each
    message queue its buffer.
@@ -135,6 +131,13 @@ void reset_offline_session(void) {
 }
 
 #include "options.h"
+#include "game_setup.h"
+#include "gamedecl.h"
+#include "game_items_decls.h"
+#include "game_scripts_decls.h"
+#include "menus_results_decls.h"
+#include "enemy.h"
+#include "engine_starting_up_decls.h"
 
 /* Sets the offline session up and notes in the options (sessionReady) that it has been.
    Both games. */
@@ -143,21 +146,13 @@ void func_008201D0(void) {
     gOptions.sessionReady = 1;
 }
 
-extern s32 gSingleLargestFrameSize;
-extern f32 gSingleFrameCounter;
 char gSingleSentReceivedFmt[] = "S=%3d / R=%3d";
 char gSingleFlagSizeFmt[] = "FLAG %d , SIZE %d (%d)";
 char gSingleFourNumbersFmt[] = "%d %d %d %d";
 
-s32 disabled_feature_query_zero(s32 slot);
-void draw_debug_text_at_cursor(s32 x, s32 line, const char *fmt, ...);
-void draw_debug_text_colored(s32 x, s32 line, s32 color, const char *fmt, ...);
-u32 read_vblank_counter(void);
 s32 activate_single_local_peer_zero(void);
 void drain_nine_single_local_channels(s32 which);
 void emit_single_room_owner_deltas(void);
-void decrement_remote_claim_timers(void);
-void service_disconnected_timed_claim_owners(void);
 
 /* Runs the offline session once a frame: draws the debug display, then by state starts the session, counts the
    frame's bytes, drains the message queues, sends room changes and times the room owners; state 3 resets it.
@@ -229,7 +224,6 @@ void func_00820200(void) {
     }
 }
 
-extern u32 D_0023BE14;          /* players */
 
 /* Marks the first D_0023BE14 players in gPartnerWork.unk38 as in the session; returns that number.
    @bug: unk38 holds 8 bytes and nothing limits D_0023BE14 to 8.
@@ -389,7 +383,6 @@ typedef struct {
 
 void wrap_and_append_single_outgoing_message(s32 to, Msg *m, s32 kind, s32 a3);
 char gSingleAqBufferFullFmt[] = "AQ buff full (%d)";
-extern char D_0083B188[];
 
 /* Sends what the four outgoing buffers hold.
    Both games. */
@@ -467,14 +460,8 @@ typedef struct {
     u8 roomVariant[0x80];   /* 0x2A0 */
 } SceneData2A0;
 
-extern SceneData2A0 D_0048AC10;
-extern DrawObjFull gPlayers[];   /* the players */
-void func_006CCDE0(s16 room);
-void func_006CCD20(void);
-void func_006CCDA0(void *players);
 
 #ifdef VERSION_F2
-s32 has_single_script(void);
 #endif
 void func_00825E30(s32 mode);
 /* Sets up the offline script's rooms (mode 2: without starting them).
@@ -505,7 +492,7 @@ void func_00825E30(s32 mode) {
             r->sw = (SglSwitch *)get_script_switches(i);
             r->ids = get_script_second_part(i);
             if (mode != 2) {
-                func_006CCDE0(e->a);
+                Script_RunOwnRoomThread(e->a);
             }
         }
     }
@@ -514,9 +501,9 @@ void func_00825E30(s32 mode) {
     gPartnerBufs.unk8 = get_script_links_end();
     gPartnerBufs.buf = get_script_link_matrix();
     if (mode == 0) {
-        func_006CCD20();
+        Script_StartPlayerThreads();
     } else if (mode == 1) {
-        func_006CCDA0(gPlayers);
+        Script_StartPartnerThread(gPlayers);
     }
 }
 
@@ -581,8 +568,8 @@ s32 get_single_resource_variant_or_minus_one(s32 a, s32 b) {
     return -1;
 }
 
-void set_single_actor_goal_and_clear_nested_state_candidate(DrawObjFull *obj, u16 v);
-void set_single_actor_action_and_clear_substates(DrawObjFull *obj, u16 v);
+void Partner_SetGoal(DrawObjFull *obj, u16 v);
+void Partner_SetAction(DrawObjFull *obj, u16 v);
 
 /* Sets the entry's unk8 to n (0-3) and makes every present partner think again.
    @bug: there is no test for a missing entry: a room and variant the script does not list write through NULL.
@@ -596,8 +583,8 @@ void select_single_resource_variant(s32 a, s32 b, s32 n) {
         for (i = 0; i < 8; i++) {
             o = &gPlayers[i];
             if (o->active != 0 && o->isNpc != 0) {
-                set_single_actor_goal_and_clear_nested_state_candidate(o, 0);
-                set_single_actor_action_and_clear_substates(o, 0);
+                Partner_SetGoal(o, 0);
+                Partner_SetAction(o, 0);
             }
         }
     }
@@ -778,7 +765,6 @@ check:
     q->end += 0x100;
 }
 
-extern char gSingleStarsMsg[];
 
 /* Sends a message: kind 0 to one receiver, 1 to everyone.
    Both games. */
@@ -960,7 +946,7 @@ void apply_single_addressed_actor_transform(PosMsg *m, s32 from) {
 
 /* Does nothing: the handler of the roster message (channel 6, kind 1, while in state 7).
    Both games. */
-void ignore_channel6_roster_message(u8 a, u8 *p) {
+void Single_IgnoreChannel6Message(u8 a, u8 *p) {
 }
 
 /* Ends the offline session: clears the options' sessionReady and unk3B. (MH1's symbol name: SaveNetFile_init, "save
@@ -1015,7 +1001,6 @@ void coalesce_single_outgoing_peer_message(s32 to, Msg *m, s32 kind);
 /* Sends message m to 'to' (1-9; 10 means 8): to players 1-4 (kind 0) it is queued, else it is sent now when there is
    room. Nothing is sent while the session is not running.
    Both games. */
-void func_00821170(s32 to, Msg *m, s32 kind, s32 a3);
 void func_00821170(s32 to, Msg *m, s32 kind, s32 a3) {
     SingleWork *w = &gPartnerWork;
     s32 n;
@@ -1110,85 +1095,75 @@ void coalesce_single_outgoing_peer_message(s32 to, Msg *m, s32 kind) {
     q->end += n;
 }
 
-extern char D_0083B0C0[];       /* "RS %d" */
-extern s8 D_0084E045[];
+void func_00821950(s32 p, s32 obj, s32 take);
 
 /* Player p (0 only, as written) enters room obj: the owner adds it to that room's four players in D_0083B960 and
    removes it from any other room's (take) or tells the others (not take). func_00821B10 is the leaving case.
+   NETAQ's func_00821130 (File 1) and func_007D3170 (File 2) are the online form.
    Both games. */
-void func_00821950(s32 p, s32 obj, s32 take);
-#ifdef NON_MATCHING   /* not matching yet */
 void func_00821950(s32 p, s32 obj, s32 take) {
-    u8 m[8];
-    u8 *row;
-    u8 *q;
-    s32 i;
-    s32 k;
-    s32 r;
-    u16 v;
+    if (p == 0 && p < 4) {
+        if (take == 0) {
+            u16 v = gPlayers[p].room;
 
-    if (p != 0 || p >= 4) {
-        return;
-    }
-    if (take == 0) {
-        v = gPlayers[p].room;
-        if (v >= 0x80 || p != gGame.playerNo) {
-            return;
-        }
-        m[6] = v;
-        m[0] = 4;
-        m[1] = 8;
-        m[2] = gGame.playerNo;
-        m[5] = gGame.playerNo;
-        m[3] = 4;
-        m[4] = 0;
-        m[7] = 0;
-        wrap_and_append_single_outgoing_message(7, (Msg *)m, 0, 4);
-        return;
-    }
-    if (D_0084E045[0] == 0) {
-        return;
-    }
-    row = D_0083B960[obj];
-    for (i = 0, q = row; i < 4; i++, q++) {
-        if (*q == (u8)p) {
-            return;
-        }
-    }
-    for (i = 0; i < 4; i++, row++) {
-        if (*row == 0xFF) {
-            *row = p;
-            break;
-        }
-    }
-    for (k = 0; k < 512; k++) {
-        r = k / 4;
-        if (r != obj && D_0083B960[0][k] == (u8)p) {
-            q = D_0083B960[r];
-            for (i = 0; i < 4; i++, q++) {
-                if (*q == (u8)p) {
+            if (v < 0x80) {
+                u8 me = gGame.playerNo;
+
+                if (p == me) {
+                    u8 m[16];
+
+                    m[1] = 8;
+                    m[6] = v;
+                    m[0] = 4;
+                    m[2] = me;
+                    m[5] = me;
+                    m[3] = 4;
+                    m[4] = 0;
+                    m[7] = 0;
+                    wrap_and_append_single_outgoing_message(7, (Msg *)m, 0, 4);
+                }
+            }
+        } else if (D_0084E045[0] != 0) {
+            s32 i;
+            s32 j;
+            u8 *e;
+            u8 *r;
+            u8 *q;
+
+            for (i = 0, r = e = D_0083B960[obj]; i < 4; i++, r++) {
+                if (*r == (u8)p) {
+                    return;
+                }
+            }
+            for (i = 0; i < 4; i++, e++) {
+                if (*e == 0xFF) {
+                    *e = p;
                     break;
                 }
             }
-            for (; i < 3; i++, q++) {
-                q[0] = q[1];
+            r = D_0083B960[0];
+            for (i = 0; i < 512; i++, r++) {
+                if (i / 4 != obj && *r == (u8)p) {
+                    q = D_0083B960[i / 4];
+                    for (j = 0; j < 4; j++, q++) {
+                        if (*q == (u8)p) {
+                            break;
+                        }
+                    }
+                    for (; j < 3; j++, q++) {
+                        q[0] = q[1];
+                    }
+                    *q = 0xFF;
+                }
             }
-            *q = 0xFF;
         }
     }
 }
-#endif
 
-extern s32 D_0084E048[];
 extern s16 D_0023BBA0;
-extern u8 D_0023BB28;
-void draw_debug_text_at_cursor(s32 x, s32 line, const char *fmt, ...);
 void Net_RecvFlagMsg(u8 *m, s32 from);
-void ignore_channel6_roster_message(u8 a, u8 *p);
-void set_actor_room_object_reply_code(u8 a, u8 b, u8 c);
+void Single_IgnoreChannel6Message(u8 a, u8 *p);
 void func_00821B10(s32 player, s32 room, s32 gone);
-void RoomMark_ReadMessage(u8 channel, void *data, s32 unused);
-void decode_inbound_actor_snapshot_events_and_apply_resolved_entity_updates_candidate(s32 n, u8 *m, s32 a);
 void apply_auxiliary_actor_descriptor(u8 *m, s32 a);
 
 /* A message that arrived on channel n (1 to 9); m[2] is who sent it.
@@ -1228,7 +1203,7 @@ void dispatch_single_gameplay_message(s32 n, u8 *m) {
                 break;
             case 1:
                 if (D_0084E045[0] == 0) {
-                    ignore_channel6_roster_message(m[4], m + 5);
+                    Single_IgnoreChannel6Message(m[4], m + 5);
                 }
                 break;
             case 2:
@@ -1272,7 +1247,7 @@ void dispatch_single_gameplay_message(s32 n, u8 *m) {
     case 7:
         switch (m[0]) {
         case 0:
-            set_actor_room_object_reply_code(m[4], m[5], m[6]);
+            Item_SetRequestReply(m[4], m[5], m[6]);
             break;
         case 1:
             if (D_0084E045[0] == 0 && m[8] == gGame.playerNo) {
@@ -1315,7 +1290,6 @@ void dispatch_single_gameplay_message(s32 n, u8 *m) {
     }
 }
 
-extern char D_0083B118[];
 
 /* Acts on a packet that arrived on control channel n (1 to 4 and 7 are passed on to Single_ForwardControlMsg; 8 is
    ignored)
@@ -1364,7 +1338,6 @@ typedef struct {
 
 /* Answers player to's item request req with r (as the server would).
    Both games. */
-void send_item_request_reply(s32 to, s32 r, s32 req);
 void send_item_request_reply(s32 to, s32 r, s32 req) {
     ItemReply m;
     /* match: 7 is the length and the target in one variable, as the matching code has it; not retried plain. */
@@ -1380,14 +1353,11 @@ void send_item_request_reply(s32 to, s32 r, s32 req) {
     wrap_and_append_single_outgoing_message(n, (Msg *)&m, 0, 4);
 }
 s32 func_00821C30(s32 player);
-s32 ItemSlot_IsReservedByOther(u8 item, u8 who);
-void ItemSlot_Reserve(u8 item, u8 who);
-void ItemSlot_Release(u8 item, u8 who);
-s32 claim_room_grid_object_secondary_direction_when_input_gate_allows_candidate(u8 item, u16 dir);
-void clear_room_grid_object_secondary(u8 item);
-s32 test_room_grid_object_counter_below_capacity_and_not_transitioning_candidate(u8 item);
-void increment_room_grid_object_capacity(u8 item);
-void decrement_room_grid_object_capacity(u8 item);
+s32 Grid_ClaimSecondaryDirection(u8 item, u16 dir);
+void Grid_ClearSecondaryClaim(u8 item);
+s32 Grid_HasCapacity(u8 item);
+void Grid_IncrementCount(u8 item);
+void Grid_DecrementCount(u8 item);
 
 /* The first byte of gPlayers's element unk1E2, which the original reaches through its own symbol D_00476FB2. */
 typedef struct {
@@ -1401,7 +1371,6 @@ extern DrawObjByte D_00476FB2[];
    item, 2 release it, 3 to 6 the room grid object's claims and counts), answered with
    send_item_request_reply (1 yes, 2 no); with c, ours is only granted when func_00821C30 says.
    File 1 only. */
-void func_00821D60(ForwardMsg *f, s32 to, s32 c);
 void func_00821D60(ForwardMsg *f, s32 to, s32 c) {
     s32 r;
     s32 kind;
@@ -1438,26 +1407,26 @@ void func_00821D60(ForwardMsg *f, s32 to, s32 c) {
         break;
     case 3:
         r = 2;
-        if (claim_room_grid_object_secondary_direction_when_input_gate_allows_candidate(item, f->data[7] << 8) != 0
+        if (Grid_ClaimSecondaryDirection(item, f->data[7] << 8) != 0
             && ok != 0) {
             r = 1;
         }
         send_item_request_reply(to, r, req);
         break;
     case 4:
-        clear_room_grid_object_secondary(item);
+        Grid_ClearSecondaryClaim(item);
         send_item_request_reply(to, 1, req);
         break;
     case 5:
         r = 2;
-        if (test_room_grid_object_counter_below_capacity_and_not_transitioning_candidate(item) != 0 && ok != 0) {
-            increment_room_grid_object_capacity(item);
+        if (Grid_HasCapacity(item) != 0 && ok != 0) {
+            Grid_IncrementCount(item);
             r = 1;
         }
         send_item_request_reply(to, r, req);
         break;
     case 6:
-        decrement_room_grid_object_capacity(item);
+        Grid_DecrementCount(item);
         break;
     }
 }

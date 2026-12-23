@@ -20,7 +20,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
-| `IdF32` | Returns v |
+| `Identity_F32` | Returns v |
 | `Caterpillar_RunMoveAction` | Action 1: starts one of the moves it makes at a target when it finds one, else runs the step |
 | `Caterpillar_IdleStep` | Action 1, step 0 |
 | `Caterpillar_PlayMotionChain` | Action 1, step 1 |
@@ -34,7 +34,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Caterpillar_IdleIfNotRoomOwner` | Puts an enemy that another machine runs in action 1, step 0; returns 1 when it did |
 | `Caterpillar_ApplyLocalDisplacement` | Moves the enemy by its stored displacement, turned by its angles with the heading taken from its stored heading |
 | `Caterpillar_TellOthersOfAction` | Passes the enemy's event on to the others in an online session |
-| `test_cached_primary_state_is_one_or_five_candidate` | Whether the action last sent to the other players is 1 or 5 |
+| `test_byte_is_one_or_five` | Whether the action last sent to the other players is 1 or 5 |
 | `Caterpillar_BeginGlide` | Starts action 7 from its first step |
 
 ### [caterpillar_f1.c](caterpillar_f1.c)
@@ -46,6 +46,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Caterpillar_Update` | Runs the caterpillar for a frame: remembers where it was, measures the distance to its target, answers a hit, runs its action and moves it, and tells the other ... |
 | `Caterpillar_GlideToSentPose` | Action 7 |
 | `Caterpillar_Init` | Action 0 |
+| `Caterpillar_ChooseNext` | Picks what to do next (Caterpillar_ChooseMoveStep) and resets two of its pointers and its four floats to their starting values |
 
 ### [caterpillar_f2.c](caterpillar_f2.c)
 
@@ -83,36 +84,20 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Caterpillar_CanGoForPlayer` | Whether the enemy can go for the target player: not when it is hardly aware of them (interest below 250), and not while it is itself in action 0 or 3 or in ... |
 | `Caterpillar_SetMotion` | Starts a motion with a start frame and a blend, after copying the layer settings of set `set` to each layer; when the actor already plays that motion it only ... |
 | `Caterpillar_IsPlayerNearAfterFrame` | Whether a player is within 400 units, once the actor's motion has reached `frame` |
-| `func_0069F850` | A value for motions 0x78 and 0x79 by their frame: limits at 32, 54 and 122 pick it; 0 for any other motion |
-| `func_0069F940` | A value for motion 0x6E by its frame, for kind 5 or 6: limits at 26, 54 and 126 pick it; 0 for any other motion or kind |
+| `Caterpillar_PickByMotionFrame` | A value for motions 0x78 and 0x79 by their frame: limits at 32, 54 and 122 pick it; 0 for any other motion |
+| `Caterpillar_PickByMotionFrameKind` | A value for motion 0x6E by its frame, for kind 5 or 6: limits at 26, 54 and 126 pick it; 0 for any other motion or kind |
 | `Caterpillar_UpdateBodyTwist` | While its twist switch is 0, clears the angles of both turns; otherwise turns a bone of its model by the three angles of the first turn |
 | `Caterpillar_PickWaitValue` | Picks one of four table values at random for a wait record and starts its timer of 2 ticks over gFrameStep; a value of 0xFF leaves the record off |
 
-### [caterpillar_2_f1.c](caterpillar_2_f1.c)
+### [caterpillar_crawl_f1.c](caterpillar_crawl_f1.c)
 
 **File 1 only.**
 
 | Function | What it does |
 |---|---|
-| `tick_animation_and_report_timer_expiry` | Ticks the actor's animation; returns whether it ended, or for motion 3 whether the actor's wait ran out |
-| `prepare_pose_interpolation_delta` | Works out how far the actor is from the place its target was last seen and how far its heading is off the saved one; returns 0 when hasSaved is not 1 or 5 or ... |
+| `Caterpillar_StepMotionAndWait` | Ticks the actor's animation; returns whether it ended, or for motion 3 whether the actor's wait ran out |
+| `Caterpillar_IsNearSavedTarget` | Works out how far the actor is from the place its target was last seen and how far its heading is off the saved one; returns 0 when hasSaved is not 1 or 5 or ... |
 | `Caterpillar_CrawlAlongRoute` | Action 1, step 2: picks the next route node and crawls toward it with motion 4 until within 30 units of its target |
-
-### [caterpillar_3_f1.c](caterpillar_3_f1.c)
-
-**File 1 only.**
-
-| Function | What it does |
-|---|---|
-| `Caterpillar_SetMotion` | Starts motion from frame start, with a blend of that many frames |
-
-### [caterpillar_4_f1.c](caterpillar_4_f1.c)
-
-**File 1 only.**
-
-| Function | What it does |
-|---|---|
-| `Caterpillar_ChooseNext` | Picks what to do next (Caterpillar_ChooseMoveStep) and resets two of its pointers and its four floats to their starting values |
 
 ### [caterpillar_flinch_back.c](caterpillar_flinch_back.c)
 
@@ -132,6 +117,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Caterpillar_SetGoalToNearestNode` | When node is positive and we have authority over the actor, looks up the group 2 route node nearest to it, keeps the node and its position as the actor's goal ... |
 | `Caterpillar_MeasureSavedPoseDistance` | When the saved action is 1 or 5, measures how far the actor is from its saved place and heading; returns 1 within 500 units and notes whether it is more than ... |
+
+### [caterpillar_set_motion_f1.c](caterpillar_set_motion_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `Caterpillar_SetMotion` | Starts motion from frame start, with a blend of that many frames |
 
 ### [caterpillar_wait_and_hurt_f2.c](caterpillar_wait_and_hurt_f2.c)
 

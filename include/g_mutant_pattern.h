@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > g_mutant_pattern.h */
 #ifndef G_MUTANT_PATTERN_H
 #define G_MUTANT_PATTERN_H
 

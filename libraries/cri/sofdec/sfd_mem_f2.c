@@ -12,7 +12,7 @@
 
 typedef struct SfdHandle SfdHandle;
 
-int sfd_ReportError(SfdHandle *handle, int code);
+int SFLIB_SetErr(SfdHandle *handle, int code);
 
 /* Freeing the input: nothing to do. */
 // src: FZERO src/rel/movie_module/sfd_mem.c fn_12_24E48
@@ -47,7 +47,7 @@ int SFMEM_Pause(SfdHandle *handle, int state) {
 /* Moving the read position is an error: the input is only written from here. */
 // src: FZERO src/rel/movie_module/sfd_mem.c fn_12_24D80
 int SFMEM_AddRead(SfdHandle *handle, int parameter, int value) {
-    return sfd_ReportError(handle, 0xFF000501);
+    return SFLIB_SetErr(handle, 0xFF000501);
 }
 
 /* The input cannot seek: nothing to do. */

@@ -1,4 +1,4 @@
-/* BOTH GAMES | libraries > sony > libnetcnfif > copy in netwk > netcnfif_glue.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libnetcnfif > copy in netwk > netcnfif_glue.c */
 /* NETWK.BIN: the small functions between libnetcnfif's own, built with the game's compiler.
 
    libnetcnfif (Sony's library that reads and writes the network settings files) asks the game for three

@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > rsa > rcom > copy in netdnas > func_00BED318.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BED318.c */
 /* netdnas: hands an allocated block to the pool; when that fails the block is cleared and freed. */
 
 #include "rcom/netdnas_bsafe.h"

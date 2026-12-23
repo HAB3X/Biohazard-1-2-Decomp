@@ -14,34 +14,36 @@
 #include "gamedecl.h"
 #include "g_mutant.h"
 #include "g_mutant_pattern.h"
+#include "gamma_hunter_f1.h"
+#include "game_enemies_decls.h"
+#include "game_enemies_g_mutant_decls.h"
+#include "enums/act_g_mutant.h"
 
-extern void *gHitEffects[];
-extern s16 gLoopIndex; /* a shared loop counter */
-extern u8 D_006E0690[][5]; /* per variation: each layer's motion bank */
-extern void *D_0023BF24; /* who hit it */
+extern void *gGMutantAttacker; /* who hit it */
 
-void clear_class_zero_actor_d2c_word_candidate(void *o);
-void activate_actor_animation_track_banks(Thing *t);
-void initialize_unmarked_bank_tracks_from_slot_selected_six_byte_motion_record_candidate(Thing *t, s16 motion,
+void Player_ClearFrameCounterD2C(DrawObjFull *o);
+void start_motion_on_unmarked_tracks(Thing *t, s16 motion,
                                                                                          u32 blend, f32 start);
 void effect_family_noop(Thing *t, s32 a, s32 b, s32 c, s32 d);
 
+/* NOT USED BY FILE 2: its own is in game/enemies/g_mutant/g_mutant_set_motion_f2.c. */
 /* Starts a motion with the motion banks of one variation on its layers.
    File 1 only. */
 void GMutant_SetMotion(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
     for (gLoopIndex = 0; gLoopIndex < t->anims->per; gLoopIndex++) {
         t->layers[gLoopIndex].unk10[0xB] = D_006E0690[set][gLoopIndex];
     }
-    initialize_unmarked_bank_tracks_from_slot_selected_six_byte_motion_record_candidate(t, motion, blend, start);
-    activate_actor_animation_track_banks(t);
+    start_motion_on_unmarked_tracks(t, motion, blend, start);
+    Actor_SetTrackRestartMarks(t);
 }
 
+/* NOT USED BY FILE 2: its own is in game/enemies/g_mutant/g_mutant_hit_effect_f2.c. */
 /* Runs the effect of the hit it took and resets the record the attacker keeps for the hit.
    File 1 only. */
 void GMutant_RunHitEffect(Thing *t) {
-    ((void (*)(Thing *, u8))gHitEffects[t->parts2[1]])(t, 0x1D);
+    ((void (*)(Thing *, u8))gHitEffects[t->hitKind])(t, 0x1D);
     effect_family_noop(t, 0, 6, 6, 0);
-    clear_class_zero_actor_d2c_word_candidate(D_0023BF24);
+    Player_ClearFrameCounterD2C(gGMutantAttacker);
 }
 
 /* Starts the next pattern step with a random wait and a route node ahead.
@@ -55,7 +57,7 @@ void GMutant_StartNextPatternStep(Thing *t) {
     if (GMutant_IdleIfNotRoomOwner(t)) {
         return;
     }
-    t->act[0] = 1;
+    t->act[0] = G_MUTANT_ACT_MOVE;
     t->act[1] = D_006E0710[v->pattern][v->cursor];
     t->act[2] = 0xFF;
     t->act[3] = 0;

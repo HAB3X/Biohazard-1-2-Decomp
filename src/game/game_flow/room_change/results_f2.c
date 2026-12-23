@@ -25,27 +25,16 @@
 
 #include "result_work.h"
 #include "src/game/game_flow/room_change/game_phases.h"
+#include "collection_f2.h"
+#include "game_setup.h"
+#include "game_game_flow_room_change_f2_decls.h"
 extern ResultSceneWork *gResultWork;
 
-extern ScreenSprite D_0071B8A8[];
-extern ScreenSprite D_0071C280[];
-extern ScreenSprite D_0071C28C[];
-extern u8 D_0071C390[];
-extern char D_00752520[];
-extern char D_00752550[];
-extern char D_00752580[];
-s32 Sprite2D_DrawTexRectScreen();
-void func_001DAC80(void);
-void func_0034F0B0(s32 x);
 void ResultScreen_LoadPictures(void);
-void func_005D1D60(void);
-void func_005D2710(void);
 void func_005D2B60(void);
 void ResultScreen_DrawNote(void);
 char *ResultScreen_DecodeNote(s32 n);
 s32 get_first_screen_pack(void);
-void func_006BA8C0(void);
-void draw_menu_backdrop_and_border(void);
 
 /* Sets up the results scene's work in the script buffer, decodes its two text files one after the other and loads
    its pictures.
@@ -62,14 +51,14 @@ void ResultScreen_Init(void) {
     func_001DAC80();
     ResultScreen_LoadPictures();
     gResultWork->unk90 = get_first_screen_pack();
-    func_0034F0B0(0);
+    Results_AddToSystemSave(0);
 }
 
 /* Reads the results scene's picture archive and, for each picture, decompresses it and registers it in the resource
    cache.
    File 2 only. */
 void ResultScreen_LoadPictures(void) {
-    char name[0x100];
+    char name[256];
     s32 *slot;
     s32 i;
     u8 *piece;
@@ -130,7 +119,7 @@ void ResultScreen_Update(void) {
    behind it.
    File 2 only. */
 void ResultScreen_DrawNote(void) {
-    char line[0x100];
+    char line[256];
     s32 len;
     s32 y;
     s32 n;
@@ -187,7 +176,10 @@ void SaveNotice_Draw(void) {
         set_blend_mode(4, 5);
         Sprite2D_DrawTexRectScreen(D_0071C390);
         if (get_session_mode_byte() == 1 && (*(s8 *)0x491346 == 0 || *(s8 *)0x491347 == 0)) {
-            (void)*(volatile s8 *)0x86BD53; /* match: the original reads this byte and drops it */
+            /* match: an early return that changes nothing: only the byte's load is left */
+            if (*(s8 *)0x86BD53 == 0) {
+                return;
+            }
         }
     }
 }

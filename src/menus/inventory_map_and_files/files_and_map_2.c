@@ -13,6 +13,15 @@
 #include "game.h"
 #include "item.h"
 #include "item_msg_bg.h"
+#include "actor_step.h"
+#include "engine_sound_decls.h"
+#include "engine_text_decls.h"
+#include "menus_inventory_map_and_files_types.h"
+#include "collection_f2.h"
+#include "game_setup.h"
+#include "shared_decls.h"
+#include "partner_ai_talking.h"
+#include "menus_collection_decls.h"
 
 extern s32 gMapScreen[];
 extern s32 D_00720AB8[];
@@ -27,23 +36,10 @@ typedef struct {
     u8 *pixels; /* 0x18 */
 } IconTex;
 
-typedef struct {
-    u8 pad0[0x14];
-    u8 cur;
-    u8 pad15[0x37 - 0x15];
-    u8 curId;
-    u8 pad38[0x58 - 0x38];
-    u8 ids[0x10];
-} MapViews;
-
 extern s32 D_00281DB4[];    /* 0 when the display draws half the lines */
 extern MapViews *gMapDefinition;
 
 /* The item message window's background (its picture scrolls by scroll, a 0x200 wide wrap). */
-typedef struct {
-    u8 unk0[0x78];
-    s32 scroll;     /* 0x78 */
-} ItemMsgBg;
 
 /* A file icon: the 128 by 128 texture of a save slot. */
 typedef struct {
@@ -53,41 +49,18 @@ typedef struct {
 } FileIcon;
 
 extern s32 D_00281DBC[];    /* screen width */
-extern s32 D_00281DC0[];    /* screen height */
-
-/* match: declared without a prototype, as the original callers see it (the arguments are passed as plain ints). */
-u32 *append_gs_image_upload_dma_packet();
 
 extern FilesBackground *gFilesBackground;
 extern u32 D_006FFC00[];    /* the tint colour per virus level */
 
-s32 Player_GetVirusLevel(s32 player);
 
 /* The room's doors (door%03d.dat). */
-typedef struct {
-    u8 *buf;            /* 0x00 */
-    u8 *unk4;           /* 0x04 */
-    u8 *unk8;           /* 0x08: the file's body (after a 0x10 header) */
-    s32 unkC;           /* 0x0C */
-    s32 unk10;
-    s32 size;           /* 0x14 */
-    u8 *end;            /* 0x18: 0x80 bytes cleared after the file */
-} DoorData;
 extern DoorData gMapData;
 extern char D_0070DA80[];   /* "data\rom\scene\item_msg\door%03d.dat" */
 extern char D_0070DAA8[];   /* "door%03d.dat" */
-s32 sprintf(char *buf, const char *fmt, ...);
 
-/* D_00720BE0 as the inventory sees it (pools.c and mapdata.c have the other views): two small tables, then the
+/* D_00720BE0 as the inventory sees it (other files have their own views of it): two small tables, then the
    transient message and the frames left to show it. */
-typedef struct {
-    u8 pad0[0x3048];
-    u8 a[12];
-    s16 b[6];
-    u8 pad3060[0x3300 - 0x3060];
-    s32 timer;
-    char text[1];
-} InvScreen;
 
 extern u8 D_00720B8C[];
 extern u8 D_00720B92[];
@@ -101,25 +74,10 @@ extern s32 D_00723EE0[];
 extern s16 D_0023B218;
 extern s16 D_0023B21A;
 
-void request_bank_zero_sound_event_two(void);
 void draw_item_icon_entry(s32 a, s32 x, s32 y, u8 *cell, s32 e, s32 mode);
-void set_active_font_draw_order(s32 a);
-void set_font_square_size(s32 a);
-void set_active_font_packed_rgba(u32 a);
-void set_active_font_cursor_xy(s32 x, s32 y);
-void draw_text_at_cursor(char *s);
 extern u8 D_00720BE1[];
 extern u8 D_00720BE5[];
 extern u8 D_00389744[];
-
-/* A record of gPositionRecords (8 bytes): its top bit marks it in use, then an id and three halfwords. */
-typedef struct {
-    u8 flags;
-    u8 id;
-    s16 a;
-    s16 b;
-    s16 c;
-} PositionRecord;
 
 extern u8 D_00723F95[];
 extern u8 D_00723F9E[];
@@ -127,18 +85,18 @@ extern u8 D_006FF560[];
 extern PositionRecord gPositionRecords[];
 
 void draw_menu_page(void);
-void unregister_render_callback(void *fn);
 s32 count_sprites();
 void draw_ui_sprites(u8 *d, s32 n, s32 x);
-void flSetRenderState(s32 cmd, u32 arg);
 void draw_inventory_screen(void);
 void draw_special_item_list_page(void);
 void draw_file_reader_page(void);
 void draw_menu_border(void);
 
-/* Switches the item icon drawing on (1) or off (0); it stays off when the icon buffer was never allocated.
+/* Marks the menu page as shown (1, when its draw hook is registered) or gone (0, when the menu closes) in
+   gMapScreen[0]; it stays 0 when the item icon buffer (D_00720AB8) was never set up. While it is 1,
+   queue_menu_background skips its spark-only pass.
    Both games. */
-void set_item_icon_drawing(s32 v) {
+void MenuPage_SetShown(s32 v) {
     if (D_00720AB8[0] == 0) {
         v = 0;
     }
@@ -361,7 +319,7 @@ void reset_files_background_tint(void) {
    pointers.
    File 1 only. */
 void load_door_records(void) {
-    char name[0x100];
+    char name[256];
     DoorData *d;
     u8 *buf;
     s32 size;
@@ -384,21 +342,21 @@ void load_door_records(void) {
     buf = d->buf;
     d->unk4 = ((u8 **)buf)[0];
     d->unkC = ((s32 *)buf)[1];
-    d->unk8 = buf + 0x10;
-    d->unk4 = (u8 *)((u32)d->unk4 + (u32)d->unk8);
+    d->body = buf + 0x10;
+    d->unk4 = (u8 *)((u32)d->unk4 + (u32)d->body);
     d->end = d->buf + d->size;
     memset(d->end, 0, 0x80);
 }
 
 /* Clears three bytes and three halfwords of the screen state; when `reset` is 0 it first turns byte 0x303B of
-   D_0023BFBC from 3 into 2 and anything else into 0.
+   gUiScreen from 3 into 2 and anything else into 0.
    Both games. */
 void reset_item_screen_marks(s32 reset) {
     s32 i;
     u8 *p;
 
     if (reset == 0) {
-        p = &D_0023BFBC->unk303B;
+        p = &gUiScreen->unk303B;
         if (*p == 3) {
             *p = 2;
         } else {
@@ -441,7 +399,7 @@ void reset_item_screen_state(void) {
    Both games. */
 void draw_local_extra_storage_icon(DrawObjFull *o) {
     if (D_00720B81[0] == 0 && o->kind == gGamePlayerNo[0]) {
-        draw_item_icon_entry(0, D_0023B218, D_0023B21A, (u8 *)D_0023BFBC->storage, 0, 1);
+        draw_item_icon_entry(0, D_0023B218, D_0023B21A, (u8 *)gUiScreen->storage, 0, 1);
     }
 }
 

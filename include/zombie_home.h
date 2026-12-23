@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > zombie_home.h */
 #ifndef ZOMBIE_HOME_H
 #define ZOMBIE_HOME_H
 

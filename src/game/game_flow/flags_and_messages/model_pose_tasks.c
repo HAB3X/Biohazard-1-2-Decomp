@@ -11,10 +11,10 @@
 #include "effect.h"
 #include "job.h"
 #include "gamedecl.h"
+#include "game_flow_flags_and_messages_decls.h"
+#include "enums/actor_type.h"
 
-void *create_callback_task(void *owner, void *fn);
-void bind_model_slot_to_external_pose_and_copy_current_pose(u8 slot, void *pose);
-void task_swing_door_slot();
+void bind_model_slot_to_pose(u8 slot, void *pose);
 #ifdef VERSION_F2
 void func_00690E30(void *o, u8 model);
 #else
@@ -41,7 +41,7 @@ void Player_StartYawModelTask(u8 *o, u8 model, u8 b) {
     if (o[2] == 0 &&
         (e = create_callback_task(
              0, task_swing_door_slot)) != NULL) {
-        bind_model_slot_to_external_pose_and_copy_current_pose(model, e + 0x30);
+        bind_model_slot_to_pose(model, e + 0x30);
         e[6] = model;
         e[4] = b;
         FIELD(e, u8 *, 0x28) = o;
@@ -49,15 +49,15 @@ void Player_StartYawModelTask(u8 *o, u8 model, u8 b) {
 }
 
 #ifndef VERSION_F2
-/* Like Player_StartYawModelTask, with the task for the local z curve. File 1 only.
+/* Like Player_StartYawModelTask, with the task for the local z curve.
    File 1 only. */
 void Player_StartZModelTask(DrawObjFull *o, u8 slot, s32 b) {
     u8 *t;
 
-    if (o->type == 0) {
+    if (o->type == ACTOR_TYPE_PLAYER) {
         if ((t = create_callback_task(
                  NULL, task_slide_door_slot_along_z)) != NULL) {
-            bind_model_slot_to_external_pose_and_copy_current_pose(slot, t + 0x30);
+            bind_model_slot_to_pose(slot, t + 0x30);
             t[6] = slot;
             t[4] = b;
             FIELD(t, DrawObjFull *, 0x28) = o;

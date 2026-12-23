@@ -30,14 +30,14 @@ void SFD_SetMpvCond(void *sfd, int mode, int value) {
     if (player != 0) {
         SfdMpv *mpv;
         if (SFLIB_CheckHn(player) != 0) {
-            sfd_ReportError(0, 0xff000181);
+            SFLIB_SetErr(0, 0xff000181);
             return;
         }
         mpv = player->trn[2].hn.mpv;
         h = mpv->handle;
     }
     if (MPV_SetCond(h, mode, mode != 5 ? value : 0) != 0) {
-        sfd_ReportError(player, 0xff000f12);
+        SFLIB_SetErr(player, 0xff000f12);
         return;
     }
 }
@@ -47,7 +47,7 @@ void SFD_SetMpvCond(void *sfd, int mode, int value) {
 int SFD_SetVideoUsrSj(SfdPly *player, int index, SfdSj *sj, M2vUsrDatFn fn, void *obj) {
     SfdMpv *mpv;
     if (SFLIB_CheckHn(player) != 0) {
-        return sfd_ReportError(0, 0xFF000184);
+        return SFLIB_SetErr(0, 0xFF000184);
     }
     mpv = player->trn[2].hn.mpv;
     MPV_SetUsrSj(mpv->handle, index, sj, fn, obj);
@@ -106,7 +106,7 @@ int sfmpv_CheckViBufSiz(SfdPly *player) {
     int index = player->trn[2].bufIn;
     int total = SFBUF_GetRingBufSiz(player, index);
     if (total - SFBUF_RingGetDataSiz(player, index) < player->cre.unit) {
-        return sfd_ReportError(player, 0xFF000F1C);
+        return SFLIB_SetErr(player, 0xFF000F1C);
     }
     return 0;
 }
@@ -271,12 +271,12 @@ int sfmpv_AddReadSub(SfdPly *player, char *body) {
     SfdSlot *found;
     SfdSlot *current;
     if (record->used != 1) {
-        return sfd_ReportError(player, 0xFF000F0E);
+        return SFLIB_SetErr(player, 0xFF000F0E);
     }
     found = SFMPVF_SearchFrmObj(player, body);
     current = mpv->current;
     if (current != found) {
-        return sfd_ReportError(player, 0xFF000F0F);
+        return SFLIB_SetErr(player, 0xFF000F0F);
     }
     record->used = 0;
     SFMPVF_EndDrawFrm(current);
@@ -288,12 +288,12 @@ int sfmpv_AddReadSub(SfdPly *player, char *body) {
 void SFD_LockFrm(SfdPly *player, char *body) {
     SfdSlot *slot;
     if (SFLIB_CheckHn(player) != 0) {
-        sfd_ReportError(0, 0xFF000188);
+        SFLIB_SetErr(0, 0xFF000188);
         return;
     }
     slot = SFMPVF_SearchFrmObj(player, body);
     if (slot == 0) {
-        sfd_ReportError(player, 0xFF000F30);
+        SFLIB_SetErr(player, 0xFF000F30);
     } else {
         slot->refs++;
     }
@@ -306,11 +306,11 @@ void SFD_UnlockFrm(SfdPly *player, char *body) {
     SfdSlot *slot;
     int count;
     if (SFLIB_CheckHn(player) != 0) {
-        sfd_ReportError(0, 0xFF000189);
+        SFLIB_SetErr(0, 0xFF000189);
     } else {
         slot = SFMPVF_SearchFrmObj(player, body);
         if (slot == 0) {
-            sfd_ReportError(player, 0xFF000F31);
+            SFLIB_SetErr(player, 0xFF000F31);
         } else {
             count = slot->refs - 1;
             slot->refs = count < 0 ? 0 : count;
@@ -346,7 +346,6 @@ int sfmpv_IsEmptyBpic(SfdPly *player, int type, SfdSjChunk *chunk) {
     return empty;
 }
 
-#ifdef NON_MATCHING /* 17 words: the last seven picture members are loaded and stored in another order */
 /* Fills the frame information handed to the application from the decoded frame and marks it as handed out. */
 void sfmpv_SetFrmInf(SfdPly *player, SfdSlot *slot, SfdFrameInfo **out) {
     SfdMpv *mpv = player->trn[2].hn.mpv;
@@ -380,4 +379,3 @@ void sfmpv_SetFrmInf(SfdPly *player, SfdSlot *slot, SfdFrameInfo **out) {
     (*out)->rsv[0] = pic->rsv[0];
     (*out)->rsv[1] = pic->rsv[1];
 }
-#endif

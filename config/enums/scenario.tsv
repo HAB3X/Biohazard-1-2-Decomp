@@ -1,0 +1,27 @@
+#: enum Scenario
+#: header scenario.h
+#: about The scenarios, by the number the game loads them by: Options.scenario (gOptions) and the number in the
+#: about scenario's file names (r%03d.bin, r%03d.evb). Proven from the game's own tables: D_00358EE8 (SUBMAIN.BIN) pairs
+#: about each scenario's place in the scenario lists with this number, File 1 names its five in D_00216770 and File 2
+#: about its twelve in D_0021E480. caprado's File 2 format notes list the same twelve numbers. The numbering is one for
+#: about both games: File 1's own code already switches on File 2's numbers (MotionEvents_00570310 has cases 6, 10, 15).
+#: field Options scenario
+#: field =gOptions scenario
+value	name	games	confidence	evidence
+1	SCENARIO_OUTBREAK	both	proven	pair table D_00358EE8 and the name list; a File 1 scenario
+2	SCENARIO_HELLFIRE	both	proven	pair table D_00358EE8 and the name list; a File 1 scenario
+28	SCENARIO_THE_HIVE	both	proven	pair table D_00358EE8 and the name list; a File 1 scenario
+35	SCENARIO_BELOW_FREEZING_POINT	both	proven	pair table D_00358EE8 and the name list; a File 1 scenario
+41	SCENARIO_DECISIONS_DECISIONS	both	proven	pair table D_00358EE8 and the name list; a File 1 scenario
+6	SCENARIO_END_OF_THE_ROAD	both	proven	pair table D_00358EE8 and the name list; a File 2 scenario (caprado's File 2 notes list the same number)
+10	SCENARIO_UNDERBELLY	both	proven	pair table D_00358EE8 and the name list; a File 2 scenario (caprado's File 2 notes list the same number)
+15	SCENARIO_DESPERATE_TIMES	both	proven	pair table D_00358EE8 and the name list; a File 2 scenario (caprado's File 2 notes list the same number)
+20	SCENARIO_TRAINING_GROUND	both	proven	pair table D_00358EE8 and the name list; a File 2 scenario (caprado's File 2 notes list the same number)
+21	SCENARIO_SHOWDOWN_1	both	proven	pair table D_00358EE8 and the name list; a File 2 scenario (caprado's File 2 notes list the same number)
+22	SCENARIO_SHOWDOWN_2	both	proven	pair table D_00358EE8 and the name list; a File 2 scenario (caprado's File 2 notes list the same number)
+23	SCENARIO_SHOWDOWN_3	both	proven	pair table D_00358EE8 and the name list; a File 2 scenario (caprado's File 2 notes list the same number)
+26	SCENARIO_FLASHBACK	both	proven	pair table D_00358EE8 and the name list; a File 2 scenario (caprado's File 2 notes list the same number)
+27	SCENARIO_ELIMINATION_3	both	proven	pair table D_00358EE8 and the name list; a File 2 scenario (caprado's File 2 notes list the same number)
+29	SCENARIO_ELIMINATION_1	both	proven	pair table D_00358EE8 and the name list; a File 2 scenario (caprado's File 2 notes list the same number)
+30	SCENARIO_ELIMINATION_2	both	proven	pair table D_00358EE8 and the name list; a File 2 scenario (caprado's File 2 notes list the same number)
+40	SCENARIO_WILD_THINGS	both	proven	pair table D_00358EE8 and the name list; a File 2 scenario (caprado's File 2 notes list the same number)

@@ -6,7 +6,7 @@
 #include "gamedecl.h"
 #include "object.h"
 #include "thing.h"
-s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
+#include "alpha_hunter_actions.h"
 
 /* Holds its motion still while the zombie's timer runs, then goes on to the next sub-step.
    Both games. */
@@ -14,5 +14,5 @@ void Zombie_FadeWait(Thing *t) {
     if (--t->timer1 <= 0) {
         t->act[2]++;
     }
-    tick_actor_animation_tracks_candidate((DrawObjFull *)t, 0.0f);
+    Actor_AdvanceMotionTracks((DrawObjFull *)t, 0.0f);
 }

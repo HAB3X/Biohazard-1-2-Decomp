@@ -1,4 +1,4 @@
-/* FILE 1 ONLY | online > lobby > talking to the server > lobby_modal_tables_f1.c */
+/* FILE 1 JP/US ONLY | online > lobby > talking to the server > lobby_modal_tables_f1.c */
 /* Lobby message-box layout and Shift-JIS text line tables indexed by modal ID. */
 
 #include "common.h"

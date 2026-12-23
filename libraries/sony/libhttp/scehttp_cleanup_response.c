@@ -1,5 +1,5 @@
-// cc: ee-gcc2.9-991111+as210 -O2 -G0 -DNO_ERR -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > sony > libhttp > scehttp_cleanup_response.c */
+// cc: ee-gcc2.9-991111+as210 -O2 -G0 -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttp_cleanup_response.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp.c). HTTP client library: connections, request building and
    sending, response parsing (status line, headers, Keep-Alive, Content-Length and chunked bodies), redirects, and the
    library tables and settings. */

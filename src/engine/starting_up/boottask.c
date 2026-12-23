@@ -1,45 +1,26 @@
 /* BOTH GAMES | engine > starting up > boottask.c */
 /* The first task: started by the frame loop, it loads SUBMAIN.BIN and starts the game. */
 #ifdef VERSION_F2   /* File 2's names for these */
-#define run_boot_sequence func_001BC6C0
+#define run_boot_sequence Boot_RunStep
 #define load_demo_shared_textures load_init_tex_pictures
 #endif
 #include "task.h"
+#include "actor_step.h"
+#include "gamedecl.h"
+#include "engine_controllers_and_keyboard_decls.h"
+#include "engine_files_and_disc_decls.h"
+#include "engine_memory_cards_decls.h"
+#include "engine_not_sorted_yet_decls.h"
+#include "engine_sound_decls.h"
+#include "engine_starting_up_decls.h"
+#include "src/game/game_flow/room_change/game_phases.h"
 
-extern s8 gPlayerCount;
-extern s32 D_0023BBB0;      /* func_001D99C0's answer (0: still working) */
-
-void load_overlay(u32 ovl);
-void set_callback_slot_cleanup(s16 slot, void (*onKill)(void));
-void remove_resident_callback_slot(s16 slot);
 #ifdef VERSION_F2
-void release_list_screen_assets();
 void MemcardInit(void);
 #else
-void Tsk_Execute(void (*fn)(Task *), s16 slot);
-void func_001BB200(void);
 void MemcardInit(void);
-void run_vibration_task(Task *t);
 #endif
-void select_font6_reset_text_workspace(void);
-void load_common_sound_bank(void);
-s32 func_001D99C0(void);
-void load_netdnas_overlay(void);
-void PatchLoadinDNAS_Init(void);
 void reset_front_end_graphics(void);
-void load_demo_shared_textures(void);
-s32 poll_pad_identify(void);
-s32 run_hdd_check_screen(Task *t);
-void func_001C0940(s32 a, s32 b);
-s32 func_001C0C20(void);
-void AreaFade_Start(s32 id);
-s32 UsbKb_RunSetupStep(void);
-void flSetRenderState(s32 cmd, u32 arg);
-void Logo_Draw(s32 logo);
-void Backdrop_DrawBarsAndFade(void);
-void start_session_options(void);
-void AreaFade_ResetAndClearPause(void);
-void start_front_end_task(void);
 
 void init_boot_task(Task *t);
 void run_boot_step(Task *t);
@@ -68,7 +49,7 @@ void init_boot_task(Task *t) {
     set_callback_slot_cleanup(0, release_list_screen_assets);
     MemcardInit();
 #else
-    set_callback_slot_cleanup(0, func_001BB200);
+    set_callback_slot_cleanup(0, BootTask_End);
     MemcardInit();
     Tsk_Execute(run_vibration_task, 14);
 #endif
@@ -82,9 +63,9 @@ void init_boot_task(Task *t) {
 
 /* Runs a step of loading the DNAS patch until it answers, and keeps the answer.
    File 1 only. */
-void func_001BAE50(void) {
+void UpdatePatch_Poll(void) {
     if (D_0023BBB0 == 0) {
-        D_0023BBB0 = func_001D99C0();
+        D_0023BBB0 = UpdatePatch_LoadStep();
     }
 }
 
@@ -118,14 +99,14 @@ void run_boot_sequence(Task *t) {
         }
         break;
     case 2:
-        func_001C0940(0, 0);
+        Card_SetUpScreen(0, 0);
         t->sub = 4;
         break;
     case 3:
         t->sub++;
         break;
     case 4:
-        if (func_001C0C20() == 0) {
+        if (SaveScreen_Run() == 0) {
             t->count = 0x80;
             AreaFade_Start(8);
             t->sub++;
@@ -187,18 +168,18 @@ void run_boot_sequence(Task *t) {
         break;
     case 10:
         if (D_0023BBB0 == 0) {
-            func_001BAE50();
+            UpdatePatch_Poll();
             return;
         }
         start_session_options();
         flSetRenderState(0x14, 0xFF000000);
-        AreaFade_ResetAndClearPause();
+        Fade_ResetAll();
         start_front_end_task();
         remove_resident_callback_slot(0);
         break;
     }
     if (t->sub >= 7 && t->sub < 10) {
-        func_001BAE50();
+        UpdatePatch_Poll();
     }
 }
 

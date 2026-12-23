@@ -123,6 +123,8 @@ CMP_SwapContents
 CMP_free
 CancelWakeupThread
 ChangeThreadPriority
+Char_PlayMotionSet0Events
+Char_PlayMotionSet1Events
 CheckDESParity
 CreateSema
 CreateThread
@@ -142,7 +144,6 @@ DeleteSema
 DeleteThread
 ECBContextDestructor
 ECBInit
-EffectChild_Update
 EnableDmac
 EnableIntc
 EncodePrivateKeyInfoAlloc
@@ -165,8 +166,6 @@ KIT_RSAPublicBERAddInfo
 KIT_RSAPublicBERMakeInfo
 KIT_RSAPublicMakeInfo
 MWo3_Init
-Char_PlayMotionSet0Events
-Char_PlayMotionSet1Events
 MotionEvents_00570310
 MotionEvents_006C5480
 PKCSRSAFinal
@@ -217,7 +216,7 @@ acosf
 atan2
 atan2f
 atanf
-boot_sequence_step
+Boot_SequenceStep
 disp_keybase2
 floorf
 free
@@ -237,7 +236,6 @@ mcsls_send_command_app_data
 mcsls_send_size_get
 memcpy
 memset
-test_sphere_overlap
 sceDevVif0Reset
 sceDevVif1Reset
 sceDevVu1Reset

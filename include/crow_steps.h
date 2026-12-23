@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > crow_steps.h */
 #ifndef CROW_STEPS_H
 #define CROW_STEPS_H
 
@@ -44,9 +45,9 @@ void Crow_HideStep(Thing *o);
 void func_005B5900(Thing *t);
 void Enemy_StepWithInterest10(Thing *t);
 void Crow_AttackF2(Thing *t);
-void func_005B84D0(Thing *t);
-void func_005B8FD0(Thing *t);
-void f2_func_005B92F0(Thing *t);
+void Crow_RunHurtAction(Thing *t);
+void Crow_Down(Thing *t);
+void Crow_Waiting(Thing *t);
 void func_005B96A0(Thing *t);
 
 /* Moving and attacking. */
@@ -69,7 +70,7 @@ void func_005B71A0(Thing *t);
 #ifdef VERSION_F2
 void Crow_AttackStep0(Thing *t);
 void Crow_AttackStep1(Thing *t);
-void func_005B8180(Thing *t);
+void Crow_PeckGrabbedPlayer(Thing *t);
 #endif
 
 #endif

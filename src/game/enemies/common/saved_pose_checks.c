@@ -10,12 +10,12 @@
 
 #include "common.h"
 #include "ver.h"
-#include "enemy_types.h"
+#include "enums/enemy_type.h"
 #include "object.h"
 #include "savedtarget.h"
 #include "vu0.h"
+#include "crow_actions.h"
 
-void Vec3_Sub(f32 *out, const f32 *a, const f32 *b);
 
 /* The enemy starts the action 1 step `step` without saving where it starts. */
 #define ENTER_ACTION_ONE(o, step) \

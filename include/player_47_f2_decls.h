@@ -1,0 +1,16 @@
+/* BOTH GAMES | include > player_47_f2_decls.h */
+#ifndef PLAYER_47_F2_DECLS_H
+#define PLAYER_47_F2_DECLS_H
+
+#include "common.h"
+#include "game_player_types.h"
+
+s32 Char_TakeMotionChange(DrawObjFull *o);
+void Char_SaveStart(DrawObjFull *o);
+void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b);
+void Actor_SetTrackRestartMarks(DrawObjFull *o);
+extern MotRec D_006DF0A0[];
+extern MotRec D_006DF0C0[];
+extern u32 D_0048AC10[];
+
+#endif

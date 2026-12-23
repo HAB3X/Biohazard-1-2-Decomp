@@ -1,4 +1,4 @@
-// cc: mwcps2-3.0b52-030722 -O3 -str readonly -DTARGET_PS2 -DDEBUG
+// cc: mwcps2-3.0b52-030722 -O3 -str readonly -DTARGET_PS2
 /* BOTH GAMES | engine > text > utf8_to_unicode.c */
 /* Reads UTF-8 text for drawing: utf82unicode takes one character (one to three bytes) from the text and returns
    its code, or -1 when the bytes are not valid (a first byte of 0x80 to 0xBF or 0xF0 and above, or a missing or
@@ -69,22 +69,6 @@ s32 utf82unicode(const u8** str) {
     return code;
 }
 
-u32 unicode2index(_kanji_w* kw, u32 code);
-
-
-u32* get_uni_adrs2(_kanji_w* kw, u32 code);
-
-s32 is_unicode_han(_kanji_w* kw, u32 index);
-
-
-s32 KnjStrLen(const s8* str);
-
-s32 KnjCheckCode(const s8* str);
-
-u32* make_env_pkt(u32* p, u32  , u32  );
-
-u32* make_img_pkt(u32* p, u32* img, u32 dbp, u32 dbw, u32 dbsm, u32 dsax, u32 dsay, u32 rrw, u32 rrh);
 
 
 
-u32* make_fbg_pkt(_kanji_w* kw, u32* p, u32*  , u32 han_f);

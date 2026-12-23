@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > netwk_widget.h */
 #ifndef NETWK_WIDGET_H
 #define NETWK_WIDGET_H
 /* NETWK.BIN: the small screen objects allocate_first_free_overlay_callback hands out. Members are named by their

@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* BOTH GAMES | libraries > rsa > sslc > func_00BBAD28.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BBAD28.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    PEM_ASN1_read_bio: reads PEM blocks until one with the wanted label (or an accepted older label), decrypts it if
    needed and decodes it. Derived from SSLeay / OpenSSL (notice below). */

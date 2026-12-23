@@ -11,10 +11,11 @@
 #include "script.h"
 #include "options.h"
 #include "thing.h"
+#include "enemy_f2_steps.h"
+#include "game_enemies_severed_arms_decls.h"
+#include "enums/act_severed_arms.h"
 
-extern void (*D_00740DD0[])(ActorF2 *);
-void func_006BBB60(ActorF2 *a, s32 x, s32 y);
-void activate_actor_animation_track_banks(ActorF2 *a);
+void SeveredArms_StartAction(ActorF2 *a, s32 x, s32 y);
 void SeveredArms_SetMotion();
 s16 Enemy_RandomWaitFrames();
 
@@ -27,7 +28,7 @@ void SeveredArms_HoldStep(ActorF2 *a) {
     a->moveFlags = 0x2C;
     a->enemyFlags |= 0x2000;
     if (target->motionKind != 0xB0 && a->act[2] > 1 && a->act[2] < 5) {
-        func_006BBB60(a, 3, 0);
+        SeveredArms_StartAction(a, 3, 0);
         a->enemyFlags &= ~0x2000;
     }
     D_00740DD0[a->act[2]](a);
@@ -47,12 +48,12 @@ void SeveredArms_WaitForHoldStep(ActorF2 *a) {
         } else {
             SeveredArms_SetMotion(a, 7);
         }
-        activate_actor_animation_track_banks(a);
+        Actor_SetTrackRestartMarks(a);
         target->unkB36 = 0x62;
         return;
     }
     if (--a->timer2 <= 0) {
-        func_006BBB60(a, 3, 0);
+        SeveredArms_StartAction(a, 3, 0);
         a->enemyFlags &= ~0x2000;
     }
 }
@@ -61,18 +62,24 @@ void SeveredArms_WaitForHoldStep(ActorF2 *a) {
    File 2 only. */
 static void SeveredArms_UnusedStepRead(ActorF2 *a) {
     if (a->target != NULL) {
-        /* match: the unused read of the action byte is what the original leaf compiles to; volatile keeps it */
-        (void)*(volatile u8 *)&a->act[2];
+        /* match: a switch on the step whose one case returns: only the step's load is left */
+        switch (a->act[2]) {
+        case 0:
+            return;
+        }
     }
 }
 
-/* Same counter set-up as func_006F1D20, ending in SeveredArms_UnusedStepRead.
+/* Sets the timers of the action and step it has just entered (the same set-up as Enemy_ResetTimersForAction): a
+   random wait in action 1 step 0, 90 frames in step 1; then SeveredArms_UnusedStepRead.
    File 2 only. */
-void func_006CBA10(ActorF2 *a) {
+void SeveredArms_SetStepTimers(Thing *t) {
+    ActorF2 *a = (ActorF2 *)t;
+
     a->timer1 = 0;
     a->timer0 = 0;
     switch (a->act[0]) {
-    case 1:
+    case SEVERED_ARMS_ACT_RUN_WAIT_ACTION:
         switch (a->act[1]) {
         case 0:
             a->timer1 = Enemy_RandomWaitFrames(1, a->act[0]);
@@ -82,10 +89,10 @@ void func_006CBA10(ActorF2 *a) {
             break;
         }
         break;
-    case 2:
-    case 3:
+    case SEVERED_ARMS_ACT_RUN_ATTACK_ACTION:
+    case SEVERED_ARMS_ACT_HURT:
     case 4:
-    case 5:
+    case SEVERED_ARMS_ACT_RESET:
         break;
     }
     SeveredArms_UnusedStepRead(a);
@@ -93,8 +100,8 @@ void func_006CBA10(ActorF2 *a) {
 
 /* Puts the actor in action 3 and returns 1.
    File 2 only. */
-s32 enter_actor_6edec0_primary_three_and_classify_byte140_candidate(Thing *t) {
-    t->act[0] = 3;
+s32 enter_action_3_and_test_part(Thing *t) {
+    t->act[0] = SEVERED_ARMS_ACT_HURT;
     t->act[1] = 0;
     t->act[2] = 0;
     t->act[3] = 0;

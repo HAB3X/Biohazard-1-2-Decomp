@@ -3,8 +3,8 @@
    frame and marking
    the enemy sets whose enemies were beaten. */
 
-/* func_006965E0 is from Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the
-   mh1-xbox contributors; LICENSES/borrowed-mh1.txt): src/main/fl/tarpad01.c. */
+/* Placement_SetUpRoomEnemies is from Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026
+   itsbigcforme67 and the mh1-xbox contributors; LICENSES/borrowed-mh1.txt): src/main/fl/tarpad01.c. */
 
 #include "common.h"
 #include "actor_f2.h"
@@ -12,28 +12,24 @@
 #include "enemy.h"
 #include "game.h"
 #include "vu0.h"
+#include "collection_f2.h"
+#include "actor_steps_f2.h"
+#include "game_enemies_targeting_decls.h"
+#include "game_enemies_placement_decls.h"
+#include "game_enemies_placement_file_types.h"
 
-/* A thing as the pool sees it: 0xDB0 bytes (0xD90 in File 1). */
-typedef struct {
-    u8 unk0[0xDB0];
-} PoolEntry;
 
 #define D_00491192 (*(u8 *)0x491192)
 
-extern s16 D_24AFA4; /* how many things are free */
 extern s32 D_24AFA8; /* the list's last */
 extern s32 gEnemyList; /* the list of things */
-extern PoolEntry *D_388250[50]; /* the free ones */
-extern PoolEntry gEnemyPool[50];
-extern EnemySet gEnemySets[];
+extern FramePoolEntry *D_388250[50]; /* the free ones */
+extern FramePoolEntry gEnemyPool[50];
 
-void Enemy_ListActive(void);
-void func_00696610(void);
-void *memset(void *p, s32 c, u32 n);
 
 /* Empties the enemy pool: clears the 50 enemies, lists them all as free and leaves none in use.
    File 2 only. */
-void func_00687E90(void) {
+void Enemy_EmptyPool(void) {
     u8 i;
 
     memset(gEnemyPool, 0, sizeof(gEnemyPool));
@@ -47,9 +43,10 @@ void func_00687E90(void) {
 
 /* Runs func_00696610, then lists the active enemies again. */
 // src: MH1 0x00194DF0
-/* Runs the room's enemies for one frame: updates them, then lists the active ones.
+/* Sets up the room's enemies once the room has loaded: Room_FinishLoading calls it where File 1 calls
+   Placement_CreateRoomEnemies. Runs func_00696610, then lists the active enemies.
    File 2 only. */
-void func_006965E0(void) {
+void Placement_SetUpRoomEnemies(void) {
     func_00696610();
     Enemy_ListActive();
 }

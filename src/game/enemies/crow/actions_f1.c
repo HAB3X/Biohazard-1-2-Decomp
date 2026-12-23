@@ -3,6 +3,8 @@
 
 #include "crow.h"
 #include "crow_actions.h"
+#include "enums/act_crow.h"
+#include "enums/actor_type.h"
 
 /* match: testing the event flag through an inline helper keeps the word load and bit mask in the original order.
    File 1 only. */
@@ -23,14 +25,14 @@ s32 Crow_TakeHit(Thing *t) {
     t->partner = src;
     if (t->grabAnswer == 1) {
         t->grabAnswer = 0;
-        if (src != NULL && (src->type == 0 || src->type == 1)) {
+        if (src != NULL && (src->type == ACTOR_TYPE_PLAYER || src->type == ACTOR_TYPE_NPC)) {
             src->grabAnswer = 6;
         }
     }
-    *(s32 *)&cw->glideYaw = flip_cached_target_bearing_half_turn_and_return_signed16_candidate(t, src);
+    *(s32 *)&cw->glideYaw = Enemy_BearingFromTarget(t, src);
     gHitEffects[t->hitKind](t, 5);
     if (t->damage > 0) {
-        clear_class_zero_actor_d2c_word_candidate((DrawObjFull *)src);
+        Player_ClearFrameCounterD2C((DrawObjFull *)src);
     }
     resp = (u8)Enemy_ApplyHitDamage(t, src, 100);
     if (resp == 2) {
@@ -46,7 +48,7 @@ s32 Crow_TakeHit(Thing *t) {
     t->rot[2] = 0;
     t->rot[0] = 0;
     spawn_actor_effect_c6_with_random_mode_count_candidate(t, 0);
-    if (t->act[0] == 2) {
+    if (t->act[0] == CROW_ACT_ATTACK) {
         if (t->found != NULL) {
             ((Thing *)t->found)->grabAnswer = 6;
         }
@@ -57,7 +59,7 @@ s32 Crow_TakeHit(Thing *t) {
         } else {
             Crow_StartHurt(t, t->hitStrength);
         }
-    } else if (t->act[0] == 3) {
+    } else if (t->act[0] == CROW_ACT_RUN_HURT_ACTION) {
         if (resp != 0) {
             if (t->act[1] == 6 || t->act[1] == 7) {
                 Knockback_StartRandomPair(D_0023A928, (Knock *)t->unkCD8);
@@ -67,7 +69,7 @@ s32 Crow_TakeHit(Thing *t) {
         } else {
             Knockback_StartRandomPair(D_0023A928, (Knock *)t->unkCD8);
         }
-    } else if (t->act[0] == 4) {
+    } else if (t->act[0] == CROW_ACT_DOWN) {
         Knockback_StartRandomPair(D_0023A928, (Knock *)t->unkCD8);
     } else if (resp != 0) {
         func_005B45C0(t);
@@ -75,7 +77,7 @@ s32 Crow_TakeHit(Thing *t) {
         Crow_StartHurt(t, t->hitStrength);
     }
     if (killed == 1) {
-        refresh_actor_control_and_store_explicit_substate_candidate(t, gEnemySets[t->set].staysDead == 1);
+        Enemy_StartReactionTimerAtStep(t, gEnemySets[t->set].staysDead == 1);
         gEnemySets[t->set].dead = 1;
     }
     return 1;
@@ -105,47 +107,47 @@ void Crow_PeckGrabbedPlayer(Thing *t) {
             t->act[2]++;
             t->timer0 = 3;
             Char_GetBonePos((DrawObjFull *)target, 0x15, bonePos);
-            ofs[0] = 32.0f * func_003400C0(t->rot[1]);
-            ofs[2] = 32.0f * func_00340100(t->rot[1]);
+            ofs[0] = 32.0f * Angle_Sin16(t->rot[1]);
+            ofs[2] = 32.0f * Angle_Cos16(t->rot[1]);
             ofs[1] = -12.0f;
             Vec3_Sub(t->pos, bonePos, ofs);
             t->rot[0] = 0;
             t->timer1 = 2;
             Crow_SetMotion(t, 14, 0.0f);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
             spawn_actor_effect_c6_with_random_mode_count_candidate(t, 1);
         } else if (--t->timer2 <= 0) {
             Crow_StartAction(t, 1, 8);
         }
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) == 1 && --t->timer1 <= 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1 && --t->timer1 <= 0) {
             t->timer0--;
             if (t->timer0 <= 0 || (t->timer0 < 2 && t->grabAnswer == 4)) {
                 t->act[2] += 2;
                 target->grabAnswer = 0x63;
                 Crow_SetMotion(t, 15, 0.0f);
-                activate_actor_animation_track_banks((DrawObjFull *)t);
+                Actor_SetTrackRestartMarks((DrawObjFull *)t);
             } else {
                 t->act[2]++;
                 Crow_SetMotion(t, 9, 0.0f);
-                activate_actor_animation_track_banks((DrawObjFull *)t);
+                Actor_SetTrackRestartMarks((DrawObjFull *)t);
                 spawn_actor_effect_c6_with_random_mode_count_candidate(t, 1);
             }
         }
         break;
     case 3:
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             t->act[2] = 2;
             t->timer1 = 2;
             Crow_SetMotion(t, 14, 0.0f);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
         }
         break;
     case 4:
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) == 1) {
             Crow_SetMotion(t, 7, 20.0f);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
             Crow_StartAction(t, 1, 8);
         }
         break;
@@ -172,10 +174,10 @@ void Crow_DropToFloorAfterHit(Thing *t) {
     case 0:
         t->act[2]++;
         Crow_SetMotion(t, 0x13, 0.0f);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         break;
     case 1:
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         if (!(t->motionTracks[0].frame < 16.0f)) {
             t->act[2]++;
             SetVector((Vec3 *)&cw->speedX, 0.0f, D_00239E48, 0.0f);
@@ -183,7 +185,7 @@ void Crow_DropToFloorAfterHit(Thing *t) {
             to[1] = -2000.0f;
             to[0] = 0.0f;
             to[2] = 0.0f;
-            func_003404F0(to, to, t->pos);
+            Vec3_Add(to, to, t->pos);
             if (Coll_IsLineBlocked(t->pos, to, 0xFF, 0x81) == 1) {
                 dv->dropY = cw->groundY;
                 t->timer1 = 1;
@@ -194,22 +196,22 @@ void Crow_DropToFloorAfterHit(Thing *t) {
         }
         break;
     case 2:
-        func_003404F0(t->pos, t->pos, t->accel);
-        func_003404F0(t->accel, t->accel, &cw->speedX);
+        Vec3_Add(t->pos, t->pos, t->accel);
+        Vec3_Add(t->accel, t->accel, &cw->speedX);
         if (!(dv->dropY + 17.0f < t->pos[1])) {
             t->act[2]++;
             Crow_SetMotion(t, 0x14, 0.0f);
         }
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         break;
     case 3:
-        func_003404F0(t->pos, t->pos, t->accel);
-        func_003404F0(t->accel, t->accel, &cw->speedX);
+        Vec3_Add(t->pos, t->pos, t->accel);
+        Vec3_Add(t->accel, t->accel, &cw->speedX);
         y = dv->dropY;
         if (y > t->pos[1]) {
             t->pos[1] = y;
         }
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++;
             t->noFloor = 0;
             t->pos[1] = y;
@@ -217,7 +219,7 @@ void Crow_DropToFloorAfterHit(Thing *t) {
         }
         break;
     case 4:
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Crow_StartAction(t, 4, 0);
         }
         break;

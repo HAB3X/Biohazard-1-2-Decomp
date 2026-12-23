@@ -16,8 +16,8 @@ extern volatile int adxm_id_main;
 extern int adxm_main_prio_def;
 extern int adxm_init_ex;
 
-void _adxm_lock(void *obj);
-void _adxm_unlock(void *obj);
+void adxm_lock(void *obj);
+void adxm_unlock(void *obj);
 void adxm_goto_mwidle_border(void *obj);
 void adxm_goto_usridle_border(void *obj);
 void adxm_SetupSafeThrd(void);
@@ -37,8 +37,8 @@ void ADXM_SetupThrdEx(AdxmThreadPrmEx *tprm) {
     adxps2_build; /* CRI's version text; reading it keeps it in the program */
     if (adxm_init_level == 0) {
         SVM_Init();
-        SVM_SetCbLock(_adxm_lock, 0);
-        SVM_SetCbUnlock(_adxm_unlock, 0);
+        SVM_SetCbLock(adxm_lock, 0);
+        SVM_SetCbUnlock(adxm_unlock, 0);
         if (tprm == 0) {
             adxm_save_tprm.mainPrio = 24;
             adxm_save_tprm.lockPrio = 1;

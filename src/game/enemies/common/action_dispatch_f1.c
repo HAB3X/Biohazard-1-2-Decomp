@@ -51,7 +51,7 @@ void SlidingModel_Init(SlidingModel *s) {
 
     if (s->act[1] == 0) {
         flmatInit(&s->matrix);
-        func_00340310(s->rot[0], s->rot[1], s->rot[2], &s->matrix);
+        Mtx_SetAngles(s->rot[0], s->rot[1], s->rot[2], &s->matrix);
         s->act[1] = 1;
         s->visible = 0;
         s->layerCount = 1;
@@ -75,7 +75,7 @@ void SlidingModel_Init(SlidingModel *s) {
         s->index = ((RoomModelScript *)gOptions.script)->models[0];
         flmatCopy(&s->bound->matrix, &D_00470090.partMtx[s->index]);
         s->bound->origin = *(Vec3 *)D_00470090.partMtx[s->index].m[3];
-        bind_model_slot_to_external_pose_and_copy_current_pose(s->index, &s->bound->matrix);
+        bind_model_slot_to_pose(s->index, &s->bound->matrix);
         for (p = D_0023BDDC; p != NULL; p = p->next) {
             if (p->id == 0x1A) {
                 break;

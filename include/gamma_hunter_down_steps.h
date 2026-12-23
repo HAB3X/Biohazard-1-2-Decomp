@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > gamma_hunter_down_steps.h */
 #ifndef GAMMA_HUNTER_DOWN_STEPS_H
 #define GAMMA_HUNTER_DOWN_STEPS_H
 

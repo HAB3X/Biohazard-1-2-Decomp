@@ -32,7 +32,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | [sceNetcnfifGetList.c](sceNetcnfifGetList.c) | Both games | `sceNetcnfifGetList` |
 | [sceNetcnfifGetResult.c](sceNetcnfifGetResult.c) | Both games | `sceNetcnfifGetResult` |
 | [sceNetcnfifLoadEntry.c](sceNetcnfifLoadEntry.c) | Both games | `sceNetcnfifLoadEntry` |
-| [sceNetcnfifLoadEntryAuto.c](sceNetcnfifLoadEntryAuto.c) | Both games | `sceNetcnfifLoadEntryAuto` |
+| [sceNetcnfifLoadEntryAuto.c](sceNetcnfifLoadEntryAuto.c) | Both games |  |
 | [sceNetcnfifSetEnv.c](sceNetcnfifSetEnv.c) | Both games | `sceNetcnfifSetEnv` |
 | [sceNetcnfifSetFNoDecode.c](sceNetcnfifSetFNoDecode.c) | Both games | `sceNetcnfifSetFNoDecode` |
 | [sceNetcnfifSetup.c](sceNetcnfifSetup.c) | Both games | `sceNetcnfifSetup` |

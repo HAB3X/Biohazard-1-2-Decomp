@@ -33,7 +33,7 @@ Drafts that do not match the game yet: `ReserveListedCharacter`, `ReserveFirstFr
 
 **File 1 only.**
 
-Drafts that do not match the game yet: `Msg_AngleToRadians`, `Msg_AttachThing`.
+Drafts that do not match the game yet: `Msg_AngleToRadians`, `Msg_AttachActor`.
 
 ### [message_characters.c](message_characters.c)
 
@@ -64,7 +64,7 @@ Drafts that do not match the game yet: `Msg_AngleToRadians`, `Msg_AttachThing`.
 | `Msg_RunRoomLights` | Each frame of a message: sets the room light of each entry whose time has come |
 | `Msg_RunEmptySlot` | Does nothing; it fills one of the 16 slots of the per-frame function table D_006D8A70 |
 
-Drafts that do not match the game yet: `Msg_RunSetMoves`, `Msg_RunThingMoves`.
+Drafts that do not match the game yet: `Msg_RunSetMoves`, `Msg_RunActorMoves`.
 
 ### [message_frame_steps_f2.c](message_frame_steps_f2.c)
 
@@ -77,7 +77,7 @@ Drafts that do not match the game yet: `Msg_RunSetMoves`, `Msg_RunThingMoves`.
 | `Msg_ClearActors` | Clears the message's work memory and its 8 actors |
 | `Msg_LoadResources` | Loads the message's room, textures, motions and event file |
 | `Msg_ReleasePlayerModels` | Releases the model slots of players 0 to 3 and the first motion family |
-| `Msg_ClaimThingSlot` | Takes the first free one of the message's 16 things: sets its type to 10 and marks it taken |
+| `Msg_ClaimActorSlot` | Takes the first free one of the message's 16 things: sets its type to 10 and marks it taken |
 
 ### [message_play.c](message_play.c)
 

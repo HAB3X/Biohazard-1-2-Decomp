@@ -3,16 +3,17 @@
 /* SINGLE.BIN, the computer-controlled partner: bringing the player an item, handing it over, and treating the
    player. */
 #include "partner_ai.h"
+#include "game_partner_ai_decls.h"
+#include "enums/condition.h"
+#include "enums/character.h"
 
-extern f32 D_006E6EE4[];        /* the share of the maximum health below which danger means healing */
-void admit_resource_disassociation_action_and_clear_matching_current_equipment_candidate(DrawObjFull *obj, u8 a);
-void admit_target_actor_resource_use_set_turn_delta_and_apply_effect_candidate(DrawObjFull *obj, DrawObjFull *other, u8 item);
+void Char_UseItemOnCharacter(DrawObjFull *obj, DrawObjFull *other, u8 item);
 
-/* The partner's step bringing the player an item (player's unk54F 0x15): walks within 80 of it,
-   hands over unk1090 when the place admit_single_inventory_item gives allows, gives up after 300 frames or when the
-   player is busy or gone.
+/* The partner takes an item the player offers it (the player in motion kind 0x15): walks within 80 of the player
+   and, when admit_single_inventory_item finds room in its own inventory for wantItem, takes it (action 8). Gives up
+   after 300 frames, or when the player stops offering, is busy or leaves the room.
    Both games. */
-s32 run_reference_item_goal(DrawObjFull *obj) {
+s32 Partner_TakeOfferedItem(DrawObjFull *obj) {
     s32 quit = 0;
     DrawObjFull *p = &gPlayers[0];
     f32 dist = D_00386110[obj->kind][gPlayers[0].kind].dist;
@@ -29,16 +30,16 @@ s32 run_reference_item_goal(DrawObjFull *obj) {
         obj->thinkStep[0]++;
         pos = *(F3 *)p->pos;
         if (set_single_actor_navigation_destination(obj, pos.v, p->room) == -1) {
-            set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
+            Partner_SetGoal(obj, 0);
             return 0;
         }
-        set_single_actor_action_and_clear_substates(obj, 2);
+        Partner_SetAction(obj, 2);
         break;
     case 1:
         obj->navResult = advance_single_actor_navigation(obj);
         if (obj->navResult < 0) {
-            set_single_actor_action_and_clear_substates(obj, 0);
-            set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
+            Partner_SetAction(obj, 0);
+            Partner_SetGoal(obj, 0);
             return 0;
         }
         if (dist <= 80.0f || (obj->navResult == 1 && obj->aiStep == 0)) {
@@ -46,14 +47,14 @@ s32 run_reference_item_goal(DrawObjFull *obj) {
             if (p->motionKind == 0x15) {
                 obj->itemFound = admit_single_inventory_item(obj, (u8)obj->wantItem, &obj->itemPlace);
                 if (obj->itemFound != 0) {
-                    if (!test_single_actor_busy_state(obj)) {
+                    if (!Partner_IsBusy(obj)) {
                         obj->thinkStep[0]++;
-                        set_single_actor_action_and_clear_substates(obj, 8);
+                        Partner_SetAction(obj, 8);
                     }
                 } else {
                     obj->thinkStep[0] = 4;
                     obj->thinkTimer[0] = 0xF;
-                    set_single_actor_action_and_clear_substates(obj, 0);
+                    Partner_SetAction(obj, 0);
                 }
             }
         }
@@ -70,7 +71,7 @@ s32 run_reference_item_goal(DrawObjFull *obj) {
     case 3:
         if (obj->motionKind != 9 && obj->aiStep == 0) {
             obj->inventoryEvents = 0xF;
-            if (service_inventory_event_mask(obj)) {
+            if (Partner_ServiceInventoryEvents(obj)) {
                 return 1;
             }
             quit = 1;
@@ -94,8 +95,8 @@ s32 run_reference_item_goal(DrawObjFull *obj) {
         if (obj->unk1080 != 2) {
             obj->unk1080 = 2;
         }
-        set_single_actor_action_and_clear_substates(obj, 0);
-        set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
+        Partner_SetAction(obj, 0);
+        Partner_SetGoal(obj, 0);
     }
     return 0;
 }
@@ -113,7 +114,7 @@ s32 run_owned_item_reference_goal(DrawObjFull *obj) {
     if (test_single_actor_goal_interruption_mask(obj, 0x986)) {
         stop = 1;
     }
-    if (test_other_single_actor_busy_state((s32)obj, p)) {
+    if (Partner_OtherIsBusy((s32)obj, p)) {
         stop = 1;
     }
     if (p->room != obj->room) {
@@ -129,8 +130,8 @@ s32 run_owned_item_reference_goal(DrawObjFull *obj) {
                 obj->moveSubStep[0] = 2;
             }
         } else {
-            set_single_actor_action_and_clear_substates(obj, 0);
-            set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
+            Partner_SetAction(obj, 0);
+            Partner_SetGoal(obj, 0);
             return 0;
         }
     }
@@ -139,31 +140,31 @@ s32 run_owned_item_reference_goal(DrawObjFull *obj) {
         obj->thinkTimer[0] = 0x96;
         if (dist <= 80.0f) {
             obj->thinkStep[0] = 2;
-            set_single_actor_action_and_clear_substates(obj, 9);
+            Partner_SetAction(obj, 9);
         } else {
             obj->thinkStep[0]++;
             pos = *(F3 *)p->pos;
             if (set_single_actor_navigation_destination(obj, pos.v, p->room) == -1) {
-                set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
+                Partner_SetGoal(obj, 0);
                 return 0;
             }
-            set_single_actor_action_and_clear_substates(obj, 2);
+            Partner_SetAction(obj, 2);
         }
         break;
     case 1:
         obj->navResult = advance_single_actor_navigation(obj);
         if (obj->navResult < 0) {
-            set_single_actor_action_and_clear_substates(obj, 0);
-            set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
+            Partner_SetAction(obj, 0);
+            Partner_SetGoal(obj, 0);
             return 0;
         }
         if (dist <= 80.0f) {
-            if (!test_single_actor_busy_state(obj)) {
+            if (!Partner_IsBusy(obj)) {
                 obj->thinkStep[0]++;
-                set_single_actor_action_and_clear_substates(obj, 9);
+                Partner_SetAction(obj, 9);
             }
         } else if (obj->navResult == 1 && obj->aiStep == 0) {
-            set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
+            Partner_SetGoal(obj, 0);
         }
         break;
     case 2:
@@ -183,10 +184,10 @@ s32 run_owned_item_reference_goal(DrawObjFull *obj) {
     case 4:
         if (obj->motionKind != 0x15 && obj->aiStep == 0) {
             obj->inventoryEvents = 0xF;
-            if (service_inventory_event_mask(obj)) {
+            if (Partner_ServiceInventoryEvents(obj)) {
                 return 1;
             }
-            set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
+            Partner_SetGoal(obj, 0);
         }
         break;
     }
@@ -205,8 +206,8 @@ void request_reference_facing_669340(DrawObjFull *obj) {
     switch (obj->moveSubStep[0]) {
     case 0:
         obj->wantHeading = get_yaw_between_points(obj->pos, p->pos);
-        r = derive_actor_steering_mode(obj, -2);
-        if ((u16)((u16)((u16)obj->unk92 - obj->wantHeading) + 0x4000) < 0x8000) {
+        r = Partner_PickHeading(obj, -2);
+        if ((u16)((u16)((u16)obj->rot[1] - obj->wantHeading) + 0x4000) < 0x8000) {
             r = -1;
             if (Char_StartPickUp(obj, obj->wantItem) == 0) {
                 obj->moveSubStep[0]++;
@@ -224,7 +225,7 @@ void request_reference_facing_669340(DrawObjFull *obj) {
         break;
     case 2:
         if (obj->motionKind != 9) {
-            set_single_actor_action_and_clear_substates(obj, 0);
+            Partner_SetAction(obj, 0);
         }
         break;
     }
@@ -236,7 +237,7 @@ void request_reference_facing_669340(DrawObjFull *obj) {
    item 0x131) when the player is in danger with health under that share; with the player's
    0xBA0 bit 0 set, the first of slots 0xA-0x12 holding item 0x12D. 1 with *item set, or 0.
    Both games. */
-s8 select_single_character_seven_item_for_other_actor_candidate(DrawObjFull *obj, DrawObjFull *player, u8 *item) {
+s8 Partner_PickHealingItem(DrawObjFull *obj, DrawObjFull *player, u8 *item) {
     u8 *slots;
     f32 lim;
     u8 k;
@@ -251,12 +252,12 @@ s8 select_single_character_seven_item_for_other_actor_candidate(DrawObjFull *obj
         return 0;
     }
 #endif
-    if (obj->character != 7) {
+    if (obj->character != CHARACTER_CINDY) {
         return 0;
     }
     slots = obj->extraItems;
     lim = player->maxHp * D_006E6EE4[0] / 100.0f;
-    if (!(player->status & 8) && player->condition == 2 && player->hp > 0 &&
+    if (!(player->status & 8) && player->condition == CONDITION_DANGER && player->hp > 0 &&
         player->hp < lim) {
         k = slots[0x1C];
         if (k != 0 && gRoomItems[k].active != 0 && gRoomItems[k].itemId == 0x131) {
@@ -281,7 +282,8 @@ s8 select_single_character_seven_item_for_other_actor_candidate(DrawObjFull *obj
     return 0;
 }
 
-/* Moving step: admit_resource_disassociation_action_and_clear_matching_current_equipment_candidate (action 0x15) facing player 0.
+/* Moving step: admit_item_action_24_and_put_away_hand (action 0x15) facing
+   player 0.
    Both games. */
 void request_reference_facing_669270(DrawObjFull *obj) {
     DrawObjFull *me = &gPlayers[0];
@@ -289,7 +291,7 @@ void request_reference_facing_669270(DrawObjFull *obj) {
     obj->unkFF2[0] = 0;
     switch (obj->moveSubStep[0]) {
     case 0:
-        admit_resource_disassociation_action_and_clear_matching_current_equipment_candidate(obj, obj->unk108C[0]);
+        admit_item_action_24_and_put_away_hand(obj, obj->unk108C[0]);
         if (obj->motionKind == 0x15) {
             obj->moveSubStep[0]++;
         }
@@ -299,14 +301,14 @@ void request_reference_facing_669270(DrawObjFull *obj) {
     case 2:
         obj->unkFF2[0] = 1;
         if (obj->motionKind != 0x15) {
-            set_single_actor_action_and_clear_substates(obj, 0);
+            Partner_SetAction(obj, 0);
         }
         break;
     }
     apply_actor_steering_flags(obj, -1);
 }
 
-/* Moving step: admit_target_actor_resource_use_set_turn_delta_and_apply_effect_candidate on player 0 (action 0x12) with Partner_QueueAdLib 0xC.
+/* Moving step: Char_UseItemOnCharacter on player 0 (action 0x12) with Partner_QueueAdLib 0xC.
    Both games. */
 void run_single_reference_request_6694c0(DrawObjFull *obj) {
     DrawObjFull *me = &gPlayers[0];
@@ -314,7 +316,7 @@ void run_single_reference_request_6694c0(DrawObjFull *obj) {
     obj->unkFF2[0] = 0;
     switch (obj->moveSubStep[0]) {
     case 0:
-        admit_target_actor_resource_use_set_turn_delta_and_apply_effect_candidate(obj, me, obj->wantItem);
+        Char_UseItemOnCharacter(obj, me, obj->wantItem);
         if (obj->motionKind == 0x12) {
             obj->moveSubStep[0]++;
             Partner_QueueAdLib(obj, 0xC);
@@ -326,8 +328,8 @@ void run_single_reference_request_6694c0(DrawObjFull *obj) {
     apply_actor_steering_flags(obj, -1);
 }
 
-/* The partner's step following the player: walks to it while it can (select_single_character_seven_item_for_other_actor_candidate), waits near it (within
-   80) for 300 frames and gives up; 1 while service_inventory_event_mask takes over.
+/* The partner's step following the player: walks to it while it can (Partner_PickHealingItem), waits near it (within
+   80) for 300 frames and gives up; 1 while Partner_ServiceInventoryEvents takes over.
    Both games. */
 s32 run_char_reference_item_goal(DrawObjFull *obj) {
     s32 quit = 0;
@@ -339,15 +341,15 @@ s32 run_char_reference_item_goal(DrawObjFull *obj) {
     if (test_single_actor_goal_interruption_mask(obj, 0xF86)) {
         quit = 1;
     }
-    if (test_other_single_actor_busy_state((s32)obj, p)) {
+    if (Partner_OtherIsBusy((s32)obj, p)) {
         quit = 1;
     }
     if (p->room != obj->room) {
         quit = 1;
     }
     if (quit) {
-        set_single_actor_action_and_clear_substates(obj, 0);
-        set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
+        Partner_SetAction(obj, 0);
+        Partner_SetGoal(obj, 0);
         return 0;
     }
     quit = 0;
@@ -356,35 +358,35 @@ s32 run_char_reference_item_goal(DrawObjFull *obj) {
         obj->thinkTimer[0] = 300;
         if (dist <= 80.0f) {
             obj->thinkStep[0] = 2;
-            set_single_actor_action_and_clear_substates(obj, 0xA);
+            Partner_SetAction(obj, 0xA);
         } else {
             obj->thinkStep[0]++;
             pos = *(F3 *)p->pos;
             if (set_single_actor_navigation_destination(obj, pos.v, p->room) == -1) {
-                set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
+                Partner_SetGoal(obj, 0);
                 return 0;
             }
-            set_single_actor_action_and_clear_substates(obj, 2);
+            Partner_SetAction(obj, 2);
         }
         break;
     case 1:
-        if (select_single_character_seven_item_for_other_actor_candidate(obj, p, &item) == 0) {
+        if (Partner_PickHealingItem(obj, p, &item) == 0) {
             quit = 1;
             break;
         }
         obj->navResult = advance_single_actor_navigation(obj);
         if (obj->navResult < 0) {
-            set_single_actor_action_and_clear_substates(obj, 0);
-            set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
+            Partner_SetAction(obj, 0);
+            Partner_SetGoal(obj, 0);
             return 0;
         }
         if (dist <= 80.0f) {
-            if (!test_single_actor_busy_state(obj)) {
+            if (!Partner_IsBusy(obj)) {
                 obj->thinkStep[0]++;
-                set_single_actor_action_and_clear_substates(obj, 0xA);
+                Partner_SetAction(obj, 0xA);
             }
         } else if (obj->navResult == 1 && obj->aiStep == 0) {
-            set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
+            Partner_SetGoal(obj, 0);
         }
         break;
     case 2:
@@ -398,7 +400,7 @@ s32 run_char_reference_item_goal(DrawObjFull *obj) {
     case 3:
         if (obj->motionKind != 0x12) {
             obj->inventoryEvents = 0xF;
-            if (service_inventory_event_mask(obj)) {
+            if (Partner_ServiceInventoryEvents(obj)) {
                 return 1;
             }
             quit = 1;
@@ -406,8 +408,8 @@ s32 run_char_reference_item_goal(DrawObjFull *obj) {
         break;
     }
     if (quit) {
-        set_single_actor_action_and_clear_substates(obj, 0);
-        set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
+        Partner_SetAction(obj, 0);
+        Partner_SetGoal(obj, 0);
     }
     return 0;
 }

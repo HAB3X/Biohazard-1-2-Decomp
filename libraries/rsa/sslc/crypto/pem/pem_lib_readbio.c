@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > crypto > pem > pem_lib_readbio.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > pem > pem_lib_readbio.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (pem_lib_readbio.c).
    PEM_read_bio: reads one PEM block, returning its name, header lines and decoded bytes. */
 

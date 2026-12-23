@@ -6,6 +6,7 @@
 
 #include "common.h"
 #include "actor_steps_f2.h"
+#include "enums/actor_type.h"
 
 /* The word at 0x4912B8 (symbol D_0048BF78). It is read at its address: using the symbol changes the original's code. */
 #define gPartnerZoneLock (*(s32 *)0x4912B8)
@@ -18,7 +19,7 @@
    File 2 only. */
 s32 handle_zone_action_phase(ActorD *a) {
     if (Char_DoZoneAction(a, 0) != 0) {
-        serialize_actor_state_message_candidate(a, 3);
+        Char_SendUpdate(a, 3);
         return 1;
     }
     if (a->unkBB4 != 0) {
@@ -39,7 +40,7 @@ s32 handle_zone_action_phase(ActorD *a) {
         a->act[3] = 0;
         Char_SaveStart(a);
         Char_StartMotion(a, 0x2050, 0.0f, 10.0f);
-        activate_actor_animation_track_banks(a);
+        Actor_SetTrackRestartMarks(a);
         return 1;
     }
     if (a->unkF88 & 0x20) {
@@ -53,7 +54,7 @@ s32 handle_zone_action_phase(ActorD *a) {
 /* For a player (type 0), runs the zone and idle checks; returns 1 when they start an action.
    File 2 only. */
 s32 check_player_zones_and_idle(DrawObjFull *o) {
-    if (o->type == 0 && Char_CheckZonesAndIdle(o)) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o)) {
         return 1;
     }
     return 0;

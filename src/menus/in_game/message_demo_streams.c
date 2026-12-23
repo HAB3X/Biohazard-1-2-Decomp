@@ -13,6 +13,11 @@
 #include "gamedecl.h"
 #include "map_state.h"
 #include "demo_streams.h"
+#include "collection_f2.h"
+#include "room_change_decls.h"
+#include "engine_starting_up_decls.h"
+#include "sce.h"
+#include "menus_in_game_decls.h"
 
 /* Per scenario, its demo streams by message key. */
 typedef struct {
@@ -24,23 +29,15 @@ typedef struct {
     s32 room;           /* the scenario number; negative ends the list */
     DemoName *names;    /* NULL key ends it */
 } DemoRoom;
-extern char D_0070D868[]; /* "%02d_%02d_%d" */
-extern char D_0070D878[]; /* "%s%s.adx" */
-extern char D_0070D888[]; /* "demo\\" */
 extern DemoRoom D_006FE340[];
-s32 sprintf(char *dst, const char *fmt, ...);
-s32 strcmp(const char *a, const char *b);
-void select_stream_backend_afs_entry_by_name(s32 slot, const char *name);
-void restart_stream_backend(s32 n);
-void pause_ADXT_channel(s32 n);
 char *find_demo_stream_name(char *key);
 
 /* Starts the demo stream of the message that plays: builds its key from the message numbers and speaker, finds the
-   stream's file name and prepares channel 1 to play demo\<name>.adx. File 1 only.
+   stream's file name and prepares channel 1 to play demo\<name>.adx.
    File 1 only. */
 void prepare_message_demo_stream(void) {
-    char file[0x80];
-    char key[0x80];
+    char file[128];
+    char key[128];
     char *name;
 
     sprintf(key, D_0070D868, gMsgWork.a, gMsgWork.b, gMsgWork.who);
@@ -82,8 +79,8 @@ char *find_demo_stream_name(char *key) {
    File 2), then restarts the channel and pauses it so all the streams are ready to start together.
    Both games. */
 void select_demo_streams_for_messages(void) {
-    char buf2[0x80];
-    char buf1[0x80];
+    char buf2[128];
+    char buf1[128];
     char *name;
     s32 i;
 

@@ -221,7 +221,11 @@ def main():
     if a.tools_only or (a.compilers and not a.versions):
         return
     keys = list(versions) if (not a.versions or "all" in a.versions) else a.versions
+    regional = {name for v in versions.values() for name in v["releases"]} - set(versions)
     for k in keys:
+        if k in regional:
+            sys.exit(f"{k} is not built here yet: tools/us_gameplay.py and tools/region_objects.py link the same C "
+                     "against the US and PAL discs (docs/VERSIONS.md, docs/BYTEMATCH.md)")
         if k not in versions:
             sys.exit(f"unknown version {k}; known: {', '.join(versions)}")
         configure(k, versions[k])

@@ -3,27 +3,13 @@
    screens fewer and another keyboard call). */
 #include "common.h"
 #include "capcom/types_4.h"
-
-extern s32 gCtrl[];
-extern s32 D_003064D8[];
-extern s32 D_003064E8[];
-extern s32 gNetPad[];
-extern s32 D_0062DCD8[];
-extern s32 D_0062DCE0[];
-extern s8 D_0062E64A[];
-extern s8 f2_D_0062E23E[];
-void UsbKbd_Poll(void);
-void FrontEnd_ClearFlags(void);
-void LobbyPage_Reload(void);
-void func_005BC370(void);
-void func_005BC1E0(void);
-s32 LobbyConnect_RunStep(void);
-void FrontEnd_OpenGameStart(void);
-s32 Lobby_RunFrontEnd(void);
-void FrontEnd_LoadAssets(void);
-void menu_state3_step(void);
-void run_account_screens_frame(void);
-void AccountPage_Run(void);
+#include "prompt_wait_step.h"
+#include "lobby_accounts_and_records_decls.h"
+#include "online_lobby_decls.h"
+#include "online_lobby_keyboard_decls.h"
+#include "online_lobby_menus_decls.h"
+#include "online_lobby_rooms_and_floors_decls.h"
+#include "lobby_frame_f2_decls.h"
 
 /* The lobby's frame: takes the pad words, then runs the current lobby screen (0 to 10, or 23). Only screen 5
    passes its result on.
@@ -34,7 +20,7 @@ s32 Lobby_RunFrame(void) {
     D_0062DCD8[0] = gCtrl[0];
     gNetPad[0] = D_003064D8[0];
     D_0062DCE0[0] = D_003064E8[0];
-    switch (D_0062E64A[0]) {
+    switch (gLobbyScreen[0]) {
     case 6:
         AccountPage_Run();
         break;
@@ -42,7 +28,7 @@ s32 Lobby_RunFrame(void) {
         run_account_screens_frame();
         break;
     case 3:
-        menu_state3_step();
+        Menu_State3Step();
         break;
     case 0:
         FrontEnd_LoadAssets();
@@ -56,7 +42,7 @@ s32 Lobby_RunFrame(void) {
     case 5:
         return LobbyConnect_RunStep();
     case 8:
-        func_005BC1E0();
+        InetDisconnect_Run();
         break;
     case 9:
         func_005BC370();

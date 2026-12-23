@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* BOTH GAMES | libraries > rsa > sslc > copy in netdnas > func_00BA0C08.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BA0C08.c */
 /* netdnas: checks an object's signature: encodes it, hashes the bytes with the algorithm's digest and verifies the
    signature with the public key. Returns 1, 0 for a bad signature, -1 on error. PAL ASN1_verify, adapted from SSLeay
    0.9.1b, crypto/asn1/a_verify.c. See THIRD_PARTY.md. */

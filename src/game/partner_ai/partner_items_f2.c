@@ -64,7 +64,7 @@ s32 Partner_TakeItem(DrawObjFull *o, s32 kind, s16 place) {
 
     room = Char_GetItemRoom(o);
     extra = o->character == CHARACTER_YOKO
-            ? (s16)count_category_special_bank_capacity_for_active_resource_content_candidate(o, (u8)kind) : 0;
+            ? (s16)Char_ExtraRoomForItem(o, (u8)kind) : 0;
     if ((u8)kind == 0) {
         return 0;
     }
@@ -87,7 +87,7 @@ s32 Partner_TakeItem(DrawObjFull *o, s32 kind, s16 place) {
                 }
             }
         }
-        if (from != 0 && remove_actor_inventory_reference_and_detach_selected_instances_candidate(o, drop) == 0) {
+        if (from != 0 && Char_LetGoOfItem(o, drop) == 0) {
             ItemSlot_UseUp(drop);
             how = from;
         }

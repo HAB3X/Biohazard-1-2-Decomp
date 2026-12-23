@@ -2,7 +2,7 @@
 /* The pool of effects (File 2): queueing the effects of both lists for drawing, and pushing a part toward the
    camera. */
 
-/* File 2's own functions (no File 1 twin) in GAME.BIN that compile from the C of File 1's tarpad01_f1.c: two calls
+/* File 2's own functions (no File 1 twin) in GAME.BIN that compile from the C of the engine's tarpad01.c: two calls
    each.
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
    contributors; LICENSES/borrowed-mh1.txt): src/main/fl/tarpad01.c. */
@@ -24,15 +24,14 @@
 #include "actor_f2.h"
 #include "vu0.h"
 #include "effect_pool.h"
+#include "dog_f1.h"
+#include "engine_maths_decls.h"
+#include "game_effects_pool_decls.h"
 
 extern RenderWork *gRenderWorkHead;
-extern u8 func_00343330[];
+extern u8 Effect_DrawCallback[];
 void Effect_QueuePictureDraw();
-s32 Camera_IsPointOnScreen(f32 *pos);
-extern RenderWork *D_24AF94;
 void add_matrix_translation_xyz(Mat44 *m, f32 x, f32 y, f32 z);
-s32 DrawCb_AddByDepth(void *fn, void *arg, s32 depth);
-void PointToPoint(f32 *out, f32 *a, f32 *b);
 typedef struct {
     u8 pad[0x24];
     Vec3 v;
@@ -106,7 +105,7 @@ void Effect_QueueList0F2(void) {
                             *py += rw->unk1F0->pos[1];
                             *pz += rw->unk1F0->pos[2];
                         }
-                        DrawCb_AddByCameraDistance(func_00343330, rw, pos);
+                        DrawCb_AddByCameraDistance(Effect_DrawCallback, rw, pos);
                     }
                 } else if (Camera_IsPointOnScreen(rw->pos) == 1) {
                     Effect_QueuePictureDraw(rw);
@@ -149,9 +148,9 @@ void Effect_QueueList1(void) {
                 }
                 *pw = 1.0f;
                 if (rw->flags & 0x10000) {
-                    DrawCb_AddByDepth(func_00343330, rw, 0);
+                    DrawCb_AddByDepth(Effect_DrawCallback, rw, 0);
                 } else {
-                    DrawCb_AddByCameraDistance(func_00343330, rw, pos);
+                    DrawCb_AddByCameraDistance(Effect_DrawCallback, rw, pos);
                 }
             }
             rw = rw->next;

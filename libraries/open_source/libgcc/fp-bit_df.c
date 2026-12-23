@@ -1,4 +1,4 @@
-// cc: ee-gcc2.96 -O2 -G0 -DFLOAT_BIT_ORDER_MISMATCH -DUS_SOFTWARE_GOFAST -DFINE_GRAINED_LIBRARIES -DL_compare_df
+// cc: ee-gcc2.96 -O2 -G0 -DUS_SOFTWARE_GOFAST -DFINE_GRAINED_LIBRARIES -DL_compare_df
 /* BOTH GAMES | libraries > open source > libgcc > fp-bit_df.c */
 /* GCC 2.95.2, gcc/config/fp-bit.c: the software floating point Outbreak's libgcc was built from. With Sony's
    ee-gcc 2.96 and the flags on line 1 it gives the game's bytes for dpcmp (double). FINE_GRAINED_LIBRARIES and

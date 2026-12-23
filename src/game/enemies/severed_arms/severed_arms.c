@@ -4,29 +4,21 @@
 #include "common.h"
 #include "severed_arms.h"
 #include "ver.h"
+#include "enemy_update.h"
+#include "game_enemies_severed_arms_decls.h"
+#include "enums/act_severed_arms.h"
 
-extern void (*D_0023B270[2])(Thing *t);
-extern void (*D_0023B278[2])(Thing *t);
-extern void (*D_0023B254[2])(Thing *t);
-extern void (*D_0023B258[2])(Thing *t);
-void activate_actor_animation_track_banks(Thing *t);
-s32 Thing_TakeCandidateTarget(Thing *t);
-extern void (*D_0023B240[2])(Thing *t);
 void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, u8 b);
-void SeveredArms_SetMotion(Thing *t, s32 motion);
-u16 random_number(s32 n);
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-s16 func_00346C50(const f32 *a, const f32 *b);
-void refresh_actor_control_and_store_explicit_substate_candidate(Thing *t, s32 step);
+s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
 
 typedef struct {
     u8 pad[0x10];
     s16 timer;
-} TimerView;
+} SeveredTimerView;
 
 /* Hides the actor, sets its flags and byte 0x32 to 0xFF, then runs the handler for its current phase.
    Both games. */
-void tick_actor_6edec0_primary_one_secondary(Thing *t) {
+void SeveredArms_HiddenIdleStep(Thing *t) {
     t->noHitTimer = 0xFF;
     t->enemyFlags |= 0x209;
     t->visible = 0;
@@ -39,26 +31,26 @@ void SeveredArms_StartIdlePhase(Thing *t) {
     t->act[2]++;
     t->timer2 = 0x1E;
     SeveredArms_SetMotion(t, random_number(1) % 3);
-    activate_actor_animation_track_banks(t);
+    Actor_SetTrackRestartMarks(t);
 }
 
 /* Plays a random sound on a timer and starts the actor's reaction when a target comes within 500 units.
    Both games. */
-void tick_actor_6edec0_idle_timer_sound(Thing *t) {
-    TimerView *v = (TimerView *)t;
+void SeveredArms_IdleUntilNear(Thing *t) {
+    SeveredTimerView *v = (SeveredTimerView *)t;
 
     if (--v->timer <= 0) {
         v->timer = VER(0x1E, 0x96);
         request_spatial_actor_sound_bank12(t, random_number(1) % 2 + 0x32, 0);
     }
-    if (Thing_PickTarget(t, 0xFA) != 0 && t->target != NULL && t->targetDist <= 500.0f) {
-        func_006BBB60(t, 2, 0);
+    if (Enemy_PickTarget(t, 0xFA) != 0 && t->target != NULL && t->targetDist <= 500.0f) {
+        SeveredArms_StartAction(t, 2, 0);
     }
 }
 
 /* Hides the actor, sets its flags and byte 0x32 to 0xFF, then runs the handler for its current phase.
    Both games. */
-void tick_actor_6edec0_primary_one_states(Thing *t) {
+void SeveredArms_HiddenWaitStep(Thing *t) {
     t->noHitTimer = 0xFF;
     t->enemyFlags |= 0x209;
     t->visible = 0;
@@ -73,11 +65,11 @@ void SeveredArms_StartWaitPhase(Thing *t) {
 
 /* Counts down the actor's wait and, once it is over and a target is within 500 units, puts the actor in action 2.
    Both games. */
-void tick_actor_6edec0_delayed_near_link(Thing *t) {
+void SeveredArms_WaitUntilNear(Thing *t) {
     if (t->timer1 <= 0) {
         t->timer1 = 0;
-        if (Thing_PickTarget(t, 0xFA) != 0 && t->target != NULL && t->targetDist <= 500.0f) {
-            func_006BBB60(t, 2, 0);
+        if (Enemy_PickTarget(t, 0xFA) != 0 && t->target != NULL && t->targetDist <= 500.0f) {
+            SeveredArms_StartAction(t, 2, 0);
         }
     } else {
         t->timer1--;
@@ -86,7 +78,7 @@ void tick_actor_6edec0_delayed_near_link(Thing *t) {
 
 /* Runs the handler for the actor's current substate when it has a target.
    Both games. */
-void dispatch_actor_6edec0_primary_two_only(Thing *t) {
+void SeveredArms_RunAttackAction(Thing *t) {
     if (t->target != NULL) {
         D_0023B248[t->act[1]](t);
     }
@@ -111,19 +103,19 @@ void SeveredArms_AppearPhase(Thing *t) {
    from 0 to 2.
    Both games. */
 void SeveredArms_SettlePhase(Thing *t) {
-    if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
         t->act[2]++;
         t->grabAnswer = 0;
         t->parts[33] &= 0xFE;
         t->timer1 = 0;
         SeveredArms_SetMotion(t, random_number(1) % 3);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
     }
 }
 
 /* Moves to the next phase, sets a one-second wait and sets the actor's stop bit.
    Both games. */
-void begin_actor_6edec0_interaction_wait(Thing *t) {
+void SeveredArms_StartGrabWait(Thing *t) {
     t->act[2]++;
     t->timer2 = 0x3C / gFrameStep;
     t->parts[33] |= 1;
@@ -132,7 +124,7 @@ void begin_actor_6edec0_interaction_wait(Thing *t) {
 /* Plays the actor's entry motion to its end and starts the next one; an actor whose 0xB1E is 6 goes straight to step
    5.
    Both games. */
-void tick_actor_6edec0_interaction_entry(Thing *t) {
+void SeveredArms_PlayHoldEntry(Thing *t) {
     if (t->grabAnswer == 6) {
         t->act[2] = 5;
         if (t->hasGoal != 0) {
@@ -143,7 +135,7 @@ void tick_actor_6edec0_interaction_entry(Thing *t) {
         t->noHitTimer = 0xFF;
         return;
     }
-    if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
         t->act[2]++;
         t->timer1 = 3;
         if (t->hasGoal != 0) {
@@ -151,13 +143,13 @@ void tick_actor_6edec0_interaction_entry(Thing *t) {
         } else {
             SeveredArms_SetMotion(t, 7);
         }
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
     }
 }
 
 /* Starts the actor's motion by its link state and moves it on when its animation and wait end.
    Both games. */
-void tick_actor_6edec0_interaction_repeat(Thing *t) {
+void SeveredArms_HoldVictim(Thing *t) {
     Thing *other = t->target;
     u8 link = t->grabAnswer;
 
@@ -181,7 +173,7 @@ void tick_actor_6edec0_interaction_repeat(Thing *t) {
         t->noHitTimer = 0xFF;
         return;
     }
-    if (tick_actor_animation_tracks_candidate(t, 1.0f) == 1) {
+    if (Actor_AdvanceMotionTracks(t, 1.0f) == 1) {
         if (--t->timer1 <= 0) {
             t->act[2] = 5;
             other->grabAnswer = 0x63;
@@ -208,11 +200,11 @@ void SeveredArms_HurtStep(Thing *t) {
         t->parts[33] |= 1;
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             if (gEnemySets[t->set].dead & 1) {
-                func_006BBB60(t, 4, 0);
+                SeveredArms_StartAction(t, 4, 0);
             } else {
-                func_006BBB60(t, 1, 1);
+                SeveredArms_StartAction(t, 1, 1);
             }
         }
         break;
@@ -221,7 +213,7 @@ void SeveredArms_HurtStep(Thing *t) {
 
 /* Runs the handler for the actor's current substate.
    Both games. */
-void func_006BBAA0(Thing *t) {
+void SeveredArms_RunStep(Thing *t) {
     D_0023B254[t->act[1]](t);
 }
 
@@ -248,7 +240,7 @@ void SeveredArms_ResetStep(Thing *t) {
         t->act[2]++;
         t->visible = 0;
         SeveredArms_SetMotion(t, 0);
-        t->act[0] = 1;
+        t->act[0] = SEVERED_ARMS_ACT_RUN_WAIT_ACTION;
         t->act[1] = 0;
         t->act[2] = 0;
         t->act[3] = 0;
@@ -259,36 +251,36 @@ void SeveredArms_ResetStep(Thing *t) {
 /* Action 1: keeps track of its target and runs the function of its current step. File 2 does not
    pick a target here.
    Both games. */
-void tick_actor_6edec0_primary_one_tracking(Thing *t) {
+void SeveredArms_RunWaitAction(Thing *t) {
     if (t->scripted != 1) {
         Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, t->unkD55);
     }
 #ifndef VERSION_F2
-    Thing_PickTarget(t, 0xFA0);
+    Enemy_PickTarget(t, 0xFA0);
 #endif
     D_0023B240[t->act[1]](t);
 }
 
 #ifdef VERSION_F2
 /* File 2 takes the target with its own routine. */
-s32 func_0057E600(Thing *t);
-#define Thing_TakeCandidateTarget func_0057E600
+s32 Enemy_TakeCachedTarget(Thing *t);
+#define Enemy_TakeCandidateTarget Enemy_TakeCachedTarget
 #endif
 
 /* Plays its motion until it touches someone, whom it then grabs (action 2, step 1). When its target stays 500 or more
    away for 300 frames it gives up (action 3). File 2 also sets enemy flag 0x2000 when it grabs, and takes the target
    with its own routine.
    Both games. */
-void tick_actor_6edec0_link_response(Thing *t) {
-    tick_actor_animation_tracks_candidate(t, 1.0f);
+void SeveredArms_ReachUntilTouch(Thing *t) {
+    Actor_AdvanceMotionTracks(t, 1.0f);
     if (t->grabAnswer == 1) {
-        if (Thing_TakeCandidateTarget(t) != 0) {
+        if (Enemy_TakeCandidateTarget(t) != 0) {
             if (t->hitWhere == 0) {
                 t->hasGoal = 0;
             } else {
                 t->hasGoal = 1;
             }
-            func_006BBB60(t, 2, 1);
+            SeveredArms_StartAction(t, 2, 1);
 #ifdef VERSION_F2
             t->enemyFlags |= 0x2000;
 #endif
@@ -297,7 +289,7 @@ void tick_actor_6edec0_link_response(Thing *t) {
         if (t->timer1 != 0) {
             if (--t->timer1 <= 0) {
                 t->parts[33] |= 1;
-                func_006BBB60(t, 3, 0);
+                SeveredArms_StartAction(t, 3, 0);
             }
         } else {
             t->timer1 = 300 / gFrameStep;
@@ -305,5 +297,5 @@ void tick_actor_6edec0_link_response(Thing *t) {
     }
 }
 #ifdef VERSION_F2
-#undef Thing_TakeCandidateTarget
+#undef Enemy_TakeCandidateTarget
 #endif

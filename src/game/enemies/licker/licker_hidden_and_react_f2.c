@@ -11,14 +11,12 @@
 #include "options.h"
 #include "item.h"
 #include "enemy_ai.h"
+#include "giant_spider_decls.h"
+#include "enums/act_licker.h"
 
-extern EnemySet gEnemySets[];
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
 
-extern u8 gFrameStep;
 
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-void request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(Thing *o, s32 motion, f32 start);
+void Licker_SetMotionF2(Thing *o, s32 motion, f32 start);
 
 /* Action 5, step 4. Stays hidden until its enemy set is released, then shows (motion 6) for a number of seconds set
    by the room, tells the others and hides again.
@@ -38,8 +36,8 @@ void Licker_HiddenSignalStep(Thing *t) {
         if (gEnemySets[t->set].released != 0) {
             t->act[2]++;
             t->visible = 1;
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(t, 6, 0.0f);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Licker_SetMotionF2(t, 6, 0.0f);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
             t->timer1 = t->params[5] * 60 / gFrameStep;
         }
         break;
@@ -50,9 +48,9 @@ void Licker_HiddenSignalStep(Thing *t) {
             t->act[2]++;
             FIELD(t, u8, 0xC48) = 6;
             gEnemySets[t->set].hiddenStep = 6;
-            conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x32);
+            Enemy_SendChangedMessage(t, 0x32);
         }
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     case 3:
         t->visible = 0;
@@ -66,10 +64,10 @@ void Licker_HiddenSignalStep(Thing *t) {
 void Licker_PickIdleStep(Thing *t) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
-    t->act[0] = 1;
+    t->act[0] = LICKER_ACT_RUN_MOVING_ACTION;
     t->act[2] = 0;
     t->act[3] = 0;
-    if (t->act[0] == 1 && t->act[1] == 0) {
+    if (t->act[0] == LICKER_ACT_RUN_MOVING_ACTION && t->act[1] == 0) {
         switch (random_number(1) & 7) {
         case 0:
         case 1:
@@ -93,7 +91,7 @@ void Licker_PickIdleStep(Thing *t) {
     if (t->motion == 4 || t->motion == 5) {
         t->act[2] = 10;
     }
-    Licker_SetStepTimersF2(t);
+    Licker_SetStepTimers(t);
     t->tellOthers = 7;
 }
 
@@ -113,15 +111,18 @@ void Licker_ReactToTarget(Thing *t) {
     if (pick < 0) {
         return;
     }
-    if (t->act[0] == 1 && (pick == 1 || pick == 3) && (t->targetAngle < -0x800 || t->targetAngle > 0x800)) {
+    if (t->act[0] == LICKER_ACT_RUN_MOVING_ACTION && (pick == 1 || pick == 3) &&
+        (t->targetAngle < -0x800 || t->targetAngle > 0x800)) {
         t->act[3] = t->act[1];
         t->act[1] = 4;
     }
-    if (t->act[0] == 1 && t->act[1] != 2 && t->act[1] != 10 && (t->motion == 4 || t->motion == 5)) {
+    if (t->act[0] == LICKER_ACT_RUN_MOVING_ACTION && t->act[1] != 2 && t->act[1] != 10 &&
+        (t->motion == 4 || t->motion == 5)) {
         t->act[2] = 10;
-    } else if (t->act[0] == 2 && (t->act[1] == 1 || t->act[1] == 2) && t->motion != 4 && t->motion != 5) {
+    } else if (t->act[0] == LICKER_ACT_RUN_ATTACK_ACTION && (t->act[1] == 1 || t->act[1] == 2) && t->motion != 4 &&
+               t->motion != 5) {
         t->act[2] = 12;
     }
-    Licker_SetStepTimersF2(t);
+    Licker_SetStepTimers(t);
     t->tellOthers = 7;
 }

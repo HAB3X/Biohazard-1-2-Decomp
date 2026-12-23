@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > copy in netdnas > func_00BCAF18.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BCAF18.c */
 /* netdnas: classifies a certificate and key: 0 RSA, 2 DSA, 3 or 4 Diffie-Hellman signed with RSA or DSA, -1
    otherwise. Adapted from OpenSSL_0_9_2b, ssl/s3_both.c (ssl_cert_type). See THIRD_PARTY.md. */
 /* Copyright (C) 1995-1998 Eric Young (eay@cryptsoft.com)

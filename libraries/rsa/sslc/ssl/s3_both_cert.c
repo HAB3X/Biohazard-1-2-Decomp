@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > ssl > s3_both_cert.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_both_cert.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_both_cert.c).
    ssl_cert_type and ssl_verify_alarm_type: which key slot a certificate belongs to, and the alert for a verification
    error. */

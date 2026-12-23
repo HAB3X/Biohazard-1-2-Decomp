@@ -18,12 +18,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `FlagWord_SetTold` | Sets bit `bit` of column `col` and tells the other players |
 | `FlagWord_ClearTold` | Clears bit `bit` of column `col` and tells the other players |
 | `Door_ClearInUseTold` | Clears the in-use bit (column 3) of door `bit` in room `row` and tells the other players |
-| `func_00540750` | For character o leaving the door it stood at (o->doorId): when it is our player, clears the in-use bit of that door in the current room and, when the door's ... |
+| `Door_ReleaseForPlayer` | For character o leaving the door it stood at (o->doorId): when it is our player, clears the in-use bit of that door in the current room and, when the door's ... |
 | `Actor_QueueReaction` | Queues reaction `code` for the actor: Char_StartReaction (player.c) runs the reaction table's function for it |
-| `Door_EndInteraction` | Ends a character's interaction at a door when the door has a record: clears the in-use bits of the door and of the one it leads to (as func_00540750 does), ... |
+| `Door_EndInteraction` | Ends a character's interaction at a door when the door has a record: clears the in-use bits of the door and of the one it leads to (as Door_ReleaseForPlayer ... |
 | `Door_EndInteractionAdapter` | Calls Door_EndInteraction and nothing else (the original has this one-line function between two others) |
 | `Actor_QueueDoorReaction` | Queues reaction 0x12 when the actor's door has a record, otherwise 0x27 when the door is not open; does nothing when the actor's door action is 0x2A, 0x2B or ... |
-| `Switch_ShowState` | Plays switch `chan` of the room as its flag says (bit `chan` of column 4): animation 0x1D when it is set, 0xC when it is clear |
+| `Switch_PlayByFlag` | Plays switch `chan` of the room as its flag says (bit `chan` of column 4): animation 0x1D when it is set, 0xC when it is clear |
 | `Door_ChooseSoundCode` | Returns the sound code for a door model slot (0: 0xB, 1: 0xD), plus 8 when the model's kind (D_00472F10) is 1 |
 | `Lockpick_RollProgress` | How far one use of a lock-pick wears a lock down: a random number from 0 up to the limit that table D_006E3850 gives for the game's difficulty (the low 2 ... |
 

@@ -19,16 +19,14 @@
 #include "task.h"
 #include "model.h"
 #include "route_packet.h"
+#include "room_model_task.h"
+#include "game_flow_flags_and_messages_decls.h"
 
 /* An enemy set's work on its way between rooms. */
-s8 Enemy_PickRoutePoint(f32 *pos, s8 to, s8 from);
 
 /* The room's animated textures and such (D_00470090). */
-extern u8 D_00470090[0x6D40];
 extern u8 *D_006ED840[];        /* the switch animations */
 extern u8 D_006ED780[][2];
-void *Zone_FindDoor(u8 id);
-void bind_model_slot_to_external_pose_and_copy_current_pose(u8 k, Mat44 *m);
 
 /* Samples an enemy set's arrival point, sends packet 0x3A to other players, and refreshes its active enemy.
    Both games. */
@@ -64,7 +62,7 @@ void start_door_slot_program_from_zone(u8 slot) {
             s->prog = 0x1C;
             break;
         }
-        bind_model_slot_to_external_pose_and_copy_current_pose(model, &s->pose);
+        bind_model_slot_to_pose(model, &s->pose);
         s->doorModel = model;
         s->active = 1;
         s->visible = 1;

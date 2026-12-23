@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > sprite2d.h */
 #ifndef SPRITE2D_H
 #define SPRITE2D_H
 

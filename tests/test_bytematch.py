@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import bytematch
+import outbreak_regions
 import us_gameplay
 from region_progress import baseline, digest, game_rows, inventory, gameplay_tools, verified_inventory
 from outbreak_report import classify, report, units_for
@@ -318,9 +319,9 @@ class ReportTests(unittest.TestCase):
     def test_regional_enemy_turn_constants_have_distinct_symbols(self):
         flags = us_gameplay.regional_flags
         root = "src/game/enemies/"
-        self.assertEqual(flags(root + "zombie/zombie_13_f2.c"), flags(root + "zombie/zombie_steps.c"))
+        self.assertEqual(flags(root + "zombie/zombie_chase_f2.c"), flags(root + "zombie/zombie_steps.c"))
         names = {flags(root + file).split("-DkTwoPi=")[1] for file in (
-            "zombie/zombie_steps.c", "giant_bee/flight.c", "type_30/type_30_4.c", "type_30/flight.c")}
+            "zombie/zombie_steps.c", "giant_bee/flight.c", "type_30/enemy30_chase_and_roam.c", "type_30/flight.c")}
         self.assertEqual(len(names), 4)
 
     def test_retail_assembly_uses_project_classification(self):
@@ -330,9 +331,42 @@ class ReportTests(unittest.TestCase):
                 {"kernel_call": [], "unknown": []}, set(), set())):
             text = Path(d) / "text.s"
             text.write_text("nonmatching kernel_call, 0x4\n/* 0 00100000 00000000 */ syscall\n"
-                            "nonmatching unknown, 0x4\n/* 4 00100004 00000000 */ nop\n")
+                            "nonmatching unknown, 0x4\n/* 4 00100004 03E00008 */ jr $ra\n")
             rows, _, _ = bytematch.inventory("f2.main", [text], {}, cfg, [])
         self.assertEqual([r["status"] for r in rows], ["handwritten", "original"])
+
+    def test_manifest_is_compressed_and_reproducible(self):
+        manifest = {"inputs": "0" * 64, "SLPM_654.28": {"tables": {"main": [dict(name="f", address=16, size=4)]}}}
+        with TemporaryDirectory() as d:
+            bytematch.write_manifest(Path(d), manifest)
+            first = (Path(d) / bytematch.MANIFEST).read_bytes()
+            bytematch.write_manifest(Path(d), manifest)
+            self.assertEqual((Path(d) / bytematch.MANIFEST).read_bytes(), first)
+            self.assertEqual(first[:2], b"\x1f\x8b")
+            self.assertEqual(bytematch.read_manifest(Path(d)), manifest)
+
+    def test_missing_manifest_says_how_to_make_it(self):
+        with self.assertRaises(SystemExit) as said:
+            bytematch.read_manifest(bytematch.ROOT / "config" / "no-such-folder")
+        self.assertIn("tools/bytematch.py build", str(said.exception))
+
+    def test_nop_padding_is_no_function(self):
+        cfg = {"segments": [{"type": "code", "start": 0, "vram": 0x100000,
+                             "subsegments": [[0, "asm"], [16, "bss"]]}]}
+        with TemporaryDirectory() as d, patch.object(bytematch, "source_index", return_value=(
+                {"func_00100000": [], "unknown": []}, set(), set())):
+            text = Path(d) / "text.s"
+            text.write_text("nonmatching func_00100000, 0x8\n/* 0 00100000 00000000 */ nop\n"
+                            "/* 4 00100004 00000000 */ nop\n"
+                            "nonmatching unknown, 0x8\n/* 8 00100008 03E00008 */ jr $ra\n"
+                            "/* C 0010000C 00000000 */ nop\n")
+            rows, units, _ = bytematch.inventory("f2.main", [text], {}, cfg, [])
+        self.assertEqual([r["status"] for r in rows], ["padding", "original"])
+        doc = report(units)
+        bytematch.validate(doc)
+        self.assertEqual(doc["measures"]["total_functions"], 1)
+        self.assertEqual(doc["measures"]["total_code"], "16")
+        self.assertNotIn("func_00100000", [f["name"] for u in doc["units"] for f in u["functions"]])
 
     def test_file1_pal_keeps_a_single_layout_per_source(self):
         def entry(source, name, start, target):
@@ -362,24 +396,15 @@ class ReportTests(unittest.TestCase):
         with patch.object(us_gameplay, "find_placements", placed):
             selected = us_gameplay.file1_pal([early], [], [pal, extra], b"", 0, 0)
         self.assertEqual(selected, [pal])
-        with self.assertRaises(ValueError):
-            list(us_gameplay.compile_gameplay("f2", {}, pal_actors=True))
 
-    def test_file2_pal_uses_one_object_per_source(self):
-        def variant(name, src, obj):
-            return us_gameplay.Function(name, src, Path(obj), bytes(32), [], b"", set())
-
-        src = "src/game/player/player_4.c"
-        us = variant("update", src, "us.o")
-        other = variant("other", "src/game/player/player.c", "other.o")
-        caller = variant("caller", src, "us.o")
-        pal = variant("update", src, "pal.o")
-        with patch.object(us_gameplay, "compile_gameplay", return_value=[pal]) as compile_pal:
-            chosen = us_gameplay.file2_pal([us, caller, other], {})
-        compile_pal.assert_called_once_with("f2", {}, pal_sources={src})
-        self.assertEqual(chosen, [other, pal])
-        with self.assertRaises(ValueError):
-            list(us_gameplay.compile_gameplay("f1", {}, pal_sources={src}))
+    def test_each_regional_disc_is_built_with_its_release_names(self):
+        self.assertEqual(outbreak_regions.regional_discs("PAL"), ["SLES_515.89", "SLES_533.19"])
+        self.assertEqual(outbreak_regions.defines("SLES_533.19"),
+                         ["-DVERSION_F2", "-DVERSION_F2_PAL", "-DNETFRONT_REGIONAL"])
+        self.assertEqual(outbreak_regions.defines("SLUS_207.65_v2.00"),
+                         ["-DVERSION_F1", "-DVERSION_F1_US", "-DVERSION_F1_US_V2_00"])
+        self.assertNotEqual(outbreak_regions.defines("SLUS_207.65_v1.01"),
+                            outbreak_regions.defines("SLUS_207.65_v2.00"))
 
     def test_regional_gameplay_donors(self):
         row = dict(source="src/game/player/player.c", status="shared", draft="False")

@@ -20,10 +20,11 @@ import csource  # noqa: E402
 import folders  # noqa: E402
 import game_lines  # noqa: E402
 import todo  # noqa: E402
+import versions  # noqa: E402
 import where  # noqa: E402
 
 # A skip note can be the function's only comment. game_lines then ends it with the game that uses this copy.
-MARK = re.compile(r"/\* NOT USED BY FILE [12]: [^\n]*?(?:\n   File [12] only\.)? \*/\n")
+MARK = re.compile(rf"/\* NOT USED BY FILE [12]: [^\n]*?(?:\n   {versions.LINE})? \*/\n")
 
 SHOWN = 10
 
@@ -75,7 +76,8 @@ def marked(path, text, lines):
                 at = min(at, start)
             if not block or game_lines.TRICK_NOTE.match(rows[block[0]].strip()):
                 other = "f1" if line.startswith("/* NOT USED BY FILE 2:") else "f2"
-                line = "\n".join(game_lines.ended([line.rstrip()], game_lines.SAYS[other,])) + "\n"
+                line = "\n".join(game_lines.ended([line.rstrip()], versions.line(versions.having(
+                    [other], folders.program_of(path) if path.startswith("src/") else None)))) + "\n"
             places.append((at, line))
     for at, line in sorted(set(places), reverse=True):
         text = text[:at] + line + text[at:]

@@ -5,7 +5,7 @@
 
    Enemy_RunAction runs every frame and calls the handler for the enemy's current step from its table (D_007201D0);
    Enemy_PickActionByTarget chooses the next action from where the player is; Enemy_GoToNearestItem is called by the
-   other enemies' state steps (player_36_f2.c) and Enemy_WakeHiddenEnemy by the action handler func_00656EC0 in
+   other enemies' state steps (player_36_f2.c) and Enemy_WakeHiddenEnemy by the action handler Enemy_WakeUp in
    player_9_f2.c. */
 
 #include "common.h"
@@ -29,7 +29,7 @@ s32 Enemy_GoToNearestItem(ActorF2 *a) {
     if (a->unk4 == 1) {
         return 0;
     }
-    if (ItemObj_FindNearestPickup(a->pos, a->unkC60) != 0) {
+    if (ItemActor_FindNearestToPos(a->pos, a->unkC60) != 0) {
         dist = flvecCalcDistance(a->pos, a->unkC60);
         if (dist > 200.0f) {
             Enemy_ChangeAction(a, 1, 7);
@@ -58,10 +58,10 @@ void Enemy_RunAction(ActorF2 *a) {
         a->castsShadow = 1;
         a->motion = -1;
         a->unkCE7 = 0xFF;
-        size = read_category_resource_float_at_bba_index(a);
+        size = Enemy_GetScale(a);
         a->unkB4 = a->unkB8 = a->unkBC = size;
         if (is_session_offline() == 1 && a->unk5 != 2) {
-            a->weight = get_actor_weight(a);
+            a->weight = Actor_GetPushWeight(a);
         }
         if (a->unk5 == 0) {
             a->shadowDef = D_00720940[a->unk5];
@@ -75,7 +75,7 @@ void Enemy_RunAction(ActorF2 *a) {
    target is nearer than unkBD4, else step 6 one time in three and step 4 the rest of the time.
    File 2 only. */
 void Enemy_PickActionByTarget(ActorF2 *a, void *p) {
-    if (test_and_apply_related_actor_interaction_admission_candidate(a, p, 0x8000, 0x11, a->unkBD4) != 0) {
+    if (Npc_MayInteractWith(a, p, 0x8000, 0x11, a->unkBD4) != 0) {
         a->act[0] = 2;
         a->act[1] = 0;
         return;
@@ -109,11 +109,11 @@ void Enemy_WakeHiddenEnemy(ActorF2 *a) {
     }
     for (; n != NULL; n = n->next) {
         if (n->active != 0 && n->kind == 0x12 && n->unkBD2 == 1 && n->unkC48 == 4
-                && gEnemySetTimer[n->unkBB0] == 0xFF) {
+                && gEnemySetTimer[n->set] == 0xFF) {
             n->unkC48 = 5;
-            slot = n->unkBB0;
+            slot = n->set;
             gEnemySets[slot].hiddenStep = 5;
-            conditionally_encode_actor_action_and_flush_changed_record_candidate(n, 0x32, slot, 5);
+            Enemy_SendChangedMessage(n, 0x32, slot, 5);
             Enemy_ChangeAction(n, 5, 4);
             return;
         }

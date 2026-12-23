@@ -3,7 +3,7 @@
 
    An enemy set that is not in the room can keep walking a route of rooms. The route is a list of room numbers, each
    pair of neighbours is joined by a door, and the set's room number and route cursor say where it is. These functions
-   are File 1's part of that code, in the game's order; the rest of it is in rooms_2.c to rooms_5.c:
+   are File 1's part of that code, in the game's order; the rest of it is in rooms_2.c to rooms_route_search.c:
    - run_hellfire_enemy_set_operation is Hellfire's call into the route code (its mode
      picks the step; the name is the original's, the game's own description of it is not known);
    - start_enemy_set_route puts a set on its route at the room's respawn point;
@@ -59,11 +59,11 @@ void start_enemy_set_route(EnemySet *rec, EnemySetRouteWork *place) {
     s8 *p1;
     RelocRecord *r;
 
-    if ((seq = lookup_record_route_sequence_for_type_bank_and_selector_candidate(rec)) != NULL) {
+    if ((seq = EnemySet_FindRouteList(rec)) != NULL) {
         at = find_signed_byte(rec->room, seq);
         if (at >= 0) {
             build_previous_current_next_route_node((u8 *)rec, seq, at, node);
-            r = lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(rec->room,
+            r = Epp_LookUpRespawnPoint(rec->room,
                                                                                 gRoomVariant[rec->room],
                                                                                 rec->params[9]);
             if (r != NULL) {
@@ -94,13 +94,13 @@ s32 poll_enemy_set_door_gate(EnemySet *rec, EnemySetRouteWork *t, s8 to) {
     s32 r = 0;
     s8 next;
 
-    if (lookup_direct_or_recursive_route_neighbor_and_edge_candidate(rec->room, to, &next) < 0) {
+    if (Room_NextRoomOnRoute(rec->room, to, &next) < 0) {
         return 0;
     }
     if (--t->wait <= 0) {
-        if (next < 0x10 && (test_route_edge_bit_in_node_halfword_offset_six_candidate(rec->room, next) != 0 ||
-                            test_route_edge_bit_in_node_halfword_offset_zero_candidate(rec->room, next) != 0)) {
-            t->wait = read_record_type_route_wait_parameter_candidate(rec);
+        if (next < 0x10 && (Route_Word3BitSet(rec->room, next) != 0 ||
+                            Route_Word0BitSet(rec->room, next) != 0)) {
+            t->wait = EnemySet_RouteWaitValue(rec);
             r = -1;
         } else {
             r = 1;
@@ -119,21 +119,21 @@ s32 poll_enemy_set_two_way_door(EnemySet *rec, EnemySetRouteWork *place, s8 to) 
     s32 aux;
     s32 r = 0;
 
-    if (lookup_direct_or_recursive_route_neighbor_and_edge_candidate(rec->room, to, &edgeFwd) < 0) {
+    if (Room_NextRoomOnRoute(rec->room, to, &edgeFwd) < 0) {
         return 0;
     }
-    if (lookup_direct_or_recursive_route_neighbor_and_edge_candidate(to, rec->room, &edgeBack) < 0) {
+    if (Room_NextRoomOnRoute(to, rec->room, &edgeBack) < 0) {
         return 0;
     }
     if (--place->wait <= 0) {
         /* match: the value is cut to 16 bits once, as the original does, before it goes to both calls. */
         aux = (s16)get_enemy_type_route_value(rec);
-        place->wait = read_record_type_route_wait_parameter_candidate(rec);
+        place->wait = EnemySet_RouteWaitValue(rec);
         apply_route_edge_auxiliary_value_and_serialize_type30_candidate(rec->room, edgeBack, aux);
         apply_route_edge_auxiliary_value_and_serialize_type30_candidate(to, edgeFwd, aux);
     }
-    if (test_route_edge_bit_in_node_halfword_offset_six_candidate(to, edgeFwd) == 0 &&
-        test_route_edge_bit_in_node_halfword_offset_zero_candidate(to, edgeFwd) == 0) {
+    if (Route_Word3BitSet(to, edgeFwd) == 0 &&
+        Route_Word0BitSet(to, edgeFwd) == 0) {
         r = 1;
     }
     return r;

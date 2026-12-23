@@ -4,10 +4,10 @@
    contributors; LICENSES/borrowed-mh1.txt): src/main/net/cngmsgx01.c. */
 #include "capcom/types_4.h"
 #include "cngnet.h"
+#include "netwk_lobby_screens.h"
+#include "online_connection_decls.h"
 
-void *memcpy(void *, const void *, int);
 
-int mcsls_critical_error();
 
 /* CngNet_MSG_Write: in-game network library, message write.
    Appends n bytes to a message, and raises a session error when they do not fit.

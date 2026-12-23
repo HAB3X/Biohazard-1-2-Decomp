@@ -41,66 +41,58 @@ static inline void *SetHandlerGP(void *const *home)  {
 
 #define FID (((CmdHdr *)buf)->fid)
 
+#ifdef NON_MATCHING /* _sceSifCmdIntrHdlr: matched only with seven variables pinned to registers, a volatile read of the
+   size and two asm blocks of ordinary loads (from the Sly 2 donor); this plain C is 77 instructions for 82 and its
+   registers differ throughout */
 // src: SLY2 src/lib/_sceSifCmdIntrHdlr.c _sceSifCmdIntrHdlr
-int _sceSifCmdIntrHdlr(void)  {
+int _sceSifCmdIntrHdlr(void) {
     qword buf[7];
     CmdData *cd = &D_0044EDD8;
-    /* match: variables pinned to registers; no form without the pins has been shown to match. */
-    register CmdHdr *pkt asm("$7") = cd->pktbuf;
-    int size = *(volatile unsigned char *)&pkt->size;
+    CmdHdr *pkt = cd->pktbuf;
+    int size = pkt->size;
     void (*func)(void *, void *);
     int id;
     void *old;
-    register qword *src asm("$6");
-    register int i asm("$4");
+    qword *src;
+    qword *dest;
+    int i;
 
     if (size == 0)
         return 0;
     size = (size + 15) / 16;
     pkt->size = 0;
     src = (qword *)pkt;
-    i = size;
-    if (size > 0) {
-        qword *dest = buf;
-        do { *dest++ = *src++; } while (--i);
+    dest = buf;
+    for (i = size; i > 0; i--) {
+        *dest++ = *src++;
     }
     func_00234E10();
-    {
-        register int firstId asm("$3") = FID;
-        if (firstId < 0) {
-            register int rawId asm("$2"),count asm("$4");
-            register unsigned mask asm("$3");
-            __asm__("lw %0,%3\n\tli %1,%5\n\tlw %2,%4"
-                :"=&r"(rawId),"=&r"(mask),"=r"(count)
-                :"m"(((CmdHdr *)buf)->fid),"m"(cd->nsys),"i"(0x7FFFFFFF));
-            id = rawId & mask;
-            if (id < count) {
-                func = cd->sys[id].func;
-                if (func) {
-                    old = SetHandlerGP(&cd->sys[id].gp);
-                    func(buf, cd->sys[id].data);
-                    SetGP(old);
-                }
+    if (FID < 0) {
+        id = FID & 0x7FFFFFFF;
+        if (id < cd->nsys) {
+            func = cd->sys[id].func;
+            if (func) {
+                old = SetHandlerGP(&cd->sys[id].gp);
+                func(buf, cd->sys[id].data);
+                SetGP(old);
             }
-        } else {
-            register int rawId asm("$5"),count asm("$2");
-            __asm__("lw %0,%2\n\tlw %1,%3"
-                :"=&r"(rawId),"=r"(count)
-                :"m"(((CmdHdr *)buf)->fid),"m"(cd->nusr));
-            id = rawId;
-            if (id < count) {
-                func = cd->usr[id].func;
-                if (func) {
-                    old = SetHandlerGP(&cd->usr[id].gp);
-                    func(buf, cd->usr[id].data);
-                    SetGP(old);
-                }
+        }
+    } else {
+        id = FID;
+        if (id < cd->nusr) {
+            func = cd->usr[id].func;
+            if (func) {
+                old = SetHandlerGP(&cd->usr[id].gp);
+                func(buf, cd->usr[id].data);
+                SetGP(old);
             }
         }
     }
-    __asm__ volatile("sync\n\tei" : : : "memory");
+    __asm__ volatile("sync\n\tei" : : : "memory");   /* sync and ei: the compiler cannot write these */
     return 0;
 }
+#endif
+
 
 typedef char Cmd_Pointer_Width[sizeof(void*)==4?1:-1];
 

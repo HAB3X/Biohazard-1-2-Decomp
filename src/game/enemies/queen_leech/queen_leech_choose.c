@@ -9,29 +9,26 @@
 #include "thing.h"
 #include "gamedecl.h"
 #include "queen_leech.h"
+#include "character.h"
+#include "gamma_hunter_f1.h"
+#include "enemy_targeting_f1.h"
+#include "game_enemies_queen_leech_decls.h"
+#include "enums/act_queen_leech.h"
 
 typedef struct {
     f32 speed;
     u8 unk4[8];
-} ThingSpeed;
+} ActorSpeed;
 
-extern u8 gPlayers[][0x10E0];     /* the players */
-extern s16 D_0023BF94;          /* (a shared loop counter) */
-extern void *D_0023BF8C;
-extern void *D_0023AFF8[];
-extern void *D_0023B000[];
+extern s16 gQueenLeechLoop;          /* (a shared loop counter) */
+extern void *gQueenLeechTarget;
 extern Vec4f **D_006F4CCC[];
-extern ThingSpeed gEnemySpeeds[];
-extern u8 D_0023BF90;           /* the row of D_006FB920 last picked */
-extern u8 D_006FB920[][4];      /* action and step pairs to pick from */
+extern ActorSpeed gEnemySpeeds[];
+extern u8 gQueenLeechRandom;           /* the row of D_006FB920 last picked */
 
-void activate_actor_animation_track_banks(Thing *t);
-void initialize_unmarked_bank_tracks_from_slot_selected_six_byte_motion_record_candidate(Thing *t, s16 motion,
+void start_motion_on_unmarked_tracks(Thing *t, s16 motion,
                                                                                          u32 blend, f32 start);
-u8 QueenLeech_FindNearestPlayer();
 void QueenLeech_ChooseStep(Thing *t);
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-s32 QueenLeech_YieldToRoomOwner(Thing *t);
 
 /* NOT USED BY FILE 2: its own is in game/enemies/queen_leech/queen_leech_helpers_f2.c. */
 /* Starts a motion with a blend of the given length from a frame (a motion that is playing already plays on) and
@@ -39,19 +36,19 @@ s32 QueenLeech_YieldToRoomOwner(Thing *t);
    File 1 only. */
 /* match: the empty loop is the original's. */
 void QueenLeech_StartMotion(Thing *t, s32 motion, u32 blend, f32 start) {
-    for (D_0023BF94 = 0; D_0023BF94 < t->anims->per; D_0023BF94++) {
+    for (gQueenLeechLoop = 0; gQueenLeechLoop < t->anims->per; gQueenLeechLoop++) {
     }
-    initialize_unmarked_bank_tracks_from_slot_selected_six_byte_motion_record_candidate(t, motion, blend, start);
-    activate_actor_animation_track_banks(t);
+    start_motion_on_unmarked_tracks(t, motion, blend, start);
+    Actor_SetTrackRestartMarks(t);
 }
 
 /* Picks the nearest player as its target and its next step (QueenLeech_ChooseStep), and sets its shadow and
    collision sphere. Mode 1 also moves its motion on by one frame.
-   File 1 only. */
+   Both games. */
 void QueenLeech_ChooseNext(Thing *t, s32 mode) {
     u8 r;
 
-    FIELD(t, u8, 0xCF5) = 0;
+    FIELD(t, u8, VER(0xCF5, 0xD0D)) = 0;
     r = QueenLeech_FindNearestPlayer(t);
     switch (r) {
     case 0:
@@ -61,17 +58,17 @@ void QueenLeech_ChooseNext(Thing *t, s32 mode) {
         t->targetIndex = 0;
         break;
     }
-    t->target = gPlayers[t->targetIndex];
-    D_0023BF8C = t->target;
+    t->target = &((Character *)gPlayers)[t->targetIndex];
+    gQueenLeechTarget = t->target;
     QueenLeech_ChooseStep(t);
     t->parts[33] |= 1;
     t->shadowDef = D_0023AFF8[0];
-    t->hitShape = D_0023B000[0];
-    t->unkC70 = **D_006F4CCC[0];
-    t->unk1AC = t->unkC70;
-    t->unk1BC = t->unk1AC;
+    t->hitShape = VER(D_0023B000, D_24A000)[0];
+    t->postureQuat = **D_006F4CCC[0];
+    t->quat = t->postureQuat;
+    t->prevQuat = t->quat;
     if ((u8)mode == 1) {
-        tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow].speed);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
     }
 }
 
@@ -80,14 +77,14 @@ void QueenLeech_ChooseNext(Thing *t, s32 mode) {
    Both games. */
 void QueenLeech_PickRandomAction(Thing *t) {
     if (QueenLeech_YieldToRoomOwner(t) == 0) {
-        D_0023BF90 = random_number(1) & 0xF;
-        t->act[0] = D_006FB920[D_0023BF90][0];
-        t->act[1] = D_006FB920[D_0023BF90][1];
+        gQueenLeechRandom = random_number(1) & 0xF;
+        t->act[0] = D_006FB920[gQueenLeechRandom][0];
+        t->act[1] = D_006FB920[gQueenLeechRandom][1];
         t->act[2] = 0xFF;
         t->act[3] = 0;
         FIELD(t, u8, VER(0xCF5, 0xD0D)) = 1;
         if (t->unk4 == 1) {
-            t->act[0] = 2;
+            t->act[0] = QUEEN_LEECH_ACT_RUN_ATTACK_ACTION;
             t->act[1] = 0;
         }
     }
@@ -102,7 +99,7 @@ void QueenLeech_InitTailSwing(Enemy *t) {
     s16 scale = rate;
 
     for (i = 0; i < 16; i++) {
-        JointSwing *j = &D_00720130[i];
+        JointSwing *j = &gQueenLeechSwings[i];
 
         j->phase = 0;
         j->bone = D_006FB960[i];
@@ -115,7 +112,7 @@ void QueenLeech_InitTailSwing(Enemy *t) {
         j->acceleration.v[2] *= scale;
     }
     for (i = 0; i < 16; i += 2) {
-        JointSwing *j = &D_00720130[i];
+        JointSwing *j = &gQueenLeechSwings[i];
 
         j[0].delay = delay / rate;
         j[1].delay = delay / rate;
@@ -126,49 +123,49 @@ void QueenLeech_InitTailSwing(Enemy *t) {
 /* Steps one joint oscillator through its initial delay, outward swing, deceleration, reversal, and return.
    Both games. */
 void QueenLeech_StepJointSwing(Enemy *t, u8 index) {
-    switch (D_00720130[index].phase) {
+    switch (gQueenLeechSwings[index].phase) {
     case 0:
-        if (--D_00720130[index].delay > 0) {
+        if (--gQueenLeechSwings[index].delay > 0) {
             break;
         }
-        D_00720130[index].phase = 1;
+        gQueenLeechSwings[index].phase = 1;
         /* fall through */
     case 1:
-        D_00720130[index].angles.v[2] += D_00720130[index].speed.v[2];
-        if (D_00720130[index].angles.v[2] > 0x71C) {
-            D_00720130[index].phase++;
-            D_00720130[index].acceleration.v[2] = -20;
-            D_00720130[index].acceleration.v[2] *= gFrameStep;
+        gQueenLeechSwings[index].angles.v[2] += gQueenLeechSwings[index].speed.v[2];
+        if (gQueenLeechSwings[index].angles.v[2] > 0x71C) {
+            gQueenLeechSwings[index].phase++;
+            gQueenLeechSwings[index].acceleration.v[2] = -20;
+            gQueenLeechSwings[index].acceleration.v[2] *= gFrameStep;
         }
         break;
     case 2:
-        D_00720130[index].angles.v[2] += D_00720130[index].speed.v[2];
-        D_00720130[index].speed.v[2] += D_00720130[index].acceleration.v[2];
-        if (D_00720130[index].angles.v[2] > 0x18E2) {
-            D_00720130[index].phase++;
-            D_00720130[index].speed.v[2] = -D_00720130[index].speed.v[2];
-            D_00720130[index].acceleration.v[2] = -D_00720130[index].acceleration.v[2];
-            D_00720130[index].acceleration.v[2] = 0;
+        gQueenLeechSwings[index].angles.v[2] += gQueenLeechSwings[index].speed.v[2];
+        gQueenLeechSwings[index].speed.v[2] += gQueenLeechSwings[index].acceleration.v[2];
+        if (gQueenLeechSwings[index].angles.v[2] > 0x18E2) {
+            gQueenLeechSwings[index].phase++;
+            gQueenLeechSwings[index].speed.v[2] = -gQueenLeechSwings[index].speed.v[2];
+            gQueenLeechSwings[index].acceleration.v[2] = -gQueenLeechSwings[index].acceleration.v[2];
+            gQueenLeechSwings[index].acceleration.v[2] = 0;
         }
         break;
     case 3:
-        D_00720130[index].angles.v[2] += D_00720130[index].speed.v[2];
-        D_00720130[index].speed.v[2] += D_00720130[index].acceleration.v[2];
-        if (D_00720130[index].angles.v[2] < 0x9F4) {
-            D_00720130[index].phase++;
+        gQueenLeechSwings[index].angles.v[2] += gQueenLeechSwings[index].speed.v[2];
+        gQueenLeechSwings[index].speed.v[2] += gQueenLeechSwings[index].acceleration.v[2];
+        if (gQueenLeechSwings[index].angles.v[2] < 0x9F4) {
+            gQueenLeechSwings[index].phase++;
         }
         break;
     case 4:
-        D_00720130[index].angles.v[2] += D_00720130[index].speed.v[2];
-        if (D_00720130[index].angles.v[2] < 0x666) {
-            D_00720130[index].phase = 1;
-            D_00720130[index].speed.v[2] = 0x18A;
-            D_00720130[index].speed.v[2] *= gFrameStep;
+        gQueenLeechSwings[index].angles.v[2] += gQueenLeechSwings[index].speed.v[2];
+        if (gQueenLeechSwings[index].angles.v[2] < 0x666) {
+            gQueenLeechSwings[index].phase = 1;
+            gQueenLeechSwings[index].speed.v[2] = 0x18A;
+            gQueenLeechSwings[index].speed.v[2] *= gFrameStep;
         }
         break;
     case 5:
-        if (--D_00720130[index].delay <= 0) {
-            D_00720130[index].phase = 1;
+        if (--gQueenLeechSwings[index].delay <= 0) {
+            gQueenLeechSwings[index].phase = 1;
         }
         break;
     }

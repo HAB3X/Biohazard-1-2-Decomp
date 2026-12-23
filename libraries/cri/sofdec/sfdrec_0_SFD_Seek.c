@@ -10,7 +10,7 @@
 void SFD_Seek(SfdPly *hn, SfdRecSub *settings) {
     SfdRec *timing;
     if (SFLIB_CheckHn(hn) != 0) {
-        sfd_ReportError(0, 0xFF000158);
+        SFLIB_SetErr(0, 0xFF000158);
         return;
     }
     timing = hn->see.rec;

@@ -3,19 +3,15 @@
 /* SINGLE.BIN, the computer-controlled partner: the places a room has for walking between, its zones (doors, switches,
    climbs), and which of them is nearest, free or out of an enemy's reach. */
 #include "partner_ai.h"
+#include "actor_step.h"
+#include "engine_maths_decls.h"
+#include "offline_mode_decls.h"
+#include "places_and_zones_decls.h"
+#include "enums/condition.h"
 
-typedef struct {
-    SglPlace *places;
-    u8 unk4[0xA4 - 4];
-} SglRoomPlaces;                /* SglRoom from its places field */
-
-extern SglRoomPlaces D_0084E2BC[];
-s32 get_single_resource_variant_or_minus_one(s32 room, s32 variant);
-f32 func_003400C0(s16 a);
-f32 func_00340100(s16 a);
+f32 Angle_Sin16(s16 a);
+f32 Angle_Cos16(s16 a);
 s32 collect_matching_region_objects(f32 r, DrawObjFull *obj, f32 *pos, Zone **out);
-s32 Polygon_IsPointInsideOrNear(s32 (*pts)[2], const s32 *p, s32 n, f32 r); /* float first: loaded before n */
-s32 Polygon_ContainsPointInt(s32 (*pts)[2], const s32 *p, s32 n);
 
 #pragma push
 #pragma optimization_level 4
@@ -28,8 +24,8 @@ s8 find_clear_room_node_beyond_range(DrawObjFull *obj, const f32 *pos, s32 which
     s32 room;
     SglPlace *pl;
     s32 j;
-    s32 ids[0x80];
-    f32 dist[0x80];
+    s32 ids[128];
+    f32 dist[128];
     s32 hit;
     s32 k;              /* the last pass counts on its own */
     f32 range;
@@ -102,13 +98,13 @@ s32 room_node_has_action_twelve(DrawObjFull *obj, s32 id, s32 unused, s32 place)
 
 /* 0 when pos is within r of to.
    Both games. */
-s32 positions_not_strictly_within_radius(f32 r, f32 *pos, f32 *to) {
+s32 Dist_AtLeast(f32 r, f32 *pos, f32 *to) {
     return !(flvecCalcDistance(pos, to) < r);
 }
 
 /* The room's zone that resolve_actor_applicable_room_condition's choice n names (by unk3F, + 1); NULL if none.
    Both games. */
-Zone *find_region_object_for_actor(DrawObjFull *obj, s32 n) {
+Zone *Partner_FindChosenZone(DrawObjFull *obj, s32 n) {
     Zone *found = NULL;
     Zone *z;
 
@@ -145,10 +141,11 @@ s32 get_single_room_node_count(s32 id) {
     return gPartnerRooms[id].nplaces;
 }
 
-/* A place of room `room` to go to (not `not`; with check 1 only ones find_single_cross_room_link_by_triplet allows) that
+/* A place of room `room` to go to (not `not`; with check 1 only ones find_single_cross_room_link_by_triplet allows)
+   that
    the partner can reach, picked at random by the places' weights; -1 none.
    Both games. */
-#ifdef NON_MATCHING   /* 24 words off: order of the address set-up and registers in the sort */
+#ifdef NON_MATCHING   /* 13 words off: order of the address set-up (7), and acc / the picked place swap v1/a1 */
 s8 choose_weighted_admitted_room_node(DrawObjFull *obj, s32 not, s32 room, s32 check) {
     s32 i;
     s32 n;
@@ -160,10 +157,12 @@ s8 choose_weighted_admitted_room_node(DrawObjFull *obj, s32 not, s32 room, s32 c
     s32 *np;
     u8 *wt;
     s32 j;
+    u8 *wts;
+    s32 *pi;
     s32 a;
     s32 b;
-    s32 acc;
     s32 pick;
+    s32 acc;
     s32 r;
     s8 h;
     s8 g;
@@ -171,7 +170,7 @@ s8 choose_weighted_admitted_room_node(DrawObjFull *obj, s32 not, s32 room, s32 c
     f32 e;
     f32 c[3];
     f32 d[3];
-    s32 list[0x80];
+    s32 list[128];
 
     clear_link_visits_and_occupancy(obj->kind);
     off = get_single_resource_variant_or_minus_one(obj->room, gRoomVariant[obj->room]);
@@ -199,12 +198,13 @@ s8 choose_weighted_admitted_room_node(DrawObjFull *obj, s32 not, s32 room, s32 c
     if (n == 0) {
         return -1;
     }
-    for (i = 0; i < n - 1; i++) {
+    for (i = 0, wts = (u8 *)base + off; i < n - 1; i++) {
+        pi = &list[i];
         for (j = i + 1; j < n; j++) {
-            a = list[i];
+            a = *pi;
             b = list[j];
-            if (((u8 *)base + off)[a * 0x40 + 0x20] < ((u8 *)base + off)[b * 0x40 + 0x20]) {
-                list[i] = b;
+            if (wts[a * 0x40 + 0x20] < wts[b * 0x40 + 0x20]) {
+                *pi = b;
                 list[j] = a;
             }
         }
@@ -213,8 +213,8 @@ s8 choose_weighted_admitted_room_node(DrawObjFull *obj, s32 not, s32 room, s32 c
     if (total != 0 && r != 0) {
         total = r % total;
     }
-    acc = 0;
     pick = 0;
+    acc = 0;
     for (i = 0; i < n; i++) {
         a = list[i];
         acc += ((u8 *)&base[a] + off)[0x20];
@@ -246,8 +246,8 @@ s8 sort_nearest_active_room_nodes(f32 *pos, s8 who, s32 room, s32 flags) {
     s32 cnt;
     s32 best;
     s32 j;
-    s32 idx[0x80];
-    f32 d[0x80];
+    s32 idx[128];
+    f32 d[128];
     s32 out;
     f32 t;
     SglPlace **pl;
@@ -316,7 +316,9 @@ s8 sort_nearest_active_room_nodes(f32 *pos, s8 who, s32 room, s32 flags) {
 #pragma pop
 
 #ifdef VERSION_F2
-/* File 2 only. */
+/* Finds the nearest active room nodes of group 0 to a position, keeping only those with a segment (flag 1, plus
+   flag 2 when how is 1).
+   File 2 only. */
 s8 find_group_zero_node_with_segment_filter(f32 *pos, s32 id, s32 how) {
     s32 flags = 1;
 
@@ -326,14 +328,17 @@ s8 find_group_zero_node_with_segment_filter(f32 *pos, s32 id, s32 how) {
     return sort_nearest_active_room_nodes(pos, 0, id, flags);
 }
 #else
-/* File 1 only. */
+/* Finds the nearest active room nodes of group 0 to a position, keeping only those with a segment (flag 1, plus
+   flag 2 when how is 1).
+   File 1 only. */
 s8 find_group_zero_node_with_segment_filter(f32 *pos, s32 id) {
     return sort_nearest_active_room_nodes(pos, 0, id, 1);
 }
 #endif
 
 #ifdef VERSION_F2
-/* File 2 only. */
+/* Finds the nearest active room nodes of group 0 to a position (flag 2 added when how is 1).
+   File 2 only. */
 s8 find_nearest_group_zero_room_node(f32 *pos, s32 id, s32 how) {
     s32 flags = 0;
 
@@ -343,7 +348,8 @@ s8 find_nearest_group_zero_room_node(f32 *pos, s32 id, s32 how) {
     return sort_nearest_active_room_nodes(pos, 0, id, flags);
 }
 #else
-/* File 1 only. */
+/* Finds the nearest active room nodes of group 0 to a position (flag 2 added when how is 1).
+   File 1 only. */
 s8 find_nearest_group_zero_room_node(f32 *pos, s32 id) {
     return sort_nearest_active_room_nodes(pos, 0, id, 0);
 }
@@ -387,8 +393,6 @@ s32 test_nav_segment_collision(f32 *from, f32 *to, u16 *hit) {
 }
 
 #ifdef NON_MATCHING   /* 6 instructions short: the original keeps a test for case 1 beside the same default */
-extern f32 D_00839280[][8];     /* by the partner's motion row and its unkB98: how far it gets a frame */
-extern u8 gOptionsHalfRate[];
 
 /* How many frames motion takes the partner from `from` to `to`, by its speed for the motion's row
    (rows 0-6 also by unkB9B); half as many while gOptionsHalfRate.
@@ -403,11 +407,11 @@ u32 estimate_actor_travel_units(DrawObjFull *obj, s32 motion, const f32 *from, c
     switch (motion) {
     case 1:
         switch (obj->condition) {
-        case 1:
+        case CONDITION_CAUTION:
         default:
             row = 0;
             break;
-        case 2:
+        case CONDITION_DANGER:
             row = 1;
             break;
         case 3:
@@ -417,11 +421,11 @@ u32 estimate_actor_travel_units(DrawObjFull *obj, s32 motion, const f32 *from, c
         break;
     case 2:
         switch (obj->condition) {
-        case 1:
+        case CONDITION_CAUTION:
         default:
             row = 3;
             break;
-        case 2:
+        case CONDITION_DANGER:
             row = 4;
             break;
         case 3:
@@ -431,11 +435,11 @@ u32 estimate_actor_travel_units(DrawObjFull *obj, s32 motion, const f32 *from, c
         break;
     case 3:
         switch (obj->condition) {
-        case 1:
+        case CONDITION_CAUTION:
         default:
             row = 6;
             break;
-        case 2:
+        case CONDITION_DANGER:
             row = 1;
             break;
         case 3:
@@ -504,19 +508,19 @@ s32 collect_actor_current_or_forward_regions(DrawObjFull *obj, Zone **a) {
         r = collect_matching_region_objects(50.0f, obj, v, a);
         break;
     case 1:
-        v[0] = obj->pos[0] + (46.0f + obj->unk1B4[0]) * func_003400C0(obj->unk92);
-        v[2] = obj->pos[2] + (46.0f + obj->unk1B4[0]) * func_00340100(obj->unk92);
+        v[0] = obj->pos[0] + (46.0f + obj->unk1B4[0]) * Angle_Sin16(obj->rot[1]);
+        v[2] = obj->pos[2] + (46.0f + obj->unk1B4[0]) * Angle_Cos16(obj->rot[1]);
         v[1] = obj->pos[1];
         r = collect_matching_region_objects(50.0f, obj, v, a);
         break;
     case 2:
-        v[0] = obj->pos[0] + 46.0f * func_003400C0(obj->unk92);
-        v[2] = obj->pos[2] + 46.0f * func_00340100(obj->unk92);
+        v[0] = obj->pos[0] + 46.0f * Angle_Sin16(obj->rot[1]);
+        v[2] = obj->pos[2] + 46.0f * Angle_Cos16(obj->rot[1]);
         v[1] = obj->pos[1];
         break;
     case 3:
-        v[0] = obj->pos[0] + obj->unk1B4[0] * func_003400C0(obj->unk92);
-        v[2] = obj->pos[2] + obj->unk1B4[0] * func_00340100(obj->unk92);
+        v[0] = obj->pos[0] + obj->unk1B4[0] * Angle_Sin16(obj->rot[1]);
+        v[2] = obj->pos[2] + obj->unk1B4[0] * Angle_Cos16(obj->rot[1]);
         v[1] = obj->pos[1];
         r = collect_matching_region_objects(60.0f, obj, v, a);
         break;
@@ -527,7 +531,6 @@ s32 collect_actor_current_or_forward_regions(DrawObjFull *obj, Zone **a) {
 /* The zones (on, and not unk3D) at pos (kind 0x85: at the partner; 0x80/0x81 within r) whose
    top is near pos's height, into out by priority (unk32); how many.
    Both games. */
-#ifdef NON_MATCHING   /* 5 words: in the sort, the entry pointer and the second zone swap registers (t0/a2) */
 s32 collect_matching_region_objects(f32 r, DrawObjFull *obj, f32 *pos, Zone **out) {
     s32 ok;
     Zone *z;
@@ -538,8 +541,9 @@ s32 collect_matching_region_objects(f32 r, DrawObjFull *obj, f32 *pos, Zone **ou
     f32 top;
     s32 i;
     s32 j;
-    Zone *b;
+    Zone **pi;
     Zone *a;
+    Zone *b;
 
     z = gZoneList;
     p[0] = pos[0];
@@ -553,7 +557,7 @@ s32 collect_matching_region_objects(f32 r, DrawObjFull *obj, f32 *pos, Zone **ou
             switch (z->kind) {
             case 0x80:
             case 0x81:
-                if (Polygon_IsPointInsideOrNear(z, p, r, 4) == 0) {
+                if (Polygon_IsPointInsideOrNear(z->corner, p, r, 4) == 0) {
                     z = z->next;
                     continue;
                 }
@@ -561,13 +565,13 @@ s32 collect_matching_region_objects(f32 r, DrawObjFull *obj, f32 *pos, Zone **ou
             case 0x85:
                 q[0] = obj->pos[0];
                 q[1] = obj->pos[2];
-                if (Polygon_ContainsPointInt(z, q, 4) == 0) {
+                if (Polygon_ContainsPointInt(z->corner, q, 4) == 0) {
                     z = z->next;
                     continue;
                 }
                 break;
             default:
-                if (Polygon_ContainsPointInt(z, p, 4) == 0) {
+                if (Polygon_ContainsPointInt(z->corner, p, 4) == 0) {
                     z = z->next;
                     continue;
                 }
@@ -594,25 +598,36 @@ s32 collect_matching_region_objects(f32 r, DrawObjFull *obj, f32 *pos, Zone **ou
         }
     }
     for (i = 0; i < n - 1; i++) {
+        pi = &out[i];   /* match: a local declared before a and b, so the three take the original's registers */
         for (j = i + 1; j < n - 1; j++) {
-            a = out[i];
+            a = *pi;
             b = out[j];
             if (a->unk32 > b->unk32) {
-                out[i] = b;
+                *pi = b;
                 out[j] = a;
             }
         }
     }
     return n;
 }
-#endif
 
+#ifdef NON_MATCHING   /* mode 1 and 2: the original copies the compare's register into m (two delay slots). The bytes
+                         come out exact only with a temp that holds 2, then 1, for both the compare and the store,
+                         under opt_common_subs off and opt_propagation off together: too contrived to keep. Also tried
+   without the pragmas (5 words): m = mode in cases 1 and 2, the cases first or merged, || and ?: forms of the busy
+   test. 2026-12-23, without the pragma: the compiler gives the constant 1 a register of its own once it is used four
+   times (the test, case 1 and both arms of the default); used three times or fewer, case 1 copies the test's
+   register as the game does (seen with `m++` in the default's arms: 3 words, the arms then add instead of loading 1).
+   The game also loads obj into a0 again before Partner_IsBusy, which this compiler does only with opt_common_subs
+   off. Also tried: an inline helper for the default (3 shapes), one shared `m = 1` (68 instructions), falling into
+   case 1, optimisation levels 0 to 4 and the 11 other compiler builds.
+   2026-12-23 (second pass), without the pragma: m = mode in the cases, the two cases as one, an if chain, and eight
+   inline-helper shapes for the default or for the whole first switch: 5 at best; the constant 1 always gets v1. */
+#pragma push
+#pragma opt_common_subs off
 /* The place (of the room's, for id unk1E2) at pos: by mode 2, 1 or (0) as the partner's state
    says.
    Both games. */
-#ifdef NON_MATCHING   /* mode 1 and 2: the original copies the compare's register into m (two delay slots) */
-#pragma push
-#pragma opt_common_subs off
 s32 select_position_node_query_mode(DrawObjFull *obj, f32 *pos, s32 mode) {
     s32 m = 0;
 #ifdef VERSION_F2
@@ -626,7 +641,7 @@ s32 select_position_node_query_mode(DrawObjFull *obj, f32 *pos, s32 mode) {
     switch (mode) {
     default:
         if (obj->unk105B == 0) {
-            if (test_single_actor_busy_state(obj)) {
+            if (Partner_IsBusy(obj)) {
                 m = 1;
             }
         } else {

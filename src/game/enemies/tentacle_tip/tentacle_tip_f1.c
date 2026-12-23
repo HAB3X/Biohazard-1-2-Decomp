@@ -15,51 +15,40 @@
 #include "vu0.h"
 #include "object.h"
 #include "thing.h"
+#include "capcom/objhead.h"
+#include "actor_step.h"
+#include "caterpillar.h"
+#include "collection_f2.h"
+#include "regis_licker.h"
+#include "game_enemies_tentacle_tip_decls.h"
+#include "game_enemies_tentacle_tip_file_types.h"
+#include "enums/act_tentacle_tip.h"
 
 /* Four angles copied as one value. */
 typedef struct {
     s16 x, y, z, w;
-} Rot4;
+} TentacleRot4;
 
-/* Where an enemy comes back into a room, from the room's respawn points (.epp). */
-typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u16 yaw;
-    s32 pos[3];
-} SpawnRecord;
 
-extern EnemySet gEnemySets[];
-extern f32 D_3967D8[][15];              /* where the room's items lie (pos of gRoomItems) */
 extern u16 gOptionsRoom[];                /* the room, its variant */
-extern u8 gFrameStep;                   /* frames per game frame */
-extern void (*D_006D80E0[])(Thing *t);  /* its actions */
-extern void (*gHitEffects[])(Thing *t, s32 lim);
 
-s32 get_first_room_owner(u16 room);
-u8 ItemObj_FindNearestPickup(f32 *pos, u8 *out);
-void activate_actor_animation_track_banks(Thing *t);
-s32 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
+s32 get_first_room_owner(s32 room);
+u8 ItemActor_FindNearestToPos(f32 *pos, f32 *out);
+void Actor_SetTrackRestartMarks(Thing *t);
+s32 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
 void Variant_KeepOrPickMotion(Thing *t, s32 motion, f32 start);
-void set_variant_f_action_state_and_initialize_counters_candidate(Thing *t, s32 act, s32 step);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 n);
+void TentacleTip_StartActionSavingOld(Thing *t, s32 act, s32 step);
+void Enemy_SendChangedMessage(Thing *t, s32 n);
 void request_spatial_actor_sound_bank12(Thing *t, s32 sound, s32 a);
-void choose_variant_f_target_action_or_turn_from_relationship_candidate(Thing *t);
-s16 Thing_GetTargetAngle(Thing *t, void *target);
-f32 Enemy_MeasureTargetDistance();
+void TentacleTip_ChooseAction(Thing *t);
+s16 Enemy_GetTargetAngle(Thing *t, ActorHead *target);
 s32 TentacleTip_HandleHit(Thing *t);
-void func_005B7E40(Thing *t);
+void TentacleTip_SetStepTimers(Thing *t);
 void TentacleTip_CheckPoolFloor(Thing *t);
-void hide_variant_f_actor_on_scenario1c_room21_phase6_candidate(Thing *t);
 void TentacleTip_ApplyRootMotion(Thing *t);
-s32 is_session_submode_1_or_2(void);
-void *memset(void *p, s32 c, u32 n);
-f32 read_category_resource_float_at_bba_index(Thing *t);
-SpawnRecord *lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(u16 a, u16 b, u16 slot);
+f32 Enemy_GetScale(Thing *t);
+SpawnRecord *Epp_LookUpRespawnPoint(u16 a, u16 b, u16 slot);
 void spawn_linked_effects_72_73_74(Thing *t);
-void *Enemy_FindAttacker(Thing *t);
-void clear_class_zero_actor_d2c_word_candidate(void *o);
-s32 Enemy_ApplyHitDamage(Thing *t, void *p, s16 lim);
 
 /* Stays in motion 0, visible, until its enemy set may start (byte 0x2E). Then, if it is ours to run and a pickup is
    near, it starts action 5, step 5 with the pickup's number in act[3] and tells the others.
@@ -76,21 +65,21 @@ void TentacleTip_WaitForItem(Thing *t) {
         t->act[2]++;
         t->visible = 1;
         Variant_KeepOrPickMotion(t, 0, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
         owner = gGamePlayerNo[0];
-        if (owner == get_first_room_owner(t->scenario) && gEnemySets[t->set].released != 0) {
-            pick = ItemObj_FindNearestPickup(t->pos, t->unkC44);
+        if (owner == get_first_room_owner(t->room) && gEnemySets[t->set].released != 0) {
+            pick = ItemActor_FindNearestToPos(t->pos, t->goalPos);
             if (pick != 0) {
                 t->unkC2B = 6;
                 gEnemySets[t->set].hiddenStep = 6;
-                conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x32);
-                set_variant_f_action_state_and_initialize_counters_candidate(t, 5, 5);
+                Enemy_SendChangedMessage(t, 0x32);
+                TentacleTip_StartActionSavingOld(t, 5, 5);
                 t->act[3] = pick;
             }
         }
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     }
 }
@@ -105,12 +94,12 @@ void TentacleTip_HeadForItem(Thing *t) {
     case 0:
         t->act[2]++;
         Variant_KeepOrPickMotion(t, 0, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         t->pickup = t->act[3];
-        *(Vec3 *)t->unkC44 = *(Vec3 *)D_3967D8[t->pickup];
+        t->goalPosVec = *(Vec3 *)D_3967D8[t->pickup];
         break;
     case 1:
-        pick = ItemObj_FindNearestPickup(t->pos, t->unkC44);
+        pick = ItemActor_FindNearestToPos(t->pos, t->goalPos);
         if (t->pickup != pick) {
             t->act[2]++;
             t->pickup = pick;
@@ -118,18 +107,18 @@ void TentacleTip_HeadForItem(Thing *t) {
         if (t->layers[0].frame == 14.0f) {
             request_spatial_actor_sound_bank12(t, 9, 0);
         }
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     case 2:
         if (--t->timer1 < 0) {
             if (t->pickup == 0) {
-                choose_variant_f_target_action_or_turn_from_relationship_candidate(t);
+                TentacleTip_ChooseAction(t);
             } else {
-                set_variant_f_action_state_and_initialize_counters_candidate(t, 1, 7);
+                TentacleTip_StartActionSavingOld(t, 1, 7);
                 t->act[3] = t->pickup;
             }
         }
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     }
 }
@@ -142,10 +131,10 @@ void TentacleTip_Update(Thing *t) {
     void *target;
 
     *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
-    *(Rot4 *)t->prevRot = *(Rot4 *)t->rot;
+    *(TentacleRot4 *)t->prevRot = *(TentacleRot4 *)t->rot;
     t->moveFlags = 0x14;
     t->noFloor = 0;
-    t->unkC82 = 0;
+    t->skipRootMotion = 0;
     t->noHitTimer = 0;
     t->tellOthers = 0;
     t->enemyFlags &= ~0x100;
@@ -153,26 +142,26 @@ void TentacleTip_Update(Thing *t) {
     target = t->target;
     if (target != NULL) {
         t->targetDist = Enemy_MeasureTargetDistance(t, target);
-        t->targetAngle = Thing_GetTargetAngle(t, target);
+        t->targetAngle = Enemy_GetTargetAngle(t, target);
     }
     if (t->hitPending != 0) {
         r = TentacleTip_HandleHit(t) & 0xFF;
         if (r != 0) {
             if (r == 1) {
-                func_005B7E40(t);
+                TentacleTip_SetStepTimers(t);
             }
-            conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 2);
+            Enemy_SendChangedMessage(t, 2);
         }
     }
     TentacleTip_CheckPoolFloor(t);
-    hide_variant_f_actor_on_scenario1c_room21_phase6_candidate(t);
+    TentacleTip_HideInScenario1C(t);
     D_006D80E0[t->act[0]](t);
-    if (t->unkC82 == 0) {
+    if (t->skipRootMotion == 0) {
         TentacleTip_ApplyRootMotion(t);
     } else {
         memset(t->pad0C0, 0, 0xC);
     }
-    conditionally_encode_actor_action_and_flush_changed_record_candidate(t, t->tellOthers);
+    Enemy_SendChangedMessage(t, t->tellOthers);
     if (is_session_submode_1_or_2() == 1) {     /* match: the answer goes unused, but the test stays */
         return;
     }
@@ -193,7 +182,7 @@ void TentacleTip_Respawn(Thing *t) {
         t->visible = 0;
         t->color[0] = t->color[1] = t->color[2] = 0xFF;
         t->hp = t->maxHp;
-        f = read_category_resource_float_at_bba_index(t);
+        f = Enemy_GetScale(t);
         t->scale[2] = f;
         t->scale[1] = f;
         t->scale[0] = f;
@@ -202,7 +191,7 @@ void TentacleTip_Respawn(Thing *t) {
         break;
     case 1:
         if (--t->timer1 < 0) {
-            record = lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(gOptionsRoom[0],
+            record = Epp_LookUpRespawnPoint(gOptionsRoom[0],
                     gOptionsRoom[1],
                                                                                      t->params[9]);
             if (record != NULL) {
@@ -215,8 +204,8 @@ void TentacleTip_Respawn(Thing *t) {
             }
             t->unkC2B = 0xA;
             gEnemySets[t->set].hiddenStep = 0xA;
-            conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x32);
-            set_variant_f_action_state_and_initialize_counters_candidate(t, 5, 9);
+            Enemy_SendChangedMessage(t, 0x32);
+            TentacleTip_StartActionSavingOld(t, 5, 9);
         }
         break;
     }
@@ -233,7 +222,7 @@ void TentacleTip_FadeOut(Thing *t) {
     case 0:
         t->act[2]++;
         t->color[0] = t->color[1] = t->color[2] = 0xFF;
-        f = read_category_resource_float_at_bba_index(t);
+        f = Enemy_GetScale(t);
         t->scale[2] = f;
         t->scale[1] = f;
         t->scale[0] = f;
@@ -248,8 +237,8 @@ void TentacleTip_FadeOut(Thing *t) {
         if (--t->timer1 <= 0) {
             t->unkC2B = 9;
             gEnemySets[t->set].hiddenStep = 9;
-            conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x32);
-            set_variant_f_action_state_and_initialize_counters_candidate(t, 5, 8);
+            Enemy_SendChangedMessage(t, 0x32);
+            TentacleTip_StartActionSavingOld(t, 5, 8);
         } else {
             n = t->timer1 * 0xFF / t->timer3;
             t->color[0] = t->color[1] = t->color[2] = n;
@@ -257,7 +246,7 @@ void TentacleTip_FadeOut(Thing *t) {
         }
         break;
     }
-    tick_actor_animation_tracks_candidate(t, 0.0f);
+    Actor_AdvanceMotionTracks(t, 0.0f);
 }
 
 /* Answers a hit: takes the damage it was dealt and, when that kills the tip, marks its enemy set as dead, starts
@@ -270,10 +259,10 @@ s32 TentacleTip_HandleHit(Thing *t) {
     if (*(s32 *)&t->pad120[0x138 - 0x120] <= 0) {
         return 0;
     }
-    gHitEffects[t->parts2[1]](t, 0x37);
+    gHitEffects[t->hitKind](t, 0x37);
     request_spatial_actor_sound_bank12(t, 6, 0);
     if (*(s32 *)&t->pad120[0x138 - 0x120] > 0) {
-        clear_class_zero_actor_d2c_word_candidate(held);
+        Player_ClearFrameCounterD2C(held);
     }
     if ((s8)Enemy_ApplyHitDamage(t, held, 1000) == 1) {
         gEnemySets[t->set].dead = 1;
@@ -282,7 +271,7 @@ s32 TentacleTip_HandleHit(Thing *t) {
     }
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
-    if (t->act[0] == 2) {
+    if (t->act[0] == TENTACLE_TIP_ACT_RUN_ATTACK_ACTION) {
         t->parts[33] |= 1;
         t->act[0] = 4;
         t->act[1] = 2;
@@ -293,7 +282,7 @@ s32 TentacleTip_HandleHit(Thing *t) {
         t->act[1] = 4;
     } else {
         t->act[0] = 4;
-        if (t->parts2[0] == 2) {
+        if (t->hitStrength == 2) {
             t->act[1] = 0;
         } else {
             t->act[1] = 1;

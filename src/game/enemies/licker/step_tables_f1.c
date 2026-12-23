@@ -19,8 +19,8 @@ EnemyStep D_006DBBC0[22] = {
     (EnemyStep)Licker_LookAroundStep,
     tick_spin_in_place,
     Licker_TurnToFaceTargetStep,
-    tick_actor_61c3e0_primary_one_secondary,
-    tick_actor_61c3e0_primary_one_motion7,
+    Licker_ChaseWithMotion6,
+    Licker_ChaseWithMotion7,
     Licker_SideStepTurnStep,
     Licker_IdleThenChooseStep,
     Licker_SideStepOppositeStep,
@@ -35,7 +35,7 @@ EnemyStep D_006DBBC0[22] = {
     Licker_WalkToGoalStep,
     Licker_RestWhileFlagStep,
     (EnemyStep)Licker_ReachForGoalStep,
-    tick_actor_61c3e0_primary_one_secondary_twenty_one_twenty_step_snapshot_restore_candidate,
+    Licker_GlideToSentPose,
 };
 
 /* Attacks. */
@@ -59,12 +59,12 @@ EnemyStep jtbl_006DBC30[6] = {
 /* Down. */
 EnemyStep jtbl_006DBC50[9] = {
     Licker_FallDownStep,
-    tick_actor_61c3e0_primary_four_motion2a,
-    tick_actor_61c3e0_primary_four_motion2b,
+    Licker_ReviveA,
+    Licker_CollapseA,
     Licker_LieStep,
     Licker_LieDownStep,
-    tick_actor_61c3e0_primary_four_motion2e,
-    tick_actor_61c3e0_primary_four_motion2f,
+    Licker_ReviveB,
+    Licker_CollapseB,
     Licker_LieOtherSideStep,
     Licker_FadeOutStep,
 };

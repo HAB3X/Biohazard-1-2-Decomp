@@ -6,14 +6,14 @@
    Everything else of the file is a
    declaration here. */
 int Libc_Strncmp__as_strncmp(char *a, char *b, int n) __asm__("strncmp");
-extern int find_first_signed_byte_in_string_as_offset_or_minus_one(char *s, char c);
+extern int find_char_offset_or_minus_one(char *s, char c);
 extern int strcmp(const char *a, const char *b);
 
 /* Returns whether the name s fits the pattern p, where '?' is any character and '*' any run of them. */
 // src: SYPHON src/lib/func_002B6518.c isWildFit
 int isWildFit(char *s, char *p) {
     int q, a, n;
-    while ((q = find_first_signed_byte_in_string_as_offset_or_minus_one(p, '?')), (a = find_first_signed_byte_in_string_as_offset_or_minus_one(p, '*')), q >= 0 || a >= 0) {
+    while ((q = find_char_offset_or_minus_one(p, '?')), (a = find_char_offset_or_minus_one(p, '*')), q >= 0 || a >= 0) {
         if (q < 0)
             n = a;
         else if (a < 0)
@@ -37,7 +37,7 @@ int isWildFit(char *s, char *p) {
         while (*p == '*' || *p == '?');
         if (*p == 0)
             return 1;
-        while ((n = find_first_signed_byte_in_string_as_offset_or_minus_one(s, *p)) >= 0) {
+        while ((n = find_char_offset_or_minus_one(s, *p)) >= 0) {
             s += n;
             if (isWildFit(s++, p) == 1)
                 return 1;

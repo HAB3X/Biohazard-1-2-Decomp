@@ -4,8 +4,8 @@
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
    below gives each name the Outbreak name it has there. Everything else of the file is a declaration
    here, and its data stays in the game's data. */
-#define sceDevVu0ChkCnd conditionally_set_VU1_control_request_from_priority_status_candidate
-#define sceDevVu0GetCnd classify_VU1_status_bits_in_priority_200_400_800_100_candidate
+#define sceDevVu0ChkCnd sceDevVu1Pause
+#define sceDevVu0GetCnd sceDevVu1Sync
 
 #include "sdk/libdev/libdev_internal.h"
 

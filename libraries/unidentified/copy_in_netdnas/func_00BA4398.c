@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* BOTH GAMES | libraries > unidentified > copy in netdnas > func_00BA4398.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > unidentified > copy in netdnas > func_00BA4398.c */
 /* netdnas: zero-fills a big number's words above its top up to the asked count, growing it first. */
 
 /* the shared donor headers' names for what this file uses; a comment gives the likely name */

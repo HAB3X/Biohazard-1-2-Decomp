@@ -1,0 +1,46 @@
+# Made by tools/donors.py at a060258ad (with game); do not edit. Again: python -I tools/donors.py --objects DIR (DIR: the workspace's tools/cross-match/compile.py output for mh2, mh1 and mhg). A score says where to look first, not that a port works.
+game	program	function	instructions	from	rank	donor	score	evidence
+f2	single	choose_weighted_admitted_room_node	181	MH	1	MH2 mh2-decomp/src/main/texture.c:Tex_MakeResident	0.16	shape 0.12 (120/127 instructions); consts 1.00
+f2	single	choose_weighted_admitted_room_node	181	MH	2	MH1 mh1-xbox/src/main/fl/clay06_nm.c:flPS2GetClaySize	0.15	shape 0.09 (198/212 instructions); consts 1.00
+f2	single	choose_weighted_admitted_room_node	181	MH	3	MH2 mh2-decomp/src/sub_main/kbd_convert.c:Kbd_ListCandidates	0.14	shape 0.07 (160/184 instructions); consts 1.00
+f2	single	choose_weighted_admitted_room_node	181	MH	4	MH2 mh2-decomp/src/sub_main/area_collision.c:AreaHit_CollideCapsule	0.13	shape 0.06 (482/499 instructions); consts 1.00
+f2	single	choose_weighted_admitted_room_node	181	MH	5	MH1 mh1-xbox/src/lobby/b/nm/lb_process_drawHelp.c:lb_process_drawHelp	0.13	shape 0.06 (430/433 instructions); consts 1.00
+f2	single	choose_weighted_admitted_room_node	181	twin	1	f1:single:collect_sorted_room_links	0.12	shape 0.16 (238 instructions); calls 0.21
+f2	single	choose_weighted_admitted_room_node	181	twin	2	f2:single:collect_sorted_room_links	0.12	shape 0.16 (238 instructions); calls 0.21
+f2	single	choose_weighted_admitted_room_node	181	twin	3	f1:single:collect_sorted_room_link_bytes	0.12	shape 0.15 (238 instructions); calls 0.21
+f2	single	choose_weighted_admitted_room_node	181	other game	1	f1:single:choose_weighted_admitted_room_node (not C)	1.10	shape 1.00 (181 instructions); calls 1.00; consts 1.00; same name
+f2	single	combine_char_specific_items	304	MH	1	MH2 mh2-decomp/src/lobby/quest_offers.c:QuestList_Build	0.08	shape 0.16 (112/123 instructions)
+f2	single	combine_char_specific_items	304	MH	2	MH2 mh2-decomp/src/game/em_script.c:EmScript_SwitchKindInArea	0.08	shape 0.16 (124/128 instructions)
+f2	single	combine_char_specific_items	304	MH	3	MH2 mh2-decomp/src/sub_main/quest.c:Quest_GiveRewards	0.08	shape 0.15 (176/189 instructions)
+f2	single	combine_char_specific_items	304	MH	4	MH1 mh1-xbox/src/main/hit/hit.c:shell_hit_ck	0.07	shape 0.13 (166/177 instructions)
+f2	single	combine_char_specific_items	304	MH	5	MH1 mh1-xbox/src/main/hit/hit_nm.c:shell_hit_ck	0.07	shape 0.13 (166/177 instructions)
+f2	single	combine_char_specific_items	304	twin	1	f1:single:combine_preferred_pairs_and_stacks	0.18	shape 0.13 (133 instructions); calls 0.54
+f2	single	combine_char_specific_items	304	twin	2	f2:single:combine_preferred_pairs_and_stacks	0.18	shape 0.13 (134 instructions); calls 0.54
+f2	single	combine_char_specific_items	304	twin	3	f2:single:load_partner_carried_items	0.12	shape 0.13 (59 instructions); calls 0.29
+f2	single	combine_char_specific_items	304	other game	1	f1:single:combine_char_specific_items (not C)	0.98	shape 0.80 (269 instructions); calls 1.00; consts 0.77; same name
+f2	single	estimate_actor_travel_units	155	MH	1	MH1 mh1-xbox/src/main/cam/cam_nm.c:cam_sub_stg	0.25	shape 0.09 (491/523 instructions); calls 1.00
+f2	single	estimate_actor_travel_units	155	MH	2	MH1 mh1-xbox/src/main/cam/cam_nm.c:quake_sub	0.24	shape 0.07 (103/111 instructions); calls 1.00
+f2	single	estimate_actor_travel_units	155	MH	3	MH1 mh1-xbox/src/main/cam/camg.c:quake_sub	0.24	shape 0.07 (103/111 instructions); calls 1.00
+f2	single	estimate_actor_travel_units	155	MH	4	MH2 mh2-decomp/src/game/em_blangonga.c:EmBlangonga_ScriptQuery	0.13	shape 0.25 (188/190 instructions)
+f2	single	estimate_actor_travel_units	155	MH	5	MH2 mh2-decomp/src/game/em_blangonga.c:EmBlangonga_Jump	0.12	shape 0.25 (220/228 instructions)
+f2	single	estimate_actor_travel_units	155	twin	1	f2:game:Npc_MayInteractWith	0.27	shape 0.15 (124 instructions); calls 1.00
+f2	single	estimate_actor_travel_units	155	twin	2	f1:main:DrawCb_AddByCameraDistance	0.24	shape 0.09 (104 instructions); calls 1.00
+f2	single	estimate_actor_travel_units	155	twin	3	f2:main:DrawCb_AddByCameraDistance	0.24	shape 0.09 (104 instructions); calls 1.00
+f2	single	estimate_actor_travel_units	155	other game	1	f1:single:estimate_actor_travel_units (not C)	1.00	shape 1.00 (155 instructions); calls 1.00; same name
+f2	single	func_007E74C0	419	MH	1	MH1 mh1-xbox/src/main/sound/sdr09.c:sending_req	0.09	shape 0.18 (236/259 instructions)
+f2	single	func_007E74C0	419	MH	2	MH2 mh2-decomp/src/game/player_states.c:Player_GatherAtSpot	0.08	shape 0.16 (194/204 instructions); consts 0.04
+f2	single	func_007E74C0	419	MH	3	MH1 mh1-xbox/src/main/fl/flcreate01.c:flCreateTextureFromTim2_mem	0.08	shape 0.14 (222/230 instructions); consts 0.04
+f2	single	func_007E74C0	419	MH	4	MH2 mh2-decomp/src/main/packet_tim2.c:Tex_CreateFromTim2	0.08	shape 0.14 (218/230 instructions); consts 0.04
+f2	single	func_007E74C0	419	MH	5	MH2 mh2-decomp/src/game/em_blangonga.c:EmBlangonga_ScriptQuery	0.07	shape 0.15 (188/190 instructions)
+f2	single	func_007E74C0	419	twin	1	f1:single:find_compatible_partner_id	0.16	shape 0.19 (131 instructions); calls 0.32
+f2	single	func_007E74C0	419	twin	2	f2:single:find_compatible_partner_id	0.16	shape 0.19 (146 instructions); calls 0.32
+f2	single	func_007E74C0	419	twin	3	f1:single:combine_preferred_pairs_and_stacks	0.15	shape 0.13 (133 instructions); calls 0.45
+f2	single	select_position_node_query_mode	80	MH	1	MH1 mh1-xbox/src/game/em/em12.c:em12_act_set	0.10	shape 0.19 (102/113 instructions)
+f2	single	select_position_node_query_mode	80	MH	2	MH1 mh1-xbox/src/game/em/em12_nm.c:em12_act_set	0.10	shape 0.19 (102/113 instructions)
+f2	single	select_position_node_query_mode	80	MH	3	MH2 mh2-decomp/src/gm_sub/qnet.c:QuestNet_Parse	0.09	shape 0.19 (107/124 instructions)
+f2	single	select_position_node_query_mode	80	MH	4	MH2 mh2-decomp/src/sub_main/kbd.c:Kbd_CharBlocked	0.09	shape 0.17 (100 instructions)
+f2	single	select_position_node_query_mode	80	MH	5	MH2 mh2-decomp/src/game/em_kirin.c:EmKirin_ChangeState	0.08	shape 0.17 (138/149 instructions)
+f2	single	select_position_node_query_mode	80	twin	1	f1:main:Session_SendMessage	0.14	shape 0.28 (40 instructions)
+f2	single	select_position_node_query_mode	80	twin	2	f2:main:Session_SendMessage	0.14	shape 0.28 (40 instructions)
+f2	single	select_position_node_query_mode	80	twin	3	f1:single:Partner_TakeWayToRoom	0.13	shape 0.13 (205 instructions); calls 0.34
+f2	single	select_position_node_query_mode	80	other game	1	f1:single:select_position_node_query_mode (not C)	0.83	shape 0.65 (70 instructions); calls 1.00; same name

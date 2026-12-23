@@ -12,6 +12,11 @@
 #include "options.h"
 #include "vu0.h"
 #include "effect_pool.h"
+#include "batch_gameplay_step.h"
+#include "crow_actions.h"
+#include "game_effects_pool_decls.h"
+#include "game_effects_decls.h"
+#include "game_effects_shared_types.h"
 
 /* The member of a sampled effect that effect.h does not name yet: the scale of its parts. */
 typedef struct {
@@ -19,20 +24,12 @@ typedef struct {
     f32 childScale;         /* 0xCC */
 } SampleView;
 
-/* The members of an effect's part used to place it: position, angles and scale. */
-typedef struct {
-    u8 pad0[0x24];
-    f32 pos[3];             /* 0x24 */
-    s16 rot[3];             /* 0x30 */
-    u8 pad36[2];
-    f32 scale[3];           /* 0x38 */
-} ChildPlace;
 
 /* An effect's partIds and parts as one table. */
 typedef struct {
     s16 ids[16];
     ChildPlace *parts[16];
-} EffectPartTab;
+} EffectSampledEffectPartTab;
 
 /* The member of a fading effect that effect.h does not name yet: the fade level at 0x214. */
 typedef struct {
@@ -56,27 +53,22 @@ typedef struct {
 
 void Effect_AdjustPartFade(Obj250L *e, f32 delta);
 void Effect_PushPartTowardCamera(f32 range, Obj250L *e, void *part);
-void build_render_work_matrix_from_short_angles_and_position_candidate(Obj250L *e);
-u16 random_number(s32 n);
-s32 Effect_Free(Obj250L *p);
+void build_matrix_from_rotation_and_position(Obj250L *e);
 f32 func_3400C0(s32 angle);
-void func_340310(s32 x, s32 y, s32 z, f32 *m);
+void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 void Effect_ReleaseParts(Obj250L *e);
 s32 Effect_SamplePartPose(Obj250L *e, void *part, s32 id);
 typedef struct ChildTrackPart ChildTrackPart;
 s32 Eff_SampleChildTrack(Obj250L *e, ChildTrackPart *p, s32 id, s32 flags);
 
 extern f32 D_00239CCC;
-s32 admit_owner_periodic_effect_for_flagged_motion_states_except_substate34(DrawObjFull *o);
-Obj250L *Effect_Spawn(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags, void *update);
-void request_class0_actor_sound(DrawObjFull *o, s32 a);
 
 #ifdef VERSION_F1
 /* A delayed effect that samples the transform of each of its child parts every frame: waits out its delay, then runs
    until its timer ends, when it restarts, holds or releases itself by its completion mode.
    File 1 only. */
 void Effect_UpdateStandard(Obj250L *e) {
-    EffectPartTab *tab;
+    EffectSampledEffectPartTab *tab;
     s32 i;
 
     switch (e->act[0]) {
@@ -98,7 +90,7 @@ void Effect_UpdateStandard(Obj250L *e) {
             e->pos.z = e->ofs[2];
         case 1:
             e->timer1 -= 2;
-            tab = (EffectPartTab *)e->partIds;
+            tab = (EffectSampledEffectPartTab *)e->partIds;
             if (e->timer1 < 0) {
                 if (e->unk1FF == 2) {
                     e->act[1]++;
@@ -134,7 +126,7 @@ void Effect_UpdateStandard(Obj250L *e) {
    File 1 only. */
 void Effect_UpdateWithRandomPartRoll(Obj250L *e) {
     ChildPlace *part;
-    EffectPartTab *tab;
+    EffectSampledEffectPartTab *tab;
     s32 i;
 
     switch (e->act[0]) {
@@ -156,7 +148,7 @@ void Effect_UpdateWithRandomPartRoll(Obj250L *e) {
             e->unk9C = (random_number(1) & 0xF) << 12;
         case 1:
             e->timer1 -= 2;
-            tab = (EffectPartTab *)e->partIds;
+            tab = (EffectSampledEffectPartTab *)e->partIds;
             if (e->timer1 < 0) {
                 if (e->unk1FF == 2) {
                     e->act[1]++;
@@ -201,7 +193,7 @@ void Effect_UpdateWithRandomPartRoll(Obj250L *e) {
 void Effect_UpdateWithRandomScale(Obj250L *e) {
     SampleView *v = (SampleView *)e;
     ChildPlace *part;
-    EffectPartTab *tab;
+    EffectSampledEffectPartTab *tab;
     s32 i;
 
     switch (e->act[0]) {
@@ -225,7 +217,7 @@ void Effect_UpdateWithRandomScale(Obj250L *e) {
             v->childScale = func_3400C0((s16)((random_number(1) & 0xF) << 12)) / 2.0f;
         case 1:
             e->timer1 -= 2;
-            tab = (EffectPartTab *)e->partIds;
+            tab = (EffectSampledEffectPartTab *)e->partIds;
             if (e->timer1 < 0) {
                 if (e->flags & 0x2000) {
                     Effect_ReleaseParts(e);
@@ -252,9 +244,12 @@ void Effect_UpdateWithRandomScale(Obj250L *e) {
     }
 }
 
+#endif
+
 /* A delayed effect that samples its child parts while it holds, then waits and fades the child scalars down before it
    releases itself.
-   File 1 only. */
+   File 2 sets no flag when it starts and always lets its parts go at the end.
+   Both games. */
 void Effect_UpdateThenFadeOut(Obj250L *e) {
     FadeEffectView *v = (FadeEffectView *)e;
     EffectPartTab *tab;
@@ -267,11 +262,17 @@ void Effect_UpdateThenFadeOut(Obj250L *e) {
         }
         e->act[0]++;
         e->visible = 1;
-        e->flags |= 0x8000;
+#ifndef VERSION_F2
+        e->flags |= 0x8000; /* File 2 sets no flag here */
+#endif
         e->unk1F8 = *(s32 *)((u8 *)e->unk1F4 + 0x18);
+#ifdef VERSION_F2
+        e->pos = *(Vec3 *)e->ofs; /* File 2 copies it whole */
+#else
         e->pos.x = e->ofs[0];
         e->pos.y = e->ofs[1];
         e->pos.z = e->ofs[2];
+#endif
         if (e->unk23E & 0x80) {
             e->unk92 = random_number(1);
             e->unk23E |= 2;
@@ -283,8 +284,7 @@ void Effect_UpdateThenFadeOut(Obj250L *e) {
             break;
         }
         for (i = 0; i < e->nparts; i++) {
-            e->unkF4[i] = Eff_SampleChildTrack(e,
-                    (ChildTrackPart *)tab->parts[i], tab->ids[i],
+            e->unkF4[i] = Eff_SampleChildTrack(e, tab->parts[i], tab->ids[i],
                 e->unk23E);
         }
         e->timer1 -= 2;
@@ -298,9 +298,13 @@ void Effect_UpdateThenFadeOut(Obj250L *e) {
     case 3:
         v->fade -= e->unkF0;
         if (v->fade < 0.0f) {
+#ifdef VERSION_F2
+            Effect_ReleaseParts(e); /* File 2 always lets its parts go */
+#else
             if (e->flags & 0x2000) {
                 Effect_ReleaseParts(e);
             }
+#endif
             Effect_Free(e);
             break;
         }
@@ -308,7 +312,6 @@ void Effect_UpdateThenFadeOut(Obj250L *e) {
         break;
     }
 }
-#endif
 
 /* A delayed effect that starts spinning in a random direction once its delay is over and moves under its acceleration,
    until it has faded out or run for too long.
@@ -321,13 +324,13 @@ void Effect_UpdateTumblingFragment(Obj250L *e) {
         if (--e->timer0 < 0) {
             e->visible = 1;
             e->act[0] = 1;
-            func_340310(0, random_number(1) & 0xFFFF, 0, m);
+            Mtx_SetAngles(0, random_number(1) & 0xFFFF, 0, (Mat44 *)m);
             flvecApplyMat33_2(v->vel, m);
             flvecApplyMat33_2(v->acc, m);
             v->rot[0] = v->spin[1] = random_number(1);
             v->rot[1] = v->spin[2] = random_number(1);
             v->rot[2] = v->spin[0] = random_number(1);
-            build_render_work_matrix_from_short_angles_and_position_candidate(e);
+            build_matrix_from_rotation_and_position(e);
             return;
         }
         e->visible = 0;
@@ -342,7 +345,7 @@ void Effect_UpdateTumblingFragment(Obj250L *e) {
     v->vel[0] += v->acc[0];
     v->vel[1] += v->acc[1];
     v->vel[2] += v->acc[2];
-    build_render_work_matrix_from_short_angles_and_position_candidate(e);
+    build_matrix_from_rotation_and_position(e);
     if (--e->timer3 < 0) {
         v->fade -= e->unkF0;
         if (v->fade < 0.0f || e->timer3 < -1000) {
@@ -366,7 +369,7 @@ void Effect_SpawnUnderOwnerPeriodically(Obj250L *e) {
     s32 frames;
 
     if (owner != NULL && (owner->status & 2)) {
-        if ((admit_owner_periodic_effect_for_flagged_motion_states_except_substate34(owner) & 0xFF) &&
+        if ((Char_PoisonGivesOffEffect(owner) & 0xFF) &&
             owner->room == gOptions.room) {
             frames = e->timer0 - 1;
             e->timer0 = frames;

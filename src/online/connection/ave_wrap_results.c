@@ -7,10 +7,9 @@
 #include "capcom/sif_2.h"
 #include "capcom/ave.h"
 #include "capcom/libkernl_2.h"
+#include "collection_f2.h"
+#include "ave_wrap_results_decls.h"
 
-extern AveWrapBuf SifRpcWork;
-
-void *memcpy(void *dst, void *src, u32 n);
 
 char *strcpy(char *dst, char *src);
 

@@ -84,24 +84,28 @@ room_node_has_action_twelve = 0x007D66F0; // type:func guess
 set_single_actor_navigation_destination = 0x007D6770; // type:func guess
 advance_single_actor_navigation = 0x007D6AF0; // type:func guess
 refresh_single_actor_route_and_action = 0x007D6DD0; // type:func guess
-positions_not_strictly_within_radius = 0x007D6FE0; // type:func guess
+// src: BEHAVIOUR blind reading round 4: reader name clearer than ours and accurate
+Dist_AtLeast = 0x007D6FE0; // type:func
 get_single_room_node_count = 0x007D7020; // type:func guess
 copy_single_room_node_xyz = 0x007D7050; // type:func guess
 select_actor_room_route = 0x007D7370; // type:func guess
 select_single_cross_room_route = 0x007D7410; // type:func guess
-find_link_route_via_adjacency = 0x007D77C0; // type:func guess
+// src: BEHAVIOUR blind reading round 4: reader name clearer than ours and accurate
+Partner_SearchLinkChain = 0x007D77C0; // type:func
 collect_sorted_room_links = 0x007D7990; // type:func guess
 dispatch_single_room_route_policy = 0x007D7D50; // type:func guess
 select_room_route_from_four_rankeds = 0x007D7FB0; // type:func guess
 follow_first_ranked_room_route_recursive = 0x007D8330; // type:func guess
 select_room_route_from_first_ranked = 0x007D8560; // type:func guess
 follow_ranked_room_route = 0x007D88E0; // type:func guess
-select_lowest_bounded_cost_room_route = 0x007D8B10; // type:func guess
+// src: BEHAVIOUR blind reading round 4: reader name clearer than ours and accurate
+Route_PickCheapestHop = 0x007D8B10; // type:func
 search_neighbor_room_costs = 0x007D8DD0; // type:func guess
 admit_single_room_node_edge = 0x007D8FB0; // type:func guess
 admit_single_room_condition_record = 0x007D91C0; // type:func guess
 admit_single_cross_room_link_condition = 0x007D9300; // type:func guess
-get_single_cross_room_adjacency_byte = 0x007D9310; // type:func guess
+// src: BEHAVIOUR blind reading round 4: reader name clearer than ours and accurate
+Links_ReachableBy = 0x007D9310; // type:func
 find_single_cross_room_link_by_triplet = 0x007D9340; // type:func guess
 find_admitted_single_cross_room_link = 0x007D93B0; // type:func guess
 get_single_actor_cross_room_visit_mask = 0x007D9470; // type:func guess
@@ -109,16 +113,18 @@ clear_link_visits_and_occupancy = 0x007D9490; // type:func guess
 find_chained_action_twelve_neighbor = 0x007D9540; // type:func guess
 get_actor_destination_node = 0x007D95F0; // type:func guess
 classify_single_node_reverse_edge_action = 0x007D9630; // type:func guess
-query_or_execute_single_cross_room_action_candidate = 0x007D97D0; // type:func guess
+Partner_TakeWayToRoom = 0x007D97D0; // type:func guess
 collect_actor_current_or_forward_regions = 0x007D9B10; // type:func guess
 collect_matching_region_objects = 0x007D9CF0; // type:func guess
 find_region_for_actor_condition = 0x007D9F40; // type:func guess
-find_region_object_for_actor = 0x007D9FD0; // type:func guess
+Partner_FindChosenZone = 0x007D9FD0; // type:func guess
 resolve_actor_applicable_room_condition = 0x007DA030; // type:func guess
 test_nav_segment_collision = 0x007DA2B0; // type:func guess
 estimate_actor_travel_units = 0x007DA3E0; // type:func guess
-set_single_actor_action_and_clear_substates = 0x007DA650; // type:func guess
-clear_single_actor_action_substates = 0x007DA660; // type:func guess
+// src: BEHAVIOUR blind reading round 4: the reader's name, in the house style
+Partner_SetAction = 0x007DA650; // type:func
+// src: BEHAVIOUR blind reading round 4: reader name clearer than ours and accurate
+Partner_ClearSubSteps = 0x007DA660; // type:func
 dispatch_actor_action_unless_paused = 0x007DA690; // type:func guess
 turn_actor_toward_reference_actor = 0x007DA6F0; // type:func guess
 run_waypoint_actions_1_2_8_9 = 0x007DA8B0; // type:func guess
@@ -126,18 +132,20 @@ run_waypoint_condition_action_5 = 0x007DAD40; // type:func guess
 run_single_waypoint_action_ten = 0x007DAF30; // type:func guess
 run_waypoint_actions_11_12 = 0x007DAFD0; // type:func guess
 run_single_actor_request_669340 = 0x007DB1A0; // type:func guess
-run_single_actor_request_669040 = 0x007DB240; // type:func guess
-run_single_actor_request_6690e0 = 0x007DB2E0; // type:func guess
+// src: BEHAVIOUR blind reading round 4: the reader's name says what the code does
+Partner_StepUseItem = 0x007DB240; // type:func
+// src: BEHAVIOUR partner moving step: combines wantItem with the item at itemPlace (blind reading round 4)
+Partner_StepCombineItem = 0x007DB2E0; // type:func
 request_reference_facing_669270 = 0x007DB810; // type:func guess
 run_single_reference_request_6694c0 = 0x007DB8D0; // type:func guess
-derive_actor_steering_mode = 0x007DBA10; // type:func guess
+Partner_PickHeading = 0x007DBA10; // type:func guess
 apply_actor_steering_flags = 0x007DBC90; // type:func guess
 clear_substates_and_snap_to_node = 0x007DBF60; // type:func guess
 dispatch_single_actor_off_room_action = 0x007DBFC0; // type:func guess
 advance_off_room_waypoint_timer = 0x007DC020; // type:func guess
-synthesize_off_room_state_code = 0x007DC2B0; // type:func guess
+Partner_SetActionForMoveStep2 = 0x007DC2B0; // type:func guess
 apply_room_transition_effects = 0x007DC610; // type:func guess
-relocate_single_actor_to_admitted_plain_node_candidate = 0x007DC7A0; // type:func guess
+Partner_WalkToNearestPlace = 0x007DC7A0; // type:func guess
 run_policy_cat0_bucket0 = 0x007DCDD0; // type:func guess
 run_policy_cat1_bucket0 = 0x007DD280; // type:func guess
 run_policy_cat1_bucket1 = 0x007DD410; // type:func guess
@@ -167,54 +175,66 @@ run_nested_alt_task1_random = 0x007DFE10; // type:func guess
 task_step_action4_1_or_5_units = 0x007DFF30; // type:func guess
 task_step_action4_random_units = 0x007DFFE0; // type:func guess
 task_step_action4_target_units = 0x007E0180; // type:func guess
-single_task_step_route_request_mode_two = 0x007E0280; // type:func guess
+single_task_step_route_request_kind_two = 0x007E0280; // type:func guess
 eft01_set = 0x007E0340; // type:func
 single_task_step_request_823040_and_wait = 0x007E0420; // type:func guess
 task_step_active_target_action6 = 0x007E06E0; // type:func guess
-task_step_route_request_mode3 = 0x007E0800; // type:func guess
+task_step_route_request_kind3 = 0x007E0800; // type:func guess
 task_step_active_random_action6 = 0x007E08E0; // type:func guess
 task_step_active_target_action5 = 0x007E09E0; // type:func guess
 task_step_action7_random_repeat = 0x007E0AA0; // type:func guess
-run_action3_behavior_dispatch = 0x007E0FC0; // type:func guess
-hold_control_400_until_state_change = 0x007E10E0; // type:func guess
-run_control_400_trigger_repeat = 0x007E11C0; // type:func guess
-wait_single_actor_dynamic_state_zero = 0x007E1470; // type:func guess
-sequence_control_prepare_repeat = 0x007E14D0; // type:func guess
+// src: BEHAVIOUR blind reading round 4: reader name clearer than ours and accurate
+Partner_RunMoveReason = 0x007E0FC0; // type:func
+Partner_HoldButton400UntilAction = 0x007E10E0; // type:func guess
+// src: BEHAVIOUR blind reading round 4: the reader's name says what the code does
+Partner_StepFireWeapon = 0x007E11C0; // type:func
+Partner_WaitForAction0 = 0x007E1470; // type:func guess
+// src: BEHAVIOUR blind reading round 4: reader name clearer than ours and accurate
+Partner_StepWalkWaitFinish = 0x007E14D0; // type:func
 approach_target_until_near = 0x007E15D0; // type:func guess
-sequence_approach_and_control = 0x007E1710; // type:func guess
-sequence_timed_control_repeat = 0x007E1870; // type:func guess
+// src: BEHAVIOUR blind reading round 4: reader name clearer than ours and accurate
+Partner_StepWalkFirstThenWait = 0x007E1710; // type:func
+// src: BEHAVIOUR blind reading round 4: reader name clearer than ours and accurate
+Partner_StepAimAndUse = 0x007E1870; // type:func
 move_single_actor_away_from_target = 0x007E19F0; // type:func guess
 wait_within_waypoint_radius = 0x007E1B60; // type:func guess
-evaluate_single_policy_interruption_mask = 0x007E1BF0; // type:func guess
+// src: BEHAVIOUR blind reading round 4: reader name clearer than ours and accurate
+Partner_ShouldEndFightStep = 0x007E1BF0; // type:func
 single_policy_optional_gate_always_false = 0x007E2110; // type:func guess
 dispatch_single_policy_condition_by_id = 0x007E2120; // type:func guess
 dispatch_alt_task_with_status = 0x007E2140; // type:func guess
 start_single_actor_action_three_behavior = 0x007E2180; // type:func guess
-dispatch_single_control_primitive_by_id = 0x007E21C0; // type:func guess
+// src: BEHAVIOUR blind reading round 4: reader name clearer than ours and accurate
+Partner_RunMoveStep = 0x007E21C0; // type:func
 dispatch_reason2_behavior = 0x007E21E0; // type:func guess
 dispatch_reason3_behavior = 0x007E2200; // type:func guess
 snapshot_single_actor_policy_item_status = 0x007E2220; // type:func guess
-score_single_actor_policy_status = 0x007E22C0; // type:func guess
-bucket_policy_score = 0x007E2380; // type:func guess
+// src: BEHAVIOUR blind reading round 4: reader name clearer than ours and accurate
+Partner_ScoreRisk = 0x007E22C0; // type:func
+// src: BEHAVIOUR blind reading round 4: reader name clearer than ours and accurate
+Partner_RiskClass = 0x007E2380; // type:func
 select_policy_task_random = 0x007E2400; // type:func guess
 select_flag_policy_task = 0x007E25C0; // type:func guess
-poll_navigation_status = 0x007E2710; // type:func guess
+// src: BEHAVIOUR blind reading round 4: reader name clearer than ours and accurate
+Partner_StepWalk = 0x007E2710; // type:func
 single_target_within_descriptor_reach = 0x007E2800; // type:func guess
-classify_record_empty_state = 0x007E29A0; // type:func guess
+Partner_ClassifyHeldItem = 0x007E29A0; // type:func guess
 find_clear_room_node_beyond_range = 0x007E2A30; // type:func guess
 send_partner_near_enemy = 0x007E2C70; // type:func guess
 select_single_empty_record_fallback_task = 0x007E2F50; // type:func guess
 select_single_reference_state_five_task = 0x007E2F90; // type:func guess
-single_actor_ready_for_policy_action_candidate = 0x007E3080; // type:func guess
-collect_sorted_room_link_bytes = 0x007E31A0; // type:func guess
-start_route_to_unvisited_link = 0x007E3560; // type:func guess
+Partner_IsReadyToAct = 0x007E3080; // type:func guess
+// src: BEHAVIOUR blind reading round 4: reader name clearer than ours and accurate
+Partner_ListReachableLinks8 = 0x007E31A0; // type:func
+// src: BEHAVIOUR blind reading round 4: reader name clearer than ours and accurate
+Partner_StartWalkToLink = 0x007E3560; // type:func
 single_actor_special_reason_or_slot_flag = 0x007E3660; // type:func guess
 select_vertical_fallback_task = 0x007E3730; // type:func guess
 admit_single_inventory_item = 0x007E3C60; // type:func guess
 classify_item_capacity_or_combine = 0x007E3DD0; // type:func guess
 combine_inventory_pair = 0x007E5B50; // type:func guess
 should_stop_item_partner_action = 0x007E6860; // type:func guess
-select_single_character_seven_item_for_other_actor_candidate = 0x007E69F0; // type:func guess
+Partner_PickHealingItem = 0x007E69F0; // type:func guess
 get_single_item_signed_policy_score = 0x007E6D30; // type:func guess
 get_item_priority_no_actor = 0x007E6E90; // type:func guess
 find_single_carried_item_id_by_type = 0x007E7B50; // type:func guess
@@ -223,23 +243,29 @@ select_single_nonempty_mask_c02_index = 0x007E84F0; // type:func guess
 // src: BEHAVIOUR Talk_Update turns a partner's queued ad-lib number into its talk command; this fills the number and its delay for a situation, by chance per character
 Partner_QueueAdLib = 0x007EA6F0; // type:func
 Partner_FightStepKind2 = 0x007E0410; // type:func
-dispatch_goal_with_reentry = 0x007EA990; // type:func guess
-set_single_actor_goal_and_clear_nested_state_candidate = 0x007EA9E0; // type:func guess
-reevaluate_goal_from_weights = 0x007EAA30; // type:func guess
-service_inventory_event_mask = 0x007EB0C0; // type:func guess
+// src: BEHAVIOUR blind reading round 4: reader name clearer than ours and accurate
+Partner_RunGoal = 0x007EA990; // type:func
+Partner_SetGoal = 0x007EA9E0; // type:func guess
+// src: BEHAVIOUR blind reading round 4: reader name clearer than ours and accurate
+Partner_ChooseGoal = 0x007EAA30; // type:func
+// src: BEHAVIOUR blind reading round 4: reader name clearer than ours and accurate
+Partner_ServiceInventoryEvents = 0x007EB0C0; // type:func
 test_single_actor_goal_interruption_mask = 0x007EB530; // type:func guess
-test_single_actor_busy_state = 0x007EB760; // type:func guess
-test_other_single_actor_busy_state = 0x007EB840; // type:func guess
+Partner_IsBusy = 0x007EB760; // type:func guess
+Partner_OtherIsBusy = 0x007EB840; // type:func guess
 run_reference_offset_follow_goal = 0x007EBE70; // type:func guess
 run_room_wander_follow_goal = 0x007EC3F0; // type:func guess
-single_actor_goal_six_reset_adapter = 0x007EC730; // type:func guess
-run_reference_item_goal = 0x007ECCD0; // type:func guess
+// src: BEHAVIOUR blind reading round 4: reader name clearer than ours and accurate
+Partner_GoalReset = 0x007EC730; // type:func
+// src: BEHAVIOUR partner goal: walks to the player offering an item (action 0x15) and takes it into its inventory
+Partner_TakeOfferedItem = 0x007ECCD0; // type:func
 run_flag8_reference_nav_goal = 0x007ED570; // type:func guess
 run_char_reference_item_goal = 0x007ED890; // type:func guess
 select_position_node_query_mode = 0x007EDC40; // type:func guess
 roll_random_counter_times_30 = 0x007EDD80; // type:func guess
 lookup_policy_value = 0x007EDDF0; // type:func guess
-publish_single_actor_control_byte = 0x007EDE90; // type:func guess
+// src: BEHAVIOUR blind reading round 4: reader name clearer than ours and accurate
+Partner_SendRoomMessage = 0x007EDE90; // type:func
 D_00838800 = 0x007EE200;
 D_00838830 = 0x007EE230;
 D_0083A2A0 = 0x007EE260;
@@ -336,15 +362,17 @@ D_0084E2C4 = 0x00805864;
 D_0084E34C = 0x008058EC;
 D_008534C0 = 0x0080AA80;
 f2_D_0085003F = 0x0085003F;
-func_003400C0 = 0x003430C0;
-func_00340100 = 0x00343100;
+// src: BEHAVIOUR returns flSin(angle * 2 pi / 65536): the sine of a game angle (0x10000 a turn)
+Angle_Sin16 = 0x003430C0; // type:func
+// src: BEHAVIOUR returns flCos(angle * 2 pi / 65536): the cosine of a game angle (0x10000 a turn)
+Angle_Cos16 = 0x00343100; // type:func
 // src: BEHAVIOUR body: atan2(dx, dz) of two points; twin of get_pitch_between_points, called by the environment-map and view code (review-49)
 get_yaw_between_points = 0x00343140; // type:func
 // src: BEHAVIOUR body: same with integer x-z points; called by Zone_Contains and Zone_CheckFloorSwitches
 Polygon_ContainsPointInt = 0x003438B0; // type:func
 // src: BEHAVIOUR body: inside the 4 point polygon or within r of an edge
 Polygon_IsPointInsideOrNear = 0x00343D20; // type:func
-func_00346C50 = 0x00349ED0;
+Geom_HeadingTo = 0x00349ED0;
 D_00358F00 = 0x0035A080;
 // src: BEHAVIOUR Relation[8][50]: each player's distance to and view of each thing
 gPlayerRelations = 0x00386C10;
@@ -367,10 +395,10 @@ Item_Combine = 0x005871E0;
 Item_GetCombineKind = 0x00588720;
 ItemSlot_GetInfo = 0x00588CC0;
 ItemSlot_TestFlags = 0x00588D30;
-remove_actor_inventory_reference_and_detach_selected_instances_candidate = 0x005C5D70;
+Char_LetGoOfItem = 0x005C5D70;
 Char_FindItemSlot = 0x005C5E00;
 Char_GetItemRoom = 0x005C65B0;
-count_category_special_bank_capacity_for_active_resource_content_candidate = 0x005C6630;
+Char_ExtraRoomForItem = 0x005C6630;
 Player_GetHealthLevel = 0x005CA990;
 Player_GetVirusLevel = 0x005CAA50;
 // src: BEHAVIOUR the current player target scores against its class threshold (call sites: fighting_plans.c) (review-17)
@@ -378,13 +406,13 @@ Enemy_IsInterestedInPlayerTarget = 0x00615BC0;
 Char_IsInFrontOf = 0x00632C30;
 Char_StartUseItem = 0x0063CFD0;
 combine_items = 0x0063D070;
-admit_resource_disassociation_action_and_clear_matching_current_equipment_candidate = 0x0063D220;
+admit_item_action_24_and_put_away_hand = 0x0063D220;
 Char_StartPickUp = 0x0063D2F0;
-admit_target_actor_resource_use_set_turn_delta_and_apply_effect_candidate = 0x0063D4D0;
+Char_UseItemOnCharacter = 0x0063D4D0;
 Net_RecvFlagMsg = 0x0065CCD0;
 service_disconnected_timed_claim_owners = 0x0065FA00;
 decrement_remote_claim_timers = 0x0065FD20;
-enqueue_four_byte_entity_payload_for_matching_registry_owner = 0x00660A90;
+Room_QueueActorMessage = 0x00660A90;
 // src: BEHAVIOUR calls draw_menu_backdrop and draw_menu_border
 draw_menu_backdrop_and_border = 0x006C8F70; // type:func
 // src: BEHAVIOUR WeaponInfo per weapon kind
@@ -394,8 +422,10 @@ gEnemySetsDead = 0x00760675;
 run_single_waypoint_actions_six_seven = 0x007DADE0; // type:func guess
 run_single_waypoint_action_thirteen = 0x007DB050; // type:func guess
 reset_single_actor_action_to_zero = 0x007DC010; // type:func guess
-run_single_off_room_request_825940 = 0x007DC3D0; // type:func guess
-run_single_off_room_request_825c40 = 0x007DC430; // type:func guess
+// src: BEHAVIOUR blind reading round 4: the reader's name says what the code does
+Partner_StepEquipItem = 0x007DC3D0; // type:func
+// src: BEHAVIOUR blind reading round 4: the reader's name says what the code does
+Partner_StepReload = 0x007DC430; // type:func
 run_policy_cat0_bucket1 = 0x007DCFA0; // type:func guess
 run_policy_cat0_bucket2 = 0x007DD110; // type:func guess
 run_policy_cat5_bucket0 = 0x007DDC90; // type:func guess
@@ -405,21 +435,24 @@ run_policy_cat6_bucket1 = 0x007DE370; // type:func guess
 run_nested_desc_random_tasks_alt = 0x007DFA30; // type:func guess
 single_task_step_immediate_complete = 0x007DFF20; // type:func guess
 task_step_action4_3_or_15_units = 0x007E00C0; // type:func guess
-single_task_step_route_mode_zero_thunk = 0x007E03F0; // type:func guess
-single_task_step_route_mode_one_thunk = 0x007E0400; // type:func guess
+single_task_step_route_kind_zero_thunk = 0x007E03F0; // type:func guess
+single_task_step_route_kind_one_thunk = 0x007E0400; // type:func guess
 task_step_action4_1_or_5_units_alt = 0x007E0620; // type:func guess
-task_step_route_mode5_thunk_a = 0x007E08B0; // type:func guess
-task_step_route_mode5_thunk_b = 0x007E08C0; // type:func guess
-single_task_step_route_mode_six_thunk = 0x007E08D0; // type:func guess
+task_step_route_kind5_thunk_a = 0x007E08B0; // type:func guess
+task_step_route_kind5_thunk_b = 0x007E08C0; // type:func guess
+single_task_step_route_kind_six_thunk = 0x007E08D0; // type:func guess
 single_alternate_task_immediate_complete = 0x007E0E00; // type:func guess
 alt_task_resume_waypoint_a = 0x007E0E10; // type:func guess
 alt_task_resume_waypoint_b = 0x007E0EA0; // type:func guess
 alt_task_resume_waypoint_c = 0x007E0F30; // type:func guess
 control_primitive0_stub = 0x007E10D0; // type:func guess
 reason3_behavior_stub = 0x007E19E0; // type:func guess
-reason3_behavior2_complete = 0x007E1B10; // type:func guess
-reason3_behavior3_complete = 0x007E1B20; // type:func guess
-reason3_behavior4_complete = 0x007E1B30; // type:func guess
+// src: BEHAVIOUR blind reading round 4: reader name clearer than ours and accurate
+Partner_StepDone2 = 0x007E1B10; // type:func
+// src: BEHAVIOUR blind reading round 4: reader name clearer than ours and accurate
+Partner_StepDone3 = 0x007E1B20; // type:func
+// src: BEHAVIOUR blind reading round 4: reader name clearer than ours and accurate
+Partner_StepDone4 = 0x007E1B30; // type:func
 single_reason_two_behavior_pending_stub = 0x007E1B40; // type:func guess
 reason2_behavior1_arrival_thunk = 0x007E1B50; // type:func guess
 select_mask4_index_by_priority = 0x007E8420; // type:func guess
@@ -440,12 +473,13 @@ run_single_actor_timed_local_wander_goal = 0x007EB9A0; // type:func guess
 task_step_reference_target_action6 = 0x007E04C0; // type:func guess
 run_single_off_room_request_824120 = 0x007DC370; // type:func guess
 func_00821B10 = 0x007D3B40; // type:func
-execute_single_inventory_admission_result_candidate = 0x007E4BB0; // type:func guess
+apply_inventory_admission = 0x007E4BB0; // type:func guess
 select_single_resource_variant = 0x007D6340; // type:func guess
 use_status_recovery_items = 0x007E5BF0; // type:func guess
 use_percent_recovery_items = 0x007E5E30; // type:func guess
 combine_preferred_pairs_and_stacks = 0x007E5380; // type:func guess
-func_008356E0 = 0x007E63C0; // type:func
+// src: BEHAVIOUR what the code does (blind reading round 4)
+Partner_PickWeaponToReload = 0x007E63C0; // type:func
 flatten_single_actor_carried_item_ids = 0x007E8870; // type:func guess
 D_003840E0 = 0x00385860;
 // src: BEHAVIOUR the pool of enemies
@@ -453,7 +487,7 @@ gEnemyPool = 0x00403DB0;
 Item_CanTake = 0x00567130;
 ItemSlot_ShowInHand = 0x00585EA0;
 ItemSlot_PutAway = 0x00586060;
-apply_owned_resource_quantity_pair_operation_candidate = 0x005881C0;
+ItemSlot_MovePairQuantity = 0x005881C0;
 func_00584800 = 0x00589630;
 ItemSlot_GetFullCount = 0x00589750;
 Char_GetHeldWeaponKind = 0x005C5B30;
@@ -461,11 +495,13 @@ Char_TidyItems = 0x005C5F40; // type:func
 apply_single_addressed_actor_transform = 0x007D3FF0; // type:func guess
 find_group_zero_node_with_segment_filter = 0x007D70A0; // type:func guess
 find_nearest_group_zero_room_node = 0x007D70C0; // type:func guess
-single_actor_dynamic_state_busy = 0x007E36B0; // type:func guess
+// src: BEHAVIOUR blind reading round 4: reader name clearer than ours and accurate
+Partner_IsNotIdle = 0x007E36B0; // type:func
 plan_single_inventory_keep_or_replace = 0x007E3FE0; // type:func guess
 combine_item_with_partner = 0x007E5180; // type:func guess
 service_inventory_auto_actions = 0x007E52E0; // type:func guess
-find_compatible_partner_id = 0x007E7F40; // type:func guess
+// src: BEHAVIOUR blind reading round 4: the reader's name says what the code does
+Partner_FindReloadItem = 0x007E7F40; // type:func
 D_0083A1F0 = 0x007EFF30;
 D_0083A228 = 0x007EFF68;
 D_0083A238 = 0x007EFF78;
@@ -473,7 +509,7 @@ D_00838D80 = 0x007F15D0;
 // src: BEHAVIOUR code: logs an event id with two values; log_event_record logs the id alone; call site in gamedecl.h (review-49)
 Log_EventRecordWithValues = 0x0034ECB0; // type:func
 sort_nearest_active_room_nodes = 0x007D70E0; // type:func guess
-apply_active_resource_pair_recipe_types_three_four_candidate = 0x00587FC0; // type:func
+ItemSlot_CombinePair = 0x00587FC0; // type:func
 D_0023B980 = 0x0024AB50;
 D_0038968E = 0x0038AE0E;
 service_inventory_combinations = 0x007E5340; // type:func guess
@@ -482,11 +518,13 @@ test_near_selected_waypoint_collision = 0x007DA160; // type:func guess
 single_actor_goal_zero_returns_zero = 0x007EB990; // type:func guess
 func_00823FF0 = 0x007EBC00; // type:func
 goal5_target_policy_adapter = 0x007EC720; // type:func guess
-run_single_actor_goal_seven_action_four = 0x007EC750; // type:func guess
+// src: BEHAVIOUR blind reading round 4: reader name clearer than ours and accurate
+Partner_GoalUseItemA = 0x007EC750; // type:func
 run_single_actor_goal_eight_action_five = 0x007EC7E0; // type:func guess
 run_single_actor_goal_nine_action_six = 0x007EC860; // type:func guess
-run_single_actor_target_policy_cycle = 0x007DCA20; // type:func guess
-run_state3b_reaction_goal = 0x007ED7B0; // type:func guess
+// src: BEHAVIOUR blind reading round 4: reader name clearer than ours and accurate
+Partner_RunFightThink = 0x007DCA20; // type:func
+Partner_StepWhileDown = 0x007ED7B0; // type:func guess
 policy_cat2_bucket0_thunk = 0x007DD8D0; // type:func guess
 policy_cat2_bucket2_thunk = 0x007DDAA0; // type:func guess
 policy_cat3_bucket1_thunk = 0x007DDC40; // type:func guess
@@ -508,7 +546,7 @@ ItemSlot_Reserve = 0x00585B80; // type:func
 // src: BEHAVIOUR whether the item is reserved by a player other than the given one
 ItemSlot_IsReservedByOther = 0x00585C40; // type:func
 ItemSlot_Release = 0x00585BE0; // type:func
-apply_owned_resource_effect_by_exact_template_mask_candidate = 0x005867A0; // type:func
+Item_UseOnCharacter = 0x005867A0; // type:func
 Char_TakeOutItem = 0x005C5D10; // type:func
 test_actor_yaw_against_opposite_direction_vector_heading_with_threshold_zero_bypass = 0x0063ABF0; // type:func
 Player_GetVirusPercent = 0x0063BD60; // type:func
@@ -516,13 +554,13 @@ acquire_or_replace_single_inventory_item = 0x007E4CF0; // type:func guess
 acquire_char6_extra_item = 0x007E5020; // type:func guess
 D_0083B0C0 = 0x007F2540;
 decode_inbound_actor_snapshot_events_and_apply_resolved_entity_updates_candidate = 0x006E84A0; // type:func
-set_actor_room_object_reply_code = 0x0065F590; // type:func guess
+Item_SetRequestReply = 0x0065F590; // type:func guess
 // src: BEHAVIOUR reads one mark for kind zero, otherwise pairs of mark indices and state bytes
 RoomMark_ReadMessage = 0x00660BD0; // type:func
 apply_auxiliary_actor_descriptor = 0x006643E0; // type:func guess
 func_00821950 = 0x007D3980; // type:func
 // src: BEHAVIOUR its body is empty; its only caller is channel 6, kind 1, in state 7
-ignore_channel6_roster_message = 0x007D4090; // type:func guess
+Single_IgnoreChannel6Message = 0x007D4090; // type:func guess
 func_001AC0B0 = 0x001AC0B0; // type:func
 D_0024AB5C = 0x0024AB5C;
 func_006BA8C0 = 0x006BA8C0; // type:func
@@ -531,42 +569,45 @@ load_item_message_files = 0x006BB0F0; // type:func
 func_001DAC80 = 0x001DAC80; // type:func
 // src: BEHAVIOUR returns the first of the loaded pack entries D_0076A6E0
 get_first_screen_pack = 0x006BA8B0; // type:func
-func_0034F0B0 = 0x0034F0B0; // type:func
+// src: BEHAVIOUR File 2: adds the finished game's time, tallies, bests and finds to the system save's results block
+Results_AddToSystemSave = 0x0034F0B0; // type:func guess
 D_00839BA0 = 0x007EF8C0;
 D_00839D20 = 0x007EFA40;
 D_0083A1D0 = 0x007EFF10;
 func_00825E30 = 0x007D5D30; // type:func
-func_006CCD20 = 0x006D6E30; // type:func
-func_006CCDA0 = 0x006D6EA0; // type:func
-func_006CCDE0 = 0x006D6EE0; // type:func
+Script_StartPlayerThreads = 0x006D6E30; // type:func guess
+Script_StartPartnerThread = 0x006D6EA0; // type:func guess
+Script_RunOwnRoomThread = 0x006D6EE0; // type:func guess
 dispatch_single_waypoint_action = 0x007DA7F0; // type:func guess
 steer_single_waypoint_default_action = 0x007DA860; // type:func guess
 run_waypoint_region_actions_3_4 = 0x007DAAE0; // type:func guess
 select_item_partner_action = 0x007E66A0; // type:func guess
 repeat_item_operation_bounded = 0x007E6BC0; // type:func guess
 jtbl_00839490 = 0x007EF1A0;
-classify_interaction_status_from_room_masks_and_scene_slot_state_candidate = 0x00550C80; // type:func
+Switch_GetStatus = 0x00550C80; // type:func
 func_00581A00 = 0x00586500; // type:func  (GAME.BIN, the twin by func_00835DE0's call, 0.86 alike)
 select_nearby_unclaimed_room_record = 0x007DC490; // type:func guess
 D_0024AB58 = 0x0024AB58;
-refresh_single_actor_active_room_transition_candidate = 0x007E94E0; // type:func guess
+Partner_EnterOrLeaveRoom = 0x007E94E0; // type:func guess
 start_action_one_for_request = 0x0063CD50; // type:func
 func_00635950 = 0x0063B170; // type:func
 maintain_reference_interaction = 0x007DB3B0; // type:func guess
-start_nearby_related_actor_request_and_clear_interaction_bytes_candidate = 0x0063D630; // type:func
+Char_StartRequestWithNearbyActor = 0x0063D630; // type:func
 // src: BEHAVIOUR Options+0x0C: 1 halves frame counts (30 frames a second)
 gOptionsHalfRate = 0x003137AC;
-select_single_inventory_from_region_list = 0x007E3AA0; // type:func guess
-test_resource_contact_actor_selector_and_expected_boolean_candidate = 0x005670A0; // type:func
+// src: BEHAVIOUR blind reading round 4: the reader's name, in the house style
+Partner_FindItemInZones = 0x007E3AA0; // type:func
+test_zone_who_matches = 0x005670A0; // type:func
 can_partner_use_item_entry = 0x007E4B20; // type:func guess
-select_single_current_inventory_item = 0x007E5F80; // type:func guess
+// src: BEHAVIOUR blind reading round 4: the reader's name says what the code does
+Partner_ChooseWeapon = 0x007E5F80; // type:func
 // src: BEHAVIOUR its caller ranks the weapons the partner could hold by it, lowest first; for the four capsule shooters it ranks by what the player needs
 Partner_RankCapsuleShooter = 0x007E8930; // type:func
 D_0083A290 = 0x007EFFD0;
 // src: BEHAVIOUR GameState+0xBA, read as the difficulty (table rows & 3)
 gGameDifficulty = 0x0049135A;
 D_0023B978 = 0x0024AB48;
-gate_actor_health_adjustment_and_refresh_remote_class_candidate = 0x00633860; // type:func
+Char_ChangeHealthIfOurs = 0x00633860; // type:func
 ItemSlot_PickUp = 0x00585D30; // type:func
 Char_AddExtraItem = 0x005C6420; // type:func
 D_00838CC0 = 0x007F1310;
@@ -607,3 +648,10 @@ ItemSlot_UseUp = 0x005860C0; // type:func
 Char_AddItem = 0x005C63C0; // type:func
 // src: BEHAVIOUR the same address is named ItemPlace_Take in File 2's game list (review-51)
 ItemPlace_Take = 0x00566860; // type:func
+// src: BEHAVIOUR the same address is named Item_SwapHeldWithRoomItem in File 2's game list
+Item_SwapHeldWithRoomItem = 0x005861C0; // type:func
+// src: BEHAVIOUR the same address is named ItemSlot_SwapContents in File 2's game list
+ItemSlot_SwapContents = 0x005863B0; // type:func
+// src: BEHAVIOUR the same address is named Char_GetItemPlace in File 2's game list
+Char_GetItemPlace = 0x005C5EC0; // type:func
+D_00389690 = 0x0038AE10;

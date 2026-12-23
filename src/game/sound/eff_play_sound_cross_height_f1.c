@@ -1,5 +1,5 @@
 /* FILE 1 ONLY | game > sound > eff_play_sound_cross_height_f1.c */
-/* Sound. */
+/* Effects that play a sound when they pass a height (File 1). */
 
 #include "common.h"
 #include "object.h"
@@ -13,9 +13,9 @@
 #include "gamedecl.h"
 #include "vu0.h"
 #include "actor_motion_step.h"
+#include "game_sound_decls.h"
 
 extern Obj250L *D_0023BDDC;
-extern u16 D_23AAE8[4];
 
 /* Lowers a bound model slot along the keyed heights while the task is awake; at the last key it raises its event flag
    and sounds 0x82, a step later it writes the matrix back and ends. */

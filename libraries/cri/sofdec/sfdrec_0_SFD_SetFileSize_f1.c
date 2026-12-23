@@ -19,7 +19,7 @@ int SFD_SetFileSize(void *sfd, int value)  {
     SfdPly *hn = sfd;
     SfdRec *record;
     if (SFLIB_CheckHn(hn) != 0) {
-        return sfd_ReportError(0, 0xFF000159);
+        return SFLIB_SetErr(0, 0xFF000159);
     }
     record = hn->see.rec;
     if (record == 0) {

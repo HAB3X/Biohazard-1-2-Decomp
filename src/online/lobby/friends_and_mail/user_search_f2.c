@@ -10,39 +10,26 @@
 #include "capcom/lbnet_proto.h"
 #include "netwk_f2_screens.h"
 #include "netwk_f2_mail.h"
+#include "keyboard_functions.h"
+#include "netwk_message_boxes.h"
+#include "lobby_rooms_and_floors_f2_decls.h"
+#include "user_search_f2_decls.h"
 
-extern u8 D_0062EE3F[], D_0062EE40[];
-void UserSearch_CopyPlace();
 void UserSearch_GetPlace(u8 *, u16 *, u16 *, u8 *);
 
-extern char D_006AE3E1[], D_006AE3E9[];
 s32 cursor_nav_byte(void *, s32, s32);
-s32 input_pressed(s32);
-void request_bank12_sound_by_event(s32);
-void clear_overlay_callback_pool(void);
-void spawn_room_header_widget(s32);
-void enable_special_black_overlay_pass(void);
-NetWidget *allocate_first_free_overlay_callback(void);
-extern u8 f2_D_005FE688[];
 s32 f2_func_005CFBF0(NetF2Work *w, u8 *step);
-s32 func_005D0380(NetF2Work *w, u8 *step);
+s32 UserSearch_TakeNameIds(NetF2Work *w, u8 *step);
 s32 JoinFound_Run(s32 unused, NetF2Dialog *dlg);
 void JoinFound_StepCheckEntry();
-extern u8 ClassInfo_by39[], gLobbyArea[], gLobbyFloor[], f2_D_0062CAE0[], gLobbyRecords[];
-void UserSearch_StepAsk();
-void UserSearch_StepKeepPlace();
 void UserSearch_StepStartSearch(NetF2Work *, NetF2Dialog *);
 void UserSearch_StepKeepFailure(NetF2Work *, NetF2Dialog *);
-void create_predefined_modal_text_callback(s32);
-void *memcpy(void *, const void *, unsigned int);
 
 s32 MsgDialog_ShowResult();
 s32 MsgDialog_TakeResult();
-s32 func_005D05E0();
+s32 LobbyChoice_TakeEntry();
 s32 Lobby_LeaveForChosen();
 s32 name_entry_kbd_menu3();
-s32 Lobby_FindBlocker();
-s32 Lobby_EnterChosenClass(void *);
 
 /* Opens the user search from the plaza menu: restarts it and makes it the screen's page.
    File 2 only. */
@@ -120,7 +107,7 @@ s32 UserSearch_Step(NetF2Work *w) {
         r = UserSearch_RunSearch(w, (NetF2Dialog *)step);
         break;
     case 3:
-        r = func_005D0380(w, step);
+        r = UserSearch_TakeNameIds(w, step);
         break;
     case 4:
         r = JoinFound_Run((s32)w, (NetF2Dialog *)step);
@@ -275,7 +262,7 @@ void List_BuildSearchRows(u8 *owner, s8 kind) {
 s32 JoinFound_Run(s32 unused, NetF2Dialog *dlg) {
     switch (dlg->step) {
     case 0:
-        func_005D05E0();
+        LobbyChoice_TakeEntry();
         break;
     case 1:
         name_entry_kbd_menu3();

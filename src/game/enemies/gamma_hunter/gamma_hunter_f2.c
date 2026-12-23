@@ -15,15 +15,12 @@
 #include "message.h"
 #include "actor_f2.h"
 #include "gamma_hunter.h"
+#include "actor_steps_f2.h"
+#include "enums/act_gamma_hunter.h"
 
-void GammaHunter_PlayMotion(Thing *t, s32 motion, f32 start);
 
 void GammaHunter_ChooseAction(Thing *o);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
-s8 tick_actor_animation_tracks_candidate(Thing *o, f32 speed);
 
-extern EnemySet gEnemySets[];
-extern u8 gEnemySetTimer[];
 
 /* Action 4, step 7: gets up with the last of its three get-up motions, refilling its health if it had none; when
    the motion ends it chooses its next action.
@@ -35,14 +32,14 @@ void GammaHunter_GetUpLastStep(Thing *t) {
         GammaHunter_PlayMotion(t, 0x34, 0.0f);
         if (t->hp <= 0) {
             t->hp = t->maxHp;
-            conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 8);
+            Enemy_SendChangedMessage(t, 8);
         }
         gEnemySetTimer[t->set] = 0xFF;
         t->knockDown = 0;
         gEnemySets[t->set].dead = 0;
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             GammaHunter_ChooseAction(t);
         }
         break;
@@ -55,12 +52,12 @@ void GammaHunter_GetUpLastStep(Thing *t) {
 void GammaHunter_StartMoving(Thing *t) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
-    t->act[0] = 1;
+    t->act[0] = GAMMA_HUNTER_ACT_MOVE;
     t->act[2] = 0;
     t->act[3] = 0;
     /* @bug: act[0] was set to 1 just above, so this test only looks at the step; File 1 tests the action it had
        before. */
-    if (t->act[0] == 1 && t->act[1] == 0) {
+    if (t->act[0] == GAMMA_HUNTER_ACT_MOVE && t->act[1] == 0) {
         if (t->inWater != 0) {
             if (random_number(1) % 10 < 3) {
                 t->act[1] = 0;
@@ -84,7 +81,7 @@ void GammaHunter_StartMoving(Thing *t) {
 /* Picks at random which of its two motion variants a step will use (action 1 steps 0, 2 and 6, and action 3 step 0).
    File 2 only. */
 void GammaHunter_RollVariant(DrawObjFull *o) {
-    if (o->act[0] == 1) {
+    if (o->act[0] == GAMMA_HUNTER_ACT_MOVE) {
         switch (o->act[1]) {
         case 0:
             o->act[3] = (u16)random_number(1) & 1;
@@ -96,7 +93,7 @@ void GammaHunter_RollVariant(DrawObjFull *o) {
             o->act[3] = (u16)random_number(1) & 1;
             break;
         }
-    } else if (o->act[0] == 3) {
+    } else if (o->act[0] == GAMMA_HUNTER_ACT_HURT) {
         if (o->act[1] == 0) {
             o->act[3] = (u16)random_number(1) & 1;
         }

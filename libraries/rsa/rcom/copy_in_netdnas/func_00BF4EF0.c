@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > rsa > rcom > copy in netdnas > func_00BF4EF0.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BF4EF0.c */
 /* netdnas: allocates a block from a memory pool and copies data into it. */
 
 #include "rcom/netdnas_bsafe.h"

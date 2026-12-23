@@ -5,8 +5,8 @@
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
 /* Registers the functions the server calls before and after its players. */
-// src: DW4 src/cri/mwsfsvr.c mwsfsvr_SetSvrHooks
-void mwsfsvr_SetSvrHooks(void (*preFn)(void *obj), void *preObj, void (*postFn)(void *obj), void *postObj) {
+// src: DW4 src/cri/mwsfsvr.c MWSFD_SetCbDecSvr
+void MWSFD_SetCbDecSvr(void (*preFn)(void *obj), void *preObj, void (*postFn)(void *obj), void *postObj) {
     MwsfdWork *work = MWSFLIB_GetLibWorkPtr();
 
     work->preSvrFn = preFn;

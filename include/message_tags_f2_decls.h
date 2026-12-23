@@ -1,0 +1,9 @@
+/* BOTH GAMES | include > message_tags_f2_decls.h */
+#ifndef MESSAGE_TAGS_F2_DECLS_H
+#define MESSAGE_TAGS_F2_DECLS_H
+
+#include "common.h"
+
+extern char *D_005EBE50[]; /* the names of the tags */
+
+#endif

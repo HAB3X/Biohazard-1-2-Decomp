@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > crypto > rsa > rsa_obj.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > rsa > rsa_obj.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rsa_obj.c).
    RSA_new, RSA_set_default_meth, RSA_get and RSA_size: SSL-C's RSA object, whose values live in an R_EITEMS list. */
 

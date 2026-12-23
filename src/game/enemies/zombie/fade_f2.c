@@ -3,9 +3,8 @@
 
 #include "common.h"
 #include "enemy.h"
+#include "enemy_ai.h"
 
-extern void (*jtbl_00726C20[])(Enemy *);
-extern void (*jtbl_00726C40[])(Enemy *);
 
 
 /* File 2 only. */

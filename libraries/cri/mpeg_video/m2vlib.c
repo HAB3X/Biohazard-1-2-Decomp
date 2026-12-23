@@ -50,8 +50,8 @@ char *M2V_GetVersionStr(void)  {
 }
 
 /* matching construct: manual — the byte-order check is a do-while(0) macro; as a bare if its load is hoisted into the prologue */
-// src: DW4 src/cri/m2vlib.c M2V_Init
-void M2V_Init(int nobj, char *work, unsigned int size)  {
+// src: DW4 src/cri/m2vlib.c m2v_Init
+void m2v_Init(int nobj, char *work, unsigned int size)  {
     M2V_CHK_ENDIAN();
     m2vlib_version_ptr = M2VLIB_version_str;
     M2VERR_Init();
@@ -102,8 +102,8 @@ M2vObj *m2vlib_InitHn(M2vObj *hn)  {
     return hn;
 }
 
-// src: DW4 src/cri/m2vlib.c M2V_Destroy
-void M2V_Destroy(M2vObj *hn)  {
+// src: DW4 src/cri/m2vlib.c m2v_Destroy
+void m2v_Destroy(M2vObj *hn)  {
     if (M2VLIB_CheckHn(hn) != 0) {
         M2VERR_SetCode(0, 0xFF030201);
         return;
@@ -115,8 +115,8 @@ void M2V_Destroy(M2vObj *hn)  {
 void M2V_MbCbFn(void)  {
 }
 
-// src: DW4 src/cri/m2vlib.c M2V_SetCond
-void M2V_SetCond(M2vObj *hn, int no, M2vCondFn fn)  {
+// src: DW4 src/cri/m2vlib.c m2v_SetCond
+void m2v_SetCond(M2vObj *hn, int no, M2vCondFn fn)  {
     M2vCondFn *cond;
 
     if (no == 8 && fn == 0) {

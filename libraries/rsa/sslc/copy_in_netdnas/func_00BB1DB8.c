@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2
-/* BOTH GAMES | libraries > rsa > sslc > copy in netdnas > func_00BB1DB8.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BB1DB8.c */
 /* netdnas: duplicates a Diffie-Hellman object's parameters, leaving out items 3 and 4. */
 
 #include "ssl/netdnas_sslc.h"

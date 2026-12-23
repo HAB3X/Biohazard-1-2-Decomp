@@ -1,10 +1,11 @@
+/* BOTH GAMES | include > zonerec.h */
 #ifndef ZONEREC_H
 #define ZONEREC_H
 
 #include "common.h"
 
-/* A zone of the room's list gZoneList, as the script ops that walk it by prev (from the last zone) see it. aots.c's
-   Aot is the same record (collision and door views); this one holds the fields the ops use. */
+/* A zone of the room's list gZoneList, as the script ops that walk it by prev (from the last zone) see it. Aot is
+   the same record (collision and door views); this one holds the fields the ops use. */
 typedef struct ZoneRec {
     u8 unk0[0x28];
     struct ZoneRec *prev;   /* 0x28 */

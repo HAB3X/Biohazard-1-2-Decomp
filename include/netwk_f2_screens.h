@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > netwk_f2_screens.h */
 #ifndef NETWK_F2_SCREENS_H
 #define NETWK_F2_SCREENS_H
 /* NETWK.BIN, File 2 only: what the lobby's screens share. They step through the same front-end work (gNetFront),
@@ -21,6 +22,7 @@ extern NetMenuPos D_005EBAC0[], D_005EBD40[];  /* where the menu widgets go */
 /* The widget pool. */
 NetWidget *allocate_first_free_overlay_callback(void);
 void clear_overlay_callback_pool(void);
+/* match: the function takes its last parameter as s32; its callers here were built against this declaration. */
 void spawn_menu_widgets_from_table(s32, s32, void *, s8);
 void spawn_room_header_widget(s32);
 void enable_special_black_overlay_pass(void);

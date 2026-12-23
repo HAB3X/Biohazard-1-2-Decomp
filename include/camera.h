@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > camera.h */
 #ifndef CAMERA_H
 #define CAMERA_H
 
@@ -13,15 +14,15 @@ typedef struct {
     f32 unk14;          /* 0x14 */
     Vec3 pos;           /* 0x18 */
     Vec3 target;        /* 0x24 */
-    Vec3 unk30;
+    Vec3 move;          /* 0x30: a step in the camera's own axes (Camera_MoveAndAim) */
     Vec3 up;            /* 0x3C */
     Vec3 unk48;
-    f32 unk54;          /* 0x54 */
+    f32 aimDist;        /* 0x54: how far ahead of the eye the target is put (500 by default) */
     f32 far;            /* 0x58 */
     f32 near;           /* 0x5C */
     f32 fov;            /* 0x60: degrees */
-    s32 unk64;
-    s32 unk68;
+    s32 angX;           /* 0x64: the angles Camera_MoveAndAim turns by (Mtx_RotAngles x, y) */
+    s32 angY;           /* 0x68 */
     s32 roll;           /* 0x6C */
 } Camera;
 
@@ -43,7 +44,7 @@ typedef struct {
                                  8 isn't interpolated */
 } CutWork;
 
-extern CutWork D_0035FF60;
+extern CutWork gMsgCut;
 extern Camera gCamera;
 extern Mat44 gViewMatrix;        /* the view matrix */
 

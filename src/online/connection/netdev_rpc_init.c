@@ -3,13 +3,13 @@
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox
    contributors; LICENSES/borrowed-mh1.txt): src/main/net/netdev09.c. */
 #include "capcom/types_4.h"
+#include "online_connection_decls.h"
 
 typedef struct {
     u8 unk0[0x24];
     void *serve;
 } SifRpcClient;
 
-int CpInetInitialize();
 int sceSifBindRpc(SifRpcClient *client, int id, int mode);
 
 /* Binds client to the IOP's RPC server id, retrying until the server is there.

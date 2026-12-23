@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""What is left to do: every unfinished function, by game and subject.
+"""What is left to do: every unfinished function, by game, program and folder.
 
     python3 -I tools/todo.py                          # how much is left, by subject
     python3 -I tools/todo.py enemies                  # the functions of one subject, shortest first
     python3 -I tools/todo.py moth --game f1 --drafts  # words in a name, a file or a hint; only the ones with C to start from
     python3 -I tools/todo.py --write                  # makes the pages again: docs/UNFINISHED.md and docs/unfinished/
+    python3 -I tools/todo.py --check                  # changes nothing; fails when those pages are out of date
 
 It needs no disc: it reads config/<ELF>/functions.tsv (tools/functions.py) and the C in src/, so a function leaves the list
 as soon as its C is finished.
@@ -73,7 +74,12 @@ class Source:
 def skips(elf, target):
     """{function: why} of the shared functions a game has its own version of."""
     path = ROOT / "config" / elf / f"{target}.shared_skip.txt"
-    lines = [line.partition("#") for line in path.read_text().splitlines()] if path.exists() else []
+    return read_skips(path.read_text() if path.exists() else "")
+
+
+def read_skips(text):
+    """{function: why} of one shared_skip.txt's text."""
+    lines = [line.partition("#") for line in text.splitlines()]
     return {name.strip(): why.strip() for name, _, why in lines if name.strip()}
 
 
@@ -109,7 +115,7 @@ def left(files):
             if name in source[game].finished[program]:
                 after[program] = name
                 continue
-            if row.kind != "left":                          # built from C, or never C
+            if row.kind != "left":                          # built from C, never C, or padding
                 continue
             draft = source[game].drafts[program].get(name)
             before = source[game].finished[program].get(after.get(program))
@@ -204,6 +210,8 @@ def index_page(functions, files):
            "- **Stuck for a start?** Take one with a draft. It is often only a few instructions off.",
            "- **Rather read than match?** Finished code needs people too: the *readable* column says how much of it a person",
            "  can follow ([what it measures](CHECKS.md#the-readable-score)).", "",
+           *by_program(functions),
+           "## By folder", "",
            "| Subject | Left in File 1 | Left in File 2 | With C to start from | Finished C | Readable |",
            "|---|---|---|---|---|---|"]
     for subject, part in by_subject(functions):
@@ -224,18 +232,45 @@ def index_page(functions, files):
     return "\n".join(out) + "\n"
 
 
+def by_program(unfinished):
+    """The lines of the table of what is left in each program, of the functions that can be C (not those its makers
+    wrote in assembly)."""
+    left_in = collections.Counter((f.program, f.game) for f in unfinished)
+    out = ["## By program", "", "Functions left, of those `config/<ELF>/functions.tsv` lists for the program that can be C. For NETDNAS and "
+           "the installer it lists far fewer than the build compiles (`tools/build.py` prints those).", "",
+           "| Program | " + " | ".join(f"Left in {name}" for name in GAMES.values()) + " |", "|---|" + "---|" * len(GAMES)]
+    totals = {game: collections.Counter(row.program for row in functions.rows(game) if row.kind in ("C", "left"))
+              for game in GAMES}
+    for program in folders.PROGRAMS:
+        cells = [f"{left_in[program, g]:,} of {totals[g][program]:,}" if totals[g][program] else "-" for g in GAMES]
+        out.append(f"| {folders.ON_DISC[program]} (`{program}`) | " + " | ".join(cells) + " |")
+    return [*out, ""]
+
+
 def page(game):
     return PAGES / f"{GAMES[game].lower().replace(' ', '')}.md"
 
 
-def write_pages():
+def pages():
+    """{path: text} of the pages, and the number of unfinished functions."""
     files = csource.project_files()
     functions = left(files)
+    return {INDEX: index_page(functions, files), **{page(game): game_page(game, functions) for game in GAMES}}, \
+        len(functions)
+
+
+def write_pages(check=False):
+    made, count = pages()
+    old = [path for path, text in made.items() if not path.exists() or path.read_text() != text]
+    if check:
+        if old:
+            sys.exit("todo: out of date, run tools/todo.py --write: " + ", ".join(str(p.relative_to(ROOT)) for p in old))
+        print(f"todo: {INDEX.relative_to(ROOT)} and {PAGES.relative_to(ROOT)}/ list the {count:,} unfinished functions")
+        return
     PAGES.mkdir(exist_ok=True)
-    INDEX.write_text(index_page(functions, files))
-    for game in GAMES:
-        page(game).write_text(game_page(game, functions))
-    print(f"todo: {len(functions):,} unfinished functions in {INDEX.relative_to(ROOT)} and {PAGES.relative_to(ROOT)}/")
+    for path in old:
+        path.write_text(made[path])
+    print(f"todo: {count:,} unfinished functions in {INDEX.relative_to(ROOT)} and {PAGES.relative_to(ROOT)}/")
 
 
 def main():
@@ -244,10 +279,12 @@ def main():
     ap.add_argument("what", nargs="?", help="a subject, or words in a name, a file or a hint")
     ap.add_argument("--game", choices=GAMES)
     ap.add_argument("--drafts", action="store_true", help="only functions that have C to start from")
-    ap.add_argument("--write", action="store_true")
+    what = ap.add_mutually_exclusive_group()
+    what.add_argument("--write", action="store_true")
+    what.add_argument("--check", action="store_true")
     args = ap.parse_args()
-    if args.write:
-        write_pages()
+    if args.write or args.check:
+        write_pages(check=args.check)
         return
     found = [f for f in left(csource.project_files()) if args.game in (None, f.game) and (f.draft or not args.drafts)]
     if not args.what:

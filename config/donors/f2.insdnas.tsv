@@ -1,0 +1,10 @@
+# Made by tools/donors.py at a060258ad (with game); do not edit. Again: python -I tools/donors.py --objects DIR (DIR: the workspace's tools/cross-match/compile.py output for mh2, mh1 and mhg). A score says where to look first, not that a port works.
+game	program	function	instructions	from	rank	donor	score	evidence
+f2	insdnas	func_006AF5A8	223	MH	1	MH2 mh2-decomp/src/sub_main/kbd_convert.c:Kbd_ListCandidates	0.31	shape 0.02 (160/184 instructions); calls 1.00; consts 1.00
+f2	insdnas	func_006AF5A8	223	MH	2	MH2 mh2-decomp/src/lobby/portal_steps.c:Page_AllocObjs	0.21	shape 0.03 (71/79 instructions); calls 1.00
+f2	insdnas	func_006AF5A8	223	MH	3	MH1 mh1-xbox/src/lobby/f/lb_tu_browser.c:BsCacheInitialize	0.21	shape 0.02 (136/221 instructions); calls 1.00
+f2	insdnas	func_006AF5A8	223	MH	4	MH2 mh2-decomp/src/lobby/browser_frame.c:Browser_Init	0.21	shape 0.02 (294/407 instructions); calls 1.00
+f2	insdnas	func_006AF5A8	223	MH	5	MH2 mh2-decomp/src/lobby/item_shop.c:Shop_BuildStock	0.21	shape 0.02 (222/240 instructions); calls 1.00
+f2	insdnas	func_006AF5A8	223	twin	1	f1:main:ADXSJE_Start	0.23	shape 0.07 (73 instructions); calls 1.00
+f2	insdnas	func_006AF5A8	223	twin	2	f2:main:ADXSJE_Start	0.23	shape 0.07 (73 instructions); calls 1.00
+f2	insdnas	func_006AF5A8	223	twin	3	f2:insdnas:func_006AF398	0.23	shape 0.06 (131 instructions); calls 1.00

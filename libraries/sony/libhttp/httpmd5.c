@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > sony > libhttp > httpmd5.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > httpmd5.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (httpmd5.c). MD5 message digest (RFC 1321, RSAREF md5c.c) for the HTTP
    Digest authentication. The target is little-endian. */
 

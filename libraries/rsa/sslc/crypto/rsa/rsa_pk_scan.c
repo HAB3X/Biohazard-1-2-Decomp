@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > crypto > rsa > rsa_pk_scan.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > rsa > rsa_pk_scan.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (rsa_pk.c).
    RSA_dup: a copy of an RSA object's values and extra record. */
 

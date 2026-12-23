@@ -1,12 +1,12 @@
 /* BOTH GAMES | game > game flow > flags and messages > timed_text.c */
 /* A line of text from the game's text file, shown at the bottom of the screen (x 64, y 380) for a number of frames:
    the lock-pick messages, item messages and the like.
-   TimedText_Request starts a task (tick_spk_text_task, talk/speech/speech_2.c) that waits `delay` frames, shows the
-   line and takes it down after `life` frames. Only one such line is up at a time: a new request takes down the line
-   that is up, unless that line's priority number is lower than the new one's (the new request is then dropped). The
-   other TimedText_ functions only
-   fix some of the arguments (timed_text_shortcuts.c). What the two text kinds, mode 0 and mode 2, mean is not known
-   (it is the first argument of the text-bank drawing function). */
+   TimedText_Request starts a task (Task_ShowTimedSpeechText, talk/speech/spk_text_and_history.c) that waits `delay`
+   frames, shows the line and takes it down after `life` frames. Only one such line is up at a time: a new request
+   takes down the line that is up, unless that line's priority number is lower than the new one's (the new request is
+   then dropped). The other TimedText_ functions only fix some of the arguments (timed_text_shortcuts.c). What the
+   two text kinds, mode 0 and mode 2, mean is not known (it is the first argument of the text-bank drawing function).
+   */
 
 #include "common.h"
 #include "ver.h"
@@ -22,8 +22,10 @@
 #include "gamedecl.h"
 #include "vu0.h"
 #include "task.h"
+#include "game_talk_speech_decls.h"
+#include "timed_text_decls.h"
 
-/* The task tick_spk_text_task runs (its other members are in speech_2.c). */
+/* The task Task_ShowTimedSpeechText runs (its other members are in spk_text_and_history.c). */
 typedef struct {
     s8 active;          /* 0x00 */
     u8 unk1[4];
@@ -41,10 +43,8 @@ typedef struct {
     f32 y;              /* 0x74 */
 } TimedTextTask;
 
-extern u8 D_00476DC4[];                 /* the priority of the line that is up */
 extern TimedTextTask *D_00476DC0[];     /* the task of the line that is up */
-void tick_spk_text_task(void);
-void remove_text_bank_messages(s32 a, s32 b);
+void Task_ShowTimedSpeechText(void);
 
 /* Starts the task that shows line `text` of text kind `mode`, after `delay` frames and for `life` frames. A line that
    is up is taken down first; when its priority number is lower than prio, it stays and the new request is dropped.
@@ -57,13 +57,13 @@ void TimedText_Request(s16 text, u8 mode, s16 delay, s16 life, u8 prio) {
             return;
         }
         t = D_00476DC0[0];
-        if (t->active != 0 && t->onKill == tick_spk_text_task) {
+        if (t->active != 0 && t->onKill == Task_ShowTimedSpeechText) {
             remove_text_bank_messages(t->mode, t->text);
             t->step = 2;
             gGame.unk3A = 0;
         }
     }
-    t = create_callback_task(NULL, tick_spk_text_task);
+    t = create_callback_task(NULL, Task_ShowTimedSpeechText);
     if (t == NULL) {
         return;
     }

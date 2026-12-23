@@ -3,7 +3,7 @@
 /* CRI Sofdec decoder (SFD): setting the stream joint that supplies the data.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/misc/obj_0018BA60.gcc.c. */
 #define func_0017D080 SFBUF_SetSupplySj
-#define func_00180180 sfd_ReportError
+#define func_00180180 SFLIB_SetErr
 #define func_001803A0 SFLIB_CheckHn
 #define func_0018BC38 SFD_SetSupplySj
 #include "cri/sfd_ob.h" /* Outbreak's layout */

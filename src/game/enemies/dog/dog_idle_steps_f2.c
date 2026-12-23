@@ -9,10 +9,9 @@
 #include "gamedecl.h"
 #include "dog.h"
 #include "enemy_update.h"
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-void activate_actor_animation_track_banks(Thing *t);
+#include "gamma_hunter_f1.h"
+#include "game_enemies_dog_decls.h"
 void Dog_ChangeMotion(Thing *t, s32 motion, f32 start);
-void Dog_PickIdleStepF2();
 
 /* File 2: waits in place in one of two idle motions (2 or 3; 2 for kind 0x41). Each time the motion ends it counts
    down and then picks its next action, earlier when its target is more than a quarter turn to either side.
@@ -29,10 +28,10 @@ void Dog_IdleWaitStepF2(Thing *t) {
         } else {
             Dog_ChangeMotion(t, (t->act[3] & 1) + 2, 0.0f);
         }
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
             left = t->timer1 - 1;
             t->timer1 = left;
             if ((s16)left <= 0) {
@@ -59,16 +58,16 @@ void Dog_SearchIdleStepF2(Thing *t) {
     case 0:
         t->act[2]++;
         Dog_ChangeMotion(t, t->act[3], 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) == 2) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) == 2) {
             left = t->timer1 - 1;
             t->timer1 = left;
             if ((s16)left <= 0) {
                 Dog_PickIdleStepF2(t);
             }
-        } else if (Thing_PickTarget(t, 250) != 0) {
+        } else if (Enemy_PickTarget(t, 250) != 0) {
             Dog_ChooseByDistance(t);
         }
         break;
@@ -77,7 +76,7 @@ void Dog_SearchIdleStepF2(Thing *t) {
         Dog_ChangeMotion(t, 0xE, 0.0f);
         break;
     case 11:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->act[2] = 0;
         }
         break;

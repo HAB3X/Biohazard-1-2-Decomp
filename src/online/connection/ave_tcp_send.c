@@ -5,14 +5,9 @@
    contributors; LICENSES/borrowed-mh1.txt): src/main/net/cpinet01.c. */
 #include "capcom/common_9.h"
 #include "capcom/ave.h"
+#include "collection_f2.h"
+#include "ave_tcp_send_decls.h"
 
-extern AveWrapBuf SifRpcWork;
-/* match: the original reaches the call's second argument word and its payload through symbols of their own, not
-   as members of SifRpcWork; written as members, the addresses are built differently (2 more instructions). */
-extern s32 SifRpcWork_arg1[];     /* SifRpcWork.arg[1] */
-extern AvePayload SifRpcWork_payload; /* SifRpcWork.data */
-
-void *memcpy();
 
 /* match: the pause between two parts of a long send is seven nops in the loop body; plain C has no way to ask for
    them. */

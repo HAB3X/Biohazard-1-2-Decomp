@@ -6,12 +6,12 @@
 #include "common.h"
 #include "libc/string_3.h"
 #include "capcom/types_4.h"
+#include "online_lobby_menus_f2_decls.h"
+#include "message_tags_f2_decls.h"
 
 #define MESSAGE_TAG_COUNT 11        /* the tags in D_005EBE50 */
 #define MESSAGE_TAG_END 8           /* the tag that ends the text */
 
-extern char D_006AE3C0[0x20];       /* the tag being read (at most 31 characters and its end) */
-extern char *D_005EBE50[];          /* the names of the tags */
 char *Message_ReadTag(char *src);
 
 /* Copies the message text src to dst, dropping the tags that only format it (tags 0, 1, 5, 6 and 7) and stopping at
@@ -24,10 +24,10 @@ void Message_StripTags(char *src, char *dst) {
 
     while (!done) {
         if (*src == '<') {
-            memset(D_006AE3C0, 0, sizeof(D_006AE3C0));
+            memset(gMessageTag, 0, sizeof(gMessageTag));
             src = Message_ReadTag(src);
             for (i = 0; i < MESSAGE_TAG_COUNT; i++) {
-                if (strstr(D_006AE3C0, D_005EBE50[i]) != NULL) {
+                if (strstr(gMessageTag, D_005EBE50[i]) != NULL) {
                     break;
                 }
             }
@@ -42,8 +42,8 @@ void Message_StripTags(char *src, char *dst) {
                 done = 1;
                 break;
             default:
-                strcat(dst, D_006AE3C0);
-                dst += strlen(D_006AE3C0);
+                strcat(dst, gMessageTag);
+                dst += strlen(gMessageTag);
                 break;
             }
         } else {
@@ -59,7 +59,7 @@ void Message_StripTags(char *src, char *dst) {
    without a closing bracket runs on.
    File 2 only. */
 char *Message_ReadTag(char *src) {
-    char *p = D_006AE3C0;
+    char *p = gMessageTag;
     s8 done = 0;
 
     do {

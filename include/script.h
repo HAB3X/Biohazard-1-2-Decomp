@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > script.h */
 #ifndef SCRIPT_H
 #define SCRIPT_H
 
@@ -36,6 +37,9 @@ typedef struct {
 
 extern ScriptTimers gScriptTimers[4];
 
+/* An instruction word: the opcode (enums/script_op.h) in the low 24 bits, log2 of the length in words above. */
 #define SCRIPT_LEN(insn) (1 << (((insn) & 0xFF000000) >> 24))
+#define SCRIPT_OPCODE(insn) ((insn) & 0xFFFFFF)
+#define SCRIPT_INSN(op, log2Words) ((u32)(log2Words) << 24 | (op))
 
 #endif

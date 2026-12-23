@@ -11,16 +11,11 @@
 #include "options.h"
 #include "thing.h"
 #include "vu0.h"
+#include "alpha_hunter_actions.h"
+#include "enemy_ai.h"
+#include "gamedecl.h"
+#include "game_not_sorted_yet_f1_decls.h"
 void Crow_SetMotion(DrawObjFull *o, s32 motion, f32 start);
-s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
-void Crow_StartAction();
-void Mtx_RotAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
-void Actor_BuildRotationFromTurns();
-s32 Grid_ShortenSegment(const f32 *from,
-                                                                                           const f32 *to, f32 *hit,
-                                                                                           f32 *normal, s32 mask, s32 b,
-                                                                                           s32 *kind);
-void func_3404F0(f32 *out, f32 *a, f32 *b);
 
 /* A variant E actor's chain of three motions (0x11, 0x14, 0x17): each one starts the next when its animation ends,
    and the last one changes the actor's action to 4.
@@ -32,19 +27,19 @@ void tick_variant_e_stand_sequence(DrawObjFull *o) {
         Crow_SetMotion(o, 0x11, 0.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             o->act[2]++;
             Crow_SetMotion(o, 0x14, 0.0f);
         }
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             o->act[2]++;
             Crow_SetMotion(o, 0x17, 0.0f);
         }
         break;
     case 3:
-        if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             Crow_StartAction(o, 4, 0);
         }
         break;
@@ -95,7 +90,7 @@ s32 probe_variant_e_forward(DrawObjFull *o, f32 *normal, f32 *hit, s16 yawOffset
     flmatInit(m.m[0]);
     Mtx_RotAngles((s16)pitch, (s16)yaw, 0, &m);
     flvecApplyMat33(end, forward, m.m[0]);
-    func_3404F0(end, end, o->pos);
+    Vec3_Add(end, end, o->pos);
     if (
         Grid_ShortenSegment(o->pos, end, point,
                                                                                                forward, 0x20FFFF, 0,

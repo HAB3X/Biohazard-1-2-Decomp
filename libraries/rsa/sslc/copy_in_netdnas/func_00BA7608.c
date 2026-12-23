@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > copy in netdnas > func_00BA7608.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BA7608.c */
 /* netdnas: computes a1^p1 * a2^p2 mod m with Montgomery multiplication, taking both exponents two bits at a time
    from a table of the powers of both bases. */
 

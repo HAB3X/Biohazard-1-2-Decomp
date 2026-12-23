@@ -2,6 +2,7 @@
 /* Route patrol, turn-away, probe-point approach, and ceiling drop-in actions for the File 1 scissortail (type 36). */
 
 #include "scissortail.h"
+#include "enums/act_scissortail.h"
 
 /* Plays motion 6, then turns away from its target in motion 0x10 or 0x11 until its timer ends or it faces within 0x1000
    of the opposite direction, before entering action 1, step 10 or 11.
@@ -10,17 +11,17 @@ void Scissortail_TurnAway(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(t, 6);
+        Scissortail_StartMotion(t, 6);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++;
             if (t->act[3] != 0) {
-                select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(t, 0x11);
+                Scissortail_StartMotion(t, 0x11);
             } else {
-                select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(t, 0x10);
+                Scissortail_StartMotion(t, 0x10);
             }
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
             t->spin[1] = gFrameStep * 0xB6;
         }
         break;
@@ -35,7 +36,7 @@ void Scissortail_TurnAway(Thing *t) {
             /* match: casting to u16 before S16_ClampAbs keeps the 16-bit mask after adding 0x8000. */
             t->rot[1] += S16_ClampAbs((u16)(t->targetAngle + 0x8000), t->spin[1]);
         }
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         break;
     case 0xA:
         t->act[2] = 0;
@@ -60,8 +61,8 @@ void Scissortail_GoToProbePoint(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(t, 8);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Scissortail_StartMotion(t, 8);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         idx = ((t->act[1] - 0x11) + (scis->probeIndex << 1)) & 3;
         t->goalPosVec = D_006DE6C0[idx];
         break;
@@ -72,9 +73,9 @@ void Scissortail_GoToProbePoint(Thing *t) {
         dx = D_006DE6C0[idx].x - t->pos[0];
         dz = D_006DE6C0[idx].z - t->pos[2];
         if (Math_SafeSqrt(dx * dx + dz * dz) < 100.0f) {
-            select_actor_target_response_then_adjust_approach_turn_and_restore_phase(t);
+            Scissortail_ReactToTarget(t);
         }
-        tick_actor_animation_tracks_candidate((DrawObjFull *)t, gEnemySpeeds[t->speedRow][0]);
+        Actor_AdvanceMotionTracks((DrawObjFull *)t, gEnemySpeeds[t->speedRow][0]);
         break;
     }
 }
@@ -90,7 +91,7 @@ void Scissortail_DropInOnTarget(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->visible = 0;
-        if (admit_room_owned_actor_record_flag_then_select_related_target_by_score(t) != 0) {
+        if (Scissortail_FindTarget(t) != 0) {
             t->act[2]++;
             Enemy_ForgetTargets(t);
             t->tellOthers = 7;
@@ -99,16 +100,16 @@ void Scissortail_DropInOnTarget(Thing *t) {
     case 1:
         t->act[2]++;
         t->visible = 1;
-        select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(t, 0x2C);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Scissortail_StartMotion(t, 0x2C);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         t->unkC40 = t->pos[1] - (64.0f + scis->floorY);
         if (t->unkC40 == 0.0f) {
             t->unkC40 = D_00239E14;
         }
-        derive_actor_ballistic_duration_from_global_acceleration_height_and_initial_velocity(t, t->unkC40, 0.0f);
+        Scissortail_StartJumpOrFall(t, t->unkC40, 0.0f);
         t->unkC2B = 0;
         gEnemySets[t->set].hiddenStep = 0;
-        conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x32);
+        Enemy_SendChangedMessage(t, 0x32);
         break;
     case 2:
         t->forward[1] -= t->accel[1];
@@ -116,17 +117,17 @@ void Scissortail_DropInOnTarget(Thing *t) {
         if (--t->timer1 < 0) {
             t->act[2]++;
             t->pos[1] = scis->floorY;
-            select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(t, 0x15);
+            Scissortail_StartMotion(t, 0x15);
         } else {
-            tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f);
+            Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         }
         break;
     case 3:
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) > 0) {
-            if (Thing_PickTarget(t, 0xFA)) {
-                select_actor_target_response_then_adjust_approach_turn_and_restore_phase(t);
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
+            if (Enemy_PickTarget(t, 0xFA)) {
+                Scissortail_ReactToTarget(t);
             } else {
-                select_actor_base_state_with_scene_override_random_idle_and_previous_state_restore_phase(t);
+                Scissortail_StartIdle(t);
             }
         }
         break;
@@ -145,7 +146,7 @@ void Scissortail_LeapInAndLand(Thing *t) {
     case 0:
         t->act[2]++;
         t->visible = 1;
-        select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(t, 0x14);
+        Scissortail_StartMotion(t, 0x14);
         {
             Vec3 step = {0.0f, 0.0f, 0.0f};
             f32 k = 21.875f;
@@ -161,21 +162,21 @@ void Scissortail_LeapInAndLand(Thing *t) {
     case 1:
         t->pos[0] += t->forward[0];
         t->pos[2] += t->forward[2];
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++;
         }
         break;
     case 2:
         t->act[2]++;
         t->pos[1] = scis->floorY;
-        select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(t, 0x15);
+        Scissortail_StartMotion(t, 0x15);
         break;
     case 3:
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) > 0) {
-            select_actor_target_response_then_adjust_approach_turn_and_restore_phase(t);
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
+            Scissortail_ReactToTarget(t);
             t->unkC2B = 0;
             gEnemySets[t->set].hiddenStep = 0;
-            conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x32);
+            Enemy_SendChangedMessage(t, 0x32);
         }
         break;
     }
@@ -197,23 +198,23 @@ s32 Scissortail_ClingToWall(Thing *t) {
     Vec3 zero = {0.0f, 0.0f, 0.0f};
     f32 reach;
 
-    if (t->act[0] != 5 || t->act[1] != 0) {
+    if (t->act[0] != SCISSORTAIL_ACT_RUN_RETURN_ACTION || t->act[1] != 0) {
         return 0;
     }
     reach = 101.0f * t->scale[2];
     Vec3_Scale(&dir.x, &base.x, t->scale[2]);
     flvecRotY(&dir.x, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
-    func_003404F0(&end.x, &dir.x, t->pos);
+    Vec3_Add(&end.x, &dir.x, t->pos);
     if (Grid_ShortenSegment(
             t->pos, &end.x, &hit.x, &normal.x, -1, 0, &kind) != 0) {
         if ((kind & 1) && (kind & 0x100000)) {
-            t->rot[1] = func_00346C50(&normal.x, &zero.x);
+            t->rot[1] = Geom_HeadingTo(&normal.x, &zero.x);
             t->rot[1] += -0x8000;
             t->pos[0] = hit.x + normal.x * reach;
             t->pos[1] = hit.y + normal.y * reach;
             t->pos[2] = hit.z + normal.z * reach;
-            t->unkBA3 = 2;
-            build_up_alignment_quaternion_for_one_or_two_modes_candidate(scis->alignment, &normal.x, 2);
+            t->posture = 2;
+            Quat_AlignToAxis(scis->alignment, &normal.x, 2);
             Scissortail_BuildMatrixAndMove(t);
             *(Vec3 *)scis->surfacePoint = hit;
             *(Vec3 *)scis->surfaceNormal = normal;
@@ -243,7 +244,7 @@ void Scissortail_CheckRoom12Gate(Thing *t) {
         payload = NULL;
         if (t->pos[1] <= 50.0f) {
             flvecRotY(&probe.x, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
-            func_003404F0(&probe.x, &probe.x, t->pos);
+            Vec3_Add(&probe.x, &probe.x, t->pos);
             for (i = 0; i < 2; i++) {
                 payload = (s32 *)Zone_FindContainingPoint(
                     i, &probe.x);
@@ -299,7 +300,7 @@ void Scissortail_PitchToSlope(Thing *t) {
         return;
     }
     flvecRotY(&ofs.x, kTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
-    func_003404F0(&ahead.x, &ofs.x, t->pos);
+    Vec3_Add(&ahead.x, &ofs.x, t->pos);
     ahead.y = Coll_GetFloorHeight(&ahead.x, &kind, 0xFF);
     if (kind == 0xFF) {
         return;
@@ -348,7 +349,7 @@ void Scissortail_ChooseTargetAction(Thing *t) {
         return;
     }
     if (((ScissortailTargetView *)target)->targetFlags & 0x02000000) {
-        t->act[0] = 1;
+        t->act[0] = SCISSORTAIL_ACT_RUN_MOVE_ACTION;
         if (t->targetDist <= t->chaseRange) {
             t->act[1] = 5;
         } else {
@@ -360,33 +361,33 @@ void Scissortail_ChooseTargetAction(Thing *t) {
     switch (t->posture) {
     case 0:
         if (t->targetDist <= t->chaseRange) {
-            t->act[0] = 2;
+            t->act[0] = SCISSORTAIL_ACT_RUN_ATTACK_ACTION;
             t->act[1] = 0;
         } else if (t->targetDist <= 700.0f) {
             if (t->targetAngle > -0x800 && t->targetAngle < 0x800 &&
                 flAbs(target->pos[1] - t->pos[1]) < 20.0f) {
-                t->act[0] = 2;
+                t->act[0] = SCISSORTAIL_ACT_RUN_ATTACK_ACTION;
                 t->act[1] = 1;
             } else {
-                t->act[0] = 1;
+                t->act[0] = SCISSORTAIL_ACT_RUN_MOVE_ACTION;
                 t->act[1] = 6;
             }
         } else {
-            t->act[0] = 1;
+            t->act[0] = SCISSORTAIL_ACT_RUN_MOVE_ACTION;
             t->act[1] = 7;
         }
         break;
     case 1:
-        func_003404F0(&ofs.x, &ofs.x, t->pos);
+        Vec3_Add(&ofs.x, &ofs.x, t->pos);
         yawErr = heading_to_target_aligned((HeadingView *)t, &ofs.x) - t->rot[1];
         dy = t->pos[1] - sw->floorY;
         if (yawErr >= -0x2000 && yawErr <= 0x2000 &&
             !(t->targetDist < 200.0f) && t->targetDist <= 500.0f && dy > 200.0f && dy < 500.0f) {
-            t->act[0] = 2;
+            t->act[0] = SCISSORTAIL_ACT_RUN_ATTACK_ACTION;
             t->act[1] = 2;
             break;
         }
-        t->act[0] = 1;
+        t->act[0] = SCISSORTAIL_ACT_RUN_MOVE_ACTION;
         if (random_number(1) & 1) {
             t->act[1] = 6;
         } else {
@@ -394,7 +395,7 @@ void Scissortail_ChooseTargetAction(Thing *t) {
         }
         break;
     default:
-        t->act[0] = 1;
+        t->act[0] = SCISSORTAIL_ACT_RUN_MOVE_ACTION;
         t->act[1] = 4;
         break;
     }

@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > func_00BD4A88.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BD4A88.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    ssl3_do_write: writes the rest of the buffered handshake message; 1 when all of it went, 0 for a partial write.
    Derived from SSLeay / OpenSSL (notice below). */

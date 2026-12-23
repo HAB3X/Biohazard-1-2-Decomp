@@ -1,49 +1,44 @@
-/* BOTH GAMES | online > lobby > menus > end_of_netwk_short.c */
+/* FILE 1 JP/US + FILE 2 ONLY | online > lobby > menus > end_of_netwk_short.c */
 /* NETWK.BIN: short functions at the end of the overlay. */
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_front.h"
 #include "netwk_browser.h"
 #include "netwk_ver.h"
-
-extern s8 gNetFront[];
-extern s8 gNetFrontStep3[];
-extern u8 gNetFrontAwaitedRequest[];
-int stop_three_stream_channels();
-int load_font_and_start_text_list();
-void release_selection_textures(s32 n);
+#include "keyboard_functions.h"
+#include "netwk_message_boxes.h"
+#include "engine_maths_decls.h"
+#include "engine_movies_decls.h"
+#include "menus_character_select_decls.h"
+#include "online_game_session_decls.h"
+#include "online_lobby_decls.h"
+#include "online_lobby_menus_decls.h"
+#include "shared_decls.h"
+#include "online_lobby_types.h"
+#include "capcom/browser.h"
+#include "shot_pose.h"
+#include "web_pages.h"
+#include "end_of_netwk_short_externs.h"
+#include "sprite2d.h"
 
 void enter_auto_frontend_mode13(void);
 void request_modal_close_by_id_or_all_marker(s32);
-void reset_to_frontend_mode_11();
 
-extern s8 gNetFront[], gNetFrontStep[], gNetFrontStep2[], gNetFrontStep3[], gNetFrontStep4[];
-extern u8 gLobbyArea[], gLobbyFloor[];
-extern NetPlazaInfo PlazaInfo[];
-void NetFront_ResetBackground(u8 *);
 void *memset(void *, int, unsigned int);
 
-extern s16 D_0062E23C[];
-extern s8 D_0062E238[];
-extern u8 D_00306645[], D_005FFF42[];
-void start_request_timeout(void);
 void wait_request_or_leave(void);
-void build_play_statistics();
 void cnLBS_Send_UserMiniData();
 void on_user_mini_data_answer(NetResult);
-s32 cnLbc_CheckInFloorOrder(s32);
 void cnLBS_RoomEntry();
 void on_room_entry_answer(NetResult);
-void Room_RequestLists(void);
-void func_0055B020(void (*)(NetResult));
-void func_005D2F90(NetResult);
-s32 cnLBS_Read_RoomAllocation();
-void func_005D2D10(NetResult);
+void Room_RequestLeave(void (*)(NetResult));
+void RoomLeave_OnResult(NetResult);
+void PlazaListShort_OnResult(NetResult);
 
 /* Step 2 of the quick entry (screen 13): sends our short record, enters the chosen room (up to 0x708 frames for the
-   answer in unk979), asks for func_0055B020's answer and reads the plaza list again.
-   File 1 only. */
-void func_005D1AE0(u8 *b) {
+   answer in unk979), asks for Room_RequestLeave's answer and reads the plaza list again.
+   File 1 JP/US only. */
+void QuickEntry_Enter(u8 *b) {
     NetFrontWork *w = (NetFrontWork *)b;
     NetMiniData *d;
 
@@ -51,7 +46,7 @@ void func_005D1AE0(u8 *b) {
     case 0:
         start_request_timeout();
         w->awaitedRequest = 0xC;
-        d = (NetMiniData *)(b + 0x19F8);
+        d = (NetMiniData *)(b + NET_FRONT_MINI_DATA);
         memset(d, 0, sizeof(NetMiniData));
         build_play_statistics(d);
         d->id = D_0062E23C[0];
@@ -90,31 +85,252 @@ void func_005D1AE0(u8 *b) {
         w->step3++;
         start_request_timeout();
         w->awaitedRequest = 0x13;
-        func_0055B020(func_005D2F90);
+        Room_RequestLeave(RoomLeave_OnResult);
         break;
     case 7:
         w->step3++;
         start_request_timeout();
         w->awaitedRequest = 8;
-        cnLBS_Read_RoomAllocation(0, 0xB7, func_005D2D10);
+        cnLBS_Read_RoomAllocation(0, 0xB7, PlazaListShort_OnResult);
         break;
     }
 }
 
-void fade_screen_in(s32, s32);
-void clear_overlay_callback_pool(void);
-void clear_lobby_avatar_slots(void);
-void create_predefined_modal_text_callback(s32);
-s32 is_fade_idle(void);
-s32 input_pressed(s32);
+#ifdef VERSION_F2
+/* File 2 sends the attributes before it makes the room, and its short record names the picked entry. */
+/* The quick entry's own room, File 2's order: makes a room on the floor, reads the floor's room rules and copies them
+   to the found rooms, sends our short record (with the picked entry's kind and level), sets the room's attributes
+   (the disc and the mode), makes the room from the entry's name, password and picked values, and reads the room lists.
+   File 2 only. */
+void QuickEntry_MakeRoom(u8 *b) {
+    NetFrontWork *w = (NetFrontWork *)b;
+    NetListView *v = (NetListView *)b;
+    s32 floor;
+    NetMiniData *d;
+    s32 i;
+    s32 k;
+    NetSnapRoom *s;
+    NetAreaList *r;
+    u8 *n;
+    s32 j;
+    NetSnapList list;
+    NetRoomMake make;
+    u32 attr;
+
+    switch (w->step3) {
+    case 0:
+        w->unk456 = 0;
+        w->step3++;
+        start_request_timeout();
+        w->unk94E = 0;
+        w->awaitedRequest = 0xA;
+        cnLBS_RoomCreate((u16)cnLbc_CheckInFloorOrder(2), func_005D3010);
+        break;
+    case 1:
+    case 3:
+        wait_request_or_leave();
+        break;
+    case 2:
+        floor = cnLbc_CheckInFloorOrder(2);
+        start_request_timeout();
+        w->awaitedRequest = 0xB;
+        cnLBS_Read_RoomRuleAllocation((u16)floor, (int)RoomRules_OnResult);
+        w->step3++;
+        break;
+    case 4:
+        snapshot_area_data_block((u16)cnLbc_CheckInFloorOrder(2), &list);
+        memset(gNetAreaList, 0, 0x29555);
+        *(u8 *)gNetAreaList = list.data[0];
+        D_005FFF41[0] = list.data[1];
+        D_005FFF94[0] = list.data[2];
+        for (i = 0; i < D_005FFF94[0]; i++) {
+            s = (NetSnapRoom *)&list.data[i * NET_SNAP_ROOM_SIZE];
+            r = &gNetAreaList[i];
+            strcpy(r->name, s->name);
+            r->enabled = s->unk45;
+            r->count = s->count;
+            r->unk99 = r->cur = s->unk47;
+            for (n = &r->count, k = 0; k < *n; k++) {
+                strcpy(r->member[k], s->member[k]);
+            }
+            for (k = 0; k < 32; k++) {
+                r->linkCount[k] = s->unk888[k];
+                for (j = 0; j < 32; j++) {
+                    r->link[k][j].row = s->grid[k][j][0];
+                    r->link[k][j].lo = s->grid[k][j][1];
+                    r->link[k][j].hi = s->grid[k][j][2];
+                }
+            }
+        }
+        w->step3++;
+        break;
+    case 5:
+        start_request_timeout();
+        w->awaitedRequest = 0xD;
+        d = (NetMiniData *)(b + NET_FRONT_MINI_DATA);
+        memset(d, 0, sizeof(NetMiniData));
+        build_play_statistics(d);
+        d->id = D_0062E23C[0];
+        d->kind = (s8)v->e[*(s16 *)&gNetFront[4]].kind;
+        d->sub = (s8)v->e[*(s16 *)&gNetFront[4]].sub;
+        d->scenario = D_00306645[0];
+        PersonalData_RequestSendF2((u8 *)d, sizeof(NetMiniData), on_user_mini_data_answer);
+        w->step3++;
+        break;
+    case 7:
+        start_request_timeout();
+        w->awaitedRequest = 0xE;
+        attr = w->unkC | (D_003065A1[0] == 2 ? 0x20000 : 0x10000);
+        if (D_003065A1[0] == 2) {
+            attr |= 0x20000;
+        }
+        attr |= D_00306645[0] << 20;
+        cnLBS_Set_RoomProperty(attr, (int)func_005D2EF0);
+        w->step3++;
+        break;
+    case 9:
+        start_request_timeout();
+        w->awaitedRequest = 0xC;
+        strcpy(make.name, (char *)D_005FFF52);
+        strcpy(make.pass, (char *)D_005FFF42);
+        for (i = 0; i < D_005FFF94[0]; i++) {
+            make.pick[i] = gNetAreaList[i].cur;
+        }
+        create_slot_sm_arm(&make, func_005D2EA0);
+        w->step3++;
+        break;
+    case 6:
+    case 8:
+    case 10:
+        wait_request_or_leave();
+        break;
+    case 11:
+        Room_RequestLists();
+        break;
+    }
+}
+#else
+/* The quick entry's own room: makes a room on the floor, reads the floor's room rules and copies them to the found
+   rooms, sends our short record, makes the room from the entry's name, password and picked values, sets its
+   attributes (the disc and the mode), and reads the room lists.
+   File 1 JP/US only. */
+void QuickEntry_MakeRoom(u8 *b) {
+    NetFrontWork *w = (NetFrontWork *)b;
+    s32 floor;
+    NetMiniData *d;
+    s32 i;
+    s32 k;
+    NetSnapRoom *s;
+    NetAreaList *r;
+    u8 *n;
+    s32 j;
+    NetSnapList list;
+    NetRoomMake make;
+    u32 attr;
+
+    switch (w->step3) {
+    case 0:
+        w->unk456 = 0;
+        w->step3++;
+        start_request_timeout();
+        w->unk94E = 0;
+        w->awaitedRequest = 9;
+        cnLBS_RoomCreate((u16)cnLbc_CheckInFloorOrder(2), func_005D3010);
+        break;
+    case 1:
+    case 3:
+        wait_request_or_leave();
+        break;
+    case 2:
+        floor = cnLbc_CheckInFloorOrder(2);
+        start_request_timeout();
+        w->awaitedRequest = 0xA;
+        cnLBS_Read_RoomRuleAllocation((u16)floor, (int)RoomRules_OnResult);
+        w->step3++;
+        break;
+    case 4:
+        snapshot_area_data_block((u16)cnLbc_CheckInFloorOrder(2), &list);
+        memset(gNetAreaList, 0, 0x29555);
+        *(u8 *)gNetAreaList = list.data[0];
+        D_005FFF41[0] = list.data[1];
+        D_005FFF94[0] = list.data[2];
+        for (i = 0; i < D_005FFF94[0]; i++) {
+            s = (NetSnapRoom *)&list.data[i * NET_SNAP_ROOM_SIZE];
+            r = &gNetAreaList[i];
+            strcpy(r->name, s->name);
+            r->enabled = s->unk45;
+            r->count = s->count;
+            r->unk99 = r->cur = s->unk47;
+            for (n = &r->count, k = 0; k < *n; k++) {
+                strcpy(r->member[k], s->member[k]);
+            }
+            for (k = 0; k < 32; k++) {
+                r->linkCount[k] = s->unk888[k];
+                for (j = 0; j < 32; j++) {
+                    r->link[k][j].row = s->grid[k][j][0];
+                    r->link[k][j].lo = s->grid[k][j][1];
+                    r->link[k][j].hi = s->grid[k][j][2];
+                }
+            }
+        }
+        w->step3++;
+        break;
+    case 5:
+        start_request_timeout();
+        w->awaitedRequest = 0xC;
+        d = (NetMiniData *)(b + NET_FRONT_MINI_DATA);
+        memset(d, 0, sizeof(NetMiniData));
+        build_play_statistics(d);
+        d->id = D_0062E23C[0];
+        d->sub = D_0062E238[0];
+        d->kind = 0;
+        d->scenario = D_00306645[0];
+        cnLBS_Send_UserMiniData(d, sizeof(NetMiniData), on_user_mini_data_answer);
+        w->step3++;
+        break;
+    case 7:
+        start_request_timeout();
+        w->awaitedRequest = 0xB;
+        strcpy(make.name, (char *)D_005FFF52);
+        strcpy(make.pass, (char *)D_005FFF42);
+        for (i = 0; i < D_005FFF94[0]; i++) {
+            make.pick[i] = gNetAreaList[i].cur;
+        }
+        create_slot_sm_arm(&make, func_005D3170);
+        w->step3++;
+        break;
+    case 9:
+        start_request_timeout();
+        w->awaitedRequest = 0xD;
+        attr = w->unkC | (D_003065A1[0] == 2 ? 0x20000 : 0x10000);
+        if (D_003065A1[0] == 2) {
+            attr |= 0x20000;
+        }
+        attr |= D_00306645[0] << 20;
+        cnLBS_Set_RoomProperty(attr, (int)func_005D31C0);
+        w->step3++;
+        break;
+    case 6:
+    case 8:
+    case 10:
+        wait_request_or_leave();
+        break;
+    case 11:
+        Room_RequestLists();
+        break;
+    }
+}
+#endif
+
 void request_modal_close_by_id_or_all_marker(s32);
 
 /* Waits for the message's sound, then up to 0x708 frames or a button, and returns to screen 11.
    File 1 only. */
 #ifdef VERSION_F2
 /* File 2 does not wait for the message sounds. */
-void SoftKeyboard_exit(void);
-/* File 2 only. */
+/* Shows the notice step by step: closes the keyboard and opens the notice text, waits 8 frames, then up to 0x708
+   frames or a button press, then closes it and returns the front end to mode 11.
+   File 2 only. */
 void show_notice_then_return_to_menu(NetFrontWork *w) {
     switch (w->step3) {
     case 0:
@@ -144,6 +360,9 @@ void show_notice_then_return_to_menu(NetFrontWork *w) {
     }
 }
 #else
+/* Shows the notice step by step: closes the keyboard and opens the notice text, waits 8 frames, then up to 0x708
+   frames or a button press, then closes it and returns the front end to mode 11.
+   File 1 JP/US only. */
 void show_notice_then_return_to_menu(NetFrontWork *w) {
     switch (w->step3) {
     case 0:
@@ -180,32 +399,15 @@ void show_notice_then_return_to_menu(NetFrontWork *w) {
 }
 #endif
 
-#ifdef NON_MATCHING   /* 6 words: the floor index sits in v1, the original holds it in a0 and the entry size in v1 */
-/* One song of the lobby's table, as far as its id. */
-typedef struct { s32 id; u8 unk4[20]; } NetSong;
-extern NetSong D_005DB040[];
-extern u8 gOptionsHalfRate[];
-extern NetPlazaInfo PlazaInfo[];
-s32 cnLbc_CheckInFloorOrder(s32);
-void fade_screen_in(s32, s32);
-void fade_screen_out(s32, s32);
-void configure_stream_channel_level_ramp(s32, s32, s32);
-void start_request_timeout(void);
-s32 wait_request_or_leave(void);
-int Lobby_AskMatchEntry(int enter, int cb);
 void on_match_entry_answer(NetResult);
-void func_00549200(s32);
-void create_overlay_draw_item_26(s32);
-void start_ADXT_archive_member(s32, s32, s32);
-void activate_lobby_avatar_slot(s32, s32, s32);
-void create_avatar_hold_task(void);
-#define PLAYER_ID(i) (((NetMiniData *)((NetListedView *)w)->rec[i].info)->id)
-/* The match-start steps (unk10): fades out, asks the server, plays the floor's music and speaks the lines of the
-   other players, then ours, and arms the countdown (unk95C) when waiting.
-   File 1 only. */
+/* match: built at optimization level 4; without the pragma this function compiles differently. */
 #pragma push
 #pragma optimization_level 4
-void func_005D22C0(NetFrontWork *w) {
+#define PLAYER_ID(i) (((NetMiniData *)((NetListedView *)w)->rec[i].info)->id)
+/* The match-start steps (unk10): fades out, asks the server, plays the floor's music, brings the other players'
+   avatars into the room (activate_lobby_avatar_slot), then ours, and arms the countdown (unk95C) when waiting.
+   File 1 JP/US only. */
+void MatchStart_Run(NetFrontWork *w) {
     s32 i;
     u16 *count;
     s32 floor;
@@ -234,13 +436,16 @@ void func_005D22C0(NetFrontWork *w) {
         wait_request_or_leave();
         break;
     case 4:
-        func_00549200(w->unk6);
+        /* The original passes the work's unk6 to both, which take nothing. */
+        LobbyCamera_LoadSpot(w->unk6);
         create_overlay_draw_item_26(w->unk6);
         start_ADXT_archive_member(0, D_005DB040[w->unk6].id, 0);
         configure_stream_channel_level_ramp(0, 0x7F, 1);
         floor = cnLbc_CheckInFloorOrder(2) - 1;
-        count = &PlazaInfo[floor].unk2;
-        for (i = 0; i < *count; i++) {
+        /* match: i cleared before the count's address is taken, as the original's registers show */
+        i = 0;
+        count = &PlazaInfo[floor].joined;
+        for (; i < *count; i++) {
             if (w->unkC != PLAYER_ID(i)) {
                 activate_lobby_avatar_slot(-1, PLAYER_ID(i), 0);
             }
@@ -253,7 +458,7 @@ void func_005D22C0(NetFrontWork *w) {
         if (--w->countdown < 0) {
             fade_screen_in(0, 0x10);
             floor = cnLbc_CheckInFloorOrder(2) - 1;
-            for (i = 0; i < PlazaInfo[floor].unk2; i++) {
+            for (i = 0; i < PlazaInfo[floor].joined; i++) {
                 if (w->unkC == PLAYER_ID(i)) {
                     activate_lobby_avatar_slot(0, PLAYER_ID(i), 1);
                     break;
@@ -278,11 +483,10 @@ void func_005D22C0(NetFrontWork *w) {
     }
 }
 #pragma pop
-#endif
 
 /* Restarts the front end on screen 13 at its first step, clearing its step counters, the background, the lobby
    area and floor and the plaza list.
-   File 1 only. */
+   File 1 JP/US only. */
 void init_auto_frontend_mode13(void) {
     gNetFrontStep[0] = 0;
     gNetFrontStep2[0] = 0;
@@ -297,7 +501,7 @@ void init_auto_frontend_mode13(void) {
 
 /* Moves the front end to screen 13 at step 1 (the lobby area stays), clearing the step counters, the floor and the
    plaza list.
-   File 1 only. */
+   File 1 JP/US only. */
 void enter_auto_frontend_mode13(void) {
     gNetFrontStep2[0] = 0;
     gNetFrontStep3[0] = 0;
@@ -309,12 +513,9 @@ void enter_auto_frontend_mode13(void) {
     memset(PlazaInfo, 0, 0x28C8);
 }
 
-void clear_task_busy_flag(u8 *);
-void SoftKeyboard_exit(void);
-
 /* Sets up the room exit: clears the background and the busy flag, closes the keyboard and marks state 2; with
    reopen it also sets two more flags.
-   File 1 only. */
+   File 1 JP/US only. */
 void init_auto_room_exit(s8 *w, s32 reopen) {
     if (reopen == 0) {
         w[1] = 0;
@@ -339,8 +540,10 @@ void init_auto_room_exit(s8 *w, s32 reopen) {
     w[0x459] = 2;
 }
 
-/* File 1 only. */
-void func_005D2AF0(NetResult res) {
+/* Answer to the lobby request awaited as 5: on success enters the automatic front-end mode 13; otherwise closes
+   the modal box 0x4C and resets to front-end mode 11.
+   File 1 JP/US only. */
+void LobbyEntry_OnResult(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == 5) {
         gNetFrontAwaitedRequest[0] = 0;
         if (res.val == 0) {
@@ -352,24 +555,21 @@ void func_005D2AF0(NetResult res) {
     }
 }
 
-extern s8 gNetFront[], gNetFrontStep2[], gNetFrontStep3[];
-extern u8 gNetFrontAwaitedRequest[];
-extern s32 D_0062EBA0[];
-extern u8 gNetFrontServerMessage[], D_0062DCC2[];
 void cnLBS_Get_AllocationProgressCount(s32 *);
-void func_0055A630(u16 *);
-void cnLBS_Read_PlazaName(u16, u8 *);
+void Cnet_GetRoomCount(u16 *);
+void cnLBS_Get_RoomStatus(u16, u8 *);
 void Lobby_ReadRoomJoinedUsers(u16, u8 *);
 void Lobby_ReadRoomName(u16, u8 *);
 void cnLBS_Get_RoomJoinInfo(u16, u16 *, u16 *, u16 *, u16 *, u16 *);
-void cnLBS_Get_LobbyStatus(u16, u8 *);
+void cnLBS_Get_RoomPasswordInfo(u16, u8 *);
 void cnLBS_Get_RoomProperty(u16, s32 *);
 void cnLBS_Get_ServerMessage(void *);
 
-/* As consume_room_browse_results, for the plaza list shown with a wait: done or failed, it goes on to the next screen step
-   (gNetFrontStep2) with D_0062EBA0 at 0x708.
-   Both games. */
-void func_005D2B60(NetResult res) {
+/* As consume_room_browse_results, for the plaza list shown with a wait: done or failed, it goes on to the next screen
+   step
+   (gNetFrontStep2) with D_0062EBA0[0] at 0x708.
+   File 1 JP/US + File 2 only. */
+void PlazaList_OnResult(NetResult res) {
     s8 sub = res.unk1[0];
 
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(8, 9)) {
@@ -387,17 +587,17 @@ void func_005D2B60(NetResult res) {
         } else if (res.val == 0) {
             s32 i;
 
-            func_0055A630((u16 *)D_0062DCC2);
+            Cnet_GetRoomCount((u16 *)D_0062DCC2);
             for (i = 0; i < *(u16 *)D_0062DCC2; i++) {
                 NetPlazaInfo *p = &PlazaInfo[i];
 
-                p->unk0 = i + 1;
-                cnLBS_Read_PlazaName(i + 1, &p->unkE);
-                Lobby_ReadRoomJoinedUsers(i + 1, (u8 *)&p->unk2);
-                Lobby_ReadRoomName(i + 1, p->unk18);
-                cnLBS_Get_RoomJoinInfo(i + 1, &p->unk4, &p->unk6, &p->unk8, &p->unkA, &p->unkC);
-                cnLBS_Get_LobbyStatus(i + 1, &p->unkF);
-                cnLBS_Get_RoomProperty(i + 1, &p->unk14);
+                p->number = i + 1;
+                cnLBS_Get_RoomStatus(i + 1, &p->status);
+                Lobby_ReadRoomJoinedUsers(i + 1, (u8 *)&p->joined);
+                Lobby_ReadRoomName(i + 1, p->name);
+                cnLBS_Get_RoomJoinInfo(i + 1, &p->ri[0], &p->ri[1], &p->ri[2], &p->ri[3], &p->ri[4]);
+                cnLBS_Get_RoomPasswordInfo(i + 1, &p->pwinfo);
+                cnLBS_Get_RoomProperty(i + 1, &p->prop);
             }
             gNetFrontAwaitedRequest[0] = 0;
             gNetFrontStep2[0] = 1;
@@ -413,23 +613,20 @@ void func_005D2B60(NetResult res) {
     }
 }
 
-extern s8 gNetFront[], gNetFrontStep2[], gNetFrontStep3[], gNetFrontStep4[];
-extern u8 gNetFrontAwaitedRequest[];
-extern s32 D_0062EBA0[];
-extern u8 gNetFrontServerMessage[], D_0062DCC2[];
 void cnLBS_Get_AllocationProgressCount(s32 *);
-void func_0055A630(u16 *);
-void cnLBS_Read_PlazaName(u16, u8 *);
+void Cnet_GetRoomCount(u16 *);
+void cnLBS_Get_RoomStatus(u16, u8 *);
 void Lobby_ReadRoomJoinedUsers(u16, u8 *);
 void Lobby_ReadRoomName(u16, u8 *);
 void cnLBS_Get_RoomJoinInfo(u16, u16 *, u16 *, u16 *, u16 *, u16 *);
-void cnLBS_Get_LobbyStatus(u16, u8 *);
+void cnLBS_Get_RoomPasswordInfo(u16, u8 *);
 void cnLBS_Get_RoomProperty(u16, s32 *);
 void cnLBS_Get_ServerMessage(void *);
 
-/* As func_005D2B60, reading less of each plaza's entry, and clearing gNetFrontStep4 too.
-   Both games. */
-void func_005D2D10(NetResult res) {
+/* The answer to the short plaza-list request: on success fills PlazaInfo (each plaza's number, name and status, fewer
+   fields than PlazaList_OnResult reads) and clears gNetFrontStep4 too.
+   File 1 JP/US + File 2 only. */
+void PlazaListShort_OnResult(NetResult res) {
     s8 sub = res.unk1[0];
 
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(8, 9)) {
@@ -447,20 +644,20 @@ void func_005D2D10(NetResult res) {
         } else if (res.val == 0) {
             s32 i;
 
-            func_0055A630((u16 *)D_0062DCC2);
+            Cnet_GetRoomCount((u16 *)D_0062DCC2);
             for (i = 0; i < *(u16 *)D_0062DCC2; i++) {
                 NetPlazaInfo *p = &PlazaInfo[i];
 #ifdef VERSION_F2
-                u8 *counts = (u8 *)&p->unk2;
+                u8 *counts = (u8 *)&p->joined;
 #endif
 
-                p->unk0 = i + 1;
+                p->number = i + 1;
 #ifdef VERSION_F2
                 Lobby_ReadRoomJoinedUsers(i + 1, counts);
 #endif
-                cnLBS_Read_PlazaName(i + 1, &p->unkE);
-                cnLBS_Get_LobbyStatus(i + 1, &p->unkF);
-                cnLBS_Get_RoomProperty(i + 1, &p->unk14);
+                cnLBS_Get_RoomStatus(i + 1, &p->status);
+                cnLBS_Get_RoomPasswordInfo(i + 1, &p->pwinfo);
+                cnLBS_Get_RoomProperty(i + 1, &p->prop);
 #ifdef VERSION_F2
                 Lobby_ReadRoomJoinedUsers(i + 1, counts);
 #endif
@@ -481,7 +678,9 @@ void func_005D2D10(NetResult res) {
     }
 }
 
-/* Both games. */
+/* Answer to the player's mini-data upload: once it ends with success or -1, clears the awaited request and moves
+   the lobby screen on one step.
+   File 1 JP/US + File 2 only. */
 void on_user_mini_data_answer(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0xC, 0xD)) {
         if (res.val == 0 || res.val == -1) {
@@ -491,11 +690,11 @@ void on_user_mini_data_answer(NetResult res) {
     }
 }
 
-extern s8 gNetFrontStep4[];
-extern u8 gNetFrontServerMessage[];
 void cnLBS_Get_ServerMessage(void *);
 
-/* Both games. */
+/* Answer to the room-entry request: on success moves the lobby screen on one step; otherwise fetches the server's
+   message, restarts step 4 and goes to step 5 to show it.
+   File 1 JP/US + File 2 only. */
 void on_room_entry_answer(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0x10, 0x11)) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -509,11 +708,10 @@ void on_room_entry_answer(NetResult res) {
     }
 }
 
-extern s8 D_0062EBA9[];
-void enter_screen_mode(s32);
-
-/* Both games. */
-void func_005D2F90(NetResult res) {
+/* Answer to the lobby request awaited as 0x13 (File 1) or 0x14 (File 2): on success restarts step 4 and goes to
+   step 7; otherwise returns to screen mode 4.
+   File 1 JP/US + File 2 only. */
+void RoomLeave_OnResult(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0x13, 0x14)) {
         gNetFrontAwaitedRequest[0] = 0;
         if (res.val == 0) {
@@ -526,11 +724,9 @@ void func_005D2F90(NetResult res) {
     }
 }
 
-extern s8 gNetFrontStep2[];
-extern u8 D_0062EB7E[];
-extern s32 D_0062EBA0[];
-
-/* Both games. */
+/* Answer to the lobby request awaited as 9 (File 1) or 10 (File 2): on success marks it done and moves one step
+   on; on -1 fetches the server's message and goes back to step 1 of the second step counter.
+   File 1 JP/US + File 2 only. */
 void func_005D3010(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(9, 10)) {
         if (res.val == 0) {
@@ -548,8 +744,10 @@ void func_005D3010(NetResult res) {
     }
 }
 
-/* Both games. */
-void func_005D30D0(NetResult res) {
+/* Answer to the lobby request awaited as 0xA (File 1) or 0xB (File 2): on success moves one step on; on -1 goes
+   back to step 1 of the second step counter with a 0x708 timer.
+   File 1 JP/US + File 2 only. */
+void RoomRules_OnResult(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0xA, 0xB)) {
         if (res.val == 0) {
             gNetFrontAwaitedRequest[0] = 0;
@@ -564,7 +762,8 @@ void func_005D30D0(NetResult res) {
     }
 }
 
-/* File 1 only. */
+/* Answer to the lobby request awaited as 0xB: clears it and moves the lobby screen on one step.
+   File 1 JP/US only. */
 void func_005D3170(void) {
     if ((gNetFront[0] != 6) && (gNetFrontAwaitedRequest[0] == 0xB)) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -572,7 +771,8 @@ void func_005D3170(void) {
     }
 }
 
-/* File 1 only. */
+/* Answer to the lobby request awaited as 0xD: clears it and moves the lobby screen on one step.
+   File 1 JP/US only. */
 void func_005D31C0(void) {
     if ((gNetFront[0] != 6) && (gNetFrontAwaitedRequest[0] == 0xD)) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -580,21 +780,17 @@ void func_005D31C0(void) {
     }
 }
 
-extern u16 D_0062E682[], D_0062E684[];
-void cnetGet_Room_LastRecvNumber(u16 *);
 void cnLBS_Get_MatchEntryJoinUser(u16, u16 *, u16 *);
 
-extern u8 gLobbyFloor[];
-typedef struct { u16 unk0; u8 unk2[0x15A]; } NetPlazaMark;
-extern NetPlazaMark D_006294A6[];
 void Lobby_ReadRoomJoinedUsers(u16, u8 *);
 
-extern u8 D_00630BD4[];
 typedef struct { u8 unk0[0x2C24]; u8 unk2C24[8]; u8 unk2C2C[0x14]; u8 unk2C40[0x3A8 - 0x1C]; } NetFrontRoom;
 void cnLBS_Get_RoomMemberList(u16, u8 *, u8 *, u8 *);
 
-/* Both games. */
-void func_005D3210(NetResult res) {
+/* Answer to the room-member request: clears the member buffer and, on success, reads the member list of each of
+   the four rooms.
+   File 1 JP/US + File 2 only. */
+void RoomMembers_TakeAllRooms(NetResult res) {
     s32 i;
 
     if (gNetFront[0] != 6) {
@@ -610,21 +806,25 @@ void func_005D3210(NetResult res) {
     }
 }
 
-/* Both games. */
-void func_005D32A0(NetResult res) {
+/* Answer to the room-member request: on success reads who has joined the current floor's room into the plaza list;
+   otherwise clears that floor's entry.
+   File 1 JP/US + File 2 only. */
+void RoomMembers_TakeAnswer(NetResult res) {
     if (gNetFront[0] != 6) {
         s32 n = gLobbyFloor[0];
 
         if (res.val == 0) {
-            Lobby_ReadRoomJoinedUsers(n, (u8 *)&PlazaInfo[n - 1].unk2);
+            Lobby_ReadRoomJoinedUsers(n, (u8 *)&PlazaInfo[n - 1].joined);
         } else {
             D_006294A6[n].unk0 = 0;
         }
     }
 }
 
-/* Both games. */
-void func_005D3380(NetResult res) {
+/* Answer to the match-entry join request: on success reads the last received number and the joining user;
+   otherwise clears both.
+   File 1 JP/US + File 2 only. */
+void MatchEntry_TakeJoinAnswer(NetResult res) {
     if (res.val == 0) {
         cnetGet_Room_LastRecvNumber((u16 *)((u8 *)&res + 6));
         cnLBS_Get_MatchEntryJoinUser(res.unk6, D_0062E682, D_0062E684);
@@ -634,7 +834,9 @@ void func_005D3380(NetResult res) {
     }
 }
 
-/* Both games. */
+/* Answer to the match-entry request: on success moves one step on; otherwise goes back to step 0 of the third
+   counter and step 3 of the second.
+   File 1 JP/US + File 2 only. */
 void on_match_entry_answer(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0x16, 0x17)) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -647,7 +849,9 @@ void on_match_entry_answer(NetResult res) {
     }
 }
 
-/* Both games. */
+/* Answer to the lobby request awaited as 0x18 (File 1) or 0x19 (File 2): on success restarts step 4 and moves one
+   step on; otherwise returns to screen mode 4.
+   File 1 JP/US + File 2 only. */
 void func_005D3450(NetResult res) {
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == BY_GAME(0x18, 0x19)) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -660,293 +864,86 @@ void func_005D3450(NetResult res) {
     }
 }
 
+/* Sets element e up from picture d, shown, with no tint; kept as its starting place too (the netwk copy of the title
+   screens' element set-up, without its fourth byte).
+   File 1 JP/US only. */
+static inline void UiElem_SetFromDef(UiElem *e, const UiDef *d) {
+    e->used = 1;
+    e->page = d->page;
+    e->b = d->b;
+    e->c = d->c;
+    e->x = d->x;
+    e->y = d->y;
+    e->w = d->w;
+    e->h = d->h;
+    e->u0 = d->u0;
+    e->v0 = d->v0;
+    e->u1 = d->u1;
+    e->v1 = d->v1;
+    e->bx = e->x;
+    e->by = e->y;
+    e->bw = e->w;
+    e->bh = e->h;
+    e->color = -1;
+}
+
+/* Sets up the character-select screen: the start sounds, font 6 and its text list, a black background, the boot
+   information's four player slots cleared (one player), the screen work cleared, its 27 pictures loaded, and its
+   elements set from the character table (up to 56, to its 0xFF end) and then 4 from D_005ED250.
+   File 1 JP/US only. */
+void CharSelect_Init(void) {
+    NetSelectWork *w;
+    UiElem *e;
+    const UiDef *d;
+    BootInfo *boot;
+    s32 i;
+
+    load_start_sound_bank();
+    load_font_and_start_text_list(6);
+    set_background_colour(0);
+    D_002F88B3[0] = 0;
+    boot = &gBootInfo;
+    for (i = 0; i < 4; i++) {
+        boot->playerCharacter[i] = 0;
+        boot->playerCostume[i] = 0;
+        boot->playerModel[i] = 0;
+    }
+    boot->playerCount = 1;
+    boot->partnerCount = 0;
+    w = D_003065FC[0];
+    memset(w, 0, 0x2408);
+    load_selection_textures_key_4200((s32 *)D_005ED300, w->tex, 27);
+    e = w->elem;
+    for (d = D_005ECDD0, i = 0; i < 56; i++, d++, e++) {
+        if (d->page == 0xFF) {
+            break;
+        }
+        UiElem_SetFromDef(e, d);
+    }
+    for (d = (const UiDef *)D_005ED250, i = 0; i < 4; i++, d++, e++) {
+        if (d->page == 0xFF) {
+            break;
+        }
+        UiElem_SetFromDef(e, d);
+    }
+}
+
 /* Stops the three music streams, frees the character selection's textures and reloads the lobby font.
-   File 1 only. */
+   File 1 JP/US only. */
 void release_char_selection_assets(void) {
     stop_three_stream_channels();
     release_selection_textures(0x1B);
     load_font_and_start_text_list(7);
 }
 
-void set_blend_mode(s32 a, s32 b);
-void begin_render_pass_once(void);
-s32 flReloadTexture(s32 n, s32 *handles);
-typedef struct {
-    s16 x, y, w, h;
-    u32 color;
-    s16 u0, v0, u1, v1;
-} Sprite2D;
 s32 Sprite2D_DrawTexRectScreen(Sprite2D *s);
-void flSetRenderState(s32 cmd, u32 arg);
 
-typedef struct { u8 pad0[0xBE]; s16 unkBE; u8 unkC0; } ObRowView;
-
-extern u8 D_002F88B8[];
-typedef struct { s16 x; s16 y; } NetSlotPos;
-extern NetSlotPos D_005ED2C0[];
-/* The eight room slots: which one is first and their drawing order. */
-typedef struct { u8 unk0[4]; s32 first; u8 unk8[0x22A4 - 8]; s32 order[8]; } NetSlotWork;
-
-extern s16 D_005ED2C2[], D_005ED2C8[], D_005ED2CA[];
-/* Sets the mark's shown flag (w + 2) and place (w + 0x3C) for row n; rows 23 and 24 only set its size.
-   File 1 only. */
-void init_sprite_layout(u8 *w, s32 n) {
-    switch (n) {
-    case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7:
-        *(s16 *)(w + 2) = 0;
-        *(s16 *)(w + 0x3C) = D_005ED2C8[0];
-        *(s16 *)(w + 0x3E) = D_005ED2CA[0];
-        break;
-    case 9: case 10: case 11: case 12: case 13: case 14: case 15: case 16:
-        n -= 9;
-        *(s16 *)(w + 2) = 1;
-        *(s16 *)(w + 0x3C) = ((s16 *)D_005ED2C0)[n * 2];
-        *(s16 *)(w + 0x3E) = D_005ED2C2[n * 2];
-        break;
-    case 18:
-        *(s16 *)(w + 2) = 1;
-        break;
-    case 23: case 24:
-        *(s16 *)(w + 0x40) = 0x1E;
-        *(s16 *)(w + 0x42) = 0x1E;
-        break;
-    case 19: case 20: case 21: case 22:
-    case 25: case 26: case 27: case 28: case 29: case 30: case 31: case 32: case 33: case 34: case 35: case 36:
-    case 37: case 38: case 39: case 40: case 41: case 42: case 43: case 44: case 45: case 46: case 47: case 48:
-    case 49: case 50: case 51: case 52: case 53: case 54: case 55: case 56: case 57: case 58: case 59:
-        *(s16 *)(w + 2) = 1;
-        break;
-    default:
-        *(s16 *)(w + 2) = 0;
-        break;
-    }
-}
-
-/* The room carousel's slide (the screen work): the eight rooms' places and speeds. */
-typedef struct {
-    u8 unk0[0x16];
-    s8 back;                        /* 0x16: sliding backwards */
-    u8 wrap;                        /* 0x17: a slot goes round the end */
-    u8 unk18[0x736 - 0x18];
-    s16 unk736;                     /* 0x736 */
-    u8 unk738[0x77E - 0x738];
-    s16 unk77E;                     /* 0x77E */
-    u8 unk780[0x22A4 - 0x780];
-    s32 order[9];                   /* 0x22A4: each room's slot */
-    f32 from[9];                    /* 0x22C8 */
-    f32 to[9];                      /* 0x22EC */
-    s32 unk2310[9];                 /* 0x2310 */
-    s32 unk2334[9];                 /* 0x2334 */
-    f32 speed[9];                   /* 0x2358 */
-} NetSlideWork;
-/* One carousel picture, as far as its width. */
-typedef struct { u8 unk0[0x24]; s16 width; } NetSlidePic;
-#pragma push
-#pragma optimization_level 4
-/* Starts the carousel's slide by one slot: each room's old and new x (D_005ED2C0) and its speed for 8 frames; the
-   one going round the end also crosses its own width and the screen's 640.
-   File 1 only. */
-void init_char_carousel(NetSlideWork *w) {
-    s32 i;
-    s32 k;
-    s32 next;
-    f32 d;
-    NetSlidePic *o;
-
-    for (i = 0; i < 8; i++) {
-        if (w->back == 0) {
-            k = w->order[i];
-            next = (k + 1) & 7;
-        } else {
-            k = w->order[i];
-            next = (k - 1) & 7;
-        }
-        w->from[i] = D_005ED2C0[k].x;
-        w->to[i] = D_005ED2C0[next].x;
-        w->unk2310[i] = 0;
-        o = (NetSlidePic *)((u8 *)w + (i + 9) * 0x48 + 0xBC);
-        if (w->back == 0) {
-            if (w->order[i] == 7) {
-                d = ((640.0f + o->width) - w->from[i]) + (w->to[i] + o->width);
-                w->wrap = 1;
-            } else {
-                d = w->to[i] - w->from[i];
-            }
-            w->speed[i] = 2.0f * (d / 8.0f);
-        } else {
-            if (w->order[i] == 0) {
-                d = w->from[i] + ((640.0f - w->to[i]) + o->width);
-                w->wrap = 1;
-            } else {
-                d = w->from[i] - w->to[i];
-            }
-            w->speed[i] = -1.0f * (2.0f * (d / 8.0f));
-        }
-        w->unk2334[i] = 0x1000;
-    }
-    w->unk736 = 0;
-    w->unk77E = 0;
-}
-#pragma pop
-
-/* One picture of the carousel (0x48 bytes). */
-typedef struct { u8 unk0[0x24]; s16 width; u8 unk26[0x3C - 0x26]; s16 x; u8 unk3E[0x48 - 0x3E]; } NetSwingPic;
-/* The room carousel's slide (the screen work): the eight rooms' places, speeds and swing. */
-typedef struct {
-    u8 unk0[0x16];
-    s8 back;                        /* 0x16: sliding backwards */
-    s8 wrap;                        /* 0x17: a slot goes round the end */
-    u8 unk18[0xBC - 0x18];
-    NetSwingPic pic[17];            /* 0xBC: the rooms' own are from 9 on */
-    u8 unk584[0x22A4 - 0xBC - 17 * 0x48];
-    s32 order[9];                   /* 0x22A4: each room's slot */
-    f32 from[9];                    /* 0x22C8: where each is */
-    f32 to[9];                      /* 0x22EC */
-    s32 angle[9];                   /* 0x2310 */
-    s32 turn[9];                    /* 0x2334 */
-    f32 speed[9];                   /* 0x2358 */
-} NetSwingWork;
-
-extern f32 kTwoPi;
-f32 flSin(f32);
-/* One frame of the carousel's slide: moves each room by its speed times the sine of its swing, wrapping the end one
-   round the screen, and stops each at its new place.
-   File 1 only. */
-void advance_char_carousel(NetSwingWork *w) {
-    s32 i;
-    NetSwingPic *o;
-    f32 *from;
-    f32 *speed;
-    s32 *turn;
-
-    for (i = 0; i < 8; i++) {
-        turn = &w->turn[i];
-        o = &w->pic[i + 9];
-        w->angle[i] = (w->angle[i] + *turn) & 0x7FFF;
-        speed = &w->speed[i];
-        from = &w->from[i];
-        *from += *speed * flSin(kTwoPi * (u32)*(u16 *)&w->angle[i] / 65536.0f);
-        if (w->back == 0) {
-            if (w->order[i] == 7 && 640.0f <= *from) {
-                *from = -1.0f * o->width;
-                w->wrap = 0;
-            }
-            if (w->wrap == 0 && !(*from < w->to[i])) {
-                *from = w->to[i];
-                *speed = 0.0f;
-                *turn = 0;
-            }
-        } else {
-            if (w->order[i] == 0 && !(-1.0f * o->width < *from)) {
-                *from = 640.0f;
-                w->wrap = 0;
-            }
-            if (w->wrap == 0 && *from <= w->to[i]) {
-                *from = w->to[i];
-                *speed = 0.0f;
-                *turn = 0;
-            }
-        }
-        o->x = *from;
-    }
-}
-
-/* File 1 only. */
-void restore_char_carousel(NetSlotWork *w) {
-    s32 i;
-    s32 k;
-    s32 first;
-
-    w->first = D_002F88B8[0];
-    first = w->first;
-    for (i = 0; i < 8; i++) {
-        w->order[i] = (i - first) & 7;
-    }
-    k = w->first;
-    for (i = 0; i < 8; i++) {
-        *(s16 *)((u8 *)w + (k + 9) * 0x48 + 0xF8) = D_005ED2C0[i].x;
-        k = (k + 1) & 7;
-    }
-}
-
-/* One picture of the boot screen's carousel, as its glow reads it. */
-typedef struct {
-    u8 unk0[2];
-    s16 shown;                      /* 0x2 */
-    u8 step;                        /* 0x4 */
-    u8 unk5[3];
-    s16 wait;                       /* 0x8 */
-    u8 unkA[6];
-    s32 alpha;                      /* 0x10 */
-    s32 angle;                      /* 0x14: 0x10000 a turn */
-    u8 unk18[0x44 - 0x18];
-    s32 color;                      /* 0x44 */
-} NetGlowPic;
-extern f32 kTwoPi;
-f32 flSin(f32);
-
-/* Pictures 0x17 and 0x18 glow in a sine: up to full, held for 16 frames, down to nothing, and again.
-   File 1 only. */
-void func_005D3E30(NetGlowPic *p, s32 n) {
-    if (n == 0x17 || n == 0x18) {
-        switch (p->step) {
-        case 0:
-            p->shown = 1;
-            p->alpha = 0;
-            p->angle = 0;
-            p->step++;
-            break;
-        case 1:
-            p->alpha = 255.0f * flSin(kTwoPi * (u32)*(u16 *)&p->angle / 65536.0f);
-            if (p->alpha >= 0xFF) {
-                p->alpha = 0xFF;
-                p->wait = 0x10;
-                p->angle = 0x4000;
-                p->step++;
-            } else {
-                p->angle = (p->angle + 0x400) & 0xFFFF;
-            }
-            break;
-        case 2:
-            if (--p->wait == 0) {
-                p->step++;
-            }
-            break;
-        case 3:
-            p->alpha = 255.0f * flSin(kTwoPi * (u32)*(u16 *)&p->angle / 65536.0f);
-            if (p->alpha <= 0) {
-                p->alpha = 0;
-                p->angle = 0;
-                p->step = 1;
-            } else {
-                p->angle = (p->angle + 0x400) & 0xFFFF;
-            }
-            break;
-        }
-        p->color = (p->alpha << 24) | 0xFFFFFF;
-    }
-}
-
-/* File 1 only. */
-void func_005D4060(u8 *w) {
-    s32 i;
-
-    w[0x738] = 0;
-    w[0x780] = 0;
-    *(s16 *)(w + 0x736) = 0;
-    *(s16 *)(w + 0x77E) = 0;
-    for (i = 0; i < 8; i++) {
-        ((ObRowView *)(w + i * 0x48))->unkC0 = 0;
-        ((ObRowView *)(w + i * 0x48))->unkBE = 0;
-    }
-}
-
-extern u8 *D_003065FC[];
 void load_demo_common_textures(void *);
 
-/* File 1 only. */
-void func_005D4A10(s32 v) {
-    u8 *w = D_003065FC[0];
+/* Clears the 0x218-byte demo workspace, stores v in it, and loads the common demo textures when v is 0.
+   File 1 JP/US only. */
+void DemoWork_Setup(s32 v) {
+    u8 *w = (u8 *)D_003065FC[0];
 
     memset(w, 0, 0x218);
     *(s32 *)(w + 0x214) = v;
@@ -956,42 +953,25 @@ void func_005D4A10(s32 v) {
 }
 
 /* The screen work at D_003065FC as func_005D4A70 reads it. */
-typedef struct {
-    u8 unk0[0x14];
-    s8 step;                        /* 0x14 */
-    u8 unk15;
-    s8 unk16;                       /* 0x16 */
-    u8 unk17[0x1CC - 0x17];
-    s16 frames;                     /* 0x1CC */
-    u8 unk1CE[0x214 - 0x1CE];
-    s32 unk214;                     /* 0x214: set to skip the menu */
-} NetBootWork;
-extern u8 D_002F88B3[];
-void func_005D4C70(NetBootWork *);
-s32 func_0034B080(u8);
-void func_0034ABF0(s32);
-void func_0034AAE0(void);
-void AreaFade_Start(s32);
-void release_common_ui_keys_1_to_6(void);
-void AreaFade_ResetAndClearPause(void);
-/* File 1 only. */
+/* Moves to the next step, restarts the frame count and starts the area fade.
+   File 1 JP/US only. */
 static inline void StartFadeOut(NetBootWork *w) {
     w->step++;
     w->frames = 0;
-    func_0034ABF0(func_0034B080(D_002F88B3[0]));
+    Movie_LoopFile(func_0034B080(D_002F88B3[0]));
     AreaFade_Start(0xA);
 }
 
 /* A screen's steps: waits for its menu (unless skipped) to choose 5, plays out for 0x78 frames and returns 1.
-   File 1 only. */
+   File 1 JP/US only. */
 s32 func_005D4A70(void) {
     NetBootWork *w = (NetBootWork *)D_003065FC[0];
 
     switch (w->step) {
     case 0:
         if (w->unk214 == 0) {
-            func_005D4C70(w);
-            if (w->unk16 == 5) {
+            DemoWork_StepPictures(w);
+            if (w->picStep == 5) {
                 StartFadeOut(w);
             }
         } else {
@@ -1004,7 +984,7 @@ s32 func_005D4A70(void) {
             AreaFade_Start(9);
         }
         if (w->frames >= 0x78) {
-            func_0034AAE0();
+            Movie_EndAndLoadFont();
             w->step++;
         }
         break;
@@ -1015,15 +995,16 @@ s32 func_005D4A70(void) {
         w->step++;
         /* fallthrough */
     case 3:
-        AreaFade_ResetAndClearPause();
+        Fade_ResetAll();
         return 1;
     }
     return 0;
 }
 
-/* The same code as draw_title_picture, other symbols.
-   File 1 only. */
-void func_005D4BD0(s32 tex, Sprite2D *s) {
+/* Draws texture tex (when it is set) on the 2D sprite s: one textured rectangle on the screen. The same code as
+   draw_title_picture, with this program's addresses.
+   File 1 JP/US only. */
+void Lobby_DrawPicture(s32 tex, Sprite2D *s) {
     if (tex != 0) {
         begin_render_pass_once();
         flSetRenderState(0xD, 0);
@@ -1038,7 +1019,111 @@ void func_005D4BD0(s32 tex, Sprite2D *s) {
     }
 }
 
-/* The browser page's account fields (D_0023C090). */
+/* The opening pictures, a step a frame: sets the four pictures up, opens the frame, fades the flash out while it
+   widens, lets the colours settle, waits 60 frames; then draws those that are shown.
+   File 1 JP/US only. */
+void DemoWork_StepPictures(NetBootWork *w) {
+    s32 i;
+
+    switch (w->picStep) {
+    case 0:
+        for (i = 0; i < 4; i++) {
+            w->itemTex[i] = 0;
+            w->visible[i] = 0;
+        }
+        w->itemTex[0] = w->tex[D_0023B8EC[1]];
+        w->items[0] = D_005ED384;
+        w->items[0].color = -1;
+        w->visible[0] = 1;
+        w->itemTex[1] = w->tex[D_0023B8EC[2]];
+        w->items[1] = D_005ED398;
+        w->items[1].y += 0x50;
+        w->items[1].h = 0;
+        w->items[1].color = -1;
+        w->visible[1] = 1;
+        w->itemTex[2] = w->tex[D_0023B8EC[2]];
+        w->items[2] = D_005ED398;
+        w->items[2].color = -1;
+        w->itemTex[3] = w->tex[D_0023B8EC[3]];
+        w->items[3] = D_005ED3AC;
+        w->items[3].color = -1;
+        w->visible[3] = 1;
+        w->frames = 0;
+        w->unk1CE = 0;
+        w->picStep++;
+        break;
+    case 1:
+        w->items[1].y -= 10;
+        w->items[1].h += 20;
+        if (w->items[1].h >= 0xA0) {
+            w->items[1].h = 0xA0;
+        }
+        if (w->items[1].y < 0x61) {
+            w->items[1].y = 0x60;
+            w->items[1].h = 0xA0;
+            w->visible[2] = 1;
+            w->picStep++;
+        }
+        break;
+    case 2: {
+        s32 a = (w->items[2].color >> 24) & 0xFF;
+
+        a -= 0x10;
+
+        if (a <= 0) {
+            w->visible[2] = 0;
+            a = 0;
+            w->picStep++;
+        }
+        w->items[2].color = (a << 24) | 0xFFFFFF;
+        w->items[2].x -= 16;
+        w->items[2].w += 32;
+        if (w->items[2].h != 0) {
+            w->items[2].y += 10;
+            w->items[2].h -= 20;
+            if (w->items[2].h <= 0) {
+                w->items[2].h = 0;
+            }
+        }
+        break;
+    }
+    case 3: {
+        s32 c = (u8)w->items[0].color - 0x22;
+
+        if (c < 0x56) {
+            c = 0x55;
+        }
+        w->items[0].color = 0xFF000000 | (c << 16) | (c << 8) | c;
+        c = (u8)w->items[1].color - 10;
+        if (c < 0xCE) {
+            c = 0xCD;
+        }
+        w->items[1].color = 0xFF000000 | (c << 16) | (c << 8) | c;
+        if (w->items[0].color == 0xFF555555 || w->items[1].color == 0xFFCDCDCD) {
+            w->items[0].color = 0xFF555555;
+            w->items[1].color = 0xFFCCCCCC;
+            w->picStep++;
+            w->frames = 0;
+        }
+        break;
+    }
+    case 4:
+        w->frames++;
+        if (w->frames >= 60) {
+            w->picStep++;
+        }
+        break;
+    case 5:
+        break;
+    }
+    for (i = 0; i < 4; i++) {
+        if (w->visible[i] && w->itemTex[i] != 0) {
+            Lobby_DrawPicture(w->itemTex[i], &w->items[i]);
+        }
+    }
+}
+
+/* The browser page's account fields (gBrowserState). */
 typedef struct {
     u8 unk0[0x55D];
     char id[0x11];                  /* 0x55D */
@@ -1048,15 +1133,12 @@ typedef struct {
     char name[0x11];                /* 0x5A1 */
     char word[0x11];                /* 0x5B2 */
 } NetAccountPage;
-extern u8 *D_0023C090;
-extern char D_005FEBF8[];
-char *strcpy(char *, const char *);
-#define ACCOUNT ((NetAccountPage *)D_0023C090)
+#define ACCOUNT ((NetAccountPage *)gBrowserState)
 
-/* Sets up the new account fields from the typed ones for the page chosen (unk68E7A); page 0x52 clears them all.
-   Both games. */
+/* Sets up the new account fields from the typed ones for the page chosen (loginSave); page 0x52 clears them all.
+   File 1 JP/US + File 2 only. */
 void BsMcSetupIDPW(void) {
-    switch (D_0023C08C->unk68E7A) {
+    switch (gBrowserWork->loginSave) {
     case 0xB:
         strcpy(ACCOUNT->newId, ACCOUNT->id);
         strcpy(ACCOUNT->newPass, D_005FEBF8);
@@ -1091,43 +1173,38 @@ void BsMcSetupIDPW(void) {
     }
 }
 
-extern u8 CNFile[];
-extern u8 D_006BF0C0[], D_006BF0D0[];
-void *memcpy(void *, const void *, unsigned int);
 void BsMcSetupIDPW(void);
-s32 func_00595B30(void);
-void Dialog_ResetBoxState(void);
 
 /* Writes the changed account into the save file (at 0x960 and 0x96B), keeping the old fields to put back if the
-   save (func_00595B30) fails.
-   Both games. */
-void func_005D5960(void) {
+   save (SaveNetFileBr) fails.
+   File 1 JP/US + File 2 only. */
+void Account_SaveChanged(void) {
     u8 *file = CNFile;
 
-    switch (D_0023C08C->unk68E7B) {
+    switch (gBrowserWork->keepLoginStep) {
     case 0:
-        D_0023C08C->unk68E7B++;
+        gBrowserWork->keepLoginStep++;
         break;
     case 1:
-        D_0023C08C->unk68E7B++;
+        gBrowserWork->keepLoginStep++;
         break;
     case 2:
-        D_0023C08C->unk68E7B++;
+        gBrowserWork->keepLoginStep++;
         break;
     case 3:
         memcpy(D_006BF0D0, file + 0x960, 0xB);
         memcpy(D_006BF0C0, file + 0x96B, 9);
         BsMcSetupIDPW();
-        memcpy(file + 0x960, D_0023C090 + 0x57F, 0xB);
-        memcpy(file + 0x96B, D_0023C090 + 0x590, 9);
-        D_0023C08C->unk68E7B++;
+        memcpy(file + 0x960, (u8 *)gBrowserState->loginId, 0xB);
+        memcpy(file + 0x96B, (u8 *)gBrowserState->password, 9);
+        gBrowserWork->keepLoginStep++;
         break;
     case 4:
-        switch (func_00595B30()) {
+        switch (SaveNetFileBr()) {
         case 0:
             break;
         case 1:
-            D_0023C08C->unk68E7B++;
+            gBrowserWork->keepLoginStep++;
             break;
         case -1:
             memcpy(file + 0x960, D_006BF0D0, 0xB);
@@ -1140,7 +1217,7 @@ void func_005D5960(void) {
         Dialog_ResetBoxState();
         break;
     case 0x64:
-        D_0023C08C->unk68E7B++;
+        gBrowserWork->keepLoginStep++;
         break;
     case 0x65:
         Dialog_ResetBoxState();
@@ -1148,30 +1225,30 @@ void func_005D5960(void) {
     }
 }
 
-/* Both games. */
-void func_005D5B30(u8 v) {
-    D_0023C08C->dlgBoxKind = 4;
-    D_0023C08C->unk68E87 = v;
+/* Sets the dialog box kind to 4 and stores v in its value field.
+   File 1 JP/US + File 2 only. */
+void func_005D5B30(s32 v) {
+    gBrowserWork->dlgBoxKind = 4;
+    gBrowserWork->errorKind = v;
 }
 
-extern u8 D_006BF0E0[];
-extern u8 tmp_friend_data[];
-s32 func_005AB210(u8 *, u8 *, u8 *);
-void func_005AB2F0(u8 *, u8 *);
+s32 FriendList_PutName(u8 *, u8 *, u8 *);
+void FriendList_CountName(u8 *, u8 *);
 
 #ifdef VERSION_F2
-void FriendTimers_Fill(void);
-/* File 2 only. */
-s32 upsert_pending_contact_rows(u8 *w, s8 *s) {
+/* For each pending contact row, checks whether the friend list already holds it and updates it; moves on one step
+   (refilling the friend timers if any was found).
+   File 2 only. */
+s32 FriendList_MergeFound(u8 *w, s8 *s) {
     s32 i;
     s32 found = 0;
 
     for (i = 0; i < s[5]; i++) {
         u8 *e = &D_006BF0E0[i * 0x30];
 
-        if (func_005AB210(tmp_friend_data, e, e + 8) != -1) {
+        if (FriendList_PutName(tmp_friend_data, e, e + 8) != -1) {
             found = 1;
-            func_005AB2F0(tmp_friend_data, e);
+            FriendList_CountName(tmp_friend_data, e);
         }
     }
     if (found == 0) {
@@ -1183,15 +1260,17 @@ s32 upsert_pending_contact_rows(u8 *w, s8 *s) {
     return 0;
 }
 #else
-/* File 1 only. */
-s32 upsert_pending_contact_rows(u8 *w, s8 *s) {
+/* For each pending contact row, checks whether the friend list already holds it and updates it; moves on one step
+   (refilling the friend timers if any was found).
+   File 1 JP/US only. */
+s32 FriendList_MergeFound(u8 *w, s8 *s) {
     s32 i;
 
     for (i = 0; i < s[5]; i++) {
         u8 *e = &D_006BF0E0[i * 0x30];
 
-        if (func_005AB210(tmp_friend_data, e, e + 8) != -1) {
-            func_005AB2F0(tmp_friend_data, e);
+        if (FriendList_PutName(tmp_friend_data, e, e + 8) != -1) {
+            FriendList_CountName(tmp_friend_data, e);
         }
     }
     s[0]++;
@@ -1199,28 +1278,19 @@ s32 upsert_pending_contact_rows(u8 *w, s8 *s) {
 }
 #endif
 
-void copy_temp_friends_to_cnfile(void);
-void restore_friends_from_temp(void);
-void FriendData_CopyToTemp(void);
-s32 func_00595450(void);
-
 /* A friend list row (0x30 bytes). */
 typedef struct { char name[8]; char comment[0x10]; s32 unk18; u8 unk1C[0x14]; } NetFriend;
 typedef struct { s8 step; u8 unk1[4]; s8 count; } NetFriendStep;
-extern char D_008B9120[];
-s32 read_shop_slot(s8 id, s8 *a, s8 *b, void *name, void *second);
 s32 find_first_name_row(void *, u8, char *);
-int strcmp(const char *, const char *);
-void *strncpy(void *dst, const void *src, u32 n);
 
 /* Takes in the four players of the match: their comment into the friend list (counting the meeting), or, for a new
-   one that read_shop_slot allows, a row of the new-friend list D_006BF0E0.
-   Both games. */
-s32 collect_contact_identities(void *front, NetFriendStep *s) {
+   one that MatchPlayer_Get allows, a row of the new-friend list D_006BF0E0.
+   File 1 JP/US + File 2 only. */
+s32 FriendList_ScanPlayers(void *front, NetFriendStep *s) {
     s8 a;
     s8 b;
-    char name[0x1E];
-    char comment[0x20];
+    char name[30];
+    char comment[32];
     s32 i;
     s32 n;
     s32 add;
@@ -1228,7 +1298,7 @@ s32 collect_contact_identities(void *front, NetFriendStep *s) {
     FriendData_CopyToTemp();
     s->count = 0;
     for (i = 0; i < 4; i++) {
-        add = read_shop_slot(i, &a, &b, name, comment);
+        add = MatchPlayer_Get(i, &a, &b, name, comment);
         if (name[0] != 0 && strcmp(D_008B9120, name) != 0) {
             n = find_first_name_row(tmp_friend_data, 0x32, name);
             if (n != -1) {
@@ -1252,9 +1322,9 @@ s32 collect_contact_identities(void *front, NetFriendStep *s) {
     return 0;
 }
 
-/* Waits for func_00595450 and closes the window as it answered; 1 once done.
-   Both games. */
-s32 presence_list_net_tick(s32 unused, s8 *state) {
+/* Waits for SaveNetFile_ForLobby and closes the window as it answered; 1 once done.
+   File 1 JP/US + File 2 only. */
+s32 FriendList_SaveStep(s32 unused, s8 *state) {
     s32 result;
 
     switch (state[1]) {
@@ -1263,7 +1333,7 @@ s32 presence_list_net_tick(s32 unused, s8 *state) {
         state[1]++;
         break;
     case 1:
-        result = func_00595450();
+        result = SaveNetFile_ForLobby();
         if (result != 0) {
             state[1]++;
             if (result < 0) {
@@ -1279,9 +1349,8 @@ s32 presence_list_net_tick(s32 unused, s8 *state) {
     return 0;
 }
 
-void create_predefined_modal_text_callback(s32);
 /* Shows modal message 0x7A, waits 60 frames, closes the modal (id 0x4C) and moves on to the next step.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 s32 show_notice_one_second(s32 unused, s8 *state) {
     switch (state[1]) {
     case 0:
@@ -1307,25 +1376,23 @@ s32 show_notice_one_second(s32 unused, s8 *state) {
     return 0;
 }
 
-void func_00559E90();
-extern s8 D_0062DCBE[];
-extern u8 D_0062BED0[];
-void func_0055A1D0(u16, u8 *);
+void Cnet_GetLobbyCount();
+void Cnet_GetLobbyStatusAt(u16, u8 *);
 void Lobby_ReadLobbyJoinedUsers(u16, u8 *);
 void func_0055A310(u16, u8 *);
 /* The lobby list's reply: asks for each lobby's status, name and explanation, or shows the server's message.
-   File 1 only. */
-void func_005D29E0(NetResult res) {
+   File 1 JP/US only. */
+void LobbyList_TakeReply(NetResult res) {
     s32 i;
     u8 *lobby;
 
     if (gNetFront[0] != 6 && gNetFrontAwaitedRequest[0] == 7 && res.val != 2) {
         if (res.val == 0) {
-            func_00559E90(D_0062DCBE);
-            for (i = 0; i < *(u16 *)D_0062DCBE; i++) {
+            Cnet_GetLobbyCount(gLobbyCount);
+            for (i = 0; i < *(u16 *)gLobbyCount; i++) {
                 lobby = D_0062BED0 + i * 0x15C;
                 *(u16 *)lobby = i + 1;
-                func_0055A1D0(i + 1, lobby + 0xE);
+                Cnet_GetLobbyStatusAt(i + 1, lobby + 0xE);
                 Lobby_ReadLobbyJoinedUsers(i + 1, lobby + 2);
                 func_0055A310(i + 1, lobby + 0x59);
             }
@@ -1339,31 +1406,21 @@ void func_005D29E0(NetResult res) {
     }
 }
 
-void Loading_DrawPicture(void);
-void start_request_timeout(void);
-void func_00559DC0();
-void func_0034AAE0(void);
-void clear_overlay_callback_pool(void);
-void clear_lobby_avatar_slots(void);
-void fade_screen_in(s32, s32);
+void Lbs_RefreshLobbyList();
 void wait_request_or_leave();
-s32 read_profile_record_byte_two_when_valid(s32);
-s32 cnLbc_CheckInFloorOrder(s32);
-int cnLBS_LobbyEntry();
-int cnLBS_Read_RoomAllocation();
-void func_005D2B60();
+void PlazaList_OnResult();
 /* The lobby list screen: asks for the lobbies, waits, then enters the chosen one.
-   File 1 only. */
-void request_dir2_then_join_option(s8 *w) {
+   File 1 JP/US only. */
+void LobbyList_Step(s8 *w) {
     Loading_DrawPicture();
     w[0x44A] = 1;
     switch (w[0xF]) {
     case 0:
         start_request_timeout();
         w[0x42B] = 7;
-        func_00559DC0(0, 0xB, func_005D29E0);
+        Lbs_RefreshLobbyList(0, 0xB, LobbyList_TakeReply);
         w[0xF]++;
-        func_0034AAE0();
+        Movie_EndAndLoadFont();
         clear_overlay_callback_pool();
         clear_lobby_avatar_slots();
         fade_screen_in(0, 1);
@@ -1376,7 +1433,7 @@ void request_dir2_then_join_option(s8 *w) {
         gLobbyArea[0] = read_profile_record_byte_two_when_valid(w[6]);
         start_request_timeout();
         w[0x42B] = 5;
-        cnLBS_LobbyEntry((u16)cnLbc_CheckInFloorOrder(1), func_005D2AF0);
+        cnLBS_LobbyEntry((u16)cnLbc_CheckInFloorOrder(1), LobbyEntry_OnResult);
         w[0xF]++;
         w[0x49C] = 0;
         *(s32 *)(w + 0x970) = 0x708;
@@ -1385,8 +1442,8 @@ void request_dir2_then_join_option(s8 *w) {
 }
 
 /* Opens the plaza list: clears the 30 entries, numbers them and asks the server for them.
-   File 1 only. */
-void initialize_thirty_rooms_and_start_browse(s8 *w) {
+   File 1 JP/US only. */
+void PlazaList_Request(s8 *w) {
     s32 i;
 
     switch (w[0x10]) {
@@ -1403,11 +1460,11 @@ void initialize_thirty_rooms_and_start_browse(s8 *w) {
         w[0x10]++;
         memset(PlazaInfo, 0, 0x28C8);
         for (i = 29; i >= 0; i--) {
-            PlazaInfo[i].unk0 = i + 1;
+            PlazaInfo[i].number = i + 1;
         }
         start_request_timeout();
         w[0x42B] = 8;
-        cnLBS_Read_RoomAllocation(0, 0xB7, func_005D2B60);
+        cnLBS_Read_RoomAllocation(0, 0xB7, PlazaList_OnResult);
         break;
     case 2:
         wait_request_or_leave();

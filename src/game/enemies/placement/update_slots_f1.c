@@ -2,7 +2,7 @@
 /* Room placement maps the enemy type to a slot in D_006D7110.
    Unlisted types use the default update in slot zero. */
 #include "common.h"
-#include "enemy_types.h"
+#include "enums/enemy_type.h"
 #include "enemy_room_update.h"
 
 s16 D_006D7040[62] = {
@@ -38,12 +38,12 @@ s16 D_006D7040[62] = {
 };
 
 EnemyStep D_006D7110[30] = {
-    /* Default */               initialize_model_work_bank_motion64_then_advance_unit_step_candidate,
+    /* Default */               start_motion_0x64_then_advance,
     /* Licker */                dispatch_actor_61c3e0_root_with_surface_modes_and_collision_admission_candidate,
     /* Zombie */                Zombie_Update,
     /* Dog */                   Dog_Update,
     /* Rat */                   Enemy_RunActionByParity,
-    /* Crow */                  Room_StepVariantEActor,
+    /* Crow */                  Crow_Update,
     /* Giant bee */             GiantBee_Update,
     /* Giant spider */          update_actor_6cf0c0_alignment_contacts_state_and_root_motion_candidate,
     /* Giant moth */            Moth_Update,
@@ -56,16 +56,16 @@ EnemyStep D_006D7110[30] = {
     /* Neptune */               Neptune_Update,
     /* Leechman */              Leechman_Update,
     /* G mutant */              func_00655B10,
-    /* Type 30 */               tick_enemy_updated_by_action,
-    /* Scissortail */           update_aligned_actor,
+    /* Type 30 */               Enemy30_Update,
+    /* Scissortail */           Scissortail_Update,
     /* Low detail zombie */     LowZombie_UpdateCrowd,
-    /* Cocoon */                (EnemyStep)dispatch_five_linked_actor_visibility_sequence_states,
+    /* Cocoon */                (EnemyStep)Cocoon_Update,
     /* Thanatos */              Thanatos_Update,
     /* Sliding model */         SlidingModel_Run,
     /* Tentacle tip */          TentacleTip_Update,
     /* Rusted rods */           RustedRods_Update,
-    /* Type 58 */               update_actor_6d75d0_response_state,
+    /* Type 58 */               Enemy58_Update,
     /* Severed arms */          SeveredArms_Update,
-    /* Type 60 */               tick_actor_6ffca0_saved_pose_primary,
+    /* Type 60 */               Enemy60_Update,
     /* Typewriter */            StaticProp_InitZoneAndQueue,
 };

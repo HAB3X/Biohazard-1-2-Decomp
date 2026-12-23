@@ -1,6 +1,7 @@
 /* BOTH GAMES | game > enemies > zombie > zombie_state.c */
 /* Zombie (type 1), both games: changing the zombie's state and motion: entering an action and step, ending an action to
-   go back to idling, starting a motion (Zombie_SetMotion and its variants), turning the zombie, telling the other players
+   go back to idling, starting a motion (Zombie_SetMotion and its variants), turning the zombie, telling the other
+   players
    what it did and testing whether it can chase its target. Zombie_ChooseActionByTargetHeight picks a grab by where the
    target is. */
 
@@ -13,6 +14,11 @@
 #include "effect.h"
 #include "gamedecl.h"
 #include "enemy_ai.h"
+#include "enemy_update.h"
+#include "actor_f2.h"
+#include "avatar_scene_f1_decls.h"
+#include "game_enemies_zombie_decls.h"
+#include "enums/act_zombie.h"
 
 /* A target as Zombie_CanChaseTarget sees it. */
 typedef struct {
@@ -24,7 +30,6 @@ typedef struct {
     s32 status;         /* 0xBA0 */
 } Target;
 
-extern u8 gFrameStep;           /* frames per game frame (1, or 2 at 30 fps) */
 extern void (*D_006E57A0[])(Thing *t);
 extern void (*D_006E5770[])(Thing *t);
 extern u8 D_0071A069[][0x60];   /* per enemy set (gEnemySets + 0x39): its tries */
@@ -35,21 +40,18 @@ extern void (*D_006E5740[])(Thing *t);
 void Zombie_SetWait();
 
 void Zombie_PickStagger(Thing *t);
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);   /* > 0: the motion has ended */
+s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed);   /* > 0: the motion has ended */
 void Enemy_SetEventCode(Thing *t, s32 n);
 void Zombie_ReadScriptCommand();
 s32 Zombie_RunScriptOp(Thing *t);
-s32 flGetHierarchySI(const f32 *pos, s8 group);
-s16 func_00346C50(const f32 *from, const f32 *to);
-u8 Enemy_TurnYawLimited(Thing *t, s16 turn, s16 step);
-void Effect_SetupMotionTracks(Thing *t, s16 motion, f32 start, f32 blend);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 se);
+s8 flGetHierarchySI(const f32 *pos, s8 group);
+u8 Enemy_TurnYawLimited(Actor *t, s16 turn, s16 step);
 void Enemy_StartMotionOnTrack(Thing *t, s16 motion, s8 layer, f32 start, f32 blend);
 
 /* Enters action `act`, step `step`: keeps the old action as the previous one, clears its sub-steps and tells the
    other players.
    Both games. */
-void Enemy_EnterState(Thing *t, s32 act, s32 step) {
+void Enemy_EnterAction(Thing *t, s32 act, s32 step) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
     t->act[0] = act;
@@ -85,13 +87,13 @@ void Zombie_StartWander(Thing *t) {
         t->act[2] = 0;
         t->act[3] = 0;
         if (t->unk4 == 6) {
-            t->act[0] = 1;
+            t->act[0] = ZOMBIE_ACT_MOVE;
             t->act[1] = 0x18;
         } else if (t->unk4 == 9) {
-            t->act[0] = 1;
+            t->act[0] = ZOMBIE_ACT_MOVE;
             t->act[1] = 0x19;
         } else {
-            t->act[0] = 1;
+            t->act[0] = ZOMBIE_ACT_MOVE;
             t->act[1] = 0;
         }
         Zombie_SetWait(t);
@@ -117,13 +119,13 @@ void Enemy_EndAction(Thing *t) {
         t->act[2] = 0;
         t->act[3] = 0;
         if (t->unk4 == 6) {
-            t->act[0] = 2;
+            t->act[0] = ZOMBIE_ACT_RUN_GRAB;
             t->act[1] = 7;
         } else if (t->unk4 == 9) {
-            t->act[0] = 1;
+            t->act[0] = ZOMBIE_ACT_MOVE;
             t->act[1] = 0x19;
         } else {
-            t->act[0] = 1;
+            t->act[0] = ZOMBIE_ACT_MOVE;
             t->act[1] = 0;
         }
         Zombie_SetWait(t);
@@ -136,9 +138,51 @@ void Enemy_EndAction(Thing *t) {
     }
 }
 
+#ifdef VERSION_F2
+/* match: static, as in the original's file: f2_func_00687AD0, defined after it, counts on it leaving a0 alone. */
+static s32 Zombie_CanAttackTarget(ActorF2 *a);
+
+/* match: an identity inline, for the operand order of one address sum.
+   File 2 only. */
+static inline s32 IdS32(s32 v) {
+    return v;
+}
+
+/* Picks the next action when there is a target: state 2 step 0xC if Zombie_CanAttackTarget allows it and the enemy
+   notices the target within 150; otherwise state 1 step 4 when it is well aware of the target (4000 or more in the
+   table at 0xC00) and step 0 when not.
+   File 2 only. */
+void Zombie_ChooseReactStep(ActorF2 *a) {
+    ActorF2 *target;
+
+    target = a->target;
+    if (target != NULL) {
+        a->unkBFC = a->act[0];
+        a->unkBFD = a->act[1];
+        a->act[2] = 0;
+        a->act[3] = 0;
+        if (Zombie_CanAttackTarget(a) && Enemy_Notices((Thing *)a, target, 0x10000, a->unkD6D, 150.0f)) {
+            Enemy_EnterAction((Thing *)a, 2, 0xC);
+            return;
+        }
+        /* match: integer sum with an identity inline, for the original's operand order */
+        if (target != NULL && *(s16 *)(a->targetIndex * 2 + (a->unkC42 * 0x14 + IdS32((s32)a)) + 0xC00) >= 0xFA0) {
+            Enemy_IsPointWithinRange(target->pos, a->pos, 150.0f); /* the original drops the answer */
+            a->act[0] = ZOMBIE_ACT_MOVE;
+            a->act[1] = 4;
+        } else {
+            a->act[0] = ZOMBIE_ACT_MOVE;
+            a->act[1] = 0;
+        }
+        Zombie_SetWait((Thing *)a);
+        Enemy_SetEventCode((Thing *)a, 0);
+    }
+}
+#endif
+
 /* Turns the zombie toward a heading by at most one step; returns 1 when it has reached the heading, else 0.
    Both games. */
-u8 Enemy_TurnYawLimited(Thing *t, s16 turn, s16 step) {
+u8 Enemy_TurnYawLimited(Actor *t, s16 turn, s16 step) {
     u8 r;
 
     if (turn <= step && turn >= -step) {
@@ -171,9 +215,10 @@ void Zombie_RunScriptCommand(Thing *t) {
     t->tellOthers = 0x34;
 }
 
-/* Starts a motion, blending into it by the mode chosen; the same motion just runs on. File 1 only (File 2 has its
-   own).
-   File 1 only. */
+/* Starts a motion, blending into it over a time chosen by its action and the motions it goes between; the same
+   motion just runs on. The two games number the zombie's motions differently; File 2 also calls func_00688410 first
+   whenever it blends.
+   Both games. */
 void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 mode) {
     f32 start;
     f32 blend = 10.0f * (f32)(u32)gFrameStep;
@@ -181,9 +226,62 @@ void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 mode) {
 
     start = 0.0f;
     if (cur != motion) {
+#ifdef VERSION_F2
         if (t->act[0] == 0) {
             blend = 0.0f;
-        } else if (t->act[0] == 1) {
+        } else if (t->act[0] == ZOMBIE_ACT_MOVE) {
+            if (motion == 1 || cur == 1) {
+                blend = 20.0f * (f32)(u32)gFrameStep;
+            } else if (motion == 3) {
+                blend = 5.0f * (f32)(u32)gFrameStep;
+            } else if (t->act[1] == 6 && cur == 3) {
+                blend = 20.0f * (f32)(u32)gFrameStep;
+            } else if (cur == 3 && (motion == 4 || motion == 5)) {
+                blend = 15.0f * (f32)(u32)gFrameStep;
+            } else if ((cur == 4 || cur == 5) && motion == 2) {
+                blend = 15.0f * (f32)(u32)gFrameStep;
+            }
+        } else if (t->act[0] == ZOMBIE_ACT_DOWNED) {
+            if ((cur == 0x14 && motion == 0x13) || (cur == 0x15 && motion == 0x12)) {
+                blend = 20.0f;
+            } else {
+                blend = 10.0f;
+            }
+        } else if (t->act[0] == ZOMBIE_ACT_WAIT_TO_APPEAR) {
+            if (t->prevAct[0] == 4 && (t->prevAct[1] == 10 || t->prevAct[1] == 11) && (cur == 0x12 || cur == 0x13)) {
+                blend = 0.0f;
+            } else if ((cur == 0x32 && motion == 0x33) || (cur == 0x33 && motion == 0x37)) {
+                blend = 10.0f;
+            }
+        } else if (t->act[0] == ZOMBIE_ACT_RUN_GRAB) {
+            if (cur == 0x3A && motion == 0x3B) {
+                blend = 0.0f;
+            }
+            if (cur == 0x3B && motion == 0x3C) {
+                blend = 0.0f;
+            }
+            if (cur == 0x3C && motion == 0x3D) {
+                blend = 0.0f;
+            }
+        }
+        if (motion == 3 && t->unkC37) {
+            start = 56.0f;
+        }
+        if (blend != 0.0f) {
+            func_00688410(t);
+        }
+        switch (mode) {
+        case 1:
+            Enemy_StartMotionOnTrackF2(t, motion, 1, start, blend);
+            break;
+        default:
+            Enemy_StartMotionLayers(t, motion, start, blend);
+            break;
+        }
+#else
+        if (t->act[0] == ZOMBIE_ACT_INIT) {
+            blend = 0.0f;
+        } else if (t->act[0] == ZOMBIE_ACT_MOVE) {
             if ((motion > 0 && motion <= 3) || (cur > 0 && cur < 4)) {
                 blend = 20.0f * (f32)(u32)gFrameStep;
             } else if (motion == 8) {
@@ -195,19 +293,19 @@ void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 mode) {
             } else if ((cur == 0x66 || cur == 0x67) && motion == 5) {
                 blend = 15.0f * (f32)(u32)gFrameStep;
             }
-        } else if (t->act[0] == 4) {
+        } else if (t->act[0] == ZOMBIE_ACT_DOWNED) {
             if ((cur == 0x36 && motion == 0x33) || (cur == 0x37 && motion == 0x32)) {
                 blend = 20.0f;
             } else {
                 blend = 10.0f;
             }
-        } else if (t->act[0] == 5) {
+        } else if (t->act[0] == ZOMBIE_ACT_RUN_SPECIAL_STEP) {
             if (t->prevAct[0] == 4 && (t->prevAct[1] == 10 || t->prevAct[1] == 11) && (cur == 0x32 || cur == 0x33)) {
                 blend = 0.0f;
             } else if ((cur == 0x57 && motion == 0x58) || (cur == 0x58 && motion == 0x68)) {
                 blend = 10.0f;
             }
-        } else if (t->act[0] == 2) {
+        } else if (t->act[0] == ZOMBIE_ACT_RUN_GRAB) {
             if (cur == 0x6B && motion == 0x6F) {
                 blend = 0.0f;
             }
@@ -228,11 +326,12 @@ void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 mode) {
             Enemy_StartMotionOnTrack(t, motion, 1, start, blend);
             break;
         default:
-            Effect_SetupMotionTracks(t, motion, start, blend);
+            Enemy_StartMotion(t, motion, start, blend);
             break;
         }
+#endif
     } else {
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
     }
 }
 #ifdef VERSION_F2
@@ -244,26 +343,30 @@ extern u8 D_0071A05A[];
    they differ only in which field the clear touches (File 2 also clears the byte of its enemy set at D_0071A05A).
    File 1 only. */
 #ifdef VERSION_F2
-/* Clears the enemy's event bytes and records its state change: code 0x32 when the flag is 0, or, after setting its goal position from the node under it, code 0x1E.
+/* Clears the enemy's event bytes and records its state change: code 0x32 when the flag is 0, or, after setting its goal
+   position from the node under it, code 0x1E.
    File 2 only. */
 void Enemy_ClearAndSendEvent(Thing *t, s32 flag) {
     FIELD(t, u8, 0xC48) = 0;
     D_0071A05A[t->set * 0x60] = 0;
     if (flag == 0) {
-        conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x32);
+        Enemy_SendChangedMessage(t, 0x32);
     } else {
         Nav_GetNodePos(t->goalPos, (u8)flGetHierarchySI(t->pos, -1));
-        conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x1E);
+        Enemy_SendChangedMessage(t, 0x1E);
     }
 }
 #else
+/* Clears the enemy's event byte, then sends the changed message: 0x32 if found is 0, otherwise 0x1E after
+   looking up the node position of its goal.
+   File 1 only. */
 void Enemy_ClearAndSendEvent(Thing *t, s32 found) {
     t->unkC2B = 0;
     if (found == 0) {
-        conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x32);
+        Enemy_SendChangedMessage(t, 0x32);
     } else {
         Nav_GetNodePos(t->goalPos, (u8)flGetHierarchySI(t->pos, -1));
-        conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x1E);
+        Enemy_SendChangedMessage(t, 0x1E);
     }
 }
 #endif
@@ -271,7 +374,7 @@ void Enemy_ClearAndSendEvent(Thing *t, s32 found) {
 /* Tells whether the zombie is in its down action (action 4) and has played its motion past frame 90.
    Both games. */
 s32 Zombie_HasFinishedActionFourMotion(Thing *t) {
-    if (t->act[0] != 4) {
+    if (t->act[0] != ZOMBIE_ACT_DOWNED) {
         return 0;
     }
     if (t->act[1] == 1 && t->motion == VER(0x37, 0x15) && !(t->motionTracks[0].frame < 90.0f)) {
@@ -314,20 +417,20 @@ void Enemy_ResetColour(Thing *t) {
 
 /* Like the function above that ends an action, but keeps the zombie's old action first so it can come back to it.
    Both games. */
-void Enemy_SaveStateAndEndAction(Thing *t) {
+void Enemy_SaveOldActionAndEnd(Thing *t) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
     t->act[2] = 0;
     t->act[3] = 0;
     if (!Enemy_IsRunByThisMachine(t)) {
         if (t->unk4 == 6) {
-            t->act[0] = 1;
+            t->act[0] = ZOMBIE_ACT_MOVE;
             t->act[1] = 0x18;
         } else if (t->unk4 == 9) {
-            t->act[0] = 1;
+            t->act[0] = ZOMBIE_ACT_MOVE;
             t->act[1] = 0x19;
         } else {
-            t->act[0] = 1;
+            t->act[0] = ZOMBIE_ACT_MOVE;
             t->act[1] = 0;
         }
         Zombie_SetWait(t);
@@ -356,9 +459,9 @@ s32 Zombie_ChooseActionByTargetHeight(Thing *t) {
     height = target->pos[1] - t->pos[1];
     /* match: the comparisons keep their original form, as their other order changes what a not-a-number height does */
     if (t->unk_4 == 9) {
-        if (test_actor_and_related_flag176_bit_zero_candidate(t) && !(t->targetDist <= 30.0f) && height <= 25.0f &&
-            !(height < -25.0f) && Thing_Notices(t, target, 0x2AA8, t->unkD55, 100.0f)) {
-            Enemy_EnterState(t, 2, 5);
+        if (test_actor_target_floor_bit_clear(t) && !(t->targetDist <= 30.0f) && height <= 25.0f &&
+            !(height < -25.0f) && Enemy_Notices(t, target, 0x2AA8, t->unkD55, 100.0f)) {
+            Enemy_EnterAction(t, 2, 5);
             changed = 1;
         }
         return changed;
@@ -378,7 +481,7 @@ s32 Zombie_ChooseActionByTargetHeight(Thing *t) {
             distance = 150.0f;
             step = 12;
         } else if (!(height < -25.0f)) {
-            if (!test_actor_and_related_flag176_bit_zero_candidate(t)) {
+            if (!test_actor_target_floor_bit_clear(t)) {
                 if (random_number(1) & 1) {
                     distance = 150.0f;
                     step = 12;
@@ -404,8 +507,8 @@ s32 Zombie_ChooseActionByTargetHeight(Thing *t) {
             distance = 100.0f;
         }
     }
-    if (step >= 0 && Thing_Notices(t, target, 0x10000, t->unkD55, distance)) {
-        Enemy_EnterState(t, 2, (u8)step);
+    if (step >= 0 && Enemy_Notices(t, target, 0x10000, t->unkD55, distance)) {
+        Enemy_EnterAction(t, 2, (u8)step);
         changed = 1;
     }
     return changed;
@@ -421,13 +524,13 @@ s32 Zombie_CanChaseTarget(Thing *t) {
     if (p == NULL) {
         return 0;
     }
-    if (t->interest[(u8)t->unkC25][t->targetIndex] <= 3999) {
+    if (t->interest[(u8)t->targetIsNpc][t->targetIndex] <= 3999) {
         return 0;
     }
     if (t->act[0] == 0) {
         return 0;
     }
-    if (t->act[0] == 2) {
+    if (t->act[0] == ZOMBIE_ACT_RUN_GRAB) {
         return 0;
     }
     if ((s32)(t->pos[1] + 100.0f) < (s32)p->pos[1]) {
@@ -442,8 +545,49 @@ s32 Zombie_CanChaseTarget(Thing *t) {
 /* Turns the zombie toward a point by at most one step; returns 1 when it faces it.
    Both games. */
 void Enemy_TurnTowardPoint(Thing *t, f32 *pos, s16 a) {
-    Enemy_TurnYawLimited(t, func_00346C50(t->pos, pos) - t->rot[1], a);
+    Enemy_TurnYawLimited(&t->actor, Geom_HeadingTo(t->pos, pos) - t->rot[1], a);
 }
+
+#ifdef VERSION_F2
+/* Returns 1 when the actor has a target no more than a hundred units above it, without any of the flags 0x8DC8 and with
+   a score (0xC00) of at least 4000, and is in neither action 0 nor 2; otherwise 0.
+   File 2 only. */
+static s32 Zombie_CanAttackTarget(ActorF2 *a) {
+    ActorF2 *target;
+
+    target = a->target;
+    if (target == NULL) {
+        return 0;
+    }
+    /* match: the integer sum with an identity inline gives the original's operand order; the array member swaps two
+       operands. */
+    if (*(s16 *)(a->targetIndex * 2 + (a->unkC42 * 0x14 + IdS32((s32)a)) + 0xC00) < 0xFA0) {
+        return 0;
+    }
+    if (a->act[0] == 0) {
+        return 0;
+    }
+    if (a->act[0] == ZOMBIE_ACT_RUN_GRAB) {
+        return 0;
+    }
+    if ((s32)(100.0f + a->pos[1]) < (s32)target->pos[1]) {
+        return 0;
+    }
+    /* match: the answer is narrowed to a byte (sign-extended) before it is returned as an int; its callers test it as
+       an int. */
+    return (s8)!((target->unkBB8 & 0x8DC8) != 0);
+}
+
+/* Returns 1 when the zombie may attack its target and has started the action that suits where the target is;
+   otherwise 0.
+   File 2 only. */
+s32 f2_func_00687AD0(ActorF2 *a) {
+    if (Zombie_CanAttackTarget(a) && Zombie_ChooseActionByTargetHeight((Thing *)a)) {
+        return 1;
+    }
+    return 0;
+}
+#endif
 
 /* Sets the code that tells the other players which event just happened to this zombie (0 only for ours, by kind),
    unless events are switched off.
@@ -513,18 +657,44 @@ void Enemy_SetEventCode(Thing *t, s32 n) {
     t->tellOthers = m;
 }
 
-/* Starts a motion at a chosen frame, or lets it run on if it is already playing. File 1 only (File 2 has its own).
-   File 1 only. */
+/* Starts a motion at a chosen frame, or lets it run on if it is already playing. It blends in over 10 frames (none
+   at action 2 step 10; File 1: 10 frames from motion 0x5B to 5; File 2: none at action 5 step 10, 6 frames into
+   motion 0x1B, and it calls func_00688410 first whenever it blends).
+   Both games. */
 void Zombie_SetMotionFromFrame(Thing *t, s32 motion, s8 mode, f32 start) {
     f32 blend = 10.0f * (f32)gFrameStep;
     s16 cur = t->motion;
 
     if (cur != motion) {
-        if (t->act[0] == 2) {
+#ifdef VERSION_F2
+        if (t->act[0] == ZOMBIE_ACT_RUN_GRAB) {
             if (t->act[1] == 10) {
                 blend = 0.0f;
             }
-        } else if (t->act[0] == 5 && cur == 0x5B && motion == 5) {
+        } else if (t->act[0] == ZOMBIE_ACT_WAIT_TO_APPEAR) {
+            if (t->act[1] == 10) {
+                blend = 0.0f;
+            }
+        } else if (motion == 0x1B) {
+            blend = 6.0f;
+        }
+        if (blend != 0.0f) {
+            func_00688410(t);
+        }
+        switch (mode) {
+        case 1:
+            Enemy_StartMotionOnTrackF2(t, motion, 1, start, blend);
+            break;
+        default:
+            Enemy_StartMotionLayers(t, motion, start, blend);
+            break;
+        }
+#else
+        if (t->act[0] == ZOMBIE_ACT_RUN_GRAB) {
+            if (t->act[1] == 10) {
+                blend = 0.0f;
+            }
+        } else if (t->act[0] == ZOMBIE_ACT_RUN_SPECIAL_STEP && cur == 0x5B && motion == 5) {
             blend = 10.0f;
         }
         switch (mode) {
@@ -532,21 +702,36 @@ void Zombie_SetMotionFromFrame(Thing *t, s32 motion, s8 mode, f32 start) {
             Enemy_StartMotionOnTrack(t, motion, 1, start, blend);
             break;
         default:
-            Effect_SetupMotionTracks(t, motion, start, blend);
+            Enemy_StartMotion(t, motion, start, blend);
             break;
         }
+#endif
     } else {
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
     }
 }
 
-/* Starts a motion without blending into it. File 1 only (File 2 has its own).
-   File 1 only. */
+/* Starts a motion without blending into it, at frame 56 for the motion after unkC37 is set (File 1 also starts
+   motion 5 at frame 62 straight after motion 7).
+   Both games. */
 void Zombie_SetMotion(Thing *t, s32 motion, s8 mode) {
     f32 start = 0.0f;
     s16 cur = t->motion;
 
     if (cur != motion) {
+#ifdef VERSION_F2
+        if (motion == 3 && t->unkC37) {
+            start = 56.0f;
+        }
+        switch (mode) {
+        case 1:
+            Enemy_StartMotionOnTrackF2(t, motion, 1, start, 0.0f);
+            break;
+        default:
+            Enemy_StartMotionLayers(t, motion, start, 0.0f);
+            break;
+        }
+#else
         if (cur == 7 && motion == 5) {
             start = 62.0f;
         } else if (motion == 8 && t->unkC37) {
@@ -557,11 +742,12 @@ void Zombie_SetMotion(Thing *t, s32 motion, s8 mode) {
             Enemy_StartMotionOnTrack(t, motion, 1, start, 0.0f);
             break;
         default:
-            Effect_SetupMotionTracks(t, motion, start, 0.0f);
+            Enemy_StartMotion(t, motion, start, 0.0f);
             break;
         }
+#endif
     } else {
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
     }
 }
 
@@ -607,9 +793,9 @@ void Zombie_ChooseAfterGetUp(Thing *t) {
     if (Enemy_TakeNoticedTarget(t, t->unkD55)) {
         Enemy_EndAction(t);
     } else if (t->unk4 == 9) {
-        Enemy_EnterState(t, 1, 0x19);
+        Enemy_EnterAction(t, 1, 0x19);
     } else {
-        Enemy_EnterState(t, 1, 0);
+        Enemy_EnterAction(t, 1, 0);
     }
 }
 
@@ -637,6 +823,7 @@ void Zombie_DecayPushes(Thing *t) {
     }
 }
 
+/* NOT USED BY FILE 2: its own is in game/enemies/zombie/zombie_enemy45_f2.c. */
 /* Tells whether the zombie is in a hit reaction step (action 3, step 2, 3, 4, 6 or 8). File 1 only (File 2 has its
    own).
    File 1 only. */
@@ -659,6 +846,7 @@ static s32 Zombie_IsInHitStep(Thing *t) {
     return t->act[1] == 8;
 }
 
+/* NOT USED BY FILE 2: its own is in game/enemies/zombie/zombie_enemy45_f2.c. */
 /* Tells whether the zombie is in none of the hit reaction steps (action 3, step 2, 3, 4, 6, 8) and none of the down
    steps (action 4, step 0, 2, 7 to 11). File 1 only (File 2 has its own).
    File 1 only. */
@@ -666,7 +854,7 @@ s32 Zombie_IsNotInHitOrDownStep(Thing *t) {
     if (Zombie_IsInHitStep(t)) {
         return 0;
     }
-    if (t->act[0] == 4) {
+    if (t->act[0] == ZOMBIE_ACT_DOWNED) {
         if (t->act[1] == 0) {
             return 0;
         }

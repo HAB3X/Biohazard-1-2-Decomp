@@ -58,12 +58,13 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 | `func_00821D20` | Which player is in room (-1: nobody) |
 | `enqueue_single_local_actor_transform` | Sends our player's position and heading to player `to` |
 | `apply_single_addressed_actor_transform` | Takes a position message meant for us: puts its sender there |
-| `ignore_channel6_roster_message` | Does nothing: the handler of the roster message (channel 6, kind 1, while in state 7) |
+| `Single_IgnoreChannel6Message` | Does nothing: the handler of the roster message (channel 6, kind 1, while in state 7) |
 | `SaveNetFile_init` | Ends the offline session: clears the options' sessionReady and unk3B. (MH1's symbol name: SaveNetFile_init, "save net file init".) |
 | `func_00821C30` | Whether player p (0-3) is the first one in the current room |
 | `func_00821C80` | Whether player p (0-3) is in the current room |
 | `func_00821170` | Sends message m to 'to' (1-9; 10 means 8): to players 1-4 (kind 0) it is queued, else it is sent now when there is room |
 | `coalesce_single_outgoing_peer_message` | Queues m for player 'to' (1-4), in 4-byte steps (another player's queue: sent now) |
+| `func_00821950` | Player p (0 only, as written) enters room obj: the owner adds it to that room's four players in D_0083B960 and removes it from any other room's (take) or tells ... |
 | `dispatch_single_gameplay_message` | A message that arrived on channel n (1 to 9); m[2] is who sent it |
 | `dispatch_single_control_channel` | Acts on a packet that arrived on control channel n (1 to 4 and 7 are passed on to Single_ForwardControlMsg; 8 is ignored) and shows the channel on the debug ... |
 | `send_item_request_reply` | Answers player to's item request req with r (as the server would) |
@@ -71,8 +72,6 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 | `apply_single_received_owner_deltas` | Takes the rooms' four players from a message: (len - 6) / 5 entries of a room number and its 4 player bytes |
 | `sync_host_sub` | Acts on a message passed on from slot `to`, by its type (data[3]): 0 an item request (answered), 1 a time reply, 2 another player's actor position, 3 a ... |
 | `func_00821B10` | (Offline) player 0 leaves room (gone 0: tells the others its room; else it leaves room's list D_0083B960, when unk5) |
-
-Drafts that do not match the game yet: `func_00821950`.
 
 ### [single_const_tables_f1.c](single_const_tables_f1.c)
 

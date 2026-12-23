@@ -1,5 +1,5 @@
-// cc: ee-gcc2.9-991111+as210 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > crypto > bio > b_print.c */
+// cc: ee-gcc2.9-991111+as210 -O2 -G0 -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > bio > b_print.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (b_print.c).
    BIO_printf: formats into a static 1024 byte buffer and writes it to a BIO. */
 /* Stolen from tjh's ssl/ssl_trc.c stuff. */

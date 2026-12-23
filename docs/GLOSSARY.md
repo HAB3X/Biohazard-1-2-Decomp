@@ -13,7 +13,7 @@ still found in the code, and go as files are rewritten. docs/types.md says which
 | ad-lib | one of the short calls a character says or answers with, picked by number (the player calls one with the ad-lib command; a partner queues one for the talk code) | |
 | NPC | a survivor or other person the scenario places, not playable (`Npc`) | auxiliary actor |
 | enemy | a zombie or other monster the room's enemy sets place (`Enemy`) | Thing, em, actor (for enemies), monster |
-| enemy type | the kind of enemy (zombie, dog, licker...), `Enemy.kind`; Capcom's ID for it is eNN (include/enemy_types.h) | enemy kind, actor family, actor_6c / actor_6d style names |
+| enemy type | the kind of enemy (zombie, dog, licker...), `Enemy.kind`; Capcom's ID for it is eNN (include/enums/enemy_type.h) | enemy kind, actor family, actor_6c / actor_6d style names |
 | enemy set | a place an enemy can appear and what is remembered about it while it is away (`EnemySet`, table `D_0071A030`) | roster, EnemySlot, placement record, NetRecord, SnapshotRec |
 | full-screen fade | the cover of one colour over the whole picture that black-outs use (`gFullscreenFade`) | |
 | area fade | a colour whose alpha moves toward a target inside a rectangle taken from the fade table (`gAlphaFade`) | |
@@ -25,12 +25,12 @@ still found in the code, and go as files are rewritten. docs/types.md says which
 | draw list | the list of GS packets a frame builds before it is queued for the graphics chip; the main list and a second one | |
 | action | what an actor is doing, `act[0]` with its steps `act[1]` and `act[2]` | state, primary/secondary state, substate, mode |
 | motion | an animation the model plays | animation, anim |
-| motion track | one motion being played on an actor, with its frame and weight (`MotionTrack`) | layer, ThingLayer, ObjLayer, animation track |
+| motion track | one motion being played on an actor, with its frame and weight (`MotionTrack`) | layer, ThingLayer, ActorMotionTrack, animation track |
 | hit | damage done to an actor, and its reaction | |
 | item | anything a character can carry, use or find in the room | pickup, object (for items) |
 | weapon | an item that attacks | |
 | room | one area loaded at a time, with its floor, walls, doors and enemy sets | stage, area, map (for one room) |
-| scenario | one of the game's stories (each File has five; File 2's lists also hold the training ground and the elimination and showdown modes), named by the number in its file names (include/scenarios.h) | scene, stage (for a scenario) |
+| scenario | one of the game's stories (each File has five; File 2's lists also hold the training ground and the elimination and showdown modes), named by the number in its file names (include/enums/scenario.h) | scene, stage (for a scenario) |
 | File 1, File 2 | the two games (`VERSION_F1`, `VERSION_F2`) | outbreak 1/2, F1/F2 in prose |
 | keyboard | the on-screen keyboard of the online lobby, typed on with the controller or a USB keyboard (`SoftKeyboard`, `lpSKey`) | soft keyboard, SK, kbd |
 | plaza | the lobby server's top level (its requests are 0x62xx, its screen text says area, and much of File 2's code still says class or floor): ten of them, each with its own settings | |
@@ -79,7 +79,7 @@ those, the tables only say what the code does.
 | bs_ | in web_pages, the browser too (bs_request_queue_add); in the Japanese typing, a clause (bs_prefix) |
 | To_ | sends the browser to one of its steps (To_QuitMain_Init) |
 | Lb_ | lobby code from Monster Hunter; its name may not fit the job here (Lb_mix_init_member closes the chat window) |
-| tagAct_ | handles one HTML tag of a web page; the number picks which (start_heading_tag) |
+| tagAct_ | handles one HTML tag of a web page; the number picks which (tagAct_042) |
 | cnLBS_ | asks the lobby server something; LBS is the lobby server (cnLBS_Read_RoomNamePermission) |
 | __cnet_SendReq_ | sends one request message to the lobby server (__cnet_SendReq_DlData) |
 | _cnet_RecvFromLbs_ | handles one message from the lobby server (_cnet_RecvFromLbs_AnswerSearchUser) |
@@ -109,7 +109,7 @@ those, the tables only say what the code does.
 | Move | in Capcom's names, run one step of something (BsWorkMove) |
 | Trans | in Capcom's names, draw (BsSoftKbdTrans); in maths names, a translation, or shift (flmatSetTrans) |
 | lbs, Lbs | the lobby server (Lbs_RecvServerMsgCb) |
-| cb, Cb | callback: a function handed over to be called later (widget_cb_icon_anim) |
+| cb, Cb | callback: a function handed over to be called later (Widget_CbIconAnim) |
 | Pkt, Req | packet, request (LobbyPkt_Send, LobbyReq_Level2Leave) |
 | work, _w | a structure of values that one part of the program works with (gSysWork, net_common_w) |
 | tbl, num | table, number of (yn_spell_tbl_2236, plAMOGetModelNum) |
@@ -120,8 +120,8 @@ those, the tables only say what the code does.
 
 | In a name | Means and example |
 |---|---|
-| func_, D_ | a function or a piece of data with no name yet; the number is its address, File 1's if shared (func_001AF000) |
-| f2_ | File 2's own, where File 1 uses the same name for something else (f2_func_0057A480) |
+| func_, D_ | a function or a piece of data with no name yet; the number is its address, File 1's if shared (Session_SendMessage) |
+| f2_ | File 2's own, where File 1 uses the same name for something else (Enemy_SetAction) |
 | unk | a part of a structure nobody has explained; the number is its position, in hexadecimal (unk54) |
 | jtbl_ | jump table: the list of places a switch statement jumps to (jtbl_00219060) |
 | a hex number | an address, or a position in a structure (test_actor_signed_fcc_equals_zero reads 0xFCC) |

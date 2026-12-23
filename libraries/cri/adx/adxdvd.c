@@ -62,8 +62,8 @@ int ADXPS2_LoadFcacheDvd(AdxFcachePrm *prm) {
 }
 
 /* As above, with the file list already in memory. */
-// src: DW4 src/cri/adxdvd.c ADXPS2_LoadFcacheDvdMem
-int ADXPS2_LoadFcacheDvdMem(AdxFcachePrm *prm, char *list, int listlen) {
+// src: DW4 src/cri/adxdvd.c ADXPS2_SetFcacheDvd
+int ADXPS2_SetFcacheDvd(AdxFcachePrm *prm, char *list, int listlen) {
     int size = 0;
 
     if (prm != 0) {

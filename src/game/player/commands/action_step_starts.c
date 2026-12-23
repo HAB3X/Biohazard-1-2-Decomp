@@ -11,10 +11,10 @@
 #include "thing.h"
 #include "zone.h"
 #include "game.h"
-void load_item_message_files(s32 a);
+#include "gamedecl.h"
 
-/* Clears the loaded flags of the screen data (item messages, map, files screen) and one more flag, then loads the files
-   screen's data again. Both games.
+/* Clears the loaded flags of the screen data (item messages, map, files screen) and one more flag, then loads the item
+   message files again (load_item_message_files).
    Both games. */
 void reset_screen_load_flags_and_reload(void) {
     gGame.unkBD = 0;

@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > ssl > s3_both_cert_scan.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_both_cert_scan.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_both_cert.c).
    No function: only what s3_both.c declares remains here; its functions are in the sibling files. */
 

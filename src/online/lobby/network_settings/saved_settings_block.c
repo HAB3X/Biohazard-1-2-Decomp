@@ -1,4 +1,4 @@
-/* BOTH GAMES | online > lobby > network settings > saved_settings_block.c */
+/* FILE 1 JP/US + FILE 2 ONLY | online > lobby > network settings > saved_settings_block.c */
 /* NETWK.BIN: checks the saved network settings block and unpacks it into the game's settings.
 
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/image_decode.c. */
@@ -6,20 +6,11 @@
 #include "capcom/html.h"
 #include "capcom/texture.h"
 #include "capcom/heap.h"
-
-extern s32 gOptionsWorkMemory[];
-void apply_saved_options(void);
-extern u8 gSavedOptions[];
-extern u8 gAutosaveOn[];
-extern u8 gHasSuspendedGame[];
-extern u8 gSystemSave[];
-extern u8 gSuspendedGame[];
-extern u8 gBootInfo[];
-extern u8 gUpdatePatch[];
-extern u8 gUpdatePatchInfo[];
+#include "src/engine/memory_cards/save_work.h"
+#include "saved_settings_block_decls.h"
 
 /* Returns -1 when one of the 16 option bytes from 0xC7D of the saved network settings is not 0, 1 or 2, else 0.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 s32 check_option_flags(s8 *p) {
     s32 i;
 
@@ -32,7 +23,7 @@ s32 check_option_flags(s8 *p) {
 }
 
 /* Undoes the scrambling of a saved data block in place; returns -1 for a wrong mark and -2 for a wrong sum.
-   File 1 only. */
+   File 1 JP/US only. */
 s32 NetSettings_Unscramble(u16 *block) {
     u16 key;
     s32 i;
@@ -46,7 +37,7 @@ s32 NetSettings_Unscramble(u16 *block) {
     sum = 0;
     expected = block[2];
     block += 4;
-    for (i = 0; i < 0x1FE5C; i++) {
+    for (i = 0; i < 130652; i++) {
         *block ^= key;
         sum += *block;
         block++;
@@ -63,7 +54,7 @@ s32 NetSettings_Unscramble(u16 *block) {
 
 /* Unscrambles the save data loaded into the work memory and copies its parts into the game's settings and caches; -1
    when the block is bad.
-   File 1 only. */
+   File 1 JP/US only. */
 s32 NetSettings_Unpack(void) {
     u8 *block = (u8 *)(gOptionsWorkMemory[0] + 0x31F000);
     u8 *header = block + 8;
@@ -79,10 +70,10 @@ s32 NetSettings_Unpack(void) {
     memcpy(gSystemSave, data, 0x4234);
     if (gHasSuspendedGame[0] != 0) {
         memcpy(gSuspendedGame, data + 0x10000, 0x7000);
-        memcpy(gBootInfo, data + 0x17000, 0x30);
+        memcpy(&gBootInfo, data + 0x17000, 0x30);
     } else {
         memset(gSuspendedGame, 0, 0x7000);
-        memset(gBootInfo, 0, 0x30);
+        memset(&gBootInfo, 0, 0x30);
     }
     memcpy(gUpdatePatch, data + 0x2FBC0, 0x8000);
     memcpy(gUpdatePatchInfo, data + 0x37BC0, 0x40);

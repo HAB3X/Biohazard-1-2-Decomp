@@ -1,4 +1,6 @@
-/* The lobby browser's tag and attribute handlers (src/online/lobby/web_pages/html_tags): what several of its files share.
+/* BOTH GAMES | include > html_tag_handlers.h */
+/* The lobby browser's tag and attribute handlers (src/online/lobby/web_pages/html_tags): what several of its files
+   share.
    A handler gets the parse position and the text collected so far and returns 0. */
 #ifndef HTML_TAG_HANDLERS_H
 #define HTML_TAG_HANDLERS_H
@@ -13,10 +15,10 @@ extern HtmlKeyword input_type_dat[];
 void get_tag_in_parameter(u8 **cur, char *buf, s32 size);
 s32 get_numeric_parameter2(char *str);
 s32 get_numeric_parameter5(char *str);
-void set_font_widths(u8 bold);
-void lay_out_text(u8 *text);
-void lay_out_text_and_end_line(u8 *text);
-void lay_out_text_and_end_nonempty_line(u8 *text);
+void DispFontSize(u8 bold);
+void tagoutprintf3(u8 *text);
+void tagoutprintf4(u8 *text);
+void tagoutprintf6(u8 *text);
 void get_tag_in_parameter2(u8 **cur, char *buf, s32 size);
 
 /* Replaces the entities in an attribute's text by their characters; File 2 calls it text_token_expand. */

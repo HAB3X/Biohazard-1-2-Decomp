@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > sony > dnas > dnas2_api.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > dnas > dnas2_api.c */
 /* netdnas: the DNAS library's public calls: the requests, shut down, abort, status and proxy (File 2: netdnas too).
    The original compiled them apart from dnas2.c: with the state getters defined in the same file the branches after
    their calls come out differently. */

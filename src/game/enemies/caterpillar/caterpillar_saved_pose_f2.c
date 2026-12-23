@@ -8,11 +8,9 @@
 #include "savedtarget.h"
 #include "gamedecl.h"
 #include "vu0.h"
-s32 Caterpillar_IsRoomOwner();
-void Vec3_Sub(f32 *out, const f32 *a, const f32 *b);
-s32 flGetHierarchySI(const f32 *pos, s8 group);
-void Nav_GetNodePos(f32 *out, u8 node);
-s32 test_cached_primary_state_is_one_or_five_candidate(void *o);
+#include "game_enemies_caterpillar_decls.h"
+#include "enemy_ai.h"
+s8 flGetHierarchySI(const f32 *pos, s8 group);
 
 /* When node is positive and we have authority over the actor, looks up the group 2 route node nearest to it, keeps the
    node and its position as the actor's goal and sets its saved heading to -0x8000; returns 1 when it found one.
@@ -43,7 +41,7 @@ s32 Caterpillar_SetGoalToNearestNode(ActorF2 *a, s32 node) {
 s32 Caterpillar_MeasureSavedPoseDistance(SavedTargetThing *t) {
     f32 len;
 
-    if (test_cached_primary_state_is_one_or_five_candidate(t) != 0) {
+    if (test_byte_is_one_or_five(t) != 0) {
         Vec3_Sub(t->toTarget, t->savedPos, t->pos);
         len = flvecCalcLength(t->toTarget);
         t->turnError = t->savedYaw - t->yaw;

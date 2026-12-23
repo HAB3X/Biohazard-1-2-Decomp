@@ -130,6 +130,7 @@
 0x006c33f0 BN_uadd libraries/rsa/sslc/func_00BA3320.c
 0x006c3560 BN_usub libraries/rsa/sslc/func_00BA3490.c
 0x006c3718 BN_sub libraries/rsa/sslc/func_00BA3648.c
+0x006c3850 BN_div libraries/rsa/rcom/bn_div.c
 0x006c3ed8 BN_mod libraries/rsa/sslc/func_00BA3E08.c
 0x006c3f10 BN_mod_inverse libraries/rsa/sslc/func_00BA3E40.c
 0x006c4158 BN_mod_inverse_word libraries/rsa/rcom/bn_modinv_word.c
@@ -187,6 +188,7 @@
 0x006c6e18 BN_bnme_delete libraries/rsa/rcom/bn_bnme.c
 0x006c6ea0 BN_bnme_insert libraries/rsa/rcom/bn_bnme_scan.c
 0x006c6f70 BN_bnme_clear libraries/rsa/rcom/bn_bnme.c
+0x006c6f80 BN_bnme_set libraries/rsa/rcom/bn_bnme.c
 0x006c7260 BN_bnme_get libraries/rsa/rcom/bn_bnme_get.c
 0x006c7308 BN_library_init libraries/rsa/rcom/bn_bnme.c
 0x006c7380 BN_gen_exp_bits libraries/rsa/rcom/bn_genexp.c
@@ -204,6 +206,7 @@
 0x006c8ee0 BN_rand libraries/rsa/rcom/bn_rand.c
 0x006c9068 BN_get_default_exp_table libraries/rsa/sslc/crypto/bio/bss_file.c
 0x006c9078 BN_default_init libraries/rsa/sslc/func_00BA8FA8.c
+0x006c90b0 bn_div_words libraries/rsa/rcom/bn_div_words.c
 0x006c9290 BIO_open_file libraries/rsa/sslc/crypto/bio/bss_file.c
 0x006c92d8 BIO_new_file libraries/rsa/sslc/func_00BA9208.c
 0x006c9348 BIO_new_fp libraries/rsa/sslc/func_00BA9278.c
@@ -219,6 +222,7 @@
 0x006c97f0 scefd_free libraries/rsa/sslc/func_00BA9720.c
 0x006c9848 scefd_read libraries/rsa/sslc/func_00BA9778.c
 0x006c98e0 scefd_write libraries/rsa/sslc/func_00BA9810.c
+0x006c9960 scefd_ctrl libraries/rsa/sslc/bio_scefd.c
 0x006c9c28 scefd_puts libraries/rsa/sslc/func_00BA2868_2.c
 0x006c9c70 scefd_gets libraries/rsa/sslc/bio_scefd.c
 0x006c9d60 BIO_s_mem libraries/rsa/sslc/crypto/bio/bss_mem.c
@@ -552,6 +556,9 @@
 0x006d61d0 md2_block libraries/rsa/sslc/func_00BB6AA8.c
 0x006d63f8 MD2_Final libraries/rsa/sslc/func_00BB6CD0.c
 0x006d64e8 MD5_Init libraries/rsa/sslc/crypto/md5/md5_dgst.c
+0x006d6538 MD5_Update libraries/rsa/sslc/crypto/md5/md5_dgst.c
+0x006d6700 md5_block_small libraries/rsa/sslc/crypto/md5/md5_dgst.c
+0x006d6c30 MD5_Transform libraries/rsa/sslc/crypto/md5/md5_dgst.c
 0x006d6db0 OBJ_NAME_init libraries/rsa/sslc/func_00BB7688.c
 0x006d6df8 OBJ_NAME_new_index libraries/rsa/sslc/func_00BB76D0.c
 0x006d6f80 obj_name_cmp libraries/rsa/sslc/func_00BB7858.c
@@ -1010,7 +1017,7 @@
 0x006f3dd8 ssl3_do_write libraries/rsa/sslc/func_00BD4A88.c
 0x006f3e50 SIO_socket_nbio libraries/rsa/sslc/func_00BD4B00.c
 0x006f3e80 sceGetTime libraries/rsa/sslc/ps2_clock.c
-0x006f3f28 decode_one_packed_bcd_byte_without_digit_validation libraries/rsa/sslc/helpers.c
+0x006f3f28 decode_packed_bcd_byte libraries/rsa/sslc/helpers.c
 0x006f3f48 get_yday libraries/rsa/sslc/ps2_clock.c
 0x006f3fb8 mktime libraries/rsa/sslc/ps2_clock.c
 0x006f40d0 ydhms_tm_diff libraries/rsa/sslc/ps2_clock.c
@@ -1024,6 +1031,7 @@
 0x006f4cd0 SHA1_Setup libraries/rsa/sslc/crypto/sha/sha1dgst.c
 0x006f4ce0 SHA1_Init libraries/rsa/sslc/crypto/sha/sha1dgst.c
 0x006f5310 SHA1_Transform libraries/rsa/sslc/crypto/sha/sha1dgst.c
+0x006f5420 sha1_block libraries/rsa/sslc/crypto/sha/sha1dgst.c
 0x006f5940 SHA1_Final libraries/rsa/sslc/func_00BD65F0.c
 0x006f5c38 dsa_sign_cb libraries/rsa/sslc/crypto/dsa/dsa_sign_cb_sign_cb.c
 0x006f5f20 dsa_sign_setup_cb libraries/rsa/sslc/crypto/dsa/dsa_sign_cb.c
@@ -1396,6 +1404,7 @@
 0x00710638 CMP_ShiftRightByCMPWords libraries/rsa/rcom/lent_to_disc_check/cmp_shl.c
 0x00710690 CMP_ShiftRightByBits libraries/rsa/rcom/lent_to_disc_check/cmp_shl.c
 0x00710788 CMP_RecomputeLength libraries/rsa/rcom/lent_to_disc_check/cmp_shl.c
+0x007108c8 CMP_ShiftRight1BitNotInPlace libraries/rsa/rcom/lent_to_disc_check/cmp_shl.c
 0x00711438 DESIsWeakKey libraries/rsa/rcom/lent_to_disc_check/kit_misc.c
 0x007114a8 SetDESParity libraries/rsa/rcom/lent_to_disc_check/kit_misc.c
 0x00711518 CheckDESParity libraries/rsa/rcom/lent_to_disc_check/kit_misc.c
@@ -1442,7 +1451,6 @@
 0x00714330 T_malloc libraries/rsa/rcom/lent_to_disc_check/bsafe_t.c
 0x00714350 T_realloc libraries/rsa/rcom/lent_to_disc_check/bsafe_t.c
 0x007143c0 T_free libraries/rsa/rcom/lent_to_disc_check/bsafe_t.c
-0x007108c8 CMP_ShiftRight1BitNotInPlace libraries/rsa/rcom/lent_to_disc_check/cmp_shl.c
 = AHChooseBlockCryptorConstructor 0x00702320
 = AHChooseBlockCryptorDestructor 0x007023a8
 = AHChooseEncryptConstructor2 0x00702570
@@ -1564,7 +1572,7 @@
 = BN_bin2bn 0x006c4960
 = BN_bn2bin 0x006c4aa0
 = BN_bnme_get 0x006c7260
-= BN_bnme_set 0x006c6f80
+= BN_bnme_insert 0x006c6ea0
 = BN_clear_free 0x006c4380
 = BN_cmp 0x006c4bb0
 = BN_copy 0x006c47a0
@@ -1773,6 +1781,7 @@
 = D_00719268 0x00744778
 = D_00719270 0x00744780
 = D_00719278 0x00744788
+= D_00719280 0x00744790
 = D_00719300 0x00744810
 = D_00719348 0x00744858
 = D_00719378 0x00744888
@@ -1811,6 +1820,9 @@
 = D_0071C1B0 0x0074c360
 = D_0071C1C8 0x0074c378
 = D_0071C240 0x0074c3c8
+= D_0071C278 0x0074c400
+= D_0071C368 0x0074c4f0
+= D_0071C3A8 0x0074c530
 = D_0071D1E0 0x0074d360
 = D_0071D1E8 0x0074d368
 = D_0071D260 0x0074d3e0
@@ -2486,7 +2498,7 @@
 = d2i_X509_VAL 0x00701228
 = d2i_X509_bio 0x006fcc40
 = d_cbc_cipher 0x00741cc0
-= decode_one_packed_bcd_byte_without_digit_validation 0x006f3f28
+= decode_packed_bcd_byte 0x006f3f28
 = des_check_parity 0x006f4228
 = des_decrypt3 0x006d0380
 = des_ede3_cbc_encrypt 0x006d0cf8
@@ -2584,7 +2596,7 @@
 = obj_cmp 0x006d7c58
 = obj_name_cmp 0x006d6f80
 = obj_name_hash 0x006d6ff8
-jt des_set_odd_parity 0x0074f310 libraries/rsa/sslc/func_00BD4EA0.c
+= odd_parity 0x0074f310
 = op_pop 0x006d9598
 = op_push 0x006d94a8
 = passwd_read_pw_string 0x006cecd0
@@ -2619,12 +2631,13 @@ jt des_set_odd_parity 0x0074f310 libraries/rsa/sslc/func_00BD4EA0.c
 = sceNetGlueRecv 0x001cabc0
 = sceNetGlueSend 0x001caea0
 = sceNetGlueShutdown 0x001cb020
+= sceOpen 0x00118730
 = sceRead 0x00118d70
 = sceWrite 0x00118fd0
+= scefd_free 0x006c97f0
 = scefd_write 0x006c98e0
 = set_dh 0x006ebcc0
 = set_rsa 0x006ebd48
-= sha1_block 0x006f5420
 = sk_clear 0x006f92d0
 = sk_delete 0x006f8fc0
 = sk_dup 0x006f8d28
@@ -2770,6 +2783,7 @@ jt des_set_odd_parity 0x0074f310 libraries/rsa/sslc/func_00BD4EA0.c
 = vsprintf 0x0010f528
 jt ConvertAlgaeError 0x0074fcb0 libraries/rsa/rcom/lent_to_disc_check/alga.c
 jt RC2_cbc_encrypt 0x0074d7a0 libraries/rsa/rcom/rc2_enc_cbc.c
+jt RC2_set_key 0x0074d7e0 libraries/rsa/sslc/crypto/rc2/rc2_skey_bn.c
 jt R_lock_get_name 0x0074d708 libraries/rsa/rcom/r_lock.c
 jt R_lockid_new 0x0074d708 libraries/rsa/rcom/r_lock_f2.c
 jt R_lockids_free 0x0074d708 libraries/rsa/rcom/r_lock_2_f2.c
@@ -2783,6 +2797,8 @@ jt SSL_ctrl 0x0074e0f0 libraries/rsa/sslc/ssl/ssl_lib_ctrl_ctrl.c
 jt d2i_ASN1_TYPE 0x0074b700 libraries/rsa/sslc/crypto/asn1/a_type_d2i_asn1_type.c
 jt des_ede3_cbc_encrypt 0x0074c280 libraries/rsa/sslc/crypto/des/des_enc_des_ede3_cbc_encrypt.c
 jt des_ncbc_encrypt 0x0074c240 libraries/rsa/sslc/crypto/des/des_enc_des_ncbc_encrypt.c
+jt des_set_key 0x0074e310 libraries/rsa/sslc/func_00BD4F90.c
+jt des_set_odd_parity 0x0074f310 libraries/rsa/sslc/func_00BD4EA0.c
 jt file_ctrl 0x0074b8f0 libraries/rsa/sslc/crypto/bio/bss_file_file_ctrl.c
 jt op_asn1_encode 0x0074d370 libraries/rsa/rcom/op_asn1_encode.c
 jt op_if 0x0074d3a0 libraries/rsa/rcom/op_if_if.c
@@ -2790,6 +2806,7 @@ jt op_mark 0x0074d330 libraries/rsa/rcom/op_mark_mark.c
 jt op_maths 0x0074d3c0 libraries/rsa/rcom/op_if_maths.c
 jt pk_rsa_sslc 0x0074d550 libraries/rsa/rcom/pk_rsa_pk_rsa_sslc.c
 jt rsa_get_pk_ctx 0x0074d978 libraries/rsa/sslc/crypto/rsa/rsa_pk.c
+jt scefd_ctrl 0x0074bb50 libraries/rsa/sslc/bio_scefd.c
 jt ssl3_alert_code 0x0074db70 libraries/rsa/sslc/ssl/s3_enc_ssl3_alert_code.c
 jt ssl3_ctrl 0x0074dfe0 libraries/rsa/sslc/ssl/s3_lib_ctrl.c
 jt ssl3_ctx_ctrl 0x0074e010 libraries/rsa/sslc/ssl/s3_lib_ctx_ctrl.c
@@ -2801,6 +2818,3 @@ jt tls1_change_cipher_state 0x0074f710 libraries/rsa/sslc/ssl/t1_enc_change_ciph
 jt tls1_enc 0x0074f758 libraries/rsa/sslc/ssl/t1_enc_enc.c
 jt tls1_generate_key_block 0x0074f700 libraries/rsa/sslc/ssl/t1_enc_key_block.c
 jt tls1_generate_master_secret 0x0074f768 libraries/rsa/sslc/ssl/t1_enc_master_secret.c
-jt des_set_key 0x0074e310 libraries/rsa/sslc/func_00BD4F90.c
-jt RC2_set_key 0x0074d7e0 libraries/rsa/sslc/crypto/rc2/rc2_skey_bn.c
-= D_00719280 0x00744790

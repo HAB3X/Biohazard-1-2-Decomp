@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > rcom > copy in netdnas > hwchooser.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > hwchooser.c */
 /* netdnas: the hardware chooser's helper that counts the entries of the method list a chooser object adds. */
 
 #define CountAmList func_007228A8

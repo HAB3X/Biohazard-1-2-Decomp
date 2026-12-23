@@ -11,30 +11,17 @@
 #include "item.h"
 #include "gamedecl.h"
 #include "model.h"
+#include "batch_gameplay_step.h"
+#include "enemy_update.h"
+#include "game_player_struggle_decls.h"
+#include "player_movement.h"
+#include "game_player_struggle_f2_decls.h"
 
 #define ENTER_ACTION_ONE(o, kind) \
     (o)->act[0] = 1; \
     (o)->act[1] = (kind); \
     (o)->act[2] = 0; \
     (o)->act[3] = 0
-extern s8 D_00729020[];
-extern s8 D_006E7840[];
-extern s8 D_00728FF8[];
-extern s8 D_00729000[];
-extern s8 D_00729040[];
-extern u8 gOptionsHalfRate[];
-extern s8 D_00729018[];
-extern s8 D_00729028[];
-extern s8 D_00729030[];
-extern s8 D_00729058[];
-
-void Char_SaveStart(DrawObjFull *o);
-void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
-void Char_RunAction(DrawObjFull *o);
-s8 reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(DrawObjFull *o);
-extern s8 D_00729008[];
-extern s8 D_00729010[];
-extern s8 D_00729050[];
 
 /* Returns 0.
    File 2 only. */
@@ -58,7 +45,7 @@ s32 func_00568080(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->flags &= ~0x800000;
-        o->unkCDD = D_006E7840[o->character];
+        o->struggle = D_006E7840[o->character];
         if (o->hp == 1) {
             o->flags |= 0x200;
         } else {
@@ -67,14 +54,14 @@ s32 func_00568080(DrawObjFull *o) {
         break;
     case 2:
     case 3:
-        reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(o);
+        Player_ReduceMashCount(o);
         break;
     case 4:
         if (!(o->flags & 0x200)) {
-            if (reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(o) <= 0) {
+            if (Player_ReduceMashCount(o) <= 0) {
                 if (o->hp > 1) {
                     o->act[2] = 5;
-                    serialize_actor_state_message_candidate(o, 1);
+                    Char_SendUpdate(o, 1);
                     return 1;
                 }
             }
@@ -83,7 +70,7 @@ s32 func_00568080(DrawObjFull *o) {
     case 7:
         flags = o->motionPassed;
         if ((flags & 0x80) && (flags & 0x40)) {
-            o->unk31[1] = gOptionsHalfRate[0] ? 0x1E : 0x3C;
+            o->noHitTimer = gOptionsHalfRate[0] ? 0x1E : 0x3C;
             o->motionPassed |= 0x20;
             ENTER_ACTION_ONE(o, 0);
             Char_SaveStart(o);
@@ -105,7 +92,7 @@ s32 func_00568830(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->flags &= ~0x800000;
-        o->unkCDD = D_00728FF8[o->character];
+        o->struggle = D_00728FF8[o->character];
         if (o->hp == 1) {
             o->flags |= 0x200;
         } else {
@@ -114,14 +101,14 @@ s32 func_00568830(DrawObjFull *o) {
         break;
     case 2:
     case 3:
-        reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(o);
+        Player_ReduceMashCount(o);
         break;
     case 4:
         if (!(o->flags & 0x200)) {
-            if (reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(o) <= 0) {
+            if (Player_ReduceMashCount(o) <= 0) {
                 if (o->hp > 1) {
                     o->act[2] = 5;
-                    serialize_actor_state_message_candidate(o, 1);
+                    Char_SendUpdate(o, 1);
                     return 1;
                 }
             }
@@ -130,7 +117,7 @@ s32 func_00568830(DrawObjFull *o) {
     case 8:
         flags = o->motionPassed;
         if ((flags & 0x80) && (flags & 0x40)) {
-            o->unk31[1] = gOptionsHalfRate[0] ? 0x1E : 0x3C;
+            o->noHitTimer = gOptionsHalfRate[0] ? 0x1E : 0x3C;
             o->motionPassed |= 0x20;
             ENTER_ACTION_ONE(o, 0);
             Char_SaveStart(o);
@@ -152,7 +139,7 @@ s32 func_005689B0(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->flags &= ~0x800000;
-        o->unkCDD = D_00729000[o->character];
+        o->struggle = D_00729000[o->character];
         if (o->hp == 1) {
             o->flags |= 0x200;
         } else {
@@ -161,14 +148,14 @@ s32 func_005689B0(DrawObjFull *o) {
         break;
     case 2:
     case 3:
-        reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(o);
+        Player_ReduceMashCount(o);
         break;
     case 4:
         if (!(o->flags & 0x200)) {
-            if (reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(o) <= 0) {
+            if (Player_ReduceMashCount(o) <= 0) {
                 if (o->hp > 1) {
                     o->act[2] = 5;
-                    serialize_actor_state_message_candidate(o, 1);
+                    Char_SendUpdate(o, 1);
                     return 1;
                 }
             }
@@ -177,7 +164,7 @@ s32 func_005689B0(DrawObjFull *o) {
     case 7:
         flags = o->motionPassed;
         if ((flags & 0x80) && (flags & 0x40)) {
-            o->unk31[1] = gOptionsHalfRate[0] ? 0x1E : 0x3C;
+            o->noHitTimer = gOptionsHalfRate[0] ? 0x1E : 0x3C;
             o->motionPassed |= 0x20;
             ENTER_ACTION_ONE(o, 0);
             Char_SaveStart(o);
@@ -197,7 +184,7 @@ s32 func_00568B30(DrawObjFull *t) {
     switch (t->act[2]) {
     case 0:
         t->flags &= 0xFF7FFFFF;
-        t->unkCDD = D_00729008[t->character];
+        t->struggle = D_00729008[t->character];
         if (t->hp == 1) {
             t->flags |= 0x200;
         } else {
@@ -205,14 +192,14 @@ s32 func_00568B30(DrawObjFull *t) {
         }
         break;
     case 3:
-        reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(t);
+        Player_ReduceMashCount(t);
         break;
     case 4:
         if (!((u32)t->flags & 0x200)) {
-            if (reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(t) <= 0) {
+            if (Player_ReduceMashCount(t) <= 0) {
                 if (t->hp > 1) {
                     t->act[2] = 5;
-                    serialize_actor_state_message_candidate(t, 1);
+                    Char_SendUpdate(t, 1);
                 }
             }
         }
@@ -229,7 +216,7 @@ s32 func_00568C40(DrawObjFull *t) {
     switch (t->act[2]) {
     case 0:
         t->flags &= 0xFF7FFFFF;
-        t->unkCDD = D_00729010[t->character];
+        t->struggle = D_00729010[t->character];
         if (t->hp == 1) {
             t->flags |= 0x200;
         } else {
@@ -237,14 +224,14 @@ s32 func_00568C40(DrawObjFull *t) {
         }
         break;
     case 3:
-        reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(t);
+        Player_ReduceMashCount(t);
         break;
     case 4:
         if (!((u32)t->flags & 0x200)) {
-            if (reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(t) <= 0) {
+            if (Player_ReduceMashCount(t) <= 0) {
                 if (t->hp > 1) {
                     t->act[2] = 5;
-                    serialize_actor_state_message_candidate(t, 1);
+                    Char_SendUpdate(t, 1);
                 }
             }
         }
@@ -260,7 +247,7 @@ s32 func_00568D50(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->flags &= ~0x800000;
-        o->unkCDD = D_00729018[o->character];
+        o->struggle = D_00729018[o->character];
         if (o->hp == 1) {
             o->flags |= 0x200;
         } else {
@@ -269,14 +256,14 @@ s32 func_00568D50(DrawObjFull *o) {
         break;
     case 2:
     case 3:
-        reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(o);
+        Player_ReduceMashCount(o);
         break;
     case 4:
         if (!(o->flags & 0x200)) {
-            if (reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(o) <= 0) {
+            if (Player_ReduceMashCount(o) <= 0) {
                 if (o->hp > 1) {
                     o->act[2] = 5;
-                    serialize_actor_state_message_candidate(o, 1);
+                    Char_SendUpdate(o, 1);
                     return 1;
                 }
             }
@@ -293,7 +280,7 @@ s32 func_00568E70(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->flags &= ~0x800000;
-        o->unkCDD = D_00729020[o->character];
+        o->struggle = D_00729020[o->character];
         if (o->hp == 1) {
             o->flags |= 0x200;
         } else {
@@ -311,7 +298,7 @@ s32 func_00568EF0(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->flags &= ~0x800000;
-        o->unkCDD = D_00729028[o->character];
+        o->struggle = D_00729028[o->character];
         if (o->hp == 1) {
             o->flags |= 0x200;
         } else {
@@ -320,14 +307,14 @@ s32 func_00568EF0(DrawObjFull *o) {
         break;
     case 2:
     case 3:
-        reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(o);
+        Player_ReduceMashCount(o);
         break;
     case 4:
         if (!(o->flags & 0x200)) {
-            if (reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(o) <= 0) {
+            if (Player_ReduceMashCount(o) <= 0) {
                 if (o->hp > 1) {
                     o->act[2] = 5;
-                    serialize_actor_state_message_candidate(o, 1);
+                    Char_SendUpdate(o, 1);
                     return 1;
                 }
             }
@@ -344,7 +331,7 @@ s32 func_00569010(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->flags &= ~0x800000;
-        o->unkCDD = D_00729030[o->character];
+        o->struggle = D_00729030[o->character];
         if (o->hp == 1) {
             o->flags |= 0x200;
         } else {
@@ -353,14 +340,14 @@ s32 func_00569010(DrawObjFull *o) {
         break;
     case 2:
     case 3:
-        reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(o);
+        Player_ReduceMashCount(o);
         break;
     case 4:
         if (!(o->flags & 0x200)) {
-            if (reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(o) <= 0) {
+            if (Player_ReduceMashCount(o) <= 0) {
                 if (o->hp > 1) {
                     o->act[2] = 5;
-                    serialize_actor_state_message_candidate(o, 1);
+                    Char_SendUpdate(o, 1);
                     return 1;
                 }
             }
@@ -380,7 +367,7 @@ s32 func_00569130(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->flags &= ~0x800000;
-        o->unkCDD = D_00729040[o->character];
+        o->struggle = D_00729040[o->character];
         if (o->hp == 1) {
             o->flags |= 0x200;
         } else {
@@ -389,14 +376,14 @@ s32 func_00569130(DrawObjFull *o) {
         break;
     case 2:
     case 3:
-        reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(o);
+        Player_ReduceMashCount(o);
         break;
     case 4:
         if (!(o->flags & 0x200)) {
-            if (reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(o) <= 0) {
+            if (Player_ReduceMashCount(o) <= 0) {
                 if (o->hp > 1) {
                     o->act[2] = 5;
-                    serialize_actor_state_message_candidate(o, 1);
+                    Char_SendUpdate(o, 1);
                     return 1;
                 }
             }
@@ -405,7 +392,7 @@ s32 func_00569130(DrawObjFull *o) {
     case 6:
         flags = o->motionPassed;
         if ((flags & 0x80) && (flags & 0x40)) {
-            o->unk31[1] = gOptionsHalfRate[0] ? 0x1E : 0x3C;
+            o->noHitTimer = gOptionsHalfRate[0] ? 0x1E : 0x3C;
             o->motionPassed |= 0x20;
             ENTER_ACTION_ONE(o, 0);
             Char_SaveStart(o);
@@ -424,17 +411,17 @@ s32 func_00569450(DrawObjFull *t) {
     switch (t->act[2]) {
     case 0:
         t->flags &= 0xFF7FFFFF;
-        t->unkCDD = D_00729050[t->character];
+        t->struggle = D_00729050[t->character];
         break;
     case 2:
     case 3:
-        if (reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(t) <= 0) {
+        if (Player_ReduceMashCount(t) <= 0) {
             switch (t->act[2]) {
             case 2:
             case 3:
                 if (t->hp > 1) {
                     t->act[2] = 0xA;
-                    serialize_actor_state_message_candidate(t, 1);
+                    Char_SendUpdate(t, 1);
                 }
                 break;
             }
@@ -451,7 +438,7 @@ s32 func_00569530(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->flags &= ~0x800000;
-        o->unkCDD = D_00729058[o->character];
+        o->struggle = D_00729058[o->character];
         if (o->hp == 1) {
             o->flags |= 0x200;
         } else {
@@ -460,14 +447,14 @@ s32 func_00569530(DrawObjFull *o) {
         break;
     case 2:
     case 3:
-        reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(o);
+        Player_ReduceMashCount(o);
         break;
     case 4:
         if (!(o->flags & 0x200)) {
-            if (reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(o) <= 0) {
+            if (Player_ReduceMashCount(o) <= 0) {
                 if (o->hp > 1) {
                     o->act[2] = 5;
-                    serialize_actor_state_message_candidate(o, 1);
+                    Char_SendUpdate(o, 1);
                     return 1;
                 }
             }

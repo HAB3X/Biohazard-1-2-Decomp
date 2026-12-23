@@ -14,12 +14,12 @@
 #include "options.h"
 #include "gamecond.h"
 #include "rwork.h"
+#include "caterpillar_init_f1.h"
 
-extern DrawObjFull gPlayers[];
 
 /* Talk condition: compares the number of other characters in the game with val, as `not` says.
    File 2 only. */
-s32 func_005CB7D0(TalkCond *c) {
+s32 TalkCond_CountOthers(TalkCond *c) {
     u8 mine = gGamePlayerNo[0];
     u8 n = 0;
     u8 i;
@@ -50,7 +50,7 @@ s32 func_005CB7D0(TalkCond *c) {
 /* Talk condition: whether the distance to another character in the speaker's room compares with 800 units as `not`
    says; the other way round when val is 0.
    File 2 only. */
-s32 func_005CCA80(TalkCond *c, DrawObjFull *me) {
+s32 TalkCond_OtherWithin800(TalkCond *c, DrawObjFull *me) {
     DrawObjFull *p;
     s32 i;
     s32 found;
@@ -108,7 +108,7 @@ s32 func_005CCA80(TalkCond *c, DrawObjFull *me) {
 /* Talk condition: whether the distance to another character in the speaker's room compares with 200 units as `not`
    says; the other way round when val is 0.
    File 2 only. */
-s32 func_005CCC30(TalkCond *c, DrawObjFull *me) {
+s32 TalkCond_OtherWithin200(TalkCond *c, DrawObjFull *me) {
     DrawObjFull *p;
     s32 i;
     s32 found;

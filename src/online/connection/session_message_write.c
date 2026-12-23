@@ -3,8 +3,8 @@
    From Monster Hunter 2's decomp (mh2-decomp, CC0): src/sub_main/scene.c. */
 #include "capcom/common_9.h"
 #include "cngnet.h"
+#include "online_connection_decls.h"
 
-void CngNet_MSG_Write(CNGMSG *m, u8 *src, s32 n);
 
 /* Appends n bytes to a message.
    Both games. */

@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > crypto > evp > p_lib.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > p_lib.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (p_lib.c).
    Key accessors that are macros in SSLeay: adding a reference, the key's base type, the size of its first RSA value
    and its saved type. */

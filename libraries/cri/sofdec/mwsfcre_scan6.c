@@ -33,7 +33,7 @@ const char E20010703C_mwPlyCreateSofdec_create_error[] = "E20010703C mwPlyCreate
 const char E20010703D_mwPlyCreateSofdec_set_errcb[] = "E20010703D mwPlyCreateSofdec: set errcb";
 void mwsfcre_CalcWorkStmBuf(MwsfdCreInf *cprm, int *inBuf, int *f1, int *xBuf, int *mpv0, int *mpv1, int *mpv2);
 void mwsfcre_CalcWorkFrmBuf(MwsfdCreInf *cprm, int *frmSize, int *picBufSize);
-int mpv_GetFixedWorkSizes(MwsfdCreInf *cprm, int *size_a, int *size_b);
+int mwsfcre_CalcWorkCtrl(MwsfdCreInf *cprm, int *size_a, int *size_b);
 int mwsfcre_GetAlignMargin(void);
 int mwsfcre_MallocRfb(MwsfdPly *ply, MwsfdCreInf *cprm, MwsfdFrmBufs *bufs);
 int mwsfcre_MallocTab(MwsfdPly *ply, MwsfdCreInf *cprm, void **frm);
@@ -77,7 +77,7 @@ void *mwsfcre_CreateSfd(MwsfdPly *ply, MwsfdCreInf *cprm) {
 
     mwsfcre_CalcWorkStmBuf(cprm, &sjb, &sib, &vib, &aib, &adxibuf, &adxwk);
     mwsfcre_CalcWorkFrmBuf(cprm, &rfb, &tab);
-    mpv_GetFixedWorkSizes(cprm, &hnwksiz, &buf700siz);
+    mwsfcre_CalcWorkCtrl(cprm, &hnwksiz, &buf700siz);
     fnamesiz = mwsfcre_GetAlignMargin();
     /* match: the sum grouped as DW4's, which orders the address registers of the size globals the original's way */
     cwk1 = MWSFD_Malloc(ply, sib + (vib + aib + 64));

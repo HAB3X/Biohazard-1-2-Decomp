@@ -9,13 +9,13 @@
 void sfcre_AnalyMuxRate(unsigned char *pack, int size, int *muxRate) {
     MpsPackHd hd;
     int consumed;
-    int flags;
+    MpsScKind flags;
     MpsHn *mps;
 
     mps = MPS_Create();
     if (mps != 0) {
         /* @bug: the parser is freed only when a pack header was read. */
-        MPS_DecodeChunk(mps, pack, size, &consumed, &flags);
+        MPS_DecHd(mps, pack, size, &consumed, &flags);
         if (flags & MPS_SC_PACK) {
             MPS_GetPackHd(mps, &hd);
             MPS_Destroy(mps);

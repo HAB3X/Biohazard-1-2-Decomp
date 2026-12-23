@@ -5,49 +5,21 @@
 #include "netwk_widget.h"
 #include "netwk_f2.h"
 #include "options.h"
+#include "collection_f2.h"
+#include "keyboard_functions.h"
+#include "netwk_f2_screens.h"
+#include "netwk_message_boxes.h"
+#include "online_lobby_decls.h"
+#include "online_lobby_rooms_and_floors_decls.h"
+#include "lobby_rooms_and_floors_f2_decls.h"
+#include "lobby_dialogs_f2_decls.h"
 
-extern s8 gNetFront[];
-extern s8 gNetFrontStep[], gNetFrontStep2[], gNetFrontStep3[], gNetFrontStep4[];
-extern s32 D_0062EBA0[];
-extern NetF2Friend tmp_friend_data[];
-extern char **f2_D_005DCED0[];
-extern char **D_005DCEC8[], **D_005DCECC[], **D_005DCED4[];
-extern u8 ClassInfo_by39[];
-extern s16 D_0024AB10[4];
-typedef struct { u8 unk0[8]; u8 on; u8 unk9; s16 frames; } F2Timer;
-extern F2Timer f2_D_006AE420[];
-
-void start_request_timeout(void);
-s32 wait_request_or_leave(void);
 void release_overlay_callback_record(void);
-void request_modal_close_by_id_or_all_marker(s32);
-void create_modal_for_tagged_text(s32, char *);
-void create_predefined_modal_text_callback(s32);
-void create_modal_with_choice_cursor(s32, s16 *);
-void request_bank12_sound_by_event(s32);
-void func_0055B020(void *);
-void func_005D3450();
-void NetFront_ResetBackground();
-void ui_draw_set_size(s32);
-void ui_draw_set_color(s32);
-void draw_lobby_text(s32 x, s32 y, s8 align, void *s);
+void Room_RequestLeave(void *);
 s32 count_nonempty_names(void *, s32);
-s32 input_pressed(s32);
-s32 input_confirm_pressed(void);
-s32 input_cancel_pressed(void);
 s32 cursor_nav_byte(s16 *, s32, s32);
-s32 Mailbox_ClampCursor(u8 idx, u8 cur);
-void func_00543840(s16 *, s32, s32);
+void Cursor_NavRepeatKeyboard(s16 *, s32, s32);
 void Menu_MoveListCursor(s16 *, s16 *, u8, s32, s32);
-void FriendCheck_SetNext(void *, s32);
-void FriendCheck_Run(void);
-void WriteMail_Open();
-void UserSearch_Open();
-u8 PlazaTable_GetKind(u16);
-s8 PlazaTable_GetEntryBar(u16 i);
-s8 PlazaTable_GetByte2(u16);
-void *memset(void *, int, unsigned int);
-void *strncpy(void *dst, const void *src, u32 n);
 char *strcpy(char *, const char *);
 
 /* Widget task: draws the two captions under a list while the dialog is of the first two kinds.
@@ -117,7 +89,7 @@ s32 Mailbox_StepList(NetF2Work *w, NetF2Dialog *d) {
    goes back to the list.
    File 2 only. */
 s32 Mailbox_StepMessageMenu(NetF2Work *w, NetF2Dialog *d) {
-    func_00543840(&d->top, 2, 3);
+    Cursor_NavRepeatKeyboard(&d->top, 2, 3);
     if (input_confirm_pressed() != 0) {
         switch (d->top) {
         case 0:
@@ -397,7 +369,7 @@ void Room_StepLeave(NetF2Work *w) {
     case 0:
         start_request_timeout();
         w->request = 0x19;
-        func_0055B020(func_005D3450);
+        Room_RequestLeave(func_005D3450);
         w->step3++;
         break;
     case 1:

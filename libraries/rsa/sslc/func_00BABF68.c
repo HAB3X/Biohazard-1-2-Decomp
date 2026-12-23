@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > func_00BABF68.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BABF68.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    SSLCERT_to_binary: calls the certificate provider's function in slot 5 (SSL-C installs i2d_X509 there, in
    SSLCERT_normal_setup); without one it reports a missing callback and returns 0.

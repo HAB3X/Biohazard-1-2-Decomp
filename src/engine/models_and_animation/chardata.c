@@ -7,6 +7,11 @@
 #include "model.h"
 #include "enemy.h"
 #include "vu0.h"
+#include "collection_f2.h"
+#include "engine_decls.h"
+#include "shared_decls.h"
+#include "chardata_decls.h"
+#include "enums/actor_type.h"
 
 /* The enemy's variant (File 1's unkBBA). object.h's File 2 layout puts unkBBA at 0xBCE, but File 2's
    code reads the variant two u16 further on, at 0xBD2. */
@@ -20,14 +25,8 @@
 #define CHAR_DATA_NPC 4         /* the block index of the NPCs' data (players take 0-3) */
 #define CHAR_DATA_ENEMY 5       /* the block index of the first enemy type's data */
 
-extern u8 *D_0023BCD0;
-extern f32 kTwoPi;          /* pi * 2 (gp) */
-extern f32 gCameraPos[3];       /* the camera */
-extern f32 gCameraTarget[3];       /* what it looks at */
-extern char **D_00358310[];
 Vec3 D_00358BB8 = { 0.0f, 0.0f, 1.0f };
 
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
 void flMemcpy(void *dst, const void *src, s32 n);
 void attach_char_data_block(DrawObjFull *o, s32 i);
 f32 flFraction(f32 x);
@@ -68,7 +67,7 @@ s32 Character_LoadDataBlock(DrawObjFull *o, s8 table, s32 index) {
     }
     /* match: the model is cast at every use; a local pointer to it changes the code. */
     switch (o->type) {
-    case 0: {
+    case ACTOR_TYPE_PLAYER: {
         s32 n;
 
         index = o->kind;
@@ -81,7 +80,7 @@ s32 Character_LoadDataBlock(DrawObjFull *o, s8 table, s32 index) {
         }
         return n;
     }
-    case 1: {
+    case ACTOR_TYPE_NPC: {
         s32 n;
 
         ((Slot1468 *)o->model)->unk1460 = NULL;
@@ -93,7 +92,7 @@ s32 Character_LoadDataBlock(DrawObjFull *o, s8 table, s32 index) {
         }
         return n;
     }
-    case 2: {
+    case ACTOR_TYPE_ENEMY: {
         s32 n;
 
         ((Slot1468 *)o->model)->unk1460 = NULL;
@@ -119,7 +118,7 @@ s32 Character_LoadDataBlock(DrawObjFull *o, s8 table, s32 index) {
 
 /* An empty function in the original.
    File 1 only. */
-void func_00347580(void) {
+void Char_DataLoadHook(void) {
 }
 
 /* Points o's model at data block i.
@@ -132,7 +131,7 @@ void attach_char_data_block(DrawObjFull *o, s32 i) {
 /* How far v sits off the camera's view, as two shares (sideways and up) of a turn, each
    scaled by x / y, fractional part kept.
    Both games. */
-void func_00347040(f32 x, f32 y, f32 *v, f32 *outA, f32 *outB) {
+void Camera_GetScrollUV(f32 x, f32 y, f32 *v, f32 *outA, f32 *outB) {
     f32 viewPitch;
     f32 viewYaw;
     f32 pointYaw;

@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > cri > sofdec > copy in nethttp > mwsfd.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > cri > sofdec > copy in nethttp > mwsfd.c */
 /* NETHTTP.BIN: two setters of the DSA hooks RCOM keeps in its global data.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfd.c. */
 

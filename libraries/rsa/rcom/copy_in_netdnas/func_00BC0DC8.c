@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > rcom > copy in netdnas > func_00BC0DC8.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BC0DC8.c */
 /* netdnas: makes the given generator the default random generator. */
 
 /* the shared donor headers' names for what this file uses; a comment gives the likely name */

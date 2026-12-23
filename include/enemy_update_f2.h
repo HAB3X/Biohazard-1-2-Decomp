@@ -1,3 +1,4 @@
+/* FILE 2 ONLY | include > enemy_update_f2.h */
 #ifndef ENEMY_UPDATE_F2_H
 #define ENEMY_UPDATE_F2_H
 

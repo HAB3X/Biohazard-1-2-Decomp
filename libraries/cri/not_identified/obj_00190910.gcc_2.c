@@ -2,7 +2,7 @@
 /* BOTH GAMES | libraries > cri > not identified > obj_00190910.gcc_2.c */
 /* CRI Sofdec user output (SFUO): getting data to read.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/misc/obj_00190910.gcc.c. */
-#define func_00180180 sfd_ReportError
+#define func_00180180 SFLIB_SetErr
 #define func_00190950 SFUO_GetRead
 
 int func_00180180(void *sfd, int err);

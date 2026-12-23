@@ -4,7 +4,7 @@
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/cvfs/obj_00157780.gcc.c. */
 #define D_0052BCB8 dvg_ci_dbg_out_lv
 #define func_001578F8 dvCiSetOutputDebugLevel
-#define func_00157948 sfd_ReportError
+#define func_00157948 SFLIB_SetErr
 #define func_00157A10 SFMEM_Create
 #define func_00157A18 sfmps_ErrFn
 

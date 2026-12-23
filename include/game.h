@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > game.h */
 #ifndef GAME_H
 #define GAME_H
 
@@ -52,7 +53,7 @@ typedef struct {
     s32 bgm[3];         /* 0x54: the music on each ADX stream (main's options.c) */
     s8 unk60;           /* 0x60: (set by script op script_op_raise_global_request_4bae30) */
     u8 unk61;
-    s8 unk62;           /* 0x62: offline */
+    u8 unk62;           /* 0x62: offline */
     s8 unk63;           /* 0x63 */
     u8 unk64;           /* 0x64: a room is being set up */
     u8 unk65;
@@ -82,25 +83,35 @@ typedef struct {
     s8 unkBC;           /* 0xBC */
     u8 unkBD;
     u8 enemySetCount;           /* 0xBE: enemy set entries (gEnemySets) */
-    s8 unkBF;           /* 0xBF: characters in the game */
+    u8 unkBF;           /* 0xBF: characters in the game */
     union {
         u8 unkC0[0x4];
         struct {
             u32 unk_C0;              /* 0xC0 / 0xC0 */
         };
     };
-    u8 mapOpen;           /* 0xC4: the offline overlay's per-frame work is paused */
-    u8 unkC5;
-    u8 unkC6;           /* 0xC6: (game start byte 1) */
     union {
-        u8 unkC7[0x3];
         struct {
-            u8 unk_C7;               /* 0xC7 / 0xC7 */
-            u8 unk_C8[2];
+            u8 mapOpen;           /* 0xC4: the offline overlay's per-frame work is paused */
+            u8 unkC5;
+            u8 unkC6;           /* 0xC6: (game start byte 1) */
+            union {
+                u8 unkC7[0x3];
+                struct {
+                    u8 unk_C7;               /* 0xC7 / 0xC7 */
+                    u8 unk_C8[2];
+                };
+            };
+            s8 unkCA;           /* 0xCA */
+            u8 unkCB;           /* 0xCB: (online) a bit per player */
         };
+#ifdef VERSION_F2
+        struct {
+            u8 unkC4[4];
+            s32 unkC8;          /* 0xC8: (File 2) frames; Results_AddToSystemSave adds them to the block's time */
+        };
+#endif
     };
-    s8 unkCA;           /* 0xCA */
-    u8 unkCB;           /* 0xCB: (online) a bit per player */
     u8 unkCC[0xD0 - 0xCC];
 } GameState;
 

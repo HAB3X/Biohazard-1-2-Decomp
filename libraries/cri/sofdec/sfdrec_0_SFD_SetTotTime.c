@@ -13,7 +13,7 @@ int SFD_SetTotTime(void *sfd, int divisor, int scale) {
     SfdPly *hn = sfd;
     SfdRec *timing;
     if (SFLIB_CheckHn(hn) != 0) {
-        return sfd_ReportError(0, 0xFF00015A);
+        return SFLIB_SetErr(0, 0xFF00015A);
     }
     timing = hn->see.rec;
     if (timing == 0) {

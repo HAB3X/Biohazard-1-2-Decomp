@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > demo_streams.h */
 #ifndef DEMO_STREAMS_H
 #define DEMO_STREAMS_H
 

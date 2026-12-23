@@ -10,13 +10,11 @@
 #include "effect.h"
 #include "options.h"
 #include "thing.h"
-extern EnemySet gEnemySets[];
-extern u32 gEventFlags[];
-s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
-void select_linked_sequence_motion_with_signed_selector_and_zero_blend_arguments(DrawObjFull *o, s32 a);
-void set_seven_sequence_part_visibility_bytes_from_mask_38(DrawObjFull *o);
-void EvFlag_PutAsOurs(s32 id, s32 on);
-void request_bank2_sound_remapped(f32 *pos, s32 a);
+#include "alpha_hunter_actions.h"
+#include "crow_actions.h"
+#include "effect_parts.h"
+#include "game_enemies_cocoon_decls.h"
+#include "linked_sequence_actor_f1_decls.h"
 
 /* A linked sequence actor that follows the actor in unk24. While that one is in action 1, step 0xD7 or 0xD8, it
    waits for event flag 0x1B and then plays motion 2 (the second branch, with a wait of 0x88 frames and 0x41 in its
@@ -30,19 +28,19 @@ void follow_linked_sequence_actor(DrawObjFull *o) {
         if (parent->act[0] == 1) {
             switch (parent->act[1]) {
             case 0xD8:
-                tick_actor_animation_tracks_candidate(o, 1.0f);
+                Actor_AdvanceMotionTracks(o, 1.0f);
             case 0xD7:
                 if (gEventFlags[0] & 0x8000000) {
                     o->act[1] = 1;
                     o->act[2] = 0;
                     o->timer1 = 0x88;
                     *(s16 *)o->unk10 = 0x41;
-                    select_linked_sequence_motion_with_signed_selector_and_zero_blend_arguments(o, 2);
+                    start_motion_tracks_with_zero_blend(o, 2);
                 }
                 break;
             case 0xD9:
-                select_linked_sequence_motion_with_signed_selector_and_zero_blend_arguments(o, 1);
-                set_seven_sequence_part_visibility_bytes_from_mask_38(o);
+                start_motion_tracks_with_zero_blend(o, 1);
+                Cocoon_ShowOpenedParts(o);
                 EvFlag_PutAsOurs(0x1C, 1);
                 request_bank2_sound_remapped(o->pos, 0x67);
                 gEnemySets[o->character].posture = 1;
@@ -56,6 +54,6 @@ void follow_linked_sequence_actor(DrawObjFull *o) {
             o->act[0] = 3;
         }
     } else {
-        tick_fade_linked_sequence(o);
+        Cocoon_PlayAndFade(o);
     }
 }

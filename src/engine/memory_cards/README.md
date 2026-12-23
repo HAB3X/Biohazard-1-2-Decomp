@@ -26,7 +26,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `mc_get_dir` | Lists the directory mc->path into mc->buf: 0 done, 1 the call or the command failed, -1 while busy |
 | `McActInit` | File 2 also keeps the layout's fifth file's name (the directory it works in) |
 | `McActMain` | Runs one step of the current memory card job |
-| `McActStopSet` | Ends the current memory card job |
+| `McActStopSet` | Ends the current memory card job (the result is not used) |
 | `mc_act_stop` | Job 0: idle |
 | `mc_act_return` | Ends the memory card job once its result is set (a result of -1 means still running) |
 | `McActCheckSet` | Starts job 1 (check the card in port 0) |
@@ -93,34 +93,35 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `func_001C2A50` | Clears the card work area in the load buffer, lays out its sub-buffers and places the screen's text |
-| `func_001C0940` | Clears the card work area in the load buffer and lays out its sub-buffers |
-| `save_screen_overwrite` | Saves over what is on the card: takes the card's extra sections over first, asks before writing or formatting |
-| `save_screen_load_take_over` | Loads the save from the card and, after asking, takes its extra sections over |
-| `func_001C0C20` | File 1's save screen runner, once a frame: first picks the screen for the work's mode (0 to 4) and kind, then runs it; returns 0 when the screen ends |
-| `save_screen_check_memory_card` | Save-data screen, mode 0 (boot): check the memory card in slot 1 |
-| `save_screen_loading` | Screen 3: loading: reads the save, asks, loads it and takes it in |
-| `save_screen_load_and_rewrite` | File 1's screen 7: checks the card and loads the save |
-| `save_screen_load_from_select` | File 1's screen 6: loads the save from the select screen |
+| `Card_SetUpScreenF2` | Clears the card work area in the load buffer, lays out its sub-buffers and places the screen's text |
+| `Card_SetUpScreen` | Clears the card work area in the load buffer, lays out its sub-buffers and places the screen's text |
+| `SaveScreen_Overwrite` | Saves over what is on the card: takes the card's extra sections over first, asks before writing or formatting |
+| `SaveScreen_LoadTakeOver` | Loads the save from the card and, after asking, takes its extra sections over |
+| `SaveScreen_RunF2` | File 2's save screen runner, once a frame: first picks the screen for the work's mode (0 to 5) and kind and shows the card message and the yes/no choice, then ... |
+| `SaveScreen_Run` | File 1's save screen runner, once a frame: first picks the screen for the work's mode (0 to 4) and kind, then runs it; returns 0 when the screen ends |
+| `SaveScreen_CheckMemoryCard` | Save-data screen, mode 0 (boot): check the memory card in slot 1 |
+| `SaveScreen_Loading` | Screen 3: loading: reads the save, asks, loads it and takes it in |
+| `SaveScreen_LoadAndRewrite` | File 1's screen 7: checks the card and loads the save |
+| `SaveScreen_LoadFromSelect` | File 1's screen 6: loads the save from the select screen |
 | `decide_button_pressed` | 1 when the decide button (0x20) is pressed: the menu buttons in mode 3, otherwise the work's own |
-| `save_screen_load_flags` | Loads the flag block from the card and takes its flag sets over |
-| `save_screen_rewrite` | Loads the save block from the card, asks, and writes it back |
+| `SaveScreen_LoadFlags` | Loads the flag block from the card and takes its flag sets over |
+| `SaveScreen_Rewrite` | Loads the save block from the card, asks, and writes it back |
 | `draw_card_screen_message` | File 2's form of draw_card_message, for the card screen on show: it also takes the %t mark, and draws every line of the text that follows |
 | `draw_save_summary_panel` | Draws the panel about the save being asked about: who, what it holds, three comment lines and the play time |
-| `save_screen_ask_quit_unsaved` | File 1's screen 8: asks whether to leave without saving |
-| `save_screen_ask_quit_unloaded` | File 1's screen 9: asks whether to leave without loading |
+| `SaveScreen_AskQuitUnsaved` | File 1's screen 8: asks whether to leave without saving |
+| `SaveScreen_AskQuitUnloaded` | File 1's screen 9: asks whether to leave without loading |
 | `draw_card_message` | Draws the current message |
 | `draw_yes_no_choice` | Draws the yes/no choice, the chosen one in red |
-| `load_network_card_icon_asset` | Reads the save pack (gSaveIconPackName) into buf, waiting for it, and takes the save's files from it |
+| `load_network_card_icon_asset` | Reads the save pack (gSaveIconPackName) into buf, waiting for it, and takes the save's files from it; returns the card clusters the save needs (the network ... |
 | `read_card_icon_asset` | Loads file name into buf through ADXF, waiting for it, then takes the save's files from it |
 
 ### [save_screens_saving.c](save_screens_saving.c)
 
 | Function | What it does |
 |---|---|
-| `save_screen_checked_save` | File 2's screen 5 (its screen runner, func_001C2E20, is still unfinished): saving: checks the card, asks before writing or formatting, then writes the save |
-| `save_screen_saving` | File 1's screen 2: saving: checks for a save to replace, asks, formats or deletes as needed, and writes |
-| `save_screen_confirmed_save` | File 1's screen 5: saving with the player's confirmation: checks the card, asks one of three questions, then formats and writes |
-| `save_screen_automatic_save` | File 1's screen 4: the automatic save: reads the save first, then writes it back; failures turn it off |
+| `SaveScreen_CheckedSave` | File 2's screen 5 (its screen runner is SaveScreen_RunF2): saving: checks the card, asks before writing or formatting, then writes the save |
+| `SaveScreen_Saving` | File 1's screen 2: saving: checks for a save to replace, asks, formats or deletes as needed, and writes |
+| `SaveScreen_ConfirmedSave` | File 1's screen 5: saving with the player's confirmation: checks the card, asks one of three questions, then formats and writes |
+| `SaveScreen_AutomaticSave` | File 1's screen 4: the automatic save: reads the save first, then writes it back; failures turn it off |
 
 Made by `tools/signs.py`.

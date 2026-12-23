@@ -13,9 +13,9 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Enemy_SwitchTargetToAttacker` | With a chance of the given number in 32, an enemy that this machine runs turns on whoever hit it: if that is a player or NPC in its room, in the game and not ... |
-| `Actor_TurnTowardPoint` | Turns an actor toward a point by at most the given step |
+| `Actor_TurnTowardPoint` | Turns an actor toward a point by at most the given step; returns 1 once it faces the point, else 0 |
 | `Enemy_CopyPoseAndAdvanceStep` | Starts the next step of one enemy with the position and angles of another, and writes the position to its enemy set |
-| `store_shared_control_byte_by_low8_index_candidate` | Stores one byte of a table of control bytes; the only caller is a script command |
+| `set_shared_control_byte` | Stores one byte of a table of control bytes; the only caller is a script command |
 | `EnemySet_StartRandomTimer` | Sets the timer of an enemy set to one of eight values from the table of difficulty and enemy type, picked at random |
 | `Actor_MoveByMotionStep` | Moves an actor by what its motion moves it this frame, turned by its angles, scaled along x and z unless the no-scale flag is set, and times its speed factor |
 | `Enemy_HoldTargetForRandomFrames` | Makes the enemy hold on to its target and returns for how many frames: one of eight numbers of seconds, picked at random from one of four rows |
@@ -47,10 +47,10 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_FollowPendingTargetF2` | File 2's copy of Enemy_FollowPendingTarget |
 | `Enemy_HasActionTwoFlag` | Tells whether an enemy in action 2 has the flag its type tests |
 | `Enemy_CopyPoseAndAdvanceStep` | Starts the next step of one enemy with the position and angles of another, and writes the position to its enemy set |
-| `Enemy_PickListedPlayer` | Returns the first of the four players listed for the enemy that is in play and neither dead nor fading out, or 0 |
+| `Enemy_FindFirstPlayerInPlay` | Returns the first of the four players listed for the enemy that is in play and neither dead nor fading out, or 0 |
 | `Enemy_SetFullColour` | Sets the enemy's colour to full white at full opacity |
 | `Enemy_CountKillForPlayer` | Counts a kill for a player when it is asked to and the enemy is not marked as exempt: adds one, up to 100, to the player's count, taking the killer from the ... |
-| `func_00615D30` | Clears the enemy's hidden step and its set's, and tells the other players: event 0x32, or with the flag set the nearest route point as its goal and event 0x1E |
+| `Enemy_ClearHiddenStep` | Clears the enemy's hidden step and its set's, and tells the other players: event 0x32, or with the flag set the nearest route point as its goal and event 0x1E |
 | `move_actor_by_rotated_offset` | Moves an actor by an offset turned to face a point, unless it is already within the given range of that point |
 | `Actor_TriggerOnMotionFrame` | Calls the function that takes a flag mask with 2 to the power of the given bit once the actor's motion has crossed the given frame |
 | `Actor_RunActionFiveF2` | File 2's copy of Actor_RunActionFive |
@@ -65,6 +65,8 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_ApplyMoveStepMsg28` | Message 28, apply: puts a set's enemy in the step of action 1 that the message names, with its timer and byte |
 | `Enemy_ApplyHurtStartMsg29` | Message 29, apply: puts a set's enemy in action 3 with the position, heading, health and hit bytes of the message |
 | `Enemy_ApplyGoalMsg30` | Message 30, apply: gives a set the packed position of the message and its hidden step |
+| `func_006EB720` | Writes the enemy's whole state as Enemy_WriteAllFieldsMsg does, with byte 0xD93 in the set's byte 0x39 in place of its posture, and the set's bytes 0x43, 0x45 ... |
+| `func_006EB9E0` | The same as func_006EB720 without the set's byte 0x39 in the message |
 | `Enemy_WritePlaceByteFullMsg40` | Message 40, write: puts the enemy's position, heading and posture in its set, then writes the message |
 | `Enemy_WritePlaceByteFullMsg41` | Message 41, write: puts the enemy's position, heading and posture in its set, then writes the message |
 | `Enemy_WritePlaceFullMsg42` | Message 42, write: puts the enemy's position and heading in its set, then writes the message |
@@ -91,20 +93,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_ZeroHandlerC` | Reject a saved pose for types that do not slide |
 | `Enemy_EmptyHandlerD` | Do nothing for types without a slide |
 
-### [common_update_3.c](common_update_3.c)
-
-| Function | What it does |
-|---|---|
-| `Enemy_TakeNoticedTarget` | When t owns the room, already holds flag 0x20, is not scripted, and notices its partner within sightRange, binds that player or NPC as t->target with interest ... |
-
-### [common_update_5_f1.c](common_update_5_f1.c)
-
-**File 1 only.**
-
-| Function | What it does |
-|---|---|
-| `transform_local_offset_by_actor_yaw` | Gives the world position of an offset from the actor, turned by the actor's heading |
-
 ### [enemy_damage_and_route_goal.c](enemy_damage_and_route_goal.c)
 
 | Function | What it does |
@@ -113,6 +101,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_SetTargetById` | Makes a player or NPC the enemy's target from one id: bit 7 set means an NPC, otherwise a player |
 | `Enemy_UpdateRouteGoal` | Moves the enemy along a route of the given group (any group when it is set to follow any): from the node at its feet when restarting, else on to the next node ... |
 | `Enemy_UpdateChaseGoal` | Keeps the enemy on its way to its target |
+| `Enemy_FindNextRouteDoorPose` | When the enemy's route of rooms leads out of the room it is in, gives the door it takes, and the frame and place to go through it from, and returns 1; 0 ... |
 | `Enemy_StartSetTimerByDifficulty` | Sets the timer of the enemy's set to one of eight values from the table of difficulty and enemy type, picked at random |
 
 ### [enemy_floor_slope_and_attacker.c](enemy_floor_slope_and_attacker.c)
@@ -120,14 +109,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Enemy_ClassifySlopeFacing` | Says how the enemy stands on the slope of the floor under a point: 1 facing down it, 0 along it, -1 across it (0xFF); 0 off a floor of kind 1 |
-| `Thing_TurnBy` | Turns the enemy's heading by the given difference when that is within one step either way (returns 1), else by one step toward it (returns 0) |
+| `Enemy_TurnBy` | Turns the enemy's heading by the given difference when that is within one step either way (returns 1), else by one step toward it (returns 0) |
 | `Enemy_UpdateFloorAndSlope` | Finds the floor under the enemy and puts it on it, then classifies the slope at a point 18 units ahead of it, 18 behind it or at its middle, as the byte it is ... |
 | `Enemy_FollowPendingTarget` | When the set's follow flag is up, clears it and makes the player or NPC that the target number names the enemy's target, for as many seconds as the table gives ... |
 | `EnemySet_ClearFollowFlag` | Clears the follow flag of an enemy set |
 | `Enemy_FindAttacker` | Returns the player, NPC, enemy or object that hit the enemy, named by the hit's kind and number (a player, an NPC, the enemy of a set, or an object of two ... |
 | `Enemy_RunHitReaction` | Answers a hit: remembers who or what hit the enemy, runs the handler for the kind of hit and clears the attacker's frame count |
 | `Enemy_MoveAllOntoFloor` | Moves every enemy, by what carries it or into the walls, then puts it on its floor |
-| `choose_random_predicate_admitted_u16_from_ffff_terminated_list_candidate` | Picks at random one of the ids in a list (ended by 0xFFFF) out of the first 16 that a motion lookup accepts for the enemy; 0 when it accepts none |
+| `pick_random_available_motion` | Picks at random one of the ids in a list (ended by 0xFFFF) out of the first 16 that a motion lookup accepts for the enemy; 0 when it accepts none |
 | `Enemy_TickEverySecond` | Counts frames for an enemy that this machine runs and returns 1 once a second, 0 otherwise |
 
 ### [enemy_handlers_f1.c](enemy_handlers_f1.c)
@@ -204,6 +193,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Enemy_SwitchTargetToAttacker` | With a chance of the given number in 32, an enemy that this machine runs turns on whoever hit it: if that is a player or NPC in its room, in the game and not ... |
 
+### [enemy_take_noticed_target.c](enemy_take_noticed_target.c)
+
+| Function | What it does |
+|---|---|
+| `Enemy_TakeNoticedTarget` | When t owns the room, already holds flag 0x20, is not scripted, and notices its partner within sightRange, binds that player or NPC as t->target with interest ... |
+
 ### [knockdown_f1.c](knockdown_f1.c)
 
 **File 1 only.**
@@ -217,5 +212,13 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 ### [paired_offsets_f2.c](paired_offsets_f2.c)
 
 **File 2 only.**
+
+### [transform_local_offset_by_actor_yaw_f1.c](transform_local_offset_by_actor_yaw_f1.c)
+
+**File 1 only.**
+
+| Function | What it does |
+|---|---|
+| `transform_local_offset_by_actor_yaw` | Gives the world position of an offset from the actor, turned by the actor's heading |
 
 Made by `tools/signs.py`.

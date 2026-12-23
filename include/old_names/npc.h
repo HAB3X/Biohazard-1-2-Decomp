@@ -9,7 +9,7 @@
     u8 f2_unkFC4[0xC];  /* from held on 0x1C higher */
 #endif
     u8 o_held;            /* 0xFB4 */
-    u8 o_slot;            /* 0xFB5: its D_003614F0 record */
+    u8 o_slot;            /* 0xFB5: its gNpcRecords record */
     u8 o_unkFB6;
     u8 unkFB7;          /* 0xFB7 */
     s8 unkFB8[4];       /* 0xFB8 */
@@ -43,7 +43,7 @@
     u8 unk104C[0x1134 - 0x104C];
 #endif
     u8 o_unk1134[4];      /* 0x1134 */
-    s8 o_unk1138;         /* 0x1138: a pack_actor_transition_selector_message_and_update_local_record_mirror_candidate request pending */
+    s8 o_unk1138;         /* 0x1138: a Npc_SendActionToOthers request pending */
     u8 o_unk1139;         /* 0x1139: its argument */
     u8 o_unk113A[2];
     u8 o_unk113C;         /* 0x113C */

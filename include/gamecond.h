@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > gamecond.h */
 #ifndef GAMECOND_H
 #define GAMECOND_H
 

@@ -1,3 +1,4 @@
+/* FILE 1 ONLY | include > npc_script_f1.h */
 #ifndef NPC_SCRIPT_F1_H
 #define NPC_SCRIPT_F1_H
 
@@ -17,11 +18,11 @@ typedef struct {
     u8 pad2C[0x78 - 0x2C];
 } SavedRec;
 
-extern SavedRec D_003614F0[];
+extern SavedRec gNpcRecords[];
 extern Character gPlayers[];
 extern s16 gRoom8DemoLineFrames[];
 extern s8 gRoom8DemoSpkIds[6];
-extern u8 gRoom8DemoNoticeIds[6];
+extern u8 gRoom8DemoCameraIds[6];
 extern Vec3 gRoom8DemoExitPos;
 extern f32 gRoom11PatrolPoints[][3];
 extern u16 gRoom11PatrolHeadings[3];

@@ -1,3 +1,4 @@
+/* FILE 1 ONLY | include > sliding_model_f1.h */
 #ifndef SLIDING_MODEL_F1_H
 #define SLIDING_MODEL_F1_H
 
@@ -66,7 +67,7 @@ void SlidingModel_Init(SlidingModel *s);
 void start_sliding(DrawObjFull *o);
 void SlidingModel_Update(Thing *t);
 void SlidingModel_FinishCycle(DrawObjFull *o);
-void func_00340310(s32 rx, s32 ry, s32 rz, Mat44 *m);
-void bind_model_slot_to_external_pose_and_copy_current_pose(u8 k, Mat44 *m);
+void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
+void bind_model_slot_to_pose(u8 k, Mat44 *m);
 
 #endif

@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > rsa > rcom > copy in netdnas > func_00BFBE98_1.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BFBE98_1.c */
 /* netdnas: XORs eight bytes of a key or block into the destination and returns it. */
 
 #include "rcom/netdnas_bsafe.h"

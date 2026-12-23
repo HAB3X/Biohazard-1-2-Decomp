@@ -12,23 +12,16 @@
 #include "object.h"
 #include "message.h"
 #include "gamedecl.h"
+#include "message_cue.h"
+#include "game_game_flow_messages_decls.h"
 
 extern MsgSection *D_0023BD60;
-extern MsgMove *D_003613B0[][2];
 extern MsgSetMove *D_00360E80[16][8];
-extern MsgThingMove *D_00360AE0[16][7];
 extern MsgEffect *D_0023BD70;
-extern MsgLightMove *D_003612A0[][2];
-extern MsgCut *D_0023BE8C;
 extern MsgRoomLight *D_0023BD64;
 void RoomCamera_RememberRecord(MsgMove *m);
-void Msg_ApplyActorCommand(s32 id, MsgSetMove *m);
-void Msg_AttachThing(MsgThing *t, s32 to,
-                                                                                              MsgThingMove *m, s32 n);
-void func_005479C0(s32 n);
 s32 MsgPlay_GetModelNode(s32 a, s32 n, s32 c);
-void instantiate_table_driven_render_effect_or_delayed_effect_spawner(s32 id, s32 on, f32 *pos, s16 *rot);
-void bind_cutscene_light_key_record_and_initialize_normalized_color_core_candidate(MsgLightMove *m, s8 i);
+void LightKey_Bind(MsgLightMove *m, s8 i);
 void install_camera_chunk_channels(void *p, s32 flag, f32 a, f32 b);
 
 /* match: this one function was compiled at optimization level 4; the others in the file are at level 3. */
@@ -124,7 +117,7 @@ void Msg_RunSetMoves(void) {
                 case 0:
                 case 1:
                 case 2:
-                    Msg_ApplyActorCommand(*id, m);
+                    Msg_ApplyActorCommand((CueActor *)*id, (CueCommand *)m);
                     break;
                 }
                 m++;
@@ -141,7 +134,7 @@ void Msg_RunSetMoves(void) {
 /* Each frame of a message: runs the moves of the things that are due now.
    File 1 only. */
 #ifdef NON_MATCHING   /* the field pointers' stack slots and registers (247 vs 248) */
-void Msg_RunThingMoves(void) {
+void Msg_RunActorMoves(void) {
     MsgThing *things = gMsgWork.things;
     MsgThing *t;
     MsgThingMove *m;
@@ -202,10 +195,10 @@ void Msg_RunThingMoves(void) {
                 case 3:
                     if (m->a != 0) {
                         if (m->b != 0) {
-                            Msg_AttachThing(
+                            Msg_AttachActor(
                                     t, (s32)gMsgWork.things + m->who * 0x11A0, m, m->a - 1);
                         } else {
-                            Msg_AttachThing(
+                            Msg_AttachActor(
                                     t, gMsgWork.sets[m->who].id, m, m->a - 1);
                         }
                     }
@@ -249,7 +242,7 @@ void Msg_RunEffects(void) {
         }
         if (t == now) {
             if (e->id & 0x8000) {
-                func_005479C0(e->unk6 & 0x7FFF);
+                Room_StartEffectSet(e->unk6 & 0x7FFF);
             } else {
                 pos = e->pos;
                 rot = e->rot;
@@ -257,7 +250,8 @@ void Msg_RunEffects(void) {
                 if (n == 0) {
                     instantiate_table_driven_render_effect_or_delayed_effect_spawner((s16)e->id, 0, &pos.x, &rot.x);
                 } else {
-                    instantiate_table_driven_render_effect_or_delayed_effect_spawner((s16)e->id, MsgPlay_GetModelNode(e->unk6, n, e->unk22), &pos.x, &rot.x);
+                    instantiate_table_driven_render_effect_or_delayed_effect_spawner((s16)e->id,
+                            MsgPlay_GetModelNode(e->unk6, n, e->unk22), &pos.x, &rot.x);
                 }
             }
             e->time = 0xFFFF;
@@ -291,7 +285,7 @@ void Msg_RunLightChanges(void) {
                 now >>= 1;
             }
             if (t == now) {
-                bind_cutscene_light_key_record_and_initialize_normalized_color_core_candidate(m, i);
+                LightKey_Bind(m, i);
                 m++;
                 if (m->time == 0xFFFF) {
                     m = NULL;

@@ -6,6 +6,7 @@
 #include "enemy.h"
 #include "thing.h"
 #include "object.h"
+#include "engine_sound_decls.h"
 
 /* The room's sounds (up to 4, from the room data) and its reverb. */
 typedef struct {
@@ -34,7 +35,7 @@ typedef struct RoomSound {
 
 extern RoomSound gRoomSounds[4];
 
-/* The sound work (pools.c's Work3941A0): the room's sounds and reverb. */
+/* The sound work (Work3941A0): the room's sounds and reverb. */
 typedef struct {
     u8 unk0[0xD00];
     RoomSoundDef amb[4];    /* 0xD00 */
@@ -52,8 +53,6 @@ extern SoundWork D_003941A0;
 extern u8 D_395890[];
 #endif
 extern void (*D_002170D0[])(RoomSound *s);
-s32 flSndSetRev(u32 core, u32 mode, s32 depth, s32 delay, s32 feedback);
-void attenuate_spatial_sound_and_request(s32 bank, s32 id, s32 unused, f32 *pos, s32 k, s32 once, s32 flag);
 s32 copy_sound_source_position(void *obj, f32 *pos);
 
 /* Tells whether byte 6 of the actor's resource definition is set.
@@ -133,7 +132,7 @@ void clear_one_room_sound_work_record(void *p) {
 
 /* Leaving the room: the sounds that don't loop play their end, then all are cleared.
    File 1 only. */
-void end_room_sounds_and_clear(void) {
+void RoomSounds_EndAndClear(void) {
     f32 pos[4];
     s32 i;
     RoomSound *s;

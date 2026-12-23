@@ -25,7 +25,7 @@ void run_enemy_action_handler(Thing *t) {
         t->noHitTimer = 0xFF;
     }
     gEnemyActionHandlers[t->act[0]](t);
-    conditionally_encode_actor_action_and_flush_changed_record_candidate(t, t->tellOthers);
+    Enemy_SendChangedMessage(t, t->tellOthers);
 }
 
 /* Counts down an enemy's wait step. When the wait runs out the enemy hands its control over (bit 0x800 of its enemy
@@ -39,5 +39,5 @@ void tick_enemy_wait_step(Thing *t) {
             t->act[2] = 1;
         }
     }
-    tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow].speed);
+    Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
 }

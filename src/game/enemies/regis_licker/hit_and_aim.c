@@ -2,13 +2,14 @@
 /* Regis Licker (type 20): taking hits and aiming its tongue slash by pitch. */
 
 #include "regis_licker.h"
+#include "crow_actions.h"
+#include "enums/act_regis_licker.h"
 
 /* Base axis for pulling a victim and offset for aiming the tongue. */
 RegisVec3 D_006D64F0 = { { 0.0f, -1.0f, 0.0f } };
 RegisVec3 D_006D6500 = { { 0.0f, -50.0f, 50.0f } };
 
 /* match: passes a zero third argument in $a2 to request_spatial_actor_sound_bank12 */
-void request_spatial_actor_sound_bank12(Thing *t, s32 se, s32 unused);
 
 /* Applies hit damage to the Regis Licker, frees any grabbed victim, triggers knockback or flinch and marks 500-HP
    thresholds in timer0.
@@ -24,10 +25,10 @@ u8 RegisLicker_TakeHit(Thing *t) {
         t->grabAnswer = 0;
         attacker->grabAnswer = 6;
     }
-    gHitEffects[t->parts2[1]](t, 0x14);
+    gHitEffects[t->hitKind](t, 0x14);
     request_spatial_actor_sound_bank12(t, 6, 0);
     if (t->damage > 0) {
-        clear_class_zero_actor_d2c_word_candidate((DrawObjFull *)attacker);
+        Player_ClearFrameCounterD2C((DrawObjFull *)attacker);
     }
     oldHp = t->hp;
     res = (s8)Enemy_ApplyHitDamage(t, attacker, 1000);
@@ -39,7 +40,7 @@ u8 RegisLicker_TakeHit(Thing *t) {
     }
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
-    if (t->act[0] == 2) {
+    if (t->act[0] == REGIS_LICKER_ACT_RUN_ATTACK_ACTION) {
         t->contactFlags |= 1;
         if (t->act[1] == 2) {
             if (t->act[2] < 2) {
@@ -56,10 +57,10 @@ u8 RegisLicker_TakeHit(Thing *t) {
             t->act[0] = 4;
             t->act[1] = 0;
         } else {
-            t->act[0] = 3;
-            t->act[1] = t->parts2[0];
+            t->act[0] = REGIS_LICKER_ACT_RUN_HURT_ACTION;
+            t->act[1] = t->hitStrength;
         }
-    } else if (t->act[0] == 3) {
+    } else if (t->act[0] == REGIS_LICKER_ACT_RUN_HURT_ACTION) {
         if (t->hp <= 0) {
             t->act[0] = 4;
             t->act[1] = 0;
@@ -73,8 +74,8 @@ u8 RegisLicker_TakeHit(Thing *t) {
         t->act[0] = 4;
         t->act[1] = 0;
     } else {
-        t->act[0] = 3;
-        t->act[1] = t->parts2[0];
+        t->act[0] = REGIS_LICKER_ACT_RUN_HURT_ACTION;
+        t->act[1] = t->hitStrength;
     }
     t->act[2] = 0;
     t->act[3] = 0;
@@ -95,7 +96,7 @@ void RegisLicker_AimTongueSlash(Thing *t) {
     s16 i;
 
     flvecRotY(off.v, kTwoPi * (f32)(s32)(u16)t->rot[1] / 65536.0f);
-    func_003404F0(from.v, t->pos, off.v);
+    Vec3_Add(from.v, t->pos, off.v);
     to = *(RegisVec3 *)((RegisBones *)target->model)->aimBone->world[3];
     Geom_PitchAndHeadingTo(ang, to.v, from.v);
     dist = flvecCalcDistance(to.v, from.v);
@@ -112,7 +113,7 @@ void RegisLicker_AimTongueSlash(Thing *t) {
 #ifdef VERSION_F2
         func_0057CC60(t, 4, 0.0f, 0.0f);
 #else
-        Effect_SetupMotionTracks(t, 4, 0.0f, 0.0f);
+        Enemy_StartMotion(t, 4, 0.0f, 0.0f);
 #endif
         for (i = 0; i < (u8)t->unk524; i++) {
             RegisTrack *tr = (RegisTrack *)&t->motionTracks[i];
@@ -123,8 +124,8 @@ void RegisLicker_AimTongueSlash(Thing *t) {
             tr->blendStep = 0.0f;
             tr->blendPos = w;
         }
-        initialize_animation_channel(0.0f, (DrawObjFull *)t, 250, 0, 1);
-        blend_actor_primary_and_secondary_channel_nodes_candidate((DrawObjFull *)t, 0, t->motionTracks[0].weight,
+        Char_StartMotionOnTrack(0.0f, (DrawObjFull *)t, 250, 0, 1);
+        Actor_BlendTracks((DrawObjFull *)t, 0, t->motionTracks[0].weight,
                                                                   1.0f - t->motionTracks[0].weight);
         t->act[2] = 2;
     } else {
@@ -132,13 +133,13 @@ void RegisLicker_AimTongueSlash(Thing *t) {
 #ifdef VERSION_F2
             func_0057CC60(t, 3, 0.0f, 0.0f);
 #else
-            Effect_SetupMotionTracks(t, 3, 0.0f, 0.0f);
+            Enemy_StartMotion(t, 3, 0.0f, 0.0f);
 #endif
         } else {
 #ifdef VERSION_F2
             func_0057CC60(t, 4, 0.0f, 0.0f);
 #else
-            Effect_SetupMotionTracks(t, 4, 0.0f, 0.0f);
+            Enemy_StartMotion(t, 4, 0.0f, 0.0f);
 #endif
         }
         t->unkC40 = 1.0f;

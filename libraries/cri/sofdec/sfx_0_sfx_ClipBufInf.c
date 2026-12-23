@@ -5,8 +5,8 @@
 #include "cri/sfx_ob.h" /* Outbreak's layout */
 
 /* Makes a plane start x pixels to the right and y rows down. */
-// src: DW4 src/cri/sfx.c sfx_ClipBufInf
-void sfx_ClipBufInf(SfxPlane *plane, int y, int x) {
+// src: DW4 src/cri/sfx.c sfxset_ShiftBufInfByPix
+void sfxset_ShiftBufInfByPix(SfxPlane *plane, int y, int x) {
     plane->height = plane->height - y;
     plane->addr = plane->addr + y * plane->pitch + x;
 }

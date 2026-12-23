@@ -13,34 +13,24 @@
 #include "message.h"
 #include "enemy.h"
 #include "gamedecl.h"
+#include "demo_streams.h"
+#include "room_change_decls.h"
+#include "engine_starting_up_decls.h"
+#include "game_camera_decls.h"
+#include "game_game_flow_decls.h"
+#include "game_rooms_lights_decls.h"
+#include "src/game/game_flow/room_change/game_phases.h"
+#include "game_game_flow_messages_decls.h"
+#include "message_play_decls.h"
 
 extern u32 gCtrl[];        /* buttons pressed this frame (unsized: not $gp-relative) */
-extern s32 D_003AEF70[];
-s32 query_stream_channel_start_ready(s32 a);
 s32 Movie_GetState(void);
-s32 Movie_IsRunning(void);
-void conditionally_release_stream_start_wait(s32 a);
-void Movie_Destroy(void);
-void Msg_ShowNext();           /* (s16, unused: one call passes nothing) */
-void Movie_PlayMessageMovies(void);
-s32 LevelFade_ToColour(s16 frames, u32 color);
-s32 LevelFade_IsDone(void);
-void stop_stream_channel(s32 n);
-void Letterbox_Start(s32 a, s32 b);
-void func_005BC7D0(void);
 #ifdef VERSION_F2
 void func_005C10C0(void);
 void func_005C1F60(void);   /* File 2's own Msg_Play */
 s32 func_1BB080(void);       /* File 2's LevelFade_IsDone */
 #endif
-void prepare_message_demo_stream(void);
-void select_demo_streams_for_messages(void);
-void Movie_StopPlayback(void);
-void restore_channel_level_and_unpause(s32 n);
-void stop_stream_channel_after_backend_noop(s32 n);
-void interpolate_cutscene_light_position_colors_radius_and_mirror_kind_two_candidate(s8 i);
-void MsgCam_UpdateCut(void);
-void optionally_send_scene_ack_tuple_then_apply_local_ack_candidate(s16 *m);
+void Item_SendAck(s16 *m);
 
 /* File 1: resumes stream channel 1 (File 2's twin is StreamChannel0_Resume in event_messages_f2.c).
    File 1 only. */
@@ -51,7 +41,7 @@ void Msg_ResumeStream(void) {
 /* File 1: stops stream channel 1 (File 2's twin is StreamChannel0_Stop in event_messages_f2.c).
    File 1 only. */
 void Msg_StopStream(void) {
-    stop_stream_channel_after_backend_noop(1);
+    Stream_StopChannel(1);
 }
 
 /* Each frame of a message: START, pressed outside its first and last 32 frames, asks to skip the message.
@@ -73,7 +63,7 @@ void Msg_CheckSkipRequest(void) {
         end >>= 1;
     }
     if (now >= 0x20 && end - now >= 0x20 && (gCtrl[0] & 0x8000)) {
-        optionally_send_scene_ack_tuple_then_apply_local_ack_candidate(m);
+        Item_SendAck(m);
     }
 }
 
@@ -177,7 +167,7 @@ void Msg_Play(void) {
             }
             MsgCam_UpdateKeys();
             for (i = 0; i < gMsgWork.unk1C; i++) {
-                interpolate_cutscene_light_position_colors_radius_and_mirror_kind_two_candidate(i);
+                LightKey_Interpolate(i);
             }
             MsgCam_UpdateCut();
             Backdrop_UpdateColour();
@@ -329,9 +319,9 @@ void Msg_BeginNext(void) {
     if (gMsgWork.kind != 1) {
         Room_ClearForLeaving();
         Msg_ReleaseForNext();
-        AdxDelete__Fv();
+        Ingame_StartDrawing();
     } else {
-        func_00341B50();
+        MessageScreen_StartForMessage();
     }
     D_003AEF6C[0] = 0;
     D_003AEF70[0] = -1;

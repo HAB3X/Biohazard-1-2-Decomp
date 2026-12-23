@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > rcom > copy in netdnas > rcom_extra_r8b.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > rcom_extra_r8b.c */
 /* netdnas: starting encryption with a feedback cipher, and freeing a block of a memory pool, from the RSA RCOM library
    (the bodies are the library's own). */
 

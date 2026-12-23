@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > pad.h */
 #ifndef PAD_H
 #define PAD_H
 

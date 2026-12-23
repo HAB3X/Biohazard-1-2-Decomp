@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > enemy_step.h */
 #ifndef ENEMY_STEP_H
 #define ENEMY_STEP_H
 

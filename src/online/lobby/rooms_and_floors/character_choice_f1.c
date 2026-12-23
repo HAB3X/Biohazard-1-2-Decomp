@@ -1,6 +1,8 @@
-/* FILE 1 ONLY | online > lobby > rooms and floors > character_choice_f1.c */
+/* FILE 1 JP/US ONLY | online > lobby > rooms and floors > character_choice_f1.c */
 /* NETWK.BIN, File 1: the room's character choice: the cursor skips characters another member already plays. */
 #include "common.h"
+#include "netwk_lobby_screens.h"
+#include "lobby_rooms_and_floors_f1_decls.h"
 
 /* A choice of the list: kind says how id is written (lookup_id_to_byte turns the one into the other). */
 typedef struct {
@@ -33,13 +35,9 @@ typedef struct {
     NetPick pick[4];                /* 0x2C24 */
 } NetPickList;
 
-s32 input_pressed(s32 buttons);
-s32 wrap_index_mod(u8 *o, s32 i);
-s32 lookup_id_to_byte(s32 id);
-
 /* Moves the cursor one step (left goes back, any other direction goes on), passing over the choices another
    player holds.
-   File 1 only. */
+   File 1 JP/US only. */
 void CharChoice_MoveCursor(NetPickList *list) {
     s32 i;
     s32 cur;

@@ -10,6 +10,8 @@ int MWSFSVR_GetHnMwplySvrFlg(MwsfdPly *ply);
 int MWSFD_GetReqSvrBdrLib(void);
 int mwsfd_ExecSvrHndl(MwsfdPly *ply);
 
+#ifdef NON_MATCHING /* mwPlyExecSvrHndl: 18 words off (same length): without a volatile read of ply->used the load moves
+   up into the delay slot of the test before it; nothing shows the flag is volatile (see mwPlyCreateSofdec) */
 /* Runs a player's server step, unless the player is not in use, already in a step, or the server is asked to stay out.
    Returns whether Sofdec has more to do. Reports an error without a handle. */
 // src: DW4 src/cri/mwsfsvr.c mwPlyExecSvrHndl
@@ -21,8 +23,7 @@ int mwPlyExecSvrHndl(MwsfdPly *ply) {
         MWSFSVM_Error(D_002221C8 /* "E1071901 mwPlyExecSvrHndl: NULL handle." */);
         return 0;
     }
-    /* match: read as volatile; without it the load moves up into the delay slot of the test before it */
-    if (*(volatile int *)&ply->used != 1) {
+    if (ply->used != 1) {
         return 0;
     }
     if (MWSFSVR_GetHnMwplySvrFlg(ply) == 1) {
@@ -33,3 +34,4 @@ int mwPlyExecSvrHndl(MwsfdPly *ply) {
     }
     return mwsfd_ExecSvrHndl(ply);
 }
+#endif

@@ -19,77 +19,34 @@
 #include "effect.h"
 #include "zone.h"
 #include "task.h"
+#include "alpha_hunter_actions.h"
+#include "batch_gameplay_step.h"
+#include "enemy_update.h"
+#include "giant_moth.h"
+#include "hurt_terminal_step.h"
+#include "game_player_hurt_decls.h"
+#include "shared_decls.h"
+#include "game_player_hurt_types.h"
+#include "game_partner_ai_decls.h"
+#include "game_effects_decls.h"
+#include "game_player_hurt_f1_decls.h"
+#include "game_player_decls.h"
+#include "hurt_decls.h"
+#include "enums/condition.h"
+#include "enums/actor_type.h"
 
-void Char_SaveStart(DrawObjFull *o);
-s32 Char_TakeMotionChange(DrawObjFull *o);
-void Char_DropHeldItems(DrawObjFull *o, s32 a);
-void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
-void activate_actor_animation_track_banks(DrawObjFull *o);
-void Char_Recover(DrawObjFull *o, s32 cond);
-void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b);
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
-void or_primary_animation_track_flags_82(DrawObjFull *o);
-s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
-void Char_KnockDown(DrawObjFull *o);
-s16 func_346C50(f32 *from, f32 *to);
-void *Char_Get(u8 type, u8 n);
-void request_random_actor_sound_variant(DrawObjFull *o);
-void emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(DrawObjFull *o);
-extern u8 D_006D6E90[];
-extern f32 D_00239DD8;
-extern f32 D_00239CDC;
 
 /* Character fields these handlers share, named by what they hold. */
-typedef struct {
-    u8 pad00[0x12];
-    s16 alignFrames;     /* 0x12: frames left of an alignment */
-    u8 pad14[0x11C - 0x14];
-    s32 knockLatch;      /* 0x11C */
-    u8 pad120[0x12C - 0x120];
-    f32 knockDir[3];     /* 0x12C: direction of the knock */
-    s32 knockDamage;     /* 0x138: health taken by the knock */
-    u8 pad13C;
-    u8 knockNextState;   /* 0x13D: state to enter afterwards */
-    u8 knockKind;        /* 0x13E */
-    u8 pad13F;
-    u8 knockPower;       /* 0x140 */
-    u8 pad141[0x148 - 0x141];
-    u8 contact[4];       /* 0x148: kind and slot of the actor in contact, then two more ids */
-    u8 facingFlags;      /* 0x14C: 0x80 set when facing away */
-    u8 pad14D[0x1E8 - 0x14D];
-    f32 motionLength;    /* 0x1E8: frames of the current motion */
-    u8 pad1EC[0x1F1 - 0x1EC];
-    s8 motionEvents;     /* 0x1F1: event bits of the motion (0x10 at the grab frame) */
-} CharView;
 #define V(o) ((CharView *)(o))
 /* The character index, as a row number. */
 #define CHAR_KIND(o) ((u8)(o)->motionGroup)
 
-extern u8 gOptionsHalfRate[];
-void refresh_actor_b9b_class_from_flags_and_percentage_candidate(DrawObjFull *o);
-
-s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how);
-s32 animation_event_crosses_frame_candidate_00543460(DrawObjFull *o, s32 layer, f32 frame, f32 speed);
-void spawn_matrix_index_effect54_52_and_ten_randomized_53_parts_candidate(u8 model);
-void construct_positioned_dual_pool_transient(Thing *t, f32 *pos);
-void request_authority_actor_controller_vibration_pattern_from_selector_or_resource_candidate(DrawObjFull *o, s32 a);
-s32 gate_actor_health_adjustment_and_refresh_remote_class_candidate(DrawObjFull *o, u16 dmg, s32 a);
-extern f32 D_00239DD4;
-
-s32 Char_IsInFrontOf(DrawObjFull *o, DrawObjFull *p, s8 how);
-extern u8 D_006D6E60[];
-
-s32 is_locally_controlled_actor(DrawObjFull *o);
-void request_class0_actor_sound(DrawObjFull *o, s32 a);
-void set_head_node_height_by_mode(DrawObjFull *o, s32 a);
-s32 func_00346C50(const f32 *a, const f32 *b);
-extern u8 D_006D6ED0[];
-void func_00596850(void *o);
 
 /* Sets up an actor forced to zero health: flags it, drops its held items and moves it to action 4.
    File 1 only. */
-void enter_secondary_three_forced_zero_health(DrawObjFull *o) {
-    o->unk31[1] = 0xFF;
+void Actor_StartDead(DrawObjFull *o) {
+    o->noHitTimer = 0xFF;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
@@ -105,7 +62,7 @@ void enter_secondary_three_forced_zero_health(DrawObjFull *o) {
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart(o);
-        serialize_actor_state_message_candidate(o, 1);
+        Char_SendUpdate(o, 1);
         break;
     }
 }
@@ -113,17 +70,17 @@ void enter_secondary_three_forced_zero_health(DrawObjFull *o) {
 /* Clears the character's status (Char_Recover 3) and puts it back in action 1, step 0 with motion 0x2050.
    File 1 only. */
 void Char_RestoreBaseMotion(DrawObjFull *o) {
-    o->unk31[1] = 0xFF;
+    o->noHitTimer = 0xFF;
     Char_Recover(o, 3);
     o->motionKind = 0;
-    o->unk548 &= ~1;
+    o->actionFlags &= ~1;
     o->act[0] = 1;
     o->act[1] = 0;
     o->act[2] = 1;
     o->act[3] = 0;
     Char_SaveStart(o);
     Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-    activate_actor_animation_track_banks(o);
+    Actor_SetTrackRestartMarks(o);
 }
 
 /* Plays the get-up motion after a fall, cut short when in danger, and returns to the idle state.
@@ -133,7 +90,7 @@ void Char_StepGetUp(DrawObjFull *o) {
     f32 d;
 
     o->moveFlags |= 0x10;
-    o->unk31[1] = 0xFF;
+    o->noHitTimer = 0xFF;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
@@ -141,16 +98,16 @@ void Char_StepGetUp(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x1F;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_SaveStart(o);
         o->motionSpeed = 1.0f;
         o->act[2]++;
     case 1:
         o->act[2]++;
-        or_primary_animation_track_flags_82(o);
+        or_primary_motion_track_flags_82(o);
         /* File 2 starts the motion without a blend when act[3] is set. */
         Char_StartMotion(o, o->act[1] == 0x11 ? 0x103F : 0x1041, 0.0f, VER(10.0f, o->act[3] != 0 ? 0.0f : 10.0f));
-        o->unk548 |= 1;
+        o->actionFlags |= 1;
         o->tilt = 1.0f;
         if (gOptionsHalfRate[0] != 0) {
             d = V(o)->motionLength / 2.0f;
@@ -158,21 +115,21 @@ void Char_StepGetUp(DrawObjFull *o) {
             d = V(o)->motionLength;
         }
         o->tiltStep = -1.0f * (1.0f / d);
-        refresh_actor_b9b_class_from_flags_and_percentage_candidate(o);
+        Player_SetHealthClass(o);
         o->prevCondition = o->condition;
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(o, o->motionSpeed)) {
+        if (Actor_AdvanceMotionTracks(o, o->motionSpeed)) {
             o->act[2] = 0xFF;
         }
         switch (o->condition) {
-        case 2:
+        case CONDITION_DANGER:
             if (o->act[1] == 0x11) {
-                if (!(o->unk1E4 < (CHAR_KIND(o) != 0 ? 190.0f : 170.0f))) {
+                if (!(o->motionTracks[0].frame < (CHAR_KIND(o) != 0 ? 190.0f : 170.0f))) {
                     o->act[2] = 0xFF;
                 }
             } else {
-                if (!(o->unk1E4 < (CHAR_KIND(o) != 0 ? 190.0f : 170.0f))) {
+                if (!(o->motionTracks[0].frame < (CHAR_KIND(o) != 0 ? 190.0f : 170.0f))) {
                     o->act[2] = 0xFF;
                 }
             }
@@ -181,16 +138,16 @@ void Char_StepGetUp(DrawObjFull *o) {
         break;
     case 0xFF:
     default:
-        o->unk31[1] = gOptionsHalfRate[0] ? 0x1E : 0x3C;
+        o->noHitTimer = gOptionsHalfRate[0] ? 0x1E : 0x3C;
         o->motionKind = 0;
-        o->unk548 &= ~1;
+        o->actionFlags &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
         Char_SaveStart(o);
         Char_StartMotion(o, 0x2050, 0.0f, 20.0f);
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         break;
     }
 }
@@ -201,14 +158,14 @@ void Char_StepDoorHit(DrawObjFull *o) {
     s16 hp;
 
     o->moveFlags |= 0xD;
-    o->unk31[1] = 0xFF;
+    o->noHitTimer = 0xFF;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x38;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_SaveStart(o);
         o->motionSpeed = 1.0f;
         o->moveStart[0] = o->standPos[0];
@@ -227,19 +184,19 @@ void Char_StepDoorHit(DrawObjFull *o) {
         o->act[2]++;
         o->motionKind = 0xA;
         *(Vec3 *)o->pos = *(Vec3 *)o->moveStart;
-        o->unk92 = o->moveHeading;
+        o->rot[1] = o->moveHeading;
         o->motionSpeed = 1.0f;
-        or_primary_animation_track_flags_82(o);
+        or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, 0x202D, 0.0f, -10.0f);
-        o->unk4E4[0] = 0;
-        o->unk4E4[1] = 0;
-        o->unk4E4[2] = 0;
+        o->rootMove[0] = 0;
+        o->rootMove[1] = 0;
+        o->rootMove[2] = 0;
         break;
     case 2:
-        if (animation_event_crosses_frame_candidate_00543460(o, 0, 0.0f, o->motionSpeed)) {
+        if (Motion_PassesFrame(o, 0, 0.0f, o->motionSpeed)) {
             Actor_StartDoorModelProgram(o, o->doorModel);
         }
-        if (animation_event_crosses_frame_candidate_00543460(o, 0, 10.0f, o->motionSpeed)) {
+        if (Motion_PassesFrame(o, 0, 10.0f, o->motionSpeed)) {
             spawn_matrix_index_effect54_52_and_ten_randomized_53_parts_candidate(o->doorModel);
             construct_positioned_dual_pool_transient(
                 (Thing *)o, D_00470090.partMtx[(u8)o->doorModel].m[3]);
@@ -259,10 +216,10 @@ void Char_StepDoorHit(DrawObjFull *o) {
             *(f32 *)((u8 *)o + 0x12C) = 0.0f;
             *(f32 *)((u8 *)o + 0x130) = 0.0f;
             *(f32 *)((u8 *)o + 0x134) = 1.0f;
-            flvecRotY(V(o)->knockDir, D_00239D30 * (f32)(s32)(u16)(o->unk92 + 0x8000) / 65536.0f);
+            flvecRotY(V(o)->knockDir, D_00239D30 * (f32)(s32)(u16)(o->rot[1] + 0x8000) / 65536.0f);
             hp = o->hp;
-            request_authority_actor_controller_vibration_pattern_from_selector_or_resource_candidate(o, 3);
-            if (gate_actor_health_adjustment_and_refresh_remote_class_candidate(o, *(u16 *)&V(o)->knockDamage, 0)) {
+            Player_StartVibration(o, 3);
+            if (Char_ChangeHealthIfOurs(o, *(u16 *)&V(o)->knockDamage, 0)) {
                 o->hp = 0;
                 if (hp > 1) {
                     o->hp = 1;
@@ -274,7 +231,7 @@ void Char_StepDoorHit(DrawObjFull *o) {
             o->act[3] = 0;
             Char_SaveStart(o);
         }
-        tick_actor_animation_tracks_candidate(o, o->motionSpeed);
+        Actor_AdvanceMotionTracks(o, o->motionSpeed);
         break;
     }
 }
@@ -287,7 +244,7 @@ void Char_StepSideDrop(DrawObjFull *o) {
     f32 d;
 
     o->moveFlags |= 0x1F;
-    o->unk31[1] = 0xFF;
+    o->noHitTimer = 0xFF;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
@@ -295,56 +252,56 @@ void Char_StepSideDrop(DrawObjFull *o) {
     case 0:
         o->act[2]++;
         o->motionKind = 0x90;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_SaveStart(o);
         t = Char_Get(V(o)->contact[0], V(o)->contact[1]);
         if (t == NULL) {
             o->motionKind = 0;
-            o->unk548 &= ~1;
+            o->actionFlags &= ~1;
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
             Char_SaveStart(o);
             Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            activate_actor_animation_track_banks(o);
+            Actor_SetTrackRestartMarks(o);
             return;
         }
-        or_primary_animation_track_flags_82(o);
+        or_primary_motion_track_flags_82(o);
         if (Char_IsInFrontOf(o, t, 0)) {
             Char_StartMotionRef(o, 0.0f, 20.0f, D_006D6E60 + CHAR_KIND(o) * 0x18);
-            o->unk92 = t->unk92;
+            o->rot[1] = t->rot[1];
         } else {
             Char_StartMotionRef(o, 0.0f, 20.0f, D_006D6E60 + (CHAR_KIND(o) * 3 + 1) * 8);
-            o->unk92 = t->unk92 + 0x8000;
+            o->rot[1] = t->rot[1] + 0x8000;
         }
         request_random_actor_sound_variant(o);
         emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(o, 1.0f)) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f)) {
             o->act[2]++;
         }
         break;
     case 2:
         o->act[2]++;
-        or_primary_animation_track_flags_82(o);
+        or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, -30.0f, D_006D6E60 + (CHAR_KIND(o) * 3 + 2) * 8);
         break;
     case 3:
         if (V(o)->motionEvents & 0x10) {
-            o->unk4E4[0] = 0;
-            o->unk4E4[1] = 0;
-            o->unk4E4[2] = 0;
+            o->rootMove[0] = 0;
+            o->rootMove[1] = 0;
+            o->rootMove[2] = 0;
             d = gOptionsHalfRate[0] ? 15.0f : 30.0f;
             o->pushLocal[1] = -52.0f / d;
         }
-        if (tick_actor_animation_tracks_candidate(o, 1.0f)) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f)) {
             o->act[2] = 0xFF;
         }
         break;
     case 0xFF:
-        o->unk31[1] = gOptionsHalfRate[0] ? 0x1E : 0x3C;
+        o->noHitTimer = gOptionsHalfRate[0] ? 0x1E : 0x3C;
         o->act[0] = 1;
         o->act[1] = 0x4A;
         o->act[2] = 0;
@@ -355,7 +312,6 @@ void Char_StepSideDrop(DrawObjFull *o) {
 }
 
 #ifdef VERSION_F2
-void func_0063C500(DrawObjFull *o, s32 a);
 #endif
 
 /* Turns to face the actor in contact, plays the shove reaction for its side, then knocks the character down. File 2
@@ -369,7 +325,78 @@ void Char_StepShoved(DrawObjFull *o) {
     s16 idx;
 
     o->moveFlags |= VER(8, 0x18);
-    o->unk31[1] = 0xFF;
+    o->noHitTimer = 0xFF;
+    if (Char_TakeMotionChange(o)) {
+        o->act[2] = 0;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->act[2]++;
+        o->motionKind = 0x90;
+        o->unk_D10 = 1;
+        Char_SaveStart(o);
+        t = Char_Get(V(o)->contact[0], V(o)->contact[1]);
+        if (t == NULL) {
+            o->motionKind = 0;
+            o->actionFlags &= ~1;
+            o->act[0] = 1;
+            o->act[1] = 0;
+            o->act[2] = 1;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+            Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
+            Actor_SetTrackRestartMarks(o);
+            return;
+        }
+        side = !(V(o)->facingFlags & 0x80);
+        yaw = Geom_HeadingTo(o->pos, (f32 *)(t + 0x38));
+        if (flAbs((f32)(s16)(yaw - o->rot[1])) < 16384.0f) {
+            side = !side;
+            idx = (side & 1) + CHAR_KIND(o) * 2;
+            o->rot[1] = yaw;
+        } else {
+            side = side ? 1 : 0;
+            idx = side + CHAR_KIND(o) * 2;
+            o->rot[1] = yaw + 0x8000;
+        }
+        Char_StartMotionRef(o, 0.0f, 10.0f, D_006D6E90 + idx * 8);
+        request_random_actor_sound_variant(o);
+        emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
+        o->act[3] = side;
+        break;
+    case 1:
+        if (Actor_AdvanceMotionTracks(o, 1.0f)) {
+            o->act[2]++;
+        }
+        break;
+    case 2:
+        if (o->act[3] == 0) {
+            o->rot[1] += 0x4000;
+            flmatRotY33((f32 *)(*(u8 **)((u8 *)o->model + 0x824) + 0x40), D_00239DD8);
+        } else {
+            o->rot[1] -= 0x4000;
+            flmatRotY33((f32 *)(*(u8 **)((u8 *)o->model + 0x824) + 0x40), D_00239CDC);
+        }
+#ifdef VERSION_F2
+        func_0063C500(o, 1);
+#else
+        Char_KnockDown(o);
+#endif
+        break;
+    }
+}
+
+#ifdef VERSION_F2
+/* Char_StepShoved with the side picked at random and its own table of motions (D_007190E0).
+   File 2 only. */
+void func_005A1EA0(DrawObjFull *o) {
+    s16 side;
+    s16 yaw;
+    u8 *t;
+    s16 idx;
+
+    o->moveFlags |= VER(8, 0x18);
+    o->noHitTimer = 0xFF;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
@@ -382,64 +409,61 @@ void Char_StepShoved(DrawObjFull *o) {
         t = Char_Get(V(o)->contact[0], V(o)->contact[1]);
         if (t == NULL) {
             o->motionKind = 0;
-            o->unk548 &= ~1;
+            o->actionFlags &= ~1;
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
             Char_SaveStart(o);
             Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            activate_actor_animation_track_banks(o);
+            Actor_SetTrackRestartMarks(o);
             return;
         }
-        side = !(V(o)->facingFlags & 0x80);
-        yaw = func_346C50(o->pos, (f32 *)(t + 0x38));
-        if (flAbs((f32)(s16)(yaw - o->unk92)) < 16384.0f) {
+        side = random_number(1) & 1;
+        yaw = Geom_HeadingTo(o->pos, ((DrawObjFull *)t)->pos);
+        if (flAbs((f32)(s16)(yaw - o->rot[1])) < 16384.0f) {
             side = !side;
             idx = (side & 1) + CHAR_KIND(o) * 2;
-            o->unk92 = yaw;
+            o->rot[1] = yaw;
         } else {
             side = side ? 1 : 0;
             idx = side + CHAR_KIND(o) * 2;
-            o->unk92 = yaw + 0x8000;
+            o->rot[1] = yaw + 0x8000;
         }
-        Char_StartMotionRef(o, 0.0f, 10.0f, D_006D6E90 + idx * 8);
+        Char_StartMotionRef(o, 0.0f, 10.0f, D_007190E0 + idx * 8);
         request_random_actor_sound_variant(o);
         emit_actor_contact_effect_from_random_model_node_and_related_actor_candidate(o);
         o->act[3] = side;
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(o, 1.0f)) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f)) {
             o->act[2]++;
         }
         break;
     case 2:
         if (o->act[3] == 0) {
-            o->unk92 += 0x4000;
-            flmatRotY33((f32 *)(*(u8 **)((u8 *)o->model + 0x824) + 0x40), D_00239DD8);
+            o->rot[1] += 0x4000;
+            flmatRotY33(((FlBone **)((Slot1468 *)o->model)->blockTable)[1]->local[0], D_00239DD8);
         } else {
-            o->unk92 -= 0x4000;
-            flmatRotY33((f32 *)(*(u8 **)((u8 *)o->model + 0x824) + 0x40), D_00239CDC);
+            o->rot[1] -= 0x4000;
+            flmatRotY33(((FlBone **)((Slot1468 *)o->model)->blockTable)[1]->local[0], D_00239CDC);
         }
-#ifdef VERSION_F2
         func_0063C500(o, 1);
-#else
-        Char_KnockDown(o);
-#endif
         break;
     }
 }
+#endif
 
 /* File 2 sets move flag 0x10 too, keeps its fields 0x18 later (two fewer at 0x544) and knocks down with its own
    routine.
    Both games. */
-void tick_related_actor_facing_motion_then_inverse_quarter_turn_response_candidate(DrawObjFull *o) {
+void Actor_StepKnockdownByHitter(DrawObjFull *o) {
     u8 *p;
     s16 d;
     s16 idx;
 
     o->moveFlags |= VER(8, 0x18);
-    o->unk31[1] = 0xFF;
+    o->noHitTimer = 0xFF;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
@@ -459,16 +483,16 @@ void tick_related_actor_facing_motion_then_inverse_quarter_turn_response_candida
             o->act[3] = 0;
             Char_SaveStart(o);
             Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            activate_actor_animation_track_banks(o);
+            Actor_SetTrackRestartMarks(o);
         } else {
-            d = func_00346C50((f32 *)((u8 *)o + 0x38), (f32 *)(p + 0x38));
-            if (flAbs((f32)(s16)(d - o->unk92)) < 16384.0f) {
+            d = Geom_HeadingTo((f32 *)((u8 *)o + 0x38), (f32 *)(p + 0x38));
+            if (flAbs((f32)(s16)(d - o->rot[1])) < 16384.0f) {
                 idx = FIELD(o, u8, VER(0xB99, 0xBB1)) * 2;
-                o->unk92 = d;
+                o->rot[1] = d;
                 o->act[3] = 0;
             } else {
                 idx = FIELD(o, u8, VER(0xB99, 0xBB1)) * 2 + 1;
-                o->unk92 = d + 0x8000;
+                o->rot[1] = d + 0x8000;
                 o->act[3] = 1;
             }
             Char_StartMotionRef(o, 0.0f, 10.0f, D_006D6ED0 + idx * 8);
@@ -477,17 +501,17 @@ void tick_related_actor_facing_motion_then_inverse_quarter_turn_response_candida
         }
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(o, 1.0f)) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f)) {
             o->act[2]++;
         }
         break;
     case 2:
         o->noHitTimer = gOptionsHalfRate[0] ? 0x1E : 0x3C;
         if (o->act[3] == 0) {
-            o->unk92 -= 0x4000;
+            o->rot[1] -= 0x4000;
             flmatRotY33((f32 *)(FIELD(o->model, u32, 0x824) + 0x40), D_00239CDC);
         } else {
-            o->unk92 += 0x4000;
+            o->rot[1] += 0x4000;
             flmatRotY33((f32 *)(FIELD(o->model, u32, 0x824) + 0x40), D_00239DD8);
         }
         VER(Char_KnockDown(o), func_0063C500(o, 1));
@@ -501,7 +525,7 @@ void Char_StepDeathFall(DrawObjFull *o) {
     f32 d;
 
     o->moveFlags |= 0x14;
-    o->unk31[1] = 0xFF;
+    o->noHitTimer = 0xFF;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
@@ -511,18 +535,18 @@ void Char_StepDeathFall(DrawObjFull *o) {
             o->act[2]++;
             o->motionKind = 0xA0;
             o->status |= VER(0x120, 0x140);
-            o->unkD10[0] = 1;
+            o->unk_D10 = 1;
             o->hp = 0;
             Char_SaveStart(o);
-            o->unk4E4[0] = 0;
-            o->unk4E4[1] = 0;
-            o->unk4E4[2] = 0;
-            if (o->type == 0) {
+            o->rootMove[0] = 0;
+            o->rootMove[1] = 0;
+            o->rootMove[2] = 0;
+            if (o->type == ACTOR_TYPE_PLAYER) {
                 announce_own_player_left_room(o->kind);
             }
         case 1:
             o->act[2]++;
-            or_primary_animation_track_flags_82(o);
+            or_primary_motion_track_flags_82(o);
             switch (o->motion) {
             case 0x1043:
                 o->act[3] = 0;
@@ -535,11 +559,11 @@ void Char_StepDeathFall(DrawObjFull *o) {
             default:
                 o->act[3] = 0;
                 switch (o->condition) {
-                case 0:
-                case 1:
+                case CONDITION_FINE:
+                case CONDITION_CAUTION:
                     Char_StartMotion(o, 0x1024, 0.0f, 10.0f);
                     break;
-                case 2:
+                case CONDITION_DANGER:
                     Char_StartMotion(o, 0x1025, 0.0f, 10.0f);
                     break;
                 case 3:
@@ -548,7 +572,7 @@ void Char_StepDeathFall(DrawObjFull *o) {
                 }
                 break;
             }
-            o->unk548 |= 1;
+            o->actionFlags |= 1;
             o->tilt = 0.0f;
             if (gOptionsHalfRate[0] != 0) {
                 d = V(o)->motionLength / 2.0f;
@@ -558,23 +582,23 @@ void Char_StepDeathFall(DrawObjFull *o) {
             o->tiltStep = 1.0f / d;
             break;
         case 2:
-            if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
+            if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
                 o->act[2]++;
             }
             break;
         case 3:
             o->act[2]++;
             set_head_node_height_by_mode(o, 0);
-            or_primary_animation_track_flags_82(o);
+            or_primary_motion_track_flags_82(o);
             Char_StartMotion(o, o->act[3] ? 0x1044 : 0x1043, 0.0f, 10.0f);
-            activate_actor_animation_track_banks(o);
+            Actor_SetTrackRestartMarks(o);
             if (is_locally_controlled_actor(o) == 1) {
                 gGame.unkA7 = 1;
                 request_class0_actor_sound(o, 0);
             }
             break;
         case 4:
-            tick_actor_animation_tracks_candidate(o, 1.0f);
+            Actor_AdvanceMotionTracks(o, 1.0f);
             break;
         }
     }
@@ -583,8 +607,8 @@ void Char_StepDeathFall(DrawObjFull *o) {
 /* A player dying as if hit from behind: leaves its room, plays our own player's sound 0, sets the hit's direction to
    half a turn off its heading and leaves the motion to func_00596850.
    File 1 only. */
-void delegate_terminal_actor_motion_to_directional_response_with_reverse_yaw_vector_candidate(DrawObjFull *o) {
-    o->unk31[1] = 0xFF;
+void Player_DieAsIfHitFromBehind(DrawObjFull *o) {
+    o->noHitTimer = 0xFF;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
@@ -593,12 +617,12 @@ void delegate_terminal_actor_motion_to_directional_response_with_reverse_yaw_vec
         case 0:
             o->motionKind = 0xA0;
             o->status |= 0x120;
-            o->unkD10[0] = 1;
+            o->unk_D10 = 1;
             Char_SaveStart(o);
-            o->unk4E4[0] = 0;
-            o->unk4E4[1] = 0;
-            o->unk4E4[2] = 0;
-            if (o->type == 0) {
+            o->rootMove[0] = 0;
+            o->rootMove[1] = 0;
+            o->rootMove[2] = 0;
+            if (o->type == ACTOR_TYPE_PLAYER) {
                 announce_own_player_left_room(o->kind);
             }
             if (is_locally_controlled_actor(o) == 1) {
@@ -615,10 +639,10 @@ void delegate_terminal_actor_motion_to_directional_response_with_reverse_yaw_vec
             o->hitDir[1] = 0.0f;
             o->hitDir[2] = 1.0f;
             /* match: the integer address; a plain &FIELD() keeps o + 0x12C in a register from the stores above on. */
-            flvecRotY((f32 *)((s32)o + 0x12C), D_00239D30 * (f32)(s32)(u16)(o->unk92 + 0x8000) / 65536.0f);
+            flvecRotY((f32 *)((s32)o + 0x12C), D_00239D30 * (f32)(s32)(u16)(o->rot[1] + 0x8000) / 65536.0f);
             break;
         case 0xFF:
-            tick_actor_animation_tracks_candidate(o, 1.0f);
+            Actor_AdvanceMotionTracks(o, 1.0f);
             break;
         }
         if (o->act[2] != 0xFF) {

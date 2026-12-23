@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > enemy_update.h */
 #ifndef ENEMY_UPDATE_H
 #define ENEMY_UPDATE_H
 
@@ -13,28 +14,28 @@
 s32 is_session_submode_1_or_2(void);
 
 /* from common.c */
-u16 Enemy_GetRawPlayerAngle(Thing *t, s8 p);
-s32 Thing_TakeCandidateTarget(Thing *t);
+u16 Enemy_GetRawPlayerAngle(Actor *t, s8 p);
+s32 Enemy_TakeCandidateTarget(Thing *t);
 
 /* from enemy_damage_and_route_goal.c */
 void Enemy_StartSetTimerByDifficulty(Thing *t, u8 kind);
 
 /* from targeting.c */
-void Thing_RotateVector(Thing *t, f32 *v, f32 *out);
-s8 gate_related_actor_admission_by_room_owner_authority_candidate(Thing *t, void *p, s32 a, s32 b, f32 c);
+void Actor_RotateVector(Thing *t, f32 *v, f32 *out);
+s8 notice_if_run_by_this_machine(Thing *t, void *p, s32 a, s32 b, f32 c);
 
-/* from targeting_3.c */
-s16 sample_difficulty_selector_timer_scale_by_actor_parameter_and_global_factor_candidate(Thing *t, u8 kind);
-s16 sample_factor_scaled_actor_timer_from_eight_value_row_candidate(u8 kind);
+/* from targeting_interest_and_waits.c */
+s16 Enemy_RollWaitByDifficulty(Thing *t, u8 kind);
+s16 Enemy_RollWaitFrames(u8 kind);
 s16 Enemy_RandomWaitFrames(void);
 
 /* from collision_and_npc_movement.c */
 s32 Coll_IsLineBlocked(const f32 *from, const f32 *to, s32 kind, s32 skip);
 
 /* from enemy_messages_knockback_and_motions.c */
-void Effect_SetupMotionTracks(Thing *t, s16 motion, f32 start,
+void Enemy_StartMotion(Thing *t, s16 motion, f32 start,
                                                                               f32 blend);
-void refresh_actor_control_and_snapshot_current_substate_candidate(Thing *t);
+void Enemy_StartReactionTimer(Thing *t);
 
 /* from player.c */
 void Char_SaveStart(DrawObjFull *o);
@@ -42,6 +43,9 @@ void Char_SaveStart(DrawObjFull *o);
 /* from player_28_f2.c */
 void Enemy_StartMotionLayers(Thing *t, s16 id, f32 start, f32 blend);
 void func_0057CC60(Thing *t, s16 id, f32 start, f32 blend);
+
+/* from player_26_f2.c */
+void Enemy_StartMotionOnTrackF2(Thing *t, s16 idx, s8 layer, f32 start, f32 blend);
 
 /* from collision.c */
 void Coll_PutOnFloor(const f32 *p, f32 *out, s32 want);
@@ -59,6 +63,6 @@ void func_006EC7E0(Thing *t, EnemySet *set);
 void func_006ECA70(Thing *t, EnemySet *set);
 void func_006ECD30(Thing *t, EnemySet *set);
 void select_target_or_fixed_upper_body_turn_and_interpolation_count_candidate(Thing *t, s32 a);
-void tick_signed_byte_counter_and_emit_actor_node_effect69_candidate(Thing *t, u8 *counter);
+void Enemy_DripBlood(Thing *t, u8 *counter);
 
 #endif

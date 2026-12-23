@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > func_00BACF88.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BACF88.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    SSLCERT_get_version: calls the certificate provider's function in slot 56. SSLCERT_set_field stores nothing for
    slot 56, so the slot stays empty and the call reports a missing callback and returns 0.

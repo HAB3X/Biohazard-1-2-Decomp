@@ -1,0 +1,11 @@
+/* BOTH GAMES | include > game_items_f2_decls.h */
+#ifndef GAME_ITEMS_F2_DECLS_H
+#define GAME_ITEMS_F2_DECLS_H
+
+#include "common.h"
+
+extern u8 *D_0074BF30[];
+extern s16 D_00740E90[];
+extern s16 D_0074C710[];
+
+#endif

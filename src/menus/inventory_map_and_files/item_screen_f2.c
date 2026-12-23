@@ -21,62 +21,36 @@
 #include "itemm.h"
 #include "gamem.h"
 #include "options.h"
+#include "files_background.h"
+#include "item_msg_bg.h"
+#include "engine_sound_decls.h"
+#include "engine_starting_up_decls.h"
+#include "menus_inventory_map_and_files_types.h"
+#include "src/engine/memory_cards/save_work.h"
+#include "menus_collection_decls.h"
+#include "menus_collection_f2_decls.h"
 
 extern char D_0070DDB0[];
 extern u8 D_00720BE1[];             /* the answer picked: 0 the first */
 extern char D_00766CF0[];
 extern char D_00766DE0[];
-void set_font_square_size(s32 size);
-void set_active_font_cursor_xy(s32 x, s32 y);
-void set_active_font_draw_order(s32 z);
 void set_active_font_palette_index(s32 clut);
-void set_active_font_packed_rgba(u32 color);
-char *get_plain_yes_no_label_unchecked(s32 n);
 char *get_message_table_entry_text(s32 id);
 char *get_message_string_second(s32 id);
 char **func_1C1DA0(void);
 void func_1B5090(const char *text);
 
 
-/* The item message window's work block (File 2 layout), named by offset. */
-typedef struct ItemMsgWork {
-    u8 pad000[0x30];
-    s32 selected; /* 0x30: index into the table at 0x58 */
-    u8 pad034[0x58 - 0x34];
-    void *table[1]; /* 0x58 */
-} ItemMsgWork;
-
-/* One piece of the message window's frame handed to append_background_sprite (36 bytes). */
-typedef struct ItemMsgPiece {
-    s16 x; /* 0x00 */
-    s16 y; /* 0x02 */
-    u8 pad04[0x20 - 0x4];
-    void *data; /* 0x20 */
-} ItemMsgPiece;
 
 extern ItemMsgWork *gFilesBackground;
 extern ItemMsgPiece D_006FFAA4;
 extern ItemMsgPiece D_006FFAC8;
 extern s16 D_0023B208[];
 extern u8 D_00723F9E;
-void append_background_sprite(ItemMsgPiece *piece);
-void write_background_scroll_uv(ItemMsgWork *work, void *slot);
+void write_background_scroll_uv(FilesBackground *work, s64 *slot);
 
 
 
-/* A 12-byte draw record for the sprite and rectangle drawer; the popup sets only its position. */
-typedef struct UiRect {
-    s16 unk0; /* 0x00 */
-    s16 unk2; /* 0x02 */
-    s16 x; /* 0x04 */
-    s16 y; /* 0x06 */
-    f32 unk8; /* 0x08 */
-} UiRect;
-
-typedef struct UiPoint {
-    s16 x;
-    s16 y;
-} UiPoint;
 
 /* The highlight record seen as pairs of halfwords, the way the popup copies it. */
 typedef struct UiRectRaw {
@@ -94,57 +68,11 @@ extern u8 D_00720BA4[];
 void draw_ui_sprites(UiRect *rect, s32 n, u32 color);
 char *get_inventory_menu_label(s32 n);
 s32 measure_text_width(char *s);
-void draw_text_at_cursor(char *s);
 
-void request_bank_zero_sound_event_two(void);
-void request_bank_zero_sound_event_one(void);
-void request_bank_zero_sound_event_zero(void);
 s32 close_menu_if_not_usable(void);
 s32 count_found_files(void);
 void func_006C6520(s32 n);
-void play_bank_sound_default(s32 a, s32 b);
-#ifdef NON_MATCHING
-/* One 0x98-byte item cell of the item screen's work block (at 0x20); bit 7 of its first byte marks a full-width
-   item. */
-typedef struct InventoryCell {
-    u8 flags; /* 0x00 */
-    u8 pad01[0x98 - 0x1];
-} InventoryCell;
 
-/* A slot of the actor table (0x1100 bytes each). */
-typedef struct ActorSlot {
-    u8 pad000[0x1E2];
-    u16 unk1E2; /* 0x1E2 */
-    u8 pad1E4[0x1100 - 0x1E4];
-} ActorSlot;
-
-/* Where the item cursor sits for the two slots being chosen (File 2 layout), named by offset. */
-typedef struct CursorPlacement {
-    u8 pad00[0xC];
-    s8 unkC; /* 0x0C */
-    s8 unkD; /* 0x0D */
-    s16 unkE; /* 0x0E */
-    s16 unk10; /* 0x10 */
-    s8 unk12; /* 0x12 */
-    s8 unk13; /* 0x13 */
-    s16 unk14; /* 0x14 */
-    s16 unk16; /* 0x16 */
-    u8 pad18[0x23 - 0x18];
-    s8 unk23; /* 0x23 */
-} CursorPlacement;
-
-extern CursorPlacement D_00720B80;
-extern s16 D_00740A90[];
-extern s16 D_00740A92[];
-extern ActorSlot gPlayers[];
-extern u32 D_24AFCC;
-s32 test_any_room_owner_by_session_mode(s32 player);
-#endif
-
-typedef struct {
-    u16 base;
-    u16 count;
-} NameRange;
 
 extern NameRange D_006FE4E0[];
 extern u8 D_006FE508[];
@@ -182,14 +110,14 @@ void draw_screen_tab_strip(void) {
     for (i = 0; i < 3; i++) {
         piece.x = D_0023B208[i] + 7;
         piece.y = 0x1C;
-        append_background_sprite(&piece);
+        append_background_sprite((FileBgSprite *)&piece);
     }
     piece = D_006FFAC8;
     piece.data = work->table;
     piece.x = D_0023B208[D_00723F9E] + 7;
     piece.y = 0x1C;
-    append_background_sprite(&piece);
-    write_background_scroll_uv(work, work->table[work->selected]);
+    append_background_sprite((FileBgSprite *)&piece);
+    write_background_scroll_uv((FilesBackground *)work, work->table[work->selected]);
 }
 #endif
 
@@ -289,13 +217,47 @@ s8 *get_item_name_text(s32 itemId) {
     return D_00723FA2;
 }
 #ifdef NON_MATCHING   /* place_inventory_cursor: 259 against 266; slot flag pointer and coordinates stay in registers */
+/* One 0x98-byte item cell of the item screen's work block (at 0x20); bit 7 of its first byte marks a full-width
+   item. */
+typedef struct InventoryCell {
+    u8 flags; /* 0x00 */
+    u8 pad01[0x98 - 0x1];
+} InventoryCell;
+
+/* A slot of the actor table (0x1100 bytes each). */
+typedef struct ItemScreenActorSlot {
+    u8 pad000[0x1E2];
+    u16 unk1E2; /* 0x1E2 */
+    u8 pad1E4[0x1100 - 0x1E4];
+} ItemScreenActorSlot;
+
+/* Where the item cursor sits for the two slots being chosen (File 2 layout), named by offset. */
+typedef struct CursorPlacement {
+    u8 pad00[0xC];
+    s8 unkC; /* 0x0C */
+    s8 unkD; /* 0x0D */
+    s16 unkE; /* 0x0E */
+    s16 unk10; /* 0x10 */
+    s8 unk12; /* 0x12 */
+    s8 unk13; /* 0x13 */
+    s16 unk14; /* 0x14 */
+    s16 unk16; /* 0x16 */
+    u8 pad18[0x23 - 0x18];
+    s8 unk23; /* 0x23 */
+} CursorPlacement;
+
+extern CursorPlacement D_00720B80;
+extern s16 D_00740A90[];
+extern s16 D_00740A92[];
+extern ItemScreenActorSlot gPlayers[];
+extern u32 D_24AFCC;
 
 /* Works out where the item cursor of a player's slot sits on the item screen: the cell for the player's place among
    the other players in the room, then the cells laid two to a row (a full-width item takes a whole row). Stores the
    cell and the item count in the cursor record chosen by `which`, and returns the count through `out`.
    File 2 only. */
 void place_inventory_cursor(s8 count, s8 *out, s32 who, s32 mode, s32 which) {
-    InventoryCell *slots = (InventoryCell *)D_24B22C->slotArea;
+    InventoryCell *slots = (InventoryCell *)gUiScreen->items;
     InventoryCell *slot;
     s16 rank = 0;
     s16 x;
@@ -327,7 +289,7 @@ void place_inventory_cursor(s8 count, s8 *out, s32 who, s32 mode, s32 which) {
         x = startX;
         if ((count & 0xFF) >= 4) {
             x = (s16)(D_00740A90[0] - 2) + 0x34;
-            y = (s16)(D_00740A92[0] + 0x30) + (s16)((D_24B22C->unk3109[who] >> 1) * 0x34 + 4);
+            y = (s16)(D_00740A92[0] + 0x30) + (s16)((gUiScreen->itemCursor[who] >> 1) * 0x34 + 4);
         } else {
             for (i = 0; i < (count & 0xFF); i++) {
                 column = col & 1;
@@ -350,7 +312,7 @@ void place_inventory_cursor(s8 count, s8 *out, s32 who, s32 mode, s32 which) {
     } else if (mode == 1) {
         slot = &slots[49];
         x = (s16)(D_00740A90[0] - 2) + 0x34;
-        y = (s16)(D_00740A92[0] + 0x30) + (s16)((D_24B22C->unk3109[who] >> 1) * 0x34 + 4);
+        y = (s16)(D_00740A92[0] + 0x30) + (s16)((gUiScreen->itemCursor[who] >> 1) * 0x34 + 4);
     } else {
         s32 col = 0;
 
@@ -406,9 +368,9 @@ void update_file_pages_menu(void) {
     s16 *scroll;
     u32 repeated;
     s16 *scroll2;
-    ItemMenuState *list2;
+    UiScreen *list2;
     u8 *row2;
-    ItemMenuState *list;
+    UiScreen *list;
     ItemMenuInput *menu = &D_00720BE0;
 
     if (close_menu_if_not_usable() != 1) {
@@ -427,16 +389,16 @@ void update_file_pages_menu(void) {
             return;
         case 0:
             D_00720BA4[0] = 1;
-            D_24B22C->unk3074 = 0;
-            D_24B22C->unk3075 = 0;
-            D_24B22C->unk3076 = 0;
-            D_24B22C->unk3077 = 0xFF;
-            D_24B22C->unk307A = (u8)count_found_files();
-            D_24B22C->unk307C = 0;
+            gUiScreen->unk3074 = 0;
+            gUiScreen->unk3075 = 0;
+            gUiScreen->row = 0;
+            gUiScreen->unk3077 = 0xFF;
+            gUiScreen->entryCount = (u8)count_found_files();
+            gUiScreen->scroll = 0;
             menu->step++;
             return;
         case 1:
-            if (D_24B22C->unk307A != 0) {
+            if (gUiScreen->entryCount != 0) {
                 menu->step++;
                 break;
             }
@@ -447,33 +409,33 @@ void update_file_pages_menu(void) {
         case 2:
             repeated = menu->repeated;
             if (repeated & 1) {
-                list = D_24B22C;
-                row = &list->unk3076;
-                if (list->unk3076 != 0) {
-                    *row = list->unk3076 - 1;
+                list = gUiScreen;
+                row = &list->row;
+                if (list->row != 0) {
+                    *row = list->row - 1;
                     request_bank_zero_sound_event_two();
                     return;
                 }
-                scroll = &list->unk307C;
-                if (list->unk307C != 0) {
-                    *scroll = list->unk307C - 1;
+                scroll = &list->scroll;
+                if (list->scroll != 0) {
+                    *scroll = list->scroll - 1;
                     request_bank_zero_sound_event_two();
                     return;
                 }
             }
             if (repeated & 2) {
-                list2 = D_24B22C;
-                row2 = &list2->unk3076;
-                if (list2->unk3076 != 5) {
-                    if (list2->unk3076 != list2->unk307A - 1) {
-                        *row2 = list2->unk3076 + 1;
+                list2 = gUiScreen;
+                row2 = &list2->row;
+                if (list2->row != 5) {
+                    if (list2->row != list2->entryCount - 1) {
+                        *row2 = list2->row + 1;
                         request_bank_zero_sound_event_two();
                         return;
                     }
                 } else {
-                    scroll2 = &list2->unk307C;
-                    if (list2->unk307C + 5 != list2->unk307A - 1) {
-                        *scroll2 = list2->unk307C + 1;
+                    scroll2 = &list2->scroll;
+                    if (list2->scroll + 5 != list2->entryCount - 1) {
+                        *scroll2 = list2->scroll + 1;
                         request_bank_zero_sound_event_two();
                         return;
                     }
@@ -484,9 +446,9 @@ void update_file_pages_menu(void) {
                 return;
             }
             if (menu->pressed & 0x20) {
-                D_24B22C->unk307F = 0;
+                gUiScreen->page = 0;
                 menu->step++;
-                func_006C6520(D_24B22C->unk3076 + D_24B22C->unk307C);
+                func_006C6520(gUiScreen->row + gUiScreen->scroll);
                 request_bank_zero_sound_event_zero();
                 return;
             }
@@ -502,15 +464,15 @@ void update_file_pages_menu(void) {
                 return;
             }
             if (menu->repeated & 8) {
-                if (D_24B22C->unk307F != D_24B22C->unk307E - 1) {
-                    D_24B22C->unk307F++;
+                if (gUiScreen->page != gUiScreen->pageCount - 1) {
+                    gUiScreen->page++;
                     play_bank_sound_default(0xA, 0);
                     return;
                 }
             }
             if (menu->repeated & 4) {
-                if (D_24B22C->unk307F != 0) {
-                    D_24B22C->unk307F--;
+                if (gUiScreen->page != 0) {
+                    gUiScreen->page--;
                     play_bank_sound_default(0xA, 0);
                 }
             }
@@ -544,7 +506,7 @@ void draw_item_action_buttons(void) {
     if (action == NULL) {
         return;
     }
-    if (D_24B22C->unk3038 < 5) {
+    if (gUiScreen->step < 5) {
         set_font_square_size(0x10);
         set_active_font_packed_rgba(0x80808080);
         box = D_0073FB80;

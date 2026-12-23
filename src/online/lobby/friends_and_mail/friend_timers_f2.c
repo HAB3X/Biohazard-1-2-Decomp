@@ -10,17 +10,11 @@
 #include "capcom/lbnet_proto.h"
 #include "netwk_f2_screens.h"
 #include "netwk_f2_mail.h"
+#include "lobby_friends_and_mail_f2_decls.h"
+#include "friend_timers_f2_decls.h"
 
-typedef struct { u8 unk0[8]; s8 on; u8 unk9; s16 frames; } F2Timer;
-extern F2Timer f2_D_006AE420[50];
-void *memcpy(void *, const void *, unsigned int);
-extern u8 D_006AE410[];
-extern u8 tmp_friend_data[];
 s32 count_nonempty_names(u8 *, s32);
 s32 strncmp(const char *, const char *, u32);
-extern s16 D_006AE418[];
-extern s8 f2_D_0062E23F[];
-extern u8 D_006AE400[];
 
 /* Starts a re-check timer for each friend: the status of a friend is asked again when the timer runs out.
    File 2 only. */

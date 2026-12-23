@@ -5,12 +5,14 @@
 #include "cri.h"
 #include "sce.h"
 #include "options.h"
-
-extern char *D_00216C20[];     /* the font files in ROMDATA.AFS */
-void set_up_main_list_in_own_memory(s32 n, u8 *buf, s32 size, s32 vram);
-void begin_immediate_text_list(void);
-void set_active_font_render_flag(s32 n);
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 byNumber);
+#include "collection_f2.h"
+#include "game_phases_decls.h"
+#include "engine_files_and_disc_decls.h"
+#include "engine_sound_decls.h"
+#include "engine_starting_up_decls.h"
+#include "engine_text_decls.h"
+#include "offline_mode_decls.h"
+#include "geom_decls.h"
 
 /* Sofdec (CRI movie player) start-up parameters: mwPlyInitSfdFx's MwsfdInitPrm */
 typedef struct {
@@ -23,48 +25,18 @@ typedef struct {
 
 void mwPlyInitSfdFx(MwsfdInitPrm *prm);
 
-extern u8 gMovieWork[0x98];
 extern void *gMovie;
-extern f32 D_00239C88;    /* 59.94 Hz */
 
 extern u8 gTextureCache[0x1000];
-extern s32 gAssetKeyBase;
 extern s32 gTextureLoadBuffer;
 extern s32 gTextureListBuffer;
-extern s32 D_0023BB2C;
-extern s32 D_0023BB30;          /* per-frame callbacks registered (font.c) */
-extern void (*D_0029B0D0[8])(void);
-
-/* sceCdCLOCK: the console's real-time clock, BCD */
-typedef struct {
-    u8 stat;
-    u8 second;
-    u8 minute;
-    u8 hour;
-    u8 pad;
-    u8 day;
-    u8 month;
-    u8 year;
-} sceCdCLOCK;
+extern void (*gFrameCallbacks[8])(void);
 
 s32 sceCdReadClock(sceCdCLOCK *clock);
-extern s32 D_00239F98;          /* frames until the next clock read */
-extern sceCdCLOCK D_0023BB88;
-extern u8 D_0023BB28;
-extern u16 D_0023BB9C;
-extern u16 D_0023BBA0;
-s32 init_audio_streams(void);
-void apply_saved_effect_gain(void);
-void reset_saved_settings(void);
-void start_session_options(void);
-extern s32 gRenderPassOpen;          /* drawing open (misc2.c) */
-extern void *D_0023BB50;
 extern u8 gSoundFalloffTables[];
 u32 Vram_AllocBlock(u32 size);    /* GS memory block (vram.c) */
 extern u8 gFullscreenFade[0x20];
 extern u8 gAlphaFade[0x18];
-void init_engine_audio_and_banks(void);
-void set_up_files_and_sound(void);
 
 /* Sets up the movie player (display timing and refresh rate) and clears its work area.
    Both games. */
@@ -101,10 +73,10 @@ void reset_resource_table(void) {
 void clear_frame_callbacks(void) {
     s32 i;
 
-    D_0023BB30 = 0;
+    gFrameCallbackCount = 0;
     D_0023BB2C = 0;
     for (i = 7; i >= 0; i--) {
-        D_0029B0D0[i] = NULL;
+        gFrameCallbacks[i] = NULL;
     }
 }
 
@@ -149,9 +121,9 @@ void reset_game_start_state(void) {
     gRenderPassOpen = 0;
 }
 
-/* Sets the default value of the display setting at D_0023BB50.
+/* Points D_0023BB50 at the sound fall-off tables (gSoundFalloffTables).
    Both games. */
-void func_001B6E70(s32 unused) {
+void Sound_SetFalloffTable(s32 unused) {
     D_0023BB50 = gSoundFalloffTables;
 }
 
@@ -171,13 +143,13 @@ void func_001B28B0(s32 unused) {
 void func_001B28A0(void) {
 }
 
-/* Clears the pause menu's work area.
+/* Clears the full-screen fade's state (gFullscreenFade) to zero.
    Both games. */
 void clear_fullscreen_fade(void) {
     memset(gFullscreenFade, 0, sizeof(gFullscreenFade));
 }
 
-/* Clears the work area of the snapshot module and the pause menu.
+/* Clears both fades: the area fade (gAlphaFade) and the full-screen fade (clear_fullscreen_fade).
    Both games. */
 // src: PAL-SERVER 0x001B3720 GUESS (confidence: low)
 void clear_fade_work(void) {
@@ -185,12 +157,12 @@ void clear_fade_work(void) {
     clear_fullscreen_fade();
 }
 
-/* Starts the game's systems at boot: audio, disc error handling, resources, fonts and the pause work.
+/* Starts the game's systems at boot: audio, disc error handling, resources, fonts and the fades (clear_fade_work).
    Both games. */
 void start_boot_systems(void) {
     init_engine_audio_and_banks();
     set_up_files_and_sound();
-    func_001B6E70(0);
+    Sound_SetFalloffTable(0);
     reset_game_start_state();
     alloc_font_texture_resource();
     func_001B28B0(0);

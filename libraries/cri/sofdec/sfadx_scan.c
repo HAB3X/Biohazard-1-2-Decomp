@@ -5,7 +5,7 @@
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfadx.c. */
 /* likely: SFTIM_GetAudioStartSample, _GetVideoStartSample, _SetStartTime and sfadxt_InsertSilence (high; DW4's code) */
 #define SFTIM_GetAudioStartSample Sofdec_convert_cached_clock118_by_sample_rate_over22500_candidate
-#define SFTIM_GetVideoStartSample Sofdec_choose_available_video_position_pair_and_convert_to_audio_rate_candidate
+#define SFTIM_GetVideoStartSample Sofdec_video_position_in_audio_rate
 #define SFTIM_SetStartTime Sofdec_store_audio_synchronization_position_pair_candidate
 #define sfadxt_InsertSilence Sofdec_audio_insert_zero_encoded_blocks_through_ADXT_child_candidate
 #include "cri/sfdply_ob.h" /* Outbreak's layout */

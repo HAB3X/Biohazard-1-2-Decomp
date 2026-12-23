@@ -1,24 +1,20 @@
 /* FILE 2 ONLY | online > game session > aq_items_f2.c */
 /* NETAQ.BIN (File 2 only): File 2's own copies and extras for the AQ session's room player table (up to four players
-   for each of 128 rooms) and for its shop slots (aq_shop.h). A shop slot is found by an item code: the code's low
-   12 bits name a coded slot, and when they are zero the slot is found by the player in the code's top 4 bits. */
+   for each of 128 rooms) and for its match player slots (aq_shop.h). A match player slot is found by an item code: the
+   code's low 12 bits name a coded slot, and when they are zero the slot is found by the player in the code's top 4
+   bits. */
 #include "common.h"
 #include "aq_shop.h"
+#include "netwk_lobby_screens.h"
+#include "enemy_ai.h"
+#include "gamedecl.h"
+#include "ui_page_cb.h"
+#include "online_game_session_decls.h"
+#include "online_game_session_f2_decls.h"
+#include "aq_items_f2_decls.h"
 
-void *memcpy(void *, const void *, int);
 
 
-extern AQSHOPSLOT lbShop[];
-extern s8 D_00825CF5[];
-extern u8 D_00825410[][4];
-extern u8 D_00825810[][4];
-extern u16 gOptionsRoom[];
-extern u8 gGamePlayerNo[];
-extern s8 gGame[];
-extern u8 D_00476FB2[][0x1100];
-extern s32 D_0024B528;
-
-void enqueue_outgoing_net_message(int chan, u8 *msg, int mode, u8 seq);
 
 /* Moves player a into room `row` (File 1's copy in aq_msg.c does the same). With `on` clear it tells the other
    consoles: when a is this console's player and its room value is under 0x80, it sends message 4 (8 bytes) with
@@ -120,13 +116,13 @@ void repeat_room_announcement(void) {
     }
 }
 
-/* 1 when the code's low 12 bits are not zero and a used coded shop slot holds the code's low byte; the result text
-   then reads the slot's values. 0 otherwise. For a code whose low bits are zero it searches the used uncoded slots
+/* 1 when the code's low 12 bits are not zero and a used coded match player slot holds the code's low byte; the result
+   text then reads the slot's values. 0 otherwise. For a code whose low bits are zero it searches the used uncoded slots
    for the player in the top 4 bits but gives 0 whether it finds one or not: the loop changes nothing, and the code
-   matches only this way. Its sibling copy_shop_slot_data_by_code returns 1 for the same test, so the original may have
+   matches only this way. Its sibling MatchPlayer_GetNamesByCode returns 1 for the same test, so the original may have
    meant 1 here; that is not proven, so it is not marked as a bug.
    File 2 only. */
-s32 is_item_code_in_shop(u16 code) {
+s32 MatchPlayer_HasCode(u16 code) {
     s8 player = (code & 0xF000) >> 12;
     u16 item = code & 0xFFF;
     s32 i;
@@ -147,17 +143,17 @@ s32 is_item_code_in_shop(u16 code) {
     return 0;
 }
 
-/* Copies the name and the 0x10 bytes after it from the used shop slot found by code (by player id when code is 0);
+/* Copies the user id and handle from the used match player slot found by code (by player id when code is 0);
    1 when found.
    File 2 only. */
-s32 copy_shop_slot_data_by_code(s32 id, s32 code, void *name, void *second) {
+s32 MatchPlayer_GetNamesByCode(s32 id, s32 code, void *name, void *second) {
     s32 i;
 
     if ((u16)code == 0) {
         for (i = 0; i < 4; i++) {
             if (lbShop[i].coded == 0 && (s8)id == lbShop[i].id && lbShop[i].used != 0) {
                 memcpy(name, lbShop[i].name, 8);
-                memcpy(second, lbShop[i].second, 0x10);
+                memcpy(second, lbShop[i].handle, 0x10);
                 return 1;
             }
         }
@@ -165,7 +161,7 @@ s32 copy_shop_slot_data_by_code(s32 id, s32 code, void *name, void *second) {
         for (i = 0; i < 4; i++) {
             if (lbShop[i].coded != 0 && (s8)code == lbShop[i].code && lbShop[i].used != 0) {
                 memcpy(name, lbShop[i].name, 8);
-                memcpy(second, lbShop[i].second, 0x10);
+                memcpy(second, lbShop[i].handle, 0x10);
                 return 1;
             }
         }
@@ -173,12 +169,12 @@ s32 copy_shop_slot_data_by_code(s32 id, s32 code, void *name, void *second) {
     return 0;
 }
 
-/* Writes the state of every used shop slot found by code (by player id when code is 0).
+/* Writes the state of every used match player slot found by code (by player id when code is 0).
    File 2 only. */
-void set_shop_slot_state_by_code(s32 state, s32 code, s32 id) {
+void MatchPlayer_SetStateByCode(s32 state, u16 code, s32 id) {
     s32 i;
 
-    if ((u16)code == 0) {
+    if (code == 0) {
         s32 want = (s8)id;
         s32 k = (s8)state;
 
@@ -199,9 +195,9 @@ void set_shop_slot_state_by_code(s32 state, s32 code, s32 id) {
     }
 }
 
-/* The state of the used shop slot found by code (by player id when code is 0), or 0.
+/* The state of the used match player slot found by code (by player id when code is 0), or 0.
    File 2 only. */
-s32 get_shop_slot_state_by_code(s32 id, s32 code) {
+s32 MatchPlayer_GetStateByCode(s32 id, s32 code) {
     s32 i;
 
     if ((u16)code == 0) {

@@ -1,3 +1,4 @@
+/* FILE 1 ONLY | include > zombie_f1.h */
 #ifndef ZOMBIE_F1_H
 #define ZOMBIE_F1_H
 
@@ -10,7 +11,7 @@
 #include "zombie_home.h"
 #include "zombie_script_f1.h"
 
-typedef struct WaitThing WaitThing;
+typedef struct WaitEnemy WaitEnemy;
 
 typedef struct {
     u8 pad0[3452];
@@ -51,39 +52,39 @@ extern s16 D_006E5650[];
 extern EnemySet gEnemySets[];
 extern EnemySetWaitRow D_0071A06E[];
 
-void activate_actor_animation_track_banks(DrawObjFull *o);
+void Actor_SetTrackRestartMarks(DrawObjFull *o);
 /* match: empty parameter list passes u8 link without pointer cast disagreement. */
 void Zombie_FinishRouteToDoor();
-s32 classify_interaction_status_from_room_masks_and_scene_slot_state_candidate(s32 id);
+s32 Switch_GetStatus(s32 id);
 /* match: empty parameter list preserves C89 s16 sign-extension while agreeing with geom.c. */
-f32 func_003400C0();
-f32 func_00340100();
+f32 Angle_Sin16();
+f32 Angle_Cos16();
 f32 Math_SafeSqrt(f32 x);
-s16 func_00346C50(const f32 *from, const f32 *to);
+s16 Geom_HeadingTo(const f32 *a, const f32 *b);
 void Zombie_RunScriptCommand(Thing *t);
-void Zombie_SetWait(WaitThing *t);
+void Zombie_SetWait(WaitEnemy *t);
 void Zombie_SetMotionBlend(Thing *t, s32 motion, s8 start);
 void Enemy_UpdateChaseGoal(Thing *t, s32 a);
 void Enemy_SetEventCode(Thing *t, s32 a);
 /* match: empty parameter list preserves C89 s16 sign-extension while agreeing with collision.c. */
-s32 query_actor_rotated_probe_and_dynamic_two_bit_state_candidate();
+s32 probe_rotated_offset_against_grid();
 u16 random_number(s32 n);
 /* match: empty parameter list passes the third zero argument ignored by sebank.c while agreeing with its definition. */
 void request_spatial_actor_sound_bank12();
-s32 resolve_interaction_pose_through_two_id_banks_candidate(u8 id, Character *t, f32 *pos, s32 *yaw, s32 mode);
+s32 Char_FindPosePlace(u8 id, Character *t, f32 *pos, s32 *yaw, s32 mode);
 void Enemy_EndAction(Thing *t);
 void sample_two_actor_joint_surface_heights_and_approach_incline_angles_candidate();
-void Enemy_EnterState(
+void Enemy_EnterAction(
     Thing *t, s32 act, s32 step);
 s32 Zombie_ChooseActionByTargetHeight(Thing *t);
 void Zombie_ChooseGoToTargetStep(Thing *t);
 s32 Enemy_HasNoHealthAndSetFlagged(Thing *t);
 s32 Zombie_CanChaseTarget(Thing *t);
-void Thing_RotateVector(Thing *t, f32 *in, f32 *out);
-s32 Thing_TakeCandidateTarget(Thing *t);
-s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
+void Actor_RotateVector(Thing *t, f32 *in, f32 *out);
+s32 Enemy_TakeCandidateTarget(Thing *t);
+s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 void Enemy_TurnTowardPoint(Thing *t, f32 *pos, s16 step);
-s32 unpack_linked_interaction_proxy_endpoint_bank_and_id_candidate(u8 id, u8 *a, u8 *b, u8 *c);
+s32 read_zone_link_endpoint(u8 id, u8 *a, u8 *b, u8 *c);
 void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o, s32 mask);
 
 void Zombie_ApproachDetourGoal(Thing *t);
@@ -96,7 +97,7 @@ void Zombie_HoldDoorAndStepToSpot(Thing *t);
 void Zombie_WaitSlopeAndCrossDoor(Thing *t);
 void Zombie_SetMotion(Thing *t, s32 motion, s8 start);
 void Enemy_ResetColour(Thing *t);
-void Enemy_SaveStateAndEndAction(Thing *t);
+void Enemy_SaveOldActionAndEnd(Thing *t);
 
 void Zombie_ChooseBaseAction(Thing *t);
 void Zombie_TickScriptWait(Thing *t);

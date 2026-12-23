@@ -1,57 +1,22 @@
 /* FILE 2 ONLY | online > disc check > inetdnas2_f2.c */
 /* NETDNAS.BIN (File 2): the wrapper that runs DNAS authentication for the game, one step per call. */
 #include "dnas2.h"
+#include "collection_f2.h"
+#include "online_connection_decls.h"
+#include "online_disc_check_decls.h"
+#include "online_disc_check_types.h"
+#include "capcom/net_sockets.h"
+#include "capcom/net_tcp.h"
+#include "online_disc_check_f2_decls.h"
+#include "sony_dnas_decls.h"
+#include "inetdnas2_f2_decls.h"
 
 /* What sceDNAS2InitNoHDD is given: 0x14 bytes. */
-typedef struct DnasInitArg {
-    s32 unk0;
-    void *unk4;
-    s32 unk8;
-    void *unkC;
-    s32 unk10;
-} DnasInitArg;
 
-typedef struct NetInfo {
-    u8 unk0[8];
-    s32 unk8;
-} NetInfo;
 
-extern s32 *CurDevice;
-extern NetInfo *gPadInputPorts;
-extern u8 D_24AB20[8];
-extern s8 D_24B388;
-extern u16 D_24B4E8;     /* calls spent in the current step */
-extern s32 D_24B4EC;     /* the DNS client was set up here */
-extern s32 D_24B4F0;     /* last error */
-extern char MyDomain[];
-extern u8 D_0071FF00[];
-extern char D_0074FF80[]; /* proxy "host:port" */
-extern u8 D_00750080[];   /* the last status seen */
-extern char D_672578[];
-extern char D_672687[];
-
-void *memset(void *dst, int c, u32 n);
-void *memcpy(void *dst, const void *src, u32 n);
 int memcmp(const void *a, const void *b, u32 n);
-void *strncpy(void *dst, const void *src, u32 n);
 u32 strlen(const char *s);
-int atoi(const char *s);
-s32 sceCdDiskReady(s32 mode);
-s32 sceCdStandby(void);
-s32 sceCdSync(s32 mode);
-s32 CpInetDnsDispose(void);
-s32 CpInetDnsInitialize(char *domain, s32 primary, s32 secondary);
-s32 CpInetInterfaceProblemEnable(s32 on);
-void CpInetHttpResolvCacheInitialize(void);
-void CpInetHttpInitialize(void);
-void InetDnsSetAll(void);
 s32 sceDNAS2InitNoHDD(DnasInitArg *arg, s32 arg1, void *arg2, void *arg3, s32 arg4);
-s32 sceDNAS2AuthInstall(void);
-s32 sceDNAS2AuthNetStart(void);
-s32 sceDNAS2Shutdown(void);
-s32 sceDNAS2Abort(void);
-s32 sceDNAS2GetStatus(DnasStatus *status);
-s32 sceDNAS2SetProxy(s32 mode, const char *host, u16 port);
 
 s32 func_006AF0B0(s8 *step, s16 *time, s16 *progress, s32 install);
 

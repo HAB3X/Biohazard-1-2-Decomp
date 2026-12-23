@@ -2,6 +2,7 @@ _start = 0x00100008; // type:func
 sceCdCallback = 0x00100230; // type:func
 // Sony libc (identified by behaviour; see src/engine/cdfile.c)
 sprintf = 0x0010A570; // type:func
+// src: DOTR src/sdk/newlib_3.c strcat
 strcat = 0x0010A8F8; // type:func
 strcpy = 0x0010AD00; // type:func
 strlen = 0x0010AE98; // type:func
@@ -133,7 +134,9 @@ scePad2CreateSocket = 0x001800B8; // type:func
 scePad2DeleteSocket = 0x001801C0; // type:func
 sceDbcInit = 0x00188440; // type:func
 sceDbcEnd = 0x00188680; // type:func
+// src: DOTR src/sdk/newlib_3.c strcmp
 strcmp = 0x0010ABB8; // type:func
+// src: DOTR src/sdk/newlib_3.c strncpy
 strncpy = 0x0010B338; // type:func
 strtok = 0x0010C538; // type:func
 // Sony SIF RPC
@@ -210,6 +213,7 @@ mwPlyRelCurFrm = 0x0015E088; // type:func
 mwPlyStartAfs = 0x0015F250; // type:func
 mwPlyGetPlyInf = 0x00160558; // type:func
 mwPlyStartSeamless = 0x00162310; // type:func
+// src: STRING "E1122641: mwPlySetLpFlg: handle is invalid." (CRI's error text in the game; MH1 and CFE's newer CRI call it mwPlySetSeamlessLp)
 mwPlySetLpFlg = 0x001623A0; // type:func
 mwPlyReleaseSeamless = 0x001624E8; // type:func
 mwPlyEntryAfs = 0x00162548; // type:func
@@ -762,8 +766,8 @@ mc_act_delete = 0x001BF230; // type:func
 McActConChk = 0x001BF5C0; // type:func
 // src: MH1 0x00280D30
 McActNewChk = 0x001BF5F0; // type:func
-// src: MH1 0x00225EE0
-PlComebackCameraRequest = 0x001C3BC0; // type:func
+// src: BEHAVIOUR plays the cursor sound; the earlier MH1 pairing (PlComebackCameraRequest) matched only a one-call wrapper's shape (blind readings rounds 1 and 2)
+Sound_PlayCursor = 0x001C3BC0; // type:func
 // src: MH1 0x00233B10
 Ave_SifBindRpc = 0x001C3BD0; // type:func
 // src: MH1 0x00233BE0
@@ -1344,6 +1348,8 @@ CurDevice = 0x0023BC54;
 gNetHostCacheNext = 0x0023BC58;
 // src: MH1
 Ppp_dial_param = 0x0023BC60;
+// src: MH1-SYM Ppp_start_param follows Ppp_dial_param (size 8) as in MH1's symbol table; prot_00 gives it to CpInetPppStart
+Ppp_start_param = 0x0023BC68;
 // src: MH2 0x00581988
 gUsbKbReady = 0x0023BC88;
 // src: MH2 0x0020CD10
@@ -1467,12 +1473,17 @@ InetSys = 0x0031F860;
 DeviceWork = 0x0031FD70;
 // src: MH2 0x0059CC40
 gNetHostCache = 0x00320150;
+// src: MH1-SYM Ppp_serial_param (size 0xA) and Ppp_open_param (size 0x20) come before Ppp_connection_param as in MH1's symbol table; prot_00 fills them as MH2's NetPppConf.opts and .dial
+Ppp_serial_param = 0x00320970;
+Ppp_open_param = 0x00320980;
 // src: MH1
 Ppp_connection_param = 0x003209A0;
 // src: MH2 0x00581A60
 gUsbKbInfo = 0x00322630;
 // src: MH1-SYM 0x001963F8
 _sceCd_cd_callback = 0x00100298; // type:func
+_sceCd_cbLoop = 0x00100338; // type:func
+sceCdInitEeCB = 0x00100408; // type:func
 // src: MH1-SYM 0x00196638
 _sceCd_cd_read_intr = 0x001004D8; // type:func
 // src: MH1-SYM 0x001966F0
@@ -1545,11 +1556,11 @@ sceDmaPause = 0x00103758; // type:func
 sceDmaRestart = 0x001037F0; // type:func
 // src: MH1-SYM 0x00199810
 atol = 0x00103848; // type:func
-// src: MH1-SYM 0x00199830
+// MH1's table has bsearch at the paired place (0x00199830); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 Libc_Bsearch = 0x00103868; // type:func
 // src: MH1-SYM 0x00199900
 bzero = 0x00103938; // type:func
-// src: MH1-SYM 0x00199938
+// MH1's table has calloc at the paired place (0x00199938); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 Libc_Calloc = 0x00103970; // type:func
 // src: MH1-SYM 0x001999A0
 _calloc_r = 0x001039D8; // type:func
@@ -1571,7 +1582,7 @@ Libc_Exit = 0x00104FA0; // type:func
 fclose = 0x00105050; // type:func
 // src: MH1-SYM 0x0019B118
 fflush = 0x00105150; // type:func
-// src: MH1-SYM 0x0019B230
+// MH1's table has fgets at the paired place (0x0019B230); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 Libc_Fgets = 0x00105268; // type:func
 // src: MH1-SYM 0x0019B368
 std = 0x001053A0; // type:func
@@ -1583,13 +1594,13 @@ __sfp = 0x00105478; // type:func
 _cleanup_r = 0x00105570; // type:func
 // src: MH1-SYM 0x0019B578
 __sinit = 0x001055B0; // type:func
-// src: MH1-SYM 0x0019B660
+// MH1's table has __sflags at the paired place (0x0019B660); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 Newlib_Sflags = 0x00105640; // type:func
-// src: MH1-SYM 0x0019B718
+// MH1's table has _fopen_r at the paired place (0x0019B718); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 Newlib_FopenR = 0x001056F8; // type:func
 // src: MH1-SYM 0x0019B7F8
 fopen = 0x001057D8; // type:func
-// src: MH1-SYM 0x0019B820
+// MH1's table has fprintf at the paired place (0x0019B820); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 Libc_Fiprintf = 0x00105800; // type:func
 // src: MH1-SYM 0x0019B878
 fread = 0x00105858; // type:func
@@ -1607,7 +1618,7 @@ Libc_Ftell = 0x001062F0; // type:func
 __sfvwrite = 0x001063F8; // type:func
 // src: MH1-SYM 0x0019C7F8
 _fwalk = 0x001067D8; // type:func
-// src: MH1-SYM 0x0019C890
+// MH1's table has fwrite at the paired place (0x0019C890); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 Libc_Fwrite = 0x00106870; // type:func
 // src: MH1-SYM 0x0019C918
 _findenv = 0x001068F8; // type:func
@@ -1681,7 +1692,7 @@ _d2b = 0x00108BE8; // type:func
 _ratio = 0x00108D70; // type:func
 // src: MH1-SYM 0x0019EE60
 _mprec_log10 = 0x00108E40; // type:func
-// src: MH1-SYM 0x0019EED0
+// MH1's table has _open_r at the paired place (0x0019EED0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 Newlib_OpenR = 0x00108EB0; // type:func
 // src: MH1-SYM 0x0019EF30
 _printf_r = 0x00108F10; // type:func
@@ -1767,8 +1778,8 @@ exponent = 0x0010E750; // type:func
 __svfscanf = 0x0010E830; // type:func
 // src: MH1-SYM 0x001A6750
 __sccl = 0x0010F4C0; // type:func
-// src: MH1-SYM 0x001A68A8
-Newlib_VsprintfR = 0x0010F618; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001A68A8 has the same name (f1 main 0010F618, f2 main 0010F580; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name Newlib_VsprintfR
+vsprintf_r = 0x0010F618; // type:func
 // src: MH1-SYM 0x001A6900
 _write_r = 0x0010F670; // type:func
 // src: MH1-SYM 0x001A6960
@@ -2023,7 +2034,7 @@ fstat = 0x00114B18; // type:func
 getpid = 0x00114B30; // type:func
 // src: MH1-SYM 0x00254EF8
 kill = 0x00114B38; // type:func
-// src: MH1-SYM 0x00254F20
+// MH1's table has stat at the paired place (0x00254F20); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 stat_glue = 0x00114B60; // type:func
 // src: MH1-SYM 0x00254F48
 unlink = 0x00114B88; // type:func
@@ -2407,8 +2418,8 @@ iStopTimerCounter = 0x0011E908; // type:func
 StopTimerCounter = 0x0011E9D0; // type:func
 // src: MH1-SYM 0x0025EDE0
 SetTimerCount = 0x0011EA20; // type:func
-// src: MH1-SYM 0x0025EEB0
-isceTimerGetBaseTime = 0x0011EAF0; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x0025EEB0 has the same name (f1 main 0011EAF0, f2 main 0011EA70; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name isceTimerGetBaseTime
+iGetTimerBaseTime = 0x0011EAF0; // type:func
 // src: MH1-SYM 0x0025EEF8
 GetTimerBaseTime = 0x0011EB38; // type:func
 // src: MH1-SYM 0x0025EF48
@@ -2427,8 +2438,8 @@ TimerUSec2BusClock = 0x0011EE68; // type:func
 TimerBusClock2Freq = 0x0011EED8; // type:func
 // src: MH1-SYM 0x0025F2F0
 TimerFreq2BusClock = 0x0011EF30; // type:func
-// src: MH1-SYM 0x0025F328
-_sceTimerAlarmInit = 0x0011EF68; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x0025F328 has the same name (f1 main 0011EF68, f2 main 0011EEE8; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name _sceTimerAlarmInit
+_InitAlarm = 0x0011EF68; // type:func
 // src: MH1-SYM 0x0025F378
 AlarmHandler = 0x0011EFB8; // type:func
 // src: MH1-SYM 0x0025F3D8
@@ -2561,7 +2572,7 @@ ADXB_ExecOneAu8 = 0x00123E98; // type:func
 ADXB_ExecOneAuUlaw = 0x00124018; // type:func
 // src: MH1-SYM 0x001F5370
 ADXB_ExecOneAu = 0x001241C0; // type:func
-// src: MH1-SYM 0x001F53B0
+// MH1's table has SKG_NopFunc at the paired place (0x001F53B0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 ADXKEY_NopFunc = 0x00124200; // type:func
 // src: MH1-SYM 0x001F5448
 SKG_GenerateKey = 0x00124298; // type:func
@@ -2871,10 +2882,10 @@ ADXT_ReleaseSeamless = 0x0012A628; // type:func
 ADXT_GetNumFiles = 0x0012A630; // type:func
 // src: MH1-SYM 0x001FB918
 ADXT_ResetEntry = 0x0012A668; // type:func
-// src: MH1-SYM 0x001FB958
-_adxm_lock = 0x0012A6A8; // type:func
-// src: MH1-SYM 0x001FB9E0
-_adxm_unlock = 0x0012A730; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001FB958 has the same name (f1 main 0012A6A8, f2 main 0012A628; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name _adxm_lock
+adxm_lock = 0x0012A6A8; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001FB9E0 has the same name (f1 main 0012A730, f2 main 0012A6B0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name _adxm_unlock
+adxm_unlock = 0x0012A730; // type:func
 // src: MH1-SYM 0x001FBA50
 adxm_goto_svr_border = 0x0012A7A0; // type:func
 // src: MH1-SYM 0x001FBB28
@@ -2893,8 +2904,8 @@ adxm_vsync_proc = 0x0012A9D0; // type:func
 adxm_fs_proc = 0x0012AAB0; // type:func
 // src: MH1-SYM 0x001FBE40
 adxm_mwidle_proc = 0x0012AB90; // type:func
-// src: MH1-SYM 0x001FBF50
-adxm_usridle_thrd = 0x0012ACA0; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001FBF50 has the same name (f1 main 0012ACA0, f2 main 0012AC20; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name adxm_usridle_thrd
+adxm_usridle_proc = 0x0012ACA0; // type:func
 // src: MH1-SYM 0x001FC028
 adxm_iWakeupThread = 0x0012AD78; // type:func
 // src: MH1-SYM 0x001FC078
@@ -2979,14 +2990,14 @@ ADXPS2_GetNumRoomSjtmp = 0x0012C260; // type:func
 ADXPS2_GetNumDataSjiop = 0x0012C2A0; // type:func
 // src: MH1-SYM 0x001FD5D8
 ADXPS2_GetNumRoomSjiop = 0x0012C2D8; // type:func
-// src: MH1-SYM 0x001FD610
+// MH1's table has ADXPS2_RestoreIopSnd at the paired place (0x001FD610); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 ADXPS2_SendOutMode = 0x0012C310; // type:func
 // src: MH1-SYM 0x001FD628
 ADXPS2_BeginDolbyDigital = 0x0012C328; // type:func
 // src: MH1-SYM 0x001FD640
 ADXPS2_EndDolbyDigital = 0x0012C340; // type:func
-// src: MH1-SYM 0x001FD658
-ADXPS2_RestoreIopSnd = 0x0012C358; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001FD658 has the same name (f1 main 0012C358; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name ADXPS2_RestoreIopSnd
+ADXPS2_SetStmType = 0x0012C358; // type:func
 // src: MH1-SYM 0x001FD670
 ADXRNA_Init = 0x0012C370; // type:func
 // src: MH1-SYM 0x001FD688
@@ -3291,8 +3302,8 @@ ADXSJE_ExecHndl = 0x0012FD38; // type:func
 ADXSJE_ExecServer = 0x0012FD78; // type:func
 // src: MH1-SYM 0x002011C8
 ADXT_SetupRtimeNumStm = 0x0012FDD8; // type:func
-// src: MH1-SYM 0x002011D8
-ADXSTMF_SetRtimNum = 0x0012FDE8; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x002011D8 has the same name (f1 main 0012FDE8, f2 main 0012FD68; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name ADXSTMF_SetRtimNum
+ADXT_SetupNrmlNumStm = 0x0012FDE8; // type:func
 // src: MH1-SYM 0x00201228
 ADXSTM_Reset = 0x0012FE38; // type:func
 // src: MH1-SYM 0x00201230
@@ -3333,8 +3344,8 @@ ADXSTM_SetEos = 0x001304E8; // type:func
 adxstm_sj_internal_error = 0x00130528; // type:func
 // src: MH1-SYM 0x00201DD0
 ADXSTM_ExecServer = 0x00130A88; // type:func
-// src: MH1-SYM 0x00201E50
-ADXSTM_GetCurSct = 0x00130B08; // type:func
+// MH1's table has ADXSTM_GetCurOfst at the paired place (0x00201E50); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
+ADXSTM_GetCurSct = 0x00130B08; // type:func guess
 // src: MH1-SYM 0x00201E98
 ADXSTM_GetSj = 0x00130B50; // type:func
 // src: MH1-SYM 0x00201EA0
@@ -3365,8 +3376,8 @@ ADXT_SetNumRetry = 0x00130D10; // type:func
 ADXSTM_GetReadFlg = 0x00130D20; // type:func
 // src: MH1-SYM 0x00202100
 adxps2_err_dvd = 0x00130DB0; // type:func
-// src: MH1-SYM 0x00202280
-ADXPS2_LoadFcacheDvdMem = 0x00130F30; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x00202280 has the same name (f1 main 00130F30, f2 main 00130EB0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name ADXPS2_LoadFcacheDvdMem
+ADXPS2_SetFcacheDvd = 0x00130F30; // type:func
 // src: MH1-SYM 0x002022E8
 ADXPS2_SetRdModeDvd = 0x00130F98; // type:func
 // src: MH1-SYM 0x00202350
@@ -3375,8 +3386,8 @@ ADXPS2_IsExistFcacheDvd = 0x00131000; // type:func
 ADXPS2_SetDvdLayer = 0x00131018; // type:func
 // src: MH1-SYM 0x00202380
 ADXPS2_GetDvdLayer = 0x00131030; // type:func
-// src: MH1-SYM 0x00202398
-ADXPS2_SeekDvd = 0x00131048; // type:func
+// MH1's table has ADXPS2_SetDvdSeekPos at the paired place (0x00202398); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
+ADXPS2_SeekDvd = 0x00131048; // type:func guess
 // src: MH1-SYM 0x002023B0
 adxps2_err_host = 0x00131060; // type:func
 // src: MH1-SYM 0x00202508
@@ -3431,7 +3442,7 @@ ADXT_GetOutBalance = 0x001324C8; // type:func
 ADXT_GetOutVol = 0x00132560; // type:func
 // src: MH1-SYM 0x002039A0
 ADXT_GetDefOutVol = 0x00132590; // type:func
-// src: MH1-SYM 0x002039C0
+// MH1's table has ADXT_GetDefOutPan at the paired place (0x002039C0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 ADXT_GetDefPan = 0x001325B0; // type:func
 // src: MH1-SYM 0x002039E0
 ADXT_GetDataId = 0x001325D0; // type:func
@@ -3453,7 +3464,7 @@ ADXT_SetAutoRcvr = 0x00132908; // type:func
 ADXT_IsCompleted = 0x00132910; // type:func
 // src: MH1-SYM 0x00203D58
 ADXT_ExecServer = 0x00132948; // type:func
-// src: MH1-SYM 0x00203E28
+// MH1's table has ADXT_ExecDecServer at the paired place (0x00203E28); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 ADXT_ExecSvr = 0x00132A18; // type:func
 // src: MH1-SYM 0x00203E40
 ADXT_GetErrCode = 0x00132A30; // type:func
@@ -3467,7 +3478,7 @@ ADXT_SetLpFlg = 0x00132AD0; // type:func
 ADXT_GetInputSj = 0x00132B00; // type:func
 // src: MH1-SYM 0x002040D0
 ADXT_GetStatPause = 0x00132CC0; // type:func
-// src: MH1-SYM 0x00204100
+// MH1's table has ADXT_PauseAll at the paired place (0x00204100); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 ADXT_SetOutMode = 0x00132CF0; // type:func
 // src: MH1-SYM 0x00204118
 ADXT_GetStatPauseAll = 0x00132D08; // type:func
@@ -3945,8 +3956,8 @@ htCiExecHndl = 0x0013AE50; // type:func
 htCiExecServer = 0x0013AF18; // type:func
 // src: MH1-SYM 0x0020C438
 htCiEntryErrFunc = 0x0013AF90; // type:func
-// src: MH1-SYM 0x0020C450
-htCiIsExistFileOnHost = 0x0013AFA8; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x0020C450 has the same name (f1 main 0013AFA8, f2 main 0013AF28; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name htCiIsExistFileOnHost
+htCiIsExistFile = 0x0013AFA8; // type:func
 // src: MH1-SYM 0x0020C4F0
 htCiGetFileSize = 0x0013B048; // type:func
 // src: MH1-SYM 0x0020C518
@@ -4093,8 +4104,8 @@ LSC_Finish = 0x0013D358; // type:func
 lsc_StatWait = 0x0013D418; // type:func
 // src: MH1-SYM 0x0020E9E8
 lsc_StatRead = 0x0013D540; // type:func
-// src: MH1-SYM 0x0020EA98
-lsc_EndStm = 0x0013D5F0; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x0020EA98 has the same name (f1 main 0013D5F0, f2 main 0013D570; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name lsc_EndStm
+lsc_StatEnd = 0x0013D5F0; // type:func
 // src: MH1-SYM 0x0020EBA0
 lsc_ExecHndl = 0x0013D6F8; // type:func
 // src: MH1-SYM 0x0020F938
@@ -4109,16 +4120,16 @@ ps2rna_release_psj = 0x0013DCD8; // type:func
 ps2rna_rcvcbf = 0x0013DCE0; // type:func
 // src: MH1-SYM 0x002100F8
 PS2RNA_Init = 0x0013DFF8; // type:func
-// src: MH1-SYM 0x002103A8
-PS2RNA_SendOutMode = 0x0013E2A8; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x002103A8 has the same name (f1 main 0013E2A8, f2 main 0013E228; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name PS2RNA_SendOutMode
+PS2RNA_RestoreIopSnd = 0x0013E2A8; // type:func
 // src: MH1-SYM 0x00210418
 PS2RNA_FinishIopSnd = 0x0013E300; // type:func
-// src: MH1-SYM 0x00210440
-PS2RNA_StartAux = 0x0013E328; // type:func
-// src: MH1-SYM 0x00210498
-PS2RNA_StopAux = 0x0013E380; // type:func
-// src: MH1-SYM 0x002104E0
-PS2RNA_SetAuxSw = 0x0013E3C8; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x00210440 has the same name (f1 main 0013E328, f2 main 0013E2A8; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name PS2RNA_StartAux
+PS2RNA_SetupDolby = 0x0013E328; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x00210498 has the same name (f1 main 0013E380, f2 main 0013E300; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name PS2RNA_StopAux
+PS2RNA_ShutdownDolby = 0x0013E380; // type:func
+// MH1's table has PS2RNA_SetStmType at the paired place (0x002104E0); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
+PS2RNA_SetAuxSw = 0x0013E3C8; // type:func guess
 // src: MH1-SYM 0x00210518
 PS2RNA_Finish = 0x0013E400; // type:func
 // src: MH1-SYM 0x00210918
@@ -4169,18 +4180,18 @@ PS2RNA_DiscardData = 0x0013EE98; // type:func
 PS2RNA_SetTotalNumSmpl = 0x0013EEC0; // type:func
 // src: MH1-SYM 0x00211090
 PS2RNA_SetStmHdInfo = 0x0013EEE0; // type:func
-// src: MH1-SYM 0x002110B8
-PS2RNA_GetSjUni = 0x0013EF08; // type:func
-// src: MH1-SYM 0x002110D0
-PS2RNA_GetSjRmt = 0x0013EF20; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x002110B8 has the same name (f1 main 0013EF08, f2 main 0013EE88; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name PS2RNA_GetSjUni
+PS2RNA_GetSjtmp = 0x0013EF08; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x002110D0 has the same name (f1 main 0013EF20, f2 main 0013EEA0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name PS2RNA_GetSjRmt
+PS2RNA_GetSjiop = 0x0013EF20; // type:func
 // src: MH1-SYM 0x002110E8
 RNACRS_Init = 0x0013EF38; // type:func
-// src: MH1-SYM 0x002110F8
+// MH1's table has RNACRS_Finish at the paired place (0x002110F8); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 SJCRS_Finish = 0x0013EF48; // type:func
-// src: MH1-SYM 0x00211108
-SJCRS_BeginSvr = 0x0013EF58; // type:func
-// src: MH1-SYM 0x00211120
-SJCRS_EndSvr = 0x0013EF70; // type:func
+// MH1's table has RNACRS_Lock at the paired place (0x00211108); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
+SJCRS_BeginSvr = 0x0013EF58; // type:func guess
+// MH1's table has RNACRS_Unlock at the paired place (0x00211120); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
+SJCRS_EndSvr = 0x0013EF70; // type:func guess
 // src: MH1-SYM 0x00211138
 SJCRS_Init = 0x0013EF88; // type:func
 // src: MH1-SYM 0x00211148
@@ -4369,8 +4380,8 @@ SVM_UnlockSync = 0x001414D0; // type:func
 SVM_UnlockRsc = 0x001414E8; // type:func
 // src: MH1-SYM 0x002136B0
 SVM_UnlockThrd = 0x00141500; // type:func
-// src: MH1-SYM 0x002136C8
-SVM_UnlockUsr = 0x00141518; // type:func
+// MH1's table has SVM_UnlockEtc at the paired place (0x002136C8); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
+SVM_UnlockUsr = 0x00141518; // type:func guess
 // src: MH1-SYM 0x002136E0
 SVM_GetLockType = 0x00141530; // type:func
 // src: MH1-SYM 0x002136F0
@@ -4409,8 +4420,8 @@ SVM_ExecSvrVint = 0x00141CD0; // type:func
 SVM_ExecSvrUsrVsync = 0x00141CE8; // type:func
 // src: MH1-SYM 0x00213EB0
 SVM_ExecSvrVsync = 0x00141D00; // type:func
-// src: MH1-SYM 0x00213EC8
-SVM_ExecSvrVsync1 = 0x00141D18; // type:func
+// MH1's table has SVM_ExecSvrUhigh at the paired place (0x00213EC8); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
+SVM_ExecSvrVsync1 = 0x00141D18; // type:func guess
 // src: MH1-SYM 0x00213EE0
 SVM_ExecSvrFs = 0x00141D30; // type:func
 // src: MH1-SYM 0x00213EF8
@@ -4553,10 +4564,10 @@ _pictureTimeStamp = 0x001469A0; // type:func
 _outputFrame = 0x00146B18; // type:func
 // src: MH1-SYM 0x001B5A08
 _outputFieldPair = 0x00146C28; // type:func
-// src: MH1-SYM 0x001B5BC0
-_dmaRefImage = 0x00146DE0; // type:func
-// src: MH1-SYM 0x001B5D30
-_sprClear = 0x00146F50; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001B5BC0 has the same name (f1 main 00146DE0, f2 main 00146D60; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name _dmaRefImage
+dmaRefImage = 0x00146DE0; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001B5D30 has the same name (f1 main 00146F50, f2 main 00146ED0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name _sprClear
+receiveDataFromIPU = 0x00146F50; // type:func
 // src: MH1-SYM 0x001B5DB8
 _doCSC = 0x00146FD8; // type:func
 // src: MH1-SYM 0x001B5EE0
@@ -4671,31 +4682,31 @@ _sequenceExtension = 0x00148CB8; // type:func
 _sequenceDisplayExtension = 0x00148DE8; // type:func
 // src: MH1-SYM 0x001B7C58
 _sequenceScalableExtension = 0x00148E78; // type:func
-// src: MH1-SYM 0x001B7C68
-_unknownExtension = 0x00148E88; // type:func
+// MH1's table has _unknown_extension at the paired place (0x001B7C68); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
+_unknownExtension = 0x00148E88; // type:func guess
 // src: MH1-SYM 0x001B7C78
 _pictureSpatialScalableExtension = 0x00148E98; // type:func
 // src: MH1-SYM 0x001BDB68
 CFT_Init = 0x00148F08; // type:func
 // src: MH1-SYM 0x001BDBA0
 CFT_Finish = 0x00148F40; // type:func
-// src: MH1-SYM 0x001BDBA8
+// MH1's table has CFT_GetLibWorkPtr at the paired place (0x001BDBA8); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 CFT_GetVersionStr = 0x00148F48; // type:func
 // src: MH1-SYM 0x001BDBB8
 CFT_SetMaxAlpha = 0x00148F58; // type:func
 // src: MH1-SYM 0x001BDBE0
 CFT_GetMaxAlpha = 0x00148F80; // type:func
-// src: MH1-SYM 0x001BDC00
-CFT_Ycc420rgbToArgb8888 = 0x00148FA0; // type:func
-// src: MH1-SYM 0x001BDC08
-CFT_Ycc420plnToYcc422pix2 = 0x00148FA8; // type:func
-// src: MH1-SYM 0x001BDC10
-CFT_Ycc420plnToY84C44 = 0x00148FB0; // type:func
-// src: MH1-SYM 0x001BDC18
-CFT_InitYcc420mbToArgb8888 = 0x00148FB8; // type:func
-// src: MH1-SYM 0x001BDC20
-// src: MH1-SYM 0x001BDC28
-// src: MH1-SYM 0x001BDC30
+// MH1's table has CFT_InitYcc420plnToArgb8888 at the paired place (0x001BDC00); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
+CFT_Ycc420rgbToArgb8888 = 0x00148FA0; // type:func guess
+// MH1's table has CFT_Ycc420plnToArgb8888 at the paired place (0x001BDC08); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
+CFT_Ycc420plnToYcc422pix2 = 0x00148FA8; // type:func guess
+// MH1's table has CFT_Ycc420plnToArgb8888UserTable at the paired place (0x001BDC10); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
+CFT_Ycc420plnToY84C44 = 0x00148FB0; // type:func guess
+// MH1's table has CFT_Ycc420rgbToArgb8888 at the paired place (0x001BDC18); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
+CFT_InitYcc420mbToArgb8888 = 0x00148FB8; // type:func guess
+// MH1's table has CFT_Ycc420plnToYcc422pix2 at the paired place (0x001BDC20); not shown to be ours: its code was not compared with ours.
+// MH1's table has CFT_Ycc420plnToY84C44 at the paired place (0x001BDC28); not shown to be ours: its code was not compared with ours.
+// MH1's table has CFT_InitYcc420mbToArgb8888 at the paired place (0x001BDC30); not shown to be ours: its code was not compared with ours.
 func_00148FD0 = 0x00148FD0; // type:func
 // src: MH1-SYM 0x001BDC38
 CFT_Ycc420mbToYcc422pix2 = 0x00148FD8; // type:func
@@ -4703,9 +4714,9 @@ CFT_Ycc420mbToYcc422pix2 = 0x00148FD8; // type:func
 CFT_Argb420ToArgb8 = 0x00148FE0; // type:func
 // src: MH1-SYM 0x001BDC48
 CFT_Ycc420plnToA3V = 0x00148FE8; // type:func
+// MH1's table has CFT_Ycc420plnToA256UserTable at the paired place (0x001BDC58); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
 // src: MH1-SYM 0x001BDC50
-// src: MH1-SYM 0x001BDC58
-CFT_Ycc420plnToA256V = 0x00148FF8; // type:func
+CFT_Ycc420plnToA256V = 0x00148FF8; // type:func guess
 // src: MH1-SYM 0x001BDC60
 CFT_Ycc420plnToZ16 = 0x00149000; // type:func
 // src: MH1-SYM 0x001BDC68
@@ -4726,8 +4737,8 @@ CFT_Ycc420mbToArgb8888mbUserTable = 0x0014F410; // type:func
 CFT_Ycc420mbToArgb8888 = 0x0014F508; // type:func
 // src: MH1-SYM 0x001C4188
 CFT_Ycc420mbToArgb8888UserTable = 0x0014F528; // type:func
-// src: MH1-SYM 0x001C42A8
-cft_MakeYccTbl = 0x0014F648; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001C42A8 has the same name (f1 main 0014F648, f2 main 0014F5C8; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name cft_MakeYccTbl
+CFT_MakeArgb8888AlpLumiTbl = 0x0014F648; // type:func
 // src: MH1-SYM 0x001C4578
 CFT_MakeArgb8888Alp3Tbl = 0x0014F918; // type:func
 // src: MH1-SYM 0x001C4828
@@ -4736,31 +4747,31 @@ CFT_MakeYcc422ColAdjTbl = 0x0014FBC8; // type:func
 CFT_MakeArgb8888ColAdjTbl = 0x0014FBD0; // type:func
 // src: MH1-SYM 0x001C48E8
 CFT_Ycc420plnToYcc422pix2UserTable = 0x0014FC88; // type:func
-// src: MH1-SYM 0x001C48F0
-cft_MergeArgb8888mbAlpha = 0x0014FC90; // type:func
-// src: MH1-SYM 0x001C49A0
-cft_CopyMbAlphaToArgb8888 = 0x0014FD40; // type:func
-// src: MH1-SYM 0x001C4AB0
-cft_CopyMbAlphaToArgb8888mb = 0x0014FE50; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001C48F0 has the same name (f1 main 0014FC90, f2 main 0014FC10; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name cft_MergeArgb8888mbAlpha
+CFT_Argb8888mbToA256V = 0x0014FC90; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001C49A0 has the same name (f1 main 0014FD40, f2 main 0014FCC0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name cft_CopyMbAlphaToArgb8888
+CFT_Ycc420mbToA256UserTable = 0x0014FD40; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001C4AB0 has the same name (f1 main 0014FE50, f2 main 0014FDD0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name cft_CopyMbAlphaToArgb8888mb
+CFT_Ycc420mbToA256mbUserTable = 0x0014FE50; // type:func
 // src: MH1-SYM 0x001C4B88
 UTY_CmpTime = 0x0014FF28; // type:func
-// src: MH1-SYM 0x001C4BD0
+// MH1's table has M2V_IsSetup at the paired place (0x001C4BD0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 mpvhook_IsInstalled = 0x0014FF70; // type:func
-// src: MH1-SYM 0x001C4BE0
-mpvhook_GetVersionStr = 0x0014FF80; // type:func
-// src: MH1-SYM 0x001C4C10
-// src: MH1-SYM 0x001C4C38
-// src: MH1-SYM 0x001C4C60
-// src: MH1-SYM 0x001C4C90
-// src: MH1-SYM 0x001C4CB8
-// src: MH1-SYM 0x001C4CE0
-// src: MH1-SYM 0x001C4D08
+// MH1's table has M2V_GetVersionStr at the paired place (0x001C4BE0); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
+mpvhook_GetVersionStr = 0x0014FF80; // type:func guess
+// MH1's table has M2V_Init at the paired place (0x001C4C10); not shown to be ours: another library build's name; ours comes from the library C this builds from.
+// MH1's table has M2V_Finish at the paired place (0x001C4C38); not shown to be ours: another library build's name; ours comes from the library C this builds from.
+// MH1's table has M2V_Create at the paired place (0x001C4C60); not shown to be ours: another library build's name; ours comes from the library C this builds from.
+// MH1's table has M2V_Destroy at the paired place (0x001C4C90); not shown to be ours: another library build's name; ours comes from the library C this builds from.
+// MH1's table has M2V_MbCbFn at the paired place (0x001C4CB8); not shown to be ours: another library build's name; ours comes from the library C this builds from.
+// MH1's table has M2V_SetCond at the paired place (0x001C4CE0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
+// MH1's table has M2V_SetErrFunc at the paired place (0x001C4D08); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 mpvhook_SetErrFunc = 0x001500A8; // type:func
-// src: MH1-SYM 0x001C4D30
+// MH1's table has M2V_GetErrInf at the paired place (0x001C4D30); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 mpvhook_GetErrInf = 0x001500D0; // type:func
-// src: MH1-SYM 0x001C4D58
+// MH1's table has M2V_DecodeFrm at the paired place (0x001C4D58); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 mpvhook_DecodeFrm = 0x001500F8; // type:func
-// src: MH1-SYM 0x001C4D80
+// MH1's table has M2V_SkipFrm at the paired place (0x001C4D80); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 mpvhook_SkipFrm = 0x00150120; // type:func
 // src: MH1-SYM 0x001C4DA8
 M2V_SetUsrSj = 0x00150148; // type:func
@@ -4814,12 +4825,12 @@ m2vhdec_ParseSj = 0x00150980; // type:func
 resetQuantiserMatrix = 0x00150B40; // type:func
 // src: MH1-SYM 0x001C57F8
 calcHvSize = 0x00150B48; // type:func
-// src: MH1-SYM 0x001C58C0
+// MH1's table has calcDarSar at the paired place (0x001C58C0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 // src: MH1-SYM 0x001C5A60
 calcNumberOfFrameCentreOffsets = 0x00150DB0; // type:func
 // src: MH1-SYM 0x001C5AB0
 calcPictureCodingExt = 0x00150E00; // type:func
-// src: MH1-SYM 0x001C5B20
+// MH1's table has calcQuantMatrix at the paired place (0x001C5B20); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 calcDarSar = 0x00150E70; // type:func
 // src: MH1-SYM 0x001C5B28
 parseShc = 0x00150E78; // type:func
@@ -4835,32 +4846,32 @@ parseEsc = 0x00151A00; // type:func
 parseGsc = 0x001549B8; // type:func
 // src: MH1-SYM 0x001C9B98
 parsePsc = 0x00154EE8; // type:func
-// src: MH1-SYM 0x001CA1F0
-mpv_InstallHooks = 0x00155540; // type:func
-// src: MH1-SYM 0x001CA390
+// MH1's table has M2V_Setup at the paired place (0x001CA1F0); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
+mpv_InstallHooks = 0x00155540; // type:func guess
+// MH1's table has m2v_GetVersionStr at the paired place (0x001CA390); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 M2V_GetVersionStr = 0x001556E0; // type:func
-// src: MH1-SYM 0x001CA3A0
-M2V_Init = 0x001556F0; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001CA3A0 has the same name (f1 main 001556F0, f2 main 00155670; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name M2V_Init
+m2v_Init = 0x001556F0; // type:func
 // src: MH1-SYM 0x001CA430
 m2vlib_InitObjTbl = 0x00155780; // type:func
 // src: MH1-SYM 0x001CA478
 m2vlib_InitWork = 0x001557C8; // type:func
 // src: MH1-SYM 0x001CA518
 m2vlib_InitPicAtr = 0x00155868; // type:func
-// src: MH1-SYM 0x001CA580
+// MH1's table has m2v_Finish at the paired place (0x001CA580); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 M2V_Finish = 0x001558C8; // type:func
-// src: MH1-SYM 0x001CA588
-M2V_Create = 0x001558D0; // type:func
+// MH1's table has m2v_Create at the paired place (0x001CA588); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
+M2V_Create = 0x001558D0; // type:func guess
 // src: MH1-SYM 0x001CA5C0
 m2vlib_SearchFreeHn = 0x00155908; // type:func
 // src: MH1-SYM 0x001CA610
 m2vlib_InitHn = 0x00155958; // type:func
-// src: MH1-SYM 0x001CA6D0
-M2V_Destroy = 0x00155A18; // type:func
-// src: MH1-SYM 0x001CA720
+// src: CFE-SYM identical code; MH1-SYM 0x001CA6D0 has the same name (f1 main 00155A18, f2 main 00155998; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name M2V_Destroy
+m2v_Destroy = 0x00155A18; // type:func
+// MH1's table has m2v_MbCbFn at the paired place (0x001CA720); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 M2V_MbCbFn = 0x00155A68; // type:func
-// src: MH1-SYM 0x001CA728
-M2V_SetCond = 0x00155A70; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001CA728 has the same name (f1 main 00155A70, f2 main 001559F0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name M2V_SetCond
+m2v_SetCond = 0x00155A70; // type:func
 // src: MH1-SYM 0x001CA7D8
 m2vlib_SetCondAll = 0x00155B20; // type:func
 // src: MH1-SYM 0x001CA830
@@ -4889,14 +4900,14 @@ UTY_MemcpyDword = 0x00155E30; // type:func
 UTY_MemsetByte = 0x00155F40; // type:func
 // src: MH1-SYM 0x001CACC8
 UTY_MemsetDword = 0x00156010; // type:func
-// src: MH1-SYM 0x001CAD90
+// MH1's table has MPSDEC_Init at the paired place (0x001CAD90); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 mpsutl_Init = 0x001560D8; // type:func
-// src: MH1-SYM 0x001CAD98
-mpsutl_Finish = 0x001560E0; // type:func
-// src: MH1-SYM 0x001CADA0
-MPS_SetPesSw = 0x001560E8; // type:func
-// src: MH1-SYM 0x001CADF8
-MPS_DecodeChunk = 0x00156140; // type:func
+// MH1's table has MPSDEC_Finish at the paired place (0x001CAD98); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
+mpsutl_Finish = 0x001560E0; // type:func guess
+// src: CFE-SYM identical code; MH1-SYM 0x001CADA0 has the same name (f1 main 001560E8, f2 main 00156068; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name MPS_SetPesSw
+MPS_SetPketLenField = 0x001560E8; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001CADF8 has the same name (f1 main 00156140, f2 main 001560C0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name MPS_DecodeChunk
+MPS_DecHd = 0x00156140; // type:func
 // src: MH1-SYM 0x001CAF40
 mpsdec_DecOneHd = 0x00156288; // type:func
 // src: MH1-SYM 0x001CB030
@@ -4905,7 +4916,8 @@ mpsdec_DecPackHd = 0x00156378; // type:func
 mpsdec_DecSysHd = 0x001567D8; // type:func
 // src: MH1-SYM 0x001CBAD0
 mpsdec_DecPketHd = 0x00156E18; // type:func
-// src: MH1-SYM 0x001CC720
+// MH1's table has MPS_CheckDelim at the paired place (0x001CC720); not shown to be ours: its code was not compared with ours.
+// src: BEHAVIOUR the body and the comment above it say what it does
 MPS_GetStartCodeKind = 0x00157A68; // type:func
 // src: MH1-SYM 0x001CC738
 MPSDEL_CheckDelim = 0x00157A80; // type:func
@@ -4977,7 +4989,7 @@ MPVERR_InitErrInf = 0x00158B70; // type:func
 MPV_SetErrFunc = 0x00158B88; // type:func
 // src: MH1-SYM 0x001CD930
 MPVERR_SetCode = 0x00158C78; // type:func
-// src: MH1-SYM 0x001CD980
+// MH1's table has mpverr_SetCodeSub at the paired place (0x001CD980); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 mpv_CallErrFn = 0x00158CC8; // type:func
 // src: MH1-SYM 0x001CD9B8
 MPV_DecodeFrm = 0x00158D00; // type:func
@@ -4985,7 +4997,7 @@ MPV_DecodeFrm = 0x00158D00; // type:func
 MPV_SkipFrm = 0x00158DB0; // type:func
 // src: MH1-SYM 0x001CDB18
 MPVFRM_Init = 0x00158E60; // type:func
-// src: MH1-SYM 0x001CDB20
+// MH1's table has MPV_DecodeFrmSj at the paired place (0x001CDB20); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 MPV_DecPicSj = 0x00158E68; // type:func
 // src: MH1-SYM 0x001CDB28
 MPV_SkipFrmSj = 0x00158E70; // type:func
@@ -5029,13 +5041,13 @@ mpvlib_ChkCacheMode = 0x0015AF00; // type:func
 MPVLIB_ConvIix = 0x0015AF08; // type:func
 // src: MH1-SYM 0x001CFC00
 MPVLIB_ConvOix = 0x0015AF28; // type:func
-// src: MH1-SYM 0x001CFC20
-mpv_InitClampTable = 0x0015AF48; // type:func
-// src: MH1-SYM 0x001CFC70
-mpv_BuildClampTable = 0x0015AF98; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001CFC20 has the same name (f1 main 0015AF48, f2 main 0015AEC8; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mpv_InitClampTable
+mpvlib_InitClip = 0x0015AF48; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001CFC70 has the same name (f1 main 0015AF98, f2 main 0015AF18; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mpv_BuildClampTable
+mpvlib_InitClip0255 = 0x0015AF98; // type:func
 // src: MH1-SYM 0x001CFCF8
 mpvlib_InitObjTbl = 0x0015B020; // type:func
-// src: MH1-SYM 0x001CFD78
+// MH1's table has mpvlib_InitUseLib at the paired place (0x001CFD78); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 mpv_InitHw = 0x0015B098; // type:func
 // src: MH1-SYM 0x001CFE98
 MPV_Finish = 0x0015B1B8; // type:func
@@ -5059,8 +5071,8 @@ MPV_SetCond = 0x0015B3E8; // type:func
 mpvlib_SetCondAll = 0x0015B4A0; // type:func
 // src: MH1-SYM 0x001D01D0
 MPVLIB_CheckHn = 0x0015B4F0; // type:func
-// src: MH1-SYM 0x001D01F8
-mpv_InitLower = 0x0015B518; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D01F8 has the same name (f1 main 0015B518, f2 main 0015B498; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mpv_InitLower
+MPVM2V_Init = 0x0015B518; // type:func
 // src: MH1-SYM 0x001D0228
 MPVM2V_Finish = 0x0015B548; // type:func
 // src: MH1-SYM 0x001D0240
@@ -5069,8 +5081,8 @@ MPVM2V_Create = 0x0015B560; // type:func
 MPVM2V_Destroy = 0x0015B578; // type:func
 // src: MH1-SYM 0x001D0270
 MPVM2V_DecodePicAtr = 0x0015B590; // type:func
-// src: MH1-SYM 0x001D0498
-mpv_MulDiv = 0x0015B7A8; // type:func
+// MH1's table has UTY_MulAbDivC at the paired place (0x001D0498); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
+mpv_MulDiv = 0x0015B7A8; // type:func guess
 // src: MH1-SYM 0x001D04B0
 UTY_MulDiv = 0x0015B7C0; // type:func
 // src: MH1-SYM 0x001D0520
@@ -5083,9 +5095,9 @@ mwsfcre_CalcFrmRes = 0x0015B9C8; // type:func
 mwsfcre_CalcWorkFrmBuf = 0x0015BA18; // type:func
 // src: MH1-SYM 0x001D07F0
 mwsfcre_ConvBufFmtFromMwsfd = 0x0015BB00; // type:func
-// src: MH1-SYM 0x001D0840
-mpv_GetFixedWorkSizes = 0x0015BB50; // type:func
-// src: MH1-SYM 0x001D0860
+// src: CFE-SYM identical code; MH1-SYM 0x001D0840 has the same name (f1 main 0015BB50, f2 main 0015BAD0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mpv_GetFixedWorkSizes
+mwsfcre_CalcWorkCtrl = 0x0015BB50; // type:func
+// MH1's table has mwsfcre_GetMaxFname at the paired place (0x001D0860); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 mwsfcre_GetAlignMargin = 0x0015BB70; // type:func
 // src: MH1-SYM 0x001D0868
 mwPlyCalcWorkSfd = 0x0015BB78; // type:func
@@ -5117,8 +5129,8 @@ mwsfcre_CreateSj = 0x0015C998; // type:func
 mwsfcre_IsOkUsrMalloc = 0x0015CD38; // type:func
 // src: MH1-SYM 0x001D1A78
 mwsfcre_InitMemMng = 0x0015CD88; // type:func
-// src: MH1-SYM 0x001D1AD0
-mwsfcre_CheckCprm = 0x0015CDE0; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D1AD0 has the same name (f1 main 0015CDE0, f2 main 0015CD60; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsfcre_CheckCprm
+mwsfcre_IsOkCprm = 0x0015CDE0; // type:func
 // src: MH1-SYM 0x001D1B38
 mwsfcre_MallocCompoWork = 0x0015CE48; // type:func
 // src: MH1-SYM 0x001D1C00
@@ -5265,7 +5277,7 @@ mwPlyTermSupply = 0x0015ECE0; // type:func
 mw_sfd_start_ex = 0x0015ECF8; // type:func
 // src: MH1-SYM 0x001D3AD8
 mwsfd_InitForStart = 0x0015EDE8; // type:func
-// src: MH1-SYM 0x001D3AE8
+// src: STRING the game's own CRI error messages say "mwPlyStartFname: handle is invalid." (CFE and MH1 call it mwSfdStartFname: their CRI version renamed it)
 mwPlyStartFname = 0x0015EDF8; // type:func
 // src: MH1-SYM 0x001D3B70
 mwSfdStartFnameSub = 0x0015EE80; // type:func
@@ -5421,8 +5433,8 @@ mwPlyGetInputSj = 0x00160518; // type:func
 mwPlySetReloadTime = 0x001605F0; // type:func
 // src: MH1-SYM 0x001D5338
 mwPlyGetFsizeByte = 0x00160648; // type:func
-// src: MH1-SYM 0x001D5368
-mwply_GetStmStatRead = 0x00160678; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D5368 has the same name (f1 main 00160678, f2 main 001605F8; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwply_GetStmStatRead
+mwPlyGetStatRead = 0x00160678; // type:func
 // src: MH1-SYM 0x001D53D0
 mwPlySetSpeed = 0x001606E0; // type:func
 // src: MH1-SYM 0x001D5438
@@ -5457,14 +5469,14 @@ mwsfsfx_SetNfrm = 0x00160A88; // type:func
 mwsfsfx_SetSfxBufInf = 0x00160A98; // type:func
 // src: MH1-SYM 0x001D5800
 mwsfsfx_SetSfxInfTag = 0x00160AA8; // type:func
-// src: MH1-SYM 0x001D5848
-mwsfsfx_SetPicFmtToSfx = 0x00160AF0; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D5848 has the same name (f1 main 00160AF0, f2 main 00160A70; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsfsfx_SetPicFmtToSfx
+mwsfsfx_SetFrmDetail = 0x00160AF0; // type:func
 // src: MH1-SYM 0x001D58C0
 mwsfsfx_CnvPictureStructure = 0x00160B68; // type:func
 // src: MH1-SYM 0x001D5930
 mwsfsfx_CnvSfxChromaFormat = 0x00160BD8; // type:func
-// src: MH1-SYM 0x001D59A0
-mwsfsfx_CnvChromaPosToSfx = 0x00160C48; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D59A0 has the same name (f1 main 00160C48, f2 main 00160BC8; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsfsfx_CnvChromaPosToSfx
+mwsfsfx_CnvSfxChromaPos = 0x00160C48; // type:func
 // src: MH1-SYM 0x001D59F0
 MWSFD_SetSfxCnvTbl = 0x00160C98; // type:func
 // src: MH1-SYM 0x001D5A08
@@ -5577,9 +5589,9 @@ MWSFD_SetProgOut = 0x00161E78; // type:func
 MWSFD_GetProgOut = 0x00161E90; // type:func
 // src: MH1-SYM 0x001D6C00
 MWSFD_SetCcirFx = 0x00161EA8; // type:func
-// src: MH1-SYM 0x001D6C18
+// MH1's table has MWSFD_GetCcirFx at the paired place (0x001D6C18); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
 // src: MH1-SYM 0x001D6C30
-MWSFD_CnvFrmUpHalfARGB8888 = 0x00161ED8; // type:func
+MWSFD_CnvFrmUpHalfARGB8888 = 0x00161ED8; // type:func guess
 // src: MH1-SYM 0x001D6C68
 MWSFD_CnvFrmLowHalfARGB8888 = 0x00161F10; // type:func
 // src: MH1-SYM 0x001D6CA0
@@ -5624,60 +5636,60 @@ MWSFLSC_GetFlowLimit = 0x00162808; // type:func
 mwPlyLinkStm = 0x00162838; // type:func
 // src: MH1-SYM 0x001D7630
 mwPlyGetDolbyDigitalWorkSize = 0x001628D8; // type:func
-// src: MH1-SYM 0x001D7658
+// MH1's table has mwPlyGetAdxWorkSize at the paired place (0x001D7658); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 MWSST_CalcWorkAlt = 0x00162900; // type:func
-// src: MH1-SYM 0x001D7680
+// MH1's table has mwPlyGetAixWorkSize at the paired place (0x001D7680); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 MWSST_CalcWorkLarge = 0x00162928; // type:func
-// src: MH1-SYM 0x001D76A8
-mwsst_GetWorkSizes = 0x00162950; // type:func
-// src: MH1-SYM 0x001D76D8
-mwsst_GetWorkSizesLarge = 0x00162980; // type:func
-// src: MH1-SYM 0x001D7710
+// src: CFE-SYM identical code; MH1-SYM 0x001D76A8 has the same name (f1 main 00162950, f2 main 001628D0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsst_GetWorkSizes
+MWSST_CalcAdxWorkSize = 0x00162950; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D76D8 has the same name (f1 main 00162980, f2 main 00162900; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsst_GetWorkSizesLarge
+MWSST_CalcAixWorkSize = 0x00162980; // type:func
+// MH1's table has mwPlySetDolbyDigitalCh at the paired place (0x001D7710); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 MWSST_SetStmNo = 0x001629B8; // type:func
-// src: MH1-SYM 0x001D7728
-mwsst_ChangeStm = 0x001629D0; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D7728 has the same name (f1 main 001629D0, f2 main 00162950; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsst_ChangeStm
+MWSFD_SetSstCh = 0x001629D0; // type:func
 // src: MH1-SYM 0x001D77A8
 mwPlyGetSstInputSj = 0x00162A50; // type:func
 // src: MH1-SYM 0x001D77B0
 mwPlyGetSstCoreHn = 0x00162A58; // type:func
-// src: MH1-SYM 0x001D77B8
-mwsst_Init = 0x00162A60; // type:func
-// src: MH1-SYM 0x001D7820
-mwsst_Finish = 0x00162AC8; // type:func
-// src: MH1-SYM 0x001D7880
-mwsst_CalcWork = 0x00162B28; // type:func
-// src: MH1-SYM 0x001D78E8
-mwsst_CreateExt = 0x00162B90; // type:func
-// src: MH1-SYM 0x001D7940
-mwsst_DestroyExt = 0x00162BE8; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D77B8 has the same name (f1 main 00162A60, f2 main 001629E0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsst_Init
+MWSST_Init = 0x00162A60; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D7820 has the same name (f1 main 00162AC8, f2 main 00162A48; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsst_Finish
+MWSST_Finish = 0x00162AC8; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D7880 has the same name (f1 main 00162B28, f2 main 00162AA8; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsst_CalcWork
+MWSST_CalcWorkSize = 0x00162B28; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D78E8 has the same name (f1 main 00162B90, f2 main 00162B10; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsst_CreateExt
+MWSST_CreateCoreHn = 0x00162B90; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D7940 has the same name (f1 main 00162BE8, f2 main 00162B68; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsst_DestroyExt
+MWSST_DestroyCoreHn = 0x00162BE8; // type:func
 // src: MH1-SYM 0x001D7988
 mwsst_Start = 0x00162C30; // type:func
-// src: MH1-SYM 0x001D79E0
-mwsst_Stop = 0x00162C88; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D79E0 has the same name (f1 main 00162C88, f2 main 00162C08; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsst_Stop
+MWSST_Stop = 0x00162C88; // type:func
 // src: MH1-SYM 0x001D7A38
 mwsst_GetStat = 0x00162CE0; // type:func
-// src: MH1-SYM 0x001D7AA0
-mwsst_Call32 = 0x00162D48; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D7AA0 has the same name (f1 main 00162D48, f2 main 00162CC8; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsst_Call32
+MWSST_GetTime = 0x00162D48; // type:func
 // src: MH1-SYM 0x001D7B10
 mwsst_Pause = 0x00162DB8; // type:func
-// src: MH1-SYM 0x001D7B70
-mwsst_Call40 = 0x00162E18; // type:func
-// src: MH1-SYM 0x001D7BD0
-mwsst_Call44 = 0x00162E78; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D7B70 has the same name (f1 main 00162E18, f2 main 00162D98; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsst_Call40
+MWSST_SetOutVol = 0x00162E18; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D7BD0 has the same name (f1 main 00162E78, f2 main 00162DF8; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsst_Call44
+MWSST_GetOutVol = 0x00162E78; // type:func
 // src: MH1-SYM 0x001D7C38
 MWSST_Create = 0x00162EE0; // type:func
 // src: MH1-SYM 0x001D7D58
 MWSST_Reset = 0x00163000; // type:func
 // src: MH1-SYM 0x001D7E08
 MWSST_Destroy = 0x001630B0; // type:func
-// src: MH1-SYM 0x001D7EA8
+// MH1's table has MWSST_GetMngPtr at the paired place (0x001D7EA8); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 mwsst_GetCb = 0x00163150; // type:func
-// src: MH1-SYM 0x001D7EB8
-mwsst_GetCbTbl = 0x00163160; // type:func
-// src: MH1-SYM 0x001D7EC8
-mwsfd_SetInputCbTbl = 0x00163170; // type:func
-// src: MH1-SYM 0x001D7ED8
-mwsst_IsActive = 0x00163180; // type:func
+// MH1's table has MWSST_GetIfTbl at the paired place (0x001D7EB8); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
+mwsst_GetCbTbl = 0x00163160; // type:func guess
+// MH1's table has MWSST_SetIfTbl at the paired place (0x001D7EC8); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
+mwsfd_SetInputCbTbl = 0x00163170; // type:func guess
+// src: CFE-SYM identical code; MH1-SYM 0x001D7ED8 has the same name (f1 main 00163180, f2 main 00163100; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsst_IsActive
+MWSST_IsEnable = 0x00163180; // type:func
 // src: MH1-SYM 0x001D7F18
 MWSFSVM_Init = 0x001631C0; // type:func
 // src: MH1-SYM 0x001D7F58
@@ -5706,17 +5718,17 @@ MWSFSVM_LockVar = 0x00163398; // type:func
 MWSFSVM_UnlockVar = 0x001633B8; // type:func
 // src: MH1-SYM 0x001D8128
 MWSFSVM_LockSync = 0x001633D0; // type:func
-// src: MH1-SYM 0x001D8148
+// MH1's table has MWSFSVM_UnlockSync at the paired place (0x001D8148); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 mwsfsvr_VsyncEnd = 0x001633F0; // type:func
 // src: MH1-SYM 0x001D8160
 MWSFSVM_LockRsc = 0x00163408; // type:func
-// src: MH1-SYM 0x001D8180
+// MH1's table has MWSFSVM_UnlockRsc at the paired place (0x001D8180); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 mwsfsvr_UnlockDev = 0x00163428; // type:func
-// src: MH1-SYM 0x001D8198
+// MH1's table has MWSFSVM_LockThrd at the paired place (0x001D8198); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 MWSFSVM_Lock = 0x00163440; // type:func
-// src: MH1-SYM 0x001D81B8
-mwsfsvr_UnlockEtc = 0x00163460; // type:func
-// src: MH1-SYM 0x001D81D0
+// MH1's table has MWSFSVM_UnlockThrd at the paired place (0x001D81B8); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
+mwsfsvr_UnlockEtc = 0x00163460; // type:func guess
+// MH1's table has MWSFSVM_TestAndSet at the paired place (0x001D81D0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 MWSFSVM_Unlock = 0x00163478; // type:func
 // src: MH1-SYM 0x001D81E8
 MWSFSVM_Error = 0x00163490; // type:func
@@ -5746,35 +5758,35 @@ mwsfsvr_StartStream = 0x00163870; // type:func
 mwlSfdExecDecSvrPlaying = 0x00163930; // type:func
 // src: MH1-SYM 0x001D8710
 mwSfdExecDecSvrHndl = 0x001639B8; // type:func
-// src: MH1-SYM 0x001D8788
-mwsfsvr_CheckStmErr = 0x00163A30; // type:func
-// src: MH1-SYM 0x001D87F0
-mwsfsvr_VsyncSvr = 0x00163A98; // type:func
-// src: MH1-SYM 0x001D8838
-mwsfsvr_MainSvr = 0x00163AE0; // type:func
-// src: MH1-SYM 0x001D88B8
-mwsfsvr_IdleSvr = 0x00163B60; // type:func
-// src: MH1-SYM 0x001D8920
-mwsfsvr_IsDecSvr = 0x00163BC8; // type:func
-// src: MH1-SYM 0x001D8940
-mwsfsvr_ExecVsync = 0x00163BE8; // type:func
-// src: MH1-SYM 0x001D8978
-mwsfsvr_VsyncProc = 0x00163C20; // type:func
-// src: MH1-SYM 0x001D8A18
-mwsfsvr_SetSvrHooks = 0x00163CC0; // type:func
-// src: MH1-SYM 0x001D8A70
-mwsfsvr_CallPreSvr = 0x00163D18; // type:func
-// src: MH1-SYM 0x001D8AA0
-mwsfsvr_CallPostSvr = 0x00163D48; // type:func
-// src: MH1-SYM 0x001D8AD0
-mwsfsvr_ExecServer = 0x00163D78; // type:func
-// src: MH1-SYM 0x001D8B70
+// src: CFE-SYM identical code; MH1-SYM 0x001D8788 has the same name (f1 main 00163A30, f2 main 001639B0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsfsvr_CheckStmErr
+mwsfd_CheckFsErr = 0x00163A30; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D87F0 has the same name (f1 main 00163A98, f2 main 00163A18; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsfsvr_VsyncSvr
+MWSFSVR_VsyncThrdProc = 0x00163A98; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D8838 has the same name (f1 main 00163AE0, f2 main 00163A60; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsfsvr_MainSvr
+MWSFSVR_MainThrdProc = 0x00163AE0; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D88B8 has the same name (f1 main 00163B60, f2 main 00163AE0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsfsvr_IdleSvr
+MWSFSVR_IdleThrdProc = 0x00163B60; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D8920 has the same name (f1 main 00163BC8, f2 main 00163B48; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsfsvr_IsDecSvr
+MWSFSVR_GetDecSvrFromIprm = 0x00163BC8; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D8940 has the same name (f1 main 00163BE8, f2 main 00163B68; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsfsvr_ExecVsync
+MWSFSVR_TimeServer = 0x00163BE8; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D8978 has the same name (f1 main 00163C20, f2 main 00163BA0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsfsvr_VsyncProc
+mwSfdVsync = 0x00163C20; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D8A18 has the same name (f1 main 00163CC0, f2 main 00163C40; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsfsvr_SetSvrHooks
+MWSFD_SetCbDecSvr = 0x00163CC0; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D8A70 has the same name (f1 main 00163D18, f2 main 00163C98; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsfsvr_CallPreSvr
+mwsfsvr_ExecCbFnDecSvrTop = 0x00163D18; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D8AA0 has the same name (f1 main 00163D48, f2 main 00163CC8; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsfsvr_CallPostSvr
+mwsfsvr_ExecCbFnDecSvrEnd = 0x00163D48; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001D8AD0 has the same name (f1 main 00163D78, f2 main 00163CF8; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name mwsfsvr_ExecServer
+MWSFSVR_DecodeServer = 0x00163D78; // type:func
+// src: STRING the game's own CRI error message says "mwPlyExecSvrHndl: NULL handle." (CFE and MH1 call it mwSfdExecSvrHndl: their CRI version renamed it)
 mwPlyExecSvrHndl = 0x00163E18; // type:func
 // src: MH1-SYM 0x001D8C10
 mwsfd_ExecSvrHndl = 0x00163EB8; // type:func
-// src: MH1-SYM 0x001D8CD0
+// MH1's table has mwPlyExecVsyncServer at the paired place (0x001D8CD0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 MWSFSVR_Vint = 0x00163F78; // type:func
-// src: MH1-SYM 0x001D8CF0
+// MH1's table has mwPlyExecDecServer at the paired place (0x001D8CF0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 mwsfsvr_Exec = 0x00163F98; // type:func
 // src: MH1-SYM 0x001D8D08
 MWSFSVR_SetMwsfdSvrFlg = 0x00163FB0; // type:func
@@ -5826,7 +5838,7 @@ MWSTM_SetFlowLimit = 0x00164280; // type:func
 MWSTM_GetFlowLimit = 0x001642A8; // type:func
 // src: MH1-SYM 0x001D9018
 MWSTM_GetFsizeByte = 0x001642C0; // type:func
-// src: MH1-SYM 0x001D9040
+// MH1's table has MWSTM_GetReadFlg at the paired place (0x001D9040); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 MWSTM_GetStatRead = 0x001642E8; // type:func
 // src: MH1-SYM 0x001D9058
 MWSTM_Create = 0x00164300; // type:func
@@ -6126,7 +6138,7 @@ sfcre_AnalyAdx = 0x00168648; // type:func
 sfcre_AnalyAdxAlign4 = 0x001686E0; // type:func
 // src: MH1-SYM 0x001DD4F0
 SFCRE_AnalyMpaBitrate = 0x001687B8; // type:func
-// src: MH1-SYM 0x001DD620
+// MH1's table has sfcre_AnalyMpa at the paired place (0x001DD620); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 sfana_ChkMpa = 0x001688E8; // type:func
 // src: MH1-SYM 0x001DD6E8
 sfcre_SerachMpaAau = 0x001689B0; // type:func
@@ -6190,35 +6202,35 @@ SFHDS_GetColType = 0x001696F8; // type:func
 SFD_GetVersionStr = 0x00169720; // type:func
 // src: MH1-SYM 0x001DE478
 SFD_Init = 0x00169740; // type:func
-// src: MH1-SYM 0x001DE4E0
-sfd_InitLib = 0x001697A8; // type:func
-// src: MH1-SYM 0x001DE5A0
-sfd_ClearSvrCnt = 0x00169868; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001DE4E0 has the same name (f1 main 001697A8, f2 main 00169728; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name sfd_InitLib
+sflib_InitLibWork = 0x001697A8; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001DE5A0 has the same name (f1 main 00169868, f2 main 001697E8; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name sfd_ClearSvrCnt
+sflib_InitResetPara = 0x00169868; // type:func
 // src: MH1-SYM 0x001DE5B0
 SFD_Finish = 0x00169878; // type:func
-// src: MH1-SYM 0x001DE658
+// MH1's table has sflib_InitErr at the paired place (0x001DE658); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 sfd_InitErr = 0x00169920; // type:func
-// src: MH1-SYM 0x001DE670
-sfd_ClearErr = 0x00169938; // type:func
-// src: MH1-SYM 0x001DE688
-sfd_ReportError = 0x00169950; // type:func
-// src: MH1-SYM 0x001DE6F8
-sfd_RecordError = 0x001699C0; // type:func
+// MH1's table has SFLIB_InitErrInf at the paired place (0x001DE670); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
+sfd_ClearErr = 0x00169938; // type:func guess
+// src: CFE-SYM identical code; MH1-SYM 0x001DE688 has the same name (f1 main 00169950, f2 main 001698D0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name sfd_ReportError
+SFLIB_SetErr = 0x00169950; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001DE6F8 has the same name (f1 main 001699C0, f2 main 00169940; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name sfd_RecordError
+sflib_SetErrSub = 0x001699C0; // type:func
 // src: MH1-SYM 0x001DE738
 SFD_SetErrFn = 0x00169A00; // type:func
-// src: MH1-SYM 0x001DE7D0
+// MH1's table has sflib_SetErrFnSub at the paired place (0x001DE7D0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 sfd_SetErrFn = 0x00169A98; // type:func
 // src: MH1-SYM 0x001DE7E0
 SFD_GetErrInf = 0x00169AA8; // type:func
 // src: MH1-SYM 0x001DE8A8
 SFLIB_CheckHn = 0x00169B70; // type:func
-// src: MH1-SYM 0x001DE8C8
+// MH1's table has sflib_InitBaseLib at the paired place (0x001DE8C8); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 sfd_InitSj = 0x00169B90; // type:func
-// src: MH1-SYM 0x001DE8E0
-sfd_FinishSj = 0x00169BA8; // type:func
+// MH1's table has sflib_FinishBaseLib at the paired place (0x001DE8E0); not shown to be ours, and our name has no recorded source either (the library C's src line names its neighbour).
+sfd_FinishSj = 0x00169BA8; // type:func guess
 // src: MH1-SYM 0x001DE8F8
 sflib_InitSub = 0x00169BC0; // type:func
-// src: MH1-SYM 0x001DE918
+// MH1's table has sflib_FinishSub at the paired place (0x001DE918); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 sfd_FinishModules = 0x00169BE0; // type:func
 // src: MH1-SYM 0x001DE930
 sflib_InitCs = 0x00169BF8; // type:func
@@ -6290,7 +6302,7 @@ sfmps_CopyVideo = 0x0016A6E8; // type:func
 sfmps_AutoVchPlay = 0x0016A8C0; // type:func
 // src: MH1-SYM 0x001DF680
 sfmps_CopyPrvate = 0x0016A948; // type:func
-// src: MH1-SYM 0x001DF720
+// MH1's table has sfmps_CopyUsrSj at the paired place (0x001DF720); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 sfmps_PutUoch = 0x0016A9E8; // type:func
 // src: MH1-SYM 0x001DF7F8
 sfmps_CopySj = 0x0016AAC0; // type:func
@@ -6480,10 +6492,10 @@ sfmpv_SkipFrm = 0x0016E888; // type:func
 sfmpv_SetSkipTtu = 0x0016E960; // type:func
 // src: MH1-SYM 0x001E3798
 sfmpv_DecodeFrm = 0x0016E9D0; // type:func
-// src: MH1-SYM 0x001E4008
+// MH1's table has sfmpv_PeekNextPicUd at the paired place (0x001E4008); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 sfmpv_PeekPicUsr = 0x0016F220; // type:func
-// src: MH1-SYM 0x001E4180
-sfmpv_CopyPicUsr = 0x0016F398; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001E4180 has the same name (f1 main 0016F398, f2 main 0016F318; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name sfmpv_CopyPicUsr
+sfmpv_CopyPicUsrInf = 0x0016F398; // type:func
 // src: MH1-SYM 0x001E41C8
 sfmpv_GoDdelim = 0x0016F3E0; // type:func
 // src: MH1-SYM 0x001E42A0
@@ -6648,8 +6660,8 @@ SFD_VbIn = 0x001721C0; // type:func
 SFD_VbOut = 0x001721D8; // type:func
 // src: MH1-SYM 0x001E6FD0
 SFD_IsHnSvrWait = 0x001721E0; // type:func
-// src: MH1-SYM 0x001E6FF8
-SFD_IsSvrDone = 0x00172208; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001E6FF8 has the same name (f1 main 00172208, f2 main 00172188; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name SFD_IsSvrDone
+SFD_IsSvrWait = 0x00172208; // type:func
 // src: MH1-SYM 0x001E7060
 SFD_ExecOne = 0x00172270; // type:func
 // src: MH1-SYM 0x001E70B8
@@ -7366,9 +7378,9 @@ SFXLIB_Error = 0x0017CF08; // type:func
 SFX_SetCcirFx = 0x0017CF48; // type:func
 // src: MH1-SYM 0x001F1D80
 SFX_GetCcirFx = 0x0017CF58; // type:func
-// src: MH1-SYM 0x001F1D90
+// MH1's table has SFX_SetForceSplitField at the paired place (0x001F1D90); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 SFX_SetForceSplit = 0x0017CF68; // type:func
-// src: MH1-SYM 0x001F1DA0
+// MH1's table has SFX_GetForceSplitField at the paired place (0x001F1DA0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 SFX_GetForceSplit = 0x0017CF78; // type:func
 // src: MH1-SYM 0x001F1DB0
 SFX_SetCompoMode = 0x0017CF88; // type:func
@@ -7386,8 +7398,8 @@ SFX_SetCnvTable = 0x0017CFC8; // type:func
 SFX_GetCnvTable = 0x0017D018; // type:func
 // src: MH1-SYM 0x001F1E50
 SFXSET_SetTblPtn = 0x0017D028; // type:func
-// src: MH1-SYM 0x001F1E58
-SFXSET_GetTblPtn = 0x0017D030; // type:func
+// src: MMX-SYM identical code (f1 main 0017D030, f2 main 0017CFB0; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name SFXSET_GetTblPtn
+AHXSJD_GetTrapDtLen = 0x0017D030; // type:func
 // src: MH1-SYM 0x001F1E60
 SFX_SetTagInf = 0x0017D038; // type:func
 // src: MH1-SYM 0x001F1EF8
@@ -7428,10 +7440,10 @@ SFX_ShiftYccPtrByLine = 0x0017D1D0; // type:func
 sfxset_ShiftBufInfByLine = 0x0017D230; // type:func
 // src: MH1-SYM 0x001F2080
 SFX_SetMaxRowToYccPln = 0x0017D258; // type:func
-// src: MH1-SYM 0x001F20A8
-sfx_ClipFrame = 0x0017D280; // type:func
-// src: MH1-SYM 0x001F2130
-sfx_ClipBufInf = 0x0017D308; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001F20A8 has the same name (f1 main 0017D280, f2 main 0017D200; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name sfx_ClipFrame
+SFX_ShiftYccPtrByPix = 0x0017D280; // type:func
+// src: CFE-SYM identical code; MH1-SYM 0x001F2130 has the same name (f1 main 0017D308, f2 main 0017D288; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name sfx_ClipBufInf
+sfxset_ShiftBufInfByPix = 0x0017D308; // type:func
 // src: MH1-SYM 0x001F2158
 SFX_SetMaxAlpha = 0x0017D330; // type:func
 // src: MH1-SYM 0x001F2188
@@ -7476,6 +7488,8 @@ SFXZ_GetZfrmRange = 0x0017D6A8; // type:func
 sfxzmv_GetZfrmInf = 0x0017D7B0; // type:func
 // src: MH1-SYM 0x001F2670
 sfxzmv_MakeOrgZ32TblByDirect = 0x0017D848; // type:func
+// src: BEHAVIOUR sfxzmv_MakeOrgZ32TblByDirect's table looked up through CCIR video levels (16-235 stretched by 1.164)
+sfxzmv_MakeOrgZ32TblByCcir = 0x0017D988; // type:func guess
 // src: MH1-SYM 0x001F27B0
 SFXZ_MakeCnvZ16Tbl = 0x0017DBA0; // type:func
 // src: MH1-SYM 0x001F2800
@@ -7518,7 +7532,7 @@ SUD_AnalyTypeCcs = 0x0017E328; // type:func
 SUD_AnalyTypeInterlace = 0x0017E368; // type:func
 // src: MH1-SYM 0x001F2FF0
 SUD_SearchSudDat = 0x0017E3E0; // type:func
-// src: MH1-SYM 0x001F30B8
+// MH1's table has SUD_GetSudDatSize at the paired place (0x001F30B8); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 sud_GetSudDatSize = 0x0017E4A8; // type:func
 // src: MH1-SYM 0x001F3250
 UTY_GetTmr = 0x0017E5B0; // type:func
@@ -7670,8 +7684,8 @@ sceVibGetProfile = 0x00189308; // type:func
 sceVibSetActParam = 0x00189388; // type:func
 // src: MH1-SYM 0x0016ABB0
 fmsInitialize = 0x00189480; // type:func
-// src: BEHAVIOUR writes an END tag and a GIF packet with one write of 0 to TEXFLUSH (review-44)
-Dma_BuildTexFlushPacket = 0x0018C7C0; // type:func
+// src: MH1-SYM 0x0016E150 near-identical code (2 words differ) (map/mh1-matches.csv, MH1's C compiled); our earlier name Dma_BuildTexFlushPacket
+flPS2VIF1MakeEndLoadImage = 0x0018C7C0; // type:func
 // src: MH1-SYM the Monster Hunter symbol list has this name at the same place, in the same order and size
 flFileLength = 0x0018D530; // type:func
 // src: MH1-SYM 0x0016F680
@@ -8006,8 +8020,8 @@ rescache2_release_by_handle = 0x001D03D0; // type:func
 rescache_lookup_current = 0x001D04D0; // type:func
 // src: PAL-SERVER 0x001CBD20 GUESS (confidence: high)
 rescache_lookup_by_index_array = 0x001D0540; // type:func
-// src: PAL-SERVER 0x001CCB10 GUESS (confidence: high)
-classify_asset_extension = 0x001D0FA0; // type:func
+// src: BEHAVIOUR 0x40 for MOVIE64.TM2, 0x80 for MOVIE128.TM2, else -1 (blind reading round 3)
+Movie_GetTextureSize = 0x001D0FA0; // type:func
 // src: BEHAVIOUR picks how the model's motion file is read from the texture id range
 load_model_motion_by_id = 0x001D11E0; // type:func
 // src: BEHAVIOUR strings DATA\ROM\MODEL\ST_HIT\r%03d\w%s and \g%s: the room's wall and ground files, then initialize_and_relocate_*_grid
@@ -8266,7 +8280,7 @@ ttyinit = 0x001EC2B0;
 topId = 0x001EC2B8;
 // src: MH1-SYM 0x0034AD40
 count = 0x001EC2C0;
-// src: MH1-SYM 0x0034AD44
+// MH1's table has _putchar at the paired place (0x0034AD44); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 putchar_hook = 0x001EC2C4;
 // src: MH1-SYM 0x0034AD48
 _cmd_init_check = 0x001EC2C8;
@@ -8310,21 +8324,21 @@ _SyscallEntry = 0x001EC9D8;
 __sce_sema_id = 0x001EC9F0;
 // src: MH1-SYM 0x0034B474
 __sce_eh_sema_id = 0x001EC9F4;
-// src: MH1-SYM 0x0034B478
+// MH1's table has osdsrc at the paired place (0x0034B478); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 dat_004868D8 = 0x001EC9F8;
-// src: MH1-SYM 0x0034BC20
+// MH1's table has SysExecPS2Entry at the paired place (0x0034BC20); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 dat_00487080 = 0x001ED1A0;
-// src: MH1-SYM 0x0034BC40
+// MH1's table has srcfile at the paired place (0x0034BC40); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 dat_004870A0 = 0x001ED1C0;
-// src: MH1-SYM 0x0034C380
+// MH1's table has eenull at the paired place (0x0034C380); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 dat_004877E0 = 0x001ED900;
 // src: MH1-SYM 0x0034C3E8
 g_Timer = 0x001ED968;
-// src: MH1-SYM 0x0034C408
+// MH1's table has g_pUserRebootBuf at the paired place (0x0034C408); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 rebootNotifyTable = 0x001ED988;
-// src: MH1-SYM 0x0034C40C
+// MH1's table has g_iUserRebootSize at the paired place (0x0034C40C); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 rebootNotifyCount = 0x001ED98C;
-// src: MH1-SYM 0x0030DE00
+// MH1's table has adxsmp_init_cnt at the paired place (0x0030DE00); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adxamp_init_cnt = 0x001ED990;
 // src: MH1-SYM 0x0030DE08
 adxamp_obj = 0x001ED998;
@@ -8342,7 +8356,7 @@ ahxsetdecsmplfunc = 0x001EDCAC;
 ahxtermsupplyfunc = 0x001EDCB0;
 // src: MH1-SYM 0x0030E124
 ahxexecfunc = 0x001EDCB4;
-// src: MH1-SYM 0x0030E128
+// MH1's table has ulaw_exp_table at the paired place (0x0030E128); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adxb_ulaw_tbl = 0x001EDCB8;
 // src: MH1-SYM 0x0030E32C
 skg_init_count = 0x001EDEBC;
@@ -8354,7 +8368,7 @@ adxb_def_k0 = 0x001EDECC;
 adxb_def_km = 0x001EDECE;
 // src: MH1-SYM 0x0030E348
 adxb_def_ka = 0x001EDED0;
-// src: MH1-SYM 0x0030F258
+// MH1's table has adxcrs_lvl at the paired place (0x0030F258); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adxcrs_lock_cnt = 0x001EED20;
 // src: MH1-SYM 0x0030F260
 adx_decode_output_mono_flag = 0x001EED28;
@@ -8406,9 +8420,9 @@ adxt_svr_fs_id = 0x001F1940;
 adxt_vsync_cnt = 0x001F1944;
 // src: MH1-SYM 0x00311E80
 adxt_obj = 0x001F1948;
-// src: MH1-SYM 0x00312AC0
+// MH1's table has adxt_hdbuf at the paired place (0x00312AC0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adxt_enc_ibuf = 0x001F2588;
-// src: MH1-SYM 0x00312EC0
+// MH1's table has adxt_dmybuf at the paired place (0x00312EC0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adxt_enc_obuf = 0x001F2988;
 // src: MH1-SYM 0x00312F00
 adxps2_build = 0x001F29D0;
@@ -8424,27 +8438,27 @@ adxm_lock_level = 0x001F2A00;
 adxm_goto_border_flag = 0x001F2A04;
 // src: MH1-SYM 0x00312F48
 adxm_vsyncproc_exec_flag = 0x001F2A08;
-// src: MH1-SYM 0x00312F4C
+// MH1's table has adxm_usrvsyncproc_exec_flag at the paired place (0x00312F4C); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adxm_usrvsync_busy = 0x001F2A0C;
-// src: MH1-SYM 0x00312F50
+// MH1's table has adxm_fsproc_exec_flag at the paired place (0x00312F50); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adxm_fs_busy = 0x001F2A10;
 // src: MH1-SYM 0x00312F54
 adxm_mwidleproc_exec_flag = 0x001F2A14;
-// src: MH1-SYM 0x00312F58
+// MH1's table has adxm_usridleproc_exec_flag at the paired place (0x00312F58); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adxm_usridle_busy = 0x001F2A18;
-// src: MH1-SYM 0x00312F5C
+// MH1's table has adxm_waiting_main_th_flag at the paired place (0x00312F5C); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adxm_vsync_waiting = 0x001F2A1C;
 // src: MH1-SYM 0x00312F60
 adxm_safe_cnt = 0x001F2A20;
-// src: MH1-SYM 0x00312F68
+// MH1's table has adxm_usrvsync_cnt at the paired place (0x00312F68); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adxm_usrvsync_count = 0x001F2A28;
 // src: MH1-SYM 0x00312F70
 adxm_vsync_cnt = 0x001F2A30;
-// src: MH1-SYM 0x00312F78
+// MH1's table has adxm_fs_cnt at the paired place (0x00312F78); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adxm_fs_count = 0x001F2A38;
 // src: MH1-SYM 0x00312F80
 adxm_mwidle_cnt = 0x001F2A40;
-// src: MH1-SYM 0x00312F88
+// MH1's table has adxm_usridle_cnt at the paired place (0x00312F88); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adxm_usridle_count = 0x001F2A48;
 // src: MH1-SYM 0x00312F90
 adxm_vint_cnt = 0x001F2A50;
@@ -8452,7 +8466,7 @@ adxm_vint_cnt = 0x001F2A50;
 adxm_id_safe = 0x001F2A58;
 // src: MH1-SYM 0x00312F9C
 adxm_id_usrvsync = 0x001F2A5C;
-// src: MH1-SYM 0x00312FA0
+// MH1's table has adxm_id_vsync at the paired place (0x00312FA0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adxm_vsync_thid = 0x001F2A60;
 // src: MH1-SYM 0x00312FA4
 adxm_id_fs = 0x001F2A64;
@@ -8466,17 +8480,17 @@ adxm_id_usridle = 0x001F2A70;
 adxm_safe_loop = 0x001F2A78;
 // src: MH1-SYM 0x00312FC0
 adxm_safe_exit = 0x001F2A80;
-// src: MH1-SYM 0x00312FC8
+// MH1's table has adxm_usrvsync_loop at the paired place (0x00312FC8); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adxm_usrvsync_exit_request = 0x001F2A88;
-// src: MH1-SYM 0x00312FD0
+// MH1's table has adxm_usrvsync_exit at the paired place (0x00312FD0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adxm_usrvsync_exited = 0x001F2A90;
 // src: MH1-SYM 0x00312FD8
 adxm_vsync_loop = 0x001F2A98;
 // src: MH1-SYM 0x00312FE0
 adxm_vsync_exit = 0x001F2AA0;
-// src: MH1-SYM 0x00312FE8
+// MH1's table has adxm_fs_loop at the paired place (0x00312FE8); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adxm_fs_exit_request = 0x001F2AA8;
-// src: MH1-SYM 0x00312FF0
+// MH1's table has adxm_fs_exit at the paired place (0x00312FF0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adxm_fs_exited = 0x001F2AB0;
 // src: MH1-SYM 0x00312FF8
 adxm_mwidle_loop = 0x001F2AB8;
@@ -8486,21 +8500,21 @@ adxm_mwidle_exit = 0x001F2AC0;
 adxm_usridle_loop = 0x001F2AC8;
 // src: MH1-SYM 0x00313010
 adxm_usridle_exit = 0x001F2AD0;
-// src: MH1-SYM 0x00313018
+// MH1's table has adxps2_exec_svr at the paired place (0x00313018); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adxps2_server_busy = 0x001F2AD8;
 // src: MH1-SYM 0x0031301C
 adxps2_exec_vint = 0x001F2ADC;
 // src: MH1-SYM 0x00313020
 adxm_old_cbf = 0x001F2AE0;
-// src: MH1-SYM 0x00313024
+// MH1's table has adxm_debug_bgcl at the paired place (0x00313024); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adxm_fs_bgcolor = 0x001F2AE4;
-// src: MH1-SYM 0x00313030
+// MH1's table has adxm_stack_safe at the paired place (0x00313030); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adxm_safe_stack = 0x001F2AF0;
-// src: MH1-SYM 0x00314830
+// MH1's table has adxm_stack_vsync at the paired place (0x00314830); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adxm_vsync_stack = 0x001F42F0;
 // src: MH1-SYM 0x00315830
 adxm_stack_fs = 0x001F52F0;
-// src: MH1-SYM 0x00316830
+// MH1's table has adxm_stack_mwidle at the paired place (0x00316830); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adxm_mwidle_stack = 0x001F62F0;
 // src: MH1-SYM 0x0031A830
 adxm_cur_prio = 0x001FA2F0;
@@ -8522,17 +8536,17 @@ adxsje_obj = 0x001FACE0;
 adxsje_iirflt_obj = 0x001FC460;
 // src: MH1-SYM 0x0031CAA8
 adxsje_prdflt_obj = 0x001FC520;
-// src: MH1-SYM 0x0031D3AC
+// MH1's table has adxstmf_rtim_num at the paired place (0x0031D3AC); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adxstmf_nrml_num = 0x001FCE24;
-// src: MH1-SYM 0x0031D3B0
+// MH1's table has adxstmf_nrml_ofst at the paired place (0x0031D3B0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adxstmf_rtim_ofst = 0x001FCE28;
-// src: MH1-SYM 0x0031D3B4
+// MH1's table has adxstmf_nrml_num at the paired place (0x0031D3B4); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adxstmf_rtim_num = 0x001FCE2C;
 // src: MH1-SYM 0x0031D3B8
 adxstmf_execsvr_flg = 0x001FCE30;
-// src: MH1-SYM 0x0031D3BC
+// MH1's table has adxstmf_num_rtry at the paired place (0x0031D3BC); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adxstm_max_retry = 0x001FCE34;
-// src: MH1-SYM 0x0031D3C0
+// MH1's table has adxstm_sj_internal_error_cnt at the paired place (0x0031D3C0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adxstmf_nosj_cnt = 0x001FCE38;
 // src: MH1-SYM 0x0031D3C8
 adxstmf_obj = 0x001FCE40;
@@ -8554,23 +8568,23 @@ adxt_time_mode = 0x001FDCD0;
 adxt_tsvr_enter_cnt = 0x001FDCD4;
 // src: MH1-SYM 0x0031E300
 adxt_def_svrfreq = 0x001FDCD8;
-// src: MH1-SYM 0x0031E314
+// MH1's table has adxt_time_adjust_cnt at the paired place (0x0031E314); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adxt_time_resync_cnt = 0x001FDCDC;
-// src: MH1-SYM 0x0031E318
+// MH1's table has adxt_time_adjust_sw at the paired place (0x0031E318); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adxt_dbg_time_sw = 0x001FDCE0;
 // src: MH1-SYM 0x0031E340
 adxt_time_unit = 0x001FDD08;
-// src: MH1-SYM 0x0031E344
+// MH1's table has adxt_diff_av at the paired place (0x0031E344); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adxt_time_diff = 0x001FDD0C;
-// src: MH1-SYM 0x0031E30C
+// MH1's table has ac3stopfunc at the paired place (0x0031E30C); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adxt_stop_func = 0x001FDD18;
 // src: MH1-SYM 0x0031E348
 adxt_dbg_nch = 0x001FDD20;
 // src: MH1-SYM 0x0031E34C
 adxt_dbg_ndt = 0x001FDD24;
-// src: MH1-SYM 0x0031E350
+// MH1's table has adxt_dbg_rna_ndata at the paired place (0x0031E350); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adxt_eos_rna_ndata = 0x001FDD28;
-// src: MH1-SYM 0x0031E358
+// MH1's table has adxpd_internal_error at the paired place (0x0031E358); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adxpd_odd_block_error = 0x001FDD30;
 // src: MH1-SYM 0x0031E360
 adxpd_obj = 0x001FDD38;
@@ -8640,17 +8654,17 @@ dtx_svrbuf = 0x001FEE60;
 dtx_urpc_fn = 0x001FEF60;
 // src: MH1-SYM 0x0031F680
 dtx_urpc_obj = 0x001FF060;
-// src: MH1-SYM 0x0031F780
+// MH1's table has dvg_ci_build at the paired place (0x0031F780); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 dvci_build = 0x001FF160;
-// src: MH1-SYM 0x0031F784
+// MH1's table has dvg_ci_err_func at the paired place (0x0031F784); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 dvci_err_func = 0x001FF164;
-// src: MH1-SYM 0x0031F788
+// MH1's table has dvg_ci_err_obj at the paired place (0x0031F788); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 dvci_err_obj = 0x001FF168;
-// src: MH1-SYM 0x0031F78C
+// MH1's table has dvg_ci_dvd_layer at the paired place (0x0031F78C); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 dvci_layer = 0x001FF16C;
-// src: MH1-SYM 0x0031F790
+// MH1's table has dvci_execserver_enter_flg at the paired place (0x0031F790); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 dvci_lock = 0x001FF170;
-// src: MH1-SYM 0x0031F798
+// MH1's table has dvg_ci_vtbl at the paired place (0x0031F798); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 dvci_vtbl = 0x001FF178;
 // src: MH1-SYM 0x0031F800
 dvg_ci_obj = 0x001FF1E0;
@@ -8670,33 +8684,33 @@ dvg_ci_root_dir = 0x001FFE70;
 dvg_fpath = 0x001FFF78;
 // src: MH1-SYM 0x00320618
 htci_build = 0x001FFFF8;
-// src: MH1-SYM 0x0032061C
+// MH1's table has htg_ci_err_func at the paired place (0x0032061C); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 htci_err_func = 0x001FFFFC;
-// src: MH1-SYM 0x00320620
+// MH1's table has htg_ci_err_obj at the paired place (0x00320620); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 htci_err_obj = 0x00200000;
-// src: MH1-SYM 0x00320624
+// MH1's table has htci_execserver_enter_flg at the paired place (0x00320624); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 htci_lock = 0x00200004;
 // src: MH1-SYM 0x00320628
 htci_vtbl = 0x00200008;
-// src: MH1-SYM 0x00320690
+// MH1's table has htg_ci_obj at the paired place (0x00320690); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 htci_files = 0x00200070;
-// src: MH1-SYM 0x00320900
+// MH1's table has htg_ci_fname at the paired place (0x00320900); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 htci_path = 0x002002E0;
-// src: MH1-SYM 0x00320A30
+// MH1's table has htg_flist_tbl at the paired place (0x00320A30); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 htci_dir_table = 0x00200410;
-// src: MH1-SYM 0x00320A40
+// MH1's table has htg_ci_open_mode at the paired place (0x00320A40); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 htci_open_mode = 0x00200420;
 // src: MH1-SYM 0x00320A44
 htg_ci_dbg_out_lv = 0x00200424;
-// src: MH1-SYM 0x00320A48
+// MH1's table has htg_ci_root_dir at the paired place (0x00320A48); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 htci_root_dir = 0x00200428;
-// src: MH1-SYM 0x00320B50
+// MH1's table has htg_ci_head_name at the paired place (0x00320B50); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 htci_prefix = 0x00200530;
 // src: MH1-SYM 0x00320B78
 lsc_stat_func = 0x00200558;
-// src: MH1-SYM 0x00320B7C
+// MH1's table has lsc_stat_obj1 at the paired place (0x00320B7C); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 lsc_stat_obj = 0x0020055C;
-// src: MH1-SYM 0x00320B80
+// MH1's table has lsc_stat_obj2 at the paired place (0x00320B80); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 lsc_stat_usr = 0x00200560;
 // src: MH1-SYM 0x00320B88
 lsc_err_func = 0x00200568;
@@ -8714,15 +8728,15 @@ lsc_obj = 0x00200690;
 ps2rna_build = 0x00202A10;
 // src: MH1-SYM 0x00324018
 ps2rna_max_voice = 0x002039B8;
-// src: MH1-SYM 0x0032401C
+// MH1's table has ps2psj_iop_wksize at the paired place (0x0032401C); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 ps2rna_iop_wksize = 0x002039BC;
-// src: MH1-SYM 0x00324020
+// MH1's table has ps2rna_setupvoice_flag at the paired place (0x00324020); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 ps2rna_setup_voice = 0x002039C0;
-// src: MH1-SYM 0x00324024
+// MH1's table has ps2psj_iop_work0 at the paired place (0x00324024); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 ps2rna_iop_heap = 0x002039C4;
-// src: MH1-SYM 0x00324028
+// MH1's table has ps2psj_iop_work at the paired place (0x00324028); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 ps2rna_iop_work = 0x002039C8;
-// src: MH1-SYM 0x0032402C
+// MH1's table has ps2psj_alloc_flag at the paired place (0x0032402C); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 ps2rna_iop_alloced = 0x002039CC;
 // src: MH1-SYM 0x00324030
 ps2rna_psm_wksize = 0x002039D0;
@@ -8732,9 +8746,9 @@ ps2rna_psm_wk0 = 0x002039D4;
 ps2rna_psm_wk = 0x002039D8;
 // src: MH1-SYM 0x0032403C
 ps2rna_psm_max_voice = 0x002039DC;
-// src: MH1-SYM 0x00324040
+// MH1's table has ps2rna_max_nste at the paired place (0x00324040); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 ps2rna_nste = 0x002039E0;
-// src: MH1-SYM 0x00324044
+// MH1's table has ps2rna_max_nmono at the paired place (0x00324044); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 ps2rna_nmono = 0x002039E4;
 // src: MH1-SYM 0x00324048
 ps2rna_dolby_flg = 0x002039E8;
@@ -8748,7 +8762,7 @@ ps2rna_iopwk0 = 0x002039F4;
 ps2rna_iopwk = 0x002039F8;
 // src: MH1-SYM 0x00324068
 ps2psj_obj = 0x00203A00;
-// src: MH1-SYM 0x00324368
+// MH1's table has ps2psj_sjuni_eewk at the paired place (0x00324368); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 ps2rna_psj_buf = 0x00203D00;
 // src: MH1-SYM 0x00326468
 ps2rna_obj = 0x00205E00;
@@ -8758,9 +8772,9 @@ ps2rna_dtx = 0x00206400;
 ps2rna_wklen = 0x00206404;
 // src: MH1-SYM 0x00326AB0
 ps2rna_ee_work = 0x00206408;
-// src: MH1-SYM 0x00327380
+// MH1's table has rna_crs_lvl at the paired place (0x00327380); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 sjcrs_svr_cnt = 0x00206CD8;
-// src: MH1-SYM 0x00327388
+// MH1's table has sjcrs_lvl at the paired place (0x00327388); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 sjcrs_word = 0x00206CE0;
 // src: MH1-SYM 0x00327390
 sjmem_vtbl = 0x00206CE8;
@@ -8782,9 +8796,9 @@ sjuni_vtbl = 0x0020B1E0;
 sjuni_init_cnt = 0x0020B210;
 // src: MH1-SYM 0x0032B8C0
 sjuni_obj = 0x0020B218;
-// src: MH1-SYM 0x0032C4C0
+// MH1's table has sj_val_to_hexstr_tbl at the paired place (0x0032C4C0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 sj_hex_digit = 0x0020BE18;
-// src: MH1-SYM 0x0032C4D8
+// MH1's table has sj_hexstr_to_val_tbl at the paired place (0x0032C4D8); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 sj_hex_value = 0x0020BE30;
 // src: MH1-SYM 0x0032C698
 sjrmt_build = 0x0020BFF0;
@@ -8794,7 +8808,7 @@ sjrmt_init_cnt = 0x0020BFF4;
 sjx_init_cnt = 0x0020BFFC;
 // src: MH1-SYM 0x0032C6A8
 sjx_eewk = 0x0020C000;
-// src: MH1-SYM 0x0032C6AC
+// MH1's table has sjx_iopwk0 at the paired place (0x0032C6AC); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 sjx_iopheap = 0x0020C004;
 // src: MH1-SYM 0x0032C6B0
 sjx_iopwk = 0x0020C008;
@@ -8804,41 +8818,41 @@ sjx_obj = 0x0020C010;
 sjx_dtx = 0x0020C290;
 // src: MH1-SYM 0x0032C93C
 sjx_wklen = 0x0020C294;
-// src: MH1-SYM 0x0032C940
+// MH1's table has sjx_ee_work at the paired place (0x0032C940); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 sjx_eewkbuf = 0x0020C298;
 // src: MH1-SYM 0x0032D214
 svm_init_level = 0x0020CB6C;
 // src: MH1-SYM 0x0032D218
 svm_lock_level = 0x0020CB70;
-// src: MH1-SYM 0x0032D21C
+// MH1's table has svm_locking_type at the paired place (0x0032D21C); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 svm_lock_type = 0x0020CB74;
 // src: MH1-SYM 0x0032D220
 svm_exec_cnt = 0x0020CB78;
 // src: MH1-SYM 0x0032D240
 svm_svr_exec_flag = 0x0020CB98;
-// src: MH1-SYM 0x0032D260
+// MH1's table has svmerr_msg at the paired place (0x0032D260); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 svm_errmsg = 0x0020CBB8;
 // src: MH1-SYM 0x00308AA0
 _rix = 0x0020CC38;
 // src: MH1-SYM 0x00308AC0
 _ri0 = 0x0020CC58;
-// src: MH1-SYM 0x00308AE0
+// MH1's table has _isDirty at the paired place (0x00308AE0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 _invalidatesBits = 0x0020CC78;
-// src: MH1-SYM 0x00308B08
+// MH1's table has _showCount at the paired place (0x00308B08); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 _fieldCounts = 0x0020CCA0;
-// src: MH1-SYM 0x00308B80
+// MH1's table has _defIQM at the paired place (0x00308B80); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 _defaultIntraMatrix = 0x0020CD00;
-// src: MH1-SYM 0x00308BC0
+// MH1's table has _defNIQM at the paired place (0x00308BC0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 _defaultNonIntraMatrix = 0x0020CD40;
-// src: MH1-SYM 0x00308C70
+// MH1's table has cftlibwork at the paired place (0x00308C70); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 cft_max_alpha = 0x0020CD80;
 // src: MH1-SYM 0x00308C78
 cftyuvtbl = 0x0020CD88;
 // src: MH1-SYM 0x0030A478
 cftcoladjtbl = 0x0020E588;
-// src: MH1-SYM 0x0030BC78
+// MH1's table has m2vapi_issetup at the paired place (0x0030BC78); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 mpvhook_installed = 0x0020FD88;
-// src: MH1-SYM 0x0030BC7C
+// MH1's table has m2vapi_GetVersionStr at the paired place (0x0030BC7C); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 mpvhook_fn_GetVersionStr = 0x0020FD8C;
 // src: MH1-SYM 0x0030BC80
 m2vapi_Init = 0x0020FD90;
@@ -8878,15 +8892,15 @@ m2vapi_GetVbvBufSiz = 0x0020FDD0;
 m2vapi_GetLinkFlg = 0x0020FDD4;
 // src: MH1-SYM 0x0030BCC8
 m2verrinf = 0x0020FDD8;
-// src: MH1-SYM 0x0030BCE0
+// MH1's table has MPSLIB_libwork at the paired place (0x0030BCE0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 mps_work = 0x0020FDF0;
-// src: MH1-SYM 0x0030BCE8
+// MH1's table has mpvemp_mbai at the paired place (0x0030BCE8); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 mpvsc_mbaddr_incr_vlc = 0x0020FDF8;
 // src: MH1-SYM 0x0030BD30
 mpverrinf = 0x0020FE40;
-// src: MH1-SYM 0x0030BD4C
+// MH1's table has mpv_clip_0_255_base at the paired place (0x0030BD4C); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 mpv_clamp = 0x0020FE5C;
-// src: MH1-SYM 0x0030BD58
+// MH1's table has mpv_clip_0_255_tbl at the paired place (0x0030BD58); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 mpv_clamp_table = 0x0020FE68;
 // src: MH1-SYM 0x0030C158
 mwsfd_if = 0x00210268;
@@ -8914,7 +8928,7 @@ mwsfd_err_mwsfdhn = 0x002114C0;
 mwsfd_err_sfdhn = 0x002114C4;
 // src: MH1-SYM 0x0030D3B8
 mwrsc_owner = 0x002114C8;
-// src: MH1-SYM 0x0030D3C0
+// MH1's table has mwsstmng at the paired place (0x0030D3C0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 mwsfd_input_cb_tbl = 0x002114D0;
 // src: MH1-SYM 0x0030D3C8
 mwg_field_no = 0x002114D8;
@@ -8926,17 +8940,17 @@ mwsfd_hn_last = 0x002114E0;
 sfadxt_stat = 0x002114E8;
 // src: MH1-SYM 0x0030D3E0
 sfcre_aauhdr = 0x002114F0;
-// src: MH1-SYM 0x0030D3F0
+// MH1's table has sfd_hn_last at the paired place (0x0030D3F0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 sfd_cur_hn = 0x00211500;
-// src: MH1-SYM 0x0030D3F8
+// MH1's table has SFLIB_libwork at the paired place (0x0030D3F8); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 sfd_lib = 0x00211508;
 // src: MH1-SYM 0x0030D61C
 sflib_sizeof_sfdhn = 0x0021172C;
-// src: MH1-SYM 0x0030D620
+// MH1's table has copy_sj_error at the paired place (0x0030D620); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 sfmps_short_writes = 0x00211730;
 // src: MH1-SYM 0x0030D628
 sfmpv_discard_wsiz = 0x00211738;
-// src: MH1-SYM 0x0030D62C
+// MH1's table has sfmpv_peeknextpicud_err at the paired place (0x0030D62C); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 sfmpv_picusr_errcnt = 0x0021173C;
 // src: MH1-SYM 0x0030D630
 sfmpvp_scempeg_useflag = 0x00211740;
@@ -8950,7 +8964,7 @@ sftst_last = 0x00211760;
 sftst_debout_write = 0x00211764;
 // src: MH1-SYM 0x0030D658
 sftst_debout_round = 0x00211768;
-// src: MH1-SYM 0x0030D660
+// MH1's table has sfxa_work at the paired place (0x0030D660); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 sfxa_lib = 0x00211770;
 // src: MH1-SYM 0x0030D708
 sfx_init_cnt = 0x00211818;
@@ -8966,7 +8980,7 @@ sud_init_cnt = 0x00211EF8;
 utytmr_unit = 0x00211F00;
 // src: MH1-SYM 0x00308C40
 S5432 = 0x00211F20;
-// src: MH1-SYM 0x00308C20
+// MH1's table has Pad2StateStr at the paired place (0x00308C20); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 dat_0048B260 = 0x00211F70;
 // src: MH1-SYM 0x00354F10
 mc_file_tbl = 0x00217560;
@@ -8978,7 +8992,7 @@ gRomName = 0x002176D8;
 _ConexScriptBase = 0x002184A0;
 // src: MH1-SYM 0x00349100
 _SuntacScriptBase = 0x002185A0;
-// src: MH1-SYM 0x003493D8
+// MH1's table has RESULT_FUNC at the paired place (0x003493D8); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 dat_0048AB00 = 0x002190A0;
 // src: MH1-SYM 0x003493F0
 semaid_rpc = 0x002190B8;
@@ -9008,9 +9022,9 @@ two_over_pi = 0x0021AA68;
 init_jk = 0x0021AE28;
 // src: MH1-SYM 0x0035E498
 PIo2 = 0x0021AE38;
-// src: MH1-SYM 0x00362170
+// MH1's table has skg_prim_tbl at the paired place (0x00362170); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 skg_tbl = 0x0021AFE0;
-// src: MH1-SYM 0x003629F8
+// MH1's table has AdxQtbl at the paired place (0x003629F8); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 adx_nibble_tbl = 0x0021B868;
 // src: MH1-SYM 0x003633B0
 AdxQtblFloat0 = 0x0021C1A8;
@@ -9034,31 +9048,31 @@ val_dar = 0x00220060;
 M2VLIB_version_str = 0x00220128;
 // src: MH1-SYM 0x0035F000
 MPSLIB_version_str = 0x002201F0;
-// src: MH1-SYM 0x0035F050
+// MH1's table has MPVLIB_version_str at the paired place (0x0035F050); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 cri_mpv_version = 0x00220240;
 // src: MH1-SYM 0x0035F858
 mwsfd_ver_str = 0x00220A48;
 // src: MH1-SYM 0x0035F8E8
 mwsfd_initsfdpara = 0x00220AD8;
-// src: MH1-SYM 0x00361068
+// MH1's table has SFD_tr_ad_adxt at the paired place (0x00361068); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 sfadx_handler = 0x00222228;
 // src: MH1-SYM 0x003610A0
 sfadxt_silence = 0x00222260;
-// src: MH1-SYM 0x003610F8
+// MH1's table has sfcre_mpv_picrate at the paired place (0x003610F8); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 sfana_frame_rates = 0x002222B8;
 // src: MH1-SYM 0x00361120
 sfcre_aau_ch = 0x002222E0;
-// src: MH1-SYM 0x00361130
+// MH1's table has sfcre_aau_freq at the paired place (0x00361130); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 sfana_mpa_sfreqs = 0x002222F0;
-// src: MH1-SYM 0x00361140
+// MH1's table has sfcre_aau_bitrate at the paired place (0x00361140); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 sfana_mpa_bitrates = 0x00222300;
-// src: MH1-SYM 0x00361250
+// MH1's table has SFLIB_version_str at the paired place (0x00361250); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 cri_sfd_version = 0x00222410;
-// src: MH1-SYM 0x003612D8
+// MH1's table has SFD_tr_sd_mps at the paired place (0x003612D8); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 sfmps_handler = 0x00222498;
 // src: MH1-SYM 0x00361310
 sfmps_CopyPketFn = 0x002224D0;
-// src: MH1-SYM 0x00361320
+// MH1's table has SFD_tr_vd_mpv at the paired place (0x00361320); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 sfmpv_handler = 0x002224E0;
 // src: MH1-SYM 0x00361358
 sfmpv_fps_round = 0x00222518;
@@ -9208,27 +9222,27 @@ sceCbPoff_Gp = 0x00240700;
 sdata = 0x002407C0;
 // src: MH1-SYM 0x0051B280
 _lih_data = 0x00240800;
-// src: MH1-SYM 0x0051B380
+// MH1's table has _senddata at the paired place (0x0051B380); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 _lf_senddata = 0x00240900;
 // src: MH1-SYM 0x0051B5A8
 _lfversion = 0x00240B28;
 // src: MH1-SYM 0x0038EB70
 _gp = 0x00241C70;
-// src: MH1-SYM 0x0051C880
+// MH1's table has g_CounterBuf at the paired place (0x0051C880); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 timerCounters = 0x00241E00;
-// src: MH1-SYM 0x0051E880
+// MH1's table has g_AlarmBuf at the paired place (0x0051E880); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 timerAlarms = 0x00243E00;
-// src: MH1-SYM 0x0051EC80
+// MH1's table has g_pFreeAlarm at the paired place (0x0051EC80); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 freeAlarms = 0x00244200;
-// src: MH1-SYM 0x0051EC88
+// MH1's table has g_SysRebootBuf at the paired place (0x0051EC88); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 rebootNotifySysTable = 0x00244208;
-// src: MH1-SYM 0x0046F258
+// MH1's table has cvfs_obj at the paired place (0x0046F258); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 cvfs_handles = 0x00244428;
-// src: MH1-SYM 0x0046F398
+// MH1's table has cvfs_tbl at the paired place (0x0046F398); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 cvfs_devices = 0x00244568;
 // src: MH1-SYM 0x0046F598
 cvfs_defdev = 0x00244768;
-// src: MH1-SYM 0x0046F5A8
+// MH1's table has add_dev_tmp at the paired place (0x0046F5A8); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 cvfs_path_work = 0x00244778;
 // src: MH1-SYM 0x0046F700
 dtx_sbuf = 0x002448C0;
@@ -9242,9 +9256,9 @@ htg_rbuf = 0x00245AC0;
 sjrmt_sbuf = 0x00246B00;
 // src: MH1-SYM 0x00471A40
 sjrmt_rbuf = 0x00246C00;
-// src: MH1-SYM 0x00471B60
+// MH1's table has svm_svr_ftbl at the paired place (0x00471B60); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 svm_svr = 0x00246D20;
-// src: MH1-SYM 0x00471CE0
+// MH1's table has svm_goto_border_func at the paired place (0x00471CE0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 svm_bdr = 0x00246EA0;
 // src: MH1-SYM 0x00471D20
 svm_lock_func = 0x00246EE0;
@@ -9260,13 +9274,13 @@ m2vlib_libwork = 0x00247110;
 m2vlib_m2vobj = 0x00247158;
 // src: MH1-SYM 0x0045DD00
 mpslib_version_dummy = 0x00247160;
-// src: MH1-SYM 0x0045DD04
+// MH1's table has mpslib_hn_last at the paired place (0x0045DD04); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 mps_curhn = 0x00247164;
-// src: MH1-SYM 0x0045DD10
+// MH1's table has mpvlib_libwork at the paired place (0x0045DD10); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 mpv_lib = 0x00247170;
-// src: MH1-SYM 0x0045DD6C
+// MH1's table has mpvlib_mpvobj at the paired place (0x0045DD6C); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 mpv_cur_hn = 0x002471CC;
-// src: MH1-SYM 0x0045DD70
+// MH1's table has mpvm2v_lib_work at the paired place (0x0045DD70); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 mpv_lower_work = 0x002471D0;
 // src: MH1-SYM 0x004615B0
 mwsfd_sisjadr = 0x0024AA10;
@@ -9296,23 +9310,23 @@ mwg_sfd_errstr = 0x0024AA88;
 mwrsc_usrrsc = 0x0024AB40;
 // src: MH1-SYM 0x004656C0
 mwrsc_sfdrsc = 0x0024EB40;
-// src: MH1-SYM 0x004697C0
+// MH1's table has mwg_vbin_fid at the paired place (0x004697C0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 mwsfsvr_vint_svr_id = 0x00252C40;
-// src: MH1-SYM 0x004697C4
+// MH1's table has mwg_vsync_fid at the paired place (0x004697C4); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 mwsfsvr_vsync_svr_id = 0x00252C44;
-// src: MH1-SYM 0x004697C8
+// MH1's table has mwg_idle_fid at the paired place (0x004697C8); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 mwsfsvr_mwidle_svr_id = 0x00252C48;
-// src: MH1-SYM 0x004697CC
+// MH1's table has mwg_main_fid at the paired place (0x004697CC); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 mwsfsvr_main_svr_id = 0x00252C4C;
 // src: MH1-SYM 0x004697D0
 sfadxt_para = 0x00252C50;
 // src: MH1-SYM 0x004697EC
 sfadxt_adxterr = 0x00252C6C;
-// src: MH1-SYM 0x004697F0
+// MH1's table has sfcre_tmpbuf at the paired place (0x004697F0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 sfana_adx_buf = 0x00252C70;
 // src: MH1-SYM 0x00469FF0
 sfcre_fhd = 0x00253470;
-// src: MH1-SYM 0x0046A888
+// MH1's table has sfhds_sfhlib_work at the paired place (0x0046A888); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 sfhdr_sfh_work = 0x00253D08;
 // src: MH1-SYM 0x0046AA98
 sfmps_libwork = 0x00253F18;
@@ -9326,15 +9340,15 @@ sfmpv_rfb_adr_tbl = 0x00258590;
 sfmpv_ta_adr_tbl = 0x00258598;
 // src: MH1-SYM 0x0046F158
 sfmpvp_bkup_buf = 0x002585D8;
-// src: MH1-SYM 0x0046F1B0
+// MH1's table has sfhlib_version_dummy at the paired place (0x0046F1B0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 sfh_verstr_ptr = 0x00258630;
-// src: MH1-SYM 0x0046F1B8
+// MH1's table has sfh_objinf at the paired place (0x0046F1B8); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 sfh_pool = 0x00258638;
-// src: MH1-SYM 0x0046F1C4
+// MH1's table has sfh_init_cont at the paired place (0x0046F1C4); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 sfh_init_cnt = 0x00258644;
-// src: MH1-SYM 0x0046F1C8
+// MH1's table has sfx_dummy at the paired place (0x0046F1C8); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 sfx_version_ptr = 0x00258648;
-// src: MH1-SYM 0x0046F1D0
+// MH1's table has sud_dummy at the paired place (0x0046F1D0); not shown to be ours: another library build's name; ours comes from the library C this builds from.
 sud_version_ptr = 0x00258650;
 // src: MH1-SYM 0x0046F1E0
 utytmr_main = 0x00258680;
@@ -10731,59 +10745,59 @@ E2011914_mwPlyFxCnvFrmZ32_no_frm = 0x00221870;
 // src: COMMUNITY unverified community label (confirmed)
 thread_exit_syscall_with_embedded_cdvd_callback_registration_entry_candidate = 0x00100220; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-test_VU0_low_status_nibble_equals_one_candidate = 0x00101EB8; // type:func
+test_VU0_status_nibble_is_one = 0x00101EB8; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 conditionally_set_VU0_control_request_from_priority_status_candidate = 0x00101EE8; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-resume_VU0_from_saved_low16_program_counter_for_status_codes_one_to_three_candidate = 0x00101F48; // type:func
+resume_VU0_on_status_1_to_3 = 0x00101F48; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-set_or_clear_VU_control_vi28_bit_two_on_argument_equals_one = 0x00101F98; // type:func
+set_or_clear_vi28_bit2 = 0x00101F98; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-set_or_clear_VU_control_vi28_bit_three_on_argument_equals_one = 0x00101FC8; // type:func
+set_or_clear_vi28_bit3 = 0x00101FC8; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 read_VU_control_vi28_bit_two = 0x00101FF8; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 read_VU_control_vi28_bit_three = 0x00102008; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-classify_VU0_status_bits_in_priority_two_four_eight_one_candidate = 0x00102018; // type:func
+classify_VU0_status = 0x00102018; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-write_low16_VU0_micro_address_and_issue_vcallmsr_candidate = 0x00102058; // type:func
+vcallmsr_at_address = 0x00102058; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 read_low16_VU_control_vi26 = 0x00102068; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 save_VU0_vector_and_selected_control_context_unless_running_predicate_candidate = 0x00102078; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 restore_VU0_vector_and_selected_control_context_unless_running_predicate_candidate = 0x001021E8; // type:func
+// src: SOR-SYM identical code (f1 main 00102420, f2 main 00102388; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name conditionally_set_VU1_control_request_from_priority_status_candidate
+sceDevVu1Pause = 0x00102420; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-conditionally_set_VU1_control_request_from_priority_status_candidate = 0x00102420; // type:func
+resume_VU1_on_status_1_to_3 = 0x00102480; // type:func
+// src: SOR-SYM identical code (f1 main 00102530, f2 main 00102498; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name read_VU_control_vi28_bit_ten
+sceDevVu1GetDBit = 0x00102530; // type:func
+// src: SOR-SYM identical code (f1 main 00102540, f2 main 001024A8; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name read_VU_control_vi28_bit_eleven
+sceDevVu1GetTBit = 0x00102540; // type:func
+// src: SOR-SYM identical code (f1 main 00102550, f2 main 001024B8; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name classify_VU1_status
+sceDevVu1Sync = 0x00102550; // type:func
+// src: SOR-SYM identical code (f1 main 00102598, f2 main 00102500; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name write_vi31_low16
+sceDevVu1Exec = 0x00102598; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-resume_VU1_from_window_saved_address_for_status_codes_one_to_three_candidate = 0x00102480; // type:func
+read_VU_resume_address = 0x001025A8; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-read_VU_control_vi28_bit_ten = 0x00102530; // type:func
+write_VIF0_ERR = 0x00102978; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-read_VU_control_vi28_bit_eleven = 0x00102540; // type:func
+read_VIF0_ERR = 0x00102998; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-classify_VU1_status_bits_in_priority_200_400_800_100_candidate = 0x00102550; // type:func
+classify_VIF0_status = 0x001029A8; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-write_low16_VU_control_vi31_candidate = 0x00102598; // type:func
+snapshot_VIF0_registers = 0x001029F8; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-read_low16_resume_address_from_VU_window_selector_43A_candidate = 0x001025A8; // type:func
+write_VIF1_ERR = 0x00102CA8; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-write_combined_VIF0_error_control_fields_candidate = 0x00102978; // type:func
+read_VIF1_ERR = 0x00102CC8; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-read_VIF0_error_control_register_candidate = 0x00102998; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-classify_VIF0_status_by_low_state_stall_and_interrupt_masks_candidate = 0x001029A8; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-snapshot_VIF0_register_fields_for_status_classes_zero_or_one_candidate = 0x001029F8; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-write_combined_VIF1_error_control_fields_candidate = 0x00102CA8; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-read_VIF1_error_control_register_candidate = 0x00102CC8; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-classify_VIF1_status_by_low_state_stall_and_interrupt_masks_candidate = 0x00102CD8; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-snapshot_VIF1_register_fields_for_status_classes_zero_or_one_candidate = 0x00102D28; // type:func
+classify_VIF1_status = 0x00102CD8; // type:func
+// src: SOR-SYM identical code (f1 main 00102D28, f2 main 00102C90; tools/capcom_debug.py, reports/phaseA-capcom-proposals high row); our earlier name snapshot_VIF1_registers
+sceDevVif1GetCnd = 0x00102D28; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 write_ipu_to_dma_control_under_interrupt_and_dma_enable_guard_candidate = 0x00113960; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -10837,7 +10851,7 @@ expand_legacy_four_word_CRI_worker_configuration_and_initialize = 0x0012BE00; //
 // src: COMMUNITY unverified community label (confirmed)
 initialize_extended_six_worker_cri_configuration_on_first_reference_candidate = 0x0012BF10; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-set_both_htci_and_dvci_diagnostic_verbosity_words = 0x0012C1E0; // type:func
+set_htci_and_dvci_debug_level = 0x0012C1E0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 set_optional_ADX_encoder_module_callback_and_context = 0x0012D7B0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -10846,8 +10860,8 @@ invoke_optional_ADX_encoder_module_callback_with_value = 0x0012D7C8; // type:fun
 derive_default_ADX_encoder_key_triple_from_six_cri_mw_bytes = 0x0012D9F8; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 get_CRI_file_stream_owned_open_file_flag = 0x001302F0; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-service_CRI_file_stream_read_completion_and_reserve_next_sector_chunk_candidate = 0x00130540; // type:func
+// src: MH1-SYM 0x002018C0
+adxstmf_stat_exec = 0x00130540; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 get_CRI_file_stream_pause_request_byte_candidate = 0x00130B90; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -10856,20 +10870,20 @@ set_CRI_file_stream_length_from_sector_count = 0x00130CE0; // type:func
 set_ADXT_seamless_next_header_scan_flag = 0x00132E88; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 configure_idle_ADX_predictor_mono_input_count_and_output_candidate = 0x00134CE0; // type:func
-// src: COMMUNITY unverified community label (confirmed)
-serialize_PS2RNA_group_control_deltas_into_DTX_command_block_candidate = 0x0013DD40; // type:func
+// src: MH1-SYM 0x0020FDF0
+ps2rna_sndcbf = 0x0013DD40; // type:func
 // src: COMMUNITY unverified community label (probable)
 initialize_remote_PS2RNA_service_through_RPC_0c_candidate = 0x0013E2D8; // type:func
 // src: COMMUNITY unverified community label (probable)
-set_PS2RNA_clamped_volume_attenuation_candidate = 0x0013ED78; // type:func
+set_PS2RNA_volume_clamped = 0x0013ED78; // type:func
 // src: COMMUNITY unverified community label (probable)
 set_PS2RNA_channel_pan_clamped_minus_fifteen_to_fifteen_candidate = 0x0013ED98; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-get_PS2RNA_configured_sampling_frequency_candidate = 0x0013EE20; // type:func
+get_PS2RNA_sampling_frequency = 0x0013EE20; // type:func
 // src: COMMUNITY unverified community label (probable)
-get_PS2RNA_configured_volume_attenuation_candidate = 0x0013EE28; // type:func
+get_PS2RNA_volume = 0x0013EE28; // type:func
 // src: COMMUNITY unverified community label (probable)
-get_PS2RNA_configured_channel_pan_candidate = 0x0013EE30; // type:func
+get_PS2RNA_channel_pan = 0x0013EE30; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 empty_original_three_plane_auxiliary_output_hook_candidate = 0x00148FC0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -10889,19 +10903,19 @@ mpvhook_MbCbFn = 0x00150058; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 mpvhook_SetCond = 0x00150080; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-copy_M2V_public_metadata_record_after_handle_validation_candidate = 0x001504F8; // type:func
+copy_M2V_pic_attributes_checked = 0x001504F8; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-set_M2V_user_data_stream_completion_callback_and_userdata_at_unchecked_index_candidate = 0x00150808; // type:func
+set_M2V_user_data_callback_unchecked = 0x00150808; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-set_M2V_user_data_copy_buffer_capacity_and_clear_length_candidate = 0x00150830; // type:func
+set_M2V_user_data_buffer = 0x00150830; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-copy_optional_M2V_user_data_buffer_pointer_and_copied_length_candidate = 0x00150848; // type:func
+get_M2V_user_data_buffer = 0x00150848; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-derive_M2V_two_software_double_aspect_values_from_code_and_dimensions_candidate = 0x00150C10; // type:func
+derive_M2V_aspect_ratios = 0x00150C10; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-MPV_copy_handle_error_record_20_bytes_candidate = 0x00158BF8; // type:func
+MPV_copy_error_record = 0x00158BF8; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-MPV_copy_public_video_metadata_84_bytes_candidate = 0x00158F28; // type:func
+MPV_copy_pic_attributes = 0x00158F28; // type:func
 // src: DW4 src/cri/mpv.c mpv_GetLowerInf, called the same way after M2V_DecodePicAtr
 mpv_GetLowerInf = 0x0015B650; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -10909,7 +10923,7 @@ movie_return_only_entry_160AD8_candidate = 0x00160818; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 movie_return_only_entry_160AE0_candidate = 0x00160820; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-movie_main_context_delegate_169ff0_adapter_candidate = 0x00160828; // type:func
+Mwsfd_forward_to_sfd = 0x00160828; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 MWSFD_GetCcirFx = 0x00161EC0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -10933,17 +10947,17 @@ Sofdec_try_dequeue_value_and_latest_shared_rate_candidate = 0x00167D00; // type:
 // src: COMMUNITY unverified community label (confirmed)
 Sofdec_peek_selected_backend_SJ_channel_zero_candidate = 0x00169CA0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-Sofdec_increment_program_context_word14_candidate = 0x0016ADF0; // type:func
+Sofdec_increment_picture_count = 0x0016ADF0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-Sofdec_latch_first_video_timecode_baseline_with_zero_reference_candidate = 0x0016DD78; // type:func
+Sofdec_latch_first_timecode = 0x0016DD78; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-Sofdec_publish_relative_video_timecode_and_non_decreasing_latest_record_candidate = 0x0016DE20; // type:func
+Sofdec_publish_relative_timecode = 0x0016DE20; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-Sofdec_repack_seven_video_timecode_metadata_words_candidate = 0x0016DF30; // type:func
+Sofdec_repack_timecode_words = 0x0016DF30; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 Sofdec_reserve_or_reuse_picture_record_and_prepare_reference_request_candidate = 0x0016EC58; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-Sofdec_latch_first_published_picture_baseline_with_B_reference_policy_candidate = 0x0016EF70; // type:func
+Sofdec_latch_first_picture_offset = 0x0016EF70; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 Sofdec_publish_picture_timestamp_and_track_latest_movie_position_candidate = 0x0016F078; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -10955,21 +10969,21 @@ Sofdec_initialize_clock_callbacks_rational_records_and_prediction_state_candidat
 // src: COMMUNITY unverified community label (confirmed)
 Sofdec_convert_cached_clock118_by_sample_rate_over22500_candidate = 0x00175E00; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-Sofdec_choose_available_video_position_pair_and_convert_to_audio_rate_candidate = 0x00175E50; // type:func
+Sofdec_video_position_in_audio_rate = 0x00175E50; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 Sofdec_store_audio_synchronization_position_pair_candidate = 0x00175EC8; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 query_external_movie_clock_with_optional_delta_accumulation_candidate = 0x001762B8; // type:func
 // src: COMMUNITY unverified community label (probable)
-request_movie_clock_counter_step_and_pending_work_candidate = 0x00176400; // type:func
+request_movie_clock_step = 0x00176400; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-convert_movie_timecode_with_24_base_minute_correction_candidate = 0x001768B8; // type:func
+convert_timecode_24_base = 0x001768B8; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-convert_movie_timecode_with_30_base_minute_correction_candidate = 0x00176938; // type:func
+convert_timecode_30_base = 0x00176938; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-convert_movie_timecode_with_60_base_minute_correction_candidate = 0x001769B8; // type:func
+convert_timecode_60_base = 0x001769B8; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-Sofdec_publish_requested_picture_pair_sequence_and_pending_candidate = 0x00176CE0; // type:func
+Sofdec_publish_display_sync = 0x00176CE0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 Sofdec_set_component_cached_status_word_four_candidate = 0x001779A0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -10985,23 +10999,23 @@ set_libmc2_worker_thread_priority_and_discard_kernel_status = 0x00180C30; // typ
 // src: COMMUNITY unverified community label (confirmed)
 set_libmc2_worker_thread_priority_from_interrupt_context = 0x00180C68; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-queue_libmc2_opcode_64_barrier_without_device_operation = 0x00180EF0; // type:func
+queue_libmc2_opcode_0x64 = 0x00180EF0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-find_first_signed_byte_in_string_as_offset_or_minus_one = 0x00181ED8; // type:func
+find_char_offset_or_minus_one = 0x00181ED8; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-test_libmc2_short_basename_excluding_dot_and_dotdot = 0x00182008; // type:func
+test_libmc2_valid_basename = 0x00182008; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-lookup_libmc2_first_level_allocation_table_word_with_page_cache = 0x001825C0; // type:func
+lookup_libmc2_allocation_word = 0x001825C0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 delegate_libmc2_card_geometry_probe = 0x001865F8; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 delegate_libmc2_card_device_status_query = 0x00186610; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-scale_libmc2_cluster_read_start_and_count_to_underlying_page_units = 0x00186878; // type:func
+scale_libmc2_cluster_read_to_pages = 0x00186878; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-scale_libmc2_cluster_write_start_and_count_to_underlying_page_units = 0x001868C0; // type:func
+scale_libmc2_cluster_write_to_pages = 0x001868C0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-flush_and_invalidate_libmc2_bulk_cluster_cache_even_on_write_failure = 0x00186908; // type:func
+flush_libmc2_cluster_cache = 0x00186908; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 read_libmc2_cluster_from_bulk_cache_or_scaled_backend = 0x00186D48; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -11009,13 +11023,13 @@ delegate_libmc2_single_cluster_read_through_bulk_cache = 0x00186E90; // type:fun
 // src: COMMUNITY unverified community label (confirmed)
 delegate_libmc2_buffered_single_cluster_write = 0x00186EA8; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-find_first_free_libmc2_device_record_among_two_slots = 0x00187348; // type:func
+find_free_libmc2_device_record = 0x00187348; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-test_libmc2_handle_zero_or_one_has_registered_device_record_candidate = 0x00187458; // type:func
+test_libmc2_handle_has_device_record = 0x00187458; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-store_four_word_libmc2_device_geometry_descriptor = 0x00187530; // type:func
+store_libmc2_device_geometry = 0x00187530; // type:func
 // src: COMMUNITY unverified community label (confirmed)
-test_libmc2_handle_dbc_dma_socket_ready_class = 0x00188348; // type:func
+test_libmc2_dbc_connection_ready = 0x00188348; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 wait_libmc2_shared_work_dispatch_semaphore = 0x00188388; // type:func
 // src: COMMUNITY unverified community label (confirmed)
@@ -11288,7 +11302,7 @@ close_sound_bank_loader = 0x001AC9F0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)
 pop_sound_bank_queue_slot = 0x001ACA30; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)
-service_sound_bank_load_phases = 0x001ACA80; // type:func guess
+SoundBank_ServiceQueue = 0x001ACA80; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)
 start_ADXT_archive_member = 0x001ACCC0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)
@@ -11331,8 +11345,8 @@ conditionally_release_stream_start_wait = 0x001ADC30; // type:func guess
 select_stream_backend_afs_entry_by_name = 0x001ADC80; // type:func guess
 // src: COMMUNITY unverified community label (probable)
 restart_stream_backend = 0x001ADD00; // type:func guess
-// src: COMMUNITY unverified community label (confirmed/static)
-stop_stream_channel_after_backend_noop = 0x001ADD90; // type:func guess
+// src: BEHAVIOUR unless feature 0xE is off, releases and stops ADX stream n (blind reading round 2)
+Stream_StopChannel = 0x001ADD90; // type:func
 // src: COMMUNITY unverified community label (probable)
 start_owned_e3_mix_adx_on_channel_zero = 0x001ADDF0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
@@ -11346,7 +11360,7 @@ set_blend_mode = 0x001AE430; // type:func guess
 // src: COMMUNITY unverified community label (verified)
 release_scene_subsystems = 0x001AE560; // type:func guess
 // src: COMMUNITY unverified community label (verified)
-release_scene_model_motion_caches_and_mode3_service_candidate = 0x001AE5C0; // type:func
+release_models_and_motion_caches = 0x001AE5C0; // type:func
 // src: COMMUNITY unverified community label (verified)
 release_scene_caches_variant = 0x001AE600; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
@@ -11501,8 +11515,8 @@ DrawCb_InsertByDistance = 0x001B18B0; // type:func
 initialize_model_part_record_arena = 0x001B1910; // type:func guess
 // src: COMMUNITY unverified community label (probable)
 clear_model_part_arena = 0x001B19F0; // type:func guess
-// src: COMMUNITY unverified community label (probable)
-reuse_inactive_model_part_span_by_length_candidate = 0x001B1A40; // type:func
+// src: BEHAVIOUR a free part buffer of the same size handed out before, given to owner again (blind reading round 3)
+PartPool_ReuseBuffer = 0x001B1A40; // type:func
 // src: COMMUNITY unverified community label (probable)
 clear_model_part_span = 0x001B1BF0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)
@@ -11724,7 +11738,7 @@ clear_all_four_room_sound_work_records = 0x001B7FE0; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)
 copy_sound_source_position = 0x001B8000; // type:func guess
 // src: BEHAVIOUR thingdef.c: leaving the room, non-looping sounds play their end, then the sound table is cleared
-end_room_sounds_and_clear = 0x001B80D0; // type:func
+RoomSounds_EndAndClear = 0x001B80D0; // type:func
 // src: COMMUNITY unverified community label (confirmed)
 service_room_sound_spatial = 0x001B8230; // type:func guess
 // src: COMMUNITY unverified community label (confirmed)
@@ -11791,8 +11805,8 @@ Letterbox_Start = 0x001BA0B0; // type:func guess
 Backdrop_Init = 0x001BA0F0; // type:func guess
 // src: BEHAVIOUR remembers a message action of kind 2 as the colour the backdrop starts from (review-44)
 Backdrop_RememberColourKey = 0x001BA160; // type:func guess
-// src: BEHAVIOUR resets the area fade to idle and clears the pause work; it leaves the full-screen fade alone (review-44)
-AreaFade_ResetAndClearPause = 0x001BA870; // type:func guess
+// src: BEHAVIOUR resets the area fade to idle and clears the full-screen fade (clear_fullscreen_fade) (blind reading round 3)
+Fade_ResetAll = 0x001BA870; // type:func
 // src: BEHAVIOUR starts the full-screen fade over a number of frames: the cover starts opaque and fades away, or the picture fades to the colour (review-44)
 FullFade_Start = 0x001BA8A0; // type:func guess
 // src: BEHAVIOUR steps the full-screen fade level and alpha each frame
@@ -12135,17 +12149,17 @@ install_load_two_disc_files = 0x001BBE80; // type:func guess
 install_create_game_partition = 0x001BBFC0; // type:func guess
 clear_suspended_game_from_menus = 0x001C3860; // type:func guess
 fill_save_header = 0x001C34C0; // type:func guess
-save_screen_check_memory_card = 0x001C0FD0; // type:func guess
+SaveScreen_CheckMemoryCard = 0x001C0FD0; // type:func guess
 // src: MH1-SYM the Monster Hunter symbol list has this name at the same place in the same order, with the same size
 mc_get_dir = 0x001BE600; // type:func
-save_screen_loading = 0x001C1400; // type:func guess
-save_screen_load_and_rewrite = 0x001C1840; // type:func guess
-save_screen_load_from_select = 0x001C1BF0; // type:func guess
-save_screen_saving = 0x001C1F00; // type:func guess
-save_screen_confirmed_save = 0x001C25F0; // type:func guess
-save_screen_automatic_save = 0x001C2BC0; // type:func guess
-save_screen_ask_quit_unsaved = 0x001C2EE0; // type:func guess
-save_screen_ask_quit_unloaded = 0x001C3020; // type:func guess
+SaveScreen_Loading = 0x001C1400; // type:func guess
+SaveScreen_LoadAndRewrite = 0x001C1840; // type:func guess
+SaveScreen_LoadFromSelect = 0x001C1BF0; // type:func guess
+SaveScreen_Saving = 0x001C1F00; // type:func guess
+SaveScreen_ConfirmedSave = 0x001C25F0; // type:func guess
+SaveScreen_AutomaticSave = 0x001C2BC0; // type:func guess
+SaveScreen_AskQuitUnsaved = 0x001C2EE0; // type:func guess
+SaveScreen_AskQuitUnloaded = 0x001C3020; // type:func guess
 decide_button_pressed = 0x001C1EB0; // type:func guess
 draw_yes_no_choice = 0x001C33F0; // type:func guess
 read_suspended_game_from_save = 0x001C3720; // type:func guess
@@ -12161,7 +12175,8 @@ read_partition_file = 0x001A9380; // type:func guess
 set_sound_effect_volume = 0x001AC160; // type:func guess
 start_session_options = 0x001B9240; // type:func guess
 compute_placed_sound_volume_pan = 0x001B7B50; // type:func guess
-copy_saved_settings = 0x001AE010; // type:func guess
+// src: BEHAVIOUR copies the settings the save keeps from gOptions into gSavedOptions (blind reading round 3)
+Options_CopyToSave = 0x001AE010; // type:func
 poll_port0_pad = 0x001A10F0; // type:func guess
 poll_pad_identify = 0x001AFB10; // type:func guess
 // src: BEHAVIOUR takes a cleared callback off the free list
@@ -12500,7 +12515,8 @@ gPfsIrxArgs = 0x00217380;
 gOverlayPaths = 0x002136C0;
 gOverlayAddrs = 0x002136F0;
 gHighLoaderPath = 0x0023B9D4;
-gPowerOffModes = 0x00239FF0;
+// src: STRING its two pointers lead to the messages "no need to use it now" and "no more can be put in this room"
+gItemUseRejectionTexts = 0x00239FF0;
 gOverlayLow = 0x00239F30;
 gOverlayHigh = 0x00239F34;
 gOverlayMid = 0x00239F38;
@@ -12657,7 +12673,7 @@ gScript = 0x0048BE70;
 gEventFlags = 0x0048AD90;
 // src: BEHAVIOUR a timer per enemy set
 gEnemySetTimer = 0x00386310;
-// src: BEHAVIOUR Options+0x1A, the scenario number (include/scenarios.h)
+// src: BEHAVIOUR Options+0x1A, the scenario number (include/enums/scenario.h)
 gOptionsScenario = 0x003065AA;
 // src: BEHAVIOUR the system save, loaded and written whole
 gSystemSave = 0x00301D60;
@@ -12699,7 +12715,7 @@ gCameraPos = 0x00306338;
 gAdxStreams = 0x0029B060;
 // src: BEHAVIOUR RoomCams: the room camera work
 gRoomCameras = 0x003AEF50;
-// src: BEHAVIOUR set to the actor's room (scripts_3.c), indexes the room table
+// src: BEHAVIOUR set to the actor's room (scripts_room_script_online.c), indexes the room table
 gScriptRoom = 0x0023C008;
 // src: BEHAVIOUR the results screen sets it up and keeps its pictures in it
 gResultWork = 0x0023BEA4;
@@ -12775,11 +12791,11 @@ gRoomCounters = 0x00472F90;
 gCharacterModelSlots = 0x0047F4D0;
 // src: BEHAVIOUR Scr_SetFlag (script op 0x0C, args[0] 0) sets and clears its bits; effects.c comments call bit 0x40000 'global flag'; read by the room-gated effects
 gGlobalFlags = 0x0048ADD0;
-// src: BEHAVIOUR player_5.c comment: per mark, who holds it (0xFF none); claim_timed_slot reads it and sets it to 0xFF on release
+// src: BEHAVIOUR player_action_one_steps.c comment: per mark, who holds it (0xFF none); Claim_TakeOrRelease reads it and sets it to 0xFF on release
 gClaimHolders = 0x0048AE20;
-// src: BEHAVIOUR claim_timed_slot stores the claim's time in it and clears it on release (the 'claim owner tables' that initialize_claim_owner_arrays clears)
+// src: BEHAVIOUR Claim_TakeOrRelease stores the claim's time in it and clears it on release (the 'claim owner tables' that initialize_claim_owner_arrays clears)
 gClaimTimes = 0x0048AE30;
-// src: BEHAVIOUR claim_timed_slot increments it per claim and sends it as msg.count
+// src: BEHAVIOUR Claim_TakeOrRelease increments it per claim and sends it as msg.count
 gClaimCounts = 0x0048AE70;
 // src: BEHAVIOUR script ops named set_global_mask_bit, clear_global_mask_bit and clear_global_mask_all set, clear and zero its bits; the scene render tick tests it
 gScriptGlobalMask = 0x0048AE9C;
@@ -12787,7 +12803,7 @@ gScriptGlobalMask = 0x0048AE9C;
 gEventFlagOwners = 0x0048BBE0;
 // src: BEHAVIOUR scripts.c comment: NPCs by model id, ids from 200 are the room's (D_0048BE80[id] + 200); the script ops use it that way
 gRoomNpcIds = 0x0048BE80;
-// src: BEHAVIOUR script_op_condition_counter_four_unsigned_compare compares D_0048BF38[counter] (one of four counters) with a value
+// src: BEHAVIOUR script_op_if_counter_unsigned_compare compares D_0048BF38[counter] (one of four counters) with a value
 gScriptCounters = 0x0048BF38;
 // src: BEHAVIOUR charload.c: the motion sets, 0x1F48 bytes each, gamedata.c: MotionSet[8] per character; indexed by character in the loaders
 gCharacterMotionSets = 0x004A8180;
@@ -12819,31 +12835,31 @@ gRecordFreeCount = 0x0023BD30;
 gRecordFirst = 0x0023BD38;
 // src: BEHAVIOUR message.h comment 'write position'; Msg_Queue stores into D_003839B0[D_0023BD78] and func_005BDA70 compares it with the read position D_0023BD7C
 gMsgQueueWritePos = 0x0023BD78;
-// src: BEHAVIOUR gamedecl.h comment 'shots free'; Shot_Free returns a shot of the 64-record pool and increments it; create_pose_shot numbers a shot by 0x40 minus it
+// src: BEHAVIOUR gamedecl.h comment 'shots free'; Shot_Free returns a shot of the 64-record pool and increments it; Shot_CreateFromItem numbers a shot by 0x40 minus it
 gFreeShotCount = 0x0023BDA4;
-// src: BEHAVIOUR items.c comment 'its last'; ItemObj_Alloc links a new item object after it (o->prev = D_0023BDB8) and the walkers follow ->prev from it
+// src: BEHAVIOUR items.c comment 'its last'; ItemActor_Alloc links a new item object after it (o->prev = D_0023BDB8) and the walkers follow ->prev from it
 gLastItemObj = 0x0023BDB8;
 // src: BEHAVIOUR pool.c comment 'each list's last'; Effect_LinkAtHead sets it
 gRenderWorkTail = 0x0023BDD0;
 // src: BEHAVIOUR pool.c comment 'each list's first'; Effect_LinkAtHead sets it and the walkers follow p->next from it
 gRenderWorkHead = 0x0023BDD8;
-// src: BEHAVIOUR title.c comment 'the demo's music: 0 none, 1 started here, 2 ...'; func_00549640 stops the music by it
+// src: BEHAVIOUR title.c comment 'the demo's music: 0 none, 1 started here, 2 ...'; Title_StopDemoMusicAndMovie stops the music by it
 gDemoMusicState = 0x0023BE38;
 // src: BEHAVIOUR game_setup.c comment 'the message (D_0035FFD0)', typed MsgWork *; func_005BDD10 reads ->frames, ->ended, ->scene
 gMsgWorkPtr = 0x0023BE7C;
 // src: BEHAVIOUR Nav_SetUp assigns it from Nav_ReadNodes; File 2 comment 'how many route points the room has'; tested > 0 before walking the route
 gNavNodeCount = 0x0023BED8;
-// src: BEHAVIOUR gamedecl.h comment 'objects placed'; RoomObj_SetUpRoom increments it and RoomObj_ClearAll clears it
+// src: BEHAVIOUR gamedecl.h comment 'objects placed'; Grid_SetUpRoom increments it and Grid_ClearAll clears it
 gRoomObjectsPlaced = 0x0023BF4C;
-// src: BEHAVIOUR objects.c comment 'objects are on'; RoomObj_LoadGrid sets it, RoomObj_ClearAll clears it, RoomObj_BuildBlockedGrid tests it
+// src: BEHAVIOUR objects.c comment 'objects are on'; Grid_LoadGrid sets it, Grid_ClearAll clears it, Grid_BuildBlockedGrid tests it
 gRoomObjectsActive = 0x0023BF50;
 // src: BEHAVIOUR passed to load_map_definition_bind_relative in the map reload functions; reload_map_if_loaded 'reloads the map, when there is one'
 gMapDefinition = 0x0023BFB8;
 // src: BEHAVIOUR files_and_map.c comment 'the files screen's background' (FileBg *); func_006A5A30 loads it
 gFilesBackground = 0x0023BFD4;
-// src: BEHAVIOUR thanatos_4.c comment 'a shared loop counter'; several functions use it as their for-loop variable and return it
+// src: BEHAVIOUR thanatos_set_motion.c comment 'a shared loop counter'; several functions use it as their for-loop variable and return it
 gSharedLoopCounter = 0x0023C000;
-// src: BEHAVIOUR scripts_3.c comment: the player it runs as, 1-based (0: the scene); set to o->kind + 1 before a script thread runs
+// src: BEHAVIOUR scripts_room_script_online.c comment: the player it runs as, 1-based (0: the scene); set to o->kind + 1 before a script thread runs
 gScriptPlayerNo = 0x0023C004;
 // src: BEHAVIOUR leaving.c comment 'the browser's result: BROWSER_*'; Browser_Leave and BsPosterInit set it to 0, 1 or -0x64 and func_005615F0 returns it
 gBrowserResult = 0x0023C05C;
@@ -12995,7 +13011,7 @@ gSdrMakebuffExtLengthMsg = 0x00224150;
 gSdrUnknownCommandMsg = 0x00224190;
 // src: BEHAVIOUR its text: "SND DATA OVER!"; combine_sound_payloads prints it when the merged bank is too large for the sound memory
 gSndDataOverMsg = 0x00231AE8;
-// src: BEHAVIOUR its text: "%s.snd"; service_sound_bank_load_phases builds the bank file name with it
+// src: BEHAVIOUR its text: "%s.snd"; SoundBank_ServiceQueue builds the bank file name with it
 gSndFileNameFmt = 0x00231AF8;
 // src: BEHAVIOUR its text: "common"; load_common_sound_bank installs the .snd file of that name in slot 0
 gCommonBankName = 0x002385E8;
@@ -13219,7 +13235,7 @@ gVramBlockCount = 0x0023BA60;
 gVramBlocks = 0x0027E2C0;
 // src: BEHAVIOUR function: builds eff_NNN.mov's path, reads the file and lays out the IPU decoder's buffers after it; its only caller is a function table (review-46)
 load_effect_movie = 0x001CF620; // type:func
-// src: BEHAVIOUR function: its one caller func_001CF550 calls it each frame; it decodes the next picture when the movie work is loaded (review-46)
+// src: BEHAVIOUR function: its one caller Movie_DecodeFrame calls it each frame; it decodes the next picture when the movie work is loaded (review-46)
 decode_effect_movie_picture = 0x001CF840; // type:func
 // src: BEHAVIOUR function: frees the movie's texture asset (key 0xFF0) and clears the 0x98-byte movie work; the other movie player (Movie_Destroy) is stopped instead when an option is set (review-46)
 release_effect_movie = 0x001CF7B0; // type:func
@@ -13252,3 +13268,174 @@ gCardTagClusters = 0x00234B48;
 gCardDecimalFmt = 0x00234B50;
 gCardTagPressButton = 0x00234B58;
 D_0023AB4C = 0x0023AB4C; // size:0x4
+// src: BEHAVIOUR pointer to the network settings screens' work (ObYnWork, include/netwk_yn.h); run_settings_screens and the yn_ steps use it
+gNetSettingsWork = 0x0023C224;
+// src: BEHAVIOUR ConnWork+4: connect_ps2's socket for the lobby server, passed to CpInetTcpGetStatus/Abort/Delete, cnLBS_RecvData and mcsls_init
+gConnSocket = 0x0031E814;
+// src: BEHAVIOUR how many entries of gAccountList are used: loops over the accounts stop at it, 1 means one account
+gAccountCount = 0x0023C0C0;
+// src: BEHAVIOUR the step of run_settings_screens, the switch at its top
+gNetSettingsStep = 0x0023C230;
+// src: BEHAVIOUR capcom/browser.h's name: BrowserState *, &work->state in the browser work after BsUrlSet's block (starting.c sets it to urlWork + 4)
+gBrowserState = 0x0023C090;
+// src: BEHAVIOUR capcom/browser.h's name: BrowserSub *, the dialogs' block in the browser work (starting.c sets it to urlWork + 0x5CC)
+gBrowserSub = 0x0023C094;
+// src: BEHAVIOUR capcom/html.h's name: HtmlState *, the HTML reader's work; the tag handlers reach its text and <AREA> through it
+gHtml = 0x0023C0A8;
+// src: MH2 mh2-decomp src/lobby/lobby_connect.c (LobbyRecv_Reset, the same code): bytes of the payload received
+gLobbyRecvGot = 0x0023C208;
+// src: MH2 mh2-decomp src/lobby/lobby_connect.c (LobbyRecv_Reset): the payload's size still to come
+gLobbyRecvSize = 0x0023C20C;
+// src: MH2 mh2-decomp src/lobby/lobby_connect.c (LobbyRecv_Reset): the part's number, from 1
+gLobbyRecvPart = 0x0023C210;
+// src: MH2 mh2-decomp src/lobby/lobby_connect.c (LobbyRecv_Reset): 1 once the header is in
+gLobbyRecvHdrDone = 0x0023C214;
+// src: MH2 mh2-decomp src/sub_main/net_connection.c (the same host lookup): the DNS query's ticket
+gNetDnsReq = 0x0023BC5C;
+// src: MH2 mh2-decomp src/sub_main/net_connection.c (the same DNS setup): the DNS servers DHCP gave
+gNetDhcpBuf = 0x0023BC08;
+// src: BEHAVIOUR Browser_ClearKeepAccount clears it; 1 or 2 makes Page_RequestStep post the kept login to the page, 0 asks for the page by address
+gBrowserKeepAccount = 0x0023BD3C;
+// src: MH1-SYM lpSKey: the pointer to the soft keyboard (include/keyboard.h)
+lpSKey = 0x0023C050;
+// src: MH1 mh1-xbox src/lobby/f/lb_tu_browser.c (MIT): the same code names it
+BcImageBuf = 0x0023C064;
+// src: MH1 mh1-xbox src/lobby/f/lb_at.c (MIT): the same code names it
+bs_end_type = 0x0023C0C4;
+// src: MH2 BrowserWork.dlgQuestion: BrowserDlg_DrawMsgBox sets and reads it as MH2's does
+gDlgQuestion = 0x0023C078;
+// src: MH1 mh1-xbox src/lobby/f/lb_z41.c (MIT): the same code names it
+ParseRet = 0x0023C07C;
+// src: MH1 mh1-xbox src/lobby/f/lb_z41.c (MIT): the same code names it
+ParseArg = 0x0023C080;
+// src: BEHAVIOUR the name the borrowed code gives it (Monster Hunter's symbols or decomps); f_sk.c used it through a #define
+kbd_wait_timer = 0x0023C04C;
+// src: BEHAVIOUR the name the borrowed code gives it (Monster Hunter's symbols or decomps); f_sk.c used it through a #define
+ten_moji = 0x0023B5A0;
+// src: BEHAVIOUR the name the borrowed code gives it (Monster Hunter's symbols or decomps); f_sk.c used it through a #define
+maru_moji = 0x0023B5A4;
+// src: BEHAVIOUR 1 while the small movie behind the front end's menus plays: start_frontend_movie sets it, run_front_end_frame counts frames only then
+gFrontMovieOn = 0x0023C0EC;
+// src: BEHAVIOUR the frames the front end's movie has played: run_front_end_frame pauses it at 108000 and restarts it ten frames later
+gFrontMovieFrames = 0x0023C0E8;
+// src: BEHAVIOUR Net_fade_check stores FullFade_IsRunning here and Net_fade_kill clears it
+gNetFadeRunning = 0x0023C0D4;
+// src: BEHAVIOUR the Thanatos files set it to t->target (or a player) before reading it; File 2's scripts read it as the Thanatos's target
+gThanatosTarget = 0x0023BFF4;
+// src: BEHAVIOUR the Thanatos files set it to an x difference (goal x - its x) and take Math_SafeSqrt(dx * dx + dz * dz) with gThanatosDz
+gThanatosDx = 0x0023BFEC;
+// src: BEHAVIOUR the Thanatos files set it to a z difference (goal z - its z), the partner of gThanatosDx
+gThanatosDz = 0x0023BFE8;
+// src: BEHAVIOUR the Thanatos files set it to Math_SafeSqrt(gThanatosDx * gThanatosDx + gThanatosDz * gThanatosDz)
+gThanatosDistance = 0x0023BFE4;
+// src: BEHAVIOUR the Thanatos files set it to random_number(1) & 0xF before picking a step
+gThanatosRandom = 0x0023BFF8;
+// src: BEHAVIOUR the G mutant files set it to Enemy_FindAttacker(t) (seven places) or t->attacker before answering a hit
+gGMutantAttacker = 0x0023BF24;
+// src: BEHAVIOUR the G mutant files set it with its target: t->target = D_0023BF28 = &gPlayers[...]
+gGMutantTarget = 0x0023BF28;
+// src: BEHAVIOUR queen_leech.c sets it to Enemy_FindAttacker(t) or t->partner: the player that hit the queen leech
+gQueenLeechAttacker = 0x0023BF88;
+// src: BEHAVIOUR the queen leech files set it with its target: t->target = D_0023BF8C = &gPlayers[player]
+gQueenLeechTarget = 0x0023BF8C;
+// src: BEHAVIOUR the queen leech files use it as their for-loop variable (motion tracks and joints)
+gQueenLeechLoop = 0x0023BF94;
+// src: BEHAVIOUR the alpha hunter's update points it at its own work block (t + 0xCD8) each frame; only hunter code reads it
+gHunterWork = 0x0023BEC0;
+// src: BEHAVIOUR the Neptune files set it to t->target or the player they test, then read its position
+gNeptuneTarget = 0x0023BFAC;
+// src: BEHAVIOUR File 1's caterpillar files use it as their for-loop variable over the motion tracks
+gCaterpillarLoop = 0x0023BE70;
+// src: BEHAVIOUR File 1's Neptune files use it as their for-loop variable over the motion tracks
+gNeptuneLoop = 0x0023BFB0;
+// src: BEHAVIOUR the queen leech files set it to random_number(1) & 7 or & 0xF and pick a row of D_006FB920 by it
+gQueenLeechRandom = 0x0023BF90;
+// src: BEHAVIOUR queen_leech.c points it at the queen leech being updated; the rusted rods read it to find their queen leech
+gQueenLeech = 0x0023BF98;
+// src: BEHAVIOUR the crowd's 32 figures (CrowdPart[32]): Crowd_ClearFigures clears them, Crowd_TakeFigure hands them out
+gCrowdFigures = 0x003873D0;
+// src: BEHAVIOUR rusted_rods.c copies gQueenLeech into it each frame: the queen leech that spawned the rods, whose visibility and motion the rods then follow
+gRustedRodsOwner = 0x0023BE58;
+// src: BEHAVIOUR File 1's caterpillar steps set it to random_number(1) & 0xF and pick a row of their step tables by it
+gCaterpillarRandom = 0x0023BE68;
+// src: MH2 mh2-decomp (54 functions pair with ours; capcom/browser.h): the pointer to the browser's work area
+gBrowserWork = 0x0023C08C;
+// src: BEHAVIOUR the second draw list: select_draw_list(1) points gTextDrawList at it and set_up_picture_font_list fills it for the picture font
+gFontDrawList = 0x0029CCD0;
+// src: BEHAVIOUR a message camera's cut (CutWork): MsgCam_UpdateCut steps its channels each frame
+gMsgCut = 0x0035FF60;
+// src: BEHAVIOUR the per-frame draw callbacks, at most 8: register_unique_render_callback_up adds, DrawCb_ResetAndRun calls them
+gFrameCallbacks = 0x0029B0D0;
+// src: BEHAVIOUR how many per-frame draw callbacks gFrameCallbacks holds
+gFrameCallbackCount = 0x0023BB30;
+Session_SendMessage = 0x001AF000; // type:func guess
+TexCache_FreeAll = 0x001CFC50; // type:func guess
+// src: BEHAVIOUR geom.c: out = a + b for 3-vectors (VU0 vadd.xyz)
+Vec3_Add = 0x003404F0; // type:func
+// src: BEHAVIOUR geom.c: the heading (0x10000 a turn) from a to b in the x-z plane
+Geom_HeadingTo = 0x00346C50; // type:func
+// src: BEHAVIOUR ingame.c: sets m to the rotation of three 16-bit angles with flmatSetXYZ33 (Mtx_RotAngles rotates with flmatRotXYZ33)
+Mtx_SetAngles = 0x00340310; // type:func
+// src: BEHAVIOUR the 64 NPC records (NpcRecord[0x40]): the NPC code reads and writes each record's model, state and flags by NPC index (reports/data-names.tsv, good)
+gNpcRecords = 0x003614F0;
+// src: BEHAVIOUR clears the card work area, lays out its buffers and places the screen's text; File 2's twin is Card_SetUpScreenF2 (blind reading round 2)
+Card_SetUpScreen = 0x001C0940; // type:func
+// src: BEHAVIOUR File 1's save screen runner, once a frame: picks the screen for the work's mode and runs it
+SaveScreen_Run = 0x001C0C20; // type:func
+// src: BEHAVIOUR Enemy_PickTarget sets it to 0 before the search; the player and NPC searches write 0 or 1 beside the index they keep (File 2 adds 2, an enemy)
+gBestTargetKind = 0x0023BEEC;
+// src: BEHAVIOUR Enemy_PickTarget sets it to 0x7F (none) before the search and copies it into targetIndex; the searches write the player or NPC number they keep
+gBestTargetIndex = 0x0023BEF0;
+// src: BEHAVIOUR Enemy_PickTarget sets it to 99999904 before the search; the NPC search keeps the nearest distance in it and compares new distances with it
+gBestTargetDist = 0x0023BEE0;
+// src: BEHAVIOUR returns flSin(angle * 2 pi / 65536): the sine of a game angle (0x10000 a turn)
+Angle_Sin16 = 0x003400C0; // type:func
+// src: BEHAVIOUR returns flCos(angle * 2 pi / 65536): the cosine of a game angle (0x10000 a turn)
+Angle_Cos16 = 0x00340100; // type:func
+// src: BEHAVIOUR the angles from one character to another (its sibling is get_angles_between_bones)
+get_angles_between_characters = 0x00346DE0; // type:func
+// src: BEHAVIOUR clears the effects and installs draw_message_screen as the per-frame callback
+MessageScreen_Start = 0x00341B20; // type:func
+// src: BEHAVIOUR the same as MessageScreen_Start, when a message comes up
+MessageScreen_StartForMessage = 0x00341B50; // type:func
+// src: BEHAVIOUR the in-game menu's state (UiScreen): game setup points it at its area; the item, file and storage screens read it
+gUiScreen = 0x0023BFBC;
+// src: BEHAVIOUR the demo overlay's screen work (DemoScreenWork): each title and collection screen lays out its own work there (title.c calls it the demo screen's work)
+gDemoWork = 0x0023BE40;
+UpdatePatch_LoadStep = 0x001D99C0; // type:func guess
+BootTask_End = 0x001BB200; // type:func guess
+Effect_MakeFileName = 0x001D0880; // type:func guess
+Effect_MakeDefFileName = 0x001D08F0; // type:func guess
+UpdatePatch_Poll = 0x001BAE50; // type:func guess
+NodeBlocks_Reset = 0x001B0230; // type:func guess
+Materials_Clear = 0x001B02B0; // type:func guess
+Movie_UseTexture = 0x001CF5A0; // type:func guess
+CharPads_Clear = 0x001AFB80; // type:func guess
+Movie_DecodeFrame = 0x001CF550; // type:func guess
+Players_AssignPads = 0x001AFBB0; // type:func guess
+StatusScreen_LoadTextures = 0x001D5200; // type:func guess
+FrontEnd_LoadSoundBank2 = 0x001D6CF0; // type:func guess
+// src: MH1-SYM num_tbl at MH1 0x00387AC0 (mh1-xbox symbol table, MIT): hk_kbd_input_sub passes it to strchr, as MH1's does
+num_tbl = 0x0023B7C4;
+// src: MH1-SYM err_status_no_card, err_status_no_file, err_status_ng_err (mh1-xbox config/symbols/main.txt): NetAutoLoad sets a bit per card port in each, as MH1's NetAutoLoad does
+err_status_no_card = 0x0023C220;
+err_status_no_file = 0x0023C21C;
+err_status_ng_err = 0x0023C218;
+// src: BEHAVIOUR sets up a room's wall collision grid (game overlay); charload.c's load_room_collision_files calls it
+initialize_and_relocate_collision_grid = 0x005E4E00; // type:func
+// src: BEHAVIOUR sets up a room's floor grid (game overlay); charload.c's load_room_collision_files calls it
+initialize_and_relocate_floor_grid_b = 0x005E4F30; // type:func
+// src: BEHAVIOUR calls release_effect_movie (blind reading round 2)
+Effect_ReleaseMovie = 0x003419C0; // type:func
+// src: BEHAVIOUR points D_0023BB50 at gSoundFalloffTables (blind reading round 3)
+Sound_SetFalloffTable = 0x001B6E70; // type:func
+// src: BEHAVIOUR empty; called where an enemy type's textures load (blind reading round 3)
+Enemy_TexLoadHook = 0x001D5100; // type:func
+// src: BEHAVIOUR empty; called before an NPC slot's model loads (blind reading round 3)
+Npc_ModelLoadHook = 0x001D50F0; // type:func
+// src: BEHAVIOUR creates the movie frame texture, w by h, and returns its handle (blind reading round 3)
+Movie_CreateTexture = 0x0034A380; // type:func
+// src: BEHAVIOUR the build id "YYMMDDhhmm" from the executable's build date and time (blind reading round 3)
+Build_MakeStamp = 0x001B98A0; // type:func
+// src: BEHAVIOUR the enemy kinds and models the room's enemy sets have now (blind reading round 3)
+RoomEnemies_CollectKinds = 0x001B1E70; // type:func

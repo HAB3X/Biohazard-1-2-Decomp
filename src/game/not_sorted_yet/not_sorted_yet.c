@@ -18,6 +18,31 @@
 #include "vu0.h"
 #include "task.h"
 #include "camera.h"
+#include "alpha_hunter_actions.h"
+#include "batch_gameplay_step.h"
+#include "crow_actions.h"
+#include "effect_pool.h"
+#include "enemy_update.h"
+#include "hurt_terminal_step.h"
+#include "room_change_decls.h"
+#include "engine_maths_decls.h"
+#include "engine_models_and_animation_decls.h"
+#include "game_effects_decls.h"
+#include "game_enemies_placement_decls.h"
+#include "game_player_motion_events_decls.h"
+#include "shared_types.h"
+#include "room_model_turn.h"
+#include "movement_2_decls.h"
+#include "game_talk_speech_decls.h"
+#include "and_scripted_play_motion_f1_decls.h"
+#include "game_enemies_scissortail_decls.h"
+#include "menus_title_screen_decls.h"
+#include "game_player_decls.h"
+#include "game_not_sorted_yet_decls.h"
+#include "not_sorted_yet_decls.h"
+#include "enums/item_id.h"
+#include "ctrl_bits.h"
+#include "enums/actor_type.h"
 
 /* An effect's part lists (Obj250L.partIds and parts).
    match: both are reached through one pointer; the members themselves are each addressed from the effect. */
@@ -37,19 +62,16 @@ typedef struct {
 } WeaponSoundByte;
 extern WeaponSoundByte D_006E5946[];
 
-void claim_timed_slot(s32 slot, s32 a, s32 b, s32 owner);
-s32 classify_timed_claim_slot_with_explicit_owner_fallback(s32 slot, s32 owner);
 void TimedText_ShowMode0WithPriority(u16 text, s32 life, s32 delay);
-s32 apply_joint_effect_piece_program_rgb_transform_and_optional_camera_offset_candidate(Obj250L *e, void *part, s16 id);
-void attach_contact_descriptor_from_three_banks_to_owner_packet(DrawObjFull *o, s32 a, s32 b);
+s32 Effect_FillPieceFromTrack(Obj250L *e, void *part, s16 id);
+void Sound_StartFromBank(DrawObjFull *o, s32 a, s32 b);
 
 extern void (*jtbl_006D4F10[])(Thing *t);
 extern void (*jtbl_006D53C8[])(Thing *t);
 extern void (*jtbl_006D5480[])(Thing *t);
 extern void (*jtbl_006D5BD8[])(Thing *t);
 
-void func_00548970(Thing *t);
-extern f32 D_00239CBC;
+void Effect_WaitThenShow(Thing *t);
 
 #define ENTER_ACTION_ONE(o, kind) \
     (o)->act[0] = 1; \
@@ -57,48 +79,26 @@ extern f32 D_00239CBC;
     (o)->act[2] = 0; \
     (o)->act[3] = 0
 extern u16 gOptionsRoom[];
-extern u32 D_00387F50[];
-extern DrawObjFull gPlayers[];
 extern void (*D_006D52D0[])(DrawObjFull *o);
 extern void (*D_006D5300[])(DrawObjFull *o);
-extern u8 D_006D54C0[];
-extern Vec3 gSlidingModelHome;
 extern void (*D_006D65A0[])(DrawObjFull *o);
 extern void (*D_006D6600[])(DrawObjFull *o);
-extern s32 D_006D67C4[];
 #ifdef VERSION_F2
 extern void (*D_0074DE40[])(DrawObjFull *o);
 extern void (*D_0074DEA0[])(DrawObjFull *o);
 #endif
 
-s32 Char_CheckZonesAndIdle(DrawObjFull *o);
-s32 Char_FindItemSlot(DrawObjFull *o, u16 id);
-void Char_SaveStart(DrawObjFull *o);
-void Char_StartMotion(DrawObjFull *o, s32 motion, f32 start, f32 blend);
+u8 Char_FindItemSlot(DrawObjFull *o, u16 id);
+void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b);
 void Char_StartMotionRef(DrawObjFull *o, void *ref, f32 start, f32 blend);
-s32 Char_TakeMotionChange(DrawObjFull *o);
-s32 Char_TakeOutItem(DrawObjFull *o, u8 slot);
-void Char_TidyItems(DrawObjFull *o);
-void EvFlag_PutAsOurs(s32 id, s32 on);
-void Job_Clear(Job *j);
-void activate_actor_animation_track_banks(DrawObjFull *o);
-s32 apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(DrawObjFull *o);
-void apply_x_displacement_to_bound_pose_and_linked_entity_candidate(DrawObjFull *o);
-void destroy_first_matching_inventory_content(DrawObjFull *o, s32 content);
-void func_001AF000(s32 kind, u8 *buf, s32 a, s32 size);
-s32 Effect_Free(Obj250L *p);
-void install_callback_record_in_mode_selected_bank_without_clearing_payload_candidate(u8 slot, u8 kind, s32 fn,
+s32 Char_StepReadyWeapon(DrawObjFull *o);
+void Slider_MoveAlongX(DrawObjFull *o);
+void install_job(u8 slot, u8 kind, s32 fn,
                                                                                       u8 player);
 void integrate_slider_velocity(DrawObjFull *o);
-s32 is_locally_controlled_actor(DrawObjFull *o);
-void or_primary_animation_track_flags_82(DrawObjFull *o);
-s8 reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(DrawObjFull *o);
 void Effect_ReleaseParts(Obj250L *p);
 void Effect_UpdateStandard(Obj250L *p);
-void request_authority_actor_controller_vibration_pattern_from_selector_or_resource_candidate(DrawObjFull *o, s32 a);
-void set_actor_ba0_state_bit_and_initialize_mode_two_random_counters_candidate(DrawObjFull *o, s32 a);
-s8 tick_actor_animation_tracks_candidate(void *o, f32 speed);   /* a DrawObjFull or a Thing */
-void update_effect_subrecords_candidate(Obj250L *p);
+void Effect_TurnParts(Obj250L *p);
 
 /* A motion layer's play state (0x20 bytes from 0x1E4). */
 typedef struct {
@@ -108,9 +108,9 @@ typedef struct {
     s8 loop;            /* 0x0C */
     s8 flags;           /* 0x0D: 0x10 held */
     u8 unkE[0x20 - 0xE];
-} MotLayer;
-void dispatch_ce_three_motion_indexed_surface(DrawObjFull *o, f32 speed);
-void dispatch_ce_nine_motion_indexed_surface(DrawObjFull *o, f32 speed);
+} CharMotionTrack;
+void MotionEvents_Set3(DrawObjFull *o, f32 speed);
+void MotionEvents_Set9(DrawObjFull *o, f32 speed);
 void Enemy_RunMotionEvents(DrawObjFull *o, f32 speed);
 
 /* Item motions' timed events (sounds and effects at frames), by the motion (unk212) and the
@@ -118,10 +118,9 @@ void Enemy_RunMotionEvents(DrawObjFull *o, f32 speed);
 void MotEvent_Footstep(s32 frame, DrawObjFull *o, s32 se, f32 speed);
 
 void MotEvent_Sound(s32 frame, DrawObjFull *o, s32 n, s32 base, f32 speed);
-void emit_actor_1b8c70_event_on_frame_crossing_candidate(s32 frame, DrawObjFull *o, s32 unused, s32 se, f32 speed);
+void request_sound_on_frame_crossing(s32 frame, DrawObjFull *o, s32 unused, s32 se, f32 speed);
 void MotEvent_Attack(s32 frame, DrawObjFull *o, s32 what, s32 b, f32 speed);
 void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed);
-void dispatch_actor_ce_effect(DrawObjFull *o, f32 speed);
 
 /* One channel group of a camera chunk: the channels in the mask share these keys. */
 typedef struct CutEntry {
@@ -151,22 +150,12 @@ typedef struct EffectFollow {
     Vec3 lastPos;       /* 0x70 */
 } EffectFollow;
 extern Obj250L *D_0023BDDC;
-extern u16 D_0023A794[4];
-extern u16 D_0023A798[4];
-u8 Effect_SamplePartPose(Obj250L *p, void *part, s32 id);
-void Effect_PushPartTowardCamera(Obj250L *p, void *part, f32 dist);
+void Effect_PushPartTowardCamera(Obj250L *p, EffectPart *part, f32 dist);
 void Effect_InitParts(Obj250L *p, void *def, void *parts, s32 mask);
 void Effect_UpdateStandard(Obj250L *p);
 
-extern u8 *D_0030660C[];
-
-typedef struct {
-    s32 offset;
-    s32 count;
-} PackEntry;
 
 void create_text_message_unless_suppressed(s32 a, s32 x, s32 y, s32 color, s32 size, u8 *text);
-void apply_eight_text_bank_auxiliary_bit_commands_except_selector_two_candidate(s32 mode, s32 n);
 
 /* Shows up to two text lines of the given message at fixed screen positions. */
 void display_at_most_two_indexed_resource(s32 msg, u16 color, s32 mode);
@@ -207,7 +196,7 @@ typedef struct {
     f32 unk4[2];        /* 0x4 */
 } RoomFx2;              /* 0xC */
 
-/* A light effect as instantiate_scene_render_program_work sets it up (an Obj250L). */
+/* A light effect as RoomLight_StartEffect sets it up (an Obj250L). */
 typedef struct {
     s16 a;
     s16 b;
@@ -299,31 +288,21 @@ typedef struct {
 } LightFx;
 
 extern RoomLight D_00363310[];
-extern s32 D_003639A0[];        /* [0]: lights */
 extern RoomFx D_00363910[];
-extern s32 D_0036399C[];
 extern u8 D_00389750[];
 extern u8 gMaterials[][0x4C];
 extern RoomFx2 D_003632F0[];
-extern s32 D_003639A4[];
-extern s8 D_0048BF88[];
 
-void tick_scene_render_program_channels_atlas(Obj250L *p);
-Obj250L *Effect_Alloc(Obj250L *at, u8 list, s8 where);
-void instantiate_scene_render_program_work(s32 i);
+void RoomLight_UpdateEffect(Obj250L *p);
+void RoomLight_StartEffect(s32 i);
 Obj250L *Effect_SpawnWithOwner(Obj250L *at, void *update, u8 list, s8 where);
-void func_00547530(Obj250L *p);
-void EffectMovie_Request(s32 a);
-void func_00547680(Obj250L *p);
-void Effect_ShowFromMask(Obj250L *p);
 void Effect_StepKeyedChannel(LightFx *p, LightDef *d, s32 ch, s32 n, s32 k);
-void func_00347040(f32 x, f32 y, f32 *v, f32 *a, f32 *b);
 f32 camera_halfspace_ramp(f32 near, f32 far, f32 *pos);
 void add_matrix_translation_xyz(f32 x, f32 y, f32 z, f32 *m);
 
 /* i read through this goes second in first + i (as in the original).
    Both games. */
-static inline s32 S32Val(s32 v) {
+static inline s32 Identity_S32(s32 v) {
     return v;
 }
 /* GAME.BIN: showing lines of text. The names are from Monster Hunter's sound code, which compiles to the same bytes;
@@ -332,8 +311,8 @@ static inline s32 S32Val(s32 v) {
    contributors; LICENSES/borrowed-mh1.txt): src/main/sys/adxs03.c. */
 
 void str_play_sub(int ch, int file, int vol, int pause);
-void initialize_scene_texture_frame_workers(void);
-void instantiate_scene_global_color_program(void);
+void Room_StartTextureEffects(void);
+void Room_StartColourEffects(void);
 
 /* Moves an effect's parts one step of their program on, at the place its followed matrix gives; the frame count
    restarts when it runs out.
@@ -352,7 +331,7 @@ void func_005426E0(Obj250L *e) {
     t = (PartTab *)e->partIds;
     for (i = 0; i < e->nparts; i++) {
         id = t->ids[i];
-        e->unkF4[i] = apply_joint_effect_piece_program_rgb_transform_and_optional_camera_offset_candidate(
+        e->unkF4[i] = Effect_FillPieceFromTrack(
             e, t->parts[i], id);
     }
     e->timer1 -= 2;
@@ -371,7 +350,7 @@ void tick_effect_fade_after_delay(Obj250L *p) {
     f32 fade;
     s16 delay;
 
-    update_effect_subrecords_candidate(p);
+    Effect_TurnParts(p);
     delay = p->timer3 - 1;
     p->timer3 = delay;
     if (delay < 0) {
@@ -387,7 +366,7 @@ void tick_effect_fade_after_delay(Obj250L *p) {
 /* As func_005426E0, staying where it is and turning each part by the effect's unk9C.
    File 1 only. */
 /* match: s32 local for the s16 part id (loaded before the part pointer), declaration order from perm2. */
-void update_effect_subrecords_candidate(Obj250L *e) {
+void Effect_TurnParts(Obj250L *e) {
     PartTab *t;
     s32 id;
     EffectPart *p;
@@ -401,7 +380,7 @@ void update_effect_subrecords_candidate(Obj250L *e) {
     for (i = 0; i < e->nparts; i++) {
         id = t->ids[i];
         p = t->parts[i];
-        e->unkF4[i] = apply_joint_effect_piece_program_rgb_transform_and_optional_camera_offset_candidate(e, p, id);
+        e->unkF4[i] = Effect_FillPieceFromTrack(e, p, id);
         p->unk34 += e->unk9C;
     }
     e->timer1 -= 2;
@@ -444,12 +423,13 @@ s32 dispatch_optional_zero_stubs(void *a, void *b, u8 x, u8 y) {
     return r;
 }
 
-/* Before the motions advance: characters' and things' own step.
+/* Before the motions advance, runs the motion events of the actor's type: a character's or NPC's
+   (MotionEvents_Dispatch) or an enemy's (Enemy_RunMotionEvents).
    Both games. */
-void dispatch_actor_category_cleanup_candidate(DrawObjFull *o, f32 speed) {
-    if (o->type == 0 || o->type == 1) {
-        dispatch_actor_ce_effect(o, speed);
-    } else if (o->type == 2) {
+void Actor_RunMotionEvents(DrawObjFull *o, f32 speed) {
+    if (o->type == ACTOR_TYPE_PLAYER || o->type == ACTOR_TYPE_NPC) {
+        MotionEvents_Dispatch(o, speed);
+    } else if (o->type == ACTOR_TYPE_ENEMY) {
         Enemy_RunMotionEvents(o, speed);
     }
 }
@@ -457,8 +437,8 @@ void dispatch_actor_category_cleanup_candidate(DrawObjFull *o, f32 speed) {
 /* Whether layer's motion passes frame in this step of speed (twice as fast when Options.unkC
    is 1), wrapping at the loop.
    Both games. */
-s32 animation_event_crosses_frame_candidate_00543460(DrawObjFull *o, u8 layer, f32 frame, f32 speed) {
-    MotLayer *l = (MotLayer *)((u8 *)o + layer * 0x20 + 0x1E4);
+s32 Motion_PassesFrame(DrawObjFull *o, u8 layer, f32 frame, f32 speed) {
+    CharMotionTrack *l = (CharMotionTrack *)((u8 *)o + layer * 0x20 + 0x1E4);
 
     if (l->flags & 0x10) {
         return 0;
@@ -616,7 +596,7 @@ void patch_selected_color_markup(s32 msg, s32 sel, s32 tags) {
 
 /* Sets up the light effect for room light i.
    Both games. */
-void instantiate_scene_render_program_work(s32 i) {
+void RoomLight_StartEffect(s32 i) {
     LightFx *p;
     RoomLight *l;
     s32 k;
@@ -633,9 +613,9 @@ void instantiate_scene_render_program_work(s32 i) {
         return;
     }
     p->active = 1;
-    p->update = tick_scene_render_program_channels_atlas;
+    p->update = RoomLight_UpdateEffect;
     p->unk4 = 0;
-    p->draw = func_00341EB0;
+    p->draw = Actor_DrawByKind;
     p->ofs[0] = 0;
     p->ofs[1] = 0;
     p->ofs[2] = 0;
@@ -697,13 +677,13 @@ void instantiate_scene_render_program_work(s32 i) {
 
 /* Starts the scene's texture, colour and render program workers.
    Both games. */
-void initialize_scene_texture_color_and_render_program_workers_candidate(void) {
+void Scenario_StartRenderWorkers(void) {
     s32 i;
 
-    initialize_scene_texture_frame_workers();
-    instantiate_scene_global_color_program();
+    Room_StartTextureEffects();
+    Room_StartColourEffects();
     for (i = 0; i < D_003639A0[0]; i++) {
-        instantiate_scene_render_program_work(i);
+        RoomLight_StartEffect(i);
     }
     if (D_0023BB98 == 1 || D_0023BB94 != 0) {
         gScriptGlobalMask[0] = -1;
@@ -713,7 +693,7 @@ void initialize_scene_texture_color_and_render_program_workers_candidate(void) {
 /* Creates a render work item for each texture animation record of the scene, and hooks up the texture of the first
    plain one.
    Both games. */
-void initialize_scene_texture_frame_workers(void) {
+void Room_StartTextureEffects(void) {
     s32 i;
     RoomFx *f;
     Obj250L *p;
@@ -726,7 +706,7 @@ void initialize_scene_texture_frame_workers(void) {
             continue;
         }
         if (f->kind & 0x80) {
-            if ((p = Effect_SpawnWithOwner(NULL, func_00547530, 0, 1)) != NULL) {
+            if ((p = Effect_SpawnWithOwner(NULL, Material_AnimateFrames, 0, 1)) != NULL) {
                 u8 *q = (u8 *)p;
 
                 q[0x13B] = f->kind & 0x7F;
@@ -749,7 +729,7 @@ void initialize_scene_texture_frame_workers(void) {
 
 /* Creates a render work item for each global colour record of the scene and fills in its start values.
    Both games. */
-void instantiate_scene_global_color_program(void) {
+void Room_StartColourEffects(void) {
     s32 i;
     RoomFx2 *f;
     Obj250L *p;
@@ -777,12 +757,16 @@ void instantiate_scene_global_color_program(void) {
     }
 }
 
+/* match: built at optimization level 4 (5 of 288 words differ without it, checked with tools/try.py). */
 #pragma push
 
 #pragma optimization_level 4
 
-/* Both games. */
-void tick_scene_render_program_channels_atlas(Obj250L *p0) {
+/* Each frame of a room light's effect: shown only while its script mask bit (or D_0048BF88) is set; on the first
+   frame it resets its place, scale, angles and colour; then it steps its keyed channels, blinks, and fades out
+   by the camera's distance when the light asks for that.
+   Both games. */
+void RoomLight_UpdateEffect(Obj250L *p0) {
     LightFx *p = (LightFx *)p0;
     s32 *dl;
     s32 i;
@@ -848,7 +832,7 @@ void tick_scene_render_program_channels_atlas(Obj250L *p0) {
     }
     if (p->group != 0) {
         for (i = 0; i < d->groups[p->group - 1].n; i++) {
-            e = &d->parts[d->groups[p->group - 1].first + S32Val(i)];
+            e = &d->parts[d->groups[p->group - 1].first + Identity_S32(i)];
             Effect_StepKeyedChannel(p, d, e->c, e->b, e->a);
         }
     }
@@ -866,7 +850,7 @@ void tick_scene_render_program_channels_atlas(Obj250L *p0) {
         v[0] += p->pos[0];
         v[1] += p->pos[1];
         v[2] += p->pos[2];
-        func_00347040(p->unk23C / 16.0f, p->unk23E / 16.0f, v, &a, &b);
+        Camera_GetScrollUV(p->unk23C / 16.0f, p->unk23E / 16.0f, v, &a, &b);
         p->unk228 = a;
         p->unk22C = b;
     }
@@ -947,14 +931,14 @@ void func_005488D0(Thing *t) {
     t->visible = 0;
     t->forward[0] *= 1.0f - D_00239CBC * (f32)(u32)t->unk5;
     FIELD(t, s32, 0x234) = random_number(1);
-    func_00548970(t);
+    Effect_WaitThenShow(t);
 }
 
 /* Puts the actor in action 1, substate 0xD7 and starts its random counters.
    Both games. */
-void enter_actor_action_one_d7(DrawObjFull *o) {
+void Player_StartGrabbed(DrawObjFull *o) {
     o->unkCDD = 0x7F;
-    set_actor_ba0_state_bit_and_initialize_mode_two_random_counters_candidate(o, 1);
+    set_status_bit_or_start_poison(o, 1);
     o->timer0 = 0x3C;
     ENTER_ACTION_ONE(o, 0xD7);
     Char_SaveStart(o);
@@ -962,16 +946,16 @@ void enter_actor_action_one_d7(DrawObjFull *o) {
 
 /* Counts down a vibration timer and puts the actor in action 1, substate 0xD8 when its metric changes; returns 0.
    Both games. */
-s32 tick_actor_cdd_metric_and_enter_d8(DrawObjFull *o) {
+s32 Player_GrabbedMash(DrawObjFull *o) {
     u8 metric = o->unkCDD;
 
     if (o->timer0 != 0) {
         o->timer0--;
     } else {
-        request_authority_actor_controller_vibration_pattern_from_selector_or_resource_candidate(o, 6);
+        Player_StartVibration(o, 6);
         o->timer0 = 0x3C;
     }
-    if (metric != reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(o)) {
+    if (metric != Player_ReduceMashCount(o)) {
         ENTER_ACTION_ONE(o, 0xD8);
         Char_SaveStart(o);
     }
@@ -981,14 +965,14 @@ s32 tick_actor_cdd_metric_and_enter_d8(DrawObjFull *o) {
 /* Counts down a vibration timer and, once the metric has run out and a flag is set, clears a player flag and puts
    the actor in substate 0xD9; returns 0.
    Both games. */
-s32 tick_actor_cdd_metric_and_enter_d9(DrawObjFull *o) {
+s32 Player_GrabbedBreakFree(DrawObjFull *o) {
     if (o->timer0 != 0) {
         o->timer0--;
     } else {
-        request_authority_actor_controller_vibration_pattern_from_selector_or_resource_candidate(o, 6);
+        Player_StartVibration(o, 6);
         o->timer0 = 0x3C;
     }
-    if (reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(o) <= 0) {
+    if (Player_ReduceMashCount(o) <= 0) {
         if (o->motionTracks[0].event & 0x40) {
             PlayerFlag_Put(0xF, 0, o->kind);
             ENTER_ACTION_ONE(o, 0xD9);
@@ -1016,9 +1000,9 @@ s32 func_0054E980(void) {
     return 0;
 }
 
-/* As play_action2a_descriptor709268, for action 0x25 and the motion D_006D54C0.
+/* As Char_PlayMotionThenIdle1, for action 0x25 and the motion D_006D54C0.
    File 1 only. */
-void actor_motion02fe_phase_sequence(DrawObjFull *o) {
+void Char_RecoverFromGrab(DrawObjFull *o) {
     o->moveFlags |= 0x1F;
     o->unk31[1] = 0xFF;
     if (Char_TakeMotionChange(o)) {
@@ -1027,7 +1011,7 @@ void actor_motion02fe_phase_sequence(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x25;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_SaveStart(o);
         o->act[2]++;
         o->unk4E4[0] = 0;
@@ -1035,30 +1019,30 @@ void actor_motion02fe_phase_sequence(DrawObjFull *o) {
         o->unk4E4[2] = 0;
     case 1:
         o->act[2]++;
-        or_primary_animation_track_flags_82(o);
+        or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, D_006D54C0, 0.0f, 10.0f);
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(o, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f) == 1) {
             o->act[2]++;
         }
         break;
     case 3:
         o->motionKind = 0;
-        o->unk548 &= ~1;
+        o->actionFlags &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
         Char_SaveStart(o);
         Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         break;
     }
 }
 
-/* NOT USED BY FILE 2: its own is in game/not_sorted_yet/not_sorted_yet_31_f2.c. */
+/* NOT USED BY FILE 2: its own is in game/not_sorted_yet/effects_npc_walk_and_room_cells_f2.c. */
 /* Update of an effect that samples its parts and shifts each one shown by 15 relative to the camera until its time
    (unkE, down by 2 a frame) is below 0, then frees it; the first call places it at its offset.
    File 1 only. */
@@ -1106,7 +1090,7 @@ void update_camera_adjusted_effect(Obj250L *p) {
    clears its mark and sets bit 0 of 0x115.
    Both games. */
 /* match: the byte store at +0x116 goes through an integer address (a repeated FIELD() makes an address register). */
-void replace_resource_pose_descriptor_after_initial_visible_phase_or_end_contact_effect(DrawObjFull *o) {
+void Weapon_StepShowAndHit(DrawObjFull *o) {
     s8 w = func_00584800(o->kind);
 
     switch (o->act[0]) {
@@ -1122,7 +1106,7 @@ void replace_resource_pose_descriptor_after_initial_visible_phase_or_end_contact
             o->contactFlags |= 1;
             o->timer3 = 1;
         } else {
-            attach_contact_descriptor_from_three_banks_to_owner_packet(o, D_006E5946[w].v + 0x100, 0);
+            Sound_StartFromBank(o, D_006E5946[w].v + 0x100, 0);
         }
         break;
     }
@@ -1137,15 +1121,15 @@ s32 actor_action_two_default_zero_stub(void) {
 /* Tells whether the actor may break off its action: when it is idle in a zone, or when a control in mask 0xB3F is
    pressed and its policy allows it.
    File 1 only. */
-s32 allow_broad_action_interrupt_only_when_ce2_bit80_and_control_mask_b3f(DrawObjFull *o) {
-    if (o->type == 0) {
+s32 Char_MayBreakOffAction(DrawObjFull *o) {
+    if (o->type == ACTOR_TYPE_PLAYER) {
         if (Char_CheckZonesAndIdle(o)) {
             return 1;
         }
     }
     if (o->motionPassed & 0x80) {
         if (o->ctrl.cur & 0xB3F) {
-            if (apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(o)) {
+            if (Char_StepReadyWeapon(o)) {
                 return 1;
             }
         }
@@ -1156,13 +1140,13 @@ s32 allow_broad_action_interrupt_only_when_ce2_bit80_and_control_mask_b3f(DrawOb
 /* Puts the actor in action 2, substate 1 when its resource and a control bit allow it (returns 1), else applies
    the control policy and returns 0.
    Both games. */
-s32 enter_resource_state_one_on_low_control_bits_else_run_policy_but_return_zero(DrawObjFull *o) {
-    if (o->type == 0) {
+s32 Char_StartAction2Step1OnControl(DrawObjFull *o) {
+    if (o->type == ACTOR_TYPE_PLAYER) {
         if (Char_CheckZonesAndIdle(o)) {
             return 1;
         }
     }
-    if ((u16)o->weaponKind != 0 && (o->ctrl.cur & 3)) {
+    if ((u16)o->weaponKind != 0 && (o->ctrl.cur & (CTRL_FORWARD | CTRL_BACK))) {
         o->act[0] = 2;
         o->act[1] = 1;
         o->act[2] = 0;
@@ -1170,22 +1154,22 @@ s32 enter_resource_state_one_on_low_control_bits_else_run_policy_but_return_zero
         Char_SaveStart(o);
         return 1;
     }
-    apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(o);
+    Char_StepReadyWeapon(o);
     return 0;
 }
 
 /* Tells whether the actor may break off its action: when it is idle in a zone, or when a control in mask 0xB3F is
    pressed and its policy allows it.
    File 1 only. */
-s32 allow_second_broad_action_interrupt_only_when_ce2_bit80_and_control_mask_b3f(DrawObjFull *o) {
-    if (o->type == 0) {
+s32 Char_CanBreakOffAction(DrawObjFull *o) {
+    if (o->type == ACTOR_TYPE_PLAYER) {
         if (Char_CheckZonesAndIdle(o)) {
             return 1;
         }
     }
     if (o->motionPassed & 0x80) {
         if (o->ctrl.cur & 0xB3F) {
-            if (apply_ordered_action_two_control_resource_target_and_repeat_timing_policy(o)) {
+            if (Char_StepReadyWeapon(o)) {
                 return 1;
             }
         }
@@ -1195,8 +1179,8 @@ s32 allow_second_broad_action_interrupt_only_when_ce2_bit80_and_control_mask_b3f
 
 /* Returns 1 when the actor holds item 0x198 in an active slot; takes an inactive copy out of its inventory.
    Both games. */
-s32 check_inventory_content_198_and_remove_inactive_first_match(DrawObjFull *o) {
-    u8 slot = Char_FindItemSlot(o, 0x198);
+s32 Char_HasItem198(DrawObjFull *o) {
+    u8 slot = Char_FindItemSlot(o, ITEM_WRENCH);
 
     if (slot == 0) {
         return 0;
@@ -1224,12 +1208,12 @@ void InteractionJob_ClaimItemSlot(Job *job, DrawObjFull *o) {
     s32 slot = job->args[2];
 
     if (*(s8 *)&job->unk5 == 0) {
-        claim_timed_slot(slot, 1, 300, o->kind);
+        Claim_TakeOrRelease(slot, 1, 300, o->kind);
         (*(s8 *)&job->unk5)++;
         job->unk7[1] = 1;
         return;
     }
-    switch (classify_timed_claim_slot_with_explicit_owner_fallback(slot, o->kind)) {
+    switch (Claim_WhoHolds(slot, o->kind)) {
     case 0:
         job->step = 2;
         job->unk5 = 0;
@@ -1254,14 +1238,16 @@ void InteractionJob_ClaimItemSlot(Job *job, DrawObjFull *o) {
 
 /* Tells whether four digit bytes of a task match the given four-digit code.
    Both games. */
-s32 compare_four_task_digit_bytes_against_code(u8 *task, u8 *code) {
+s32 Job_DigitsMatchCode(u8 *task, u8 *code) {
     if (code[0] == task[0x14] && code[1] == task[0x16] && code[2] == task[0x18] && code[3] == task[0x1A]) {
         return 1;
     }
     return 0;
 }
 
-/* Both games. */
+/* Shows up to two lines of message msg from the loaded message pack (D_0030660C), at (0x50, 0x17C) and the line below,
+   in the given colour and mode, then runs the message's eight extra commands.
+   Both games. */
 void display_at_most_two_indexed_resource(s32 msg, u16 color, s32 mode) {
     s32 *p;
     s32 n;
@@ -1279,7 +1265,7 @@ void display_at_most_two_indexed_resource(s32 msg, u16 color, s32 mode) {
                 create_text_message_unless_suppressed(mode, 0x50, 0x198, color, 0x18, D_0030660C[0] + p[1]);
             }
         }
-        apply_eight_text_bank_auxiliary_bit_commands_except_selector_two_candidate(0, msg);
+        Room_ApplyScriptFlagRow(0, msg);
     }
 }
 
@@ -1293,7 +1279,7 @@ void str_play_vol(int ch, int file, int vol) {
 /* Counts down the actor's wait, then moves it to its next substate with the sliding contact flag set; until then
    slides it.
    File 1 only. */
-void enable_sliding_contact_flag(DrawObjFull *o) {
+void Slider_StepMove(DrawObjFull *o) {
     /* match: the s16 temporary gives the original's sign re-extension of the decremented halfword. */
     s16 t = o->timer0 - 1;
 
@@ -1304,7 +1290,7 @@ void enable_sliding_contact_flag(DrawObjFull *o) {
         o->unkF4[0x21] |= 1;
     } else {
         integrate_slider_velocity(o);
-        apply_x_displacement_to_bound_pose_and_linked_entity_candidate(o);
+        Slider_MoveAlongX(o);
     }
 }
 
@@ -1330,7 +1316,7 @@ void begin_positive_x_return_after_pause(DrawObjFull *o) {
    File 1 only. */
 void advance_positive_x_return_and_snap(DrawObjFull *o) {
     integrate_slider_velocity(o);
-    apply_x_displacement_to_bound_pose_and_linked_entity_candidate(o);
+    Slider_MoveAlongX(o);
     if (!(o->pos[0] < FIELD(o, f32, 0x508))) {
         o->act[0] = 3;
         o->act[1] = 0;
@@ -1341,7 +1327,7 @@ void advance_positive_x_return_and_snap(DrawObjFull *o) {
 /* Sets byte 0x40 of an enemy set and, in an online session, sends it to the other players as message 0x39; online a set
    whose unk2B is 1 stays as it is.
    Both games. */
-void write_record40_and_optionally_send_type39_event_candidate(EnemySet *rec, u8 value) {
+void EnemySet_SetByte40AndSend(EnemySet *rec, u8 value) {
     if (is_session_submode_1_or_2() == 1) {
         if (rec->scripted == 1) {
             return;
@@ -1350,7 +1336,7 @@ void write_record40_and_optionally_send_type39_event_candidate(EnemySet *rec, u8
         D_0071A001[0] = 6;
         D_0071A003[0] = rec->index;
         D_0071A004[0] = value;
-        func_001AF000(8, gNetMsg, 0, 4);
+        Session_SendMessage(8, gNetMsg, 0, 4);
     }
     rec->unk3B[5] = value;
 }
@@ -1366,7 +1352,7 @@ void write_record39_and_optionally_send(EnemySet *rec, u8 value) {
         D_0071A001[0] = 6;
         D_0071A003[0] = rec->index;
         D_0071A005[0] = value;
-        func_001AF000(8, gNetMsg, 0, 4);
+        Session_SendMessage(8, gNetMsg, 0, 4);
     }
     rec->unk39 = value;
 }
@@ -1382,7 +1368,7 @@ void write_record2a_and_optionally_send(EnemySet *rec, u8 value) {
         D_0071A001[0] = 6;
         D_0071A003[0] = rec->index;
         D_0071A005[0] = value;
-        func_001AF000(8, gNetMsg, 0, 4);
+        Session_SendMessage(8, gNetMsg, 0, 4);
     }
     rec->hiddenStep = value;
 }
@@ -1428,27 +1414,29 @@ void set_flag28_only_for_scenario23(void) {
 /* Job: destroys the first item 0x34C2 its player carries and ends.
    File 1 only. */
 void consume_inventory_content34C2(Job *j) {
-    destroy_first_matching_inventory_content(&gPlayers[j->player], 0x34C2);
+    Char_ConsumeItemById(&gPlayers[j->player], 0x34C2);
     Job_Clear(j);
 }
 
 /* Job: clears the player flag args[0] for the job's player and ends.
    File 1 only. */
-void clear_flag60_for_record_owner(Job *j) {
+void Job_ClearPlayerFlag(Job *j) {
     PlayerFlag_Put(j->args[0], 0, j->player);
     Job_Clear(j);
 }
 
 /* Job: sets the player flag args[0] for the job's player and ends.
    Both games. */
-void set_flag60_for_record_owner(Job *j) {
+void Job_SetPlayerFlag(Job *j) {
     PlayerFlag_Put(j->args[0], 1, j->player);
     Job_Clear(j);
 }
 
-/* NOT USED BY FILE 2: its own is in game/not_sorted_yet/not_sorted_yet_31_f2.c.
+/* NOT USED BY FILE 2: its own is in game/player/motion_events/motion_event_sets_f2.c. */
+/* Plays the footsteps, sounds and effects of the characters whose motion set is 3, as the frames of each motion
+   (0x65 to 0x68 and others) pass.
    File 1 only. */
-void dispatch_ce_three_motion_indexed_surface(DrawObjFull *o, f32 speed) {
+void MotionEvents_Set3(DrawObjFull *o, f32 speed) {
     switch (o->unk212) {
     case 0x65:
         MotEvent_Footstep(0x22, o, 0, speed);
@@ -1499,7 +1487,7 @@ void dispatch_ce_three_motion_indexed_surface(DrawObjFull *o, f32 speed) {
     case 0x133:
         MotEvent_Footstep(0x26, o, 0, speed);
         MotEvent_Footstep(0x46, o, 0, speed);
-        emit_actor_1b8c70_event_on_frame_crossing_candidate(0x12, o, 0, 1, speed);
+        request_sound_on_frame_crossing(0x12, o, 0, 1, speed);
         MotEvent_Sound(0x12, o, 2, 3, speed);
         MotEvent_Attack(0xC, o, 2, 0, speed);
         MotEvent_Attack(0x14, o, 3, 0, speed);
@@ -1524,10 +1512,11 @@ void dispatch_ce_three_motion_indexed_surface(DrawObjFull *o, f32 speed) {
     }
 }
 
-/* NOT USED BY FILE 2: its own is in game/not_sorted_yet/not_sorted_yet_41_f2.c. */
-/* The same for another item's motions.
+/* NOT USED BY FILE 2: its own is in game/not_sorted_yet/motion_set9_and_room_records_f2.c. */
+/* Plays the footsteps, sounds and effects of the characters whose motion set is 9, as the frames of each motion
+   (0x65 to 0x68 and others) pass.
    File 1 only. */
-void dispatch_ce_nine_motion_indexed_surface(DrawObjFull *o, f32 speed) {
+void MotionEvents_Set9(DrawObjFull *o, f32 speed) {
     switch (o->unk212) {
     case 0x65:
         MotEvent_Footstep(0x1A, o, 0, speed);
@@ -1586,12 +1575,12 @@ void install_camera_chunk_channels(u8 *data) {
     u32 count;
     u32 n;
 
-    D_0035FF60.time = 0.0f;
-    D_0035FF60.on = 1;
+    gMsgCut.time = 0.0f;
+    gMsgCut.on = 1;
     count = ((CutChunk *)data)->entryCount;
     data += 0x24;
     for (i = 0; i < 12; i++) {
-        D_0035FF60.keys[i] = NULL;
+        gMsgCut.keys[i] = NULL;
     }
     for (n = 0; n < count; n++) {
         entry = (CutEntry *)data;
@@ -1601,9 +1590,9 @@ void install_camera_chunk_channels(u8 *data) {
         size = entry->size;
         for (channel = 0; channel < 12; channel++) {
             if (mask & (0x20 << channel)) {
-                D_0035FF60.keys[channel] = keys;
+                gMsgCut.keys[channel] = keys;
                 if (channel == 1) {
-                    D_0035FF60.end = keys[keyCount - 1].time;
+                    gMsgCut.end = keys[keyCount - 1].time;
                 }
                 break;
             }
@@ -1623,9 +1612,9 @@ void collision_proxy_type_ten_empty_original(void) {
 void collision_proxy_request_class_zero_actor(DrawObjFull *proxy) {
     DrawObjFull *a = (DrawObjFull *)proxy->model;
 
-    if (a->type == 0) {
+    if (a->type == ACTOR_TYPE_PLAYER) {
         if (is_locally_controlled_actor(a)) {
-            install_callback_record_in_mode_selected_bank_without_clearing_payload_candidate(8, 9, D_006D67C4[0],
+            install_job(8, 9, D_006D67C4[0],
                                                                                               a->kind);
             D_00387F50[0] = FIELD(proxy, u8, 0x40);
         }
@@ -1695,7 +1684,7 @@ void Eff_SpawnPlayerHitByFloor(ContactBasisHit *h, f32 *pos, f32 *nrm,
                 (Character *)h->owner, (f32 *)&m, &h->pos, h->effectKind);
             break;
         case 2:
-            func_003404F0(eye, pos, vel);
+            Vec3_Add(eye, pos, vel);
             up[0] = 0.0f;
             up[1] = 0.0f;
             up[2] = 1.0f;
@@ -1732,7 +1721,7 @@ void Eff_StepSpinShrinkFade(Obj250L *p) {
         e->rot[0] = e->spinX = random_number(1);
         e->rot[1] = e->spinY = random_number(1);
         e->rot[2] = e->spinZ = random_number(1);
-        build_render_work_matrix_from_short_angles_and_position_candidate((Enemy *)e);
+        build_matrix_from_rotation_and_position((Enemy *)e);
         e->vel[0] = 0.0f;
         e->vel[1] = 5.0f + (f32)(random_number(1) & 0xF);
         e->vel[2] = (f32)(random_number(1) & 0x7F) / 10.0f;
@@ -1789,7 +1778,7 @@ void Eff_SpawnAtItemSlotOffset(ItemObj *item, s32 slot, s32 resId) {
         e->active = 1;
         e->visible = 0;
         e->update = func_0055F870;
-        e->draw = func_00341EB0;
+        e->draw = Actor_DrawByKind;
         e->kind = 0x1B;
         e->unk4 = slot;
         e->unk30 = 0;
@@ -1797,7 +1786,7 @@ void Eff_SpawnAtItemSlotOffset(ItemObj *item, s32 slot, s32 resId) {
         flmatCopy33(&e->mtxCopy, item->mat);
         flmatGetTrans(&e->unkC0[0x18], item->mat);
         flvecApplyMat33(world, &D_006D7DB0[slot].x, item->mat);
-        func_003404F0((f32 *)&e->unkC0[0x18], (f32 *)&e->unkC0[0x18], world);
+        Vec3_Add((f32 *)&e->unkC0[0x18], (f32 *)&e->unkC0[0x18], world);
         e->mtx = &e->mtxCopy;
         e->flags = 0x8193;
         e->unk1F4 = D_00363950;

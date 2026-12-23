@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > rcom > copy in netdnas > func_00BBF920_1.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BBF920_1.c */
 /* netdnas: decodes a DER public key (PKCS #1) into an item list. */
 
 #include "ssl/netdnas_sslc.h"

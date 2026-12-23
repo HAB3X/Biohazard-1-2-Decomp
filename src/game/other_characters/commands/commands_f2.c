@@ -14,10 +14,10 @@
 #include "job.h"
 #include "options.h"
 #include "ver.h"
+#include "game_player_commands_decls.h"
 
-void service_actor_resource_and_pose_helpers_without_action_dispatch_candidate(Npc *n);
-void flush_queued_actor_control_publication_candidate(Npc *n);
-void schedule_actor_transition_messages_by_half_counter_modulo_thirty_and_action_candidate(Npc *n);
+void Player_StepReduced(Npc *n);
+void send_periodic_actions_to_others(Npc *n);
 void actor_command_post_update_original_noop(Npc *n);
 void func_006A45B0(Npc *n);
 void func_006A4630(Npc *n);
@@ -36,14 +36,14 @@ void func_006A4BB0(Npc *n);
 void func_006A4BD0(Npc *n);
 void func_006A4BE0(Npc *n);
 
-/* An NPC's retry sequence work, at 0x10C0. */
+/* An NPC's conversation turn (NpcCycle), at 0x10C0. */
 typedef struct NpcCycle NpcCycle;
 #define NPC_CYCLE(n) ((NpcCycle *)((u8 *)(n) + 0x10C0))
 
-void tick_actor_related_record_retry_sequence_candidate(Npc *n, NpcCycle *c);
-s32 Npc_GetLifeState(Npc *n);
-void publish_zero_actor_transition_payload_candidate(u8 slot);
-void pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(Npc *n, u8 kind);
+void Npc_StepConversationTurn(Npc *n, NpcCycle *c);
+s32 Npc_GetLifeStatus(Npc *n);
+void queue_actor_message_with_zero_payload(u8 slot);
+void Npc_SendActionToOthers(Npc *n, u8 kind);
 void func_006A4720(Npc *n);
 void f2_func_006A4C70(Npc *n);
 
@@ -51,8 +51,8 @@ extern Vec3 D_0073CBC8;
 extern Vec3 D_0073CBD8;
 void Npc_WalkTo(void *n, f32 *to);
 f32 Char_GetDistance(void *o, f32 *pos);
-void advance_room_route_script_phase_and_clear_local_subphase_state_candidate(void *o);
-extern NpcRecord D_003614F0[];
+void Npc_AdvanceScriptPhase(void *o);
+extern NpcRecord gNpcRecords[];
 
 /* Per-frame update of an NPC: the handler of its state, its common resources and pose, then the messages about it.
    File 2 only. */
@@ -83,9 +83,9 @@ void func_006A44C0(Npc *n) {
         func_006A4690(n);
         break;
     }
-    service_actor_resource_and_pose_helpers_without_action_dispatch_candidate(n);
-    flush_queued_actor_control_publication_candidate(n);
-    schedule_actor_transition_messages_by_half_counter_modulo_thirty_and_action_candidate(n);
+    Player_StepReduced(n);
+    Npc_PlayQueuedTransitionMessage(n);
+    send_periodic_actions_to_others(n);
     actor_command_post_update_original_noop(n);
 }
 
@@ -116,23 +116,23 @@ void func_006A45B0(Npc *n) {
     }
 }
 
-/* Shows the actor, sets its state to 2 and steps its retry sequence.
+/* Shows the actor, sets its state to 2 and steps its conversation turn.
    File 2 only. */
 void func_006A4630(Npc *n) {
     n->state = 2;
     n->visible = 1;
-    tick_actor_related_record_retry_sequence_candidate(n, NPC_CYCLE(n));
+    Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 
-/* State 2 of an NPC: runs its commands and its retry sequence while it lives; dying, it goes to state 3, dead, to
+/* State 2 of an NPC: runs its commands and its conversation turn while it lives; dying, it goes to state 3, dead, to
    state 4 with no health. Either change is sent.
    File 2 only. */
 void func_006A46A0(Npc *n) {
-    s32 life = Npc_GetLifeState(n);
+    s32 life = Npc_GetLifeStatus(n);
 
     if (life == 0) {
         func_006A4720(n);
-        tick_actor_related_record_retry_sequence_candidate(n, NPC_CYCLE(n));
+        Npc_StepConversationTurn(n, NPC_CYCLE(n));
         return;
     }
     if (life == 1) {
@@ -140,9 +140,9 @@ void func_006A46A0(Npc *n) {
     } else {
         n->state = 4;
         n->hp = 0;
-        publish_zero_actor_transition_payload_candidate(n->slot);
+        queue_actor_message_with_zero_payload(n->slot);
     }
-    pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(n, 0);
+    Npc_SendActionToOthers(n, 0);
 }
 
 /* Walks the NPC to a fixed goal and, once it is within 20 units, moves the room script on.
@@ -159,7 +159,7 @@ void func_006A4820(ActorF2 *n) {
     if (20.0f <= Char_GetDistance(n, n->unk113C)) {
         return;
     }
-    advance_room_route_script_phase_and_clear_local_subphase_state_candidate(n);
+    Npc_AdvanceScriptPhase(n);
 }
 
 /* Per-frame update of an NPC: the handler of its state, its common resources and pose, then the messages about it.
@@ -191,9 +191,9 @@ void func_006A4A10(Npc *n) {
         func_006A4BE0(n);
         break;
     }
-    service_actor_resource_and_pose_helpers_without_action_dispatch_candidate(n);
-    flush_queued_actor_control_publication_candidate(n);
-    schedule_actor_transition_messages_by_half_counter_modulo_thirty_and_action_candidate(n);
+    Player_StepReduced(n);
+    Npc_PlayQueuedTransitionMessage(n);
+    send_periodic_actions_to_others(n);
     actor_command_post_update_original_noop(n);
 }
 
@@ -224,29 +224,29 @@ void func_006A4B00(Npc *n) {
     }
 }
 
-/* Shows the actor, sets its state to 2 and steps its retry sequence.
+/* Shows the actor, sets its state to 2 and steps its conversation turn.
    File 2 only. */
 void func_006A4B80(Npc *n) {
     n->state = 2;
     n->visible = 1;
-    tick_actor_related_record_retry_sequence_candidate(n, NPC_CYCLE(n));
+    Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 
-/* Steps the actor's retry sequence.
+/* Steps the NPC's conversation turn (Npc_StepConversationTurn).
    File 2 only. */
 void func_006A4BD0(Npc *n) {
-    tick_actor_related_record_retry_sequence_candidate(n, NPC_CYCLE(n));
+    Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 
-/* State 2 of an NPC: runs its commands and its retry sequence while it lives; dying, it goes to state 3, dead, to
+/* State 2 of an NPC: runs its commands and its conversation turn while it lives; dying, it goes to state 3, dead, to
    state 4 with no health. Either change is sent.
    File 2 only. */
 void func_006A4BF0(Npc *n) {
-    s32 life = Npc_GetLifeState(n);
+    s32 life = Npc_GetLifeStatus(n);
 
     if (life == 0) {
         f2_func_006A4C70(n);
-        tick_actor_related_record_retry_sequence_candidate(n, NPC_CYCLE(n));
+        Npc_StepConversationTurn(n, NPC_CYCLE(n));
         return;
     }
     if (life == 1) {
@@ -254,9 +254,9 @@ void func_006A4BF0(Npc *n) {
     } else {
         n->state = 4;
         n->hp = 0;
-        publish_zero_actor_transition_payload_candidate(n->slot);
+        queue_actor_message_with_zero_payload(n->slot);
     }
-    pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(n, 0);
+    Npc_SendActionToOthers(n, 0);
 }
 
 /* Walks the NPC to a fixed goal and, once it is within 20 units, moves the room script on.
@@ -273,13 +273,13 @@ void func_006A4D80(ActorF2 *n) {
     if (20.0f <= Char_GetDistance(n, n->unk113C)) {
         return;
     }
-    advance_room_route_script_phase_and_clear_local_subphase_state_candidate(n);
+    Npc_AdvanceScriptPhase(n);
 }
 
 /* In step 0 hides the NPC, marks its record as not placed (bit 0 of byte 7) and moves to the next step.
    File 2 only. */
 void func_006A4E50(ActorF2 *a) {
-    NpcRecord *row = &D_003614F0[a->unkFD1];
+    NpcRecord *row = &gNpcRecords[a->unkFD1];
 
     switch (a->unkFEE) {
     case 0:

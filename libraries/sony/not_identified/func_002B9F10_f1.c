@@ -19,7 +19,7 @@ extern int _SetEntryByPos(int,MCEnt*,int,int);
 extern int _sceMcFatWriteFatData(int,int,int,int*);
 extern int _sceMcFatGetNextClust(int,int,int*);
 extern int _sceMcFatFlushFatCache(int);
-extern int flush_and_invalidate_libmc2_bulk_cluster_cache_even_on_write_failure(int);
+extern int flush_libmc2_cluster_cache(int);
 
 /* Deletes a file or an empty directory: marks its entry unused and frees its clusters. */
 // src: SYPHON src/lib/func_00185AD0.c func_00185AD0
@@ -46,7 +46,7 @@ int func_00185AD0(int dev, char *path) {
     st.mode ^= 0x8000;
     err = _SetEntryByPos(dev, &st, parent, index);
     if (err) return err;
-    if (!flush_and_invalidate_libmc2_bulk_cluster_cache_even_on_write_failure(dev)) goto fail;
+    if (!flush_libmc2_cluster_cache(dev)) goto fail;
     { int first = st.cl;
     if (first == -1) return 0;
     cl = first; }
@@ -62,7 +62,7 @@ int func_00185AD0(int dev, char *path) {
         cl &= 0x7FFFFFFF;
     }
     if (!_sceMcFatFlushFatCache(dev)) goto fail;
-    if (!flush_and_invalidate_libmc2_bulk_cluster_cache_even_on_write_failure(dev)) {
+    if (!flush_libmc2_cluster_cache(dev)) {
 fail:
         return 0x8101006F;
     }

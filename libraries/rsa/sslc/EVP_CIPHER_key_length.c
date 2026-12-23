@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > EVP_CIPHER_key_length.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > EVP_CIPHER_key_length.c */
 /* NETHTTP.BIN: SSL-C's EVP_CIPHER_key_length.
    The bytes are those of CRI accessors; the layouts are only what these read.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/adxb.c. */

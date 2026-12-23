@@ -3,9 +3,9 @@
 /* SINGLE.BIN, the computer-controlled partner: the fight as a whole. By its character, its health and what it has in
    hand it follows one of several plans; each waits for a chance, picks the next kind of attack, or breaks off. */
 #include "partner_ai.h"
-
-extern PartnerOdds D_0083952C[];
-extern u8 gEnemySetsDead[];         /* (GAME.BIN) per character, 0x60 bytes of flags */
+#include "game_partner_ai_decls.h"
+#include "fighting_plans_decls.h"
+#include "enums/condition.h"
 
 #ifdef VERSION_F2   /* File 2 tests status 0x400 where File 1 tests 0x200 */
 #define PARTNER_STATUS_200 0x400
@@ -15,31 +15,18 @@ extern u8 gEnemySetsDead[];         /* (GAME.BIN) per character, 0x60 bytes of f
 
 s32 D_00839AF0[4] = { 50, 30, 0, -30 };
 s32 D_00839B00[4] = { 10, 0, -10, -20 };
-extern s32 D_00839B10[];
-extern s32 D_00839B14[];
-extern u32 D_00839B20[][4];
-extern u32 D_00839B24[][4];
-extern u32 D_00839B28[][4];
-s32 Enemy_IsInterestedInPlayerTarget();
 extern void (*D_00839BA0[])(DrawObjFull *obj);
 void snapshot_single_actor_policy_item_status(DrawObjFull *obj);
-s32 score_single_actor_policy_status(DrawObjFull *obj);
-s32 bucket_policy_score(DrawObjFull *obj, u32 n);
-
-#ifdef VERSION_F2
-s32 func_007E3A20(DrawObjFull *o);
-#else
-void mark_policy_target_changed(DrawObjFull *obj);
-#endif
+s32 Partner_ScoreRisk(DrawObjFull *obj);
+s32 Partner_RiskClass(DrawObjFull *obj, u32 n);
 
 /* While the leader is in action 5, sometimes (by the character's odds) start step 5 with a 100-frame timer.
    File 1 only. */
 #ifdef VERSION_F2
-/* File 2: the odds are 30% when D_007F1EB9[unk1077] is set or player 0's unk1075 is 5 while unk1084 runs, else
-   none. */
-extern s8 D_007F1EB9[];
 
-/* File 2 only. */
+/* Picks task 5 for the actor with a 30% chance when the first player is in action 5 and the danger table or the
+   held-item test allows it; returns 1 if it did.
+   File 2 only. */
 s32 select_single_reference_state_five_task(DrawObjFull *obj) {
     f32 chance;
     s32 held;
@@ -54,19 +41,22 @@ s32 select_single_reference_state_five_task(DrawObjFull *obj) {
         chance = 0.0f;
     }
     if ((f32)((random_number(1) & 0xFFFF) % 100) < chance) {
-        obj->unk103B = 5;
+        obj->moveReason = 5;
         obj->thinkStep[1] = 100;
         return 1;
     }
     return 0;
 }
 #else
+/* Picks task 5 for the actor with a 30% chance when the first player is in action 5 and the danger table or the
+   held-item test allows it; returns 1 if it did.
+   File 1 only. */
 s32 select_single_reference_state_five_task(DrawObjFull *obj) {
     if (gPlayers[0].act[0] != 5) {
         return 0;
     }
     if ((f32)((random_number(1) & 0xFFFF) % 100) < D_0083952C[obj->unk103E].chance) {
-        obj->unk103B = 5;
+        obj->moveReason = 5;
         obj->thinkStep[1] = 100;
         return 1;
     }
@@ -77,7 +67,7 @@ s32 select_single_reference_state_five_task(DrawObjFull *obj) {
 /* 0 in actions 0x1A, 0xA, 0x27, 6, 0x31 or with flag 0x10000; 1 when poisoned (8), in action 0x3B, when unk1080
    is 1, unk108A is set or status 0x200; else 0 while unk1070 runs, and otherwise whether busy is 0.
    Both games. */
-s32 single_actor_ready_for_policy_action_candidate(DrawObjFull *obj, s32 busy) {
+s32 Partner_IsReadyToAct(DrawObjFull *obj, s32 busy) {
     u8 a = obj->motionKind;
 
     if (a == 0x1A) {
@@ -131,7 +121,7 @@ s32 single_actor_ready_for_policy_action_candidate(DrawObjFull *obj, s32 busy) {
 /* Whether any of the conditions mask asks about holds, so the partner's step should stop; 1 too
    when it watches no character. Mask 0x200000 counts the step's frames down.
    Both games. */
-s32 evaluate_single_policy_interruption_mask(DrawObjFull *obj, u32 mask) {
+s32 Partner_ShouldEndFightStep(DrawObjFull *obj, u32 mask) {
     /* match: item (mask 0x4000) read into an s32, then masked again, as the original does. */
     s32 r = 0;
     DrawObjFull *p = obj->watched;
@@ -146,10 +136,10 @@ s32 evaluate_single_policy_interruption_mask(DrawObjFull *obj, u32 mask) {
     if ((mask & 4) && (obj->status & PARTNER_STATUS_200)) {
         r = 1;
     }
-    if ((mask & 8) && obj->prevCondition < 2 && obj->condition == 2) {
+    if ((mask & 8) && obj->prevCondition < CONDITION_DANGER && obj->condition == CONDITION_DANGER) {
         r = 1;
     }
-    if ((mask & 0x10) && obj->prevCondition == 2 && obj->condition < 2) {
+    if ((mask & 0x10) && obj->prevCondition == CONDITION_DANGER && obj->condition < CONDITION_DANGER) {
         r = 1;
     }
     if ((mask & 0x20) && (obj->status & 8)) {
@@ -205,7 +195,7 @@ s32 evaluate_single_policy_interruption_mask(DrawObjFull *obj, u32 mask) {
     if ((mask & 0x40000) && (gEnemySetsDead[p->character * 0x60] & 0x10)) {
         r = 1;
     }
-    if ((mask & 0x80000) && obj->unk103B != 4 && (gEnemySetsDead[p->character * 0x60] & 2)) {
+    if ((mask & 0x80000) && obj->moveReason != 4 && (gEnemySetsDead[p->character * 0x60] & 2)) {
         r = 1;
     }
     if ((mask & 0x100000) && test_single_actor_goal_interruption_mask(obj, 1)) {
@@ -260,18 +250,18 @@ s32 select_flag_policy_task(DrawObjFull *obj) {
         return 0;
     }
     if ((f32)((random_number(1) & 0xFFFF) % 100) < p->lead) {
-        obj->unk103B = 2;
+        obj->moveReason = 2;
         obj->thinkStep[1] = 0xD2;
     } else {
         r = (f32)((random_number(1) & 0xFFFF) % 100);
         if (r < p->near) {
-            obj->unk103B = 4;
+            obj->moveReason = 4;
             obj->thinkStep[1] = 0x96;
         } else if (r < p->near + p->nearer) {
-            obj->unk103B = 4;
+            obj->moveReason = 4;
             obj->thinkStep[1] = 0xA0;
         } else {
-            obj->unk103B = 2;
+            obj->moveReason = 2;
             obj->thinkStep[1] = 0xD2;
         }
     }
@@ -290,17 +280,18 @@ void select_vertical_fallback_task(DrawObjFull *obj) {
         return;
     }
     if (obj->pos[1] > 50.0f + t->pos[1]) {
-        obj->unk103B = 2;
+        obj->moveReason = 2;
         obj->thinkStep[1] = 0xC8;
     }
 }
 
 /* Moving step: in our room, goes to the nearest enemy-watching place (choose_weighted_admitted_room_node), draws
    (movement 0xE), then picks the thinking step D_00839BA0[unk103E] by its character and
-   score_single_actor_policy_status's count. Outside it, gives up when unk1044 runs out. 1 when service_inventory_event_mask
+   Partner_ScoreRisk's count. Outside it, gives up when unk1044 runs out. 1 when
+   Partner_ServiceInventoryEvents
    takes over.
    Both games. */
-s32 run_single_actor_target_policy_cycle(DrawObjFull *obj) {
+s32 Partner_RunFightThink(DrawObjFull *obj) {
     f32 pos[4];
     DrawObjFull *p;
     s32 place;
@@ -313,8 +304,8 @@ s32 run_single_actor_target_policy_cycle(DrawObjFull *obj) {
             return 0;
         }
         obj->thinkStep[0] = 0;
-        obj->unk103B = 0;
-        set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
+        obj->moveReason = 0;
+        Partner_SetGoal(obj, 0);
         return 0;
     }
     switch (obj->thinkStep[0]) {
@@ -324,8 +315,8 @@ s32 run_single_actor_target_policy_cycle(DrawObjFull *obj) {
         obj->thinkStep[2] = 0;
         obj->thinkStep[3] = 0;
         obj->unk103E = 0;
-        obj->unk103F = 0;
-        set_single_actor_action_and_clear_substates(obj, 0);
+        obj->moveEntry = 0;
+        Partner_SetAction(obj, 0);
         obj->aiFlags = 0;
         *(u32 *)obj->unk104C = 0;
         place = choose_weighted_admitted_room_node(obj, obj->waitPlace, obj->room, 0);
@@ -356,7 +347,7 @@ s32 run_single_actor_target_policy_cycle(DrawObjFull *obj) {
     case 1:
         obj->thinkStep[0]++;
         obj->inventoryEvents = 0xE;
-        if (service_inventory_event_mask(obj)) {
+        if (Partner_ServiceInventoryEvents(obj)) {
             obj->aiFlags |= 8;
             break;
         }
@@ -371,9 +362,9 @@ s32 run_single_actor_target_policy_cycle(DrawObjFull *obj) {
             break;
         }
 #endif
-        n = score_single_actor_policy_status(obj);
+        n = Partner_ScoreRisk(obj);
         obj->unk103C[0] = D_00839AB0[p->kind];
-        obj->unk103C[1] = bucket_policy_score(obj, n);
+        obj->unk103C[1] = Partner_RiskClass(obj, n);
         obj->unk103E = obj->unk103C[0] * 4 + obj->unk103C[1];
         break;
     case 3:
@@ -405,14 +396,14 @@ s32 run_single_actor_target_policy_cycle(DrawObjFull *obj) {
     }
     if (obj->aiFlags & 8) {
         obj->aiFlags &= ~8;
-        obj->unk103B = 0;
+        obj->moveReason = 0;
         return 1;
     }
     if (obj->thinkStep[0] == 0xFF) {
         obj->thinkStep[0] = 0;
-        obj->unk103B = 0;
-        set_single_actor_goal_and_clear_nested_state_candidate(obj, 0);
-        set_single_actor_action_and_clear_substates(obj, 0);
+        obj->moveReason = 0;
+        Partner_SetGoal(obj, 0);
+        Partner_SetAction(obj, 0);
 #ifdef VERSION_F2   /* File 2's source returns here too */
         return 0;
 #endif
@@ -430,12 +421,13 @@ void run_policy_cat0_bucket0(DrawObjFull *obj) {
         obj->thinkStep[2] = 0;
         obj->thinkStep[3] = 0;
     case 1:
-        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj) && !select_flag_policy_task(obj) && !select_policy_task_random(obj, 0)) {
+        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj)
+                && !select_flag_policy_task(obj) && !select_policy_task_random(obj, 0)) {
             if (!(gWeapons[(u16)obj->weaponKind].flags & 0x10)) {
-                obj->unk103B = 2;
+                obj->moveReason = 2;
                 obj->thinkStep[1] = 0xC8;
             } else if (gRoomItems[obj->handItem].count == 0) {
-                obj->unk103B = 2;
+                obj->moveReason = 2;
                 obj->thinkStep[1] = 0xC8;
             }
         }
@@ -482,9 +474,10 @@ void run_policy_cat0_bucket1(DrawObjFull *obj) {
         obj->thinkStep[2] = 0;
         obj->thinkStep[3] = 0;
     case 1:
-        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj) && !select_flag_policy_task(obj) && !select_policy_task_random(obj, 0) &&
+        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj)
+                && !select_flag_policy_task(obj) && !select_policy_task_random(obj, 0) &&
             obj->handItem == 0) {
-            obj->unk103B = 2;
+            obj->moveReason = 2;
             obj->thinkStep[1] = 0xC8;
         }
         break;
@@ -530,9 +523,10 @@ void run_policy_cat0_bucket2(DrawObjFull *obj) {
         obj->thinkStep[2] = 0;
         obj->thinkStep[3] = 0;
     case 1:
-        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj) && !select_flag_policy_task(obj) && !select_policy_task_random(obj, 0) &&
+        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj)
+                && !select_flag_policy_task(obj) && !select_policy_task_random(obj, 0) &&
             obj->handItem == 0) {
-            obj->unk103B = 2;
+            obj->moveReason = 2;
             obj->thinkStep[1] = 0xC8;
         }
         break;
@@ -578,7 +572,8 @@ void run_policy_cat1_bucket0(DrawObjFull *obj) {
         obj->thinkStep[2] = 0;
         obj->thinkStep[3] = 0;
     case 1:
-        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj) && !select_flag_policy_task(obj)) {
+        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj)
+                && !select_flag_policy_task(obj)) {
             select_policy_task_random(obj, 1);
         }
         break;
@@ -632,7 +627,8 @@ void run_policy_cat1_bucket1(DrawObjFull *obj) {
         obj->thinkStep[2] = 0;
         obj->thinkStep[3] = 0;
     case 1:
-        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj) && !select_flag_policy_task(obj)) {
+        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj)
+                && !select_flag_policy_task(obj)) {
             select_policy_task_random(obj, 1);
         }
         break;
@@ -749,7 +745,7 @@ void run_policy_fallback_bucket3(DrawObjFull *obj) {
         obj->stepLimit = gOptions.halfRate ? 0x7FFF : 0xFFFF;
     case 1:
         if (!select_single_reference_state_five_task(obj)) {
-            obj->unk103B = 2;
+            obj->moveReason = 2;
             obj->thinkStep[1] = 0xC8;
         }
         break;
@@ -792,10 +788,11 @@ void run_policy_cat2_bucket1(DrawObjFull *obj) {
         obj->thinkStep[2] = 0;
         obj->thinkStep[3] = 0;
     case 1:
-        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj) && !select_flag_policy_task(obj) && !select_policy_task_random(obj, 1) &&
+        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj)
+                && !select_flag_policy_task(obj) && !select_policy_task_random(obj, 1) &&
             Enemy_IsInterestedInPlayerTarget(obj,
                     obj->watched) && obj->unk104C[4] == 0) {
-            obj->unk103B = 2;
+            obj->moveReason = 2;
             obj->thinkStep[1] = 0xC8;
         }
         break;
@@ -849,7 +846,8 @@ void run_policy_cat3_bucket0(DrawObjFull *obj) {
         obj->thinkStep[2] = 0;
         obj->thinkStep[3] = 0;
     case 1:
-        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj) && !select_flag_policy_task(obj)) {
+        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj)
+                && !select_flag_policy_task(obj)) {
             select_policy_task_random(obj, 0);
         }
         break;
@@ -903,7 +901,8 @@ void run_policy_cat5_bucket0(DrawObjFull *obj) {
         obj->thinkStep[2] = 0;
         obj->thinkStep[3] = 0;
     case 1:
-        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj) && !select_flag_policy_task(obj)) {
+        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj)
+                && !select_flag_policy_task(obj)) {
             select_policy_task_random(obj, 0);
         }
         break;
@@ -949,7 +948,8 @@ void run_policy_cat5_bucket1(DrawObjFull *obj) {
         obj->thinkStep[2] = 0;
         obj->thinkStep[3] = 0;
     case 1:
-        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj) && !select_flag_policy_task(obj)) {
+        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj)
+                && !select_flag_policy_task(obj)) {
             select_policy_task_random(obj, 0);
         }
         break;
@@ -997,7 +997,8 @@ void run_policy_cat5_bucket2(DrawObjFull *obj) {
         obj->holdTimer = gOptions.halfRate ? 0x5A : 0xB4;
         obj->stepLimit = gOptions.halfRate ? 0x7FFF : 0xFFFF;
     case 1:
-        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj) && !select_policy_task_random(obj, 0)) {
+        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj)
+                && !select_policy_task_random(obj, 0)) {
             if (obj->unk104C[4] < 2) {
                 if (single_target_within_descriptor_reach(obj)) {
                     if ((random_number(1) & 0xFFFF) % 2 == 0) {
@@ -1074,7 +1075,8 @@ void run_policy_cat6_bucket0(DrawObjFull *obj) {
         obj->thinkStep[2] = 0;
         obj->thinkStep[3] = 0;
     case 1:
-        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj) && !select_flag_policy_task(obj) && !select_policy_task_random(obj, 0)) {
+        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj)
+                && !select_flag_policy_task(obj) && !select_policy_task_random(obj, 0)) {
             select_vertical_fallback_task(obj);
         }
         break;
@@ -1120,7 +1122,8 @@ void run_policy_cat6_bucket1(DrawObjFull *obj) {
         obj->thinkStep[2] = 0;
         obj->thinkStep[3] = 0;
     case 1:
-        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj) && !select_flag_policy_task(obj) && !select_policy_task_random(obj, 0)) {
+        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj)
+                && !select_flag_policy_task(obj) && !select_policy_task_random(obj, 0)) {
             select_vertical_fallback_task(obj);
         }
         break;
@@ -1168,7 +1171,8 @@ void run_policy_cat6_bucket2(DrawObjFull *obj) {
         obj->holdTimer = gOptions.halfRate ? 0x5A : 0xB4;
         obj->stepLimit = gOptions.halfRate ? 0x7FFF : 0xFFFF;
     case 1:
-        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj) && !select_policy_task_random(obj, 0)) {
+        if (!select_single_empty_record_fallback_task(obj) && !select_single_reference_state_five_task(obj)
+                && !select_policy_task_random(obj, 0)) {
             select_vertical_fallback_task(obj);
         }
         break;
@@ -1229,7 +1233,7 @@ void mark_policy_target_changed(DrawObjFull *obj) {
 
 /* The partner's score: by Player_GetHealthLevel and Player_GetVirusLevel, its status bits 1 and 2 and the item in hand.
    Both games. */
-s32 score_single_actor_policy_status(DrawObjFull *obj) {
+s32 Partner_ScoreRisk(DrawObjFull *obj) {
     s32 v = 0;
 
     v += D_00839AF0[Player_GetHealthLevel(obj->kind)];
@@ -1248,7 +1252,7 @@ s32 score_single_actor_policy_status(DrawObjFull *obj) {
 
 /* Which of the character's three thresholds n reaches (3, 0, 1; else 2).
    Both games. */
-s32 bucket_policy_score(DrawObjFull *obj, u32 n) {
+s32 Partner_RiskClass(DrawObjFull *obj, u32 n) {
     s32 r;
 
     if (n >= D_00839B20[obj->character][0]) {
@@ -1266,7 +1270,7 @@ s32 bucket_policy_score(DrawObjFull *obj, u32 n) {
 /* Moving step 0x82C8C0.
    Both games. */
 void goal5_target_policy_adapter(DrawObjFull *obj) {
-    run_single_actor_target_policy_cycle(obj);
+    Partner_RunFightThink(obj);
 }
 
 /* Thinking step 0x82D030.

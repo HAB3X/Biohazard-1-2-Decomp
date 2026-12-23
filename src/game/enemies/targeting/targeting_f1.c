@@ -5,28 +5,27 @@
 #include "actord.h"
 #include "thing.h"
 #include "vu0.h"
+#include "gamedecl.h"
+#include "engine_maths_decls.h"
 
 extern u8 gNpcPool[10][0x1170];
-extern f32 D_0023BEE0;
 extern f32 D_0023BEE4;
+extern f32 gBestTargetDist;
+extern u8 gBestTargetKind;
+extern u8 gBestTargetIndex;
 extern f32 D_0023BEE8;
-extern u8 D_0023BEEC;
-extern u8 D_0023BEF0;
 extern u32 D_006FB4C0[];
 
 /* match: the angle parameter is declared s16 here (the definition takes s32), which gives the original's argument
    order. */
-void write_length10_yaw_forward_xz_leaving_y_unchanged_candidate(f32 *out, s32 unused1, s32 unused2, s16 ang);
-f32 flConvertStoR(u32 a);
-f32 flCos(f32 x);
-f32 flSin(f32 x);
+void Vec_StepForward10(f32 *out, s32 unused1, s32 unused2, s16 ang);
 s32 Char_IsOutOfGame(void *o, s32 a);
-f32 Thing_MeasureNpcDistance(Thing *t, s8 n);
+f32 Enemy_MeasureNpcDistance(Thing *t, s8 n);
 
 /* The angle, seen from above, from the enemy's heading to the direction of (x, z): positive one way round, negative the
    other.
    File 1 only. */
-s16 Enemy_GetAngleToPoint(ActorD *a, f32 x, f32 z) {
+s16 Enemy_GetAngleToPoint(Actor *a, f32 x, f32 z) {
     f32 cosA;
     f32 sinA;
     f32 rad;
@@ -42,7 +41,7 @@ s16 Enemy_GetAngleToPoint(ActorD *a, f32 x, f32 z) {
     to[2] = z - a->pos[2];
     dx = to[0];
     dz = to[2];
-    write_length10_yaw_forward_xz_leaving_y_unchanged_candidate(out, 5, 0, a->rot[1]);
+    Vec_StepForward10(out, 5, 0, a->rot[1]);
     fwd[0] = out[0];
     fwd[1] = 0.0f;
     fwd[2] = out[2];
@@ -72,20 +71,20 @@ void Enemy_PickNpcTarget(Thing *t, s16 range) {
             continue;
         }
         if (range < t->interest[1][i]) {
-            D_0023BEE4 = Thing_MeasureNpcDistance(t, i);
-            if (D_0023BEF0 == 0x7F) {
-                D_0023BEF0 = i;
-                D_0023BEEC = 1;
-                D_0023BEE0 = D_0023BEE4;
-            } else if (D_0023BEE0 > D_0023BEE4) {
+            D_0023BEE4 = Enemy_MeasureNpcDistance(t, i);
+            if (gBestTargetIndex == 0x7F) {
+                gBestTargetIndex = i;
+                gBestTargetKind = 1;
+                gBestTargetDist = D_0023BEE4;
+            } else if (gBestTargetDist > D_0023BEE4) {
                 D_0023BEE8 = *(f32 *)(npc + 0x3C) - t->pos[1];
                 if (D_0023BEE8 < 0.0f) {
                     D_0023BEE8 = D_0023BEE8 * -1.0f;
                 }
                 if ((t->enemyFlags & 0x40) || D_0023BEE8 < 170.0f) {
-                    D_0023BEF0 = i;
-                    D_0023BEE0 = D_0023BEE4;
-                    D_0023BEEC = 1;
+                    gBestTargetIndex = i;
+                    gBestTargetDist = D_0023BEE4;
+                    gBestTargetKind = 1;
                 }
             }
         }

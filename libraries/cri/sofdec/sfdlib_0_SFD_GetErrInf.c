@@ -11,7 +11,7 @@ int SFD_GetErrInf(SfdPly *hn, SfdErrInf *out) {
         *out = sfd_lib.err;
     } else {
         if (SFLIB_CheckHn(hn) != 0) {
-            return sfd_ReportError(0, 0xFF000102);
+            return SFLIB_SetErr(0, 0xFF000102);
         }
         *out = hn->err;
     }

@@ -1,21 +1,22 @@
 /* FILE 2 ONLY | game > rooms > bone_tree_setup_f2.c */
-/* Two ways of building a model's bone tree in File 2, reached through a table. Both call Bone_InitTree, the
-   model library's bone tree builder, with a different mode; nothing in C calls them. */
+/* Two route node searches File 2 adds, reached through a table: the nearest node that can be seen, and the nearest
+   node facing a heading. Both call Nav_NearestNodeFiltered (game/rooms/rooms.c) with one of its flags; nothing in C
+   calls them. */
 
 #include "common.h"
 #include "actor_steps_f2.h"
 
-/* Builds a bone tree from skeleton `skel` by calling Bone_InitTree with mode 2 (its third argument, which it does not
-   use, is 0). What the modes mean is not known: no C function calls this, only a table.
+/* Nav_NearestVisibleNode: route nodes, nearest visible node.
+   The route node nearest pos (in group, unless negative) that can be seen from pos: Nav_NearestNodeFiltered with
+   flags 2. Only a table calls it.
    File 2 only. */
-s32 init_bone_tree_mode2(EmBone *bones, s32 skel) {
-    return Bone_InitTree(bones, skel, 0, 2);
+s32 Nav_NearestVisibleNode(const f32 *pos, s32 group) {
+    return Nav_NearestNodeFiltered(pos, group, 0, 2);
 }
 
-/* Builds a bone tree from skeleton `skel` by calling Bone_InitTree with mode 1; the caller's third argument goes on
-   unchanged (Bone_InitTree does not use it). What the modes mean is not known: no C function calls this, only a
-   table.
+/* The route node nearest pos (in group, unless negative), preferring one within 45 degrees of heading ang:
+   Nav_NearestNodeFiltered with flags 1. Only a table calls it.
    File 2 only. */
-s32 init_bone_tree_mode1(EmBone *bones, s32 skel, s32 unused) {
-    return Bone_InitTree(bones, skel, unused, 1);
+s32 Nav_NearestNodeFacing(const f32 *pos, s32 group, s32 ang) {
+    return Nav_NearestNodeFiltered(pos, group, ang, 1);
 }

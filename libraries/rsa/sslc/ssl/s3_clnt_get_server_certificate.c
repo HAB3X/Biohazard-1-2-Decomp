@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > ssl > s3_clnt_get_server_certificate.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > s3_clnt_get_server_certificate.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (s3_clnt.c).
    The client's handling of the server's flight: its certificate chain, the key exchange parameters and their
    signature, the certificate request, and the check that what arrived suits the chosen cipher. */

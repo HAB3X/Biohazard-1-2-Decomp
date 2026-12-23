@@ -2,9 +2,8 @@
 /* File 2 only: copying the 16 saved option bytes. Only not_sorted_yet/own2_f2.c calls it, so it may not belong with the
    online code; it sits here because of its address. */
 #include "capcom/types_4.h"
-
-void *memcpy(void *, const void *, int);
-extern u8 gSavedOptions[];
+#include "netwk_lobby_screens.h"
+#include "online_connection_f2_decls.h"
 
 /* Copies the 16 saved option bytes to dst.
    File 2 only. */

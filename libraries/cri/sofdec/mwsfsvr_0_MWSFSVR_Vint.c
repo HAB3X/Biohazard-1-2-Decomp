@@ -3,11 +3,11 @@
 /* CRI Sofdec server: the vertical interrupt function.
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/mwsfsvr.c. */
 
-void mwsfsvr_VsyncProc(void);
+void mwSfdVsync(void);
 
 /* The function registered for the vertical interrupt. */
 // src: DW4 src/cri/mwsfsvr.c MWSFSVR_Vint
 int MWSFSVR_Vint(void) {
-    mwsfsvr_VsyncProc();
+    mwSfdVsync();
     return 0;
 }

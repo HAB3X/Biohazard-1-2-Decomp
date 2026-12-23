@@ -1,4 +1,4 @@
-/* BOTH GAMES | libraries > rsa > sslc > cng05.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > cng05.c */
 /* NETHTTP.BIN: SSL-C's SSL_SESSION_get_session_id, which the game's compiler builds byte for byte like Monster
    Hunter's CngGetSessionInfo (an accessor of the same offset).
    From Monster Hunter's decomp (mh1-xbox, MIT licence: Copyright (c) 2026 itsbigcforme67 and the mh1-xbox

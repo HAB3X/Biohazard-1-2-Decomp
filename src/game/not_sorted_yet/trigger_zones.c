@@ -10,9 +10,9 @@
  * Creating zones the game makes itself: create_active_type80_proxy (item slot), create_active_type81_proxy,
  * create_active_type82_proxy, create_active_type83_proxy (a room object's area, its sides and its top),
  * create_type84_proxy (beside a door), create_inactive_type85_proxy, Zone_CreateKind86.
- * dispatch_linked_collision_proxy_callback_from_type_high_bit_candidate runs the function of a zone's kind.
+ * Zone_RunKindCallback runs the function of a zone's kind.
  *
- * Handlers here: collision_proxy_classify_kind_zero_room_mask_contact_and_publish_target_candidate (kind 0, doors),
+ * Handlers here: Zone_StepDoor (kind 0, doors),
  * Zone_SetFlagOnEntry (kind 3) and Zone_ShowMessageOnEntry (kind 5). */
 
 #include "common.h"
@@ -25,50 +25,14 @@
 #include "gamedecl.h"
 #include "vu0.h"
 #include "lift_zone.h"
-
-#ifdef VERSION_F2
-typedef struct Aot {
-    s32 corner[4][2];   /* 0x00: x, z */
-    s32 unk20[2];       /* 0x20 */
-    struct Aot *prev;   /* 0x28 */
-    struct Aot *next;   /* 0x2C */
-    u8 type;            /* 0x30 */
-    u8 unk31;           /* 0x31 */
-    u8 unk32;           /* 0x32: D_006D6D60[type] */
-    u8 unk33[0x3C - 0x33];
-    u8 on;              /* 0x3C */
-    u8 unk3D;           /* 0x3D */
-    u8 unk3E;
-    u8 num;             /* 0x3F: its number in the room data + 1 */
-    union {
-        s32 w[0x20];
-        u16 h[0x40];
-        u8 b[0x80];
-    } p;                /* 0x40: parameters (p.w[0]: its index in the scene's tables) */
-}
-Aot;
-#else
-typedef struct Aot {
-    s32 corner[4][2];   /* 0x00: x, z */
-    s32 unk20[2];       /* 0x20 */
-    struct Aot *prev;   /* 0x28 */
-    struct Aot *next;   /* 0x2C */
-    u8 type;            /* 0x30 */
-    u8 unk31;           /* 0x31 */
-    u8 unk32;           /* 0x32: D_006D6D60[type] */
-    u8 unk33[0x3C - 0x33];
-    u8 on;              /* 0x3C */
-    u8 unk3D;           /* 0x3D */
-    u8 unk3E;
-    u8 num;             /* 0x3F: its number in the room data + 1 */
-    union {
-        s32 w[0x20];
-        u16 h[0x40];
-        u8 b[0x80];
-    } p;                /* 0x40: parameters (p.w[0]: its index in the scene's tables) */
-    u8 unkC0[4];
-} Aot;
-#endif                  /* 0xC4 */
+#include "batch_gameplay_step.h"
+#include "collection_f2.h"
+#include "prompt_wait_step.h"
+#include "room_change_decls.h"
+#include "game_flow_flags_and_messages_decls.h"
+#include "room_model_turn.h"
+#include "trigger_zones_decls.h"
+#include "enums/actor_type.h"
 
 typedef struct {
     s32 type;           /* 0x00 */
@@ -131,7 +95,7 @@ typedef struct {
 } ZoneSnd;
 
 /* A door's trigger zone (an Aot of kind 5) as
-   collision_proxy_classify_kind_zero_room_mask_contact_and_publish_target_candidate reads it. */
+   Zone_StepDoor reads it. */
 typedef struct {
     u8 unk0[0x34];
     DrawObjFull *who;   /* 0x34: who stepped in */
@@ -167,54 +131,34 @@ typedef struct {
 extern Aot *D_00386410[0x80];   /* the free ones */
 extern Aot *D_0023BD8C;         /* the list's first */
 extern Aot *gZoneList;         /* its last */
-extern u8 D_006D6D60[];         /* per type */
 extern AotWork D_00470090;
-extern f32 D_0047092C[];
-extern s8 D_0048BF88[];
 extern f32 D_006D6CF0[];        /* draw distances */
 extern void (*D_006D6D00[])(Aot *a);   /* per type */
 extern void (*D_006D6D40[])(Aot *a);   /* per type & 0x7F, for types with 0x80 */
-extern DrawObjFull gPlayers[];
 extern void (*D_006D67BC[])(Job *j);
 extern void (*D_006D67C0[])(Job *j);
 extern f32 D_006D7600[][3];     /* per door type: where to stand (this side) */
 extern f32 D_006D7630[][3];     /* the same, for 0x1A / 0x29 */
 extern f32 D_006D7660[][3];     /* the other side's */
 extern f32 D_006D7690[][3];
-extern u32 gEventFlags[];
 extern u32 D_0048AC10[][0x10];
 
-void *memset(void *p, s32 c, u32 n);
-void *memcpy(void *d, const void *s, u32 n);
 Aot *create_type84_proxy(Aot *a);
 Aot *create_inactive_type85_proxy(Aot *a);
-void reset_collision_proxy_type_five_contact_status_fields_candidate(Aot *a);
+void Zone_ResetKind5(Aot *a);
 void reproject_only_proxy_corners_one(Aot *a);
 void Zone_LoadRoomZones(AotFile *f);
 void Vec3_Sub(f32 *out, const f32 *a, const f32 *b);
-void func_003404F0(f32 *out, const f32 *a, const f32 *b);
-s32 is_locally_controlled_actor(DrawObjFull *o);
-void Map_ShowLevel(s32 n);
-s32 FlagBank_Test(u16 id);
-void FlagBank_Set(u16 id);
-void install_callback_record_in_mode_selected_bank_without_clearing_payload_candidate(u8 slot, u8 kind,
+void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
+void install_job(u8 slot, u8 kind,
         void (*fn)(Job *j), u8 player);
 void EvFlag_PutAsOurs(s32 id, s32 arg);
-void PlayerFlag_Put(s32 id, s32 arg, s32 arg2);
-void TimedText_ShowMode0WithPriority(u16 msg, s32 a, s32 b);
-void publish_selected_notification_ID_duration_and_active_record_candidate(u8 a, u16 b);
 void Zone_SetFlagOnEntry(ZoneSnd *z);
 void Zone_ShowMessageOnEntry(ZoneMsg *z);
-void Door_SetLockedTold(u8 room, u8 id, s32 v);
-void route_eight_byte_type_seven_three(u8 room, u8 id, s32 v);
-s32 Door_ChooseSoundCode(u8 model, s32 a);
-s16 Lockpick_RollProgress(s16 a, u8 item);
-void TimedText_ShowMode2Delayed(s32 a, s32 b, s32 c);
-void TimedText_ShowMode0Delayed(s32 id, s32 a, s32 b, s32 c);
-void RoomCamera_SetOverride(s32 a);
-void consume_matching_primary_inventory(DrawObjFull *o, u16 item);
+void route_eight_byte_type_seven_three(s32 a, s32 b, s32 c);
+void RoomCamera_SetOverride(s8 s);
+void Char_UseItemById(DrawObjFull *o, u16 item);
 void set_missing_session_flag(s32 a, s32 b);
-void request_bank1_sound_no_owner(void *p, s32 a);
 Aot *Zone_Alloc(s32 a);
 
 /* Takes a zone out of the active list and puts it back among the free ones; returns 0 if those are full.
@@ -250,10 +194,11 @@ s32 Zone_Free(Aot *a) {
     return 1;
 }
 
+/* NOT USED BY FILE 2: its own is in game/not_sorted_yet/not_sorted_yet_f2.c. */
 /* Tells whether a point (100 units up) is within a distance of the camera taken from a table by range; never while
    the hold byte is set.
    File 1 only. */
-s8 func_005902F0(f32 *pos, s8 range) {
+s8 Zone_IsNearCamera(f32 *pos, s8 range) {
     Vec3 p;
 
     if (D_0048BF88[0] != 0) {
@@ -354,7 +299,7 @@ void Zone_LoadRoomZones(AotFile *f) {
             a->p.w[0xA] = -1;                           /* 0x68 */
             break;
         case 5:
-            reset_collision_proxy_type_five_contact_status_fields_candidate(a);
+            Zone_ResetKind5(a);
             break;
         case 6:
             a->on = 1;
@@ -480,7 +425,7 @@ Aot *create_type84_proxy(Aot *a) {
             p[2] = near + loc[i0][2];
         }
         flvecApplyMat33(v, p, D_00470090.mats[a->p.w[3]]);
-        func_003404F0(p, t, v);
+        Vec3_Add(p, t, v);
         c->corner[i][0] = p[0];
         c->corner[i][1] = p[2];
     }
@@ -495,6 +440,7 @@ Aot *create_type84_proxy(Aot *a) {
 
 /* For a type 2 area a (on model p.w[1], unless p.w[4] is set): a new type 0x85 area (off), the
    box made 120 deep across the model's plane. */
+/* match: built at optimization level 4 (103 of 122 words differ without it, checked with tools/try.py). */
 #pragma push
 
 #pragma optimization_level 4
@@ -535,7 +481,7 @@ Aot *create_inactive_type85_proxy(Aot *a) {
             p[2] = -60.0f;
         }
         flvecApplyMat33(v, p, D_00470090.mats[a->p.w[1]]);
-        func_003404F0(p, t, v);
+        Vec3_Add(p, t, v);
         c->corner[i][0] = p[0];
         c->corner[i][1] = p[2];
     }
@@ -551,7 +497,7 @@ Aot *create_inactive_type85_proxy(Aot *a) {
 
 /* Resets the parameters of a zone of kind 5 and turns it off.
    Both games. */
-void reset_collision_proxy_type_five_contact_status_fields_candidate(Aot *a) {
+void Zone_ResetKind5(Aot *a) {
     a->on = 0;
     a->p.b[0x2E] = 0;           /* 0x6E */
     a->p.h[8] = 0;              /* 0x50 */
@@ -582,7 +528,7 @@ void reproject_only_proxy_corners_one(Aot *a) {
         Vec3_Sub(v, v, t);
         flvecApplyMat33(p, v, r);
         flvecApplyMat33(v, p, D_00470090.mats[a->p.w[8]]);
-        func_003404F0(p, t, v);
+        Vec3_Add(p, t, v);
         a->corner[i][0] = p[0];
         a->corner[i][1] = p[2];
     }
@@ -679,7 +625,7 @@ Aot *create_active_type83_proxy(ItemObj *o, s32 (*c)[2], s32 bottom, s32 top) {
 
 /* Runs the function for a zone's kind (kinds from 0x80 up use a second table).
    Both games. */
-void dispatch_linked_collision_proxy_callback_from_type_high_bit_candidate(Aot *a) {
+void Zone_RunKindCallback(Aot *a) {
     if (a->type & 0x80) {
         D_006D6D40[a->type & 0x7F](a);
         return;
@@ -695,7 +641,7 @@ void Zone_SetFlagOnEntry(ZoneSnd *z) {
     DrawObjFull *o = z->who;
     s32 id;
 
-    if (o->type != 0) {
+    if (o->type != ACTOR_TYPE_PLAYER) {
         return;
     }
     id = z->snd & 0x1FF;
@@ -768,7 +714,7 @@ void Zone_ShowMessageOnEntry(ZoneMsg *z) {
     u8 kind;
     s32 p;
 
-    if (o->type != 0) {
+    if (o->type != ACTOR_TYPE_PLAYER) {
         return;
     }
     if (is_locally_controlled_actor(o) == 0) {
@@ -791,14 +737,14 @@ void Zone_ShowMessageOnEntry(ZoneMsg *z) {
             if (D_0048AEA9[0] >= 8) {
                 return;
             }
-            install_callback_record_in_mode_selected_bank_without_clearing_payload_candidate(8, 8, D_006D67C0[0], o->kind);
+            install_job(8, 8, D_006D67C0[0], o->kind);
             gJobs[p][8].args[0] = z->flag & 0x3FFF;
             gJobs[p][8].args[1] = (s32)z;
             return;
         } else if (FlagBank_Test(z->flag) != 0) {
             msg = z->msg2;
         } else {
-            install_callback_record_in_mode_selected_bank_without_clearing_payload_candidate(8, 7, D_006D67BC[0], o->kind);
+            install_job(8, 7, D_006D67BC[0], o->kind);
             gJobs[p][8].args[0] = z->flag;
             gJobs[p][8].args[1] = msg;
             FlagBank_Set(z->flag);
@@ -836,7 +782,7 @@ void Zone_ShowMessageOnEntry(ZoneMsg *z) {
         TimedText_ShowMode0WithPriority(msg, 0x3C, 4);
     }
     if (z->snd != 0xFF) {
-        publish_selected_notification_ID_duration_and_active_record_candidate(z->snd, z->arg);
+        Camera_ForceRoomCamera(z->snd, z->arg);
     }
     if (z->once != 0) {
         z->on = 0;
@@ -850,7 +796,7 @@ void Zone_ShowMessageOnEntry(ZoneMsg *z) {
    picking and so on), whether it is waiting at the door, where to stand to go through, and updates the room's door
    flags.
    File 1 only. */
-void collision_proxy_classify_kind_zero_room_mask_contact_and_publish_target_candidate(DoorZone *z) {
+void Zone_StepDoor(DoorZone *z) {
     DrawObjFull *o = z->who;
     f32 v[4];
     f32 m[4];
@@ -858,7 +804,7 @@ void collision_proxy_classify_kind_zero_room_mask_contact_and_publish_target_can
     s32 bit;
 
     switch (o->type) {
-    case 0:
+    case ACTOR_TYPE_PLAYER:
         if (z->state == 2) {
             if (D_00470090.entries[z->id][1] == 1) {
                 return;
@@ -912,7 +858,7 @@ void collision_proxy_classify_kind_zero_room_mask_contact_and_publish_target_can
                         if (is_locally_controlled_actor(o) != 0) {
                             gRoomState[gOptions.room][1] |= (u16)(1 << z->id);
                         }
-                        clear_gameplay_ui_owner_gate_and_close_candidate();
+                        ItemMenu_CloseStatus();
                         o->atDoor = 0;
                         goto msg;
                     }
@@ -928,8 +874,8 @@ void collision_proxy_classify_kind_zero_room_mask_contact_and_publish_target_can
                         if (z->linked != 0) {
                             FlagWord_ClearTold(z->room2, z->id2, 0);
                         }
-                        consume_matching_primary_inventory(o, z->key);
-                        clear_gameplay_ui_owner_gate_and_close_candidate();
+                        Char_UseItemById(o, z->key);
+                        ItemMenu_CloseStatus();
                     } else {
                         o->doorAction = 0;
                     }
@@ -955,7 +901,7 @@ void collision_proxy_classify_kind_zero_room_mask_contact_and_publish_target_can
                     } else {
                         o->doorAction = D_0023A8F0[z->type] + 0x23;
                         o->doorPending = 0;
-                        request_bank1_sound_no_owner((u8 *)*(void **)((u8 *)o->model + 0x85C) + 0x30,
+                        request_bank1_sound_no_owner((f32 *)((u8 *)*(void **)((u8 *)o->model + 0x85C) + 0x30),
                                 Door_ChooseSoundCode((u8)z->model, 1));
                     }
                     break;
@@ -1057,7 +1003,7 @@ void collision_proxy_classify_kind_zero_room_mask_contact_and_publish_target_can
             set_missing_session_flag((z->callArg & 0xF000) >> 12, z->callArg & 0x1FF);
         }
         break;
-    case 1:
+    case ACTOR_TYPE_NPC:
         if (D_00470090.entries[z->id][1] != 0) {
             return;
         }
@@ -1080,7 +1026,7 @@ void collision_proxy_classify_kind_zero_room_mask_contact_and_publish_target_can
         }
         o->doorPending = 1;
         break;
-    case 2: {
+    case ACTOR_TYPE_ENEMY: {
         u8 e = D_00470090.entries[z->id][1];
 
         if (e == 2) {
@@ -1139,14 +1085,15 @@ void collision_proxy_classify_kind_zero_room_mask_contact_and_publish_target_can
         break;
     }
     }
-    func_003404F0(o->standPos, v, m);
+    Vec3_Add(o->standPos, v, m);
     o->standHeading = (u16)(z->dir - 0x8000);
     o->doorModel = z->model;
 }
 #endif
 
 #pragma push
-#pragma optimization_level 4 /* match: -O4 for this function (the flag number and word index take the original's registers) */
+/* match: -O4 for this function (the flag number and word index take the original's registers) */
+#pragma optimization_level 4
 /* Sets flag n when it is not set yet: an event flag (which 0, told to the other players) or a bit of the first row
    of the player flags.
    Both games. */
@@ -1220,7 +1167,8 @@ Aot *Zone_CreateKind86(void *src, s32 b, s32 c) {
 }
 
 /* Places character actor on the room's matching type-6 lift zone (sub-kind 4 for low bit, 5 for high bit of arg). */
-/* @bug: called elsewhere with an unmasked s32 while taking u8 arg here (K&R promotion). */
+/* @bug: called elsewhere with an unmasked s32 while taking u8 arg here (K&R promotion).
+   Both games. */
 void Zone_PlaceActorAtLift(arg, actor)
     u8 arg;
     void *actor;
@@ -1262,14 +1210,14 @@ void Zone_PlaceActorAtLift(arg, actor)
         }
     }
     if (found != NULL) {
-        func_00340310(0, found->p.w[2], 0, (f32 *)&rot);
+        Mtx_SetAngles(0, found->p.w[2], 0, (f32 *)&rot);
         flvecApplyMat33(off, &D_006D77F0[(u8)o->motionGroup].x, &rot);
         flmatGetTrans(trans, D_00470090.mats[found->p.w[8]]);
-        func_003404F0(o->pos, off, trans);
+        Vec3_Add(o->pos, off, trans);
         o->pos[1] = (f32)found->unk20[0];
         *(LiftStandVec *)o->standPos = *(LiftStandVec *)o->pos;
         o->rot[1] = o->standHeading = found->p.w[2];
-        o->unkACC = 200.0f;
+        o->walkOn = 200.0f;
         o->unkABB = found->p.w[8];
         o->doorPending = 1;
     }
@@ -1316,10 +1264,10 @@ void Zone_PlaceActorAtSide(void *actor, u8 side) {
         }
     }
     if (found != NULL) {
-        func_00340310(0, found->p.w[2], 0, (f32 *)&rot);
+        Mtx_SetAngles(0, found->p.w[2], 0, (f32 *)&rot);
         flvecApplyMat33(off, &D_006D77F0[(u8)o->motionGroup].x, &rot);
         flmatGetTrans(trans, D_00470090.mats[found->p.w[8]]);
-        func_003404F0(o->pos, off, trans);
+        Vec3_Add(o->pos, off, trans);
         o->pos[1] = (f32)found->unk20[0];
         *(LiftStandVec *)o->standPos = *(LiftStandVec *)o->pos;
         o->rot[1] = o->standHeading = found->p.w[2];

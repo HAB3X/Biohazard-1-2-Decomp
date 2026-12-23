@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > enemy_sound_files.h */
 #ifndef ENEMY_SOUND_FILES_H
 #define ENEMY_SOUND_FILES_H
 

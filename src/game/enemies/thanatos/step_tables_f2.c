@@ -6,22 +6,22 @@
 EnemyStep D_0074C830[12] = {
     func_006CECE0,
     func_006CF640,
-    func_006D0E20,
+    Thanatos_RunAction,
     Thanatos_Hurt,
     func_006D4680,
-    func_006D09B0,
-    (EnemyStep)tick_actor_follow_target,
-    func_006D2760,
+    Thanatos_StepMain,
+    (EnemyStep)Thanatos_FollowTarget,
+    Thanatos_RunSpottedAction,
     func_006D2F00,
-    func_006D3870,
+    Thanatos_RunUntouchableAction,
     (EnemyStep)Thanatos_Hidden,
-    (EnemyStep)func_006D5890,
+    (EnemyStep)Enemy_StepReturnToPost,
 };
 
 /* Roaming. */
 EnemyStep jtbl_0074C860[5] = {
     func_006CF660,
-    func_006CFCC0,
+    Thanatos_StepTurnAround,
     func_006CFE00,
     func_006CFE00,
     func_006D01E0,
@@ -38,9 +38,9 @@ EnemyStep D_0074C890[4] = {
 /* After a hit. */
 EnemyStep jtbl_00707B20[6] = {
     Thanatos_Flinch,
-    tick_actor_6f18a0_alternate_directional,
-    tick_actor_6f18a0_alternate_directional,
-    tick_actor_6f18a0_primary_three_fixed,
+    Thanatos_ReactToHit,
+    Thanatos_ReactToHit,
+    Thanatos_FlinchMotion10,
     Thanatos_StaggerAndHold,
     Thanatos_Flinch,
 };
@@ -56,5 +56,5 @@ EnemyStep D_0074C878[3] = {
 EnemyStep jtbl_0074C8B8[3] = {
     func_006D38B0,
     func_006D3D60,
-    func_006D3F40,
+    Thanatos_WaitThenChooseNext,
 };

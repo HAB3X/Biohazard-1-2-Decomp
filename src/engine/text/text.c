@@ -6,26 +6,12 @@
 #include "common.h"
 #include "sce.h"
 #include "options.h"
-
-extern u8 *D_00306654[];
-extern char D_00308E30[];
-
-extern char *D_00217870[];          /* menu labels */
-extern char *D_002177F0[];
-extern char *D_00217830[];
-extern char **D_00217900[];         /* description lines of each save file */
-extern char **D_0023A078[2];
-extern u8 *D_00306650[];            /* (Options) the event list (evelist.dat) */
-extern char D_00308F30[];           /* converted text */
-
-extern char *D_002180F0[90];        /* the extra characters' names */
+#include "text_decls.h"
+#include "menus_collection_decls.h"
 
 #ifdef VERSION_F2
 #define LANGUAGE gOptions.unk3D
-extern char **D_0021ECC0[];         /* per language: the extra characters' names */
 #endif
-
-extern char *D_002176F0[];
 
 /* The event list's text is stored inverted: dst = each byte of src xor 0xFF, up to its end.
    Both games. */
@@ -46,7 +32,6 @@ void decode_ff_xor_message_string(u8 *src, char *dst) {
 }
 
 #ifdef VERSION_F2
-extern char **D_0021EBE0[];         /* per language: menu labels */
 
 /* Returns the label for game mode or difficulty number n, in the current language.
    File 2 only. */
@@ -62,7 +47,6 @@ char *get_mode_and_difficulty_label(s32 n) {
 #endif
 
 #ifdef VERSION_F2
-extern char **D_0021EB60[];         /* per language: the two strings */
 
 /* Returns the yes/no label n, in the current language; n is not range-checked.
    File 2 only. */
@@ -70,7 +54,6 @@ char *get_plain_yes_no_label_unchecked(s32 n) {
     return D_0021EB60[LANGUAGE][n];
 }
 #else
-extern char *D_00239FF8[2];
 
 /* Returns the yes/no label n; n is not range-checked.
    File 1 only. */
@@ -80,7 +63,6 @@ char *get_plain_yes_no_label_unchecked(s32 n) {
 #endif
 
 #ifdef VERSION_F2
-extern char **D_0021EBA0[];         /* per language: the characters' default names */
 
 /* Returns the default name of playable character n, in the current language; n is not range-checked.
    File 2 only. */
@@ -102,7 +84,6 @@ char **get_scenario_description_lines(s32 file) {
 }
 
 #ifdef VERSION_F2
-extern char ***D_0021ED00[];        /* per language: the results screen's heading groups */
 
 /* Returns heading group n of the results screen (a list of strings), in the current language.
    File 2 only. */
@@ -160,9 +141,6 @@ char *get_alternate_character_name(s32 n) {
 }
 
 #ifdef VERSION_F2
-extern char **D_0021EAE0[];         /* per language */
-extern char **D_0021EB20[];
-extern char **D_0021EBC0[];
 
 /* Returns the on-screen prompt for interaction id, in the current language.
    File 2 only. */
@@ -182,8 +160,6 @@ char *get_scenario_name(s32 n) {
     return D_0021EBC0[LANGUAGE][n];
 }
 #else
-extern char *D_00217780[];
-extern char *D_00217850[];
 
 /* Returns the on-screen prompt for interaction id.
    File 1 only. */
@@ -205,7 +181,6 @@ char *get_scenario_name(s32 n) {
 #endif
 
 #ifdef VERSION_F2
-extern char **D_0021EB40[];         /* per language: the inventory menu's labels */
 
 /* Returns the label of inventory menu entry n, in the current language.
    File 2 only. */
@@ -221,59 +196,50 @@ char *get_inventory_menu_label(s32 n) {
 #endif
 
 #ifdef VERSION_F2
-/* File 2's per-language string tables, one getter each: entry n of the current language's table. */
-extern char **D_0021EB00[];
-extern char **D_0021EB80[];
-extern char **D_0021EC00[];
-extern char **D_0021ED20[];
-extern char **D_0021F020[];
-extern char **D_0021F040[];
-extern char **f2_D_0021F080[];
-extern char **D_0021ECE0[];
 
-/* Returns string n of the current language's text table at 0x21EB00. File 2 only.
+/* Returns string n of the current language's text table at 0x21EB00.
    File 2 only. */
 char *get_language_text(s32 n) {
     return D_0021EB00[LANGUAGE][n];
 }
 
-/* Returns string n of the current language's text table at 0x21EB80. File 2 only.
+/* Returns string n of the current language's text table at 0x21EB80.
    File 2 only. */
 char *func_001C17A0(s32 n) {
     return D_0021EB80[LANGUAGE][n];
 }
 
-/* Returns string n of the current language's text table at 0x21EC00. File 2 only.
+/* Returns the description lines (NULL-terminated) of scenario n in the current language, from the table at 0x21EC00.
    File 2 only. */
-char *func_001C1A40(s32 n) {
+char **func_001C1A40(s32 n) {
     return D_0021EC00[LANGUAGE][n];
 }
 
-/* Returns string n of the current language's text table at 0x21ED20. File 2 only.
+/* Returns string n of the current language's text table at 0x21ED20.
    File 2 only. */
 char *func_001C1AA0(s32 n) {
     return D_0021ED20[LANGUAGE][n];
 }
 
-/* Returns string n of the current language's text table at 0x21F020. File 2 only.
+/* Returns string n of the current language's text table at 0x21F020.
    File 2 only. */
 char *func_001C1EC0(s32 n) {
     return D_0021F020[LANGUAGE][n];
 }
 
-/* Returns string n of the current language's text table at 0x21F040. File 2 only.
+/* Returns string n of the current language's text table at 0x21F040.
    File 2 only. */
 char *func_001C1EF0(s32 n) {
     return D_0021F040[LANGUAGE][n];
 }
 
-/* Returns string n of the current language's text table at 0x21F080. File 2 only.
+/* Returns string n of the current language's text table at 0x21F080.
    File 2 only. */
 char *func_001C1F40(s32 n) {
     return f2_D_0021F080[LANGUAGE][n];
 }
 
-/* The same, for the 93 numbered entries; NULL for a number outside them. File 2 only.
+/* The same, for the 93 numbered entries; NULL for a number outside them.
    File 2 only. */
 char *func_001C1850(s32 n) {
     if (n < 0 || n >= 93) {
@@ -282,30 +248,20 @@ char *func_001C1850(s32 n) {
     return D_0021ECE0[LANGUAGE][n];
 }
 
-#ifdef NON_MATCHING   /* 6 words differ: the table and the index take each other's registers (a0, a1) */
-/* A numbered entry's place in the text table, by id; the list ends at id 999. */
-typedef struct {
-    u16 id;
-    u16 unk2[5];
-} NumberedTextId;
-
-extern NumberedTextId D_35A080[];
-extern char *D_00249550;
-
 /* The string for number: kind's own line when number is 0, else the numbered entry listed under number - 1.
    File 2 only. */
 char *func_001C18D0(s32 kind, u16 number) {
     u16 i;
     u16 found = 999;
     s32 want;
-    NumberedTextId *list;
+    s32 id;
 
     if (number == 0) {
         return get_default_character_name_unchecked((s8)kind);
     }
     want = number - 1;
-    for (i = 0, list = D_35A080; list[i].id != 999; i++) {
-        if (want == list[i].id) {
+    for (i = 0; (id = D_0035A080[i].id) != 999; i++) {
+        if (want == id) {
             found = i;
             break;
         }
@@ -315,5 +271,4 @@ char *func_001C18D0(s32 kind, u16 number) {
     }
     return D_00249550;
 }
-#endif
 #endif

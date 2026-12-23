@@ -5,40 +5,27 @@
    renamed and pointed at File 2's own callees. The declarations and notes below are that file's. */
 #include "common.h"
 #include "demoui.h"
+#include "gamedecl.h"
+#include "engine_sound_decls.h"
+#include "engine_starting_up_decls.h"
+#include "engine_maths_decls.h"
+#include "menus_title_screen_f2_decls.h"
+#include "title_f2_decls.h"
+#include "shared_decls.h"
 
-/* The work of a screen task: only its step is used here. */
-typedef struct {
-    s8 state;           /* 0x00 */
-    s8 sub;             /* 0x01 */
-    s8 step;            /* 0x02 */
-} ScreenWork;
-
-f32 flSin(f32 x);   /* sin */
-extern f32 D_002491B4;      /* a turn of 0x10000 in radians */
-void request_bank_twelve_sound_by_event(s32 snd);
-s32 disabled_feature_query_zero(s32 key);
-void Movie_StartOptionsLoop(void);
-void clear_frame_callbacks(void);
-void func_00551840(ScreenWork *w);
-void func_00552660(ScreenWork *w);
-void func_0055BAE0(ScreenWork *w);
-void func_0055BC70(ScreenWork *w);
-
-/* Starts the main menu's background movie loop (Movie_StartOptionsLoop) unless feature 0xE is disabled; File 2's twin
-   of
-   start_menu_movie_if_enabled.
+/* File 2's Menu_StartMovieIfEnabled: starts the main menu's background movie loop (Movie_StartOptionsLoop)
+   unless feature 0xE is disabled.
    File 2 only. */
-void func_0054FAD0(void) {
+void Menu_StartMovieIfEnabledF2(void) {
     if (disabled_feature_query_zero(0xE) == 0) {
         Movie_StartOptionsLoop();
     }
 }
 
 /* A screen's task step: step 0 clears the effect work and sets the screen up (func_00551840), step 1 runs it every
-   frame
-   (func_00552660). The same shape as the select screen's load_then_run_select_screen.
+   frame (run_select_state_machineF2). The same shape as the select screen's load_then_run_select_screen.
    File 2 only. */
-void func_00550C20(ScreenWork *w) {
+void Title_RunSelectTask(TitleWork *w) {
     switch (w->step) {
     case 0:
         clear_frame_callbacks();
@@ -46,19 +33,19 @@ void func_00550C20(ScreenWork *w) {
         w->step++;
         break;
     case 1:
-        func_00552660(w);
+        run_select_state_machineF2(w);
         break;
     }
 }
 
-/* A task step like func_00550C20's for another screen: step 0 sets it up (func_0055BAE0), step 1 runs it every frame
-   (func_0055BC70).
+/* A task step like Title_RunSelectTask's for another screen: step 0 sets it up (Title_ClearScreenWork), step 1
+   runs it every frame (func_0055BC70).
    File 2 only. */
-void func_00550C90(ScreenWork *w) {
+void func_00550C90(TitleWork *w) {
     switch (w->step) {
     case 0:
         clear_frame_callbacks();
-        func_0055BAE0(w);
+        Title_ClearScreenWork(w);
         w->step++;
         break;
     case 1:
@@ -67,14 +54,147 @@ void func_00550C90(ScreenWork *w) {
     }
 }
 
-/* The wheel screen's work: how many entries it has, the one picked, and its elements. */
-typedef struct {
-    u8 unk0[0x260];
-    s32 count;              /* 0x260 */
-    s32 cur;                /* 0x264 */
-    u8 unk268[0x998 - 0x268];
-    UiElem elems[0x64];     /* 0x998 */
-} WheelWork;
+/* The select screen, every frame: reads the pad, goes back to the title after 9000 idle frames, runs the step the
+   screen is on (set-up, the scenario, character, partner, mode and difficulty steps, leaving) and restarts the
+   background movie when it has run its length.
+   File 2 only. */
+void run_select_state_machineF2(TitleWork *w) {
+    SelectWork *s = *(SelectWork **)&D_0024B080;
+
+    s->held = D_003063E8[0];
+    s->pressed = gMenuPad[0];
+    s->nav = (u16)D_003063F8[0] | s->pressed;
+    if (s->state >= 8 && s->state < 16) {
+        s->idle++;
+        if (s->held != 0) {
+            s->idle = 0;
+        }
+        if (s->idle >= 9000) {
+            request_bank_twelve_sound_by_event(1);
+            s->state = 20;
+            s->sel = 0;
+            s->sub = 0;
+        }
+    }
+    switch (s->state) {
+    case 0:
+        Frame_RunSystemFrames(3);
+        Fade_ResetAll();
+        if (D_00306659[0] == 3) {
+            D_00306659[0] = 0;
+            if (!(gBootInfo.flags & 1)) {
+                gSaveJustLoaded[0] = 0;
+                gBootInfo.resume = 0;
+            }
+            s->state = 6;
+        } else if (gBootInfo.flags & 1) {
+            s->state = 6;
+        } else {
+            gSaveJustLoaded[0] = 0;
+            AreaFade_Start(10);
+            s->timer = 10;
+            s->state++;
+        }
+        break;
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+        s->state = 5;
+        s->sel = 0;
+        AreaFade_Start(9);
+        s->timer = 10;
+        break;
+    case 5:
+        if (--s->timer == 0) {
+            s->state = 6;
+        }
+        break;
+    case 6:
+        build_select_listsF2(w);
+        D_002F88D1[0] = s->unk8550;
+        gBootInfo.flags = s->unk8554;
+        load_event_list_to_addr(gOptionsWorkMemory[0] + 0x33F000);
+        s->state++;
+        s->sel = 0;
+        if (disabled_feature_query_zero(0xE) != 0) {
+            s->timer = 1;
+        } else {
+            s->timer = 0x96;
+            Movie_StartSelectLoop();
+            s->moviePlaying = 1;
+        }
+        break;
+    case 7:
+        s->timer--;
+        if (Movie_GetState() == 2 || s->timer <= 0) {
+            s->timer = 0;
+            s->state++;
+            request_stream_or_prior_transition(0, 0, 0);
+        }
+        AreaFade_Start(8);
+        break;
+    case 8:
+        run_scenario_stepF2(w, s);
+        break;
+    case 9:
+        run_character_stepF2(w, s);
+        break;
+    case 10:
+        run_partner_stepF2(w, s);
+        break;
+    case 11:
+        step_main_menu_list((ModeListTask *)w, (ModeListWork *)s);
+        break;
+    case 12:
+        func_00558430((ModeListTask *)w, (ModeListWork *)s);
+        break;
+    case 13:
+        func_00558970((ModeListTask *)w, (ModeListWork *)s);
+        break;
+    case 15:
+        run_select_step_15F2(w, s);
+        break;
+    case 20:
+        s->state++;
+        s->timer2 = 0x14;
+        configure_stream_channel_level_ramp(0, 0, 0x14);
+        AreaFade_Start(7);
+        break;
+    case 21:
+        Movie_Destroy();
+        s->timer2 = 10;
+        s->state++;
+        break;
+    case 22:
+        if (--s->timer2 == 0) {
+            SelectScreen_Leave(w);
+            return_to_main_menu(w);
+            return;
+        }
+        return;
+    }
+    if (w->launch != 1 && s->state >= 8 && s->state < 16 && s->moviePlaying != 0) {
+        s->movieTimer++;
+        switch (s->movieStep) {
+        case 0:
+            if (s->movieTimer >= 0x1A5E0) {
+                Movie_Destroy();
+                s->moviePlaying = 2;
+                s->movieStep = 1;
+            }
+            break;
+        case 1:
+            if (s->movieTimer >= 0x1A5EA) {
+                Movie_StartSelectLoop();
+                s->moviePlaying = 1;
+                s->movieTimer = 0;
+                s->movieStep = 0;
+            }
+            break;
+        }
+    }
+}
 
 /* Where the 0x23 shown entries go: x, y, width and height. */
 s16 D_005593B0[35] = {
@@ -98,10 +218,198 @@ s16 D_005594A0[35] = {
     116, 116, 116, 116, 116, 116, 116, 116, 116, 116, 116,
 };
 
-/* Lays the wheel out from the picked entry (those off screen hidden, the picked one in its own colour), and
-   shows the entry before it when it reaches onto the screen. Static: func_0055AAF0 keeps w in t9 over it.
+static void Wheel_Layout(SelectWork *w);
+/* Select step 8: choose a scenario on the wheel. File 2's twin of run_scenario_step: it draws through a render
+   callback (draw_scenario_stepF2) instead of after each step, and its item list has a second page (state 6) for the
+   scenarios Scenario_IsSpecial does not refuse.
    File 2 only. */
-static void func_0055A1B0(WheelWork *w) {
+void run_scenario_stepF2(TitleWork *w, SelectWork *s) {
+    s32 i;
+    s32 k;
+    s32 v;
+    UiElem *e;
+    s32 *p;
+
+    switch (s->sel) {
+    case 0:
+        for (i = 0; i < 35; i++) {
+            s->order[i] = i;
+            s->order2[i] = i;
+        }
+        for (i = 0; i < s->cur; i++) {
+            for (k = 0; k < 35; k++) {
+                p = &s->order[k];
+                v = *p - 1;
+                if (v < 0) {
+                    v += 35;
+                }
+                *p = v;
+                s->order2[k] = v;
+            }
+        }
+        Wheel_Layout(s);
+        for (e = &s->elems[35], i = 35; i < 62; i++, e++) {
+            e->visible = 1;
+        }
+        for (e = &s->elems[62], i = 62; i < 83; i++, e++) {
+            e->visible = 0;
+        }
+        s->elems[99].visible = 0;
+        s->elems[36].visible = 0;
+        s->elems[37].visible = 0;
+        s->unk24 = 0;
+        s->sel++;
+        s->timer2 = 0x14;
+        AreaFade_Start(8);
+        flush_dma_and_frames();
+        register_unique_render_callback_up(draw_scenario_stepF2);
+        break;
+    case 1:
+        if (s->timer2 != 0) {
+            s->timer2--;
+        } else if ((s->pressed & 0x200) && s->cur != 0) {
+            s->sel = 3;
+            setup_rank_elements(s);
+            request_bank_twelve_sound_by_event(2);
+            break;
+        } else if (s->pressed & 0x10) {
+            hide_scenario_wheel_arrows(s);
+            request_bank_twelve_sound_by_event(1);
+            s->unk24 = 1;
+            s->sel = 4;
+            s->timer2 = 0x14;
+            AreaFade_Start(7);
+            configure_stream_channel_level_ramp(0, 0, 0x14);
+            break;
+        } else if (s->pressed & 0x20) {
+            hide_scenario_wheel_arrows(s);
+            request_bank_twelve_sound_by_event(7);
+            s->sel = 4;
+            s->timer2 = 0x14;
+            AreaFade_Start(7);
+            break;
+        } else if ((s->nav & 8) && s->cur != s->files - 1) {
+            s->sub = 0;
+            goto turn;
+        } else if ((s->nav & 4) && s->cur != 0) {
+            s->sub = 1;
+            goto turn;
+        }
+        ScenarioWheel_FadeArrowF2(&s->elems[36], 0x24);
+        ScenarioWheel_FadeArrowF2(&s->elems[37], 0x25);
+        s->elems[36].visible = 1;
+        s->elems[37].visible = 1;
+        if (s->cur == 0) {
+            s->elems[36].visible = 0;
+        }
+        if (s->cur == s->files - 1) {
+            s->elems[37].visible = 0;
+        }
+        break;
+    case 2:
+        step_scenario_wheel_turn(s, s->sub);
+        if (--s->timer2 == 0) {
+            if (s->sub == 0) {
+                s->cur++;
+            } else {
+                s->cur--;
+            }
+            for (i = 0; i < 35; i++) {
+                s->order[i] = s->order2[i];
+            }
+            Wheel_Layout(s);
+            s->sel--;
+        }
+        break;
+    case 3:
+        v = func_0034B0C0(s->file[s->cur]);
+        if ((s->pressed & 0x200) && s->cur != 0 && Scenario_IsSpecial(v) == 0) {
+            s->sel = 6;
+            s->extraScroll = 0;
+            Select_HideElem89(s);
+            request_bank_twelve_sound_by_event(2);
+        } else if (s->pressed & 0x10) {
+            s->sel = 1;
+            Wheel_ShowEntries(s);
+            request_bank_twelve_sound_by_event(1);
+        } else if (s->nav & 1) {
+            if (s->scroll > 0) {
+                s->scroll--;
+                request_bank_twelve_sound_by_event(2);
+            }
+        } else if (s->nav & 2) {
+            if (s->scroll + 12 < s->itemCount[s->file[s->cur]]) {
+                s->scroll++;
+                request_bank_twelve_sound_by_event(2);
+            }
+        }
+        break;
+    case 4:
+        if (--s->timer2 == 0) {
+            v = 1;
+            if (s->unk24 == v) {
+                if (disabled_feature_query_zero(0xE) != 0) {
+                    s->timer2 = 1;
+                } else {
+                    Movie_Destroy();
+                    s->timer2 = 10;
+                }
+            } else {
+                s->timer2 = v;
+            }
+            s->sel++;
+            return;
+        }
+        break;
+    case 5:
+        if (--s->timer2 == 0) {
+            unregister_render_callback(draw_scenario_stepF2);
+            if (s->unk24 == 1) {
+                Title_LeaveSelectScreen(w);
+                Fade_ResetAll();
+                return_to_main_menu(w);
+            } else {
+                gBootInfo.file = s->file[s->cur];
+                gBootInfo.scenario = func_0034B0C0(gBootInfo.file);
+                func_00552B70(s);
+            }
+        }
+        return;
+    case 6:
+        if ((s->pressed & 0x200) && s->cur != 0) {
+            s->sel = 3;
+            Select_ShowElem89(s);
+            request_bank_twelve_sound_by_event(2);
+        } else if (s->pressed & 0x10) {
+            s->sel = 1;
+            Wheel_ShowEntries(s);
+            request_bank_twelve_sound_by_event(1);
+        } else if (s->nav & 1) {
+            if (s->extraScroll > 0) {
+                s->extraScroll--;
+                request_bank_twelve_sound_by_event(2);
+            }
+        } else if (s->nav & 2) {
+            if (s->extraScroll + 12 < s->extraItemCount[s->file[s->cur]]) {
+                s->extraScroll++;
+                request_bank_twelve_sound_by_event(2);
+            }
+        }
+        break;
+    }
+    return;
+turn:
+    hide_scenario_wheel_arrows(s);
+    request_bank_twelve_sound_by_event(6);
+    s->timer2 = 8;
+    start_scenario_wheel_turn(s, s->sub);
+    s->sel = 2;
+}
+
+/* Lays the wheel out from the picked entry (those off screen hidden, the picked one in its own colour), and
+   shows the entry before it when it reaches onto the screen. Static: Wheel_ShowEntries keeps w in t9 over it.
+   File 2 only. */
+static void Wheel_Layout(SelectWork *w) {
     UiElem *e;
     s32 i;
     s32 k;
@@ -152,10 +460,9 @@ static void func_0055A1B0(WheelWork *w) {
 }
 
 /* Fades element 0x24 or 0x25 (the scenario wheel's arrows) in, holds it and fades it out again, over and over; File
-   2's twin
-   of fade_scenario_wheel_arrow.
+   2's twin of ScenarioWheel_FadeArrow.
    File 2 only. */
-void func_0055A8A0(UiElem *e, s32 n) {
+void ScenarioWheel_FadeArrowF2(UiElem *e, s32 n) {
     if (n == 0x24 || n == 0x25) {
         switch (e->anim) {
         case 0:
@@ -198,13 +505,13 @@ void func_0055A8A0(UiElem *e, s32 n) {
 /* Lays the wheel out, then shows entries 0x24 on for as many as there are, 0x23-0x3D, and hides 0x3E-0x63
    and the two fading ones (0x24, 0x25).
    File 2 only. */
-void func_0055AAF0(WheelWork *w) {
+void Wheel_ShowEntries(SelectWork *w) {
     s32 i;
     UiElem *e;
 
-    func_0055A1B0(w);
+    Wheel_Layout(w);
     e = &w->elems[36];
-    for (i = 0; i < w->count; i++, e++) {
+    for (i = 0; i < w->files; i++, e++) {
         e->visible = 1;
     }
     for (; i < 35; i++, e++) {
@@ -227,10 +534,9 @@ void func_0055AAF0(WheelWork *w) {
 }
 
 /* Fades element 0x18 or 0x19 (the character wheel's arrows) in, holds it and fades it out again, over and over; File
-   2's
-   twin of fade_character_arrow (whose elements are 0x17 and 0x18 in File 1).
+   2's twin of CharWheel_FadeArrow (whose elements are 0x17 and 0x18 in File 1).
    File 2 only. */
-void func_0055B870(UiElem *e, s32 n) {
+void CharWheel_FadeArrowF2(UiElem *e, s32 n) {
     if (n == 0x18 || n == 0x19) {
         switch (e->anim) {
         case 0:
@@ -272,9 +578,9 @@ void func_0055B870(UiElem *e, s32 n) {
 
 /* Moves cursor cur back by step on pad bit 1 and forward on bit 2, within 0 to n - 1, and sounds when it moved; the
    same code
-   as File 1's func_0054A610.
+   as File 1's Title_MoveListCursor.
    File 2 only. */
-s32 func_0055D3C0(u16 pad, s32 cur, s32 n, s32 step) {
+s32 Title_MoveListCursorF2(u16 pad, s32 cur, s32 n, s32 step) {
     s32 old = cur;
 
     if ((pad & 1) && cur - step >= 0) {
@@ -290,10 +596,9 @@ s32 func_0055D3C0(u16 pad, s32 cur, s32 n, s32 step) {
 }
 
 /* Moves cursor cur back by step on pad bit 4 and forward on bit 8, within 0 to n - 1, and sounds when it moved. File 1
-   has no such
-   function (its func_0054A680 wraps round at the ends).
+   has no such function (its Title_MoveListCursorWrap wraps round at the ends).
    File 2 only. */
-s32 func_0055D4B0(u16 pad, s32 cur, s32 n, s32 step) {
+s32 Cursor_MoveClamped(u16 pad, s32 cur, s32 n, s32 step) {
     s32 old = cur;
 
     if ((pad & 4) && cur - step >= 0) {

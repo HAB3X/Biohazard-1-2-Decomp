@@ -1,4 +1,4 @@
-/* FILE 1 ONLY | online > game session > netaq_table_data_f1.c */
+/* FILE 1 JP/US ONLY | online > game session > netaq_table_data_f1.c */
 /* NETAQ.BIN: initialized online game session synchronization tables. */
 #include "common.h"
 

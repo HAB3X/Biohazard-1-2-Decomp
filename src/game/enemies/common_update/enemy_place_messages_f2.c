@@ -9,6 +9,9 @@
 #include "enemy.h"
 #include "object.h"
 #include "savedtarget.h"
+#include "caterpillar_init_f1.h"
+#include "shared_decls.h"
+#include "enemy_set_routes_f2.h"
 
 /* A position message as received from the network. */
 typedef struct PosMsg {
@@ -36,20 +39,8 @@ extern s16 D_0071A008[];
 extern s16 D_0071A00C[];
 extern s16 D_0071A00E[];
 extern u8 D_0071A00F[];
-extern u8 D_00760610[];
-extern u8 D_00760611[];
 ActorF2 *Enemy_FindActiveOfSet(NetRecord *rec);
-extern u8 gNetMsg[];
-extern u8 D_00760612[];
-extern u8 D_00760613[];
-extern u8 D_00760614[];
-extern u8 D_00760615[];
-extern u8 D_00760616[];
-extern u8 D_00760617[];
-extern u8 D_00760618[];
-extern u8 D_00760619[];
 void func_006F04C0(ActorF2 *a, s16 *p);
-extern DrawObjFull gPlayers[];
 s32 Enemy_FollowPendingTargetF2();
 u8 *decode_int_xyz(s32 *out, u8 *src, s32 mode, u8 *flag);
 

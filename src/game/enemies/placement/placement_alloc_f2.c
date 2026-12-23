@@ -7,6 +7,8 @@
 #include "object.h"
 #include "effect.h"
 #include "gamedecl.h"
+#include "game_enemies_placement_decls.h"
+#include "keeping_players_in_step_decls.h"
 
 typedef struct Task {
     s8 active;          /* 0x00 */
@@ -26,9 +28,7 @@ typedef struct Task {
 
 typedef Task ObjC0;
 
-extern ObjC0 gEnemyPool[0x20];
 extern ObjC0 *D_388250[0x20];
-extern s16 D_24AFA4;
 extern Task *D_24AFA8;
 extern Task *gEnemyList;
 

@@ -4,24 +4,24 @@
 #include "common.h"
 #include "thing.h"
 #include "object.h"
+#include "enemy_update.h"
+#include "gamma_hunter_f1.h"
+#include "severed_arms.h"
+#include "game_enemies_severed_arms_decls.h"
+#include "enums/act_severed_arms.h"
 
-extern void (*D_0023B240[2])(Thing *t);
-extern void (*D_006FFFD0[])(Thing *);
 
-void func_006BBB60(Thing *t, s32 a, s32 b);
-void activate_actor_animation_track_banks(Thing *t);
-void SeveredArms_SetMotion(Thing *t, s32 motion);
-s16 Enemy_RandomWaitFrames(void);
 
-/* Action 2, the grab: runs the function of its current sub-step, and gives up (action 3) when its target leaves motion
+/* Action 2, step 1, the grab: runs the function of its current sub-step, and gives up (action 3) when its target
+   leaves motion
    0xB0, being held, during sub-steps 2 to 4.
    File 1 only. */
-void tick_actor_6edec0_link_interaction(Thing *t) {
+void SeveredArms_GrabStep(Thing *t) {
     DrawObjFull *target = t->target;
 
     t->moveFlags = 0x2C;
     if (target->motionKind != 0xB0 && t->act[2] > 1 && t->act[2] < 5) {
-        func_006BBB60(t, 3, 0);
+        SeveredArms_StartAction(t, 3, 0);
     }
     D_006FFFD0[t->act[2]](t);
 }
@@ -29,7 +29,7 @@ void tick_actor_6edec0_link_interaction(Thing *t) {
 /* Waits for its target to start motion 0xB0, being held, then starts its own motion 4 or 7 by the side it grabbed from.
    Gives up (action 3) when its wait runs out.
    File 1 only. */
-void wait_actor_6edec0_link_state_b0(Thing *t) {
+void SeveredArms_WaitForHold(Thing *t) {
     DrawObjFull *target = t->target;
 
     if (target->motionKind == 0xB0) {
@@ -40,35 +40,38 @@ void wait_actor_6edec0_link_state_b0(Thing *t) {
         } else {
             SeveredArms_SetMotion(t, 7);
         }
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         target->unkB1C[2] = 0x62;
         return;
     }
     if (--t->timer2 <= 0) {
-        func_006BBB60(t, 3, 0);
+        SeveredArms_StartAction(t, 3, 0);
     }
 }
 
 /* Reads its sub-step when it has a target (no effect on the game).
    File 1 only. */
-/* match: the original's read of act[2] goes nowhere and only a volatile read keeps it; being static and above its
-   caller keeps the caller's values out of v0. */
+/* match: being static and above its caller keeps the caller's values out of v0. */
 static void SeveredArms_UnusedStepRead(Thing *t) {
     if (t->target != NULL) {
-        (void)*(volatile u8 *)&t->act[2];
+        /* match: a switch on the step whose one case returns: only the step's load is left */
+        switch (t->act[2]) {
+        case 0:
+            return;
+        }
     }
 }
 
 /* Sets how long the step it is starting waits: at random for action 1 step 0, 90 frames for step 1.
    File 1 only. */
-void func_006BBBD0(Thing *t) {
+void SeveredArms_SetStepTimers(Thing *t) {
     u8 action;
 
     t->timer1 = 0;
     *(s16 *)t->unkC = 0;
     action = t->act[0];
     switch (action) {
-    case 1:
+    case SEVERED_ARMS_ACT_RUN_WAIT_ACTION:
         switch (t->act[1]) {
         case 0:
             t->timer1 = Enemy_RandomWaitFrames();
@@ -77,10 +80,10 @@ void func_006BBBD0(Thing *t) {
             t->timer1 = 90;
             break;
         }
-    case 2:
-    case 3:
+    case SEVERED_ARMS_ACT_RUN_ATTACK_ACTION:
+    case SEVERED_ARMS_ACT_HURT:
     case 4:
-    case 5:
+    case SEVERED_ARMS_ACT_RESET:
         break;
     }
     SeveredArms_UnusedStepRead(t);

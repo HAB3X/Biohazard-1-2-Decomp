@@ -86,16 +86,20 @@ int mwsfcre_ConvBufFmtFromMwsfd(int format) {
     return result;
 }
 
+#ifdef NON_MATCHING /* mwsfcre_CalcWorkCtrl: 3 words off: this compiler loads 0x700 before the first store, the game
+   after it. A do while (0) round the first store gives the game's code, but nothing shows the original had one; tried
+   other store orders, locals, a constant sum, the sizes as unsigned / long / short (best 2 off with size_b unsigned)
+   2026-12-23: the scheduling trace (-dS -fsched-verbose=6) shows why: the two constant loads tie at priority 6 and
+   0x700 wins because three instructions wait on it (its store, the sum, the block end) against two; seven statement
+   forms keep that count. The game's order is plain source order, as if the first store sat in a block of its own. */
 /* Two fixed buffer sizes (0x4000 and 0x700 bytes); returns their sum. */
-// src: DW4 src/cri/mwsfcre.c mpv_GetFixedWorkSizes
-int mpv_GetFixedWorkSizes(MwsfdCreInf *cprm, int *size_a, int *size_b) {
-    /* match: the do/while keeps the second constant's load after the first store. */
-    do {
-        *size_a = 0x4000;
-    } while (0);
+// src: DW4 src/cri/mwsfcre.c mwsfcre_CalcWorkCtrl
+int mwsfcre_CalcWorkCtrl(MwsfdCreInf *cprm, int *size_a, int *size_b) {
+    *size_a = 0x4000;
     *size_b = 0x700;
     return *size_a + *size_b;
 }
+#endif
 
 /* The bytes mwPlyCalcWorkSfd adds to allow for alignment. */
 // src: DW4 src/cri/mwsfcre.c mwsfcre_GetAlignMargin
@@ -114,7 +118,7 @@ int mwPlyCalcWorkSfd(MwsfdCreInf *cprm) {
 
     mwsfcre_CalcWorkStmBuf(cprm, &inBuf, &f1, &xBuf, &mpv0, &mpv1, &mpv2);
     mwsfcre_CalcWorkFrmBuf(cprm, &frmSize, &picBufSize);
-    fixed = mpv_GetFixedWorkSizes(cprm, &fixedA, &fixedB);
+    fixed = mwsfcre_CalcWorkCtrl(cprm, &fixedA, &fixedB);
     margin = mwsfcre_GetAlignMargin();
     /* match: the input and frame sums come first; as one sum the additions are in another order. */
     input = inBuf + mpv1;
@@ -199,8 +203,8 @@ int mwsfcre_IsOkUsrMalloc(MwsfdCreInf *cprm) {
 }
 
 /* 0 when the parameters ask for a bare MPEG-1 video stream or for an unknown buffer format. */
-// src: DW4 src/cri/mwsfcre.c mwsfcre_CheckCprm
-int mwsfcre_CheckCprm(MwsfdCreInf *cprm) {
+// src: DW4 src/cri/mwsfcre.c mwsfcre_IsOkCprm
+int mwsfcre_IsOkCprm(MwsfdCreInf *cprm) {
     int ok = 1;
 
     if (cprm->type == 2) {

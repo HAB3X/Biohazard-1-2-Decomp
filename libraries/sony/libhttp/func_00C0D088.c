@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -Os -G0
-/* BOTH GAMES | libraries > sony > libhttp > func_00C0D088.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > func_00C0D088.c */
 /* NETHTTP.BIN: Sony's HTTPS layer (libhttps) over SSL-C.
    sceHTTPSSend: sends over TLS; a failure records error -2002.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00C0D088.c. */

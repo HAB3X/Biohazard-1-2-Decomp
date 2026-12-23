@@ -1,7 +1,8 @@
+/* BOTH GAMES | include > route_packet.h */
 #ifndef ROUTE_PACKET_H
 #define ROUTE_PACKET_H
 
-/* Shared declarations for enemy-set route arrival packets and door-slot initialization in rooms_3.c. */
+/* Shared declarations for enemy-set route arrival packets and door-slot initialization in rooms_route_cursor.c. */
 
 #include "common.h"
 #include "ver.h"
@@ -53,9 +54,9 @@ extern u8 gEnemyPool[][VER(3472, 3504)];
 
 s32 is_session_submode_1_or_2(void);
 u8 *encode_float_xyz(f32 *pos, u8 *out, s8 unused, s8 *flag);
-void func_001AF000(s32 kind, u8 *buf, s32 a, s32 size);
+void Session_SendMessage(s32 kind, void *buf, s32 a, s32 size);
 void EnemySet_ApplyToEnemy(Thing *t, EnemySet *rec);
-void func_0057D4E0(Enemy *entity, EnemySet *rec);
+void EnemySet_ApplyToEnemy();
 void Npc_SendRouteArrivePacket(EnemySet *rec, s32 node, s32 place, s16 aux);
 void Door_ChooseSlotProgram(u8 slot);
 

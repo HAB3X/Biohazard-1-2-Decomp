@@ -1,3 +1,4 @@
+/* BOTH GAMES | game > game flow > game setup > event_messages.h */
 #ifndef EVENT_MESSAGES_H
 #define EVENT_MESSAGES_H
 

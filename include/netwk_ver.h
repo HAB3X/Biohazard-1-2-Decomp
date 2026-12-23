@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > netwk_ver.h */
 /* NETWK.BIN: constants that differ between the two games (command ids, offsets into works that File 2 made bigger),
    written once with both values. */
 #ifndef NETWK_VER_H

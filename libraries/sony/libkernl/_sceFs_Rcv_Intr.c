@@ -25,6 +25,8 @@ extern FsPkt D_0044B300[];
 void *func_0023320C__as_memcpy(void *, const void *, unsigned int);
 int func_00234A50(int);
 
+#ifdef NON_MATCHING /* _sceFs_Rcv_Intr: matched only with five variables pinned to registers (from the Sly 2 donor);
+   this plain C is 235 instructions for 237, registers differ throughout */
 // src: SLY2 src/lib/_sceFs_Rcv_Intr.c _sceFs_Rcv_Intr
 void _sceFs_Rcv_Intr(SifCmdHdr *cmd, void *userData) {
     RcvHdr h;
@@ -33,23 +35,14 @@ void _sceFs_Rcv_Intr(SifCmdHdr *cmd, void *userData) {
     char *p;
     RdTail *rd;
     int i, v;
-    /* match: variables pinned to registers; no form without the pins has been shown to match. */
-    register int idx asm("$5");
+    int idx;
     unsigned int n;
 
     idx = 0;
     if (D_002C4A80)
         idx = cmd->idx;
-    {
-        register int stride asm("$3") = sizeof(FsPkt);
-        int offset = idx * stride;
-        D_002C4A78 = idx;
-        {
-            register FsPkt *base asm("$4") = D_0044B300;
-            register unsigned int uncached asm("$5") = 0x20000000;
-            p = (char *)(((unsigned int)base + offset) | uncached);
-        }
-    }
+    D_002C4A78 = idx;
+    p = (char *)((unsigned int)&D_0044B300[idx] | 0x20000000);
     *(W *)&h.sema = *(W *)(p + 0);
     *(W *)&h.cmd = *(W *)(p + 4);
     *(W *)&h.dst = *(W *)(p + 8);
@@ -97,11 +90,8 @@ void _sceFs_Rcv_Intr(SifCmdHdr *cmd, void *userData) {
         break;
     }
     if (h.sema < 0) {
-        {
-            register int released asm("$2") = -h.sema;
-            h.sema = released;
-            v = released;
-        }
+        h.sema = -h.sema;
+        v = h.sema;
         for (i = 0; i < 32; i++) {
             if (D_002C49F8[i] == v) {
                 D_002C49F8[i] = -1;
@@ -112,3 +102,4 @@ void _sceFs_Rcv_Intr(SifCmdHdr *cmd, void *userData) {
     }
     func_00234A50(h.sema);
 }
+#endif

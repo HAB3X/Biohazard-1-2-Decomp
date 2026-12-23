@@ -7,13 +7,13 @@
    declaration here. */
 typedef struct { int used; int sock; int pad[5]; } Sock;
 extern Sock D_0026DDC8[];
-extern int test_libmc2_handle_zero_or_one_has_registered_device_record_candidate(int);
+extern int test_libmc2_handle_has_device_record(int);
 extern int sceDbcDeleteSocket(int);
 
 /* Closes a socket and frees its entry; returns 0 when the entry is not in use. */
 // src: SYPHON src/lib/func_002BB8C8.c _sceMcCoreDeleteSocket
 int _sceMcCoreDeleteSocket(int i) {
-    if (test_libmc2_handle_zero_or_one_has_registered_device_record_candidate(i) == 0) return 0;
+    if (test_libmc2_handle_has_device_record(i) == 0) return 0;
     sceDbcDeleteSocket(D_0026DDC8[i].sock);
     D_0026DDC8[i].used = 0;
     return 1;

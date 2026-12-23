@@ -21,7 +21,7 @@ void MPV_SetErrFunc(MpvHn *mpv, int (*fn)(void *arg), void *arg) {
 
 /* Copies a handle's error record. */
 /* likely: MPV_GetErrInf (high; m2v_GetErrInf's code on the MPV handle) */
-int MPV_copy_handle_error_record_20_bytes_candidate(MpvHn *mpv, MpvErrObj *inf) {
+int MPV_copy_error_record(MpvHn *mpv, MpvErrObj *inf) {
     int err = MPVLIB_CheckHn(mpv);
 
     if (err != 0) {

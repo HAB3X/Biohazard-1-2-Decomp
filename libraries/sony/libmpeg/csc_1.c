@@ -13,8 +13,8 @@
 #define D9_TADR (*(volatile unsigned int *)0x1000D430)
 #define D9_SADR (*(volatile unsigned int *)0x1000D480)
 
-// src: DW4 src/sony/libmpeg/csc.c _dmaRefImage
-void _dmaRefImage(_sceMpegDecoder *dec)  {
+// src: DW4 src/sony/libmpeg/csc.c dmaRefImage
+void dmaRefImage(_sceMpegDecoder *dec)  {
     extern unsigned long long _sprtagdata[64] __asm__("D_00246F00");  /* the game's static */
     unsigned long long *tag = (unsigned long long *)(((unsigned int)_sprtagdata & 0x0FFFFFFF) | 0x20000000);
     int count = dec->spr[dec->mb_buffer].pred_count;

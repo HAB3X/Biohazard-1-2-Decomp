@@ -14,6 +14,15 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 ## Files here
 
+### [attacks_in_progress.c](attacks_in_progress.c)
+
+| Function | What it does |
+|---|---|
+| `Attacks_UpdateInProgress` | File 2: 331 of 445 instructions differ |
+| `Actor_ClearContactsAndQueueShape` | Clears o's hits for the frame and, unless it is still in its hit wait (0x32; 0xFF: never), lists it among the targets (when it has a hit shape, 0x1D8) |
+| `Char_UpdateContactSpheres` | Where o's hit spheres are this frame (into 0x1DC, their number into 0x1E0), by its bones |
+| `Actor_UpdateContactSpheres` | The same for a thing, by its own matrix (0x50) |
+
 ### [contact_tables_f1.c](contact_tables_f1.c)
 
 **File 1 only.**

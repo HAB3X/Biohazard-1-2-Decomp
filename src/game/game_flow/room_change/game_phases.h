@@ -1,3 +1,4 @@
+/* BOTH GAMES | game > game flow > room change > game_phases.h */
 #ifndef GAME_PHASES_H
 #define GAME_PHASES_H
 
@@ -30,15 +31,15 @@ enum {
 extern DrawObjFull gPlayers[];
 void set_background_colour(s32 i);
 void Players_RestoreRooms(void);
-void end_room_sounds_and_clear(void);
+void RoomSounds_EndAndClear(void);
 s32 LevelFade_ToColour(s16 frames, u32 color);
 s32 LevelFade_IsDone(void);
-void pause_ADXT_channel(s32 n);
+s32 pause_ADXT_channel(s32 n);
 void Game_UpdateFrame(void);
 void Room_ClearForLeaving(void);
 void close_status_menu(void);
 void hide_virus_meter(void);
-void func_001AF000(s32 cmd, u8 *data, s32 a, s32 size);
+void Session_SendMessage(s32 cmd, void *data, s32 a, s32 size);
 void AreaFade_Start(s32 a);
 s32 Msg_IsUp(void);
 void PlayTime_Count(void);
@@ -46,10 +47,10 @@ s32 get_session_mode_byte(void);
 void Frame_RunSystemFrames(s32 a);
 void Game_InitSession(void);
 void Scenario_LoadData(void);
-void AreaFade_ResetAndClearPause(void);
+void Fade_ResetAll(void);
 void Room_ReloadResources(void);
 void Room_FinishLoading(void);
-void reset_model_slot_bindings_styles_and_sixteen_interaction_records_candidate(void);
+void Room_ClearWork(void);
 void flCompact(void);
 void LevelFade_Stop(void);
 void Letterbox_Start(s32 a, s32 b);

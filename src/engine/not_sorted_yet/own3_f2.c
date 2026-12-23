@@ -7,6 +7,16 @@
 #include "options.h"
 #include "sprite2d.h"
 #include "src/engine/memory_cards/save_work.h"
+#include "actor_step.h"
+#include "game_setup.h"
+#include "gamedecl.h"
+#include "engine_memory_cards_decls.h"
+#include "engine_not_sorted_yet_decls.h"
+#include "engine_sound_decls.h"
+#include "engine_types.h"
+#include "capcom/draw_helpers.h"
+#include "engine_drawing_decls.h"
+#include "own3_f2_decls.h"
 
 
 /* An entry of a sound table: how to play it, and the sound or stream. */
@@ -16,14 +26,6 @@ typedef struct {
 } SoundTableEntry;
 
 /* A full-screen fade with a float level, as fade.c's LevelFade. */
-typedef struct {
-    u8 mode;            /* 0x00 */
-    s32 wait;           /* 0x04 */
-    u32 color;          /* 0x08 */
-    f32 level;          /* 0x0C */
-    f32 step;           /* 0x10 */
-    Rect2D rect;        /* 0x14: the screen; its colour is the fade's with the level as alpha */
-} LevelFade;
 
 /* fade.c's FadeArea and AlphaFade: the members used here. */
 typedef struct {
@@ -64,30 +66,11 @@ typedef struct F2MenuText {
 } F2MenuText;
 
 extern SoundTableEntry *D_564900[];
-extern char gCardPathFmt[];
-extern LevelFade gLevelFade;
 extern AlphaFade gAlphaFade;
-extern s32 D_0024AD78;
-extern char D_00243830[];
-extern char D_00243838[];
 
-void flSndAllStop(void);
-void stop_three_stream_channels(void);
-void request_bank_twelve_sound_by_event(s32 event);
 void f2_func_001AD420(s32 a, s32 b, s32 c);
-void request_voice_member(s32 id, s32 n);
-s32 disabled_feature_query_zero(s32 id);
-void flSetRenderState(s32 cmd, u32 arg);
-void set_blend_mode(s32 a, s32 b);
 s32 Sprite2D_DrawRectScreen(Rect2D *r);
-void Loading_Request();
-void set_alpha_render_state_two();
-s32 Render_ApplyState(u8 cmd, u32 arg);
-void draw_fullscreen_fade_rect(void);
-s32 Sprite2D_FillScreenRect(u8 mode, u32 c);
 void decode_ff_xor_message_string(s32 src, char *dst);
-void func_001C2A50(s32 a, s32 b);
-s32 get_session_mode_byte(void);
 
 /* Draws the lines of card message group 0x48, one under the other, below the save screen's own text.
    File 2 only. */
@@ -108,33 +91,6 @@ void draw_list_entries_in_column(void) {
         y += 0x14;
         line++;
     }
-}
-
-/* Keeps the pose of every bone of layer id from n on: its scale and its local matrix's first two rows and translation
-   are copied to 0x12C to 0x158 of the bone. Always 1.
-   File 2 only. */
-s32 save_layer_pose(FlBone *n, u16 id) {
-    if (n->layer == id) {
-        ((f32 *)n->unk128)[1] = n->cur[0][0];
-        ((f32 *)n->unk128)[2] = n->cur[0][1];
-        ((f32 *)n->unk128)[3] = n->cur[0][2];
-        ((f32 *)n->unk128)[7] = n->local[3][0];
-        ((f32 *)n->unk128)[8] = n->local[3][1];
-        ((f32 *)n->unk128)[9] = n->local[3][2];
-        ((f32 *)n->unk128)[4] = n->local[0][0];
-        ((f32 *)n->unk128)[5] = n->local[0][1];
-        ((f32 *)n->unk128)[6] = n->local[0][2];
-        ((f32 *)n->unk128)[10] = n->local[1][0];
-        ((f32 *)n->unk128)[11] = n->local[1][1];
-        ((f32 *)n->unk128)[12] = n->local[1][2];
-        if (n->child != NULL) {
-            save_layer_pose(n->child, id);
-        }
-    }
-    if (n->next != NULL) {
-        save_layer_pose(n->next, id);
-    }
-    return 1;
 }
 
 /* Stops the sound on the channels, then plays what entry b of table a says: a bank sound (1), a stream (3), or one of
@@ -189,12 +145,12 @@ void start_save_of_file_n(s32 n, s32 clear) {
     s32 i;
 
     d = mc_file_tbl[MemcardWork.layout];
-    sprintf(MemcardWork.path, gCardPathFmt, MemcardWork.f2_unk50, d->files[idx].name);
+    sprintf(MemcardWork.path, gCardPathFmt, MemcardWork.dir, d->files[idx].name);
     MemcardWork.size = d->files[idx].size;
-    MemcardWork.f2_unkE4 = 0;
+    MemcardWork.mask = 0;
     for (i = 4; i < SAVE_FILES; i++) {
         if (idx != i) {
-            m->f2_unkE4 |= 1 << i;
+            m->mask |= 1 << i;
         }
     }
     if (clear != 0) {
@@ -372,7 +328,7 @@ void create_text_message_unless_suppressed(s32 a, s32 x, s32 y, s32 c, s32 d, vo
 /* Runs the timed message list one frame: waits for the entry's start frame, shows its lines until its end frame,
    then loads the next one.
    File 2 only. */
-void func_001C2930(void) {
+void TimedText_Update(void) {
     F2MenuText *m = &D_003160B0;
 
     switch (m->unk0) {
@@ -408,7 +364,7 @@ void func_001C2930(void) {
 }
 
 /* Save screen: asks whether to try again (message 0x37 or 0x35 by the first option; File 1's
-   save_screen_ask_quit_unsaved), then starts job kind 1 on yes. Returns 0 on no.
+   SaveScreen_AskQuitUnsaved), then starts job kind 1 on yes. Returns 0 on no.
    File 2 only. */
 s32 card_confirm_msg37(SaveScreenWork *w) {
     u16 pressed;
@@ -431,7 +387,7 @@ s32 card_confirm_msg37(SaveScreenWork *w) {
             request_card_confirm_sound();
             w->yesNo = 0;
             if (w->cursor == 1) {
-                func_001C2A50(w->mode, 1);
+                Card_SetUpScreenF2(w->mode, 1);
                 return 1;
             }
             return 0;
@@ -439,7 +395,7 @@ s32 card_confirm_msg37(SaveScreenWork *w) {
         if (w->wait != 0) {
             w->wait--;
         } else if (((pressed & 8) && w->cursor == 0) || ((pressed & 4) && w->cursor == 1)) {
-            PlComebackCameraRequest();
+            Sound_PlayCursor();
             w->cursor ^= 1;
             w->wait = 5;
         }
@@ -470,7 +426,7 @@ s32 card_confirm_msg37_twin(SaveScreenWork *w) {
             request_card_confirm_sound();
             w->yesNo = 0;
             if (w->cursor == 1) {
-                func_001C2A50(w->mode, 1);
+                Card_SetUpScreenF2(w->mode, 1);
                 return 1;
             }
             return 0;
@@ -478,7 +434,7 @@ s32 card_confirm_msg37_twin(SaveScreenWork *w) {
         if (w->wait != 0) {
             w->wait--;
         } else if (((pressed & 8) && w->cursor == 0) || ((pressed & 4) && w->cursor == 1)) {
-            PlComebackCameraRequest();
+            Sound_PlayCursor();
             w->cursor ^= 1;
             w->wait = 5;
         }
@@ -486,7 +442,7 @@ s32 card_confirm_msg37_twin(SaveScreenWork *w) {
     return 1;
 }
 
-/* Save screen: as card_confirm_msg37 with message 0x38 and job kind 2 (File 1's save_screen_ask_quit_unloaded).
+/* Save screen: as card_confirm_msg37 with message 0x38 and job kind 2 (File 1's SaveScreen_AskQuitUnloaded).
    File 2 only. */
 s32 card_confirm_msg38(SaveScreenWork *w) {
     u16 pressed;
@@ -505,7 +461,7 @@ s32 card_confirm_msg38(SaveScreenWork *w) {
             request_card_confirm_sound();
             w->yesNo = 0;
             if (w->cursor == 1) {
-                func_001C2A50(w->mode, 2);
+                Card_SetUpScreenF2(w->mode, 2);
                 return 1;
             }
             return 0;
@@ -513,7 +469,7 @@ s32 card_confirm_msg38(SaveScreenWork *w) {
         if (w->wait != 0) {
             w->wait--;
         } else if (((pressed & 8) && w->cursor == 0) || ((pressed & 4) && w->cursor == 1)) {
-            PlComebackCameraRequest();
+            Sound_PlayCursor();
             w->cursor ^= 1;
             w->wait = 5;
         }
@@ -540,7 +496,7 @@ s32 card_confirm_msg38_twin(SaveScreenWork *w) {
             request_card_confirm_sound();
             w->yesNo = 0;
             if (w->cursor == 1) {
-                func_001C2A50(w->mode, 2);
+                Card_SetUpScreenF2(w->mode, 2);
                 return 1;
             }
             return 0;
@@ -548,7 +504,7 @@ s32 card_confirm_msg38_twin(SaveScreenWork *w) {
         if (w->wait != 0) {
             w->wait--;
         } else if (((pressed & 8) && w->cursor == 0) || ((pressed & 4) && w->cursor == 1)) {
-            PlComebackCameraRequest();
+            Sound_PlayCursor();
             w->cursor ^= 1;
             w->wait = 5;
         }
@@ -583,7 +539,7 @@ s32 card_confirm_msg47_with_list(SaveScreenWork *w) {
             }
             w->yesNo = 0;
             if (w->cursor == 0) {
-                func_001C2A50(w->mode, 1);
+                Card_SetUpScreenF2(w->mode, 1);
                 return 1;
             }
             return 0;
@@ -591,7 +547,7 @@ s32 card_confirm_msg47_with_list(SaveScreenWork *w) {
         if (w->wait != 0) {
             w->wait--;
         } else if (((pressed & 8) && w->cursor == 0) || ((pressed & 4) && w->cursor == 1)) {
-            PlComebackCameraRequest();
+            Sound_PlayCursor();
             w->cursor ^= 1;
             w->wait = 5;
         }

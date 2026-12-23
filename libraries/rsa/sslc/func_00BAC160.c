@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > func_00BAC160.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BAC160.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    SSLCERT_get_pubkey: calls the certificate provider's function in slot 12 (SSL-C installs X509_get_pubkey there, in
    SSLCERT_normal_setup); without one it reports a missing callback and returns 0.

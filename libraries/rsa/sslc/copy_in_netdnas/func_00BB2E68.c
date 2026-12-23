@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > copy in netdnas > func_00BB2E68.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BB2E68.c */
 /* netdnas: feeds base64 text into a streaming decoder, which collects it in lines of up to 64 characters and decodes
    each full line. Returns -1 for bad input, 0 at the end of the data, 1 when more is expected; *outl is the number of
    bytes written. RCOM 1.1.0, the crypto library under the overlay's SSL-C.

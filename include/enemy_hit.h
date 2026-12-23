@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > enemy_hit.h */
 #ifndef ENEMY_HIT_H
 #define ENEMY_HIT_H
 
@@ -14,9 +15,9 @@ void Enemy_ShowHitEffect(Thing *t, u8 enemyType);
 void Enemy_NoHitEffect(Thing *t, u8 enemyType);
 void dispatch_actor_contact_effect_type_to_bounded_emission_helpers_candidate(s32 a, Mat44 *m, f32 *pos, s32 b);
 
-u16 Thing_GetPlayerAngleFromFacing(Thing *t, s8 p);
+u16 Enemy_GetPlayerAngleFromFacing(Thing *t, s8 p);
 void *Enemy_FindAttacker(Thing *t);
-void clear_class_zero_actor_d2c_word_candidate(DrawObjFull *o);
+void Player_ClearFrameCounterD2C(DrawObjFull *o);
 s32 Enemy_ApplyHitDamage(Thing *t, void *p, s16 lim);
 void Net_ReportHit(DrawObjFull *o);
 void Knockback_StartRandomPair(u8 *args, Knock *ks);

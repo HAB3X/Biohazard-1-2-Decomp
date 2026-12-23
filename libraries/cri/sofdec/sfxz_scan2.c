@@ -43,9 +43,9 @@ void SFXZ_GetZfrmRange(SfxZHn *zhn, int frame, int *first, int *second) {
     *second = z;
 }
 
-#ifdef NON_MATCHING /* 27 of 32 instructions differ with ee-gcc 2.96 (no other ee-gcc here is closer): the game's
-                       copy was built by a later tool chain, which puts the first store in the branch-likely's delay
-                       slot and pads the failure path with a nop; DW4 notes the same */
+#ifdef NON_MATCHING /* 27 of 32 in try.py, one real difference: the game copies `size` to its saved register early and
+                       fills the first branch's delay slot with the first clear (a branch-likely into the middle of
+                       the clearing); here the copy fills the slot. With that, the label padding (a nop) follows */
 /* The entry between tag and endtag in the depth frames' tag group, or none and size 0 when there is no group. */
 // src: DW4 src/cri/sfxz.c sfxzmv_GetZfrmInf (given there as C in a comment)
 void sfxzmv_GetZfrmInf(SfxZHn *zhn, char *tag, char *endtag, char **data, int *size) {

@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > func_00BB5E18.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BB5E18.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    i2d_DSAPublicKey: DER encoding of a DSA public key, as a sequence with p, q and g when write_params is set and as
    a bare INTEGER otherwise.

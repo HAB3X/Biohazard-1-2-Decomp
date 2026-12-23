@@ -21,87 +21,108 @@
 #include "model.h"
 #include "relation.h"
 #include "room.h"
+#include "engine_starting_up_decls.h"
+#include "game_game_flow_decls.h"
+#include "shared_decls.h"
+#include "menus_title_screen_decls.h"
+#include "game_game_flow_game_setup_decls.h"
+#include "game_start_externs.h"
+#include "engine_not_sorted_yet_decls.h"
 
 extern s8 D_0023BB28;
-extern u8 D_0048AEA4[];
-extern s8 D_0023BD84;
-extern s8 D_0023BD85;
-void func_001AB970(u16 scenario);
-void load_scenario_common_sound_bank_slot1(u16 scenario);
-void load_scenario_env_archive(s32 scenario);
-void load_scenario_movie_archive(void);
-void Records_ClearForScenario(void);
-void func_00685280(void);
-void initialize_claim_owner_arrays(void);
 #ifdef VERSION_F2
-void func_005BEBF0(void);
-void func_00692AA0(void);
-void func_0065FDB0(void);
+void Talk_ResetAll(void);
+void Claim_ClearOwners(void);
 extern u8 D_24AF3C[3];
 #endif
 
 /* Sets up the players from the table the menus filled in: their characters, costumes and NPC models, and which are
    NPCs.
-   File 1 only. */
+   Both games. */
 void Players_SetUpFromBootInfo(void) {
     Options *opt = &gOptions;
     GameState *g = &gGame;
-    u8 *sel = gBootInfo;
+    BootInfo *sel = &gBootInfo;
     DrawObjFull *o;
     s32 i;
 
+#ifdef VERSION_F2
+    /* File 2: the start flags are built here: offline, bit 2 for a scenario played without partners (who are
+       then dropped); online, the menus' flags; bits 0 and 3 from the two extra yes/no choices. */
+    gGame.unkC6 = 0;
+    if (get_session_mode_byte() == 0) {
+        g->unk62 = 1;
+        if (Scenario_IsSpecial(sel->scenario) == 1) {
+            g->unkC6 |= 4;
+            sel->partnerCount = 0;
+        }
+    } else if (get_session_mode_byte() == 1) {
+        g->unkC6 = sel->flags;
+    }
+    if (sel->extraChoice[0] != 0) {
+        g->unkC6 |= 1;
+    }
+    if (sel->extraChoice[1] != 0) {
+        g->unkC6 |= 8;
+    }
+    o = gPlayers;
+#else
     if (get_session_mode_byte() == 0) {
         g->unk62 = 1;
     }
     o = gPlayers;
-    g->unkC6 = sel[1];
-    opt->scenario = sel[3];
-    for (i = 0; i < sel[4]; i++, o++) {
-        o->character = sel[8 + i];
-        o->costume = sel[0xC + i];
-        o->npcModel = ((s16 *)sel)[8 + i];
+    g->unkC6 = sel->flags;
+#endif
+    opt->scenario = sel->scenario;
+    for (i = 0; i < sel->playerCount; i++, o++) {
+        o->character = sel->playerCharacter[i];
+        o->costume = sel->playerCostume[i];
+        o->npcModel = sel->playerModel[i];
         o->isNpc = 0;
     }
-    for (i = 0; i < sel[5]; i++, o++) {
-        o->character = sel[0x18 + i];
-        o->costume = sel[0x1A + i];
-        o->npcModel = ((s16 *)sel)[0xE + i];
+    for (i = 0; i < sel->partnerCount; i++, o++) {
+        o->character = sel->partnerCharacter[i];
+        o->costume = sel->partnerCostume[i];
+        o->npcModel = sel->partnerModel[i];
         o->isNpc = 1;
     }
-    D_0023BE14 = sel[4] + sel[5];
+    D_0023BE14 = sel->playerCount + sel->partnerCount;
     gGame.unkBF = D_0023BE14;
-    g->difficulty = sel[2];
+    g->difficulty = sel->difficulty;
     D_0023BB28 = random_number(3) & 3;
 }
 
 /* Starts a session by clearing everything first (Game_ClearAllSubsystems), then:
    File 1: sets up the players from the boot information (Players_SetUpFromBootInfo), sets gGame.unk36 and resets the
    claim owner arrays.
-   File 2: does not set up the players here. It calls three functions that have no name yet (func_005BEBF0,
-   func_00692AA0, func_0065FDB0), clears three bytes (D_24AF3C) and writes three values at addresses that have no
+   File 2: sets up the players from the boot information too (Players_SetUpFromBootInfo), then Talk_ResetAll and
+   Claim_ClearOwners, clears three bytes (D_24AF3C) and writes three values at addresses that have no
    name yet: the byte 0x4912D6 is set to 1, the byte 0x490104 to 0xFF, and the half-word 0x3137BA gets the byte at
    0x308073.
-   Both games. */
+   File 2 only. */
 #ifdef VERSION_F2
 void Game_InitSession(void) {
     s32 i;
 
     Game_ClearAllSubsystems();
-    func_005BEBF0();
-    func_00692AA0();
+    Players_SetUpFromBootInfo();
+    Talk_ResetAll();
     for (i = 2; i >= 0; i--) {
         D_24AF3C[i] = 0;
     }
     (*(u8 *)0x4912D6) = 1;
     (*(u8 *)0x490104) = 0xFF;
-    func_0065FDB0();
+    Claim_ClearOwners();
     (*(u16 *)0x3137BA) = (*(u8 *)0x308073);
 }
 #else
+/* Starts a game session: clears every subsystem, resets three per-slot values and sets a few global flags. File 1
+   only.
+   File 1 only. */
 void Game_InitSession(void) {
     Game_ClearAllSubsystems();
     Players_SetUpFromBootInfo();
-    func_00685280();
+    Talk_ResetTables();
     gGame.unk36 = 1;
     D_0048AEA4[0] = 0xFF;
     D_0023BD84 = 0;
@@ -119,7 +140,7 @@ void Scenario_LoadData(void) {
     load_scenario_env_archive(gOptions.scenario);
     load_scenario_movie_archive();
     decode_npc_set_file_to_spawns();
-    load_scenario_emd_records_and_expand_selected_spawn_group_candidate();
+    Placement_LoadEnemyList();
     load_room_script();
     Records_ClearForScenario();
     if (disabled_feature_query_zero(0x58) == 0) {

@@ -138,9 +138,9 @@
     u8 unk1095;         /* 0x10AF: (partners) an item was found */
     u16 o_unk1096;        /* 0x10B0 */
     u8 o_f2_unk10B2[2];
-    u16 f2_unk10B4;     /* 0x10B4: (partners) set: busy (single_actor_ready_for_policy_action_candidate) */
+    u16 f2_unk10B4;     /* 0x10B4: (partners) set: busy (Partner_IsReadyToAct) */
     u8 o_f2_unk10B6[4];
-    u16 f2_unk10BA;     /* 0x10BA: (partners) 0x100: no healing (select_single_character_seven_item_for_other_actor_candidate) */
+    u16 f2_unk10BA;     /* 0x10BA: (partners) 0x100: no healing (Partner_PickHealingItem) */
     u8 o_unk1098;         /* 0x10BC */
     u8 o_unk1099;         /* 0x10BD */
     u16 o_unk109A;        /* 0x10BE */
@@ -149,7 +149,7 @@
     u8 o_f2_unk10C8[4];   /* from unk10A4 on File 2's fields sit 0x28 higher */
 #else
     u8 unk108C[4];
-    s32 unk1090;        /* 0x1090: (partners) an item (select_single_character_seven_item_for_other_actor_candidate's, or ours in hand) */
+    s32 unk1090;        /* 0x1090: (partners) an item (Partner_PickHealingItem's, or ours in hand) */
     u8 unk1094;         /* 0x1094: (partners) where the item is */
     u8 unk1095;         /* 0x1095: (partners) an item was found */
     u16 o_unk1096;        /* 0x1096 */

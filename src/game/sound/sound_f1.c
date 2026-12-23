@@ -13,16 +13,13 @@
 #include "gamedecl.h"
 #include "vu0.h"
 #include "actor_motion_step.h"
+#include "crow_actions.h"
+#include "motionm.h"
+#include "game_sound_file_types.h"
+#include "game_sound_decls.h"
 
-extern Npc *gNpcList;
-extern s16 D_23AAE0[4];
-void request_class1_actor_sound(void *o, s32 id, s32 flag);
+void request_class1_actor_sound(Actor *o, s32 id, s32 flag);
 
-/* A key of a drop: the height it reaches and the frame it is reached at (a negative frame ends the list). */
-typedef struct {
-    f32 offset;
-    s32 frame;
-} DropKey;
 
 typedef struct {
     f32 m[16];
@@ -44,11 +41,9 @@ typedef struct {
     Mat16 pose;             /* 0x30 */
 } DropTask;
 
-extern DropKey *D_0023AB08;
 extern u8 D_00470090[];
-void bind_model_slot_to_external_pose_and_copy_current_pose(s32 slot, void *pose);
-void unbind_model_slot_and_clear_external_pose_pointer(s32 slot);
-void EvFlag_PutAsOurs(s32 id, s32 on);
+void bind_model_slot_to_pose(s32 slot, void *pose);
+void Model_ClearSlotFlag(u8 n);
 
 /* The member of an actor that object.h does not name yet: its primary clip id at 0x1F2. */
 typedef struct {
@@ -56,7 +51,6 @@ typedef struct {
     u16 clip;
 } ClipView;
 
-void Enemy_PlaySoundAtFrame(s32 frame, DrawObjFull *o, s32 sound, s32 range, f32 speed);
 
 /* Finds the NPC whose model matches this effect's slot, then replays sound 5 on it every 120 frames until the NPC
    leaves or reaches state 7 or 4.
@@ -85,7 +79,7 @@ void repeat_npc_sound(Obj250L *e) {
         }
         if (--e->timer0 < 0) {
             e->timer0 = 0x78;
-            request_class1_actor_sound(npc, 5, 2);
+            request_class1_actor_sound(&npc->actor, 5, 2);
         }
         break;
     case 2:
@@ -94,13 +88,13 @@ void repeat_npc_sound(Obj250L *e) {
     }
 }
 
+#pragma push
+#pragma opt_loop_invariants off
 /* Lowers a bound model slot along the keyed heights while the task is awake; at the last key it raises its event flag
    and sounds 0x82, a step later it writes the matrix back and ends.
    File 1 only. */
 /* match: the original reads the step limit again on every pass, so loop-invariant motion is off. */
-#pragma push
-#pragma opt_loop_invariants off
-void animate_y_translation_child_and_set_selector_scenario_flag_candidate(DropTask *t) {
+void ModelSlot_LowerByKeys(DropTask *t) {
     DropKey *key;
     f32 drop;
     s8 i;
@@ -112,7 +106,7 @@ void animate_y_translation_child_and_set_selector_scenario_flag_candidate(DropTa
         t->time = 0;
         t->key = 0;
         t->pose = *(Mat16 *)((u8 *)((t->slot << 6) + (s32)base) + 0xB20);
-        bind_model_slot_to_external_pose_and_copy_current_pose(t->slot, &t->pose);
+        bind_model_slot_to_pose(t->slot, &t->pose);
         break;
     case 1:
         for (i = 0; i < gOptionsHalfRate[0] + 1; i++) {
@@ -139,7 +133,7 @@ void animate_y_translation_child_and_set_selector_scenario_flag_candidate(DropTa
         }
         break;
     case 2:
-        unbind_model_slot_and_clear_external_pose_pointer(t->slot);
+        Model_ClearSlotFlag(t->slot);
         *(Mat16 *)((u8 *)((t->slot << 6) + (s32)base) + 0xB20) = t->pose;
         Task_Free(t);
         break;
@@ -147,9 +141,10 @@ void animate_y_translation_child_and_set_selector_scenario_flag_candidate(DropTa
 }
 #pragma pop
 
-/* Requests the sounds that go with the frames of the current clip of an actor of the 0x60F710 family, for the clips that have any.
+/* Requests the sounds that go with the frames of the current clip of an actor of the 0x60F710 family, for the clips
+   that have any.
    File 1 only. */
-void request_60f710_clip_sounds(DrawObjFull *o, f32 speed) {
+void request_60f710_clip_sounds(Actor *o, f32 speed) {
     switch (((ClipView *)o)->clip) {
     case 0x69:
         Enemy_PlaySoundAtFrame(0x24, o, 0, 0, speed);
@@ -239,9 +234,10 @@ void request_60f710_clip_sounds(DrawObjFull *o, f32 speed) {
     }
 }
 
-/* Requests the sounds that go with the frames of the current clip of an actor of the 0x6509A0 family, for the clips that have any.
+/* Requests the sounds that go with the frames of the current clip of an actor of the 0x6509A0 family, for the clips
+   that have any.
    File 1 only. */
-void request_6509a0_clip_sounds(DrawObjFull *o, f32 speed) {
+void request_6509a0_clip_sounds(Actor *o, f32 speed) {
     switch (((ClipView *)o)->clip) {
     case 0x64:
         Enemy_PlaySoundAtFrame(0x16, o, 0, 0, speed);
@@ -393,9 +389,10 @@ void request_6509a0_clip_sounds(DrawObjFull *o, f32 speed) {
     }
 }
 
-/* Requests the sounds that go with the frames of the current clip of an actor of the 0x651350 family, for the clips that have any, two of them only in some states of the actor.
+/* Requests the sounds that go with the frames of the current clip of an actor of the 0x651350 family, for the clips
+   that have any, two of them only in some states of the actor.
    File 1 only. */
-void request_651350_clip_sounds(DrawObjFull *o, f32 speed) {
+void request_651350_clip_sounds(Actor *o, f32 speed) {
     switch (((ClipView *)o)->clip) {
     case 0x64:
     case 0x65:

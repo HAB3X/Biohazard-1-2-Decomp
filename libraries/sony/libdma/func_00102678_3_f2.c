@@ -3,8 +3,8 @@
 /* Sony's device library (libdev): letting VU0 go on.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission):
    src/sdk/libdma/func_00102678.c. */
-#define Vu0_GetStat classify_VU0_status_bits_in_priority_two_four_eight_one_candidate
-#define Vu0_Start write_low16_VU0_micro_address_and_issue_vcallmsr_candidate
+#define Vu0_GetStat classify_VU0_status
+#define Vu0_Start vcallmsr_at_address
 #define Vu0_GetPc read_low16_VU_control_vi26
 
 int Vu0_GetStat(void);

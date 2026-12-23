@@ -4,18 +4,22 @@
    contributors; LICENSES/borrowed-mh1.txt): src/main/net/cngmsg05.c. */
 #include "capcom/types_4.h"
 #include "cngnet.h"
+#include "online_connection_decls.h"
 
-void CngNet_MSG_Write(CNGMSG *m, u8 *src, int n);
 
-void CngNet_MSG_Read(CNGMSG *m, u8 *dst, int n);
+
+/* A float goes over the wire in the PS2's own byte order, so the byte-order step of the float reader and writer has
+   nothing to do. (The big-endian reader, CngNet_MSGBOB_ReadU16, swaps its value at the same place.) */
+#define CNG_FLOAT_BYTE_ORDER(x) (x)
 
 /* CngNet_MSG_WriteFloat32: in-game network library, message write float 32.
    Appends a float to a message.
    Both games. */
 // src: MH1 0x0022C950
 void CngNet_MSG_WriteFloat32(CNGMSG *m, f32 v) {
-    /* match: the original stores v to the stack twice; without the self-assignment there is only one store. */
-    v = v;
+    /* match: the original stores v to its stack slot twice; the byte-order step, which changes nothing here, gives
+       the second store. Without it the function is one instruction short. */
+    v = CNG_FLOAT_BYTE_ORDER(v);
     CngNet_MSG_Write(m, (u8 *)&v, 4);
 }
 
@@ -27,8 +31,7 @@ f32 CngNet_MSG_ReadFloat32(CNGMSG *m) {
     f32 r;
 
     CngNet_MSG_Read(m, (u8 *)&r, 4);
-    /* match: the original stores the value back after loading it; without the self-assignment the store is
-       missing. */
-    r = r;
+    /* match: the original stores the value back after reading it (the byte-order step, as in the writer). */
+    r = CNG_FLOAT_BYTE_ORDER(r);
     return r;
 }

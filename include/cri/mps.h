@@ -131,11 +131,11 @@ void mpsdmx_Finish(void);
 int mpsdmx_Decode(MpsHn *mps, unsigned char *pos, int n, int *len, int *flags);
 int MPS_GetStartCodeKind(unsigned char *p);
 
-int MPS_SetPesSw(MpsHn *mps, int sw);
+int MPS_SetPketLenField(MpsHn *mps, int sw);
 void MPS_SetSysHdFn(MpsHn *mps, MpsSysHdFn fn, void *obj);
 void MPS_SetAuxFn(MpsHn *mps, MpsCbFn fn, void *obj);
 void MPS_SetPesFn(MpsHn *mps, MpsCbFn fn, void *obj);
-int MPS_DecodeChunk(MpsHn *mps, unsigned char *pos, int n, int *len, int *flags);
+int MPS_DecHd(MpsHn *mps, unsigned char *pos, int n, int *len, int *flags);
 int MPS_IsMpeg1(unsigned char *buf, int size);
 
 int MPS_GetPackHd(MpsHn *mps, MpsPackHd *out);

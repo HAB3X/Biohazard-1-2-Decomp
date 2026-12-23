@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > enemy_draw_values.h */
 #ifndef ENEMY_DRAW_VALUES_H
 #define ENEMY_DRAW_VALUES_H
 

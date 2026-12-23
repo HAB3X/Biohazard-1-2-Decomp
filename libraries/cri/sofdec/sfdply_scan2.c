@@ -30,7 +30,7 @@ int sfply_TrDestroy(SfdPly *h);
 int SFD_ExecOne(void *sfd) {
     SfdPly *h = sfd;
     if (SFLIB_CheckHn(h) != 0) {
-        return sfd_ReportError(0, 0xFF000138);
+        return SFLIB_SetErr(0, 0xFF000138);
     }
     h->pending = 1;
     sfply_ExecOne(h);
@@ -44,7 +44,7 @@ void *SFD_Create(SfdCrePrm *prm, int arg) {
     int slot;
     SfdPly *h;
     if (sfply_ChkCrePara(prm) != 0) {
-        sfd_ReportError(0, 0xFF000203);
+        SFLIB_SetErr(0, 0xFF000203);
         return 0;
     }
     slot = sfply_SearchFreeHn();
@@ -118,7 +118,7 @@ int SFD_TermSupply(void *sfd) {
     SfdPly *h = sfd;
     int id;
     if (SFLIB_CheckHn(h) != 0) {
-        return sfd_ReportError(0, 0xFF000135);
+        return SFLIB_SetErr(0, 0xFF000135);
     }
     id = h->trn[0].bufOut[0];
     SFBUF_SetTermFlg(h, id, 1);
@@ -151,7 +151,7 @@ int sfply_ResetHn(SfdPly *h) {
     MEM_Copy(cond, h->cond2, sizeof(cond));
     h = sfply_InitHn(&prm, 0);
     if (h == 0) {
-        return sfd_ReportError(0, 0xFF000202);
+        return SFLIB_SetErr(0, 0xFF000202);
     }
     MEM_Copy(h->cond, cond, sizeof(cond));
     MEM_Copy(h->cond2, cond, sizeof(cond));

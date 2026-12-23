@@ -15,28 +15,37 @@
 #include "ver.h"
 #include "vu0.h"
 #include "actor_f2.h"
+#include "batch_gameplay_step.h"
+#include "collection_f2.h"
+#include "effect_pool.h"
+#include "enemy_update.h"
+#include "gamma_hunter_f1.h"
+#include "engine_maths_decls.h"
+#include "shared_decls.h"
+#include "motionm.h"
+#include "room_model_turn.h"
+#include "game_player_f2_decls.h"
+#include "actor_step.h"
+#include "game_partner_ai_decls.h"
+#include "game_player_decls.h"
+#include "player_38_f2_decls.h"
+#include "enums/character.h"
+#include "enums/scenario.h"
+#include "ctrl_bits.h"
+#include "enums/actor_type.h"
+void Zone_Trigger(f32 radius, f32 *pos, DrawObjFull *o, s32 kind);
 
-ItemInfo *ItemSlot_GetInfo(s32 i);
-s32 single_actor_special_reason_or_slot_flag(DrawObjFull *o);
-s32 Angle_TurnToward(s16 *cur, s16 to, s16 step);
-Thing *func_0063E0D0(u8 slot);
-void Geom_PitchAndHeadingTo(s16 *angle, f32 *from, f32 *to);
-void Angle_Ease(s16 *out, s16 *v, s16 *to, f32 a, f32 b);
-s16 sample_difficulty_selector_timer_scale_by_actor_parameter_and_global_factor_candidate(Thing *t, u8 id);
-extern u8 D_0048C026[];
 s32 func_00545410(void *room, void *mark, u8 a, s32 b);
 s32 run_underbelly_enemy_set_operation(void *room, void *mark, u8 a, s32 b);
 s32 run_desperate_times_enemy_set_operation(void *room, void *mark, u8 a, s32 b);
 s32 func_005454A0(void *room, void *mark, u8 a, s32 b);
-s32 func_006F2740(void *room, void *mark, u8 a, s32 b);
 
 typedef void (*StateFn)(Thing *t);
 extern StateFn D_00249750[2];
 extern StateFn D_00249758[2];
-void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b);
-void func_0057A790(Thing *t, s32 down);
+void Enemy_TiltBone(Thing *t, s32 down);
 
-/* The cache view and candidate that func_0057E600 reads (File 2 offsets). */
+/* The cache view and candidate that Enemy_TakeCachedTarget reads (File 2 offsets). */
 typedef struct {
     u8 pad0[0x24];
     void *target;       /* 0x024 */
@@ -50,73 +59,32 @@ typedef struct {
     u8 targetKind;      /* 0xC43 */
 } CacheView;
 
-extern EnemySet gEnemySets[];
-extern f32 gEnemySpeedsColumn1[];
-extern void *D_0071E3D0[];
-extern u32 D_0048FFF4[];
-
-void or_primary_animation_track_flags_82(Thing *t);
+void or_primary_motion_track_flags_82(Thing *t);
 void request_spatial_actor_sound_bank12(Thing *t, s32 a, s32 b);
-s8 func_005D9EA0(Thing *t, f32 limit);
-void PlayerFlag_Put(s32 id, s32 a, s32 b);
-void EvFlag_PutAsOurs(s32 id, s32 on);
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-void activate_actor_animation_track_banks(Thing *t);
-void attach_contact_descriptor_from_three_banks_to_owner_packet(Thing *t, s32 id, u8 flag);
+void Sound_StartFromBank(Thing *t, s32 id, u8 flag);
 void func_005D8CF0(Thing *t);
-void Actor_SetAction();
 void Actor_ChangeMotionSlow(Thing *t, f32 start, s32 motion);
-/* File 2 only. */
-static inline u32 U16Val(s32 v) {
+/* Returns its argument as an unsigned 16-bit value.
+   File 2 only. */
+static inline u32 Identity_U16(s32 v) {
     return (u16)v;
 }
-extern f32 D_00239DC8;
-void notify_progression_gauge_threshold_crossings_candidate(DrawObjFull *o, u32 from, u32 to);
-u32 actor_gauge_threshold(DrawObjFull *o, f32 pct);
-f32 Player_GetVirusPercent(void);
-s32 is_locally_controlled_actor(DrawObjFull *o);
 
-extern u8 D_0048C01D[];
-extern u8 D_003AEF54[];
-extern f32 gCameraTarget[3];
-extern u16 D_006DEC10[5][2];
-extern u16 D_006DEBF0[5][2];
-s32 func_00346C50(const f32 *a, const f32 *b);
-void *memset(void *p, s32 c, u32 n);
-Thing *func_006328D0(DrawObjFull *o, s32 mode, s16 fov, u8 nth, f32 range);
-
-extern f32 D_00239CB0;
-
-f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
-f32 func_003400C0(s16 a);
-f32 func_00340100(s16 a);
-void func_005AE270(f32 radius, f32 *pos, DrawObjFull *o, s32 kind);
-void dispatch_first_proxy_outside_polygon(f32 *p, DrawObjFull *o, u8 area);
-
-void Char_MoveCollSphere(DrawObjFull *o);
-u16 func_005445D0(f32 *p);
-void func_0054B4F0(f32 *pos, f32 *ref, f32 *out);
-
-typedef struct {
-    void (*fn[3])(ActorF2 *a, ActorF2 *target, u32 slot);
-} CallTable;
+f32 Angle_Sin16(s16 a);
+f32 Angle_Cos16(s16 a);
 
 /* A row of the actor's table at 0xC00: ten halfword values per slot. */
 typedef struct {
     s16 value[10];
 } SlotRow;
-extern CallTable D_00720248;
-void Enemy_PickNextAction(ActorF2 *a);
 void func_00659200(ActorF2 *a);
 
-s16 find_resource_id(s32 id);
-void func_00627AC0(Obj250L *p, s16 kind);
-Obj250L *Effect_Alloc(Obj250L *at, u8 list, s8 where);
+s16 IdList_IndexOf(s32 id);
 
 /* Sets our player's gun elevation: towards the enemy it aims at (bone unk551, 80 lower for an item with flag 0x1000000)
    when the auto-aim applies, otherwise from the up and down buttons, eased when `smooth` is set.
    File 2 only. */
-void update_local_actor_resource_pose_pitch_candidate(DrawObjFull *o, s32 smooth) {
+void Player_UpdateGunElevation(DrawObjFull *o, s32 smooth) {
     f32 from[3];
     f32 to[3];
     s16 angle[4];
@@ -124,7 +92,7 @@ void update_local_actor_resource_pose_pitch_candidate(DrawObjFull *o, s32 smooth
     FlBone **bones;
     f32 *b;
 
-    if (o->type == 1) {
+    if (o->type == ACTOR_TYPE_NPC) {
         return;
     }
     if (o->kind != gGame.playerNo) {
@@ -135,9 +103,9 @@ void update_local_actor_resource_pose_pitch_candidate(DrawObjFull *o, s32 smooth
         return;
     }
     if (o->unkCDC != 0xFF) {
-        t = func_0063E0D0(o->unkCDC);
+        t = Actor_FindByNumber(o->unkCDC);
     }
-    if ((is_session_offline() == 1 && o->isNpc) || (o->ctrl.cur & 0x800)) {
+    if ((is_session_offline() == 1 && o->isNpc) || (o->ctrl.cur & CTRL_USE_ITEM)) {
         if (t != NULL && t->active != 0) {
             *(Vec3 *)from = *(Vec3 *)((FlBone **)((Slot1468 *)o->model)->blockTable)[11]->world[3];
             if (t->model == NULL) {
@@ -166,7 +134,7 @@ void update_local_actor_resource_pose_pitch_candidate(DrawObjFull *o, s32 smooth
         return;
     }
     if (smooth) {
-        switch (o->ctrl.cur & 3) {
+        switch (o->ctrl.cur & (CTRL_FORWARD | CTRL_BACK)) {
         case 1:
             Angle_TurnToward(&o->aimPitch, 0x1FFF, 0x492);
             break;
@@ -178,7 +146,7 @@ void update_local_actor_resource_pose_pitch_candidate(DrawObjFull *o, s32 smooth
             break;
         }
     } else {
-        switch (o->ctrl.cur & 3) {
+        switch (o->ctrl.cur & (CTRL_FORWARD | CTRL_BACK)) {
         case 1:
             o->aimPitch = 0x2000;
             break;
@@ -194,7 +162,7 @@ void update_local_actor_resource_pose_pitch_candidate(DrawObjFull *o, s32 smooth
 
 /* Returns 10 for a distance up to 100 units and one more for every 10 units beyond that (40 at 400).
    File 2 only. */
-s16 func_0055B610(f32 d) {
+s16 Distance_ToLevel(f32 d) {
     if (d <= 100.0f) {
         return 10;
     }
@@ -203,23 +171,23 @@ s16 func_0055B610(f32 d) {
 
 /* Runs the scene's own record operation for the five scenes (6, 10, 15, 26 and 40) that have one.
    File 2 only. */
-s32 dispatch_scene_record_operation(void *room, void *mark, u8 a, s32 b) {
+s32 EnemySet_RunScenarioOp(void *room, void *mark, u8 a, s32 b) {
     s32 result = 0;
 
     switch (gOptions.scenario) {
-    case 6:
+    case SCENARIO_END_OF_THE_ROAD:
         result = func_00545410(room, mark, a, b);
         break;
-    case 0xA:
+    case SCENARIO_UNDERBELLY:
         result = run_underbelly_enemy_set_operation(room, mark, a, b);
         break;
-    case 0xF:
+    case SCENARIO_DESPERATE_TIMES:
         result = run_desperate_times_enemy_set_operation(room, mark, a, b);
         break;
-    case 0x1A:
+    case SCENARIO_FLASHBACK:
         result = func_005454A0(room, mark, a, b);
         break;
-    case 0x28:
+    case SCENARIO_WILD_THINGS:
         result = func_006F2740(room, mark, a, b);
         break;
     }
@@ -229,7 +197,7 @@ s32 dispatch_scene_record_operation(void *room, void *mark, u8 a, s32 b) {
 /* Updates the enemy's interest in the players, shows it in full colour on its first frame, runs the handler for its
    substate and turns model bone 3 one step further out.
    File 2 only. */
-void func_00579820(Thing *t) {
+void Enemy_UpdateStepA(Thing *t) {
     Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 8);
     if (t->act[2] == 0) {
         t->visible = 1;
@@ -239,13 +207,13 @@ void func_00579820(Thing *t) {
         t->color[3] = 0xFF;
     }
     D_00249750[t->act[1]](t);
-    func_0057A790(t, 0);
+    Enemy_TiltBone(t, 0);
 }
 
 /* Shows the enemy in full colour on its first frame, runs the handler for its substate and turns model bone 3 one step
    back.
    File 2 only. */
-void func_00579BE0(Thing *t) {
+void Enemy_UpdateStepB(Thing *t) {
     if (t->act[2] == 0) {
         t->visible = 1;
         t->color[2] = 0xFF;
@@ -254,22 +222,23 @@ void func_00579BE0(Thing *t) {
         t->color[3] = 0xFF;
     }
     D_00249758[t->act[1]](t);
-    func_0057A790(t, 1);
+    Enemy_TiltBone(t, 1);
 }
 
 /* Clears the enemy's wait; in action 4, substate 0 it gets the wait gGameDifficulty's difficulty gives for byte 0xC47.
    File 2 only.
    */
-void func_0057A4D0(Thing *t) {
+void Enemy_InitDifficultyTimer(Thing *t) {
     t->timer1 = 0;
     if (t->act[0] == 4 && t->act[1] == 0) {
-        t->timer1 = sample_difficulty_selector_timer_scale_by_actor_parameter_and_global_factor_candidate(t, t->unkC2A);
+        t->timer1 = Enemy_RollWaitByDifficulty(t, t->unkC2A);
     }
 }
 
-/* Takes the cached candidate as the target when it is a player or an enemy (class 0 or 1) and answers 1, else clears byte 0xB36 and answers 0.
+/* Takes the cached candidate as the target when it is a player or an enemy (class 0 or 1) and answers 1, else clears
+   byte 0xB36 and answers 0.
    File 2 only. */
-s32 func_0057E600(CacheView *o) {
+s32 Enemy_TakeCachedTarget(CacheView *o) {
     u8 *c = o->cached;
     s32 found = 0;
 
@@ -293,17 +262,17 @@ s32 func_0057E600(CacheView *o) {
 /* Dashes ahead in motion 0xA with its contact bodies attached. The dash ends (and sets player flag 0x2C) when the way
    450 units ahead is blocked or the character passes z = 4000.
    File 2 only. */
-void Thing_RunDash(Thing *t) {
+void Actor_RunDash(Thing *t) {
     u8 anim;
 
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
         Actor_ChangeMotionSlow(t, 0.0f, 0xA);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         t->parts[33] &= 0xFE;
-        attach_contact_descriptor_from_three_banks_to_owner_packet(t, 0x33, 1);
-        attach_contact_descriptor_from_three_banks_to_owner_packet(t, 0x34, 1);
+        Sound_StartFromBank(t, 0x33, 1);
+        Sound_StartFromBank(t, 0x34, 1);
         request_spatial_actor_sound_bank12(t, 0x33, 0);
         return;
     case 1:
@@ -313,7 +282,7 @@ void Thing_RunDash(Thing *t) {
             Actor_SetAction(t, 1, 0xD);
         }
         anim = t->speedRow;
-        tick_actor_animation_tracks_candidate(t, gEnemySpeedsColumn1[anim * 3]);
+        Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn1[anim * 3]);
         return;
     }
 }
@@ -321,18 +290,18 @@ void Thing_RunDash(Thing *t) {
 /* Strikes with the contact bodies attached for the length of the motion; when the hit lands it goes to
    action 1, substate 0xF (before frame 60 of the motion) or 0x10, and when the motion ends to its next state.
    File 2 only. */
-void Thing_RunStrike(Thing *t) {
+void Actor_RunStrike(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
         t->parts[33] &= 0xFE;
         Actor_ChangeMotionSlow(t, 0.0f, 0xE);
-        attach_contact_descriptor_from_three_banks_to_owner_packet(t, 0x35, 1);
-        attach_contact_descriptor_from_three_banks_to_owner_packet(t, 0x49, 1);
+        Sound_StartFromBank(t, 0x35, 1);
+        Sound_StartFromBank(t, 0x49, 1);
         t->parts[39] = 0;
         return;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->parts[33] |= 1;
             func_005D8CF0(t);
             return;
@@ -352,15 +321,15 @@ void Thing_RunStrike(Thing *t) {
 /* Collapses: on entering it clears the health, sets the room flag 0x34 (outside room 27) and the reaction settings,
    then waits out the motion.
    File 2 only. */
-void Thing_RunCollapse(Thing *t) {
+void Actor_RunCollapse(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
         t->hp = 0;
-        or_primary_animation_track_flags_82(t);
+        or_primary_motion_track_flags_82(t);
         Actor_ChangeMotionSlow(t, 0.0f, 0x17);
-        activate_actor_animation_track_banks(t);
-        if (t->scenario != 0x1B && !(D_0048FFF4[0] & 0x100000)) {
+        Actor_SetTrackRestartMarks(t);
+        if (t->room != 0x1B && !(D_0048FFF4[0] & 0x100000)) {
             EvFlag_PutAsOurs(0x34, 1);
         }
         t->shadowDef = D_0071E3D0[0];
@@ -368,12 +337,12 @@ void Thing_RunCollapse(Thing *t) {
         gEnemySets[t->set].dead = 1;
         return;
     case 1:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         return;
     case 5:
         t->act[2] = 1;
         Actor_ChangeMotionSlow(t, 0.0f, 0x17);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         t->shadowDef = D_0071E3D0[0];
         t->weight = 0x64;
         return;
@@ -383,7 +352,7 @@ void Thing_RunCollapse(Thing *t) {
 /* Changes a character's health by delta: mode 0 hurts (returns 1 when it reaches 0), mode 1 heals up to the maximum.
    A status bit scales the change to three quarters. match: scale keeps the scale in its own float register.
    File 2 only. */
-s32 adjust_actor_signed_health_with_mode_clamp_and_zero_result_candidate(DrawObjFull *o, s32 delta, s32 mode) {
+s32 Char_ChangeHealth(DrawObjFull *o, s32 delta, s32 mode) {
     f32 scale = 0.75f;
 
     switch ((s8)mode) {
@@ -418,18 +387,19 @@ s32 adjust_actor_signed_health_with_mode_clamp_and_zero_result_candidate(DrawObj
 
 /* Adds (mode 0) or removes (mode 1) virus gauge for the player character being updated; a type 1 character is ignored.
    Adding returns 1 once the gauge reaches the cap of the character's stage, and does nothing while the character is
-   busy or flagged. match: the first use of the amount is masked through U16Val and the second through & 0xFFFF so each use keeps its own mask.
+   busy or flagged. match: the first use of the amount is masked through Identity_U16 and the second through & 0xFFFF
+   so each use keeps its own mask.
    File 2 only. */
 s32 Char_ChangeVirusGauge(DrawObjFull *o, s32 amount, s8 mode) {
     u32 cap;
 
     switch (o->type) {
-    case 0:
+    case ACTOR_TYPE_PLAYER:
         if (o->kind != gGame.playerNo) {
             return 0;
         }
         break;
-    case 1:
+    case ACTOR_TYPE_NPC:
         return 0;
     }
     switch (mode) {
@@ -443,7 +413,7 @@ s32 Char_ChangeVirusGauge(DrawObjFull *o, s32 amount, s8 mode) {
         if (o->status & 0x10000000) {
             return 0;
         }
-        notify_progression_gauge_threshold_crossings_candidate(o, o->virus, o->virus + U16Val(amount));
+        Virus_SendThresholdMessages(o, o->virus, o->virus + Identity_U16(amount));
         o->virus = o->virus + (amount & 0xFFFF);
         if (!(Player_GetVirusPercent() < D_00239DC8)) {
             o->virus = actor_gauge_threshold(o, 100.0f);
@@ -461,10 +431,10 @@ s32 Char_ChangeVirusGauge(DrawObjFull *o, s32 amount, s8 mode) {
         }
         return 0;
     case 1:
-        if ((s32)(o->virus - U16Val(amount)) <= 0) {
+        if ((s32)(o->virus - Identity_U16(amount)) <= 0) {
             o->virus = 0;
         } else {
-            o->virus = o->virus - U16Val(amount);
+            o->virus = o->virus - Identity_U16(amount);
         }
         return 0;
     }
@@ -502,7 +472,7 @@ void Player_SetStickButtons(DrawObjFull *o) {
         o->keepDirection = 0;
         o->cutStick = 0;
         o->status &= ~0x800000;
-        if (o->floorKind != 3 && (o->status & 0x20) && (o->ctrl.cur & 2)) {
+        if (o->floorKind != 3 && (o->status & 0x20) && (o->ctrl.cur & CTRL_BACK)) {
             dir &= ~2;
             r = o->ctrl.cur & 0xC;
             dir |= r ? r : 4;
@@ -532,7 +502,7 @@ void Player_SetStickButtons(DrawObjFull *o) {
         walk = 1;
         break;
     }
-    if (o->character == 1 && o->motionKind == 0x41) {
+    if (o->character == CHARACTER_MARK && o->motionKind == 0x41) {
         eight = 1;
     }
     if (eight) {
@@ -579,9 +549,9 @@ void Player_SetStickButtons(DrawObjFull *o) {
         o->cutStick = o->ctrl.rangle;
     }
     D_003AEF54[0] = 0;
-    a = (s16)((s16)func_00346C50(gCameraPos, gCameraTarget) & 0xFFF0);
+    a = (s16)((s16)Geom_HeadingTo(gCameraPos, gCameraTarget) & 0xFFF0);
     a = a + (s16)(o->ctrl.rangle & 0xFFF0);
-    d = a - o->unk92;
+    d = a - o->rot[1];
     if (!(o->keepDirection && o->act[0] == 2 && o->act[1] == 0x32)) {
         o->stickHeading = a;
     }
@@ -635,11 +605,11 @@ void Player_SetStickButtons(DrawObjFull *o) {
             hold = 1;
         }
         r = (s32)func_006328D0(o, 0, -0x8000, 0, o->motionKind == 2 ? 320.0f : 300.0f);
-        if (r && !(o->ctrl.cur & 0x10)) {
+        if (r && !(o->ctrl.cur & CTRL_RUN)) {
             walk = 1;
             hold = 0;
         }
-        if (o->motionKind == 2 && o->keepDirection && ((o->ctrl.pressed & 0x10) || !r)) {
+        if (o->motionKind == 2 && o->keepDirection && ((o->ctrl.pressed & CTRL_RUN) || !r)) {
             walk = 0;
             hold = 1;
         }
@@ -676,38 +646,38 @@ void Char_TouchZones(DrawObjFull *o, u8 what, s32 kind) {
         pos[0] = o->pos[0];
         pos[1] = o->pos[1];
         pos[2] = o->pos[2];
-        func_005AE270(50.0f, pos, o, kind);
+        Zone_Trigger(50.0f, pos, o, kind);
         break;
     case 1:
         reach = 46.0f;
         if ((u8)kind == 6) {
             reach += 7.0f;
         }
-        pos[0] = o->pos[0] + (reach + o->unk1B4[0]) * func_003400C0(o->unk92);
-        pos[2] = o->pos[2] + (reach + o->unk1B4[0]) * func_00340100(o->unk92);
+        pos[0] = o->pos[0] + (reach + o->unk1B4[0]) * Angle_Sin16(o->rot[1]);
+        pos[2] = o->pos[2] + (reach + o->unk1B4[0]) * Angle_Cos16(o->rot[1]);
         pos[1] = o->pos[1];
-        func_005AE270(50.0f, pos, o, kind);
+        Zone_Trigger(50.0f, pos, o, kind);
         break;
     case 2:
-        pos[0] = o->pos[0] + 46.0f * func_003400C0(o->unk92);
-        pos[2] = o->pos[2] + 46.0f * func_00340100(o->unk92);
+        pos[0] = o->pos[0] + 46.0f * Angle_Sin16(o->rot[1]);
+        pos[2] = o->pos[2] + 46.0f * Angle_Cos16(o->rot[1]);
         pos[1] = o->pos[1];
         dispatch_first_proxy_outside_polygon(pos, o, o->unkCB0);
         break;
     case 3:
-        pos[0] = o->pos[0] + o->unk1B4[0] * func_003400C0(o->unk92);
-        pos[2] = o->pos[2] + o->unk1B4[0] * func_00340100(o->unk92);
+        pos[0] = o->pos[0] + o->unk1B4[0] * Angle_Sin16(o->rot[1]);
+        pos[2] = o->pos[2] + o->unk1B4[0] * Angle_Cos16(o->rot[1]);
         pos[1] = o->pos[1];
-        func_005AE270(60.0f, pos, o, kind);
+        Zone_Trigger(60.0f, pos, o, kind);
         break;
     }
 }
 
 /* Settles a character after its move: pushes it out of the walls (keeping how far it moved in unkCF4), puts it on the
    floor under it, half way there each frame on floors of kind 2 and 3 unless unkBA4 has 0x80, and hides its shadow on
-   those floors. func_0054B4F0 has the last word on where it stands.
+   those floors. Pos_AdjustForFloorBand has the last word on where it stands.
    File 2 only. */
-void func_00637630(DrawObjFull *o) {
+void Char_SettleAfterMove(DrawObjFull *o) {
     Vec3 v;
     Vec3 v2;
     FlBone **b;
@@ -761,11 +731,11 @@ void func_00637630(DrawObjFull *o) {
             if (o->pushTime == 0 || (o->moveFlags & 0x4000)) {
                 o->pos[1] = o->floorY;
             }
-            o->floorId = func_005445D0(o->pos);
+            o->floorId = RoomSound_FindAtPoint(o->pos);
         } else {
             b = (FlBone **)((Slot1468 *)o->model)->blockTable;
-            query_floor_height_and_return_class_with_local_scratch_candidate(b[2]->world[3], &o->floorSubKind, 0xFF);
-            o->floorId = func_005445D0(b[2]->world[3]);
+            find_floor_with_local_scratch(b[2]->world[3], &o->floorSubKind, 0xFF);
+            o->floorId = RoomSound_FindAtPoint(b[2]->world[3]);
         }
     } else {
         if ((o->status & 0x1000000) && (o->status & 0x400) && o->pos[1] < o->floorY) {
@@ -784,13 +754,13 @@ void func_00637630(DrawObjFull *o) {
     }
     if (!(o->moveFlags & 1) || ((o->moveFlags & 1) && (o->status & 0x1000000))) {
         if (!(o->moveFlags & 2)) {
-            func_0054B4F0(o->pos, o->prevPos, &v.x);
+            Pos_AdjustForFloorBand(o->pos, o->prevPos, &v.x);
             *(Vec3 *)o->pos = v;
             return;
         }
     }
     if ((o->status & 0x1000000) && (o->status & 0x400)) {
-        func_0054B4F0(o->pos, o->prevPos, &v2.x);
+        Pos_AdjustForFloorBand(o->pos, o->prevPos, &v2.x);
         *(Vec3 *)o->pos = v2;
     }
 }
@@ -806,10 +776,10 @@ u8 Char_IsFloorKind1Ahead(DrawObjFull *o, f32 *out) {
     out[0] = 0.0f;
     out[1] = 50.0f;
     out[2] = 30.0f;
-    if (!(*(f32 *)&o->unk4E4[2] < 0.0f)) {
-        flvecRotY(out, D_00239CB0 * (s32)(u16)o->unk92 / 65536.0f);
+    if (!(*(f32 *)&o->rootMove[2] < 0.0f)) {
+        flvecRotY(out, D_00239CB0 * (s32)(u16)o->rot[1] / 65536.0f);
     } else {
-        flvecRotY(out, D_00239CB0 * (s32)((o->unk92 + 0x7FFF + 1) & 0xFFFF) / 65536.0f);
+        flvecRotY(out, D_00239CB0 * (s32)((o->rot[1] + 0x7FFF + 1) & 0xFFFF) / 65536.0f);
     }
     out[0] += o->pos[0];
     out[1] += o->pos[1];
@@ -853,13 +823,13 @@ void hand_actor_over_to_target(ActorF2 *a) {
 
 /* Makes an effect of the kind that resource id has in the resource table; returns it, or NULL.
    File 2 only. */
-Obj250L *func_00661890(s16 id) {
+Obj250L *Effect_AllocFromId(s16 id) {
     Obj250L *p;
-    s16 k = find_resource_id(id);
+    s16 k = IdList_IndexOf(id);
 
     if (k != -1) {
         if ((p = Effect_Alloc(NULL, 0, 1)) != NULL) {
-            func_00627AC0(p, k);
+            Effect_ResetModelAndScale(p, k);
         }
         return p;
     }

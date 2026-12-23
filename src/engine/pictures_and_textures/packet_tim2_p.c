@@ -29,14 +29,13 @@ extern u8 *gPacketCur;
  * Both games.
  */
 // src: MH2 0x001801A0
-// src: MH1-SYM 0x0016F990
 void *Packet_Alloc(u32 size, s32 align) {
     u8 *cur = gPacketCur;
     u8 *block;
     u8 *end;
 
-    /* match: an empty check that align is a power of two; without it the compiler gives the values other
-       registers */
+    /* match: what is left of an assert that align is a power of two (its message compiled out of the release
+       build); without the test the compiler gives the values other registers */
     if (align == 0 || (align & (align - 1)) != 0) {
     }
     block = (u8 *)(~(align - 1) & (u32)(cur + align - 1));

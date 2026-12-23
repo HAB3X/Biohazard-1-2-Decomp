@@ -8,34 +8,15 @@
 #include "job.h"
 #include "options.h"
 #include "gamedecl.h"
+#include "hurt_terminal_step.h"
+#include "game_player_types.h"
+#include "game_setup.h"
+#include "player_4_decls.h"
+#include "enums/character.h"
+#include "enums/scenario.h"
+#include "enums/actor_type.h"
 
-extern u8 D_006D5820[];
-extern u8 D_006D5920[];
-extern u8 D_006DC328[];
-void Char_SaveStart(DrawObjFull *o);
 void Char_StartMotionRef(DrawObjFull *o, void *ref, f32 start, f32 blend);
-s32 Char_TakeMotionChange(DrawObjFull *o);
-void activate_actor_animation_track_banks(DrawObjFull *o);
-void or_primary_animation_track_flags_82(DrawObjFull *o);
-s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
-
-typedef struct {
-    u8 used;            /* 0x00 */
-    u8 type;            /* 0x01 */
-    u8 unk2;
-    u8 owner;           /* 0x03: player + 1, or 0xFF */
-    s16 id;             /* 0x04 */
-    u8 state;           /* 0x06 */
-    u8 operation;       /* 0x07 */
-    s8 targetRoom;      /* 0x08 */
-    u8 delaySeconds;    /* 0x09 */
-    u8 padA[0x10 - 0xA];
-    u16 unk10;
-    s16 unk12;
-    s16 unk14;
-    s16 unk16;
-    u8 unk18[4];
-} Mark;                 /* 0x1C */
 
 typedef struct {
     u8 type;
@@ -55,15 +36,6 @@ typedef struct {
     s16 count;
     u8 pad[0x28];
 } LockMsg;
-
-typedef struct {
-    u8 unk0[0x210];
-    u8 owner[0x10];         /* 0x210 */
-    s16 timer[0x10];        /* 0x220 */
-    s16 unk240[0x10];       /* 0x240 */
-    u8 unk260[0x3A4 - 0x260];
-    u16 rooms[0x40][6];     /* 0x3A4: per room, [0] its switches done (D_0048AFB4) */
-} SceneData210;
 
 typedef struct {
     u8 type;
@@ -91,14 +63,6 @@ typedef struct {
     u8 msg[0x40][5];    /* 0x08 */
 } MarkQueue;
 
-typedef struct {
-    u8 type;
-    u8 len;
-    u8 unk2[2];
-    s16 id;
-    s8 on;
-    u8 unk7[0x29];
-} FlagMsg;
 
 /* Each frame: the room's switches being worked (their progress at D_00470090 + 0x4700) move
    on (RoomCounter_Decrease), and the switches their zones stand for; online, the changes go out in
@@ -127,48 +91,8 @@ typedef struct {
     s32 bit;            /* 0x48 */
 } SwitchZoneRef;
 
-typedef struct {
-    u8 unk0[VER(0x4700, 0x4F00)];
-    s16 sw[VER(0x18, 0x20)];   /* 0x4700 / 0x4F00: per switch, how far it is worked */
-} RoomSwitches;
-
 /* Which net player (+ 1, 0xFF: none) has the room a mark's thing is in: a player's (type 0),
-   a D_003614F0 record's (1) or an enemy set entry's (2). */
-typedef struct {
-    u8 unk0;
-    u8 room;            /* 0x01 */
-    u8 unk2[0x78 - 2];
-} Rec3614F0;
-
-typedef struct {
-    u8 unk0[0x22];
-    u8 room;            /* 0x22 */
-    u8 unk23[0x60 - 0x23];
-} EnemySetRoom;
-
-typedef struct {
-    u8 unk0;
-    u8 room;            /* 0x01 */
-    u8 unk2[2];
-    u16 model;          /* 0x04: the NPC's model + 1 */
-    u8 unk6[2];
-    Vec3 pos;           /* 0x08 */
-    u16 unk14;          /* 0x14: heading */
-    u16 unk16;          /* 0x16: health */
-    u8 unk18[0x1E - 0x18];
-    u8 unk1E;           /* 0x1E */
-    u8 unk1F;
-    u8 unk20;           /* 0x20 */
-    u8 unk21;           /* 0x21 */
-    u8 unk22[2];
-    s8 unk24;           /* 0x24 */
-    s8 unk25;           /* 0x25 */
-    u8 unk26[2];
-    s32 unk28;          /* 0x28 */
-    u8 unk2C[4];
-    s32 unk30;          /* 0x30 */
-    u8 unk34[0x78 - 0x34];
-} ThingRec;             /* 0x78 */
+   a gNpcRecords record's (1) or an enemy set entry's (2). */
 
 /* An NPC's message: its header, then what each kind carries. */
 typedef struct {
@@ -218,100 +142,73 @@ typedef struct {
     s16 ids[1];         /* 0x824 */
 } MarkIdList;
 
-extern Mark gRoomEntityRegistry[0x40];
-extern u8 gClaimHolders[0x10];         /* holder, 0xFF none */
-extern s16 gClaimTimes[8];
-extern s16 gClaimCounts[8];
-extern SceneData210 D_0048AC10;
-extern u32 D_0023BE14;              /* players */
-extern DrawObjFull gPlayers[8];
-extern u8 D_0048BFF8[];        /* our effects as last seen */
-extern u8 D_0048BFFC[];
-extern DrawObjFull gPlayers[];
-
 /* Event flag changes, online told to the others; who changed each flag last (0xFF: kept). */
 
-extern RoomSwitches D_00470090;
-extern Rec3614F0 D_003614F0[];
-extern EnemySetRoom gEnemySets[];
-extern ThingRec D_3614F0[];
-extern Vec3 D_006D59C0[];
-extern Npc *gNpcList;
-
-s32 is_session_submode_1_or_2(void);
-void func_001AF000(s32 to, NetMsg *m, s32 kind, s32 a3);
-s32 is_player_in_session(s32 i);
-void send_or_apply_scenario_flag_owner_byte(s32 id, u8 on, s32 player);
+void EventFlagOwner_Set(s32 id, u8 on, s32 player);
 void cancel_four_pending_commands(void);
 s32 Char_IsOutOfGame(DrawObjFull *o, s32 a);
 void service_disconnected_timed_claim_owners(void);
-void serialize_actor_state_message_candidate(DrawObjFull *p, s32 what);
 void memcpy(void *dst, const void *src, s32 n);
-u8 derive_entity_registry_owner(Mark *m);
-void initialize_scene_record_request(Mark *m, u8 state);
-void service_scene_record_request(Mark *m);
-SwitchZoneRef *Zone_FindDoor(u8 id);
-s32 get_first_room_owner(u16 room);
+u8 derive_actor_registry_owner(Mark *m);
+void Mark_Update(Mark *m);
 
-/* A mark's thing gets ... by its type (0 a player: single's single_actor_goal_support_no_op, 1 a D_003614F0
+/* A mark's thing gets ... by its type (0 a player: single's single_actor_goal_support_no_op, 1 a gNpcRecords
    record, 2 an enemy). */
-void service_auxiliary_descriptor_delayed(Mark *m);
+void NpcMark_UpdateRoute(Mark *m);
 
-void service_compact_record_delayed_route(Mark *m);
+void EnemySetMark_UpdateRoute(Mark *m);
 void single_actor_goal_support_no_op(Mark *m);
-s8 lookup_direct_or_recursive_route_neighbor_and_edge_candidate(s8 room, s8 a, u8 *out);
+s8 Room_NextRoomOnRoute(s8 room, s8 a, u8 *out);
 void EnemySet_MoveToRoomOnline(EnemySetRoom *e, u8 a, u8 b);
-s32 dispatch_actor_resource_operation_by_family_and_mode_candidate(EnemySetRoom *e, Mark *m, u8 a, s32 b);
+s32 EnemySet_RunRouteWork(EnemySetRoom *e, Mark *m, u8 a, s32 b);
 s32 run_hellfire_enemy_set_operation(EnemySetRoom *e, Mark *m, u8 a, s32 b);
-s32 dispatch_optional_pair_handler_candidate_00543300(EnemySetRoom *e, Mark *m, u8 a, s32 b);
+s32 Route_StepKind0Record(EnemySetRoom *e, Mark *m, u8 a, s32 b);
 s32 dispatch_optional_zero_stubs(EnemySetRoom *e, Mark *m, u8 a, s32 b);
-s32 dispatch_record_relocation_queries_when_auxiliary_gate_zero_candidate(EnemySetRoom *e, Mark *m, u8 a, s32 b);
-s32 dispatch_optional_pair_handler_candidate_0058A9E0(EnemySetRoom *e, Mark *m, u8 a, s32 b);
-s32 dispatch_scene_record_operation(EnemySetRoom *e, Mark *m, u8 a, s32 b);
-void route_auxiliary_descriptor_room_and_parameter_type_eight_message(ThingRec *t, u8 a, u8 b);
-void route_auxiliary_descriptor_position(ThingRec *t);
-void func_1AF000(s32 type, void *msg, s32 a, s32 b);
-void Char_StartPush(Npc *n, Vec3 *to, s32 a);
-void show_item_notice_lines(u16 a, u8 b, u8 c);
+s32 dispatch_relocation_query(EnemySetRoom *e, Mark *m, u8 a, s32 b);
+s32 Route_StepKind0RecordOther(EnemySetRoom *e, Mark *m, u8 a, s32 b);
+s32 EnemySet_RunScenarioOp(EnemySetRoom *e, Mark *m, u8 a, s32 b);
+void send_descriptor_type_8_message(ActorRec *t, u8 a, u8 b);
+void route_auxiliary_descriptor_position(ActorRec *t);
+void Char_StartPush(Person *n, Vec3 *to, s32 a);
 
 /* A u8 read into a local: the call loads it before m->targetRoom (as the original does).
    Both games. */
-static inline u32 U8Val(u8 v) {
+static inline u32 Identity_U8(u8 v) {
     return v;
 }
 
-s32 dispatch_scene_record_operation(EnemySetRoom *e, Mark *m, u8 a, s32 b);
+s32 EnemySet_RunScenarioOp(EnemySetRoom *e, Mark *m, u8 a, s32 b);
 
 /* Plays the motion D_006D5820 of action 0x27, then puts the actor in action 1, substate 0xCD.
    File 1 only. */
-void play_single_descriptor10_transition(DrawObjFull *o) {
+void Char_PlayMotion27ThenIdle(DrawObjFull *o) {
     o->moveFlags |= 0x1F;
     o->status |= 0x800000;
-    o->unk31[1] = 0xFF;
+    o->noHitTimer = 0xFF;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x27;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_SaveStart(o);
         o->act[2]++;
-        o->unk4E4[0] = 0;
-        o->unk4E4[1] = 0;
-        o->unk4E4[2] = 0;
+        o->rootMove[0] = 0;
+        o->rootMove[1] = 0;
+        o->rootMove[2] = 0;
     case 1:
         o->act[2]++;
-        or_primary_animation_track_flags_82(o);
+        or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, D_006D5820, 0.0f, 10.0f);
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             o->act[2] = 0xFF;
         }
         break;
     case 0xFF:
-        or_primary_animation_track_flags_82(o);
+        or_primary_motion_track_flags_82(o);
         o->act[0] = 1;
         o->act[1] = 0xCD;
         o->act[2] = 0;
@@ -323,28 +220,28 @@ void play_single_descriptor10_transition(DrawObjFull *o) {
 
 /* Plays the motion D_006D5920 of action 0x2A, then puts the actor in action 1, substate 0xBA.
    File 1 only. */
-void play_numeric_action2a_descriptor(DrawObjFull *o) {
+void Char_PlayMotion2AThenNext(DrawObjFull *o) {
     o->moveFlags |= 0x1F;
-    o->unk31[1] = 0xFF;
+    o->noHitTimer = 0xFF;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x2A;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_SaveStart(o);
         o->act[2]++;
-        o->unk4E4[0] = 0;
-        o->unk4E4[1] = 0;
-        o->unk4E4[2] = 0;
+        o->rootMove[0] = 0;
+        o->rootMove[1] = 0;
+        o->rootMove[2] = 0;
     case 1:
         o->act[2]++;
-        or_primary_animation_track_flags_82(o);
+        or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, D_006D5920, 0.0f, 10.0f);
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(o, 1.0f)) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f)) {
             o->act[0] = 1;
             o->act[1] = 0xBA;
             o->act[2] = 0;
@@ -362,25 +259,25 @@ void initialize_action3b_then_play(DrawObjFull *o) {
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
-    o->unk31[1] = 0xFF;
+    o->noHitTimer = 0xFF;
     switch (o->act[2]) {
     case 0:
         o->motionKind = 0x3B;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_SaveStart(o);
         o->act[2]++;
-        o->unk4E4[0] = 0;
-        o->unk4E4[1] = 0;
-        o->unk4E4[2] = 0;
+        o->rootMove[0] = 0;
+        o->rootMove[1] = 0;
+        o->rootMove[2] = 0;
         break;
     case 1:
         o->act[2]++;
-        or_primary_animation_track_flags_82(o);
+        or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, D_006DC328, 0.0f, 20.0f);
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(o, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f) == 1) {
             o->act[2]++;
         }
         break;
@@ -389,10 +286,13 @@ void initialize_action3b_then_play(DrawObjFull *o) {
     }
 }
 
+/* Steps a scene record by its state: state 1 with operation 1 starts a countdown of delaySeconds times 30 frames,
+   state 2 sets it to 0x96 frames, state 3 runs the record's operation.
+   Both games. */
 /* match: the operation == 1 test is a one-case switch (the original branches over a jump).
    Both games. */
-void initialize_auxiliary_descriptor_route(Mark *m) {
-    Rec3614F0 *r = &D_003614F0[m->id];
+void NpcMark_InitTimers(Mark *m) {
+    Rec3614F0 *r = &gNpcRecords[m->id];
 
     switch (m->state) {
     case 0:
@@ -411,14 +311,14 @@ void initialize_auxiliary_descriptor_route(Mark *m) {
     case 3:
         m->unk10 = 0;
         m->unk12 = 0;
-        dispatch_scene_record_operation((EnemySetRoom *)r, m, m->operation, 0);
+        EnemySet_RunScenarioOp((EnemySetRoom *)r, m, m->operation, 0);
         break;
     }
 }
 
 /* Sets the timers of a compact record by its state.
    Both games. */
-void initialize_compact_resource_record_route(Mark *m) {
+void EnemySetMark_InitTimers(Mark *m) {
     EnemySetRoom *r = &gEnemySets[m->id];
 
     switch (m->state) {
@@ -438,20 +338,20 @@ void initialize_compact_resource_record_route(Mark *m) {
     case 3:
         m->unk10 = 0;
         m->unk12 = 0;
-        dispatch_scene_record_operation(r, m, m->operation, 0);
+        EnemySet_RunScenarioOp(r, m, m->operation, 0);
         break;
     }
 }
 
 /* Runs the update for a scene record by its type.
    Both games. */
-void service_scene_record_request(Mark *m) {
+void Mark_Update(Mark *m) {
     switch (m->type) {
     case 1:
-        service_auxiliary_descriptor_delayed(m);
+        NpcMark_UpdateRoute(m);
         break;
     case 2:
-        service_compact_record_delayed_route(m);
+        EnemySetMark_UpdateRoute(m);
         break;
     case 0:
         single_actor_goal_support_no_op(m);
@@ -461,8 +361,8 @@ void service_scene_record_request(Mark *m) {
 
 /* A thing mark's step: 1 places it after its wait, 2 moves it round 7 spots every 150 frames.
    Both games. */
-void service_auxiliary_descriptor_delayed(Mark *m) {
-    ThingRec *t = &D_3614F0[m->id];
+void NpcMark_UpdateRoute(Mark *m) {
+    ActorRec *t = &((ActorRec *)gNpcRecords)[m->id];
     u8 r;
 
     switch (m->state) {
@@ -472,8 +372,8 @@ void service_auxiliary_descriptor_delayed(Mark *m) {
         switch (m->operation) {
         case 1:
             if (m->unk12 <= 0) {
-                if (lookup_direct_or_recursive_route_neighbor_and_edge_candidate((s8)t->room, m->targetRoom, &r) >= 0) {
-                    route_auxiliary_descriptor_room_and_parameter_type_eight_message(t, m->targetRoom, U8Val(r));
+                if (Room_NextRoomOnRoute((s8)t->room, m->targetRoom, &r) >= 0) {
+                    send_descriptor_type_8_message(t, m->targetRoom, Identity_U8(r));
                 }
                 m->state = 0;
             } else {
@@ -493,14 +393,14 @@ void service_auxiliary_descriptor_delayed(Mark *m) {
         }
         break;
     case 3:
-        dispatch_scene_record_operation((EnemySetRoom *)t, m, m->operation, 1);
+        EnemySet_RunScenarioOp((EnemySetRoom *)t, m, m->operation, 1);
         break;
     }
 }
 
 /* An enemy mark's step: 1 after its wait, 3 ...
    Both games. */
-void service_compact_record_delayed_route(Mark *m) {
+void EnemySetMark_UpdateRoute(Mark *m) {
     EnemySetRoom *e = &gEnemySets[m->id];
     u8 r;
 
@@ -511,8 +411,8 @@ void service_compact_record_delayed_route(Mark *m) {
         switch (m->operation) {
         case 1:
             if (m->unk12 <= 0) {
-                lookup_direct_or_recursive_route_neighbor_and_edge_candidate((s8)e->room, m->targetRoom, &r);
-                EnemySet_MoveToRoomOnline(e, m->targetRoom, U8Val(r));
+                Room_NextRoomOnRoute((s8)e->room, m->targetRoom, &r);
+                EnemySet_MoveToRoomOnline(e, m->targetRoom, Identity_U8(r));
                 m->state = 0;
             } else {
                 m->unk12--;
@@ -523,7 +423,7 @@ void service_compact_record_delayed_route(Mark *m) {
     case 2:
         break;
     case 3:
-        dispatch_scene_record_operation(e, m, m->operation, 1);
+        EnemySet_RunScenarioOp(e, m, m->operation, 1);
         break;
     }
 }
@@ -531,30 +431,30 @@ void service_compact_record_delayed_route(Mark *m) {
 /* NOT USED BY FILE 2: its own is in game/player/player_38_f2.c. */
 /* The scenario's own handler for a mark (by gOptions.scenario); 0 when it has none.
    File 1 only. */
-s32 dispatch_scene_record_operation(EnemySetRoom *e, Mark *m, u8 a, s32 b) {
+s32 EnemySet_RunScenarioOp(EnemySetRoom *e, Mark *m, u8 a, s32 b) {
     s32 r = 0;
 
     switch (gOptions.scenario) {
-    case 1:
-        r = dispatch_actor_resource_operation_by_family_and_mode_candidate(e, m, a, b);
+    case SCENARIO_OUTBREAK:
+        r = EnemySet_RunRouteWork(e, m, a, b);
         break;
-    case 2:
+    case SCENARIO_HELLFIRE:
         r = run_hellfire_enemy_set_operation(e, m, a, b);
         break;
-    case 6:
-        r = dispatch_optional_pair_handler_candidate_00543300(e, m, a, b);
+    case SCENARIO_END_OF_THE_ROAD:
+        r = Route_StepKind0Record(e, m, a, b);
         break;
-    case 0x1A:
+    case SCENARIO_FLASHBACK:
         r = dispatch_optional_zero_stubs(e, m, a, b);
         break;
-    case 0x1C:
-        r = dispatch_record_relocation_queries_when_auxiliary_gate_zero_candidate(e, m, a, b);
+    case SCENARIO_THE_HIVE:
+        r = dispatch_relocation_query(e, m, a, b);
         break;
-    case 0x23:
-        r = dispatch_optional_pair_handler_candidate_0058A9E0(e, m, a, b);
+    case SCENARIO_BELOW_FREEZING_POINT:
+        r = Route_StepKind0RecordOther(e, m, a, b);
         break;
-    case 0x29:
-        r = dispatch_optional_pair_handler_candidate_0058A9E0(e, m, a, b);
+    case SCENARIO_DECISIONS_DECISIONS:
+        r = Route_StepKind0RecordOther(e, m, a, b);
         break;
     }
     return r;
@@ -563,7 +463,7 @@ s32 dispatch_scene_record_operation(EnemySetRoom *e, Mark *m, u8 a, s32 b) {
 /* NOT USED BY FILE 2: its own is in game/player/player_26_f2.c. */
 /* Sets a scenario flag's owner byte and, in an online session, sends the change to the others.
    File 1 only. */
-void send_or_apply_scenario_flag_owner_byte(s32 id, u8 on, s32 player) {
+void EventFlagOwner_Set(s32 id, u8 on, s32 player) {
     FlagMsg m;
 
     if (gPlayers[gGame.playerNo].status & 0x5C0) {
@@ -577,7 +477,7 @@ void send_or_apply_scenario_flag_owner_byte(s32 id, u8 on, s32 player) {
     m.on = on;
     m.type = 0;
     m.id = id;
-    func_001AF000(5, (NetMsg *)&m, 0, 4);
+    Session_SendMessage(5, (NetMsg *)&m, 0, 4);
     if (gEventFlagOwners[id] != 0xFF) {
         gEventFlagOwners[id] = player;
     }
@@ -587,7 +487,7 @@ void send_or_apply_scenario_flag_owner_byte(s32 id, u8 on, s32 player) {
 
 /* Takes or releases a timed claim slot for this player and, in an online session, sends the change to the others.
    Both games. */
-void request_or_release_timed_claim_slot_using_local_session_owner(s32 i, s32 take, s16 value) {
+void Claim_RequestOrRelease(s32 i, s32 take, s16 value) {
     LockMsg m;
 
     if (is_session_submode_1_or_2() == 1 && is_session_offline() == 0) {
@@ -607,7 +507,7 @@ void request_or_release_timed_claim_slot_using_local_session_owner(s32 i, s32 ta
         m.unk3 = 3;
         m.take = take;
         m.count = gClaimCounts[i];
-        func_001AF000(5, (NetMsg *)&m, 1, 4);
+        Session_SendMessage(5, (NetMsg *)&m, 1, 4);
         return;
     }
     if (take != 0) {
@@ -643,7 +543,7 @@ void route_claim_slot_owner_timer_update(u8 a, u8 b, u8 c, s16 d) {
     m.b = b;
     m.c = c;
     m.d = d;
-    func_001AF000(7, (NetMsg *)&m, 0, 4);
+    Session_SendMessage(7, (NetMsg *)&m, 0, 4);
 }
 
 /* Things whose holder is gone (dead offline, out of the session online) are let go. */
@@ -706,7 +606,7 @@ void cancel_four_pending_commands(void) {
         d = (SceneData1214 *)((u8 *)&D_0048AC10 + i * 0x10);
         for (j = 0; j < 4; j++) {
             if (d->unk1214[j] != 0) {
-                send_or_apply_scenario_flag_owner_byte(d->unk121C[j], d->unk1218[j], 0);
+                EventFlagOwner_Set(d->unk121C[j], d->unk1218[j], 0);
                 d->unk1214[j] = 0;
                 d->unk1218[j] = 0;
                 d->unk121C[j] = 0;
@@ -726,21 +626,21 @@ void decrement_remote_claim_timers(void) {
         if (D_0048AC10.owner[i] != gGame.playerNo && D_0048AC10.timer[i] != 0) {
             D_0048AC10.timer[i]--;
             if (D_0048AC10.timer[i] == 0) {
-                request_or_release_timed_claim_slot_using_local_session_owner(i, 0, 0);
+                Claim_RequestOrRelease(i, 0, 0);
             }
         }
     }
 }
 
 #ifdef VERSION_F2
-/* File 2's own room counter decrease (it is longer than File 1's). */
-void func_00543A60(u8 room, u8 slot, s32 amount);
 #define RoomCounter_Decrease func_00543A60
 #endif
 
-/* File 2 has 32 switches (at 0x4F00) and sends only the entries it fills.
+/* Once a frame: for each switch whose value (D_00470090) reached 1, lowers that room counter and, when the switch bit
+   is still clear, adds the change to one message that is sent to the others. File 2 has 32 switches (at 0x4F00) and
+   sends only the entries it fills.
    Both games. */
-void apply_pending_route_edge_values(void) {
+void RoomSwitches_BroadcastChanges(void) {
     s32 i;
     u32 b;
     f32 f;
@@ -794,7 +694,7 @@ void apply_pending_route_edge_values(void) {
         m.len = 0x30;
 #endif
         if (is_session_submode_1_or_2() == 1) {
-            func_001AF000(5, (NetMsg *)&m, 0, 2);
+            Session_SendMessage(5, (NetMsg *)&m, 0, 2);
         }
     }
 }
@@ -811,7 +711,7 @@ void route_six_byte_type_six_two_argument(s8 i, s8 v) {
         u8 unk2[2];
         s8 i;
         s8 v;
-        u8 unk6[0x2A];
+        u8 unk6[42];
     } m;
 
     if (is_session_submode_1_or_2() != 0) {
@@ -819,7 +719,7 @@ void route_six_byte_type_six_two_argument(s8 i, s8 v) {
         m.len = 6;
         m.i = i;
         m.v = v;
-        func_001AF000(5, (NetMsg *)&m, 0, 4);
+        Session_SendMessage(5, (NetMsg *)&m, 0, 4);
     }
 }
 
@@ -833,7 +733,7 @@ void route_eight_byte_type_seven_three(s32 a, s32 b, s32 c) {
         u8 a;
         u8 b;
         u8 c;
-        u8 unk7[0x29];
+        u8 unk7[41];
     } m;
 
     if (is_session_submode_1_or_2() != 0) {
@@ -842,14 +742,14 @@ void route_eight_byte_type_seven_three(s32 a, s32 b, s32 c) {
         m.a = a;
         m.b = b;
         m.c = c;
-        func_001AF000(5, (NetMsg *)&m, 0, 4);
+        Session_SendMessage(5, (NetMsg *)&m, 0, 4);
     }
 }
 
 /* For a message about our player (its byte 3): show_item_notice_lines with its word at 4 and bytes 2
    and 6.
    Both games. */
-void apply_type_D_resource_notification_only(s32 unused, u8 *m) {
+void Item_ShowNoticeFromMessage(s32 unused, u8 *m) {
     if (m[3] == gGame.playerNo) {
         show_item_notice_lines(FIELD(m, u16, 0x4), m[2], m[6]);
     }
@@ -857,7 +757,7 @@ void apply_type_D_resource_notification_only(s32 unused, u8 *m) {
 
 /* Tells whether the room's registry already holds an entry with the given type and id.
    Both games. */
-static s32 test_room_entity_registry_contains_kind(u8 type, s16 id) {
+static s32 test_room_actor_registry_contains_kind(u8 type, s16 id) {
     s32 i;
     Mark *m = gRoomEntityRegistry;
 
@@ -871,11 +771,11 @@ static s32 test_room_entity_registry_contains_kind(u8 type, s16 id) {
 
 /* Adds a type and id to the room's registry of 64 entries, unless it is already there.
    Both games. */
-void register_unique_room_entity_kind_and_id_in_first_free_slot(u8 type, s16 id) {
+void Room_RegisterActor(u8 type, s16 id) {
     Mark *m;
     s32 i;
 
-    if (test_room_entity_registry_contains_kind(type, id) != 0) {
+    if (test_room_actor_registry_contains_kind(type, id) != 0) {
         return;
     }
     for (i = 0, m = gRoomEntityRegistry; i < 64; i++, m++) {
@@ -896,7 +796,7 @@ void register_unique_room_entity_kind_and_id_in_first_free_slot(u8 type, s16 id)
 /* Returns the owner of a room entity (its room's first owner plus 1), 0xFF when it has none, or 0 for unknown
    types.
    Both games. */
-u8 derive_entity_registry_owner(Mark *m) {
+u8 derive_actor_registry_owner(Mark *m) {
     Rec3614F0 *rec;
     EnemySetRoom *es;
     DrawObjFull *o;
@@ -905,7 +805,7 @@ u8 derive_entity_registry_owner(Mark *m) {
 
     switch (m->type) {
     case 1:
-        rec = &D_003614F0[m->id];
+        rec = &gNpcRecords[m->id];
         r = get_first_room_owner(rec->room);
         if (r == -1) {
             v = 0xFF;
@@ -936,10 +836,13 @@ u8 derive_entity_registry_owner(Mark *m) {
 
 /* Once a frame: sends the marks' changes (and the queued 5-byte messages) to the others.
    Both games. */
-#ifdef NON_MATCHING /* 122 words against 129: the original keeps the message and payload addresses in two registers set after the loop test, and src in its own register through the first loop */
-void service_room_entity_owner_changes_and_flush_queued_payloads(void) {
+/* 122 words against 129: the original keeps the message and payload addresses in two registers set after the loop
+   test, and src in its own register through the first loop
+   Both games. */
+#ifdef NON_MATCHING
+void Claim_SendChanges(void) {
     MarkQueue *q = (MarkQueue *)D_0070F8B0;
-    u8 msg[0x10];
+    u8 msg[16];
     NetMsg *pm = (NetMsg *)msg;
     u8 *src;
     u8 *out;
@@ -955,7 +858,7 @@ void service_room_entity_owner_changes_and_flush_queued_payloads(void) {
                 if (m->unk2 == 0) {
                     m->unk2 = 1;
                 } else if (m->owner == 0xFF) {
-                    service_scene_record_request(m);
+                    Mark_Update(m);
                 }
             }
         }
@@ -967,7 +870,7 @@ void service_room_entity_owner_changes_and_flush_queued_payloads(void) {
         pm->unk3 = 0;
         pm->idx = gGame.playerNo | 0x80;
         memcpy(pm->data, src, 5);
-        func_001AF000(0xA, pm, 0, 4);
+        Session_SendMessage(0xA, pm, 0, 4);
         src += 5;
         q->n--;
     }
@@ -982,7 +885,7 @@ void service_room_entity_owner_changes_and_flush_queued_payloads(void) {
         if (m->used == 0) {
             continue;
         }
-        s = derive_entity_registry_owner(m);
+        s = derive_actor_registry_owner(m);
         if (m->owner != s) {
             m->owner = s;
             out[0] = i;
@@ -990,7 +893,7 @@ void service_room_entity_owner_changes_and_flush_queued_payloads(void) {
             out += 2;
             q->changes++;
             if (s == 0xFF) {
-                initialize_scene_record_request(m, s);
+                initialize_scene_record_request((Character *)m);
             }
         }
     }
@@ -999,14 +902,14 @@ void service_room_entity_owner_changes_and_flush_queued_payloads(void) {
         ((u8 *)q)[9] = q->changes * 2 + 4;
         ((u8 *)q)[0xB] = 0;
         ((u8 *)q)[0xA] = 0xFF;
-        func_001AF000(0xA, (NetMsg *)((u8 *)q + 8), 0, 4);
+        Session_SendMessage(0xA, (NetMsg *)((u8 *)q + 8), 0, 4);
     }
 }
 #endif
 
 /* The mark (type, id) of a player (-1: none), or -1.
    Both games. */
-static s32 find_entity_registry_index_matching_kind(Mark *m, s32 type, s32 id, s32 player) {
+static s32 find_actor_registry_index_matching_kind(Mark *m, s32 type, s32 id, s32 player) {
     u8 p;
     s32 i;
 
@@ -1025,9 +928,9 @@ static s32 find_entity_registry_index_matching_kind(Mark *m, s32 type, s32 id, s
 
 /* Queues a 5-byte message about that mark: its index and b[0..3].
    Both games. */
-void enqueue_four_byte_entity_payload_for_matching_registry_owner(s32 type, s32 id, u8 *b, s32 player) {
+void Room_QueueActorMessage(s32 type, s32 id, u8 *b, s32 player) {
     MarkQueue *q = (MarkQueue *)D_0070F8B0;
-    s32 i = find_entity_registry_index_matching_kind(gRoomEntityRegistry, type, id, player);
+    s32 i = find_actor_registry_index_matching_kind(gRoomEntityRegistry, type, id, player);
 
     if (i != -1 && q->n != 0x40) {
         u8 *e = q->msg[q->n];
@@ -1086,7 +989,7 @@ void RoomMark_ReadMessage(u8 channel, void *data, s32 unused) {
 
 /* Whether (type, id) is marked by us (owner is the player number plus one).
    Both games. */
-s32 test_registry_entity_owned_by_current_local_actor(s32 type, s32 id) {
+s32 Room_ActorIsOurs(s32 type, s32 id) {
     Mark *m;
     s32 i;
 
@@ -1111,9 +1014,10 @@ void invalidate_registry_owner(u8 player) {
     }
 }
 
-/* Once a frame: tells (serialize_actor_state_message_candidate) when our character's effects change.
+/* Once a frame: when our character's items (or Yoko's extra items) differ from the copies last sent, sends update
+   0xC (or 0xF) with Char_SendUpdate and keeps the new copy.
    Both games. */
-void publish_changed_local_actor_action(void) {
+void Player_SendItemChanges(void) {
     DrawObjFull *p = &gPlayers[gGame.playerNo];
     u8 *a;
     u8 *b;
@@ -1125,17 +1029,17 @@ void publish_changed_local_actor_action(void) {
     for (a = p->items, b = D_0048BFF8, i = 0; i < 4; i++, a++, b++) {
         if (*a != *b) {
             if (FIELD(&gGame, u8, 0xA0) == 0) {
-                serialize_actor_state_message_candidate(p, 0xC);
+                Char_SendUpdate(p, 0xC);
                 memcpy(D_0048BFF8, p->items, 4);
             }
             break;
         }
     }
-    if (p->character == 6) {
+    if (p->character == CHARACTER_YOKO) {
         for (b = D_0048BFFC, a = &p->extraItems[1], i = 0; i < 4; i++, a++, b++) {
             if (*a != *b) {
                 if (FIELD(&gGame, u8, 0xA0) == 0) {
-                    serialize_actor_state_message_candidate(p, 0xF);
+                    Char_SendUpdate(p, 0xF);
                     memcpy(D_0048BFFC, &p->extraItems[1], 4);
                 }
                 break;
@@ -1147,7 +1051,7 @@ void publish_changed_local_actor_action(void) {
 
 /* Whether o's enemy slot (type 2, id unkB98) has a mark of our player's (owner is the player number plus one).
    Both games. */
-s32 test_registry_kind_two_actor_id_owned_locally(DrawObjFull *o) {
+s32 Room_EnemyIsOurs(DrawObjFull *o) {
     u8 me = gGame.playerNo;
     s32 found = 0;
     Mark *m = gRoomEntityRegistry;
@@ -1182,7 +1086,7 @@ void invalidate_local_registry_ownership(void) {
         if (is_session_up() == 0) {
             m.type = 5;
             m.len = 4;
-            func_001AF000(5, (NetMsg *)&m, 0, 4);
+            Session_SendMessage(5, (NetMsg *)&m, 0, 4);
         }
     }
 }
@@ -1190,7 +1094,7 @@ void invalidate_local_registry_ownership(void) {
 /* Where id is in the frame scratch's list of s16s (count at 0x820, ids from 0x824); -1 when
    it is not there.
    Both games. */
-s16 find_resource_id(s16 id) {
+s16 IdList_IndexOf(s16 id) {
     MarkIdList *w = (MarkIdList *)(gOptions.workMemory + 0x2FF000);
     s16 n = w->n;
     s32 i;
@@ -1204,18 +1108,18 @@ s16 find_resource_id(s16 id) {
 }
 
 /* NOT USED BY FILE 2: its own is not finished yet. */
-/* Sends an NPC's state (kinds 0-7) to the other players, keeping its D_3614F0 record up to date.
+/* Sends an NPC's state (kinds 0-7) to the other players, keeping its gNpcRecords record up to date.
    File 1 only. */
-void pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(Npc *o, u8 kind) {
+void Npc_SendActionToOthers(Npc *o, u8 kind) {
     NpcMsg msg;
-    ThingRec *t;
+    ActorRec *t;
 
-    if (o->type == 1 && test_registry_entity_owned_by_current_local_actor(1, o->slot)) {
+    if (o->type == ACTOR_TYPE_NPC && Room_ActorIsOurs(1, o->slot)) {
         msg.unk3 = 0;
         msg.from = 0;
         msg.kind = kind;
         msg.size = 0x2C;
-        t = &D_3614F0[o->slot];
+        t = &((ActorRec *)gNpcRecords)[o->slot];
         switch (kind) {
         case 0:
             msg.size = 0x14;
@@ -1239,7 +1143,7 @@ void pack_actor_transition_selector_message_and_update_local_record_mirror_candi
             msg.b.u.k1.pos[0] = o->pos[0];
             msg.b.u.k1.pos[1] = o->pos[1];
             msg.b.u.k1.pos[2] = o->pos[2];
-            msg.b.u.k1.dir = o->unk92;
+            msg.b.u.k1.dir = o->rot[1];
             msg.b.model = o->npcModel;
             msg.b.b6 = o->unk1020;
             msg.b.b7 = o->unk101F;
@@ -1248,7 +1152,7 @@ void pack_actor_transition_selector_message_and_update_local_record_mirror_candi
             t->pos.x = o->pos[0];
             t->pos.y = o->pos[1];
             t->pos.z = o->pos[2];
-            t->unk14 = o->unk92;
+            t->unk14 = o->rot[1];
             t->unk24 = o->unk1020;
             t->unk25 = o->unk101F;
             t->unk28 = o->phase;
@@ -1332,7 +1236,7 @@ void pack_actor_transition_selector_message_and_update_local_record_mirror_candi
             msg.b.u.k6.pos[0] = o->pos[0];
             msg.b.u.k6.pos[1] = o->pos[1];
             msg.b.u.k6.pos[2] = o->pos[2];
-            msg.b.u.k6.dir = o->unk92;
+            msg.b.u.k6.dir = o->rot[1];
             msg.b.u.k6.hp = o->hp;
             msg.b.b6 = o->room;
             msg.b.model = o->npcModel;
@@ -1345,7 +1249,7 @@ void pack_actor_transition_selector_message_and_update_local_record_mirror_candi
             t->pos.y = o->pos[1];
             t->pos.z = o->pos[2];
             t->room = o->room;
-            t->unk14 = o->unk92;
+            t->unk14 = o->rot[1];
             t->unk16 = o->hp;
             t->unk20 = o->condition;
             t->unk28 = o->phase;
@@ -1357,18 +1261,18 @@ void pack_actor_transition_selector_message_and_update_local_record_mirror_candi
             msg.b.u.k7.pos[0] = o->pos[0];
             msg.b.u.k7.pos[1] = o->pos[1];
             msg.b.u.k7.pos[2] = o->pos[2];
-            msg.b.u.k7.dir = o->unk92;
+            msg.b.u.k7.dir = o->rot[1];
             func_1AF000(9, &msg, 0, 2);
             t->pos.x = o->pos[0];
             t->pos.y = o->pos[1];
             t->pos.z = o->pos[2];
-            t->unk14 = o->unk92;
+            t->unk14 = o->rot[1];
             break;
         }
     }
 }
 
-/* Receives an NPC's state message (pack_actor_transition_selector_message_and_update_local_record_mirror_candidate's kinds) into its D_3614F0 record and the NPC.
+/* Receives an NPC's state message (Npc_SendActionToOthers's kinds) into its gNpcRecords record and the NPC.
    File 1 only. */
 void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
     u8 kind = msg->kind;
@@ -1377,11 +1281,11 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
     NpcBody *b = &msg->b;
     s32 i;
     Npc *n;
-    ThingRec *t = NULL;
+    ActorRec *t = NULL;
 
     for (i = 0; i < 64; i++) {
-        if (b->model == D_3614F0[i].model) {
-            t = &D_3614F0[i];
+        if (b->model == ((ActorRec *)gNpcRecords)[i].model) {
+            t = &((ActorRec *)gNpcRecords)[i];
         }
     }
     n = gNpcList;
@@ -1450,17 +1354,17 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
                     n->pos[0] = t->pos.x;
                     n->pos[1] = t->pos.y;
                     n->pos[2] = t->pos.z;
-                    n->unk92 = t->unk14;
+                    n->rot[1] = t->unk14;
                 } else if (!(n->status & 0x80000)) {
                     if (kind == 5) {
                         n->pos[0] = t->pos.x;
                         n->pos[1] = t->pos.y;
                         n->pos[2] = t->pos.z;
-                        n->unk92 = t->unk14;
+                        n->rot[1] = t->unk14;
                     } else {
-                        Char_StartPush(n, &t->pos, 15);
+                        Char_StartPush(&n->person, &t->pos, 15);
                         n->pushEndHeading = t->unk14;
-                        n->unk92 = t->unk14;
+                        n->rot[1] = t->unk14;
                     }
                 }
                 if (n->state == 5 && t->unk30 != 5) {
@@ -1560,7 +1464,7 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
             t->pos.z = b->u.k7.pos[2];
             t->model = b->model;
             if (n != NULL) {
-                Char_StartPush(n, &t->pos, 15);
+                Char_StartPush(&n->person, &t->pos, 15);
             }
             t->unk1E = 0;
             break;
@@ -1587,11 +1491,11 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
                 n->pos[0] = t->pos.x;
                 n->pos[1] = t->pos.y;
                 n->pos[2] = t->pos.z;
-                n->unk92 = t->unk14;
+                n->rot[1] = t->unk14;
             } else if (!(n->status & 0x80000)) {
-                Char_StartPush(n, &t->pos, 15);
+                Char_StartPush(&n->person, &t->pos, 15);
                 n->pushEndHeading = t->unk14;
-                n->unk92 = t->unk14;
+                n->rot[1] = t->unk14;
             }
             n->room = t->room;
             n->hp = t->unk16;
@@ -1611,6 +1515,55 @@ void apply_auxiliary_actor_descriptor(NpcMsg *msg) {
             t->unk1E = 0;
             n->scriptStep[2] = 1;
             break;
+        }
+    }
+}
+
+/* File 2 also matches a record's byte 3 when it looks for a descriptor's record. */
+#ifdef VERSION_F2
+#define SAME_BYTE3(a, b) ((a)->unk2[1] == (b)->unk2[1])
+#else
+#define SAME_BYTE3(a, b) 1
+#endif
+
+/* Message 9 of type 8: a descriptor's position and id with two parameter bytes. */
+typedef struct {
+    u8 kind;
+    u8 size;
+    u8 unk2;
+    u8 unk3;
+    u16 id;
+    u8 a;
+    u8 b;
+    u8 pad8[4];
+    f32 pos[3];
+    u8 tail[0x10];
+} DescMsg;
+
+/* Sends the descriptor's position and id with two parameter bytes as message 9 (type 8), then publishes the actor
+   transition for the gNpcRecords record carrying the same id (in File 2, also the same byte 3).
+   Both games. */
+void send_descriptor_type_8_message(ActorRec *d, u8 a, u8 b) {
+    DescMsg m;
+    s32 i;
+
+    m.unk3 = 0;
+    m.unk2 = 0;
+    m.kind = 8;
+    m.size = 0x1C;
+    m.pos[0] = d->pos.x;
+    m.pos[1] = d->pos.y;
+    m.pos[2] = d->pos.z;
+    m.id = d->model;
+    d->unk21 = b;
+    m.b = b;
+    d->room = a;
+    m.a = a;
+    Session_SendMessage(9, (u8 *)&m, 0, 4);
+    for (i = 0; i < 64; i++) {
+        if (d->model == ((ActorRec *)gNpcRecords)[i].model && SAME_BYTE3(d, &((ActorRec *)gNpcRecords)[i])) {
+            queue_actor_message_with_zero_payload(i);
+            return;
         }
     }
 }

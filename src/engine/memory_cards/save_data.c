@@ -72,7 +72,7 @@ void write_suspended_game_to_save(u8 *head, u8 *b) {
     head[0x19] = gHasSuspendedGame[0];
     memset(b + 0x10000, 0, 0x1FBC0);
     memcpy(b + 0x10000, gSuspendedGame, 0x7000);
-    memcpy(b + 0x17000, gBootInfo, 0x30);
+    memcpy(b + 0x17000, &gBootInfo, 0x30);
 }
 
 /* Copies the update patch and its header into the save image.
@@ -116,7 +116,7 @@ void read_game_records_from_save(u8 *b) {
    File 1 only. */
 void read_suspended_game_from_save(u8 *b) {
     memcpy(gSuspendedGame, b + 0x10000, 0x7000);
-    memcpy(gBootInfo, b + 0x17000, 0x30);
+    memcpy(&gBootInfo, b + 0x17000, 0x30);
     gLoadedSuspendedGame[0] = gHasSuspendedGame[0];
 }
 
@@ -153,7 +153,7 @@ void clear_suspended_game_from_menus(SaveScreenWork *w) {
     case 1:
         gHasSuspendedGame[0] = 0;
         memset(gSuspendedGame, 0, 0x7000);
-        memset(gBootInfo, 0, 0x30);
+        memset(&gBootInfo, 0, 0x30);
         break;
     case 2:
     case 3:

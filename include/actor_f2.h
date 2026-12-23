@@ -1,11 +1,17 @@
+/* FILE 2 ONLY | include > actor_f2.h */
 #ifndef ACTOR_F2_H
 #define ACTOR_F2_H
 
 #include "common.h"
+#include "actor.h"
 #include "reloc_record.h"
 
-/* An actor (DrawObjFull) as File 2 lays it out: the members File 2-only code reads, named by offset until their meaning is known. */
+/* An actor (DrawObjFull) as File 2 lays it out: the members File 2-only code reads, named by offset until their meaning
+   is known. */
 typedef struct ActorF2 {
+    union {
+        Actor actor;                 /* the members every actor has, as one type */
+        struct {
     s8 active; /* 0x000 */
     s8 visible; /* 0x001 */
     u8 type; /* 0x002 */
@@ -135,7 +141,7 @@ typedef struct ActorF2 {
     s32 unkBA8; /* 0xBA8 */
     u8 unkBAC; /* 0xBAC */
     u8 padBAD[0xBB0 - 0xBAD];
-    u8 unkBB0; /* 0xBB0 */
+    u8 set; /* 0xBB0: its row of gEnemySets */
     u8 unkBB1; /* 0xBB1 */
     u8 unkBB2; /* 0xBB2 */
     u8 unkBB3; /* 0xBB3 */
@@ -294,7 +300,7 @@ typedef struct ActorF2 {
     u8 unkD8B; /* 0xD8B */
     u8 padD8C[0xD92 - 0xD8C];
     u8 unkD92; /* 0xD92 */
-    u8 padD93[0xD94 - 0xD93];
+    u8 unkD93; /* 0xD93 */
     u8 unkD94; /* 0xD94 */
     u8 padD95[0xDAC - 0xD95];
     s8 unkDAC; /* 0xDAC */
@@ -351,9 +357,12 @@ typedef struct ActorF2 {
     s32 unk1168; /* 0x1168 */
     u8 pad116C[0x1178 - 0x116C];
     s32 unk1178; /* 0x1178 */
+        };
+    };
 } ActorF2;
 
-/* Members that sit inside members of ActorF2: the kinds that reuse that memory read them through this view (File 2 layout; same actor). */
+/* Members that sit inside members of ActorF2: the kinds that reuse that memory read them through this view (File 2
+   layout; same actor). */
 typedef struct ActorAltF2 {
     u8 pad000[0xCC - 0x0];
     f32 accel[3]; /* 0x0CC: the speed vector, read as floats */
@@ -401,7 +410,7 @@ typedef struct ActorAltF2 {
     s16 unkD80; /* 0xD80: the halfword over bytes 0xD80 and 0xD81 */
 } ActorAltF2;
 
-/* One entry of the non-player character table D_003614F0 (stride 0x78): its flag halfword at 0x22. */
+/* One entry of the non-player character table gNpcRecords (stride 0x78): its flag halfword at 0x22. */
 typedef struct {
     u8 used; /* 0x00 */
     u8 unk1; /* 0x01 */
@@ -443,7 +452,8 @@ typedef struct ActorLinksF2 {
     void *unkD3C; /* 0xD3C */
 } ActorLinksF2;
 
-/* The actor list entries of the per-frame update loop: its flag words at 0xBB8 and 0xBBC and the byte at 0xFBB (File 2 layout; another view of the same memory as ActorF2). */
+/* The actor list entries of the per-frame update loop: its flag words at 0xBB8 and 0xBBC and the byte at 0xFBB (File 2
+   layout; another view of the same memory as ActorF2). */
 typedef struct ActorFlagsF2 {
     s8 active; /* 0x000 */
     u8 pad001[0x1C - 0x1];

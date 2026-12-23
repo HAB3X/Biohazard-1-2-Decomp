@@ -37,9 +37,11 @@ extern char D_0021A8B8[];
 
 extern char D_0021A888[];
 
+#ifdef NON_MATCHING /* InitTLB32MB: matched only with the counter pinned to register 25 (t9); unpinned it is 126
+   instructions for 125 and registers differ. The mtc0 lines are real (the compiler cannot write mtc0) */
 // src: GGX libs/sony-sdk/src/libkernl/tlbfunc.c InitTLB32MB
 int InitTLB32MB(void)  {
-    register int i __asm__("$25");
+    int i;
     TLBEntry *e;
     int n;
     int j;
@@ -82,3 +84,4 @@ int InitTLB32MB(void)  {
     }
     return i;
 }
+#endif

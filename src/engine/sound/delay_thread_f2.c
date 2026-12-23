@@ -5,14 +5,13 @@
    handler (sdr.c), wakes the thread again.
    From Marvel vs. Capcom 2's decomp (g-guthrie/mvc2-ps2-decomp, used with the author's permission):
    src/register_packet_wait_00422C20.c. */
+
+#include "engine_sound_f2_decls.h"
 typedef unsigned short u16;
 typedef unsigned int u32;
 typedef signed int s32;
 
-s32 GetThreadId(void);
 s32 SetAlarm(u16 time, void (*callback)(s32, u16, void *), void *common);
-s32 SleepThread(void);
-void wake_thread_on_alarm(s32 alarmId, u16 time, void *common);
 
 /* SdrDelayThread: sound driver, delay thread.
    Sleeps for time horizontal lines: sets an alarm that wakes the thread. -2 when no alarm is free.

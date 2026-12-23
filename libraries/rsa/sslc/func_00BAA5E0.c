@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > func_00BAA5E0.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BAA5E0.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    BUF_MEM_grow: changes a buffer's length, zeroing reused space and reallocating with 16 spare bytes; returns the
    new length or 0.

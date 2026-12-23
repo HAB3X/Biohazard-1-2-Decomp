@@ -10,7 +10,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | File | Game | Functions |
 |---|---|---|
-| [Dk271AF8.c](Dk271AF8.c) | Both games | `set_or_clear_VU_control_vi28_bit_two_on_argument_equals_one`, `set_or_clear_VU_control_vi28_bit_three_on_argument_equals_one`, `classify_VU0_status_bits_in_priority_two_four_eight_one_candidate`, `sceVuCheckBusy`, `classify_VU1_status_bits_in_priority_200_400_800_100_candidate` and 13 more |
+| [Dk271AF8.c](Dk271AF8.c) | Both games | `set_or_clear_vi28_bit2`, `set_or_clear_vi28_bit3`, `classify_VU0_status`, `sceVuCheckBusy`, `sceDevVu1Sync` and 13 more |
 | [Dk271AF8_f2.c](Dk271AF8_f2.c) | File 2 only | `func_00101F00`, `func_00101F30`, `sceDevVif0Pause`, `sceDevVif0Continue`, `sceDevVif0PutFifo` and 3 more |
 | [sceDevVif0Continue_f1.c](sceDevVif0Continue_f1.c) | File 1 only | `sceDevVif0Continue` |
 | [sceDevVif0Continue_f2.c](sceDevVif0Continue_f2.c) | File 2 only | `sceDevVif0Continue` |

@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > rsa > rcom > copy in netdnas > func_00BECF90.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BECF90.c */
 /* netdnas: gives an empty key object its info through the info type. */
 
 #include "rcom/netdnas_bsafe.h"

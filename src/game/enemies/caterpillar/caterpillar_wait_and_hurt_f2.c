@@ -13,28 +13,22 @@
 #include "object.h"
 #include "effect.h"
 #include "job.h"
+#include "enemy_f2_steps.h"
+#include "game_enemies_caterpillar_decls.h"
+#include "enums/act_caterpillar.h"
 
 extern u8 gFrameStep;
-extern s8 D_24B1FC;
-extern s16 D_0073C536[];
-s32 tick_actor_animation_tracks_candidate(ActorF2 *a, f32 speed);
 void Caterpillar_SetMotion(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
-void func_0069E9E0(ActorF2 *a, s32 x);
 void Enemy_RunHitReaction();
-void or_primary_animation_track_flags_82(ActorF2 *a);
-void clear_active_byte_zero_for_both_actor_animation_track_banks(ActorF2 *a);
-s16 sample_difficulty_selector_timer_scale_by_actor_parameter_and_global_factor_candidate(ActorF2 *a, u8 row);
-s32 Caterpillar_SetGoalToNearestNode(ActorF2 *a, s8 x);
-s32 Caterpillar_IsPlayerNearAfterFrame(ActorF2 *a, f32 frame);
+void or_primary_motion_track_flags_82(ActorF2 *a);
+void Actor_ClearTrackRestartMarks(Actor *a);
+s16 Enemy_RollWaitByDifficulty(ActorF2 *a, u8 row);
 
-extern EnemySet gEnemySets[];
-extern void (*jtbl_0073C660[])(Thing *);
 extern s32 D_24B1F0;
 
 extern Thing *D_24B1F4;
 
 s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
-extern s16 D_249FC8[4];
 s32 Caterpillar_IsRoomOwner(Thing *t);
 s32 Enemy_IsRunByThisMachine(Thing *t);
 
@@ -52,10 +46,10 @@ void Caterpillar_WaitThenRaise(ActorF2 *a) {
     case 0xFF:
     case 0:
         if (D_0073C536[0] != a->unk1F2) {
-            or_primary_animation_track_flags_82(a);
+            or_primary_motion_track_flags_82(a);
             Caterpillar_SetMotion(a, 3, 0, 0.0f, 10.0f);
         } else {
-            tick_actor_animation_tracks_candidate(a, 1.0f);
+            Actor_AdvanceMotionTracks(a, 1.0f);
         }
         a->timer0 = 0x78 / gFrameStep;
         if (a->act[2] == 0xFF) {
@@ -64,18 +58,18 @@ void Caterpillar_WaitThenRaise(ActorF2 *a) {
         a->act[2] = 1;
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f);
         left = a->timer0 - 1;
         a->timer0 = left;
         if (left <= 0) {
             a->act[2]++;
             a->contactFlags |= 1;
             Caterpillar_SetMotion(a, 4, 0, 0.0f, 10.0f);
-            clear_active_byte_zero_for_both_actor_animation_track_banks(a);
+            Actor_ClearTrackRestartMarks(&a->actor);
         }
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(a, 1.0f) != 0 || Caterpillar_IsPlayerNearAfterFrame(a, 34.0f) != 0) {
+        if (Actor_AdvanceMotionTracks(a, 1.0f) != 0 || Caterpillar_IsPlayerNearAfterFrame(a, 34.0f) != 0) {
             func_0069E9E0(a, 0);
         }
         break;
@@ -121,7 +115,7 @@ void Caterpillar_WaitBeforeNextMove(ActorF2 *a) {
         Caterpillar_SetMotion(a, 0, 0, start, 10.0f);
         break;
     case 1:
-        D_24B1FC = tick_actor_animation_tracks_candidate(a, 1.0f);
+        D_24B1FC = Actor_AdvanceMotionTracks(a, 1.0f);
         left = a->timer1 - 1;
         a->timer1 = left;
         if (left <= 0) {
@@ -148,25 +142,25 @@ void Caterpillar_ReactToHit(ActorF2 *a) {
     case 0:
         Enemy_RunHitReaction(a, a->kind);
     case 0xFF:
-        or_primary_animation_track_flags_82(a);
+        or_primary_motion_track_flags_82(a);
         if (a->act[1] == 3) {
             Caterpillar_SetMotion(a, 0x1A, 0, 0.0f, 10.0f);
-            clear_active_byte_zero_for_both_actor_animation_track_banks(a);
+            Actor_ClearTrackRestartMarks(&a->actor);
         } else {
             Caterpillar_SetMotion(a, 0x16, 0, 0.0f, 5.0f);
-            clear_active_byte_zero_for_both_actor_animation_track_banks(a);
+            Actor_ClearTrackRestartMarks(&a->actor);
         }
         if (a->act[2] == 0xFF) {
             a->unkC54 = 0x3E;
         }
         a->act[2] = 1;
-        a->timer2 = sample_difficulty_selector_timer_scale_by_actor_parameter_and_global_factor_candidate(a, a->unkC47);
+        a->timer2 = Enemy_RollWaitByDifficulty(a, a->unkC47);
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f);
         if (a->unk1F1 & 0x40) {
             if (a->unkD85 != 0 && Caterpillar_SetGoalToNearestNode(a, a->unkD87) != 0) {
-                a->act[0] = 1;
+                a->act[0] = CATERPILLAR_ACT_RUN_MOVE_ACTION_F2;
                 a->act[1] = 5;
                 a->act[2] = 0xFF;
                 a->act[3] = 0;

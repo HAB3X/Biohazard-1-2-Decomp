@@ -10,6 +10,14 @@
 #include "object.h"
 #include "ver.h"
 #include "thing.h"
+#include "gamedecl.h"
+#include "caterpillar_init_f1.h"
+#include "engine_sound_decls.h"
+#include "menus_inventory_map_and_files_decls.h"
+#include "menus_inventory_map_and_files_types.h"
+#include "capcom/lobby_f.h"
+#include "player_movement.h"
+#include "menus_collection_decls.h"
 
 extern FilesBackground *gFilesBackground;
 
@@ -24,44 +32,16 @@ typedef struct {
     f32 x[4];
     f32 y[4];
     f32 z[4];
-} FarPlayers;
-extern FarPlayers *gMapDefinition;
-extern DrawObjFull gPlayers[];
-extern u8 gGamePlayerNo[];     /* our player number */
-extern u8 D_00389740[];
-extern u8 D_0038AE31[];
-extern u8 D_0038AE33[];
-extern u8 D_00389744[];
-extern u8 D_00389745[];
-extern u8 gOptionsHalfRate[];
+} ItemScreenActionsFarPlayers;
+extern ItemScreenActionsFarPlayers *gMapDefinition;
 extern u8 D_00720B8C[];
 extern u16 D_00723EA0[];
-extern s8 D_00723F94[];
 
 void place_inventory_cursor(s32 a, u8 *b, u8 c, s32 d, s32 e);
-void request_bank_zero_sound_event_zero(void);
-void request_bank_zero_sound_event_one(void);
-void request_bank_zero_sound_event_two(void);
-void clear_actor_action_latches_and_send_compact_sequenced_event_candidate(DrawObjFull *o, s32 a, u8 b);
-void serialize_actor_state_message_candidate(DrawObjFull *o, s32 a);
-s32 update_item_prompt(DrawObjFull *o, s32 a);
-s32 move_bounded_byte_cursor(UiScreen *s, u8 *cur, s32 limit);
-void func_00660390();
-void clear_item_message(void);
-void func_006BCD40(void *p, s32 a);
 void Char_PlayVoiceStream(void *p);
 
-typedef struct {
-    u8 unk0;
-    u8 item;
-    u16 id;
-} Choice;
 
 /* The records of a table with a 0x3C stride; the first byte tells whether one is in use. */
-typedef struct {
-    s8 used;
-    u8 pad[0x3B];
-} Slot3C;
 extern Slot3C gRoomItems[];
 
 /* Returns v.
@@ -69,17 +49,8 @@ extern Slot3C gRoomItems[];
 static inline u32 U8Val(u8 v) {
     return v;
 }
-extern u8 *D_00720B84[];
-extern u8 D_00740B10[];
-extern u8 D_00740B78[];
-extern u8 D_00740BE0[];
-void flSetRenderState();
-s32 Sprite2D_FillScreenRect(u8 mode, u32 c);
-void Camera_SetFixedView(void);
-void Camera_SendToRenderer(void);
-void func_006C6850(u8 *out, u8 *src, s32 flag, s32 c);
-void func_00345770(u8 *p);
 
+/* match: level 4 for this function: at the file's level 53 of its 65 instructions differ and it is 4 longer. */
 #pragma push
 #pragma optimization_level 4
 /* Keeps spark i of the files background inside its box: a spark that reaches an edge is put back on it and turns
@@ -131,7 +102,7 @@ s32 run_item_confirm_screen_a(UiScreen *scr, Choice *c) {
     D_00723F94[0] = 1;
     if (scr->pad & 0x20) {
         if (gRoomItems[c->item].used != 0) {
-            func_00660390(gGamePlayerNo[0], D_0023BFBC->sel, c->id, c->item, 0);
+            func_00660390(gGamePlayerNo[0], gUiScreen->sel, c->id, c->item, 0);
             request_bank_zero_sound_event_zero();
         } else {
             request_bank_zero_sound_event_one();
@@ -139,7 +110,7 @@ s32 run_item_confirm_screen_a(UiScreen *scr, Choice *c) {
         D_00389744[0]--;
         clear_item_message();
         if (gRoomItems[c->item].used != 0) {
-            func_006BCD40(&gPlayers[D_0023BFBC->sel], 0);
+            func_006BCD40(&gPlayers[gUiScreen->sel], 0);
             Char_PlayVoiceStream(&gPlayers[gGamePlayerNo[0]]);
         }
         close_status_menu();
@@ -160,7 +131,7 @@ s32 run_item_confirm_screen_b(UiScreen *scr, Choice *c) {
     D_00723F94[0] = 1;
     if (scr->pad & 0x20) {
         if (gRoomItems[c->item].used != 0) {
-            func_00660390(gGamePlayerNo[0], D_0023BFBC->sel, c->id, c->item, 1);
+            func_00660390(gGamePlayerNo[0], gUiScreen->sel, c->id, c->item, 1);
             request_bank_zero_sound_event_zero();
         } else {
             request_bank_zero_sound_event_one();
@@ -168,7 +139,7 @@ s32 run_item_confirm_screen_b(UiScreen *scr, Choice *c) {
         D_00389744[0]--;
         clear_item_message();
         if (gRoomItems[c->item].used != 0) {
-            func_006BCD40(&gPlayers[D_0023BFBC->sel], 1);
+            func_006BCD40(&gPlayers[gUiScreen->sel], 1);
         }
         close_status_menu();
     }
@@ -190,15 +161,15 @@ s32 run_room_item_take_request(UiScreen *scr, Choice *c) {
     switch (D_00389745[0]) {
     case 0:
         o->pickUpItem = c->item;
-        clear_actor_action_latches_and_send_compact_sequenced_event_candidate(o, 1, o->pickUpItem);
-        D_0023BFBC->unk310D = 1;
+        clear_answer_and_send_item_message(o, 1, o->pickUpItem);
+        gUiScreen->unk310D = 1;
         o->timer0 = gOptionsHalfRate[0] ? 0x258 : 0x4B0;
-        D_0038AE31[0] = D_0023BFBC->sel;
+        D_0038AE31[0] = gUiScreen->sel;
         D_00389745[0]++;
         D_0038AE33[0] = 0;
         break;
     case 1:
-        D_0038AE31[0] = D_0023BFBC->sel;
+        D_0038AE31[0] = gUiScreen->sel;
         if (o->serverAnswer != 0 && o->serverAnswerTo != o->requestId) {
             o->serverAnswer = 0;
         }
@@ -212,41 +183,41 @@ s32 run_room_item_take_request(UiScreen *scr, Choice *c) {
         }
         return 0;
     case 2:
-        D_0038AE31[0] = D_0023BFBC->sel;
+        D_0038AE31[0] = gUiScreen->sel;
         if (update_item_prompt(o, 0) == 1) {
-            clear_actor_action_latches_and_send_compact_sequenced_event_candidate(o, 2, o->pickUpItem);
-            D_0023BFBC->unk310D = 0;
+            clear_answer_and_send_item_message(o, 2, o->pickUpItem);
+            gUiScreen->unk310D = 0;
             return 0;
         }
         D_0038AE33[0] = D_00389740[0];
         if (D_00723EA0[0] & 0x20) {
-            D_0023BFBC->sel = gGamePlayerNo[0];
-            D_0023BFBC->cursor = 0;
+            gUiScreen->sel = gGamePlayerNo[0];
+            gUiScreen->cursor = 0;
             D_00389740[0] = 0;
             D_00720B8C[0] = 0;
             D_00389745[0]++;
         }
         break;
     case 3:
-        if (move_bounded_byte_cursor(scr, &D_0023BFBC->cursor, D_0023BFBC->unk3109[D_0023BFBC->sel]) == 1) {
+        if (move_bounded_byte_cursor(scr, &gUiScreen->cursor, gUiScreen->itemCursor[gUiScreen->sel]) == 1) {
             request_bank_zero_sound_event_two();
         }
         /* match: the original reads the player number before the cursor; the inline makes the call load it first. */
-        place_inventory_cursor(D_0023BFBC->cursor, &D_0023BFBC->cursor, U8Val(D_0023BFBC->sel), 0, 0);
-        D_00720B8C[0] = D_0023BFBC->cursor;
-        D_00389740[0] = D_0023BFBC->cursor;
+        place_inventory_cursor(gUiScreen->cursor, &gUiScreen->cursor, U8Val(gUiScreen->sel), 0, 0);
+        D_00720B8C[0] = gUiScreen->cursor;
+        D_00389740[0] = gUiScreen->cursor;
         if (D_00723EA0[0] & 0x20) {
             update_item_prompt(o, 1);
-            D_0023BFBC->unk310D = 0;
+            gUiScreen->unk310D = 0;
             if (o->itemEvents != 0) {
-                serialize_actor_state_message_candidate(o, 7);
+                Char_SendUpdate(o, 7);
                 o->itemEvents = 0;
             }
             return 0;
         }
         if (D_00723EA0[0] & 0x10) {
-            clear_actor_action_latches_and_send_compact_sequenced_event_candidate(o, 2, o->pickUpItem);
-            D_0023BFBC->unk310D = 0;
+            clear_answer_and_send_item_message(o, 2, o->pickUpItem);
+            gUiScreen->unk310D = 0;
             return 0;
         }
         break;
@@ -264,7 +235,7 @@ s32 find_next_listed_player(u16 buttons) {
     s32 k;
     s32 n;
 
-    s = D_0023BFBC;
+    s = gUiScreen;
     selp = &s->sel;
     for (me = 0; me < 4; me++) {
         if (s->players[me] == *selp) {
@@ -300,11 +271,11 @@ s32 find_next_listed_player(u16 buttons) {
    local player's motion kind is 9, else the cell D_00720B84 points at, when that cell is in use.
    File 2 only. */
 void draw_item_screen_item_model(void) {
-    u8 buf[0x250];
-    UiScreen *ui = D_0023BFBC;
+    u8 buf[592];
+    UiScreen *ui = gUiScreen;
     u8 *sel;
 
-    if (ui->unk0[0] == 0) {
+    if (ui->unk0 == 0) {
         if (gPlayers[gGamePlayerNo[0]].motionKind == 9) {
             sel = (u8 *)ui + 0x1CA0;
         } else {

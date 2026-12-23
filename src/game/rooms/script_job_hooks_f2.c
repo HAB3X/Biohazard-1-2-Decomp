@@ -5,7 +5,7 @@
    No common subject is proven for them: they sit together until their callers are described (the choice cursor is
    called from several screens, the release from the scripts, the job from a job table).
    - draw_choice_cursor draws the cursor of a yes-or-no choice;
-   - func_0057D6F0 is a script command that releases a group of enemy sets;
+   - EnemySet_SetReleased is a script command that releases a group of enemy sets;
    - hold_flag_job_while_character_flagged is a job that goes back to its saved step while a character is flagged. */
 
 #include "common.h"
@@ -32,11 +32,11 @@ void draw_choice_cursor(void) {
     if (e != NULL && gJobHooks[0] != 0) {
         if (e->timer0 == 0) {
             width = D_00717E38[D_003065CD[0]][0];
-            emit_grid_sized_rectangle_from_signed_coordinates_candidate(CHOICE_CURSOR_LEFT_X, CHOICE_CURSOR_Y, width,
+            Prompt_DrawBox(CHOICE_CURSOR_LEFT_X, CHOICE_CURSOR_Y, width,
                                                                         CHOICE_CURSOR_HEIGHT, CHOICE_CURSOR_COLOR);
         } else {
             width = D_00717E38[D_003065CD[0]][1];
-            emit_grid_sized_rectangle_from_signed_coordinates_candidate(CHOICE_CURSOR_RIGHT_X, CHOICE_CURSOR_Y, width,
+            Prompt_DrawBox(CHOICE_CURSOR_RIGHT_X, CHOICE_CURSOR_Y, width,
                                                                         CHOICE_CURSOR_HEIGHT, CHOICE_CURSOR_COLOR);
         }
         gJobHooks[0] = 0;
@@ -46,7 +46,7 @@ void draw_choice_cursor(void) {
 /* Sets `released` (a waiting enemy may start) of the first enemy set whose scene flag is `id` and whose group number is
    `variant` to `value`.
    File 2 only. */
-void func_0057D6F0(u8 id, u8 variant, s8 value) {
+void EnemySet_SetReleased(u8 id, u8 variant, s8 value) {
     s16 i;
     EnemySet *e = gEnemySets;
 

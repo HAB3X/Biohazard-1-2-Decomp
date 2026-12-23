@@ -4,20 +4,12 @@
 
 #include "common.h"
 #include "thing.h"
+#include "shared_types.h"
+#include "menus_in_game_decls.h"
 
-extern u8 *D_00755928[];
-extern u8 D_24A3D4[2];
 
 /* The code menu's work: which digit is selected, and the digits. */
-typedef struct {
-    u8 unk0[0x12];
-    s16 cursor;         /* 0x12 */
-    s16 digit[4];       /* 0x14 */
-} CodeMenu;
 
-extern u8 *D_0070E2A4[];
-extern u8 D_24A618[2];
-extern u8 D_24A61C[2];
 
 /* Writes the mark (selected or not) and the glyph of the digit into each of the three entries of the menu's table.
    File 2 only. */

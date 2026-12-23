@@ -7,11 +7,11 @@
 #include "gamedecl.h"
 #include "thing.h"
 #include "enemy_update.h"
+#include "shared_decls.h"
+#include "route_packet.h"
 
-extern u8 gNetMsg[];
 extern u8 D_0071A004[];
 extern s16 D_0071A008[];
-extern u8 D_00760610[];
 u8 *decode_int_xyz(s32 *out, u8 *src, s32 mode, u8 *flag);
 u8 *Enemy_FindActiveOfSet(u8 *a);
 

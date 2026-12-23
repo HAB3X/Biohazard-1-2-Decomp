@@ -6,8 +6,8 @@
  *
  *   action 1  Caterpillar_RunMoveAction, with step 0 Caterpillar_IdleStep and step 1
  *             Caterpillar_PlayMotionChain
- *   action 2  func_005A27C0
- *   action 5  func_005A28E0
+ *   action 2  Caterpillar_SpitShot
+ *   action 5  Caterpillar_RunCrawlAction
  *
  * File 2 has its own versions of most of them, in src. */
 
@@ -18,12 +18,15 @@
 #include "vu0.h"
 #include "gamedecl.h"
 #include "caterpillar.h"
+#include "player_movement.h"
+#include "game_enemies_caterpillar_decls.h"
+#include "game_enemies_caterpillar_file_types.h"
 
 /* match: one more (unused) integer parameter than the callee's definition, so the call leaves a2 = 0 as the original
    does */
 void Caterpillar_SetMotion(Thing *t, s32 motion, s32 unused, f32 start, f32 blend);
 
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
+s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
 
 
 s32 Enemy_IsRunByThisMachine(Thing *t);
@@ -55,19 +58,19 @@ void Caterpillar_WaitAndDropIn(Thing *t) {
         }
         break;
     case 2:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         t->pos[1] += v->slip[1];
         v->slip[1] += t->accel[1];
         if (t->pos[1] < t->floorY) {
             t->act[2]++;
             t->pos[1] = t->floorY;
             Caterpillar_SetMotion(t, 15, 0, 0.0f, 0.0f);
-            clear_active_byte_zero_for_both_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_ClearTrackRestartMarks(&t->actor);
             return;
         }
         break;
     case 3:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         if (t->motionTracks[0].event & 0x40) {
             Caterpillar_ChooseNext(t);
         }
@@ -113,24 +116,18 @@ void Caterpillar_FlinchBack(Thing *t) {
         } else {
             t->act[2]++;
         }
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     case 3:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f)) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
             Caterpillar_ChooseNext(t);
         }
         break;
     }
 }
 
-typedef struct {
-    s16 hp;
-    u8 pad2[0x60 - 2];
-} CatSetHealth;
 extern CatSetHealth D_0071A04C[];
 extern f32 D_00239E48;
-extern f32 D_00239E4C;
-void activate_actor_animation_track_banks(DrawObjFull *o);
 void spawn_yaw_effects_72_73_74(Thing *t);
 
 /* Action 4: dies. It plays the fall motion of its death row, slides back along the hit for a few frames, plays the
@@ -164,7 +161,7 @@ void Caterpillar_DieAndShrink(Thing *t) {
         t->accel[1] = 0.0f;
         t->accel[2] = D_00239E48;
         Caterpillar_SetMotion(t, D_006D7540[v->deathRow].fallMotion, 0, 0.0f, 10.0f);
-        activate_actor_animation_track_banks((DrawObjFull *)t);
+        Actor_SetTrackRestartMarks((DrawObjFull *)t);
         spawn_yaw_effects_72_73_74(t);
         break;
     case 1:
@@ -182,20 +179,20 @@ void Caterpillar_DieAndShrink(Thing *t) {
         }
         break;
     case 3:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f)) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
             t->act[2]++;
             t->timer2 = 20 / gFrameStep;
             Caterpillar_SetMotion(t, D_006D7540[v->deathRow].deadMotion, 0, 0.0f, 5.0f);
         }
         break;
     case 4:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         if (--t->timer2 <= 0) {
             t->act[2]++;
         }
         break;
     case 5:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         t->scale[1] -= D_00239E4C;
         if (t->scale[1] <= 0.0f) {
             t->act[2] = 0x63;
@@ -232,7 +229,7 @@ s32 Caterpillar_TakeHit(Thing *t) {
     sidePtr = &D_006D7542[
         (u16)((u32)(u16)(return_cached_target_bearing_relative((DrawObjFull *)t, D_0023BE60) & 0xC000) >> 14) * 3];
     t->hitWhere = *sidePtr;
-    v->hitAngle = flip_cached_target_bearing_half_turn_and_return_signed16_candidate(t, D_0023BE60);
+    v->hitAngle = Enemy_BearingFromTarget(t, D_0023BE60);
     t->contactFlags |= 1;
     t->noHitTimer = 0xFF;
     t->act[0] = 4;
@@ -242,9 +239,9 @@ s32 Caterpillar_TakeHit(Thing *t) {
     if (t->hp != 0x7FFF) {
         t->hp -= t->damage;
     }
-    gHitEffects[t->parts2[1]](t, 10);
-    clear_class_zero_actor_d2c_word_candidate(D_0023BE60);
-    switch (t->parts2[0]) {
+    gHitEffects[t->hitKind](t, 10);
+    Player_ClearFrameCounterD2C(D_0023BE60);
+    switch (t->hitStrength) {
     case 0:
         t->hp = -1;
         t->hitShape = D_0023A840[1];
@@ -277,11 +274,11 @@ void Caterpillar_WaitCrawlAndRest(Thing *t) {
         if (D_006D6434[0] != t->motionTracks[0].motion) {
             Caterpillar_SetMotion(t, 0, 0, 0.0f, 10.0f);
         } else {
-            tick_actor_animation_tracks_candidate(t, 1.0f);
+            Actor_AdvanceMotionTracks(t, 1.0f);
         }
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         if (--t->timer1 <= 0) {
             t->act[2]++;
             if (D_006D644C[0] != t->motionTracks[0].motion) {
@@ -291,7 +288,7 @@ void Caterpillar_WaitCrawlAndRest(Thing *t) {
         break;
     case 2:
         if (t->act[3] == 0) {
-            D_0023BE6C = tick_actor_animation_tracks_candidate(t, 1.0f);
+            D_0023BE6C = Actor_AdvanceMotionTracks(t, 1.0f);
             if (t->targetDist <= 30.0f) {
                 if (D_0023BE6C != 0) {
                     t->act[2]++;
@@ -301,13 +298,13 @@ void Caterpillar_WaitCrawlAndRest(Thing *t) {
                 }
             }
             if (t->targetHidden != 0) {
-                t->rot[1] = t->rot[1] + periodically_recompute_target_heading_and_return_limited_turn_step_candidate(
+                t->rot[1] = t->rot[1] + Enemy_TurnTowardPos(
                                             t, (SeePos *)t->goalPos, t->turnSpeed, 0xE38, 0);
             } else {
-                t->rot[1] = t->rot[1] + periodically_recompute_target_heading_and_return_limited_turn_step_candidate(
+                t->rot[1] = t->rot[1] + Enemy_TurnTowardPos(
                                             t, (SeePos *)t->goalPos, t->turnSpeed, 0x6AA4, t->unkC84);
             }
-        } else if (tick_actor_animation_tracks_candidate(t, 1.0f)) {
+        } else if (Actor_AdvanceMotionTracks(t, 1.0f)) {
             t->act[2]++;
             Caterpillar_StartIdle(t);
         }

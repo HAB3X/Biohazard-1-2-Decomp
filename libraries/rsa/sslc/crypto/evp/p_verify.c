@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > crypto > evp > p_verify.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > p_verify.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (p_verify.c).
    EVP_VerifyFinal: checks a signature against a copy of the running digest; every failure returns -1. */
 

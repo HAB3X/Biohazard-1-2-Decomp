@@ -3,30 +3,22 @@
 #include "common.h"
 #include "capcom/types_4.h"
 #include "options.h"
+#include "netwk_lobby_screens.h"
+#include "engine_drawing_decls.h"
+#include "online_lobby_friends_and_mail_decls.h"
+#include "msg_lines_f2_decls.h"
 
-extern char D_005F1ED0[], D_005F1ED8[], D_005F1EE0[], D_005F1EE8[];  /* "%s", "<C3>", "1", "<C7>" (two colour tags) */
-
-char *strcpy(char *, const char *);
-char *strcat(char *, const char *);
-char *strstr(const char *, const char *);
-void Text_WidenToDoubleByte();
-void draw_tagged_text_line(s32, s32, char *, s32);
 void func_001B5F00(s32);
-void func_001B5F10(void);
-void func_001B5F20(void);
-void set_font_glyph_sizes(s32, s32);
-void set_second_font_clut(s32);
-void set_second_font_color(u32);
 s32 measure_text_width(char *);
 
 /* Draws a message line; a "%s" in it is replaced by the text "1" (passed through the text converter unless an
    option turns that off), between two wrapper strings.
    File 2 only. */
 void MsgText_DrawLine(s16 x, s16 y, char *msg) {
-    char name[0x10];
-    char word[0x10];
-    char out[0x80];
-    char line[0x80];
+    char name[16];
+    char word[16];
+    char out[128];
+    char line[128];
     char *p;
     char *rest;
 

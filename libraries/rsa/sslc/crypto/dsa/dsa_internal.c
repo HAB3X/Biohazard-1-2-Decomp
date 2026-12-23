@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > crypto > dsa > dsa_internal.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > dsa > dsa_internal.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (dsa_internal.c). DSA_new_internal and DSA_free_internal: the
    default constructor and destructor of the DSA method table. SSL-C adds flags (1 at creation), method_mont_p (a
    Montgomery context, freed with BN_MONT_CTX_free) and moves references after them. */

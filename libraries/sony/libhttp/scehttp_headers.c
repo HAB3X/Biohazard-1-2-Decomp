@@ -1,5 +1,5 @@
-// cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > sony > libhttp > scehttp_headers.c */
+// cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttp_headers.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp.c).
    Request preparation: adds the standard headers a request lacks (recording which in a mask), drops a stale
    Keep-Alive header, and reads the response's Content-Length. */
@@ -226,6 +226,7 @@ int prepare_headers(struct sceHTTPClient *conn, unsigned int *mask) {
     sceHTTPFreeHeaderList(node);
     return 0;
 }
+
 
 /* Returns the value of the Content-Length header of the response, -1 if
    missing or malformed. */

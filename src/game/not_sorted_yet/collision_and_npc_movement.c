@@ -11,7 +11,7 @@
  * sliding along the room's boxes (Grid_ConstrainMove). Zones:
  * Zone_Trigger, Zone_Contains, Zone_CheckFloorSwitches.
  *
- * Computer-run characters: Command_UpdateEndFlags runs one
+ * Computer-run characters: Char_StepComputerRun runs one
  * each frame. Its way of moving is Npc_StepWay, which calls one function per way: 0 stand (Npc_WayStand),
  * 1 walk to a point (Npc_WayWalkTo), and ways 2 to 15 in other files. Also here: breathing (Char_Breathe), the
  * collision sphere (Char_MoveCollSphere),
@@ -36,6 +36,21 @@
 #include "relation.h"
 #include "zone.h"
 #include "item.h"
+#include "alpha_hunter_actions.h"
+#include "char_action_steps.h"
+#include "dog_f1.h"
+#include "enemy_update.h"
+#include "room_change_decls.h"
+#include "room_model_task.h"
+#include "engine_maths_decls.h"
+#include "game_rooms_collision_decls.h"
+#include "game_rooms_objects_decls.h"
+#include "game_player_decls.h"
+#include "game_items_item_actions_decls.h"
+#include "game_not_sorted_yet_decls.h"
+#include "collision_and_npc_movement_decls.h"
+#include "enums/condition.h"
+#include "enums/actor_type.h"
 
 extern DrawObjFull *D_0023BDAC;     /* 0x1F0-byte objects in use */
 extern DrawObjFull *D_0023BDE8;     /* 0xC0-byte objects in use */
@@ -98,18 +113,7 @@ typedef struct {
 
 /* The probes of Grid_ConstrainMove round the next cell
    boundary: blocked (2 and up) or not. */
-#define GRID_BLOCKED(c, q, floor) (RoomObj_ProbeGridFor(c, q, floor) >= 2)
-
-/* The head every character and thing shares. */
-typedef struct {
-    s8 active;
-    s8 visible;
-    u8 type;            /* 0x2: 0 a player, 2 an enemy */
-    u8 unk3[0x141 - 0x3];
-    u8 unk141;          /* 0x141: (a state) */
-    u8 unk142;
-    u8 unk143;          /* 0x143: flags */
-} HitHead;
+#define GRID_BLOCKED(c, q, floor) (Grid_ProbeGridFor(c, q, floor) >= 2)
 
 extern CollGrids gCollGrids;
 extern ObjGrid gRoomGrid;
@@ -119,13 +123,9 @@ s32 filter_collision_record_by_type_masks(CollTri *t, u32 want, u32 skip, s32 op
 s32 Coll_FindNearestTriHit(CollTri **list, const f32 *from,
         const f32 *to, f32 *hitOut, f32 *nrmOut, u8 *kindOut);
 
-void PointToPoint(f32 *out, const f32 *a, const f32 *b);
-s8 RoomObj_GetCell(GridCell *c, const f32 *p);
-s8 RoomObj_ProbeGrid(GridCell *c, const f32 *p);
-s8 RoomObj_ProbeGridFor(GridCell *c, const f32 *p, s8 floor);
-void RoomObj_FindUnder(s8 *floor, const f32 *p);
+s8 Grid_ProbeGrid(GridCell *c, const f32 *p);
+s8 Grid_ProbeGridFor(GridCell *c, const f32 *p, s8 floor);
 s32 Coll_IsPointInTriangle(CollTri *t, const f32 *p);
-s32 convert_collision_header_to_type_bit(u32 info);
 
 /* The step that moves o to to in frames frames (none when it's further than 500: it is put
    there). */
@@ -170,7 +170,7 @@ typedef struct {
     u8 unk38[0xC];
 } WeaponInfo;
 
-/* The motion layers as Char_StepWalkLayer sees them (cf. objmot_f2.c ObjLayer at 0x1E4). */
+/* The motion layers as Char_StepWalkTrack sees them (cf. objmot_f2.c ActorMotionTrack at 0x1E4). */
 typedef struct {
     u8 unk0[0x1E4];
     f32 frame0;         /* 0x1E4: the first layer's frame */
@@ -194,8 +194,6 @@ typedef struct {
     u8 unkE[0x28 - 0xE];
     DrawObjFull *owner; /* 0x28 */
 } HandTask;
-extern s8 D_0048BF88[];
-extern u8 D_00470090[0x6D40];
 extern CharRequest D_00386650[32];
 extern NpcModelScale gNpcModelTable[];  /* per NPC model (from 1) */
 extern f32 D_00239E8C;
@@ -203,58 +201,20 @@ extern f32 D_00239E90;
 extern WeaponInfo gWeapons[];
 
 void register_hit_entry(DrawObjFull *o, s32 a, s32 b);
-void Char_SaveStart(DrawObjFull *o);
-s32 Polygon_ContainsPointInt();
-void dispatch_linked_collision_proxy_callback_from_type_high_bit_candidate(Zone *z);
-s32 Polygon_IsPointInsideOrNear(s32 (*pts)[2], const s32 *p, s32 n, f32 r);
-s32 admit_collision_proxy_by_actor_class_policy_and_local_identity_candidate(Zone *z, DrawObjFull *o);
-s32 RoomObj_IsAtPushSide(Character *o, u8 item);
+void Zone_RunKindCallback(Zone *z);
 void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o, s32 kind);
 void Char_MoveCollSphere(DrawObjFull *o);
 void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b);
-void Command_UpdateEndFlags(DrawObjFull *o);
+void Char_StepComputerRun(DrawObjFull *o);
 void Char_TakePendingHit(DrawObjFull *o);
-s32 Char_CheckZonesAndIdle(DrawObjFull *o);
-void activate_actor_animation_track_banks(DrawObjFull *o);
-s32 Char_DropHeldItems(DrawObjFull *o, s32 a);
 void Char_RunSecondaryAction(DrawObjFull *o);
 void Npc_StepWay(DrawObjFull *o);
 void Npc_WayStand(DrawObjFull *o);
 void Npc_WayWalkTo(DrawObjFull *o);
-void tick_FB7_two_point_approach_using_substate_six_candidate(DrawObjFull *o);
-void tick_FB7_three_explicit_yaw_alignment_and_control_request_completion_candidate(DrawObjFull *o);
-void tick_FB7_four_substate_F_approach_until_full_distance_below_fifty_candidate(DrawObjFull *o);
-void tick_FB7_five_substate_10_approach_until_full_distance_below_fifty_candidate(DrawObjFull *o);
-void tick_FB7_six_interaction_request_and_substate_completion_candidate(DrawObjFull *o);
-void tick_FB7_seven_reverse_point_approach_then_face_away_candidate(DrawObjFull *o);
-void tick_FB7_eight_action_one_48_or_49_with_command_halfword_candidate(DrawObjFull *o);
-void tick_FB7_nine_enter_action_two_and_acknowledge_dispatch_phase_candidate(DrawObjFull *o);
-void tick_FB7_ten_action_two_refresh_then_wait_for_substate_one_candidate(DrawObjFull *o);
-void tick_FB7_eleven_action_two_substate_seven_until_return_to_action_one_candidate(DrawObjFull *o);
-void tick_FB7_twelve_or_fourteen_repeated_target_action_two_sequence_candidate(DrawObjFull *o);
-void tick_FB7_thirteen_align_explicit_command_yaw_and_clear_acknowledgement_candidate(DrawObjFull *o);
-void tick_FB7_fifteen_classify_command_yaw_then_point_steer_substate_six_candidate(DrawObjFull *o);
 u8 Char_GetStepToward(DrawObjFull *o, f32 *to, s16 tol);
 void Char_TurnToward(DrawObjFull *o, s32 a);
-void Char_RunKindStep(DrawObjFull *o);
-s16 func_346C50(f32 *from, f32 *to);
-f32 Char_MapFrameToMotion(DrawObjFull *o, u16 id, s32 c);
+s16 Geom_HeadingTo(const f32 *a, const f32 *b);
 f32 Char_GetStrideFrame(DrawObjFull *o, u16 motion);
-void Player_StepHeldStill(DrawObjFull *o);
-#ifdef NON_MATCHING /* first draft; 73 instructions differ (original: 204) */
-
-/* Per character: the frame ranges of one motion and where they carry over to in another. */
-typedef struct {
-    s16 *ranges; /* (from, to) frame pairs: a range in the old motion, then its new frames */
-    s32 n;
-} PhaseMap;
-
-extern PhaseMap *D_006EFA60[4][4]; /* fine and caution, by walking/running motion pair */
-
-extern PhaseMap *D_00719F00[4][4]; /* danger */
-
-f32 Char_GetMotionEndFrame(DrawObjFull *o, u16 id, s32 c);
-#endif
 s32 Coll_Grid0CellsOnSegment(const f32 *from, const f32 *to, s32 **out);
 s32 Coll_CellTriangleBlocksSegment(CollTri **list, const f32 *from, const f32 *to, u32 kind, u32 a, s32 *which);
 
@@ -284,7 +244,7 @@ void Hit_RollReactionFlag(HitHead *o, void *hit) {
    Both games. */
 void Hit_ChangeReaction3To9(HitHead *o) {
     switch (o->type) {
-    case 2:
+    case ACTOR_TYPE_ENEMY:
     case 3:
         break;
     default:
@@ -346,6 +306,7 @@ s32 Coll_NearestTriangleHitInCell(CollTri **list, const f32 *from, f32 *to, f32 
     return n;
 }
 
+/* match: built at optimization level 4 (109 of 183 words differ without it, checked with tools/try.py). */
 #pragma push
 
 #pragma optimization_level 4
@@ -606,7 +567,7 @@ void Grid_ConstrainMove(f32 *to, f32 *from, f32 *out) {
         *(Vec3f *)out = *(Vec3f *)to;
         return;
     }
-    if (D_0023BF48 != 0 && !(from[1] - gRoomGrid.y <= 50.0f) && RoomObj_GetCell(&cell, from) == 1) {
+    if (D_0023BF48 != 0 && !(from[1] - gRoomGrid.y <= 50.0f) && Grid_GetCell((s32 *)&cell, from) == 1) {
         lift = 1;
         r = 20.0f;
     }
@@ -620,11 +581,11 @@ void Grid_ConstrainMove(f32 *to, f32 *from, f32 *out) {
     e[0] = from[0] + dir[0] * r;
     e[1] = from[1];
     e[2] = from[2] + dir[2] * r;
-    if (RoomObj_ProbeGrid(&cell, e) >= 2) {
+    if (Grid_ProbeGrid(&cell, e) >= 2) {
         best = 10000;
         *(Vec3f *)out = *(Vec3f *)to;
         side = -1;
-        k = RoomObj_AtCell(cell.x, cell.z);
+        k = Grid_AtCell(cell.x, cell.z);
         if (k < 0) {
             return;
         }
@@ -657,7 +618,7 @@ void Grid_ConstrainMove(f32 *to, f32 *from, f32 *out) {
     }
     if (to[0] + r < gRoomGrid.x || !(to[0] - r < gRoomGrid.x + 50.0f * gRoomGrid.w) || to[2] + r < gRoomGrid.z ||
         !(to[2] - r < gRoomGrid.z + 50.0f * gRoomGrid.d)) {
-        if (lift != 0 && RoomObj_ProbeGrid(&cell, to) == 3) {
+        if (lift != 0 && Grid_ProbeGrid(&cell, to) == 3) {
             *(Vec3f *)out = *(Vec3f *)from;
         } else {
             *(Vec3f *)out = *(Vec3f *)to;
@@ -685,7 +646,7 @@ void Grid_ConstrainMove(f32 *to, f32 *from, f32 *out) {
     e[2] = 0.0f;
     e[0] = 0.0f;
     e[1] = q[1] = from[1];
-    RoomObj_FindUnder(&floor, from);
+    Grid_FindUnder(&floor, from);
     dz0 = d0.z;
     do {
         bz = 0.0f;
@@ -974,6 +935,250 @@ s32 Coll_IsLineBlocked(const f32 *from, const f32 *to, s32 kind, s32 skip) {
     return 0;
 }
 
+/* Which side of zone's box (its corners' x and z extent) a character at pos facing yaw reaches first: 2 or 8 for the
+   high or low x side, 1 or 4 for the high or low z side. out gets pos with that side's coordinate moved 50 inside it.
+   A side the facing does not reach counts as 1000 away.
+   Both games. */
+u8 Zone_FindFacedBoxSide(f32 *pos, s32 yaw, Zone *zone, f32 *out) {
+    f32 minX;
+    f32 maxX;
+    f32 minZ;
+    f32 maxZ;
+    f32 v;
+    f32 m[16];
+    f32 dir[3];
+    f32 ahead[3];
+    u8 sideX;
+    u8 sideZ;
+    f32 x;
+    f32 z;
+    f32 dx;
+    f32 dz;
+    f32 tx;
+    f32 tz;
+    f32 ax;
+    f32 az;
+    s32 i;
+
+    *(Vec3 *)out = *(Vec3 *)pos;
+    minX = maxX = zone->corner[0][0];
+    minZ = maxZ = zone->corner[0][1];
+    for (i = 1; i < 4; i++) {
+        if (minX > zone->corner[i][0]) {
+            minX = zone->corner[i][0];
+        }
+        if (maxX < zone->corner[i][0]) {
+            maxX = zone->corner[i][0];
+        }
+        if (minZ > zone->corner[i][1]) {
+            minZ = zone->corner[i][1];
+        }
+        if (maxZ < zone->corner[i][1]) {
+            maxZ = zone->corner[i][1];
+        }
+    }
+    ahead[0] = 0.0f;
+    ahead[1] = 0.0f;
+    ahead[2] = 1.0f;
+    Mtx_SetAngles(0, yaw, 0, (Mat44 *)m);
+    flvecApplyMat33(dir, ahead, m);
+    dx = 0.0f;
+    dz = 0.0f;
+    ax = dir[0];
+    if (ax > 0.0f) {
+        sideX = 2;
+        dx = maxX - pos[0];
+        x = maxX - 50.0f;
+    }
+    if (ax < 0.0f) {
+        sideX = 8;
+        dx = minX - pos[0];
+        x = 50.0f + minX;
+    }
+    az = dir[2];
+    if (az > 0.0f) {
+        sideZ = 1;
+        dz = maxZ - pos[2];
+        z = maxZ - 50.0f;
+    }
+    if (az < 0.0f) {
+        sideZ = 4;
+        dz = minZ - pos[2];
+        z = 50.0f + minZ;
+    }
+    tx = 1000.0f;
+    tz = tx;
+    if (az) {
+        tz = dz / az;
+    }
+    if (ax) {
+        tx = dx / ax;
+    }
+    if (tz > tx) {
+        out[0] = x;
+        return sideX;
+    }
+    out[2] = z;
+    return sideZ;
+}
+
+/* Like Coll_NearestTriangleHitInCell for a sphere of the given radius moving from-to: a triangle of the wanted
+   kinds counts when the segment crosses it, when the segment to radius behind it (along its normal) does, or when
+   one of its edges comes within radius of to. Gives the nearest hit, its normal and kind (0xFF for none), and
+   returns how many triangles counted.
+   Both games. */
+s32 Coll_NearestTriangleHitWithRadius(f32 radius, CollTri **list, const f32 *from, f32 *to, f32 *hit, f32 *normal,
+                                      u32 mask, u32 b, s32 *kind) {
+    f32 p[3];
+    f32 q[3];
+    u8 flag;
+    s32 same;
+    s32 j;
+    s32 found;
+    s32 i;
+    s32 n = 0;
+    CollTri *t;
+    f32 (*v)[3];
+    f32 best = 0.0f;
+    f32 back;
+    f32 d;
+
+    *kind = 0xFF;
+    same = 0;
+    if (from[0] == to[0] && from[1] == to[1] && from[2] == to[2]) {
+        same = 1;
+    }
+    back = -1.0f * radius;
+    for (i = 0; (t = list[i]) != (CollTri *)-1; i++) {
+        found = 0;
+        if (!filter_collision_record_by_type_masks(t, mask, b, 0)) {
+            continue;
+        }
+        if (!same) {
+            flag = 0;
+            if (Coll_SegmentCrossTriangle(t, from, to, p, &flag)) {
+                found = 1;
+            }
+        }
+        if (!found) {
+            Vec3_Scale(q, t->n, back);
+            Vec3_Add(q, q, to);
+            flag = 0;
+            if (Coll_SegmentCrossTriangle(t, from, q, p, &flag)) {
+                found = 1;
+            }
+        }
+        if (!found) {
+            v = t->v;
+            for (j = 0; j < 3; j++) {
+                if (Segment_IsNearPoint(radius, v[j], v[(j + 1) % 3], to, p) == 1) {
+                    found = 1;
+                    break;
+                }
+            }
+        }
+        if (!found) {
+            continue;
+        }
+        if (n) {
+            d = flvecCalcDistance(from, p);
+            if (!(best <= d)) {
+                best = d;
+                normal[0] = t->n[0];
+                normal[1] = t->n[1];
+                normal[2] = t->n[2];
+                hit[0] = p[0];
+                hit[1] = p[1];
+                hit[2] = p[2];
+                *kind = convert_collision_header_to_type_bit(t->info);
+            }
+        } else {
+            normal[0] = t->n[0];
+            normal[1] = t->n[1];
+            normal[2] = t->n[2];
+            hit[0] = p[0];
+            hit[1] = p[1];
+            hit[2] = p[2];
+            best = flvecCalcDistance(from, hit);
+            *kind = convert_collision_header_to_type_bit(t->info);
+        }
+        n++;
+    }
+    return n;
+}
+
+#ifdef VERSION_F2
+/* Copies the source character's matrix into the owner's two matrix slots, scaling the first by a factor that
+   follows the owner's motion frame (motions 0x15E and 0x15F), then moves the second by the source's push turned to
+   its facing.
+   File 2 sets the owner flag of its own job slot.
+   File 2 only. */
+void Task_CopyMatricesScaledByFrame(AnchorJob *job) {
+    Vec3 off = D_006D5490;
+    AnchorOwner *o = job->owner;
+    AnchorSrc *src = job->src;
+    f32 scale = 1.0f;
+    f32 *m;
+    u16 state;
+    f32 frame;
+
+    if (o->state != 0x15E && o->state != 0x15F) {
+        job->step = 0xFF;
+    }
+    switch (job->step) {
+    case 0:
+        job->step++;
+        o->flagsF4[VER(3, job->unk04 & 3)] = 1;
+        src = o->src;
+        job->src = src;
+    case 1:
+        *o->bank->dst[job->slot + 1] = *src->bank->mtx;
+        state = o->state;
+        frame = o->frame;
+        if (state == 0x15E && frame < 24.0f) {
+            if (frame < 18.0f) {
+                job->step = 0xFF;
+                return;
+            }
+            if (frame <= 22.0f) {
+                scale = 0.375f * (frame - 18.0f);
+            } else {
+                scale = 1.5f + -0.25f * (frame - 22.0f);
+            }
+        } else if (state == 0x15F && !(frame <= 4.0f)) {
+            if (frame <= 6.0f) {
+                scale = 1.0f + 0.25f * (frame - 4.0f);
+            } else if (frame <= 10.0f) {
+                scale = 1.5f + -0.375f * (frame - 6.0f);
+            } else {
+                job->step = 0xFF;
+                return;
+            }
+        }
+        if (scale != 1.0f) {
+            flmatScale33((f32 *)o->bank->dst[job->slot + 1], scale);
+        }
+        *o->bank->dst[job->slot] = *src->bank->mtx;
+        flvecRotY(&off.x, kTwoPi * (f32)(s32)src->yaw / 65536.0f);
+        m = (f32 *)o->bank->dst[job->slot];
+        m[12] += off.x * src->push[0];
+        m = (f32 *)o->bank->dst[job->slot];
+        m[13] += off.y * src->push[1];
+        m = (f32 *)o->bank->dst[job->slot];
+        m[14] += off.z * src->push[2];
+        if (o->done != 0) {
+            job->step = 0xFF;
+        }
+        break;
+    default:
+        o->done = 1;
+        o->flagsF4[VER(3, job->unk04 & 3)] = 0;
+        Task_Free(job);
+        break;
+    }
+}
+#endif
+
 /* Returns the entry of the room data's second table for a room model (below 32); 0 for a higher number.
    Both games. */
 u8 resolve_resource_byte_id_table32(u8 model) {
@@ -1017,7 +1222,7 @@ void Zone_CheckFloorSwitches(DrawObjFull *o) {
                 }
                 if (hit) {
                     z->who = o;
-                    dispatch_linked_collision_proxy_callback_from_type_high_bit_candidate(z);
+                    Zone_RunKindCallback(z);
                 }
             }
             z = z->next;
@@ -1042,10 +1247,11 @@ void Shot_DrawAll(void) {
 /* Death (health 0: falls, action 4), then the action's step: actions 3 and up (dying, down)
    on their own, else the usual movement. */
 
+/* NOT USED BY FILE 2: its own is in game/not_sorted_yet/not_sorted_yet_f2.c. */
 /* Runs a computer-run character each frame: starts its down action when its health is 0, takes any pending hit,
    then runs its current action or, while it is free, the step of its way of moving.
    File 1 only. */
-void Command_UpdateEndFlags(DrawObjFull *o) {
+void Char_StepComputerRun(DrawObjFull *o) {
     if (o->hp == 0) {
         switch (o->act[0]) {
         case 3:
@@ -1108,46 +1314,46 @@ void Npc_StepWay(DrawObjFull *o) {
         Npc_WayWalkTo(o);
         break;
     case 2:
-        tick_FB7_two_point_approach_using_substate_six_candidate(o);
+        Npc_WayRunTo(o);
         break;
     case 3:
         tick_FB7_three_explicit_yaw_alignment_and_control_request_completion_candidate(o);
         break;
     case 4:
-        tick_FB7_four_substate_F_approach_until_full_distance_below_fifty_candidate(o);
+        run_step_0f_until_within_50(o);
         break;
     case 5:
-        tick_FB7_five_substate_10_approach_until_full_distance_below_fifty_candidate(o);
+        run_step_10_until_within_50(o);
         break;
     case 6:
-        tick_FB7_six_interaction_request_and_substate_completion_candidate(o);
+        Npc_WayUseZone(o);
         break;
     case 7:
-        tick_FB7_seven_reverse_point_approach_then_face_away_candidate(o);
+        Npc_WayBackAwayTo(o);
         break;
     case 8:
-        tick_FB7_eight_action_one_48_or_49_with_command_halfword_candidate(o);
+        Npc_WayStep48Or49(o);
         break;
     case 9:
-        tick_FB7_nine_enter_action_two_and_acknowledge_dispatch_phase_candidate(o);
+        Npc_WayStartAiming(o);
         break;
     case 10:
-        tick_FB7_ten_action_two_refresh_then_wait_for_substate_one_candidate(o);
+        Npc_WayAimAndFire(o);
         break;
     case 11:
-        tick_FB7_eleven_action_two_substate_seven_until_return_to_action_one_candidate(o);
+        Npc_WayLowerGun(o);
         break;
     case 12:
-        tick_FB7_twelve_or_fourteen_repeated_target_action_two_sequence_candidate(o);
+        Npc_WayFireRepeatedly(o);
         break;
     case 13:
-        tick_FB7_thirteen_align_explicit_command_yaw_and_clear_acknowledgement_candidate(o);
+        Npc_WayTurnToFacing(o);
         break;
     case 14:
-        tick_FB7_twelve_or_fourteen_repeated_target_action_two_sequence_candidate(o);
+        Npc_WayFireRepeatedly(o);
         break;
     case 15:
-        tick_FB7_fifteen_classify_command_yaw_then_point_steer_substate_six_candidate(o);
+        Npc_WayTurnThenRun(o);
         break;
     case 16:
         break;
@@ -1171,14 +1377,14 @@ void Npc_WayStand(DrawObjFull *o) {
             }
         default:
             o->motionKind = 0;
-            o->unk548 &= ~1;
+            o->actionFlags &= ~1;
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
             Char_SaveStart(o);
             Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            activate_actor_animation_track_banks(o);
+            Actor_SetTrackRestartMarks(o);
             Char_RunKindStep(o);
             break;
         case 3:
@@ -1200,7 +1406,7 @@ void Npc_WayStand(DrawObjFull *o) {
 
 /* Turns the character toward its walking goal (kind 2 turns away from it), eased, by at most 1024 angle units a
    frame.
-   File 1 only. */
+   Both games. */
 void Char_TurnToward(DrawObjFull *o, s32 mode) {
     u16 step;
     u16 target;
@@ -1210,15 +1416,15 @@ void Char_TurnToward(DrawObjFull *o, s32 mode) {
     switch (mode) {
     case 0:
         step = 0x400;
-        target = func_346C50(o->pos, o->walkGoal);
+        target = Geom_HeadingTo(o->pos, o->walkGoal);
         break;
     case 1:
         step = 0x400;
-        target = func_346C50(o->pos, o->walkGoal);
+        target = Geom_HeadingTo(o->pos, o->walkGoal);
         break;
     case 2:
         step = 0x400;
-        target = func_346C50(o->pos, o->walkGoal) + 0x7FFF + 1;
+        target = Geom_HeadingTo(o->pos, o->walkGoal) + 0x7FFF + 1;
         break;
     }
     d = (u32)((s16)((target - o->unk92) & 0xFFFF) *
@@ -1236,7 +1442,7 @@ void Char_TurnToward(DrawObjFull *o, s32 mode) {
 
 /* Way 1: walks to the goal (Char_GetStepToward picks the step: 3 when facing it, 1 or 2 turning, 21 turning round),
    then stands once within 20 units.
-   File 1 only. */
+   Both games. */
 void Npc_WayWalkTo(DrawObjFull *o) {
     u8 old = o->act[1];
 
@@ -1301,7 +1507,7 @@ void Npc_WayWalkTo(DrawObjFull *o) {
    left (0xA000 and over), 2 right (under 0x6000), 0x15 turning round.
    Both games. */
 u8 Char_GetStepToward(DrawObjFull *o, f32 *to, s16 tol) {
-    u16 d = func_346C50(o->pos, to) - o->unk92;
+    u16 d = Geom_HeadingTo(o->pos, to) - o->unk92;
 
     if (d >= (u16)-tol || d < (u16)tol) {
         return 3;
@@ -1316,13 +1522,13 @@ u8 Char_GetStepToward(DrawObjFull *o, f32 *to, s16 tol) {
 }
 
 /* (Item zones, kind 0x81) whether o sets the zone off: anyone but a player does; a player
-   when RoomObj_IsAtPushSide says so for the zone's item.
+   when Grid_IsAtPushSide says so for the zone's item.
    Both games. */
 s32 Zone_ItemAllows(Zone *z, DrawObjFull *o) {
-    if (o->type != 0) {
+    if (o->type != ACTOR_TYPE_PLAYER) {
         return 1;
     }
-    return RoomObj_IsAtPushSide(o, ((ItemObj *)z->u.def)->index) != 0;
+    return Grid_IsAtPushSide(o, ((ItemObj *)z->u.def)->index) != 0;
 }
 
 /* Always answers yes (the entry of a step table that has nothing to check).
@@ -1367,6 +1573,7 @@ void Char_Breathe(DrawObjFull *o, f32 s) {
     }
 }
 
+/* NOT USED BY FILE 2: its own is in game/not_sorted_yet/effects_npc_walk_and_room_cells_f2.c. */
 /* While a character's head bone is higher above its feet than a limit, sets the model root's height offset from how
    far it is, scaled by the character's size and gravity value (never below the scaled value).
    File 1 only. */
@@ -1385,12 +1592,12 @@ void Model_AdjustRootY(DrawObjFull *o) {
         return;
     }
     switch (o->type) {
-    case 0:
-    case 1:
+    case ACTOR_TYPE_PLAYER:
+    case ACTOR_TYPE_NPC:
         s = o->gravity * (o->scale[1] / (o->npcModel ? gNpcModelTable[o->npcModel - 1].scale
                 : gCharacterScales[o->character][0]));
         break;
-    case 2:
+    case ACTOR_TYPE_ENEMY:
         s = o->gravity;
         break;
     default:
@@ -1404,6 +1611,18 @@ void Model_AdjustRootY(DrawObjFull *o) {
     FIELD(b->unk4, f32, 0x74) = v;
 }
 #ifdef NON_MATCHING /* first draft; 73 instructions differ (original: 204) */
+/* Per character: the frame ranges of one motion and where they carry over to in another. */
+typedef struct {
+    s16 *ranges; /* (from, to) frame pairs: a range in the old motion, then its new frames */
+    s32 n;
+} PhaseMap;
+
+extern PhaseMap *D_006EFA60[4][4]; /* fine and caution, by walking/running motion pair */
+
+extern PhaseMap *D_00719F00[4][4]; /* danger */
+
+f32 Char_GetMotionEndFrame(DrawObjFull *o, s32 id, u16 which);
+
 
 /* The frame a switch to motion (0x2003, 0x2005, 0x2010, 0x2013) starts on, keeping the stride's
    phase from the current one; else Char_MapFrameToMotion's.
@@ -1453,11 +1672,11 @@ f32 Char_GetStrideFrame(DrawObjFull *o, u16 motion) {
         return Char_MapFrameToMotion(o, motion, 0);
     }
     switch (o->condition) {
-    case 0:
-    case 1:
+    case CONDITION_FINE:
+    case CONDITION_CAUTION:
         m = D_006EFA60[0][to + from * 4];
         break;
-    case 2:
+    case CONDITION_DANGER:
         m = D_00719F00[0][to + from * 4];
         break;
     case 3:
@@ -1517,6 +1736,7 @@ void Task_HideTakenItem(HandTask *t) {
     }
 }
 
+/* match: built at optimization level 4 (101 of 106 words differ without it, checked with tools/try.py). */
 #pragma push
 
 #pragma optimization_level 4
@@ -1547,10 +1767,10 @@ void Char_MoveCollSphere(DrawObjFull *o) {
         return;
     }
     thing = 0;
-    if (o->type == 2) {
+    if (o->type == ACTOR_TYPE_ENEMY) {
         thing = 1;
     }
-    if (query_swept_sphere_grid_and_collect_contacts_candidate(sph[3], from, to, n, push, q, o->collMask, o->collMask2
+    if (Coll_SweepSphereContacts(sph[3], from, to, n, push, q, o->collMask, o->collMask2
 , thing)) {
         to[0] += push[0];
         to[2] += push[2];
@@ -1581,7 +1801,7 @@ void register_hit_entry(DrawObjFull *o, s32 a, s32 b) {
 
 /* Sets off the trigger zone that a character or enemy of the given kind steps into at a position (the first by its
    order number, within 200 units below to its bottom); r is the reach for the round zones.
-   File 1 only. */
+   Both games. */
 #ifdef NON_MATCHING   /* close: s-register choices; one store through a pointer */
 void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o, s32 kind) {
     u8 k = kind;
@@ -1661,7 +1881,7 @@ void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o, s32 kind) {
             }
             break;
         case 0x80:
-            if (!Polygon_IsPointInsideOrNear(z, xz, 4, r)) {
+            if (!Polygon_IsPointInsideOrNear(z->corner, xz, r, 4)) {
                 z = z->next;
                 continue;
             }
@@ -1671,7 +1891,7 @@ void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o, s32 kind) {
                 z = z->next;
                 continue;
             }
-            if (!Polygon_IsPointInsideOrNear(z, xz, 4, r)) {
+            if (!Polygon_IsPointInsideOrNear(z->corner, xz, r, 4)) {
                 z = z->next;
                 continue;
             }
@@ -1719,7 +1939,7 @@ void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o, s32 kind) {
     if (best != NULL) {
         best->who = o;
         best->unk3E = kind;
-        dispatch_linked_collision_proxy_callback_from_type_high_bit_candidate(best);
+        Zone_RunKindCallback(best);
     }
 }
 #endif
@@ -1757,7 +1977,7 @@ s32 Zone_Contains(Zone *z, f32 *p) {
 
 /* Sets up the parts of a room item by its id (four ids have their own part numbers).
    Both games. */
-void func_005AE8E0(ItemObj *o) {
+void Item_SpawnSlotEffects(ItemObj *o) {
     switch (o->id) {
     case 0x6E:
         Eff_SpawnAtItemSlotOffset(o, 0, 0xBF);
@@ -1782,7 +2002,7 @@ s32 Char_StepAlwaysZero(DrawObjFull *o) {
 /* Tells whether a player's character started a zone action or an idle action.
    File 1 only. */
 s32 Char_TryZoneOrIdleAction(DrawObjFull *o) {
-    if (o->type == 0 && Char_CheckZonesAndIdle(o) != 0) {
+    if (o->type == ACTOR_TYPE_PLAYER && Char_CheckZonesAndIdle(o) != 0) {
         return 1;
     }
     return 0;
@@ -1853,10 +2073,10 @@ void Eff_StepBonePeriodicD0(Obj250L *fxIn) {
             mtx = *bones[15];
             flmatGetTrans(e->pos, (f32 *)bones[15]);
             flvecApplyMat33(&off.x, &off.x, mtx.m);
-            func_003404F0(e->pos, e->pos, &off.x);
+            Vec3_Add(e->pos, e->pos, &off.x);
             e->step++;
             e->timer = 0;
-            spawn_random_resource_periodic_effect_and_update_packed_cycle_candidate(e->pos, &e->packed);
+            Effect_SpawnGlint(e->pos, &e->packed);
         }
         break;
     case 2:
@@ -1978,7 +2198,7 @@ u8 Char_StepDirectionalPose(DrawObjFull *actor, f32 speed) {
     f32 *blend;
     f32 w;
 
-    dispatch_actor_category_cleanup_candidate(actor, speed);
+    Actor_RunMotionEvents(actor, speed);
     for (i = 0; i < o->layerCount; i++) {
         o->curRoot = o->prevRoot;
         blend = &o->layers[i].blend;
@@ -1991,12 +2211,12 @@ u8 Char_StepDirectionalPose(DrawObjFull *actor, f32 speed) {
         }
         *blend = 1.0f - w;
     }
-    advance_and_evaluate_actor_animation_channel_in_bank_candidate(actor, 1, speed, 1);
-    advance_and_evaluate_actor_animation_channel_in_bank_candidate(actor, 0, speed, 1);
-    advance_and_evaluate_actor_animation_channel_in_bank_candidate(actor, 1, speed, 0);
-    done = advance_and_evaluate_actor_animation_channel_in_bank_candidate(actor, 0, speed, 0);
-    blend_actor_primary_and_secondary_channel_nodes_candidate(actor, 1, o->layers[1].blend, 1.0f - o->layers[1].blend);
-    blend_actor_primary_and_secondary_channel_nodes_candidate(actor, 0, o->layers[0].blend, 1.0f - o->layers[0].blend);
+    Actor_AdvanceTrackAndEvaluate(actor, 1, speed, 1);
+    Actor_AdvanceTrackAndEvaluate(actor, 0, speed, 1);
+    Actor_AdvanceTrackAndEvaluate(actor, 1, speed, 0);
+    done = Actor_AdvanceTrackAndEvaluate(actor, 0, speed, 0);
+    Actor_BlendTracks(actor, 1, o->layers[1].blend, 1.0f - o->layers[1].blend);
+    Actor_BlendTracks(actor, 0, o->layers[0].blend, 1.0f - o->layers[0].blend);
     consume_model_root_translation_delta(actor, *o->model);
     for (i = 0; i < o->layerCount; i++) {
         o->layers[i].flags = 0;

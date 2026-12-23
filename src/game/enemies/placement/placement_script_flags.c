@@ -8,15 +8,14 @@
 #include "script.h"
 #include "game.h"
 #include "gamedecl.h"
+#include "game_enemies_placement_decls.h"
 
-void apply_eight_text_bank_auxiliary_bit_commands_except_selector_two_candidate(s32 mode, s32 n);
-void set_scene_auxiliary_work_bit_by_signed_index_candidate(s32 n);
-void clear_scene_auxiliary_work_bit_by_signed_index_candidate(s32 n);
+void Room_ApplyScriptFlagRow(s32 mode, s32 n);
 
 /* Goes through row n of the table the room's messages start with: eight script flags, each switched on (bit 15
    set), off, or left (0xFFFF). Mode 2 does nothing.
    Both games. */
-void apply_eight_text_bank_auxiliary_bit_commands_except_selector_two_candidate(s32 mode, s32 n) {
+void Room_ApplyScriptFlagRow(s32 mode, s32 n) {
     u16 *p;
     s32 i;
     s32 v;
@@ -50,8 +49,8 @@ void apply_eight_text_bank_auxiliary_bit_commands_except_selector_two_candidate(
    Both games. */
 void set_or_clear_auxiliary_spk_bit(s32 n, s32 on) {
     if (on) {
-        set_scene_auxiliary_work_bit_by_signed_index_candidate(n);
+        set_bit_in_719628(n);
     } else {
-        clear_scene_auxiliary_work_bit_by_signed_index_candidate(n);
+        clear_bit_in_719628(n);
     }
 }

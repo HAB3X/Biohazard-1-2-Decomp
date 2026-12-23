@@ -1,5 +1,6 @@
 /* FILE 2 ONLY | game > scripts > scripts_12_f2.c */
-/* Scripts. */
+/* File 2 room script conditions and ops (a coin toss, room objects, reactions, taking items, partners) and
+   the steps of scripted actors that walk a route. */
 
 #include "common.h"
 #include "object.h"
@@ -17,57 +18,53 @@
 #include "vu0.h"
 #include "enemy.h"
 #include "motionm.h"
+#include "thanatos.h"
+#include "script_range_step.h"
+#include "game_items_inventory_decls.h"
+#include "game_scripts_decls.h"
+#include "shared_decls.h"
+#include "shared_types.h"
+#include "actor_step.h"
+#include "src/game/game_flow/room_change/game_phases.h"
+#include "menus_in_game_decls.h"
+#include "game_enemies_thanatos_decls.h"
+#include "enums/scenario.h"
 
-s8 func_0058AC30(u8 room, u16 id);
 extern s8 D_397B20[][4];    /* per id: [3] its room object, -1 for none */
 extern RoomObjRec gRoomObjects[];
 extern u32 D_24AFCC;
-extern DrawObjFull gPlayers[];
 
 typedef struct {
     s32 packed; /* 0x00: a base flag in the low byte and a random span in the high byte */
     s32 want; /* 0x04 */
 } FlagRandOp;
-extern u8 D_0048AE10[];
 s32 Char_IsOutOfGame(ActorF2 *a, s32 x);
 extern u8 D_47C804[];
 extern u8 D_47C805[];
 extern u8 D_47C806[];
-void destroy_first_matching_inventory_content(DrawObjFull *player, u16 item);
+void Char_ConsumeItemById(DrawObjFull *player, u16 item);
 
-s32 Thing_PickTarget(Thing *t, s32 a);
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-void clear_active_byte_zero_for_both_actor_animation_track_banks(Thing *t);
-void PlayerFlag_Put(s32 id, s32 on, u8 player);
+s32 Enemy_PickTarget(Thing *t, s32 a);
+s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
 void func_006D36F0(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
-void func_006D3980(Thing *t);
+void Enemy_RecoverFromHit(Thing *t);
 void func_006D3B60(Thing *t);
-void Thanatos_PickSpottedAction(Thing *t);
 
 extern void (*D_0074DA90[])(Thing *);
 extern void (*D_0074C878[])(Thing *);
 
-extern EnemySet gEnemySets[];
-void *lookup_record_route_sequence_for_type_bank_and_selector_candidate(void *rec);
-void advance_record_route_cursor_and_wrap_at_negative_sentinel_candidate(void *rec, void *seq);
-void Enemy_PickRoutePoint(Vec3 *out, s32 node, s32 scen);
-void update_actor_record_position_from_resolved_interaction_descriptor_candidate(Thing *t, void *b, s32 c, s16 d);
-extern u32 gEventFlags[];
-s32 dispatch_interaction_update_mode_zero_through_five_adapter_candidate(s32 mode, s32 id, Thing *t);
-extern s16 D_0070951C[];
+void *EnemySet_FindRouteList(void *rec);
+void EnemySet_AdvanceRouteCursor(void *rec, void *seq);
+void Enemy_PickRoutePoint(void *out, s32 node, s32 scen);
+s32 Char_StartDoorOrPose(s32 mode, s32 id, Thing *t);
 extern Thing *D_0023C028;
-s32 Thing_IsInView(Thing *t, f32 *to, u32 range);
-void func_006C4410(Thing *t);
+void Thanatos_ChooseNext(Thing *t);
 void Enemy_ForgetTargets(Thing *t);
 
-extern u8 gFrameStep;
-s32 func_006D57E0();
-void Char_DropHeldItems(DrawObjFull *p, s32 a);
+s32 Enemy_IsInBusyAction();
 
 extern s16 D_0024B2A4;
 extern u8 D_0024B29C;
-extern s16 D_0023B3D0[4];
-extern u8 gFrameStep;
 extern u8 D_0074DB10[][4];
 
 s32 func_006D4380(Thing *t);
@@ -76,13 +73,7 @@ s8 func_006DE4B0(Thing *t);
 s32 func_006DE5A0(Thing *t);
 
 /* The code menu's work: which digit is selected, and the digits. */
-typedef struct {
-    u8 unk0[0x12];
-    s16 cursor;         /* 0x12 */
-    s16 digit[4];       /* 0x14 */
-} CodeMenu;
 
-extern u8 *D_0070E2A4[];
 extern u8 D_24A388[2];
 extern u8 D_24A38C[2];
 
@@ -99,7 +90,7 @@ void f2_func_005521B0(s32 a, f32 *m, Vec3 *pos, s32 id);
 /* Script condition: skips the following block unless a coin toss with random stream args[0] comes up 1 (0 when args[1]
    is 0); returns 2 when it skips.
    File 2 only. */
-s32 func_0066C340(s32 *args) {
+s32 Scr_IfCoinToss(s32 *args) {
     s32 n = args[0];
     s32 v = args[1];
 
@@ -118,10 +109,11 @@ s32 func_0066C340(s32 *args) {
     return 0;
 }
 
-/* Script op: tests an event flag, picked by the low byte plus a random part within the high byte's mask, against the
+/* Scr_IfRandomFlag: room script command if random flag.
+   Script op: tests an event flag, picked by the low byte plus a random part within the high byte's mask, against the
    setting at +4; skips the next block and returns 2 when they differ.
    File 2 only. */
-s32 func_0066D8C0(FlagRandOp *op) {
+s32 Scr_IfRandomFlag(FlagRandOp *op) {
     s32 packed;
     s32 roll;
     s32 want;
@@ -144,10 +136,11 @@ s32 func_0066D8C0(FlagRandOp *op) {
     return 0;
 }
 
-/* Script condition: skips the following block unless the room object of id args[0] exists, has args[4] as its unk2 and
+/* Scr_IfRoomPart: room script command if room part.
+   Script condition: skips the following block unless the room object of id args[0] exists, has args[4] as its unk2 and
    is without flag 2; returns 2 when it skips.
    File 2 only. */
-s32 func_00670100(s8 *args) {
+s32 Scr_IfRoomPart(s8 *args) {
     s32 x;
     s32 a = args[0];
     s8 k = args[4];
@@ -168,7 +161,7 @@ s32 func_00670100(s8 *args) {
 /* Script condition: skips the following block when the id args[0] has no room object; when args[4] is 0, when it has
    one without flag 2; returns 2 when it skips.
    File 2 only. */
-s32 func_006701C0(s8 *args) {
+s32 Script_IfGridPresent(s8 *args) {
     s32 x;
     s32 a = args[0];
     u8 v = args[4];
@@ -225,10 +218,11 @@ s32 func_00671D60(s32 *args) {
     return 0;
 }
 
-/* Script op: goes on when every player is in the game (args[0] set) or when some player is out of it (args[0] 0);
+/* Scr_IfAllPlayersIn: room script command if all players in.
+   Script op: goes on when every player is in the game (args[0] set) or when some player is out of it (args[0] 0);
    otherwise skips the next block and returns 2.
    File 2 only. */
-s32 func_00672E50(s32 *op) {
+s32 Scr_IfAllPlayersIn(s32 *op) {
     s32 i;
     s32 any;
 
@@ -278,7 +272,7 @@ s32 Scr_IfOurKind(u32 *args) {
 /* Script condition: skips the following block unless our character has status 0x20 (when args[0] is 0: unless it has
    not); returns 2 when it skips.
    File 2 only. */
-s32 func_006736A0(s32 *args) {
+s32 Script_IfPlayerStatus20(s32 *args) {
     s32 v = args[0];
 
     gScript.ifDepth[(u8)gScript.cur]++;
@@ -296,17 +290,18 @@ s32 func_006736A0(s32 *args) {
     return 0;
 }
 
-/* Script condition: skips the following block unless an item args[4] lies in room args[0] (when args[8] is 0: unless
+/* Scr_IfItemInRoom: room script command if item in room.
+   Script condition: skips the following block unless an item args[4] lies in room args[0] (when args[8] is 0: unless
    none does); returns 2 when it skips.
    File 2 only. */
-s32 func_006741B0(u8 *args) {
+s32 Scr_IfItemInRoom(u8 *args) {
     u8 room = args[0];
     u16 id = *(u16 *)(args + 4);
     s32 v = *(s32 *)(args + 8);
     s8 n;
 
     gScript.ifDepth[(u8)gScript.cur]++;
-    n = func_0058AC30(room, id);
+    n = RoomItem_CountInRoom(room, id);
     if (v != 0) {
         if (n <= 0) {
             Script_SkipFalseIf();
@@ -323,28 +318,29 @@ s32 func_006741B0(u8 *args) {
 
 /* Script op: takes item args[1] from the inventory of player args[0] (the local player when it is 4).
    File 2 only. */
-s32 f2_func_00674260(s32 *args) {
+s32 Script_RemoveItemFromPlayer(s32 *args) {
     s32 who = args[0];
     s32 item = args[1];
 
     if (who == 4) {
         who = gGamePlayerNo[0];
     }
-    destroy_first_matching_inventory_content(&gPlayers[who], (u16)item);
+    Char_ConsumeItemById(&gPlayers[who], (u16)item);
     return 0;
 }
 
-/* Once past its first phase, an actor with unkD65 clear that finds a target goes on to Thanatos_PickSpottedAction; otherwise runs
+/* Once past its first phase, an actor with unkD65 clear that finds a target goes on to Thanatos_PickSpottedAction;
+   otherwise runs
    the handler for its substate and, outside scenes 0x15 to 0x17, sets player flag 0x50.
    File 2 only. */
-void func_006D09B0(Thing *t) {
-    if (t->act[2] != 0xFF && t->act[2] != 0 && t->unkD65 == 0 && Thing_PickTarget(t, 0xFA)) {
+void Thanatos_StepMain(Thing *t) {
+    if (t->act[2] != 0xFF && t->act[2] != 0 && t->unkD65 == 0 && Enemy_PickTarget(t, 0xFA)) {
         Thanatos_PickSpottedAction(t);
         return;
     }
     t->parts[33] |= 1;
     D_0074C878[t->act[1]](t);
-    if (gOptions.scenario < 0x15 || gOptions.scenario > 0x17) {
+    if (gOptions.scenario < SCENARIO_SHOWDOWN_1 || gOptions.scenario > SCENARIO_SHOWDOWN_3) {
         PlayerFlag_Put(0x50, 1, 0);
     }
 }
@@ -355,20 +351,20 @@ void func_006D35A0(Thing *t, s8 a, void *b) {
     void *seq;
     Vec3 pt;
 
-    seq = lookup_record_route_sequence_for_type_bank_and_selector_candidate(&gEnemySets[t->set]);
+    seq = EnemySet_FindRouteList(&gEnemySets[t->set]);
     if (seq != NULL) {
-        advance_record_route_cursor_and_wrap_at_negative_sentinel_candidate(&gEnemySets[t->set], seq);
+        EnemySet_AdvanceRouteCursor(&gEnemySets[t->set], seq);
     }
-    Enemy_PickRoutePoint(&pt, a, (s8)t->scenario);
-    update_actor_record_position_from_resolved_interaction_descriptor_candidate(t, b, 0x23,
+    Enemy_PickRoutePoint(&pt, a, (s8)t->room);
+    EnemySet_MoveThroughLinkAndTell(t, b, 0x23,
         (s16)(random_number(1) & 7));
 }
 
-/* Puts the actor at the fixed position and heading of scenarios 0x51, 0x53, 0x56 and 0x5B (two of them by an event
-   flag) and returns 0 or 1; any other scenario dispatches the interaction update and returns 2.
+/* Puts the actor at the fixed position and heading of rooms 0x51, 0x53, 0x56 and 0x5B (two of them by an event
+   flag) and returns 0 or 1; any other room dispatches the interaction update and returns 2.
    File 2 only. */
 s32 Thanatos_PlaceAtRoomEntry(Thing *t, u8 id) {
-    switch (t->scenario) {
+    switch (t->room) {
     case 0x51:
         t->pos[0] = 6945.0f;
         t->pos[1] = 0.0f;
@@ -408,7 +404,7 @@ s32 Thanatos_PlaceAtRoomEntry(Thing *t, u8 id) {
         t->rot[1] = 0;
         return 1;
     default:
-        dispatch_interaction_update_mode_zero_through_five_adapter_candidate(2, (u8)(id - 0x10), t);
+        Char_StartDoorOrPose(2, (u8)(id - 0x10), t);
         return 2;
     }
 }
@@ -416,7 +412,7 @@ s32 Thanatos_PlaceAtRoomEntry(Thing *t, u8 id) {
 /* Waits 180 frames (scaled by the frame rate), then sets the actor up again; outside scenes 0x15 to 0x17 it keeps
    player flag 0x50 set.
    File 2 only. */
-void func_006D3F40(Thing *t) {
+void Thanatos_WaitThenChooseNext(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -424,24 +420,24 @@ void func_006D3F40(Thing *t) {
         break;
     case 1:
         if (--t->timer0 <= 0) {
-            func_006C4410(t);
+            Thanatos_ChooseNext(t);
             Enemy_ForgetTargets(t);
         }
         break;
     }
-    tick_actor_animation_tracks_candidate(t, 1.0f);
-    if (gOptions.scenario < 0x15 || gOptions.scenario > 0x17) {
+    Actor_AdvanceMotionTracks(t, 1.0f);
+    if (gOptions.scenario < SCENARIO_SHOWDOWN_1 || gOptions.scenario > SCENARIO_SHOWDOWN_3) {
         PlayerFlag_Put(0x50, 1, 0);
     }
 }
 
-/* When func_006D57E0 allows it, measures the way from the actor to the saved position (0xCBC) and the turn to the saved
-   heading. Returns 1 when the position is within 500, with byte 0xCE2 set to 0 up to 200 and to 1 beyond.
+/* When Enemy_IsInBusyAction allows it, measures the way from the actor to the saved position (0xCBC) and the turn to
+   the saved heading. Returns 1 when the position is within 500, with byte 0xCE2 set to 0 up to 200 and to 1 beyond.
    File 2 only. */
-s32 func_006D5740(ActorF2 *a) {
+s32 Enemy_CheckNearSavedPoint(ActorF2 *a) {
     f32 len;
 
-    if (func_006D57E0() != 0) {
+    if (Enemy_IsInBusyAction() != 0) {
         Vec3_Sub(a->unkCC8, a->unkCBC, a->pos);
         len = flvecCalcLength(a->unkCC8);
         a->unkCD8 = a->unkCD6 - a->rot[1];
@@ -460,7 +456,7 @@ s32 func_006D5740(ActorF2 *a) {
 
 /* Script op: for each computer-controlled partner sets the word at 0x1050 to 1 when args[0] is 1, else to 0.
    File 2 only. */
-s32 func_006D9610(s32 *args) {
+s32 Script_SetPlayerFlag1050(s32 *args) {
     ActorF2 *row;
     s32 i;
     s32 mode = args[0];
@@ -478,10 +474,11 @@ s32 func_006D9610(s32 *args) {
     return 0;
 }
 
-/* Script command: takes partner args[0] out of the game, leaving behind what it holds; nothing for a person's
+/* Scr_RemovePartner: room script command remove partner.
+   Script command: takes partner args[0] out of the game, leaving behind what it holds; nothing for a person's
    character. Returns 0.
    File 2 only. */
-s32 func_006D9870(u32 *args) {
+s32 Scr_RemovePartner(u32 *args) {
     DrawObjFull *p = &gPlayers[args[0]];
 
     if (p->active == 0 || p->isNpc == 0) {
@@ -494,9 +491,9 @@ s32 func_006D9870(u32 *args) {
     return 0;
 }
 
-/* Waits out the actor's timer in its current motion, then runs func_006D3980.
+/* Waits out the actor's timer in its current motion, then runs Enemy_RecoverFromHit.
    File 2 only. */
-void func_006DA580(Thing *t) {
+void Enemy_StepWaitThenAct(Thing *t) {
     t->moveFlags = 0xB;
     t->noHitTimer = 0xFF;
     t->noFloor = 1;
@@ -506,18 +503,18 @@ void func_006DA580(Thing *t) {
             t->act[2]++;
             t->act[3] = 0;
             FIELD(t, u8, 0xC48) = 0;
-            func_006D3980(t);
+            Enemy_RecoverFromHit(t);
         }
         break;
     }
-    tick_actor_animation_tracks_candidate(t, 1.0f);
+    Actor_AdvanceMotionTracks(t, 1.0f);
 }
 
 /* Once past its first phase, an actor with unkD65 clear that finds a target goes on to func_006D3B60; otherwise sets
    bit 0 of the byte at 0x115 and runs the handler for its substate.
    File 2 only. */
 void func_006DB4C0(Thing *t) {
-    if (t->act[2] != 0xFF && t->act[2] != 0 && t->unkD65 == 0 && Thing_PickTarget(t, 0xFA)) {
+    if (t->act[2] != 0xFF && t->act[2] != 0 && t->unkD65 == 0 && Enemy_PickTarget(t, 0xFA)) {
         func_006D3B60(t);
         return;
     }
@@ -526,7 +523,7 @@ void func_006DB4C0(Thing *t) {
 }
 
 /* Motion step (act[2] 0xFF, 0 to 3): starts motion 5 or 0x19/0x1A by the motion now playing and act[1], waits for the
-   animation and the view check, then hands over to func_006D3980.
+   animation and the view check, then hands over to Enemy_RecoverFromHit.
    File 2 only. */
 void func_006D1360(Thing *t) {
     switch (t->act[2]) {
@@ -552,19 +549,19 @@ void func_006D1360(Thing *t) {
         ((ActorF2 *)t)->contactFlags |= 1;
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f)) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
             t->act[2]++;
             func_006D36F0(t, t->act[1] == 0 ? 0x19 : 0x1A, 0, 0.0f, 10.0f);
         }
         break;
     case 2:
-        if (Thing_IsInView(t, D_0023C028->pos, 0x1554)) {
+        if (Enemy_IsInView(&t->actor, D_0023C028->pos, 0x1554)) {
             t->act[2] = 2;
             ((ActorF2 *)t)->timer0 = -1;
         }
     case 3:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f)) {
-            func_006D3980(t);
+        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
+            Enemy_RecoverFromHit(t);
         }
         break;
     }
@@ -582,11 +579,11 @@ void func_006DCF50(Thing *t) {
         t->act[2] = 1;
         t->parts[33] |= 1;
         func_006D36F0(t, 5, 0, 0.0f, 5.0f);
-        clear_active_byte_zero_for_both_actor_animation_track_banks(t);
+        Actor_ClearTrackRestartMarks(t);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f)) {
-            func_006D3980(t);
+        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
+            Enemy_RecoverFromHit(t);
         }
         break;
     }
@@ -629,7 +626,7 @@ s32 func_006D4380(Thing *t) {
 /* Motion events of the other variants of things of kind 0x2B (MotionEvents_006C5480): the sounds and attacks of each
    motion as its listed frames pass.
    File 2 only. */
-void dispatch_actor_703300_motion_frame_audio_and_event_crossings_candidate(MotionActor *t, f32 speed) {
+void MotionActor_PlayFrameSounds(MotionActor *t, f32 speed) {
     switch ((u16)t->layers[0].motion) {
     case 0xD2:
         Enemy_PlayVariedSoundAtFrame(0x38, t, 0, 1, speed);
@@ -640,34 +637,34 @@ void dispatch_actor_703300_motion_frame_audio_and_event_crossings_candidate(Moti
         Enemy_PlayVariedSoundAtFrame(0x2A, t, 0, 1, speed);
         break;
     case 0xCB:
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x14, t, 0, 0x6E, speed);
+        set_flag_or_sound_on_frame_crossing(0x14, t, 0, 0x6E, speed);
         Enemy_PlayVariedSoundAtFrame(0x16, t, 7, 0, speed);
         break;
     case 0x136:
         Enemy_PlayVariedSoundAtFrame(0x24, t, 3, 0, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x3C, t, 0, 0x83, speed);
+        set_flag_or_sound_on_frame_crossing(0x3C, t, 0, 0x83, speed);
         break;
     case 0x137:
         Enemy_PlayVariedSoundAtFrame(0, t, 2, 0, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(8, t, 2, 0, speed);
+        set_flag_or_sound_on_frame_crossing(8, t, 2, 0, speed);
         break;
     case 0x140:
         Enemy_PlayVariedSoundAtFrame(0, t, 0x33, 1, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x32, t, 0, 0x7A, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x32, t, 0, 0x7E, speed);
+        set_flag_or_sound_on_frame_crossing(0x32, t, 0, 0x7A, speed);
+        set_flag_or_sound_on_frame_crossing(0x32, t, 0, 0x7E, speed);
         Enemy_PlayVariedSoundAtFrame(0x38, t, 8, 0, speed);
         Enemy_PlayVariedSoundAtFrame(0x46, t, 0, 1, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x48, t, 2, 0, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x5E, t, 0, 0x7A, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x5E, t, 0, 0x7E, speed);
+        set_flag_or_sound_on_frame_crossing(0x48, t, 2, 0, speed);
+        set_flag_or_sound_on_frame_crossing(0x5E, t, 0, 0x7A, speed);
+        set_flag_or_sound_on_frame_crossing(0x5E, t, 0, 0x7E, speed);
         Enemy_PlayVariedSoundAtFrame(0x6C, t, 8, 0, speed);
         Enemy_PlayVariedSoundAtFrame(0x70, t, 0, 1, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x7C, t, 2, 0, speed);
+        set_flag_or_sound_on_frame_crossing(0x7C, t, 2, 0, speed);
         break;
     case 0x141:
         Enemy_PlayVariedSoundAtFrame(0, t, 0x33, 1, speed);
         Enemy_PlayVariedSoundAtFrame(0x2E, t, 8, 0, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x5E, t, 0, 0x7C, speed);
+        set_flag_or_sound_on_frame_crossing(0x5E, t, 0, 0x7C, speed);
         Enemy_PlayVariedSoundAtFrame(0x6C, t, 0xC, 0, speed);
         break;
     case 0x190:
@@ -701,7 +698,7 @@ void dispatch_actor_703300_motion_frame_audio_and_event_crossings_candidate(Moti
 
 /* Builds the four entries of the code menu's table: a mark that shows the selected one and a glyph for each digit.
    File 2 only. */
-void func_006DFF00(CodeMenu *m) {
+void CodeMenu_BuildEntries(CodeMenu *m) {
     s32 i;
     u8 *tbl;
     u8 *e;
@@ -734,7 +731,7 @@ void func_006DFF00(CodeMenu *m) {
 
 /* Starts effect 3 at the position chosen by the job's first value, then ends the job.
    File 2 only. */
-void func_006E4480(EffectJob *job) {
+void EffectJob_SpawnAtPosition(EffectJob *job) {
     f32 m[16];
     Vec3 pos[1];
 

@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > drawcb.h */
 #ifndef DRAWCB_H
 #define DRAWCB_H
 

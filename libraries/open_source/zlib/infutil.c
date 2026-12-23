@@ -1,4 +1,4 @@
-/* BOTH GAMES | libraries > open source > zlib > infutil.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > open source > zlib > infutil.c */
 /* NETWK.BIN: zlib 1.1.4's copy out of the inflate window, and its checksum.
  *
  * zlib 1.1.4, infutil.c and adler32.c. Copyright (C) 1995-2002 Mark Adler. For conditions of distribution and use, see

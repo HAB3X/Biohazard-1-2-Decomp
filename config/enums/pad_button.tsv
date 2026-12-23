@@ -1,0 +1,32 @@
+#: flags PadButton
+#: existing capcom/pad_2.h
+#: radix hex
+#: about The game's button bits: PadState.held, pressed, released and repeat (gPadState), which PadState_Update builds
+#: about from the pad library's bits. They are named for the buttons of the default configuration. The names are the
+#: about ones include/capcom/pad_2.h already defines; this family lets the lint write them where a bare mask is tested.
+#: field PadState held
+#: field PadState prevHeld
+#: field PadState pressed
+#: field PadState released
+#: field PadState repeat
+#: field =gPadState held
+#: field =gPadState pressed
+#: field =gPadState released
+#: field =gPadState repeat
+value	name	games	confidence	evidence
+0x0001	PAD_R3	both	proven	include/capcom/pad_2.h (PadState_Update builds it from the pad library's bit for that button)
+0x0002	PAD_L3	both	proven	include/capcom/pad_2.h (PadState_Update builds it from the pad library's bit for that button)
+0x0004	PAD_L2	both	proven	include/capcom/pad_2.h (PadState_Update builds it from the pad library's bit for that button)
+0x0008	PAD_L1	both	proven	include/capcom/pad_2.h (PadState_Update builds it from the pad library's bit for that button)
+0x0010	PAD_R2	both	proven	include/capcom/pad_2.h (PadState_Update builds it from the pad library's bit for that button)
+0x0020	PAD_CIRCLE	both	proven	include/capcom/pad_2.h (PadState_Update builds it from the pad library's bit for that button)
+0x0040	PAD_CROSS	both	proven	include/capcom/pad_2.h (PadState_Update builds it from the pad library's bit for that button)
+0x0080	PAD_R1	both	proven	include/capcom/pad_2.h (PadState_Update builds it from the pad library's bit for that button)
+0x0100	PAD_TRIANGLE	both	proven	include/capcom/pad_2.h (PadState_Update builds it from the pad library's bit for that button)
+0x0200	PAD_SQUARE	both	proven	include/capcom/pad_2.h (PadState_Update builds it from the pad library's bit for that button)
+0x0400	PAD_RIGHT	both	proven	include/capcom/pad_2.h (PadState_Update builds it from the pad library's bit for that button)
+0x0800	PAD_LEFT	both	proven	include/capcom/pad_2.h (PadState_Update builds it from the pad library's bit for that button)
+0x1000	PAD_DOWN	both	proven	include/capcom/pad_2.h (PadState_Update builds it from the pad library's bit for that button)
+0x2000	PAD_UP	both	proven	include/capcom/pad_2.h (PadState_Update builds it from the pad library's bit for that button)
+0x4000	PAD_SELECT	both	proven	include/capcom/pad_2.h (PadState_Update builds it from the pad library's bit for that button)
+0x8000	PAD_START	both	proven	include/capcom/pad_2.h (PadState_Update builds it from the pad library's bit for that button)

@@ -6,7 +6,10 @@
 #include "capcom/types_4.h"
 #include "capcom/net_state.h"
 #include "cngnet.h"
-void CnInetNetworkCleanup_online(void);
+#include "collection_f2.h"
+#include "online_decls.h"
+#include "online_connection_f1_decls.h"
+#include "session_exit_f1_decls.h"
 
 /* CngExitSession: in-game network library, exit session.
    Empty function; leaving a session needs nothing in File 1.
@@ -23,22 +26,11 @@ void CngExitSession_online(void) {
     CnInetNetworkCleanup_online();
 }
 
-extern NetDevice *CurDevice;
-extern s32 UsbDeviceNum;
-extern s32 TotalDeviceNum;
-extern NetDevice DeviceWork[];
-extern s32 SifRpcWork_buf[8];
-extern s32 D_00318344[];
-extern s32 D_00318348[];
-extern s32 D_0031834C[];
-int search_sif_call_rpc(int cmd);
-void *memset(void *s, int c, unsigned int n);
-s32 set_device_no(NetDevice *out, s32 vendor, s32 product, s32 unused, s32 status);
-
 /* Re-reads the USB device list when the count changed; returns 1 if it did. */
 s32 DeviceUpdateStatus(void);
-/* draft: 12 words differ; count is kept in s0 and the product id pointer in s4, the original has them the other way
-   round.
+/* draft: 12 words differ at compiler 3.0b38 (28 at this file's 3.0.1); count is kept in s0 and the product id pointer
+   in s4, the original has them the other way round. Also tried (2026-12-23) at 3.0b38: a declaration-order climb,
+   the pointer assignments reversed, count set in the test, count as an inner-block local, early returns without ret.
    File 1 only. */
 #ifdef NON_MATCHING
 s32 DeviceUpdateStatus(void) {
@@ -81,15 +73,6 @@ s32 DeviceUpdateStatus(void) {
 }
 #endif
 
-s32 CnInetNetworkStatusCheck(void);
-void mcsls_run_game_move(void);
-f32 CngNetTimeGet(void);
-s32 mcsls_move(void);
-void mcsls_init();
-s32 InetConnectStart(void);
-extern s32 D_0031E814[];
-extern s8 D_0031F841[];
-extern s8 InetGame[];
 /* Runs the peer-to-peer session each frame: waits for the network, sets the player order, then keeps it up.
    File 1 only. */
 // src: MH1 0x0022E450
@@ -119,7 +102,7 @@ void CngNetMcsP2PPoll(CNGP2P *p) {
                 p->isHost = D_0031F841[0] == 0 ? 1 : 0;
                 p->start = CngNetTimeGet();
                 p->elapsed = 0.0f;
-                mcsls_init(D_0031E814[0], D_0031F841[0], InetGame[0]);
+                mcsls_init(gConnSocket[0], D_0031F841[0], InetGame[0]);
                 mcsls_run_game_move();
                 p->state = 3;
             } else if (r == 4) {

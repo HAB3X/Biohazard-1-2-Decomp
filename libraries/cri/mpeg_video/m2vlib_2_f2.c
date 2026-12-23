@@ -11,8 +11,8 @@ extern M2vLibWork m2vlib_libwork;
 void m2vlib_SetCondAll(int no, M2vCondFn fn);
 
 /* Frees a decoder handle (state 1); an invalid one is an error. */
-// src: DW4 src/cri/m2vlib.c M2V_Destroy
-void M2V_Destroy(M2vObj *hn) {
+// src: DW4 src/cri/m2vlib.c m2v_Destroy
+void m2v_Destroy(M2vObj *hn) {
     if (M2VLIB_CheckHn(hn) != 0) {
         M2VERR_SetCode(0, 0xFF030201);
         return;
@@ -22,8 +22,8 @@ void M2V_Destroy(M2vObj *hn) {
 
 /* Sets condition no of a decoder or, without a handle, of every decoder and of the library. Condition 8 is a
    function and gets the empty one when fn is 0. */
-// src: DW4 src/cri/m2vlib.c M2V_SetCond
-void M2V_SetCond(M2vObj *hn, int no, M2vCondFn fn) {
+// src: DW4 src/cri/m2vlib.c m2v_SetCond
+void m2v_SetCond(M2vObj *hn, int no, M2vCondFn fn) {
     M2vCondFn *cond;
 
     if (no == 8 && fn == 0) {

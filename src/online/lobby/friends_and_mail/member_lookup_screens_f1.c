@@ -1,4 +1,4 @@
-/* FILE 1 ONLY | online > lobby > friends and mail > member_lookup_screens_f1.c */
+/* FILE 1 JP/US ONLY | online > lobby > friends and mail > member_lookup_screens_f1.c */
 /* NETWK.BIN, File 1: the member page and the user search: finding a member by name or from the saved list, then
    joining their room. */
 #include "common.h"
@@ -8,26 +8,29 @@
 #include "netwk_widget.h"
 #include "netwk_ver.h"
 #include "netwk_lobby_screens.h"
+#include "netwk_message_boxes.h"
+#include "lobby_rooms_and_floors_f1_decls.h"
+#include "online_lobby_friends_and_mail_decls.h"
+#include "member_lookup_screens_f1_decls.h"
 
 /* Returns the result byte of the last member request.
-   File 1 only. */
+   File 1 JP/US only. */
 /* match: static in the same file, so its callers keep the step pointer in a1 across the call. */
 static s8 get_member_lookup_async_result_byte() {
     return D_0062F1D7[0];
 }
 
-void FriendData_CopyToTemp(void);
-void func_005B8CE0(u8 *, s32);
+void RoomHeader_MakeWidgets(u8 *, s32);
 
 /* Starts the user search: clears its text, copies the friend data to the working list and builds the four-entry
    menu.
-   File 1 only. */
+   File 1 JP/US only. */
 s32 init_member_lookup_modal(u8 *w, s8 *step) {
     step[0]++;
     memset(w + 0xFA8, 0, 0x20A);
     FriendData_CopyToTemp();
     clear_overlay_callback_pool();
-    func_005B8CE0(w, 0);
+    RoomHeader_MakeWidgets(w, 0);
     spawn_menu_widgets_from_table(0x10, 0, (u8 *)step + 6, 4);
     return -1;
 }
@@ -36,8 +39,8 @@ s32 UserSearch_IsIdLengthValid();
 
 /* The user search's four-entry menu (pick a saved member, type an ID, send a message, find the member): confirm opens
    the chosen entry after 8 frames (the last two only once a 6-character ID is typed), cancel leaves with -2.
-   File 1 only. */
-s32 func_005B6B00(u8 *w, NetFriendMenu *m) {
+   File 1 JP/US only. */
+s32 UserSearch_RunMenu(u8 *w, NetFriendMenu *m) {
     switch (m->step) {
     case 0:
         m->unkC = 0;
@@ -92,10 +95,9 @@ s32 func_005B6B00(u8 *w, NetFriendMenu *m) {
 void init_saved_member_list(u8 *, s8 *);
 void navigate_saved_members(u8 *, s8 *);
 void apply_saved_member_selection(u8 *, s8 *);
-void SavedMembers_StepDelete();
 
 /* Runs the saved member list's step: 0 sets it up, 1 moves through it, 2 takes the chosen member, 3 deletes it.
-   File 1 only. */
+   File 1 JP/US only. */
 s32 dispatch_saved_member_list(u8 *w, s8 *step) {
     switch (step[1]) {
     case 0:
@@ -115,7 +117,7 @@ s32 dispatch_saved_member_list(u8 *w, s8 *step) {
 }
 
 /* Starts the saved member list: counts the saved names (up to 50) and builds its menu.
-   File 1 only. */
+   File 1 JP/US only. */
 void init_saved_member_list(u8 *w, s8 *step) {
     step[1]++;
     step[2] = 0;
@@ -124,31 +126,31 @@ void init_saved_member_list(u8 *w, s8 *step) {
     step[7] = 0;
     step[8] = 0;
     clear_overlay_callback_pool();
-    func_005B8CE0(w, 1);
+    RoomHeader_MakeWidgets(w, 1);
     if (step[5] != 0) {
         spawn_menu_widgets_from_table(0x11, 0, (u8 *)step + 8, step[5]);
     }
 }
 
 void init_member_id_keyboard(u8 *, s8 *);
-void func_005B7590(u8 *, s8 *);
+void MemberId_ReadKeyboard(u8 *, s8 *);
 
 /* Runs the ID keyboard's step: 0 opens it, 1 reads it.
-   File 1 only. */
+   File 1 JP/US only. */
 s32 dispatch_member_id_keyboard(void *w, s8 *p) {
     switch (p[1]) {
     case 0:
         init_member_id_keyboard(w, p);
         break;
     case 1:
-        func_005B7590(w, p);
+        MemberId_ReadKeyboard(w, p);
         break;
     }
     return -1;
 }
 
 /* Opens the soft keyboard for a member ID of 6 characters.
-   File 1 only. */
+   File 1 JP/US only. */
 void init_member_id_keyboard(u8 *w, s8 *step) {
     step[1]++;
     step[2] = 0;
@@ -158,8 +160,8 @@ void init_member_id_keyboard(u8 *w, s8 *step) {
 
 /* Reads the ID keyboard: when the ID is confirmed it looks it up in the saved list and copies that member's comment;
    either way it goes back to the menu and closes the keyboard.
-   File 1 only. */
-void func_005B7590(u8 *w, s8 *step) {
+   File 1 JP/US only. */
+void MemberId_ReadKeyboard(u8 *w, s8 *step) {
     s32 i;
     NetPadState *pad = &gNetPad;
     s32 r = SoftKeyboard_move(w + 0xF0A, pad->unk0, pad->unk8 | pad->unk10);
@@ -182,53 +184,52 @@ void func_005B7590(u8 *w, s8 *step) {
     }
 }
 
-void func_005B7720();
-void func_005B7750();
-void func_005B7880();
-void func_005B7970();
-void func_005B7D30();
+void MessageEntry_BuildMenu();
+void MessageEntry_Choose();
+void MessageEntry_TypeText();
+void MessageEntry_AskSend();
+void MemberMenu_Return();
 
 /* Runs the message entry's step: 0 builds its menu, 1 the three-way choice, 2 types the text, 3 the send question and
    request, 4 goes back to the menu.
-   File 1 only. */
-s32 func_005B7680(void *w, s8 *p) {
+   File 1 JP/US only. */
+s32 MessageEntry_Run(void *w, s8 *p) {
     switch (p[1]) {
     case 0:
-        func_005B7720();
+        MessageEntry_BuildMenu();
         break;
     case 1:
-        func_005B7750();
+        MessageEntry_Choose();
         break;
     case 2:
-        func_005B7880();
+        MessageEntry_TypeText();
         break;
     case 3:
-        func_005B7970();
+        MessageEntry_AskSend();
         break;
     case 4:
-        func_005B7D30();
+        MemberMenu_Return();
         break;
     }
     return -1;
 }
 
 /* Builds the message entry's three-entry menu with the cursor on the second entry.
-   File 1 only. */
-void func_005B7720(s32 a0, u8 *o) {
+   File 1 JP/US only. */
+void MessageEntry_BuildMenu(s32 a0, u8 *o) {
     ((s8 *)o)[1]++;
     o[2] = 0;
     o[6] = 1;
     spawn_menu_widgets_from_table(0x12, 0, o + 6, 3);
 }
 
-void create_predefined_modal_text_callback();
 s8 get_member_lookup_async_result_byte();
 void UserSearch_SendMessage(NetFrontWork *);
 
 /* The send question: asks yes or no; yes shows the sending message for 76 frames, sends the ID and text, waits for the
    answer and shows the result; no goes back to the three-way choice.
-   File 1 only. */
-void func_005B7970(s8 *w, s8 *p) {
+   File 1 JP/US only. */
+void MessageEntry_AskSend(s8 *w, s8 *p) {
     switch (p[2]) {
     case 0:
         p[2]++;
@@ -244,12 +245,13 @@ void func_005B7970(s8 *w, s8 *p) {
         }
         break;
     case 2:
-        if (input_pressed(0x40004) != 0 || D_0062DCEA[0] == 'P' || (D_0062DCEA[0] == '+' && (D_0062DCEB[0] & 0x22) != 0)) {
+        if (input_pressed(0x40004) != 0 || gNetUsbKey[0] == 'P' || (gNetUsbKey[0] == '+'
+                && (gNetUsbMods[0] & 0x22) != 0)) {
             if (w[0x43C] != 0) {
                 request_bank12_sound_by_event(0);
             }
             w[0x43C] = 0;
-        } else if (input_pressed(0x80008) != 0 || D_0062DCEA[0] == 'O' || D_0062DCEA[0] == '+') {
+        } else if (input_pressed(0x80008) != 0 || gNetUsbKey[0] == 'O' || gNetUsbKey[0] == '+') {
             if (w[0x43C] == 0) {
                 request_bank12_sound_by_event(0);
             }
@@ -346,8 +348,8 @@ void func_005B7970(s8 *w, s8 *p) {
 }
 
 /* Goes back to the four-entry menu with its cursor on the third entry.
-   File 1 only. */
-void func_005B7D30(u8 *w, s8 *step) {
+   File 1 JP/US only. */
+void MemberMenu_Return(u8 *w, s8 *step) {
     switch (step[2]) {
     case 0:
         step[2]++;
@@ -364,39 +366,38 @@ void func_005B7D30(u8 *w, s8 *step) {
     }
 }
 
-void func_005B7E40(u8 *, s8 *);
-void func_005B7F60(s32, u8 *);
-void func_005B7EC0(u8 *, s8 *);
-void func_005B7F80(u8 *, s8 *);
+void MemberSearch_Start(u8 *, s8 *);
+void MemberSearch_StartJoin(s32, u8 *);
+void MemberSearch_WaitAnswer(u8 *, s8 *);
+void MemberSearch_ShowError(u8 *, s8 *);
 
 /* Runs the member search's step: 0 shows the searching message, 1 waits for the answer, 2 ends the search, 3 shows an
    error.
-   File 1 only. */
-s32 func_005B7DB0(u8 *w, s8 *step) {
+   File 1 JP/US only. */
+s32 MemberSearch_Run(u8 *w, s8 *step) {
     switch (step[1]) {
     case 0:
-        func_005B7E40(w, step);
+        MemberSearch_Start(w, step);
         break;
     case 1:
-        func_005B7EC0(w, step);
+        MemberSearch_WaitAnswer(w, step);
         break;
     case 2:
-        func_005B7F60((s32)w, (u8 *)step);
+        MemberSearch_StartJoin((s32)w, (u8 *)step);
         break;
     case 3:
-        func_005B7F80(w, step);
+        MemberSearch_ShowError(w, step);
         break;
     }
     return -1;
 }
 
-void create_predefined_modal_text_callback(s32);
 typedef struct { s8 unk0; s8 unk1; s8 unk2; u8 unk3[0x15]; s32 unk18; } NetStep;
 void UserSearch_RequestMember(NetFrontWork *);
 
 /* Shows the searching message for 46 frames, then asks the server where the member is (UserSearch_RequestMember).
-   File 1 only. */
-void func_005B7E40(u8 *w, s8 *step) {
+   File 1 JP/US only. */
+void MemberSearch_Start(u8 *w, s8 *step) {
     NetStep *p = (NetStep *)step;
 
     switch (p->unk2) {
@@ -418,8 +419,8 @@ void func_005B7E40(u8 *w, s8 *step) {
 
 /* Waits for the search answer: a failure goes to the error step with a refusal sound, a result to the end step with its
    sound.
-   File 1 only. */
-void func_005B7EC0(u8 *w, s8 *p) {
+   File 1 JP/US only. */
+void MemberSearch_WaitAnswer(u8 *w, s8 *p) {
     switch ((s8)get_member_lookup_async_result_byte(0)) {
     case 0:
         break;
@@ -441,8 +442,8 @@ void func_005B7EC0(u8 *w, s8 *p) {
 }
 
 /* The search found the member: moves on to the join phase (phase 6).
-   File 1 only. */
-void func_005B7F60(s32 a0, u8 *o) {
+   File 1 JP/US only. */
+void MemberSearch_StartJoin(s32 a0, u8 *o) {
     o[0] = 6;
     o[1] = 0;
     o[2] = 0;
@@ -452,8 +453,8 @@ void func_005B7F60(s32 a0, u8 *o) {
 typedef struct { s8 unk0; s8 unk1; s8 unk2; u8 unk3[0x15]; s32 unk18; } NetStepT;
 
 /* Waits, shows the server's error message for 76 frames, then goes back to the menu.
-   File 1 only. */
-void func_005B7F80(u8 *w, s8 *step) {
+   File 1 JP/US only. */
+void MemberSearch_ShowError(u8 *w, s8 *step) {
     NetStepT *p = (NetStepT *)step;
 
     switch (p->unk2) {
@@ -478,8 +479,8 @@ void func_005B7F80(u8 *w, s8 *step) {
     }
 }
 
-void func_005B8150();
-void func_005B81C0();
+void MemberSearch_AskJoin();
+void MemberJoin_MoveCursor();
 void show_member_join_progress();
 void request_found_member_join();
 void poll_member_room_join_async_result();
@@ -497,14 +498,14 @@ void validate_found_member_room(NetFrontWork *, RoomEnterStep *);
 
 /* Runs the join's step: 0 and 1 ask whether to follow the member, 2 shows the progress message, 3 sends the request,
    4 waits for the answer, 5 shows a failure and 6 checks the room before entering.
-   File 1 only. */
-s32 func_005B8030(void *w, s8 *p) {
+   File 1 JP/US only. */
+s32 MemberJoin_Run(void *w, s8 *p) {
     switch (p[1]) {
     case 0:
-        func_005B8150();
+        MemberSearch_AskJoin();
         break;
     case 1:
-        func_005B81C0();
+        MemberJoin_MoveCursor();
         break;
     case 2:
         show_member_join_progress();
@@ -525,12 +526,12 @@ s32 func_005B8030(void *w, s8 *p) {
     return -1;
 }
 
-/* match: static in the same file, so func_005B8150 keeps the step pointer in a2 across the call. The step is
+/* match: static in the same file, so MemberSearch_AskJoin keeps the step pointer in a2 across the call. The step is
  * passed but not read. */
 /* Returns 1 when the member found stands on the same level as we do, in an area of kind 3 and in an area or floor other
    than ours, so that we can follow them.
-   File 1 only. */
-static s32 func_005B80E0(NetFrontWork *w, s8 *step) {
+   File 1 JP/US only. */
+static s32 MemberSearch_CanFollow(NetFrontWork *w, s8 *step) {
     s32 r = 0;
     u16 level = w->unkFA8;
     s32 sub;
@@ -544,16 +545,16 @@ static s32 func_005B80E0(NetFrontWork *w, s8 *step) {
     return r;
 }
 
-s32 func_005B80E0(NetFrontWork *w, s8 *step);
+s32 MemberSearch_CanFollow(NetFrontWork *w, s8 *step);
 
 /* Starts the join question: builds its two-entry menu, a different one when we cannot follow the member.
-   File 1 only. */
-void func_005B8150(NetFrontWork *w, s8 *step) {
+   File 1 JP/US only. */
+void MemberSearch_AskJoin(NetFrontWork *w, s8 *step) {
     step[1]++;
     step[2] = 0;
     step[6] = 0;
     step[0xC] = 1;
-    if (func_005B80E0(w, step) == 0) {
+    if (MemberSearch_CanFollow(w, step) == 0) {
         spawn_menu_widgets_from_table(0x15, 1, (u8 *)step + 6, 2);
     } else {
         spawn_menu_widgets_from_table(0x13, 1, (u8 *)step + 6, 2);
@@ -562,8 +563,8 @@ void func_005B8150(NetFrontWork *w, s8 *step) {
 
 /* Moves the join question's cursor; confirm on the first entry follows the member when we can (else a refusal sound),
    confirm on the second backs out to the failure step, cancel picks the second entry.
-   File 1 only. */
-void func_005B81C0(NetFrontWork *w, s8 *step) {
+   File 1 JP/US only. */
+void MemberJoin_MoveCursor(NetFrontWork *w, s8 *step) {
     if (step[6] == 0) {
         if (input_pressed(0x80008) != 0) {
             step[6] = 1;
@@ -577,7 +578,7 @@ void func_005B81C0(NetFrontWork *w, s8 *step) {
     }
     if (input_confirm_pressed() != 0) {
         if (step[6] == 0) {
-            if (func_005B80E0(w, step) != 0) {
+            if (MemberSearch_CanFollow(w, step) != 0) {
                 step[1]++;
                 step[2] = 0;
                 request_bank12_sound_by_event(1);
@@ -602,7 +603,7 @@ void func_005B81C0(NetFrontWork *w, s8 *step) {
 typedef struct { u8 unk0; s8 unk1; u8 unk2; u8 pad3[0x15]; s32 unk18; } ObStepTimer;
 
 /* After a wait, shows the entering message for 46 frames.
-   File 1 only. */
+   File 1 JP/US only. */
 void show_member_join_progress(void *w, ObStepTimer *p) {
     p->unk18--;
     if (p->unk18 <= 0) {
@@ -617,7 +618,7 @@ void show_member_join_progress(void *w, ObStepTimer *p) {
 void UserSearch_RequestEnter(s32, u8 *);
 
 /* After a wait, asks the server to enter the member's level, area and floor (UserSearch_RequestEnter).
-   File 1 only. */
+   File 1 JP/US only. */
 void request_found_member_join(s32 a0, u8 *o) {
     F(s32, o, 0x18)--;
     if (F(s32, o, 0x18) <= 0) {
@@ -628,7 +629,7 @@ void request_found_member_join(s32 a0, u8 *o) {
 }
 
 /* Waits for the enter request's answer: a failure goes to the failure step, a success to the room check.
-   File 1 only. */
+   File 1 JP/US only. */
 void poll_member_room_join_async_result(u8 *w, s8 *p) {
     switch ((s8)get_member_lookup_async_result_byte(0)) {
     case 0:
@@ -646,15 +647,13 @@ void poll_member_room_join_async_result(u8 *w, s8 *p) {
     }
 }
 
-void func_005B87F0(NetResult);
-void func_005B8890(NetResult);
-s32 cnLBS_Read_RoomAllocation();
+void RoomDetails_TakeAnswer(NetResult);
+void MemberEnter_TakeAreaAnswer(NetResult);
 void UserSearch_OpenMemberFloor(NetFrontWork *);
-void init_dir3_room_frontend(void);
 
 /* Asks for the member's room details and checks its rules against this disc and scenario file, then waits up to 1,800
    frames for the answer; any refusal shows a message and goes back (init_dir3_room_frontend).
-   File 1 only. */
+   File 1 JP/US only. */
 void validate_found_member_room(NetFrontWork *w, RoomEnterStep *s) {
     s32 attr;
     u32 disc;
@@ -663,7 +662,7 @@ void validate_found_member_room(NetFrontWork *w, RoomEnterStep *s) {
     case 0:
         start_request_timeout();
         w->awaitedRequest = 8;
-        cnLBS_Read_RoomAllocation(0, 0x80, func_005B87F0);
+        cnLBS_Read_RoomAllocation(0, 0x80, RoomDetails_TakeAnswer);
         s->step++;
         break;
     case 1:
@@ -723,7 +722,7 @@ void validate_found_member_room(NetFrontWork *w, RoomEnterStep *s) {
             create_predefined_modal_text_callback((s8)s->msg);
             start_request_timeout();
             w->awaitedRequest = 0x13;
-            func_0055B020(func_005B8890);
+            Room_RequestLeave(MemberEnter_TakeAreaAnswer);
         }
         break;
     case 6:
@@ -750,8 +749,8 @@ void validate_found_member_room(NetFrontWork *w, RoomEnterStep *s) {
 
 /* Answer to the room details request: on success moves to the next step; on failure goes to the message step and shows
    the server's message.
-   File 1 only. */
-void func_005B87F0(NetResult res) {
+   File 1 JP/US only. */
+void RoomDetails_TakeAnswer(NetResult res) {
     if (gNetFront[0] != 6 && (u8)(u8)gNetFrontAwaitedRequest[0] == 8) {
         NetLobbySel *s = gLobbySelection;
 
@@ -773,8 +772,8 @@ void func_005B87F0(NetResult res) {
 }
 
 /* Answer to the enter request: on success takes the level and area it gives, on failure goes to error screen mode 4.
-   File 1 only. */
-void func_005B8890(NetResult res) {
+   File 1 JP/US only. */
+void MemberEnter_TakeAreaAnswer(NetResult res) {
     if (gNetFront[0] != 6 && (u8)gNetFrontAwaitedRequest[0] == 0x13) {
         gNetFrontAwaitedRequest[0] = 0;
         if (res.val == 0) {
@@ -789,7 +788,7 @@ void func_005B8890(NetResult res) {
 }
 
 /* Returns 1 when the typed member ID is exactly 6 characters long.
-   File 1 only. */
+   File 1 JP/US only. */
 s32 UserSearch_IsIdLengthValid(u8 *o) {
     if (((s8 *)o)[0xF0A] != 0 && strlen((char *)o + 0xF0A) == 6) {
         return 1;
@@ -797,23 +796,23 @@ s32 UserSearch_IsIdLengthValid(u8 *o) {
     return 0;
 }
 
-void func_005B89C0(NetResult);
-void func_0055F540(char *, char *, void (*)(NetResult));
+void MessageSend_TakeAnswer(NetResult);
+void Mail_RequestSend(char *, char *, void (*)(NetResult));
 
 /* Sends the typed message to the typed member ID (request 0x1C) and waits for the answer.
-   File 1 only. */
+   File 1 JP/US only. */
 void UserSearch_SendMessage(NetFrontWork *w) {
     w->step = 2;
     w->step2 = 0;
     w->unkFA7 = 0;
     start_request_timeout();
     w->awaitedRequest = 0x1C;
-    func_0055F540(w->unkF0A, w->unkF26, func_005B89C0);
+    Mail_RequestSend(w->unkF0A, w->unkF26, MessageSend_TakeAnswer);
 }
 
 /* Answer to the send message request: records success or failure and, on failure, the server's message.
-   File 1 only. */
-void func_005B89C0(NetResult res) {
+   File 1 JP/US only. */
+void MessageSend_TakeAnswer(NetResult res) {
     if (gNetFront[0] != 6 && (u8)gNetFrontAwaitedRequest[0] == 0x1C) {
         gNetFrontAwaitedRequest[0] = 0;
         gNetFrontStep[0] = 1;
@@ -827,28 +826,26 @@ void func_005B89C0(NetResult res) {
     }
 }
 
-void func_005B8AA0(NetResult);
-int LobbyReq_SearchUser(char *id, void (*done)());
+void MemberSearch_TakeAnswer(NetResult);
 
 /* Asks the server where the member with the typed ID is (LobbyReq_SearchUser, request 0x1D) and waits for the
    answer.
-   File 1 only. */
+   File 1 JP/US only. */
 void UserSearch_RequestMember(NetFrontWork *w) {
     w->step = 2;
     w->step2 = 0;
     w->unkFA7 = 0;
     start_request_timeout();
     w->awaitedRequest = 0x1D;
-    LobbyReq_SearchUser(w->unkF0A, func_005B8AA0);
+    LobbyReq_SearchUser(w->unkF0A, MemberSearch_TakeAnswer);
 }
 
-void cnLBS_Get_SerchUserPlace(u16 *, u16 *, u16 *, u8 *);
 void cnLBS_Get_SerchUserPlaceMessage(u8 *);
 
 /* Answer to the member search: on success records the member's level, area, floor and message, on failure the server's
    message.
-   File 1 only. */
-void func_005B8AA0(NetResult res) {
+   File 1 JP/US only. */
+void MemberSearch_TakeAnswer(NetResult res) {
     if (gNetFront[0] != 6 && (u8)gNetFrontAwaitedRequest[0] == 0x1D) {
         gNetFrontAwaitedRequest[0] = 0;
         gNetFrontStep[0] = 1;
@@ -864,11 +861,10 @@ void func_005B8AA0(NetResult res) {
     }
 }
 
-void func_005B8BC0(NetResult);
-void LobbyReq_EnterLevels(u16, u16, u16, void (*)(NetResult));
+void MemberEnter_TakeAnswer(NetResult);
 
 /* Asks the server to enter the level, area and floor of the member found (LobbyReq_EnterLevels, request 0x1E).
-   File 1 only. */
+   File 1 JP/US only. */
 void UserSearch_RequestEnter(s32 obj, u8 *o) {
     NetFrontWork *w = (NetFrontWork *)obj;
 
@@ -878,13 +874,13 @@ void UserSearch_RequestEnter(s32 obj, u8 *o) {
     w->unk979 = -1;
     start_request_timeout();
     w->awaitedRequest = 0x1E;
-    LobbyReq_EnterLevels(w->unkFA8, w->unkFAA, w->unkFAC, func_005B8BC0);
+    LobbyReq_EnterLevels(w->unkFA8, w->unkFAA, w->unkFAC, MemberEnter_TakeAnswer);
 }
 
 /* Answer to the enter request: on success takes the level, area and floor it gives; on failure keeps the server's
    message.
-   File 1 only. */
-void func_005B8BC0(NetResult res) {
+   File 1 JP/US only. */
+void MemberEnter_TakeAnswer(NetResult res) {
     if (gNetFront[0] != 6 && (u8)gNetFrontAwaitedRequest[0] == 0x1E) {
         gNetFrontAwaitedRequest[0] = 0;
         gNetFrontStep[0] = 1;
@@ -903,7 +899,7 @@ void func_005B8BC0(NetResult res) {
 
 /* Takes over the member's level, area and floor and opens the lobby front end for it: the floor list when the floor is
    zero, else the joined room.
-   File 1 only. */
+   File 1 JP/US only. */
 void UserSearch_OpenMemberFloor(NetFrontWork *w) {
     ClassInfo_by39[0] = w->unkFA8;
     gLobbyArea[0] = w->unkFAA;
@@ -916,7 +912,7 @@ void UserSearch_OpenMemberFloor(NetFrontWork *w) {
 }
 
 /* Clears the state of the match entry request.
-   File 1 only. */
+   File 1 JP/US only. */
 void MatchEntry_Reset(void) {
     D_0023C1D0 = 0;
     D_0023C1CC = 0;
@@ -926,7 +922,7 @@ void func_005B9680();
 
 /* Cancels our match entry (Lobby_AskMatchEntry with 0, request 0x17) once on screen 4 and waits for the answer;
    returns 1 when it worked, -1 when it failed, 2 when not on screen 4 and 0 while waiting.
-   File 1 only. */
+   File 1 JP/US only. */
 s32 MatchEntry_Cancel(s8 *w) {
     switch (D_0023C1D0) {
     case 0:
@@ -954,7 +950,7 @@ void func_005B9610();
 
 /* Enters the match (Lobby_AskMatchEntry with 1, request 0x16) once on screen 4 and waits for the answer; returns 1
    when it worked, -1 when it failed, 2 when not on screen 4 and 0 while waiting.
-   File 1 only. */
+   File 1 JP/US only. */
 s32 MatchEntry_Enter(s8 *w) {
     switch (D_0023C1D0) {
     case 0:
@@ -979,7 +975,7 @@ s32 MatchEntry_Enter(s8 *w) {
 }
 
 /* The answer to request 0x16: counts it, noting whether it worked.
-   File 1 only. */
+   File 1 JP/US only. */
 void func_005B9610(NetResult res) {
     if (gNetFront[0] != 6 && (u8)gNetFrontAwaitedRequest[0] == 0x16) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -994,7 +990,7 @@ void func_005B9610(NetResult res) {
 }
 
 /* The answer to request 0x17, counted the same way.
-   File 1 only. */
+   File 1 JP/US only. */
 void func_005B9680(NetResult res) {
     if (gNetFront[0] != 6 && (u8)gNetFrontAwaitedRequest[0] == 0x17) {
         gNetFrontAwaitedRequest[0] = 0;
@@ -1008,19 +1004,16 @@ void func_005B9680(NetResult res) {
     }
 }
 
-void func_005B98C0(u8 *);
-s32 func_005B9B20(u8 *);
-
 /* Runs the member page: sets it up, then runs it until it ends and returns to the screen it was opened from.
-   File 1 only. */
+   File 1 JP/US only. */
 void run_member_page(u8 *w) {
     switch (*(s8 *)(w + 0xE)) {
     case 0:
         w[0xE] = 1;
-        func_005B98C0(w);
+        MemberList_FillFromChat(w);
         break;
     case 1:
-        if (func_005B9B20(w) == 0) {
+        if (MemberPage_AddFriends(w) == 0) {
             w[1] = 0;
             if (*(s8 *)w == 0xE) {
                 w[0xE] = 3;
@@ -1051,7 +1044,7 @@ void run_member_page(u8 *w) {
 }
 
 /* Shows the server's failure message after a wait, then goes back to the menu with its cursor on the fourth entry.
-   File 1 only. */
+   File 1 JP/US only. */
 void show_join_failure(u8 *screen, s8 *state) {
     switch (state[2]) {
     case 0:
@@ -1087,8 +1080,8 @@ void show_join_failure(u8 *screen, s8 *state) {
 }
 
 /* Types the message text (up to 96 characters) with the soft keyboard; confirming or cancelling closes it.
-   File 1 only. */
-void func_005B7880(u8 *screen, s8 *state) {
+   File 1 JP/US only. */
+void MessageEntry_TypeText(u8 *screen, s8 *state) {
     switch (state[2]) {
     case 0:
         state[2]++;
@@ -1113,8 +1106,8 @@ void func_005B7880(u8 *screen, s8 *state) {
 }
 
 /* Makes the room header's widgets from the list of its kind, which ends with a negative entry.
-   File 1 only. */
-void func_005B8CE0(u8 *unused, int kind) {
+   File 1 JP/US only. */
+void RoomHeader_MakeWidgets(u8 *unused, int kind) {
     u8 *entry = D_0023B7F8[kind];
     u8 *w;
 
@@ -1144,7 +1137,7 @@ void func_005B8CE0(u8 *unused, int kind) {
 }
 
 /* Moves through the saved members; confirm takes the chosen one after 8 frames, cancel goes back to the menu.
-   File 1 only. */
+   File 1 JP/US only. */
 void navigate_saved_members(u8 *screen, s8 *state) {
     if (state[5] != 0) {
         Menu_MoveListCursor(state + 7, state + 6, (u8)state[5], 7, 0);
@@ -1163,15 +1156,15 @@ void navigate_saved_members(u8 *screen, s8 *state) {
         state[2] = 0;
         state[6] = 0;
         clear_overlay_callback_pool();
-        func_005B8CE0(screen, 0);
+        RoomHeader_MakeWidgets(screen, 0);
         spawn_menu_widgets_from_table(0x10, 0, state + 6, 4);
     }
 }
 
 /* The message entry's three-way choice: the first entry sends (step 3), the second types the text (step 2), the third
    goes back (step 4); cancel jumps to the third.
-   File 1 only. */
-void func_005B7750(u8 *screen, s8 *state) {
+   File 1 JP/US only. */
+void MessageEntry_Choose(u8 *screen, s8 *state) {
     switch (state[2]) {
     case 0:
         cursor_nav_byte(state + 6, 2, 3);
@@ -1213,7 +1206,7 @@ void func_005B7750(u8 *screen, s8 *state) {
 }
 
 /* After a short wait, takes the picked friend's ID and name, or goes on to the next step.
-   File 1 only. */
+   File 1 JP/US only. */
 void apply_saved_member_selection(u8 *screen, s8 *state) {
     (*(s32 *)(state + 0x18))--;
     if (*(s32 *)(state + 0x18) < 0) {
@@ -1227,7 +1220,7 @@ void apply_saved_member_selection(u8 *screen, s8 *state) {
             state[2] = 0;
             state[6] = 0;
             clear_overlay_callback_pool();
-            func_005B8CE0(screen, 0);
+            RoomHeader_MakeWidgets(screen, 0);
             spawn_menu_widgets_from_table(0x10, 0, state + 6, 4);
             break;
         case 1:
@@ -1243,7 +1236,7 @@ s32 dispatch_member_lookup_phases(s8 *, s8 *);
 
 /* Runs the user search: the first call clears its state, then its phases run until one returns -2, which returns to the
    screen the search was opened from.
-   File 1 only. */
+   File 1 JP/US only. */
 void service_member_lookup_modal(u8 *o) {
     s8 *w = (s8 *)o;
 
@@ -1292,30 +1285,30 @@ void service_member_lookup_modal(u8 *o) {
 s32 init_member_lookup_modal(u8 *w, s8 *step);
 s32 dispatch_saved_member_list(u8 *w, s8 *step);
 s32 dispatch_member_id_keyboard(void *w, s8 *p);
-s32 func_005B7680(void *w, s8 *p);
-s32 func_005B7DB0(u8 *w, s8 *step);
-s32 func_005B8030(void *w, s8 *p);
-s32 func_005B6B00();
+s32 MessageEntry_Run(void *w, s8 *p);
+s32 MemberSearch_Run(u8 *w, s8 *step);
+s32 MemberJoin_Run(void *w, s8 *p);
+s32 UserSearch_RunMenu();
 
 /* Runs the user search's phase: 0 sets up, 1 the menu, 2 the saved member list, 3 the ID keyboard, 4 the message, 5 the
    search and 6 the join.
-   File 1 only. */
+   File 1 JP/US only. */
 s32 dispatch_member_lookup_phases(s8 *screen, s8 *state) {
     switch (state[0]) {
     case 0:
         return init_member_lookup_modal((u8 *)screen, state);
     case 1:
-        return func_005B6B00(screen, state);
+        return UserSearch_RunMenu(screen, state);
     case 2:
         return dispatch_saved_member_list((u8 *)screen, state);
     case 3:
         return dispatch_member_id_keyboard(screen, state);
     case 4:
-        return func_005B7680(screen, state);
+        return MessageEntry_Run(screen, state);
     case 5:
-        return func_005B7DB0((u8 *)screen, state);
+        return MemberSearch_Run((u8 *)screen, state);
     case 6:
-        return func_005B8030(screen, state);
+        return MemberJoin_Run(screen, state);
     }
     return -1;
 }

@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2
-/* BOTH GAMES | libraries > rsa > sslc > func_00BCC0D8.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BCC0D8.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol.
    ssl3_finish_mac: adds a handshake message to both running digests.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BCC0D8.c. */

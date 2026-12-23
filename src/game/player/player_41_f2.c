@@ -12,40 +12,21 @@
 #include "job.h"
 #include "options.h"
 #include "vu0.h"
+#include "game_types.h"
+#include "actor_step.h"
+#include "prompt_wait_step.h"
+#include "game_player_f2_decls.h"
+#include "engine_drawing_decls.h"
+#include "player_41_f2_decls.h"
 
-void func_003404F0(f32 *out, f32 *a, f32 *b);
-void activate_actor_animation_track_banks(ActorF2 *o);
-s8 tick_actor_animation_tracks_candidate(ActorF2 *o, f32 speed);
-void select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(ActorF2 *o, s32 id);
-
-void Vec3_Sub();
-
-/* The action, position and heading the actor saved, as thing.h names them for File 1 (0x18 lower there). */
-typedef struct {
-    u8 pad0[0xCBC];
-    Vec3 unkCA4;        /* 0xCBC: the position to restore */
-    Vec3 unkCB0;        /* 0xCC8: the way to it */
-    u8 padCD4[2];
-    s16 unkCBE;         /* 0xCD6: the heading to restore */
-    s16 unkCC0;         /* 0xCD8: the turn to it */
-    u8 unkCC2[4];       /* 0xCDA: the saved action, its step and sub-steps */
-    u8 padCDE[4];
-    u8 unkCCA;          /* 0xCE2: which of two ranges it is in */
-} SavedPlace;
-void Mtx_RotAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
-void Actor_BuildRotationFromTurns();
-s32 Grid_ShortenSegment(const f32 *from,
-        const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
-void func_3404F0(f32 *out, f32 *a, f32 *b);
-
-extern u8 D_0048BF50[];
-void PlayerFlag_Put(s32 id, s32 on, u8 player);
-void Job_Clear(Job *j);
+void Actor_SetTrackRestartMarks(ActorF2 *o);
+s8 Actor_AdvanceMotionTracks(ActorF2 *o, f32 speed);
+void Scissortail_StartMotion(ActorF2 *o, s32 id);
 
 /* Moves the actor to its saved position and heading over 20 frames, playing motion 9 (far) or 8 (near), then puts its
    saved action back.
    File 2 only. */
-void func_0062B5F0(ActorF2 *o) {
+void Enemy_SlideToSavedPos(ActorF2 *o) {
     o->moveFlags = 5;
     o->unkC9E = 1;
     switch (o->act[2]) {
@@ -57,16 +38,16 @@ void func_0062B5F0(ActorF2 *o) {
         o->unkCC8[2] /= o->unkCD4;
         o->unkCD8 /= o->unkCD4;
         if (o->unkCE2 != 0) {
-            select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(o, 9);
-            activate_actor_animation_track_banks(o);
+            Scissortail_StartMotion(o, 9);
+            Actor_SetTrackRestartMarks(o);
         } else {
-            select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(o, 8);
-            activate_actor_animation_track_banks(o);
+            Scissortail_StartMotion(o, 8);
+            Actor_SetTrackRestartMarks(o);
         }
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(o, 1.0f);
-        func_003404F0(o->pos, o->unkCC8, o->pos);
+        Actor_AdvanceMotionTracks(o, 1.0f);
+        Vec3_Add(o->pos, o->unkCC8, o->pos);
         o->rot[1] = o->rot[1] + o->unkCD8;
         if (--o->unkCD4 <= 0) {
             *(Vec3 *)o->pos = *(Vec3 *)o->unkCBC;
@@ -117,17 +98,19 @@ s32 func_0065B580(Thing *t) {
     return r;
 }
 
-/* Applies the pending deltas of a variant E actor: builds its matrix from its three angles (the turn-angle builder unless its first state byte is 2), moves the position by the local delta turned by the matrix plus the world delta, clears both deltas and writes the new position into the matrix.
+/* Applies the pending deltas of a variant E actor: builds its matrix from its three angles (the turn-angle builder
+   unless its first state byte is 2), moves the position by the local delta turned by the matrix plus the world delta,
+   clears both deltas and writes the new position into the matrix.
    File 2 only. */
-void func_006F77F0(DrawObjFull *o) {
+void Actor_ApplyPush(DrawObjFull *o) {
     f32 moved[3];
     Mat44 *m = (Mat44 *)o->unk50;
 
     flmatInit(m->m[0]);
     if (o->act[0] == 2) {
-        Mtx_RotAngles(o->unk90, o->unk92, o->unk94, m);
+        Mtx_RotAngles(o->rot[0], o->rot[1], o->rot[2], m);
     } else {
-        Actor_BuildRotationFromTurns(o->unk90, o->unk92, o->unk94, m);
+        Actor_BuildRotationFromTurns(o->rot[0], o->rot[1], o->rot[2], m);
     }
     flvecApplyMat33(moved, o->pushLocal, m->m[0]);
     o->pos[0] += moved[0] + o->pushWorld[0];
@@ -140,16 +123,17 @@ void func_006F77F0(DrawObjFull *o) {
     m->m[3][2] = o->pos[2];
 }
 
-/* Traces a segment of `length` forward from a variant E actor's position, turned by its pitch and its heading plus yawOffset, against the room; when it hits, returns 1 with the surface normal in `normal` and the hit point in `hit`.
+/* Traces a segment of `length` forward from a variant E actor's position, turned by its pitch and its heading plus
+   yawOffset, against the room; when it hits, returns 1 with the surface normal in `normal` and the hit point in `hit`.
    File 2 only. */
-s32 func_006F78F0(DrawObjFull *o, f32 *normal, f32 *hit, s16 yawOffset, f32 length) {
+s32 Actor_ProbeForward(DrawObjFull *o, f32 *normal, f32 *hit, s16 yawOffset, f32 length) {
     s32 kind;
     f32 point[3];
     f32 forward[3];
     f32 end[3];
     Mat44 m;
-    s16 pitch = o->unk90;
-    s16 yaw = o->unk92 + yawOffset;
+    s16 pitch = o->rot[0];
+    s16 yaw = o->rot[1] + yawOffset;
 
     forward[2] = length;
     forward[1] = 0;
@@ -157,7 +141,7 @@ s32 func_006F78F0(DrawObjFull *o, f32 *normal, f32 *hit, s16 yawOffset, f32 leng
     flmatInit(m.m[0]);
     Mtx_RotAngles((s16)pitch, (s16)yaw, 0, &m);
     flvecApplyMat33(end, forward, m.m[0]);
-    func_3404F0(end, end, o->pos);
+    Vec3_Add(end, end, o->pos);
     if (Grid_ShortenSegment(o->pos, end, point,
             forward, 0x20FFFF, 0, &kind) != 0) {
         *(Vec3 *)normal = *(Vec3 *)forward;
@@ -170,7 +154,7 @@ s32 func_006F78F0(DrawObjFull *o, f32 *normal, f32 *hit, s16 yawOffset, f32 leng
 /* Job: goes on to state 3, keeping the state it was in as its step, while the character has flag 0x40 of unkBA4 (a
    partner also has to be in room unk22); otherwise clears its two player flags and ends.
    File 2 only. */
-void func_006FC230(Job *j, DrawObjFull *a) {
+void Job_WaitForActor(Job *j, DrawObjFull *a) {
     if ((a->isNpc == 0 || a->room == gOptions.nextRoom) && D_0048BF50[0] == 0 && (a->flags & 0x40)) {
         j->step = j->unk3;
         j->unk3 = 3;
@@ -184,7 +168,7 @@ void func_006FC230(Job *j, DrawObjFull *a) {
 /* When the actor's saved action is 1 and its step one of those listed, works out the way and the turn back to the
    saved position; returns 1 when it is between 10 and 500 units away.
    File 2 only. */
-s32 func_007100D0(Thing *t) {
+s32 Enemy_IsNearSavedPlaceB(Thing *t) {
     SavedPlace *v = (SavedPlace *)t;
     s32 r = 0;
     f32 d;

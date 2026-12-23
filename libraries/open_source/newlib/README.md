@@ -50,7 +50,7 @@ Built into the main executable, NETDNAS.BIN, the disc check installer (File 2). 
 | [libc_1.c](libc_1.c) | Both games | `__env_unlock` |
 | [libc_11_f2.c](libc_11_f2.c) | File 2 only | `strtok` |
 | [libc_12AC90.c](libc_12AC90.c) | Both games | `func_0012AC90` |
-| [libc_12DD18.c](libc_12DD18.c) | Both games | `Libc_Vsprintf`, `Newlib_VsprintfR`, `Newlib_WriteR`, `__swsetup` |
+| [libc_12DD18.c](libc_12DD18.c) | Both games | `Libc_Vsprintf`, `vsprintf_r`, `Newlib_WriteR`, `__swsetup` |
 | [libc_123AE0.c](libc_123AE0.c) | Both games | `Newlib_FopenR` |
 | [libc_123BE8.c](libc_123BE8.c) | Both games | `fread`, `_free_r` |
 | [libc_124C58.c](libc_124C58.c) | Both games | `Libc_Fwrite` |
@@ -78,10 +78,8 @@ Built into the main executable, NETDNAS.BIN, the disc check installer (File 2). 
 | [mlock_f2.c](mlock_f2.c) | File 2 only | `__malloc_lock`, `__malloc_unlock` |
 | [mprec.c](mprec.c) | Both games | `_ulp` |
 | [mprec_2.c](mprec_2.c) | Both games |  |
-| [newlib_2.c](newlib_2.c) | Both games | `memchr`, `memmove` |
-| [newlib_3.c](newlib_3.c) | Both games | `strchr`, `strcmp`, `strncpy` |
+| [newlib_2.c](newlib_2.c) | Both games |  |
 | [newlib_8.c](newlib_8.c) | Both games | `func_0019F6E8` |
-| [newlib_9_f2.c](newlib_9_f2.c) | File 2 only |  |
 | [newlib_fclose_0011B380.c](newlib_fclose_0011B380.c) | Both games | `func_0011B380` |
 | [printf.c](printf.c) | Both games | `_printf_r`, `printf` |
 | [qsort.c](qsort.c) | Both games | `swapfunc`, `med3`, `qsort` |

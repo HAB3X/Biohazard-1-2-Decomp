@@ -7,9 +7,14 @@
 #include "options.h"
 #include "object.h"
 #include "model.h"
+#include "actor_step.h"
+#include "gamedecl.h"
+#include "engine_models_and_animation_decls.h"
+#include "engine_starting_up_decls.h"
+#include "shared_decls.h"
+#include "src/game/game_flow/room_change/game_phases.h"
+#include "room_model_task.h"
 
-s32 sprintf(char *dst, const char *fmt, ...);
-s32 strlen(const char *s);
 typedef struct {
     s32 unk0;
     s32 tex;            /* 0x04: offset of the textures ({size, LZ data}...) */
@@ -27,6 +32,7 @@ typedef struct {
 } NbdBundleHeader;
 
 extern u8 *gOptionsWorkMemory[];        /* (Options.unk4C) work memory */
+#define NBD_UNPACK_AT 0x180000  /* where in the work memory a bundle's textures are unpacked */
 extern u8 *D_00306640[];        /* (Options) */
 extern u8 *D_0023BCD0;
 extern char gPlayerHpNbdFmt[];   /* "%sPL\\HP%02d.NBD" */
@@ -37,25 +43,14 @@ extern char gPlayerNbdFmt[];   /* "%sPL\\P%02d_%02d.NBD" */
 extern char gPlayerExtraNbdFmt[];   /* "%sPL\\EP%02d_%02d.NBD" */
 extern Slot1468 gCharacterModelSlots[];
 extern u8 D_003BB520[][0x824];
-void lz_decompress_halfwords(void *src, void *dst);
-s32 register_texture_bytes(u32 tim, s32 id);
-void set_current_asset_registry_key(s32 base);
-void flCompact(void);
 void flMemcpy(void *dst, void *src, s32 size);
 void load_character_model(DrawObjFull *obj, u8 kind, u8 costume);
 void reserve_held_item_model_slot(DrawObjFull *obj, u8 kind);
-s32 build_model_from_raw_sections(Slot1468 *m, s32 mode, void *model, void *motion, s16 *tex);
 void func_638C00(DrawObjFull *obj, u8 kind); /* the game overlay's initialize_or_restore_actor_slot_models */
 void load_actor_nbd_textures_and_model(s32 slot, DrawObjFull *obj);
 extern char gNbdExtension[]; /* ".NBD" */
 extern char gNbdNameFmt[]; /* "%s.NBD" */
 extern char gNbdPathFmt[]; /* "%s%s.NBD" */
-s32 get_current_asset_registry_key(void);
-char *build_texture_file_name(s32 id, u32 arg, s32 kind, s32 alt);
-s32 read_room_file(const char *name, void *buf);
-char *strcpy(char *dst, const char *src);
-char *strcat(char *dst, const char *src);
-char *strrchr(const char *s, s32 c);
 void load_nbd_bundle_by_name(const char *name, Slot1468 *m, s32 id, u32 flags);
 
 /* The room's geometry (R%03d%02d%02d.NBD): its textures (files of the room's archive, ids
@@ -76,11 +71,7 @@ typedef struct {
 } RoomNbdHeader;
 
 extern char gRoomNbdNameFmt[]; /* "R%03d%02d%02d.NBD" */
-extern u8 D_0023BE2C; /* the room texture buffer in use (0/1) */
-extern u8 D_00470090[]; /* Room */
 extern u8 D_0038E774[]; /* the object model's slot */
-void flSetRenderState(s32 cmd, u32 arg);
-u8 *record_pool_reserve(s32 count, s32 owner);
 void load_room_nbd_bundle(u8 room, u8 a, u8 b);
 void load_nbd_texture_bundle(const char *name, s16 *ids, s32 base);
 
@@ -212,7 +203,7 @@ void load_actor_nbd_textures_and_model(s32 slot, DrawObjFull *obj) {
     }
     p = buf + tex;
     /* match: the (u32) sums keep the original's add order */
-    out = (u8 *)((u32)gOptionsWorkMemory[0] + 0x180000);
+    out = (u8 *)((u32)gOptionsWorkMemory[0] + NBD_UNPACK_AT);
     for (i = 0; i < ntex; i++) {
         size = *(s32 *)p;
         lz_decompress_halfwords(p + 4, out);
@@ -255,6 +246,89 @@ void load_actor_nbd_textures_and_model(s32 slot, DrawObjFull *obj) {
         }
     }
 }
+
+#ifdef VERSION_F2
+/* The viewer's load of a character's model file: as load_actor_nbd_textures_and_model, but the textures go on from
+   the current texture key, only the textures, model and motion are taken, and the character number is read from
+   unk30.
+   File 2 only. */
+void Viewer_LoadCharacterNbd(s32 file, DrawObjFull *obj) {
+    NbdBundleHeader hdr;
+    char name[256];
+    s32 i;
+    u8 *buf;
+    u8 *out;
+    u8 *p;
+    s32 id;
+    s32 size;
+    s32 n;
+    s32 ntex;
+    s32 tex;
+    s32 *motion;
+    s32 *model;
+
+    if (obj->kind >= 0x14) {
+        ((Slot1468 *)obj->model)->unk1460 = NULL;
+        ((Slot1468 *)obj->model)->unk1464 = NULL;
+    }
+    buf = gOptionsWorkMemory[0];
+    if (obj->npcModel != 0) {
+        switch (obj->form) {
+        case 1:
+            sprintf(name, gPlayerHpNbdFmt, gCommonFolder, obj->unk30);
+            break;
+        default:
+            n = obj->npcModel - 1;
+            if (n < 10) {
+                sprintf(name, gNpcNbdFmt, gCommonFolder, n);
+            } else {
+                sprintf(name, gNpcNbdShortFmt, gCommonFolder, n);
+            }
+            break;
+        }
+    } else {
+        switch (obj->form) {
+        case 1:
+            sprintf(name, gPlayerHpNbdFmt, gCommonFolder, obj->unk30);
+            break;
+        case 0:
+            sprintf(name, gPlayerNbdFmt, gCommonFolder, obj->unk30, obj->costume);
+            break;
+        default:
+            sprintf(name, gPlayerExtraNbdFmt, gCommonFolder, obj->unk30, obj->costume);
+            break;
+        }
+    }
+    if (read_default_archive_member(name, buf) <= 0) {
+        return;
+    }
+    memcpy(&hdr, buf, sizeof(hdr));
+    id = get_current_asset_registry_key();
+    tex = hdr.tex;
+    ntex = hdr.ntex;
+    if (tex != 0) {
+        p = buf + tex;
+        out = (u8 *)((u32)gOptionsWorkMemory[0] + NBD_UNPACK_AT);
+        for (i = 0; i < ntex; i++) {
+            size = *(s32 *)p;
+            lz_decompress_halfwords(p + 4, out);
+            register_texture_bytes((u32)out, id);
+            id++;
+            p = (u8 *)((u32)(p + 4) + size);
+        }
+        flCompact();
+        model = &hdr.model;
+        if (*model != 0) {
+            motion = &hdr.motion;
+            if (*motion != 0) {
+                load_character_model(obj, obj->unk30, obj->costume);
+                build_model_from_raw_sections(&gCharacterModelSlots[obj->kind], 2, buf + *model, buf + *motion, NULL);
+            }
+        }
+    }
+    flCompact();
+}
+#endif
 
 /* The first 48 bytes of an NBD file's header, as load_nbd_bundle_by_name reads them. */
 typedef struct {

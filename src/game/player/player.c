@@ -19,25 +19,35 @@
 #include "item.h"
 #include "gamedecl.h"
 #include "actor_motion_step.h"
+#include "actor_step.h"
+#include "collection_f2.h"
+#include "hit_shapes.h"
+#include "hurt_terminal_step.h"
+#include "game_setup.h"
+#include "room_change_decls.h"
+#include "game_items_decls.h"
+#include "game_items_inventory_decls.h"
+#include "game_items_item_actions_decls.h"
+#include "menus_inventory_map_and_files_decls.h"
+#include "batch_gameplay_step.h"
+#include "motionm.h"
+#include "movement_2_decls.h"
+#include "script_node_angle.h"
+#include "game_partner_ai_decls.h"
+#include "game_player_push_and_scripted_decls.h"
+#include "player_push_and_scripted_f1_decls.h"
+#include "game_player_commands_decls.h"
+#include "game_enemies_type_30_decls.h"
+#include "game_player_decls.h"
+#include "player_decls.h"
 
 /* A character's skeleton: its bones by number (0x14 the neck, 0x15 the head); none when [0] is. */
-#define OBJ_BONES(o) ((FlBone **)((u8 *)(o)->model + 0x820))
+#define ACTOR_BONES(o) ((FlBone **)((u8 *)(o)->model + 0x820))
 
 /* An angle in radians as the game's (0x10000 a turn), rounded. */
 #define ANG(r) ((s16)(0.5f + 65536.0f * (r) / kTwoPi) & 0xFFFF)
 
 /* An eye (or a pair of them) of a face: a chain of bones turned to look at a point ahead. */
-typedef struct {
-    u16 bones;          /* 0x0: D_006DB730's (first bone, end) */
-    u16 flags;          /* 0x2: 1: clamp every bone, not just the first */
-    s16 aim;            /* 0x4: D_006DB780: how far ahead */
-    s16 pos;            /* 0x6: D_006DB790: the point, in the head's frame */
-    s16 reach;          /* 0x8: D_006DB850: the head sphere's radius per bone */
-    s16 ofs;            /* 0xA: D_006DB740 (-1: none) */
-    s16 lim;            /* 0xC: D_006DB7D0: the turn's limits (-1: none) */
-    s16 decay;          /* 0xE: D_0023ABB0 */
-    s16 pull;           /* 0x10: D_006DB7C0 */
-} EyeDef;
 
 /* A capsule (a segment and its radius), as hit_cap_pk builds a matrix for. */
 typedef struct {
@@ -63,18 +73,6 @@ typedef struct {
     f32 v[3];
 } MoveVec;
 
-typedef struct {
-    u8 unk0[4];
-    f32 crit;           /* 0x4: % chance of a critical hit */
-    u8 unk8[0x44 - 8];
-} WeaponDef;
-
-typedef struct {
-    s32 corner[4][2];
-    s32 top;            /* 0x20 */
-    s32 bottom;         /* 0x24 */
-} PickShape;            /* (D_006EF080's) */
-
 /* Action 1's step tables (0x20 bytes per set, by Char_CheckWalk's a). */
 typedef struct {
     u16 s[16];          /* 1, 2 turning (left, right); 3 forward; 4, 5 turning on the spot (or
@@ -98,13 +96,8 @@ typedef struct {
 } WeaponInfo;
 
 /* An enemy set slot as Char_Get sees it (0x60 bytes). */
-typedef struct {
-    u8 unk0;
-    u8 thing;           /* 0x01: its thing in gEnemyPool */
-    u8 unk2[0x60 - 0x2];
-} SetThing;
 
-/* unkCDD read signed: the low 7 bits a count, bit 7 doubles what reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate takes. */
+/* unkCDD read signed: the low 7 bits a count, bit 7 doubles what Player_ReduceMashCount takes. */
 #define CDD(o) (*(s8 *)&(o)->unkCDD)
 
 /* A character's step, by its action (act[0]) and then the action's kind (act[1]): tables of
@@ -112,16 +105,10 @@ typedef struct {
 typedef void (*CharStep)(DrawObjFull *o);
 
 typedef struct {
-    u8 heavy;           /* 0x00 */
-    u8 unk1;            /* 0x01: its turn-speed column (action 0x80) */
-    u8 unk2[0x42];
-} WeaponTurn;
-
-typedef struct {
     s32 w[8];
-} MotLayer32;
+} MotTrack32;
 
-/* The motion layers as Char_StepWalkLayer sees them (cf. objmot_f2.c ObjLayer at 0x1E4). */
+/* The motion layers as Char_StepWalkTrack sees them (cf. objmot_f2.c ActorMotionTrack at 0x1E4). */
 typedef struct {
     u8 unk0[0x1E4];
     f32 frame0;         /* 0x1E4: the first layer's frame */
@@ -136,27 +123,18 @@ typedef struct {
 } MotLayers;
 
 /* Back to standing after picking up. */
-#define PICKUP_DONE(o) \
+#define TAKE_ITEM_DONE(o) \
     (o)->motionKind = 0; \
-    (o)->unk548 &= ~1; \
+    (o)->actionFlags &= ~1; \
     (o)->act[0] = 1; \
     (o)->act[1] = 0; \
     (o)->act[2] = 1; \
     (o)->act[3] = 0; \
     Char_SaveStart(o); \
     Char_StartMotion(o, 0x2050, 0.0f, 10.0f); \
-    activate_actor_animation_track_banks(o)
+    Actor_SetTrackRestartMarks(o)
 
 /* The task that hides the item being taken in hand (Char_StepTakeInHand) for timer frames. */
-typedef struct {
-    s8 active;          /* 0x00 */
-    u8 unk1[7];
-    u8 state;           /* 0x08: 0xFF ends it */
-    u8 unk9[3];
-    s16 timer;          /* 0x0C */
-    u8 unkE[0x28 - 0xE];
-    DrawObjFull *owner; /* 0x28 */
-} HandTask;
 
 /* Adds the motion's root moves into unkC40 and moves the model's bones by them (unscaled). */
 #define DOOR_ROOT(o) \
@@ -196,182 +174,56 @@ typedef struct {
     s16 frame0;         /* 0xA */
 } CmMotInfo;
 
-extern Thing gEnemyPool[50];
-extern u32 D_0023ACC0;          /* how long it keeps looking at someone: the random part */
-extern u32 D_0023ACC4;          /* and the fixed part */
-extern f32 D_00477EE8[3];      /* a point in the room (mode 2 looks 170 above it) */
-extern s8 D_0048BF88[];
-extern DrawObjFull gPlayers[];
-extern u32 D_0023BE14;
-extern u16 D_00389692[];
-extern u8 D_003065A8[];
-
-/* The character's expression (its face's motion table, by kind or NPC model). */
-extern u8 D_0023ABA0[8];        /* per character kind */
-
-extern u8 D_0023ABA8[8];        /* (the zombie forms) */
-extern u8 D_006DB4FF[];         /* per NPC model (from 1) */
-extern u8 D_006DB500[];
-extern u8 D_006DB5E0[];
-extern void *D_006DB880[];
-extern s16 D_006DB6C0[][4];     /* per face: its eyes, -1 ended */
-extern EyeDef D_006DB6E0[];
-extern u16 D_006DB730[][2];
-extern f32 D_006DB740[][3];
-extern f32 D_006DB780[];
-extern f32 D_006DB790[][3];
-extern f32 D_006DB7C0[];
-extern f32 D_006DB7D0[][6];
-extern f32 D_006DB850[][2];
-extern f32 D_0023ABB0[2];
-extern s8 D_0023ABE8[8];        /* Cindy's: the four bones the pairs hang from, then the four */
-extern s8 D_0023ABF0[8];        /* (her zombie form) */
-extern f32 D_006DB8A0[2][3];    /* where the pairs hang, from the bones */
-extern f32 D_00239E98;          /* how far the first of a pair hangs */
-extern f32 D_00239E9C;          /* and the second */
-extern void *D_006DB890[];      /* the faces' other links (by the same number) */
-extern u8 D_0048BF92[];
-extern u32 D_006E6C90[];        /* per character: its virus per second */
-extern f32 D_006E6BF0[];        /* (NPC models, by unkBBE & 7) its rate */
-extern f32 D_00239DC8;          /* the % at which the virus is full */
-extern u8 D_006FB3E0[][4];      /* per hit kind: its damage set, health set and stagger chance */
-extern u16 D_006F9BE0[][4][8];  /* damage sets: by difficulty, eight to pick from */
-extern u16 D_006FA7E0[][4][8];  /* the second set (adjust_actor_bac_progression_gauge_with_authority_modifier_and_cap_event_gates) */
-extern WeaponDef D_006E5948[];
-extern PickShape D_006EF080[];
-extern f32 D_006E76E0[4];       /* the heights of the four ways to pick up */
-extern Vec3 D_006DEC28;         /* the ground samples: ahead */
-extern Vec3 D_006DEC38;         /* ahead to the left */
-extern Vec3 D_006DEC48;         /* ahead to the right */
-extern Vec3 D_006DEC58;         /* up */
 extern StepSet gWalkStepSets[];   /* [0] on ordinary floors, [1] on kind 3 */
 extern void (*D_006DEC90[])(DrawObjFull *o);
 extern void (*D_006DDA80[])(DrawObjFull *o);    /* the reactions */
 extern void (*gActionOneStepChecks[])(DrawObjFull *o);    /* action 1's steps */
 extern WeaponInfo gWeapons[];
-extern Npc gNpcPool[];
-extern SetThing gEnemySets[];
-extern f32 D_00239D84;          /* (two-handed in motion 0x80) its turn */
-extern f32 D_00239D88;
-extern f32 D_00239D8C;
-extern f32 D_00239D90;          /* and place */
-extern f32 D_00239D94;
-extern f32 D_00239D98;
-extern u8 D_0048C01D[];
-extern u8 D_003AEF54[];         /* the camera cut this frame */
-extern f32 gCameraTarget[3];       /* what it looks at */
-extern u16 D_006DEC10[5][2];    /* (motion 0x16) the stick's sectors against the heading */
-extern u16 D_006DEBF0[5][2];    /* (the others) */
-extern s16 gRoomItemCount[][0x1E];  /* per item: (+0) ... */
 extern void (*jtbl_006DEC90[])(DrawObjFull *o);    /* per action: its step */
 extern void (*jtbl_006DECD0[])(DrawObjFull *o);    /* per action: after the step */
-extern u8 D_0023BF14;           /* the action before the step */
-extern u8 D_0023BF10;           /* its sub-step */
-extern s16 D_0023AE70[];
-extern s8 D_00389694[];
 extern CharStep jtbl_006DECD0[];
 extern CharStep jtbl_006DED10[];
-extern WeaponTurn D_006E5944[];
-extern s16 D_006E7210[][13];    /* (action 0x80) by condition */
-extern s16 *D_006E72E0[];       /* by the action's kind: [condition * 5 + heavy] */
-extern s16 *D_006E7690[];       /* (the same while 0xBA0 & 0x2000) */
-extern s16 D_006E76C0[];        /* (0xBA0 & 0x80) by the action's kind */
-extern s16 D_006E7280[][8];     /* 0x8000 | n: per character */
-extern s16 D_006E7630[][8];
-extern f32 D_00239DFC;
-extern u16 D_006E7C10[][3];     /* the walk motions (by condition), per kind 0-2 */
 
 extern f32 D_006E76F0[][4][6];  /* pick-up motions' frame to take the item (shared motions, condition,
                                    height) */
 
-extern s16 D_006E77E0[];        /* the pick-up motions by height (0xC79) */
-void func_00340310(s16 rx, s16 ry, s16 rz, Mat44 *m);
-s32 func_00346C50(const f32 *a, const f32 *b);
-Thing *Char_FindThingInView(DrawObjFull *o, s32 mode, s16 fov, u8 nth, f32 range);
-void flCalcTransSISub(FlBone *b, f32 *parent, f32 sx, f32 sy, f32 sz);
+void Mtx_SetAngles(s16 rx, s16 ry, s16 rz, Mat44 *m);
 void Char_TurnHead(DrawObjFull *o, s16 *ang);
-void apply_three_signed_angles_to_selected_model_node_matrix40(DrawObjFull *o, s32 bone, s16 *ang);
-void Geom_PitchAndHeadingTo(s16 *ang, const f32 *from, const f32 *to);
 void Char_UpdateHeadLook(DrawObjFull *o, u8 mode);
-void advance_actor_ce8_highbyte_increase_candidate(DrawObjFull *o, s32 flags);
-void advance_actor_ce8_highbyte_decrease_candidate(DrawObjFull *o, s32 flags);
-void *memset(void *p, s32 c, u32 n);
+void Char_FadeColourUp(DrawObjFull *o, s32 flags);
+void Char_FadeColourDown(DrawObjFull *o, s32 flags);
 void Char_SaveStart(DrawObjFull *o);
-void PointToPoint(f32 *out, f32 *a, f32 *b);
-void func_003404F0(f32 *out, const f32 *a, const f32 *b);
-void flCalcTransSI(FlBone *b, f32 *parent);
 void Face_UpdateEyes(DrawObjFull *o, u8 n);
 s32 Coll_SphereCapsule(f32 *p, CapsuleInfo *c, f32 *out, f32 r);
 void Char_UpdateHangingBones(DrawObjFull *o);
 void Char_UpdateFace(DrawObjFull *o);
-void Zone_Trigger(f32 r, f32 *pos, DrawObjFull *o, s32 kind);
-s16 Angle_GetTurnStep();
-void Char_MoveCollSphere(DrawObjFull *o);
-u16 func_005445D0(f32 *p);
-void Char_GetStepTo(DrawObjFull *o, f32 *to, f32 *step, u32 frames);
-void Char_GetTurnStepTo(DrawObjFull *o, s16 *to, s16 *step, u32 frames);
+void Char_GetStepTo(Person *o, f32 *to, f32 *step, u32 frames);
+void Char_GetTurnStepTo(Person *o, s16 *to, s16 *step, u32 frames);
 s32 Char_TiltToGround(DrawObjFull *o);
-void request_authority_actor_controller_vibration_pattern_from_selector_or_resource_candidate(DrawObjFull *o, s32 a);
-s32 gate_actor_health_adjustment_and_refresh_remote_class_candidate(DrawObjFull *o, u16 dmg, s32 a);
-s32 admit_owner_periodic_effect_for_flagged_motion_states_except_substate34(DrawObjFull *o);
+s32 Char_ChangeHealthIfOurs(DrawObjFull *o, u16 dmg, s32 a);
 void Char_Recover(DrawObjFull *o, s32 cond);
-void serialize_actor_state_message_candidate(DrawObjFull *o, s32 kind);
 #ifdef VERSION_F2
-s32 is_locally_controlled_actor(void *o);
 #else
-s32 is_locally_controlled_actor(DrawObjFull *o);
 #endif
-s32 Menu_IsOptionsPageOpen(void);
-void set_actor_flag400_and_reset_motion_candidate(DrawObjFull *o);
-void notify_progression_gauge_threshold_crossings_candidate(DrawObjFull *o, u32 from, u32 to);
-void relocate_single_actor_to_admitted_plain_node_candidate(DrawObjFull *o);     /* SINGLE.BIN */
 s32 Player_UpdateVirus(DrawObjFull *o);
-s32 tick_room29_type3717_inventory_quantities_and_transform_at_zero_candidate(DrawObjFull *o);
-s32 is_session_submode_1_or_2(void);
-void adjust_actor_bac_progression_gauge_with_authority_modifier_and_cap_event_gates(DrawObjFull *o, u16 a, s32 b);
-void set_actor_ba0_state_bit_and_initialize_mode_two_random_counters_candidate(DrawObjFull *o, s32 a);
-void or_primary_animation_track_flags_82(DrawObjFull *o);
-void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b);
-s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
-s32 test_actor_substate_blocks_resource_action_with_auxiliary_mode_exception_candidate(DrawObjFull *o, u16 item);
-s32 test_actor_flags_and_mode_specific_resource_action_blocking_candidate(DrawObjFull *o, u8 what);
+s32 Char_TickTimedItems(DrawObjFull *o);
+s32 Char_TooBusyToUseItem(DrawObjFull *o, u16 item);
 s32 Char_StartPickUp(DrawObjFull *o, u8 item);
-f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
-f32 func_00340100(s16 a);
+f32 Angle_Cos16(s16 a);
 
-s32 Char_HandleJointRequest(DrawObjFull *o);
-void Command_UpdateEndFlags(DrawObjFull *o);
 void Char_TakePendingHit(DrawObjFull *o);
-void func_005C41A0(DrawObjFull *o);
 void Char_PickEndAction(DrawObjFull *o, s32 a);
-s32 Char_CheckZonesAndIdle(DrawObjFull *o);
-f32 func_003400C0(s16 a);
-u8 Grid_ShortenSegment(const f32 *from,
-        const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
-void dispatch_first_proxy_outside_polygon(f32 *pos, DrawObjFull *o, u8 a);
-void ready_held_item_use(DrawObjFull *o);
-s8 calculate_actor_cdd_reduction_from_input_edges_or_owned_actor_gate_candidate(DrawObjFull *o);
+f32 Angle_Sin16(s16 a);
+s8 Player_MashReductionThisFrame(DrawObjFull *o);
 void Char_SetStopStatus(DrawObjFull *o);
-void execute_admitted_aux_actor_cross_room_action_then_reset_flags_and_state_candidate(DrawObjFull *o);
-void clear_actor_action_latches_and_send_compact_sequenced_event_candidate(DrawObjFull *o, s32 a, u8 b);
-s32 test_actor_action_one_substate_admission_set_candidate(DrawObjFull *o);
-void select_actor_numeric_locomotion_substate_from_target_delta_candidate(DrawObjFull *o);
 s32 Char_StepNetPush(DrawObjFull *o);
-u16 get_resource_action_class_as_signed_byte_adapter_candidate(u8 item);
 void Char_PlaceHandItem(DrawObjFull *o, u8 item, s32 bone);
-void set_head_node_height_by_mode(DrawObjFull *o, s32 a);
 DrawObjFull *Char_GetLinked(DrawObjFull *o);
 u16 Char_GetNetId(DrawObjFull *o);
-void activate_actor_animation_track_banks(DrawObjFull *o);
-s32 Char_DropHeldItems(DrawObjFull *o, s32 a);
 void Char_RunSecondaryAction(DrawObjFull *o);
-void remove_item_object_for_actor(DrawObjFull *o, s32 a, u8 b);
-void Player_PutAwayHandItem(DrawObjFull *o);
-void clear_actor_ba0_bit_80000(DrawObjFull *o);
-void clear_nonnull_class_zero_actor_d28_word(DrawObjFull *o);
+void Item_RemoveFromRoomForActor(DrawObjFull *o, s32 a, u8 b);
 void Char_GuardBlockFrontHit(DrawObjFull *o);
 void *Char_Get(u8 type, u8 n);
-s32 override_hit_reaction(DrawObjFull *o);
 f32 Char_GetFloorDistance(DrawObjFull *o, f32 *to);
 void Char_RunKindStep(DrawObjFull *o);
 void func_005E91A0(DrawObjFull *o);
@@ -380,33 +232,19 @@ s32 Char_TakeMotionChange(DrawObjFull *o);
 void Char_ClearStart(DrawObjFull *o);
 s16 Char_GetTurnSpeed(DrawObjFull *o);
 f32 Char_GetMotionLoopFrame(DrawObjFull *o, u16 motion, s32 a);
-DrawObjFull *func_00634C00(s32 i);
 
 /* What o holds on to (0xC66: a player, or with 0x8000 a thing; 0xFFFF: nothing). */
 
-u8 classify_actor_yaw_relative_to_queried_surface_up_axis_projection_candidate(DrawObjFull *o);
-f32 Char_MapFrameToMotion(DrawObjFull *o, u16 id, s32 c);
-void copy_matching_model_component_parameters_into_instance_component_bank_candidate(DrawObjFull *o, s32 a);
+void Model_CopyPartParameters(DrawObjFull *o, s32 a);
 void Char_StartWalkMotion(DrawObjFull *o, u8 n);
-void Char_StepWalkLayer(DrawObjFull *o);
-f32 Char_GetStrideFrame(DrawObjFull *o, u16 motion);
-void Char_TakeStepMove(DrawObjFull *o);
+void Char_StepWalkTrack(DrawObjFull *o);
 u8 Char_IsFloorKind1Ahead(DrawObjFull *o, f32 *out);
-s8 advance_animation_track_frame_and_boundary_flags(void *l, f32 speed);
+s8 Actor_AdvanceTrackFrame(void *l, f32 speed);
 void Anim_PoseLayer(f32 frame, s32 a, s32 b);
-s32 flCalcTransVelocity(f32 t0, f32 t1, f32 *out, void *b);
-s32 animation_event_crosses_frame_candidate_00543460(DrawObjFull *o, s32 layer, f32 frame, f32 speed);
-Npc *Npc_FindByModel(s32 id);
 #ifdef VERSION_F2
-void ItemSlot_Release(u8 slot, u8 owner);
 #else
-void ItemSlot_Release(u8 item, u8 who);
 #endif
-s32 pickup_confirmation_ui_service(DrawObjFull *o, s32 a);
-s32 execute_single_inventory_admission_result_candidate(DrawObjFull *o, u8 item, u8 at, s8 how);
 void Char_StepPickUp(DrawObjFull *o);
-void *ItemSlot_ShowInHand(u8 slot);
-s16 Char_GetHeldWeaponKind(void *o);
 void Char_StepTakeInHand(DrawObjFull *o);
 s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how);
 void Char_StartColorFade(DrawObjFull *o, s32 a, s32 b);
@@ -414,23 +252,12 @@ void Char_StepDoor(DrawObjFull *o);
 s32 Char_SlideToDoorSpot(DrawObjFull *o);
 CmMotRef *Char_GetMotionRef(DrawObjFull *o, u16 motion);
 void Char_UnpackMotionRef(DrawObjFull *o, CmMotInfo *info, CmMotRef *m);
-void configure_animation_from_actor_resource518_then_store_selected_motion_halfword(DrawObjFull *o, s16 frame, s32 a,
-        f32 start, f32 blend);
-void select_primary_motion_and_secondary_motion_id_then_blend_both_channels_candidate(DrawObjFull *o, u16 a, u16 b,
-        f32 c);
-s8 advance_four_animation_bank_channels_then_blend_and_publish_class_zero_motion_flags_candidate(DrawObjFull *o,
-        f32 speed, f32 w);
-void dispatch_actor_category_cleanup_candidate(DrawObjFull *o, f32 speed);
-s8 advance_and_evaluate_actor_animation_channel_in_bank_candidate(DrawObjFull *o, s32 a, s32 b, f32 speed);
-void blend_actor_primary_and_secondary_channel_nodes_candidate(DrawObjFull *o, s32 a, f32 w, f32 inv);
-s32 advance_actor_animation_track_and_extract_motion_candidate(DrawObjFull *o, u16 layer, f32 speed);
-void interpolate_position_smooth(f32 *pos, const f32 *from, const f32 *to, f32 t, f32 n);
 void Angle_Ease(s16 *h, const s16 *from, const s16 *to, f32 t, f32 n);
 
 /* Where o's bone b is (its position when it has no skeleton).
    File 1 only. */
 void Char_GetBonePos(DrawObjFull *o, u8 b, f32 *out) {
-    FlBone **bones = OBJ_BONES(o);
+    FlBone **bones = ACTOR_BONES(o);
     Vec3 *p;
 
     if (bones[0] != NULL) {
@@ -441,15 +268,15 @@ void Char_GetBonePos(DrawObjFull *o, u8 b, f32 *out) {
     *(Vec3 *)out = *p;
 }
 
+#pragma push
+#pragma opt_common_subs off
 /* Turns the head toward ang (x, y; limited to +-0x17FF and +-0x1FFF) over the frames left in
    unkBD2, a step a call, and poses the head bone (its matrix kept at 0xBF0).
    match: without opt_common_subs the head bone is read again after the angles are stored, as the original does;
    x and y then hold the new turn, and the neck bone is read once through a local.
    File 1 only. */
-#pragma push
-#pragma opt_common_subs off
 void Char_TurnHead(DrawObjFull *o, s16 *ang) {
-    FlBone **bones = OBJ_BONES(o);
+    FlBone **bones = ACTOR_BONES(o);
     FlBone *neck;
     s16 x;
     s16 y = ang[1];
@@ -478,7 +305,7 @@ void Char_TurnHead(DrawObjFull *o, s16 *ang) {
     o->headAngle[1] += o->lookStep[1];
     x = o->headAngle[0];
     y = o->headAngle[1];
-    func_00340310(o->headAngleSet[0] = x, o->headAngleSet[1] = y, ANG(bones[0x15]->cur[1][2]),
+    Mtx_SetAngles(o->headAngleSet[0] = x, o->headAngleSet[1] = y, ANG(bones[0x15]->cur[1][2]),
             (Mat44 *)bones[0x15]->local);
     neck = bones[0x14];
     flCalcTransSISub(bones[0x15], neck->world[0], neck->cur[0][0], neck->cur[0][1], neck->cur[0][2]);
@@ -530,7 +357,7 @@ void Char_UpdateHeadLook(DrawObjFull *o, u8 mode) {
     if (D_0023BB98 == 1 && D_0048BF88[0] == 0) {
         return;
     }
-    bones = OBJ_BONES(o);
+    bones = ACTOR_BONES(o);
     if (o->status & 0x8000) {
         mode = 0;
     }
@@ -573,7 +400,7 @@ void Char_UpdateHeadLook(DrawObjFull *o, u8 mode) {
         }
         break;
     case 1:
-        near = (DrawObjFull *)Char_FindThingInView(o, 1, -0x8000, 0, 1000.0f);
+        near = (DrawObjFull *)Char_FindEnemyInView(o, 1, -0x8000, 0, 1000.0f);
         if (o->lookMode == 0) {
             if (o->lookTime != 0) {
                 Char_UpdateHeadLook(o, 0);
@@ -594,16 +421,16 @@ void Char_UpdateHeadLook(DrawObjFull *o, u8 mode) {
         }
         t = o->lookAt;
         if (t != NULL) {
-            eye = *(Vec3 *)OBJ_BONES(o)[0x14]->world[3];
-            if (OBJ_BONES(t)[0] != NULL) {
-                to = *(Vec3 *)OBJ_BONES(t)[t->lookBone]->world[3];
+            eye = *(Vec3 *)ACTOR_BONES(o)[0x14]->world[3];
+            if (ACTOR_BONES(t)[0] != NULL) {
+                to = *(Vec3 *)ACTOR_BONES(t)[t->lookBone]->world[3];
             } else {
                 to = *(Vec3 *)t->pos;
             }
             d.x = to.x - eye.x;
             d.y = to.y - eye.y;
             d.z = to.z - eye.z;
-            dir = func_00346C50(&eye.x, &to.x);
+            dir = Geom_HeadingTo(&eye.x, &to.x);
             dist = flvecCalcLength(&d.x);
             a = flAbs((s16)(dir - o->unk92));
             if (a > flAbs(16384.0f)) {
@@ -617,11 +444,11 @@ void Char_UpdateHeadLook(DrawObjFull *o, u8 mode) {
         }
         if (o->lookTime == 0) {
             if (o->lookWait == 0) {
-                near = (DrawObjFull *)Char_FindThingInView(o, 1, -0x8000, 1, 1000.0f);
+                near = (DrawObjFull *)Char_FindEnemyInView(o, 1, -0x8000, 1, 1000.0f);
                 if (near == o->lookAt) {
-                    near = (DrawObjFull *)Char_FindThingInView(o, 1, -0x8000, 0, 1000.0f);
+                    near = (DrawObjFull *)Char_FindEnemyInView(o, 1, -0x8000, 0, 1000.0f);
                 } else if (near == NULL) {
-                    near = (DrawObjFull *)Char_FindThingInView(o, 1, -0x8000, 0, 1000.0f);
+                    near = (DrawObjFull *)Char_FindEnemyInView(o, 1, -0x8000, 0, 1000.0f);
                 }
                 o->lookMode = 0;
                 o->lookAt = near;
@@ -668,7 +495,7 @@ void Char_UpdateHeadLook(DrawObjFull *o, u8 mode) {
             ang[0] = o->headAngle[0];
             ang[1] = o->headAngle[1];
             ang[2] = 0.5f + 65536.0f * bones[0x15]->bind[1][2] / kTwoPi;
-            apply_three_signed_angles_to_selected_model_node_matrix40(o, 0x15, ang);
+            Model_SetBoneAngles(&o->actor, 0x15, ang);
             break;
         }
         tgt = *(Vec3 *)D_00477EE8;
@@ -760,24 +587,22 @@ void Char_UpdateHeadLook(DrawObjFull *o, u8 mode) {
 }
 #endif
 
-/* Runs advance_actor_ce8_highbyte_increase_candidate for flag 0x4000 (unkBA4), else advance_actor_ce8_highbyte_decrease_candidate for 0x8000.
+/* Runs Char_FadeColourUp for flag 0x4000 (unkBA4), else Char_FadeColourDown for 0x8000.
    Both games. */
-void Char_TickCe8Direction(DrawObjFull *o) {
+void Char_UpdateColourFade(DrawObjFull *o) {
     s32 f = o->flags;
 
     if (f & 0x4000) {
-        advance_actor_ce8_highbyte_increase_candidate(o, f);
+        Char_FadeColourUp(o, f);
         return;
     }
     if (f & 0x8000) {
-        advance_actor_ce8_highbyte_decrease_candidate(o, f);
+        Char_FadeColourDown(o, f);
         return;
     }
 }
 
 #ifdef VERSION_F2
-extern u16 D_0038AE12[];
-void Log_EventRecordWithValues();
 typedef struct {
     u8 pad0[0x148];
     u8 attackerKind;    /* 0x148 */
@@ -980,7 +805,7 @@ void Face_LinkBones(void *bones, void *face, u8 n) {
 /* Links the bones of the character's face, picked by kind, costume, NPC model and the zombie
    form (0x54D); nothing for a character without one (0xFF).
    Both games. */
-void Char_LinkFace(DrawObjFull *o) {
+void Char_LinkFace(Person *o) {
     u8 n;
 
     if (o->active != 0 && o->visible != 0 && !(o->moveFlags & 0x40)) {
@@ -1031,7 +856,6 @@ void Char_LinkFace(DrawObjFull *o) {
         Face_LinkBones((u8 *)o->model + 0x820, D_006DB880[n], n);
     }
 }
-s32 get_push_past_sphere(f32 *p, f32 *c, f32 *dir, f32 *out, f32 r);
 /* Turns face n's eyes: each bone of each eye toward a point ahead of the head, pulled by its
    motion and drifting (0xE58), within its limits.
    Both games. */
@@ -1082,12 +906,12 @@ void Face_UpdateEyes(DrawObjFull *o, u8 n) {
     if (count == 0) {
         return;
     }
-    bones = OBJ_BONES(o);
+    bones = ACTOR_BONES(o);
     flmatCopy(hm, bones[0x15]->world[0]);
     for (k = 0; k < count; k++) {
         if (defs[k]->ofs != -1) {
             flvecCopy(c, D_006DB740[defs[k]->ofs]);
-            flvecApplyMat33_2(c, OBJ_BONES(o)[0xA]->world[0]);
+            flvecApplyMat33_2(c, ACTOR_BONES(o)[0xA]->world[0]);
         }
         dp = &defs[k];
         a[0] = 0.0f;
@@ -1097,7 +921,7 @@ void Face_UpdateEyes(DrawObjFull *o, u8 n) {
         v[1] = D_006DB790[(*dp)->pos][1];
         v[2] = D_006DB790[(*dp)->pos][2];
         flvecApplyMat33_2(v, hm);
-        func_003404F0(a, a, v);
+        Vec3_Add(a, a, v);
         eyes = (u8 *)o + k * 0x48;
         first = D_006DB730[(*dp)->bones][0];
         end = D_006DB730[(*dp)->bones][1];
@@ -1112,22 +936,22 @@ void Face_UpdateEyes(DrawObjFull *o, u8 n) {
                 flmatCopy(pm, m);
             }
             flvecApplyMat33_2(v, pm);
-            func_003404F0(wpos, &pm[12], v);
+            Vec3_Add(wpos, &pm[12], v);
             v[1] = -10.0f;
             v[2] = 0.0f;
             v[0] = 0.0f;
             flvecApplyMat33(dir, v, (*bp)->world[0]);
             PointToPoint(d, pos, wpos);
             Vec3_Scale(d, d, D_006DB7C0[(*dp)->pull]);
-            func_003404F0(dir, dir, d);
+            Vec3_Add(dir, dir, d);
             flvecOuterProduct(x, dir, a);
             flvecOuterProduct(y, x, dir);
             flvecNormalize(y);
             Vec3_Scale(y, y, flvecInnerProduct(y, a));
             e = (f32 *)(eyes + 0xE58 + j * 0x24);
-            func_003404F0(e, e, y);
-            func_003404F0(dir, dir, e);
-            func_003404F0(tgt, wpos, dir);
+            Vec3_Add(e, e, y);
+            Vec3_Add(dir, dir, e);
+            Vec3_Add(tgt, wpos, dir);
             flmatInvert(m, pm);
             if ((*dp)->ofs == -1) {
                 d[0] = -dir[0];
@@ -1136,8 +960,8 @@ void Face_UpdateEyes(DrawObjFull *o, u8 n) {
                 flvecApplyMat33_2(d, m);
                 flvecNormalize(d);
             } else {
-                if (get_push_past_sphere(tgt, bones[0x15]->world[3], c, out, D_006DB850[(*dp)->reach][j])) {
-                    func_003404F0(tgt, tgt, out);
+                if (Vec3_PushPastSphere(tgt, bones[0x15]->world[3], c, out, D_006DB850[(*dp)->reach][j])) {
+                    Vec3_Add(tgt, tgt, out);
                 }
                 PointToPoint(d, wpos, tgt);
                 flvecApplyMat33_2(d, m);
@@ -1177,7 +1001,9 @@ void Face_UpdateEyes(DrawObjFull *o, u8 n) {
 }
 #endif
 
-/* Both games. */
+/* Copies a capsule into a hit record: end points, radius, direction (end minus start), midpoint and the radius of a
+   sphere that bounds it.
+   Both games. */
 // src: MH1-SYM 0x0028CD20
 void hit_cap_pk(Capsule *c, CapsuleInfo *out) {
     flvecCopy(out->p0, c->p0);
@@ -1424,7 +1250,9 @@ static inline u8 Char_FaceForm(DrawObjFull *o) {
     return (o->form == 1) ? 3 : 0;
 }
 
-/* Both games. */
+/* Picks the face set for the character's look (costume, form or partner model), moves its hanging bones, then
+   updates its eyes and links the face bones.
+   Both games. */
 void Char_UpdateFace(DrawObjFull *o) {
     u8 n;
 
@@ -1548,11 +1376,11 @@ void Char_StepMove(DrawObjFull *o) {
             if (o->pushTime == 0 || (o->moveFlags & 0x4000)) {
                 o->pos[1] = o->floorY;
             }
-            o->floorId = func_005445D0(o->pos);
+            o->floorId = RoomSound_FindAtPoint(o->pos);
         } else {
             b = (FlBone **)((Slot1468 *)o->model)->blockTable;
-            query_floor_height_and_return_class_with_local_scratch_candidate(b[2]->world[3], &o->floorSubKind, 0xFF);
-            o->floorId = func_005445D0(b[2]->world[3]);
+            find_floor_with_local_scratch(b[2]->world[3], &o->floorSubKind, 0xFF);
+            o->floorId = RoomSound_FindAtPoint(b[2]->world[3]);
         }
     }
     switch (o->floorKind) {
@@ -1573,8 +1401,10 @@ void Char_StepMove(DrawObjFull *o) {
     }
 }
 #ifdef NON_MATCHING   /* 2 words: the length reads d[1] and d[2] through the saved element addresses */
-/* Both games. */
-void Char_GetStepTo(DrawObjFull *o, f32 *to, f32 *step, u32 frames) {
+/* Gives the per-frame step from the actor's position to a target over a number of frames; a target more than 500
+   away is jumped to first.
+   Both games. */
+void Char_GetStepTo(Person *o, f32 *to, f32 *step, u32 frames) {
     f32 d[3];
 
     if (frames == 0) {
@@ -1603,23 +1433,23 @@ void Char_GetStepTo(DrawObjFull *o, f32 *to, f32 *step, u32 frames) {
 
 /* An s16 read into a local: the call loads it before its other arguments (as the original does).
    Both games. */
-static inline s32 S16Val(s16 v) {
+static inline s32 Identity_S16(s16 v) {
     return v;
 }
 
 /* The turn per frame from o's heading to to over frames frames.
    Both games. */
-void Char_GetTurnStepTo(DrawObjFull *o, s16 *to, s16 *step, u32 frames) {
+void Char_GetTurnStepTo(Person *o, s16 *to, s16 *step, u32 frames) {
     if (frames == 0) {
         *step = 0;
         return;
     }
-    *step = Angle_GetTurnStep(o->unk92, S16Val(*to), frames);
+    *step = Angle_GetTurnStep(o->rot[1], Identity_S16(*to), frames);
 }
 
 /* Sets up o's push (0xD74 and 0xD8C over 0xD90 frames).
    Both games. */
-void Char_SetUpPush(DrawObjFull *o) {
+void Char_SetUpPush(Person *o) {
     Char_GetStepTo(o, o->pushEnd, o->pushStep, o->pushTime);
     Char_GetTurnStepTo(o, &o->pushEndHeading, &o->pushTurn, o->pushTime);
 }
@@ -1638,7 +1468,7 @@ void Char_PickEndAction(DrawObjFull *o, s32 step) {
         o->act[2] = step;
         o->act[3] = 0;
         Char_SaveStart(o);
-        serialize_actor_state_message_candidate(o, 1);
+        Char_SendUpdate(o, 1);
         Char_DropHeldItems(o, 0);
     } else {
         o->status &= ~0xA8;
@@ -1648,7 +1478,7 @@ void Char_PickEndAction(DrawObjFull *o, s32 step) {
         o->act[2] = step;
         o->act[3] = 0;
         Char_SaveStart(o);
-        serialize_actor_state_message_candidate(o, 1);
+        Char_SendUpdate(o, 1);
     }
 }
 
@@ -1675,14 +1505,14 @@ void Char_UpdateBleedPoison(DrawObjFull *o) {
     }
     if ((o->status & 1) && o->hp > 1) {
         if (D_0048BF92[0] % 4 == 0 && D_0048BF93[0] == 0) {
-            request_authority_actor_controller_vibration_pattern_from_selector_or_resource_candidate(o, 6);
+            Player_StartVibration(o, 6);
         }
         if (o->bleedTick > bleed) {
             o->bleedTick = bleed;
         }
         if (o->bleedTick != 0) {
             if (--o->bleedTick == 0) {
-                gate_actor_health_adjustment_and_refresh_remote_class_candidate(o, 1, 0);
+                Char_ChangeHealthIfOurs(o, 1, 0);
             }
         } else {
             o->bleedTick = bleed;
@@ -1700,13 +1530,13 @@ void Char_UpdateBleedPoison(DrawObjFull *o) {
                 o->poisonTick = hurt;
             }
             if (o->poisonTick != 0) {
-                if (--o->poisonTick == 0 && admit_owner_periodic_effect_for_flagged_motion_states_except_substate34(
+                if (--o->poisonTick == 0 && Char_PoisonGivesOffEffect(
                         o)) {
-                    gate_actor_health_adjustment_and_refresh_remote_class_candidate(o, 5, 0);
+                    Char_ChangeHealthIfOurs(o, 5, 0);
                     if (o->hp == 0) {
                         o->hp = 1;
                     }
-                    request_authority_actor_controller_vibration_pattern_from_selector_or_resource_candidate(o, 6);
+                    Player_StartVibration(o, 6);
                 }
             } else {
                 o->poisonTick = hurt;
@@ -1724,19 +1554,14 @@ void Char_UpdateBleedPoison(DrawObjFull *o) {
    (every frame, faster, while 0x10 or the character's grapple holds it), less what the three
    anti-virus timers (0xBB6-0xBBA, set by 0xBA4 8, 0x10, 0x20) hold back. At 100% it turns:
    1 when it did. */
-/* match: opt_lifetimes off (the add amount stays in a saved register across the calls, as in the original). The declaration order
+/* match: opt_lifetimes off (the add amount stays in a saved register across the calls, as in the original). The
+   declaration order
    gives the original's load order of the constants. */
 #pragma push
 #pragma opt_lifetimes off
-#ifdef VERSION_F2
-extern u32 D_00728520[];
-extern f32 D_00728480[];
-extern u8 D_0048BF93[];
-extern u8 gGamePlayerNo[];
-void func_00633540(DrawObjFull *o, s32 a);
-void func_7DC7A0(DrawObjFull *o);
-#endif
-/* Both games. */
+/* Raises our own player's virus gauge each frame at the character's rate, changed by its status bits and some
+   motions (and in File 2 by holding item 0x1A4), and shows the virus meter.
+   Both games. */
 s32 Player_UpdateVirus(DrawObjFull *o) {
     f32 cur = (f32)(u32)o->virus;
 #ifdef VERSION_F2
@@ -1922,9 +1747,9 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
     }
     if (!(cur < (f32)max)) {
         if (is_locally_controlled_actor(o) == 1 && !Menu_IsOptionsPageOpen()) {
-            clear_gameplay_ui_owner_gate_and_close_candidate();
+            ItemMenu_CloseStatus();
         }
-        set_actor_flag400_and_reset_motion_candidate(o);
+        Char_DropHeldAndSetFlag400(o);
         o->virus = gVirusMax[o->character];
         if (!(o->flags & 0x100)) {
             return 0;
@@ -1959,7 +1784,7 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
 #ifdef VERSION_F2
                     func_7DC7A0(o);
 #else
-                    relocate_single_actor_to_admitted_plain_node_candidate(o);
+                    Partner_WalkToNearestPlace(o);
 #endif
                 } else {
 #ifdef VERSION_F2
@@ -2008,7 +1833,7 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
 #ifdef VERSION_F2
                 func_7DC7A0(o);
 #else
-                relocate_single_actor_to_admitted_plain_node_candidate(o);
+                Partner_WalkToNearestPlace(o);
 #endif
             }
         }
@@ -2016,11 +1841,11 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
     }
 #ifdef VERSION_F2
     nv = cur;
-    notify_progression_gauge_threshold_crossings_candidate(o, o->virus, nv);
+    Virus_SendThresholdMessages(o, o->virus, nv);
     o->virus = nv;
 #else
     add = cur;
-    notify_progression_gauge_threshold_crossings_candidate(o, o->virus, add);
+    Virus_SendThresholdMessages(o, o->virus, add);
     o->virus = add;
 #endif
     return 0;
@@ -2041,7 +1866,7 @@ void Char_TakeHitByKind(DrawObjFull *o, u8 kind) {
             return;
         }
         if (is_locally_controlled_actor(o) == 1) {
-            request_authority_actor_controller_vibration_pattern_from_selector_or_resource_candidate(o, 3);
+            Player_StartVibration(o, 3);
             show_virus_meter();
         }
         break;
@@ -2057,12 +1882,12 @@ void Char_TakeHitByKind(DrawObjFull *o, u8 kind) {
     dmg = D_006F9BE0[D_006FB3E0[kind][0]][gGameDifficulty[0] & 3][random_number(1) & 7];
     dmg2 = D_006FA7E0[D_006FB3E0[kind][1]][gGameDifficulty[0] & 3][random_number(1) & 7];
     chance = D_006FB3E0[kind][2];
-    if (gate_actor_health_adjustment_and_refresh_remote_class_candidate(o, dmg, 0)) {
+    if (Char_ChangeHealthIfOurs(o, dmg, 0)) {
         o->hp = 1;
     }
-    adjust_actor_bac_progression_gauge_with_authority_modifier_and_cap_event_gates(o, dmg2, 0);
+    adjust_virus_gauge_with_gates(o, dmg2, 0);
     if ((f32)(random_number(1) % 100) < chance) {
-        set_actor_ba0_state_bit_and_initialize_mode_two_random_counters_candidate(o, 2);
+        set_status_bit_or_start_poison(o, 2);
     }
 }
 
@@ -2102,8 +1927,8 @@ f32 Char_GetCritFactor(DrawObjFull *o, u8 *item) {
    hurt (unk544) or out (status 0x80) it goes to action 3 step 0x11 / 0x10 instead.
    File 1 only. */
 void Char_KnockDown(DrawObjFull *o) {
-    s32 front = (u16)((s16)func_00346C50(o->pos, (f32 *)(FIELD((u8 *)o->model, u8 *, 0x874) + 0x30)) -
-                      o->unk92 + 0x4000) < 0x8000;
+    s32 front = (u16)((s16)Geom_HeadingTo(o->pos, (f32 *)(FIELD((u8 *)o->model, u8 *, 0x874) + 0x30)) -
+                      o->rot[1] + 0x4000) < 0x8000;
 
     if (o->hp == 0 && !(o->status & 0x80)) {
         if (o->type == 1) {
@@ -2119,13 +1944,13 @@ void Char_KnockDown(DrawObjFull *o) {
         }
         switch (o->motion) {
         case 0x1043:
-            tick_actor_animation_tracks_candidate(o, 1.0f);
+            Actor_AdvanceMotionTracks(o, 1.0f);
             break;
         case 0x1044:
-            tick_actor_animation_tracks_candidate(o, 1.0f);
+            Actor_AdvanceMotionTracks(o, 1.0f);
             break;
         default:
-            or_primary_animation_track_flags_82(o);
+            or_primary_motion_track_flags_82(o);
             if (front) {
                 Char_StartMotion(o, 0x1043, 0.0f, 10.0f);
             } else {
@@ -2140,14 +1965,15 @@ void Char_KnockDown(DrawObjFull *o) {
         o->act[3] = 0;
         Char_SaveStart(o);
     }
-    serialize_actor_state_message_candidate(o, 1);
+    Char_SendUpdate(o, 1);
 }
 
-/* tick_room29_type3717_inventory_quantities_and_transform_at_zero_candidate for o, unless it's ours and the map's request is on, or in motion 0x15.
+/* Char_TickTimedItems for o, unless it's ours and the map's
+   request is on, or in motion 0x15.
    Both games. */
 void Char_TickAuxiliary(DrawObjFull *o) {
     if ((is_locally_controlled_actor(o) != 1 || !func_006AC490()) && o->motionKind != 0x15) {
-        tick_room29_type3717_inventory_quantities_and_transform_at_zero_candidate(o);
+        Char_TickTimedItems(o);
     }
 }
 
@@ -2208,13 +2034,13 @@ void Char_GuardBlockFrontHit(DrawObjFull *o) {
         }
         if (hitter == NULL) {
             dir = *(Vec3 *)o->hitDir;
-        } else if (hitter->unk92 == 0 && o->unk14C == 0) {
+        } else if (hitter->rot[1] == 0 && o->unk14C == 0) {
             dir.x = o->pos[0] - hitter->pos[0];
             dir.y = o->pos[1] - hitter->pos[1];
             dir.z = o->pos[2] - hitter->pos[2];
             flvecNormalize(&dir);
         } else {
-            flvecRotY(&dir, D_00239D30 * (s32)(u16)(hitter->unk92 + ((s16)o->unk14C << 8)) / 65536.0f);
+            flvecRotY(&dir, D_00239D30 * (s32)(u16)(hitter->rot[1] + ((s16)o->unk14C << 8)) / 65536.0f);
         }
         if (flvecInnerProduct(o->forward, &dir) < 0.0f) {
             o->hitFlags |= 1;
@@ -2231,7 +2057,7 @@ s32 Char_StartUseItem(DrawObjFull *o, u8 item) {
     if (gRoomItems[item].active == 0) {
         return 1;
     }
-    if (test_actor_flags_and_mode_specific_resource_action_blocking_candidate(o, 1) != 0) {
+    if (Char_ItemActionBlocked(o, 1) != 0) {
         return 1;
     }
     o->useItem = item;
@@ -2258,7 +2084,7 @@ s32 Char_StartPickUp(DrawObjFull *o, u8 item) {
     if (gRoomItems[item].active == 0) {
         return 1;
     }
-    if (test_actor_substate_blocks_resource_action_with_auxiliary_mode_exception_candidate(o, item) != 0) {
+    if (Char_TooBusyToUseItem(o, item) != 0) {
         return 1;
     }
     o->motionKind = 9;
@@ -2286,9 +2112,10 @@ s32 Char_StartPickUp(DrawObjFull *o, u8 item) {
 
 #pragma pop
 
-/* (Offline) a player not in our scenario: kept still.
+/* A player's status effects each frame: bleeding and poison, the virus, timed items and the dying infection, then
+   the held-still step.
    Both games. */
-void Char_TickGaugeFlags(DrawObjFull *o) {
+void Player_UpdateStatusEffects(DrawObjFull *o) {
     o->flags |= 0x100;
     Char_UpdateBleedPoison(o);
     Player_UpdateVirus(o);
@@ -2327,14 +2154,14 @@ s32 Char_TiltToGround(DrawObjFull *o) {
     u8 kind;
 
     if (o->type == 1 || o->type == 0) {
-        if ((o->status & 8) && !(o->unk548 & 1)) {
-            o->unk548 |= 1;
+        if ((o->status & 8) && !(o->actionFlags & 1)) {
+            o->actionFlags |= 1;
             o->tiltStep = D_00239CD0;
         }
-        if (!(o->unk548 & 1)) {
+        if (!(o->actionFlags & 1)) {
             return 1;
         }
-    } else if (!(o->unk548 & 1)) {
+    } else if (!(o->actionFlags & 1)) {
         return 1;
     }
     o->tilt += o->tiltStep;
@@ -2369,7 +2196,7 @@ s32 Char_TiltToGround(DrawObjFull *o) {
     flvecOuterProduct(&n.x, &b.x, &c.x);
     if (flAbs(pa.y - pc.y) <= 80.0f && flAbs(pa.y - pb.y) <= 80.0f) {
         up = D_006DEC58;
-        if (flvecInnerProduct((f32 *)((u8 *)o + 0x178), &up.x) <= func_00340100(0x100)) {
+        if (flvecInnerProduct((f32 *)((u8 *)o + 0x178), &up.x) <= Angle_Cos16(0x100)) {
             Mat_MakeBasisYAxisYZ(m, &n.x, (f32 *)&o->unkA8);
             flmatCopy(m2, (f32 *)((u8 *)o + 0x50));
             m[14] = 0.0f;
@@ -2382,7 +2209,7 @@ s32 Char_TiltToGround(DrawObjFull *o) {
             return 0;
         }
     }
-    o->unk548 &= ~1;
+    o->actionFlags &= ~1;
     o->tilt = 0.0f;
     return 0;
 }
@@ -2430,7 +2257,7 @@ void Char_RemapStep(DrawObjFull *o) {
             case 3:
                 if (o->status & 0x88) {
                     *(Vec3 *)o->pos = *(Vec3 *)o->prevPos;
-                    *(Rot4 *)&o->unk90 = *(Rot4 *)o->prevRot;
+                    *(Rot4 *)&o->rot[0] = *(Rot4 *)o->prevRot;
                     break;
                 }
                 for (i = 0; i < 16; i++) {
@@ -2528,7 +2355,7 @@ u8 Char_IsOutOfGame(DrawObjFull *p, s32 a) {
    Both games. */
 void Char_SaveStart(DrawObjFull *o) {
     *(Vec3 *)o->startPos = *(Vec3 *)o->pos;
-    o->startHeading = o->unk92;
+    o->startHeading = o->rot[1];
 }
 
 /* Clears the remembered start (0xD94-0xDA0).
@@ -2554,7 +2381,6 @@ s32 Char_TakeMotionChange(DrawObjFull *o) {
     }
     return 0;
 }
-void Char_FindFloor(DrawObjFull *o, f32 *p, s32 want);
 
 /* The floor under a character (50 above its feet), and its fall: on kind-3 ground the height it
    falls from (0x170) is reset; when it is hit (status 0x88) there, it goes back to where it was
@@ -2571,11 +2397,11 @@ void Char_UpdateFloor(DrawObjFull *o) {
 #ifdef VERSION_F2
     probe = *(Vec3 *)o->pos;
     *probeY += 50.0f;
-    Char_FindFloor(o, &probe.x, 0xFF);
+    Char_FindFloor(&o->actor, &probe.x, 0xFF);
 #else
     p = *(Vec3 *)o->pos;
     p.y += 50.0f;
-    Char_FindFloor(o, &p.x, 0xFF);
+    Char_FindFloor(&o->actor, &p.x, 0xFF);
 #endif
     switch (o->floorKind) {
     case 3:
@@ -2605,18 +2431,17 @@ void Char_UpdateFloor(DrawObjFull *o) {
 #ifndef VERSION_F2
     if ((o->status & 0x88) && o->floorKind == 3) {
         *(Vec3 *)o->pos = *(Vec3 *)o->prevPos;
-        *(Rot4 *)&o->unk90 = *(Rot4 *)o->prevRot;
+        *(Rot4 *)&o->rot[0] = *(Rot4 *)o->prevRot;
 #endif
     }
 #ifndef VERSION_F2
 }
 #endif
-void Char_Breathe(DrawObjFull *o, f32 s);
 
-/* The kind 0x81 surface at o (looked for from 1000 above it): 0x188 whether there is one, 0x184
-   its height.
+/* Looks for water (floor kind 0x81) under a point 1000 above o: sets inWater, and waterY to its height
+   (0 when there is none).
    Both games. */
-void sample_actor_surface_height_type81_candidate(DrawObjFull *o) {
+void Char_DetectWater(DrawObjFull *o) {
     f32 p[3];
     f32 *y;
     u8 kind;
@@ -2636,7 +2461,7 @@ void sample_actor_surface_height_type81_candidate(DrawObjFull *o) {
 
 /* Clears a player's unkD2C.
    Both games. */
-void clear_class_zero_actor_d2c_word_candidate(DrawObjFull *o) {
+void Player_ClearFrameCounterD2C(DrawObjFull *o) {
     if (o != NULL && o->type == 0) {
         o->unkD2C = 0;
     }
@@ -2658,21 +2483,22 @@ void Player_CountHit(DrawObjFull *o) {
 
 /* A player's frame counters (0xD2C, 0xD28): counting unless stopped (-1).
    Both games. */
-void increment_actor_counter_d2c_unless_disabled(DrawObjFull *o) {
+void Player_CountFrameD2C(DrawObjFull *o) {
     if (o != NULL && o->type == 0 && o->unkD2C != -1) {
         o->unkD2C++;
     }
 }
 
-/* A player's second frame counter (0xD28), as increment_actor_counter_d2c_unless_disabled's.
-   File 1 only. */
-void increment_actor_counter_d28_unless_disabled(DrawObjFull *o) {
+/* A player's second frame counter (0xD28), as Player_CountFrameD2C's.
+   Both games. */
+void Player_CountFrameD28(DrawObjFull *o) {
     if (o != NULL && o->type == 0 && o->unkD28 != -1) {
         o->unkD28++;
     }
 }
 
-/* Restores o's health (1), clears status bits 1 / 2, or both, by what; then serialize_actor_state_message_candidate 0xE.
+/* Restores o's health (1), clears status bits 1 / 2, or both, by what; then Char_SendUpdate
+   0xE.
    File 1 only. */
 void Char_Recover(DrawObjFull *o, s32 what) {
     switch ((u8)what) {
@@ -2712,7 +2538,7 @@ void Char_Recover(DrawObjFull *o, s32 what) {
         o->status &= ~2;
         break;
     }
-    serialize_actor_state_message_candidate(o, 0xE);
+    Char_SendUpdate(o, 0xE);
 }
 
 /* Out of health, standing or walking (action 1, 2): NPCs die at once (action 4/0); players
@@ -2767,7 +2593,6 @@ void Char_CheckDeath(DrawObjFull *o) {
         }
     }
 }
-void clear_actor_transient_command_and_restore_saved_word_candidate(DrawObjFull *o);
 
 /* Probes dist ahead of o (10 up) for what is there (mask, 0: all but walls): its kind (0x528 the
    point, 0x534 the surface), 0 for nothing.
@@ -2779,8 +2604,8 @@ s32 Char_ProbeAhead(DrawObjFull *o, s32 mask, s32 b, f32 dist) {
     if (mask == 0) {
         mask = 0xFFFF003E;
     }
-    p[0] = o->pos[0] + dist * func_003400C0(o->unk92);
-    p[2] = o->pos[2] + dist * func_00340100(o->unk92);
+    p[0] = o->pos[0] + dist * Angle_Sin16(o->rot[1]);
+    p[2] = o->pos[2] + dist * Angle_Cos16(o->rot[1]);
     p[1] = 10.0f + o->pos[1];
     o->probeHitSomething = Grid_ShortenSegment(
             o->pos, p, o->probeHit, o->probeNormal, mask, b, &kind);
@@ -2814,17 +2639,17 @@ void *Char_Get(u8 type, u8 n) {
     return p;
 }
 
-/* Takes calculate_actor_cdd_reduction_from_input_edges_or_owned_actor_gate_candidate (twice with bit 7 set) from the low 7 bits of unkCDD, down to 0; returns
+/* Takes Player_MashReductionThisFrame (twice with bit 7 set) from the low 7 bits of unkCDD, down to 0; returns
    what is left.
    Both games. */
-s8 reduce_actor_cdd_low_seven_bit_metric_preserving_high_bit_candidate(DrawObjFull *o) {
+s8 Player_ReduceMashCount(DrawObjFull *o) {
     s8 n;
     s32 k;
 
     ready_held_item_use(o);
     n = CDD(o) & 0x7F;
     k = (CDD(o) & 0x80) ? 2 : 1;
-    n -= (s8)(calculate_actor_cdd_reduction_from_input_edges_or_owned_actor_gate_candidate(o) * k);
+    n -= (s8)(Player_MashReductionThisFrame(o) * k);
     if (n <= 0) {
         n = 0;
     }
@@ -2847,20 +2672,20 @@ void Char_TouchZones(DrawObjFull *o, u8 what, s32 kind) {
         Zone_Trigger(50.0f, p, o, kind);
         break;
     case 1:
-        p[0] = o->pos[0] + (46.0f + o->unk1B4[0]) * func_003400C0(o->unk92);
-        p[2] = o->pos[2] + (46.0f + o->unk1B4[0]) * func_00340100(o->unk92);
+        p[0] = o->pos[0] + (46.0f + o->unk1B4[0]) * Angle_Sin16(o->rot[1]);
+        p[2] = o->pos[2] + (46.0f + o->unk1B4[0]) * Angle_Cos16(o->rot[1]);
         p[1] = o->pos[1];
         Zone_Trigger(50.0f, p, o, kind);
         break;
     case 2:
-        p[0] = o->pos[0] + 46.0f * func_003400C0(o->unk92);
-        p[2] = o->pos[2] + 46.0f * func_00340100(o->unk92);
+        p[0] = o->pos[0] + 46.0f * Angle_Sin16(o->rot[1]);
+        p[2] = o->pos[2] + 46.0f * Angle_Cos16(o->rot[1]);
         p[1] = o->pos[1];
         dispatch_first_proxy_outside_polygon(p, o, o->unkCB0);
         break;
     case 3:
-        p[0] = o->pos[0] + o->unk1B4[0] * func_003400C0(o->unk92);
-        p[2] = o->pos[2] + o->unk1B4[0] * func_00340100(o->unk92);
+        p[0] = o->pos[0] + o->unk1B4[0] * Angle_Sin16(o->rot[1]);
+        p[2] = o->pos[2] + o->unk1B4[0] * Angle_Cos16(o->rot[1]);
         p[1] = o->pos[1];
         Zone_Trigger(60.0f, p, o, kind);
         break;
@@ -2868,10 +2693,12 @@ void Char_TouchZones(DrawObjFull *o, u8 what, s32 kind) {
 }
 /* (Online) another player's push (0xD80 a frame for 0xD90 frames, ending at 0xD74 facing
    0xD8C), while standing or walking: 2 while it lasts, 1 on its last frame, 0 when there's
-   none (out of those steps it is put at the end at once). 0x54A & 0x4000: test_actor_action_one_substate_admission_set_candidate says it
+   none (out of those steps it is put at the end at once). 0x54A & 0x4000: Char_IsStandingStep says it
    can't be pushed (any push is dropped).
    File 1 only. */
-#ifdef NON_MATCHING /* same code; ours merges the two copies of the put-at-the-end tail and fills the case delay slots */
+/* same code; ours merges the two copies of the put-at-the-end tail and fills the case delay slots
+   File 1 only. */
+#ifdef NON_MATCHING
 s32 Char_StepNetPush(DrawObjFull *o) {
     f32 *vy;
     f32 *vz;
@@ -2889,7 +2716,7 @@ s32 Char_StepNetPush(DrawObjFull *o) {
         return 0;
     }
     if (!(o->moveFlags & 0x4000)) {
-        if (test_actor_action_one_substate_admission_set_candidate(o)) {
+        if (Char_IsStandingStep(o)) {
             o->moveFlags &= ~0x4000;
         } else {
             o->moveFlags |= 0x4000;
@@ -2971,7 +2798,7 @@ s32 Char_StepNetPush(DrawObjFull *o) {
         case 0x81:
         case 0x82:
         case 0x83:
-            Char_SetUpPush(o);
+            Char_SetUpPush(&o->person);
             vy = &o->pushStep[1];
             vz = &o->pushStep[2];
             o->pos[0] += o->pushStep[0];
@@ -3043,7 +2870,7 @@ void Char_PlaceHandItem(DrawObjFull *o, u8 item, s32 bone) {
     flvecNormalize(&it->mat[0]);
     flvecNormalize(&it->mat[4]);
     flvecNormalize(&it->mat[8]);
-    e = &gWeapons[get_resource_action_class_as_signed_byte_adapter_candidate(item)];
+    e = &gWeapons[Item_GetWeaponKind(item)];
     if (e == NULL) {
         return;
     }
@@ -3114,7 +2941,7 @@ void Char_StartReaction(DrawObjFull *o) {
     if (o->reactionPending) {
         o->reactionPending = 0;
         if (!(o->status & VER(0x80, 0x20))) {
-            clear_actor_transient_command_and_restore_saved_word_candidate(o);
+            Player_CancelForReaction(o);
             o->status &= ~VER(0x80000, 0x8000000);
             D_006DDA80[o->reaction](o);
         }
@@ -3126,7 +2953,7 @@ void Char_StartReaction(DrawObjFull *o) {
    8 ways for the motions that use them, otherwise by sectors (D_006DEBF0). */
 /* What Player_SetStickButtons reads where the games differ: the status bits (unkBA0) for the stick being out and for
    (meaning not known yet) the free turn on a held back button, the computer-partner flag, and the nearest-target
-   search (File 2's own, as Char_FindThingInView). File 2 also waits out a floor of kind 3, keeps the stick's heading
+   search (File 2's own, as Char_FindEnemyInView). File 2 also waits out a floor of kind 3, keeps the stick's heading
    (unkBCE) turning with it across a camera cut, and leaves it in action 2, 0x32. */
 #ifdef VERSION_F2
 #define WALK_ST_STICK 0x800000
@@ -3137,7 +2964,6 @@ void Char_StartReaction(DrawObjFull *o) {
 
 #define WALK_NEAR func_006328D0
 
-Thing *func_006328D0(DrawObjFull *o, s32 mode, s16 fov, u8 nth, f32 range);
 #else
 #define WALK_ST_STICK 0x2000
 
@@ -3145,11 +2971,10 @@ Thing *func_006328D0(DrawObjFull *o, s32 mode, s16 fov, u8 nth, f32 range);
 
 #define WALK_NPC(o) ((o)->isNpc)
 
-#define WALK_NEAR Char_FindThingInView
+#define WALK_NEAR Char_FindEnemyInView
 #endif
 
-/* NOT USED BY FILE 2: its own is in game/player/player_38_f2.c.
-   File 1 only. */
+/* NOT USED BY FILE 2: its own is in game/player/player_38_f2.c. */
 /* File 2's copy of Player_SetStickButtons (src/game/player/player.c has both games in one function). Its File 2
    branch reads the computer-partner flag through unkB9C, a different byte from the one File 2 reads (isNpc, 0xBB4), so
    the shared function stays out of File 2. File 2's stick-out status is bit 0x800000 and its free turn on a held back
@@ -3279,9 +3104,9 @@ void Player_SetStickButtons(DrawObjFull *o) {
         o->cutStick = o->ctrl.rangle;
     }
     D_003AEF54[0] = 0;
-    a = (s16)((s16)func_00346C50(gCameraPos, gCameraTarget) & 0xFFF0);
+    a = (s16)((s16)Geom_HeadingTo(gCameraPos, gCameraTarget) & 0xFFF0);
     a = a + (s16)(o->ctrl.rangle & 0xFFF0);
-    d = a - o->unk92;
+    d = a - o->rot[1];
 #ifdef VERSION_F2
     if (!(o->keepDirection && o->act[0] == 2 && o->act[1] == 0x32)) {
         o->stickHeading = a;
@@ -3376,7 +3201,7 @@ void Player_SetStickButtons(DrawObjFull *o) {
 
 /* likely: Char_IsMinorStepChange (medium; Player_Step sends no message for these changes)
    File 1 only. */
-s32 test_actor_action_one_or_two_substate_context_admission_candidate(DrawObjFull *o, u8 act, u8 step) {
+s32 Char_IsActionFree(DrawObjFull *o, u8 act, u8 step) {
     switch (o->act[0]) {
     case 1:
         switch (o->act[1]) {
@@ -3490,11 +3315,11 @@ s32 test_actor_action_one_or_two_substate_context_admission_candidate(DrawObjFul
 }
 
 /* Our player, every 30 ticks while standing or walking (action 1 and these steps): the
-   serialize_actor_state_message_candidate 2 message. */
+   Char_SendUpdate 2 message. */
 
-/* likely: Player_SendWalkUpdate (medium; every 30 frames serialize_actor_state_message_candidate(o, 2) while walking)
+/* likely: Player_SendWalkUpdate (medium; every 30 frames Char_SendUpdate(o, 2) while walking)
    File 1 only. */
-void periodically_serialize_selected_actor_substate_set_candidate(DrawObjFull *o) {
+void send_own_actor_message_every_30_ticks(DrawObjFull *o) {
     if (D_0048BF88[0] == 0 && D_0048BF93[0] % 30 == 0 && o->kind == gGamePlayerNo[0]) {
         switch (o->act[0]) {
         case 1:
@@ -3550,7 +3375,7 @@ void periodically_serialize_selected_actor_substate_set_candidate(DrawObjFull *o
             case 0x81:
             case 0x82:
             case 0x83:
-                serialize_actor_state_message_candidate(o, 2);
+                Char_SendUpdate(o, 2);
                 break;
             }
             break;
@@ -3560,18 +3385,24 @@ void periodically_serialize_selected_actor_substate_set_candidate(DrawObjFull *o
 
 /* A player's frame: the position and angles before the move kept, controls and the action's
    step (for those we run), then the after-step, breathing and 0xBA0 & 0x80's set_head_node_height_by_mode.
-   File 1 only. */
+   Both games: File 2 calls its own versions of three helpers (still assembly) and first lets a joint request send
+   the character to its zone checks.
+   Both games. */
 void Player_Step(DrawObjFull *o) {
-    sample_actor_surface_height_type81_candidate(o);
+    Char_DetectWater(o);
     Char_UpdateFloor(o);
     *(Vec3 *)o->prevPos = *(Vec3 *)o->pos;
-    *(Rot4 *)o->prevRot = *(Rot4 *)&o->unk90;
-    increment_actor_counter_d2c_unless_disabled(o);
-    increment_actor_counter_d28_unless_disabled(o);
+    *(Rot4 *)o->prevRot = *(Rot4 *)&o->rot[0];
+    Player_CountFrameD2C(o);
+    Player_CountFrameD28(o);
     if (o->type != 0 || (D_0048BF88[0] == 0 && (is_session_submode_1_or_2() != 1 || o->kind == gGamePlayerNo[0]))) {
         D_0023BF14 = o->act[0];
         D_0023BF10 = o->act[1];
+#ifdef VERSION_F2
+        func_005C8A00(o);
+#else
         func_005C41A0(o);
+#endif
         Char_UpdateBleedPoison(o);
         Char_CheckDeath(o);
         Char_TakePendingHit(o);
@@ -3581,15 +3412,21 @@ void Player_Step(DrawObjFull *o) {
         if (o->type == 0) {
             Char_StartReaction(o);
             Player_SetStickButtons(o);
+#ifdef VERSION_F2
+            if (Char_HandleJointRequest(o)) {
+                Char_CheckZonesAndIdle(o);
+            } else
+#else
             Char_HandleJointRequest(o);
+#endif
             if (is_locally_controlled_actor(o) == 1) {
                 if (D_0048BF7E[0] == 0) {
-                    jtbl_006DEC90[o->act[0]](o);
+                    D_006DEC90[o->act[0]](o);
                 } else {
                     Char_CheckZonesAndIdle(o);
                 }
             } else {
-                jtbl_006DEC90[o->act[0]](o);
+                D_006DEC90[o->act[0]](o);
             }
             if (o->act[0] != D_0023BF14 || o->act[1] != D_0023BF10 || o->act[2] == 0xFF) {
                 if (o->act[2] == 0xFF) {
@@ -3599,19 +3436,29 @@ void Player_Step(DrawObjFull *o) {
                 case 3:
                 case 4:
                 case 5:
-                    serialize_actor_state_message_candidate(o, 5);
+                    Char_SendUpdate(o, 5);
                     break;
                 default:
-                    if (!test_actor_action_one_or_two_substate_context_admission_candidate(o, D_0023BF14, D_0023BF10)) {
-                        serialize_actor_state_message_candidate(o, 1);
+#ifdef VERSION_F2
+                    if (!func_00638F60(o, D_0023BF14, D_0023BF10)) {
+                        Char_SendUpdate(o, 1);
                     }
+#else
+                    if (!Char_IsActionFree(o, D_0023BF14, D_0023BF10)) {
+                        Char_SendUpdate(o, 1);
+                    }
+#endif
                     break;
                 }
             }
-            periodically_serialize_selected_actor_substate_set_candidate(o);
+#ifdef VERSION_F2
+            Char_PeriodicSync(o);
+#else
+            send_own_actor_message_every_30_ticks(o);
+#endif
         }
     }
-    o->status &= ~0x800000;
+    o->status &= ~VER(0x800000, 0x2000);
     o->flags &= ~0x10100;
     if (is_session_submode_1_or_2() == 1) {
         if (o->room == gOptions.room || D_0048BF88[0] != 0) {
@@ -3625,23 +3472,24 @@ void Player_Step(DrawObjFull *o) {
         o->flags &= ~0x100;
     }
     Char_Breathe(o, 1.0f);
-    if (o->status & 0x80) {
+    if (o->status & VER(0x80, 0x20)) {
         set_head_node_height_by_mode(o, 3);
     }
 }
 
 /* The reduced per-frame step: the floor, a pending event, death and the action, breathing.
    Both games. */
-void service_actor_resource_and_pose_helpers_without_action_dispatch_candidate(DrawObjFull *o) {
+void Player_StepReduced(DrawObjFull *o) {
     Char_UpdateFloor(o);
     Char_HandleJointRequest(o);
-    Command_UpdateEndFlags(o);
+    Char_StepComputerRun(o);
     Char_Breathe(o, 1.0f);
 }
 
 /* A hit taken this frame (0x13F set): falls in a pit (kind-2 floor, 9), bleeds (status 0x80),
    or takes the damage (0x138) and reacts with action 3 (or 5 for strong hits, 0x13D >= 0x80).
-   match: HitView names the fields the function reads at many offsets (one address register per FIELD otherwise); the slot's owner
+   match: HitView names the fields the function reads at many offsets (one address register per FIELD otherwise); the
+   slot's owner
    is read into `cur` before the compare so it joins the compare first. */
 typedef struct {
     u8 pad115[0x115];
@@ -3665,8 +3513,7 @@ typedef struct {
     u16 fC5E;
 } HitView;
 
-/* NOT USED BY FILE 2: its own is in game/player/player_46_f2.c.
-   File 1 only. */
+/* NOT USED BY FILE 2: its own is in game/player/player_46_f2.c. */
 /* Applies the hit this character took this frame: a fall into a pit kills it, a bleeding character loses reserve
    health, otherwise it takes the damage and reacts with action 3 (action 5 for strong hits). File 2 adds the virus
    gauge change and the extra effect bits.
@@ -3698,7 +3545,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
         o->act[3] = 0;
         Char_SaveStart(o);
         h->f115 |= 1;
-        serialize_actor_state_message_candidate(o, 5);
+        Char_SendUpdate(o, 5);
         return;
     }
     if (o->status & 0x200008) {
@@ -3731,16 +3578,16 @@ void Char_TakePendingHit(DrawObjFull *o) {
         Log_EventRecordWithValues(0x25, gPlayers[h->f149].character, 0);
     }
     if ((h->f143 & 2) && !(o->status & 0x400000)) {
-        set_actor_ba0_state_bit_and_initialize_mode_two_random_counters_candidate(o, 1);
+        set_status_bit_or_start_poison(o, 1);
     }
     if ((h->f143 & 4) && !(o->status & 0x400000)) {
-        set_actor_ba0_state_bit_and_initialize_mode_two_random_counters_candidate(o, 2);
+        set_status_bit_or_start_poison(o, 2);
     }
     o->unkC64 = 0;
     o->doorPending = 0;
     o->reactionPending = 0;
     if (is_locally_controlled_actor(o) == 1) {
-        clear_gameplay_ui_owner_gate_and_close_candidate();
+        ItemMenu_CloseStatus();
     }
     if (o->type == 0 && o->act[0] == 1 && o->act[1] == 0x16) {
         if (o->type == 0) {
@@ -3752,13 +3599,13 @@ void Char_TakePendingHit(DrawObjFull *o) {
             u16 cur = gRoomItems[o->pickUpItem].owner;
 
             if (cur != id) {
-                clear_actor_action_latches_and_send_compact_sequenced_event_candidate(o, 2, o->pickUpItem);
+                clear_answer_and_send_item_message(o, 2, o->pickUpItem);
             }
         }
     }
     if (o->type == 0 && o->act[0] == 1 && o->act[1] == 0x24) {
-        clear_actor_action_latches_and_send_compact_sequenced_event_candidate(o, 1, o->useItem);
-        remove_item_object_for_actor(o, 0, o->useItem);
+        clear_answer_and_send_item_message(o, 1, o->useItem);
+        Item_RemoveFromRoomForActor(o, 0, o->useItem);
     }
     if (o->type == 0 && o->act[0] == 2 && o->act[1] == 0xB) {
         o->status |= 0x80000000;
@@ -3767,7 +3614,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
     clear_actor_ba0_bit_80000(o);
     clear_nonnull_class_zero_actor_d28_word(o);
     if (h->f14E != 0) {
-        adjust_actor_bac_progression_gauge_with_authority_modifier_and_cap_event_gates(o, h->f14E, 0);
+        adjust_virus_gauge_with_gates(o, h->f14E, 0);
     }
     if (is_locally_controlled_actor(o) == 1) {
         show_virus_meter();
@@ -3795,9 +3642,9 @@ void Char_TakePendingHit(DrawObjFull *o) {
     } else {
         hp = o->hp;
         if (h->f138 > 0) {
-            request_authority_actor_controller_vibration_pattern_from_selector_or_resource_candidate(o, 3);
+            Player_StartVibration(o, 3);
         }
-        if (gate_actor_health_adjustment_and_refresh_remote_class_candidate(o, h->f138, 0) != 0) {
+        if (Char_ChangeHealthIfOurs(o, h->f138, 0) != 0) {
             o->hp = 0;
             if (override_hit_reaction(o) != 0) {
                 return;
@@ -3810,7 +3657,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
             o->act[2] = 0;
             o->act[3] = 0;
             Char_SaveStart(o);
-            serialize_actor_state_message_candidate(o, 5);
+            Char_SendUpdate(o, 5);
         } else {
             if (override_hit_reaction(o) != 0) {
                 return;
@@ -3820,13 +3667,13 @@ void Char_TakePendingHit(DrawObjFull *o) {
             o->act[2] = 0;
             o->act[3] = 0;
             Char_SaveStart(o);
-            serialize_actor_state_message_candidate(o, 5);
+            Char_SendUpdate(o, 5);
         }
     }
     h->f115 |= 1;
     if (is_session_submode_1_or_2() == 1 && o->type == 1) {
         o->status |= 0x10000000;
-        serialize_actor_state_message_candidate(o, 5);
+        Char_SendUpdate(o, 5);
         o->status &= ~0x10000000;
     }
 }
@@ -4011,26 +3858,26 @@ void Char_StepTurn(DrawObjFull *o) {
     o->flags |= 0x100;
     if (Char_TakeMotionChange(o)) {
         o->motionKind = 0;
-        o->unk548 &= ~1;
+        o->actionFlags &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
         Char_SaveStart(o);
         Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         return;
     }
     if (o->act[1] == 1) {
-        o->unk92 -= Char_GetTurnSpeed(o);
+        o->rot[1] -= Char_GetTurnSpeed(o);
     } else {
-        o->unk92 += Char_GetTurnSpeed(o);
+        o->rot[1] += Char_GetTurnSpeed(o);
     }
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
         o->motionKind = 0;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_ClearStart(o);
         o->motionSpeed = 1.0f;
         if (o->status & 8) {
@@ -4042,7 +3889,7 @@ void Char_StepTurn(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         if (!(o->status & VER(0x2000, 0x800000))) {
-            or_primary_animation_track_flags_82(o);
+            or_primary_motion_track_flags_82(o);
             switch (o->motion) {
             case 0x2003:
                 m = 0x2003;
@@ -4056,20 +3903,20 @@ void Char_StepTurn(DrawObjFull *o) {
             }
             if (o->motion != m) {
                 Char_StartMotion(o, m, Char_GetMotionLoopFrame(o, m, 0), 14.0f);
-                activate_actor_animation_track_banks(o);
+                Actor_SetTrackRestartMarks(o);
             } else {
-                tick_actor_animation_tracks_candidate(o, o->motionSpeed);
-                activate_actor_animation_track_banks(o);
+                Actor_AdvanceMotionTracks(o, o->motionSpeed);
+                Actor_SetTrackRestartMarks(o);
             }
         } else {
-            tick_actor_animation_tracks_candidate(o, o->motionSpeed);
+            Actor_AdvanceMotionTracks(o, o->motionSpeed);
         }
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
         break;
     case 2:
-        tick_actor_animation_tracks_candidate(o, o->motionSpeed);
+        Actor_AdvanceMotionTracks(o, o->motionSpeed);
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
@@ -4077,14 +3924,14 @@ void Char_StepTurn(DrawObjFull *o) {
     case 0xFF:
     default:
         o->motionKind = 0;
-        o->unk548 &= ~1;
+        o->actionFlags &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
         Char_SaveStart(o);
         Char_StartMotion(o, 0x2050, 0.0f, 12.0f);
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         break;
     }
 }
@@ -4113,7 +3960,7 @@ f32 Char_GetFloorDistance(DrawObjFull *o, f32 *pos) {
     return flvecCalcLength(p);
 }
 
-/* The character 0xC66 names (a player's number, or with 0x8000 func_00634C00's); NULL for 0xFFFF.
+/* The character 0xC66 names (a player's number, or with 0x8000 Npc_FindInUseByModel's); NULL for 0xFFFF.
    Both games. */
 DrawObjFull *Char_GetLinked(DrawObjFull *o) {
     DrawObjFull *r = NULL;
@@ -4127,7 +3974,7 @@ DrawObjFull *Char_GetLinked(DrawObjFull *o) {
         r = &gPlayers[h & 0x7FFF];
         break;
     case 1:
-        r = func_00634C00(h & 0x7FFF);
+        r = Npc_FindInUseByModel(h & 0x7FFF);
         break;
     }
     return r;
@@ -4156,9 +4003,9 @@ u8 Char_IsFloorKind1Ahead(DrawObjFull *o, f32 *out) {
     out[1] = 50.0f;
     out[2] = 30.0f;
     if (!(*(f32 *)&o->unk4E4[2] < 0.0f)) {
-        flvecRotY(out, D_00239D30 * (s32)(u16)o->unk92 / 65536.0f);
+        flvecRotY(out, D_00239D30 * (s32)(u16)o->rot[1] / 65536.0f);
     } else {
-        flvecRotY(out, D_00239D30 * (s32)((o->unk92 + 0x7FFF + 1) & 0xFFFF) / 65536.0f);
+        flvecRotY(out, D_00239D30 * (s32)((o->rot[1] + 0x7FFF + 1) & 0xFFFF) / 65536.0f);
     }
     out[0] += o->pos[0];
     out[1] += o->pos[1];
@@ -4200,24 +4047,24 @@ void Char_StartWalkMotion(DrawObjFull *o, u8 n) {
         break;
     }
     if (r == 1) {
-        id = &D_006E7C10[classify_actor_yaw_relative_to_queried_surface_up_axis_projection_candidate(o) & 3][n];
+        id = &D_006E7C10[Char_ClassifyFloorSlope(o) & 3][n];
         if (o->motion == *id) {
             o->act[2] = 1;
             return;
         }
         if (o->motionKind == kind) {
             frame = Char_MapFrameToMotion(o, *id, 0);
-            *(MotLayer32 *)((u8 *)o + 0x364) = *(MotLayer32 *)((u8 *)o + 0x1E4);
-            copy_matching_model_component_parameters_into_instance_component_bank_candidate(o, 0);
+            *(MotTrack32 *)((u8 *)o + 0x364) = *(MotTrack32 *)((u8 *)o + 0x1E4);
+            Model_CopyPartParameters(o, 0);
         } else {
             frame = 0.0f;
             memset((u8 *)o + 0x364, 0, 0x20);
         }
         o->motionSpeed = 1.0f;
         o->motionSpeed *= o->walkScale;
-        or_primary_animation_track_flags_82(o);
+        or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, *id, frame, 30.0f);
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         o->motionKind = kind;
         o->act[2] = 2;
         return;
@@ -4231,22 +4078,23 @@ void Char_StartWalkMotion(DrawObjFull *o, u8 n) {
     case 0x2015:
         id = &D_006E7C10[0][n];
         frame = Char_MapFrameToMotion(o, *id, 0);
-        *(MotLayer32 *)((u8 *)o + 0x364) = *(MotLayer32 *)((u8 *)o + 0x1E4);
-        copy_matching_model_component_parameters_into_instance_component_bank_candidate(o, 0);
+        *(MotTrack32 *)((u8 *)o + 0x364) = *(MotTrack32 *)((u8 *)o + 0x1E4);
+        Model_CopyPartParameters(o, 0);
         o->motionSpeed = 1.0f;
         o->motionSpeed *= o->walkScale;
-        or_primary_animation_track_flags_82(o);
+        or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, *id, frame, 30.0f);
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         o->motionKind = kind;
         o->act[2] = 2;
         break;
     }
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
 /* Action 1, steps 3-5: walking (turning left 4, right 5), its motion 0x2003 at the walking speed.
-   File 1 only. */
+   Both games: File 2 works out the walking speed again every frame (step 2) and takes the stride from track kind 3
+   only.
+   Both games. */
 void Char_StepWalk(DrawObjFull *o) {
     f32 start = 0.0f;
     u8 r;
@@ -4254,14 +4102,14 @@ void Char_StepWalk(DrawObjFull *o) {
 
     if (Char_TakeMotionChange(o)) {
         o->motionKind = 0;
-        o->unk548 &= ~1;
+        o->actionFlags &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
         Char_SaveStart(o);
         Char_StartMotion(o, 0x2050, start, 10.0f);
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         return;
     }
     switch (o->act[1]) {
@@ -4275,10 +4123,10 @@ void Char_StepWalk(DrawObjFull *o) {
     case 3:
         break;
     case 4:
-        o->unk92 -= Char_GetTurnSpeed(o);
+        o->rot[1] -= Char_GetTurnSpeed(o);
         break;
     case 5:
-        o->unk92 += Char_GetTurnSpeed(o);
+        o->rot[1] += Char_GetTurnSpeed(o);
         break;
     }
     r = Char_IsFloorKind1Ahead(o, tmp);
@@ -4289,14 +4137,16 @@ void Char_StepWalk(DrawObjFull *o) {
         if (r != 1) {
             switch (o->motionKind) {
             case 3:
+#ifndef VERSION_F2
             case 4:
-                Char_StepWalkLayer(o);
+#endif
+                Char_StepWalkTrack(o);
                 start = Char_GetStrideFrame(o, 0x2003);
                 break;
             }
         }
         o->motionKind = 1;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         if (o->motion != 0x2003) {
             Char_StartMotion(o, 0x2003, start, 10.0f);
         }
@@ -4310,7 +4160,7 @@ void Char_StepWalk(DrawObjFull *o) {
         }
         o->act[2]++;
         o->motionKind = 1;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         switch (o->act[1]) {
         case 3:
         case 4:
@@ -4321,27 +4171,32 @@ void Char_StepWalk(DrawObjFull *o) {
             Char_ClearStart(o);
             break;
         }
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
+#ifdef VERSION_F2
+    case 2:
+#endif
         o->motionSpeed = 1.0f;
-        if (o->status & 0x80) {
+        if (o->status & VER(0x80, 0x20)) {
             o->motionSpeed *= D_00239DFC;
         }
         o->motionSpeed *= o->walkScale;
+#ifndef VERSION_F2
     case 2:
-        Char_StepWalkLayer(o);
-        tick_actor_animation_tracks_candidate(o, o->motionSpeed);
+#endif
+        Char_StepWalkTrack(o);
+        Actor_AdvanceMotionTracks(o, o->motionSpeed);
         break;
     case 0xFF:
     default:
         o->motionKind = 0;
-        o->unk548 &= ~1;
+        o->actionFlags &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
         Char_SaveStart(o);
         Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         break;
     }
     Char_TakeStepMove(o);
@@ -4353,14 +4208,14 @@ void Char_StepWalk(DrawObjFull *o) {
 void Char_StepTurnRound(DrawObjFull *o) {
     if (Char_TakeMotionChange(o)) {
         o->motionKind = 0;
-        o->unk548 &= ~1;
+        o->actionFlags &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
         Char_SaveStart(o);
         Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         return;
     }
     o->flags |= 0x100;
@@ -4368,35 +4223,37 @@ void Char_StepTurnRound(DrawObjFull *o) {
     case 0:
         o->act[2]++;
         o->motionKind = 5;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_ClearStart(o);
         o->motionSpeed = 1.0f;
         Char_StartMotion(o, 0x200A, 0.0f, 10.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(o, o->motionSpeed) > 0) {
+        if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
             Char_StartMotion(o, 0x200B, 0.0f, 0.0f);
-            o->unk92 += 0x8000;
+            o->rot[1] += 0x8000;
             o->act[2]++;
         }
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(o, o->motionSpeed) > 0) {
+        if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
             o->motionKind = 0;
-            o->unk548 &= ~1;
+            o->actionFlags &= ~1;
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
             Char_SaveStart(o);
             Char_StartMotion(o, 0x2050, 0.0f, 12.0f);
-            activate_actor_animation_track_banks(o);
+            Actor_SetTrackRestartMarks(o);
         }
         break;
     }
 }
 
-/* File 1 only. */
+/* The run steps of action 1: runs ahead with motion 0x2005 (turning left in step 7 and right in step 8 at the turn
+   speed), and goes back to standing when the motion changes.
+   Both games. */
 void Char_StepRun(DrawObjFull *o) {
     f32 start = 0.0f;
     u8 r;
@@ -4405,14 +4262,14 @@ void Char_StepRun(DrawObjFull *o) {
     o->flags |= 0x100;
     if (Char_TakeMotionChange(o)) {
         o->motionKind = 0;
-        o->unk548 &= ~1;
+        o->actionFlags &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
         Char_SaveStart(o);
         Char_StartMotion(o, 0x2050, start, 10.0f);
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         return;
     }
     switch (o->act[1]) {
@@ -4426,10 +4283,10 @@ void Char_StepRun(DrawObjFull *o) {
     case 6:
         break;
     case 7:
-        o->unk92 -= Char_GetTurnSpeed(o);
+        o->rot[1] -= Char_GetTurnSpeed(o);
         break;
     case 8:
-        o->unk92 += Char_GetTurnSpeed(o);
+        o->rot[1] += Char_GetTurnSpeed(o);
         break;
     }
     r = Char_IsFloorKind1Ahead(o, tmp);
@@ -4440,16 +4297,16 @@ void Char_StepRun(DrawObjFull *o) {
         if (r != 1) {
             switch (o->motionKind) {
             case 1:
-                Char_StepWalkLayer(o);
+                Char_StepWalkTrack(o);
                 start = Char_GetStrideFrame(o, 0x2005);
                 break;
             }
         }
         o->motionKind = 3;
-        o->unkD10[0] = 2;
+        o->unk_D10 = 2;
         if (o->motion != 0x2005) {
             if (o->character == 0 && o->motion != 0x2003 && start < 1.0f) {
-                or_primary_animation_track_flags_82(o);
+                or_primary_motion_track_flags_82(o);
                 Char_StartMotion(o, 0x2005, start, -10.0f);
             } else {
                 Char_StartMotion(o, 0x2005, start, 10.0f);
@@ -4462,7 +4319,7 @@ void Char_StepRun(DrawObjFull *o) {
         }
         o->act[2]++;
         o->motionKind = 3;
-        o->unkD10[0] = 2;
+        o->unk_D10 = 2;
         switch (o->act[1]) {
         case 3:
         case 4:
@@ -4473,27 +4330,38 @@ void Char_StepRun(DrawObjFull *o) {
             Char_ClearStart(o);
             break;
         }
+#ifdef VERSION_F2
+        Actor_SetTrackRestartMarks(o);
+    case 2:
+#endif
         o->motionSpeed = 1.0f;
-        if (o->status & 0x80) {
+        if (o->status & VER(0x80, 0x20)) {
             o->motionSpeed *= D_00239DFC;
         }
         o->motionSpeed *= o->walkScale;
-        activate_actor_animation_track_banks(o);
+#ifdef VERSION_F2
+        /* Wading slows it: in water, below the water line, not at a floor-kind-1 edge and not in danger. */
+        if (o->inWater && r != 1 && o->condition < 2 && o->pos[1] < o->waterY) {
+            o->motionSpeed *= D_00239D80;
+        }
+#else
+        Actor_SetTrackRestartMarks(o);
     case 2:
-        Char_StepWalkLayer(o);
-        tick_actor_animation_tracks_candidate(o, o->motionSpeed);
+#endif
+        Char_StepWalkTrack(o);
+        Actor_AdvanceMotionTracks(o, o->motionSpeed);
         break;
     case 0xFF:
     default:
         o->motionKind = 0;
-        o->unk548 &= ~1;
+        o->actionFlags &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
         Char_SaveStart(o);
         Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         break;
     }
     Char_TakeStepMove(o);
@@ -4501,7 +4369,7 @@ void Char_StepRun(DrawObjFull *o) {
 
 /* Steps an extra motion layer along with the main one (twice as fast with gOptionsHalfRate set).
    Both games. */
-void Char_StepWalkLayer(DrawObjFull *o) {
+void Char_StepWalkTrack(DrawObjFull *o) {
     MotLayers *l = (MotLayers *)o;
     f32 tmp[4];
     f32 len;
@@ -4515,7 +4383,7 @@ void Char_StepWalkLayer(DrawObjFull *o) {
             if (gOptionsHalfRate[0]) {
                 k *= 2.0f;
             }
-            advance_animation_track_frame_and_boundary_flags(&l->frame, k * (o->motionSpeed * (len / l->len0)));
+            Actor_AdvanceTrackFrame(&l->frame, k * (o->motionSpeed * (len / l->len0)));
             a = **(s32 **)((u8 *)o->model + 4);
             if (a != 0) {
                 Anim_PoseLayer(l->frame, a, 0);
@@ -4576,7 +4444,7 @@ void Char_StepScriptedOffset(Character *o) {
     }
     if (v->moveSteps != 0) {
         flmatInit(&m);
-        func_00340310(v->pitch, v->yaw, 0, &m);
+        Mtx_SetAngles(v->pitch, v->yaw, 0, &m);
         step[0] = 0.0f;
         step[1] = 0.0f;
         step[2] = v->stepZ;
@@ -4595,7 +4463,7 @@ void Char_StepScriptedOffset(Character *o) {
 
 /* Action 1/0x16: picking up item unkC7A (Char_StartPickUp): (0-2) the motion for its height (or a
    carried one's), (3) until the frame it's taken, then asks for it (online: the server answers
-   in unkB34, 4), (5) partners wait and take it (execute_single_inventory_admission_result_candidate),
+   in unkB34, 4), (5) partners wait and take it (apply_inventory_admission),
            players until pickup_confirmation_ui_service says,
    (6) the rest of the motion, (7) back to standing.
    File 1 only. */
@@ -4613,7 +4481,7 @@ void Char_StepPickUp(DrawObjFull *o) {
     if (o->flags & 0x400) {
         if (o->kind == gGame.playerNo) {
             if (o->kind + 1 != (u16)gRoomItems[o->pickUpItem].owner) {
-                clear_actor_action_latches_and_send_compact_sequenced_event_candidate(o, 2, o->pickUpItem);
+                clear_answer_and_send_item_message(o, 2, o->pickUpItem);
             }
             o->unkC64 = 0;
             if (o->act[2] == 0) {
@@ -4622,23 +4490,23 @@ void Char_StepPickUp(DrawObjFull *o) {
                 o->act[2] = 0;
                 o->act[3] = 0;
                 Char_SaveStart(o);
-                serialize_actor_state_message_candidate(o, 1);
-                PICKUP_DONE(o);
+                Char_SendUpdate(o, 1);
+                TAKE_ITEM_DONE(o);
                 return;
             }
             o->act[2] = 6;
-            serialize_actor_state_message_candidate(o, 1);
+            Char_SendUpdate(o, 1);
         }
     }
     if (Char_TakeMotionChange(o) != 0) {
-        PICKUP_DONE(o);
+        TAKE_ITEM_DONE(o);
         return;
     }
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
         o->motionKind = 9;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_SaveStart(o);
         o->timer1 = gOptions.halfRate != 0 ? 900 : 1800;
         if (o->type == 0 && is_session_offline() == 1 && o->isNpc != 0) {
@@ -4651,7 +4519,7 @@ void Char_StepPickUp(DrawObjFull *o) {
     case 2:
         o->act[2]++;
         o->motionSpeed = 1.0f;
-        or_primary_animation_track_flags_82(o);
+        or_primary_motion_track_flags_82(o);
         if ((u16)gRoomItems[o->pickUpItem].owner != 0) {
             o->pickUpHeight = 2;
             Char_StartMotion(o, 0x2036, 0.0f, 10.0f);
@@ -4665,13 +4533,13 @@ void Char_StepPickUp(DrawObjFull *o) {
         }
         break;
     case 3:
-        if (animation_event_crosses_frame_candidate_00543460(o, 0, D_006E76F0[o->motionGroup][cond][o->act[3]],
+        if (Motion_PassesFrame(o, 0, D_006E76F0[o->motionGroup][cond][o->act[3]],
                 o->motionSpeed) != 0) {
             o->act[2]++;
             o->timer0 = gOptions.halfRate != 0 ? 600 : 1200;
             if (is_session_submode_1_or_2() == 1) {
                 if (o->kind == gGame.playerNo) {
-                    clear_actor_action_latches_and_send_compact_sequenced_event_candidate(o, 1, o->pickUpItem);
+                    clear_answer_and_send_item_message(o, 1, o->pickUpItem);
                 } else {
                     o->act[2]++;
                 }
@@ -4679,7 +4547,7 @@ void Char_StepPickUp(DrawObjFull *o) {
                 o->act[2]++;
             }
         }
-        tick_actor_animation_tracks_candidate(o, o->motionSpeed);
+        Actor_AdvanceMotionTracks(o, o->motionSpeed);
         break;
     case 4:
         if (is_session_submode_1_or_2() != 1) {
@@ -4690,7 +4558,7 @@ void Char_StepPickUp(DrawObjFull *o) {
             if (own < 5) {
                 if (gPlayers[own - 1].motionKind != 0x15) {
                     o->act[2] = 6;
-                    serialize_actor_state_message_candidate(o, 1);
+                    Char_SendUpdate(o, 1);
                     if (is_session_offline() == 1) {
                         o->serverAnswer = 0;
                         ItemSlot_Release(o->pickUpItem, o->kind);
@@ -4698,10 +4566,10 @@ void Char_StepPickUp(DrawObjFull *o) {
                     break;
                 }
             } else {
-                q = Npc_FindByModel(own - 1);
+                q = (Character *)Npc_FindByModel(own - 1);
                 if (q == NULL || q->motionKind != 0x15) {
                     o->act[2] = 6;
-                    serialize_actor_state_message_candidate(o, 1);
+                    Char_SendUpdate(o, 1);
                     if (is_session_offline() == 1) {
                         o->serverAnswer = 0;
                         ItemSlot_Release(o->pickUpItem, o->kind);
@@ -4722,9 +4590,9 @@ void Char_StepPickUp(DrawObjFull *o) {
             o->serverAnswer = 0;
             o->act[2] = 6;
             if (o->timer0 == 0) {
-                clear_actor_action_latches_and_send_compact_sequenced_event_candidate(o, 2, o->pickUpItem);
+                clear_answer_and_send_item_message(o, 2, o->pickUpItem);
             }
-            serialize_actor_state_message_candidate(o, 1);
+            Char_SendUpdate(o, 1);
         }
         break;
     case 5:
@@ -4735,9 +4603,9 @@ void Char_StepPickUp(DrawObjFull *o) {
                 break;
             }
             o->act[2]++;
-            if ((s8)execute_single_inventory_admission_result_candidate(o, o->wantItem, o->itemPlace,
+            if ((s8)apply_inventory_admission(o, o->wantItem, o->itemPlace,
                     o->itemFound) == 0) {
-                clear_actor_action_latches_and_send_compact_sequenced_event_candidate(o, 2, o->wantItem);
+                clear_answer_and_send_item_message(o, 2, o->wantItem);
             }
             break;
         }
@@ -4758,25 +4626,24 @@ void Char_StepPickUp(DrawObjFull *o) {
         }
         if (pickup_confirmation_ui_service(o, 0) != 0) {
             o->act[2]++;
-            serialize_actor_state_message_candidate(o, 1);
+            Char_SendUpdate(o, 1);
         }
         break;
     case 6:
         o->act[2]++;
-        or_primary_animation_track_flags_82(o);
+        or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, D_006E77E0[o->act[3]], D_006E76F0[o->motionGroup][cond][o->act[3]], 10.0f);
         o->unk31[1] = 0;
-        if ((s8)tick_actor_animation_tracks_candidate(o, o->motionSpeed) <= 0) {
+        if ((s8)Actor_AdvanceMotionTracks(o, o->motionSpeed) <= 0) {
             break;
         }
         /* fall through */
     case 7:
-        PICKUP_DONE(o);
+        TAKE_ITEM_DONE(o);
         break;
     }
 }
 #endif
-void Task_HideTakenItem(HandTask *t);
 
 /* Action 1/0x2F: taking item unkC7F in hand (Char_StartUseItem): (0) the motion, the item into the
    hand (or put away if it's the one held), its effect's frames; (1) until the motion ends, then
@@ -4788,14 +4655,14 @@ void Char_StepTakeInHand(DrawObjFull *o) {
 
     o->moveFlags |= 0xC;
     if (Char_TakeMotionChange(o) != 0) {
-        PICKUP_DONE(o);
+        TAKE_ITEM_DONE(o);
         return;
     }
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
         o->motionKind = 0x17;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_SaveStart(o);
         o->motionSpeed = 1.0f;
         Char_StartMotion(o, 0x2051, 0.0f, 10.0f);
@@ -4833,7 +4700,7 @@ void Char_StepTakeInHand(DrawObjFull *o) {
         o->weaponKind = 0;
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(o, o->motionSpeed);
+        Actor_AdvanceMotionTracks(o, o->motionSpeed);
         if (*(f32 *)&o->unk204[0] < *(f32 *)&o->unk204[4]) {
             break;
         }
@@ -4858,14 +4725,16 @@ void Char_StepTakeInHand(DrawObjFull *o) {
         break;
     }
 }
-/* Going through a door (collision_proxy_classify_kind_zero_room_mask_contact_and_publish_target_candidate set it up): (0) stands where it should,
+/* Going through a door (Zone_StepDoor set it up): (0) stands where it should,
    (1-3) Char_StepToDoorSpot until (4) the door motion (D_006E78F0 by unkAB9), (5) its root moves
    start, (6) until the door opens (Actor_StartDoorModelProgram) and the motion's done (then it's moved by the
    root moves, Char_StartColorFade), (7) the room change (online the partner waits,
-           execute_admitted_aux_actor_cross_room_action_then_reset_flags_and_state_candidate),
+           Npc_TakePartnerThroughDoor),
    then standing.
    Both games. */
-#ifdef NON_MATCHING /* first draft; File 1: 191 instructions differ (original: 376), File 2: 192 instructions differ (original: 376) */
+/* first draft; File 1: 191 instructions differ (original: 376), File 2: 192 instructions differ (original: 376)
+   Both games. */
+#ifdef NON_MATCHING
 void Char_StepDoor(DrawObjFull *o) {
     f32 m[16];
     f32 v[4];
@@ -4880,7 +4749,7 @@ void Char_StepDoor(DrawObjFull *o) {
     case 0:
         o->act[2]++;
         o->motionKind = 0x38;
-        o->unkD10[0] = 1;
+        o->unk_D10 = 1;
         Char_SaveStart(o);
         o->motionSpeed = 1.0f;
         o->moveStart[0] = o->standPos[0];
@@ -4903,7 +4772,7 @@ void Char_StepDoor(DrawObjFull *o) {
         o->pos[2] = o->moveStart[2];
         o->unk92 = o->moveHeading;
         o->motionSpeed = 1.0f;
-        or_primary_animation_track_flags_82(o);
+        or_primary_motion_track_flags_82(o);
         if (o->motion == 0x201C || o->motion == 0x201B) {
             Char_StartMotion(o, D_006E78F0[o->doorAction].motion, 0.0f, -10.0f);
         } else {
@@ -4922,17 +4791,17 @@ void Char_StepDoor(DrawObjFull *o) {
         DOOR_ROOT(o);
         break;
     case 6:
-        if (animation_event_crosses_frame_candidate_00543460(o, 0, D_006E78F0[o->doorAction].frame[o->motionGroup],
+        if (Motion_PassesFrame(o, 0, D_006E78F0[o->doorAction].frame[o->motionGroup],
                 o->motionSpeed) != 0) {
             Actor_StartDoorModelProgram(o, o->doorModel);
         }
-        if (o->type == 0 && animation_event_crosses_frame_candidate_00543460(o, 0, D_006E78F0[o->doorAction].open,
+        if (o->type == 0 && Motion_PassesFrame(o, 0, D_006E78F0[o->doorAction].open,
                 o->motionSpeed) != 0) {
             Char_SetStopStatus(o);
         }
-        if ((s8)tick_actor_animation_tracks_candidate(o, o->motionSpeed) > 0) {
+        if ((s8)Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
             flmatInit(m);
-            func_00340310(0, o->unk92, 0, (Mat44 *)m);
+            Mtx_SetAngles(0, o->unk92, 0, (Mat44 *)m);
             flvecApplyMat33(v, o->moveSum, m);
             o->pos[0] += v[0];
             o->pos[1] += v[1];
@@ -4949,24 +4818,25 @@ void Char_StepDoor(DrawObjFull *o) {
     case 7:
         if (is_session_offline() == 1 && o->type == 0) {
             if (o->fadeTime == 0) {
-                execute_admitted_aux_actor_cross_room_action_then_reset_flags_and_state_candidate(o);
+                Npc_TakePartnerThroughDoor(o);
             }
             break;
         }
         o->motionKind = 0;
-        o->unk548 &= ~1;
+        o->actionFlags &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
         Char_SaveStart(o);
         Char_StartMotion(o, 0x2050, 0.0f, 20.0f);
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         break;
     }
 }
 #endif
-#ifdef NON_MATCHING /* first draft; File 1: 423 instructions differ (original: 583), File 2: 449 instructions differ (original: 510) */
+/* first draft; File 1: 423 instructions differ (original: 583), File 2: 449 instructions differ (original: 510) */
+#ifdef NON_MATCHING
 
 /* Getting o to the spot (unkC34) and heading (unkC4C) before a door's motion (how: 0 walking,
    1 ..., 2 / 3 other motions): turning on the spot if it's near (0xF2: in unk12 frames), else
@@ -5034,7 +4904,7 @@ s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how) {
         if (sgn == -1) {
             FIELD(o, s16, 0xC4E) = -FIELD(o, s16, 0xC4E);
         }
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;
@@ -5051,13 +4921,13 @@ s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how) {
         o->act[2] = 0xF2;
         break;
     case 0xF0:
-        tick_actor_animation_tracks_candidate(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f);
         if (o->motionTracks[0].event & 0x10) {
             break;
         }
         o->act[2]++;
-        b[0] = func_003400C0(o->moveHeading);
-        b[2] = func_00340100(o->moveHeading);
+        b[0] = Angle_Sin16(o->moveHeading);
+        b[2] = Angle_Cos16(o->moveHeading);
         b[1] = 0;
         d[0] = o->moveStart[0] - o->pos[0];
         d[1] = o->moveStart[1] - o->pos[1];
@@ -5066,7 +4936,7 @@ s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how) {
         flvecNormalize(d);
         h = flConvertRtoS(flArcTan2(d[0], d[2]));
         t = flAbs(flvecInnerProduct(d, b));
-        select_primary_motion_and_secondary_motion_id_then_blend_both_channels_candidate(o,
+        start_motion_with_second_motion(o,
                 (s16)(o->moveHeading - h) > 0 ? 0x201B : 0x201C, (s16)(o->moveHeading - h) > 0 ? 0x201B : 0x201C, t);
         switch (how) {
         case 0:
@@ -5074,7 +4944,7 @@ s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how) {
         case 1:
             ref = *Char_GetMotionRef(o, D_006E78F0[o->doorAction].motion);
             Char_UnpackMotionRef(o, &info, &ref);
-            configure_animation_from_actor_resource518_then_store_selected_motion_halfword(o, info.frame1, 1, 0.0f, -1.0f * o->motionTracks[0].endFrame);
+            Player_StartOwnMotion(o, info.frame1, 1, 0.0f, -1.0f * o->motionTracks[0].endFrame);
             FIELD(o, s32, 0x388) = 0;
             break;
         }
@@ -5105,15 +4975,15 @@ s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how) {
         r = 0;
         switch (how) {
         case 0:
-            r = advance_four_animation_bank_channels_then_blend_and_publish_class_zero_motion_flags_candidate(o,
+            r = advance_four_tracks_then_blend(o,
                     o->motionSpeed, o->motionTracks[0].weight);
             break;
         case 1:
-            dispatch_actor_category_cleanup_candidate(o, o->motionSpeed);
-            advance_and_evaluate_actor_animation_channel_in_bank_candidate(o, 0, 1, o->motionSpeed);
-            r = advance_and_evaluate_actor_animation_channel_in_bank_candidate(o, 0, 0, o->motionSpeed);
-            blend_actor_primary_and_secondary_channel_nodes_candidate(o, 0, o->motionTracks[0].weight, 1.0f - o->motionTracks[0].weight);
-            advance_actor_animation_track_and_extract_motion_candidate(o, 1, o->motionSpeed);
+            Actor_RunMotionEvents(o, o->motionSpeed);
+            Actor_AdvanceTrackAndEvaluate(o, 0, 1, o->motionSpeed);
+            r = Actor_AdvanceTrackAndEvaluate(o, 0, 0, o->motionSpeed);
+            Actor_BlendTracks(o, 0, o->motionTracks[0].weight, 1.0f - o->motionTracks[0].weight);
+            advance_track_and_extract_motion(o, 1, o->motionSpeed);
             break;
         }
         if (r > 0) {
@@ -5125,7 +4995,7 @@ s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how) {
         break;
     case 0xF2:
         if (o->timer3-- != 0) {
-            tick_actor_animation_tracks_candidate(o, 1.0f);
+            Actor_AdvanceMotionTracks(o, 1.0f);
             o->unk4E4[0] = 0;
             o->unk4E4[1] = 0;
             o->unk4E4[2] = 0;
@@ -5175,7 +5045,7 @@ s32 Char_SlideToDoorSpot(DrawObjFull *o) {
         switch (o->doorAction) {
         default:
             m = 0x201B;
-            if ((u16)((s16)func_00346C50(o->pos, o->moveStart) - o->moveHeading) < 0x8000) {
+            if ((u16)((s16)Geom_HeadingTo(o->pos, o->moveStart) - o->moveHeading) < 0x8000) {
                 m = 0x201C;
             }
             break;
@@ -5187,7 +5057,7 @@ s32 Char_SlideToDoorSpot(DrawObjFull *o) {
         case 0x28:
         case 0x13:
             m = 0x201C;
-            if (!((u16)((s16)func_00346C50(o->pos, o->moveStart) - o->moveHeading) < 0x8001)) {
+            if (!((u16)((s16)Geom_HeadingTo(o->pos, o->moveStart) - o->moveHeading) < 0x8001)) {
                 m = 0x201B;
             }
             break;
@@ -5206,10 +5076,10 @@ s32 Char_SlideToDoorSpot(DrawObjFull *o) {
         if (w & 0xF000) {
             ref = *Char_GetMotionRef(o, w & 0xFFFF);
             Char_UnpackMotionRef(o, &info, &ref);
-            configure_animation_from_actor_resource518_then_store_selected_motion_halfword(o, info.frame1, 1, 0.0f, -1.0f * o->motionTracks[0].endFrame);
+            Player_StartOwnMotion(o, info.frame1, 1, 0.0f, -1.0f * o->motionTracks[0].endFrame);
             FIELD(o, s32, 0x388) = 0;
         } else if (w & 0xFFF) {
-            configure_animation_from_actor_resource518_then_store_selected_motion_halfword(o, w & 0xFFF, 1, 0.0f, -1.0f * o->motionTracks[0].endFrame);
+            Player_StartOwnMotion(o, w & 0xFFF, 1, 0.0f, -1.0f * o->motionTracks[0].endFrame);
             FIELD(o, s32, 0x388) = 0;
         }
         if (gOptions.halfRate != 0) {
@@ -5242,7 +5112,7 @@ s32 Char_SlideToDoorSpot(DrawObjFull *o) {
                 return 1;
             }
         }
-        tick_actor_animation_tracks_candidate(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f);
         o->unk4E4[0] = 0;
         o->unk4E4[1] = 0;
         o->unk4E4[2] = 0;

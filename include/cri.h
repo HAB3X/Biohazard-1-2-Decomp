@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > cri.h */
 #ifndef CRI_H
 #define CRI_H
 

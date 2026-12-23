@@ -15,14 +15,11 @@ sys.path.insert(0, str(ROOT / "tools"))
 import bytematch
 import region_objects
 from bytematch import OUT, validate
-from outbreak_regions import VERSIONS, loaded_sections, unpack
+from outbreak_regions import VERSIONS, loaded_sections, regional_discs, unpack
 from outbreak_report import CREDIT, MODULES, report, units_for
 
 PROGRESS = ROOT / "config/progress"
-REGIONS = {
-    region: [v for v, spec in VERSIONS.items() if spec["region"] == region]
-    for region in ("US", "PAL")
-}
+REGIONS = {region: regional_discs(region) for region in ("US", "PAL")}
 FIELDS = ("address", "size", "name", "source")
 
 

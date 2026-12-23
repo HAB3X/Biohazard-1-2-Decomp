@@ -6,15 +6,16 @@
  * contributors; LICENSES/borrowed-mh1.txt): src/lobby/cnet/cnlbs.c. */
 #include "capcom/lbnet_proto.h"
 #include "capcom/lbnet.h"
+#include "lobby_talking_to_the_server_decls.h"
+#include "capcom/lobby_cmd.h"
 #pragma readonly_strings on
-void UserSearch_ReadPlace(void);
 
 /* File 2's answer to its player search: when the server reports success, reads where the searched player is
    (UserSearch_ReadPlace: the plaza, lobby and room numbers, and the kind of place), then reports to the
    request's callback.
    File 2 only. */
 // src: MH1 0x005A2D10 (same shape as MH1's _cnet_RecvFromLbs_AnswerSearchUser, with File 2's own reader)
-void func_0055F6D0(void) {
+void UserSearch_TakeAnswerF2(void) {
     if (CnetSys_w.rres == 0) {
         UserSearch_ReadPlace();
     }
@@ -26,8 +27,8 @@ void func_0055F6D0(void) {
 /* File 2's own request to search for a player by their 6-byte id (0x6707); returns the packet's sequence number.
    File 2 only. */
 // src: MH1 0x005A2D50
-int func_0055F710(int user_id) {
-    int cmd = SetSendCommand(&send_work, 0xe7) & 0xFFFF;
+int UserSearch_RequestByIdF2(int user_id) {
+    int cmd = SetSendCommand(&send_work, LOBBY_CMD_USER_SEARCH_BY_ID) & 0xFFFF;
     SetSendStringData2(&send_work, user_id, MH2V(6, 0xC));
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
@@ -40,14 +41,14 @@ int func_0055F710(int user_id) {
    File 2 only. */
 // src: MH1 0x005AB680
 void func_00557770(void) {
-    SetSendCommand(&send_work, GV(0x25, 0x18));
+    SetSendCommand(&send_work, LOBBY_CMD_61A1);
     SetSendCommandLen(&send_work);
     Write_Socket(&send_work);
 }
 
 /* Copies out the number of plazas (File 2's own copy).
    File 2 only. */
-s32 func_005592E0(u16 *count) {
+s32 Cnet_GetPlazaCountF2(u16 *count) {
     *count = CNET_F1(u16, 0x488C);
     return 0;
 }

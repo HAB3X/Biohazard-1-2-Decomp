@@ -288,14 +288,16 @@ void LSC_SetLpFlg(LscObj *lsc, int loop) {
     lsc->loop = loop;
 }
 
+#ifdef NON_MATCHING /* LSC_LockCrs: 2 instructions short: the game calls SJCRS_Lock and returns (jal, nop), this
+   compiler jumps to it (a tail call). A do while (0) round the call gives the game's code, but nothing shows the
+   original had one; tried a plain call, a return after it, a cast call, a function-pointer local (matches, but a dummy
+   local) */
 /* Holds off other threads while a list is taken; crs is not used. */
 // src: DW4 src/cri/lsc.c LSC_LockCrs
 void LSC_LockCrs(LscCrs *crs) {
-    /* match: the do/while keeps the call; without it the compiler jumps to SJCRS_Lock instead. */
-    do {
-        SJCRS_Lock();
-    } while (0);
+    SJCRS_Lock();
 }
+#endif
 
 /* Lets other threads go on. */
 // src: DW4 src/cri/lsc.c LSC_UnlockCrs
@@ -378,8 +380,8 @@ void lsc_StatWait(LscObj *lsc) {
 }
 
 /* The file is done: goes to the next one, reports an empty list, and enters the file again when the list loops. */
-// src: DW4 src/cri/lsc.c lsc_EndStm
-void lsc_EndStm(LscObj *lsc) {
+// src: DW4 src/cri/lsc.c lsc_StatEnd
+void lsc_StatEnd(LscObj *lsc) {
     const char *fname = 0;
     void *dir = 0;
     int ofst = 0;
@@ -438,7 +440,7 @@ void lsc_ExecHndl(LscObj *lsc) {
             lsc_StatRead(lsc);
         }
         if (lsc->stms[lsc->rpos].stat == LSC_STM_STAT_END) {
-            lsc_EndStm(lsc);
+            lsc_StatEnd(lsc);
         }
         if (lsc->stms[lsc->rpos].stat == LSC_STM_STAT_WAIT) {
             lsc_StatWait(lsc);

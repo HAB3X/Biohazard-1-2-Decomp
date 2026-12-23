@@ -1,7 +1,8 @@
 /* BOTH GAMES | engine > text > font.c */
 /* Drawing text on the screen. load_font_and_start_text_list reads a font file (DATA\ROM\FONT\*) and sets the main draw
    list up over it. draw_text_at_cursor then adds each character to that list as one small sprite, uploading the glyph's
-   picture to the graphics chip again for every character it draws. Timed lines of text (create_text_message_unless_suppressed) are
+   picture to the graphics chip again for every character it draws. Timed lines of text
+   (create_text_message_unless_suppressed) are
    kept in a queue of 32 that draw_queued_messages draws every frame through draw_tagged_text_runs; that function
    reads Shift JIS text with two tags: <c n> picks colour n and <p n> centres the following lines. The debug text
    printer at the end of the file uses its own 8 by 8 picture sheet. */
@@ -11,86 +12,33 @@
 #include "drawlist.h"
 #include "options.h"
 #include "game.h"
+#include "gamedecl.h"
+#include "engine_files_and_disc_decls.h"
+#include "engine_not_sorted_yet_decls.h"
+#include "engine_text_decls.h"
+#include "capcom/font.h"
+#include "src/game/game_flow/room_change/game_phases.h"
+#include "engine_drawing_decls.h"
+#include "font_decls.h"
 
 void deactivate_queued_messages_by_text(u8 *t);
 
-void select_draw_list(s32 alt);
-
 u32 *append_gs_image_upload_dma_packet(u32 *p, u32 src, s32 dbp, s32 dbw, s32 psm, s32 dx, s32 dy, s32 w, s32 h);
 
-typedef struct {
-    s32 encoding;
-    s32 glyphSize;
-    s32 packed;
-    s32 unk14;
-    s32 uploadBytes;
-    u8 *clutData;       /* 0x14: 2 bytes per entry */
-    s32 cluts;
-    s32 glyphs;
-    s32 glyphBytes;
-    s32 fontSize;       /* 0x24 */
-    s32 pad[3];
-} FontInfo;             /* 0x34 */
-
-extern FontInfo D_00216A80[];
-extern u32 D_00239F78[2];       /* DMA addresses of the two packet buffers */
-extern u8 D_002C0FC0[0x24170];
-extern u8 D_0029CE40[0x24170];
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 unused);
-extern char *D_00216C20[]; /* font file names */
-extern s32 D_0023BB30;
-extern void (*D_0029B0D0[8])(void);
+extern void (*gFrameCallbacks[8])(void);
 
 /* Debug text lines */
-typedef struct {
-    s16 used; /* 0x00 */
-    s16 x;
-    s16 y;
-    s16 timer; /* 0x06: frames left */
-    u8 size; /* 0x08 */
-    s8 fade; /* 0x09: 1 fading in, 2 fading out at the end */
-    u8 color; /* 0x0A: alpha */
-    u8 prio; /* 0x0B */
-    u8 text[0x80]; /* 0x0C */
-} TextLine; /* 0x8C */
 
-typedef struct {
-    u8 unk0[0x10];
-    TextLine line[32]; /* 0x10 */
-} TextLines;
-
-extern TextLines gTextLines;
 void draw_queued_messages(void);
-s32 is_overlay_loaded(s32 id, s32 slot);
-s32 func_006AC490(void); /* GAME.BIN */
 void draw_tagged_text_runs(s32 x, s32 y, s32 size, u8 *text, u8 color);
-extern u8 D_48C024[]; /* (SUBMAIN.BIN) */
 void clear_message_queue(void);
-void close_status_menu(void); /* GAME.BIN */
 #define SJIS_LEAD(c) (((c) >= 0x80 && (c) <= 0x9F) || ((c) >= 0xE0 && (c) <= 0xFF))
-extern char D_00231CB8[]; /* "<p >" */
-extern char D_00231CC0[]; /* "<c >" */
-/* utf82unicode: the library copy at lib/sf3/.../knjsub_scan.c (flfntGetUTF8 in Auto Modellista): the character at
-   *str, moving str on; -1 for a bad sequence. */
-s32 utf82unicode(const u8 **str);
-extern u32 D_00216980[]; /* colours for <c n> */
-extern u32 D_0021699C[]; /* default colour */
 void draw_text_at_cursor(char *s);
 u8 *expand_glyph_pixels_for_frame(DrawList *dl, s32 glyph);
 u32 *append_font_texture_glyph_packet(DrawList *dl, u32 *p, u8 *glyph, s32 half);
 s32 ascii2sjis_sce(u32 c);
-u32 sjis2jis_nec(u32 sj);
-s32 Font_SjisToJis(u32 sjis);
-s32 disabled_feature_query_zero(s32 id);
-s32 vsprintf(char *buf, const char *fmt, va_list ap);
 void draw_text_no_shadow(char *s);
 s32 set_up_picture_font_list(s32 mode, u8 *font, s32 maxGlyphs, s32 tbp);
-extern u32 D_00239F70[2];       /* DMA addresses of the second list's two packet buffers */
-extern u8 D_002EE2C0[0x9180];
-extern u8 D_002E5140[0x9180];
-extern u16 D_003065E4[];
-extern u8 D_003065BA[];
-extern u8 D_003065BB[];
 
 /* set_up_font_over_vram: set up font over graphics memory.
    Sets the font up over the VRAM block D_003065E4 holds, 0 when there is none.
@@ -148,7 +96,8 @@ void set_active_font_packed_rgba(u32 color) {
     gTextDrawList->color = color;
 }
 
-#ifdef NON_MATCHING /* 94 of 94 words, 6 differ: the original sets nibbles = 8 before the first compare, ours in its delay slot */
+/* 94 of 94 words, 6 differ: the original sets nibbles = 8 before the first compare, ours in its delay slot */
+#ifdef NON_MATCHING
 /* GS packet: an image upload of w x h pixels from src to (dx, dy) in the buffer at dbp.
    Both games. */
 u32 *append_gs_image_upload_dma_packet(u32 *p, u32 src, s32 dbp, s32 dbw, s32 psm, s32 dx, s32 dy, s32 w, s32 h) {
@@ -327,29 +276,29 @@ s32 set_up_picture_font_list(s32 mode, u8 *font, s32 maxGlyphs, s32 tbp) {
     u8 *src;
     u32 i;
     s32 b;
-    DrawList *dl = &D_0029CCD0;
+    DrawList *dl = &gFontDrawList;
     FontInfo *f;
 
     memset(dl, 0, sizeof(DrawList) - 8);
     memset(D_002EE2C0, 0, sizeof(D_002EE2C0));
     memset(D_002E5140, 0, sizeof(D_002E5140));
-    D_0029CCD0.mode = mode;
-    D_0029CCD0.bufferBytes = 0x9180;
-    f = &D_00216A80[D_0029CCD0.mode];
-    D_0029CCD0.encoding = f->encoding;
-    D_0029CCD0.glyphSize = f->glyphSize;
-    D_0029CCD0.packed = f->packed;
-    D_0029CCD0.unk14 = f->unk14;
-    D_0029CCD0.uploadBytes = f->uploadBytes;
-    D_0029CCD0.glyphs = f->glyphs;
-    D_0029CCD0.glyphBytes = f->glyphBytes;
-    D_0029CCD0.cluts = f->cluts;
-    D_0029CCD0.maxGlyphs = maxGlyphs;
-    D_0029CCD0.font = font;
+    gFontDrawList.mode = mode;
+    gFontDrawList.bufferBytes = 0x9180;
+    f = &D_00216A80[gFontDrawList.mode];
+    gFontDrawList.encoding = f->encoding;
+    gFontDrawList.glyphSize = f->glyphSize;
+    gFontDrawList.packed = f->packed;
+    gFontDrawList.unk14 = f->unk14;
+    gFontDrawList.uploadBytes = f->uploadBytes;
+    gFontDrawList.glyphs = f->glyphs;
+    gFontDrawList.glyphBytes = f->glyphBytes;
+    gFontDrawList.cluts = f->cluts;
+    gFontDrawList.maxGlyphs = maxGlyphs;
+    gFontDrawList.font = font;
     font = (u8 *)(((u32)font + 0x2703F) & ~0x3F);
-    D_0029CCD0.clut = (u32 *)font;
+    gFontDrawList.clut = (u32 *)font;
     src = f->clutData;
-    c = D_0029CCD0.clut;
+    c = gFontDrawList.clut;
     for (i = 0; i < (u32)dl->cluts; i++) {
         for (j = 0; j < 16; j++) {
             ((u8 *)c)[3] = src[0];
@@ -362,7 +311,8 @@ s32 set_up_picture_font_list(s32 mode, u8 *font, s32 maxGlyphs, s32 tbp) {
     dl->tbp = tbp;
     dl->cbp = tbp + 2;
     for (b = 0; b < 2; b++) {
-        dl->buf[b] = append_font_palette_uploads(dl, append_font_gs_state_packet((u32 *)(dl->head[b] = D_00239F70[b]), dl->glyphSize));
+        dl->buf[b] = append_font_palette_uploads(dl,
+                append_font_gs_state_packet((u32 *)(dl->head[b] = D_00239F70[b]), dl->glyphSize));
     }
     dl->cur = 0;
     dl->ptr = dl->buf[0];
@@ -378,7 +328,9 @@ s32 set_up_picture_font_list(s32 mode, u8 *font, s32 maxGlyphs, s32 tbp) {
     return (s32)dl->font;
 }
 
-#ifdef NON_MATCHING   /* 159 of 159 words, 28 differ: the two palette loop counters are in each other's registers and the packet size is scheduled differently */
+/* 159 of 159 words, 28 differ: the two palette loop counters are in each other's registers and the packet size is
+   scheduled differently */
+#ifdef NON_MATCHING
 /* Sets the main draw list up for font mode over the font file at font, with its packet buffers in the memory after the
    glyph buffers instead of the fixed ones.
    Both games. */
@@ -446,11 +398,8 @@ void set_up_main_list_in_own_memory(s32 mode, u8 *font, s32 maxGlyphs, s32 tbp) 
 #endif
 
 #ifdef VERSION_F2
-extern s32 D_0024AD48;          /* the second font's memory handle */
-extern char *D_0021C4E0[];      /* font file names */
-void free_image_buffer(void);
 
-/* Loads the eighth font file into its own 2.5 MB block and sets the main draw list up over it. File 2 only.
+/* Loads the eighth font file into its own 2.5 MB block and sets the main draw list up over it.
    File 2 only. */
 void load_eighth_font_into_own_block(void) {
     void *buf;
@@ -505,14 +454,14 @@ void load_font_and_start_text_list(u32 mode) {
 void register_unique_render_callback_up(void (*fn)(void)) {
     s32 i;
 
-    for (i = 0; i < D_0023BB30; i++) {
-        if (D_0029B0D0[i] == fn) {
+    for (i = 0; i < gFrameCallbackCount; i++) {
+        if (gFrameCallbacks[i] == fn) {
             return;
         }
     }
-    if (D_0023BB30 != 8) {
-        D_0029B0D0[D_0023BB30] = fn;
-        D_0023BB30++;
+    if (gFrameCallbackCount != 8) {
+        gFrameCallbacks[gFrameCallbackCount] = fn;
+        gFrameCallbackCount++;
     }
 }
 
@@ -521,20 +470,20 @@ void register_unique_render_callback_up(void (*fn)(void)) {
 void unregister_render_callback(void (*fn)(void)) {
     s32 i;
 
-    for (i = 0; i < D_0023BB30; i++) {
-        if (D_0029B0D0[i] == fn) {
-            D_0029B0D0[i] = NULL;
+    for (i = 0; i < gFrameCallbackCount; i++) {
+        if (gFrameCallbacks[i] == fn) {
+            gFrameCallbacks[i] = NULL;
             break;
         }
     }
-    if (i >= D_0023BB30) {
+    if (i >= gFrameCallbackCount) {
         return;
     }
-    for (; i < D_0023BB30 - 1; i++) {
-        D_0029B0D0[i] = D_0029B0D0[i + 1];
+    for (; i < gFrameCallbackCount - 1; i++) {
+        gFrameCallbacks[i] = gFrameCallbacks[i + 1];
     }
-    D_0029B0D0[i] = NULL;
-    D_0023BB30--;
+    gFrameCallbacks[i] = NULL;
+    gFrameCallbackCount--;
 }
 
 /* Tells whether a line of size at y can be added: no when a line of a smaller priority number overlaps it on the
@@ -884,7 +833,7 @@ s32 measure_first_line_half_width(u8 *s) {
 void draw_tagged_text_runs(s32 x, s32 y, s32 size, u8 *text, u8 alpha) {
     char tag[8];
     char *tagArg = &tag[2]; /* the digit of "<p n>" or "<c n>" */
-    u8 buf[0x200];
+    u8 buf[512];
     s32 centre;
     s32 colorIndex;
     s32 half;
@@ -1089,9 +1038,9 @@ u8 *expand_glyph_2bit_to_4bit(DrawList *dl, u32 g, u8 *dst) {
     DrawList *m;
 
     /* @bug: the font, glyph size and upload size come from the main list (gDrawList), not from dl. Its one caller,
-       expand_glyph_pictures, passes the picture list (D_0029CCD0), which set_up_picture_font_list set up over its own
-       font file, so the glyphs come out right only while both lists use the same font (the original's loading-message
-       code starts the picture list with font 6). */
+       expand_glyph_pictures, passes the picture list (gFontDrawList), which set_up_picture_font_list set up over its
+       own font file, so the glyphs come out right only while both lists use the same font (the original's
+       loading-message code starts the picture list with font 6). */
     m = &gDrawList;
     end = dst;
     src = gDrawList.font + g * gDrawList.glyphBytes;
@@ -1272,7 +1221,7 @@ void draw_text_at_cursor(char *s) {
    brackets are turned a quarter (the list's turned member).
    Both games. */
 u8 *expand_glyph_pictures(char *s, u8 *p) {
-    DrawList *dl = &D_0029CCD0;
+    DrawList *dl = &gFontDrawList;
     u32 c;
     u32 g;
     u8 c2;
@@ -1579,7 +1528,7 @@ void draw_text_no_shadow(char *s) {
 /* printf through draw_text_no_shadow.
    Both games. */
 void draw_formatted_default_font_text(const char *fmt, ...) {
-    char buf[0x200];
+    char buf[512];
     char *p;
     va_list ap;
 
@@ -1614,11 +1563,14 @@ u32 *end_font_packet_segment(u32 *p, u32 n) {
    vertical (a newline then moves one column left). Gives the end of the glyphs used.
    Both games. */
 s32 draw_expanded_glyphs_with_shadow(char *s, s32 buf, s32 vertical);
-#ifdef NON_MATCHING   /* 161 of 162 instructions: the character is kept in $a0 instead of $a1, and the registers around the lead-byte and call paths differ with it */
+/* 161 of 162 instructions: the character is kept in $a0 instead of $a1, and the registers around the lead-byte and
+   call paths differ with it
+   Both games. */
+#ifdef NON_MATCHING
 s32 draw_expanded_glyphs_with_shadow(char *s, s32 buf, s32 vertical) {
     u32 *p;
     s32 half;
-    DrawList *dl = &D_0029CCD0;
+    DrawList *dl = &gFontDrawList;
     u8 *glyph;
     s32 x0;
     s32 y0;
@@ -1703,21 +1655,6 @@ s32 draw_expanded_glyphs_with_shadow(char *s, s32 buf, s32 vertical) {
 #endif
 
 /* The debug text printer: cell size, cursor, the sprite's depth and colour, and the packet. */
-typedef struct {
-    u32 cw;             /* 0x00 */
-    u32 ch;             /* 0x04 */
-    u32 col;            /* 0x08 */
-    u32 row;            /* 0x0C */
-    u32 z;              /* 0x10 */
-    u32 color;          /* 0x14 */
-    s32 keepColumn;     /* 0x18: new lines return to the string's first column, else to 0 */
-    u8 unk1C[0x44 - 0x1C];
-    u64 *packet;        /* 0x44 */
-    u32 max;            /* 0x48: glyphs the packet holds */
-    u32 count;          /* 0x4C */
-} DebugFont;
-
-extern DebugFont D_0029CC80;
 
 u64 *append_atlas_glyph_sprite(u64 *p, s32 code, u32 color, s32 x, s32 y, s32 z, s32 w, s32 h);
 

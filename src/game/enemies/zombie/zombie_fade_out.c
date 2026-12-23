@@ -4,13 +4,13 @@
 
 #include "common.h"
 #include "thing.h"
+#include "actor_steps_f2.h"
 
 #ifdef VERSION_F2
 #define Enemy_ResetColour \
-    reset_actor_four_target_selection_bytes_to_ff_candidate_00688060
+    reset_four_target_bytes_to_ff
 #endif
 void Enemy_ResetColour(Thing *t);
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 
 /* Fades the zombie out: lowers its colour by 8 a frame while its motion stands still; at zero it hides the zombie,
    puts its colour back to opaque white and goes on to the next sub-step.
@@ -30,5 +30,5 @@ void Zombie_FadeOut(Thing *t) {
     t->color[2] = level;
     t->color[1] = level;
     t->color[3] = level;
-    tick_actor_animation_tracks_candidate(t, 0.0f);
+    Actor_AdvanceMotionTracks(t, 0.0f);
 }

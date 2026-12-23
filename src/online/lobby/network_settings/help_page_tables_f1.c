@@ -1,4 +1,4 @@
-/* FILE 1 ONLY | online > lobby > network settings > help_page_tables_f1.c */
+/* FILE 1 JP/US ONLY | online > lobby > network settings > help_page_tables_f1.c */
 /* Network configuration help-screen Shift-JIS text line arrays. */
 
 #include "common.h"

@@ -28,30 +28,33 @@
 #include "job.h"
 #include "enemy_update.h"
 #include "enemy_update_f2.h"
+#include "rusted_rods.h"
+#include "game_enemies_common_update_decls.h"
+#include "shared_decls.h"
+#include "alpha_hunter_actions.h"
+#include "enemy_splash.h"
+#include "game_enemies_common_update_file_types.h"
+#include "game_player_decls.h"
+#include "enums/enemy_type.h"
+#include "enums/actor_type.h"
 
 extern u8 gNpcPool[][0x1180];
 extern ActorD gPlayers[];
-extern u8 D_00737A90[];
-extern u8 gFrameStep;
 void Enemy_ForgetTargets();               /* match: no parameters listed, as Enemy_FollowPendingTargetF2 passes one
                                              more */
 extern u8 D_49010C[];
 
-extern EnemySet gEnemySets[];
 extern f32 D_24928C;
-s32 func_00346C50(const f32 *a, const f32 *b);
+s32 Geom_HeadingTo(const f32 *a, const f32 *b);
 s32 Enemy_IsPointWithinRange(f32 *a, f32 *b, f32 range);
-s32 animation_event_crosses_frame_candidate_00543460(ActorD *a, u8 layer, f32 frame, f32 speed);
+s32 Motion_PassesFrame(ActorD *a, u8 layer, f32 frame, f32 speed);
 void func_00595390(s32 a, s32 b, s32 c, s32 d, f32 e);
 
-s32 flGetHierarchySI(const f32 *pos, s8 group);
-void Nav_GetNodePos(u8 *route, u8 node);
-s32 conditionally_encode_actor_action_and_flush_changed_record_candidate(void *t, s8 a);
+s8 flGetHierarchySI(const f32 *pos, s8 group);
+void Nav_GetNodePos(f32 *route, u8 node);
 extern void (*D_0071EA20[])(ActorD *);
 s32 is_locally_controlled_actor(ActorD *a);
-void Char_StartMotion(DrawObjFull *t, s32 id, f32 start, f32 blend);
-void activate_actor_animation_track_banks(DrawObjFull *o);
-void serialize_actor_state_message_candidate(DrawObjFull *t, s32 a);
+void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b);
 
 /* A message that places an actor in action 3: its position, heading, health and bytes. */
 typedef struct {
@@ -77,17 +80,9 @@ typedef struct {
     u8 step;            /* 0x02 */
     u8 unk3;            /* 0x03 */
 } StepMsg;
-extern s32 D_0023A7F4[];
-extern u8 gEnemySetTimer[];             /* per enemy set: a counter */
 extern u8 D_0071A004[];             /* (the message being written) */
 ActorF2 *Enemy_FindActiveOfSet(EnemySet *set);   /* the set's actor, if it is in the room */
 
-/* The short message record at gNetMsg: its four action bytes at 4 and two halfwords at 8. */
-typedef struct {
-    u8 pad00[4];
-    u8 act[4]; /* 0x04 */
-    s16 half[2]; /* 0x08 */
-} ShortMsgD;
 
 /* The halfwords of an actor from 0xC read as an array. */
 typedef struct {
@@ -97,10 +92,7 @@ typedef struct {
 extern ShortMsgD gNetMsg;
 extern u8 D_0071A00C[];
 extern s16 D_0071A00E[];
-extern u8 D_00760610[];
-extern u8 D_00760618[];
-u8 *append_low_order_integer_bits(s32 value, u8 *p, s8 bit, s32 width, s8 *outBit);
-extern u8 D_00760607[];
+u8 * append_low_order_integer_bits(s32 v, u8 *p, s8 bit, s8 n, s8 *end);
 u8 *decode_int_xyz(s32 *out, u8 *src, s32 mode, u8 *flag);
 
 void Enemy_WriteActionTargetMsg47();
@@ -111,12 +103,12 @@ typedef struct {
     u8 pad000[0xC00];
     s16 row[6][10]; /* 0xC00 */
 } ActorRows;
-u8 *read_low_order_integer_bits(s32 *value, u8 *p, s8 bit, s32 width, s8 *outBit);
+u8 * read_low_order_integer_bits(s32 *out, u8 *p, s8 bit, s8 n, s8 *end);
 
 /* File 2's copy of Enemy_FollowPendingTarget.
    File 2 only. */
 s32 Enemy_FollowPendingTargetF2(ActorD *a) {
-    u8 *flags = &gEnemySetsDead[a->unkBB0 * 0x60];
+    u8 *flags = &gEnemySetsDead[a->set * 0x60];
     s16 speed;
     ActorD *owner;
 
@@ -133,7 +125,7 @@ s32 Enemy_FollowPendingTargetF2(ActorD *a) {
     a->unkC50 = 300 / gFrameStep;
     a->unkCB0 |= 0x20;
     owner = &gPlayers[a->unkC43];
-    if (owner->type == 0) {
+    if (owner->type == ACTOR_TYPE_PLAYER) {
         a->target = &gPlayers[owner->index];
         a->unkC42 = 0;
     } else {
@@ -151,7 +143,7 @@ s32 Enemy_HasActionTwoFlag(ActorD *a) {
         return 0;
     }
     switch (a->kind) {
-    case 0x1A:
+    case ENEMY_NEPTUNE:
         return a->unkD00;
     }
     return (a->unkCB0 & 0x2000) != 0;
@@ -165,7 +157,7 @@ void Enemy_CopyPoseAndAdvanceStep(ActorD *src, ActorD *dst) {
     dst->act[1]++;
     *(Vec3 *)dst->pos = *(Vec3 *)src->pos;
     *(Rot4 *)dst->rot = *(Rot4 *)src->rot;
-    set = &gEnemySets[dst->unkBB0];
+    set = &gEnemySets[dst->set];
     /* @bug: the x coordinate is stored three times; y and z never reach the set. */
     set->pos[0] = (s32)dst->pos[0];
     set->pos[1] = (s32)dst->pos[0];
@@ -174,7 +166,8 @@ void Enemy_CopyPoseAndAdvanceStep(ActorD *src, ActorD *dst) {
 
 /* Returns the first of the four players listed for the enemy that is in play and neither dead nor fading out, or 0.
    File 2 only. */
-u8 Enemy_PickListedPlayer(ActorD *a) {
+u8 Enemy_FindFirstPlayerInPlay(Thing *t) {
+    ActorD *a = (ActorD *)t;
     s16 i;
 
     for (i = 0; i < 4; i++) {
@@ -227,25 +220,25 @@ void Enemy_CountKillForPlayer(ActorD *rec, s32 a, s32 b, s32 c, s32 d, s32 e) {
 /* Clears the enemy's hidden step and its set's, and tells the other players: event 0x32, or with the flag set the
    nearest route point as its goal and event 0x1E.
    File 2 only. */
-void func_00615D30(Thing *t, s32 flag) {
+void Enemy_ClearHiddenStep(Thing *t, s32 flag) {
     t->unkC2B = 0;
     gEnemySets[t->set].hiddenStep = 0;
     if (flag == 0) {
-        conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x32);
+        Enemy_SendChangedMessage(t, 0x32);
     } else {
-        Nav_GetNodePos(t->unkC44, flGetHierarchySI(t->pos, -1));
-        conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x1E);
+        Nav_GetNodePos(t->goalPos, flGetHierarchySI(t->pos, -1));
+        Enemy_SendChangedMessage(t, 0x1E);
     }
 }
 
 /* Moves an actor by an offset turned to face a point, unless it is already within the given range of that point.
    File 2 only. */
-void move_actor_by_rotated_offset(ActorD *a, f32 range, f32 *target, f32 *offset) {
+void move_actor_by_rotated_offset(Actor *a, f32 range, f32 *target, f32 *offset) {
     f32 v[3];
     u16 yaw;
 
     if (Enemy_IsPointWithinRange(target, a->pos, range) == 0) {
-        yaw = (s16)func_00346C50(a->pos, target);
+        yaw = (s16)Geom_HeadingTo(a->pos, target);
         *(Vec3 *)v = *(Vec3 *)offset;
         flvecRotY(v, D_24928C * (s32)yaw / 65536.0f);
         a->pos[0] += v[0];
@@ -257,7 +250,7 @@ void move_actor_by_rotated_offset(ActorD *a, f32 range, f32 *target, f32 *offset
    the given frame.
    File 2 only. */
 void Actor_TriggerOnMotionFrame(s32 frame, ActorD *a, s32 bit, f32 speed) {
-    if (animation_event_crosses_frame_candidate_00543460(a, 0, (f32)frame, speed)) {
+    if (Motion_PassesFrame(a, 0, (f32)frame, speed)) {
         func_00595390(0, 0, 6, 0, (f32)(1 << bit));
     }
 }
@@ -287,15 +280,15 @@ void Actor_RunActionFiveF2(ActorD *a) {
    File 2 only. */
 void Char_ReturnToStanding(DrawObjFull *t) {
     t->motionKind = 0;
-    t->unk548 &= ~1;
+    t->actionFlags &= ~1;
     t->act[0] = 1;
     t->act[1] = 0;
     t->act[2] = 1;
     t->act[3] = 0;
     Char_SaveStart(t);
     Char_StartMotion(t, 0x2050, 0.0f, 10.0f);
-    activate_actor_animation_track_banks(t);
-    serialize_actor_state_message_candidate(t, 1);
+    Actor_SetTrackRestartMarks(t);
+    Char_SendUpdate(t, 1);
 }
 
 /* Message 4, write: puts the player who killed the enemy into the message, taken from the owner of the hit when there
@@ -328,7 +321,7 @@ ActorF2 *Enemy_ApplyHealthMsg8(EnemySet *set, s16 *msg) {
     if (a == NULL) {
         return NULL;
     }
-    gEnemySetTimer[a->unkBB0] = 0xFF;
+    gEnemySetTimer[a->set] = 0xFF;
     a->hp = *msg;
     return a;
 }
@@ -337,7 +330,7 @@ ActorF2 *Enemy_ApplyHealthMsg8(EnemySet *set, s16 *msg) {
    File 2 only. */
 void Enemy_WriteSetTimerMsg9(ActorD *a, EnemySet *set) {
     set->unk21 = a->unkBB6;
-    D_0071A004[0] = gEnemySetTimer[a->unkBB0];
+    D_0071A004[0] = gEnemySetTimer[a->set];
     D_0071A005[0] = a->unkBB6;
 }
 
@@ -475,6 +468,72 @@ s32 Enemy_ApplyGoalMsg30(EnemySet *set, u8 *src) {
     return 0;
 }
 
+/* Writes the enemy's whole state as Enemy_WriteAllFieldsMsg does, with byte 0xD93 in the set's byte 0x39 in place of
+   its posture, and the set's bytes 0x43, 0x45 (dead) and 0x39 in the message.
+   File 2 only. */
+void func_006EB720(ActorF2 *a, EnemySet *set) {
+    u16 i;
+    u16 j;
+    s8 end;
+    u8 *next;
+    ActorAltF2 *alt = (ActorAltF2 *)a;
+    /* match: the later reads go through this second pointer, as in Enemy_WriteAllFieldsMsg. */
+    ActorF2 *self = (ActorF2 *)alt;
+
+    set->pos[0] = (s32)a->pos[0];
+    set->pos[1] = (s32)a->pos[1];
+    set->pos[2] = (s32)a->pos[2];
+    set->rot[1] = a->rot[1];
+    set->hp = a->hp;
+    set->unk39 = a->unkD93;
+    for (i = 0; i < 4; i++) {
+        gNetMsg.act[i] = self->act[i];
+    }
+    for (j = 0; j < 2; j++) {
+        gNetMsg.half[j] = ((ActorPairD *)self)->pair[j];
+    }
+    *(s16 *)D_0071A00C = self->rot[1];
+    D_0071A00E[0] = self->hp;
+    D_00760618[0] = set->unk43a;
+    D_00760619[0] = set->dead;
+    D_0076061A[0] = set->unk39;
+    end = 0;
+    next = encode_float_xyz(self->pos, D_00760610, 0, &end);
+    append_low_order_integer_bits(alt->unkBBB, next, end, 4, &end);
+}
+
+/* The same as func_006EB720 without the set's byte 0x39 in the message.
+   File 2 only. */
+void func_006EB9E0(ActorF2 *a, EnemySet *set) {
+    u16 i;
+    u16 j;
+    s8 end;
+    u8 *next;
+    ActorAltF2 *alt = (ActorAltF2 *)a;
+    /* match: the later reads go through this second pointer, as in Enemy_WriteAllFieldsMsg. */
+    ActorF2 *self = (ActorF2 *)alt;
+
+    set->pos[0] = (s32)a->pos[0];
+    set->pos[1] = (s32)a->pos[1];
+    set->pos[2] = (s32)a->pos[2];
+    set->rot[1] = a->rot[1];
+    set->hp = a->hp;
+    set->unk39 = a->unkD93;
+    for (i = 0; i < 4; i++) {
+        gNetMsg.act[i] = self->act[i];
+    }
+    for (j = 0; j < 2; j++) {
+        gNetMsg.half[j] = ((ActorPairD *)self)->pair[j];
+    }
+    *(s16 *)D_0071A00C = self->rot[1];
+    D_0071A00E[0] = self->hp;
+    D_00760618[0] = set->unk43a;
+    D_00760619[0] = set->dead;
+    end = 0;
+    next = encode_float_xyz(self->pos, D_00760610, 0, &end);
+    append_low_order_integer_bits(alt->unkBBB, next, end, 4, &end);
+}
+
 /* Message 40, write: puts the enemy's position, heading and posture in its set, then writes the message.
    File 2 only. */
 void Enemy_WritePlaceByteFullMsg40(Thing *t, EnemySet *set) {
@@ -529,7 +588,7 @@ void Enemy_WriteNumberByteMsg50(ActorD *a, EnemySet *set) {
    File 2 only. */
 void Enemy_WriteSetByteMsg52(ActorD *a, EnemySet *set) {
     D_0071A004[0] = a->index;
-    D_0071A005[0] = gEnemySets[a->unkBB0].unk39;
+    D_0071A005[0] = gEnemySets[a->set].unk39;
     set->unk39 = D_0071A005[0];
 }
 
@@ -597,7 +656,7 @@ ActorF2 *Enemy_ApplyRouteBytesMsg56(EnemySet *set, u8 *msg) {
 /* Message 57, write: puts one byte of the enemy's set in the message.
    File 2 only. */
 void Enemy_WriteSetFlagsMsg57(ActorF2 *a) {
-    D_0071A004[0] = gEnemySets[a->unkBB0].unk3B[5];
+    D_0071A004[0] = gEnemySets[a->set].unk3B[5];
 }
 
 /* Message 57, apply: gives the set the byte of the message.

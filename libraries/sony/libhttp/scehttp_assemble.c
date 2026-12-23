@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0 -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > sony > libhttp > scehttp_assemble.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttp_assemble.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttp.c). The request line and headers of a client's request as one
    string. Through a proxy, except for HTTPS, the absolute URI is sent. */
 #include "http/scehttp_2.h"
@@ -63,10 +63,7 @@ char *assemble_request(struct sceHTTPClient *conn) {
     if (q == 0) {
         goto free_all;
     }
-    /* match: written as a loop (a macro's, likely), which keeps p in the first saved register */
-    do {
-        p = q;
-    } while (0);
+    p = q;
     for (h = conn->headers; h != 0; h = h->next) {
         q = sceHTTPLibVStrcat(p, h->name, D_0071A1C8, h->value, crlf, 0);
         if (q == 0) {

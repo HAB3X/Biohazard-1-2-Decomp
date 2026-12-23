@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -mlong32 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > sony > libhttp > scehttpauth_basic.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttpauth_basic.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpauth.c).
    sceHTTPSetBasicAuth: adds a Basic Authorization or Proxy-Authorization header. */
 

@@ -25,7 +25,7 @@ int SFBUF_InitHn(void *sfd, SfdBufEnt *ents, SfdCrePrm *prm) {
     r1 = sfbuf_InitRingSj(ents, areas, sizes, 1, 2048);
     ret = sfbuf_InitRingSj(ents, areas, sizes, 2, 0);
     if (r0 != 0 || r1 != 0 || ret != 0) {
-        return sfd_ReportError(h, 0xFF00040A);
+        return SFLIB_SetErr(h, 0xFF00040A);
     }
     sfbuf_InitVfrmBuf(h, ents, areas, sizes, 3);
     sfbuf_InitAringBuf(ents, areas, sizes, 4);

@@ -13,7 +13,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | Function | What it does |
 |---|---|
 | `request_card_confirm_sound` | Plays the confirm sound (sound 0 of bank 0) |
-| `PlComebackCameraRequest` | Plays the cursor sound (sound 2 of bank 0) |
+| `Sound_PlayCursor` | Plays the cursor sound (sound 2 of bank 0) |
 
 ### [delay_thread_f2.c](delay_thread_f2.c)
 
@@ -52,17 +52,17 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 |---|---|
 | `sdr_initQue` | Empties the command queue: clears the read, write and send positions and marks all 32 slots free |
 | `wake_thread_on_alarm` | The alarm handler of SdrDelayThread: wakes the thread that is waiting there |
-| `SdrDelayThread` | SdrDelayThread: sleep for `hsync` horizontal blanks |
+| `SdrDelayThread` | Sleep for `hsync` horizontal blanks |
 | `sdr_initDev` | Binds the RPC channel `id` to the client data cd, trying again until the IOP side of the sound driver is up |
 | `SdrInit` | Starts the sound driver: binds the command and state RPC channels and sets the connected flag |
 | `cb_sifRpc` | end of a state request: release the channel (the semaphore id comes as the parameter) |
-| `SdrGetStateSend` | SdrGetStateSend: ask the driver for its state (answer arrives in D_00292FC0) |
+| `SdrGetStateSend` | Ask the driver for its state (answer arrives in D_00292FC0) |
 | `init_sdr_audio_control` | Starts the sound driver, queries its state and clears the sound bank queue |
 | `init_engine_audio_and_banks` | Starts the audio engine and the sound bank queue |
 | `clear_sound_bank_queue` | Clears the sound bank load queue and points its buffer into the load area |
 | `query_sound_bank_request_state` | Bank i's load state: 0 when no load was ever queued for it (its sounds play at once), 1 when its load has finished (slotState 2), else -1 (still loading) |
 | `close_sound_bank_loader` | Closes the sound bank file that is being read (the queue's adxf) and clears the queue |
-| `SdrSeCancel` | SdrSeCancel: drop queued requests for the sound and queue a stop (opcode 8), once |
+| `SdrSeCancel` | Drop queued requests for the sound and queue a stop (opcode 8), once |
 | `SdrSeMasterVol` | Queues a change of the sound effects' master volume |
 | `SdrMasterVol` | Queues a change of channel ch's master volume |
 | `SdrAllStop` | Queues a command that stops every sound |
@@ -73,16 +73,17 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `makebuff8` | makebuff8: up to 4 bytes of the command word, then up to 4 more bytes |
 | `makebuff` | makebuff: the first len bytes of the command word |
 | `makebuff_ext` | makebuff_ext: the first len bytes of a command that goes on for total bytes (no end mark yet) |
-| `SdrSendReq` | SdrSendReq: pack the queued commands and send them (nowait: give up if the last send is still going) |
+| `SdrSendReq` | Pack the queued commands and send them (nowait: give up if the last send is still going) |
 | `flSndControll` | Sends the queued sound commands to the driver |
 | `SdrPortClr` | Queues a command that clears sound port `port` |
-| `SdrDmaLoadReq` | SdrDmaLoadReq: queue the load of sound bank `bank` (header, wave table, waves; each 16-byte aligned) |
+| `sdr_dmaadr_set` | Queues the three blocks of a sound bank (command 0x4F); the driver reads each from EE memory |
+| `SdrDmaLoadReq` | Queue the load of sound bank `bank` (header, wave table, waves; each 16-byte aligned) |
 | `SdrChkSendReq` | Has the last send finished? (nowait: 1 if it hasn't) |
 | `SdrGetStateReceive` | The driver state asked for with SdrGetStateSend |
 | `SdrGetState` | Ask for a state value and read it |
 | `SdrSetRev` | SdrSetRev: reverb of an SPU2 core |
 
-Drafts that do not match the game yet: `SdrSeReq`, `SdrSeChg`, `sending_req`, `sdr_dmaadr_set`.
+Drafts that do not match the game yet: `SdrSeReq`, `SdrSeChg`, `sending_req`.
 
 ### [sebank.c](sebank.c)
 
@@ -93,7 +94,8 @@ Drafts that do not match the game yet: `SdrSeReq`, `SdrSeChg`, `sending_req`, `s
 | `find_sound_archive_member` | Looks a sound archive member name up in partition 3's table of 420 names |
 | `enqueue_sound_bank_load` | Queues loading sound bank name into slot (-1 if it can't now) |
 | `pop_sound_bank_queue_slot` | Take the next request |
-| `service_sound_bank_load_phases` | Once a frame: work on the bank queue |
+| `queue_sound_bank_transfers` | Send a loaded .snd file to the driver as bank `slot`; keeps its sound table for the game |
+| `SoundBank_ServiceQueue` | Once a frame: work on the bank queue |
 | `adxm_lock_counted` | Takes the ADXM lock on the first call and counts each nested call |
 | `adxm_unlock_counted` | Counts one nested lock down and releases the ADXM lock on the last one |
 | `install_sound_bank_and_wait` | Send a bank and wait until the driver has it |
@@ -148,12 +150,12 @@ Drafts that do not match the game yet: `SdrSeReq`, `SdrSeChg`, `sending_req`, `s
 | `route_packed_sound_byte` | Motion event ev for o, or for the thing it carries when o is a kind 9 |
 | `play_health_state_sound` | Plays sound 0 (a = 0) or 1 of bank 1, or sound 2 or 3 when our character's health is under 40 % of its maximum |
 | `load_download_sound_bank` | Loads front-end sound bank 1 |
-| `func_001D6CF0` | Loads front-end sound bank 2 |
+| `FrontEnd_LoadSoundBank2` | Loads front-end sound bank 2 |
 | `load_shop_sound_bank` | Loads front-end sound bank 3 |
 | `service_room_sound_retrigger` | Runs one looping room sound: plays it, then replays it at fixed intervals until it is cleared |
 | `is_owner_active` | Returns 1 when the actor the reference names exists and is not hidden or disabled: 0 when it is missing, has status bit 8 set (types 0 and 1), or has ... |
 
-Drafts that do not match the game yet: `queue_sound_bank_transfers`, `pad_sound_data_to_16_bytes`, `offset_to_pointer`, `merge_sound_bank_metadata`.
+Drafts that do not match the game yet: `pad_sound_data_to_16_bytes`, `offset_to_pointer`, `merge_sound_bank_metadata`.
 
 ### [sebank_f2.c](sebank_f2.c)
 

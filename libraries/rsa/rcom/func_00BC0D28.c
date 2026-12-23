@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > rcom > func_00BC0D28.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > func_00BC0D28.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
    R_mtime_export: writes a time in an external format; 0x2721 without a time. */
 

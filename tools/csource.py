@@ -9,25 +9,30 @@ import subprocess
 from functools import cache, cached_property
 from pathlib import Path
 
+import versions
+
 ROOT = Path(__file__).resolve().parent.parent
 FOLDERS = ("src", "include", "libraries")                    # where C is; libraries/ is other companies' code
 NOT_FUNCTIONS = {"if", "for", "while", "switch", "return", "sizeof"}
 ADDRESS_NAME = re.compile(r"(?:f[12]_)?(?:func|sub|fn|FUN)_[0-9A-Fa-f]{6,8}\w*")
 
 COMMENT_OR_TEXT = re.compile(r"/\*.*?\*/|//[^\n]*|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'", re.S)
+# A definition's head up to its opening brace. An old-style (K&R) definition, `int f(a, b) int a; char *b; {`, has its
+# parameters' declarations between the ) and the { (old_style); its brackets then hold only the parameters' names.
 HEAD = re.compile(r"^(?P<returns>(?!typedef\b|else\b)[A-Za-z_][\w \t*]*?[ \t*])(?P<name>\w+)[ \t]*"
-                  r"\((?P<params>[^;{}]*)\)\s*\{", re.M)
+                  r"\((?P<params>[^;{}]*)\)(?P<old_style>(?:\s*[A-Za-z_][^;{}()]*;)*)\s*\{", re.M)
+NAMES_ONLY = re.compile(r"\s*\w+(?:\s*,\s*\w+)*\s*")
+DECLARATOR = re.compile(r"(?P<type>.*?\w)\s*(?P<declarator>[*\s]*\w+(?:\s*\[[^\]]*\])*)", re.S)
 DIRECTIVE = re.compile(r"^[ \t]*#[ \t]*(if|ifdef|ifndef|elif|else|endif)\b([^\n]*)", re.M)
 # what the build defines, so that a script can tell which game a line is for and whether it is only a draft
 GAMES = {"f1": "VERSION_F1", "f2": "VERSION_F2"}
 DRAFT = ("NON_MATCHING", "NON_EQUIVALENT")
 KNOWN = {*GAMES.values(), *DRAFT}
 # comments for the tools or about the compiler: they do not say what a function does
-FOR_TOOLS = re.compile(r"\s*(?:(?:FILE [12] ONLY|BOTH GAMES) \||NOT USED BY FILE [12]\b|src:|cc:|match:|likely:)")
+FOR_TOOLS = re.compile(rf"\s*(?:{versions.SIGN} \||NOT USED BY FILE [12]\b|src:|cc:|match:|likely:)")
 MATCH_NOTE = re.compile(r"\s*match:")
-# the last line of a function's comment says which games build it (tools/game_lines.py); it is not a description
-GAME_SAYS = {("f1", "f2"): "Both games.", ("f1",): "File 1 only.", ("f2",): "File 2 only."}
-GAME_LINE = re.compile(rf"\s*(?:{'|'.join(re.escape(says) for says in GAME_SAYS.values())})\s*$")
+# the last line of a function's comment says which releases build it (tools/game_lines.py); it is not a description
+GAME_LINE = re.compile(rf"\s*{versions.LINE}\s*$")
 
 
 def is_library(path):
@@ -54,7 +59,8 @@ class Function:
 
     def __init__(self, file, head, end):
         self.file, self.name, self.start, self.body, self.end = file, head["name"], head.start(), head.end(), end
-        self.returns, self.params = head["returns"], head["params"]
+        self.returns = head["returns"]
+        self.params = old_style_params(head["params"], head["old_style"]) if head["old_style"] else head["params"]
         self.draft = file.is_draft(self.start)
 
     @property
@@ -69,6 +75,19 @@ class Function:
     def description(self):
         """What the comment right above the function says it does; "" when nothing does."""
         return description_above(self.file.text[:self.start], "inline" in self.returns, self.name)
+
+
+def old_style_params(names, declarations):
+    """An old-style definition's parameters written as a prototype's: `a, b` and `int a; char *b;` give `int a, char *b`.
+    A parameter with no declaration is an int, as C says."""
+    declared = {}
+    for declaration in declarations.split(";"):
+        first, *more = declaration.strip().split(",")
+        if m := DECLARATOR.fullmatch(first.strip()):
+            for one in (m["declarator"], *more):
+                if name := re.search(r"\w+", one):
+                    declared[name[0]] = f"{m['type']} {one.strip()}"
+    return ", ".join(declared.get(n, f"int {n}") for n in re.findall(r"\w+", names))
 
 
 def without_labels(words, name=None):
@@ -112,35 +131,53 @@ def description_above(above, helper=False, name=None):
             return " ".join(said)
 
 
-def holds(directive, words, defined):
-    """Whether the #if, #ifdef or #ifndef is true when `defined` is what is defined of KNOWN; None when it asks for more."""
+def holds(directive, words, defined, known=KNOWN):
+    """Whether the #if, #ifdef or #ifndef is true when `defined` is what is defined of `known`; None when it asks for
+    more."""
     if directive != "if":
         name = words.split()[0] if words.split() else ""
-        return None if name not in KNOWN else (name in defined) == (directive == "ifdef")
-    words = re.sub(r"\bdefined\s*\(?\s*(\w+)\s*\)?", lambda m: str(m[1] in defined) if m[1] in KNOWN else m[0], words)
+        return None if name not in known else (name in defined) == (directive == "ifdef")
+    words = re.sub(r"\bdefined\s*\(?\s*(\w+)\s*\)?", lambda m: str(m[1] in defined) if m[1] in known else m[0], words)
     words = words.replace("&&", " and ").replace("||", " or ").replace("!", " not ")
     if not words.strip() or re.sub(r"\b(?:True|False|and|or|not|0|1)\b|[()\s]", "", words):
         return None
     return bool(eval(words, {"__builtins__": {}}))           # only the words above are left in it
 
 
-def left_out(code, defined):
-    """[(start, end)] of the stretches the compiler does not see when `defined` is what is defined."""
-    open_ifs, out = [], []
+def left_out(code, defined, known=KNOWN):
+    """[(start, end)] of the stretches the compiler does not see when `defined` is what is defined. A line that asks
+    about a name `known` does not hold is taken as seen."""
+    open_ifs, out = [], []                                   # (where the branch starts, it holds, an earlier one held)
     for m in DIRECTIVE.finditer(code):
         if m[1].startswith("if"):
-            open_ifs.append((m.end(), holds(m[1], m[2], defined)))
+            held = holds(m[1], m[2], defined, known)
+            open_ifs.append((m.end(), held, held))
         elif open_ifs:
-            start, held = open_ifs.pop()
+            start, held, taken = open_ifs.pop()
             if held is False:
                 out.append((start, m.start()))
-            if m[1] != "endif":
-                open_ifs.append((m.end(), None if held is None or m[1] == "elif" else not held))
+            if m[1] == "endif":
+                continue
+            asked = holds("if", m[2], defined, known) if m[1] == "elif" else True
+            held = False if taken is True or asked is False else None if taken is None or asked is None else True
+            open_ifs.append((m.end(), held, True if True in (taken, held) else None if None in (taken, held) else False))
     return out
 
 
 def inside(stretches, at):
     return any(a <= at < b for a, b in stretches)
+
+
+def one_draft(text, start):
+    """The file with only the draft that starts at `start` switched on: its #if line asks for 1 instead of the draft
+    switch, and the rest of the line (often a comment running on) stays as it is."""
+    line = text.rfind("\n", 0, start) + 1
+    while not text.startswith("#", len(text[line:]) - len(text[line:].lstrip(" \t")) + line):
+        line = text.rfind("\n", 0, line - 1) + 1                 # start is past a comment that runs on: go up to the #if
+    end = text.find("\n", line)
+    directive = re.sub(r"#\s*ifdef\s+NON_(?:MATCHING|EQUIVALENT)\b", "#if 1", text[line:end], count=1)
+    directive = re.sub(r"\bdefined\s*(\(\s*)?NON_(?:MATCHING|EQUIVALENT)\b(?(1)\s*\))", "1", directive)
+    return text[:line] + directive + text[end:]
 
 
 class CFile:
@@ -168,15 +205,23 @@ class CFile:
         """[(start, end)] of the stretches that are only drafts."""
         return [s for s in self.without[0] if self.is_draft(s[0]) and not all(inside(w, s[0]) for w in self.with_drafts)]
 
+    def brace_indent(self, at):
+        """The spaces before the { at `at` when it starts its line (as in `    {`, the style of SSLeay's code), else "":
+        the function's closing } sits at that indent."""
+        before = self.code[self.code.rfind("\n", 0, at) + 1:at]
+        return before if not before.strip() else ""
+
     @cached_property
     def functions(self):
         out = []
         for m in HEAD.finditer(self.code):
             if m["name"] in NOT_FUNCTIONS or all(inside(s, m.start()) for s in self.with_drafts):    # no game has it
                 continue
+            if m["old_style"] and not NAMES_ONLY.fullmatch(m["params"]):
+                continue
             line_end = self.code.find("\n", m.end())
             one_line = self.code[m.end():line_end].rstrip().endswith("}")
-            end = line_end if one_line else self.code.find("\n}", m.end())
+            end = line_end if one_line else self.code.find("\n" + self.brace_indent(m.end() - 1) + "}", m.end())
             if end >= 0:
                 out.append(Function(self, m, end))
         return out

@@ -32,8 +32,7 @@ static inline s32 AddHealthBand(s32 result, s32 percent) {
 /* Packs the actor's counter class (thresholds 300 and 700), health class (thresholds 2, 20 and
    50) and status bits into one value.
    Both games. */
-s32 pack_actor_health_d14_and_ba0_status_with_thresholds_three_hundred_seven_hundred_candidate(DrawObjFull *o);
-s32 pack_actor_health_d14_and_ba0_status_with_thresholds_three_hundred_seven_hundred_candidate(DrawObjFull *o) {
+s32 pack_health_band_by_counter_300_700(DrawObjFull *o) {
     CounterView *v = (CounterView *)o;
     s32 result;
     s32 percent = 100.0f * ((f32)o->hp / (f32)o->maxHp);

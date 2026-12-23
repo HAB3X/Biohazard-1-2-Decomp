@@ -27,18 +27,18 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 |---|---|
 | `plmemInit` | Sets up a block allocator over a memory range with a table of block records |
 | `plmemRegister` | Reserves a block of the given size at the allocator's default alignment and returns its handle |
-| `plmemRegisterAlign` | Allocates size bytes where the next block goes (heap->cur): upward heaps place it at cur and move cur past it, aligned up to align; downward heaps place it ... |
+| `plmemRegisterAlign` | Allocates size bytes where the next block goes (heap->memnow): upward heaps place it at cur and move cur past it, aligned up to align; downward heaps place it ... |
 | `plmemRegisterS` | A block of size bytes in the first gap between blocks that holds it (upward heaps from the lowest address, downward ones from the highest), else after the last ... |
 | `plmemTemporaryUse` | Returns a scratch address for `size` bytes at the far end of the heap, without making a block; it compacts first when the free space is too small, and returns ... |
 | `plmemRetrieve` | Returns the address of the block with the given handle, or 0 when the handle is invalid |
 | `plmemRelease` | Frees the block with the given handle; returns 0 when the handle is invalid or the block is not in use |
 | `plmemCompact` | Moves the blocks together (towards the start or the end of the heap), in address order; returns where the next block goes |
 | `plmemGetFreeSpace` | Returns the bytes still free in the allocator, counting up or down depending on its direction |
-| `plmemPullHandle` | Returns the index of the first unused block record, cleared, or the no-block value when all are in use |
-| `plmemAppendBlockList` | Links block slot into the address-ordered list: in front of the first block above it (upward heaps) or below it (downward heaps) |
+| `plmemPullHandle` | plmemPullHandle: memory allocator, take a free block record (Capcom's name; it returns a record index, and the callers hand out that index plus 1 as the handle) |
+| `plmemAppendBlockList` | Links block slot into the address-ordered list (in order, not at the end, whatever Capcom's name says): in front of the first block above it (upward heaps) or ... |
 | `Heap_Blocks` | Returns the heap's block record array |
 | `Heap_NextOf` | Returns the block that follows the given one |
-| `plmemDeleteBlockList` | Unlinks block slot from the address list; when the list becomes empty, heap->cur goes back to base |
+| `plmemDeleteBlockList` | Unlinks block slot from the address list; when the list becomes empty, heap->memnow goes back to base |
 
 ### [frame_memory.c](frame_memory.c)
 

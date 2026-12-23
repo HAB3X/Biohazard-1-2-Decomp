@@ -11,20 +11,20 @@
 #include "thing.h"
 #include "game.h"
 #include "talkcond.h"
+#include "rusted_rods.h"
+#include "enums/actor_type.h"
 
 /* The world matrix of bone 17 of p's model. */
 #define BONE_17(p) (((Mat44 **)((u8 *)(p)->model + 0x820))[17])
-extern DrawObjFull *D_0023BE58;
-extern DrawObjFull *D_0023BF98;
 
 /* When the current actor is a thing of kind 0x13, puts o at its bone 17, with that bone's matrix.
    Both games. */
 void QueenLeech_AttachAtBone(DrawObjFull *o) {
     DrawObjFull *p;
 
-    if ((D_0023BE58 = D_0023BF98) != NULL) {
-        p = D_0023BE58;
-        if (p->type == 2 && p->kind == 0x13) {
+    if ((gRustedRodsOwner = gQueenLeech) != NULL) {
+        p = gRustedRodsOwner;
+        if (p->type == ACTOR_TYPE_ENEMY && p->kind == 0x13) {
             *(Vec3 *)o->pos = *(Vec3 *)BONE_17(p)->m[3];
             *(Mat44 *)o->unk50 = *BONE_17(p);
         }

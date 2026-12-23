@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > crypto > evp > e_null.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > evp > e_null.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (e_null.c).
    The null cipher's set-up and copy, and the getter EVP_rc4, whose object is the RC4 method. */
 

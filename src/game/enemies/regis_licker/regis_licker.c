@@ -6,7 +6,7 @@
  *   Action 2, attacking (RegisLicker_RunAttackAction): 0 PitchedAttackStep, the others in regis_licker.c's table.
  *   Action 3, hurt (RegisLicker_RunHurtAction): 0 Flinch, 1 and 2 reaction motions (regis_licker_flinch_f2.c).
  *   Action 4, down (RegisLicker_RunDownAction): 0 CollapseStep (File 2) or FallToFloorStep (File 1).
- * Setting up and updating it each frame: regis_licker_init_f1.c, regis_licker_update_f1.c. */
+ * Setting up and updating it each frame: regis_licker_init_f1.c, regis_licker_update.c. */
 
 #include "common.h"
 #include "ver.h"
@@ -19,19 +19,13 @@
 #include "options.h"
 #include "vu0.h"
 #include "regis_licker.h"
+#include "gamma_hunter.h"
+#include "gamma_hunter_f1.h"
+#include "game_enemies_licker_decls.h"
+#include "game_enemies_regis_licker_decls.h"
 
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-void activate_actor_animation_track_banks(Thing *t);
-void attach_contact_descriptor_from_three_banks_to_owner_packet(Thing *t, s32 bank, s32 a);
-extern f32 gEnemySpeedsColumn2[][3];
-extern void (*jtbl_006D64A8[])(Thing *t);
-extern void (*jtbl_006D64C0[])(Thing *t);
-extern void (*jtbl_006D64D0[])(Thing *t);
 
-void RegisLicker_StartMotion(Thing *t, s32 motion, f32 start);
 
-u8 RegisLicker_TickBlendedMotion(DrawObjFull *o, f32 speed);
-extern void (*jtbl_23A850)(Thing *t);
 
 /* Action 1 (idle): runs the step in act[1]: 0 idle, 1 turn to face the target, 2 wait unhittable.
    Both games. */
@@ -46,14 +40,14 @@ void RegisLicker_IdleStep(Thing *t) {
     case 0:
         t->act[2]++;
         RegisLicker_StartMotion(t, 0, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         if (t->timer1 > 0) {
             t->timer1--;
-        } else if (Thing_PickTarget(t, 0xFA)) {
-            if (test_and_apply_related_actor_interaction_admission_candidate(t, t->target, 0x10000, 0xE, 400.0f)) {
+        } else if (Enemy_PickTarget(t, 0xFA)) {
+            if (Npc_MayInteractWith(t, t->target, 0x10000, 0xE, 400.0f)) {
                 RegisLicker_SetAction(t, 1, 1);
             }
         }
@@ -69,13 +63,13 @@ void RegisLicker_WaitInvulnerableStep(Thing *t) {
     case 0:
         t->act[2]++;
         RegisLicker_StartMotion(t, 0, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
         if (--t->timer1 < 0) {
             RegisLicker_SetAction(t, 1, 0);
         }
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     }
 }
@@ -95,10 +89,10 @@ void RegisLicker_PitchedAttackStep(Thing *t) {
         t->act[2]++;
         RegisLicker_AimTongueSlash(t);
         t->parts[33] &= 0xFE;
-        attach_contact_descriptor_from_three_banks_to_owner_packet(t, 0x3E, 1);
+        Sound_StartFromBank(t, 0x3E, 1);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
+        if (Actor_AdvanceMotionTracks(t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
             RegisLicker_SetAction(t, 1, 0);
         }
         if (FIELD(t, f32, VER(0xC40, 0xC5C)) != 1.0f) {
@@ -107,7 +101,7 @@ void RegisLicker_PitchedAttackStep(Thing *t) {
         }
         break;
     case 2:
-        if (RegisLicker_TickBlendedMotion((DrawObjFull *)t, gEnemySpeedsColumn2[t->unkBA1][0]) > 0) {
+        if (RegisLicker_TickBlendedMotion((DrawObjFull *)t, gEnemySpeedsColumn2[t->speedRow][0]) > 0) {
             RegisLicker_SetAction(t, 1, 0);
         }
         if (FIELD(t, f32, VER(0xC40, 0xC5C)) != 1.0f) {
@@ -134,17 +128,24 @@ void RegisLicker_Flinch(Thing *t) {
         RegisLicker_StartMotion(t, t->act[3] + 0xB, 0.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             RegisLicker_AfterHitStep(t);
         }
         break;
     }
 }
 
-/* Action 4 (down): makes it unhittable and runs the step in act[1].
-   File 1 only. */
+/* Action 4 (down): makes it unhittable and runs the step in act[1] (File 2 also sets castsShadow).
+   Both games. */
 void RegisLicker_RunDownAction(Thing *t) {
+#ifdef VERSION_F2
+    t->castsShadow = 1;
+#endif
     t->noHitTimer = 0xFF;
     t->enemyFlags |= 0x301;
+#ifdef VERSION_F2
+    jtbl_249788[t->act[1]](t);
+#else
     (&jtbl_23A850)[t->act[1]](t);
+#endif
 }

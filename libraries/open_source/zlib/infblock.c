@@ -1,4 +1,4 @@
-/* BOTH GAMES | libraries > open source > zlib > infblock.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > open source > zlib > infblock.c */
 /* NETWK.BIN: zlib 1.1.4's inflate_blocks_reset, which starts the decoding of a block over.
  *
  * zlib 1.1.4, infblock.c. Copyright (C) 1995-2002 Mark Adler. For conditions of distribution and use, see the zlib

@@ -3,6 +3,10 @@
 
 #include "common.h"
 #include "thing.h"
+#include "enemy_ai.h"
+#include "game_enemies_giant_bee_decls.h"
+#include "gamedecl.h"
+#include "enums/floor_kind.h"
 
 /* The bee's own fields, which thing.h does not have yet. */
 typedef struct {
@@ -14,20 +18,14 @@ typedef struct {
     s16 bobTimer;            /* 0xD5C */
 } GiantBee;
 
-extern f32 kTwoPi; /* 2 pi */
-extern s16 D_0023B080[4];
-extern f32 D_0023B088[2];
-extern Vec3 D_006FC1F8;
 
 /* match: the original leaves a second pointer in a1 when it calls flvecRotY, so this file declares it with one more
    argument and keeps its own declarations of the maths functions instead of including vu0.h. */
 void flvecRotY(f32 angle, f32 *dst, f32 *src);
-f32 Math_SafeSqrt(f32 x); /* square root */
-s16 S16_ClampAbs(s16 v, s16 limit);
 
 /* Returns v; only there for the order in which the caller loads it.
    File 2 only. */
-static inline f32 F32Val(f32 v) {
+static inline f32 Identity_F32(f32 v) {
     return v;
 }
 
@@ -45,10 +43,10 @@ void GiantBee_SteerTowardPoint(Thing *t, s16 ang, Vec3 *target) {
         lim = 50.0f;
     }
     if (!(dist < lim) && (ang >= 0x38F || ang < -0x38E)) {
-        t->unk9A += S16_ClampAbs(ang, 0x3D7);
+        t->turnStep += S16_ClampAbs(ang, 0x3D7);
     }
     off = D_006FC1F8;
-    flvecRotY(kTwoPi * (f32)(s32)(u16)t->unk9A / 65536.0f, &off.x, &D_006FC1F8.x);
+    flvecRotY(kTwoPi * (f32)(s32)(u16)t->turnStep / 65536.0f, &off.x, &D_006FC1F8.x);
     t->pos[0] += off.x;
     t->pos[2] += off.z;
 }
@@ -66,11 +64,11 @@ void GiantBee_Bob(Thing *t, s8 mode, s8 idx) {
         bee->bobTimer = D_0023B080[idx] / 2;
         return;
     }
-    /* match: F32Val makes the load of bobAccel come first; a plain sum loads bobSpeed first. */
-    vel = bee->bobSpeed + F32Val(bee->bobAccel);
+    /* match: Identity_F32 makes the load of bobAccel come first; a plain sum loads bobSpeed first. */
+    vel = bee->bobSpeed + Identity_F32(bee->bobAccel);
     bee->bobSpeed = vel;
     t->pos[1] += vel;
-    if (t->floorKind != 0xFF) {
+    if (t->floorKind != FLOOR_KIND_NONE) {
         if (t->pos[1] < bee->floorY) {
             t->pos[1] = bee->floorY;
         }

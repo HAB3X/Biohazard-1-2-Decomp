@@ -34,14 +34,18 @@ void sfx_InitLibWork(void) {
     CFT_Ycc420rgbToArgb8888();
 }
 
+#ifdef NON_MATCHING /* sfx_SearchFreeHn: 9 words off (same length): the game leaves the delay slot of the loop's branch
+   empty; this compiler fills it. Reading the in-use word through a volatile pointer gives the game's code, but CRI's
+   own headers declare such flags plain (cri_adxt_2.h, cri_adxf_2.h) and the other handle searches match without it (the
+   volatile came with the DW4 donor). Also tried (2026-12-23): globals read in the loop, a break then test, a
+   pointer stepped, an index form, used != 1, goto, while; ee-gcc 2.9 builds; -O1/-O3/-Os; -fno-schedule-insns (6 words,
+   but the file's other functions then differ) */
 /* The first free handle, or 0. */
-/* match: the in-use word is read through a volatile pointer; the game leaves the delay slot of the loop branch
-   empty. */
 // src: DW4 src/cri/sfx.c sfx_SearchFreeHn
 SfxHn *sfx_SearchFreeHn(void) {
     int maxhn = sfx_libwork.maxhn;
     SfxHn *tbl = sfx_libwork.hn;
-    volatile SfxHn *hn;
+    SfxHn *hn;
     int i;
 
     for (i = 0; i < maxhn; i++) {
@@ -52,6 +56,7 @@ SfxHn *sfx_SearchFreeHn(void) {
     }
     return 0;
 }
+#endif
 
 /* Clears a handle and takes its four conversion tables, 1 KB each, from its work memory. */
 void sfx_InitHn(SfxHn *hn, int work, int wksize) {

@@ -29,30 +29,26 @@
 #include "thing.h"
 #include "game.h"
 #include "vu0.h"
+#include "hit_shapes_decls.h"
+#include "game_enemies_licker_decls.h"
 
 extern f32 gEnemySpeeds[][3];
 
-s8 tick_actor_animation_tracks_candidate(ActorD *a, f32 speed);
-void activate_actor_animation_track_banks(ActorD *a);
-void request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(ActorD *a, s32 motion, f32 start);
+s8 Actor_AdvanceMotionTracks(ActorD *a, f32 speed);
+void Actor_SetTrackRestartMarks(ActorD *a);
+void Licker_SetMotionF2(ActorD *a, s32 motion, f32 start);
 void Licker_ChooseNextAction(ActorD *a);
 void Licker_LeaveRestingPoseStep(ActorD *a);
-void func_003404F0(f32 *out, f32 *a, f32 *b);
 
 extern EnemySet gEnemySets[];
-void attach_contact_descriptor_from_three_banks_to_owner_packet(ActorD *a, s32 x, s32 y);
+void Sound_StartFromBank(ActorD *a, s32 x, s32 y);
 void Licker_AfterHitStep(ActorD *a);
-void transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005FC950(ActorD *a, s32 x, s32 y);
+void Licker_StartActionSavingOld(ActorD *a, s32 x, s32 y);
 void Enemy_ForgetTargets();
 extern u8 gFrameStep;
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(ActorD *a, s32 action);
+void Enemy_SendChangedMessage(ActorD *a, s32 action);
 
 s16 S16_ClampAbs(s16 v, s16 limit);
-extern f32 gEnemySpeedsColumn2[][3];
-extern void (*jtbl_0071D8C0[])(ActorD *a);
-extern void (*jtbl_0071D8D0[])(ActorD *a);
-extern void (*jtbl_0071D8F0[])(ActorD *a);
-extern void (*jtbl_0071D920[])(ActorD *a);
 /* Action 1, step 7. Side steps (motion 0xA or 0xB, by act[3]) while turning toward the target until the timer ends,
    then picks the next action; steps 10 and 11 of act[2] run the motions 0x15 to 0x17 stages.
    File 2 only. */
@@ -63,11 +59,11 @@ void Licker_SideStepTurnStep(ActorD *a) {
     case 0:
         a->act[2]++;
         if (a->act[3] != 0) {
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(a, 0xA, 0.0f);
+            Licker_SetMotionF2(a, 0xA, 0.0f);
         } else {
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(a, 0xB, 0.0f);
+            Licker_SetMotionF2(a, 0xB, 0.0f);
         }
-        activate_actor_animation_track_banks(a);
+        Actor_SetTrackRestartMarks(a);
         break;
     case 1:
         left = a->timer1 - 1;
@@ -77,7 +73,7 @@ void Licker_SideStepTurnStep(ActorD *a) {
         } else {
             a->rot[1] += S16_ClampAbs(a->unkBF4, a->unkBF6);
         }
-        tick_actor_animation_tracks_candidate(a, gEnemySpeeds[a->unkBB8.byte[1]][0]);
+        Actor_AdvanceMotionTracks(a, gEnemySpeeds[a->unkBB8.byte[1]][0]);
         break;
     case 0xA:
     case 0xB:
@@ -95,11 +91,11 @@ void Licker_SideStepTurnRepeatStep(ActorD *a) {
     case 0:
         a->act[2]++;
         if (a->act[3] != 0) {
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(a, 0xA, 0.0f);
+            Licker_SetMotionF2(a, 0xA, 0.0f);
         } else {
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(a, 0xB, 0.0f);
+            Licker_SetMotionF2(a, 0xB, 0.0f);
         }
-        activate_actor_animation_track_banks(a);
+        Actor_SetTrackRestartMarks(a);
         break;
     case 1:
         left = a->timer1 - 1;
@@ -109,7 +105,7 @@ void Licker_SideStepTurnRepeatStep(ActorD *a) {
         } else {
             a->rot[1] += S16_ClampAbs(a->unkBF4, a->unkBF6);
         }
-        tick_actor_animation_tracks_candidate(a, gEnemySpeeds[a->unkBB8.byte[1]][0]);
+        Actor_AdvanceMotionTracks(a, gEnemySpeeds[a->unkBB8.byte[1]][0]);
         break;
     case 0xA:
     case 0xB:
@@ -133,16 +129,16 @@ void Licker_GlideToSavedPointStep(ActorD *a) {
         a->unkCC8[2] /= a->unkCD4;
         a->unkCD8 /= a->unkCD4;
         if (a->unkCE2 != 0) {
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(a, 7, 0.0f);
-            activate_actor_animation_track_banks(a);
+            Licker_SetMotionF2(a, 7, 0.0f);
+            Actor_SetTrackRestartMarks(a);
         } else {
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(a, 6, 0.0f);
-            activate_actor_animation_track_banks(a);
+            Licker_SetMotionF2(a, 6, 0.0f);
+            Actor_SetTrackRestartMarks(a);
         }
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(a, 1.0f);
-        func_003404F0(a->pos, a->unkCC8, a->pos);
+        Actor_AdvanceMotionTracks(a, 1.0f);
+        Vec3_Add(a->pos, a->unkCC8, a->pos);
         a->rot[1] += a->unkCD8;
         if (--a->unkCD4 <= 0) {
             *(Vec3 *)a->pos = *(Vec3 *)((SavedTargetThing *)a)->savedPos;
@@ -181,16 +177,16 @@ void Licker_MeleeAttackStep(ActorD *a) {
         a->act[2]++;
         a->contactFlags &= 0xFE;
         if (a->act[3] != 0) {
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(a, 0x18, 0.0f);
-            attach_contact_descriptor_from_three_banks_to_owner_packet(a, 4, 1);
+            Licker_SetMotionF2(a, 0x18, 0.0f);
+            Sound_StartFromBank(a, 4, 1);
         } else {
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(a, 0x19, 0.0f);
-            attach_contact_descriptor_from_three_banks_to_owner_packet(a, 5, 1);
+            Licker_SetMotionF2(a, 0x19, 0.0f);
+            Sound_StartFromBank(a, 5, 1);
         }
-        activate_actor_animation_track_banks(a);
+        Actor_SetTrackRestartMarks(a);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(a, gEnemySpeedsColumn2[a->unkBB8.byte[1]][0]) > 0) {
+        if (Actor_AdvanceMotionTracks(a, gEnemySpeedsColumn2[a->unkBB8.byte[1]][0]) > 0) {
             a->contactFlags |= 1;
             Licker_ChooseNextAction(a);
         }
@@ -208,7 +204,7 @@ void Licker_RunHurtAction(ActorD *a) {
     if (a->hp <= 0) {
         a->noHitTimer = 0xFF;
     }
-    gEnemySets[a->unkBB0].dead |= 0x10;
+    gEnemySets[a->set].dead |= 0x10;
     if (a->act[2] == 0) {
         a->visible = 1;
         a->unkCE6 = 0xFF;
@@ -226,10 +222,10 @@ void Licker_Flinch(ActorD *a) {
     switch (a->act[2]) {
     case 0:
         a->act[2]++;
-        request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(a, a->act[3] + 0x1F, 0.0f);
+        Licker_SetMotionF2(a, a->act[3] + 0x1F, 0.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(a, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
             Licker_AfterHitStep(a);
         }
         break;
@@ -266,14 +262,14 @@ void Licker_FallDownStep(ActorD *a) {
             a->rot[1] += 0x8000;
         }
         a->pos[1] = *(f32 *)&a->unkD44;
-        request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(a, 0x29, 0.0f);
+        Licker_SetMotionF2(a, 0x29, 0.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(a, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
             if (a->hp > 0) {
-                transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005FC950(a, 4, 3);
+                Licker_StartActionSavingOld(a, 4, 3);
             } else {
-                transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005FC950(a, 4, 2);
+                Licker_StartActionSavingOld(a, 4, 2);
             }
         }
         break;
@@ -291,22 +287,22 @@ void Licker_LieStep(ActorD *a) {
     switch (a->act[2]) {
     case 0:
         a->act[2]++;
-        request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(a, 0x2C, 0.0f);
-        activate_actor_animation_track_banks(a);
+        Licker_SetMotionF2(a, 0x2C, 0.0f);
+        Actor_SetTrackRestartMarks(a);
         Enemy_ForgetTargets(a);
         break;
     case 1:
         left = a->timer1 - 1;
         a->timer1 = left;
         if (left < 0) {
-            transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005FC950(a, 4, 1);
+            Licker_StartActionSavingOld(a, 4, 1);
         }
-        tick_actor_animation_tracks_candidate(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f);
         break;
     case 5:
         a->act[2] = 1;
-        request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(a, 0x2C, 0.0f);
-        activate_actor_animation_track_banks(a);
+        Licker_SetMotionF2(a, 0x2C, 0.0f);
+        Actor_SetTrackRestartMarks(a);
         break;
     }
 }
@@ -321,22 +317,22 @@ void Licker_LieOtherSideStep(ActorD *a) {
     switch (a->act[2]) {
     case 0:
         a->act[2]++;
-        request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(a, 0x30, 0.0f);
-        activate_actor_animation_track_banks(a);
+        Licker_SetMotionF2(a, 0x30, 0.0f);
+        Actor_SetTrackRestartMarks(a);
         Enemy_ForgetTargets(a);
         break;
     case 1:
         left = a->timer1 - 1;
         a->timer1 = left;
         if (left < 0) {
-            transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005FC950(a, 4, 5);
+            Licker_StartActionSavingOld(a, 4, 5);
         }
-        tick_actor_animation_tracks_candidate(a, 1.0f);
+        Actor_AdvanceMotionTracks(a, 1.0f);
         break;
     case 5:
         a->act[2] = 1;
-        request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(a, 0x30, 0.0f);
-        activate_actor_animation_track_banks(a);
+        Licker_SetMotionF2(a, 0x30, 0.0f);
+        Actor_SetTrackRestartMarks(a);
         break;
     }
 }
@@ -361,10 +357,10 @@ void Licker_FadeOutStep(ActorD *a) {
         break;
     case 1:
         if (--a->timer1 <= 0) {
-            transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005FC950(a, 5, 1);
+            Licker_StartActionSavingOld(a, 5, 1);
             a->unkC48 = 2;
-            gEnemySets[a->unkBB0].hiddenStep = 2;
-            conditionally_encode_actor_action_and_flush_changed_record_candidate(a, 0x32);
+            gEnemySets[a->set].hiddenStep = 2;
+            Enemy_SendChangedMessage(a, 0x32);
         } else {
             fade = a->timer1 * 255 / a->timer0;
             a->unkCE6 = fade;
@@ -374,7 +370,7 @@ void Licker_FadeOutStep(ActorD *a) {
         }
         break;
     }
-    tick_actor_animation_tracks_candidate(a, 0.0f);
+    Actor_AdvanceMotionTracks(a, 0.0f);
 }
 
 /* Action 5 (hidden): makes it unhittable, switches its floor handling off, on the first frame restores full colour,
@@ -436,7 +432,7 @@ void Licker_BuildMatrixAndMove(Thing *t) {
     f32 q[16];
 
     flmatInit(m);
-    func_00340310(t->rot[0], t->rot[1], t->rot[2], m);
+    Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], m);
     if (t->posture) {
         flQuatCnv(&FIELD(t, f32, 0xD30), q);
         flmatMul33_2(m, q);
@@ -456,15 +452,15 @@ void Licker_BuildMatrixAndMove(Thing *t) {
     m[14] = t->pos[2];
 }
 
-/* The same function again: the original program keeps two copies of it.
+/* The same code as Licker_BuildMatrixAndMove: the original program keeps two copies of it.
    File 2 only. */
-void func_0062ECA0(Thing *t) {
+void Licker_BuildMatrixAndMoveB(Thing *t) {
     f32 *m = t->mtx;
     f32 v[4];
     f32 q[16];
 
     flmatInit(m);
-    func_00340310(t->rot[0], t->rot[1], t->rot[2], m);
+    Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], m);
     if (t->posture) {
         flQuatCnv(&FIELD(t, f32, 0xD30), q);
         flmatMul33_2(m, q);

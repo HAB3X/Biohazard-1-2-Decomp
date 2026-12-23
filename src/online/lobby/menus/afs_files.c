@@ -1,29 +1,26 @@
-/* BOTH GAMES | online > lobby > menus > afs_files.c */
-/* NETWK.BIN: the effect-work clearing callback of the connect task and the loading of one texture.
-   The code of clear_effect_work_callback is the same as Monster Hunter 2's function of that name (mh2-decomp, CC0):
-   src/main/afs_files.c; here the function only clears the effect work, so it is named for that. */
+/* FILE 1 JP/US + FILE 2 ONLY | online > lobby > menus > afs_files.c */
+/* NETWK.BIN: the connect task's cleanup callback (it clears the frame callbacks) and the loading of one texture.
+   The code of Lobby_ClearFrameCallbacks is the same as Monster Hunter 2's clear_effect_work_callback (mh2-decomp,
+   CC0): src/main/afs_files.c; here the function only clears the frame callbacks, so it is named for that. */
 #include "common.h"
+#include "collection_f2.h"
+#include "engine_starting_up_decls.h"
+#include "cri/string_2.h"
+#include "afs_files_decls.h"
 
-extern char D_005F80F0[];
-extern u8 *gOptionsWorkMemory[];
-
-char *strcpy(char *, const char *);
-void clear_frame_callbacks(void);
-s32 gfx_decode_image_dispatch(const char *name, void *buf, s32 flags, s32 byNumber);
-s32 rescache_lookup_current(s32 id);
 void rescache_alloc_load_variantA(s32 id, u8 *work);
 
-/* Clears the effect work area; the connect task registers it as its cleanup callback.
-   File 1 only. */
-// src: MH2 0x00194820 (clear_effect_work_callback)
-void clear_effect_work_callback(void) {
+/* Clears the frame callbacks (clear_frame_callbacks); the connect task registers it as its cleanup callback.
+   File 1 JP/US only. */
+// src: MH2 0x00194820 (the place of MH2's clear_effect_work_callback, a community name)
+void Lobby_ClearFrameCallbacks(void) {
     clear_frame_callbacks();
 }
 
 /* Loads the picture named at D_005F80F0 as texture 0x4100, unless that one is already there.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void load_single_resource(void) {
-    char path[0x100];
+    char path[256];
     u8 *buf;
 
     strcpy(path, D_005F80F0);

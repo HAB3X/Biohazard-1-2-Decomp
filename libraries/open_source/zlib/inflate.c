@@ -1,4 +1,4 @@
-/* BOTH GAMES | libraries > open source > zlib > inflate.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > open source > zlib > inflate.c */
 /* NETWK.BIN: zlib's inflate.
  *
  * From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/inflate.c.

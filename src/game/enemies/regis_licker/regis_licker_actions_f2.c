@@ -13,12 +13,12 @@
 #include "options.h"
 #include "gamedecl.h"
 #include "vu0.h"
+#include "enemy_update.h"
+#include "gamma_hunter_f1.h"
+#include "enums/act_regis_licker.h"
 
-void activate_actor_animation_track_banks(Thing *o);
 void RegisLicker_StartMotion(Thing *o, s32 motion, f32 start);
-s8 tick_actor_animation_tracks_candidate(Thing *o, f32 speed);
 
-void func_0057CC60(Thing *t, s16 motion, f32 start, f32 blend);
 
 /* Action 4, step 0. Plays motion 0x14 to its end, then stays in motion 0x11 (lying dead).
    File 2 only. */
@@ -29,17 +29,17 @@ void RegisLicker_CollapseStep(Thing *t) {
         RegisLicker_StartMotion(t, 0x14, 0.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->act[2]++;
         }
         break;
     case 2:
         t->act[2]++;
         RegisLicker_StartMotion(t, 0x11, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 3:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     }
 }
@@ -54,12 +54,12 @@ void RegisLicker_StartMotion(Thing *t, s32 motion, f32 start) {
     if (cur != motion) {
         if (motion == 6) {
             blend = -16.0f;
-        } else if (t->act[0] == 1) {
+        } else if (t->act[0] == REGIS_LICKER_ACT_RUN_IDLE_ACTION) {
             blend = 10.0f;
         }
         func_0057CC60(t, motion, start, blend);
     } else {
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
     }
 }
 
@@ -69,9 +69,9 @@ void RegisLicker_StartMotion(Thing *t, s32 motion, f32 start) {
 void RegisLicker_StartFirstMotion(Thing *t) {
     if (t->act[0] == 4) {
         func_0057CC60(t, 0x11, 0.0f, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
     } else {
         func_0057CC60(t, 0, 0.0f, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
     }
 }

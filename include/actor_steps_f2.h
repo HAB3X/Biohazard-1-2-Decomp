@@ -1,3 +1,4 @@
+/* FILE 2 ONLY | include > actor_steps_f2.h */
 #ifndef ACTOR_STEPS_F2_H
 #define ACTOR_STEPS_F2_H
 
@@ -21,11 +22,11 @@ extern void (*gEnemyActionHandlers[])(Thing *t);      /* per action: the handler
 typedef struct {
     f32 speed;
     u8 unk4[8];
-} ThingSpeed;
-extern ThingSpeed gEnemySpeeds[];           /* per speed row (Enemy.speedRow) */
+} ActorSpeed;
+extern ActorSpeed gEnemySpeeds[];           /* per speed row (Enemy.speedRow) */
 s32 Enemy_IsRunByThisMachine(Thing *t);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
+void Enemy_SendChangedMessage(Thing *t, s32 a);
+s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
 void Zombie_StartWander(Thing *t);
 
 /* Character action phases. */
@@ -33,15 +34,15 @@ s32 Char_DoZoneAction(ActorD *a, u8 b);
 void Char_SaveStart(ActorD *a);
 void Char_StartMotion(ActorD *a, s16 id, f32 x, f32 y);
 void Char_TouchZones(ActorD *a, u8 what, s32 kind);
-void activate_actor_animation_track_banks(ActorD *a);
-void serialize_actor_state_message_candidate(ActorD *a, s32 x);
+void Actor_SetTrackRestartMarks(ActorD *a);
+void Char_SendUpdate(ActorD *a, s32 x);
 s32 Char_CheckZonesAndIdle(DrawObjFull *o);
 
 /* The action steps (enemy_action_dispatch_f2.c, player_zone_actions_f2.c, bone_tree_setup_f2.c). */
 void run_enemy_action_handler(Thing *t);
 s32 handle_zone_action_phase(ActorD *a);
-s32 init_bone_tree_mode2(EmBone *bones, s32 skel);
-s32 init_bone_tree_mode1(EmBone *bones, s32 skel, s32 unused);
+s32 Nav_NearestVisibleNode(const f32 *pos, s32 group);
+s32 Nav_NearestNodeFacing(const f32 *pos, s32 group, s32 ang);
 s32 check_player_zones_and_idle(DrawObjFull *o);
 void tick_enemy_wait_step(Thing *t);
 
@@ -59,15 +60,15 @@ extern u8 D_00750EE0[];
 extern u8 D_00750F10[];
 extern u8 D_00750F30[];
 extern u8 D_00750F50[];
-void emit_grid_sized_rectangle_from_signed_coordinates_candidate(s16 x, s16 y, s16 w, s16 h, u32 color);
-void PlayerFlag_Put(s32 id, s32 on, u8 player);
+void Prompt_DrawBox(s16 x, s16 y, s16 w, s16 h, u32 color);
+void PlayerFlag_Put(u32 id, s32 on, u8 player);
 void Job_Clear(Job *j);
 void func_005AAE20(u8 *p);
 
 /* The room hooks (scenario_room_tasks_f2.c, script_job_hooks_f2.c). */
 void set_room_offset_from_camera(void);
 void draw_choice_cursor(void);
-void func_0057D6F0(u8 id, u8 variant, s8 value);
+void EnemySet_SetReleased(u8 id, u8 variant, s8 value);
 void start_room_scenario_sound(Thing *t);
 void hold_flag_job_while_character_flagged(Job *j, DrawObjFull *a);
 

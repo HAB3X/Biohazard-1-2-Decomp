@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > knjsub_work.h */
 #ifndef KNJSUB_WORK_H
 #define KNJSUB_WORK_H
 

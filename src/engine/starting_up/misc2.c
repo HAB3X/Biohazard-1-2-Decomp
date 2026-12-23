@@ -2,20 +2,15 @@
 /* Opening and closing the frame's drawing and other small engine steps. */
 #include "system.h"
 #include "options.h"
+#include "engine_pictures_and_textures_decls.h"
+#include "engine_sound_decls.h"
+#include "engine_movies_decls.h"
+#include "engine_starting_up_decls.h"
 
-extern s32 gRenderPassOpen;      /* drawing open */
 s32 flBeginRender(void);
 s32 flEndRender(void);
 
-void service_sound_bank_load_phases(void);
-s32 Render_ApplyState(u8 cmd, u32 arg);
-extern u32 D_002167F0[];    /* blend flags of each source factor */
-extern u32 D_00216820[];    /* and of each destination factor */
-void update_movie(void);     /* SUBMAIN.BIN */
-void decode_effect_movie_picture(void);
-void update_player_ctrls(void);
 void repeat_menu_directions(void *pad);
-void build_menu_input_snapshot(void);
 extern u8 gCtrl[], D_00306500[], D_00306530[], D_00306560[];
 
 /* Starts a render pass unless one is already open.
@@ -63,7 +58,7 @@ s32 disabled_feature_query_zero(void) {
 /* Runs the sound bank loading steps for this frame.
    File 1 only. */
 void service_sound_bank_queue(void) {
-    service_sound_bank_load_phases();
+    SoundBank_ServiceQueue();
 }
 
 /* flSetRenderState: Capcom's low-level library, set render state.
@@ -83,7 +78,7 @@ void set_blend_mode(s32 a, s32 b) {
 
 /* Decodes the next movie picture through whichever movie player is active.
    File 1 only. */
-void func_001CF550(void) {
+void Movie_DecodeFrame(void) {
     if (gOptions.unk15 == 1) {
         update_movie();
     } else {

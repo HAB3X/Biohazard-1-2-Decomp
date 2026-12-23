@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > wrappers.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > wrappers.c */
 /* RSA's SSL-C as linked into NETHTTP.BIN: one-call wrappers and small helpers (ASN.1, BIO, EVP, OBJ, X509,
    stacks). Names from the game's symbol lists (MH1's symbols); the layouts below are only what these functions
    read. */

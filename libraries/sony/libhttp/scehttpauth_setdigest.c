@@ -1,5 +1,5 @@
-// cc: ee-gcc2.9-991111a -O2 -G0 -DNO_ERR -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > sony > libhttp > scehttpauth_setdigest.c */
+// cc: ee-gcc2.9-991111a -O2 -G0 -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > scehttpauth_setdigest.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp) (scehttpauth.c).
    sceHTTPSetDigestAuth: builds the Digest Authorization or Proxy-Authorization header and adds it to the request. */
 

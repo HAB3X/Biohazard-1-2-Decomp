@@ -12,10 +12,16 @@
 #include "model.h"
 #include "gamedecl.h"
 #include "vu0.h"
+#include "collection_f2.h"
+#include "actor_step.h"
+#include "game_setup.h"
+#include "engine_maths_decls.h"
+#include "game_items_decls.h"
+#include "player_movement.h"
+#include "game_items_room_items_decls.h"
 
 #ifdef VERSION_F2   /* File 2 names the things' draw function by its code address */
-extern u8 func_00341EB0[];
-#define D_00341EB0 func_00341EB0
+#define D_00341EB0 Actor_DrawByKind
 #endif
 
 typedef struct {
@@ -70,76 +76,58 @@ typedef struct {
     u16 want;           /* 0x48 */
 } ZoneWho;
 
-extern s32 D_0023BE5C;          /* items placed */
-extern s16 D_0023BF6C;          /* item types */
 extern u8 gItemCombos[0x300];
 extern u8 D_007175A0[0x200];
 extern u8 D_00716770[0x204];
 extern u8 D_0048BDE2[0x20];
 extern Unk716100 gItemTypeProps[0x81];
-extern char D_00709810[];   /* "%s/item%03d%02d.tbl" */
-extern char D_00709830[];   /* "data/rom/scene/item_set" */
-extern char D_00709850[];   /* "item%03d%02d.tbl" */
-extern char D_00709870[];   /* "%s/item%03d.dat" */
-extern char D_00709880[];   /* "item%03d.dat" */
 extern NpcItem D_006EF550[];
-extern u32 D_0023BE14;
 
-extern DrawObjFull gPlayers[];
-extern RoomObjModel D_0039A3D0;
 extern void *D_006D5C30[];
 #ifdef VERSION_F2
-extern u8 D_0075D114[][0x18]; /* File 2 keeps the item kind of each type in this table (the first byte of an 0x18-byte row) */
+/* File 2 keeps the item kind of each type in this table (the first byte of an 0x18-byte row) */
+extern u8 D_0075D114[][0x18];
 #endif
 extern Unk6EF3A0 D_006EF3A0[][7];
 extern ItemShape D_006EF080[];
 
-void *memset(void *p, s32 c, u32 n);
-void *memcpy(void *dst, const void *src, u32 n);
-s8 Item_TypeOfId(s16 id);
-s32 sprintf(char *dst, const char *fmt, ...);
 s32 Item_LoadPlacesOnline(u16 room);
 s32 Item_LoadTypes(s32 *p);
 s32 Item_LoadSpots(s32 *p);
 s32 copy_counted_resource_property_rows(s32 *p);
 s32 Char_GetItemRoom(DrawObjFull *obj);
 void Char_AddItem(DrawObjFull *obj, u8 slot);
-s16 func_00342450(s16 id);
 #ifdef VERSION_F2
-s16 func_00345610(ItemObj *o, s16 id);
+s16 RoomModel_LoadBlockSet(ItemObj *o, s16 id);
 #endif
-void func_005AEA90(ItemObj *o, s32 a);
+void Item_SpawnPickUpEffect(ItemObj *o, s32 a);
 #ifdef VERSION_F2
 void func_005B1910(ItemObj *o, s32 a);
 #endif
-void *ItemSlot_MakeObj(ItemSlot *e);
+void *ItemSlot_MakeActor(ItemSlot *e);
 ItemInfo *ItemSlot_GetInfo(u8 i);
 void ItemSlot_MakeArea(ItemSlot *e);
-void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
+void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 s32 Zone_Free();
 s32 create_active_type80_proxy(s32 index, s32 (*corners)[2], s32 top, s32 bottom);
 
 void ItemSlot_GetCorners(ItemSlot *e, s8 shape, s32 (*out)[2]);
 
-void ItemSlot_RemoveObj(u8 i);
+void ItemSlot_RemoveActor(u8 i);
 ItemSlot *ItemSlot_New(s8 a, u16 place, u16 id);
 ItemSlot *ItemSlot_FindOwned(s16 id, u16 *who);
 DrawObjFull *Npc_FindByModel(s32 i);
-void remove_actor_inventory_reference_and_detach_selected_instances_candidate(DrawObjFull *o, u8 slot);
+s32 Char_LetGoOfItem(DrawObjFull *o, u8 slot);
 void Char_TidyItems(DrawObjFull *o);
 #ifdef VERSION_F2
-void *allocate_resource_instance_with_delayed_update_callback_candidate(u16 id, s32 a, s32 b);
+void *Item_StartDelayedUpdate(u16 id, s32 a, s32 b);
 #else
-void *allocate_resource_instance_with_delayed_update_callback_candidate(u16 id, s32 a);
+void *Item_StartDelayedUpdate(u16 id, s32 a);
 #endif
 
-f32 func_00340100(s16 a);
 
-f32 func_003400C0(s16 a);
-void ItemObj_UpdateGlint(ItemObj *o);
-void release_marked_instance(ItemObj *o);
-void flmatScaleVector33(f32 *m, f32 *s);
-s32 ItemSlot_TestFlags(u8 item, s32 flag);
+f32 Angle_Sin16(s16 a);
+void ItemActor_UpdateGlint(ItemObj *o);
 s32 Char_FindItemSlot(DrawObjFull *o, u16 id);
 
 /* Clears the item slots, the item types and their tables, and the picked-up bits.
@@ -206,7 +194,7 @@ s32 Item_LoadPlacesOnline(u16 room) {
     s32 k;
     s32 r;
     ItemSlot *e;
-    char name[0x40];
+    char name[64];
     s32 size;
 
     table = gGame.difficulty * 4 + (random_number(2) & 3);
@@ -260,7 +248,7 @@ s32 Item_LoadPlacesOnline(u16 room) {
 /* Placements, offline: one {id, count} per spot (table 0x10 + difficulty).
    File 1 only. */
 s32 Item_LoadPlacesOffline(u16 room) {
-    char name[0x40];
+    char name[64];
     ItemSlot *e;
     s32 lang = gGame.difficulty + 0x10;
     s32 i;
@@ -306,11 +294,11 @@ s32 Item_LoadPlacesOffline(u16 room) {
     return 1;
 }
 
-/* NOT USED BY FILE 2: its own is in game/items/room_items/room_items_5_f2.c. */
+/* NOT USED BY FILE 2: its own is in game/items/room_items/room_items_reload_room_f2.c. */
 /* The room's item file: {types, spots, gItemTypeProps}, each {offset, count}.
    File 1 only. */
 void Item_LoadRoomFile(u16 room) {
-    char name[0x40];
+    char name[64];
     u8 *buf = (u8 *)gOptions.workMemory;
     s32 *f;
     s32 size;
@@ -463,19 +451,17 @@ void Item_GiveNpcItems(void) {
         Char_AddItem(obj, e->index);
     }
 }
-ItemObj *ItemObj_Alloc(s32 at);
-s32 ItemObj_Free(ItemObj *o);
 
 /* A new thing for item id.
    Both games. */
-ItemObj *ItemObj_New(s32 id, s32 a) {
+ItemObj *ItemActor_New(s32 id, s32 a) {
     u8 kind = 0;
     ItemObj *o;
     u8 type;
     s32 i;
     s16 sid;
 
-    if ((o = ItemObj_Alloc(1)) == NULL) {
+    if ((o = ItemActor_Alloc(1)) == NULL) {
         return NULL;
     }
     sid = id;
@@ -496,13 +482,13 @@ ItemObj *ItemObj_New(s32 id, s32 a) {
     o->update = D_006D5C30[kind];
 #ifdef VERSION_F2
     o->unk218 = 0.0f;
-    if (func_00345610(o, sid) >= 0) {
+    if (RoomModel_LoadBlockSet(o, sid) >= 0) {
         o->modelLoaded = 1;
     } else {
         o->modelLoaded = 0;
     }
 #else
-    o->model = func_00342450(sid);
+    o->model = RoomModel_FindRoot(sid);
     if (o->model >= 0) {
         o->modelLoaded = 1;
         for (i = 0; i < D_0039A3D0.count[o->model]; i++) {
@@ -526,26 +512,26 @@ ItemObj *ItemObj_New(s32 id, s32 a) {
 #ifdef VERSION_F2
     func_005B1910(o, a);
 #else
-    func_005AEA90(o, a);
+    Item_SpawnPickUpEffect(o, a);
 #endif
     return o;
 }
 
 /* The room's item things again (from the slots), and the items lying in this scenario.
    Both games. */
-void ItemObj_RemakeRoom(void) {
+void ItemActor_RemakeRoom(void) {
     s32 i;
     ItemSlot *e;
     u8 *o;
 
-    func_00560880();
+    reset_pool_of_64_records();
     for (i = 0, e = gRoomItems; i < 256; i++, e++) {
         if (e->active == 0) {
             continue;
         }
         e->obj = NULL;
         if (e->flags & 0x20000) {
-            e->obj = ItemObj_New(e->itemId, 0);
+            e->obj = ItemActor_New(e->itemId, 0);
             if ((o = e->obj) != NULL) {
                 *(s32 *)(o + 0x23C) = e->flags;
                 ((u8 *)e->obj)[0x240] = (u8)e->index;
@@ -553,7 +539,7 @@ void ItemObj_RemakeRoom(void) {
         }
         e->proxy = 0;
         if ((e->flags & 1) && (u16)e->owner == 0 && gOptions.room == (u8)e->room) {
-            ItemSlot_MakeObj(e);
+            ItemSlot_MakeActor(e);
         }
     }
 }
@@ -568,7 +554,7 @@ extern PoseEntry D_00730390[][4];
 /* Makes the thing of the item lying in slot e (again): placed, raised by its type or with its
    own pose (D_006EF3A0), and its collision.
    Both games. */
-void *ItemSlot_MakeObj(ItemSlot *e) {
+void *ItemSlot_MakeActor(ItemSlot *e) {
     s8 posed = 0;
     ItemObj *o;
     s8 col;
@@ -576,10 +562,10 @@ void *ItemSlot_MakeObj(ItemSlot *e) {
     u16 v;
 
     if (e->obj != NULL) {
-        ItemObj_Free(e->obj);
+        ItemActor_Free(e->obj);
         e->obj = NULL;
     }
-    o = ItemObj_New(e->itemId, 0);
+    o = ItemActor_New(e->itemId, 0);
     if (o == NULL) {
         return NULL;
     }
@@ -589,12 +575,14 @@ void *ItemSlot_MakeObj(ItemSlot *e) {
     o->flags = e->flags;
     o->index = e->index;
     e->obj = o;
+    if (
 #ifdef VERSION_F2
-    if (e->itemId == 0x2CF7 || e->itemId == 0x2B01 || e->itemId == 0xA1) {
+        e->itemId == 0x2CF7 || e->itemId == 0x2B01 || e->itemId == 0xA1
 #else
-    if (e->itemId == 0x3200) {
+        e->itemId == 0x3200
 #endif
-        query_floor_height_and_return_class_with_local_scratch_candidate(o->pos, o->unk241, 0xFF);
+    ) {
+        find_floor_with_local_scratch(o->pos, o->unk241, 0xFF);
     } else if ((u16)e->owner == 0) {
         o->flags |= 0x80000;
         col = ItemSlot_GetInfo(e->index)->unkC;
@@ -626,7 +614,7 @@ void *ItemSlot_MakeObj(ItemSlot *e) {
             o->unkE = (s16)(random_number(1) & 0x1F) + 0x3C;
             o->unk12 = 0;
         }
-        query_floor_height_and_return_class_with_local_scratch_candidate(o->pos, o->unk241, 0xFF);
+        find_floor_with_local_scratch(o->pos, o->unk241, 0xFF);
     }
     return o;
 }
@@ -639,7 +627,7 @@ void ItemSlot_GetCorners(ItemSlot *e, s8 shape, s32 (*out)[2]) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        func_00340310(0, e->unk16, 0, m);
+        Mtx_SetAngles(0, e->unk16, 0, (Mat44 *)m);
         v[0] = D_006EF080[shape].corner[i][0];
         v[1] = 0.0f;
         v[2] = D_006EF080[shape].corner[i][1];
@@ -704,7 +692,7 @@ ItemSlot *ItemPlace_Restore(s16 place) {
             e->flags &= ~0x200000;
             if (e->obj == NULL || e->proxy == 0) {
                 if (gOptions.room == (u8)e->room && (u16)e->owner == 0) {
-                    ItemSlot_MakeObj(e);
+                    ItemSlot_MakeActor(e);
                     return;
                 }
             }
@@ -724,7 +712,7 @@ ItemSlot *ItemPlace_Take(s16 place) {
         if (e->inRoom != 0) {
             e->flags &= ~0x200001;
             if (e->obj != NULL || e->proxy != 0) {
-                ItemSlot_RemoveObj(e->index);
+                ItemSlot_RemoveActor(e->index);
             }
         }
     }
@@ -757,7 +745,7 @@ ItemSlot *ItemPlace_Show(s16 place) {
         if (e->inRoom != 0) {
             e->flags |= 0x200001;
             if (gOptions.room == (u8)e->room && (u16)e->owner == 0) {
-                ItemSlot_MakeObj(e);
+                ItemSlot_MakeActor(e);
             }
         }
     }
@@ -765,7 +753,7 @@ ItemSlot *ItemPlace_Show(s16 place) {
 
 /* The item at place is placed again (flag 1) and, lying in this room, gets its pick-up area.
    Both games. */
-ItemSlot *enable_resource_alternate_create(s16 place) {
+ItemSlot *ItemSlot_PlaceAgain(s16 place) {
     ItemSlot *e = find_logical_resource(place);
 
     if (e != NULL) {
@@ -821,14 +809,14 @@ void Item_TakeFromHolder(s16 id) {
 
     if (e != NULL) {
         if (e->obj != NULL) {
-            ItemSlot_RemoveObj(e->index);
+            ItemSlot_RemoveActor(e->index);
         }
         if (who < 4) {
             o = &gPlayers[who];
         } else {
             o = Npc_FindByModel(who - 4);
         }
-        remove_actor_inventory_reference_and_detach_selected_instances_candidate(o, e->index);
+        Char_LetGoOfItem(o, e->index);
         Char_TidyItems(o);
         ItemSlot_Free(e->index);
     }
@@ -902,9 +890,9 @@ ItemSlot *ItemPlace_PutBack(s16 place, s32 a) {
                 if (gOptions.room == (u8)e->room && (u16)e->owner == 0) {
                     e->flags &= ~0x200000;
                     #ifdef VERSION_F2
-                    o = allocate_resource_instance_with_delayed_update_callback_candidate(e->itemId, a, 0);
+                    o = Item_StartDelayedUpdate(e->itemId, a, 0);
 #else
-                    o = allocate_resource_instance_with_delayed_update_callback_candidate(e->itemId, a);
+                    o = Item_StartDelayedUpdate(e->itemId, a);
 #endif
                     if (o != NULL) {
                         o[0x240] = e->index;
@@ -919,7 +907,7 @@ ItemSlot *ItemPlace_PutBack(s16 place, s32 a) {
 
 /* The item type flags of mask that item thing o's type has.
    Both games. */
-u32 ItemObj_GetTypeFlags(ItemObj *o, u32 mask) {
+u32 ItemActor_GetTypeFlags(ItemObj *o, u32 mask) {
     u8 t;
 
     if (o == NULL) {
@@ -934,8 +922,8 @@ u32 ItemObj_GetTypeFlags(ItemObj *o, u32 mask) {
 
 /* An item thing's glint (not for ids 0x12C-0x12E and 0x27A6): when its wait runs out it shines for
    4 frames at its point (or off it by unk218 along rot), then waits again.
-   File 1 only. */
-void ItemObj_UpdateGlint(ItemObj *o) {
+   Both games. */
+void ItemActor_UpdateGlint(ItemObj *o) {
     s16 z;
     f32 p[3];
 
@@ -943,7 +931,18 @@ void ItemObj_UpdateGlint(ItemObj *o) {
     case 0x12C:
     case 0x12E:
     case 0x12D:
+#ifdef VERSION_F2
+    case 0x299A:
+    case 0x299B:
+    case 0x299C:
+    case 0x2B2A:
+    case 0x2B2B:
+    case 0x2B2C:
+    case 0x2CF5:
+    case 0x76:
+#else
     case 0x27A6:
+#endif
         break;
     default:
         switch (o->glint) {
@@ -953,12 +952,12 @@ void ItemObj_UpdateGlint(ItemObj *o) {
                 o->glint = 1;
                 o->unkE = 0;
                 if (o->unk218 != 0.0f && (z = o->rot[2]) != 0) {
-                    p[0] = o->pos[0] + o->unk218 * (func_00340100(o->rot[1]) * func_00340100(z));
-                    p[1] = o->pos[1] + -o->unk218 * func_003400C0(o->rot[2]);
-                    p[2] = o->pos[2] + o->unk218 * (func_003400C0(o->rot[1]) * func_00340100(o->rot[2]));
-                    spawn_random_resource_periodic_effect_and_update_packed_cycle_candidate(p, &o->unk12);
+                    p[0] = o->pos[0] + o->unk218 * (Angle_Cos16(o->rot[1]) * Angle_Cos16(z));
+                    p[1] = o->pos[1] + -o->unk218 * Angle_Sin16(o->rot[2]);
+                    p[2] = o->pos[2] + o->unk218 * (Angle_Sin16(o->rot[1]) * Angle_Cos16(o->rot[2]));
+                    Effect_SpawnGlint(p, &o->unk12);
                 } else {
-                    spawn_random_resource_periodic_effect_and_update_packed_cycle_candidate(o->pos, &o->unk12);
+                    Effect_SpawnGlint(o->pos, &o->unk12);
                 }
             }
             break;
@@ -979,7 +978,7 @@ void ItemObj_UpdateGlint(ItemObj *o) {
    put away when the holder is gone); a lying one glints (flag 0x800 without 0x400) and its matrix
    follows its angles and scale.
    File 1 only. */
-void ItemObj_Update(ItemObj *o) {
+void ItemActor_Update(ItemObj *o) {
     s16 c;
     DrawObjFull *h;
 
@@ -1022,13 +1021,14 @@ void ItemObj_Update(ItemObj *o) {
         return;
     }
     if ((o->flags & 0x800) && !(o->flags & 0x400)) {
-        ItemObj_UpdateGlint(o);
+        ItemActor_UpdateGlint(o);
     }
     if (o->flags & 0x100000) {
         release_marked_instance(o);
     }
     if (o->flags & 0x80000) {
-        flmatSetXZY33(o->mat, flConvertStoR((u16)o->rot[0]), flConvertStoR((u16)o->rot[1]), flConvertStoR((u16)o->rot[2]));
+        flmatSetXZY33(o->mat, flConvertStoR((u16)o->rot[0]), flConvertStoR((u16)o->rot[1]),
+                      flConvertStoR((u16)o->rot[2]));
         flmatScaleVector33(o->mat, o->scale);
     }
 }
@@ -1036,7 +1036,7 @@ void ItemObj_Update(ItemObj *o) {
 /* Whether character o passes zone test z (0 anyone, 1 player number, 2 character; z->want says
    whether it must match).
    Both games. */
-s32 test_resource_contact_actor_selector_and_expected_boolean_candidate(ZoneWho *z, DrawObjFull *o) {
+s32 test_zone_who_matches(ZoneWho *z, DrawObjFull *o) {
     s32 r = 0;
     s32 m;
     u16 t;
@@ -1068,7 +1068,7 @@ s32 test_resource_contact_actor_selector_and_expected_boolean_candidate(ZoneWho 
     return r;
 }
 
-/* NOT USED BY FILE 2: its own is in game/items/room_items/room_items_4_f2.c. */
+/* NOT USED BY FILE 2: its own is in game/items/room_items/item_can_take_f2.c. */
 /* Whether character who (players 0-3, NPCs 4 on) may take item slot item: not a one-of-a-kind
    (0x8000000) it has, nor (scenario 0x23) one of the 0x34BC-0x34BE set it can't hold together.
    File 1 only. */

@@ -9,7 +9,7 @@ Mtx_RotAngles = 0x00343210; // type:func
 build_zyx_rotation_matrix = 0x00343390; // type:func guess
 PointToPoint = 0x00343410; // type:func
 sub_xz = 0x00343480; // type:func guess
-func_003404F0 = 0x003434F0; // type:func
+Vec3_Add = 0x003434F0; // type:func
 // src: BEHAVIOUR body: vector unit subtract, out = a - b (review-49)
 Vec3_Sub = 0x00343560; // type:func
 // src: BEHAVIOUR body: vector unit multiply, out = v * s
@@ -31,7 +31,7 @@ Polygon_IsPointInsideOrNear = 0x00343D20; // type:func
 Vec3_AddScaledDirection = 0x00343F30; // type:func
 // src: BEHAVIOUR body: whether the segment a-b passes within r of p
 Segment_IsNearPoint = 0x00343FC0; // type:func
-// src: BEHAVIOUR body: closest point on the line a-b to p; called by RoomCam_CalcEnd; sibling of find_nearest_point_on_line (x,z)
+// src: BEHAVIOUR body: closest point on the line a-b to p; called by RoomCam_BuildZoneEdges; sibling of find_nearest_point_on_line (x,z)
 find_nearest_point_on_line_3d = 0x003440B0; // type:func
 find_nearest_point_on_line = 0x00344150; // type:func guess
 pull_point_into_positive_xz = 0x003441C0; // type:func guess
@@ -47,8 +47,9 @@ truncate_float = 0x003449B0; // type:func guess
 // src: BEHAVIOUR body: flSqrt, 0 for 0
 Math_SafeSqrt = 0x003449C0; // type:func
 sqrt_abs = 0x003449F0; // type:func guess
-func_003419E0 = 0x00344AF0; // type:func
-// src: BEHAVIOUR body: stops the movie playing, clears the movie work and notes the id to start next frame; called by initialize_scene_texture_frame_workers
+// src: BEHAVIOUR passes on to Movie_UseTexture (blind reading round 3)
+Geom_UseMovieTexture = 0x00344AF0; // type:func
+// src: BEHAVIOUR body: stops the movie playing, clears the movie work and notes the id to start next frame; called by Room_StartTextureEffects
 EffectMovie_Request = 0x00344B00; // type:func
 // src: BEHAVIOUR body: starts the requested movie once (func_001CF620) and marks it started; called by the per-frame gameplay worker (review-49)
 EffectMovie_StartRequested = 0x00344B80; // type:func
@@ -56,17 +57,19 @@ draw_message_screen = 0x00344C10; // type:func guess
 draw_room_parts = 0x00345390; // type:func guess
 // src: BEHAVIOUR geom.c description: which loaded effect model id is (-1: none); body searches D_00389750.ids for id
 Effect_FindModelIndex = 0x00345A60; // type:func
-func_00342740 = 0x00345AC0; // type:func
+// src: BEHAVIOUR draws an effect's model part with its colour, texture scroll and matrix
+Effect_Draw = 0x00345AC0; // type:func
 // src: BEHAVIOUR body: draws one queued part of an effect with its scroll, materials and matrix (review-49)
 Effect_DrawQueuedPart = 0x003463B0; // type:func
 // src: BEHAVIOUR body: draws the shadow model part under a character scaled by its shadow size (review-49)
 Character_DrawBlobShadow = 0x003466C0; // type:func
-func_003435F0 = 0x00346970; // type:func
+// src: BEHAVIOUR draws a model: each shown part with its materials and render state, or queued for sorted drawing
+Model_DrawParts = 0x00346970; // type:func
 // src: BEHAVIOUR body: queues the parts of what a character holds for sorted drawing; called by draw_character_and_held_item
 Character_QueueHeldItemParts = 0x00347190; // type:func
 draw_sorted_part = 0x00347510; // type:func guess
 draw_sorted_skinned_part = 0x00347720; // type:func guess
-// src: BEHAVIOUR code: draws only the objects with their own model (type 10); func_00341EB0 draws one by its kind
+// src: BEHAVIOUR code: draws only the objects with their own model (type 10); Actor_DrawByKind draws one by its kind
 draw_own_model_object = 0x00347940; // type:func guess
 draw_object_model_cb = 0x00347A50; // type:func guess
 draw_object_model = 0x00347A60; // type:func guess
@@ -96,12 +99,13 @@ Camera_SendToRenderer = 0x003489A0; // type:func
 // src: BEHAVIOUR body: 45 degree projection and a look-at matrix from three constant vectors
 Camera_SetFixedView = 0x00348A60; // type:func
 build_view_matrix = 0x00348AD0; // type:func guess
-// src: BEHAVIOUR body: turns n points about a centre by three angles; called by func_00345E50
+// src: BEHAVIOUR body: turns n points about a centre by three angles; called by Effect_DrawQueuedPicture
 Points_RotateAboutCenter = 0x00348BC0; // type:func
 draw_picture_with_texture = 0x00348DE0; // type:func guess
-// src: BEHAVIOUR body: queues func_00345E50, which draws through draw_picture_with_texture, by distance
+// src: BEHAVIOUR body: queues Effect_DrawQueuedPicture, which draws through draw_picture_with_texture, by distance
 Effect_QueuePictureDraw = 0x00348F60; // type:func
-func_00345E50 = 0x003490B0; // type:func
+// src: BEHAVIOUR body: draws the picture effect Effect_QueuePictureDraw queued, through draw_picture_with_texture
+Effect_DrawQueuedPicture = 0x003490B0; // type:func guess
 // src: BEHAVIOUR body: same loop over the NPC list; called beside the player one (review-49)
 Npcs_PoseSkeletons = 0x00349B60; // type:func
 // src: BEHAVIOUR body: scales and poses one active character's skeleton (review-49)
@@ -110,9 +114,9 @@ Character_PoseSkeleton = 0x00349D50; // type:func
 Actor_PoseSkeleton = 0x00349DB0; // type:func
 // src: BEHAVIOUR body: applies the actor matrix to the sphere centre; called by Players_Update (review-49)
 Character_TurnSphereCentre = 0x00349E10; // type:func
-// src: BEHAVIOUR body: turns a heading by step toward a target heading; 1 when it arrives. Called by update_local_actor_resource_pose_pitch_candidate
+// src: BEHAVIOUR body: turns a heading by step toward a target heading; 1 when it arrives. Called by Player_UpdateGunElevation
 Angle_TurnToward = 0x00349E30; // type:func
-func_00346C50 = 0x00349ED0; // type:func
+Geom_HeadingTo = 0x00349ED0; // type:func
 // src: BEHAVIOUR geom.c description: the pitch (x) and heading (y) from a point to another, z 0; body computes both with flArcTan2
 Geom_PitchAndHeadingTo = 0x00349F50; // type:func
 get_shorter_turn_direction = 0x0034A1E0; // type:func guess
@@ -120,7 +124,8 @@ get_shorter_turn_direction = 0x0034A1E0; // type:func guess
 Angle_GetTurnStep = 0x0034A210; // type:func
 // src: BEHAVIOUR body: projects pos and tests 640 x 448 and depth 0-1
 Camera_IsPointOnScreen = 0x0034A250; // type:func
-func_00347040 = 0x0034A330; // type:func
+// src: BEHAVIOUR how far a point sits off the camera's view, as two scaled shares of a turn (blind reading round 3)
+Camera_GetScrollUV = 0x0034A330; // type:func
 move_pos_by_angle = 0x0034A530; // type:func guess
 get_char_data_base = 0x0034A610; // type:func guess
 // src: BEHAVIOUR body: loads a character's data file into its block of D_0023BCD0 and points its model at it; called when actor models are allocated (review-49)
@@ -130,8 +135,10 @@ attach_char_data_block = 0x0034A880; // type:func guess
 clear_shadow_queue = 0x0034AC30; // type:func guess
 // src: BEHAVIOUR body: frees the movies' GS memory (review-49)
 Movie_FreeGsMemory = 0x0034ACC0; // type:func
-func_003479A0 = 0x0034AD10; // type:func
-func_003479E0 = 0x0034AD50; // type:func
+// src: BEHAVIOUR empties the 20 movie slots
+Movie_ClearSlots = 0x0034AD10; // type:func
+// src: BEHAVIOUR once a frame draws the queued drop shadows into their own packet and queues it
+Shadow_DrawQueued = 0x0034AD50; // type:func
 func_00347D60 = 0x0034B190; // type:func
 alloc_movie_gs_memory = 0x0034C230; // type:func guess
 release_movie_gs_memory = 0x0034C320; // type:func guess
@@ -157,7 +164,8 @@ Movie_GetState = 0x0034D9D0; // type:func
 Movie_IsRunning = 0x0034DA30; // type:func
 // src: BEHAVIOUR body: stops the movie, unpauses the stream channels, stops the ADX load and waits for the DMA
 Movie_StopAndSilence = 0x0034DA60; // type:func
-func_0034A380 = 0x0034DAC0; // type:func
+// src: BEHAVIOUR creates the movie frame texture, w by h, and returns its handle (blind reading round 3)
+Movie_CreateTexture = 0x0034DAC0; // type:func
 // src: BEHAVIOUR body: loops PS2select.sfd (review-49)
 Movie_StartSelectLoop = 0x0034DB10; // type:func
 play_survivor_movie = 0x0034DFD0; // type:func guess
@@ -184,8 +192,8 @@ drop_low_level_records = 0x0034EFB0; // type:func guess
 award_scenario_event = 0x0034F060; // type:func guess
 get_slot_share_percents = 0x003504D0; // type:func guess
 can_show_player = 0x00350710; // type:func guess
-func_0034D570 = 0x00350C40; // type:func
-func_0034D610 = 0x00350CE0; // type:func
+Score_GetEventsFoundPercent = 0x00350C40; // type:func guess
+Stats_GetItemsFoundPercent = 0x00350CE0; // type:func guess
 f2_D_00353430 = 0x00353430;
 f2_D_00353470 = 0x00353470;
 f2_D_00353F60 = 0x00353F60;
@@ -334,14 +342,16 @@ D_0035D430 = 0x00541F50;
 D_0035D470 = 0x00541F90;
 // src: BEHAVIOUR alloc_record_node takes the node at index gRecordFreeCount from it, so it is the stack of free record nodes
 gRecordFreeStack = 0x00542B90;
-func_005902F0 = 0x00596A60;
+// src: BEHAVIOUR Tells whether a position is nearer to the camera than the distance a table gives for the range (measured from  (blind reading round 4)
+Zone_IsNearCamera = 0x00596A60;
 Model_AdjustRootY = 0x005A6DC0;
 Coll_GetFloorHeight = 0x005F2B60;
 // src: BEHAVIOUR builds a part's matrix from scale, angles, position and the parent matrix (pool_f1.c, pool_place_part_f2.c)
 Effect_BuildPartMatrix = 0x00627750;
 Char_PlaceHandItem = 0x00636CB0;
 Char_IsOutOfGame = 0x00639F10;
-select_cached_render_pipeline_mode = 0x0068CD80;
+// src: BEHAVIOUR sets the lighting mode 0-2 unless already set
+Lights_SetMode = 0x0068CD80;
 choose_actor_auxiliary_geometry = 0x0068E1F0;
 scan_sixty_four_auxiliary_lights = 0x0068E710;
 route_global_light_publication = 0x0068E820;
@@ -360,10 +370,11 @@ D_003065E8 = 0x00313808;
 // src: BEHAVIOUR Options+0x3C: 0 none, 1 or 2 full screen, 3 small
 gOptionsMovieKind = 0x003137DC;
 D_0023BCD0 = 0x0024AFFC;
-func_0034CF90 = 0x003505D0; // type:func
+Players_CountInPlay = 0x003505D0; // type:func guess
 // src: BEHAVIOUR body: queues PS2opening.sfd or PS2opening_Evl.sfd and plays it once (string proven) (review-49)
 Movie_PlayOpening = 0x0034D440; // type:func
-func_003478F0 = 0x0034AC40; // type:func
+// src: BEHAVIOUR sets up GS memory for a full-width 448-line picture
+Movie_SetFullScreenVram = 0x0034AC40; // type:func
 // src: BEHAVIOUR body: loops the eight player slots, scales and poses each active skeleton and puts its hand items; called by room-loading and the gameplay worker (review-49)
 Players_PoseSkeletons = 0x00349A70; // type:func
 // src: BEHAVIOUR body: same loop over the enemy list with per-type extras (review-49)
@@ -375,7 +386,8 @@ D_0035BA80 = 0x0035F750;
 gPlayers = 0x0047BD30;
 // src: BEHAVIOUR function: Puts a thing at one bone of the queen leech, turned as the bone is. (C name func_0055F470; src/both_games/game/enemies/enemies.c:21)
 QueenLeech_AttachAtBone = 0x00563340; // type:func
-func_005A5BA0 = 0x005A6240; // type:func
+// src: BEHAVIOUR The feet on the floor: with any chain on, each leg's chain (0x560, 0x620) aims at its foot and lifts it to the (blind reading round 4)
+Char_PoseSkeletonWithFootIk = 0x005A6240; // type:func
 D_00389696 = 0x0038AE16;
 // src: BEHAVIOUR the same test with range 3 taken as 4 when `alive` is 0
 Camera_IsPointInRangeLongReach = 0x00596B10; // type:func guess
@@ -421,7 +433,7 @@ compute_shadow_normals = 0x0034A8B0; // type:func guess
 // src: BEHAVIOUR code: takes the flags, room things, enemies, items, doors and the three players unk3A back from the saved state; call site in room_change_2.c (review-49)
 restore_saved_world = 0x003529A0; // type:func
 func_00583D60 = 0x00588BF0; // type:func
-select_actor_attached_resource_candidate = 0x0063AB30; // type:func
+put_item_in_hand = 0x0063AB30; // type:func
 D_0048AE10 = 0x00490070;
 D_0048AEA9 = 0x00490109;
 D_0048AEAA = 0x0049010A;
@@ -434,7 +446,7 @@ D_0048BBC0 = 0x00490F24;
 D_0048BDE0 = 0x00491144;
 D_0048BDE2 = 0x00491146;
 D_0048BE02 = 0x00491166;
-D_003614F0 = 0x00362C70;
+gNpcRecords = 0x00362C70;
 // src: BEHAVIOUR EnemySet table, indexed by an enemy's set number
 gEnemySets = 0x00760630;
 // src: BEHAVIOUR 0x100 ItemSlot entries, searched by room
@@ -446,16 +458,17 @@ D_0049010C = 0x0049010C;
 gEventFlagOwners = 0x00490F44;
 D_00491188 = 0x00491188;
 D_00491190 = 0x00491190;
-func_0034F050 = 0x00352E50; // type:func
+SuspendedGame_Restore = 0x00352E50; // type:func guess
 D_0048BF00 = 0x00491230;
 D_0048BF18 = 0x00491248;
 D_0048BF28 = 0x00491258;
-// src: BEHAVIOUR script_op_condition_counter_four_unsigned_compare compares D_0048BF38[counter] (one of four counters) with a value
+// src: BEHAVIOUR script_op_if_counter_unsigned_compare compares D_0048BF38[counter] (one of four counters) with a value
 gScriptCounters = 0x00491268;
 func_005C1240 = 0x005C5B30; // type:func
-select_single_actor_weight_profile_candidate = 0x007E97D0; // type:func
+// src: BEHAVIOUR blind reading round 4: the reader's name, in the house style
+Partner_SetProfile = 0x007E97D0; // type:func
 copy_entire_room_entity_registry_state = 0x00660F20; // type:func guess
-func_006AB0C0 = 0x006BACD0; // type:func
+MapData_LoadSnapshot = 0x006BACD0; // type:func guess
 select_single_resource_variant = 0x007D6340; // type:func guess
 // src: BEHAVIOUR reads bit n of the 128-bit bank D_0048AE10 (the same in both games; who sets them is not read)
 FlagBank_Test = 0x005439E0; // type:func

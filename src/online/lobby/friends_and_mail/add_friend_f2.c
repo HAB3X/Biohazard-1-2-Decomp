@@ -4,24 +4,18 @@
 #include "capcom/types_4.h"
 #include "netwk_front.h"
 #include "netwk_f2.h"
-
-extern NetF2Friend tmp_friend_data[];
+#include "keyboard_functions.h"
+#include "netwk_f2_screens.h"
+#include "netwk_message_boxes.h"
+#include "online_lobby_rooms_and_floors_decls.h"
+#include "lobby_friends_and_mail_f2_decls.h"
+#include "online_lobby_friends_and_mail_decls.h"
+#include "add_friend_f2_decls.h"
 
 s32 find_first_name_row(void *, s32, char *);
 int strncmp(const char *, const char *, unsigned int);
-void create_predefined_modal_text_callback(s32);
-void create_modal_with_choice_cursor(s32, void *);
-void func_00543610(u8 *, s32, s32);
-s32 input_confirm_pressed(void);
-s32 input_cancel_pressed(void);
-void request_bank12_sound_by_event(s32);
-void request_modal_close_by_id_or_all_marker(s32);
-s32 func_005AB210(void *, char *, char *);
-void copy_temp_friends_to_cnfile(void);
-s32 func_00595450(void);
-void FriendData_CopyToTemp(void);
-void restore_friends_from_temp(void);
-void FriendMarks_Update(NetF2Friend *list);
+void Cursor_NavRepeat(u8 *, s32, s32);
+s32 FriendList_PutName(void *, char *, char *);
 
 /* Adds the sender of the message being read to the friend list, one step a frame. A friend already listed under the
    same name gets a message saying so. Otherwise the player answers yes or no; yes puts the friend in a free row (a
@@ -55,7 +49,7 @@ s32 Mailbox_StepAddSenderToFriends(NetF2Work *w, NetF2Dialog *d) {
         }
         break;
     case 3:
-        func_00543610((u8 *)&w->yesNoCursor, 1, 3);
+        Cursor_NavRepeat((u8 *)&w->yesNoCursor, 1, 3);
         if (input_confirm_pressed() != 0) {
             d->step++;
             w->questionUp = 1;
@@ -84,7 +78,7 @@ s32 Mailbox_StepAddSenderToFriends(NetF2Work *w, NetF2Dialog *d) {
     case 5:
         if (--d->timer <= 0) {
             d->step++;
-            if (func_005AB210(tmp_friend_data, w->edit.text + 1, w->edit.text + 9) == -1) {
+            if (FriendList_PutName(tmp_friend_data, w->edit.text + 1, w->edit.text + 9) == -1) {
                 d->step = 9;
                 d->timer = 0x88;
                 create_predefined_modal_text_callback(0x16);
@@ -99,7 +93,7 @@ s32 Mailbox_StepAddSenderToFriends(NetF2Work *w, NetF2Dialog *d) {
     case 7:
         switch (d->sub) {
         case 0:
-            r = func_00595450();
+            r = SaveNetFile_ForLobby();
             if (r != 0) {
                 if (r < 0) {
                     FriendData_CopyToTemp();

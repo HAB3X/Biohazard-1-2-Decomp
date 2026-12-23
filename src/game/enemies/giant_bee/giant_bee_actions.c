@@ -10,20 +10,17 @@
 #include "object.h"
 #include "effect.h"
 #include "gamedecl.h"
+#include "enemy_ai.h"
+#include "enemy_update.h"
+#include "game_enemies_giant_bee_decls.h"
+#include "avatar_scene_f1_decls.h"
+#include "enums/act_giant_bee.h"
 
-extern u8 gFrameStep; /* frames per game frame */
-extern f32 D_006FC1E8[]; /* the point the bees with unk4 at 1 stay near */
-extern void (*D_0023B078[2])(Thing *t); /* by unk4: how it picks an action toward its target */
 
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed); /* > 0: the motion has ended */
+s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed); /* > 0: the motion has ended */
 void GiantBee_SetStepTimers(Thing *t);
-s16 func_00346C50(const f32 *from, const f32 *to);
 void GiantBee_TurnBy(Thing *t, s16 a);
-s16 S16_ClampAbs(s16 v, s16 lim);
-void Effect_SetupMotionTracks(Thing *t, s16 motion, f32 start,
-                                                                              f32 blend);
 #ifdef VERSION_F2
-void Enemy_StartMotionLayers(Thing *t, s16 motion, f32 start, f32 blend);
 #endif
 
 /* Starts a motion, blending into it over 10 frames (no blend in action 0, and none in action 1 after some motions
@@ -36,7 +33,7 @@ void GiantBee_PlayMotion(Thing *t, s32 motion, f32 start) {
     if (cur != motion) {
         if (t->act[0] == 0) {
             blend = 0.0f;
-        } else if (t->act[0] == 1) {
+        } else if (t->act[0] == GIANT_BEE_ACT_MOVE) {
             if (cur == 9 || cur == 10) {
                 blend = 0.0f;
             } else if (cur == 5) {
@@ -48,15 +45,13 @@ void GiantBee_PlayMotion(Thing *t, s32 motion, f32 start) {
 #ifdef VERSION_F2
         Enemy_StartMotionLayers(t, motion, start, blend);
 #else
-        Effect_SetupMotionTracks(t, motion, start, blend);
+        Enemy_StartMotion(t, motion, start, blend);
 #endif
     } else {
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
     }
 }
 
-void GiantBee_ReadStepOnly(Thing *t);
-s16 Enemy_RandomWaitFrames(void);
 
 /* Sets the wait (timer1) and the heading to keep that each step of action 1 starts with. File 2's twin is in
    giant_bee_move_f2.c.
@@ -66,7 +61,7 @@ void GiantBee_SetStepTimers(Thing *t) {
     t->timer1 = 0;
     *(s16 *)t->unkC = 0;
     switch (t->act[0]) {
-    case 1:
+    case GIANT_BEE_ACT_MOVE:
         switch (t->act[1]) {
         case 0:
             t->timer1 = Enemy_RandomWaitFrames();
@@ -76,7 +71,7 @@ void GiantBee_SetStepTimers(Thing *t) {
             break;
         case 4:
             if (t->prevAct[0] == 1 && (t->prevAct[1] == 0xB || t->prevAct[1] == 4 || t->prevAct[1] == 0xF)) {
-                *(s16 *)t->unkC = t->unk9A;
+                *(s16 *)t->unkC = t->turnStep;
             } else {
                 *(s16 *)t->unkC = t->rot[1];
             }
@@ -88,7 +83,7 @@ void GiantBee_SetStepTimers(Thing *t) {
             break;
         case 14:
             if (t->prevAct[0] == 1 && t->prevAct[1] == 0xF) {
-                *(s16 *)t->unkC = t->unk9A;
+                *(s16 *)t->unkC = t->turnStep;
             } else {
                 *(s16 *)t->unkC = t->rot[1];
             }
@@ -96,31 +91,83 @@ void GiantBee_SetStepTimers(Thing *t) {
             break;
         case 11:
             if (t->prevAct[0] == 1 && t->prevAct[1] == 4) {
-                *(s16 *)t->unkC = t->unk9A;
+                *(s16 *)t->unkC = t->turnStep;
             } else {
                 *(s16 *)t->unkC = t->rot[1];
             }
             break;
         case 15:
-            *(s16 *)t->unkC = t->unk9A;
+            *(s16 *)t->unkC = t->turnStep;
             t->timer1 = (random_number(1) % 3 + 1) * 10;
             break;
         case 16:
-            *(s16 *)t->unkC = t->unk9A;
+            *(s16 *)t->unkC = t->turnStep;
             t->timer1 = (random_number(1) % 3 + 1) * 10;
             break;
         }
         break;
-    case 2:
+    case GIANT_BEE_ACT_ATTACK:
         break;
-    case 3:
+    case GIANT_BEE_ACT_HURT:
         break;
-    case 4:
+    case GIANT_BEE_ACT_DOWN:
         break;
     }
     GiantBee_ReadStepOnly(t);
 }
 #endif
+
+/* A target the bee leaves alone when it is close: File 1 by status bits 0x02000178 or action 5, File 2 by status
+   bits 0x8DC8 only. */
+#ifdef VERSION_F2
+#define GIANT_BEE_LEAVES_ALONE(p) ((p)->status & 0x8DC8)
+#else
+#define GIANT_BEE_LEAVES_ALONE(p) (((p)->status & 0x02000178) || (p)->act[0] == 5)
+#endif
+
+/* Chooses the next action of the bee type that stays near one point: attacks a target in reach in one of two ways
+   (not a player in a state it leaves alone), otherwise hovers, or flies on one time in 4.
+   Both games. */
+void GiantBee_PickAttackNearPoint(Thing *t) {
+    DrawObjFull *target;
+    s32 code;
+
+    if (Enemy_PickTarget(t, 250) == 0) {
+        GiantBee_StartAction(t, 1, 0xE);
+        return;
+    }
+    target = t->target;
+    code = (s8)select_interaction_response_code_from_actor_policy_and_contact_candidate(t, 0x10000, 0x18, 400.0f);
+    switch (code) {
+    case 4:
+        if (GIANT_BEE_LEAVES_ALONE(target)) {
+            t->act[0] = GIANT_BEE_ACT_MOVE;
+            t->act[1] = 0xE;
+        } else {
+            t->act[0] = GIANT_BEE_ACT_ATTACK;
+            if (random_number(1) & 1) {
+                t->act[1] = 0;
+            } else {
+                t->act[1] = 1;
+            }
+        }
+        break;
+    case 1:
+    case 2:
+    case 3:
+    default:
+        if (random_number(1) & 3) {
+            t->act[0] = GIANT_BEE_ACT_MOVE;
+            t->act[1] = 0xE;
+        } else {
+            t->act[0] = GIANT_BEE_ACT_MOVE;
+            t->act[1] = 0xF;
+        }
+        break;
+    }
+    GiantBee_SetStepTimers(t);
+    t->tellOthers = 1;
+}
 
 /* Starts the given action at the given step and sets that step's timers.
    Both games. */
@@ -145,7 +192,7 @@ void GiantBee_TurnTowardTarget(Thing *t) {
     s16 a;
 
     if (t->unk4 == 1) {
-        a = func_00346C50(t->pos, D_006FC1E8) - t->rot[1];
+        a = Geom_HeadingTo(t->pos, D_006FC1E8) - t->rot[1];
     } else {
         a = t->targetAngle;
     }
@@ -164,7 +211,7 @@ void GiantBee_TurnBy(Thing *t, s16 a) {
    (an original bug) 10 on the ceiling instead of 8.
    Both games. */
 void GiantBee_ChooseHitStep(Thing *t) {
-    t->act[0] = 3;
+    t->act[0] = GIANT_BEE_ACT_HURT;
     t->act[2] = 0;
     t->act[3] = 0;
     switch (t->posture) {

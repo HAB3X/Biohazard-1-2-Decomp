@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > item_msg_bg.h */
 #ifndef ITEM_MSG_BG_H
 #define ITEM_MSG_BG_H
 

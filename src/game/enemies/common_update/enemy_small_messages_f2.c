@@ -10,6 +10,8 @@
 #include "job.h"
 #include "object.h"
 #include "options.h"
+#include "alpha_hunter_actions.h"
+#include "enemy_set_routes_f2.h"
 
 /* A message with an actor's two timers, its byte 0xC43 and its action. */
 typedef struct {
@@ -20,8 +22,6 @@ typedef struct {
     u8 act[4];          /* 0x06 */
 } ActionMsg;
 
-extern u8 gEnemySetTimer[];             /* per enemy set: a counter */
-extern u8 gNetMsg[];             /* the message being written; its data starts at 4 */
 extern s16 D_0071A004[];
 extern u8 D_0071A008[];
 ActorF2 *Enemy_FindActiveOfSet(EnemySet *set);   /* the set's actor, if it is in the room */

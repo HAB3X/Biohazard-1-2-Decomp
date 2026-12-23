@@ -19,8 +19,6 @@ void sftim_AddExtClock(SfdPly *hn, int pos, int rate);
 /* Sets up the clock part of the library; vrate is how many vertical blanks there are in 1000 seconds. */
 // src: DW4 src/cri/sftim.c SFTIM_Init
 void SFTIM_Init(SfdTimLib *lib, int vrate) {
-    do {
-    } while (0); /* match: an empty block, the remains of a macro; without it the stores come in another order. */
     lib->vcount = 0;
     lib->rsv = 0;
     lib->vrate = vrate;
@@ -36,7 +34,7 @@ void SFTIM_Finish(SfdTimLib *lib) {
 int SFTIM_IsStagnant(void *sfd) {
     SfdPly *hn = sfd;
     if (sftim_IsAudioStagnant(hn) != 0) {
-        sfd_ReportError(hn, 0xFF000222);
+        SFLIB_SetErr(hn, 0xFF000222);
         return 1;
     }
     return 0;
@@ -47,7 +45,7 @@ int SFTIM_IsStagnant(void *sfd) {
 int SFD_GetTime(void *sfd, int *time, int *unit) {
     SfdPly *hn = sfd;
     if (SFLIB_CheckHn(hn) != 0) {
-        return sfd_ReportError(0, 0xFF000121);
+        return SFLIB_SetErr(0, 0xFF000121);
     }
     return SFTIM_GetTimeSub(hn, time, unit);
 }
@@ -56,7 +54,7 @@ int SFD_GetTime(void *sfd, int *time, int *unit) {
 // src: DW4 src/cri/sftim.c SFD_GetTimeAfterSeek
 int SFD_GetTimeAfterSeek(SfdPly *hn, int *time, int *unit) {
     if (SFLIB_CheckHn(hn) != 0) {
-        return sfd_ReportError(0, 0xFF000127);
+        return SFLIB_SetErr(0, 0xFF000127);
     }
     return sfdtim_GetTimeAfterSeek(hn, time, unit);
 }
@@ -71,7 +69,7 @@ int sfdtim_GetTimeAfterSeek(SfdPly *hn, int *time, int *unit) {
 // src: DW4 src/cri/sftim.c SFD_GetNowTime
 int SFD_GetNowTime(SfdPly *hn, int *time, int *unit) {
     if (SFLIB_CheckHn(hn) != 0) {
-        return sfd_ReportError(0, 0xFF000128);
+        return SFLIB_SetErr(0, 0xFF000128);
     }
     return SFTIM_GetNowTime(hn, time, unit);
 }
@@ -122,7 +120,7 @@ int SFD_UpdateTime(void *sfd) {
     SfdPly *hn = sfd;
 
     if (SFLIB_CheckHn(hn) != 0) {
-        return sfd_ReportError(0, 0xFF00012A);
+        return SFLIB_SetErr(0, 0xFF00012A);
     }
     if (SFSET_GetCond(hn, 71) == 1) {
         return 0;
@@ -138,7 +136,7 @@ void SFTIM_Tc2Time(SfdTimeCode *tc, int *time, int *unit) {
     int context = SFTIM_prate[type];
     SfdTcFn handler = sftim_tc2time[type][tc->drop];
     if (handler == 0) {
-        sfd_ReportError(0, 0xFF000221);
+        SFLIB_SetErr(0, 0xFF000221);
         *time = 0;
         *unit = 1;
         return;
@@ -170,7 +168,7 @@ void sftim_Tc2Time59N(int rate, SfdTimeCode *tc, int *ticks, int *out_rate) {
 
 /* Turns a drop-frame time code at 23.976 frames a second into a time in 1/1000 frames.
    likely: sftim_Tc2Time23D (high; DW4's constants and shape, without its field term) */
-void convert_movie_timecode_with_24_base_minute_correction_candidate(int rate, SfdTimeCode *tc, int *ticks,
+void convert_timecode_24_base(int rate, SfdTimeCode *tc, int *ticks,
                                                                      int *out_rate) {
     int minute, fromSeconds, fromHoursMinutes, frames;
 
@@ -184,7 +182,7 @@ void convert_movie_timecode_with_24_base_minute_correction_candidate(int rate, S
 
 /* The same at 29.97 frames a second.
    likely: sftim_Tc2Time29D (high; DW4's constants and shape, without its field term) */
-void convert_movie_timecode_with_30_base_minute_correction_candidate(int rate, SfdTimeCode *tc, int *ticks,
+void convert_timecode_30_base(int rate, SfdTimeCode *tc, int *ticks,
                                                                      int *out_rate) {
     int minute, fromSeconds, fromHoursMinutes, frames;
 
@@ -198,7 +196,7 @@ void convert_movie_timecode_with_30_base_minute_correction_candidate(int rate, S
 
 /* The same at 59.94 frames a second.
    likely: sftim_Tc2Time59D (high; DW4's constants and shape, without its field term) */
-void convert_movie_timecode_with_60_base_minute_correction_candidate(int rate, SfdTimeCode *tc, int *ticks,
+void convert_timecode_60_base(int rate, SfdTimeCode *tc, int *ticks,
                                                                      int *out_rate) {
     /* match: some other orders of these declarations swap registers. */
     int frames = tc->frame + tc->add;
@@ -253,7 +251,7 @@ int SFD_GetFps(void *sfd, int *rate) {
     int index;
     *rate = -1;
     if (SFLIB_CheckHn(hn) != 0) {
-        return sfd_ReportError(0, 0xFF00011B);
+        return SFLIB_SetErr(0, 0xFF00011B);
     }
     index = hn->mvInf.frameRate;
     if (index != 0) {
@@ -302,11 +300,11 @@ typedef struct {
 } SfTimCnt;
 
 /* Counts one frame put out by the user and has the server look at it. */
-int request_movie_clock_counter_step_and_pending_work_candidate(SfdPly *hn) {
+int request_movie_clock_step(SfdPly *hn) {
     SfdTim *tim;
 
     if (SFLIB_CheckHn(hn) != 0) {
-        return sfd_ReportError(0, 0xFF000122);
+        return SFLIB_SetErr(0, 0xFF000122);
     }
     tim = &hn->tim;
     tim->usr_frm_sync++;
@@ -315,11 +313,11 @@ int request_movie_clock_counter_step_and_pending_work_candidate(SfdPly *hn) {
 }
 
 /* Keeps the time of the frame now on screen, counts it and has the server look at it. */
-int Sofdec_publish_requested_picture_pair_sequence_and_pending_candidate(SfdPly *hn, int time, int unit) {
+int Sofdec_publish_display_sync(SfdPly *hn, int time, int unit) {
     SfdTim *tim;
 
     if (SFLIB_CheckHn(hn) != 0) {
-        return sfd_ReportError(0, 0xFF000125);
+        return SFLIB_SetErr(0, 0xFF000125);
     }
     tim = &hn->tim;
     tim->disp_sync_unit = unit;

@@ -1,9 +1,16 @@
 /* BOTH GAMES | game > game flow > records.c */
+/* The event record log: allocating and dropping records, logging events and testing event conditions. */
 #include "common.h"
 #include "options.h"
 #include "game.h"
 #include "object.h"
 #include "recordlog.h"
+#include "collection_f2.h"
+#include "game_game_flow_decls.h"
+#include "game_flow_flags_and_messages_decls.h"
+#include "shared_decls.h"
+#include "game_setup.h"
+#include "room_model_turn.h"
 
 /* The scenario's record points (the "events" a room's table lists: conditions met once give
    points and a log entry with the time). */
@@ -11,20 +18,13 @@
 /* The log keeps times up to this many frames (just under 50 hours at 60 a second). */
 #define MAX_RECORD_FRAMES 0xA4C478
 
-extern s8 D_00359AC0[];         /* per room: its event table */
-extern RoomEvent *D_00359AF0[][2];
 extern u8 D_0035D430[];         /* each event done */
 #ifdef VERSION_F2
 #endif
-extern u8 gEventFlagOwners[];         /* per item: who has it (player + 1) */
-extern u32 gEventFlags[];
 extern u32 D_0048AC10[];        /* the scene flags */
-extern u16 D_0048BDE0[];     /* the current room */
 #ifdef VERSION_F2
 extern u8 D_0049010C[];      /* per player */
 #endif
-extern DrawObjFull gPlayers[];
-s32 FlagBank_Test(u16 id);
 s32 Char_IsOutOfGame(DrawObjFull *p, s32 a);
 
 #define BIT(a, n) ((a)[(n) >> 5] & (1 << ((n) & 0x1F)))
@@ -43,7 +43,6 @@ static inline u32 TestBit(const u32 *bits, u16 i) {
    argument, File 2 only to have all its bits set), difficulty 3 (11), this character being in play (15: gives
    0 when out of the game, 1 when in) or, in File 2, the four players' counts reaching the argument (16).
    Both games. */
-s32 test_event_condition(RoomEvent *e, u8 cond);
 s32 test_event_condition(RoomEvent *e, u8 cond) {
     s32 me;
 
@@ -129,8 +128,6 @@ s32 test_event_condition(RoomEvent *e, u8 cond) {
 }
 
 
-extern s8 D_0023BD2C;
-void *memset(void *p, s32 c, u32 n);
 s32 release_record_node(RecordNode *n);
 
 /* Takes a free node, clears it and adds it to the end of the log; NULL when none is free.
@@ -161,7 +158,6 @@ RecordNode *alloc_record_node(void) {
 /* Makes room in the log: raises the dropped level by one (up to 9) and releases every record at or below it,
    the lowest levels first. 0 when no more can be dropped.
    Both games. */
-s32 drop_low_level_records(void);
 s32 drop_low_level_records(void) {
     RecordNode *n;
     RecordNode *next;
@@ -190,7 +186,6 @@ s32 drop_low_level_records(void) {
 
 /* Logs event id at the time played so far, at level 9. Log_EventRecordWithValues logs an id with two values.
    Both games. */
-void log_event_record(u16 id);
 void log_event_record(u16 id) {
     RecordNode *n;
     u32 frames;
@@ -217,9 +212,6 @@ void log_event_record(u16 id) {
         }
     }
 }
-
-extern s8 D_00359350[];         /* per event: its level */
-extern u16 gOptionsRoom[];
 
 /* Logs event id now with two values, unless the log already dropped its level. File 2 logs only the
    first 0x28 events this way.
@@ -262,9 +254,6 @@ void Log_EventRecordWithValues(u16 id, u16 a, u16 b) {
     }
 }
 
-extern u32 D_00389698[];        /* events done */
-extern s32 D_003896A0[];        /* [0]: points */
-
 /* Marks event e done and adds its points to the score.
    Both games. */
 void award_scenario_event(RoomEvent *e) {
@@ -290,7 +279,6 @@ void func_0034B260(void) {
 }
 
 extern s8 D_0035D3F0[];         /* each of the second table's events done */
-void is_session_offline(void);
 
 /* The scenario's second event table, when something calls for op: awards its events with condition 1 on op.
    Both games. */

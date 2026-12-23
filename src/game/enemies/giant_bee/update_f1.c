@@ -2,6 +2,8 @@
 /* Per-frame update and room placement for the File 1 giant bee (type 6). */
 
 #include "giant_bee.h"
+#include "enums/act_giant_bee.h"
+#include "enums/floor_kind.h"
 
 /* Runs one frame of the giant bee: updates target tracking, answers pending hits, dispatches the current action,
    clamps wall and ceiling height limits, commits its matrix, and sends any changed action online.
@@ -15,18 +17,18 @@ void GiantBee_Update(Thing *t) {
     *(BeeRot4 *)t->prevRot = *(BeeRot4 *)t->rot;
     t->moveFlags = 0x10;
     t->noFloor = 0;
-    t->unkC82 = 0;
+    t->skipRootMotion = 0;
     t->noHitTimer = 0;
     t->tellOthers = 0;
-    Thing_UpdateTargetRelation(t, t->target);
+    Enemy_UpdateTargetRelation(t, t->target);
     Enemy_DecayKnockDown(t);
     if (t->hitPending != 0 && GiantBee_TakeHit(t) != 0) {
         GiantBee_SetStepTimers(t);
-        conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 2);
+        Enemy_SendChangedMessage(t, 2);
     }
     t->unkC29 = t->posture;
-    t->unkC70 = *D_006F4C98[0]->src;
-    t->unk1AC = t->unkC70;
+    t->postureQuat = *D_006F4C98[0]->src;
+    t->quat = t->postureQuat;
     if (t->hp <= 0) {
         t->enemyFlags |= 0x201;
     } else {
@@ -34,7 +36,7 @@ void GiantBee_Update(Thing *t) {
     }
     t->enemyFlags &= ~0x108;
     D_006FC210[t->act[0]](t);
-    if (t->unkC82 == 0) {
+    if (t->skipRootMotion == 0) {
         GiantBee_MoveByMotion(t);
     } else {
         memset(t->vel, 0, 0xC);
@@ -44,7 +46,7 @@ void GiantBee_Update(Thing *t) {
     if (t->posture != 0) {
         t->noFloor = 1;
     }
-    if (t->act[0] == 1 && t->act[1] == 1 && t->act[2] != 0) {
+    if (t->act[0] == GIANT_BEE_ACT_MOVE && t->act[1] == 1 && t->act[2] != 0) {
         switch (t->posture) {
         case 0:
             GiantBee_TurnOntoWall(t);
@@ -60,7 +62,7 @@ void GiantBee_Update(Thing *t) {
     if (t->posture == 2 && t->pos[1] > bee->ceilingY) {
         t->pos[1] = bee->ceilingY;
     }
-    if (!(t->act[0] == 1 && (t->act[1] == 7 || t->act[1] == 6))) {
+    if (!(t->act[0] == GIANT_BEE_ACT_MOVE && (t->act[1] == 7 || t->act[1] == 6))) {
         if (t->posture == 1) {
             y = bee->floorY + 50.0f;
             if (t->pos[1] < y) {
@@ -71,7 +73,7 @@ void GiantBee_Update(Thing *t) {
         }
         GiantBee_CommitMovement(t);
     }
-    conditionally_encode_actor_action_and_flush_changed_record_candidate(t, t->tellOthers);
+    Enemy_SendChangedMessage(t, t->tellOthers);
 }
 
 /* Places the giant bee in the room: sets its collision sphere, floor and ceiling bounds, posture alignment on walls or
@@ -84,7 +86,7 @@ void GiantBee_Init(Thing *t) {
     u8 floorKind;
     s32 sub;
 
-    func_00340310(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
+    Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
     t->visible = 1;
     t->moveScale = 1.0f;
     t->unkC80 = 0;
@@ -94,8 +96,8 @@ void GiantBee_Init(Thing *t) {
     t->enemyFlags |= 0x201;
     t->shadowDef = NULL;
     t->hitShape = D_0023B090[1];
-    t->unkC70 = *D_006F4C98[0]->src;
-    t->unk1AC = t->unkC70;
+    t->postureQuat = *D_006F4C98[0]->src;
+    t->quat = t->postureQuat;
     t->enemyFlags |= 0x44;
     t->collMask = 0x20FFFF;
     t->collMask2 = 0;
@@ -110,7 +112,7 @@ void GiantBee_Init(Thing *t) {
     } else {
         bee->ceilingY = D_0047092C[0];
     }
-    Char_FindFloor((DrawObjFull *)t, t->pos, 0xFF);
+    Char_FindFloor(&t->actor, t->pos, 0xFF);
     if (t->floorKind == 1) {
         t->floorY = Coll_GetFloorHeight(t->pos, &floorKind, 1);
     }
@@ -122,7 +124,7 @@ void GiantBee_Init(Thing *t) {
     bee->unkD5A = 1;
     t->posture = gEnemySets[t->set].posture;
     if (t->unk_4 == 1) {
-        t->act[0] = 1;
+        t->act[0] = GIANT_BEE_ACT_MOVE;
         t->act[1] = 0xD;
         t->act[2] = 0;
         t->act[3] = 0;
@@ -130,15 +132,15 @@ void GiantBee_Init(Thing *t) {
         t->hp = gEnemySets[t->set].hp = t->maxHp;
         t->pos[1] = 400.0f + D_006FC1EC[0];
     } else if (t->hp <= 0) {
-        t->act[0] = 4;
+        t->act[0] = GIANT_BEE_ACT_DOWN;
         t->act[1] = 0;
         t->act[2] = 5;
         t->act[3] = 0;
         drop.x = 0.0f;
         drop.y = -1000.0f;
         drop.z = 0.0f;
-        func_003404F0(&drop.x, &drop.x, t->pos);
-        if (t->floorKind != 0xFF) {
+        Vec3_Add(&drop.x, &drop.x, t->pos);
+        if (t->floorKind != FLOOR_KIND_NONE) {
             t->pos[1] = t->floorY;
         } else {
             t->pos[1] = -4000.0f;
@@ -146,7 +148,7 @@ void GiantBee_Init(Thing *t) {
     } else if ((sub = t->unkC2B) != 0) {
         /* match: testing (sub = t->unkC2B) != 0 then indexing with (u8)sub keeps andi 0xFF in the delay slot. */
         GiantBee_PlayMotion(t, D_0023BFA0[(u8)sub], 0.0f);
-        t->act[0] = 5;
+        t->act[0] = GIANT_BEE_ACT_HIDDEN;
         t->act[1] = t->unkC2B;
         t->act[2] = 0;
         t->act[3] = 0;
@@ -154,20 +156,20 @@ void GiantBee_Init(Thing *t) {
         return;
     } else {
         if (t->posture == 1 || t->posture == 2) {
-            if (GiantBee_FindWall(t, (Vec3 *)bee->normal,
+            if (GiantBee_FindWall(&t->actor, (Vec3 *)bee->normal,
                                                                                         (Vec3 *)bee->point) != 0) {
-                build_up_alignment_quaternion_for_one_or_two_modes_candidate(bee->tilt, bee->normal, (s8)t->posture);
+                Quat_AlignToAxis(bee->tilt, bee->normal, (s8)t->posture);
                 if (t->posture == 1) {
-                    func_003404F0(t->pos, bee->point, bee->normal);
-                    t->rot[1] = func_00346C50(bee->normal, &zero.x);
+                    Vec3_Add(t->pos, bee->point, bee->normal);
+                    t->rot[1] = Geom_HeadingTo(bee->normal, &zero.x);
                 }
-                t->act[0] = 1;
+                t->act[0] = GIANT_BEE_ACT_MOVE;
                 t->act[1] = 0;
                 t->act[2] = 0;
                 t->act[3] = 0;
                 t->noFloor = 1;
                 GiantBee_PlayMotion(t, 0, 0.0f);
-                activate_actor_animation_track_banks((DrawObjFull *)t);
+                Actor_SetTrackRestartMarks((DrawObjFull *)t);
             } else {
                 t->posture = 0;
             }
@@ -177,20 +179,20 @@ void GiantBee_Init(Thing *t) {
             bee->normal[2] = 0.0f;
         }
         if (t->posture == 0) {
-            t->act[0] = 1;
+            t->act[0] = GIANT_BEE_ACT_MOVE;
             t->act[1] = 0;
             t->act[2] = 0;
             t->act[3] = 0;
             GiantBee_PlayMotion(t, 0, 0.0f);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
         } else if (t->posture == 3) {
-            t->act[0] = 1;
+            t->act[0] = GIANT_BEE_ACT_MOVE;
             t->act[1] = 0xB;
             t->act[2] = 0;
             t->act[3] = 0;
             t->noFloor = 1;
             GiantBee_PlayMotion(t, 2, 48.0f);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
         }
     }
     GiantBee_SetStepTimers(t);

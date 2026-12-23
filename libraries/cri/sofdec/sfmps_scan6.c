@@ -20,12 +20,12 @@ int SFMPS_Create(SfdPly *hn) {
     sfmps_InitInf(prm);
     mps = MPS_Create();
     if (mps == 0) {
-        return sfd_ReportError(hn, 0xFF000D08);
+        return SFLIB_SetErr(hn, 0xFF000D08);
     }
     r = MPS_SetErrFn(mps, (MpsErrFn)sfmps_ErrFn, hn);
     if (r != 0) {
         sfmps_DestroySub(mps);
-        return sfd_ReportError(hn, 0xFF000D09);
+        return SFLIB_SetErr(hn, 0xFF000D09);
     }
     prm->mps = mps;
     return r;

@@ -35,15 +35,15 @@ EnemyStep D_0071CC80[9] = {
 ActorDStep jtbl_0071CCB0[6] = {
     turn_to_target_then_play_motion,
     Enemy45_AttackFirst,
-    (ActorDStep)func_005E6180,
-    (ActorDStep)func_005E6280,
+    (ActorDStep)Zombie_PlayHalfTurn,
+    (ActorDStep)Zombie_PlayShortMotion7,
     Enemy45_AttackSecond,
     func_005E6450,
 };
 
 /* After a hit. */
 ActorDStep jtbl_0071CCC8[3] = {
-    bind_target_and_play_motion,
+    Zombie_TurnAndRecoil,
     (ActorDStep)Enemy45_Hurt,
     (ActorDStep)Enemy45_HurtSecondSlot,
 };
@@ -51,7 +51,7 @@ ActorDStep jtbl_0071CCC8[3] = {
 /* Down. */
 ActorDStep jtbl_0071CCE0[6] = {
     func_005E68C0,
-    (ActorDStep)func_005E6C50,
+    (ActorDStep)Zombie_RunUnhittablePhase,
     func_005E6D50,
     func_005E7090,
     f2_func_005E7280,
@@ -62,8 +62,8 @@ ActorDStep jtbl_0071CCE0[6] = {
 EnemyStep D_006E4B60[4] = {
     (EnemyStep)Enemy45_StayHidden,
     (EnemyStep)Enemy45_StayHidden,
-    (EnemyStep)update_item_wait_state,
-    (EnemyStep)update_item_wait_state_b,
+    (EnemyStep)Zombie_WaitToComeOutOfDoor,
+    (EnemyStep)Zombie_WaitThenAppearB,
 };
 
 /* Entering a room. */
@@ -76,9 +76,9 @@ ActorDStep jtbl_0071CD10[4] = {
 
 /* Returning to the room. */
 ActorDStep jtbl_0071CD20[3] = {
-    enter_route_node_state_from_slot,
+    Zombie_ReturnThroughDoor,
     (ActorDStep)Enemy45_ReturnWalking,
-    (ActorDStep)func_005E8CB0,
+    (ActorDStep)Zombie_AppearAndRoute,
 };
 
 /* Door sequence while down. */
@@ -87,11 +87,11 @@ EnemyStep D_0071CDE0[13] = {
     Enemy45_TurnToDoor,
     (EnemyStep)func_005E78B0,
     Enemy45_OpenDoorStart,
-    (EnemyStep)func_005E6CB0,
+    (EnemyStep)Zombie_DownedWait,
     Enemy45_DoorWaitStart,
-    func_005E7CA0,
-    func_005E7D40,
-    func_005E7DB0,
+    Zombie_WaitForDoor,
+    Zombie_StartDoorScript,
+    Zombie_CountdownToPhase3,
     func_005E7E20,
     Enemy45_DoorRecheck,
     Enemy45_WalkToDoorStart,
@@ -106,9 +106,9 @@ ActorDStep jtbl_0071CE20[13] = {
     (ActorDStep)Enemy45_OpenDoorStart,
     (ActorDStep)Enemy45_LeaveByDoor,
     (ActorDStep)Enemy45_DoorWaitStart,
-    (ActorDStep)func_005E7CA0,
-    (ActorDStep)func_005E7D40,
-    (ActorDStep)func_005E7DB0,
+    (ActorDStep)Zombie_WaitForDoor,
+    (ActorDStep)Zombie_StartDoorScript,
+    (ActorDStep)Zombie_CountdownToPhase3,
     (ActorDStep)func_005E7E20,
     (ActorDStep)Enemy45_DoorRecheck,
     (ActorDStep)Enemy45_WalkToDoorStart,

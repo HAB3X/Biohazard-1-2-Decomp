@@ -9,49 +9,42 @@
 #include "game.h"
 #include "gamedecl.h"
 #include "vu0.h"
+#include "crow_actions.h"
+#include "game_enemies_scissortail_decls.h"
+#include "game_enemies_common_decls.h"
+#include "enums/enemy_type.h"
 
 typedef struct {
     f32 m[16];
-} ThingMat;
+} ActorMat;
 
 /* The shot origin in the enemy's local coordinates. */
 f32 D_006F4D80[3] = { 0.0f, 100.0f, 90.0f };
 
-extern s8 D_0023A828[8];        /* x offsets the hit marks take in turn */
-void request_651350_clip_sounds(Thing *t, f32 speed);
-void request_auxiliary_actor_animation_sound_schedule_by_primary_motion(Thing *t, f32 speed);
-void request_6509a0_clip_sounds(Thing *t, f32 speed);
-void dispatch_motion66_audio_with_520_duplicate_marker_candidate(Thing *t, f32 speed);
-void request_sound_crossings_for_fourteen_primary_clip_ids_candidate(Thing *t, f32 speed);
-void func_006999A0(Thing *t, f32 speed);
-void dispatch_actor_6d_motion_primary_track_sound_crossings_candidate(Thing *t, f32 speed);
-void request_60f710_clip_sounds(Thing *t, f32 speed);
-void Sound_PlayMotionCrossings(Thing *t, f32 speed);
-void request_sound_crossings_for_primary_clip67d440_family_candidate(Thing *t, f32 speed);
+void request_651350_clip_sounds(Actor *t, f32 speed);
+void request_6509a0_clip_sounds(Actor *t, f32 speed);
+void Sound_PlayMotion66(Thing *t, f32 speed);
+void Crow_PlayMotionEvents(Thing *t, f32 speed);
+void GiantSpider_PlayMotionEvents(Thing *t, f32 speed);
+void request_60f710_clip_sounds(Actor *t, f32 speed);
+void Enemy_PlayMotionSounds(Thing *t, f32 speed);
 void dispatch_motion66_68_6e_6f_c8_c9_ca_d2_d3_d4_crossing_events_candidate(Thing *t, f32 speed);
 void dispatch_actor_61c3e0_motion_primary_track_sound_crossings_candidate(Thing *t, f32 speed);
-void dispatch_actor_key_1f2_frame_crossing_sound_and_collision_schedules_candidate(Thing *t, f32 speed);
-void func_005E8620(Thing *t, f32 speed);
-void dispatch_actor_6ce_motion_sound_surface_and_event_crossings_candidate(Thing *t, f32 speed);
-void dispatch_thirty_seven_motion_audio_schedules_and_periodic_event11_candidate(Thing *t, f32 speed);
-void dispatch_actor_67ce70_primary_motion_sound_variant_and_collision_crossings_candidate(Thing *t, f32 speed);
-void dispatch_actor_61c3e0_secondary_motion_sound_crossings_candidate(Thing *t, f32 speed);
-void request_actor_65dcb0_primary_motion_sound_crossing_schedules_candidate(Thing *t, f32 speed);
-void route_variant_e_motion_specific_callback_parameters_candidate(Thing *t, f32 speed);
+void Enemy30_PlayMotionEvents(Thing *t, f32 speed);
+void run_frame_events_by_motion(Thing *t, f32 speed);
 void MotionEvents_006C5480(Thing *t, f32 speed);
 void func_005EA8B0(Thing *t, f32 speed);
-void dispatch_actor_6edec0_motion_timed_sounds_and_collision_events_candidate(Thing *t, f32 speed);
+void SeveredArms_PlayMotionEvents(Thing *t, f32 speed);
 
 /* Whether a step of speed takes the motion of a layer past frame. */
-s32 animation_event_crosses_frame_candidate_00543460(Thing *t, s32 layer, f32 frame, f32 speed);
+s32 Motion_PassesFrame(Thing *t, s32 layer, f32 frame, f32 speed);
 
-void request_spatial_actor_sound_bank12(Thing *t, s32 sound, s32 a);
 void Shot_Create();
-void attach_contact_descriptor_from_three_banks_to_owner_packet(Thing *t, u8 sound, s32 a);
+void Sound_StartFromBank(Thing *t, u8 sound, s32 a);
 void spawn_surface_effect89(u8 *at);
 void Effect_SpawnSurfaceEffectOnFloor(u8 *at, f32 *size, s32 a);
-void Effect_SpawnSurfaceEffectAtBone(Thing *t, s32 part, s32 a, f32 *size, s32 b, s32 c);
-s32 test_actor_sound_selector_not_one(Thing *t);
+void Effect_SpawnSurfaceEffectAtBone(Actor *t, s32 part, s32 a, f32 *size, s32 b, s32 c);
+s32 test_actor_sound_selector_not_one(Actor *t);
 
 /* NOT USED BY FILE 2: its own is in game/enemies/common/common_f2.c. */
 /* Does what the enemy's type has for the frames its motion passes in this step of speed; nothing while it is hidden.
@@ -60,74 +53,74 @@ s32 test_actor_sound_selector_not_one(Thing *t);
 void Enemy_RunMotionEvents(Thing *t, f32 speed) {
     if (t->visible != 0) {
         switch (t->kind) {
-        case 0x0:
-            request_651350_clip_sounds(t, speed);
+        case ENEMY_LICKER:
+            request_651350_clip_sounds(&t->actor, speed);
             break;
-        case 0x1:
-            request_auxiliary_actor_animation_sound_schedule_by_primary_motion(t, speed);
+        case ENEMY_ZOMBIE:
+            Zombie_PlayMotionEvents(t, speed);
             break;
-        case 0x2:
-            request_6509a0_clip_sounds(t, speed);
+        case ENEMY_DOG:
+            request_6509a0_clip_sounds(&t->actor, speed);
             break;
-        case 0x4:
-            dispatch_motion66_audio_with_520_duplicate_marker_candidate(t, speed);
+        case ENEMY_RAT:
+            Sound_PlayMotion66(t, speed);
             break;
-        case 0x5:
-            request_sound_crossings_for_fourteen_primary_clip_ids_candidate(t, speed);
+        case ENEMY_CROW:
+            Crow_PlayMotionEvents(t, speed);
             break;
-        case 0x6:
-            func_006999A0(t, speed);
+        case ENEMY_GIANT_BEE:
+            GiantBee_PlayMotionEvents(t, speed);
             break;
-        case 0x7:
-            dispatch_actor_6d_motion_primary_track_sound_crossings_candidate(t, speed);
+        case ENEMY_GIANT_SPIDER:
+            GiantSpider_PlayMotionEvents(t, speed);
             break;
-        case 0x9:
-            request_60f710_clip_sounds(t, speed);
+        case ENEMY_GIANT_MOTH:
+            request_60f710_clip_sounds(&t->actor, speed);
             break;
-        case 0xA:
+        case ENEMY_CATERPILLAR:
             Sound_PlayMotionCrossings(t, speed);
             break;
         case 0x12:
-            request_sound_crossings_for_primary_clip67d440_family_candidate(t, speed);
+            Enemy_PlayMotionSounds(t, speed);
             break;
-        case 0x13:
+        case ENEMY_QUEEN_LEECH:
             dispatch_motion66_68_6e_6f_c8_c9_ca_d2_d3_d4_crossing_events_candidate(t, speed);
             break;
-        case 0x14:
+        case ENEMY_REGIS_LICKER:
             dispatch_actor_61c3e0_motion_primary_track_sound_crossings_candidate(t, speed);
             break;
-        case 0x16:
-            dispatch_actor_key_1f2_frame_crossing_sound_and_collision_schedules_candidate(t, speed);
+        case ENEMY_ALPHA_HUNTER:
+            AlphaHunter_PlayMotionEvents(t, speed);
             break;
-        case 0x17:
+        case ENEMY_GAMMA_HUNTER:
             func_005E8620(t, speed);
             break;
-        case 0x1A:
-            dispatch_actor_6ce_motion_sound_surface_and_event_crossings_candidate(t, speed);
+        case ENEMY_NEPTUNE:
+            Neptune_PlayMotionEvents(t, speed);
             break;
-        case 0x1B:
-            dispatch_thirty_seven_motion_audio_schedules_and_periodic_event11_candidate(t, speed);
+        case ENEMY_LEECHMAN:
+            Leechman_PlayMotionEvents(t, speed);
             break;
-        case 0x1D:
+        case ENEMY_G_MUTANT:
             dispatch_actor_67ce70_primary_motion_sound_variant_and_collision_crossings_candidate(t, speed);
             break;
         case 0x1E:
-            dispatch_actor_61c3e0_secondary_motion_sound_crossings_candidate(t, speed);
+            Enemy30_PlayMotionEvents(t, speed);
             break;
-        case 0x24:
-            request_actor_65dcb0_primary_motion_sound_crossing_schedules_candidate(t, speed);
+        case ENEMY_SCISSORTAIL:
+            Scissortail_PlayMotionEvents(t, speed);
             break;
         case 0x29:
-            route_variant_e_motion_specific_callback_parameters_candidate(t, speed);
+            run_frame_events_by_motion(t, speed);
             break;
-        case 0x2B:
+        case ENEMY_THANATOS:
             MotionEvents_006C5480(t, speed);
             break;
-        case 0x37:
+        case ENEMY_TENTACLE_TIP:
             func_005EA8B0(t, speed);
             break;
-        case 0x3B:
-            dispatch_actor_6edec0_motion_timed_sounds_and_collision_events_candidate(t, speed);
+        case ENEMY_SEVERED_ARMS:
+            SeveredArms_PlayMotionEvents(t, speed);
             break;
         }
     }
@@ -137,7 +130,7 @@ void Enemy_RunMotionEvents(Thing *t, f32 speed) {
    Both games. */
 void Enemy_PlaySoundAtFrame(s32 frame, Thing *t, s32 sound, s32 range,
     f32 speed) {
-    if (animation_event_crosses_frame_candidate_00543460(t, 0, frame, speed)) {
+    if (Motion_PassesFrame(t, 0, frame, speed)) {
         if (range > 1) {
             sound += (random_number(1) & 0xFFFF) % range;
         }
@@ -159,7 +152,7 @@ void Enemy_PlaySoundAtFrame(s32 frame, Thing *t, s32 sound, s32 range,
    Both games. */
 PLAYED_T Enemy_PlayVariedSoundAtFrame(s32 frame, Thing *t, s32 sound,
     s32 vary, f32 speed) {
-    if (animation_event_crosses_frame_candidate_00543460(t, 0, frame, speed)) {
+    if (Motion_PassesFrame(t, 0, frame, speed)) {
         switch (vary) {
         case 1:
             sound += gGame.playFrames & 1;
@@ -182,7 +175,7 @@ void Enemy_SpawnFloorEffectAtFrame(s32 frame, Thing *t, s32 kind, s32 unused, s3
     f32 size[3];
     FlBone *b;
 
-    if (animation_event_crosses_frame_candidate_00543460(t, 0, frame, speed)) {
+    if (Motion_PassesFrame(t, 0, frame, speed)) {
         switch (kind) {
         case 0:
             spawn_surface_effect89((u8 *)((FlBone **)t->model->blockTable)[part]->world[3]);
@@ -205,7 +198,7 @@ void Enemy_SpawnFloorEffectAtFrame(s32 frame, Thing *t, s32 kind, s32 unused, s3
             size[0] = 3.0f;
             size[1] = 3.0f;
             size[2] = 3.0f;
-            Effect_SpawnSurfaceEffectAtBone(t, part, 0, size, 0, 1);
+            Effect_SpawnSurfaceEffectAtBone(&t->actor, part, 0, size, 0, 1);
             break;
         case 4:
             b = ((FlBone **)t->model->blockTable)[part];
@@ -227,8 +220,8 @@ void Enemy_SpawnFloorEffectAtFrame(s32 frame, Thing *t, s32 kind, s32 unused, s3
    Both games. */
 void Enemy_PlayEitherSoundAtFrame(s32 frame, Thing *t, s32 sound2, s32 sound,
                                                                       s32 alt, f32 speed) {
-    if (animation_event_crosses_frame_candidate_00543460(t, 0, frame, speed)) {
-        sound = test_actor_sound_selector_not_one(t) == 0 ? sound : sound2;
+    if (Motion_PassesFrame(t, 0, frame, speed)) {
+        sound = test_actor_sound_selector_not_one(&t->actor) == 0 ? sound : sound2;
         if (alt && (gGame.playFrames & 2)) {
             sound++;
         }
@@ -240,10 +233,10 @@ void Enemy_PlayEitherSoundAtFrame(s32 frame, Thing *t, s32 sound2, s32 sound,
    Both games. */
 void Enemy_FireShotAtFrame(s32 frame, Thing *t, f32 speed) {
     f32 p[4];
-    ThingMat m;
+    ActorMat m;
 
-    if (animation_event_crosses_frame_candidate_00543460(t, 0, frame, speed)) {
-        m = *(ThingMat *)t->mtx;
+    if (Motion_PassesFrame(t, 0, frame, speed)) {
+        m = *(ActorMat *)t->mtx;
         flvecApplyMat33(p, D_006F4D80, m.m);
         p[0] += t->pos[0];
         p[1] += t->pos[1];
@@ -255,15 +248,15 @@ void Enemy_FireShotAtFrame(s32 frame, Thing *t, f32 speed) {
 /* When the motion passes frame: mode 2 sets its contact flag; mode 0 clears it, attaches contact
    descriptor `sound` to the enemy and returns 1. Returns 0 otherwise.
    Both games. */
-s32 crossing_gated_collision_flag_and_descriptor_update_candidate(s32 frame, Thing *t, s8 mode, s32 sound, f32 speed) {
-    if (animation_event_crosses_frame_candidate_00543460(t, 0, frame, speed)) {
+s32 set_flag_or_sound_on_frame_crossing(s32 frame, Thing *t, s8 mode, s32 sound, f32 speed) {
+    if (Motion_PassesFrame(t, 0, frame, speed)) {
         switch (mode) {
         case 2:
             t->parts[33] |= 1;
             break;
         case 0:
             t->parts[33] = 0;
-            attach_contact_descriptor_from_three_banks_to_owner_packet(t, sound, 1);
+            Sound_StartFromBank(t, sound, 1);
             return 1;
         }
     }
@@ -274,7 +267,7 @@ s32 crossing_gated_collision_flag_and_descriptor_update_candidate(s32 frame, Thi
    motion passes frame.
    Both games. */
 void Enemy_SelectDoorModelAtFrame(s32 frame, Thing *t, f32 speed) {
-    if (animation_event_crosses_frame_candidate_00543460(t, 0, frame, speed)) {
+    if (Motion_PassesFrame(t, 0, frame, speed)) {
         Actor_StartDoorModelProgram(t, (u8)t->doorModel);
     }
 }
@@ -282,9 +275,9 @@ void Enemy_SelectDoorModelAtFrame(s32 frame, Thing *t, f32 speed) {
 /* Attaches contact descriptor `sound` to the enemy when the motion passes frame, unless it is hurt or down (action 3
    or 4).
    Both games. */
-void crossing_gated_descriptor_update_excluding_actions3_and4_candidate(s32 frame, Thing *t, s32 sound, f32 speed) {
-    if (animation_event_crosses_frame_candidate_00543460(t, 0, frame, speed) && t->act[0] != 3 && t->act[0] != 4) {
-        attach_contact_descriptor_from_three_banks_to_owner_packet(t, sound, 1);
+void start_bank_sound_unless_action_3_or_4(s32 frame, Thing *t, s32 sound, f32 speed) {
+    if (Motion_PassesFrame(t, 0, frame, speed) && t->act[0] != 3 && t->act[0] != 4) {
+        Sound_StartFromBank(t, sound, 1);
     }
 }
 
@@ -292,7 +285,7 @@ void crossing_gated_descriptor_update_excluding_actions3_and4_candidate(s32 fram
    Both games. */
 void Enemy_PlaySoundAtPointAtFrame(s32 frame, Thing *t, f32 *pos, s32 sound,
     s32 range, f32 speed) {
-    if (animation_event_crosses_frame_candidate_00543460(t, 0, frame, speed)) {
+    if (Motion_PassesFrame(t, 0, frame, speed)) {
         if (range > 1) {
             sound += (random_number(1) & 0xFFFF) % range;
         }

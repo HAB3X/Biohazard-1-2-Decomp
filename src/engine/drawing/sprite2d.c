@@ -9,17 +9,11 @@
 #include "sprite2d.h"
 #include "fltex.h"
 #include "vu0.h"
+#include "engine_memory_decls.h"
+#include "engine_drawing_decls.h"
+#include "sprite2d_decls.h"
 
-s32 DmaQueue_AddChain(s32 mode, u32 entry, u32 *tag, DmaQueue *q);
-u32 flPS2GetSystemTmpBuff(u32 size, s32 align);
 
-void flPS2_Mem_move16_16A(u128 *src, u128 *dst, s32 n);   /* copy n quadwords (assembly) */
-
-extern s32 flHeight;
-extern s32 flWidth;
-extern s32 gScreenOffsetX[]; /* the screen's x offset */
-extern s32 gScreenOffsetY[]; /* and y */
-extern f32 gSysZMax[]; /* (an array: read absolutely) */
 /* flPs2State.zMax read straight from its address (not through the structure's base), as the screen
    primitives below do. */
 #define ZMAX_ABS (*(f32 *)&flPs2State.zMax)
@@ -113,16 +107,10 @@ u32 gScreenTexturedTrianglePacket[24] = {
     0x00000153U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
     0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
 };
-extern u16 D_0023BAA8;      /* the current texture */
-extern f32 gProjViewportMatrix[];    /* the third of the three matrices a 3D point goes through */
 
 s32 flPS2psAddQueue(u32 *pkt);
 u32 convert_color_to_half_intensity(u32 c, s32 alphaOnly);
-s16 flPS2ConvScreenX(s16 x);
 s16 flPS2ConvScreenY(s16 y);
-f32 flPS2ConvScreenFX(f32 x);
-f32 flPS2ConvScreenFY(f32 y);
-f32 flPS2ConvScreenFZ(f32 z);
 void flPS2CheckUV(s16 *t, u16 *u, u16 *v);
 
 /* RGBAQ from a 0xAARRGGBB colour and Q's bits. */

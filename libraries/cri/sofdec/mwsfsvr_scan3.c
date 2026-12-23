@@ -7,13 +7,13 @@
 
 int mwPlyExecSvrHndl(MwsfdPly *ply);
 int MWSFSVM_Unlock(int *flag);
-void mwsfsvr_CallPreSvr(void);
-void mwsfsvr_CallPostSvr(void);
+void mwsfsvr_ExecCbFnDecSvrTop(void);
+void mwsfsvr_ExecCbFnDecSvrEnd(void);
 
 /* One run of the server: every player's step, between the two registered functions. Nothing when a run is already going
    on. Returns whether Sofdec has more to do. */
-// src: DW4 src/cri/mwsfsvr.c mwsfsvr_ExecServer
-int mwsfsvr_ExecServer(void *obj) {
+// src: DW4 src/cri/mwsfsvr.c MWSFSVR_DecodeServer
+int MWSFSVR_DecodeServer(void *obj) {
     MwsfdWork *work;
     MwsfdPly *ply;
     int i;
@@ -27,7 +27,7 @@ int mwsfsvr_ExecServer(void *obj) {
         return 0;
     }
     ply = work->ply;
-    mwsfsvr_CallPreSvr();
+    mwsfsvr_ExecCbFnDecSvrTop();
     for (i = MWSFD_NPLY - 1; i >= 0; i--) {
         if (ply != 0) {
             mwPlyExecSvrHndl(ply);
@@ -35,7 +35,7 @@ int mwsfsvr_ExecServer(void *obj) {
         ply++;
     }
     MWSFSVR_SetMwsfdSvrFlg(0);
-    result = SFD_IsSvrDone() != 1;
-    mwsfsvr_CallPostSvr();
+    result = SFD_IsSvrWait() != 1;
+    mwsfsvr_ExecCbFnDecSvrEnd();
     return result;
 }

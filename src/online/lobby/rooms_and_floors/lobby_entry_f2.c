@@ -4,46 +4,17 @@
 #include "capcom/types_4.h"
 #include "netwk_f2.h"
 #include "options.h"
+#include "collection_f2.h"
+#include "keyboard_functions.h"
+#include "lobby_accounts_and_records_decls.h"
+#include "online_lobby_rooms_and_floors_decls.h"
+#include "lobby_rooms_and_floors_f2_decls.h"
+#include "lobby_entry_f2_decls.h"
 
 /* a downloaded file as cnLBS_Get_FileDownloadInfo lists it */
-typedef struct {
-    u32 size;                       /* 0x0 */
-    u32 unk4;
-    u8 *data;                       /* 0x8 */
-} F2DownloadFile;
 
-extern u8 gLobbyArea[];
-extern NetF2Work gNetFront;
-extern u8 ClassInfo_by39[];
-extern char **D_005DCD94[];
-extern char f2_D_005EC130[];
-extern F2DownloadFile f2_D_005FF660[];
-
-void start_request_timeout(void);
-s32 wait_request_or_leave(void);
-void func_00559DC0(s32, s32, void *);
-void LobbyList_TakeAnswerTexts();
-s32 cnLbc_CheckInFloorOrder(s32);
-void cnLBS_LobbyEntry(u16, void *);
-void handle_lobby_enter_answer();
-void create_modal_for_tagged_text(s32, char *);
-void request_modal_close_by_id_or_all_marker(s32);
-s32 input_pressed(s32);
-void request_bank12_sound_by_event(s32);
-void SoftKeyboard_exit(void);
-void ui_draw_set_color(s32);
-void ui_draw_set_size(s32);
-void draw_lobby_text(s32 x, s32 y, s8 align, void *s);
-int sprintf(char *, const char *, ...);
-/* Declared without a parameter list, as in lbnet_proto.h: net_party.c defines it with no parameters, but this call
-   passes 1 (the original loads it), which only an unprototyped declaration allows. */
-void cnLBS_AnswerAdminMessage();
-void async_request_begin(u32, void *);
-void advance_download_sub_step();
-s32 PlazaTable_IsEntryChanged(s32);
+void Lbs_RefreshLobbyList(s32, s32, void *);
 void cnLBS_Get_FileDownloadInfo(u8 *, F2DownloadFile **);
-void *memset(void *, int, unsigned int);
-void *memcpy(void *, const void *, unsigned int);
 void Download_KeepFiles(NetF2Work *);
 
 /* Screen step: asks the server for the plaza, enters the lobby the floor order names, shows the server's message
@@ -54,7 +25,7 @@ void Lobby_StepEnter(NetF2Work *w) {
     case 0:
         start_request_timeout();
         w->request = 7;
-        func_00559DC0(0, 0xB, LobbyList_TakeAnswerTexts);
+        Lbs_RefreshLobbyList(0, 0xB, LobbyList_TakeAnswerTexts);
         w->step2++;
         w->unk98A = 0;
         break;
@@ -91,7 +62,7 @@ void Lobby_StepEnter(NetF2Work *w) {
 /* Notice step: shows message 1, then counts down 300 frames (ten seconds) printing the seconds left, then moves on.
    File 2 only. */
 void Notice_StepCountdown(NetF2Work *w) {
-    char buf[0x20];
+    char buf[32];
 
     switch (w->unk79CF) {
     case 0:

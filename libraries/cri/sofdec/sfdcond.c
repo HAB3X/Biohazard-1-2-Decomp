@@ -19,7 +19,7 @@ int SFD_GetSvrStat(void) {
 int SFD_GetHnStat(void *sfd) {
     SfdPly *hn = sfd;
     if (SFLIB_CheckHn(hn) != 0) {
-        sfd_ReportError(0, 0xFF000111);
+        SFLIB_SetErr(0, 0xFF000111);
     }
     return hn->stat;
 }
@@ -34,7 +34,7 @@ int SFD_SetCond(void *sfd, int index, int value) {
         sfd_lib.cond[index] = value;
     } else {
         if (SFLIB_CheckHn(hn) != 0) {
-            return sfd_ReportError(0, 0xFF000112);
+            return SFLIB_SetErr(0, 0xFF000112);
         }
         SFSET_SetCond(hn, index, value);
         sfset_SetUsrCond(hn, index, value);
@@ -75,7 +75,7 @@ int SFD_GetCond(void *sfd, int index, int *out) {
         *out = sfd_lib.cond[index];
     } else {
         if (SFLIB_CheckHn(hn) != 0) {
-            return sfd_ReportError(0, 0xFF000113);
+            return SFLIB_SetErr(0, 0xFF000113);
         }
         *out = SFSET_GetCond(hn, index);
     }
@@ -88,7 +88,7 @@ int SFD_GetMvInf(void *sfd, SfdMvInf *out) {
     SfdPly *hn = sfd;
     int r = SFLIB_CheckHn(hn);
     if (r != 0) {
-        return sfd_ReportError(0, 0xFF000114);
+        return SFLIB_SetErr(0, 0xFF000114);
     }
     *out = hn->mvInf;
     return r;
@@ -99,7 +99,7 @@ int SFD_GetMvInf(void *sfd, SfdMvInf *out) {
 int SFD_GetTrHn(void *sfd, int index, int *out) {
     SfdPly *hn = sfd;
     if (SFLIB_CheckHn(hn) != 0) {
-        return sfd_ReportError(0, 0xFF000117);
+        return SFLIB_SetErr(0, 0xFF000117);
     }
     SFSET_GetTrHn(hn, index, out);
     return 0;
@@ -109,7 +109,7 @@ int SFD_GetTrHn(void *sfd, int index, int *out) {
 // src: DW4 src/cri/sfdcond.c SFD_GetSofdecHeader
 int SFD_GetSofdecHeader(SfdPly *hn, char **data, int *size) {
     if (SFLIB_CheckHn(hn) != 0) {
-        return sfd_ReportError(0, 0xFF00011C);
+        return SFLIB_SetErr(0, 0xFF00011C);
     }
     if (hn->hdr.valid != 0) {
         *data = hn->hdr.data;

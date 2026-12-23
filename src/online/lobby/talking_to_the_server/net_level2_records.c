@@ -1,4 +1,4 @@
-/* BOTH GAMES | online > lobby > talking to the server > net_level2_records.c */
+/* FILE 1 JP/US + FILE 2 ONLY | online > lobby > talking to the server > net_level2_records.c */
 /* NETWK.BIN: asking whether a room's password may be changed, and the start of a rule's answer.
  *
  * From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/net_level2_records.c. */
@@ -9,12 +9,11 @@
 #define gLobbyNet CnetSys_w
 #include "capcom/lobby_net.h"
 
-s32 __cnet_SendReq_RoomPasswordPermission(u16 id);
 
 /* cnLBS_Read_RoomPasswordPermission: lobby server request, read room password permission.
    Asks whether the room's password may be changed; onReply gets the answer. Returns the request's slot, -1 if none is
    free.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x00716950
 // src: MH1 0x005A5CF0
 s32 cnLBS_Read_RoomPasswordPermission(s32 id, void (*onReply)(NetMsg, NetMsg *)) {
@@ -29,7 +28,7 @@ s32 cnLBS_Read_RoomPasswordPermission(s32 id, void (*onReply)(NetMsg, NetMsg *))
 }
 
 /* Reads the message received as a rule's number and one of its choices; *rest is what follows.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x00717B40
 // src: MH1 0x005A9130
 void __cnet_Recv_RuleControl(u8 *rule, u8 *choice, u8 **rest) {

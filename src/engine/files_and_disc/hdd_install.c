@@ -3,42 +3,14 @@
    it creates the game's partition and copies the files in gHddInstallFiles. */
 #include "task.h"
 #include "options.h"
+#include "kernel.h"
+#include "netwk_lobby_screens.h"
+#include "engine_files_and_disc_decls.h"
+#include "engine_files_and_disc_file_types.h"
 
-typedef struct HddFile {
-    char *name;         /* 0x0 */
-    s32 discSize;       /* 0x4 */
-    s32 hddSize;        /* 0x8 */
-} HddFile;
 
-/* The install job: one step of gHddInstallSteps a frame, by step. */
-typedef struct {
-    s32 step;           /* 0x00 */
-    s32 copyStep;       /* 0x04: step within the copy of one file: open, copy a block, close */
-    s32 result;         /* 0x08: 1 busy, 0 done, else an error */
-    u8 *buffer;         /* 0x0C: work buffer, right after the job */
-    s32 clusterSize;    /* 0x10: the partition's cluster size in bytes */
-    s32 blockSize;      /* 0x14: bytes copied a call */
-    HddFile *files;     /* 0x18 */
-    s32 count;          /* 0x1C: files */
-    s32 sectors;        /* 0x20: sectors the files need */
-    s32 file;           /* 0x24: the file being copied */
-    s32 srcFd;          /* 0x28: the file read from, on the disc */
-    s32 dstFd;          /* 0x2C: the file written to, on the HDD */
-    s32 bytesDone;      /* 0x30: bytes done of this file; before the copy, hddrc.bin's size */
-    s32 clusterBytes;   /* 0x34: bytes done in all, counted in whole clusters */
-    f32 percent;        /* 0x38: percentage done */
-    u8 *resData;        /* 0x3C: gcres.bin, loaded after hddrc.bin */
-    s32 resSize;        /* 0x40: its size */
-} HddJob;               /* 0x44 */
+              /* 0x44 */
 
-/* One partition size the HDD can hold. */
-typedef struct {
-    s32 have;           /* 0x00: partitions of this size on the HDD */
-    s32 canAdd;         /* 0x04: one more fits in the free space */
-    u32 total;          /* 0x08: both */
-    u32 sectors;        /* 0x0C */
-    char name[0x10];    /* 0x10: the size as hdd0: takes it, "128M" or "2G" */
-} HddPartSize;
 
 /* sceDread's entry (the fields used) */
 typedef struct {
@@ -78,28 +50,16 @@ extern u32 *gHddInstallMessages[];   /* messages */
 s32 sceOpen(const char *name, s32 flag, ...);
 s32 sceClose(s32 fd);
 s32 sceLseek(s32 fd, s32 offset, s32 whence);
-s32 sceRead(s32 fd, void *buf, s32 size);
 s32 sceWrite(s32 fd, const void *buf, s32 size);
 s32 sceMkdir(const char *name, s32 mode);
 s32 sceFormat(const char *name, const char *blockdev, void *arg, s32 len);
 s32 sceIoctl2(s32 fd, s32 cmd, void *arg, u32 arglen, void *buf, u32 buflen);
-s32 sceDevctl(const char *name, s32 cmd, void *arg, u32 arglen, void *buf, u32 buflen);
 s32 sceDopen(const char *name);
-s32 sceDread(s32 fd, IoDirent *buf);
+s32 sceDread(s32 fd, void *buf);
 s32 sceDclose(s32 fd);
-u32 strlen(const char *s);
-char *strcpy(char *dst, const char *src);
-void build_disc_path(char *dst, const char *name);
-void build_hdd_file_path(char *dst, const char *name);
-void build_partition_name(char *dst, const char *name, s32 key);
-s32 delete_hdd_partition(void);
-s32 delete_game_partition(void);
-s32 mount_hdd_partition_pfs0(s32 mode);
-s32 unmount_pfs0(void);
 void set_active_font_draw_order(s32 z);
 void set_font_square_size(s32 size);
 void set_active_font_palette_index(s32 clut);
-void switch_file_source_hdd_or_disc(s32 install);
 void draw_message_line_list(u32 *msg, s32 x, s32 y);
 void latch_hdd_install_error(HddJob *job, s32 err);
 void abort_hdd_install(HddJob *job, s32 err);

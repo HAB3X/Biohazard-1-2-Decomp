@@ -8,20 +8,13 @@
 #include "netwk_browser.h"
 #include "capcom/lbnet_proto.h"
 #include "netwk_f2_screens.h"
+#include "online_lobby_decls.h"
+#include "online_lobby_menus_decls.h"
+#include "online_lobby_rooms_and_floors_decls.h"
+#include "room_entry_f2_decls.h"
 
-void NetFront_ResetBackground();
-extern volatile s16 D_0062E234[];  /* match: read again for each member */
-extern s16 D_0062E23C[];
-extern u8 D_00306645[], D_005FFF42[];
-void build_play_statistics();
-void func_00555FB0(NetMiniData *, s32, void *);
-void on_user_mini_data_answer(NetResult res);
-void on_room_entry_answer(NetResult res);
-s32 guard_selected_room_status(void);
-void Room_RequestLists(void);
-void func_0055B020(void *);
-void func_005D2F90(NetResult res);
-void func_005D2D10(NetResult res);
+void PersonalData_RequestSendF2(NetMiniData *, s32, void *);
+void Room_RequestLeave(void *);
 
 /* The entries of the list the room is made from (NetListView's, whose kind and sub are read as s8 here). */
 typedef struct {
@@ -29,13 +22,6 @@ typedef struct {
     s8 kind;                    /* 0x2 */
     s8 sub;                     /* 0x3 */
 } F2Pick;
-
-void Room_StepReadMembers();
-void Room_StepStartChoice();
-void Room_StepReturnToPlaza();
-void Room_StepLeave();
-void RoomSlots_DrawMember(NetWidget *);
-void RoomSlots_DrawBlinkMark(NetWidget *);
 
 /* Closes the user search and restarts the page it was opened from: from its first step (how 0) or at its step 6
    (how 1). No call passes how 2, which sets unkE 3 and clears the row cursor (unk8FF).
@@ -88,6 +74,10 @@ void RoomEntry_Restart(NetF2Work *work, s32 how) {
     work->unk13F7 = 0;
 }
 
+#ifdef NON_MATCHING /* Room_StepMakeAndEnter: 140 instructions for 144: the game reads the picked index D_0062E234 again
+   for the second member; that came only from declaring it volatile in room_entry_f2_decls.h, and the other files read
+   it plain. It matches when D_0062E234 is declared with a size over 8 bytes (s16[8]), but the next global starts 4
+   bytes on (D_0062E238), so nothing yet shows such an object. */
 /* File 2's steps for making and entering a room: sends the room's settings, enters it, waits for the answer, then
    asks for the match entry and the room's place.
    File 2 only. */
@@ -99,14 +89,14 @@ void Room_StepMakeAndEnter(NetFrontWork *w) {
     case 0:
         start_request_timeout();
         w->awaitedRequest = 0xD;
-        room = (NetMiniData *)((u8 *)w + 0x1C40);
+        room = (NetMiniData *)((NetF2Work *)w)->mini;
         memset(room, 0, sizeof(NetMiniData));
         build_play_statistics(room);
         room->id = D_0062E23C[0];
         room->kind = ((F2Pick *)w->unk18)[D_0062E234[0]].kind;
         room->sub = ((F2Pick *)w->unk18)[D_0062E234[0]].sub;
         room->scenario = D_00306645[0];
-        func_00555FB0(room, sizeof(NetMiniData), on_user_mini_data_answer);
+        PersonalData_RequestSendF2(room, sizeof(NetMiniData), on_user_mini_data_answer);
         w->step3++;
         w->unk456 = 0;
         break;
@@ -146,16 +136,17 @@ void Room_StepMakeAndEnter(NetFrontWork *w) {
         n = cnLbc_CheckInFloorOrder(2);
         n--;
         w->unk97C[n] = 1;
-        func_0055B020(func_005D2F90);
+        Room_RequestLeave(RoomLeave_OnResult);
         break;
     case 7:
         w->step3++;
         start_request_timeout();
         w->awaitedRequest = 9;
-        cnLBS_Read_RoomAllocation(0, 0xB7, func_005D2D10);
+        cnLBS_Read_RoomAllocation(0, 0xB7, PlazaListShort_OnResult);
         break;
     }
 }
+#endif
 
 /* Runs the step of the wait in a room: reading the members, the start choice, going back to the plaza, leaving.
    File 2 only. */
@@ -206,7 +197,7 @@ void Room_TakeEnterLevelsAnswer(NetResult res) {
 
 /* Makes the room screen's widgets for owner: one, then two numbered ones.
    File 2 only. */
-void room_ui_build_tasks(void *owner) {
+void Room_UiBuildTasks(void *owner) {
     NetWidget *w;
     s32 i;
 

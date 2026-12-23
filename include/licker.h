@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > licker.h */
 #ifndef LICKER_H
 #define LICKER_H
 
@@ -8,7 +9,7 @@
 #include "model.h"
 #include "vu0.h"
 
-typedef struct HitThing HitThing;
+typedef struct HitEnemy HitEnemy;
 
 typedef struct {
     u8 pad0[0xC];
@@ -50,30 +51,30 @@ extern Vec3 D_006DBD50;
 extern f32 D_00239E80;
 extern f32 D_00239E14;
 
-void activate_actor_animation_track_banks(DrawObjFull *o);
+void Actor_SetTrackRestartMarks(DrawObjFull *o);
 void PointToPoint(f32 *out, f32 *a, f32 *b);
-void func_003404F0(f32 *out, const f32 *a, const f32 *b);
+void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 void Vec3_Scale(f32 *out, const f32 *in, f32 scale);
-s16 func_00346C50(const f32 *from, const f32 *to);
+s16 Geom_HeadingTo(const f32 *a, const f32 *b);
 s16 Licker_ProbeSurfaces(Thing *t, Vec3 *outNormal, Vec3 *outHit);
-void Char_BounceHeadingOffWall(Thing *t, f32 *vec);
+void Char_BounceHeadingOffWall(Actor *t, f32 *vec);
 #ifdef VERSION_F2
-void request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(Thing *t, s32 motion, f32 start);
-void transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005FC950(Thing *t, u8 act, u8 step);
+void Licker_SetMotionF2(Thing *t, s32 motion, f32 start);
+void Licker_StartActionSavingOld(Thing *t, u8 act, u8 step);
 /* File 2 only. */
 static inline void Licker_RequestMotion(Thing *t, s32 motion, f32 start) {
-    request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40(t, motion, start);
+    Licker_SetMotionF2(t, motion, start);
 }
 /* File 2 only. */
 static inline void Licker_SetAction(Thing *t, s32 act, s32 step) {
-    transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005FC950(t, act, step);
+    Licker_StartActionSavingOld(t, act, step);
 }
 #else
-void request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(Thing *t, s32 motion, f32 start);
+void Licker_SetMotion(Thing *t, s32 motion, f32 start);
 void Licker_ChangeAction(Thing *t, s32 act, s32 step);
 /* File 1 only. */
 static inline void Licker_RequestMotion(Thing *t, s32 motion, f32 start) {
-    request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(t, motion, start);
+    Licker_SetMotion(t, motion, start);
 }
 /* File 1 only. */
 static inline void Licker_SetAction(Thing *t, s32 act, s32 step) {
@@ -82,14 +83,14 @@ static inline void Licker_SetAction(Thing *t, s32 act, s32 step) {
 #endif
 void Licker_StartFall(Thing *t, f32 height, f32 speed);
 void Licker_LeaveRestingPoseStep(Thing *t);
-s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
+s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 
 f32 Coll_GetFloorHeight(f32 *pos, u8 *kind, s32 want);
 void flCalcTransSISub(FlBone *bone, f32 *parent, f32 sx, f32 sy, f32 sz);
-void func_00340310(s32 rx, s32 ry, s32 rz, Mat44 *m);
+void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 
 void Licker_TurnToSurface(Thing *t);
-void Licker_StepHeadTrack(Thing *t, s16 *angles);
+void Licker_StepHeadTrack(Actor *t, s16 *angles);
 void Licker_PitchToSlope(Thing *t);
 typedef struct {
     u8 pad0[VER(0xBA0, 0xBB8)];
@@ -109,8 +110,8 @@ typedef struct {
 } LickerHeadCycleView;
 
 u16 random_number(s32 n);
-s8 test_actor_and_related_flag176_bit_zero_candidate(Thing *t);
-s32 Thing_IsPlayerHidden(Thing *t, s8 player);
+s8 test_actor_target_floor_bit_clear(Thing *t);
+u8 Enemy_IsPlayerHidden(Thing *t, s8 player);
 
 void Licker_RecoilAndFall(Thing *t);
 /* match: empty parameter list accepts Thing * or DrawObjFull * across reactions.c and licker_7.c. */

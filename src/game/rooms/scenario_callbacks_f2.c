@@ -14,7 +14,7 @@ ScenarioTask D_0074ECF0[4] = {
 ScenarioTask D_00750ED0[3] = {
     (ScenarioTask)start_room_scenario_sound,
     func_00713770,
-    func_00713A40,
+    task_announce_when_flag_22F_up,
 };
 
 /* Desperate Times */

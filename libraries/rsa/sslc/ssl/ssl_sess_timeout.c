@@ -1,5 +1,5 @@
-// cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > ssl > ssl_sess_timeout.c */
+// cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > ssl > ssl_sess_timeout.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, the SSL protocol (ssl_sess.c).
    timeout: removes one cached session that expired before the flush time. */
 
@@ -84,6 +84,7 @@ typedef struct timeout_param_st {
     LHASH *cache;
 } TIMEOUT_PARAM;
 
+/* Removes one cached session that expired before the flush time. */
 // src: OPENBN ref/sslc-2.1.0/ssl/ssl_sess.c timeout
 void timeout(s, p) SSL_SESSION *s;
 TIMEOUT_PARAM *p;
@@ -105,9 +106,12 @@ TIMEOUT_PARAM *p;
         if (p->ctx->remove_session_cb != NULL) {
             p->ctx->remove_session_cb(p->ctx, s);
         }
-        do {
-            SSL_SESSION_free(s);
-        } while (0); /* match: a loop keeps the call from ending in a jump */
+        SSL_SESSION_free(s);
+        /* match: a dead clearing store after the call (lead ruling 2026-12-23). This compiler turns a call into a
+           jump (a tail call) while it makes the first instruction list, and only when no statement at all follows
+           the call; its first pass dump (-da) already shows the choice. The game calls and returns, so the
+           original had a statement here that left no code. The reference text has none (5 words differ). */
+        s = NULL;
     }
 }
 

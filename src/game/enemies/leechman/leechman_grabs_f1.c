@@ -8,7 +8,7 @@
 #include "leechman.h"
 #include "vu0.h"
 
-s32 test_actor_and_related_flag176_bit_zero_candidate(Thing *t);
+s32 test_actor_target_floor_bit_clear(Thing *t);
 
 /* Whether its target is within 100, can be attacked, and both stand on ordinary floors (bit 0 of their ids clear). */
 
@@ -43,7 +43,7 @@ static inline void Leechman_Grab(Thing *t, const Vec3 *offset, s32 motion) {
             t->pos[0] += grab->delta.x;
             t->pos[2] += grab->delta.z;
         }
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             t->act[2]++;
             t->timer1 = 4;
             t->timer3 = 0;
@@ -59,7 +59,7 @@ static inline void Leechman_Grab(Thing *t, const Vec3 *offset, s32 motion) {
         t->timer3++;
         break;
     case 3:
-        if (!(s8)test_actor_and_related_flag176_bit_zero_candidate(t)) {
+        if (!(s8)test_actor_target_floor_bit_clear(t)) {
             t->act[2] = 5;
             held->grabAnswer = 0x63;
             Leechman_PlayMotion(t, motion + 3, 0.0f);
@@ -70,7 +70,7 @@ static inline void Leechman_Grab(Thing *t, const Vec3 *offset, s32 motion) {
             Leechman_PlayMotion(t, motion + 3, 0.0f);
             break;
         }
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             if (--t->timer1 <= 0) {
                 t->act[2]++;
                 held->grabAnswer = 0x63;
@@ -85,7 +85,7 @@ static inline void Leechman_Grab(Thing *t, const Vec3 *offset, s32 motion) {
         break;
     case 5:
         t->moveFlags &= ~0x20;
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             Leechman_ChooseAction(t);
         }
         break;
@@ -128,7 +128,7 @@ void Leechman_ReactToHit(Thing *t) {
         }
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate((DrawObjFull *)t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f) > 0) {
             switch (hit->hitWhere & 3) {
             case 0:
                 Leechman_StartAction(t, 4, 0);

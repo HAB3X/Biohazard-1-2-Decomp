@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* BOTH GAMES | libraries > rsa > rcom > func_00BC0778.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > func_00BC0778.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
    R_locked_add: adds to a shared counter under a lock, or through the application's add callback; -1 when locking
    fails.

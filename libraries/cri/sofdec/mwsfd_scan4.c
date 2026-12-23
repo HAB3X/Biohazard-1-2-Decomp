@@ -15,9 +15,9 @@ void MWSFSVM_EntryIdleFunc(SvmSvrFunc fn, void *obj);
 /* Registers the library's vertical sync, main and idle functions with the Sofdec server. */
 // src: DW4 src/cri/mwsfd.c mwsflib_SetSvrFunc
 void mwsflib_SetSvrFunc(MwsfdInitPrm *iprm) {
-    MWSFSVM_EntryIdVfunc(2, mwsfsvr_VsyncSvr, 0);
-    MWSFSVM_EntryMainFunc(mwsfsvr_MainSvr, 0);
-    MWSFSVM_EntryIdleFunc(mwsfsvr_IdleSvr, 0);
+    MWSFSVM_EntryIdVfunc(2, MWSFSVR_VsyncThrdProc, 0);
+    MWSFSVM_EntryMainFunc(MWSFSVR_MainThrdProc, 0);
+    MWSFSVM_EntryIdleFunc(MWSFSVR_IdleThrdProc, 0);
 }
 
 /* Counts a user out; with the last one, ends every player in use and the libraries under it. */

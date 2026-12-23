@@ -5,53 +5,18 @@
 #include "capcom/types_4.h"
 #include "netwk_widget.h"
 #include "netwk_f2.h"
+#include "collection_f2.h"
+#include "netwk_f2_screens.h"
+#include "engine_text_decls.h"
+#include "online_lobby_decls.h"
+#include "online_lobby_menus_decls.h"
+#include "lobby_rooms_and_floors_f2_decls.h"
+#include "plaza_menu_f2_decls.h"
 
-typedef struct { s16 pic; s16 unk2; s16 unk4; } F2DetailDef;
-typedef struct { char id[8]; s8 on; u8 unk9; s16 frames; } F2Mark; /* 0xC */
-
-extern u8 D_0062EBB0[];
-extern u8 gLobbyFloor[], gLobbyArea[];
-extern u16 D_0062B672[];
-extern u16 f2_D_005E8170[][2], f2_D_005E8172[][2];
-extern u16 D_005E81D0[], D_005E81E8[], D_005E81F8[], D_005E8218[];
-extern s16 D_005E8208[];
-extern char f2_D_005F8E08[], f2_D_005F8E10[];  /* "%4d人" ("%4d people"), "???" */
-extern s8 gNetFront[];
-extern s8 D_0062E777[];
-extern u16 D_0062DCBE[];
-extern u8 D_0024B480[8];
-extern u8 ClassInfo_by39[];
-extern F2DetailDef D_005E8150[3];
-extern NetListLine *D_005DC700[];
-extern char f2_D_005F8DF8[];
-extern F2Mark f2_D_006AE420[50];
-char *func_001C1EC0(u8);
-NetWidget *allocate_first_free_overlay_callback(void);
-void release_overlay_callback_record(NetWidget *);
 void Panel_StartRow(s32, s32, s8 *);
 void PlazaMenu_DrawLobbyTab();
-void LobbyList_DrawCursor(NetWidget *);
-void Panel_Setup();
-void spawn_room_header_widget(s32);
-void spawn_clock_widget(void);
-void enable_special_black_overlay_pass(void);
-void ui_draw_set_size(s32);
-void ui_draw_set_color(s32);
-void draw_lobby_text(s32 x, s32 y, s8 align, void *s);
-void PlazaList_ReadPlayerCounts(u8, u16 *);
-int sprintf(char *, const char *, ...);
-void func_005A3680(s32);
-void LobbyListScreen_Open(NetF2Work *);
-void Mailbox_Open(NetF2Work *);
-void FriendPage_Open(NetF2Work *);
-void PlayerList_Reset(NetF2Work *);
-void UserSearch_OpenFromMenu(NetF2Work *);
-void MenuScreen_Open(NetF2Work *);
-void PersonalData_Open(NetF2Work *);
 s32 find_first_name_row(NetF2Friend *, s32, F2Mark *);
 s32 FriendTimers_Find(F2Mark *, NetF2Friend *);
-void *memset(void *, int, unsigned int);
-void *memcpy(void *, const void *, unsigned int);
 void PlazaMenu_DrawPlayerCounts(NetWidget *w);
 
 /* Takes the menu choice: row 0 asks the server to enter the first lobby; the other lobby rows go to
@@ -67,12 +32,12 @@ void PlazaMenu_TakeChoice(NetF2Work *w) {
         w->step3 = 0;
         return;
     }
-    n = D_0062DCBE[0];
+    n = gLobbyCount[0];
     if (n > 6) {
         n = 6;
     }
     if ((s8)w->menuCursor < n) {
-        w->unk6 = D_0024B480[(s8)w->menuCursor];
+        w->unk6 = gLobbyRowScenarios[(s8)w->menuCursor];
         w->picks = w->menuCursor;
         LobbyListScreen_Open(w);
     } else {
@@ -159,7 +124,7 @@ void PlazaMenu_Build(NetF2Work *w) {
 /* Widget task: the first widget prints the plaza's two player counts, the second is shown on screens 2 and 14.
    File 2 only. */
 void PlazaMenu_DrawPlayerCounts(NetWidget *w) {
-    char buf[0x5C];
+    char buf[92];
     s32 k;
     u16 score[2];
 
@@ -176,7 +141,7 @@ void PlazaMenu_DrawPlayerCounts(NetWidget *w) {
             PlazaList_ReadPlayerCounts(ClassInfo_by39[0], score);
             sprintf(buf, f2_D_005F8DF8, score[0], l[0].text, l[1].text, score[1], l[0].text);
             draw_lobby_text(l->x, l->y, l->align, buf);
-            func_005A3680(0);
+            ChatWindow_DrawRowsF2(0);
         } else if ((u8)k == 1) {
             if (D_0062E777[0] == 0 && (gNetFront[0] == 2 || gNetFront[0] == 0xE)) {
                 w->drawn = 1;
@@ -197,7 +162,7 @@ void PlazaMenu_DrawPlayerCounts(NetWidget *w) {
    text. Tab 6 shows whether there is received mail; tabs 7 to 11 are only drawn.
    File 2 only. */
 void PlazaMenu_DrawLobbyTab(NetWidget *w) {
-    char buf[0x40];
+    char buf[64];
     s32 i;
     s32 n;
 
@@ -223,7 +188,7 @@ void PlazaMenu_DrawLobbyTab(NetWidget *w) {
             }
         }
         if (w->unk3 < 6) {
-            if (D_0024B480[w->unk3] != 0xFF && D_0024B480[w->unk3] != 0) {
+            if (gLobbyRowScenarios[w->unk3] != 0xFF && gLobbyRowScenarios[w->unk3] != 0) {
                 if (gLobbyFloor[0] != 0 && gLobbyArea[0] - 1 == w->unk3) {
                     w->x = D_005E8208[w->unk3] + 6;
                     w->y = 0x146;
@@ -248,7 +213,7 @@ void PlazaMenu_DrawLobbyTab(NetWidget *w) {
                         ui_draw_set_size(0x12);
                         ui_draw_set_color(0);
                         if (gLobbyArea[0] - 1 != w->unk3) {
-                            draw_lobby_text(D_005E8218[w->unk3], 0x172, 0, func_001C1EC0(D_0024B480[w->unk3]));
+                            draw_lobby_text(D_005E8218[w->unk3], 0x172, 0, func_001C1EC0(gLobbyRowScenarios[w->unk3]));
                         } else {
                             draw_lobby_text(D_005E8218[w->unk3], 0x172, 0, f2_D_005F8E10);
                         }

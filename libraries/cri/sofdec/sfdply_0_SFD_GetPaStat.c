@@ -9,7 +9,7 @@
 int SFD_GetPaStat(void *sfd) {
     SfdPly *h = sfd;
     if (SFLIB_CheckHn(h) != 0) {
-        sfd_ReportError(0, 0xFF000141);
+        SFLIB_SetErr(0, 0xFF000141);
         return 0;
     }
     return h->pause;

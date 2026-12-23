@@ -12,12 +12,11 @@
 #include "vu0.h"
 #include "crow.h"
 #include "enemy_update.h"
+#include "motionm.h"
+#include "severed_arms.h"
 
-s32 Thing_PickTarget(Thing *t, s32 a);
-void activate_actor_animation_track_banks(void *o);   /* a DrawObjFull or a Thing */
-s8 tick_actor_animation_tracks_candidate(void *o, f32 speed);   /* a DrawObjFull or a Thing */
-void func_3404F0(f32 *out, f32 *a, f32 *b);
-f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
+s8 Actor_AdvanceMotionTracks(void *o, f32 speed);   /* a DrawObjFull or a Thing */
+void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 
 /* Action 1, step 3: plays motion 3 once, then picks the next step, or waits and goes for a target that has come within
    250 units.
@@ -29,16 +28,16 @@ void Crow_MoveStep3(Thing *o) {
     case 0:
         o->act[2]++;
         Crow_SetMotion(o, 3, 0.0f);
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         break;
     case 1:
         if (o->timer3 != 0) {
             Crow_TakeOffOrChooseNextStep(o);
-        } else if (tick_actor_animation_tracks_candidate(o, 1.0f) == 2) {
+        } else if (Actor_AdvanceMotionTracks(o, 1.0f) == 2) {
             Crow_ChooseNextMoveStep(o);
-        } else if (Thing_PickTarget(o, 250)) {
+        } else if (Enemy_PickTarget(o, 250)) {
             o->act[2]++;
-            o->timer0 = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(o->waitRow);
+            o->timer0 = Enemy_RollWaitFrames(o->waitRow);
         }
         break;
     case 2:
@@ -48,14 +47,14 @@ void Crow_MoveStep3(Thing *o) {
             t = o->timer0 - 1;
             o->timer0 = t;
             if (t < 0) {
-                if (Thing_PickTarget(o, 250)) {
+                if (Enemy_PickTarget(o, 250)) {
                     Crow_TakeOffOrChooseNextStep(o);
                 } else {
                     o->act[2] = 1;
                 }
             }
         }
-        tick_actor_animation_tracks_candidate(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f);
         break;
     }
 }
@@ -69,16 +68,16 @@ void Crow_MoveStep4(Thing *o) {
     case 0:
         o->act[2]++;
         Crow_SetMotion(o, 4, 0.0f);
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         break;
     case 1:
         if (o->timer3 != 0) {
             Crow_TakeOffOrChooseNextStep(o);
-        } else if (tick_actor_animation_tracks_candidate(o, 1.0f) == 2) {
+        } else if (Actor_AdvanceMotionTracks(o, 1.0f) == 2) {
             Crow_ChooseNextMoveStep(o);
-        } else if (Thing_PickTarget(o, 250)) {
+        } else if (Enemy_PickTarget(o, 250)) {
             o->act[2]++;
-            o->timer0 = sample_factor_scaled_actor_timer_from_eight_value_row_candidate(o->waitRow);
+            o->timer0 = Enemy_RollWaitFrames(o->waitRow);
         }
         break;
     case 2:
@@ -88,14 +87,14 @@ void Crow_MoveStep4(Thing *o) {
             t = o->timer0 - 1;
             o->timer0 = t;
             if (t < 0) {
-                if (Thing_PickTarget(o, 250)) {
+                if (Enemy_PickTarget(o, 250)) {
                     Crow_TakeOffOrChooseNextStep(o);
                 } else {
                     o->act[2] = 1;
                 }
             }
         }
-        tick_actor_animation_tracks_candidate(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f);
         break;
     }
 }
@@ -110,7 +109,7 @@ f32 Crow_FindFloorBelow(DrawObjFull *o) {
     v[0] = 0;
     v[1] = -3000.0f;
     v[2] = 0;
-    func_3404F0(v, v, o->pos);
+    Vec3_Add(v, v, o->pos);
     if (Coll_IsLineBlocked(o->pos, v, 0xFF, 0x81) == 1) {
         return Coll_GetFloorHeight(o->pos, &kind, 0xFF);
     }

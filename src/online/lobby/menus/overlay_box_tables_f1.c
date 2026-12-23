@@ -1,4 +1,4 @@
-/* FILE 1 ONLY | online > lobby > menus > overlay_box_tables_f1.c */
+/* FILE 1 JP/US ONLY | online > lobby > menus > overlay_box_tables_f1.c */
 /* Lobby front-end sprite and solid-box overlay rectangle chains. */
 
 #include "netwk_overlay_lists.h"

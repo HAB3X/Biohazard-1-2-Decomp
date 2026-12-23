@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > item.h */
 #ifndef ITEM_H
 #define ITEM_H
 
@@ -72,8 +73,9 @@ typedef struct ItemObj {
     u8 unk5;
     u8 slot;            /* 0x006: its place in the pool */
     u8 unk7;
-    u8 glint;           /* 0x008: 0 waiting, 1 shining (ItemObj_UpdateGlint) */
-    u8 anim;            /* 0x009: 0 start, 1 playing (tick_owned_weapon_instance_six_parts_six_wmd_channels_and_matrices_candidate) */
+    u8 glint;           /* 0x008: 0 waiting, 1 shining (ItemActor_UpdateGlint) */
+    /* 0x009: 0 start, 1 playing (Item_StepWeaponParts) */
+    u8 anim;
     u8 unkA[2];
     s16 unkC;                        /* 0xC / 0xC */
     s16 unkE;           /* 0x00E */

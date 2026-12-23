@@ -1,0 +1,309 @@
+/* FILE 1 ONLY | game > not sorted yet > slot_item_and_counter_jobs_f1.c */
+/* File 1's jobs that slide two model slots by keyframes, put flags by an item count, watch a room counter's alarm,
+   and spawn a list of effects with a sound. */
+
+#include "common.h"
+#include "ver.h"
+#include "thing.h"
+#include "object.h"
+#include "item.h"
+#include "effect.h"
+#include "sprite2d.h"
+#include "job.h"
+#include "vu0.h"
+#include "model.h"
+#include "actor_step.h"
+#include "crow_actions.h"
+#include "effect_parts.h"
+#include "gamedecl.h"
+#include "actor_motion_step.h"
+#include "engine_maths_decls.h"
+#include "engine_sound_decls.h"
+#include "game_items_inventory_decls.h"
+#include "game_not_sorted_yet_types.h"
+#include "batch_gameplay_step.h"
+#include "prompt_wait_step.h"
+#include "alpha_hunter_actions.h"
+#include "game_player_decls.h"
+#include "char_motion_and_held_item_f1_decls.h"
+
+void Effect_SpawnTurned5CAndBurst(Vec3 *pos, s32 yaw);
+/* A Task_SlideModelSlotKeyframes task as the job that starts it sees it. */
+typedef struct {
+    u8 pad0[6];
+    u8 slot;            /* 0x06: the model slot it moves */
+    u8 pad7;
+    u8 step;            /* 0x08: 0x63 stops it */
+    u8 pad9[0x12 - 9];
+    s16 delay;          /* 0x12: frames between its two moves */
+} SlideChild;
+/* The job's arguments and state at 0x60. */
+typedef struct {
+    s32 pad0;
+    s32 flag;           /* 0x04: the player flag raised while it runs */
+    s32 slots;          /* 0x08: the resource id of the first model slot */
+    s32 mask;           /* 0x0C: the upper scene render mask bit */
+    u32 stop;           /* 0x10: the event flag that stops it */
+    SlideChild *children[2]; /* 0x14 */
+    u8 started;         /* 0x1C: how many children it started */
+    u8 done;            /* 0x1D: how many moves have finished (the children count them) */
+} SlideJobArgs;
+void Render_SetUpperMaskBit(s32 i);
+void Render_ClearUpperMaskBit(s32 i);
+/* The job's view used by Job_WatchRoomCounterAlarm: args[0] the event flag it raises, args[3] and args[4] the room
+   counter it
+   watches, the counter's last value at 0x1A. */
+typedef struct {
+    u8 pad0[4];
+    s8 step;
+    u8 pad5[0x1A - 5];
+    s16 last;
+} CounterJob;
+typedef struct {
+    s32 flag;
+    s32 seen;
+    s32 pad8;
+    s32 row;
+    s32 col;
+    u8 pad14[0x29 - 0x14];
+    u8 done;
+} CounterArgs;
+extern s16 gRoomCounters[0x80][0x18];
+extern u32 D_0023BE14;
+#define PLAYERS ((DrawObjFull *)gPlayers)
+extern s8 D_00477968[][0x10E0]; /* gPlayers[0].character */
+
+/* Job: starts two Task_SlideModelSlotKeyframes tasks on the model slots from resource args[2] on, and raises player
+   flag args[1] while it runs. When the first moves are done it sets upper scene render mask bit args[3], when the
+   second are done it clears it, and after the third it waits and then lowers the flag and ends. Event flag args[4]
+   stops it and its tasks early. The wait is 600 or 1200 frames kept in a byte, so it is really 88 or 176.
+   File 1 only. */
+void Job_SlideModelSlotPair(Job *j) {
+    s16 i;
+    s16 delay;
+    SlideChild *c;
+    SlideJobArgs *a;
+
+    a = (SlideJobArgs *)j->args;
+    switch (j->step) {
+    case 0:
+        j->step = 1;
+        a->started = 0;
+        a->done = 0;
+        delay = gOptionsHalfRate[0] != 0 ? 120 : 240;
+        for (i = 0; i < 2; i++) {
+            if ((c = create_callback_task(j, Task_SlideModelSlotKeyframes)) != NULL) {
+                c->slot = resolve_resource_byte_id_table32(a->slots + i);
+                c->delay = delay;
+                a->children[i] = c;
+                a->started++;
+            } else {
+                a->children[i] = NULL;
+            }
+        }
+        PlayerFlag_Put(a->flag, 1, j->player);
+        j->unk3 = 6;
+        return;
+    case 1:
+        if (a->done == a->started) {
+            j->step = 2;
+            Render_SetUpperMaskBit(a->mask);
+            for (i = 0; i < 2; i++) {
+                if (a->children[i] == NULL) {
+                    a->done++;
+                }
+            }
+        }
+        break;
+    case 2:
+        if (a->done == a->started * 2) {
+            j->step = 3;
+            Render_ClearUpperMaskBit(a->mask);
+            for (i = 0; i < 2; i++) {
+                if (a->children[i] == NULL) {
+                    a->done++;
+                }
+            }
+        }
+        break;
+    case 3:
+        if (a->done >= a->started * 3) {
+            j->step = 4;
+            j->unk7[2] = gOptionsHalfRate[0] != 0 ? 600 : 1200;
+        }
+        break;
+    case 4:
+        if (*(s8 *)&j->unk7[2] == 0) {
+            j->step = 5;
+        }
+        (*(s8 *)&j->unk7[2])--;
+        break;
+    case 5:
+        PlayerFlag_Put(a->flag, 0, j->player);
+        Job_Clear(j);
+        return;
+    case 6:
+        Render_ClearUpperMaskBit(a->mask);
+        PlayerFlag_Put(a->flag, 0, j->player);
+        Job_Clear(j);
+        return;
+    }
+    if (((u32 *)&D_0048AC10)[a->stop >> 5] & (1 << (a->stop & 0x1F))) {
+        Render_ClearUpperMaskBit(a->mask);
+        PlayerFlag_Put(a->flag, 0, j->player);
+        for (i = 0; i < 2; i++) {
+            if (a->children[i] != NULL) {
+                a->children[i]->step = 0x63;
+                a->children[i] = NULL;
+            }
+        }
+        Job_Clear(j);
+    }
+}
+
+/* Job: counts our player's items 0x138. With player flag 0x1000 it raises player flag 0x40 for none or 0x41 for any;
+   otherwise 0x40 for one and 0x41 for two or more, and for none it raises 0x43 to 0x46 when both characters of our
+   character's pair are here and active, or 0x42 when not. Then it raises event flag 0x9E and ends.
+   File 1 only. */
+void Job_PutFlagsByItemCountAndPair(Job *j) {
+    s32 here[8];
+    s8 n;
+    s16 i;
+    s8 who;
+
+    for (i = 0; i < 8; i++) {
+        here[i] = 0;
+    }
+    n = Char_CountItem(&PLAYERS[gGamePlayerNo[0]], 0x138);
+    if (Player_ActiveWithFlag1000() == 1) {
+        if (n == 0) {
+            PlayerFlag_Put(0x40, 1, j->player);
+        } else {
+            PlayerFlag_Put(0x41, 1, j->player);
+        }
+    } else {
+        if (n == 1) {
+            PlayerFlag_Put(0x40, 1, j->player);
+        }
+        if (n >= 2) {
+            PlayerFlag_Put(0x41, 1, j->player);
+        }
+        if (n == 0) {
+            for (i = 0; i < D_0023BE14; i++) {
+                if ((PLAYERS[i].status & 0x5E0) || PLAYERS[i].active == 0) {
+                    here[PLAYERS[i].character] = 0;
+                } else {
+                    here[PLAYERS[i].character] = 1;
+                }
+            }
+            /* match: the original reads the character through its own symbol at gPlayers[0].character. */
+            if (is_session_offline() == 1) {
+                who = D_00477968[0][0];
+            } else {
+                who = D_00477968[gGamePlayerNo[0]][0];
+            }
+            switch (who) {
+            case 0:
+            case 2:
+                if (here[0] && here[2]) {
+                    PlayerFlag_Put(0x45, 1, j->player);
+                } else {
+                    PlayerFlag_Put(0x42, 1, j->player);
+                }
+                break;
+            case 1:
+            case 4:
+                if (here[1] && here[4]) {
+                    PlayerFlag_Put(0x44, 1, j->player);
+                } else {
+                    PlayerFlag_Put(0x42, 1, j->player);
+                }
+                break;
+            case 5:
+            case 6:
+                if (here[5] && here[6]) {
+                    PlayerFlag_Put(0x46, 1, j->player);
+                } else {
+                    PlayerFlag_Put(0x42, 1, j->player);
+                }
+                break;
+            case 3:
+            case 7:
+                if (here[3] && here[7]) {
+                    PlayerFlag_Put(0x43, 1, j->player);
+                } else {
+                    PlayerFlag_Put(0x42, 1, j->player);
+                }
+                break;
+            }
+        }
+    }
+    EvFlag_PutAsOurs(0x9E, 1);
+    Job_Clear(j);
+}
+
+/* Job: watches room counter gRoomCounters[row][col]. Each change plays sound 0xCB; when it first drops to 0xA0 or
+   below it raises event flag 0xA0, at 0x50 or below 0xA1, and at 0 flag 0xA2 (each with sound 0xCC), after which
+   the job ends.
+   File 1 only. */
+void Job_WatchRoomCounterAlarm(CounterJob *j) {
+    CounterArgs *a = (CounterArgs *)((u8 *)j + 0x60);
+    s16 v;
+
+    switch (j->step) {
+    case 0:
+        j->step++;
+        a->done = 0;
+        a->seen = gRoomCounters[a->row][a->col];
+        j->last = gRoomCounters[a->row][a->col];
+        break;
+    case 1:
+        v = gRoomCounters[a->row][a->col];
+        if (j->last != v) {
+            request_bank2_sound_remapped(NULL, 0xCB);
+        }
+        if (v <= 0) {
+            j->step++;
+            a->flag = 0xA2;
+            EvFlag_PutAsOurs(a->flag, 1);
+            request_bank2_sound_remapped(NULL, 0xCC);
+            break;
+        }
+        if (v <= 0x50) {
+            if (!(gEventFlags[0xA1 >> 5] & (1 << (0xA1 & 0x1F)))) {
+                a->flag = 0xA1;
+                EvFlag_PutAsOurs(a->flag, 1);
+                request_bank2_sound_remapped(NULL, 0xCC);
+            }
+        } else if (v <= 0xA0) {
+            if (!(gEventFlags[0xA0 >> 5] & (1 << (0xA0 & 0x1F)))) {
+                a->flag = 0xA0;
+                EvFlag_PutAsOurs(a->flag, 1);
+                request_bank2_sound_remapped(NULL, 0xCC);
+            }
+        }
+        j->last = gRoomCounters[a->row][a->col];
+        break;
+    case 2:
+        Job_Clear((Job *)j);
+        break;
+    }
+}
+
+/* Spawns an effect at a table spot for each of the job's five numbers that is set (1 based), plays sound 165 and
+   ends the job.
+   File 1 only. */
+void Job_SpawnEffectListThenSound(Job *j) {
+    s32 i;
+
+    for (i = 0; i < 5; i++) {
+        s32 n = j->args[i];
+
+        if (n != 0) {
+            n--;
+            Effect_SpawnTurned5CAndBurst(&D_00708420[n], D_0023B378[n]);
+        }
+    }
+    request_bank2_sound_remapped(NULL, 0xA5);
+    Job_Clear(j);
+}

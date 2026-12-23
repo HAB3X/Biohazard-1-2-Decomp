@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2
-/* BOTH GAMES | libraries > rsa > rcom > copy in netdnas > func_00BF2048.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BF2048.c */
 /* netdnas: shifts a multiprecision integer right by whole words; an emptied value becomes one zero word. */
 
 #include "rcom/netdnas_bsafe.h"

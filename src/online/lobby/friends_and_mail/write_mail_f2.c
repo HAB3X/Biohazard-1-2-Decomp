@@ -9,50 +9,25 @@
 #include "netwk_f2.h"
 #include "capcom/lbnet_proto.h"
 #include "netwk_f2_mail.h"
-extern NetF2Work gNetFront;
+#include "online_lobby_menus_decls.h"
+#include "cri/stdio_2.h"
+#include "write_mail_f2_externs.h"
 s32 spawn_menu_widgets_from_table(s32, s32, void *, s8);
 
 s32 WriteMail_Step(u8 *w, s32 unk);
-extern u8 D_005FE670[];
 s32 WriteMail_StepSetup(s32 unused, u8 *step);
 s32 WriteMail_StepMenu(NetF2Work *w, NetF2Dialog *d);
 s32 WriteMail_StepConfirmSend(u8 *w, u8 *step);
 s32 WriteMail_TypeText(NetF2Work *w, NetF2Dialog *d);
-s32 func_005CF030(u8 *w, u8 *step);
+s32 MessageTargets_TakeName(u8 *w, u8 *step);
 s32 WriteMail_StepConfirmRemoveRecipient(u8 *w, u8 *step);
-extern char D_006AE3E1[], D_006AE3E9[];
 s32 cursor_nav_byte(void *, s32, s32);
-s32 input_pressed(s32);
-void request_bank12_sound_by_event(s32);
-void SoftKeyboard_pos_set(f32, s32);
-void SoftKeyboard_set();
-extern s32 gNetPad[], D_0062DCD8[], D_0062DCE0[];
-extern u8 D_0062E673[];
-s32 SoftKeyboard_move(char *, s32, s32);
-void SoftKeyboard_exit(void);
-extern char f2_D_005FD1E0[], D_005FD1F8[], D_005FD208[];
-extern char **D_005DCDC8[], **D_005DCEDC[];
-char *strcat(char *, const char *);
-int sprintf(char *, const char *, ...);
-void Message_StripTags(char *, char *);
-void clear_overlay_callback_pool(void);
-void spawn_room_header_widget(s32);
-void enable_special_black_overlay_pass(void);
 NetWidget *allocate_first_free_overlay_callback(void);
-void ui_draw_set_size(s32);
-void ui_draw_set_color(s32);
-void draw_lobby_text(s32 x, s32 y, s8 align, void *s);
-extern char **D_005DCEE4[], **D_005DCEE8[];
-extern u8 f2_D_005FE6A0[];
-extern u8 D_006AE3E0[];
 s32 FriendList_StepQuestion(NetF2Work *w, NetF2Dialog *d, NetF2Target *to);
 s32 Recipient_PickFriend(NetF2Work *w, NetF2Dialog *d, NetF2Target *to);
 s32 Recipient_TypeId(NetF2Work *w, NetF2Dialog *d, NetF2Target *to);
 s32 Recipient_StepOpenFriendList();
-s32 FriendPicker_Step();
-void FriendCheck_Reset(void);
 s32 FriendRows_Build(void *, s32);
-s32 MsgTarget_StepNameEntry();
 
 
 /* Runs write mail inside another screen's dialog; when it ends, that dialog goes back to its first state.
@@ -93,7 +68,7 @@ s32 WriteMail_Step(u8 *w, s32 unk) {
         r = WriteMail_TypeText((NetF2Work *)w, (NetF2Dialog *)step);
         break;
     case 4:
-        r = func_005CF030(w, step);
+        r = MessageTargets_TakeName(w, step);
         break;
     case 5:
         r = WriteMail_StepConfirmRemoveRecipient(w, step);
@@ -186,9 +161,9 @@ s32 WriteMail_TypeText(NetF2Work *w, NetF2Dialog *d) {
 /* Takes the server's answer to sending the mail: adds a sent or a failed line to the result message.
    File 2 only. */
 void WriteMail_TakeSendAnswer(NetResult res) {
-    char line[0x80];
-    char msg[0x80];
-    char text[0x80];
+    char line[128];
+    char msg[128];
+    char text[128];
     s32 n;
 
     if ((s8)gNetFront.unk0 != 6 && gNetFront.request == 0x1D) {

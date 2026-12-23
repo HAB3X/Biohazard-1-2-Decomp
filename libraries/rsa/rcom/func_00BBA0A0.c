@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > rcom > func_00BBA0A0.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > func_00BBA0A0.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C.
    OP_decode: decodes a buffer in one call with the caller's context or a temporary one: item codes, then the input,
    then the run.

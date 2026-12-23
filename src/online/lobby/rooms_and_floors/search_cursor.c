@@ -1,13 +1,12 @@
-/* BOTH GAMES | online > lobby > rooms and floors > search_cursor.c */
+/* FILE 1 JP/US + FILE 2 ONLY | online > lobby > rooms and floors > search_cursor.c */
 /* NETWK.BIN: the room search screen's cursor. */
 #include "netwk_arealist.h"
-
-extern u8 D_005FFF41[];
+#include "search_cursor_decls.h"
 
 /* Settles the search screen's cursor after it moved from prev to at (0 the name field, 1 the password field, 2 to 7
    the areas), stepping on past the places that cannot be chosen: going back it may end on prev, going on it gives 8
    when no area is left.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 s32 RoomSearch_SettleCursor(u8 at, u8 prev) {
     s32 i;
 

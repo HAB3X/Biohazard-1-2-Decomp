@@ -1,0 +1,14 @@
+/* BOTH GAMES | include > player_46_f2_decls.h */
+#ifndef PLAYER_46_F2_DECLS_H
+#define PLAYER_46_F2_DECLS_H
+
+#include "common.h"
+
+extern s8 D_0038AE14[];
+void Char_SendUpdate(DrawObjFull *o, u8 kind);
+void func_0063AAE0(DrawObjFull *o);
+s32 Char_ChangeVirusGauge(DrawObjFull *o, s32 amount, s8 mode);
+void func_0063CA10(DrawObjFull *o);
+s32 func_00634500(DrawObjFull *o);
+
+#endif

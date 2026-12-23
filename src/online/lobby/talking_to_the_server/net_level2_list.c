@@ -1,4 +1,4 @@
-/* BOTH GAMES | online > lobby > talking to the server > net_level2_list.c */
+/* FILE 1 JP/US + FILE 2 ONLY | online > lobby > talking to the server > net_level2_list.c */
 /* NETWK.BIN: leaving a lobby, the number of rooms, and who has entered a room's match.
  * Each function stands alone; read them in any order.
  *
@@ -13,11 +13,9 @@
 #define gLobbyNet CnetSys_w
 #include "capcom/lobby_net.h"
 
-int __cnet_SendReq_PieceExit();
-
 /* cnLBS_LobbyExit: lobby server request, lobby exit.
    Leaves the lobby (request 0x6408); onReply gets the reply. Returns the request's slot, -1 if none is free.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x00703410 (same shape as cnLBS_Read_LobbyCount)
 s32 cnLBS_LobbyExit(void (*onReply)(NetMsg, NetMsg *)) {
     s32 i;
@@ -33,7 +31,7 @@ s32 cnLBS_LobbyExit(void (*onReply)(NetMsg, NetMsg *)) {
 /* cnLBS_Read_RoomCount: lobby server request, read room count.
    Asks for the number of rooms (request 0x6401); onReply gets the reply. Returns the request's slot, -1 if none is
    free.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x00713970
 s32 cnLBS_Read_RoomCount(void (*onReply)(NetMsg, NetMsg *)) {
     s32 i;
@@ -48,13 +46,13 @@ s32 cnLBS_Read_RoomCount(void (*onReply)(NetMsg, NetMsg *)) {
 
 /* __cnet_SendReq_MatchEntryUser: request to the lobby server, match entry user.
    Asks who has entered a room's match; returns the packet's sequence number.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x007142F0
-// src: MH1-SYM lobby 0x005A5640
+// src: MH1-SYM lobby 0x005A9A80
 s32 __cnet_SendReq_MatchEntryUser(u16 id) {
     s32 seq;
 
-    seq = LobbyPkt_BeginCmd(&gLobbyPkt, LOBBY_CMD_LEVEL2_COLOR);
+    seq = LobbyPkt_BeginCmd(&gLobbyPkt, LOBBY_CMD_MATCH_ENTRY_USER);
     LobbyPkt_PutU16(&gLobbyPkt, id);
     LobbyPkt_End(&gLobbyPkt);
     LobbyPkt_Send(&gLobbyPkt);
@@ -63,10 +61,11 @@ s32 __cnet_SendReq_MatchEntryUser(u16 id) {
 
 #define gLobbyNet CnetSys_w
 #include "capcom/lobby_net.h"
+#include "net_level2_list_decls.h"
 
 /* LobbyReq_Level2Name: lobby request, level 2 name.
    Asks how many players are in a room; onReply gets the answer. Returns the request's slot, -1 if none is free.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x00713CB0
 s32 LobbyReq_Level2Name(u16 id, void (*onReply)(NetMsg, NetMsg *)) {
     s32 i;

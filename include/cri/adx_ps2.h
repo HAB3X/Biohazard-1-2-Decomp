@@ -106,7 +106,7 @@ void ADXM_GotoUsrIdleBdr(void);
 /* adxdvd.c */
 void ADXPS2_SetupDvdFs(AdxDvdFsPrm *prm);
 int ADXPS2_LoadFcacheDvd(AdxFcachePrm *prm);
-int ADXPS2_LoadFcacheDvdMem(AdxFcachePrm *prm, char *list, int listlen);
+int ADXPS2_SetFcacheDvd(AdxFcachePrm *prm, char *list, int listlen);
 void ADXPS2_SetRdModeDvd(AdxDvdFsPrm *prm);
 int ADXPS2_IsExistFileDvd(const char *fname);
 void ADXPS2_SetDvdLayer(unsigned int layer);

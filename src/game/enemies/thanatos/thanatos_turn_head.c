@@ -8,14 +8,13 @@
 #include "gamedecl.h"
 #include "savedtarget.h"
 #include "vu0.h"
+#include "g_mutant_actions.h"
+#include "game_enemies_thanatos_decls.h"
+#include "game_enemies_thanatos_file_types.h"
+#include "enums/act_thanatos.h"
 
-extern void *D_0023BFF4;
+extern void *gThanatosTarget;
 
-typedef struct {
-    s16 unk0;
-    s16 unk2;
-    s16 motion;
-} ThanatosMotionRow;
 
 /* The block table of a model slot (Slot1468.blockTable): a bone's world matrix per entry. */
 typedef struct {
@@ -29,15 +28,10 @@ typedef struct {
     s16 head[3];
 } ThanatosHeadView;
 
-extern s16 gSharedLoopCounter;
-extern u16 D_00707B48[];
-extern u16 D_00707B58[];
-extern ThanatosMotionRow D_00707E90[];
-extern ThanatosMotionRow D_00709500[];
-void Geom_PitchAndHeadingTo(s16 *ang, const f32 *from, const f32 *to);
-void apply_three_signed_angles_to_selected_model_node_matrix40(Thing *t, s32 bone, s16 *ang);
+void Model_SetBoneAngles(Actor *t, s32 bone, s16 *ang);
 
-/* Turns the Thanatos's head (bone 0x12) toward its target's head, 0x200 a frame on each axis. It looks ahead when it has
+/* Turns the Thanatos's head (bone 0x12) toward its target's head, 0x200 a frame on each axis. It looks ahead when it
+   has
    no target, wants it less than 250, is in action 0 or 3, or plays one of the motions of the list mode picks
    (D_00707B48 with D_00707E90, else D_00707B58 with D_00709500). The heading is limited to 0x2800 each side (straight
    ahead past 0x4000) and the pitch to 0x1800 up and 0x1400 down. The two bones swap heights before the angles are
@@ -52,8 +46,8 @@ void Thanatos_TurnHeadToTarget(Thing *t, u8 mode) {
     f32 *theirs;
     f32 y;
 
-    D_0023BFF4 = t->target;
-    if (D_0023BFF4 == NULL) {
+    gThanatosTarget = t->target;
+    if (gThanatosTarget == NULL) {
         ang[2] = 0;
         ang[1] = 0;
         ang[0] = 0;
@@ -61,7 +55,7 @@ void Thanatos_TurnHeadToTarget(Thing *t, u8 mode) {
         ang[2] = 0;
         ang[1] = 0;
         ang[0] = 0;
-    } else if (t->act[0] == 0 || t->act[0] == 3) {
+    } else if (t->act[0] == 0 || t->act[0] == THANATOS_ACT_HURT) {
         ang[2] = 0;
         ang[1] = 0;
         ang[0] = 0;
@@ -86,7 +80,7 @@ void Thanatos_TurnHeadToTarget(Thing *t, u8 mode) {
             }
         }
         ours = ((ThanatosModelView *)t->model)->block[22];
-        theirs = ((ThanatosModelView *)((Thing *)D_0023BFF4)->model)->block[11];
+        theirs = ((ThanatosModelView *)((Thing *)gThanatosTarget)->model)->block[11];
         y = ours[13];
         ours[13] = theirs[13];
         theirs[13] = y;
@@ -137,5 +131,5 @@ turn:
         }
     }
     h->head[2] = 0;
-    apply_three_signed_angles_to_selected_model_node_matrix40(t, 0x12, h->head);
+    Model_SetBoneAngles(&t->actor, 0x12, h->head);
 }

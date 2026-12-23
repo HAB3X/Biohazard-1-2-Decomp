@@ -3,22 +3,19 @@
 
 #include "common.h"
 #include "thing.h"
+#include "gamma_hunter_f1.h"
+#include "regis_licker.h"
+#include "game_enemies_giant_spider_decls.h"
 
-extern u8 gFrameStep;
 
-void activate_actor_animation_track_banks(Thing *t);
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-s16 S16_ClampAbs(s16 v, s16 lim);
 void GiantSpider_PlayMotion(Thing *t, s32 motion, f32 start);
 void GiantSpider_ChooseAction(Thing *t);
-s32 GiantSpider_IsBlockedByUnclimbableWall(Thing *t);
 void GiantSpider_StartAction(Thing *t, s32 act, s32 step);
-s32 GiantSpider_SteerOffSurface(Thing *t);
 typedef struct {
     f32 speed;
     u8 unk4[8];
-} ThingSpeed;
-extern ThingSpeed gEnemySpeeds[];
+} ActorSpeed;
+extern ActorSpeed gEnemySpeeds[];
 
 /* Action 1, step 3: stands still until its wait is over, then picks its next action.
    File 1 only. */
@@ -27,13 +24,13 @@ void GiantSpider_StandStep(Thing *t) {
     case 0:
         t->act[2]++;
         GiantSpider_PlayMotion(t, 0, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
         if (--t->timer1 < 0) {
             GiantSpider_ChooseAction(t);
         }
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     }
 }
@@ -46,7 +43,7 @@ void GiantSpider_ChaseStep(Thing *t) {
     case 0:
         t->act[2]++;
         GiantSpider_PlayMotion(t, 1, 0.0f);
-        activate_actor_animation_track_banks(t);
+        Actor_SetTrackRestartMarks(t);
         return;
     case 1:
         if (--t->timer1 < 0) {
@@ -58,7 +55,7 @@ void GiantSpider_ChaseStep(Thing *t) {
         } else if (!(s8)GiantSpider_SteerOffSurface(t)) {
             t->rot[1] += S16_ClampAbs(t->targetAngle, 0x16C);
         }
-        tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow].speed);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow].speed);
         break;
     }
 }
@@ -66,7 +63,7 @@ void GiantSpider_ChaseStep(Thing *t) {
 /* Action 1, step 5: turns on the spot toward its target until it nearly faces it or its wait ends.
    File 1 only. */
 void GiantSpider_TurnToTargetStep(Thing *t) {
-    t->unkC82 = 1;
+    t->skipRootMotion = 1;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -75,16 +72,16 @@ void GiantSpider_TurnToTargetStep(Thing *t) {
         } else {
             GiantSpider_PlayMotion(t, 8, 0.0f);
         }
-        t->unk9A = gFrameStep * 0xCC;
-        activate_actor_animation_track_banks(t);
+        t->turnStep = gFrameStep * 0xCC;
+        Actor_SetTrackRestartMarks(t);
         break;
     case 1:
         if (--t->timer1 < 0 || (t->targetAngle < 0x800 && t->targetAngle > -0x800)) {
             GiantSpider_ChooseAction(t);
         } else {
-            t->rot[1] += S16_ClampAbs(t->targetAngle, t->unk9A);
+            t->rot[1] += S16_ClampAbs(t->targetAngle, t->turnStep);
         }
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         break;
     }
 }

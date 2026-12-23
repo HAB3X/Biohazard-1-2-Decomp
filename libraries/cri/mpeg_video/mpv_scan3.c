@@ -12,10 +12,10 @@ extern MpvLib mpv_lib;
 extern unsigned char *mpv_clamp;
 void MPV_MbCbFn(void);
 void mpvlib_SetCondAll(int no, int value);
-void mpv_InitLower(void);
+void MPVM2V_Init(void);
 int MPVLIB_ConvOix(int flags);
 void mpvlib_ChkCacheMode(void);
-void mpv_InitClampTable(unsigned char *copy);
+void mpvlib_InitClip(unsigned char *copy);
 void mpvlib_InitObjTbl(void);
 void mpv_InitHw(MpvPool *pool);
 void mpvlib_InitWork(int nhn, char *work);
@@ -41,10 +41,10 @@ int MPV_Init(int count, void *work) {
     mpvlib_InitWork(count, (char *)MPVLIB_ConvOix((int)work));
     pool = mpv_lib.pool;
     mpv_InitLibErr();
-    mpv_InitClampTable(pool->clamp);
+    mpvlib_InitClip(pool->clamp);
     mpvlib_InitObjTbl();
     mpv_InitHw(pool);
-    mpv_InitLower();
+    MPVM2V_Init();
     return 0;
 }
 

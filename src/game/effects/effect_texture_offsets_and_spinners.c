@@ -1,5 +1,6 @@
 /* BOTH GAMES | game > effects > effect_texture_offsets_and_spinners.c */
-/* Effects. */
+/* Effects: sampled texture offsets, surface effects at a bone, falling spinners, trails that follow a parent, and
+   effects that fade on an event flag. */
 
 #include "common.h"
 #include "ver.h"
@@ -11,19 +12,17 @@
 #include "enemy.h"
 #include "item.h"
 #include "thing.h"
+#include "alpha_hunter_actions.h"
+#include "actor_step.h"
+#include "engine_maths_decls.h"
+#include "game_effects_pool_decls.h"
+#include "game_effects_types.h"
+#include "game_types.h"
+#include "game_effects_decls.h"
 
 /* partIds and parts as one table. */
-typedef struct EffectPartTable {
-    s16 ids[16];
-    void *parts[16];
-} EffectPartTable;
 
 /* A scene track's channel: where its keys are, how many, and what it drives. */
-typedef struct TrackChannel {
-    s32 keys;           /* 0x00: offset from the track data */
-    s16 count;          /* 0x04 */
-    s16 kind;           /* 0x06: 9 texture u offset, 10 texture v offset */
-} TrackChannel;
 
 /* A group of channels (the count is the byte at 7). */
 typedef struct TrackGroup {
@@ -33,13 +32,13 @@ typedef struct TrackGroup {
 } TrackGroup;
 
 /* A model's per-node matrices (pointers) from 0x820. */
-typedef struct BoneModel {
+typedef struct EffectBoneModel {
     u8 unk0[0x820];
     f32 *node[128];     /* 0x820 */
-} BoneModel;
+} EffectBoneModel;
 
 /* A falling, spinning effect's own members. */
-typedef struct SpinFx {
+typedef struct EffectSpinFx {
     u8 unk0[0x90];
     s16 unk90;          /* 0x90 */
     s16 unk92;          /* 0x92: heading */
@@ -49,7 +48,7 @@ typedef struct SpinFx {
     u8 unk9C[0xC0 - 0x9C];
     f32 vel[3];         /* 0xC0 */
     f32 acc[3];         /* 0xCC */
-} SpinFx;
+} EffectSpinFx;
 
 /* The scene effect's texture offsets (a larger record; only these are written). */
 typedef struct TextureOffsets {
@@ -58,19 +57,11 @@ typedef struct TextureOffsets {
     f32 v;              /* 0x20 */
 } TextureOffsets;
 
-void Effect_Free(Obj250L *p);
 void Effect_ReleaseParts(Obj250L *e);
 typedef struct ChildTrackPart ChildTrackPart;
 s32 Eff_SampleChildTrack(Obj250L *e, ChildTrackPart *p, s32 id, s32 flags);
-f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
-Obj250L *Effect_SpawnSurfaceEffect(DrawObjFull *owner, s32 kind, f32 *ofs);
-f32 flFraction(f32 x);
 f32 Key_Interpolate(void *keys, s32 frame, s32 n);
 
-extern u8 D_006DE490[];
-Obj250L *Effect_SpawnStandard(Mat44 *m, f32 *ofs, s32 mask, s16 id, s32 variant, s32 flags);
-extern u32 gEventFlags[];
-extern f32 D_00239DB0;
 void Effect_UpdateStandard(Obj250L *e);
 void Effect_AdjustPartFade(Obj250L *e, f32 delta);
 
@@ -100,12 +91,12 @@ void Effect_SampleTextureOffsets(Obj250L *p, TextureOffsets *uv, u16 track, s32 
     }
 }
 
-/* NOT USED BY FILE 2: its own is in game/not_sorted_yet/not_sorted_yet_31_f2.c. */
+/* NOT USED BY FILE 2: its own is in game/not_sorted_yet/effects_npc_walk_and_room_cells_f2.c. */
 /* Puts surface effect `kind` (dust, a splash) where a model node, moved by the offset rot when given, stands over
    the floor: in mode 0 only on a kind 0x81 floor, in mode 1 on any. vel, when given, sets its scale or speed (0xB4).
    File 1 only. */
-void Effect_SpawnSurfaceEffectAtBone(DrawObjFull *o, s32 node, f32 *rot, f32 *vel, s32 kind, s32 mode) {
-    BoneModel *model = (BoneModel *)o->model;
+void Effect_SpawnSurfaceEffectAtBone(Actor *o, s32 node, f32 *rot, f32 *vel, s32 kind, s32 mode) {
+    EffectBoneModel *model = (EffectBoneModel *)o->model;
     f32 pos[3];
     f32 off[3];
     u8 floor;
@@ -140,7 +131,7 @@ void Effect_SpawnSurfaceEffectAtBone(DrawObjFull *o, s32 node, f32 *rot, f32 *ve
    moving along its velocity and gravity; when its horizontal flight ends it gets a new random fall speed.
    File 1 only. */
 void Effect_UpdateFallingSpinner(Obj250L *p) {
-    SpinFx *fx = (SpinFx *)p;
+    EffectSpinFx *fx = (EffectSpinFx *)p;
     EffectPartTable *table;
     void *part;
     s32 id;

@@ -15,16 +15,6 @@
 #include "hit_shapes_decls.h"
 
 /* Clears n bytes (the game's inline loop). */
-#define CLEAR(p, n)                                                                         \
-    {                                                                                       \
-        u8 *q_ = (u8 *)(p);                                                                 \
-        s32 n_ = (n);                                                                       \
-        if (q_ != NULL) {                                                                   \
-            do {                                                                            \
-                *q_++ = 0;                                                                  \
-            } while (--n_ != 0);                                                            \
-        }                                                                                   \
-    }
 
 /* A character's blob shadow, as its shadow def says: kind 0 under one point between two bones,
    kind 1 stretched between two such points. */
@@ -71,7 +61,6 @@ typedef struct {
 
 
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
 
 /* Records the attacker and target actor identities on a hit, increments the attacker's hit serial, and mirrors the
    log to a projectile's owner when present.

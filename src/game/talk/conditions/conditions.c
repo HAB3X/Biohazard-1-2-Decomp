@@ -19,20 +19,17 @@
 #include "room.h"
 #include "camera.h"
 #include "savedtarget.h"
+#include "batch_gameplay_step.h"
+#include "actor_step.h"
+#include "caterpillar_init_f1.h"
+#include "game_flow_flags_and_messages_decls.h"
+#include "game_talk_conditions_decls.h"
 
 extern DrawObjFull *gNpcList;     /* the NPCs in use */
 
 s32 test_actor_inventory_resource_predicate_by_selector_candidate(DrawObjFull *p, s32 sel);
-s32 pack_actor_health_d14_and_ba0_status_with_thresholds_three_hundred_seven_hundred_candidate(DrawObjFull *p);
-s32 pack_actor_health_d14_and_hundred(DrawObjFull *p);
-s32 pack_actor_health_d14_hundred(DrawObjFull *p);
-s32 pack_actor_health_hundred(DrawObjFull *p);
-s32 FlagBank_Test(u16 n);
 extern u8 D_0023BE14;
-extern DrawObjFull gPlayers[];
 extern DrawObjFull *gEnemyList;
-u8 Char_IsOutOfGame(DrawObjFull *p, s32 a);
-extern u32 gEventFlags[];
 
 /* Compares a halfword at 0xD14 of an actor with the condition's value, by the condition's operator.
    File 1 only. */
@@ -107,7 +104,7 @@ s32 condition_compare_indexed_actor_d18(TalkCond *c, DrawObjFull *p) {
 /* Talk condition: compares the number of other characters in our player's room with the condition's value.
    File 1 only. */
 /* match: the local player index is the left operand of the kind test (`me != p->kind`). */
-s32 condition_compare_enabled_other_actor_count_in_local_actor_room_candidate(TalkCond *c) {
+s32 condition_count_others_in_room(TalkCond *c) {
     u8 n = 0;
     u8 i;
     u8 me = gGame.playerNo;
@@ -170,7 +167,7 @@ s32 condition_compare_active_other_actor(TalkCond *c) {
 
 /* Talk condition: player arg is still in the game, or, negated, out of it.
    Both games. */
-s32 condition_match_fixed_actor_excluded_status_to_operation_byte_candidate(TalkCond *c) {
+s32 condition_player_is_out_of_game(TalkCond *c) {
     if (Char_IsOutOfGame(&gPlayers[c->arg], 0)) {
         return c->not == 1;
     }
@@ -236,7 +233,7 @@ s32 condition_find_nonnegative_linked_target(TalkCond *c, DrawObjFull *p) {
 
 /* Talk condition: whether event flag arg is set.
    Both games. */
-s32 condition_test_selected_bit_in_scene_bank_four_b_nine_c_zero_zero_candidate(TalkCond *c) {
+s32 condition_event_flag_set(TalkCond *c) {
     s32 n = c->arg;
     u32 word = gEventFlags[(u32)n >> 5];
 
@@ -245,13 +242,13 @@ s32 condition_test_selected_bit_in_scene_bank_four_b_nine_c_zero_zero_candidate(
 
 /* Talk condition: whether character o's unk54F is the condition's value.
    File 1 only. */
-s32 condition_compare_actor_motion_action(TalkCond *c, DrawObjFull *o) {
+s32 TalkCond_MotionKindIs(TalkCond *c, DrawObjFull *o) {
     return c->val == o->motionKind;
 }
 
 /* Compares the number of players with the condition's value, by the condition's operator.
    Both games. */
-s32 condition_compare_global_byte_four_b_ae(TalkCond *c, DrawObjFull *p) {
+s32 TalkCond_CompareNumPlayers(TalkCond *c, DrawObjFull *p) {
     u8 v = D_0023BE14;
 
     switch (c->not) {
@@ -275,7 +272,7 @@ s32 condition_compare_global_byte_four_b_ae(TalkCond *c, DrawObjFull *p) {
 /* Script condition: tests whether a byte of the actor equals the condition's argument (or differs, when the
    condition is negated).
    Both games. */
-s32 condition_compare_actor_d32_to_selector(TalkCond *c, DrawObjFull *p) {
+s32 TalkCond_FiredIs(TalkCond *c, DrawObjFull *p) {
     if (p->fired == c->arg) {
         return c->not == 0;
     }
@@ -306,7 +303,7 @@ s32 condition_compare_actor_unsigned_d30(TalkCond *c, DrawObjFull *p) {
 /* Talk condition: whether a character other than me in the same room is within 800 of me by the condition's
    comparison; the condition's value 0 asks for the opposite.
    File 1 only. */
-s32 condition_compare_any_other_enabled_same_room_actor_distance_against_eight_hundred_candidate(
+s32 condition_other_actor_distance_800(
     TalkCond *c, DrawObjFull *me) {
     DrawObjFull *p;
     s32 i;
@@ -365,7 +362,7 @@ s32 condition_compare_any_other_enabled_same_room_actor_distance_against_eight_h
 /* Talk condition: whether a character other than me in the same room is within 200 of me by the condition's
    comparison; the condition's value 0 asks for the opposite.
    File 1 only. */
-s32 condition_compare_any_other_enabled_same_room_actor_distance_against_two_hundred_candidate(
+s32 condition_other_actor_distance_200(
     TalkCond *c, DrawObjFull *me) {
     DrawObjFull *p;
     s32 i;
@@ -421,7 +418,7 @@ s32 condition_compare_any_other_enabled_same_room_actor_distance_against_two_hun
     return found != 0;
 }
 
-/* Counts the visible actors in the list gEnemyList that are not flagged 1 (unk548) and compares the count with the
+/* Counts the visible actors in the list gEnemyList that are not flagged 1 (actionFlags) and compares the count with the
    condition's value, by the condition's operator.
    @bug: operator 1 tests for more, as operator 3 does, not for a different count.
    File 1 only. */
@@ -430,7 +427,7 @@ s32 condition_compare_active_enabled_linked(TalkCond *c) {
     s32 n = 0;
 
     for (p = gEnemyList; p != NULL; p = p->next) {
-        if (p->active != 0 && p->visible != 0 && (p->unk548 & 1) == 0) {
+        if (p->active != 0 && p->visible != 0 && (p->actionFlags & 1) == 0) {
             n++;
         }
     }
@@ -599,7 +596,7 @@ s32 condition_compare_actor_packed_status(TalkCond *c, DrawObjFull *p) {
     held = (s8)test_actor_inventory_resource_predicate_by_selector_candidate(p, 2);
     held |= (s8)test_actor_inventory_resource_predicate_by_selector_candidate(p, 3);
     held |= (s8)test_actor_inventory_resource_predicate_by_selector_candidate(p, 4);
-    r = pack_actor_health_d14_and_ba0_status_with_thresholds_three_hundred_seven_hundred_candidate(p);
+    r = pack_health_band_by_counter_300_700(p);
     if (held) {
         r |= 0x40;
     }
@@ -649,7 +646,7 @@ s32 condition_compare_actor_bit(TalkCond *c, DrawObjFull *p) {
 
 /* As condition_compare_actor_packed_status, with the fourth packing.
    File 1 only. */
-s32 condition_compare_actor_packed_status_variant_three_with_inventory_bit_candidate(TalkCond *c, DrawObjFull *p) {
+s32 condition_health_and_held_bit_equals(TalkCond *c, DrawObjFull *p) {
     s32 r;
     s32 held;
 
@@ -668,7 +665,7 @@ s32 condition_compare_actor_packed_status_variant_three_with_inventory_bit_candi
 
 /* Compares a word at 0xDCC of an actor with the condition's value, by the condition's operator.
    Both games. */
-s32 condition_compare_actor_signed_dcc_word(TalkCond *c, DrawObjFull *p) {
+s32 TalkCond_CompareTalkGap(TalkCond *c, DrawObjFull *p) {
     switch (c->not) {
     case 0:
         return p->talkGap == c->val;

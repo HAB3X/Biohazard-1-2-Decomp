@@ -4,16 +4,10 @@
    contributors; LICENSES/borrowed-mh1.txt): src/main/net/cng04.c. */
 #include "capcom/types_4.h"
 #include "cngnet.h"
+#include "online_connection_decls.h"
 
-int mcsls_get_execute_state();
 
-int mcsls_app_push_is_ready();
 
-void mcsls_app_push(u8 *data, int n);
-int mcsls_app_pull(u8 **data, int *tag);
-void mcsls_app_purge(void);
-void CngNet_MSG_Clear(CNGMSG *m);
-void CngNet_MSG_Write();
 
 /* CngGetTrafficLevel: in-game network library, get traffic level.
    Returns 1 when the session is running, past its start-up and has room for 700 more bytes, and 3 otherwise.
@@ -42,7 +36,6 @@ int CngSendMsg(CNGP2P *s, int a1, CNGMSG *msg) {
    list (4), game data is appended (1); 32 after a session error.
    Both games. */
 // src: MH1 0x0022E690
-#ifdef NON_MATCHING /* 4 differ: the original sets the host flag through one store after a branch */
 int CngRecvMsg(CNGP2P *s, u8 *id, CNGMSG *out) {
     u8 *buf;
     int kind;
@@ -71,11 +64,7 @@ int CngRecvMsg(CNGP2P *s, u8 *id, CNGMSG *out) {
                     s->order[i] = s->order[j];
                 }
                 s->num = s->num - 1;
-                if (s->order[0] == s->me) {
-                    s->isHost = 1;
-                } else {
-                    s->isHost = 0;
-                }
+                s->isHost = (s->order[0] == s->me) ? CNG_TRUE : CNG_FALSE;
                 ret = 4;
                 break;
             }
@@ -91,4 +80,3 @@ int CngRecvMsg(CNGP2P *s, u8 *id, CNGMSG *out) {
     }
     return ret;
 }
-#endif

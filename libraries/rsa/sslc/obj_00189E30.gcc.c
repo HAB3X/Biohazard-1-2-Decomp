@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > obj_00189E30.gcc.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > obj_00189E30.gcc.c */
 /* NETHTTP.BIN: SSL-C's sk_pop_free: empties a stack and frees it.
    From Devil May Cry 3's decomp (dmc3-decomp, CC0): src/lib/cri/misc/obj_00189E30.gcc.c. */
 

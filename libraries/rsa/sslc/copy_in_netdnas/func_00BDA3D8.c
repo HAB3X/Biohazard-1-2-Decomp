@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > copy in netdnas > func_00BDA3D8.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BDA3D8.c */
 /* netdnas: the TLS 1.0 pseudo-random function: P_MD5 over the first half of the secret XOR P_SHA1 over the second
    (the halves share a byte when the length is odd). Adapted from OpenSSL_0_9_2b, ssl/t1_enc.c (tls1_PRF). See
    THIRD_PARTY.md. */

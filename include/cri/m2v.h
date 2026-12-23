@@ -278,14 +278,14 @@ typedef struct M2vLibWork {
 
 #define M2V_OBJ_WORK_SIZE 0x700
 
-void M2V_Init(int nobj, char *work, unsigned int size);
+void m2v_Init(int nobj, char *work, unsigned int size);
 void M2V_Finish(void);
 char *M2V_GetVersionStr(void);
 int M2V_IsDecodable(char *buf, int size);
 M2vObj *M2V_Create(void);
-void M2V_Destroy(M2vObj *hn);
+void m2v_Destroy(M2vObj *hn);
 void M2V_MbCbFn(void);
-void M2V_SetCond(M2vObj *hn, int no, M2vCondFn fn);
+void m2v_SetCond(M2vObj *hn, int no, M2vCondFn fn);
 int M2VLIB_CheckHn(M2vObj *hn);
 void M2V_SetUsrSj(M2vObj *hn, int no, struct SfdSj *sj, M2vUsrDatFn fn, void *obj);
 void M2V_SetPicUsrBuf(M2vObj *hn, char *buf, int size);

@@ -27,7 +27,7 @@ void Zombie_GoToTargetWalkAndTurn(ActorF2 *a) {
     ActorF2 *target;
 
     target = a->target;
-    tick_actor_animation_tracks_candidate(a, 1.0f);
+    Actor_AdvanceMotionTracks(a, 1.0f);
     if (target == NULL) {
         Enemy_EndAction(a);
         return;
@@ -36,8 +36,8 @@ void Zombie_GoToTargetWalkAndTurn(ActorF2 *a) {
         Enemy_EndAction(a);
         return;
     }
-    move_actor_by_rotated_offset(a, 10.0f, a->unkC60, D_007267C8);
-    if (Enemy_TurnYawLimited(a, a->unk9A - a->rot[1], 0x400) != 0) {
+    move_actor_by_rotated_offset(&a->actor, 10.0f, a->unkC60, D_007267C8);
+    if (Enemy_TurnYawLimited(&a->actor, a->unk9A - a->rot[1], 0x400) != 0) {
         a->act[2]++;
         Zombie_SetMotionBlend((Thing *)a, 0x32, 0);
     }
@@ -51,11 +51,11 @@ void Zombie_GoToTargetPlayTurn(ActorF2 *a) {
     ActorF2 *target;
 
     target = a->target;
-    if ((s8)tick_actor_animation_tracks_candidate(a, 1.0f) > 0) {
+    if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
         a->act[2]++;
         a->contactFlags &= 1;
         Zombie_SetMotionBlend((Thing *)a, 0x33, 0);
-        activate_actor_animation_track_banks(a);
+        Actor_SetTrackRestartMarks(a);
     }
     if (target == NULL) {
         Enemy_EndAction(a);
@@ -65,10 +65,10 @@ void Zombie_GoToTargetPlayTurn(ActorF2 *a) {
         Enemy_EndAction(a);
         return;
     }
-    move_actor_by_rotated_offset(a, 10.0f, a->unkC60, D_007267C8);
+    move_actor_by_rotated_offset(&a->actor, 10.0f, a->unkC60, D_007267C8);
 }
 
-/* Step 3: probes 120 units straight ahead at height 110 (query_actor_rotated_probe_and_dynamic_two_bit_state_candidate
+/* Step 3: probes 120 units straight ahead at height 110 (probe_rotated_offset_against_grid
    in collision.c). While the probe answers 2 the zombie keeps walking to the route point; as soon as it does not, the
    zombie starts motion 0x34. Guess: the probe tests for a door-like surface and 2 is its locked state. Hands the zombie
    on to another action when the target is gone or no longer has flag 0x800 (guessed to mean waiting).
@@ -81,7 +81,7 @@ void Zombie_GoToTargetProbeAhead(ActorF2 *a) {
 
     target = a->target;
     a->unkC9E = 1;
-    tick_actor_animation_tracks_candidate(a, 1.0f);
+    Actor_AdvanceMotionTracks(a, 1.0f);
     if (target == NULL) {
         Enemy_EndAction(a);
         return;
@@ -93,7 +93,7 @@ void Zombie_GoToTargetProbeAhead(ActorF2 *a) {
     off.x = 0.0f;
     off.y = 110.0f;
     off.z = 120.0f;
-    if (query_actor_rotated_probe_and_dynamic_two_bit_state_candidate(a, &off, a->rot[1], &hit, &normal) != 2) {
+    if (probe_rotated_offset_against_grid(a, &off, a->rot[1], &hit, &normal) != 2) {
         a->act[2]++;
         a->contactFlags |= 1;
         Zombie_SetMotionBlend((Thing *)a, 0x34, 0);

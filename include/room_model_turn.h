@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > room_model_turn.h */
 #ifndef ROOM_MODEL_TURN_H
 #define ROOM_MODEL_TURN_H
 
@@ -25,7 +26,7 @@ void EvFlag_PutAsOurs(s32 id, s32 on);
 void PlayerFlag_Put(u32 n, s32 on, u8 player);
 void Player_StartYawModelTask(u8 *o, u8 model, u8 b);
 void Job_Clear(Job *j);
-void claim_timed_slot(s32 slot, s32 set, s16 time, u8 owner);
+void Claim_TakeOrRelease(s32 slot, s32 set, s16 time, u8 owner);
 void Actor_QueueReaction(DrawObjFull *o, u8 code);
 
 #endif

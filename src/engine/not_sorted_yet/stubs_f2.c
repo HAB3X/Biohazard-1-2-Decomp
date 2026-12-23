@@ -3,40 +3,13 @@
    pass their arguments on to another function, and global getters and setters. */
 #include "common.h"
 #include "options.h"
+#include "engine_not_sorted_yet_decls.h"
+#include "engine_sound_decls.h"
+#include "engine_not_sorted_yet_f2_decls.h"
 
-extern char **gCostumeNames[];
-extern char **gCharacterProfileTexts[];
-extern s32 gOptionsMenuTexts[];
-extern char **gButtonActionNames[];
-extern char **gButtonLayoutLists[];
-extern s32 gBrightnessScreenTexts[];
-extern s32 gScreenAdjustTexts[];
-extern s32 gHddSettingsTexts[];
-extern char **gDifficultyNames[];     /* per language: the difficulty names */
-extern char **gExtraRuleNames[];     /* per language: the extra rule names */
-extern s32 gQuitConfirmTexts[];
-extern char **gButtonHintTexts[];
-extern char **gInGameOptionsTexts[];
-extern s32 gSaveConfirmTexts[];
-extern char **gAchievementListTexts[];
-extern char **gCharacterLogBasicTexts[];
-extern s32 gCharacterLogScenarioTexts[];
-extern s32 gCharacterLogAchievementTexts[];
-extern s32 gCharacterLogSpItemTexts[];
-extern s32 gCharacterLogMenuTexts[];
-extern char **gCharacterLogTabTexts[];
-extern char **gViolenceWarningTexts[];
 extern s32 gClays;
-extern s32 D_00281E08[];
-extern s32 gSoundSettingsTexts[];
-extern s32 gSaveLoadSettingsTexts[];
-extern s32 gCharacterLogBattleTexts[];
-extern u8 D_00307FD0[];
 s32 f2_func_001AD420();
-s32 SdrSendReq();
-s32 func_001AD1B0();
-s32 boot_sequence_step();
-void reset_data_check_state();
+s32 Boot_SequenceStep();
 
 /* Stores how many vertical blanks each frame waits for.
    File 2 only. */
@@ -89,14 +62,14 @@ void func_001AC0F0(void) {
 
 /* Sends the queued sound commands to the driver (calls SdrSendReq).
    File 2 only. */
-s32 func_001AC140(s32 arg0) {
+s32 Sound_SendRequests(s32 arg0) {
     return SdrSendReq(arg0);
 }
 
-/* Calls func_001AD1B0 and returns its result.
+/* Calls SoundBank_ServiceQueueF2 and returns its result.
    File 2 only. */
 s32 func_001AC9C0(void) {
-    return func_001AD1B0();
+    return SoundBank_ServiceQueueF2();
 }
 
 /* Clears byte 0xD of the options.
@@ -161,14 +134,14 @@ u8 func_001BBD90(void) {
 
 /* Calls reset_data_check_state.
    File 2 only. */
-void func_001BC1A0(void) {
+void DataCheck_Reset(void) {
     reset_data_check_state();
 }
 
 /* Runs one step of the boot sequence.
    File 2 only. */
-s32 func_001BC6C0(s32 arg0) {
-    return boot_sequence_step(arg0);
+s32 Boot_RunStep(s32 arg0) {
+    return Boot_SequenceStep(arg0);
 }
 
 /* Empty function.
@@ -191,13 +164,13 @@ char **get_button_action_names(void) {
 
 /* Returns the current language's list of six lists of three button actions in different orders (read from the disc).
    File 2 only. */
-char **get_button_layout_lists(void) {
+char ***get_button_layout_lists(void) {
     return gButtonLayoutLists[gOptions.unk3D];
 }
 
 /* Returns the current language's entry of gBrightnessScreenTexts.
    File 2 only. */
-s32 get_brightness_screen_text(void) {
+char **get_brightness_screen_text(void) {
     return gBrightnessScreenTexts[gOptions.unk3D];
 }
 
@@ -209,7 +182,7 @@ s32 get_screen_adjust_text(void) {
 
 /* Returns the current language's entry of gSoundSettingsTexts.
    File 2 only. */
-s32 get_sound_settings_text(void) {
+char **get_sound_settings_text(void) {
     return gSoundSettingsTexts[gOptions.unk3D];
 }
 
@@ -252,7 +225,7 @@ char **get_extra_rule_names(void) {
 
 /* Returns the current language's entry of gQuitConfirmTexts.
    File 2 only. */
-s32 func_001C1D40(void) {
+char **QuitConfirm_GetText(void) {
     return gQuitConfirmTexts[gOptions.unk3D];
 }
 
@@ -270,7 +243,7 @@ char **get_in_game_options_text(void) {
 
 /* Returns the current language's entry of gSaveConfirmTexts.
    File 2 only. */
-s32 func_001C1DA0(void) {
+char **SaveConfirm_GetText(void) {
     return gSaveConfirmTexts[gOptions.unk3D];
 }
 
@@ -308,7 +281,7 @@ s32 get_character_log_achievement_text(void) {
 
 /* Returns the current language's entry of gCharacterLogSpItemTexts.
    File 2 only. */
-s32 get_character_log_sp_item_text(void) {
+char **get_character_log_sp_item_text(void) {
     return gCharacterLogSpItemTexts[gOptions.unk3D];
 }
 
@@ -331,9 +304,9 @@ char **get_violence_warning_text(void) {
     return gViolenceWarningTexts[gOptions.unk3D];
 }
 
-/* Returns 0.
+/* Save screen 4 (SaveScreen_RunF2 runs it with the save work): ends at once. Returns 0.
    File 2 only. */
-s32 func_001C50A0(void) {
+s32 func_001C50A0(void *w) {
     return 0;
 }
 

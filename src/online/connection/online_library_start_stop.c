@@ -5,12 +5,10 @@
 
 #include "capcom/types_4.h"
 #include "cngnet.h"
+#include "online_connection_decls.h"
 
-extern CNGLIB cng_net_lib_w;
 
-void CnInetNetworkAveTcpEnvSet(s8 v);
 
-int CnInetNetworkAveTcpPoll();
 
 void CngNet_MSG_Clear(CNGMSG *m);
 

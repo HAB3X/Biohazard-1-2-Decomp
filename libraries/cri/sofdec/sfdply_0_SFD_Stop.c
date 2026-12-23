@@ -11,7 +11,7 @@ int SFD_Stop(void *sfd) {
     int ret;
 
     if (SFLIB_CheckHn(h) != 0) {
-        return sfd_ReportError(0, 0xFF000133);
+        return SFLIB_SetErr(0, 0xFF000133);
     }
     ret = SFPLY_Stop(h);
     h->pending = 1;

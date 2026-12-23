@@ -1,0 +1,12 @@
+#: enum ActorType
+#: header actor_type.h
+#: about What an actor is: the type member every actor starts with (offset 2). The code that fills each pool writes
+#: about its number, and include/actor_fields.h lists them.
+#: field DrawObjFull,Thing,Character,Enemy,Npc,ActorF2,ActorD type
+value	name	games	confidence	evidence
+0	ACTOR_TYPE_PLAYER	both	proven	player_model_slots.c sets obj->type = 0 when it sets up a player's character; include/actor_fields.h: 0 player character
+1	ACTOR_TYPE_NPC	both	proven	player_npc_pool.c sets n->type = 1 for an Npc from the NPC pool; include/actor_fields.h: 1 NPC
+2	ACTOR_TYPE_ENEMY	both	proven	enemies/placement/placement.c and actor_alloc_f1.c set t->type = 2 for a placed enemy; include/actor_fields.h: 2 enemy
+6	ACTOR_TYPE_EFFECT_A	both	lead	include/actor_fields.h says 6 and 7 are effects; which effect each is has not been checked
+7	ACTOR_TYPE_EFFECT_B	both	lead	include/actor_fields.h says 6 and 7 are effects; which effect each is has not been checked
+9	ACTOR_TYPE_ITEM	both	lead	include/actor_fields.h says 9 is the thing of an item, but actor_shots.c sets type 9 on a shot's work: the two disagree

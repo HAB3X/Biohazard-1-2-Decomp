@@ -1,5 +1,4 @@
 /* FILE 1 ONLY | game > rooms > objects > place_shapes_f1.c */
-/* FILE 1 | game > rooms > objects > place_shapes_f1.c */
 /* Footprints of room objects in cells, one rectangle for each quarter turn.
    The origin stays in the same cell as the object turns. */
 #include "roomslot.h"

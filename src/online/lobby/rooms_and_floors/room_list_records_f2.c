@@ -9,26 +9,14 @@
 #include "netwk_f2.h"
 #include "capcom/lbnet_proto.h"
 #include "netwk_f2_screens.h"
-
-s32 Cnet_GetPlazaPlayerCounts(u16 room, u16 n, u16 *out);
-extern s8 D_0062E681[];
+#include "online_lobby_menus_decls.h"
+#include "lobby_talking_to_the_server_decls.h"
+#include "lobby_rooms_and_floors_f2_decls.h"
+#include "room_list_records_f2_decls.h"
 
 /* Bytes per room in the lobby tables (PlazaInfo and the tables of its size), and per room in CnetSys_w. */
 #define PLAZA_RECORD_SIZE 0x15C
-extern u8 D_0062CAE0[];
-int Lobby_ReadPlazaJoinedUsers();
-extern u8 gLobbyRecords[];
-int Lobby_ReadLobbyJoinedUsers();
-extern u8 PlazaInfo[];
-int Lobby_ReadRoomName();
-int Lobby_ReadRoomJoinedUsers();
-extern s8 f2_D_0062E24B[];
-extern s32 D_0062E682[];
-extern s32 D_0062E684[];
 void RoomScreen_DrawCaption(NetWidget *w);
-extern u8 f2_D_0062E234[];
-extern s8 gNetFrontStep[], gNetFrontStep2[];
-void draw_caption_text(u8, u8, u8);
 
 /* Reads a plaza's two player counts, which the plaza list adds up.
    File 2 only. */
@@ -83,7 +71,7 @@ void RoomRecord_ReadStatus(void) {
     u16 room;
 
     cnetGet_Room_LastRecvNumber(&room);
-    cnLBS_Read_PlazaName(room, PlazaInfo + ((room - 1) * PLAZA_RECORD_SIZE) + 0xE);
+    cnLBS_Get_RoomStatus(room, PlazaInfo + ((room - 1) * PLAZA_RECORD_SIZE) + 0xE);
 }
 
 /* Reads a room's player count.
@@ -101,7 +89,7 @@ void RoomRecord_ReadPasswordInfo(void) {
     u16 room;
 
     cnetGet_Room_LastRecvNumber(&room);
-    cnLBS_Get_LobbyStatus(room, PlazaInfo + ((room - 1) * PLAZA_RECORD_SIZE) + 0xF);
+    cnLBS_Get_RoomPasswordInfo(room, PlazaInfo + ((room - 1) * PLAZA_RECORD_SIZE) + 0xF);
 }
 
 /* Takes the server's answer on the screen inside a plaza: the first time, fetches the server's message.

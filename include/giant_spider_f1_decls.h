@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > giant_spider_f1_decls.h */
 #ifndef GIANT_SPIDER_F1_DECLS_H
 #define GIANT_SPIDER_F1_DECLS_H
 
@@ -27,23 +28,23 @@ extern EnemySet gEnemySets[];
 extern f32 gEnemySpeeds[][3];
 #endif
 #ifdef VERSION_F1
-void Effect_SetupMotionTracks(Thing *t, s16 motion, f32 start,
+void Enemy_StartMotion(Thing *t, s16 motion, f32 start,
                                                                               f32 blend);
 #endif
 #ifdef VERSION_F1
 void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b);
 #endif
 #ifdef VERSION_F1
-s32 get_first_room_owner(u16 room);
+s32 get_first_room_owner(s32 room);
 #endif
 #ifdef VERSION_F1
-void refresh_actor_control_and_snapshot_current_substate_candidate(Thing *t);
+void Enemy_StartReactionTimer(Thing *t);
 #endif
 #ifdef VERSION_F1
 void GiantSpider_StartDownAfterHit(Thing *t);
 #endif
 #ifdef VERSION_F1
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed); /* > 0: the motion has ended */
+s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed); /* > 0: the motion has ended */
 #endif
 
 #endif

@@ -20,6 +20,12 @@
       "changed": ["SLPM_654.28", "PROG/DEMO.BIN", "PROG/GAME.BIN", "PROG/NETWK.BIN"]
     },
     "obsrv": {"lobby_port": 8300, "game_port": 8690, "kddi_title_dir": "00000002"},
+    "releases": {
+      "f1":    {"region": "JP",  "discs": ["SLPM_654.28"], "defines": ["VERSION_F1"]},
+      "f1us101": {"region": "US", "revision": "v1.01", "discs": ["SLUS_207.65_v1.01"], "defines": ["VERSION_F1", "VERSION_F1_US", "VERSION_F1_US_V1_01"]},
+      "f1us200": {"region": "US", "revision": "v2.00", "discs": ["SLUS_207.65_v2.00"], "defines": ["VERSION_F1", "VERSION_F1_US", "VERSION_F1_US_V2_00"]},
+      "f1pal": {"region": "PAL", "discs": ["SLES_515.89"], "defines": ["VERSION_F1", "VERSION_F1_PAL"]}
+    },
     "notes": "The online server pushes a 0x7AA0-byte v1.01 code patch (see docs/NETWORK.md)."
   },
   "f2": {
@@ -44,6 +50,11 @@
       "changed": ["SLPM_656.92", "BIN/1.DAT", "BIN/2.DAT", "BIN/3.DAT"]
     },
     "obsrv": {"lobby_port": 8200, "game_port": 8590, "kddi_title_dir": "00000010"},
+    "releases": {
+      "f2":    {"region": "JP",  "discs": ["SLPM_656.92"], "defines": ["VERSION_F2"]},
+      "f2us":  {"region": "US",  "discs": ["SLUS_209.84"], "defines": ["VERSION_F2", "VERSION_F2_US", "NETFRONT_REGIONAL"]},
+      "f2pal": {"region": "PAL", "discs": ["SLES_533.19"], "defines": ["VERSION_F2", "VERSION_F2_PAL", "NETFRONT_REGIONAL"]}
+    },
     "notes": ""
   }
 }

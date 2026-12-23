@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > func_00BB2E68.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BB2E68.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    EVP_DecodeUpdate: base64 decoding by lines; returns 1 to continue, 0 at the end of the data and -1 on bad input or
    a line of 80 characters or more.

@@ -13,8 +13,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | Function | What it does |
 |---|---|
 | `sk_conv_init` | sk_conv_init: soft keyboard, conversion init |
-| `cmd_henkan` | cmd_henkan: command, henkan (convert) |
-| `cmd_muhenkan` | cmd_muhenkan: command, muhenkan (no conversion) |
+| `cmd_henkan` | Command, henkan (convert) |
+| `cmd_muhenkan` | Command, muhenkan (no conversion) |
 | `handle_convert_key` | handle_convert_key: handle the convert key |
 | `kbd_yn_kigou_kakutei` | kbd_yn_kigou_kakutei: keyboard, symbol settle (kakutei = settle) |
 | `kata_kouho_set` | Runs after every change to the clause (conversion start, revert to hiragana, clause move) |
@@ -24,16 +24,16 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `kouhogun_table_set` | kouhogun_table_set: kouhogun (the set of candidates), table set |
+| `kouhogun_table_set` | Kouhogun (the set of candidates), table set |
 | `yn_kouho_work_set` | yn_kouho_work_set: yn_ (symbol board) candidate work set |
 | `yn_kigou_inbuf_set` | yn_kigou_inbuf_set: yn_ (symbol board) kigou (symbol), input buffer set |
 | `load_page_of_choices` | load_page_of_choices: loads one page of the candidate choices |
 | `load_first_page_of_choices` | load_first_page_of_choices: loads the first page of the candidate choices |
 | `cmd_prev_kouho` | cmd_prev_kouho: command, previous kouho (candidate) |
-| `cmd_next_kouho` | cmd_next_kouho: command, next kouho (candidate) |
+| `cmd_next_kouho` | Command, next kouho (candidate) |
 | `cmd_prev_bun` | cmd_prev_bun: command, previous bun (clause) |
-| `cmd_next_bun` | cmd_next_bun: command, next bun (clause) |
-| `sk_zenkaku_ck` | sk_zenkaku_ck: soft keyboard, zenkaku (full-width) check |
+| `cmd_next_bun` | Command, next bun (clause) |
+| `sk_zenkaku_ck` | Soft keyboard, zenkaku (full-width) check |
 
 ### [symbol_cand_tables_f1.c](symbol_cand_tables_f1.c)
 

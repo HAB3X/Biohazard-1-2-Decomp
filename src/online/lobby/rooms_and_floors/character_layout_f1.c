@@ -1,4 +1,4 @@
-/* FILE 1 ONLY | online > lobby > rooms and floors > character_layout_f1.c */
+/* FILE 1 JP/US ONLY | online > lobby > rooms and floors > character_layout_f1.c */
 /* The lobby character screen uses the same picture format as the title screen. */
 #include "demoui.h"
 

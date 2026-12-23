@@ -15,18 +15,18 @@
 #include "actor_f2.h"
 #include "enemy_update.h"
 #include "enemy_update_f2.h"
+#include "crow_actions.h"
+#include "shared_decls.h"
+#include "session_keeping_players_in_step_decls.h"
+#include "game_setup.h"
+#include "game_enemies_common_update_f2_decls.h"
+#include "enemy_messages_f2_externs.h"
+#include "enums/actor_type.h"
+void func_006F04C0(ActorF2 *a, u8 *out);
 
-extern u8 D_0071A004[];
 void EnemySet_ClearFollowFlag(u8 *w);
-void Enemy_CountKillForPlayer(ActorD *rec, s32 a, s32 b, s32 c, s32 d, s32 e);
 
 /* The short message record at gNetMsg: its four action bytes at 4 and two halfwords at 8. */
-typedef struct {
-    u8 pad0[4];
-    u8 act[4]; /* 0x04 */
-    s16 half[2]; /* 0x08 */
-    s16 more[4]; /* 0x0C */
-} ShortMsg;
 
 /* The short message record read with two action bytes at 4 and two halfwords at 6. */
 typedef struct {
@@ -111,36 +111,8 @@ typedef struct {
     u8 unk11; /* 0x11 */
 } MsgIn;
 
-extern ShortMsg gNetMsg;
-extern u8 D_0071A008[];
-extern u8 D_00760607[];
-extern u8 D_00760609[];
-extern u8 D_0076060A[];
-extern u8 D_0071A00B[];
-extern u8 D_0071A00C[];
-extern s16 D_0071A00E[];
-extern u8 D_00760610[];
-extern u8 D_00760611[];
-extern u8 D_00760612[];
-extern u8 D_00760613[];
-extern u8 D_00760618[];
-extern u8 D_00760619[];
-extern u8 D_0076061A[];
-extern u8 D_0076061B[];
-extern u8 D_0076061C[];
-extern u8 D_0076061D[];
-extern u8 D_00760614[];
-extern u8 D_00760616[];
-extern u8 D_00760617[];
-extern u8 D_00760615[];
-extern DrawObjFull gPlayers[];
-u8 *append_low_order_integer_bits(s32 value, u8 *p, s8 bit, s32 width, s8 *outBit);
 ActorF2 *Enemy_FindActiveOfSet(NetRecord *rec);
-void func_0057D4E0(ActorF2 *a, NetRecord *rec);
-void Nav_GetNodePos(f32 *out, s32 node);
-void func_006F04C0(ActorF2 *a, u8 *out);
 void Enemy_UnpackInterestRows(ActorF2 *a, u16 *words);
-u8 *decode_int_xyz(s32 *out, u8 *src, s32 mode, s8 *flag);
 
 /* An actor's creation message as received from the network. */
 typedef struct ActorMsg {
@@ -150,7 +122,6 @@ typedef struct ActorMsg {
     s16 unkA; /* 0x0A */
     u8 unkC; /* 0x0C */
 } ActorMsg;
-extern Npc gNpcPool[];
 
 /* Tells whether a point is within the given range of another on the ground plane (x and z).
    File 2 only. */
@@ -419,7 +390,7 @@ ActorF2 *Enemy_ApplyPlaceExtraMsg35(NetRecord *rec, u8 *src) {
     a->pos[1] = pos[1];
     a->pos[2] = pos[2];
     a->room = src[0];
-    func_0057D4E0(a, rec);
+    EnemySet_ApplyToEnemy(a, rec);
     return a;
 }
 
@@ -446,7 +417,7 @@ void Enemy_WriteActionTargetMsg47(ActorF2 *a, NetRecord *rec) {
     append_low_order_integer_bits(a->unkB37, next, end, 2, &end);
     D_00760615[0] = a->targetIndex;
     target = a->target;
-    if (target != NULL && target->type == 1) {
+    if (target != NULL && target->type == ACTOR_TYPE_NPC) {
         D_00760615[0] |= 0x80;
     }
     rec->unk7 = D_00760615[0];
@@ -475,7 +446,7 @@ ActorF2 *Enemy_ApplyPlaceRoomMsg51(NetRecord *rec, u8 *src) {
     a->pos[1] = pos[1];
     a->pos[2] = pos[2];
     a->room = src[0];
-    func_0057D4E0(a, rec);
+    EnemySet_ApplyToEnemy(a, rec);
     return a;
 }
 
@@ -502,7 +473,7 @@ ActorF2 *Enemy_ApplyPlaceValueMsg58(NetRecord *rec, u8 *src) {
     a->pos[1] = pos[1];
     a->pos[2] = pos[2];
     a->room = src[0];
-    func_0057D4E0(a, rec);
+    EnemySet_ApplyToEnemy(a, rec);
     return a;
 }
 

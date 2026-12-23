@@ -10,11 +10,14 @@
 #define MPS_HN_FREE 1
 #define MPS_HN_USED 2
 
-/* start-code classes MPS_GetStartCodeKind returns */
-#define MPS_SC_PACK 0x10000     /* pack header, 00 00 01 BA */
-#define MPS_SC_SYSHDR 0x20000   /* system header, 00 00 01 BB */
-#define MPS_SC_PES 0x40000      /* PES packet, stream id 0xBC and up */
-#define MPS_SC_END 0x80000      /* program end, 00 00 01 B9 */
+/* The start-code classes MPS_GetStartCodeKind returns; MPS_DecHd ORs them into its caller's word. A type of
+   its own: the compiler keeps that word apart from the int length beside it. */
+typedef enum MpsScKind {
+    MPS_SC_PACK = 0x10000,     /* pack header, 00 00 01 BA */
+    MPS_SC_SYSHDR = 0x20000,   /* system header, 00 00 01 BB */
+    MPS_SC_PES = 0x40000,      /* PES packet, stream id 0xBC and up */
+    MPS_SC_END = 0x80000       /* program end, 00 00 01 B9 */
+} MpsScKind;
 
 typedef int (*MpsErrFn)(void *obj);
 
@@ -121,11 +124,11 @@ void mpsdmx_Finish(void);
 int mpsdmx_Decode(MpsHn *mps, unsigned char *pos, int n, int *len, int *flags);
 int MPS_GetStartCodeKind(unsigned char *p);
 
-int MPS_SetPesSw(MpsHn *mps, int sw);
+int MPS_SetPketLenField(MpsHn *mps, int sw);
 void MPS_SetSysHdFn(MpsHn *mps, MpsSysHdFn fn, void *obj);
 void MPS_SetAuxFn(MpsHn *mps, MpsCbFn fn, void *obj);
 void MPS_SetPesFn(MpsHn *mps, MpsCbFn fn, void *obj);
-int MPS_DecodeChunk(MpsHn *mps, unsigned char *pos, int n, int *len, int *flags);
+int MPS_DecHd(MpsHn *mps, unsigned char *pos, int n, int *len, MpsScKind *flags);
 int MPS_IsMpeg1(unsigned char *buf, int size);
 
 int MPS_GetPackHd(MpsHn *mps, MpsPackHd *out);

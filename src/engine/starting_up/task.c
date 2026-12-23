@@ -1,25 +1,17 @@
 /* BOTH GAMES | engine > starting up > task.c */
 /* The task slots and the code overlays (PROG/*.BIN) the tasks live in. */
 #ifdef VERSION_F2   /* File 2's names for these */
-#define D_540080 screen_gfx_reset
+#define D_540080 Screen_GfxReset
 #endif
 #include "sce.h"
 #include "task.h"
 #include "options.h"
 #include "game.h"
+#include "game_setup.h"
+#include "engine_files_and_disc_decls.h"
+#include "engine_starting_up_decls.h"
 
-extern s8 gPendingMainOverlay;    /* overlay to load next frame (slot 0x540000), -1 none */
-extern s8 gPendingSecondOverlay;    /* overlay to load next frame (slot 0x820000), -1 none */
 void D_540080(Task *t);          /* DEMO.BIN */
-void D_5CD580(Task *t);          /* GAME.BIN */
-void D_599570(Task *t);          /* NETWK.BIN */
-void D_599730(Task *t);          /* NETWK.BIN */
-s32 get_session_mode_byte(void);
-extern u8 D_003063A0[];   /* (in a structure not mapped yet) */
-s32 load_overlay(s8 ovl);
-void DrawCb_ResetAndRun(void);
-void Fade_StepFullAndArea(void);
-extern u16 gGamePaused;        /* the game is paused */
 
 /* Starts a task in the given slot, running the function.
    Both games. */

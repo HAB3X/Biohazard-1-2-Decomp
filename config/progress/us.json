@@ -19,7 +19,7 @@
         "size": 28
       },
       {
-        "name": "dispatch_interaction_update_mode_zero_through_five_adapter_candidate",
+        "name": "Char_StartDoorOrPose",
         "address": 7593008,
         "size": 24
       },
@@ -29,12 +29,12 @@
         "size": 112
       },
       {
-        "name": "enter_character_specific_secondary_action_fourteen_to_twentyseven",
+        "name": "Char_StartOwnSpecialStep",
         "address": 7593232,
         "size": 32
       },
       {
-        "name": "dispatch_eight_follow_work_variants_to_parent_grid_or_timed_scalar_handlers",
+        "name": "Effect_StepFollowing",
         "address": 7593328,
         "size": 32
       },
@@ -44,17 +44,17 @@
         "size": 72
       },
       {
-        "name": "actor_action_five_primary_dispatch",
+        "name": "Player_StepStruggle",
         "address": 7593664,
         "size": 88
       },
       {
-        "name": "dispatch_actor_ce_effect",
+        "name": "MotionEvents_Dispatch",
         "address": 7593856,
         "size": 44
       },
       {
-        "name": "dispatch_actor_6b4420_control_on_frame_crossing_candidate",
+        "name": "MotEvent_SelectWeaponMotionSet",
         "address": 7593936,
         "size": 24
       },
@@ -124,7 +124,7 @@
         "size": 68
       },
       {
-        "name": "tick_FB7_ten_action_two_refresh_then_wait_for_substate_one_candidate",
+        "name": "way_select_item_action_or_start_action_two",
         "address": 7594992,
         "size": 24
       },
@@ -134,12 +134,12 @@
         "size": 36
       },
       {
-        "name": "RoomCam_SetUp",
+        "name": "RoomCam_Load",
         "address": 7595184,
         "size": 40
       },
       {
-        "name": "actor_action_four_secondary_dispatch",
+        "name": "Actor_RunDeadAction",
         "address": 7595504,
         "size": 48
       },
@@ -159,7 +159,7 @@
         "size": 32
       },
       {
-        "name": "admit_cached_steering_target_inside_five_hundred_and_update_distance_band",
+        "name": "Target_UpdateSavedOffset",
         "address": 7595728,
         "size": 56
       },
@@ -174,7 +174,7 @@
         "size": 60
       },
       {
-        "name": "func_005B7E40",
+        "name": "MemberSearch_Start",
         "address": 7596464,
         "size": 36
       },
@@ -189,12 +189,12 @@
         "size": 28
       },
       {
-        "name": "test_actor_substate_blocks_resource_action_with_auxiliary_mode_exception_candidate",
+        "name": "Char_TooBusyToUseItem",
         "address": 7596832,
         "size": 48
       },
       {
-        "name": "move_inventory_slot_action_or_binary_target_cursor_from_prioritized_direction_input_candidate",
+        "name": "ItemMenu_MoveCursor",
         "address": 7596912,
         "size": 36
       },
@@ -214,7 +214,7 @@
         "size": 24
       },
       {
-        "name": "condition_compare_enabled_other_actor_count_in_local_actor_room_candidate",
+        "name": "condition_count_others_in_room",
         "address": 7597088,
         "size": 24
       },
@@ -229,12 +229,12 @@
         "size": 24
       },
       {
-        "name": "TalkCond_ThingWithin800",
+        "name": "TalkCond_ActorWithin800",
         "address": 7597184,
         "size": 24
       },
       {
-        "name": "TalkCond_ThingWithin",
+        "name": "TalkCond_ActorWithin",
         "address": 7597216,
         "size": 24
       },
@@ -259,7 +259,7 @@
         "size": 24
       },
       {
-        "name": "condition_compare_global_byte_four_b_ae",
+        "name": "TalkCond_CompareNumPlayers",
         "address": 7597504,
         "size": 24
       },
@@ -269,12 +269,12 @@
         "size": 24
       },
       {
-        "name": "condition_compare_any_other_enabled_same_room_actor_distance_against_eight_hundred_candidate",
+        "name": "condition_other_actor_distance_800",
         "address": 7597568,
         "size": 24
       },
       {
-        "name": "condition_compare_any_other_enabled_same_room_actor_distance_against_two_hundred_candidate",
+        "name": "condition_other_actor_distance_200",
         "address": 7597600,
         "size": 24
       },
@@ -299,7 +299,7 @@
         "size": 24
       },
       {
-        "name": "condition_compare_actor_signed_dcc_word",
+        "name": "TalkCond_CompareTalkGap",
         "address": 7597760,
         "size": 24
       },
@@ -329,7 +329,7 @@
         "size": 52
       },
       {
-        "name": "admit_received_actor_command_by_opcode_distance_and_yaw_difference_candidate",
+        "name": "Target_UpdateSavedOffsetB",
         "address": 7600096,
         "size": 60
       },
@@ -344,7 +344,7 @@
         "size": 32
       },
       {
-        "name": "admit_actor_60bd20_received_command_by_state_distance_and_yaw_candidate",
+        "name": "Target_UpdateSavedOffsetC",
         "address": 7600256,
         "size": 32
       },
@@ -379,12 +379,12 @@
         "size": 44
       },
       {
-        "name": "route_related_actor_release",
+        "name": "Actor_CheckReleaseFromLink",
         "address": 7600848,
         "size": 36
       },
       {
-        "name": "align_state64_play_two_descriptors_turn",
+        "name": "Char_GoToDoorAndTurnAround",
         "address": 7601088,
         "size": 28
       },
@@ -394,7 +394,7 @@
         "size": 24
       },
       {
-        "name": "actor_action_two_state17_frame40",
+        "name": "Char_PlayMotionThenStep10",
         "address": 7601152,
         "size": 24
       },
@@ -404,7 +404,7 @@
         "size": 76
       },
       {
-        "name": "admit_near_actor_contact_target_and_cache_delta_bearing_and_close_range_flag",
+        "name": "Scissortail_CanGlideToSentPose",
         "address": 7602096,
         "size": 48
       },
@@ -414,7 +414,7 @@
         "size": 40
       },
       {
-        "name": "request_authority_actor_controller_vibration_pattern_from_selector_or_resource_candidate",
+        "name": "Player_StartVibration",
         "address": 7602416,
         "size": 24
       },
@@ -439,17 +439,17 @@
         "size": 24
       },
       {
-        "name": "actor_action_one_state36_align",
+        "name": "Player_LiftBoardOnline",
         "address": 7602832,
         "size": 28
       },
       {
-        "name": "actor_action_one_state5a_halfturn",
+        "name": "actor_action_one_step5a_halfturn",
         "address": 7602912,
         "size": 24
       },
       {
-        "name": "clear_actor_action_latches_and_send_compact_sequenced_event_candidate",
+        "name": "clear_answer_and_send_item_message",
         "address": 7603344,
         "size": 28
       },
@@ -459,7 +459,7 @@
         "size": 32
       },
       {
-        "name": "pack_actor_transition_selector_message_and_update_local_record_mirror_candidate",
+        "name": "Npc_SendActionToOthers",
         "address": 7603520,
         "size": 32
       },
@@ -479,7 +479,7 @@
         "size": 24
       },
       {
-        "name": "script_op_condition_counter_four_unsigned_compare",
+        "name": "script_op_if_counter_unsigned_compare",
         "address": 7603664,
         "size": 24
       },
@@ -564,12 +564,12 @@
         "size": 32
       },
       {
-        "name": "tick_actor_sixteen_phase_fixed_position_command_script_candidate",
+        "name": "Npc_StepScriptedJob",
         "address": 7604944,
         "size": 64
       },
       {
-        "name": "dispatch_actor_6bda50_eight_command_states_and_common_post_steps_candidate",
+        "name": "Npc64_Update",
         "address": 7605008,
         "size": 32
       },
@@ -579,7 +579,7 @@
         "size": 24
       },
       {
-        "name": "dispatch_6c20b0_eight_command_states_and_common_post_steps_candidate",
+        "name": "NpcCE_Update",
         "address": 7605184,
         "size": 32
       },
@@ -589,17 +589,17 @@
         "size": 24
       },
       {
-        "name": "dispatch_6c2bb0_eight_command_states_and_common_post_steps_candidate",
+        "name": "NpcCB_Update",
         "address": 7605248,
         "size": 32
       },
       {
-        "name": "dispatch_6c45d0_eight_command_states_and_common_post_steps_candidate",
+        "name": "Npc0C_Update",
         "address": 7605280,
         "size": 32
       },
       {
-        "name": "dispatch_6c52a0_eight_command_states_and_common_post_steps_candidate",
+        "name": "Npc26_Update",
         "address": 7605328,
         "size": 32
       },
@@ -679,7 +679,7 @@
         "size": 28
       },
       {
-        "name": "dispatch_interaction_update_mode_zero_through_five_adapter_candidate",
+        "name": "Char_StartDoorOrPose",
         "address": 7593776,
         "size": 24
       },
@@ -689,12 +689,12 @@
         "size": 112
       },
       {
-        "name": "enter_character_specific_secondary_action_fourteen_to_twentyseven",
+        "name": "Char_StartOwnSpecialStep",
         "address": 7594000,
         "size": 32
       },
       {
-        "name": "dispatch_eight_follow_work_variants_to_parent_grid_or_timed_scalar_handlers",
+        "name": "Effect_StepFollowing",
         "address": 7594096,
         "size": 32
       },
@@ -704,17 +704,17 @@
         "size": 72
       },
       {
-        "name": "actor_action_five_primary_dispatch",
+        "name": "Player_StepStruggle",
         "address": 7594432,
         "size": 88
       },
       {
-        "name": "dispatch_actor_ce_effect",
+        "name": "MotionEvents_Dispatch",
         "address": 7594624,
         "size": 44
       },
       {
-        "name": "dispatch_actor_6b4420_control_on_frame_crossing_candidate",
+        "name": "MotEvent_SelectWeaponMotionSet",
         "address": 7594704,
         "size": 24
       },
@@ -784,7 +784,7 @@
         "size": 68
       },
       {
-        "name": "tick_FB7_ten_action_two_refresh_then_wait_for_substate_one_candidate",
+        "name": "way_select_item_action_or_start_action_two",
         "address": 7595760,
         "size": 24
       },
@@ -794,12 +794,12 @@
         "size": 36
       },
       {
-        "name": "RoomCam_SetUp",
+        "name": "RoomCam_Load",
         "address": 7595952,
         "size": 40
       },
       {
-        "name": "actor_action_four_secondary_dispatch",
+        "name": "Actor_RunDeadAction",
         "address": 7596272,
         "size": 48
       },
@@ -819,7 +819,7 @@
         "size": 32
       },
       {
-        "name": "admit_cached_steering_target_inside_five_hundred_and_update_distance_band",
+        "name": "Target_UpdateSavedOffset",
         "address": 7596496,
         "size": 56
       },
@@ -834,7 +834,7 @@
         "size": 60
       },
       {
-        "name": "func_005B7E40",
+        "name": "MemberSearch_Start",
         "address": 7597232,
         "size": 36
       },
@@ -849,12 +849,12 @@
         "size": 28
       },
       {
-        "name": "test_actor_substate_blocks_resource_action_with_auxiliary_mode_exception_candidate",
+        "name": "Char_TooBusyToUseItem",
         "address": 7597600,
         "size": 48
       },
       {
-        "name": "move_inventory_slot_action_or_binary_target_cursor_from_prioritized_direction_input_candidate",
+        "name": "ItemMenu_MoveCursor",
         "address": 7597680,
         "size": 36
       },
@@ -874,7 +874,7 @@
         "size": 24
       },
       {
-        "name": "condition_compare_enabled_other_actor_count_in_local_actor_room_candidate",
+        "name": "condition_count_others_in_room",
         "address": 7597856,
         "size": 24
       },
@@ -889,12 +889,12 @@
         "size": 24
       },
       {
-        "name": "TalkCond_ThingWithin800",
+        "name": "TalkCond_ActorWithin800",
         "address": 7597952,
         "size": 24
       },
       {
-        "name": "TalkCond_ThingWithin",
+        "name": "TalkCond_ActorWithin",
         "address": 7597984,
         "size": 24
       },
@@ -919,7 +919,7 @@
         "size": 24
       },
       {
-        "name": "condition_compare_global_byte_four_b_ae",
+        "name": "TalkCond_CompareNumPlayers",
         "address": 7598272,
         "size": 24
       },
@@ -929,12 +929,12 @@
         "size": 24
       },
       {
-        "name": "condition_compare_any_other_enabled_same_room_actor_distance_against_eight_hundred_candidate",
+        "name": "condition_other_actor_distance_800",
         "address": 7598336,
         "size": 24
       },
       {
-        "name": "condition_compare_any_other_enabled_same_room_actor_distance_against_two_hundred_candidate",
+        "name": "condition_other_actor_distance_200",
         "address": 7598368,
         "size": 24
       },
@@ -959,7 +959,7 @@
         "size": 24
       },
       {
-        "name": "condition_compare_actor_signed_dcc_word",
+        "name": "TalkCond_CompareTalkGap",
         "address": 7598528,
         "size": 24
       },
@@ -989,7 +989,7 @@
         "size": 52
       },
       {
-        "name": "admit_received_actor_command_by_opcode_distance_and_yaw_difference_candidate",
+        "name": "Target_UpdateSavedOffsetB",
         "address": 7600864,
         "size": 60
       },
@@ -1004,7 +1004,7 @@
         "size": 32
       },
       {
-        "name": "admit_actor_60bd20_received_command_by_state_distance_and_yaw_candidate",
+        "name": "Target_UpdateSavedOffsetC",
         "address": 7601024,
         "size": 32
       },
@@ -1039,12 +1039,12 @@
         "size": 44
       },
       {
-        "name": "route_related_actor_release",
+        "name": "Actor_CheckReleaseFromLink",
         "address": 7601616,
         "size": 36
       },
       {
-        "name": "align_state64_play_two_descriptors_turn",
+        "name": "Char_GoToDoorAndTurnAround",
         "address": 7601856,
         "size": 28
       },
@@ -1054,7 +1054,7 @@
         "size": 24
       },
       {
-        "name": "actor_action_two_state17_frame40",
+        "name": "Char_PlayMotionThenStep10",
         "address": 7601920,
         "size": 24
       },
@@ -1064,7 +1064,7 @@
         "size": 76
       },
       {
-        "name": "admit_near_actor_contact_target_and_cache_delta_bearing_and_close_range_flag",
+        "name": "Scissortail_CanGlideToSentPose",
         "address": 7602864,
         "size": 48
       },
@@ -1074,7 +1074,7 @@
         "size": 40
       },
       {
-        "name": "request_authority_actor_controller_vibration_pattern_from_selector_or_resource_candidate",
+        "name": "Player_StartVibration",
         "address": 7603184,
         "size": 24
       },
@@ -1099,17 +1099,17 @@
         "size": 24
       },
       {
-        "name": "actor_action_one_state36_align",
+        "name": "Player_LiftBoardOnline",
         "address": 7603600,
         "size": 28
       },
       {
-        "name": "actor_action_one_state5a_halfturn",
+        "name": "actor_action_one_step5a_halfturn",
         "address": 7603680,
         "size": 24
       },
       {
-        "name": "clear_actor_action_latches_and_send_compact_sequenced_event_candidate",
+        "name": "clear_answer_and_send_item_message",
         "address": 7604112,
         "size": 28
       },
@@ -1119,7 +1119,7 @@
         "size": 32
       },
       {
-        "name": "pack_actor_transition_selector_message_and_update_local_record_mirror_candidate",
+        "name": "Npc_SendActionToOthers",
         "address": 7604288,
         "size": 32
       },
@@ -1139,7 +1139,7 @@
         "size": 24
       },
       {
-        "name": "script_op_condition_counter_four_unsigned_compare",
+        "name": "script_op_if_counter_unsigned_compare",
         "address": 7604432,
         "size": 24
       },
@@ -1224,12 +1224,12 @@
         "size": 32
       },
       {
-        "name": "tick_actor_sixteen_phase_fixed_position_command_script_candidate",
+        "name": "Npc_StepScriptedJob",
         "address": 7605712,
         "size": 64
       },
       {
-        "name": "dispatch_actor_6bda50_eight_command_states_and_common_post_steps_candidate",
+        "name": "Npc64_Update",
         "address": 7605776,
         "size": 32
       },
@@ -1239,7 +1239,7 @@
         "size": 24
       },
       {
-        "name": "dispatch_6c20b0_eight_command_states_and_common_post_steps_candidate",
+        "name": "NpcCE_Update",
         "address": 7605952,
         "size": 32
       },
@@ -1249,17 +1249,17 @@
         "size": 24
       },
       {
-        "name": "dispatch_6c2bb0_eight_command_states_and_common_post_steps_candidate",
+        "name": "NpcCB_Update",
         "address": 7606016,
         "size": 32
       },
       {
-        "name": "dispatch_6c45d0_eight_command_states_and_common_post_steps_candidate",
+        "name": "Npc0C_Update",
         "address": 7606048,
         "size": 32
       },
       {
-        "name": "dispatch_6c52a0_eight_command_states_and_common_post_steps_candidate",
+        "name": "Npc26_Update",
         "address": 7606096,
         "size": 32
       },
@@ -1334,17 +1334,17 @@
     "report": "5d14bad73c36633e3752ce5463c6b494480d5330d51f8e329fe984d149ff46e9",
     "tables": [
       {
-        "name": "dispatch_interaction_update_mode_zero_through_five_adapter_candidate",
+        "name": "Char_StartDoorOrPose",
         "address": 7995808,
         "size": 24
       },
       {
-        "name": "enter_character_specific_secondary_action_fourteen_to_twentyseven",
+        "name": "Char_StartOwnSpecialStep",
         "address": 7996144,
         "size": 32
       },
       {
-        "name": "dispatch_eight_follow_work_variants_to_parent_grid_or_timed_scalar_handlers",
+        "name": "Effect_StepFollowing",
         "address": 7996320,
         "size": 32
       },
@@ -1354,12 +1354,12 @@
         "size": 72
       },
       {
-        "name": "dispatch_actor_ce_effect",
+        "name": "MotionEvents_Dispatch",
         "address": 7996784,
         "size": 44
       },
       {
-        "name": "dispatch_actor_6b4420_control_on_frame_crossing_candidate",
+        "name": "MotEvent_SelectWeaponMotionSet",
         "address": 7996880,
         "size": 24
       },
@@ -1379,12 +1379,12 @@
         "size": 104
       },
       {
-        "name": "func_00587840",
+        "name": "ItemSlot_ReplaceAndSplitCountF2",
         "address": 7997264,
         "size": 52
       },
       {
-        "name": "func_0058A200",
+        "name": "Item_RunRemoteOperation",
         "address": 7997360,
         "size": 32
       },
@@ -1399,7 +1399,7 @@
         "size": 68
       },
       {
-        "name": "tick_FB7_ten_action_two_refresh_then_wait_for_substate_one_candidate",
+        "name": "way_select_item_action_or_start_action_two",
         "address": 7998032,
         "size": 24
       },
@@ -1409,7 +1409,7 @@
         "size": 36
       },
       {
-        "name": "RoomCam_SetUp",
+        "name": "RoomCam_Load",
         "address": 7998208,
         "size": 40
       },
@@ -1424,7 +1424,7 @@
         "size": 60
       },
       {
-        "name": "func_005B7E40",
+        "name": "MemberSearch_Start",
         "address": 7999408,
         "size": 28
       },
@@ -1434,7 +1434,7 @@
         "size": 28
       },
       {
-        "name": "move_inventory_slot_action_or_binary_target_cursor_from_prioritized_direction_input_candidate",
+        "name": "ItemMenu_MoveCursor",
         "address": 7999856,
         "size": 36
       },
@@ -1454,7 +1454,7 @@
         "size": 24
       },
       {
-        "name": "func_005CB7D0",
+        "name": "TalkCond_CountOthers",
         "address": 8000064,
         "size": 24
       },
@@ -1464,12 +1464,12 @@
         "size": 24
       },
       {
-        "name": "TalkCond_ThingWithin800",
+        "name": "TalkCond_ActorWithin800",
         "address": 8000128,
         "size": 24
       },
       {
-        "name": "TalkCond_ThingWithin",
+        "name": "TalkCond_ActorWithin",
         "address": 8000160,
         "size": 24
       },
@@ -1494,7 +1494,7 @@
         "size": 24
       },
       {
-        "name": "condition_compare_global_byte_four_b_ae",
+        "name": "TalkCond_CompareNumPlayers",
         "address": 8000448,
         "size": 24
       },
@@ -1504,12 +1504,12 @@
         "size": 24
       },
       {
-        "name": "func_005CCA80",
+        "name": "TalkCond_OtherWithin800",
         "address": 8000512,
         "size": 24
       },
       {
-        "name": "func_005CCC30",
+        "name": "TalkCond_OtherWithin200",
         "address": 8000544,
         "size": 24
       },
@@ -1534,7 +1534,7 @@
         "size": 24
       },
       {
-        "name": "condition_compare_actor_signed_dcc_word",
+        "name": "TalkCond_CompareTalkGap",
         "address": 8000704,
         "size": 24
       },
@@ -1584,7 +1584,7 @@
         "size": 44
       },
       {
-        "name": "align_state64_play_two_descriptors_turn",
+        "name": "Char_GoToDoorAndTurnAround",
         "address": 8004080,
         "size": 28
       },
@@ -1599,7 +1599,7 @@
         "size": 36
       },
       {
-        "name": "restore_actor_by_mode",
+        "name": "Char_Heal",
         "address": 8005088,
         "size": 40
       },
@@ -1614,7 +1614,7 @@
         "size": 24
       },
       {
-        "name": "actor_action_one_state5a_halfturn",
+        "name": "actor_action_one_step5a_halfturn",
         "address": 8005792,
         "size": 24
       },
@@ -1624,7 +1624,7 @@
         "size": 56
       },
       {
-        "name": "clear_actor_action_latches_and_send_compact_sequenced_event_candidate",
+        "name": "clear_answer_and_send_item_message",
         "address": 8006688,
         "size": 28
       },
@@ -1644,7 +1644,7 @@
         "size": 24
       },
       {
-        "name": "script_op_condition_counter_four_unsigned_compare",
+        "name": "script_op_if_counter_unsigned_compare",
         "address": 8007056,
         "size": 24
       },

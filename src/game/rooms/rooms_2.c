@@ -16,8 +16,12 @@
 #include "shot.h"
 #include "talkcond.h"
 #include "room_variant_step.h"
+#include "scenario_room_tasks.h"
+#include "room_change_decls.h"
+#include "game_player_f2_decls.h"
+#include "game_rooms_decls.h"
+#include "rooms_2_decls.h"
 
-extern s8 D_0048BF88[];
 s8 test_record_byte44_equals_one(void *e);
 void prepare_route_cursor(EnemySet *rec, u8 *o, s32 a);
 
@@ -30,8 +34,7 @@ typedef struct SpawnWork {
     u8 published;   /* 0x18 */
 } SpawnWork;
 extern SpawnRow *D_006D7270[];
-void write_record_position_flag(EnemySet *rec, f32 *pos, u8 value);
-s32 crossing_gated_collision_flag_and_descriptor_update_candidate(s32 frame, void *t, s8 mode, s32 sound);
+s32 set_flag_or_sound_on_frame_crossing(s32 frame, void *t, s8 mode, s32 sound);
 
 typedef struct {
     u8 unk0[8];
@@ -64,10 +67,12 @@ typedef struct {
 
 extern CollGrids gCollGrids;
 
-/* Sends the item record's type to the actor command that handles it: 0x193 to the b6 snapshot, 0x3201 to the b8 one; returns 1 for those two.
-   match: the two commands are declared with the item index as a second argument, which the original's caller leaves in a1. */
-void set_actor_action_one_secondary_b6_snapshot_and_publish_selector_1(DrawObjFull *o, u8 id);
-void set_actor_action_one_secondary_b8_snapshot_and_publish_selector_1(DrawObjFull *o, u8 id);
+/* Sends the item record's type to the actor command that handles it: 0x193 to the b6 snapshot, 0x3201 to the b8 one;
+   returns 1 for those two.
+   match: the two commands are declared with the item index as a second argument, which the original's caller leaves in
+   a1. */
+void Npc_StartAction1StepB6AndTell(DrawObjFull *o, u8 id);
+void Npc_StartAction1StepB8AndTell(DrawObjFull *o, u8 id);
 
 typedef struct {
     u8 key1;
@@ -120,10 +125,7 @@ extern u8 D_00470090[0x6D40];
 extern u8 *D_006ED840[];
 extern u8 D_006ED780[][2];
 void *Zone_FindDoor(u8 id);
-void bind_model_slot_to_external_pose_and_copy_current_pose(u8 k, Mat44 *m);
-extern u8 *D_006FC680[];
-void request_bank1_sound_at_pos(f32 *pos, s32 id);
-void write_record40_and_optionally_send_type39_event_candidate(EnemySet *rec, u8 value);
+void bind_model_slot_to_pose(u8 k, Mat44 *m);
 
 /* The work record of an enemy set on a route: the route points it was given at 0x10 and 0x16. */
 typedef struct {
@@ -134,14 +136,12 @@ typedef struct {
     u8 unk18;
 } RouteEdgeWork;
 
-s8 *lookup_record_route_sequence_for_type_bank_and_selector_candidate(EnemySet *rec);
-void clear_record_route_cursor_and_publish_ff_candidate(EnemySet *rec);
-s8 find_signed_byte(s8 room, s8 *list);
+s8 *EnemySet_FindRouteList(EnemySet *rec);
+void EnemySet_TakeOffRoute(EnemySet *rec);
 void build_previous_current_next_route_node(EnemySet *o, s8 *ring, s8 at, s8 *out);
 s8 find_nearest_route_point_index_for_neighbor_filters_candidate(f32 *pos, s8 to, s8 a, s8 b);
 s8 sample_route_point_with_random_xz_jitter_and_endpoint_result_candidate(f32 *pos, s8 to, s8 a, s8 b, s32 c);
 void seed_record_route_work_timer(EnemySet *rec, u8 *place);
-void write_record_position_flags(EnemySet *rec, f32 *pos, s32 a, s32 b);
 
 /* Picks the next step (o's byte 0x18) for an enemy set entry that is not enabled (8), marked by bits 1 and 2 of 0x45
    (0x14 to 0x16) or free to walk (its route is set, and step 0xA when D_0048BF88 is set); returns 0.
@@ -172,10 +172,22 @@ s32 func_005A1250(void) {
     return 0;
 }
 
+/* Counts a record's timer up and, once it passes its limit in seconds, sets the class's event flag and deactivates
+   the record.
+   File 1 only. */
+s32 Record_AdvanceWorkTimer(u8 *owner, u8 *work) {
+    (*(s16 *)(work + 0x14))++;
+    if (*(s16 *)(work + 0x14) > work[8] * 30) {
+        EvFlag_PutAsOurs((s8)D_006D7190[owner[1]] + 0x32, 1);
+        work[6] = 0;
+    }
+    return 0;
+}
+
 /* Writes the scenario's fixed position for an enemy set entry (by its byte 0x34) into it when the entry is enabled
    (byte 0x2E), and marks in w whether it did; returns 0.
    File 1 only. */
-s32 publish_fixed_scenario_spawn_xyz_when_record_gate_is_set(EnemySet *r, SpawnWork *w) {
+s32 EnemySet_WriteFixedSpawnPosition(EnemySet *r, SpawnWork *w) {
     Vec3 v;
     SpawnRow *row;
 
@@ -195,7 +207,7 @@ s32 publish_fixed_scenario_spawn_xyz_when_record_gate_is_set(EnemySet *r, SpawnW
 
 /* The same, but only the first time the entry is enabled, and without clearing the mark.
    File 1 only. */
-s32 publish_fixed_scenario_spawn_xyz_once_when_work_substate_zero(EnemySet *r, SpawnWork *w) {
+s32 EnemySet_WriteFixedSpawnPositionOnce(EnemySet *r, SpawnWork *w) {
     Vec3 v;
     SpawnRow *row;
 
@@ -214,16 +226,16 @@ s32 publish_fixed_scenario_spawn_xyz_once_when_work_substate_zero(EnemySet *r, S
 /* For two motions, sets the collision flag and descriptor update the actor needs, using values that depend on its
    action.
    File 1 only. */
-void route_variant_e_motion_specific_callback_parameters_candidate(Thing *o) {
+void run_frame_events_by_motion(Thing *o) {
     switch ((u16)o->layers[0].motion) {
     case 0xC8:
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x36, o, 0, 0x2A);
+        set_flag_or_sound_on_frame_crossing(0x36, o, 0, 0x2A);
         break;
     case 0x82:
         if (o->act[0] == 7 || o->act[0] == 8) {
-            crossing_gated_collision_flag_and_descriptor_update_candidate(0x44, o, 0, 0x3D);
+            set_flag_or_sound_on_frame_crossing(0x44, o, 0, 0x3D);
         } else {
-            crossing_gated_collision_flag_and_descriptor_update_candidate(0x44, o, 0, 0x2B);
+            set_flag_or_sound_on_frame_crossing(0x44, o, 0, 0x2B);
         }
         break;
     }
@@ -301,9 +313,10 @@ void initialize_and_relocate_floor_grid_b(CollFile *f) {
 
 #pragma pop
 
-/* Looks up one 0x14-byte entry in the room's enemy respawn point file (.epp): the table is rows of (room, variant, offset) ending at 0xFF.
+/* Looks up one 0x14-byte entry in the room's enemy respawn point file (.epp): the table is rows of (room, variant,
+   offset) ending at 0xFF.
    Both games. */
-u8 *lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(u16 a, u16 b, u16 slot) {
+u8 *Epp_LookUpRespawnPoint(u16 a, u16 b, u16 slot) {
     RecordRow *row;
     u8 *base = (u8 *)D_0030663C[0];
 
@@ -317,14 +330,15 @@ u8 *lookup_record_relocation_descriptor_by_two_keys_and_slot_candidate(u16 a, u1
     return NULL;
 }
 
-/* File 1 only. */
-s32 route_two_item_record_types_to_b6_or_b8_actor_command_candidate(DrawObjFull *o, u8 id) {
+/* Starts NPC step B6 for item 0x193 or step B8 for item 0x3201 and tells the others; returns 0 for any other item.
+   File 1 only. */
+s32 route_item_to_npc_step_b6_or_b8(DrawObjFull *o, u8 id) {
     switch (gRoomItems[id].itemId) {
     case 0x193:
-        set_actor_action_one_secondary_b6_snapshot_and_publish_selector_1(o, id);
+        Npc_StartAction1StepB6AndTell(o, id);
         break;
     case 0x3201:
-        set_actor_action_one_secondary_b8_snapshot_and_publish_selector_1(o, id);
+        Npc_StartAction1StepB8AndTell(o, id);
         break;
     default:
         return 0;
@@ -334,7 +348,7 @@ s32 route_two_item_record_types_to_b6_or_b8_actor_command_candidate(DrawObjFull 
 
 /* Starts the animation of switch n (from 0xC, by its zone's direction; 0x18 or 0x19 for types 1 and 3).
    Both games. */
-void start_switch_anim_c(u8 n) {
+void start_switch_motion_c(u8 n) {
     SwitchSlot *e;
     SwitchZoneView *z;
     u8 model;
@@ -373,7 +387,7 @@ void start_switch_anim_c(u8 n) {
         e->anim = 0x19;
         break;
     }
-    bind_model_slot_to_external_pose_and_copy_current_pose(model, &e->mtx);
+    bind_model_slot_to_pose(model, &e->mtx);
     e->model = model;
     e->state = 1;
     e->unk4 = 1;
@@ -387,7 +401,7 @@ void start_switch_anim_c(u8 n) {
 
 /* Starts the animation of switch n (from 0x1D, by its zone's direction; 0x21 or 0x22 for types 1 and 3).
    Both games. */
-void start_switch_anim_1d(u8 n) {
+void start_switch_motion_1d(u8 n) {
     SwitchSlot *e;
     SwitchZoneView *z;
     u8 model;
@@ -426,7 +440,7 @@ void start_switch_anim_1d(u8 n) {
         e->anim = 0x22;
         break;
     }
-    bind_model_slot_to_external_pose_and_copy_current_pose(model, &e->mtx);
+    bind_model_slot_to_pose(model, &e->mtx);
     e->model = model;
     e->state = 1;
     e->unk4 = 1;
@@ -440,15 +454,15 @@ void start_switch_anim_1d(u8 n) {
 
 /* Plays a sound at a position: its number is the scenario's byte for the slot, with the extra bits added.
    Both games. */
-void request_position_sound_with_scenario_slot_byte_or_event_half_candidate(f32 *pos, u8 slot, u16 extra) {
+void Scenario_PlaySoundAtPosition(f32 *pos, u8 slot, u16 extra) {
     request_bank1_sound_at_pos(pos, extra | D_006FC680[gOptionsScenario[0]][slot]);
 }
 
 /* Takes an enemy set off its route and tells the other players.
    Both games. */
-void clear_record_route_cursor_and_publish_ff_candidate(EnemySet *rec) {
+void EnemySet_TakeOffRoute(EnemySet *rec) {
     rec->unk3B[5] = 0xFF;
-    write_record40_and_optionally_send_type39_event_candidate(rec, rec->unk3B[5]);
+    EnemySet_SetByte40AndSend(rec, rec->unk3B[5]);
 }
 
 /* Starts an enemy set on its route: finds its room in the route, picks its first point and publishes its position.
@@ -461,13 +475,13 @@ void initialize_record_route_from_integer_xyz(EnemySet *rec, RouteEdgeWork *w) {
     s8 *p1;
     s8 *p2;
 
-    if ((seq = lookup_record_route_sequence_for_type_bank_and_selector_candidate(rec)) == NULL) {
-        clear_record_route_cursor_and_publish_ff_candidate(rec);
+    if ((seq = EnemySet_FindRouteList(rec)) == NULL) {
+        EnemySet_TakeOffRoute(rec);
         return;
     }
     at = find_signed_byte((s8)rec->room, seq);
     if (at < 0) {
-        clear_record_route_cursor_and_publish_ff_candidate(rec);
+        EnemySet_TakeOffRoute(rec);
         return;
     }
     build_previous_current_next_route_node(rec, seq, (s8)rec->unk3B[5], tri);
@@ -491,7 +505,7 @@ void initialize_record_route_from_integer_xyz(EnemySet *rec, RouteEdgeWork *w) {
 #ifndef VERSION_F2
 /* Runs a crow/variant-E enemy's per-frame hit, floor-height, action table, displacement, and sync steps.
    File 1 only. */
-void Room_StepVariantEActor(Thing *actor) {
+void Crow_Update(Thing *actor) {
     VariantEActor *o = (VariantEActor *)actor;
     u8 attr;
     f32 down[3];
@@ -505,17 +519,17 @@ void Room_StepVariantEActor(Thing *actor) {
     if (o->subFlag != 0) {
         o->moveFlags |= 0x21;
     }
-    Thing_UpdateTargetRelation(actor, o->target);
+    Enemy_UpdateTargetRelation(actor, o->target);
     Enemy_DecayKnockDown(actor);
     if (o->hitPending != 0 && Crow_TakeHit(actor) != 0) {
         Crow_StartStepTimers(actor);
-        conditionally_encode_actor_action_and_flush_changed_record_candidate(actor, 2);
+        Enemy_SendChangedMessage(actor, 2);
     }
     o->savedRoomByte = o->roomByte;
     down[1] = -1000.0f;
     down[0] = 0.0f;
     down[2] = 0.0f;
-    func_003404F0(down, down, &o->pos.x);
+    Vec3_Add(down, down, &o->pos.x);
     if (Coll_IsLineBlocked(&o->pos.x, down, 0xFF, 0x81) == 1) {
         o->floorY = Coll_GetFloorHeight(&o->pos.x, &attr, 0xFF);
     }
@@ -535,6 +549,6 @@ void Room_StepVariantEActor(Thing *actor) {
     enqueue_work_pointer_with_tags2_7(actor);
     Enemy_RunKnockbacks(actor, D_006D7F78, o->nodeWork);
     apply_variant_e_deltas((DrawObjFull *)actor);
-    conditionally_encode_actor_action_and_flush_changed_record_candidate(actor, o->syncCode);
+    Enemy_SendChangedMessage(actor, o->syncCode);
 }
 #endif

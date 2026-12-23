@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > result_work.h */
 #ifndef RESULT_WORK_H
 #define RESULT_WORK_H
 

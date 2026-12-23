@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > enemy_zone.h */
 #ifndef ENEMY_ZONE_H
 #define ENEMY_ZONE_H
 

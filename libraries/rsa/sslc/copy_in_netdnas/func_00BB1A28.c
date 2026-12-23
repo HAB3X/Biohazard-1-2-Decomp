@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > copy in netdnas > func_00BB1A28.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BB1A28.c */
 /* netdnas: drops one reference to a Diffie-Hellman object and frees it with its two owned parts when none is left. The
    source path it passes to the lock routine is ./pubkey/dh/dh_meth.c. RCOM 1.1.0, the crypto library under the
    overlay's SSL-C.

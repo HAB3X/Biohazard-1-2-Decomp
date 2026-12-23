@@ -2,35 +2,36 @@
 /* GAME.BIN: initialized non-enemy dispatch, script opcode, and data pointer tables. */
 #include "common.h"
 #include "src/menus/in_game/game_ptr_tables_f2.h"
+#include "enums/script_op.h"
 
-u32 D_00715BA0[4] = {
-    (u32)Eff_StepSpinShrinkFade, (u32)Effect_UpdateSpinParticle, (u32)Effect_FreePartsAndSlotBF2, 0x00000000U,
+void (*D_00715BA0[4])() = {
+    Eff_StepSpinShrinkFade, Effect_UpdateSpinParticle, Effect_FreePartsAndSlotBF2, NULL,
 };
 
-u32 D_00715C60[4] = {
-    (u32)func_00548800, (u32)Enemy_WaitLookingForTarget, (u32)func_00548B10, 0x00000000U,
+void (*D_00715C60[4])() = {
+    func_00548800, Enemy_WaitLookingForTarget, func_00548B10, NULL,
 };
 
-u32 D_007173F0[4] = {
-    (u32)func_00550EC0, (u32)Enemy_StepOrDieByHealth, (u32)Enemy_TickWaitAsRoomOwner,
-            (u32)Enemy_RaiseEventFlagWhenTimeUp,
+void (*D_007173F0[4])() = {
+    func_00550EC0, Enemy_StepOrDieByHealth, Enemy_TickWaitAsRoomOwner,
+            Enemy_RaiseEventFlagWhenTimeUp,
 };
 
-u32 D_006D5680[4] = {
-    (u32)init_model_bound_effect, (u32)Effect_UpdateModelWork,
-    (u32)JointEffect_UpdateParts,
-    (u32)release_room_gated_effect_resources,
+void (*D_006D5680[4])() = {
+    init_model_bound_effect, Effect_UpdateModelWork,
+    JointEffect_UpdateParts,
+    release_room_gated_effect_resources,
 };
 
-u32 D_00717830[16] = {
-    (u32)set_room_offset_from_camera, (u32)func_00559740, (u32)func_005598F0, (u32)func_00559A70, (u32)f2_func_00559BF0,
-    (u32)f2_func_00559DB0, (u32)func_00559F30, (u32)func_0055A110, (u32)func_0055A470, (u32)func_0055AA30,
-    (u32)func_0055AD20, (u32)func_0055AF60, (u32)func_0055B000, 0x00000000U, 0x00000000U, 0x00000000U,
+void (*D_00717830[16])() = {
+    set_room_offset_from_camera, func_00559740, func_005598F0, func_00559A70, f2_func_00559BF0,
+    f2_func_00559DB0, func_00559F30, func_0055A110, func_0055A470, func_0055AA30,
+    func_0055AD20, func_0055AF60, func_0055B000, NULL, NULL, NULL,
 };
 
-u32 D_00717900[8] = {
-    (u32)func_0055B2F0, (u32)func_0055B390, (u32)func_0055B680, (u32)func_0055B390, (u32)EnemySet_HideAndMarkDead,
-    0x00000000U, 0x00000000U, 0x00000000U,
+void (*D_00717900[8])() = {
+    func_0055B2F0, func_0055B390, func_0055B680, func_0055B390, EnemySet_HideAndMarkDead,
+    NULL, NULL, NULL,
 };
 
 u32 D_007179C0[8] = {
@@ -40,27 +41,27 @@ u32 D_007179C0[8] = {
 
 u32 D_00717C20[20] = {
     (u32)func_00561A30, (u32)func_00561C30, (u32)func_00561D50, (u32)func_00561E90, (u32)func_005620F0,
-    0x00000000U, 0x00561EE0U, (u32)f2_func_00561F90, (u32)func_00562040, 0x00000000U, 0x00562110U,
+    0x00000000U, 0x00561EE0U, (u32)Enemy_StepHitReact1, (u32)func_00562040, 0x00000000U, 0x00562110U,
     (u32)func_00562250, (u32)func_005622F0, 0x00000000U, 0x0EA61770U, 0xE8900006U, 0x0006F15AU, 0x00000000U,
     0x00000000U, 0x00000000U,
 };
 
-u32 D_006D5C30[4] = {
-    (u32)func_00567520, (u32)func_006900C0, (u32)func_00567520, (u32)func_00567520,
+void (*D_006D5C30[4])() = {
+    func_00567520, func_006900C0, func_00567520, func_00567520,
 };
 
 u32 D_006D61E0[4] = {
     (u32)D_00718210, (u32)D_00755AF0, (u32)D_00718250, (u32)D_00718290,
 };
 
-u32 D_007186C0[8] = {
-    (u32)func_0058B7E0, (u32)func_0058B9D0, (u32)func_0058C570, (u32)func_0058CFA0, (u32)func_0058D130,
-    0x00000000U, 0x00000000U, 0x00000000U,
+void (*D_007186C0[8])() = {
+    func_0058B7E0, func_0058B9D0, func_0058C570, func_0058CFA0, func_0058D130,
+    NULL, NULL, NULL,
 };
 
-u32 D_007186E0[8] = {
-    (u32)func_0058BA50, (u32)func_0058BB30, (u32)func_0058BCD0, (u32)func_0058BD70, (u32)func_0058BF60,
-    (u32)func_0058C260, (u32)func_0058C310, (u32)func_0058C3C0,
+void (*D_007186E0[8])() = {
+    func_0058BA50, func_0058BB30, func_0058BCD0, func_0058BD70, func_0058BF60,
+    Enemy_StepSubmerge, func_0058C310, func_0058C3C0,
 };
 
 u32 D_00718700[6] = {
@@ -68,40 +69,41 @@ u32 D_00718700[6] = {
     0x00000000U,
 };
 
-u32 D_006D66F0[44] = {
-    0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
-    (u32)dispatch_scenario_task_by_session_owner, 0x00000000U, 0x00000000U, 0x00000000U, (u32)func_00710E20,
-    0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, (u32)ScenarioTask_RunTypeHandlerA, 0x00000000U, 0x00000000U,
-    0x00000000U, 0x00000000U, (u32)func_00714760, (u32)func_006FD2F0, (u32)func_006FD2F0,
-    (u32)func_006FD2F0, 0x00000000U, 0x00000000U, (u32)func_00559620, (u32)ScenarioTask_RunTypeHandlerB, 0x00000000U,
-    (u32)ScenarioTask_RunTypeHandlerB, (u32)ScenarioTask_RunTypeHandlerB, 0x00000000U, 0x00000000U, 0x00000000U,
-            0x00000000U, 0x00000000U,
-    0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, (u32)dispatch_guest_callback_category, 0x00000000U,
-    0x00000000U, 0x00000000U,
+void (*D_006D66F0[44])() = {
+    NULL, NULL, NULL, NULL, NULL, NULL,
+    RoomJob_RunByKind, NULL, NULL, NULL, Job_DispatchB,
+    NULL, NULL, NULL, NULL, ScenarioTask_RunTypeHandlerA, NULL, NULL,
+    NULL, NULL, Job_DispatchC, Job_DispatchA, Job_DispatchA,
+    Job_DispatchA, NULL, NULL, Job_RunHandler, ScenarioTask_RunTypeHandlerB, NULL,
+    ScenarioTask_RunTypeHandlerB, ScenarioTask_RunTypeHandlerB, NULL, NULL, NULL,
+            NULL, NULL,
+    NULL, NULL, NULL, NULL, dispatch_guest_callback_category, NULL,
+    NULL, NULL,
 };
 
-u32 D_006D67A0[4] = {
-    (u32)Job_EndAtOnceA, (u32)Job_EndAtOnceB, (u32)Job_ClearViaTableEntryF2, (u32)func_0058E240,
+void (*D_006D67A0[4])() = {
+    Job_EndAtOnceA, Job_EndAtOnceB, Job_ClearViaTableEntryF2, func_0058E240,
 };
 
-u32 D_00718810[4] = {
-    (u32)func_0058E6A0, (u32)Job_StepPromptWait,
-            (u32)admit_flag68_timer_callback, (u32)func_0058F690,
+void (*D_00718810[4])() = {
+    func_0058E6A0, Job_StepPromptWait,
+            admit_flag68_timer_callback, func_0058F690,
 };
 
-u32 D_00718820[4] = {
-    (u32)Item_RunTextTask, (u32)func_0058FA30, (u32)func_0058FD90, (u32)func_00590440,
+void (*D_00718820[4])() = {
+    Item_RunTextTask, func_0058FA30, func_0058FD90, func_00590440,
 };
 
-u32 D_006D67D0[12] = {
-    (u32)Job_EndAtOnceC, (u32)Job_EndAtOnceC, (u32)Job_EndAtOnceC, (u32)Job_EndAtOnceC, (u32)Job_EndAtOnceC,
-    (u32)set_flag60_for_record_owner, (u32)Job_EndAtOnceC, (u32)Job_EndAtOnceC, (u32)Job_EndAtOnceC,
-    (u32)Job_EndAtOnceC, (u32)func_0058FD90, (u32)Job_EndAtOnceC,
+void (*D_006D67D0[12])() = {
+    Job_EndAtOnceC, Job_EndAtOnceC, Job_EndAtOnceC, Job_EndAtOnceC, Job_EndAtOnceC,
+    Job_SetPlayerFlag, Job_EndAtOnceC, Job_EndAtOnceC, Job_EndAtOnceC,
+    Job_EndAtOnceC, func_0058FD90, Job_EndAtOnceC,
 };
 
-u32 D_007188F0[8] = {
-    (u32)InteractionJob_BeginAtStep1, (u32)InteractionJob_ClaimItemSlot, (u32)Job_PlaceCharacterAtStandPoint, (u32)func_00590010,
-    (u32)InteractionJob_WaitForClaim, (u32)func_005901D0, 0x00000000U, 0x00000000U,
+void (*D_007188F0[8])() = {
+    InteractionJob_BeginAtStep1, InteractionJob_ClaimItemSlot, Job_PlaceCharacterAtStandPoint,
+     func_00590010,
+    InteractionJob_WaitForClaim, InteractionJob_ResumeOrCancel, NULL, NULL,
 };
 
 u32 D_00718980[4] = {
@@ -128,22 +130,22 @@ u32 D_00718D40[4] = {
     (u32)D_00718CD0, (u32)D_00718CD0, (u32)D_00718CD0, (u32)D_00718CD0,
 };
 
-u32 D_006D6D00[16] = {
-    (u32)func_005979B0, (u32)func_00598990, (u32)func_00599220,
-    (u32)Zone_SetFlagOnEntry,
-    (u32)collision_proxy_consume_query_or_destroy_inventory_content_and_publish_flag_candidate,
-    (u32)func_0059A800, (u32)Zone_StartReactionOnTouch,
-    (u32)func_0059B180, (u32)Zone_SetRoomBitOnEntry,
-    (u32)Zone_PlayCenterSound, (u32)CollisionProxy_DoNothingForType10,
-    (u32)Zone_SetOrClearRoomBit, (u32)CollisionProxy_ClearTouch,
-    (u32)func_0059BC30, 0x00000000U, 0x00000000U,
+void (*D_006D6D00[16])() = {
+    func_005979B0, func_00598990, func_00599220,
+    Zone_SetFlagOnEntry,
+    collision_proxy_consume_query_or_destroy_inventory_content_and_publish_flag_candidate,
+    func_0059A800, Zone_StartReactionOnTouch,
+    func_0059B180, Zone_SetRoomBitOnEntry,
+    Zone_PlayCenterSound, CollisionProxy_DoNothingForType10,
+    Zone_SetOrClearRoomBit, CollisionProxy_ClearTouch,
+    Zone_StepShutterHitF2, NULL, NULL,
 };
 
-u32 D_006D6D40[8] = {
-    (u32)func_00567390, (u32)Count_PushContact,
-    (u32)Zone_MarkTouchingCharacter, (u32)Char_TurnToGridExitSide, (u32)DoorZone_TouchPrompt,
-    (u32)Zone_MarkUsedAndFlagPlayer, (u32)CollisionProxy_StartJobOnTouch,
-    0x00000000U,
+void (*D_006D6D40[8])() = {
+    func_00567390, Count_PushContact,
+    Zone_MarkTouchingCharacter, Char_TurnToGridExitSide, DoorZone_TouchPrompt,
+    Zone_MarkUsedAndFlagPlayer, CollisionProxy_StartJobOnTouch,
+    NULL,
 };
 
 u32 D_007190A0[8] = {
@@ -163,7 +165,8 @@ u32 D_0071A090[4] = {
 };
 
 u32 D_0071A1E0[8] = {
-    0x005B8520U, (u32)Crow_HurtAndTakeOffStepF2, (u32)Crow_HurtAndTakeOffStepF2, (u32)Crow_RecoilAndFlyOff, (u32)Crow_DiveAndLand,
+    0x005B8520U, (u32)Crow_HurtAndTakeOffStepF2, (u32)Crow_HurtAndTakeOffStepF2, (u32)Crow_RecoilAndFlyOff,
+                  (u32)Crow_DiveAndLand,
     (u32)Crow_DiveAndLand, (u32)func_005B8B20, (u32)func_005B8C80,
 };
 
@@ -192,32 +195,32 @@ u32 D_0071ABB0[12] = {
 
 u32 D_006D8B30[8] = {
     (u32)func_005C6CD0,
-    (u32)start_selected_resource_action_two_f_when_template_and_actor_flags_admit_candidate,
-    (u32)func_005C6DD0, (u32)func_005C7120, (u32)func_005C79B0, (u32)func_005C35C0,
+    (u32)Char_StartItemStep2F,
+    (u32)func_005C6DD0, (u32)func_005C7120, (u32)func_005C79B0, (u32)ItemAction_ShowText,
     (u32)sequence_selected_resource_disassociation_request_reply_and_action_two_five_candidate,
     (u32)func_005C8220,
 };
 
-u32 D_0071C3E0[8] = {
-    (u32)func_005D4860, (u32)func_005D4E30, (u32)func_005D6D30, (u32)func_005D79A0, (u32)func_005D7BF0,
-    (u32)dispatch_step_5D7DE0, 0x00000000U, 0x00000000U,
+void (*D_0071C3E0[8])() = {
+    func_005D4860, func_005D4E30, func_005D6D30, func_005D79A0, func_005D7BF0,
+    Boss_UpdateTable1, NULL, NULL,
 };
 
-u32 D_0071C400[20] = {
-    (u32)func_005D4F40, (u32)func_005D50A0, (u32)func_005D5220, (u32)func_005D52A0, (u32)func_005D5340,
-    (u32)func_005D5510, (u32)func_005D5590, (u32)func_005D5770, (u32)func_005D5890, (u32)func_005D5920,
-    (u32)func_005D5DC0, (u32)f2_func_005D6060, (u32)func_005D6240, (u32)func_005D6320, (u32)func_005D6450,
-    (u32)func_005D6720, (u32)func_005D67B0, (u32)func_005D6840, (u32)func_005D6BB0, 0x00000000U,
+void (*D_0071C400[20])() = {
+    Enemy_StepIdle, Enemy_StepFollowRoute, Enemy_StartMotion1, Enemy_WaitThenFinish, func_005D5340,
+    func_005D5510, func_005D5590, Enemy_StepTurnToFace, Enemy_StartMotionC, func_005D5920,
+    func_005D5DC0, f2_func_005D6060, func_005D6240, func_005D6320, func_005D6450,
+    func_005D6720, func_005D67B0, func_005D6840, func_005D6BB0, NULL,
 };
 
-u32 D_0071C450[8] = {
-    (u32)func_005D6DD0, (u32)func_005D6F60, (u32)func_005D7060, (u32)func_005D7170, (u32)Thing_RunDash,
-    (u32)func_005D7540, (u32)Thing_RunStrike, (u32)func_005D7900,
+void (*D_0071C450[8])() = {
+    func_005D6DD0, func_005D6F60, func_005D7060, func_005D7170, Actor_RunDash,
+    func_005D7540, Actor_RunStrike, func_005D7900,
 };
 
-u32 D_0071C470[8] = {
-    (u32)hold_actor_hidden_until_scene_ready, (u32)func_005D7F70, (u32)func_005D80E0, (u32)func_005D8370,
-    (u32)func_005D8620, (u32)func_005D89C0, (u32)func_005D8BC0, 0x00000000U,
+void (*D_0071C470[8])() = {
+    hold_actor_hidden_until_scene_ready, func_005D7F70, func_005D80E0, func_005D8370,
+    func_005D8620, func_005D89C0, func_005D8BC0, NULL,
 };
 
 u32 D_0071C490[4] = {
@@ -257,7 +260,7 @@ u32 D_0071E3D0[40] = {
 };
 
 u32 D_0071ED30[296] = {
-    (u32)func_00620210, (u32)Char_ChooseActionTurningOnSpot,
+    (u32)Char_CheckStandActions, (u32)Char_ChooseActionTurningOnSpot,
     (u32)Char_ChooseActionTurningOnSpot, (u32)Char_ChooseActionWalking,
     (u32)Char_ChooseActionTurningWalking,
     (u32)Char_ChooseActionTurningWalking, (u32)Char_ChooseActionRunning,
@@ -267,7 +270,7 @@ u32 D_0071ED30[296] = {
     (u32)func_00620110, (u32)func_00620110, (u32)func_00620110,
     (u32)Char_ChooseActionSteps0F1034,
     (u32)Char_ChooseActionSteps0F1034, (u32)route_actor_by_stick, (u32)func_006A3F90,
-    (u32)func_00620160, (u32)func_00620160, (u32)func_006210D0, (u32)func_006212A0, (u32)func_00620110,
+    (u32)Char_WakeOnButton, (u32)Char_WakeOnButton, (u32)func_006210D0, (u32)func_006212A0, (u32)func_00620110,
     (u32)func_00620110, (u32)func_00620110, (u32)Char_CheckStep1AConfirm,
     (u32)func_00620110, (u32)func_00620110, (u32)Char_CheckStep1DConfirm,
     (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)check_player_zones_and_idle,
@@ -282,22 +285,26 @@ u32 D_0071ED30[296] = {
     (u32)func_00604CA0, (u32)func_00620110, (u32)Char_CheckStepEndButton,
     (u32)Char_CheckStepEndButton, (u32)Char_CheckStepEndButton, (u32)func_00620110,
     (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)func_00620110,
-    (u32)func_00620160, (u32)func_00620110, (u32)func_00620110, (u32)func_006217B0, (u32)Char_ChooseActionReadyTurningOnSpot,
-    (u32)Char_ChooseActionReadyTurningOnSpot, (u32)Char_ChooseActionReadyWalking, (u32)Char_ChooseActionReadyTurningWalking, (u32)Char_ChooseActionReadyTurningWalking, (u32)Char_ChooseActionReadyRunning,
-    (u32)Char_ChooseActionReadyTurningRunning, (u32)Char_ChooseActionReadyTurningRunning, (u32)func_006222E0, (u32)func_00622430, (u32)func_00622430,
+    (u32)Char_WakeOnButton, (u32)func_00620110, (u32)func_00620110, (u32)func_006217B0,
+     (u32)Char_ChooseActionReadyTurningOnSpot,
+    (u32)Char_ChooseActionReadyTurningOnSpot, (u32)Char_ChooseActionReadyWalking,
+            (u32)Char_ChooseActionReadyTurningWalking, (u32)Char_ChooseActionReadyTurningWalking,
+            (u32)Char_ChooseActionReadyRunning,
+    (u32)Char_ChooseActionReadyTurningRunning, (u32)Char_ChooseActionReadyTurningRunning, (u32)func_006222E0,
+     (u32)func_00622430, (u32)func_00622430,
     (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)func_00622570,
     (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)func_00620110,
-    (u32)func_00604B00, (u32)func_00604B80, (u32)func_00620160, (u32)func_00620110, (u32)func_00620110,
+    (u32)func_00604B00, (u32)func_00604B80, (u32)Char_WakeOnButton, (u32)func_00620110, (u32)func_00620110,
     (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)func_00620110,
     (u32)func_00620110, (u32)func_00601D60, (u32)func_00601D70, (u32)func_00601D80, (u32)func_00601E60,
     (u32)func_00601E70, (u32)func_00601E80, (u32)func_00601EA0, (u32)func_00601EA0, (u32)func_00601EA0,
-    (u32)preempt_actor_category_zero_control, (u32)preempt_actor_control_chain,
+    (u32)Player_CheckIdleActions, (u32)preempt_actor_control_chain,
     (u32)preempt_actor_control_chain,
-    (u32)preempt_actor_control_chain_or_select_secondary74_when_f80_bit1_clear_candidate,
+    (u32)Player_CheckUpReleasedStep74,
     (u32)preempt_actor_control_chain_or_select, (u32)preempt_actor_control_chain_or_select,
-    (u32)preempt_actor_reduced_control_chain_or_select_secondary74_when_f80_bit2_clear_candidate,
-    (u32)preempt_actor_control_or_select_secondary74_or7a_by_f80_bit2_candidate,
-    (u32)preempt_actor_control_or_select_secondary74_or7a_by_f80_bit2_candidate, (u32)func_00602590,
+    (u32)Player_CheckDownReleasedStep74,
+    (u32)Player_CheckDownStep74Or7A,
+    (u32)Player_CheckDownStep74Or7A, (u32)func_00602590,
     (u32)func_006025A0, (u32)init_actor_frame_counts, (u32)func_00602600, (u32)func_00602610,
     (u32)func_00602810, (u32)func_00602860, (u32)func_0055BEF0, (u32)func_00620110, (u32)func_00620110,
     (u32)func_00620110, (u32)func_006028B0, (u32)func_006028C0, (u32)func_00602910, (u32)func_00602920,
@@ -309,17 +316,17 @@ u32 D_0071ED30[296] = {
     (u32)func_006039C0, (u32)func_006039C0, (u32)func_006039C0, (u32)func_006039C0, (u32)func_006039C0,
     (u32)func_006039C0, (u32)func_006039C0, (u32)func_006039C0, (u32)func_006039C0, (u32)func_006039C0,
     (u32)check_player_zones_and_idle, (u32)func_00603C10, (u32)func_00603ED0, (u32)func_00604230, (u32)func_00604240,
-    (u32)func_00604250, (u32)func_00620110, (u32)func_00604720, (u32)func_00602AD0, (u32)func_006049E0,
+    (u32)func_00604250, (u32)func_00620110, (u32)func_00604720, (u32)func_00602AD0, (u32)Player_RollCritChance,
     (u32)func_00604AC0, (u32)func_00604B40, (u32)func_00620110, (u32)check_virus_gauge_full,
     (u32)func_00620110, (u32)func_00620110, (u32)func_00620110,
-    (u32)choose_phase_three_or_four_from_scripted_probability_or_frame120_to130_input_window,
-    (u32)func_0055BA30, (u32)func_0055BA40, (u32)func_0055BA50, (u32)func_0055BA60, (u32)func_0055BA70,
-    (u32)func_0055BB50, (u32)func_0055BB60, (u32)func_0055BCA0, (u32)func_0055BCB0, (u32)func_0055BCC0,
+    (u32)choose_step_3_or_4_by_chance_or_frames,
+    (u32)func_0055BA30, (u32)func_0055BA40, (u32)func_0055BA50, (u32)func_0055BA60, (u32)Char_WaitForPartner,
+    (u32)func_0055BB50, (u32)Char_StepStruggle, (u32)func_0055BCA0, (u32)func_0055BCB0, (u32)func_0055BCC0,
     (u32)func_0055BED0, (u32)func_0055BEE0, (u32)func_00620110, (u32)func_00620110,
-    (u32)consume_control_requests_then_choose_d0_d1_or_primary_three_state14, (u32)func_00620110,
+    (u32)Player_ReadControlsWhileWaiting, (u32)func_00620110,
     (u32)func_00620110, (u32)func_005582B0, (u32)func_00558300, (u32)func_00620110, (u32)func_00620110,
-    (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)tick_actor_cdd_metric_and_enter_d8,
-    (u32)tick_actor_cdd_metric_and_enter_d9, (u32)Char_ChooseNoActionInStepD9, (u32)Char_ChooseNoActionInStepDA,
+    (u32)func_00620110, (u32)func_00620110, (u32)func_00620110, (u32)Player_GrabbedMash,
+    (u32)Player_GrabbedBreakFree, (u32)Char_ChooseNoActionInStepD9, (u32)Char_ChooseNoActionInStepDA,
             (u32)func_00620110,
     (u32)func_00620110, (u32)func_00602AD0, (u32)func_006025B0, (u32)Char_ChooseNoActionInStepDF, (u32)func_00601E90,
     (u32)func_006DEF60, 0x00000000U, 0x00000000U, 0x00140001U, 0xFF1CFF11U, 0x00000000U, 0xC1200000U,
@@ -335,7 +342,7 @@ u32 D_0071ED30[296] = {
 
 u32 D_0071F6F0[14] = {
     (u32)run_reaction_motion_steps, (u32)func_0062D0A0, (u32)func_0062D180, (u32)func_0062D320,
-    (u32)func_0062D410, 0x00000000U, (u32)func_0062D590, (u32)func_0062D730, (u32)func_0062D980,
+    (u32)Scissortail_StepFadeOut, 0x00000000U, (u32)func_0062D590, (u32)func_0062D730, (u32)func_0062D980,
     0x00000000U, 0x0EA61770U, 0xE8900006U, 0x0006F15AU, 0x00000000U,
 };
 
@@ -343,72 +350,72 @@ u32 D_0071F920[4] = {
     (u32)D_0071F900, (u32)D_0071F900, (u32)D_0071F910, 0x00000000U,
 };
 
-u32 D_006DEC90[16] = {
-    (u32)func_00640860, (u32)Char_RunActionOneChecks, (u32)func_00554C20, (u32)func_00567840, (u32)func_00640860,
-    (u32)func_00567D90, (u32)func_00640860, (u32)func_00640860, (u32)func_00640860, (u32)func_00640860,
-    (u32)func_00640860, (u32)func_00640860, (u32)func_00640860, 0x00000000U, 0x00000000U, 0x00000000U,
+void (*D_006DEC90[16])() = {
+    func_00640860, Char_RunActionOneChecks, func_00554C20, func_00567840, func_00640860,
+    func_00567D90, func_00640860, func_00640860, func_00640860, func_00640860,
+    func_00640860, func_00640860, func_00640860, NULL, NULL, NULL,
 };
 
 u32 D_0071FFB0[20] = {
     0x0064D600U, (u32)Char_StepAim, (u32)Char_StepFire, (u32)func_0064E5B0, (u32)Char_StepUseItem,
     (u32)Char_StepAimTurnNeg, (u32)Char_StepAimTurnPos, (u32)Char_StepShotEnd, (u32)Char_StepAimMotion,
     (u32)Char_StepAimBlend, (u32)Char_StepAimAtTarget, (u32)func_006502D0, (u32)Char_StepBurstFire,
-    (u32)func_00650B80, (u32)func_0064E5B0, (u32)func_00651290, (u32)func_00651290,
-    (u32)actor_action_two_state11, (u32)func_006502D0, (u32)func_006516C0,
+    (u32)func_00650B80, (u32)func_0064E5B0, (u32)Player_DuckOrCrouchReact, (u32)Player_DuckOrCrouchReact,
+    (u32)actor_action_two_step11, (u32)func_006502D0, (u32)func_006516C0,
 };
 
 u32 f2_D_00720000[36] = {
     (u32)func_006516C0, (u32)func_00652080, 0x006408A0U, 0x006408A0U, 0x006408A0U, 0x006408A0U, 0x006408A0U,
-    0x006408A0U, 0x006408A0U, 0x006408A0U, (u32)actor_action_two_state14_event_followup,
-    (u32)actor_action_two_state15_descriptor_hold, (u32)Char_StepTilt, (u32)func_0060D7E0,
-    (u32)actor_action_two_state18_frame16, (u32)actor_action_two_state19_short, (u32)f2_func_0060DD80,
-    (u32)actor_action_two_state1b, 0x006408A0U, 0x006408A0U, (u32)actor_action_two_state14_event_followup,
-    (u32)actor_action_two_state15_descriptor_hold, (u32)Char_StepTilt, (u32)func_0060D7E0,
-    (u32)actor_action_two_state18_frame16, (u32)actor_action_two_state19_short, (u32)func_0060E340,
-    (u32)actor_action_two_state1b, 0x006408A0U, 0x006408A0U, (u32)func_00651A50, 0x006408A0U, 0x006408A0U,
+    0x006408A0U, 0x006408A0U, 0x006408A0U, (u32)Char_PlayBlowAndFollowUp,
+    (u32)Char_PlayMotionAndHoldGunLevel, (u32)Char_StepTilt, (u32)func_0060D7E0,
+    (u32)Char_PlayMotionAndUseUpItem, (u32)Char_LevelGunAndPlayShort, (u32)f2_func_0060DD80,
+    (u32)Char_LevelGunAndPlay, 0x006408A0U, 0x006408A0U, (u32)Char_PlayBlowAndFollowUp,
+    (u32)Char_PlayMotionAndHoldGunLevel, (u32)Char_StepTilt, (u32)func_0060D7E0,
+    (u32)Char_PlayMotionAndUseUpItem, (u32)Char_LevelGunAndPlayShort, (u32)func_0060E340,
+    (u32)Char_LevelGunAndPlay, 0x006408A0U, 0x006408A0U, (u32)func_00651A50, 0x006408A0U, 0x006408A0U,
     0x006408A0U, 0x006408A0U, 0x00000000U,
 };
 
-u32 D_00720090[4] = {
-    (u32)func_006537A0, (u32)func_006538F0, (u32)func_00653900, (u32)func_00653E60,
+void (*D_00720090[4])() = {
+    Enemy_InitFollower, func_006538F0, func_00653900, func_00653E60,
 };
 
-u32 D_00720110[8] = {
-    (u32)func_006544C0, (u32)func_00654900, (u32)func_00656420, (u32)func_00656FE0, (u32)func_00657680,
-    (u32)Enemy_RunAction, 0x00000000U, 0x00000000U,
+void (*D_00720110[8])() = {
+    func_006544C0, Enemy_Update, Enemy_UpdateClassA, Enemy_UpdateClassB, Enemy_UpdateClassC,
+    Enemy_RunAction, NULL, NULL,
 };
 
-u32 f2_D_00720130[16] = {
-    (u32)func_00654A80, (u32)func_00654B50, (u32)func_00654D70, (u32)func_00654FD0, (u32)func_00655070,
-    (u32)func_00655440, (u32)func_00655440, (u32)func_006555E0, (u32)func_00655A30, (u32)func_00655D20,
-    (u32)func_00655F50, (u32)func_00656080, (u32)func_00656080, (u32)func_006561C0, (u32)func_006562A0,
-    0x00000000U,
+void (*f2_D_00720130[16])() = {
+    func_00654A80, Enemy_FollowRoute, func_00654D70, func_00654FD0, func_00655070,
+    Enemy_ChaseGoal, Enemy_ChaseGoal, func_006555E0, func_00655A30, Enemy_EatNearestItem,
+    func_00655F50, Boss_PlayMoveClamped, Boss_PlayMoveClamped, Enemy_ChargeToLimit, Enemy_SlideToSavedPos10,
+    NULL,
 };
 
-u32 D_00720170[8] = {
-    (u32)func_00656530, (u32)f2_func_006567C0, (u32)func_00654FD0, (u32)func_00656BF0,
-    (u32)f2_func_00656CA0, (u32)func_00656E00, (u32)func_00656EC0, 0x00000000U,
+void (*D_00720170[8])() = {
+    func_00656530, f2_func_006567C0, func_00654FD0, func_00656BF0,
+    f2_func_00656CA0, func_00656E00, Enemy_WakeUp, NULL,
 };
 
-u32 D_00720190[8] = {
-    (u32)func_00657120, (u32)func_006571B0, (u32)func_00657410, (u32)func_006574B0, (u32)f2_func_00657550,
-    (u32)func_006571B0, (u32)func_006575E0, 0x00000000U,
+void (*D_00720190[8])() = {
+    func_00657120, func_006571B0, func_00657410, func_006574B0, f2_func_00657550,
+    func_006571B0, func_006575E0, NULL,
 };
 
-u32 D_007201B0[8] = {
-    (u32)func_006577B0, (u32)f2_func_006578A0, (u32)func_00657A80, (u32)func_00657BE0, (u32)func_00657D70,
-    0x00000000U, 0x00000000U, 0x00000000U,
+void (*D_007201B0[8])() = {
+    func_006577B0, f2_func_006578A0, Enemy_DeathCollapse, Enemy_RunFadeOutAction, Boss_DeathUnderbelly,
+    NULL, NULL, NULL,
 };
 
 u32 D_007201D0[12] = {
-    (u32)func_006580D0, (u32)func_006582F0, (u32)func_00658550, (u32)func_006586C0, (u32)func_00658700,
+    (u32)Enemy_HiddenWaitForRespawn, (u32)Enemy_Revive, (u32)Enemy_Reappear, (u32)Enemy_StepHidden, (u32)func_00658700,
     0x00000000U, 0x05DC07D0U, 0xF8300006U, 0x0006FA24U, 0x00000000U, 0x44F3C000U, 0x45098000U,
 };
 
 u32 D_00720210[28] = {
     0x43480000U, 0x43480000U, 0x43C80000U, 0x44160000U, 0x442F0000U, 0x44898000U, 0x00000000U, 0x00000000U,
-    0xC0A00000U, 0x00000000U, (u32)func_00658B00, (u32)func_00658B50, (u32)func_00658BA0, 0x00000000U,
-    (u32)Enemy_PickActionByTarget, (u32)func_00658DD0, (u32)func_00658F80, 0x00000000U, (u32)func_006595B0,
+    0xC0A00000U, 0x00000000U, (u32)Enemy_PickIdleStep, (u32)func_00658B50, (u32)func_00658BA0, 0x00000000U,
+    (u32)Enemy_PickActionByTarget, (u32)func_00658DD0, (u32)Boss_ChooseNextAction, 0x00000000U, (u32)func_006595B0,
     (u32)func_006597A0, (u32)func_00659990, 0x00000000U, 0x3F99999AU, 0x40000000U, 0x3F800000U, 0x00000000U,
     0x00000000U, 0x00000000U,
 };
@@ -464,123 +471,292 @@ u32 D_006E3850[4] = {
     (u32)D_00725430, (u32)D_00725470, (u32)D_007254B0, (u32)D_007254F0,
 };
 
-u32 D_006E3870[432] = {
-    (u32)func_0066C200, (u32)Scr_LoopStart, (u32)func_0066C270, (u32)Scr_Skip, (u32)Scr_Sleep,
-    (u32)func_0066C340, (u32)func_0066C200, (u32)f2_func_0066C3E0, (u32)Scr_IfEventFlag, (u32)func_0066C200,
-    (u32)func_0066C520, (u32)Scr_FlagOp, (u32)Scr_SetFlag, (u32)Scr_NextRoutineAndYield, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)Scr_CameraOn, (u32)Scr_CameraOff, (u32)Scr_AllCamerasOn,
-    (u32)script_op_sequence_parameter_adapter, (u32)script_op_condition_sequence_state_four,
-    (u32)Scr_ReleaseCamera, (u32)func_0066C950, (u32)Scr_IfCamera, (u32)func_0066CA50, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)func_0066CAD0, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066CAF0,
-    (u32)func_0066CB10, (u32)Scr_AllLightsOn, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066CB70, (u32)func_0066CB90, (u32)func_0066CBB0,
-    (u32)func_0066CBD0, (u32)Scr_IfItemTaken, (u32)f2_func_0066CC60, (u32)Scr_IfItemCount,
-    (u32)func_0066CDF0, (u32)func_0066CE20, (u32)func_0066CF40, (u32)func_0066D090, (u32)script_op_select_actor_resource_by_id_candidate,
-    (u32)script_op_select_actor_type_resource_candidate, (u32)func_0066D420, (u32)func_0066D4F0, (u32)func_0066D590, (u32)Scr_FlagWordSet,
-    (u32)Scr_FlagWordClear, (u32)Scr_FlagWordSetTold, (u32)Scr_FlagWordClearTold, (u32)func_0066D6F0,
-    (u32)Scr_SetOption, (u32)script_op_three_argument_message_adapter,
-    (u32)script_op_condition_predicate_nonzero, (u32)script_op_condition_predicate_equals_one,
-    (u32)func_0066D8C0, (u32)func_0065C570, (u32)script_op_set_type_one_packed_parameter,
-    (u32)func_0066DAC0, (u32)script_op_condition_halfword_mask, (u32)func_0066DB80, (u32)func_0066C200,
-    (u32)script_op_set_type_zero_two_word6c, (u32)script_op_set_type_one_halfword86, (u32)func_0065C830,
-    (u32)func_0065C8F0, (u32)func_0065C9A0, (u32)Scr_SetExamine, (u32)Scr_ResetExamine,
-    (u32)script_op_restart_type_five_byte_parameter_candidate, (u32)script_op_enable_type_three_four_odd,
-    (u32)script_op_disable_type_three_four_odd, (u32)func_0066E210, (u32)func_0065CD90, (u32)func_0065CDF0,
-    (u32)func_0065CE50, (u32)func_0065CED0, (u32)Scr_SetDoorLock, (u32)func_0066E470, (u32)f2_func_0066E500,
-    (u32)Scr_MessageF2, (u32)script_op_select_paired_control_action, (u32)func_0066E6D0,
-    (u32)script_op_store_global_byte_4b9d17, (u32)func_0066C200, (u32)func_0066E730, (u32)func_0066E770,
-    (u32)func_0066E800, (u32)func_0066E940, (u32)script_op_raise_global_request_4bae30, (u32)func_0066E9B0,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)Scr_PlayMusic,
-    (u32)script_op_call_1ae190_zero, (u32)func_0065D640, (u32)func_0066EC20,
-    (u32)script_op_create_callback_task_5d93f0, (u32)func_0066EB50, (u32)func_0066EB80, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)script_op_set_record32_flag1, (u32)script_op_clear_record32_flag1,
-    (u32)script_op_object_create_default_adapter, (u32)script_op_object_release_and_notify,
-    (u32)script_op_object_action_adapter_6844c0, (u32)func_0066F2A0, (u32)Scr_RemapAbsentChars,
-    (u32)script_op_insert_object_halfword_pair, (u32)script_op_remove_object_pairs_all_rows,
-    (u32)script_op_remove_object_pairs_row, (u32)Scr_PlaceNpc, (u32)script_op_object_position_adapter,
-    (u32)script_op_object_flags_40000000, (u32)script_op_object_flags_40000008,
-    (u32)script_op_object_flags_select_high_bit, (u32)func_0066EF40, (u32)func_0066EF90, (u32)func_0066C200,
-    (u32)script_op_create_callback_task_5d8850, (u32)script_op_store_global_word_49f784, (u32)func_0066C200,
-    (u32)script_op_create_resource_callback_task_6b7000, (u32)script_op_create_linked_task_type_five,
-    (u32)Scr_TriggerRoomModelTurn, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)script_op_set_global_mask_bit_4b9d0c,
-    (u32)script_op_clear_global_mask_bit_4b9d0c, (u32)script_op_set_global_mask_all,
-    (u32)script_op_clear_global_mask_all, (u32)Scr_SetEnemyGroupGone,
-    (u32)script_op_clear_extended_flag_bit, (u32)func_0066FA80, (u32)func_0066FAA0,
-    (u32)script_op_set_scaled_parameters, (u32)func_0066FC30, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066FC50,
-    (u32)func_0066FC90, (u32)func_0066FCD0, (u32)func_0066FD10, (u32)script_op_adjust_actor_matrix,
-    (u32)Scr_SetActorState, (u32)func_0066C200, (u32)script_op_condition_strided_halfword,
-    (u32)func_0066FFF0, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_006700C0, (u32)func_006700E0,
-    (u32)func_00670100, (u32)func_006701C0, (u32)script_op_set_grid_object_pos, (u32)func_00670380,
-    (u32)f2_func_00670410, (u32)func_006704A0, (u32)func_00670530, (u32)func_006705C0, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)Scr_StartEvent, (u32)Scr_SetupEvent, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)script_op_condition_flag_bank_4b9a80, (u32)Scr_Else, (u32)Scr_EndIfF2, (u32)Scr_IfFlagB,
-    (u32)Scr_SetFlagByZone, (u32)script_op_store_session_counter,
-    (u32)script_op_condition_consume_session_counter, (u32)Scr_IfKindInGame, (u32)func_00670F30,
-    (u32)Scr_IfFlagAB, (u32)script_op_condition_alternate_flag_transition_pair, (u32)Scr_IfDifficulty,
-    (u32)script_op_condition_byte_index_flag_bank, (u32)func_00671410, (u32)f2_func_00671430,
-    (u32)func_00671450, (u32)script_op_set_linked_actor_halfword66,
-    (u32)script_op_set_strided_halfword_bank, (u32)script_op_clear_strided_halfword_bank,
-    (u32)func_0065FF50, (u32)func_00671690, (u32)func_006716B0, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)func_00671710, (u32)script_op_enable_records_matching_words,
-    (u32)script_op_duplicate_byte_adapter_63f370, (u32)func_00671810,
-    (u32)script_op_enable_typed_linked_records, (u32)script_op_disable_typed_linked_records,
-    (u32)func_00671BD0, (u32)script_op_set_type_four_word68, (u32)func_00671D00, (u32)func_00671D60,
-    (u32)script_op_set_global_byte_4bae89_bit1, (u32)func_00671DE0, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)Scr_SetVar, (u32)script_op_add_counter_four,
-    (u32)script_op_subtract_counter_four, (u32)script_op_condition_counter_four_unsigned_compare,
-    (u32)Scr_ClearVars, (u32)func_006720D0, (u32)func_00672100, (u32)func_00672150, (u32)func_00672180,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)Scr_TimerOn, (u32)Scr_TimerOff,
-    (u32)script_op_change_global_byte, (u32)func_00672240, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)script_op_set_type_five_indexed_halfword, (u32)func_006723F0,
-    (u32)script_op_halfword_adapter_570120, (u32)ScriptOp_DrawTickTimer, (u32)func_00660F70,
-    (u32)script_op_random_filtered_type_five, (u32)script_op_restart_type_five_with_byte6e,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)script_op_store_banked_halfword_4ba420, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)Scr_IfPlayerInRoom, (u32)Scr_IfAllPlayersInRoom,
-    (u32)func_00672E50, (u32)func_00672F50, (u32)func_0066C200, (u32)Scr_IfOurKind, (u32)Scr_IfPlayerTestF2,
-    (u32)Scr_SetFlagWhenInZone, (u32)func_00673670, (u32)func_006736A0, (u32)func_00673770,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)func_00673870, (u32)func_0066C200, (u32)func_0066C200, (u32)script_op_arm_type35_records,
-    (u32)func_00673A60, (u32)script_op_clear_flag, (u32)func_00673B40,
-            (u32)Scr_SetFlagWhenEnemiesInZone,
-    (u32)script_op_update_matching_scene_record_transform, (u32)func_0066C200, (u32)func_00673B70,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)f2_func_00673DB0, (u32)func_00673EA0, (u32)func_00673ED0, (u32)func_00673FC0,
-    (u32)script_op_resource_two_halfword_adapter, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)func_00674190, (u32)func_006741B0, (u32)f2_func_00674260, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)script_op_condition_session_mode_zero, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)func_00674360, (u32)func_00674380, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200,
-    (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200, (u32)func_0066C200,
+#define NOP (u32)Scr_NopF2
+#define SKIP_OTHERS 0x1      /* NetOp.notOthers */
+#define SKIP_GUESTS 0x100    /* NetOp.notGuests */
+#define SKIP_SELF 0x10000    /* NetOp.notMine */
+#define SKIP_ALL (SKIP_OTHERS | SKIP_GUESTS | SKIP_SELF)
+#define ROW(op, fn, skip) [2 * (op)] = (fn), (skip)
+
+/* The room script's handler for each opcode (enums/script_op.h; docs/SCRIPT_OPCODES.md has every opcode,
+   its arguments and its handler). The interpreter, Script_RunThread, calls handler[insn & 0xFFFFFF] with the
+   instruction's argument words. Unused rows do nothing. */
+u32 gScriptOpHandlers[432] = {
+    [SCR_OP_NOP] = NOP,
+    [SCR_OP_LOOP_START] = (u32)Scr_LoopStart,
+    [SCR_OP_LOOP_BACK] = (u32)Scr_LoopBackF2,
+    [SCR_OP_SKIP] = (u32)Scr_Skip,
+    [SCR_OP_SLEEP] = (u32)Scr_Sleep,
+    [SCR_OP_IF_COIN_TOSS] = (u32)Scr_IfCoinToss,
+    [6] = NOP,   /* 6: unused */
+    [SCR_OP_NEXT_ROUTINE] = (u32)Script_NextRoutine,
+    [SCR_OP_IF_EVENT_FLAG] = (u32)Scr_IfEventFlag,
+    [9] = NOP,   /* 9: unused */
+    [SCR_OP_LOOP_BACK_AND_YIELD] = (u32)Scr_LoopBackAndYieldF2,
+    [SCR_OP_PUT_FLAG] = (u32)Scr_FlagOp,
+    [SCR_OP_SET_FLAG] = (u32)Scr_SetFlag,
+    [SCR_OP_NEXT_ROUTINE_AND_YIELD] = (u32)Scr_NextRoutineAndYield,
+    [14] = NOP, NOP,   /* 14-15: unused */
+    [SCR_OP_CAMERA_ON] = (u32)Scr_CameraOn,
+    [SCR_OP_CAMERA_OFF] = (u32)Scr_CameraOff,
+    [SCR_OP_ALL_CAMERAS_ON] = (u32)Scr_AllCamerasOn,
+    [SCR_OP_FORCE_ROOM_CAMERA] = (u32)Scr_ForceCamera,
+    [20] = (u32)Scr_IfCameraKind4,
+    [SCR_OP_RELEASE_CAMERA] = (u32)Scr_ReleaseCamera,
+    [22] = (u32)func_0066C950,
+    [SCR_OP_IF_CAMERA] = (u32)Scr_IfCamera,
+    [24] = (u32)func_0066CA50,
+    [25] = NOP, NOP, NOP, NOP, NOP, NOP, NOP,   /* 25-31: unused */
+    [SCR_OP_SELECT_LIGHT_SET] = (u32)Scr_SelectLightSetF2,
+    [33] = NOP, NOP,   /* 33-34: unused */
+    [SCR_OP_LIGHT_ON] = (u32)Scr_LightOnF2,
+    [SCR_OP_LIGHT_OFF] = (u32)Scr_LightOffF2,
+    [SCR_OP_ALL_LIGHTS_ON] = (u32)Scr_AllLightsOn,
+    [38] = NOP, NOP, NOP, NOP, NOP, NOP, NOP, NOP,   /* 38-45: unused */
+    [46] = NOP, NOP,   /* 46-47: unused */
+    [SCR_OP_RESTORE_ITEM] = (u32)Scr_RestoreItemF2,
+    [SCR_OP_TAKE_ITEM] = (u32)Scr_TakeItemF2,
+    [SCR_OP_SHOW_ITEM] = (u32)Scr_ShowItemF2,
+    [51] = (u32)Scr_PlaceItemAgainF2,
+    [SCR_OP_IF_ITEM_TAKEN] = (u32)Scr_IfItemTaken,
+    [SCR_OP_TAKE_ITEM_FROM_HOLDER] = (u32)Script_TakeItem,
+    [SCR_OP_IF_ITEM_COUNT] = (u32)Scr_IfItemCount,
+    [SCR_OP_SET_ITEM_GLINT] = (u32)Script_SetItemGlint,
+    [SCR_OP_GIVE_ITEM_TO_PLAYER] = (u32)Scr_GiveItemToPlayer,
+    [SCR_OP_GIVE_ITEM_TO_CHARACTER] = (u32)Scr_GiveItemToCharacter,
+    [SCR_OP_GIVE_ITEM_TO_NPC] = (u32)Scr_GiveItemToNpc,
+    [SCR_OP_SELECT_ITEM_BY_ID] = (u32)Scr_SelectItemById,
+    [SCR_OP_SELECT_ITEM_BY_TYPE] = (u32)Scr_SelectItemByType,
+    [SCR_OP_NPC_HOLD_ITEM] = (u32)Scr_NpcHoldItem,
+    [62] = (u32)func_0066D4F0,
+    [63] = (u32)func_0066D590,
+    [SCR_OP_FLAG_WORD_SET] = (u32)Scr_FlagWordSet,
+    [SCR_OP_FLAG_WORD_CLEAR] = (u32)Scr_FlagWordClear,
+    [SCR_OP_FLAG_WORD_SET_TOLD] = (u32)Scr_FlagWordSetTold,
+    [SCR_OP_FLAG_WORD_CLEAR_TOLD] = (u32)Scr_FlagWordClearTold,
+    [68] = (u32)Script_SetFlag,
+    [SCR_OP_SET_OPTION] = (u32)Scr_SetOption,
+    [SCR_OP_CLAIM_REQUEST_OR_RELEASE] = (u32)Script_ClaimRequestOrRelease,
+    [71] = (u32)script_op_condition_predicate_nonzero,
+    [72] = (u32)script_op_condition_predicate_equals_one,
+    [SCR_OP_IF_RANDOM_FLAG] = (u32)Scr_IfRandomFlag,
+    [SCR_OP_SET_ZONE_FLAGS] = (u32)Scr_SetZoneFlags,
+    [75] = (u32)script_op_set_type_one_packed_parameter,
+    [SCR_OP_SHOW_MAP_LEVEL] = (u32)Scr_ShowMapLevel,
+    [77] = (u32)Script_IfGlobalMaskBit,
+    [78] = (u32)Script_SetRoomBit,
+    [79] = NOP,   /* 79: unused */
+    [80] = (u32)Script_SetDoorValue,
+    [81] = (u32)Script_SetZone1Value,
+    [82] = (u32)Script_EnableZonesGroupA,
+    [83] = (u32)Script_DisableZonesGroupA,
+    [84] = (u32)Script_SetDoorValueAndByte,
+    [SCR_OP_SET_EXAMINE] = (u32)Scr_SetExamine,
+    [SCR_OP_RESET_EXAMINE] = (u32)Scr_ResetExamine,
+    [87] = (u32)script_op_restart_kind5_zone,
+    [88] = (u32)script_op_enable_type_three_four_odd,
+    [89] = (u32)script_op_disable_type_three_four_odd,
+    [SCR_OP_SET_ROOM_VARIANT] = (u32)Scr_SetRoomVariant,
+    [SCR_OP_ENABLE_KIND1_ZONES] = (u32)Script_EnableZone1,
+    [SCR_OP_DISABLE_KIND1_ZONES] = (u32)Script_DisableZone1,
+    [SCR_OP_ENABLE_DOOR_ZONES] = (u32)func_0065CE50,
+    [SCR_OP_DISABLE_DOOR_ZONES] = (u32)func_0065CED0,
+    [SCR_OP_SET_DOOR_LOCK] = (u32)Scr_SetDoorLock,
+    [SCR_OP_END_SCENARIO] = (u32)Script_SendOutLocalPlayer,
+    [SCR_OP_KILL_PLAYER] = (u32)Script_KillPlayer,
+    [SCR_OP_MESSAGE] = (u32)Scr_MessageF2,
+    [99] = (u32)script_op_select_paired_control_action,
+    [100] = (u32)Script_SetAllPlayersForm,
+    [101] = (u32)script_op_store_global_byte_4b9d17,
+    [102] = NOP,   /* 102: unused */
+    [103] = (u32)func_0066E730,
+    [104] = (u32)Script_SetPlayerRow,
+    [SCR_OP_BOOK_START_POINT] = (u32)Scr_BookStartPoint,
+    [SCR_OP_CLEAR_START_POINTS] = (u32)func_0066E940,
+    [107] = (u32)script_op_raise_global_request_4bae30,
+    [SCR_OP_BOOK_START_POINT_AND_REACT] = (u32)Scr_BookStartPointAndReact,
+    [109] = NOP, NOP, NOP,   /* 109-111: unused */
+    [SCR_OP_PLAY_MUSIC] = (u32)Scr_PlayMusic,
+    [SCR_OP_STOP_STREAM] = (u32)script_op_call_1ae190_zero,
+    [114] = (u32)Script_EnableZone9,
+    [SCR_OP_PLAY_SOUND] = (u32)Scr_PlaySound,
+    [SCR_OP_START_POSITIONAL_SOUND] = (u32)Script_PlaySoundAtPosition,
+    [SCR_OP_FADE_OUT_STREAM] = (u32)Scr_FadeOutStream,
+    [SCR_OP_FADE_IN_STREAM] = (u32)Scr_FadeInStream,
+    [119] = NOP, NOP, NOP, NOP, NOP, NOP, NOP,   /* 119-125: unused */
+    [126] = (u32)script_op_set_record32_flag1,
+    [127] = (u32)script_op_clear_record32_flag1,
+    [SCR_OP_PLACE_NPC_MODEL] = (u32)Script_PlaceNpc,
+    [SCR_OP_UNPLACE_NPC_MODEL] = (u32)script_op_object_release_and_notify,
+    [130] = (u32)Scr_NpcAction,
+    [131] = (u32)func_0066F2A0,
+    [SCR_OP_REMAP_ABSENT_CHARACTERS] = (u32)Scr_RemapAbsentChars,
+    [SCR_OP_ADD_ROOM_NPC] = (u32)Scr_AddRoomPair,
+    [SCR_OP_REMOVE_NPC_MODEL_ALL_SCENARIOS] = (u32)script_op_remove_object_pairs_all_rows,
+    [SCR_OP_REMOVE_NPC_MODEL] = (u32)script_op_remove_object_pairs_row,
+    [SCR_OP_PLACE_NPC] = (u32)Scr_PlaceNpc,
+    [137] = (u32)Scr_SetNpcPosition,
+    [138] = (u32)Scr_NpcFindA,
+    [139] = (u32)Scr_NpcFindB,
+    [140] = (u32)Scr_NpcFindC,
+    [141] = (u32)func_0066EF40,
+    [142] = (u32)Script_RemoveNpc,
+    [143] = NOP,   /* 143: unused */
+    [144] = (u32)Script_StartColorFade,
+    [145] = (u32)script_op_store_global_word_49f784,
+    [146] = NOP,   /* 146: unused */
+    [SCR_OP_NEW_MODEL_CALLBACK_TASK] = (u32)Scr_NewModelCallbackTask,
+    [148] = (u32)script_op_create_linked_task_type_five,
+    [SCR_OP_TRIGGER_ROOM_MODEL_TURN] = (u32)Scr_TriggerRoomModelTurn,
+    [150] = NOP, NOP, NOP, NOP, NOP, NOP, NOP, NOP,   /* 150-157: unused */
+    [158] = NOP, NOP,   /* 158-159: unused */
+    [160] = (u32)Script_SetGlobalMaskBit,
+    [161] = (u32)Script_ClearGlobalMaskBit,
+    [162] = (u32)script_op_set_global_mask_all,
+    [163] = (u32)script_op_clear_global_mask_all,
+    [SCR_OP_SET_EXTENDED_FLAG_BIT] = (u32)Scr_SetEnemyGroupGone,
+    [SCR_OP_CLEAR_EXTENDED_FLAG_BIT] = (u32)script_op_clear_extended_flag_bit,
+    [SCR_OP_START_EFFECT] = (u32)Scr_StartEffect,
+    [SCR_OP_END_EFFECTS] = (u32)Scr_EndEffects,
+    [168] = (u32)script_op_set_scaled_parameters,
+    [169] = (u32)func_0066FC30,
+    [170] = NOP, NOP, NOP, NOP, NOP, NOP,   /* 170-175: unused */
+    [SCR_OP_SHOW_ROOM_PART] = (u32)func_0066FC50,
+    [SCR_OP_HIDE_ROOM_PART] = (u32)func_0066FC90,
+    [178] = (u32)func_0066FCD0,
+    [179] = (u32)func_0066FD10,
+    [180] = (u32)script_op_adjust_actor_matrix,
+    [181] = (u32)Scr_SetZoneSwitchValue,
+    [182] = NOP,   /* 182: unused */
+    [183] = (u32)script_op_condition_strided_halfword,
+    [SCR_OP_IF_FLAG_WORD] = (u32)func_0066FFF0,
+    [185] = NOP, NOP, NOP, NOP, NOP, NOP, NOP,   /* 185-191: unused */
+    [SCR_OP_ENABLE_GRID_PART] = (u32)Scr_EnableGridPart,
+    [SCR_OP_DISABLE_GRID_PART] = (u32)Scr_DisableGridPart,
+    [SCR_OP_IF_ROOM_PART] = (u32)Scr_IfRoomPart,
+    [195] = (u32)Script_IfGridPresent,
+    [SCR_OP_MOVE_GRID_PART] = (u32)script_op_set_grid_object_pos,
+    [SCR_OP_SET_ROOM_OBJECT_FLAG_10] = (u32)Script_SetGridFlag10,
+    [SCR_OP_CLEAR_ROOM_OBJECT_FLAG_10] = (u32)Script_ClearGridFlag10,
+    [SCR_OP_SET_ROOM_OBJECT_FLAG_20] = (u32)Script_SetGridFlag20,
+    [SCR_OP_SET_ROOM_OBJECT_FLAG_40] = (u32)Script_SetGridFlag40,
+    [SCR_OP_CLEAR_ROOM_OBJECT_FLAG_40] = (u32)Script_ClearGridFlag40,
+    [202] = NOP, NOP, NOP, NOP, NOP, NOP,   /* 202-207: unused */
+    [SCR_OP_START_EVENT] = (u32)Scr_StartEvent,
+    [SCR_OP_SETUP_EVENT] = (u32)Scr_SetupEvent,
+    [210] = NOP, NOP, NOP, NOP, NOP, NOP, NOP, NOP,   /* 210-217: unused */
+    [218] = NOP, NOP, NOP, NOP, NOP, NOP, NOP, NOP,   /* 218-225: unused */
+    [226] = NOP,   /* 226: unused */
+    [227] = (u32)Script_IfFlagMain,
+    [SCR_OP_ELSE] = (u32)Scr_Else,
+    [SCR_OP_END_IF] = (u32)Scr_EndIfF2,
+    [SCR_OP_IF_GLOBAL_FLAG] = (u32)Scr_IfFlagB,
+    [SCR_OP_SET_FLAG_BY_ZONE] = (u32)Scr_SetFlagByZone,
+    [SCR_OP_SET_PLAYER_COUNTER] = (u32)script_op_store_session_counter,
+    [233] = (u32)script_op_condition_use_counter,
+    [SCR_OP_IF_CHARACTER_IN_GAME] = (u32)Scr_IfKindInGame,
+    [SCR_OP_FLAG_IF_CHARACTER_IN] = (u32)Scr_FlagIfCharacterIn,
+    [SCR_OP_IF_EVENT_FLAG_ONLY] = (u32)Scr_IfFlagAB,
+    [SCR_OP_IF_FLAG_PAIR] = (u32)Scr_IfFlagPair,
+    [SCR_OP_IF_DIFFICULTY] = (u32)Scr_IfDifficulty,
+    [239] = (u32)script_op_condition_byte_index_flag_bank,
+    [SCR_OP_CLEAR_RENDER_MASK_BIT] = (u32)func_00671410,
+    [SCR_OP_SET_RENDER_MASK_BIT] = (u32)f2_func_00671430,
+    [SCR_OP_SET_ROOM_COUNTER] = (u32)func_00671450,
+    [243] = (u32)Script_SetDoorValueBySub,
+    [SCR_OP_SET_FLAG_ROW_BIT] = (u32)script_op_set_strided_halfword_bank,
+    [SCR_OP_CLEAR_FLAG_ROW_BIT] = (u32)Script_ClearRowBit,
+    [246] = (u32)Script_EnableZoneD,
+    [247] = (u32)func_00671690,
+    [SCR_OP_SET_DOOR_ZONE] = (u32)Scr_SetDoorZone,
+    [249] = NOP, NOP, NOP, NOP, NOP, NOP, NOP,   /* 249-255: unused */
+    [SCR_OP_MAKE_CHARACTER_REACT] = (u32)Scr_MakeCharacterReact,
+    [SCR_OP_ENABLE_ZONES] = (u32)Script_EnableZoneByIds,
+    [258] = (u32)Script_SetSharedControlByte,
+    [259] = (u32)func_00671810,
+    [SCR_OP_ARM_ZONES_OF_KIND] = (u32)script_op_enable_typed_linked_records,
+    [SCR_OP_DISARM_ZONES_OF_KIND] = (u32)script_op_disable_typed_linked_records,
+    [SCR_OP_SET_DOOR_STAND_POINT] = (u32)Scr_SetDoorStandPoint,
+    [263] = (u32)Script_SetZone4Value,
+    [SCR_OP_CLOSE_MENUS] = (u32)Scr_CloseMenus,
+    [265] = (u32)func_00671D60,
+    [266] = (u32)script_op_set_global_byte_4bae89_bit1,
+    [267] = (u32)Script_SetPlayerFlag80000,
+    [268] = NOP, NOP, NOP, NOP,   /* 268-271: unused */
+    [SCR_OP_SET_VAR] = (u32)Scr_SetVar,
+    [SCR_OP_ADD_COUNTER] = (u32)script_op_add_counter_four,
+    [SCR_OP_SUBTRACT_COUNTER] = (u32)script_op_subtract_counter_four,
+    [SCR_OP_IF_COUNTER] = (u32)script_op_if_counter_unsigned_compare,
+    [SCR_OP_CLEAR_VARS] = (u32)Scr_ClearVars,
+    [277] = (u32)Script_ClearPlayerTally,
+    [278] = (u32)Script_SumPlayerTally,
+    [SCR_OP_CLEAR_FACTS] = (u32)Scr_ClearFacts,
+    [SCR_OP_SET_LAST_PICKED_ITEM] = (u32)Scr_SetLastPickedItem,
+    [281] = NOP, NOP, NOP, NOP, NOP, NOP, NOP,   /* 281-287: unused */
+    [SCR_OP_TIMER_ON] = (u32)Scr_TimerOn,
+    [SCR_OP_TIMER_OFF] = (u32)Scr_TimerOff,
+    [290] = (u32)script_op_change_global_byte,
+    [SCR_OP_IF_TIMER_RUNNING] = (u32)Scr_IfTimerRunning,
+    [292] = NOP, NOP, NOP, NOP, NOP, NOP, NOP, NOP,   /* 292-299: unused */
+    [300] = NOP, NOP, NOP, NOP,   /* 300-303: unused */
+    [304] = (u32)Scr_ArmZoneSlot,
+    [305] = (u32)Script_StartRandomContactZone,
+    [SCR_OP_SHOW_TEXT] = (u32)Script_ShowTimedText,
+    [SCR_OP_DRAW_TICK_TIMER] = (u32)ScriptOp_DrawTickTimer,
+    [308] = (u32)Scr_RestartKind5ZoneFull,
+    [309] = (u32)Scr_ArmZoneRandom,
+    [310] = (u32)Scr_ArmZoneA,
+    [311] = NOP, NOP, NOP, NOP, NOP, NOP, NOP, NOP,   /* 311-318: unused */
+    [319] = NOP,   /* 319: unused */
+    [320] = (u32)script_op_store_banked_halfword_4ba420,
+    [321] = NOP, NOP, NOP, NOP, NOP, NOP, NOP, NOP,   /* 321-328: unused */
+    [329] = NOP, NOP, NOP, NOP, NOP, NOP, NOP,   /* 329-335: unused */
+    [SCR_OP_IF_PLAYER_IN_ROOM] = (u32)Scr_IfPlayerInRoom,
+    [SCR_OP_IF_ALL_PLAYERS_IN_ROOM] = (u32)Scr_IfAllPlayersInRoom,
+    [SCR_OP_IF_NOBODY_OUT] = (u32)Scr_IfAllPlayersIn,
+    [SCR_OP_IF_PLAYER_COUNT] = (u32)Scr_IfPlayerCount,
+    [340] = NOP,   /* 340: unused */
+    [SCR_OP_IF_OUR_CHARACTER] = (u32)Scr_IfOurKind,
+    [SCR_OP_IF_PLAYER_TEST] = (u32)Scr_IfPlayerTestF2,
+    [SCR_OP_SET_FLAG_WHEN_IN_ZONE] = (u32)Scr_SetFlagWhenInZone,
+    [SCR_OP_IF_TRUE] = (u32)Script_EnterAlwaysTrueIf,
+    [345] = (u32)Script_IfPlayerStatus20,
+    [SCR_OP_IF_NPC_ANSWER] = (u32)Scr_IfNpcAnswer,
+    [347] = NOP, NOP, NOP, NOP, NOP,   /* 347-351: unused */
+    [SCR_OP_MOVE_ENEMY] = (u32)Scr_MoveEnemy,
+    [353] = NOP, NOP,   /* 353-354: unused */
+    [355] = (u32)script_op_arm_type35_records,
+    [SCR_OP_SET_ENEMY_GROUP_GONE] = (u32)Script_SetBit,
+    [SCR_OP_BRING_BACK_ENEMY_GROUP] = (u32)Scr_ReleaseEnemyGroup,
+    [358] = (u32)func_00673B40,
+    [SCR_OP_SET_FLAG_WHEN_ENEMIES_IN_ZONE] = (u32)Scr_SetFlagWhenEnemiesInZone,
+    [360] = (u32)script_op_update_record_transform,
+    [361] = NOP,   /* 361: unused */
+    [362] = (u32)func_00673B70,
+    [363] = NOP, NOP, NOP, NOP, NOP,   /* 363-367: unused */
+    [SCR_OP_SET_ITEM_COUNT] = (u32)Script_SetItemCount,
+    [369] = (u32)Script_SetItemNoGlint,
+    [SCR_OP_FLAG_IF_HOLDING_ITEM] = (u32)Scr_FlagIfHoldingItem,
+    [371] = (u32)func_00673FC0,
+    [372] = (u32)Script_PutBackItem,
+    [373] = NOP, NOP,   /* 373-374: unused */
+    [375] = (u32)func_00674190,
+    [SCR_OP_IF_ITEM_IN_ROOM] = (u32)Scr_IfItemInRoom,
+    [SCR_OP_TAKE_ITEM_FROM_PLAYER] = (u32)Script_RemoveItemFromPlayer,
+    [378] = NOP, NOP, NOP, NOP, NOP, NOP,   /* 378-383: unused */
+    [SCR_OP_IF_PLAY_MODE] = (u32)Scr_IfOffline,
+    [385] = NOP, NOP, NOP, NOP, NOP, NOP, NOP, NOP,   /* 385-392: unused */
+    [393] = NOP, NOP, NOP, NOP, NOP, NOP, NOP,   /* 393-399: unused */
+    [400] = (u32)func_00674360,
+    [401] = (u32)func_00674380,
+    [402] = NOP, NOP, NOP, NOP, NOP, NOP, NOP, NOP,   /* 402-409: unused */
+    [410] = NOP, NOP, NOP, NOP, NOP, NOP, NOP, NOP,   /* 410-417: unused */
+    [418] = NOP, NOP, NOP, NOP, NOP, NOP, NOP, NOP,   /* 418-425: unused */
+    [426] = NOP, NOP, NOP, NOP, NOP, NOP,   /* 426-431: unused */
 };
 
-u32 D_00726E30[4] = {
-    (u32)func_00689F20, (u32)func_00689F20, (u32)func_00689F20, (u32)func_00689F20,
+void (*D_00726E30[4])() = {
+    func_00689F20, func_00689F20, func_00689F20, func_00689F20,
 };
 
 u32 D_00728B00[12] = {
@@ -697,23 +873,23 @@ u32 D_006FD570[44] = {
     (u32)D_00766B20, (u32)D_00766B20,
 };
 
-u32 D_0073E780[4] = {
-    (u32)Enemy_StartHiddenWithOneHealth, (u32)Enemy_RunStepA, (u32)Enemy_RunStepB, 0x00000000U,
+void (*D_0073E780[4])() = {
+    Enemy_StartHiddenWithOneHealth, Enemy_RunStepA, Enemy_RunStepB, NULL,
 };
 
-u32 D_0073F160[4] = {
-    (u32)func_006B4D50, (u32)func_006B4F70, (u32)func_006B5120, (u32)f2_func_006B5330,
+void (*D_0073F160[4])() = {
+    func_006B4D50, func_006B4F70, func_006B5120, f2_func_006B5330,
 };
 
-u32 D_0073F170[8] = {
-    (u32)Enemy_HideAndZeroHealth, (u32)Enemy_HideAndZeroHealth,
-    (u32)set_actor_visible_a, (u32)set_actor_visible_b, (u32)Enemy_HideAndZeroHealth, 0x00000000U,
-    0x00000000U, 0x00000000U,
+void (*D_0073F170[8])() = {
+    Enemy_HideAndZeroHealth, Enemy_HideAndZeroHealth,
+    set_actor_visible_a, set_actor_visible_b, Enemy_HideAndZeroHealth, NULL,
+    NULL, NULL,
 };
 
-u32 D_0073F190[8] = {
-    (u32)func_006B5390, (u32)func_006B5390, (u32)func_006B4FE0, (u32)func_006B50A0, (u32)func_006B5390,
-    0x00000000U, 0x00000000U, 0x00000000U,
+void (*D_0073F190[8])() = {
+    func_006B5390, func_006B5390, func_006B4FE0, func_006B50A0, func_006B5390,
+    NULL, NULL, NULL,
 };
 
 u32 D_0073F1B0[8] = {
@@ -744,8 +920,8 @@ u32 D_00740980[36] = {
 
 u32 D_006FFEB0[8] = {
     (u32)func_005C6CD0,
-    (u32)start_selected_resource_action_two_f_when_template_and_actor_flags_admit_candidate,
-    (u32)func_005C6DD0, (u32)func_005C7120, (u32)func_005C79B0, (u32)func_005C35C0,
+    (u32)Char_StartItemStep2F,
+    (u32)func_005C6DD0, (u32)func_005C7120, (u32)func_005C79B0, (u32)ItemAction_ShowText,
     (u32)sequence_selected_resource_disassociation_request_reply_and_action_two_five_candidate, 0x00000000U,
 };
 
@@ -753,213 +929,476 @@ u32 D_0074CC00[4] = {
     (u32)D_0074CBD0, (u32)D_0074CBE0, (u32)D_0074CBF0, 0x00000000U,
 };
 
-u32 D_00708490[864] = {
-    (u32)func_0066C200, 0x00000000U, (u32)Scr_LoopStart, 0x00000000U, (u32)func_0066C270, 0x00000000U,
-    (u32)Scr_Skip, 0x00000000U, (u32)Scr_Sleep, 0x00000000U, (u32)func_0066C340, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)f2_func_0066C3E0, 0x00000000U, (u32)Scr_IfEventFlag, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)func_0066C520, 0x00000000U, (u32)script_op_route_global,
-    0x00010001U, (u32)script_op_route_second_context, 0x00010001U, (u32)Scr_NextRoutineAndYield,
-    0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)Scr_CameraOn,
-    0x00010101U, (u32)Scr_CameraOff, 0x00010101U, (u32)Scr_AllCamerasOn, 0x00010101U,
-    (u32)script_op_sequence_parameter_adapter, 0x00010101U, (u32)script_op_condition_sequence_state_four,
-    0x00010101U, (u32)Scr_ReleaseCamera, 0x00010101U, (u32)func_0066C950, 0x00010101U, (u32)Scr_IfCamera,
-    0x00010001U, (u32)func_0066CA50, 0x00010101U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200,
-    0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200,
-    0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066CAD0,
-    0x00010101U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066CAF0,
-    0x00010101U, (u32)func_0066CB10, 0x00010101U, (u32)Scr_AllLightsOn, 0x00010101U, (u32)func_0066C200,
-    0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200,
-    0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200,
-    0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200,
-    0x00000000U, (u32)func_0066CB70, 0x00010101U, (u32)func_0066CB90, 0x00010101U, (u32)func_0066CBB0,
-    0x00010101U, (u32)func_0066CBD0, 0x00010101U, (u32)Scr_IfItemTaken, 0x00010101U, (u32)f2_func_0066CC60,
-    0x00010101U, (u32)Scr_IfItemCount, 0x00010101U, (u32)func_0066CDF0, 0x00010101U, (u32)func_0066CE20,
-    0x00010101U, (u32)func_0066CF40, 0x00010101U, (u32)func_0066D090, 0x00010101U, (u32)script_op_select_actor_resource_by_id_candidate,
-    0x00010101U, (u32)script_op_select_actor_type_resource_candidate, 0x00010101U, (u32)func_0066D420, 0x00010101U, (u32)func_0066D4F0,
-    0x00010101U, (u32)func_0066D590, 0x00010101U, (u32)Scr_FlagWordSet, 0x00000100U, (u32)Scr_FlagWordClear,
-    0x00000100U, (u32)Scr_FlagWordSetTold, 0x00000100U, (u32)Scr_FlagWordClearTold, 0x00000100U,
-    (u32)func_0066D6F0, 0x00000100U, (u32)Scr_SetOption, 0x00010101U,
-    (u32)script_op_three_argument_message_adapter, 0x00010101U, (u32)script_op_condition_predicate_nonzero,
-    0x00010101U, (u32)script_op_condition_predicate_equals_one, 0x00010101U, (u32)func_0066D8C0,
-    0x00010101U, (u32)func_0065C570, 0x00010101U, (u32)script_op_set_type_one_packed_parameter, 0x00010101U,
-    (u32)func_0066DAC0, 0x00000100U, (u32)script_op_condition_halfword_mask, 0x00000100U,
-    (u32)func_0066DB80, 0x00000100U, (u32)func_0066C200, 0x00000000U, (u32)func_006CDA90, 0x00000100U,
-    (u32)script_op_set_type_one_halfword86, 0x00010101U, (u32)func_006CDC00, 0x00000100U,
-    (u32)func_006CDD80, 0x00000100U, (u32)script_op_set_zone_value, 0x00000100U, (u32)Scr_SetExamine,
-    0x00010101U, (u32)Scr_ResetExamine, 0x00010101U,
-    (u32)script_op_restart_type_five_byte_parameter_candidate, 0x00010101U, (u32)func_006CDFF0, 0x00000100U,
-    (u32)script_op_disarm_switch_zones_b, 0x00000100U, (u32)func_006CE2C0, 0x00000100U,
-    (u32)script_op_arm_zones_1, 0x00000100U, (u32)script_op_disarm_zones_1, 0x00000100U,
-    (u32)script_op_arm_zones_0_2, 0x00000100U, (u32)script_op_disarm_zones_0_2, 0x00000100U,
-    (u32)Scr_SetDoorLock, 0x00010101U, (u32)func_0066E470, 0x00000100U, (u32)f2_func_0066E500, 0x00000100U,
-    (u32)Scr_MessageF2, 0x00000100U, (u32)script_op_select_paired_control_action, 0x00000100U,
-    (u32)func_0066E6D0, 0x00000100U, (u32)script_op_store_global_byte_4b9d17, 0x00000100U,
-    (u32)func_0066C200, 0x00000000U, (u32)func_0066E730, 0x00000100U, (u32)func_0066E770, 0x00000100U,
-    (u32)func_0066E800, 0x00000100U, (u32)func_0066E940, 0x00000100U,
-    (u32)script_op_raise_global_request_4bae30, 0x00000100U, (u32)func_0066E9B0, 0x00010101U,
-    (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U,
-    (u32)Scr_PlayMusic, 0x00010101U, (u32)script_op_call_1ae190_zero, 0x00010101U, (u32)func_0065D640,
-    0x00010101U, (u32)func_0066EC20, 0x00010101U, (u32)script_op_create_callback_task_5d93f0, 0x00010101U,
-    (u32)func_0066EB50, 0x00000100U, (u32)func_0066EB80, 0x00000100U, (u32)func_0066C200, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U,
-    (u32)script_op_set_record32_flag1, 0x00010101U, (u32)script_op_clear_record32_flag1, 0x00010101U,
-    (u32)script_op_object_create_default_adapter, 0x00010101U, (u32)script_op_object_release_and_notify,
-    0x00010101U, (u32)script_op_object_action_adapter_6844c0, 0x00010101U, (u32)func_0066F2A0, 0x00010101U,
-    (u32)Scr_RemapAbsentChars, 0x00010101U, (u32)script_op_insert_object_halfword_pair, 0x00010101U,
-    (u32)script_op_remove_object_pairs_all_rows, 0x00010101U, (u32)script_op_remove_object_pairs_row,
-    0x00010101U, (u32)Scr_PlaceNpc, 0x00010101U, (u32)script_op_object_position_adapter, 0x00010101U,
-    (u32)script_op_object_flags_40000000, 0x00010101U, (u32)script_op_object_flags_40000008, 0x00010101U,
-    (u32)script_op_object_flags_select_high_bit, 0x00010101U, (u32)func_0066EF40, 0x00010101U,
-    (u32)func_0066EF90, 0x00010101U, (u32)func_0066C200, 0x00000000U,
-    (u32)script_op_create_callback_task_5d8850, 0x00010101U, (u32)script_op_store_global_word_49f784,
-    0x00010101U, (u32)func_0066C200, 0x00000000U, (u32)script_op_create_resource_callback_task_6b7000,
-    0x00010101U, (u32)script_op_create_linked_task_type_five, 0x00010101U,
-    (u32)script_op_start_actor_callback, 0x00010001U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200,
-    0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200,
-    0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200,
-    0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U,
-    (u32)script_op_set_global_mask_bit_4b9d0c, 0x00010101U, (u32)script_op_clear_global_mask_bit_4b9d0c,
-    0x00010101U, (u32)script_op_set_global_mask_all, 0x00010101U, (u32)script_op_clear_global_mask_all,
-    0x00010101U, (u32)Scr_SetEnemyGroupGone, 0x00010101U, (u32)script_op_clear_extended_flag_bit,
-    0x00010101U, (u32)func_0066FA80, 0x00010101U, (u32)func_0066FAA0, 0x00010101U,
-    (u32)script_op_set_scaled_parameters, 0x00010101U, (u32)func_0066FC30, 0x00010101U, (u32)func_0066C200,
-    0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200,
-    0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066FC50,
-    0x00010101U, (u32)func_0066FC90, 0x00010101U, (u32)func_0066FCD0, 0x00010101U, (u32)func_0066FD10,
-    0x00010101U, (u32)script_op_adjust_actor_matrix, 0x00010101U, (u32)Scr_SetActorState, 0x00010101U,
-    (u32)func_0066C200, 0x00000000U, (u32)script_op_condition_strided_halfword, 0x00010101U,
-    (u32)func_0066FFF0, 0x00010101U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_006700C0, 0x00010101U,
-    (u32)func_006700E0, 0x00010101U, (u32)func_00670100, 0x00010101U, (u32)func_006701C0, 0x00010101U,
-    (u32)script_op_set_grid_object_pos, 0x00010101U, (u32)func_00670380, 0x00010101U, (u32)f2_func_00670410,
-    0x00010101U, (u32)func_006704A0, 0x00010101U, (u32)func_00670530, 0x00010101U, (u32)func_006705C0,
-    0x00010101U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200,
-    0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200,
-    0x00000000U, (u32)Scr_StartEvent, 0x00010001U, (u32)Scr_SetupEvent, 0x00010001U, (u32)func_0066C200,
-    0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200,
-    0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200,
-    0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200,
-    0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200,
-    0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200,
-    0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)script_op_e3_condition_first_context, 0x00000000U,
-    (u32)Scr_Else, 0x00000000U, (u32)Scr_EndIfF2, 0x00000000U, (u32)Scr_IfFlagB, 0x00000000U,
-    (u32)Scr_SetFlagByZone, 0x00010001U, (u32)script_op_store_session_counter, 0x00000000U,
-    (u32)script_op_condition_consume_session_counter, 0x00000000U, (u32)Scr_IfKindInGame, 0x00000000U,
-    (u32)func_00670F30, 0x00000000U, (u32)Scr_IfFlagAB, 0x00000000U, (u32)script_op_ed_condition_first_flag,
-    0x00000000U, (u32)Scr_IfDifficulty, 0x00000000U, (u32)script_op_ef_condition_second_context,
-    0x00000000U, (u32)script_op_f0_clear_room_mask_byte, 0x00000100U, (u32)script_op_f1_set_room_mask_byte,
-    0x00000100U, (u32)func_00671450, 0x00000100U, (u32)script_op_f3_set_scene_half_66, 0x00000100U,
-    (u32)script_op_set_strided_halfword_bank, 0x00000100U, (u32)script_op_clear_strided_halfword_bank,
-    0x00000100U, (u32)script_op_f6_activate_category_d_scene, 0x00000100U, (u32)func_00671690, 0x00010101U,
-    (u32)func_006D8C10, 0x00000100U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_00671710, 0x00010001U,
-    (u32)script_op_enable_records_matching_words, 0x00010101U, (u32)script_op_duplicate_byte_adapter_63f370,
-    0x00010101U, (u32)func_00671810, 0x00010101U, (u32)func_006CEB20, 0x00000100U, (u32)func_006CEDB0,
-    0x00000100U, (u32)func_00671BD0, 0x00000000U, (u32)script_op_set_type_four_word68, 0x00010101U,
-    (u32)func_00671D00, 0x00010101U, (u32)func_00671D60, 0x00010001U,
-    (u32)script_op_set_global_byte_4bae89_bit1, 0x00010101U, (u32)func_00671DE0, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)Scr_SetVar, 0x00000100U, (u32)script_op_add_counter_four,
-    0x00000100U, (u32)script_op_subtract_counter_four, 0x00000100U,
-    (u32)script_op_condition_counter_four_unsigned_compare, 0x00000100U, (u32)Scr_ClearVars, 0x00000100U,
-    (u32)func_006720D0, 0x00000100U, (u32)func_00672100, 0x00000100U, (u32)func_00672150, 0x00000100U,
-    (u32)func_00672180, 0x00000100U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)Scr_TimerOn, 0x00010101U,
-    (u32)Scr_TimerOff, 0x00010101U, (u32)script_op_change_global_byte, 0x00010101U, (u32)func_00672240,
-    0x00010101U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200,
-    0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200,
-    0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200,
-    0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200,
-    0x00000000U, (u32)script_op_set_type_five_indexed_halfword, 0x00010101U, (u32)func_006723F0,
-    0x00010101U, (u32)script_op_halfword_adapter_570120, 0x00010101U,
-            (u32)ScriptOp_DrawTickTimer,
-    0x00010101U, (u32)func_00660F70, 0x00010101U, (u32)script_op_random_filtered_type_five, 0x00010101U,
-    (u32)script_op_restart_type_five_with_byte6e, 0x00010101U, (u32)func_0066C200, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U,
-    (u32)script_op_store_banked_halfword_4ba420, 0x00010101U, (u32)func_0066C200, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)Scr_IfPlayerInRoom, 0x00000100U,
-    (u32)Scr_IfAllPlayersInRoom, 0x00000100U, (u32)func_00672E50, 0x00000100U, (u32)func_00672F50,
-    0x00000100U, (u32)func_0066C200, 0x00000000U, (u32)Scr_IfOurKind, 0x00000100U, (u32)Scr_IfPlayerTestF2,
-    0x00000000U, (u32)Scr_SetFlagWhenInZone, 0x00010101U, (u32)func_00673670, 0x00000100U,
-    (u32)func_006736A0, 0x00000100U, (u32)func_00673770, 0x00000000U, (u32)func_0066C200, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)func_00673870, 0x00010101U, (u32)func_0066C200, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)script_op_arm_type35_records, 0x00010101U, (u32)func_00673A60,
-    0x00010101U, (u32)script_op_clear_flag, 0x00010101U, (u32)func_00673B40, 0x00010101U,
-    (u32)Scr_SetFlagWhenEnemiesInZone, 0x00010101U,
-            (u32)script_op_update_matching_scene_record_transform,
-    0x00010101U, (u32)func_0066C200, 0x00010101U, (u32)func_00673B70, 0x00010101U, (u32)func_0066C200,
-    0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200,
-    0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)f2_func_00673DB0, 0x00010100U, (u32)func_00673EA0,
-    0x00010100U, (u32)func_00673ED0, 0x00010101U, (u32)func_00673FC0, 0x00010100U,
-    (u32)script_op_resource_two_halfword_adapter, 0x00010100U, (u32)script_op_give_slot_partner_item,
-    0x00010100U, (u32)script_op_give_partner_item, 0x00010100U, (u32)func_00674190, 0x00010100U,
-    (u32)func_006741B0, 0x00010100U, (u32)f2_func_00674260, 0x00000000U, (u32)func_0066C200, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U,
-    (u32)script_op_condition_session_mode_zero, 0x00000100U, (u32)func_0066C200, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_00674360, 0x00000100U,
-    (u32)func_00674380, 0x00000100U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U,
-    (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200, 0x00000000U,
-    (u32)script_op_1a0_select_single_resource, 0x00010101U, (u32)func_006D91C0, 0x00010101U,
-    (u32)script_op_warp_partner_to_room, 0x00010101U, (u32)script_op_set_partner_action, 0x00010101U,
-    (u32)script_op_1a4_set_active_single_actor, 0x00010101U, (u32)func_006D9610, 0x00000000U,
-    (u32)script_op_1a6_set_single_actor, 0x00000000U, (u32)func_006D9760, 0x00000000U, (u32)func_006D97F0, 0x00000000U,
-    (u32)func_006D9870, 0x00010101U, (u32)script_op_1aa_condition_single_actor, 0x00000000U,
-    (u32)script_op_1ab_deactivate_selected_single, 0x00010000U, (u32)script_op_condition_flag_bank,
-    0x00000000U, (u32)func_006D9C00, 0x00000000U, (u32)func_0066C200, 0x00000000U, (u32)func_0066C200,
-    0x00000000U,
+/* The same table for the per-player run (single play: Script_RunForAllPlayers runs thread 1 once as each player): each
+   row is a handler and the NetOp skip flags, which say for which run the instruction is skipped (SKIP_OTHERS:
+   running as another player; SKIP_GUESTS: players 2 and up; SKIP_SELF: running as ourselves). */
+u32 gScriptOpHandlersPerPlayer[864] = {
+    ROW(SCR_OP_NOP, NOP, 0),
+    ROW(SCR_OP_LOOP_START, (u32)Scr_LoopStart, 0),
+    ROW(SCR_OP_LOOP_BACK, (u32)Scr_LoopBackF2, 0),
+    ROW(SCR_OP_SKIP, (u32)Scr_Skip, 0),
+    ROW(SCR_OP_SLEEP, (u32)Scr_Sleep, 0),
+    ROW(SCR_OP_IF_COIN_TOSS, (u32)Scr_IfCoinToss, 0),
+    ROW(6, NOP, 0),
+    ROW(SCR_OP_NEXT_ROUTINE, (u32)Script_NextRoutine, 0),
+    ROW(SCR_OP_IF_EVENT_FLAG, (u32)Scr_IfEventFlag, 0),
+    ROW(9, NOP, 0),
+    ROW(SCR_OP_LOOP_BACK_AND_YIELD, (u32)Scr_LoopBackAndYieldF2, 0),
+    ROW(SCR_OP_PUT_FLAG, (u32)script_op_route_global, SKIP_OTHERS | SKIP_SELF),
+    ROW(SCR_OP_SET_FLAG, (u32)script_op_route_second_context, SKIP_OTHERS | SKIP_SELF),
+    ROW(SCR_OP_NEXT_ROUTINE_AND_YIELD, (u32)Scr_NextRoutineAndYield, 0),
+    ROW(14, NOP, 0),
+    ROW(15, NOP, 0),
+    ROW(SCR_OP_CAMERA_ON, (u32)Scr_CameraOn, SKIP_ALL),
+    ROW(SCR_OP_CAMERA_OFF, (u32)Scr_CameraOff, SKIP_ALL),
+    ROW(SCR_OP_ALL_CAMERAS_ON, (u32)Scr_AllCamerasOn, SKIP_ALL),
+    ROW(SCR_OP_FORCE_ROOM_CAMERA, (u32)Scr_ForceCamera, SKIP_ALL),
+    ROW(20, (u32)Scr_IfCameraKind4, SKIP_ALL),
+    ROW(SCR_OP_RELEASE_CAMERA, (u32)Scr_ReleaseCamera, SKIP_ALL),
+    ROW(22, (u32)func_0066C950, SKIP_ALL),
+    ROW(SCR_OP_IF_CAMERA, (u32)Scr_IfCamera, SKIP_OTHERS | SKIP_SELF),
+    ROW(24, (u32)func_0066CA50, SKIP_ALL),
+    ROW(25, NOP, 0),
+    ROW(26, NOP, 0),
+    ROW(27, NOP, 0),
+    ROW(28, NOP, 0),
+    ROW(29, NOP, 0),
+    ROW(30, NOP, 0),
+    ROW(31, NOP, 0),
+    ROW(SCR_OP_SELECT_LIGHT_SET, (u32)Scr_SelectLightSetF2, SKIP_ALL),
+    ROW(33, NOP, 0),
+    ROW(34, NOP, 0),
+    ROW(SCR_OP_LIGHT_ON, (u32)Scr_LightOnF2, SKIP_ALL),
+    ROW(SCR_OP_LIGHT_OFF, (u32)Scr_LightOffF2, SKIP_ALL),
+    ROW(SCR_OP_ALL_LIGHTS_ON, (u32)Scr_AllLightsOn, SKIP_ALL),
+    ROW(38, NOP, 0),
+    ROW(39, NOP, 0),
+    ROW(40, NOP, 0),
+    ROW(41, NOP, 0),
+    ROW(42, NOP, 0),
+    ROW(43, NOP, 0),
+    ROW(44, NOP, 0),
+    ROW(45, NOP, 0),
+    ROW(46, NOP, 0),
+    ROW(47, NOP, 0),
+    ROW(SCR_OP_RESTORE_ITEM, (u32)Scr_RestoreItemF2, SKIP_ALL),
+    ROW(SCR_OP_TAKE_ITEM, (u32)Scr_TakeItemF2, SKIP_ALL),
+    ROW(SCR_OP_SHOW_ITEM, (u32)Scr_ShowItemF2, SKIP_ALL),
+    ROW(51, (u32)Scr_PlaceItemAgainF2, SKIP_ALL),
+    ROW(SCR_OP_IF_ITEM_TAKEN, (u32)Scr_IfItemTaken, SKIP_ALL),
+    ROW(SCR_OP_TAKE_ITEM_FROM_HOLDER, (u32)Script_TakeItem, SKIP_ALL),
+    ROW(SCR_OP_IF_ITEM_COUNT, (u32)Scr_IfItemCount, SKIP_ALL),
+    ROW(SCR_OP_SET_ITEM_GLINT, (u32)Script_SetItemGlint, SKIP_ALL),
+    ROW(SCR_OP_GIVE_ITEM_TO_PLAYER, (u32)Scr_GiveItemToPlayer, SKIP_ALL),
+    ROW(SCR_OP_GIVE_ITEM_TO_CHARACTER, (u32)Scr_GiveItemToCharacter, SKIP_ALL),
+    ROW(SCR_OP_GIVE_ITEM_TO_NPC, (u32)Scr_GiveItemToNpc, SKIP_ALL),
+    ROW(SCR_OP_SELECT_ITEM_BY_ID, (u32)Scr_SelectItemById, SKIP_ALL),
+    ROW(SCR_OP_SELECT_ITEM_BY_TYPE, (u32)Scr_SelectItemByType, SKIP_ALL),
+    ROW(SCR_OP_NPC_HOLD_ITEM, (u32)Scr_NpcHoldItem, SKIP_ALL),
+    ROW(62, (u32)func_0066D4F0, SKIP_ALL),
+    ROW(63, (u32)func_0066D590, SKIP_ALL),
+    ROW(SCR_OP_FLAG_WORD_SET, (u32)Scr_FlagWordSet, SKIP_GUESTS),
+    ROW(SCR_OP_FLAG_WORD_CLEAR, (u32)Scr_FlagWordClear, SKIP_GUESTS),
+    ROW(SCR_OP_FLAG_WORD_SET_TOLD, (u32)Scr_FlagWordSetTold, SKIP_GUESTS),
+    ROW(SCR_OP_FLAG_WORD_CLEAR_TOLD, (u32)Scr_FlagWordClearTold, SKIP_GUESTS),
+    ROW(68, (u32)Script_SetFlag, SKIP_GUESTS),
+    ROW(SCR_OP_SET_OPTION, (u32)Scr_SetOption, SKIP_ALL),
+    ROW(SCR_OP_CLAIM_REQUEST_OR_RELEASE, (u32)Script_ClaimRequestOrRelease, SKIP_ALL),
+    ROW(71, (u32)script_op_condition_predicate_nonzero, SKIP_ALL),
+    ROW(72, (u32)script_op_condition_predicate_equals_one, SKIP_ALL),
+    ROW(SCR_OP_IF_RANDOM_FLAG, (u32)Scr_IfRandomFlag, SKIP_ALL),
+    ROW(SCR_OP_SET_ZONE_FLAGS, (u32)Scr_SetZoneFlags, SKIP_ALL),
+    ROW(75, (u32)script_op_set_type_one_packed_parameter, SKIP_ALL),
+    ROW(SCR_OP_SHOW_MAP_LEVEL, (u32)Scr_ShowMapLevel, SKIP_GUESTS),
+    ROW(77, (u32)Script_IfGlobalMaskBit, SKIP_GUESTS),
+    ROW(78, (u32)Script_SetRoomBit, SKIP_GUESTS),
+    ROW(79, NOP, 0),
+    ROW(80, (u32)ScriptOp_SetZoneValue, SKIP_GUESTS),
+    ROW(81, (u32)Script_SetZone1Value, SKIP_ALL),
+    ROW(82, (u32)func_006CDC00, SKIP_GUESTS),
+    ROW(83, (u32)func_006CDD80, SKIP_GUESTS),
+    ROW(84, (u32)script_op_set_zone_value, SKIP_GUESTS),
+    ROW(SCR_OP_SET_EXAMINE, (u32)Scr_SetExamine, SKIP_ALL),
+    ROW(SCR_OP_RESET_EXAMINE, (u32)Scr_ResetExamine, SKIP_ALL),
+    ROW(87, (u32)script_op_restart_kind5_zone, SKIP_ALL),
+    ROW(88, (u32)func_006CDFF0, SKIP_GUESTS),
+    ROW(89, (u32)script_op_disarm_switch_zones_b, SKIP_GUESTS),
+    ROW(SCR_OP_SET_ROOM_VARIANT, (u32)Script_SetRoomVariantAndRefresh, SKIP_GUESTS),
+    ROW(SCR_OP_ENABLE_KIND1_ZONES, (u32)script_op_arm_zones_1, SKIP_GUESTS),
+    ROW(SCR_OP_DISABLE_KIND1_ZONES, (u32)script_op_disarm_zones_1, SKIP_GUESTS),
+    ROW(SCR_OP_ENABLE_DOOR_ZONES, (u32)script_op_arm_zones_0_2, SKIP_GUESTS),
+    ROW(SCR_OP_DISABLE_DOOR_ZONES, (u32)script_op_disarm_zones_0_2, SKIP_GUESTS),
+    ROW(SCR_OP_SET_DOOR_LOCK, (u32)Scr_SetDoorLock, SKIP_ALL),
+    ROW(SCR_OP_END_SCENARIO, (u32)Script_SendOutLocalPlayer, SKIP_GUESTS),
+    ROW(SCR_OP_KILL_PLAYER, (u32)Script_KillPlayer, SKIP_GUESTS),
+    ROW(SCR_OP_MESSAGE, (u32)Scr_MessageF2, SKIP_GUESTS),
+    ROW(99, (u32)script_op_select_paired_control_action, SKIP_GUESTS),
+    ROW(100, (u32)Script_SetAllPlayersForm, SKIP_GUESTS),
+    ROW(101, (u32)script_op_store_global_byte_4b9d17, SKIP_GUESTS),
+    ROW(102, NOP, 0),
+    ROW(103, (u32)func_0066E730, SKIP_GUESTS),
+    ROW(104, (u32)Script_SetPlayerRow, SKIP_GUESTS),
+    ROW(SCR_OP_BOOK_START_POINT, (u32)Scr_BookStartPoint, SKIP_GUESTS),
+    ROW(SCR_OP_CLEAR_START_POINTS, (u32)func_0066E940, SKIP_GUESTS),
+    ROW(107, (u32)script_op_raise_global_request_4bae30, SKIP_GUESTS),
+    ROW(SCR_OP_BOOK_START_POINT_AND_REACT, (u32)Scr_BookStartPointAndReact, SKIP_ALL),
+    ROW(109, NOP, 0),
+    ROW(110, NOP, 0),
+    ROW(111, NOP, 0),
+    ROW(SCR_OP_PLAY_MUSIC, (u32)Scr_PlayMusic, SKIP_ALL),
+    ROW(SCR_OP_STOP_STREAM, (u32)script_op_call_1ae190_zero, SKIP_ALL),
+    ROW(114, (u32)Script_EnableZone9, SKIP_ALL),
+    ROW(SCR_OP_PLAY_SOUND, (u32)Scr_PlaySound, SKIP_ALL),
+    ROW(SCR_OP_START_POSITIONAL_SOUND, (u32)Script_PlaySoundAtPosition, SKIP_ALL),
+    ROW(SCR_OP_FADE_OUT_STREAM, (u32)Scr_FadeOutStream, SKIP_GUESTS),
+    ROW(SCR_OP_FADE_IN_STREAM, (u32)Scr_FadeInStream, SKIP_GUESTS),
+    ROW(119, NOP, 0),
+    ROW(120, NOP, 0),
+    ROW(121, NOP, 0),
+    ROW(122, NOP, 0),
+    ROW(123, NOP, 0),
+    ROW(124, NOP, 0),
+    ROW(125, NOP, 0),
+    ROW(126, (u32)script_op_set_record32_flag1, SKIP_ALL),
+    ROW(127, (u32)script_op_clear_record32_flag1, SKIP_ALL),
+    ROW(SCR_OP_PLACE_NPC_MODEL, (u32)Script_PlaceNpc, SKIP_ALL),
+    ROW(SCR_OP_UNPLACE_NPC_MODEL, (u32)script_op_object_release_and_notify, SKIP_ALL),
+    ROW(130, (u32)Scr_NpcAction, SKIP_ALL),
+    ROW(131, (u32)func_0066F2A0, SKIP_ALL),
+    ROW(SCR_OP_REMAP_ABSENT_CHARACTERS, (u32)Scr_RemapAbsentChars, SKIP_ALL),
+    ROW(SCR_OP_ADD_ROOM_NPC, (u32)Scr_AddRoomPair, SKIP_ALL),
+    ROW(SCR_OP_REMOVE_NPC_MODEL_ALL_SCENARIOS, (u32)script_op_remove_object_pairs_all_rows, SKIP_ALL),
+    ROW(SCR_OP_REMOVE_NPC_MODEL, (u32)script_op_remove_object_pairs_row, SKIP_ALL),
+    ROW(SCR_OP_PLACE_NPC, (u32)Scr_PlaceNpc, SKIP_ALL),
+    ROW(137, (u32)Scr_SetNpcPosition, SKIP_ALL),
+    ROW(138, (u32)Scr_NpcFindA, SKIP_ALL),
+    ROW(139, (u32)Scr_NpcFindB, SKIP_ALL),
+    ROW(140, (u32)Scr_NpcFindC, SKIP_ALL),
+    ROW(141, (u32)func_0066EF40, SKIP_ALL),
+    ROW(142, (u32)Script_RemoveNpc, SKIP_ALL),
+    ROW(143, NOP, 0),
+    ROW(144, (u32)Script_StartColorFade, SKIP_ALL),
+    ROW(145, (u32)script_op_store_global_word_49f784, SKIP_ALL),
+    ROW(146, NOP, 0),
+    ROW(SCR_OP_NEW_MODEL_CALLBACK_TASK, (u32)Scr_NewModelCallbackTask, SKIP_ALL),
+    ROW(148, (u32)script_op_create_linked_task_type_five, SKIP_ALL),
+    ROW(SCR_OP_TRIGGER_ROOM_MODEL_TURN, (u32)script_op_start_actor_callback, SKIP_OTHERS | SKIP_SELF),
+    ROW(150, NOP, 0),
+    ROW(151, NOP, 0),
+    ROW(152, NOP, 0),
+    ROW(153, NOP, 0),
+    ROW(154, NOP, 0),
+    ROW(155, NOP, 0),
+    ROW(156, NOP, 0),
+    ROW(157, NOP, 0),
+    ROW(158, NOP, 0),
+    ROW(159, NOP, 0),
+    ROW(160, (u32)Script_SetGlobalMaskBit, SKIP_ALL),
+    ROW(161, (u32)Script_ClearGlobalMaskBit, SKIP_ALL),
+    ROW(162, (u32)script_op_set_global_mask_all, SKIP_ALL),
+    ROW(163, (u32)script_op_clear_global_mask_all, SKIP_ALL),
+    ROW(SCR_OP_SET_EXTENDED_FLAG_BIT, (u32)Scr_SetEnemyGroupGone, SKIP_ALL),
+    ROW(SCR_OP_CLEAR_EXTENDED_FLAG_BIT, (u32)script_op_clear_extended_flag_bit, SKIP_ALL),
+    ROW(SCR_OP_START_EFFECT, (u32)Scr_StartEffect, SKIP_ALL),
+    ROW(SCR_OP_END_EFFECTS, (u32)Scr_EndEffects, SKIP_ALL),
+    ROW(168, (u32)script_op_set_scaled_parameters, SKIP_ALL),
+    ROW(169, (u32)func_0066FC30, SKIP_ALL),
+    ROW(170, NOP, 0),
+    ROW(171, NOP, 0),
+    ROW(172, NOP, 0),
+    ROW(173, NOP, 0),
+    ROW(174, NOP, 0),
+    ROW(175, NOP, 0),
+    ROW(SCR_OP_SHOW_ROOM_PART, (u32)func_0066FC50, SKIP_ALL),
+    ROW(SCR_OP_HIDE_ROOM_PART, (u32)func_0066FC90, SKIP_ALL),
+    ROW(178, (u32)func_0066FCD0, SKIP_ALL),
+    ROW(179, (u32)func_0066FD10, SKIP_ALL),
+    ROW(180, (u32)script_op_adjust_actor_matrix, SKIP_ALL),
+    ROW(181, (u32)Scr_SetZoneSwitchValue, SKIP_ALL),
+    ROW(182, NOP, 0),
+    ROW(183, (u32)script_op_condition_strided_halfword, SKIP_ALL),
+    ROW(SCR_OP_IF_FLAG_WORD, (u32)func_0066FFF0, SKIP_ALL),
+    ROW(185, NOP, 0),
+    ROW(186, NOP, 0),
+    ROW(187, NOP, 0),
+    ROW(188, NOP, 0),
+    ROW(189, NOP, 0),
+    ROW(190, NOP, 0),
+    ROW(191, NOP, 0),
+    ROW(SCR_OP_ENABLE_GRID_PART, (u32)Scr_EnableGridPart, SKIP_ALL),
+    ROW(SCR_OP_DISABLE_GRID_PART, (u32)Scr_DisableGridPart, SKIP_ALL),
+    ROW(SCR_OP_IF_ROOM_PART, (u32)Scr_IfRoomPart, SKIP_ALL),
+    ROW(195, (u32)Script_IfGridPresent, SKIP_ALL),
+    ROW(SCR_OP_MOVE_GRID_PART, (u32)script_op_set_grid_object_pos, SKIP_ALL),
+    ROW(SCR_OP_SET_ROOM_OBJECT_FLAG_10, (u32)Script_SetGridFlag10, SKIP_ALL),
+    ROW(SCR_OP_CLEAR_ROOM_OBJECT_FLAG_10, (u32)Script_ClearGridFlag10, SKIP_ALL),
+    ROW(SCR_OP_SET_ROOM_OBJECT_FLAG_20, (u32)Script_SetGridFlag20, SKIP_ALL),
+    ROW(SCR_OP_SET_ROOM_OBJECT_FLAG_40, (u32)Script_SetGridFlag40, SKIP_ALL),
+    ROW(SCR_OP_CLEAR_ROOM_OBJECT_FLAG_40, (u32)Script_ClearGridFlag40, SKIP_ALL),
+    ROW(202, NOP, 0),
+    ROW(203, NOP, 0),
+    ROW(204, NOP, 0),
+    ROW(205, NOP, 0),
+    ROW(206, NOP, 0),
+    ROW(207, NOP, 0),
+    ROW(SCR_OP_START_EVENT, (u32)Scr_StartEvent, SKIP_OTHERS | SKIP_SELF),
+    ROW(SCR_OP_SETUP_EVENT, (u32)Scr_SetupEvent, SKIP_OTHERS | SKIP_SELF),
+    ROW(210, NOP, 0),
+    ROW(211, NOP, 0),
+    ROW(212, NOP, 0),
+    ROW(213, NOP, 0),
+    ROW(214, NOP, 0),
+    ROW(215, NOP, 0),
+    ROW(216, NOP, 0),
+    ROW(217, NOP, 0),
+    ROW(218, NOP, 0),
+    ROW(219, NOP, 0),
+    ROW(220, NOP, 0),
+    ROW(221, NOP, 0),
+    ROW(222, NOP, 0),
+    ROW(223, NOP, 0),
+    ROW(224, NOP, 0),
+    ROW(225, NOP, 0),
+    ROW(226, NOP, 0),
+    ROW(227, (u32)script_op_e3_condition_first_context, 0),
+    ROW(SCR_OP_ELSE, (u32)Scr_Else, 0),
+    ROW(SCR_OP_END_IF, (u32)Scr_EndIfF2, 0),
+    ROW(SCR_OP_IF_GLOBAL_FLAG, (u32)Scr_IfFlagB, 0),
+    ROW(SCR_OP_SET_FLAG_BY_ZONE, (u32)Scr_SetFlagByZone, SKIP_OTHERS | SKIP_SELF),
+    ROW(SCR_OP_SET_PLAYER_COUNTER, (u32)script_op_store_session_counter, 0),
+    ROW(233, (u32)script_op_condition_use_counter, 0),
+    ROW(SCR_OP_IF_CHARACTER_IN_GAME, (u32)Scr_IfKindInGame, 0),
+    ROW(SCR_OP_FLAG_IF_CHARACTER_IN, (u32)Scr_FlagIfCharacterIn, 0),
+    ROW(SCR_OP_IF_EVENT_FLAG_ONLY, (u32)Scr_IfFlagAB, 0),
+    ROW(SCR_OP_IF_FLAG_PAIR, (u32)script_op_ed_condition_first_flag, 0),
+    ROW(SCR_OP_IF_DIFFICULTY, (u32)Scr_IfDifficulty, 0),
+    ROW(239, (u32)script_op_ef_condition_second_context, 0),
+    ROW(SCR_OP_CLEAR_RENDER_MASK_BIT, (u32)script_op_f0_clear_room_mask_byte, SKIP_GUESTS),
+    ROW(SCR_OP_SET_RENDER_MASK_BIT, (u32)script_op_f1_set_room_mask_byte, SKIP_GUESTS),
+    ROW(SCR_OP_SET_ROOM_COUNTER, (u32)func_00671450, SKIP_GUESTS),
+    ROW(243, (u32)script_op_f3_set_scene_half_66, SKIP_GUESTS),
+    ROW(SCR_OP_SET_FLAG_ROW_BIT, (u32)script_op_set_strided_halfword_bank, SKIP_GUESTS),
+    ROW(SCR_OP_CLEAR_FLAG_ROW_BIT, (u32)Script_ClearRowBit, SKIP_GUESTS),
+    ROW(246, (u32)script_op_f6_activate_category_d_scene, SKIP_GUESTS),
+    ROW(247, (u32)func_00671690, SKIP_ALL),
+    ROW(SCR_OP_SET_DOOR_ZONE, (u32)func_006D8C10, SKIP_GUESTS),
+    ROW(249, NOP, 0),
+    ROW(250, NOP, 0),
+    ROW(251, NOP, 0),
+    ROW(252, NOP, 0),
+    ROW(253, NOP, 0),
+    ROW(254, NOP, 0),
+    ROW(255, NOP, 0),
+    ROW(SCR_OP_MAKE_CHARACTER_REACT, (u32)Scr_MakeCharacterReact, SKIP_OTHERS | SKIP_SELF),
+    ROW(SCR_OP_ENABLE_ZONES, (u32)Script_EnableZoneByIds, SKIP_ALL),
+    ROW(258, (u32)Script_SetSharedControlByte, SKIP_ALL),
+    ROW(259, (u32)func_00671810, SKIP_ALL),
+    ROW(SCR_OP_ARM_ZONES_OF_KIND, (u32)ScrOnline_ArmZones, SKIP_GUESTS),
+    ROW(SCR_OP_DISARM_ZONES_OF_KIND, (u32)ScrOnline_DisarmZones, SKIP_GUESTS),
+    ROW(SCR_OP_SET_DOOR_STAND_POINT, (u32)Scr_SetDoorStandPoint, 0),
+    ROW(263, (u32)Script_SetZone4Value, SKIP_ALL),
+    ROW(SCR_OP_CLOSE_MENUS, (u32)Scr_CloseMenus, SKIP_ALL),
+    ROW(265, (u32)func_00671D60, SKIP_OTHERS | SKIP_SELF),
+    ROW(266, (u32)script_op_set_global_byte_4bae89_bit1, SKIP_ALL),
+    ROW(267, (u32)Script_SetPlayerFlag80000, 0),
+    ROW(268, NOP, 0),
+    ROW(269, NOP, 0),
+    ROW(270, NOP, 0),
+    ROW(271, NOP, 0),
+    ROW(SCR_OP_SET_VAR, (u32)Scr_SetVar, SKIP_GUESTS),
+    ROW(SCR_OP_ADD_COUNTER, (u32)script_op_add_counter_four, SKIP_GUESTS),
+    ROW(SCR_OP_SUBTRACT_COUNTER, (u32)script_op_subtract_counter_four, SKIP_GUESTS),
+    ROW(SCR_OP_IF_COUNTER, (u32)script_op_if_counter_unsigned_compare, SKIP_GUESTS),
+    ROW(SCR_OP_CLEAR_VARS, (u32)Scr_ClearVars, SKIP_GUESTS),
+    ROW(277, (u32)Script_ClearPlayerTally, SKIP_GUESTS),
+    ROW(278, (u32)Script_SumPlayerTally, SKIP_GUESTS),
+    ROW(SCR_OP_CLEAR_FACTS, (u32)Scr_ClearFacts, SKIP_GUESTS),
+    ROW(SCR_OP_SET_LAST_PICKED_ITEM, (u32)Scr_SetLastPickedItem, SKIP_GUESTS),
+    ROW(281, NOP, 0),
+    ROW(282, NOP, 0),
+    ROW(283, NOP, 0),
+    ROW(284, NOP, 0),
+    ROW(285, NOP, 0),
+    ROW(286, NOP, 0),
+    ROW(287, NOP, 0),
+    ROW(SCR_OP_TIMER_ON, (u32)Scr_TimerOn, SKIP_ALL),
+    ROW(SCR_OP_TIMER_OFF, (u32)Scr_TimerOff, SKIP_ALL),
+    ROW(290, (u32)script_op_change_global_byte, SKIP_ALL),
+    ROW(SCR_OP_IF_TIMER_RUNNING, (u32)Scr_IfTimerRunning, SKIP_ALL),
+    ROW(292, NOP, 0),
+    ROW(293, NOP, 0),
+    ROW(294, NOP, 0),
+    ROW(295, NOP, 0),
+    ROW(296, NOP, 0),
+    ROW(297, NOP, 0),
+    ROW(298, NOP, 0),
+    ROW(299, NOP, 0),
+    ROW(300, NOP, 0),
+    ROW(301, NOP, 0),
+    ROW(302, NOP, 0),
+    ROW(303, NOP, 0),
+    ROW(304, (u32)Scr_ArmZoneSlot, SKIP_ALL),
+    ROW(305, (u32)Script_StartRandomContactZone, SKIP_ALL),
+    ROW(SCR_OP_SHOW_TEXT, (u32)Script_ShowTimedText, SKIP_ALL),
+    ROW(SCR_OP_DRAW_TICK_TIMER, (u32)ScriptOp_DrawTickTimer, SKIP_ALL),
+    ROW(308, (u32)Scr_RestartKind5ZoneFull, SKIP_ALL),
+    ROW(309, (u32)Scr_ArmZoneRandom, SKIP_ALL),
+    ROW(310, (u32)Scr_ArmZoneA, SKIP_ALL),
+    ROW(311, NOP, 0),
+    ROW(312, NOP, 0),
+    ROW(313, NOP, 0),
+    ROW(314, NOP, 0),
+    ROW(315, NOP, 0),
+    ROW(316, NOP, 0),
+    ROW(317, NOP, 0),
+    ROW(318, NOP, 0),
+    ROW(319, NOP, 0),
+    ROW(320, (u32)script_op_store_banked_halfword_4ba420, SKIP_ALL),
+    ROW(321, NOP, 0),
+    ROW(322, NOP, 0),
+    ROW(323, NOP, 0),
+    ROW(324, NOP, 0),
+    ROW(325, NOP, 0),
+    ROW(326, NOP, 0),
+    ROW(327, NOP, 0),
+    ROW(328, NOP, 0),
+    ROW(329, NOP, 0),
+    ROW(330, NOP, 0),
+    ROW(331, NOP, 0),
+    ROW(332, NOP, 0),
+    ROW(333, NOP, 0),
+    ROW(334, NOP, 0),
+    ROW(335, NOP, 0),
+    ROW(SCR_OP_IF_PLAYER_IN_ROOM, (u32)Scr_IfPlayerInRoom, SKIP_GUESTS),
+    ROW(SCR_OP_IF_ALL_PLAYERS_IN_ROOM, (u32)Scr_IfAllPlayersInRoom, SKIP_GUESTS),
+    ROW(SCR_OP_IF_NOBODY_OUT, (u32)Scr_IfAllPlayersIn, SKIP_GUESTS),
+    ROW(SCR_OP_IF_PLAYER_COUNT, (u32)Scr_IfPlayerCount, SKIP_GUESTS),
+    ROW(340, NOP, 0),
+    ROW(SCR_OP_IF_OUR_CHARACTER, (u32)Scr_IfOurKind, SKIP_GUESTS),
+    ROW(SCR_OP_IF_PLAYER_TEST, (u32)Scr_IfPlayerTestF2, 0),
+    ROW(SCR_OP_SET_FLAG_WHEN_IN_ZONE, (u32)Scr_SetFlagWhenInZone, SKIP_ALL),
+    ROW(SCR_OP_IF_TRUE, (u32)Script_EnterAlwaysTrueIf, SKIP_GUESTS),
+    ROW(345, (u32)Script_IfPlayerStatus20, SKIP_GUESTS),
+    ROW(SCR_OP_IF_NPC_ANSWER, (u32)Scr_IfNpcAnswer, 0),
+    ROW(347, NOP, 0),
+    ROW(348, NOP, 0),
+    ROW(349, NOP, 0),
+    ROW(350, NOP, 0),
+    ROW(351, NOP, 0),
+    ROW(SCR_OP_MOVE_ENEMY, (u32)Scr_MoveEnemy, SKIP_ALL),
+    ROW(353, NOP, 0),
+    ROW(354, NOP, 0),
+    ROW(355, (u32)script_op_arm_type35_records, SKIP_ALL),
+    ROW(SCR_OP_SET_ENEMY_GROUP_GONE, (u32)Script_SetBit, SKIP_ALL),
+    ROW(SCR_OP_BRING_BACK_ENEMY_GROUP, (u32)Scr_ReleaseEnemyGroup, SKIP_ALL),
+    ROW(358, (u32)func_00673B40, SKIP_ALL),
+    ROW(SCR_OP_SET_FLAG_WHEN_ENEMIES_IN_ZONE, (u32)Scr_SetFlagWhenEnemiesInZone, SKIP_ALL),
+    ROW(360, (u32)script_op_update_record_transform, SKIP_ALL),
+    ROW(361, NOP, SKIP_ALL),
+    ROW(362, (u32)func_00673B70, SKIP_ALL),
+    ROW(363, NOP, 0),
+    ROW(364, NOP, 0),
+    ROW(365, NOP, 0),
+    ROW(366, NOP, 0),
+    ROW(367, NOP, 0),
+    ROW(SCR_OP_SET_ITEM_COUNT, (u32)Script_SetItemCount, SKIP_GUESTS | SKIP_SELF),
+    ROW(369, (u32)Script_SetItemNoGlint, SKIP_GUESTS | SKIP_SELF),
+    ROW(SCR_OP_FLAG_IF_HOLDING_ITEM, (u32)Scr_FlagIfHoldingItem, SKIP_ALL),
+    ROW(371, (u32)func_00673FC0, SKIP_GUESTS | SKIP_SELF),
+    ROW(372, (u32)Script_PutBackItem, SKIP_GUESTS | SKIP_SELF),
+    ROW(373, (u32)script_op_give_slot_partner_item, SKIP_GUESTS | SKIP_SELF),
+    ROW(374, (u32)script_op_give_partner_item, SKIP_GUESTS | SKIP_SELF),
+    ROW(375, (u32)func_00674190, SKIP_GUESTS | SKIP_SELF),
+    ROW(SCR_OP_IF_ITEM_IN_ROOM, (u32)Scr_IfItemInRoom, SKIP_GUESTS | SKIP_SELF),
+    ROW(SCR_OP_TAKE_ITEM_FROM_PLAYER, (u32)Script_RemoveItemFromPlayer, 0),
+    ROW(378, NOP, 0),
+    ROW(379, NOP, 0),
+    ROW(380, NOP, 0),
+    ROW(381, NOP, 0),
+    ROW(382, NOP, 0),
+    ROW(383, NOP, 0),
+    ROW(SCR_OP_IF_PLAY_MODE, (u32)Scr_IfOffline, SKIP_GUESTS),
+    ROW(385, NOP, 0),
+    ROW(386, NOP, 0),
+    ROW(387, NOP, 0),
+    ROW(388, NOP, 0),
+    ROW(389, NOP, 0),
+    ROW(390, NOP, 0),
+    ROW(391, NOP, 0),
+    ROW(392, NOP, 0),
+    ROW(393, NOP, 0),
+    ROW(394, NOP, 0),
+    ROW(395, NOP, 0),
+    ROW(396, NOP, 0),
+    ROW(397, NOP, 0),
+    ROW(398, NOP, 0),
+    ROW(399, NOP, 0),
+    ROW(400, (u32)func_00674360, SKIP_GUESTS),
+    ROW(401, (u32)func_00674380, SKIP_GUESTS),
+    ROW(402, NOP, 0),
+    ROW(403, NOP, 0),
+    ROW(404, NOP, 0),
+    ROW(405, NOP, 0),
+    ROW(406, NOP, 0),
+    ROW(407, NOP, 0),
+    ROW(408, NOP, 0),
+    ROW(409, NOP, 0),
+    ROW(410, NOP, 0),
+    ROW(411, NOP, 0),
+    ROW(412, NOP, 0),
+    ROW(413, NOP, 0),
+    ROW(414, NOP, 0),
+    ROW(415, NOP, 0),
+    ROW(416, (u32)script_op_1a0_select_single_resource, SKIP_ALL),
+    ROW(417, (u32)func_006D91C0, SKIP_ALL),
+    ROW(418, (u32)script_op_warp_partner_to_room, SKIP_ALL),
+    ROW(419, (u32)script_op_set_partner_action, SKIP_ALL),
+    ROW(420, (u32)script_op_1a4_set_active_single_actor, SKIP_ALL),
+    ROW(421, (u32)Script_SetPlayerFlag1050, 0),
+    ROW(422, (u32)script_op_1a6_set_single_actor, 0),
+    ROW(423, (u32)func_006D9760, 0),
+    ROW(424, (u32)func_006D97F0, 0),
+    ROW(425, (u32)Scr_RemovePartner, SKIP_ALL),
+    ROW(426, (u32)script_op_1aa_condition_single_actor, 0),
+    ROW(427, (u32)script_op_1ab_deactivate_selected_single, SKIP_SELF),
+    ROW(428, (u32)script_op_condition_flag_bank, 0),
+    ROW(429, (u32)Script_SetPlayerStatusFlag, 0),
+    ROW(430, NOP, 0),
+    ROW(431, NOP, 0),
 };
 
-u32 D_0074DA60[8] = {
-    (u32)func_006DA2B0, (u32)func_006D0360, (u32)func_006D12F0, (u32)func_006D3320, (u32)func_006DD9A0,
-    (u32)func_006DB4C0, (u32)func_006DC4F0, (u32)func_006D5890,
+void (*D_0074DA60[8])() = {
+    func_006DA2B0, func_006D0360, Enemy_RunActionWithTimer, func_006D3320, func_006DD9A0,
+    func_006DB4C0, func_006DC4F0, Enemy_StepReturnToPost,
 };
 
-u32 D_00709230[4] = {
-    (u32)func_006DA660, (u32)func_006DAF40, (u32)func_006D0A80, (u32)func_006DB080,
+void (*D_00709230[4])() = {
+    func_006DA660, Enemy_StepTurnAround, Enemy_StepTurnToPoint, func_006DB080,
 };
 
-u32 D_0074DA90[4] = {
-    (u32)func_006DB550, (u32)func_006DB550, (u32)func_006DB550, 0x00000000U,
+void (*D_0074DA90[4])() = {
+    func_006DB550, func_006DB550, func_006DB550, NULL,
 };
 
-u32 D_0074DAA0[4] = {
-    (u32)func_006DC560, (u32)func_006DC9D0, (u32)func_006DCF50, 0x00000000U,
+void (*D_0074DAA0[4])() = {
+    func_006DC560, func_006DC9D0, func_006DCF50, NULL,
 };
 
-u32 D_00709250[8] = {
-    (u32)func_006D1360, (u32)func_006D1360, (u32)func_006D1530, (u32)func_006DD160, (u32)func_006D1880,
-    0x00000000U, 0x00000000U, 0x00000000U,
+void (*D_00709250[8])() = {
+    func_006D1360, func_006D1360, func_006D1530, func_006DD160, func_006D1880,
+    NULL, NULL, NULL,
 };
 
-u32 D_0074DAD0[4] = {
-    (u32)func_006D3370, (u32)func_006D3370, (u32)func_006D3370, (u32)func_006D3370,
+void (*D_0074DAD0[4])() = {
+    Enemy_StepHitReaction, Enemy_StepHitReaction, Enemy_StepHitReaction, Enemy_StepHitReaction,
 };
 
-u32 D_0074DE40[24] = {
-    (u32)func_006DF220, (u32)func_006DF670, (u32)func_006DF8C0, (u32)func_006DFFC0, (u32)func_006E0340,
-    (u32)func_006E07A0, (u32)func_006E09D0, (u32)func_006E0C20, (u32)func_006E1080, (u32)func_006E1230,
-    (u32)func_006E14B0, (u32)func_006E1880, (u32)func_006E3600, (u32)func_006E3900, (u32)func_006E3B50,
-    (u32)func_006E4050, (u32)func_006E4290, (u32)func_006E4390, (u32)func_006E4480, (u32)func_006E4500,
-    (u32)func_006E46F0, (u32)func_006E4B50, (u32)func_006E4F50, (u32)func_006E5030,
+void (*D_0074DE40[24])() = {
+    func_006DF220, func_006DF670, func_006DF8C0, func_006DFFC0, func_006E0340,
+    func_006E07A0, func_006E09D0, func_006E0C20, func_006E1080, func_006E1230,
+    func_006E14B0, func_006E1880, func_006E3600, func_006E3900, func_006E3B50,
+    func_006E4050, func_006E4290, func_006E4390, EffectJob_SpawnAtPosition, func_006E4500,
+    func_006E46F0, func_006E4B50, func_006E4F50, Job_StartRoomModelLift,
 };
 
 u32 D_0074DFF0[12] = {
@@ -972,32 +1411,34 @@ u32 D_0074E570[4] = {
 };
 
 u32 D_0074EC50[24] = {
-    (u32)func_006F3080, (u32)func_006F3200, (u32)func_006F3350, (u32)func_006F34A0, (u32)func_006F3600,
-    (u32)func_006F3760, (u32)func_006F38F0, (u32)func_006F3A70, (u32)func_006F3B10, (u32)Crow_DescendAndLand2,
-    (u32)func_006F42C0, (u32)func_006F4440, (u32)func_006F45C0, (u32)func_006F4B70, (u32)func_006F4D40,
+    (u32)Enemy_IdleLookout, (u32)Enemy_IdleLookout2, (u32)Crow_IdleLookout, (u32)Crow_IdleLookout3,
+    (u32)Crow_IdleLookout4,
+    (u32)Enemy_IdleRandomMotion, (u32)Enemy_IdleLookout3, (u32)func_006F3A70, (u32)func_006F3B10,
+    (u32)Crow_DescendAndLand2,
+    (u32)Enemy_FloatUp, (u32)Enemy_RunFallAction, (u32)func_006F45C0, (u32)Enemy_SlideToSavedPos20B, (u32)func_006F4D40,
     (u32)func_006F5500, (u32)func_006F55A0, 0x00000000U, 0x00000000U, 0x00000000U, 0xC2400000U, 0x00000000U,
     0x00000000U, 0x00000000U,
 };
 
-u32 D_0074ECB0[8] = {
-    (u32)func_006F5A60, (u32)func_006F5B10, (u32)func_006F5B10, (u32)func_006F5C50, (u32)Crow_DiveAndLand2,
-    (u32)Crow_DiveAndLand2, (u32)func_006F6060, (u32)func_006F61C0,
+void (*D_0074ECB0[8])() = {
+    func_006F5A60, Crow_ThreePartMotion, Crow_ThreePartMotion, Enemy_StepLunge, Crow_DiveAndLand2,
+    Crow_DiveAndLand2, Enemy_ThreePartMotion, func_006F61C0,
 };
 
-u32 D_0074ECD0[4] = {
-    (u32)func_006F6850, (u32)func_006F6850, (u32)Crow_WaitReleaseTakeOff2, (u32)func_006F6B80,
+void (*D_0074ECD0[4])() = {
+    Enemy_AppearAndSpin, Enemy_AppearAndSpin, Crow_WaitReleaseTakeOff2, func_006F6B80,
 };
 
-u32 D_0074EE20[20] = {
-    (u32)func_006FA250, (u32)func_006FA960, (u32)func_006FABB0, (u32)func_006FADD0, (u32)func_006FB020,
-    (u32)func_006FB080, (u32)func_006FB410, (u32)func_006FB7B0, (u32)func_006FB9F0, (u32)func_006FBAE0,
-    (u32)func_006FBEC0, (u32)PoseJob_Run, (u32)func_006FC2D0, (u32)func_006FC910,
-    (u32)func_006FCB30, (u32)func_006FCCF0, (u32)func_006FCEC0, (u32)func_006FCFF0, (u32)func_006FD0D0,
-    (u32)func_006FD260,
+void (*D_0074EE20[20])() = {
+    func_006FA250, func_006FA960, func_006FABB0, func_006FADD0, func_006FB020,
+    func_006FB080, func_006FB410, func_006FB7B0, func_006FB9F0, func_006FBAE0,
+    func_006FBEC0, PoseJob_Run, func_006FC2D0, func_006FC910,
+    func_006FCB30, func_006FCCF0, func_006FCEC0, func_006FCFF0, func_006FD0D0,
+    Job_SpawnFourEffects,
 };
 
-u32 D_006D5E70[4] = {
-    (u32)func_006FC0C0, (u32)func_006FC0F0, (u32)func_005719B0, (u32)func_006FC230,
+void (*D_006D5E70[4])() = {
+    func_006FC0C0, func_006FC0F0, Job_End, Job_WaitForActor,
 };
 
 u32 D_0074F040[12] = {
@@ -1144,97 +1585,97 @@ u32 D_0074FD30[4] = {
     (u32)D_0074FCF0, (u32)D_0074FD00, (u32)D_0074FD10, (u32)D_0074FD20,
 };
 
-u32 D_0074FDA0[4] = {
-    (u32)func_006FD380, (u32)func_006FD400, (u32)func_006FD540, (u32)func_006FD630,
+void (*D_0074FDA0[4])() = {
+    Job_WaitForBitsSetFlag, func_006FD400, func_006FD540, func_006FD630,
 };
 
 u32 D_0074FEB0[4] = {
     (u32)D_0074FE20, (u32)D_0074FE50, (u32)D_0074FE80, 0x00000000U,
 };
 
-u32 D_0074FF30[12] = {
-    (u32)func_006FE170, (u32)func_006FE890, (u32)func_006FF230, (u32)func_00701A70, (u32)func_00701BC0,
-    (u32)func_006FF070, (u32)func_006FF6E0, (u32)func_00700190, (u32)func_00701870, (u32)func_006FE870,
-    (u32)func_007027C0, (u32)func_006FE5E0,
+void (*D_0074FF30[12])() = {
+    func_006FE170, func_006FE890, func_006FF230, func_00701A70, func_00701BC0,
+    Enemy_UpdateBrain, func_006FF6E0, func_00700190, func_00701870, func_006FE870,
+    Enemy_SlideToSavedPos10B, func_006FE5E0,
 };
 
-u32 D_0074FF60[4] = {
-    (u32)func_006FE8B0, (u32)func_006FEC20, (u32)func_006FEDF0, 0x00000000U,
+void (*D_0074FF60[4])() = {
+    func_006FE8B0, Enemy_TurnAroundAndReturn, Enemy_TurnToward, NULL,
 };
 
-u32 D_0074FF70[4] = {
-    (u32)func_006FF110, (u32)func_006FF110, (u32)func_006FF110, 0x00000000U,
+void (*D_0074FF70[4])() = {
+    Enemy_PlayActionMotion, Enemy_PlayActionMotion, Enemy_PlayActionMotion, NULL,
 };
 
-u32 D_0074FF80[4] = {
-    (u32)func_006FF7F0, (u32)func_006FFD50, (u32)func_007000E0, 0x00000000U,
+void (*D_0074FF80[4])() = {
+    func_006FF7F0, func_006FFD50, func_007000E0, NULL,
 };
 
-u32 D_0074FF90[8] = {
-    (u32)func_006FF250, (u32)func_006FF250, (u32)func_006FF250, (u32)func_006FF250, (u32)func_006FF250,
-    0x00000000U, 0x00000000U, 0x00000000U,
+void (*D_0074FF90[8])() = {
+    func_006FF250, func_006FF250, func_006FF250, func_006FF250, func_006FF250,
+    NULL, NULL, NULL,
 };
 
-u32 D_0074FFB0[8] = {
-    (u32)func_007001B0, (u32)func_007002D0, (u32)func_00700430, (u32)func_00700B80, (u32)func_007002D0,
-    (u32)func_00700D00, (u32)func_00701450, 0x00000000U,
+void (*D_0074FFB0[8])() = {
+    Enemy_FindDoorPlace, func_007002D0, func_00700430, func_00700B80, func_007002D0,
+    func_00700D00, Enemy_LeaveByDoor, NULL,
 };
 
-u32 D_0074FFD0[4] = {
-    (u32)func_00701AC0, (u32)func_00701AC0, (u32)func_00701AC0, (u32)func_00701AC0,
+void (*D_0074FFD0[4])() = {
+    func_00701AC0, func_00701AC0, func_00701AC0, func_00701AC0,
 };
 
-u32 D_00750110[12] = {
-    (u32)func_00703ED0, (u32)func_007046C0, (u32)func_00705060, (u32)func_00707EC0, (u32)func_00708010,
-    (u32)func_00704EA0, (u32)func_00705610, (u32)func_00705F50, (u32)func_00707A70, (u32)func_007046A0,
-    (u32)func_00708DA0, (u32)func_007043D0,
+void (*D_00750110[12])() = {
+    func_00703ED0, func_007046C0, func_00705060, func_00707EC0, func_00708010,
+    Npc_UpdateBrainA, Npc_UpdateBrainB, Enemy_StepAction, func_00707A70, func_007046A0,
+    Enemy_SlideToSavedPos10C, func_007043D0,
 };
 
-u32 D_00750140[4] = {
-    (u32)func_007046E0, (u32)func_00704A70, (u32)func_00704C20, 0x00000000U,
+void (*D_00750140[4])() = {
+    func_007046E0, Enemy_TurnAroundAndWait, Enemy_TurnTowardB, NULL,
 };
 
-u32 D_00750150[4] = {
-    (u32)func_00704F40, (u32)func_00704F40, (u32)func_00704F40, 0x00000000U,
+void (*D_00750150[4])() = {
+    Enemy_PlayActionMotionB, Enemy_PlayActionMotionB, Enemy_PlayActionMotionB, NULL,
 };
 
-u32 D_00750160[4] = {
-    (u32)func_007056D0, (u32)func_00705BD0, (u32)func_00705BD0, 0x00000000U,
+void (*D_00750160[4])() = {
+    func_007056D0, func_00705BD0, func_00705BD0, NULL,
 };
 
-u32 D_00750170[8] = {
-    (u32)func_00705080, (u32)func_00705080, (u32)func_00705080, (u32)func_00705080, (u32)func_00705080,
-    (u32)func_00705370, 0x00000000U, 0x00000000U,
+void (*D_00750170[8])() = {
+    func_00705080, func_00705080, func_00705080, func_00705080, func_00705080,
+    func_00705370, NULL, NULL,
 };
 
-u32 D_00750190[8] = {
-    (u32)func_00706010, (u32)func_00706140, (u32)func_007062D0, (u32)func_00706A10, (u32)func_00706140,
-    (u32)func_00706EC0, (u32)func_00707600, 0x00000000U,
+void (*D_00750190[8])() = {
+    Enemy_FindDoorPlaceB, func_00706140, func_007062D0, func_00706A10, func_00706140,
+    func_00706EC0, Enemy_LeaveByDoorB, NULL,
 };
 
-u32 D_007501B0[4] = {
-    (u32)func_00707F10, (u32)func_00707F10, (u32)func_00707F10, (u32)func_00707F10,
+void (*D_007501B0[4])() = {
+    func_00707F10, func_00707F10, func_00707F10, func_00707F10,
 };
 
-u32 D_007502E0[8] = {
-    (u32)func_00709660, (u32)func_00709800, (u32)func_00709870, (u32)func_00709BF0, (u32)func_00709C00,
-    0x00000000U, 0x00000000U, 0x00000000U,
+void (*D_007502E0[8])() = {
+    func_00709660, Actor_PlayThenHide, func_00709870, func_00709BF0, func_00709C00,
+    NULL, NULL, NULL,
 };
 
-u32 D_00750340[8] = {
-    (u32)func_0070A140, (u32)Enemy_HideAtStart, (u32)func_0070A2C0, (u32)func_0070A9D0, (u32)Enemy_Hide,
-    0x00000000U, 0x00000000U, 0x00000000U,
+void (*D_00750340[8])() = {
+    func_0070A140, Enemy_HideAtStart, func_0070A2C0, func_0070A9D0, Enemy_Hide,
+    NULL, NULL, NULL,
 };
 
-u32 D_007507D0[8] = {
-    (u32)func_0070B660, (u32)func_0070B920, (u32)func_0070C740, (u32)func_0070D200, (u32)func_0070D230,
-    0x00000000U, 0x00000000U, 0x00000000U,
+void (*D_007507D0[8])() = {
+    func_0070B660, func_0070B920, func_0070C740, func_0070D200, func_0070D230,
+    NULL, NULL, NULL,
 };
 
-u32 D_007507F0[12] = {
-    (u32)func_0070BA50, (u32)func_0070BB10, (u32)func_0070BCC0, (u32)func_0070BD50, (u32)func_0070BF10,
-    (u32)func_0070C080, (u32)func_0070C2B0, (u32)func_0070C3B0, (u32)func_0070C5C0, 0x00000000U,
-    0x00000000U, 0x00000000U,
+void (*D_007507F0[12])() = {
+    func_0070BA50, func_0070BB10, Enemy_PlayThenFinish, func_0070BD50, func_0070BF10,
+    func_0070C080, func_0070C2B0, func_0070C3B0, Enemy_SlideToSavedPos20C, NULL,
+    NULL, NULL,
 };
 
 u32 D_00750820[4] = {
@@ -1245,31 +1686,31 @@ u32 D_00750830[4] = {
     0x0070D2D0U, (u32)func_0070D540, (u32)func_0070D670, 0x00000000U,
 };
 
-u32 D_00750AF0[16] = {
-    (u32)func_00710EB0, (u32)func_00711040, (u32)func_007111F0, (u32)func_00711470, (u32)func_007119D0,
-    (u32)func_00711C30, (u32)func_00711E10, (u32)Job_EndAtOnceD, (u32)func_007120E0, (u32)Job_EndAtOnceE,
-    (u32)func_00712790, (u32)func_00712A00, (u32)func_00712B50, (u32)func_00712C60, 0x00000000U,
-    0x00000000U,
+void (*D_00750AF0[16])() = {
+    func_00710EB0, func_00711040, func_007111F0, func_00711470, func_007119D0,
+    func_00711C30, func_00711E10, Job_EndAtOnceD, func_007120E0, Job_EndAtOnceE,
+    func_00712790, func_00712A00, func_00712B50, func_00712C60, NULL,
+    NULL,
 };
 
-u32 D_00750F80[8] = {
-    (u32)func_00713EE0, (u32)func_00714160, (u32)func_00714410, (u32)func_007144D0, (u32)func_00714650,
-    0x00000000U, 0x00000000U, 0x00000000U,
+void (*D_00750F80[8])() = {
+    func_00713EE0, func_00714160, func_00714410, func_007144D0, func_00714650,
+    NULL, NULL, NULL,
 };
 
-u32 D_00750FA0[4] = {
-    (u32)Job_ResetAndAskOtherToWait, (u32)func_00714230,
-    (u32)finish_pose_request_clear_two_session_flags_and_recycle_candidate, (u32)hold_flag_job_while_character_flagged,
+void (*D_00750FA0[4])() = {
+    Job_ResetAndAskOtherToWait, func_00714230,
+    Job_FinishPose, hold_flag_job_while_character_flagged,
 };
 
-u32 D_00751090[8] = {
-    (u32)Job_DoNothing, (u32)func_00714800, (u32)func_00714B80, (u32)func_00714C40, (u32)func_00714DE0,
-    (u32)func_00714FC0, 0x00000000U, 0x00000000U,
+void (*D_00751090[8])() = {
+    Job_DoNothing, func_00714800, func_00714B80, func_00714C40, func_00714DE0,
+    Job_CreateResourceCallback, NULL, NULL,
 };
 
-u32 D_007510B0[8] = {
-    (u32)Job_DoNothing, (u32)Job_DoNothing, (u32)Job_DoNothing, (u32)Job_DoNothing, (u32)Job_DoNothing,
-    (u32)Job_DoNothing, 0x00000000U, 0x00000000U,
+void (*D_007510B0[8])() = {
+    Job_DoNothing, Job_DoNothing, Job_DoNothing, Job_DoNothing, Job_DoNothing,
+    Job_DoNothing, NULL, NULL,
 };
 
 u32 D_00751280[8] = {
@@ -1286,7 +1727,7 @@ u32 D_007512C0[56] = {
     0x0055501CU, 0x0055502CU, 0x0055503CU, 0x0055504CU, 0x0055505CU, 0x0055506CU, 0x0055507CU, 0x00000000U,
 };
 
-/* D_007513C0 is the jump table of Char_StepSideRoll, built from C. */
+/* The table at 0x007513C0 is the jump table of Char_StepSideRoll, built from C. */
 
 u32 D_007513E0[12] = {
     0x0055A4F8U, 0x0055A674U, 0x0055A80CU, 0x0055A878U, 0x0055A8E4U, 0x0055A918U, 0x0055A980U, 0x0055AA0CU,
@@ -1318,9 +1759,7 @@ u32 D_00751640[8] = {
     0x0057F564U, 0x0057F5F0U, 0x0057F618U, 0x0057F670U, 0x0057F82CU, 0x0057F868U, 0x00000000U, 0x00000000U,
 };
 
-u32 D_007516A0[8] = {
-    0x00584E88U, 0x00584EA4U, 0x00584ED4U, 0x00584EF0U, 0x00584F20U, 0x00584F44U, 0x00000000U, 0x00000000U,
-};
+/* The table at 0x007516A0 is the jump table of RegisLicker_FallToFloorStep, built from C. */
 
 u32 D_00751770[8] = {
     0x00589C5CU, 0x00589CECU, 0x00589D7CU, 0x00589E44U, 0x00589F04U, 0x00589FC4U, 0x00589FD8U, 0x0058A068U,
@@ -1409,21 +1848,8 @@ u32 D_00751DD0[8] = {
     0x005B2D6CU, 0x005B2F30U, 0x005B30F0U, 0x005B3140U, 0x005B32A8U, 0x005B33ECU, 0x005B32A8U, 0x00000000U,
 };
 
-u32 D_00751FA0[12] = {
-    0x005C56F8U, 0x005C56F8U, 0x005C56F8U, 0x005C56F8U, 0x005C56F8U, 0x005C56F8U, 0x005C56F8U, 0x005C56F8U,
-    0x005C56F8U, 0x005C56F8U, 0x005C56F8U, 0x005C56F8U,
-};
-
 u32 D_00751FD0[8] = {
     0x005C7F8CU, 0x005C7FD8U, 0x005C7FF4U, 0x005C806CU, 0x005C80ECU, 0x005C81BCU, 0x00000000U, 0x00000000U,
-};
-
-u32 D_007521C0[8] = {
-    0x005CC640U, 0x005CC64CU, 0x005CC65CU, 0x005CC66CU, 0x005CC674U, 0x005CC684U, 0x005CC694U, 0x00000000U,
-};
-
-u32 D_007521E0[8] = {
-    0x005CC5B0U, 0x005CC5C0U, 0x005CC5CCU, 0x005CC5D8U, 0x005CC5E0U, 0x005CC5ECU, 0x005CC5F8U, 0x00000000U,
 };
 
 u32 D_007523E0[8] = {
@@ -1497,7 +1923,7 @@ u32 D_00752910[12] = {
     0x005E88A4U, 0x005E8924U, 0x005E8950U, 0x00000000U,
 };
 
-/* D_00752960 is the jump table of AlphaHunter_AppearAfterDelay, built from C. */
+/* The table at 0x00752960 is the jump table of AlphaHunter_AppearAfterDelay, built from C. */
 
 u32 D_00752980[8] = {
     0x005EE73CU, 0x005EE760U, 0x005EE800U, 0x005EE8D4U, 0x005EE8F8U, 0x005EE968U, 0x00000000U, 0x00000000U,
@@ -1515,11 +1941,6 @@ u32 D_007529E0[16] = {
 
 u32 D_00752A20[8] = {
     0x005F9AE4U, 0x005F9B44U, 0x005F9BA4U, 0x005F9C0CU, 0x005F9C6CU, 0x005F9CE0U, 0x005F9D64U, 0x00000000U,
-};
-
-u32 D_00752A60[12] = {
-    0x005FCB8CU, 0x005FCB9CU, 0x005FCBD8U, 0x005FCBF4U, 0x005FCC30U, 0x005FCB9CU, 0x005FCC6CU, 0x005FCCA8U,
-    0x005FCD0CU, 0x005FCCA8U, 0x005FCC6CU, 0x00000000U,
 };
 
 u32 D_00752AC0[12] = {
@@ -1591,10 +2012,6 @@ u32 D_00753040[12] = {
     0x0060F4F0U, 0x00000000U, 0x00000000U, 0x00000000U,
 };
 
-u32 D_00753070[8] = {
-    0x006121C4U, 0x006121D4U, 0x006121FCU, 0x00612224U, 0x00612234U, 0x00612274U, 0x00000000U, 0x00000000U,
-};
-
 u32 D_00753090[8] = {
     0x00612D8CU, 0x00612D74U, 0x00612D74U, 0x00612DC4U, 0x00612D24U, 0x00612DACU, 0x00000000U, 0x00000000U,
 };
@@ -1637,14 +2054,6 @@ u32 D_00753350[8] = {
 
 u32 D_007533A0[8] = {
     0x0064008CU, 0x0064006CU, 0x0064008CU, 0x0064008CU, 0x0064005CU, 0x0064008CU, 0x006400ECU, 0x006400ECU,
-};
-
-u32 D_007533E0[8] = {
-    0x006412D4U, 0x006412D4U, 0x006412D4U, 0x006412D4U, 0x006412D4U, 0x006412D4U, 0x00000000U, 0x00000000U,
-};
-
-u32 D_00753400[8] = {
-    0x00641660U, 0x00641660U, 0x00641660U, 0x00641660U, 0x00641660U, 0x00641660U, 0x00000000U, 0x00000000U,
 };
 
 u32 D_00753420[8] = {
@@ -1795,7 +2204,7 @@ u32 D_00755370[8] = {
     0x006D3AC4U, 0x006D39F4U, 0x006D399CU, 0x006D399CU, 0x006D399CU, 0x006D39D8U, 0x006D39D8U, 0x00000000U,
 };
 
-/* D_00755390 is the jump table of Actor_PlaceFromScenarioRecord, built from C. */
+/* The table at 0x00755390 is the jump table of Actor_PlaceFromScenarioRecord, built from C. */
 
 u32 D_007553B0[8] = {
     0x006DF3F0U, 0x006DF484U, 0x006DF4A8U, 0x006DF50CU, 0x006DF52CU, 0x006DF54CU, 0x006DF5D4U, 0x00000000U,

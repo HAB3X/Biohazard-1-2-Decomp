@@ -1,0 +1,269 @@
+// cc: mwcps2-3.0b38-030307 -O3 -str readonly
+/* BOTH GAMES | game > not sorted yet > item_and_owner_effects.c */
+/* Effects on items and their owners: the poisoned player's effect, the glow some items carry, an actor's following
+   effect, and the updates of a few small effects (one of them the orange light). */
+
+#include "common.h"
+#include "options.h"
+#include "object.h"
+#include "effect.h"
+#include "thing.h"
+#include "item.h"
+#include "game.h"
+#include "gamedecl.h"
+#include "vu0.h"
+#include "batch_gameplay_step.h"
+#include "effect_pool.h"
+#include "g_mutant_actions.h"
+#include "engine_maths_decls.h"
+#include "game_effects_pool_decls.h"
+#include "game_types.h"
+#include "game_weapons_decls.h"
+#include "game_not_sorted_yet_decls.h"
+#include "item_and_owner_effects_decls.h"
+
+#ifdef VERSION_F2   /* File 2 names the things' draw function by its code address */
+void Actor_DrawByKind(void *obj);
+#define D_00341EB0 Actor_DrawByKind
+#endif
+
+typedef struct {
+    u8 unk0[4];
+    u8 unk4;            /* 0x4 */
+    u8 unk5;            /* 0x5 */
+    u8 unk6;            /* 0x6 */
+    u8 unk7;
+} EffectPartDef;        /* 0x8 */
+
+/* Fields of the enemy set slots (0x60 bytes) and of the things (0xD90) read through their own symbols. */
+
+typedef struct {
+    u16 id;             /* the effect */
+    u8 unk2[2];
+    u32 flags;
+} EffectKindF;
+
+/* An effect shows while the room matrix it follows (unk30) is drawn. */
+
+extern EffectKindF D_006D5660[];
+void Shot_HideAndFree(Obj250L *e);
+void create_orange_light_task(void *owner, Vec3 *pos);
+Obj250L *Effect_AllocForId(s16 id);
+void Effect_InitParts(Obj250L *p, EffectDef *def, EffectPartDef *parts, s32 mask);
+void Effect_FindDefinition(s32 unused, void **out, s32 n);
+
+/* (A poisoned player) its effect.
+   Both games. */
+void Effect_NewPoisonEffect(DrawObjFull *player) {
+    Obj250L *p;
+
+    if ((p = Effect_AllocForId(7)) != NULL) {
+        Effect_SelectVariant(p, 7, -1);
+        p->active = 1;
+        p->visible = 0;
+        p->update = Effect_SpawnUnderOwnerPeriodically;
+        p->draw = D_00341EB0;
+        p->kind = 0x15;
+        p->unk4 = 0;
+        p->target = player;
+        p->timer0 = (s16)random_number(1) & 0xF;
+    }
+}
+
+/* The effects some items carry (a glow and the like), started on their thing o.
+   File 1 only. */
+void Item_SpawnPickUpEffect(ItemObj *o, s8 quiet) {
+    Mat44 m;
+    f32 ofs[3];
+    s8 kind;
+    s16 n;
+    Obj250L *e;
+    Obj250L *e2;
+
+    e = NULL;
+    {   /* (an inlined byte-wise clear, as in many of the game's functions) */
+        u8 *q = (u8 *)ofs;
+        s32 k = sizeof(ofs);
+
+        if (q != NULL) {
+            do {
+                *q++ = 0;
+            } while (--k != 0);
+        }
+    }
+    n = 0;
+    if (o == NULL) {
+        return;
+    }
+    flmatInit(&m);
+    flmatCopy33(&m, (Mat44 *)o->mat);
+    switch (o->id) {
+    case 0x72:
+        ofs[1] = D_00239CE8;
+        e = Effect_Spawn(&m, ofs, 0, 0x27, 0, 0x1A193,
+                update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate);
+        kind = 0;
+        n = 1;
+        break;
+    case 0x3200:
+        ofs[1] = -1.0f;
+        e = Effect_Spawn(&m, ofs, 0xFFFF, 0x7F, 0, 0x1A193,
+                update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate);
+        kind = 6;
+        n = 1;
+        if (quiet == 0) {
+            e->timer2 = e->timer1;
+            e->timer1 = 2;
+        }
+        break;
+    case 0x1C:
+        ofs[1] = D_00239D00;
+        ofs[2] = D_00239D04;
+        e = Effect_Spawn(&m, ofs, 0, 0x44, 0, 0x1A193,
+                update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate);
+        kind = 3;
+        n = 0xE;
+        break;
+    case 0x1D:
+        ofs[1] = D_00239D08;
+        ofs[2] = 3.5f;
+        e2 = Effect_Spawn(&m, ofs, 0, 0x40, 0, 0x1A193,
+                update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate);
+        if (e2 != NULL) {
+            e2->target = o;
+            e2->unk1FF = 4;
+            e2->unk234 = o->id;
+            e2->unk23C = 0x15;
+        }
+        ofs[1] = D_00239D00;
+        ofs[2] = D_00239D04;
+        e = Effect_Spawn(&m, ofs, 0x20, 0x3F, 0, 0x1A193,
+                update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate);
+        kind = 3;
+        n = 0x4E;
+        break;
+    case 0x135:
+        ofs[1] = D_00239D00;
+        ofs[2] = D_00239D04;
+        e = Effect_Spawn(&m, ofs, 0, 0x43, 0, 0x1A193,
+                update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate);
+        kind = 3;
+        n = 0xE;
+        break;
+    case 0x75:
+        ofs[0] = D_00239D0C;
+        ofs[1] = D_00239D10;
+        e = Effect_Spawn(&m, ofs, 0, 0x91, 0, 0x1A193,
+                update_resource_bound_render_work_parent_identity_child_sampling_and_fade_lifecycle_candidate);
+        kind = 5;
+        if (e != NULL) {
+            e->unkEC = 10.0f;
+        }
+        n = 0xA5;
+        break;
+    }
+    if (e != NULL) {
+        e->kind = 0x1C;
+        e->target = o;
+        e->unk1FF = kind;
+        e->unk234 = o->id;
+        e->unk23C = n;
+    }
+}
+
+/* Starts t's effect n (a kind 0x32 effect following t), except for type 1's flagged variants.
+   Both games. */
+void Actor_StartFollowEffect(Thing *t, s8 n) {
+    Obj250L *p;
+
+    if (t->kind == 1 && gThingKinds[1].defs[t->def].unk5 == 1) {
+        return;
+    }
+    p = Effect_Alloc(NULL, 0, 1);
+    if (p != NULL) {
+        p->active = 1;
+        p->visible = 0;
+        p->update = Effect_SpawnCharacterSplashes;
+        p->draw = D_00341EB0;
+        p->kind = 0x32;
+        p->unk4 = n;
+        p->target = t;
+    }
+}
+
+/* Moves t by its unkC0 vector turned by its rotation. */
+
+/* Sets effect p up as kind 0xF, entry k of D_006D5660 (with b), for owner.
+   Both games. */
+void Effect_InitOwnerEffect(Obj250L *p, s32 k, s32 b, DrawObjFull *owner) {
+    void *def[2];
+
+    p->kind = 0xF;
+    p->unk4 = k;
+    p->unk5 = b;
+    p->update = JointEffect_Update;
+    p->draw = NULL;
+    p->unk32[0] = 0;
+    p->unk32[1] = owner->character;
+    p->flags = D_006D5660[k].flags;
+    p->target = owner;
+    Effect_SelectVariant(p, D_006D5660[k].id, 0);
+    Effect_FindDefinition((s32)p, def, (u16)p->unk206);
+    Effect_InitParts(p, def[0], def[1], (p->flags & 0x800) ? 0 : -1);
+    FIELD(p, void *, 0x98) = owner;
+}
+
+/* An effect's update: step 0 takes its owner's position as its offset and waits 10 frames in
+   step 1, then Shot_HideAndFree.
+   Both games. */
+void Effect_HoldThenFree(Obj250L *e) {
+    switch (e->act[0]) {
+    case 0:
+        e->act[0]++;
+        e->timer0 = 10;
+        *(Vec3 *)e->ofs = *(Vec3 *)FIELD(e, DrawObjFull *, 0x28)->pos;
+        break;
+    case 1:
+        if (--e->timer0 <= 0) {
+            Shot_HideAndFree(e);
+        }
+        break;
+    }
+}
+
+/* An effect's update: step 0 lowers its z by 400; step 1 counts unkC down while unk116 is
+   clear.
+   Both games. */
+void Effect_OffsetThenCountdown(Obj250L *e) {
+    switch (e->act[0]) {
+    case 0:
+        e->act[0]++;
+        e->pos.z -= 400.0f;
+        break;
+    case 1:
+        if (FIELD(e, u8, 0x116) == 0) {
+            e->timer0--;
+        }
+        break;
+    }
+}
+
+/* An effect's update: step 0 hides it, makes effect 0x55 at its position and tells its owner
+   (create_orange_light_task); after 0x4B frames it sets bit 0 of unk115 and Shot_HideAndFree.
+   Both games. */
+void Effect_StepOrangeLight(Obj250L *e) {
+    if (e->act[0] == 0) {
+        e->act[0] = 1;
+        e->visible = 0;
+        Effect_SpawnStandard(NULL, &e->pos.x, gEffectMasks[0x55],
+                0x55, 0, 0x1A193);
+        e->timer3 = 0x4B;
+        e->timer0 = 0x4B;
+        create_orange_light_task(FIELD(e, void *, 0x28), &e->pos);
+    }
+    if (e->timer0-- < 0) {
+        e->act[0]++;
+        FIELD(e, u8, 0x115) |= 1;
+        Shot_HideAndFree(e);
+    }
+}

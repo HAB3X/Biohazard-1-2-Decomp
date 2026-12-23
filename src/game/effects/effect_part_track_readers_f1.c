@@ -2,6 +2,9 @@
 /* Effects: reading where a part is, how big it is and how it is turned from its tracks. */
 
 #include "common.h"
+#include "game_effects_types.h"
+#include "game_types.h"
+#include "effect_parts.h"
 
 /* What a part's tracks give: where it is, how big it is and how it is turned. */
 typedef struct {
@@ -11,33 +14,9 @@ typedef struct {
 } PieceChannels;
 
 /* An effect, as the function that builds its parts reads it. */
-typedef struct {
-    u8 pad0[4];
-    u8 flags;               /* 0x004: bit 7 makes the piece follow its own angles instead of the camera */
-    u8 pad5[0x10 - 5];
-    s16 frame;              /* 0x010: the frame of the program's tracks */
-    u8 pad12[0x44 - 0x12];
-    f32 pos[3];             /* 0x044 */
-    u8 pad50[0x80 - 0x50];
-    f32 camOffset[3];       /* 0x080 */
-    u8 pad8C[0x94 - 0x8C];
-    s16 spin;               /* 0x094 */
-    u8 pad96[0x1F0 - 0x96];
-    f32 *matrix;            /* 0x1F0: the matrix its offset is rotated by (0: none) */
-    u8 **tracks;            /* 0x1F4: its track data (a pointer to the data's base at 0x1C) */
-    u8 pad1F8[0x206 - 0x1F8];
-    u16 trackGroup;         /* 0x206 */
-    f32 color[3];           /* 0x208 */
-} JointProgram;
 
-f32 Key_Interpolate(void *keys, s32 frame, s32 n);
 
 /* One animation channel of a track: where its keys are, how many and which quantity it drives. */
-typedef struct {
-    s32 keys;               /* 0x00: offset of its keys from the data base */
-    s16 count;              /* 0x04 */
-    s16 kind;               /* 0x06: 0 to 2 scale, 3 to 5 angles, 6 to 8 position */
-} TrackChannel;
 
 /* Samples every channel of one part's tracks at the effect's frame into out: position and scale (the key's value over
    16) and the three angles as 16-bit turns.
@@ -57,7 +36,7 @@ void Effect_SampleTrackPose(JointProgram *p, PieceChannels *out,
         if ((u16)ch->kind > 8) {
             continue;
         }
-        v = Key_Interpolate(base + ch->keys, p->frame, ch->count);
+        v = Key_Interpolate((LightKey *)(base + ch->keys), p->frame, ch->count);
         switch (ch->kind) {
         case 0:
             out->scale[0] = v / 16.0f;

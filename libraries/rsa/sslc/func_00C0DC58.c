@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* BOTH GAMES | libraries > rsa > sslc > func_00C0DC58.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00C0DC58.c */
 /* NETHTTP.BIN: Sony's HTTPS layer (libhttps) over SSL-C.
    verify_subject_name: checks the certificate's commonName against the expected host name. */
 

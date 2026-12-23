@@ -1,4 +1,4 @@
-// cc: ee-gcc2.9-991111-01 -O2 -G0 -DINCLUDE_ASM_USE_MACRO_INC=0
+// cc: ee-gcc2.9-991111-01 -O2 -G0
 /* BOTH GAMES | libraries > sony > libcdvd > libcdvd_2.c */
 /* From Final Fantasy X's decomp (khasinski/final-fantasy-x-decomp, used with the owner's permission): src/sdk/libcdvd/libcdvd.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the block
@@ -36,32 +36,24 @@ int func_002E0F98(int cmd);
 
 int func_002E1108(void);
 
+#ifdef NON_MATCHING /* func_002E1C70: sceCdStandby: 14 words off (same length), registers: it matched only with two
+   variables pinned to registers and five empty asm statements that steer them (from the FFX donor) */
 // src: FFX src/sdk/libcdvd/libcdvd.c func_002E1C70
-s32 func_002E1C70(void)  {
-    if (func_002E1108() != 6) {
-        if (func_002E0F98(0xA) != 0) {
-            register s32 *p414 __asm__("$3");
-            D_00566414 = 5;
-            __asm__ volatile("" : "=r"(p414) : "0"(&D_00566414) : "$2");
-            D_005663F0 = 1;
-            if (func_002FB4C8(D_00567590, 6, 1, 0, 0, 0, 0, func_002E0790, p414) >= 0) {
-                goto ret1;
-            }
-            {
-                register s32 r2 __asm__("$2");
-                __asm__ volatile("" : : "r"(r2) : "$3");
-            }
-            D_00566414 = 0;
-            __asm__ volatile("" : : : "$2");
-            __asm__ volatile("" : : : "$3");
-            D_005663F0 = 0;
-            func_002F8400(D_005663E8);
-            goto block_6;
-        }
-block_6:
+s32 func_002E1C70(void) {
+    if (func_002E1108() == 6) {
         return 0;
     }
+    if (func_002E0F98(0xA) == 0) {
+        return 0;
+    }
+    D_00566414 = 5;
+    D_005663F0 = 1;
+    if (func_002FB4C8(D_00567590, 6, 1, 0, 0, 0, 0, func_002E0790, &D_00566414) >= 0) {
+        return 1;
+    }
+    D_00566414 = 0;
+    D_005663F0 = 0;
+    func_002F8400(D_005663E8);
     return 0;
-ret1:
-    return 1;
 }
+#endif

@@ -1,11 +1,11 @@
-/* BOTH GAMES | online > lobby > talking to the server > lobby_net.c */
+/* FILE 1 JP/US + FILE 2 ONLY | online > lobby > talking to the server > lobby_net.c */
 /* NETWK.BIN: the lobby client's callbacks, request slots and message helpers, with Monster Hunter 2's types: the
  * game registers a callback per event (cnLBS_Set_CallBackNoticeEvent), a request books a slot
  * (__cnetSub_Set_BgProcess) and its answer runs the slot's callback. Also the request to leave the annex
- * (cnLBS_Read_CurrentPlace, under a name that does not fit it yet). Start at __cnetSub_Set_BgProcess.
+ * (Annex_RequestExit). Start at __cnetSub_Set_BgProcess.
  *
- * From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/lobby_net.c, and cnLBS_Read_CurrentPlace from its
- * src/lobby/net_level1_users_reply.c. */
+ * From Monster Hunter 2's decomp (mh2-decomp, CC0): src/lobby/lobby_net.c, and Annex_RequestExit from its
+ * src/lobby/net_level1_users_reply.c (there named cnLBS_Read_CurrentPlace). */
 #define LobbyMsg_GetU16 GetRecvData16
 #define LobbyMsg_GetU32 GetRecvData32
 #define LobbyMsg_GetU8 GetRecvData8
@@ -31,12 +31,11 @@
 
 extern void (*gNetHandlers[])(NetMsg m, NetMsg *pm);
 
-extern LobbyNet gLobbyNet;
 extern LobbyHdr gLobbyRecvHdr;
 
 /* cnLBS_Set_CallBackNoticeEvent: lobby server request, set call back notice event.
    Keeps the handler of event route.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x00718470
 // src: MH1 0x005AD140
 void cnLBS_Set_CallBackNoticeEvent(s32 route, void (*handler)(NetMsg, NetMsg *)) {
@@ -45,7 +44,7 @@ void cnLBS_Set_CallBackNoticeEvent(s32 route, void (*handler)(NetMsg, NetMsg *))
 
 /* _cnetEvent_JumpCallBack: lobby client event jump call back.
    Calls the handler of event route, if there is one, with kind 1 and the event.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x00718490
 // src: MH1 0x005AD160
 void _cnetEvent_JumpCallBack(s32 route, s32 unused) {
@@ -59,7 +58,7 @@ void _cnetEvent_JumpCallBack(s32 route, s32 unused) {
 }
 
 /* Frees every request slot.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x00718570
 // src: MH1 0x005AD240
 void cnLBS_Init_LobbyBgProcess(void) {
@@ -68,7 +67,7 @@ void cnLBS_Init_LobbyBgProcess(void) {
 
 /* Takes a free request slot for a request about to be sent, with the callbacks of its reply; returns the slot, -1 if
    none is free.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x007185B0
 // src: MH1 0x005AD280
 s32 __cnetSub_Set_BgProcess(u8 state, void (*onTick)(s32), void (*onReply)(NetMsg, NetMsg *)) {
@@ -87,7 +86,7 @@ s32 __cnetSub_Set_BgProcess(u8 state, void (*onTick)(s32), void (*onReply)(NetMs
 }
 
 /* The number of free request slots.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x00718860
 // src: MH1 0x005AD500
 s32 __cnetSub_Get_RestBgWork(void) {
@@ -104,24 +103,10 @@ s32 __cnetSub_Get_RestBgWork(void) {
 
 /* __cnet_SendSet_Logout: lobby client, send set logout.
    Logs out of the lobby server (0x6002); returns the packet's sequence number.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x00718C00
 // src: MH1 0x005AD850
 s32 __cnet_SendSet_Logout(void) {
-    s32 seq;
-
-    seq = LobbyPkt_BeginCmd(&gLobbyPkt, LOBBY_CMD_LOBBY_LEAVE);
-    LobbyPkt_End(&gLobbyPkt);
-    LobbyPkt_Send(&gLobbyPkt);
-    return seq;
-}
-
-/* __cnet_SendSet_ShutDown: lobby client, send set shut down.
-   Asks the server to shut the connection down (0x6006); returns the packet's sequence number.
-   Both games. */
-// src: MH2 0x00718D20
-// src: MH1 0x005AD970
-s32 __cnet_SendSet_ShutDown(void) {
     s32 seq;
 
     seq = LobbyPkt_BeginCmd(&gLobbyPkt, LOBBY_CMD_LOGOUT);
@@ -130,9 +115,23 @@ s32 __cnet_SendSet_ShutDown(void) {
     return seq;
 }
 
+/* __cnet_SendSet_ShutDown: lobby client, send set shut down.
+   Asks the server to shut the connection down (0x6006); returns the packet's sequence number.
+   File 1 JP/US + File 2 only. */
+// src: MH2 0x00718D20
+// src: MH1 0x005AD970
+s32 __cnet_SendSet_ShutDown(void) {
+    s32 seq;
+
+    seq = LobbyPkt_BeginCmd(&gLobbyPkt, LOBBY_CMD_SHUT_DOWN);
+    LobbyPkt_End(&gLobbyPkt);
+    LobbyPkt_Send(&gLobbyPkt);
+    return seq;
+}
+
 /* _cnet_RecvFromLbs_RequestLineCheck: message from the lobby server, request line check.
    The server's request 0x6001, whether the line still holds: answers it and notes that it did.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x00718E00
 // src: MH1 0x005ADA50
 void _cnet_RecvFromLbs_RequestLineCheck(void) {
@@ -142,18 +141,18 @@ void _cnet_RecvFromLbs_RequestLineCheck(void) {
 
 /* __cnet_SendSet_LineCheck: lobby client, send set line check.
    Answers 0x6001 (no payload).
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x00718E30
 // src: MH1 0x005ADA80
 void __cnet_SendSet_LineCheck(void) {
-    LobbyPkt_BeginCmd(&gLobbyPkt, LOBBY_CMD_KEEPALIVE_ANSWER);
+    LobbyPkt_BeginCmd(&gLobbyPkt, LOBBY_CMD_LINE_CHECK);
     LobbyPkt_End(&gLobbyPkt);
     LobbyPkt_Send(&gLobbyPkt);
 }
 
 /* _cnet_RecvFromLbs_NoticeAnnexLeaver: message from the lobby server, notice annex leaver.
    The server's notice 0x6214: event 5 for its handler.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x00718EA0
 // src: MH1 0x005A9520
 void _cnet_RecvFromLbs_NoticeAnnexLeaver(void) {
@@ -161,7 +160,7 @@ void _cnet_RecvFromLbs_NoticeAnnexLeaver(void) {
 }
 
 /* Reads a byte of a message; returns the next field.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x00718F10
 // src: MH1 0x005ADB60
 u8 *LobbyMsg_GetU8(void *dst, u8 *src) {
@@ -170,7 +169,7 @@ u8 *LobbyMsg_GetU8(void *dst, u8 *src) {
 }
 
 /* Reads a big-endian u16 of a message; returns the next field.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x00718F20
 // src: MH1 0x005ADB70
 u8 *LobbyMsg_GetU16(void *dst, u8 *src) {
@@ -180,7 +179,7 @@ u8 *LobbyMsg_GetU16(void *dst, u8 *src) {
 }
 
 /* Reads a big-endian u32 of a message; returns the next field.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x00718F40
 // src: MH1 0x005ADB90
 u8 *LobbyMsg_GetU32(void *dst, u8 *src) {
@@ -192,7 +191,7 @@ u8 *LobbyMsg_GetU32(void *dst, u8 *src) {
 }
 
 /* Reads a string (a big-endian u16 length, then the characters) and ends it with a 0; returns the next field.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x00718F70
 // src: MH1 0x005ADBC0
 u8 *GetRecvDataString(void *dst, u8 *src) {
@@ -205,7 +204,7 @@ u8 *GetRecvDataString(void *dst, u8 *src) {
 }
 
 /* Reads n bytes; returns the next field.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x00718FE0
 // src: MH1 0x005ADC30
 u8 *GetRecvDataOption(void *dst, u8 *src, u16 n) {
@@ -214,7 +213,7 @@ u8 *GetRecvDataOption(void *dst, u8 *src, u16 n) {
 }
 
 /* Reads a big-endian u16 length and that many bytes, of which at most max are kept; returns the next field.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x00719020
 // src: MH1 0x005ADC70
 u8 *GetRecvDataOption3(void *dst, u16 max, u8 *src) {
@@ -233,15 +232,14 @@ u8 *GetRecvDataOption3(void *dst, u16 max, u8 *src) {
 }
 
 /* Reads the first field of the message received, a u16.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x007190E0
-// src: MH1-SYM lobby 0x005ADD30
 u8 *LobbyMsg_RecvU16(void *dst) {
     return LobbyMsg_GetU16(dst, gLobbyRecvData);
 }
 
 /* Reads the message received as two bytes and a string.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x00719240
 u8 *__cnet_Recv_ByteByteString(void *first, void *second, void *third) {
     return GetRecvDataString(third, LobbyMsg_GetU8(second, LobbyMsg_GetU8(first, gLobbyRecvData)));
@@ -249,7 +247,7 @@ u8 *__cnet_Recv_ByteByteString(void *first, void *second, void *third) {
 
 /* LobbyPkt_Begin: lobby packet, begin.
    Starts a message with its code rather than a command index, with the sequence number of the message received.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x007193A0
 // src: MH1 0x005ADFE0
 void LobbyPkt_Begin(LobbyPkt *pkt, u16 rawCode) {
@@ -272,7 +270,7 @@ void LobbyPkt_Begin(LobbyPkt *pkt, u16 rawCode) {
 
 /* LobbyPkt_SetError: lobby packet, set error.
    Sets a reply's error byte: 255 refuses the server's request.
-   File 1 only. */
+   File 1 JP/US only. */
 // src: MH2 0x00719440
 // src: MH1 0x005AE080
 void LobbyPkt_SetError(LobbyPkt *pkt, u8 err) {
@@ -281,7 +279,7 @@ void LobbyPkt_SetError(LobbyPkt *pkt, u8 err) {
 
 /* LobbyPkt_End: lobby packet, end.
    Ends the message: puts the payload's size in its header.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x00719450
 // src: MH1 0x005AE090
 void LobbyPkt_End(LobbyPkt *pkt) {
@@ -292,7 +290,7 @@ void LobbyPkt_End(LobbyPkt *pkt) {
 /* Appends a byte to the payload.
    match: data[pos] is written as an offset from the packet's start, so that the two are added in the original's
    order
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x00719470
 // src: MH1 0x005AE0B0
 void LobbyPkt_PutU8(LobbyPkt *pkt, u8 value) {
@@ -302,7 +300,7 @@ void LobbyPkt_PutU8(LobbyPkt *pkt, u8 value) {
 }
 
 /* Appends a big-endian u16 to the payload.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x007194A0
 // src: MH1 0x005AE0E0
 void LobbyPkt_PutU16(LobbyPkt *pkt, u16 value) {
@@ -316,7 +314,7 @@ void LobbyPkt_PutU16(LobbyPkt *pkt, u16 value) {
 }
 
 /* Appends a big-endian u32 to the payload.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x007194E0
 // src: MH1 0x005AE120
 void LobbyPkt_PutU32(LobbyPkt *pkt, u32 value) {
@@ -332,7 +330,7 @@ void LobbyPkt_PutU32(LobbyPkt *pkt, u32 value) {
 
 /* LobbyPkt_PutBytes: lobby packet, put bytes.
    Appends n bytes to the payload as they are.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x00719520
 // src: MH1 0x005AE160
 void LobbyPkt_PutBytes(LobbyPkt *pkt, void *src, u16 n) {
@@ -342,9 +340,7 @@ void LobbyPkt_PutBytes(LobbyPkt *pkt, void *src, u16 n) {
 }
 
 #define gLobbyCmdFlag lbs_category_tbl
-#define gLobbyCmdHandler D_005E1540
 #define gLobbyCmdHi lbs_command_tbl_h
-#define gLobbyCmdKind D_005E1340
 #define gLobbyCmdLo lbs_command_tbl_l
 #define gLobbyNet CnetSys_w
 #include "capcom/lobby_net.h"
@@ -352,6 +348,7 @@ void LobbyPkt_PutBytes(LobbyPkt *pkt, void *src, u16 n) {
 
 extern void (*gLobbyCmdHandler[])(void);
 #ifdef VERSION_F2
+/* File 2 only. */
 u8 gLobbyCmdHi[256] = {
     0x60, 0x60, 0x60, 0x60, 0x60, 0x60, 0x60, 0x60, 0x60, 0x60, 0x60, 0x60, 0x61, 0x61, 0x61, 0x61,
     0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61,
@@ -371,6 +368,7 @@ u8 gLobbyCmdHi[256] = {
     0x67, 0x67, 0x67, 0x67, 0x67, 0x67, 0x67, 0x67, 0x67, 0x67, 0x63, 0x63, 0x64, 0x64, 0x00, 0x00,
 };
 
+/* File 2 only. */
 u8 gLobbyCmdLo[256] = {
     0x01, 0x01, 0x02, 0x02, 0x06, 0x06, 0x03, 0x04, 0x05, 0x07, 0x0E, 0x0E, 0x01, 0x01, 0x02, 0x02,
     0x03, 0x03, 0x04, 0x05, 0x05, 0x31, 0x32, 0x32, 0x38, 0x38, 0x41, 0x42, 0x42, 0x43, 0x43, 0x4C,
@@ -390,6 +388,7 @@ u8 gLobbyCmdLo[256] = {
     0x06, 0x06, 0x08, 0x08, 0x0B, 0x0B, 0x0C, 0x0D, 0x0D, 0x0E, 0x0A, 0x0A, 0x10, 0x11, 0x00, 0x00,
 };
 
+/* File 2 only. */
 u8 gLobbyCmdKind[256] = {
     0x01, 0x08, 0x08, 0x01, 0x08, 0x01, 0x01, 0x01, 0x01, 0x01, 0x08, 0x01, 0x01, 0x08, 0x01, 0x08,
     0x01, 0x08, 0x01, 0x01, 0x08, 0x01, 0x08, 0x01, 0x01, 0x08, 0x08, 0x08, 0x01, 0x08, 0x01, 0x08,
@@ -409,6 +408,7 @@ u8 gLobbyCmdKind[256] = {
     0x01, 0x08, 0x08, 0x01, 0x08, 0x01, 0x01, 0x08, 0x01, 0x01, 0x08, 0x01, 0x01, 0x01, 0x00, 0x00,
 };
 
+/* File 2 only. */
 u8 gLobbyCmdFlag[256] = {
     0x01, 0x02, 0x01, 0x02, 0x01, 0x02, 0x10, 0x10, 0x10, 0x10, 0x01, 0x02, 0x01, 0x02, 0x01, 0x02,
     0x01, 0x02, 0x10, 0x01, 0x02, 0x10, 0x01, 0x02, 0x01, 0x02, 0x10, 0x01, 0x02, 0x01, 0x02, 0x01,
@@ -428,6 +428,7 @@ u8 gLobbyCmdFlag[256] = {
     0x01, 0x02, 0x10, 0x10, 0x01, 0x02, 0x10, 0x01, 0x02, 0x10, 0x01, 0x02, 0x10, 0x10, 0x00, 0x00,
 };
 #else
+/* File 1 JP/US only. */
 u8 gLobbyCmdHi[256] = {
     0x60, 0x60, 0x60, 0x60, 0x60, 0x60, 0x60, 0x60, 0x60, 0x60, 0x60, 0x60, 0x61, 0x61, 0x61, 0x61,
     0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61, 0x61,
@@ -447,6 +448,7 @@ u8 gLobbyCmdHi[256] = {
     0x67, 0x67, 0x67, 0x63, 0x63, 0x64, 0x64, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
+/* File 1 JP/US only. */
 u8 gLobbyCmdLo[256] = {
     0x01, 0x01, 0x02, 0x02, 0x06, 0x06, 0x03, 0x04, 0x05, 0x07, 0x0E, 0x0E, 0x01, 0x01, 0x02, 0x02,
     0x03, 0x03, 0x04, 0x05, 0x05, 0x31, 0x32, 0x32, 0x38, 0x38, 0x41, 0x42, 0x42, 0x43, 0x43, 0x4C,
@@ -466,6 +468,7 @@ u8 gLobbyCmdLo[256] = {
     0x0D, 0x0D, 0x0E, 0x0A, 0x0A, 0x10, 0x11, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
+/* File 1 JP/US only. */
 u8 gLobbyCmdKind[256] = {
     0x01, 0x08, 0x08, 0x01, 0x08, 0x01, 0x01, 0x01, 0x01, 0x01, 0x08, 0x01, 0x01, 0x08, 0x01, 0x08,
     0x01, 0x08, 0x01, 0x01, 0x08, 0x01, 0x08, 0x01, 0x01, 0x08, 0x08, 0x08, 0x01, 0x08, 0x01, 0x08,
@@ -485,6 +488,7 @@ u8 gLobbyCmdKind[256] = {
     0x08, 0x01, 0x01, 0x08, 0x01, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
+/* File 1 JP/US only. */
 u8 gLobbyCmdFlag[256] = {
     0x01, 0x02, 0x01, 0x02, 0x01, 0x02, 0x10, 0x10, 0x10, 0x10, 0x01, 0x02, 0x01, 0x02, 0x01, 0x02,
     0x01, 0x02, 0x10, 0x01, 0x02, 0x10, 0x01, 0x02, 0x01, 0x02, 0x10, 0x01, 0x02, 0x01, 0x02, 0x01,
@@ -507,13 +511,13 @@ u8 gLobbyCmdFlag[256] = {
 
 /* Runs the handler of a message: the first entry of the command tables that is one to receive, with this code and
    category. Returns 1 when there was one.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x007188F0 (same shape as __cnet_RecvFromLbs)
 s32 __cnet_RecvFromLbs(u16 cmd, s32 kind, u8 flag) {
     s32 i;
     u16 code;
 
-    for (i = 0; i < BY_GAME(0xF7, 0xFE); i++) {
+    for (i = 0; i < LOBBY_CMD_COUNT; i++) {
         code = gLobbyCmdHi[i] << 8;
         code |= gLobbyCmdLo[i];
         if (gLobbyCmdKind[i] != LOBBY_KIND_SEND && cmd == code && gLobbyCmdFlag[i] == flag &&
@@ -525,11 +529,11 @@ s32 __cnet_RecvFromLbs(u16 cmd, s32 kind, u8 flag) {
     return 0;
 }
 
-/* LobbyReq_LobbyLeave: lobby request, lobby leave.
-   Shuts the connection down (0x6006); onReply gets the answer. Returns the request's slot, -1 if none is free.
-   Both games. */
+/* Asks to close the connection (LOBBY_CMD_SHUT_DOWN, 0x6006); onReply gets the answer. Returns the request's slot, -1
+   if none is free.
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x00718B90
-s32 LobbyReq_LobbyLeave(void (*onReply)(NetMsg, NetMsg *)) {
+s32 Lobby_RequestShutDown(void (*onReply)(NetMsg, NetMsg *)) {
     s32 i;
 
     i = __cnetSub_Set_BgProcess(1, NULL, onReply);
@@ -540,13 +544,11 @@ s32 LobbyReq_LobbyLeave(void (*onReply)(NetMsg, NetMsg *)) {
     return -1;
 }
 
-/* cnLBS_Read_CurrentPlace: lobby server request, read current place.
-   Leaves the annex (message 0x6211); onReply gets the server's answer. Returns the request's slot, -1 if none is
-   free. The name is MH1's for a function of the same shape that asks something else; the right name waits for the
-   callers' owner.
-   Both games. */
+/* Asks to leave the annex (LOBBY_CMD_ANNEX_EXIT, 0x6211); onReply gets the server's answer. Returns the request's
+   slot, -1 if none is free. MH1's cnLBS_Read_CurrentPlace has the same shape but asks something else.
+   File 1 JP/US + File 2 only. */
 // src: MH2 0x00705130
-s32 cnLBS_Read_CurrentPlace(void (*onReply)(NetMsg, NetMsg *)) {
+s32 Annex_RequestExit(void (*onReply)(NetMsg, NetMsg *)) {
     s32 i;
 
     i = __cnetSub_Set_BgProcess(1, NULL, onReply);

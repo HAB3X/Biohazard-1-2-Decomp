@@ -18,7 +18,7 @@ void sfsee_IsHeadAnalyEnd(SfdRec *record, int *running);
 int SFD_IsHeadAnalyEnd(SfdPly *hn, int *running)  {
     *running = 0;
     if (SFLIB_CheckHn(hn) != 0) {
-        return sfd_ReportError(0, 0xFF000154);
+        return SFLIB_SetErr(0, 0xFF000154);
     }
     sfsee_IsHeadAnalyEnd(hn->see.rec, running);
     return 0;

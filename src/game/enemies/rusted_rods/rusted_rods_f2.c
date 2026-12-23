@@ -12,16 +12,15 @@
 #include "item.h"
 #include "options.h"
 #include "talkcond.h"
+#include "rusted_rods.h"
+#include "game_enemies_rusted_rods_decls.h"
 
-extern DrawObjFull *D_0023BE58;
-extern void (*D_00249730[1])(DrawObjFull *o);
-extern void (*D_00249734[1])(DrawObjFull *o);
 
 /* Runs the step of the first step table while the thing that spawned the rods is shown; otherwise hides the rods
    and starts action 5.
    File 2 only. */
 void RustedRods_RunFirstStepTable(DrawObjFull *o) {
-    if (D_0023BE58->visible == 0) {
+    if (gRustedRodsOwner->visible == 0) {
         o->act[0] = 5;
         o->visible = 0;
     } else {
@@ -39,7 +38,7 @@ void RustedRods_Hide(ActorF2 *a) {
    and starts action 5.
    File 2 only. */
 void RustedRods_RunSecondStepTable(DrawObjFull *o) {
-    if (D_0023BE58->visible == 0) {
+    if (gRustedRodsOwner->visible == 0) {
         o->act[0] = 5;
         o->visible = 0;
     } else {

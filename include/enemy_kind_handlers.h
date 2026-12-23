@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > enemy_kind_handlers.h */
 #ifndef ENEMY_KIND_HANDLERS_H
 #define ENEMY_KIND_HANDLERS_H
 

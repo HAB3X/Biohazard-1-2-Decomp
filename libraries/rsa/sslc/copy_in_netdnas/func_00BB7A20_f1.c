@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0
-/* FILE 1 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BB7A20_f1.c */
+/* FILE 1 JP/US ONLY | libraries > rsa > sslc > copy in netdnas > func_00BB7A20_f1.c */
 /* netdnas (File 1): adds a name and its data to the object name table, calling the type's release routine on an entry
    it replaces. Returns 1, or 0 when it cannot. RCOM 1.1.0, the crypto library under the overlay's SSL-C.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00BB7A20.c. */

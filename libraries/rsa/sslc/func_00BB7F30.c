@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* BOTH GAMES | libraries > rsa > sslc > func_00BB7F30.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BB7F30.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    cleanup3: drops one reference to an added object (counted in its nid during OBJ_cleanup) and frees the table
    entry.

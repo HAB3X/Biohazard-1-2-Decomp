@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > tim2.h */
 #ifndef TIM2_H
 #define TIM2_H
 

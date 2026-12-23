@@ -5,12 +5,15 @@
 #include "common.h"
 #include "ver.h"
 #include "object.h"
+#include "alpha_hunter_actions.h"
+#include "dog_f1.h"
+#include "game_enemies_licker_decls.h"
 
 #ifdef VERSION_F2
-#define request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810 \
-    request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005FEA40
+#define Licker_SetMotion \
+    Licker_SetMotionF2
 #define Licker_ChangeAction \
-    transition_actor_61c3e0_state_save_previous_and_reseed_timer_candidate_005FC950
+    Licker_StartActionSavingOld
 #endif
 
 /* The members of a dropping actor that object.h does not name yet. */
@@ -30,16 +33,12 @@ typedef struct {
     u8 padD0C[VER(0xD2C, 0xD44) - VER(0xD0C, 0xD24)];
     f32 surfaceOfs;
 } HopView;
-extern f32 D_00239E14;
 
-void activate_actor_animation_track_banks(DrawObjFull *o);
-void request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(DrawObjFull *t, s32 motion,
+void Licker_SetMotion(DrawObjFull *t, s32 motion,
                                                                                      f32 start);
-s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
 void Licker_ChangeAction(DrawObjFull *t, s32 act, s32 step);
 
-extern f32 D_00239E80;
-void Char_BounceHeadingOffWall(DrawObjFull *o, f32 *v);
+void Char_BounceHeadingOffWall(Actor *o, f32 *v);
 void Licker_StartFall(DrawObjFull *o, f32 height, f32 speed);
 /* Action 3, step 4. Falls from the surface it was knocked off (motion 0x26, then 0x27 while it falls) until its
    timer ends or it reaches the floor, then goes down (action 4).
@@ -51,10 +50,10 @@ void Licker_FallFromSurfaceStep(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(o, 0x26, 0.0f);
+        Licker_SetMotion(o, 0x26, 0.0f);
         return;
     case 1:
-        if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             o->act[2]++;
             v->unkBA5 = 1;
             height = o->pos[1] - (D_00239E80 + v->surfaceOfs);
@@ -63,10 +62,10 @@ void Licker_FallFromSurfaceStep(DrawObjFull *o) {
                 v->dropHeight = D_00239E14;
             }
             v->posture = 0;
-            Char_BounceHeadingOffWall(o, v->refVec);
+            Char_BounceHeadingOffWall(&o->actor, v->refVec);
             Licker_StartFall(o, v->dropHeight, -10.0f);
-            request_actor_61c3e0_motion_with_transition_blend_or_advance_candidate_005F2810(o, 0x27, 0.0f);
-            activate_actor_animation_track_banks(o);
+            Licker_SetMotion(o, 0x27, 0.0f);
+            Actor_SetTrackRestartMarks(o);
         }
         return;
     case 2:
@@ -77,7 +76,7 @@ void Licker_FallFromSurfaceStep(DrawObjFull *o) {
             o->pos[1] = D_00239E80 + v->surfaceOfs;
             Licker_ChangeAction(o, 4, 0);
         }
-        tick_actor_animation_tracks_candidate(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f);
         break;
     }
 }

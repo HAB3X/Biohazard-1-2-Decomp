@@ -18,6 +18,10 @@
 #include "enemy.h"
 #include "src/game/game_flow/game_setup/event_messages.h"
 #include "src/game/game_flow/room_change/game_phases.h"
+#include "enemy_ai.h"
+#include "game_setup.h"
+#include "engine_files_and_disc_decls.h"
+#include "game_game_flow_game_setup_decls.h"
 
 typedef struct {
     u8 room;            /* 0x00: the room (and its two sub-numbers) loaded */
@@ -48,34 +52,15 @@ extern u8 gCharacterMotionSets[][0x1F44];
 extern SlotBufView D_0047FCD8[];    /* gCharacterModelSlots[].buf (0x808) */
 
 /* The room's geometry, when it isn't the one loaded. */
-extern u8 D_004700F0[];
 
 extern u8 D_0038E774[];
 
-/* Character slot's model, let go. */
-extern u8 D_0070E4D4[];         /* D_0070E4D0.slot */
-
 extern DrawObjFull *gEnemyList;     /* the things in use */
-void destroy_model_nodes_and_parts(Slot1468 *m);
 void release_active_model_record(u8 *held);
 void release_char_motion_record(u8 *p);
-void initialize_or_restore_actor_slot_models(DrawObjFull *obj, u8 kind);
-void select_actor_texture_list(DrawObjFull *obj, u8 kind, u8 costume);
-void load_character_model(DrawObjFull *obj, u8 kind, u8 costume);
-void load_character_motion_set_if_empty(u8 kind);
-void load_actor_nbd_textures_and_model(s32 slot, DrawObjFull *obj);
 void release_model_parts_keep_motion(void *m);
-void load_room_texture_list(u8 room, u8 a, u8 b);
-void load_room_objects(u8 room, u8 a, u8 b);
-void load_room_effects(u8 room, u8 a, u8 b);
-void load_room_nbd_bundle(u8 room, u8 a, u8 b);
-void room_collision_load_adapter(u8 room, u8 a, u8 b);
 void release_model_and_node_ownership(void *model);
-void release_motion_store_pairs(void);
-void func_005BB110(s32 a, s32 b);
-void dispatch_interaction_update_mode_zero_through_five_adapter_candidate(u8 mode, s32 id, DrawObjFull *o);
-void func_001D50F0(u8 slot, u8 model, u8 a);
-void load_slot_character_model(u8 slot, u8 model, u8 a, u8 b);
+void Npc_ModelLoadHook(u8 slot, u8 model, u8 a);
 
 /* Frees the model nodes of a character slot and its range of assets, hides the character and clears its model
    buffer.
@@ -242,9 +227,9 @@ void Room_ReleaseEnemyModels(s32 a, s32 b) {
             }
         }
     }
-    func_00687E90();
+    Enemy_EmptyPool();
     release_motion_store_pairs();
-    func_00687E90();
+    Enemy_EmptyPool();
 }
 
 /* Releases the enemy models, then calls func_005BB110 with range 4 when `a` is 0 and 1 otherwise; what the two
@@ -263,7 +248,7 @@ void Room_ReleaseModelsForChange(s32 a) {
    Both games. */
 void Npc_LoadModelSlot(u8 slot, u8 model, u8 a, u8 b) {
     flCompact();
-    func_001D50F0(slot, model, a);
+    Npc_ModelLoadHook(slot, model, a);
     load_slot_character_model(slot, model, a, b);
     flCompact();
 }
@@ -280,7 +265,7 @@ void Player_RunPendingInteraction(void) {
             gGame.unk35 = 0;
             gGame.unk37 = 1;
         }
-        dispatch_interaction_update_mode_zero_through_five_adapter_candidate(gGame.unk37, gGame.unk35, p);
+        Char_StartDoorOrPose(gGame.unk37, gGame.unk35, p);
         gGame.unk37 = 0;
     }
 }

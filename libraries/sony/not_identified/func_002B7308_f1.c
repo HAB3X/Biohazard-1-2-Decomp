@@ -7,7 +7,7 @@
    declaration here. */
 typedef struct { char pad[0x28]; unsigned short f28; short p; unsigned short f2C; short p2; int f30; } A;
 typedef struct { int a, b, c, d; } M;
-extern int store_four_word_libmc2_device_geometry_descriptor(int, M *);
+extern int store_libmc2_device_geometry(int, M *);
 
 /* Gives the core layer the card's page size, pages per block and page count from the superblock. */
 // src: SYPHON src/lib/func_002B7308.c _reset_problem_patch
@@ -17,5 +17,5 @@ int _reset_problem_patch(int x, A *a) {
     m.b = a->f2C;
     m.c = (a->f30 << 10) / a->f28;
     m.d = 1;
-    return store_four_word_libmc2_device_geometry_descriptor(x, &m);
+    return store_libmc2_device_geometry(x, &m);
 }

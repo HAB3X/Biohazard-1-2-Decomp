@@ -6,17 +6,18 @@
 #include "common.h"
 #include "thing.h"
 #include "gamedecl.h"
+#include "collection_f2.h"
+#include "tentacle_tip.h"
+#include "game_enemies_placement_decls.h"
+#include "keeping_players_in_step_decls.h"
 
-extern Thing gEnemyPool[50];
 extern Thing *D_00386AD0[50];
-extern Thing *D_0023BDF0;
-extern Thing *gEnemyList;       /* the enemies in use */
 
-void *memset(void *p, s32 c, u32 n);
 
+/* NOT USED BY FILE 2: its own is in game/enemies/placement/placement_frame_f2.c. */
 /* Empties the enemy pool: clears the 50 enemies, lists them all as free and leaves none in use.
    File 1 only. */
-void func_00687E90(void) {
+void Enemy_EmptyPool(void) {
     u8 i;
 
     memset(gEnemyPool, 0, sizeof(gEnemyPool));

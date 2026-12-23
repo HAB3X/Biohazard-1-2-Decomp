@@ -43,9 +43,10 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Moth_FinishIdle` | Moth_ChangeAction, once it has seen a target |
 | `Moth_ChooseAction` | Chooses what a flying moth does next: attacks a target in reach, else flies on (step 2 or 3, at random) |
 | `Moth_SetAction` | Starts an action at a step |
+| `Moth_Unused` | Does nothing: what is left of it only reads t->act[2] |
 | `Moth_StartTimers` | Sets the timers for the action it is starting: idling and leaving the wall take a random time |
 | `Moth_TakeHit` | Answers a hit, starts the hurt or death step (or knockback slots), and raises event flag 0x4F on death |
-| `Moth_ChooseHurtStep` | Chooses the step of action 3 for a hit it survives, by how hard it was (parts2[0], 0 to 2) |
+| `Moth_ChooseHurtStep` | Chooses the step of action 3 for a hit it survives, by how hard it was (hitStrength, 0 to 2) |
 | `Moth_ChooseDeathStep` | Chooses the step of action 3 for a hit that kills it: in the air or on the wall |
 | `Moth_SetMotion` | Starts a motion unless it is playing already, blending into it when moving or gone |
 | `Moth_KeepMotion` | Starts a motion without blending, or plays it on when it is playing already |

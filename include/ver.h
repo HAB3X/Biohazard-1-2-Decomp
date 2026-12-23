@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > ver.h */
 #ifndef VER_H
 #define VER_H
 

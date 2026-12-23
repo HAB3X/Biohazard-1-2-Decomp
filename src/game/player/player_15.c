@@ -12,54 +12,102 @@
 #include "gamedecl.h"
 #include "enemy.h"
 #include "scene.h"
+#include "caterpillar_init_f1.h"
+#include "shared_decls.h"
+#include "game_setup.h"
+#include "game_player_decls.h"
+#include "player_15_decls.h"
+#include "effect_release_copies_f1_decls.h"
 
-extern u32 D_0023BE14;          /* players */
-extern DrawObjFull gPlayers[];
-void reset_actor_progression_modifiers_for_configured_actor_count_candidate(void);
-void reset_active_actor_progression_and_temporary_modifiers_from_runtime_category_table_candidate(DrawObjFull *obj);
-void bind_requested_timeline_motion_update_pose_and_rebuild_model_node_tree(u8 *j);
+void Players_ResetAllProgress(void);
 
-#ifdef VERSION_F2
-void func_0063F970(DrawObjFull *obj);
-#endif
+s8 Zone_IsNearCamera(f32 *pos, s8 range);
 
-typedef struct {
-    u8 unk0[0x14];
-} AnimEntry;
+extern u16 D_0048C074[];
+void initialize_scalar_frame_record_bind(f32 frame, s32 *model, void *track, u16 id, u32 sub);
+s8 tick_track_frame(f32 step, s32 *model, void *track);
+void add_matrix_translation_xyz(f32 x, f32 y, f32 z, f32 *m);
+void Actor_StartRequestedMotion(TimelineActor *o);
 
-extern DrawObjFull *gNpcList;     /* enemies in use */
-extern u8 D_0048AEA3[];
-extern s8 D_003B9490[][0x824];      /* what each enemy holds */
-extern AnimEntry D_00355A40[];      /* (SUBMAIN.BIN) */
+/* match: reading the bank's model through this accessor gives the original's registers.
+   Both games. */
+static inline s32 *Model(s32 **bank) {
+    return *bank;
+}
 
-s8 func_005902F0(f32 *pos, s8 range);
-void Character_QueueHeldItemParts(s8 *held, void *tbl, void *obj);
-
-/* A job: step 0 sets its matrix (0x30) to identity and goes on as step 1, bind_requested_timeline_motion_update_pose_and_rebuild_model_node_tree; step
+/* A job: step 0 sets its matrix (0x30) to identity and goes on as step 1, Actor_StartRequestedMotion; step
    2 idles.
    Both games. */
-void initialize_category_ten_work_matrix_then_service_state_one_model_update(u8 *j) {
+void init_matrix_and_start_requested_motion(u8 *j) {
     switch (j[4]) {
     case 0:
         j[4]++;
         flmatInit((f32 *)(j + 0x30));
     case 1:
-        bind_requested_timeline_motion_update_pose_and_rebuild_model_node_tree(j);
+        Actor_StartRequestedMotion((TimelineActor *)j);
         break;
     case 2:
         break;
     }
 }
 
-/* Both games. */
-void reset_actor_progression_modifiers_for_configured_actor_count_candidate(void) {
+/* Starts the requested motion on its timeline, updates the pose and rebuilds the model's node matrices (File 2 builds
+   them from a copy of the actor's matrix).
+   Both games. */
+void Actor_StartRequestedMotion(TimelineActor *o) {
+    s32 ***mp = o->model;
+#ifdef VERSION_F2
+    f32 mtx[16];
+#define MTX mtx
+#else
+#define MTX o->mtx
+#endif
+
+    if (o->flags & 1) {
+        u32 m = o->motion;
+
+        initialize_scalar_frame_record_bind(0.0f, Model(*mp), o->track, D_0048C074[(m / 100) * 200 + m % 100], m % 100);
+        o->phase = 0;
+    }
+    o->flags ^= 2;
+    evaluate_timeline_pose_as_single_key_or_quadratic_position_and_degree_angles(o);
+#ifdef VERSION_F2
+    flmatCopy(mtx, o->mtx);
+#else
+    flmatInit(o->mtx);
+#endif
+    Mtx_RotAngles(o->rot[0], o->rot[1], o->rot[2], MTX);
+    add_matrix_translation_xyz(o->pos[0], o->pos[1], o->pos[2], MTX);
+    if (o->flags & 4) {
+        o->flags ^= 4;
+    }
+    switch (o->phase) {
+    case 0:
+        if (o->flags & 1) {
+            o->flags ^= 1;
+            o->phase = 1;
+        }
+        break;
+    case 1:
+        if (tick_track_frame(0.5f, Model(*mp), o->track) == 1) {
+            o->phase = 0;
+        }
+        break;
+    }
+    flCalcTransSI((FlBone *)Model(*mp), MTX);
+#undef MTX
+}
+
+/* Resets the progress of every player slot the game is set up for.
+   Both games. */
+void Players_ResetAllProgress(void) {
     u32 i;
 
     for (i = 0; i < D_0023BE14; i++) {
 #ifdef VERSION_F2
         func_0063F970(&gPlayers[i]);
 #else
-        reset_active_actor_progression_and_temporary_modifiers_from_runtime_category_table_candidate(&gPlayers[i]);
+        Player_ResetProgress(&gPlayers[i]);
 #endif
     }
 }
@@ -67,12 +115,12 @@ void reset_actor_progression_modifiers_for_configured_actor_count_candidate(void
 /* Draws each visible auxiliary actor that is within range, with its held object, and marks the others as not
    drawn.
    Both games. */
-void draw_visible_auxiliary_actor_callbacks(void) {
+void Npcs_Draw(void) {
     DrawObjFull *o;
     s8 *held;
 
     for (o = gNpcList; o != NULL; o = o->next) {
-        if (o->active != 0 && o->visible != 0 && func_005902F0(o->pos, 1) == 0 && D_0048AEA3[0] == 0) {
+        if (o->active != 0 && o->visible != 0 && Zone_IsNearCamera(o->pos, 1) == 0 && D_0048AEA3[0] == 0) {
             o->draw(o);
             o->drawn = 1;
             if (o->held != 0xFF) {

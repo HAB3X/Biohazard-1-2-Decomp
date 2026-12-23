@@ -21,17 +21,11 @@
 #include "job.h"
 #include "camera.h"
 #include "src/game/game_flow/room_change/game_phases.h"
+#include "menus_character_select_decls.h"
+#include "menus_inventory_map_and_files_decls.h"
+#include "game_game_flow_room_change_f1_decls.h"
 
-void restore_saved_world(void);
-void func_0034F050(void);
-extern u8 *D_00306608[];
-extern u8 *D_00306648[];
-s32 load_item_message_event_list(u32 addr);
 s32 load_item_message_text_table(u8 *buf);
-s32 Map_LoadFile(u8 *buf);
-void clear_session_byte_3243CD(void);
-void release_scene_caches_variant(void);
-void go_to_network_screens_second_task(void);
 
 /* Phase 8: puts the players back in the room: reloads the scene, fades in and goes to phase 2.
    File 1 only. */
@@ -44,10 +38,10 @@ void GamePhase_ReturnToRoom(void) {
     Room_FinishLoading();
     gGame.unk64 = 0;
     Camera_SetDefaults();
-    func_0034F050();
+    SuspendedGame_Restore();
     LevelFade_FromColour(0x10, 0xFF000000);
     GamePhase_Enter(GAME_PHASE_PLAYING);
-    AdxDelete__Fv();
+    Ingame_StartDrawing();
     select_font6_reset_text_workspace();
     gOptions.unk10[2] = 0;
 }
@@ -70,7 +64,7 @@ void Game_LoadItemMessagesAndMap(void) {
 void GamePhase_LeaveGame(void) {
     clear_session_byte_3243CD();
     LevelFade_Stop();
-    AreaFade_ResetAndClearPause();
+    Fade_ResetAll();
     Backdrop_Init(0);
     Letterbox_Start(1, 1);
     GameTask_Cleanup();

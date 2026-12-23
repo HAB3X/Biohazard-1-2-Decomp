@@ -3,13 +3,11 @@
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_f2.h"
+#include "collection_f2.h"
+#include "online_lobby_rooms_and_floors_decls.h"
+#include "lobby_rooms_and_floors_f2_decls.h"
+#include "scenario_pick_f2_decls.h"
 
-extern u32 D_00312758[];
-extern u8 ClassInfo_by39[];
-
-void *memset(void *, int, unsigned int);
-s32 PlazaTable_GetScenarioMask(u16);
-s32 PlazaTable_GetScenarioMask2(u16);
 
 /* Fills the pick list with the scenarios 1 to 11 the player's records and the lobby allow, and picks the first.
    File 2 only. */

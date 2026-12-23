@@ -6,16 +6,14 @@
 #include "model.h"
 #include "enemy.h"
 #include "game.h"
+#include "actor_steps_f2.h"
+#include "engine_models_and_animation_decls.h"
+#include "engine_starting_up_decls.h"
+#include "shared_decls.h"
 
-void init_model_caches(GameWork *w);
 
-void push_front_arena_checkpoint(u32 *mark);
-u32 alloc_front_arena_bytes(u32 size);
-void pop_front_arena_checkpoint(u32 *mark);
 
 void cScriptBase_sm_printf(const char *fmt, ...);     /* debug print, empty */
-extern char D_00231C80[];
-extern char D_00231CA0[];
 u8 *record_pool_reserve(s32 count, s32 owner);
 #ifdef VERSION_F2   /* File 2's names */
 #define D_0048B9B8 D_48B9B8
@@ -25,20 +23,10 @@ u8 *record_pool_reserve(s32 count, s32 owner);
 extern u16 D_0048B9B8[];    /* the player motion set loaded */
 extern s16 D_0048B9BA[];
 extern u16 D_0048B5B0[];    /* per scenario: its player motion set */
-void release_motion_families_one_and_two(void);
-void load_character_motion_banks(u16 id);
-extern u16 D_0048B7B0[];
-extern u16 D_0048B8B0[];
-extern u16 D_0048B9B0[];
-extern u16 D_0048B9B2[];
 extern u16 D_0048B9BC[];
 extern u16 D_0048B9BE[];
-extern s8 D_0023BD84;
-extern s8 D_0023BD85;
-extern u32 D_006D6150[];
-extern EnemySet gEnemySets[];
 #define BIT(a, n) ((1 << ((n) & 0x1F)) & (a)[(n) >> 5])
-void func_001B1E70(void);
+void RoomEnemies_CollectKinds(void);
 
 /* Takes the game's work memory (again), with room for count entries.
    Both games. */
@@ -67,8 +55,9 @@ void initialize_model_part_record_arena(s32 count) {
     gOptions.unk10[3] = 1;
 }
 
-/* A free part buffer of count entries handed out before (to owner). */
-u8 *reuse_inactive_model_part_span_by_length_candidate(count, owner)
+/* A free part buffer of count entries handed out before (to owner).
+   Both games. */
+u8 *PartPool_ReuseBuffer(count, owner)
 s16 count;
 u8 owner;
 {
@@ -87,7 +76,6 @@ u8 owner;
     return NULL;
 }
 
-#ifdef NON_MATCHING   /* registers/scheduling of the stores */
 /* A part buffer of count entries for owner.
    Both games. */
 // src: PAL-SERVER 0x001AB460 GUESS (confidence: medium)
@@ -99,7 +87,7 @@ u8 *record_pool_reserve(s32 count, s32 owner) {
     if (gOptions.unk10[3] == 0) {
         cScriptBase_sm_printf(D_00231C80);
     }
-    if ((p = reuse_inactive_model_part_span_by_length_candidate(count, owner)) != NULL) {
+    if ((p = PartPool_ReuseBuffer(count, owner)) != NULL) {
         return p;
     }
     w = &gModelPartPool;
@@ -109,7 +97,9 @@ u8 *record_pool_reserve(s32 count, s32 owner) {
     if (w->count - w->used < count) {
         cScriptBase_sm_printf(D_00231CA0);
     }
-    p = w->unk10 + w->used * 0x98;
+    n = w->used;
+    p = w->unk10;
+    p += n * 0x98;
     n = w->nbufs;
     w->bufs[n] = p;
     w->counts[n] = count;
@@ -118,7 +108,6 @@ u8 *record_pool_reserve(s32 count, s32 owner) {
     w->nbufs++;
     return p;
 }
-#endif
 
 /* Resets the two shared motion bank cursors to zero.
    File 1 only. */
@@ -176,8 +165,13 @@ void trim_model_part_arena_tail(void) {
 /* The enemy kinds (and their models) the room's enemy sets have now, for the two enemy groups:
    the lists before are kept in prev*, and D_0023BD84/5 say the group's table changed.
    File 1 only. */
-#ifdef NON_MATCHING   /* two unrolled passes in the original */
-void func_001B1E70(void) {
+/* Draft. The original has the two groups written out one after the other. Written that way, with the type test as
+   an inline helper returning 0 or 1 (the original's sltu), it is 306 of 308 words and 12 instruction kinds off (the
+   original reads gOptions.room again before the enemy loop), but it uses twice the address names, so this one-loop
+   draft stays.
+   File 1 only. */
+#ifdef NON_MATCHING
+void RoomEnemies_CollectKinds(void) {
     u16 id = gOptions.room;
     u16 cur;
     u16 model;

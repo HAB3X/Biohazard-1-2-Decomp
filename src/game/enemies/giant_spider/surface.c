@@ -9,7 +9,6 @@
 #include "surface_decls.h"
 
 #ifdef VERSION_F2
-#define func_006BBBD0 func_006CBA10
 #define D_006FD178 D_0073E0E8
 #endif
 extern Vec3 D_006FD178;
@@ -51,14 +50,14 @@ static inline void prepare_drop(Enemy *t) {
     f32 height;
 
     t->act[2]++;
-    t->unkBA5 = 1;
+    t->noFloor = 1;
     height = t->pos[1] - (D_00239E58 + v->surfaceOfs);
     v->dropHeight = height;
     if (height == 0.0f) {
         v->dropHeight = D_00239E14;
     }
-    t->unkBA3 = 0;
-    Char_BounceHeadingOffWall(t, v->refVec);
+    t->posture = 0;
+    Char_BounceHeadingOffWall(&t->actor, v->refVec);
 }
 
 /* The two drops start differently, but both run the falling motion until the timer expires.
@@ -66,23 +65,23 @@ static inline void prepare_drop(Enemy *t) {
 static inline void tick_drop(Enemy *t, s32 landingMotion) {
     SurfaceView *v = (SurfaceView *)t;
 
-    t->unkBA5 = 1;
+    t->noFloor = 1;
     v->velocity[1] -= v->gravity;
     t->pos[1] += v->velocity[1];
     if (--t->timer1 < 0) {
         t->act[2]++;
-        t->unkBA5 = 0;
+        t->noFloor = 0;
         t->pos[1] = v->surfaceOfs;
         GiantSpider_PlayMotion(t, landingMotion, 0.0f);
     }
-    tick_actor_animation_tracks_candidate(t, 1.0f);
+    Actor_AdvanceMotionTracks(t, 1.0f);
 }
 
 /* Both games. */
 /* The end of a drop: when the landing motion ends it goes to action 4, step 1 alive, else step 2.
    Both games. */
 static inline void finish_drop(Enemy *t) {
-    if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+    if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
         if (t->hp > 0) {
             GiantSpider_StartAction(t, 4, 1);
         } else {
@@ -101,9 +100,9 @@ extern u16 gOptionsRoom[];
    motion for the new surface. File 1 also limits the timer in one scenario.
    Both games. */
 static inline void restore_surface_action(Enemy *t) {
-    t->unkC82 = 1;
-    t->unkBE8[0] = t->act[0];
-    t->unkBE8[1] = t->act[1];
+    t->skipRootMotion = 1;
+    t->prevAct[0] = t->act[0];
+    t->prevAct[1] = t->act[1];
     t->act[1] = t->act[3];
     t->act[2] = 1;
     t->act[3] = 0;
@@ -116,35 +115,33 @@ static inline void restore_surface_action(Enemy *t) {
 }
 
 
-/* Both games. */
-/* Turns the matrix m by the bee's yaw and then by its alignment to the surface it holds on to.
+/* Turns the matrix m by the enemy's yaw and then by its alignment to the surface it holds on to.
    Both games. */
 static inline void surface_rotation(Enemy *t, f32 *m, f32 *q) {
     SurfaceView *v = (SurfaceView *)t;
 
     flmatInit(m);
-    func_00340310(t->rot[0], t->rot[1], t->rot[2], m);
+    Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)m);
     flQuatCnv(v->alignQuat, q);
     flmatMul33_2(m, q);
 }
 
-/* The Y and Z steps load the position before the displacement.
+/* position + *delta. match: written as a call, the Y and Z steps load the position before the displacement.
    Both games. */
 static inline f32 move_axis(f32 position, const f32 *delta) {
     return position + *delta;
 }
 
-/* Both games. */
-/* Moves the bee by the root motion of its animation, turned by m and scaled as the bee is.
+/* Moves the enemy by the root motion of its animation, turned by m and scaled as the enemy is.
    Both games. */
 static inline void apply_root_motion(Enemy *t, f32 *m, f32 *scale) {
     SurfaceView *v = (SurfaceView *)t;
 
-    if (!(t->unk54A & 8)) {
+    if (!(t->moveFlags & 8)) {
         flmatMakeScale(t->scale[0], 1.0f, t->scale[2], scale);
         flmatMul33_2(m, scale);
     }
-    t->unk54A &= ~8;
+    t->moveFlags &= ~8;
     flvecApplyMat33(v->delta, t->unk4E4, m);
     v->delta[0] *= t->unkF0;
     v->delta[1] *= t->unkF0;
@@ -155,7 +152,8 @@ static inline void apply_root_motion(Enemy *t, f32 *m, f32 *scale) {
 }
 
 /* Both games. */
-/* Adds the enemy's local move, turned by the matrix, and its world move to its position, clears both moves and writes the position back into the matrix.
+/* Adds the enemy's local move, turned by the matrix, and its world move to its position, clears both moves and writes
+   the position back into the matrix.
    Both games. */
 static inline void apply_surface_deltas(Enemy *t, f32 *m, f32 *w) {
     SurfaceView *d = (SurfaceView *)t;
@@ -185,28 +183,28 @@ static inline void turn_onto_surface(Enemy *t, const Vec3 *hit, const Vec3 *norm
     SurfaceView *v = (SurfaceView *)t;
     s32 reverse;
 
-    t->unkBE8[0] = t->act[0];
-    t->unkBE8[1] = t->act[1];
+    t->prevAct[0] = t->act[0];
+    t->prevAct[1] = t->act[1];
     v->savedMotion = t->unk520;
     t->act[3] = t->act[1];
     t->act[1] = 7;
     reverse = 0;
-    if (!t->unkBA3) {
+    if (!t->posture) {
         t->act[2] = 2;
     } else {
         t->act[2] = 3;
     }
-    if (t->unkBA3 == 2) {
+    if (t->posture == 2) {
         if (flvecInnerProduct(v->refVec, &normal->x) == 0.0f) {
-            t->rot[1] = func_00346C50(&normal->x, &origin->x);
+            t->rot[1] = Geom_HeadingTo(&normal->x, &origin->x);
             reverse = 1;
         } else {
-            t->rot[1] = func_00346C50(&origin->x, &normal->x);
+            t->rot[1] = Geom_HeadingTo(&origin->x, &normal->x);
         }
     } else {
-        t->rot[1] = func_00346C50(&normal->x, &origin->x);
+        t->rot[1] = Geom_HeadingTo(&normal->x, &origin->x);
     }
-    t->unk54A |= 1;
+    t->moveFlags |= 1;
     t->pos[0] = hit->x + 131.0f * normal->x;
     t->pos[1] = hit->y + 131.0f * normal->y;
     t->pos[2] = hit->z + 131.0f * normal->z;
@@ -214,7 +212,7 @@ static inline void turn_onto_surface(Enemy *t, const Vec3 *hit, const Vec3 *norm
     if (reverse) {
         t->rot[1] += 0x8000;
     }
-    t->unkC36 = 7;
+    t->tellOthers = 7;
     v->contact = *hit;
     *(Vec3 *)v->refVec = *normal;
 }
@@ -229,8 +227,8 @@ static inline void turn_onto_surface(Enemy *t, const Vec3 *hit, const Vec3 *norm
 static inline void start_surface_turn(Enemy *t, s32 step) {
     SurfaceView *v = (SurfaceView *)t;
 
-    t->unkBE8[0] = t->act[0];
-    t->unkBE8[1] = t->act[1];
+    t->prevAct[0] = t->act[0];
+    t->prevAct[1] = t->act[1];
     v->savedMotion = t->unk520;
     t->act[3] = t->act[1];
     t->act[1] = 7;
@@ -254,8 +252,8 @@ s16 Spider_TraceNearestWall(Enemy *t, Vec3 *outNormal, Vec3 *outHit) {
     s8 i;
 
     for (i = 0; i < 4; i++) {
-        func_003404F0(&ends.v[i].x, &ends.v[i].x, t->pos);
-        func_003404F0(&starts.v[i].x, &starts.v[i].x, t->pos);
+        Vec3_Add(&ends.v[i].x, &ends.v[i].x, t->pos);
+        Vec3_Add(&starts.v[i].x, &starts.v[i].x, t->pos);
         if (Grid_ShortenSegment(
                 &starts.v[i].x, &ends.v[i].x, &hits[i].x, &normal.x, -1, 0, &kind) != 0 &&
             (kind & 1) && (kind & 0x100000)) {
@@ -271,7 +269,7 @@ s16 Spider_TraceNearestWall(Enemy *t, Vec3 *outNormal, Vec3 *outHit) {
     if (best >= 0) {
         Vec3 *hit = &hits[best];
 
-        delta = (s16)func_00346C50(t->pos, &hit->x) - t->rot[1];
+        delta = (s16)Geom_HeadingTo(t->pos, &hit->x) - t->rot[1];
         if (outNormal != NULL) {
             *outNormal = bestNormal;
         }

@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > sony > libhttp > func_00C04740.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > func_00C04740.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp).
    sceHTTPDestroy: shuts the client down and frees its addresses, headers, buffer, response and itself.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission): src/overlays/https/func_00C04740.c. */

@@ -5,13 +5,12 @@
 #include "actord.h"
 #include "enemy.h"
 #include "gamedecl.h"
+#include "regis_licker.h"
 
-extern EnemySet gEnemySets[];
-extern u8 gFrameStep;
 
-s8 tick_actor_animation_tracks_candidate(ActorD *a, f32 speed);
+s8 Actor_AdvanceMotionTracks(ActorD *a, f32 speed);
 void Dog_StartAction(ActorD *a, s32 act, s32 step);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(ActorD *a, s32 x, s32 slot, s32 y);
+void Enemy_SendChangedMessage(ActorD *a, s32 x, s32 slot, s32 y);
 
 /* File 2's version of Dog_FadeAwayStep: step 0 clears its health and starts a 60-tick timer; step 1 fades its colour
    and opacity as the timer runs down, then hands over to action 5, step 4.
@@ -38,9 +37,9 @@ void Dog_FadeAwayStepF2(ActorD *a) {
         if (left <= 0) {
             Dog_StartAction(a, 5, 4);
             a->unkC48 = 5;
-            slot = a->unkBB0;
+            slot = a->set;
             gEnemySets[slot].hiddenStep = 5;
-            conditionally_encode_actor_action_and_flush_changed_record_candidate(a, 0x32, slot, 5);
+            Enemy_SendChangedMessage(a, 0x32, slot, 5);
         } else {
             q = (a->timer1 * 0xFF) / a->timer0;
             a->unkCE6 = q;
@@ -50,5 +49,5 @@ void Dog_FadeAwayStepF2(ActorD *a) {
         }
         break;
     }
-    tick_actor_animation_tracks_candidate(a, 0.0f);
+    Actor_AdvanceMotionTracks(a, 0.0f);
 }

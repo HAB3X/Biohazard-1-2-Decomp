@@ -1,0 +1,14 @@
+#: enum GiantMothAction
+#: header act_giant_moth.h
+#: about The actions of the enemy in src/game/enemies/giant_moth: act[0], the row of its action table. Made by
+#: about tools/enums.py --actions from the tables in its step_tables files: an action is named after the
+#: about function in its row, so a better function name gives a better action name. Rows whose function
+#: about has no proper name yet are not listed.
+#: self Thing,Enemy,ActorF2,ActorD act[0] under src/game/enemies/giant_moth/
+#: review Thing,Enemy,ActorF2,ActorD act[0] under src/game/enemies/giant_moth/
+value	name	games	confidence	evidence
+0	GIANT_MOTH_ACT_INIT	f1	lead	step_tables_f1.c: entry 0 of the action table D_006D8B60 is Moth_Init (a name marked guess)
+1	GIANT_MOTH_ACT_MOVE	f1	lead	step_tables_f1.c: entry 1 of the action table D_006D8B60 is Moth_Move (a name marked guess)
+2	GIANT_MOTH_ACT_ATTACK	f1	lead	step_tables_f1.c: entry 2 of the action table D_006D8B60 is Moth_Attack (a name marked guess)
+3	GIANT_MOTH_ACT_HURT	f1	lead	step_tables_f1.c: entry 3 of the action table D_006D8B60 is Moth_Hurt (a name marked guess)
+4	GIANT_MOTH_ACT_GONE	f1	lead	step_tables_f1.c: entry 4 of the action table D_006D8B60 is Moth_Gone (a name marked guess)

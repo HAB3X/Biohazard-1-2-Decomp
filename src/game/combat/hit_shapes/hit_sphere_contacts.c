@@ -21,7 +21,6 @@ typedef struct {
 
 
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
 
 #ifndef VERSION_F2   /* File 2 has its own copy of this function */
 #endif

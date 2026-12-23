@@ -5,6 +5,9 @@
 #include "ver.h"
 #include "gamedecl.h"
 #include "room_model_keys.h"
+#include "crow_actions.h"
+#include "game_types.h"
+#include "room_model_lift_decls.h"
 
 /* The members of a room model task this one uses. */
 typedef struct {
@@ -20,15 +23,10 @@ typedef struct {
 } SlotTask;
 
 /* A 4x4 matrix copied as one block. */
-typedef struct {
-    f32 m[16];
-} Pose16;
 
 extern u8 D_00470090[];
-extern MoveKey *D_0023B330;         /* the fixed lift keys */
-void bind_model_slot_to_external_pose_and_copy_current_pose(s32 slot, void *pose);
-void unbind_model_slot_and_clear_external_pose_pointer(s32 slot);
-void EvFlag_PutAsOurs(s32 id, s32 on);
+void bind_model_slot_to_pose(s32 slot, void *pose);
+void Model_ClearSlotFlag(u8 n);
 
 /* match: the sum as a call keeps the matrix height as the first operand.
    Both games. */
@@ -54,7 +52,7 @@ void Task_LiftRoomModelWithSound(SlotTask *t) {
         t->time = 0;
         t->key = 0;
         *(Pose16 *)t->pose = *(Pose16 *)((u8 *)((t->slot << 6) + (s32)base) + 0xB20);
-        bind_model_slot_to_external_pose_and_copy_current_pose(t->slot, t->pose);
+        bind_model_slot_to_pose(t->slot, t->pose);
         request_bank2_sound_remapped(NULL, VER(0xAA, 3));
         break;
     case 1:
@@ -80,7 +78,7 @@ void Task_LiftRoomModelWithSound(SlotTask *t) {
 #ifdef VERSION_F2
         EvFlag_PutAsOurs(0x29, 1);
 #endif
-        unbind_model_slot_and_clear_external_pose_pointer(t->slot);
+        Model_ClearSlotFlag(t->slot);
         *(Pose16 *)((u8 *)((t->slot << 6) + (s32)base) + 0xB20) = *(Pose16 *)t->pose;
         Task_Free(t);
         break;

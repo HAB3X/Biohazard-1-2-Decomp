@@ -22,6 +22,7 @@
 #include "actord.h"
 #include "enemy_ai.h"
 #include "hit_shapes.h"
+#include "enums/act_queen_leech.h"
 #ifdef VERSION_F2
 #include "actor_f2.h"
 #endif
@@ -38,7 +39,7 @@ typedef struct {
     u8 pad1B;
 } JointSwing;
 
-extern JointSwing D_00720130[16];
+extern JointSwing gQueenLeechSwings[16];
 extern void (*jtbl_006FB890[])(Thing *t);
 extern void (*jtbl_006FB8B0[])(Thing *t);
 extern void (*jtbl_006FB8C0[])(Thing *);
@@ -46,10 +47,8 @@ extern s16 D_006FBA98[16];
 void QueenLeech_StartMotion(Thing *t, s32 motion, u32 blend, s32 unused, f32 start);
 void QueenLeech_ChooseNext(Thing *t, s32 mode);
 void QueenLeech_PickRandomAction(Thing *t);
-void clear_active_byte_zero_for_both_actor_animation_track_banks(Thing *t);
-s32 Thing_PickTarget(Thing *t, s32 range);
-s32 gate_related_actor_admission_by_room_owner_authority_candidate(f32 range, Thing *t, s32 a, s32 b, s32 c);
-s32 Enemy_IsRunByThisMachine(Thing *t);
+void Actor_ClearTrackRestartMarks(Actor *t);
+s32 notice_if_run_by_this_machine(f32 range, Thing *t, s32 a, s32 b, s32 c);
 s32 Char_IsOutOfGame(DrawObjFull *p, s32 a);
 
 typedef struct {
@@ -59,7 +58,7 @@ typedef struct {
 
 extern MotionRow D_006FBA74[];
 extern u8 D_0023AFE8[8];
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
+s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
 
 extern s16 D_0023AFF0[4];
 u8 QueenLeech_PickAttackByDistance(Thing *t, f32 dist);
@@ -76,16 +75,16 @@ void QueenLeech_Update(Thing *t) {
     t->enemyFlags &= ~1;
     v->step3Phase = 0;
     t->noFloor = 1;
-    t->unkC82 = 0;
+    t->skipRootMotion = 0;
     t->noHitTimer = 0;
     *(Vec3 *)t->prevPos = *(Vec3 *)t->pos;
     *(Rot4 *)t->prevRot = *(Rot4 *)t->rot;
     t->rootMove[0] = t->rootMove[1] = t->rootMove[2] = 0.0f;
-    if ((D_0023BF8C = t->target) != NULL) {
-        t->targetDist = Thing_GetPlayerDistance(t, (s8)D_0023BF8C->kind);
+    if ((gQueenLeechTarget = t->target) != NULL) {
+        t->targetDist = Enemy_GetPlayerDistance(t, (s8)gQueenLeechTarget->kind);
     }
     Enemy_UpdatePlayerInterest(t, t->sightRange, t->sightAngle, t->unkBD0, 0);
-    if (t->act[0] != 0 && t->act[0] != 4 && t->hitPending) {
+    if (t->act[0] != QUEEN_LEECH_ACT_INIT && t->act[0] != QUEEN_LEECH_ACT_PLAY_DEATH && t->hitPending) {
         QueenLeech_AnswerHit(t);
     }
     if (v->step0Timer > 0) {
@@ -96,7 +95,7 @@ void QueenLeech_Update(Thing *t) {
     }
     Enemy_DecayKnockDown(t);
     D_006FB870[t->act[0]](t);
-    if (t->unkC82 == 0) {
+    if (t->skipRootMotion == 0) {
         GMutant_MoveByMotionStep(t);
     } else {
         memset(t->vel, 0, 12);
@@ -107,28 +106,28 @@ void QueenLeech_Update(Thing *t) {
     }
     enqueue_work_pointer_with_tags2_7(t);
     /* The odd joints swing independently. The preceding even joint mirrors each one. */
-    if (t->act[0] != 4 && t->active) {
-        for (D_0023BF94 = 1; D_0023BF94 < 16; D_0023BF94 += 2) {
-            QueenLeech_StepJointSwing(t, D_0023BF94);
+    if (t->act[0] != QUEEN_LEECH_ACT_PLAY_DEATH && t->active) {
+        for (gQueenLeechLoop = 1; gQueenLeechLoop < 16; gQueenLeechLoop += 2) {
+            QueenLeech_StepJointSwing(t, gQueenLeechLoop);
         }
-        for (D_0023BF94 = 1; D_0023BF94 < 16; D_0023BF94 += 2) {
-            joint = &D_00720130[D_0023BF94];
-            apply_three_signed_angles_to_selected_model_node_matrix40((DrawObjFull *)t, joint->bone, joint->angles.v);
+        for (gQueenLeechLoop = 1; gQueenLeechLoop < 16; gQueenLeechLoop += 2) {
+            joint = &gQueenLeechSwings[gQueenLeechLoop];
+            Model_SetBoneAngles(&t->actor, joint->bone, joint->angles.v);
         }
-        for (D_0023BF94 = 0; D_0023BF94 < 16; D_0023BF94 += 2) {
-            joint = &D_00720130[D_0023BF94];
+        for (gQueenLeechLoop = 0; gQueenLeechLoop < 16; gQueenLeechLoop += 2) {
+            joint = &gQueenLeechSwings[gQueenLeechLoop];
             joint->angles = joint[1].angles;
             joint->angles.v[0] = -joint->angles.v[0];
             joint->angles.v[1] = -joint->angles.v[1];
             joint->angles.v[2] = -joint->angles.v[2];
-            apply_three_signed_angles_to_selected_model_node_matrix40((DrawObjFull *)t, joint->bone, joint->angles.v);
+            Model_SetBoneAngles(&t->actor, joint->bone, joint->angles.v);
         }
     }
 #ifdef VERSION_F2
     t->params[8] = *(u8 *)&t->tellOthers;
 #endif
     QueenLeech_SendActionOnline(t);
-    if (t->act[0] != 4) {
+    if (t->act[0] != QUEEN_LEECH_ACT_PLAY_DEATH) {
         t->pos[1] = 20.0f + v->floorHeight;
     }
     D_0071A04C[t->set].hp = t->hp;
@@ -144,7 +143,7 @@ void QueenLeech_Init(Thing *t) {
 
     if (t->hp <= 0) {
         t->visible = 0;
-        t->act[0] = 4;
+        t->act[0] = QUEEN_LEECH_ACT_PLAY_DEATH;
         t->act[1] = 0;
         /* Both stores go to the same substep in each game. */
         t->act[2] = 99;
@@ -154,14 +153,14 @@ void QueenLeech_Init(Thing *t) {
     actor = (DrawObjFull *)t;
     set_push_wall(0, &actor);
 #ifdef VERSION_F2
-    player = Enemy_PickListedPlayer((ActorD *)t);
+    player = Enemy_FindFirstPlayerInPlay(t);
 #else
     player = Enemy_FindFirstPlayerInPlay(t);
 #endif
-    t->target = D_0023BF8C = &gPlayers[player];
-    t->targetIndex = D_0023BF8C->kind;
+    t->target = gQueenLeechTarget = &gPlayers[player];
+    t->targetIndex = gQueenLeechTarget->kind;
     t->targetDist = (f32)99999999;
-    func_00340310(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
+    Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
     QueenLeech_ChooseStep(t);
     t->visible = 1;
     t->castsShadow = 0;
@@ -169,7 +168,7 @@ void QueenLeech_Init(Thing *t) {
     QueenLeech_StartMotion(t, 0, 0, 0, 0.0f);
     t->moveScale = 1.0f;
     t->unkC80 = 0;
-    t->unkC82 = 0;
+    t->skipRootMotion = 0;
     v->unkCF5 = 0;
     t->knockDown = 0;
     t->enemyFlags = 0;
@@ -182,22 +181,22 @@ void QueenLeech_Init(Thing *t) {
     t->maxHp = t->hp;
     v->floorHeight = Coll_GetFloorHeight(t->pos, &kind, 0xFF);
     t->pos[1] = 20.0f + v->floorHeight;
-    for (D_0023BF94 = 0; D_0023BF94 < t->anims->per; D_0023BF94++) {
-        t->motionTracks[D_0023BF94].unk1B = 0;
+    for (gQueenLeechLoop = 0; gQueenLeechLoop < t->anims->per; gQueenLeechLoop++) {
+        t->motionTracks[gQueenLeechLoop].unk1B = 0;
     }
     t->shadowDef = D_0023AFF8[0];
     t->hitShape = VER(D_0023B000, D_24A000)[0];
-    t->unkC70 = **D_006F4CCC[0];
-    *(Vec4f *)t->sphere = t->unkC70;
+    t->postureQuat = **D_006F4CCC[0];
+    *(Vec4f *)t->sphere = t->postureQuat;
     *(Vec4f *)t->prevSphere = *(Vec4f *)t->sphere;
     t->collMask = 0x20FFFF;
     t->collMask2 = 0;
     t->unk551 = 12;
     t->lookBone = 0;
-    D_0023BF98 = (DrawObjFull *)t;
+    gQueenLeech = (DrawObjFull *)t;
     v->effectCount = random_number(0) & 0x7F;
     QueenLeech_InitTailSwing(t);
-    construct_actor_attached_type32_effect_unless_definition_excludes_candidate(t, 0);
+    Actor_StartFollowEffect(t, 0);
     memset(t->prevAct, 0, 4);
     memset(&t->timer0, 0, 8);
 }
@@ -235,14 +234,14 @@ void QueenLeech_WaitIdleStep(Thing *t) {
         if (--t->timer1 <= 0) {
             QueenLeech_ChooseNext(t, 1);
         }
-        if (Thing_PickTarget(t, 250) &&
-            gate_related_actor_admission_by_room_owner_authority_candidate(1100.0f, t, (s32)D_0023BF8C, 0x2AA8, 0)) {
+        if (Enemy_PickTarget(t, 250) &&
+            notice_if_run_by_this_machine(1100.0f, t, (s32)gQueenLeechTarget, 0x2AA8, 0)) {
             QueenLeech_PickRandomAction(t);
             return;
         }
         break;
     }
-    tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow][0]);
+    Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
 }
 
 /* Action 1, step 2. Raises itself (motion 2, then 3) and picks a new target when its motion's mark comes; goes for
@@ -256,24 +255,24 @@ void QueenLeech_AlertStep(Thing *t) {
         t->act[2] = 1;
         if ((u16)t->motionTracks[0].motion != 0x66) {
             QueenLeech_StartMotion(t, 2, 0xA, 0, 0.0f);
-            clear_active_byte_zero_for_both_actor_animation_track_banks(t);
+            Actor_ClearTrackRestartMarks(&t->actor);
             break;
         }
-        tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow][0]);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow][0]) > 0) {
+        if (Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]) > 0) {
             t->act[2]++;
             QueenLeech_StartMotion(t, 3, 0xA, 0, 0.0f);
         }
         break;
     case 2:
-        tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow][0]);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
         if ((s8)t->motionTracks[0].event & 0x40) {
             QueenLeech_ChooseNext(t, 0);
         }
-        if (Thing_PickTarget(t, 0xFA) != 0) {
-            if (gate_related_actor_admission_by_room_owner_authority_candidate(1100.0f, t, (s32)D_0023BF8C, 0x2AA8,
+        if (Enemy_PickTarget(t, 0xFA) != 0) {
+            if (notice_if_run_by_this_machine(1100.0f, t, (s32)gQueenLeechTarget, 0x2AA8,
                                                                                0) != 0) {
                 QueenLeech_PickRandomAction(t);
                 return;
@@ -305,9 +304,9 @@ void QueenLeech_WatchTargetStep(Thing *t) {
         }
         return;
     case 1:
-        tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow][1]);
-        if (Thing_PickTarget(t, 0xFA) != 0) {
-            if (gate_related_actor_admission_by_room_owner_authority_candidate(1100.0f, t, (s32)D_0023BF8C, 0x2AA8,
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][1]);
+        if (Enemy_PickTarget(t, 0xFA) != 0) {
+            if (notice_if_run_by_this_machine(1100.0f, t, (s32)gQueenLeechTarget, 0x2AA8,
                                                                                0) != 0) {
                 QueenLeech_PickRandomAction(t);
                 return;
@@ -348,13 +347,13 @@ void QueenLeech_WatchPlayersStep(Thing *t) {
         default:
             t->act[2] = 1;
             QueenLeech_StartMotion(t, 2, 10, 0, 0.0f);
-            clear_active_byte_zero_for_both_actor_animation_track_banks(t);
+            Actor_ClearTrackRestartMarks(&t->actor);
             return;
         }
-        tick_actor_animation_tracks_candidate(t, speed);
+        Actor_AdvanceMotionTracks(t, speed);
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, speed);
+        Actor_AdvanceMotionTracks(t, speed);
         if (t->motionTracks[0].event & 0x40) {
             player = QueenLeech_FindPlayerWithin(t, 1100.0f);
             switch (player) {
@@ -364,7 +363,7 @@ void QueenLeech_WatchPlayersStep(Thing *t) {
                 QueenLeech_StartMotion(t, 3, 10, 0, 0.0f);
                 break;
             default:
-                t->act[0] = 1;
+                t->act[0] = QUEEN_LEECH_ACT_RUN_MOVING_ACTION;
                 t->act[1] = 5;
                 t->act[2] = 0xFF;
                 t->act[3] = 0;
@@ -373,22 +372,22 @@ void QueenLeech_WatchPlayersStep(Thing *t) {
         }
         break;
     case 2:
-        tick_actor_animation_tracks_candidate(t, speed);
+        Actor_AdvanceMotionTracks(t, speed);
         player = QueenLeech_FindPlayerWithin(t, 1100.0f);
         if (player != 0xFF && player != 0) {
-            t->act[0] = 1;
+            t->act[0] = QUEEN_LEECH_ACT_RUN_MOVING_ACTION;
             t->act[1] = 5;
             t->act[2] = 0xFF;
             t->act[3] = 0;
             return;
         }
-        if (Thing_PickTarget(t, 250) &&
-            gate_related_actor_admission_by_room_owner_authority_candidate(1100.0f, t, (s32)D_0023BF8C, 0x2AA8, 0)) {
+        if (Enemy_PickTarget(t, 250) &&
+            notice_if_run_by_this_machine(1100.0f, t, (s32)gQueenLeechTarget, 0x2AA8, 0)) {
             QueenLeech_PickRandomAction(t);
         }
         break;
     case 3:
-        tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow][0]);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
         break;
     }
 }
@@ -403,10 +402,10 @@ void QueenLeech_EnterAttackStep(Thing *t) {
     case 0:
         switch ((u16)t->motionTracks[0].motion) {
         case 0x66:
-            if (tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow][0]) > 0) {
+            if (Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]) > 0) {
                 t->act[2] = 2;
                 QueenLeech_StartMotion(t, 7, 10, 0, 0.0f);
-                activate_actor_animation_track_banks((DrawObjFull *)t);
+                Actor_SetTrackRestartMarks((DrawObjFull *)t);
             } else {
                 t->act[2] = 1;
             }
@@ -414,35 +413,35 @@ void QueenLeech_EnterAttackStep(Thing *t) {
         case 0x67:
             t->act[2] = 2;
             QueenLeech_StartMotion(t, 7, 10, 0, 0.0f);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
             break;
         case 0x70:
             t->act[2] = 2;
-            tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow][0]);
+            Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
             break;
         default:
             t->act[2] = 1;
             QueenLeech_StartMotion(t, 2, 10, 0, 0.0f);
-            clear_active_byte_zero_for_both_actor_animation_track_banks(t);
+            Actor_ClearTrackRestartMarks(&t->actor);
             break;
         }
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow][0]);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
         if (t->motionTracks[0].event & 0x40) {
             t->act[2]++;
             QueenLeech_StartMotion(t, 7, 10, 0, 0.0f);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
         }
         break;
     case 2:
-        tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow][0]);
-        Thing_PickTarget(t, 250);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
+        Enemy_PickTarget(t, 250);
         if (QueenLeech_TryAttack(t)) {
             return;
         }
         if ((u8)QueenLeech_FindPlayerWithin(t, 1100.0f) == 0) {
-            t->act[0] = 1;
+            t->act[0] = QUEEN_LEECH_ACT_RUN_MOVING_ACTION;
             t->act[1] = 4;
             t->act[2] = 0xFF;
             t->act[3] = 0;
@@ -475,18 +474,18 @@ void QueenLeech_AttackWithWindupStep(Thing *t) {
         QueenLeech_StartMotion(t, 12, 10, 0, 0.0f);
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow][2]);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][2]);
         if (t->motionTracks[0].event & 0x40) {
             t->act[2]++;
             QueenLeech_StartMotion(t, D_0023AFE8[t->act[1]], 10, 0, 0.0f);
             v->soundId = 2;
             v->soundTimer = 10 / gFrameStep;
-            clear_active_byte_zero_for_both_actor_animation_track_banks(t);
+            Actor_ClearTrackRestartMarks(&t->actor);
             t->unkC37 = random_number(1) & 7;
         }
         return;
     case 2:
-        tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow][2]);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][2]);
         if (t->motionTracks[0].event & 0x40) {
             if (t->act[1] == 0) {
                 v->step0Timer = 360 / gFrameStep;
@@ -520,7 +519,7 @@ void QueenLeech_AttackStep(Thing *t) {
         }
         motion = D_0023AFE8[t->act[1]];
         if ((u16)t->motionTracks[0].motion == D_006FBA74[motion].frame) {
-            tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow][2]);
+            Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][2]);
         } else {
             QueenLeech_StartMotion(t, motion, 0xA, 0, 0.0f);
         }
@@ -529,7 +528,7 @@ void QueenLeech_AttackStep(Thing *t) {
         t->unkC37 = random_number(1) & 7;
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow][2]);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][2]);
         if ((s8)t->motionTracks[0].event & 0x40) {
             if (t->act[1] == 0) {
                 v->step0Timer = 0x168 / gFrameStep;
@@ -557,10 +556,10 @@ void QueenLeech_SpitStep(Thing *t) {
     case 0:
         t->act[2]++;
         QueenLeech_StartMotion(t, D_0023AFE8[t->act[1]], 10, 0, 0.0f);
-        clear_active_byte_zero_for_both_actor_animation_track_banks(t);
+        Actor_ClearTrackRestartMarks(&t->actor);
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow][0]);
+        Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]);
         if (!(t->motionTracks[0].frame < 50.0f)) {
             t->act[2]++;
             pos = ((FlBone **)t->model->blockTable)[17]->world[3];
@@ -576,9 +575,9 @@ void QueenLeech_SpitStep(Thing *t) {
         }
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(t, gEnemySpeeds[t->speedRow][0]) > 0) {
+        if (Actor_AdvanceMotionTracks(t, gEnemySpeeds[t->speedRow][0]) > 0) {
             v->step2Timer = 180 / gFrameStep;
-            t->act[0] = 1;
+            t->act[0] = QUEEN_LEECH_ACT_RUN_MOVING_ACTION;
             t->act[1] = D_0023AFE0[random_number(1) & 7];
             t->act[2] = 0xFF;
             t->act[3] = 0;
@@ -591,7 +590,7 @@ void QueenLeech_SpitStep(Thing *t) {
    Both games. */
 void QueenLeech_RunHurtAction(Thing *t) {
     gEnemySets[t->set].dead |= 0x10;
-    D_0023BF88 = t->partner;
+    gQueenLeechAttacker = t->partner;
     jtbl_006FB8C0[t->act[1]](t);
 }
 
@@ -607,11 +606,11 @@ void QueenLeech_PlayDeath(Thing *t) {
 
     t->noHitTimer = 0xFF;
     t->enemyFlags |= 0x201;
-    D_0023BF88 = (Character *)t->partner;
+    gQueenLeechAttacker = (Character *)t->partner;
     switch (t->act[2]) {
     case 0:
         Enemy_RunHitReaction(t, t->kind);
-        Player_CountHit(D_0023BF88);
+        Player_CountHit(gQueenLeechAttacker);
         /* fall through */
     case 0xFF:
         if (t->act[2] == 0xFF) {
@@ -633,22 +632,22 @@ void QueenLeech_PlayDeath(Thing *t) {
         D_0071A04C[t->set].hp = -1;
 #endif
         QueenLeech_StartMotion(t, 13, 0, 0, 0.0f);
-        clear_active_byte_zero_for_both_actor_animation_track_banks(t);
+        Actor_ClearTrackRestartMarks(&t->actor);
         break;
     case 1:
         finished = 0;
         if (--t->timer0 <= 0) {
             finished = 1;
         }
-        if (tick_actor_animation_tracks_candidate(t, D_00239D4C)) {
+        if (Actor_AdvanceMotionTracks(t, D_00239D4C)) {
             finished = 1;
         }
         if (finished) {
             t->act[2]++;
             QueenLeech_StartMotion(t, 14, 10, 0, 0.0f);
-            clear_active_byte_zero_for_both_actor_animation_track_banks(t);
+            Actor_ClearTrackRestartMarks(&t->actor);
 #ifndef VERSION_F2
-            func_005457D0(0x13, 0);
+            Hive_SetRoomFlag(0x13, 0);
 #endif
             clear_push_wall(0);
             t->act[3] = 1;
@@ -656,7 +655,7 @@ void QueenLeech_PlayDeath(Thing *t) {
         }
         break;
     case 2:
-        tick_actor_animation_tracks_candidate(t, D_00239D4C);
+        Actor_AdvanceMotionTracks(t, D_00239D4C);
         if (!(t->motionTracks[0].frame < 334.0f)) {
             t->act[2]++;
             t->moveFlags |= 7;
@@ -664,11 +663,11 @@ void QueenLeech_PlayDeath(Thing *t) {
         break;
     case 3:
         t->moveFlags |= 7;
-        if (tick_actor_animation_tracks_candidate(t, D_00239D4C)) {
+        if (Actor_AdvanceMotionTracks(t, D_00239D4C)) {
             t->act[2] = 99;
             t->visible = 0;
 #ifndef VERSION_F2
-            func_005457D0(0x13, 1);
+            Hive_SetRoomFlag(0x13, 1);
 #endif
             clear_push_wall(0);
         }
@@ -729,16 +728,16 @@ void QueenLeech_ChooseStep(Thing *t) {
     u8 row;
     u16 motion;
 
-    if (Char2_IsInMotion41(D_0023BF8C) ||
-        Char_IsOutOfGame(D_0023BF8C, 0) || (D_0023BF8C->unkBA0 & 8)) {
-        t->act[0] = 1;
+    if (Char2_IsInMotion41(gQueenLeechTarget) ||
+        Char_IsOutOfGame(gQueenLeechTarget, 0) || (gQueenLeechTarget->status & 8)) {
+        t->act[0] = QUEEN_LEECH_ACT_RUN_MOVING_ACTION;
         t->act[1] = 4;
         t->act[2] = 0xFF;
         t->act[3] = 0;
         return;
     }
     if (D_006FBA74[10].frame == (u16)t->motionTracks[0].motion) {
-        t->act[0] = 1;
+        t->act[0] = QUEEN_LEECH_ACT_RUN_MOVING_ACTION;
         t->act[1] = 0;
         t->act[2] = 0xFF;
         t->act[3] = 0;
@@ -761,9 +760,9 @@ void QueenLeech_ChooseStep(Thing *t) {
             row = 0;
         }
     }
-    D_0023BF90 = random_number(1) & 7;
-    t->act[0] = 1;
-    t->act[1] = D_006FB900[row][D_0023BF90];
+    gQueenLeechRandom = random_number(1) & 7;
+    t->act[0] = QUEEN_LEECH_ACT_RUN_MOVING_ACTION;
+    t->act[1] = D_006FB900[row][gQueenLeechRandom];
     t->act[2] = 0xFF;
     t->act[3] = 0;
 }
@@ -787,7 +786,7 @@ s32 QueenLeech_TryAttack(Thing *t) {
         if (Char_IsOutOfGame(p, 0) == 0) {
             r = QueenLeech_PickAttackByDistance(t, t->targetDist);
             if (r != 0xFF) {
-                t->act[0] = 2;
+                t->act[0] = QUEEN_LEECH_ACT_RUN_ATTACK_ACTION;
                 t->act[1] = r;
                 t->act[2] = 0xFF;
                 t->act[3] = 0;
@@ -843,29 +842,29 @@ s32 QueenLeech_AnswerHit(Thing *t) {
     u8 mode;
     s8 result;
 
-    D_0023BF88 = Enemy_FindAttacker(t);
-    t->partner = D_0023BF88;
-    if (D_0023BF88->type == 0) {
+    gQueenLeechAttacker = Enemy_FindAttacker(t);
+    t->partner = gQueenLeechAttacker;
+    if (gQueenLeechAttacker->type == 0) {
         motion = t->motionTracks[0].motion;
         if ((u32)(motion - 0x66) <= 1U || motion == 0x70) {
-            mode = classify_substate_eighty_bcd_modes_into_one_two_three_candidate(D_0023BF88);
+            mode = Char_ClassifyByteBCD(gQueenLeechAttacker);
             if (mode == 2 || mode == 0) {
                 t->hitPending = 0;
                 return 0;
             }
         }
     }
-    result = Enemy_ApplyHitDamage(t, D_0023BF88, 1000);
+    result = Enemy_ApplyHitDamage(t, gQueenLeechAttacker, 1000);
     gHitEffects[t->hitKind](t, 0x13);
     D_0071A04C[t->set].hp = t->hp;
-    clear_class_zero_actor_d2c_word_candidate(D_0023BF88);
+    Player_ClearFrameCounterD2C(gQueenLeechAttacker);
     if (result == 1) {
         t->noHitTimer = 0xFF;
-        t->act[0] = 4;
+        t->act[0] = QUEEN_LEECH_ACT_PLAY_DEATH;
         t->act[1] = 0;
         t->act[2] = 0xFF;
         t->act[3] = 0;
-        Player_CountHit(D_0023BF88);
+        Player_CountHit(gQueenLeechAttacker);
         return 0;
     }
     QueenLeech_ClearHitKind(t);
@@ -873,7 +872,7 @@ s32 QueenLeech_AnswerHit(Thing *t) {
     switch (t->hitStrength) {
     case 0:
         if (result == 2) {
-            t->act[0] = 1;
+            t->act[0] = QUEEN_LEECH_ACT_RUN_MOVING_ACTION;
             t->act[1] = 6;
             t->act[2] = 0xFF;
             t->act[3] = 0;
@@ -883,12 +882,12 @@ s32 QueenLeech_AnswerHit(Thing *t) {
     case 1:
         t->timer2 = 8 / gFrameStep;
         t->contactFlags |= 1;
-        t->act[0] = 3;
+        t->act[0] = QUEEN_LEECH_ACT_RUN_HURT_ACTION;
         t->act[1] = 1;
         t->act[2] = 0xFF;
         t->act[3] = 0;
         if (result == 2) {
-            t->act[0] = 1;
+            t->act[0] = QUEEN_LEECH_ACT_RUN_MOVING_ACTION;
             t->act[1] = 6;
             t->act[2] = 0xFF;
             t->act[3] = 0;
@@ -899,12 +898,12 @@ s32 QueenLeech_AnswerHit(Thing *t) {
     case 2:
         t->timer2 = 8 / gFrameStep;
         t->contactFlags |= 1;
-        t->act[0] = 3;
+        t->act[0] = QUEEN_LEECH_ACT_RUN_HURT_ACTION;
         t->act[1] = 2;
         t->act[2] = 0xFF;
         t->act[3] = 0;
         if (result == 2) {
-            t->act[0] = 1;
+            t->act[0] = QUEEN_LEECH_ACT_RUN_MOVING_ACTION;
             t->act[1] = 6;
             t->act[2] = 0xFF;
             t->act[3] = 0;
@@ -922,7 +921,7 @@ s32 QueenLeech_AnswerHit(Thing *t) {
    Both games. */
 s32 QueenLeech_YieldToRoomOwner(Thing *t) {
     if (!(Enemy_IsRunByThisMachine(t) & 0xFF)) {
-        t->act[0] = 1;
+        t->act[0] = QUEEN_LEECH_ACT_RUN_MOVING_ACTION;
         t->act[1] = 0;
         t->act[2] = 0;
         t->act[3] = 0;
@@ -938,10 +937,10 @@ s32 QueenLeech_YieldToRoomOwner(Thing *t) {
 void QueenLeech_ClearHitKind(Thing *t) {
     u16 m;
 
-    if (t->parts2[8] != 2) {
+    if (t->hitterType != 2) {
         m = t->motionTracks[0].motion;
         if (m == 0x66 || (u32)(m - 0xC8) <= 1U || m == 0xD3) {
-            t->parts2[0] = 0;
+            t->hitStrength = 0;
         }
     }
 }

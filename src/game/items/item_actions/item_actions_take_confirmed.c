@@ -1,0 +1,217 @@
+/* BOTH GAMES | game > items > item actions > item_actions_take_confirmed.c */
+/* GAME.BIN, shared by both games: taking the room item a player confirmed, into the hand or in place of one
+   carried. */
+
+#include "common.h"
+#include "object.h"
+#include "item.h"
+#include "gamedecl.h"
+#include "batch_gameplay_step.h"
+#include "caterpillar_init_f1.h"
+#include "engine_sound_decls.h"
+#include "game_flow_flags_and_messages_decls.h"
+#include "game_items_inventory_decls.h"
+#include "shared_decls.h"
+#include "game_items_room_items_decls.h"
+#include "game_scripts_decls.h"
+#include "enums/character.h"
+#include "enums/actor_type.h"
+
+extern u8 D_0048C014[];     /* (online) players in the game */
+
+s32 Char_GetItemRoom(DrawObjFull *o);
+s32 Char_ExtraRoomForItem(DrawObjFull *o, s32 item);
+s32 Item_PickUpFromRoom(DrawObjFull *o, u8 mode, s32 owner,
+                                                                        s32 item);
+void remove_resource_position_marker(DrawObjFull *o, s32 slot);
+s16 Item_GetCombineKind(u8 a, u8 b);
+s8 Item_CombineRoomAndHeld(DrawObjFull *o, u8 mode, s32 owner,
+                                                                              u8 held, u8 item);
+s8 Item_SwapRoomItemAndLog(DrawObjFull *o, u8 kind, u8 item, u8 held);
+s8 swap_owned_resource_contents_with_peer_claims_and_authority_reporting_candidate(DrawObjFull *o, u8 kind, u8 owner,
+                                                                                 u8 item, u8 held);
+void ItemPosition_Record(void *unused, u8 slot);
+void Char_AddItem(DrawObjFull *o, u8 slot);
+s8 get_resource_template_signed_byte(u8 item);
+
+/* Sets the event flag of an item that has one, when our own character gets it. A macro: the original reads the
+   item's id from its slot again for each call. */
+#define FLAG_ITEM_OBTAINED(o, item)                                                 \
+    if (is_locally_controlled_actor(o) == 1 && ItemSlot_TestFlags(item, 0x10)) {    \
+        s8 flag = get_resource_template_signed_byte(item);                          \
+        if (flag != -1) {                                                           \
+            FlagBank_Set(flag);                                       \
+        }                                                                           \
+    }
+
+/* Takes the room item `o` confirmed: straight into a free slot when `held` is 0, else combined with or swapped for
+   the carried item `held`. Returns 0 when there is no room for it.
+   Both games. */
+s32 Item_TakeConfirmed(DrawObjFull *o, u8 held) {
+    ItemSlot *slot = &gRoomItems[o->pickUpItem];
+    u32 needed;
+    u32 freed;
+    u32 room;
+
+    o->useItem = held;
+    o->unkC80[0] = slot->index;
+    if (o->type == ACTOR_TYPE_NPC) {
+        return 0;
+    }
+    if (held == 0) {
+        if (D_00389740[0] < 4 || o->character < CHARACTER_YOKO) {
+            needed = ItemSlot_TestFlags(slot->index, 0x20000) ? 2 : 1;
+            if (Char_GetItemRoom(o) < needed) {
+                return 0;
+            }
+        } else if (!Char_ExtraRoomForItem(o, slot->index)) {
+            return 0;
+        }
+        if ((s8)Item_PickUpFromRoom(o, 0, (u8)slot->owner,
+                                                                                    slot->index) == 0) {
+            return 1;
+        }
+        if (is_locally_controlled_actor(o) == 1) {
+            play_bank_sound_default(7, 0);
+        }
+        remove_resource_position_marker(o, slot->index);
+        goto give;
+    }
+    if ((D_0048C014[0] >= 2 && D_0048C015[0] == 1) || Item_GetCombineKind(held, slot->index) == 3) {
+        switch (Item_CombineRoomAndHeld(o, 0, (u8)slot->owner, held,
+                                                                                            slot->index)) {
+        case 2:
+            remove_resource_position_marker(o, slot->index);
+        case 1:
+            if (is_locally_controlled_actor(o) == 1) {
+                play_bank_sound_default(5, 0);
+            }
+        case 0:
+            return 1;
+        }
+    }
+    needed = ItemSlot_TestFlags(slot->index, 0x20000) ? 2 : 1;
+    freed = ItemSlot_TestFlags(held, 0x20000) ? 2 : 1;
+    room = Char_GetItemRoom(o);
+    if (room + freed < needed) {
+        return 0;
+    }
+    if (slot->owner == 0) {
+        if (Item_SwapRoomItemAndLog(o, 0, slot->index, held) == 0) {
+            return 1;
+        }
+        remove_resource_position_marker(o, slot->index);
+        ItemPosition_Record(o, held);
+        if (is_locally_controlled_actor(o) == 1) {
+            play_bank_sound_default(8, 0);
+        }
+    } else {
+        if (swap_owned_resource_contents_with_peer_claims_and_authority_reporting_candidate(o, 0, slot->owner,
+                                                                                          slot->index, held) != 1) {
+            return 1;
+        }
+        if (is_locally_controlled_actor(o) == 1) {
+            play_bank_sound_default(8, 0);
+        }
+        goto swapped;
+    }
+give:
+    if (D_00389740[0] >= 4 && o->character >= CHARACTER_YOKO) {
+        Char_AddExtraItem(o, slot->index);
+    } else {
+        Char_AddItem(o, slot->index);
+    }
+    FLAG_ITEM_OBTAINED(o, slot->index);
+    return 1;
+swapped:
+    FLAG_ITEM_OBTAINED(o, held);
+    return 1;
+}
+
+/* 8 words off (both switch operand registers): the original sign-extends the recipe's answer once for the switch
+   and again in each case, which this compiler only does with the odd (s8)(u8) */
+#ifdef NON_MATCHING
+
+void Char_TidyItems(DrawObjFull *o);
+s32 Char_LetGoOfItem(DrawObjFull *o, u8 slot);
+void report_item_transfer(DrawObjFull *o, s32 owner, s32 item);
+void show_local_player_obtained_item_text(s32 item, u8 slot);
+
+/* Takes `item` away from the player who had it (`owner` is their number plus one).
+   Both games. */
+static inline void take_from_owner(DrawObjFull *o, s32 owner, u8 item) {
+    DrawObjFull *other;
+
+    if (gPlayers[(u8)owner - 1].status & 0x5E4) {
+        Item_RemoveFromBankList((u8)owner - 1, item);
+        Item_RegroupBankList((u8)owner - 1);
+    } else {
+        o->motionKind = 0x3E;
+        other = &gPlayers[(u8)owner - 1];
+        Char_LetGoOfItem(other, item);
+        Char_TidyItems(other);
+    }
+}
+
+/* Combines the room item `item` with the carried item `held`. `mode` 0 is our own character's request and 1 another
+   player's. Returns 0 when the two do not combine, -1 when the request is not ours to run.
+   Both games. */
+s8 Item_CombineRoomAndHeld(DrawObjFull *o, u8 mode, s32 owner,
+                                                                              u8 held, u8 item) {
+    s8 result = 0;
+    s32 kind;
+
+    if (o->type != ACTOR_TYPE_PLAYER) {
+        return -1;
+    }
+    switch (mode) {
+    case 0:
+        if (o->kind != gGamePlayerNo[0]) {
+            return -1;
+        }
+        break;
+    case 1:
+        if (o->kind == gGamePlayerNo[0]) {
+            return -1;
+        }
+        break;
+    }
+    kind = ItemSlot_CombinePair(held, item);
+    switch ((s8)(u8)kind) {
+    case 0:
+        return 0;
+    case 1:
+        result = (s8)kind;
+        o->motionKind = 0x3E;
+        if (Char_GetItemRoom(o) == 0) {
+            if (owner != 0) {
+                ItemSlot_RemoveActor(item);
+            }
+        } else if (ItemSlot_PickUp(item, o->kind) == 1) {
+            Char_AddItem(o, item);
+            Char_TidyItems(o);
+            if (owner != 0) {
+                take_from_owner(o, owner, item);
+            }
+            report_item_transfer(o, owner, item);
+        }
+        break;
+    case 2:
+        result = (s8)kind;
+        if (owner != 0) {
+            take_from_owner(o, owner, item);
+        }
+        show_local_player_obtained_item_text(gRoomItems[held].itemId, o->kind);
+        report_item_transfer(o, owner, held);
+        break;
+    }
+    if (mode == 1) {
+        return result;
+    }
+    o->itemEvents |= 0x100;
+    o->itemA = held;
+    o->itemB = item;
+    o->itemHolder = owner;
+    return result;
+}
+#endif

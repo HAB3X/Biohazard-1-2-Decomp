@@ -13,25 +13,15 @@
 #include "gamedecl.h"
 #include "vu0.h"
 #include "effect_pool.h"
+#include "game_effects_pool_decls.h"
+#include "game_types.h"
+#include "game_effects_shared_types.h"
 
-typedef struct {
-    u8 unk0[4];
-    u8 unk4;            /* 0x4 */
-    u8 unk5;            /* 0x5 */
-    u8 unk6;            /* 0x6 */
-    u8 unk7;
-} EffectPartDef;        /* 0x8 */
+       /* 0x8 */
 
-typedef struct {
-    u8 unk0[0xC];
-    u16 nparts;         /* 0xC */
-    u8 unkE[4];
-    s16 unk12;          /* 0x12 */
-} EffectDef;
 Obj250L *Effect_AllocForId(s16 id);
 void Effect_FindDefinition(s32 unused, void **out, s32 n);
 void Effect_InitParts(Obj250L *p, EffectDef *def, EffectPartDef *parts, s32 mask);
-s32 Effect_Free(Obj250L *p);
 extern u8 Effect_DrawQueuedPart[];
 
 /* Creates a effect for a child effect with its own offset and an optional parent matrix; a resource without a

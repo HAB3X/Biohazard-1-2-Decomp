@@ -1,9 +1,10 @@
+/* BOTH GAMES | include > demopages.h */
 #ifndef DEMOPAGES_H
 #define DEMOPAGES_H
 
 #include "common.h"
 
-/* DEMO.BIN's page screens: func_0054C370's work (D_0023BE44 in File 1). */
+/* DEMO.BIN's page screens: HddInstall_RunPage's work (D_0023BE44 in File 1). */
 typedef struct {
     s8 page;            /* 0x00: the page number; 100 ends */
     s8 unk1;
@@ -22,6 +23,6 @@ typedef struct {
 } DemoPages;            /* 0x30 */
 
 /* Runs the page p shows for the frame; task is the title's task work. */
-void func_0054C370(DemoPages *p, void *task);
+void HddInstall_RunPage(DemoPages *p, void *task);
 
 #endif

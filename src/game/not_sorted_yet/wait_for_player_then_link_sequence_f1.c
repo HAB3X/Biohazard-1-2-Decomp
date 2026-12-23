@@ -13,18 +13,18 @@
 #include "savedtarget.h"
 #include "options.h"
 #include "job.h"
+#include "alpha_hunter_actions.h"
+#include "actor_step.h"
+#include "caterpillar_init_f1.h"
+#include "game_enemies_cocoon_decls.h"
+#include "game_not_sorted_yet_f1_decls.h"
 
-extern DrawObjFull gPlayers[];
-extern u32 gEventFlags[];
-extern u32 D_0048AC18[];
-void activate_actor_animation_track_banks(DrawObjFull *o);
-void select_linked_sequence_motion_with_signed_selector_and_zero_blend_arguments(Thing *t, s32 a);
-void dispatch_linked_sequence_or_timed_fallback_by_secondary_byte(Thing *t);
+void Cocoon_RunEventAction(Thing *t);
 
 /* Waits until a player enters step 0xD7 or 0xD8 and takes hold of them (action 2 step 0); without one, event flag
    0x8000000 starts action 2 step 1.
    File 1 only. */
-void wait_for_actor_states_d7_d8_then_link_model_sequence_or_start_global_fallback(Thing *t) {
+void wait_for_player_action_d7_d8_then_link(Thing *t) {
     DrawObjFull *p;
 
     if (D_0048AC18[0] & 0x4000000) {
@@ -39,9 +39,9 @@ void wait_for_actor_states_d7_d8_then_link_model_sequence_or_start_global_fallba
             t->act[0] = 2;
             t->act[1] = 0;
             t->act[2] = 0;
-            select_linked_sequence_motion_with_signed_selector_and_zero_blend_arguments(t, 0);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
-            dispatch_linked_sequence_or_timed_fallback_by_secondary_byte(t);
+            start_motion_tracks_with_zero_blend(t, 0);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
+            Cocoon_RunEventAction(t);
             return;
         }
     }
@@ -51,6 +51,6 @@ void wait_for_actor_states_d7_d8_then_link_model_sequence_or_start_global_fallba
         t->act[2] = 0;
         t->timer1 = 0x88;
         t->timer2 = 0x41;
-        select_linked_sequence_motion_with_signed_selector_and_zero_blend_arguments(t, 2);
+        start_motion_tracks_with_zero_blend(t, 2);
     }
 }

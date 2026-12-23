@@ -10,6 +10,8 @@
 #include "object.h"
 #include "effect.h"
 #include "thing.h"
+#include "enemy_ai.h"
+#include "enemy_update.h"
 
 /* The parts of the thing that the landing-effect update reads. */
 typedef struct {
@@ -21,8 +23,6 @@ typedef struct {
     u8 step;            /* 0xD00 */
 } LandingFx;
 
-void Thing_RotateVector(Thing *t, f32 *v, f32 *out);
-void Effect_SpawnSurfaceEffectOnFloor(f32 *at, f32 *size, s32 a);
 
 /* A landing effect's update: in step 1 it counts its timer down, then spawns a surface effect 120 units ahead of it
    and moves on to step 2.
@@ -45,7 +45,7 @@ void RustedRods_SpawnLandingEffect(LandingFx *t) {
             off[0] = 0;
             off[1] = 0;
             off[2] = 120.0f;
-            Thing_RotateVector((Thing *)t, off, out);
+            Actor_RotateVector((Thing *)t, off, out);
             at[0] += out[0];
             at[2] += out[2];
             at[1] = -800.0f;

@@ -15,7 +15,7 @@ int SFD_CnvTimeToPos(SfdPly *hn, int scale, int divisor, int *out) {
 
     *out = 0;
     if (SFLIB_CheckHn(hn) != 0) {
-        return sfd_ReportError(0, 0xFF000156);
+        return SFLIB_SetErr(0, 0xFF000156);
     }
     see = &hn->see;
     sfsee_IsSeekAble(see->rec, &ready);

@@ -18,21 +18,17 @@
 #include "room.h"
 #include "message.h"
 #include "src/game/game_flow/game_setup/event_messages.h"
+#include "collection_f2.h"
+#include "room_change_decls.h"
+#include "game_game_flow_decls.h"
+#include "game_setup.h"
+#include "src/game/game_flow/room_change/game_phases.h"
+#include "event_message_scene_end_decls.h"
 
-extern s8 D_0048BF88[];
 extern s8 D_0048C02A[];
-extern u8 gMsgPlayerAcks[];
-extern u8 D_0048AE90[];
-extern u8 D_0048AE91[];
-extern u32 D_0023BE14;          /* how many players */
-void func_005BC7D0(void);
 #ifdef VERSION_F2
 void func_005C10C0(void);   /* File 2's version of func_005BC7D0 */
 #endif
-void Letterbox_Start(s32 a, s32 b);
-extern u8 D_0035FFFF[];
-extern u8 D_00360000[];
-extern u8 D_00360001[];
 extern u32 D_00360004[];
 
 typedef struct {
@@ -52,7 +48,6 @@ typedef struct {
 } ListOut;
 
 extern struct { ListEntry *list; u8 pad[0x1C]; } D_360E8C[];
-extern u8 D_360110[];
 
 /* A scene actor's record: its slot in the roster table and the actor behind it. */
 typedef struct {
@@ -70,10 +65,6 @@ typedef struct {
     u8 padB39[0xB3C - 0xB39];
     u8 work[0x50];
 } SceneActorView;
-
-extern u8 D_003600C0[];
-void *memcpy(void *d, const void *s, u32 n);
-void CharModel_ClearSlot(s32 slot, DrawObjFull *obj);
 
 /* Ends a played message: releases the models of its characters, gives the room and our player back to the scenario
    and clears the staging, the text queue and the vibration. When our player has no saved room, File 2 also
@@ -150,13 +141,13 @@ void MsgSet_LoadMoves(s32 slot) {
 
 #ifdef NON_MATCHING   /* 9 words differ (registers in the item-owner branch) */
 
+#pragma push
+#pragma opt_loop_invariants off
+#ifdef VERSION_F1
 /* Fills a scene actor from the roster entry whose character matches (copying the whole actor but keeping its kind),
    or sets it up fresh when none does, and starts it in action 6; an entry taken over from a roster slot of owner 1
    frees that slot's model.
    File 1 only. */
-#pragma push
-#pragma opt_loop_invariants off
-#ifdef VERSION_F1
 void configure_scene_actor(DrawObjFull *o, SceneActorSlot *slot, s8 owner) {
     SceneActorView *v = (SceneActorView *)o;
     s32 i;

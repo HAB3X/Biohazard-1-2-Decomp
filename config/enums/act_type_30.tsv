@@ -1,0 +1,19 @@
+#: enum Type30Action
+#: header act_type_30.h
+#: about The actions of the enemy in src/game/enemies/type_30: act[0], the row of its action table. Made by
+#: about tools/enums.py --actions from the tables in its step_tables files: an action is named after the
+#: about function in its row, so a better function name gives a better action name. Rows whose function
+#: about has no proper name yet are not listed.
+#: self Thing,Enemy,ActorF2,ActorD act[0] under src/game/enemies/type_30/
+#: review Thing,Enemy,ActorF2,ActorD act[0] under src/game/enemies/type_30/
+value	name	games	confidence	evidence
+0	TYPE_30_ACT_INIT	f1	good	step_tables_f1.c: entry 0 of the action table D_006DACB0 is Enemy30_Init
+0	TYPE_30_ACT_INIT	f2	good	step_tables_f2.c: entry 0 of the action table D_0071CAF0 is Enemy30_Init
+2	TYPE_30_ACT_ATTACK	f1	good	step_tables_f1.c: entry 2 of the action table D_006DACB0 is Enemy30_Attack
+2	TYPE_30_ACT_ATTACK	f2	good	step_tables_f2.c: entry 2 of the action table D_0071CAF0 is Enemy30_Attack
+3	TYPE_30_ACT_RUN_HURT_ACTION	f1	good	step_tables_f1.c: entry 3 of the action table D_006DACB0 is Enemy30_RunHurtAction
+3	TYPE_30_ACT_RUN_HURT_ACTION	f2	good	step_tables_f2.c: entry 3 of the action table D_0071CAF0 is Enemy30_RunHurtAction
+4	TYPE_30_ACT_DIE	f1	good	step_tables_f1.c: entry 4 of the action table D_006DACB0 is Enemy30_Die
+4	TYPE_30_ACT_DIE	f2	good	step_tables_f2.c: entry 4 of the action table D_0071CAF0 is Enemy30_Die
+5	TYPE_30_ACT_COME_BACK	f1	good	step_tables_f1.c: entry 5 of the action table D_006DACB0 is Enemy30_ComeBack
+5	TYPE_30_ACT_STEP_HIDDEN_RETURN	f2	lead	step_tables_f2.c: entry 5 of the action table D_0071CAF0 is Enemy_StepHiddenReturn (a name marked guess)

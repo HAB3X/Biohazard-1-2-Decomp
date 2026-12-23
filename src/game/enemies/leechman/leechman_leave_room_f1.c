@@ -17,6 +17,12 @@
 #include "gamedecl.h"
 #include "vu0.h"
 #include "task.h"
+#include "alpha_hunter_actions.h"
+#include "enemy_ai.h"
+#include "game_enemies_leechman_decls.h"
+#include "game_enemies_leechman_types.h"
+#include "partner_ai_file2.h"
+#include "enums/act_leechman.h"
 
 /* A leechman at a room point (from 0xD0C; File 2: 0xD24). */
 typedef struct {
@@ -24,35 +30,23 @@ typedef struct {
     f32 point[3];
     u8 padD18[0xD2E - 0xD18];
     s16 unkD2E;
-} RoomPointView;
-extern u8 gFrameStep;
-extern s8 gRoomLeechmanPointCounts[];
-extern f32 *D_006FC040[];
-s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
+} LeaveRoomPointView;
 s8 Leechman_FindNearestRoomPoint(DrawObjFull *o, f32 *point);
 void EnemySet_RecordRoomChangeAndTell(DrawObjFull *o, s32 a, s32 b);
-s32 animation_event_crosses_frame_candidate_00543460(DrawObjFull *o, s32 layer, f32 frame, f32 speed);
-void Room_StartPairCurveOnce(s32 room, s32 point);
+s8 Room_StartPairCurveOnce(s8 room, s8 other);
 void Leechman_PlayMotion(DrawObjFull *o, s32 motion,
                                                                                        f32 start);
 void Leechman_StartAction(DrawObjFull *o, s32 act, s32 step);
-void attach_contact_descriptor_from_three_banks_to_owner_packet(DrawObjFull *o, s32 a, s32 b);
-s16 S16_ClampAbs(s16 v, s16 lim);
-s32 Thing_TakeCandidateTarget(DrawObjFull *o);
+void Sound_StartFromBank(DrawObjFull *o, s32 a, s32 b);
+s32 Enemy_TakeCandidateTarget(DrawObjFull *o);
 void Leechman_ChooseAction(DrawObjFull *o);
-void request_spatial_actor_sound_bank12(DrawObjFull *o, s32 a, s32 b);
-void activate_actor_animation_track_banks(DrawObjFull *o);
 s32 Leechman_FindTargetOrItem(DrawObjFull *o);
 void Leechman_ChooseIdleStep(DrawObjFull *o);
 void Leechman_NoticeTarget(DrawObjFull *o);
-s32 Leechman_IsRoomClosed(u8 a, u16 room);
 
-typedef struct {
-    s16 v[8];
-} Delays8;
 Delays8 D_006D7020 = { { 1, 1, 1, 1, 1, 1, 2, 2 } };
-s16 sample_difficulty_selector_timer_scale_by_actor_parameter_and_global_factor_candidate(Thing *t, u8 p);
-void Leechman_RollTurnSide(Thing *t);
+s16 Enemy_RollWaitByDifficulty(Thing *t, u8 p);
+void Leechman_RollTurnSide(Actor *t);
 
 /* Action 1, step 2: turns on the spot while idle, 1.5 degrees a frame, until its wait runs out (then it picks an
    idle step) or it finds a target or an item to go for.
@@ -62,22 +56,22 @@ void Leechman_TurnWhileIdleStep(DrawObjFull *o) {
     case 0:
         o->act[2]++;
         if (o->act[3] != 0) {
-            ((Thing *)o)->unk9A = gFrameStep * 0x111;
+            ((Thing *)o)->turnStep = gFrameStep * 0x111;
             Leechman_PlayMotion(o, 8, 0.0f);
         } else {
-            ((Thing *)o)->unk9A = gFrameStep * -0x111;
+            ((Thing *)o)->turnStep = gFrameStep * -0x111;
             Leechman_PlayMotion(o, 7, 0.0f);
         }
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         break;
     case 1:
-        o->unk92 += ((Thing *)o)->unk9A;
+        o->unk92 += ((Thing *)o)->turnStep;
         if (--o->timer1 < 0) {
             Leechman_ChooseIdleStep(o);
         } else if (Leechman_FindTargetOrItem(o) != 0) {
             Leechman_NoticeTarget(o);
         }
-        tick_actor_animation_tracks_candidate(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f);
         break;
     }
 }
@@ -87,7 +81,7 @@ void Leechman_TurnWhileIdleStep(DrawObjFull *o) {
    File 1 only. */
 void Leechman_LeaveRoomStep(DrawObjFull *o) {
     Thing *t = (Thing *)o;
-    RoomPointView *v = (RoomPointView *)o;
+    LeaveRoomPointView *v = (LeaveRoomPointView *)o;
 
     o->moveFlags |= 5;
     t->noFloor = 1;
@@ -102,12 +96,12 @@ void Leechman_LeaveRoomStep(DrawObjFull *o) {
         *(Vec3 *)o->pos = *(Vec3 *)v->point;
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             v->unkD2E = 0;
             EnemySet_RecordRoomChangeAndTell(o, 0x23, 0x33);
             Leechman_StartAction(o, 5, 0);
         }
-        if (animation_event_crosses_frame_candidate_00543460(o, 0, 64.0f, 1.0f) != 0) {
+        if (Motion_PassesFrame(o, 0, 64.0f, 1.0f) != 0) {
             Room_StartPairCurveOnce((s8)o->room, (s8)o->act[3]);
         }
         break;
@@ -127,16 +121,16 @@ void Leechman_GrabAttackStep(DrawObjFull *o) {
             Leechman_PlayMotion(o, 0xE, 0.0f);
             t->grabAnswer = 0;
             o->unkF4[0x21] &= 0xFE;
-            attach_contact_descriptor_from_three_banks_to_owner_packet(o, 0x4C, 1);
+            Sound_StartFromBank(o, 0x4C, 1);
             break;
         case 1:
             o->unk92 += S16_ClampAbs(t->targetAngle, t->turnSpeed2);
-            if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
+            if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
                 o->unkF4[0x21] |= 1;
                 Leechman_ChooseAction(o);
                 break;
             }
-            if (t->grabAnswer == 1 && Thing_TakeCandidateTarget(o) != 0) {
+            if (t->grabAnswer == 1 && Enemy_TakeCandidateTarget(o) != 0) {
                 request_spatial_actor_sound_bank12(o, 0xE, 0);
                 if (t->hitWhere == 0) {
                     Leechman_StartAction(o, 2, 2);
@@ -176,16 +170,16 @@ void Leechman_SetStepTimers(Thing *t) {
             break;
         }
         break;
-    case 4:
+    case LEECHMAN_ACT_DOWN:
         if (t->act[1] < 8) {
             if ((t->act[1] & 1) == 0) {
-                t->timer1 = sample_difficulty_selector_timer_scale_by_actor_parameter_and_global_factor_candidate(
+                t->timer1 = Enemy_RollWaitByDifficulty(
                     t, t->unkC2A);
             }
         }
         break;
     }
-    Leechman_RollTurnSide(t);
+    Leechman_RollTurnSide(&t->actor);
 }
 
 /* Finds the room's leechman point nearest to the leechman, within 10000 units, copies it to `out` and returns its
@@ -218,11 +212,6 @@ s8 Leechman_FindNearestRoomPoint(DrawObjFull *o, f32 *out) {
     return best;
 }
 
-extern DrawObjFull gPlayers[]; /* the players */
-u16 random_number(s32 n);
-extern s8 gRoomLeechmanPointCounts[]; /* per room: how many points it has for a leechman to come out at */
-extern f32 *D_006FC040[]; /* and the points (3 floats each) */
-extern ItemSlot gRoomItems[];
 extern s8 D_0023BE14; /* how many players are in the game */
 
 /* match: a macro, not a function: the original writes the search out in each case */

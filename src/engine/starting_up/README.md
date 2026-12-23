@@ -20,8 +20,8 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `func_001BBFB0` | Draws the boot notice of the screen D_00313884 names: its picture and, for screen 3, its lines of text centred on the screen |
-| `boot_sequence_step` | Steps the boot sequence through its screens and fades |
+| `Boot_DrawNotice` | Draws the boot notice of the screen D_00313884 names: its picture and, for screen 3, its lines of text centred on the screen |
+| `Boot_SequenceStep` | Steps the boot sequence through its screens and fades |
 
 ### [bootinit.c](bootinit.c)
 
@@ -37,7 +37,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `rescache_find_free_slot` | Returns the first unused slot of the 256-slot texture cache, or NULL when it is full |
 | `resource_release_low_high_handles` | Releases the texture (low half) and palette (high half) of a combined handle |
 | `rescache_decref_and_free` | Drops one reference to a cached texture and, at zero, releases it and clears its slot |
-| `func_001CFC50` | Frees every texture slot but the first, and forgets the texture id base |
+| `TexCache_FreeAll` | Frees every texture slot but the first, and forgets the texture id base |
 | `rescache_find_by_id_incref` | Finds the cached texture with this id and takes another reference to it; NULL when it is not loaded |
 | `rescache_alloc_load_variantA` | Creates a texture from a TIM2 picture in memory, records its id and size in a free cache slot and returns the slot; NULL when the cache is full or the load ... |
 | `rescache_alloc_load_variantB` | The same as rescache_alloc_load_variantA with flCreateTextureFromBMP_mem making the texture |
@@ -45,12 +45,12 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `reset_front_end_graphics` | Resets the graphics and render state, starts the letterbox and fade tasks, loads the common sound bank and picks font 6, ready for the front end |
 | `load_demo_shared_textures` | The demo screens' shared textures: three pictures in demo_com.tex |
 | `PatchLoadinDNAS_Init` | Resets the step counters of the DNAS data loading |
-| `func_001D99C0` | Runs one step of loading the DNAS data block and returns the status once it has finished |
+| `UpdatePatch_LoadStep` | Runs one step of loading the DNAS data block and returns the status once it has finished |
 | `release_assets_by_key_range` | Releases textures first..first+n-1 |
 | `rescache2_release_by_handle` | Releases the cached texture slot (1..255) holding handle |
 | `release_asset_key_range_from_pair_table` | Releases the textures of entry n of the table at D_00218DA0 |
 | `release_common_ui_keys` | The logos' textures |
-| `func_001BB200` | Boot task end |
+| `BootTask_End` | Boot task end |
 | `load_demo_common_textures` | The title's textures (six pictures in demo_com.tex), their handles to tex[] |
 | `release_common_ui_keys_1_to_6` | Releases the common interface assets registered under keys 1 to 6 (1 to 15 in File 2) and compacts memory |
 | `release_selection_textures` | Frees the n textures loaded from select.tex |
@@ -59,16 +59,16 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `load_item_message_event_list` | Loads the event list to addr |
 | `load_special_item_message_table` | Loads the two boot files into buf and keeps the address |
 | `load_item_message_text_table` | Loads the item message text file into buf and remembers where it is |
-| `rescache_alloc_load_type4` | A movie texture (w x h, from SUBMAIN's func_0034A380) as texture id |
+| `rescache_alloc_load_type4` | A movie texture (w x h, from SUBMAIN's Movie_CreateTexture) as texture id |
 | `load_texture_file_by_id` | Loads a texture file as texture id (-1: the current base id) and returns its handle; when it's loaded already it only gets another reference |
 | `build_numbered_asset_name` | Builds the file name of a numbered asset (kind and prefix given) in a shared text buffer and returns it |
 | `build_numbered_asset_name_sub` | Builds the file name of a numbered asset with a sub-index; bit 15 of the number selects a variant |
 | `build_room_texture_file_name` | Builds the file name of the room's texture list (ST\R%03d\R%03d%02d%02d) |
 | `build_room_asset_name` | Builds the file name for a room and a 16-bit number split into its two bytes |
-| `func_001D0880` | Builds the file name of asset n of the given kind in a shared text buffer and returns it |
-| `func_001D08F0` | Builds the file name of asset n of the given kind, with another format, in a shared text buffer and returns it |
+| `Effect_MakeFileName` | Builds the file name of asset n of the given kind in a shared text buffer and returns it |
+| `Effect_MakeDefFileName` | Builds the file name of asset n of the given kind, with another format, in a shared text buffer and returns it |
 | `build_texture_file_name` | The file name for texture id (kind 0) or model (kind 1); arg is the id's argument (low 16 bits a number, high 16 bits a sub-number) |
-| `classify_asset_extension` | Movie textures: 0x40 for MOVIE64.TM2, 0x80 for MOVIE128.TM2, else -1 |
+| `Movie_GetTextureSize` | Movie textures: 0x40 for MOVIE64.TM2, 0x80 for MOVIE128.TM2, else -1 |
 | `load_texture_list_file` | Loads the textures a list file names (one per line, from build_texture_file_name(id, arg)) as ids id, id + 1, ...; movie textures become placeholders |
 | `load_effect_texture_list` | The room's textures (only with loose files; the release has them in its models) |
 | `load_effect_texture_list_2` | Loads the current scenario's texture list under key 0x2400 when no skip flag is set |
@@ -83,8 +83,8 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `func_001D4060` | Builds the file name of asset n of the given kind, in File 2's format, in a shared text buffer and returns it |
-| `func_001D40D0` | Builds the file name of asset n of the given kind, in File 2's second format, in a shared text buffer and returns it |
+| `Effect_MakeFileNameF2` | Builds the file name of asset n of the given kind, in File 2's format, in a shared text buffer and returns it |
+| `Effect_MakeDefFileNameF2` | Builds the file name of asset n of the given kind, in File 2's second format, in a shared text buffer and returns it |
 | `load_event_list_to_addr` | Loads the event list to addr |
 | `load_event_list` | Loads the event list to addr |
 
@@ -98,7 +98,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 |---|---|
 | `run_boot_task` | The task's function: the set-up on the first frame, then the boot sequence |
 | `init_boot_task` | Loads SUBMAIN.BIN (overlay 0) and starts the memory card, the text and the common sounds; File 1 also starts the vibration task |
-| `func_001BAE50` | Runs a step of loading the DNAS patch until it answers, and keeps the answer |
+| `UpdatePatch_Poll` | Runs a step of loading the DNAS patch until it answers, and keeps the answer |
 | `load_dnas_overlay_and_reset_patch` | Loads overlay 4 and resets the DNAS patch loading |
 | `init_transition_frontend` | Starts the front end and loads the demo's shared textures |
 | `run_boot_sequence` | The boot sequence: controllers, memory card, hard disk, then the logos, then the title (DEMO.BIN) |
@@ -172,6 +172,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `read_vblank_counter` | Returns the number of vertical blanks counted so far |
 | `func_001B97C0` | Empty function |
 | `func_001B28C0` | Empty function |
+| `flPS2DrawPreparation` | Start the next frame: clear it (a full-screen sprite in the clear colour) and set the GS state |
 | `bind_render_resource_in_arrays` | Binds texture tex to entry i of render resource list n |
 | `set_debug_font_cell_width_and_height` | Sets the cell width and height of the debug text, once its font exists |
 | `set_debug_text_color` | The clear colour from an RGBA word (halved channels, red and blue swapped), when D_003065E4 is set |
@@ -182,8 +183,6 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `draw_debug_text_colored` | printf at (x, y) in color, in the debug text's 8x12 font (then back to 8x8 and white) |
 | `printf_at_in_color` | printf at (x, y) in color in font size `size` (then back to 8x8 and white) |
 | `draw_debug_text_at_cursor` | printf at (x, y) in the 8x12 font, white |
-
-Drafts that do not match the game yet: `flPS2DrawPreparation`.
 
 ### [g_mutant_motions.c](g_mutant_motions.c)
 
@@ -197,9 +196,9 @@ Drafts that do not match the game yet: `flPS2DrawPreparation`.
 | `clear_motion_set` | Clears one motion set |
 | `clear_500_motion_store` | Clears one of the six 500-motion stores |
 | `zero_motion_stores_reset_id_map` | Clears every character and scene motion store and resets the id map that says which motion each slot holds |
-| `func_001B0230` | Rebuilds the stack of 0x480 free 0x190-byte blocks that the game's systems borrow from |
+| `NodeBlocks_Reset` | Rebuilds the stack of 0x480 free 0x190-byte blocks that the game's systems borrow from |
 | `take_node_block` | A free 0x190-byte block from the stack (NULL: none left) |
-| `func_001B02B0` | Clears the 600 materials and marks them free |
+| `Materials_Clear` | Clears the 600 materials and marks them free |
 | `take_material_slot` | Takes the first free material (of 600) and returns its id; 0 when none is free |
 | `release_scene_subsystems` | Resets the sound, options, textures, fades and the rest of the shell's own state |
 | `clr_shell_work` | Clears the game's work when leaving it: the overlays' own (when overlay 2 or 3 is loaded, is_overlay_loaded), textures, packet groups and memory handles, then ... |
@@ -208,7 +207,7 @@ Drafts that do not match the game yet: `flPS2DrawPreparation`.
 | `func_001B69A0` | Left empty in the release (it took arguments) |
 | `set_session_byte_3243CD` | Sets the settings byte at offset 0xD |
 | `func_001CF590` | Left empty in the release |
-| `func_001CF5A0` | Draws with the movie picture's texture from here on and notes its handle in p[1] |
+| `Movie_UseTexture` | Draws with the movie picture's texture from here on and notes its handle in p[1] |
 | `clear_scene_resource_trackers` | Forgets which resource each scene slot holds |
 | `clear_resource_selectors_reset_ids` | Clears the motion and scene resource selectors and resets their id arrays |
 | `release_cached_models` | Frees every packet group in use and resets the materials, the block stack and the model part buffers |
@@ -234,15 +233,15 @@ Drafts that do not match the game yet: `flPS2DrawPreparation`.
 | `release_motion_token_halfword_range` | Frees anims first..first+n-1 |
 | `release_char_motion_record` | A motion set, let go: its 2000 anims freed and its table cleared |
 | `release_500_motion_tokens` | The whole motion list of a set: 500 entries |
-| `func_001B1A60` | Lets go of the three sets (D_004BBA40, D_004B9AF0, D_004B7BA0) and the eight characters' |
+| `CharMotions_ReleaseAll` | Lets go of the three sets (D_004BBA40, D_004B9AF0, D_004B7BA0) and the eight characters' |
 | `release_global_motion_stores` | Lets go of the three sets (D_004BBA40, D_004B9AF0, D_004B7BA0) |
-| `func_001B1B20` | Lets go of character i's motion set |
+| `CharMotionSet_Release` | Lets go of character i's motion set |
 | `release_char_motion_stores` | Releases the motion records of the eight character slots |
 | `release_extra_motion_stores` | Releases the motion records of the ten extra motion slots |
 | `release_motion_store_pairs` | Drops the roster motion sets: a set whose motions nobody on the roster uses is freed, else only cleared |
 | `release_scene_motion_resources` | When the game state's unk28 is set: frees the motion of each of 16 entries of 0x11A0 bytes and the three roster motion tables |
 | `release_all_motion_handles` | Frees the 0x640 motions of an animation list |
-| `func_001B1960` | Frees one end of a motion set: mode 1 the motions marked 0x8000 stay and the anims at the end go; any other mode drops the marked ones and the anims from 5 |
+| `MotionSet_FreePart` | Frees one end of a motion set: mode 1 the motions marked 0x8000 stay and the anims at the end go; any other mode drops the marked ones and the anims from 5 |
 | `release_char_motion_subranges` | Clears the index and animation entries that one motion family (mode) uses in a motion set |
 | `release_motion_resource_family` | Releases one motion family's entries in the player's and the shared motion set |
 | `release_motion_family0` | Releases motion family 0 and clears its flag |
@@ -264,9 +263,8 @@ Drafts that do not match the game yet: `flPS2DrawPreparation`.
 | `empty_leaf_1AF900_preserving_v0` | Empty function |
 | `initialize_small_unaligned_bump_arena` | Sets up the small bump allocator over the given memory range |
 | `alloc_small_arena_bytes` | Takes size bytes from the small bump allocator and returns their address, or 0 when it is full |
-| `func_001AFB80` | Fills a table with 0xFF bytes |
+| `CharPads_Clear` | Fills a table with 0xFF bytes |
 | `func_001A85B0` | Returns 1 |
-| `PatchInitCS` |  |
 | `allocate_game_system_memory` | Memory for the game's systems: a 5.75 MiB block from the heap, split into named areas |
 
 Drafts that do not match the game yet: `init_new_game_state`.
@@ -283,13 +281,13 @@ Drafts that do not match the game yet: `init_new_game_state`.
 | `seed_random_numbers` | Seeds the game's and the sound's random number generators from the clock's seconds |
 | `SchedulerInit` | Clears the task control blocks |
 | `reset_game_start_state` | Resets the game's per-start state: audio, options, per-frame callbacks, resources, timers and tasks |
-| `func_001B6E70` | Sets the default value of the display setting at D_0023BB50 |
+| `Sound_SetFalloffTable` | Points D_0023BB50 at the sound fall-off tables (gSoundFalloffTables) |
 | `alloc_font_texture_resource` | Reserves 0x2000 bytes of GS memory for the font's glyphs |
 | `func_001B28B0` | Empty function |
 | `func_001B28A0` | Empty function |
-| `clear_fullscreen_fade` | Clears the pause menu's work area |
-| `clear_fade_work` | Clears the work area of the snapshot module and the pause menu |
-| `start_boot_systems` | Starts the game's systems at boot: audio, disc error handling, resources, fonts and the pause work |
+| `clear_fullscreen_fade` | Clears the full-screen fade's state (gFullscreenFade) to zero |
+| `clear_fade_work` | Clears both fades: the area fade (gAlphaFade) and the full-screen fade (clear_fullscreen_fade) |
+| `start_boot_systems` | Starts the game's systems at boot: audio, disc error handling, resources, fonts and the fades (clear_fade_work) |
 | `load_font_file` | Reads font file n (the top bit is dropped) into the work area, makes it the font and resets the text settings |
 
 ### [gamework.c](gamework.c)
@@ -297,6 +295,7 @@ Drafts that do not match the game yet: `init_new_game_state`.
 | Function | What it does |
 |---|---|
 | `initialize_model_part_record_arena` | Takes the game's work memory (again), with room for count entries |
+| `record_pool_reserve` | A part buffer of count entries for owner |
 | `clear_two_shared_motion_bank_cursors` | Resets the two shared motion bank cursors to zero |
 | `func_001B1D30` | (empty) |
 | `reload_motion_banks_on_room_change` | The scenario's player motions, when they differ from the ones loaded |
@@ -304,7 +303,7 @@ Drafts that do not match the game yet: `init_new_game_state`.
 | `test_scene_record_in_active_group` | Whether an enemy set of a group's type is in the same area (by the group's table) as us |
 | `clear_model_part_arena` | Gives the game's work memory back, when it is taken |
 
-Drafts that do not match the game yet: `record_pool_reserve`, `func_001B1E70`.
+Drafts that do not match the game yet: `RoomEnemies_CollectKinds`.
 
 ### [main.c](main.c)
 
@@ -324,7 +323,7 @@ Drafts that do not match the game yet: `record_pool_reserve`, `func_001B1E70`.
 | `service_sound_bank_queue` | Runs the sound bank loading steps for this frame |
 | `flSetRenderState` | Sets render state cmd to the given value |
 | `set_blend_mode` | Sets how drawing blends with the picture: source factor a, destination factor b; the options keep both |
-| `func_001CF550` | Decodes the next movie picture through whichever movie player is active |
+| `Movie_DecodeFrame` | Decodes the next movie picture through whichever movie player is active |
 | `update_all_controllers` | Updates the player and menu controllers for this frame, including the repeat of held menu directions |
 
 ### [options.c](options.c)
@@ -334,9 +333,9 @@ Drafts that do not match the game yet: `record_pool_reserve`, `func_001B1E70`.
 | `clamp_saved_options` | Puts each saved option back in range: an invalid button layout, sound or vibration flag, volume, screen offset or brightness is reset |
 | `reset_saved_settings` | Resets the settings block that the save keeps to its defaults |
 | `func_001B6970` | Empty function |
-| `func_001B6990` |  |
+| `func_001B6990` | An empty function (File 1's copy) |
 | `store_screen_adjust` | Stores two display values, the second with its lowest bit cleared |
-| `set_screen_adjust` | Stores two GS words |
+| `set_screen_adjust` | Moves the picture by the screen adjustment x, y: it only passes them to store_screen_adjust |
 | `set_sound_effect_volume` | Sound effect master volume (ch -1) or one channel's; volume 0 mutes everything |
 | `queue_sdr_toggle_command_42` | Sets the sound driver's output mode: stereo when mono is 0, mono otherwise |
 | `forward_stream_parameter_and_return_zero` | Passes the mono switch (1 mono, 0 stereo) on to the music stream library; returns 0 |
@@ -352,7 +351,7 @@ Drafts that do not match the game yet: `record_pool_reserve`, `func_001B1E70`.
 | `init_audio_streams` | Sets up the three ADX audio streams and their buffers; stops them and returns -1 when they were already set up |
 | `pause_ADXT_channel` | Pauses stream n |
 | `stop_stream_channel` | Stops music stream channel n and clears its paused flag |
-| `stop_stream_channel_after_backend_noop` | Lets go of stream n |
+| `Stream_StopChannel` | Lets go of stream n |
 | `set_stream_channel_level` | Sets stream n's volume now (vol 0-127, scaled by its set volume), stopping any fade |
 | `arm_stream_start_wait` | The next start of stream n waits for release_stream_start_wait |
 | `release_stream_start_wait` | Lets stream n play, at its set volume |
@@ -368,7 +367,7 @@ Drafts that do not match the game yet: `record_pool_reserve`, `func_001B1E70`.
 | `is_locally_controlled_actor` | Whether player o is played here: offline the first (the others are partners), online ours |
 | `is_secondary_actor_in_mode_zero` | Whether o (type 0) is a character other than the first while offline |
 | `run_pending_player_resets` | The players whose reset is pending: offline all of them, online ours |
-| `func_001AF000` | Sends a message to the others (offline: to the partners' code) |
+| `Session_SendMessage` | Sends a message to the others (offline: to the partners' code) |
 | `announce_own_player_left_room` | Tells the other consoles that this console's player is leaving its room, through the overlay for the session mode (offline: the single-player handler, which ... |
 | `is_session_up` | The session is up (always, outside the network modes) |
 | `is_player_in_session` | Player i is in the session |
@@ -391,14 +390,14 @@ Drafts that do not match the game yet: `record_pool_reserve`, `func_001B1E70`.
 | `start_owned_e3_mix_adx_on_channel_zero` | Starts the stream for an event on the BGM stream (paused until it is ready) |
 | `load_voice_archive_slot` | Player p's voice archive (the name it builds is left unused) |
 | `set_object_pad` | Gives a character its pad |
-| `func_001AFBB0` | Each character in the game is handed its pad |
+| `Players_AssignPads` | Each character in the game is handed its pad |
 | `compute_placed_sound_volume_pan` | A placed sound's volume (from tbl, one entry per 300 units, eased between) and pan (from where pos is on screen) as the camera hears it: 0 when out of range ... |
 | `service_room_sound_spatial` | Runs one positional room sound: plays it and adjusts its volume and pan as the player moves |
 | `restore_channel_level_and_unpause` | Resets stream n's volume level and takes it out of the paused state |
 | `announce_player_left_room` | Tells the other consoles that a player (0-3) is leaving its room, through the overlay for the session mode (the same message as above, but sent whichever ... |
 | `test_first_room_owner_by_session_mode` | Asks the overlay for the session mode whether the player is the first room owner; modes 2 and 3 answer 1 |
 | `test_any_room_owner_by_session_mode` | Asks the overlay for the session mode whether the player owns any room; modes 2 and 3 answer 1 |
-| `copy_saved_settings` | Copies the settings the save keeps into gSavedOptions |
+| `Options_CopyToSave` | Copies the current settings the save keeps (sound, volumes, buttons, vibration, brightness, screen position) from gOptions into gSavedOptions, ready to be saved |
 | `restart_stream_backend` | Restarts stream n's playlist from its files, seamless, at its target volume |
 
 ### [room_links_f2.c](room_links_f2.c)
@@ -421,10 +420,10 @@ Drafts that do not match the game yet: `record_pool_reserve`, `func_001B1E70`.
 | `load_scenario_common_sound_bank_slot1` | The scenario's common sound bank |
 | `load_room_lighting` | Loads the room's lighting: its light sets, then its lights |
 | `load_scenario_env_archive` | The scenario's environment archive |
-| `request_voice_archive_member` |  |
 | `load_scenario_movie_archive` | The scenario's movie archive: partition 2, one of five |
 | `load_room_script` | The room script, from loose files or (the release) the AFS archives |
 | `load_single_player_script` | Offline: the scenario's single-player script |
+| `decode_npc_set_file_to_spawns` | The room's NPC placements (r%03d.npc) |
 | `load_actor_weapon_sound_bank_sync` | The character's weapon sound bank (slot kind + 8) and voice bank (slot kind + 4) |
 | `queue_actor_weapon_sound_bank` | The same, loaded at once (enqueue_sound_bank_load) |
 | `load_actor_voice_bank_slot4_plus` | Loads the actor's voice sound bank (named by its voice number) into bank slot 4 plus the actor's kind |
@@ -434,11 +433,11 @@ Drafts that do not match the game yet: `record_pool_reserve`, `func_001B1E70`.
 | `load_missing_lobby_textures` | Loads the files gLobbyPictureFiles names into the resource cache (0x4000..) when they aren't there |
 | `replace_lobby_room_texture_key` | Loads the lobby picture lobby_r%03d.tm2 of room func_34B0C0(c) into the cache entry after those, replacing what is there |
 | `load_lobby_player_textures` | Loads the pictures of up to four entries of gLobbyPlayerPictureFiles listed in list (-1: none) into the entries after that |
-| `func_001D5200` | The status screen's textures (the "cockpit") and the room's item pictures |
+| `StatusScreen_LoadTextures` | The status screen's textures (the "cockpit") and the room's item pictures |
 | `load_named_assets_pair` | Loads two fixed sound banks, into slots 1 and 12 |
 | `load_lobby_sound_bank` | Loads the selected lobby sound bank into slot 12, then starts the reverb effect with the 0x2500 setting |
 
-Drafts that do not match the game yet: `decode_npc_set_file_to_spawns`, `refresh_spk_spm_resource_tables`.
+Drafts that do not match the game yet: `refresh_spk_spm_resource_tables`.
 
 ### [sys.c](sys.c)
 

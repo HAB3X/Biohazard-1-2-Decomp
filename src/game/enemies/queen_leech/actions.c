@@ -5,18 +5,13 @@
 #include "ver.h"
 #include "enemy.h"
 
-/* File 2 has this function at 0x6CBA10 under its address name. */
-#ifdef VERSION_F2
-#define func_006BBBD0 func_006CBA10
-#endif
 #include "object.h"
 #include "queen_leech.h"
 #include "queen_leech_actions.h"
+#include "game_enemies_queen_leech_types.h"
+#include "game_enemies_types.h"
+#include "giant_bee.h"
 
-typedef struct {
-    u8 v;
-    u8 pad[0x5F];
-} Row60B;
 
 extern Row60B gEnemySetsDead[];
 
@@ -28,10 +23,6 @@ typedef struct {
 
 
 
-typedef struct {
-    s16 frame;
-    u16 pad[2];
-} MotionRow;
 
 /* The two action tables jtbl_006FB890 and jtbl_006FB8B0 share the sound delay and step timers. */
 typedef struct {
@@ -56,23 +47,19 @@ typedef struct {
 
 
 extern Row60B gEnemySetsDead[];
-void func_006BBBD0(Enemy *t);
 
 
 
 
 #ifdef VERSION_F2
 #define QueenLeech_Init QueenLeech_Init
-#define Enemy_FindFirstPlayerInPlay Enemy_PickListedPlayer
 #define D_006F4CCC D_0073508C
 #endif
 
 extern ThingVec4 **D_006F4CCC[];
-u8 Enemy_FindFirstPlayerInPlay(DrawObjFull *o);
 
 #ifdef VERSION_F2
 #define QueenLeech_Update QueenLeech_Update
-#define D_006FB870 D_0073C950
 #endif
 
 typedef struct {
@@ -80,14 +67,13 @@ typedef struct {
 } Rot4;
 
 #ifdef VERSION_F2
-void QueenLeech_SendActionOnline(void *arg);
+void QueenLeech_SendActionOnline(Thing *arg);
 #else
-void QueenLeech_SendActionOnline(Enemy *t);
+void QueenLeech_SendActionOnline(Thing *t);
 #endif
 
 #ifdef VERSION_F2
 #define QueenLeech_PlayDeath QueenLeech_PlayDeath
-#define D_00239D4C D_249198
 #define D_006FB8E0 D_0073C9C0
 #endif
 
@@ -96,4 +82,3 @@ typedef struct {
 } EffectOffset;
 
 extern EffectOffset D_006FB8E0[];
-extern f32 D_00239D4C; /* 0.8f in both games */

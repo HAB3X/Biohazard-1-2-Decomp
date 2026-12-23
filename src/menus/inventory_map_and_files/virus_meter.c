@@ -12,13 +12,11 @@
 #include "message.h"
 #include "options.h"
 #include "gamedecl.h"
-
-extern DrawObjFull gPlayers[];
-extern u8 gOpenMenuPage[];
-void reset_files_background_tint(void);
-void play_bank_sound_default(s32, s32);
-void register_unique_render_callback_up(void *);
-void Inventory_DrawVirusPercent(void);
+#include "caterpillar_init_f1.h"
+#include "item_msg_bg.h"
+#include "engine_sound_decls.h"
+#include "menus_inventory_map_and_files_decls.h"
+#include "src/engine/memory_cards/save_work.h"
 
 /* Starts the stat notification for the local player or extends its time to 300 frames.
    Both games. */

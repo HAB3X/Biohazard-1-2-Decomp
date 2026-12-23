@@ -14,11 +14,10 @@
 #include "options.h"
 #include "room.h"
 #include "talkcond.h"
+#include "alpha_hunter_actions.h"
 
-void select_all_track_motion_from_actor_bank51c_adapter_candidate_0055BC70(DrawObjFull *o, s32 motion, f32 start,
+void Enemy_StartMotionOnAllTracks(DrawObjFull *o, s32 motion, f32 start,
                                                                            f32 blend);
-void activate_actor_animation_track_banks(DrawObjFull *o);
-s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
 
 /* The direction from thing o to player k relative to its heading, or to its own target angle when its override flag is
    set.
@@ -35,7 +34,7 @@ u16 Enemy_GetPlayerAngleOrOverride(DrawObjFull *o, s8 k) {
 
 /* Whether thing o is hidden from player k; 0 for no thing or one with flag 0x10.
    Both games. */
-u8 Enemy_IsHiddenFromPlayer(DrawObjFull *o, s8 k) {
+u8 Enemy_IsHiddenFromPlayer(Actor *o, s8 k) {
     if (o == NULL) {
         return 0;
     }
@@ -52,11 +51,11 @@ void Enemy_PlayLoopingMotion(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        select_all_track_motion_from_actor_bank51c_adapter_candidate_0055BC70(o, 0x64, 0.0f, 0.0f);
-        activate_actor_animation_track_banks(o);
+        Enemy_StartMotionOnAllTracks(o, 0x64, 0.0f, 0.0f);
+        Actor_SetTrackRestartMarks(o);
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f);
         break;
     }
 }

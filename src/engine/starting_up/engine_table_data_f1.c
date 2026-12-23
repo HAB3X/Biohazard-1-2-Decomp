@@ -349,7 +349,7 @@ u32 D_0021EF80[36] = {
     0x63736C20U, 0x4C554E3DU, 0x00000A4CU, 0x00000000U,
 };
 
-/* 0x21FF30 to 0x21FF8F: the double constants of cft_MakeYccTbl and CFT_MakeArgb8888Alp3Tbl, now in
+/* 0x21FF30 to 0x21FF8F: the double constants of CFT_MakeArgb8888AlpLumiTbl and CFT_MakeArgb8888Alp3Tbl, now in
    libraries/cri/sofdec/cft.c. */
 
 u32 D_0021FF90[16] = {

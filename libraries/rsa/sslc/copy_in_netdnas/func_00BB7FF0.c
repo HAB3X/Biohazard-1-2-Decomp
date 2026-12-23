@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* BOTH GAMES | libraries > rsa > sslc > copy in netdnas > func_00BB7FF0.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > copy in netdnas > func_00BB7FF0.c */
 /* netdnas: registers a copy of an ASN.1 object in the added-object table, once under each key it can be looked up by
    (data, short name, long name, number). Returns its number, or 0. RCOM 1.1.0, the crypto library under the overlay's
    SSL-C.

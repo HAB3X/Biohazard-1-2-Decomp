@@ -1,7 +1,8 @@
+/* BOTH GAMES | include > room_variant_step.h */
 #ifndef ROOM_VARIANT_STEP_H
 #define ROOM_VARIANT_STEP_H
 
-/* Shared view, data declarations, and prototypes for Room_StepVariantEActor in
+/* Shared view, data declarations, and prototypes for Crow_Update in
    rooms_2.c. */
 
 #include "common.h"
@@ -9,7 +10,7 @@
 #include "enemy_knock.h"
 #include "object.h"
 
-typedef struct ObjHead ObjHead;
+typedef struct ActorHead ActorHead;
 
 typedef struct {
     f32 x;
@@ -30,7 +31,7 @@ typedef struct {
     u8 pad6[2];
     u8 act0;
     u8 pad9[0x24 - 9];
-    ObjHead *target;
+    ActorHead *target;
     u8 pad28[0x32 - 0x28];
     u8 noHit;
     u8 pad33[5];
@@ -65,11 +66,11 @@ typedef struct {
 extern void (*D_006D7F90[])(Thing *t);
 extern KnockDef D_006D7F78[];
 
-void Thing_UpdateTargetRelation(Thing *t, ObjHead *target);
+void Enemy_UpdateTargetRelation(Thing *t, ActorHead *target);
 void Enemy_DecayKnockDown(Thing *t);
 s32 Crow_TakeHit(Thing *t);
 void Crow_StartStepTimers(Thing *t);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 se);
+void Enemy_SendChangedMessage(Thing *t, s32 se);
 s32 Coll_IsLineBlocked(const f32 *from, const f32 *to, s32 kind, s32 skip);
 f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 void Crow_ShowModelParts(Thing *t);
@@ -77,6 +78,6 @@ void Char_RotatedDisplacement(DrawObjFull *o);
 void enqueue_work_pointer_with_tags2_7(Thing *t);
 void Enemy_RunKnockbacks(Thing *t, KnockDef *defs, Knock *ks);
 void apply_variant_e_deltas(DrawObjFull *o);
-void Room_StepVariantEActor(Thing *actor);
+void Crow_Update(Thing *actor);
 
 #endif

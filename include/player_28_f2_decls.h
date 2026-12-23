@@ -1,0 +1,42 @@
+/* BOTH GAMES | include > player_28_f2_decls.h */
+#ifndef PLAYER_28_F2_DECLS_H
+#define PLAYER_28_F2_DECLS_H
+
+#include "common.h"
+#include "actord.h"
+
+/* The step tables of four File 2 dispatchers: three in main's small data, one in game_ptr_tables_f2.c. */
+extern void (*jtbl_249740[2])(Thing *t); /* func_00569C70's steps */
+extern void (*jtbl_2497A0[1])(Thing *t); /* func_0058D130's steps (func_0058D150) */
+extern u32 D_00718700[];                 /* func_0058C570's steps (func_0058C590, func_0058C710, ...) */
+extern f32 gEnemySpeeds[][3];            /* per speed row (Enemy.speedRow): its three speeds */
+
+void Enemy_SetAction(Thing *t, s32 a, s32 b);
+void Enemy_ChangeAction();
+void func_0056A5D0(Thing *t, s32 a, f32 x, f32 y);
+void Enemy_StartMotionBlended(Thing *t, s32 a);
+s32 Enemy_PickTarget(Thing *t, s32 a);
+void func_0058D2D0(Thing *t);
+void Scissortail_SetAction(Thing *t, s32 act, s32 step);
+void Scissortail_StartMotion(Thing *t, s32 motion);
+void Enemy_ResetToIdle(Thing *t);
+void func_00708360(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
+void func_0070DA60(Thing *t);
+void func_00701F10(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
+s32 Enemy_LookForTarget(Thing *t);
+void Scissortail_PlayMotion6(Thing *o);
+void Scissortail_ReactToTarget(Thing *t);
+void func_0070E4B0(Thing *t, s32 motion, s32 b, f32 start);
+extern ActorD gPlayers[];
+extern s16 D_24AFCC;
+s16 Geom_HeadingTo(const f32 *a, const f32 *b);
+extern u32 gWeapons[][0x11];
+
+extern void (*jtbl_00717C48[])(Thing *t); /* func_005620F0's steps */
+extern u8 gFrameStep;
+void func_005B0270(Thing *t);
+extern void (*jtbl_249724[1])(Thing *t); /* func_00561D50's steps, in main's small data */
+extern void (*jtbl_249798[2])(Thing *t); /* func_0058CFA0's steps, in main's small data */
+void Enemy_ForgetTargets(Thing *t);
+
+#endif

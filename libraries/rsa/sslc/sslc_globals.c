@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > sslc_globals.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > sslc_globals.c */
 /* NETHTTP.BIN: functions of RSA SSL-C 2.1.0 and RCOM that keep their state in the libraries' global data instead of
    the statics of the donor sources. Only the members used here are declared. */
 

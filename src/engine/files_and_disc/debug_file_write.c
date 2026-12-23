@@ -14,16 +14,12 @@
 #include "capcom/prim.h"
 #include "capcom/padio.h"
 #include "capcom/packet_tim2.h"
+#include "netwk_lobby_screens.h"
+#include "src/engine/memory_cards/card_jobs.h"
+#include "cri/sifdev_2.h"
 
-char *strcpy(char *dst, const char *src);
 char *strcat(char *dst, const char *src);
-u32 strlen(const char *s);
 char *strupr(char *s);
-void adxm_lock_counted(void);
-void adxm_unlock_counted(void);
-s32 sceOpen(const char *path, s32 flags);
-s32 sceClose(s32 fd);
-s32 sceWrite(s32 fd, const void *buf, s32 size);
 
 #define IO_WRITE 2
 #define IO_CREATE 0x200

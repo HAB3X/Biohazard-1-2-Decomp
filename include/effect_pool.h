@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > effect_pool.h */
 /* The effect pool and the effects that live in it: prototypes shared by the files of src/game/effects. */
 #ifndef EFFECT_POOL_H
 #define EFFECT_POOL_H
@@ -18,9 +19,9 @@ void Effect_UpdateFalling(Obj250L *e);
 void Effect_UpdateList(u8 list);
 void Effect_UpdateOnCharacterJoint(Obj250L *e);
 void Effect_UpdateParts(Obj250L *e);
-void func_005B99B0(Obj250L *e);
+void Effect_SpawnCharacterSplashes(Obj250L *e);
 void Effect_SetDefaultTint(Obj250L *e);
-void func_00627AC0(Obj250L *e, s16 model);
+void Effect_ResetModelAndScale(Obj250L *e, s16 model);
 void Effect_ResetScaleAndColour(Obj250L *e, s16 model);
 void Effect_SelectVariant(Obj250L *p, u16 id, s16 variant);
 void Effect_UpdateThenFadeOut(Obj250L *e);

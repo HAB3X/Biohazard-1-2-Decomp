@@ -249,7 +249,7 @@ int SFPLY_IsTermSupply(SfdPly *h) {
 int SFD_RelFrm(void *sfd, int value) {
     SfdPly *h = sfd;
     if (SFLIB_CheckHn(h) != 0) {
-        return sfd_ReportError(0, 0xFF000137);
+        return SFLIB_SetErr(0, 0xFF000137);
     }
     h->plyInf.frmOut = 0;
     return SFTRN_CallTrtTrif(h, 6, 12, value, 0);

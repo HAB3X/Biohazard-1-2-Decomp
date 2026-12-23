@@ -20,14 +20,16 @@ void sfxalp_InitLibWork(void) {
     sfxa_lib.maxhn = 8;
 }
 
+#ifdef NON_MATCHING /* sfxalp_SearchFreeHn: 9 words off (same length): the game leaves the delay slot of the loop's
+   branch empty; this compiler fills it. Reading the in-use word through a volatile pointer gives the game's code, but
+   CRI's own headers declare such flags plain (cri_adxt_2.h, cri_adxf_2.h) and the other handle searches match without
+   it (the volatile came with the DW4 donor) */
 /* The first free alpha handle, or 0. */
-/* match: the in-use word is read through a volatile pointer; the game leaves the delay slot of the loop branch
-   empty. */
 // src: DW4 src/cri/sfxa.c sfxalp_SearchFreeHn
 SfxaHn *sfxalp_SearchFreeHn(void) {
     int maxhn = sfxa_lib.maxhn;
     SfxaHn *tbl = sfxa_lib.hn;
-    volatile SfxaHn *hn;
+    SfxaHn *hn;
     int i;
 
     for (i = 0; i < maxhn; i++) {
@@ -38,6 +40,7 @@ SfxaHn *sfxalp_SearchFreeHn(void) {
     }
     return 0;
 }
+#endif
 
 /* Sets an alpha handle to mode 0 with brightness 31 and 100 as the limits, its table still to be made. */
 void sfxalp_InitHn(SfxaHn *hn) {

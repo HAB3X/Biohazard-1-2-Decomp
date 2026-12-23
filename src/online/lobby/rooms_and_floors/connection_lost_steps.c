@@ -1,4 +1,4 @@
-/* BOTH GAMES | online > lobby > rooms and floors > connection_lost_steps.c */
+/* FILE 1 JP/US + FILE 2 ONLY | online > lobby > rooms and floors > connection_lost_steps.c */
 /* NETWK.BIN: the steps shown when the connection ends: the message, the leave sequence and the way back to the front
    end. */
 #include "common.h"
@@ -8,12 +8,16 @@
 #include "netwk_widget.h"
 #include "netwk_ver.h"
 #include "netwk_lobby_screens.h"
+#include "netwk_message_boxes.h"
+#include "room_change_decls.h"
+#include "online_connection_decls.h"
+#include "online_lobby_chat_decls.h"
+#include "connection_lost_steps_decls.h"
 
-void create_predefined_modal_text_callback();
 
 /* Shows the message for why the connection ended: kinds 1, 3, 4 and 6 show their own text, 5 and 7 the server's
    message, 0 and 2 none.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void show_connection_ended_message(s8 kind) {
     switch (kind) {
     case 0:
@@ -36,38 +40,34 @@ void show_connection_ended_message(s8 kind) {
     }
 }
 
-void func_005A9050(NetFrontWork *);
-void func_005A9280(NetFrontWork *);
+void ConnEnded_RunSteps(NetFrontWork *);
+void ConnError_RunSteps(NetFrontWork *);
 
-/* Runs the connection ended steps the front end's fourth step byte names: 0 to 2 func_005A9050, 3 to 7
-   func_005A9280.
-   Both games. */
+/* Runs the connection ended steps the front end's fourth step byte names: 0 to 2 ConnEnded_RunSteps, 3 to 7
+   ConnError_RunSteps.
+   File 1 JP/US + File 2 only. */
 void route_connection_ended_steps(u8 *o) {
     switch (*(s8 *)(o + 0x10)) {
     case 0:
     case 1:
     case 2:
-        func_005A9050((NetFrontWork *)o);
+        ConnEnded_RunSteps((NetFrontWork *)o);
         break;
     case 3:
     case 4:
     case 5:
     case 6:
     case 7:
-        func_005A9280((NetFrontWork *)o);
+        ConnError_RunSteps((NetFrontWork *)o);
         break;
     }
 }
 
-void configure_stream_channel_level_ramp(s32, s32, s32);
-void clear_lobby_avatar_slots(void);
 void reset_wait_overlay_state(u8 *);
 void show_connection_ended_message(s8);
 s32 ConnectionEnded_RunLeaveSteps(NetFrontWork *, u8);
-void clr_move_work(void);
 /* The fade-out sound; File 2 leaves it out while read_boot_state_byte holds. */
 #ifdef VERSION_F2
-s32 read_boot_state_byte(void);
 #define FADE_OUT_SOUND()             \
     if (!read_boot_state_byte()) {          \
         fade_screen_out(0, 0xA);     \
@@ -78,8 +78,8 @@ s32 read_boot_state_byte(void);
 
 /* The connection ended steps for reasons 0 to 2: fades out, plays the reason's sound, leaves the lobby and closes
    the socket, then shows the account page (reasons 0 and 2) or goes out of online mode (reason 1).
-   Both games. */
-void func_005A9050(NetFrontWork *w) {
+   File 1 JP/US + File 2 only. */
+void ConnEnded_RunSteps(NetFrontWork *w) {
     switch (w->step4) {
     case 0:
         if (w->unk94B != 0) {
@@ -89,12 +89,12 @@ void func_005A9050(NetFrontWork *w) {
         } else {
             w->step4 = 2;
             configure_stream_channel_level_ramp(0, 0, 0x10);
-            func_0034AAE0();
+            Movie_EndAndLoadFont();
         }
         break;
     case 1:
         if (is_fade_idle() != 0) {
-            func_0034AAE0();
+            Movie_EndAndLoadFont();
             stop_music();
             w->step4 = 2;
         }
@@ -123,8 +123,8 @@ void func_005A9050(NetFrontWork *w) {
     case 4:
         if (ConnectionEnded_RunLeaveSteps(w, w->unk94B) != 0) {
             w->step4++;
-            CpInetTcpAbort(D_0031E814[0]);
-            CpInetTcpDelete(D_0031E814);
+            CpInetTcpAbort(gConnSocket[0]);
+            CpInetTcpDelete(gConnSocket);
         }
         break;
     case 5:
@@ -138,7 +138,7 @@ void func_005A9050(NetFrontWork *w) {
             clear_lobby_avatar_slots();
 #endif
             request_modal_close_by_id_or_all_marker(0x4C);
-            func_0034AAE0();
+            Movie_EndAndLoadFont();
             stop_music();
             w->step4++;
         }
@@ -147,7 +147,7 @@ void func_005A9050(NetFrontWork *w) {
         if (w->unk94B == 0 || w->unk94B == 2) {
             AccountPage_Start();
         } else if (w->unk94B == 1) {
-            D_0023BD3C = 0;
+            gBrowserKeepAccount = 0;
             clr_move_work();
         }
         break;
@@ -155,31 +155,26 @@ void func_005A9050(NetFrontWork *w) {
 }
 
 #ifdef VERSION_F2
-extern char **D_005DCD94[];
-void ui_draw_set_size(s32);
-void LobbyPage_RequestReload(void);
-void draw_overlay_pool_and_avatars(void);
-void register_unique_render_callback_up(void (*)(void));
 
 /* The connection error steps for reasons 3 to 7: shows the message, leaves the lobby, closes the socket and waits
    for the confirm button (reason 7 waits 90 frames instead). Then reason 7 shows the account page, reason 3 goes
    out of online mode and the others reload the lobby page.
    File 2 only. */
-void func_005A9280(NetFrontWork *w) {
+void ConnError_RunSteps(NetFrontWork *w) {
     s32 kind;
 
     switch (w->step4) {
     case 0:
         w->step4++;
         configure_stream_channel_level_ramp(0, 0, 0x10);
-        func_00542DD0();
+        FrontEnd_ClearFade();
         fade_screen_in(0, 1);
         w->step4 = 4;
         break;
     case 1:
         w->step4++;
         clear_overlay_callback_pool();
-        func_0034AAE0();
+        Movie_EndAndLoadFont();
         stop_music();
         break;
     case 2:
@@ -215,8 +210,8 @@ void func_005A9280(NetFrontWork *w) {
             } else {
                 w->step4++;
             }
-            CpInetTcpAbort(D_0031E814[0]);
-            CpInetTcpDelete(D_0031E814);
+            CpInetTcpAbort(gConnSocket[0]);
+            CpInetTcpDelete(gConnSocket);
         }
         break;
     case 8:
@@ -252,7 +247,7 @@ void func_005A9280(NetFrontWork *w) {
         if (--w->countdown != 0) {
             break;
         }
-        func_0034AAE0();
+        Movie_EndAndLoadFont();
         w->countdown = 0xA;
         w->step4++;
         /* fallthrough */
@@ -264,10 +259,10 @@ void func_005A9280(NetFrontWork *w) {
                 clear_frame_callbacks();
                 register_unique_render_callback_up(draw_overlay_pool_and_avatars);
             } else if (kind == 3) {
-                D_0023BD3C = 0;
+                gBrowserKeepAccount = 0;
                 clr_move_work();
             } else {
-                D_0023BD3C = 0;
+                gBrowserKeepAccount = 0;
                 LobbyPage_RequestReload();
             }
         }
@@ -278,13 +273,13 @@ void func_005A9280(NetFrontWork *w) {
 /* The connection error steps for reasons 3 to 7: shows the message, leaves the lobby, closes the socket and waits
    for the confirm button (reason 7 waits 90 frames instead). Then reason 7 shows the account page, reason 3 goes
    out of online mode and the others reload the lobby page.
-   File 1 only. */
-void func_005A9280(NetFrontWork *w) {
+   File 1 JP/US only. */
+void ConnError_RunSteps(NetFrontWork *w) {
     switch (w->step4) {
     case 0:
         w->step4++;
         configure_stream_channel_level_ramp(0, 0, 0x10);
-        func_00542DD0();
+        FrontEnd_ClearFade();
         fade_screen_in(0, 1);
         w->step4 = 4;
         break;
@@ -292,7 +287,7 @@ void func_005A9280(NetFrontWork *w) {
         w->step4++;
         clear_overlay_callback_pool();
         clear_lobby_avatar_slots();
-        func_0034AAE0();
+        Movie_EndAndLoadFont();
         stop_music();
         break;
     case 2:
@@ -329,8 +324,8 @@ void func_005A9280(NetFrontWork *w) {
             } else {
                 w->step4++;
             }
-            CpInetTcpAbort(D_0031E814[0]);
-            CpInetTcpDelete(D_0031E814);
+            CpInetTcpAbort(gConnSocket[0]);
+            CpInetTcpDelete(gConnSocket);
         }
         break;
     case 8:
@@ -355,7 +350,7 @@ void func_005A9280(NetFrontWork *w) {
             clear_overlay_callback_pool();
             clear_lobby_avatar_slots();
             request_modal_close_by_id_or_all_marker(0x4C);
-            func_0034AAE0();
+            Movie_EndAndLoadFont();
             w->step4++;
             w->countdown = 4;
         }
@@ -365,7 +360,7 @@ void func_005A9280(NetFrontWork *w) {
             if (w->unk94B == 7) {
                 AccountPage_Start();
             } else {
-                D_0023BD3C = 0;
+                gBrowserKeepAccount = 0;
                 clr_move_work();
             }
         }
@@ -375,23 +370,21 @@ void func_005A9280(NetFrontWork *w) {
 #endif
 
 /* Restarts the leave steps of ConnectionEnded_RunLeaveSteps.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void reset_wait_overlay_state(u8 *o) {
     o[0x429] = 0;
     o[0x42A] = 0;
 }
 
-s32 CpInetGetStatus(void);
 void cnLBS_LogoutLobbyServer();
-void LobbyReq_LobbyLeave();
-void handle_logout_answer();
+void Lobby_RequestShutDown();
 s32 poll_lobby_network_down(void);
-void func_005A9570(s32, u8);
+void ConnEnded_DrawCaption(s32, u8);
 
 /* Leaves the lobby from the screen's "leave" question (in steps): logs out (kind 0, 2 and 7) or leaves the
-   lobby (1 to 5), waits up to 900 frames, then shows the caption (func_005A9570) until it is confirmed. Returns 1
-   when done.
-   Both games. */
+   lobby (1 to 5), waits up to 900 frames, then shows the caption (ConnEnded_DrawCaption) until it is confirmed.
+   Returns 1 when done.
+   File 1 JP/US + File 2 only. */
 s32 ConnectionEnded_RunLeaveSteps(NetFrontWork *w, u8 kind) {
     s32 r = 0;
 
@@ -415,7 +408,7 @@ s32 ConnectionEnded_RunLeaveSteps(NetFrontWork *w, u8 kind) {
         case 5:
             w->unk429 = 2;
             w->awaitedRequest = BY_GAME(0x1F, 0x20);
-            LobbyReq_LobbyLeave(handle_logout_answer);
+            Lobby_RequestShutDown(handle_logout_answer);
             break;
         case 6:
             w->unk429 = 3;
@@ -427,19 +420,19 @@ s32 ConnectionEnded_RunLeaveSteps(NetFrontWork *w, u8 kind) {
         if (CpInetGetStatus() != 0 || w->countdown < 0) {
             w->unk429 = 3;
         }
-        func_005A9570(0, kind);
+        ConnEnded_DrawCaption(0, kind);
         break;
     case 3:
         w->unk429 = 4;
         w->countdown = 0x1E;
-        func_005A9570(0, kind);
+        ConnEnded_DrawCaption(0, kind);
         break;
     case 4:
         if (--w->countdown < 0) {
             w->unk429 = 5;
             w->unk42A = 0;
         }
-        func_005A9570(0, kind);
+        ConnEnded_DrawCaption(0, kind);
         break;
     case 5:
         switch (kind) {
@@ -456,7 +449,7 @@ s32 ConnectionEnded_RunLeaveSteps(NetFrontWork *w, u8 kind) {
             if (poll_lobby_network_down() != 0) {
                 r = 1;
             } else {
-                func_005A9570(1, kind);
+                ConnEnded_DrawCaption(1, kind);
             }
             break;
         }
@@ -468,7 +461,7 @@ s32 ConnectionEnded_RunLeaveSteps(NetFrontWork *w, u8 kind) {
 s32 InetDisconnectAll(void *, void *);
 
 /* Returns 1 once the network connection has been taken down (InetDisconnectAll), 0 while it is still closing.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 s32 poll_lobby_network_down(void) {
     if (InetDisconnectAll(D_0062E65A, D_0062E246) == 1) {
         D_0062E65A[0] = 0;
@@ -478,23 +471,23 @@ s32 poll_lobby_network_down(void) {
 }
 
 /* Closes the socket and returns 2.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 s32 close_lobby_socket(void) {
-    CpInetTcpAbort(D_0031E814[0]);
-    CpInetTcpDelete(D_0031E814);
+    CpInetTcpAbort(gConnSocket[0]);
+    CpInetTcpDelete(gConnSocket);
     return 2;
 }
 
 /* Clears the two values that InetDisconnect_Poll uses.
-   Both games. */
-void func_005BC160(void) {
+   File 1 JP/US + File 2 only. */
+void InetDisconnect_ClearState(void) {
     D_0023C1F0 = 0;
     D_0023C1EC = 0;
 }
 
 /* Returns 1 once the lobby's network connection has been taken down (InetDisconnectAll), 0 while it is still
    closing.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 s32 InetDisconnect_Poll(void) {
     if (InetDisconnectAll(&D_0023C1F0, &D_0023C1EC) == 1) {
         D_0023C1F0 = 0;
@@ -503,27 +496,26 @@ s32 InetDisconnect_Poll(void) {
     return 0;
 }
 
-void func_005BC160(void);
+void InetDisconnect_ClearState(void);
 
 /* Starts the lobby's disconnect task: clears the front end's steps, sets its screen state to 8 and clears the
    disconnect values.
-   Both games. */
-void func_005BC1B0(void) {
+   File 1 JP/US + File 2 only. */
+void InetDisconnect_Start(void) {
     gNetFrontStep[0] = 0;
     gNetFrontStep2[0] = 0;
-    D_0062E64A[0] = 8;
+    gLobbyScreen[0] = 8;
     gNetFrontStep3[0] = 0;
     gNetFrontStep4[0] = 0;
-    func_005BC160();
+    InetDisconnect_ClearState();
 }
 
-void go_to_screen_9(void);
 s32 InetDisconnect_Poll(void);
 
 /* The lobby's disconnect task (a step of the front end): drops the connection, waits until it is down
    (InetDisconnect_Poll), shows the message and resets when the confirm button is pressed.
-   Both games. */
-void func_005BC1E0(void) {
+   File 1 JP/US + File 2 only. */
+void InetDisconnect_Run(void) {
     NetFrontWork *w = (NetFrontWork *)gNetFront;
 
     switch (gNetFrontStep[0]) {
@@ -547,9 +539,9 @@ void func_005BC1E0(void) {
 #endif
         break;
     case 3:
-        if (*(u8 *)&D_0023BD3C != 0) {
-            CpInetTcpAbort(D_0031E814[0]);
-            CpInetTcpDelete(D_0031E814);
+        if (*(u8 *)&gBrowserKeepAccount != 0) {
+            CpInetTcpAbort(gConnSocket[0]);
+            CpInetTcpDelete(gConnSocket);
             go_to_screen_9();
         } else if (D_0023C1E8 == -0x14D) {
             w->step++;
@@ -566,7 +558,7 @@ void func_005BC1E0(void) {
         break;
     case 4:
         clear_overlay_callback_pool();
-        func_00542DD0();
+        FrontEnd_ClearFade();
         create_predefined_modal_text_callback(0x50);
         w->step++;
         break;
@@ -581,7 +573,7 @@ void func_005BC1E0(void) {
 
 /* Switches the front end to screen 6 with the given mode: clears its steps, the keyboard and the busy flag, then sets
    up the server id for mode 7 or clears it for the other modes.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void enter_screen_mode(int mode) {
     gNetFrontStep[0] = 0;
     gNetFrontStep2[0] = 0;
@@ -603,8 +595,8 @@ void enter_screen_mode(int mode) {
 
 /* Draws one of two captions (which one by the flag) beside the buttons of the connection ended screens, lower for kind
    5; kinds other than 1, 3 and 5 draw nothing.
-   Both games. */
-void func_005A9570(s32 other, u8 kind) {
+   File 1 JP/US + File 2 only. */
+void ConnEnded_DrawCaption(s32 other, u8 kind) {
     f32 y;
 
     if (other == 0) {

@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing
-/* BOTH GAMES | libraries > rsa > sslc > func_00BB35C0.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > func_00BB35C0.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0's crypto library.
    err_get_error_values: the oldest recorded error with its file, line and attached text; consume removes it from the
    ring. Derived from SSLeay / OpenSSL (notice below). */

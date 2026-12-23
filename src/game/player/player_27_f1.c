@@ -11,109 +11,65 @@
 #include "enemy.h"
 #include "zone.h"
 #include "vu0.h"
+#include "actor_step.h"
+#include "gamedecl.h"
+#include "shared_decls.h"
+#include "game_player_types.h"
+#include "crow_actions.h"
+#include "game_player_f1_decls.h"
+#include "game_items_item_actions_decls.h"
+#include "player_27_f1_decls.h"
+#include "ctrl_bits.h"
 
-extern u8 gGamePlayerNo[];
 typedef struct {
     u8 padD8[0xD8];
     f32 local[3];
     f32 world[3];
 } DeltaView;
-void func_00340310(s32 x, s32 y, s32 z, f32 *m);
-extern f32 kTwoPi;
+void Mtx_SetAngles(s32 rx, s32 ry, s32 rz, Mat44 *m);
 typedef struct {
     u8 pad[0xB3C];
     s32 flags;
 } FlagView;
-s32 is_session_submode_1_or_2(void);
 s32 Msg_TestLocalAck(u8 slot);
-void func_001AF000(s32 kind, u8 *buf, s32 a, s32 size);
-void Msg_MarkPlayerAcknowledged(u8 slot, u16 *ack);
 /* The motion fields of an actor using an item: the event frame and the track flags. */
-typedef struct {
-    u8 pad0[0x20C];
-    f32 eventFrame; /* 0x20C */
-    u8 pad210;
-    s8 trackFlags; /* 0x211: 0x40 once the motion has played out */
-} UseMotionView;
-
-s32 animation_event_crosses_frame_candidate_00543460(DrawObjFull *o, s32 layer, f32 frame, f32 speed);
-s8 Char_UseItem(DrawObjFull *o, u8 mode, u8 item, u8 other, s32 holder);
-ItemInfo *ItemSlot_GetInfo(u8 i);
-s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
 
 /* Advances an item use: uses the item when the motion's event frame is crossed and moves on to the next action once
    the motion has played out and the stack is used up or the local player lets go. */
-void advance_actor_frame_request_and_select_completion_phase_b_candidate(DrawObjFull *o, ItemSlot *it, s8 nextAct);
+void advance_item_use_motion_b(DrawObjFull *o, ItemSlot *it, s8 nextAct);
 
 /* Advances an item use: uses the item when the motion's event frame is crossed and moves on to the next action once
    the motion has played out and the stack is used up or the local player lets go. */
-void advance_actor_frame_request_and_select_completion_phase_c_candidate(DrawObjFull *o, ItemSlot *it, s8 nextAct);
+void advance_item_use_motion_c(DrawObjFull *o, ItemSlot *it, s8 nextAct);
 
-typedef struct {
-    u8 kind;
-    u8 size;
-    u8 unk2;
-    u8 unk3;
-    u16 id;
-    u8 a;
-    u8 b;
-    u8 pad8[4];
-    f32 pos[3];
-    u8 tail[0x10];
-} AuxMsg;
-
-typedef struct {
-    u8 pad0[1];
-    u8 unk1;
-    u8 pad2[2];
-    u16 id;
-    u8 pad6[2];
-    f32 pos[3];
-    u8 pad14[0x21 - 0x14];
-    u8 unk21;
-} AuxDesc;
-
-typedef struct {
-    u8 pad0[4];
-    u16 id;
-    u8 pad6[0x78 - 6];
-} Actor78;
-
-extern Thing *gNpcList;
-extern Thing *gEnemyList;
-extern u16 gOptionsRoom[];
-extern Actor78 D_003614F0[];
-void Enemy_CopyPoseAndAdvanceStep();
-s32 func_006511E0(Thing *t);
 void Char_SaveStart(Thing *t);
-void publish_zero_actor_transition_payload_candidate(s32 slot);
 
 void select_motion_nine(Thing *t);
 void steer_motion_seven(Thing *t, s32 index);
 void start_random_motion_c_variant(Thing *t, s32 index);
-void repeat_motion_c_variant_one_after_nearby_target_fcc_completion_candidate(Thing *t);
 void steer_motion_two(Thing *t);
-void recompute_near_fixed_position_motion_e_state_and_stage_second_point_candidate(Thing *t);
-void Npc_StepMotionEightIdle(Thing *t);
-void serialize_actor_state_message_candidate(Thing *t, s32 kind);
+void Char_SendUpdate(Thing *t, s32 kind);
 
-/* File 1 only. */
-void advance_actor_frame_request_and_select_completion_phase_b_candidate(DrawObjFull *o, ItemSlot *it, s8 nextAct) {
+/* Plays an item-use motion: uses the item at the event frame and advances the motion; when the track ends the
+   actor moves on to the next step if the item is at its maximum count, the use is done or the player lets go of
+   the button.
+   File 1 only. */
+void advance_item_use_motion_b(DrawObjFull *o, ItemSlot *it, s8 nextAct) {
     UseMotionView *v = (UseMotionView *)o;
 
-    if (animation_event_crosses_frame_candidate_00543460(o, 1, v->eventFrame, 1.0f) != 0) {
+    if (Motion_PassesFrame(o, 1, v->eventFrame, 1.0f) != 0) {
         switch (Char_UseItem(o, 0, it->index, o->items[o->unkC83], 1)) {
         case 3:
             o->act[3] = 0xFF;
             break;
         }
     }
-    tick_actor_animation_tracks_candidate(o, o->motionSpeed);
+    Actor_AdvanceMotionTracks(o, o->motionSpeed);
     if (v->trackFlags & 0x40) {
         if (it->count == ItemSlot_GetInfo(it->index)->max || o->act[3] == 0xFF) {
             o->act[3] = 0xFF;
             o->act[2] = nextAct;
-        } else if (o->kind == gGamePlayerNo[0] && !(o->ctrl.cur & 0x800)) {
+        } else if (o->kind == gGamePlayerNo[0] && !(o->ctrl.cur & CTRL_USE_ITEM)) {
             o->act[3] = 0xFF;
             o->act[2] = nextAct;
             return; /* match: keeps the branch into this arm with an empty delay slot */
@@ -121,23 +77,26 @@ void advance_actor_frame_request_and_select_completion_phase_b_candidate(DrawObj
     }
 }
 
-/* File 1 only. */
-void advance_actor_frame_request_and_select_completion_phase_c_candidate(DrawObjFull *o, ItemSlot *it, s8 nextAct) {
+/* Plays an item-use motion: uses the item at the event frame and advances the motion; when the track ends the
+   actor moves on to the next step if the item is at its maximum count, the use is done or the player lets go of
+   the button.
+   File 1 only. */
+void advance_item_use_motion_c(DrawObjFull *o, ItemSlot *it, s8 nextAct) {
     UseMotionView *v = (UseMotionView *)o;
 
-    if (animation_event_crosses_frame_candidate_00543460(o, 1, v->eventFrame, 1.0f) != 0) {
+    if (Motion_PassesFrame(o, 1, v->eventFrame, 1.0f) != 0) {
         switch (Char_UseItem(o, 0, it->index, o->items[o->unkC83], 1)) {
         case 3:
             o->act[3] = 0xFF;
             break;
         }
     }
-    tick_actor_animation_tracks_candidate(o, o->motionSpeed);
+    Actor_AdvanceMotionTracks(o, o->motionSpeed);
     if (v->trackFlags & 0x40) {
         if (it->count == ItemSlot_GetInfo(it->index)->max || o->act[3] == 0xFF) {
             o->act[3] = 0xFF;
             o->act[2] = nextAct;
-        } else if (o->kind == gGamePlayerNo[0] && !(o->ctrl.cur & 0x800)) {
+        } else if (o->kind == gGamePlayerNo[0] && !(o->ctrl.cur & CTRL_USE_ITEM)) {
             o->act[3] = 0xFF;
             o->act[2] = nextAct;
             return; /* match: keeps the branch into this arm with an empty delay slot */
@@ -149,7 +108,7 @@ void advance_actor_frame_request_and_select_completion_phase_c_candidate(DrawObj
    (mode 0 while 0xB48 is 2, else mode 4 and the frame counter reset to -1); with no frames left it stores the head
    angles from the 0x34 target's two floats.
    File 1 only. */
-void func_0064A530(DrawObjFull *o) {
+void Char_UpdateHeadAim(DrawObjFull *o) {
     FlagView *v = (FlagView *)o;
     s32 flags = v->flags;
     u8 *m;
@@ -187,14 +146,14 @@ void func_0064A530(DrawObjFull *o) {
 /* Rebuilds the actor matrix from its rotation (times the quaternion at 0xD18 when 0xBA3 is set), moves the position
    by the local delta (rotated) plus the world delta, clears both deltas and writes the position into the matrix.
    File 1 only. */
-void consume_actor_6d_alignment_local_and_world_deltas_and_commit_matrix_candidate_0064B0F0(Thing *t) {
+void build_actor_matrix_from_deltas(Thing *t) {
     f32 w[3];
     f32 q[16];
     f32 *m = t->mtx;
     DeltaView *d = (DeltaView *)t;
 
     flmatInit(m);
-    func_00340310(t->rot[0], t->rot[1], t->rot[2], m);
+    Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)m);
     if (FIELD(t, u8, 0xBA3) != 0) {
         flQuatCnv((f32 *)((u8 *)t + 0xD18), q);
         flmatMul33_2(m, q);
@@ -217,8 +176,8 @@ void consume_actor_6d_alignment_local_and_world_deltas_and_commit_matrix_candida
 /* Sends the scene acknowledgement tuple (kind 0x10 and five halfwords) when the session sub-mode is 1 or 2 and the
    local slot has not acknowledged, then applies the acknowledgement locally.
    File 1 only. */
-void optionally_send_scene_ack_tuple_then_apply_local_ack_candidate(u16 *ack) {
-    u8 m[0x10];
+void Item_SendAck(u16 *ack) {
+    u8 m[16];
 
     if (is_session_submode_1_or_2() == 1 && Msg_TestLocalAck(gGamePlayerNo[0]) == 0) {
         m[0] = 0;
@@ -228,7 +187,7 @@ void optionally_send_scene_ack_tuple_then_apply_local_ack_candidate(u16 *ack) {
         *(u16 *)(m + 8) = ack[2];
         *(u16 *)(m + 10) = ack[3];
         *(u16 *)(m + 12) = ack[4];
-        func_001AF000(6, m, 0, 4);
+        Session_SendMessage(6, m, 0, 4);
     }
     Msg_MarkPlayerAcknowledged(gGamePlayerNo[0], ack);
 }
@@ -250,12 +209,12 @@ s32 func_00652820(s32 who) {
     if (a == NULL) {
         return 1;
     }
-    id = a->scenario;
+    id = a->room;
     if (id != gOptionsRoom[0]) {
         return 1;
     }
     for (b = gEnemyList; b != NULL; b = b->next) {
-        if ((b->active & b->visible) && b->scenario == id) {
+        if ((b->active & b->visible) && b->room == id) {
             break;
         }
     }
@@ -271,34 +230,6 @@ s32 func_00652820(s32 who) {
     a->act[3] = 0;
     Char_SaveStart(a);
     return 0;
-}
-
-/* Sends the descriptor's position and id with two parameter bytes as message 9 (type 8), then publishes the actor
-   transition for the record carrying the same id.
-   File 1 only. */
-void route_auxiliary_descriptor_room_and_parameter_type_eight_message(AuxDesc *d, s8 a, s8 b) {
-    AuxMsg m;
-    s32 i;
-
-    m.unk3 = 0;
-    m.unk2 = 0;
-    m.kind = 8;
-    m.size = 0x1C;
-    m.pos[0] = d->pos[0];
-    m.pos[1] = d->pos[1];
-    m.pos[2] = d->pos[2];
-    m.id = d->id;
-    d->unk21 = b;
-    m.b = b;
-    d->unk1 = a;
-    m.a = a;
-    func_001AF000(9, (u8 *)&m, 0, 4);
-    for (i = 0; i < 64; i++) {
-        if (d->id == D_003614F0[i].id) {
-            publish_zero_actor_transition_payload_candidate(i);
-            return;
-        }
-    }
 }
 
 /* In room 0x64, runs the handler for the NPC's script phase (0x1150): phases 0 to 13 repeat a wait, a walk and a
@@ -331,7 +262,7 @@ void dispatch_class64_script_phases(Thing *t) {
             start_random_motion_c_variant(t, (s32)(phase - 2) / 3);
             return;
         case 14:
-            repeat_motion_c_variant_one_after_nearby_target_fcc_completion_candidate(t);
+            Npc_WaitForCharacterWithin300(t);
             return;
         case 20:
             FIELD(t, s32, 0xBA0) |= 0x400000;
@@ -351,11 +282,11 @@ void dispatch_class64_script_phases(Thing *t) {
 
 /* Puts the actor in action 1, substate 0xE1, saves its start state and publishes the change.
    File 1 only. */
-void enter_actor_action_one_substate_e1(Thing *t) {
+void enter_actor_action_one_step_e1(Thing *t) {
     t->act[0] = 1;
     t->act[1] = 0xE1;
     t->act[2] = 0;
     t->act[3] = 0;
     Char_SaveStart(t);
-    serialize_actor_state_message_candidate(t, 3);
+    Char_SendUpdate(t, 3);
 }

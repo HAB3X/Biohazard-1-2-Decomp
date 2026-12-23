@@ -18,6 +18,9 @@
 #include "gamedecl.h"
 #include "vu0.h"
 #include "task.h"
+#include "caterpillar_init_f1.h"
+#include "player_movement.h"
+#include "regis_licker.h"
 
 /* The pose and action an enemy glides to (as Thing has them for File 1). */
 typedef struct {
@@ -33,21 +36,16 @@ typedef struct {
     u8 flag;            /* 0xCCA */
 } ActorLerp;
 
-extern DrawObjFull gPlayers[];
 extern s8 gRoomLeechmanPointCounts[];
-extern u8 gFrameStep;
-extern EnemySet gEnemySets[];
-void func_3404F0(f32 *out, f32 *a, f32 *b);
-void activate_actor_animation_track_banks(DrawObjFull *o);
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
+void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
+s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
 void Leechman_PlayMotion(Thing *t, s32 id, f32 blend);
-u8 ItemObj_FindNearestPickup(f32 *pos, f32 *out);
+u8 ItemActor_FindNearestToPos(f32 *pos, f32 *out);
 void Leechman_StartAction(Thing *t, s32 a, s32 b);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 a);
-s32 Thing_PickTarget(Thing *t, s32 range);
+void Enemy_SendChangedMessage(Thing *t, s32 a);
 u8 Leechman_ChooseItemOrPlayer(Thing *t);
-u8 find_unowned_flagged_resource_id_by_group_and_content_candidate(void *a, s32 content);
-void remove_type3200_and_route_operation_four_candidate(s32 id);
+u8 ItemSlot_FindUnownedFlagged(void *a, s32 content);
+void ItemSlot_FreeType3200AndSendOp4(s32 id);
 s8 Leechman_IsRoomClosed(u8 variant, u16 room);
 
 /* Glides an enemy to the pose another player sent over 20 frames, walking with motion 2 (3 when it is more than 200
@@ -57,7 +55,7 @@ void Leechman_GlideStep(Thing *t) {
     ActorLerp *l = (ActorLerp *)t;
 
     t->moveFlags = 5;
-    t->unkC82 = 1;
+    t->skipRootMotion = 1;
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
@@ -68,15 +66,15 @@ void Leechman_GlideStep(Thing *t) {
         l->turn /= l->count;
         if (l->flag != 0) {
             Leechman_PlayMotion(t, 3, 0.0f);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
         } else {
             Leechman_PlayMotion(t, 2, 0.0f);
-            activate_actor_animation_track_banks((DrawObjFull *)t);
+            Actor_SetTrackRestartMarks((DrawObjFull *)t);
         }
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
-        func_3404F0(t->pos, l->delta, t->pos);
+        Actor_AdvanceMotionTracks(t, 1.0f);
+        Vec3_Add(t->pos, l->delta, t->pos);
         t->rot[1] = t->rot[1] + l->turn;
         if (--l->count <= 0) {
             *(Vec3 *)t->pos = *(Vec3 *)l->savedPos;
@@ -98,10 +96,10 @@ void Leechman_GlideStep(Thing *t) {
 void Leechman_HideForAWhileStep(Thing *t) {
     t->moveFlags |= 0x1F;
     t->visible = 0;
-    t->unkC82 = 1;
+    t->skipRootMotion = 1;
     switch (t->act[2]) {
     case 0:
-        if (gRoomLeechmanPointCounts[t->scenario] > 0) {
+        if (gRoomLeechmanPointCounts[t->room] > 0) {
             t->act[2]++;
             t->timer1 = 0xE10 / gFrameStep;
             gEnemySets[t->set].unk23[1] = 0;
@@ -113,7 +111,7 @@ void Leechman_HideForAWhileStep(Thing *t) {
         if (--t->timer1 < 0) {
             FIELD(t, u8, VER(0xC2B, 0xC48)) = 2;
             gEnemySets[t->set].hiddenStep = 2;
-            conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x32);
+            Enemy_SendChangedMessage(t, 0x32);
             Leechman_StartAction(t, 5, 1);
         }
         break;
@@ -123,7 +121,7 @@ void Leechman_HideForAWhileStep(Thing *t) {
 /* Looks for a target within 250 units and for an item to go for; returns whether it found either.
    File 1 only. */
 u8 Leechman_FindTargetOrItem(Thing *t) {
-    u8 target = Thing_PickTarget(t, 0xFA);
+    u8 target = Enemy_PickTarget(t, 0xFA);
     u8 resource = Leechman_ChooseItemOrPlayer(t);
 
     return target || resource;
@@ -141,7 +139,7 @@ u8 Leechman_ChooseItemOrPlayer(Thing *t) {
     if (t->act[1] >= 8) {
         return 0;
     }
-    nearest = ItemObj_FindNearestPickup(t->pos, &FIELD(t, f32, 0xD00));
+    nearest = ItemActor_FindNearestToPos(t->pos, &FIELD(t, f32, 0xD00));
     if (nearest != 0) {
         Leechman_StartAction(t, 1, 8);
         t->pickup = nearest;
@@ -151,10 +149,10 @@ u8 Leechman_ChooseItemOrPlayer(Thing *t) {
         k = FIELD(t, s8, 0xD32);
         /* @bug: k is signed, so this is always true, and a stored 0xFF would read slot -1. */
         if (k != 0xFF) {
-            if (gPlayers[k].active != 0 && gPlayers[k].visible != 0 && t->scenario == gPlayers[k].room) {
+            if (gPlayers[k].active != 0 && gPlayers[k].visible != 0 && t->room == gPlayers[k].room) {
                 p = &gPlayers[k];
                 t->target = p;
-                t->unkC25 = 0;
+                t->targetIsNpc = 0;
                 t->targetIndex = k;
                 t->interest[0][k] = 0x1FFF;
                 r = 1;
@@ -180,7 +178,7 @@ s8 Leechman_GetRememberedPlayer(Thing *t) {
     if (p == NULL) {
         return 0;
     }
-    if (p->active != 0 && p->room != t->scenario && gRoomLeechmanPointCounts[p->room] > 0 &&
+    if (p->active != 0 && p->room != t->room && gRoomLeechmanPointCounts[p->room] > 0 &&
         Leechman_IsRoomClosed(t->sceneFlag, p->room) == 0) {
         return slot + 1;
     }
@@ -190,10 +188,10 @@ s8 Leechman_GetRememberedPlayer(Thing *t) {
 /* Removes the first unowned resource of type 0x3200 in a room; returns 1 when there was one.
    File 1 only. */
 s32 Room_RemoveFirstResource3200(void *room) {
-    u8 id = find_unowned_flagged_resource_id_by_group_and_content_candidate(room, 0x3200);
+    u8 id = ItemSlot_FindUnownedFlagged(room, 0x3200);
 
     if (id != 0) {
-        remove_type3200_and_route_operation_four_candidate(id);
+        ItemSlot_FreeType3200AndSendOp4(id);
         return 1;
     }
     return 0;

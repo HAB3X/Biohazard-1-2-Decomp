@@ -14,34 +14,18 @@
 #include "options.h"
 #include "scene.h"
 #include "capcom/render_state.h"
-
-
-extern u32 flSystemRenderState;      /* render flags */
-extern u32 flSystemRenderOperation;      /* GS state flags */
-extern u32 flTextureStage;      /* cmd 4-7: four values */
-extern u32 gMipmapK;
-extern u32 gMipmapL;
-extern u32 gAlphaReference;
-extern u32 gFadeColour;      /* colour (cmd 0x67) */
-extern u32 gAmbientColour;      /* colour (cmd 0x0E) */
-extern u32 flFogColor;
-extern f32 flFogEnd;
-extern f32 flFogStart;
-extern u32 D_0023BAA8;
-extern Material gRsMaterials[32];
-extern Light flLIGHT[3];   /* the lights (cmd 0x5A-0x5C) */
-extern f32 flPS2ATTENUATION1[3];
-extern f32 flPS2FadeColor[4];
-extern f32 flPS2Ambient[4];
-extern u8 flPS2VIEWPROJ[], gProjViewportMatrix[], flACRVIEWPORT[];
-
+#include "actor_step.h"
+#include "engine_decls.h"
+#include "engine_drawing_decls.h"
+#include "menus_title_screen_decls.h"
+#include "gfxstate_decls.h"
 s32 flReloadTexture();
-s32 Gs_SendTexRegisters(u32 v);
+
+
 s32 flPS2SendRenderState_ALPHA(u32 flags, u32 context);
 s32 flPS2SendRenderState_FOGCOL(u32 v);
 void Render_SetClearColour(u32 v);
 s32 flPS2SendRenderState_TEST(u32 flags, u32 context);
-s32 Gs_QueueTexFilter(s32 flags, s32 ctx);
 s32 flPS2SendRenderState_ZBUF(u32 flags, u32 context);
 
 #define SPR_MATRIX 0x70003700   /* 32 matrices */
@@ -179,7 +163,7 @@ s32 Render_ApplyState(u8 cmd, u32 arg) {
         break;
     case RS_COLOR:
         gAmbientColour = arg;
-        a = *(volatile u32 *)&gAmbientColour;
+        a = gAmbientColour;   /* match: read back from the s32 global, not forwarded from arg (a u32) */
         flPS2Ambient[0] = ((a >> 16) & 0xFF) / 255.0f;
         flPS2Ambient[1] = ((a >> 8) & 0xFF) / 255.0f;
         flPS2Ambient[2] = (a & 0xFF) / 255.0f;
@@ -537,12 +521,6 @@ typedef union {
     u64 ud[2];
     u32 uw[4];
 } PktQw;
-
-extern s32 flHeight;      /* screen height */
-extern s32 flWidth;       /* screen width */
-
-u32 flPS2GetSystemTmpBuff(u32 size, s32 align);
-s32 DmaQueue_AddChain(s32 mode, u32 entry, u32 *tag, DmaQueue *q);
 
 #define GS_SCISSOR(x0, x1, y0, y1) \
     ((u64)(x0) | ((u64)(x1) << 16) | ((u64)(y0) << 32) | ((u64)(y1) << 48))
@@ -1093,9 +1071,6 @@ s32 flPS2SendRenderState_FOGCOL(u32 fogcol) {
     DmaQueue_AddChain(0, (u32)p & 0x0FFFFFFF, (u32 *)p, &flPs2VIF1Control);
     return 1;
 }
-
-extern u32 filter_mode_265[2];
-void flSetRenderState(int, u32);
 
 /* Sets the texture filter mode (an index into filter_mode_265), applying it only when it changes.
    Both games. */

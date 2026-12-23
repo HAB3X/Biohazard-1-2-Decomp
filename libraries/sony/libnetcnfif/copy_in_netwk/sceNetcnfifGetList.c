@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111-01 -O2 -G0
-/* BOTH GAMES | libraries > sony > libnetcnfif > copy in netwk > sceNetcnfifGetList.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libnetcnfif > copy in netwk > sceNetcnfifGetList.c */
 /* From Syphon Filter's decomp (syphon-filter-decomp, used with the author's permission): src/lib/func_0027C690.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
    symbol lists give the asm the same names; a #define below maps a name to the one the asm uses.

@@ -3,13 +3,9 @@
 /* Loading and unloading IOP modules, retrying while the IOP refuses. */
 #include "common.h"
 #include "sce.h"
-
-s32 sceSifStopModule(s32 id, s32 len, void *args, s32 *result);
-s32 sceSifUnloadModule(s32 id);
-s32 sceSifLoadModule(const char *path, s32 len, const char *args);
-s32 sceSifLoadStartModule(const char *path, s32 len, const char *args, s32 *result);
-
-extern char *gHighLoaderPath;    /* the high-memory loader module's path */
+#include "kernel.h"
+#include "sony_libkernl_decls.h"
+#include "network_modules_decls.h"
 
 /* match: the original's retry loops are padded with seven nops, which only an asm block produces */
 #define RETRY_DELAY() \
@@ -40,11 +36,11 @@ s32 module_unload_00232D00(s32 id) {
     return r;
 }
 
+#pragma push
+#pragma opt_propagation off
 /* Loads (and with `result` starts) a module: `tries` times at most, 0 for until it loads.
    match: with propagation on, the first test of the retry count reads the parameter, not its copy n
    Both games. */
-#pragma push
-#pragma opt_propagation off
 s32 module_load_00232F60(const char *path, s32 len, const char *args, s32 *result, s32 tries) {
     s32 r;
     s32 i;
@@ -83,13 +79,13 @@ s32 module_load_00232F60(const char *path, s32 len, const char *args, s32 *resul
 }
 #pragma pop
 
+#pragma push
+#pragma opt_propagation off
+#pragma opt_common_subs off
 /* Loads module `path` with `args` through the high-memory loader, up to `tries` times (0: forever),
    until its start code is no error; *id gets its module number.
    match: without these two off, one register holds both -4s of the error test
    Both games. */
-#pragma push
-#pragma opt_propagation off
-#pragma opt_common_subs off
 s32 module_loadhigh(const char *path, s32 len, const char *args, u32 *id, s32 tries) {
     char buf[251] = "";
     s32 res;

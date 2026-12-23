@@ -4,11 +4,10 @@
    renamed and pointed at File 2's own callees and data. The declarations and notes below are that file's. */
 /* NETWK.BIN: short functions of the online results and rankings. */
 #include "capcom/types_4.h"
-extern u8 gNetFrontAwaitedRequest[];
-extern s8 gNetFrontStep3[];
-extern s8 gNetFront[];
-extern s8 D_0062E242[];
-extern s8 D_006354A2[];
+#include "netwk_f2_screens.h"
+#include "online_lobby_decls.h"
+#include "lobby_accounts_and_records_f2_decls.h"
+#include "results_and_rankings_short_f2_decls.h"
 
 /* Request callbacks: gNetFront is the screen (6 ignores late answers), gNetFrontAwaitedRequest the request awaited. */
 
@@ -38,7 +37,7 @@ void func_005AA7C0(void) {
     }
 }
 
-/* Moves the screen's sub-step on. File 2 only.
+/* Moves the screen's sub-step on.
    File 2 only. */
 void advance_lobby_sub_step(void) {
     if (gNetFront[0] != 6) {

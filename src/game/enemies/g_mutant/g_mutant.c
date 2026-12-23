@@ -32,15 +32,15 @@
 #include "g_mutant_health.h"
 #include "g_mutant.h"
 #include "g_mutant_pattern.h"
+#include "game_enemies_g_mutant_decls.h"
+#include "keeping_players_in_step_decls.h"
+#include "enums/act_g_mutant.h"
 
-extern Thing gEnemyPool[50];
 s32 Enemy_IsRunByThisMachine(Thing *t);
 
-extern void (*D_006E0500[])(Thing *);
-extern void (*D_006E0550[])(Thing *);
-extern s32 D_0023BF24;
+extern s32 gGMutantAttacker;
 
-s32 Thing_PickTarget(Thing *t, s32 range);
+s32 Enemy_PickTarget(Thing *t, s32 range);
 s32 Enemy_TickEverySecond(Thing *t);
 
 /* A thing that looks for the players (from 0xD10; File 2: 0xD28). */
@@ -53,15 +53,10 @@ typedef struct {
 } ProbeView;
 
 extern u8 gPlayers[];
-extern s16 gLoopIndex;
-extern f32 D_0023BF20;
 
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
+s8 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
 
-extern void (*jtbl_006E0520[])(Thing *t);
 
-extern s16 D_006DF5F0[];
-extern s16 D_006DF5F6[];
 
 /* Tells whether one of the 50 enemies is of type 0x1E and in action 5 (waiting).
    Both games. */
@@ -105,7 +100,7 @@ s32 GMutant_MoveWaitingOne(f32 *pos, s16 yaw,
    Both games. */
 s32 GMutant_IdleIfNotRoomOwner(Thing *t) {
     if ((u8)Enemy_IsRunByThisMachine(t) == 0) {
-        t->act[0] = 1;
+        t->act[0] = G_MUTANT_ACT_MOVE;
         t->act[1] = 0;
         t->act[2] = 0;
         t->act[3] = 0;
@@ -120,7 +115,7 @@ void GMutant_Move(Thing *t) {
     s32 r;
 
     t->parts[33] |= 1;
-    r = Thing_PickTarget(t, 250);
+    r = Enemy_PickTarget(t, 250);
     if (r != 0) {
         ((PatternView *)t)->pattern = 0;
         ((PatternView *)t)->cursor = 6;
@@ -147,7 +142,7 @@ void GMutant_StandStep(Thing *t) {
         }
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             GMutant_StartNextPatternStep(t);
         }
         break;
@@ -171,7 +166,7 @@ void GMutant_WalkStep(Thing *t) {
             break;
         }
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, D_0023BF20) > 0) {
+        if (Actor_AdvanceMotionTracks(t, D_0023BF20) > 0) {
             GMutant_StartNextPatternStep(t);
         }
         break;
@@ -196,7 +191,7 @@ void GMutant_WalkStepFlagSpeed(Thing *t) {
             break;
         }
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, (D_0023BF20 >= 1.0f))) {
+        if (Actor_AdvanceMotionTracks(t, (D_0023BF20 >= 1.0f))) {
             GMutant_StartNextPatternStep(t);
         }
         break;
@@ -259,9 +254,9 @@ void GMutant_PlayMotion7Step(Thing *t) {
         GMutant_SetMotion(t, 7, 0, 0.0f, 10.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, D_0023BF20) > 0) {
+        if (Actor_AdvanceMotionTracks(t, D_0023BF20) > 0) {
             t->parts[33] |= 1;
-            if (t->act[0] == 1) {
+            if (t->act[0] == G_MUTANT_ACT_MOVE) {
                 GMutant_StartNextPatternStep(t);
                 return;
             }
@@ -283,7 +278,7 @@ void GMutant_PlayMotion6Step(Thing *t) {
         GMutant_SetMotion(t, 6, 0, 0.0f, 7.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, D_0023BF20) > 0) {
+        if (Actor_AdvanceMotionTracks(t, D_0023BF20) > 0) {
             GMutant_ChooseNext(t);
         }
         break;
@@ -296,7 +291,7 @@ void GMutant_Dead(Thing *t) {
     t->noHitTimer = 0xFF;
     t->parts[33] |= 1;
     t->enemyFlags |= 0x201;
-    D_0023BF24 = FIELD(t, s32, 0x11C);
+    gGMutantAttacker = FIELD(t, s32, 0x11C);
     D_006E0550[t->act[1]](t);
     if (Enemy_TickEverySecond(t) != 0) {
         t->tellOthers = 0x59;
@@ -352,7 +347,7 @@ s8 GMutant_LookBehind(Thing *t) {
     p = gPlayers;
     t->rot[1] ^= -0x8000;
     for (gLoopIndex = 0; gLoopIndex < 4; gLoopIndex++) {
-        if (gate_related_actor_admission_by_room_owner_authority_candidate(t, p, 0x5550, 0x35, 500.0f)) {
+        if (notice_if_run_by_this_machine(t, p, 0x5550, 0x35, 500.0f)) {
             v->found = 1;
             v->cooldown = 180;
             v->slot = gLoopIndex;

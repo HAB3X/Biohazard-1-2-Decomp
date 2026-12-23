@@ -3,22 +3,17 @@
 #include "system.h"
 #include "sce.h"
 #include "options.h"
-
-/* Heap marks: up to 8 nested save points of the main heap, each with how much was taken since. */
-typedef struct {
-    u32 *mark;
-    s32 size;
-} HeapMark;
-
-extern HeapMark gHeapCheckpoints[8];
-extern s32 D_0023BB20;          /* deepest mark used */
-extern s32 D_0023BB24;          /* most memory taken under one mark */
+#include "gamedecl.h"
+#include "engine_memory_decls.h"
+#include "engine_starting_up_decls.h"
+#include "game.h"
+#include "engine_starting_up_types.h"
+#include "syssave.h"
 
 s32 flGetFrame(u32 *mark);
 #define init_new_game_state func_001AE160 /* the symbol lists' name for it */
 void init_new_game_state(void);
-void func_001B98A0(void);
-void flReleaseFrame(u32 *mark);
+void Build_MakeStamp(void);
 
 /* A simple arena carved from the big block. */
 typedef struct {
@@ -26,98 +21,17 @@ typedef struct {
     u32 size;
     u32 used;
     u32 left;
-} Arena;
+} GameInitArena;
 
-extern Arena gSmallArena;
+extern GameInitArena gSmallArena;
 extern u8 gCharacterPads[8];
-extern char D_00217248[];       /* "Nov 17 2003" */
-extern char D_00217258[];       /* "22:18:28" */
-extern char *D_00217270[12];    /* "Jan" ... "Dec" */
-extern char D_00232020[];       /* "%02d" */
-extern char D_00232028[];       /* "0%s" */
-extern char D_00232030[];       /* "%s" */
-extern char D_00232038[];       /* "%s%s%s%s%s" */
-extern char D_002F87F0[];
-char *strtok(char *s, const char *delim);
-s32 strcmp(const char *a, const char *b);
 extern u8 gUpdatePatch[0x8000];
 extern u8 gUpdatePatchWork[0x8000];
 
-typedef struct {
-    char build[10];     /* "YYMMDDhh" */
-    char version[10];   /* "1000" */
-    s32 unk14;
-} BuildInfo;
-
 extern BuildInfo gUpdatePatchInfo;
-extern char D_00239B90[];       /* "1000" */
-char *strncpy(char *dst, const char *src, u32 n);
 
-/* The game's persistent state (what goes into a save), cleared at start-up. */
-typedef struct {
-    u8 unk0[0x1C];
-    u8 unk1C;
-    u8 playerNo[3];
-    u8 nameCount;               /* 0x20 */
-    u8 unk21[2];
-    u8 unk23;
-    u8 unk24[0x9C - 0x24];
-    char names[1][0x18];        /* 0x9C */
-    u8 unkB4[0x2394 - 0xB4];
-    s32 unk2394;
-    u8 unk2398[0x4078 - 0x2398];
-    s32 unk4078;
-    u8 unk407C[0x4094 - 0x407C];
-    u32 unlocked[(0x4234 - 0x4094) / 4];     /* 0x4094: bit set */
-} GameState;
-
-extern GameState gSystemSave;
-extern s16 D_002167D0[];        /* bits set at start, -1 terminated */
-extern u8 D_00239F58[8];        /* name slots, 0xFF terminated */
-extern char *D_002167B0[];
-extern char D_00231C70[];       /* "%s" */
 extern s16 gFrameCounter;
-extern s16 D_0023BB94;
-extern u32 D_0023BB68[2];       /* heap mark for the game */
 
-typedef struct {
-    u32 a3065D8;
-    u32 a3065DC;
-    u32 a3065E0;
-    u8 pad3065E4[0xc];
-    u32 a3065F0;
-    u32 a3065F4;
-    u32 a3065F8;
-    u32 a3065FC;
-    u32 a306600;
-    u32 a306604;
-    u32 a306608;
-    u32 a30660C;
-    u32 a306610;
-    u32 a306614;
-    u32 a306618;
-    u32 a30661C;
-    u32 a306620;
-    u32 a306624;
-    u32 a306628;
-    u32 a30662C;
-    u32 a306630;
-    u32 a306634;
-    u32 a306638;
-    u32 a30663C;
-    u32 a306640;
-} GameAreas;
-
-extern GameAreas D_003065D8;   /* addresses of the game's memory areas */
-void flSetFPS(s32 wait);
-void set_clay_buffer_address(s32 value);
-
-/* The build-id delimiters " :\t\n" (see func_001B98A0). */
-typedef struct {
-    char s[5];
-} Delims;
-
-extern Delims D_00239FA0;
 
 /* Clears the table of heap checkpoints and its two counters.
    Both games. */
@@ -204,7 +118,7 @@ void empty_leaf_1AF900_preserving_v0(void) {
 /* Sets up the small bump allocator over the given memory range.
    Both games. */
 void initialize_small_unaligned_bump_arena(u32 base, u32 size) {
-    memset(&gSmallArena, 0, sizeof(Arena));
+    memset(&gSmallArena, 0, sizeof(GameInitArena));
     gSmallArena.base = base;
     gSmallArena.size = size;
     gSmallArena.left = size;
@@ -213,7 +127,7 @@ void initialize_small_unaligned_bump_arena(u32 base, u32 size) {
 /* Takes size bytes from the small bump allocator and returns their address, or 0 when it is full.
    Both games. */
 u32 alloc_small_arena_bytes(u32 size) {
-    Arena *a = &gSmallArena;
+    GameInitArena *a = &gSmallArena;
     u32 p = 0;
 
     if (a->left >= size) {
@@ -226,7 +140,7 @@ u32 alloc_small_arena_bytes(u32 size) {
 
 /* Fills a table with 0xFF bytes.
    Both games. */
-void func_001AFB80(void) {
+void CharPads_Clear(void) {
     memset(gCharacterPads, 0xFF, sizeof(gCharacterPads));
 }
 
@@ -241,7 +155,7 @@ s32 func_001A85B0(s32 unused) {
 /* match: the buffers are declared in the order the original's stack holds them. The delimiters are a
    char array initialised with " :\t\n" in the original; its bytes stay in the data assembly (the build takes
    no data from C yet), so they are copied from there as one struct. */
-void func_001B98A0(void) {
+void Build_MakeStamp(void) {
     Delims delim = D_00239FA0;
     char year[8];
     char mon[8];
@@ -253,8 +167,8 @@ void func_001B98A0(void) {
     char day[8];
     char hour[8];
     char minute[8];
-    char date[0x20];
-    char time[0x20];
+    char date[32];
+    char time[32];
     s32 i;
 
     strcpy(date, D_00217248);
@@ -283,9 +197,11 @@ void func_001B98A0(void) {
 
 #pragma push
 #pragma opt_propagation off
+#pragma opt_common_subs off
+/* Clears the update-patch buffers and fills in the build and version text of the patch record.
+   Both games. */
 /* match: common-subexpression removal off, so field addresses are not kept in saved registers.
    Both games. */
-#pragma opt_common_subs off
 void PatchInitCS(void) {
     BuildInfo *info = &gUpdatePatchInfo;
 
@@ -297,7 +213,10 @@ void PatchInitCS(void) {
 }
 #pragma pop
 
-#ifdef NON_MATCHING   /* not matching: register use or instruction order differ; same calls, offsets and constants */
+/* 16 words off: the table D_002167D0's address and the bit number swap a0 and a1 (the original keeps the table in a0
+   and the 0x23 byte in a1). Four store orders (24), declaration orders, a SystemSave pointer, 4 builds x -O3/-O4: 16
+   or worse. */
+#ifdef NON_MATCHING
 /* Clears the game state and sets the starting flags of a new game.
    File 1 only. */
 void init_new_game_state(void) {
@@ -306,53 +225,39 @@ void init_new_game_state(void) {
     s32 n;
     u8 slot;
 
-    memset(&gSystemSave, 0, sizeof(GameState));
-    gSystemSave.unk1C = 1;
-    gSystemSave.unk4078 |= 1;
-    gSystemSave.unk2394 |= 1;
-    gSystemSave.unk23 |= 3;
+    memset(&gSystemSave, 0, sizeof(SystemSave));
+    gSystemSave.unk4[0x18] = 1;
+    gSystemSave.file[1].unk1CC8[0] |= 1;
+    gSystemSave.file[0].unk1CC8[0] |= 1;
+    gSystemSave.unk4[0x1F] |= 3;
     for (i = 0; (bit = D_002167D0[i]) != -1; i++) {
-        gSystemSave.unlocked[bit >> 5] |= 1 << (bit & 0x1F);
+        gSystemSave.unk4094[bit >> 5] |= 1 << (bit & 0x1F);
     }
     for (n = 0; (slot = D_00239F58[n]) != 0xFF; n++) {
         sprintf(gSystemSave.names[slot], D_00231C70, D_002167B0[n]);
     }
-    gSystemSave.nameCount = n;
+    gSystemSave.unk4[0x1C] = n;
 }
 #endif
 
 #ifdef VERSION_F2
-/* File 2 keeps some of the area addresses with the options and the rest in a block of their own. */
-extern u32 D_003137F8[];
 extern u32 gOptionsWorkMemory[];
-extern u32 D_00313800[];
-extern u32 D_00313844[];
 extern u32 D_00306618[];
-extern u32 D_0030661C[];
 extern u32 D_003065F4[];
 extern u32 D_003065FC[];
 extern u32 D_0030662C[];
 extern u32 D_0030663C[];
 extern u32 D_0030660C[];
 extern u32 D_003065F8[];
-extern u32 D_00313830[];
 extern u32 D_00306640[];
 extern u32 D_00306608[];
-extern u32 D_00313848[];
-extern u32 D_00306634[];
 extern u32 D_00306638[];
-extern u32 D_00313840[];
 extern u32 D_0031383C[];
-extern u32 D_0031388C[];
-extern u32 D_003065F0[];
-extern u32 D_00313824[];
-extern u32 D_00313820[];
 extern u32 gDictionaryBuffer[];
-extern u32 D_0024AD70[2];       /* heap mark for the game */
 void func_001A8A90(s32 a);
 void reset_session_state(void);
 void func_001AF180(void);
-void func_001AEFE0(s32 wait);
+void Options_SetFrameWait(s32 wait);
 void func_001A0990(s32 value);
 void func_001AC0C0(void);
 void start_new_game_state(void);      /* new game state (init_new_game_state in File 1) */
@@ -362,11 +267,11 @@ void start_new_game_state(void);      /* new game state (init_new_game_state in 
 void allocate_game_system_memory(void) {
     func_001A8A90(0);
     gFrameCounter = 0;
-    func_001AFB80();
+    CharPads_Clear();
     reset_session_state();
     D_0023BB94 = 0;
     func_001AF180();
-    func_001AEFE0(1);
+    Options_SetFrameWait(1);
     push_front_arena_checkpoint(D_0024AD70);
     D_00313800[0] = alloc_front_arena_bytes(0x5C0000);
     memset((void *)D_00313800[0], 0, 0x5C0000);
@@ -397,7 +302,7 @@ void allocate_game_system_memory(void) {
     D_00313820[0] = D_003065F0[0] + 0x180000;
     gDictionaryBuffer[0] = ((u32)malloc(0x110000 + 0x3F) + 0x3F) & ~0x3F;
     start_new_game_state();
-    func_001B98A0();
+    Build_MakeStamp();
     PatchInitCS();
     func_001AC0C0();
 }
@@ -407,7 +312,7 @@ void allocate_game_system_memory(void) {
 void allocate_game_system_memory(void) {
     func_001A85B0(0);
     gFrameCounter = 0;
-    func_001AFB80();
+    CharPads_Clear();
     clear_session_settings();
     D_0023BB94 = 0;
     empty_leaf_1AF900_preserving_v0();
@@ -441,7 +346,7 @@ void allocate_game_system_memory(void) {
     D_003065D8.a306630 = ((u32)malloc(0x110000 + 0x3F) + 0x3F) & ~0x3F;
     D_003065D8.a306620 = (u32)((u8 *)D_003065D8.a306610 + 0x18000);
     init_new_game_state();
-    func_001B98A0();
+    Build_MakeStamp();
     PatchInitCS();
 }
 #endif

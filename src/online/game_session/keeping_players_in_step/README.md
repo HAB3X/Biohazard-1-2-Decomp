@@ -24,7 +24,6 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Enemy_PublishNetMessage` | Sends the message at gNetMsg to the other players, when the enemy is ours to run: with its owner-check flag set (unknown, see unknowns.tsv) we must own the ... |
-| `Enemy_FindNextRouteDoorPose` | When the enemy's route of rooms leads out of the room it is in, gives the door it takes, and the frame and place to go through it from, and returns 1; 0 ... |
 
 ### [enemy_messages.c](enemy_messages.c)
 
@@ -80,6 +79,12 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Enemy_WriteGoalStepMsg90` | Message 90, write: as Enemy_WriteGoalMsg30, and also puts the enemy's step in the message |
 | `Enemy_SetTargetByIdF2` | File 2's copy of Enemy_SetTargetById |
 
+### [init_sixteen_model_work_records.c](init_sixteen_model_work_records.c)
+
+| Function | What it does |
+|---|---|
+| `init_sixteen_model_work_records` | Clears the 16 extra actors a message uses (each one a full actor record, type 10) and points the message's actor list at them; it does nothing while the ... |
+
 ### [item_remove_message_f2.c](item_remove_message_f2.c)
 
 **File 2 only.**
@@ -94,7 +99,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Licker_CheckSavedPose` | Tells whether a licker can glide to the pose another player sent: it has one in action 1 with an allowed step and is more than 10 and less than 500 units away |
 | `Licker_EnterStep15` | Puts the licker in step 0x15 of action 1 without saving where it starts |
-| `start_substate_a1_and_publish_related_actor_request_candidate` | Starts a request between two actors: the first goes into step 0xA1 of action 1 (sub-step 2 when the other is an NPC), the request is recorded on both and the ... |
+| `Char_StartJointAction` | Starts a request between two actors: the first goes into step 0xA1 of action 1 (sub-step 2 when the other is an NPC), the request is recorded on both and the ... |
 
 Drafts that do not match the game yet: `Char_PickPlayerToHelp`.
 
@@ -107,11 +112,5 @@ Drafts that do not match the game yet: `Char_PickPlayerToHelp`.
 | `Licker_CheckSavedPose` | Tells whether a licker can glide to the pose another player sent: it has one in action 1 with step 0 to 10 and is more than 10 and less than 500 units away |
 | `Reaction2B_EnterStepB9` | Reaction 0x2B: puts the character in step 0xB9 of action 1, saves where it starts, picks a random variant and sends its state to the other players |
 | `Scr_EndIfF2` | Scr_EndIfF2: room script command end if |
-
-### [online_2.c](online_2.c)
-
-| Function | What it does |
-|---|---|
-| `initialize_sixteen_category_ten_model_work_records_when_session_gate_enabled` | Clears the 16 extra actors a message uses (each one a full actor record, type 10) and points the message's actor list at them; it does nothing while the ... |
 
 Made by `tools/signs.py`.

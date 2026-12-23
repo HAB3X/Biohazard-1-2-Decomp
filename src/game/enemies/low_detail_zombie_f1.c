@@ -28,7 +28,7 @@ void Crowd_PickRandomPointAhead(s32 heading, f32 *out, f32 radius) {
     v[2] = 0.0f;
     v[0] = 0.0f;
     v[2] = (radius * (f32)(random_number(1) % 70 + 30)) / 100.0f;
-    func_00340310(0, heading, 0, (Mat44 *)m);
+    Mtx_SetAngles(0, heading, 0, (Mat44 *)m);
     flvecApplyMat33(out, v, m);
 }
 
@@ -67,7 +67,7 @@ void LowZombie_UpdateCrowd(Enemy *t) {
             D_00710880[t->crowdFirst + part] = e->heading;
             e->timer = ((random_number(1) & 0xFFFF) % 10) * 20 + 300;
             Crowd_PickRandomPointAhead(e->heading, &e->goalPos.x, 250.0f);
-            func_003404F0(&e->goalPos.x, &e->goalPos.x, &e->homePos.x);
+            Vec3_Add(&e->goalPos.x, &e->goalPos.x, &e->homePos.x);
         }
         t->crowdCount = i;
         break;

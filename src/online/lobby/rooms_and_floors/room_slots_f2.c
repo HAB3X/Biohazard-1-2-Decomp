@@ -5,39 +5,22 @@
 #include "netwk_front.h"
 #include "netwk_widget.h"
 #include "netwk_f2.h"
+#include "collection_f2.h"
+#include "engine_maths_decls.h"
+#include "online_lobby_menus_decls.h"
+#include "gamedecl.h"
+#include "lobby_rooms_and_floors_f2_decls.h"
+#include "room_slots_f2_decls.h"
 #define NULL 0
 
-extern s8 gNetFront[];
-extern u8 D_0062E235[], D_0062EE35[];
-extern u16 D_0062E682[];
-extern s16 D_0062E322[], D_0062E234[];
-extern s8 D_0062E24A[][4], D_0062E24B[][4];
-extern u8 D_0062E24C[][4];
-extern u16 f2_D_005EBF90[][2], D_005EBF92[][2], D_005EBFA0[];
-extern u16 D_005EBFAE[];
-extern char D_005FD340[], D_005FD348[];  /* "%s%s", "№%02d" ("No.%02d") */
-extern char **D_005DCED8[];
-extern char *D_005DE358[];
-extern f32 kTwoPi;           /* match: the float literal in small data, kept as data */
-
-NetWidget *allocate_first_free_overlay_callback(void);
 void release_overlay_callback_record(void);
-void ui_task_anim_reset(NetWidget *);
-void ui_draw_set_size(s32);
-void ui_draw_set_color(s32);
-void draw_lobby_text(s32 x, s32 y, s8 align, void *s);
-int sprintf(char *, const char *, ...);
-char *get_scenario_name(u8);
-char *get_alternate_character_name(s32);
-s32 lookup_id_to_index(u8);
-f32 flSin(f32);
 void RoomSlots_Blink(NetWidget *w);
 
 /* Widget task: draws the heading and the chosen member's name (with its title), until
    the screen closes it.
    File 2 only. */
 void RoomSlots_DrawMember(NetWidget *w) {
-    char buf[0x80];
+    char buf[128];
 
     if (*(u8 *)w->unk10 != 0) {
         ui_draw_set_size(0x12);
@@ -110,10 +93,10 @@ void RoomSlots_DrawBlinkMark(NetWidget *w) {
     }
 }
 
-#ifdef NON_MATCHING   /* the picture numbers are copied through a pointer in the original; 2 instructions more here */
-/* the slots' three picture numbers, as the data at f2_D_0024AB18 holds them (6 bytes) */
-typedef struct { u16 unk[3]; } F2SlotPics;
-extern F2SlotPics f2_D_0024AB18;
+#ifdef NON_MATCHING   /* 6 words, registers only: the original holds the 1 in v1 and i * 2 in a1, here the other way.
+   Also tried: all 24 orders of the four stores, a cast view of pics, declaration orders.
+   2026-12-23: chained stores of the 1 (both orders), a byte view of pics, a pic local, (&pics)->: 6 each.
+   ng-rest: one counter (i) for both loops, the row read before the picture, the task stored first: 6, 14, 8 */
 void RoomSlots_DrawSlot(NetWidget *w);
 void RoomSlots_DrawCount(NetWidget *w);
 
@@ -129,7 +112,7 @@ void RoomSlots_Build(void) {
     if (D_0062EE35[0] == 0) {
         D_0062EE35[0] = 1;
         for (i = 0; i < 3; i++) {
-            w = allocate_first_free_overlay_callback();
+            w = (NetWidget *)allocate_first_free_overlay_callback();
             if (w == NULL) {
                 return;
             }
@@ -143,7 +126,7 @@ void RoomSlots_Build(void) {
             w->unk3 = i;
         }
         for (j = 0; j < 2; j++) {
-            w = allocate_first_free_overlay_callback();
+            w = (NetWidget *)allocate_first_free_overlay_callback();
             if (w == NULL) {
                 return;
             }
@@ -187,7 +170,7 @@ void RoomSlots_DrawSlot(NetWidget *w) {
 /* Widget task of the slot counts: widget 0 marks the next free place, widget 1 prints the count.
    File 2 only. */
 void RoomSlots_DrawCount(NetWidget *w) {
-    char buf[0x80];
+    char buf[128];
 
     if (D_0062E235[0] != 0) {
         D_0062EE35[0] = 0;

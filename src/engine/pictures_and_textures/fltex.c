@@ -9,47 +9,26 @@
    and vr01.c. */
 #include "fltex.h"
 #include "sce.h"
+#include "engine_maths_decls.h"
+#include "engine_pictures_and_textures_decls.h"
 
 typedef struct DmaQueue DmaQueue;
 extern DmaQueue flPs2VIF1Control;
-extern s32 gTexCount;      /* textures registered */
-extern s32 gPalCount;      /* palettes registered */
-extern s32 gVramNodeCount;      /* VRAM nodes in use */
 
-s32 flPS2GetSystemMemoryHandle(u32 size, s32 unused);
 u32 flPS2GetSystemBuffAdrs(s32 handle);
-u32 flPS2GetSystemTmpBuff(u32 size, s32 align);
 s32 DmaQueue_AddChain(s32 mode, u32 entry, u32 *tag, DmaQueue *q);
 s32 flLogOut(const char *fmt, ...);
-void flPS2Conv4_8_32(s32 w, s32 h, u8 *src, u8 *dst, s32 is8bit);
 
-u128 *flPS2DmaAddRefTag(u128 *p, s32 qwc, u32 addr, s32 irq);
-u128 *flPS2DmaAddRefeTag(u128 *p, s32 qwc, u32 addr, s32 irq);
-u32 *flPS2DmaAddEndTag(u32 *tag, s32 qwc, s32 irq, s32 unused);
-u128 *Dma_BuildLoadImage(u128 *p, s32 irq, u32 src, u32 size, s16 dbp, s16 dbw, s16 psm, s16 dsax, s16 dsay, s16 w,
-                         s16 h);
-void Dma_BuildTexFlushPacket(u128 *p, s32 irq);
+void flPS2VIF1MakeEndLoadImage(u128 *p, s32 irq);
 void flMemcpy(void *dst, void *src, u32 size);
-s16 flPS2GetTextureBuffWidth(s16 n);
-s32 flPS2GetTextureSize(s32 psm, s16 w, s16 h, s32 mips);
 s32 flPS2GetTextureInfoFromContext(PixFormat *fmt, s32 mips, s32 handle, u32 owner);
-s32 flPS2GetPaletteInfoFromContext(PixFormat *fmt, s32 handle, u32 owner);
-s16 Tex_LevelVram(FlTexture *t, u32 mip);
-void flPS2VramTrans(FlTexture *t);
-FlVramNode *flPS2PullVramWork(void);
-void flPS2ChainVramWork(FlVramNode *after, FlVramNode *node);
 s32 flPS2AddVramList(FlVramNode *after, FlTexture *t);
 FlVramNode *flPS2SearchVramSpace(s16 size, s16 align);
-s32 flPS2CreateTextureHandle(s32 handle, u32 owner);
-s32 flPS2CreatePaletteHandle(s32 handle, u32 owner);
+s32 flPS2CreateTextureHandle(u32 th, u32 flag);
 
 /* --- DMA/VIF/GIF packet pieces --- */
 
-s32 flPS2DeleteVramList(FlTexture *t);
 s32 flPS2ReleaseSystemMemory(s32 handle);
-s32 flPS2DmaTerminate(void);
-void flPS2PushVramWork(FlVramNode *e);
-extern void *gMotionData;
 
 /* DMA cnt tag: qwc quadwords follow.
    Both games. */
@@ -67,7 +46,7 @@ u128 *flPS2DmaAddCntTag(u128 *p, s32 qwc, s32 irq, s32 unused) {
    DMA next tag: qwc quadwords follow, then the chain goes on at next.
    Both games. */
 // src: MH1 0x0016D9F0
-u128 *flPS2DmaAddNextTag(u128 *p, s32 qwc, u128 *next, s32 irq) {
+u128 *flPS2DmaAddNextTag(u128 *p, s32 qwc, u128 *next, s32 irq, s32 unused) {
     u32 addr = (u32)next & 0x0FFFFFFF;
     u32 spr = 0;
 
@@ -87,7 +66,7 @@ u128 *flPS2DmaAddNextTag(u128 *p, s32 qwc, u128 *next, s32 irq) {
    DMA call tag: qwc quadwords follow, then the chain at addr runs and comes back.
    Both games. */
 // src: MH1 0x0016DB00
-u128 *flPS2DmaAddCallTag(u128 *p, s32 qwc, u32 addr, s32 irq) {
+u128 *flPS2DmaAddCallTag(u128 *p, s32 qwc, u32 addr, s32 irq, s32 unused) {
     u32 a = addr & 0x0FFFFFFF;
     u32 spr = 0;
 
@@ -201,7 +180,7 @@ s32 Tex_FindFree(void) {
     s32 i;
 
     for (i = 0; i < 256; i++) {
-        if (!flTexture[i].used) {
+        if (!flTexture[i].be_flag) {
             break;
         }
     }
@@ -220,13 +199,13 @@ s32 flReleaseTextureHandle(u32 tex) {
     if (tex > 0x100) {
         return 0;
     }
-    if (t->used == 0) {
+    if (t->be_flag == 0) {
         return 0;
     }
     flPS2DmaTerminate();
     flPS2DeleteVramList(t);
-    if (t->mem != 0) {
-        flPS2ReleaseSystemMemory(t->mem);
+    if (t->mem_handle != 0) {
+        flPS2ReleaseSystemMemory(t->mem_handle);
     }
     flMemset(t, 0, sizeof(FlTexture));
     gTexCount--;
@@ -245,13 +224,13 @@ s32 flReleasePaletteHandle(u32 pal) {
     if (pal > 0x100) {
         return 0;
     }
-    if (t->used == 0) {
+    if (t->be_flag == 0) {
         return 0;
     }
     flPS2DmaTerminate();
     flPS2DeleteVramList(t);
-    if (t->mem != 0) {
-        flPS2ReleaseSystemMemory(t->mem);
+    if (t->mem_handle != 0) {
+        flPS2ReleaseSystemMemory(t->mem_handle);
     }
     flMemset(t, 0, sizeof(FlTexture));
     gPalCount--;
@@ -265,7 +244,7 @@ s32 Pal_FindFree(void) {
     s32 i;
 
     for (i = 0; i < 256; i++) {
-        if (!gPalRecs[i].used) {
+        if (!gPalRecs[i].be_flag) {
             break;
         }
     }
@@ -282,7 +261,7 @@ s16 flPS2GetTextureVramBlock(FlTexture *t) {
     s16 n;
     u32 i;
 
-    switch (t->psm) {
+    switch (t->format) {
     case PSMCT32:
     case PSMCT24:
         pw = 0x40;
@@ -302,10 +281,10 @@ s16 flPS2GetTextureVramBlock(FlTexture *t) {
         ph = 0x80;
         break;
     }
-    w = t->w;
-    h = t->h;
+    w = t->width;
+    h = t->height;
     n = 0;
-    for (i = 0; i < t->mips; i++) {
+    for (i = 0; i < t->tex_num; i++) {
         n += (((w + pw - 1) / pw) * ((h + ph - 1) / ph)) << 5;
         w >>= 1;
         h >>= 1;
@@ -318,10 +297,10 @@ s16 flPS2GetTextureVramBlock(FlTexture *t) {
    Both games. */
 // src: MH1 0x0018A490
 s16 flPS2GetPaletteVramBlock(FlTexture *t) {
-    if (t->h == 1) {
+    if (t->height == 1) {
         return 2;
     }
-    switch (t->psm) {
+    switch (t->format) {
     case PSMCT32:
     case PSMCT24:
         return 4;
@@ -347,8 +326,8 @@ s32 flPS2GetVramFreeArea(s32 *handles, s32 n) {
         h = *handles++;
         if ((h & 0xFFFF) != 0) {
             t = &flTexture[(h & 0xFFFF) - 1];
-            if (!t->inVram) {
-                at = flPS2SearchVramSpace(t->blocks, t->align);
+            if (!t->vram_on_flag) {
+                at = flPS2SearchVramSpace(t->block_size, t->block_align);
                 if (at == (FlVramNode *)-1) {
                     return 0;
                 }
@@ -360,8 +339,8 @@ s32 flPS2GetVramFreeArea(s32 *handles, s32 n) {
         c = (u32)(h & 0xFFFF0000) >> 16;
         if (c != 0) {
             t = &gPalRecs[c - 1];
-            if (!t->inVram) {
-                at = flPS2SearchVramSpace(t->blocks, t->align);
+            if (!t->vram_on_flag) {
+                at = flPS2SearchVramSpace(t->block_size, t->block_align);
                 if (at == (FlVramNode *)-1) {
                     return 0;
                 }
@@ -379,11 +358,11 @@ s32 flPS2GetVramFreeArea(s32 *handles, s32 n) {
 s32 flRetrieveTextureInfo(PixFormat *fmt, s32 handle) {
     FlTexture *t = &flTexture[(handle & 0xFFFF) - 1];
 
-    fmt->width = t->w;
-    fmt->height = t->h;
-    fmt->bpp = t->bpp;
+    fmt->width = t->width;
+    fmt->height = t->height;
+    fmt->bpp = t->bitdepth;
     fmt->pitch = fmt->width * fmt->bpp;
-    switch (t->psm) {
+    switch (t->format) {
     case PSMCT32:
         fmt->r.bits = 8;
         fmt->r.shift = 16;
@@ -487,8 +466,8 @@ s32 flPS2ReloadTexture(s32 n, s32 *handles) {
                 }
                 t = pal;
             }
-            if (!t->inVram) {
-                at = flPS2SearchVramSpace(t->blocks, t->align);
+            if (!t->vram_on_flag) {
+                at = flPS2SearchVramSpace(t->block_size, t->block_align);
                 if (at != (FlVramNode *)-1) {
                     flPS2AddVramList(at, t);
                 } else {
@@ -505,7 +484,7 @@ s32 flPS2ReloadTexture(s32 n, s32 *handles) {
     }
     if (last != NULL) {
         p = (u128 *)flPS2GetSystemTmpBuff(flPS2VIF1CalcEndLoadImageSize(0), 0x10);
-        Dma_BuildTexFlushPacket(p, 1);
+        flPS2VIF1MakeEndLoadImage(p, 1);
         DmaQueue_AddChain(0, (u32)p & 0x0FFFFFFF, (u32 *)p, &flPs2VIF1Control);
     }
     return count;
@@ -540,12 +519,12 @@ s32 flReleasePaletteHandle_NOWAITDMA(u32 pal) {
     if (pal > 0x100) {
         return 0;
     }
-    if (t->used == 0) {
+    if (t->be_flag == 0) {
         return 0;
     }
     flPS2DeleteVramList(t);
-    if (t->mem != 0) {
-        flPS2ReleaseSystemMemory(t->mem);
+    if (t->mem_handle != 0) {
+        flPS2ReleaseSystemMemory(t->mem_handle);
     }
     flMemset(t, 0, sizeof(FlTexture));
     gPalCount--;
@@ -553,7 +532,6 @@ s32 flReleasePaletteHandle_NOWAITDMA(u32 pal) {
 }
 
 s32 read_bmp_header(PixFormat *fmt, u8 *bmp);   /* the pixel format of a BMP file */
-u8 *plBMPGetPixelAddressFromImage(u8 *bmp);
 
 /* A texture from a 24-bit BMP file in memory (stored bottom-up, B G R); 0 for any other depth.
    Both games. */
@@ -578,8 +556,8 @@ u32 flCreateTextureFromBMP_mem(u8 *bmp, u32 flag) {
         return 0;
     }
     flPS2GetTextureInfoFromContext(&fmt, 1, th, flag);
-    t->mem = flPS2GetSystemMemoryHandle(t->size, 2);
-    dst = (u8 *)flPS2GetSystemBuffAdrs(t->mem);
+    t->mem_handle = flPS2GetSystemMemoryHandle(t->size, 2);
+    dst = (u8 *)flPS2GetSystemBuffAdrs(t->mem_handle);
     keep = plBMPGetPixelAddressFromImage(bmp);
     switch (fmt.bpp) {
     case 3:
@@ -605,7 +583,6 @@ u32 flCreateTextureFromBMP_mem(u8 *bmp, u32 flag) {
 s32 flPS2ConvertContext(PixFormat *lpSrc, PixFormat *lpDst, u32 direction, u32 type);
 
 char *mflTemporaryUse(s32 size);
-extern char gTextureBitDepthMsg[];   /* "Not supported texture bit depth @flPS2ConvertTextureFromContext" */
 
 /* flPS2ConvertTextureFromContext: Capcom's PS2 hardware code, convert texture from context.
    Fills the texture's pixel memory from the pixel format of each of its mipmap levels, converting the pixels to the
@@ -620,23 +597,23 @@ s32 flPS2ConvertTextureFromContext(PixFormat *lpcontext, FlTexture *t, u32 type)
     u8 *dst_ptr;
     s32 tex_size;
 
-    t->mem = flPS2GetSystemMemoryHandle(t->size, 2);
-    dst_ptr = (u8 *)flPS2GetSystemBuffAdrs(t->mem);
+    t->mem_handle = flPS2GetSystemMemoryHandle(t->size, 2);
+    dst_ptr = (u8 *)flPS2GetSystemBuffAdrs(t->mem_handle);
     tcon.bpp = lpcontext->bpp;
     tcon.flags = lpcontext->flags;
-    dw = t->w;
-    dh = t->h;
-    for (lp0 = 0; lp0 < t->mips; lp0++) {
+    dw = t->width;
+    dh = t->height;
+    for (lp0 = 0; lp0 < t->tex_num; lp0++) {
         tcon.width = dw;
         tcon.height = dh;
         tcon.pitch = tcon.width * tcon.bpp;
-        switch (t->psm) {
+        switch (t->format) {
         default:
             flLogOut(gTextureBitDepthMsg);
             break;
         case 0x14:
             tex_size = (dw * dh) >> 1;
-            if (t->swizzled == 0) {
+            if (t->dma_type == 0) {
                 flMemcpy(dst_ptr, lpcontext->pixels, t->size);
             } else {
                 tcon.pixels = mflTemporaryUse(tex_size);
@@ -646,7 +623,7 @@ s32 flPS2ConvertTextureFromContext(PixFormat *lpcontext, FlTexture *t, u32 type)
             break;
         case 0x13:
             tex_size = dw * dh;
-            if (t->swizzled == 0) {
+            if (t->dma_type == 0) {
                 flMemcpy(dst_ptr, lpcontext->pixels, t->size);
             } else {
                 tcon.pixels = mflTemporaryUse(tex_size);
@@ -721,8 +698,6 @@ s32 flPS2ConvertTextureFromContext(PixFormat *lpcontext, FlTexture *t, u32 type)
     }
     return 1;
 }
-
-extern u8 gPaletteEntryOrder[32];   /* a 256-colour palette's entry order in GS memory (CSM1) */
 
 /* flPS2ConvertContext: Capcom's PS2 hardware code, convert context.
    Converts a context's pixels to another's format: direction 0 to GS alpha (0-0x80), else back;

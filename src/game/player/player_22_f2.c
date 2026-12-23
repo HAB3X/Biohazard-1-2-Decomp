@@ -16,24 +16,15 @@
 #include "model.h"
 #include "enemy.h"
 #include "thing.h"
+#include "gamma_hunter_f1.h"
+#include "caterpillar_init_f1.h"
+#include "shared_decls.h"
+#include "game_player_f2_decls.h"
+#include "player_22_f2_decls.h"
 
 #define CUR (*(u8 *)0x491291)
 
-extern s32 gScriptIfDepth[];
-extern u16 D_003065B2[];
 s32 Char_IsOutOfGame(DrawObjFull *p, s32 a);
-extern DrawObjFull gPlayers[];
-extern s8 D_0023BE14;
-
-extern u8 D_00750000[][5];
-extern u8 D_007501F0[][5];
-extern s16 D_24B2D0;
-extern s16 D_24B2F8;
-extern s16 D_0071A0A4[][3];
-void initialize_unmarked_bank_tracks_from_slot_selected_six_byte_motion_record_candidate(Thing *t, s16 motion,
-    s32 blend, f32 start);
-void activate_actor_animation_track_banks(Thing *t);
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
 
 /* Op 0x156 (File 2): as File 1's, with one more test: 8 passes when the player is in the game and the room that
    D_003065B2 names is args[3], else it falls into test 4; test 6 reads status bit 0x40 where File 1 reads 0x20.
@@ -142,27 +133,27 @@ s32 Scr_IfPlayerTestF2(u32 *args) {
    GMutant_SetMotion with the tables D_0071A0A4 and D_00750000.
    File 2 only. */
 void func_00701F10(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
-    if (((DrawObjFull *)t)->unk1F2 != D_0071A0A4[motion][0]) {
+    if (((DrawObjFull *)t)->motionTracks[0].motion != D_0071A0A4[motion][0]) {
         for (D_24B2D0 = 0; D_24B2D0 < t->anims->per; D_24B2D0++) {
             t->layers[D_24B2D0].unk10[0xB] = D_00750000[set][D_24B2D0];
         }
-        initialize_unmarked_bank_tracks_from_slot_selected_six_byte_motion_record_candidate(t, motion, blend, start);
-        activate_actor_animation_track_banks(t);
+        start_motion_on_unmarked_tracks(t, motion, blend, start);
+        Actor_SetTrackRestartMarks(t);
     } else {
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
     }
 }
 
 /* Same as func_00701F10 with the layer table D_007501F0.
    File 2 only. */
 void func_00708360(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
-    if (((DrawObjFull *)t)->unk1F2 != D_0071A0A4[motion][0]) {
+    if (((DrawObjFull *)t)->motionTracks[0].motion != D_0071A0A4[motion][0]) {
         for (D_24B2F8 = 0; D_24B2F8 < t->anims->per; D_24B2F8++) {
             t->layers[D_24B2F8].unk10[0xB] = D_007501F0[set][D_24B2F8];
         }
-        initialize_unmarked_bank_tracks_from_slot_selected_six_byte_motion_record_candidate(t, motion, blend, start);
-        activate_actor_animation_track_banks(t);
+        start_motion_on_unmarked_tracks(t, motion, blend, start);
+        Actor_SetTrackRestartMarks(t);
     } else {
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
     }
 }

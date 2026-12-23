@@ -1,55 +1,38 @@
 /* FILE 2 ONLY | engine > starting up > boot_f2.c */
 /* The main program, File 2: the boot sequence's step. File 1's run_boot_sequence (boottask.c) has other states; File 2
    first asks check_first_pad_ready for the first screen and waits in state 11 when no DualShock 2 is in the first port.
-   File 2's run_boot_step reaches this through func_001BC6C0 (not_sorted_yet/stubs_f2.c). */
+   File 2's run_boot_step reaches this through Boot_RunStep (not_sorted_yet/stubs_f2.c). */
 #include "task.h"
+#include "actor_step.h"
+#include "prompt_wait_step.h"
+#include "engine_controllers_and_keyboard_decls.h"
+#include "engine_decls.h"
+#include "engine_files_and_disc_decls.h"
+#include "engine_memory_cards_decls.h"
+#include "engine_starting_up_decls.h"
+#include "collection_f2.h"
+#include "src/engine/memory_cards/save_work.h"
+#include "src/game/game_flow/room_change/game_phases.h"
+#include "engine_drawing_decls.h"
+#include "menus_collection_f2_decls.h"
 
-void Tsk_Execute(void (*fn)(Task *), s16 slot);
-void register_unique_render_callback_up(void (*fn)(void));
-void unregister_render_callback(void (*fn)(void));
-void init_transition_frontend(void);
-void Backdrop_DrawBarsAndFade(void);
-void AreaFade_ResetAndClearPause(void);
-void start_front_end_task(void);
-void remove_resident_callback_slot(s16 slot);
-void run_vibration_task(Task *t);
 void clear_four_option_pairs(void);
-void func_001BBFB0(void);
+void Boot_DrawNotice(void);
 void draw_text_list_fixed_lines(void);
-void start_session_options(void);
-void AreaFade_Start(s32 id);
-void func_001BC1A0(void);
+void DataCheck_Reset(void);
 void build_update_patch_buffers_once(void);
 s32 check_first_pad_ready(Task *t);
 s32 pad0_is_dualshock2(void);
-s32 run_hdd_check_screen(Task *t);
-s32 func_001C2E20(Task *t);
-s32 func_001DBDC0(Task *t);
-void func_001C2A50(s32 a, s32 b);
-extern s32 D_0024ADC0;
-extern s16 D_00313884[];
-extern s32 gCtrl[];
+s32 SaveScreen_RunF2(Task *t);
 
-extern s32 D_0021CC10[2][5];    /* two sprite descriptions */
-void draw_transition_panel_10(void);
-s32 rescache_lookup_current(s32 id);
-void begin_render_pass_once(void);
-void flSetRenderState(s32 cmd, u32 arg);
 s32 flReloadTexture(s32 n, s32 *handles);
-void set_blend_mode(s32 a, s32 b);
-s32 Sprite2D_DrawTexRectScreen();
 char **get_violence_warning_text(void);
-void set_font_square_size(s32 size);
-void set_active_font_palette_index(s32 index);
-void set_active_font_packed_rgba(s32 rgba);
 s32 measure_text_width(char *text);
-void set_active_font_cursor_xy(s32 x, s32 y);
-void draw_text_at_cursor(char *text);
 
 /* Draws the boot notice of the screen D_00313884 names: its picture and, for screen 3, its lines of text centred
    on the screen.
    File 2 only. */
-void func_001BBFB0(void) {
+void Boot_DrawNotice(void) {
     s32 tex;
     s32 screen = D_00313884[0];
     s32 second;
@@ -108,7 +91,7 @@ void func_001BBFB0(void) {
 
 /* Steps the boot sequence through its screens and fades.
    File 2 only. */
-void boot_sequence_step(Task *t) {
+void Boot_SequenceStep(Task *t) {
     s8 r;
 
     switch (t->sub) {
@@ -124,7 +107,7 @@ void boot_sequence_step(Task *t) {
                 t->sub++;
                 init_transition_frontend();
                 clear_four_option_pairs();
-                register_unique_render_callback_up(func_001BBFB0);
+                register_unique_render_callback_up(Boot_DrawNotice);
                 register_unique_render_callback_up(Backdrop_DrawBarsAndFade);
             }
         }
@@ -141,12 +124,12 @@ void boot_sequence_step(Task *t) {
         if (t->count != 0) {
             t->count--;
         } else {
-            func_001C2A50(0, 0);
+            Card_SetUpScreenF2(0, 0);
             t->sub = 3;
         }
         break;
     case 3:
-        if (func_001C2E20(t) == 0) {
+        if (SaveScreen_RunF2(t) == 0) {
             t->count = 0x14;
             AreaFade_Start(7);
             t->sub++;
@@ -160,7 +143,7 @@ void boot_sequence_step(Task *t) {
         }
         break;
     case 5:
-        func_001BC1A0();
+        DataCheck_Reset();
         D_0024ADC0 = 0;
         t->sub++;
         D_00313884[0] = 3;
@@ -212,10 +195,10 @@ void boot_sequence_step(Task *t) {
             build_update_patch_buffers_once();
             return;
         }
-        unregister_render_callback(func_001BBFB0);
+        unregister_render_callback(Boot_DrawNotice);
         unregister_render_callback(Backdrop_DrawBarsAndFade);
         start_session_options();
-        AreaFade_ResetAndClearPause();
+        Fade_ResetAll();
         start_front_end_task();
         remove_resident_callback_slot(0);
         break;
@@ -231,7 +214,7 @@ void boot_sequence_step(Task *t) {
             clear_four_option_pairs();
             init_transition_frontend();
             unregister_render_callback(draw_text_list_fixed_lines);
-            register_unique_render_callback_up(func_001BBFB0);
+            register_unique_render_callback_up(Boot_DrawNotice);
             register_unique_render_callback_up(Backdrop_DrawBarsAndFade);
         } else if (pad0_is_dualshock2() == 0) {
             t->count = 0;

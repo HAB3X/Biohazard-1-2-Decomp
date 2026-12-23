@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0 -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > rcom > copy in netdnas > rcom_extra_dirstr.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > rcom_extra_dirstr.c */
 /* netdnas: the BER and DER handlers of the ASN.1 DirectoryString choice, from the RSA RCOM library (the bodies are the
    library's own). The four type names the handlers copy into the error field are the strings of the overlay's data, so
    they are named by address here rather than written as literals. */

@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > sslc > crypto > ex_data_crypto_get_ex_new_index.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > sslc > crypto > ex_data_crypto_get_ex_new_index.c */
 /* NETHTTP.BIN: RSA SSL-C 2.1.0, its crypto library (ex_data.c).
    CRYPTO_get_ex_new_index and CRYPTO_set_ex_data: registering extra-data functions and storing a value in an
    object's slot. */

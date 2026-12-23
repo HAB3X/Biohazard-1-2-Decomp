@@ -1,5 +1,6 @@
 /* FILE 1 ONLY | game > scripts > scripts_12_f1.c */
-/* Scripts. */
+/* Room script ops on players and zones (a player's end state, a byte in every player, kind 5 zones, a flag
+   when someone holds an item) and a scripted actor's motion step. */
 
 #include "common.h"
 #include "ver.h"
@@ -14,6 +15,16 @@
 #include "script.h"
 #include "message.h"
 #include "job.h"
+#include "effect.h"
+#include "actor_steps_f2.h"
+#include "caterpillar_init_f1.h"
+#include "collection_f2.h"
+#include "game_phases_decls.h"
+#include "script_range_step.h"
+#include "game_scripts_decls.h"
+#include "shared_decls.h"
+#include "neptune_shark.h"
+#include "game_items_room_items_decls.h"
 
 typedef struct {
     s8 v;
@@ -41,42 +52,30 @@ typedef struct {
     u8 pad0[8];
     s16 max;
 } InfoView;
-extern s32 gScriptIfDepth[];
-extern u8 D_0048BF51[];
 extern ByteSlot4 D_003967B3[];
 extern Flags3C D_00395744[];
 extern Pair D_0048BF00[];
 extern u32 D_0048ACD0[];
-extern s32 D_0023BE14;
-extern EnemySet gEnemySets[];
 extern u8 D_0048C01E[];
-extern u8 D_0048C026[];
 
-void reset_collision_proxy_type_five_contact_status_fields_candidate(Zone *z);
+void Zone_ResetKind5(Zone *z);
 s32 Char_IsOutOfGame(DrawObjFull *o, s32 a);
 OwnedSlot *ItemSlot_FindOwned(s16 id, u16 *who);
-InfoView *ItemSlot_GetInfo(u8 item);
-s32 ItemSlot_TestFlags(u8 item, s32 flag);
-void Item_TakeFromHolder(s16 id);
+ItemInfo *ItemSlot_GetInfo(u8 item);
 s32 Char_FindItemSlot(DrawObjFull *obj, u16 a, u8 who);
-extern u8 D_0048BF89[];
-extern u8 D_00389696[];
-void publish_terminal_state(DrawObjFull *p);
-void bind_model_slot_to_external_pose_and_copy_current_pose(s32 slot, void *pose);
-void tick_ten_channel_scene_curve_matrix_task_and_release_bound_slot_candidate(void *task);
-extern DrawObjFull gPlayers[];
+void Player_LeaveRoomTemporarily(DrawObjFull *p);
+void bind_model_slot_to_pose(s32 slot, void *pose);
+void SceneCurve_StepSlotMatrix(void *task);
 
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);
-extern s16 D_0070951C[];
 extern Thing *D_0023C028;
-s32 Thing_IsInView(Thing *t, f32 *to, u32 range);
 void func_006D36F0(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
-void func_006D3980(Thing *t);
+void Enemy_RecoverFromHit(Thing *t);
 
-/* script_op_restart_type_five_byte_parameter_candidate: room script command, restart type five byte parameter.
+/* script_op_restart_kind5_zone: room script command, restart kind 5 zone.
+   Room script command, restart type five byte parameter.
    Script op: restarts every type 5 zone with the given id and sets its on flag and three parameters.
    File 1 only. */
-s32 script_op_restart_type_five_byte_parameter_candidate(u32 *args) {
+s32 script_op_restart_kind5_zone(u32 *args) {
     Zone *z;
     s32 id;
     u8 b;
@@ -94,7 +93,7 @@ s32 script_op_restart_type_five_byte_parameter_candidate(u32 *args) {
     while (z != NULL) {
         if (z->kind == 5) {
             if (z->u.id == id) {
-                reset_collision_proxy_type_five_contact_status_fields_candidate(z);
+                Zone_ResetKind5(z);
                 z->on = 1;
                 z->unk50 = v;
                 FIELD(z, u8, 0x58) = b;
@@ -108,16 +107,16 @@ s32 script_op_restart_type_five_byte_parameter_candidate(u32 *args) {
     return 0;
 }
 
-/* script_op_selected_actor_transition_candidate: room script command, selected actor transition.
+/* script_op_publish_terminal_actor: room script command, selected actor transition.
    Script command: unless the selected player is out of the game, sets two flags and publishes its terminal state.
    File 1 only. */
-s32 script_op_selected_actor_transition_candidate(u32 *args) {
+s32 script_op_publish_terminal_actor(u32 *args) {
     if (Char_IsOutOfGame(&gPlayers[gGamePlayerNo[0]], 0) != 0) {
         return 0;
     }
     D_0048BF89[0] = 1;
     D_00389696[0] = 1;
-    publish_terminal_state(&gPlayers[gGamePlayerNo[0]]);
+    Player_LeaveRoomTemporarily(&gPlayers[gGamePlayerNo[0]]);
     return 0;
 }
 
@@ -133,17 +132,19 @@ s32 script_op_set_all_actor_byte54d(u32 *args) {
     return 0;
 }
 
-/* Creates a callback task bound to the room script model named by args[0] (through the script's byte table at
+/* Scr_NewModelCallbackTask: room script command new model callback task.
+   Creates a callback task bound to the room script model named by args[0] (through the script's byte table at
    0x8004), with the task's fields filled from the other script arguments.
    File 1 only. */
-s32 script_op_create_resource_callback_task_6b7000(u8 *args) {
+s32 Scr_NewModelCallbackTask(u8 *args) {
     u8 *e;
     u8 *w;
 
-    if ((e = create_callback_task(0, tick_ten_channel_scene_curve_matrix_task_and_release_bound_slot_candidate)) != NULL) {
+    if ((e = create_callback_task(0,
+        SceneCurve_StepSlotMatrix)) != NULL) {
         w = gOptions.script + 0x8000;
         e[6] = (*(u8 **)(w + 4))[args[0]];
-        bind_model_slot_to_external_pose_and_copy_current_pose(e[6], e + 0x30);
+        bind_model_slot_to_pose(e[6], e + 0x30);
         e[4] = *(s32 *)(args + 4);
         *(u8 **)(e + 0x24) = w + (*(s32 **)(w + 0x10))[args[8]];
         *(s16 *)(e + 0x10) = *(s32 *)(args + 0xC);
@@ -151,11 +152,11 @@ s32 script_op_create_resource_callback_task_6b7000(u8 *args) {
     return 0;
 }
 
-/* script_op_condition_mapped_resource_presence: room script command, condition mapped resource presence.
+/* script_op_if_mapped_item_present: room script command, condition mapped resource presence.
    Script condition: tests whether the resource mapped to the given slot exists (second byte set) or is absent, and
    skips the false branch otherwise.
    File 1 only. */
-s32 script_op_condition_mapped_resource_presence(u8 *args) {
+s32 script_op_if_mapped_item_present(u8 *args) {
     s8 k;
     s8 idx;
     u8 flag;
@@ -178,11 +179,12 @@ s32 script_op_condition_mapped_resource_presence(u8 *args) {
     return 0;
 }
 
-/* script_op_condition_consume_session_counter: room script command, condition consume session counter.
+/* script_op_condition_use_counter: room script command, condition use counter.
+   Room script command, condition consume session counter.
    Script condition: takes one from the per-player counter (the local player's while idle, else player 0) and
    skips the false branch when the test on it fails.
    File 1 only. */
-s32 script_op_condition_consume_session_counter(u32 *args) {
+s32 script_op_condition_use_counter(u32 *args) {
     s32 idx;
     s32 flag;
     s32 p;
@@ -214,10 +216,11 @@ s32 script_op_condition_consume_session_counter(u32 *args) {
     return 0;
 }
 
-/* Script condition on a pair of flag banks (D_0048AC10 and D_0048ACD0): with the second word set both bits must be
+/* Scr_IfFlagPair: room script command if flag pair.
+   Script condition on a pair of flag banks (D_0048AC10 and D_0048ACD0): with the second word set both bits must be
    set and clear respectively to continue, otherwise the first bit decides; skips the false branch otherwise.
    File 1 only. */
-s32 script_op_condition_alternate_flag_transition_pair(u32 *args) {
+s32 Scr_IfFlagPair(u32 *args) {
     u32 n;
     s32 v;
     u32 w;
@@ -248,9 +251,10 @@ s32 script_op_condition_alternate_flag_transition_pair(u32 *args) {
     return 0;
 }
 
-/* Script op: like script_op_restart_type_five_byte_parameter_candidate with the full parameter set.
+/* Scr_RestartKind5ZoneFull: room script command restart kind 5 zone full.
+   Script op: like script_op_restart_kind5_zone with the full parameter set.
    File 1 only. */
-s32 func_00660F70(u32 *args) {
+s32 Scr_RestartKind5ZoneFull(u32 *args) {
     Zone *z;
     s32 id;
     s32 x;
@@ -272,7 +276,7 @@ s32 func_00660F70(u32 *args) {
     while (z != NULL) {
         if (z->kind == 5) {
             if (z->u.id == id) {
-                reset_collision_proxy_type_five_contact_status_fields_candidate(z);
+                Zone_ResetKind5(z);
                 z->on = 1;
                 z->unk50 = w;
                 z->unk6A = h;
@@ -288,11 +292,12 @@ s32 func_00660F70(u32 *args) {
     return 0;
 }
 
-/* script_op_condition_any_actor_excluded_predicate: room script command, condition any actor excluded predicate.
+/* script_op_if_any_player_out_of_game: room script command, if any player out of game.
+   Room script command, condition any actor excluded predicate.
    Script condition over the actors (gPlayers, D_0023BE14 of them): with the flag set it skips the false branch as
    soon as one is out of the game; with the flag clear it skips unless one is.
    File 1 only. */
-s32 script_op_condition_any_actor_excluded_predicate(s32 *args) {
+s32 script_op_if_any_player_out_of_game(s32 *args) {
     s32 i;
     s32 f;
 
@@ -378,10 +383,11 @@ s32 Scr_IfPlayerCountInRoom(u32 *args) {
     return result;
 }
 
-/* script_op_update_matching_scene_record_transform: room script command, update matching scene record transform.
+/* script_op_update_record_transform: room script command, update record transform.
+   Room script command, update matching scene record transform.
    Script op: rewrites the position and one word of the first scene record that matches the given two bytes.
    File 1 only. */
-s32 script_op_update_matching_scene_record_transform(u32 *args) {
+s32 script_op_update_record_transform(u32 *args) {
     u16 w;
     s16 i;
     EnemySet *r;
@@ -412,11 +418,11 @@ s32 script_op_update_matching_scene_record_transform(u32 *args) {
     return 0;
 }
 
-/* script_op_set_resource_quantity_with_cap_candidate: room script command, set resource quantity with cap.
+/* script_op_set_item_count_capped: room script command, set resource quantity with cap.
    Script op: sets the owned item's count, capped at its maximum; an item that cannot be kept at zero is taken from
    its holder instead. Does nothing for item 0x1F while idle with bit 0 of D_0048C026 set.
    File 1 only. */
-s32 script_op_set_resource_quantity_with_cap_candidate(u16 *args) {
+s32 script_op_set_item_count_capped(u16 *args) {
     OwnedSlot *slot;
     u16 who;
     u16 id;
@@ -443,9 +449,10 @@ s32 script_op_set_resource_quantity_with_cap_candidate(u16 *args) {
     return 0;
 }
 
-/* Script op: sets or clears a bit of the session flag words according to Char_FindItemSlot on the local player.
+/* Scr_SetFlagIfHasItem: room script command set flag if has item.
+   Script op: sets or clears a bit of the session flag words according to Char_FindItemSlot on the local player.
    File 1 only. */
-s32 script_op_set_session_flag_from_actor_resource_test(u32 *args) {
+s32 Scr_SetFlagIfHasItem(u32 *args) {
     DrawObjFull *o;
     u32 n;
     u8 p;
@@ -467,7 +474,7 @@ s32 script_op_set_session_flag_from_actor_resource_test(u32 *args) {
 }
 
 /* Motion step (act[2] 0xFF, 0 to 3): starts motion 5 or 0x19/0x1A by the current frame and act[1], waits for the
-   animation and the view check, then hands over to func_006D3980.
+   animation and the view check, then hands over to Enemy_RecoverFromHit.
    File 1 only. */
 void func_006D1360(Thing *t) {
     switch (t->act[2]) {
@@ -493,33 +500,30 @@ void func_006D1360(Thing *t) {
         t->parts[33] |= 1;
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f)) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
             t->act[2]++;
             func_006D36F0(t, t->act[1] == 0 ? 0x19 : 0x1A, 0, 0.0f, 10.0f);
         }
         break;
     case 2:
-        if (Thing_IsInView(t, D_0023C028->pos, 0x1554)) {
+        if (Enemy_IsInView(&t->actor, D_0023C028->pos, 0x1554)) {
             t->act[2] = 2;
             t->timer0 = -1;
         }
     case 3:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f)) {
-            func_006D3980(t);
+        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
+            Enemy_RecoverFromHit(t);
         }
         break;
     }
 }
 
-extern s16 D_0070958E[];
-extern void *D_00707D74[];
 extern u32 D_00709280[];
-void flmatInit(Mat44 *m);
-void *Effect_SpawnWithCounter(s32 id, Mat44 *m, f32 *ofs, s32 counter);
+Obj250L *Effect_SpawnWithCounter(s32 id, Mat44 *m, f32 *ofs, s32 counter);
 
 /* Motion step (act[2] 0xFF, 0 to 3): starts motion 5 or 0x17 by the motion now playing, and at frame 110 of 0x17
-   puts effect 0x81 on the floor under two bones of its model; then hands over to func_006D3980 unless feature 0x27
-   is off. Alongside (act[3]), motion D_0070958E swaps its shadow from frame 104 to frame 284.
+   puts effect 0x81 on the floor under two bones of its model; then hands over to Enemy_RecoverFromHit unless feature
+   0x27 is off. Alongside (act[3]), motion D_0070958E swaps its shadow from frame 104 to frame 284.
    File 1 only. */
 void Scr_MotionStepSpawningFloorEffects(Thing *t) {
     Mat44 m;
@@ -548,13 +552,13 @@ void Scr_MotionStepSpawningFloorEffects(Thing *t) {
         }
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(t, 1.0f)) {
+        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
             t->act[2]++;
             func_006D36F0(t, 0x17, 0, 0.0f, 10.0f);
         }
         break;
     case 2:
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
         if (!(t->layers[0].frame < 110.0f)) {
             t->act[2]++;
             t->unkD6D[0] = 1;
@@ -568,8 +572,8 @@ void Scr_MotionStepSpawningFloorEffects(Thing *t) {
         }
         break;
     case 3:
-        if (!disabled_feature_query_zero(0x27) && tick_actor_animation_tracks_candidate(t, 1.0f)) {
-            func_006D3980(t);
+        if (!disabled_feature_query_zero(0x27) && Actor_AdvanceMotionTracks(t, 1.0f)) {
+            Enemy_RecoverFromHit(t);
             return;
         }
         break;
@@ -581,7 +585,7 @@ void Scr_MotionStepSpawningFloorEffects(Thing *t) {
             t->shadowDef = D_00707D74[1];
             t->unkC80 = 1;
             t->unkC81 = 1;
-            t->unkC70.v[2] = (f32)(u32)((u16 *)D_00709280)[0];
+            t->postureQuat.v[2] = (f32)(u32)((u16 *)D_00709280)[0];
             t->unkC68 = (f32)(u32)((u16 *)D_00709280)[1];
         }
         break;
@@ -594,15 +598,9 @@ void Scr_MotionStepSpawningFloorEffects(Thing *t) {
     }
 }
 
-extern s16 D_0023C034;
-extern void *D_00707D74[];
-extern void *D_0023B31C[];
 extern Vec4f **D_006F4D2C[];
-u8 Enemy_FindFirstPlayerInPlay(Thing *t);
-void func_00340310(s32 x, s32 y, s32 z, Mat44 *m);
-void *memset(void *p, s32 c, u32 n);
 
-/* Sets up an enemy of the kind func_006D3980 finishes: targets the first player in play (D_0023C028), builds its
+/* Sets up an enemy of the kind Enemy_RecoverFromHit finishes: targets the first player in play (D_0023C028), builds its
    matrix, shows it, starts motion 0, sets its full hp and the hp it staggers at (1000 less), clears its motion
    layers' byte 0x1B, its timers and prevAct, and gives it its collision mask, shadow, hit shape and start pose.
    Its name stays a number: the File 1 pointer tables hold 0x006D0150 as a pair of screen coordinates.
@@ -611,7 +609,7 @@ void func_006D0150(Thing *t) {
     t->target = D_0023C028 = (Thing *)&gPlayers[Enemy_FindFirstPlayerInPlay(t)];
     t->targetIndex = D_0023C028->kind;
     t->unkD45 = 0;
-    func_00340310(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
+    Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], (Mat44 *)t->mtx);
     t->visible = 1;
     t->castsShadow = 0;
     t->enemyFlags |= 0x201;
@@ -635,9 +633,9 @@ void func_006D0150(Thing *t) {
     t->unkD41[2] = 12;
     t->shadowDef = D_00707D74[0];
     t->hitShape = D_0023B31C[0];
-    t->unkC70 = *D_006F4D2C[0][1];
-    t->unk1AC = t->unkC70;
-    t->unk1BC = t->unk1AC;
+    t->postureQuat = *D_006F4D2C[0][1];
+    t->quat = t->postureQuat;
+    t->prevQuat = t->quat;
     t->collMask = 0x20FFFF;
     t->collMask2 = 0;
     t->unk551 = 0x10;
@@ -648,5 +646,5 @@ void func_006D0150(Thing *t) {
     FIELD(t, u8, 0xCFC) = 0;
     memset(t->prevAct, 0, 4);
     memset(&t->timer0, 0, 8);
-    func_006D3980(t);
+    Enemy_RecoverFromHit(t);
 }

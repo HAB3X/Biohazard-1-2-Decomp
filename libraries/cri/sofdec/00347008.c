@@ -7,7 +7,7 @@
    declaration here. */
 #define D_004588D8 D_00221550
 #define D_00458900 D_00221578
-#define func_00347160 mwsfsfx_CnvChromaPosToSfx
+#define func_00347160 mwsfsfx_CnvSfxChromaPos
 #include "cri/mwsfd.h"
 #include "cri/globals_2.h"
 
@@ -17,7 +17,7 @@ int func_00347160(unsigned int flag);
 
 
 // src: GODHAND src/cod/00347008.c mwsfsfx_SetFrmDetail
-void mwsfsfx_SetPicFmtToSfx(MwsfdHn *hn, MwsfsfxFrm *sfx) {
+void mwsfsfx_SetFrmDetail(MwsfdHn *hn, MwsfsfxFrm *sfx) {
     MwsfsfxFrmInf *out = &sfx->frm;
     MwsfdFrmInf *frm;
 

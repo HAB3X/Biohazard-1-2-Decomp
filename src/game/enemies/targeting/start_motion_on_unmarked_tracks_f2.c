@@ -1,0 +1,35 @@
+// cc: mwcps2-3.0b38-030307 -O3 -str readonly
+/* FILE 2 ONLY | game > enemies > targeting > start_motion_on_unmarked_tracks_f2.c */
+/* File 2 versions of shared functions whose File 2 code differs from File 1 in shape: motion event callbacks, the scene
+   record dispatch, the floor height update, the 61c3e0 idle variant, the bank track setup and the health adjustment. */
+
+#include "common.h"
+#include "enemy_motion.h"
+#include "object.h"
+#include "thing.h"
+#include "options.h"
+#include "game.h"
+#include "item.h"
+#include "gamedecl.h"
+
+typedef struct {
+    u8 unk0;
+    u8 nlayers;         /* 0x1 */
+} MotionSet;
+
+void Actor_StartMotionTrack(Thing *t, MotionSet *ms, s32 frame, u16 layer, f32 start, f32 blend);
+
+/* Sets up every animation layer that has no mark yet from the enemy type's motion record.
+   File 2 only. */
+void start_motion_on_unmarked_tracks(Thing *t, s16 motion, s32 blend, f32 start) {
+    s16 i;
+    s16 *frame;
+
+    frame = &((ThingMotion6 *)gEnemyMotionTables[t->kind])[motion].frame;
+    for (i = 0; i < t->anims->per; i++) {
+        if (t->layers[i].unk10[0xB] == 0) {
+            Actor_StartMotionTrack(t, (MotionSet *)t->anims, *frame, i, start, blend);
+            t->layers[i].motion = *frame;
+        }
+    }
+}

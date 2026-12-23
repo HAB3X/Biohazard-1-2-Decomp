@@ -2,34 +2,21 @@
 /* SINGLE.BIN, File 2 only, the computer-controlled partner: starting it over, its frame, and the one step that waits
    for a move to end. */
 #include "partner_ai_file2.h"
+#include "collection_f2.h"
+#include "enemy_ai.h"
+#include "game_partner_ai_decls.h"
+#include "choosing_a_goal_f2_decls.h"
 
-void publish_single_actor_control_byte(DrawObjFull *o, s32 a);
-void func_006605C0(s32 a, u8 b);
 void func_007E97D0(DrawObjFull *o, u32 n);
-s32 func_007E9AD0(DrawObjFull *, s32);
-s32 dispatch_goal_with_reentry(DrawObjFull *);
-s32 dispatch_actor_action_unless_paused(DrawObjFull *);
-s32 dispatch_single_actor_off_room_action(DrawObjFull *);
 
 /* By stage (-1 ends): a table of rows and their count (func_007E97D0). */
-typedef struct {
-    s32 stage;
-    u8 *rows;
-    u32 count;
-} StageRows;
 
 /* By stage (-1 ends): seven-byte rows (0xFF ends): the area, its room and the mode there. */
-typedef struct {
-    s32 stage;
-    u8 *rows;
-} StageAreas;
 
 typedef struct {
     u8 b[0x38];
 } ModeEntry;
 
-extern StageRows D_007F23C0[];
-extern StageAreas D_008391A0[];
 ModeEntry D_007F0000[87] = {
     { {
         0x14, 0x19, 0x1E, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0B, 0x02, 0x00, 0x00, 0x00, 0x00, 0x0B,
@@ -641,9 +628,6 @@ ModeEntry D_007F0000[87] = {
         0x00, 0x00, 0x0F, 0x07, 0x07, 0x0A, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     } },
 };
-extern u16 gOptionsRoom[];
-extern u16 D_003137BE[];
-void *memcpy(void *d, const void *s, u32 n);
 u8 D_007F1E70[8][8] = {
     { 1, 0, 1, 2, 1, 1, 1, 2 },
     { 0, 1, 2, 1, 2, 1, 1, 1 },
@@ -658,11 +642,11 @@ u8 D_007F1E70[8][8] = {
 /* Starts a computer partner over: its AI's fields, the timers (random, half at 30 frames a second) and
    mode 0.
    File 2 only. */
-void reset_partner_ai(DrawObjFull *o) {
+void Partner_Restart(DrawObjFull *o) {
     *(u8 *)D_008534C0 = 0;
     if (o->isNpc != 0) {
         func_006605C0(0, o->kind);
-        publish_single_actor_control_byte(o, 0);
+        Partner_SendRoomMessage(o, 0);
         o->unk105B = 0xFF;
         o->unk1064 = 0;
         o->unkFF1 = 0;
@@ -681,8 +665,8 @@ void reset_partner_ai(DrawObjFull *o) {
         o->f2_unk_10B2 = WAIT_FRAMES(0x1C20, 0x1C20);
         FIELD(o, u16, 0x10D4) = WAIT_FRAMES(0x708, 0xE10);
         FIELD(o, u16, 0x106E) = WAIT_FRAMES(0x1A4, 0xB4);
-        set_single_actor_goal_and_clear_nested_state_candidate(o, 0);
-        set_single_actor_action_and_clear_substates(o, 0);
+        Partner_SetGoal(o, 0);
+        Partner_SetAction(o, 0);
         func_007E97D0(o, 0);
     }
 }
@@ -727,7 +711,7 @@ void func_007E97D0(DrawObjFull *o, u32 n) {
 
 /* Gives the three players the area's mode (D_008391A0).
    File 2 only. */
-void set_players_area_mode(void) {
+void Partner_SetModesForRoom(void) {
     StageAreas *s;
     u8 *rows;
     s32 mode = 0;
@@ -753,7 +737,7 @@ void set_players_area_mode(void) {
 }
 
 /* A partner's frame: its controls cleared, then (unless paused or held) its AI drives them (File 2's copy of
-   update_single_actor_observations_goal_and_action_candidate).
+   Partner_StepFrame).
    File 2 only. */
 void update_partner_frame(DrawObjFull *obj) {
     s32 i;
@@ -778,7 +762,7 @@ void update_partner_frame(DrawObjFull *obj) {
         if (obj->f2_unk10BA & 0x800) {
             obj->moveFlags |= 4;
         }
-        dispatch_goal_with_reentry(obj);
+        Partner_RunGoal(obj);
         if (obj->unk105B != 0) {
             dispatch_single_actor_off_room_action(obj);
             return;
@@ -792,21 +776,21 @@ void update_partner_frame(DrawObjFull *obj) {
 s32 run_partner_step_0b(DrawObjFull *o) {
     if (o->thinkStep[0] == 0) {
         o->thinkStep[0]++;
-        set_single_actor_action_and_clear_substates(o, 0xB);
+        Partner_SetAction(o, 0xB);
     }
     if (o->aiStep == 0) {
-        if (o->inventoryEvents != 0 && service_inventory_event_mask(o) != 0) {
+        if (o->inventoryEvents != 0 && Partner_ServiceInventoryEvents(o) != 0) {
             return 1;
         }
         switch (FIELD(o, u16, 0xCBE)) {    /* (File 2) */
         case 0x3201:
         case 0x2B02:
         case 0xA0:
-            set_single_actor_goal_and_clear_nested_state_candidate(o, 3);
+            Partner_SetGoal(o, 3);
             break;
         case 0x2CF4:
         default:
-            set_single_actor_goal_and_clear_nested_state_candidate(o, 0);
+            Partner_SetGoal(o, 0);
             break;
         }
     }

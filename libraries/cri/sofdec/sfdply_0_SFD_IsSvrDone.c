@@ -7,8 +7,8 @@
 extern SfdPly *sfply_handles[8];
 
 /* Whether the server has nothing to do for any handle. */
-// src: DW4 src/cri/sfdply.c SFD_IsSvrDone
-int SFD_IsSvrDone(void) {
+// src: DW4 src/cri/sfdply.c SFD_IsSvrWait
+int SFD_IsSvrWait(void) {
     SfdPly **slot = sfply_handles;
     int i;
     for (i = 0; i < 8; i++) {

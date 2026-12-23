@@ -1,4 +1,4 @@
-// cc: ee-gcc2.96 -O2 -G0 -DXPT_TGT_EE -DTARGET_PS2
+// cc: ee-gcc2.96 -O2 -G0 -DTARGET_PS2
 /* BOTH GAMES | libraries > cri > adx > ps2_rna.c */
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/ps2_rna.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's
@@ -143,7 +143,7 @@ void PS2RNA_Start(void) {
 
 extern int ps2rna_dolby_flg;
 
-void PS2RNA_StartAux(void) {
+void PS2RNA_SetupDolby(void) {
     if (ps2rna_dolby_flg != 1) {
         DTX_CallUrpc(0xE, 0, 0, 0, 0);
         ps2rna_dolby_flg = 1;
@@ -152,7 +152,7 @@ void PS2RNA_StartAux(void) {
 
 extern int ps2rna_dolby_flg;
 
-void PS2RNA_StopAux(void) {
+void PS2RNA_ShutdownDolby(void) {
     if (ps2rna_dolby_flg != 0) {
         DTX_CallUrpc(0xF, 0, 0, 0, 0);
         ps2rna_dolby_flg = 0;

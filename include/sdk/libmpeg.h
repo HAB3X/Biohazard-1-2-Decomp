@@ -264,8 +264,8 @@ unsigned int _ipuGetBits(_sceMpegDecoder *dec, int n);
 int _pictureData(_sceMpegDecoder *dec);
 
 /* csc.c: reference-image DMA, scratchpad clearing and colour-space conversion */
-void _dmaRefImage(_sceMpegDecoder *dec);
-void _sprClear(unsigned int addr, int size);
+void dmaRefImage(_sceMpegDecoder *dec);
+void receiveDataFromIPU(unsigned int addr, int size);
 void _cscStoreImage(_sceMpegDecoder *dec, _sceMpegPicture *picture);
 
 /* ext.c: start codes, headers and extensions */

@@ -7,14 +7,10 @@
 #include "netwk_browser.h"
 #include "netwk_f2.h"
 #include "common.h"
+#include "netwk_f2_screens.h"
+#include "lobby_rooms_and_floors_f2_decls.h"
 
-void request_modal_close_by_id_or_all_marker(s32);
-void clear_task_busy_flag(u8 *);
-void Notice_StepCountdown(NetF2Work *);
-void Notice_StepConfirm(NetF2Work *);
 void Dialog_ClearSteps(NetF2Work *);
-void Download_StepFiles(NetF2Work *);
-void Notice_StepMessage(NetF2Work *);
 void Dialog_EndToFrontEnd(NetF2Work *);
 s32 reset_to_frontend_mode_11(NetF2Work *);
 

@@ -14,6 +14,8 @@
 #include "capcom/display.h"
 #include "capcom/engine_math.h"
 #include "capcom/rand.h"
+#include "collection_f2.h"
+#include "engine_sound_decls.h"
 
 typedef struct SndFile {
     u32 unk0[2];
@@ -27,30 +29,22 @@ typedef struct SndFile {
 
 extern s32 gSndStageCount;
 
-extern u8 *gSndStageHeads[4];
 
-extern u32 gSndStageHeadUsed;
 
-extern u32 gSndStageBodyUsed;
-
-extern u8 *gSndStageHeadBase;
-
-extern u8 *gSndStageBodyBase;
-
-void *memcpy(void *dst, void *src, u32 n);
 
 /* Copies a .snd file's bank header and sample data to the staging areas.
+   match: the sizes are passed as unsigned long (64 bits on this compiler), as if the original's memcpy took an
+   unsigned long size (a size_t of that type); with the plain u32 the game's early read of headSize (through a0,
+   before the parameter is copied to s0) comes one instruction late. Found by the permuter (fable-near2's queue).
    Both games. */
 // src: MH2 0x0018FAC0
 // src: MH1 0x002162F0
 void Sound_StageBank(SndFile *file) {
     u8 *head = gSndStageHeadBase + gSndStageHeadUsed;
 
-    /* match: the volatile read takes headSize through a0 before the parameter is copied to s0; a plain read
-       loads it afterwards. */
-    memcpy(head, (u8 *)file + file->headOffset, ((volatile SndFile *)file)->headSize);
+    memcpy(head, (u8 *)file + file->headOffset, (unsigned long)file->headSize);
     gSndStageHeads[gSndStageCount] = head;
-    memcpy(gSndStageBodyBase + gSndStageBodyUsed, (u8 *)file + file->bodyOffset, file->bodySize);
+    memcpy(gSndStageBodyBase + gSndStageBodyUsed, (u8 *)file + file->bodyOffset, (unsigned long)file->bodySize);
     gSndStageHeadUsed += file->headSize;
     gSndStageBodyUsed += file->bodySize;
     gSndStageCount++;

@@ -15,6 +15,7 @@
 #include "enemy_ai.h"
 #include "hit_shapes.h"
 #include "libc/string_3.h"
+#include "game_setup.h"
 
 /* A wall the players cannot pass while it is on. */
 typedef struct {
@@ -28,7 +29,6 @@ void push_players_behind_wall(PushWall *wall);
 
 /* match: declared as bytes; as an array of PushWall the store of `on` takes one more instruction */
 extern u8 gPushWalls[0x40];
-extern u32 D_0023BE14;          /* how many players and partners there are */
 
 /* Turns on a wall of the given kind where actor *obj stands.
    Both games. */

@@ -20,32 +20,27 @@
 #include "thing.h"
 #include "job.h"
 #include "vu0.h"
+#include "actor_step.h"
+#include "alpha_hunter_actions.h"
+#include "collection_f2.h"
+#include "giant_moth.h"
+#include "game_player_types.h"
+#include "game_setup.h"
+#include "game_enemies_scissortail_decls.h"
+#include "game_items_item_actions_decls.h"
+#include "player_32_f2_decls.h"
+#include "ctrl_bits.h"
+#include "enums/actor_type.h"
 
-extern u8 gEnemyPool[][0xDB0];      /* the room's things, as large as File 2 has them */
-extern DrawObjFull gPlayers[];
-extern u8 gClaimHolders[0x10];
-extern u8 gClaimTimes[0x10];
-extern u8 D_0048AE50[0x10];
-extern u8 gClaimCounts[0x10];
-extern EnemySet gEnemySets[];
-s32 is_session_submode_1_or_2(void);
 void func_00562600(ActorF2 *a);
 void func_0056A380(ActorF2 *a);
-void build_up_alignment_quaternion_for_one_or_two_modes_candidate(f32 *q, f32 *v, s8 mode);
-void func_0058D640(ActorF2 *a);
-void func_005D98B0(ActorF2 *a);
-void func_0062ECA0(Actor6c *a);
-void *func_00634C00(s32 n, s32 a);
+void func_0058D640(Thing *t);
+void Enemy_RollStepTimer(Actor *a);
+void Licker_BuildMatrixAndMoveB(Actor6c *a);
+void *Npc_FindInUseByModel(s32 n, s32 a);
 void Char_SaveStart(ActorF2 *a);
-void serialize_actor_state_message_candidate(ActorF2 *a, s32 kind);
+void Char_SendUpdate(ActorF2 *a, s32 kind);
 void func_00659200(ActorF2 *a);
-void *memset(void *dst, s32 c, u32 n);
-
-void select_all_track_motion_from_actor_bank51c_adapter_candidate_0055E740(DrawObjFull *o, s32 motion, f32 start,
-                                                                           f32 blend);
-s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
-void func_3404F0(f32 *out, f32 *a, f32 *b);
-void activate_actor_animation_track_banks(DrawObjFull *o);
 
 typedef struct {
     u8 pad0[0xCBC];
@@ -59,20 +54,11 @@ typedef struct {
     s16 savedE;         /* 0xCE0 */
     u8 flag;            /* 0xCE2 */
 } ActorLerp;
-void Char_StartMotionIfNew(DrawObjFull *o, s32 id, f32 blend);
 
 void func_0062E170(DrawObjFull *o);
-void select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(DrawObjFull *t, s32 motion);
-extern u8 gGamePlayerNo[];
+void Scissortail_StartMotion(DrawObjFull *t, s32 motion);
 
 /* Per weapon, 0x44 bytes; flag 8 of the first word is tested by the actor code. */
-typedef struct WeaponRow {
-    u32 flags; /* 0x00 */
-    u8 pad4[0x40];
-} WeaponRow;
-extern WeaponRow gWeapons[];
-extern u8 gGamePlayerNo[];
-s32 get_first_room_owner(u16 room);
 
 /* The actor's byte at 0xBCD, the third key of its relocation record.
    File 2 only. */
@@ -80,36 +66,13 @@ s32 get_first_room_owner(u16 room);
 static inline s32 RelocKey(ActorD *a) {
     return a->unkBCD;
 }
-#ifdef NON_MATCHING /* pointer registers: the original keeps the addresses of delta[1], delta[2], from[1] and from[2] in s3 to s6; 81 words off */
-f32 plFCVFcurveInterpolateHermite(f32 t, f32 p0, f32 t0, f32 m0, f32 p1, f32 t1, f32 m1);
+/* pointer registers: the original keeps the addresses of delta[1], delta[2], from[1] and from[2] in s3 to s6; 81 words
+   off */
+#ifdef NON_MATCHING
 #endif
-#ifdef NON_MATCHING /* delay slots: the original leaves the chance constants out of the bc1t delay slots; 54 words off */
-extern f32 D_249238;
-extern f32 D_2492C8;
-extern f32 D_2491B0;
-s32 get_first_room_owner(u16 room);
-void Scissortail_SetAction(Thing *t, s32 act, s32 step);
-void select_actor_target_response_then_adjust_approach_turn_and_restore_phase(ActorD *a);
-#endif
-
-extern Vec3 D_006DE7B0;
-extern f32 D_24928C;
-void func_003404F0(f32 *out, const f32 *a, const f32 *b);
-s32 Grid_ShortenSegment(const f32 *from,
-        const f32 *to, f32 *hit, f32 *normal, s32 mask, s32 b, s32 *kind);
-void Scissortail_SetAction();
+/* delay slots: the original leaves the chance constants out of the bc1t delay slots; 54 words off */
 
 /* The motion fields of an actor using an item: the event frame and the track flags. */
-typedef struct {
-    u8 pad0[0x20C];
-    f32 eventFrame; /* 0x20C */
-    u8 pad210;
-    s8 trackFlags; /* 0x211: 0x40 once the motion has played out */
-} UseMotionView;
-
-s32 animation_event_crosses_frame_candidate_00543460(DrawObjFull *o, s32 layer, f32 frame, f32 speed);
-s8 Char_UseItem(DrawObjFull *o, u8 mode, u8 item, u8 other, s32 holder);
-ItemInfo *ItemSlot_GetInfo(u8 i);
 
 /* Advances an item use: uses the item when the motion's event frame is crossed and moves on to the next action once
    the motion has played out and the stack is used up or the local player lets go. */
@@ -124,16 +87,11 @@ void func_006490D0(DrawObjFull *o, ItemSlot *it, s8 nextAct);
 void func_006491F0(DrawObjFull *o, ItemSlot *it, s8 nextAct);
 
 extern void (*D_0074EC50[])(Thing *t);
-void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b);
 
 extern void (*D_0074EC88[])(Thing *);
 
-void func_006F4DE0(Thing *t);
-void func_006F4E50(Thing *t);
-void func_006F4F30(Thing *t);
-void func_006F50A0(Thing *t);
-void func_006F52C0(Thing *t);
-void func_006F5390(Thing *t);
+void Enemy_StepThrown(Thing *t);
+void Enemy_StepKnockedBack(Thing *t);
 extern void (*jtbl_0074ECB0[])(Thing *);
 extern void (*jtbl_0074FFD0[])(Thing *);
 void func_005B29C0(Thing *t, s32 a);
@@ -145,26 +103,15 @@ extern void (*jtbl_0074FFB0[])(Thing *t);
 extern void (*jtbl_00750140[])(Thing *t);
 extern void (*jtbl_00750170[])(Thing *t);
 
-void func_006F6CE0(Thing *t);
-void func_006F70D0(Thing *t);
-
-/* An NPC's retry sequence work, at 0x10C0. */
+/* An NPC's conversation turn work, at 0x10C0. */
 typedef struct NpcCycle NpcCycle;
 #define NPC_CYCLE(n) ((NpcCycle *)((u8 *)(n) + 0x10C0))
 
-void tick_actor_related_record_retry_sequence_candidate(Npc *n, NpcCycle *c);
+void Npc_StepConversationTurn(Npc *n, NpcCycle *c);
 void Actor_QueueReaction(Thing *t, s32 code);
 
-extern u8 D_00491192[];
-void EvFlag_PutAsOurs(s32 id, s32 on);
-void Job_Clear(Job *t);
-
-s32 func_00346C50(const f32 *a, const f32 *b);
-extern u8 gFrameStep;
-void *lookup_record_route_sequence_for_type_bank_and_selector_candidate(void *rec);
-void advance_record_route_cursor_and_wrap_at_negative_sentinel_candidate(void *rec, void *seq);
-void Enemy_PickRoutePoint(Vec3 *out, s32 node, s32 scen);
-void update_actor_record_position_from_resolved_interaction_descriptor_candidate(Thing *t, void *b, s32 c, s16 d);
+void *EnemySet_FindRouteList(void *rec);
+void EnemySet_AdvanceRouteCursor(void *rec, void *seq);
 
 /* Saves the actor's action and step, starts the given ones with their timers (func_00562600) and sets its message
    number (0xC54) to 0x18.
@@ -182,11 +129,11 @@ void func_005625B0(ActorF2 *a, u8 act, u8 step) {
 
 /* Starts the motion on all tracks when the actor is not already in it, otherwise steps the animation.
    File 2 only. */
-void func_005628D0(DrawObjFull *o, s32 motion) {
-    if (o->unk1F2 != motion) {
-        select_all_track_motion_from_actor_bank51c_adapter_candidate_0055E740(o, motion, 0.0f, 10.0f);
+void Actor_StartMotionIfNew(DrawObjFull *o, s32 motion) {
+    if (o->motionTracks[0].motion != motion) {
+        start_motion_on_all_tracks_set_two(o, motion, 0.0f, 10.0f);
     } else {
-        tick_actor_animation_tracks_candidate(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f);
     }
 }
 
@@ -207,19 +154,21 @@ void func_0056A330(ActorF2 *a, u8 act, u8 step) {
 /* Starts the motion on all tracks when the actor is not already in it, otherwise steps the animation.
    File 2 only. */
 void func_0057A6E0(DrawObjFull *o, s32 motion) {
-    if (o->unk1F2 != motion) {
-        select_all_track_motion_from_actor_bank51c_adapter_candidate_0055E740(o, motion, 0.0f, 10.0f);
+    if (o->motionTracks[0].motion != motion) {
+        start_motion_on_all_tracks_set_two(o, motion, 0.0f, 10.0f);
     } else {
-        tick_actor_animation_tracks_candidate(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f);
     }
 }
 
-/* File 2 only. */
+/* Moves an actor over 20 frames along a stored offset and turn while it plays motion 1 or 2, then restores its
+   saved position, heading and action.
+   File 2 only. */
 void func_0058C3C0(DrawObjFull *o) {
     ActorLerp *l = (ActorLerp *)o;
 
-    FIELD(o, s16, 0x546) = 5;
-    FIELD(o, u8, 0xC9E) = 1;
+    o->moveFlags = 5;
+    o->extraItems[6] = 1;
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
@@ -230,19 +179,19 @@ void func_0058C3C0(DrawObjFull *o) {
         l->turn /= l->count;
         if (l->flag != 0) {
             Char_StartMotionIfNew(o, 2, 0.0f);
-            activate_actor_animation_track_banks(o);
+            Actor_SetTrackRestartMarks(o);
         } else {
             Char_StartMotionIfNew(o, 1, 0.0f);
-            activate_actor_animation_track_banks(o);
+            Actor_SetTrackRestartMarks(o);
         }
         break;
     case 1:
-        tick_actor_animation_tracks_candidate(o, 1.0f);
-        func_3404F0((f32 *)((u8 *)o + 0x38), l->delta, (f32 *)((u8 *)o + 0x38));
-        o->unk92 = o->unk92 + l->turn;
+        Actor_AdvanceMotionTracks(o, 1.0f);
+        Vec3_Add((f32 *)((u8 *)o + 0x38), l->delta, (f32 *)((u8 *)o + 0x38));
+        o->rot[1] = o->rot[1] + l->turn;
         if (--l->count <= 0) {
             *(Vec3 *)o->pos = *(Vec3 *)l->savedPos;
-            o->unk92 = l->savedYaw;
+            o->rot[1] = l->savedYaw;
             o->act[0] = l->saved[0];
             o->act[1] = l->saved[1];
             o->act[2] = l->saved[2];
@@ -264,11 +213,11 @@ void func_0058D5F0(ActorF2 *a, u8 act, u8 step) {
     a->act[1] = step;
     a->act[2] = 0;
     a->act[3] = 0;
-    func_0058D640(a);
+    func_0058D640((Thing *)a);
     a->unkC54 = 1;
 }
 
-/* Saves the actor's action and step, starts the given ones with their timers (func_005D98B0) and sets its message
+/* Saves the actor's action and step, starts the given ones with their timers (Enemy_RollStepTimer) and sets its message
    number (0xC54) to 1.
    File 2 only. */
 void Actor_SetAction(ActorF2 *a, u8 act, u8 step) {
@@ -278,7 +227,7 @@ void Actor_SetAction(ActorF2 *a, u8 act, u8 step) {
     a->act[1] = step;
     a->act[2] = 0;
     a->act[3] = 0;
-    func_005D98B0(a);
+    Enemy_RollStepTimer(&a->actor);
     a->unkC54 = 1;
 }
 
@@ -293,29 +242,31 @@ void func_00601BB0(ActorF2 *a) {
     Char_SaveStart(a);
     a->unkBB8 |= 0x1000;
     ((ActorAltF2 *)a)->unkBE8 = 1;
-    serialize_actor_state_message_candidate(a, 1);
+    Char_SendUpdate(a, 1);
 }
 
 /* Plays reaction motion 0x20 and, when it ends, picks the recovery that matches the actor's health.
    File 2 only. */
-void play_reaction_motion20_until_completion_then_select_health_dependent_recovery(DrawObjFull *o) {
+void Scissortail_RecoilThenRecover(DrawObjFull *o) {
     switch (o->act[2]) {
     case 0:
         o->act[2]++;
-        select_category_motion_with_previous_state_blend_and_special_initial_frame_policy(o, 0x20);
+        Scissortail_StartMotion(o, 0x20);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             func_0062E170(o);
         }
         break;
     }
 }
-#ifdef NON_MATCHING /* delay slots: the original leaves the chance constants out of the bc1t delay slots; 54 words off */
+/* delay slots: the original leaves the chance constants out of the bc1t delay slots; 54 words off */
+#ifdef NON_MATCHING
 
-/* Rolls a chance from the actor's health fraction (4, 8, 20 or 80 per cent); on success the actor starts action 1 step 9 or 4 (and phase 2 in two states), otherwise it picks a response to its target.
+/* Rolls a chance from the actor's health fraction (4, 8, 20 or 80 per cent); on success the actor starts action 1 step
+   9 or 4 (and phase 2 in two states), otherwise it picks a response to its target.
    File 2 only. */
-void func_0062E1D0(ActorD *a) {
+void Scissortail_ReactToHit(ActorD *a) {
     f32 ratio;
     u16 chance;
     u8 owner;
@@ -335,7 +286,7 @@ void func_0062E1D0(ActorD *a) {
         if (random_number(1) % 100 < chance) {
             owner = *(u8 *)0x4912BD;
             if (owner == get_first_room_owner(a->room)) {
-                Scissortail_SetAction(a, 1, 9);
+                Scissortail_SetAction((Enemy *)a, 1, 9);
                 switch (a->motion) {
                 case 0x1F:
                 case 0x1E:
@@ -343,19 +294,20 @@ void func_0062E1D0(ActorD *a) {
                     break;
                 }
             } else {
-                Scissortail_SetAction(a, 1, 4);
+                Scissortail_SetAction((Enemy *)a, 1, 4);
             }
             return;
         }
     }
-    select_actor_target_response_then_adjust_approach_turn_and_restore_phase(a);
+    Scissortail_ReactToTarget((Enemy *)a);
 }
 #endif
 
-/* Traces a segment of the preset length sideways from the actor (to the left or right of `yaw` by a quarter turn); when it hits something, turns the actor (action 1 step 3, or
+/* Traces a segment of the preset length sideways from the actor (to the left or right of `yaw` by a quarter turn); when
+   it hits something, turns the actor (action 1 step 3, or
    8 in steps 4 to 8) and returns 1.
    File 2 only. */
-s32 probe_sideways_and_turn(ActorD *a, s16 yaw, s8 side) {
+s32 Scissortail_CheckSideWall(ActorD *a, s16 yaw, s8 side) {
     s32 kind;
     Vec3 to = D_006DE7B0;
     f32 hit[3];
@@ -369,13 +321,13 @@ s32 probe_sideways_and_turn(ActorD *a, s16 yaw, s8 side) {
         angle = (s16)(yaw - 0x4000);
     }
     flvecRotY(&to.x, D_24928C * (s32)(u16)(s16)angle / 65536.0f);
-    func_003404F0(&to.x, &to.x, a->pos);
+    Vec3_Add(&to.x, &to.x, a->pos);
     if (Grid_ShortenSegment(a->pos, &to.x, hit,
             normal, 0x20FFFF, 0, &kind) != 0) {
         if (a->act[1] >= 4 && a->act[1] < 9) {
-            Scissortail_SetAction(a, 1, 8);
+            Scissortail_SetAction((Enemy *)a, 1, 8);
         } else {
-            Scissortail_SetAction(a, 1, 3);
+            Scissortail_SetAction((Enemy *)a, 1, 3);
             a->act[3] = side ^ 1;
         }
         return 1;
@@ -392,8 +344,8 @@ void func_00630E60(Actor6c *a) {
         a->pos80[1] = a->pos[1];
         a->pos80[2] = a->pos[2];
     }
-    build_up_alignment_quaternion_for_one_or_two_modes_candidate((f32 *)a->unkD30, (f32 *)a->unkD18, a->unkBBB);
-    func_0062ECA0(a);
+    Quat_AlignToAxis((f32 *)a->unkD30, (f32 *)a->unkD18, a->unkBBB);
+    Licker_BuildMatrixAndMoveB(a);
 }
 
 /* Puts the actor in action 1, step 0xC.
@@ -409,7 +361,7 @@ void func_00630FE0(ActorF2 *a) {
    byte at 0xC8C to 0xC8F, sets bit 0x20 of 0xD96 and records the kind in 0xDA6.
    File 2 only. */
 void func_00631C50(ActorD *a) {
-    if (a->type == 0 && a->kind == gGamePlayerNo[0]) {
+    if (a->type == ACTOR_TYPE_PLAYER && a->kind == gGamePlayerNo[0]) {
         if (gWeapons[a->unkCB8].flags & 8) {
             if (a->unkFCA < 0xFF) {
                 a->unkFCA++;
@@ -422,7 +374,8 @@ void func_00631C50(ActorD *a) {
     }
 }
 
-/* Tells whether an action state may be left: true for the listed kinds in byte 0x54B, for kind 0x1A unless step 0x34 is current, and for action 2 step 0x32.
+/* Tells whether an action state may be left: true for the listed kinds in byte 0x54B, for kind 0x1A unless step 0x34 is
+   current, and for action 2 step 0x32.
    File 2 only. */
 s32 func_00633B30(ActorD *a) {
     if (!(a->unkBB8.word & 2)) {
@@ -457,7 +410,7 @@ s32 func_00633B30(ActorD *a) {
 /* Stops a character's head look: clears its mode, its turn, its angles, the one it looks at and the wait before it
    looks for another.
    File 2 only. */
-void func_00635240(DrawObjFull *o) {
+void Char_ResetHeadLook(DrawObjFull *o) {
     o->headAngle[1] = 0;
     o->headAngle[0] = 0;
     o->lookStep[1] = 0;
@@ -470,7 +423,7 @@ void func_00635240(DrawObjFull *o) {
 
 /* Tells whether the actor in action 2 is in step 1, 0x32, or step 2 with flag 8 on its weapon.
    File 2 only. */
-s32 func_00638E50(ActorD *a) {
+s32 Char_IsAiming(ActorD *a) {
     if (a->act[0] != 2) {
         return 0;
     }
@@ -486,9 +439,12 @@ s32 func_00638E50(ActorD *a) {
     }
     return 0;
 }
-#ifdef NON_MATCHING /* pointer registers: the original keeps the addresses of delta[1], delta[2], from[1] and from[2] in s3 to s6; 81 words off */
+/* pointer registers: the original keeps the addresses of delta[1], delta[2], from[1] and from[2] in s3 to s6; 81 words
+   off */
+#ifdef NON_MATCHING
 
-/* Moves from `from` toward `to` along the straight line by the fraction x / y of the distance, eased by a Hermite curve.
+/* Moves from `from` toward `to` along the straight line by the fraction x / y of the distance, eased by a Hermite
+   curve.
    File 2 only. */
 void interpolate_position_smooth(f32 *out, f32 *from, f32 *to, f32 x, f32 y) {
     f32 delta[3];
@@ -550,15 +506,16 @@ void func_0063A420(ActorF2 *a) {
 /* Clears a player's frame count at 0xD2C.
    File 2 only. */
 void func_0063AAE0(DrawObjFull *p) {
-    if (p != NULL && p->type == 0) {
+    if (p != NULL && p->type == ACTOR_TYPE_PLAYER) {
         p->unkD28 = 0;
     }
 }
 
-/* Finds an actor by its number: 0xFF is none, 0x80 to 0x87 the players, from 0x88 the actors func_00634C00 finds, and
+/* Finds an actor by its number: 0xFF is none, 0x80 to 0x87 the players, from 0x88 the actors Npc_FindInUseByModel
+   finds, and
    below 0x80 the thing of that enemy set.
    File 2 only. */
-void *func_0063E0D0(u8 id) {
+void *Actor_FindByNumber(u8 id) {
     u32 n;
     u8 obj;
 
@@ -570,7 +527,7 @@ void *func_0063E0D0(u8 id) {
         if (n < 8) {
             return &gPlayers[n];
         }
-        return func_00634C00(n - 8, 0xFF);
+        return Npc_FindInUseByModel(n - 8, 0xFF);
     }
     obj = gEnemySets[n].obj;
     if (obj == 0xFF) {
@@ -579,23 +536,26 @@ void *func_0063E0D0(u8 id) {
     return gEnemyPool[obj];
 }
 
-/* File 2 only. */
+/* Plays an item-use motion: uses the item at the event frame and advances the motion; when the track ends the
+   actor moves on to the next step if the item is at its maximum count, the use is done or the player lets go of
+   the button.
+   File 2 only. */
 void func_00648FB0(DrawObjFull *o, ItemSlot *it, s8 nextAct) {
     UseMotionView *v = (UseMotionView *)o;
 
-    if (animation_event_crosses_frame_candidate_00543460(o, 1, v->eventFrame, 1.0f) != 0) {
+    if (Motion_PassesFrame(o, 1, v->eventFrame, 1.0f) != 0) {
         switch (Char_UseItem(o, 0, it->index, o->items[o->unkC83], 1)) {
         case 3:
             o->act[3] = 0xFF;
             break;
         }
     }
-    tick_actor_animation_tracks_candidate(o, o->motionSpeed);
+    Actor_AdvanceMotionTracks(o, o->motionSpeed);
     if (v->trackFlags & 0x40) {
         if (it->count == ItemSlot_GetInfo(it->index)->max || o->act[3] == 0xFF) {
             o->act[3] = 0xFF;
             o->act[2] = nextAct;
-        } else if (o->kind == gGamePlayerNo[0] && !(o->ctrl.cur & 0x800)) {
+        } else if (o->kind == gGamePlayerNo[0] && !(o->ctrl.cur & CTRL_USE_ITEM)) {
             o->act[3] = 0xFF;
             o->act[2] = nextAct;
             return; /* match: keeps the branch into this arm with an empty delay slot */
@@ -603,23 +563,26 @@ void func_00648FB0(DrawObjFull *o, ItemSlot *it, s8 nextAct) {
     }
 }
 
-/* File 2 only. */
+/* Plays an item-use motion: uses the item at the event frame and advances the motion; when the track ends the
+   actor moves on to the next step if the item is at its maximum count, the use is done or the player lets go of
+   the button.
+   File 2 only. */
 void func_006490D0(DrawObjFull *o, ItemSlot *it, s8 nextAct) {
     UseMotionView *v = (UseMotionView *)o;
 
-    if (animation_event_crosses_frame_candidate_00543460(o, 1, v->eventFrame, 1.0f) != 0) {
+    if (Motion_PassesFrame(o, 1, v->eventFrame, 1.0f) != 0) {
         switch (Char_UseItem(o, 0, it->index, o->items[o->unkC83], 1)) {
         case 3:
             o->act[3] = 0xFF;
             break;
         }
     }
-    tick_actor_animation_tracks_candidate(o, o->motionSpeed);
+    Actor_AdvanceMotionTracks(o, o->motionSpeed);
     if (v->trackFlags & 0x40) {
         if (it->count == ItemSlot_GetInfo(it->index)->max || o->act[3] == 0xFF) {
             o->act[3] = 0xFF;
             o->act[2] = nextAct;
-        } else if (o->kind == gGamePlayerNo[0] && !(o->ctrl.cur & 0x800)) {
+        } else if (o->kind == gGamePlayerNo[0] && !(o->ctrl.cur & CTRL_USE_ITEM)) {
             o->act[3] = 0xFF;
             o->act[2] = nextAct;
             return; /* match: keeps the branch into this arm with an empty delay slot */
@@ -627,23 +590,26 @@ void func_006490D0(DrawObjFull *o, ItemSlot *it, s8 nextAct) {
     }
 }
 
-/* File 2 only. */
+/* Plays an item-use motion: uses the item at the event frame and advances the motion; when the track ends the
+   actor moves on to the next step if the item is at its maximum count, the use is done or the player lets go of
+   the button.
+   File 2 only. */
 void func_006491F0(DrawObjFull *o, ItemSlot *it, s8 nextAct) {
     UseMotionView *v = (UseMotionView *)o;
 
-    if (animation_event_crosses_frame_candidate_00543460(o, 1, v->eventFrame, 1.0f) != 0) {
+    if (Motion_PassesFrame(o, 1, v->eventFrame, 1.0f) != 0) {
         switch (Char_UseItem(o, 0, it->index, o->items[o->unkC83], 1)) {
         case 3:
             o->act[3] = 0xFF;
             break;
         }
     }
-    tick_actor_animation_tracks_candidate(o, o->motionSpeed);
+    Actor_AdvanceMotionTracks(o, o->motionSpeed);
     if (v->trackFlags & 0x40) {
         if (it->count == ItemSlot_GetInfo(it->index)->max || o->act[3] == 0xFF) {
             o->act[3] = 0xFF;
             o->act[2] = nextAct;
-        } else if (o->kind == gGamePlayerNo[0] && !(o->ctrl.cur & 0x800)) {
+        } else if (o->kind == gGamePlayerNo[0] && !(o->ctrl.cur & CTRL_USE_ITEM)) {
             o->act[3] = 0xFF;
             o->act[2] = nextAct;
             return; /* match: keeps the branch into this arm with an empty delay slot */
@@ -702,7 +668,7 @@ void func_0065F590(s32 n, s8 answer, s8 request) {
 
 /* Clears the claim owner tables (File 1's initialize_claim_owner_arrays without the pending commands).
    File 2 only. */
-void func_0065FDB0(void) {
+void Claim_ClearOwners(void) {
     memset(gClaimHolders, 0xFF, sizeof(gClaimHolders));
     memset(gClaimTimes, 0, sizeof(gClaimTimes));
     memset(gClaimCounts, 0, sizeof(gClaimCounts));
@@ -776,13 +742,13 @@ void MotionEvents_00697BA0(MotionActor *t, f32 speed) {
     case 0xC8:
         Enemy_PlayVariedSoundAtFrame(6, t, 9, 1, speed);
         Enemy_PlaySoundAtFrame(0x14, t, 8, 0, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x16, t, 0, (u8)(t->unkBD2 + 0x8B), speed);
+        set_flag_or_sound_on_frame_crossing(0x16, t, 0, (u8)(t->unkBD2 + 0x8B), speed);
         Enemy_PlaySoundAtFrame(0x1A, t, 0xF, 0, speed);
         break;
     case 0xCD:
         Enemy_PlayVariedSoundAtFrame(6, t, 9, 1, speed);
         Enemy_PlaySoundAtFrame(0x14, t, 8, 0, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x16, t, 0, (u8)(t->unkBD2 + 0x95), speed);
+        set_flag_or_sound_on_frame_crossing(0x16, t, 0, (u8)(t->unkBD2 + 0x95), speed);
         Enemy_PlaySoundAtFrame(0x1A, t, 0xF, 0, speed);
         break;
     case 0xC9:
@@ -791,15 +757,15 @@ void MotionEvents_00697BA0(MotionActor *t, f32 speed) {
     case 0xCA:
         if (t->unkBD2 == 0) {
             if (t->unk9 == 3) {
-                crossing_gated_collision_flag_and_descriptor_update_candidate(0x18, t, 0, 0x8E, speed);
+                set_flag_or_sound_on_frame_crossing(0x18, t, 0, 0x8E, speed);
             } else {
-                crossing_gated_collision_flag_and_descriptor_update_candidate(0x18, t, 0, 0x8D, speed);
+                set_flag_or_sound_on_frame_crossing(0x18, t, 0, 0x8D, speed);
             }
         } else {
             if (t->unk9 == 3) {
-                crossing_gated_collision_flag_and_descriptor_update_candidate(0x18, t, 0, 0x90, speed);
+                set_flag_or_sound_on_frame_crossing(0x18, t, 0, 0x90, speed);
             } else {
-                crossing_gated_collision_flag_and_descriptor_update_candidate(0x18, t, 0, 0x8F, speed);
+                set_flag_or_sound_on_frame_crossing(0x18, t, 0, 0x8F, speed);
             }
         }
         Enemy_PlayVariedSoundAtFrame(6, t, 9, 1, speed);
@@ -814,13 +780,13 @@ void MotionEvents_00697BA0(MotionActor *t, f32 speed) {
         break;
     case 0xCF:
         if (t->unkBD2 == 0) {
-            crossing_gated_collision_flag_and_descriptor_update_candidate(8, t, 0, 0xC5, speed);
-            crossing_gated_collision_flag_and_descriptor_update_candidate(8, t, 0, 0xC1, speed);
-            crossing_gated_collision_flag_and_descriptor_update_candidate(8, t, 0, 0xC2, speed);
+            set_flag_or_sound_on_frame_crossing(8, t, 0, 0xC5, speed);
+            set_flag_or_sound_on_frame_crossing(8, t, 0, 0xC1, speed);
+            set_flag_or_sound_on_frame_crossing(8, t, 0, 0xC2, speed);
         } else {
-            crossing_gated_collision_flag_and_descriptor_update_candidate(8, t, 0, 0xC6, speed);
-            crossing_gated_collision_flag_and_descriptor_update_candidate(8, t, 0, 0xC3, speed);
-            crossing_gated_collision_flag_and_descriptor_update_candidate(8, t, 0, 0xC4, speed);
+            set_flag_or_sound_on_frame_crossing(8, t, 0, 0xC6, speed);
+            set_flag_or_sound_on_frame_crossing(8, t, 0, 0xC3, speed);
+            set_flag_or_sound_on_frame_crossing(8, t, 0, 0xC4, speed);
         }
         Enemy_PlaySoundAtFrame(2, t, 9, 0, speed);
         Enemy_PlaySoundAtFrame(2, t, 0xF, 0, speed);
@@ -828,20 +794,20 @@ void MotionEvents_00697BA0(MotionActor *t, f32 speed) {
         break;
     case 0xD0:
         if (t->unkBD2 == 0) {
-            crossing_gated_collision_flag_and_descriptor_update_candidate(8, t, 0, 0xC5, speed);
-            crossing_gated_collision_flag_and_descriptor_update_candidate(8, t, 0, 0xC1, speed);
-            crossing_gated_collision_flag_and_descriptor_update_candidate(8, t, 0, 0xC2, speed);
+            set_flag_or_sound_on_frame_crossing(8, t, 0, 0xC5, speed);
+            set_flag_or_sound_on_frame_crossing(8, t, 0, 0xC1, speed);
+            set_flag_or_sound_on_frame_crossing(8, t, 0, 0xC2, speed);
         } else {
-            crossing_gated_collision_flag_and_descriptor_update_candidate(8, t, 0, 0xC6, speed);
-            crossing_gated_collision_flag_and_descriptor_update_candidate(8, t, 0, 0xC3, speed);
-            crossing_gated_collision_flag_and_descriptor_update_candidate(8, t, 0, 0xC4, speed);
+            set_flag_or_sound_on_frame_crossing(8, t, 0, 0xC6, speed);
+            set_flag_or_sound_on_frame_crossing(8, t, 0, 0xC3, speed);
+            set_flag_or_sound_on_frame_crossing(8, t, 0, 0xC4, speed);
         }
         Enemy_PlaySoundAtFrame(2, t, 9, 0, speed);
         Enemy_PlaySoundAtFrame(2, t, 0xF, 0, speed);
         Enemy_PlayVariedSoundAtFrame(0x24, t, 0, 1, speed);
         break;
     case 0xCC:
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x1A, t, 0, 0x97, speed);
+        set_flag_or_sound_on_frame_crossing(0x1A, t, 0, 0x97, speed);
         Enemy_PlayVariedSoundAtFrame(6, t, 9, 1, speed);
         Enemy_PlaySoundAtFrame(8, t, 3, 0, speed);
         /* falls through into the next motion's events */
@@ -904,10 +870,10 @@ void func_006F4D40(Thing *t) {
         func_006F50A0(t);
         break;
     case 4:
-        func_006F52C0(t);
+        Enemy_StepThrown(t);
         break;
     case 5:
-        func_006F5390(t);
+        Enemy_StepKnockedBack(t);
         break;
     }
 }
@@ -929,10 +895,10 @@ void func_006F5500(Thing *t) {
         func_006F50A0(t);
         break;
     case 4:
-        func_006F52C0(t);
+        Enemy_StepThrown(t);
         break;
     case 5:
-        func_006F5390(t);
+        Enemy_StepKnockedBack(t);
         break;
     }
 }
@@ -986,13 +952,13 @@ void func_006F6B80(Thing *t) {
 /* Sends an enemy that has a target after it: action 1, substate 7, or func_006F6CE0's idle step while its interest in
    that player is under 250 and no countdown runs.
    File 2 only. */
-void func_006F6E50(Thing *t) {
+void Enemy_GoAfterTarget(Thing *t) {
     if (t->target == NULL) {
         return;
     }
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
-    if (t->timer3 == 0 && t->interest[(u8)t->unkC25][t->targetIndex] <= 249) {
+    if (t->timer3 == 0 && t->interest[(u8)t->targetIsNpc][t->targetIndex] <= 249) {
         func_006F6CE0(t);
         return;
     }
@@ -1001,7 +967,7 @@ void func_006F6E50(Thing *t) {
     t->act[1] = t->nextStep;
     t->act[3] = 0;
     t->act[2] = 0;
-    func_006F70D0(t);
+    Enemy_InitStepTimer(t);
     t->tellOthers = 1;
 }
 
@@ -1020,7 +986,7 @@ void func_006F74C0(Thing *t) {
 
 /* Stores x, y and z in a vector.
    File 2 only. */
-void func_006F76E0(f32 *p, f32 x, f32 y, f32 z) {
+void Vec3_Set(f32 *p, f32 x, f32 y, f32 z) {
     p[0] = x;
     p[1] = y;
     p[2] = z;
@@ -1039,7 +1005,7 @@ void func_006FC0C0(Thing *t, Thing *other) {
 /* Job: clears the byte at 0x491192, waits until it has every bit of args[0], then sets event flag args[1] as ours and
    ends.
    File 2 only. */
-void func_006FD380(Job *j) {
+void Job_WaitForBitsSetFlag(Job *j) {
     s32 *args = j->args;
 
     switch (j->step) {
@@ -1070,7 +1036,7 @@ void func_006FF600(Thing *t, Vec3 *target, s16 frames) {
     s32 speed;
 
     v = *target;
-    diff = (u16)func_00346C50(t->pos, (f32 *)&v);
+    diff = (u16)Geom_HeadingTo(t->pos, (f32 *)&v);
     cur = (u16)t->rot[1];
     if (diff < cur) {
         diff += 0x10000;
@@ -1078,11 +1044,11 @@ void func_006FF600(Thing *t, Vec3 *target, s16 frames) {
     diff -= cur;
     if (diff > 0x8000) {
         speed = frames * gFrameStep;
-        t->unk9A = -speed;
+        t->turnStep = -speed;
         t->timer0 = (diff - 0x8000) / speed;
     } else {
         speed = frames * gFrameStep;
-        t->unk9A = speed;
+        t->turnStep = speed;
         t->timer0 = diff / speed;
     }
 }
@@ -1100,10 +1066,10 @@ void func_00701A70(Thing *t) {
     jtbl_0074FFD0[t->act[1]](t);
 }
 
-/* Steps the actor's retry sequence.
+/* Steps the NPC's conversation turn (Npc_StepConversationTurn).
    File 2 only. */
 void func_00703720(Npc *n) {
-    tick_actor_related_record_retry_sequence_candidate(n, NPC_CYCLE(n));
+    Npc_StepConversationTurn(n, NPC_CYCLE(n));
 }
 
 /* Empty function.
@@ -1132,7 +1098,7 @@ void func_00705530(Thing *t, Vec3 *target, s16 frames) {
     s32 speed;
 
     v = *target;
-    diff = (u16)func_00346C50(t->pos, (f32 *)&v);
+    diff = (u16)Geom_HeadingTo(t->pos, (f32 *)&v);
     cur = (u16)t->rot[1];
     if (diff < cur) {
         diff += 0x10000;
@@ -1140,11 +1106,11 @@ void func_00705530(Thing *t, Vec3 *target, s16 frames) {
     diff -= cur;
     if (diff > 0x8000) {
         speed = frames * gFrameStep;
-        t->unk9A = -speed;
+        t->turnStep = -speed;
         t->timer0 = (diff - 0x8000) / speed;
     } else {
         speed = frames * gFrameStep;
-        t->unk9A = speed;
+        t->turnStep = speed;
         t->timer0 = diff / speed;
     }
 }
@@ -1155,12 +1121,12 @@ void func_00707740(Thing *t, s8 a, void *b) {
     void *seq;
     Vec3 pt;
 
-    seq = lookup_record_route_sequence_for_type_bank_and_selector_candidate(&gEnemySets[t->set]);
+    seq = EnemySet_FindRouteList(&gEnemySets[t->set]);
     if (seq != NULL) {
-        advance_record_route_cursor_and_wrap_at_negative_sentinel_candidate(&gEnemySets[t->set], seq);
+        EnemySet_AdvanceRouteCursor(&gEnemySets[t->set], seq);
     }
-    Enemy_PickRoutePoint(&pt, a, (s8)t->scenario);
-    update_actor_record_position_from_resolved_interaction_descriptor_candidate(t, b, 0x23,
+    Enemy_PickRoutePoint(&pt, a, (s8)t->room);
+    EnemySet_MoveThroughLinkAndTell(t, b, 0x23,
         (s16)(random_number(1) & 7));
 }
 

@@ -149,9 +149,8 @@ def draft_functions(src, text, cc, flags, finished, names):
     out = {}
     for start, end in csource.CFile(src.name, text).drafts:
         if any(re.search(rf"\b{re.escape(n)}\b", text[start:end]) for n in names):
-            line = text.rfind("\n", 0, start) + 1
             alone = ROOT / "build" / f"try-{os.getpid()}.c"
-            alone.write_text(text[:line] + "#if 1" + text[start:], errors="surrogateescape")
+            alone.write_text(csource.one_draft(text, start), errors="surrogateescape")
             try:
                 found, why = compiled(alone, cc, f"{flags} -I{src.parent}")
             finally:
@@ -241,7 +240,7 @@ def main():
     cached = None
     if _build.OBJ_CACHE is not None and not a.verbose:
         k = _build.object_key(src.relative_to(ROOT) if src.is_relative_to(ROOT) else src,
-                              f"try4 {cc} {flags_full} asm:{asm_digest(asm)} {' '.join(a.names)}", src)
+                              f"try4 {cc} {flags_full} asm:{asm_digest(asm)} {' '.join(a.names)}", src, cc)
         if k:
             cached = _build.OBJ_CACHE / "try" / k[:2] / f"{k}.txt"
             if cached.exists():

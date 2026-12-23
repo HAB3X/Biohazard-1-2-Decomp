@@ -7,28 +7,17 @@
 #include "thing.h"
 #include "gamedecl.h"
 #include "alpha_hunter.h"
+#include "actor_steps_f2.h"
+#include "regis_licker.h"
+#include "game_enemies_alpha_hunter_file_types.h"
+#include "avatar_scene_f1_decls.h"
+#include "enums/act_alpha_hunter.h"
 
-/* The hunter's work block: how its body aims at its target. */
-typedef struct {
-    u8 unk0[0x40];
-    u8 unk40;           /* 0x40 */
-    u8 unk41[0x44 - 0x41];
-    s16 unk44;          /* 0x44 */
-    s16 unk46[3];       /* 0x46 */
-    s16 unk4C[6];       /* 0x4C */
-} WorkC;
 
-extern u8 gFrameStep;           /* frames per game frame (1, or 2 at 30 fps) */
-extern WorkC *D_0023BEC0;
-s32 Enemy_IsRunByThisMachine(Thing *t);
-s8 tick_actor_animation_tracks_candidate(Thing *t, f32 speed);   /* > 0: the motion has ended */
-#ifdef VERSION_F2   /* File 2 has its own version of this function */
-#define AlphaHunter_SetStepTimers func_005F0DD0
-#endif
+extern WorkC *gHunterWork;
 s32 AlphaHunter_TryStartAttack(Thing *t);
-s16 func_00346C50(const f32 *from, const f32 *to);
 void AlphaHunter_StepAimJoints(Thing *t, s16 *v);
-void Effect_SetupMotionTracks(Thing *t, s16 motion, f32 start,
+void Enemy_StartMotion(Thing *t, s16 motion, f32 start,
     f32 blend);
 
 /* Starts action 1 at step 1 (roam) or, one time in four, step 0 (idle), and tells the other players. In File 2 an enemy
@@ -41,7 +30,7 @@ void AlphaHunter_StartIdleOrRoam(Thing *t) {
     t->act[3] = 0;
 #ifdef VERSION_F2
     if (!Enemy_IsRunByThisMachine(t)) {
-        t->act[0] = 1;
+        t->act[0] = ALPHA_HUNTER_ACT_RUN_MOVE_ACTION_F2;
         t->act[1] = 0;
         AlphaHunter_SetStepTimers(t);
         return;
@@ -70,7 +59,7 @@ void AlphaHunter_ChooseNextAction(Thing *t) {
     t->prevAct[1] = t->act[1];
     t->act[2] = 0;
     t->act[3] = 0;
-    if (t->interest[(u8)t->unkC25][t->targetIndex] <= 249) {
+    if (t->interest[(u8)t->targetIsNpc][t->targetIndex] <= 249) {
         AlphaHunter_StartIdleOrRoam(t);
         return;
     }
@@ -95,9 +84,9 @@ void AlphaHunter_ChangeMotion(Thing *t, s32 motion) {
         } else if (t->act[0] == 1) {
             blend = 5.0f * (f32)(u32)gFrameStep;
         }
-        Effect_SetupMotionTracks(t, motion, 0.0f, blend);
+        Enemy_StartMotion(t, motion, 0.0f, blend);
     } else {
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
     }
 }
 
@@ -123,18 +112,18 @@ void AlphaHunter_ChangeAction(Thing *t, s32 act, s32 step) {
    File 1 only. */
 void AlphaHunter_ChangeMotionNoBlend(Thing *t, s32 motion) {
     if (t->motion != motion) {
-        Effect_SetupMotionTracks(t, motion, 0.0f, 0.0f);
+        Enemy_StartMotion(t, motion, 0.0f, 0.0f);
     } else {
-        tick_actor_animation_tracks_candidate(t, 1.0f);
+        Actor_AdvanceMotionTracks(t, 1.0f);
     }
 }
 
 /* Clears the work block: not running, and all its angles 0.
    Both games. */
 void AlphaHunter_ClearAim(void) {
-    D_0023BEC0->unk4C[0] = D_0023BEC0->unk4C[1] = D_0023BEC0->unk4C[2] = D_0023BEC0->unk4C[3] = D_0023BEC0->unk4C[4] =
-        D_0023BEC0->unk4C[5] = D_0023BEC0->unk46[0] = D_0023BEC0->unk46[1] = D_0023BEC0->unk46[2] = D_0023BEC0->unk40 =
-            0;
+    gHunterWork->unk4C[0] = gHunterWork->unk4C[1] = gHunterWork->unk4C[2] = gHunterWork->unk4C[3] =
+        gHunterWork->unk4C[4] = gHunterWork->unk4C[5] = gHunterWork->unk46[0] = gHunterWork->unk46[1] =
+            gHunterWork->unk46[2] = gHunterWork->unk40 = 0;
 }
 
 /* Aims t's work block at its target when it has one near (under 2000) and ahead (within
@@ -147,7 +136,7 @@ void AlphaHunter_AimBodyAtTarget(Thing *t, s32 aim) {
 
     if (aim != 0) {
         if (p == NULL || !(t->targetDist < 2000.0f) || t->targetAngle > 0x5FFF || t->targetAngle < -0x5FFF) {
-            D_0023BEC0->unk40 = 0;
+            gHunterWork->unk40 = 0;
             ok = 0;
         } else {
             ok = 1;
@@ -156,31 +145,31 @@ void AlphaHunter_AimBodyAtTarget(Thing *t, s32 aim) {
         ok = 0;
     }
     if (ok) {
-        D_0023BEC0->unk4C[3] = 0x1200;
-        D_0023BEC0->unk4C[0] = 0x1200;
-        D_0023BEC0->unk4C[4] = t->targetAngle;
-        D_0023BEC0->unk4C[5] = 0;
+        gHunterWork->unk4C[3] = 0x1200;
+        gHunterWork->unk4C[0] = 0x1200;
+        gHunterWork->unk4C[4] = t->targetAngle;
+        gHunterWork->unk4C[5] = 0;
     } else {
-        D_0023BEC0->unk4C[3] = 0x1200;
-        D_0023BEC0->unk4C[0] = 0x1200;
-        D_0023BEC0->unk4C[4] = 0;
-        D_0023BEC0->unk4C[5] = 0;
-        D_0023BEC0->unk40 = 0;
+        gHunterWork->unk4C[3] = 0x1200;
+        gHunterWork->unk4C[0] = 0x1200;
+        gHunterWork->unk4C[4] = 0;
+        gHunterWork->unk4C[5] = 0;
+        gHunterWork->unk40 = 0;
     }
-    if (D_0023BEC0->unk40 == 0) {
-        D_0023BEC0->unk44 = 8;
-        D_0023BEC0->unk40 = 1;
+    if (gHunterWork->unk40 == 0) {
+        gHunterWork->unk44 = 8;
+        gHunterWork->unk40 = 1;
     }
-    v[0] = D_0023BEC0->unk4C[3];
-    v[1] = D_0023BEC0->unk4C[4];
-    v[2] = D_0023BEC0->unk4C[5];
+    v[0] = gHunterWork->unk4C[3];
+    v[1] = gHunterWork->unk4C[4];
+    v[2] = gHunterWork->unk4C[5];
     AlphaHunter_StepAimJoints(t, v);
 }
 
 /* Turns t toward the point `to` by at most step.
    Both games. */
 void AlphaHunter_TurnTowardPoint(Thing *t, f32 *to, s16 step) {
-    s16 d = func_00346C50(t->pos, to) - t->rot[1];
+    s16 d = Geom_HeadingTo(t->pos, to) - t->rot[1];
 
     if (d <= step && d >= -step) {
         t->rot[1] += d;
@@ -216,7 +205,7 @@ void AlphaHunter_StartStrongHurt(Thing *t) {
         t->act[1] = 7;
         t->posture = 1;
     } else {
-        switch (t->parts2[0]) {
+        switch (t->hitStrength) {
         case 0:
             t->act[1] = 5;
             t->posture = 1;

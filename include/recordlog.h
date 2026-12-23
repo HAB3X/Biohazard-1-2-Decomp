@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > recordlog.h */
 #ifndef RECORDLOG_H
 #define RECORDLOG_H
 

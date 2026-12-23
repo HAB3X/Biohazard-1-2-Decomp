@@ -12,39 +12,24 @@
 #include "object.h"
 #include "thing.h"
 #include "vu0.h"
+#include "collection_f2.h"
+#include "game_items_decls.h"
+#include "game_rooms_lights_decls.h"
+#include "shared_decls.h"
+#include "game_items_room_items_types.h"
+#include "game_items_room_items_decls.h"
 
-typedef struct RenderEffect {
-    u8 pad0[0xE];
-    s16 unkE;           /* 0x00E */
-    u8 pad10[0x18 - 0x10];
-    void (*draw)(struct RenderEffect *e); /* 0x018 */
-    u8 pad1C[0x200 - 0x1C];
-    f32 unk200[3];      /* 0x200 */
-    u8 pad20C[0x23C - 0x20C];
-    u32 flags;          /* 0x23C */
-    u8 pad240;
-    u8 group;           /* 0x241 */
-} RenderEffect;
 
-typedef struct {
-    u8 pad0[0x18];
-    RenderEffect *effect; /* 0x18 */
-} RenderQueueEntry;
 
 extern Light D_3060D8;
 extern Vec3 D_006D5C00[];
-void *memcpy(void *dst, const void *src, u32 n);
-void flSetRenderState(s32 cmd, u32 arg);
 void publish_base_lighting_block(void);
-void select_top_two_eligible_lights(f32 *p, s32 group);
 
-ItemObj *ItemObj_Alloc(s32 n);
-s16 func_00345610(ItemObj *o, s16 id);
-void func_00341EB0(void *o);
-void func_005677F0(ItemObj *o);
+s16 RoomModel_LoadBlockSet(ItemObj *o, s16 id);
+void Actor_DrawByKind(void *o);
+void ItemActor_WaitToShow(Obj250L *o);
 void func_005B1910(ItemObj *o, void *x);
 
-void *memset(void *dst, s32 c, u32 n);
 
 /* One entry of the 0x81-entry table at gItemTypeProps (8 bytes). */
 typedef struct {
@@ -54,19 +39,16 @@ typedef struct {
     s16 unk6;
 } ItemValue;
 
-extern s32 D_0023BE5C;
-extern s16 D_0023BF6C;
 extern u8 gItemCombos[];
 extern u8 D_007175A0[];
 extern u8 D_00716770[];
 extern u8 gItemTypeById[];
 extern ItemValue gItemTypeProps[];
 extern u8 D_491146[];
-extern u16 D_00491190[];
 
 /* Draws a queued effect with the lighting it needs: a white copy of the first light, or the lights nearest it.
    File 2 only. */
-void render_queued_resource_instance_with_position_state_candidate(RenderQueueEntry *q) {
+void RoomItem_DrawLit(RenderQueueEntry *q) {
     Light l;
     RenderEffect *e;
 
@@ -97,24 +79,58 @@ void render_queued_resource_instance_with_position_state_candidate(RenderQueueEn
     }
 }
 
-/* Makes the thing of an item in a room: model id, update func_005677F0, its animation at `frame` (half of it at 30
-   frames a second), and x for func_005B1910. Returns NULL when there is no thing free.
+/* Makes the thing of an item that starts later: model id, update activate_delayed_item_at_zero, its animation at
+   `frame` (half of it at 30 frames a second), and x for func_005B1910. Returns NULL when there is no thing free.
    File 2 only. */
-ItemObj *func_00565220(s32 id, s32 frame, void *x) {
+ItemObj *Item_StartDelayedUpdate(s32 id, s32 frame, void *x) {
     ItemObj *o;
 
-    if ((o = ItemObj_Alloc(1)) == NULL) {
+    if ((o = ItemActor_Alloc(1)) == NULL) {
         return NULL;
     }
     o->active = 1;
     o->unk2 = 8;
     o->id = id;
     o->unk4 = 0;
-    o->draw = func_00341EB0;
+    o->draw = Actor_DrawByKind;
     o->unk238 = 0xFF;
-    o->update = func_005677F0;
+    o->update = activate_delayed_item_at_zero;
     o->unk218 = 0.0f;
-    func_00345610(o, id);
+    RoomModel_LoadBlockSet(o, id);
+    o->modelLoaded = 0;
+    o->frame = gOptions.halfRate != 0 ? (s16)frame / 2 : (s16)frame;
+    o->pos[2] = 0.0f;
+    o->pos[1] = 0.0f;
+    o->pos[0] = 0.0f;
+    o->rot[2] = 0;
+    o->rot[1] = 0;
+    o->rot[0] = 0;
+    o->scale[2] = 1.0f;
+    o->scale[1] = 1.0f;
+    o->scale[0] = 1.0f;
+    flmatInit(o->mat);
+    func_005B1910(o, x);
+    return o;
+}
+
+/* Makes the thing of an item in a room: model id, update ItemActor_WaitToShow, its animation at `frame` (half of it
+   at 30 frames a second), and x for func_005B1910. Returns NULL when there is no thing free.
+   File 2 only. */
+ItemObj *ItemActor_Create(s32 id, s32 frame, void *x) {
+    ItemObj *o;
+
+    if ((o = ItemActor_Alloc(1)) == NULL) {
+        return NULL;
+    }
+    o->active = 1;
+    o->unk2 = 8;
+    o->id = id;
+    o->unk4 = 0;
+    o->draw = Actor_DrawByKind;
+    o->unk238 = 0xFF;
+    o->update = ItemActor_WaitToShow;
+    o->unk218 = 0.0f;
+    RoomModel_LoadBlockSet(o, id);
     o->modelLoaded = 0;
     o->frame = gOptions.halfRate != 0 ? (s16)frame / 2 : (s16)frame;
     o->pos[2] = 0.0f;
@@ -134,7 +150,7 @@ ItemObj *func_00565220(s32 id, s32 frame, void *x) {
 /* Clears the room's item tables for a new scene: the items, the item type and combination tables, the 0x81 default
    values (0x32 each), and the fact words; then marks the last-picked id (0x491190) as none.
    File 2 only. */
-void func_005657C0(void) {
+void RoomItems_ClearAll(void) {
     s32 i;
 
     memset(gRoomItems, 0, 0x3C00);

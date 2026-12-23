@@ -5,7 +5,7 @@
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
 /* The setting that has the main function run the server; 1 for yes. */
-// src: DW4 src/cri/mwsfsvr.c mwsfsvr_IsDecSvr
-int mwsfsvr_IsDecSvr(void) {
+// src: DW4 src/cri/mwsfsvr.c MWSFSVR_GetDecSvrFromIprm
+int MWSFSVR_GetDecSvrFromIprm(void) {
     return (int)MWSFLIB_GetLibWorkPtr()->prm.decSvr;
 }

@@ -1,0 +1,8 @@
+#: enum HitKind
+#: header hit_kind.h
+#: about What an actor is registered as for the frame's pushing (HitEntry.kind). The actors' own update code registers
+#: about them: Actor_QueueTagged for characters and NPCs, enqueue_work_pointer_with_tags2_7 for enemies.
+#: field HitEntry kind
+value	name	games	confidence	evidence
+1	HIT_KIND_CHARACTER	both	proven	include/hit_shapes.h: characters and NPCs register as 1 (Actor_QueueTagged)
+2	HIT_KIND_ENEMY	both	proven	include/hit_shapes.h: enemies register as 2 (enqueue_work_pointer_with_tags2_7)

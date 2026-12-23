@@ -20,8 +20,8 @@ void ADXT_SetupRtimeNumStm(int num) {
 }
 
 /* Reserves the last `num` handles of the table for real-time streams. */
-// src: DW4 src/cri/adxstm.c ADXSTMF_SetRtimNum
-void ADXSTMF_SetRtimNum(int num) {
+// src: DW4 src/cri/adxstm.c ADXT_SetupNrmlNumStm
+void ADXT_SetupNrmlNumStm(int num) {
     adxstmf_rtim_ofst = ADXSTM_MAX_OBJ - num;
     adxstmf_rtim_num = num;
 }

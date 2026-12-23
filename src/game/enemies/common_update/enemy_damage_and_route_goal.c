@@ -7,22 +7,24 @@
 #include "object.h"
 #include "gamedecl.h"
 #include "enemy_update.h"
+#include "crow_actions.h"
+#include "game_rooms_collision_decls.h"
+#include "alpha_hunter_actions.h"
+#include "game_setup.h"
+#include "enemy_messages_f2_externs.h"
+#include "enemy.h"
+#include "game.h"
+#include "game_rooms_decls.h"
 
-extern u8 gEnemySetTimer[0x100];   /* per enemy set: a timer (0xFF: off) */
-extern DrawObjFull gPlayers[];    /* the players */
-extern Npc gNpcPool[];            /* the NPCs */
 extern u8 D_006F75E0[4][8][8];  /* per difficulty and kind: timers to pick from */
-s32 Enemy_IsRunByThisMachine(Thing *t);
-s32 flGetHierarchySI(const f32 *pos, s8 group);
-void Player_CountHit(void *p);
+void Player_CountHit(DrawObjFull *p);
 s32 Enemy_AddKnockDown(Thing *t);
-u8 Nav_NeighbourToward(u8 *route, f32 *pos, s8 from, s32 a, s8 group, s16 ang);
-s32 Nav_NextPoint(f32 *out, f32 *a, f32 *b);
+u8 Nav_NeighbourToward(f32 *route, f32 *pos, s8 from, s32 a, s8 group, s16 ang);
+s8 Nav_NextPoint(f32 *out, f32 *a, f32 *b);
 void Zone_Trigger(f32 r, f32 *pos, Thing *t, s32 kind);
 s32 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a, s32 *hit);
-s32 get_collision_header_dynamic_two_bit_state_candidate(s32 hit);
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 se);
 
+/* NOT USED BY FILE 2: its own is in game/enemies/common_update/enemy_hit_damage_f2.c. */
 /* Takes the hit's damage off the enemy's health unless it cannot die. Returns 1 when that kills an enemy this machine
    runs (counted for the player who killed it; one another machine runs stays at 1 health), and 2 when its knock-down
    counter reaches the limit given; 0 otherwise.
@@ -62,14 +64,15 @@ s32 Enemy_ApplyHitDamage(Thing *t, void *p, s16 lim) {
 void Enemy_SetTargetById(Thing *t, u8 who) {
     t->targetIndex = who & ~0x80;
     if (who & 0x80) {
-        t->unkC25 = 1;
+        t->targetIsNpc = 1;
         t->target = &gNpcPool[t->targetIndex % 10];
     } else {
-        t->unkC25 = 0;
+        t->targetIsNpc = 0;
         t->target = &gPlayers[t->targetIndex & 3];
     }
 }
 
+/* NOT USED BY FILE 2: its own is in game/enemies/common_update/enemy_route_goal_f2.c. */
 /* Moves the enemy along a route of the given group (any group when it is set to follow any): from the node at its feet
    when restarting, else on to the next node once it is within 50 units of the one it walks to, and tells the other
    players.
@@ -87,18 +90,18 @@ void Enemy_UpdateRouteGoal(Thing *t, s32 restart, s8 group) {
     if (restart == 0) {
         t->nextNode = flGetHierarchySI(t->pos, g);
         t->node = t->nextNode;
-        t->nextNode = Nav_NeighbourToward(t->unkC44, t->pos, t->node, 0, g, t->rot[1]);
+        t->nextNode = Nav_NeighbourToward(t->goalPos, t->pos, t->node, 0, g, t->rot[1]);
         if (t->nextNode != 0xFF) {
-            conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x38);
+            Enemy_SendChangedMessage(t, 0x38);
         }
     } else {
-        dx = ((f32 *)t->unkC44)[0] - t->pos[0];
-        dz = ((f32 *)t->unkC44)[2] - t->pos[2];
+        dx = (t->goalPos)[0] - t->pos[0];
+        dz = (t->goalPos)[2] - t->pos[2];
         if (Math_SafeSqrt(dx * dx + dz * dz) <= 50.0f) {
             t->node = t->nextNode;
-            t->nextNode = Nav_NeighbourToward(t->unkC44, t->pos, t->node, 0, g, t->rot[1]);
+            t->nextNode = Nav_NeighbourToward(t->goalPos, t->pos, t->node, 0, g, t->rot[1]);
             if (t->nextNode != 0xFF && t->scripted != 1) {
-                conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x38);
+                Enemy_SendChangedMessage(t, 0x38);
             }
         }
     }
@@ -106,8 +109,9 @@ void Enemy_UpdateRouteGoal(Thing *t, s32 restart, s8 group) {
 
 /* Keeps the enemy on its way to its target. Restarting plans a route at once. After that, every fourth frame it checks
    the line to the target: in sight, it walks straight at the target; blocked, it plans a route, and plans on each time
-   it is within 50 units of the point it walks to. Tells the other players of a new route.
-   File 1 only. */
+   it is within 50 units of the point it walks to. File 1 tells the other players of a new route; in File 2 a wall
+   with flag 0x800 does not block type 45.
+   Both games. */
 void Enemy_UpdateChaseGoal(Thing *t, s32 restart) {
     s32 hit;
     f32 from[3];
@@ -123,14 +127,21 @@ void Enemy_UpdateChaseGoal(Thing *t, s32 restart) {
     if (restart == 0) {
         t->lookTimer = 4;
         t->hasGoal = 0;
-        t->nextNode = Nav_NextPoint((f32 *)t->unkC44, p->pos, t->pos);
+        t->nextNode = Nav_NextPoint(t->goalPos, p->pos, t->pos);
+#ifdef VERSION_F2
+        /* match: File 2 still tests the new point here but does nothing with it either way. */
+        if (t->nextNode != 0xFF) {
+            return;
+        }
+#else
         if (t->nextNode == 0xFF) {
             return;
         }
         if (t->scripted == 1) {
             return;
         }
-        conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x38);
+        Enemy_SendChangedMessage(t, 0x38);
+#endif
         return;
     }
     if (--t->lookTimer <= 0) {
@@ -142,7 +153,7 @@ void Enemy_UpdateChaseGoal(Thing *t, s32 restart) {
         v[0] = 0.0f;
         v[1] = 0.0f;
         v[2] = 55.0f;
-        Thing_RotateVector(t, v, off);
+        Actor_RotateVector(t, v, off);
         v[0] = t->pos[0] + off[0];
         v[1] = t->pos[1] + off[1];
         v[2] = t->pos[2] + off[2];
@@ -151,37 +162,113 @@ void Enemy_UpdateChaseGoal(Thing *t, s32 restart) {
         blocked = 0;
         ray = Coll_IsBlockedOnGrid0(from, to, 0x20FFFF, 0, &hit);
         if (ray == 1) {
-            if (get_collision_header_dynamic_two_bit_state_candidate(hit) != 2) {
+            if (get_collision_header_two_bits(hit) != 2) {
+#ifdef VERSION_F2
+                /* File 2: a wall with flag 0x800 does not block type 45. */
+                if (t->kind != 0x2D || !(((u32)(hit & 0xFFFF0000) >> 16) & 0x800)) {
+                    blocked = 1;
+                }
+#else
                 blocked = 1;
+#endif
             }
         }
         if (blocked || t->unkC9C) {
             if (t->hasGoal) {
                 t->hasGoal = 0;
-                t->nextNode = Nav_NextPoint((f32 *)t->unkC44, p->pos, t->pos);
+                t->nextNode = Nav_NextPoint(t->goalPos, p->pos, t->pos);
                 if (t->nextNode == 0xFF) {
                     return;
                 }
-                conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x38);
+#ifndef VERSION_F2
+                Enemy_SendChangedMessage(t, 0x38);
+#endif
             }
         } else if (t->hasGoal == 0) {
             t->hasGoal = 1;
-            *(Vec3 *)t->unkC44 = *(Vec3 *)p->pos;
+            t->goalPosVec = *(Vec3 *)p->pos;
         } else {
-            *(Vec3 *)t->unkC44 = *(Vec3 *)p->pos;
+            t->goalPosVec = *(Vec3 *)p->pos;
         }
     }
     if (t->hasGoal == 0) {
-        dx = ((f32 *)t->unkC44)[0] - t->pos[0];
-        dz = ((f32 *)t->unkC44)[2] - t->pos[2];
+        dx = (t->goalPos)[0] - t->pos[0];
+        dz = (t->goalPos)[2] - t->pos[2];
         if (Math_SafeSqrt(dx * dx + dz * dz) <= 50.0f) {
-            t->nextNode = Nav_NextPoint((f32 *)t->unkC44, p->pos, t->pos);
-            if (t->nextNode != 0xFF && t->scripted != 1) {
-                conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 0x38);
+            t->nextNode = Nav_NextPoint(t->goalPos, p->pos, t->pos);
+#ifdef VERSION_F2
+            /* match: as at the start, a test with nothing after it. */
+            if (t->nextNode == 0xFF) {
+                return;
             }
+#else
+            if (t->nextNode != 0xFF && t->scripted != 1) {
+                Enemy_SendChangedMessage(t, 0x38);
+            }
+#endif
         }
     }
 }
+
+/* The member of an enemy set that enemy.h does not name yet: where on its route of rooms it is. */
+typedef struct {
+    u8 pad0[0x40];
+    s8 routeIndex;
+} RouteView;
+
+/* The previous, current and next room along a route. */
+typedef struct {
+    s8 prev;
+    s8 cur;
+    s8 next;
+} RouteTriple;
+
+void build_previous_current_next_route_node(EnemySet *rec, s8 *ring, s8 at, s8 *out);
+s8 *EnemySet_FindRouteList(EnemySet *rec);
+s32 Char_FindPosePlace(u8 id, DrawObjFull *o, Vec3 *out, s32 *frame, s32 flag);
+
+#pragma push
+#pragma optimization_level 4
+#pragma optimize_for_size on
+
+/* When the enemy's route of rooms leads out of the room it is in, gives the door it takes, and the frame and place to
+   go through it from, and returns 1; 0 otherwise.
+   match: built as -O4,s; the lower level adds one instruction before the pose lookup.
+   Both games. */
+s32 Enemy_FindNextRouteDoorPose(DrawObjFull *o, s8 *edge, s16 *frame, Vec3 *pos) {
+    EnemySet *rec = &gEnemySets[o->character];
+    s8 *ring;
+    s8 next;
+    RouteTriple nodes;
+    s32 poseFrame;
+    Vec3 poseAt;
+
+    ring = EnemySet_FindRouteList(rec);
+    if (ring == 0) {
+        return 0;
+    }
+    if (((RouteView *)rec)->routeIndex == 0xFF) {
+        return 0;
+    }
+    build_previous_current_next_route_node(rec, ring, ((RouteView *)rec)->routeIndex, (s8 *)&nodes);
+    if (nodes.cur != o->room) {
+        return 0;
+    }
+    if (nodes.cur == nodes.next) {
+        return 0;
+    }
+    if (Room_NextRoomOnRoute(nodes.next, nodes.cur, &next) < 0) {
+        return 0;
+    }
+    if (Char_FindPosePlace(next, o, &poseAt, &poseFrame, 0) == 0) {
+        return 0;
+    }
+    *edge = next;
+    *frame = poseFrame;
+    *pos = poseAt;
+    return 1;
+}
+#pragma pop
 
 /* Sets the timer of the enemy's set to one of eight values from the table of difficulty and enemy type, picked at
    random.

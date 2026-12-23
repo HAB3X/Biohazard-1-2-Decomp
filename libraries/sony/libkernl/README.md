@@ -18,8 +18,8 @@ Built into the main executable, NETWK.BIN. A file whose name ends in `_f1` or `_
 |---|---|---|
 | [SetT2.c](SetT2.c) | Both games | `SetT2` |
 | [_sceFs_Poff_Intr.c](_sceFs_Poff_Intr.c) | Both games | `_sceFs_Poff_Intr` |
-| [_sceFs_Rcv_Intr.c](_sceFs_Rcv_Intr.c) | Both games | `_sceFs_Rcv_Intr` |
-| [_sceSifCmdIntrHdlr.c](_sceSifCmdIntrHdlr.c) | Both games | `SetGP`, `SetHandlerGP`, `_sceSifCmdIntrHdlr` |
+| [_sceFs_Rcv_Intr.c](_sceFs_Rcv_Intr.c) | Both games |  |
+| [_sceSifCmdIntrHdlr.c](_sceSifCmdIntrHdlr.c) | Both games | `SetGP`, `SetHandlerGP` |
 | [cache.c](cache.c) | Both games | `iSyncDCache`, `iInvalidDCache` |
 | [deci2.c](deci2.c) | Both games | `sceDeci2Open`, `sceDeci2Close`, `sceDeci2ReqSend`, `sceDeci2Poll`, `sceDeci2GrpOpen` and 3 more |
 | [deci2_f1.c](deci2_f1.c) | File 1 only | `sceDeci2ExReqSend` |
@@ -139,12 +139,12 @@ Built into the main executable, NETWK.BIN. A file whose name ends in `_f1` or `_
 | [thread_0_iSuspendThread.c](thread_0_iSuspendThread.c) | Both games | `iGetThreadId`, `iSuspendThread` |
 | [thread_0_iWakeupThread.c](thread_0_iWakeupThread.c) | Both games | `iGetThreadId`, `iWakeupThread` |
 | [thread_0_topThread.c](thread_0_topThread.c) | Both games | `topThread` |
-| [timer.c](timer.c) | Both games | `SetT2_COUNT`, `SetT2_MODE`, `SetT2_COMP`, `InitTimer`, `EndTimer` and 27 more |
+| [timer.c](timer.c) | Both games | `SetT2_COUNT`, `SetT2_MODE`, `SetT2_COMP`, `InitTimer`, `EndTimer` and 24 more |
 | [timer_port.c](timer_port.c) | Both games | `sceTimerFreq2BusClock` |
 | [timeralarm_0_AlarmHandler.c](timeralarm_0_AlarmHandler.c) | Both games | `AlarmHandler` |
 | [timeralarm_0_ReleaseTimerAlarm.c](timeralarm_0_ReleaseTimerAlarm.c) | Both games | `ReleaseTimerAlarm` |
 | [timeralarm_0_SetTimerAlarm.c](timeralarm_0_SetTimerAlarm.c) | Both games | `SetTimerAlarm` |
-| [timeralarm_0__sceTimerAlarmInit.c](timeralarm_0__sceTimerAlarmInit.c) | Both games | `_sceTimerAlarmInit` |
+| [timeralarm_0__sceTimerAlarmInit.c](timeralarm_0__sceTimerAlarmInit.c) | Both games | `_InitAlarm` |
 | [timeralarm_0_iReleaseTimerAlarm.c](timeralarm_0_iReleaseTimerAlarm.c) | Both games | `iReleaseTimerAlarm` |
 | [timeralarm_0_iSetTimerAlarm.c](timeralarm_0_iSetTimerAlarm.c) | Both games | `iSetTimerAlarm` |
 | [tlbfunc.c](tlbfunc.c) | Both games | `ExpandScratchPad` |
@@ -155,7 +155,7 @@ Built into the main executable, NETWK.BIN. A file whose name ends in `_f1` or `_
 | [tlbfunc_5.c](tlbfunc_5.c) | Both games | `iProbeTLBEntry` |
 | [tlbfunc_6.c](tlbfunc_6.c) | Both games | `iPutTLBEntry` |
 | [tlbfunc_7.c](tlbfunc_7.c) | Both games | `iSetTLBEntry` |
-| [tlbfunc_8.c](tlbfunc_8.c) | Both games | `InitTLB32MB` |
+| [tlbfunc_8.c](tlbfunc_8.c) | Both games |  |
 | [tty_0_QueuePeekReadDone.c](tty_0_QueuePeekReadDone.c) | Both games | `QueuePeekReadDone` |
 | [tty_0_QueuePeekWriteDone.c](tty_0_QueuePeekWriteDone.c) | Both games | `QueuePeekWriteDone` |
 | [tty_0_sceTtyHandler.c](tty_0_sceTtyHandler.c) | Both games | `sceTtyHandler` |

@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > rsa > rcom > copy in netdnas > func_00BC6BC8_1.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > func_00BC6BC8_1.c */
 /* netdnas: encrypts a block with an RSA private key; returns the output length, or 0. */
 
 #include "ssl/netdnas_sslc.h"

@@ -6,7 +6,7 @@
 EnemyStep D_006DAE20[11] = {
     AlphaHunter_Init,
     AlphaHunter_RunMoveAction,
-    AlphaHunter_RunTurnAction,
+    AlphaHunter_RunAttackAction,
     AlphaHunter_RunHurtAction,
     AlphaHunter_RunDownAction,
     AlphaHunter_RunHiddenAction,
@@ -34,14 +34,14 @@ EnemyStep D_006DAE50[13] = {
     AlphaHunter_TurnInPlaceStep,
 };
 
-/* Turning. */
+/* Attacking (AlphaHunter_TryStartAttack picks the step). */
 EnemyStep jtbl_006DAE90[6] = {
-    AlphaHunter_TurnAroundStep0,
-    AlphaHunter_TurnAroundStep1,
-    AlphaHunter_TurnAroundStep2,
-    AlphaHunter_TurnAroundStep3,
+    AlphaHunter_AttackStep0,
+    AlphaHunter_AttackStep1,
+    AlphaHunter_AttackStep2,
+    AlphaHunter_AttackStep3,
     AlphaHunter_TurnAndPounce,
-    AlphaHunter_TurnAroundStep5,
+    AlphaHunter_AttackStep5,
 };
 
 /* After a hit. */

@@ -1,32 +1,16 @@
-/* BOTH GAMES | online > lobby > menus > menu_page_lines.c */
+/* FILE 1 JP/US + FILE 2 ONLY | online > lobby > menus > menu_page_lines.c */
 /* NETWK.BIN: the fixed text lines of the online menu pages. */
 #include "common.h"
+#include "engine_text_decls.h"
+#include "online_lobby_network_settings_decls.h"
+#include "menu_page_lines_decls.h"
 
 /* One line's place and look. */
-typedef struct {
-    s16 x;                          /* -1: centred */
-    s16 y;
-    s16 size;
-    s16 color;
-} NetPageRow;
 
-extern NetPageRow *D_005E6700[];    /* per page: the lines' places */
-extern char **D_005E67F0[];         /* per page: the lines' text */
-extern s32 D_005E6740[];            /* per page: how many lines */
-extern u32 D_005E6AA0[];            /* the text colours */
-extern s8 D_0035EEEE[];
-extern s8 gDefaultLoginId[];
-
-s32 ncm_center_x(u8 *s, s32 width);
-void set_font_glyph_sizes(s32 width, s32 height);
-void set_active_font_cursor_xy_second_entry(s32 x, s32 y);
-void set_second_font_clut(s32);
-void set_second_font_color(u32);
-void draw_formatted_default_font_text(char *);
 
 #ifdef NON_MATCHING /* right length, 31 of 177 words differ: three registers in the row loads */
 /* Draws a page's lines. On page 1 the lines of options the player does not have are greyed.
-   Both games. */
+   File 1 JP/US + File 2 only. */
 void draw_menu_page_lines(u32 page) {
     NetPageRow *row;
     char *text;
@@ -57,7 +41,7 @@ void draw_menu_page_lines(u32 page) {
             color = row->color;
             text = D_005E67F0[page][i];
             if (x == -1) {
-                x = ncm_center_x(text, (s16)size);
+                x = ncm_center_x((u8 *)text, (s16)size);
             }
             set_font_glyph_sizes((s16)size, (s16)size - 2);
             set_active_font_cursor_xy_second_entry((s16)x, (s16)y + 1);
@@ -87,7 +71,7 @@ void draw_menu_page_lines(u32 page) {
             }
             text = D_005E67F0[page][i];
             if (x == -1) {
-                x = ncm_center_x(text, (s16)size);
+                x = ncm_center_x((u8 *)text, (s16)size);
             }
             set_font_glyph_sizes((s16)size, (s16)size - 2);
             set_active_font_cursor_xy_second_entry((s16)x, (s16)y + 1);

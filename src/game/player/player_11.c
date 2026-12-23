@@ -13,31 +13,27 @@
 #include "options.h"
 #include "model.h"
 #include "relation.h"
+#include "enums/actor_type.h"
 #ifdef VERSION_F2
 #include "char_action_steps.h"
+#include "alpha_hunter_actions.h"
+#include "batch_gameplay_step.h"
+#include "enemy_update.h"
+#include "hurt_terminal_step.h"
+#include "game_player_movement_decls.h"
+#include "game_player_decls.h"
 #endif
+#include "player_11_decls.h"
 
-void activate_actor_animation_track_banks(DrawObjFull *o);
-s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
-s32 is_locally_controlled_actor(DrawObjFull *o);
-void notify_progression_gauge_threshold_crossings_candidate(DrawObjFull *o, u32 from, u32 to);
+s8 Actor_AdvanceMotionTracks(DrawObjFull *o, f32 speed);
 f32 Player_GetVirusPercent(void);
-void actor_gauge_threshold(DrawObjFull *o, f32 pct);
+s32 actor_gauge_threshold(DrawObjFull *o, f32 pct);
 extern f32 D_00239DC8;
-s32 Char_TakeMotionChange(DrawObjFull *o);
-void Char_SaveStart(DrawObjFull *o);
 void Char_StartMotion(DrawObjFull *o, s16 id, f32 a, f32 b);
 void Char_StartMotionRef(DrawObjFull *o, f32 start, f32 blend, void *ref);
 extern u8 D_006DC4A8[];
-void or_primary_animation_track_flags_82(DrawObjFull *o);
-#ifdef NON_MATCHING /* 4 words (2 with ItemSlot_PutAway(s32 i), which clashes with the u8 prototype here): the masked slot and the loaded field swap v0/v1 in the compare */
-s32 admit_resource_disassociation_action_and_clear_matching_current_equipment_candidate(DrawObjFull *o, s32 slot);
-s32 test_actor_flags_and_mode_specific_resource_action_blocking_candidate(DrawObjFull *o, u8 what);
-void clear_actor_action_latches_and_send_compact_sequenced_event_candidate(DrawObjFull *o, s32 a, s32 b);
-#endif
-s32 Char_CheckConditionChange(DrawObjFull *o);
-void Char_ClearStart(DrawObjFull *o);
-s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how);
+/* 4 words (2 with ItemSlot_PutAway(s32 i), which clashes with the u8 prototype here): the masked slot and the loaded
+   field swap v0/v1 in the compare */
 
 void interpolate_position_smooth(f32 *pos, const f32 *from, const f32 *to, f32 t, f32 n);
 void Angle_Ease(s16 *h, const s16 *from, const s16 *to, f32 t, f32 n);
@@ -50,10 +46,6 @@ typedef struct {
 s16 Char_GetTurnSpeed(DrawObjFull *o);
 #endif
 
-u8 Char_IsFloorKind1Ahead(DrawObjFull *o, f32 *out);
-void Char_StartWalkMotion(DrawObjFull *o, u8 n);
-void Char_StepWalkLayer(DrawObjFull *o);
-s16 Char_GetTurnSpeed(DrawObjFull *o);
 extern u8 gClaimHolders[0x10];
 extern u8 gClaimTimes[0x10];
 extern u8 gClaimCounts[0x10];
@@ -61,33 +53,28 @@ extern u8 D_0048AE50[0x10];
 
 #define BONE_POS(m, i) ((f32 *)(((u8 **)((Slot1468 *)(m))->blockTable)[i] + 0x30))
 
-extern DrawObjFull gPlayers[8];
-extern Npc gNpcPool[10];
-extern Thing gEnemyPool[50];
-
-s16 func_00346C50(const f32 *from, const f32 *to);
-s8 Coll_IsBlockedOnGrid0(const f32 *from, const f32 *to, s32 mask, s32 a);
-s8 Coll_IsLineBlocked(const f32 *from, const f32 *to, s32 a, s32 b);
-void clear_four_pending_command_slots(void);
+void ScriptTimers_Clear(void);
 void Rel_SortByDistance(f32 *dist, s32 n, u8 *ids);
 
-/* Changes the progression gauge (unkBAC) of o by amount: mode 0 adds it, when none of unkBB6/BB8/BBA, status bit 0x400000
+/* Changes the progression gauge (unkBAC) of o by amount: mode 0 adds it, when none of unkBB6/BB8/BBA, status bit
+   0x400000
    or flag 0x1000 holds, and returns 1 when the gauge reached its cap gVirusMax[unkB98] (flag 0x10000000 raised once,
    with
    a sound for the local player); mode 1 takes it off, down to 0. Only the active player (type 0, gGamePlayerNo) takes
    part.
    File 1 only. */
-s32 adjust_actor_bac_progression_gauge_with_authority_modifier_and_cap_event_gates(DrawObjFull *o, u16 amount, s8 mode) {
+s32 adjust_virus_gauge_with_gates(DrawObjFull *o, u16 amount,
+        s8 mode) {
     u32 gauge;
     u32 limit;
 
     switch (o->type) {
-    case 0:
+    case ACTOR_TYPE_PLAYER:
         if (o->kind != gGamePlayerNo[0]) {
             return 0;
         }
         break;
-    case 1:
+    case ACTOR_TYPE_NPC:
         return 0;
     }
     switch (mode) {
@@ -102,7 +89,7 @@ s32 adjust_actor_bac_progression_gauge_with_authority_modifier_and_cap_event_gat
             return 0;
         }
         gauge = o->virus;
-        notify_progression_gauge_threshold_crossings_candidate(o, gauge, gauge + amount);
+        Virus_SendThresholdMessages(o, gauge, gauge + amount);
         o->virus += amount;
         if (!(Player_GetVirusPercent() < D_00239DC8)) {
             actor_gauge_threshold(o, 100.0f);
@@ -131,14 +118,16 @@ s32 adjust_actor_bac_progression_gauge_with_authority_modifier_and_cap_event_gat
         return 0;
     }
 }
-#ifdef NON_MATCHING /* 4 words (2 with ItemSlot_PutAway(s32 i), which clashes with the u8 prototype here): the masked slot and the loaded field swap v0/v1 in the compare */
+/* 4 words (2 with ItemSlot_PutAway(s32 i), which clashes with the u8 prototype here): the masked slot and the loaded
+   field swap v0/v1 in the compare */
+#ifdef NON_MATCHING
 
 /* Both games. */
-s32 admit_resource_disassociation_action_and_clear_matching_current_equipment_candidate(DrawObjFull *o, s32 slot) {
+s32 admit_item_action_24_and_put_away_hand(DrawObjFull *o, s32 slot) {
     if (gRoomItems[(u8)slot].active == 0) {
         return 1;
     }
-    if (test_actor_flags_and_mode_specific_resource_action_blocking_candidate(o, 6)) {
+    if (Char_ItemActionBlocked(o, 6)) {
         return 1;
     }
     o->useItem = slot;
@@ -153,7 +142,7 @@ s32 admit_resource_disassociation_action_and_clear_matching_current_equipment_ca
     o->act[2] = 0;
     o->act[3] = 0;
     Char_SaveStart(o);
-    clear_actor_action_latches_and_send_compact_sequenced_event_candidate(o, 2, slot);
+    clear_answer_and_send_item_message(o, 2, slot);
     return 0;
 }
 #endif
@@ -162,7 +151,7 @@ s32 admit_resource_disassociation_action_and_clear_matching_current_equipment_ca
    Both games. */
 void Char_StepStand(DrawObjFull *o) {
     o->flags |= 0x100;
-    o->unk548 &= ~1;
+    o->actionFlags &= ~1;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
@@ -185,7 +174,7 @@ void Char_StepStand(DrawObjFull *o) {
         o->vel[2] = 0;
         o->motionSpeed = 1.0f;
         Char_StartMotion(o, 0x2050, 0.0f, 0.0f);
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         return;
     case 1:
         o->act[2] = 0xA;
@@ -194,17 +183,17 @@ void Char_StepStand(DrawObjFull *o) {
         Char_ClearStart(o);
         o->motionSpeed = 1.0f;
     case 0xA:
-        if (tick_actor_animation_tracks_candidate(o, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f) == 1) {
             o->act[2]++;
             if (o->motion != 0x2001) {
                 Char_StartMotion(o, 0x2051, 0.0f, 8.0f);
-                activate_actor_animation_track_banks(o);
+                Actor_SetTrackRestartMarks(o);
                 return;
             }
         }
         break;
     case 0xB:
-        tick_actor_animation_tracks_candidate(o, 1.0f);
+        Actor_AdvanceMotionTracks(o, 1.0f);
         break;
     }
 
@@ -219,14 +208,14 @@ void actor_action_one_states_09_0a_0b(DrawObjFull *o) {
     o->flags |= 0x100;
     if (Char_TakeMotionChange(o)) {
         o->motionKind = 0;
-        o->unk548 &= ~1;
+        o->actionFlags &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
         Char_SaveStart(o);
         Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         return;
     }
     switch (o->act[1]) {
@@ -240,10 +229,10 @@ void actor_action_one_states_09_0a_0b(DrawObjFull *o) {
     case 9:
         break;
     case 0xA:
-        o->unk92 += Char_GetTurnSpeed(o);
+        o->rot[1] += Char_GetTurnSpeed(o);
         break;
     case 0xB:
-        o->unk92 -= Char_GetTurnSpeed(o);
+        o->rot[1] -= Char_GetTurnSpeed(o);
         break;
     }
     floorAhead = Char_IsFloorKind1Ahead(o, probe);
@@ -252,7 +241,7 @@ void actor_action_one_states_09_0a_0b(DrawObjFull *o) {
     case 0:
         o->act[2]++;
         o->motionSpeed = 1.0f;
-        or_primary_animation_track_flags_82(o);
+        or_primary_motion_track_flags_82(o);
         switch (o->motion) {
         case 0x2004:
             break;
@@ -279,7 +268,7 @@ void actor_action_one_states_09_0a_0b(DrawObjFull *o) {
                 Char_StartMotion(o, 0x2004, 0.0f, 10.0f);
             }
         }
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
 #else
         o->motionSpeed = 1.0f;
         if (floorAhead != 1) {
@@ -288,27 +277,27 @@ void actor_action_one_states_09_0a_0b(DrawObjFull *o) {
             }
         }
         o->motionSpeed *= o->walkScale;
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
 #endif
     case 2:
 #ifdef VERSION_F2
         o->motionSpeed = 1.0f;
         o->motionSpeed *= o->walkScale;
 #endif
-        Char_StepWalkLayer(o);
-        tick_actor_animation_tracks_candidate(o, o->motionSpeed);
+        Char_StepWalkTrack(o);
+        Actor_AdvanceMotionTracks(o, o->motionSpeed);
         break;
     default:
     case 0xFF:
         o->motionKind = 0;
-        o->unk548 &= ~1;
+        o->actionFlags &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
         Char_SaveStart(o);
         Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         break;
     }
 }
@@ -321,7 +310,7 @@ void Char_StepDoorAlign(DrawObjFull *o) {
     s32 frames;
 
     o->moveFlags |= 0xF;
-    o->unk31[1] = 0xFF;
+    o->noHitTimer = 0xFF;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
     }
@@ -351,21 +340,21 @@ void Char_StepDoorAlign(DrawObjFull *o) {
     case 1:
         o->act[2]++;
         o->motionSpeed = 1.0f;
-        or_primary_animation_track_flags_82(o);
+        or_primary_motion_track_flags_82(o);
         switch (o->act[1]) {
         case 0x33:
             Char_StartMotion(o, 0x205B, 0.0f, 6.0f);
             *(Vec3 *)o->moveSum = *(Vec3 *)o->pos;
-            *(s16 *)o->unkC4E = o->unk92;
+            *(s16 *)o->unkC4E = o->rot[1];
             v->alignFrames = gOptions.halfRate ? 0xA : 0x14;
             break;
         case 0x5D:
-            o->unk92 += -0x8000;
+            o->rot[1] += -0x8000;
             Char_StartMotion(o, 0x205C, 0.0f, 0.0f);
             break;
         case 0x64:
             Char_StartMotion(o, 0x205C, 0.0f, 0.0f);
-            o->unk92 += -0x8000;
+            o->rot[1] += -0x8000;
             break;
         }
         break;
@@ -377,21 +366,21 @@ void Char_StepDoorAlign(DrawObjFull *o) {
                 n = frames;
                 v->alignFrames--;
                 interpolate_position_smooth(o->pos, o->moveSum, o->moveStart, n - v->alignFrames, n);
-                Angle_Ease(&o->unk92, (s16 *)o->unkC4E, &o->moveHeading, n - v->alignFrames, n);
-                o->unk4E4[0] = 0;
-                o->unk4E4[1] = 0;
-                o->unk4E4[2] = 0;
+                Angle_Ease(&o->rot[1], (s16 *)o->unkC4E, &o->moveHeading, n - v->alignFrames, n);
+                o->rootMove[0] = 0;
+                o->rootMove[1] = 0;
+                o->rootMove[2] = 0;
                 if (v->alignFrames == 0) {
                     *(Vec3 *)o->pos = *(Vec3 *)o->moveStart;
-                    o->unk92 = o->moveHeading;
+                    o->rot[1] = o->moveHeading;
                 }
             }
-            if (tick_actor_animation_tracks_candidate(o, 1.0f)) {
+            if (Actor_AdvanceMotionTracks(o, 1.0f)) {
                 o->act[2]++;
             }
             break;
         default:
-            if (tick_actor_animation_tracks_candidate(o, o->motionSpeed)) {
+            if (Actor_AdvanceMotionTracks(o, o->motionSpeed)) {
                 o->act[2]++;
             }
         }
@@ -406,20 +395,21 @@ void Char_StepDoorAlign(DrawObjFull *o) {
     }
 }
 
-/* Action two, steps 0xF and 0x10: plays D_006DC4A8, then waits for the event byte 0x116 and plays 0x3089 before going back to idle.
+/* Action two, steps 0xF and 0x10: plays D_006DC4A8, then waits for the event byte 0x116 and plays 0x3089 before going
+   back to idle.
    match: the byte 0x116 is read through FIELD and cleared through an integer address (one address register otherwise).
    File 1 only. */
-void actor_action_two_states0f_10_event_followup_descriptor_candidate(DrawObjFull *o) {
+void Player_Action2Steps0FAnd10(DrawObjFull *o) {
     if (Char_TakeMotionChange(o)) {
         o->motionKind = 0;
-        o->unk548 &= ~1;
+        o->actionFlags &= ~1;
         o->act[0] = 1;
         o->act[1] = 0;
         o->act[2] = 1;
         o->act[3] = 0;
         Char_SaveStart(o);
         Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-        activate_actor_animation_track_banks(o);
+        Actor_SetTrackRestartMarks(o);
         return;
     }
     switch (o->act[2]) {
@@ -431,26 +421,26 @@ void actor_action_two_states0f_10_event_followup_descriptor_candidate(DrawObjFul
         FIELD(o, u8, 0xD32) = 1;
         Char_SaveStart(o);
         o->act[2]++;
-        FIELD(o, u32, 0x4E4) = 0;
-        FIELD(o, u32, 0x4E8) = 0;
-        FIELD(o, u32, 0x4EC) = 0;
+        o->rootMove[0] = 0;
+        o->rootMove[1] = 0;
+        o->rootMove[2] = 0;
         o->aimPitch = 0;
     case 1:
         o->act[2]++;
-        or_primary_animation_track_flags_82(o);
+        or_primary_motion_track_flags_82(o);
         Char_StartMotionRef(o, 0.0f, 10.0f, D_006DC4A8);
         break;
     case 2:
-        if (tick_actor_animation_tracks_candidate(o, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f) == 1) {
             o->motionKind = 0;
-            o->unk548 &= ~1;
+            o->actionFlags &= ~1;
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
             Char_SaveStart(o);
             Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            activate_actor_animation_track_banks(o);
+            Actor_SetTrackRestartMarks(o);
         }
         if (o->touched != 0) {
             (*(u8 *)((s32)o + 0x116)) = 0;
@@ -460,20 +450,20 @@ void actor_action_two_states0f_10_event_followup_descriptor_candidate(DrawObjFul
         break;
     case 3:
         o->act[2]++;
-        or_primary_animation_track_flags_82(o);
+        or_primary_motion_track_flags_82(o);
         Char_StartMotion(o, 0x3089, 0.0f, 10.0f);
         break;
     case 4:
-        if (tick_actor_animation_tracks_candidate(o, 1.0f) == 1) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f) == 1) {
             o->motionKind = 0;
-            o->unk548 &= ~1;
+            o->actionFlags &= ~1;
             o->act[0] = 1;
             o->act[1] = 0;
             o->act[2] = 1;
             o->act[3] = 0;
             Char_SaveStart(o);
             Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
-            activate_actor_animation_track_banks(o);
+            Actor_SetTrackRestartMarks(o);
         }
         break;
     }
@@ -486,15 +476,16 @@ void initialize_claim_owner_arrays(void) {
     memset(gClaimTimes, 0, sizeof(gClaimTimes));
     memset(gClaimCounts, 0, sizeof(gClaimCounts));
     memset(D_0048AE50, -1, sizeof(D_0048AE50));
-    clear_four_pending_command_slots();
+    ScriptTimers_Clear();
 }
 
-/* Clears the four session members' pending command slots.
+/* Clears the script timers (gScriptTimers).
    File 1 only. */
-void clear_four_pending_command_slots(void) {
+void ScriptTimers_Clear(void) {
     memset(gScriptTimers, 0, sizeof(gScriptTimers));
 }
-#ifdef NON_MATCHING /* not matching: File 1: 510 instructions differ (original: 711), File 2: 539 instructions differ (original: 716) */
+/* not matching: File 1: 510 instructions differ (original: 711), File 2: 539 instructions differ (original: 716) */
+#ifdef NON_MATCHING
 
 /* Both games. */
 void rebuild_target_distance_bearing_admission_caches_and_sorted_lists_candidate(void) {
@@ -512,6 +503,7 @@ void rebuild_target_distance_bearing_admission_caches_and_sorted_lists_candidate
     s32 nrows;
     s32 i;
     s32 j;
+    s32 blockedBy;
 
     nrows = 0;
     if (is_session_offline() == 1) {
@@ -519,7 +511,7 @@ void rebuild_target_distance_bearing_admission_caches_and_sorted_lists_candidate
             for (j = 0; j < 8; j++) {
                 r = &D_00386110[i][j];
                 r->dist = flvecCalcDistance(gPlayers[i].pos, gPlayers[j].pos);
-                r->angle = func_00346C50(gPlayers[i].pos, gPlayers[j].pos);
+                r->angle = Geom_HeadingTo(gPlayers[i].pos, gPlayers[j].pos);
             }
         }
         nrows = 0;
@@ -544,7 +536,7 @@ void rebuild_target_distance_bearing_admission_caches_and_sorted_lists_candidate
         from[2] = pos[2];
         for (j = 0; j < 50; j++) {
             t = &gEnemyPool[j];
-            if (p->room != t->scenario || t->active == 0 || (t->enemyFlags & 0x100)) {
+            if (p->room != t->room || t->active == 0 || (t->enemyFlags & 0x100)) {
                 continue;
             }
             r = &gPlayerRelations[i][j];
@@ -562,9 +554,10 @@ void rebuild_target_distance_bearing_admission_caches_and_sorted_lists_candidate
             to[0] = pos[0];
             to[1] = pos[1];
             to[2] = pos[2];
-            r->angle = func_00346C50(from, to);
+            r->angle = Geom_HeadingTo(from, to);
             if (r->dist < 3000.0f) {
-                r->hidden = Coll_IsBlockedOnGrid0(from, to, 0x4FFFF, 0);
+                /* The original passes no fifth argument: the callee writes through whatever t0 holds. */
+                r->hidden = Coll_IsBlockedOnGrid0(from, to, 0x4FFFF, 0, &blockedBy);
             } else {
                 r->hidden = 1;
             }
@@ -604,7 +597,7 @@ void rebuild_target_distance_bearing_admission_caches_and_sorted_lists_candidate
         from[2] = pos[2];
         for (j = 0; j < 50; j++) {
             t = &gEnemyPool[j];
-            if (n->room != t->scenario || t->active == 0 || (t->enemyFlags & 0x100)) {
+            if (n->room != t->room || t->active == 0 || (t->enemyFlags & 0x100)) {
                 continue;
             }
             r = &gNpcRelations[i][j];
@@ -622,7 +615,7 @@ void rebuild_target_distance_bearing_admission_caches_and_sorted_lists_candidate
             to[0] = pos[0];
             to[1] = pos[1];
             to[2] = pos[2];
-            r->angle = func_00346C50(from, to);
+            r->angle = Geom_HeadingTo(from, to);
             r->hidden = 0;
             r->unk7 = 0;
             count[i]++;

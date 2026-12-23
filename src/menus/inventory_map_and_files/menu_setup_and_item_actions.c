@@ -1,0 +1,266 @@
+// cc: mwcps2-3.0b52-030722 -O4,s -str readonly
+/* BOTH GAMES | menus > inventory map and files > menu_setup_and_item_actions.c */
+/* The menu's state setup, its sprite drawing and item action dispatch, and the pool of position records (where the
+   other players were last seen, for the map). */
+
+#include "common.h"
+#include "options.h"
+#include "game.h"
+#include "object.h"
+#include "effect.h"
+#include "gamedecl.h"
+#include "message.h"
+#include "menus_inventory_map_and_files_decls.h"
+#include "shared_types.h"
+#include "player_movement.h"
+#include "src/engine/memory_cards/save_work.h"
+#include "capcom/libc.h"
+#include "engine_drawing_decls.h"
+
+/* A 2D sprite (12 bytes): its picture (D_006FE570), or (kind not 0) a plain box. */
+typedef struct {
+    s16 id;             /* 0x0: in D_006FE570 */
+    s8 kind;            /* 0x2: 0 a picture, else a box */
+    s8 flip;            /* 0x3: mirrored */
+    s16 x;
+    s16 y;
+    s16 w;
+    s16 h;
+} Sprite2;
+
+
+typedef struct {
+    s16 x0, y0, x1, y1;
+    u32 color;
+} MenuSpriteBox;
+
+#ifdef VERSION_F2
+extern u8 gPlayers[0x8800];
+#else
+extern u8 gPlayers[0x8700];
+#endif
+extern u8 D_00720BE0[0x3444];
+extern u8 *gMapDefinition;
+extern u8 gPositionRecords[0x200];
+extern u8 (*D_006FFEB0[])(DrawObjFull *o, s32 a);
+void draw_menu_page(void);
+void String_CopyInverted();
+
+/* Clears a work area and resets the pointers and flags of the first player's state.
+   Both games. */
+void init_in_game_menu(void) {
+    memset(D_00720BE0, 0, sizeof(D_00720BE0));
+    D_00720890[0] = 0;
+    gGame.unk63 = 1;
+    gGame.unkBC = 1;
+    gUiScreen = (UiScreen *)D_00720BF0;
+    gMapDefinition = D_00723D28;
+    D_00720910[0] = 0;
+    D_00720790[0] = 0;
+}
+
+/* Clears the scene text counter and its first byte.
+   Both games. */
+void clear_item_message(void) {
+    D_00723EE0[0] = 0;
+    D_00723EE4[0] = 0;
+}
+
+/* Once: MenuPage_SetShown 1 and the per-frame hook draw_menu_page.
+   Both games. */
+void register_menu_draw(void) {
+    if (D_00723F95[0] == 0) {
+        MenuPage_SetShown(1);
+        D_00723F95[0] = 1;
+        register_unique_render_callback_up(draw_menu_page);
+    }
+}
+
+#pragma push
+
+#pragma optimize_for_size off
+
+/* Draws n sprites in color.
+   Both games. */
+void draw_ui_sprites(Sprite2 *s, s32 n, u32 color) {
+    /* match: the loop is written with gotos because that form compiles to the original. */
+    u32 tex;
+    MenuSpriteBox b;
+    SpriteQuad q;
+    SpriteQuad *qp;
+    SpritePic *d;
+    s32 i;
+
+    /* the original's loop jumps to its test first (a goto loop, not a rotated while) */
+    i = 0;
+    goto test;
+loop: {
+    if (s->kind == 0) {
+        d = &D_006FE570[s->id];
+        tex = ((u32 *)D_00720BE0)[d->tex + 0x32D4 / 4];
+        qp = &q;
+        if (tex != 0) {
+            set_blend_mode(4, 5);
+#ifdef VERSION_F2
+            flSetRenderState(0x63, 0);
+#else
+            flSetRenderState(0x63, 0x10000);
+#endif
+            flSetRenderState(0x6C, 0);
+            flReloadTexture(1, &tex);
+            flSetRenderState(4, tex);
+            qp->x = s->x;
+            qp->y = s->y;
+            qp->w = s->w;
+            qp->h = s->h;
+            qp->color = color;
+            if (s->flip) {
+                qp->u0 = d->u + d->w - 1;
+                qp->u1 = d->u;
+                qp->v0 = d->v;
+                qp->v1 = d->v + d->h - 1;
+            } else {
+                qp->u0 = d->u;
+                qp->u1 = d->u + d->w - 1;
+                qp->v0 = d->v;
+                qp->v1 = d->v + d->h - 1;
+            }
+            Sprite2D_DrawTexRectScreen(qp);
+        }
+    } else {
+        b.x0 = s->x;
+        b.y0 = s->y;
+        b.x1 = b.x0 + s->w;
+        b.y1 = b.y0 + s->h;
+        b.color = color;
+        Sprite2D_DrawRectScreen(&b);
+    }
+    i++;
+    s++;
+}
+test:
+    if (i < n) {
+        goto loop;
+    }
+#ifdef VERSION_F2
+    /* File 2 turns state 0x63 back on once, after the sprites. */
+    flSetRenderState(0x63, 0x10000);
+#endif
+}
+
+#pragma pop
+
+/* Runs handler i for o; an item event it left (unkD92) is passed on (Char_SendUpdate 7) and
+   cleared. Returns the handler's result.
+   Both games. */
+u8 run_item_action_handler(s32 i, DrawObjFull *o, s32 a) {
+    u8 r = D_006FFEB0[i](o, a);
+
+    if (o->itemEvents != 0) {
+        Char_SendUpdate(o, 7);
+        o->itemEvents = 0;
+    }
+    return r;
+}
+
+/* NOT USED BY FILE 2: its own is in menus/inventory_map_and_files/files_and_map_f2.c. */
+/* For our own player: item event 0x80 and D_0048C000 set.
+   File 1 only. */
+void mark_own_items_changed(DrawObjFull *o) {
+    if ((u8 *)o == &gPlayers[gGame.playerNo * 0x10E0]) {
+        o->itemEvents |= 0x80;
+        D_0048C000[0] = 1;
+    }
+}
+
+/* Clears the pool of 64 position records.
+   File 1 only. */
+void clear_position_records(void) {
+    memset(gPositionRecords, 0, sizeof(gPositionRecords));
+}
+
+/* Keeps v (scaled down by gOptions.unkC) and 0x80 bytes of text from src, ending it with 0.
+   Both games. */
+void set_item_message(void *src, s32 v) {
+    D_00723EE0[0] = v >> gOptions.halfRate;
+    memcpy(D_00723EE4, src, 0x80);
+    D_00723EE4[0x7F] = 0;
+}
+
+/* The record of D_0023BFC4's four whose first byte is id; NULL when none (or no records).
+   Both games. */
+u8 *find_room_message_block(u8 id) {
+    u8 *p = D_0023BFC4;
+    s32 i;
+
+    if (p == NULL) {
+        return NULL;
+    }
+    for (i = 0; i < 4; p += 0x1084, i++) {
+        if (*p == id) {
+            return p;
+        }
+    }
+    return NULL;
+}
+
+#ifdef VERSION_F2
+void decode_ff_xor_message_string(char *text, void *a);
+#endif
+/* String_CopyInverted with a and the text src[from..to) as a string.
+   Both games. */
+void decode_message_text_range(void *a, u8 *src, s32 from, s32 to) {
+    char buf[256];
+    s32 n = to - from;
+
+    memcpy(buf, src + from, n);
+    buf[n] = 0;
+#ifdef VERSION_F2
+    decode_ff_xor_message_string(buf, a);
+#else
+    String_CopyInverted(buf, a);
+#endif
+}
+
+/* Like set_window_text_en for the Japanese text: the text after the marker line gets a bar in front of it.
+   Both games. */
+void set_window_text_jp(TextWindow *window, char *id) {
+    char text[128];
+    char line[128];
+    char *eol;
+    char *rest;
+
+#ifdef VERSION_F2
+    decode_ff_xor_message_string(id, text);
+#else
+    String_CopyInverted(id, text);
+#endif
+    if (gEventFlagOwners[D_00360010[0]] == gGamePlayerNo[0] + 1) {
+        strcpy(line, text);
+        eol = strchr(line, 0xA);
+        if (eol != NULL) {
+            *eol = 0;
+            if (strcmp(line, D_0070DBB8) == 0) {
+                rest = strchr(text, 0xA) + 1;
+                sprintf(window->text, D_0070DBC8, rest);
+                return;
+            }
+        }
+    }
+    strcpy(window->text, text);
+}
+
+/* Clears bit 0x80 of the first of gPositionRecords's 0x40 entries that has it with id in its byte
+   1.
+   Both games. */
+void deactivate_first_position_record(s32 id) {
+    u8 *e = gPositionRecords;
+    s32 i;
+
+    for (i = 0; i < 64; i++, e += 8) {
+        if ((e[0] & 0x80) && e[1] == id) {
+            e[0] &= 0x7F;
+            return;
+        }
+    }
+}

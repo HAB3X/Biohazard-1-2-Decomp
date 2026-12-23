@@ -43,7 +43,7 @@ void ScriptedEnemy_Update(CutsceneActor *a) {
             }
             if (a->moveFrames != 0) {
                 flmatInit(mat);
-                func_00340310(a->movePitch, a->moveYaw, 0, (Mat44 *)mat);
+                Mtx_SetAngles(a->movePitch, a->moveYaw, 0, (Mat44 *)mat);
                 step[0] = 0.0f;
                 step[1] = 0.0f;
                 step[2] = a->moveDist;
@@ -59,7 +59,7 @@ void ScriptedEnemy_Update(CutsceneActor *a) {
             }
             switch (a->act[1]) {
             case 0x23:
-                initialize_or_advance_scripted_actor_motion_and_apply_pending_track_two_motion((DrawObjFull *)a);
+                Char_StepScriptedMotion((DrawObjFull *)a);
                 Char_RotatedDisplacement((DrawObjFull *)a);
                 Char_UpdateMatrix((DrawObjFull *)a);
                 break;

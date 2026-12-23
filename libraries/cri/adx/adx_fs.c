@@ -1,4 +1,4 @@
-// cc: ee-gcc2.96 -O2 -G0 -g2 -DXPT_TGT_EE -DTARGET_PS2
+// cc: ee-gcc2.96 -O2 -G0 -g2 -DTARGET_PS2
 /* BOTH GAMES | libraries > cri > adx > adx_fs.c */
 /* From Street Fighter III 3rd Strike's decomp (sf3-3s-decomp, used with the author's permission): src/anniversary/cri/libadxe/adx_fs.c.
    The functions below compile to the same bytes as Outbreak's. Their names stay in the code; the game's

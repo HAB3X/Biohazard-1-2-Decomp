@@ -13,6 +13,14 @@
 #include "gamedecl.h"
 #include "vu0.h"
 #include "effect_parts.h"
+#include "actor_step.h"
+#include "alpha_hunter_actions.h"
+#include "collection_f2.h"
+#include "hit_shapes.h"
+#include "room_change_decls.h"
+#include "shared_decls.h"
+#include "queen_leech_actions.h"
+#include "lights_decls.h"
 
 /* A light of the room (0x38 bytes). */
 typedef struct {
@@ -52,32 +60,21 @@ extern s8 D_0023BF60;
 extern RoomLight D_007131A0[64];
 extern RoomLight D_007123A0[64];     /* the second set (the two strongest light the characters) */
 extern u8 gRoomLights[0x80];
-extern Vec3 D_006EC0C8;         /* the direction lights point at angle 0 */
 
 /* out = a + b, each component kept within 0..1 (light colours). */
 
-extern s8 D_0048BF88[];
-extern u8 Character_DrawBlobShadow[];         /* (SUBMAIN.BIN) the blob shadow's draw callback */
-extern f32 D_00239CDC;          /* pi / 2 */
-extern f32 D_00239CE0;
-extern s16 D_0023AE8C;          /* -1, -1 */
 extern RoomGroups D_00470090;
 
-void *memset(void *p, s32 c, u32 n);
 f32 score_light_payload(f32 *l, f32 *p);
-void flSetRenderState(s32 cmd, u32 arg);
-void func_00340310(s32 x, s32 y, s32 z, Mat44 *m);     /* SUBMAIN.BIN: rotation from angles */
-void Vec3_Sub();    /* SUBMAIN.BIN */
-s32 queue_drop_shadow(void *obj);
-f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
 void select_top_two_eligible_lights(f32 *p, s32 group);
 void publish_global_light_parameter_blocks(void);
-void *func_00680880(void);
 
-void func_0067ED70(void);
-#ifdef NON_MATCHING   /* 58 of 325 words differ: the same stores and values, but the compiler schedules the constant loads (0x4304, 0x6F9 as float) and the colour stores in a different order */
+void Lights_Init(void);
+/* 58 of 325 words differ: the same stores and values, but the compiler schedules the constant loads (0x4304, 0x6F9 as
+   float) and the colour stores in a different order */
+#ifdef NON_MATCHING
 /* Both games. */
-void func_0067ED70(void) {
+void Lights_Init(void) {
     D_00305FA0.a[0].w[7] = 0;
     D_00305FA0.a[0].w[6] = 0;
     D_00305FA0.a[0].w[3] = 1.0f;
@@ -242,7 +239,7 @@ void publish_primary_scene_light_directions(void) {
 
     for (i = 0; i < 3; i++) {
         if (D_00305FA0.enable[i] == 1) {
-            func_00340310(D_00305FA0.angA[i].x, D_00305FA0.angA[i].y, D_00305FA0.angA[i].z, &m);
+            Mtx_SetAngles(D_00305FA0.angA[i].x, D_00305FA0.angA[i].y, D_00305FA0.angA[i].z, &m);
             flvecApplyMat33((Vec3 *)v, &D_006EC0C8, &m);
             D_00305FA0.a[i].w[13] = v[0];
             D_00305FA0.a[i].w[14] = v[1];
@@ -253,7 +250,7 @@ void publish_primary_scene_light_directions(void) {
                 Vec3_Sub((Vec3 *)v, &gCamera.target, &gCamera.pos);
                 flvecNormalize((Vec3 *)v);
             } else {
-                func_00340310(D_00305FA0.angB[i].x, D_00305FA0.angB[i].y, D_00305FA0.angB[i].z, &m);
+                Mtx_SetAngles(D_00305FA0.angB[i].x, D_00305FA0.angB[i].y, D_00305FA0.angB[i].z, &m);
                 flvecApplyMat33((Vec3 *)v, &D_006EC0C8, &m);
             }
             D_00305FA0.b[i].w[13] = v[0];
@@ -282,7 +279,7 @@ void publish_primary_scene_light_directions(void) {
 /* Sends the scene's primary colour, clamped with its offsets, to the render state, and its second colour when
    enabled.
    Both games. */
-void publish_scene_primary_color_adjustment(void) {
+void Lights_ApplyPrimaryColour(void) {
     s16 r;
     s16 g;
     s16 b;
@@ -300,7 +297,7 @@ void publish_scene_primary_color_adjustment(void) {
 
 /* Mode 2: ambient and the second set of lights, the first moved by unk304.
    Both games. */
-void publish_scene_secondary_color_adjusted(void) {
+void Lights_ApplySecondSet(void) {
     Light l;
     s16 r;
     s16 g;
@@ -328,23 +325,22 @@ void publish_scene_secondary_color_adjusted(void) {
 
 /* Sets the lighting mode (0-2) unless it is already set.
    Both games. */
-void select_cached_render_pipeline_mode(s32 mode) {
+void Lights_SetMode(s32 mode) {
     if (D_00305FA0.mode != mode) {
         switch (mode) {
         case 0:
             publish_primary_scene_light_directions();
             break;
         case 1:
-            publish_scene_primary_color_adjustment();
+            Lights_ApplyPrimaryColour();
             break;
         case 2:
-            publish_scene_secondary_color_adjusted();
+            Lights_ApplySecondSet();
             break;
         }
         D_00305FA0.mode = mode;
     }
 }
-void set_shadow_from_shadow_def(DrawObjFull *o);
 
 #ifdef VERSION_F2
 extern u8 Character_DrawBlobShadow[];
@@ -369,6 +365,49 @@ void queue_ground_projected_effect(DrawObjFull *o) {
             DrawCb_AddByCameraDistance(Character_DrawBlobShadow, o, p);
 #endif
         }
+    }
+}
+
+/* The task that holds a light record with the actor it follows. */
+typedef struct {
+    u8 pad0[0x24];
+    Thing *owner;     /* 0x24 */
+    RoomLight *light; /* 0x28 */
+} LightTask;
+
+/* The surface group byte of an actor. */
+typedef struct {
+    u8 pad0[0x175];
+    u8 surfaceGroup; /* 0x175 */
+} SurfaceGroupView;
+
+RoomLight *allocate_lighting_primary_record(void *def, u8 group, u8 kind);
+
+/* Builds a light from the orange preset placed at pos, binds it to the actor's surface group and starts the task
+   that holds it with the actor; an actor that is not in step 0xB of its action 2 gets no light, and in File 2
+   none is made while feature 0xAE is off.
+   Both games. */
+void create_orange_light_task(Thing *t, Vec3 *pos) {
+    /* Each game has its own copy of the orange preset. */
+#ifdef VERSION_F2
+    LightDef l = D_0072DA00;
+#else
+    LightDef l = D_006EC170;
+#endif
+    LightTask *task;
+
+#ifdef VERSION_F2
+    if (disabled_feature_query_zero(0xAE) != 0) {
+        return;
+    }
+#endif
+    if (t != NULL && (t->act[0] != 2 || t->act[1] != 0xB)) {
+        return;
+    }
+    *(Vec3 *)l.pos = *pos;
+    if ((task = create_callback_task(0, func_005A7D30)) != NULL) {
+        task->light = allocate_lighting_primary_record(&l, ((SurfaceGroupView *)t)->surfaceGroup, 0);
+        task->owner = t;
     }
 }
 
@@ -490,7 +529,7 @@ void scan_sixty_four_auxiliary_lights(f32 *p, s32 group) {
 
 /* A free light of the second set (marked on), or NULL.
    Both games. */
-RoomLight *func_00680C30(void) {
+RoomLight *Light_AllocSlot(void) {
     s32 i;
     RoomLight *l;
     RoomLight *r = NULL;
@@ -512,7 +551,7 @@ RoomLight *func_00680C30(void) {
 
 /* Frees a light of the second set; 1 when it was on.
    Both games. */
-s32 func_00680CA0(RoomLight *l) {
+s32 Light_FreeSlot(RoomLight *l) {
     if (D_0023BF60 <= 0) {
         return 0;
     }
@@ -529,7 +568,7 @@ s32 func_00680CA0(RoomLight *l) {
 RoomLight *allocate_lighting_primary_record(void *def, u8 group, u8 kind) {
     RoomLight *l;
 
-    if ((l = func_00680C30()) != NULL) {
+    if ((l = Light_AllocSlot()) != NULL) {
         if (def != NULL) {
             memcpy(l->color, def, 0x34);
         }
@@ -745,12 +784,12 @@ void route_global_light_publication(u8 g, u8 own) {
     scan_sixty_four_auxiliary_lights(D_00470090.groupPos[g], D_00470090.groupArg[g]);
 }
 
-/* A new entry from func_00680880 with src's 0x34 bytes (when given) copied in at 4 and b at 1.
+/* A new entry from Light_AllocRecord with src's 0x34 bytes (when given) copied in at 4 and b at 1.
    Both games. */
 void *allocate_lighting_auxiliary_record(void *src, s32 b) {
     u8 *e;
 
-    if ((e = func_00680880()) != NULL) {
+    if ((e = Light_AllocRecord()) != NULL) {
         if (src != NULL) {
             memcpy(e + 4, src, 0x34);
         }
@@ -765,10 +804,10 @@ void Weapon_SelectMotionSet(DrawObjFull *o, s32 which) {
     ItemObj *w;
     s32 **hdr;
 
-    if (o->unkC7C == 0) {
+    if (o->handItem == 0) {
         return;
     }
-    w = gRoomItems[o->unkC7C].obj;
+    w = gRoomItems[o->handItem].obj;
     if (w == NULL) {
         return;
     }
@@ -781,7 +820,7 @@ void Weapon_SelectMotionSet(DrawObjFull *o, s32 which) {
         return;
     }
     if (which == 0) {
-        if (gRoomItems[o->unkC7C].count != 0) {
+        if (gRoomItems[o->handItem].count != 0) {
             if (*(u8 *)&o->unkB99 == 0) {
                 w->animTbl = hdr[0];
             } else {

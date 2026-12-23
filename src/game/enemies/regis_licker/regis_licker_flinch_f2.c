@@ -8,8 +8,9 @@
 #include "game.h"
 #include "item.h"
 #include "gamedecl.h"
+#include "alpha_hunter_actions.h"
+#include "enums/act_regis_licker.h"
 
-s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
 void RegisLicker_StartMotion(DrawObjFull *o, s32 motion, f32 start);
 void RegisLicker_AfterHitStep(DrawObjFull *o);
 
@@ -24,7 +25,7 @@ void RegisLicker_FlinchSecondStep(DrawObjFull *o) {
         RegisLicker_StartMotion(o, 0xE, 0.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             RegisLicker_AfterHitStep(o);
         }
         break;
@@ -40,7 +41,7 @@ void RegisLicker_FlinchThirdStep(DrawObjFull *o) {
         RegisLicker_StartMotion(o, 0xF, 0.0f);
         break;
     case 1:
-        if (tick_actor_animation_tracks_candidate(o, 1.0f) > 0) {
+        if (Actor_AdvanceMotionTracks(o, 1.0f) > 0) {
             RegisLicker_AfterHitStep(o);
         }
         break;
@@ -55,10 +56,10 @@ void RegisLicker_ChooseAttackOrMove(Thing *t) {
     t->act[2] = 0;
     t->act[3] = 0;
     if (t->timer0 != 0) {
-        t->act[0] = 2;
+        t->act[0] = REGIS_LICKER_ACT_RUN_ATTACK_ACTION;
         t->act[1] = 3;
     } else {
-        t->act[0] = 1;
+        t->act[0] = REGIS_LICKER_ACT_RUN_IDLE_ACTION;
         t->act[1] = 0;
         RegisLicker_SetStepTimers(t);
     }

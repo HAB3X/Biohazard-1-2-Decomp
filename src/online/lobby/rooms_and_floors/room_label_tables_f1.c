@@ -1,4 +1,4 @@
-/* FILE 1 ONLY | online > lobby > rooms and floors > room_label_tables_f1.c */
+/* FILE 1 JP/US ONLY | online > lobby > rooms and floors > room_label_tables_f1.c */
 /* File 1 lobby floor and room status string table. */
 
 #include "common.h"

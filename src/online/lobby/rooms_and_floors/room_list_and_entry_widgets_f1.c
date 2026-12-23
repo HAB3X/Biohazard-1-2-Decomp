@@ -1,4 +1,4 @@
-/* FILE 1 ONLY | online > lobby > rooms and floors > room_list_and_entry_widgets_f1.c */
+/* FILE 1 JP/US ONLY | online > lobby > rooms and floors > room_list_and_entry_widgets_f1.c */
 /* NETWK.BIN, File 1: the widgets built from a front end screen's table, the member list and its blinking arrow. */
 #include "common.h"
 #include "capcom/types_4.h"
@@ -9,8 +9,8 @@
 #include "netwk_lobby_screens.h"
 
 /* Builds the widgets of a front end screen kind from its table (picture, place, task) and adds the screen's header.
-   File 1 only. */
-void func_005AAA10(s8 kind) {
+   File 1 JP/US only. */
+void Screen_BuildKindWidgets(s8 kind) {
     NetRowDef *d;
     NetWidget *o;
 
@@ -32,10 +32,10 @@ void func_005AAA10(s8 kind) {
     enable_special_black_overlay_pass();
 }
 
-void func_005AB3B0(u8 *);
+void BlinkArrow_Run(u8 *);
 
-/* Starts the blinking arrow widget (func_005AB3B0).
-   File 1 only. */
+/* Starts the blinking arrow widget (BlinkArrow_Run).
+   File 1 JP/US only. */
 void func_005AB360(void) {
     u8 *t = allocate_first_free_overlay_callback();
 
@@ -45,14 +45,14 @@ void func_005AB360(void) {
         *(s16 *)(t + 0x22) = 0x39;
         *(s32 *)(t + 0x30) = 1;
         t[2] = 0;
-        *(void (**)(u8 *))(t + 0xC) = func_005AB3B0;
+        *(void (**)(u8 *))(t + 0xC) = BlinkArrow_Run;
     }
 }
 
 /* The blinking arrow: while the front end's flag is set it flips between two pictures every 12 frames, and plays a
    sound once when the flag came with a request for it.
-   File 1 only. */
-void func_005AB3B0(u8 *obj) {
+   File 1 JP/US only. */
+void BlinkArrow_Run(u8 *obj) {
     s8 *w = (s8 *)obj;
     s8 *f = (s8 *)gNetFront;
 
@@ -83,12 +83,12 @@ void func_005AB3B0(u8 *obj) {
     }
 }
 
-void func_005ABAB0(NetWidget *o);
+void MemberList_DrawWidgets(NetWidget *o);
 
 /* Builds the member list's widgets: its three text widgets, the menu, the blinking arrow, the header and the chat row
    markers.
-   File 1 only. */
-void func_005AB9D0(u8 *w) {
+   File 1 JP/US only. */
+void MemberList_BuildWidgets(u8 *w) {
     NetWidget *o;
     s32 i;
 
@@ -103,10 +103,10 @@ void func_005AB9D0(u8 *w) {
         o->unk34 = D_005E97B0[i].b;
         o->unk30 = D_005E97B0[i].c;
         o->channel = i;
-        o->task = func_005ABAB0;
+        o->task = MemberList_DrawWidgets;
     }
     spawn_menu_widgets_from_table(1, 0, w + 0x8D6, 3);
-    func_0054F080(4, 2, w + 0x8D6);
+    Caption_Spawn(4, 2, w + 0x8D6);
     func_005AB360();
     spawn_room_header_widget(5);
     alloc_chat_row_marker_cbs(0);
@@ -115,9 +115,9 @@ void func_005AB9D0(u8 *w) {
 
 /* The member list's widgets: with kind 0 the floor's name and how many of its members are marked; with kind 1 the
    chat window's arrow.
-   File 1 only. */
-void func_005ABAB0(NetWidget *o) {
-    char buf[0x50];
+   File 1 JP/US only. */
+void MemberList_DrawWidgets(NetWidget *o) {
+    char buf[80];
     NetListLine *line;
     s32 count;
     s32 marked;
@@ -146,7 +146,7 @@ void func_005ABAB0(NetWidget *o) {
             }
             sprintf(buf, D_005FA388, marked, i);
             draw_lobby_text(line[1].x, line[1].y, line[1].align, buf);
-            func_005A8650(0);
+            ChatWindow_DrawRows(0);
         } else if ((u8)(s32)kind == 1) {
             if (D_0062E777[0] != 0) {
                 o->drawn = 0;

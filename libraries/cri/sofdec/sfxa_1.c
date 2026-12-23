@@ -70,7 +70,7 @@ void SFX_CnvFrmClipARGB8888(SfxHn *hn, SfxFrame *frm, void *out, int x, int y, i
 
     frm->width = w;
     frm->height = h;
-    sfx_ClipFrame(frm, x, y);
+    SFX_ShiftYccPtrByPix(frm, x, y);
     mode = SFX_GetCompoMode(hn);
     SFX_SetCompoMode(hn, 0x11);
     sfxcnv_CnvFrmARGB8888(hn, frm, out);
@@ -83,7 +83,7 @@ void SFX_CnvFrmClipYUV422(SfxHn *hn, SfxFrame *frm, void *out, int x, int y, int
 
     frm->width = w;
     frm->height = h;
-    sfx_ClipFrame(frm, x, y);
+    SFX_ShiftYccPtrByPix(frm, x, y);
     mode = SFX_GetCompoMode(hn);
     SFX_SetCompoMode(hn, 0x11);
     sfxcnv_CnvFrmYUV422(hn, frm, out);

@@ -7,9 +7,9 @@
 #include "gamedecl.h"
 #include "crow.h"
 #include "enemy_update.h"
+#include "alpha_hunter_actions.h"
+#include "game_enemies_crow_decls.h"
 
-extern u8 gFrameStep;           /* frames per game frame (1, or 2 at 30 fps) */
-extern s8 D_006D8030[][3];      /* four rounds of three resting steps */
 
 /* Changes motion only when the crow is playing a different one. Action 1 blends for five frames per game
    frame, with the sign reversed in step 11. Actions 0 and 5 start without a blend.
@@ -32,11 +32,12 @@ void Crow_SetMotion(Thing *t, s32 motion, f32 start) {
 #ifdef VERSION_F2
         Enemy_StartMotionLayers(t, motion, start, blend);
 #else
-        Effect_SetupMotionTracks(t, motion, start, blend);
+        Enemy_StartMotion(t, motion, start, blend);
 #endif
     }
 }
 
+/* NOT USED BY FILE 2: its own is in game/enemies/crow/crow_attack_steps_f2.c. */
 /* Goes on to another step of action 1 and tells the other players: from steps 0 to 6 one or two on, at random, in the
    round of three that the crow's variant picks; from step 7 up, step 9.
    File 1 only. */
@@ -82,7 +83,7 @@ void Crow_TakeOffOrChooseNextStep(Thing *t) {
     }
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
-    if (t->timer3 == 0 && t->interest[(u8)t->unkC25][t->targetIndex] <= 249) {
+    if (t->timer3 == 0 && t->interest[(u8)t->targetIsNpc][t->targetIndex] <= 249) {
         Crow_ChooseNextMoveStep(t);
         return;
     }

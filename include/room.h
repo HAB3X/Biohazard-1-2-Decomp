@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > room.h */
 #ifndef ROOM_H
 #define ROOM_H
 

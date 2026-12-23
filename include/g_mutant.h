@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > g_mutant.h */
 #ifndef G_MUTANT_H
 #define G_MUTANT_H
 

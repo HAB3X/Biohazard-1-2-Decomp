@@ -184,14 +184,14 @@ void Enemy32_PlayMotionEvents(MotionActor *t, f32 speed) {
         Actor_TriggerOnMotionFrame(0x74, t, 2, speed);
         Actor_TriggerOnMotionFrame(0x9C, t, 2, speed);
         Actor_TriggerOnMotionFrame(0xBA, t, 2, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x1C, t, 0, 0xBC, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x26, t, 0, 0xBE, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x3A, t, 0, 0xBB, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x48, t, 0, 0xBD, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x62, t, 0, 0xBC, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x68, t, 0, 0xBE, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x88, t, 0, 0xBB, speed);
-        crossing_gated_collision_flag_and_descriptor_update_candidate(0x92, t, 0, 0xBD, speed);
+        set_flag_or_sound_on_frame_crossing(0x1C, t, 0, 0xBC, speed);
+        set_flag_or_sound_on_frame_crossing(0x26, t, 0, 0xBE, speed);
+        set_flag_or_sound_on_frame_crossing(0x3A, t, 0, 0xBB, speed);
+        set_flag_or_sound_on_frame_crossing(0x48, t, 0, 0xBD, speed);
+        set_flag_or_sound_on_frame_crossing(0x62, t, 0, 0xBC, speed);
+        set_flag_or_sound_on_frame_crossing(0x68, t, 0, 0xBE, speed);
+        set_flag_or_sound_on_frame_crossing(0x88, t, 0, 0xBB, speed);
+        set_flag_or_sound_on_frame_crossing(0x92, t, 0, 0xBD, speed);
         break;
     case 0xCD:
         Enemy_PlaySoundAtFrame(0x1C, t, 0, 2, speed);

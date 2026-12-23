@@ -1,5 +1,5 @@
 // cc: ee-gcc2.96 -O2 -G0
-/* BOTH GAMES | libraries > rsa > rcom > copy in netdnas > bsafe_misc.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > copy in netdnas > bsafe_misc.c */
 /* netdnas: small routines of the BSAFE object layer: its memory pools, the callback that can stop a calculation, and
    bits of its ciphers. */
 

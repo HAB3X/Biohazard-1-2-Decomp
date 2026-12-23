@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111+as210 -O2 -G0 -mlong32 -fno-strength-reduce -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > sony > libhttp > http_get_option.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > sony > libhttp > http_get_option.c */
 /* NETHTTP.BIN: Sony's HTTP library (libhttp): sceHTTPGetOption. Returns 0, or -1 with the client's error set for an
    unknown option or a null destination. Written from the original code. */
 #include <stdarg.h>

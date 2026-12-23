@@ -2,15 +2,15 @@
 /* Telling other players about an enemy, enemy knockbacks and starting an enemy's motion. A catch-all file whose
  * subjects are not split yet.
  *
- * Online messages about an enemy: conditionally_encode_actor_action_and_flush_changed_record_candidate,
- * Enemy_TellOthersFlag and send_once_actor_event_from_four_scenario_tables_candidate. Knockbacks (a push that fades
+ * Online messages about an enemy: Enemy_SendChangedMessage,
+ * Enemy_TellOthersFlag and Enemy_SendScenarioMessageOnce. Knockbacks (a push that fades
  * out): Knockback_StartRandomPair sets two up and Enemy_RunKnockbacks runs them, using
- * build_up_alignment_quaternion_for_one_or_two_modes_candidate and
- * build_direction_pair_quaternion_from_normalized_sum_candidate. Motions:
- * Effect_SetupMotionTracks (all tracks) and Enemy_StartMotionOnTrack.
- * Reactions: refresh_actor_control_and_snapshot_current_substate_candidate and
- * refresh_actor_control_and_store_explicit_substate_candidate;
- * test_and_apply_related_actor_interaction_admission_candidate and read_category_resource_float_at_bba_index. */
+ * Quat_AlignToAxis and
+ * Quat_FromDirections. Motions:
+ * Enemy_StartMotion (all tracks) and Enemy_StartMotionOnTrack.
+ * Reactions: Enemy_StartReactionTimer and
+ * Enemy_StartReactionTimerAtStep;
+ * Npc_MayInteractWith and Enemy_GetScale. */
 
 #include "common.h"
 #include "enemy_motion.h"
@@ -23,8 +23,16 @@
 #include "effect.h"
 #include "gamedecl.h"
 #include "vu0.h"
+#include "actor_step.h"
+#include "alpha_hunter_actions.h"
+#include "enemy_update.h"
+#include "game_player_decls.h"
+#include "choosing_a_goal_decls.h"
+#include "game_not_sorted_yet_decls.h"
+#include "messages_knockback_and_motions_decls.h"
+#include "enemy_messages_decls.h"
 
-/* A character as test_and_apply_related_actor_interaction_admission_candidate sees it. */
+/* A character as Npc_MayInteractWith sees it. */
 typedef struct {
     u8 unk0[3];
     u8 kind;            /* 0x003: the player number */
@@ -40,7 +48,7 @@ typedef struct {
     u8 unk1[7];
     s16 frame1;         /* 0x8: other layers */
     s16 frame0;         /* 0xA: layer 0 */
-} ThingMotion;          /* 0xC */
+} EnemyMotion;          /* 0xC */
 
 typedef struct {
     u8 unk0;
@@ -52,39 +60,27 @@ typedef struct {
     f32 v[3];
 } AxisVec;
 
-extern u8 gFrameStep;           /* frames per game frame (1, or 2 at 30 fps) */
 extern u8 *D_006D61E0[4];       /* per mode: per room, the message */
 extern AxisVec D_006D61F0;      /* (an axis) */
 extern AxisVec D_006D6200;      /* (another axis) */
 extern u8 gEnemySetTimer[0x100];   /* per enemy set: a timer (0xFF: off) */
-extern u8 D_006F7617[][64];     /* per difficulty: the timer an enemy set starts with */
 
-s32 test_and_apply_related_actor_interaction_admission_candidate(Thing *t, Victim *p, u32 range, s32 a, f32 far);
-void configure_actor_animation_track_candidate(Thing *t, MotionSet *ms, s32 frame, u16 layer, f32 start, f32 blend);
+s32 Npc_MayInteractWith(Thing *t, Victim *p, u32 range, s32 a, f32 far);
+void Actor_StartMotionTrack(Thing *t, MotionSet *ms, s32 frame, u16 layer, f32 start, f32 blend);
 #ifdef VERSION_F2
-s32 is_session_submode_1_or_2();
 #else
-s32 is_session_submode_1_or_2(void);
 #endif
-void construct_actor_state_message_by_opcode_and_update_snapshot_candidate(Thing *t, s8 se, u8 *done);
 void Enemy_PublishNetMessage(Thing *t);
-void enqueue_four_byte_entity_payload_for_matching_registry_owner(s32 type, s32 id, u8 *b, s32 player);
-s32 test_registry_kind_two_actor_id_owned_locally(Thing *t);
-void compose_actor_model_node_basis_from_signed16_angle_triple_candidate(Thing *t, u8 arg, Knock *k);
-void build_direction_pair_quaternion_from_normalized_sum_candidate(const f32 *a, const f32 *b, f32 *q);
-void flQuatMul(const f32 *a, const f32 *b, f32 *out);
-void func_003404F0(f32 *out, const f32 *a, const f32 *b);
-void *Char_Get(u8 type, u8 n);
-s8 Thing_Notices(Thing *t, Victim *p, u32 range, s32 a, f32 far);
-void Enemy_StartSetTimerByDifficulty(Thing *t, u8 a);
-s32 get_first_room_owner(u16 slot);
-void Effect_SetupMotionTracks(Thing *t, s16 motion, f32 start,
+s32 Room_EnemyIsOurs(Thing *t);
+void Quat_FromDirections(const f32 *a, const f32 *b, f32 *q);
+s8 Enemy_Notices(Thing *t, Victim *p, u32 range, s32 a, f32 far);
+void Enemy_StartMotion(Thing *t, s16 motion, f32 start,
         f32 blend);
 
 /* In an online game, tells the other players about an enemy (event se; 0 means none) when its message has something
    new.
    Both games. */
-void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing *t, s32 se) {
+void Enemy_SendChangedMessage(Thing *t, s32 se) {
     u8 done;
 
     if (is_session_submode_1_or_2() == 1 && se != 0) {
@@ -94,6 +90,59 @@ void conditionally_encode_actor_action_and_flush_changed_record_candidate(Thing 
             Enemy_PublishNetMessage(t);
         }
     }
+}
+
+/* Moves an enemy's set entry to the room and place a door link leads to (a point of that room's route, or where it
+   was when there is none) and tells the other players; event 0x23 also carries v, the place and the route node.
+   Only in an online game when the enemy is not scripted and the link leads somewhere.
+   Both games. */
+void EnemySet_MoveThroughLinkAndTell(Thing *t, u8 link, s8 kind, s16 v) {
+    EnemySet *rec;
+    f32 pos[3];
+    u8 ok;
+    u8 room;
+    u8 place;
+    u8 spare;
+
+    if (is_session_submode_1_or_2() == 0) {
+        return;
+    }
+    if (t->scripted == 1) {
+        return;
+    }
+    if (!read_zone_link_endpoint(link, &ok, &room, &place)) {
+        return;
+    }
+    if (ok == 0) {
+        return;
+    }
+    gNetMsg[0] = kind;
+    gNetMsg[1] = D_006DC780[kind];
+    gNetMsg[3] = t->set;
+    rec = &gEnemySets[t->set];
+    if (Enemy_PickRoutePoint(pos, room, rec->room) < 0) {
+        pos[0] = rec->pos[0];
+        pos[1] = rec->pos[1];
+        pos[2] = rec->pos[2];
+    }
+    switch (kind) {
+    case 0x23:
+        *(s16 *)&gNetMsg[6] = v;
+        gNetMsg[4] = room;
+        gNetMsg[5] = place;
+        gNetMsg[0xF] = rec->routeNode;
+        spare = 0;
+        encode_float_xyz(pos, &gNetMsg[8], 0, (s8 *)&spare);
+        break;
+    }
+    rec->pos[0] = pos[0];
+    rec->pos[1] = pos[1];
+    rec->pos[2] = pos[2];
+    rec->room = room;
+    rec->place = place;
+    *(s16 *)&rec->unk3Ba[3] = v; /* 0x3E */
+    rec->unk39 = 0;
+    Enemy_PublishNetMessage(t);
 }
 
 /* In an online game, queues a four-byte message (3, m) about an enemy set for this machine's player, unless the
@@ -107,28 +156,27 @@ void Enemy_TellOthersFlag(Thing *t, s32 unused, u8 m) {
         b[0] = 3;
         b[2] = 0;
         b[3] = 0;
-        enqueue_four_byte_entity_payload_for_matching_registry_owner(2, t->set, b, gGame.playerNo);
+        Room_QueueActorMessage(2, t->set, b, gGame.playerNo);
     }
 }
 
 /* Once for each enemy (when its enemy set is run by this machine), tells the other players one of four messages (0
    to 3) taken from a table for the scenario.
    Both games. */
-void send_once_actor_event_from_four_scenario_tables_candidate(Thing *t, s32 mode) {
+void Enemy_SendScenarioMessageOnce(Thing *t, s32 mode) {
 #ifdef VERSION_F2
     if (is_session_submode_1_or_2() && t->scripted != 1 && t->always == 1 && (u8)mode < 4 && t->f2unkC49 == 0
-            && test_registry_kind_two_actor_id_owned_locally(t)) {
+            && Room_EnemyIsOurs(t)) {
+        Enemy_TellOthersFlag(t, 0, D_006D61E0[(u8)mode][gOptions.scenario]);
+        t->f2unkC49 = 1;
+    }
 #else
     if (is_session_submode_1_or_2() && t->scripted != 1 && t->always == 1 && (u8)mode < 4 && t->toldOthers == 0
-            && test_registry_kind_two_actor_id_owned_locally(t)) {
-#endif
+            && Room_EnemyIsOurs(t)) {
         Enemy_TellOthersFlag(t, 0, D_006D61E0[(u8)mode][gOptions.scenario]);
-#ifdef VERSION_F2
-        t->f2unkC49 = 1;
-#else
         t->toldOthers = 1;
-#endif
     }
+#endif
 }
 
 /* Sets up an enemy's two knockbacks to wait 2 frames, with arguments from one of four pairs picked at random (0xFF
@@ -152,7 +200,7 @@ void Knockback_StartRandomPair(u8 *args, Knock *ks) {
 /* Builds the turn that lines a direction up with a fixed axis: kind 1 is one turn, kind 2 two turns multiplied
    together, any other kind is no turn.
    Both games. */
-void build_up_alignment_quaternion_for_one_or_two_modes_candidate(f32 *q, f32 *v, s8 mode) {
+void Quat_AlignToAxis(f32 *q, f32 *v, s8 mode) {
     AxisVec a = D_006D61F0;
     AxisVec b = D_006D6200;
     f32 q1[4];
@@ -160,11 +208,11 @@ void build_up_alignment_quaternion_for_one_or_two_modes_candidate(f32 *q, f32 *v
 
     switch (mode) {
     case 1:
-        build_direction_pair_quaternion_from_normalized_sum_candidate(a.v, v, q);
+        Quat_FromDirections(a.v, v, q);
         break;
     case 2:
-        build_direction_pair_quaternion_from_normalized_sum_candidate(a.v, v, q1);
-        build_direction_pair_quaternion_from_normalized_sum_candidate(v, b.v, q2);
+        Quat_FromDirections(a.v, v, q1);
+        Quat_FromDirections(v, b.v, q2);
         flQuatMul(q1, q2, q);
         break;
     default:
@@ -179,11 +227,11 @@ void build_up_alignment_quaternion_for_one_or_two_modes_candidate(f32 *q, f32 *v
 /* Builds the turn that carries direction a onto direction b (from the normalised sum of the two, their outer and
    inner products).
    Both games. */
-void build_direction_pair_quaternion_from_normalized_sum_candidate(const f32 *a, const f32 *b, f32 *q) {
+void Quat_FromDirections(const f32 *a, const f32 *b, f32 *q) {
     f32 axis[4];
     f32 v[4];
 
-    func_003404F0(axis, a, b);
+    Vec3_Add(axis, a, b);
     flvecNormalize(axis);
     flvecOuterProduct(v, a, axis);
     q[0] = v[0];
@@ -263,7 +311,7 @@ void Enemy_RunKnockbacks(Thing *t, KnockDef *defs, Knock *ks) {
         case 0:
             continue;
         }
-        compose_actor_model_node_basis_from_signed16_angle_triple_candidate(t, ks[i].arg, &ks[i]);
+        Model_SetPartRotation((Character *)t, ks[i].arg, (s16 *)&ks[i]);
     }
 }
 #endif
@@ -289,10 +337,10 @@ s32 Enemy_HasTouchedCharacter(Thing *t) {
 
 /* Starts a motion on all of an enemy's motion tracks, from the motion table of its type.
    File 1 only. */
-void Effect_SetupMotionTracks(Thing *t, s16 motion, f32 start,
+void Enemy_StartMotion(Thing *t, s16 motion, f32 start,
         f32 blend) {
     s32 i;
-    ThingMotion *m = &((ThingMotion *)gEnemyMotionTables[t->kind])[motion];
+    EnemyMotion *m = &((EnemyMotion *)gEnemyMotionTables[t->kind])[motion];
     MotionSet *ms = t->motions[m->set];
     s32 frames[2];
     s32 f;
@@ -306,7 +354,7 @@ void Effect_SetupMotionTracks(Thing *t, s16 motion, f32 start,
         } else {
             f = frames[0];
         }
-        configure_actor_animation_track_candidate(t, ms, f, i, start, blend);
+        Actor_StartMotionTrack(t, ms, f, i, start, blend);
         t->layers[i].motion = f;
     }
 }
@@ -314,7 +362,7 @@ void Effect_SetupMotionTracks(Thing *t, s16 motion, f32 start,
 /* Starts a motion on one motion track of an enemy, from the motion table of its type.
    File 1 only. */
 void Enemy_StartMotionOnTrack(Thing *t, s16 motion, s8 layer, f32 start, f32 blend) {
-    ThingMotion *m = &((ThingMotion *)gEnemyMotionTables[t->kind])[motion];
+    EnemyMotion *m = &((EnemyMotion *)gEnemyMotionTables[t->kind])[motion];
     MotionSet *ms = t->motions[m->set];
     s32 f;
 
@@ -324,40 +372,34 @@ void Enemy_StartMotionOnTrack(Thing *t, s16 motion, s8 layer, f32 start, f32 ble
     } else {
         f = m->frame1;
     }
-    configure_actor_animation_track_candidate(t, ms, f, layer, start, blend);
+    Actor_StartMotionTrack(t, ms, f, layer, start, blend);
     t->layers[layer].motion = f;
 }
-void Enemy_EnterState(Thing *t, s32 act, s32 step);
 
-/* Puts an enemy in action 1: step 31 in an offline game and step 6 in an online one in File 1; File 2 always uses
-   step 31.
-   Both games. */
-void select_actor_action_one_variant_from_session_mode_zero_candidate(Thing *t) {
+/* Puts an enemy in action 1, step 31 (it still asks whether the game is offline, and ignores the answer).
+   File 2 only. */
 #ifdef VERSION_F2
+void Enemy_StartAction1ByOnline(Thing *t) {
     is_session_offline();
+    Enemy_EnterAction(t, 1, 0x1F);
+}
 #else
+/* Puts an enemy in action 1: step 31 in an offline game, step 6 in an online one.
+   File 1 only. */
+void Enemy_StartAction1ByOnline(Thing *t) {
     if (is_session_offline() == 1) {
-#endif
-        Enemy_EnterState(t, 1, 0x1F);
-#ifndef VERSION_F2
+        Enemy_EnterAction(t, 1, 0x1F);
     } else {
-        Enemy_EnterState(t, 1, 6);
-#endif
+        Enemy_EnterAction(t, 1, 6);
     }
-#ifndef VERSION_F2
 }
 #endif
-/* Starts motion from frame start: blend -5 (action 1 step 11) or 5 (action 1) per game frame,
-   none otherwise. */
-#ifdef NON_MATCHING   /* 7 words: the original also loads 5 for a last act[0] test that does nothing */
-#pragma opt_propagation off
-#pragma opt_propagation reset
-#endif
 
+/* NOT USED BY FILE 2: its own is in game/player/player_interaction_checks_f2.c. */
 /* Tells whether enemy t notices victim p: not while t is in action 2 or p is out of the fight (when p is down it
-   forgets p), nor while p is in some motions; otherwise Thing_Notices decides.
+   forgets p), nor while p is in some motions; otherwise Enemy_Notices decides.
    File 1 only. */
-s32 test_and_apply_related_actor_interaction_admission_candidate(Thing *t, Victim *p, u32 range, s32 a, f32 far) {
+s32 Npc_MayInteractWith(Thing *t, Victim *p, u32 range, s32 a, f32 far) {
     if (t == NULL || p == NULL) {
         return 0;
     }
@@ -379,12 +421,12 @@ s32 test_and_apply_related_actor_interaction_admission_candidate(Thing *t, Victi
     case 0x2B:
         return 0;
     }
-    return Thing_Notices(t, p, range, a, far) != 0;
+    return Enemy_Notices(t, p, range, a, far) != 0;
 }
 
 /* Gives an enemy's size, the scale of its variant.
    Both games. */
-f32 read_category_resource_float_at_bba_index(Thing *t) {
+f32 Enemy_GetScale(Thing *t) {
     return gThingKinds[t->kind].defs[t->def].scale;
 }
 
@@ -392,12 +434,12 @@ f32 read_category_resource_float_at_bba_index(Thing *t) {
    restarts by difficulty (plus 2 up to 255); otherwise Enemy_StartSetTimerByDifficulty. Then it keeps its current
    step and tells the other players (event 9).
    File 1 only. */
-void refresh_actor_control_and_snapshot_current_substate_candidate(Thing *t) {
+void Enemy_StartReactionTimer(Thing *t) {
     u8 me;
 
     if (is_session_submode_1_or_2() == 1) {
         me = gGame.playerNo;
-        if (me != get_first_room_owner(t->scenario)) {
+        if (me != get_first_room_owner(t->room)) {
             gEnemySetTimer[t->set] = D_006F7617[gGameDifficulty[0] & 3][0];
             if (gEnemySetTimer[t->set] <= 0xFC) {
                 gEnemySetTimer[t->set] += 2;
@@ -409,17 +451,17 @@ void refresh_actor_control_and_snapshot_current_substate_candidate(Thing *t) {
         Enemy_StartSetTimerByDifficulty(t, t->unkC85);
     }
     t->unkB9E = t->act[1];
-    conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 9);
+    Enemy_SendChangedMessage(t, 9);
 }
 
 /* The same as the function before it, but keeps the given step instead of the current one.
    Both games. */
-void refresh_actor_control_and_store_explicit_substate_candidate(Thing *t, s32 step) {
+void Enemy_StartReactionTimerAtStep(Thing *t, s32 step) {
     u8 me;
 
     if (is_session_submode_1_or_2() == 1) {
         me = gGame.playerNo;
-        if (me != get_first_room_owner(t->scenario)) {
+        if (me != get_first_room_owner(t->room)) {
             gEnemySetTimer[t->set] = D_006F7617[gGameDifficulty[0] & 3][0];
             if (gEnemySetTimer[t->set] <= 0xFC) {
                 gEnemySetTimer[t->set] += 2;
@@ -431,5 +473,5 @@ void refresh_actor_control_and_store_explicit_substate_candidate(Thing *t, s32 s
         Enemy_StartSetTimerByDifficulty(t, t->unkC85);
     }
     t->unkB9E = step;
-    conditionally_encode_actor_action_and_flush_changed_record_candidate(t, 9);
+    Enemy_SendChangedMessage(t, 9);
 }

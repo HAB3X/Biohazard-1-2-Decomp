@@ -10,23 +10,17 @@
 #include "common.h"
 #include "capcom/types_4.h"
 #include "netwk_f2_screens.h"
+#include "online_lobby_decls.h"
+#include "lobby_rooms_and_floors_f2_decls.h"
+#include "online_lobby_friends_and_mail_decls.h"
+#include "mailbox_f2_decls.h"
 
-extern u8 D_005FE658[];
 s32 Mailbox_StepBuildList(NetF2Work *work, NetF2Dialog *d);
-s32 Mailbox_StepList();
 s32 Mailbox_StepBuildMessageMenu(NetF2Work *w, NetF2Dialog *d);
-s32 Mailbox_StepMessageMenu();
 s32 Mailbox_StepWriteMail(u8 *w, NetF2Dialog *d);
 s32 Mailbox_StepUserSearch(NetF2Work *work, NetF2Dialog *d);
-s32 WriteMail_RunInDialog();
-s32 Mailbox_StepBlockSender();
-s32 Mailbox_StepAddSenderToFriends();
-void FriendData_CopyToTemp(void);
 s32 ui_alloc_render_record(void *, s32);
 void Mailbox_BuildWidgets(u8 *owner, s8 kind);
-extern u8 D_0062EBB0[];
-extern WidgetDef *D_005EBDA0[];
-extern s16 D_005EBDB0[];
 
 /* Opens the received mail screen from the floor menu, at its first step.
    File 2 only. */

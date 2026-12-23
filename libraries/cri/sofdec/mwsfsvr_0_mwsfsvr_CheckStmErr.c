@@ -5,8 +5,8 @@
 #include "cri/cri_mwsfd_ob.h" /* Outbreak's layout */
 
 /* Puts the player in its error state when its file stream or its file list has failed. */
-// src: DW4 src/cri/mwsfsvr.c mwsfsvr_CheckStmErr
-void mwsfsvr_CheckStmErr(MwsfdPly *ply) {
+// src: DW4 src/cri/mwsfsvr.c mwsfd_CheckFsErr
+void mwsfd_CheckFsErr(MwsfdPly *ply) {
     void *stm = ply->stm;
     struct LscObj *lsc;
 

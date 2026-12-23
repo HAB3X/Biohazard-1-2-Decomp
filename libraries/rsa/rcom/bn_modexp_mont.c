@@ -1,5 +1,5 @@
-// cc: ee-gcc2.9-991111 -O2 -G0 -DNO_ERR -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > rcom > bn_modexp_mont.c */
+// cc: ee-gcc2.9-991111 -O2 -G0 -fno-strict-aliasing -Iinclude/nethttp/posix -Iinclude/newlib -Iinclude/gcc
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > bn_modexp_mont.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (bn_modexp_mont.c). BN_mod_exp_mont of RCOM: not the
    SSLeay one but the word-level algorithm of bn_mod_exp_word (an exponent program from BN_gen_exp_bits run with
    bn_mul_normal, bn_sqr_normal and bn_from_montgomery_words), with its own Montgomery context and the trivial cases a

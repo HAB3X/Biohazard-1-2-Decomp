@@ -15,36 +15,31 @@
 #include "item.h"
 #include "gamedecl.h"
 #include "motionm.h"
+#include "actor_step.h"
+#include "batch_gameplay_step.h"
+#include "collection_f2.h"
+#include "crow_actions.h"
+#include "enemy_update.h"
+#include "partner_ai_file2.h"
+#include "room_change_decls.h"
+#include "shared_decls.h"
+#include "game_player_f2_decls.h"
+#include "game_partner_ai_decls.h"
+#include "game_player_push_and_scripted_decls.h"
+#include "game_items_item_actions_decls.h"
+#include "game_player_decls.h"
+#include "player_46_f2_decls.h"
+#include "enums/item_id.h"
+#include "enums/actor_type.h"
 
-extern s16 D_00249E28[];
-extern DrawObjFull gPlayers[];
-extern s8 D_0038AE14[];
-extern s8 D_0048BF88[];
-extern u8 D_0048C01D[];
-extern u8 D_0048C026[];
-void *memset(void *p, s32 c, u32 n);
-void Char_DropHeldItems(DrawObjFull *o, s32 a);
-void Char_SaveStart(DrawObjFull *o);
-s32 serialize_actor_state_message_candidate(void *, s32);
-void set_actor_ba0_state_bit_and_initialize_mode_two_random_counters_candidate(DrawObjFull *o, s32 a);
-void clear_actor_action_latches_and_send_compact_sequenced_event_candidate(void *p, s32 a, u8 b);
-void remove_item_object_for_actor(DrawObjFull *o, s32 a, u8 b);
-s32 Char_FindItemSlot(DrawObjFull *o, u16 id);
-s32 is_session_submode_1_or_2();
-s32 is_locally_controlled_actor(void *o);
+void Item_RemoveFromRoomForActor(DrawObjFull *o, s32 a, u8 b);
 void func_00631C50(DrawObjFull *o);
 void func_0063A420(void *o);
-void func_0063AAE0(void *o);
 void func_0063E180(DrawObjFull *o);
-void Char_ChangeVirusGauge(DrawObjFull *o, s32 amount, s8 mode);
-void show_virus_meter(void);
-void func_0063CA10(DrawObjFull *o);
-s32 func_00634500(DrawObjFull *o);
-void func_005A3A60(DrawObjFull *o);
-s32 gate_actor_health_adjustment_and_refresh_remote_class_candidate(DrawObjFull *o, s32 amount, s32 b);
-void request_authority_actor_controller_vibration_pattern_from_selector_or_resource_candidate(DrawObjFull *o, s32 a);
-void restore_actor_by_mode(DrawObjFull *o, s32 a);
-void func_0068FCB0(DrawObjFull *o, s32 a);
+void Char_CancelHitReactionOnEasy(DrawObjFull *o);
+s32 Char_ChangeHealthIfOurs(DrawObjFull *o, s32 amount, s32 b);
+void Char_Heal(DrawObjFull *o, s32 a);
+void func_0068FCB0(Actor *o, s32 a);
 
 /* match: a view of the character with a named member per byte this function reads (one address register per FIELD
    otherwise). */
@@ -99,14 +94,11 @@ typedef struct Pair {
 } Pair;
 
 extern Pair D_0024A610;
-extern u8 gFrameStep;
 
-s32 animation_event_crosses_frame_candidate_00543460(void *o, s32 layer, f32 frame, f32 speed);
-void request_spatial_actor_sound_bank12(void *o, s32 a, s32 b);
+s32 Motion_PassesFrame(void *o, s32 layer, f32 frame, f32 speed);
 void func_00595390(s32 a, s32 b, s32 c, s32 d, f32 e);
-void func_00710D60(s32 frame, void *t, s32 a, s32 idx, f32 speed);
-void func_00710C10(s32 frame, void *o, s32 idx, f32 speed);
-void func_00710C80(s32 frame, CharActor *o, s32 kind, s32 second, f32 speed);
+void Actor_ShakeCameraAtFrame(s32 frame, void *o, s32 idx, f32 speed);
+void Enemy_TriggerHelperAtFrame(s32 frame, CharActor *o, s32 kind, s32 second, f32 speed);
 
 /* Applies the hit this character took this frame: a fall into a pit kills it, a bleeding character loses reserve
    health, otherwise it takes the damage and reacts with action 3 (action 5 for strong hits). File 2 adds the virus
@@ -127,7 +119,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
     }
     hit->hitPending = 0;
     hit->syncFlags |= 1;
-    if (o->type == 0 && hit->floorKind == 2 && hit->reaction == 9) {
+    if (o->type == ACTOR_TYPE_PLAYER && hit->floorKind == 2 && hit->reaction == 9) {
         o->status |= 0x210000;
         o->hp = 0;
         o->status |= 0x40;
@@ -139,13 +131,13 @@ void Char_TakePendingHit(DrawObjFull *o) {
         o->act[3] = 0;
         Char_SaveStart(o);
         hit->syncFlags |= 1;
-        serialize_actor_state_message_candidate(o, 5);
+        Char_SendUpdate(o, 5);
         return;
     }
     if (o->status & 0x1008) {
         return;
     }
-    if (o->type == 1 && test_first_room_owner_by_session_mode(gGame.playerNo) == 0) {
+    if (o->type == ACTOR_TYPE_NPC && test_first_room_owner_by_session_mode(gGame.playerNo) == 0) {
         return;
     }
     if (o->unkBD0 != 0 && hit->attackerKind == 0) {
@@ -189,34 +181,34 @@ void Char_TakePendingHit(DrawObjFull *o) {
                 | (gPlayers[hit->attackerSlot].npcModel & 0xFFF)), 0);
     }
     if ((hit->hitFlags & 2) && !(o->status & 0x10000000)) {
-        set_actor_ba0_state_bit_and_initialize_mode_two_random_counters_candidate(o, 1);
+        set_status_bit_or_start_poison(o, 1);
     }
-    if ((hit->hitFlags & 4) && !(o->status & 0x10000000) && Char_FindItemSlot(o, 0x1A2) == 0) {
-        set_actor_ba0_state_bit_and_initialize_mode_two_random_counters_candidate(o, 2);
+    if ((hit->hitFlags & 4) && !(o->status & 0x10000000) && Char_FindItemSlot(o, ITEM_TOURNIQUET) == 0) {
+        set_status_bit_or_start_poison(o, 2);
     }
     if (hit->effectBits & 1) {
-        restore_actor_by_mode(o, 3);
-        func_0068FCB0(o, 1);
+        Char_Heal(o, 3);
+        func_0068FCB0(&o->actor, 1);
     }
     if (hit->effectBits & 2) {
-        restore_actor_by_mode(o, 2);
-        func_0068FCB0(o, 2);
+        Char_Heal(o, 2);
+        func_0068FCB0(&o->actor, 2);
     }
     if (hit->effectBits & 4) {
         o->flags |= 8;
-        func_0068FCB0(o, 0);
+        func_0068FCB0(&o->actor, 0);
     }
     if (hit->damage < 0) {
-        func_0068FCB0(o, 3);
+        func_0068FCB0(&o->actor, 3);
     }
     o->unkC64 = 0;
     o->doorPending = 0;
     o->reactionPending = 0;
     if (is_locally_controlled_actor(o) == 1) {
-        clear_gameplay_ui_owner_gate_and_close_candidate();
+        ItemMenu_CloseStatus();
     }
-    if (o->type == 0 && o->act[0] == 1 && o->act[1] == 0x16) {
-        if (o->type == 0) {
+    if (o->type == ACTOR_TYPE_PLAYER && o->act[0] == 1 && o->act[1] == 0x16) {
+        if (o->type == ACTOR_TYPE_PLAYER) {
             id = o->kind + 1;
         } else {
             id = o->npcModel + 5;
@@ -226,15 +218,15 @@ void Char_TakePendingHit(DrawObjFull *o) {
             u16 owner = gRoomItems[o->pickUpItem].owner;
 
             if (owner != id) {
-                clear_actor_action_latches_and_send_compact_sequenced_event_candidate(o, 2, o->pickUpItem);
+                clear_answer_and_send_item_message(o, 2, o->pickUpItem);
             }
         }
     }
-    if (o->type == 0 && o->act[0] == 1 && o->act[1] == 0x24) {
-        clear_actor_action_latches_and_send_compact_sequenced_event_candidate(o, 1, o->useItem);
-        remove_item_object_for_actor(o, 0, o->useItem);
+    if (o->type == ACTOR_TYPE_PLAYER && o->act[0] == 1 && o->act[1] == 0x24) {
+        clear_answer_and_send_item_message(o, 1, o->useItem);
+        Item_RemoveFromRoomForActor(o, 0, o->useItem);
     }
-    if (o->type == 0 && o->act[0] == 2 && o->act[1] == 0xB) {
+    if (o->type == ACTOR_TYPE_PLAYER && o->act[0] == 2 && o->act[1] == 0xB) {
         o->status |= 0x80000000;
         func_00631C50(o);
     }
@@ -275,18 +267,18 @@ void Char_TakePendingHit(DrawObjFull *o) {
             if (is_locally_controlled_actor(o) == 1) {
                 D_0038AE14[0] = 1;
             }
-            request_authority_actor_controller_vibration_pattern_from_selector_or_resource_candidate(o, 3);
+            Player_StartVibration(o, 3);
         } else {
             if (hit->reaction != 0xA) {
-                request_authority_actor_controller_vibration_pattern_from_selector_or_resource_candidate(o, 3);
+                Player_StartVibration(o, 3);
             }
         }
-        if (gate_actor_health_adjustment_and_refresh_remote_class_candidate(o, (s16)hit->damage, 0) != 0) {
+        if (Char_ChangeHealthIfOurs(o, (s16)hit->damage, 0) != 0) {
             o->hp = 0;
             if (func_00634500(o) != 0) {
                 return;
             }
-            func_005A3A60(o);
+            Char_CancelHitReactionOnEasy(o);
             if (hp > 1) {
                 o->hp = 1;
             }
@@ -295,24 +287,24 @@ void Char_TakePendingHit(DrawObjFull *o) {
             o->act[2] = 0;
             o->act[3] = 0;
             Char_SaveStart(o);
-            serialize_actor_state_message_candidate(o, 5);
+            Char_SendUpdate(o, 5);
         } else {
             if (func_00634500(o) != 0) {
                 return;
             }
-            func_005A3A60(o);
+            Char_CancelHitReactionOnEasy(o);
             o->act[0] = 3;
             o->act[1] = hit->reaction;
             o->act[2] = 0;
             o->act[3] = 0;
             Char_SaveStart(o);
-            serialize_actor_state_message_candidate(o, 5);
+            Char_SendUpdate(o, 5);
         }
     }
     hit->syncFlags |= 1;
-    if (is_session_submode_1_or_2() == 1 && o->type == 1) {
+    if (is_session_submode_1_or_2() == 1 && o->type == ACTOR_TYPE_NPC) {
         o->status |= 0x80000;
-        serialize_actor_state_message_candidate(o, 5);
+        Char_SendUpdate(o, 5);
         o->status &= ~0x80000;
     }
 }
@@ -329,25 +321,25 @@ void MotionEvents_007102B0(CharActor *t, f32 speed) {
         break;
     case 0x66:
         if (t->unk540 > t->unk542 / 2) {
-            func_00710C80(0x8C, t, 0, 0, speed);
-            func_00710C80(0x8E, t, 0, 1, speed);
-            crossing_gated_collision_flag_and_descriptor_update_candidate(0x9E, t, 0, 0xCC, speed);
+            Enemy_TriggerHelperAtFrame(0x8C, t, 0, 0, speed);
+            Enemy_TriggerHelperAtFrame(0x8E, t, 0, 1, speed);
+            set_flag_or_sound_on_frame_crossing(0x9E, t, 0, 0xCC, speed);
         } else {
-            func_00710C80(0x8C, t, 1, 0, speed);
-            func_00710C80(0x8E, t, 1, 1, speed);
-            crossing_gated_collision_flag_and_descriptor_update_candidate(0x9E, t, 0, 0x1F, speed);
+            Enemy_TriggerHelperAtFrame(0x8C, t, 1, 0, speed);
+            Enemy_TriggerHelperAtFrame(0x8E, t, 1, 1, speed);
+            set_flag_or_sound_on_frame_crossing(0x9E, t, 0, 0x1F, speed);
         }
         Enemy_PlaySoundAtFrame(0x46, t, 0x35, 2, speed);
         Enemy_PlaySoundAtFrame(0x9E, t, 1, 0, speed);
         Enemy_PlaySoundAtFrame(0xD2, t, 0x35, 2, speed);
-        func_00710C10(0x9E, t, 0, speed);
+        Actor_ShakeCameraAtFrame(0x9E, t, 0, speed);
         func_00710D60(0x9E, t, 0xC2, 0xC, speed);
         break;
     case 0x67:
         Enemy_PlaySoundAtFrame(0x46, t, 0x35, 2, speed);
         Enemy_PlaySoundAtFrame(0xA6, t, 0, 0, speed);
         Enemy_PlaySoundAtFrame(0xD2, t, 0x35, 2, speed);
-        func_00710C10(0xA6, t, 0, speed);
+        Actor_ShakeCameraAtFrame(0xA6, t, 0, speed);
         func_00710D60(0xA6, t, 0x92, 6, speed);
         break;
     case 0x68:
@@ -355,8 +347,8 @@ void MotionEvents_007102B0(CharActor *t, f32 speed) {
         Enemy_PlaySoundAtFrame(0x40, t, 0, 0, speed);
         Enemy_PlaySoundAtFrame(0x4A, t, 2, 2, speed);
         Enemy_PlaySoundAtFrame(0x54, t, 1, 0, speed);
-        func_00710C10(0x54, t, 0, speed);
-        func_00710C10(0x40, t, 0, speed);
+        Actor_ShakeCameraAtFrame(0x54, t, 0, speed);
+        Actor_ShakeCameraAtFrame(0x40, t, 0, speed);
         func_00710D60(0x30, t, 0x92, 0x26, speed);
         func_00710D60(0x40, t, 0x92, 6, speed);
         func_00710D60(0x4A, t, 0x92, 0x26, speed);
@@ -368,8 +360,8 @@ void MotionEvents_007102B0(CharActor *t, f32 speed) {
         Enemy_PlaySoundAtFrame(0x40, t, 1, 0, speed);
         Enemy_PlaySoundAtFrame(0x4A, t, 2, 2, speed);
         Enemy_PlaySoundAtFrame(0x54, t, 0, 0, speed);
-        func_00710C10(0x40, t, 0, speed);
-        func_00710C10(0x54, t, 0, speed);
+        Actor_ShakeCameraAtFrame(0x40, t, 0, speed);
+        Actor_ShakeCameraAtFrame(0x54, t, 0, speed);
         func_00710D60(0x30, t, 0x92, 0x26, speed);
         func_00710D60(0x40, t, 0x92, 0x26, speed);
         func_00710D60(0x4A, t, 0x92, 0x22, speed);
@@ -392,21 +384,21 @@ void MotionEvents_007102B0(CharActor *t, f32 speed) {
     case 0x6E:
         Enemy_PlaySoundAtFrame(0x12, t, 0x35, 2, speed);
         Enemy_PlaySoundAtFrame(0x70, t, 0, 0, speed);
-        func_00710C10(0x70, t, 0, speed);
+        Actor_ShakeCameraAtFrame(0x70, t, 0, speed);
         func_00710D60(0x70, t, 0x92, 6, speed);
         break;
     case 0x6F:
-        func_00710C80(0, t, 2, 0, speed);
-        func_00710C80(0, t, 2, 1, speed);
+        Enemy_TriggerHelperAtFrame(0, t, 2, 0, speed);
+        Enemy_TriggerHelperAtFrame(0, t, 2, 1, speed);
         Enemy_PlaySoundAtFrame(0x68, t, 4, 0, speed);
         Enemy_PlaySoundAtFrame(0x7C, t, 4, 0, speed);
-        func_00710C10(0x68, t, 1, speed);
+        Actor_ShakeCameraAtFrame(0x68, t, 1, speed);
         Enemy_PlaySoundAtFrame(0x92, t, 0x11, 0, speed);
         break;
     case 0x71:
         Enemy_PlaySoundAtFrame(0x24, t, 1, 0, speed);
         Enemy_PlaySoundAtFrame(0x64, t, 0x35, 2, speed);
-        func_00710C10(0x24, t, 0, speed);
+        Actor_ShakeCameraAtFrame(0x24, t, 0, speed);
         func_00710D60(0x24, t, 0xC2, 0xC, speed);
         break;
     case 0x78:
@@ -420,7 +412,7 @@ void MotionEvents_007102B0(CharActor *t, f32 speed) {
         Enemy_PlaySoundAtFrame(2, t, 0x33, 2, speed);
         Enemy_PlaySoundAtFrame(0x9C, t, 0x17, 0, speed);
         Enemy_PlaySoundAtFrame(0xAE, t, 0xB, 0, speed);
-        func_00710C10(0xAE, t, 1, speed);
+        Actor_ShakeCameraAtFrame(0xAE, t, 1, speed);
         func_00710D60(0xAE, t, 0x81, 0x1E, speed);
         func_00710D60(0xAE, t, 0x81, 0x22, speed);
         break;
@@ -451,21 +443,21 @@ void MotionEvents_007102B0(CharActor *t, f32 speed) {
 
     if (t->unk540 > 0) {
         if ((u16)t->layers[3].motion == 0x12D) {
-            if (animation_event_crosses_frame_candidate_00543460(t, 3, 34.0f, speed)) {
+            if (Motion_PassesFrame(t, 3, 34.0f, speed)) {
                 request_spatial_actor_sound_bank12(t, 0x13, 0);
             }
         }
         if ((u16)t->layers[4].motion == 0x192) {
-            if (animation_event_crosses_frame_candidate_00543460(t, 4, 12.0f, speed)) {
+            if (Motion_PassesFrame(t, 4, 12.0f, speed)) {
                 request_spatial_actor_sound_bank12(t, 0x17, 0);
-            } else if (animation_event_crosses_frame_candidate_00543460(t, 4, 26.0f, speed)) {
+            } else if (Motion_PassesFrame(t, 4, 26.0f, speed)) {
                 request_spatial_actor_sound_bank12(t, 0x17, 0);
             }
         }
         if ((u16)t->layers[5].motion == 0x192) {
-            if (animation_event_crosses_frame_candidate_00543460(t, 5, 12.0f, speed)) {
+            if (Motion_PassesFrame(t, 5, 12.0f, speed)) {
                 request_spatial_actor_sound_bank12(t, 0x17, 0);
-            } else if (animation_event_crosses_frame_candidate_00543460(t, 5, 26.0f, speed)) {
+            } else if (Motion_PassesFrame(t, 5, 26.0f, speed)) {
                 request_spatial_actor_sound_bank12(t, 0x17, 0);
             }
         }
@@ -474,10 +466,10 @@ void MotionEvents_007102B0(CharActor *t, f32 speed) {
 
 /* Shakes the camera by entry idx of D_0024A610 when the thing's motion passes the frame.
    File 2 only. */
-void func_00710C10(s32 frame, void *o, s32 idx, f32 speed) {
+void Actor_ShakeCameraAtFrame(s32 frame, void *o, s32 idx, f32 speed) {
     Pair p;
 
-    if (animation_event_crosses_frame_candidate_00543460(o, 0, frame, speed)) {
+    if (Motion_PassesFrame(o, 0, frame, speed)) {
         p = D_0024A610;
         func_00595390(0, 0, 6, 0, p.f[idx]);
     }
@@ -486,10 +478,10 @@ void func_00710C10(s32 frame, void *o, s32 idx, f32 speed) {
 /* Moves the first or second phase of the thing into its next mode when its motion passes the frame:
    kinds 0 and 1 start mode 2 (when it was in mode 1), kind 2 starts mode 4.
    File 2 only. */
-void func_00710C80(s32 frame, CharActor *o, s32 kind, s32 second, f32 speed) {
+void Enemy_TriggerHelperAtFrame(s32 frame, CharActor *o, s32 kind, s32 second, f32 speed) {
     Phase *p;
 
-    if (animation_event_crosses_frame_candidate_00543460(o, 0, frame, speed)) {
+    if (Motion_PassesFrame(o, 0, frame, speed)) {
         if (second == 0) {
             p = o->phaseA;
         } else {

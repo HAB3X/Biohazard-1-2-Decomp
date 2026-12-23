@@ -1,0 +1,10 @@
+/* BOTH GAMES | include > netwk_list_name.h */
+#ifndef NETWK_LIST_NAME_H
+#define NETWK_LIST_NAME_H
+/* NETWK.BIN: a row of a name list (the friends, the block list) and the search for a name in one. */
+#include "common.h"
+
+typedef struct { s8 name[0x30]; } NetListName;
+s32 find_first_name_row(NetListName *, u8, char *);
+
+#endif

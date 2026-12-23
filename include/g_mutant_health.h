@@ -1,3 +1,4 @@
+/* BOTH GAMES | include > g_mutant_health.h */
 #ifndef G_MUTANT_HEALTH_H
 #define G_MUTANT_HEALTH_H
 

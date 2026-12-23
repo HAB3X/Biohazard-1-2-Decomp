@@ -56,6 +56,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
+| `Identity_F32` | Returns its argument; it exists only so the compiler adds the vertical and depth positions in the original order |
 | `Dog_Setup` | Action 0: sets a new dog up and starts the action its set asks for: hidden or asleep (action 5), down (action 4, step 1) or up and about (action 1) |
 | `Dog_ChaseStep` | Action 1, step 4: runs at its target, turning a little each frame |
 | `Dog_TumbleOffLedgeStep` | Action 3, step 5: falls over an edge in the target's direction, if there is one: rolls down along the floor with motion 0x24 until the floor ahead is level or ... |
@@ -174,6 +175,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Dog_Update` | Runs the dog for one frame: remembers where it was, answers a hit, runs its action, moves it by its motion and tells the other players when its action changed |
+| `func_0058B640` | Dog_Update's copy for another enemy (its hit, timers and step tables are its own: func_0058D7B0, func_0058D640, D_007186C0): no slope pitch, a call to ... |
 | `Dog_RunMoveActionF2` | File 2's version of Dog_RunMoveAction: the target is picked in steps 3 to 7 |
 | `Dog_RecoilStepF2` | File 2's version of Dog_RecoilStep: plays motion 0x1B, then picks what follows with Dog_ChooseAfterHitF2 |
 | `Dog_FallDownStepF2` | File 2's version of Dog_FallDownStep: plays motion 0x1C, then goes to action 4 |

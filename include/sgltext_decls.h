@@ -1,0 +1,20 @@
+/* BOTH GAMES | include > sgltext_decls.h */
+#ifndef SGLTEXT_DECLS_H
+#define SGLTEXT_DECLS_H
+
+#include "common.h"
+#include "options.h"
+#include "sgltext.h"
+#include "shared_types.h"
+
+extern Entry358F00 D_00358F00[]; /* ends with id 999 */
+extern u8 *gOptionsWorkMemory[]; /* (Options) work buffer */
+extern SglText *D_003065F4[]; /* (Options) work memory */
+extern u8 *D_003065FC[]; /* (Options) work memory */
+extern u8 D_0048BF88[];
+extern u16 D_0048AC10[];
+#ifdef VERSION_F2
+extern SglSprite D_0083A840[];
+#endif
+
+#endif

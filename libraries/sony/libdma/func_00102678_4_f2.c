@@ -3,9 +3,9 @@
 /* Sony's device library (libdev): letting VU1 go on.
    From Pro Evolution Soccer 6's decomp (Subarasheese/pes6decomp, used with the author's permission):
    src/sdk/libdma/func_00102678.c. */
-#define Vu1_GetStat classify_VU1_status_bits_in_priority_200_400_800_100_candidate
-#define Vu1_Start write_low16_VU_control_vi31_candidate
-#define Vu1_GetPc read_low16_resume_address_from_VU_window_selector_43A_candidate
+#define Vu1_GetStat sceDevVu1Sync
+#define Vu1_Start sceDevVu1Exec
+#define Vu1_GetPc read_VU_resume_address
 
 int Vu1_GetStat(void);
 void Vu1_Start(unsigned short addr);

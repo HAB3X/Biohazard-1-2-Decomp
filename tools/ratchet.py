@@ -23,8 +23,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import csource  # noqa: E402
 import folders  # noqa: E402
+import functions  # noqa: E402
 import game_lines  # noqa: E402
 import problems  # noqa: E402
+import todo  # noqa: E402
 from problems import PROBLEMS  # noqa: E402
 
 ROOT = csource.ROOT
@@ -182,48 +184,109 @@ def worse(now, allowed):
     return allowed, said
 
 
+SKIP_LIST = re.compile(r"^config/(?P<elf>[^/]+)/(?P<program>\w+)\.shared_skip\.txt$")
+Where = collections.namedtuple("Where", "path first last")    # a definition's file and lines
+
+
+def skipped_at(commit=None):
+    """{(game, program): names} a game does not take from the files of both games (config/<ELF>/<program>.shared_skip.txt),
+    at commit, or on disk without one."""
+    games = {elf: game for game, elf in functions.GAMES.items()}
+    if commit is None:
+        found = {p.relative_to(ROOT).as_posix(): p.read_text() for p in (ROOT / "config").glob("*/*.shared_skip.txt")}
+    else:
+        found = {p: git("show", f"{commit}:{p}").decode(errors="replace")
+                 for p in git("ls-tree", "-r", "--name-only", commit, "config").decode().split()
+                 if SKIP_LIST.match(p)}
+    out = collections.defaultdict(set)
+    for path, text in found.items():
+        m = SKIP_LIST.match(path)
+        if m and m["elf"] in games:
+            out[games[m["elf"]], m["program"]] |= set(todo.read_skips(text))
+    return out
+
+
+F2_LIST = re.compile(r"^config/SLPM_656\.92/(?:(?P<program>\w+)\.)?(?:shared\.)?symbol_addrs\.txt$")
+ADDRESS_NAME = re.compile(r"(?:f2_)?func_[0-9A-F]{6,8}")
+LISTED = re.compile(r"(?m)^(\w+)\s*=\s*0x[0-9A-Fa-f]+\s*;")
+
+
+def f2_names_at(commit=None):
+    """{program: names} File 2's symbol lists give each program (its own lists and main's, which every program reads),
+    at commit, or on disk without one. File 2 links a function of the files of both games only under a name its asm
+    has, and its asm names a function only from these lists (or by its address)."""
+    if commit is None:
+        found = {p.relative_to(ROOT).as_posix(): p.read_text(errors="replace")
+                 for p in (ROOT / "config/SLPM_656.92").glob("*symbol_addrs.txt")}
+    else:
+        found = {p: git("show", f"{commit}:{p}").decode(errors="replace")
+                 for p in git("ls-tree", "-r", "--name-only", commit, "config").decode().split() if F2_LIST.match(p)}
+    by_list = collections.defaultdict(set)
+    for path, text in found.items():
+        if m := F2_LIST.match(path):
+            by_list[m["program"] or "main"] |= set(LISTED.findall(text))
+    main = by_list["main"]
+    return collections.defaultdict(lambda: set(main), {p: names | main for p, names in by_list.items()})
+
+
 _INDEXED = {}
 
 
-def games_in(side):
-    """{name: {game: [path]}}: for each function of the games' own code, the games whose programs compile a definition
-    of it. A file for one game, or a block under #ifdef VERSION_F1/F2, builds for that game only."""
+def games_in(side, skipped, f2_names):
+    """{name: {game: [Where]}}: for each function of the games' own code, the games whose programs build a definition of
+    it. A file for one game, or a block under #ifdef VERSION_F1/F2, builds for that game only; a game does not take a
+    function of a file for both games that its skip list names (it uses its own copy); File 2 takes one only under a
+    name its lists give that program (f2_names_at) or an address name, so a File 2 twin first named in its shared list
+    is new for File 2; a NON_MATCHING draft builds for no game."""
     if id(side) not in _INDEXED:
         found = collections.defaultdict(lambda: collections.defaultdict(list))
         for p, t in side.items():
             if p.endswith(".c") and not csource.is_library(p):
+                shared = p.startswith("src/") and folders.owner(p) == folders.BOTH
+                program = folders.program_of(p) if shared else None
+                renamed = dict(game_lines.DEFINE.findall(t))
                 for d in game_lines.definitions(p, t, collections.defaultdict(set), collections.defaultdict(set)):
+                    fn = d.function
+                    if fn.draft:                            # a NON_MATCHING draft is built into no program
+                        continue
+                    names = {fn.name, renamed.get(fn.name, fn.name)}
+                    where = Where(p, t.count("\n", 0, fn.start) + 1, t.count("\n", 0, fn.end) + 1)
                     for game in d.compiled:
-                        found[d.function.name][game].append(p)
+                        if shared and names & skipped[game, program]:
+                            continue
+                        if shared and game == "f2" and not (names & f2_names[program]
+                                                            or any(ADDRESS_NAME.fullmatch(n) for n in names)):
+                            continue                         # File 2's asm has no such name: it links its own
+                        found[fn.name][game].append(where)
         _INDEXED[id(side)] = found
     return _INDEXED[id(side)]
 
 
-def games_of(side, name):
-    return games_in(side).get(name, {})
-
-
-def is_new(name, files, old):
-    """(here, there): where the function is defined now and, for the games it is new in, where not before. A function
-    counts as new when a game builds it that did not build a function of that name when the numbers last changed, so
-    File 2's copy of a function that File 1 already had is new."""
-    here, there = games_of(files, name), games_of(old, name)
-    return here, {game: paths for game, paths in here.items() if game not in there}
+def is_new(name, now, old):
+    """(here, there): where the function is defined now and, for the games it is new in, where. now and old are
+    (files, skipped). A function counts as new when a game builds it that did not build a function of that name when the
+    numbers last changed, so File 2's copy of a function that File 1 already had is new, and so is File 2's first use of
+    a shared copy its skip list used to keep out."""
+    here, there = games_in(*now).get(name, {}), games_in(*old).get(name, {})
+    return here, {game: places for game, places in here.items() if game not in there}
 
 
 def allow_new(names, now, allowed):
-    """Raise the numbers by the unnamed fields and addresses that newly finished functions use."""
+    """Raise the numbers by the unnamed fields and addresses that newly finished functions use, in their own lines."""
     files = csource.project_files()
-    _, old = before()
+    commit, old = before()
+    then = (old, skipped_at(commit), f2_names_at(commit))
     for name in names:
-        here, fresh = is_new(name, files, old)
+        here, fresh = is_new(name, (files, skipped_at(), f2_names_at()), then)
         if not here:
             sys.exit(f"ratchet: no C file of the games' own code defines {name}")
         if not fresh:
-            sys.exit(f"ratchet: {name} is not new: both games already built it in {next(iter(games_of(old, name).values()))[0]}")
-        where = {p for paths in fresh.values() for p in paths}
+            sys.exit(f"ratchet: {name} is not new: both games already built it in "
+                     f"{next(iter(games_in(*then)[name].values()))[0].path}")
+        places = {w for found in fresh.values() for w in found}
         for f in now:
-            if f.key == name and f.problem in WITH_NEW_CODE and f.path in where:
+            if f.key == name and f.problem in WITH_NEW_CODE and any(
+                    f.path == w.path and w.first <= f.line <= w.last for w in places):
                 allowed[f.folder, f.problem] += 1
     return allowed
 

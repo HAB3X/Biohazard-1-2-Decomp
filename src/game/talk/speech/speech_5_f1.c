@@ -10,8 +10,10 @@
 #include "item.h"
 #include "thing.h"
 #include "vu0.h"
+#include "game_types.h"
+#include "alpha_hunter_actions.h"
+#include "game_talk_speech_decls.h"
 extern u8 D_00470090[];
-extern u8 gOptionsHalfRate[];
 
 /* A key of a move: the offset it reaches and the frame it is reached at (a negative frame ends the list). */
 typedef struct {
@@ -55,25 +57,12 @@ struct SlotTask {
 };
 
 extern u8 D_00470090[];
-void unbind_model_slot_and_clear_external_pose_pointer(s32 slot);
-void request_bank2_sound_remapped(f32 *pos, s32 a);
-extern u8 gOptionsHalfRate[];
-void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
 
 /* The scene work memory D_003065F4 points to: its resident data and the table of model slots by scene model. */
-typedef struct {
-    u8 pad0[0x8000];
-    u8 resident[4];         /* 0x8000: the scene's resident data starts here (curve key offsets count from it) */
-    u8 *slotByModel;        /* 0x8004 */
-} SceneWork;
 
 extern SceneWork *D_003065F4[];
 
 /* A 4x4 matrix copied as one block. */
-typedef struct {
-    f32 m[16];
-} Pose16;
-void func_00340310(s32 rx, s32 ry, s32 rz, f32 *m);
 
 /* match: the sum as a call keeps the matrix height as the first operand.
    File 1 only. */
@@ -107,7 +96,7 @@ typedef struct {
 /* After a delay, steps ten keyframe channels one frame at a time to turn and move a model slot's matrix; when every
    channel is past its last key it ends, writing the matrix back to the slot if asked.
    File 1 only. */
-void tick_ten_channel_scene_curve_matrix_task_and_release_bound_slot_candidate(SceneCurveTask *t) {
+void SceneCurve_StepSlotMatrix(SceneCurveTask *t) {
     u8 *base = D_00470090;
     f32 rot[16];
     f32 chan[10];
@@ -177,17 +166,15 @@ void tick_ten_channel_scene_curve_matrix_task_and_release_bound_slot_candidate(S
         if (t->channels[0].commit != 0) {
             *(Pose16 *)((u8 *)((t->slot << 6) + (s32)base) + 0xB20) = *(Pose16 *)t->pose;
         }
-        unbind_model_slot_and_clear_external_pose_pointer(t->slot);
+        Model_ClearSlotFlag(t->slot);
         Task_Free(t);
         break;
     }
 }
 
-typedef struct {
-    f32 m[16];
-} Mat4;
 
-extern MoveKey *D_006EF070[];      /* per mode: the keys of the turn (a key's frame may carry a sound in bits 16 to 30) */
+/* per mode: the keys of the turn (a key's frame may carry a sound in bits 16 to 30) */
+extern MoveKey *D_006EF070[];
 extern u8 D_0023AFA0[4];           /* per mode: write the matrix back to the slot at the end */
 
 /* The sound packed into a key's frame, 0 for none. */
@@ -198,10 +185,11 @@ extern u8 D_0023AFA0[4];           /* per mode: write the matrix back to the slo
    mode's keyframed angle, requesting the sound packed into a key when it is reached; at the end the matrix is written
    back to the slot if the mode asks for it and the task is released. */
 #define MATS_SLOT(slot) ((f32 *)(mats + ((slot) << 6) + 0xB20))
-void tick_four_mode_axis_rotation_curve_task_with_packed_sound_and_commit_candidate(SlotTask *t);
-#ifdef NON_MATCHING   /* 11 words differ, all registers: the key pointer and the loop count have each other's saved register (s0 and s1) */
+void SlotTask_TurnSlotMatrix(SlotTask *t);
+/* 11 words differ, all registers: the key pointer and the loop count have each other's saved register (s0 and s1) */
+#ifdef NON_MATCHING
 /* File 1 only. */
-void tick_four_mode_axis_rotation_curve_task_with_packed_sound_and_commit_candidate(SlotTask *t) {
+void SlotTask_TurnSlotMatrix(SlotTask *t) {
     f32 rot[16];
     s32 count;
     u16 angle;
@@ -228,9 +216,9 @@ void tick_four_mode_axis_rotation_curve_task_with_packed_sound_and_commit_candid
             x += key[0].offset;
             angle = flConvertRtoS(x);
             if (t->moveIndex == 0 || t->moveIndex == 3) {
-                func_00340310(0, angle, 0, rot);
+                Mtx_SetAngles(0, angle, 0, (Mat44 *)rot);
             } else {
-                func_00340310(angle, 0, 0, rot);
+                Mtx_SetAngles(angle, 0, 0, (Mat44 *)rot);
             }
             flmatInit(t->pose);
             flmatMul33(t->pose, rot, MATS_SLOT(t->slot));
@@ -255,12 +243,11 @@ void tick_four_mode_axis_rotation_curve_task_with_packed_sound_and_commit_candid
         if (D_0023AFA0[t->moveIndex] != 0) {
             ((Mat4 *)(mats + 0xB20))[t->slot] = *(Mat4 *)t->pose;
         }
-        unbind_model_slot_and_clear_external_pose_pointer(t->slot);
+        Model_ClearSlotFlag(t->slot);
         Task_Free(t);
         break;
     }
 }
 #endif
 #undef MATS_SLOT
-void func_00340310(s32 x, s32 y, s32 z, f32 *m);
 extern u8 D_00470090[];

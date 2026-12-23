@@ -12,8 +12,25 @@
 #include "game.h"
 #include "options.h"
 #include "vu0.h"
-
-void *mflRetrieve(u16 handle);
+#include "actor_step.h"
+#include "alpha_hunter_actions.h"
+#include "batch_gameplay_step.h"
+#include "collection_f2.h"
+#include "crow_actions.h"
+#include "effect_pool.h"
+#include "enemy_placement.h"
+#include "enemy_update.h"
+#include "gamedecl.h"
+#include "room_change_decls.h"
+#include "engine_starting_up_decls.h"
+#include "game_items_decls.h"
+#include "game_player_commands_decls.h"
+#include "game_types.h"
+#include "game_player_f1_decls.h"
+#include "game_player_decls.h"
+#include "player_25_f1_decls.h"
+#include "ctrl_bits.h"
+#include "enums/actor_type.h"
 
 typedef struct {
     u8 base;
@@ -24,58 +41,25 @@ typedef struct {
 
 /* Tells whether the motion in the given slot of the actor's shared motion set is one its current state can play. */
 s32 Motion_IsLayoutCompatible(Thing *t, s64 slot);
-void func_005A1680(DrawObjFull *o, s16 motion);
-s32 advance_actor_animation_track_and_extract_motion_candidate(DrawObjFull *o, u16 layer, f32 speed);
-s32 tick_primary_animation_and_accumulate_root_motion_across_wrap_boundary(DrawObjFull *o, f32 speed);
-void restore_model_node_track_ids_from_kind_table(DrawObjFull *o);
 
-/* Steps an actor's motion by tick: a single-layer set with a compatible node layout is stepped under temporary node track ids,
+/* Steps an actor's motion by tick: a single-layer set with a compatible node layout is stepped under temporary node
+   track ids,
    any other set is stepped layer by layer. */
-s8 advance_actor_motion_with_temporary_node_track_ids_candidate(f32 tick, DrawObjFull *o);
+s8 advance_motion_with_temp_track_ids(f32 tick, DrawObjFull *o);
 
 /* A weapon kind's record: its flags. */
-typedef struct {
-    u32 flags;
-    u8 unk4[0x40];
-} ActionWeaponRow;
 
 /* An actor as the hit reactions see it: the height class of the hit, in what object.h has as the last part flags. */
 typedef struct {
     u8 pad0[0x140];
     s8 heightClass;
 } HitView;
-extern ActionWeaponRow gWeapons[];
-extern s16 gRoomItemCount[][0x1E];
-void Char_SaveStart(DrawObjFull *o);
-s32 is_session_offline(void);
 
 /* A custom actor's record: its id and the table indexes of its health, size and speed bands. */
-typedef struct {
-    u16 id;
-    u8 pad2;
-    u8 healthBand;
-    u8 healthFraction;
-    u8 flagByte;
-    u8 speedBand;
-    u8 pad7;
-    f32 turnRate;
-} CustomRecord;
 
 /* A health band: the least and the most health an actor of the band can have. */
-typedef struct {
-    s16 lo;
-    s16 hi;
-} HealthBand;
 
 /* Per actor id (0x14 bytes each): two bytes and two floats copied into the actor. */
-typedef struct {
-    u8 pad0[2];
-    u8 byte2;
-    u8 byte3;
-    f32 size;
-    f32 value;
-    u8 padC[8];
-} CustomIdRow;
 
 /* The members of an actor that object.h does not name yet: bytes and floats at 0xAA8, 0xB99, 0xBBE, 0xBC0 and 0xBC4. */
 typedef struct {
@@ -90,13 +74,6 @@ typedef struct {
     f32 unkBC0;
     f32 unkBC4;
 } CustomView;
-extern CustomRecord D_00358F00[];
-extern HealthBand D_006E6C10[];
-extern f32 D_0023AE68[];
-extern f32 D_006E6BD0[];
-extern CustomIdRow gNpcModelTable[];
-u16 random_number(s32 n);
-f32 plFCVFcurveInterpolateHermite(f32 t, f32 p0, f32 t0, f32 m0, f32 p1, f32 t1, f32 m1);
 
 /* The alignment target of an actor, which object.h does not name yet. */
 typedef struct {
@@ -105,19 +82,6 @@ typedef struct {
     u8 padC40[0xC4C - 0xC40];
     s16 targetYaw;
 } AlignView;
-f32 func_3400C0(s32 angle);
-f32 func_340100(s32 angle);
-s16 func_346C50(f32 *from, f32 *to);
-
-s32 is_session_submode_1_or_2(void);
-void Player_Step(DrawObjFull *o);
-void Char_RotatedDisplacement(void *o);
-void Char_UpdateMatrix(DrawObjFull *o);
-void *memset(void *p, s32 c, u32 n);
-
-extern s16 D_0023BF0C;
-extern s8 D_0048BF88[];
-extern u8 gGamePlayerNo[];
 
 /* The player members that object.h does not name. */
 typedef struct {
@@ -125,39 +89,10 @@ typedef struct {
     s32 unk194;
 } PlayerFrameView;
 
-void announce_player_left_room(s32 player);
-void ItemSlot_ClearReservations(u8 p);
-void reset_room_grid_object_request_state(u8 id);
-s32 RoomObj_FindUnder(u8 *area, f32 *pos);
-void decrement_room_grid_object_capacity(u8 id);
-void Char_DropHeldItems(DrawObjFull *o, s32 a);
-void Char_Recover(DrawObjFull *o, s32 what);
-s32 is_locally_controlled_actor(DrawObjFull *o);
-void announce_own_player_left_room(s32 player);
+s32 Grid_FindUnder(u8 *area, f32 *pos);
 void send_local_player_actor_full_or_auxiliary_state_event_candidate(DrawObjFull *o, s32 what);
 
-extern u8 D_00477A80[][0x10E0];
-extern u32 gVirusMax[];
 /* The play record: distance moved and frames spent in each condition. */
-typedef struct {
-    s32 dist;           /* 0x00 */
-    u8 unk4[0x18 - 4];
-    s32 fine;           /* 0x18 */
-    s32 caution;        /* 0x1C */
-    s32 danger;         /* 0x20 */
-    s32 status1;        /* 0x24 */
-    s32 status2;        /* 0x28 */
-} PlayRecord;
-
-extern DrawObjFull gPlayers[];
-extern PlayRecord gScoreRecords;
-void Zone_CheckFloorSwitches(void *o);
-void Char_RemapStep(void *o);
-void Char_UpdateHeldItem(void *o);
-void Char_ReadHeadTurn();
-void Char_UpdateHeadLook();
-void Char_UpdateFace(void *o);
-s32 is_locally_controlled_actor(DrawObjFull *p);
 
 /* The members of an actor's motion state that object.h does not name yet. */
 typedef struct {
@@ -166,64 +101,25 @@ typedef struct {
     u8 pad210;
     s8 unk211;
 } MotionView;
-s32 animation_event_crosses_frame_candidate_00543460(DrawObjFull *o, u8 layer, f32 frame, f32 speed);
-s8 Char_UseItem(DrawObjFull *o, u8 mode, u8 item, u8 other, u8 holder);
-ItemInfo *ItemSlot_GetInfo(u8 i);
-s8 tick_actor_animation_tracks_candidate(DrawObjFull *o, f32 speed);
 
-void build_up_alignment_quaternion_for_one_or_two_modes_candidate(void *a, void *b, s32 mode);
-void consume_actor_6d_alignment_local_and_world_deltas_and_commit_matrix_candidate_0064B0F0(Thing *t);
-extern u8 D_0048C02B[];
+void Quat_AlignToAxis(void *a, void *b, s32 mode);
 
-void func_001AF000(s32 kind, u8 *buf, s32 a, s32 size);
-s16 find_resource_id(s32 id);
-Obj250L *Effect_Alloc(Obj250L *at, u8 list, s8 where);
-void Effect_ResetScaleAndColour(Obj250L *e, s16 model);
+s16 IdList_IndexOf(s32 id);
 
 /* One member of each player's 0x10E0-byte record, as an array over the players. */
-typedef struct {
-    u16 v;
-    u8 pad[0x10DE];
-} SlotHalf;
 
-typedef struct {
-    u8 v;
-    u8 pad[0x10DF];
-} SlotByte;
-
-typedef struct {
-    s32 v;
-    u8 pad[0x10DC];
-} SlotValue;
-
-extern SlotHalf D_00476FB2[];
-extern SlotByte D_00477DC0[];
-extern SlotHalf D_00477E5A[];
-extern SlotValue D_00477E5C[];
 void show_item_notice_lines(u16 a, u8 b, u8 c);
 
-void actor_6bda50_command_state_four_noop(Npc *n);
-void classify_command_admission(Npc *n);
-void enter_command_state_two(Npc *n);
-void initialize_command_state_one(Npc *n);
-void tail_enter_command_625670_from_6bda50(Npc *n);
-void tail_enter_command_625930_without(Npc *n);
-void tail_enter_command_625c50_from_6bda50(Npc *n);
-void tail_route_actor_motion_10a4_from_6bda50(Npc *n);
-s32 service_actor_resource_and_pose_helpers_without_action_dispatch_candidate(Npc *n);
-s32 flush_queued_actor_control_publication_candidate(Npc *n);
-s32 schedule_actor_transition_messages_by_half_counter_modulo_thirty_and_action_candidate(Npc *n);
-s32 actor_command_post_update_original_noop(Npc *n);
+void Npc64_UpdateNormal(Npc *n);
+s32 Player_StepReduced(Npc *n);
 
-s32 Npc_GetLifeState(Npc *n);
+s32 Npc_GetLifeStatus(Npc *n);
 void dispatch_class64_script_phases(Npc *n);
-s32 tick_actor_related_record_retry_sequence_candidate(Npc *n, u8 *c);
-s32 publish_zero_actor_transition_payload_candidate(u8 id);
-s32 pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(Npc *n, s32 a);
-s32 roll_relocation_timers(void);
-s32 func_0069C4C0(s32 a, s32 b);
+s32 Npc_StepConversationTurn(Npc *n, u8 *c);
 
-#ifdef NON_MATCHING   /* 1 word differs: after the first switch the original jumps to a shared return-0 with a nop, mine fills the delay slot with the return-0 load */
+/* 1 word differs: after the first switch the original jumps to a shared return-0 with a nop, mine fills the delay slot
+   with the return-0 load */
+#ifdef NON_MATCHING
 
 /* File 1 only. */
 s32 Motion_IsLayoutCompatible(Thing *t, s64 slot) {
@@ -235,8 +131,8 @@ s32 Motion_IsLayoutCompatible(Thing *t, s64 slot) {
     if (h == 0) {
         return 1;
     }
-    m = mflRetrieve(h);
-    if (t->type != 1 && t->type != 0) {
+    m = (s16 *)mflRetrieve(h);
+    if (t->type != ACTOR_TYPE_NPC && t->type != ACTOR_TYPE_PLAYER) {
         return 0;
     }
     if (t->form == 1) {
@@ -256,28 +152,30 @@ s32 Motion_IsLayoutCompatible(Thing *t, s64 slot) {
 }
 #endif
 #ifdef NON_MATCHING   /* 3 of 59 words: the original keeps the step result in v0 across the restore call. It matches
-when restore_model_node_track_ids_from_kind_table is a static function of this file, so it belongs in that function's
+when Model_RestoreTrackIds is a static function of this file, so it belongs in that function's
 unit */
 
-/* File 1 only. */
-s8 advance_actor_motion_with_temporary_node_track_ids_candidate(f32 tick, DrawObjFull *o) {
+/* Advances the actor's motion tracks by one tick and returns the result for the first track; a one-track set that
+   fits the layout is advanced with temporary track ids that are put back afterwards.
+   File 1 only. */
+s8 advance_motion_with_temp_track_ids(f32 tick, DrawObjFull *o) {
     u8 *set = o->motions[0];
     s32 i;
     s8 r;
 
     if (set[1] == 1) {
         if (Motion_IsLayoutCompatible((Thing *)o, (s16)o->unk1F2)) {
-            func_005A1680(o, (s16)o->unk1F2);
-            r = advance_actor_animation_track_and_extract_motion_candidate(o, 0, tick);
-            restore_model_node_track_ids_from_kind_table(o);
+            func_005A1680((Enemy *)o, (s16)o->unk1F2);
+            r = advance_track_and_extract_motion(o, 0, tick);
+            Model_RestoreTrackIds((Enemy *)o);
             return r;
         }
-        return tick_primary_animation_and_accumulate_root_motion_across_wrap_boundary(o, tick);
+        return Actor_AdvanceMainMotion(o, tick);
     }
     for (i = set[0] + 1; (u32)i < (u32)(set[0] + set[1]); i++) {
-        advance_actor_animation_track_and_extract_motion_candidate(o, i, tick);
+        advance_track_and_extract_motion(o, i, tick);
     }
-    return advance_actor_animation_track_and_extract_motion_candidate(o, set[0], tick);
+    return advance_track_and_extract_motion(o, set[0], tick);
 }
 #endif
 
@@ -355,21 +253,24 @@ s32 ready_held_item_use(DrawObjFull *o) {
     if (!(o->flags & 0x800000)) {
         return 0;
     }
-    if (o->type == 0 && is_session_offline() == 1 && o->isNpc != 0 && (o->flags & 0x800000)) {
-        o->ctrl.cur |= 0x440;
+    if (o->type == ACTOR_TYPE_PLAYER && is_session_offline() == 1 && o->isNpc != 0 && (o->flags & 0x800000)) {
+        o->ctrl.cur |= CTRL_AIM_ANY;
     }
-    if (o->ctrl.cur & 0x440) {
+    if (o->ctrl.cur & CTRL_AIM_ANY) {
         item = o->handItem;
         if (item != 0 && (gWeapons[(u16)o->weaponKind].flags & 0x800) && gRoomItemCount[(u8)item][0] != 0) {
-            *(s8 *)&o->unkCDD |= ~0x7F;   /* match: the original loads the byte signed */
+            *(s8 *)&o->struggle |= ~0x7F;   /* match: the original loads the byte signed */
             return 1;
         }
     }
     return 0;
 }
-#ifdef NON_MATCHING   /* 35 words (the original keeps the element addresses of both vectors in saved registers); next: try pointer locals for the three components */
+/* 35 words (the original keeps the element addresses of both vectors in saved registers); next: try pointer locals for
+   the three components */
+#ifdef NON_MATCHING
 
-/* Moves a point from one position toward another along a smooth curve: elapsed over total time picks the fraction along the line between them.
+/* Moves a point from one position toward another along a smooth curve: elapsed over total time picks the fraction along
+   the line between them.
    File 1 only. */
 void interpolate_position_smooth(f32 *out, f32 *from, f32 *to, f32 elapsed, f32 total) {
     f32 delta[3];
@@ -396,7 +297,8 @@ void interpolate_position_smooth(f32 *out, f32 *from, f32 *to, f32 elapsed, f32 
 }
 #endif
 
-/* Prepares an alignment target at the given radius from the contact point, facing the contact normal's direction; with a tolerance it refuses (returning 0) when the actor's heading is farther than that from the opposite direction.
+/* Prepares an alignment target at the given radius from the contact point, facing the contact normal's direction; with
+   a tolerance it refuses (returning 0) when the actor's heading is farther than that from the opposite direction.
    File 1 only. */
 s32 prepare_contact_alignment(DrawObjFull *o, s32 tolerance, f32 radius) {
     AlignView *v = (AlignView *)o;
@@ -406,9 +308,9 @@ s32 prepare_contact_alignment(DrawObjFull *o, s32 tolerance, f32 radius) {
     zero[0] = 0;
     zero[1] = 0;
     zero[2] = 0;
-    yaw = func_346C50((f32 *)zero, o->probeNormal);
+    yaw = Geom_HeadingTo((f32 *)zero, o->probeNormal);
     if ((s16)tolerance != 0) {
-        if (!(flAbs((f32)(s16)(o->unk92 - ((s16)yaw + 0x8000))) <= (f32)tolerance)) {
+        if (!(flAbs((f32)(s16)(o->rot[1] - ((s16)yaw + 0x8000))) <= (f32)tolerance)) {
             return 0;
         }
     }
@@ -418,9 +320,12 @@ s32 prepare_contact_alignment(DrawObjFull *o, s32 tolerance, f32 radius) {
     v->targetYaw = (s16)yaw + 0x8000;
     return 1;
 }
-#ifdef NON_MATCHING   /* 78 words (the original keeps five saved registers for the record walk and the table rows); next: try the table rows as pointers advanced with the record */
+/* 78 words (the original keeps five saved registers for the record walk and the table rows); next: try the table rows
+   as pointers advanced with the record */
+#ifdef NON_MATCHING
 
-/* Gives an NPC with a custom id its health, modifiers, size and speeds from the record of its id: the health is drawn at random from the record's band.
+/* Gives an NPC with a custom id its health, modifiers, size and speeds from the record of its id: the health is drawn
+   at random from the record's band.
    File 1 only. */
 void initialize_custom_actor(DrawObjFull *o) {
     CustomView *v = (CustomView *)o;
@@ -455,9 +360,10 @@ void initialize_custom_actor(DrawObjFull *o) {
 }
 #endif
 
-/* Takes a player out of play: releases its room ownership and held grid object, then starts its down action (dropping its held items), and announces the state when the player is local.
+/* Takes a player out of play: releases its room ownership and held grid object, then starts its down action (dropping
+   its held items), and announces the state when the player is local.
    File 1 only. */
-void func_00637ED0(DrawObjFull *o) {
+void Player_BecomeZombie(DrawObjFull *o) {
     u8 area;
 
     if (is_locally_controlled_actor(o) == 0) {
@@ -471,7 +377,7 @@ void func_00637ED0(DrawObjFull *o) {
                 if ((u8)held == *slot) {
                     *slot = 0;
                 }
-                reset_room_grid_object_request_state(o->unkCB0);
+                Grid_ResetRequest(o->unkCB0);
                 o->unkCB0 = 0;
                 o->status &= ~0x04000000;
             }
@@ -480,8 +386,8 @@ void func_00637ED0(DrawObjFull *o) {
             o->status &= ~0x4000;
             o->unkCB0 = 0;
             if (o->room == gOptions.room) {
-                if (RoomObj_FindUnder(&area, o->pos) != 0) {
-                    decrement_room_grid_object_capacity(area);
+                if (Grid_FindUnder(&area, o->pos) != 0) {
+                    Grid_DecrementCount(area);
                 }
             }
         }
@@ -577,7 +483,9 @@ void func_00637ED0(DrawObjFull *o) {
     }
 }
 
-/* Clears the transient per-frame fields of a player (draw flags, held item slot, item action, hit counters), gives it a shadow unless the room has none, wipes a remote player's controls, then runs its step, displacement and matrix updates.
+/* Clears the transient per-frame fields of a player (draw flags, held item slot, item action, hit counters), gives it a
+   shadow unless the room has none, wipes a remote player's controls, then runs its step, displacement and matrix
+   updates.
    File 1 only. */
 void reset_player_frame_and_step(DrawObjFull *o) {
     D_0023BF0C = 0;
@@ -593,11 +501,11 @@ void reset_player_frame_and_step(DrawObjFull *o) {
         o->castsShadow = 1;
     }
     if (is_session_submode_1_or_2() == 1) {
-        if (o->type == 0 && o->kind != gGamePlayerNo[0]) {
+        if (o->type == ACTOR_TYPE_PLAYER && o->kind != gGamePlayerNo[0]) {
             memset(&o->ctrl, 0, 0x30);
         }
     }
-    o->unk31[1] = 0;
+    o->noHitTimer = 0;
     Player_Step(o);
     Char_RotatedDisplacement(o);
     Char_UpdateMatrix(o);
@@ -606,7 +514,7 @@ void reset_player_frame_and_step(DrawObjFull *o) {
 /* Once a frame, after the players' update: their motions, and the play record.
    match: the head calls with one argument rely on the 1 left in a1 by the act[0] test, as in the original.
    File 1 only. */
-void postprocess_eight_actor_slots_room_motion_state_and_authority_statistics_candidate(void) {
+void Players_AfterUpdate(void) {
     DrawObjFull *p;
     f32 h;
     u32 i;
@@ -628,7 +536,7 @@ void postprocess_eight_actor_slots_room_motion_state_and_authority_statistics_ca
         }
         Zone_CheckFloorSwitches(p);
         Char_RemapStep(p);
-        if (p->type == 0) {
+        if (p->type == ACTOR_TYPE_PLAYER) {
             if (p->act[0] == 1 && !(p->status & 0x80)) {
                 switch (p->motionKind) {
                 case 0:
@@ -664,7 +572,7 @@ void postprocess_eight_actor_slots_room_motion_state_and_authority_statistics_ca
         }
         Char_UpdateFace(p);
         if (is_locally_controlled_actor(p) == 1 && !(p->status & 4)) {
-            gScoreRecords.dist += flAbs(*(f32 *)&p->unk4E4[2]);
+            gScoreRecords.dist += flAbs(*(f32 *)&p->rootMove[2]);
             if (p->status & 1) {
                 gScoreRecords.status1++;
             } else if (p->status & 2) {
@@ -688,24 +596,25 @@ void postprocess_eight_actor_slots_room_motion_state_and_authority_statistics_ca
     }
 }
 
-/* Uses the held item when the use animation reaches its event frame, then ends the action early once the item stack is full or its use is done.
+/* Uses the held item when the use animation reaches its event frame, then ends the action early once the item stack is
+   full or its use is done.
    File 1 only. */
 void advance_item_use_phase_a(DrawObjFull *o, ItemSlot *it, s8 nextAct) {
     MotionView *v = (MotionView *)o;
 
-    if (animation_event_crosses_frame_candidate_00543460(o, 1, v->unk20C, 1.0f) != 0) {
+    if (Motion_PassesFrame(o, 1, v->unk20C, 1.0f) != 0) {
         switch (Char_UseItem(o, 0, it->index, o->items[o->unkC83], 1)) {
         case 3:
             o->act[3] = 0xFF;
             break;
         }
     }
-    tick_actor_animation_tracks_candidate(o, o->motionSpeed);
+    Actor_AdvanceMotionTracks(o, o->motionSpeed);
     if (v->unk211 & 0x40) {
         if (it->count == ItemSlot_GetInfo(it->index)->max || o->act[3] == 0xFF) {
             o->act[3] = 0xFF;
             o->act[2] = nextAct;
-        } else if (o->kind == gGame.playerNo && !(o->ctrl.cur & 0x800)) {
+        } else if (o->kind == gGame.playerNo && !(o->ctrl.cur & CTRL_USE_ITEM)) {
             o->act[3] = 0xFF;
             o->act[2] = nextAct;
             return;   /* match: the original leaves this arm through its own jump */
@@ -716,20 +625,20 @@ void advance_item_use_phase_a(DrawObjFull *o, ItemSlot *it, s8 nextAct) {
 /* Copies the actor's position into its matrix when it is in action 1, substate 0xF, and rebuilds its up-direction
    alignment.
    File 1 only. */
-void refresh_scripted_actor_up_alignment_and_commit_local_world_motion(Thing *t) {
+void align_actor_up_and_build_matrix(Thing *t) {
     if (t->act[0] == 1 && t->act[1] == 0xF) {
         t->mtx[12] = t->pos[0];
         t->mtx[13] = t->pos[1];
         t->mtx[14] = t->pos[2];
     }
-    build_up_alignment_quaternion_for_one_or_two_modes_candidate((u8 *)t + 0xD18, (u8 *)t + 0xD00, FIELD(t, s8, 0xBA3));
-    consume_actor_6d_alignment_local_and_world_deltas_and_commit_matrix_candidate_0064B0F0(t);
+    Quat_AlignToAxis((u8 *)t + 0xD18, (u8 *)t + 0xD00, FIELD(t, s8, 0xBA3));
+    build_actor_matrix_from_deltas(t);
 }
 
 /* Offline, applies a resource notice; online, sends our own player's notices to the others and, when the link is idle
    and the other player is in the same room, keeps the value in that player's record for 150 frames.
    File 1 only. */
-void route_or_apply_selected_actor_resource_notification_and_peer_cache(s32 actor, s32 other, s32 id, s32 value,
+void route_item_notice_to_peers(s32 actor, s32 other, s32 id, s32 value,
                                                                           s32 extra) {
     u8 m[8];
 
@@ -744,7 +653,7 @@ void route_or_apply_selected_actor_resource_notification_and_peer_cache(s32 acto
         m[6] = extra;
         m[2] = 0;
         m[3] = other;
-        func_001AF000(actor + 1, m, 0, 4);
+        Session_SendMessage(actor + 1, m, 0, 4);
         if (is_session_offline() == 1) {
             if (D_00477DC0[other].v != 0 && D_00476FB2[actor].v == D_00476FB2[other].v) {
                 D_00477E5A[other].v = 0x96;
@@ -756,7 +665,7 @@ void route_or_apply_selected_actor_resource_notification_and_peer_cache(s32 acto
 
 /* Sends a type-1 member state notice for our player.
    File 1 only. */
-void route_registry_member_state_type_one_notice(void) {
+void Room_SendMemberNotice(void) {
     u8 m[8];
 
     m[0] = 1;
@@ -764,7 +673,7 @@ void route_registry_member_state_type_one_notice(void) {
     m[2] = gGamePlayerNo[0];
     m[3] = 0;
     m[4] = gGamePlayerNo[0];
-    func_001AF000(6, m, 0, 4);
+    Session_SendMessage(6, m, 0, 4);
 }
 
 /* Sets one member's bit in the session mask.
@@ -780,7 +689,7 @@ void mark_member_bit(u8 *p) {
    File 1 only. */
 void *allocate_render_work(s16 id) {
     void *r;
-    s16 k = find_resource_id(id);
+    s16 k = IdList_IndexOf(id);
 
     if (k != -1) {
         if ((r = Effect_Alloc(NULL, 0, 1)) != NULL) {
@@ -791,50 +700,51 @@ void *allocate_render_work(s16 id) {
     return NULL;
 }
 
-/* Runs the handler for the NPC's current command state, then its common updates.
+/* The update of NPC models 0x64 and 0x6A (the NPC pool sets it by model): runs the handler for the NPC's current
+   command state, then its common updates.
    File 1 only. */
-void dispatch_actor_6bda50_eight_command_states_and_common_post_steps_candidate(Npc *n) {
+void Npc64_Update(Npc *n) {
     switch (n->state) {
     case 0:
-        initialize_command_state_one(n);
+        Npc_InitCommandStep1(n);
         break;
     case 1:
-        enter_command_state_two(n);
+        Npc_EnterCommandStep2(n);
         break;
     case 2:
-        classify_command_admission(n);
+        Npc64_UpdateNormal(n);
         break;
     case 3:
-        tail_enter_command_625670_from_6bda50(n);
+        Npc64_WaitForLife(n);
         break;
     case 5:
-        tail_enter_command_625930_without(n);
+        Npc_StepRestorePoseCmd(n);
         break;
     case 6:
-        tail_enter_command_625c50_from_6bda50(n);
+        Npc64_WalkToNextRoom(n);
         break;
     case 7:
-        tail_route_actor_motion_10a4_from_6bda50(n);
+        Npc64_ConversationTurn(n);
         break;
     case 4:
-        actor_6bda50_command_state_four_noop(n);
+        Npc_DeadNoop(n);
         break;
     }
-    service_actor_resource_and_pose_helpers_without_action_dispatch_candidate(n);
-    flush_queued_actor_control_publication_candidate(n);
-    schedule_actor_transition_messages_by_half_counter_modulo_thirty_and_action_candidate(n);
+    Player_StepReduced(n);
+    Npc_PlayQueuedTransitionMessage(n);
+    send_periodic_actions_to_others(n);
     actor_command_post_update_original_noop(n);
 }
 
-/* Runs the NPC's script phases while it lives; when it is hurt or dead, sets its state, zeroes its health and
-   sends the change.
+/* State 2 of NPC model 0x64: while it lives, runs its script phases and its conversation turn; when it is hurt or
+   dead, sets its state, zeroes its health and sends the change.
    File 1 only. */
-void classify_command_admission(Npc *n) {
-    s32 life = Npc_GetLifeState(n);
+void Npc64_UpdateNormal(Npc *n) {
+    s32 life = Npc_GetLifeStatus(n);
 
     if (life == 0) {
         dispatch_class64_script_phases(n);
-        tick_actor_related_record_retry_sequence_candidate(n, (u8 *)n + 0x10A4);
+        Npc_StepConversationTurn(n, (u8 *)n + 0x10A4);
         return;
     }
     if (life == 1) {
@@ -842,15 +752,15 @@ void classify_command_admission(Npc *n) {
     } else {
         n->state = 4;
         n->hp = 0;
-        publish_zero_actor_transition_payload_candidate(n->slot);
+        queue_actor_message_with_zero_payload(n->slot);
     }
-    pack_actor_transition_selector_message_and_update_local_record_mirror_candidate(n, 0);
+    Npc_SendActionToOthers(n, 0);
 }
 
 /* While the gate byte is 0, mode 0 rolls the relocation timers and mode 1 runs func_0069C4C0; returns the result, or
    0.
    File 1 only. */
-s32 dispatch_record_relocation_queries_when_auxiliary_gate_zero_candidate(s32 a, s32 b, s32 gate, s32 mode) {
+s32 dispatch_relocation_query(s32 a, s32 b, s32 gate, s32 mode) {
     s32 ret = 0;
     s32 m = mode & 0xFF;
 

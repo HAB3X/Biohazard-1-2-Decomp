@@ -12,9 +12,9 @@
 #include "thing.h"
 #include "vu0.h"
 #include "shot_pose.h"
+#include "alpha_hunter_actions.h"
 
-void clear_pose_work_active_and_render_flags_then_return_pool_record(void *w);
-f32 Coll_GetFloorHeight(const f32 *p, u8 *kind, s32 want);
+void Shot_HideAndFree(void *w);
 void func_00548520(s32 owner, void *w, s32 a, s32 b, s32 c);
 
 /* Launches a shot's pose effect by its owner's action, steps its velocity, and frees it once it drops below floor.
@@ -43,14 +43,14 @@ void Shot_StepDropBelowFloor(LaunchPoseWork *e) {
         func_00548520((s32)o, e, 0, 0, 0);
         func_00548520((s32)o, e, 1, 0, 0);
     case 1:
-        func_003404F0(e->pos, e->pos, e->vel);
+        Vec3_Add(e->pos, e->pos, e->vel);
         e->vel[1] += e->acc[1];
         e->floorY = Coll_GetFloorHeight(e->pos, &floorKind, 0xFF);
         if (e->pos[1] < e->floorY) {
             request_spatial_actor_sound_bank12(o, 9, 0);
             e->step++;
             e->flags115 |= 1;
-            clear_pose_work_active_and_render_flags_then_return_pool_record(e);
+            Shot_HideAndFree(e);
         }
         break;
     }

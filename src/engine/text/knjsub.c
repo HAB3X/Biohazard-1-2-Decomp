@@ -1,4 +1,4 @@
-// cc: mwcps2-3.0b52-030722 -O3 -str readonly -DTARGET_PS2 -DDEBUG
+// cc: mwcps2-3.0b52-030722 -O3 -str readonly -DTARGET_PS2
 /* BOTH GAMES | engine > text > knjsub.c */
 /* Character code conversion for drawing text, used by both games: sjis2jis_nec turns a Shift JIS code into the JIS
    code of the NEC arrangement, and ascii2sjis_sce turns an ASCII or half-width katakana character into the Shift
@@ -19,18 +19,18 @@ u32 sjis2jis_nec(u32 code) {
     u16 hib;
     u16 lob;
 
-    u32 var_s2;
+    u32 hibOffset;
 
     hib = (code >> 8) & 0xFF;
     lob = code & 0xFF;
 
     if (hib < 0xA0) {
-        var_s2 = 0x71;
+        hibOffset = 0x71;
     } else {
-        var_s2 = 0xB1;
+        hibOffset = 0xB1;
     }
 
-    hib -= var_s2;
+    hib -= hibOffset;
     hib = hib * 2 + 1;
 
     if (lob > 0x7F) {
@@ -88,24 +88,6 @@ u32 ascii2sjis_sce(u8 data) {
 }
 
 
-s32 utf82unicode(const u8** str);
-
-u32 unicode2index(_kanji_w* kw, u32 code);
-
-
-u32* get_uni_adrs2(_kanji_w* kw, u32 code);
-
-s32 is_unicode_han(_kanji_w* kw, u32 index);
-
-
-s32 KnjStrLen(const s8* str);
-
-s32 KnjCheckCode(const s8* str);
-
-u32* make_env_pkt(u32* p, u32  , u32  );
-
-u32* make_img_pkt(u32* p, u32* img, u32 dbp, u32 dbw, u32 dbsm, u32 dsax, u32 dsay, u32 rrw, u32 rrh);
 
 
 
-u32* make_fbg_pkt(_kanji_w* kw, u32* p, u32*  , u32 han_f);

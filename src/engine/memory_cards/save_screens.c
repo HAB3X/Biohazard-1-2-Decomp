@@ -3,9 +3,10 @@
 /* The save screens: the card check at boot, loading, saving and automatic saving. Each screen is a step function run
    once a frame; it starts card jobs (card_jobs.c) and shows a card message (CARD_MSG_* in mcjob.h, with each text in
    English). Many screens end in the shared steps SAVE_STEP_DONE, SAVE_STEP_FAILED and SAVE_STEP_ERROR (save_work.h);
-   others end in their own steps. Start with func_001C0C20, File 1's screen runner (File 2's is func_001C2E20, still
-   unfinished); func_001C0940 (File 2: func_001C2A50) opens a screen. Only screens 1 and 3 (the card check and
-   loading) are built for both games. The other screens are File 1's, except save_screen_checked_save, File 2's
+   others end in their own steps. Start with SaveScreen_Run, File 1's screen runner (File 2's is
+   SaveScreen_RunF2); Card_SetUpScreen (File 2: Card_SetUpScreenF2) opens a screen. Only screens 1 and 3 (the card check
+      and
+   loading) are built for both games. The other screens are File 1's, except SaveScreen_CheckedSave, File 2's
    screen 5. */
 #include "common.h"
 #include "options.h"
@@ -29,7 +30,7 @@
 
 /* Clears the card work area in the load buffer, lays out its sub-buffers and places the screen's text.
    File 2 only. */
-void func_001C2A50(s32 mode, s32 kind) {
+void Card_SetUpScreenF2(s32 mode, s32 kind) {
     if (gOptions.inGame) {
         gSaveScreenWorkF2 = (SaveScreenWork *)(gOptionsWorkMemory[0] + 0x1C0000);
     } else {
@@ -151,9 +152,9 @@ void func_001C2A50(s32 mode, s32 kind) {
     }
 }
 #else
-/* Clears the card work area in the load buffer and lays out its sub-buffers.
+/* Clears the card work area in the load buffer, lays out its sub-buffers and places the screen's text.
    File 1 only. */
-void func_001C0940(s32 mode, s32 kind) {
+void Card_SetUpScreen(s32 mode, s32 kind) {
     if (gOptions.inGame) {
         gSaveScreenWork = (SaveScreenWork *)(gOptionsWorkMemory[0] + 0xA0000);
     } else {
@@ -248,7 +249,7 @@ void func_001C0940(s32 mode, s32 kind) {
 
 /* Saves over what is on the card: takes the card's extra sections over first, asks before writing or formatting.
    File 2 only. */
-s32 save_screen_overwrite(SaveScreenWork *w) {
+s32 SaveScreen_Overwrite(SaveScreenWork *w) {
     s32 r;
 
     switch (w->step) {
@@ -415,7 +416,7 @@ s32 save_screen_overwrite(SaveScreenWork *w) {
             if (w->wait != 0) {
                 w->wait--;
             } else if (((w->pressed & 8) && w->cursor == 0) || ((w->pressed & 4) && w->cursor == 1)) {
-                PlComebackCameraRequest();
+                Sound_PlayCursor();
                 w->cursor ^= 1;
                 w->wait = 5;
             }
@@ -532,7 +533,7 @@ s32 save_screen_overwrite(SaveScreenWork *w) {
 
 /* Loads the save from the card and, after asking, takes its extra sections over.
    File 2 only. */
-s32 save_screen_load_take_over(SaveScreenWork *w) {
+s32 SaveScreen_LoadTakeOver(SaveScreenWork *w) {
     s32 r;
 
     switch (w->step) {
@@ -617,7 +618,7 @@ s32 save_screen_load_take_over(SaveScreenWork *w) {
         if (w->wait != 0) {
             w->wait--;
         } else if (((w->pressed & 8) && w->cursor == 0) || ((w->pressed & 4) && w->cursor == 1)) {
-            PlComebackCameraRequest();
+            Sound_PlayCursor();
             w->cursor ^= 1;
             w->wait = 5;
         }
@@ -633,11 +634,222 @@ s32 save_screen_load_take_over(SaveScreenWork *w) {
 }
 #endif
 
+#ifdef VERSION_F2
+/* File 2's save screen runner, once a frame: first picks the screen for the work's mode (0 to 5) and kind and shows
+   the card message and the yes/no choice, then runs the screen; returns 0 when the screen ends, and takes the two
+   drawing steps away. A save or load that failed or lost its card goes on to a screen that asks whether to leave.
+   File 2 only. */
+s32 SaveScreen_RunF2(void) {
+    SaveScreenWork *w = gSaveScreenWorkF2;
+    char *name;
+
+    w->held = D_003063E8[0];
+    w->pressed = gMenuPad[0];
+    w->trigger = D_003063F8[0] | w->pressed;
+    switch (w->state) {
+    case 0:
+        switch (w->mode) {
+        case 0:
+            switch (w->kind) {
+            case 0:
+                w->state = 1;
+                break;
+            default:
+                return 0;
+            }
+            break;
+        case 1:
+            switch (w->kind) {
+            case 1:
+                w->state = 2;
+                break;
+            case 2:
+                w->state = 3;
+                break;
+            case 3:   /* match: named, though it does what the others do */
+            default:
+                return 0;
+            }
+            break;
+        case 2:
+            switch (w->kind) {
+            case 1:
+                w->state = 2;
+                break;
+            case 2:
+                w->state = 3;
+                break;
+            case 5:
+                w->state = 14;
+                break;
+            default:
+                return 0;
+            }
+            break;
+        case 3:
+            switch (w->kind) {
+            case 1:
+                w->state = 7;
+                break;
+            case 2:
+                w->state = 6;
+                break;
+            default:
+                return 0;
+            }
+            break;
+        case 4:
+            switch (w->kind) {
+            case 1:
+                w->state = 5;
+                break;
+            case 2:
+                w->state = 4;
+                break;
+            default:
+                return 0;
+            }
+            break;
+        case 5:
+            switch (w->kind) {
+            case 1:
+                w->state = 10;
+                break;
+            case 2:
+                w->state = 11;
+                break;
+            default:
+                return 0;
+            }
+            break;
+        }
+        w->wait = 0;
+        w->lastPoll = 0;
+        w->port = 0;
+        if (w->state != 14) {
+            if (w->mode == 5) {
+                name = "MCICON1.BIN";
+            } else {
+                name = "MCICON2.BIN";
+            }
+            read_card_icon_asset(w, w->buf3, name);
+        }
+        register_unique_render_callback_up(draw_card_screen_message);
+        register_unique_render_callback_up(draw_save_yes_no_choice);
+        break;
+    case 1:
+        if (SaveScreen_CheckMemoryCard(w) == 0) {
+            goto end;
+        }
+        break;
+    case 2:
+        if (func_001C4810(w) == 0) {
+            if (w->wide == 0) {
+                goto end;
+            }
+            if (McActResult() == 0 && w->cardRemoved == 0) {
+                goto end;
+            }
+            w->state = 8;
+            w->step = 0;
+        }
+        break;
+    case 3:
+        if (SaveScreen_Loading(w) == 0) {
+            if (w->wide == 0) {
+                goto end;
+            }
+            if (McActResult() == 0 && w->cardRemoved == 0) {
+                goto end;
+            }
+            w->state = 9;
+            w->step = 0;
+        }
+        break;
+    case 4:
+        if (func_001C50A0(w) == 0) {
+            goto end;
+        }
+        break;
+    case 5:
+        if (SaveScreen_CheckedSave(w) == 0) {
+            goto end;
+        }
+        break;
+    case 6:
+        if (SaveScreen_LoadTakeOver(w) == 0) {
+            goto end;
+        }
+        break;
+    case 7:
+        if (SaveScreen_Overwrite(w) == 0) {
+            goto end;
+        }
+        break;
+    case 8:
+        if (card_confirm_msg37(w) == 0) {
+            goto end;
+        }
+        break;
+    case 9:
+        if (card_confirm_msg38(w) == 0) {
+            goto end;
+        }
+        break;
+    case 10:
+        if (SaveScreen_Rewrite(w) == 0) {
+            if (w->wide == 0) {
+                goto end;
+            }
+            if (McActResult() == 0 && w->cardRemoved == 0) {
+                goto end;
+            }
+            w->state = 12;
+            w->step = 0;
+        }
+        break;
+    case 11:
+        if (SaveScreen_LoadFlags(w) == 0) {
+            if (w->wide == 0) {
+                goto end;
+            }
+            if (McActResult() == 0 && w->cardRemoved == 0) {
+                goto end;
+            }
+            w->state = 13;
+            w->step = 0;
+        }
+        break;
+    case 12:
+        if (card_confirm_msg37_twin(w) == 0) {
+            goto end;
+        }
+        break;
+    case 13:
+        if (card_confirm_msg38_twin(w) == 0) {
+            goto end;
+        }
+        break;
+    case 14:
+        if (card_confirm_msg47_with_list(w) == 0) {
+            goto end;
+        }
+        return 1;
+    }
+    McActMain();
+    return 1;
+end:
+    unregister_render_callback(draw_card_screen_message);
+    unregister_render_callback(draw_save_yes_no_choice);
+    return 0;
+}
+#endif
+
 /* File 1's save screen runner, once a frame: first picks the screen for the work's mode (0 to 4) and kind, then runs
    it; returns 0 when the screen ends. When the work asks for it, a save or load that failed or lost its card goes
    on to screen 8 or 9, which ask whether to leave.
    File 1 only. */
-s32 func_001C0C20(void) {
+s32 SaveScreen_Run(void) {
     SaveScreenWork *w = gSaveScreenWork;
 
     w->held = D_003063E8[0];
@@ -735,12 +947,12 @@ s32 func_001C0C20(void) {
         }
         break;
     case 1:
-        if (save_screen_check_memory_card(w) == 0) {
+        if (SaveScreen_CheckMemoryCard(w) == 0) {
             return 0;
         }
         break;
     case 2:
-        if (save_screen_saving(w) == 0) {
+        if (SaveScreen_Saving(w) == 0) {
         /* match: one copy, reached by goto as in the original; written out twice it grows (tried) */
         save_end:
             if (w->wide == 0) {
@@ -754,7 +966,7 @@ s32 func_001C0C20(void) {
         }
         break;
     case 3:
-        if (save_screen_loading(w) == 0) {
+        if (SaveScreen_Loading(w) == 0) {
             if (w->wide == 0) {
                 return 0;
             }
@@ -766,32 +978,32 @@ s32 func_001C0C20(void) {
         }
         break;
     case 4:
-        if (save_screen_automatic_save(w) == 0) {
+        if (SaveScreen_AutomaticSave(w) == 0) {
             goto save_end;
         }
         break;
     case 5:
-        if (save_screen_confirmed_save(w) == 0) {
+        if (SaveScreen_ConfirmedSave(w) == 0) {
             return 0;
         }
         break;
     case 6:
-        if (save_screen_load_from_select(w) == 0) {
+        if (SaveScreen_LoadFromSelect(w) == 0) {
             return 0;
         }
         break;
     case 7:
-        if (save_screen_load_and_rewrite(w) == 0) {
+        if (SaveScreen_LoadAndRewrite(w) == 0) {
             return 0;
         }
         break;
     case 8:
-        if (save_screen_ask_quit_unsaved(w) == 0) {
+        if (SaveScreen_AskQuitUnsaved(w) == 0) {
             return 0;
         }
         break;
     case 9:
-        if (save_screen_ask_quit_unloaded(w) == 0) {
+        if (SaveScreen_AskQuitUnloaded(w) == 0) {
             return 0;
         }
         break;
@@ -802,7 +1014,7 @@ s32 func_001C0C20(void) {
 
 /* Save-data screen, mode 0 (boot): check the memory card in slot 1.
    Both games. */
-s32 save_screen_check_memory_card(SaveScreenWork *w) {
+s32 SaveScreen_CheckMemoryCard(SaveScreenWork *w) {
     s32 r;
 
     switch (w->step) {
@@ -957,7 +1169,7 @@ s32 save_screen_check_memory_card(SaveScreenWork *w) {
         } else if (w->wait != 0) {
             w->wait--;
         } else if (((w->pressed & 8) && w->cursor == 0) || ((w->pressed & 4) && w->cursor == 1)) {
-            PlComebackCameraRequest();
+            Sound_PlayCursor();
             w->cursor ^= 1;
             w->wait = 5;
         }
@@ -1040,7 +1252,7 @@ s32 save_screen_check_memory_card(SaveScreenWork *w) {
 
 /* Screen 3: loading: reads the save, asks, loads it and takes it in.
    Both games. */
-s32 save_screen_loading(SaveScreenWork *w) {
+s32 SaveScreen_Loading(SaveScreenWork *w) {
     s32 r;
 
     switch (w->step) {
@@ -1136,7 +1348,7 @@ s32 save_screen_loading(SaveScreenWork *w) {
             if (w->wait != 0) {
                 w->wait--;
             } else if (((w->pressed & 8) && w->cursor == 0) || ((w->pressed & 4) && w->cursor == 1)) {
-                PlComebackCameraRequest();
+                Sound_PlayCursor();
                 w->cursor ^= 1;
                 w->wait = 5;
             }
@@ -1241,7 +1453,7 @@ s32 save_screen_loading(SaveScreenWork *w) {
 /* File 1's screen 7: checks the card and loads the save. When the save held a suspended game, it clears that game
    and writes the save back.
    File 1 only. */
-s32 save_screen_load_and_rewrite(SaveScreenWork *w) {
+s32 SaveScreen_LoadAndRewrite(SaveScreenWork *w) {
     s32 r;
 
     switch (w->step) {
@@ -1382,7 +1594,7 @@ s32 save_screen_load_and_rewrite(SaveScreenWork *w) {
 
 /* File 1's screen 6: loads the save from the select screen.
    File 1 only. */
-s32 save_screen_load_from_select(SaveScreenWork *w) {
+s32 SaveScreen_LoadFromSelect(SaveScreenWork *w) {
     s32 r;
 
     switch (w->step) {
@@ -1504,7 +1716,7 @@ s32 decide_button_pressed(SaveScreenWork *w) {
 
 /* Loads the flag block from the card and takes its flag sets over.
    File 2 only. */
-s32 save_screen_load_flags(SaveScreenWork *w) {
+s32 SaveScreen_LoadFlags(SaveScreenWork *w) {
     s32 r;
 
     switch (w->step) {
@@ -1572,7 +1784,7 @@ s32 save_screen_load_flags(SaveScreenWork *w) {
 
 /* Loads the save block from the card, asks, and writes it back.
    File 2 only. */
-s32 save_screen_rewrite(SaveScreenWork *w) {
+s32 SaveScreen_Rewrite(SaveScreenWork *w) {
     s32 r;
 
     switch (w->step) {
@@ -1663,7 +1875,7 @@ s32 save_screen_rewrite(SaveScreenWork *w) {
         } else if (w->wait != 0) {
             w->wait--;
         } else if (((w->pressed & 8) && w->cursor == 0) || ((w->pressed & 4) && w->cursor == 1)) {
-            PlComebackCameraRequest();
+            Sound_PlayCursor();
             w->cursor ^= 1;
             w->wait = 5;
         }
@@ -1893,7 +2105,7 @@ void draw_save_summary_panel(void) {
 /* File 1's screen 8: asks whether to leave without saving. No opens the save screen again
    (kind 1); Yes ends the screen.
    File 1 only. */
-s32 save_screen_ask_quit_unsaved(SaveScreenWork *w) {
+s32 SaveScreen_AskQuitUnsaved(SaveScreenWork *w) {
     switch (w->step) {
     case 0:
         if (gOptions.inGame == 0) {
@@ -1910,7 +2122,7 @@ s32 save_screen_ask_quit_unsaved(SaveScreenWork *w) {
             request_card_confirm_sound();
             w->yesNo = 0;
             if (w->cursor == 1) {
-                func_001C0940(w->mode, 1);
+                Card_SetUpScreen(w->mode, 1);
                 return 1;
             }
             return 0;
@@ -1918,7 +2130,7 @@ s32 save_screen_ask_quit_unsaved(SaveScreenWork *w) {
         if (w->wait != 0) {
             w->wait--;
         } else if (((w->pressed & 8) && w->cursor == 0) || ((w->pressed & 4) && w->cursor == 1)) {
-            PlComebackCameraRequest();
+            Sound_PlayCursor();
             w->cursor ^= 1;
             w->wait = 5;
         }
@@ -1932,7 +2144,7 @@ s32 save_screen_ask_quit_unsaved(SaveScreenWork *w) {
 /* File 1's screen 9: asks whether to leave without loading. No opens the load screen again
    (kind 2); Yes ends the screen.
    File 1 only. */
-s32 save_screen_ask_quit_unloaded(SaveScreenWork *w) {
+s32 SaveScreen_AskQuitUnloaded(SaveScreenWork *w) {
     switch (w->step) {
     case 0:
         w->msg = CARD_MSG_ASK_QUIT_UNLOADED;
@@ -1945,7 +2157,7 @@ s32 save_screen_ask_quit_unloaded(SaveScreenWork *w) {
             request_card_confirm_sound();
             w->yesNo = 0;
             if (w->cursor == 1) {
-                func_001C0940(w->mode, 2);
+                Card_SetUpScreen(w->mode, 2);
                 return 1;
             }
             return 0;
@@ -1953,7 +2165,7 @@ s32 save_screen_ask_quit_unloaded(SaveScreenWork *w) {
         if (w->wait != 0) {
             w->wait--;
         } else if (((w->pressed & 8) && w->cursor == 0) || ((w->pressed & 4) && w->cursor == 1)) {
-            PlComebackCameraRequest();
+            Sound_PlayCursor();
             w->cursor ^= 1;
             w->wait = 5;
         }
@@ -2078,9 +2290,10 @@ void draw_yes_no_choice(SaveScreenWork *w) {
     draw_text_at_cursor(m[5]);
 }
 
-/* Reads the save pack (gSaveIconPackName) into buf, waiting for it, and takes the save's files from it.
+/* Reads the save pack (gSaveIconPackName) into buf, waiting for it, and takes the save's files from it; returns the
+   card clusters the save needs (the network screens keep it).
    Both games. */
-void load_network_card_icon_asset(void *buf) {
+s32 load_network_card_icon_asset(void *buf) {
     char *name = gSaveIconPackName;
     ADXF adxf;
 
@@ -2090,7 +2303,7 @@ void load_network_card_icon_asset(void *buf) {
     while (ADXF_GetStat(adxf) != 3) {
     }
     ADXF_Close(adxf);
-    compute_card_clusters_needed((s32 *)buf);
+    return compute_card_clusters_needed((s32 *)buf);
 }
 
 /* Loads file name into buf through ADXF, waiting for it, then takes the save's files from it.

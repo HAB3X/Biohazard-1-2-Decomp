@@ -4,16 +4,11 @@
    contributors; LICENSES/borrowed-mh1.txt): src/main/net/mcsls_t02.c. */
 #include "capcom/types_4.h"
 #include "capcom/mcsls.h"
+#include "mcs_session_sync_decls.h"
 
-void CCnNetMsg_CnWriteU8(CCnNetMsg *m, int v);
 int CCnNetMsg_CnWrite();
-extern CCnNetMsg mcs_recv_que[];
-
-int CCnNetMsg_CnWriteNetTime(CCnNetMsg *, f32);
 
 #ifdef VERSION_F2
-void InetDbgPrint(int level, int id, int flags, char *format, ...);
-extern char D_00243950[];
 
 /* Returns 1 when every live player has sent sync flag `flag`. For flag 4 the session's needed sync level n counts
    instead: 1 when exactly the player count less n of the players are alive, heard from and at level n or above.

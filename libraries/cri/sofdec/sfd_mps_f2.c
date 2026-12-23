@@ -23,7 +23,7 @@ typedef struct SfmpsWork {
 
 int ADXSTM_Start(void *stm);
 int sfmps_ExecServerSub(SfdHandle *handle);
-int sfd_ReportError(SfdHandle *handle, int code);
+int SFLIB_SetErr(SfdHandle *handle, int code);
 
 /* Starts the file stream of a movie stream. */
 // src: FZERO src/rel/movie_module/sfd_mps.c fn_12_26684
@@ -47,13 +47,13 @@ int sfvom_IsPrepEnd(SfdHandle *handle) {
 /* The splitter has no output of its own to read: an error. */
 // src: FZERO src/rel/movie_module/sfd_mps.c fn_12_25034
 int SFMPS_GetRead(SfdHandle *handle, void *transfer) {
-    return sfd_ReportError(handle, 0xFF000D0B);
+    return SFLIB_SetErr(handle, 0xFF000D0B);
 }
 
 /* The splitter's input cannot be written through it: an error. */
 // src: FZERO src/rel/movie_module/sfd_mps.c fn_12_2500C
 int SFMPS_GetWrite(SfdHandle *handle, void *transfer) {
-    return sfd_ReportError(handle, 0xFF000D0B);
+    return SFLIB_SetErr(handle, 0xFF000D0B);
 }
 
 /* How many joined movies the stream has gone through. */

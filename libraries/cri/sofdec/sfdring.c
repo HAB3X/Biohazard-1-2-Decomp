@@ -14,7 +14,7 @@ int SFD_SetVideoPts(void *sfd, void *data, int size) {
         return 0;
     }
     if (SFLIB_CheckHn(h) != 0) {
-        return sfd_ReportError(0, 0xFF000165);
+        return SFLIB_SetErr(0, 0xFF000165);
     }
     sfpts_SetupPtsQue(&h->buf[1].u.ring.ptsque, data, size);
     return 0;

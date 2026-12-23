@@ -31,19 +31,19 @@ unsigned char mpv_clamp_table[1024] = {0};
 
 extern unsigned char *mpv_clamp;
 
-void mpv_BuildClampTable(void);
+void mpvlib_InitClip0255(void);
 
 void MPV_MbCbFn(void);
 
 int UTY_MulDiv(int a, int b, int c);
 
-void mpv_InitLower(void);
+void MPVM2V_Init(void);
 
 int MPVLIB_ConvOix(int flags);
 
 void mpvlib_ChkCacheMode(void);
 
-void mpv_InitClampTable(unsigned char *copy);
+void mpvlib_InitClip(unsigned char *copy);
 
 void mpv_InitHw(MpvPool *pool);
 
@@ -88,9 +88,9 @@ int MPVLIB_ConvOix(int flags)  {
 }
 
 /* builds the saturation table, then keeps a copy at `copy` and points mpv_clamp at the copy's centre */
-// src: DW4 src/cri/mpv.c mpv_InitClampTable
-void mpv_InitClampTable(unsigned char *copy)  {
-    mpv_BuildClampTable();
+// src: DW4 src/cri/mpv.c mpvlib_InitClip
+void mpvlib_InitClip(unsigned char *copy)  {
+    mpvlib_InitClip0255();
     if (copy != 0) {
         UTY_MemcpyDword(copy, mpv_clamp_table, 256);
         mpv_clamp = copy + 384;
@@ -98,8 +98,8 @@ void mpv_InitClampTable(unsigned char *copy)  {
 }
 
 /* 384 zeros, the ramp 0..255 and 384 x 0xFF: mpv_clamp[v] saturates v in -384..639 to 0..255 */
-// src: DW4 src/cri/mpv.c mpv_BuildClampTable
-void mpv_BuildClampTable(void)  {
+// src: DW4 src/cri/mpv.c mpvlib_InitClip0255
+void mpvlib_InitClip0255(void)  {
     unsigned char *p = mpv_clamp_table;
     int i;
 
@@ -135,8 +135,8 @@ int MPVLIB_CheckHn(MpvHn *hn)  {
     return 0;
 }
 
-// src: DW4 src/cri/mpv.c mpv_InitLower
-void mpv_InitLower(void)  {
+// src: DW4 src/cri/mpv.c MPVM2V_Init
+void MPVM2V_Init(void)  {
     mpv_InstallHooks();
     mpvhook_Init(8, mpv_lower_work, 0x3840);
 }

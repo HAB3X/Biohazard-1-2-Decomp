@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0 -Iinclude/newlib -Iinclude/gcc
-/* BOTH GAMES | libraries > rsa > rcom > pk_meth_rsa.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > rsa > rcom > pk_meth_rsa.c */
 /* NETHTTP.BIN: RSA RCOM 1.1.0, the crypto component under SSL-C (pk_meth_rsa.c). PK_encode_pkcs1_digest and
    PK_METH_rsa_pkcs1_SSLv23, the method table of RSA with the SSLv23 padding. */
 

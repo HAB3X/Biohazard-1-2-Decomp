@@ -333,7 +333,6 @@ extern unsigned int D_00229DD8[];
 extern char D_00229E58[];
 extern char D_00229E98[];
 extern char D_00229ED8[];
-extern unsigned int D_0022A370[];
 extern unsigned int D_0022A3D0[];
 extern char D_0022A798[];
 extern char D_002319D0[];
@@ -378,7 +377,6 @@ extern unsigned int D_0023B8E0[];
 extern unsigned int D_0023B8F8[];
 extern unsigned int D_0023B9B0[];
 extern char D_0023DA28[];
-extern unsigned int D_0023DB60[];
 extern char D_0023EA38[];
 extern char D_0023F248[];
 extern char D_0023F2B8[];
@@ -417,11 +415,6 @@ extern char D_002422D8[];
 extern char D_00242348[];
 extern char D_00242358[];
 extern char D_002423D8[];
-extern char D_00243728[];
-extern char D_00243738[];
-extern unsigned int D_00243750[];
-extern unsigned int D_00243770[];
-extern unsigned int D_00243B10[];
 extern char D_00247208[];
 extern char D_002472E8[];
 extern char D_002472F8[];
@@ -1352,9 +1345,9 @@ unsigned int Vu1Pkt_PointFadeFogScrollView();
 unsigned int Vu1Pkt_PointFadeScrollView();
 unsigned int Vu1Pkt_Scroll();
 void complete_hdd_install();
-void convert_movie_timecode_with_24_base_minute_correction_candidate();
-void convert_movie_timecode_with_30_base_minute_correction_candidate();
-void convert_movie_timecode_with_60_base_minute_correction_candidate();
+void convert_timecode_24_base();
+void convert_timecode_30_base();
+void convert_timecode_60_base();
 void copy_disc_files_to_hdd();
 extern unsigned char empty_locale[];
 extern unsigned char f2_D_001E0000[];
@@ -1490,7 +1483,7 @@ void mwSfdSetOutVol();
 void mwSfdStartMem();
 void mwSfdStartSj();
 void mwSfdStop();
-void mwsfsvr_VsyncProc();
+void mwSfdVsync();
 void pick_hdd_install_layout();
 int sfmps_CopyAudio();
 int sfmps_CopyPadding();
@@ -1552,7 +1545,7 @@ unsigned int sjrmt_build[4] = {
 };
 
 unsigned int mwsfd_if[18] = {
-    0x00000000U, 0x00000000U, 0x00000000U, (unsigned int)mwsfsvr_VsyncProc, (unsigned int)mwPlyExecSvrHndl,
+    0x00000000U, 0x00000000U, 0x00000000U, (unsigned int)mwSfdVsync, (unsigned int)mwPlyExecSvrHndl,
     (unsigned int)mwSfdDestroy, (unsigned int)mwPlyStartFname, (unsigned int)mwSfdStop,
     (unsigned int)mwSfdGetStat, (unsigned int)mwSfdGetTime, (unsigned int)mwSfdPause,
     (unsigned int)mwSfdSetOutVol, (unsigned int)func_001601B8, (unsigned int)mwSfdSetOutPan,
@@ -3139,13 +3132,13 @@ unsigned int D_00222598[6] = {
 
 unsigned int sftim_tc2time[18] = {
     0x00000000U, 0x00000000U, (unsigned int)sftim_Tc2Time23N,
-    (unsigned int)convert_movie_timecode_with_24_base_minute_correction_candidate,
+    (unsigned int)convert_timecode_24_base,
     (unsigned int)sftim_Tc2TimeN, (unsigned int)sftim_Tc2TimeN, (unsigned int)sftim_Tc2TimeN,
     (unsigned int)sftim_Tc2TimeN, (unsigned int)sftim_Tc2Time29N,
-    (unsigned int)convert_movie_timecode_with_30_base_minute_correction_candidate,
+    (unsigned int)convert_timecode_30_base,
     (unsigned int)sftim_Tc2TimeN, (unsigned int)sftim_Tc2TimeN, (unsigned int)sftim_Tc2TimeN,
     (unsigned int)sftim_Tc2TimeN, (unsigned int)sftim_Tc2Time59N,
-    (unsigned int)convert_movie_timecode_with_60_base_minute_correction_candidate,
+    (unsigned int)convert_timecode_60_base,
     (unsigned int)sftim_Tc2TimeN, (unsigned int)sftim_Tc2TimeN,
 };
 
@@ -3244,9 +3237,6 @@ unsigned int gPadButtonBits[28] = {
     (unsigned int)D_00200000, 0x00400000U, 0x00800000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U,
 };
 
-unsigned int D_0022A370[8] = {
-    0x0018B3C4U, 0x0018B490U, 0x0018B584U, 0x0018B754U, 0x0018B7D4U, 0x0018B880U, 0x00000000U, 0x00000000U,
-};
 
 unsigned int D_0022A3D0[8] = {
     0x0018D190U, 0x0018D190U, 0x0018D208U, 0x0018D190U, 0x0018D190U, 0x0018D190U, 0x00000000U, 0x00000000U,
@@ -3277,10 +3267,6 @@ char gNbdPathFmt[16] = "%s%s.NBD";
 char D_002319D0[16] = "s%02denv.afs";
 
 char D_0023DA28[16] = "BIN/%02d.dat";
-
-unsigned int D_0023DB60[8] = {
-    0x001AD408U, 0x001AD1F8U, 0x001AD304U, 0x001AD3A8U, 0x001AD3C4U, 0x001AD3E8U, 0x00000000U, 0x00000000U,
-};
 
 char D_00231CB8[8] = "<p >";
 
@@ -3390,24 +3376,6 @@ char D_002423D8[8] = "\212\356\226{";
 
 unsigned int gTagSaveSize[2] = {
     0x00006125U, 0x00000000U,
-};
-
-char D_00243728[16] = "MCICON1.BIN";
-
-char D_00243738[24] = "MCICON2.BIN";
-
-unsigned int D_00243750[8] = {
-    0x001C2EACU, 0x001C2ED0U, 0x001C2F18U, 0x001C2F68U, 0x001C2FA4U, 0x001C2FE0U, 0x00000000U, 0x00000000U,
-};
-
-unsigned int D_00243770[16] = {
-    0x001C2E84U, 0x001C3084U, 0x001C309CU, 0x001C30E4U, 0x001C312CU, 0x001C3144U, 0x001C315CU, 0x001C3174U,
-    0x001C318CU, 0x001C31A4U, 0x001C31BCU, 0x001C3204U, 0x001C324CU, 0x001C3264U, 0x001C327CU, 0x00000000U,
-};
-
-unsigned int D_00243B10[12] = {
-    0x001D1904U, 0x001D1844U, 0x001D1874U, 0x001D18A0U, 0x001D18CCU, 0x001D1904U, 0x001D1904U, 0x001D1904U,
-    0x001D1904U, 0x001D1904U, 0x00000000U, 0x00000000U,
 };
 
 char D_00247208[24] = "DATA\\ROM\\TEX\\";

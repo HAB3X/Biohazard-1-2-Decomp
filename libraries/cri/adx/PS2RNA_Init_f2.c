@@ -6,7 +6,6 @@
    here, and its data stays in the game's data. */
 
 #define PS2RNA_InitIopSnd initialize_remote_PS2RNA_service_through_RPC_0c_candidate
-#define ps2rna_sndcbf serialize_PS2RNA_group_control_deltas_into_DTX_command_block_candidate
 #define PS2RNA_WORK_SIZE 0x8D0
 #define NULL 0
 

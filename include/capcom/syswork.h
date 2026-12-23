@@ -69,7 +69,7 @@ typedef struct SysWork {
     /* 0x3BC */ s32 dispAdjX;           /* the display position's adjustment, x (Display_SetOffset; times magH) */
     /* 0x3C0 */ s32 dispAdjY;           /* and y; the display setup clears both */
     /* 0x3C4 */ DmaChan *dmaChan[10];   /* sceDmaGetChan(0..9), = gDmaChan */
-    /* 0x3EC */ s32 vu1Prog;            /* the VU1 program called last (ModelEntry.prog): Model_Draw queues a CALL of a model's program when it differs */
+    /* 0x3EC */ s32 vu1Prog;            /* the VU1 program called last (ModelEntry.micro_code_no): Model_Draw queues a CALL of a model's program when it differs */
     /* 0x3F0 */ u32 vu1Size;            /* (progInfo[3] - progInfo[2]) >> 3 of the model drawn, set before its packet builder (progInfo[4]) runs */
     /* 0x3F4 */ s32 noDraw;             /* the 2D primitives return at once when set */
     /* 0x3F8 */ u8 unk3F8[0x414 - 0x3F8];

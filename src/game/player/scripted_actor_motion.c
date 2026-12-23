@@ -12,17 +12,11 @@
 #include "ver.h"
 #include "gamedecl.h"
 #include "vu0.h"
+#include "alpha_hunter_actions.h"
+#include "game_player_decls.h"
+#include "scripted_actor_motion_decls.h"
 
-extern u8 D_0048CD00[];
-extern u8 D_0048D990[];
-
-void activate_actor_animation_track_banks(DrawObjFull *o);
-void configure_actor_motion_with_node_layout_admission_candidate(f32 blend, DrawObjFull *o, s8 mode);
-void advance_actor_motion_with_temporary_node_track_ids_candidate(f32 tick, DrawObjFull *o);
-s32 configure_actor_animation_track_candidate(DrawObjFull *o, void *ms, s32 motion, u16 layer, f32 start, f32 blend);
-/* The animation speed factor (1, or 0.5 when the actor's flag is set) and the blend length factor (1 or 2). */
-f32 select_scripted_animation_tick_factor_one_or_half_from_b40(DrawObjFull *o);
-f32 select_scripted_blend_duration_factor_one_or_two_from_b40(DrawObjFull *o);
+s32 Actor_StartMotionTrack(DrawObjFull *o, void *ms, s32 motion, u16 layer, f32 start, f32 blend);
 
 /* A scripted actor as its motion step sees it. */
 typedef struct {
@@ -46,7 +40,7 @@ typedef struct {
 /* Starts a scripted actor's motion on its first step and advances it afterwards, applying a pending second track
    motion.
    Both games. */
-void initialize_or_advance_scripted_actor_motion_and_apply_pending_track_two_motion(DrawObjFull *o) {
+void Char_StepScriptedMotion(DrawObjFull *o) {
     s32 pending;
     ScriptedView *v = (ScriptedView *)o;
 
@@ -57,19 +51,19 @@ void initialize_or_advance_scripted_actor_motion_and_apply_pending_track_two_mot
         o->motionKind = 0x14;
         o->motionSpeed = 1.0f;
         o->motions[0] = o->unkB40 == 1 ? D_0048D990 : D_004B9AF0;
-        o->unk4E4[0] = 0;
-        o->unk4E4[1] = 0;
-        o->unk4E4[2] = 0;
-        configure_actor_motion_with_node_layout_admission_candidate(v->blend * select_scripted_blend_duration_factor_one_or_two_from_b40(o), o, v->mode);
-        activate_actor_animation_track_banks(o);
+        o->rootMove[0] = 0;
+        o->rootMove[1] = 0;
+        o->rootMove[2] = 0;
+        configure_actor_motion_with_node_layout_admission_candidate(v->blend * Char_BlendTimeFactor(o), o, v->mode);
+        Actor_SetTrackRestartMarks(o);
         break;
     case 1:
-        advance_actor_motion_with_temporary_node_track_ids_candidate(select_scripted_animation_tick_factor_one_or_half_from_b40(o), o);
+        advance_motion_with_temp_track_ids(Char_MotionSpeedFactor(o), o);
         break;
     }
     pending = v->pendingTrack;
     if (pending != 0 && o->form != 1) {
-        configure_actor_animation_track_candidate(o, D_0048CD00, (s16)pending, 2, 0.0f, 0.0f);
+        Actor_StartMotionTrack(o, D_0048CD00, (s16)pending, 2, 0.0f, 0.0f);
         v->pendingTrack = 0;
     }
 }

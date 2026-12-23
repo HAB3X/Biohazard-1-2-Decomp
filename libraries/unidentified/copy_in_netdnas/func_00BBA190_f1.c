@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* FILE 1 ONLY | libraries > unidentified > copy in netdnas > func_00BBA190_f1.c */
+/* FILE 1 JP/US ONLY | libraries > unidentified > copy in netdnas > func_00BBA190_f1.c */
 /* netdnas: one-shot use of a processing context, the other way round from func_006EA090: prepares the caller's context,
    or a temporary 240-byte one on the stack, applies the options, runs the operation (func_006E9F40) and then takes the
    result into the buffer (func_006E9170). Part of the overlay's SSL library.

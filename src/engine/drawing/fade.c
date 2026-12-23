@@ -16,92 +16,29 @@
 #include "ps2mem.h"
 #include "message.h"
 #include "sprite2d.h"
+#include "actor_step.h"
+#include "collection_f2.h"
+#include "gamedecl.h"
+#include "engine_starting_up_decls.h"
+#include "engine_types.h"
+#include "capcom/draw_helpers.h"
+#include "engine_drawing_decls.h"
+#include "fade_decls.h"
 
 /* The full-screen fade: the cover's level goes between 0 and 1 by speed each frame, and its alpha is level * 255. */
-typedef struct {
-    u8 state;       /* 0x00: 0 idle, 1 fading, 2 done (the cover is fully opaque) */
-    u8 pad1[3];
-    s32 toColour;   /* 0x04: 0: the cover starts opaque and fades away, so the picture appears; else: the picture
-                       fades to the colour */
-    s32 unk8;       /* 0x08: set to frames + 1; nothing in this file reads it */
-    u32 color;      /* 0x0C */
-    u8 alpha;       /* 0x10 */
-    u8 pad11[3];
-    f32 level;      /* 0x14 */
-    f32 speed;      /* 0x18 */
-} Fade;
-
-extern Fade gFullscreenFade;
-
-typedef struct {
-    u8 unk0;
-    u8 colorIndex;  /* 0x01 */
-    u8 pad2[2];
-    s16 x;          /* 0x04 */
-    s16 y;
-    s16 w;
-    s16 h;
-    u8 from;        /* 0x0C: alpha */
-    u8 to;          /* 0x0D */
-    s16 frames;     /* 0x0E */
-} FadeArea;
 
 /* The area fade: a colour whose alpha (top byte) moves toward the target area's by step each frame. */
-typedef struct {
-    u8 state;       /* 0x00: 0 idle, 1 running */
-    u8 pad1[3];
-    s16 active;     /* 0x04 */
-    s16 mode;       /* 0x06: 1 alpha falls to the target, 2 rises */
-    u8 pad8[4];
-    u32 color;      /* 0x0C */
-    s16 step;       /* 0x10 */
-    s16 frames;     /* 0x12 */
-    FadeArea *target; /* 0x14 */
-} AlphaFade;
-
-extern AlphaFade gAlphaFade;
-void Loading_Request(void);
-void flSetRenderState(s32 cmd, u32 arg);
-s32 disabled_feature_query_zero(s32 id);
-void set_blend_mode(s32 a, s32 b);
-s32 Sprite2D_DrawRectScreen(Rect2D *r);
-s32 Sprite2D_FillScreenRect(u8 mode, u32 c);
-s32 Render_ApplyState(u8 cmd, u32 arg);
-extern FadeArea gFadeAreas[];
-extern u32 gFadeColours[2];       /* fade colours */
-void clear_fullscreen_fade(void);
 
 /* The letterbox bars (top and bottom), fading in or out. */
-typedef struct {
-    u8 mode;            /* 0x00: 0 idle, 1 fading in, 2 fading out */
-    s32 timer;          /* 0x04 */
-    s32 duration;       /* 0x08 */
-    Rect2D top;         /* 0x0C: top bar */
-    Rect2D bottom;      /* 0x18 */
-} Letterbox;
 
-extern Letterbox gLetterbox;
 void Letterbox_SetBars(s32 top, s32 bottom);
 
 /* The level fade: a full-screen cover whose alpha is a float level between 0 and 1. */
-typedef struct {
-    u8 mode;            /* 0x00: 0 idle, 1 level rising to 1, 2 level falling to 0, 99 (LEVEL_FADE_DONE) finished */
-    s32 wait;           /* 0x04: 0 nothing to draw, 1 and 2 fading, 99 (LEVEL_FADE_DONE) finished */
-    u32 color;          /* 0x08 */
-    f32 level;          /* 0x0C */
-    f32 step;           /* 0x10 */
-    Rect2D rect;        /* 0x14: the screen; its colour is the fade's with the level as alpha */
-} LevelFade;
 
 /* Both the mode and the wait of the level fade hold this when it has reached its end. */
 #define LEVEL_FADE_DONE 99
 
-extern LevelFade gLevelFade;
-extern Rect2D gBackdropRect;
-s32 disabled_feature_query_zero(s32 slot);
 void LevelFade_Draw(void);
-extern u8 gBackdrop[0x18];     /* the message backdrop's state (the rectangle at +0xC) */
-extern MsgAction *D_0023BD40;   /* the message backdrop's colour now (a kind-2 message action) */
 void Backdrop_UpdateColour(void);
 
 /* Steps the full-screen fade's level down (the cover fades away) or up (the picture fades to the colour) each frame and
@@ -302,9 +239,10 @@ void AreaFade_Start(s32 id) {
     f->color = ((from & 0xFF) << 24) | (gFadeColours[a->colorIndex] & 0xFFFFFF);
 }
 
-/* Resets the area fade to idle with no target, then clears the pause work. It leaves the full-screen fade alone.
+/* Resets both fades: the area fade goes idle with no target, then clear_fullscreen_fade empties the full-screen
+   fade (gFullscreenFade).
    Both games. */
-void AreaFade_ResetAndClearPause(void) {
+void Fade_ResetAll(void) {
     gAlphaFade.state = 0;
     gAlphaFade.active = 0;
     gAlphaFade.mode = 0;
@@ -544,8 +482,6 @@ void Backdrop_Init(u32 color) {
 }
 
 #ifdef VERSION_F2
-extern u8 D_48BF88[];
-void draw_fade_overlay(void);   /* File 2's full-screen overlay, which differs */
 /* Draws, unless the feature is off: the backdrop rectangle (when the game is running, the byte at 0x48BF88 is set and
    its colour is not transparent), the letterbox bars (when they are up), then the level fade. File 2 sets the blend
    family too, and draws its own level fade.

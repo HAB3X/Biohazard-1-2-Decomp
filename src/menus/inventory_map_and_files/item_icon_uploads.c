@@ -7,28 +7,7 @@
 
 #include "common.h"
 #include "ver.h"
-
-extern s32 gSysDispAdjX;
-extern s32 gSysDispAdjY;
-extern s32 D_00720AB8[];
-extern s32 D_00720B04[];
-extern s32 D_00720B08[];
-
-/* The item message window's state (gMapScreen). */
-typedef struct {
-    u8 pad0[0x10];
-    s32 stride;         /* 0x10 */
-    u8 pad14[0x18 - 0x14];
-    u8 *pixels;         /* 0x18 */
-    u8 pad1C[0x34 - 0x1C];
-    u32 *cursor;        /* 0x34 */
-    u8 pad38[0x48 - 0x38];
-    s32 count;          /* 0x48 */
-    u8 pad4C[0x50 - 0x4C];
-    s32 yStep;          /* 0x50 */
-    u8 pad54[0x58 - 0x54];
-    s32 y;              /* 0x58 */
-} ItemMsg;
+#include "menus_inventory_map_and_files_decls.h"
 
 extern ItemMsg gMapScreen;
 
@@ -61,8 +40,9 @@ static u8 *get_item_icon_row(ItemMsg *tex, s32 y) {
     return tex->pixels + tex->stride * y;
 }
 
-/* Both games. */
-static inline s32 Value(s32 v) {
+/* Returns its argument unchanged.
+   Both games. */
+static inline s32 Identity(s32 v) {
     return v;
 }
 
@@ -89,7 +69,7 @@ void append_consecutive_item_icon_uploads(s32 first, s32 palette, s32 count, s32
             p = append_item_icon_sprite(m, cur, src, 0);
             first++;
             m->count++;
-            m->y += Value(m->yStep); /* match: the helper loads the step before y */
+            m->y += Identity(m->yStep); /* match: the helper loads the step before y */
             m->cursor = p;
         }
     }

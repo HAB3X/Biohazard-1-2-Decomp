@@ -1,5 +1,5 @@
 // cc: ee-gcc2.9-991111 -O2 -G0
-/* BOTH GAMES | libraries > unidentified > copy in netdnas > func_00BBA0A0.c */
+/* FILE 1 JP/US + FILE 2 ONLY | libraries > unidentified > copy in netdnas > func_00BBA0A0.c */
 /* netdnas: one-shot use of a processing context: prepares the caller's context, or a temporary 240-byte one on the
    stack, applies the options, feeds it the buffer (func_006E91E8) and then runs the operation (func_006E9F40). The
    first failing step's result is returned. Part of the overlay's SSL library.
