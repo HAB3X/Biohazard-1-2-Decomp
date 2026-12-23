@@ -3,6 +3,7 @@
    the page cycle, and draw_inventory_screen, which draws it all. */
 
 #include "common.h"
+#include "map_view.h"
 #include "object.h"
 #include "ver.h"
 #include "thing.h"
@@ -76,20 +77,11 @@ typedef struct {
     MapDef *defs;           /* 0x78 */
 } ItemScreenIconsMapData;
 
-/* The map screen's view of one map. */
-typedef struct {
-    u8 pad0[0x14];
-    u8 map;                 /* 0x14 */
-    u8 pad15[7];
-    f32 size;               /* 0x1C */
-    f32 scale;              /* 0x20 */
-} ItemScreenIconsMapView;
-
 /* The sub-page numbers of the item screen: current and previous. */
 
 
 /* One entry of the icon atlas table (8 bytes): the picture's size is at +6 and +7. */
-extern SubpageView D_00720BE0;
+extern SubpageView gMenu;
 extern u8 D_00723FA0[];
 extern u8 D_00720BE5[];
 extern u8 D_00720790[];
@@ -110,7 +102,7 @@ extern UiSprite D_006FEA80[];
 extern UiSprite D_006FE9F0[];
 extern UiSprite D_006FEAD0[];
 extern UiSprite D_006FEDE0[];
-extern AtlasEntry D_006FE570[];
+extern AtlasEntry gMenuIcons[];
 extern u8 D_00720B80[];
 extern u8 D_00723F94[];
 extern s16 D_0023B208;
@@ -287,7 +279,7 @@ s32 setup_file_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clut
 
 /* Puts player's place on the view's map in out (x, y); 0 when no map is loaded or the map is not placed.
    File 1 only. */
-s32 project_player_to_map_view(ItemScreenIconsMapView *view, s32 player, f32 *out) {
+s32 MapView_ProjectPlayer(MapView *view, s32 player, f32 *out) {
     ItemScreenIconsMapData *map = (ItemScreenIconsMapData *)&gMapScreen;
     MapDef *def;
     s16 left;
@@ -297,14 +289,14 @@ s32 project_player_to_map_view(ItemScreenIconsMapView *view, s32 player, f32 *ou
         return 0;
     }
     def = map->defs;
-    def += view->map;
-    view->size = def->size;
+    def += view->floor;
+    view->zoom = def->size;
     left = def->left;
     if (left == -1 && def->unk4C == -1 && def->top == -1) {
         return 0;
     }
-    out[0] = view->scale * (view->size * ((gPlayers[player].pos[0] - left) / 100.0f));
-    out[1] = view->scale * (view->size * ((gPlayers[player].pos[2] - def->top) / 100.0f));
+    out[0] = view->floorScale * (view->zoom * ((gPlayers[player].pos[0] - left) / 100.0f));
+    out[1] = view->floorScale * (view->zoom * ((gPlayers[player].pos[2] - def->top) / 100.0f));
     return 1;
 }
 
@@ -313,7 +305,7 @@ s32 project_player_to_map_view(ItemScreenIconsMapView *view, s32 player, f32 *ou
    unk33C0.
    File 1 only. */
 void cycle_ui_subpage(void) {
-    SubpageView *v = &D_00720BE0;
+    SubpageView *v = &gMenu;
 
     switch (D_00723FA0[0]) {
     case 0:
@@ -662,7 +654,7 @@ void draw_inventory_screen(void) {
             s = *p++;
             if (i == 3 || i == 4) {
                 s.id += D_00720B80[gGamePlayerNo[0] + 0x49];
-                e = &D_006FE570[s.id];
+                e = &gMenuIcons[s.id];
                 *pw = e->w;
                 *ph = e->h;
                 draw_ui_sprites(&s, 1, 0x80FFFFFF);

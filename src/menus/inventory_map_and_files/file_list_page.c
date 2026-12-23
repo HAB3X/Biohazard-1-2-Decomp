@@ -23,7 +23,7 @@ typedef struct {
     s8 unk307F;
 } FileListView;
 
-extern FileListMenu D_00720BE0;
+extern FileListMenu gMenu;
 
 
 /* Returns the index of the first empty slot of one group in an actor's extra item bytes, or -1 when the group is
@@ -74,7 +74,7 @@ void update_special_item_list_page(void) {
     u8 *rowDown;
     FileListView *listUp;
     s32 step;
-    FileListMenu *menu = &D_00720BE0;
+    FileListMenu *menu = &gMenu;
 
     if (close_menu_if_not_usable() != 1) {
         step = menu->step;

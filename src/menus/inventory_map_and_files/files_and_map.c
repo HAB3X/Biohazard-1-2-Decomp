@@ -1,14 +1,14 @@
 /* BOTH GAMES | menus > inventory map and files > files_and_map.c */
 /* The in-game menu: the item and file pages, the map, the options page and the virus meter, and how they load.
 
-   gameplay_ui_update_dispatch runs once a frame and acts on the menu state (D_00720BE0.open):
+   gameplay_ui_update_dispatch runs once a frame and acts on the menu state (gMenu.open):
      0  closed: waits for the open buttons and opens the item or file page (or, online, the page asked for)
      1  the item and file pages: cycle_ui_subpage and update_files_background_tint first, then the page D_00723F9E
      names:
         0 update_item_page, 1 update_special_item_list_page, 2 update_file_reader_page; any other page waits for cancel
         (closes it) or the
         two page buttons
-     2  func_006B38E0
+     2  Map_RunScreen
      3  nothing
      4  the options page: update_options_screen
      5  SuspendScreen_Run
@@ -27,6 +27,7 @@
 #include "message.h"
 #include "gamedecl.h"
 #include "map_state.h"
+#include "map_view.h"
 #include "files_background.h"
 #include "actor_step.h"
 #include "collection_f2.h"
@@ -44,32 +45,6 @@
 #include "cri/string_2.h"
 #include "enums/scenario.h"
 #include "files_and_map_decls.h"
-
-/* The map screen's state (gMapDefinition). */
-typedef struct {
-    u8 unk0[0x14];
-    u8 floor;           /* 0x14: the floor shown */
-    u8 nrooms;          /* 0x15 */
-    u8 unk16[4];
-    u8 here;            /* 0x1A: the floor we are on */
-    u8 unk1B;
-    f32 zoom;           /* 0x1C */
-    f32 floorScale;     /* 0x20: the floor's scale */
-    s16 scroll[4];      /* 0x24 */
-    u8 unk2C[4];
-    u8 *file;           /* 0x30: the map file: a header of 8 words, offsets from here */
-    u8 unk34;           /* 0x34 */
-    u8 nfloors;         /* 0x35: floor records (D_00720B18, 0x5C bytes) */
-    u8 nused;           /* 0x36: floors with rooms */
-    u8 unk37;           /* 0x37: the shown floor's record byte 0x40 */
-    u8 *unk38;          /* 0x38 */
-    u8 *unk3C;          /* 0x3C */
-    s16 unk40;          /* 0x40 */
-    s16 unk42;          /* 0x42 */
-    u8 *unk44;          /* 0x44 */
-    u8 unk48[0x58 - 0x48]; /* 0x48: (copy_up_to_sixteen_map_view_identifier) */
-    u8 level[16];       /* 0x58: per floor record, its level (0xFF: not shown) */
-} MapView;
 
 typedef struct {
     u8 unk0[4];
@@ -90,12 +65,12 @@ typedef struct {
 
 
 extern char D_0070D9B0[];   /* "data\\rom\\scene\\item_msg\\" */
-extern void *gMapDefinition;
+extern MapView *gMapDefinition;
 extern s32 D_0023BFB4;
 extern DrawObjFull gPlayers[8];
 extern MapState gMapScreen;
 extern FilesBackground *gFilesBackground;      /* the files screen's background */
-extern MapScreen D_00720BE0;
+extern MapScreen gMenu;
 extern u8 D_00723F9E;
 #ifdef VERSION_F2
 extern DrawObjFull gPlayers[8];
@@ -393,11 +368,11 @@ s32 open_map_view(MapView *m) {
     m->scroll[1] = 0;
     m->scroll[2] = 0;
     m->scroll[3] = 0;
-    copy_up_to_sixteen_map_view_identifier(m->unk48);
+    copy_up_to_sixteen_map_view_identifier(m->group);
     m->floorScale = read_selected_map_view_float_scale(m->floor);
     r = gMapScreen.floors;
     r += m->floor;
-    m->unk37 = r->level;
+    m->shownLevel = r->level;
     return load_files_screen_data();
 }
 
@@ -455,7 +430,7 @@ void initialize_map_texture_three_palettes(s32 a, u8 *p, u16 tbp, MapView *m) {
         st->th = 8;
         break;
     }
-    st->unk18 = m->unk44;
+    st->pixels = m->unk44;
     st->nclut = 3;
     st->unk44 = 0x80;
     st->clut = p;
@@ -504,7 +479,7 @@ void initialize_map_texture_three_palettes(s32 a, u8 *p, u16 tbp, MapView *m) {
         st->pktEnd[k] = append_map_psm4_texture_upload_reference(st, append_palette_uploads(st, q + 0x40));
     }
     st->unk30 = 0;
-    st->unk34 = st->pktEnd[0];
+    st->cursor = st->pktEnd[0];
     st->used = p - m->file;
     st->spriteX = 0;
     st->spriteY = 0;
@@ -528,7 +503,7 @@ void list_room_map_parts(s32 room, s32 *parts) {
     s32 cnt;
     u8 id;
 
-    if (gMapScreen.unk18 == NULL) {
+    if (gMapScreen.pixels == NULL) {
         return;
     }
     if (gOptions.scenario == SCENARIO_OUTBREAK || gOptions.scenario == SCENARIO_THE_HIVE ||
@@ -626,7 +601,7 @@ u8 *append_palette_uploads(MapState *st, u8 *p) {
 /* And its texture.
    Both games. */
 u8 *append_map_psm4_texture_upload_reference(MapState *st, u8 *p) {
-    return (u8 *)append_gs_image_upload_dma_packet((u32 *)p, *(u32 *)&st->unk18, st->tbp, st->width >> 6, 0x14, 0, 0,
+    return (u8 *)append_gs_image_upload_dma_packet((u32 *)p, *(u32 *)&st->pixels, st->tbp, st->width >> 6, 0x14, 0, 0,
             st->width,
                                st->height);
 }
@@ -761,7 +736,7 @@ void clear_text_window(void) {
 }
 
 /* copy_controller_to_menu_input: copy controller to menu state.
-   Copies the pad's held buttons, repeats and both sticks into the menu state (D_00720BE0), first swapping the two
+   Copies the pad's held buttons, repeats and both sticks into the menu state (gMenu), first swapping the two
    buttons that the chosen button layout (gOptions.buttonType) swaps.
    File 1 only. */
 void copy_controller_to_menu_input(void) {
@@ -773,7 +748,7 @@ void copy_controller_to_menu_input(void) {
     u32 r;
 
     b = gMenuPad.cur;
-    m = &D_00720BE0;
+    m = &gMenu;
     c = &gMenuPad;
     x = D_006FFC90[gOptions.buttonType][0];
     y = D_006FFC94[gOptions.buttonType][0];
@@ -799,10 +774,10 @@ void copy_controller_to_menu_input(void) {
     m->lmag = c->lmag;
 }
 
-/* In modes 0 to 2 (D_00723F9F): clears the first four bytes and byte 0x33B4 of the menu state (D_00720BE0).
+/* In modes 0 to 2 (D_00723F9F): clears the first four bytes and byte 0x33B4 of the menu state (gMenu).
    Both games. */
 void reset_ui_state_for_previous_subpage(void) {
-    u8 *m = (u8 *)&D_00720BE0;
+    u8 *m = (u8 *)&gMenu;
 
     switch (D_00723F9F[0]) {
     case 0:
@@ -825,7 +800,7 @@ s32 func_006AC490(void) {
     if ((u8)gGame.unk63 == 0) {
         return 0;
     }
-    open = D_00720BE0.open;
+    open = gMenu.open;
     if (open == 0) {
         return 0;
     }
@@ -851,7 +826,7 @@ s32 Menu_IsOptionsPageOpen(void) {
    Both games. */
 #ifdef NON_MATCHING
 void gameplay_ui_update_dispatch(void) {
-    MapScreen *m = &D_00720BE0;
+    MapScreen *m = &gMenu;
     DrawObjFull *p;
     s32 r;
 
@@ -904,7 +879,7 @@ void gameplay_ui_update_dispatch(void) {
         default:
             if (m->pad & 0x10) {
                 close_status_menu();
-            } else if (D_00720BE0.pad & 0x400) {
+            } else if (gMenu.pad & 0x400) {
                 m->unk33C0 = 1;
             } else if (m->pad & 0x800) {
                 m->unk33C0 = 2;
@@ -922,7 +897,7 @@ void gameplay_ui_update_dispatch(void) {
         }
         break;
     case 2:
-        func_006B38E0();
+        Map_RunScreen();
         break;
     case 3:
         break;
@@ -979,10 +954,10 @@ void update_virus_meter(u8 mode) {
         break;
     case 1:
         update_files_background_tint();
-        if (D_00720BE0.open == 2) {
+        if (gMenu.open == 2) {
             g->unkB2 = 1;
             return;
-        } else if (D_00720BE0.open != 1 && pct < 0x5F) {
+        } else if (gMenu.open != 1 && pct < 0x5F) {
             g->unkB2--;
             if (g->unkB2 <= 0) {
                 hide_virus_meter();
@@ -991,10 +966,10 @@ void update_virus_meter(u8 mode) {
         break;
     case 2:
         update_files_background_tint();
-        if (D_00720BE0.open == 2) {
+        if (gMenu.open == 2) {
             g->unkB2 = 1;
             return;
-        } else if (D_00720BE0.open != 1 && pct < 0x5F) {
+        } else if (gMenu.open != 1 && pct < 0x5F) {
             if (--g->unkB2 <= 0) {
                 goto close;
             }
@@ -1018,7 +993,7 @@ void close_status_menu(void) {
     MapScreen *m;
     s32 k = gGame.playerNo;
 
-    m = &D_00720BE0;
+    m = &gMenu;
     gPlayers[k].status &= ~0x8000;
     switch (m->open) {
     case 0:

@@ -4108,7 +4108,7 @@ game	006A6620	57	Map_LoadFile	C
 game	006A6710	183	open_map_view	C	6A6620 6A69F0 540A10 6A8860 6A8970 6A89C0 6A5A30
 game	006A69F0	219	initialize_map_texture_three_palettes	left	6A9550 6A95D0
 game	006A6D60	127	center_map_view_on_player	C	6A89C0
-game	006A6F60	70	project_player_to_map_view	C	
+game	006A6F60	70	MapView_ProjectPlayer	C	
 game	006A7080	60	project_integer_world_xz	C	
 game	006A7170	5	flAdjustScreen	C	
 game	006A7190	3	set_item_icon_palette	C	
@@ -4117,9 +4117,9 @@ game	006A71B0	5	get_item_icon_row	C
 game	006A71D0	64	append_consecutive_item_icon_uploads	C	6A7190 6A7170 6A71A0 6A71B0 6A8FA0
 game	006A72D0	5	get_file_icon_row	C	
 game	006A72F0	28	append_file_icon_sprite	C	6A72D0 6A92A0
-game	006A7360	542	func_006A7360	left	540A10 6A71A0 6AB470 6A7190 6A7170 6A9620
+game	006A7360	542	Map_DrawFloor	C	540A10 6A71A0 6AB470 6A7190 6A7170 6A9620
 game	006A7BE0	94	list_room_map_parts	C	6A8860
-game	006A7D60	668	func_006A7D60	left	6AB470 6AB240
+game	006A7D60	668	Map_DrawDoors	C	6AB470 6AB240
 game	006A87D0	6	find_npc_floor	C	6A8860
 game	006A87F0	27	find_next_map_view	C	
 game	006A8860	66	find_floor_of_room	left	
@@ -4221,7 +4221,7 @@ game	006B3000	127	combine_selected_items	C	5823A0 6B99B0 64C620 581560 5C15E0
 game	006B3200	52	find_next_listed_player	C	
 game	006B32D0	201	update_file_reader_page	C	6AEF40 6B6C00 6AE930 6B69D0
 game	006B3600	183	update_special_item_list_page	C	6AEF40 6AE930
-game	006B38E0	640	func_006B38E0	left	6AE930 6A6D60 6B95C0 6A87D0 540A10 6A87F0
+game	006B38E0	640	Map_RunScreen	C	6AE930 6A6D60 6B95C0 6A87D0 540A10 6A87F0
 game	006B42E0	72	draw_item_atlas_icon	C	
 game	006B4400	28	draw_item_icon_entry	C	6A71D0 6B42E0
 game	006B4470	306	func_006B4470	left	6B4400 6B4940
@@ -4250,7 +4250,7 @@ game	006B6C00	38	count_found_files	C	5409B0
 game	006B6CA0	149	setup_item_preview_model	C	5849B0 584A80 584B10 584BA0
 game	006B6F00	69	draw_item_screen_item_model	C	6B6CA0
 game	006B7020	171	Inventory_DrawVirusPercent	C	6A8A90 6B9650 636540
-game	006B72D0	1255	func_006B72D0	left	6A7360 6A8C90 6A7D60 6A7080 6A6F60 6B5B30 6B9650 6B5A20
+game	006B72D0	1255	Map_DrawScreen	C	6A7360 6A8C90 6A7D60 6A7080 6A6F60 6B5B30 6B9650 6B5A20
 game	006B8670	203	draw_special_item_list_page	C	6B5B30 6B9650 6AB9D0 6ABA20 6B5A20
 game	006B89A0	577	draw_options_screen	C	6B5B30 6B9650 6B5A20
 game	006B92B0	19	draw_menu_page_five	C	6B5B30 6B9650

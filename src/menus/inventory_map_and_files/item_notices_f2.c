@@ -53,7 +53,7 @@ typedef struct {
     u8 *entry;
 } ItemCellText;
 
-extern ScreenState D_00720BE0[];
+extern ScreenState gMenu[];
 extern u8 D_00723F94[];
 
 /* Online session (mode 1) only: removes the two lines it showed before, then shows two new ones, one naming the
@@ -277,7 +277,7 @@ void fill_item_cell_text(ItemSlot *slot, ItemCellText *out) {
    Called by the item confirm screens, the file pages menu, the room change and the font code.
    File 2 only. */
 void close_status_menu(void) {
-    ScreenState *m = D_00720BE0;
+    ScreenState *m = gMenu;
     s32 k = gGamePlayerNo[0];
 
     gPlayers[k].flags &= 0xBFFFFFFF;

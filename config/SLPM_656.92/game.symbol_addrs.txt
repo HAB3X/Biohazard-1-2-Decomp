@@ -2124,3 +2124,27 @@ Char_HeldAndDragged = 0x0061AF90; // type:func
 Char_HeldAndTakenAway = 0x0061EE60; // type:func
 // src: BEHAVIOUR moves a point from one place to another along a Hermite curve of start slope 0 and end slope 3
 Vec3_BlendSpeedingUp = 0x00639CF0; // type:func
+// src: BEHAVIOUR the room map file: Map_DrawFloor and list_room_map_parts add its offsets to it, as File 1 does with gOptions.mapBuf
+gMapFile = 0x0076A700;
+// src: BEHAVIOUR draws the rooms of a floor of gMapScreen.floors
+Map_DrawFloor = 0x006B6B00; // type:func
+// src: BEHAVIOUR Map_DrawScreen draws this list of sprites
+gMapSprites = 0x0073FC20;
+// src: BEHAVIOUR Map_DrawScreen draws this list when the map has several floors
+gMapFloorSprites = 0x0073FE00;
+// src: BEHAVIOUR Map_DrawScreen puts one of these in place of sprite 24, by the button setting
+gMapButtonIcons = 0x00740C48;
+// src: BEHAVIOUR Map_DrawScreen puts one of these in place of sprite 23, by the button setting
+gMapFloorButtonIcons = 0x00740C58;
+// src: BEHAVIOUR the two triangles Map_DrawScreen turns by our player's heading
+gMapArrow = 0x00740C70;
+// src: BEHAVIOUR Map_DrawScreen: the picture of each kind of position record
+gRecordIcons = 0x0024A238;
+// src: BEHAVIOUR page 2 of the menu: draws the floor shown (Map_DrawFloor, Map_DrawDoors), the players on it and the names
+Map_DrawScreen = 0x006C6DD0; // type:func
+// src: BEHAVIOUR draws the doors of the rooms seen, from the lists of get_or_mark_marker_group
+Map_DrawDoors = 0x006B74F0; // type:func
+// src: BEHAVIOUR page 2 of the menu: changes the floor, size and place of gMapDefinition by gMenu's buttons and sticks
+Map_RunScreen = 0x006C33A0; // type:func
+// src: TWIN built from the same source
+center_map_view_on_player = 0x006B6490; // type:func

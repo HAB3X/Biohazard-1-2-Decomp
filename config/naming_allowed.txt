@@ -1744,7 +1744,6 @@ project_and_emit_flat_sprite
 project_and_emit_gouraud_line
 project_and_emit_textured_sprite
 project_integer_world_xz
-project_player_to_map_view
 project_textured_triangle_packet
 publish_avatar_scale_and_root
 publish_base_lighting_block

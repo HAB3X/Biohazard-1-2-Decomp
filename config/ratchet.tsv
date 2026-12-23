@@ -198,9 +198,9 @@ src/menus/collection:f2	0	0	0	32	360	631	0	0	0	47	0	0	0	0	96	0	0	0	0	0
 src/menus/in_game	0	0	0	0	0	7	0	0	0	0	0	0	0	0	1	0	0	0	0	0
 src/menus/in_game:f1	0	0	0	0	0	0	0	0	0	4	0	0	0	0	0	0	0	0	0	0
 src/menus/in_game:f2	0	0	0	0	0	8	0	0	0	9	0	0	0	0	0	0	0	0	0	0
-src/menus/inventory_map_and_files	0	0	0	2	107	287	0	0	0	10	2	0	0	0	90	3	0	0	2	0
-src/menus/inventory_map_and_files:f1	0	0	0	39	45	337	0	0	0	23	0	0	0	0	122	0	0	0	2	0
-src/menus/inventory_map_and_files:f2	0	0	0	42	203	464	0	0	0	23	0	0	0	0	179	0	0	0	1	0
+src/menus/inventory_map_and_files	0	0	0	2	99	231	0	0	0	10	2	0	0	0	89	2	0	0	2	0
+src/menus/inventory_map_and_files:f1	0	0	0	39	45	331	0	0	0	21	0	0	0	0	122	0	0	0	2	0
+src/menus/inventory_map_and_files:f2	0	0	0	42	203	450	0	0	0	21	0	0	0	0	179	0	0	0	1	0
 src/menus/results	0	0	0	1	3	38	0	0	0	2	0	0	0	0	3	0	0	0	0	0
 src/menus/results:f1	0	0	0	1	1	50	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 src/menus/results:f2	0	0	0	1	4	81	0	0	0	4	0	0	0	0	4	0	0	0	0	0

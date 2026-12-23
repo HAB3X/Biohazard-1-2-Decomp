@@ -56,11 +56,11 @@ extern u8 *gMapDefinition;
 
 extern MapSeen gMapData;
 
-extern SoundTable *D_0076A700[];
+extern SoundTable *gMapFile[];
 extern u8 gOptionsRoom[];
 void decode_ff_xor_message_string(u8 *src, u8 *dst);
 
-extern MenuInput D_00720BE0;
+extern MenuInput gMenu;
 extern Ctrl gMenuPad;
 extern s16 D_00723EA0[];
 
@@ -393,8 +393,8 @@ void copy_map_room_name(void *dest) {
         out[0] = 0;
         return;
     }
-    entry = (u8 *)D_0076A700[0];
-    entry += D_0076A700[0]->entries;
+    entry = (u8 *)gMapFile[0];
+    entry += gMapFile[0]->entries;
     key = gOptionsRoom[0];
     while (entry[1] != key) {
         i++;
@@ -417,7 +417,7 @@ void copy_controller_to_menu_input_f2(void) {
     Ctrl *c;
     MenuInput *in;
 
-    in = &D_00720BE0;
+    in = &gMenu;
     c = &gMenuPad;
     D_00723EA0[0] = D_00491360[0];
     if (is_session_submode_1_or_2() == 1) {

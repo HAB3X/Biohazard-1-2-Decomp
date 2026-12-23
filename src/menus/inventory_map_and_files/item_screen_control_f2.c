@@ -98,7 +98,7 @@ static s32 end_item_command(void);
    File 2 only. */
 s32 update_item_screen(u8 *actor) {
     InvChar *c;
-    ItemMenuInput *in = &D_00720BE0;
+    ItemMenuInput *in = &gMenu;
     s32 ranBlocking = 0;
     u8 oldTarget;
     u8 kind;
@@ -440,7 +440,7 @@ static s32 end_item_command(void) {
    File 2 only. */
 s32 update_item_box_screen(u8 *actor) {
     InvChar *c;
-    ItemMenuInput *in = &D_00720BE0;
+    ItemMenuInput *in = &gMenu;
     u8 *table;
     s32 n;
     s32 sel;

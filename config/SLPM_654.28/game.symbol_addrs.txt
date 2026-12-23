@@ -6396,8 +6396,6 @@ open_map_view = 0x006A6710; // type:func guess
 initialize_map_texture_three_palettes = 0x006A69F0; // type:func guess
 // src: BEHAVIOUR sets the view's scale and origin from its map and centres it on our player
 center_map_view_on_player = 0x006A6D60; // type:func
-// src: BEHAVIOUR File 2 twin of project_actor_xz_to_selected_map_coordinates_candidate: writes the player's place on the view's map
-project_player_to_map_view = 0x006A6F60; // type:func
 // src: COMMUNITY unverified community label (probable)
 project_integer_world_xz = 0x006A7080; // type:func guess
 // src: COMMUNITY unverified community label (high)
@@ -6513,7 +6511,7 @@ is_countable_item = 0x006B4AE0; // type:func guess
 test_same_content_inventory_pair = 0x006B4B80; // type:func guess
 // src: BEHAVIOUR draws one button per action of an 0xFF-ended list with the action's label text
 draw_item_action_buttons = 0x006B5740; // type:func
-// src: BEHAVIOUR draws the item message text D_00720BE0.text for as long as its timer runs, then clears it
+// src: BEHAVIOUR draws the item message text gMenu.text for as long as its timer runs, then clears it
 draw_item_message = 0x006B5930; // type:func guess
 // src: BEHAVIOUR formats the string of the selected cell (unk3040 + 8) or D_0070DDE8 into D_007204E0; no caller found
 format_selected_item_text = 0x006B59B0; // type:func
@@ -6529,7 +6527,7 @@ draw_menu_page = 0x006B9450; // type:func guess
 register_menu_draw = 0x006B95C0; // type:func guess
 // src: BEHAVIOUR the matching unregister: clears gMenuDrawRegistered and unregisters draw_menu_page
 unregister_menu_draw = 0x006B9610; // type:func
-// src: BEHAVIOUR draws n Sprite2 entries: a picture of the atlas D_006FE570, or a plain box when kind is not 0
+// src: BEHAVIOUR draws n Sprite2 entries: a picture of the atlas gMenuIcons, or a plain box when kind is not 0
 draw_ui_sprites = 0x006B9650; // type:func
 // src: BEHAVIOUR the record of the room's message file D_0023BFC4 whose first byte is the id (four records of 0x1084 bytes)
 find_room_message_block = 0x006B9860; // type:func
@@ -8513,7 +8511,7 @@ selected_cell_differs = 0x006B1CB0; // type:func
 draw_held_item_marker = 0x006B5440; // type:func
 // src: BEHAVIOUR fills the shared cell text D_007205E0 for the item and returns its description part
 get_item_cell_text = 0x006AEF10; // type:func
-// src: BEHAVIOUR clears the menu state D_00720BE0 and points gUiScreen and gMapDefinition at their areas; callers are game setup and message data
+// src: BEHAVIOUR clears the menu state gMenu and points gUiScreen and gMapDefinition at their areas; callers are game setup and message data
 init_in_game_menu = 0x006AC300; // type:func
 // src: BEHAVIOUR copies src[from..to) and decodes it with String_CopyInverted into the buffer
 decode_message_text_range = 0x006B6330; // type:func
@@ -8543,7 +8541,7 @@ setup_item_preview_model = 0x006B6CA0; // type:func
 open_found_file = 0x006B69D0; // type:func
 // src: BEHAVIOUR the same by the file's own number
 open_file_by_number = 0x006B6B20; // type:func
-// src: BEHAVIOUR copies the pad's buttons, repeats and both sticks into D_00720BE0 after swapping the two buttons of the layout
+// src: BEHAVIOUR copies the pad's buttons, repeats and both sticks into gMenu after swapping the two buttons of the layout
 copy_controller_to_menu_input = 0x006AC230; // type:func
 // src: BEHAVIOUR reads itmsg.dat, itmsg%03d.dat and spitem.dat into the item message buffers and the map; State comes from gGame flags
 load_item_message_files = 0x006AB4E0; // type:func
@@ -9370,3 +9368,29 @@ gBittenFromBehindMotions = 0x006DD760;
 gBitePattern = 0x006DD1C0;
 // src: BEHAVIOUR action 5, step 16: a held character is hurt in the order gBitePattern gives
 Char_BittenByPattern = 0x006178C0; // type:func
+// src: BEHAVIOUR draws the rooms of a floor of gMapScreen.floors
+Map_DrawFloor = 0x006A7360; // type:func
+// src: BEHAVIOUR pictures of the menu: texture, place and size (Map_DrawScreen, draw_ui_sprites)
+gMenuIcons = 0x006FE570;
+// src: BEHAVIOUR Map_DrawScreen draws this list of sprites
+gMapSprites = 0x006FEE10;
+// src: BEHAVIOUR Map_DrawScreen draws this list when the map has several floors
+gMapFloorSprites = 0x006FEFF0;
+// src: BEHAVIOUR Map_DrawScreen puts one of these in place of sprite 24, by the button setting
+gMapButtonIcons = 0x006FFE38;
+// src: BEHAVIOUR Map_DrawScreen puts one of these in place of sprite 23, by the button setting
+gMapFloorButtonIcons = 0x006FFE48;
+// src: BEHAVIOUR the two triangles Map_DrawScreen turns by our player's heading
+gMapArrow = 0x006FFE60;
+// src: BEHAVIOUR Map_DrawScreen: the picture of each kind of position record
+gRecordIcons = 0x0023B230;
+// src: BEHAVIOUR the menu's state (UiScreen); gUiScreen points here
+gMenu = 0x00720BE0;
+// src: BEHAVIOUR page 2 of the menu: draws the floor shown (Map_DrawFloor, Map_DrawDoors), the players on it and the names
+Map_DrawScreen = 0x006B72D0; // type:func
+// src: BEHAVIOUR draws the doors of the rooms seen, from the lists of get_or_mark_marker_group
+Map_DrawDoors = 0x006A7D60; // type:func
+// src: TWIN as in File 2
+MapView_ProjectPlayer = 0x006A6F60; // type:func
+// src: BEHAVIOUR page 2 of the menu: changes the floor, size and place of gMapDefinition by gMenu's buttons and sticks
+Map_RunScreen = 0x006B38E0; // type:func

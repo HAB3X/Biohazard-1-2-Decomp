@@ -41,7 +41,7 @@ typedef struct {
 /* Queues an item icon's texture upload, then draws it as one textured sprite; shift scales the sprite width. */
 u32 *append_item_icon_sprite(ItemIcon *icon, u32 *p, u32 src, s32 shift);
 
-extern u8 D_00720BE0[];
+extern u8 gMenu[];
 
 s32 move_bounded_byte_cursor(UiScreen *s, u8 *cur, s32 limit);
 
@@ -235,7 +235,7 @@ s32 close_menu_if_not_usable(void) {
 /* Draws the player status screen: rebuilds its list and draws the page the screen is on.
    Both games. */
 void update_item_page(void) {
-    u8 *page = D_00720BE0;
+    u8 *page = gMenu;
     s32 i;
 
     if (close_menu_if_not_usable() != 1) {

@@ -115,7 +115,7 @@ void cycle_ui_subpage(void);
 void draw_menu_border(void);
 void func_006AD960(UiScreen *s, u8 player, s32 a);
 void func_006B1D00(void);
-void func_006B38E0(void);
+void Map_RunScreen(void);
 void SuspendScreen_Run(void);
 void hide_virus_meter(void);
 extern s32 D_00281DB4[];    /* 0 when the display draws half the lines */
@@ -152,8 +152,8 @@ extern u8 D_00720BF0[];
 extern u8 D_00723D28[];
 extern u8 D_00723EE4[];
 extern u8 D_00723F9F[];
-extern s32 gSysDispAdjX;
-extern s32 gSysDispAdjY;
+extern s32 gSysDispAdjX[];
+extern s32 gSysDispAdjY[];
 extern u8 D_00720BC9[];     /* per player: the pose icon */
 extern s8 D_00720BCD[];     /* per player: the health level */
 extern s8 D_00720BD1[];     /* per player: the virus level */
@@ -281,7 +281,7 @@ extern void reload_map_if_loaded(void);
 extern u32 flPs2VIF1Control[];
 void draw_menu_backdrop(void);
 extern u8 D_00720910[];
-extern SpritePic D_006FE570[];
+extern SpritePic gMenuIcons[];
 s32 Sprite2D_DrawTexRectScreen();
 
 #ifdef VERSION_F2

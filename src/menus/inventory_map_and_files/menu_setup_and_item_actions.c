@@ -16,17 +16,7 @@
 #include "src/engine/memory_cards/save_work.h"
 #include "capcom/libc.h"
 #include "engine_drawing_decls.h"
-
-/* A 2D sprite (12 bytes): its picture (D_006FE570), or (kind not 0) a plain box. */
-typedef struct {
-    s16 id;             /* 0x0: in D_006FE570 */
-    s8 kind;            /* 0x2: 0 a picture, else a box */
-    s8 flip;            /* 0x3: mirrored */
-    s16 x;
-    s16 y;
-    s16 w;
-    s16 h;
-} Sprite2;
+#include "menus_inventory_map_and_files_types.h"
 
 
 typedef struct {
@@ -39,7 +29,7 @@ extern u8 gPlayers[0x8800];
 #else
 extern u8 gPlayers[0x8700];
 #endif
-extern u8 D_00720BE0[0x3444];
+extern u8 gMenu[0x3444];
 extern u8 *gMapDefinition;
 extern u8 gPositionRecords[0x200];
 extern u8 (*D_006FFEB0[])(DrawObjFull *o, s32 a);
@@ -49,7 +39,7 @@ void String_CopyInverted();
 /* Clears a work area and resets the pointers and flags of the first player's state.
    Both games. */
 void init_in_game_menu(void) {
-    memset(D_00720BE0, 0, sizeof(D_00720BE0));
+    memset(gMenu, 0, sizeof(gMenu));
     D_00720890[0] = 0;
     gGame.unk63 = 1;
     gGame.unkBC = 1;
@@ -82,7 +72,7 @@ void register_menu_draw(void) {
 
 /* Draws n sprites in color.
    Both games. */
-void draw_ui_sprites(Sprite2 *s, s32 n, u32 color) {
+void draw_ui_sprites(UiSprite *s, s32 n, u32 color) {
     /* match: the loop is written with gotos because that form compiles to the original. */
     u32 tex;
     MenuSpriteBox b;
@@ -96,8 +86,8 @@ void draw_ui_sprites(Sprite2 *s, s32 n, u32 color) {
     goto test;
 loop: {
     if (s->kind == 0) {
-        d = &D_006FE570[s->id];
-        tex = ((u32 *)D_00720BE0)[d->tex + 0x32D4 / 4];
+        d = &gMenuIcons[s->id];
+        tex = ((u32 *)gMenu)[d->tex + 0x32D4 / 4];
         qp = &q;
         if (tex != 0) {
             set_blend_mode(4, 5);

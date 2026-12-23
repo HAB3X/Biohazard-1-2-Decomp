@@ -2913,7 +2913,7 @@ clear_text_window = 0x006BB2D0; // type:func
 set_window_text_jp = 0x006BB400; // type:func
 func_006ABD70 = 0x006BB550; // type:func
 draw_message_subtitle = 0x006BB7E0; // type:func guess
-// src: BEHAVIOUR clears the menu state D_00720BE0 and points gUiScreen and gMapDefinition at their areas; callers are game setup and message data
+// src: BEHAVIOUR clears the menu state gMenu and points gUiScreen and gMapDefinition at their areas; callers are game setup and message data
 init_in_game_menu = 0x006BBAC0; // type:func
 reset_ui_state_for_previous_subpage = 0x006BBB30; // type:func
 cycle_ui_subpage = 0x006BBB80; // type:func guess
@@ -2992,7 +2992,7 @@ draw_held_item_marker = 0x006C4FC0; // type:func
 draw_item_counts = 0x006C5030; // type:func
 // src: BEHAVIOUR draws one button per action of an 0xFF-ended list with the action's label text
 draw_item_action_buttons = 0x006C52C0; // type:func
-// src: BEHAVIOUR draws the item message text D_00720BE0.text for as long as its timer runs, then clears it
+// src: BEHAVIOUR draws the item message text gMenu.text for as long as its timer runs, then clears it
 draw_item_message = 0x006C54F0; // type:func guess
 // src: BEHAVIOUR formats the string of the selected cell (unk3040 + 8) or D_0070DDE8 into D_007204E0; no caller found
 format_selected_item_text = 0x006C5570; // type:func
@@ -3013,7 +3013,6 @@ count_found_files = 0x006C67B0; // type:func
 draw_item_screen_item_model = 0x006C6A10; // type:func
 // src: BEHAVIOUR descriptions of both versions: draws the selected (File 2: local) player's virus percentage as sprite digits unless flag 0x1000 is set
 Inventory_DrawVirusPercent = 0x006C6B20; // type:func
-func_006B72D0 = 0x006C6DD0; // type:func
 // src: BEHAVIOUR names and descriptions come from SpecialItem_CopyName and func_006ABA20, which read the special item messages D_0023BFD0 (spitem.dat)
 draw_special_item_list_page = 0x006C81E0; // type:func
 draw_menu_page_five = 0x006C8DE0; // type:func
@@ -3025,7 +3024,7 @@ draw_menu_page = 0x006C8FA0; // type:func guess
 register_menu_draw = 0x006C9110; // type:func guess
 // src: BEHAVIOUR the matching unregister: clears gMenuDrawRegistered and unregisters draw_menu_page
 unregister_menu_draw = 0x006C9160; // type:func
-// src: BEHAVIOUR draws n Sprite2 entries: a picture of the atlas D_006FE570, or a plain box when kind is not 0
+// src: BEHAVIOUR draws n Sprite2 entries: a picture of the atlas gMenuIcons, or a plain box when kind is not 0
 draw_ui_sprites = 0x006C91A0; // type:func
 // src: BEHAVIOUR the record of the room's message file D_0023BFC4 whose first byte is the id (four records of 0x1084 bytes)
 find_room_message_block = 0x006C93B0; // type:func
@@ -3580,7 +3579,7 @@ D_006FE340 = 0x0073F100;
 D_006FE4E0 = 0x0073F2F0;
 D_006FE508 = 0x0073F318;
 D_006FE509 = 0x0073F319;
-D_006FE570 = 0x0073F380;
+gMenuIcons = 0x0073F380;
 D_006FE9F0 = 0x0073F800;
 D_006FEA80 = 0x0073F890;
 D_006FEAD0 = 0x0073F8E0;
@@ -3884,7 +3883,7 @@ D_00720BA1 = 0x00767211;
 D_00720BA2 = 0x00767212;
 D_00720BA3 = 0x00767213;
 D_00720BA4 = 0x00767214;
-D_00720BE0 = 0x00767250;
+gMenu = 0x00767250;
 D_00720BE1 = 0x00767251;
 D_00720BE2 = 0x00767252;
 // src: BEHAVIOUR files_and_map.c comment: the menu page that is open (4: the options screen); QuestNet_IsRunning compares it with 4
@@ -5776,7 +5775,7 @@ copy_map_room_name = 0x006BB4C0; // type:func
 Char_PlayVoiceStream = 0x006BC750; // type:func
 // src: BEHAVIOUR finds the first <xy> tag equal to the tag, copies the text after it to out and ends the text there
 split_text_at_tag = 0x006BC7B0; // type:func
-// src: BEHAVIOUR File 2 twin: copies the local player's buttons, repeats and sticks into D_00720BE0
+// src: BEHAVIOUR File 2 twin: copies the local player's buttons, repeats and sticks into gMenu
 copy_controller_to_menu_input_f2 = 0x006BBA00; // type:func
 // src: BEHAVIOUR File 2 twin of clear_position_records: memset of the position records
 clear_position_records_f2 = 0x006C9550; // type:func

@@ -63,7 +63,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `load_loading_message` | Points the load message area (D_0023BFC8) at the room's dlmsg%03d.dat (1 to 0x2000 bytes, from the disc or the scenario archive) in mode 0, or at the room's ... |
 | `clear_text_window` | Clears the text window |
 | `copy_controller_to_menu_input` | copy_controller_to_menu_input: copy controller to menu state |
-| `reset_ui_state_for_previous_subpage` | In modes 0 to 2 (D_00723F9F): clears the first four bytes and byte 0x33B4 of the menu state (D_00720BE0) |
+| `reset_ui_state_for_previous_subpage` | In modes 0 to 2 (D_00723F9F): clears the first four bytes and byte 0x33B4 of the menu state (gMenu) |
 | `func_006AC490` | Whether a menu page is open: never while gGame.unk63 is 0, and the page with state 2 only when gGame.unk1E is set |
 | `Menu_IsOptionsPageOpen` | Whether the options screen is the open menu page |
 | `hide_virus_meter` | Hides the virus meter: unregisters its draw callback and clears its two state flags |
@@ -225,8 +225,8 @@ Drafts that do not match the game yet: `append_item_icon_sprite`.
 | `set_item_icon_palette` | Sets the palette choice for item message packets |
 | `set_item_icon_color` | Sets the colour word for item message packets |
 | `get_item_icon_row` | Returns the address of row y of a texture's pixels |
-| `Identity` | Returns its argument unchanged |
 | `append_consecutive_item_icon_uploads` | Adds the packets for a run of item icons to the item message, one after the other |
+| `Map_DrawFloor` | Draws floor `floor` of the map at (x, y), its rooms' sizes times `scale` (`size` is not used): the rooms seen, the one we are in lit, and the others when the ... |
 
 ### [item_message_files_f1.c](item_message_files_f1.c)
 
@@ -330,7 +330,7 @@ Drafts that do not match the game yet: `store_item_in_free_slot`, `update_item_s
 |---|---|
 | `setup_image_packet_buffers` | Lays out the map screen's picture upload buffer from `base`: two GS packet lists (one per display buffer) that upload the picture's colour tables, whose alpha ... |
 | `setup_file_image_packet_buffers` | The same for the file screen's picture: its sizes, the halved palette alpha and the two packet lists; returns the first free address after the buffer, aligned ... |
-| `project_player_to_map_view` | Puts player's place on the view's map in out (x, y); 0 when no map is loaded or the map is not placed |
+| `MapView_ProjectPlayer` | Puts player's place on the view's map in out (x, y); 0 when no map is loaded or the map is not placed |
 | `cycle_ui_subpage` | Steps the current sub-page forward (input 1) or back (input 2) with wrap-around over 0..2: remembers the old page, resets the state of the page it leaves, ... |
 | `show_local_player_obtained_item_text` | Shows the "obtained &lt;item>" line, centred, when the item went to the local player |
 | `draw_item_atlas_icon` | Draws one icon of the item atlas (five icons per row, 0x30 pixels each) from the icon id, n cells wide, at (x, y); mode 1 draws it fully opaque white, any ... |
@@ -357,6 +357,25 @@ Drafts that do not match the game yet: `store_item_in_free_slot`, `update_item_s
 | Function | What it does |
 |---|---|
 | `draw_menu_page` | Every frame while the menu is open: draws the backdrop (not on page 5), loads the four textures (resources 0x2600 to 0x2603) and, once all are there, draws the ... |
+
+### [map_doors_draw.c](map_doors_draw.c)
+
+| Function | What it does |
+|---|---|
+| `Map_DrawDoors` | Draws the doors of the rooms seen on floor `floor` of the map, whose corner is at (x, y), its size times `scale` (`size` is not used) |
+
+### [map_screen_control.c](map_screen_control.c)
+
+| Function | What it does |
+|---|---|
+| `stick_speed` | How fast a stick moves the map |
+| `Map_RunScreen` | Runs the map screen, a frame: the buttons change the floor or the level and close it, one stick changes its size and the other moves it, not further than its ... |
+
+### [map_screen_draw.c](map_screen_draw.c)
+
+| Function | What it does |
+|---|---|
+| `Map_DrawScreen` | Draws the map screen, a frame: the lines through its middle, the floor shown with its doors and the icons on it, our player's arrow when it is on that floor, ... |
 
 ### [map_screen_loading_f2.c](map_screen_loading_f2.c)
 

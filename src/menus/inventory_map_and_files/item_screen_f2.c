@@ -371,7 +371,7 @@ void update_file_pages_menu(void) {
     UiScreen *list2;
     u8 *row2;
     UiScreen *list;
-    ItemMenuInput *menu = &D_00720BE0;
+    ItemMenuInput *menu = &gMenu;
 
     if (close_menu_if_not_usable() != 1) {
         if (menu->step == 1 || menu->step == 2) {
