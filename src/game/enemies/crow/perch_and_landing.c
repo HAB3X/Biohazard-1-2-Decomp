@@ -268,7 +268,7 @@ void Crow_WaitReleaseTakeOff(Thing *t) {
             t->visible = 1;
             t->timer1 = 10;
             flag = t->params[5];
-            if (!CrowFlagBit(gEventFlags[flag >> 5], 1 << (flag & 0x1F))) {
+            if (!CrowFlagBit(gWorldState.flagBanks[6][flag >> 5], 1 << (flag & 0x1F))) {
                 EvFlag_PutAsOurs(flag, 1);
             }
             Crow_SetMotion(t, 7, 20.0f);

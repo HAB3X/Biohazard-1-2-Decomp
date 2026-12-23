@@ -3,6 +3,7 @@
    code_entry_menus_f1.c), what touching a door or pick-up does, and a job that gives a player an event. */
 
 #include "common.h"
+#include "world_state.h"
 #include "thing.h"
 #include "gamedecl.h"
 #include "item.h"
@@ -175,28 +176,28 @@ void Zone_OnDoorTouched(ContactProxy *p) {
             }
             goto enter;
         }
-        if (D_004747C1[p->slot][0] == 0 && !(gRoomState[gOptionsRoom[0]][2] & (1 << p->slot))) {
+        if (D_004747C1[p->slot][0] == 0 && !(gWorldState.rooms[gOptionsRoom[0]][2] & (1 << p->slot))) {
         enter:
         a->unkAD0 = p->slot;
         if (p->kind == 5) {
             if (a->player == gGamePlayerNo[0] && p->mode == 0 && D_004747C1[p->slot][0] == 0
-                && !(gRoomState[gOptionsRoom[0]][3] & (1 << p->slot))) {
+                && !(gWorldState.rooms[gOptionsRoom[0]][3] & (1 << p->slot))) {
                 a->doorPending = 1;
                 a->unkAD0 = p->slot;
                 a->unkAD1 = p->id;
                 a->unkAB9 = D_0023A8F0[p->door] + 0x18;
-                if (!(gRoomState[gOptionsRoom[0]][5] & (1 << p->slot))) {
+                if (!(gWorldState.rooms[gOptionsRoom[0]][5] & (1 << p->slot))) {
                     FlagWord_SetTold(gOptionsRoom[0], p->slot, 3);
                 }
                 D_00476DC5[gGamePlayerNo[0]] = 1;
                 if (is_locally_controlled_actor(a) != 0) {
-                    gRoomState[gOptionsRoom[0]][1] |= (u16)(1 << p->slot);
+                    gWorldState.rooms[gOptionsRoom[0]][1] |= (u16)(1 << p->slot);
                 }
                 goto place;
             }
             return;
         }
-        if (gRoomState[gOptionsRoom[0]][0] & (1 << p->slot)) {
+        if (gWorldState.rooms[gOptionsRoom[0]][0] & (1 << p->slot)) {
             if (p->mode != 0) {
                 a->unkAB9 = 0;
             } else {
@@ -209,14 +210,14 @@ void Zone_OnDoorTouched(ContactProxy *p) {
                         a->doorPending = 1;
                         p->hp = 0xC8;
                         if (is_locally_controlled_actor(a) != 0) {
-                            gRoomState[gOptionsRoom[0]][1] |= (u16)(1 << p->slot);
+                            gWorldState.rooms[gOptionsRoom[0]][1] |= (u16)(1 << p->slot);
                         }
                         ItemMenu_CloseStatus();
                     } else if (p->item == held) {
                         if (is_locally_controlled_actor(a) != 0) {
                             RoomCamera_SetOverride(1);
                             TimedText_ShowMode2Delayed(2, 0x28, 0x3C);
-                            gRoomState[gOptionsRoom[0]][1] |= (u16)(1 << p->slot);
+                            gWorldState.rooms[gOptionsRoom[0]][1] |= (u16)(1 << p->slot);
                         }
                         a->unkAB9 = D_0023A8F0[p->door] + 3;
                         a->doorPending = 1;
@@ -230,7 +231,7 @@ void Zone_OnDoorTouched(ContactProxy *p) {
                 }
                 case 6:
                     if (p->hp != 0) {
-                        if (!(gRoomState[gOptionsRoom[0]][5] & (1 << p->slot))) {
+                        if (!(gWorldState.rooms[gOptionsRoom[0]][5] & (1 << p->slot))) {
                             p->hp -= Lockpick_RollProgress(p->power, a->unkC82);
                         }
                         if (p->hp <= 0) {
@@ -250,7 +251,7 @@ void Zone_OnDoorTouched(ContactProxy *p) {
                 default:
                     if (is_locally_controlled_actor(a) != 0) {
                         RoomCamera_SetOverride(1);
-                        gRoomState[gOptionsRoom[0]][1] |= (u16)(1 << p->slot);
+                        gWorldState.rooms[gOptionsRoom[0]][1] |= (u16)(1 << p->slot);
                     }
                     if (p->item == -2) {
                         if (is_locally_controlled_actor(a) != 0) {
@@ -265,7 +266,7 @@ void Zone_OnDoorTouched(ContactProxy *p) {
                                 TimedText_ShowMode0Delayed(p->text, 0x14, 0x28, 3);
                             }
                             RoomCamera_SetOverride(1);
-                            gRoomState[gOptionsRoom[0]][1] |= (u16)(1 << p->slot);
+                            gWorldState.rooms[gOptionsRoom[0]][1] |= (u16)(1 << p->slot);
                         }
                     }
                     a->doorPending = 1;
@@ -282,9 +283,9 @@ void Zone_OnDoorTouched(ContactProxy *p) {
         case 0:
             if (is_locally_controlled_actor(a) != 0) {
                 RoomCamera_SetOverride(1);
-                gRoomState[gOptionsRoom[0]][1] |= (u16)(1 << p->slot);
+                gWorldState.rooms[gOptionsRoom[0]][1] |= (u16)(1 << p->slot);
             }
-            if (gRoomState[gOptionsRoom[0]][3] & (1 << p->slot)) {
+            if (gWorldState.rooms[gOptionsRoom[0]][3] & (1 << p->slot)) {
                 a->unkAB9 = D_0023A8F0[p->door] + 0x27;
                 told = 1;
                 if (is_locally_controlled_actor(a) != 0) {
@@ -299,7 +300,7 @@ void Zone_OnDoorTouched(ContactProxy *p) {
         case 1:
             if (is_locally_controlled_actor(a) != 0) {
                 RoomCamera_SetOverride(1);
-                gRoomState[gOptionsRoom[0]][1] |= (u16)(1 << p->slot);
+                gWorldState.rooms[gOptionsRoom[0]][1] |= (u16)(1 << p->slot);
             }
             a->walkOn = 168.0f;
             told = 1;
@@ -319,7 +320,7 @@ void Zone_OnDoorTouched(ContactProxy *p) {
         case 3:
             if (is_locally_controlled_actor(a) != 0) {
                 RoomCamera_SetOverride(1);
-                gRoomState[gOptionsRoom[0]][1] |= (u16)(1 << p->slot);
+                gWorldState.rooms[gOptionsRoom[0]][1] |= (u16)(1 << p->slot);
             }
             a->walkOn = 168.0f;
             told = 1;
@@ -350,7 +351,7 @@ void Zone_OnDoorTouched(ContactProxy *p) {
         a->atDoor = 0;
         a->unkAD0 = p->slot;
         a->unkAD1 = p->id;
-        if (gRoomState[gOptionsRoom[0]][0] & (1 << p->slot)) {
+        if (gWorldState.rooms[gOptionsRoom[0]][0] & (1 << p->slot)) {
             a->unkAB9 = D_0023A8F0[p->door] + 5;
         } else {
             a->unkAB9 = D_0023A8F0[p->door] + 1;
@@ -367,14 +368,14 @@ void Zone_OnDoorTouched(ContactProxy *p) {
         case 1:
             break;
         case 0:
-            if (gRoomState[gOptionsRoom[0]][0] & (1 << p->slot)) {
+            if (gWorldState.rooms[gOptionsRoom[0]][0] & (1 << p->slot)) {
                 a->unkAB9 = D_0023A8F0[p->door] + 0x27;
             } else {
                 switch (p->mode) {
                 case 0:
-                    if (gRoomState[gOptionsRoom[0]][2] & (1 << p->slot)) {
+                    if (gWorldState.rooms[gOptionsRoom[0]][2] & (1 << p->slot)) {
                         a->unkAB9 = 7;
-                    } else if (gRoomState[gOptionsRoom[0]][3] & (1 << p->slot)) {
+                    } else if (gWorldState.rooms[gOptionsRoom[0]][3] & (1 << p->slot)) {
                         a->unkAB9 = D_0023A8F0[p->door] + 0x27;
                     } else {
                         a->unkAB9 = D_0023A8F0[p->door] + 1;
@@ -450,7 +451,7 @@ void Job_GiveEventToPlayer(Job *j) {
     u32 bit;
     DrawObjFull *p;
 
-    if (gEventFlags[2] & 0x8000) {
+    if (gWorldState.flagBanks[6][2] & 0x8000) {
         Job_Clear(j);
         return;
     }
@@ -461,7 +462,7 @@ void Job_GiveEventToPlayer(Job *j) {
             PlayerFlag_Put(0x85, 1, 0);
             bit = j->args[2];
             who = 1;
-            D_0048ACD0[bit >> 5] |= 1 << (bit & 0x1F);
+            gWorldState.flagBanks[3][bit >> 5] |= 1 << (bit & 0x1F);
         }
     } else {
         for (i = 1; i < 3; i++) {

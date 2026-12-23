@@ -269,7 +269,7 @@ Drafts that do not match the game yet: `ScriptOp_MoveEnemySetToPlayer`.
 | `Script_ClearGridFlag10` | Script command: clears flag 0x10 on the active room object with the given id; returns 0 |
 | `Script_ClearGridFlag40` | Script command: clears flag 0x40 on the active room object with the given id; returns 0 |
 | `script_op_condition_use_counter` | Room script command, condition consume session counter |
-| `Scr_IfFlagPair` | Script condition on a pair of flag banks (gWorldState and D_0048ACD0): with the second word set both bits must be set and clear respectively to continue, ... |
+| `Scr_IfFlagPair` | Script condition on a pair of flag banks (gWorldState and gWorldState.flagBanks[3]): with the second word set both bits must be set and clear respectively to ... |
 | `f2_func_00671430` | Script command: sets the given bit of the upper scene render mask |
 | `Scr_SetDoorStandPoint` | Script op: sets where a player stands to go through a door (0xABC) and the heading for it (0xAC8); player 4 means our own |
 | `Scr_IfTimerRunning` | Script condition: passes when the running bit of timer +0 (gTimerRunningBits) is as the word at +4 says; otherwise, and for a number from 0x200 on, skips the ... |
@@ -352,7 +352,7 @@ Drafts that do not match the game yet: `func_0066B860`, `Script_SetPlayerRow`, `
 | `script_op_set_global_byte_4bae89_bit1` | Script command: sets bit 0 of the byte at 0x48C019; returns 0 |
 | `Script_ShowTimedText` | Script_ShowTimedText: room script command, halfword adapter 570120 |
 | `script_op_store_banked_halfword_4ba420` | Script command: stores a halfword in the banked table |
-| `Scr_ReleaseEnemyGroup` | Script op: enemy group args[0] back (its bit in gEnemyGroupsGone cleared; the marks of its enemies gone) |
+| `Scr_ReleaseEnemyGroup` | Script op: enemy group args[0] back (its bit in gWorldState.setFlags cleared; the marks of its enemies gone) |
 | `Script_PutBackItem` | Script_PutBackItem: room script command, resource two halfword adapter |
 | `Script_SetRoomVariantAndRefresh` | Script command: sets a room's variant and runs func_00825E30(2); returns 0 |
 | `func_006D0360` | Sends the actor's one-time event for the scenario and runs the handler for its current substate |
@@ -488,7 +488,7 @@ Drafts that do not match the game yet: `func_0066B860`, `Script_SetPlayerRow`, `
 | `Scr_NewModelCallbackTask` | Creates a callback task bound to the room script model named by args[0] (through the script's byte table at 0x8004), with the task's fields filled from the ... |
 | `script_op_if_mapped_item_present` | script_op_if_mapped_item_present: room script command, condition mapped resource presence |
 | `script_op_condition_use_counter` | Room script command, condition consume session counter |
-| `Scr_IfFlagPair` | Script condition on a pair of flag banks (gWorldState and D_0048ACD0): with the second word set both bits must be set and clear respectively to continue, ... |
+| `Scr_IfFlagPair` | Script condition on a pair of flag banks (gWorldState and gWorldState.flagBanks[3]): with the second word set both bits must be set and clear respectively to ... |
 | `Scr_RestartKind5ZoneFull` | Script op: like script_op_restart_kind5_zone with the full parameter set |
 | `script_op_if_any_player_out_of_game` | Room script command, condition any actor excluded predicate |
 | `Scr_IfPlayerCountInRoom` | Op 0x153 checks the number of characters in room args[0] |

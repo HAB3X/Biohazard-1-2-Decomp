@@ -2,6 +2,7 @@
 /* The phases that wait or finish (5, 6 and 7) and the room reload; see game_task.c for the list of phases. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "gamedecl.h"
 #include "object.h"
@@ -29,7 +30,7 @@
 void Room_Reload(void) {
     gOptions.unk10[2] = 1;
     Room_ClearWork();
-    gOptions.roomVariant = gRoomVariant[gOptions.room];
+    gOptions.roomVariant = gWorldState.roomVariant[gOptions.room];
     Room_ReloadResources();
     Room_FinishLoading();
     Camera_SetDefaults();
@@ -234,7 +235,7 @@ void GamePhase_ChangeRoom(void) {
         Room_ClearForLeaving();
         gOptions.scenario = gOptions.unk20;
         gOptions.room = gOptions.nextRoom;
-        gOptions.roomVariant = gRoomVariant[gOptions.nextRoom];
+        gOptions.roomVariant = gWorldState.roomVariant[gOptions.nextRoom];
         game->step++;
         break;
     case 3:

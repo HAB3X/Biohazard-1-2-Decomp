@@ -209,7 +209,7 @@ Each `#if` in the games' own code that asks about one release (not only about Fi
 | include/rusted_rods.h:20 | `#if defined(VERSION_F2) \|\| defined(VERSION_F1_PAL)` | File 1 PAL, File 2 JP, File 2 US, File 2 PAL | `pad44` |
 | include/severed_arms.h:10 | `#if defined(VERSION_F2) \|\| defined(VERSION_F1_PAL)` | File 1 PAL, File 2 JP, File 2 US, File 2 PAL | `pad0` |
 | include/ver.h:9 | `#elif defined(VERSION_F1_PAL) && defined(PAL_ENEMY_VER)` | File 1 PAL? | `#define VER(f1, f2) ((f1) > 0xB1C && (f1) < 0xD90 ? (f1) + 0` |
-| src/game/player/player_4.c:989 | `#ifdef VERSION_F2_PAL` | File 2 PAL | `state`, `operation`, `targetRoom`, `delaySeconds` |
+| src/game/player/player_4.c:990 | `#ifdef VERSION_F2_PAL` | File 2 PAL | `state`, `operation`, `targetRoom`, `delaySeconds` |
 
 ## Functions and tables for some regions only
 

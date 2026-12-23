@@ -5,6 +5,7 @@
 #define D_0023AE88_IS_ARRAY
 #define ROOM_ACTOR_ID_IS_INT
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "options.h"
 #include "game.h"
@@ -88,7 +89,6 @@ typedef struct {
 
 extern NpcRecord gNpcRecords[0x40];
 extern DrawObjFull gPlayers[];
-extern u32 gEventFlags[];
 extern NpcSpots D_006FB650;     /* the spots Npc_IsNearSpot checks */
 void ScriptedNpc_Update(Npc *n);
 
@@ -446,7 +446,7 @@ void Npc_StepScriptedJob(Npc *n) {
         break;
     case 6:
         Npc_WalkToScriptPosition(n, 1);
-        if (!(gRoomState[5][0] & 8)) {
+        if (!(gWorldState.rooms[5][0] & 8)) {
             Npc_SendActionToOthers(n, 1);
             Job_AdvanceNpcStep(n);
         } else if (Npc_IsAtScriptGoal(n, 1)) {
@@ -455,7 +455,7 @@ void Npc_StepScriptedJob(Npc *n) {
         break;
     case 7:
         start_scripted_motion(n, 1);
-        if (!(gRoomState[5][0] & 8)) {
+        if (!(gWorldState.rooms[5][0] & 8)) {
             Npc_SendActionToOthers(n, 1);
             Job_AdvanceNpcStep(n);
         } else if (test_actor_signed_fcc_equals_zero(n)) {
@@ -465,7 +465,7 @@ void Npc_StepScriptedJob(Npc *n) {
         break;
     case 8:
         NPC_WAKE(n);
-        if (!(gRoomState[5][0] & 8)) {
+        if (!(gWorldState.rooms[5][0] & 8)) {
             Job_AdvanceNpcStep(n);
         }
         break;
@@ -477,7 +477,7 @@ void Npc_StepScriptedJob(Npc *n) {
         break;
     case 10:
         Npc_WalkToScriptPosition(n, 2);
-        if (gEventFlags[0] & 0x2000) {
+        if (gWorldState.flagBanks[6][0] & 0x2000) {
             Job_AdvanceNpcStep(n);
         } else if (Npc_IsAtScriptGoal(n, 2)) {
             Job_AdvanceNpcStep(n);
@@ -485,7 +485,7 @@ void Npc_StepScriptedJob(Npc *n) {
         break;
     case 11:
         start_scripted_motion(n, 2);
-        if (gEventFlags[0] & 0x2000) {
+        if (gWorldState.flagBanks[6][0] & 0x2000) {
             Job_AdvanceNpcStep(n);
         } else if (test_actor_signed_fcc_equals_zero(n)) {
             Job_AdvanceNpcStep(n);
@@ -493,7 +493,7 @@ void Npc_StepScriptedJob(Npc *n) {
         break;
     case 12:
         NPC_WAKE(n);
-        if (gEventFlags[0] & 0x2000) {
+        if (gWorldState.flagBanks[6][0] & 0x2000) {
             Job_AdvanceNpcStep(n);
         }
         break;

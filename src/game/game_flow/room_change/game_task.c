@@ -236,5 +236,5 @@ void Players_RestoreRooms(void) {
             }
         }
     }
-    gOptions.roomVariant = gRoomVariant[gOptions.room];
+    gOptions.roomVariant = gWorldState.roomVariant[gOptions.room];
 }

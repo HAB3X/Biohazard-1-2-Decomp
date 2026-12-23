@@ -2,6 +2,7 @@
 /* Not sorted yet. */
 
 #include "common.h"
+#include "world_state.h"
 #include "object.h"
 #include "game.h"
 #include "job.h"
@@ -1026,7 +1027,7 @@ void CodeEntry_WriteGlyphs(Thing *t) {
 void Job_PlaySoundWhenFlagSet(Job *j) {
     switch (j->step) {
     case 0:
-        if (gEventFlags[0] & 0x8000) {
+        if (gWorldState.flagBanks[6][0] & 0x8000) {
             request_bank1_sound_no_owner(0, 0x38);
             j->step = 1;
         }

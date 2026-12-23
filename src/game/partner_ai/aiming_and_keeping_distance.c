@@ -33,7 +33,8 @@ s32 Partner_StepWalk(DrawObjFull *obj, s32 quick) {
         case 3:
         case 4:
         case 5:
-            if (find_single_cross_room_link_by_triplet(obj->room, gRoomVariant[obj->room], obj->nextPlace) != NULL) {
+            if (find_single_cross_room_link_by_triplet(obj->room, gWorldState.roomVariant[obj->room],
+                obj->nextPlace) != NULL) {
                 return 4;
             }
         }

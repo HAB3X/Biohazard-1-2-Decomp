@@ -2,6 +2,7 @@
 /* Scripted jobs of computer-run characters. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "thing.h"
 #include "object.h"
@@ -77,7 +78,7 @@ s32 test_character_one_present_in_room(Actor *t) {
     return 0;
 }
 
-/* 1 when the script position test passes, or when bit 3 of gEventFlags is set and bit 17 is clear.
+/* 1 when the script position test passes, or when bit 3 of gWorldState.flagBanks[6] is set and bit 17 is clear.
    File 1 only. */
 s32 test_near_position_or_event_flag8(Thing *t) {
     u32 v;
@@ -85,7 +86,7 @@ s32 test_near_position_or_event_flag8(Thing *t) {
     if (test_near_script_position(t) != 0) {
         return 1;
     }
-    v = gEventFlags[0];
+    v = gWorldState.flagBanks[6][0];
     if ((v & 8) && !(v & 0x20000)) {
         return 1;
     }

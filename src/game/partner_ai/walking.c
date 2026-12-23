@@ -188,7 +188,8 @@ s32 set_single_actor_navigation_destination(DrawObjFull *obj, f32 *pos, s32 room
         obj->moveWay = obj->unk1056;
         obj->navResult = 0;
         if (obj->room == gOptions.room) {
-            if (find_single_cross_room_link_by_triplet(obj->room, gRoomVariant[obj->room], obj->waitPlace) == NULL) {
+            if (find_single_cross_room_link_by_triplet(obj->room, gWorldState.roomVariant[obj->room],
+                obj->waitPlace) == NULL) {
                 copy_single_room_node_xyz(v, obj->room, obj->waitPlace);
                 turn = 0;
                 switch ((u8)obj->moveWay) {

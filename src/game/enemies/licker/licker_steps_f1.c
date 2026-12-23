@@ -5,6 +5,7 @@
    Which function runs each step is listed in licker.c. */
 
 #include "common.h"
+#include "world_state.h"
 #include "thing.h"
 #include "enemy.h"
 #include "game.h"
@@ -274,7 +275,7 @@ void Licker_WalkToGoalStep(Thing *t) {
             t->timer1++;
         }
         t->rot[1] += S16_ClampAbs((s16)Geom_HeadingTo(t->pos, t->goalPos) - t->rot[1], t->turnSpeed2);
-        if (!IsBitSet(gEventFlags[t->pickup >> 5], t->pickup & 0x1F)) {
+        if (!IsBitSet(gWorldState.flagBanks[6][t->pickup >> 5], t->pickup & 0x1F)) {
             Licker_PickIdleStep(t);
         }
         break;
@@ -319,7 +320,7 @@ void Licker_RestWhileFlagStep(Thing *t) {
             } else {
                 t->timer1 = 180 / gFrameStep;
             }
-            if (!IsBitSet(gEventFlags[t->pickup >> 5], t->pickup & 0x1F)) {
+            if (!IsBitSet(gWorldState.flagBanks[6][t->pickup >> 5], t->pickup & 0x1F)) {
                 Licker_PickIdleStep(t);
             }
         }

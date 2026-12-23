@@ -6,6 +6,7 @@
    the top of zombie.c. */
 
 #include "common.h"
+#include "world_state.h"
 #include "zombie_script_f1.h"
 #include "thing.h"
 #include "gamedecl.h"
@@ -134,7 +135,7 @@ void Zombie_MoveKind2(Thing *t) {
         t->unkD5B = 0;
     } else {
         t->unkD58 = i;
-        if (t->unkD5B != 0 || IsBitSet(gEventFlags[*ev >> 5], *ev & 0x1F)) {
+        if (t->unkD5B != 0 || IsBitSet(gWorldState.flagBanks[6][*ev >> 5], *ev & 0x1F)) {
             t->unkD5B = 1;
         } else {
             t->unkD5B = 0;

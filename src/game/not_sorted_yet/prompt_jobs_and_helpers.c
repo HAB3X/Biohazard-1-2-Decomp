@@ -220,7 +220,7 @@ void Job_AskThenSetThreeFlags(Job *j) {
         Prompt_ShowMessageAndConfirm(j->args[0], 1);
         break;
     case 2:
-        if (FlagTest(gEventFlags, 0x207) && !FlagTest(gEventFlags, j->args[1])) {
+        if (FlagTest(gWorldState.flagBanks[6], 0x207) && !FlagTest(gWorldState.flagBanks[6], j->args[1])) {
             EvFlag_PutAsOurs(j->args[1], 1);
         }
         D_48ACD0[(u32)j->args[2] >> 5] |= 1 << (j->args[2] & 0x1F);
@@ -534,7 +534,7 @@ void Job_OfferClaimedChoice(Job *j) {
         }
         break;
     case 5:
-        if (FlagTest(gEventFlags, j->args[0])) {
+        if (FlagTest(gWorldState.flagBanks[6], j->args[0])) {
             break;
         }
     case 6:
@@ -577,7 +577,7 @@ void Job_OfferItem135Use(Job *j) {
     case 1:
         switch (classify_timed_claim_slot_against_local(2)) {
         case 0:
-            if (FlagTest(gEventFlags, j->args[0])) {
+            if (FlagTest(gWorldState.flagBanks[6], j->args[0])) {
                 j->step = 5;
             } else {
                 j->step = 2;
@@ -808,7 +808,7 @@ void tick_prompt_with_flag64_completion(Job *j) {
     s32 id;
 
     Job_WaitIfPlayerBusy(j, 3, 1);
-    if (FlagTest(gEventFlags, j->args[1])) {
+    if (FlagTest(gWorldState.flagBanks[6], j->args[1])) {
         j->step = 2;
     }
     switch (j->step) {
@@ -894,7 +894,8 @@ u16 select_hit_response_motion(DrawObjFull *o,
 void Job_StepRoom18VisitGate(Job *j) {
     DrawObjFull *c = &gPlayers[j->player];
 
-    if ((gEventFlags[2] & 0x8000) || is_session_offline() == 1 || Char_IsOutOfGame(c, 0) != 0 || (c->status & 8)) {
+    if ((gWorldState.flagBanks[6][2] & 0x8000) || is_session_offline() == 1 || Char_IsOutOfGame(c, 0) != 0
+        || (c->status & 8)) {
         j->step = 3;
     }
     switch (j->step) {

@@ -2,6 +2,7 @@
 /* File 2's own functions of the engine section (no File 1 twin). Names marked as guesses in the symbol list; the rest
    keep their address names until someone works out what they do. */
 #include "common.h"
+#include "world_state.h"
 #include "vu0.h"
 #include "model.h"
 #include "options.h"
@@ -855,13 +856,13 @@ void WeaponSound_QueueBank(u8 *obj) {
 /* 1 when the actor's kind (byte 2) groups rooms and its room (byte 0x22) is in the same group as the room in view.
    File 2 only. */
 s32 Actor_InViewRoomGroup(u8 *actor) {
-    if (actor[2] == D_490C10[0] && D_490910[gOptionsRoom[0]] == D_490910[actor[0x22]]) {
+    if (actor[2] == gWorldState.type[0] && D_490910[gOptionsRoom[0]] == D_490910[actor[0x22]]) {
         return 1;
     }
-    if (actor[2] == D_490C10[1] && D_490A10[gOptionsRoom[0]] == D_490A10[actor[0x22]]) {
+    if (actor[2] == gWorldState.type[1] && D_490A10[gOptionsRoom[0]] == D_490A10[actor[0x22]]) {
         return 1;
     }
-    if (actor[2] == D_490C10[2] && D_490B10[gOptionsRoom[0]] == D_490B10[actor[0x22]]) {
+    if (actor[2] == gWorldState.type[2] && D_490B10[gOptionsRoom[0]] == D_490B10[actor[0x22]]) {
         return 1;
     }
     return 0;

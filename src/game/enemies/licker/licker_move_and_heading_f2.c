@@ -3,6 +3,7 @@
    movement, snapping onto its surface, hiding in some rooms and finding which way it faces. */
 
 #include "common.h"
+#include "world_state.h"
 #include "thing.h"
 #include "gamedecl.h"
 #include "options.h"
@@ -327,7 +328,7 @@ void Licker_HideInFlaggedRooms(Thing *t) {
     if (room < SCENARIO_SHOWDOWN_1 || room > SCENARIO_SHOWDOWN_3) {
         return;
     }
-    if (FlagTest(gEventFlags, gOptions.room)) {
+    if (FlagTest(gWorldState.flagBanks[6], gOptions.room)) {
         t->visible = 0;
     }
 }

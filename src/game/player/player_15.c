@@ -3,6 +3,7 @@
 /* Player. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "options.h"
 #include "task.h"
@@ -120,7 +121,8 @@ void Npcs_Draw(void) {
     s8 *held;
 
     for (o = gNpcList; o != NULL; o = o->next) {
-        if (o->active != 0 && o->visible != 0 && Zone_IsNearCamera(o->pos, 1) == 0 && D_0048AEA3[0] == 0) {
+        if (o->active != 0 && o->visible != 0 && Zone_IsNearCamera(o->pos, 1) == 0
+            && gWorldState.cameraSwitch[3] == 0) {
             o->draw(o);
             o->drawn = 1;
             if (o->held != 0xFF) {

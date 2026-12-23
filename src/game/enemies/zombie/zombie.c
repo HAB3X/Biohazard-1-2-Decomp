@@ -17,6 +17,7 @@
  *   jtbl_006E4C60   the steps of action 10 */
 
 #include "common.h"
+#include "world_state.h"
 #include "enemy_knock.h"
 #include "ver.h"
 #include "thing.h"
@@ -941,7 +942,7 @@ void Zombie_WaitForEventThenLeave(Thing *t) {
     t->enemyFlags |= 8;
     switch (t->act[2]) {
     case 0:
-        if (t->params[5] != 0 && BIT(gEventFlags, t->params[5])) {
+        if (t->params[5] != 0 && BIT(gWorldState.flagBanks[6], t->params[5])) {
             t->act[2] = 3;
             t->visible = 0;
             break;
@@ -956,7 +957,7 @@ void Zombie_WaitForEventThenLeave(Thing *t) {
         break;
     case 1:
         Actor_AdvanceMotionTracks(t, t->unkD0);
-        if (t->params[5] != 0 && BIT(gEventFlags, t->params[5])) {
+        if (t->params[5] != 0 && BIT(gWorldState.flagBanks[6], t->params[5])) {
             t->act[2]++;
             if (random_number(1) & 0xFFFF & 1) {
                 Zombie_SetMotionBlend(t, 0x25, 0);

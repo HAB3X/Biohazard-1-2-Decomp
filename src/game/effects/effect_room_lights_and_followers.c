@@ -3,6 +3,7 @@
    something or wait before they start. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "object.h"
 #include "enemy.h"
@@ -316,7 +317,7 @@ void Effect_RunOwnerEffectStep(Thing *t) {
 f32 Effect_ShowIfRoomAllows(Obj250L *e) {
     f32 h = D_006D8190[gOptionsRoom[0]];
 
-    if (gOptionsScenario[0] != 0x23 || (gGlobalFlags[0] & 0x40000) || h == 0.0f) {
+    if (gOptionsScenario[0] != 0x23 || (gWorldState.flagBanks[7][0] & 0x40000) || h == 0.0f) {
         e->visible = 0;
         e->act[0] = 2;
     } else {

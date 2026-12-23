@@ -177,7 +177,7 @@ s8 choose_weighted_admitted_room_node(DrawObjFull *obj, s32 not, s32 room, s32 c
     s32 list[128];
 
     clear_link_visits_and_occupancy(obj->kind);
-    off = get_single_resource_variant_or_minus_one(obj->room, gRoomVariant[obj->room]);
+    off = get_single_resource_variant_or_minus_one(obj->room, gWorldState.roomVariant[obj->room]);
     n = 0;
     total = 0;
     base = gPartnerRooms[room].places;

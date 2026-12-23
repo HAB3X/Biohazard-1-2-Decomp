@@ -2,6 +2,7 @@
 /* GAME.BIN (File 1 only): actor state ticks and script operations, addresses 0x662xxx to 0x692xxx. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "thing.h"
 #include "crow_actions.h"
@@ -38,7 +39,7 @@ void wait_global4_then_resolve_target_enqueue(Thing *t) {
         g->mode = 0;
         t->visible = 1;
     }
-    if (gEventFlags[0] & 4) {
+    if (gWorldState.flagBanks[6][0] & 4) {
         t->visible = 0;
         Switch_PlaceById(0, t);
         *(Vec3 *)t->pos = g->saved;

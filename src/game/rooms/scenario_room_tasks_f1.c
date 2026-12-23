@@ -13,6 +13,7 @@
    route functions in enemy_set_routes_f1.c). */
 
 #include "common.h"
+#include "world_state.h"
 #include "enemy_set_routes_wide.h"
 #include "gamedecl.h"
 #include "vu0.h"
@@ -252,13 +253,13 @@ void below_freezing_play_low_param_sound(ModelSoundJob *job) {
 void below_freezing_play_flag_sounds(ModelSoundJob *job) {
     PosPair pos = gBelowFreezingFlagSoundPos;
 
-    if (gEventFlags[0] & 0x40000) {
+    if (gWorldState.flagBanks[6][0] & 0x40000) {
         request_bank2_sound_remapped(NULL, 0x49);
     } else if (job->variant == 1) {
         reserve_room_sound_record(0x47, 0, 0, &pos.v[0].x);
     }
     if (job->variant == 2) {
-        if (gEventFlags[16] & 0x80000) {
+        if (gWorldState.flagBanks[6][16] & 0x80000) {
             reserve_room_sound_record(0x68, 0, 0, &pos.v[1].x);
         }
     }
@@ -288,7 +289,7 @@ void below_freezing_reserve_side_sound(ModelSoundJob *job) {
 /* Task step: waits for flag 0x100000 and then plays sound 0x20 of bank 1 and ends the task.
    File 1 only. */
 void below_freezing_wait_for_event_sound(void *task) {
-    if (gEventFlags[0] & 0x100000) {
+    if (gWorldState.flagBanks[6][0] & 0x100000) {
         request_bank1_sound_no_owner(NULL, 0x20);
         Task_Free(task);
     }

@@ -3,6 +3,7 @@
 /* Player. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "options.h"
 #include "game.h"
@@ -101,7 +102,7 @@ s32 Scr_IfPlayerTestF2(u32 *args) {
             }
             break;
         case 5:
-            if (p->kind + 1 == gEventFlagOwners[val]) {
+            if (p->kind + 1 == gWorldState.flagOwner[val]) {
                 hit = 1;
             }
             break;

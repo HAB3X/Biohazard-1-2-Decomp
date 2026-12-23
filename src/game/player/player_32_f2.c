@@ -2,6 +2,7 @@
 /* Player. */
 
 #include "common.h"
+#include "world_state.h"
 #include "actor_f2.h"
 #include "actorm.h"
 #include "effect.h"
@@ -701,7 +702,7 @@ void func_0065F590(s32 n, s8 answer, s8 request) {
 /* Clears the claim owner tables (File 1's initialize_claim_owner_arrays without the pending commands).
    File 2 only. */
 void Claim_ClearOwners(void) {
-    memset(gClaimHolders, 0xFF, sizeof(gClaimHolders));
+    memset(gWorldState.claimHolder, 0xFF, sizeof(gWorldState.claimHolder));
     memset(gClaimTimes, 0, sizeof(gClaimTimes));
     memset(gClaimCounts, 0, sizeof(gClaimCounts));
     memset(D_0048AE50, -1, sizeof(D_0048AE50));

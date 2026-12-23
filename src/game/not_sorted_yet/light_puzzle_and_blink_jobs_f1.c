@@ -157,7 +157,7 @@ void Job_RunLightPuzzle(MaskPuzzleTask *t) {
     if (D_00477970[gGamePlayerNo[0]].status & 0x20000) {
         t->step = 7;
     }
-    if (gEventFlags[2] & 0x40000000) {
+    if (gWorldState.flagBanks[6][2] & 0x40000000) {
         t->step = 0xC;
     }
     switch (t->step) {

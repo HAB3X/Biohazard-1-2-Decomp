@@ -37,7 +37,7 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `Results_AddToSystemSave` | Adds the finished game to the system save's results block (0 from the results after a game, 1 from the offline screens): its time, tallies and virus percent, ... |
 | `func_0034FD70` | 1 unless D_00389696 is set, stage 5 is chosen and player 1's hits there sum to exactly 1 |
 | `Score_CalcTotalF2` | File 2's version of Score_CalcTotal: facts worth 10 each, 100 instead of 500 for k 3 after an event, players down counted for its own stages, doubled by ... |
-| `Score_CalcScenarioF2` | File 2's version of Score_CalcScenario's score: facts worth 10 each, 100 instead of 500 for k 3 after an event, 10 a point of D_0049010C for k 6 to 8, doubled ... |
+| `Score_CalcScenarioF2` | File 2's version of Score_CalcScenario's score: facts worth 10 each, 100 instead of 500 for k 3 after an event, 10 a point of gWorldState.points for k 6 to 8, ... |
 | `get_hits_per_100_shots` | Player's hits per 100 shots over the sixteen stages (0 without shots) |
 | `CountShotsS16` | The player's shots over the sixteen stages, with a halfword counter |
 | `get_shot_tally_percents` | The player's eight unk900 tallies as percentages into out[1..7]; out[0] gets what is left of 100 |

@@ -17,6 +17,7 @@
  * and changes its motion is in src/game/enemies/alpha_hunter/alpha_hunter_choose_and_aim.c. */
 
 #include "common.h"
+#include "world_state.h"
 #include "thing.h"
 #include "enemy.h"
 #include "alpha_hunter.h"
@@ -566,7 +567,7 @@ void AlphaHunter_FadeOutAndRelocate(Thing *t) {
         t->visible = 0;
         if (gEnemySetTimer[t->set] == 0xFF) {
             record = Epp_LookUpRespawnPoint(t->room,
-                gRoomVariant[t->room], t->params[9]);
+                gWorldState.roomVariant[t->room], t->params[9]);
             if (record != NULL) {
                 gEnemySets[t->set].dead = 0;
                 gEnemySets[t->set].unk43[0] = record->unk1;
@@ -605,7 +606,7 @@ void AlphaHunter_WaitForEventFlag(Thing *t) {
         if (gEnemySets[t->set].released != 0) {
             t->timer1 = (s16)gEnemySets[t->set].startDelay * 60 / gFrameStep;
             sbit = t->params[5];
-            if (sbit == 0 || IsBitSet(gEventFlags[(u8)sbit >> 5], (u8)sbit & 0x1F)) {
+            if (sbit == 0 || IsBitSet(gWorldState.flagBanks[6][(u8)sbit >> 5], (u8)sbit & 0x1F)) {
                 t->act[2] = 3;
             } else {
                 t->act[2]++;
@@ -617,7 +618,7 @@ void AlphaHunter_WaitForEventFlag(Thing *t) {
     case 2:
         Actor_AdvanceMotionTracks(t, 1.0f);
         bit = t->params[5];
-        if (IsBitSet(gEventFlags[bit >> 5], bit & 0x1F)) {
+        if (IsBitSet(gWorldState.flagBanks[6][bit >> 5], bit & 0x1F)) {
             t->act[2]++;
         }
         break;

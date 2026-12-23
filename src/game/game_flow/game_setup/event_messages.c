@@ -5,6 +5,7 @@
    Msg_ShowNext. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "options.h"
 #include "game.h"
@@ -81,7 +82,7 @@ static s32 Msg_GetSpeaker(s32 kind) {
         if (gMsgWork.item < 0) {
             return 0;
         }
-        n = gEventFlagOwners[gMsgWork.item];
+        n = gWorldState.flagOwner[gMsgWork.item];
         if (n == 0) {
             return 0;
         }
@@ -94,7 +95,7 @@ static s32 Msg_GetSpeaker(s32 kind) {
         r = gPlayers[gGame.playerNo].character;
         break;
     case 3:
-        n = gEventFlagOwners[gMsgWork.item];
+        n = gWorldState.flagOwner[gMsgWork.item];
         if (n == 0) {
             r = gPlayers[gGame.playerNo].character;
         } else {

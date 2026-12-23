@@ -3,6 +3,7 @@
    action 4. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "enemy_knock.h"
 #include "gamedecl.h"
@@ -55,7 +56,7 @@ void RegisLicker_CollapseStep(Thing *t) {
         if (gOptionsScenario[0] == 2 && gOptionsScenario[1] == 0x23) {
             u8 id = t->params[0];
 
-            if (!MaskedBits(gEventFlags[id >> 5], 1 << (id & 0x1F))) {
+            if (!MaskedBits(gWorldState.flagBanks[6][id >> 5], 1 << (id & 0x1F))) {
                 EvFlag_PutAsOurs(id, 1);
             }
         }
@@ -127,7 +128,7 @@ void RegisLicker_FallToFloorStep(Thing *t) {
         t->act[2]++;
         RegisLicker_StartMotion(t, 0x12, 0.0f);
 #ifndef VERSION_F2
-        if (gOptionsScenario[0] == 2 && gOptionsScenario[1] == 0x23 && !(gEventFlags[9] & 0x4000)) {
+        if (gOptionsScenario[0] == 2 && gOptionsScenario[1] == 0x23 && !(gWorldState.flagBanks[6][9] & 0x4000)) {
             EvFlag_PutAsOurs(0x12E, 1);
         }
 #endif

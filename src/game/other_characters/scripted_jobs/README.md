@@ -43,7 +43,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `SetActorMode` | Unless the actor is held, moves it to a mode (restarting its actions if the mode changes) and shows it |
 | `test_character_one_present_in_room` | Tells whether an active player of kind 1 is in the same room as the actor and has none of the flags 0x1F0 |
-| `test_near_position_or_event_flag8` | 1 when the script position test passes, or when bit 3 of gEventFlags is set and bit 17 is clear |
+| `test_near_position_or_event_flag8` | 1 when the script position test passes, or when bit 3 of gWorldState.flagBanks[6] is set and bit 17 is clear |
 | `test_actor_signed_fcc_equals_zero` | Tells whether the NPC's byte at 0xFCC is zero |
 | `test_near_script_position` | Tells whether the actor is within 100 units of the fixed script position or script flag bit 3 is clear |
 | `Npc_WalkToScriptPosition` | Walks the actor to the idx-th of three fixed script positions (D_006FB690), kept as its goal at 0x1124; unless flag 0x80000 is set it also shows the actor and, ... |

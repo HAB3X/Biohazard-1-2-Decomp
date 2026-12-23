@@ -3,6 +3,7 @@
    drop an effect or play a sound when an effect drops or reaches a stage. */
 
 #include "common.h"
+#include "world_state.h"
 #include "object.h"
 #include "model.h"
 #include "effect.h"
@@ -162,7 +163,7 @@ void func_005540D0(FlagSoundFx *fx) {
         fx->wait = 0xF;
     }
     id = fx->flag;
-    word = gEventFlags[id >> 5];
+    word = gWorldState.flagBanks[6][id >> 5];
     if (word & (1 << (id & 0x1F))) {
         fx->flags |= 1;
         Shot_HideAndFree(fx);

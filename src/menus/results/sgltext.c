@@ -8,6 +8,7 @@
    routines every page uses, and draw_animated_cursor draws the animated cursor. In this folder "facts" are the
    lines of the message table that the list page shows, and "notes" are the entries of newfact.dat. */
 #include "common.h"
+#include "world_state.h"
 #include "game.h"
 #include "sgltext.h"
 #include "collection_f2.h"
@@ -515,7 +516,7 @@ void draw_single_item_list_page(void) {
         draw_single_sprites(D_0083AEAC, 1, 0xFFFFFFFF, 0);
     }
     set_font_square_size(0x10);
-    for (factPlace = 6, k = 0; k < D_0048AEA9[0]; factPlace++, k++) {
+    for (factPlace = 6, k = 0; k < gWorldState.fileCount; factPlace++, k++) {
         set_active_font_cursor_xy(D_0083AEC0[factPlace].x, D_0083AEC0[factPlace].y);
         draw_text_at_cursor(SpecialItem_CopyName(gWorldState.files[k]));
     }

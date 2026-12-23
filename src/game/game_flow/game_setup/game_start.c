@@ -2,6 +2,7 @@
 /* Starting a game: the players from the boot information, the session's first reset and the scenario's data files. */
 
 #include "common.h"
+#include "world_state.h"
 #include "game_setup.h"
 #include "ver.h"
 #include "options.h"
@@ -124,7 +125,7 @@ void Game_InitSession(void) {
     Players_SetUpFromBootInfo();
     Talk_ResetTables();
     gGame.unk36 = 1;
-    D_0048AEA4[0] = 0xFF;
+    gWorldState.speechPlayed = 0xFF;
     D_0023BD84 = 0;
     D_0023BD85 = 0;
     initialize_claim_owner_arrays();

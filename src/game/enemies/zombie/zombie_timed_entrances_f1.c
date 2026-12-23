@@ -99,7 +99,7 @@ void Zombie_HideThenWalkAndGetUp(Thing *t) {
    File 1 only. */
 static inline s32 EvFlagIsSet(s32 id) {
     u8 b = id;
-    u32 word = gEventFlags[b >> 5];
+    u32 word = gWorldState.flagBanks[6][b >> 5];
     return (word & (1 << (b & 0x1F))) != 0;
 }
 

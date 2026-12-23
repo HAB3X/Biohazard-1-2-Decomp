@@ -2,6 +2,7 @@
 /* The alpha hunter, MA-124 (enemy type 22): waiting for its set and a scene flag before it arrives. */
 
 #include "common.h"
+#include "world_state.h"
 #include "actorm.h"
 #include "enemy.h"
 #include "severed_arms.h"
@@ -42,7 +43,7 @@ void AlphaHunter_WaitForEventFlag(ActorM *a) {
         if (gEnemySets[a->unkBB0].released != 0) {
             a->unkE = (s16)gEnemySets[a->unkBB0].startDelay * 60 / gFrameStep;
             sbit = a->unkBC9;
-            if (sbit == 0 || IsBitSet(gEventFlags[(u8)sbit >> 5], (u8)sbit & 0x1F)) {
+            if (sbit == 0 || IsBitSet(gWorldState.flagBanks[6][(u8)sbit >> 5], (u8)sbit & 0x1F)) {
                 a->act[2] = 3;
             } else {
                 a->act[2]++;
@@ -54,7 +55,7 @@ void AlphaHunter_WaitForEventFlag(ActorM *a) {
     case 2:
         Actor_AdvanceMotionTracks(a, 1.0f);
         bit = a->unkBC9;
-        if (IsBitSet(gEventFlags[bit >> 5], bit & 0x1F)) {
+        if (IsBitSet(gWorldState.flagBanks[6][bit >> 5], bit & 0x1F)) {
             a->act[2]++;
         }
         break;

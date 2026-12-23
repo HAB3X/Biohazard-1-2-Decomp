@@ -3,6 +3,7 @@
    effects that fade on an event flag. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "object.h"
 #include "effect.h"
@@ -267,7 +268,7 @@ void Effect_UpdateThenFadeOnEventFlag(Obj250L *e) {
     Effect_UpdateStandard(e);
     if (e->act[3] == 0) {
         s16 id = e->timer3;
-        u32 word = gEventFlags[id >> 5];
+        u32 word = gWorldState.flagBanks[6][id >> 5];
 
         if (word & (1 << (id & 0x1F))) {
             e->act[3] = 1;

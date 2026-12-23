@@ -3,6 +3,7 @@
    owner in some rooms. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "object.h"
 #include "effect.h"
@@ -211,7 +212,7 @@ void Effect_StartOwnerEffect(void *owner, s32 mode) {
     void *out[2];
     f32 gate = D_006D8190[gOptionsRoom[0]];
 
-    if (!(mode & 0x40) && !(gGlobalFlags[0] & 0x40000) && gate != 0.0f && owner != NULL) {
+    if (!(mode & 0x40) && !(gWorldState.flagBanks[7][0] & 0x40000) && gate != 0.0f && owner != NULL) {
         if ((fx = Effect_AllocForId(0x23)) != NULL) {
             if (mode & 0x80) {
                 fx->unk5 = 0;

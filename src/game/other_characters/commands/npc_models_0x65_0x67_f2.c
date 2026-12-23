@@ -3,6 +3,7 @@
    the step functions they call, laid out the way File 2 has the NPC. File 1's are in npc_models_0x65_0x67_f1.c. */
 
 #include "common.h"
+#include "world_state.h"
 #include "actord.h"
 #include "actor_f2.h"
 #include "actorm.h"
@@ -189,7 +190,7 @@ void Npc67_WaitForEventFlag(ActorF2 *a) {
         ActorF2_EnterState(a, 0);
         a->unkFEE++;
     case 1:
-        flags = gEventFlags[3];
+        flags = gWorldState.flagBanks[6][3];
         if (flags & 0x02000000) {
             Npc67_AdvancePhase(a, flags);
         }

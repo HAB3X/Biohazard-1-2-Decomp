@@ -3,6 +3,7 @@
    variant, music streams, player bytes and start points) and the helpers they use. */
 
 #include "common.h"
+#include "world_state.h"
 #include "thing.h"
 #include "zonerec.h"
 #include "actord.h"
@@ -207,7 +208,7 @@ s32 Scr_ShowMapLevel(s32 *arg) {
    Script command: sets the variant of a room.
    File 2 only. */
 s32 Scr_SetRoomVariant(s32 *arg) {
-    gRoomVariant[arg[0]] = arg[1];
+    gWorldState.roomVariant[arg[0]] = arg[1];
     return 0;
 }
 

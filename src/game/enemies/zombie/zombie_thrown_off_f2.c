@@ -2,6 +2,7 @@
 /* Zombie (type 1). */
 
 #include "common.h"
+#include "world_state.h"
 #include "actor_f2.h"
 #include "object.h"
 #include "gamedecl.h"
@@ -37,7 +38,7 @@ s32 Zombie_IsDeadAndFlaggedB(ActorF2 *a);
    File 2 only. */
 static inline s32 EvFlagIsSet(s32 id) {
     u8 b = id;
-    u32 word = gEventFlags[b >> 5];
+    u32 word = gWorldState.flagBanks[6][b >> 5];
     return (word & (1 << (b & 0x1F))) != 0;
 }
 extern u8 D_007267C8[];

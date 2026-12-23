@@ -2,6 +2,7 @@
 /* Player. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "actord.h"
 #include "gamedecl.h"
@@ -119,7 +120,7 @@ void hold_actor_hidden_until_scene_ready(ActorD *a) {
         a->visible = 0;
         break;
     case 1:
-        flags = gEventFlags[1];
+        flags = gWorldState.flagBanks[6][1];
         if ((flags & 0x100000) != 0 || (flags & 0x10000000) != 0) {
             a->act[2] = 0xFF;
             break;
@@ -561,7 +562,7 @@ void Npc_InitActor(ActorF2 *a) {
     memset(&a->unkBFC, 0, 4);
     memset(&a->timer0, 0, 8);
     Enemy_StartMotionBlended(a, 0);
-    if (gEventFlags[2] & 0x200000) {
+    if (gWorldState.flagBanks[6][2] & 0x200000) {
         a->act[0] = 4;
         a->act[1] = 0;
         a->act[2] = 0;

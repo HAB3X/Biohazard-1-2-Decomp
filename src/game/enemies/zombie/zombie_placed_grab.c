@@ -4,6 +4,7 @@
    (Zombie_HopToSetPlaceLoop) and the chase straight at its target (Zombie_ChaseDirectLoop). */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "thing.h"
 #include "vu0.h"
@@ -224,7 +225,7 @@ void Zombie_ChooseActionKind6(Thing *t) {
     t->prevAct[1] = t->act[1];
     t->act[2] = 0;
     t->act[3] = 0;
-    if (!FlagTest(gEventFlags, t->params[3])) {
+    if (!FlagTest(gWorldState.flagBanks[6], t->params[3])) {
         t->act[0] = ZOMBIE_ACT_MOVE;
         t->act[1] = 0x18;
     } else {

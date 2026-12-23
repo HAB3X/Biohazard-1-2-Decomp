@@ -13,6 +13,7 @@
      route code one step at a time. */
 
 #include "common.h"
+#include "world_state.h"
 #include "enemy_set_routes_f2.h"
 #include "gamedecl.h"
 #include "thing.h"
@@ -107,7 +108,7 @@ void start_enemy_set_route(EnemySet *rec, EnemySetRouteWork *place) {
         if (at >= 0) {
             build_previous_current_next_route_node((u8 *)rec, seq, at, node);
             r = Epp_LookUpRespawnPoint(rec->room,
-                                                                                   gRoomVariant[rec->room],
+                                                                                   gWorldState.roomVariant[rec->room],
                                                                                    rec->params[9]);
             if (r != NULL) {
                 pos[0] = r->pos[0];

@@ -3,6 +3,7 @@
    and spawn a list of effects with a sound. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "thing.h"
 #include "object.h"
@@ -270,13 +271,13 @@ void Job_WatchRoomCounterAlarm(CounterJob *j) {
             break;
         }
         if (v <= 0x50) {
-            if (!(gEventFlags[0xA1 >> 5] & (1 << (0xA1 & 0x1F)))) {
+            if (!(gWorldState.flagBanks[6][0xA1 >> 5] & (1 << (0xA1 & 0x1F)))) {
                 a->flag = 0xA1;
                 EvFlag_PutAsOurs(a->flag, 1);
                 request_bank2_sound_remapped(NULL, 0xCC);
             }
         } else if (v <= 0xA0) {
-            if (!(gEventFlags[0xA0 >> 5] & (1 << (0xA0 & 0x1F)))) {
+            if (!(gWorldState.flagBanks[6][0xA0 >> 5] & (1 << (0xA0 & 0x1F)))) {
                 a->flag = 0xA0;
                 EvFlag_PutAsOurs(a->flag, 1);
                 request_bank2_sound_remapped(NULL, 0xCC);

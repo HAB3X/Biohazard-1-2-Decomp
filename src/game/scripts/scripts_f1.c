@@ -3,6 +3,7 @@
    flags and the scene render mask. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "thing.h"
 #include "object.h"
@@ -185,7 +186,7 @@ s32 Script_ShowMapLevel(u32 *args) {
 /* Script command: stores a byte at an index in the session byte table.
    File 1 only. */
 s32 Script_SetRoomVariant(u32 *args) {
-    gRoomVariant[args[0]] = args[1];
+    gWorldState.roomVariant[args[0]] = args[1];
     return 0;
 }
 

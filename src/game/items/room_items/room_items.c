@@ -4,6 +4,7 @@
    types and spots (item%03d.dat) and what the NPCs carry. */
 
 #include "common.h"
+#include "world_state.h"
 #include "ver.h"
 #include "options.h"
 #include "game.h"
@@ -1012,7 +1013,7 @@ void ItemActor_Update(ItemObj *o) {
             o->modelLoaded = 0;
             return;
         }
-        if (c < 4 && ((D_0048AEA0[0] != 0 && gGame.playerNo == c) || (D_0048AEA0[1] != 0
+        if (c < 4 && ((gWorldState.cameraSwitch[0] != 0 && gGame.playerNo == c) || (gWorldState.cameraSwitch[1] != 0
                 && gGame.playerNo != c))) {
             o->modelLoaded = 0;
             return;

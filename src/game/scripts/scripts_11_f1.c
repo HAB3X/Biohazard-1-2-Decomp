@@ -3,6 +3,7 @@
    actor's matrix and a grid object's cell; and motion steps of scripted actors. */
 
 #include "common.h"
+#include "world_state.h"
 #include "thing.h"
 #include "object.h"
 #include "item.h"
@@ -38,8 +39,6 @@ typedef struct {
     u8 pad[0x1E];
 } Row20H;
 extern u8 D_0048BF50[];
-extern u8 D_0048AE90[];
-extern u8 D_0048AE91[];
 extern u8 D_0048AE92[];
 extern Row20W D_00489C10[];
 extern Row20W D_00489C14[];
@@ -128,8 +127,8 @@ s32 script_op_queue_actor_control(u8 *args) {
         restore_actor_saved_transform(&t->actor);
         break;
     default:
-        D_0048AE90[who * 3] = 0;
-        D_0048AE91[who * 3] = a;
+        gWorldState.players[who].placed = 0;
+        gWorldState.players[who].room = a;
         D_0048AE92[who * 3] = b;
         break;
     }
@@ -170,8 +169,8 @@ s32 script_op_queue_actor_control_with_mode(u8 *args) {
         restore_actor_saved_transform(&t->actor);
         break;
     default:
-        D_0048AE90[who * 3] = 0;
-        D_0048AE91[who * 3] = a;
+        gWorldState.players[who].placed = 0;
+        gWorldState.players[who].room = a;
         D_0048AE92[who * 3] = b;
         break;
     }

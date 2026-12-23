@@ -11,6 +11,7 @@
  * Thanatos_ComeIntoRoom (coming into a room) and Thanatos_Hidden (hidden). */
 
 #include "common.h"
+#include "world_state.h"
 #include "thing.h"
 #include "thanatos.h"
 #include "object.h"
@@ -261,7 +262,7 @@ s32 Thanatos_PlaceAtRoomEntry(Thing *t, u8 id) {
         t->rot[1] = -0x8000;
         return 0;
     case 0x53:
-        if (gEventFlags[1] & 0x40000000) {
+        if (gWorldState.flagBanks[6][1] & 0x40000000) {
             t->pos[0] = 6945.0f;
             t->pos[1] = 0.0f;
             t->pos[2] = 8954.0f;
@@ -280,7 +281,7 @@ s32 Thanatos_PlaceAtRoomEntry(Thing *t, u8 id) {
         t->rot[1] = -0x8000;
         return 0;
     case 0x5B:
-        if (gEventFlags[3] & 0x1000) {
+        if (gWorldState.flagBanks[6][3] & 0x1000) {
             t->pos[0] = 8429.0f;
             t->pos[1] = 400.0f;
             t->pos[2] = 8043.0f;

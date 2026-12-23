@@ -11,7 +11,7 @@
    File 2 only. */
 static inline s32 EvFlag_IsSet(s32 id) {
     u8 flag = id;
-    u32 word = gEventFlags[flag >> 5];
+    u32 word = gWorldState.flagBanks[6][flag >> 5];
 
     return (word & (1U << (flag & 0x1F))) != 0;
 }
@@ -474,7 +474,7 @@ void Zombie_RunMotionChain(Thing *t) {
         if (--t->timer1 <= 0) {
             t->act[2]++;
             flag = t->params[5];
-            word = gEventFlags[flag >> 5];
+            word = gWorldState.flagBanks[6][flag >> 5];
             if (!(word & (1U << (flag & 0x1F)))) {
                 EvFlag_PutAsOurs(flag, 1);
             }
