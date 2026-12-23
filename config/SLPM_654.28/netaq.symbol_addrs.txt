@@ -141,3 +141,7 @@ Player_BecomeZombie = 0x00637ED0; // type:func
 gLobbyEntryKind = 0x008B90A5;
 // src: BEHAVIOUR netaq: per online player, character, costume and model; save_players_to_boot_info copies them, IsMarkInGame looks for CHARACTER_MARK (read-names)
 gPeerCharacters = 0x00825400;
+// src: BEHAVIOUR netwk_personal.h: the player's personal data as the server keeps it; the browser edits a copy and BsCsMove05_CapRegist copies it back (read-names)
+gPersonalData = 0x008B59E0;
+// src: BEHAVIOUR 12-byte records by NPC model id, ended by id 999: NpcRecord_FindIndex and find_npc_model_name_index search it, initialize_custom_actor reads it (read-names)
+gNpcIdRecords = 0x00358F00;

@@ -314,6 +314,7 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 | `select_nearby_unclaimed_room_record` | Looks for a free item of the room lying where the partner stands (within 50 across, from 20 above the item's height to 180 below it) and notes it with where it ... |
 | `admit_single_inventory_item` | Whether the partner can take room item `item` (ours or free, in reach of Item_CanTake): classify_item_capacity_or_combine's result (2: then ... |
 | `acquire_char6_extra_item` | The one with two hands for items (unkB98 6) takes item into its second set; its owner (if any) gives it up |
+| `func_007E74C0` | What the partner does with its item when the player asks about it: 0 nothing, 1 it used or combined it itself, 2 it takes it in hand, 3 or 6 it combines it ... |
 
 ### [picking_up_items_f2.c](picking_up_items_f2.c)
 
@@ -435,7 +436,7 @@ Drafts that do not match the game yet: `combine_char_specific_items`.
 | `select_single_empty_record_fallback_task` | When Partner_ClassifyHeldItem gives 2: step 2 for 200 frames |
 | `Partner_FindReloadItem` | Which carried item reloads weapon w: the fullest ammunition that holds more than the weapon does, else the fullest box that combines with it; File 2 lets ... |
 | `get_single_inventory_priority_byte` | How good the item in slot is to the partner in hand (lower better, 0xFF never): breakable ones by what's left of them, others by D_00839D50's tables of id and ... |
-| `Partner_PickWeaponToReload` | With its enemy out of D_0083A1F0's range: the best (get_single_inventory_priority_byte) of the partner's other weapons that can be loaded ... |
+| `Partner_PickWeaponToReload` | With its enemy out of gPartnerKeepRange's range: the best (get_single_inventory_priority_byte) of the partner's other weapons that can be loaded ... |
 | `Partner_ChooseWeapon` | The weapon the partner should hold (the best get_single_inventory_priority_byte ranks of the weapons it has, not 0x135 or 0x20) into \*item: 1 to change to it, ... |
 | `get_single_item_signed_policy_score` | The bonus for the item in hand: by its class (ItemSlot_TestFlags 0xF000) and count; 5 with nothing |
 | `get_item_priority_no_actor` | get_single_inventory_priority_byte's score of weapon item (0xFF: none or no weapon) |

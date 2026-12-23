@@ -121,7 +121,7 @@ void Enemy30_ApproachStep(Thing *t) {
         } else {
             t->rot[1] = t->rot[1] + S16_ClampAbs(t->targetAngle, t->turnSpeed);
         }
-        Actor_AdvanceMotionTracks(t, D_00239DFC);
+        Actor_AdvanceMotionTracks(t, kOnePointTwo);
         break;
     }
     }
@@ -146,7 +146,7 @@ void Enemy30_TurnToTargetStep(Thing *t) {
         } else {
             t->rot[1] = t->rot[1] + S16_ClampAbs(t->targetAngle, t->turnSpeed);
         }
-        Actor_AdvanceMotionTracks(t, D_00239DFC);
+        Actor_AdvanceMotionTracks(t, kOnePointTwo);
         break;
     }
     }

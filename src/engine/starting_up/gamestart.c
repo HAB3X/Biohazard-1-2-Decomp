@@ -85,7 +85,7 @@ void clear_frame_callbacks(void) {
 void poll_cd_clock(void) {
     if (--D_00239F98 == 0) {
         D_00239F98 = 20;
-        sceCdReadClock(&D_0023BB88);
+        sceCdReadClock(&gCdClock);
     }
 }
 
@@ -93,8 +93,8 @@ void poll_cd_clock(void) {
    Both games. */
 void seed_random_numbers(void) {
     D_0023BB28 = 0;
-    D_0023BBA0 = D_0023BB88.second;
-    D_0023BB9C = D_0023BB88.second;
+    gRandomSeed = gCdClock.second;
+    gRandomSeed2 = gCdClock.second;
 }
 
 /* Clears the task control blocks.

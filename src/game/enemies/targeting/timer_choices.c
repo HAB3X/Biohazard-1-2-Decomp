@@ -4,7 +4,7 @@
 
 /* Enemy_StartSetTimerByDifficulty picks a timer for the enemy set by difficulty and kind.
    D_006F7617 is the last choice for kind 6 on the first difficulty. */
-u8 D_006F75E0[4][8][8] = {
+u8 gSetTimerByDifficulty[4][8][8] = {
 #ifdef VERSION_F2
     {
         { 1, 1, 2, 2, 3, 3, 4, 4 },

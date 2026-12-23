@@ -174,7 +174,7 @@ void MotEvent_Effect(s32 frame, DrawObjFull *o, s32 a, s32 b, s32 c, f32 speed) 
             flmatMul2(&m, bones[(u16)b]);
             flmatGetTrans(pos, &m);
             flmatMakeScale(&m, 1.0f, 1.0f, 1.0f);
-            dispatch_actor_contact_effect_type_to_bounded_emission_helpers_candidate(0, &m, pos, 1);
+            Effect_SpawnContactByKind(0, &m, pos, 1);
             create_random_surface_mark(o);
             return;
         case 1:

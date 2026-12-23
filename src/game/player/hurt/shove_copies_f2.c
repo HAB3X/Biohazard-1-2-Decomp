@@ -106,7 +106,7 @@ void Char_StepShoved2(DrawObjFull *o) {
 /* A fourth copy of the shove step, with its own table of shove motions (D_00718F30); it also keeps the turn it gives
    bone 1 in that bone's posed rotation.
    File 2 only. */
-void func_0059FBD0(DrawObjFull *o) {
+void Char_StepShoved4(DrawObjFull *o) {
     s16 side;
     s16 yaw;
     u8 *t;

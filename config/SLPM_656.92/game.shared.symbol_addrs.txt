@@ -68,7 +68,7 @@ Task_Alloc = 0x00545710; // type:func
 Task_Free = 0x00545800; // type:func
 func_005437C0 = 0x005458D0; // type:func
 create_callback_task = 0x00545910; // type:func
-// src: BEHAVIOUR walks D_0023BDE8 and calls the draw of each active visible one
+// src: BEHAVIOUR walks gTaskFirst and calls the draw of each active visible one
 Actor_DrawSecondaryList = 0x00545970; // type:func
 resolve_scenario_callback_pointer = 0x005459D0; // type:func
 // src: BEHAVIOUR memset of four large records
@@ -191,6 +191,7 @@ Shot_DrawAll = 0x005519E0; // type:func
 Shot_Fire = 0x00551B60; // type:func
 // src: BEHAVIOUR description: creates a shot of weapon item for an actor in the current room, flying by the given matrix, position and angles for 180 frames
 Shot_Create = 0x00551EA0; // type:func
+// src: BEHAVIOUR the same body as Shot_Create without the sound call at the end
 Shot_CreateSilent = 0x00552030; // type:func
 f2_func_005521B0 = 0x005521B0; // type:func
 Shot_Update = 0x00552320; // type:func
@@ -516,7 +517,8 @@ GammaHunter_TurnInPlaceStep = 0x0057EF90; // type:func
 GammaHunter_IdleStep = 0x0057F100; // type:func
 // src: BEHAVIOUR chases target along route in land or water motion
 GammaHunter_ChaseTarget = 0x0057F1B0; // type:func
-func_0057AA10 = 0x0057F520; // type:func
+// src: BEHAVIOUR gamma hunter action 1 steps 6 and 7: leaps and lands or dives
+GammaHunter_LeapStep = 0x0057F520; // type:func
 GammaHunter_GlideToSavedSpot = 0x0057F8C0; // type:func guess
 // src: BEHAVIOUR function: The gamma hunter's attack action: runs the current step. (C name func_0057B020; table 6D6230[2]; src/both_games/game/enemies/gamma_hunter/gamma_hunter.c:71)
 GammaHunter_Attack = 0x0057FB30; // type:func
@@ -825,7 +827,7 @@ Task_KeepItemInHand = 0x005A96D0; // type:func
 Char_ShowHeldItem = 0x005A9790; // type:func
 // src: BEHAVIOUR aligns an attached item matrix and offset to a normalized character bone
 Item_FollowBoneBasis = 0x005A9900; // type:func
-func_005A8590 = 0x005A9AC0; // type:func
+Task_MoveItemAlongKeyCurves = 0x005A9AC0; // type:func
 // src: BEHAVIOUR emits periodic bone-15 effects during motion clip 0xD0
 Eff_StepBonePeriodicD0 = 0x005A9D70; // type:func
 tick_item_action_nine_task = 0x005A9F00; // type:func
@@ -860,7 +862,7 @@ Zone_Contains = 0x005AE910; // type:func
 Render_ClearUpperMaskBit = 0x005AEAC0; // type:func
 Render_SetUpperMaskBit = 0x005AEAF0; // type:func
 trace_contact_surface = 0x005AEB20; // type:func guess
-dispatch_actor_contact_effect_type_to_bounded_emission_helpers_candidate = 0x005AECD0; // type:func
+Effect_SpawnContactByKind = 0x005AECD0; // type:func
 Eff_SpawnPlayerHitByFloor = 0x005AF510; // type:func
 spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate = 0x005AF680; // type:func
 spawn_table_selected_actor_effect_and_position_notification_candidate = 0x005AFA00; // type:func
@@ -1058,7 +1060,8 @@ Msg_ClearActors = 0x005C4DC0; // type:func
 Players_FindFreeSlot = 0x005C4E60; // type:func
 // src: BEHAVIOUR first free of the 16 things (0x11A0 bytes): type 10, taken
 Msg_ClaimActorSlot = 0x005C4EC0; // type:func
-func_005C08C0 = 0x005C50C0; // type:func
+// src: BEHAVIOUR reads a message's dm event file and points the message's tables at its entries; called by Msg_LoadEventFile
+Msg_ReadEventFile = 0x005C50C0; // type:func
 // src: BEHAVIOUR walks the 32 length-prefixed records of D_0023BE88 to record idx
 Msg_FindCameraChunk = 0x005C5400; // type:func
 // src: BEHAVIOUR offline: byte D_0048BF9E set; online: every one of the D_0048BFC2 players has its bit set
@@ -1085,7 +1088,7 @@ ItemMenu_LoadActions = 0x005C6BB0; // type:func
 ItemMenu_RunSelected = 0x005C6C30; // type:func
 Char_StartItemStep2F = 0x005C6CE0; // type:func
 ItemAction_ShowText = 0x005C7EE0; // type:func guess
-sequence_selected_resource_disassociation_request_reply_and_action_two_five_candidate = 0x005C7F30; // type:func
+Item_UseAtSpotWithServer = 0x005C7F30; // type:func
 func_005C3950 = 0x005C82E0; // type:func
 ItemMenu_MoveCursor = 0x005C82F0; // type:func
 ItemMenu_CloseStatus = 0x005C8A10; // type:func
@@ -1167,7 +1170,7 @@ GamePhase_BeforeOnlineWait = 0x005CFA90; // type:func
 GamePhase_WaitForExitRequest = 0x005CFB30; // type:func
 // src: BEHAVIOUR sends the 8-byte message 1 with our player number and boot-info bytes
 OnlineStart_SendPlayerInfo = 0x005CFB70; // type:func guess
-// src: BEHAVIOUR sends message 0 with D_0023BBA0, the clock-seeded random seed
+// src: BEHAVIOUR sends message 0 with gRandomSeed, the clock-seeded random seed
 OnlineStart_SendRandomSeed = 0x005CFBE0; // type:func guess
 // src: BEHAVIOUR game state 7: sends our player info, waits for the roster, sends the seed, then state 14
 GamePhase_WaitForOnlinePlayers = 0x005CFC50; // type:func
@@ -1181,7 +1184,7 @@ ScreenSprites_Draw = 0x005D2D80; // type:func
 RoomChange_DrawSprites = 0x005D2FB0; // type:func
 // src: BEHAVIOUR decodes (inverts) one 0x40-byte line of one page of the event text
 ResultScreen_DecodeLine = 0x005D31D0; // type:func
-// src: BEHAVIOUR index of an id in D_00358F00 (12-byte records, sentinel 999) which player_25_f1.c reads as CustomRecord
+// src: BEHAVIOUR index of an id in gNpcIdRecords (12-byte records, sentinel 999) which player_25_f1.c reads as CustomRecord
 NpcRecord_FindIndex = 0x005D3250; // type:func
 // src: BEHAVIOUR draws the 0x20 by 0x19 cursor picture and two sprites and steps cursorFrame
 ResultScreen_DrawCursor = 0x005D32B0; // type:func
@@ -2897,7 +2900,7 @@ reset_files_background_tint = 0x006BA270; // type:func
 // src: BEHAVIOUR keeps one spark inside a fixed box and flips its velocity on the side it hit
 bounce_spark_in_box = 0x006BA340; // type:func
 func_006AAE20 = 0x006BA710; // type:func
-// src: BEHAVIOUR index of an NPC model id in D_00358F00; both callers (function names at Player npcModel - 1) pass it to get_alternate_character_name
+// src: BEHAVIOUR index of an NPC model id in gNpcIdRecords; both callers (function names at Player npcModel - 1) pass it to get_alternate_character_name
 find_npc_model_name_index = 0x006BABD0; // type:func
 mark_room_seen = 0x006BAF10; // type:func
 // src: BEHAVIOUR when a map definition is set, points the loader at the file buffer and runs it again
@@ -2951,9 +2954,9 @@ move_bounded_byte_cursor = 0x006BEB40; // type:func guess
 move_item_cursor = 0x006BEC00; // type:func
 // src: BEHAVIOUR counts the entries other than -1 among the four after the first of row n of D_006FFC30
 count_row_entries_in_use = 0x006BEED0; // type:func guess
-// src: BEHAVIOUR sets D_00720B81 (and clears D_00720B98), the selection mode flag draw_item_counts tests
+// src: BEHAVIOUR sets gItemSelecting (and clears D_00720B98), the selection mode flag draw_item_counts tests
 start_item_selection = 0x006BEF20; // type:func guess
-// src: BEHAVIOUR clears D_00720B81, which draw_item_counts tests as 'selection mode on'
+// src: BEHAVIOUR clears gItemSelecting, which draw_item_counts tests as 'selection mode on'
 end_item_selection = 0x006BEF40; // type:func
 // src: BEHAVIOUR mode 0 returns 1 when cancel is pressed, mode 1 gives the chosen item and ends the prompt; callers outside part 24: item_screen_actions_f2.c (review-24)
 update_item_prompt = 0x006BF4F0; // type:func
@@ -3019,7 +3022,7 @@ draw_menu_backdrop = 0x006C8EC0; // type:func
 draw_menu_page = 0x006C8FA0; // type:func guess
 // src: BEHAVIOUR once: MenuPage_SetShown(1) and registers draw_menu_page as the per-frame hook
 register_menu_draw = 0x006C9110; // type:func guess
-// src: BEHAVIOUR the matching unregister: clears D_00723F95 and unregisters draw_menu_page
+// src: BEHAVIOUR the matching unregister: clears gMenuDrawRegistered and unregisters draw_menu_page
 unregister_menu_draw = 0x006C9160; // type:func
 // src: BEHAVIOUR draws n Sprite2 entries: a picture of the atlas D_006FE570, or a plain box when kind is not 0
 draw_ui_sprites = 0x006C91A0; // type:func
@@ -3186,7 +3189,8 @@ func_006D2B30 = 0x006DD000; // type:func
 // src: BEHAVIOUR Tells whether the target is close enough: within 200 units when its condition is 2 or 3 or the actor's byte 0x (blind reading round 4)
 Enemy_IsTargetClose = 0x006DD0F0; // type:func
 func_006D3320 = 0x006DD7F0; // type:func
-func_006D36F0 = 0x006DDBE0; // type:func
+// src: BEHAVIOUR starts a motion from a start frame with a blend, setting each motion track's bank from the variation set's row (D_007092A0[set]) first (read-names)
+Enemy_StartMotionForSet = 0x006DDBE0; // type:func
 // src: BEHAVIOUR Starts the motion a table row names on every animation track of the actor that has no active bank (blind reading round 4)
 Enemy_StartMotionsFromTable = 0x006DDDA0; // type:func
 // src: BEHAVIOUR Thanatos_ChooseNext for another kind (start point D_006F4D2C's second); a kind that has lost 1000 hp since unk (blind reading round 4)
@@ -3531,7 +3535,8 @@ gEnemySpeedsColumn1 = 0x00735194;
 gEnemySpeedsColumn2 = 0x00735198;
 // src: BEHAVIOUR neptune_shark_5_f1.c comment: the effects of the kinds of hits; called as D_006F74F0[t->parts2[1]](t, n)
 gHitEffects = 0x007374F0;
-D_006F75E0 = 0x00737550;
+// src: BEHAVIOUR [difficulty][kind][random pick]: EnemySet_StartRandomTimer and Enemy_StartSetTimerByDifficulty read an enemy set's timer from it (read-names)
+gSetTimerByDifficulty = 0x00737550;
 D_006F7617 = 0x00737587;
 D_006F76E0 = 0x00737650;
 D_006F7700 = 0x00737670;
@@ -3560,7 +3565,8 @@ D_006FC1F8 = 0x0073CCC8;
 D_006FC200 = 0x0073CCD0;
 D_006FC240 = 0x0073CD10;
 D_006FC250 = 0x0073CD20;
-D_006FC680 = 0x0073D020;
+// src: BEHAVIOUR per scenario, the sound bank ids its room sounds are played from (Scenario_PlaySoundAtPosition) (read-names)
+gScenarioSoundBanks = 0x0073D020;
 jtbl_006FD110 = 0x0073E080;
 D_006FD158 = 0x0073E0C8;
 D_006FD168 = 0x0073E0D8;
@@ -3722,8 +3728,10 @@ D_0070E510 = 0x00755B80;
 // src: BEHAVIOUR the MsgFx of the cue that is running (duration, index, text offsets): filled in by Msg_StartDueCues, counted down by tick_scene_countdown_and_clear_completion_word
 gMsgCueFx = 0x00755C20;
 D_0070E538 = 0x00755C28;
-D_0070E6D0 = 0x00755DC0;
-D_0070E750 = 0x00755E80;
+// src: BEHAVIOUR the -1-ended list of pointers to the objects' triangles that Coll_AddObjectTriangle fills; the grid tests take it as one more cell list (read-names)
+gObjectTriList = 0x00755DC0;
+// src: BEHAVIOUR the objects' triangles themselves: Coll_AddObjectTriangle writes entry gObjectTriCount, Coll_SweepSphereContacts reads them (read-names)
+gObjectTris = 0x00755E80;
 D_0070EE50 = 0x00756900;
 D_0070EE60 = 0x00756910;
 D_0070EE70 = 0x00756920;
@@ -3860,7 +3868,8 @@ gSysDispAdjY = 0x0076716C;
 D_00720B18 = 0x00767188;
 D_00720B44 = 0x007671B4;
 D_00720B80 = 0x007671F0;
-D_00720B81 = 0x007671F1;
+// src: BEHAVIOUR start_item_selection sets it and end_item_selection clears it; draw_item_counts tests it as selection mode on (read-names)
+gItemSelecting = 0x007671F1;
 D_00720B84 = 0x007671F4;
 D_00720B88 = 0x007671F8;
 D_00720B8C = 0x007671FC;
@@ -3889,7 +3898,8 @@ D_00723EE0 = 0x0076A550;
 D_00723EE4 = 0x0076A554;
 D_00723F63 = 0x0076A5D3;
 D_00723F94 = 0x0076A604;
-D_00723F95 = 0x0076A605;
+// src: BEHAVIOUR register_menu_draw sets it to 1 when it registers draw_menu_page, unregister_menu_draw clears it (read-names)
+gMenuDrawRegistered = 0x0076A605;
 D_00723F96 = 0x0076A606;
 D_00723F97 = 0x0076A607;
 D_00723F9A = 0x0076A60A;
@@ -4001,7 +4011,8 @@ restore_saved_players = 0x003527B0; // type:func
 D_00355A40 = 0x00356BA0;
 // src: BEHAVIOUR indexed by a thing's kind for its definitions
 gThingKinds = 0x003586D0;
-D_00358F00 = 0x0035A080;
+// src: BEHAVIOUR 12-byte records by NPC model id, ended by id 999: NpcRecord_FindIndex and find_npc_model_name_index search it, initialize_custom_actor reads it (read-names)
+gNpcIdRecords = 0x0035A080;
 D_0035FE60 = 0x00361670;
 gMsgCut = 0x00361770;
 // src: BEHAVIOUR message.h declares it as MsgWork; MsgCam_UpdateKeys and func_001BA180 read .frames, .objs, .kind from it
@@ -4116,7 +4127,8 @@ D_003AEF84 = 0x003B3200;
 D_003B8490 = 0x003BC500;
 D_003B9490 = 0x003BD500;
 D_003BB520 = 0x003BF590;
-D_003BD5B0 = 0x003C1620;
+// src: BEHAVIOUR shot.h: the pool of shots (0x1F0 bytes each); Shot_ResetPool clears it and stacks every entry as free (read-names)
+gShots = 0x003C1620;
 D_003C51B0 = 0x003C9220;
 D_003CE5B0 = 0x003D2620;
 D_003E67E0 = 0x003EA850;
@@ -4172,7 +4184,8 @@ D_0048AFB6 = 0x00490216;
 D_0048AFBA = 0x0049021A;
 D_0048B5B0 = 0x00490810;
 D_0048B7B0 = 0x00490910;
-D_0048BBC0 = 0x00490F24;
+// src: BEHAVIOUR script op 0x164 sets bit w0, the enemy group that is gone (SCR_OP_SET_ENEMY_GROUP_GONE, docs/SCRIPT_OPCODES.md); saved with the suspended game (read-names)
+gEnemyGroupsGone = 0x00490F24;
 // src: BEHAVIOUR gamedecl.h comment: per event flag, who set it + 1; test_event_condition compares it with our player number + 1
 gEventFlagOwners = 0x00490F44;
 // src: BEHAVIOUR ScriptVM (include/script.h) at this address
@@ -4185,8 +4198,10 @@ D_0048BEB8 = 0x004911E8;
 D_0048BED0 = 0x00491200;
 // src: BEHAVIOUR ScriptVM+0x78, raised at if and lowered at end of if
 gScriptIfDepth = 0x00491218;
-D_0048BF00 = 0x00491230;
-D_0048BF18 = 0x00491248;
+// src: BEHAVIOUR per player, counters that script ops store and test (script_op_store_session_counter, script_op_condition_use_counter); saved with the suspended game (read-names)
+gSessionCounters = 0x00491230;
+// src: BEHAVIOUR Scr_SetOption stores the script's option words here; ScriptOp_DrawTickTimer reads its ticks from it; saved with the suspended game (read-names)
+gScriptOptions = 0x00491248;
 D_0048BF28 = 0x00491258;
 // src: BEHAVIOUR script_op_if_counter_unsigned_compare compares D_0048BF38[counter] (one of four counters) with a value
 gScriptCounters = 0x00491268;
@@ -4224,8 +4239,10 @@ D_00239CA8 = 0x00249130;
 // src: BEHAVIOUR count of free zones; 0x80 means the list is empty
 gFreeZoneCount = 0x0024AF40;
 D_0023BDE0 = 0x0024AF98;
-D_0023BDE8 = 0x0024AFA0;
-D_0023BF60 = 0x0024B1B8;
+// src: BEHAVIOUR the first task of the list of live tasks: Task_Alloc starts the list here, Task_ResetPool clears it, Actor_DrawSecondaryList walks it (read-names)
+gTaskFirst = 0x0024AFA0;
+// src: BEHAVIOUR Light_AllocSlot raises it (refusing at 0x40), Light_FreeSlot lowers it; Lights_Init clears it (read-names)
+gLightSlotsUsed = 0x0024B1B8;
 D_0030627E = 0x0031348E;
 D_0030629A = 0x003134AA;
 D_00360100 = 0x00361910;
@@ -4253,7 +4270,8 @@ D_0048BE14 = 0x00491178;
 gGamePlayerNo = 0x004912BD;
 D_0048BF7E = 0x004912BE;
 D_0048BF88 = 0x004912C8;
-D_0048BF93 = 0x004912D3;
+// src: BEHAVIOUR gGame + 0x33 (GameState.timeF, the frames of the play-time clock) read as one byte; the periodic sends and the bleed and virus steps act on multiples of it (read-names)
+gGameTimeF = 0x004912D3;
 D_0048C019 = 0x00491359;
 D_006F78D0 = 0x00737840;
 D_006FD620 = 0x0073E680;
@@ -4459,7 +4477,8 @@ D_00239E8C = 0x00249214;
 D_00239E90 = 0x00249328;
 D_00239EAC = 0x00249344;
 D_0023BD8C = 0x0024AF44;
-D_0023BDDC = 0x0024AF94;
+// src: BEHAVIOUR scenario_room_tasks.h: the room's linked list of models; the sliding models, room sounds and flagged effects walk it (read-names)
+gRoomModelList = 0x0024AF94;
 // src: BEHAVIOUR list of the NPCs in use
 gNpcList = 0x0024AFBC;
 // src: BEHAVIOUR game_start.c sets it to the selection's players plus partners; its users loop over gPlayers up to it (read-names)
@@ -5954,3 +5973,41 @@ D_006DAE20 = 0x0071CE80;
 D_006DAE10 = 0x0071CE58;
 D_0023AB1C = 0x00249B04;
 D_0023AB20 = 0x00249B08;
+D_00720BCD = 0x0076723D;
+D_00720BC9 = 0x00767239;
+D_00720BD1 = 0x00767241;
+D_0035FFFF = 0x0036180F;
+D_0035FFFB = 0x0036180B;
+D_0023AB70 = 0x00249B60;
+D_23B058 = 0x0024A030;
+D_00718F30 = 0x00718F30;
+D_006D6E40 = 0x00718FB0;
+D_00476890 = 0x0047B7E8;
+gItemsGivenCount = 0x0038AE10;
+D_00476888 = 0x0047B7E0;
+gItemsTakenCount = 0x0038AE0E;
+D_0047B7F8 = 0x0047B7F8;
+D_006DBCD8 = 0x0071D948;
+Char_StepFallAndKnockDown = 0x0059E750; // type:func
+refresh_player_ui_status_bytes = 0x006BD110; // type:func
+Actor_StepHitThenDie = 0x005A04D0; // type:func
+Zombie_Update = 0x00674C50; // type:func
+GiantBee_TakeHit = 0x006AA550; // type:func
+tick_record_selected_transition_channel = 0x006E6AA0; // type:func
+Player_RoomStartOwn = 0x0063FBF0; // type:func
+Char_IsActionFree = 0x00638F60; // type:func
+Char_StepTakeInHand = 0x00647960; // type:func
+tick_message64_then_flag60 = 0x006FD0D0; // type:func
+D_006D56A0 = 0x00717590;
+D_006D56A1 = 0x00717591;
+D_0024B2F0 = 0x0024B2F0;
+D_0024B2F8 = 0x0024B2F8;
+D_0024A5D0 = 0x0024A5D0;
+D_00239E20 = 0x002492CC;
+D_006D5978 = 0x00717978;
+D_006D5990 = 0x00717990;
+D_0023A888 = 0x002497C0;
+D_0023A838 = 0x00249780;
+Player_IsBusyOrFlagged = 0x0058EB60; // type:func
+Partner_SetModesForRoom = 0x007E98E0; // type:func
+D_006DBD50 = 0x0071D9C0;

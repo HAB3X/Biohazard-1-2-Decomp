@@ -68,7 +68,7 @@ typedef struct {
     s32 v;
     u8 pad[0x10DC];
 } SlotValue;
-extern CustomRecord D_00358F00[];
+extern CustomRecord gNpcIdRecords[];
 extern HealthBand D_006E6C10[];
 extern CustomIdRow gNpcModelTable[];
 extern PlayRecord gScoreRecords;

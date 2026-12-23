@@ -40,7 +40,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 
 | Function | What it does |
 |---|---|
-| `set_up_font_over_vram` | Sets the font up over the VRAM block D_003065E4 holds, 0 when there is none |
+| `set_up_font_over_vram` | Sets the font up over the VRAM block gOptionsFontTbp holds, 0 when there is none |
 | `set_font_square_size` | Sets the width of the characters, their height and the step to the next line to size, on the list that text goes to now |
 | `set_active_font_cursor_xy` | Sets the active font's text position |
 | `set_active_font_draw_order` | Sets the active font's draw depth |
@@ -48,10 +48,12 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `set_active_font_render_flag` | Sets the flag that switches render state 0x6C on when the main list is sent |
 | `set_active_font_palette_index` | Sets the active font's palette (CLUT) index |
 | `set_active_font_packed_rgba` | Sets the active font's colour (packed RGBA) |
+| `append_gs_image_upload_dma_packet` | GS packet: an image upload of w x h pixels from src to (dx, dy) in the buffer at dbp |
 | `append_font_blend_and_clamp_packet` | GS packet at the start of a list: sets the blend mode (register 0x42) and clamps texture coordinates to the glyph size (register 0x08) |
 | `append_font_gs_state_packet` | The same as append_font_blend_and_clamp_packet's packet, then the Z buffer register with writes masked |
 | `append_font_palette_uploads` | Upload the palettes |
 | `set_up_picture_font_list` | Sets the second draw list up for font mode over the font file at font, with no glyph buffers of its own, and returns the font file's address |
+| `set_up_main_list_in_own_memory` | Sets the main draw list up for font mode over the font file at font, with its packet buffers in the memory after the glyph buffers instead of the fixed ones |
 | `load_eighth_font_into_own_block` | Loads the eighth font file into its own 2.5 MB block and sets the main draw list up over it |
 | `load_font_and_start_text_list` | Loads font file mode (its top bit set means the file is already loaded), sets the main draw list up over it and starts the text |
 | `register_unique_render_callback_up` | Adds a function to the per-frame draw callbacks (at most 8) unless it is already there |
@@ -106,7 +108,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `draw_debug_text` | Prints a string at the cursor, wrapping at 640 and stopping below 448 |
 | `append_atlas_glyph_sprite` | A glyph sprite of the 8x8 font sheet (16 per row) at pixels (x, y), w by h: colour, then the two corners' UV and XYZ. Returns the next packet slot |
 
-Drafts that do not match the game yet: `append_gs_image_upload_dma_packet`, `set_up_main_list_in_own_memory`, `draw_expanded_glyphs_with_shadow`.
+Drafts that do not match the game yet: `draw_expanded_glyphs_with_shadow`.
 
 ### [gallery_label_tables_f2.c](gallery_label_tables_f2.c)
 
@@ -173,7 +175,7 @@ Drafts that do not match the game yet: `append_gs_image_upload_dma_packet`, `set
 
 | Function | What it does |
 |---|---|
-| `create_resource_message_lines` | Draws the lines of entry id of the message pack D_0030660C; returns its table of lines |
+| `create_resource_message_lines` | Draws the lines of entry id of the message pack gMsgPack; returns its table of lines |
 | `get_item_use_rejection_text_unchecked` | One of the two messages that say why an item cannot be used here (gItemUseRejectionTexts): 0 "no need to use it now", 1 "no more can be put in this room"; i is ... |
 | `get_card_message_group` | Returns the group of message lines with the given id for the card screens |
 | `get_hdd_status_msg_group` | Returns the status message lines with the given id, in the current language in File 2 |

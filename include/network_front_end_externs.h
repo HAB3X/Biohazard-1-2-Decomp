@@ -6,7 +6,7 @@
 #include "boot_info.h"
 
 void Fade_ResetAll(void);
-extern s16 D_003063E8[];
+extern s16 gMenuPadHeld[];
 extern u8 CNFile[];
 extern s32 gOptionsWorkMemory[];
 void Browser_SetWorkArea();

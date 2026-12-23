@@ -64,8 +64,8 @@ void init_boot_task(Task *t) {
 /* Runs a step of loading the DNAS patch until it answers, and keeps the answer.
    File 1 only. */
 void UpdatePatch_Poll(void) {
-    if (D_0023BBB0 == 0) {
-        D_0023BBB0 = UpdatePatch_LoadStep();
+    if (gUpdatePatchResult == 0) {
+        gUpdatePatchResult = UpdatePatch_LoadStep();
     }
 }
 
@@ -115,7 +115,7 @@ void run_boot_sequence(Task *t) {
     case 5:
         init_transition_frontend();
         load_dnas_overlay_and_reset_patch();
-        D_0023BBB0 = 0;
+        gUpdatePatchResult = 0;
         t->sub++;
         AreaFade_Start(8);
         break;
@@ -167,7 +167,7 @@ void run_boot_sequence(Task *t) {
         }
         break;
     case 10:
-        if (D_0023BBB0 == 0) {
+        if (gUpdatePatchResult == 0) {
             UpdatePatch_Poll();
             return;
         }

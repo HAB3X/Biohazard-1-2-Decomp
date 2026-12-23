@@ -129,8 +129,8 @@ s32 poll_enemy_set_two_way_door(EnemySet *rec, EnemySetRouteWork *place, s8 to) 
         /* match: the value is cut to 16 bits once, as the original does, before it goes to both calls. */
         aux = (s16)get_enemy_type_route_value(rec);
         place->wait = EnemySet_RouteWaitValue(rec);
-        apply_route_edge_auxiliary_value_and_serialize_type30_candidate(rec->room, edgeBack, aux);
-        apply_route_edge_auxiliary_value_and_serialize_type30_candidate(to, edgeFwd, aux);
+        Switch_HoldCounter(rec->room, edgeBack, aux);
+        Switch_HoldCounter(to, edgeFwd, aux);
     }
     if (Route_Word3BitSet(to, edgeFwd) == 0 &&
         Route_Word0BitSet(to, edgeFwd) == 0) {

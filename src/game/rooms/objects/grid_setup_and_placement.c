@@ -521,7 +521,7 @@ s8 Grid_ProbeGrid(GridXY *out, f32 *pos) {
         return k;
     }
     lvl = (s32)(1.0f + (pos[1] - gRoomGrid.y)) / 50;
-    if (D_0023BF48 == 0) {
+    if (gGridHasFloors == 0) {
         k = 0;
         lvl = 0;
     } else {

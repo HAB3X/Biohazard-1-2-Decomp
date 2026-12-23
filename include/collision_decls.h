@@ -5,7 +5,7 @@
 #include "common.h"
 #include "game_types.h"
 
-extern CollTri D_0070E750[0x1F];
+extern CollTri gObjectTris[0x1F];
 extern CollTri *D_0070F120[]; /* the triangles hit this time */
 extern f32 D_006DB1C0[][2]; /* per quarter of a cell: which way the next cells lie */
 extern s16 D_0023BECC;

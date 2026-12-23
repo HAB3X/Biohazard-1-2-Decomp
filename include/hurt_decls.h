@@ -16,12 +16,22 @@ extern u8 D_007190E0[]; /* func_005A1EA0's motions, as D_006D6E90 is Char_StepSh
 #endif
 s32 Char_StepToDoorSpot(DrawObjFull *o, u8 how);
 s32 Motion_PassesFrame(DrawObjFull *o, u8 layer, f32 frame, f32 speed);
-void spawn_matrix_index_effect54_52_and_ten_randomized_53_parts_candidate(u8 model);
+void Effect_SpawnDoorBreak(u8 model);
 void construct_positioned_dual_pool_transient(Thing *t, f32 *pos);
 s8 Char_ChangeHealthIfOurs(DrawObjFull *o, s32 delta, s32 mode);
 extern f32 D_00239DD4;
 extern u8 D_006D6E60[];
 void set_head_node_height_by_mode(DrawObjFull *o, u8 mode);
 extern u8 D_006D6ED0[];
+
+extern u8 D_0023A888[8];
+
+void Effect_Spawn41AtActor(DrawObjFull *o);
+
+extern u8 D_006D6E40[];
+
+extern u8 D_00718F30[];
+
+void Actor_ClearTrackRestartMarks(Actor *o);
 
 #endif

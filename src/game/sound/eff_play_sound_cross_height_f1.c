@@ -15,7 +15,7 @@
 #include "actor_motion_step.h"
 #include "game_sound_decls.h"
 
-extern Obj250L *D_0023BDDC;
+extern Obj250L *gRoomModelList;
 
 /* Lowers a bound model slot along the keyed heights while the task is awake; at the last key it raises its event flag
    and sounds 0x82, a step later it writes the matrix back and ends. */
@@ -29,7 +29,7 @@ void emit_random_sound_below_height(Obj250L *e) {
 
     switch (e->act[0]) {
     case 0:
-        for (target = D_0023BDDC; target != NULL; target = target->next) {
+        for (target = gRoomModelList; target != NULL; target = target->next) {
             if (target->active != 0 && target->unk30 == D_23AAE8[e->unk4]) {
                 break;
             }
@@ -70,7 +70,7 @@ void emit_random_sound_below_height(Obj250L *e) {
 f32 D_007081F8[3] = { -300.0f, -290.0f, -300.0f };
 u16 *D_00708208[3] = { D_0023B340, D_0023B348, D_0023B350 };
 
-/* Tracks a target from D_0023BDDC and plays sound 0x2E or 0x2F when its y crosses down past D_007081F8[group].
+/* Tracks a target from gRoomModelList and plays sound 0x2E or 0x2F when its y crosses down past D_007081F8[group].
    File 1 only. */
 void Eff_PlaySoundCrossHeight(Obj250L *fxIn) {
     HeightCrossFx *e = (HeightCrossFx *)fxIn;
@@ -81,7 +81,7 @@ void Eff_PlaySoundCrossHeight(Obj250L *fxIn) {
     switch (e->step) {
     case 0:
         ids = D_00708208[e->group];
-        for (target = D_0023BDDC; target != NULL; target = target->next) {
+        for (target = gRoomModelList; target != NULL; target = target->next) {
             if (target->active != 0 && target->unk30 == ids[e->idx]) {
                 break;
             }

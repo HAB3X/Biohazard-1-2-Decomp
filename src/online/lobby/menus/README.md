@@ -21,8 +21,8 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 | Function | What it does |
 |---|---|
-| `func_00594050` | A network task: runs Lobby_WaitThenStartOnline, then NetTask_Frame |
-| `func_00594220` | The task func_001B7A10 puts in slot 4: connects (BootTask_Connect), then runs Lobby_RunTaskFrame |
+| `NetTask_WaitThenStartOnline` | A network task: runs Lobby_WaitThenStartOnline, then NetTask_Frame |
+| `NetTask_ConnectAndRun` | The task func_001B7A10 puts in slot 4: connects (BootTask_Connect), then runs Lobby_RunTaskFrame |
 | `BootTask_Connect` | The task's first step: sets the network up, connects, then keeps the result in D_0031F868 and goes on |
 | `NetTask_Frame` | Step 1 of the boot task's network task, every frame: reads the USB keyboard (kbdExecServer_flag_clear lets kbdExecServer read it again), then runs the network ... |
 
@@ -192,7 +192,9 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 
 ### [item_label.c](item_label.c)
 
-Drafts that do not match the game yet: `lookup_item_label`.
+| Function | What it does |
+|---|---|
+| `lookup_item_label` | The label of item id: a fixed text from 10000 up, else the name found in the label file; 0 when the file is not loaded or has no such item |
 
 ### [lobby_caption_tables_f1.c](lobby_caption_tables_f1.c)
 
@@ -528,11 +530,11 @@ Drafts that do not match the game yet: `draw_menu_page_lines`.
 | `create_overlay_layout_lists` | Creates the menu widgets of layout id from its two lists (D_005DE3F0 and D_005DE4C0), each placed by its position entry in D_005DE4F0, and clears the dialog's ... |
 | `FrontEnd_OnAnswerSubStepOn` | Answer to the lobby request awaited as 0xC (File 1) or 0xD (File 2): when it ends with success or -1, clears it and moves the second step counter on one |
 | `ServerMessage_BlockOnScreens` | Raises the server-message block flag (D_0062E681) on lobby screens 0xB and 0xD, or on screen 4 when byte 3 of the server record is set |
-| `flag_server_notice_1` | The answer to a request: sets D_0062E776 to 1 and reads the server's message |
+| `flag_server_notice_1` | The answer to a request: sets gServerNoticeFlag to 1 and reads the server's message |
 | `Chat_FetchMessage` | Fetches one chat message from the lobby server and adds it to the chat log |
 | `capture_session_text_notice` | Clears the notice record, reads the session's received text message into it and marks it set |
 | `mark_mode5_notice_state2` | In lobby mode 5, fetches the server's message and sets the notice state to 2 |
-| `flag_server_notice_2` | The answer to a request: sets D_0062E776 to 2 and reads the server's message |
+| `flag_server_notice_2` | The answer to a request: sets gServerNoticeFlag to 2 and reads the server's message |
 | `store_plaza_joined_users` | Stores the joined-users record of the room just received (cnet's last receive number) in the plaza list |
 | `store_lobby_joined_users` | Stores the joined-users record of the room just received in the lobby list |
 | `store_room_name` | Stores the name of the room just received in its PlazaInfo entry |
@@ -545,7 +547,7 @@ Drafts that do not match the game yet: `draw_menu_page_lines`.
 | `ChatBinary_OnReceive` | Reads the chat binary: kind 0 stores its value in D_0062EBA9; kind 1 on screen 0xE (0xC in File 2) is passed to Chat_AppendChunk |
 | `CallBack_Event_Login` | The lobby server's answers while logging in (res.val -1 for a refusal, res.id which answer) |
 | `FrontEnd_OnAnswerSubStepOr7` | Answer to a lobby request: on success moves the second step counter on one; otherwise sets it to 7 |
-| `Annex_ReadPlayerCount` | Calls Cnet_GetAnnexPlayerCount with D_006294A2 |
+| `Annex_ReadPlayerCount` | Calls Cnet_GetAnnexPlayerCount with gAnnexPlayerCount |
 | `Room_OtherLeftCallback` | A lobby callback: someone else left the room |
 | `RoomMembers_TakeJoiner` | Takes a player who joins our room (File 1's Room_TakeJoiner): on screen 5 it only tells the joiner 2 |
 | `PersonalRecord_OnAnswer` | On a server answer: with result 0 calls LobbyRecord_CopyPersonal, otherwise fetches the server message; either way it resets step 3 and advances step 2 |

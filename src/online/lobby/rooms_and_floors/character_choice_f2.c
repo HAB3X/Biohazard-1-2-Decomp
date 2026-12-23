@@ -132,7 +132,7 @@ no:
 typedef struct { u16 id; u8 val; u8 pad[9]; } IdEntry;
 typedef struct { u8 unk0[8]; u8 unk8[8]; u32 unk10[4]; } F2Unlocks; /* gSystemSave as this list reads it */
 
-extern IdEntry D_00358F00[];
+extern IdEntry gNpcIdRecords[];
 extern F2Unlocks gSystemSave;
 
 /* Builds the list of characters the plaza lets a player choose: each main character its mask allows, followed by
@@ -175,7 +175,7 @@ void CharChoice_Build(u8 *w) {
             if (bits[i >> 3] & (1 << (i % 8))) {
                 v->e[n].kind = 1;
                 v->e[n].sub = 0;
-                v->e[n].id = D_00358F00[i].id + 1;
+                v->e[n].id = gNpcIdRecords[i].id + 1;
                 n++;
             }
         }

@@ -167,8 +167,8 @@ void GiantBee_StingDive(Thing *t) {
             bee->swoop.y = 0.0f;
             bee->swoop.z = 0.0f;
             t->accel[0] = 0.0f;
-            t->accel[1] = D_00239E48;
-            t->accel[2] = D_00239D4C;
+            t->accel[1] = kMinusOnePointEight;
+            t->accel[2] = kPointEight;
             bee->swoopTimer = 40;
             t->timer0 = 40;
             t->timer1 = bee->swoopTimer / 2;

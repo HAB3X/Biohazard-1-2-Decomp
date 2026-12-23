@@ -28,29 +28,31 @@ void CngExitSession_online(void) {
 
 /* Re-reads the USB device list when the count changed; returns 1 if it did. */
 s32 DeviceUpdateStatus(void);
-/* draft: 12 words differ at compiler 3.0b38 (28 at this file's 3.0.1); count is kept in s0 and the product id pointer
-   in s4, the original has them the other way round. Also tried (2026-12-23) at 3.0b38: a declaration-order climb,
-   the pointer assignments reversed, count set in the test, count as an inner-block local, early returns without ret.
+/* draft: 10 words differ at compiler 3.0b52 (the compiler of its neighbours DeviceLoadDriver and bind_rpc_blocking;
+   12 at 3.0b38, 28 at this file's 3.0.1): count is kept in s0 and the product id pointer in s4, the original has them
+   the other way round. Also tried (2026-12-23) at 3.0b38: a declaration-order climb, the pointer assignments
+   reversed, count set in the test, count as an inner-block local, early returns without ret.
+   2026-12-23 (ng-B): every order of the five declarations at 3.0b52 and 3.0b38 (best 10: productId first; count
+   stays in s0 whatever its place), the three pointers as block locals of the if (20), SifRpcWork_buf[1..3] read
+   directly (79 words: nothing is hoisted), with ret (12).
    File 1 only. */
 #ifdef NON_MATCHING
 s32 DeviceUpdateStatus(void) {
-    s32 count;
-    s32 *status;
-    s32 i;
     s32 *productId;
+    s32 count;
+    s32 i;
+    s32 *status;
     s32 *unused;
-    s32 ret;
 
     if (CurDevice != 0) {
         return 0;
     }
     search_sif_call_rpc(0);
     count = SifRpcWork_buf[0];
-    ret = 0;
     if (count != UsbDeviceNum) {
-        productId = D_00318344;   /* the reply: vendor id, product id, an unused word, status */
-        unused = D_00318348;
         status = D_0031834C;
+        unused = D_00318348;
+        productId = D_00318344;
         for (i = 0; i < 32; i++) {
             SifRpcWork_buf[0] = i;
             search_sif_call_rpc(1);
@@ -67,9 +69,9 @@ s32 DeviceUpdateStatus(void) {
                 TotalDeviceNum++;
             }
         }
-        ret = 1;
+        return 1;
     }
-    return ret;
+    return 0;
 }
 #endif
 
@@ -95,14 +97,14 @@ void CngNetMcsP2PPoll(CNGP2P *p) {
             r = InetConnectStart();
             if (r == 3) {
                 p->num = InetGame[0];
-                p->me = D_0031F841[0];
+                p->me = gNetSelfIndex[0];
                 for (i = 0; i < InetGame[0]; i++) {
                     p->order[i] = i;
                 }
-                p->isHost = D_0031F841[0] == 0 ? 1 : 0;
+                p->isHost = gNetSelfIndex[0] == 0 ? 1 : 0;
                 p->start = CngNetTimeGet();
                 p->elapsed = 0.0f;
-                mcsls_init(gConnSocket[0], D_0031F841[0], InetGame[0]);
+                mcsls_init(gConnSocket[0], gNetSelfIndex[0], InetGame[0]);
                 mcsls_run_game_move();
                 p->state = 3;
             } else if (r == 4) {

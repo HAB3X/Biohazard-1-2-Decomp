@@ -106,7 +106,7 @@ u8 resolve_body_overlap(DrawObjFull *o, HitShape *shape, u16 mask, s8 i) {
 
     best = -1;
     bestHow = best;
-    most = D_00239E88;
+    most = kEpsilon;
     for (k = 0; k < D_0023BD94; k++) {
         if (!(mask & D_00386650[k].kind)) {
             continue;

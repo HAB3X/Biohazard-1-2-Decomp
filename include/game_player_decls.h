@@ -38,7 +38,7 @@ extern f32 D_006DB8A0[2][3]; /* where the pairs hang, from the bones */
 extern f32 D_00239E98; /* how far the first of a pair hangs */
 extern f32 D_00239E9C; /* and the second */
 extern void *D_006DB890[]; /* the faces' other links (by the same number) */
-extern u8 D_0048BF92[];
+extern u8 gGameTimeS[];
 extern u32 D_006E6C90[]; /* per character: its virus per second */
 extern f32 D_006E6BF0[]; /* (NPC models, by unkBBE & 7) its rate */
 extern u8 D_006FB3E0[][4]; /* per hit kind: its damage set, health set and stagger chance */
@@ -68,6 +68,7 @@ extern s16 D_006E7280[][8]; /* 0x8000 | n: per character */
 extern s16 D_006E7630[][8];
 extern u16 D_006E7C10[][3]; /* the walk motions (by condition), per kind 0-2 */
 void Virus_SendThresholdMessages(DrawObjFull *o, u32 from, u32 to);
+s8 Item_UseOnCharacter(s32 slot, DrawObjFull *o);   /* (picking_up_items.c declares its own, with a u8 slot) */
 s32 adjust_virus_gauge_with_gates(DrawObjFull *o, u16 amount, s8 mode);
 s32 Char_IsStandingStep(DrawObjFull *o);
 void select_actor_numeric_locomotion_substate_from_target_delta_candidate(DrawObjFull *o);

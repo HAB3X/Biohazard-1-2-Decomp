@@ -68,7 +68,7 @@ extern u16 D_0023C038;
 extern u16 D_0023C03A;
 extern u16 D_0023C03C;
 extern u16 D_0023C03E;
-extern u16 D_0023C040;
+extern u16 gListCursorDelay;
 extern char D_005ED6F0[];
 void copy_mapped_input_to_actor();
 void Avatar_StickToButtons();
@@ -181,7 +181,7 @@ void Browser_SetWorkArea();
 s32 func_0059A740(s32, s32);
 s32 rescache_lookup_current(s32);
 s32 flReloadTexture(s32 n, s32 *handles);
-extern u8 D_0063ADF0[][0x1F44];
+extern u8 gAvatarMotions[][0x1F44];
 s32 cnetGet_Room_LastRecvNumber(u16 *);
 s32 cnLBS_Get_RoomPasswordInfo(s32, u8*);
 void enter_screen_mode(s32);
@@ -255,19 +255,19 @@ extern s8 D_0062EBA8[];
 /* the message box's answer and its flag: volatile, as File 1's lobby_events_f1_decls.h has them (the box's own
    step writes them while the caller waits on them) */
 extern volatile s8 D_0062E66D[], D_0062E66E[];
-extern u8 D_0062DCE8[], D_006294A2[], softkeyboard[];
+extern u8 D_0062DCE8[], gAnnexPlayerCount[], softkeyboard[];
 extern s8 gNetFront[], gNetFrontStep[];
 extern s32 gOptionsWorkMemory[], gScreenWorkMem[];
 extern s32 D_0062DCD8[], D_0062DCE0[];
-extern s8 gNetFront[], D_0062E681[], D_0062E776[];
+extern s8 gNetFront[], D_0062E681[], gServerNoticeFlag[];
 extern u8 D_006397AC[], D_006397AD[], D_006397BE[];
-extern s8 gNetFront[], D_0062E776[], D_0062E688[];
-extern u8 D_0062DA00[], D_0062BED0[], PlazaInfo[];
+extern s8 gNetFront[], gServerNoticeFlag[], D_0062E688[];
+extern u8 gPlazaList[], gLobbyList[], PlazaInfo[];
 extern s8 gNetFront[], D_0062E681[], D_0062E689[], gNetFrontStep2[], D_0062EBA9[];
 extern u8 D_0062E682[], D_0062E684[];
 extern s32 D_0062EB70[], D_0062EB74[];
 extern s8 gLobbyScreenStep[], gNetFront[];
-/* The plaza list's reply: on success reads the count and each plaza's status and name into D_0062DA00 (0x15C bytes
+/* The plaza list's reply: on success reads the count and each plaza's status and name into gPlazaList (0x15C bytes
 each); on failure keeps the server's message. */
 extern u8 ClassInfo_by39[], gLobbyArea[], gLobbyFloor[];
 extern char gBrowserStartUrl[], D_005ED4F0[];

@@ -39,9 +39,9 @@ s32 CharSelect_Step(void) {
     NetSelectWork *w;
 
     w = D_003065FC[0];
-    w->held = D_003063E8[0];
+    w->held = gMenuPadHeld[0];
     w->pressed = gMenuPad[0];
-    w->nav = D_003063F8[0] | w->pressed;
+    w->nav = gMenuPadRepeat[0] | w->pressed;
     switch (w->state) {
     case 0:
         w->state++;

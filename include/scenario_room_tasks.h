@@ -53,7 +53,7 @@ typedef struct {
     s32 id[2];
 } IdPair;
 
-extern ListedModel *D_0023BDDC;     /* the room's list of models */
+extern ListedModel *gRoomModelList;     /* the room's list of models */
 extern s16 gLowParamSoundModelKinds[4];           /* per variant: the kind of model the low-parameter sound task looks
                                                      for */
 extern u16 gYawSoundModelKinds[4];           /* per variant: the kind the yaw-limit sound task looks for */

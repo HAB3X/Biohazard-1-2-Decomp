@@ -40,7 +40,7 @@ typedef struct FallingPose {
     f32 floorY;             /* 0x170 */
 } FallingPose;
 
-extern f32 D_00239D50;          /* the fall acceleration */
+extern f32 kMinusPointEight;          /* the fall acceleration */
 void Sound_StartFromBank(void *o, s32 a, s32 b);
 void Effect_SpawnAtTargetBone(void *o);
 void Shot_HideAndFree(void *o);
@@ -64,7 +64,7 @@ void Pose_FallForward(FallingPose *e) {
         e->step++;
         e->visible = 1;
         e->fallSpeed = -2.0f;
-        e->gravity = D_00239D50;
+        e->gravity = kMinusPointEight;
         e->floorY = Coll_GetFloorHeight(e->pos, &kind, 0xFF);
         Sound_StartFromBank(e, 3, 1);
         Effect_SpawnAtTargetBone(e);

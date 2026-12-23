@@ -104,7 +104,7 @@ s32 disabled_feature_query_zero(s32 slot);
 extern volatile u8 D_00389742[];
 void mark_own_items_changed(DrawObjFull *o);
 s32 Sprite2D_DrawTexRectScreen(Sprite2D *s);
-extern u8 D_00720B81[];
+extern u8 gItemSelecting[];
 extern u8 D_0070DDC8[];
 extern UiSprite D_006FEA80[];
 extern UiSprite D_006FE9F0[];
@@ -352,7 +352,7 @@ void show_local_player_obtained_item_text(s32 item, u8 slot) {
     if (slot == gGamePlayerNo[0] && D_00720BE5[0] != 0x10) {
         D_00720790[0] = 0;
         name = get_item_name_text(item);
-        if (gOptions.unk3D == 0) {
+        if (gOptions.language == 0) {
             sprintf(D_00720790, D_0070DBF0, name);
         } else {
             sprintf(D_00720790, D_0070DC10, name);
@@ -526,7 +526,7 @@ void draw_item_counts(s32 player) {
 
     if (player == gGamePlayerNo[0]) {
         o = &gPlayers[player];
-        if (D_00720B81[0] == 0) {
+        if (gItemSelecting[0] == 0) {
             c = gUiScreen->items[player];
             for (i = 0; i < gUiScreen->itemCursor[player]; i++, c++) {
                 if (c->present != 0) {

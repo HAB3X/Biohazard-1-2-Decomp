@@ -92,7 +92,7 @@ extern char ***D_0021EC60[]; /* per language: each text is a list of lines */
 extern char *D_0021F0A0[];
 void set_text_no_shadow(s32 a);
 s32 flPS2SendRenderState_ALPHA(u32 state, u32 context);
-extern char D_003164D0[];
+extern char gExtraSaveBlock[];
 extern s32 D_0024AE18;
 extern s32 D_00249564;
 extern u8 D_00325921[];

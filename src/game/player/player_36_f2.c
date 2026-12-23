@@ -238,7 +238,7 @@ void play_category_motion_then_follow_up(ActorD *a) {
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(a, 1.0f) > 0) {
-            func_0062E170(a);
+            Scissortail_PickNextStep(a);
         }
         break;
     }

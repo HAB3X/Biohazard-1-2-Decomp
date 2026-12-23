@@ -184,7 +184,7 @@ Drafts that do not match the game yet: `ScriptOp_MoveEnemySetToPlayer`.
 | `Scr_SetExamine` | Op 0x55: The kind-5 zones with id args[0]: armed (unk3C) afresh, with args[1] and args[2] |
 | `Scr_ArmZoneSlot` | Scr_ArmZoneSlot: room script command, set type five indexed halfword |
 | `Scr_PlaceNpc` | Op 0x88: The NPC of model args[0] placed at (args[1..3]) |
-| `Scr_SetEnemyGroupGone` | Op 0x164: Enemy group args[0] gone (its bit in D_0048BBC0) |
+| `Scr_SetEnemyGroupGone` | Op 0x164: Enemy group args[0] gone (its bit in gEnemyGroupsGone) |
 | `script_op_three_byte_adapter_5a8f40` | Op 0x166 |
 | `Scr_IfAllPlayersInRoom` | Op 0x151: if every player still in the game is in room args[0] (args[1] 1) / none is (args[1] 0); false when nobody is left |
 | `Scr_IfRoomOwner` | Scr_IfRoomOwner: room script command, condition selected actor room |
@@ -352,7 +352,7 @@ Drafts that do not match the game yet: `func_0066B860`, `Script_SetPlayerRow`, `
 | `script_op_set_global_byte_4bae89_bit1` | Script command: sets bit 0 of the byte at 0x48C019; returns 0 |
 | `Script_ShowTimedText` | Script_ShowTimedText: room script command, halfword adapter 570120 |
 | `script_op_store_banked_halfword_4ba420` | Script command: stores a halfword in the banked table |
-| `Scr_ReleaseEnemyGroup` | Script op: enemy group args[0] back (its bit in D_0048BBC0 cleared; the marks of its enemies gone) |
+| `Scr_ReleaseEnemyGroup` | Script op: enemy group args[0] back (its bit in gEnemyGroupsGone cleared; the marks of its enemies gone) |
 | `Script_PutBackItem` | Script_PutBackItem: room script command, resource two halfword adapter |
 | `Script_SetRoomVariantAndRefresh` | Script command: sets a room's variant and runs func_00825E30(2); returns 0 |
 | `func_006D0360` | Sends the actor's one-time event for the scenario and runs the handler for its current substate |
@@ -378,7 +378,7 @@ Drafts that do not match the game yet: `func_0066B860`, `Script_SetPlayerRow`, `
 
 | Function | What it does |
 |---|---|
-| `func_006D36F0` | Thanatos_SetMotion for another kind: func_006D3800, the banks from D_007092A0[set], then Enemy_StartMotionsFromTable and Actor_SetTrackRestartMarks |
+| `Enemy_StartMotionForSet` | Starts motion `motion` from frame start, blending by blend, with each layer's motion bank as variation set has it (D_007092A0[set]): Thanatos_SetMotion's steps ... |
 
 ### [scripts_11_f1.c](scripts_11_f1.c)
 

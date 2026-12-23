@@ -160,7 +160,8 @@ Grid_ClearSecondaryClaim = 0x0068B880;
 // File 2 twins of File 1's AQ functions and the symbols they and File 2's item code use (online branch)
 // src: BEHAVIOUR fills match player slot id (0 to 3): used, state 1, code, user id and handle (MatchPlayer_Get reads them back)
 MatchPlayer_Set = 0x007D6830; // type:func
-D_00358F00 = 0x0035A080;
+// src: BEHAVIOUR 12-byte records by NPC model id, ended by id 999: NpcRecord_FindIndex and find_npc_model_name_index search it, initialize_custom_actor reads it (read-names)
+gNpcIdRecords = 0x0035A080;
 D_008B4BB1 = 0x00866E31;
 D_008B4BB2 = 0x00866E32;
 // src: BEHAVIOUR include/game.h GameState at this address

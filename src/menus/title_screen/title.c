@@ -113,7 +113,7 @@ void init_title_task(Task *t) {
 #endif
     switch (D_00306659[0]) {
     case 1:
-        D_003065BB[0] = 0;
+        gOptionsFontLoaded[0] = 0;
         load_font_and_start_text_list(6);
         return_to_main_menu(gTitleWork);
         D_00306659[0] = 0;
@@ -1797,9 +1797,9 @@ void run_difficulty_step(TitleWork *w, SelectWork *s);
 void run_select_state_machine(TitleWork *w) {
     SelectWork *s = D_003065FC[0];
 
-    s->held = D_003063E8[0];
+    s->held = gMenuPadHeld[0];
     s->pressed = gMenuPad[0];
-    s->nav = D_003063F8[0] | s->pressed;
+    s->nav = gMenuPadRepeat[0] | s->pressed;
     if (s->state >= 8 && s->state < 12) {
         s->idle++;
         if (s->held != 0) {
@@ -3747,9 +3747,9 @@ void run_character_step(TitleWork *w, SelectWork *s) {
                 go_to_scenario_step(s);
             } else {
                 if (w->cursor == 8) {
-                    gBootInfo.playerCharacter[0] = D_00358F00[s->extras[w->subSel] * 12 + 2];
+                    gBootInfo.playerCharacter[0] = gNpcIdRecords[s->extras[w->subSel] * 12 + 2];
                     gBootInfo.playerCostume[0] = 0;
-                    gBootInfo.playerModel[0] = *(u16 *)(D_00358F00 + s->extras[w->subSel] * 12) + 1;
+                    gBootInfo.playerModel[0] = *(u16 *)(gNpcIdRecords + s->extras[w->subSel] * 12) + 1;
                 } else {
                     k = 0;
                     gBootInfo.playerCharacter[0] = w->cursor;
@@ -4645,7 +4645,7 @@ static inline void SelectOpen(SelectWork *s, s32 n) {
 
     for (i = 0; i < n; i++) {
         if (s->anim[i] == 1 && s->open[i] < 1.0f) {
-            s->open[i] += D_00239CBC;
+            s->open[i] += kPointTwo;
             if (!(s->open[i] < 1.0f)) {
                 s->open[i] = 1.0f;
             }
@@ -4654,7 +4654,7 @@ static inline void SelectOpen(SelectWork *s, s32 n) {
             f32 *o = &s->open[i];
             f32 v = *o;
             if (!(v <= 0.0f)) {
-                *o = v - D_00239CBC;
+                *o = v - kPointTwo;
                 if (*o <= 0.0f) {
                     *o = 0.0f;
                 }
@@ -4685,12 +4685,12 @@ void draw_partner_step(TitleWork *w, SelectWork *s) {
     for (i = 0; i < 5; i++) {
         an = &s->anim[i];
         if (*an == 1 && s->open[i] < 1.0f) {
-            if (!((s->open[i] += D_00239CBC) < 1.0f)) {
+            if (!((s->open[i] += kPointTwo) < 1.0f)) {
                 s->open[i] = 1.0f;
             }
         }
         if (*an == 2 && s->open[i] > 0.0f) {
-            if ((s->open[i] -= D_00239CBC) <= 0.0f) {
+            if ((s->open[i] -= kPointTwo) <= 0.0f) {
                 s->open[i] = 0.0f;
             }
         }
@@ -4792,12 +4792,12 @@ void draw_difficulty_step(TitleWork *w, SelectWork *s) {
     for (i = 0; i < 8; i++) {
         an = &s->anim[i];
         if (*an == 1 && s->open[i] < 1.0f) {
-            if (!((s->open[i] += D_00239CBC) < 1.0f)) {
+            if (!((s->open[i] += kPointTwo) < 1.0f)) {
                 s->open[i] = 1.0f;
             }
         }
         if (*an == 2 && s->open[i] > 0.0f) {
-            if ((s->open[i] -= D_00239CBC) <= 0.0f) {
+            if ((s->open[i] -= kPointTwo) <= 0.0f) {
                 s->open[i] = 0.0f;
             }
         }
@@ -5054,7 +5054,7 @@ s32 DemoCut_Start(s32 n) {
     s32 movie;
     s32 scene;
 
-    D_0023BE3C = 0;
+    gDemoMusicPart = 0;
     if (n == 0) {
         return DemoCut_StartOpening();
     }
@@ -5143,7 +5143,7 @@ s32 is_demo_cutscene_done(void) {
         }
         break;
     case 2:
-        switch (D_0023BE3C) {
+        switch (gDemoMusicPart) {
         case 0:
         case 1:
             break;
@@ -5177,17 +5177,17 @@ s32 is_demo_stream_ready(void) {
         }
         break;
     case 2:
-        switch (D_0023BE3C) {
+        switch (gDemoMusicPart) {
         case 0:
             if (query_stream_channel_start_ready(1) == 0) {
                 break;
             }
             Movie_PlayEnding(1);
-            D_0023BE3C++;
+            gDemoMusicPart++;
         case 1:
             if (Movie_GetState() == 2) {
                 conditionally_release_stream_start_wait(1);
-                D_0023BE3C++;
+                gDemoMusicPart++;
             }
             return 1;
         }

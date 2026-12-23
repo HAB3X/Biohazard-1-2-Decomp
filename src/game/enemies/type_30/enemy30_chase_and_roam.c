@@ -42,7 +42,7 @@ void tick_chase_turn(Thing *t) {
                 update_swinging_turn(t, t->targetAngle, 0x638E);
             }
         }
-        Actor_AdvanceMotionTracks(t, D_00239DFC);
+        Actor_AdvanceMotionTracks(t, kOnePointTwo);
         break;
     }
 }
@@ -98,7 +98,7 @@ void tick_roam(Thing *t) {
                 choose_approach_or_contact_step(t);
             }
         }
-        Actor_AdvanceMotionTracks(t, D_00239DFC);
+        Actor_AdvanceMotionTracks(t, kOnePointTwo);
         break;
     }
 }

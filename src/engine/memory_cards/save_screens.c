@@ -643,9 +643,9 @@ s32 SaveScreen_RunF2(void) {
     SaveScreenWork *w = gSaveScreenWorkF2;
     char *name;
 
-    w->held = D_003063E8[0];
+    w->held = gMenuPadHeld[0];
     w->pressed = gMenuPad[0];
-    w->trigger = D_003063F8[0] | w->pressed;
+    w->trigger = gMenuPadRepeat[0] | w->pressed;
     switch (w->state) {
     case 0:
         switch (w->mode) {
@@ -852,9 +852,9 @@ end:
 s32 SaveScreen_Run(void) {
     SaveScreenWork *w = gSaveScreenWork;
 
-    w->held = D_003063E8[0];
+    w->held = gMenuPadHeld[0];
     w->pressed = gMenuPad[0];
-    w->trigger = D_003063F8[0] | w->pressed;
+    w->trigger = gMenuPadRepeat[0] | w->pressed;
     switch (w->state) {
     case 0:
         switch (w->mode) {
@@ -1952,7 +1952,7 @@ void draw_card_screen_message(void) {
                 strcat(out, p);
                 strcat(out, gCardColorRed);
                 p = q + 2;
-                if (opt->unk3D == 0) {
+                if (opt->language == 0) {
                     strcpy(num, gCardFullWidthOne);
                     *glyphEnd = 0;
                 } else {
@@ -1967,7 +1967,7 @@ void draw_card_screen_message(void) {
                 strcat(out, p);
                 strcat(out, gCardColorRed);
                 p = q + 2;
-                if (opt->unk3D == 0) {
+                if (opt->language == 0) {
                     copy_three_digit_glyphs(num, w->saveClusters);
                     end = num + 6;
                     *end = 0;

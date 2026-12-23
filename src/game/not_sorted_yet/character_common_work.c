@@ -58,7 +58,7 @@ void Char_StepCollSphere(DrawObjFull *o) {
    (1, 0) for an NPC or, online, another player, else (1, 3).
    Both games. */
 void Actor_QueueTagged(Actor *o) {
-    if (gGame.unk28 != 1 && !(o->moveFlags & 4)) {
+    if (gGame.msgPlaying != 1 && !(o->moveFlags & 4)) {
         if (is_session_offline() == 0 && o->type == ACTOR_TYPE_PLAYER && o->kind != gGame.playerNo) {
             register_hit_entry(o, 1, 0);
         } else if (o->type == ACTOR_TYPE_NPC) {

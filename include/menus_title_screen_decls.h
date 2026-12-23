@@ -68,11 +68,11 @@ void init_hdd_install_job();
 void load_scenario_movie_archive(void);
 extern f32 D_00239CB0;          /* pi * 2 (gp) */
 extern f32 D_00239CB8;          /* 2 pi */
-extern f32 D_00239CBC;          /* 0.2: how fast the pictures come in */
+extern f32 kPointTwo;          /* 0.2: how fast the pictures come in */
 extern s16 D_0023A438[2];       /* where the costume name goes */
 extern char *D_0023A440[2];     /* the partner choices' names */
 extern s16 D_0023A458[4];       /* the corner frame: x, y, w, h */
-extern s32 D_0023BE3C;          /* which part of the demo's music is playing */
+extern s32 gDemoMusicPart;          /* which part of the demo's music is playing */
 extern s16 D_002F88CC[];
 extern u8 D_002F88D1[];
 extern u8 D_00301D7F[];
@@ -152,7 +152,7 @@ void flCompact(void);
 void stop_three_stream_channels(void);
 void set_blend_mode(s32 a, s32 b);
 void set_active_font_palette_index(s32 clut);
-extern u8 D_003065BB[]; /* (Options) */
+extern u8 gOptionsFontLoaded[]; /* (Options) */
 void func_001B69B0(void);
 void set_callback_slot_cleanup(s16 slot, void (*onKill)(void));
 void load_demo_common_textures(s32 *p);

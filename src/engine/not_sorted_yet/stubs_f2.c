@@ -152,156 +152,156 @@ void func_001BFBE0(void) {
 /* Returns the current language's entry of gOptionsMenuTexts.
    File 2 only. */
 s32 get_options_menu_text(void) {
-    return gOptionsMenuTexts[gOptions.unk3D];
+    return gOptionsMenuTexts[gOptions.language];
 }
 
 /* Returns the current language's list of the controller settings' action names (appeal shift, reload, move/select
    ...) (read from the disc).
    File 2 only. */
 char **get_button_action_names(void) {
-    return gButtonActionNames[gOptions.unk3D];
+    return gButtonActionNames[gOptions.language];
 }
 
 /* Returns the current language's list of six lists of three button actions in different orders (read from the disc).
    File 2 only. */
 char ***get_button_layout_lists(void) {
-    return gButtonLayoutLists[gOptions.unk3D];
+    return gButtonLayoutLists[gOptions.language];
 }
 
 /* Returns the current language's entry of gBrightnessScreenTexts.
    File 2 only. */
 char **get_brightness_screen_text(void) {
-    return gBrightnessScreenTexts[gOptions.unk3D];
+    return gBrightnessScreenTexts[gOptions.language];
 }
 
 /* Returns the current language's entry of gScreenAdjustTexts.
    File 2 only. */
 s32 get_screen_adjust_text(void) {
-    return gScreenAdjustTexts[gOptions.unk3D];
+    return gScreenAdjustTexts[gOptions.language];
 }
 
 /* Returns the current language's entry of gSoundSettingsTexts.
    File 2 only. */
 char **get_sound_settings_text(void) {
-    return gSoundSettingsTexts[gOptions.unk3D];
+    return gSoundSettingsTexts[gOptions.language];
 }
 
 /* Returns the current language's entry of gSaveLoadSettingsTexts.
    File 2 only. */
 s32 get_save_load_settings_text(void) {
-    return gSaveLoadSettingsTexts[gOptions.unk3D];
+    return gSaveLoadSettingsTexts[gOptions.language];
 }
 
 /* Returns the current language's entry of gHddSettingsTexts.
    File 2 only. */
 s32 get_hdd_settings_text(void) {
-    return gHddSettingsTexts[gOptions.unk3D];
+    return gHddSettingsTexts[gOptions.language];
 }
 
 /* Returns the current language's list of NORMAL, TYPE-B ... TYPE-F (read from the disc).
    File 2 only. */
 char **get_costume_names(void) {
-    return gCostumeNames[gOptions.unk3D];
+    return gCostumeNames[gOptions.language];
 }
 
 /* Returns the current language's list of a character's profile (name, job, age, height and weight) (read from the
    disc).
    File 2 only. */
 char **get_character_profile_text(void) {
-    return gCharacterProfileTexts[gOptions.unk3D];
+    return gCharacterProfileTexts[gOptions.language];
 }
 
 /* Returns the difficulty names in the current language (the save summary shows the saved one).
    File 2 only. */
 char **get_difficulty_names(void) {
-    return gDifficultyNames[gOptions.unk3D];
+    return gDifficultyNames[gOptions.language];
 }
 
 /* Returns the extra rule names (default, no partner, infinity, nightmare) in the current language.
    File 2 only. */
 char **get_extra_rule_names(void) {
-    return gExtraRuleNames[gOptions.unk3D];
+    return gExtraRuleNames[gOptions.language];
 }
 
 /* Returns the current language's entry of gQuitConfirmTexts.
    File 2 only. */
 char **QuitConfirm_GetText(void) {
-    return gQuitConfirmTexts[gOptions.unk3D];
+    return gQuitConfirmTexts[gOptions.language];
 }
 
 /* Returns the current language's entry of gButtonHintTexts.
    File 2 only. */
 char **get_button_hint_text(void) {
-    return gButtonHintTexts[gOptions.unk3D];
+    return gButtonHintTexts[gOptions.language];
 }
 
 /* Returns the current language's entry of gInGameOptionsTexts.
    File 2 only. */
 char **get_in_game_options_text(void) {
-    return gInGameOptionsTexts[gOptions.unk3D];
+    return gInGameOptionsTexts[gOptions.language];
 }
 
 /* Returns the current language's entry of gSaveConfirmTexts.
    File 2 only. */
 char **SaveConfirm_GetText(void) {
-    return gSaveConfirmTexts[gOptions.unk3D];
+    return gSaveConfirmTexts[gOptions.language];
 }
 
 /* Returns the current language's list of achieved items and obtained SP items, CHARACTER, DIFFICULTY, PLAY TIME
    (read from the disc).
    File 2 only. */
 char **get_achievement_list_text(void) {
-    return gAchievementListTexts[gOptions.unk3D];
+    return gAchievementListTexts[gOptions.language];
 }
 
 /* Returns the current language's list of basic data: play time, result points, moved distance, survival rate (read
    from the disc).
    File 2 only. */
 char **get_character_log_basic_text(void) {
-    return gCharacterLogBasicTexts[gOptions.unk3D];
+    return gCharacterLogBasicTexts[gOptions.language];
 }
 
 /* Returns the current language's entry of gCharacterLogScenarioTexts.
    File 2 only. */
 s32 get_character_log_scenario_text(void) {
-    return gCharacterLogScenarioTexts[gOptions.unk3D];
+    return gCharacterLogScenarioTexts[gOptions.language];
 }
 
 /* Returns the current language's entry of gCharacterLogBattleTexts.
    File 2 only. */
 s32 get_character_log_battle_text(void) {
-    return gCharacterLogBattleTexts[gOptions.unk3D];
+    return gCharacterLogBattleTexts[gOptions.language];
 }
 
 /* Returns the current language's entry of gCharacterLogAchievementTexts.
    File 2 only. */
 s32 get_character_log_achievement_text(void) {
-    return gCharacterLogAchievementTexts[gOptions.unk3D];
+    return gCharacterLogAchievementTexts[gOptions.language];
 }
 
 /* Returns the current language's entry of gCharacterLogSpItemTexts.
    File 2 only. */
 char **get_character_log_sp_item_text(void) {
-    return gCharacterLogSpItemTexts[gOptions.unk3D];
+    return gCharacterLogSpItemTexts[gOptions.language];
 }
 
 /* Returns the current language's entry of gCharacterLogMenuTexts.
    File 2 only. */
 s32 get_character_log_menu_text(void) {
-    return gCharacterLogMenuTexts[gOptions.unk3D];
+    return gCharacterLogMenuTexts[gOptions.language];
 }
 
 /* Returns the current language's list of tab names: basic, battle and cooperation, scenario (read from the disc).
    File 2 only. */
 char **get_character_log_tab_text(void) {
-    return gCharacterLogTabTexts[gOptions.unk3D];
+    return gCharacterLogTabTexts[gOptions.language];
 }
 
 /* Returns the current language's list of 'this game contains violent scenes and grotesque expressions' (read from
    the disc).
    File 2 only. */
 char **get_violence_warning_text(void) {
-    return gViolenceWarningTexts[gOptions.unk3D];
+    return gViolenceWarningTexts[gOptions.language];
 }
 
 /* Save screen 4 (SaveScreen_RunF2 runs it with the save work): ends at once. Returns 0.

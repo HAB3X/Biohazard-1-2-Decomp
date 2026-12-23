@@ -455,7 +455,7 @@ void start_switch_motion_1d(u8 n) {
 /* Plays a sound at a position: its number is the scenario's byte for the slot, with the extra bits added.
    Both games. */
 void Scenario_PlaySoundAtPosition(f32 *pos, u8 slot, u16 extra) {
-    request_bank1_sound_at_pos(pos, extra | D_006FC680[gOptionsScenario[0]][slot]);
+    request_bank1_sound_at_pos(pos, extra | gScenarioSoundBanks[gOptionsScenario[0]][slot]);
 }
 
 /* Takes an enemy set off its route and tells the other players.

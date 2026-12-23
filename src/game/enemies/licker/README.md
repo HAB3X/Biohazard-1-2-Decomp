@@ -151,6 +151,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Licker_RecoilStep` | Action 3, step 1 |
 | `Licker_ApplyMotionMovement` | Moves the licker by its motion's movement this frame, turned and scaled as the licker is, and tilted with the wall or ceiling it holds on to |
 | `Licker_SnapToSurface` | Keeps the licker on its surface: looks 50 units out from it and 100 into it and moves the licker onto the point hit, when that is a floor, wall or ceiling that ... |
+| `Licker_PitchToSlopeF2` | Pitches rot[0] to match the floor slope ahead while walking on the ground |
 | `Licker_HideInFlaggedRooms` | Hides the licker in scenarios 0x15 to 0x17 while the event flag with the number of the room we see is set |
 | `Licker_GetFacingAngle` | Returns which way it faces: its yaw, or on the ceiling a fixed direction turned by its yaw and its tilt |
 

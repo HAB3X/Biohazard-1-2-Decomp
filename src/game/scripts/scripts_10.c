@@ -18,11 +18,12 @@
 void func_006D3800(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
 void Enemy_StartMotionsFromTable(Thing *t, s16 motion, u32 blend, f32 start);
 
-/* Thanatos_SetMotion for another kind: func_006D3800, the banks from D_007092A0[set], then
-   Enemy_StartMotionsFromTable and Actor_SetTrackRestartMarks. File 2 calls func_006DDD20 first instead, and when
+/* Starts motion `motion` from frame start, blending by blend, with each layer's motion bank as variation set has it
+   (D_007092A0[set]): Thanatos_SetMotion's steps for another kind (func_006D3800, the banks,
+   Enemy_StartMotionsFromTable and Actor_SetTrackRestartMarks). File 2 calls func_006DDD20 first instead, and when
    the motion asked for (by D_00709504) already plays, only ticks it.
    Both games. */
-void func_006D36F0(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
+void Enemy_StartMotionForSet(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
 #ifdef VERSION_F2
     func_006DDD20(t);
     /* File 2 only ticks the motion when it is already the one asked for. */

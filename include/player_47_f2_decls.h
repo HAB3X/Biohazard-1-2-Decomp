@@ -4,6 +4,7 @@
 
 #include "common.h"
 #include "game_player_types.h"
+#include "effect.h"
 
 s32 Char_TakeMotionChange(DrawObjFull *o);
 void Char_SaveStart(DrawObjFull *o);
@@ -12,5 +13,7 @@ void Actor_SetTrackRestartMarks(DrawObjFull *o);
 extern MotRec D_006DF0A0[];
 extern MotRec D_006DF0C0[];
 extern u32 D_0048AC10[];
+
+void Eff_StepBonePeriodicD0(Obj250L *fxIn);
 
 #endif

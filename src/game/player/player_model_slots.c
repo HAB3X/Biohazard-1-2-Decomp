@@ -61,7 +61,7 @@ void initialize_or_restore_actor_slot_models(DrawObjFull *obj, u8 kind) {
     u32 i;
     u32 k;
 
-    if (gGame.unk2B == 0 || gGame.unk28 != 0) {
+    if (gGame.unk2B == 0 || gGame.msgPlaying != 0) {
         obj->active = 1;
         obj->kind = slot;
         obj->index = slot;

@@ -197,7 +197,7 @@ s32 run_results_screen_f2(void) {
     u32 bits;
 
     gSglText->pressed = gMenuPad[0];
-    gSglText->repeat = D_003063F8[0];
+    gSglText->repeat = gMenuPadRepeat[0];
     switch (gSglText->state) {
     case 0:
         i = func_34E4B0(gOptions.scenario);

@@ -165,7 +165,7 @@ void release_common_ui_keys_1_to_6(void);
 void Fade_ResetAll(void);
 extern char D_005FEBF8[];
 s32 SaveNetFileBr(void);
-extern u8 D_006BF0E0[];
+extern u8 gFoundFriends[];
 extern char D_008B9120[];
 void Loading_DrawPicture(void);
 

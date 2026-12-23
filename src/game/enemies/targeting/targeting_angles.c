@@ -120,7 +120,7 @@ void Effect_StartContactEffect0(f32 *pos, s16 *angles) {
 
     flmatInit((f32 *)&m);
     Mtx_SetAngles(angles[0], angles[1], angles[2], &m);
-    dispatch_actor_contact_effect_type_to_bounded_emission_helpers_candidate(0, &m, pos, 1);
+    Effect_SpawnContactByKind(0, &m, pos, 1);
 }
 
 /* No effect for hit kind zero.

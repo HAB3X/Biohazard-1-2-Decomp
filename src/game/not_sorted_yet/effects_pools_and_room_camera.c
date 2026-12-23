@@ -58,7 +58,7 @@
 extern void *D_0023BD48;
 extern void *D_0023BD4C;
 extern u8 *gScreenWorkMem[];
-extern Obj250L *D_0023BDDC;
+extern Obj250L *gRoomModelList;
 extern void (*D_006D5680[])(DrawObjFull *o);
 extern u8 D_003AEF52[];
 extern u8 D_003AEF75[];
@@ -87,10 +87,10 @@ extern s16 D_0023BD98;      /* how many 0x40-byte records are free */
 extern Rec40 *D_0023BD9C;   /* the list's back */
 extern Rec40 *D_0023BDA0;   /* its front */
 extern Rec40 *D_00386750[]; /* the free ones */
-extern Shot *D_0023BDA8;    /* the last shot */
-extern Shot *D_0023BDAC;    /* the first */
+extern Shot *gShotLast;    /* the last shot */
+extern Shot *gShotFirst;    /* the first */
 extern Shot *gFreeShotStack[];
-extern Shot D_003BD5B0[];
+extern Shot gShots[];
 extern Phase6 D_006D5FF0;
 extern void (*D_006D5E70[])(Job *j, DrawObjFull *p);
 extern u8 D_0048C019[];
@@ -179,7 +179,7 @@ void Room_StartEffectSet(s32 mode) {
 void Effects_EndFlaggedEffects(void) {
     Obj250L *p;
 
-    for (p = D_0023BDDC; p != NULL; p = p->next) {
+    for (p = gRoomModelList; p != NULL; p = p->next) {
         if (p->flags & 0x20000) {
             p->act[0] = 2;
         }
@@ -478,22 +478,22 @@ Shot *Shot_Alloc(s32 last) {
     gFreeShotCount--;
     t = gFreeShotStack[gFreeShotCount];
     memset(t, 0, sizeof(Shot));
-    t->index = (u32)((u8 *)t - (u8 *)D_003BD5B0) / sizeof(Shot);
-    if (D_0023BDAC == NULL) {
-        D_0023BDA8 = t;
-        D_0023BDAC = t;
+    t->index = (u32)((u8 *)t - (u8 *)gShots) / sizeof(Shot);
+    if (gShotFirst == NULL) {
+        gShotLast = t;
+        gShotFirst = t;
         t->prev = NULL;
         t->next = NULL;
     } else if (last == 0) {
-        t->next = D_0023BDAC;
+        t->next = gShotFirst;
         t->prev = NULL;
-        D_0023BDAC->prev = t;
-        D_0023BDAC = t;
+        gShotFirst->prev = t;
+        gShotFirst = t;
     } else {
         t->next = NULL;
-        t->prev = D_0023BDA8;
-        D_0023BDA8->next = t;
-        D_0023BDA8 = t;
+        t->prev = gShotLast;
+        gShotLast->next = t;
+        gShotLast = t;
     }
     return t;
 }
@@ -1263,8 +1263,8 @@ void Char_SetPartOpacity(Thing *t, s32 selector) {
 /* Empties the list of the room objects' triangles.
    Both games. */
 void func_005E8600(void) {
-    D_0023BEC4 = 0;
-    D_0070E6D0[0] = -1;
+    gObjectTriCount = 0;
+    gObjectTriList[0] = -1;
 }
 
 #ifdef VERSION_F2

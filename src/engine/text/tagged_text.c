@@ -35,10 +35,10 @@ char *copy_angle_tag_contents(char *s, char *tag);
 char *copy_font_char_run(char *s, char *out);
 void apply_color_tag_palette(u8 *tag);
 
-/* Draws the lines of entry id of the message pack D_0030660C; returns its table of lines.
+/* Draws the lines of entry id of the message pack gMsgPack; returns its table of lines.
    Both games. */
 s32 *create_resource_message_lines(s32 id) {
-    u8 *pack = D_0030660C[0];
+    u8 *pack = gMsgPack[0];
     /* match: integer arithmetic; (PackEntry *)(pack + 4) + id folds the 4 into the loads */
     PackEntry *e = (PackEntry *)((s32)(pack + 4) + id * 8);
     s32 *lines = (s32 *)(pack + e->offset);

@@ -19,7 +19,7 @@ Char_PlaceHandItem = 0x006313A0; // type:func
 // src: BEHAVIOUR reads bit n of the 128-bit bank D_0048AE10 (the same in both games; who sets them is not read)
 FlagBank_Test = 0x005409B0; // type:func
 // called here, defined in game
-// src: BEHAVIOUR walks D_0023BDE8 and calls the draw of each active visible one
+// src: BEHAVIOUR walks gTaskFirst and calls the draw of each active visible one
 Actor_DrawSecondaryList = 0x00543860; // type:func
 // called here, defined in game
 // src: BEHAVIOUR walks the room item objects from gLastItemObj and draws or queues each (blind reading round 4)
@@ -352,3 +352,23 @@ gMsgQueue = 0x003839B0;
 gItemsTakenCount = 0x0038968E;
 // src: BEHAVIOUR script ops 0xA4 and 0xA5 set and clear its bits (SCR_OP_SET_EXTENDED_FLAG_BIT; docs/SCRIPT_OPCODES.md) (read-names)
 gExtendedFlags = 0x0048BFA0;
+// src: BEHAVIOUR relation.h: Relation [8][8], how each character stands to each other one (distance, angle); beside gPlayerRelations for things (read-names)
+gCharRelations = 0x00386110;
+// src: BEHAVIOUR gGame + 0x33 (GameState.timeF, the frames of the play-time clock) read as one byte; the periodic sends and the bleed and virus steps act on multiples of it (read-names)
+gGameTimeF = 0x0048BF93;
+// src: BEHAVIOUR per player, counters that script ops store and test (script_op_store_session_counter, script_op_condition_use_counter); saved with the suspended game (read-names)
+gSessionCounters = 0x0048BF00;
+// src: BEHAVIOUR shot.h: the pool of shots (0x1F0 bytes each); Shot_ResetPool clears it and stacks every entry as free (read-names)
+gShots = 0x003BD5B0;
+// src: BEHAVIOUR script op 0x164 sets bit w0, the enemy group that is gone (SCR_OP_SET_ENEMY_GROUP_GONE, docs/SCRIPT_OPCODES.md); saved with the suspended game (read-names)
+gEnemyGroupsGone = 0x0048BBC0;
+// src: BEHAVIOUR gGame + 0x32 (GameState.timeS, the seconds of the play-time clock) read as one byte by Char_UpdateBleedPoison (read-names)
+gGameTimeS = 0x0048BF92;
+// src: BEHAVIOUR the drop shadows queue_drop_shadow fills (object and position), gShadowQueueCount of them (read-names)
+gShadowQueue = 0x0035C8D0;
+// src: BEHAVIOUR raised each time a character gives an item to another (report_item_transfer), beside gItemsTakenCount; the file notes count (read-names)
+gItemsGivenCount = 0x00389690;
+// src: BEHAVIOUR Scr_SetOption stores the script's option words here; ScriptOp_DrawTickTimer reads its ticks from it; saved with the suspended game (read-names)
+gScriptOptions = 0x0048BF18;
+// src: BEHAVIOUR 12-byte records by NPC model id, ended by id 999: NpcRecord_FindIndex and find_npc_model_name_index search it, initialize_custom_actor reads it (read-names)
+gNpcIdRecords = 0x00358F00;

@@ -90,7 +90,7 @@ void Player_DoorExit(ActorF2 *a);
 void func_00646710(DrawObjFull *o);
 void Player_LiftRecover(DrawObjFull *o);
 void actor_action_one_state2e_motion_gate_and_bd0_handshake_candidate(DrawObjFull *o);
-void func_00647960(DrawObjFull *o);
+void Char_StepTakeInHand(DrawObjFull *o);
 void Char_HideAtAction1Step30(DrawObjFull *o);
 void actor_action_one_step31_motion2017(DrawObjFull *o);
 void func_00647EA0(DrawObjFull *o);

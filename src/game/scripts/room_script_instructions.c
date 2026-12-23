@@ -221,6 +221,7 @@ s32 Player_IsBusy(void) {
     return 0;
 }
 
+/* NOT USED BY FILE 2: its own is in game/not_sorted_yet/enter_steps_and_enemy_frames_f2.c. */
 /* Whether our player is busy, or its status has bit 0x20000.
    File 1 only. */
 s32 Player_IsBusyOrFlagged(void) {

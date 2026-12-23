@@ -854,8 +854,8 @@ void print_message_lines(void) {
     s8 n;
     s8 i;
 
-    l = D_005EC740[(u8)gNetSettingsWork->msg];
-    n = D_005EC830[(u8)gNetSettingsWork->msg];
+    l = gNetSettingsMsgLines[(u8)gNetSettingsWork->msg];
+    n = gNetSettingsMsgLineCounts[(u8)gNetSettingsWork->msg];
     for (i = 0; i < n; i++, l++) {
         s16 x = l->x;
 
@@ -871,8 +871,8 @@ void print_message_lines(void) {
    File 1 JP/US + File 2 only. */
 // src: MH1 yn_dialog_font_without_yesno
 void yn_dialog_font_without_yesno(void) {
-    YnLine *l = D_005EC740[(u8)gNetSettingsWork->msg];
-    s8 n = D_005EC830[(u8)gNetSettingsWork->msg] - 3;
+    YnLine *l = gNetSettingsMsgLines[(u8)gNetSettingsWork->msg];
+    s8 n = gNetSettingsMsgLineCounts[(u8)gNetSettingsWork->msg] - 3;
     s8 i;
     s16 x;
 
@@ -889,7 +889,7 @@ void yn_dialog_font_without_yesno(void) {
    File 1 JP/US + File 2 only. */
 // src: MH1 yn_dialog_font_once
 void yn_dialog_font_once(s32 line) {
-    YnLine *l = D_005EC740[(u8)gNetSettingsWork->msg];
+    YnLine *l = gNetSettingsMsgLines[(u8)gNetSettingsWork->msg];
     s16 x;
 
     l += line;
@@ -911,8 +911,8 @@ void yn_dialog_font_memcard(s32 sel) {
     s8 i;
     s16 x;
 
-    l = D_005EC740[(u8)gNetSettingsWork->msg];
-    count = D_005EC830[(u8)gNetSettingsWork->msg];
+    l = gNetSettingsMsgLines[(u8)gNetSettingsWork->msg];
+    count = gNetSettingsMsgLineCounts[(u8)gNetSettingsWork->msg];
     for (i = 0; i < count; i++, l++) {
         x = l->x;
         if (x == -1) {
@@ -1240,7 +1240,7 @@ void yn_keyboard_init(s32 kind, char *text) {
    back in half-width characters when it was entered, and 0 while it is up.
    File 1 JP/US + File 2 only. */
 s32 run_soft_keyboard(void) {
-    switch ((s8)SoftKeyboard_move((u8 *)gNetSettingsWork + 0x58, D_003063E8[0], (s16)(gMenuPad[0] % 0xFFFF))) {
+    switch ((s8)SoftKeyboard_move((u8 *)gNetSettingsWork + 0x58, gMenuPadHeld[0], (s16)(gMenuPad[0] % 0xFFFF))) {
     case 0:
         D_0023C228 = 1;
         break;

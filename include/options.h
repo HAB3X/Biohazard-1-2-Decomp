@@ -54,7 +54,7 @@ typedef struct {
     u8 sessionReady;
     s8 unk3B;           /* 0x3B: 1 or 2 while a game runs */
     u8 unk3C;
-    u8 unk3D;           /* 0x3D: the "u" message files (r%03du.bin, English patch?) */
+    u8 language;        /* 0x3D: indexes every per-language text table; 0 loads r%03d.bin, else the "u" files */
     u8 unk3E;
     u8 adxBusy;         /* 0x3F: an ADX stream is reading */
 #ifdef VERSION_F2

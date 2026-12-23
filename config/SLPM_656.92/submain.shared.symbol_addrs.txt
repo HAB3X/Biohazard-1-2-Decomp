@@ -422,7 +422,8 @@ D_0023BCE8 = 0x0024B018;
 D_0023BCEC = 0x0024B01C;
 D_0023BCF0 = 0x0024B020;
 D_0023BCF4 = 0x0024B024;
-D_0035C8D0 = 0x00541470;
+// src: BEHAVIOUR the drop shadows queue_drop_shadow fills (object and position), gShadowQueueCount of them (read-names)
+gShadowQueue = 0x00541470;
 D_003062CC = 0x003134DC;
 open_shadow_packet = 0x0034BAB0; // type:func guess
 func_00348880 = 0x0034BCD0; // type:func
@@ -432,6 +433,7 @@ D_0035D2F0 = 0x00541E90;
 compute_shadow_normals = 0x0034A8B0; // type:func guess
 // src: BEHAVIOUR code: takes the flags, room things, enemies, items, doors and the three players unk3A back from the saved state; call site in room_change_2.c (review-49)
 restore_saved_world = 0x003529A0; // type:func
+capture_game_state = 0x00351F10; // type:func guess
 func_00583D60 = 0x00588BF0; // type:func
 put_item_in_hand = 0x0063AB30; // type:func
 D_0048AE10 = 0x00490070;
@@ -442,7 +444,8 @@ D_0048AF30 = 0x00490190;
 gRoomState = 0x00490210;
 D_0048B5B0 = 0x00490810;
 D_0048B9C0 = 0x00490C24;
-D_0048BBC0 = 0x00490F24;
+// src: BEHAVIOUR script op 0x164 sets bit w0, the enemy group that is gone (SCR_OP_SET_ENEMY_GROUP_GONE, docs/SCRIPT_OPCODES.md); saved with the suspended game (read-names)
+gEnemyGroupsGone = 0x00490F24;
 // src: BEHAVIOUR Map_ShowLevel sets a level's bit and Map_IsLevelShown tests it; saved with the suspended game (read-names)
 gShownMapLevels = 0x00491144;
 D_0048BDE2 = 0x00491146;
@@ -460,8 +463,10 @@ gEventFlagOwners = 0x00490F44;
 D_00491188 = 0x00491188;
 D_00491190 = 0x00491190;
 SuspendedGame_Restore = 0x00352E50; // type:func guess
-D_0048BF00 = 0x00491230;
-D_0048BF18 = 0x00491248;
+// src: BEHAVIOUR per player, counters that script ops store and test (script_op_store_session_counter, script_op_condition_use_counter); saved with the suspended game (read-names)
+gSessionCounters = 0x00491230;
+// src: BEHAVIOUR Scr_SetOption stores the script's option words here; ScriptOp_DrawTickTimer reads its ticks from it; saved with the suspended game (read-names)
+gScriptOptions = 0x00491248;
 D_0048BF28 = 0x00491258;
 // src: BEHAVIOUR script_op_if_counter_unsigned_compare compares D_0048BF38[counter] (one of four counters) with a value
 gScriptCounters = 0x00491268;

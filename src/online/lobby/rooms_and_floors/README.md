@@ -179,7 +179,7 @@ Drafts that do not match the game yet: `PlayerSlot_DrawDetails`.
 | `Room_FillOwnRecord` | Finds our own entry among the four members, fills our player record with our name and match data, and goes on to the next step |
 | `Room_SendMatchData` | Sends our match data to the other members, 64 bytes at a time: waits until some member's record is ready (state 1) and named, picks the first such member that ... |
 | `func_005B3DB0` | Answer to the time left request: unless the front end has changed screen, fetches the time left for the floor on success or clears it on failure |
-| `func_005B4390` | Answer to a request: unless the front end is on screen 6, keeps the result on success and clears it on failure |
+| `AnnexCount_OnResult` | Answer to a request: unless the front end is on screen 6, keeps the result on success and clears it on failure |
 | `complete_handoff_exit` | Answer to the awaited request (number 0x21 in File 1, 0x22 in File 2): opens the next screen (File 2: the plaza list) |
 | `RoomDetail_Build` | Builds the widgets of the joined room's menu page: its frame, cursors and member lines; File 2 has no room picture and adds the chat lines |
 | `Widget_PickPicture` | Picks the picture of the widget from four, by its kind and by one global flag |
@@ -436,7 +436,7 @@ Drafts that do not match the game yet: `Room_StepMakeAndEnter`.
 | `dispatch_room_join_frontend_seven_phases` | Runs the joining step the front end's third byte names: 0 the chosen room's page, 1 the scenario list, 2 the next page, 3 entering the room, 4 a message, 5 the ... |
 | `ChosenRoom_Open` | The chosen room's page: builds the character choices, keeps the plaza's name and rule, asks the server for the room rules and the rooms found, then for the ... |
 | `CharChoice_Run` | The character choice when entering a room: moves the character cursor and the tabs (the shoulder buttons switch the tab, a side button opens the details page); ... |
-| `lookup_id_to_byte` | the id table D_00358F00 ends with id 999; ids there are stored minus 1 |
+| `lookup_id_to_byte` | the id table gNpcIdRecords ends with id 999; ids there are stored minus 1 |
 | `wrap_index_mod` | Wraps an index into the object's count: a negative index goes to the last entry |
 | `RoomJoin_EnterText` | Joining step 2: when the chosen room's flag byte is set, the player types up to 8 letters on the soft keyboard (into D_005FFF42) and answers a two-choice ... |
 | `Room_Enter` | Enters the chosen room: sends our short record, asks to enter and waits up to 1,800 frames for the answer; a refusal asks to leave |

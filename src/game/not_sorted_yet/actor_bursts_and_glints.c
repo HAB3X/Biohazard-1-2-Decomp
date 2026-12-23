@@ -75,7 +75,7 @@ void Effect_UpdateDelayed(Obj250L *e);
 void Effect_Spawn41AtBone(Actor *o, s32 b, f32 a);
 #endif
 #ifdef VERSION_F1
-extern f32 D_00239CBC;
+extern f32 kPointTwo;
 extern f32 D_00239CCC;
 void func_00547F30(Thing *t);
 void request_spatial_actor_sound_bank12(DrawObjFull *o, s32 se, s32 unused);
@@ -246,7 +246,7 @@ void Effect_SpawnBurst72To75(DrawObjFull *t) {
         e->unk4 = 2;
         e->timer3 = 300;
         e->unkF0 = D_00239CCC;
-        Effect_SetTint(e, D_00239CBC, 0.0f, 0.0f);
+        Effect_SetTint(e, kPointTwo, 0.0f, 0.0f);
     }
     n = (random_number(1) & 3) + 8;
     do {

@@ -11,7 +11,7 @@
 #include "netwk_ver.h"
 #include "netwk_arealist.h"
 
-extern s8 D_0062F1D7[];
+extern s8 gMemberRequestResult[];
 extern s32 D_0023C1D0, D_0023C1CC;
 typedef struct { s16 a, b, c; } InetRetry; /* retry count and two cleared values */
 extern InetRetry gInetRetry;
@@ -25,14 +25,14 @@ extern void *D_005DDD1C[];
 extern u8 D_0023C200[8], D_008B8F00[], D_008B90A0[];
 extern s8 D_0023C1E0;
 #define NULL 0
-extern u8 D_006A7D50[], D_006A7D60[];
+extern u8 D_006A7D50[], gAccountScreensState[];
 extern s8 gLobbyScreen[];
 u8 *allocate_first_free_overlay_callback();
 extern s8 D_0062E65A[];
 extern u8 D_0062E246[];
 extern s8 D_0062E231[];
 typedef struct { u16 id; u8 val; u8 pad[9]; } IdEntry;
-extern IdEntry D_00358F00[];
+extern IdEntry gNpcIdRecords[];
 /* The lobby entry selection (gLobbySelection). */
 typedef struct {
     u8 unk0;
@@ -49,7 +49,7 @@ typedef struct { s8 used; u8 pad1[0x2F]; } ObSlot30;
 #include "netwk_list_name.h"
 typedef struct { u8 unk0[0x18]; s32 unk18; u8 unk1C[0x14]; } ObUser30b;
 extern ObUser30b D_006A7330[];
-extern s16 D_006294A2[];
+extern s16 gAnnexPlayerCount[];
 typedef struct {
     u32 unk0;
     u32 unk4;
@@ -75,7 +75,7 @@ extern u8 D_0062EBB4[], D_0062EBB0[];
 void release_overlay_callback_record();
 typedef struct { char name[8]; char comment[0x10]; s32 unk18; u8 unk1C[0x14]; } NetFriendRow;
 extern s8 gNetFrontStep3[], gNetFrontStep4[];
-extern u8 D_0062BED0[];
+extern u8 gLobbyList[];
 void NetFront_ResetBackground(u8 *);
 void Lb_mix_init_member(void);
 typedef struct { s16 a, b, c; } NetTabDef;
@@ -160,9 +160,9 @@ extern NetRoomCount D_0062960A[];
 s32 cnLbc_CheckInFloorOrder(s32);
 extern s32 gScreenWorkMem[];
 extern u8 D_0062EB7E[], D_0062EB7D[];
-void func_005B4390();
+void AnnexCount_OnResult();
 extern s16 D_0023C1C8;
-extern s32 D_0062EB80[];
+extern s32 gRoomRestTime[];
 void func_005AB360(void);
 void Caption_Spawn(s32, s32, void *);
 void alloc_chat_row_marker_cbs(u8);

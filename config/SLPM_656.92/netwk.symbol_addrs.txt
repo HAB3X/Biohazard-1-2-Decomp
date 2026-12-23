@@ -632,3 +632,7 @@ ChatWindow_DrawRowsF2 = 0x005A3680; // type:func guess
 NetFront_RunModes = 0x005C99F0; // type:func
 // src: BEHAVIOUR mode 0 of NetFront_RunModes: waits for the screens, clears the results, puts in the default name
 NetFront_ModeStart = 0x005C9FE0; // type:func
+// src: BEHAVIOUR a task: step 0 runs Lobby_WaitThenStartOnline, step 1 NetTask_Frame (read-names)
+NetTask_WaitThenStartOnline = 0x00594050; // type:func
+// src: BEHAVIOUR the task put in slot 4: step 0 connects (BootTask_Connect), step 1 runs Lobby_RunTaskFrame (read-names)
+NetTask_ConnectAndRun = 0x00594220; // type:func

@@ -1,106 +1,112 @@
-# Made by tools/donors.py at a060258ad (with game); do not edit. Again: python -I tools/donors.py --objects DIR (DIR: the workspace's tools/cross-match/compile.py output for mh2, mh1 and mhg). A score says where to look first, not that a port works.
+# Made by tools/donors.py at e05006189 (with game); do not edit. Again: python -I tools/donors.py --objects DIR (DIR: the workspace's tools/cross-match/compile.py output for mh2, mh1, mhg, dmc3, godhand and recvx). A score says where to look first, not that a port works.
 game	program	function	instructions	from	rank	donor	score	evidence
 f1	netwk	DlgPointer_Draw	500	MH	1	MH2 mh2-decomp/src/lobby/browser_dialogs.c:DlgPointer_Draw	0.89	shape 0.73 (458/486 instructions); calls 1.00; consts 0.24; same name
 f1	netwk	DlgPointer_Draw	500	MH	2	MH2 mh2-decomp/src/lobby/page_input.c:Page_PointAt	0.11	shape 0.18 (144/163 instructions); consts 0.22
 f1	netwk	DlgPointer_Draw	500	MH	3	MH2 mh2-decomp/src/lobby/page_input.c:Page_Click	0.10	shape 0.14 (750/825 instructions); calls 0.14
 f1	netwk	DlgPointer_Draw	500	MH	4	MH2 mh2-decomp/src/lobby/portal_steps.c:Portal_PageReady	0.09	shape 0.13 (246/279 instructions); calls 0.14
 f1	netwk	DlgPointer_Draw	500	MH	5	MH2 mh2-decomp/src/lobby/browser_dialogs.c:DlgPage_Draw	0.09	shape 0.11 (133/137 instructions); calls 0.19
+f1	netwk	DlgPointer_Draw	500	Capcom	1	DMC3 dmc3-decomp/src/game/enemy/Em032.c:func_003C7C30	0.07	shape 0.14 (194/227 instructions)
+f1	netwk	DlgPointer_Draw	500	Capcom	2	DMC3 dmc3-decomp/src/game/unsorted/unit_00253870.c:func_00277610	0.05	shape 0.10 (209/246 instructions)
+f1	netwk	DlgPointer_Draw	500	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_0021B790_4.c:func_00227DE0	0.05	shape 0.09 (203/216 instructions)
+f1	netwk	DlgPointer_Draw	500	Capcom	4	DMC3 dmc3-decomp/src/game/unsorted/unit_00253870_2.c:func_00263FF0	0.05	shape 0.05 (346/358 instructions); consts 0.21
+f1	netwk	DlgPointer_Draw	500	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_00408DE0.c:func_00409F00	0.05	shape 0.04 (112 instructions); consts 0.25
 f1	netwk	DlgPointer_Draw	500	twin	1	f1:netwk:Page_Click	0.14	shape 0.21 (662 instructions); calls 0.13; consts 0.14
 f1	netwk	DlgPointer_Draw	500	twin	2	f1:netwk:Page_DrawFocus	0.14	shape 0.10 (169 instructions); calls 0.22; consts 0.45
 f1	netwk	DlgPointer_Draw	500	twin	3	f2:netwk:Page_Click	0.13	shape 0.19 (790 instructions); calls 0.13; consts 0.14
 f1	netwk	DlgPointer_Draw	500	other game	1	f2:netwk:DlgPointer_Draw (not C)	1.09	shape 1.00 (500 instructions); calls 1.00; consts 0.86; same name
-f1	netwk	Layout_SpreadColumns	242	MH	1	MH2 mh2-decomp/src/lobby/layout_cells.c:Layout_SpreadColumns	0.78	shape 0.95 (246/318 instructions); same name
-f1	netwk	Layout_SpreadColumns	242	MH	2	MH2 mh2-decomp/src/lobby/layout_cells.c:Layout_MergeColumns	0.04	shape 0.08 (198/236 instructions)
-f1	netwk	Layout_SpreadColumns	242	MH	3	MH2 mh2-decomp/src/lobby/layout_cells.c:Layout_CellWrapBefore	0.02	shape 0.05 (133/143 instructions)
-f1	netwk	Layout_SpreadColumns	242	MH	4	MH2 mh2-decomp/src/lobby/menu_steps.c:Menu_GridMove	0.02	shape 0.05 (144/158 instructions)
-f1	netwk	Layout_SpreadColumns	242	MH	5	MH2 mh2-decomp/src/lobby/image_decode.c:Bmp_ReadImage	0.02	shape 0.05 (131/162 instructions)
-f1	netwk	Layout_SpreadColumns	242	twin	1	f1:netwk:Layout_MergeColumns	0.04	shape 0.08 (198 instructions)
-f1	netwk	Layout_SpreadColumns	242	twin	2	f2:netwk:Layout_MergeColumns	0.04	shape 0.08 (198 instructions)
-f1	netwk	Layout_SpreadColumns	242	twin	3	f2:single:find_link_route_via_adjacency	0.03	shape 0.06 (114 instructions)
-f1	netwk	Layout_SpreadColumns	242	other game	1	f2:netwk:Layout_SpreadColumns (not C)	0.80	shape 1.00 (242 instructions); same name
 f1	netwk	Net_disp_net_name	209	MH	1	MH1 mh1-xbox/src/main/net/netname01.c:Net_disp_net_name	0.64	shape 0.59 (154/181 instructions); calls 0.23; same name
 f1	netwk	Net_disp_net_name	209	MH	2	MH1 mh1-xbox/src/main/net/netname_nm.c:Net_disp_net_name	0.64	shape 0.59 (154/181 instructions); calls 0.23; same name
 f1	netwk	Net_disp_net_name	209	MH	3	MH2 mh2-decomp/src/lobby/net_screen.c:NetMode_PrintField	0.26	shape 0.44 (113/139 instructions); calls 0.23
 f1	netwk	Net_disp_net_name	209	MH	4	MH1 mh1-xbox/src/yn/ui25.c:yn_dialog_font_setting	0.17	shape 0.30 (243/251 instructions); calls 0.07
 f1	netwk	Net_disp_net_name	209	MH	5	MH1 mh1-xbox/src/yn/ui2_nm.c:yn_dialog_font_setting	0.17	shape 0.30 (243/251 instructions); calls 0.07
+f1	netwk	Net_disp_net_name	209	Capcom	1	DMC3 dmc3-decomp/src/game/player/Player.c:func_00204810	0.11	shape 0.23 (150/152 instructions)
+f1	netwk	Net_disp_net_name	209	Capcom	2	DMC3 dmc3-decomp/src/game/enemy/Em032.c:func_003C8E10	0.11	shape 0.22 (95/96 instructions)
+f1	netwk	Net_disp_net_name	209	Capcom	3	DMC3 dmc3-decomp/src/game/enemy/Em012.c:func_003BBFF0	0.11	shape 0.21 (110 instructions)
+f1	netwk	Net_disp_net_name	209	Capcom	4	DMC3 dmc3-decomp/src/game/enemy/Em031.c:func_003B6B70	0.11	shape 0.21 (110/111 instructions)
+f1	netwk	Net_disp_net_name	209	Capcom	5	DMC3 dmc3-decomp/src/game/DemoModelWork.c:func_00235920	0.10	shape 0.21 (66 instructions)
 f1	netwk	Net_disp_net_name	209	twin	1	f2:demo:Shop_DrawBuyWindow	0.22	shape 0.19 (178 instructions); calls 0.12; consts 1.00
 f1	netwk	Net_disp_net_name	209	twin	2	f2:netwk:draw_lobby_text	0.21	shape 0.09 (54 instructions); calls 0.30; consts 1.00
-f1	netwk	Net_disp_net_name	209	twin	3	f1:netwk:draw_lobby_text	0.21	shape 0.09 (45 instructions); calls 0.30; consts 1.00
+f1	netwk	Net_disp_net_name	209	twin	3	f1:netwk:draw_lobby_text	0.20	shape 0.09 (45 instructions); calls 0.30; consts 1.00
 f1	netwk	Net_disp_net_name	209	other game	1	f2:netwk:Net_disp_net_name (not C)	1.05	shape 0.93 (190 instructions); calls 0.95; consts 1.00; same name
 f1	netwk	PlayerSlot_DrawDetails	226	MH	1	MH1 mh1-xbox/src/game/em/em14_nm.c:em_dmg04_005B9A70	0.12	shape 0.05 (114 instructions); consts 1.00
 f1	netwk	PlayerSlot_DrawDetails	226	MH	2	MH1 mh1-xbox/src/game/em/em17_nm.c:em_dmg04_005DED80	0.12	shape 0.05 (114 instructions); consts 1.00
 f1	netwk	PlayerSlot_DrawDetails	226	MH	3	MH1 mh1-xbox/src/game/em/em17_r12.c:em_dmg04_005DED80	0.12	shape 0.05 (1/114 instructions); consts 1.00
 f1	netwk	PlayerSlot_DrawDetails	226	MH	4	MH1 mh1-xbox/src/lobby/f/lb_village_nm.c:vs_square_init_pre	0.12	shape 0.04 (96/99 instructions); consts 1.00
 f1	netwk	PlayerSlot_DrawDetails	226	MH	5	MH2 mh2-decomp/src/game/em_diablos.c:EmDiablos_PartBreak	0.12	shape 0.04 (108 instructions); consts 1.00
+f1	netwk	PlayerSlot_DrawDetails	226	Capcom	1	DMC3 dmc3-decomp/src/game/player/Pl000Shl03.c:func_0033D430	0.13	shape 0.05 (91/94 instructions); consts 1.00
+f1	netwk	PlayerSlot_DrawDetails	226	Capcom	2	DMC3 dmc3-decomp/src/game/enemy/Em000Shl01.c:func_0036DD40	0.12	shape 0.05 (91/96 instructions); consts 1.00
+f1	netwk	PlayerSlot_DrawDetails	226	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_00253870.c:func_0026C970	0.12	shape 0.04 (95/98 instructions); consts 1.00
+f1	netwk	PlayerSlot_DrawDetails	226	Capcom	4	DMC3 dmc3-decomp/src/game/enemy/Em028Shl07.c:func_00457F80	0.12	shape 0.04 (71/74 instructions); consts 1.00
+f1	netwk	PlayerSlot_DrawDetails	226	Capcom	5	DMC3 dmc3-decomp/src/game/enemy/Em000Shl00.c:func_0036D8A0	0.11	shape 0.03 (116/118 instructions); consts 1.00
 f1	netwk	PlayerSlot_DrawDetails	226	twin	1	f1:netwk:func_005BB050	0.36	shape 0.21 (138 instructions); strings 0.20; calls 0.61; consts 1.00
 f1	netwk	PlayerSlot_DrawDetails	226	twin	2	f2:netwk:func_005BB050	0.36	shape 0.21 (138 instructions); strings 0.20; calls 0.61; consts 1.00
 f1	netwk	PlayerSlot_DrawDetails	226	twin	3	f1:netwk:RoomSummary_DrawTexts	0.32	shape 0.10 (459 instructions); strings 0.20; calls 0.71; consts 1.00
 f1	netwk	PlayerSlot_DrawDetails	226	other game	1	f2:netwk:PlayerSlot_DrawDetails (not C)	1.17	shape 1.00 (226 instructions); strings 0.48; calls 1.00; consts 1.00; same name
-f1	netwk	QuickEntry_PickRoom	112	MH	1	MH1 mh1-xbox/src/main/net/netwk02.c:ms_network_bb_connect_driver	0.07	shape 0.14 (99/105 instructions)
-f1	netwk	QuickEntry_PickRoom	112	MH	2	MH1 mh1-xbox/src/main/net/netwk_nm.c:ms_network_bb_connect_driver	0.07	shape 0.14 (99/105 instructions)
-f1	netwk	QuickEntry_PickRoom	112	MH	3	MH2 mh2-decomp/src/select/select_gallery.c:Gallery_EntryInList	0.05	shape 0.11 (39/40 instructions)
-f1	netwk	QuickEntry_PickRoom	112	MH	4	MH1 mh1-xbox/src/lobby/b/lb_by10.c:server_select_03	0.05	shape 0.11 (63/68 instructions)
-f1	netwk	QuickEntry_PickRoom	112	MH	5	MH1 mh1-xbox/src/lobby/f/lb_cli.c:Lbc_ReserveRoom	0.05	shape 0.11 (64/71 instructions)
-f1	netwk	QuickEntry_PickRoom	112	twin	1	f2:netwk:QuickEntry_PickRoom	0.64	shape 0.48 (85 instructions); consts 1.00; same name
-f1	netwk	QuickEntry_PickRoom	112	twin	2	f1:netwk:select_room_status_route	0.14	shape 0.09 (99 instructions); consts 1.00
-f1	netwk	QuickEntry_PickRoom	112	twin	3	f2:netwk:select_room_status_route	0.14	shape 0.09 (99 instructions); consts 1.00
 f1	netwk	QuitMenu_ReadInput	230	MH	1	MH2 mh2-decomp/src/lobby/dialog_steps.c:Dialog_MenuStep	0.42	shape 0.83 (238/256 instructions)
 f1	netwk	QuitMenu_ReadInput	230	MH	2	MH2 mh2-decomp/src/lobby/dialog_steps.c:Dialog_ChoiceStep	0.21	shape 0.42 (375/412 instructions)
 f1	netwk	QuitMenu_ReadInput	230	MH	3	MH2 mh2-decomp/src/lobby/dialog_steps.c:Dialog_PageStep	0.11	shape 0.21 (488/531 instructions)
 f1	netwk	QuitMenu_ReadInput	230	MH	4	MH1 mh1-xbox/src/lobby/f/lb_dd07.c:BsCsMove05_CapRegist	0.10	shape 0.15 (64/65 instructions); calls 0.13
 f1	netwk	QuitMenu_ReadInput	230	MH	5	MH1 mh1-xbox/src/lobby/f/lb_dd03.c:BsBody01_RcvSrc	0.10	shape 0.14 (126/127 instructions); calls 0.13
+f1	netwk	QuitMenu_ReadInput	230	Capcom	1	DMC3 dmc3-decomp/src/game/enemy/Em033.c:func_003DA7C0	0.05	shape 0.11 (52/56 instructions)
+f1	netwk	QuitMenu_ReadInput	230	Capcom	2	DMC3 dmc3-decomp/src/game/unsorted/unit_002D85F0.c:func_002D8670	0.05	shape 0.09 (85/86 instructions)
+f1	netwk	QuitMenu_ReadInput	230	Capcom	3	DMC3 dmc3-decomp/src/game/enemy/Em028Shl07_2.c:func_00457840	0.04	shape 0.09 (92/96 instructions)
+f1	netwk	QuitMenu_ReadInput	230	Capcom	4	DMC3 dmc3-decomp/src/game/enemy/Em028Shl07.c:func_004576B0	0.04	shape 0.08 (93/98 instructions)
+f1	netwk	QuitMenu_ReadInput	230	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_00253870.c:func_0025FEC0	0.04	shape 0.08 (145/146 instructions)
 f1	netwk	QuitMenu_ReadInput	230	twin	1	f1:netwk:Dialog_ChoiceStep	0.44	shape 0.49 (382 instructions); calls 0.47; consts 1.00
 f1	netwk	QuitMenu_ReadInput	230	twin	2	f2:netwk:Dialog_ChoiceStep	0.44	shape 0.49 (382 instructions); calls 0.47; consts 1.00
 f1	netwk	QuitMenu_ReadInput	230	twin	3	f1:netwk:Dialog_PageStep	0.24	shape 0.22 (480 instructions); calls 0.64
 f1	netwk	QuitMenu_ReadInput	230	other game	1	f2:netwk:QuitMenu_ReadInput (not C)	1.10	shape 1.00 (230 instructions); calls 1.00; consts 1.00; same name
-f1	netwk	RoomList_DrawRow	323	MH	1	MH1 mh1-xbox/src/lobby/f/lb_cli.c:CallBack_Result_Lobby_JoinUser	0.12	shape 0.00 (33 instructions); calls 0.11; consts 1.00
-f1	netwk	RoomList_DrawRow	323	MH	2	MH1 mh1-xbox/src/lobby/gonl/gen/gn_CallBack_Result_Lobby_JoinUser.c:CallBack_Result_Lobby_JoinUser	0.12	shape -; calls 0.11; consts 1.00
-f1	netwk	RoomList_DrawRow	323	MH	3	MH1 mh1-xbox/src/lobby/gonl/gen/gn_Lbc_ReserveRoom.c:Lbc_ReserveRoom	0.12	shape -; calls 0.11; consts 1.00
-f1	netwk	RoomList_DrawRow	323	MH	4	MH1 mh1-xbox/src/lobby/gonl/gen/gn_Lbs_request_enter_lobby2.c:Lbs_request_enter_lobby2	0.12	shape -; calls 0.11; consts 1.00
-f1	netwk	RoomList_DrawRow	323	MH	5	MH1 mh1-xbox/src/game/em/em17_r26.c:ef_move_sub_005E21D0	0.10	shape 0.01 (4101/4207 instructions); consts 1.00
-f1	netwk	RoomList_DrawRow	323	twin	1	f2:netwk:RoomList_DrawRow	1.11	shape 0.93 (298 instructions); strings 0.65; calls 0.77; consts 1.00; same name
-f1	netwk	RoomList_DrawRow	323	twin	2	f1:netwk:MemberList_DrawTexts	0.37	shape 0.20 (306 instructions); calls 0.84; consts 1.00
-f1	netwk	RoomList_DrawRow	323	twin	3	f2:netwk:MemberList_DrawTexts	0.36	shape 0.19 (273 instructions); calls 0.84; consts 1.00
 f1	netwk	RoomSearch_StepChoice	68	MH	1	MH1 mh1-xbox/src/game/shell/shell22.c:Shell22_set2	0.07	shape 0.14 (67/68 instructions)
 f1	netwk	RoomSearch_StepChoice	68	MH	2	MH1 mh1-xbox/src/game/shell/shell22_nm.c:Shell22_set2	0.07	shape 0.14 (67/68 instructions)
 f1	netwk	RoomSearch_StepChoice	68	MH	3	MH2 mh2-decomp/src/yn/yn_main.c:Yn_DrawItems	0.06	shape 0.13 (45/46 instructions)
 f1	netwk	RoomSearch_StepChoice	68	MH	4	MH1 mh1-xbox/src/lobby/b/lb_by77.c:lb_put_mk_tags	0.06	shape 0.13 (64/67 instructions)
 f1	netwk	RoomSearch_StepChoice	68	MH	5	MH1 mh1-xbox/src/lobby/f/lb_sh1a.c:lb_put_mk_tags	0.06	shape 0.13 (64/67 instructions)
+f1	netwk	RoomSearch_StepChoice	68	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_002D85F0.c:func_002DAAB0	0.06	shape 0.12 (38/40 instructions)
+f1	netwk	RoomSearch_StepChoice	68	Capcom	2	DMC3 dmc3-decomp/src/lib/sdk/obj_0013D6C0.c:func_0013D6C0	0.06	shape 0.12 (39 instructions)
+f1	netwk	RoomSearch_StepChoice	68	Capcom	3	DMC3 dmc3-decomp/src/game/enemy/Em028Shl00.c:func_003B96D0	0.06	shape 0.11 (43/45 instructions)
+f1	netwk	RoomSearch_StepChoice	68	Capcom	4	DMC3 dmc3-decomp/src/game/player/Pl000Shl0c_2.c:func_004BC840	0.06	shape 0.11 (45/47 instructions)
+f1	netwk	RoomSearch_StepChoice	68	Capcom	5	DMC3 dmc3-decomp/src/game/enemy/Em017.c:func_003F79F0	0.05	shape 0.11 (31/32 instructions)
 f1	netwk	RoomSearch_StepChoice	68	twin	1	f1:netwk:RoomEntryScreen_Run	0.20	shape 0.01 (155 instructions); calls 1.00
 f1	netwk	RoomSearch_StepChoice	68	twin	2	f2:netwk:RoomEntryScreen_Run	0.20	shape 0.01 (155 instructions); calls 1.00
-f1	netwk	RoomSearch_StepChoice	68	twin	3	f2:netwk:name_entry_kbd_menu3	0.20	shape 0.06 (113 instructions); calls 0.53; consts 0.65
+f1	netwk	RoomSearch_StepChoice	68	twin	3	f2:netwk:name_entry_kbd_menu3	0.20	shape 0.06 (113 instructions); calls 0.53; consts 0.66
 f1	netwk	RoomSearch_StepChoice	68	other game	1	f2:netwk:RoomSearch_StepChoice (not C)	1.10	shape 1.00 (68 instructions); calls 1.00; consts 1.00; same name
-f1	netwk	RoomSearch_UpdateRanges	68	MH	1	MH1 mh1-xbox/src/lobby/f/lb_cli.c:Lbc_SetRoomRule	0.14	shape 0.08 (67/109 instructions); consts 1.00
-f1	netwk	RoomSearch_UpdateRanges	68	MH	2	MH1 mh1-xbox/src/lobby/b/nm/Lbc_GetRoomRule.c:Lbc_GetRoomRule	0.12	shape 0.04 (150/159 instructions); consts 1.00
-f1	netwk	RoomSearch_UpdateRanges	68	MH	3	MH1 mh1-xbox/src/lobby/f/lb_cli.c:Lbc_GuestReadRoom	0.11	shape 0.02 (180/186 instructions); consts 1.00
-f1	netwk	RoomSearch_UpdateRanges	68	MH	4	MH1 mh1-xbox/src/lobby/f/lb_online_nm.c:Lbc_GetRoomRule	0.11	shape 0.02 (149/165 instructions); consts 1.00
-f1	netwk	RoomSearch_UpdateRanges	68	MH	5	MH1 mh1-xbox/src/lobby/gonl/gen/gn_Lbc_GetRoomRule.c:Lbc_GetRoomRule	0.10	shape -; consts 1.00
-f1	netwk	RoomSearch_UpdateRanges	68	twin	1	f1:netwk:Room_Make	0.13	shape 0.05 (122 instructions); consts 1.00
-f1	netwk	RoomSearch_UpdateRanges	68	twin	2	f2:netwk:Room_Make	0.13	shape 0.05 (122 instructions); consts 1.00
-f1	netwk	RoomSearch_UpdateRanges	68	twin	3	f1:netwk:QuickEntry_MakeRoom	0.12	shape 0.04 (256 instructions); consts 1.00
-f1	netwk	RoomSearch_UpdateRanges	68	other game	1	f2:netwk:RoomSearch_UpdateRanges (not C)	0.90	shape 1.00 (68 instructions); consts 1.00; same name
 f1	netwk	Session_PickVariant	104	MH	1	MH2 mh2-decomp/src/main/stream_play.c:Stream_Prepare	0.07	shape 0.15 (38/40 instructions)
 f1	netwk	Session_PickVariant	104	MH	2	MH1 mh1-xbox/src/main/sys/adxs03.c:str_play_sub	0.07	shape 0.14 (42 instructions)
 f1	netwk	Session_PickVariant	104	MH	3	MH1 mh1-xbox/src/main/sys/adxs_nm.c:str_play_sub	0.07	shape 0.14 (42 instructions)
 f1	netwk	Session_PickVariant	104	MH	4	MH2 mh2-decomp/src/main/stream_play.c:Stream_PlayVol	0.07	shape 0.14 (42/46 instructions)
 f1	netwk	Session_PickVariant	104	MH	5	MH1 mh1-xbox/src/game/em/em_cmd_r14.c:em_cmd_target_pl_samestage_ck	0.06	shape 0.12 (82/87 instructions)
+f1	netwk	Session_PickVariant	104	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_00215AD0.c:func_00215B10	0.06	shape 0.13 (23/29 instructions)
+f1	netwk	Session_PickVariant	104	Capcom	2	DMC3 dmc3-decomp/src/game/Value.c:func_00206590	0.06	shape 0.12 (59/64 instructions)
+f1	netwk	Session_PickVariant	104	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_002E2800.c:func_002E35F0	0.05	shape 0.10 (37/38 instructions)
+f1	netwk	Session_PickVariant	104	Capcom	4	DMC3 dmc3-decomp/src/game/mc/mcsys.c:func_004EA070	0.05	shape 0.10 (38/42 instructions)
+f1	netwk	Session_PickVariant	104	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_00195EA0_2.c:func_0019F6C0	0.05	shape 0.10 (39/43 instructions)
 f1	netwk	Session_PickVariant	104	twin	1	f1:netwk:start_game_from_lobby	0.14	shape 0.00 (57 instructions); calls 0.69
 f1	netwk	Session_PickVariant	104	twin	2	f2:netwk:start_game_from_lobby	0.14	shape 0.00 (48 instructions); calls 0.69
 f1	netwk	Session_PickVariant	104	twin	3	f2:game:Actor_VariantSoundAtFrame	0.14	shape 0.15 (39 instructions); calls 0.31
-f1	netwk	animate_pulsing_arrows_beside_active_room_configuration_value	199	MH	1	MH1 mh1-xbox/src/main/tu/sk_all.c:DispSoftkeyboard	0.09	shape 0.02 (392/407 instructions); calls 0.29; consts 0.26
-f1	netwk	animate_pulsing_arrows_beside_active_room_configuration_value	199	MH	2	MH2 mh2-decomp/src/game/em_apceros.c:EmApceros_TurnToGoal	0.08	shape 0.13 (89/93 instructions); consts 0.10
-f1	netwk	animate_pulsing_arrows_beside_active_room_configuration_value	199	MH	3	MH1 mh1-xbox/src/game/em/em14_nm.c:em_mv03_005B72E0	0.08	shape 0.10 (168/179 instructions); consts 0.27
-f1	netwk	animate_pulsing_arrows_beside_active_room_configuration_value	199	MH	4	MH1 mh1-xbox/src/game/em/em14_nm.c:em_mv05_005B76F0	0.08	shape 0.10 (168/179 instructions); consts 0.27
-f1	netwk	animate_pulsing_arrows_beside_active_room_configuration_value	199	MH	5	MH1 mh1-xbox/src/game/em/em14_r14.c:em_mv03_005B72E0	0.08	shape 0.10 (168/179 instructions); consts 0.27
-f1	netwk	animate_pulsing_arrows_beside_active_room_configuration_value	199	twin	1	f2:netwk:PlayerList_DrawCursorMark	0.34	shape 0.49 (85 instructions); calls 0.38; consts 0.19
-f1	netwk	animate_pulsing_arrows_beside_active_room_configuration_value	199	twin	2	f2:netwk:animate_friend_cursor	0.34	shape 0.48 (119 instructions); calls 0.38; consts 0.19
-f1	netwk	animate_pulsing_arrows_beside_active_room_configuration_value	199	twin	3	f2:netwk:RoomSlots_DrawBlinkMark	0.32	shape 0.44 (94 instructions); calls 0.38; consts 0.19
-f1	netwk	animate_pulsing_arrows_beside_active_room_configuration_value	199	other game	1	f2:netwk:animate_pulsing_arrows_beside_active_room_configuration_value (not C)	1.09	shape 0.98 (198 instructions); calls 1.00; consts 1.00; same name
+f1	netwk	Yn_NetcnfMenuMove	1274	MH	1	MH1 mh1-xbox/src/yn/ui3_nm.c:yn_select_provider	0.55	shape 0.83 (1287/1384 instructions); calls 0.50; consts 0.37
+f1	netwk	Yn_NetcnfMenuMove	1274	MH	2	MH1 mh1-xbox/src/yn/ui_nm.c:yn_select_provider	0.43	shape 0.59 (1436/1463 instructions); calls 0.50; consts 0.37
+f1	netwk	Yn_NetcnfMenuMove	1274	MH	3	MH2 mh2-decomp/src/yn/yn_main.c:Yn_UpdateEntryList	0.14	shape 0.28 (507/591 instructions)
+f1	netwk	Yn_NetcnfMenuMove	1274	MH	4	MH2 mh2-decomp/src/yn/yn_main.c:Yn_UpdateProxy	0.13	shape 0.25 (496/563 instructions); consts 0.07
+f1	netwk	Yn_NetcnfMenuMove	1274	MH	5	MH1 mh1-xbox/src/yn/ui29.c:yn_set_main	0.10	shape 0.18 (397/423 instructions); calls 0.03
+f1	netwk	Yn_NetcnfMenuMove	1274	Capcom	1	DMC3 dmc3-decomp/src/game/scene/SceneGame.c:func_0022D000	0.04	shape 0.07 (321/336 instructions)
+f1	netwk	Yn_NetcnfMenuMove	1274	Capcom	2	DMC3 dmc3-decomp/src/game/scene/SceneMisStart.c:func_002DCF60	0.03	shape 0.06 (281/324 instructions)
+f1	netwk	Yn_NetcnfMenuMove	1274	Capcom	3	DMC3 dmc3-decomp/src/game/ui/UIDCustomGun.c:func_0047E350	0.03	shape 0.05 (336/344 instructions); consts 0.05
+f1	netwk	Yn_NetcnfMenuMove	1274	Capcom	4	DMC3 dmc3-decomp/src/game/unsorted/unit_002D85F0.c:func_002D8670	0.03	shape 0.06 (85/86 instructions)
+f1	netwk	Yn_NetcnfMenuMove	1274	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_00483560_2.c:func_004844D0	0.03	shape 0.06 (274/289 instructions)
+f1	netwk	Yn_NetcnfMenuMove	1274	twin	1	f1:netwk:run_settings_screens	0.16	shape 0.23 (422 instructions); calls 0.17; consts 0.14
+f1	netwk	Yn_NetcnfMenuMove	1274	twin	2	f2:netwk:run_settings_screens	0.16	shape 0.23 (422 instructions); calls 0.17; consts 0.14
+f1	netwk	Yn_NetcnfMenuMove	1274	twin	3	f1:netwk:offer_stored_settings	0.13	shape 0.10 (134 instructions); calls 0.27; consts 0.24
+f1	netwk	Yn_NetcnfMenuMove	1274	other game	1	f2:netwk:Yn_NetcnfMenuMove (not C)	1.09	shape 0.98 (1307 instructions); calls 1.00; consts 1.00; same name
 f1	netwk	draw_menu_page_lines	177	MH	1	MH1 mh1-xbox/src/main/ncm/ncm_nm.c:Ncm_menu_disp	0.37	shape 0.69 (145/162 instructions); calls 0.14
-f1	netwk	draw_menu_page_lines	177	MH	2	MH2 mh2-decomp/src/sub_main/area_draw.c:Area_DrawModels	0.13	shape 0.06 (823/864 instructions); consts 1.00
-f1	netwk	draw_menu_page_lines	177	MH	3	MH2 mh2-decomp/src/game/em_trader.c:EmTrader_RunTalk	0.12	shape 0.03 (980/1018 instructions); consts 1.00
-f1	netwk	draw_menu_page_lines	177	MH	4	MH2 mh2-decomp/src/sub_main/hud.c:CombineMenu_Input	0.11	shape 0.03 (962/1109 instructions); consts 1.00
-f1	netwk	draw_menu_page_lines	177	MH	5	MH1 mh1-xbox/src/lobby/f/lb_r.c:lb_basic_master	0.11	shape 0.02 (1210/1219 instructions); consts 1.00
+f1	netwk	draw_menu_page_lines	177	MH	2	MH1 mh1-xbox/src/lobby/f/lb_uif.c:put_button_help	0.17	shape 0.14 (108/113 instructions); consts 1.00
+f1	netwk	draw_menu_page_lines	177	MH	3	MH2 mh2-decomp/src/sub_main/area_draw.c:Area_DrawModels	0.13	shape 0.06 (823/864 instructions); consts 1.00
+f1	netwk	draw_menu_page_lines	177	MH	4	MH2 mh2-decomp/src/game/em_trader.c:EmTrader_RunTalk	0.12	shape 0.03 (980/1018 instructions); consts 1.00
+f1	netwk	draw_menu_page_lines	177	MH	5	MH2 mh2-decomp/src/sub_main/hud.c:CombineMenu_Input	0.11	shape 0.03 (962/1109 instructions); consts 1.00
+f1	netwk	draw_menu_page_lines	177	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_002FA800.c:func_002FB250	0.14	shape 0.09 (185/214 instructions); consts 1.00
+f1	netwk	draw_menu_page_lines	177	Capcom	2	GH god-hand-decomp/src/cod/0030d5c8.c:func_0030D5C8	0.13	shape 0.07 (197 instructions); consts 1.00
+f1	netwk	draw_menu_page_lines	177	Capcom	3	DMC3 dmc3-decomp/src/game/enemy/Em025_3.c:func_0029F960	0.12	shape 0.04 (202/207 instructions); consts 1.00
+f1	netwk	draw_menu_page_lines	177	Capcom	4	DMC3 dmc3-decomp/src/game/ui/UIDCustomSkill.c:func_0044A930	0.11	shape 0.03 (398/405 instructions); consts 1.00
+f1	netwk	draw_menu_page_lines	177	Capcom	5	GH god-hand-decomp/src/cod/00255eb0.c:cEm00_stepLeapAndLand	0.11	shape 0.03 (628 instructions); consts 1.00
 f1	netwk	draw_menu_page_lines	177	twin	1	f1:netwk:ncm_str_disp_sub	0.17	shape 0.08 (226 instructions); calls 0.65
 f1	netwk	draw_menu_page_lines	177	twin	2	f1:netwk:Page_DrawTextLine	0.17	shape 0.01 (108 instructions); calls 0.81
 f1	netwk	draw_menu_page_lines	177	twin	3	f2:netwk:Page_DrawTextLine	0.17	shape 0.01 (108 instructions); calls 0.81
@@ -110,8 +116,13 @@ f1	netwk	func_0059A980	182	MH	2	MH1 mh1-xbox/src/main/boot/boot_nm.c:InetConnect
 f1	netwk	func_0059A980	182	MH	3	MH1 mh1-xbox/src/main/net/cng02.c:InetSramInitialize	0.32	shape 0.23 (65 instructions); calls 1.00
 f1	netwk	func_0059A980	182	MH	4	MH1 mh1-xbox/src/main/net/cng_nm.c:InetSramInitialize	0.32	shape 0.23 (65 instructions); calls 1.00
 f1	netwk	func_0059A980	182	MH	5	MH2 mh2-decomp/src/gm_sub/qnet.c:QuestNet_Init	0.31	shape 0.21 (165/173 instructions); calls 1.00
+f1	netwk	func_0059A980	182	Capcom	1	DMC3 dmc3-decomp/src/game/scene/SceneStartMenu.c:func_0022ECC0	0.15	shape 0.31 (132/156 instructions)
+f1	netwk	func_0059A980	182	Capcom	2	DMC3 dmc3-decomp/src/game/enemy/Em010.c:func_003E1A60	0.12	shape 0.24 (224/246 instructions); consts 0.06
+f1	netwk	func_0059A980	182	Capcom	3	DMC3 dmc3-decomp/src/game/NonPlayerDeath.c:func_0027CE70	0.12	shape 0.21 (252/254 instructions); consts 0.15
+f1	netwk	func_0059A980	182	Capcom	4	DMC3 dmc3-decomp/src/game/enemy/Em008.c:func_002A80B0	0.11	shape 0.22 (213 instructions); consts 0.06
+f1	netwk	func_0059A980	182	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_0042FCA0.c:func_00431B00	0.11	shape 0.20 (210/211 instructions); consts 0.06
 f1	netwk	func_0059A980	182	twin	1	f1:game:RoomLightSet_Reset	0.34	shape 0.28 (60 instructions); calls 1.00
-f1	netwk	func_0059A980	182	twin	2	f2:game:func_0068D570	0.33	shape 0.25 (77 instructions); calls 1.00
+f1	netwk	func_0059A980	182	twin	2	f2:game:RoomLights_Reset	0.33	shape 0.25 (77 instructions); calls 1.00
 f1	netwk	func_0059A980	182	twin	3	f1:main:InetSramInitialize	0.32	shape 0.25 (58 instructions); calls 1.00
 f1	netwk	func_0059A980	182	other game	1	f2:netwk:func_0059A980 (not C)	0.80	shape 1.00 (182 instructions); calls 1.00; consts 1.00
 f1	netwk	func_0059BD30	124	MH	1	MH1 mh1-xbox/src/main/ime/ime_nm.c:dic_snssyn	0.54	shape 0.67 (125 instructions); calls 1.00
@@ -119,6 +130,11 @@ f1	netwk	func_0059BD30	124	MH	2	MH1 mh1-xbox/src/main/ime/ime_nm.c:dic_getsyn	0.
 f1	netwk	func_0059BD30	124	MH	3	MH1 mh1-xbox/src/main/ime/imeh.c:dic_getsyn	0.25	shape 0.28 (80/85 instructions); calls 0.55
 f1	netwk	func_0059BD30	124	MH	4	MH1 mh1-xbox/src/main/ime/ime_nm.c:dic_newlearn	0.12	shape 0.19 (59/63 instructions); calls 0.13
 f1	netwk	func_0059BD30	124	MH	5	MH1 mh1-xbox/src/main/ime/imej.c:dic_newlearn	0.12	shape 0.19 (59/63 instructions); calls 0.13
+f1	netwk	func_0059BD30	124	Capcom	1	GH god-hand-decomp/src/cod/002349f8.c:func_002349F8	0.12	shape 0.03 (204 instructions); consts 1.00
+f1	netwk	func_0059BD30	124	Capcom	2	GH god-hand-decomp/src/cod/00233248.c:func_00233248	0.11	shape 0.02 (314 instructions); consts 1.00
+f1	netwk	func_0059BD30	124	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_0030EA90.c:func_0030FD40	0.09	shape 0.19 (41 instructions)
+f1	netwk	func_0059BD30	124	Capcom	4	DMC3 dmc3-decomp/src/game/DrawCrush.c:func_0031DF90	0.09	shape 0.18 (62/66 instructions)
+f1	netwk	func_0059BD30	124	Capcom	5	DMC3 dmc3-decomp/src/game/DrawCrush.c:func_0031E0A0	0.09	shape 0.18 (62/66 instructions)
 f1	netwk	func_0059BD30	124	twin	1	f1:netwk:dic_getsyn	0.35	shape 0.28 (80 instructions); calls 0.54; consts 1.00
 f1	netwk	func_0059BD30	124	twin	2	f2:netwk:dic_getsyn	0.35	shape 0.28 (80 instructions); calls 0.54; consts 1.00
 f1	netwk	func_0059BD30	124	twin	3	f1:netwk:dic_newlearn	0.21	shape 0.18 (59 instructions); calls 0.12; consts 1.00
@@ -128,6 +144,11 @@ f1	netwk	func_0059FDA0	332	MH	2	MH2 mh2-decomp/src/plsel/quest_results.c:Plsel_C
 f1	netwk	func_0059FDA0	332	MH	3	MH2 mh2-decomp/src/plsel/quest_results.c:Plsel_CheckDrillAwards	0.14	shape 0.08 (245/250 instructions); consts 1.00
 f1	netwk	func_0059FDA0	332	MH	4	MH1 mh1-xbox/src/game/em/em10.c:talk_move	0.14	shape 0.07 (392/415 instructions); consts 1.00
 f1	netwk	func_0059FDA0	332	MH	5	MH1 mh1-xbox/src/main/ime/ime_nm.c:trans_roman	0.13	shape 0.07 (204/287 instructions); consts 1.00
+f1	netwk	func_0059FDA0	332	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_002FA800.c:func_002FB250	0.14	shape 0.09 (185/214 instructions); consts 1.00
+f1	netwk	func_0059FDA0	332	Capcom	2	DMC3 dmc3-decomp/src/game/ui/UIDMemoryCard.c:func_004E5F90	0.13	shape 0.07 (183/187 instructions); consts 1.00
+f1	netwk	func_0059FDA0	332	Capcom	3	DMC3 dmc3-decomp/src/game/ui/UIDCustomSkill.c:func_0044A930	0.13	shape 0.06 (398/405 instructions); consts 1.00
+f1	netwk	func_0059FDA0	332	Capcom	4	GH god-hand-decomp/src/cod/0025e790.c:func_0025E790	0.13	shape 0.05 (348 instructions); consts 1.00
+f1	netwk	func_0059FDA0	332	Capcom	5	GH god-hand-decomp/src/cod/002383d0.c:func_002383D0	0.12	shape 0.05 (248 instructions); consts 1.00
 f1	netwk	func_0059FDA0	332	twin	1	f1:netwk:pword_list	0.06	shape 0.11 (189 instructions)
 f1	netwk	func_0059FDA0	332	twin	2	f2:netwk:pword_list	0.06	shape 0.11 (189 instructions)
 f1	netwk	func_0059FDA0	332	twin	3	f1:single:Partner_TakeWayToRoom	0.05	shape 0.11 (205 instructions)
@@ -137,42 +158,53 @@ f1	netwk	func_005A7660	389	MH	2	MH1 mh1-xbox/src/main/hk/hk_nm.c:kbd_disp_input	
 f1	netwk	func_005A7660	389	MH	3	MH2 mh2-decomp/src/sub_main/kbd_input.c:Kbd_DrawLine	0.25	shape 0.45 (433/483 instructions); calls 0.11
 f1	netwk	func_005A7660	389	MH	4	MH2 mh2-decomp/src/lobby/page_input.c:Link_Follow	0.07	shape 0.09 (549/633 instructions); calls 0.10
 f1	netwk	func_005A7660	389	MH	5	MH2 mh2-decomp/src/sub_main/card_menu.c:NetMenu_DrawMessage	0.06	shape 0.08 (225/239 instructions); calls 0.10
+f1	netwk	func_005A7660	389	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_003712A0.c:func_00371DE0	0.05	shape 0.09 (92/116 instructions)
+f1	netwk	func_005A7660	389	Capcom	2	DMC3 dmc3-decomp/src/game/scene/SceneGame.c:func_0022CF30	0.04	shape 0.08 (52/53 instructions)
+f1	netwk	func_005A7660	389	Capcom	3	DMC3 dmc3-decomp/src/game/enemy/Em023.c:func_003777C0	0.03	shape 0.06 (113/115 instructions)
+f1	netwk	func_005A7660	389	Capcom	4	DMC3 dmc3-decomp/src/game/unsorted/unit_003712A0.c:func_003732A0	0.03	shape 0.06 (183/184 instructions)
+f1	netwk	func_005A7660	389	Capcom	5	DMC3 dmc3-decomp/src/game/player/IPlayer.c:func_00202A50	0.03	shape 0.06 (157/160 instructions)
 f1	netwk	func_005A7660	389	twin	1	f2:netwk:DispSoftkeyboard	0.25	shape 0.07 (420 instructions); calls 0.59; consts 1.00
 f1	netwk	func_005A7660	389	twin	2	f1:netwk:DispSoftkeyboard	0.25	shape 0.06 (448 instructions); calls 0.59; consts 1.00
 f1	netwk	func_005A7660	389	twin	3	f1:netwk:kbd_Disp_KouhoGun	0.17	shape 0.10 (232 instructions); calls 0.59
 f1	netwk	func_005A7660	389	other game	1	f2:netwk:func_005A2680 (not C)	0.79	shape 0.99 (392 instructions); calls 1.00; consts 1.00
-f1	netwk	func_005C04F0	605	MH	1	MH2 mh2-decomp/src/game/em_fatalis.c:EmFatalis_Update	0.08	shape 0.11 (410/439 instructions); consts 0.22
-f1	netwk	func_005C04F0	605	MH	2	MH1 mh1-xbox/src/lobby/b/nm/lb_select_set_data.c:lb_select_set_data	0.07	shape 0.08 (272/288 instructions); calls 0.06; consts 0.22
-f1	netwk	func_005C04F0	605	MH	3	MH1 mh1-xbox/src/lobby/b/nm/plaza_setChatModeTrans.c:plaza_setChatModeTrans	0.07	shape 0.12 (333/340 instructions); calls 0.06
-f1	netwk	func_005C04F0	605	MH	4	MH1 mh1-xbox/src/lobby/f/lb_x.c:lb_set_questpage_info	0.07	shape 0.07 (337/359 instructions); calls 0.06; consts 0.22
-f1	netwk	func_005C04F0	605	MH	5	MH1 mh1-xbox/src/lobby/f/lb_v06.c:lb_set_questpage_info	0.06	shape 0.06 (339/360 instructions); calls 0.06; consts 0.22
-f1	netwk	func_005C04F0	605	twin	1	f1:netwk:Lobby_RunRankingLine	0.48	shape 0.39 (468 instructions); strings 0.58; calls 1.00
-f1	netwk	func_005C04F0	605	twin	2	f1:netwk:draw_room_entry_page	0.26	shape 0.12 (453 instructions); calls 1.00
-f1	netwk	func_005C04F0	605	twin	3	f2:netwk:draw_room_entry_page	0.26	shape 0.12 (453 instructions); calls 1.00
-f1	netwk	func_005C04F0	605	other game	1	f2:netwk:func_005B8390 (not C)	0.78	shape 0.77 (575 instructions); strings 0.89; calls 1.00; consts 0.58
 f1	netwk	huft_build	329	MH	1	MH2 mh2-decomp/src/lobby/inflate.c:huft_build	0.69	shape 0.78 (325/383 instructions); same name
 f1	netwk	huft_build	329	MH	2	MH1 mh1-xbox/src/main/ime/ime_nm.c:api_touroku	0.06	shape 0.10 (114/119 instructions); consts 0.13
 f1	netwk	huft_build	329	MH	3	MH2 mh2-decomp/src/main/dma_queue.c:DmaQueue_AddChain	0.05	shape 0.08 (106/112 instructions); consts 0.13
 f1	netwk	huft_build	329	MH	4	MH1 mh1-xbox/src/main/fl/flsettex01.c:flPS2SetTextureRegister	0.05	shape 0.07 (339/360 instructions); consts 0.13
 f1	netwk	huft_build	329	MH	5	MH1 mh1-xbox/src/lobby/f/lb_v16.c:Lb_make_quest_tbl_local	0.05	shape 0.07 (290/316 instructions); consts 0.13
-f1	netwk	huft_build	329	twin	1	f1:netwk:dic_touroku	0.12	shape 0.04 (129 instructions); consts 1.00
-f1	netwk	huft_build	329	twin	2	f2:netwk:dic_touroku	0.12	shape 0.04 (129 instructions); consts 1.00
-f1	netwk	huft_build	329	twin	3	f1:netwk:inflate_trees_bits	0.12	shape 0.04 (67 instructions); consts 1.00
+f1	netwk	huft_build	329	Capcom	1	GH god-hand-decomp/src/cod/002349f8.c:func_002349F8	0.07	shape 0.02 (204 instructions); consts 0.58
+f1	netwk	huft_build	329	Capcom	2	GH god-hand-decomp/src/cod/00233248.c:func_00233248	0.06	shape 0.01 (314 instructions); consts 0.58
+f1	netwk	huft_build	329	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_002FA800.c:func_002FB250	0.05	shape 0.07 (185/214 instructions); consts 0.18
+f1	netwk	huft_build	329	Capcom	4	DMC3 dmc3-decomp/src/game/player/Pl000Shl07.c:func_004801E0	0.05	shape 0.09 (130/184 instructions)
+f1	netwk	huft_build	329	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_002FA800.c:func_002FBA30	0.04	shape 0.09 (111/126 instructions)
+f1	netwk	huft_build	329	twin	1	f1:netwk:inflate_codes	0.07	shape 0.04 (633 instructions); consts 0.44
+f1	netwk	huft_build	329	twin	2	f2:netwk:inflate_codes	0.07	shape 0.04 (633 instructions); consts 0.44
+f1	netwk	huft_build	329	twin	3	f1:netwk:inflate_fast	0.06	shape 0.04 (337 instructions); consts 0.44
 f1	netwk	huft_build	329	other game	1	f2:netwk:huft_build (not C)	0.90	shape 1.00 (329 instructions); consts 1.00; same name
 f1	netwk	inflate_trees_dynamic	133	MH	1	MH2 mh2-decomp/src/lobby/inflate.c:inflate_trees_dynamic	1.18	shape 1.00 (133/134 instructions); strings 1.00; calls 1.00; consts 0.28; same name
 f1	netwk	inflate_trees_dynamic	133	MH	2	MH2 mh2-decomp/src/lobby/inflate.c:inflate_trees_bits	0.38	shape 0.36 (67/69 instructions); calls 1.00
 f1	netwk	inflate_trees_dynamic	133	MH	3	MH2 mh2-decomp/src/lobby/inflate.c:inflate_blocks_new	0.13	shape 0.26 (65/67 instructions)
 f1	netwk	inflate_trees_dynamic	133	MH	4	MH1 mh1-xbox/src/lobby/f/lb_ak.c:stockImage	0.12	shape 0.24 (59 instructions)
 f1	netwk	inflate_trees_dynamic	133	MH	5	MH1 mh1-xbox/src/lobby/f/lb_ak.c:stockPlainText	0.12	shape 0.23 (62/63 instructions)
+f1	netwk	inflate_trees_dynamic	133	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_0030EA90.c:func_0030FD40	0.11	shape 0.21 (41 instructions)
+f1	netwk	inflate_trees_dynamic	133	Capcom	2	DMC3 dmc3-decomp/src/game/DrawCrush.c:func_0031DF90	0.10	shape 0.20 (62/66 instructions)
+f1	netwk	inflate_trees_dynamic	133	Capcom	3	DMC3 dmc3-decomp/src/game/DrawCrush.c:func_0031E0A0	0.10	shape 0.20 (62/66 instructions)
+f1	netwk	inflate_trees_dynamic	133	Capcom	4	DMC3 dmc3-decomp/src/game/unsorted/unit_0022F840.c:func_00230070	0.10	shape 0.20 (43/46 instructions)
+f1	netwk	inflate_trees_dynamic	133	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_0022F840.c:func_0022F930	0.10	shape 0.20 (42/46 instructions)
 f1	netwk	inflate_trees_dynamic	133	twin	1	f1:netwk:inflate_trees_bits	0.44	shape 0.36 (67 instructions); calls 1.00; consts 0.56
 f1	netwk	inflate_trees_dynamic	133	twin	2	f2:netwk:inflate_trees_bits	0.44	shape 0.36 (67 instructions); calls 1.00; consts 0.56
 f1	netwk	inflate_trees_dynamic	133	twin	3	f1:netwk:Draw_LinkText	0.14	shape 0.27 (49 instructions)
 f1	netwk	inflate_trees_dynamic	133	other game	1	f2:netwk:inflate_trees_dynamic (not C)	1.25	shape 1.00 (133 instructions); strings 1.00; calls 1.00; consts 1.00; same name
-f1	netwk	lookup_item_label	77	MH	1	MH2 mh2-decomp/src/lobby/lobby_queries.c:Text_FillDollarFmt	0.12	shape 0.11 (36/37 instructions); calls 0.30
-f1	netwk	lookup_item_label	77	MH	2	MH2 mh2-decomp/src/lobby/net_screen.c:NetMode_PrintField	0.09	shape 0.07 (113/139 instructions); calls 0.30
-f1	netwk	lookup_item_label	77	MH	3	MH1 mh1-xbox/src/main/net/netname01.c:Net_disp_net_name	0.09	shape 0.06 (154/181 instructions); calls 0.30
-f1	netwk	lookup_item_label	77	MH	4	MH1 mh1-xbox/src/main/net/netname_nm.c:Net_disp_net_name	0.09	shape 0.06 (154/181 instructions); calls 0.30
-f1	netwk	lookup_item_label	77	MH	5	MH2 mh2-decomp/src/sub_main/sys_main.c:Version_Build	0.08	shape 0.05 (128/139 instructions); calls 0.30
+f1	netwk	lookup_item_label	77	MH	1	MH2 mh2-decomp/src/lobby/lobby_queries.c:Text_FillDollarFmt	0.11	shape 0.11 (36/37 instructions); calls 0.29
+f1	netwk	lookup_item_label	77	MH	2	MH2 mh2-decomp/src/lobby/net_screen.c:NetMode_PrintField	0.09	shape 0.07 (113/139 instructions); calls 0.29
+f1	netwk	lookup_item_label	77	MH	3	MH1 mh1-xbox/src/main/net/netname01.c:Net_disp_net_name	0.09	shape 0.06 (154/181 instructions); calls 0.29
+f1	netwk	lookup_item_label	77	MH	4	MH1 mh1-xbox/src/main/net/netname_nm.c:Net_disp_net_name	0.09	shape 0.06 (154/181 instructions); calls 0.29
+f1	netwk	lookup_item_label	77	MH	5	MH2 mh2-decomp/src/lobby/net_setup_steps.c:LobbyKddi_Portal	0.08	shape 0.05 (155/176 instructions); calls 0.29
+f1	netwk	lookup_item_label	77	Capcom	1	CVX recvx-decomp/src/cri/mwlib/ee/lib/libadxe/dvci.c:dvci_conv_fname	0.09	shape -; calls 0.43
+f1	netwk	lookup_item_label	77	Capcom	2	CVX recvx-decomp/src/cri/mwlib/ee/lib/libadxe/dvci_sub.c:conv_to_tpath	0.09	shape -; calls 0.43
+f1	netwk	lookup_item_label	77	Capcom	3	CVX recvx-decomp/src/cri/mwlib/ee/lib/libadxe/dvci_sub.c:search_fstate	0.09	shape -; calls 0.43
+f1	netwk	lookup_item_label	77	Capcom	4	CVX recvx-decomp/src/ps2/veronica/prog/ps2_McSaveFile.c:mcCreateIconInit	0.09	shape -; calls 0.43
+f1	netwk	lookup_item_label	77	Capcom	5	CVX recvx-decomp/src/ps2/veronica/prog/ps2_MemoryCard..c:CheckMemoryCardExistFileList	0.09	shape -; calls 0.43
 f1	netwk	lookup_item_label	77	twin	1	f1:netwk:Map_FindLabel	0.20	shape 0.12 (30 instructions); calls 0.68
 f1	netwk	lookup_item_label	77	twin	2	f2:netwk:Map_FindLabel	0.20	shape 0.12 (30 instructions); calls 0.68
 f1	netwk	lookup_item_label	77	twin	3	f1:game:get_item_name_text	0.18	shape 0.36 (105 instructions)
@@ -182,6 +214,11 @@ f1	netwk	mask_dictionary_terms	117	MH	2	MH1 mh1-xbox/src/main/chat/chat_nm.c:ng_
 f1	netwk	mask_dictionary_terms	117	MH	3	MH1 mh1-xbox/src/main/tu/chat_all.c:ng_word_sub	0.30	shape 0.20 (96/104 instructions); calls 1.00
 f1	netwk	mask_dictionary_terms	117	MH	4	MH1 mh1-xbox/src/lobby/f/lb_dr2.c:check_special_character	0.25	shape 0.10 (61/64 instructions); calls 1.00
 f1	netwk	mask_dictionary_terms	117	MH	5	MH2 mh2-decomp/src/lobby/html_parse.c:Html_DecodeEntities	0.25	shape 0.10 (62 instructions); calls 1.00
+f1	netwk	mask_dictionary_terms	117	Capcom	1	GH god-hand-decomp/src/cod/0035dd50.c:getToolVer	0.12	shape 0.00 (24 instructions); calls 0.61
+f1	netwk	mask_dictionary_terms	117	Capcom	2	GH god-hand-decomp/src/cod/0037f4f8.c:func_0037F4F8	0.10	shape 0.04 (372 instructions); calls 0.39
+f1	netwk	mask_dictionary_terms	117	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_00418390.c:func_00418B50	0.07	shape 0.15 (51/57 instructions)
+f1	netwk	mask_dictionary_terms	117	Capcom	4	DMC3 dmc3-decomp/src/game/enemy/Em023.c:func_0037E150	0.07	shape 0.14 (66/67 instructions)
+f1	netwk	mask_dictionary_terms	117	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_00195EA0_2.c:func_00199ED0	0.06	shape 0.13 (84/90 instructions)
 f1	netwk	mask_dictionary_terms	117	twin	1	f2:netwk:text_token_expand	0.24	shape 0.08 (57 instructions); calls 1.00
 f1	netwk	mask_dictionary_terms	117	twin	2	f2:netwk:Message_StripTags	0.23	shape 0.07 (72 instructions); calls 1.00
 f1	netwk	mask_dictionary_terms	117	twin	3	f1:netwk:Html_ParseTag	0.23	shape 0.05 (198 instructions); calls 1.00
@@ -191,33 +228,53 @@ f1	netwk	palette_ng_sub	116	MH	2	MH2 mh2-decomp/src/sub_main/kbd.c:Kbd_FindKind	
 f1	netwk	palette_ng_sub	116	MH	3	MH2 mh2-decomp/src/lobby/talk_scripts.c:Talk_Check2D	0.04	shape 0.07 (50/59 instructions)
 f1	netwk	palette_ng_sub	116	MH	4	MH2 mh2-decomp/src/lobby/talk_scripts.c:Talk_Check2E	0.04	shape 0.07 (50/59 instructions)
 f1	netwk	palette_ng_sub	116	MH	5	MH2 mh2-decomp/src/lobby/talk_scripts.c:Talk_CheckGalleryKeeper	0.04	shape 0.07 (76/85 instructions)
+f1	netwk	palette_ng_sub	116	Capcom	1	GH god-hand-decomp/src/cod/002ab9a8.c:func_002AB9A8	0.05	shape 0.10 (52 instructions)
+f1	netwk	palette_ng_sub	116	Capcom	2	DMC3 dmc3-decomp/src/game/enemy/Em032.c:func_003C7FC0	0.04	shape 0.08 (60/64 instructions)
+f1	netwk	palette_ng_sub	116	Capcom	3	GH god-hand-decomp/src/cod/0026aa30.c:func_0026AA30	0.04	shape 0.07 (59 instructions)
+f1	netwk	palette_ng_sub	116	Capcom	4	GH god-hand-decomp/src/cod/0028d048.c:func_0028D048	0.04	shape 0.07 (59 instructions)
+f1	netwk	palette_ng_sub	116	Capcom	5	GH god-hand-decomp/src/cod/002c2d20.c:cSceAtManager_initUnitStates	0.03	shape 0.07 (101 instructions)
 f1	netwk	palette_ng_sub	116	twin	1	f1:main:request_bank12_random_actor_sound	0.05	shape 0.10 (49 instructions)
 f1	netwk	palette_ng_sub	116	twin	2	f1:game:condition_compare_active_enabled_linked	0.05	shape 0.09 (65 instructions)
 f1	netwk	palette_ng_sub	116	twin	3	f2:game:check_visible_actor_count_condition	0.05	shape 0.09 (65 instructions)
 f1	netwk	palette_ng_sub	116	other game	1	f2:netwk:palette_ng_sub (not C)	0.66	shape 0.73 (112 instructions); same name
-f1	netwk	roma_ck_sub	191	MH	1	MH1 mh1-xbox/src/main/hk/hk_nm.c:roma_ck_sub	0.89	shape 0.78 (190/196 instructions); calls 1.00; same name
-f1	netwk	roma_ck_sub	191	MH	2	MH1 mh1-xbox/src/main/tu/hk_all.c:roma_ck_sub	0.89	shape 0.78 (190/196 instructions); calls 1.00; same name
-f1	netwk	roma_ck_sub	191	MH	3	MH2 mh2-decomp/src/sub_main/kbd_input.c:Kbd_RomajiToKana	0.61	shape 0.83 (189/210 instructions); calls 1.00
-f1	netwk	roma_ck_sub	191	MH	4	MH2 mh2-decomp/src/sub_main/kbd_input.c:Kbd_Decide	0.18	shape 0.17 (170/189 instructions); calls 0.47
-f1	netwk	roma_ck_sub	191	MH	5	MH2 mh2-decomp/src/sub_main/card_menu.c:NetMenu_DrawMessage	0.16	shape 0.13 (225/239 instructions); calls 0.47
-f1	netwk	roma_ck_sub	191	twin	1	f1:main:InetDnsGetIPAddress	0.17	shape 0.13 (131 instructions); calls 0.53
-f1	netwk	roma_ck_sub	191	twin	2	f2:main:InetDnsGetIPAddress	0.17	shape 0.13 (131 instructions); calls 0.53
-f1	netwk	roma_ck_sub	191	twin	3	f2:netwk:text_token_expand	0.16	shape 0.13 (57 instructions); calls 0.46
-f1	netwk	roma_ck_sub	191	other game	1	f2:netwk:roma_ck_sub (not C)	1.00	shape 1.00 (191 instructions); calls 1.00; same name
 f1	netwk	sceNetcnfifDataInit	29	MH	1	MH1 mh1-xbox/src/main/ime/ime_nm.c:clear_hchar	0.19	shape 0.39 (13 instructions)
 f1	netwk	sceNetcnfifDataInit	29	MH	2	MH1 mh1-xbox/src/main/ime/imek.c:clear_hchar	0.19	shape 0.39 (13 instructions)
 f1	netwk	sceNetcnfifDataInit	29	MH	3	MH1 mh1-xbox/src/main/cp/cpmath_nm.c:yure_init	0.16	shape 0.31 (19/41 instructions)
 f1	netwk	sceNetcnfifDataInit	29	MH	4	MH2 mh2-decomp/src/sub_main/cam_areas.c:CamCtl_InitDefaultParams	0.14	shape 0.27 (50 instructions)
 f1	netwk	sceNetcnfifDataInit	29	MH	5	MH1 mh1-xbox/src/main/cam/camarea03.c:default_area_data	0.10	shape 0.20 (77/117 instructions)
+f1	netwk	sceNetcnfifDataInit	29	Capcom	1	DMC3 dmc3-decomp/src/lib/cri/misc/obj_0018AE40.gcc_ns.c:func_0018B0A8	0.17	shape 0.33 (25 instructions)
+f1	netwk	sceNetcnfifDataInit	29	Capcom	2	GH god-hand-decomp/src/cod/00358598.c:sfply_InitMvInf	0.17	shape 0.33 (25 instructions)
+f1	netwk	sceNetcnfifDataInit	29	Capcom	3	GH god-hand-decomp/src/cod/0036c170.c:m2vlib_InitPicAtr	0.16	shape 0.33 (44 instructions)
+f1	netwk	sceNetcnfifDataInit	29	Capcom	4	GH god-hand-decomp/src/cod/0036c170.c:mpvlib_InitPicAtr	0.16	shape 0.33 (44 instructions)
+f1	netwk	sceNetcnfifDataInit	29	Capcom	5	DMC3 dmc3-decomp/src/game/camera/CameraPlayer.c:func_0023BE50	0.15	shape 0.30 (17 instructions)
 f1	netwk	sceNetcnfifDataInit	29	twin	1	f1:main:sfcre_SetDflCreInf	0.23	shape 0.47 (24 instructions)
 f1	netwk	sceNetcnfifDataInit	29	twin	2	f2:main:sfcre_SetDflCreInf	0.23	shape 0.47 (24 instructions)
 f1	netwk	sceNetcnfifDataInit	29	twin	3	f1:netwk:sceNetcnfifConvAuthname	0.21	shape 0.02 (96 instructions); calls 1.00
 f1	netwk	sceNetcnfifDataInit	29	other game	1	f2:netwk:sceNetcnfifDataInit (not C)	1.10	shape 1.00 (29 instructions); calls 1.00; consts 1.00; same name
+f1	netwk	sceNetcnfifLoadEntryAuto	241	MH	1	MH1 mh1-xbox/src/yn/nc07.c:yn_netcnf_net_allload	0.07	shape 0.05 (66/71 instructions); calls 0.19; consts 0.13
+f1	netwk	sceNetcnfifLoadEntryAuto	241	MH	2	MH1 mh1-xbox/src/yn/netcnf_nm.c:yn_netcnf_net_allload	0.07	shape 0.05 (66/71 instructions); calls 0.19; consts 0.13
+f1	netwk	sceNetcnfifLoadEntryAuto	241	MH	3	MH1 mh1-xbox/src/yn/nc07.c:yn_netcnf_get_list	0.07	shape 0.01 (53/54 instructions); calls 0.29
+f1	netwk	sceNetcnfifLoadEntryAuto	241	MH	4	MH1 mh1-xbox/src/yn/netcnf_nm.c:yn_netcnf_get_list	0.07	shape 0.01 (53/54 instructions); calls 0.29
+f1	netwk	sceNetcnfifLoadEntryAuto	241	MH	5	MH2 mh2-decomp/src/yn/yn_netcnf.c:YnNetcnf_GetList	0.07	shape 0.01 (53/54 instructions); calls 0.29
+f1	netwk	sceNetcnfifLoadEntryAuto	241	Capcom	1	GH god-hand-decomp/src/cod/ccoresave_gameinit.c:cCoreSave_gameInit	0.10	shape 0.20 (114 instructions)
+f1	netwk	sceNetcnfifLoadEntryAuto	241	Capcom	2	GH god-hand-decomp/src/cod/0034ed08.c:sfmps_CopyVideo	0.08	shape 0.17 (118 instructions)
+f1	netwk	sceNetcnfifLoadEntryAuto	241	Capcom	3	GH god-hand-decomp/src/cod/0034f4c0.c:sfmps_ChkSupply	0.08	shape 0.16 (81 instructions)
+f1	netwk	sceNetcnfifLoadEntryAuto	241	Capcom	4	GH god-hand-decomp/src/cod/003569e0.c:copy2area	0.08	shape 0.15 (75 instructions)
+f1	netwk	sceNetcnfifLoadEntryAuto	241	Capcom	5	GH god-hand-decomp/src/cod/00122c48.c:cSnd_LoadStartupBanks	0.08	shape 0.15 (76 instructions)
+f1	netwk	sceNetcnfifLoadEntryAuto	241	twin	1	f1:nethttp:ASN1_verify	0.11	shape 0.21 (97 instructions)
+f1	netwk	sceNetcnfifLoadEntryAuto	241	twin	2	f2:nethttp:ASN1_verify	0.11	shape 0.21 (97 instructions)
+f1	netwk	sceNetcnfifLoadEntryAuto	241	twin	3	f1:main:sfmpv_DecodeOneUnit	0.10	shape 0.21 (150 instructions)
+f1	netwk	sceNetcnfifLoadEntryAuto	241	other game	1	f2:netwk:sceNetcnfifLoadEntryAuto (not C)	1.10	shape 1.00 (241 instructions); calls 1.00; consts 1.00; same name
 f1	netwk	set_synref	71	MH	1	MH1 mh1-xbox/src/main/ime/ime_nm.c:set_synref	0.86	shape 0.72 (71/78 instructions); calls 1.00; same name
 f1	netwk	set_synref	71	MH	2	MH1 mh1-xbox/src/main/ime/ime_nm.c:get1wd	0.23	shape 0.28 (79/82 instructions); calls 0.45
 f1	netwk	set_synref	71	MH	3	MH1 mh1-xbox/src/main/ime/imeh.c:get1wd	0.23	shape 0.28 (79/82 instructions); calls 0.45
 f1	netwk	set_synref	71	MH	4	MH1 mh1-xbox/src/main/ime/ime_nm.c:max_rtime	0.22	shape 0.27 (39/40 instructions); calls 0.45
 f1	netwk	set_synref	71	MH	5	MH1 mh1-xbox/src/main/ime/imeh.c:max_rtime	0.22	shape 0.27 (39/40 instructions); calls 0.45
+f1	netwk	set_synref	71	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_0022F840.c:func_0022F930	0.14	shape 0.28 (42/46 instructions)
+f1	netwk	set_synref	71	Capcom	2	DMC3 dmc3-decomp/src/game/unsorted/unit_0022F840.c:func_00230070	0.14	shape 0.27 (43/46 instructions)
+f1	netwk	set_synref	71	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_0030EA90.c:func_0030FD40	0.12	shape 0.25 (41 instructions)
+f1	netwk	set_synref	71	Capcom	4	DMC3 dmc3-decomp/src/game/unsorted/unit_001BE300.c:func_001BFD70	0.12	shape 0.24 (50/54 instructions)
+f1	netwk	set_synref	71	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_001BE300_3.c:func_001C12D0	0.12	shape 0.23 (47/53 instructions)
 f1	netwk	set_synref	71	twin	1	f1:netwk:get1wd	0.23	shape 0.28 (79 instructions); calls 0.43
 f1	netwk	set_synref	71	twin	2	f2:netwk:get1wd	0.23	shape 0.28 (79 instructions); calls 0.43
 f1	netwk	set_synref	71	twin	3	f1:netwk:getallwd	0.20	shape 0.22 (88 instructions); calls 0.43
@@ -227,6 +284,11 @@ f1	netwk	setu_end	131	MH	2	MH1 mh1-xbox/src/main/ime/ime_nm.c:goku_connect	0.23	
 f1	netwk	setu_end	131	MH	3	MH1 mh1-xbox/src/main/ime/imef.c:goku_connect	0.23	shape 0.06 (72/77 instructions); calls 1.00
 f1	netwk	setu_end	131	MH	4	MH1 mh1-xbox/src/main/ime/ime_nm.c:not_bhead	0.19	shape 0.39 (49/50 instructions)
 f1	netwk	setu_end	131	MH	5	MH1 mh1-xbox/src/main/ime/imeo.c:not_bhead	0.19	shape 0.39 (49/50 instructions)
+f1	netwk	setu_end	131	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_002E8480.c:func_002E8780	0.25	shape 0.51 (68 instructions)
+f1	netwk	setu_end	131	Capcom	2	DMC3 dmc3-decomp/src/game/stage/StageSetRoad.c:func_0047D660	0.22	shape 0.44 (103/104 instructions)
+f1	netwk	setu_end	131	Capcom	3	DMC3 dmc3-decomp/src/game/enemy/Em011.c:func_0033A740	0.20	shape 0.40 (122/124 instructions)
+f1	netwk	setu_end	131	Capcom	4	DMC3 dmc3-decomp/src/game/unsorted/unit_001AE490.c:func_001AE770	0.16	shape 0.31 (74/85 instructions)
+f1	netwk	setu_end	131	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_00228620.c:func_00229520	0.12	shape 0.24 (81/90 instructions)
 f1	netwk	setu_end	131	twin	1	f1:netwk:is_typing_key_pressed	0.24	shape 0.48 (80 instructions)
 f1	netwk	setu_end	131	twin	2	f2:netwk:is_typing_key_pressed	0.24	shape 0.48 (80 instructions)
 f1	netwk	setu_end	131	twin	3	f1:netwk:test_character_pair_class_against_owned_compressed_bitset	0.23	shape 0.05 (72 instructions); calls 1.00
@@ -236,6 +298,11 @@ f1	netwk	shift_temp	68	MH	2	MH1 mh1-xbox/src/main/ime/ime_nm.c:tmp_touroku	0.18	
 f1	netwk	shift_temp	68	MH	3	MH1 mh1-xbox/src/main/ime/imej.c:tmp_touroku	0.18	shape 0.11 (70 instructions); calls 0.66
 f1	netwk	shift_temp	68	MH	4	MH1 mh1-xbox/src/main/ime/ime_nm.c:page_gc	0.15	shape 0.16 (73/81 instructions); calls 0.35
 f1	netwk	shift_temp	68	MH	5	MH1 mh1-xbox/src/main/ime/imej.c:page_gc	0.15	shape 0.16 (73/81 instructions); calls 0.35
+f1	netwk	shift_temp	68	Capcom	1	DMC3 dmc3-decomp/src/game/unsorted/unit_0027BBF0.c:func_0027C040	0.07	shape 0.14 (95/106 instructions)
+f1	netwk	shift_temp	68	Capcom	2	DMC3 dmc3-decomp/src/game/enemy/Em028Shl00.c:func_003B9C80	0.07	shape 0.14 (38/41 instructions)
+f1	netwk	shift_temp	68	Capcom	3	DMC3 dmc3-decomp/src/game/enemy/Em032.c:func_003C39C0	0.07	shape 0.13 (42/43 instructions)
+f1	netwk	shift_temp	68	Capcom	4	DMC3 dmc3-decomp/src/game/enemy/Em025Shl00.c:func_00322C50	0.07	shape 0.13 (43/44 instructions)
+f1	netwk	shift_temp	68	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_00195EA0.c:func_0019EEE0	0.07	shape 0.13 (106/109 instructions)
 f1	netwk	shift_temp	68	twin	1	f1:netwk:tmp_touroku	0.19	shape 0.11 (70 instructions); calls 0.66
 f1	netwk	shift_temp	68	twin	2	f2:netwk:tmp_touroku	0.19	shape 0.11 (70 instructions); calls 0.66
 f1	netwk	shift_temp	68	twin	3	f1:netwk:page_gc	0.15	shape 0.16 (73 instructions); calls 0.34
@@ -245,16 +312,12 @@ f1	netwk	upload_png_palette_with_clut_swizzle_and_binary_transparency	127	MH	2	M
 f1	netwk	upload_png_palette_with_clut_swizzle_and_binary_transparency	127	MH	3	MH1 mh1-xbox/src/main/fl/fltex01.c:flCreatePaletteHandle	0.24	shape 0.07 (63/66 instructions); calls 0.52; consts 1.00
 f1	netwk	upload_png_palette_with_clut_swizzle_and_binary_transparency	127	MH	4	MH2 mh2-decomp/src/main/texture.c:flCreatePaletteHandle	0.17	shape 0.07 (63/68 instructions); calls 0.18; consts 1.00
 f1	netwk	upload_png_palette_with_clut_swizzle_and_binary_transparency	127	MH	5	MH1 mh1-xbox/src/main/fl/pltim_all.c:plTIM2SetPaletteContextFromImage	0.16	shape 0.12 (133/139 instructions); consts 1.00
+f1	netwk	upload_png_palette_with_clut_swizzle_and_binary_transparency	127	Capcom	1	DMC3 dmc3-decomp/src/game/camera/CameraPlayer.c:func_0023BFD0	0.13	shape 0.06 (92 instructions); consts 1.00
+f1	netwk	upload_png_palette_with_clut_swizzle_and_binary_transparency	127	Capcom	2	DMC3 dmc3-decomp/src/game/motion/Motion.c:func_001FDA70	0.12	shape 0.05 (135/160 instructions); consts 1.00
+f1	netwk	upload_png_palette_with_clut_swizzle_and_binary_transparency	127	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_0030E440.c:func_0030E580	0.12	shape 0.04 (195/227 instructions); consts 1.00
+f1	netwk	upload_png_palette_with_clut_swizzle_and_binary_transparency	127	Capcom	4	DMC3 dmc3-decomp/src/game/unsorted/unit_00215AD0.c:func_0021A790	0.12	shape 0.04 (462/487 instructions); consts 1.00
+f1	netwk	upload_png_palette_with_clut_swizzle_and_binary_transparency	127	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_00215AD0.c:func_00217070	0.12	shape 0.03 (248/280 instructions); consts 1.00
 f1	netwk	upload_png_palette_with_clut_swizzle_and_binary_transparency	127	twin	1	f1:netwk:upload_bmp_palette_to_clut	0.64	shape 0.67 (105 instructions); calls 1.00; consts 1.00
 f1	netwk	upload_png_palette_with_clut_swizzle_and_binary_transparency	127	twin	2	f2:netwk:upload_bmp_palette_to_clut	0.48	shape 0.43 (112 instructions); calls 0.85; consts 1.00
 f1	netwk	upload_png_palette_with_clut_swizzle_and_binary_transparency	127	twin	3	f1:main:Tex_CreateFromTim2	0.20	shape 0.05 (218 instructions); calls 0.85
 f1	netwk	upload_png_palette_with_clut_swizzle_and_binary_transparency	127	other game	1	f2:netwk:upload_png_palette_with_clut_swizzle_and_binary_transparency (not C)	0.95	shape 0.75 (134 instructions); calls 0.84; consts 1.00; same name
-f1	netwk	Yn_NetcnfMenuMove	1274	MH	1	MH1 mh1-xbox/src/yn/ui3_nm.c:yn_select_provider	0.57	shape 0.83 (1287/1384 instructions); calls 0.57; consts 0.37
-f1	netwk	Yn_NetcnfMenuMove	1274	MH	2	MH1 mh1-xbox/src/yn/ui_nm.c:yn_select_provider	0.45	shape 0.59 (1436/1463 instructions); calls 0.57; consts 0.37
-f1	netwk	Yn_NetcnfMenuMove	1274	MH	3	MH2 mh2-decomp/src/yn/yn_main.c:Yn_UpdateEntryList	0.14	shape 0.28 (507/591 instructions)
-f1	netwk	Yn_NetcnfMenuMove	1274	MH	4	MH2 mh2-decomp/src/yn/yn_main.c:Yn_UpdateProxy	0.13	shape 0.25 (496/563 instructions); consts 0.07
-f1	netwk	Yn_NetcnfMenuMove	1274	MH	5	MH1 mh1-xbox/src/yn/ui29.c:yn_set_main	0.10	shape 0.18 (397/423 instructions); calls 0.03
-f1	netwk	Yn_NetcnfMenuMove	1274	twin	1	f1:netwk:run_settings_screens	0.16	shape 0.23 (422 instructions); calls 0.17; consts 0.14
-f1	netwk	Yn_NetcnfMenuMove	1274	twin	2	f2:netwk:run_settings_screens	0.16	shape 0.23 (422 instructions); calls 0.17; consts 0.14
-f1	netwk	Yn_NetcnfMenuMove	1274	twin	3	f1:netwk:offer_stored_settings	0.13	shape 0.10 (134 instructions); calls 0.27; consts 0.24
-f1	netwk	Yn_NetcnfMenuMove	1274	other game	1	f2:netwk:Yn_NetcnfMenuMove (not C)	1.09	shape 0.98 (1307 instructions); calls 1.00; consts 1.00; same name

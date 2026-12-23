@@ -90,7 +90,7 @@ void apply_stick_dead_zone(s32 player, s32 which, PadStick *out) {
     f32 scale;
     s32 d;
 
-    *out = (&D_0023BABC[player].right)[which];
+    *out = (&gPadInputs[player].right)[which];
     get_player_dead_zones(player, &unused, &dead, &dead2);
     if (which != 0) {
         dead = dead2;
@@ -158,7 +158,7 @@ void update_player_ctrls(void) {
         CTRL_UPDATE(gCtrl[i], gPadInputPorts[i]);
         apply_stick_dead_zone(i, 0, &sticks[0]);
         apply_stick_dead_zone(i, 1, left);
-        CTRL_UPDATE(D_00306410[i], D_0023BABC[i]);
+        CTRL_UPDATE(D_00306410[i], gPadInputs[i]);
     }
 }
 #pragma pop

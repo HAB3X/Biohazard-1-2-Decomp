@@ -40,7 +40,11 @@ extern char D_0021C138[];
 
 #ifdef NON_MATCHING /* adxm_goto_svr_border: 23 words off (62 for 54): without the empty while (0) after the last call
    the compiler makes a tail call and lays the code out differently; nothing shows the original had one (the trick came
-   with the SF3 3rd Strike donor). Tried a plain call, a cast call with return, a return at the end */
+   with the SF3 3rd Strike donor). Tried a plain call, a cast call with return, a return at the end.
+   2026-12-23 (ng-A): the whole difference (loop layout too) is gcc's sibling-call pass: -fno-optimize-sibling-calls
+   gives the game's 54 words exactly, and so does a dead store after the last call (`var_s0 = 0;`); the file's other
+   functions tail-call (adxm_goto_mwidle_border), so it is not the file's flag. Some statement followed the call;
+   kept a draft until the lead rules on the dead-store form. -g, -g3, -freorder-blocks: no change */
 // src: SF3 src/anniversary/cri/libadxe/adx_mps2.c adxm_goto_svr_border
 void adxm_goto_svr_border(Sint32 tid, Sint32 priority)  {
     Sint32 var_s0;

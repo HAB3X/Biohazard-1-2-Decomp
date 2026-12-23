@@ -38,9 +38,10 @@ void LSC_SetStmHndl(struct LscObj *lsc, void *stm);
 void MWSFCRE_SetCondSfd(MwsfdPly *ply, MwsfdCreInf *cprm, int dispCycle, int dispLatency);
 void MWSFTAG_InitTagInf(void *hn);
 
-#ifdef NON_MATCHING /* mwPlyCreateSofdec: 16 words off (same length): without a volatile read of ply->used in the search
-   loop the index and the pointer become other loop counters; nothing shows the flag is volatile (CRI's own headers
-   declare such flags plain) */
+/* match: the player's in-use word is `volatile int used` (cri/mwply_ob.h, cri/mwply.h). It is shared between threads:
+   the server function MWSFSVR_DecodeServer (registered with SVM_SetCbSvr, run on the server thread) reads it through
+   this function for every player, while mwPlyCreateSofdec and mwSfdDestroy set and clear it from the caller's thread.
+   No other function using the player changes with it. */
 /* Creates a movie player: finds a free handle, builds its Sofdec decoder, stream joints, stream manager, command
    list, effects and tag handles, and returns it (null with the reason printed when any step fails). The same code as
    DW4's mwPlyCreateSofdec; Outbreak's sets less (no sprite callback, picture log or sync flag). */
@@ -160,4 +161,3 @@ MwsfdPly *mwPlyCreateSofdec(MwsfdCreInf *cprm) {
     ply->used = 1;
     return ply;
 }
-#endif

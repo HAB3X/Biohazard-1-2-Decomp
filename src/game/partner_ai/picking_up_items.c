@@ -6,6 +6,7 @@
 #include "game_items_decls.h"
 #include "game_partner_ai_decls.h"
 #include "picking_up_items_decls.h"
+#include "helping_the_player_f2_decls.h"
 #include "options.h"
 #include "enums/character.h"
 
@@ -691,7 +692,7 @@ s8 acquire_or_replace_single_inventory_item(DrawObjFull *obj, u8 item, u8 at) {
             if (is_locally_controlled_actor(&gPlayers[own - 1]) == 1) {
                 gItemsTakenCount[0]++;
                 Log_EventRecordWithValues(10, gRoomItems[at].itemId, LOG_WHO(obj));
-                D_00389690[0]++;
+                gItemsGivenCount[0]++;
                 Log_EventRecordWithValues(11, gRoomItems[item].itemId, LOG_WHO(obj));
             }
         }
@@ -744,7 +745,7 @@ s32 apply_inventory_admission(DrawObjFull *obj, u8 item, u8 at, s8 how) {
 }
 
 /* Whether the partner should load the weapon in hand (the ammunition Partner_FindReloadItem finds into
-   *at): with no enemy, or with few rounds left and its enemy out of D_0083A1F0's range.
+   *at): with no enemy, or with few rounds left and its enemy out of gPartnerKeepRange's range.
  * Both games. */
 s32 select_item_partner_action(DrawObjFull *obj, u8 *item, u8 *at) {
     s32 r = 0;
@@ -776,8 +777,8 @@ s32 select_item_partner_action(DrawObjFull *obj, u8 *item, u8 *at) {
             return 0;
         }
         a = Partner_FindReloadItem(obj, obj->handItem);
-        if (a != 0 && gRoomItems[obj->handItem].count <= D_0023B980[obj->character]) {
-            if (!(gPlayerRelations[obj->kind][(u8)obj->dangerEnemy].dist <= D_0083A1F0[obj->character])) {
+        if (a != 0 && gRoomItems[obj->handItem].count <= gPartnerReloadBelow[obj->character]) {
+            if (!(gPlayerRelations[obj->kind][(u8)obj->dangerEnemy].dist <= gPartnerKeepRange[obj->character])) {
                 *item = obj->handItem;
                 r = 1;
                 *at = a;
@@ -1182,3 +1183,164 @@ s32 acquire_char6_extra_item(DrawObjFull *obj, u8 item, u8 at) {
     }
     return r;
 }
+
+#ifdef VERSION_F2
+/* match: this file's calls pass the item byte as it came in (no andi before the jal), so the original's callers here
+   saw Item_UseOnCharacter with a u8 first parameter; its definition (inventory_10_f2.c) takes s32. Lead ruling
+   (six-5d): a caller-side declaration that disagrees with the definition. */
+s8 Item_UseOnCharacter(u8 slot, DrawObjFull *o);
+
+/* What the partner does with its item when the player asks about it: 0 nothing, 1 it used or combined it itself, 2 it
+   takes it in hand, 3 or 6 it combines it with *out (3 when that one is in hand), 4 for an item with flag 0x10, 5 it
+   used one of the scenario's own items (ids 0xA0, 0x2B02, 0x2CF4).
+   File 2 only. */
+s8 func_007E74C0(DrawObjFull *o, u8 item, u8 *out) {
+    s8 r = 0;
+    s8 found = 0;
+    u8 pick = 0;
+    u8 slots[8];
+    s16 count;
+    u16 id;
+    s32 n;
+    s32 i;
+    s16 kind;
+    s16 best;
+    s16 best2;
+    s16 low;
+    s16 low2;
+
+    if (o->flags & 0x2000000) {
+        return 0;
+    }
+    if (o->unk10BA & 0x80) {
+        return 0;
+    }
+    if (item == 0) {
+        return 0;
+    }
+    count = gRoomItems[item].count;
+    id = gRoomItems[item].itemId;
+    if (ItemSlot_TestFlags(item, 2)) {
+        ItemSlot *e;
+        u8 *p;
+
+        best = -1;
+        best2 = -1;
+        n = flatten_single_actor_carried_item_ids(o, slots, 8);
+        for (i = 0; i < n; i++) {
+            if (slots[i] != 0 && slots[i] != item) {
+                p = &slots[i];      /* match: set once the slot is known to hold another item */
+                e = &gRoomItems[*p];
+                if (e != NULL && e->active != 0 && ItemSlot_TestFlags(*p, 0xC01)) {
+                    if (e->count < (s16)ItemSlot_GetFullCount(*p)) {
+                        kind = Item_GetCombineKind(item, *p);
+                        if ((kind == 2 || kind == 0x17) && e->count > best) {
+                            *out = *p;
+                            best = e->count;
+                            if (o->handItem != *p) {
+                                r = 6;
+                            } else {
+                                r = 3;
+                            }
+                            found = 1;
+                        } else if (found == 0 && kind == 0xE && best2 < e->count) {
+                            best2 = e->count;
+                            r = 1;
+                            pick = *p;
+                        }
+                    }
+                }
+            }
+        }
+        if (r == 1) {
+            combine_inventory_pair(o, item, pick);
+        }
+    } else if (ItemSlot_TestFlags(item, 0xC00)) {
+        u8 *p;
+        ItemSlot *e;
+
+        low = 0x100;
+        low2 = 0x100;
+        n = flatten_single_actor_carried_item_ids(o, slots, 8);
+        for (i = 0; i < n; i++) {
+            p = &slots[i];
+            if (*p != 0 && *p != item) {
+                e = &gRoomItems[*p];
+                if (e != NULL && e->active != 0 && ItemSlot_TestFlags(*p, 3)) {
+                    kind = Item_GetCombineKind(item, *p);
+                    if (kind == 0xD && count < (s16)ItemSlot_GetFullCount(item) && e->count < low) {
+                        r = 1;
+                        low = e->count;
+                        found = 1;
+                        pick = *p;
+                    } else if (found == 0 && kind == 0xB && e->count < low2) {
+                        *out = *p;
+                        low2 = e->count;
+                        if (o->handItem != *p) {
+                            r = 6;
+                        } else {
+                            r = 3;
+                        }
+                    }
+                }
+            }
+        }
+        if (r == 1) {
+            combine_inventory_pair(o, item, pick);
+        }
+    } else if (id == 0x2CF4 || id == 0x2B02 || id == 0xA0) {
+        if (id == 0x2CF4 && !(((u32 *)&D_0048AC10)[(o->room + 0x40) >> 5] & (1 << ((o->room + 0x40) & 0x1F)))) {
+            return 0;
+        }
+        if (Item_UseOnCharacter(item, o) == 2) {
+            r = 5;
+            Char_TakeOutItem(o, item);
+        }
+    } else if ((u32)(id - 0x136) <= 1 || id == 0x13A || id == 0x13C) {
+        if ((u8)pick_partner_item_for_request(o, item, &pick) == 0) {
+            switch (Item_UseOnCharacter(item, o)) {
+            case 1:
+            case 3:
+                r = 1;
+                break;
+            case 2:
+                r = 1;
+                Char_TakeOutItem(o, item);
+                break;
+            }
+        } else {
+            *out = pick;
+            if (o->handItem != pick) {
+                r = 6;
+            } else {
+                r = 3;
+            }
+        }
+    } else if ((s8)func_00584800(item) == 0 || id == 0x135 || id == 0x1C2) {
+        switch (Item_UseOnCharacter(item, o)) {
+        case 1:
+        case 3:
+            r = 1;
+            break;
+        case 2:
+            r = 1;
+            Char_TakeOutItem(o, item);
+            break;
+        }
+    } else if (ItemSlot_TestFlags(item, 1) && count > 0) {
+        if (id == 0x13) {
+            return 0;
+        }
+        if (id == 0x6C) {
+            return 0;
+        }
+        if (o->handItem != item) {
+            r = 2;
+        }
+    } else if (ItemSlot_TestFlags(item, 0x10)) {
+        r = 4;
+    }
+    Char_TidyItems(o);
+    return r;
+}
+#endif

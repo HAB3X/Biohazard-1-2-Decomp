@@ -34,10 +34,10 @@ void save_personal_data_and_load_dictionary(NetFrontWork *w) {
         if (is_fade_idle() != 0) {
 #ifdef VERSION_F2
             w->step2 = 3;
-            D_0064A810 = D_008B59E0;
+            D_0064A810 = gPersonalData;
 #else
             w->step2++;
-            D_0064A810 = D_008B59E0;
+            D_0064A810 = gPersonalData;
             memset(gBrowserStartUrl, 0, 0x100);
             strcpy(gBrowserStartUrl, D_005F29D8);
             w->unk963 = 0;
@@ -56,10 +56,10 @@ void save_personal_data_and_load_dictionary(NetFrontWork *w) {
         }
         break;
     case 3:
-        if (memcmp(&D_0064A810, &D_008B59E0, sizeof(NetPersonalData)) != 0) {
+        if (memcmp(&D_0064A810, &gPersonalData, sizeof(NetPersonalData)) != 0) {
             start_request_timeout();
             w->step2++;
-            cnLBS_RegistPersonalData(&D_008B59E0, FrontEnd_OnAnswerSubStep8);
+            cnLBS_RegistPersonalData(&gPersonalData, FrontEnd_OnAnswerSubStep8);
         } else {
             w->step2 = 8;
         }

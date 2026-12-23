@@ -216,7 +216,7 @@ void RoomDetail_DrawText(NetWidget *w) {
         line = D_005DC728[1];
         ui_draw_set_size(line[0].size);
         ui_draw_set_color((s8)line[0].unk2);
-        sprintf(buf, f2_D_005F9088, (u16)D_006294A2[0], line[0].text);
+        sprintf(buf, f2_D_005F9088, (u16)gAnnexPlayerCount[0], line[0].text);
         draw_lobby_text(line[0].x, line[0].y, line[0].align, buf);
         ui_draw_set_size(line[1].size);
         ui_draw_set_color((s8)line[1].unk2);

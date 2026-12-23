@@ -124,7 +124,7 @@ Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
 | `Char_RunStep` | Action 1 (standing, walking): its step, unless held (0xBA4 & 4) |
 | `Char_StartReaction` | A pending reaction (0xAD4, which 0xAD5) starts, unless the player is busy (0xBA0 & 0x80) |
 | `Player_SetStickButtons` | File 2's copy of Player_SetStickButtons (src/game/player/player.c has both games in one function) |
-| `Char_IsActionFree` | likely: Char_IsMinorStepChange (medium; Player_Step sends no message for these changes) |
+| `Char_IsActionFree` | likely: Char_IsMinorStepChange (medium; Player_Step sends no message for these changes) File 2 does not let action 1 steps 0xC to 0xE or 0x32 through, and in ... |
 | `send_own_actor_message_every_30_ticks` | likely: Player_SendWalkUpdate (medium; every 30 frames Char_SendUpdate(o, 2) while walking) |
 | `Player_Step` | A player's frame: the position and angles before the move kept, controls and the action's step (for those we run), then the after-step, breathing and 0xBA0 & ... |
 | `Player_StepReduced` | The reduced per-frame step: the floor, a pending event, death and the action, breathing |
@@ -331,6 +331,7 @@ Drafts that do not match the game yet: `Char_UpdateHeadLook`, `Face_UpdateEyes`,
 | `cancel_four_pending_commands` | Cancels the four pending commands of each player slot and tells the others, unless the session is idle |
 | `decrement_remote_claim_timers` | Counts down the timers of claims held by other players and releases a claim when its timer runs out |
 | `RoomSwitches_BroadcastChanges` | Once a frame: for each switch whose value (D_00470090) reached 1, lowers that room counter and, when the switch bit is still clear, adds the change to one ... |
+| `Switch_HoldCounter` | Moves a held switch's counter by value (a fifth of it for a room's column 1 bit) and tells the others as message 4 when the switch is still not done |
 | `route_six_byte_type_six_two_argument` | Tells the others enemy i's unk2E (v) |
 | `route_eight_byte_type_seven_three` | Tells the others three bytes (a, b, c) as message 7 |
 | `Item_ShowNoticeFromMessage` | For a message about our player (its byte 3): show_item_notice_lines with its word at 4 and bytes 2 and 6 |
@@ -670,7 +671,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `Scissortail_StepFadeOut` | Fade-out step handler: step 0 sets the timers to 60 ticks (over gFrameStep); step 1 fades the actor's colour and alpha to 0 as the timer runs down, then hands ... |
 | `reroll_actor_step` | Saves the actor's action and step and restarts it in action 1: steps 0 to 3 are followed by a new one of them at random (mostly 2), any other by step 0, with ... |
 | `choose_response_action` | Picks the actor's next action from the interaction response code for its target: code 1 gives action 1 step 6 or 7 by chance; code 3 runs func_0062DDA0 when ... |
-| `func_0062E170` | Picks the actor's next step: while it has health left, restarts action 1 or hands over to Scissortail_ReactToHit by its second action byte; otherwise starts ... |
+| `Scissortail_PickNextStep` | Picks the actor's next step: while it has health left, restarts action 1 or hands over to Scissortail_ReactToHit by its second action byte; otherwise starts ... |
 | `func_00630260` | While its set's byte 0x39 is set and it is not in action 1 step 9 or 0xA, keeps the enemy hidden |
 | `func_00630BD0` | Starts the motion for the actor's step: 0x27 in action 4, 0 in action 5, otherwise the one named by its fourth action byte, then activates the track banks |
 | `Actor_GetPartPosition` | Copies the position of bone `idx` of the actor's model into `out`, or the actor's own position when it has no model or no bones |
@@ -693,7 +694,7 @@ Drafts that do not match the game yet: `Motion_IsLayoutCompatible`, `advance_mot
 | `Claim_TakeOrRelease` | Claims or releases a player's timed slot and, in a running session, sends the new state to the other players |
 | `Actor_Hide` | Hides the actor and sets its byte 0x32 to 0xFF |
 | `func_006F6BE0` | Runs the handler for the actor's current substate |
-| `func_006FB020` | Job: shows the message of the job's third argument for 60 frames and ends the job; unless func_0058EB60 allows the local player, the map cannot be opened any ... |
+| `func_006FB020` | Job: shows the message of the job's third argument for 60 frames and ends the job; unless Player_IsBusyOrFlagged allows the local player, the map cannot be ... |
 | `func_006FE170` | Runs the handler for the actor's current substate |
 | `func_006FE870` | Hides the actor: its flags at 0x546 become 0xF, its bytes 0x32 and 0xC55 0xFF and 0 |
 | `func_006FF230` | Runs the handler for the actor's current substate |

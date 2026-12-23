@@ -1033,6 +1033,11 @@ u8 hit_sphr_sphr(f32 *a, f32 *b, f32 ra, f32 rb) {
     }
     return 0;
 }
+
+/* Whether a sphere at center of radius sphereRadius touches capsule cap; if so out is where the center is pushed out
+   to (the capsule's radius from its axis, or from the end it is past).
+   Both games. */
+// src: MH2 0x003C0230
 /* Coll_SphereCapsule: collision, sphere capsule.
    Whether a sphere at p of radius r touches capsule c; if so out is where p is pushed out to
    (c's radius from its axis, or from the end it is past).
@@ -1112,7 +1117,7 @@ s32 Coll_SphereCapsule(f32 *p, CapsuleInfo *c, f32 *out, f32 r) {
         out[2] = c->p1[2] + t[2];
         return 1;
     }
-    if (flAbs(dist) < D_00239E88) {
+    if (flAbs(dist) < kEpsilon) {
         /* On the axis: any direction across it will do. */
         flvecCopy(e, q);
         e[0] += 5.0f;
@@ -1120,7 +1125,7 @@ s32 Coll_SphereCapsule(f32 *p, CapsuleInfo *c, f32 *out, f32 r) {
         t[1] = e[1] - c->p1[1];
         t[2] = e[2] - c->p1[2];
         flvecOuterProduct(u, t, n);
-        if (flvecInnerProduct(u, u) < D_00239E88) {
+        if (flvecInnerProduct(u, u) < kEpsilon) {
             q[1] += 5.0f;
             t[0] = e[0] - c->p1[0];
             t[1] = e[1] - c->p1[1];
@@ -1504,7 +1509,7 @@ void Char_UpdateBleedPoison(DrawObjFull *o) {
         o->status &= ~0x18;
     }
     if ((o->status & 1) && o->hp > 1) {
-        if (D_0048BF92[0] % 4 == 0 && D_0048BF93[0] == 0) {
+        if (gGameTimeS[0] % 4 == 0 && gGameTimeF[0] == 0) {
             Player_StartVibration(o, 6);
         }
         if (o->bleedTick > bleed) {
@@ -1666,7 +1671,7 @@ s32 Player_UpdateVirus(DrawObjFull *o) {
         add = (f32)add * rate / (f32)(gOptions.halfRate ? 30 : 60);
 #endif
         step = 2;
-    } else if (D_0048BF93[0] != 0) {
+    } else if (gGameTimeF[0] != 0) {
         return 0;
     }
     if (o->status & 0x1E0) {
@@ -2156,7 +2161,7 @@ s32 Char_TiltToGround(DrawObjFull *o) {
     if (o->type == 1 || o->type == 0) {
         if ((o->status & 8) && !(o->actionFlags & 1)) {
             o->actionFlags |= 1;
-            o->tiltStep = D_00239CD0;
+            o->tiltStep = kOneTenth;
         }
         if (!(o->actionFlags & 1)) {
             return 1;
@@ -2350,6 +2355,7 @@ u8 Char_IsOutOfGame(DrawObjFull *p, s32 a) {
     }
     return r;
 }
+
 
 /* Remembers o's position and heading as where its action started.
    Both games. */
@@ -3200,7 +3206,8 @@ void Player_SetStickButtons(DrawObjFull *o) {
 /* Whether the player may be interrupted (by act/step) in its current action. */
 
 /* likely: Char_IsMinorStepChange (medium; Player_Step sends no message for these changes)
-   File 1 only. */
+   File 2 does not let action 1 steps 0xC to 0xE or 0x32 through, and in action 2 takes step 0x32 instead of 7.
+   Both games. */
 s32 Char_IsActionFree(DrawObjFull *o, u8 act, u8 step) {
     switch (o->act[0]) {
     case 1:
@@ -3217,10 +3224,12 @@ s32 Char_IsActionFree(DrawObjFull *o, u8 act, u8 step) {
         case 0x9:
         case 0xA:
         case 0xB:
+#ifdef VERSION_F1 /* not in File 2 */
         case 0xC:
         case 0xD:
         case 0xE:
         case 0x32:
+#endif
         case 0x98:
         case 0x99:
         case 0x9A:
@@ -3303,10 +3312,15 @@ s32 Char_IsActionFree(DrawObjFull *o, u8 act, u8 step) {
             break;
         case 0:
         case 1:
+#ifdef VERSION_F1
         case 7:
+#endif
         case 5:
         case 6:
         case 10:
+#ifdef VERSION_F2 /* File 2 lets 0x32 through here instead of 7 */
+        case 0x32:
+#endif
             return 1;
         }
         break;
@@ -3320,7 +3334,7 @@ s32 Char_IsActionFree(DrawObjFull *o, u8 act, u8 step) {
 /* likely: Player_SendWalkUpdate (medium; every 30 frames Char_SendUpdate(o, 2) while walking)
    File 1 only. */
 void send_own_actor_message_every_30_ticks(DrawObjFull *o) {
-    if (D_0048BF88[0] == 0 && D_0048BF93[0] % 30 == 0 && o->kind == gGamePlayerNo[0]) {
+    if (D_0048BF88[0] == 0 && gGameTimeF[0] % 30 == 0 && o->kind == gGamePlayerNo[0]) {
         switch (o->act[0]) {
         case 1:
             switch (o->act[1]) {
@@ -3439,15 +3453,9 @@ void Player_Step(DrawObjFull *o) {
                     Char_SendUpdate(o, 5);
                     break;
                 default:
-#ifdef VERSION_F2
-                    if (!func_00638F60(o, D_0023BF14, D_0023BF10)) {
-                        Char_SendUpdate(o, 1);
-                    }
-#else
                     if (!Char_IsActionFree(o, D_0023BF14, D_0023BF10)) {
                         Char_SendUpdate(o, 1);
                     }
-#endif
                     break;
                 }
             }
@@ -3524,7 +3532,7 @@ void Char_TakePendingHit(DrawObjFull *o) {
     s16 hp;
     s32 id;
 
-    if (gGame.unk28 != 0) {
+    if (gGame.msgPlaying != 0) {
         h->f13F = 0;
         return;
     }
@@ -3884,7 +3892,7 @@ void Char_StepTurn(DrawObjFull *o) {
             o->motionSpeed = 1.0f;
         }
         if (o->status & VER(0x80, 0x20)) {
-            o->motionSpeed = D_00239DFC;
+            o->motionSpeed = kOnePointTwo;
         }
     case 1:
         o->act[2]++;
@@ -4177,7 +4185,7 @@ void Char_StepWalk(DrawObjFull *o) {
 #endif
         o->motionSpeed = 1.0f;
         if (o->status & VER(0x80, 0x20)) {
-            o->motionSpeed *= D_00239DFC;
+            o->motionSpeed *= kOnePointTwo;
         }
         o->motionSpeed *= o->walkScale;
 #ifndef VERSION_F2
@@ -4336,7 +4344,7 @@ void Char_StepRun(DrawObjFull *o) {
 #endif
         o->motionSpeed = 1.0f;
         if (o->status & VER(0x80, 0x20)) {
-            o->motionSpeed *= D_00239DFC;
+            o->motionSpeed *= kOnePointTwo;
         }
         o->motionSpeed *= o->walkScale;
 #ifdef VERSION_F2
@@ -4648,14 +4656,23 @@ void Char_StepPickUp(DrawObjFull *o) {
 /* Action 1/0x2F: taking item unkC7F in hand (Char_StartUseItem): (0) the motion, the item into the
    hand (or put away if it's the one held), its effect's frames; (1) until the motion ends, then
    standing (or action 0x40 if asked).
-   File 1 only. */
+   File 2 can also go on to step 0x3E.
+   Both games. */
 void Char_StepTakeInHand(DrawObjFull *o) {
     s16 *e;
     s32 n;
 
     o->moveFlags |= 0xC;
     if (Char_TakeMotionChange(o) != 0) {
-        TAKE_ITEM_DONE(o);
+        o->motionKind = 0;
+        o->actionFlags &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
+        Actor_SetTrackRestartMarks(o);
         return;
     }
     switch (o->act[2]) {
@@ -4707,6 +4724,15 @@ void Char_StepTakeInHand(DrawObjFull *o) {
         Char_StartMotion(o, 0x2051, 0.0f, 20.0f);
         /* match: written as a switch */
         switch (o->act[3]) {
+#ifdef VERSION_F2
+        case 0x3E: /* File 2 can also go on to step 0x3E */
+            o->act[0] = 1;
+            o->act[1] = 0x3E;
+            o->act[2] = 0;
+            o->act[3] = 0;
+            Char_SaveStart(o);
+            break;
+#endif
         case 0x40:
             o->act[0] = 1;
             o->act[1] = 0x40;

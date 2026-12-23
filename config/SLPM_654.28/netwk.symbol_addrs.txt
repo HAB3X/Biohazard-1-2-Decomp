@@ -5317,7 +5317,7 @@ FrontEnd_OnAnswerSubStep8 = 0x0054EC70; // type:func
 ServerMessage_BlockOnScreens = 0x0054D940; // type:func
 // src: BEHAVIOUR reads a received chat binary: kind 0 into D_0062EBA9, kind 1 to Chat_AppendChunk
 ChatBinary_OnReceive = 0x0054E4C0; // type:func
-// src: BEHAVIOUR only calls Cnet_GetAnnexPlayerCount with D_006294A2
+// src: BEHAVIOUR only calls Cnet_GetAnnexPlayerCount with gAnnexPlayerCount
 Annex_ReadPlayerCount = 0x0054E8D0; // type:func
 // src: BEHAVIOUR answer callback: with 0 copies the personal record (LobbyRecord_CopyPersonal), else the server message
 PersonalRecord_OnAnswer = 0x0054EBE0; // type:func
@@ -5343,3 +5343,49 @@ gNetCountdown = 0x0068C5F6;
 gOwnPagePrefix = 0x005F2F60;
 // src: BEHAVIOUR how the lobby was entered (0 first time, 1, 2, 3): choose_connection_mode and LoginFinish_RunStep set it, the account and notice screens branch on it (read-names)
 gLobbyEntryKind = 0x008B90A5;
+// src: BEHAVIOUR the lobby list: 0x15C-byte records filled from the lobby list answer, cleared (0x1B30 bytes) when the front end restarts (read-names)
+gLobbyList = 0x0062BED0;
+// src: BEHAVIOUR the member search, enter and message-send answers set it to 1 (done) or 2 (failed); MemberRequest_GetResult returns it (read-names)
+gMemberRequestResult = 0x0062F1D7;
+// src: BEHAVIOUR Cnet_GetAnnexPlayerCount fills it; the room detail and member list texts print it (read-names)
+gAnnexPlayerCount = 0x006294A2;
+// src: BEHAVIOUR FriendList_ScanPlayers copies each found player's name and comment here (NetFriend, 0x30 bytes); FriendList_MergeFound reads them back (read-names)
+gFoundFriends = 0x006BF0E0;
+// src: BEHAVIOUR where the first downloaded file goes: async_request_begin sets it, read_file_sizes_answer places the files from it (read-names)
+gDownloadBase = 0x0068770C;
+// src: BEHAVIOUR the plaza list answer's records (0x15C bytes each: status, name, joined users); PlazaList_RunTask clears it (read-names)
+gPlazaList = 0x0062DA00;
+// src: BEHAVIOUR Cnet_GetPlazaCount fills it with the plaza list's length; the list answers loop up to it (read-names)
+gPlazaCount = 0x0062DCBA;
+// src: BEHAVIOUR settings_drawing.c: each network settings message's lines (YnLine), indexed by gNetSettingsWork->msg (read-names)
+gNetSettingsMsgLines = 0x005EC740;
+// src: BEHAVIOUR settings_drawing.c: how many lines each network settings message has, indexed by gNetSettingsWork->msg (read-names)
+gNetSettingsMsgLineCounts = 0x005EC830;
+// src: BEHAVIOUR the answer callback of the annex player count request: unless the front end is on screen 6, keeps the count (Cnet_GetAnnexPlayerCount) or clears it on failure (read-names)
+AnnexCount_OnResult = 0x005B4390; // type:func
+// src: BEHAVIOUR copies lobby idx's explanation text (CnetSys_w.lobby[idx - 1].explain) out (read-names)
+Lobby_CopyExplanation = 0x0055A310; // type:func
+// src: BEHAVIOUR the answer callback of sending the new room's settings: goes on to the next step (read-names)
+RoomSettings_OnResult = 0x005AF9F0; // type:func
+// src: BEHAVIOUR the answer callback of setting the room's attributes: goes on to the next step (read-names)
+RoomAttributes_OnResult = 0x005AFA40; // type:func
+// src: BEHAVIOUR the answer callback of setting the room's property to 1: goes on, or to step 2 of unkF 7 when it failed (read-names)
+RoomPropertyOn_OnResult = 0x005B4060; // type:func
+// src: BEHAVIOUR the answer callback of setting the room's property to 0: goes on, or to unkF 6 when it failed (read-names)
+RoomPropertyOff_OnResult = 0x005B40E0; // type:func
+// src: BEHAVIOUR clears the lobby's work and goes to lobby screen 3, which connects to the lobby server again (read-names)
+Lobby_StartOver = 0x005BC990; // type:func
+// src: BEHAVIOUR Room_GetRestTime fills it with the online room's time left; draw_room_time_or_short_time_warning shows it and warns at 10 or less (read-names)
+gRoomRestTime = 0x0062EB80;
+// src: BEHAVIOUR the 64 lobby overlay callback tasks (MenuTask): allocate_first_free_overlay_callback takes a free one, invoke_overlay_callbacks runs them (read-names)
+gOverlayCallbacks = 0x00639AF0;
+// src: BEHAVIOUR avatar_scene_f1_decls.h: per lobby avatar slot, its motion rows; Avatar_SetMotion starts tracks from them (read-names)
+gAvatarMotions = 0x0063ADF0;
+// src: BEHAVIOUR flag_server_notice_1 and flag_server_notice_2 set it to 1 or 2: which server notice is waiting (read-names)
+gServerNoticeFlag = 0x0062E776;
+// src: BEHAVIOUR mail_account_screens_decls.h: the account screens' own 0xC-byte state; AccountScreens_Restart clears it, run_account_screens_frame runs on it (read-names)
+gAccountScreensState = 0x006A7D60;
+// src: BEHAVIOUR netwk_personal.h: the player's personal data as the server keeps it; the browser edits a copy and BsCsMove05_CapRegist copies it back (read-names)
+gPersonalData = 0x008B59E0;
+// src: BEHAVIOUR 12-byte records by NPC model id, ended by id 999: NpcRecord_FindIndex and find_npc_model_name_index search it, initialize_custom_actor reads it (read-names)
+gNpcIdRecords = 0x00358F00;

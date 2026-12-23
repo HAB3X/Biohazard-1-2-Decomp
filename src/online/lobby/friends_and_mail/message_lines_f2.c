@@ -92,7 +92,7 @@ void MsgLine_Draw(s16 x, s16 y, char *msg) {
         strcat(out, f2_D_005F13A0);
         rest = p + 2;
         strcpy(mark, D_005F1338);
-        if (gOptions.unk3D == 0) {
+        if (gOptions.language == 0) {
             Text_WidenToDoubleByte(mark, name);
         } else {
             strcpy(name, mark);

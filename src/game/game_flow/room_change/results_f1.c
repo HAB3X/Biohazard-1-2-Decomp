@@ -152,7 +152,7 @@ void ResultScreen_LoadPictures(void) {
         gGame.filesScreenLoaded = 0;
         gGame.itemMessagesLoaded = 0;
         gGame.mapLoaded = 0;
-        gGame.unk28 = 0;
+        gGame.msgPlaying = 0;
         gGame.unkCA = 0;
         load_item_message_files(0);
     }
@@ -227,7 +227,7 @@ void SaveNotice_Draw(void) {
         set_blend_mode(4, 5);
         Sprite2D_DrawTexRectScreen(D_006DA330);
         if (get_session_mode_byte() == 1) {
-            if (gGame.unkA6 == 0 || gGame.unkA7 == 0) {
+            if (gGame.unkA6 == 0 || gGame.ownCharOut == 0) {
                 if (D_008B90A3[0] == 0) {
                     set_font_square_size(0x14);
                     set_active_font_palette_index(0);

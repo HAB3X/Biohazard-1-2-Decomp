@@ -79,7 +79,7 @@ s32 run_partner_go_to_place_step(DrawObjFull *o) {
 s32 run_partner_beside_lead_step(DrawObjFull *o) {
     s32 wait;
     DrawObjFull *lead = gPlayers;
-    f32 dist = D_00386110[o->kind][lead->kind].dist;
+    f32 dist = gCharRelations[o->kind][lead->kind].dist;
     f32 near;
     Vec3 to;
     Vec3 pos;

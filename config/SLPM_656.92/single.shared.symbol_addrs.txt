@@ -327,12 +327,15 @@ D_0083BB60 = 0x007F2FE0;
 D_0083BB61 = 0x007F2FE1;
 D_0083BB62 = 0x007F2FE2;
 D_0083BB63 = 0x007F2FE3;
-D_0083BD60 = 0x007F31E0;
+// src: BEHAVIOUR offline mode: by room, the four players in it (0xFF empty), the first its owner; reset_offline_session fills it with 0xFF (read-names)
+gOfflineRoomPlayers = 0x007F31E0;
 D_0083BD61 = 0x007F31E1;
 D_0083BD62 = 0x007F31E2;
 D_0083BD63 = 0x007F31E3;
-D_0084DF60 = 0x008053E0;
-D_0084DFD0 = 0x00805450;
+// src: BEHAVIOUR offline mode: per player, the control packet slot; drain_single_control_packet_slots and append_single_packet_to_fixed_local_slot use it (read-names)
+gOfflineControlSlots = 0x008053E0;
+// src: BEHAVIOUR offline mode: per player, the gameplay packet slot; drain_single_gameplay_packet_slots and append_single_packet_to_fixed_local_slot use it (read-names)
+gOfflineGameplaySlots = 0x00805450;
 // src: BEHAVIOUR SingleWork, the partner AI's work
 gPartnerWork = 0x008054C0;
 D_0084E043 = 0x008054C3;
@@ -374,10 +377,12 @@ Polygon_ContainsPointInt = 0x003438B0; // type:func
 // src: BEHAVIOUR body: inside the 4 point polygon or within r of an edge
 Polygon_IsPointInsideOrNear = 0x00343D20; // type:func
 Geom_HeadingTo = 0x00349ED0;
-D_00358F00 = 0x0035A080;
+// src: BEHAVIOUR 12-byte records by NPC model id, ended by id 999: NpcRecord_FindIndex and find_npc_model_name_index search it, initialize_custom_actor reads it (read-names)
+gNpcIdRecords = 0x0035A080;
 // src: BEHAVIOUR Relation[8][50]: each player's distance to and view of each thing
 gPlayerRelations = 0x00386C10;
-D_00386110 = 0x00387890;
+// src: BEHAVIOUR relation.h: Relation [8][8], how each character stands to each other one (distance, angle); beside gPlayerRelations for things (read-names)
+gCharRelations = 0x00387890;
 // src: BEHAVIOUR 0x100 ItemSlot entries, searched by room
 gRoomItems = 0x00397B40;
 // src: BEHAVIOUR gRoomItems + 0x06: ItemSlot.itemId, indexed by slot (the symbol list's own note: 0x100 ItemSlot entries)
@@ -503,7 +508,8 @@ combine_item_with_partner = 0x007E5180; // type:func guess
 service_inventory_auto_actions = 0x007E52E0; // type:func guess
 // src: BEHAVIOUR blind reading round 4: the reader's name says what the code does
 Partner_FindReloadItem = 0x007E7F40; // type:func
-D_0083A1F0 = 0x007EFF30;
+// src: BEHAVIOUR partner_ai.h: per character, the range a partner keeps from its enemy before using an item or reloading (read-names)
+gPartnerKeepRange = 0x007EFF30;
 D_0083A228 = 0x007EFF68;
 D_0083A238 = 0x007EFF78;
 D_00838D80 = 0x007F15D0;
@@ -511,7 +517,8 @@ D_00838D80 = 0x007F15D0;
 Log_EventRecordWithValues = 0x0034ECB0; // type:func
 sort_nearest_active_room_nodes = 0x007D70E0; // type:func guess
 ItemSlot_CombinePair = 0x00587FC0; // type:func
-D_0023B980 = 0x0024AB50;
+// src: BEHAVIOUR partner_ai.h: per character, the rounds below which a partner reloads while its enemy is near (read-names)
+gPartnerReloadBelow = 0x0024AB50;
 // src: BEHAVIOUR raised each time a character takes an item from another (report_item_transfer, combine_item_with_partner); the file notes count (read-names)
 gItemsTakenCount = 0x0038AE0E;
 service_inventory_combinations = 0x007E5340; // type:func guess
@@ -656,4 +663,5 @@ Item_SwapHeldWithRoomItem = 0x005861C0; // type:func
 ItemSlot_SwapContents = 0x005863B0; // type:func
 // src: BEHAVIOUR the same address is named Char_GetItemPlace in File 2's game list
 Char_GetItemPlace = 0x005C5EC0; // type:func
-D_00389690 = 0x0038AE10;
+// src: BEHAVIOUR raised each time a character gives an item to another (report_item_transfer), beside gItemsTakenCount; the file notes count (read-names)
+gItemsGivenCount = 0x0038AE10;

@@ -51,7 +51,7 @@ void seed_record_route_work_timer(EnemySet *set, EnemySetRouteWork *work);
 void Npc_SendRouteArrivePacket(EnemySet *set, s32 to, s32 edge, s16 r);
 void EnemySet_SetByte40AndSend(EnemySet *set, u8 value);
 void EnemySet_AdvanceRouteCursor(EnemySet *set, s8 *list);
-void apply_route_edge_auxiliary_value_and_serialize_type30_candidate(u8 node, u8 edge, s32 value);
+void Switch_HoldCounter(u8 node, u8 edge, s32 value);
 s32 Room_ChooseRecordStep(void);
 s32 service_record_route_substates_waits_point_progress_and_pose_transitions(void *a, void *b);
 

@@ -121,7 +121,7 @@ void Placement_CreateRoomEnemies(void) {
     s32 has;
     s8 k;
 
-    if (gGame.unk28 != 0) {
+    if (gGame.msgPlaying != 0) {
         return;
     }
     D_0023BF80 = 0;

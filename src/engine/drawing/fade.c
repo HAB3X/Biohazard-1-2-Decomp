@@ -419,7 +419,7 @@ s32 LevelFade_IsDone(void) {
    Both games. */
 void Backdrop_RememberColourKey(MsgAction *e) {
     if (e->kind == 2) {
-        D_0023BD40 = e;
+        gBackdropColourKey = e;
     }
 }
 
@@ -435,32 +435,32 @@ void Backdrop_UpdateColour(void) {
     f32 f;
     u32 c;
 
-    if (D_0023BD40 == NULL) {
+    if (gBackdropColourKey == NULL) {
         return;
     }
     for (i = 1; i <= 32; i++) {
-        n = &D_0023BD40[i];
+        n = &gBackdropColourKey[i];
         if (n->kind != 2) {
             continue;
         }
-        if (n->time == 0xFFFF || D_0023BD40->time >= n->time) {
+        if (n->time == 0xFFFF || gBackdropColourKey->time >= n->time) {
             n = NULL;
         }
         if (n == NULL) {
-            c = D_0023BD40->bits[2] | (D_0023BD40->bits[1] << 8) | (D_0023BD40->bits[3] << 24) |
-                (D_0023BD40->bits[0] << 16);
+            c = gBackdropColourKey->bits[2] | (gBackdropColourKey->bits[1] << 8) | (gBackdropColourKey->bits[3] << 24) |
+                (gBackdropColourKey->bits[0] << 16);
         } else {
-            t0 = D_0023BD40->time >> 1;
+            t0 = gBackdropColourKey->time >> 1;
             d = (n->time >> 1) - t0;
             if (d == 0) {
                 f = 1.0f;
             } else {
                 f = (f32)(gMsgWork.frames / 2 - t0) / (f32)d;
             }
-            c = (s32)(D_0023BD40->bits[2] + f * (n->bits[2] - (f32)D_0023BD40->bits[2])) |
-                ((s32)(D_0023BD40->bits[1] + f * (n->bits[1] - (f32)D_0023BD40->bits[1])) << 8) |
-                ((s32)(D_0023BD40->bits[3] + f * (n->bits[3] - (f32)D_0023BD40->bits[3])) << 24) |
-                ((s32)(D_0023BD40->bits[0] + f * (n->bits[0] - (f32)D_0023BD40->bits[0])) << 16);
+            c = (s32)(gBackdropColourKey->bits[2] + f * (n->bits[2] - (f32)gBackdropColourKey->bits[2])) |
+                ((s32)(gBackdropColourKey->bits[1] + f * (n->bits[1] - (f32)gBackdropColourKey->bits[1])) << 8) |
+                ((s32)(gBackdropColourKey->bits[3] + f * (n->bits[3] - (f32)gBackdropColourKey->bits[3])) << 24) |
+                ((s32)(gBackdropColourKey->bits[0] + f * (n->bits[0] - (f32)gBackdropColourKey->bits[0])) << 16);
         }
         gBackdropRect.color = c;
         return;
@@ -474,7 +474,7 @@ void Backdrop_UpdateColour(void) {
 void Backdrop_Init(u32 color) {
     memset(gBackdrop, 0, sizeof(gBackdrop));
     gBackdropRect.color = color;
-    D_0023BD40 = NULL;
+    gBackdropColourKey = NULL;
     gBackdropRect.x1 = 640;
     gBackdropRect.y1 = 480;
     gBackdropRect.x0 = 0;

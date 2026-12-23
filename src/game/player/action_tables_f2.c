@@ -72,7 +72,7 @@ CharStep jtbl_006DED10[226] = {
     func_00646710,
     Player_LiftRecover,
     actor_action_one_state2e_motion_gate_and_bd0_handshake_candidate,
-    func_00647960,
+    Char_StepTakeInHand,
     /* 0x30 to 0x3F */
     Char_HideAtAction1Step30,
     actor_action_one_step31_motion2017,

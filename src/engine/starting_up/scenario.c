@@ -362,7 +362,7 @@ void load_scenario_message_binary(void) {
     s32 *buf = gOptions.message;
 
     if (gOptions.useArchives == 0) {
-        if (gOptions.unk3D == 0) {
+        if (gOptions.language == 0) {
             sprintf(name, D_002386C8, D_002386E0, opt->scenario);
         } else {
             sprintf(name, D_002386F8, D_002386E0, opt->scenario);
@@ -371,7 +371,7 @@ void load_scenario_message_binary(void) {
             *buf = 0;
         }
     } else {
-        if (gOptions.unk3D == 0) {
+        if (gOptions.language == 0) {
             sprintf(name, D_00238708, opt->scenario);
         } else {
             sprintf(name, D_00238718, opt->scenario);

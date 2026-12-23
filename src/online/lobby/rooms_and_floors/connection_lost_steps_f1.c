@@ -21,5 +21,5 @@ void FrontEnd_SetMode3(u8 *o) {
 /* Returns the result byte of the last member request (File 1 only).
    File 1 JP/US only. */
 s8 MemberRequest_GetResult(void) {
-    return D_0062F1D7[0];
+    return gMemberRequestResult[0];
 }

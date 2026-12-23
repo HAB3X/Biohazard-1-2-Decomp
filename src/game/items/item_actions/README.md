@@ -25,6 +25,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `ItemMenu_RunSelected` | Runs o's current effect (unkC84's entry D_00389740[0]) through its handler in D_006D8B30 and tells the others when o's unkD92 got set; 1 when there is no effect |
 | `func_005C2370` | Returns 1 |
 | `ItemAction_ShowText` | Shows the text of the item in slot p[0] for 120 frames; 1 |
+| `Item_UseAtSpotWithServer` | Uses \*item at a spot with the server's say: puts the item in hand away, starts action 1 sub-action 0x24 and sends the use; then waits for button 0x10 (online, ... |
 | `ItemMenu_UseSelected` | Returns 1 when the actor's flags block mode 7; otherwise lets the selected item's use command run |
 | `func_005C3950` | Does nothing |
 | `ItemMenu_MoveCursor` | Moves one of the item screen's cursors one step by the pad direction (1 less, 2 more): mode 0 the item (0 to 3), mode 1 the action (stopping at the last action ... |

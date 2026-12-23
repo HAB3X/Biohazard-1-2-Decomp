@@ -23,7 +23,7 @@ typedef struct {
     u8 deathRow;        /* 0xCE8 */
 } CatView;
 
-extern f32 D_00239D50;
+extern f32 kMinusPointEight;
 extern void *D_0023A840[];
 extern s16 D_0023A8D0[4];
 extern s16 D_0023A8D8[4];

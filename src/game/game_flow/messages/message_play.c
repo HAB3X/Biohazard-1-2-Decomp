@@ -234,10 +234,10 @@ s32 Msg_PlayQueued(void) {
         VER(func_005BC7D0, func_005C10C0)();
         Room_ClearForLeaving();
         if (Msg_LoadResources() != 0) {
-            gGame.unk28 = 0;
+            gGame.msgPlaying = 0;
             MSG_SKIP_BYTE = 0;
         } else {
-            gGame.unk28 = 1;
+            gGame.msgPlaying = 1;
         }
         gMsgWorkPtr->step = 1;
         gMsgWorkPtr->sub = 0;
@@ -265,12 +265,12 @@ void Msg_BeginNext(void) {
     gGame.unk3D[1] = 0;
     memset(&gMsgWork, 0, sizeof(gMsgWork));
     if (gMsgQueueReadPos == gMsgQueueWritePos) {
-        gGame.unk28 = 0;
+        gGame.msgPlaying = 0;
         gGame.unkCA = 0;
         return;
     }
     Msg_ShowNext(gMsgQueueReadPos);
-    gGame.unk28 = 1;
+    gGame.msgPlaying = 1;
     gGame.unkCA = 1;
     Msg_ClearActors();
     if (gMsgWork.item == 0) {
@@ -326,7 +326,7 @@ void Msg_BeginNext(void) {
     D_003AEF6C[0] = 0;
     D_003AEF70[0] = -1;
     if (Msg_LoadResources() != 0) {
-        gGame.unk28 = 0;
+        gGame.msgPlaying = 0;
         gGame.unkCA = 0;
     }
     LevelFade_FromColour(1, 0xFF000000);

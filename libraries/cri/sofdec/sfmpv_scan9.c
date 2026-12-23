@@ -4,6 +4,7 @@
    From Digimon World 4's decomp (crashbashash/DW4_Decomp, used with the author's permission): src/cri/sfmpv.c. */
 #define MPV_GetPicInf MPV_copy_pic_attributes
 #define sfmpv_SetFrmPicUsr Sofdec_preserve_reference_userdata_and_select_B_picture_userdata_candidate
+#define SFMPVF_AllocFrm Sofdec_reserve_first_idle_unreferenced_picture_descriptor_candidate
 #define sfmpv_SetFrmTime Sofdec_publish_picture_timestamp_and_track_latest_movie_position_candidate
 #include "cri/sfdply_ob.h" /* Outbreak's layout */
 #include "cri/mpv.h"
@@ -24,10 +25,11 @@ int sfmpv_SkipFrm(SfdPly *player, SfdSj *sj);
 int sfmpv_DecodeFrm(SfdPly *player, SfdSj *sj);
 void sfmpv_GoDdelim(SfdPly *player, SfdSj *sj, int mask);
 
-int Sofdec_reserve_or_reuse_picture_record_and_prepare_reference_request_candidate(SfdPly *player, M2vPicAtr *pic,
-                                                                                   SfdFrmPara *para, SfdSlot **frm);
+int sfmpv_SetFrmPara(SfdPly *player, M2vPicAtr *pic, SfdFrmPara *para, SfdSlot **out);
 void sfmpv_CopyPicUsrInf(SfdSjChunk *dst, SfdSjChunk *src);
 void Sofdec_latch_first_picture_offset(SfdPly *player);
+SfdSlot *SFMPVF_AllocFrm(SfdPly *player);
+void SFMPVF_EndRefFrm(SfdSlot *slot);
 void SFMPVF_FreeFrm(SfdSlot *slot);
 void SFMPVF_StbyFrm(SfdSlot *slot);
 void SFMPVF_RefStbyFrm(SfdSlot *slot);
@@ -142,7 +144,7 @@ int sfmpv_DecodeFrm(SfdPly *player, SfdSj *sj) {
     int used;
     int ret;
 
-    if (Sofdec_reserve_or_reuse_picture_record_and_prepare_reference_request_candidate(player, pic, &para, &frm) != 0) {
+    if (sfmpv_SetFrmPara(player, pic, &para, &frm) != 0) {
         return 0;
     }
     sfmpv_CopyPicUsrInf(frm->blob, &mpv->pool.slot[0]);
@@ -185,6 +187,71 @@ int sfmpv_DecodeFrm(SfdPly *player, SfdSj *sj) {
     } else if (mpv->pendfrm == 0) {
         SFMPVF_FreeFrm(frm);
     }
+    return 0;
+}
+
+/* Takes the frame the picture is decoded into (the held second-field frame, or a free one) and the reference planes
+   it predicts from: in the frame-buffer mode (bufFmt 3) worked out from the two reference frames, which an I or P
+   picture moves on by one; otherwise one of two fixed plane sets each. -1 when there is no free frame. DW4's also
+   copies the PTS and keeps an I or P frame as the second reference in the plane mode. */
+// src: DW4 src/cri/sfmpv.c sfmpv_SetFrmPara (God Hand's src/cod/00353928.c has the same body and name)
+int sfmpv_SetFrmPara(SfdPly *player, M2vPicAtr *pic, SfdFrmPara *para, SfdSlot **out) {
+    SfdMpv *mpv = player->trn[2].hn.mpv;
+    SfdPlyInf *decode = &player->plyInf;
+    SfdPlanes *planes;
+    int columns;
+    int rows;
+    int lumaBlocks;
+    int chromaBlocks;
+    int lumaSize;
+    int chromaSize;
+
+    if (mpv->pendfrm != 0) {
+        *out = mpv->pendfrm;
+    } else {
+        *out = SFMPVF_AllocFrm(player);
+        if (*out == 0) {
+            decode->noFreeFrm = 1;
+            return -1;
+        }
+    }
+    (*out)->info = *pic;
+    if (player->cre.bufFmt == 3) {
+        if ((pic->picture_coding_type == 1 || pic->picture_coding_type == 2) && mpv->pendfrm == 0) {
+            SFMPVF_EndRefFrm(mpv->first);
+            mpv->first = mpv->second;
+            mpv->second = *out;
+        }
+        columns = (pic->horizontal_size + 15) / 16;
+        lumaBlocks = (columns * 16 + 63) / 64;
+        rows = (pic->vertical_size + 15) / 16;
+        chromaBlocks = (columns * 8 + 63) / 64;
+        lumaSize = (lumaBlocks * rows) << 10;
+        chromaSize = (chromaBlocks * rows) << 9;
+        para->ref[0].lumaStride = lumaBlocks << 6;
+        para->ref[0].chromaStride = chromaBlocks << 6;
+        para->ref[0].base = mpv->first->buf;
+        para->ref[0].luma = para->ref[0].base + lumaSize;
+        para->ref[0].chroma = para->ref[0].luma + chromaSize;
+        para->ref[1].lumaStride = lumaBlocks << 6;
+        para->ref[1].chromaStride = chromaBlocks << 6;
+        para->ref[1].base = mpv->second->buf;
+        para->ref[1].luma = para->ref[1].base + lumaSize;
+        para->ref[1].chroma = para->ref[1].luma + chromaSize;
+    } else {
+        if (pic->picture_coding_type == 1 || pic->picture_coding_type == 2) {
+            mpv->refidx_fwd ^= 1;
+            mpv->refidx_bwd ^= 1;
+        }
+        planes = mpv->planes;
+        para->ref[0] = planes[mpv->refidx_fwd];
+        para->ref[1] = planes[mpv->refidx_bwd];
+    }
+    para->dst = (*out)->buf;
+    para->pic = &(*out)->info;
+    para->errcnt = 0;
+    para->rcvcnt = 0;
+    decode->noFreeFrm = 0;
     return 0;
 }
 

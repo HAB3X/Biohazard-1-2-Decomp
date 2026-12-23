@@ -21,7 +21,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Char_FindFloor` | The floor under p for character o (its height, normal, kind, sub-kind and id) |
 | `Coll_GetFloorHeight` | The height of the floor under p (want: a kind, 0xFF any); kind gets the floor's |
 | `find_floor_with_local_scratch` | The same, wanting the floor's sub-kind |
-| `Coll_AddObjectTriangle` | A new object triangle a, b, c with normal n (kind 0, flags 0x27), listed in D_0070E6D0; 0 when all 31 are taken |
+| `Coll_AddObjectTriangle` | A new object triangle a, b, c with normal n (kind 0, flags 0x27), listed in gObjectTriList; 0 when all 31 are taken |
 | `probe_rotated_offset_against_grid` | Probes from o's position (at off's height) to off turned by ang; on a hit of a door-like triangle (0x4000) returns its lock state (D_00470928, 2 bits by the ... |
 | `NormalClipFace` | Whether p (on its plane) is inside triangle v (normal n) |
 | `Coll_GrowPushBox` | Grows the push box acc (the most each way: [0..2] up, [3..5] down) to take in v |

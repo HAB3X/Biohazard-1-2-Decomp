@@ -233,7 +233,7 @@ s32 run_results_screen(void) {
     u32 bits;
 
     gSglText->pressed = gMenuPad[0];
-    gSglText->repeat = D_003063F8[0];
+    gSglText->repeat = gMenuPadRepeat[0];
     if (D_00306500[0] & 0x100) {
         for (i = 0; i < 27; i++) {
             gSglText->items[i] = i;

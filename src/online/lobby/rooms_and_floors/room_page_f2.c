@@ -20,7 +20,7 @@ void MemberPage_Run(NetF2Work *);
 void RoomPage_StepAskMembers();
 void Annex_RequestMemberList(void (*)(NetResult));
 void Annex_RequestPlayerCount(void (*)(NetResult));
-void func_005B4390(NetResult);
+void AnnexCount_OnResult(NetResult);
 void MemberList_FillFromChat(NetF2Work *);
 void Room_SubpageDispatcher(NetF2Work *w);
 void RoomSlots_TakePlayers(NetResult res);
@@ -212,7 +212,7 @@ void RoomPage_StepAskMembers(NetF2Work *w) {
     switch (w->step2) {
     case 0:
         Annex_RequestMemberList(RoomSlots_TakePlayers);
-        Annex_RequestPlayerCount(func_005B4390);
+        Annex_RequestPlayerCount(AnnexCount_OnResult);
         w->step2++;
         w->countdown = 0x10;
         break;

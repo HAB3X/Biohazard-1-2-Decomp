@@ -12,7 +12,7 @@ typedef struct {
     s8 unk7;            /* 0x7 */
 } Relation;
 
-extern Relation D_00386110[8][8];       /* players to players (online) */
+extern Relation gCharRelations[8][8];       /* players to players (online) */
 extern Relation gPlayerRelations[8][50];      /* players to things */
 extern u8 D_003840E0[8][50];            /* each player's things, nearest first */
 extern u8 D_00383F50[50][8];            /* each thing's players, nearest first */

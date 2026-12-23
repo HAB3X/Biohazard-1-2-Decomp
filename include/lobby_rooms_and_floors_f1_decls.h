@@ -8,7 +8,7 @@ void SavedMembers_StepDelete();
 s32 wrap_index_mod(u8 *o, s32 i);
 s32 lookup_id_to_byte(s32 id);
 extern u8 D_005ECF38[];
-extern s32 D_003063E8[];
+extern s32 gMenuPadHeld[];
 extern s32 gMenuPad[];
 void Movie_StartSelectLoop(void);
 extern f32 D_00239EB8; /* 0.001f, in the game's small data */

@@ -66,7 +66,7 @@ extern u16 D_0023C038;
 extern u16 D_0023C03A;
 extern u16 D_0023C03C;
 extern u16 D_0023C03E;
-extern u16 D_0023C040;
+extern u16 gListCursorDelay;
 extern s32 D_0062DCD8[];
 extern char D_005ED6F0[];
 void copy_mapped_input_to_actor();

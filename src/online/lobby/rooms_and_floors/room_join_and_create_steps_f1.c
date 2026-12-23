@@ -22,6 +22,6 @@ void FrontEnd_RestartSecondScreen(void) {
     NetFront_ResetBackground((u8 *)gNetFront);
     gLobbyArea[0] = 0;
     gLobbyFloor[0] = 0;
-    memset(D_0062BED0, 0, 0x1B30);
+    memset(gLobbyList, 0, 0x1B30);
     memset(gLobbySelection, 0, 0x20);
 }

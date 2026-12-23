@@ -55,7 +55,7 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `HddInstall_DrawProgress` | A page of the demo: its boxes, the bar (page 10 has none), the two prompts and the heading |
 | `PageCount` | A count as a page shows it (at most 9999) |
 | `PlayPage` | The record pages, each filling gRecordPageLines's lines for one file's block of the save and returning how many there are |
-| `func_0054D8D0` | Returns the first play-record page (calls PlayPage with 1) |
+| `Collection_FirstPlayPage` | Returns the first play-record page (calls PlayPage with 1) |
 | `ScenarioPage` | Each of the five scenarios' two counts, its records' nine counts in four columns, and its items |
 | `format_single_play_scenario_clear` | Returns the single-player scenario clear records page |
 | `ItemPage` | The use of items (func_0034D3C0's shares) and the file's six counts |
@@ -257,7 +257,7 @@ Drafts that do not match the game yet: `build_purchased_movie_groups`, `draw_col
 | `Title_SaveDemoOptionsF2` | Saves the options for the screen (File 2's Title_RestoreDemoOptions puts them back), keeping them in range, then puts them back |
 | `copy_options_from_screen` | Puts the options the screen saved back (File 2's Title_RestoreDemoOptions) |
 | `draw_install_overlay` | Draws the hard disk install screens: runs one of two draw steps, by the list's page, when the title screen is past its first step |
-| `Options_RunScreen` | File 2's options screen: sets its work up from the task (keeping the option unk3D and picking itemCount and extended by flag 0x52 and D_003137B1), runs it ... |
+| `Options_RunScreen` | File 2's options screen: sets its work up from the task (keeping the option language and picking itemCount and extended by flag 0x52 and D_003137B1), runs it ... |
 | `HddInstall_RunScreen` | File 2's demo screen pages: sets its work up, runs the pages (HddInstall_RunPage) until page 100, then goes back to the title; the background scrolls meanwhile |
 | `Menu_ClearSubScreen` | Clears the screen work's counters (the same function as in the shared title.c, which File 2 leaves out) |
 | `step_screen_position_screen` | The screen position screen: Circle (0x10) accepts, 0x4000 centres; held left and right (4, 8) move it across, up and down (1, 2) down in twos; on leaving, a ... |

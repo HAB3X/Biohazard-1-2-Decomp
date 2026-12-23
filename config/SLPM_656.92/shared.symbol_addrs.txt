@@ -2362,7 +2362,7 @@ sfmpv_GetDtime = 0x0016E7F0; // type:func
 sfmpv_SkipFrm = 0x0016E808; // type:func
 sfmpv_SetSkipTtu = 0x0016E8E0; // type:func
 sfmpv_DecodeFrm = 0x0016E950; // type:func
-Sofdec_reserve_or_reuse_picture_record_and_prepare_reference_request_candidate = 0x0016EBD8; // type:func
+sfmpv_SetFrmPara = 0x0016EBD8; // type:func
 Sofdec_latch_first_picture_offset = 0x0016EEF0; // type:func
 Sofdec_publish_picture_timestamp_and_track_latest_movie_position_candidate = 0x0016EFF8; // type:func
 Sofdec_preserve_reference_userdata_and_select_B_picture_userdata_candidate = 0x0016F0F8; // type:func
@@ -3609,7 +3609,7 @@ restart_stream_backend = 0x001AE450; // type:func guess
 // src: BEHAVIOUR unless feature 0xE is off, releases and stops ADX stream n (blind reading round 2)
 Stream_StopChannel = 0x001AE4E0; // type:func
 clear_heap_checkpoints = 0x001AE570; // type:func guess
-// src: BEHAVIOUR gamestart.c: seeds the two random number generators (D_0023BBA0, D_0023BB9C) from the clock seconds
+// src: BEHAVIOUR gamestart.c: seeds the two random number generators (gRandomSeed, gRandomSeed2) from the clock seconds
 seed_random_numbers = 0x001AE5A0; // type:func
 random_number = 0x001AE5C0; // type:func
 reset_saved_settings = 0x001AE690; // type:func guess
@@ -7434,7 +7434,8 @@ D_00239B90 = 0x00249010;
 gPatchKey = 0x00249018;
 D_00239C80 = 0x00249100;
 D_00239C88 = 0x00249110;
-D_00239C90 = 0x00249118;
+// src: BEHAVIOUR the f32 1/15 in the disc's data (0x3D888889); the session start compares its timers with it (read-names)
+kOneFifteenth = 0x00249118;
 // src: BEHAVIOUR float read from the ELF: 3.1415927 (pi)
 gPi = 0x0024911C;
 // src: BEHAVIOUR float read from the ELF: -6.2831855 (-2 pi)
@@ -7450,16 +7451,19 @@ D_00239CEC = 0x00249150;
 D_00239CF0 = 0x00249154;
 D_00239D64 = 0x00249158;
 D_00239CFC = 0x00249164;
-D_00239D50 = 0x0024917C;
+// src: BEHAVIOUR the f32 -0.8 in the disc's data (0xBF4CCCCD), shared by unrelated callers (read-names)
+kMinusPointEight = 0x0024917C;
 D_00239D58 = 0x00249184;
 D_00239D5C = 0x00249188;
 D_00239CCC = 0x0024918C;
 D_00239D60 = 0x00249190;
 D_00239D68 = 0x00249194;
-D_00239D4C = 0x00249198;
+// src: BEHAVIOUR the f32 0.8 in the disc's data (0x3F4CCCCD), shared by unrelated callers (read-names)
+kPointEight = 0x00249198;
 D_00239D6C = 0x0024919C;
 D_00239D70 = 0x002491A0;
-D_00239CBC = 0x002491A4;
+// src: BEHAVIOUR the f32 0.2 in the disc's data (0x3E4CCCCD), shared by unrelated callers (read-names)
+kPointTwo = 0x002491A4;
 D_00239D74 = 0x002491A8;
 D_00239D78 = 0x002491AC;
 D_00239D7C = 0x002491B0;
@@ -7482,14 +7486,16 @@ D_00239DB4 = 0x00249230;
 D_00239DB8 = 0x00249234;
 D_00239D80 = 0x00249238;
 D_00239DE0 = 0x00249264;
-D_00239DFC = 0x00249280;
+// src: BEHAVIOUR the f32 1.2 in the disc's data (0x3F99999A), shared by unrelated callers (read-names)
+kOnePointTwo = 0x00249280;
 D_00239E00 = 0x00249284;
 D_00239E04 = 0x00249288;
 D_00239E0C = 0x00249290;
 D_00239E14 = 0x00249294;
 D_00239E68 = 0x002492AC;
 D_00239E6C = 0x002492B0;
-D_00239E48 = 0x002492B4;
+// src: BEHAVIOUR the f32 -1.8 in the disc's data (0xBFE66666); the falling crows, bee and caterpillar take it as their acceleration (read-names)
+kMinusOnePointEight = 0x002492B4;
 D_00239E30 = 0x002492D8;
 D_00239E3C = 0x002492E4;
 D_00239E44 = 0x002492E8;
@@ -7500,7 +7506,8 @@ D_00239E70 = 0x00249308;
 D_00239E74 = 0x0024930C;
 D_00239E80 = 0x00249318;
 D_00239E84 = 0x0024931C;
-D_00239E88 = 0x00249320;
+// src: BEHAVIOUR the f32 0.001 in the disc's data; Vec3_ZeroTinyParts and the overlap tests use it as the smallest length that counts (read-names)
+kEpsilon = 0x00249320;
 D_00239E90 = 0x00249328;
 D_00239EA0 = 0x00249338;
 D_00239EA4 = 0x0024933C;
@@ -7736,23 +7743,27 @@ flWidth = 0x0024ACA8;
 gTexCount = 0x0024ACAC;
 // src: BEHAVIOUR Render_ApplyState stores the texture it binds; Sprite2D_DrawTexTriGame reads flTexture[it - 1]; flPS2VramInit starts it at 1 (read-names)
 gCurrentTexture = 0x0024ACB0;
-D_0023BAAC = 0x0024ACB4;
+// src: BEHAVIOUR poll_port0_pad counts a controller of a known type in port 0 here; is_known_pad_in_port0 returns it (read-names)
+gPadKnownInPort0 = 0x0024ACB4;
 // src: BEHAVIOUR flPADConfigSet stores each pad's PadCfg here
 gPadConfigs = 0x0024ACB8;
 D_0023BAB2 = 0x0024ACBA;
 D_0023BAB4 = 0x0024ACBC;
 // src: BEHAVIOUR pad.h declares Input *; flPADInitialize sets it to flpad_root; indexed by port with .status and .type
 gPadInputPorts = 0x0024ACC0;
-D_0023BABC = 0x0024ACC4;
+// src: BEHAVIOUR pad.h: flPADInitialize points it at flpad_root, the game's view of each controller; update_player_ctrls and apply_stick_dead_zone read it by player (read-names)
+gPadInputs = 0x0024ACC4;
 // src: BEHAVIOUR chunk.c comment 'the motion being loaded'; plCreateMotionSetFromAAN sets it to mem and subtracts it from every pointer it stores
 gMotionLoadBase = 0x0024ACC8;
 tree_model_num = 0x0024ACCC;
 D_0023BAC8 = 0x0024ACD0;
-D_0023BACC = 0x0024ACD4;
+// src: BEHAVIOUR plFCVSetBaseAddress stores the motions' base address here; plGetFcurveStartTime and plGetFcurveEndTime add it to a track's key offset (read-names)
+gFcvBaseAddress = 0x0024ACD4;
 // src: BEHAVIOUR input.c: loop bound for the slots opened on a port
 gPadSlotsPerPort = 0x0024ACE0;
-D_0023BADC = 0x0024ACE4;
-// src: BEHAVIOUR set by tarPADFixedAnalogSelectSwitch, copied to D_0023BADC at the end of read_pad_port0
+// src: BEHAVIOUR read_pad_port0 copies gFixedAnalogSwitch here at its end; tarPADInit clears it (read-names)
+gPort0FixedAnalog = 0x0024ACE4;
+// src: BEHAVIOUR set by tarPADFixedAnalogSelectSwitch, copied to gPort0FixedAnalog at the end of read_pad_port0
 gFixedAnalogSwitch = 0x0024ACE8;
 // src: BEHAVIOUR get_player_dead_zones and flPADConfigSetACRtoXX store and read it
 gPadDeadZones = 0x0024ACF0;
@@ -7763,11 +7774,14 @@ gRoomArchive = 0x0024AD08;
 gReadingFile = 0x0024AD0C;
 // src: BEHAVIOUR adxm_lock_counted takes the ADXM lock when it is 0 and adds one; adxm_unlock_counted counts it down and releases at the last one
 gAdxmLockCount = 0x0024AD10;
-D_0023BB0C = 0x0024AD14;
+// src: BEHAVIOUR set_sound_effect_volume sets it to 1 when volume 0 mutes everything (SdrAllMute(1)) and clears it when it unmutes; init_sdr_audio_control clears it (read-names)
+gSoundMuted = 0x0024AD14;
 D_0023BB10 = 0x0024AD18;
 D_0023BB18 = 0x0024AD20;
-D_0023BB20 = 0x0024AD28;
-D_0023BB24 = 0x0024AD2C;
+// src: BEHAVIOUR engine_starting_up_decls.h: the deepest front-arena checkpoint used; push_front_arena_checkpoint keeps the highest (read-names)
+gHeapDeepestMark = 0x0024AD28;
+// src: BEHAVIOUR engine_starting_up_decls.h: the most memory taken under one checkpoint; alloc_front_arena_bytes keeps the largest (read-names)
+gHeapMostUnderMark = 0x0024AD2C;
 D_0023BB28 = 0x0024AD30;
 D_0023BB2C = 0x0024AD38;
 gFrameCallbackCount = 0x0024AD3C;
@@ -7791,13 +7805,16 @@ gCallbackIdCount = 0x0024AD88;
 D_0023BB7C = 0x0024AD8C;
 // src: BEHAVIOUR misc2.c: drawing open
 gRenderPassOpen = 0x0024AD90;
-D_0023BB88 = 0x0024AD98;
+// src: BEHAVIOUR poll_cd_clock reads the console clock into it (sceCdReadClock); seed_random_numbers takes its seconds (read-names)
+gCdClock = 0x0024AD98;
 D_0023BB89 = 0x0024AD99;
 gPlayerCount = 0x0024ADA0;
 D_0023BB94 = 0x0024ADA4;
 D_0023BB98 = 0x0024ADA8;
-D_0023BB9C = 0x0024ADAC;
-D_0023BBA0 = 0x0024ADB0;
+// src: BEHAVIOUR the second random number generator's state, seeded with gRandomSeed from the clock's seconds (seed_random_numbers) (read-names)
+gRandomSeed2 = 0x0024ADAC;
+// src: BEHAVIOUR random_number's state; seed_random_numbers sets it from the clock's seconds and the online start sends it to the others (read-names)
+gRandomSeed = 0x0024ADB0;
 // src: BEHAVIOUR main.c: frame counter, counted up each frame by run_system_frame_step (review-47)
 gFrameCounter = 0x0024ADB4;
 D_0023BBA8 = 0x0024ADB8;
@@ -7876,7 +7893,8 @@ gUsbKbLastResult = 0x0024AEDC;
 D_0023BCA0 = 0x0024AEE0;
 D_0023BCA4 = 0x0024AEE4;
 gBrowserKeepAccount = 0x0024AEF8;
-D_0023BD40 = 0x0024AEFC;
+// src: BEHAVIOUR the message backdrop's colour key now (a kind-2 message action): Backdrop_RememberColourKey sets it, Backdrop_UpdateColour reads it (read-names)
+gBackdropColourKey = 0x0024AEFC;
 D_0023BD48 = 0x0024AF00;
 D_0023BD4C = 0x0024AF04;
 // src: BEHAVIOUR points at the loaded messages' data (the room's buffer or the scenario's); the tables are found from it in Msg_LoadShown (review-65)
@@ -7886,7 +7904,8 @@ D_0023BD58 = 0x0024AF10;
 D_0023BD5C = 0x0024AF14;
 D_0023BD60 = 0x0024AF18;
 D_0023BD64 = 0x0024AF1C;
-D_0023BD68 = 0x0024AF20;
+// src: BEHAVIOUR Msg_LoadShown points it at the shown message's MsgCall list; Msg_StartDueVibrations walks it (read-names)
+gMsgCallList = 0x0024AF20;
 D_0023BD6C = 0x0024AF24;
 D_0023BD70 = 0x0024AF28;
 // src: BEHAVIOUR the cue Msg_StartDueCues starts next: it starts it when the message clock reaches its time and then steps to the next one, NULL after the last
@@ -7901,8 +7920,10 @@ D_0023BD9C = 0x0024AF54;
 D_0023BDA0 = 0x0024AF58;
 // src: BEHAVIOUR gamedecl.h comment 'shots free'; Shot_Free returns a shot of the 64-record pool and increments it; Shot_CreateFromItem numbers a shot by 0x40 minus it
 gFreeShotCount = 0x0024AF5C;
-D_0023BDA8 = 0x0024AF60;
-D_0023BDAC = 0x0024AF64;
+// src: BEHAVIOUR the last shot of the list of live shots: Shot_Alloc appends after it, Shot_ResetPool clears it (read-names)
+gShotLast = 0x0024AF60;
+// src: BEHAVIOUR the first shot of the list of live shots: Shot_Alloc starts the list here, Shot_Free unlinks, Shot_DrawAll walks from it (read-names)
+gShotFirst = 0x0024AF64;
 D_0023BDB0 = 0x0024AF68;
 D_0023BDB4 = 0x0024AF6C;
 // src: BEHAVIOUR items.c comment 'its last'; ItemActor_Alloc links a new item object after it (o->prev = D_0023BDB8) and the walkers follow ->prev from it
@@ -7916,7 +7937,8 @@ D_0023BDCC = 0x0024AF84;
 gRenderWorkTail = 0x0024AF88;
 // src: BEHAVIOUR pool.c comment 'each list's first'; Effect_LinkAtHead sets it and the walkers follow p->next from it
 gRenderWorkHead = 0x0024AF90;
-D_0023BDDC = 0x0024AF94;
+// src: BEHAVIOUR scenario_room_tasks.h: the room's linked list of models; the sliding models, room sounds and flagged effects walk it (read-names)
+gRoomModelList = 0x0024AF94;
 // src: BEHAVIOUR list of the enemies in use
 gEnemyList = 0x0024AFAC;
 D_0023BDF8 = 0x0024AFB0;
@@ -7934,7 +7956,8 @@ gFreeNodeBlockTop = 0x0024AFD0;
 gFreeNodeBlockCount = 0x0024AFD4;
 D_0023BE28 = 0x0024AFD8;
 D_0023BE29 = 0x0024AFD9;
-D_0023BE2C = 0x0024AFDC;
+// src: BEHAVIOUR load_room_nbd_bundle flips it between 0 and 1 on each room load; the room's asset keys start at 0x1800 + it x 0x80 (effects 0x2100 + it x 0x30) (read-names)
+gRoomAssetBank = 0x0024AFDC;
 D_0023BE30 = 0x0024AFE0;
 D_0023BE31 = 0x0024AFE1;
 D_0023BCB8 = 0x0024AFE4;
@@ -7943,13 +7966,16 @@ D_0023BCC0 = 0x0024AFEC;
 D_0023BCC4 = 0x0024AFF0;
 D_0023BCC8 = 0x0024AFF4;
 D_0023BCD0 = 0x0024AFFC;
-D_0023BCD4 = 0x0024B000;
+// src: BEHAVIOUR queue_drop_shadow adds up to 16 drop shadows; Shadow_DrawQueued draws them and clears it (read-names)
+gShadowQueueCount = 0x0024B000;
 D_0023BCD8 = 0x0024B008;
-D_0023BCF8 = 0x0024B028;
+// src: BEHAVIOUR where the next GS register goes in the shadow packet: Shadow_DrawQueued starts it in the work memory, PutGsReg writes there and moves it on (read-names)
+gShadowPacketPos = 0x0024B028;
 D_0023BD00 = 0x0024B030;
 D_0023BD10 = 0x0024B040;
 D_0023BD14 = 0x0024B048;
-D_0023BD18 = 0x0024B04C;
+// src: BEHAVIOUR alloc_movie_gs_memory stores the movie picture's width; the upload and sprite packets take it as the GS buffer width (/ 64) (read-names)
+gMovieWidth = 0x0024B04C;
 // src: BEHAVIOUR movie.c comment 'picture height'; alloc_movie_gs_memory sets it from h and the upload and sprite packet builders read it
 gMovieHeight = 0x0024B050;
 D_0023BD20 = 0x0024B054;
@@ -7970,7 +7996,8 @@ D_0023BE48 = 0x0024B0A0;
 D_0023BE4C = 0x0024B0A4;
 // src: BEHAVIOUR rusted_rods.c copies gQueenLeech into it each frame: the queen leech that spawned the rods, whose visibility and motion the rods then follow
 gRustedRodsOwner = 0x0024B0B4;
-D_0023BE5C = 0x0024B0B8;
+// src: BEHAVIOUR ItemSlot_New raises it (refusing at 0xFF) and ItemSlot_Free lowers it; ItemSlot_ClearAll zeroes it (read-names)
+gItemSlotsUsed = 0x0024B0B8;
 D_0023BE74 = 0x0024B0BC;
 D_0023BE78 = 0x0024B0C0;
 // src: BEHAVIOUR game_setup.c comment 'the message (D_0035FFD0)', typed MsgWork *; func_005BDD10 reads ->frames, ->ended, ->scene
@@ -7988,7 +8015,8 @@ D_0023BEA0 = 0x0024B0EC;
 gResultWork = 0x0024B0F0;
 // src: BEHAVIOUR the alpha hunter's update points it at its own work block (t + 0xCD8) each frame; only hunter code reads it
 gHunterWork = 0x0024B10C;
-D_0023BEC4 = 0x0024B110;
+// src: BEHAVIOUR gamedecl.h: the objects' triangles in use; Coll_AddObjectTriangle adds one (up to 0x1F), Coll_SweepSphereContacts walks them, func_005E8600 empties them (read-names)
+gObjectTriCount = 0x0024B110;
 D_0023BEC8 = 0x0024B114;
 D_0023BECC = 0x0024B118;
 // src: BEHAVIOUR Nav_SetUp assigns it from Nav_ReadNodes; File 2 comment 'how many route points the room has'; tested > 0 before walking the route
@@ -8652,6 +8680,10 @@ sque_w_idx = 0x002A0F70;
 // src: AUTOMODELLISTA-SYM AUTOMODELLISTA code pairs with ours and names it; the queue's read index, reset with sque_w_idx
 sque_r_idx = 0x002A0F78;
 sndque_tbl = 0x002A0F80;
+D_00292DC4 = 0x002A0F84;
+D_00292DC5 = 0x002A0F85;
+D_00292DC6 = 0x002A0F86;
+D_00292DC8 = 0x002A0F88;
 D_00292FC0 = 0x002A1180;
 // src: AUTOMODELLISTA-SYM AUTOMODELLISTA code pairs with ours and names it; the sound driver's send buffer
 sbuff = 0x002A11C0;
@@ -8692,7 +8724,8 @@ gAdxStreams = 0x002AA820;
 D_0029B062 = 0x002AA822;
 D_0029B063 = 0x002AA823;
 D_0029B064 = 0x002AA824;
-D_0029B068 = 0x002AA828;
+// src: BEHAVIOUR options.c: per stream channel, the level set_stream_channel_level goes back to on a restart (read-names)
+gStreamChannelTargets = 0x002AA828;
 D_0029B06C = 0x002AA82C;
 D_0029B070 = 0x002AA830;
 D_0029B074 = 0x002AA834;
@@ -8713,7 +8746,8 @@ D_0029B14C = 0x002AA90C;
 D_0029B480 = 0x002AAC40;
 D_0029BC80 = 0x002AB440;
 D_0029C480 = 0x002ABC40;
-D_0029CC80 = 0x002AC440;
+// src: BEHAVIOUR the debug text's DebugFont: set_debug_font_cell_width_and_height, set_debug_text_color and set_debug_text_cursor set it, draw_debug_text reads it (read-names)
+gDebugFont = 0x002AC440;
 D_0029CC94 = 0x002AC454;
 gFontDrawList = 0x002AC490;
 D_0029CCD4 = 0x002AC494;
@@ -8882,11 +8916,13 @@ D_00306397 = 0x003135A7;
 // src: BEHAVIOUR player 1's buttons with repeat, read by the menus
 gMenuPad = 0x003135F0;
 D_003063E4 = 0x003135F4;
-D_003063E8 = 0x003135F8;
+// src: BEHAVIOUR the menus' buttons held: SaveScreen_Run and the title's select step copy it as held (read-names)
+gMenuPadHeld = 0x003135F8;
 D_003063EC = 0x003135FC;
 D_003063F0 = 0x00313600;
 D_003063F4 = 0x00313604;
-D_003063F8 = 0x00313608;
+// src: BEHAVIOUR the menus' buttons with repeat: SaveScreen_Run triggers on it with the pressed ones; the code entry steps read it (read-names)
+gMenuPadRepeat = 0x00313608;
 D_00306400 = 0x00313610;
 D_00306402 = 0x00313612;
 D_00306404 = 0x00313614;
@@ -8940,7 +8976,8 @@ gOptionsRoom = 0x003137BC;
 D_003065AE = 0x003137BE;
 D_003065B2 = 0x003137C2;
 D_003065BA = 0x003137CA;
-D_003065BB = 0x003137CB;
+// src: BEHAVIOUR gOptions + 0x2B (Options.fontLoaded), read as one byte: load_eighth_font_into_own_block sets it, the title and browser clear it (read-names)
+gOptionsFontLoaded = 0x003137CB;
 D_003065BC = 0x003137CC;
 D_003065BD = 0x003137CD;
 D_003065BE = 0x003137CE;
@@ -8960,7 +8997,8 @@ D_003065D3 = 0x003137F3;
 D_003065D5 = 0x003137F5;
 // src: BEHAVIOUR Options+0x4C, the big work area loaders use
 gOptionsWorkMemory = 0x003137FC;
-D_003065E4 = 0x00313804;
+// src: BEHAVIOUR gOptions + 0x54 (Options.fontTbp), the font glyphs' GS page, read as one halfword by the debug text and set_up_font_over_vram (read-names)
+gOptionsFontTbp = 0x00313804;
 D_003065F0 = 0x00313810;
 // src: BEHAVIOUR allocate_game_system_memory puts a 0x18000-byte small-arena block here; the title, single-mode text and lobby screens each take it as their own work struct (read-names)
 gScreenWorkMem = 0x00313814;
@@ -8968,7 +9006,8 @@ D_003065F8 = 0x00313818;
 D_003065FC = 0x0031381C;
 // src: BEHAVIOUR allocate_game_system_memory puts a 0x90000-byte small-arena block here; item messages, the map and the net save file are loaded through it (read-names)
 gMainLoadBuffer = 0x00313828;
-D_0030660C = 0x0031382C;
+// src: BEHAVIOUR allocate_game_system_memory puts a 0x10000-byte block here; the text code reads it as a message pack (a u32, then offset and count entries) (read-names)
+gMsgPack = 0x0031382C;
 D_00306618 = 0x00313834;
 D_0030661C = 0x00313838;
 gDictionaryBuffer = 0x00313850;
@@ -9119,13 +9158,15 @@ gConnSocket = 0x0032BE54;
 D_0031E834 = 0x0032BE74;
 InetBuf = 0x0032BE80;
 InetGame = 0x0032CE80;
-D_0031F841 = 0x0032CE81;
+// src: BEHAVIOUR our place in the P2P session: CngNetMcsP2PPoll takes it as me and is the host when it is 0 (read-names)
+gNetSelfIndex = 0x0032CE81;
 InetSys = 0x0032CEA0;
 D_0031F864 = 0x0032CEA4;
 D_0031F868 = 0x0032CEA8;
 D_0031F86C = 0x0032CEAC;
 D_0031F86D = 0x0032CEAD;
-D_0031F86F = 0x0032CEAF;
+// src: BEHAVIOUR ConnError_Show and CnfWork_ShowConnectError pick the connection error's message by it (read-names)
+gConnErrorKind = 0x0032CEAF;
 // src: BEHAVIOUR MH1-SYM (names-mh1-symbols.csv, paired functions)
 MyPassword = 0x0032CFB0;
 // src: BEHAVIOUR MH1-SYM (names-mh1-symbols.csv, paired functions)
@@ -9644,7 +9685,8 @@ cftyuvtbl = 0x00210E08;
 // order (identical code with addresses masked) and reading the symbol each instruction names
 CngNetAQSessionExit = 0x001CBCA0; // type:func
 CngNetAQSessionExit_online = 0x001CBCB0; // type:func
-D_00239CD0 = 0x00249144;
+// src: BEHAVIOUR the f32 0.1 in the disc's data (0x3DCCCCCD), shared by unrelated callers (read-names)
+kOneTenth = 0x00249144;
 // File 2 twins of File 1's main functions and data, found by aligning the two games' main executables in link
 // order (identical code with addresses masked) and reading the symbol each instruction names
 // File 2 addresses of data File 2's code reaches as literals (read from the twin functions)

@@ -124,15 +124,15 @@ s32 AccountList_ChooseCurrent(void) {
 /* Starts the account screens again from their first state.
    File 1 JP/US + File 2 only. */
 void AccountScreens_Restart(void) {
-    memset(D_006A7D60, 0, 0xC);
+    memset(gAccountScreensState, 0, 0xC);
     gLobbyScreen[0] = 7;
 }
 
 /* Starts the account screens again at their second state.
    File 1 JP/US + File 2 only. */
 void arm_screen_state1_mode7(void) {
-    memset(D_006A7D60, 0, 0xC);
-    D_006A7D60[0] = 1;
+    memset(gAccountScreensState, 0, 0xC);
+    gAccountScreensState[0] = 1;
     gLobbyScreen[0] = 7;
 }
 
@@ -165,7 +165,7 @@ void AccountScreens_FirstState(u8 *state) {
     u8 why = gLobbyEntryKind[0];
 
     if (why == 0) {
-        func_005BC990();
+        Lobby_StartOver();
 #ifdef VERSION_F2
         fade_screen_out(0, 1);
 #endif
@@ -184,10 +184,10 @@ void AccountScreens_FirstState(u8 *state) {
     } else if (why == 3) {
         if (D_0023C290 == 0) {
             if (D_008B90A6[0] == 0) {
-                func_005BC990();
+                Lobby_StartOver();
                 AccountList_Build(1);
             } else {
-                func_005BC990();
+                Lobby_StartOver();
                 AccountList_Build(0);
                 if (AccountList_ChooseCurrent() == 0) {
                     arm_screen_state1_mode7();
@@ -201,10 +201,10 @@ void AccountScreens_FirstState(u8 *state) {
             D_0023C290 = 2;
         } else if (D_0023C290 == 2) {
             if (D_008B90A6[0] == 0) {
-                func_005BC990();
+                Lobby_StartOver();
                 AccountList_Build(0);
             } else {
-                func_005BC990();
+                Lobby_StartOver();
                 AccountList_Build(0);
                 if (AccountList_ChooseCurrent() == 0) {
                     arm_screen_state1_mode7();
@@ -229,7 +229,7 @@ void MailScreen_NextAccount(s8 *state) {
                 arm_screen_state1_mode7();
                 return;
             }
-            func_005BC990();
+            Lobby_StartOver();
         } else {
             set_substate5_with_val((u8 *)state, 2);
         }
@@ -256,7 +256,7 @@ void MailScreen_NextAccount(s8 *state) {
                 arm_screen_state1_mode7();
                 return;
             }
-            func_005BC990();
+            Lobby_StartOver();
         } else {
             set_substate5_with_val((u8 *)state, 2);
         }
@@ -284,7 +284,7 @@ void AccountScreens_NextAndWait(s8 *arg0) {
 /* Account screens, state 3: runs the account menu. Sends the screen to state 5 with reason 0 when the network reports
    a problem, and with reason 1 when the idle count runs out (any pad input starts it again; File 2 takes its length
    from D_0062E34C and counts only while D_0062E348 is set). A pick copies that account's name and text out, starts
-   the lobby over (func_005BC990) and fades out; result -2 goes on to state 4.
+   the lobby over (Lobby_StartOver) and fades out; result -2 goes on to state 4.
    File 1 JP/US + File 2 only. */
 void AccountScreens_RunMenu(s8 *state) {
     s32 r;
@@ -311,7 +311,7 @@ void AccountScreens_RunMenu(s8 *state) {
 #endif
         memcpy(D_008B8EE0, e, ACCOUNT_NAME_SIZE);
         memcpy(D_008B90AC, e + 13, ACCOUNT_TEXT_SIZE);
-        func_005BC990();
+        Lobby_StartOver();
         fade_screen_out(0, 1);
         break;
     case -1:
@@ -804,7 +804,7 @@ void AccountScreens_OpenPage(s8 *state);
 /* Runs one frame of the account screens by their state, then runs the widgets.
    File 1 JP/US + File 2 only. */
 void run_account_screens_frame(void) {
-    u8 *s = D_006A7D60;
+    u8 *s = gAccountScreensState;
 
     switch ((s8)s[0]) {
     case 0:

@@ -273,7 +273,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 |---|---|
 | `yn_connect_font_sub` | Draws the two settings entries shown (greyed when not usable) and, once there are two or more, the device chosen |
 | `yn_dialog_font_setting` | The summary of the chosen connection settings: its name, kind, login or addresses |
-| `Yn_PrintSlotLine` | Draws a message line; a D_005FC9A8 mark in it is replaced by the card slot's number (converted unless gOptions.unk3D is set) between two wrappers |
+| `Yn_PrintSlotLine` | Draws a message line; a D_005FC9A8 mark in it is replaced by the card slot's number (converted unless gOptions.language is set) between two wrappers |
 | `Yn_CopyShortened` | Copies src to dst for display, doubling %, and ends it with ".." once it passes max - 3 characters |
 
 ### [settings_files.c](settings_files.c)
@@ -333,6 +333,12 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `read_settings_list` | One frame of reading the settings list: finds a memory card, reads its settings files and fills the entries |
 | `draw_settings_screen` | Draws the parts of the screen that the current screen number shows |
 
+### [settings_list_steps.c](settings_list_steps.c)
+
+| Function | What it does |
+|---|---|
+| `Yn_NetcnfMenuMove` | One frame of the settings list screen |
+
 ### [settings_memory_card.c](settings_memory_card.c)
 
 | Function | What it does |
@@ -351,8 +357,6 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | Function | What it does |
 |---|---|
 | `run_settings_screens` | One frame of the network settings screens: sets them up, offers the stored settings, runs the settings list and the questions on leaving |
-
-Drafts that do not match the game yet: `SelectFirstCardSlot`, `Yn_NetcnfMenuMove`.
 
 ### [short_help_tables_f1.c](short_help_tables_f1.c)
 

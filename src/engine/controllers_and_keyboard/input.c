@@ -99,7 +99,7 @@ s32 tarPADInit(void) {
     slot0 = ps2slot;
     info->port = slot0->port;
     info->slot = slot0->slot;
-    D_0023BADC = 0;
+    gPort0FixedAnalog = 0;
     gFixedAnalogSwitch = 0;
     return 1;
 }

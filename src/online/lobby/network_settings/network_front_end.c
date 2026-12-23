@@ -333,7 +333,7 @@ s32 connect_to_network(void) {
         gNetCommonStep[0]++;
         break;
     case 1:
-        if (*(u32 *)D_003063E8 & 0x8000) {
+        if (*(u32 *)gMenuPadHeld & 0x8000) {
             D_0031F866[0] += 2;
         } else {
             D_0031F866[0] = 0;

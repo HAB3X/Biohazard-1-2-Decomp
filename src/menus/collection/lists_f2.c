@@ -2266,7 +2266,7 @@ void Title_SaveDemoOptionsF2(void) {
     gDemoWork->saved.adjustX = gOptions.adjustX;
     gDemoWork->saved.adjustY = gOptions.adjustY;
     gDemoWork->saved.brightness = gOptions.brightness;
-    gDemoWork->saved.unk3D = gOptions.unk3D;
+    gDemoWork->saved.unk3D = gOptions.language;
     if (gDemoWork->saved.unk2C > 5) {
         gDemoWork->saved.unk2C = 0;
     }
@@ -2301,7 +2301,7 @@ void copy_options_from_screen(void) {
     gOptions.adjustX = gDemoWork->saved.adjustX;
     gOptions.adjustY = gDemoWork->saved.adjustY;
     gOptions.brightness = gDemoWork->saved.brightness;
-    gOptions.unk3D = gDemoWork->saved.unk3D;
+    gOptions.language = gDemoWork->saved.unk3D;
 }
 
 /* Draws the hard disk install screens: runs one of two draw steps, by the list's page, when the title screen is past
@@ -2364,8 +2364,8 @@ s32 SaveScreen_RunF2(void);
 void Title_SaveDemoOptionsF2(void);
 void step_options_menu(OptionTask *w, u16 pressed, u16 held);
 
-/* File 2's options screen: sets its work up from the task (keeping the option unk3D and picking itemCount and extended
-   by flag 0x52 and D_003137B1), runs it (step_options_menu), then leaves, through Card_SetUpScreenF2 when
+/* File 2's options screen: sets its work up from the task (keeping the option language and picking itemCount and
+   extended by flag 0x52 and D_003137B1), runs it (step_options_menu), then leaves, through Card_SetUpScreenF2 when
       gOptionsUnsaved
    is set; the background scrolls meanwhile.
    File 2 only. */
@@ -2395,8 +2395,8 @@ void Options_RunScreen(OptionTask *w) {
         OPT->unk2C = w->unk28;
         OPT->unk30 = w->unk2C;
         OPT->unk34 = w->unk30;
-        OPT->unk194 = gOptions.unk3D;
-        OPT->unk190 = gOptions.unk3D;
+        OPT->unk194 = gOptions.language;
+        OPT->unk190 = gOptions.language;
         load_font_and_start_text_list(7);
         if (disabled_feature_query_zero(0x52) != 0) {
             OPT->itemCount = 6;
@@ -4823,10 +4823,10 @@ void draw_screen_pieces(void);
 void func_0055BC70(u8 *task) {
     ScreenWork *w = D_0024B080;
 
-    w->held = D_003063E8[0];
+    w->held = gMenuPadHeld[0];
     w->pressed = gMenuPad[0];
     /* match: the repeat word is read as 16 bits */
-    w->nav = (u16)D_003063F8[0] | w->pressed;
+    w->nav = (u16)gMenuPadRepeat[0] | w->pressed;
     switch (w->step) {
     default:
         return;

@@ -26,7 +26,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 |---|---|
 | `TitleNotice_Run` | One frame of a notice dialogue over the title picture: after 10 frames it waits for the player to accept it (is_confirm_pressed) or to cancel it |
 | `NetFile_RunScreen` | The settings file screen of File 1's network start, one step a frame: looks for the network settings file on the memory card; when it is there, asks whether to ... |
-| `ConnError_Show` | One frame of the connection error message: after 20 frames it puts up the dialogue box and shows the message for the error code in D_0031F86F (-2, -3, -5 and ... |
+| `ConnError_Show` | One frame of the connection error message: after 20 frames it puts up the dialogue box and shows the message for the error code in gConnErrorKind (-2, -3, -5 ... |
 
 ### [cnf_work_f2.c](cnf_work_f2.c)
 
@@ -47,7 +47,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `CnfWork_OpenStartPage` | Mode 0x23: opens KDDI's start page (CRS-top.jsp, the address at f2_D_005FCFE0) in the web browser and waits for the browser to finish |
 | `CnfWork_RunLobby` | Mode 0x25: after the unk2 frames' wait, clears the settings work (clr_set_work) and runs the lobby, returning Lobby_RunFrame's answer each frame: 1 ends the ... |
 | `NetFront_ModeLeave` | Modes 0x28, 0x2A and 0x2B: leaves the front end |
-| `CnfWork_ShowConnectError` | The connection error page: after 20 frames shows the error dialog with the message for the network library's error code (D_0031F86F); the page closes after ... |
+| `CnfWork_ShowConnectError` | The connection error page: after 20 frames shows the error dialog with the message for the network library's error code (gConnErrorKind); the page closes after ... |
 | `CnfWork_SetupCardJob` | Sets the front end up for a memory card job: clears the card job's state, keeps the job's kind (only kind 0 is run by CnfWork_RunCardJob), and points the ... |
 | `CnfWork_RunCardJob` | One frame of the memory card job: for kind 0, starts loading the card icon, then runs the card steps (CnfWork_RunCardSteps: the card checks, and taking the ... |
 | `CnfWork_RunCardSteps` | The memory card steps of the front end's card job, one step a frame (cardStep): reads the network settings file from the card (steps 0 and 1 start and check ... |
@@ -76,7 +76,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `Lobby_ReadLobbyJoinedUsers` | Joined users of a lobby from its table entry (n - 1) |
 | `_cnet_RecvFromLbs_BothLobbyJoinUser` | The server tells how many users a lobby has |
 | `Cnet_GetLobbyStatusAt` | A lobby's status from its table entry (n - 1) |
-| `func_0055A310` | Copies out a lobby's explanation text |
+| `Lobby_CopyExplanation` | Copies out a lobby's explanation text |
 | `_cnet_RecvFromLbs_AnswerRoomNumOfRoom` | The server answers with the number of rooms |
 | `Lobby_ReadRoomJoinedUsers` | Joined users of a room from its table entry (n - 1) |
 | `_cnet_RecvFromLbs_BothRoomJoinUser` | The server tells how many users a room has |
@@ -385,7 +385,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | Function | What it does |
 |---|---|
 | `cnLbc_Set_NgServerId` | Notes the server of this connection as tried, so it is not chosen again; at most 10 are kept |
-| `func_005BC990` | Starts the lobby over: clears the lobby's work and goes to lobby screen 3, the screen that connects to the lobby server again (LobbyServer_ConnectStep in File ... |
+| `Lobby_StartOver` | Starts the lobby over: clears the lobby's work and goes to lobby screen 3, the screen that connects to the lobby server again (LobbyServer_ConnectStep in File ... |
 
 ### [lb_cli.c](lb_cli.c)
 
@@ -551,7 +551,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | Function | What it does |
 |---|---|
 | `Download_TakeFiles` | Copies the files already received into one buffer |
-| `copy_lobby_halfword` | Copies a halfword of the lobby work to D_006294A2 |
+| `copy_lobby_halfword` | Copies a halfword of the lobby work to gAnnexPlayerCount |
 | `Cnet_SendConnPair` | Reads the connection pair from the reply, sends it back and asks for the next step |
 | `Cnet_TakeEcho` | Takes the server's echo, as Monster Hunter's network library does, then answers it |
 | `_cnet_RecvFromLbs_AnswerBillEstimate` | Does nothing: an empty function the game keeps |

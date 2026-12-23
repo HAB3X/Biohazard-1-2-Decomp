@@ -47,7 +47,7 @@ extern void (*jtbl_00709270[])(Thing *);
 extern s32 D_0023C024;
 extern s16 D_00709540[];
 
-void func_006D36F0(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
+void Enemy_StartMotionForSet(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
 void Enemy_RecoverFromHit(Thing *t);
 s32 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
 
@@ -131,10 +131,10 @@ void Enemy_StepHitReaction(Thing *t) {
         if (D_00709540[0] == (u16)t->layers[0].motion && !(t->layers[0].frame < 40.0f)) {
             t->rot[1] += (s16)0x8000;
             flmatInit33((f32 *)(FIELD(t->model, u8 *, 0x824) + 0x40));
-            func_006D36F0(t, D_0023B3C8[t->hitWhere & 7], 0, 0.0f, 10.0f);
+            Enemy_StartMotionForSet(t, D_0023B3C8[t->hitWhere & 7], 0, 0.0f, 10.0f);
             break;
         }
-        func_006D36F0(t, D_0023B3C0[t->hitWhere & 7], 0, 0.0f, 20.0f);
+        Enemy_StartMotionForSet(t, D_0023B3C0[t->hitWhere & 7], 0, 0.0f, 20.0f);
         if (t->act[2] == 0xFF) {
             t->tellOthers = 0x3E;
         }

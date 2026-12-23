@@ -16,7 +16,7 @@
 #include "game.h"
 #include "game_rooms_decls.h"
 
-extern u8 D_006F75E0[4][8][8];  /* per difficulty and kind: timers to pick from */
+extern u8 gSetTimerByDifficulty[4][8][8];  /* per difficulty and kind: timers to pick from */
 void Player_CountHit(DrawObjFull *p);
 s32 Enemy_AddKnockDown(Thing *t);
 u8 Nav_NeighbourToward(f32 *route, f32 *pos, s8 from, s32 a, s8 group, s16 ang);
@@ -276,5 +276,5 @@ s32 Enemy_FindNextRouteDoorPose(DrawObjFull *o, s8 *edge, s16 *frame, Vec3 *pos)
 void Enemy_StartSetTimerByDifficulty(Thing *t, u8 kind) {
     u8 r = random_number(1) & 7;
 
-    gEnemySetTimer[t->set] = D_006F75E0[gGameDifficulty[0] & 3][kind][r];
+    gEnemySetTimer[t->set] = gSetTimerByDifficulty[gGameDifficulty[0] & 3][kind][r];
 }

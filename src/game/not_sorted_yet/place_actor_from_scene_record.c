@@ -120,7 +120,7 @@ typedef struct ListedModel {
     f32 param[3];           /* 0x214 */
 } ListedModel;
 
-extern ListedModel *D_0023BDDC;
+extern ListedModel *gRoomModelList;
 
 /* The puzzle lift job: raises or lowers the room's models (up when args[2] is set) by `offset`. */
 
@@ -131,7 +131,7 @@ u8 Char_IsOutOfGame(DrawObjFull *o, s32 a);
 #define LIFT_LIST_MODELS(job) \
     do { \
         LiftedModel *m_; \
-        m_ = (LiftedModel *)D_0023BDDC; \
+        m_ = (LiftedModel *)gRoomModelList; \
         while (m_ != NULL) { \
             if (m_->kind == 0x1A) { \
                 m_ = m_->next; \

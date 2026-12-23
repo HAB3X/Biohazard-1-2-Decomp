@@ -28,6 +28,7 @@
 #include "actor_step.h"
 #include "regis_licker.h"
 #include "enums/act_zombie.h"
+#include "zombie_decls.h"
 
 #define BIT(a, n) ((a)[(n) >> 5] & (1 << ((n) & 0x1F)))
 
@@ -128,7 +129,9 @@ void Enemy_PickRoutePoint(void *pos, s32 a, s32 c) {
 /* The zombie's frame: it keeps its old position and angles, looks at its target, answers a hit, runs the function
    of its current action, moves, applies pushes and tells the other players what it did; a zombie whose enemy set is
    in another room goes to its out-of-room action.
-   File 1 only. */
+   File 2 only counts water over floor kind 2, runs func_00688440 after the action (with 1 while moving) and uses its
+   own tables.
+   Both games. */
 void Zombie_Update(Thing *t) {
     f32 p[3];
     u8 kind;
@@ -151,7 +154,7 @@ void Zombie_Update(Thing *t) {
     *(Vec3f *)p = *(Vec3f *)t->pos;
     p[1] += 200.0f;
     Coll_GetFloorHeight(p, &kind, 0x81);
-    if (kind == 0x81) {
+    if (kind == 0x81 && VER(1, t->floorKind == 2)) { /* File 2 also wants floor kind 2 */
         t->standsInWater = 1;
     } else {
         t->standsInWater = 0;
@@ -173,18 +176,30 @@ void Zombie_Update(Thing *t) {
     if (t->unk4 == 6) {
         t->enemyFlags |= 0x10;
     }
+#ifdef VERSION_F2
+    D_00726530[t->act[0]](t);
+    if (t->visible == 1) {
+        Zone_CheckFloorSwitches(t);
+    }
+    if (t->act[0] == ZOMBIE_ACT_MOVE) {
+        func_00688440(t, 1);
+    } else {
+        func_00688440(t, 0);
+    }
+#else
     D_006E49E0[t->act[0]](t);
     if (t->visible == 1) {
         Zone_CheckFloorSwitches(t);
     }
+#endif
     if (t->skipRootMotion == 0) {
         Char_RotatedDisplacement(t);
     }
     enqueue_work_pointer_with_tags2_7(t);
-    Enemy_RunKnockbacks(t, D_006E4C78, t->unkD1C);
+    Enemy_RunKnockbacks(t, VER(D_006E4C78, D_007267B8), t->unkD1C);
     Zombie_ApplyPushes(t);
     Enemy_SendChangedMessage(t, t->tellOthers);
-    Zombie_SendEventOnce(t);
+    VER(Zombie_SendEventOnce, Zombie_SendEventOnceF2)(t);
     if (t->act[0] != 0 && (t->act[0] != 5 || t->act[1] != 0x11) && gOptions.room != gEnemySets[t->set].room) {
         t->act[0] = 5;
         t->act[1] = 0x11;

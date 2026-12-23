@@ -16,6 +16,6 @@ s32 set_device_no(NetDevice *out, s32 vendor, s32 product, s32 unused, s32 statu
 s32 CnInetNetworkStatusCheck(void);
 s32 mcsls_move(void);
 s32 InetConnectStart(void);
-extern s8 D_0031F841[];
+extern s8 gNetSelfIndex[];
 
 #endif

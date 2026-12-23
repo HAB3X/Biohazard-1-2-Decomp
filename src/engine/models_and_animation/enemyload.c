@@ -882,7 +882,7 @@ void reconcile_enemy_asset_caches(void) {
     memset(texs, 0xFF, sizeof(texs));
     memset(motions, 0xFF, sizeof(motions));
     collect_enemy_cache_ids(models, texs, (u16 *)motions);
-    if (gGame.unk28 != 1) {
+    if (gGame.msgPlaying != 1) {
         for (g = 0; g < 2; g++) {
             if (D_0048AC10.type[g] == 0xFFFF) {
                 continue;
@@ -942,7 +942,7 @@ void reconcile_enemy_asset_caches(void) {
         }
     }
     flCompact();
-    if (gGame.unk28 != 1) {
+    if (gGame.msgPlaying != 1) {
         set_current_asset_registry_key(0x1200);
         set_model_load_render_state();
         for (g = 0; g < 2; g++) {

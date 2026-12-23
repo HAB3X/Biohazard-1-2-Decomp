@@ -60,7 +60,7 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 | `get_results_note_text` | Note k (below NOTES), decoded into the work's buffer |
 | `draw_single_sprites` | Draws n sprites with their pictures (D_0083A2A0), tinted color (opaque: the other blend); as GAME.BIN's ScreenSprites_Draw |
 | `draw_single_sprites_one_picture` | The same with one picture for all of them |
-| `find_single_picture_index` | The index of id in D_00358F00; 999 when it is not there (as GAME.BIN's NpcRecord_FindIndex) |
+| `find_single_picture_index` | The index of id in gNpcIdRecords; 999 when it is not there (as GAME.BIN's NpcRecord_FindIndex) |
 | `draw_animated_cursor` | The animated cursor: the next 32-pixel frame of picture 5 |
 
 Made by `tools/signs.py`.

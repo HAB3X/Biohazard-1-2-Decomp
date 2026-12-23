@@ -2,6 +2,7 @@
 /* Loading a character's model and textures: textures 0x1000 + 8 * kind (0x1100 for the high
    detail ones, unk54D == 1), models in gCharacterModelSlots[kind], what they hold in D_003BB520[kind]. */
 #include "common.h"
+#include "effect_data.h"
 #include "sce.h"
 #include "options.h"
 #include "object.h"
@@ -34,19 +35,7 @@ extern u8 *gTextureLoadBuffer;      /* the load buffer */
 extern char D_00238098[];   /* ".AMO" */
 extern char D_002380A0[];   /* ".AHI" */
 
-/* The room's effects model (ef%02d, textures 0x2000) and its effect table (efdata%02d.bin). */
-typedef struct {
-    u8 unk0[0x18];
-    Slot1468 *model;    /* 0x18 */
-    u8 *unk1C;          /* 0x1C: -> unk460 */
-    s32 unk20;
-    s32 unk24;
-    u8 unk28[0x60 - 0x28];
-    u8 data[0x400];     /* 0x60 */
-    u8 unk460[4];
-} EffectData;
 
-extern EffectData D_00363950;
 extern Slot1468 D_00389750;
 extern Slot1468 D_0039A3D0;
 void *texset_find_by_key(u8 group, u16 id);
@@ -377,9 +366,9 @@ void load_room_texture_list(u8 room, u8 a, u8 b) {
     u8 old;
 
     if (gOptions.useArchives == 0) {
-        old = D_0023BE2C;
-        D_0023BE2C = old ^ 1;
-        load_texture_list_file((room << 16) | (a << 8) | b, (D_0023BE2C << 7) + 0x1800);
+        old = gRoomAssetBank;
+        gRoomAssetBank = old ^ 1;
+        load_texture_list_file((room << 16) | (a << 8) | b, (gRoomAssetBank << 7) + 0x1800);
     }
 }
 
@@ -395,7 +384,7 @@ void load_room_objects(u8 room, u8 a, u8 b) {
         load_room_nbd_bundle(gOptions.scenario, gOptions.room, gOptions.roomVariant);
         return;
     }
-    set_current_asset_registry_key((D_0023BE2C << 7) + 0x1800);
+    set_current_asset_registry_key((gRoomAssetBank << 7) + 0x1800);
     m = &D_004700F0;
     m->buf = record_pool_reserve(0x80, 6);
     m->unk818 = NULL;
@@ -420,7 +409,7 @@ void load_room_effects(u8 room, u8 a, u8 b) {
     RoomEffects *e;
     Slot1468 *m;
 
-    set_current_asset_registry_key(D_0023BE2C * 0x30 + 0x2100);
+    set_current_asset_registry_key(gRoomAssetBank * 0x30 + 0x2100);
     flSetRenderState(0x15, 0);
     flSetRenderState(1, 0);
     flSetRenderState(0x12, 0);

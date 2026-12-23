@@ -344,19 +344,19 @@ f32 find_floor_with_local_scratch(const f32 *p, u8 *sub, s32 want) {
 }
 
 /* Coll_AddObjectTriangle: collision, add object triangle.
-   A new object triangle a, b, c with normal n (kind 0, flags 0x27), listed in D_0070E6D0; 0
+   A new object triangle a, b, c with normal n (kind 0, flags 0x27), listed in gObjectTriList; 0
    when all 31 are taken.
    File 1 only. */
 s32 Coll_AddObjectTriangle(f32 *a, f32 *b, f32 *c, f32 *n) {
     CollTri *t;
 
-    if (D_0023BEC4 >= 0x1F) {
+    if (gObjectTriCount >= 0x1F) {
         return 0;
     }
-    t = &D_0070E750[D_0023BEC4];
-    D_0070E6D0[D_0023BEC4] = (s32)t;
-    D_0023BEC4++;
-    D_0070E6D0[D_0023BEC4] = -1;
+    t = &gObjectTris[gObjectTriCount];
+    gObjectTriList[gObjectTriCount] = (s32)t;
+    gObjectTriCount++;
+    gObjectTriList[gObjectTriCount] = -1;
     t->info = 0x270000;
     *(Vec3f *)t->v[0] = *(Vec3f *)a;
     *(Vec3f *)t->v[1] = *(Vec3f *)b;
@@ -494,7 +494,7 @@ s32 Coll_SweepSphereContacts(f32 r, f32 *from, f32 *to, f32 *n, f32 *push, f32 *
             }
         }
     }
-    for (k = 0, t = D_0070E750; k < D_0023BEC4; k++, t++) {
+    for (k = 0, t = gObjectTris; k < gObjectTriCount; k++, t++) {
         if (!filter_collision_record_by_type_masks(t, want, skip, 0)) {
             continue;
         }

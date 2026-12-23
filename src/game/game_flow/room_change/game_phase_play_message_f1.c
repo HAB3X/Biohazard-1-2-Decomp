@@ -96,14 +96,14 @@ void GamePhase_PlayMessage(void) {
         if (g->unk29 != 0) {
             MsgPlay_End();
             g->unkA6 = 1;
-            g->unkA7 = 0;
+            g->ownCharOut = 0;
             gOptions.scenario = D_0035FFFB[0];
             route_session_op_810AC0_or_812B80();
             GamePhase_Enter(GAME_PHASE_SCENARIO_END);
             stop_pad0_vibration();
             break;
         }
-        if (g->unkA7 != 0) {
+        if (g->ownCharOut != 0) {
             MsgPlay_End();
             g->unkA6 = 1;
             g->unk29 = 1;

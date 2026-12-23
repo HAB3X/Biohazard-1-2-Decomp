@@ -14,7 +14,7 @@ typedef struct {
     u8 to;          /* 0x8: the player it is for */
 } AnswerTimeMsg;
 extern char D_008246E8[];
-extern s16 D_0023BBA0;
+extern s16 gRandomSeed;
 extern u8 D_0023BB28;
 void unpack_bundled_messages();
 void apply_addressed_peer_actor_transform();

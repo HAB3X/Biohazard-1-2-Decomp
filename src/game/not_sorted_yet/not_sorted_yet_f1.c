@@ -1151,7 +1151,7 @@ typedef struct {
     s16 digit[4];           /* 0x14 */
 } DigitEntry;
 
-extern u32 D_003063F8[];        /* the buttons pressed this frame */
+extern u32 gMenuPadRepeat[];        /* the buttons pressed this frame */
 extern u32 gMenuPad[];        /* the buttons pressed, with repeat */
 extern u32 D_0048C020[];        /* the confirm and cancel buttons */
 extern u8 *D_0070E2A4[];
@@ -1172,13 +1172,13 @@ static void CodeEntry_EditDigitsWithRedraw(DigitEntry *j, s32 max, s32 cancelSte
                                            void (*redraw)(DigitEntry *)) {
     s16 *digit;
 
-    if (D_003063F8[0] & 0xF) {
+    if (gMenuPadRepeat[0] & 0xF) {
         play_bank_sound_default(0xB, 0);
     }
-    if (D_003063F8[0] & 1) {
+    if (gMenuPadRepeat[0] & 1) {
         digit = &j->digit[j->cursor];
         *digit = *digit >= (s16)max ? 0 : *digit + 1;
-    } else if (D_003063F8[0] & 2) {
+    } else if (gMenuPadRepeat[0] & 2) {
         digit = &j->digit[j->cursor];
         *digit = *digit <= 0 ? (s16)max : *digit - 1;
     } else if (gMenuPad[0] & 4) {
@@ -1200,12 +1200,12 @@ static void CodeEntry_EditDigitsWithRedraw(DigitEntry *j, s32 max, s32 cancelSte
 /* The same as CodeEntry_EditDigitsWithRedraw, redrawing with CodeEntry_RedrawLine.
    File 1 only. */
 void CodeEntry_EditDigitsAndRedrawLine(DigitEntry *j, s32 max, s32 cancelStep, s32 msg) {
-    if (D_003063F8[0] & 0xF) {
+    if (gMenuPadRepeat[0] & 0xF) {
         play_bank_sound_default(0xB, 0);
     }
-    if (D_003063F8[0] & 1) {
+    if (gMenuPadRepeat[0] & 1) {
         j->digit[j->cursor] = j->digit[j->cursor] >= (s16)max ? 0 : j->digit[j->cursor] + 1;
-    } else if (D_003063F8[0] & 2) {
+    } else if (gMenuPadRepeat[0] & 2) {
         j->digit[j->cursor] = j->digit[j->cursor] > 0 ? j->digit[j->cursor] - 1 : (s16)max;
     } else if (gMenuPad[0] & 4) {
         j->cursor = j->cursor <= 0 ? 0 : j->cursor - 1;
@@ -1228,13 +1228,13 @@ void CodeEntry_EditDigitsAndRedrawLine(DigitEntry *j, s32 max, s32 cancelStep, s
 void CodeEntry_EditDigitsAndWriteGlyphs(DigitEntry *j, s32 max, s32 cancelStep, s32 msg) {
     s16 *digit;
 
-    if (D_003063F8[0] & 0xF) {
+    if (gMenuPadRepeat[0] & 0xF) {
         play_bank_sound_default(0xB, 0);
     }
-    if (D_003063F8[0] & 1) {
+    if (gMenuPadRepeat[0] & 1) {
         digit = &j->digit[j->cursor];
         *digit = *digit >= (s16)max ? 0 : *digit + 1;
-    } else if (D_003063F8[0] & 2) {
+    } else if (gMenuPadRepeat[0] & 2) {
         digit = &j->digit[j->cursor];
         *digit = *digit <= 0 ? (s16)max : *digit - 1;
     } else if (gMenuPad[0] & 4) {

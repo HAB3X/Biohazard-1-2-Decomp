@@ -703,7 +703,7 @@ void Talk_UpdateChar(DrawObjFull *p) {
 
     if (p->type == ACTOR_TYPE_PLAYER) {
         if (gGame.playerNo == p->kind) {
-            if (gGame.unkA7 != 0) {
+            if (gGame.ownCharOut != 0) {
                 return;
             }
             p->talkWait--;

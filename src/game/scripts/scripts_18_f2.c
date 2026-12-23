@@ -15,7 +15,7 @@
 #include "game_scripts_f2_decls.h"
 
 extern u8 gFrameStep;
-void func_006D36F0(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
+void Enemy_StartMotionForSet(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 void Thanatos_SetMotion(ActorF2 *a, s32 motion, u8 set, f32 start, f32 blend);
 
 /* match: an identity inline, so that the divisor is read first, as in the original.
@@ -74,14 +74,14 @@ void Enemy_StepReturnToPost(ActorF2 *a) {
         a->unkCD8 = a->unkCD8 / Identity_S16(a->unkCD4);
         if (a->unkCE2 != 0) {
             if (a->unkBD2 != 0) {
-                func_006D36F0(a, 4, 0, 0.0f, 10.0f);
+                Enemy_StartMotionForSet(a, 4, 0, 0.0f, 10.0f);
             } else {
                 Thanatos_SetMotion(a, 4, 0, 0.0f, 10.0f);
             }
             Actor_SetTrackRestartMarks(a);
         } else {
             if (a->unkBD2 != 0) {
-                func_006D36F0(a, 3, 0, 0.0f, 10.0f);
+                Enemy_StartMotionForSet(a, 3, 0, 0.0f, 10.0f);
             } else {
                 Thanatos_SetMotion(a, 3, 0, 0.0f, 10.0f);
             }

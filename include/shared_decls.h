@@ -9,7 +9,7 @@ extern f32 D_00239CDC;
 extern f32 D_00239CF0;
 extern s8 D_0023BD84;
 extern s8 D_0023BD85;
-extern u8 D_0023BE2C;
+extern u8 gRoomAssetBank;
 extern s32 D_0024B544;
 extern s32 D_00281DC0[];
 extern u8 D_002F88B6[];

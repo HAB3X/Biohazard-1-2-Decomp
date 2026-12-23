@@ -20,13 +20,13 @@ f32 Angle_SinEighthTurns(u8 a) {
 /* sin of a 16-bit angle.
    File 2 only. */
 f32 Angle_Sin16F2(u16 a) {
-    return flSin(D_00249134 * (u32)a);
+    return flSin(kAngleToRadians * (u32)a);
 }
 
 /* cos of a 16-bit angle (as Angle_Cos16).
    File 2 only. */
 f32 Angle_Cos16F2(u16 a) {
-    return flCos(D_00249134 * (u32)a);
+    return flCos(kAngleToRadians * (u32)a);
 }
 
 /* Rotates m by three 16-bit angles (File 2's copy of Mtx_RotAnglesZYX).

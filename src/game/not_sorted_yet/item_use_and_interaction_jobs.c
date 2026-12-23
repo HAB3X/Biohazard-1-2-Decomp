@@ -186,8 +186,8 @@ typedef struct PoolRecB {
     u8 active;          /* 0x0C */
 } PoolRecB;
 
-extern PoolRecA *D_0023BDA8;
-extern PoolRecA *D_0023BDAC;
+extern PoolRecA *gShotLast;
+extern PoolRecA *gShotFirst;
 extern PoolRecA *gFreeShotStack[];
 extern s16 D_0023BD98;
 extern PoolRecB *D_0023BD9C;
@@ -216,7 +216,7 @@ typedef struct CodeInput {
     s16 digit[4];               /* 0x14 */
 } CodeInput;
 
-extern u32 D_003063F8[];        /* directions pressed, repeating while held */
+extern u32 gMenuPadRepeat[];        /* directions pressed, repeating while held */
 extern s32 gMenuPad[];        /* directions pressed this frame */
 extern s32 D_0048C020[];        /* buttons pressed this frame */
 extern u8 *D_0070E2A4[];        /* the line showing the code */
@@ -401,7 +401,7 @@ void Material_AnimateFrames(DrawObjFull *o) {
                 *a = FIELD(o, u8, 0x13D);
             }
             row = gMaterials + D_0038E77C[FIELD(o, u8, 0x13B)] * 0x4C;
-            v = rescache_lookup_current((D_0023BE2C << 7) + 0x1800 + *a);
+            v = rescache_lookup_current((gRoomAssetBank << 7) + 0x1800 + *a);
             if (v != 0) {
                 FIELD(row, s32, 0x44) = v;
             }
@@ -497,23 +497,23 @@ s32 Shot_Free(PoolRecA *n) {
     n->active = 0;
     gFreeShotStack[gFreeShotCount] = n;
     gFreeShotCount++;
-    if (D_0023BDAC == n) {
+    if (gShotFirst == n) {
         if (n->next == NULL) {
-            D_0023BDA8 = NULL;
-            D_0023BDAC = NULL;
+            gShotLast = NULL;
+            gShotFirst = NULL;
         } else {
             n->next->prev = NULL;
-            D_0023BDAC = n->next;
+            gShotFirst = n->next;
         }
         return 1;
     }
-    if (D_0023BDA8 == n) {
+    if (gShotLast == n) {
         if (n->prev == NULL) {
-            D_0023BDA8 = NULL;
-            D_0023BDAC = NULL;
+            gShotLast = NULL;
+            gShotFirst = NULL;
         } else {
             n->prev->next = NULL;
-            D_0023BDA8 = n->prev;
+            gShotLast = n->prev;
         }
         return 1;
     }
@@ -1338,12 +1338,12 @@ void Enemy_AlignToFloorByType(Thing *t) {
    under a message.
    Both games. */
 void CodeInput_EditDigits(CodeInput *e, s16 max, s8 back, s32 msg) {
-    if ((D_003063F8[0] & 3) || (gMenuPad[0] & 0xC)) {
+    if ((gMenuPadRepeat[0] & 3) || (gMenuPad[0] & 0xC)) {
         play_bank_sound_default(0xB, 0);
     }
-    if (D_003063F8[0] & 1) {
+    if (gMenuPadRepeat[0] & 1) {
         e->digit[e->cursor] = e->digit[e->cursor] < max ? e->digit[e->cursor] + 1 : 0;
-    } else if (D_003063F8[0] & 2) {
+    } else if (gMenuPadRepeat[0] & 2) {
         e->digit[e->cursor] = e->digit[e->cursor] > 0 ? e->digit[e->cursor] - 1 : max;
     } else if (gMenuPad[0] & 4) {
         e->cursor = e->cursor > 0 ? e->cursor - 1 : 0;
@@ -1693,6 +1693,85 @@ u8 trace_contact_surface(f32 *from, f32 *to, f32 *hit, Mat44 *basis) {
     return result;
 }
 
+#ifdef VERSION_F1
+/* Makes the contact effect of a kind (1 to 12; none for 0, 9 or above 12) at pos, following m: plain effects 0, 0x84
+   or 0x2A, effect 0x66 or (at a random size of 1 to 1.5) 0x73 that last 15, effect 0x78 at a random size, the
+   delayed sample effect, o's effect group for the weapon that hit it, the bursts of 0x72 to 0x75, the 0x8F cloud, or
+   three effects 0 within 16 of pos.
+   match: the pointers to p.y and p.z are set before the loop of kind 12.
+   File 1 only. */
+void Effect_SpawnContactByKind(DrawObjFull *o, Mat44 *m, f32 *pos, s32 kind) {
+    Vec3 p;
+    s32 i;
+    f32 *py;
+    f32 *pz;
+    Obj250L *e;
+    f32 s;
+
+    switch (kind) {
+    case 0:
+        break;
+    case 1:
+        Effect_SpawnStandard(m, pos, 0, 0, -1, 0x1A193);
+        return;
+    case 2:
+        if ((e = Effect_Spawn(m, pos, 0, 0x66, 0, 0x1A193, Effect_UpdateSimple)) != NULL) {
+            e->unk23E = 0x20;
+            e->unkEC = 15.0f;
+        }
+        break;
+    case 3:
+        create_delayed_sample_effect(m, pos, 0);
+        break;
+    case 4:
+        Effect_SpawnStandard(m, pos, 0, 0x84, 0, 0x1A193);
+        break;
+    case 5:
+        Effect_Spawn(m, pos, 0, 0x78, 0, 0x1A193, Effect_UpdateWithRandomScale);
+        break;
+    case 6:
+        if (o != NULL) {
+            spawn_contact_style_effect_group_with_special_resources_and_mutable_position_candidate(o, (f32 *)m,
+                (Vec3 *)pos, o->hitWeapon);
+        }
+        break;
+    case 7:
+        Effect_SpawnBurst72To75(o, m, pos);
+        break;
+    case 8:
+        e = Effect_Spawn(m, pos, 0, 0x73, 0, 0x1A193, Effect_UpdateSimple);
+        if (e != NULL) {
+            s = (f32)(random_number(1) % 6 + 10) / 10.0f;
+            e->velocity[2] = s;
+            e->velocity[1] = s;
+            e->velocity[0] = s;
+            e->unk23E = 0x24;
+            e->unkEC = 15.0f;
+        }
+        break;
+    case 9:
+        break;
+    case 10:
+        spawn_category_selected_effect8f_and_seeded90_cloud_candidate(o, m, pos);
+        break;
+    case 12:
+        i = 0;
+        py = &p.y;
+        pz = &p.z;
+        for (; i < 3; i++) {
+            p.x = (pos[0] + (f32)(random_number(1) & 0x1F)) - 16.0f;
+            *py = (pos[1] + (f32)(random_number(1) & 0x1F)) - 16.0f;
+            *pz = (pos[2] + (f32)(random_number(1) & 0x1F)) - 16.0f;
+            Effect_SpawnStandard(m, &p.x, 0, 0, -1, 0x1A193);
+        }
+        break;
+    case 11:
+        Effect_SpawnStandard(m, pos, 0, 0x2A, -1, 0x1A193);
+        break;
+    }
+}
+#endif
+
 /* Makes one hidden effect of kind 23 for each player's character.
    Both games. */
 void Effect_NewHiddenPerPlayer(void) {
@@ -1716,6 +1795,90 @@ void Effect_NewHiddenPerPlayer(void) {
         }
     }
 }
+
+#ifdef VERSION_F1
+/* The debris an alpha hunter brings down as it drops into the room: effect 0x7D 100 units above it after a delay,
+   and 8 pieces of 0x7E, each 120 units above it give or take 32, that wait 30 to 37 frames, then tumble out and
+   fall (Effect_UpdateTumblingFragment).
+   File 1 only. */
+void Effect_SpawnCeilingDebris(DrawObjFull *o) {
+    Obj250L *e;
+    s32 n;
+    f32 at[3];
+
+    at[0] = o->pos[0];
+    at[1] = 100.0f + o->pos[1];
+    at[2] = o->pos[2];
+    if ((e = Effect_Spawn(NULL, at, 0xC, 0x7D, 0, 0x1A193, Effect_UpdateDelayed)) != NULL) {
+        e->timer0 = 0;
+        e->unkF0 = 80.0f;
+    }
+    n = 8;
+    do {
+        if ((e = Effect_AllocForId(0x7E)) != NULL) {
+            PieceView *v = (PieceView *)e;
+
+            Effect_SelectVariant(e, 0x7E, 0);
+            e->active = 1;
+            e->visible = 0;
+            e->update = Effect_UpdateTumblingFragment;
+            e->draw = D_00341EB0;
+            e->kind = 0x24;
+            e->mtx = NULL;
+            e->flags = 0x8193;
+            e->unk1F4 = &D_00363950;
+            e->unk30 = 0;
+            e->pos.x = o->pos[0] + (f32)(random_number(1) & 0x3F) - 32.0f;
+            e->pos.y = 120.0f + (o->pos[1] + (f32)(random_number(1) & 0x3F) - 32.0f);
+            e->pos.z = o->pos[2] + (f32)(random_number(1) & 0x3F) - 32.0f;
+            v->vel[1] = 3.0f + (f32)(random_number(1) & 3);
+            v->vel[2] = (f32)(random_number(1) & 0x3F) / 10.0f;
+            v->acc[1] = D_00239D20;
+            e->timer0 = (random_number(1) & 7) + 0x1E;
+            e->timer3 = 3;
+            e->unkF0 = D_00239E40;
+        }
+    } while (--n != 0 && e != NULL);
+}
+#endif
+
+#ifdef VERSION_F1
+/* A door breaking: on the room model's matrix, effect 0x54 at D_006D7DE0 (turned with it), effect 0x52 100 up with
+   its sound 0xBC there, and ten pieces of effect 0x53 at random places in front of it, each starting at a random
+   time.
+   match: the pointers to at.y and at.z, and the locals in this order, give the original's registers.
+   File 1 only. */
+void Effect_SpawnDoorBreak(u8 model) {
+    Vec3 at = D_006D7DE0;
+    Mat44 *pose;
+    Obj250L *e;
+    s32 i;
+    f32 *py;
+    f32 *pz;
+
+    pose = &D_00470090.partMtx[model];
+    flvecApplyMat33_2(&at.x, pose->m[0]);
+    Effect_Spawn(pose, &at.x, 0, 0x54, 0, 0x1A193, Eff_StepFacingParts);
+    py = &at.y;
+    *py = 100.0f;
+    Effect_SpawnStandard(pose, &at.x, 1, 0x52, 0, 0x1A193);
+    pz = &at.z;
+    at.x += pose->m[3][0];
+    *py += pose->m[3][1];
+    *pz += pose->m[3][2];
+    request_bank2_sound_remapped(&at.x, 0xBC);
+    for (i = 0; i < 10; i++) {
+        at.x = random_number(1) % 100;
+        *py = random_number(1) % 200;
+        *pz = random_number(1) % 100 - 30;
+        flvecApplyMat33_2(&at.x, pose->m[0]);
+        e = Effect_SpawnStandard(pose, &at.x, 0, 0x53, 0, 0x1A193);
+        if (e != NULL) {
+            e->timer0 = random_number(1) & 0xF;
+        }
+    }
+}
+#endif
 
 /* NOT USED BY FILE 2: its own is in game/not_sorted_yet/not_sorted_yet_f2.c. */
 /* Makes effect number id on a matrix at an offset (or at its middle) and sets its counter.

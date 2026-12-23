@@ -30,7 +30,7 @@ extern u8 D_0062E231[], f2_D_0062E239[], f2_D_0062E23C[], D_0062E680[], D_0062E6
 extern s8 gNetFront[], gNetFrontStep[], gNetFrontStep2[], gNetFrontStep3[], gNetFrontStep4[];
 extern u16 D_0062E682[], D_0062E684[];
 extern u8 D_0062E765[], D_0062E767[];
-extern s32 D_0062E76C[], D_0062E770[], D_0062EB80[];
+extern s32 D_0062E76C[], D_0062E770[], gRoomRestTime[];
 extern s32 gNetPad[], D_0062DCD8[], D_0062DCE0[];
 
 #endif

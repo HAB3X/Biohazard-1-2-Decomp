@@ -160,9 +160,9 @@ typedef struct {
     f32 dropY;
 } CrowDropView;
 
-/* Step 7 of the hurt action: plays motion 0x13, and from its frame 16 falls (speed 8 down, gravity D_00239E48) to the
-   floor straight below, or 2000 below its ground when nothing is there (timer1 says which). It lands with motions 0x14
-   and 0x17 and goes to action 4.
+/* Step 7 of the hurt action: plays motion 0x13, and from its frame 16 falls (speed 8 down, gravity kMinusOnePointEight)
+   to the floor straight below, or 2000 below its ground when nothing is there (timer1 says which). It lands with
+   motions 0x14 and 0x17 and goes to action 4.
    File 1 only. */
 void Crow_DropToFloorAfterHit(Thing *t) {
     CrowWork *cw = (CrowWork *)t;
@@ -180,7 +180,7 @@ void Crow_DropToFloorAfterHit(Thing *t) {
         Actor_AdvanceMotionTracks((DrawObjFull *)t, 1.0f);
         if (!(t->motionTracks[0].frame < 16.0f)) {
             t->act[2]++;
-            SetVector((Vec3 *)&cw->speedX, 0.0f, D_00239E48, 0.0f);
+            SetVector((Vec3 *)&cw->speedX, 0.0f, kMinusOnePointEight, 0.0f);
             SetVector((Vec3 *)t->accel, 0.0f, -8.0f, 0.0f);
             to[1] = -2000.0f;
             to[0] = 0.0f;

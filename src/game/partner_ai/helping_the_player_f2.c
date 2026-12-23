@@ -247,7 +247,7 @@ u8 pick_partner_item_for_request(DrawObjFull *o, u8 item, u8 *out) {
 s32 run_partner_bring_item_step(DrawObjFull *o) {
     s32 wait = 0;
     DrawObjFull *lead = gPlayers;
-    f32 dist = D_00386110[o->kind][lead->kind].dist;
+    f32 dist = gCharRelations[o->kind][lead->kind].dist;
     Vec3 pos;
     s32 place;
 

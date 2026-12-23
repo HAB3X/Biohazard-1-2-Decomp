@@ -14,7 +14,7 @@ void NetFront_ResetBackground(u8 *);
 extern u8 gLobbyFloor[];
 extern NetPlazaInfo PlazaInfo[];
 void *strncpy(void *dst, const void *src, u32 n);
-extern s32 D_0062EB84[], D_0062EB88[], D_0062EB80[];
+extern s32 D_0062EB84[], D_0062EB88[], gRoomRestTime[];
 extern u8 D_0062EB7D[], D_0062EB7F[];
 extern s8 gNetFront[], gNetFrontStep[], gNetFrontStep2[], gNetFrontStep3[], gNetFrontStep4[];
 extern u16 D_0062E682[], D_0062E684[];

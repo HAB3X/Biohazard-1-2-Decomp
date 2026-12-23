@@ -19,12 +19,12 @@
 
 /* SUBMAIN.BIN: setting up the in-game screen. */
 
-extern u32 D_0023BCD4;           /* drop shadows queued this frame (D_0035C8D0) */
+extern u32 gShadowQueueCount;           /* drop shadows queued this frame (gShadowQueue) */
 
 /* Clears the count of drop shadows queued this frame.
    Both games. */
 void clear_shadow_queue(void) {
-    D_0023BCD4 = 0;
+    gShadowQueueCount = 0;
 }
 
 extern f32 D_00239D40;          /* 0.001 */
@@ -70,7 +70,7 @@ void Mtx_RotAnglesZYX(s32 rx, s32 ry, s32 rz, Mat44 *m) {
 #endif
 
 
-extern f32 D_00239E88;          /* (the least that counts) */
+extern f32 kEpsilon;          /* (the least that counts) */
 
 /* out = v with its tiny components set to 0.
    Both games. */
@@ -78,13 +78,13 @@ void Vec3_ZeroTinyParts(Vec3 *out, Vec3 *v) {
     out->x = v->x;
     out->y = v->y;
     out->z = v->z;
-    if (flAbs(v->x) < D_00239E88) {
+    if (flAbs(v->x) < kEpsilon) {
         out->x = 0.0f;
     }
-    if (flAbs(v->y) < D_00239E88) {
+    if (flAbs(v->y) < kEpsilon) {
         out->y = 0.0f;
     }
-    if (flAbs(v->z) < D_00239E88) {
+    if (flAbs(v->z) < kEpsilon) {
         out->z = 0.0f;
     }
 }
@@ -1344,8 +1344,8 @@ extern s16 D_0023BCE8;
 extern s16 D_0023BCEC;
 extern u32 D_0023BCF0;
 extern u32 D_0023BCF4;          /* the packet's start */
-extern u32 D_0023BCF8;          /* where the packet ends so far */
-extern EffectReq D_0035C8D0[];
+extern u32 gShadowPacketPos;          /* where the packet ends so far */
+extern EffectReq gShadowQueue[];
 extern f32 D_0035C8C0[4];
 extern u32 flSystemRenderOperation;
 
@@ -1363,12 +1363,12 @@ extern f32 D_003062C0[3];       /* (Scene) */
    File 1 only. */
 s32 queue_drop_shadow(void *obj) {
     compute_shadow_normals(obj);
-    if (D_0023BCD4 < 0x10) {
-        D_0035C8D0[D_0023BCD4].obj = (s32)obj;
-        D_0035C8D0[D_0023BCD4].x = D_003062C0[0];
-        D_0035C8D0[D_0023BCD4].y = D_003062C0[1];
-        D_0035C8D0[D_0023BCD4].z = D_003062C0[2];
-        D_0023BCD4++;
+    if (gShadowQueueCount < 0x10) {
+        gShadowQueue[gShadowQueueCount].obj = (s32)obj;
+        gShadowQueue[gShadowQueueCount].x = D_003062C0[0];
+        gShadowQueue[gShadowQueueCount].y = D_003062C0[1];
+        gShadowQueue[gShadowQueueCount].z = D_003062C0[2];
+        gShadowQueueCount++;
         return 1;
     }
     return 0;
@@ -1377,8 +1377,8 @@ s32 queue_drop_shadow(void *obj) {
 
 /* The drop shadows queued this frame, each drawn for its object at its point. */
 #define DRAW_EFFECT_REQS()                          \
-    for (i = 0; i < D_0023BCD4; i++) {              \
-        e = &D_0035C8D0[i];                         \
+    for (i = 0; i < gShadowQueueCount; i++) {              \
+        e = &gShadowQueue[i];                         \
         obj = e->obj;                               \
         if (obj != 0) {                             \
             e->obj = 0;                             \
@@ -1392,8 +1392,8 @@ s32 queue_drop_shadow(void *obj) {
 
 /* Ends the packet begun at start (a DMA tag, VIF NOPs and a GIF tag over what was added) and queues it. */
 #define SEND_EFFECT_PACKET()                                                            \
-    if (D_0023BCF4 < D_0023BCF8) {                                                      \
-        n = (s32)(D_0023BCF8 - D_0023BCF4) / 16 - 1;                                    \
+    if (D_0023BCF4 < gShadowPacketPos) {                                                      \
+        n = (s32)(gShadowPacketPos - D_0023BCF4) / 16 - 1;                                    \
         ((u64 *)D_0023BCF4)[0] = (u32)((n + 0x70000000) | 0x80000000);                  \
         ((u32 *)D_0023BCF4)[2] = 0x13000000;                                            \
         ((u32 *)D_0023BCF4)[3] = n | 0x50000000;                                        \
@@ -1423,19 +1423,19 @@ void Shadow_DrawQueued(void) {
             Movie_ClearSlots();
             return;
         }
-        if (gGame.state == 2 || D_0023BCD4 != 0) {
+        if (gGame.state == 2 || gShadowQueueCount != 0) {
             if (gGame.state != 4 || (u32)gGame.step > 1) {
                 flSetRenderState(0x63, 0x10000);
                 D_0023BCE8 = 0x1C0;
                 D_0023BCE4 = 0;
                 D_0023BCE0 = 0;
                 D_0023BCEC = flPs2State.width;
-                D_0023BCF8 = D_0023BCF0 = D_0023BCF4 = gOptions.workMemory + ((u32)D_0024B004 << 18);
+                gShadowPacketPos = D_0023BCF0 = D_0023BCF4 = gOptions.workMemory + ((u32)D_0024B004 << 18);
                 start = D_0023BCF4;
-                if (D_0023BCD4 != 0) {
+                if (gShadowQueueCount != 0) {
                     open_shadow_packet();
                     DRAW_EFFECT_REQS();
-                    D_0023BCD4 = 0;
+                    gShadowQueueCount = 0;
                     func_00348880(D_003062CC[0]);
                 } else if (gGame.state == 2) {
                     open_shadow_packet();
@@ -1444,7 +1444,7 @@ void Shadow_DrawQueued(void) {
                 SEND_EFFECT_PACKET();
             }
             D_0024B004 ^= 1;
-            D_0023BCD4 = 0;
+            gShadowQueueCount = 0;
         }
     }
 }
@@ -1467,12 +1467,12 @@ void Shadow_DrawQueued(void) {
     D_0023BCE0 = 0;
     D_0023BCEC = flPs2State.width;
     /* match: the shift unsigned, so unk4C is loaded first */
-    D_0023BCF8 = D_0023BCF0 = D_0023BCF4 = gOptions.workMemory + ((u32)flPs2State.dispBuffer << 18);
+    gShadowPacketPos = D_0023BCF0 = D_0023BCF4 = gOptions.workMemory + ((u32)flPs2State.dispBuffer << 18);
     start = D_0023BCF4;
-    if (D_0023BCD4 != 0) {
+    if (gShadowQueueCount != 0) {
         open_shadow_packet();
         DRAW_EFFECT_REQS();
-        D_0023BCD4 = 0;
+        gShadowQueueCount = 0;
         func_00348880(D_003062CC[0]);
     }
     SEND_EFFECT_PACKET();
@@ -1484,9 +1484,9 @@ extern u16 D_003065E6[];        /* a GS buffer's address (movie.c) */
 /* Writes one GS register (A+D data, then its number) at the end of the packet.
    Both games. */
 static inline void PutGsReg(u64 data, u64 reg) {
-    ((u64 *)D_0023BCF8)[0] = data;
-    ((u64 *)D_0023BCF8)[1] = reg;
-    D_0023BCF8 += 0x10;
+    ((u64 *)gShadowPacketPos)[0] = data;
+    ((u64 *)gShadowPacketPos)[1] = reg;
+    gShadowPacketPos += 0x10;
 }
 
 /* Opens the shadow packet (its two tags are filled by SEND_EFFECT_PACKET): draws into the buffer at
@@ -1504,7 +1504,7 @@ void open_shadow_packet(void) {
     }
 #endif
     w = flPs2State.width;
-    D_0023BCF8 += 0x20;
+    gShadowPacketPos += 0x20;
     PutGsReg(0, 0x45);                  /* DTHE */
     PutGsReg(1, 0x46);                  /* COLCLAMP */
     PutGsReg((u64)((u32)D_003065E6[0] >> 5) | ((u64)(w / 64) << 16) | (0xA << 24), 0x4C);  /* FRAME_1 */
@@ -1647,12 +1647,12 @@ s32 draw_drop_shadow(DrawObjFull *o) {
     D_0023BD10 = (u8 *)0x70003F40;
     D_0023BD00 = flPS2VIEWPROJ;
     D_0023BCD8 = 1;
-    ((u64 *)D_0023BCF8)[0] = 0x68 | ((u64)0x80 << 32);
-    ((u64 *)D_0023BCF8)[1] = 0x42;
-    D_0023BCF8 += 0x10;
-    ((u64 *)D_0023BCF8)[0] = 0x383838;
-    ((u64 *)D_0023BCF8)[1] = 1;
-    D_0023BCF8 += 0x10;
+    ((u64 *)gShadowPacketPos)[0] = 0x68 | ((u64)0x80 << 32);
+    ((u64 *)gShadowPacketPos)[1] = 0x42;
+    gShadowPacketPos += 0x10;
+    ((u64 *)gShadowPacketPos)[0] = 0x383838;
+    ((u64 *)gShadowPacketPos)[1] = 1;
+    gShadowPacketPos += 0x10;
     h = (*(ShadowModel **)&o->model)->bone[0]->world[3][1] - 200.0f;
     model = (ShadowModel **)&o->model;
     if (h == 0.0f) {

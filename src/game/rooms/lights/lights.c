@@ -56,7 +56,7 @@ typedef struct {
 } RoomGroups;
 
 extern s8 D_0023BF64;
-extern s8 D_0023BF60;
+extern s8 gLightSlotsUsed;
 extern RoomLight D_007131A0[64];
 extern RoomLight D_007123A0[64];     /* the second set (the two strongest light the characters) */
 extern u8 gRoomLights[0x80];
@@ -201,7 +201,7 @@ void Lights_Init(void) {
     memset(D_007131A0, 0, sizeof(D_007131A0));
     D_0023BF64 = 0;
     memset(D_007123A0, 0, sizeof(D_007123A0));
-    D_0023BF60 = 0;
+    gLightSlotsUsed = 0;
     D_0023BF5C = 0;
     memset(gRoomLights, 0, sizeof(gRoomLights));
     gSceneLights.unk328 = 0;
@@ -246,7 +246,7 @@ void publish_primary_scene_light_directions(void) {
             gSceneLights.a[i].w[15] = v[2];
         }
         if (gSceneLights.enable[i + 3] == 1) {
-            if ((gSceneLights.flags & 1) && gGame.unk28 == 0) {
+            if ((gSceneLights.flags & 1) && gGame.msgPlaying == 0) {
                 Vec3_Sub((Vec3 *)v, &gCamera.target, &gCamera.pos);
                 flvecNormalize((Vec3 *)v);
             } else {
@@ -534,7 +534,7 @@ RoomLight *Light_AllocSlot(void) {
     RoomLight *l;
     RoomLight *r = NULL;
 
-    if (D_0023BF60 >= 0x40) {
+    if (gLightSlotsUsed >= 0x40) {
         return r;
     }
     for (i = 0; i < 64; i++) {
@@ -542,7 +542,7 @@ RoomLight *Light_AllocSlot(void) {
         if (l->on == 0) {
             r = l;
             l->on = 1;
-            D_0023BF60++;
+            gLightSlotsUsed++;
             break;
         }
     }
@@ -552,12 +552,12 @@ RoomLight *Light_AllocSlot(void) {
 /* Frees a light of the second set; 1 when it was on.
    Both games. */
 s32 Light_FreeSlot(RoomLight *l) {
-    if (D_0023BF60 <= 0) {
+    if (gLightSlotsUsed <= 0) {
         return 0;
     }
     if (l != NULL && l->on != 0) {
         memset(l, 0, sizeof(RoomLight));
-        D_0023BF60--;
+        gLightSlotsUsed--;
         return 1;
     }
     return 0;

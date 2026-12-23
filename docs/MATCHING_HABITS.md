@@ -21,7 +21,7 @@ These four checks found more matches than any amount of rewriting. Do them first
 
 - **Look for C that exists already.** A finished copy of the function in the other game, or in another program of
   the same game, is the best draft: one park went from 9 words off to 0 in four tries that way. Overlays share code,
-  so the copy may be in any program. Then look for a Monster Hunter donor (`tools/donors.py --function NAME`,
+  so the copy may be in any program. Then look for a Monster Hunter or other Capcom donor (`tools/donors.py --function NAME`,
   `tools/port_twin.py`). Open a donor whose name is the same even when its score is low. *All compilers.*
 - **Read the real difference, not the count.** `try.py` compares word by word, so one missing instruction makes every
   later word differ. Line the two sides of `try.py -v` up with a diff (Python's `difflib` will do) before you judge

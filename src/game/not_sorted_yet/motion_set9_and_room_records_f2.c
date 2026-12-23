@@ -255,3 +255,50 @@ void TentacleTip_SetStepTimers(Thing *t) {
     }
     TentacleTip_PickStepVariant(t);
 }
+
+/* Answers a hit: takes the damage it was dealt and, when that kills the tip, marks its enemy set as dead, starts
+   the step of action 4 that suits how it was hit and what it was doing, and returns 1; otherwise returns 0.
+   File 2 has no special case for step 4 of action 5.
+   File 2 only. */
+s32 TentacleTip_HandleHit(Thing *t) {
+    void *held = Enemy_FindAttacker(t);
+
+    t->attacker = held;
+    if (*(s32 *)&t->pad120[0x138 - 0x120] <= 0) {
+        return 0;
+    }
+    gHitEffects[t->parts2[1]](t, 0x37);
+    request_spatial_actor_sound_bank12((Character *)t, 6, 0);
+    if (*(s32 *)&t->pad120[0x138 - 0x120] > 0) {
+        Player_ClearFrameCounterD2C(held);
+    }
+    if ((s8)Enemy_ApplyHitDamage(t, held, 1000) == 1) {
+        gEnemySets[t->set].dead = 1;
+    } else {
+        return 0;
+    }
+    t->prevAct[0] = t->act[0];
+    t->prevAct[1] = t->act[1];
+    if (t->act[0] == 2) {
+        t->parts[33] |= 1;
+        t->act[0] = 4;
+        t->act[1] = 2;
+    } else if (t->act[0] == 4) {
+        return 0;
+#ifndef VERSION_F2
+    } else if (t->act[0] == 5 && t->act[1] == 4) { /* File 2 has no special case for step 4 of action 5 */
+        t->act[0] = 4;
+        t->act[1] = 4;
+#endif
+    } else {
+        t->act[0] = 4;
+        if (t->parts2[0] == 2) {
+            t->act[1] = 0;
+        } else {
+            t->act[1] = 1;
+        }
+    }
+    t->act[2] = 0;
+    t->act[3] = 0;
+    return 1;
+}

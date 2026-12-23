@@ -108,7 +108,7 @@ extern s8 D_24B2CC;
 extern s8 D_24B2F4;
 extern f32 D_00720200[];
 s32 func_00708D00();
-extern u8 *D_006FC680[];
+extern u8 *gScenarioSoundBanks[];
 void func_00600A70(Npc *n);
 extern u8 D_0071A069[][0x60];
 extern f32 D_2491B0;

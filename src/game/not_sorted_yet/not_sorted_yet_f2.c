@@ -27,6 +27,7 @@
 #include "game_not_sorted_yet_f2_decls.h"
 #include "enums/scenario.h"
 #include "enums/actor_type.h"
+#include "not_sorted_yet_f2_decls.h"
 
 
 void *Effect_SpawnWithDelay(s32 id, void *m, f32 *ofs, s32 counter);
@@ -832,7 +833,7 @@ s32 Plane_IsPointInFrontF2(f32 *p, f32 *q, f32 *n) {
 s32 Zone_IsNearCamera(f32 *pos, s8 range) {
     Vec3 p;
 
-    if (gGame.unk28 != 0) {
+    if (gGame.msgPlaying != 0) {
         return 0;
     }
     p = *(Vec3 *)pos;
@@ -851,7 +852,7 @@ s32 Zone_IsNearCamera(f32 *pos, s8 range) {
 s32 Camera_IsPointInRangeLongReach(f32 *pos, s8 range, u8 alive) {
     Vec3 p;
 
-    if (gGame.unk28 != 0) {
+    if (gGame.msgPlaying != 0) {
         return 0;
     }
     if (range == 3 && alive == 0) {
@@ -913,7 +914,7 @@ void Char_RemoveFromPlayA(DrawObjFull *o) {
             announce_own_player_left_room(o->kind);
         }
         if (is_locally_controlled_actor(o) == 1) {
-            gGame.unkA7 = 1;
+            gGame.ownCharOut = 1;
             request_class0_actor_sound(o, 0);
         }
         break;
@@ -946,7 +947,7 @@ void Char_RemoveFromPlayB(DrawObjFull *o) {
             announce_own_player_left_room(o->kind);
         }
         if (is_locally_controlled_actor(o) == 1) {
-            gGame.unkA7 = 1;
+            gGame.ownCharOut = 1;
             request_class0_actor_sound(o, 0);
         }
         break;
@@ -1009,7 +1010,7 @@ void Char_RemoveFromPlayC(DrawObjFull *o) {
             announce_own_player_left_room(o->kind);
         }
         if (is_locally_controlled_actor(o) == 1) {
-            gGame.unkA7 = 1;
+            gGame.ownCharOut = 1;
             request_class0_actor_sound(o, 0);
         }
         break;

@@ -17,11 +17,11 @@ void Enemy_UpdateTargetRelation(Thing *t, ActorHead *target);
 void Zone_Trigger(f32 r, f32 *pos, Thing *o, s32 mask);
 void Char_RotatedDisplacement(Thing *o);
 
-/* The hit check the update runs first: File 1's func_005E31F0, File 2's func_005EFDC0 (both still assembly). */
+/* The hit check the update runs first: File 1's AlphaHunter_TakeHit, File 2's func_005EFDC0 (still assembly). */
 #ifdef VERSION_F2
 #define AlphaHunter_TakeHitCheck func_005EFDC0
 #else
-#define AlphaHunter_TakeHitCheck func_005E31F0
+#define AlphaHunter_TakeHitCheck AlphaHunter_TakeHit
 #endif
 
 /* The hiding action, in each game's action numbers. */

@@ -24,7 +24,7 @@ void cnLbc_Set_NgServerId(void) {
    server again (LobbyServer_ConnectStep in File 1, Menu_State3Step in File 2). The mail screens, the results and
    rankings screens and AccountScreens_RunMenu call it.
    File 1 JP/US + File 2 only. */
-void func_005BC990(void) {
+void Lobby_StartOver(void) {
     LobbyConnect_Reset();
     clear_overlay_callback_pool();
     memset(gNetFront, 0, BY_GAME(0xB8B4, 0x79F4));

@@ -170,7 +170,7 @@ void RoomItems_ClearAll(void) {
     s32 i;
 
     memset(gRoomItems, 0, 0x3C00);
-    D_0023BE5C = 0;
+    gItemSlotsUsed = 0;
     D_0023BF6C = 0;
     memset(gItemCombos, 0, 0x300);
     memset(D_007175A0, 0, 0x40);

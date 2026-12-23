@@ -55,10 +55,10 @@ void Download_TakeFiles(NetResult res) {
     }
 }
 
-/* Copies a halfword of the lobby work to D_006294A2.
+/* Copies a halfword of the lobby work to gAnnexPlayerCount.
    File 2 only. */
 void copy_lobby_halfword(void) {
-    Cnet_GetAnnexPlayerCount(D_006294A2);
+    Cnet_GetAnnexPlayerCount(gAnnexPlayerCount);
 }
 
 /* Reads the connection pair from the reply, sends it back and asks for the next step.

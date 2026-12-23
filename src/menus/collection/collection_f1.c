@@ -366,9 +366,9 @@ void dispatch_collection_state(u8 *s);
    File 1 only. */
 void run_collection_menu_task(s8 *c) {
     clear_message_queue();
-    switch (D_005A4420[0]) {
+    switch (gCollectionMenuState[0]) {
     case 0:
-        dispatch_collection_state(D_005A4420);
+        dispatch_collection_state(gCollectionMenuState);
         break;
     case 1:
         c[1]++;
@@ -376,7 +376,7 @@ void run_collection_menu_task(s8 *c) {
     }
 }
 
-/* A menu's state (D_005A4420; 0x48 bytes): its step and a frame count. */
+/* A menu's state (gCollectionMenuState; 0x48 bytes): its step and a frame count. */
 typedef struct {
     u8 unk0;
     u8 screen;          /* 0x01: the screen (D_0055FAF0) */
@@ -669,7 +669,7 @@ void func_00552840(DemoScreenWork *work) {
 /* Clears the collection menu's state.
    File 1 only. */
 void clear_collection_menu_context(void) {
-    memset(D_005A4420, 0, sizeof(MenuState));
+    memset(gCollectionMenuState, 0, sizeof(MenuState));
 }
 
 /* Steps of the menu's state machine.
@@ -2552,7 +2552,7 @@ static inline s32 PlayPage(s32 file) {
 
 /* Returns the first play-record page (calls PlayPage with 1).
    File 1 only. */
-s32 func_0054D8D0(void) {
+s32 Collection_FirstPlayPage(void) {
     return PlayPage(1);
 }
 #pragma pop
@@ -2949,7 +2949,7 @@ void handle_collection_grid_category(MenuState *m) {
     s32 repeat;         /* match: read inside the first test, then reused */
     RecordEntry *list;
 
-    if (gMenuPad[0] & 4 || (repeat = D_003063F8[0]) & 4) {
+    if (gMenuPad[0] & 4 || (repeat = gMenuPadRepeat[0]) & 4) {
         if (--m->pick < 0) {
             m->pick = 0;
         } else {
@@ -3124,7 +3124,7 @@ void run_collection_purchased_soundtrack(MenuState *m) {
     case 3:
         switch (m->sub) {
         case 0:
-            pad = gMenuPad[0] | D_003063F8[0];
+            pad = gMenuPad[0] | gMenuPadRepeat[0];
             if (pad & 1) {
                 if (m->cursor > 0) {
                     m->cursor--;
@@ -3149,7 +3149,7 @@ void run_collection_purchased_soundtrack(MenuState *m) {
                 }
             }
             r = D_0055CA30[(s16)D_005A4080[m->cursor].id];
-            pad = gMenuPad[0] | D_003063F8[0];
+            pad = gMenuPad[0] | gMenuPadRepeat[0];
             if (pad & 4) {
                 request_bank_twelve_sound_by_event(2);
                 if (--D_005A4082[m->cursor].page < 0) {
@@ -3464,7 +3464,7 @@ void draw_collection_animated_modal_frame(MenuFade *f, u8 k) {
 }
 #pragma pop
 
-s32 func_0054D8D0(void);
+s32 Collection_FirstPlayPage(void);
 s32 format_single_play_battle(void);
 s32 format_single_play_scenario_clear(void);
 s32 format_single_play_special_achievement(void);
@@ -3478,7 +3478,7 @@ void build_single_play_record_page(MenuList *l, s32 kind) {
 
     switch (kind) {
     case 0:
-        n = func_0054D8D0();
+        n = Collection_FirstPlayPage();
         break;
     case 1:
         n = format_single_play_battle();
@@ -4530,7 +4530,7 @@ void run_collection_purchased_movie_group(MenuState *m) {
         }
         break;
     case 3:
-        pad = gMenuPad[0] | D_003063F8[0];
+        pad = gMenuPad[0] | gMenuPadRepeat[0];
         if (pad & 1) {
             if (m->recordList > 0) {
                 m->recordList--;
@@ -4567,7 +4567,7 @@ void run_collection_purchased_movie_group(MenuState *m) {
         }
         break;
     case 8:
-        pad = gMenuPad[0] | D_003063F8[0];
+        pad = gMenuPad[0] | gMenuPadRepeat[0];
         if (pad & 1) {
             if (m->listRecord > 0) {
                 m->listRecord--;

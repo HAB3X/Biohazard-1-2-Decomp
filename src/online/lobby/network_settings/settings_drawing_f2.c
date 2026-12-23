@@ -182,7 +182,7 @@ void yn_dialog_font_setting(void) {
 }
 
 /* Draws a message line; a D_005FC9A8 mark in it is replaced by the card slot's number (converted unless
-   gOptions.unk3D is set) between two wrappers.
+   gOptions.language is set) between two wrappers.
    File 2 only. */
 void Yn_PrintSlotLine(s16 x, s16 y, char *msg) {
     char name[16];
@@ -201,7 +201,7 @@ void Yn_PrintSlotLine(s16 x, s16 y, char *msg) {
         strcat(out, D_005FC9B0);
         rest = p + 2;
         sprintf(mark, D_005FDDC0, yn_mc_get_current(D_0024B4D0 + 0x10D8) + 1);
-        if (gOptions.unk3D == 0) {
+        if (gOptions.language == 0) {
             Text_WidenToDoubleByte(mark, name);
         } else {
             strcpy(name, mark);

@@ -1,5 +1,5 @@
 /* FILE 2 ONLY | engine > text > language_tables_f2.c */
-/* File 2 picks a list with gOptions.unk3D, then indexes that list by message.
+/* File 2 picks a list with gOptions.language, then indexes that list by message.
    Like D_0021EAE0 in card_message_tables_f2.c, these have eight language slots.
    The Japanese release fills only slot 0. Some getters in stubs_f2.c return
    addresses as s32. Their lists of pointers are stored as words in cri_sdk_tables_f2.c. */

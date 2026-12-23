@@ -366,3 +366,9 @@ Title_BlinkChoice = 0x005403E0; // type:func
 Title_DrawMenuLabels = 0x00540940; // type:func
 // src: BEHAVIOUR runs the hard disk install page: questions, the job with its percentage and time left, the result (blind reading round 3)
 HddInstall_RunPage = 0x0054C370; // type:func
+// src: BEHAVIOUR the collection menu's MenuState: run_collection_menu_task switches on its first byte and dispatches with it (read-names)
+gCollectionMenuState = 0x005A4420;
+// src: BEHAVIOUR returns PlayPage(1), the first play-record page (read-names)
+Collection_FirstPlayPage = 0x0054D8D0; // type:func
+// src: BEHAVIOUR 12-byte records by NPC model id, ended by id 999: NpcRecord_FindIndex and find_npc_model_name_index search it, initialize_custom_actor reads it (read-names)
+gNpcIdRecords = 0x00358F00;

@@ -45,6 +45,7 @@ void GammaHunter_CheckWaterEdge(Thing *t) {
     }
 }
 
+/* NOT USED BY FILE 2: its own is not finished yet. */
 /* Probes floor and water surfaces below the hunter and updates its water posture and collision sphere.
    File 1 only. */
 // src: BEHAVIOUR (water/floor probe)
@@ -173,6 +174,7 @@ void GammaHunter_AlignToFloor(Thing *t, s32 mode) {
         }
 }
 
+/* NOT USED BY FILE 2: its own is not finished yet. */
 /* Runs the 5-step standing grab-and-swallow sequence in motions 0x14..0x17.
    File 1 only. */
 // src: BEHAVIOUR (action 2, step 4 standing swallow)
@@ -227,6 +229,7 @@ void GammaHunter_GrabSwallowFront(Thing *t) {
     }
 }
 
+/* NOT USED BY FILE 2: its own is not finished yet. */
 /* Runs the 5-step leaping grab-and-swallow sequence in motions 0x19..0x1C.
    File 1 only. */
 // src: BEHAVIOUR (action 2, step 6 leaping swallow)
@@ -282,6 +285,7 @@ void GammaHunter_GrabSwallowJump(Thing *t) {
     }
 }
 
+/* NOT USED BY FILE 2: its own is not finished yet. */
 /* Action 2, step 2. Traces wall clearance behind its target, pulls into alignment over 5 ticks in motion 0x11, then
    retreats into the water in motion 0x12 before resuming action 1 or 3 by health.
    File 1 only. */

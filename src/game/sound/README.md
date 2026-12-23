@@ -15,7 +15,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `emit_random_sound_below_height` | Follows an actor of the effect's kind and, every 30 frames while the actor is below height -199, plays one of two sounds at its position; ends when no such ... |
-| `Eff_PlaySoundCrossHeight` | Tracks a target from D_0023BDDC and plays sound 0x2E or 0x2F when its y crosses down past D_007081F8[group] |
+| `Eff_PlaySoundCrossHeight` | Tracks a target from gRoomModelList and plays sound 0x2E or 0x2F when its y crosses down past D_007081F8[group] |
 
 ### [enemy_motion_sounds_f2.c](enemy_motion_sounds_f2.c)
 

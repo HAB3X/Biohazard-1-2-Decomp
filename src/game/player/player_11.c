@@ -509,7 +509,7 @@ void rebuild_target_distance_bearing_admission_caches_and_sorted_lists_candidate
     if (is_session_offline() == 1) {
         for (i = 0; i < 8; i++) {
             for (j = 0; j < 8; j++) {
-                r = &D_00386110[i][j];
+                r = &gCharRelations[i][j];
                 r->dist = flvecCalcDistance(gPlayers[i].pos, gPlayers[j].pos);
                 r->angle = Geom_HeadingTo(gPlayers[i].pos, gPlayers[j].pos);
             }

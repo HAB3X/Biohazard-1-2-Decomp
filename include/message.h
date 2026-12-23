@@ -114,7 +114,7 @@ typedef struct {
     u8 unk8[0x20];
 } MsgCall;
 
-extern MsgCall *D_0023BD68;
+extern MsgCall *gMsgCallList;
 
 void Msg_Queue(EventMsg *m);
 

@@ -1,28 +1,42 @@
-# Made by tools/donors.py at a060258ad (with game); do not edit. Again: python -I tools/donors.py --objects DIR (DIR: the workspace's tools/cross-match/compile.py output for mh2, mh1 and mhg). A score says where to look first, not that a port works.
+# Made by tools/donors.py at e05006189 (with game); do not edit. Again: python -I tools/donors.py --objects DIR (DIR: the workspace's tools/cross-match/compile.py output for mh2, mh1, mhg, dmc3, godhand and recvx). A score says where to look first, not that a port works.
 game	program	function	instructions	from	rank	donor	score	evidence
 f1	demo	build_purchased_movie_groups	193	MH	1	MH1 mh1-xbox/src/lobby/f/lb_ib.c:itembox_cursor_mv	0.12	shape 0.05 (111/119 instructions); consts 1.00
 f1	demo	build_purchased_movie_groups	193	MH	2	MH1 mh1-xbox/src/main/net/mcsls_r0_nm.c:mcsls_r0_pingpong	0.12	shape 0.04 (221 instructions); consts 1.00
 f1	demo	build_purchased_movie_groups	193	MH	3	MH1 mh1-xbox/src/lobby/f/lb_ib.c:itembox_sortup	0.12	shape 0.04 (197/207 instructions); consts 1.00
 f1	demo	build_purchased_movie_groups	193	MH	4	MH1 mh1-xbox/src/lobby/f/lb_tu_ib.c:itembox_sortup	0.12	shape 0.04 (198/209 instructions); consts 1.00
 f1	demo	build_purchased_movie_groups	193	MH	5	MH2 mh2-decomp/src/game/em_script.c:EmScript_StartRoute	0.12	shape 0.04 (306/313 instructions); consts 1.00
+f1	demo	build_purchased_movie_groups	193	Capcom	1	DMC3 dmc3-decomp/src/game/ui/UIDCustomSkill.c:func_0044A930	0.11	shape 0.03 (398/405 instructions); consts 1.00
+f1	demo	build_purchased_movie_groups	193	Capcom	2	DMC3 dmc3-decomp/src/game/ui/UIDMemoryCard.c:func_004E5F90	0.11	shape 0.02 (183/187 instructions); consts 1.00
+f1	demo	build_purchased_movie_groups	193	Capcom	3	GH god-hand-decomp/src/cod/001c9268.c:func_001C9268	0.11	shape 0.01 (380 instructions); consts 1.00
+f1	demo	build_purchased_movie_groups	193	Capcom	4	DMC3 dmc3-decomp/src/game/ui/UIDCustomGun.c:func_0047E350	0.11	shape 0.01 (336/344 instructions); consts 1.00
+f1	demo	build_purchased_movie_groups	193	Capcom	5	DMC3 dmc3-decomp/src/game/enemy/Em025_3.c:func_0029F960	0.11	shape 0.01 (202/207 instructions); consts 1.00
 f1	demo	build_purchased_movie_groups	193	twin	1	f1:demo:build_purchased_sound_collection_rows	0.30	shape 0.19 (54 instructions); calls 1.00
 f1	demo	build_purchased_movie_groups	193	twin	2	f1:demo:build_purchased_picture_page_counts	0.27	shape 0.13 (68 instructions); calls 1.00
 f1	demo	build_purchased_movie_groups	193	twin	3	f1:demo:step_purchased_picture_pages	0.24	shape 0.09 (139 instructions); calls 1.00
 f1	demo	build_purchased_movie_groups	193	other game	1	f2:demo:func_0054C2F0 (not C)	0.22	shape 0.23 (167 instructions); consts 1.00
 f1	demo	draw_character_step	528	MH	1	MH2 mh2-decomp/src/sub_main/card_menu.c:NetMenu_DrawMessage	0.10	shape 0.14 (225/239 instructions); calls 0.12
-f1	demo	draw_character_step	528	MH	2	MH2 mh2-decomp/src/select/select_gallery.c:Gallery_DrawEntryPage	0.08	shape 0.09 (249/276 instructions); calls 0.08; consts 0.17
+f1	demo	draw_character_step	528	MH	2	MH2 mh2-decomp/src/select/select_gallery.c:Gallery_DrawEntryPage	0.08	shape 0.09 (249/276 instructions); calls 0.08; consts 0.18
 f1	demo	draw_character_step	528	MH	3	MH2 mh2-decomp/src/plsel/quest_results.c:Plsel_DrawSaveRecordMenu	0.08	shape 0.14 (280/294 instructions); calls 0.04
 f1	demo	draw_character_step	528	MH	4	MH2 mh2-decomp/src/select/select_option.c:Option_DrawBrightnessPage	0.07	shape 0.08 (135/138 instructions); calls 0.08; consts 0.19
 f1	demo	draw_character_step	528	MH	5	MH1 mh1-xbox/src/lobby/f/lb_ai.c:Lb_put_help	0.07	shape 0.12 (358/367 instructions); calls 0.08
-f1	demo	draw_character_step	528	twin	1	f1:demo:draw_scenario_step	0.41	shape 0.33 (261 instructions); strings 0.12; calls 0.73; consts 0.78
-f1	demo	draw_character_step	528	twin	2	f2:demo:draw_scenario_stepF2	0.36	shape 0.28 (514 instructions); calls 0.73; consts 0.78
-f1	demo	draw_character_step	528	twin	3	f1:netwk:CharSelect_Draw	0.32	shape 0.33 (203 instructions); calls 0.52; consts 0.52
-f1	demo	draw_character_step	528	other game	1	f2:demo:func_005548E0 (not C)	0.47	shape 0.43 (699 instructions); calls 0.79; consts 1.00
+f1	demo	draw_character_step	528	Capcom	1	DMC3 dmc3-decomp/src/game/ui/UIDGallery.c:func_0050CD30	0.06	shape 0.09 (106/117 instructions); consts 0.17
+f1	demo	draw_character_step	528	Capcom	2	DMC3 dmc3-decomp/src/game/unsorted/unit_00215AD0.c:func_0021A110	0.06	shape 0.08 (319/335 instructions); consts 0.15
+f1	demo	draw_character_step	528	Capcom	3	DMC3 dmc3-decomp/src/game/ui/UIDResult_2.c:func_00355A00	0.05	shape 0.10 (149/150 instructions)
+f1	demo	draw_character_step	528	Capcom	4	DMC3 dmc3-decomp/src/game/ui/UIDResult_2.c:func_00355620	0.05	shape 0.10 (234/246 instructions)
+f1	demo	draw_character_step	528	Capcom	5	DMC3 dmc3-decomp/src/game/ui/UIDMemoryCard.c:func_004E5F90	0.05	shape 0.08 (183/187 instructions); consts 0.09
+f1	demo	draw_character_step	528	twin	1	f2:demo:draw_character_stepF2	0.47	shape 0.43 (699 instructions); calls 0.80; consts 1.00
+f1	demo	draw_character_step	528	twin	2	f2:demo:draw_select_step_15F2	0.46	shape 0.41 (646 instructions); calls 0.89; consts 0.77
+f1	demo	draw_character_step	528	twin	3	f1:demo:draw_scenario_step	0.40	shape 0.33 (261 instructions); strings 0.12; calls 0.73; consts 0.77
 f1	demo	draw_collection_grid_of_sixteen	473	MH	1	MH2 mh2-decomp/src/sub_main/player_models.c:Player_FreeChangedPartModels	0.10	shape 0.21 (172/194 instructions)
 f1	demo	draw_collection_grid_of_sixteen	473	MH	2	MH1 mh1-xbox/src/lobby/b/nm/lb_process_drawHelp.c:lb_process_drawHelp	0.10	shape 0.09 (430/433 instructions); consts 0.55
 f1	demo	draw_collection_grid_of_sixteen	473	MH	3	MH1 mh1-xbox/src/lobby/b/nm/lb_select_set_data.c:lb_select_set_data	0.08	shape 0.04 (272/288 instructions); consts 0.62
 f1	demo	draw_collection_grid_of_sixteen	473	MH	4	MH1 mh1-xbox/src/lobby/b/lb_by154.c:lb_process_set_weaponList	0.08	shape 0.08 (263/280 instructions); consts 0.38
 f1	demo	draw_collection_grid_of_sixteen	473	MH	5	MH1 mh1-xbox/src/lobby/f/lb_sh1a.c:lb_process_set_weaponList	0.08	shape 0.08 (263/280 instructions); consts 0.38
+f1	demo	draw_collection_grid_of_sixteen	473	Capcom	1	GH god-hand-decomp/src/cod/00254450.c:cEm00_hitReaction	0.10	shape 0.00 (1246 instructions); consts 1.00
+f1	demo	draw_collection_grid_of_sixteen	473	Capcom	2	GH god-hand-decomp/src/cod/0010f720.c:func_0010F720	0.08	shape 0.01 (440 instructions); consts 0.78
+f1	demo	draw_collection_grid_of_sixteen	473	Capcom	3	GH god-hand-decomp/src/cod/00262aa8.c:func_00262AA8	0.08	shape 0.00 (5223 instructions); consts 0.78
+f1	demo	draw_collection_grid_of_sixteen	473	Capcom	4	GH god-hand-decomp/src/cod/00214298.c:cEm00_stepMotionByEmNo	0.07	shape 0.01 (332 instructions); consts 0.64
+f1	demo	draw_collection_grid_of_sixteen	473	Capcom	5	GH god-hand-decomp/src/cod/00378868.c:func_00378868	0.07	shape 0.13 (144 instructions)
 f1	demo	draw_collection_grid_of_sixteen	473	twin	1	f1:demo:draw_collection_movie_group_or_clip_list	0.24	shape 0.20 (351 instructions); strings 0.44; calls 0.38
 f1	demo	draw_collection_grid_of_sixteen	473	twin	2	f1:demo:draw_collection_sound_browser_track_rows	0.21	shape 0.17 (269 instructions); strings 0.31; calls 0.38
 f1	demo	draw_collection_grid_of_sixteen	473	twin	3	f1:demo:handle_collection_grid_category	0.20	shape 0.06 (348 instructions); strings 0.62; calls 0.39
@@ -32,22 +46,24 @@ f1	demo	run_partner_step	619	MH	2	MH1 mh1-xbox/src/game/em/em10.c:talk_move	0.07
 f1	demo	run_partner_step	619	MH	3	MH2 mh2-decomp/src/lobby/shooting_gallery.c:Gallery_DrawShooting	0.07	shape 0.13 (470/500 instructions); calls 0.03
 f1	demo	run_partner_step	619	MH	4	MH2 mh2-decomp/src/lobby/arena_cup.c:ArenaCup_Update	0.07	shape 0.14 (285/297 instructions)
 f1	demo	run_partner_step	619	MH	5	MH2 mh2-decomp/src/lobby/pets.c:PoogieMenu_UpdateCare	0.07	shape 0.14 (482/542 instructions)
-f1	demo	run_partner_step	619	twin	1	f1:demo:run_difficulty_step	0.45	shape 0.41 (450 instructions); strings 0.44; calls 0.49; consts 0.80
+f1	demo	run_partner_step	619	Capcom	1	DMC3 dmc3-decomp/src/game/ui/UIDCustomSkill.c:func_0044A3D0	0.06	shape 0.09 (319/343 instructions); consts 0.13
+f1	demo	run_partner_step	619	Capcom	2	DMC3 dmc3-decomp/src/game/scene/SceneGame.c:func_0022D000	0.06	shape 0.12 (321/336 instructions)
+f1	demo	run_partner_step	619	Capcom	3	DMC3 dmc3-decomp/src/game/unsorted/unit_00253870.c:func_0026D290	0.05	shape 0.10 (451/475 instructions)
+f1	demo	run_partner_step	619	Capcom	4	DMC3 dmc3-decomp/src/game/unsorted/unit_0030E440.c:func_0030E580	0.05	shape 0.10 (195/227 instructions)
+f1	demo	run_partner_step	619	Capcom	5	DMC3 dmc3-decomp/src/game/unsorted/unit_00253870.c:func_0025D460	0.05	shape 0.09 (255/269 instructions)
+f1	demo	run_partner_step	619	twin	1	f1:demo:run_difficulty_step	0.45	shape 0.41 (450 instructions); strings 0.44; calls 0.48; consts 0.80
 f1	demo	run_partner_step	619	twin	2	f1:demo:step_position_screen	0.26	shape 0.13 (271 instructions); strings 0.44; calls 0.52; consts 0.23
-f1	demo	run_partner_step	619	twin	3	f1:demo:func_0054C370	0.26	shape 0.14 (526 instructions); strings 0.23; calls 0.48; consts 0.59
+f1	demo	run_partner_step	619	twin	3	f1:demo:HddInstall_RunPage	0.26	shape 0.14 (526 instructions); strings 0.23; calls 0.48; consts 0.59
 f1	demo	start_character_wheel_turn	119	MH	1	MH1 mh1-xbox/src/main/net/f_disp.c:net_connect_draw	0.10	shape 0.00 (336/355 instructions); consts 1.00
 f1	demo	start_character_wheel_turn	119	MH	2	MH2 mh2-decomp/src/lobby/npc_states.c:Npc_State47	0.07	shape 0.02 (92/98 instructions); consts 0.62
-f1	demo	start_character_wheel_turn	119	MH	3	MH2 mh2-decomp/src/lobby/npc_motion_fx.c:StationedNpc_MotionFx	0.07	shape 0.01 (887/919 instructions); consts 0.62
-f1	demo	start_character_wheel_turn	119	MH	4	MH1 mh1-xbox/src/yn/ui24.c:yn_dialog_font	0.06	shape 0.00 (92/93/96 instructions); consts 0.62
-f1	demo	start_character_wheel_turn	119	MH	5	MH1 mh1-xbox/src/yn/ui2_nm.c:yn_dialog_font	0.06	shape 0.00 (93/96 instructions); consts 0.62
-f1	demo	start_character_wheel_turn	119	twin	1	f1:netwk:init_char_carousel	0.34	shape 0.60 (107 instructions); consts 0.37
-f1	demo	start_character_wheel_turn	119	twin	2	f2:demo:func_0055B3B0	0.32	shape 0.57 (110 instructions); consts 0.37
-f1	demo	start_character_wheel_turn	119	twin	3	f1:demo:step_character_wheel_turn	0.09	shape 0.05 (148 instructions); consts 0.63
-f1	demo	step_brightness_screen	322	MH	1	MH2 mh2-decomp/src/select/select_option.c:Option_DrawBrightnessPage	0.12	shape 0.10 (135/138 instructions); calls 0.03; consts 0.64
-f1	demo	step_brightness_screen	322	MH	2	MH1 mh1-xbox/src/lobby/f/lb_cli.c:lbc_logout_01	0.08	shape 0.15 (215/221 instructions); consts 0.09
-f1	demo	step_brightness_screen	322	MH	3	MH2 mh2-decomp/src/lobby/lobby_login.c:LobbyEntry_Fetch	0.08	shape 0.15 (280/333 instructions)
-f1	demo	step_brightness_screen	322	MH	4	MH2 mh2-decomp/src/sub_main/card_menu.c:NetMenu_DrawMessage	0.07	shape 0.13 (225/239 instructions); calls 0.03
-f1	demo	step_brightness_screen	322	MH	5	MH1 mh1-xbox/src/lobby/f/lb_cli.c:lbc_login_id_select	0.07	shape 0.14 (211/215 instructions)
-f1	demo	step_brightness_screen	322	twin	1	f2:demo:step_brightness_screen	0.59	shape 0.47 (171 instructions); calls 0.27; same name
-f1	demo	step_brightness_screen	322	twin	2	f1:demo:step_position_screen	0.54	shape 0.37 (271 instructions); strings 1.00; calls 0.81; consts 0.37
-f1	demo	step_brightness_screen	322	twin	3	f1:demo:step_save_data_screen	0.48	shape 0.32 (319 instructions); strings 1.00; calls 0.68; consts 0.37
+f1	demo	start_character_wheel_turn	119	MH	3	MH1 mh1-xbox/src/lobby/f/lb_npc.c:lb_npc_bar_move	0.07	shape 0.02 (144/150 instructions); consts 0.62
+f1	demo	start_character_wheel_turn	119	MH	4	MH1 mh1-xbox/src/lobby/lb/lbnpc_nm.c:lb_npc_bar_move	0.07	shape 0.02 (144/150 instructions); consts 0.62
+f1	demo	start_character_wheel_turn	119	MH	5	MH2 mh2-decomp/src/lobby/npc_motion_fx.c:StationedNpc_MotionFx	0.06	shape 0.01 (887/919 instructions); consts 0.62
+f1	demo	start_character_wheel_turn	119	Capcom	1	DMC3 dmc3-decomp/src/game/stage/StageSetNausika.c:func_00480950	0.07	shape 0.01 (110/111 instructions); consts 0.64
+f1	demo	start_character_wheel_turn	119	Capcom	2	DMC3 dmc3-decomp/src/game/enemy/Em026.c:func_003A0B30	0.06	shape 0.00 (39/40 instructions); consts 0.64
+f1	demo	start_character_wheel_turn	119	Capcom	3	DMC3 dmc3-decomp/src/game/stage/StageSetNausika.c:func_00482560	0.06	shape 0.00 (8 instructions); consts 0.64
+f1	demo	start_character_wheel_turn	119	Capcom	4	DMC3 dmc3-decomp/src/game/stage/StageSetNausika.c:func_00482580	0.06	shape 0.00 (137/142 instructions); consts 0.64
+f1	demo	start_character_wheel_turn	119	Capcom	5	GH god-hand-decomp/src/cod/00134650.c:func_002C0A28	0.06	shape 0.00 (20 instructions); consts 0.64
+f1	demo	start_character_wheel_turn	119	twin	1	f1:netwk:init_char_carousel	0.34	shape 0.60 (107 instructions); consts 0.36
+f1	demo	start_character_wheel_turn	119	twin	2	f2:demo:func_0055B3B0	0.32	shape 0.57 (110 instructions); consts 0.36
+f1	demo	start_character_wheel_turn	119	twin	3	f1:demo:step_character_wheel_turn	0.09	shape 0.05 (148 instructions); consts 0.64

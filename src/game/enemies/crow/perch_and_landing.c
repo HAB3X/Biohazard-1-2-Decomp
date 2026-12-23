@@ -109,7 +109,7 @@ void Crow_DropAndTakeOff(Thing *t) {
     switch (t->act[2]) {
     case 0:
         t->act[2]++;
-        t->accel[1] = D_00239D4C;
+        t->accel[1] = kPointEight;
         t->accel[0] = 0.0f;
         t->accel[2] = 0.0f;
         Crow_SetMotion(t, 0x1A, 20.0f);
@@ -186,7 +186,7 @@ void Crow_DiveAndLand(Thing *t) {
         if (!(t->motionTracks[0].frame < 16.0f)) {
             t->act[2]++;
             SetVector((Vec3 *)&cw->speedX, 0.0f, -8.0f, 0.0f);
-            SetVector((Vec3 *)t->accel, 0.0f, D_00239E48, 0.0f);
+            SetVector((Vec3 *)t->accel, 0.0f, kMinusOnePointEight, 0.0f);
             t->timer1 = 30 / gFrameStep;
         }
         break;

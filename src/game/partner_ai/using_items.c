@@ -574,7 +574,7 @@ s8 should_stop_item_partner_action(DrawObjFull *obj) {
         return 0;
     }
     far = 1;
-    if (gPlayerRelations[obj->kind][(u8)obj->dangerEnemy].dist <= D_0083A1F0[obj->character]) {
+    if (gPlayerRelations[obj->kind][(u8)obj->dangerEnemy].dist <= gPartnerKeepRange[obj->character]) {
         far = 0;
     }
     return far ^ 1;

@@ -60,7 +60,7 @@ typedef struct {
 
 typedef void (*SlidingAction)(Thing *t);
 
-extern SlidingLink *D_0023BDDC;
+extern SlidingLink *gRoomModelList;
 extern Vec3 gSlidingModelHome;
 
 void SlidingModel_Init(SlidingModel *s);

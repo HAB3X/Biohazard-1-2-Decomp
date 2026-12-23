@@ -446,7 +446,7 @@ void BsCsMove05_CapRegist(void) {
     if (PAGE_CONFIRM()) {
         switch (gBrowserSub->dlgCursor) {
         case 1:
-            memcpy(D_008B59E0, gPersonalDataEdit, 0x1D0);
+            memcpy(gPersonalData, gPersonalDataEdit, 0x1D0);
             if (gBrowserState->page == PAGE_LOAD_IMAGES) {
                 To_ReqCancelWait(PAGE_STEP_GAME_MENU);
                 return;

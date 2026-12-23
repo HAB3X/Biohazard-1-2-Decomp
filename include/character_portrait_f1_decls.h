@@ -6,7 +6,7 @@
 #include "demoui.h"
 #include "netwk_char_select.h"
 
-extern u16 D_003063F8[];
+extern u16 gMenuPadRepeat[];
 extern UiDef D_005ECDD0[];
 void CharSelect_RunChoice(NetSelectWork *s);
 extern NetSelectWork *D_003065FC[];

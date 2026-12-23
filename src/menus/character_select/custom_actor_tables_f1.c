@@ -14,7 +14,7 @@ typedef struct {
     f32 turnRate;
 } CustomNpcRecord;
 
-CustomNpcRecord D_00358F00[92] = {
+CustomNpcRecord gNpcIdRecords[92] = {
     { 0, 3, 3, 0, 3, 4, 0, 1.10000002f },
     { 1, 4, 4, 0, 1, 2, 0, 1.17999995f },
     { 2, 0, 2, 0, 3, 3, 0, 1.0f },

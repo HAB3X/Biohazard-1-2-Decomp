@@ -43,6 +43,7 @@ typedef struct {
 /* Callback reasons: the command in flight (sceCdCbfunc_num), which the IOP reports back when it ends. */
 #define SCECdFuncRead 1
 #define SCECdFuncSeek 4
+#define SCECdFuncStandby 5
 #define SCECdFuncBreak 8
 #define CD_FUNC_EXIT 11
 
@@ -69,6 +70,7 @@ typedef struct {
 #define CD_NCMD_SEARCH 0
 #define CD_NCMD_READ 1
 #define CD_NCMD_SEEK 5
+#define CD_NCMD_STANDBY 6
 #define CD_NCMD_DISK_READY 14
 
 /* the RPC functions of the S-command server */
@@ -80,6 +82,7 @@ typedef struct {
 #define CD_PRECHK_GET_ERROR 3
 #define CD_PRECHK_READ 4
 #define CD_PRECHK_SEEK 9
+#define CD_PRECHK_STANDBY 10
 #define CD_PRECHK_BREAK 30
 #define CD_PRECHK_MMODE 34
 

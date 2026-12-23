@@ -329,7 +329,7 @@ s32 Enemy_TurnTowardPos(Thing *t, SeePos *pos, s32 a,
         dz = p.v[2] - t->pos[2];
         d = Math_SafeSqrt(dx * dx + dz * dz);
         t->timer3 = frames;
-        step = Enemy_GetTurnRate(d, D_00239CD0, a);
+        step = Enemy_GetTurnRate(d, kOneTenth, a);
         Geom_PitchAndHeadingTo(ang, t->pos, p.v);
         t->targetAngle = ang[1];
         return Angle_TurnStepToward(t->rot[1], t->targetAngle,

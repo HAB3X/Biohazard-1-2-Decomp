@@ -183,7 +183,7 @@ extern void (*D_006D67D0[])(Job *j);      /* (the other players, offline) */
 /* Script op: start job args[1] of kind args[0] for us (offline: for player 1 or 2 when they
    are "us") with args[2..6], unless it runs already. */
 extern void (*D_006D66F0[])(Job *j); /* the room's job, by room */
-extern s16 D_0048BF18[8];
+extern s16 gScriptOptions[8];
 extern RoomPair D_0048A010[][4];
 
 /* NPCs by model id: ids from 200 are the room's (gRoomNpcIds[id] + 200). */
@@ -752,18 +752,18 @@ s32 Scr_Message(u32 *args) {
     EventMsg m;
 
     if (gPlayers[gGame.playerNo].status & 0x80) {
-        if (gGame.unk28 == 0) {
+        if (gGame.msgPlaying == 0) {
             args = D_006E3510;
-            gGame.unkA7 = 1;
+            gGame.ownCharOut = 1;
         } else {
             return 0;
         }
     }
-    gGame.unk28 = 1;
+    gGame.msgPlaying = 1;
     if (gPlayers[gGame.playerNo].status & 0x120) {
-        gGame.unkA7 = 1;
+        gGame.ownCharOut = 1;
     } else {
-        gGame.unk28 = 1;
+        gGame.msgPlaying = 1;
         m.v[0] = args[0];
         m.v[1] = args[1];
         m.v[2] = args[2];
@@ -774,7 +774,7 @@ s32 Scr_Message(u32 *args) {
         m.v[5] = 0;
         Msg_Queue(&m);
     }
-    if (gGame.unkA7 != 0) {
+    if (gGame.ownCharOut != 0) {
         Player_ForceDead(0);
     }
     D_0048BF50[0] = 0;
@@ -1401,7 +1401,7 @@ s32 Scr_SetOption(s32 *args) {
         v |= 0x8000;
     }
     D_0048BF28[i] = v;
-    D_0048BF18[i] = w;
+    gScriptOptions[i] = w;
     return 0;
 }
 
@@ -1976,7 +1976,7 @@ s32 Scr_PlaceNpc(u32 *args) {
 #ifdef VERSION_F2
 #endif
 /* Scr_SetEnemyGroupGone: room script command set enemy group gone.
-   Op 0x164: Enemy group args[0] gone (its bit in D_0048BBC0).
+   Op 0x164: Enemy group args[0] gone (its bit in gEnemyGroupsGone).
    Both games. */
 s32 Scr_SetEnemyGroupGone(u32 *args) {
     u32 n = args[0];
@@ -1984,7 +1984,7 @@ s32 Scr_SetEnemyGroupGone(u32 *args) {
 #ifdef VERSION_F2
     gExtendedFlags[n >> 5] |= 1 << (n & 0x1F);
 #else
-    D_0048BBC0[n >> 5] |= 1 << (n & 0x1F);
+    gEnemyGroupsGone[n >> 5] |= 1 << (n & 0x1F);
 #endif
     return 0;
 }

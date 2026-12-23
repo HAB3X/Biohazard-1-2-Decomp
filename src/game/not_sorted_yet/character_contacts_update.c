@@ -56,14 +56,14 @@ void Characters_StepMoveAll(void) {
     Npc *n;
     u32 i;
 
-    D_0023BF48 = 1;
+    gGridHasFloors = 1;
     for (i = 0; i < 8; i++) {
         Char_StepMove(&gPlayers[i]);
     }
     for (n = gNpcList; n != NULL; n = n->next) {
         Char_StepMove(n);
     }
-    D_0023BF48 = 0;
+    gGridHasFloors = 0;
     Enemy_MoveAllOntoFloor();
 }
 

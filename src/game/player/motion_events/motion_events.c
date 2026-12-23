@@ -155,7 +155,7 @@ void Char_RunMotionEvents(DrawObjFull *o, f32 speed) {
 void create_class_two_actor_callback(s32 frame, DrawObjFull *o, f32 speed) {
     if (o->character == CHARACTER_JIM) {
         if (Motion_PassesFrame(o, 1, (f32)frame, speed)) {
-            create_callback_task(o, func_005A8590);
+            create_callback_task(o, Task_MoveItemAlongKeyCurves);
         }
     }
 }

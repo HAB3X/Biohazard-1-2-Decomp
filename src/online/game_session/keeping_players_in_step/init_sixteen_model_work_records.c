@@ -19,7 +19,7 @@ void init_sixteen_model_work_records(DrawObjFull *o) {
     u8 *p;
     s32 i;
 
-    if (gGame.unk28 != 0) {
+    if (gGame.msgPlaying != 0) {
         gMsgWork.things = o;
         for (i = 0, p = (u8 *)o; i < 16; i++, p += 0x11A0) {
             memset(p, 0, 0x11A0);

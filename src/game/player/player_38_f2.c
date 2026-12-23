@@ -689,7 +689,7 @@ void Char_SettleAfterMove(DrawObjFull *o) {
     if (o->active == 0) {
         return;
     }
-    if (gGame.unk28 == 0 && o->room != gOptions.room) {
+    if (gGame.msgPlaying == 0 && o->room != gOptions.room) {
         return;
     }
     if (!(o->moveFlags & 1)) {

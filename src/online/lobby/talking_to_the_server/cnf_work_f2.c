@@ -541,7 +541,7 @@ s32 CnfWork_Connect(void) {
         gNetCnfWork->step++;
         break;
     case 1:
-        if (D_003063E8[0] & 0x8000) {
+        if (gMenuPadHeld[0] & 0x8000) {
             D_0031F866[0] += 2;
         } else {
             D_0031F866[0] = 0;
@@ -721,8 +721,8 @@ s32 NetFront_ModeLeave(void) {
 }
 
 /* The connection error page: after 20 frames shows the error dialog with the message for the network library's error
-   code (D_0031F86F); the page closes after 0x258 frames, or with a button press after the first 0x78. Returns 1 when
-   it has closed.
+   code (gConnErrorKind); the page closes after 0x258 frames, or with a button press after the first 0x78. Returns 1
+   when it has closed.
    File 2 only. */
 s32 CnfWork_ShowConnectError(void) {
     s32 r = 0;
@@ -742,7 +742,7 @@ s32 CnfWork_ShowConnectError(void) {
         }
         break;
     case 2:
-        switch (D_0031F86F[0]) {
+        switch (gConnErrorKind[0]) {
         case -2:
             Ncm_err_mssage_disp_req(3);
             break;

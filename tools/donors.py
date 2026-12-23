@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Where an unfinished function's C may already exist: its likely twin in the Monster Hunter decomps and among the
+"""Where an unfinished function's C may already exist: its likely twin in other Capcom decomps and among the
 finished functions of every program of both Outbreak games, ranked by evidence.
 
     python -I tools/donors.py --objects DIR                  # writes config/donors/ (programs but game)
@@ -7,8 +7,11 @@ finished functions of every program of both Outbreak games, ranked by evidence.
     python -I tools/donors.py --objects DIR --function NAME  # one function, both games, printed
     python -I tools/donors.py ... --blind                    # leave out "same name" (to test the other evidence)
 
-Donors: Monster Hunter 2's decomp (repos/mh2-decomp, CC0) and Monster Hunter's (repos/mh1-xbox, MIT; its own C, which
-covers Monster Hunter G too), found beside this repo (--repos), and Outbreak's own functions:
+Donors, found beside this repo (--repos): Monster Hunter 2's decomp (repos/mh2-decomp, CC0) and Monster Hunter's
+(repos/mh1-xbox, MIT; its own C, which covers Monster Hunter G too), written as "MH"; Devil May Cry 3's
+(repos/dmc3-decomp, CC0), God Hand's (repos/god-hand-decomp, MIT) and Resident Evil Code: Veronica X's
+(repos/recvx-decomp, MIT), written as "Capcom" (each group ranked on its own, so one never pushes the other out); and
+Outbreak's own functions:
 - "twin": the functions finished in C in ANY program of either game (overlays share code, so a twin is often in
   another program of the same game: File 2 demo's Prim_ScrollSprite is netwk's);
 - "other game": the other game's closest function when it is not C yet (the two can be done together).
@@ -21,7 +24,7 @@ The evidence, each a number from 0 to 1:
 - strings: the texts the function points at (read from the game's program) that the donor's C also has.
 - calls: the named functions it calls that the donor calls too.
 - consts: the numbers of 0x100 and up it builds that the donor's C also has.
-- name: the function already has the donor's name (from the Monster Hunter symbol lists).
+- name: the function already has the donor's name (from the donors' symbol lists).
 The rarer a string, call or number is among all donors, the more it counts. Score = 0.5 shape + 0.15 strings
 + 0.2 calls + 0.1 consts + 0.3 name. A score says where to look first; only tools/try.py and the build say a port works.
 
@@ -47,16 +50,20 @@ GAMES = functions.GAMES
 # may have, and the firewall keeps compressed binaries out); read_table() gives them back as one table.
 OUT = ROOT / "config" / "donors"
 HEAD_LINES = 2                                               # the note and the column names, atop every table
-# repo folder under --repos: (label, licence, C files to read, folders left out, compile.py profiles that built it)
+# repo folder under --repos: (label, licence, C files to read, folders left out, compile.py profiles that built it,
+# the group written in the "from" column)
 DONORS = {
-    "mh2-decomp": ("MH2", "CC0", "src/*/*.c", (), ("mh2",)),
-    "mh1-xbox": ("MH1", "MIT", "src/**/*.c", ("src/pc/", "src/ps2patch/"), ("mh1", "mhg")),
+    "mh2-decomp": ("MH2", "CC0", "src/*/*.c", (), ("mh2",), "MH"),
+    "mh1-xbox": ("MH1", "MIT", "src/**/*.c", ("src/pc/", "src/ps2patch/"), ("mh1", "mhg"), "MH"),
+    "dmc3-decomp": ("DMC3", "CC0", "src/**/*.c", ("src/poc/",), ("dmc3",), "Capcom"),
+    "god-hand-decomp": ("GH", "MIT", "src/**/*.c", (), ("godhand",), "Capcom"),
+    "recvx-decomp": ("CVX", "MIT", "src/**/*.c", (), ("recvx",), "Capcom"),
 }
 WEIGHTS = {"shape": 0.5, "strings": 0.15, "calls": 0.2, "consts": 0.1, "name": 0.3}
 GRAM = 4                     # instructions in a run that shape compares
 SHORTLIST = 150              # donors per function scored in full, from the shape index
 COMMON = 3000                # a run, call or number this many donors have tells nothing
-KEEP = 5                     # Monster Hunter donors written per function
+KEEP = 5                     # donors of each group written per function
 KEEP_TWINS = 3               # finished Outbreak twins written per function
 ADDRESS_NAME = re.compile(r"(?:f[12]_)?(?:func|sub|fn|FUN|D|jtbl|L)_[0-9A-Fa-f]{6,8}\w*$")
 LINE = re.compile(r"^\s*/\* ([0-9A-F]+) ([0-9A-F]{8}) ([0-9A-F]{8}) \*/\s+(\S+)[ \t]*(.*)$")
@@ -234,6 +241,7 @@ def strip_comments(text):
 
 
 HEAD = re.compile(r"(\w+)\s*\(([^()]|\([^()]*\))*\)\s*$")
+K_AND_R = re.compile(r"(\w+)\s*\([\w\s,]+\)\s*(?:[\w\s*\[\],]+;\s*)+$")     # f(a, b) char *a; int b;
 STRING = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
 NUMBER = re.compile(r"\b(0[xX][0-9A-Fa-f]+|\d+)[uUlL]*\b")
 CALL = re.compile(r"\b([A-Za-z_]\w*)\s*\(")
@@ -243,7 +251,7 @@ ESCAPES = {"n": "\n", "t": "\t", '"': '"', "\\": "\\", "'": "'", "0": "\0"}
 def c_functions(text):
     """[(name, body)] of the function definitions in C text."""
     code = "\n".join("" if line.lstrip().startswith("#") else line for line in strip_comments(text).splitlines())
-    out, depth, start, last = [], 0, 0, 0
+    out, depth, start, last, outside = [], 0, 0, 0, 0     # outside: where the code after the last body begins
     i, n = 0, len(code)
     while i < n:
         c = code[i]
@@ -257,6 +265,8 @@ def c_functions(text):
             if depth == 0:
                 head = code[last:i]
                 m = HEAD.search(head)
+                if not m and (m := K_AND_R.search(code[outside:i])):
+                    head = m[0]
                 start = i if m and "=" not in head and not re.search(r"\b(struct|union|enum)\s*\w*\s*$", head) else -1
                 name = m[1] if m else ""
             depth += 1
@@ -265,7 +275,7 @@ def c_functions(text):
             if depth == 0:
                 if start >= 0 and name not in KEYWORDS:
                     out.append((name, code[start:i + 1]))
-                last = i + 1
+                last = outside = i + 1
         elif c == ";" and depth == 0:
             last = i + 1
         i += 1
@@ -285,6 +295,8 @@ def c_strings(body):
 def c_numbers(body):
     out = set()
     for m in NUMBER.finditer(STRING.sub('""', body)):
+        if re.fullmatch(r"0\d*[89]\d*", m[1]):            # not octal: the digits after a float's point
+            continue
         v = int(m[1], 0) if not re.fullmatch(r"0\d+", m[1]) else int(m[1], 8)
         if v >= 0x100:
             out.add(v & 0xFFFFFFFF)
@@ -314,10 +326,12 @@ def object_words(path):
     return out
 
 
-def donor_functions(repos, objects):
-    """{key: Func} of every donor function with C, keyed `<label> <path>:<name>`."""
+def donor_functions(repos, objects, group):
+    """{key: Func} of every donor function with C of one group ("MH", "Capcom"), keyed `<label> <path>:<name>`."""
     out = {}
-    for folder, (label, _, pattern, left_out, profiles) in DONORS.items():
+    for folder, (label, _, pattern, left_out, profiles, of) in DONORS.items():
+        if of != group:
+            continue
         root = repos / folder
         if not root.is_dir():
             sys.exit(f"donors: {root} is missing (--repos names the folder with the donor decomps)")
@@ -469,7 +483,7 @@ def main():
     left, finished = state()
     if not any(found[g] for g in found):
         sys.exit("donors: asm/ is missing: run configure.py with your disc first")
-    donors = Index(donor_functions(a.repos, a.objects))
+    groups = {g: Index(donor_functions(a.repos, a.objects, g)) for g in dict.fromkeys(d[5] for d in DONORS.values())}
     anywhere = finished_index(found, finished)
     rows = []
     for game in GAMES:
@@ -482,9 +496,10 @@ def main():
             f = found[game].get(program, {}).get(name)
             if f is None:
                 continue
-            for rank, (score, key, ev) in enumerate(donors.rank(f, a.blind)[:KEEP], 1):
-                rows.append((game, program, name, len(f.words), "MH", rank, key, f"{score:.2f}",
-                             evidence(ev, donors.donors[key])))
+            for group, donors in groups.items():
+                for rank, (score, key, ev) in enumerate(donors.rank(f, a.blind)[:KEEP], 1):
+                    rows.append((game, program, name, len(f.words), group, rank, key, f"{score:.2f}",
+                                 evidence(ev, donors.donors[key])))
             for rank, (score, key, ev) in enumerate(twins_anywhere(anywhere, f, a.blind)[:KEEP_TWINS], 1):
                 rows.append((game, program, name, len(f.words), "twin", rank, key, f"{score:.2f}",
                              evidence(ev, anywhere.donors[key])))
@@ -503,11 +518,12 @@ def main():
     made = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     note = (f"# Made by tools/donors.py at {made or 'an unknown commit'}{' (with game)' if a.with_game else ''}; do not "
             "edit. Again: python -I tools/donors.py --objects DIR (DIR: the workspace's tools/cross-match/compile.py "
-            "output for mh2, mh1 and mhg). A score says where to look first, not that a port works.\n")
+            "output for mh2, mh1, mhg, dmc3, godhand and recvx). A score says where to look first, not that a port works.\n")
     write_table(a.out, note + "\t".join(header) + "\n", rows)
     print(f"{a.out.relative_to(ROOT) if a.out.is_relative_to(ROOT) else a.out}: "
-          f"{len({r[:3] for r in rows}):,} functions, {len(donors.donors):,} donor functions, "
-          f"{len(anywhere.donors):,} finished Outbreak functions")
+          f"{len({r[:3] for r in rows}):,} functions, "
+          + "".join(f"{len(d.donors):,} {g} donor functions, " for g, d in groups.items())
+          + f"{len(anywhere.donors):,} finished Outbreak functions")
 
 
 if __name__ == "__main__":

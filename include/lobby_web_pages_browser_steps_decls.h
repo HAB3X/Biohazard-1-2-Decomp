@@ -15,7 +15,7 @@ s32 Net_ScreensStartStop(s32 mode); /* File 2's own start and stop of the networ
 extern s8 bs_end_type;
 void close_browser_and_restore_font(void);
 void empty_network_screen_step(void);
-extern s8 D_003065BB[];
+extern s8 gOptionsFontLoaded[];
 void ImgCache_Clear(void);
 extern s32 gBrowserResult;
 extern u8 gPathKanjiDictionary[];

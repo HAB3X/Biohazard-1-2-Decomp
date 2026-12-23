@@ -351,6 +351,8 @@ void load_storage_cells(StorageOwner *owner) {
     }
 }
 
+
+
 /* Tells whether the two inventory entries hold the same content in a way that lets them stack or pair up.
    Both games. */
 s32 test_same_content_inventory_pair(InvEntry *a, InvEntry *b) {
@@ -1181,7 +1183,7 @@ void update_options_screen(void) {
 #else
                 Player_BecomeZombie(&gPlayers[gGame.playerNo]);
 #endif
-                gGame.unkA7 = 1;
+                gGame.ownCharOut = 1;
                 gGame.unkA6 = 1;
 #ifdef VERSION_F2
                 gGame.unk2A = 1;

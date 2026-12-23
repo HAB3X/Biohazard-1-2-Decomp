@@ -48,7 +48,7 @@ void Player_DieWithoutMotion(DrawObjFull *o) {
                 announce_own_player_left_room(o->kind);
             }
             if (is_locally_controlled_actor(o) == 1) {
-                gGame.unkA7 = 1;
+                gGame.ownCharOut = 1;
                 request_class0_actor_sound(o, 0);
             }
             break;

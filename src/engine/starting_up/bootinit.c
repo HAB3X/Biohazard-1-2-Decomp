@@ -378,8 +378,8 @@ void lz_decompress_halfwords(u16 *src, u16 *dst) {
    Both games. */
 static s32 normalize_asset_key_range(s32 id) {
     if (id >= 0x2100 && id < 0x2400) {
-        id -= D_0023BE2C * 0x30 + 0x2100;
-        id += (D_0023BE2C << 7) + 0x1800;
+        id -= gRoomAssetBank * 0x30 + 0x2100;
+        id += (gRoomAssetBank << 7) + 0x1800;
     }
     return id;
 }

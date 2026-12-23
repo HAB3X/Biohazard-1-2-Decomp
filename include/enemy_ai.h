@@ -75,7 +75,7 @@ extern void (*D_006FB870[])(Thing *t);
 extern u8 D_006FB900[][8];
 extern u8 D_0023AFD8[];
 extern u8 D_0023AFE0[8];
-extern f32 D_00239D4C;              /* 0.8 in both games */
+extern f32 kPointEight;              /* 0.8 in both games */
 extern DrawObjFull gPlayers[];    /* the players */
 extern void (*gHitEffects[])(Thing *, u8);
 typedef struct {

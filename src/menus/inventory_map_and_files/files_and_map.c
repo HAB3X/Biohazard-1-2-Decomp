@@ -103,7 +103,7 @@ extern DrawObjFull gPlayers[8];
 #endif
 extern Ctrl gMenuPad;
 extern u8 D_007209B0[0xE8]; /* the text window's state (func_006ABD70 shows a text) */
-extern Entry358F00 D_00358F00[]; /* ends with id 999 */
+extern Entry358F00 gNpcIdRecords[]; /* ends with id 999 */
 
 void reload_map_if_loaded(void);
 void list_room_map_parts(s32 room, s32 *parts);
@@ -176,7 +176,7 @@ s32 load_files_screen_data(void) {
         if (gFilesBackground != NULL) {
             buf += (gFilesBackground->used + 0x3F) & ~0x3F;
         }
-        if (gOptions.unk3D == 0) {
+        if (gOptions.language == 0) {
             sprintf(name, D_0070D998, D_0070D9B0, gOptions.scenario);
         } else {
             sprintf(name, D_0070D9D0, D_0070D9B0, gOptions.scenario);
@@ -637,10 +637,10 @@ void set_files_background_draw_list(void) {
     D_006FF8A4[0] = (u8 *)gFilesBackground + 0x50;
 }
 
-/* The index of id in D_00358F00; -1 when it is not there.
+/* The index of id in gNpcIdRecords; -1 when it is not there.
    Both games. */
 s32 find_npc_model_name_index(s32 id) {
-    Entry358F00 *e = D_00358F00;
+    Entry358F00 *e = gNpcIdRecords;
     s32 i = 0;
 
     for (;;) {
@@ -1066,11 +1066,11 @@ s32 count_row_entries_in_use(s32 n) {
     return c;
 }
 
-/* Clears D_00720B98 and sets D_00720B81.
+/* Clears D_00720B98 and sets gItemSelecting.
    Both games. */
 void start_item_selection(void) {
     D_00720B98[0] = 0;
-    D_00720B81[0] = 1;
+    gItemSelecting[0] = 1;
 }
 
 /* Whether D_00720B84's record differs from (a, b, c): its bytes 0 and 1 and its word at 2.

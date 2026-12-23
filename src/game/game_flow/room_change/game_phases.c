@@ -87,8 +87,8 @@ void OnlineStart_SendRandomSeed(void) {
         msg[3] = 0;
         msg[4] = 0;
         msg[5] = 0;
-        msg[6] = D_0023BBA0;
-        msg[7] = (D_0023BBA0 & 0xFF00) >> 8;
+        msg[6] = gRandomSeed;
+        msg[7] = (gRandomSeed & 0xFF00) >> 8;
         Session_SendMessage(6, msg, 0, 4);
     }
 }

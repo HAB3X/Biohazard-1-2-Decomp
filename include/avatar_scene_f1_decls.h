@@ -29,7 +29,7 @@ void stop_music(void);
 void fade_screen_in(s32 a, s32 b);
 void fade_screen_out(s32 a, s32 b);
 extern s32 gScreenWorkMem[];
-extern u8 D_0063ADF0[][0x1F44]; /* per avatar slot: its motion rows */
+extern u8 gAvatarMotions[][0x1F44]; /* per avatar slot: its motion rows */
 void ui_draw_set_color(s16);
 void ui_draw_set_size(s32);
 extern f32 gCameraPos[], D_0030633C[], D_00306340[], gCameraTarget[], D_00306348[], D_0030634C[];

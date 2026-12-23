@@ -115,7 +115,7 @@ void GamePhase_ScenarioIntro(void) {
             }
             Msg_ShowNext(gMsgQueueReadPos);
         }
-        g->unk28 = 0;
+        g->msgPlaying = 0;
         g->unkCA = 0;
         g->step += 3;
         g->unkC = 5;
@@ -135,7 +135,7 @@ void GamePhase_ScenarioIntro(void) {
         if (Movie_IsRunning() == 0) {
             g->step++;
             g->unkC = 10;
-            g->unk28 = 0;
+            g->msgPlaying = 0;
             g->unkCA = 0;
             Movie_Destroy();
             stop_three_stream_channels();

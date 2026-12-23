@@ -639,7 +639,7 @@ void QueenLeech_PlayDeath(Thing *t) {
         if (--t->timer0 <= 0) {
             finished = 1;
         }
-        if (Actor_AdvanceMotionTracks(t, D_00239D4C)) {
+        if (Actor_AdvanceMotionTracks(t, kPointEight)) {
             finished = 1;
         }
         if (finished) {
@@ -655,7 +655,7 @@ void QueenLeech_PlayDeath(Thing *t) {
         }
         break;
     case 2:
-        Actor_AdvanceMotionTracks(t, D_00239D4C);
+        Actor_AdvanceMotionTracks(t, kPointEight);
         if (!(t->motionTracks[0].frame < 334.0f)) {
             t->act[2]++;
             t->moveFlags |= 7;
@@ -663,7 +663,7 @@ void QueenLeech_PlayDeath(Thing *t) {
         break;
     case 3:
         t->moveFlags |= 7;
-        if (Actor_AdvanceMotionTracks(t, D_00239D4C)) {
+        if (Actor_AdvanceMotionTracks(t, kPointEight)) {
             t->act[2] = 99;
             t->visible = 0;
 #ifndef VERSION_F2

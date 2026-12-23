@@ -152,6 +152,83 @@ void Char_StepGetUp(DrawObjFull *o) {
     }
 }
 
+/* Jumps up (8 a frame, falling by 3 a frame each frame; both halved at the full frame rate), drops to 40 above the
+   floor, plays the landing motion 0x1042 with its dust effect and knocks the character down.
+   File 2 clears the track banks instead of starting them after the motion, and knocks it down with its own routine
+   (func_0063C500, with 0).
+   Both games. */
+void Char_StepFallAndKnockDown(DrawObjFull *o) {
+    f32 jump;
+    f32 gravity;
+    f32 h;
+    u8 kind;
+
+    jump = -8.0f / (f32)(gOptions.halfRate ? 1 : 2);
+    gravity = 3.0f / (f32)(gOptions.halfRate ? 1 : 2);
+    o->moveFlags |= 0x17;
+    o->unk31[1] = 0xFF;
+    if (Char_TakeMotionChange(o)) {
+        o->act[2] = 0;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->motionKind = 0x1A;
+        o->unkD10[0] = 1;
+        Char_SaveStart(o);
+        o->motionSpeed = 1.0f;
+        o->act[2]++;
+        o->unk4E4[0] = 0;
+        o->unk4E4[1] = 0;
+        o->unk4E4[2] = 0;
+    case 1:
+        o->act[2]++;
+        or_primary_motion_track_flags_82(o);
+        Char_StartMotionRef(o, 0.0f, 10.0f, D_0023A888);
+        VER(Actor_SetTrackRestartMarks(o), Actor_ClearTrackRestartMarks(&o->actor));
+        o->vel[1] = jump;
+        break;
+    case 2:
+        if (Actor_AdvanceMotionTracks(o, o->motionSpeed) > 0) {
+            o->act[2]++;
+        }
+        if (!(o->unk1E4 < 32.0f)) {
+            o->act[2]++;
+        }
+        break;
+    case 3:
+        Actor_AdvanceMotionTracks(o, o->motionSpeed);
+        h = Coll_GetFloorHeight(o->pos, &kind, 0xFF) - kOneTenth;
+        o->vel[1] -= gravity;
+        o->pos[1] += o->vel[1];
+        if (o->pos[1] + o->vel[1] < 40.0f + h) {
+            o->act[2]++;
+            o->pos[1] = 40.0f + h;
+        }
+        break;
+    case 4:
+        o->act[2]++;
+        Char_StartMotion(o, 0x1042, 2.0f, 0.0f);
+        Effect_Spawn41AtActor(o);
+        o->moveFlags &= ~2;
+        break;
+    case 5:
+        if (Actor_AdvanceMotionTracks(o, 1.0f)) {
+            o->act[2] = 0xFF;
+        }
+        o->moveFlags &= ~2;
+        break;
+    case 6:
+    case 0xFF:
+#ifdef VERSION_F2
+        func_0063C500(o, 0); /* File 2 knocks it down with its own routine */
+#else
+        Char_KnockDown(o);
+#endif
+        o->moveFlags &= ~2;
+        break;
+    }
+}
+
 /* Walks to the door spot, plays the door motion and applies the knock and damage on its hit frame.
    File 1 only. */
 void Char_StepDoorHit(DrawObjFull *o) {
@@ -197,7 +274,7 @@ void Char_StepDoorHit(DrawObjFull *o) {
             Actor_StartDoorModelProgram(o, o->doorModel);
         }
         if (Motion_PassesFrame(o, 0, 10.0f, o->motionSpeed)) {
-            spawn_matrix_index_effect54_52_and_ten_randomized_53_parts_candidate(o->doorModel);
+            Effect_SpawnDoorBreak(o->doorModel);
             construct_positioned_dual_pool_transient(
                 (Thing *)o, D_00470090.partMtx[(u8)o->doorModel].m[3]);
             V(o)->knockLatch = 0;
@@ -311,9 +388,6 @@ void Char_StepSideDrop(DrawObjFull *o) {
     }
 }
 
-#ifdef VERSION_F2
-#endif
-
 /* Turns to face the actor in contact, plays the shove reaction for its side, then knocks the character down. File 2
    also sets move flag 0x10, and knocks it down with its own routine (func_0063C500, with 1). File 2 has three
    copies of this step; this is the first (0x005A0250).
@@ -349,7 +423,7 @@ void Char_StepShoved(DrawObjFull *o) {
             return;
         }
         side = !(V(o)->facingFlags & 0x80);
-        yaw = Geom_HeadingTo(o->pos, (f32 *)(t + 0x38));
+        yaw = Geom_HeadingTo(o->pos, ((DrawObjFull *)t)->pos);
         if (flAbs((f32)(s16)(yaw - o->rot[1])) < 16384.0f) {
             side = !side;
             idx = (side & 1) + CHAR_KIND(o) * 2;
@@ -372,10 +446,10 @@ void Char_StepShoved(DrawObjFull *o) {
     case 2:
         if (o->act[3] == 0) {
             o->rot[1] += 0x4000;
-            flmatRotY33((f32 *)(*(u8 **)((u8 *)o->model + 0x824) + 0x40), D_00239DD8);
+            flmatRotY33((f32 *)((FlBone **)((Slot1468 *)o->model)->blockTable)[1]->local, D_00239DD8);
         } else {
             o->rot[1] -= 0x4000;
-            flmatRotY33((f32 *)(*(u8 **)((u8 *)o->model + 0x824) + 0x40), D_00239CDC);
+            flmatRotY33((f32 *)((FlBone **)((Slot1468 *)o->model)->blockTable)[1]->local, D_00239CDC);
         }
 #ifdef VERSION_F2
         func_0063C500(o, 1);
@@ -593,7 +667,7 @@ void Char_StepDeathFall(DrawObjFull *o) {
             Char_StartMotion(o, o->act[3] ? 0x1044 : 0x1043, 0.0f, 10.0f);
             Actor_SetTrackRestartMarks(o);
             if (is_locally_controlled_actor(o) == 1) {
-                gGame.unkA7 = 1;
+                gGame.ownCharOut = 1;
                 request_class0_actor_sound(o, 0);
             }
             break;
@@ -626,7 +700,7 @@ void Player_DieAsIfHitFromBehind(DrawObjFull *o) {
                 announce_own_player_left_room(o->kind);
             }
             if (is_locally_controlled_actor(o) == 1) {
-                gGame.unkA7 = 1;
+                gGame.ownCharOut = 1;
                 request_class0_actor_sound(o, 0);
             }
             o->hitterType = 0xFF;

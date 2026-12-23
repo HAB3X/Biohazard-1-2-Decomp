@@ -81,7 +81,7 @@ typedef struct {
 } CamView;
 
 s32 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
-void func_006D36F0(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
+void Enemy_StartMotionForSet(Thing *t, s32 motion, u8 set, f32 start, f32 blend);
 
 typedef struct {
     u8 pad0[0xC];
@@ -448,12 +448,12 @@ void func_006D0C00(Thing *t) {
     switch (t->act[2]) {
     case 0xFF:
         t->act[2] = 1;
-        func_006D36F0(t, 0xA, 0, 0.0f, 10.0f);
+        Enemy_StartMotionForSet(t, 0xA, 0, 0.0f, 10.0f);
         t->tellOthers = 0x3C;
         break;
     case 0:
         t->act[2] = 1;
-        func_006D36F0(t, 0xA, 0, 0.0f, 10.0f);
+        Enemy_StartMotionForSet(t, 0xA, 0, 0.0f, 10.0f);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) != 0) {
@@ -480,12 +480,12 @@ void func_006D11C0(Thing *t) {
     switch (t->act[2]) {
     case 0xFF:
         t->act[2] = 1;
-        func_006D36F0(t, t->act[1], 0, 0.0f, 20.0f);
+        Enemy_StartMotionForSet(t, t->act[1], 0, 0.0f, 20.0f);
         t->tellOthers = 0x3D;
         break;
     case 0:
         t->act[2] = 1;
-        func_006D36F0(t, t->act[1], 0, 0.0f, 20.0f);
+        Enemy_StartMotionForSet(t, t->act[1], 0, 0.0f, 20.0f);
         break;
     case 1:
         D_0023C030 = Actor_AdvanceMotionTracks(t, 1.0f);
@@ -565,13 +565,13 @@ void func_006D3510(Thing *t) {
                 flmatInit33((f32 *)(FIELD(t->model, u8 *, 0x824) + 0x40));
             }
         }
-        func_006D36F0(t, 0x16, 0, 0.0f, 10.0f);
+        Enemy_StartMotionForSet(t, 0x16, 0, 0.0f, 10.0f);
         break;
     case 1:
         if (Actor_AdvanceMotionTracks(t, 1.0f) != 0) {
             t->act[2]++;
             v->wait = 0x5A / gFrameStep;
-            func_006D36F0(t, 0x1C, 0, 0.0f, 10.0f);
+            Enemy_StartMotionForSet(t, 0x1C, 0, 0.0f, 10.0f);
         }
         break;
     case 2:
@@ -592,7 +592,7 @@ void func_006D3510(Thing *t) {
 
 /* Between frames 240 and 770 of the motion D_0070950A[0], turns the enemy a quarter turn and clears the turn of
    its model's bone 1 (the body of turn_yaw_quarter_in_frame_window, for this kind). It takes the five arguments
-   its caller passes (func_006D36F0) and reads only t.
+   its caller passes (Enemy_StartMotionForSet) and reads only t.
    File 1 only. */
 void func_006D3800(Thing *t, s32 motion, u8 set, f32 start, f32 blend) {
     if (D_0070950A[0] == (u16)t->layers[0].motion) {

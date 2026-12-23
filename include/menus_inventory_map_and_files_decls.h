@@ -28,7 +28,7 @@ extern u8 D_00720790[];
 extern u8 D_00720890[];
 extern s32 D_00720AB8[];
 extern s32 D_00720B44[];
-extern u8 D_00720B81[];
+extern u8 gItemSelecting[];
 extern u8 *D_00720B84[];
 extern s32 D_00723EB4[];
 extern s32 D_00723EB8[];
@@ -36,7 +36,7 @@ extern s32 D_00723EBC[];
 extern s32 D_00723EC0[];
 extern s32 D_00723EC4[];
 extern s32 D_00723EE0[];
-extern u8 D_00723F95[];
+extern u8 gMenuDrawRegistered[];
 extern u8 D_00723FA0[];
 extern u8 D_00755088[];
 extern u8 D_00755090[];
@@ -154,6 +154,10 @@ extern u8 D_00723EE4[];
 extern u8 D_00723F9F[];
 extern s32 gSysDispAdjX;
 extern s32 gSysDispAdjY;
+extern u8 D_00720BC9[];     /* per player: the pose icon */
+extern s8 D_00720BCD[];     /* per player: the health level */
+extern s8 D_00720BD1[];     /* per player: the virus level */
+
 #ifdef VERSION_F1
 s32 request_actor_voice_stream(DrawObjFull *who, s32 a, s32 b);
 extern f32 D_00239D3C;
@@ -185,9 +189,6 @@ extern u8 D_0070DE00[];
 extern u8 D_0070DE08[];
 extern u8 D_00720680[];
 extern u8 D_00720770[];
-extern u8 D_00720BC9[];     /* per player: the pose icon */
-extern s8 D_00720BCD[];     /* per player: the health level */
-extern s8 D_00720BD1[];     /* per player: the virus level */
 extern s8 D_00723F98[];
 #endif
 

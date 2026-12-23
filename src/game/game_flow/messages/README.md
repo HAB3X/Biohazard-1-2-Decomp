@@ -78,6 +78,7 @@ Drafts that do not match the game yet: `Msg_RunSetMoves`, `Msg_RunActorMoves`.
 | `Msg_LoadResources` | Loads the message's room, textures, motions and event file |
 | `Msg_ReleasePlayerModels` | Releases the model slots of players 0 to 3 and the first motion family |
 | `Msg_ClaimActorSlot` | Takes the first free one of the message's 16 things: sets its type to 10 and marks it taken |
+| `Msg_ReadEventFile` | Reads a message's dm event file p: the room it plays in, then each table, as a count and the entries, pointing the message's table pointers at them |
 
 ### [message_play.c](message_play.c)
 

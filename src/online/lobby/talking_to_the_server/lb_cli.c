@@ -36,7 +36,7 @@ s32 cnLbc_CheckInFloorOrder(s32 level) {
 
 /* Returns one of the three values the offline game takes back when the online play ends
    (start_game_from_lobby keeps them at D_002F88B8, D_002F88C0 and D_002F88BC). The front end's byte 9
-   chooses how: when set, value 0 is the entry the id at 0xC finds in the id table D_00358F00 (the table File 2's
+   chooses how: when set, value 0 is the entry the id at 0xC finds in the id table gNpcIdRecords (the table File 2's
    character choice lists; 0 when it is not there), value 1 is the id itself and value 2 is 0; when clear, value 0 is
    the id, value 1 is 0 and value 2 is byte 8. What the three values mean to the offline game is not known yet, so
    the name is a placeholder.

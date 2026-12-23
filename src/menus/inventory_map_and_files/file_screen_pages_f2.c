@@ -105,8 +105,8 @@ void draw_file_reader_page(void) {
 }
 
 
-/* Draws the item message background (unless D_00723F95 is set), then the local player's virus percentage as sprite
-   digits, unless the player's flag 0x1000 is set or one of the four textures is missing.
+/* Draws the item message background (unless gMenuDrawRegistered is set), then the local player's virus percentage as
+   sprite digits, unless the player's flag 0x1000 is set or one of the four textures is missing.
    File 2 only. */
 void Inventory_DrawVirusPercent(void) {
     UiSprite s;
@@ -125,7 +125,7 @@ void Inventory_DrawVirusPercent(void) {
 
     if (D_00491364[0] == 0 && !(gPlayers[gGamePlayerNo[0]].flags & 0x1000)) {
         flSetRenderState(0x6C, 1);
-        if (D_00723F95[0] == 0) {
+        if (gMenuDrawRegistered[0] == 0) {
             queue_menu_background(1);
         }
         flSetRenderState(0x6C, 0);

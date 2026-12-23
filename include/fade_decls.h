@@ -11,7 +11,7 @@ extern u32 gFadeColours[2]; /* fade colours */
 extern LevelFade gLevelFade;
 extern Rect2D gBackdropRect;
 extern u8 gBackdrop[0x18]; /* the message backdrop's state (the rectangle at +0xC) */
-extern MsgAction *D_0023BD40; /* the message backdrop's colour now (a kind-2 message action) */
+extern MsgAction *gBackdropColourKey; /* the message backdrop's colour now (a kind-2 message action) */
 #ifdef VERSION_F2
 extern u8 D_48BF88[];
 void draw_fade_overlay(void); /* File 2's full-screen overlay, which differs */

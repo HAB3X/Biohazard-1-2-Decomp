@@ -78,7 +78,7 @@ void below_freezing_play_yaw_limit_sound(ModelSoundJob *job) {
 
     switch (job->step) {
     case 0:
-        for (m = D_0023BDDC; m != NULL; m = m->next) {
+        for (m = gRoomModelList; m != NULL; m = m->next) {
             if (m->active != 0 && m->kind == gYawSoundModelKinds[job->variant]) {
                 break;
             }
@@ -167,7 +167,7 @@ void below_freezing_play_kind16_sound(ModelSoundJob *job) {
 
     switch (job->step) {
     case 0:
-        for (m = D_0023BDDC; m != NULL; m = m->next) {
+        for (m = gRoomModelList; m != NULL; m = m->next) {
             if (m->active != 0 && m->kind == 0x10) {
                 break;
             }
@@ -214,7 +214,7 @@ void below_freezing_play_low_param_sound(ModelSoundJob *job) {
         if (gOptionsScenario[0] == 0x23 && gOptionsScenario[1] == 0x11 && job->variant == 1) {
             job->variant = 2;
         }
-        for (m = D_0023BDDC; m != NULL; m = m->next) {
+        for (m = gRoomModelList; m != NULL; m = m->next) {
             if (m->active != 0 && m->kind == kinds.kind[job->variant]) {
                 break;
             }
@@ -305,7 +305,7 @@ void hive_play_height_sound(ModelSoundJob *job) {
 
     switch (job->step) {
     case 0:
-        for (m = D_0023BDDC; m != NULL; m = m->next) {
+        for (m = gRoomModelList; m != NULL; m = m->next) {
             if (m->active != 0 && m->kind == gHeightSoundModelKinds[job->variant]) {
                 break;
             }

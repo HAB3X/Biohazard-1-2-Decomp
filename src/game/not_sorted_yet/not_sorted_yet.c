@@ -150,7 +150,7 @@ typedef struct EffectFollow {
     u8 unk0[0x70];
     Vec3 lastPos;       /* 0x70 */
 } EffectFollow;
-extern Obj250L *D_0023BDDC;
+extern Obj250L *gRoomModelList;
 void Effect_PushPartTowardCamera(Obj250L *p, EffectPart *part, f32 dist);
 void Effect_InitParts(Obj250L *p, void *def, void *parts, s32 mask);
 void Effect_UpdateStandard(Obj250L *p);
@@ -478,7 +478,7 @@ void update_periodic_sound_effect(Obj250L *p) {
 
     switch (p->act[0]) {
     case 0:
-        for (target = D_0023BDDC; target != NULL; target = target->next) {
+        for (target = gRoomModelList; target != NULL; target = target->next) {
             if (target->active != 0 && target->unk30 == D_0023A794[p->unk4]) {
                 break;
             }
@@ -524,7 +524,7 @@ void update_z_crossing_sound_effect(Obj250L *p) {
 
     switch (p->act[0]) {
     case 0:
-        for (target = D_0023BDDC; target != NULL; target = target->next) {
+        for (target = gRoomModelList; target != NULL; target = target->next) {
             if (target->active != 0 && target->unk30 == D_0023A798[p->unk4]) {
                 break;
             }
@@ -569,7 +569,7 @@ void dispatch_work_class_callback_through(DrawObjFull *o) {
    File 1 only. */
 void patch_selected_color_markup(s32 msg, s32 sel, s32 tags) {
     s32 left = 0x40;
-    u8 *pack = D_0030660C[0];
+    u8 *pack = gMsgPack[0];
     s32 seen = 0;
     PackEntry *table = (PackEntry *)(pack + 4);
     PackEntry *e;
@@ -930,7 +930,7 @@ void func_005488D0(Thing *t) {
     t->act[1] = 0;
     t->act[2] = 0;
     t->visible = 0;
-    t->forward[0] *= 1.0f - D_00239CBC * (f32)(u32)t->unk5;
+    t->forward[0] *= 1.0f - kPointTwo * (f32)(u32)t->unk5;
     FIELD(t, s32, 0x234) = random_number(1);
     Effect_WaitThenShow(t);
 }
@@ -1246,24 +1246,24 @@ s32 Job_DigitsMatchCode(u8 *task, u8 *code) {
     return 0;
 }
 
-/* Shows up to two lines of message msg from the loaded message pack (D_0030660C), at (0x50, 0x17C) and the line below,
+/* Shows up to two lines of message msg from the loaded message pack (gMsgPack), at (0x50, 0x17C) and the line below,
    in the given colour and mode, then runs the message's eight extra commands.
    Both games. */
 void display_at_most_two_indexed_resource(s32 msg, u16 color, s32 mode) {
     s32 *p;
     s32 n;
 
-    if (((PackEntry *)(D_0030660C[0] + 4))->offset != 0) {
+    if (((PackEntry *)(gMsgPack[0] + 4))->offset != 0) {
         /* match: one pointer holds the entry and then its line offsets, and the entry's address is built in two
            steps; this gives the original's registers and operand order. */
         p = (s32 *)(msg * sizeof(PackEntry));
-        p = (s32 *)((s32)p + (s32)(D_0030660C[0] + 4));
+        p = (s32 *)((s32)p + (s32)(gMsgPack[0] + 4));
         n = ((PackEntry *)p)->count;
-        p = (s32 *)(D_0030660C[0] + ((PackEntry *)p)->offset);
+        p = (s32 *)(gMsgPack[0] + ((PackEntry *)p)->offset);
         if (n--) {
-            create_text_message_unless_suppressed(mode, 0x50, 0x17C, color, 0x18, D_0030660C[0] + p[0]);
+            create_text_message_unless_suppressed(mode, 0x50, 0x17C, color, 0x18, gMsgPack[0] + p[0]);
             if (n != 0) {
-                create_text_message_unless_suppressed(mode, 0x50, 0x198, color, 0x18, D_0030660C[0] + p[1]);
+                create_text_message_unless_suppressed(mode, 0x50, 0x198, color, 0x18, gMsgPack[0] + p[1]);
             }
         }
         Room_ApplyScriptFlagRow(0, msg);

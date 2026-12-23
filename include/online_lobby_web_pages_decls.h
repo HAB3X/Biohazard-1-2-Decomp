@@ -6,6 +6,6 @@
 
 s8 Browser_IsDialogIdle(void);
 s32 CheckAllImages(void);
-extern u8 D_008B59E0[];
+extern u8 gPersonalData[];
 
 #endif

@@ -21,11 +21,11 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `GamePhase_LeavePlay` | Clears the playing phase's screen work: the message queue, the vibration and the render callbacks |
-| `Map_IsBlocked` | Whether the map cannot be opened: never when the map state byte (0xC7) is set; otherwise it is blocked when gGame.unkA7 or unkBD is set, bit 0 of unkB9 is set, ... |
+| `Map_IsBlocked` | Whether the map cannot be opened: never when the map state byte (0xC7) is set; otherwise it is blocked when gGame.ownCharOut or unkBD is set, bit 0 of unkB9 is ... |
 | `Game_UpdateFrame` | Runs one frame of the game world: script, players, enemies, collisions, camera, sound and screen work |
-| `Msg_IsUp` | Whether a message is up (gGame.unk28) |
+| `Msg_IsUp` | Whether a message is up (gGame.msgPlaying) |
 | `PlayTime_Count` | Adds one frame (two on half rate) to the play time clock of hours, minutes, seconds and frames |
-| `ScenarioEnd_Countdown` | Once a frame: when gGame.unkA7 is set, fades the screen and the two sound streams out, counts 80 frames, then sets the scenario-ending flag (online it tells ... |
+| `ScenarioEnd_Countdown` | Once a frame: when gGame.ownCharOut is set, fades the screen and the two sound streams out, counts 80 frames, then sets the scenario-ending flag (online it ... |
 
 ### [game_phase_playing_f1.c](game_phase_playing_f1.c)
 
@@ -170,7 +170,7 @@ Drafts that do not match the game yet: `GamePhase_Playing`.
 | Function | What it does |
 |---|---|
 | `ScreenSprites_Draw` | Draws n entries of a sprite table in one colour: a picture from the results textures, or a plain box when the entry's kind is not 0 |
-| `NpcRecord_FindIndex` | Returns the index of an id in D_00358F00, the list of custom NPC records (initialize_custom_actor reads it too; the single overlay has the same loop as ... |
+| `NpcRecord_FindIndex` | Returns the index of an id in gNpcIdRecords, the list of custom NPC records (initialize_custom_actor reads it too; the single overlay has the same loop as ... |
 | `ResultScreen_CountEntries` | Counts the first three entries that are set in the entry bits and whose state is not 2, into entryCount |
 | `SaveNotice_LoadPicture` | Loads save.tm2 as resource 0x2600 unless that resource is already loaded (in session mode 1 the results pictures have taken it by then) |
 | `ErrorPicture_Draw` | Draws the error picture when its texture (resource 0x4000) is loaded |

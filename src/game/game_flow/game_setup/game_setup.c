@@ -356,8 +356,8 @@ void Room_FinishLoading(void) {
 }
 
 /* Leaving a room: hides the players, saves the enemy sets and releases models, then clears the callbacks, routes, crowd
-   and contacts. When D_0023BB98 is 1, or a message is to play (gGame.unk28), all the models go; otherwise one set of
-   them is kept for the next room.
+   and contacts. When D_0023BB98 is 1, or a message is to play (gGame.msgPlaying), all the models go; otherwise one set
+   of them is kept for the next room.
    Both games. */
 void Room_ClearForLeaving(void) {
     s32 i;
@@ -379,7 +379,7 @@ void Room_ClearForLeaving(void) {
         if ((s8)gGame.unk65 != 0) {
             Room_ReleaseModels();
         }
-        if (gGame.unk28 != 0) {
+        if (gGame.msgPlaying != 0) {
             Room_ReleaseModelsForChange(0);
             clear_resource_selectors_reset_ids();
             Npcs_ReleaseModels(0);

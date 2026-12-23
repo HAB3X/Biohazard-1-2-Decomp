@@ -36,7 +36,7 @@ typedef struct {
     s16 a[4];
 } CommonAngles;
 extern u8 D_00719F80[];
-extern u8 D_006F75E0[4][8][8];
+extern u8 gSetTimerByDifficulty[4][8][8];
 extern u8 D_006F76E0[][8];
 
 extern void (*D_006DD850[])(DrawObjFull *o);
@@ -132,7 +132,7 @@ void set_shared_control_byte(u8 index, u8 value) {
 void EnemySet_StartRandomTimer(u8 owner, u8 kind) {
     u8 r = random_number(1) & 7;
 
-    gEnemySetTimer[owner] = D_006F75E0[gGameDifficulty[0] & 3][kind][r];
+    gEnemySetTimer[owner] = gSetTimerByDifficulty[gGameDifficulty[0] & 3][kind][r];
 }
 
 /* Moves an actor by what its motion moves it this frame, turned by its angles, scaled along x and z unless the

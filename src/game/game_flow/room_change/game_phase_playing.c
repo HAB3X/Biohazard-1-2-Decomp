@@ -40,13 +40,13 @@ void GamePhase_LeavePlay(void) {
 }
 
 /* Whether the map cannot be opened: never when the map state byte (0xC7) is set; otherwise it is blocked when
-   gGame.unkA7 or unkBD is set, bit 0 of unkB9 is set, or player 0 is in motion 0x43.
+   gGame.ownCharOut or unkBD is set, bit 0 of unkB9 is set, or player 0 is in motion 0x43.
    Both games. */
 s32 Map_IsBlocked(s32 unused) {
     if (FIELD(&gGame, u8, 0xC7) != 0) {
         return 0;
     }
-    if (gGame.unkA7 != 0) {
+    if (gGame.ownCharOut != 0) {
         return 1;
     }
     if (gGame.unkBD != 0) {
@@ -104,10 +104,10 @@ void Game_UpdateFrame(void) {
     }
 }
 
-/* Whether a message is up (gGame.unk28).
+/* Whether a message is up (gGame.msgPlaying).
    Both games. */
 s32 Msg_IsUp(void) {
-    return gGame.unk28;
+    return gGame.msgPlaying;
 }
 
 /* Adds one frame (two on half rate) to the play time clock of hours, minutes, seconds and frames.
@@ -134,9 +134,9 @@ void PlayTime_Count(void) {
     }
 }
 
-/* Once a frame: when gGame.unkA7 is set, fades the screen and the two sound streams out, counts 80 frames, then sets
-   the scenario-ending flag (online it tells the others instead of setting our player's bit in unkB6); who sets unkA7
-   is not shown here.
+/* Once a frame: when gGame.ownCharOut is set, fades the screen and the two sound streams out, counts 80 frames, then
+   sets the scenario-ending flag (online it tells the others instead of setting our player's bit in unkB6); ownCharOut
+   is set when our character collapses or is out. Both games.
    Both games. */
 void ScenarioEnd_Countdown(void) {
     u8 msg[6];

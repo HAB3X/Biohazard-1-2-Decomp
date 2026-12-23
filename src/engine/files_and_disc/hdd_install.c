@@ -215,7 +215,7 @@ extern u32 **gHddMessagesByLanguage[];      /* per language */
 /* Returns the group of install messages with this number, in the game's language.
    File 2 only. */
 u32 *get_hdd_install_msg_group(s32 id) {
-    return gHddMessagesByLanguage[gOptions.unk3D][id];
+    return gHddMessagesByLanguage[gOptions.language][id];
 }
 #else
 /* Returns the group of install messages with this number.

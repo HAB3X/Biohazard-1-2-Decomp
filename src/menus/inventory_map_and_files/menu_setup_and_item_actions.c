@@ -69,9 +69,9 @@ void clear_item_message(void) {
 /* Once: MenuPage_SetShown 1 and the per-frame hook draw_menu_page.
    Both games. */
 void register_menu_draw(void) {
-    if (D_00723F95[0] == 0) {
+    if (gMenuDrawRegistered[0] == 0) {
         MenuPage_SetShown(1);
-        D_00723F95[0] = 1;
+        gMenuDrawRegistered[0] = 1;
         register_unique_render_callback_up(draw_menu_page);
     }
 }

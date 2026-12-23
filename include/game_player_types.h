@@ -54,4 +54,8 @@ typedef struct {
     f32 v[3];
 } Vec3Copy;
 
+typedef struct {
+    f32 v[3];
+} StepVec3Val;
+
 #endif

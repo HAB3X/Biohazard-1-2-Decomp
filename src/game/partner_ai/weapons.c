@@ -858,7 +858,7 @@ u8 get_single_inventory_priority_byte(DrawObjFull *obj, u8 slot) {
     return rank;
 }
 
-/* With its enemy out of D_0083A1F0's range: the best (get_single_inventory_priority_byte) of the partner's other
+/* With its enemy out of gPartnerKeepRange's range: the best (get_single_inventory_priority_byte) of the partner's other
    weapons that can be loaded (Partner_FindReloadItem) into *item, 1; else 0.
    Both games. */
 s32 Partner_PickWeaponToReload(DrawObjFull *obj, u8 *item) {
@@ -873,7 +873,7 @@ s32 Partner_PickWeaponToReload(DrawObjFull *obj, u8 *item) {
     if ((u8)obj->dangerEnemy != 0xFF) {
         dist = gPlayerRelations[obj->kind][(u8)obj->dangerEnemy].dist;
     }
-    if (dist <= D_0083A1F0[obj->character]) {
+    if (dist <= gPartnerKeepRange[obj->character]) {
         return 0;
     }
 #ifdef VERSION_F2
@@ -893,7 +893,7 @@ s32 Partner_PickWeaponToReload(DrawObjFull *obj, u8 *item) {
         if (*p != 0 && *p != obj->handItem) {
             u8 w = Partner_FindReloadItem(obj, *p);
             if (w != 0) {
-                if ((u8)obj->dangerEnemy != 0xFF && gRoomItems[*p].count > D_0023B980[obj->character]) {
+                if ((u8)obj->dangerEnemy != 0xFF && gRoomItems[*p].count > gPartnerReloadBelow[obj->character]) {
                     continue;
                 }
                 {

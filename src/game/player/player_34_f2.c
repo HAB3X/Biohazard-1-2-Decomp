@@ -104,7 +104,7 @@ void Enemy_StartMotionF2(ActorF2 *a, s16 motion, f32 start, f32 blend);
 
 /* Resets an actor's per-room state when it changes rooms: clears its flags and speed, clears its twelve motion layers,
    clears the link words at 0xCF0 to 0xCF8 and the transition flags, then enters the room the way the session mode calls
-   for (func_0063FBF0 or func_0063FE30) and tells the session.
+   for (Player_RoomStartOwn or func_0063FE30) and tells the session.
    File 2 only. */
 void Char_ResetForRoomChange(ActorF2 *a) {
     u32 i;
@@ -137,7 +137,7 @@ void Char_ResetForRoomChange(ActorF2 *a) {
         }
         if (is_session_offline() == 1) {
             if (a->kind == 0) {
-                func_0063FBF0(a);
+                Player_RoomStartOwn(a);
             } else {
                 func_0063FE30(a);
             }
@@ -145,7 +145,7 @@ void Char_ResetForRoomChange(ActorF2 *a) {
                 Partner_EnterOrLeaveRoom(a, 0);
             }
         } else if (a->kind == gGamePlayerNo[0]) {
-            func_0063FBF0(a);
+            Player_RoomStartOwn(a);
         } else {
             func_0063FE30(a);
         }

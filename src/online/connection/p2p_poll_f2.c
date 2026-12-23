@@ -32,14 +32,14 @@ void CngNetMcsP2PPoll(CNGP2P *p) {
             r = InetConnectStart();
             if (r == 3) {
                 p->num = InetGame[0];
-                p->me = D_0031F841[0];
+                p->me = gNetSelfIndex[0];
                 for (i = 0; i < InetGame[0]; i++) {
                     p->order[i] = i;
                 }
-                p->isHost = D_0031F841[0] == 0 ? 1 : 0;
+                p->isHost = gNetSelfIndex[0] == 0 ? 1 : 0;
                 p->start = CngNetTimeGet();
                 p->elapsed = 0.0f;
-                mcsls_init(gConnSocket[0], D_0031F841[0], InetGame[0]);
+                mcsls_init(gConnSocket[0], gNetSelfIndex[0], InetGame[0]);
                 mcsls_run_game_move();
                 p->state = 3;
             } else if (r == 4) {

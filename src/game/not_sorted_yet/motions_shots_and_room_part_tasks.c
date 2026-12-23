@@ -46,6 +46,7 @@
 #include "enums/condition.h"
 #include "enums/character.h"
 #include "enums/actor_type.h"
+#include "motions_shots_decls.h"
 
 extern u8 D_00386650[0x100];
 
@@ -474,6 +475,38 @@ void Shot_Create(DrawObjFull *owner, f32 *matrix, f32 *pos, s16 *rot, s32 item, 
         s->unkC0 = 0;
         s->unkC8 = 0;
         Sound_StartFromBank((DrawObjFull *)s, D_006D56A2[(u8)item][0], 1);
+    }
+}
+
+/* The same as Shot_Create but it plays no sound for the new shot.
+   File 2 only. */
+void Shot_CreateSilent(DrawObjFull *owner, f32 *matrix, f32 *pos, s16 *rot, s32 item, s32 weapon) {
+    Shot *s;
+
+    if (owner->room == gOptionsRoom[0] && VER(1, (u8)item < 11)) {   /* File 2 also checks the item */
+        if ((s = Shot_Alloc(1)) != NULL) {
+            s->active = 1;
+            s->type = 9;
+            s->item = item;
+            s->kind = D_006D56A0[(u8)item][0];
+#ifndef VERSION_F2
+            s->kind += 6;   /* File 2 keeps the table's kind */
+#endif
+            s->weapon = weapon;
+            s->unk30 = D_006D56A1[(u8)item][0];
+            s->update = Shot_Update;
+            s->draw = Actor_DrawByKind;   /* File 2's, at its own address */
+            s->owner = owner;
+            s->owner2 = owner;
+            s->unk31 = 0x40 - gFreeShotCount;
+            s->life = 180;
+            *(Vec3 *)s->pos = *(Vec3 *)pos;
+            *(Rot4 *)s->rot = *(Rot4 *)rot;
+            s->mtx = *(Mat44 *)matrix;
+            s->unkC4 = 0;
+            s->unkC0 = 0;
+            s->unkC8 = 0;
+        }
     }
 }
 #endif

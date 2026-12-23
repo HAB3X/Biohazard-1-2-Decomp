@@ -50,7 +50,7 @@ void Char_StepDead(DrawObjFull *o) {
             announce_own_player_left_room(o->kind);
         }
         if (is_locally_controlled_actor(o) == 1) {
-            gGame.unkA7 = 1;
+            gGame.ownCharOut = 1;
             request_class0_actor_sound(o, 0);
         }
         Actor_ClearTrackRestartMarks(&o->actor);
@@ -163,7 +163,8 @@ void Actor_StepHitTurnAway(DrawObjFull *o) {
 
 /* Killed by the character 0x148 and 0x149 name: turns to face it or its back to it, whichever is nearer, plays that
    reaction, drops what it holds and dies (action 4 step 4).
-   File 1 only. */
+   File 2 sets move flags 0x1F, status 0x140 and then 0x400000, and dies in action 4 step 8.
+   Both games. */
 /* match: the yaw index is computed before the yaw store in the near branch and after it in the far branch, as in the
    original; the +0x8000 stays a plain add. */
 void Actor_StepHitThenDie(DrawObjFull *o) {
@@ -171,7 +172,7 @@ void Actor_StepHitThenDie(DrawObjFull *o) {
     s16 yaw;
     s16 idx;
 
-    o->moveFlags |= 8;
+    o->moveFlags |= VER(8, 0x1F);
     o->noHitTimer = 0xFF;
     if (Char_TakeMotionChange(o)) {
         o->act[2] = 0;
@@ -213,15 +214,18 @@ void Actor_StepHitThenDie(DrawObjFull *o) {
         }
         break;
     case 2:
-        o->status |= 0x120;
+        o->status |= VER(0x120, 0x140);
         o->hp = 0;
         Char_DropHeldItems(o, 0);
         o->motionKind = 0xA0;
         o->act[0] = 4;
-        o->act[1] = 4;
+        o->act[1] = VER(4, 8);
         o->act[2] = 0;
         o->act[3] = 0;
         Char_SaveStart(o);
+#ifdef VERSION_F2
+        o->status |= 0x400000;
+#endif
         Char_SendUpdate(o, 1);
         o->rootMove[0] = 0;
         o->rootMove[1] = 0;
