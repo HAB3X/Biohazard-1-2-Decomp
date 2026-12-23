@@ -1,6 +1,6 @@
 # What is left to do
 
-**1,527 functions are unfinished: 422 in File 1 and 1,105 in File 2.** 379 of them have C to start from: a draft, or the other game's version. A function both games use counts once for each.
+**1,520 functions are unfinished: 419 in File 1 and 1,101 in File 2.** 373 of them have C to start from: a draft, or the other game's version. A function both games use counts once for each.
 
 **The game's own code is open to everyone.** Pick anything below, open an issue that names it so that nobody does it
 twice, and follow [Decompiling a function](DECOMPILING.md).
@@ -17,7 +17,7 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | Program | Left in File 1 | Left in File 2 |
 |---|---|---|
 | GAME.BIN (`game`) | 361 of 4,558 | 1,034 of 5,253 |
-| the main executable (`main`) | 29 of 5,171 | 30 of 5,264 |
+| the main executable (`main`) | 26 of 5,171 | 27 of 5,264 |
 | NETWK.BIN (`netwk`) | 12 of 2,385 | 13 of 2,395 |
 | DEMO.BIN (`demo`) | 5 of 171 | 10 of 311 |
 | SINGLE.BIN (`single`) | 3 of 328 | 3 of 347 |
@@ -25,7 +25,7 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | NETAQ.BIN (`netaq`) | 0 of 67 | 1 of 71 |
 | NETHTTP.BIN (`nethttp`) | 4 of 1,551 | 4 of 1,551 |
 | NETDNAS.BIN (`netdnas`) | 0 of 28 | 0 of 32 |
-| the disc check installer (File 2) (`insdnas`) | - | 2 of 8 |
+| the disc check installer (File 2) (`insdnas`) | - | 1 of 8 |
 
 ## By folder
 
@@ -51,12 +51,12 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | Engine: memory cards | 0 | [1](unfinished/file2.md#engine-memory-cards) | 1 | 85 | 93% |
 | Engine: models and animation | [4](unfinished/file1.md#engine-models-and-animation) | [5](unfinished/file2.md#engine-models-and-animation) | 9 | 284 | 72% |
 | Engine: movies | [1](unfinished/file1.md#engine-movies) | [1](unfinished/file2.md#engine-movies) | 2 | 51 | 35% |
-| Engine: not sorted yet | 0 | [3](unfinished/file2.md#engine-not-sorted-yet) | 1 | 197 | 42% |
+| Engine: not sorted yet | 0 | [2](unfinished/file2.md#engine-not-sorted-yet) | 1 | 197 | 42% |
 | Engine: pictures and textures | [1](unfinished/file1.md#engine-pictures-and-textures) | [1](unfinished/file2.md#engine-pictures-and-textures) | 2 | 79 | 97% |
 | Engine: sound | [2](unfinished/file1.md#engine-sound) | [2](unfinished/file2.md#engine-sound) | 3 | 112 | 74% |
 | Engine: starting up | [3](unfinished/file1.md#engine-starting-up) | [1](unfinished/file2.md#engine-starting-up) | 4 | 328 | 54% |
 | Engine: text | [1](unfinished/file1.md#engine-text) | [1](unfinished/file2.md#engine-text) | 2 | 117 | 57% |
-| Menus: character select | [2](unfinished/file1.md#menus-character-select) | 0 | 2 | 25 | 16% |
+| Menus: character select | [2](unfinished/file1.md#menus-character-select) | [1](unfinished/file2.md#menus-character-select) | 3 | 25 | 16% |
 | Menus: collection | [2](unfinished/file1.md#menus-collection) | [8](unfinished/file2.md#menus-collection) | 10 | 272 | 33% |
 | Menus: in game | 0 | [4](unfinished/file2.md#menus-in-game) | 0 | 5 | 0% |
 | Menus: inventory map and files | [29](unfinished/file1.md#menus-inventory-map-and-files) | [49](unfinished/file2.md#menus-inventory-map-and-files) | 25 | 219 | 34% |
@@ -72,7 +72,7 @@ Functions left, of those `config/<ELF>/functions.tsv` lists for the program that
 | Online: lobby, web pages | [1](unfinished/file1.md#online-lobby-web-pages) | [1](unfinished/file2.md#online-lobby-web-pages) | 2 | 609 | 94% |
 | Online: secure web | [1](unfinished/file1.md#online-secure-web) | [1](unfinished/file2.md#online-secure-web) | 2 | 31 | 65% |
 
-Another 47 are in library code by Sony, CRI and others, at the end of each game's page: [File 1](unfinished/file1.md), [File 2](unfinished/file2.md). They matter less. Nobody needs them
+Another 40 are in library code by Sony, CRI and others, at the end of each game's page: [File 1](unfinished/file1.md), [File 2](unfinished/file2.md). They matter less. Nobody needs them
 to understand the game.
 
 A shared function that both games build counts once under *Finished C*.

@@ -41,8 +41,13 @@ static s8 sk_zen_han_check(u8 board) {
     return -1;
 }
 
-/* about 80 words off: the original keeps the switch value (andi v1) apart from the default value (andi t2). The goto
-   into the switch is the draft's try at the shared tail. */
+/* 38 aligned differences in File 1, 42 in File 2 (77 and 97 before; nm-3, 24 Dec): registers only (the original
+   has a t3, b t0, c t2, d a3 and the barred mask in t1 in File 1). What moved it: the barred tests nested, each
+   leaf storing and returning on its own (the original's store blocks sit after the tests in reverse order, the d
+   test falling into its store); the default value set at the default label, which FREE and PHRASES jump to (the
+   original's range-check delay slot is the default's first instruction); each case setting its boards from
+   (u8)pal directly; File 2's own cases (c set before the switch; its letters palette opens on another set).
+   Declaration orders: all 120 scored in both games (best per game: File 1 29 with a, c, b, d; File 2 42). */
 #ifdef NON_MATCHING
 /* Switches to palette pal (KBD_MODE_*) if the input mode allows one of its boards: the palette's own, then those
    tied to it (pal | 8, pal + 5, pal + 13 or the digit board); *palette gets pal and *board that board, and 0 comes
@@ -51,11 +56,10 @@ static s8 sk_zen_han_check(u8 board) {
    File 1 JP/US + File 2 only. */
 s32 palette_ng_sub(s32 pal, u8 *palette, u8 *board) {
     u8 dummy;
-    u8 a;
     u8 b;
-    u8 c;
     u8 d;
-    s32 barred;
+    u8 c;
+    u8 a;
 
     if (palette == 0) {
         palette = &dummy;
@@ -65,11 +69,17 @@ s32 palette_ng_sub(s32 pal, u8 *palette, u8 *board) {
     if (board == 0) {
         board = &dummy;
     }
+#ifdef VERSION_F2
     c = pal;
+#endif
     switch ((u8)pal) {
     case KBD_MODE_HIRAGANA:
-        d = b = c = (u8)pal;
         a = (u8)pal | 8;
+        b = (u8)pal;
+        d = (u8)pal;
+#ifndef VERSION_F2
+        c = (u8)pal;
+#endif
         break;
     case KBD_MODE_KATAKANA:
         a = (u8)pal | 8;
@@ -77,14 +87,26 @@ s32 palette_ng_sub(s32 pal, u8 *palette, u8 *board) {
         c = (u8)pal + 13;
         break;
     case KBD_MODE_ALNUM:
+#ifdef VERSION_F2
+        /* File 2: the letters palette opens on the small full-width letters */
+        pal = KBD_SET_WIDE_LOWER;
+        b = KBD_SET_ASCII_LOWER;
+        d = KBD_SET_DIGIT;
+        a = KBD_SET_WIDE_UPPER;
+        c = KBD_SET_ASCII_UPPER;
+#else
         b = (u8)pal + 5;
         d = KBD_SET_DIGIT;
         a = (u8)pal | 8;
         c = (u8)pal + 13;
+#endif
         break;
     case KBD_MODE_SYMBOL:
-        a = c = (u8)pal;
+        a = (u8)pal;
         d = b = (u8)pal + 8;
+#ifndef VERSION_F2
+        c = (u8)pal;
+#endif
         break;
     case SK_PALETTE_FREE:
         if (lpSKey->kindConf->freeSet == 0) {
@@ -95,39 +117,38 @@ s32 palette_ng_sub(s32 pal, u8 *palette, u8 *board) {
         if (lpSKey->kindConf->phraseSet == 0) {
             return 1;
         }
+    default:
     plain:
         c = pal;
-    default:
         a = d = b = c;
         break;
     }
-    barred = lpSKey->barredBoards;
-    if (!(barred & (1 << (u8)pal))) {
-        *palette = pal;
-        *board = pal;
-        return 0;
-    }
-    if (!(barred & (1 << a))) {
+    if (lpSKey->barredBoards & (1 << (u8)pal)) {
+        if (lpSKey->barredBoards & (1 << a)) {
+            if (lpSKey->barredBoards & (1 << b)) {
+                if (lpSKey->barredBoards & (1 << c)) {
+                    if (lpSKey->barredBoards & (1 << d)) {
+                        return 1;
+                    }
+                    *palette = pal;
+                    *board = d;
+                    return 0;
+                }
+                *palette = pal;
+                *board = c;
+                return 0;
+            }
+            *palette = pal;
+            *board = b;
+            return 0;
+        }
         *palette = pal;
         *board = a;
         return 0;
     }
-    if (!(barred & (1 << b))) {
-        *palette = pal;
-        *board = b;
-        return 0;
-    }
-    if (!(barred & (1 << c))) {
-        *palette = pal;
-        *board = c;
-        return 0;
-    }
-    if (!(barred & (1 << d))) {
-        *palette = pal;
-        *board = d;
-        return 0;
-    }
-    return 1;
+    *palette = pal;
+    *board = pal;
+    return 0;
 }
 #endif
 

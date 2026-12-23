@@ -1,6 +1,6 @@
 # File 1: functions that are left
 
-422 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+419 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -440,7 +440,7 @@ Setting up the screen and sending things to be drawn, the in-game scene among th
 | `flPS2DmaInterrupt` | `main` 0018CC10 | 191 | [draft](../../src/engine/drawing/dmaq.c#L235) | The DMA-end interrupt of the queue's channel: once the packet just sent has finished, sends the next queued entry |
 | `func_00348880` | `submain` 00348880 | 326 | [draft](../../src/engine/drawing/ingame.c#L1532) | Lays the frame's shadow buffer over the picture: draws two grey sprites over the shadow area (one blend each way), then draws the shadow buffer (the texture at gOptionsVramBlock) as a sprite over the ... |
 | `Model_DrawParts` | `submain` 003435F0 | 520 | [draft](../../src/engine/drawing/ingame.c#L463) | Draws a model: each shown part with its materials and render state, or queued for sorted drawing (anim's alpha and glow parts), the env-mapped ones with their matrix; extra(obj, part) after each |
-| `Effect_Draw` | `submain` 00342740 | 570 | [draft](../../src/engine/drawing/ingame.c#L2142) | Draws an effect: its model part (from its def's model, by frame unless flag 0x4000) with its colour, texture scroll (0x200) and matrix: its own or the one it follows, facing the camera for 0x800 ... |
+| `Effect_Draw` | `submain` 00342740 | 570 | [draft](../../src/engine/drawing/ingame.c#L2143) | Draws an effect: its model part (from its def's model, by frame unless flag 0x4000) with its colour, texture scroll (0x200) and matrix: its own or the one it follows, facing the camera for 0x800 ... |
 | `func_00347D60` | `submain` 00347D60 | 581 | [draft](../../src/engine/drawing/ingame.c#L1763) | Draws the shadow volume of one strip of 13 points (four on the bottom ring, four on the top ring, four side normals, the centre): picks the silhouette from the sides that face the light, drops each ... |
 
 ## Engine: files and disc
@@ -511,8 +511,8 @@ Character select: the lookups behind the select screen and the record pages.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `func_0034D9C0` | `submain` 0034D9C0 | 385 | [draft](../../src/menus/character_select/scores_stats_and_restore.c#L1019) | Fills the got list (D\_0035D370) at the end of a game from the system save: the descriptions seen in whole groups, which characters and record slots have results in each scenario, the items found, the ... |
-| `capture_game_state` | `submain` 0034E1C0 | 518 | [draft](../../src/menus/character_select/scores_stats_and_restore.c#L1532) | Puts the whole game state into gSuspendedGame: the flags, the rooms' entry states and timers, the records, the first three players, the room's things, the enemies, the items, the doors and ... |
+| `func_0034D9C0` | `submain` 0034D9C0 | 385 | [draft](../../src/menus/character_select/scores_stats_and_restore.c#L1020) | Fills the got list (D\_0035D370) at the end of a game from the system save: the descriptions seen in whole groups, which characters and record slots have results in each scenario, the items found, the ... |
+| `capture_game_state` | `submain` 0034E1C0 | 518 | [draft](../../src/menus/character_select/scores_stats_and_restore.c#L1533) | Puts the whole game state into gSuspendedGame: the flags, the rooms' entry states and timers, the records, the first three players, the room's things, the enemies, the items, the doors and ... |
 
 ## Menus: collection
 
@@ -600,8 +600,8 @@ The on-screen and USB keyboards.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `palette_ng_sub` | `netwk` 00555860 | 116 | [draft](../../src/online/lobby/keyboard/palettes_and_boards.c#L52) | about 80 words off: the original keeps the switch value (andi v1) apart from the default value (andi t2) |
-| `kbd_disp_input` | `netwk` 005A7660 | 389 | [draft](../../src/online/lobby/keyboard/other_keys_and_romaji.c#L703) | Draws the line being typed at (x, y): scrolls it so the cursor stays in view (44 characters wide), masks a password with '\*', then draws the letters not yet converted, or while converting the clauses ... |
+| `palette_ng_sub` | `netwk` 00555860 | 116 | [draft](../../src/online/lobby/keyboard/palettes_and_boards.c#L57) | 38 aligned differences in File 1, 42 in File 2 (77 and 97 before; nm-3, 24 Dec): registers only (the original has a t3, b t0, c t2, d a3 and the barred mask in t1 in File 1) |
+| `kbd_disp_input` | `netwk` 005A7660 | 389 | [draft](../../src/online/lobby/keyboard/other_keys_and_romaji.c#L709) | Draws the line being typed at (x, y): scrolls it so the cursor stays in view (44 characters wide), masks a password with '\*', then draws the letters not yet converted, or while converting the clauses ... |
 
 ## Online: lobby, menus
 
@@ -626,7 +626,7 @@ The small web browser that shows the lobby's pages.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `DlgPointer_Draw` | `netwk` 005733E0 | 500 | [draft](../../src/online/lobby/web_pages/drawing/bars_menu_and_pointer.c#L431) | Draws the pointer, or the focus |
+| `DlgPointer_Draw` | `netwk` 005733E0 | 500 | [draft](../../src/online/lobby/web_pages/drawing/bars_menu_and_pointer.c#L434) | Draws the pointer, or the focus |
 
 ## Online: secure web
 
@@ -643,24 +643,21 @@ Fetching secure web pages: the game's side of it. The rest of it is in libraries
 | `mwPlyFxGetLumiPrm` | `main` 00161C20 | 28 | [draft](../../libraries/cri/sofdec/mwsfsfx_scan3.c#L44) | The luminance key of a movie's alpha: its two limits, and the key as 1 only when it is 1 |
 | `sfxzmv_GetZfrmInf` | `main` 0017D7B0 | 32 | [draft](../../libraries/cri/sofdec/sfxz_scan2.c#L51) | The entry between tag and endtag in the depth frames' tag group, or none and size 0 when there is no group |
 | `memcpy` | `main` 00107B50 | 44 | [libc_125660.c](../../libraries/open_source/newlib/libc_125660.c) | Its name says: memcpy |
-| `sfxcnv_CnvAlphFulYcc420mbToArgb8888mb` | `main` 0017B6A0 | 48 | [draft](../../libraries/cri/sofdec/sfxcnv_convert.c#L95) | The macroblock frame with alpha in its lower half, to macroblock ARGB8888 |
-| `sfxcnv_CnvOpeqYcc420plnToY84C44` | `main` 0017BD70 | 51 | [draft](../../libraries/cri/sofdec/sfxcnv_convert.c#L179) | Converts planar YCC to Y84C44: a luma buffer and a chroma buffer |
-| `sfxcnv_CnvYcc420plnToYuv422` | `main` 0017BAD8 | 59 | [draft](../../libraries/cri/sofdec/sfxcnv_convert.c#L135) | Converts a planar YCC frame to YUV422 |
-| `sfxcnv_CnvYcc420plnToArgb8888` | `main` 0017A9A8 | 60 | [draft](../../libraries/cri/sofdec/sfxcnv_convert.c#L28) | Converts a planar YCC frame to ARGB8888 |
-| `CFT_Ycc420mbToArgb8888mbUserTable` | `main` 0014F410 | 61 | [draft](../../libraries/cri/sofdec/cft.c#L649) | Macroblocks to ARGB8888 macroblocks (1024 bytes each) through a colour table |
-| `sfxcnv_CnvYcc420plnToRgb888` | `main` 0017CA58 | 61 | [draft](../../libraries/cri/sofdec/sfxcnv_convert.c#L210) | Converts a planar YCC frame to RGB888 |
-| `sfxcnv_CnvAlphFulYcc420mbToArgb8888` | `main` 0017B0A0 | 63 | [draft](../../libraries/cri/sofdec/sfxcnv_convert.c#L61) | The macroblock frame with alpha in its lower half, to linear ARGB8888 |
+| `sfxcnv_CnvAlphFulYcc420mbToArgb8888mb` | `main` 0017B6A0 | 48 | [draft](../../libraries/cri/sofdec/sfxcnv_convert.c#L93) | The macroblock frame with alpha in its lower half, to macroblock ARGB8888 |
+| `sfxcnv_CnvYcc420plnToYuv422` | `main` 0017BAD8 | 59 | [draft](../../libraries/cri/sofdec/sfxcnv_convert.c#L133) | Converts a planar YCC frame to YUV422 |
+| `sfxcnv_CnvYcc420plnToArgb8888` | `main` 0017A9A8 | 60 | [draft](../../libraries/cri/sofdec/sfxcnv_convert.c#L26) | Converts a planar YCC frame to ARGB8888 |
+| `sfxcnv_CnvYcc420plnToRgb888` | `main` 0017CA58 | 61 | [draft](../../libraries/cri/sofdec/sfxcnv_convert.c#L175) | Converts a planar YCC frame to RGB888 |
+| `sfxcnv_CnvAlphFulYcc420mbToArgb8888` | `main` 0017B0A0 | 63 | [draft](../../libraries/cri/sofdec/sfxcnv_convert.c#L59) | The macroblock frame with alpha in its lower half, to linear ARGB8888 |
 | `memmove` | `main` 00107C00 | 65 | [draft](../../libraries/open_source/newlib/newlib_2.c#L23) | Copies n bytes between areas that may overlap and returns dst |
 | `Sofdec_latch_first_picture_offset` | `main` 0016EF70 | 66 | [draft](../../libraries/cri/sofdec/sfmpv_scan5.c#L291) | Records the start offset of the video: the time code of the current picture less the stream's start time |
-| `CFT_Ycc420mbToArgb8888UserTable` | `main` 0014F528 | 71 | [draft](../../libraries/cri/sofdec/cft.c#L670) | Macroblocks to an ARGB8888 line image through a colour table |
 | `_SearchEntry` | `main` 00183E20 | 160 | [draft](../../libraries/sony/not_identified/func_002B8260_f1.c#L26) | Looks for a name among the n entries of a directory that starts at cluster cl; \*out gets the entry, \*pos its place |
-| `basic_thread` | `main` 00181768 | 192 | [draft](../../libraries/sony/not_identified/func_002B5BA8_f1.c#L81) | Its name says: basic thread |
+| `basic_thread` | `main` 00181768 | 192 | [draft](../../libraries/sony/not_identified/func_002B5BA8_f1.c#L85) | Its name says: basic thread |
 
 ## Libraries: online lobby
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `set_synref` | `netwk` 0059C160 | 71 | [draft](../../libraries/access/ask_kana_kanji/synref.c#L27) | Collects the dictionary record's entries into the reference list, without repeats and at most 32, keeping the longest reading length in \*longest |
+| `set_synref` | `netwk` 0059C160 | 71 | [draft](../../libraries/access/ask_kana_kanji/synref.c#L28) | Collects the dictionary record's entries into the reference list, without repeats and at most 32, keeping the longest reading length in \*longest |
 | `setu_end` | `netwk` 0059B9C0 | 131 | [draft](../../libraries/access/ask_kana_kanji/imef.c#L635) | MH1's setu\_end: a character code (a0) is tested against lists of codes, with the kind byte flag deciding the answer |
 | `func_0059A980` | `netwk` 0059A980 | 182 | [draft](../../libraries/access/ask_kana_kanji/kana_reset.c#L99) | Clears the engine's state, work buffers and dictionary tables before it is set up |
 | `sceNetcnfifLoadEntryAuto` | `netwk` 005CE390 | 241 | [draft](../../libraries/sony/libnetcnfif/copy_in_netwk/sceNetcnfifLoadEntryAuto.c#L31) | Its name says: sceNetcnfifLoadEntryAuto |

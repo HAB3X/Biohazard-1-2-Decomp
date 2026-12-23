@@ -640,17 +640,14 @@ void CFT_Ycc420mbToArgb8888UserTable(CftPlane *src, CftArgbBuf *dest, void *tabl
 void cftraw_CnvMbRAW8toARGB(unsigned char *src, unsigned char *dst, void *table);
 void cftraw_CnvMbRAW8toPlaneARGB(unsigned char *src, int stride, unsigned char *dst, void *table);
 
-#ifdef NON_MATCHING /* CFT_Ycc420mbToArgb8888mbUserTable: 59 instructions for 61, 44 words off. The game loads the source
-   base before the width at the top of each row and enters the row loop by a jump (b, with the width load in its delay
-   slot); this compiler loads the width first and falls into the loop. Tried a base local, the offset as its own
-   statement, an index form, while loops, the inner loop counting down, -O1/-O3, -fno-schedule-insns,
-   -fno-strength-reduce: no change in that shape (2026-12-23) */
 /* Macroblocks to ARGB8888 macroblocks (1024 bytes each) through a colour table. */
 void CFT_Ycc420mbToArgb8888mbUserTable(CftPlane *src, CftPlane *dest, void *table) {
+    /* match: s set before the loop too (row 0's value), as in CFT_Ycc420mbToA256mbUserTable; without it the row loop
+       loads the width before the base and is entered without the jump. */
+    unsigned char *s = src->base;
+    unsigned char *d = dest->base;
     int rows = dest->height / 16;
     int cols = dest->width / 16;
-    unsigned char *d = dest->base;
-    unsigned char *s;
     int y, x;
 
     for (y = 0; y < rows; y++) {
@@ -662,16 +659,14 @@ void CFT_Ycc420mbToArgb8888mbUserTable(CftPlane *src, CftPlane *dest, void *tabl
         }
     }
 }
-#endif
 
-#ifdef NON_MATCHING /* CFT_Ycc420mbToArgb8888UserTable: 66 instructions for 71, 63 words off: the same row-loop shape as
-   CFT_Ycc420mbToArgb8888mbUserTable; the game also keeps the row count and the table on the stack (2026-12-23) */
 /* Macroblocks to an ARGB8888 line image through a colour table. */
 void CFT_Ycc420mbToArgb8888UserTable(CftPlane *src, CftArgbBuf *dest, void *table) {
+    /* match: s set before the loop too, as above. */
+    unsigned char *s = src->base;
     int rows = dest->f4 / 16;
     int cols = dest->f8 / 16;
     int stride = dest->stride;
-    unsigned char *s;
     int y, x;
 
     for (y = 0; y < rows; y++) {
@@ -682,7 +677,6 @@ void CFT_Ycc420mbToArgb8888UserTable(CftPlane *src, CftArgbBuf *dest, void *tabl
         }
     }
 }
-#endif
 
 /* Macroblocks to ARGB8888 macroblocks, with the library's own colour table. */
 void CFT_Ycc420mbToArgb8888mb(void *dst, void *src) {

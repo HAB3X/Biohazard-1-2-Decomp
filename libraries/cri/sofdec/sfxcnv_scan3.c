@@ -53,6 +53,8 @@ void CFT_Ycc420mbToArgb8888(SfxPlane *src, CftOutPic *out);
 void CFT_Ycc420mbToArgb8888UserTable(SfxPlane *src, CftOutPic *out, int table);
 void CFT_Ycc420mbToArgb8888mb(SfxPlane *src, CftOutPic *out);
 void CFT_Ycc420mbToArgb8888mbUserTable(SfxPlane *src, CftOutPic *out, int table);
+void empty_original_split_plane_auxiliary_output_hook_candidate(CftYccPln *src, void *dst, void *cbuf, int stride,
+                                                              int height);
 
 /* Converts a frame of ARGB8888 macroblocks to ARGB8888: nothing to do for mode 0x11, the alpha merge for 0x21. */
 void sfxcnv_CnvFrmArgb8888mbToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst) {
@@ -532,4 +534,37 @@ void sfxcnv_CnvAlphFulYcc420plnToArgb8888(SfxHn *hn, SfxFrame *frm, void *dst) {
     } else {
         empty_original_second_partition_conversion_hook_candidate(&src, &out);
     }
+}
+
+/* Converts planar YCC to Y84C44: a luma buffer and a chroma buffer. The stride is the handle's width, or the luma
+   pitch when that is 0; the height the handle's, or the luma plane's when that is 0, halved for an upper-half
+   conversion. */
+void sfxcnv_CnvOpeqYcc420plnToY84C44(SfxHn *hn, SfxFrame *frm, void *ybuf, void *cbuf) {
+    CftYccPln src;
+    SfxPlane *luma = &frm->plane[0];
+    SfxPlane *cb = &frm->plane[1];
+    SfxPlane *cr = &frm->plane[2];
+    int stride;
+    int height;
+
+    src.y = luma->addr;
+    src.u = cb->addr;
+    src.v = cr->addr;
+    src.ypitch = luma->pitch;
+    src.upitch = cb->pitch;
+    src.vpitch = cr->pitch;
+    if (hn->width == 0) {
+        stride = luma->pitch;
+    } else {
+        stride = hn->width;
+    }
+    if (hn->height == 0) {
+        height = luma->height;
+    } else {
+        height = hn->height;
+    }
+    if (sfxcnv_IsCnvUpHalf(hn) == 1) {
+        height /= 2;
+    }
+    empty_original_split_plane_auxiliary_output_hook_candidate(&src, ybuf, cbuf, stride, height);
 }

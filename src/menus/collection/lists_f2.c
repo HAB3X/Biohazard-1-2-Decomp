@@ -5679,7 +5679,12 @@ void draw_records_menu(void) {
     draw_text_at_cursor(msg[6]);
 }
 
-#ifdef NON_MATCHING   /* first draft (six-sweep s3, fable-6, fable-hard; landed by big-noc) */
+#ifdef NON_MATCHING   /* first draft (six-sweep s3, fable-6, fable-hard; landed by big-noc). 2026-12-24 (nm-4): 36 -> 6
+   aligned: the list loop counts with n, its entry is i (= first + n) and the line's y is y again (the original keeps
+   the counter in x's register, the entry in y's and the line in msg's). Left: the original copies the else branch's
+   `lui v0, 0x8080` into the bne's delay slot and keeps it in place too (ours moves it), and adds the shown entry's
+   index the other way round (unk1F4 + unk1F0; written so: 7). No gain: the colour test as `!=` (9), a ternary (12),
+   `w->unk1F0 == n` (7); builds b22-b52 -O3 6 (-O4 32), 3.0/3.0.1/3.0.3 65-159. */
 /* The records list's last page drawn: its boxes, the title, the two prompts, six lines of the list from the top shown,
    the picked entry's text and the scroll knob.
    File 2 only. */
@@ -5689,7 +5694,6 @@ void func_00563450(RecordWork *w) {
     s32 i;
     s32 x;
     s32 y;
-    s32 ty;
     s32 first;
     s32 n;
     s32 id;
@@ -5728,36 +5732,36 @@ void func_00563450(RecordWork *w) {
     set_active_font_cursor_xy(x, y);
     draw_text_at_cursor(msg[5]);
     set_font_square_size(0x14);
-    ty = 0x86;
-    set_active_font_cursor_xy(0x28, ty);
+    y = 0x86;
+    set_active_font_cursor_xy(0x28, y);
     set_active_font_packed_rgba(0x80808080);
-    draw_text_with_colour_tags(D_0056CA90[0], 0x28, ty, 0x14);
+    draw_text_with_colour_tags(D_0056CA90[0], 0x28, y, 0x14);
     set_active_font_cursor_xy(0x28, 0x9A);
     draw_text_with_colour_tags(D_0056CA90[1], 0x28, 0x9A, 0x14);
-    ty += 0x28;
+    y += 0x28;
     first = w->unk1F4 + 2;
-    for (x = 0; x < 6; x++) {
-        y = first + x;
-        if (!(y < w->count)) {
+    for (n = 0; n < 6; n++) {
+        i = first + n;
+        if (!(i < w->count)) {
             break;
         }
-        set_active_font_cursor_xy(0x28, ty);
-        if (x == w->unk1F0) {
+        set_active_font_cursor_xy(0x28, y);
+        if (n == w->unk1F0) {
             set_active_font_packed_rgba(0x80008000);
         } else {
             set_active_font_packed_rgba(0x80808080);
         }
-        draw_text_with_colour_tags(D_0056CA90[y], 0x28, ty, 0x14);
-        ty += 0x14;
+        draw_text_with_colour_tags(D_0056CA90[i], 0x28, y, 0x14);
+        y += 0x14;
     }
-    for (; x < 6; x++) {
-        ty += 0x14;
+    for (; n < 6; n++) {
+        y += 0x14;
     }
     set_active_font_packed_rgba(0x80808080);
     if (w->unk1F0 + w->unk1F4 < w->nRows) {
         id = RW->rows[w->unk1F0 + w->unk1F4];
         if (id != -1) {
-            set_active_font_cursor_xy(0x28, ty + 0x1E);
+            set_active_font_cursor_xy(0x28, y + 0x1E);
             draw_text_at_cursor(get_message_string_second(id));
         }
     }
