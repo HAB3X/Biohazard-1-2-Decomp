@@ -453,7 +453,10 @@ void RoomMembers_DropLeaver(NetResult res);
 void RoomScreen_ReadJoinCount(void);
 void copy_lobby_halfword(void);
 void PlazaSettings_TakeChanged(NetResult res);
-void f2_func_0054DE90();
+void BattleResult_RecordF2(void *arg);
+extern s32 gMcsPeakQueueSize;
+extern s32 gMcsSendPeaks[];
+extern u8 D_0086BDF0[], D_0086BDF1[];   /* two bytes of the match information's answer (TakeMatchInfo) */
 void Download_TakeFiles(NetResult res);
 s32 read_boot_state_byte(void);
 #include "net_level1_settings_f2_decls.h"

@@ -888,7 +888,7 @@ void reconcile_enemy_asset_caches(void) {
                 continue;
             }
             for (i = 0; i < 32; i++) {
-                k = D_0048A810.kinds[g][i];
+                k = gRoomEnemyKinds.kinds[g][i];
                 if (k == -1) {
                     continue;
                 }
@@ -913,7 +913,7 @@ void reconcile_enemy_asset_caches(void) {
                 continue;
             }
             for (i = 0; i < 32; i++) {
-                k = D_0048A810.models[g][i];
+                k = gRoomEnemyKinds.models[g][i];
                 if (k == -1) {
                     continue;
                 }
@@ -952,7 +952,7 @@ void reconcile_enemy_asset_caches(void) {
             }
             defs = gThingKinds[type].defs;
             for (i = 0; i < 32; i++) {
-                k = D_0048A810.kinds[g][i];
+                k = gRoomEnemyKinds.kinds[g][i];
                 if (k != -1) {
                     d = &defs[k];
                     load_enemy_model_and_textures(NULL, d->model, d->tex, 0x80000002, d->shared);
@@ -966,7 +966,7 @@ void reconcile_enemy_asset_caches(void) {
             }
             sub = D_0048AC10.sub[g];
             for (i = 0; i < 32; i++) {
-                k = D_0048A810.models[g][i];
+                k = gRoomEnemyKinds.models[g][i];
                 if (k != -1) {
                     load_enemy_motion_variant(type, sub, k);
                 }

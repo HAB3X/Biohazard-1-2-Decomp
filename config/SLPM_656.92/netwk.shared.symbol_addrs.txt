@@ -165,7 +165,6 @@ PersonalRecord_OnAnswer = 0x0054DD20; // type:func
 start_request_timeout = 0x0054DE20; // type:func guess
 // src: BEHAVIOUR read the code and its callers (review 57 fixes) (review-57)
 wait_request_or_leave = 0x0054DE40; // type:func guess
-f2_func_0054DE90 = 0x0054DE90; // type:func
 // src: BEHAVIOUR read the code and its callers (review 57 fixes) (review-57)
 draw_caption_text = 0x0054E350; // type:func
 // src: BEHAVIOUR menus: the comment above it and the body say what it does

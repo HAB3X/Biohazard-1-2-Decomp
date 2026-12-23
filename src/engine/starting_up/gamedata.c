@@ -76,7 +76,7 @@ void Effect_ReleaseMovie(void);
 void start_session_options(void);
 extern s16 D_0048B9BC[];
 extern s16 D_0048B9BE[];
-extern u8 D_0048A810[VER(0x400, 0x600)];
+extern u8 gRoomEnemyKinds[VER(0x400, 0x600)];
 void clear_model_part_arena(void);
 extern MotionRange D_00216910[];
 void func_341B20(void);
@@ -315,7 +315,7 @@ void clear_scene_resource_trackers(void) {
     D_0048B9BC[0] = 0;
     D_0048B9BE[0] = 0;
     memset(D_0048B9C0, 0, 4);
-    memset(D_0048A810, 0xFF, sizeof(D_0048A810));
+    memset(gRoomEnemyKinds, 0xFF, sizeof(gRoomEnemyKinds));
 }
 
 /* Clears the motion and scene resource selectors and resets their id arrays.
@@ -326,13 +326,13 @@ void clear_resource_selectors_reset_ids(void) {
     D_48B9BC[0] = 0;
     D_48B9BE[0] = 0;
     D_48B9B8[0] = 0;
-    memset(D_0048A810, 0xFF, 0x600);
+    memset(gRoomEnemyKinds, 0xFF, 0x600);
 #else
     D_48B9BC[0] = 0;
     D_48B9BE[0] = 0;
     D_48B9B8[0] = 0;
     D_48B9BA[0] = 0;
-    memset(D_0048A810, 0xFF, 0x400);
+    memset(gRoomEnemyKinds, 0xFF, 0x400);
 #endif
 }
 

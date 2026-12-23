@@ -9273,7 +9273,8 @@ D_00474DC0 = 0x00479D20;
 // src: BEHAVIOUR nbd_loading.c declares Slot1468[]; indexed by the character's kind to build and release its model
 gCharacterModelSlots = 0x00484530;
 D_0048A010 = 0x0048F070;
-D_0048A810 = 0x0048F870;
+// src: BEHAVIOUR RoomEnemies_CollectKinds fills it with each enemy group's variants (kinds) and models in the room, keeping the last lists in prevKinds/prevModels; reconcile_enemy_asset_caches loads and frees by it; reset with 0xFF on a new game (layouts2)
+gRoomEnemyKinds = 0x0048F870;
 D_0048BFB4 = 0x004912F4;
 D_0048C030 = 0x00491380;
 D_0048C074 = 0x004913D4;

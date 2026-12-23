@@ -1,6 +1,6 @@
 # File 1: functions that are left
 
-435 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+426 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -275,8 +275,7 @@ The partners the computer plays offline: choosing a goal, walking, fighting, usi
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `select_position_node_query_mode` | `single` 00825B80 | 70 | [draft](../../src/game/partner_ai/places_and_zones.c#L631) | The place (of the room's, for id unk1E2) at pos: by mode 2, 1 or (0) as the partner's state says |
-| `estimate_actor_travel_units` | `single` 0082A420 | 155 | [draft](../../src/game/partner_ai/places_and_zones.c#L400) | How many frames motion takes the partner from `from` to `to`, by its speed for the motion's row (rows 0-6 also by unkB9B); half as many while gOptionsHalfRate |
+| `select_position_node_query_mode` | `single` 00825B80 | 70 | [draft](../../src/game/partner_ai/places_and_zones.c#L634) | The place (of the room's, for id unk1E2) at pos: by mode 2, 1 or (0) as the partner's state says |
 | `choose_weighted_admitted_room_node` | `single` 008264F0 | 181 | [draft](../../src/game/partner_ai/places_and_zones.c#L149) | A place of room `room` to go to (not `not`; with check 1 only ones find\_single\_cross\_room\_link\_by\_triplet allows) that the partner can reach, picked at random by the places' weights; -1 none |
 | `combine_char_specific_items` | `single` 00834A20 | 269 | [draft](../../src/game/partner_ai/using_items.c#L190) | The partner combines items its character knows how to: character 3's 0x195 (with D\_0083A248's, some only hurt or ...), character 4's 0x19A and pairs Item\_GetCombineKind rates, character 7's 0x12C ... |
 
@@ -437,8 +436,7 @@ Setting up the screen and sending things to be drawn, the in-game scene among th
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `Camera_SetDefaults` | `submain` 00345480 | 103 | [draft](../../src/engine/drawing/ingame.c#L159) | The camera's defaults |
-| `RoomItem_Draw` | `submain` 003424B0 | 140 | [draft](../../src/engine/drawing/ingame.c#L374) | Draws an item thing: its bones (into world matrices from the room's object model's poses), then its model part |
+| `Camera_SetDefaults` | `submain` 00345480 | 103 | [draft](../../src/engine/drawing/ingame.c#L162) | The camera's defaults |
 | `flPS2DmaInterrupt` | `main` 0018CC10 | 191 | [draft](../../src/engine/drawing/dmaq.c#L235) | The DMA-end interrupt of the queue's channel: once the packet just sent has finished, sends the next queued entry |
 | `Backdrop_UpdateColour` | `main` 001BA180 | 240 | [draft](../../src/engine/drawing/fade.c#L433) | The backdrop's colour: blended toward the next kind-2 action's by the time between them |
 | `func_00348880` | `submain` 00348880 | 326 | [draft](../../src/engine/drawing/ingame.c#L1533) | Lays the frame's shadow buffer over the picture: draws two grey sprites over the shadow area (one blend each way), then draws the shadow buffer (the texture at D\_003065E6) as a sprite over the frame ... |
@@ -461,7 +459,7 @@ Reading files from the disc and the hard drive.
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
 | `decode_motion_groups_20` | `main` 001D4880 | 157 | [draft](../../src/engine/models_and_animation/motionload.c#L92) | Reads a roster file's motion groups and builds the table of motion rows in a motion set |
-| `load_door_skeleton_matrices` | `main` 001D5DE0 | 203 | [draft](../../src/engine/models_and_animation/motionload.c#L542) | The room's door models (textures 0x1800-0x1FFF): for each skeleton root (door), its first bone, a number from the first unnumbered bone's scale, its position, and the world and pose matrices of its ... |
+| `load_door_skeleton_matrices` | `main` 001D5DE0 | 203 | [draft](../../src/engine/models_and_animation/motionload.c#L520) | The room's door models (textures 0x1800-0x1FFF): for each skeleton root (door), its first bone, a number from the first unnumbered bone's scale, its position, and the world and pose matrices of its ... |
 | `reconcile_enemy_asset_caches` | `main` 001D2DC0 | 268 | [draft](../../src/engine/models_and_animation/enemyload.c#L868) | Loads what the room's enemy groups need for the scenario and lets go of what they no longer do |
 | `flPS2ConvClayData` | `main` 00189D60 | 1,043 | [draft](../../src/engine/models_and_animation/mesh_packets.c#L376) | Build the group's packets: per material, a DMA chain of batches (UNPACK of a header and up to vp->bufSize bytes of vertices, then MSCNT), each vertex as the VU program wants it (position with the ADC ... |
 
@@ -498,7 +496,7 @@ Starting the game, the options and running each frame.
 |---|---|---|---|---|
 | `func_001AE160` | `main` 001AE160 | 76 | [draft](../../src/engine/starting_up/gameinit.c#L222) | 16 words off: the table D\_002167D0's address and the bit number swap a0 and a1 (the original keeps the table in a0 and the 0x23 byte in a1) |
 | `refresh_spk_spm_resource_tables` | `main` 001D7320 | 222 | [draft](../../src/engine/starting_up/scenario.c#L501) | The room's speech data for the scene variant lookup\_scene\_auxiliary\_resource\_index picks: per character (and a shared one, slot 4) sp%02d%02d%02d.bin and spm...bin |
-| `RoomEnemies_CollectKinds` | `main` 001B1E70 | 308 | [draft](../../src/engine/starting_up/gamework.c#L174) | The enemy kinds (and their models) the room's enemy sets have now, for the two enemy groups: the lists before are kept in prev\*, and D\_0023BD84/5 say the group's table changed |
+| `RoomEnemies_CollectKinds` | `main` 001B1E70 | 308 | [draft](../../src/engine/starting_up/gamework.c#L176) | The enemy kinds (and their models) the room's enemy sets have now, for the two enemy groups: the lists before are kept in prev\*, and D\_0023BD84/5 say the group's table changed |
 
 ## Engine: text
 
@@ -612,17 +610,8 @@ The lobby's menus and options.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `Session_PickVariant` | `netwk` 00552C80 | 104 | [draft](../../src/online/lobby/menus/online_front_end_small.c#L7276) | Picks the next session variant into D\_002F88B6 for the selected slot list: with nothing chosen, D\_00306645 \* 16; at the list's last step, a random one of the chosen record's last ids; else a random ... |
+| `Session_PickVariant` | `netwk` 00552C80 | 104 | [draft](../../src/online/lobby/menus/online_front_end_small.c#L7406) | Picks the next session variant into D\_002F88B6 for the selected slot list: with nothing chosen, D\_00306645 \* 16; at the list's last step, a random one of the chosen record's last ids; else a random ... |
 | `draw_menu_page_lines` | `netwk` 005969D0 | 177 | [draft](../../src/online/lobby/menus/menu_page_lines.c#L14) | One line's place and look |
-| `QuitMenu_ReadInput` | `netwk` 00566820 | 230 | [draft](../../src/online/lobby/menus/quit_input.c#L29) | Takes the confirm, cancel and direction input of the quit menu; a held direction repeats every 8th frame |
-
-## Online: lobby, network settings
-
-Setting up the network connection.
-
-| Function | Address | Instructions | Goes in | What it seems to do |
-|---|---|---|---|---|
-| `Net_disp_net_name` | `netwk` 0058D780 | 209 | [network_screens.c](../../src/online/lobby/network_settings/network_screens.c) | Its name says: Net disp net name |
 
 ## Online: lobby, rooms and floors
 
@@ -630,8 +619,7 @@ Choosing an area and a room, and waiting in it.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `RoomSearch_StepChoice` | `netwk` 005AD370 | 68 | [draft](../../src/online/lobby/rooms_and_floors/arealist.c#L59) | Moves the cursor of list n one place left or right, keeping it between its range's ends |
-| `PlayerSlot_DrawDetails` | `netwk` 005D0330 | 226 | [draft](../../src/online/lobby/rooms_and_floors/game_start.c#L604) | Draws the selected player's name, id, ranks and counts at the slot's positions |
+| `RoomSearch_StepChoice` | `netwk` 005AD370 | 68 | [draft](../../src/online/lobby/rooms_and_floors/arealist.c#L60) | Moves the cursor of list n one place left or right, keeping it between its range's ends |
 
 ## Online: lobby, web pages
 
@@ -639,8 +627,7 @@ The small web browser that shows the lobby's pages.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `upload_png_palette_with_clut_swizzle_and_binary_transparency` | `netwk` 005C5CE0 | 127 | [png_and_bmp.c](../../src/online/lobby/web_pages/pictures/png_and_bmp.c) | Its name says: upload png palette with clut swizzle and binary transparency |
-| `DlgPointer_Draw` | `netwk` 005733E0 | 500 | [bars_menu_and_pointer.c](../../src/online/lobby/web_pages/drawing/bars_menu_and_pointer.c) | Its name says: DlgPointer Draw |
+| `DlgPointer_Draw` | `netwk` 005733E0 | 500 | [draft](../../src/online/lobby/web_pages/drawing/bars_menu_and_pointer.c#L431) | Draws the pointer, or the focus |
 
 ## Online: secure web
 
@@ -676,14 +663,11 @@ Fetching secure web pages: the game's side of it. The rest of it is in libraries
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
 | `sceNetcnfifDataInit` | `netwk` 005CF028 | 29 | [draft](../../libraries/sony/netgui/func_002DAC60_f1.c#L13) | Its name says: sceNetcnfifDataInit |
-| `shift_temp` | `netwk` 0059F360 | 68 | [draft](../../libraries/access/ask_kana_kanji/ime_nm.c#L1434) | Moves a record out of the temporary page that is being replaced into the new page's free space |
-| `set_synref` | `netwk` 0059C160 | 71 | [draft](../../libraries/access/ask_kana_kanji/synref.c#L21) | Collects the dictionary record's entries into the reference list, without repeats and at most 32, keeping the longest reading length in \*longest |
-| `func_0059BD30` | `netwk` 0059BD30 | 124 | [draft](../../libraries/access/ask_kana_kanji/synonym.c#L54) | Fills result with the synonyms of the first len bytes of key: 1 when there are some, 0 when there are none, 2 on a read error and -3 with no dictionary |
+| `shift_temp` | `netwk` 0059F360 | 68 | [draft](../../libraries/access/ask_kana_kanji/ime_nm.c#L1438) | Moves a record out of the temporary page that is being replaced into the new page's free space |
+| `set_synref` | `netwk` 0059C160 | 71 | [draft](../../libraries/access/ask_kana_kanji/synref.c#L27) | Collects the dictionary record's entries into the reference list, without repeats and at most 32, keeping the longest reading length in \*longest |
 | `setu_end` | `netwk` 0059B9C0 | 131 | [draft](../../libraries/access/ask_kana_kanji/imef.c#L635) | MH1's setu\_end: a character code (a0) is tested against lists of codes, with the kind byte flag deciding the answer |
-| `inflate_trees_dynamic` | `netwk` 005C4090 | 133 | [draft](../../libraries/open_source/zlib/inflate.c#L762) | inflate\_trees\_dynamic: the literal/length and distance trees of a dynamic block |
-| `func_0059A980` | `netwk` 0059A980 | 182 | [draft](../../libraries/access/ask_kana_kanji/kana_reset.c#L96) | Clears the engine's state, work buffers and dictionary tables before it is set up |
+| `func_0059A980` | `netwk` 0059A980 | 182 | [draft](../../libraries/access/ask_kana_kanji/kana_reset.c#L99) | Clears the engine's state, work buffers and dictionary tables before it is set up |
 | `sceNetcnfifLoadEntryAuto` | `netwk` 005CE390 | 241 | [draft](../../libraries/sony/libnetcnfif/copy_in_netwk/sceNetcnfifLoadEntryAuto.c#L31) | Its name says: sceNetcnfifLoadEntryAuto |
-| `huft_build` | `netwk` 005C3A50 | 329 | [inflate.c](../../libraries/open_source/zlib/inflate.c) | Its name says: huft build |
 | `func_0059FDA0` | `netwk` 0059FDA0 | 332 | [draft](../../libraries/access/ask_kana_kanji/ime_nm.c#L1050) | Finds the words that can start at character pos of the reading (up to end): a run of digits or letters, a bracket or a half-width character is a word of its own class; plain kana or katakana runs, ... |
 
 ## Libraries: secure web library

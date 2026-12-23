@@ -1,0 +1,5 @@
+// Overlays' data that the main executable's C names, at File 1's addresses. Read by main only: main's own list
+// (symbol_addrs.txt) is read by every overlay, and an overlay's address there would name another overlay's bytes at
+// the same address (single and netaq share a slot). tools/rename.py adds an entry here when it names such data.
+// src: BEHAVIOUR RoomEnemies_CollectKinds fills it with each enemy group's variants (kinds) and models in the room, keeping the last lists in prevKinds/prevModels; reconcile_enemy_asset_caches loads and frees by it; reset with 0xFF on a new game (layouts2)
+gRoomEnemyKinds = 0x0048A810;

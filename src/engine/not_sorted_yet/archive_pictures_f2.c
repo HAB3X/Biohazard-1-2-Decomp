@@ -1,0 +1,71 @@
+// cc: mwcps2-3.0.3-020716 -O3 -str readonly
+/* FILE 2 ONLY | engine > not sorted yet > archive_pictures_f2.c */
+/* File 2's main executable: loads two archive pictures into memory given by the caller. The function sits among
+   own4_f2.c's, but only compiler build 3.0.3 gives the game's code for it (that file needs 3.0b52: there the second
+   loop is folded into one add), so it has its own file. */
+#include "common.h"
+#include "drawlist.h"
+#include "actor_step.h"
+#include "crow_actions.h"
+#include "gamedecl.h"
+#include "engine_memory_cards_decls.h"
+#include "engine_sound_decls.h"
+#include "shared_decls.h"
+#include "capcom/lobby_a.h"
+#include "sdk/libmc2.h"
+#include "engine_not_sorted_yet_f2_decls.h"
+#include "options.h"
+#include "item_label_decls.h"
+
+/* An entry of a picture bundle's list: where a picture is in the file and how long it is. */
+typedef struct F2BundleEntry {
+    s32 offset;
+    s32 size;
+} F2BundleEntry;
+
+/* Loads the last picture of one archive and the fourth of the language's own archive into the memory at dst
+   (the second one 0x40-aligned after the first); the total size.
+   match: the place is taken as a number and copied into dst after the total and the work memory are set, as the
+   original's order and registers show.
+   File 2 only. */
+s32 load_archive_pictures_to_memory(u32 where) {
+    char name[256];
+    s32 dst;
+    s32 total;
+    u8 *buf;
+    F2BundleEntry *e;
+    s32 n;
+    s32 i;
+    s32 j;
+
+    total = 0;
+    buf = (u8 *)gOptions.workMemory;
+    dst = where;
+
+    gLabelFile[0] = (u8 *)dst;
+    if (gfx_decode_image_dispatch(D_002474D0, buf, 1, 0) != 0) {
+        e = (F2BundleEntry *)(buf + 8);
+        for (i = 0; i < *(s32 *)(buf + 4) - 1; i++) {
+            e++;
+        }
+        n = e->size;
+        total += n;
+        memcpy((void *)dst, buf + e->offset, n);
+        dst = (n + dst + 0x3F) & ~0x3F;
+    }
+    D_00313868[0] = dst;
+    sprintf(name, D_00247500, gOptionsScenario[0]);
+    if (gfx_decode_image_dispatch(name, buf, 0x10001, 0) == 0) {
+        return total;
+    }
+    e = (F2BundleEntry *)(buf + 8);
+    j = 0;
+    do {
+        j++;
+        e++;
+    } while (j < 3);
+    n = e->size;
+    total += n;
+    memcpy((void *)dst, buf + e->offset, n);
+    return total;
+}

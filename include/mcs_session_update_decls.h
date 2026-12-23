@@ -16,8 +16,8 @@ void mcsls_set_error(int err, int errA, int errB);
 extern CCnNetMsg tcp_recv_buff, udp_send_buff, rudp_send_buff, mcs_recv_que[];
 extern u8 _tcp_recv_buff[], _tcp_send_buff[], _udp_send_buff[], _rudp_send_buff[], _app_send_que[], _app_recv_que[];
 #ifdef VERSION_F2
-extern s32 D_0024AE1C, D_0024AE18, D_00249560;
-extern s32 D_00325940[];        /* [1]: the most sent in one second, [2]: when */
+extern s32 gMcsPeakQueueSize, D_0024AE18, D_00249560;
+extern s32 gMcsSendPeaks[];        /* [1]: the most sent in one second, [2]: when */
 extern f32 mcsls_timeout_default; /* seconds without a queue flush that end the session */
 extern u8 gOptionsScenario[], gOptionsRoom[], D_003137BB[], D_003137BD[];
 #else

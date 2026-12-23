@@ -31,7 +31,7 @@ void Img_InitHeap(void);
 void _png_free_all(void);
 s32 plPNGSetContextFromImage(Image *img, u8 *data);
 void Png_ReadImage(Image *img, u8 *dst);
-u32 upload_png_palette_with_clut_swizzle_and_binary_transparency(s32 mode);
+u32 Png_CreatePalette(s32 mode);
 #ifndef VERSION_F2
 extern s8 err_status_no_card, err_status_no_file, err_status_ng_err; /* a bit per card port: what NetAutoLoad found */
 extern s32 gOptionsWorkMemory[];

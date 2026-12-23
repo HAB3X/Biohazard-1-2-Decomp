@@ -292,7 +292,7 @@ void draw_item_screen_item_model(void) {
             flSetRenderState(0x5B, D_00740B78);
             flSetRenderState(0x5C, D_00740BE0);
             func_006C6850(buf, sel, sel[0x4D] != 0, 0);
-            func_00345770(buf);
+            RoomItem_DrawF2(buf);
             Camera_SendToRenderer();
         }
     }

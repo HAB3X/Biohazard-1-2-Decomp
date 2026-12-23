@@ -137,6 +137,27 @@ class Renaming(unittest.TestCase):
         self.assertEqual(self.read(root, "src/engine/boot/boot.c"), "void f(void) { func_00570000(); }\n")
         self.assertEqual(self.read(root, f"{F1}/symbol_addrs.txt"), BASE[f"{F1}/symbol_addrs.txt"])
 
+    def test_overlay_data_main_reads_gets_an_entry_in_main_s_overlay_list(self):
+        # game's variable at 0x600000, read by main's C too: renamed everywhere; the address goes into the list main
+        # alone reads (main-overlay-refs), never into main's own list, which every overlay reads
+        use = "extern int D_00600000;\nint f(void) { return D_00600000; }\n"
+        root = self.tree({"src/game/crow/crow_f1.c": use, "src/engine/boot/boot_f1.c": use})
+        code, said = self.run_rows(root, [("D_00600000", "gCrowCount", "f1", "BEHAVIOUR test")])
+        self.assertEqual(code, 0, said)
+        self.assertIn("return gCrowCount;", self.read(root, "src/engine/boot/boot_f1.c"))
+        for rel in (f"{F1}/game.symbol_addrs.txt", f"{F1}/main-overlay-refs.symbol_addrs.txt"):
+            self.assertIn("// src: BEHAVIOUR test\ngCrowCount = 0x00600000;\n", self.read(root, rel))
+        self.assertEqual(self.read(root, f"{F1}/symbol_addrs.txt"), BASE[f"{F1}/symbol_addrs.txt"])
+
+    def test_file2_overlay_data_main_reads_keeps_its_address_name(self):
+        # File 2's main-overlay-refs holds File 1's names: a File 2 name has no list main alone reads, so it is refused
+        use = "extern int D_00600000;\nint f(void) { return D_00600000; }\n"
+        root = self.tree({"src/game/crow/crow_f2.c": use, "src/engine/boot/boot_f2.c": use})
+        code, said = self.run_rows(root, [("D_00600000", "gCrowCount", "f2")])
+        self.assertNotEqual(code, 0)
+        self.assertIn("no list of its own", said)
+        self.assertEqual(self.read(root, "src/engine/boot/boot_f2.c"), use)
+
     def test_main_functions_are_renamed_in_every_program_of_their_game(self):
         root = self.tree({"src/engine/boot/boot_f1.c": "void func_00100400(void) {}\n",
                           "src/game/crow/crow_f1.c": "void f(void) { func_00100400(); }\n"})

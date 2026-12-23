@@ -303,7 +303,7 @@ Drafts that do not match the game yet: `init_new_game_state`.
 | `test_scene_record_in_active_group` | Whether an enemy set of a group's type is in the same area (by the group's table) as us |
 | `clear_model_part_arena` | Gives the game's work memory back, when it is taken |
 
-Drafts that do not match the game yet: `RoomEnemies_CollectKinds`.
+Drafts that do not match the game yet: `EnemyType_SharesModels`, `RoomEnemies_CollectKinds`.
 
 ### [main.c](main.c)
 

@@ -1428,27 +1428,30 @@ int setmean(u16 *out, u16 c, int kind) {
     return 2;
 }
 
-#ifdef NON_MATCHING   /* 23 words off: only the saved registers differ (the original keeps dst, src, len, the key length and off in s0 to s4 and the record in s5) */
+#ifdef NON_MATCHING   /* 4 words off (23 before 2026-12-23): the page number's shift is worked out in a1 and temp_page read
+   into v1; the original has v1 and a1. What brought it from 23 to 4: pg as an int with the 16-bit narrowing written at
+   both assignments (a narrow local always took s0), src set from load_temp with old as its copy, and the locals in
+   the order pg, len, src, dst, old, nd (960 orders tried). Tried on the last 4: the compare's sides swapped, a
+   second local for the first page number (24 forms), `!(a == b)`, an early return */
 /* Moves a record out of the temporary page that is being replaced into the new page's free space. */
 // src: MH1 main/ime/ime_nm.c shift_temp
 void shift_temp(s32 off)
 {
-    u8 *dst;
-    s16 pg;
-    u8 *src;
-    NODE *nd;
+    int pg;
     s32 len;
+    u8 *src;
+    u8 *dst;
     u8 *old;
+    NODE *nd;
     u8 key[0x50];
 
-    pg = off >> 12;
+    pg = (s16)(off >> 12);
     if (temp_page != pg) {
-        old = load_temp(off);
-        src = old;
-        len = ELEN(old);
+        old = src = load_temp(off);
+        len = ELEN(src);
         dst = alloc_record(len);
         if (pg != temp_page) {
-            pg = src[2];
+            pg = (s16)src[2];
             strncpy(key, src + 3, pg);
             key[(s16)pg] = 0;
             srch_node(key, pg, &nd);

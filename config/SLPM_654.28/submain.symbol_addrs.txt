@@ -372,3 +372,5 @@ gItemsGivenCount = 0x00389690;
 gScriptOptions = 0x0048BF18;
 // src: BEHAVIOUR 12-byte records by NPC model id, ended by id 999: NpcRecord_FindIndex and find_npc_model_name_index search it, initialize_custom_actor reads it (read-names)
 gNpcIdRecords = 0x00358F00;
+// src: BEHAVIOUR RoomEnemies_CollectKinds fills it with each enemy group's variants (kinds) and models in the room, keeping the last lists in prevKinds/prevModels; reconcile_enemy_asset_caches loads and frees by it; reset with 0xFF on a new game (layouts2)
+gRoomEnemyKinds = 0x0048A810;

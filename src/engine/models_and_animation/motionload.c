@@ -372,28 +372,6 @@ void load_model_motion_by_id(s32 id, Slot1468 *m, void *motion) {
 }
 
 #ifdef VERSION_F2
-/* One set of pictures a model's materials can be switched to. */
-typedef struct {
-    u16 id;
-    s8 mat;             /* the model's part the materials are taken from */
-    s8 n;               /* how many materials */
-} PictureSet;
-
-/* The room's object model in File 2 (D_39B740): a model slot's header, then for each skeleton root (object) the world
-   and bind-pose matrices of up to 6 bones, their number, and the picture sets (load_model_picture_sets). */
-typedef struct {
-    u8 slot[0x820];         /* 0x00000: as Slot1468 */
-    Mat44 world[0x60][6];   /* 0x00820 */
-    Mat44 pose[0x60][6];    /* 0x09820 */
-    s16 nsets;              /* 0x12820 */
-    u8 unk12822[2];
-    s16 count[0x60];        /* 0x12824: bones in world and pose, per root */
-    PictureSet sets[0x60];  /* 0x128E4 */
-    s32 mats[0x60][32];     /* 0x12A64 */
-} RoomObjModelF2;
-
-extern RoomObjModelF2 D_39B740;
-
 #pragma push
 /* match: -O4, as the pad readers; at -O3 the row addresses are worked out in another order. */
 #pragma optimization_level 4

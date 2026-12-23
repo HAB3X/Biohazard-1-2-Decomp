@@ -311,8 +311,8 @@ void Result_FormatRecordLinesFromTexts(AQRESULT *r, char *line1, char *line2, ch
     }
 }
 
-/* Returns 0.
+/* File 2's get_network_auxiliary_flag_byte: always 0 (File 1's returns the byte its setter stored).
    File 2 only. */
-s32 func_007D6D50(void) {
+s32 NetAuxFlag_GetF2(void) {
     return 0;
 }

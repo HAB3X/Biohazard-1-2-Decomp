@@ -160,6 +160,6 @@ Drafts that do not match the game yet: `func_007D4B30`.
 |---|---|
 | `Result_FormatRecordLines` | Passes its four arguments on to Result_FormatRecordLinesFromTexts |
 | `Result_FormatRecordLinesFromTexts` | Writes the three lines of text of result record r, as File 1's Result_FormatRecordLines does, but File 2 takes the words from the current language's text table ... |
-| `func_007D6D50` | Returns 0 |
+| `NetAuxFlag_GetF2` | File 2's get_network_auxiliary_flag_byte: always 0 (File 1's returns the byte its setter stored) |
 
 Made by `tools/signs.py`.

@@ -152,7 +152,10 @@ void Camera_SendToRenderer(void) {
 #ifdef NON_MATCHING   /* the constants are loaded in a different order. Also tried: chained stores, int and double
    constants, other compilers, -O4.
    ng-rest: the original keeps the stores in source order with the three float constants loaded first; pragmas
-   scheduling off, peephole off, levels 1/2/4, opt_common_subs off, opt_propagation off: 13 at best */
+   scheduling off, peephole off, levels 1/2/4, opt_common_subs off, opt_propagation off: 13 at best.
+   fable-hard (23 Dec): here 27.0 is loaded first and its store moves up. The order of the 27 store statements does
+   not matter (319 orders compile the same); float locals for the three constants, fifteen optimiser pragmas and
+   every build and level change nothing useful. */
 #include "ingame_decls.h"
 /* The camera's defaults.
    Both games. */
@@ -361,15 +364,14 @@ void RoomItem_Draw(void *obj);
 #include "engine_models_and_animation_decls.h"
 #include "game_rooms_lights_decls.h"
 #include "shared_decls.h"
-void reset_texture_matrix(void);
 
-#ifdef NON_MATCHING   /* 7 words off, all one swap: in the bone loop the original keeps the loop-test copy of i in s0
-                         and its offset (k * 0x40) in s2; here they are the other way round. A local for the offset
-                         set in the loop test (`off = i * 0x40, i < n`) gives the original's registers, but no
-                         natural form of the two matrix addresses was found with it */
 #include "ingame_decls.h"
+#pragma push
+#pragma optimization_level 4
 /* Draws an item thing: its bones (into world matrices from the room's object model's poses),
    then its model part.
+   match: built at optimization level 4 while the file is at level 3 (the bone index and its offset are
+   then shared between the loop test and the body, as in the original).
    File 1 only. */
 void RoomItem_Draw(void *obj) {
     ItemObj *o = obj;
@@ -378,7 +380,6 @@ void RoomItem_Draw(void *obj) {
     s16 i;
     s32 j;
     s16 n;
-    s32 k;
     s32 g;
     f32 v[4];
     f32 w[4];
@@ -392,16 +393,16 @@ void RoomItem_Draw(void *obj) {
     n = D_0039A3D0.count[model];
     flmatInit(&m);
     reset_texture_matrix();
-    for (i = 0; (k = i) < n; i++) {
-        flmatMul33((f32 *)&m, (f32 *)&o->parts[k], o->mat);
-        flmatGetTrans(v, &o->parts[k]);
+    for (i = 0; i < n; i++) {
+        flmatMul33((f32 *)&m, (f32 *)&o->parts[i], o->mat);
+        flmatGetTrans(v, &o->parts[i]);
         v[0] -= o->unk218;
         flvecApplyMat33(w, v, o->mat);
         m.m[3][0] = o->pos[0] + w[0];
         m.m[3][1] = o->pos[1] + w[1];
         m.m[3][2] = o->pos[2] + w[2];
-        flmatMul(&b, &D_0039A3D0.pose[model][k], &m);
-        flSetRenderState((u8)(k + 0x1A), (u32)&b);
+        flmatMul(&b, &D_0039A3D0.pose[model][i], &m);
+        flSetRenderState((u8)(i + 0x1A), (u32)&b);
     }
     g = ((ModelPart *)t->buf)[model].group;
     if (g != -1 && g != 0) {
@@ -411,7 +412,7 @@ void RoomItem_Draw(void *obj) {
         flExecuteClay(((ModelPart *)t->buf)[model].group, 0);
     }
 }
-#endif
+#pragma pop
 
 void apply_part_render_state(RoomPart *p, s32 *a);
 /* The glow pass n's 8 KiB of the work area (0xFF: the current pass); 0 past 8.
@@ -427,7 +428,6 @@ s32 Model_GetSkinWorkArea(u8 n) {
 void set_model_render_defaults(void);
 void get_env_map_offsets(f32 *pos, s16 *rot, f32 *m, f32 *u, f32 *v);
 void set_env_map_texture_matrix_at(f32 *pos, s16 *rot, f32 *m);
-void reset_texture_matrix(void);
 void flSetSkinTransMatrixList(s32 h, u32 a);
 
 extern f32 D_00239CEC;

@@ -31,8 +31,8 @@ int CCnNetMsg_CnReadU8();
 int CpInetTcpSend();
 int mcsls_check_syncflag(int flag);
 #ifdef VERSION_F2
-extern s32 D_0024AE1C;
-extern s32 D_00325940[];
+extern s32 gMcsPeakQueueSize;
+extern s32 gMcsSendPeaks[];
 extern u8 gOptionsRoom[], gOptionsScenario[], D_003137BD[], D_003137BB[];
 #endif
 

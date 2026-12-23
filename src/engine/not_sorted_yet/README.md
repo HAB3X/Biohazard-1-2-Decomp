@@ -8,6 +8,14 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 
 ## Files here
 
+### [archive_pictures_f2.c](archive_pictures_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `load_archive_pictures_to_memory` | Loads the last picture of one archive and the fourth of the language's own archive into the memory at dst (the second one 0x40-aligned after the first); the ... |
+
 ### [helpers_own1_f2.c](helpers_own1_f2.c)
 
 **File 2 only.**
@@ -187,8 +195,6 @@ Built into the main executable, SUBMAIN.BIN. A file whose name ends in `_f1` or 
 | `encode_profile_container` | Encodes a profile container in place (the decoder is Profile_DecodeInPlace): 16 random bytes, the header halfwords, then each halfword of the rest is added to ... |
 | `start_object_stream` | Starts the stream with this id on channel ch + 1 for the object o, from the stream slot the object names (4 when its byte 2 is set), and sets the channel's ... |
 | `load_select_pictures` | Loads the pictures of the third picture bundle under the ids 0x4200 up and stores each one's cache entry in the array given |
-
-Drafts that do not match the game yet: `load_archive_pictures_to_memory`.
 
 ### [stubs_f1.c](stubs_f1.c)
 

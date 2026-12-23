@@ -202,7 +202,7 @@ typedef struct {
 
 extern NpcModel D_0048A010[][4];    /* per scenario */
 
-extern RoomEnemyKinds D_0048A810;
+extern RoomEnemyKinds gRoomEnemyKinds;
 extern SceneEnemies D_0048AC10;
 
 /* A push on an enemy. */

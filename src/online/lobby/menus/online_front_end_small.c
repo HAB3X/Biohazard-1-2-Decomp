@@ -4769,7 +4769,7 @@ void LobbyLogin_RunStep(NetSessionTextWork *w) {
         first.state[7] = 0;
         cnLBS_Set_LoginFirstData(&first);
 #ifdef VERSION_F2
-        f2_func_0054DE90(w);
+        BattleResult_RecordF2(w);
 #else
         record_battle_result(w);
         Movie_PlaySmallLoop();
@@ -6174,6 +6174,7 @@ typedef struct BattleResult {
     s16 error;
     u8 pad74[0x10];
 } BattleResult;
+#endif
 typedef struct SlotMap { u16 from; u8 to; u8 pad[9]; } SlotMap;
 typedef struct ResultScreen {
     u8 pad0[8];
@@ -6189,18 +6190,19 @@ extern u8 D_008B9110[], D_008B9120[];
 extern s8 D_008B90AA[], D_008B90AB[];
 extern u8 D_008B90A7[];
 extern s16 D_008B90A8[];
+void cnLBS_Set_BattleResult(void *src);
+#ifndef VERSION_F2
 /* GAME.BIN's get_stored_times, MatchPlayer_GetState and get_network_auxiliary_flag_byte, which NETWK.BIN's link
    knows only by address. */
 #define get_stored_times func_822DA0
 #define MatchPlayer_GetState func_8242F0
 #define get_network_auxiliary_flag_byte func_824370
 s8 MatchPlayer_GetState(s8 id);
-void cnLBS_Set_BattleResult(void *src);
 
 /* Fills in the record of the match just played (BattleResult) and hands it to the lobby client to send; also copies
    the stage numbers to the screen (w) and sets unk439 when, in account state 3, a time is stored and
    get_network_auxiliary_flag_byte is 0.
-   File 1 only: File 2's twin (f2_func_0054DE90) also checks the boot information and fills more fields.
+   File 1 only: File 2's twin (BattleResult_RecordF2) also checks the boot information and fills more fields.
    File 1 JP/US only. */
 void record_battle_result(ResultScreen *w) {
     BattleResult r;
@@ -6262,6 +6264,134 @@ void record_battle_result(ResultScreen *w) {
         if (r.time0 == 0) {
             w->unk439 = 0;
         } else if (get_network_auxiliary_flag_byte() == 0) {
+            w->unk439 = 1;
+        }
+    }
+}
+#endif
+#ifdef VERSION_F2
+/* File 2's record of a finished match (0x84 bytes): as File 1's BattleResult, with two bytes of the match
+   information's answer and four counts after the memory card error. */
+typedef struct BattleResultF2 {
+    u8 played;                  /* 0x00 */
+    s8 unk1;
+    s8 unk2;
+    u8 unk3;
+    s32 time0;                  /* 0x04 */
+    u32 time1;                  /* 0x08 */
+    u8 kind[3];                 /* 0x0C */
+    u8 slot[3];                 /* 0x0F */
+    char id[3][8];              /* 0x12 */
+    char handle[3][17];         /* 0x2A */
+    char name[16];              /* 0x5D */
+    u8 unk6D;
+    u8 unk6E;                   /* 0x6E: D_0086BDF0 */
+    u8 unk6F;                   /* 0x6F: D_0086BDF1 */
+    u8 pad70[2];
+    s16 error;                  /* 0x72 */
+    u8 pad74[4];
+    s16 sendPeaks[4];           /* 0x78: gMcsPeakQueueSize and the first three of gMcsSendPeaks */
+    u8 pad80[4];
+} BattleResultF2;
+
+/* File 2's record_battle_result: fills in the record of the match just played and hands it to the lobby client to
+   send. The times and the played flag are cleared when the game was started with one of the boot flags 1, 2 or 8 or
+   with the online option at 0x25 set.
+   match: the screen is taken as a plain pointer and given its type in a local; the boot information is read as
+   bytes through a pointer declared last (its flags at 1, the online option at 0x25). With BootInfo's members the
+   code is two instructions longer. The state MatchPlayer_GetStateByCode returns is tested as a signed byte (the
+   caller narrows it before the test).
+   File 2 only. */
+void BattleResult_RecordF2(void *arg) {
+    BattleResultF2 r;
+    char handle[17];
+    char id[9];
+    s8 a;
+    s8 b;
+    s32 i;
+    s32 n;
+    s32 k;
+    s8 base;
+    s32 cheated;
+    ResultScreen *w = arg;
+    u8 *boot = (u8 *)&gBootInfo;
+
+    memset(&r, 0, sizeof(r));
+    r.unk6D = D_008B910C[0];
+    memcpy(r.name, D_008B9110, 16);
+    get_stored_times(&r.time0, &r.time1);
+    r.played = r.time0 != 0;
+    r.unk1 = D_008B90A3[0];
+    cheated = 0;
+    if (boot[1] & 8) {
+        cheated = 1;
+    }
+    if (boot[1] & 2) {
+        cheated = 1;
+    }
+    if (boot[1] & 1) {
+        cheated = 1;
+    }
+    if (boot[0x25] != 0) {
+        cheated = 1;
+    }
+    if (cheated) {
+        r.time0 = 0;
+        r.time1 = 0;
+        r.played = 0;
+    }
+    w->unkC = r.unk3 = D_008B90A8[0];
+    w->unk9 = D_008B90AA[0];
+    if (D_008B90AA[0] != 0) {
+        r.unk3 += 8;
+    }
+    w->unk8 = D_008B90A7[0];
+    r.unk2 = D_008B90AB[0] - 1;
+    r.unk6E = D_0086BDF0[0];
+    r.unk6F = D_0086BDF1[0];
+    r.error = get_session_status_code();
+    r.sendPeaks[0] = gMcsPeakQueueSize;
+    r.sendPeaks[1] = gMcsSendPeaks[0];
+    r.sendPeaks[2] = gMcsSendPeaks[1];
+    r.sendPeaks[3] = gMcsSendPeaks[2];
+    for (i = 0, n = 0; i < 4; i++) {
+        memset(id, 0, 9);
+        memset(handle, 0, 17);
+        base = 0;
+        MatchPlayer_Get(i, &a, &b, id, handle);
+        if (id[0] != 0 && strcmp(id, (char *)D_008B9120) != 0) {
+            r.slot[n] = a;
+            if (b != 0) {
+                r.slot[n] += 8;
+                base = a;
+                k = 0;
+                while (1) {
+                    if (gNpcIdRecords[k].from == 999) {
+                        break;
+                    }
+                    if (base - 1 == gNpcIdRecords[k].from) {
+                        a = gNpcIdRecords[k].to;
+                        break;
+                    }
+                    k++;
+                }
+            }
+            if ((s8)MatchPlayer_GetStateByCode(a, base) != 0) {
+                r.kind[n] = 1;
+            } else {
+                r.kind[n] = 2;
+            }
+            strcpy(r.id[n], id);
+            strcpy(r.handle[n], handle);
+            n++;
+        }
+    }
+    cnLBS_Set_BattleResult(&r);
+    w->unk439 = 0;
+    if (gLobbyEntryKind[0] == 3) {
+        if (r.time0 == 0) {
+            w->unk439 = 0;
+        } else if (NetAuxFlag_GetF2() == 0) {
             w->unk439 = 1;
         }
     }

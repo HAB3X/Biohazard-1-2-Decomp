@@ -91,7 +91,10 @@ void *memset(void *, int, u32);
    next store is pulled up instead. tools/try.py cannot tell statement orders apart here (the stores differ only in
    addresses, which it masks), so order sweeps need a full build.
    ng-rest (23 Dec): the neighbouring words as one 8-byte struct each (B7A0/B7A4, B7B4/B7B8, B7BC/B7C0, read through
-   gp as the original does) change nothing (6 aligned either way). */
+   gp as the original does) change nothing (6 aligned either way).
+   fable-hard (23 Dec): the order of the first twelve statements does not matter (242 orders compile to the same
+   code: the compiler orders these stores itself); fifteen optimiser pragmas, levels 0 to 4 with p and s, and six
+   builds give nothing closer. */
 /* Clears the engine's state, work buffers and dictionary tables before it is set up. */
 void func_0059A980(void) {
     s32 i;

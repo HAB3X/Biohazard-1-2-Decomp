@@ -11,6 +11,8 @@ MatchPlayer_GetNamesByCode = 0x007D6A40; // type:func
 MatchPlayer_SetStateByCode = 0x007D6B80; // type:func
 // src: BEHAVIOUR the state byte of the match player found by code
 MatchPlayer_GetStateByCode = 0x007D6C60; // type:func
+// src: TWIN File 1's get_network_auxiliary_flag_byte: BattleResult_RecordF2 calls it at the same place; File 2's always returns 0
+NetAuxFlag_GetF2 = 0x007D6D50; // type:func
 // src: BEHAVIOUR clears the four match player slots (lbShop) and the buffers beside them
 MatchPlayer_ClearAll = 0x007D67E0; // type:func
 // src: BEHAVIOUR body: File 2's form of File 1's Result_FormatRecordLines (the same switch on the record's id, sprintf into the three lines), with the words taken from the text table

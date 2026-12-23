@@ -144,8 +144,6 @@ Drafts that do not match the game yet: `RoomSearch_StepChoice`.
 | `reset_card_screen` | Puts a memory card screen's work back to its first step and prepares the card work for save layout 0 |
 | `yn_mc_device_check_all` | One frame of the check of the memory card in slot 1: reads the card, then watches it, and returns -1 while it runs (or when a card is put in or taken out, ... |
 
-Drafts that do not match the game yet: `PlayerSlot_DrawDetails`.
-
 ### [hit_geometry_f1.c](hit_geometry_f1.c)
 
 **File 1 only.**
@@ -303,6 +301,12 @@ Drafts that do not match the game yet: `PlayerSlot_DrawDetails`.
 | `MsgText_DrawLine` | Draws a message line; a "%s" in it is replaced by the text "1" (passed through the text converter unless an option turns that off), between two wrapper strings |
 | `MsgText_DrawCentred` | Draws the lines (a list ended by NULL) centred, 20 pixels apart, from y down |
 
+### [player_slot_details.c](player_slot_details.c)
+
+| Function | What it does |
+|---|---|
+| `PlayerSlot_DrawDetails` | Draws the selected player's name, id, ranks and counts at the slot's positions |
+
 ### [plaza_and_lobby_lists_f2.c](plaza_and_lobby_lists_f2.c)
 
 **File 2 only.**
@@ -411,8 +415,6 @@ Drafts that do not match the game yet: `PlayerSlot_DrawDetails`.
 | `Room_TakeEnterLevelsAnswer` | Takes the server's answer to a room request: moves on and records whether it worked |
 | `Room_UiBuildTasks` | Makes the room screen's widgets for owner: one, then two numbered ones |
 
-Drafts that do not match the game yet: `Room_StepMakeAndEnter`.
-
 ### [room_header_f2.c](room_header_f2.c)
 
 **File 2 only.**
@@ -512,6 +514,14 @@ Drafts that do not match the game yet: `Room_StepMakeAndEnter`.
 | `RoomScreen_ReadJoinCount` | On screens 4 and 14, copies the two counts of players entered for the match, held for the room whose number the server sent last, into D_0062E682 and D_0062E684 |
 | `Panel_StartRow` | Starts a widget that draws one row of the side panel |
 | `RoomScreen_DrawCaption` | Widget callback: the caption line for the chosen row |
+
+### [room_make_and_enter_f2.c](room_make_and_enter_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Room_StepMakeAndEnter` | File 2's steps for making and entering a room: sends the room's settings, enters it, waits for the answer, then asks for the match entry and the room's place |
 
 ### [room_page_f2.c](room_page_f2.c)
 
