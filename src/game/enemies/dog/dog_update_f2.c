@@ -203,9 +203,9 @@ void Dog_ChooseByDistance(Thing *t) {
    File 2 only. */
 void Dog_StartSetupMotion(Thing *t) {
     if (t->act[0] == DOG_ACT_RUN_DOWN_ACTION_F2) {
-        func_0057CC60(t, 0x24, 102.0f, 0.0f);
+        Enemy_StartMotionF2(t, 0x24, 102.0f, 0.0f);
     } else {
-        func_0057CC60(t, (s16)(s32)t->act[3], 0.0f, 0.0f);
+        Enemy_StartMotionF2(t, (s16)(s32)t->act[3], 0.0f, 0.0f);
         Actor_SetTrackRestartMarks(t);
     }
 }

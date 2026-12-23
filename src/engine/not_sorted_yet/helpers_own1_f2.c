@@ -349,7 +349,7 @@ void Results_AddToSystemSave(u8 block) {
     gScoreRecords.unk58 = 0;
     stage = D_00308076[0];
     if (block == 0 && get_session_mode_byte() == 1) {
-        for (i = 0; i < D_0023BE14; i++) {
+        for (i = 0; i < gCharacterCount; i++) {
             p = &gPlayers[i];
             MatchPlayer_SetStateByCode(can_show_player(p) & 0xFF, p->unkBB4, (s8)p->unkB98);
         }

@@ -38,6 +38,7 @@ Drafts that do not match the game yet: `Actor_StepFall`.
 | `Char_DieFromAttackA` | Kills a character with an attack: turns it toward or away from the attacker, plays the motion its own table gives for that side, then drops its items and ... |
 | `Char_DieFromAttackB` | Kills a character with an attack, the same as Char_DieFromAttackA with the motion table of the second copy |
 | `Char_DieFromAttackC` | Kills a character with an attack, the same as Char_DieFromAttackA with the motion table of the third copy |
+| `func_005A04D0` | Char_DieFromAttackC's copy with its own motions (D_00718FB0) and all five move flags: it ends in action 4, step 8 and raises status bit 0x400000 |
 | `Char_DieFromAttackD` | Kills a character with an attack, the same as Char_DieFromAttackA with the motion table of the fourth copy |
 | `Char_DieFromAttackE` | Kills a character with an attack, the same as Char_DieFromAttackA with the motion table of the fifth copy |
 
@@ -88,6 +89,7 @@ Drafts that do not match the game yet: `Actor_StepFall`.
 | Function | What it does |
 |---|---|
 | `Char_StepShoved2` | The shove step again (0x005A19E0) |
+| `func_0059FBD0` | A fourth copy of the shove step, with its own table of shove motions (D_00718F30); it also keeps the turn it gives bone 1 in that bone's posed rotation |
 | `Char_StepShoved3` | The shove step again (0x005A2130) |
 
 Made by `tools/signs.py`.

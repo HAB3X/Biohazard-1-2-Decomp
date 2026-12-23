@@ -676,7 +676,7 @@ s32 combine_item_with_partner(DrawObjFull *obj, u8 item, u8 at) {
             Char_LetGoOfItem(p, item);
             Char_TidyItems(p);
             if (is_locally_controlled_actor(p) == 1) {
-                D_0038968E[0]++;
+                gItemsTakenCount[0]++;
 #ifdef VERSION_F2   /* File 2 notes the character and model */
                 Log_EventRecordWithValues(10, gRoomItems[item].itemId,
                         (u16)((obj->character & 0xF) << 12 | (obj->npcModel

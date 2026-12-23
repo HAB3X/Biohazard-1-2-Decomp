@@ -1052,7 +1052,7 @@ def retail_evidence(game, overlay, load, size, uses, us_main=None, us_more=None)
             prior = functions["func_005877E0"]["address"]
             if (target in starts and target - (row["address"] - prior) == known.get("func_005877E0")
                     and target + n + 4 == known.get("func_00587A50")
-                    and gp + struct.unpack_from("<h", jp_text, j + 0xec)[0] == symbols.get("D_0023BE14")
+                    and gp + struct.unpack_from("<h", jp_text, j + 0xec)[0] == symbols.get("gCharacterCount")
                     and pair_address(us_text, u + 0xe8, u + 0xf0) == known.get("D_0023BE14")
                     and quantity_handler(jp_shape[j:j + n], us_shape[u:u + n + 4])):
                 yield name, target

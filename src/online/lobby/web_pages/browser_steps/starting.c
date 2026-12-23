@@ -40,7 +40,7 @@ void Browser_Start(u8 mode) {
     BrowserCache_Init();
     BsParseInitialize();
 #ifdef VERSION_F2
-    f2_D_0024B328 = 0;
+    gBrowserAwaitingAnswer = 0;
     f2_D_0024B324 = 0;
 #endif
     if (gBrowserTopMode == 1) {

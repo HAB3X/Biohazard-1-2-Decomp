@@ -186,7 +186,7 @@ log_event_record = 0x0034EC00; // type:func guess
 clear_record_log = 0x0034EDC0; // type:func guess
 alloc_record_node = 0x0034EE40; // type:func guess
 release_record_node = 0x0034EEE0; // type:func guess
-// src: BEHAVIOUR code: raises the dropped level D_0023BD2C and releases every record whose level is at or below it
+// src: BEHAVIOUR code: raises the dropped level gRecordDropLevel and releases every record whose level is at or below it
 drop_low_level_records = 0x0034EFB0; // type:func guess
 // src: BEHAVIOUR code: marks the event done and adds its points; its caller picks the tables by D_00306590.scenario
 award_scenario_event = 0x0034F060; // type:func guess
@@ -443,7 +443,8 @@ gRoomState = 0x00490210;
 D_0048B5B0 = 0x00490810;
 D_0048B9C0 = 0x00490C24;
 D_0048BBC0 = 0x00490F24;
-D_0048BDE0 = 0x00491144;
+// src: BEHAVIOUR Map_ShowLevel sets a level's bit and Map_IsLevelShown tests it; saved with the suspended game (read-names)
+gShownMapLevels = 0x00491144;
 D_0048BDE2 = 0x00491146;
 D_0048BE02 = 0x00491166;
 gNpcRecords = 0x00362C70;

@@ -19,7 +19,7 @@ extern u32 D_00839B24[][4];
 extern u32 D_00839B28[][4];
 s32 Enemy_IsInterestedInPlayerTarget();
 s32 Char_IsInFrontOf(DrawObjFull *o, DrawObjFull *p, s8 how);
-extern s8 D_008A34C0[0x80]; /* the search's places: 1 visited/closed, -1 open */
+extern s8 gRouteSearchMarks[0x80]; /* the search's places: 1 visited/closed, -1 open */
 extern u16 gRoomState[][6];
 s32 Char_StartRequestWithNearbyActor(DrawObjFull *obj);
 extern u16 D_00838D80[];

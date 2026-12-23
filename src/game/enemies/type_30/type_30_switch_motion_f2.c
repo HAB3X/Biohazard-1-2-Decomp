@@ -29,7 +29,7 @@ void switch_motion_with_action_blend(Thing *t, s32 motion) {
                 blend = 10.0f;
             }
         }
-        func_0057CC60(t, motion, 0.0f, blend);
+        Enemy_StartMotionF2(t, motion, 0.0f, blend);
     } else {
         Actor_AdvanceMotionTracks(t, 1.0f);
     }

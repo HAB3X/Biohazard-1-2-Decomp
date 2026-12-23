@@ -176,21 +176,21 @@ s32 func_00821590(s32 i) {
     return v;
 }
 
-/* Counts the entries of D_00825400 (of 4) that are in use (not 0xFF).
+/* Counts the entries of gPeerCharacters (of 4) that are in use (not 0xFF).
    File 1 JP/US + File 2 only. */
 s32 count_nonempty_peer_roster_slots(void) {
     s32 n = 0;
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        if (D_00825400[i][0] != 0xFF) {
+        if (gPeerCharacters[i][0] != 0xFF) {
             n++;
         }
     }
     return n;
 }
 
-/* Copies the first n of the three-byte entries D_00825400 into gBootInfo's players (character, costume, model),
+/* Copies the first n of the three-byte entries gPeerCharacters into gBootInfo's players (character, costume, model),
    clears the other slots.
    File 1 JP/US + File 2 only. */
 void save_players_to_boot_info(s32 n) {
@@ -198,9 +198,9 @@ void save_players_to_boot_info(s32 n) {
     s32 i;
 
     for (i = 0; i < n; i++) {
-        s->playerCharacter[i] = D_00825400[i][0];
-        s->playerCostume[i] = D_00825400[i][1];
-        s->playerModel[i] = D_00825400[i][2];
+        s->playerCharacter[i] = gPeerCharacters[i][0];
+        s->playerCostume[i] = gPeerCharacters[i][1];
+        s->playerModel[i] = gPeerCharacters[i][2];
     }
     for (; i < 4; i++) {
         s->playerCharacter[i] = 0;

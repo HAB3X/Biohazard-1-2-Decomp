@@ -94,6 +94,17 @@ class Renaming(unittest.TestCase):
         self.assertIn("Crow_Step = 0x00550000", self.read(root, f"{F1}/game.symbol_addrs.txt"))
         self.assertNotIn("Crow_Step", self.read(root, f"{F1}/demo.symbol_addrs.txt"))
 
+    def test_another_overlays_data_by_name(self):
+        # game's variable at 0x600000 (outside demo), read by demo too: both rename, and demo's list gets the address
+        use = "extern int D_00600000;\nint f(void) { return D_00600000; }\n"
+        root = self.tree({"src/game/crow/crow_f1.c": use, "src/menus/title_screen/menu_f1.c": use})
+        code, said = self.run_rows(root, [("D_00600000", "gCrowCount", "f1", "BEHAVIOUR test")])
+        self.assertEqual(code, 0, said)
+        self.assertIn("gCrowCount", self.read(root, "src/menus/title_screen/menu_f1.c"))
+        for program in ("game", "demo"):
+            self.assertIn("// src: BEHAVIOUR test\ngCrowCount = 0x00600000;\n",
+                          self.read(root, f"{F1}/{program}.symbol_addrs.txt"))
+
     def test_short_forms(self):
         root = self.tree({"src/game/crow/crow_f1.c": "void f(void) { func_550000(); func_00550000(); }\n"})
         code, said = self.run_rows(root, [("func_00550000", "Crow_Step", "f1")])

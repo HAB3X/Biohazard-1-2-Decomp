@@ -6,7 +6,7 @@
      PlayerFlag_Set and PlayerFlag_Clear. Online, every player uses block 0; offline each player has a block.
      File 2 ignores a flag number of 512 or more; File 1 does not check.
    - FlagBank_Test and FlagBank_Set: a bank of 128 flags (D_0048AE10), and Map_IsLevelShown and Map_ShowLevel: the
-     16 map levels the player has been shown (D_0048BDE0).
+     16 map levels the player has been shown (gShownMapLevels).
    The flag words of rooms and doors (FlagWord_Set and the like) are in door_flags.c. */
 
 #include "common.h"
@@ -121,13 +121,13 @@ void FlagBank_Set(u32 n) {
 /* Whether the map shows level n (the low 4 bits of n pick one of 16).
    Both games. */
 s32 Map_IsLevelShown(s32 n) {
-    return (D_0048BDE0[0] & (1 << (n & 0xF))) != 0;
+    return (gShownMapLevels[0] & (1 << (n & 0xF))) != 0;
 }
 
 /* Makes the map show level n (0 to 15); a larger number is ignored.
    Both games. */
 void Map_ShowLevel(u32 n) {
     if (n < 0x10) {
-        D_0048BDE0[0] |= 1 << n;
+        gShownMapLevels[0] |= 1 << n;
     }
 }

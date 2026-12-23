@@ -17,7 +17,7 @@ typedef struct {
     u16 v[8];           /* kind (1 talk, 3 an item's, ...), the text (two bytes), who says it, the item */
 } EventMsg;
 
-extern EventMsg D_003839B0[16];
+extern EventMsg gMsgQueue[16];
 extern s16 gMsgQueueWritePos;          /* write position */
 extern s16 gMsgQueueReadPos;          /* read position */
 

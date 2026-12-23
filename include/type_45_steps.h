@@ -19,7 +19,7 @@ void dispatch_step_5E8AB0(ActorD *a);
 
 /* Movement. */
 void Enemy45_Idle(ActorD *a);
-void func_005E51D0(Thing *t);
+void Enemy45_WalkRoute(ActorD *a);
 void Enemy45_StandAndWatch(ActorD *a);
 void Enemy45_WalkAfterTarget(ActorD *a);
 void Enemy45_HurryAfterTarget(ActorD *a);
@@ -82,4 +82,9 @@ void Enemy45_WalkToDoor(ActorD *a);
 
 /* Door sequence on entry. */
 void Enemy45_LeaveByDoor(ActorF2 *t);
+/* What the type-45 steps call. */
+void Enemy45_GoWatchTarget(Thing *t);
+void Enemy_UpdateRouteGoal(Thing *t, s32 restart, s8 group);
+extern f32 gEnemySpeeds[][3];
+
 #endif

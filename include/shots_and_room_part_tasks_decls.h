@@ -25,4 +25,12 @@ void RoomPart_SlideZWithAcks();
 void RoomCamera_ReleaseForced(void);
 extern u8 D_006D7E00[];
 
+#ifdef VERSION_F2
+/* Each item's shot: its kind, a value for the shot's 0x30 and its sound (File 1's table has five bytes an
+   entry, in effect_and_shot_tasks_f1_decls.h). */
+extern s8 D_006D56A0[][4];
+extern s8 D_006D56A1[][4];
+extern s8 D_006D56A2[][4];
+#endif
+
 #endif

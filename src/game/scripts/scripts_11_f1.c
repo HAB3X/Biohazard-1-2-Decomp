@@ -203,7 +203,7 @@ s32 script_op_create_actor_callback_task(s32 *args) {
 s32 script_op_set_extended_flag_bit(u32 *args) {
     u32 n = args[0];
 
-    D_0048BFA0[n >> 5] |= 1 << (n & 0x1F);
+    gExtendedFlags[n >> 5] |= 1 << (n & 0x1F);
     return 0;
 }
 

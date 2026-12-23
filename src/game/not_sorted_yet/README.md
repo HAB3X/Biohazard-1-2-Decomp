@@ -476,6 +476,7 @@ Drafts that do not match the game yet: `Enemy_RunKnockbacks`.
 | `func_0058EBD0` | Tells whether the game byte for it is set or our player is frozen (status 0x8000000) |
 | `EnemySet_StepCounter` | Moves a counter of the enemy set of the enemy the zone touch records up (1) or down (0) by one, unless the counter is unused (0xFF) or a game byte is off |
 | `Job_PlaceCharacterAtStandPoint` | A job that, once, gives the character the place to stand and the heading of its entry in the table, and then sends the character's reaction for that entry |
+| `func_00590010` | Completes an interaction job |
 | `Job_IsOtherPlayerBusy` | A job test: returns 1 when args[0] has bit 0 set and another player is in action 1, step 0xC5 or 0xC8; otherwise 0 |
 | `Scenario_RunSpecialStep` | Runs the extra step that some scenarios have: the actor event record in Desperate Times, and a helper in the three elimination scenarios |
 | `func_00595390` | Starts the callback task that runs a scripted move with the given numbers, and keeps a game flag raised while that task exists |
@@ -710,6 +711,7 @@ Drafts that do not match the game yet: `solve_two_link_model_constraint`, `const
 | `Char_StartDoorOrPose` | Starts a character on a door or pose by kind: 1 and 5 walk through the door, 2 and 4 use their own starts, 0 and 3 do nothing |
 | `Room_FindModelIndex` | Finds where a room model number is in the room data's table of 16 and returns its index; 0xFF when it is not there |
 | `Shot_Fire` | A character fires its held weapon: starts a shot from the muzzle matrix and position (or from the weapon's own model for weapons that need it), with the ... |
+| `Shot_Create` | Creates a shot for a character in the current room: it flies from the given matrix, position and angles for 180 frames |
 | `Shot_Update` | Runs one frame of a shot: counts its life down, gives it back to its pool at 0, then runs the function for its kind |
 | `Task_ShakeRoomPartByCounter` | Follows one of the room's counters with a child that shakes a room part: the child starts again from the part's pose when the counter drops to 0 or changes, ... |
 | `Task_TurnRoomPartByCounter` | Follows one of the room's counters (two event flags can clear it): starts a child that turns a room part, tells it each time the counter changes (with a ... |
@@ -1046,7 +1048,7 @@ Drafts that do not match the game yet: `Job_AskThreeChoicesThenReply`.
 | `Switch_GetStatus` | The state of the room's switch id: 1 / 2 / 3 by its flags (columns 2, 0, 3 of the room's row); else by its kind (4-6), 0 if the room has no such switch |
 | `Route_StepKind0RecordOther` | The same as Route_StepKind0Record, for another caller |
 | `Room_ClearTextureAnimations` | Clears byte 2 of the room's 16 texture animations (0x60 each at 0x4730) |
-| `Switch_UpdateAll` | Each frame: runs each player's pending Door_ReleaseForPlayer (all players offline, our own online), then steps the 16 switches' animations |
+| `Switch_UpdateAll` | Each frame: runs each player's pending Door_ReleaseForPlayer (all players offline, our own online), then steps the 16 switches' animations (File 2 also counts ... |
 | `Room_UpdateDoorsAndSwitches` | Once a frame while playing: fills the 128 model style slots with the override when one is set, makes a special call in scenario 1, room 0x19, starts each ... |
 | `bind_model_slot_to_pose` | Marks pose slot k as bound to an external pose, stores the pose pointer, and copies the slot's current pose into it |
 | `Room_ResetModelStyles` | Sets the room's 0x80 words at 0x920 to -1 |
@@ -1109,6 +1111,7 @@ Drafts that do not match the game yet: `Job_AskThreeChoicesThenReply`.
 | `Task_SlideModelSlotKeyframes` | Slides a model slot along a keyframed horizontal path in two moves with a delay between them, tells the job that started it when each move is done, and ... |
 | `Job_ReleaseCameraAndPlayerFlag` | Lets go of the room camera this job held (if it is still the current one), puts the local player's character back to reaction 0, drops the job's player flag ... |
 | `Job_SpawnShotEffectAndLight` | Spawns a pose shot, effect 142 and a blue light at one of two preset positions (picked by the job), plays sound 198 and ends the job |
+| `Job_TurnRoomModelsAndBack` | Turns the room's models and back: it holds the local player (reaction 5), starts a Task_TurnRoomModelWithOwner for each model slot from first to 3, turns them ... |
 
 ### [stand_player_job_f1.c](stand_player_job_f1.c)
 

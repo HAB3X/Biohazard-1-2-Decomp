@@ -712,6 +712,23 @@ void Npc_PickRouteSpot(ActorF2 *a, s32 node, s32 slot) {
                                                                               (s16)(random_number(1) & 7));
 }
 
+/* Thanatos_PickSpottedAction's copy without the room check and with its own random pick (D_24B2C8) and counter
+   (D_24B2D0): picks one of sixteen actions at random from D_00750050, with its wait from D_24A598.
+   File 2 only. */
+void func_00702220(ActorF2 *a) {
+    s32 i;
+
+    D_24B2C8 = random_number(1) & 0xF;
+    for (D_24B2D0 = 0; (i = D_24B2D0) < 3; D_24B2D0++) {
+        a->act[i] = D_00750050[D_24B2C8][i];
+    }
+    a->act[2] = 0xFF;
+    a->act[3] = 0;
+    a->unkD6B = D_00750053[D_24B2C8 * 4];
+    a->timer1 = D_24A598[random_number(1) & 3];
+    a->timer1 = a->timer1 / gFrameStep;
+}
+
 /* Tells whether the actor's motion at 0x1F2 is 0x6E, 0x6F or 0x70 and differs from the one at 0x212.
    File 2 only. */
 s32 Npc_IsInSpecialMotion(ActorF2 *a) {
@@ -824,6 +841,23 @@ s32 func_00705AA0(ActorF2 *a) {
         break;
     }
     return 0;
+}
+
+/* Thanatos_PickSpottedAction's copy without the room check and with its own random pick (D_24B2F0) and counter
+   (D_24B2F8): picks one of sixteen actions at random from D_00750240, with its wait from D_24A5D0.
+   File 2 only. */
+void func_007086A0(ActorF2 *a) {
+    s32 i;
+
+    D_24B2F0 = random_number(1) & 0xF;
+    for (D_24B2F8 = 0; (i = D_24B2F8) < 3; D_24B2F8++) {
+        a->act[i] = D_00750240[D_24B2F0][i];
+    }
+    a->act[2] = 0xFF;
+    a->act[3] = 0;
+    a->unkD6B = D_00750243[D_24B2F0 * 4];
+    a->timer1 = D_24A5D0[random_number(1) & 3];
+    a->timer1 = a->timer1 / gFrameStep;
 }
 
 /* Same test as Npc_IsInSpecialMotion, for another kind's table.

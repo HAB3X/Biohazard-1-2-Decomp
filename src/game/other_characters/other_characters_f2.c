@@ -186,6 +186,41 @@ void func_00712E00(ActorF2 *a) {
     a->unk1168 = 0;
 }
 
+/* State 1 of this NPC kind: on to state 2 (in the network modes once Room_ActorIsOurs allows it and the NPC's record
+   byte 3 is clear). The same code as reset_command_steps_to_two_and_send in scripted_jobs.c, a second copy.
+   File 2 only. */
+void func_00712EB0(Npc *n) {
+    SlotRecord *r = &gNpcRecords[n->slot];
+
+    if (is_session_submode_1_or_2() == 1 && r->unk3 == 0) {
+        if (Room_ActorIsOurs(1, n->slot)) {
+            n->scriptStep[3] = 0;
+            n->scriptStep[2] = 0;
+            n->scriptStep[1] = 0;
+            n->scriptStep[0] = 0;
+            n->act[3] = 0;
+            n->act[2] = 0;
+            n->act[1] = 0;
+            n->act[0] = 0;
+            n->state = 2;
+            n->visible = 1;
+            Npc_SendActionToOthers((ActorF2 *)n, 0);
+        }
+    } else {
+        n->scriptStep[3] = 0;
+        n->scriptStep[2] = 0;
+        n->scriptStep[1] = 0;
+        n->scriptStep[0] = 0;
+        n->act[3] = 0;
+        n->act[2] = 0;
+        n->act[1] = 0;
+        n->act[0] = 0;
+        n->state = 2;
+        n->visible = 1;
+    }
+    Npc_StepConversationTurn(n, NPC_CYCLE(n));
+}
+
 /* Sets unk32 to 0xFF and steps its saved-position restore sequence.
    File 2 only. */
 void func_00712FA0(Thing *t) {

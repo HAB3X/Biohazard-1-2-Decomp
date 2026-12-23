@@ -111,7 +111,7 @@ void RegisLicker_AimTongueSlash(Thing *t) {
         f32 w = 1.0f - (f32)(0x4000 - ang[0]) / 8192.0f;
 
 #ifdef VERSION_F2
-        func_0057CC60(t, 4, 0.0f, 0.0f);
+        Enemy_StartMotionF2(t, 4, 0.0f, 0.0f);
 #else
         Enemy_StartMotion(t, 4, 0.0f, 0.0f);
 #endif
@@ -131,13 +131,13 @@ void RegisLicker_AimTongueSlash(Thing *t) {
     } else {
         if (ang[0] <= 0x2000) {
 #ifdef VERSION_F2
-            func_0057CC60(t, 3, 0.0f, 0.0f);
+            Enemy_StartMotionF2(t, 3, 0.0f, 0.0f);
 #else
             Enemy_StartMotion(t, 3, 0.0f, 0.0f);
 #endif
         } else {
 #ifdef VERSION_F2
-            func_0057CC60(t, 4, 0.0f, 0.0f);
+            Enemy_StartMotionF2(t, 4, 0.0f, 0.0f);
 #else
             Enemy_StartMotion(t, 4, 0.0f, 0.0f);
 #endif

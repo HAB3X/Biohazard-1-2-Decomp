@@ -479,18 +479,18 @@ s32 disconnect_from_network(void) {
     switch (gNetCommonStep[0]) {
     case 0:
         AreaFade_Start(7);
-        D_0068C5F6[0] = 0x14;
+        gNetCountdown[0] = 0x14;
         gNetCommonStep[0]++;
         break;
     case 1:
-        if (--D_0068C5F6[0] == 0) {
+        if (--gNetCountdown[0] == 0) {
             stop_frontend_movie();
-            D_0068C5F6[0] = 0xA;
+            gNetCountdown[0] = 0xA;
             gNetCommonStep[0]++;
         }
         break;
     case 2:
-        if (--D_0068C5F6[0] == 0) {
+        if (--gNetCountdown[0] == 0) {
             Fade_ResetAll();
             Net_work_init_all();
             InetDisconnect_ClearState();
@@ -518,18 +518,18 @@ s32 leave_net_menus(void) {
     switch (gNetCommonStep[0]) {
     case 0:
         AreaFade_Start(7);
-        D_0068C5F6[0] = 0x14;
+        gNetCountdown[0] = 0x14;
         gNetCommonStep[0]++;
         break;
     case 1:
-        if (--D_0068C5F6[0] == 0) {
+        if (--gNetCountdown[0] == 0) {
             stop_frontend_movie();
-            D_0068C5F6[0] = 0xA;
+            gNetCountdown[0] = 0xA;
             gNetCommonStep[0]++;
         }
         break;
     case 2:
-        if (--D_0068C5F6[0] == 0) {
+        if (--gNetCountdown[0] == 0) {
             Fade_ResetAll();
             result = 1;
         }

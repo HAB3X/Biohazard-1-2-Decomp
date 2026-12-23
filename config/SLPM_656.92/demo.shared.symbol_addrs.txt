@@ -160,7 +160,7 @@ load_demo_common_textures = 0x001D9170; // type:func guess
 D_0035A080 = 0x0035A080;
 // src: BEHAVIOUR collection_f2.c declares ShopWork *; func_005448B0 sets it to the task's memory ('the shop's work') and clears it
 gShopWork = 0x0024B078;
-D_00311D34 = 0x00311D34;
+gShopPoints = 0x00311D34;
 D_00311D53 = 0x00311D53;
 D_00311D55 = 0x00311D55;
 open_archive_member_by_name = 0x001A9770; // type:func guess
@@ -172,8 +172,8 @@ D_00311D80 = 0x00311D80;
 D_00311E20 = 0x00311E20;
 D_00311E48 = 0x00311E48;
 D_003130D8 = 0x003130D8;
-D_0031313C = 0x0031313C;
-D_0024B084 = 0x0024B084;
+gCollectionFlags = 0x0031313C;
+gSceneMusicState = 0x0024B084;
 D_0024B090 = 0x0024B090;
 // src: BEHAVIOUR own2_f2.c: gives a new game state its opening flags
 set_new_game_flags = 0x001B0300; // type:func
@@ -409,7 +409,7 @@ fill_wheel_pictures = 0x0055B260; // type:func
 step_wheel_off_entry = 0x00555E70; // type:func
 // src: BEHAVIOUR body: draws the 15 pieces of D_0056A030 with picture 0xC
 draw_screen_pieces = 0x0055BB20; // type:func
-// src: BEHAVIOUR body: starts the music for a scene kind and notes how in D_0024B084
+// src: BEHAVIOUR body: starts the music for a scene kind and notes how in gSceneMusicState
 start_scene_music = 0x0055BE10; // type:func
 // src: BEHAVIOUR body: starts a recorded scene from its record: music or message and voice file
 start_recorded_scene = 0x0055BF40; // type:func

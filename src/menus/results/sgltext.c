@@ -447,7 +447,7 @@ void load_result_texture_six_views(void) {
 void init_single_text_screen(void) {
     s32 n;
 
-    gSglText = D_003065F4[0];
+    gSglText = gScreenWorkMem[0];
     memset(gSglText, 0, sizeof(SglText));
     load_result_texture_six_views();
     gSglText->text = (void *)D_003065FC[0];

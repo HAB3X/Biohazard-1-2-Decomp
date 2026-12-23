@@ -56,9 +56,9 @@ void dispatch_received_gameplay_message(s32 n, u8 *m) {
                 gGame.step2++;
                 break;
             case 1:
-                D_00825400[m[4]][0] = m[5];
-                D_00825400[m[4]][1] = m[6];
-                D_00825400[m[4]][2] = m[7];
+                gPeerCharacters[m[4]][0] = m[5];
+                gPeerCharacters[m[4]][1] = m[6];
+                gPeerCharacters[m[4]][2] = m[7];
                 break;
             case 2:
                 gGame.unk62 = m[4];

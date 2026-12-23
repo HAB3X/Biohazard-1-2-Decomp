@@ -91,7 +91,7 @@ Built into the main executable. A file whose name ends in `_f1` or `_f2` is for 
 | `func_001B5EE0` | Does nothing |
 | `func_001B5EF0` | Does nothing |
 | `func_001B5F00` | Does nothing |
-| `func_001B5F10` | Does nothing |
+| `Font_DoNothing` | Does nothing |
 | `func_001B5F20` | Does nothing |
 | `func_001B5F30` | Does nothing |
 | `set_font_glyph_sizes` | Sets the width of the characters and their height separately, on the list that text goes to now |

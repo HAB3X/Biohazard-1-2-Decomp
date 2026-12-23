@@ -128,7 +128,7 @@ void Talk_ResetTables(void) {
         D_00717B20[i].a = -1;
         D_00717B20[i].b = 0;
     }
-    cnt = D_0023BE14;
+    cnt = gCharacterCount;
     D_0023BF74 = 0;
     D_0023BF70 = 0;
     for (n = 0; n < cnt; n++) {
@@ -164,7 +164,7 @@ void reset_scene_auxiliary_work_pools(void) {
         D_00717B20[i].a = -1;
         D_00717B20[i].b = 0;
     }
-    cnt = D_0023BE14;
+    cnt = gCharacterCount;
     D_0023BF74 = 0;
     D_0023BF70 = 0;
     for (n = 0; n < cnt; n++) {
@@ -234,7 +234,7 @@ void remove_text_bank_messages(s32 mode, s32 n) {
         table = (PackEntry *)(pack + 4);
         break;
     case 1:
-        pack = D_00306608[0];
+        pack = gMainLoadBuffer[0];
         table = (PackEntry *)(pack + 4);
         break;
     case 2:
@@ -266,7 +266,7 @@ s32 *draw_text_bank_entries(TextDraw *d, s32 layer) {
         table = (PackEntry *)(pack + 4);
         break;
     case 1:
-        pack = D_00306608[0];
+        pack = gMainLoadBuffer[0];
         table = (PackEntry *)(pack + 4);
         break;
     case 2:

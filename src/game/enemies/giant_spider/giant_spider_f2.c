@@ -283,7 +283,7 @@ void GiantSpider_PlayMotion(Thing *t, s32 motion, f32 start) {
             cur != 0xC) {
             blend = 5.0f * gFrameStep;
         }
-        func_0057CC60(t, motion, start, blend);
+        Enemy_StartMotionF2(t, motion, start, blend);
     } else {
         Actor_AdvanceMotionTracks(t, 1.0f);
     }
@@ -326,12 +326,12 @@ void GiantSpider_SetRestingMotion(Thing *t) {
 
     if (t->act[0] == GIANT_SPIDER_ACT_DOWN) {
         if (t->act[1] == 2) {
-            func_0057CC60(t, 0x15, z, z);
+            Enemy_StartMotionF2(t, 0x15, z, z);
         } else {
-            func_0057CC60(t, 0x14, z, z);
+            Enemy_StartMotionF2(t, 0x14, z, z);
         }
     } else {
-        func_0057CC60(t, 0, z, z);
+        Enemy_StartMotionF2(t, 0, z, z);
     }
     Actor_SetTrackRestartMarks((DrawObjFull *)t);
 }

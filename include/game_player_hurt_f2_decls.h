@@ -5,5 +5,6 @@
 #include "common.h"
 
 extern u8 D_00719100[];
+extern u8 D_00718F30[]; /* func_0059FBD0's shove motions */
 
 #endif

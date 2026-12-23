@@ -123,7 +123,7 @@ typedef struct {
 } ModelCurveTask;
 
 extern u32 D_48AC10[];
-extern u8 *D_003065F4[];
+extern u8 *gScreenWorkMem[];
 void bind_model_slot_to_pose(s32 slot, void *pose);
 void Model_ClearSlotFlag(u8 n);
 void SceneCurve_StepSlotMatrix(void *task);
@@ -174,7 +174,7 @@ void Job_PlayModelCurvesOnCountdowns(Job *j) {
             *slot = NULL;
             if ((task = create_callback_task(j,
                 SceneCurve_StepSlotMatrix)) != NULL) {
-                w = D_003065F4[0] + 0x8000;
+                w = gScreenWorkMem[0] + 0x8000;
                 task->slot = (*(u8 **)(w + 4))[p[2]];
                 bind_model_slot_to_pose(task->slot, task->pose);
                 task->state = 0;
@@ -315,7 +315,7 @@ void Job_AskAllInRoomThenSetFlags(Job *j) {
     case 1:
         if ((s8)Prompt_StepChoice(j, 2, 4) == 2) {
             all = 1;
-            for (i = 0; i < D_0023BE14; i++) {
+            for (i = 0; i < gCharacterCount; i++) {
                 p = &gPlayers[i];
                 if (!(Char_IsOutOfGame(p, 0) & 0xFF) && p->room != 0x21) {
                     all = 0;

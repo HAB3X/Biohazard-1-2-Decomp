@@ -544,7 +544,7 @@ void draw_single_stats_page_f2(void) {
                 text = buf;
             } else {
                 text = buf;
-                sprintf(text, gResultsPeopleFmt, D_0024AFCC);
+                sprintf(text, gResultsPeopleFmt, gCharacterCount);
             }
             break;
         case 7:

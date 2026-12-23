@@ -70,7 +70,6 @@ extern u32 D_0024AB34;
 extern SglPos D_0024AB38;
 extern u32 D_0024AB3C;
 extern StatsCopy D_0024AB40;
-extern s32 D_0024AFCC;
 extern s32 D_0038ADD4[];
 extern u8 D_0038AE15[];
 extern u8 D_0038AE25[];

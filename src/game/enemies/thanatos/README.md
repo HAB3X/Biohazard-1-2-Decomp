@@ -70,6 +70,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Thanatos_WaitStep` | Plays the actor's current motion, waits out its timer and the end of the animation, then branches on the result of Thanatos_CompareFloorWithDoor: starts the ... |
 | `Thanatos_Attack` | Runs the handler for the actor's sub-action and sets player flag 0x50 |
+| `Thanatos_StrikeStep` | Action 2, steps 0, 1 and 3: strikes at its target with the step's motion (D_0023B2C0), turned toward it first when it is out of view, setting its two strike ... |
 | `Thanatos_IsPathToTargetBlocked` | Tells whether something blocks the line from the actor to its current target (gThanatosTarget) |
 
 ### [thanatos_count_apart_frames.c](thanatos_count_apart_frames.c)

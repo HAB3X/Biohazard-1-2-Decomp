@@ -14,13 +14,13 @@
 /* Script flag n on.
    Both games. */
 void set_bit_in_719628(s32 n) {
-    D_00719628[n / 32] |= 1 << (n % 32);
+    gTimerRunningBits[n / 32] |= 1 << (n % 32);
 }
 
 /* Script flag n off.
    Both games. */
 void clear_bit_in_719628(s32 n) {
-    D_00719628[n / 32] &= ~(1 << (n % 32));
+    gTimerRunningBits[n / 32] &= ~(1 << (n % 32));
 }
 
 /* The scene variant: byte (current room) of entry D_0048AEA5 of the script's table 0x18 (offsets

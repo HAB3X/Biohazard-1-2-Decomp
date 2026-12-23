@@ -32,7 +32,6 @@
 
 extern s8 D_397B20[][4];    /* per id: [3] its room object, -1 for none */
 extern RoomObjRec gRoomObjects[];
-extern u32 D_24AFCC;
 
 typedef struct {
     s32 packed; /* 0x00: a base flag in the low byte and a random span in the high byte */
@@ -193,7 +192,7 @@ s32 Scr_IfKindInGame(u8 *args) {
     u8 found = 0;
 
     gScript.ifDepth[(u8)gScript.cur]++;
-    for (i = 0; i < D_24AFCC; i++) {
+    for (i = 0; i < gCharacterCount; i++) {
         if (kind == gPlayers[i].character) {
             found = 1;
             break;
@@ -229,7 +228,7 @@ s32 Scr_IfAllPlayersIn(s32 *op) {
     any = *op;
     gScript.ifDepth[(u8)gScript.cur]++;
     if (any != 0) {
-        for (i = 0; i < (s32)D_24AFCC; i++) {
+        for (i = 0; i < (s32)gCharacterCount; i++) {
             if (Char_IsOutOfGame((ActorF2 *)&gPlayers[i], 0) != 0) {
                 Script_SkipFalseIf();
                 return 2;
@@ -237,7 +236,7 @@ s32 Scr_IfAllPlayersIn(s32 *op) {
         }
         return 0;
     }
-    for (i = 0; i < (s32)D_24AFCC; i++) {
+    for (i = 0; i < (s32)gCharacterCount; i++) {
         if (Char_IsOutOfGame((ActorF2 *)&gPlayers[i], 0) != 0) {
             return 0;
         }

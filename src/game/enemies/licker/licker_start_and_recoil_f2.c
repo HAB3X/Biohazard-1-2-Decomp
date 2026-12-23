@@ -108,12 +108,12 @@ void Licker_StartFirstMotion(Thing *t) {
 
     if (t->act[0] == LICKER_ACT_RUN_DOWN_ACTION) {
         if (t->act[1] == 3) {
-            func_0057CC60(t, 0x2C, z, z);
+            Enemy_StartMotionF2(t, 0x2C, z, z);
         } else {
-            func_0057CC60(t, 0x30, z, z);
+            Enemy_StartMotionF2(t, 0x30, z, z);
         }
     } else {
-        func_0057CC60(t, 0, z, z);
+        Enemy_StartMotionF2(t, 0, z, z);
     }
     Actor_SetTrackRestartMarks(t);
 }

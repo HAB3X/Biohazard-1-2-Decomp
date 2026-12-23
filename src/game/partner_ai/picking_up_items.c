@@ -651,7 +651,7 @@ s8 acquire_or_replace_single_inventory_item(DrawObjFull *obj, u8 item, u8 at) {
                 Char_LetGoOfItem(p, item);
                 Char_TidyItems(p);
                 if (is_locally_controlled_actor(p) == 1) {
-                    D_0038968E[0]++;
+                    gItemsTakenCount[0]++;
                     Log_EventRecordWithValues(10, gRoomItems[item].itemId, LOG_WHO(obj));
                 }
             }
@@ -689,7 +689,7 @@ s8 acquire_or_replace_single_inventory_item(DrawObjFull *obj, u8 item, u8 at) {
             obj->itemB = at;
             obj->itemHolder = own;
             if (is_locally_controlled_actor(&gPlayers[own - 1]) == 1) {
-                D_0038968E[0]++;
+                gItemsTakenCount[0]++;
                 Log_EventRecordWithValues(10, gRoomItems[at].itemId, LOG_WHO(obj));
                 D_00389690[0]++;
                 Log_EventRecordWithValues(11, gRoomItems[item].itemId, LOG_WHO(obj));
@@ -1167,7 +1167,7 @@ s32 acquire_char6_extra_item(DrawObjFull *obj, u8 item, u8 at) {
             obj->itemA = item;
             obj->itemB = own;
             if (is_locally_controlled_actor(p) == 1) {
-                D_0038968E[0]++;
+                gItemsTakenCount[0]++;
 #ifdef VERSION_F2   /* File 2 notes the character and model */
                 Log_EventRecordWithValues(10, gRoomItems[item].itemId,
                         (u16)((obj->character & 0xF) << 12 | (obj->npcModel

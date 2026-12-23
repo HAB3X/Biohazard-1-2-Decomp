@@ -29,7 +29,7 @@ extern u32 gSpritePacketAlt[];        /* a second one */
 #define NET_SAVE_ICONS 0x40000
 
 /* What the network settings' save to the memory card calls. */
-extern u32 D_00306608[];                 /* the main program's load buffer */
+extern u32 gMainLoadBuffer[];                 /* the main program's load buffer */
 extern u8 CNFile[];
 void Net_McWorkInit(void);
 void dialog_open_set(s8 step, s8 message);

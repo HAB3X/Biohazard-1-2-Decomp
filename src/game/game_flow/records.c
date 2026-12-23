@@ -72,9 +72,9 @@ s32 test_event_condition(RoomEvent *e, u8 cond) {
     case 6:
 #ifdef VERSION_F2
         /* File 2: every room bit of the argument must be set */
-        if ((e->arg[0] & D_0048BDE0[0]) == e->arg[0]) {
+        if ((e->arg[0] & gShownMapLevels[0]) == e->arg[0]) {
 #else
-        if (D_0048BDE0[0] == e->arg[0]) {
+        if (gShownMapLevels[0] == e->arg[0]) {
 #endif
             return 1;
         }
@@ -142,15 +142,15 @@ RecordNode *alloc_record_node(void) {
     n = gRecordFreeStack[gRecordFreeCount];
     memset(n, 0, sizeof(RecordNode));
     if (gRecordFirst == NULL) {
-        D_0023BD34 = n;
+        gRecordLast = n;
         gRecordFirst = n;
         n->prev = NULL;
         n->next = NULL;
     } else {
         n->next = NULL;
-        n->prev = D_0023BD34;
-        D_0023BD34->next = n;
-        D_0023BD34 = n;
+        n->prev = gRecordLast;
+        gRecordLast->next = n;
+        gRecordLast = n;
     }
     return n;
 }
@@ -162,7 +162,7 @@ s32 drop_low_level_records(void) {
     RecordNode *n;
     RecordNode *next;
 
-    if (D_0023BD2C >= 9) {
+    if (gRecordDropLevel >= 9) {
         return 0;
     }
     if (gRecordFreeCount == RECORD_POOL_SIZE) {
@@ -170,7 +170,7 @@ s32 drop_low_level_records(void) {
     }
     n = gRecordFirst;
     while (n != NULL) {
-        if ((u8)n->level <= D_0023BD2C) {
+        if ((u8)n->level <= gRecordDropLevel) {
             next = n->next;
             if (release_record_node(n) == 0) {
                 return 0;
@@ -180,7 +180,7 @@ s32 drop_low_level_records(void) {
             n = n->next;
         }
     }
-    D_0023BD2C++;
+    gRecordDropLevel++;
     return 1;
 }
 
@@ -207,7 +207,7 @@ void log_event_record(u16 id) {
             n->level = 9;
             return;
         }
-        if (D_0023BD2C >= 9 || drop_low_level_records() == 0) {
+        if (gRecordDropLevel >= 9 || drop_low_level_records() == 0) {
             return;
         }
     }
@@ -227,7 +227,7 @@ void Log_EventRecordWithValues(u16 id, u16 a, u16 b) {
 #endif
     for (;;) {
         if (gRecordFreeCount) {
-            if (D_0023BD2C > D_00359350[id]) {
+            if (gRecordDropLevel > D_00359350[id]) {
                 return;
             }
             n = alloc_record_node();
@@ -248,7 +248,7 @@ void Log_EventRecordWithValues(u16 id, u16 a, u16 b) {
             n->unk10 = gOptionsRoom[0];
             return;
         }
-        if (D_0023BD2C >= 9 || drop_low_level_records() == 0) {
+        if (gRecordDropLevel >= 9 || drop_low_level_records() == 0) {
             return;
         }
     }
@@ -315,7 +315,7 @@ s32 release_record_node(RecordNode *n) {
     gRecordFreeCount++;
     if (gRecordFirst == n) {
         if (n->next == NULL) {
-            D_0023BD34 = NULL;
+            gRecordLast = NULL;
             gRecordFirst = NULL;
         } else {
             n->next->prev = NULL;
@@ -323,13 +323,13 @@ s32 release_record_node(RecordNode *n) {
         }
         return 1;
     }
-    if (D_0023BD34 == n) {
+    if (gRecordLast == n) {
         if (n->prev == NULL) {
-            D_0023BD34 = NULL;
+            gRecordLast = NULL;
             gRecordFirst = NULL;
         } else {
             n->prev->next = NULL;
-            D_0023BD34 = n->prev;
+            gRecordLast = n->prev;
         }
         return 1;
     }

@@ -167,7 +167,7 @@ void wait_for_cancel_then_quit_two(void) {
 void wait_for_answer_then_show_error(void) {
     if (BsRequestCheck(gBrowserWork->urlWork) != 0) {
 #ifdef VERSION_F2
-        f2_D_0024B328 = 0;
+        gBrowserAwaitingAnswer = 0;
 #endif
         To_NetErrorDialog(0);
         gBrowserSub->dlgCursor = 1;

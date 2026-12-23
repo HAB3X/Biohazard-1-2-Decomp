@@ -37,7 +37,7 @@ void Dog_ChangeMotion(Thing *t, s32 motion, f32 start) {
             or_primary_motion_track_flags_82(t);
             blend = 10.0f;
         }
-        func_0057CC60(t, motion, start, blend);
+        Enemy_StartMotionF2(t, motion, start, blend);
     } else {
         Actor_AdvanceMotionTracks(t, 1.0f);
     }

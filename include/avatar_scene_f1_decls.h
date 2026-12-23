@@ -28,7 +28,7 @@ void set_avatar_action(s8 *w, s32 kind);
 void stop_music(void);
 void fade_screen_in(s32 a, s32 b);
 void fade_screen_out(s32 a, s32 b);
-extern s32 D_003065F4[];
+extern s32 gScreenWorkMem[];
 extern u8 D_0063ADF0[][0x1F44]; /* per avatar slot: its motion rows */
 void ui_draw_set_color(s16);
 void ui_draw_set_size(s32);

@@ -48,7 +48,7 @@ void Grid_MakeActor(RoomObjRec *r);
 void Grid_AddCollision(RoomObjRec *r);
 void RoomGrid_Rebuild(void);
 
-extern u32 D_24AFCC;
+extern u32 gCharacterCount;
 
 /* Claims the first free record of the room object table (slot 0 is never used) for the given room; returns it, or NULL
    when 15 are already in use.
@@ -498,7 +498,7 @@ s32 Grid_PushWeightOk(s32 id) {
     if (r->used == 0) {
         return 0;
     }
-    for (i = 0; i < D_24AFCC; i++) {
+    for (i = 0; i < gCharacterCount; i++) {
         if (r->unk27 & (1 << i)) {
             count++;
             weight += gPlayers[i].character == 1 ? 2 : 1;

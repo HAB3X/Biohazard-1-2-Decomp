@@ -133,7 +133,7 @@ void func_00557DC0(void);
 void return_to_main_menu();
 extern f32 D_00249214;
 extern f32 D_00249218;
-extern s32 D_0024B084;                  /* the music's state */
+extern s32 gSceneMusicState;                  /* the music's state */
 extern u8 D_00311D53[];                 /* unlock flags */
 extern f32 D_00313590[];
 extern u8 D_00491359[];

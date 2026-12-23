@@ -6,7 +6,7 @@
 #include "actord.h"
 
 extern ActorD gPlayers[];
-extern s32 D_24AFCC;
+extern s32 gCharacterCount;
 typedef struct PoolEntry {
     s8 active;
     s8 visible;

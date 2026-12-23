@@ -4,9 +4,9 @@
 
 #include "common.h"
 
-extern char D_005F2F60[];
+extern char gOwnPagePrefix[];
 void BsRequestCancelAll(void);
 extern u8 D_0023C0BC, gBrowserTopMode;
-extern u8 f2_D_0024B324, f2_D_0024B328; /* File 2 only: its retry flags (File 1 has none, and never reads them) */
+extern u8 f2_D_0024B324, gBrowserAwaitingAnswer; /* File 2 only (File 1 has none) */
 
 #endif

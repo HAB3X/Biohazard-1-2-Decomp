@@ -50,7 +50,7 @@ void GamePhase_ReturnToRoom(void) {
    multiple of 64 bytes.
    File 1 only. */
 void Game_LoadItemMessagesAndMap(void) {
-    u8 *buf = D_00306608[0];
+    u8 *buf = gMainLoadBuffer[0];
 
     buf = (u8 *)(((s32)buf + load_item_message_event_list((u32)buf) + 0x3F) & -0x40);
     buf = (u8 *)(((s32)buf + load_item_message_text_table(buf) + 0x3F) & -0x40);

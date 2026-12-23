@@ -70,6 +70,7 @@ Drafts that do not match the game yet: `func_006A0AB0`.
 | `func_006A09F0` | Steps the NPC's conversation turn (Npc_StepConversationTurn) |
 | `func_006A0A90` | Sets flag 0x10000000 on the actor and runs func_006A0AB0 |
 | `func_00712E00` | Flags the actor's slot record, clears its counters and puts it in action 0 |
+| `func_00712EB0` | State 1 of this NPC kind: on to state 2 (in the network modes once Room_ActorIsOurs allows it and the NPC's record byte 3 is clear) |
 | `func_00712FA0` | Sets unk32 to 0xFF and steps its saved-position restore sequence |
 | `func_00712FD0` | Steps the NPC's conversation turn (Npc_StepConversationTurn) |
 | `func_007131A0` | Clears the actor's transition bytes and counts one more transition |

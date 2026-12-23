@@ -19,6 +19,7 @@
 #include "engine_models_and_animation_decls.h"
 #include "player_movement.h"
 #include "game_player_decls.h"
+#include "player_start_action_steps_decls.h"
 #include "player_action_30_descriptors_decls.h"
 #include "enums/actor_type.h"
 
@@ -189,6 +190,103 @@ void hold_action30_descriptor7092c8(DrawObjFull *o) {
         break;
     }
 }
+
+#ifdef VERSION_F2
+/* play_ba0_ba4_flagged_action30's copy with its own motion (D_007179A0); it ends in action 1, substate 0xC8.
+   File 2 only. */
+void f2_func_0055D6D0(DrawObjFull *o) {
+    o->moveFlags |= 0x1F;
+    o->status |= 0x2000;
+    o->flags |= 0x40;
+    o->flags |= 0x1000000;
+    o->noHitTimer = 0xFF;
+    o->castsShadow = 0;
+    if (Char_TakeMotionChange(o)) {
+        o->act[2] = 0;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->motionKind = 0x30;
+        o->unk_D10 = 1;
+        Char_SaveStart(o);
+        o->act[2]++;
+        o->rootMove[0] = 0;
+        o->rootMove[1] = 0;
+        o->rootMove[2] = 0;
+    case 1:
+        o->act[2]++;
+        or_primary_motion_track_flags_82(o);
+        Char_StartMotionRef(o, D_007179A0, 0.0f, 20.0f);
+        Actor_SetTrackRestartMarks(o);
+        break;
+    case 2:
+        if (Actor_AdvanceMotionTracks(o, 1.0f) == 1) {
+            o->act[2]++;
+        }
+        break;
+    case 3:
+        o->act[0] = 1;
+        o->act[1] = 0xC8;
+        o->act[2] = 0;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        break;
+    }
+}
+#endif
+
+#ifdef VERSION_F2
+/* Action 0x30 with motion D_007179C0: plays it with all five move flags, status bit 0x2000 and flag 0x40, no shadow and
+   no hits, then finishes the player's interaction job (func_00590380) and stands. The same shape as
+   play_descriptor_2e1_then_return.
+   File 2 only. */
+void func_0055DD90(DrawObjFull *o) {
+    o->moveFlags |= 0x1F;
+    o->status |= 0x2000;
+    o->flags |= 0x40;
+    o->noHitTimer = 0xFF;
+    o->castsShadow = 0;
+    if (Char_TakeMotionChange(o)) {
+        o->act[2] = 0;
+    }
+    switch (o->act[2]) {
+    case 0:
+        o->motionKind = 0x30;
+        o->unk_D10 = 1;
+        Char_SaveStart(o);
+        o->act[2]++;
+        o->rootMove[0] = 0;
+        o->rootMove[1] = 0;
+        o->rootMove[2] = 0;
+    case 1:
+        o->act[2]++;
+        or_primary_motion_track_flags_82(o);
+        Char_StartMotionRef(o, D_007179C0, 0.0f, 20.0f);
+        Actor_SetTrackRestartMarks(o);
+        break;
+    case 2:
+        if (Actor_AdvanceMotionTracks(o, 1.0f) == 1) {
+            o->act[2] = 0xFF;
+        }
+        break;
+    case 0xFF:
+        o->rootMove[0] = 0;
+        o->rootMove[1] = 0;
+        o->rootMove[2] = 0;
+        func_00590380(o);
+        o->motionKind = 0;
+        o->actionFlags &= ~1;
+        o->act[0] = 1;
+        o->act[1] = 0;
+        o->act[2] = 1;
+        o->act[3] = 0;
+        Char_SaveStart(o);
+        Char_StartMotion(o, 0x2050, 0.0f, 10.0f);
+        Actor_SetTrackRestartMarks(o);
+        break;
+    }
+}
+#endif
 
 /* Plays the motion D_006D59A0 of action 0x30, then puts the actor in action 1, substate 0xC8.
    Both games. */

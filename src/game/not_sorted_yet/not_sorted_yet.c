@@ -21,6 +21,7 @@
 #include "alpha_hunter_actions.h"
 #include "batch_gameplay_step.h"
 #include "crow_actions.h"
+#include "game_items_item_actions_f2_decls.h"
 #include "effect_pool.h"
 #include "enemy_update.h"
 #include "hurt_terminal_step.h"
@@ -1633,7 +1634,7 @@ void set_three_model_instance_scale_fields(void *o, f32 x, f32 y, f32 z) {
 
 /* Creates the effect of resource 1 at pos, following a copy of the matrix when one is given, with a variant number,
    and starts its parts.
-   File 1 only. */
+   Both games. */
 void create_delayed_sample_effect(Mat44 *basis, f32 *pos, u8 variant) {
     Obj250L *p;
     void *table[2];
@@ -1643,22 +1644,32 @@ void create_delayed_sample_effect(Mat44 *basis, f32 *pos, u8 variant) {
     if ((p = Effect_AllocForId(1)) != NULL) {
         Effect_SelectVariant(p, 1, -1);
         Effect_FindDefinition((s32)p, table, (u16)p->unk206);
+#ifndef VERSION_F2
         def = table[0];
         parts = table[1];
+#endif
         p->active = 1;
         p->update = Effect_UpdateStandard;
         p->unk4 = variant;
         p->draw = Effect_DrawQueuedPart;
+#ifdef VERSION_F2
+        *(Vec3 *)p->ofs = *(Vec3 *)pos;
+#else
         p->ofs[0] = pos[0];
         p->ofs[1] = pos[1];
         p->ofs[2] = pos[2];
+#endif
         p->mtx = NULL;
         if (basis != NULL) {
             flmatCopy((f32 *)&p->mtxCopy, (f32 *)basis);
             p->mtx = &p->mtxCopy;
         }
         p->flags = 0x1A193;
+#ifdef VERSION_F2
+        Effect_InitParts(p, table[0], table[1], -0xF);    /* File 2 reads the two pointers only here */
+#else
         Effect_InitParts(p, def, parts, -0xF);
+#endif
     }
 }
 
@@ -1766,9 +1777,9 @@ void Char_LerpBreathNodes(Character *o, s32 step,
     }
 }
 
-#ifndef VERSION_F2
-/* Spawns effect resId at room item slot's table offset rotated into world space.
-   File 1 only. */
+/* Spawns effect resId at room item slot's table offset rotated into world space. In File 2 the effect also follows
+   the player the item's id names (1 to 4), if any.
+   Both games. */
 void Eff_SpawnAtItemSlotOffset(ItemObj *item, s32 slot, s32 resId) {
     f32 world[3];
     Obj250L *e;
@@ -1777,7 +1788,11 @@ void Eff_SpawnAtItemSlotOffset(ItemObj *item, s32 slot, s32 resId) {
         Effect_SelectVariant(e, resId, 0);
         e->active = 1;
         e->visible = 0;
+#ifdef VERSION_F2
+        e->update = func_00563720;
+#else
         e->update = func_0055F870;
+#endif
         e->draw = Actor_DrawByKind;
         e->kind = 0x1B;
         e->unk4 = slot;
@@ -1790,8 +1805,18 @@ void Eff_SpawnAtItemSlotOffset(ItemObj *item, s32 slot, s32 resId) {
         e->mtx = &e->mtxCopy;
         e->flags = 0x8193;
         e->unk1F4 = D_00363950;
+#ifdef VERSION_F2
+        e->unk5 = *(u16 *)D_003967F8[item->index];   /* match: the slot's id read as a halfword */
+        if (e->unk5 > 0 && e->unk5 < 5) {
+            e->unk_28 = &gPlayers[e->unk5 - 1];
+        } else {
+            e->unk_28 = NULL;
+        }
+#endif
     }
 }
+
+#ifndef VERSION_F2
 
 /* Sets one of four fixed stand positions, headings, and walk radii from job args[0] (0x30..0x34) once.
    File 1 only. */

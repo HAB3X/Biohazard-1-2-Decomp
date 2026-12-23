@@ -21,6 +21,8 @@ extern u8 D_0071F5CB[];
 extern f32 D_007518E0[][4];
 extern s32 D_007518EC[][4];
 extern u8 D_00751960[][2];
+extern f32 D_00751970[][4];          /* func_00590010's stand places: position, heading */
+extern s32 D_0075197C[][4];
 void Effect_UpdateThenFadeOut();
 extern u8 D_0071F59F[];
 void func_0068C650(f32 *pos, f32 *ref, f32 *out);
@@ -64,6 +66,7 @@ void emit_actor_contact_effect_from_random_model_node_and_related_actor_candidat
 extern u8 D_00718EE0[][8];
 extern u8 D_00718F50[][8];
 extern u8 D_00718FD0[][8];
+extern u8 D_00718FB0[][8]; /* func_005A04D0's motions */
 extern u8 D_00719020[][8];
 extern u8 D_007190C0[][8];
 s32 f2_func_00687AD0(ActorF2 *a);

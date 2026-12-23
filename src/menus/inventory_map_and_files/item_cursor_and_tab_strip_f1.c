@@ -57,7 +57,7 @@ void place_inventory_cursor(s32 entry, u8 *outEntry, u8 player, s32 which, s32 s
     u32 p;
 
     if (player != gGame.playerNo) {
-        for (p = 0; p < D_0023BE14; p++) {
+        for (p = 0; p < gCharacterCount; p++) {
             if (p == gGame.playerNo) {
                 continue;
             }

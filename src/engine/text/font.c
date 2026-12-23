@@ -1417,7 +1417,7 @@ void func_001B5F00(void) {
 
 /* Does nothing.
    Both games. */
-void func_001B5F10(void) {
+void Font_DoNothing(void) {
 }
 
 /* Does nothing.

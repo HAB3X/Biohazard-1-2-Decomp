@@ -532,7 +532,7 @@ next:
             }
             BrowserReq_Post((char **)gBrowserWork->urlWork);
 #ifdef VERSION_F2
-            f2_D_0024B328 = 1;
+            gBrowserAwaitingAnswer = 1;
 #endif
             To_BodyMain_RcvSrc();
         }
@@ -856,7 +856,7 @@ void Form_Submit(s32 button) {
         }
         BrowserReq_Post((char **)gBrowserWork->urlWork);
 #ifdef VERSION_F2
-        f2_D_0024B328 = 1;
+        gBrowserAwaitingAnswer = 1;
 #endif
         To_BodyMain_RcvSrc();
     }
@@ -912,7 +912,7 @@ s8 Portal_HandleData(void) {
         SetNextURL(gMmbbData->sessionUrl);
         BrowserReq_Post((char **)gBrowserWork->urlWork);
 #ifdef VERSION_F2
-        f2_D_0024B328 = 1;
+        gBrowserAwaitingAnswer = 1;
 #endif
         gBrowserWork->startPosts++;
         To_BodyMain_RcvSrc();

@@ -173,7 +173,7 @@ extern u32 D_0048ACD0[];
 extern u32 gEventFlags[];        /* the event flags */
 extern u32 gGlobalFlags[];
 extern Unk3AEF50 gRoomCameras[];
-extern s8 D_0023BE14;                   /* characters in the game */
+extern s8 gCharacterCount;                   /* characters in the game */
 extern Unk3614F0 gNpcRecords[0x40];
 extern u8 D_00470090[];
 extern DiffVals D_006E36D0[];
@@ -645,7 +645,7 @@ s32 Scr_GiveCharExtraItem(u32 *args) {
     if (e == NULL) {
         return 0;
     }
-    if (n < D_0023BE14) {
+    if (n < gCharacterCount) {
         obj = &gPlayers[n];
         if (obj->active == 0) {
             return 0;
@@ -685,7 +685,7 @@ s32 Scr_GiveKindExtraItem(u32 *args) {
         return 0;
     }
     obj = gPlayers;
-    for (n = 0; n < D_0023BE14; n++, obj++) {
+    for (n = 0; n < gCharacterCount; n++, obj++) {
         if (obj->active == 0 || obj->character != kind) {
             continue;
         }
@@ -813,7 +813,7 @@ s32 Scr_SetFlagByZone(u32 *args) {
         }
         n = 0;
         if (found != 0) {
-            for (i = 0; i < *(u32 *)&D_0023BE14; i++) {
+            for (i = 0; i < *(u32 *)&gCharacterCount; i++) {
                 p = &gPlayers[i];
                 if (Char_IsOutOfGame(p, 0) != 0) {
                     n++;
@@ -821,7 +821,7 @@ s32 Scr_SetFlagByZone(u32 *args) {
                     n++;
                 }
             }
-            if (*(u32 *)&D_0023BE14 == n) {
+            if (*(u32 *)&gCharacterCount == n) {
                 EvFlag_PutAsOurs(id, 1);
             }
         }
@@ -845,7 +845,7 @@ s32 Scr_SetFlagByZone(u32 *args) {
         }
         n = 0;
         if (found != 0) {
-            for (i = 0; i < *(u32 *)&D_0023BE14; i++) {
+            for (i = 0; i < *(u32 *)&gCharacterCount; i++) {
                 p = &gPlayers[i];
                 if (Char_IsOutOfGame(p, 0) == 0 && Zone_Contains(z, p->pos) != 0) {
                     n++;
@@ -928,7 +928,7 @@ s32 Scr_IfKindInGame(u32 *args) {
     u8 found = 0;
 
     gScript.ifDepth[CUR]++;
-    for (i = 0; i < *(u32 *)&D_0023BE14; i++) {
+    for (i = 0; i < *(u32 *)&gCharacterCount; i++) {
         if (kind == gPlayers[i].character) {
             found = 1;
             break;
@@ -995,7 +995,7 @@ s32 Scr_IfPlayerTest(u32 *args) {
             idx = gGame.playerNo;
         }
     } else if (by == 1) {
-        for (i = 0; i < *(u32 *)&D_0023BE14; i++) {
+        for (i = 0; i < *(u32 *)&gCharacterCount; i++) {
             if (key == gPlayers[i].character) {
                 idx = i;
                 break;
@@ -1003,7 +1003,7 @@ s32 Scr_IfPlayerTest(u32 *args) {
         }
     }
     hit = 0;
-    if (idx < *(u32 *)&D_0023BE14) {
+    if (idx < *(u32 *)&gCharacterCount) {
         p = &gPlayers[idx];
         switch (test) {
         case 0:
@@ -1461,7 +1461,7 @@ s32 Scr_GiveCindyExtraItems(u32 *args) {
     if (!(id >= 0x12C && id <= 0x12E)) {
         return 0;
     }
-    for (p = gPlayers, i = 0; i < *(s32 *)&D_0023BE14; i++, p++) {
+    for (p = gPlayers, i = 0; i < *(s32 *)&gCharacterCount; i++, p++) {
         if (p->active != 0 && p->character == CHARACTER_CINDY) {
             who = i;
             for (k = 0; k < 32; k++) {
@@ -1982,7 +1982,7 @@ s32 Scr_SetEnemyGroupGone(u32 *args) {
     u32 n = args[0];
 
 #ifdef VERSION_F2
-    D_0048BFA0[n >> 5] |= 1 << (n & 0x1F);
+    gExtendedFlags[n >> 5] |= 1 << (n & 0x1F);
 #else
     D_0048BBC0[n >> 5] |= 1 << (n & 0x1F);
 #endif
@@ -2009,7 +2009,7 @@ s32 Scr_IfAllPlayersInRoom(u32 *args) {
 
     gScript.ifDepth[CUR]++;
     if (v != 0) {
-        for (i = 0; i < *(s32 *)&D_0023BE14; i++) {
+        for (i = 0; i < *(s32 *)&gCharacterCount; i++) {
             p = &gPlayers[i];
             if (Char_IsOutOfGame(p, 0) == 0) {
                 if (room != p->room) {
@@ -2020,7 +2020,7 @@ s32 Scr_IfAllPlayersInRoom(u32 *args) {
             }
         }
     } else {
-        for (i = 0; i < *(s32 *)&D_0023BE14; i++) {
+        for (i = 0; i < *(s32 *)&gCharacterCount; i++) {
             p = &gPlayers[i];
             if (Char_IsOutOfGame(p, 0) == 0) {
                 if (room == p->room) {

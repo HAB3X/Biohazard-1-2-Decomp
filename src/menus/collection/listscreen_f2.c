@@ -19,7 +19,7 @@
 #include "engine_drawing_decls.h"
 #include "menus_collection_f2_decls.h"
 
-extern u32 D_00311D34[];
+extern u32 gShopPoints[];
 extern s32 gOptionsWorkMemory[];        /* File 2's gOptions (Options) at 0x5C; include/options.h lacks File 2's
                                            layout */
 
@@ -454,7 +454,7 @@ void Shop_CountPoints(void) {
         gShopWork->timer = 30;
         gShopWork->done = 0;
         gShopWork->list = 0;
-        gShopWork->points = D_00311D34[0] > 999999999U ? 999999999U : D_00311D34[0];
+        gShopWork->points = gShopPoints[0] > 999999999U ? 999999999U : gShopPoints[0];
     case 1:
         Shop_RunState(gShopWork);
         break;
@@ -939,7 +939,7 @@ void Shop_ConfirmPurchase(ShopWork *w, u16 pad) {
         if (w->cursor == 0) {
             if (w->points >= w->cost) {
                 w->sub++;
-                w->points = D_00311D34[0] > 999999999U ? 999999999U : D_00311D34[0];
+                w->points = gShopPoints[0] > 999999999U ? 999999999U : gShopPoints[0];
                 w->countEnd = w->points - w->cost;
                 w->speed = w->cost / 37;
                 if (w->speed < 7) {
@@ -977,7 +977,7 @@ void Shop_CountPointsDown(ShopWork *w, u16 pressed) {
     if (w->points <= w->countEnd || (pressed & 0x20)) {
         w->sub = 6;
         w->timer = 10;
-        D_00311D34[0] = w->countEnd;
+        gShopPoints[0] = w->countEnd;
         w->points = w->countEnd;
         Collection_SetFlag(w->list, w->pickedId, 1);
         w->done = 1;

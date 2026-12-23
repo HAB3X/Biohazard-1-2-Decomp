@@ -30,12 +30,12 @@ void Scenario_LoadAllResources(void) {
     read_vblank_counter();
     set_background_colour(0);
     Loading_ShowStatusOnce();
-    for (obj = gPlayers, i = 0; i < (s32)D_0023BE14; i++, obj++) {
+    for (obj = gPlayers, i = 0; i < (s32)gCharacterCount; i++, obj++) {
         obj->kind = i;
     }
     Effects_LoadTextureLists();
     func_005BEF00();
-    for (obj = gPlayers, i = 0; i < (s32)D_0023BE14; i++, obj++) {
+    for (obj = gPlayers, i = 0; i < (s32)gCharacterCount; i++, obj++) {
         WeaponSound_LoadBank(obj);
         load_character_voice_bank(obj);
     }
@@ -58,7 +58,7 @@ void Scenario_LoadAllResources(void) {
     func_006BA8C0();
     load_door_records_f2();
     clear_position_records_f2();
-    for (obj = gPlayers, i = 0; i < (s32)D_0023BE14; i++, obj++) {
+    for (obj = gPlayers, i = 0; i < (s32)gCharacterCount; i++, obj++) {
         model = obj->npcModel;
         if (model != 0) {
             if ((u16)model == 0x5B) {

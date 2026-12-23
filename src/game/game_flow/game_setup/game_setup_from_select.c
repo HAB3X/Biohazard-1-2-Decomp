@@ -132,7 +132,7 @@ void Prompt_CachePromptStrings(void) {
             n = 0x26;
         }
         dst = D_0070E2B0[i];
-        D_0070E280[i] = dst;
+        gPromptStrings[i] = dst;
         for (j = 0; j < n; j++) {
             *dst++ = *src++;
         }
@@ -164,13 +164,13 @@ void Prompt_DrawLines(u8 **lines, u16 color, u8 n, s32 x, s32 y) {
     }
 }
 
-/* Shows side's message lines (D_0070E280: both marked 0x37) for 15 frames, run by draw_choice_cursor.
+/* Shows side's message lines (gPromptStrings: both marked 0x37) for 15 frames, run by draw_choice_cursor.
    Both games. */
 void Prompt_StartChoice(SideJob *j, s8 side) {
     j->side = side;
     j->timer = 0xF;
-    D_0070E280[side][2] = 0x37;
-    D_0070E280[side ^ 1][2] = 0x37;
+    gPromptStrings[side][2] = 0x37;
+    gPromptStrings[side ^ 1][2] = 0x37;
     Job_Hook(0, j, draw_choice_cursor);
 }
 
@@ -224,11 +224,11 @@ void set_first_matching_record2e_and_emit(u8 group, u8 sub, s8 v) {
     }
 }
 
-/* Draws the two lines D_0070E280[0] and [1] at (0x188, 0x198) and (0x1D0, 0x198) in color.
+/* Draws the two lines gPromptStrings[0] and [1] at (0x188, 0x198) and (0x1D0, 0x198) in color.
    Both games. */
 void display_two_cached_confirmation_strings(u16 color) {
-    create_text_message_unless_suppressed(0, 0x188, 0x198, color, 0x18, (u8 *)D_0070E280[0]);
-    create_text_message_unless_suppressed(0, 0x1D0, 0x198, color, 0x18, (u8 *)D_0070E280[1]);
+    create_text_message_unless_suppressed(0, 0x188, 0x198, color, 0x18, (u8 *)gPromptStrings[0]);
+    create_text_message_unless_suppressed(0, 0x1D0, 0x198, color, 0x18, (u8 *)gPromptStrings[1]);
 }
 
 /* Draws a box in color round w by h cells of 24 at x, y.

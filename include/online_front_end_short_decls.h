@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-extern s32 D_003065F4[];
+extern s32 gScreenWorkMem[];
 int func_0059A740();
 void load_font_and_start_text_list(u32 mode);
 void load_named_assets_pair(void);

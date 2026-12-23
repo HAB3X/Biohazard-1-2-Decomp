@@ -69,7 +69,7 @@ s32 test_character_one_present_in_room(Actor *t) {
     u32 i;
 
     r = gPlayers;
-    for (i = 0; i < D_0023BE14; i++, r++) {
+    for (i = 0; i < gCharacterCount; i++, r++) {
         if (r->active != 0 && r->character == CHARACTER_MARK && r->room == t->room && !(r->status & 0x1F0)) {
             return 1;
         }

@@ -32,7 +32,7 @@ void Licker_SetMotionF2(Thing *t, s32 motion, f32 start) {
                    cur != 0x10 && cur != 0x11 && cur != 0x26 && cur != 0x13) {
             blend = 10.0f;
         }
-        func_0057CC60(t, motion, start, blend);
+        Enemy_StartMotionF2(t, motion, start, blend);
     } else {
         Actor_AdvanceMotionTracks(t, 1.0f);
     }

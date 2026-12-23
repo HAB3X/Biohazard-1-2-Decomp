@@ -28,7 +28,7 @@ void Effect_UpdateOnCharacterJoint(Obj250L *e) {
     word = (u32)gOptionsRoom[0] >> 5;
     bit = gOptionsRoom[0] % 32;
 
-    p = &D_0048BFA0[word];
+    p = &gExtendedFlags[word];
     if (!(*p & (1 << bit))) {
         return;
     }

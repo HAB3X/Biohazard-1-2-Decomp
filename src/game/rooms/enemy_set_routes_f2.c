@@ -149,6 +149,31 @@ s32 poll_enemy_set_door_gate(EnemySet *rec, EnemySetRouteWork *t, s8 to) {
     return r;
 }
 
+/* The gate of an enemy set at a two-way door to room `to`: 0 when the route has no door either way; when its wait has
+   run out, reloads the wait and puts the type's route value on both edges. Then 1 when neither of the forward
+   edge's two flags is set. poll_enemy_set_two_way_door in File 1, which finds the two edges with two calls.
+   File 2 only. */
+s32 func_006B2B60(EnemySet *rec, EnemySetRouteWork *place, s8 to) {
+    s8 edgeFwd;
+    s8 edgeBack;
+    s32 aux;
+    s32 r = 0;
+
+    if (func_005CDEB0(rec->room, to, &edgeFwd, &edgeBack) < 0) {
+        return 0;
+    }
+    if (--place->wait <= 0) {
+        aux = (s16)get_enemy_type_route_value(rec);
+        place->wait = EnemySet_RouteWaitValue(rec);
+        f2_func_006600E0(rec->room, edgeBack, aux);
+        f2_func_006600E0(to, edgeFwd, aux);
+    }
+    if (Route_Word3BitSet(to, edgeFwd) == 0 && Route_Word0BitSet(to, edgeFwd) == 0) {
+        r = 1;
+    }
+    return r;
+}
+
 /* The enemy set operation of Underbelly (scenario 10): for step 0 it starts the set's route the usual way (variant 0)
    or through func_006B2460 (variant 1) and returns what that returns; any other step or variant answers 0.
    run_desperate_times_enemy_set_operation has the same body: the game keeps one copy of it for each scenario, so the

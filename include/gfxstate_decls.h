@@ -11,7 +11,7 @@ extern u32 flSystemRenderOperation; /* GS state flags */
 extern u32 flTextureStage; /* cmd 4-7: four values */
 extern u32 gMipmapK;
 extern u32 flFogColor;
-extern u32 D_0023BAA8;
+extern u32 gCurrentTexture;
 extern Light flLIGHT[3]; /* the lights (cmd 0x5A-0x5C) */
 s32 Gs_QueueTexFilter(s32 flags, s32 ctx);
 extern s32 flHeight; /* screen height */

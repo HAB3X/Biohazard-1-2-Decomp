@@ -250,7 +250,7 @@ extern CursorPlacement D_00720B80;
 extern s16 D_00740A90[];
 extern s16 D_00740A92[];
 extern ItemScreenActorSlot gPlayers[];
-extern u32 D_24AFCC;
+extern u32 gCharacterCount;
 
 /* Works out where the item cursor of a player's slot sits on the item screen: the cell for the player's place among
    the other players in the room, then the cells laid two to a row (a full-width item takes a whole row). Stores the
@@ -268,7 +268,7 @@ void place_inventory_cursor(s8 count, s8 *out, s32 who, s32 mode, s32 which) {
     u32 player;
 
     if (who != gGame.playerNo) {
-        for (player = 0; player < D_24AFCC; player++) {
+        for (player = 0; player < gCharacterCount; player++) {
             if (player == gGame.playerNo) {
                 continue;
             }

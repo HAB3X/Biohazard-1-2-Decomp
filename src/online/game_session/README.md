@@ -57,8 +57,8 @@ Built into GAME.BIN, NETAQ.BIN. A file whose name ends in `_f1` or `_f2` is for 
 | `func_008214F0` | Whether player i (0 to 3) is one of the four players listed for the current room |
 | `func_00821570` | Byte i of D_00825D28 |
 | `func_00821590` | The first player listed for room i, or -1 (none, or i out of range) |
-| `count_nonempty_peer_roster_slots` | Counts the entries of D_00825400 (of 4) that are in use (not 0xFF) |
-| `save_players_to_boot_info` | Copies the first n of the three-byte entries D_00825400 into gBootInfo's players (character, costume, model), clears the other slots |
+| `count_nonempty_peer_roster_slots` | Counts the entries of gPeerCharacters (of 4) that are in use (not 0xFF) |
+| `save_players_to_boot_info` | Copies the first n of the three-byte entries gPeerCharacters into gBootInfo's players (character, costume, model), clears the other slots |
 | `reset_aq_session_state` | Clears the AQ session's state, the room player tables (0xFF for no player) and the pending message lists |
 | `start_online_session` | Joins the online session and counts the attempt |
 | `poll_session_up` | Once the session is up, takes its connection id and whether this console hosts it; 1 when up |

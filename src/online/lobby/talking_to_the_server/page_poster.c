@@ -39,7 +39,7 @@ void PageReader_WaitAnswer(void) {
 
     if (r != 0) {
 #ifdef VERSION_F2
-        f2_D_0024B328 = 0;
+        gBrowserAwaitingAnswer = 0;
 #endif
         switch (r->unk4) {
         case 0:
@@ -89,7 +89,7 @@ void PageReader_WaitParse(void) {
 void PageReader_FailAfterAnswer(void) {
     if (BsRequestCheck(gBrowserWork->urlWork) != 0) {
 #ifdef VERSION_F2
-        f2_D_0024B328 = 0;
+        gBrowserAwaitingAnswer = 0;
 #endif
         Browser_LeaveWithResult(-1);
     }
@@ -148,7 +148,7 @@ void BsPoster00_PostData0(void) {
         BrowserReq_Post((char **)gBrowserWork->urlWork);
         gBrowserResult = 0;
 #ifdef VERSION_F2
-        f2_D_0024B328 = 1;
+        gBrowserAwaitingAnswer = 1;
 #endif
         gBrowserState->step = 5;
     } else {

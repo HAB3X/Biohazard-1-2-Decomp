@@ -7,7 +7,7 @@
 s32 FriendList_IsNewName(char *name);
 extern s8 D_006A72F0[0x32];
 extern u8 tmp_friend_data[];
-extern s32 D_003065F4[];
+extern s32 gScreenWorkMem[];
 typedef struct {
 char id[8];
 char handle[0x10];

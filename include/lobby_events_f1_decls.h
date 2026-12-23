@@ -9,7 +9,7 @@ extern char D_005F2B08[];
 void set_lobby_text_colour(s32);
 void Lobby_DrawTextAlignedPlain(s32, s32, u8, char *);
 extern s8 gNetFront[];
-extern s32 D_003065F4[];
+extern s32 gScreenWorkMem[];
 void cnLBS_Get_RecvMessage(char *, char *, char *);
 extern s8 gLobbySelection[];
 void ui_draw_set_color(s16);

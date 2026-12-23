@@ -11,7 +11,7 @@ void NetFront_ResetBackground();
 void enter_screen_mode(s32);
 s32 FrontEnd_HandleRequests();
 s32 Cnet_GetAnnexMember();
-extern s32 D_003065F4[];
+extern s32 gScreenWorkMem[];
 extern s16 D_0024AA10[2][2], D_0024AA18;
 extern s8 D_0062EBAA[], D_0062EBAE[];
 

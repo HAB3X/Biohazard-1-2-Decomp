@@ -118,7 +118,7 @@ extern u8 D_00311E28[];
 extern u8 D_00311E38[];
 extern u8 D_00311E98[];
 extern u8 D_00311EA0[];
-extern u32 D_0031313C[][5];
+extern u32 gCollectionFlags[][5];
 extern u8 D_003137B1[];
 /* The unlockable list of the second screen. */
 extern UnlockItem D_00565450[];

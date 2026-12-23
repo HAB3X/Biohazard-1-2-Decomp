@@ -43,7 +43,7 @@ typedef struct {
 
 GridPartF2 *Grid_FindById(s8 id);
 void Grid_MakeActor(GridPartF2 *o);
-extern u32 D_24AFCC;
+extern u32 gCharacterCount;
 extern u8 gPlayers[];
 extern RoomObjRec gRoomObjects[];
 #define D_0039721C (*(s16 *)0x39721C)
@@ -288,7 +288,7 @@ void RoomObjects_UpdateStanders(void) {
     u32 j;
 
     Rooms_ClearOccupants();
-    count = D_24AFCC;
+    count = gCharacterCount;
     for (j = 0; j < count; j++, p += 0x1100) {
         if (((ActorF2 *)p)->active != 0 && (((ActorF2 *)p)->unkBB8 & 0x01000000)) {
             n = ((ActorAltF2 *)p)->unkCC0;
@@ -309,12 +309,12 @@ void RoomObjects_ResetUnwatched(void) {
 
     for (i = 0; i < 16; i++, r++) {
         if (r->used != 0) {
-            for (j = 0; j < D_24AFCC; j++) {
+            for (j = 0; j < gCharacterCount; j++) {
                 if (r->room == ((ActorF2 *)(gPlayers + j * 0x1100))->room) {
                     break;
                 }
             }
-            if (j == D_24AFCC) {
+            if (j == gCharacterCount) {
                 r->flags &= ~0x82;
                 r->unk1B = 0;
                 r->unk1C = 0;

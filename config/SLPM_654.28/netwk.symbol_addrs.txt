@@ -3085,7 +3085,7 @@ select_lobby_song = 0x005489F0; // type:func guess
 load_lobby_scene_files = 0x00548A20; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
 init_lobby_avatar_workspace = 0x00548AE0; // type:func guess
-// src: BEHAVIOUR returns avatar slot n of the eight at D_003065F4 (0x10E0 bytes each)
+// src: BEHAVIOUR returns avatar slot n of the eight at gScreenWorkMem (0x10E0 bytes each)
 Avatar_Get = 0x00548B90; // type:func guess
 // src: BEHAVIOUR once per visit loads the eight avatars' models and motion tables and stands them 100 units apart
 Avatar_LoadAll = 0x00548BC0; // type:func guess
@@ -5335,3 +5335,11 @@ TwoStateWidget_PickPicture = 0x00542F10; // type:func
 TwoStateScreen_Run = 0x00542F40; // type:func
 // src: BEHAVIOUR one object of 0x10 bytes: player count, fail state, keyboard flag, progress step and value; ProgressBar_Draw only matches with them as one object (match-rest)
 gNetFrontVars = 0x0062EB90; // size:0x10
+// src: BEHAVIOUR the 0xEA0-byte list of online room members: cleared before each room member slots or names answer is stored (read-names)
+gRoomMembers = 0x00630BD4;
+// src: BEHAVIOUR frames left on the network screens' countdown: Net_DrawCountdown counts it down and shows it as seconds (/ 30); disconnect_from_network sets it (read-names)
+gNetCountdown = 0x0068C5F6;
+// src: BEHAVIOUR the address prefix of the game's own pages: the browser compares its start address with it (strncmp) before leaving on a lost line (read-names)
+gOwnPagePrefix = 0x005F2F60;
+// src: BEHAVIOUR how the lobby was entered (0 first time, 1, 2, 3): choose_connection_mode and LoginFinish_RunStep set it, the account and notice screens branch on it (read-names)
+gLobbyEntryKind = 0x008B90A5;

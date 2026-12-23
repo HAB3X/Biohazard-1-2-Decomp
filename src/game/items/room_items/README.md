@@ -79,6 +79,7 @@ Drafts that do not match the game yet: `request_take_item_from_zone`.
 | `RoomItem_DrawLit` | Draws a queued effect with the lighting it needs: a white copy of the first light, or the lights nearest it |
 | `Item_StartDelayedUpdate` | Makes the thing of an item that starts later: model id, update activate_delayed_item_at_zero, its animation at `frame` (half of it at 30 frames a second), and ... |
 | `ItemActor_Create` | Makes the thing of an item in a room: model id, update ItemActor_WaitToShow, its animation at `frame` (half of it at 30 frames a second), and x for ... |
+| `rebind_room_item_to_id` | Points an item's thing at an item id: its update function, and its model's block set (File 1 finds the model's root and copies its bone matrices instead) |
 | `RoomItems_ClearAll` | Clears the room's item tables for a new scene: the items, the item type and combination tables, the 0x81 default values (0x32 each), and the fact words; then ... |
 | `func_00566D90` | Empty function |
 

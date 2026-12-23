@@ -57,7 +57,7 @@
     (o)->act[3] = 0
 extern void *D_0023BD48;
 extern void *D_0023BD4C;
-extern u8 *D_003065F4[];
+extern u8 *gScreenWorkMem[];
 extern Obj250L *D_0023BDDC;
 extern void (*D_006D5680[])(DrawObjFull *o);
 extern u8 D_003AEF52[];
@@ -463,7 +463,7 @@ s32 Room_ModelOfTableEntry(u8 id) {
     if (id >= 16) {
         return 0;
     }
-    return (*(u8 **)(D_003065F4[0] + 0x8000))[id];
+    return (*(u8 **)(gScreenWorkMem[0] + 0x8000))[id];
 }
 
 /* A new (cleared) shot with its place in the pool, put last in the list, or first when last is 0; NULL when none is

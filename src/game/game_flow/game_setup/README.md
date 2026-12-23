@@ -14,7 +14,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `Msg_RunFrame` | Runs what is due this frame in the messages being shown (a cue, actions, vibrations), counts the cue down and advances the message clock by one frame, or by ... |
 | `Identity_S32` | Read through a call so the argument is loaded first |
-| `Msg_StartDueCues` | Starts the next cue of the loaded messages once the message clock reaches its time: its caption lines are shown for the cue's duration |
+| `Msg_StartDueCues` | Starts the next cue of the loaded messages once the message clock reaches its time: its caption lines are shown for the cue's duration (File 2 halves it only ... |
 | `Msg_RunDueActions` | Runs each action of the loaded messages whose time has come, once: kind 0 retires the entry, kind 1 sets the scene flag table and the camera's two words, kind ... |
 | `MsgPlay_RunDueActions` | Same as Msg_RunDueActions, timed by the message work that gMsgWorkPtr points to (no caller has been found yet, so it is not proven to be the message played in ... |
 | `MsgPlay_StartDueCues` | Same as Msg_StartDueCues, timed by the message work that gMsgWorkPtr points to and reading the lines from the room's speech data (File 2 runs it from a step ... |
@@ -98,10 +98,10 @@ Drafts that do not match the game yet: `MsgSet_LoadMoves`, `configure_scene_acto
 | `Prompt_ShowMessage` | display_at_most_two_indexed_resource in mode 0 |
 | `Prompt_ShowMessageAndConfirm` | display_at_most_two_indexed_resource in mode 0, then display_two_cached_confirmation_strings |
 | `Prompt_DrawLines` | Draws the first one or two of n text lines at x, y (the second 0x16 lower) in color |
-| `Prompt_StartChoice` | Shows side's message lines (D_0070E280: both marked 0x37) for 15 frames, run by draw_choice_cursor |
+| `Prompt_StartChoice` | Shows side's message lines (gPromptStrings: both marked 0x37) for 15 frames, run by draw_choice_cursor |
 | `Prompt_StepChoice` | The yes/no choice of job j: after its timer, up and down (or the 0x10 button) pick a side, with a sound; the 0x20 button takes it (yes for side 0, else no) |
 | `set_first_matching_record2e_and_emit` | The enemy of group (its number sub in it): unk2E = v, told on |
-| `display_two_cached_confirmation_strings` | Draws the two lines D_0070E280[0] and [1] at (0x188, 0x198) and (0x1D0, 0x198) in color |
+| `display_two_cached_confirmation_strings` | Draws the two lines gPromptStrings[0] and [1] at (0x188, 0x198) and (0x1D0, 0x198) in color |
 | `Prompt_DrawBox` | Draws a box in color round w by h cells of 24 at x, y |
 
 ### [game_start.c](game_start.c)

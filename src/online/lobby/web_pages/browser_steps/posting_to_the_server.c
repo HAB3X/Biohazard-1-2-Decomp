@@ -60,7 +60,7 @@ void wait_for_post_answer(void) {
 
     if (r != NULL) {
 #ifdef VERSION_F2
-        f2_D_0024B328 = 0;
+        gBrowserAwaitingAnswer = 0;
 #endif
         switch (r->result) {
         case BRES_OK:
@@ -88,7 +88,7 @@ void wait_for_post_answer(void) {
 void wait_for_last_post_answer(void) {
     if (BsRequestCheck(gBrowserWork->urlWork) != NULL) {
 #ifdef VERSION_F2
-        f2_D_0024B328 = 0;
+        gBrowserAwaitingAnswer = 0;
 #endif
         gBrowserResult = BROWSER_FAILED;
         gBrowserState->mode = BMODE_DONE;

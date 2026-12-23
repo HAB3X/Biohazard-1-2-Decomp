@@ -10,7 +10,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Folder | What it is | Functions in C |
 |---|---|---|
-| [alpha_hunter/](alpha_hunter) | Alpha hunter, MA-124 (type 22) | 119 |
+| [alpha_hunter/](alpha_hunter) | Alpha hunter, MA-124 (type 22) | 120 |
 | [caterpillar/](caterpillar) | Giant caterpillar (type 10) | 72 |
 | [cocoon/](cocoon) | Moth cocoon holding a victim (type 38) | 9 |
 | [common/](common) | What enemies share: distances, picking a target, getting up again | 61 |
@@ -32,13 +32,13 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | [rusted_rods/](rusted_rods) | Cluster of rusted steel rods (type 56) | 14 |
 | [scissortail/](scissortail) | Scissortail (type 36) | 78 |
 | [severed_arms/](severed_arms) | Pair of severed arms (type 59) | 39 |
-| [targeting/](targeting) | Angles, distances and choosing who to attack | 41 |
+| [targeting/](targeting) | Angles, distances and choosing who to attack | 42 |
 | [tentacle_tip/](tentacle_tip) | Severed tentacle tip (type 55) | 56 |
-| [thanatos/](thanatos) | Thanatos Tyrant (type 43) | 55 |
+| [thanatos/](thanatos) | Thanatos Tyrant (type 43) | 56 |
 | [type_30/](type_30) | Enemy type 30, not identified | 63 |
 | [type_58/](type_58) | Enemy type 58, not identified | 17 |
 | [type_60/](type_60) | Enemy type 60, not identified | 13 |
-| [zombie/](zombie) | Zombie (type 1) | 627 |
+| [zombie/](zombie) | Zombie (type 1) | 629 |
 
 ## Files here
 

@@ -12,6 +12,8 @@
 #include "actor_step.h"
 #include "regis_licker.h"
 #include "enums/act_thanatos.h"
+#include "thanatos_get_room_floor_band_decls.h"
+#include "enums/scenario.h"
 
 
 s32 Actor_AdvanceMotionTracks(Thing *t, f32 speed);
@@ -148,11 +150,10 @@ s32 Thanatos_TakeHit(Thing *t) {
     return 1;
 }
 
-#ifdef VERSION_F1
 
 /* Opens or enters the target door in motions 0x17, 0x12, and 3 while sliding toward saved.
-   File 1 only. */
-// src: BEHAVIOUR (action 8 door open and cross)
+   File 2 leaves flag 0x51 alone in scenarios 0x15 to 0x17.
+   Both games. */
 void Thanatos_OpenAndCrossDoor(Thing *t) {
     ThanatosDoorLinkView *v = (ThanatosDoorLinkView *)t;
     ThanatosCrossTimerView *ct = (ThanatosCrossTimerView *)t;
@@ -160,7 +161,7 @@ void Thanatos_OpenAndCrossDoor(Thing *t) {
     u8 node = 0;
     u8 unused;
 
-    t->moveFlags = 0xF;
+    t->unk54A = 0xF;
     t->unk32 = 0xFF;
     t->enemyFlags |= 0x201;
     switch (t->act[2]) {
@@ -192,6 +193,10 @@ void Thanatos_OpenAndCrossDoor(Thing *t) {
     case 2:
         if (Actor_AdvanceMotionTracks(t, 1.0f) != 0) {
             t->act[2]++;
+#ifdef VERSION_F2
+            /* File 2 leaves the flag alone in scenarios 0x15 to 0x17 */
+            if (gOptions.scenario < SCENARIO_SHOWDOWN_1 || gOptions.scenario > SCENARIO_SHOWDOWN_3)
+#endif
             PlayerFlag_Put(0x51, 1, 0);
             if (read_zone_link_endpoint(v->link, &active, &node, &unused) != 0 &&
                 active == 0) {
@@ -204,11 +209,11 @@ void Thanatos_OpenAndCrossDoor(Thing *t) {
     case 3:
         Actor_AdvanceMotionTracks(t, 1.0f);
         if (--ct->crossTimer <= 0) {
-            Thanatos_AdvanceRoute(t, node, (void *)(u32)v->link);
+            VER(Thanatos_AdvanceRoute, func_006D35A0)(t, node, (void *)(u32)v->link);
             t->tellOthers = 0x48;
         }
         break;
     }
     Thanatos_SlideToSpot(t, &v->saved, v->savedYaw, 0x28);
 }
-#endif
+

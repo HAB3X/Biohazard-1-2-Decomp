@@ -27,7 +27,7 @@ extern GameState *D_0023BEA0;
 extern s32 D_0023BE9C;
 extern u8 D_0023C290;
 extern s8 D_0048C029[];
-extern u8 D_825400[];
+extern u8 gPeerCharacters[];
 void func_822300(void);
 s32 func_822330(void);
 s32 refresh_joined_player_flags(void);

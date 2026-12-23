@@ -79,7 +79,7 @@ s32 Browser_RunFrame(void) {
 void Page_WaitPostThenLeave(void) {
     if (BsRequestCheck(gBrowserWork->urlWork) != 0) {
 #ifdef VERSION_F2
-        f2_D_0024B328 = 0;
+        gBrowserAwaitingAnswer = 0;
 #endif
         To_QuitMain_Init(0);
         gBrowserState->mode = 2;

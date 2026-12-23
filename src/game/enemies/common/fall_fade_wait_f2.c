@@ -15,7 +15,7 @@ void func_006F7500(ActorF2 *a, s32 motion, f32 start);
 void Enemy_SendChangedMessage(ActorF2 *a, s32 cmd, s32 slot, s32 val);
 s32 Enemy_PickTarget(ActorF2 *a, s32 range);
 void Enemy_GoAfterTarget(ActorF2 *a);
-void func_006F6CE0(ActorF2 *a);
+void Enemy_PickNextIdleStep(ActorF2 *a);
 
 /* Action handler of a fall: step 0 starts motion 0x1A and takes the fall's acceleration from D_249198; steps 1 and 2
    add the fall speed (0xD1C) to the actor's height, down to the floor at 0xD28. Step 1 starts motion 7 when the
@@ -128,7 +128,7 @@ void Enemy_IdleRandomMotion(ActorF2 *a) {
             break;
         }
         if ((s8)Actor_AdvanceMotionTracks(a, 1.0f) == 2) {
-            func_006F6CE0(a);
+            Enemy_PickNextIdleStep(a);
             break;
         }
         if (Enemy_PickTarget(a, 0xFA) != 0) {

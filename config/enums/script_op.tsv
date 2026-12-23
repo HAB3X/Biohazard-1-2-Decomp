@@ -89,8 +89,8 @@ value	name	games	confidence	evidence
 141	SCR_OP_MOVE_NPC	f2	lead	func_006634C0 for NPC w0 with w1; caprado's notes: moves an NPC to a location; handler File 2 func_0066EF40; agrees with caprado's notes
 147	SCR_OP_NEW_MODEL_CALLBACK_TASK	both	good	creates a callback task bound to the room script's model w0; handler File 1 Scr_NewModelCallbackTask, File 2 Scr_NewModelCallbackTask
 149	SCR_OP_TRIGGER_ROOM_MODEL_TURN	both	good	starts a room model's turn when a room counter runs out or a flag arrives; handler File 1 Scr_TriggerRoomModelTurn, File 2 Scr_TriggerRoomModelTurn
-164	SCR_OP_SET_EXTENDED_FLAG_BIT	both	good	sets bit w0 of the extended flag words (D_0048BFA0); handler File 1 script_op_set_extended_flag_bit, File 2 Scr_SetEnemyGroupGone
-165	SCR_OP_CLEAR_EXTENDED_FLAG_BIT	both	good	clears bit w0 of the extended flag words (D_0048BFA0); handler File 1 script_op_clear_extended_flag_bit, File 2 script_op_clear_extended_flag_bit; agrees with caprado's notes
+164	SCR_OP_SET_EXTENDED_FLAG_BIT	both	good	sets bit w0 of the extended flag words (gExtendedFlags); handler File 1 script_op_set_extended_flag_bit, File 2 Scr_SetEnemyGroupGone
+165	SCR_OP_CLEAR_EXTENDED_FLAG_BIT	both	good	clears bit w0 of the extended flag words (gExtendedFlags); handler File 1 script_op_clear_extended_flag_bit, File 2 script_op_clear_extended_flag_bit; agrees with caprado's notes
 166	SCR_OP_START_EFFECT	both	good	func_005479C0(w0): starts one of its two scene effects; handler File 1 script_op_call_scene_parameter_577ab0, File 2 Scr_StartEffect
 167	SCR_OP_END_EFFECTS	f2	good	ends the effects that have flag 0x20000; handler File 2 Scr_EndEffects
 168	SCR_OP_SET_FOUR_FLOATS	both	lead	when w0 is 1, stores w1 to w4 divided by 1000 as four floats and starts the effect for each fixed actor; handler File 1 script_op_set_scaled_parameters, File 2 script_op_set_scaled_parameters; agrees with caprado's notes

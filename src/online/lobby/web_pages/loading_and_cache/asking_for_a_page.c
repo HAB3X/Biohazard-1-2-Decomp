@@ -42,7 +42,7 @@ s32 Browser_PostLogin(void) {
     }
     BrowserReq_Post((char **)gBrowserWork->urlWork);
 #ifdef VERSION_F2
-    gBrowserState->plain = f2_D_0024B328 = 1;
+    gBrowserState->plain = gBrowserAwaitingAnswer = 1;
 #else
     gBrowserState->plain = 1;
 #endif

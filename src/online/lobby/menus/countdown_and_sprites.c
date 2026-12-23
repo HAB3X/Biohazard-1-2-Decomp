@@ -33,10 +33,10 @@ void Net_DrawCountdown(void) {
     s32 ones;
     s16 len;
 
-    if (D_0068C5F6[0] > 0) {
-        D_0068C5F6[0]--;
+    if (gNetCountdown[0] > 0) {
+        gNetCountdown[0]--;
     }
-    sec = D_0068C5F6[0] / 30;
+    sec = gNetCountdown[0] / 30;
     tens = sec / 10;
     ones = sec % 10;
     p = buf;
@@ -75,8 +75,8 @@ s32 SaveNetFile_ForLobby(void) {
         net_common_w.unk3 = 0;
         Net_McWorkInit();
         net_common_w.unk79 = net_common_w.unkD;
-        memset((void *)(D_00306608[0] + NET_SAVE_FILE_COPY), 0, 0x1BEC);
-        memcpy((void *)(D_00306608[0] + NET_SAVE_FILE_COPY), CNFile, 0x1BEC);
+        memset((void *)(gMainLoadBuffer[0] + NET_SAVE_FILE_COPY), 0, 0x1BEC);
+        memcpy((void *)(gMainLoadBuffer[0] + NET_SAVE_FILE_COPY), CNFile, 0x1BEC);
         dialog_open_set(1, 0x1D);
         break;
     case 1:
@@ -85,10 +85,10 @@ s32 SaveNetFile_ForLobby(void) {
             net_common_w.timer = 10;
             net_common_w.dialogStep++;
             init_card_work();
-            net_common_w.unk7A = load_network_card_icon_asset((void *)(D_00306608[0] + NET_SAVE_ICONS));
+            net_common_w.unk7A = load_network_card_icon_asset((void *)(gMainLoadBuffer[0] + NET_SAVE_ICONS));
             net_common_w.timer = 10;
             net_common_w.unkA = 0;
-            start_card_save(D_00306608[0] + NET_SAVE_FILE_COPY);
+            start_card_save(gMainLoadBuffer[0] + NET_SAVE_FILE_COPY);
         }
         break;
     case 2:
@@ -115,7 +115,7 @@ s32 SaveNetFile_ForLobby(void) {
         break;
     case 3:
         dialog_open_set(4, 0x31);
-        save_net_settings((void *)(D_00306608[0] + NET_SAVE_FILE_COPY));
+        save_net_settings((void *)(gMainLoadBuffer[0] + NET_SAVE_FILE_COPY));
         break;
     case 4:
         net_common_w.unkA = run_card_job();
@@ -258,7 +258,7 @@ s32 SaveNetFileBr(void) {
         dialog_open_set(1, 0x1D);
         /* the save goes through the end of the options work memory, unless the browser's work sits there */
         if ((s32)gBrowserWork == gOptionsWorkMemory[0] + 0x2FF000) {
-            D_0023C0D8 = D_00306608[0];
+            D_0023C0D8 = gMainLoadBuffer[0];
         } else {
             D_0023C0D8 = gOptionsWorkMemory[0] + 0x2FF000;
         }

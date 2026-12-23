@@ -10,6 +10,6 @@ extern StickSteps D_005E1A40; /* Dialog_ChoiceStep's */
 extern s8 bs_end_type;
 extern u8 gBrowserKeepAccount;
 extern char gPageFocusBackKey[16]; /* "FOCUS_BACK_LINK": a page message that puts the pointer on the back button */
-extern char D_005F2F60[]; /* the prefix of the game's own pages */
+extern char gOwnPagePrefix[]; /* the prefix of the game's own pages */
 
 #endif

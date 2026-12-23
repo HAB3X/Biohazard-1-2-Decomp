@@ -47,7 +47,7 @@ s32 Scr_IfPlayerTestF2(u32 *args) {
             idx = gGame.playerNo;
         }
     } else if (by == 1) {
-        for (i = 0; i < *(u32 *)&D_0023BE14; i++) {
+        for (i = 0; i < *(u32 *)&gCharacterCount; i++) {
             if (key == gPlayers[i].character) {
                 idx = i;
                 break;
@@ -55,7 +55,7 @@ s32 Scr_IfPlayerTestF2(u32 *args) {
         }
     }
     hit = 0;
-    if (idx < *(u32 *)&D_0023BE14) {
+    if (idx < *(u32 *)&gCharacterCount) {
         p = &gPlayers[idx];
         switch (test) {
         case 0:

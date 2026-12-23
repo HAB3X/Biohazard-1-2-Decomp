@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-extern s32 D_003065F4[];
+extern s32 gScreenWorkMem[];
 s32 cnLBS_Get_FileDownloadInfo();
 extern s32 D_006294A2[];
 extern u16 D_0064C6DC[], D_0064C6DE[], D_00638E5C[];

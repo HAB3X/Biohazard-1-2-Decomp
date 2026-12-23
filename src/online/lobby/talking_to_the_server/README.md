@@ -395,7 +395,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `get_selected_room_field` | Returns one of the three values the offline game takes back when the online play ends (start_game_from_lobby keeps them at D_002F88B8, D_002F88C0 and ... |
 | `CallBack_Event_RoomProperty` | Notice: reads the property of the room the server has just named into its PlazaInfo entry |
 | `CallBack_Event_RoomCapacity` | Notice: reads the five counts of the room the server has just named into its PlazaInfo entry |
-| `check_top_information_level` | True when the lobby was entered in a way (D_008B90A5) that level lets through: 1 only way 1, 2 ways 1 and 3, 3 all three |
+| `check_top_information_level` | True when the lobby was entered in a way (gLobbyEntryKind) that level lets through: 1 only way 1, 2 ways 1 and 3, 3 all three |
 
 ### [lb_cli_f1.c](lb_cli_f1.c)
 
@@ -481,7 +481,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 |---|---|
 | `draw_id_and_handle_windows` | Draws the windows for choosing and confirming the player's ID and handle name: their rows of text ("ID:", "HN:", and 未登録, "not registered", for an empty one), ... |
 | `func_0054DA20` | A message from another player: unless the sender is in D_008B5440, moves the kept message lines down one (up to 8) and puts the new one first |
-| `RoomMember_Leave` | A member leaving the room (screen 0xE): removes it from the room's member list and from the 0x820-byte records at 0xD8588 of the data D_003065F4 points to, ... |
+| `RoomMember_Leave` | A member leaving the room (screen 0xE): removes it from the room's member list and from the 0x820-byte records at 0xD8588 of the data gScreenWorkMem points to, ... |
 | `Raised` | A text line drawn above its place in the table |
 | `draw_message_box_text` | Draws the text of the message box with the given number, then the extra lines of the boxes that have them |
 | `func_005511B0` | Widget task: a message box's text |
@@ -495,7 +495,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `Chat_ShowPushedLine` | Shows a pushed chat line unless its kind does not belong on the screen: on screen 4 only a line of kind 4 from one of the four listed players |
 | `func_0054CAC0` | A message from another player: unless the sender is in D_008B5440, moves the kept message lines down one (up to 8), puts the new one first and plays the ... |
 | `RoomMembers_DropLeaver` | A player left: drops them from the four member slots, moves the others up and clears the last |
-| `RoomMember_Leave` | A member leaving the room (screen 0xC): removes it from the room's member list and from the 0x820-byte records at 0xC3048 of the data D_003065F4 points to, ... |
+| `RoomMember_Leave` | A member leaving the room (screen 0xC): removes it from the room's member list and from the 0x820-byte records at 0xC3048 of the data gScreenWorkMem points to, ... |
 
 ### [lobby_modal_tables_f1.c](lobby_modal_tables_f1.c)
 
@@ -580,7 +580,7 @@ Built into NETWK.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or 
 | `func_0055BDF0` | Reads a third setting from the reply, when it has no error, and returns to its caller |
 | `func_0055C220` | Does nothing: an empty function the game keeps |
 | `func_0055C230` | Does nothing: an empty function the game keeps |
-| `f2_func_0055E350` | Reads an id and then n values from the reply |
+| `Reply_ReadIdAndValues` | Reads an id and then n values from the reply |
 | `UserSearch_GetPlace` | Writes where the user searched for was found: the three lobby levels and the kind |
 | `UserSearch_Send` | Sends the user search request to the lobby server |
 | `UserSearch_CopyPlace` | Gives the found user's plaza, lobby, room and kind |

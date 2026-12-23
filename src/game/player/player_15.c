@@ -103,7 +103,7 @@ void Actor_StartRequestedMotion(TimelineActor *o) {
 void Players_ResetAllProgress(void) {
     u32 i;
 
-    for (i = 0; i < D_0023BE14; i++) {
+    for (i = 0; i < gCharacterCount; i++) {
 #ifdef VERSION_F2
         func_0063F970(&gPlayers[i]);
 #else

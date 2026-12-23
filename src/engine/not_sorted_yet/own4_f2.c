@@ -157,7 +157,7 @@ s32 Profile_DecodeInPlace(u8 *buf, s32 len, s32 mode) {
     return head[2] != sum ? -2 : 0;
 }
 
-extern u32 D_0023BE14;
+extern u32 gCharacterCount;
 extern u8 gPlayers[];
 
 /* Once the game is idle, updates each player object that is flagged and clears its flag.
@@ -167,7 +167,7 @@ void update_flagged_player_objects(void) {
     u8 cur;
 
     if (is_session_offline() == 1) {
-        for (i = 0; i < D_0023BE14; i++) {
+        for (i = 0; i < gCharacterCount; i++) {
             if (D_4747E0[i + 0x7545] != 0) {
                 func_543780(gPlayers + i * 0x1100);
                 D_4747E0[i + 0x7545] = 0;

@@ -175,7 +175,7 @@ void BrowserDlg_DrawMsgBox(BrowserObj *dlgObj) {
         Page_DrawTextLine(0, -1, 0, 20, 20.0f + dlgObj->x, dlgObj->y, BsStrtblGet(5, msg));
 #endif
     } else {
-        func_001B5F10();
+        Font_DoNothing();
         func_001B5F00(1);
 #ifdef VERSION_F2
         MsgPage_DrawShifted(msg, -20);
@@ -213,7 +213,7 @@ void BrowserDlg_DrawYesNo(BrowserObj *dlgObj) {
 #ifdef VERSION_F2
     if (dlgObj->glowDir == GLOW_RISING) {
         Prim_DrawSprite(0xFF808080, PageTex_Get(0), buttonX, 145.0f + dlgObj->y, 84, 32, 42, 32, 128, 64);
-        func_001B5F10();
+        Font_DoNothing();
     }
 #else
     if (dlgObj->glowDir == GLOW_RISING) {
@@ -222,7 +222,7 @@ void BrowserDlg_DrawYesNo(BrowserObj *dlgObj) {
         color = 0xFF0A0A0A;
     }
     Prim_DrawSprite(color, PageTex_Get(0), buttonX, 145.0f + dlgObj->y, 84, 32, 42, 32, 128, 64);
-    func_001B5F10();
+    Font_DoNothing();
 #endif
 }
 
@@ -248,7 +248,7 @@ void BrowserDlg_DrawOk(BrowserObj *dlgObj) {
 #ifdef VERSION_F2
     if (dlgObj->glowDir == GLOW_RISING) {
         Prim_DrawSprite(0xFF808080, PageTex_Get(0), buttonX, 145.0f + dlgObj->y, 84, 32, 42, 32, 128, 64);
-        func_001B5F10();
+        Font_DoNothing();
     }
 #else
     if (dlgObj->glowDir == GLOW_RISING) {
@@ -257,7 +257,7 @@ void BrowserDlg_DrawOk(BrowserObj *dlgObj) {
         color = 0xFF0A0A0A;
     }
     Prim_DrawSprite(color, PageTex_Get(0), buttonX, 145.0f + dlgObj->y, 84, 32, 42, 32, 128, 64);
-    func_001B5F10();
+    Font_DoNothing();
 #endif
 }
 
@@ -295,7 +295,7 @@ void BrowserDlg_DrawQuestion(BrowserObj *dlgObj) {
 #ifdef VERSION_F2
     if (dlgObj->glowDir == GLOW_RISING) {
         Prim_DrawSprite(0xFF808080, PageTex_Get(0), buttonX, 165.0f + dlgObj->y, 84, 31, 42, 32, 128, 64);
-        func_001B5F10();
+        Font_DoNothing();
     }
 #else
     if (dlgObj->glowDir == GLOW_RISING) {
@@ -304,7 +304,7 @@ void BrowserDlg_DrawQuestion(BrowserObj *dlgObj) {
         color = 0xFF0A0A0A;
     }
     Prim_DrawSprite(color, PageTex_Get(0), buttonX, 165.0f + dlgObj->y, 84, 31, 42, 32, 128, 64);
-    func_001B5F10();
+    Font_DoNothing();
 #endif
 }
 
@@ -336,7 +336,7 @@ void BrowserDlg_DrawPortalTop(BrowserObj *dlgObj) {
         }
         if (dlgObj->glowDir == GLOW_RISING) {
             Prim_DrawSprite(0xFF808080, PageTex_Get(0), buttonX, 165.0f + dlgObj->y, 84, 32, 42, 32, 128, 64);
-            func_001B5F10();
+            Font_DoNothing();
         }
     } else {
         drawDialogMenu(dlgObj->x, dlgObj->y, dlgObj->x + dlgObj->w, dlgObj->y + dlgObj->h);
@@ -351,7 +351,7 @@ void BrowserDlg_DrawPortalTop(BrowserObj *dlgObj) {
         }
         if (dlgObj->glowDir == GLOW_RISING) {
             Prim_DrawSprite(0xFF808080, PageTex_Get(0), buttonX, 185.0f + dlgObj->y, 84, 31, 42, 32, 128, 64);
-            func_001B5F10();
+            Font_DoNothing();
         }
     }
 }
@@ -380,7 +380,7 @@ void BrowserDlg_DrawPortalTop(BrowserObj *dlgObj) {
         color = 0xFF0A0A0A;
     }
     Prim_DrawSprite(color, PageTex_Get(0), buttonX, 185.0f + dlgObj->y, 84, 32, 42, 32, 128, 64);
-    func_001B5F10();
+    Font_DoNothing();
 }
 #endif
 

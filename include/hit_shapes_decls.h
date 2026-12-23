@@ -13,7 +13,7 @@
 #include "vu0.h"
 
 extern DrawObjFull gPlayers[];
-extern u32 D_0023BE14;          /* players */
+extern u32 gCharacterCount;          /* players */
 void *memset(void *p, s32 c, u32 n);
 void Vec3_Sub(f32 *out, f32 *to, f32 *from);    /* SUBMAIN.BIN */
 s16 Geom_HeadingTo(const f32 *a, const f32 *b);

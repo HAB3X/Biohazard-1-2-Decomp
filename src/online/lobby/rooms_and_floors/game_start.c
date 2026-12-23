@@ -313,7 +313,7 @@ void leave_lobby_for_game(NetFrontWork *w) {
         break;
     case 5:
         D_008B910C[0] = 1;
-        D_008B90A5[0] = 3;
+        gLobbyEntryKind[0] = 3;
 #ifdef VERSION_F2
         D_0086BDEC[0] = cnLbc_CheckInFloorOrder(0);
         Match_TakeRoomMembers((u8 *)w);
@@ -385,7 +385,7 @@ void leave_lobby_after_reread(NetFrontWork *w) {
         break;
     case 5:
         D_008B910C[0] = 1;
-        D_008B90A5[0] = 3;
+        gLobbyEntryKind[0] = 3;
 #ifdef VERSION_F2
         D_0086BDEC[0] = cnLbc_CheckInFloorOrder(0);
         Match_TakeRoomMembers((u8 *)w);

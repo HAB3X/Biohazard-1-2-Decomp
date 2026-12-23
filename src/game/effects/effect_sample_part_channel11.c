@@ -13,6 +13,7 @@
 #include "game_effects_pool_decls.h"
 #include "enemy_ai.h"
 #include "game_effects_decls.h"
+#include "effect_sample_part_channel11_decls.h"
 
 /* A spinning particle, as its start sets it up (an Obj250L). */
 typedef struct {
@@ -102,9 +103,10 @@ void Effect_InitParts(Obj250L *p, void *def, void *parts, s32 mask);
 void Effect_ReleaseParts(Obj250L *p);
 void Effect_FindDefinition(Obj250L *p, void **out, u16 n);
 
-#ifdef VERSION_F1
+
 /* Sets up a spinning particle: random spin speeds, a delay of 5, and a random drift direction and push.
-   File 1 only. */
+   File 2 drifts only for modes below 5.
+   Both games. */
 void Effect_InitSpinningParticle(SpinFx *e) {
     f32 t;
 
@@ -121,7 +123,7 @@ void Effect_InitSpinningParticle(SpinFx *e) {
     e->rotVel[0] = random_number(1);
     e->rotVel[2] = random_number(1);
     e->timer = 5;
-    e->fade = D_00239DA4;
+    e->fade = VER(D_00239DA4, D_00239D24); /* File 2 reads its copy of the constant */
     e->acc[0] = 0.0f;
     e->acc[1] = D_00239D20;
     e->acc[2] = 0;
@@ -133,7 +135,11 @@ void Effect_InitSpinningParticle(SpinFx *e) {
             e->acc[0] = -e->acc[0];
             e->vel[0] = -e->vel[0];
         }
+#ifdef VERSION_F2
+    } else if (e->mode < 5) { /* File 2: modes below 5 */
+#else
     } else if (e->mode != 5) {
+#endif
         t = random_number(1) & 3;
         e->vel[2] = -3.0f - t;
         t -= 1.5f; /* match: one variable carries the value through all three steps */
@@ -142,6 +148,8 @@ void Effect_InitSpinningParticle(SpinFx *e) {
         e->vel[0] = t;
     }
 }
+
+#ifdef VERSION_F1
 
 /* Releases an effect's matrix records and returns its slot to the pool. The game has three identical copies of this
    function (Effect_Release, Effect_ReleaseCopyB, Effect_ReleaseCopyC), each its own address, so the three stay apart.
@@ -215,6 +223,36 @@ void Effect_StartOwnerEffect(void *owner, s32 mode) {
             fx->kind = 0x10;
             fx->visible = 0;
             fx->update = Effect_RunOwnerEffectStep;
+            fx->draw = Effect_DrawQueuedPart;
+            fx->unk4 = mode;
+            fx->mtx = &fx->mtxCopy;
+            fx->flags = 0x1A593;
+            fx->target = owner;
+            Effect_SelectVariant(fx, 0x23, 0);
+            Effect_FindDefinition(fx, out, fx->unk206);
+            Effect_InitParts(fx, out[0], out[1], -1);
+        }
+    }
+}
+#else
+/* Starts effect 0x23 on an owner (File 2 has no flag or room test; its step is func_005BD7D0).
+   File 2 only. */
+void Effect_StartOwnerEffect(void *owner, s32 mode) {
+    Obj250L *fx;
+    void *out[2];
+
+    if (!(mode & 0x40) && owner != NULL) {
+        if ((fx = Effect_AllocForId(0x23)) != NULL) {
+            if (mode & 0x80) {
+                fx->unk5 = 0;
+                mode = (u8)((mode == 0x81) ? 5 : 8);
+            } else {
+                fx->unk5 = 1;
+                mode = (u8)((mode == 0x41) ? 5 : 8);
+            }
+            fx->kind = 0x10;
+            fx->visible = 0;
+            fx->update = func_005BD7D0;
             fx->draw = Effect_DrawQueuedPart;
             fx->unk4 = mode;
             fx->mtx = &fx->mtxCopy;

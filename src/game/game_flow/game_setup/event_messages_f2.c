@@ -34,7 +34,7 @@ void StreamChannel0_Stop(void) {
 void Msg_ClearQueue(void) {
     gMsgQueueWritePos = 0;
     gMsgQueueReadPos = 0;
-    memset(D_003839B0, 0, sizeof(D_003839B0));
+    memset(gMsgQueue, 0, sizeof(gMsgQueue));
     memset(&gMsgWork, 0, sizeof(gMsgWork));
     memset(D_00755BA0, 0, sizeof(D_00755BA0));
 }

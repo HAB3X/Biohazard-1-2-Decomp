@@ -21,7 +21,7 @@ s32 FrontEnd_HandleRequests(u8 *);
 void fade_screen_out(s32, s32);
 void Movie_EndAndLoadFont(void);
 void fade_screen_in(s32, s32);
-extern s8 D_008B90A5[];
+extern s8 gLobbyEntryKind[];
 void configure_stream_channel_level_ramp(s32, s32, s32);
 void stop_music(void);
 void clear_lobby_avatar_slots(void);

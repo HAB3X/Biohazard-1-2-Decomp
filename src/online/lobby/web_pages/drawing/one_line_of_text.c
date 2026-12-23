@@ -25,7 +25,7 @@ void Page_DrawTextLine(u8 unused, u32 color, u8 bold, u8 size, f32 x, f32 y, cha
     if (*(u8 *)text == 0 || text == D_005F35B8) {
         return;
     }
-    func_001B5F10();
+    Font_DoNothing();
     func_001B5F00(1);
     set_font_glyph_sizes((u8)size, (u8)size);
     set_second_font_clut(0);

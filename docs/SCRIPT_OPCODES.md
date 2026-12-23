@@ -164,8 +164,8 @@ caprado's notes call this table "the single-play variant".
 | 161 (0xA1) | unknown | Both games | w0 | Script command: clears one bit of the global mask. |  | `Script_ClearGlobalMaskBit` | skipped for others, guests, self |
 | 162 (0xA2) | unknown | Both games | none | likely: rsSofdecStop (low; automodellista exact match of a single store) |  | `script_op_set_global_mask_all` | skipped for others, guests, self |
 | 163 (0xA3) | unknown | Both games | none | Script command: clears the mask at 0x48AE9C; returns 0. |  | `script_op_clear_global_mask_all` | skipped for others, guests, self |
-| 164 (0xA4) | `SCR_OP_SET_EXTENDED_FLAG_BIT` | Both games (own copies) | w0 | sets bit w0 of the extended flag words (D_0048BFA0) |  | `script_op_set_extended_flag_bit` / `Scr_SetEnemyGroupGone` | skipped for others, guests, self |
-| 165 (0xA5) | `SCR_OP_CLEAR_EXTENDED_FLAG_BIT` | Both games | w0 | clears bit w0 of the extended flag words (D_0048BFA0) |  | `script_op_clear_extended_flag_bit` | skipped for others, guests, self |
+| 164 (0xA4) | `SCR_OP_SET_EXTENDED_FLAG_BIT` | Both games (own copies) | w0 | sets bit w0 of the extended flag words (gExtendedFlags) |  | `script_op_set_extended_flag_bit` / `Scr_SetEnemyGroupGone` | skipped for others, guests, self |
+| 165 (0xA5) | `SCR_OP_CLEAR_EXTENDED_FLAG_BIT` | Both games | w0 | clears bit w0 of the extended flag words (gExtendedFlags) |  | `script_op_clear_extended_flag_bit` | skipped for others, guests, self |
 | 166 (0xA6) | `SCR_OP_START_EFFECT` | Both games (own copies) | w0 | Room_StartEffectSet(w0): starts one of its two scene effects |  | `script_op_call_scene_parameter_577ab0` / `Scr_StartEffect` | skipped for others, guests, self |
 | 167 (0xA7) | `SCR_OP_END_EFFECTS` | Both games (own copies) | w0 | ends the effects that have flag 0x20000 |  | `script_op_call_scene_parameter_577b00` / `Scr_EndEffects` | skipped for others, guests, self |
 | 168 (0xA8) | `SCR_OP_SET_FOUR_FLOATS`? | Both games | w0, w1, w2, w3, w4 | when w0 is 1, stores w1 to w4 divided by 1000 as four floats and starts the effect for each fixed actor |  | `script_op_set_scaled_parameters` | skipped for others, guests, self |

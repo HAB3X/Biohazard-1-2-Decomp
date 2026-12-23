@@ -17,6 +17,9 @@ void EnemySet_MoveToRoomOnline(EnemySet *set, s32 room, s32 kind);
 s8 search_room_route(s8 from, s8 to, s8 *tbl, s32 depth, s32 *steps);
 s32 EnemySet_InitRouteWorkPhase(void *set, void *work);
 s32 func_006B2460(void *set, void *work);
+/* The route's next rooms both ways: from `from` toward `to` into *fwd and back into *back; < 0 when there is none. */
+s8 func_005CDEB0(s8 from, s8 to, s8 *fwd, s8 *back);
+void f2_func_006600E0(u8 node, u8 edge, s32 value);
 
 /* Room graph pointers and the two scenario 40 node lists in MAIN. */
 extern s8 *gDefaultRoomGraph[];

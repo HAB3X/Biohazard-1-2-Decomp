@@ -225,12 +225,12 @@ void func_00820200(void) {
 }
 
 
-/* Marks the first D_0023BE14 players in gPartnerWork.unk38 as in the session; returns that number.
-   @bug: unk38 holds 8 bytes and nothing limits D_0023BE14 to 8.
+/* Marks the first gCharacterCount players in gPartnerWork.unk38 as in the session; returns that number.
+   @bug: unk38 holds 8 bytes and nothing limits gCharacterCount to 8.
    match: written as returning the count, which keeps it in v0; as a void function it sits in a3.
    Both games. */
 u32 mark_players_in_session(void) {
-    u32 n = D_0023BE14;
+    u32 n = gCharacterCount;
     u32 i;
 
     for (i = 0; i < n; i++) {

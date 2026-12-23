@@ -27,7 +27,7 @@ typedef struct {
 } SceneArmed;
 
 extern u32 D_0048AC10[];
-extern s8 D_0023BE14;
+extern s8 gCharacterCount;
 void Zone_ResetKind5(Zone *z);
 void func_7EA9E0(DrawObjFull *o, u16 a);
 void func_7DA650(DrawObjFull *o, u16 a);
@@ -356,7 +356,7 @@ s32 script_op_give_slot_partner_item(GiveItemArgs *args) {
     if (id < 0) {
         return 0;
     }
-    if (who < 0 || who >= D_0023BE14) {
+    if (who < 0 || who >= gCharacterCount) {
         return 0;
     }
     obj = &gPlayers[who];
@@ -389,7 +389,7 @@ s32 script_op_give_partner_item(s16 *args) {
     if (who < 0 || who > 7) {
         return 0;
     }
-    for (i = 0; i < D_0023BE14; i++) {
+    for (i = 0; i < gCharacterCount; i++) {
         if (gPlayers[i].active != 0 && who == gPlayers[i].character) {
             obj = &gPlayers[i];
             break;

@@ -442,7 +442,7 @@ void func_006D0D40();
 void func_006D11C0();
 void func_006D1360();
 void Scr_MotionStepSpawningFloorEffects();
-void func_006D1880();
+void Thanatos_ScriptedLeapAlongRoute();
 void func_006D2C90();
 void Enemy_StepHitReaction();
 s32 ItemMenu_UseSelected();
@@ -847,6 +847,5 @@ extern u32 D_0070E140[];
 extern u32 D_0070E160[];
 extern u32 D_0070E190[];
 extern u32 D_0070E1D0[];
-extern u32 D_0070E200[];
 
 #endif

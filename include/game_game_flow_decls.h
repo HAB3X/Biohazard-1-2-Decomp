@@ -5,7 +5,7 @@
 #include "common.h"
 #include "recordlog.h"
 
-extern s8 D_0023BD2C;
+extern s8 gRecordDropLevel;
 extern RoomEvent *D_00359AF0[][2];
 extern u8 D_00360000[];
 extern u8 D_00360001[];

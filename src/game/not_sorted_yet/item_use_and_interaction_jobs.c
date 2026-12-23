@@ -1699,7 +1699,7 @@ void Effect_NewHiddenPerPlayer(void) {
     Obj250L *e;
     u32 i;
 
-    for (i = 0; i < D_0023BE14; i++) {
+    for (i = 0; i < gCharacterCount; i++) {
         e = Effect_Alloc(NULL, 0, 1);
         if (e != NULL) {
             e->active = 1;

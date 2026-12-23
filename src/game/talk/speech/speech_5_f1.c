@@ -58,9 +58,9 @@ struct SlotTask {
 
 extern u8 D_00470090[];
 
-/* The scene work memory D_003065F4 points to: its resident data and the table of model slots by scene model. */
+/* The scene work memory gScreenWorkMem points to: its resident data and the table of model slots by scene model. */
 
-extern SceneWork *D_003065F4[];
+extern SceneWork *gScreenWorkMem[];
 
 /* A 4x4 matrix copied as one block. */
 
@@ -126,7 +126,7 @@ void SceneCurve_StepSlotMatrix(SceneCurveTask *t) {
                 finished++;
                 continue;
             }
-            k = (MoveKey *)(ch->keysOffset + (u32)D_003065F4[0]->resident);
+            k = (MoveKey *)(ch->keysOffset + (u32)gScreenWorkMem[0]->resident);
             for (;;) {
                 if (k[1].frame == -1) {
                     break;

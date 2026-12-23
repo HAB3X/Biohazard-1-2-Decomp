@@ -166,7 +166,7 @@ void Talk_Update(void) {
             gPlayers[gGame.playerNo].talkCmd = 0;
         }
     } else {
-        for (i = 0, p = gPlayers; i < D_0023BE14; i++, p++) {
+        for (i = 0, p = gPlayers; i < gCharacterCount; i++, p++) {
             if (p->kind == 0) {
                 if (Talk_CheckInput(p) == 0 && (FIELD(&gGame, u32, 0xC0) & 0x100)) {
                     p->talk = 1;
@@ -186,13 +186,13 @@ void Talk_Update(void) {
     }
     Talk_RunKind3();
     if (is_session_offline() == 1) {
-        for (i = 0, p = gPlayers; i < D_0023BE14; i++, p++) {
+        for (i = 0, p = gPlayers; i < gCharacterCount; i++, p++) {
             Talk_UpdateChar(p);
             Talk_SayPicked(p);
         }
     } else {
         Talk_UpdateChar(&gPlayers[gGame.playerNo]);
-        for (i = 0, p = gPlayers; i < D_0023BE14; i++, p++) {
+        for (i = 0, p = gPlayers; i < gCharacterCount; i++, p++) {
             Talk_SayPicked(p);
         }
     }
@@ -717,7 +717,7 @@ void Talk_UpdateChar(DrawObjFull *p) {
         for (i = 0; i < 4; i++) {
             p->others[i] = -1;
         }
-        for (j = 0, k = 0; j < D_0023BE14; j++) {
+        for (j = 0, k = 0; j < gCharacterCount; j++) {
             if (p->character != gPlayers[j].character) {
                 p->others[k] = gPlayers[j].character;
                 k++;

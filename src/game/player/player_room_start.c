@@ -253,7 +253,7 @@ void Players_RoomStart(void) {
     if (is_session_offline() == 1) {
         func_00825E30(2);
     }
-    for (i = 0; i < D_0023BE14; i++) {
+    for (i = 0; i < gCharacterCount; i++) {
 #ifdef VERSION_F2
         Char_ResetForRoomChange((ActorF2 *)&gPlayers[i]);
 #else
@@ -263,7 +263,7 @@ void Players_RoomStart(void) {
     if (is_session_offline() == 1) {
         func_00825E30(0);
     }
-    for (i = 0; i < D_0023BE14; i++) {
+    for (i = 0; i < gCharacterCount; i++) {
         p = &gPlayers[i];
 #ifndef VERSION_F2
         if (gOptions.room == p->room) {
@@ -624,7 +624,7 @@ void Players_PlaceAtStartPoints(s32 *f) {
 
     D_0023BE10 = f[0];
     flMemcpy(D_00489C10, f + 1, D_0023BE10 * sizeof(StartPoint));
-    n = D_0023BE14;
+    n = gCharacterCount;
     for (i = 0; i < n; i++) {
         p = &gPlayers[i];
         if (p->active != 0 && ((ScenePlaces *)&D_0048AC10)->place[i].placed == 0 && !(p->status & 0x5E0)) {

@@ -88,7 +88,7 @@ void init_title_task(Task *t) {
     load_netdnas_overlay();
     load_start_sound_bank();
 #endif
-    gTitleWork = (TitleWork *)D_003065F4[0];
+    gTitleWork = (TitleWork *)gScreenWorkMem[0];
     memset(gTitleWork, 0, sizeof(TitleWork));
     if (D_003065A1[0] == 0) {
         gTitleWork->unk20C = 5;
@@ -441,12 +441,12 @@ void stop_stream_channel(s32 stream);
 
 #ifdef VERSION_F2
 
-/* File 2: from 0xC3501 on D_00311D34, watches the buttons for the code D_00568C10; 1 when entered.
+/* File 2: from 0xC3501 on gShopPoints, watches the buttons for the code D_00568C10; 1 when entered.
    File 2 only. */
 s32 Title_CheckButtonCode(TitleWork *w) {
     s32 i;
 
-    if (D_00311D34[0] < 0xC3501) {
+    if (gShopPoints[0] < 0xC3501) {
         return 0;
     }
     switch (w->f2_unk224[1]) {

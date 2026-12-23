@@ -194,10 +194,10 @@ enum ScriptOpcode {
     /* starts a room model's turn when a room counter runs out or a flag arrives; handler File 1
        Scr_TriggerRoomModelTurn, File 2 Scr_TriggerRoomModelTurn */
     SCR_OP_TRIGGER_ROOM_MODEL_TURN = 149,
-    /* sets bit w0 of the extended flag words (D_0048BFA0); handler File 1 script_op_set_extended_flag_bit, File 2
+    /* sets bit w0 of the extended flag words (gExtendedFlags); handler File 1 script_op_set_extended_flag_bit, File 2
        Scr_SetEnemyGroupGone */
     SCR_OP_SET_EXTENDED_FLAG_BIT = 164,
-    /* clears bit w0 of the extended flag words (D_0048BFA0); handler File 1 script_op_clear_extended_flag_bit, File
+    /* clears bit w0 of the extended flag words (gExtendedFlags); handler File 1 script_op_clear_extended_flag_bit, File
        2 script_op_clear_extended_flag_bit; agrees with caprado's notes */
     SCR_OP_CLEAR_EXTENDED_FLAG_BIT = 165,
     /* Room_StartEffectSet(w0): starts one of its two scene effects; handler File 1 script_op_call_scene_parameter_577ab0,

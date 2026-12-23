@@ -265,7 +265,7 @@ s32 Sprite2D_DrawTexTriGame(TexTri2D *t) {
         return 1;
     }
     flPS2_Mem_move16_16A((u128 *)gTexturedTrianglePacket, (u128 *)PS2_SPR(0x70000000), 3);
-    tex = &flTexture[D_0023BAA8 - 1];
+    tex = &flTexture[gCurrentTexture - 1];
     *(u64 *)PS2_SPR(0x70000028) = PRIM_RGBAQ(0x80808080, 1);
     flPS2CheckUV((s16 *)tex, (u16 *)&t->u0, (u16 *)&t->v0);
     *(u64 *)PS2_SPR(0x70000030) = (s64)(t->u0 << 4) | ((s64)(t->v0 << 4) << 16);

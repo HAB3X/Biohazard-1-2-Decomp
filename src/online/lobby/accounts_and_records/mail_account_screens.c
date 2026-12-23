@@ -162,7 +162,7 @@ s32 run_account_menu_step(s8 *);
    the account list, picks the account, opens the account menu or starts the account web page.
    File 1 JP/US + File 2 only. */
 void AccountScreens_FirstState(u8 *state) {
-    u8 why = D_008B90A5[0];
+    u8 why = gLobbyEntryKind[0];
 
     if (why == 0) {
         func_005BC990();
@@ -220,7 +220,7 @@ void AccountScreens_FirstState(u8 *state) {
    account menu when there is a choice, or ends the screen when none is left.
    File 1 JP/US + File 2 only. */
 void MailScreen_NextAccount(s8 *state) {
-    u8 why = D_008B90A5[0];
+    u8 why = gLobbyEntryKind[0];
 
     if (why == 0) {
         D_008B90A4[0]++;

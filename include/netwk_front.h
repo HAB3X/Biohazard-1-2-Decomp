@@ -164,7 +164,7 @@ typedef struct NetRoomRec {
     u8 unk0[0x280];
     char name[8];                   /* 0x280 */
     char unk288[0x14];              /* 0x288 */
-    u8 info[0xF0];                  /* 0x29C: its first 0xD0 are copied to D_003065F4 + 0xDD6C0 for the match */
+    u8 info[0xF0];                  /* 0x29C: its first 0xD0 are copied to gScreenWorkMem + 0xDD6C0 for the match */
     u8 unk38C;                      /* 0x38C */
     u8 unk38D[0x3A4 - 0x38D];
     s32 unk3A4;                     /* 0x3A4 */
@@ -251,7 +251,7 @@ typedef struct {
     u8 unk20[0x800];                /* 0x20: filled by netaq's func_00822DC0 */
 } NetPlayerRec;
 
-/* Where the lobby keeps the member the room detail page shows, in the work memory (D_003065F4[0]): the member's
+/* Where the lobby keeps the member the room detail page shows, in the work memory (gScreenWorkMem[0]): the member's
    record (right after the four members' records) and short record. The original adds these to the address as
    numbers. */
 #define NET_MEM_SHOWN_REC BY_GAME(0xDA608, 0xC50C8)

@@ -26,8 +26,8 @@ How it decides, occurrence by occurrence (docs/CHECKS.md, "Renaming"):
 - Twins: old + "F2" / "_f2" are renamed to new + the same ending.
 - A new name already used is refused, unless it is an old name of the same file (A->B and B->A swap).
 - Symbol lists: the src line replaces the `// src:` lines above every renamed entry (and drops `guess` unless the src
-  word is COMMUNITY). A function's address name with no entry gets `new = 0xADDR; // type:func` in its own program's
-  own list (never main's list for an overlay address, never a File 2 shared list).
+  word is COMMUNITY). A function's or data's address name with no entry gets `new = 0xADDR; // type:func` (data:
+  `new = 0xADDR;`) in its own program's own list (never main's list for an overlay address, never a File 2 shared list).
 """
 import argparse
 import bisect
@@ -248,6 +248,7 @@ class Tree:
                 except (UnicodeDecodeError, FileNotFoundError, IsADirectoryError):
                     pass
         self.ranges = program_ranges(self.root)
+        self.data_users = defaultdict(set)                       # row -> other programs that use its data by name
         # File 1 names in File 2's shared lists, by the program that reads them (an overlay reads main's too)
         self.mapped = defaultdict(set)
         self.listed = defaultdict(set)                           # (game, name) -> programs whose own lists have it
@@ -367,6 +368,8 @@ def decide(tree, use, row, owner, uses):
     """"rename", "leave" or why the row is refused, for one occurrence of the row's old name."""
     address = address_of(row.old)
     game = use.game
+    if row.old[:3] in ("f1_", "f2_"):                            # f2_D_0024B328: that game's, wherever it stands
+        game = row.old[:2]
     if game is None and row.game:
         others = {u.game for u, *_ in uses[row.old] if u.game and u.game != row.game}
         if others:
@@ -385,6 +388,11 @@ def decide(tree, use, row, owner, uses):
                 f"either") if own else "rename"
     if use.program in tree.programs_at(row.game, address):
         return "leave"                                           # that program's own function at the same address
+    if row.old.startswith("D_") and list_kind(use.path):
+        return "rename"                                          # another list's entry or note for the same data
+    if row.old.startswith("D_") and use.program != "main":
+        tree.data_users[row].add(use.program)                    # apply() gives that program's own list an entry
+        return "rename"
     return (f"{use.path}:{use.line}: {use.program} uses {row.old}, {owner}'s function, by its address name: a function "
             f"another program calls by address keeps its address name")
 
@@ -441,7 +449,7 @@ def own_list(game, program):
 
 def apply(tree, edits, rows_owned):
     """The new text of each changed file: the renames, the src lines above renamed list entries, and an entry in its own
-    program's own list for each renamed function address name that has none."""
+    program's own list for each renamed function or data address name that has none."""
     out = {}
     for rel, found in edits.items():
         text = tree.texts[rel]
@@ -455,19 +463,40 @@ def apply(tree, edits, rows_owned):
         out[rel] = text
     for r, owner in rows_owned:
         address = address_of(r.old)
-        if address is None or not r.old.startswith("func_") or not any(r in {x for *_, x in f} for f in edits.values()):
+        renamed = any(r in {x for *_, x in f} for f in edits.values())
+        if address is None or not r.old.startswith(("func_", "D_")) or not renamed:
             continue
         lst = own_list(r.game, owner)
         low, high = tree.ranges[r.game, owner]
         assert low <= address < high, f"{r.old} is outside {owner}"   # never an overlay address in main's list
-        reads = [own_list(r.game, owner)] + ([own_list(r.game, "main")] if owner != "main" else [])
+        base = f"config/{ELF[r.game]}/"
+        reads = [own_list(r.game, owner), base + f"{owner}.shared.symbol_addrs.txt", base + "shared.symbol_addrs.txt"] \
+            + ([own_list(r.game, "main")] if owner != "main" else [])
         if any(re.search(rf"(?m)^{re.escape(r.new)} = ", out.get(x, tree.texts.get(x, ""))) for x in reads):
             continue
         text = out.get(lst, tree.texts.get(lst, ""))
+        notes = (["type:func"] if r.old.startswith("func_") else []) + ([] if r.src else ["guess"])
         entry = ((f"// src: {r.src}\n" if r.src else "")
-                 + f"{r.new} = 0x{address:08X}; // type:func{'' if r.src else ' guess'}\n")
+                 + f"{r.new} = 0x{address:08X};{' // ' + ' '.join(notes) if notes else ''}\n")
         out[lst] = text + ("" if not text or text.endswith("\n") else "\n") + entry
+    for r, owner in rows_owned:                                  # another overlay's data, used by its name
+        for program in sorted(tree.data_users.get(r, ())):
+            add_entry(tree, out, r, program)
     return out
+
+
+def add_entry(tree, out, r, program):
+    """`new = 0xADDR;` in the program's own list, unless a list it reads (its own, its shared one, main's) has it."""
+    base = f"config/{ELF[r.game]}/"
+    reads = [own_list(r.game, program), base + f"{program}.shared.symbol_addrs.txt", base + "symbol_addrs.txt",
+             base + "shared.symbol_addrs.txt"]
+    if any(re.search(rf"(?m)^{re.escape(r.new)} = ", out.get(x, tree.texts.get(x, ""))) for x in reads):
+        return
+    lst = own_list(r.game, program)
+    text = out.get(lst, tree.texts.get(lst, ""))
+    entry = ((f"// src: {r.src}\n" if r.src else "")
+             + f"{r.new} = 0x{address_of(r.old):08X};{'' if r.src else ' // guess'}\n")
+    out[lst] = text + ("" if not text or text.endswith("\n") else "\n") + entry
 
 
 def with_src_lines(text, src_by_name):

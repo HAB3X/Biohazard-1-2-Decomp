@@ -9,7 +9,7 @@
 #include "options.h"
 #include "sprite2d.h"
 
-extern u8 *D_003065F4[]; /* (Options) work memory for the title */
+extern u8 *gScreenWorkMem[]; /* (Options) work memory for the title */
 /* The four pads' 0x30-byte records (12 words each, pads 1 to 3 at D_00306500, D_00306530, D_00306560): word 0
    pressed, word 2 held, word 6 repeating. Sized: run_title_frame reads them again after each store into the title's
    work area, as the original does, only with their size known. */
@@ -58,7 +58,7 @@ void Render_EmptyCallbackF2(void);
 #ifdef VERSION_F2
 void prepare_stream_channel_afs_start(s32 stream, s32 a, s32 name, s32 b);
 void conditionally_release_stream_start_wait(s32 stream);
-extern u32 D_00311D34[];
+extern u32 gShopPoints[];
 #endif
 #ifdef VERSION_F2
 void register_unique_render_callback_up(void (*fn)(void));

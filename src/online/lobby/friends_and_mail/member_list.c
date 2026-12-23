@@ -59,7 +59,7 @@ void MemberList_FillFromChat(u8 *screen) {
     memset(D_006A72F0, 0, sizeof(D_006A72F0));
     memset(D_006A7330, 0, sizeof(D_006A7330));
     list = (NetMemberPage *)(screen + BY_GAME(0x8D0, 0x8F8));
-    log = (ChatLogSenders *)(D_003065F4[0] + BY_GAME(0xD7640, 0xC2100));
+    log = (ChatLogSenders *)(gScreenWorkMem[0] + BY_GAME(0xD7640, 0xC2100));
     list->count = 0;
     for (i = 0; i < 50; i++) {
         if (log->from[i][0] != 0 && log->name[i][0] != 0 && FriendList_IsNewName(log->from[i]) != 0) {

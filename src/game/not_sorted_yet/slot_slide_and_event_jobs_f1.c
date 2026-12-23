@@ -18,6 +18,7 @@
 #include "caterpillar_init_f1.h"
 #include "actor_step.h"
 #include "game_not_sorted_yet_f1_decls.h"
+#include "slot_slide_and_event_jobs_f1_decls.h"
 
 typedef struct {
     f32 m[16];
@@ -202,4 +203,99 @@ void Job_SpawnShotEffectAndLight(IdxView *j) {
     request_bank2_sound_remapped(0, 0xC6);
     Light_SpawnBlueAt(&a.v[j->idx]);
     Job_Clear(j);
+}
+
+/* Turns the room's models and back: it holds the local player (reaction 5), starts a Task_TurnRoomModelWithOwner
+   for each model slot from first to 3, turns them one way for 45 frames while they sink (sound 200), sets bit
+   0x100000 of gScriptGlobalMask, swaps bit 0x40000 for 0x80000 after 90 frames, turns them back for 45 frames while
+   they rise (sound 0xCD), then lets them go, puts the bits back, frees the player and the camera and shows message
+   0xF1 (setting player flag 0x58) when it started from slot 0, or 0xF0. It skips to the end when the player is
+   held (status 0x20000) or lost control.
+   File 1 only. */
+void Job_TurnRoomModelsAndBack(TurnModelsJob *j) {
+    u8 *task;
+    s32 i;
+
+    switch (j->step) {
+    case 0:
+        Camera_ForceRoomCamera(4, 0xFFFF);
+        Actor_QueueReaction(&gPlayers[gGamePlayerNo[0]], 5);
+        /* match: the byte is reached as an offset from the player (reactionPending, 0xAD4); the member form folds the
+           offset into the address and swaps one instruction. */
+        ((u8 *)&gPlayers[gGamePlayerNo[0]])[0xAD4] = 2;
+        j->step = 1;
+        for (i = j->first; i < 4; i++) {
+            if ((task = create_callback_task(j, Task_TurnRoomModelWithOwner)) != NULL) {
+                task[6] = resolve_resource_byte_id_table32(i);
+                task[4] = i;
+            }
+        }
+        j->wait = 30;
+        j->height = 0.0f;
+        j->turn = 0;
+        break;
+    case 1:
+        j->wait = 45;
+        j->step = 2;
+        j->turn = 1;
+        request_bank2_sound_remapped(0, 200);
+        break;
+    case 2:
+        j->height -= D_00239DA8;
+        if (--j->wait <= 0) {
+            gScriptGlobalMask[0] |= 0x100000;
+            j->wait = 90;
+            j->turn = 0;
+            j->step = 3;
+        }
+        break;
+    case 3:
+        if (--j->wait <= 0) {
+            gScriptGlobalMask[0] &= ~0x40000;
+            gScriptGlobalMask[0] &= ~0x100000;
+            gScriptGlobalMask[0] |= 0x80000;
+            j->step = 4;
+            j->wait = 20;
+        }
+        break;
+    case 4:
+        if (--j->wait <= 0) {
+            j->wait = 45;
+            j->turn = 2;
+            j->step = 5;
+            request_bank2_sound_remapped(0, 0xCD);
+        }
+        break;
+    case 5:
+        j->height += D_00239DA8;
+        if (--j->wait <= 0) {
+            j->wait = 20;
+            j->step = 6;
+            j->turn = 0;
+        }
+        break;
+    case 6:
+        if (--j->wait <= 0) {
+            j->step = 7;
+            j->turn = 0xFF;
+        }
+        break;
+    case 7:
+        gScriptGlobalMask[0] &= ~0x80000;
+        gScriptGlobalMask[0] |= 0x40000;
+        Actor_QueueReaction(&gPlayers[gGamePlayerNo[0]], 0);
+        RoomCamera_ReleaseForced();
+        if (j->first == 0) {
+            PlayerFlag_Put(0x58, 1, j->player);
+            TimedText_ShowMode0(0xF1, 0x3C);
+        } else {
+            TimedText_ShowMode0(0xF0, 0x3C);
+        }
+        Job_Clear(j);
+        break;
+    }
+    if ((gPlayers[gGamePlayerNo[0]].status & 0x20000) || Player_IsBusy()) {
+        j->step = 7;
+        j->turn = 0xFF;
+    }
 }

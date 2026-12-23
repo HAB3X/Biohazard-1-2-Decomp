@@ -15,7 +15,7 @@ extern u8 gBrowserKeepAccount;
 void Url_ClearBase(void);
 extern char gUrlDiscIndex[], gUrlLocalIndex[], gUrlLocalIndexHtml[];
 #ifdef VERSION_F2
-extern u8 f2_D_0024B328;      /* File 2 only: cleared when a browser request answers, set while idle */
+extern u8 gBrowserAwaitingAnswer;      /* File 2 only: cleared when a browser request answers, set while idle */
 #endif
 #ifdef VERSION_F2
 extern char gUrlLocalIndexF2[];      /* a route only File 2 asks about */

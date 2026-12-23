@@ -883,7 +883,7 @@ void Job_MoveRoomLift(LiftJob *job) {
     s32 j;
     s32 g;
 
-    for (i = 0; i < D_0023BE14; i++) {
+    for (i = 0; i < gCharacterCount; i++) {
         if (gPlayers[i].room == 0x3E && (Char_IsOutOfGame(&gPlayers[i], 0) & 0xFF) == 0) {
             occupied = 1;
         }

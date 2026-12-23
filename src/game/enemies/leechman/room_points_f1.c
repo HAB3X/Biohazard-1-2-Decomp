@@ -67,7 +67,7 @@ s8 gRoomLeechmanPointCounts[33] = {
     1,
 };
 
-f32 *D_006FC040[33] = {
+f32 *gLeechmanRoomPoints[33] = {
     NULL, NULL, &D_006FBDE8[0].x, NULL,
     &D_006FBE00[0].x, &D_006FBE18[0].x, &D_006FBE28[0].x, &D_006FBE38[0].x,
     &D_006FBE48[0].x, &D_006FBE60[0].x, &D_006FBE88[0].x, &D_006FBEA0[0].x,

@@ -121,7 +121,7 @@ void Scissortail_StartMotion(Thing *t, s32 motion) {
         }
 
 #ifdef VERSION_F2 /* File 2's own version of the function */
-        func_0057CC60(t, motion, start, blend);
+        Enemy_StartMotionF2(t, motion, start, blend);
 #else
         Enemy_StartMotion(t, motion, start, blend);
 #endif

@@ -39,4 +39,16 @@ typedef struct {
 } ThingSlot;
 extern ThingSlot gEnemyPool[];
 
+/* The two copies of Thanatos_PickSpottedAction (func_00702220, func_007086A0): their tables and waits. */
+extern u8 D_24B2C8;
+extern s16 D_24B2D0;
+extern u8 D_24B2F0;
+extern s16 D_24B2F8;
+extern u8 D_00750050[][4];
+extern u8 D_00750053[];
+extern s16 D_24A598[4];
+extern u8 D_00750240[][4];
+extern u8 D_00750243[];
+extern s16 D_24A5D0[4];
+
 #endif

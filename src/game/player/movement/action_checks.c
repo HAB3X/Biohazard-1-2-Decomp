@@ -45,6 +45,7 @@
 #include "enums/condition.h"
 #include "enums/character.h"
 #include "enums/actor_type.h"
+#include "action_checks_decls.h"
 
 /* The standing step's checks: each starts its action (1 when it did). */
 
@@ -1320,23 +1321,24 @@ s32 Char_ChooseActionQuickTurning(DrawObjFull *o) {
     return 0;
 }
 
-/* NOT USED BY FILE 2: its own is not finished yet. */
 /* The confirm button's requests when the character may act: a reaction pending ends the checks; online, a request
    to a nearby character (Char_PickPlayerToHelp); a zone action
    (Char_DoZoneAction); a pick-up (action 1, step 0x16, or a message when pickUpAsked is 3); then a thing to open
    or push (actionAskedKind 1 starts step 0x36, 2 step 0x37, and the server is told). Returns 1 when one was taken.
-   File 2 has this function too (its assembly, not yet built from this C).
-   File 1 only. */
+   File 2 tests other status bits and does not look at health.
+   Both games. */
 s32 Char_CheckActionButton(DrawObjFull *o) {
     s32 a;
     u8 k;
 
-    if (o->status & 0x3E8) {
+    if (o->status & VER(0x3E8, 0x5E0)) {
         return 0;
     }
-    if (o->hp == 0) {
+#ifndef VERSION_F2
+    if (o->hp == 0) { /* File 2 does not look at health here */
         return 0;
     }
+#endif
     switch (o->motionKind) {   /* match: a switch gives the original's branch to the next instruction */
     case 0x1A:
         k = 0;
@@ -1346,7 +1348,7 @@ s32 Char_CheckActionButton(DrawObjFull *o) {
         break;
     }
     Char_TouchZones(o, k, 0);
-    if (o->status & 0x4000) {
+    if (o->status & VER(0x4000, 0x1000000)) {
         Char_TouchZones(o, 2, 0);
     }
     if (o->reactionPending != 0) {
@@ -1370,7 +1372,7 @@ s32 Char_CheckActionButton(DrawObjFull *o) {
         return 1;
     }
     if (o->type == ACTOR_TYPE_PLAYER) {
-        if (!(o->status & 0x80) && o->isNpc == 0) {
+        if (!(o->status & VER(0x80, 0x20)) && o->isNpc == 0) {
             switch (o->pickUpAsked) {
             case 1:
                 o->pickUpAsked = 0;
@@ -1396,13 +1398,13 @@ s32 Char_CheckActionButton(DrawObjFull *o) {
     }
     if (o->actionAsked == 1) {
         o->actionAsked = 0;
-        if (o->status & 0x88) {
+        if (o->status & VER(0x88, 0x28)) {
             return 0;
         }
         switch (o->actionAskedKind) {
         case 1:
             if (is_session_submode_1_or_2() == 0 &&
-                (s8)Grid_EntryHalfHeight(o->unkCB0, &o->actor) == 0) {
+                (s8)VER(Grid_EntryHalfHeight, Grid_GetHalfValue)(o->unkCB0, &o->actor) == 0) {
                 break;
             }
             Char_StartAction(o, 1, 0x36);
@@ -1412,7 +1414,7 @@ s32 Char_CheckActionButton(DrawObjFull *o) {
             break;
         case 2:
             if (is_session_submode_1_or_2() == 0 &&
-                (s8)Grid_ExitHalfHeight(&o->actor) == 0) {
+                (s8)VER(Grid_ExitHalfHeight, Grid_GetStandHeight)(&o->actor) == 0) {
                 break;
             }
             Char_StartAction(o, 1, 0x37);

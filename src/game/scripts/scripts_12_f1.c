@@ -25,6 +25,7 @@
 #include "shared_decls.h"
 #include "neptune_shark.h"
 #include "game_items_room_items_decls.h"
+#include "scripts_12_f1_decls.h"
 
 typedef struct {
     s8 v;
@@ -126,7 +127,7 @@ s32 script_op_set_all_actor_byte54d(u32 *args) {
     s32 i;
     u8 v = args[0];
 
-    for (i = 0; i < D_0023BE14; i++) {
+    for (i = 0; i < gCharacterCount; i++) {
         gPlayers[i].form = v;
     }
     return 0;
@@ -294,7 +295,7 @@ s32 Scr_RestartKind5ZoneFull(u32 *args) {
 
 /* script_op_if_any_player_out_of_game: room script command, if any player out of game.
    Room script command, condition any actor excluded predicate.
-   Script condition over the actors (gPlayers, D_0023BE14 of them): with the flag set it skips the false branch as
+   Script condition over the actors (gPlayers, gCharacterCount of them): with the flag set it skips the false branch as
    soon as one is out of the game; with the flag clear it skips unless one is.
    File 1 only. */
 s32 script_op_if_any_player_out_of_game(s32 *args) {
@@ -304,7 +305,7 @@ s32 script_op_if_any_player_out_of_game(s32 *args) {
     f = *args;
     gScriptIfDepth[D_0048BF51[0]]++;
     if (f != 0) {
-        for (i = 0; i < D_0023BE14; i++) {
+        for (i = 0; i < gCharacterCount; i++) {
             if (Char_IsOutOfGame(&gPlayers[i], 0) != 0) {
                 Script_SkipFalseIf();
                 return 2;
@@ -312,7 +313,7 @@ s32 script_op_if_any_player_out_of_game(s32 *args) {
         }
         return 0;
     }
-    for (i = 0; i < D_0023BE14; i++) {
+    for (i = 0; i < gCharacterCount; i++) {
         if (Char_IsOutOfGame(&gPlayers[i], 0) != 0) {
             return 0;
         }
@@ -345,7 +346,7 @@ s32 Scr_IfPlayerCountInRoom(u32 *args) {
     outOfGame = 0;
     gScriptIfDepth[D_0048BF51[0]]++;
     if (room == -1) {
-        if (expected == D_0023BE14) {
+        if (expected == gCharacterCount) {
             count = 1;
         }
     } else {
@@ -355,9 +356,9 @@ s32 Scr_IfPlayerCountInRoom(u32 *args) {
             outOfGame = 1;
         }
         if (expected == 6) {
-            expected = D_0023BE14;
+            expected = gCharacterCount;
         }
-        for (i = 0; i < D_0023BE14; i++) {
+        for (i = 0; i < gCharacterCount; i++) {
             p = &gPlayers[i];
             if (room == p->room) {
                 if ((u8)Char_IsOutOfGame(p, 0) == 0) {
@@ -593,6 +594,180 @@ void Scr_MotionStepSpawningFloorEffects(Thing *t) {
         if (D_0070958E[0] == (u16)t->layers[0].motion && !(t->layers[0].frame < 284.0f)) {
             t->act[3]++;
             t->shadowDef = D_00707D74[0];
+        }
+        break;
+    }
+}
+
+/* A scripted Thanatos's run of leaps: like func_006D2C90 it crouches, leaps up and comes down, but each time it comes
+   down on the next waypoint of its route (Enemy_StepToWaypoint, starting at a random one), and it leaps again 30
+   frames into each landing until its count of leaps (D_0023B3B8, 1 to 4 picked at random) runs out. Each landing
+   raises dust (0x81) and sets landed; the last ends the action (Enemy_RecoverFromHit) when its motion ends.
+   File 1 only. */
+void Thanatos_ScriptedLeapAlongRoute(Thing *t) {
+    LeapsView *v = (LeapsView *)t;
+    Mat44 m;
+    Vec3 dir;
+    Vec3 fwd;
+    s16 ang[4];
+    s16 ang2[4];
+
+    switch (t->act[2]) {
+    case 0xFF:
+        t->timer1 = D_0023B3B8[random_number(1) & 3];
+        v->step = random_number(1) & 0xF;
+        v->step++;
+        t->tellOthers = 0x57;
+        /* fall through */
+    case 0:
+        t->act[3] = 0;
+        if (D_0070951C[0] != (u16)t->layers[0].motion) {
+            t->act[2] = 2;
+            if (D_0070956A[0] != (u16)t->layers[0].motion) {
+                func_006D36F0(t, 0x11, 0, 0.0f, 10.0f);
+            }
+            fwd.x = 0.0f;
+            fwd.z = 15.0f;
+            fwd.y = 0.0f;
+            Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], &m);
+            flvecApplyMat33(&dir, &fwd, &m);
+            *(Vec3 *)v->vel = dir;
+            v->vel[1] = 150.0f;
+            v->accel[0] = 0.0f;
+            v->accel[1] = -5.0f;
+            v->accel[2] = 0.0f;
+            break;
+        }
+        t->act[2] = 1;
+        func_006D36F0(t, 5, 0, 0.0f, 5.0f);
+        t->parts[33] |= 1;
+        return;
+    case 1:
+        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
+            t->act[2]++;
+            func_006D36F0(t, 0x11, 0, 0.0f, 10.0f);
+            fwd.x = 0.0f;
+            fwd.z = 15.0f;
+            fwd.y = 0.0f;
+            Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], &m);
+            flvecApplyMat33(&dir, &fwd, &m);
+            *(Vec3 *)v->vel = dir;
+            v->vel[1] = 150.0f;
+            v->accel[0] = 0.0f;
+            v->accel[1] = -5.0f;
+            v->accel[2] = 0.0f;
+        }
+        return;
+    case 2:
+        Actor_AdvanceMotionTracks(t, 1.0f);
+        if (!(t->layers[0].frame < 36.0f)) {
+            t->act[2]++;
+            t->noHitTimer = 0xFF;
+            t->castsShadow = 0;
+        }
+        break;
+    case 3:
+        t->noFloor = 1;
+        t->moveFlags = 1;
+        t->noHitTimer = 0xFF;
+        Actor_AdvanceMotionTracks(t, 1.0f);
+        t->pos[1] += v->vel[1];
+        v->vel[1] += v->accel[1];
+        t->pos[0] += v->vel[0];
+        v->vel[0] += v->accel[0];
+        t->pos[2] += v->vel[2];
+        v->vel[2] += v->accel[2];
+        if (v->vel[1] < 0.0f) {
+            t->act[2]++;
+        }
+        break;
+    case 4:
+        t->noFloor = 1;
+        t->moveFlags = 1;
+        t->noHitTimer = 0xFF;
+        t->act[2]++;
+        D_0023C020 = ((RouteGoalView *)t)->goal.x - t->pos[0];
+        D_0023C01C = ((RouteGoalView *)t)->goal.z - t->pos[2];
+        D_0023C018 = Math_SafeSqrt(D_0023C020 * D_0023C020 + D_0023C01C * D_0023C01C);
+        t->timer0 = D_0023C018 / 1000.0f;
+        t->timer0 = t->timer0 / gFrameStep;
+        break;
+    case 5:
+        t->noFloor = 1;
+        t->moveFlags = 1;
+        t->noHitTimer = 0xFF;
+        if (--t->timer0 <= 0) {
+            t->act[2]++;
+            t->castsShadow = 1;
+            Enemy_PlayVariedSoundAtFrame(t->layers[0].frame, t, 0x33, 1, 1.0f);
+            if (t->act[3] < 2) {
+                t->act[3] = 0x63;
+                Enemy_StepToWaypoint(t);
+                Geom_PitchAndHeadingTo(ang, t->pos, D_0023C028->pos);
+                t->rot[1] = ang[1];
+            }
+        }
+        break;
+    case 6:
+        t->noFloor = 1;
+        t->moveFlags = 1;
+        t->noHitTimer = 0xFF;
+        t->pos[1] += v->vel[1];
+        v->vel[1] += v->accel[1];
+        if (t->pos[1] < t->floorY) {
+            if (--t->timer1 <= 0) {
+                t->act[2] = 8;
+            } else {
+                t->act[2]++;
+            }
+            t->pos[1] = t->floorY;
+            func_006D36F0(t, 0x12, 0, 0.0f, 10.0f);
+            Actor_ClearTrackRestartMarks(&t->actor);
+            flmatInit(&m);
+            Effect_SpawnWithCounter(0x81, &m, t->pos, 0);
+            v->landed = 1;
+        }
+        break;
+    case 7:
+        Actor_AdvanceMotionTracks(t, 1.0f);
+        if (!(t->layers[0].frame < 30.0f)) {
+            t->act[2] = 2;
+            t->act[3] = 0;
+            fwd.x = 0.0f;
+            fwd.z = 15.0f;
+            fwd.y = 0.0f;
+            Mtx_SetAngles(t->rot[0], t->rot[1], t->rot[2], &m);
+            flvecApplyMat33(&dir, &fwd, &m);
+            *(Vec3 *)v->vel = dir;
+            v->vel[1] = 150.0f;
+            v->accel[0] = 0.0f;
+            v->accel[1] = -5.0f;
+            v->accel[2] = 0.0f;
+            func_006D36F0(t, 0x11, 0, 20.0f, 16.0f);
+        }
+        break;
+    case 8:
+        if (Actor_AdvanceMotionTracks(t, 1.0f)) {
+            Enemy_RecoverFromHit(t);
+            return;
+        }
+        break;
+    }
+    switch (t->act[3]) {
+    case 0:
+        if (D_0070951C[0] != (u16)t->layers[0].motion && D_00709522[0] != (u16)t->layers[0].motion) {
+            t->act[3]++;
+            t->timer3 = random_number(1) & 0x7F;
+            t->timer3 = t->timer3 + 0x3F;
+            t->timer3 = t->timer3 & 0x7F;
+        }
+        break;
+    case 1:
+        if (--t->timer3 <= 0 && t->act[2] >= 4) {
+            t->act[3]++;
+            Enemy_StepToWaypoint(t);
+            Geom_PitchAndHeadingTo(ang2, t->pos, D_0023C028->pos);
+            t->rot[1] = ang2[1];
         }
         break;
     }

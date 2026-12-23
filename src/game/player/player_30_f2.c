@@ -66,7 +66,7 @@ extern void (*D_249AD8[2])(ActorD *);
 
 void func_005D9490(ActorD *a);
 void func_005D9440(ActorD *a);
-void func_0057CC60(ActorD *a, s16 motion, f32 start, f32 blend);
+void Enemy_StartMotionF2(ActorD *a, s16 motion, f32 start, f32 blend);
 
 /* A model's bones as Actor_GetPartPosition reads them: their pointers are at 0x820 of the actor's model, the position
    of each at 0x30. */
@@ -546,7 +546,7 @@ void Actor_ChangeMotionSlow(ActorD *a, s32 motion, f32 start) {
         if (motion == 0x10) {
             blend = 16.0f * gFrameStep;
         }
-        func_0057CC60(a, motion, start, blend);
+        Enemy_StartMotionF2(a, motion, start, blend);
         return;
     }
     Actor_AdvanceMotionTracks(a, 1.0f);
@@ -896,12 +896,12 @@ void func_00630BD0(ActorD *a) {
     s32 motion;
 
     if (a->act[0] == 4) {
-        func_0057CC60(a, 0x27, 0.0f, 0.0f);
+        Enemy_StartMotionF2(a, 0x27, 0.0f, 0.0f);
     } else if (a->act[0] == 5) {
-        func_0057CC60(a, 0, 0.0f, 0.0f);
+        Enemy_StartMotionF2(a, 0, 0.0f, 0.0f);
     } else {
         motion = a->act[3];
-        func_0057CC60(a, (s16)motion, 0.0f, 0.0f);
+        Enemy_StartMotionF2(a, (s16)motion, 0.0f, 0.0f);
     }
     Actor_SetTrackRestartMarks(a);
 }
@@ -985,7 +985,7 @@ s32 func_0063A6B0(ActorD *a, s32 x, f32 range) {
     s32 result = 0;
     u32 i;
 
-    for (i = 0; i < D_24AFCC; i++) {
+    for (i = 0; i < gCharacterCount; i++) {
         ActorD *e = &gPlayers[i];
 
         if (a->kind != e->kind) {
@@ -1008,7 +1008,7 @@ s32 func_0063A750(ActorD *a, s32 x, f32 range) {
     u32 i;
     ActorD *e;
 
-    for (i = 0; i < D_24AFCC; i++) {
+    for (i = 0; i < gCharacterCount; i++) {
         e = &gPlayers[i];
         if (a->kind != e->kind) {
             s32 hit = func_0063A470(a, e, &r, x);

@@ -4,7 +4,7 @@
 
 /* Actions. */
 EnemyStep D_0071CE80[11] = {
-    func_005EA340,
+    AlphaHunter_InitF2,
     AlphaHunter_RunMoveActionF2,
     (EnemyStep)AlphaHunter_RunAttackActionF2,
     (EnemyStep)AlphaHunter_RunHurtActionF2,

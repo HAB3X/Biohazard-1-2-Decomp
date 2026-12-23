@@ -106,6 +106,54 @@ void Enemy45_Idle(ActorD *a) {
     }
 }
 
+/* Action 1, the walk: walks its route at its speed until its timer runs out (then idles); once it notices a target it
+   waits a random time and goes to watch it, else walks on. As the alpha hunter's AlphaHunter_Roam, but it shows
+   itself and keeps to its route while it waits.
+   File 2 only. */
+void Enemy45_WalkRoute(ActorD *a) {
+    s16 left;
+    s16 wait;
+
+    a->visible = 1;
+    switch (a->act[2]) {
+    case 0:
+        a->act[2]++;
+        func_005E94F0(a, 1, 0);
+        Actor_SetTrackRestartMarks(a);
+        Enemy_UpdateRouteGoal((Thing *)a, 0, a->unkBB5);
+        break;
+    case 1:
+        left = a->timer1 - 1;
+        a->timer1 = left;
+        if (left <= 0) {
+            Enemy45_GoIdle(a);
+        } else {
+            Enemy_UpdateRouteGoal((Thing *)a, 1, a->unkBB5);
+            Enemy_TurnTowardPoint(a, a->unkC60, a->unkBF6);
+            if (Enemy_PickTarget(a, 0xFA) != 0) {
+                a->act[2]++;
+                a->timer0 = Enemy_RollWaitFrames(a->unkCA2);
+            }
+        }
+        Actor_AdvanceMotionTracks(a, gEnemySpeeds[a->unkBB8.byte[1]][0]);
+        break;
+    case 2:
+        wait = a->timer0 - 1;
+        a->timer0 = wait;
+        if (wait <= 0) {
+            if (Enemy_PickTarget(a, 0xFA) != 0) {
+                Enemy45_GoWatchTarget((Thing *)a);
+            } else {
+                a->act[2] = 1;
+            }
+        }
+        Enemy_UpdateRouteGoal((Thing *)a, 1, a->unkBB5);
+        Enemy_TurnTowardPoint(a, a->unkC60, a->unkBF6);
+        Actor_AdvanceMotionTracks(a, gEnemySpeeds[a->unkBB8.byte[1]][0]);
+        break;
+    }
+}
+
 /* Action 1, step 2: stands in motion 0, looking at its target, until its wait runs out; after 30 frames func_005E9800
    may end it sooner.
    File 2 only. */

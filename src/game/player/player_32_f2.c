@@ -949,8 +949,8 @@ void func_006F6B80(Thing *t) {
     gEnemySets[t->set].hiddenStep = 3;
 }
 
-/* Sends an enemy that has a target after it: action 1, substate 7, or func_006F6CE0's idle step while its interest in
-   that player is under 250 and no countdown runs.
+/* Sends an enemy that has a target after it: action 1, substate 7, or Enemy_PickNextIdleStep's idle step while its
+   interest in that player is under 250 and no countdown runs.
    File 2 only. */
 void Enemy_GoAfterTarget(Thing *t) {
     if (t->target == NULL) {
@@ -959,7 +959,7 @@ void Enemy_GoAfterTarget(Thing *t) {
     t->prevAct[0] = t->act[0];
     t->prevAct[1] = t->act[1];
     if (t->timer3 == 0 && t->interest[(u8)t->targetIsNpc][t->targetIndex] <= 249) {
-        func_006F6CE0(t);
+        Enemy_PickNextIdleStep(t);
         return;
     }
     t->nextStep = 7;

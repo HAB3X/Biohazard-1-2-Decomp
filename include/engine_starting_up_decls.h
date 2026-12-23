@@ -410,7 +410,7 @@ extern u8 D_00476DC5[]; /* per player: a pending reset (D_00470090 + 0x6D35) */
 extern s32 *D_00217084[]; /* gSoundFalloffTables[1] */
 s32 flPS2DmaInterrupt(s32 channel);
 s32 flPADInitialize(void);
-extern s32 D_0023BAA8;
+extern s32 gCurrentTexture;
 extern s32 gClays;
 
 #ifdef VERSION_F2

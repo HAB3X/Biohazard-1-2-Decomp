@@ -20,7 +20,7 @@ extern void (*jtbl_006D6280[])(Thing *t);
 u16 Enemy_GetBearingToPlayer(Thing *t, s8 p);
 s16 Enemy_RollWaitByDifficulty(Thing *t, u8 p);
 s32 select_actor_surface_variant_transition_from_target_geometry_candidate(Thing *t);
-void func_0057CC60(Thing *t, s16 motion, f32 start, f32 blend);
+void Enemy_StartMotionF2(Thing *t, s16 motion, f32 start, f32 blend);
 s32 func_00583150(Thing *t); /* File 2's own version of the surface variant selection */
 void GammaHunter_StartMoving(Thing *t);
 void GammaHunter_SetStepTimers(Thing *t);

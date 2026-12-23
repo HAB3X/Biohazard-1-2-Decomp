@@ -124,7 +124,7 @@ s32 Render_ApplyState(u8 cmd, u32 arg) {
         if (cmd == 4) {
             flReloadTexture(1, &v);
             Gs_SendTexRegisters(v);
-            D_0023BAA8 = v;
+            gCurrentTexture = v;
         }
         i = cmd - 4;
         (&flTextureStage)[i] = v;

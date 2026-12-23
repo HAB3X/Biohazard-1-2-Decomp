@@ -159,17 +159,17 @@ void Scenario_LoadAllResources(void) {
 
     gOptions.unk10[2] = 2;
     read_vblank_counter();
-    for (i = 0, obj = gPlayers; i < (s32)D_0023BE14; i++, obj++) {
+    for (i = 0, obj = gPlayers; i < (s32)gCharacterCount; i++, obj++) {
         load_voice_archive_slot(i, obj->character);
     }
     set_background_colour(0);
     Loading_ShowStatusOnce();
-    for (i = 0, obj = gPlayers; i < (s32)D_0023BE14; i++, obj++) {
+    for (i = 0, obj = gPlayers; i < (s32)gCharacterCount; i++, obj++) {
         obj->kind = i;
     }
     Effects_LoadTextureLists();
     Scenario_LoadPlayerAndRoomAssets();
-    for (i = 0, obj = gPlayers; i < (s32)D_0023BE14; i++, obj++) {
+    for (i = 0, obj = gPlayers; i < (s32)gCharacterCount; i++, obj++) {
         load_actor_weapon_sound_bank_sync(obj);
         load_actor_voice_bank_slot4_plus(obj);
     }
@@ -228,7 +228,7 @@ void Scenario_LoadPlayerAndRoomAssets(void) {
         ids = D_006D8630[mode];
         ids++;
     }
-    for (obj = gPlayers, i = 0; i < (s32)D_0023BE14; i++, obj++) {
+    for (obj = gPlayers, i = 0; i < (s32)gCharacterCount; i++, obj++) {
         CharModel_EnsureSlot(i, obj);
         if (gOptions.useArchives == 0 && Character_LoadDataBlock(obj, 0, obj->character) != 0) {
             Char_DataLoadHook(obj, obj->kind);
@@ -271,7 +271,7 @@ void Room_ReloadResources(void) {
     Script_StartIdleThreads();
     Room_LoadResourcesIfChanged(gOptions.scenario, gOptions.room, gOptions.roomVariant);
     refresh_spk_spm_resource_tables();
-    for (i = 0, obj = gPlayers; i < (s32)D_0023BE14; i++, obj++) {
+    for (i = 0, obj = gPlayers; i < (s32)gCharacterCount; i++, obj++) {
         CharModel_EnsureSlot(i, obj);
     }
     read_vblank_counter();
@@ -365,7 +365,7 @@ void Room_ClearForLeaving(void) {
 
     clear_text_queue_and_unregister();
     Effect_ReleaseMovie();
-    for (i = 0, o = gPlayers; i < (s32)D_0023BE14; i++, o++) {
+    for (i = 0, o = gPlayers; i < (s32)gCharacterCount; i++, o++) {
         o->visible = 0;
     }
     D_00470090[1] = 0;

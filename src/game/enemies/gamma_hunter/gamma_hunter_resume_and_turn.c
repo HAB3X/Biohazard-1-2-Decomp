@@ -17,7 +17,7 @@
 
 /* File 2's names for the same functions and data. */
 #ifdef VERSION_F2
-#define Enemy_StartMotion func_0057CC60
+#define Enemy_StartMotion Enemy_StartMotionF2
 #endif
 void Enemy_StartMotion(DrawObjFull *o, s16 motion, f32 start,
                                                                               f32 blend);

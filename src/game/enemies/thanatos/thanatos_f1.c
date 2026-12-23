@@ -26,6 +26,7 @@
 #include "enemy_splash.h"
 #include "hit_shapes_decls.h"
 #include "enums/act_thanatos.h"
+#include "thanatos_f1_decls.h"
 
 /* The next point of its route. */
 typedef struct {

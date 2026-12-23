@@ -45,6 +45,6 @@ typedef struct {
     s8 offset0[4];      /* 0x330: added to ambient[] */
 } Scene;                /* 0x334 */
 
-extern Scene D_00305FA0;
+extern Scene gSceneLights;
 
 #endif

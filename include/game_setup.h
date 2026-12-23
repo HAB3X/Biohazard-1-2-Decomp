@@ -27,7 +27,7 @@ void Players_FinishFaces(void);
 
 /* Functions and data of other parts that several of these files use. */
 extern DrawObjFull gPlayers[];
-extern u32 D_0023BE14;          /* how many players the game has */
+extern u32 gCharacterCount;          /* how many players the game has */
 void Players_AssignPads(void);
 void Players_ResetAllProgress(void);
 void Script_RunRoomRoutine1(void);

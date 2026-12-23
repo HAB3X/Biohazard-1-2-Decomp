@@ -10,7 +10,7 @@
 extern void *D_0023B31C[];
 extern s16 D_0023C034;
 extern u8 D_0048BF51[];
-extern u32 D_0048BFA0[];
+extern u32 gExtendedFlags[];
 extern void *D_00707D74[];
 extern s16 D_0070951C[];
 extern s16 D_0070958E[];
@@ -66,7 +66,7 @@ extern u32 D_007246B0[0x20]; /* the flags before */
 extern u32 D_007246F0[0x10];
 extern u32 D_00724530[3][0x20]; /* what each player's run set */
 extern u32 D_007243B0[3][0x20]; /* and cleared */
-extern u8 D_00708478[][4]; /* by character kind: the thread its player runs */
+extern u8 gPlayerScriptThreads[][4]; /* by character kind: the thread its player runs */
 /* The per-player flags: run as the scene (gScriptPlayerNo 0) a flag is all three players' (rows 1-3
 of D_0048ABD0, 0x10 words each; the second set from D_0048AC90), else the player's own. */
 extern u32 D_0048ABD0[][0x10];

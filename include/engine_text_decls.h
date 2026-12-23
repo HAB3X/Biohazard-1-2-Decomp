@@ -28,7 +28,7 @@ void func_001B2C80(void);
 s32 func_001B5ED0(void);
 void func_001B5EF0(void);
 void func_001B5F00(void);
-void func_001B5F10(void);
+void Font_DoNothing(void);
 void func_001B5F20(void);
 void func_001B5F30(void);
 char * func_001C1EC0(s32 n);

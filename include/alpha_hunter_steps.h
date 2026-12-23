@@ -79,7 +79,7 @@ void tick_actor_60f710_primary_seven_endpoint_or_point_selected_interaction_cand
 #else
 
 /* Actions. */
-void func_005EA340(Thing *t);
+void AlphaHunter_InitF2(Thing *t);
 void AlphaHunter_RunMoveActionF2(Thing *t);
 void AlphaHunter_RunAttackActionF2(ActorD *a);
 void AlphaHunter_RunHurtActionF2(ActorD *a);

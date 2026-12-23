@@ -233,7 +233,7 @@ void Variant_KeepOrPickMotion(Thing *t, s32 motion, f32 start) {
         if (t->act[0] == 1) {
             blend = 10.0f;
         }
-        func_0057CC60(t, motion, start, blend);
+        Enemy_StartMotionF2(t, motion, start, blend);
     } else {
         Actor_AdvanceMotionTracks(t, 1.0f);
     }

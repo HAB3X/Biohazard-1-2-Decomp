@@ -69,7 +69,7 @@ void report_item_transfer(DrawObjFull *o, s32 owner, s32 item) {
                 Log_EventRecordWithValues(0xB, gRoomItemId[(u8)item * 30], D_00476888[index * 0x10E0]);
             }
             if (is_locally_controlled_actor((DrawObjFull *)(gPlayers + (index - 1) * 0x10E0)) == 1) {
-                D_0038968E[0]++;
+                gItemsTakenCount[0]++;
                 Log_EventRecordWithValues(0xA, gRoomItemId[(u8)item * 30], o->character);
             }
         }

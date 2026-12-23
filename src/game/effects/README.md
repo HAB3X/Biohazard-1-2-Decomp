@@ -10,7 +10,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Folder | What it is | Functions in C |
 |---|---|---|
-| [pool/](pool) | Creating, linking and updating effects | 33 |
+| [pool/](pool) | Creating, linking and updating effects | 35 |
 
 ## Files here
 

@@ -81,7 +81,7 @@ void Task_CopyTargetAnchor(DrawObjFull *o);
 void Enemy_UpdatePlayerInterest(Thing *t, f32 c, s32 a, f32 d, s32 b);
 s32 Enemy_PickTarget(Thing *t, s32 range);
 #ifdef VERSION_F2
-void func_0057CC60(Thing *t, s16 motion, f32 start, f32 blend);
+void Enemy_StartMotionF2(Thing *t, s16 motion, f32 start, f32 blend);
 #else
 void Enemy_StartMotion(Thing *t, s16 motion, f32 start,
                                                                               f32 blend);

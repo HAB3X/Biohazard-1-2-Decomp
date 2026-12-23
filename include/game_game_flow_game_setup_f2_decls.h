@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-extern s32 D_24AFCC;
+extern u32 gCharacterCount;
 void func_005BEF00(void);
 void Item_ReloadRoom(void);
 void load_cockpit_pictures(void);

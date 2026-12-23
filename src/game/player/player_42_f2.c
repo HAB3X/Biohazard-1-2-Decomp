@@ -40,10 +40,10 @@ void Actor_UpdateByTable(Thing *t) {
    File 2 only. */
 void Actor_RestartMotion(Thing *t) {
     if (t->act[0] == 4 && t->act[1] == 4) {
-        func_0057CC60(t, 0x16, 350.0f, 0.0f);
+        Enemy_StartMotionF2(t, 0x16, 350.0f, 0.0f);
         Actor_SetTrackRestartMarks(t);
     } else {
-        func_0057CC60(t, 0, 0.0f, 0.0f);
+        Enemy_StartMotionF2(t, 0, 0.0f, 0.0f);
         Actor_SetTrackRestartMarks(t);
     }
 }

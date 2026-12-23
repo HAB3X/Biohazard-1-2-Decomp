@@ -9,8 +9,8 @@
 #include "netwk_lobby_screens.h"
 #include "chat_window_decls.h"
 
-/* The chat log, kept in the work memory (D_003065F4). */
-#define CHAT_LOG ((NetChatLog *)(D_003065F4[0] + BY_GAME(0xD7640, 0xC2100)))
+/* The chat log, kept in the work memory (gScreenWorkMem). */
+#define CHAT_LOG ((NetChatLog *)(gScreenWorkMem[0] + BY_GAME(0xD7640, 0xC2100)))
 
 /* Reads the scroll-down keys of the chat and message lists: down on the pad or the down arrow key gives 1 and the page
    down key gives 5; it repeats after 20 frames and then every 4.
@@ -125,7 +125,7 @@ void clear_chat_log(void) {
    kind 2 the message. A digit in the mark picks one of eight colours.
    File 1 JP/US + File 2 only. */
 void ChatLog_SetLineColour(s32 i, u8 kind) {
-    u8 *work = (u8 *)(D_003065F4[0] + BY_GAME(0xD7640, 0xC2100));
+    u8 *work = (u8 *)(gScreenWorkMem[0] + BY_GAME(0xD7640, 0xC2100));
     s32 c;                          /* match: held unmasked, each use takes its byte */
 
     switch (kind) {

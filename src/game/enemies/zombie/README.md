@@ -233,6 +233,7 @@ Drafts that do not match the game yet: `Zombie_WaitForEventThenLeave`.
 |---|---|
 | `Enemy45_Move` | Action 1, moving: keeps track of the players and runs the function of its current step |
 | `Enemy45_Idle` | Action 1, step 0: idles in motion 0 until its wait, counted in loops of the motion, runs out |
+| `Enemy45_WalkRoute` | Action 1, the walk: walks its route at its speed until its timer runs out (then idles); once it notices a target it waits a random time and goes to watch it, ... |
 | `Enemy45_StandAndWatch` | Action 1, step 2: stands in motion 0, looking at its target, until its wait runs out; after 30 frames func_005E9800 may end it sooner |
 | `Enemy45_WalkAfterTarget` | Action 1, step 3: goes after its target in motion 1, looking at it |
 | `Enemy45_HurryAfterTarget` | Action 1, step 4: goes after its target in motion 2, looking at it |
@@ -457,6 +458,7 @@ Drafts that do not match the game yet: `Identity_F32`, `Zombie_ChooseStepByHomeD
 | `Zombie_ChooseFollowRoute` | Puts the actor in action 1, step 0x17 |
 | `Zombie_ChooseChase` | Saves the actor's previous state and enters state 1 with parameter 4 |
 | `Zombie_PickStagger` | Picks the actor's next substate at random from one of two lists and plays a sound |
+| `Zombie_EnterHitReactionByKind` | Starts the hit reaction (action 3) after a hit, at the step that suits its kind and how hard it was hit; returns 1 for a hit on a kind 2 zombie, which also ... |
 | `Zombie_IsInHitStep` | Whether the actor is in action 3 at step 2, 3, 4, 5, 7 or 9 (File 2 numbers its steps one higher from step 5 on) |
 | `Zombie_IsDeadAndFlaggedB` | Tells whether the actor is out of health and its enemy set's byte 0x44 is 1 |
 | `reset_four_target_bytes_to_ff` | Sets the actor's four bytes at 0xCE4 to 0xFF |

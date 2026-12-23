@@ -428,7 +428,7 @@ s32 follow_first_ranked_room_route_recursive(DrawObjFull *obj, s32 id, SglPlace 
     s32 found;
     u8 c;
 
-    D_008A34C0[at] = 1;
+    gRouteSearchMarks[at] = 1;
     got = -1;
     found = got;
     for (; k < 1; k++) {
@@ -440,7 +440,7 @@ s32 follow_first_ranked_room_route_recursive(DrawObjFull *obj, s32 id, SglPlace 
         if (hop < 0) {
             continue;
         }
-        if (D_008A34C0[hop] != -1) {
+        if (gRouteSearchMarks[hop] != -1) {
             continue;
         }
         if (admit_single_room_node_edge(obj, at, hop, id) == 0) {
@@ -458,7 +458,7 @@ s32 follow_first_ranked_room_route_recursive(DrawObjFull *obj, s32 id, SglPlace 
             break;
         }
     }
-    D_008A34C0[at] = -1;
+    gRouteSearchMarks[at] = -1;
     if (depth == 1) {
         *next = got;
     }
@@ -496,8 +496,8 @@ s8 Route_PickCheapestHop(DrawObjFull *obj, s32 id, s32 from, s32 to, s8 *na, s8 
                 r = hop;
                 break;
             }
-            memset(D_008A34C0, 0xFF, 0x80);
-            D_008A34C0[from] = 1;
+            memset(gRouteSearchMarks, 0xFF, 0x80);
+            gRouteSearchMarks[from] = 1;
             d = search_neighbor_room_costs(obj, id, pl, hop, to, 1, &next, (u32)pl[from].cost[k]);
             if (!(best <= d)) {
                 r = hop;
@@ -538,13 +538,13 @@ f32 search_neighbor_room_costs(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s
     s32 n = 0;
     s32 got = -1;
 
-    D_008A34C0[at] = 1;
+    gRouteSearchMarks[at] = 1;
     for (k = 0; k < 4; k++) {
         hop = pl[at].next[k];
         if (hop < 0) {
             continue;
         }
-        if (D_008A34C0[hop] != -1) {
+        if (gRouteSearchMarks[hop] != -1) {
             continue;
         }
         if (admit_single_room_node_edge(obj, at, hop, id) == 0) {
@@ -563,7 +563,7 @@ f32 search_neighbor_room_costs(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s
             got = hop;
         }
     }
-    D_008A34C0[at] = -1;
+    gRouteSearchMarks[at] = -1;
     if (n == 0) {
         best = 10000;
     }
@@ -614,12 +614,12 @@ s8 select_room_route_from_four_rankeds(DrawObjFull *obj, s32 id, s32 from, s32 t
             }
             for (i = 0; i < 128; i++) {
                 if ((1 << obj->kind) & gPartnerRooms[id].seen[i]) {
-                    D_008A34C0[i] = 1;
+                    gRouteSearchMarks[i] = 1;
                 } else {
-                    D_008A34C0[i] = -1;
+                    gRouteSearchMarks[i] = -1;
                 }
             }
-            D_008A34C0[from] = 1;
+            gRouteSearchMarks[from] = 1;
             if (follow_first_ranked_room_route_recursive(obj, id, pl, hop, to, 1, &next, dist) != -1) {
                 nb2 = next;
                 r = hop;
@@ -656,7 +656,7 @@ s32 follow_ranked_room_route(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s32
     s32 found;
     u8 c;
 
-    D_008A34C0[at] = 1;
+    gRouteSearchMarks[at] = 1;
     got = -1;
     found = got;
     for (; k < 1; k++) {
@@ -668,7 +668,7 @@ s32 follow_ranked_room_route(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s32
         if (hop < 0) {
             continue;
         }
-        if (D_008A34C0[hop] != -1) {
+        if (gRouteSearchMarks[hop] != -1) {
             continue;
         }
         if (admit_single_room_node_edge(obj, at, hop, id) == 0) {
@@ -686,7 +686,7 @@ s32 follow_ranked_room_route(DrawObjFull *obj, s32 id, SglPlace *pl, s32 at, s32
             break;
         }
     }
-    D_008A34C0[at] = -1;
+    gRouteSearchMarks[at] = -1;
     if (depth == 1) {
         *next = got;
     }
@@ -733,12 +733,12 @@ s8 select_room_route_from_first_ranked(DrawObjFull *obj, s32 id, s32 from, s32 t
             }
             for (i = 0; i < 128; i++) {
                 if ((1 << obj->kind) & gPartnerRooms[id].seen[i]) {
-                    D_008A34C0[i] = 1;
+                    gRouteSearchMarks[i] = 1;
                 } else {
-                    D_008A34C0[i] = -1;
+                    gRouteSearchMarks[i] = -1;
                 }
             }
-            D_008A34C0[from] = 1;
+            gRouteSearchMarks[from] = 1;
             if (follow_ranked_room_route(obj, id, pl, hop, to, 1, &next, dist) != -1) {
                 nb2 = next;
                 r = hop;

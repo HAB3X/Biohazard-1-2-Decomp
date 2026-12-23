@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-extern u8 f2_D_0024B328;
+extern u8 gBrowserAwaitingAnswer;
 extern s8 D_0024B324;
 void text_token_expand(u8 *);
 

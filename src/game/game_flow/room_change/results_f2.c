@@ -184,6 +184,77 @@ void SaveNotice_Draw(void) {
     }
 }
 
+/* Phase 13 in session mode 1: loads the results files and pictures, shows the results screen and the save notice,
+   fades and goes on to phase 15. File 2 also logs event 0xD while unk2A is set and starts the second fade with 5.
+   File 2 only. */
+void GamePhase_ShowResultsOnline(void) {
+    switch (D_0023AAD0->step) {
+    case 0:
+        LevelFade_Stop();
+        Fade_ResetAll();
+        Backdrop_Init(0);
+        Letterbox_Start(1, 1);
+        TexCache_FreeAll();
+        if (D_0023AAD0->unk2A != 0) {
+            Log_EventRecordWithValues(0xD, 0, 0);
+        }
+        D_0023AAD0->step++;
+        break;
+    case 1:
+        ResultScreen_Init();
+        D_0023AAD0->step++;
+    case 2:
+        if (func_005D0FE0() != 0) {
+            D_0023AAD0->step++;
+            D_0023AAD0->step2 = 1;
+        }
+        break;
+    case 3:
+        if (--D_0023AAD0->step2 == 0) {
+            D_0023AAD0->step++;
+            D_0023AAD0->step2 = 1;
+        }
+        break;
+    case 4:
+        if (--D_0023AAD0->step2 == 0) {
+            SaveNotice_LoadPicture();
+            AreaFade_Start(0xA);
+            D_0023AAD0->step2 = 0xA;
+            D_0023AAD0->step++;
+        }
+        break;
+    case 5:
+        if (--D_0023AAD0->step2 == 0) {
+            Card_SetUpScreenF2(2, 5);
+            D_0023AAD0->step++;
+        }
+        SaveNotice_Draw();
+        break;
+    case 6:
+        if (SaveScreen_RunF2() == 0) {
+            D_0023AAD0->step++;
+            AreaFade_Start(9);
+            D_0023AAD0->step2 = 0xA;
+        }
+        SaveNotice_Draw();
+        break;
+    case 7:
+        if (--D_0023AAD0->step2 == 0) {
+            Fade_ResetAll();
+            SaveNotice_ReleasePicture();
+            D_0023AAD0->step2 = 0xA;
+            D_0023AAD0->step++;
+        } else {
+            SaveNotice_Draw();
+        }
+        break;
+    case 8:
+        GamePhase_Enter(GAME_PHASE_LEAVE_GAME);
+        break;
+    }
+}
+
+
 /* Decodes note `n` of the second text file (every byte inverted) into the note buffer and returns it.
    File 2 only. */
 char *ResultScreen_DecodeNote(s32 n) {

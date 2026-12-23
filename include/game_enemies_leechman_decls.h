@@ -7,7 +7,7 @@
 #include "object.h"
 #include "thing.h"
 
-extern f32 *D_006FC040[];
+extern f32 *gLeechmanRoomPoints[];
 s32 Leechman_IsRoomClosed(u8 flag, u16 room);
 extern s8 gRoomLeechmanPointCounts[];
 

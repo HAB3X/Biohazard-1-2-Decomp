@@ -51,7 +51,7 @@ void Browser_WaitForPage(void) {
         break;
     case -1:
         if (gBrowserWork->firstPage != 0
-            && memcmp(gBrowserState->url, D_005F2F60, strlen(D_005F2F60)) == 0) {
+            && memcmp(gBrowserState->url, gOwnPagePrefix, strlen(gOwnPagePrefix)) == 0) {
             To_QuitMain_Init(0);
             break;
         }

@@ -18,6 +18,7 @@
 #include "shared_decls.h"
 #include "game_items_room_items_types.h"
 #include "game_items_room_items_decls.h"
+#include "player_38_f2_decls.h"  /* ItemSlot_GetInfo */
 
 
 
@@ -145,6 +146,21 @@ ItemObj *ItemActor_Create(s32 id, s32 frame, void *x) {
     flmatInit(o->mat);
     func_005B1910(o, x);
     return o;
+}
+
+/* Points an item's thing at an item id: its update function, and its model's block set (File 1 finds the model's
+   root and copies its bone matrices instead).
+   File 2 only. */
+void rebind_room_item_to_id(ItemObj *o, u16 id) {
+    if (o != NULL) {
+        o->id = id;
+        o->update = D_006D5C30[ItemSlot_GetInfo(o->index)->unk14];
+        if (RoomModel_LoadBlockSet(o, id) >= 0) {
+            o->modelLoaded = 1;
+        } else {
+            o->modelLoaded = 0;
+        }
+    }
 }
 
 /* Clears the room's item tables for a new scene: the items, the item type and combination tables, the 0x81 default

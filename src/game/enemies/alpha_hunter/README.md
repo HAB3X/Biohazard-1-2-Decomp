@@ -64,6 +64,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 
 | Function | What it does |
 |---|---|
+| `AlphaHunter_InitF2` | Sets the alpha hunter up in File 2: as File 1's AlphaHunter_Init, but it starts off the floor and settles on it only when it starts idling, sets two more bytes ... |
 | `AlphaHunter_Roam` | Roaming step handler: step 0 starts motion 1 and picks a route goal |
 | `AlphaHunter_StandAndAimF2` | File 2's copy of AlphaHunter_StandAndAim: stands and aims at its target, and picks its next action when its timer runs out |
 | `AlphaHunter_ChaseTarget` | Action 1, step 3 |
@@ -208,9 +209,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 |---|---|
 | `AlphaHunter_GlideToSentPose` | Glides the actor to its stored position and yaw over 20 frames with motion 1 or 3, then restores its saved action and timers |
 
-### [hops_f1.c](hops_f1.c)
-
-**File 1 only.**
+### [hops.c](hops.c)
 
 | Function | What it does |
 |---|---|

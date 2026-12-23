@@ -1,6 +1,6 @@
 # File 1: functions that are left
 
-475 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+471 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -47,9 +47,8 @@ One folder or file per enemy, and what they share.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `Enemy_PickRandomWait` | `game` 006031E0 | 29 | [draft](../../src/game/enemies/targeting/targeting_angles.c#L33) | One of the eight waits in row of D\_006F7700 at random, in game frames (at least 1) |
 | `Enemy_DecayInterest` | `game` 006054B0 | 34 | [draft](../../src/game/enemies/targeting/targeting_f1.c#L99) | Lowers how well t knows a player (group 0) or NPC (group 1), by a step that shrinks as the divisor grows; it goes back to 0 when it leaves 0 to 0x1FFF. |
-| `Angle_TurnStepToward` | `game` 00603530 | 36 | [draft](../../src/game/enemies/targeting/targeting_angles.c#L48) | How far to turn from one angle towards another this time: limit, or a single unit once less than limit is left; 0 when they are equal |
+| `Angle_TurnStepToward` | `game` 00603530 | 36 | [draft](../../src/game/enemies/targeting/targeting_angles.c#L51) | How far to turn from one angle towards another this time: limit, or a single unit once less than limit is left; 0 when they are equal |
 | `Neptune_PickStartPosition` | `game` 0069A6E0 | 52 | [draft](../../src/game/enemies/neptune_shark/neptune_shark_hit_f1.c#L35) | Puts the shark at its start: level with the player in z, or at a random point along the pool two times in three, facing across the pool |
 | `Zombie_ChooseStepByHomeDistance` | `game` 00676E30 | 53 | [draft](../../src/game/enemies/zombie/zombie_choose_by_home_f1.c#L32) | Picks its next step by how far it is from home: idling when it is within its circle, going back home when it is outside it |
 | `Enemy_RollWaitByDifficulty` | `game` 00603260 | 77 | [draft](../../src/game/enemies/targeting/targeting_interest_and_waits.c#L51) | One of kind's eight waits at random, by the difficulty (D\_006F7740, in seconds), scaled by the percentage the weapon that hit t has in D\_006F79E0, in game frames (at least 1) |
@@ -87,8 +86,7 @@ One folder or file per enemy, and what they share.
 | `func_006BFE80` | `game` 006BFE80 | 232 | [thanatos_turn_and_wait_f1.c](../../src/game/enemies/thanatos/thanatos_turn_and_wait_f1.c) | Calls Enemy\_PickTarget, Nav\_NeighbourToward, Thanatos\_ChooseNext |
 | `probe_actor_61c3e0_forward_surface_transition_and_reposition_candidate` | `game` 005F11F0 | 234 | [licker_steps_f1.c](../../src/game/enemies/licker/licker_steps_f1.c) | Its name says: probe actor 61c3e0 forward surface transition and reposition |
 | `func_0062CF10` | `game` 0062CF10 | 236 | [scissortail_f1.c](../../src/game/enemies/scissortail/scissortail_f1.c) | Called by Char\_UpdateHeldItem. Calls Player\_StartVibration, construct\_positioned\_dual\_pool\_transient, dispatch\_nine\_contact\_effect\_styles\_and\_construct\_resource\_children\_candidate |
-| `func_006C0DA0` | `game` 006C0DA0 | 236 | [thanatos_attack_f1.c](../../src/game/enemies/thanatos/thanatos_attack_f1.c) | Calls Thanatos\_SetMotion, Enemy\_IsInView, Thanatos\_SetTurnToPoint |
-| `func_006BEE80` | `game` 006BEE80 | 238 | [thanatos_f1.c](../../src/game/enemies/thanatos/thanatos_f1.c) | Calls Enemy\_FindFirstPlayerInPlay, Thanatos\_Hide, Thanatos\_SetMotion |
+| `Thanatos_Init` | `game` 006BEE80 | 238 | [thanatos_f1.c](../../src/game/enemies/thanatos/thanatos_f1.c) | Its name says: Thanatos Init |
 | `func_00659040` | `game` 00659040 | 243 | [g_mutant_pattern_choice.c](../../src/game/enemies/g_mutant/g_mutant_pattern_choice.c) | Called by func\_00655B10. Calls Model\_SetPartRotation |
 | `func_00673DB0` | `game` 00673DB0 | 252 | [zombie_chase_and_grab_hold_f1.c](../../src/game/enemies/zombie/zombie_chase_and_grab_hold_f1.c) | Calls Actor\_RotateVector, Zone\_Trigger, Enemy\_EnterAction |
 | `func_00626880` | `game` 00626880 | 256 | [scissortail_dispatch.c](../../src/game/enemies/scissortail/scissortail_dispatch.c) | Calls Scissortail\_StartMotion, Actor\_AdvanceMotionTracks, Actor\_SetTrackRestartMarks |
@@ -240,7 +238,6 @@ Code whose place nobody has worked out yet.
 | `solve_two_link_model_constraint` | `game` 005A5380 | 239 | [draft](../../src/game/not_sorted_yet/model_bones_and_leg_chains.c#L143) | The chain's first bone: aims the two bones at the target (0xAC), bending at the middle by the cosine rule, or straight when it is out of reach; the up vector by mode (0 none, 1 in the parent's frame, ... |
 | `spawn_table_counted_directional_type19_effect_burst_candidate` | `game` 005ADE70 | 241 | [actor_bursts_and_glints.c](../../src/game/not_sorted_yet/actor_bursts_and_glints.c) | Its name says: spawn table counted directional type19 effect burst |
 | `create_type84_proxy` | `game` 00595710 | 243 | [draft](../../src/game/not_sorted_yet/trigger_zones.c#L347) | For a door zone (kind 0), makes a zone of kind 0x84: the same box in the door model's frame, with its two corners nearest the model's plane pushed half its depth out and the other two four depths in |
-| `func_006CBB10` | `game` 006CBB10 | 251 | [slot_slide_and_event_jobs_f1.c](../../src/game/not_sorted_yet/slot_slide_and_event_jobs_f1.c) | Calls Camera\_ForceRoomCamera, Actor\_QueueReaction, create\_callback\_task |
 | `Char_StepReadyWeapon` | `game` 00555210 | 256 | [draft](../../src/game/not_sorted_yet/not_sorted_yet_f1.c#L282) | The standing ready-weapon action of a player: takes the weapon out, starts the aim, the fire or the reload from the buttons, and counts down the repeat delay |
 | `spawn_category_selected_effect8f_and_seeded90_cloud_candidate` | `game` 005AF890 | 256 | [motions_shots_and_room_part_tasks.c](../../src/game/not_sorted_yet/motions_shots_and_room_part_tasks.c) | Its name says: spawn category selected effect8f and seeded90 cloud |
 | `Job_AskThreeChoicesThenReply` | `game` 00545050 | 266 | [draft](../../src/game/not_sorted_yet/room_jobs_f1.c#L183) | A job that asks a three-answer question |
@@ -252,7 +249,7 @@ Code whose place nobody has worked out yet.
 | `actor_action_three_secondary_dispatch` | `game` 005961F0 | 281 | [trigger_zones.c](../../src/game/not_sorted_yet/trigger_zones.c) | Its name says: actor action three secondary dispatch |
 | `select_actor_resource_pose_motion_and_secondary_channel_pair_candidate` | `game` 005A69B0 | 286 | [collision_and_npc_movement.c](../../src/game/not_sorted_yet/collision_and_npc_movement.c) | Its name says: select actor resource pose motion and secondary channel pair |
 | `query_owner_bound_angular_contact_volume_with_scene_length_clipping_candidate` | `game` 005AB3C0 | 286 | [contact_sweep_tracked_point.c](../../src/game/not_sorted_yet/contact_sweep_tracked_point.c) | Its name says: query owner bound angular contact volume with scene length clipping |
-| `Char_ApplyMotionRef` | `game` 005A4890 | 289 | [draft](../../src/game/not_sorted_yet/motions_shots_and_room_part_tasks.c#L1475) | Starts motion reference m on a character: sets its move per frame and the motions of its tracks |
+| `Char_ApplyMotionRef` | `game` 005A4890 | 289 | [draft](../../src/game/not_sorted_yet/motions_shots_and_room_part_tasks.c#L1510) | Starts motion reference m on a character: sets its move per frame and the motions of its tracks |
 | `func_005539F0` | `game` 005539F0 | 290 | [item_and_owner_effects.c](../../src/game/not_sorted_yet/item_and_owner_effects.c) | Called by Shot\_Update. Calls Coll\_GetFloorHeight, create\_shot, construct\_actor\_surface\_tagged\_orange |
 | `Zone_StartReactionOnTouch` | `game` 00594320 | 294 | [trigger_zones.c](../../src/game/not_sorted_yet/trigger_zones.c) | Its name says: Zone StartReactionOnTouch |
 | `func_005534E0` | `game` 005534E0 | 299 | [pose_works_rise_and_fall.c](../../src/game/not_sorted_yet/pose_works_rise_and_fall.c) | Called by Shot\_Update. Calls Sound\_StartFromBank, Actor\_AddRotatedVelocity, Coll\_GetFloorHeight |
@@ -311,7 +308,7 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 | `func_00558440` | `game` 00558440 | 118 | [player_4.c](../../src/game/player/player_4.c) | Called by initialize\_numeric\_action27\_contact. Calls Grid\_ShortenSegment |
 | `Char_GetStepTo` | `game` 00631F60 | 118 | [draft](../../src/game/player/player.c#L1407) | Gives the per-frame step from the actor's position to a target over a number of frames; a target more than 500 away is jumped to first |
 | `send_local_player_actor_full_or_auxiliary_state_event_candidate` | `game` 0064CF50 | 124 | [player_3.c](../../src/game/player/player_3.c) | Its name says: send local player actor full or auxiliary state event |
-| `Char_DoZoneAction` | `game` 0061D7A0 | 126 | [draft](../../src/game/player/movement/action_checks.c#L420) | Does the action of a door or zone the character asked for (doorPending, doorAction): starts the step that D\_006DD9B0 gives for it (while a status flag is set only some actions are allowed) |
+| `Char_DoZoneAction` | `game` 0061D7A0 | 126 | [draft](../../src/game/player/movement/action_checks.c#L421) | Does the action of a door or zone the character asked for (doorPending, doorAction): starts the step that D\_006DD9B0 gives for it (while a status flag is set only some actions are allowed) |
 | `Claim_SendChanges` | `game` 0064F8C0 | 129 | [draft](../../src/game/player/player_4.c#L843) | Once a frame: sends the marks' changes (and the queued 5-byte messages) to the others |
 | `align_states8e_8f` | `game` 005FAD10 | 130 | [draft](../../src/game/player/push_and_scripted/push_and_scripted_tilt_and_turn.c#L263) | Walks to the door spot, then plays the motion for the alignment and starts the next state |
 | `compose_related_actor_pair_node0d_pose_correction_from_timer_candidate` | `game` 006012C0 | 153 | [push_and_scripted.c](../../src/game/player/push_and_scripted/push_and_scripted.c) | Its name says: compose related actor pair node0d pose correction from timer |
@@ -382,7 +379,7 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 | `Char_StepPickUp` | `game` 0063B470 | 526 | [draft](../../src/game/player/player.c#L4471) | Action 1/0x16: picking up item unkC7A (Char\_StartPickUp): (0-2) the motion for its height (or a carried one's), (3) until the frame it's taken, then asks for it (online: the server answers in unkB34, ... |
 | `enter_reciprocal_actor_pair_control_with_alignment_and_dual_motion_candidate` | `game` 005FB660 | 581 | [play_visual_descriptors_f1.c](../../src/game/player/push_and_scripted/play_visual_descriptors_f1.c) | Its name says: enter reciprocal actor pair control with alignment and dual motion |
 | `Char_StepToDoorSpot` | `game` 0063C1B0 | 583 | [draft](../../src/game/player/player.c#L4845) | Getting o to the spot (unkC34) and heading (unkC4C) before a door's motion (how: 0 walking, 1 ..., 2 / 3 other motions): turning on the spot if it's near (0xF2: in unk12 frames), else turning towards ... |
-| `Char_SendUpdate` | `game` 0064C620 | 585 | [draft](../../src/game/player/player_action_30_descriptors.c#L560) | not matching: File 1: 553 instructions differ (original: 585), File 2: 722 instructions differ (original: 646) |
+| `Char_SendUpdate` | `game` 0064C620 | 585 | [draft](../../src/game/player/player_action_30_descriptors.c#L658) | not matching: File 1: 553 instructions differ (original: 585), File 2: 722 instructions differ (original: 646) |
 | `func_00596850` | `game` 00596850 | 687 | [hurt_die_without_motion.c](../../src/game/player/hurt/hurt_die_without_motion.c) | Called by actor\_action\_three\_secondary\_dispatch, hurt\_three\_forwards\_to\_ballistic, hurt\_three\_second\_forwards\_to\_ballistic. Calls Char\_TakeMotionChange, Char\_SaveStart, ... |
 | `rebuild_target_distance_bearing_admission_caches_and_sorted_lists_candidate` | `game` 006A3B60 | 711 | [draft](../../src/game/player/player_11.c#L491) | not matching: File 1: 510 instructions differ (original: 711), File 2: 539 instructions differ (original: 716) |
 | `select_actor_numeric_locomotion_substate_from_target_delta_candidate` | `game` 006321D0 | 746 | [player.c](../../src/game/player/player.c) | Its name says: select actor numeric locomotion substate from target delta |
@@ -435,7 +432,6 @@ The scripts that run a room's events.
 | `func_006D03B0` | `game` 006D03B0 | 289 | [scripts_2.c](../../src/game/scripts/scripts_2.c) | Calls Enemy\_PickTarget, or\_primary\_motion\_track\_flags\_82, Actor\_AdvanceMotionTracks |
 | `func_006D25A0` | `game` 006D25A0 | 354 | [scripts_f1.c](../../src/game/scripts/scripts_f1.c) | Calls Enemy\_IsInView, Actor\_ClearTrackRestartMarks, or\_primary\_motion\_track\_flags\_82 |
 | `func_006D2C90` | `game` 006D2C90 | 417 | [scripts_2.c](../../src/game/scripts/scripts_2.c) | Calls Actor\_AdvanceMotionTracks, Enemy\_PlayVariedSoundAtFrame, Actor\_ClearTrackRestartMarks |
-| `func_006D1880` | `game` 006D1880 | 464 | [scripts_12_f1.c](../../src/game/scripts/scripts_12_f1.c) | Calls Actor\_AdvanceMotionTracks, Enemy\_PlayVariedSoundAtFrame, Enemy\_StepToWaypoint |
 
 ## Game: talk
 
