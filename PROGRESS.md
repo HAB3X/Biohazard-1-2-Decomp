@@ -8,8 +8,8 @@ partly decompiled; its code is reproduced as it is, with nothing bypassed or cha
 <!-- progress -->
 | Game | Functions | Hand-written | Matching | Left |
 |---|---|---|---|---|
-| File 1 | 14,646 | 156 | 14,010 (96.7%) | 480 |
-| File 2 | 15,624 | 160 | 14,295 (92.4%) | 1,169 |
+| File 1 | 14,646 | 156 | 14,011 (96.7%) | 479 |
+| File 2 | 15,624 | 160 | 14,296 (92.4%) | 1,168 |
 
 Hand-written functions were never C (Sony's kernel call stubs, kernel-register routines, the start code).
 They're counted apart: percentages are of the other functions, so 100% can be reached.
@@ -18,7 +18,7 @@ They're counted apart: percentages are of the other functions, so 100% can be re
 
 | Part | Contents | File 1 matching | File 1 left | File 2 matching | File 2 left | Hand-written (File 1 / File 2) |
 |---|---|---|---|---|---|---|
-| main | engine, sound, video, system libraries | 5,137 / 5,205 (98.7%) | 68 | 5,226 / 5,297 (98.7%) | 71 | 156 / 160 |
+| main | engine, sound, video, system libraries | 5,138 / 5,205 (98.7%) | 67 | 5,227 / 5,297 (98.7%) | 70 | 156 / 160 |
 | game | gameplay: enemies, items, scenarios | 4,197 / 4,559 (92.1%) | 362 | 4,219 / 5,254 (80.3%) | 1,035 | 0 / 0 |
 | netwk | online lobby and networking | 2,364 / 2,386 (99.1%) | 22 | 2,371 / 2,396 (99.0%) | 25 | 0 / 0 |
 | nethttp | HTTPS library | 1,547 / 1,552 (99.7%) | 5 | 1,547 / 1,552 (99.7%) | 5 | 0 / 0 |
@@ -33,7 +33,7 @@ They're counted apart: percentages are of the other functions, so 100% can be re
 
 | Kind | File 1 matching | File 1 left | File 2 matching | File 2 left | Hand-written (File 1 / File 2) |
 |---|---|---|---|---|---|
-| Capcom game code | 8,898 / 9,320 (95.5%) | 422 | 9,100 / 10,203 (89.2%) | 1,103 | 2 / 4 |
+| Capcom game code | 8,899 / 9,320 (95.5%) | 421 | 9,101 / 10,203 (89.2%) | 1,102 | 2 / 4 |
 | CRI ADX and Sofdec | 2,860 / 2,892 (98.9%) | 32 | 2,862 / 2,895 (98.9%) | 33 | 0 / 0 |
 | HTTPS library | 1,547 / 1,552 (99.7%) | 5 | 1,547 / 1,552 (99.7%) | 5 | 0 / 0 |
 | Sony runtime libraries | 642 / 662 (97.0%) | 20 | 640 / 660 (97.0%) | 20 | 154 / 156 |

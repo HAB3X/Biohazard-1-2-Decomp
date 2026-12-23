@@ -4571,7 +4571,13 @@ void setup_choice_rank_elements(RankWork *w) {
 
 #ifdef NON_MATCHING /* fill_wheel_pictures: File 2 demo: the game reads D_00308076 inside the loop; plain C reads it
    once before the loop (82 words off from there). Only a volatile cast kept it in the loop; a signed-char view (1 word
-   off) and a sized extern (2 off) came close */
+   off) and a sized extern (2 off) came close.
+   2026-12-24 (layouts): at compiler 3.0 (3.0-011126) the read stays in the loop, and this body matches exactly
+   with the declarations n, d, end, first, i, e, k and the hiding loop as a do-while over a block-local j
+   (api-run/rewrite/scratch/layouts/drafts/fill_wheel_pictures_f2_at_3.0_oneloop.c). It still needs the one-pass
+   `while (e->visible = 0, 1)` wrapper the audit refused; without it, 8 aligned differences (78 words for 82: the
+   original jumps to the end, clears element 9's visible flag there and jumps back into the loop). So: own file at
+   3.0 once that loop shape has an accepted form. */
 /* Fills the wheel's pictures, elements 9 on, from two entries before the picked one around to it, and
    the one in the middle (element 19); hides elements 0-8.
    File 2 only. */

@@ -754,15 +754,20 @@ extern Material gMaterials[];
 /* Reads the model's picture sets from data (a count, then from 0x10 one 8-byte record a set: id, part, number of
    materials, offset of the colours): makes a copy of each listed material with the set's two colours. */
 #ifdef NON_MATCHING
-/* 84 words differ: the original keeps data on the stack and &D_39B740 in a saved register.
+/* 24 aligned differences (was 73): the slot's ids and buf through a Slot1468 pointer to D_39B740 (the original keeps
+   that address in s5 and reaches the picture sets absolutely), declarations in this order (a climb). Left: the
+   original keeps data on the stack and &mats[i][j] in fp; here data stays in s5 and &mats[i][j] is spilled (137 words
+   for 135). Optimiser switches (one or two at a time), a row pointer local and an id pointer local: no better.
    File 2 only. */
 void load_model_picture_sets(u8 *data) {
     u8 *rec;
-    f32 *col;
     Material *m;
     s32 i;
     s32 j;
+    f32 *col;
+    Slot1468 *slot;
 
+    slot = (Slot1468 *)&D_39B740;
     D_39B740.nsets = *(u32 *)data;
     rec = data + 0x10;
     for (i = 0; i < D_39B740.nsets; rec += 8, i++) {
@@ -774,7 +779,7 @@ void load_model_picture_sets(u8 *data) {
             for (j = 0; j < D_39B740.sets[i].n; j++, col += 8) {
                 D_39B740.mats[i][j] = take_material_slot();
                 m = &gMaterials[D_39B740.mats[i][j]];
-                *m = gMaterials[((Slot1468 *)&D_39B740)->ids[*(s32 *)(((Slot1468 *)&D_39B740)->buf
+                *m = gMaterials[slot->ids[*(s32 *)(slot->buf
                         + D_39B740.sets[i].mat * 0x98 + j * 4 + 8)]];
                 m->col1[0] = col[0];
                 m->col1[1] = col[1];

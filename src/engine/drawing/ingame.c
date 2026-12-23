@@ -1623,7 +1623,7 @@ extern f32 D_00239E0C;          /* what a zero height counts as */
 extern u8 flPS2VIEWPROJ[];
 extern f32 D_0035C880[4][4];    /* the shadow matrix */
 extern f32 D_0035D310[4][4];    /* the part's bone */
-void func_00347D60(ShadowPoint *p);
+s32 func_00347D60(ShadowPoint *p);
 void sceVu0DropShadowMatrix(f32 sm[4][4], f32 lv[4], f32 a, f32 b, f32 c, s32 mode);
 
 /* Draws o's drop shadow from its model's parts; always 1.
@@ -1675,9 +1675,155 @@ s32 draw_drop_shadow(DrawObjFull *o) {
     return 1;
 }
 
-/* func_00347D60 (the shadow volume of one strip) is still assembly; its first draft is in
-   api-run/rewrite/scratch/ng-rest/drafts/func_00347D60.c (83 aligned differences at
-   optimisation level 4). */
+#ifdef NON_MATCHING /* First draft (ng-rest, from m2c): 575 of 581 instructions, 83 aligned differences
+   at optimisation level 4 (129 at 3). Left: the cull flag D_0023BCD8 is read again after its store in the original;
+   the far value and the screen tests (`>= 0x10000` through $at) sit in other registers. D_0035D150 holds the
+   24 points in view space here. */
+#include "shadow_volume.h"
+
+#pragma push
+/* match: level 4 is this draft's closest (83 aligned differences; 129 at level 3). */
+#pragma optimization_level 4
+/* Draws the shadow volume of one strip of 13 points (four on the bottom ring, four on the top ring, four side
+   normals, the centre): picks the silhouette from the sides that face the light, drops each of its points onto the
+   floor with the shadow matrix, and returns 0 (drawing nothing) when a point is behind the camera or off the screen.
+   Else it sends the volume's sides as triangle strips and the caps as triangles, switching the blend between the
+   front and back faces, and returns 1.
+   Both games. */
+s32 func_00347D60(ShadowPoint *p) {
+    s32 i;
+    s32 bits;
+    s32 far;
+    u32 n;
+    s8 *list;
+    s8 *caps;
+    s32 v[4][4];
+    s8 k;
+    u8 back;
+
+    far = -2;
+    for (i = 0; i < 4; i++) {
+        D_0035C840[i][0] = p[i + 8].v[0];
+        D_0035C840[i][1] = p[i + 8].v[1];
+        D_0035C840[i][2] = p[i + 8].v[2];
+        D_0035C840[i][3] = 0.0f;
+    }
+    D_0035D2D0[0] = p[12].v[0];
+    D_0035D2D0[1] = p[12].v[1];
+    D_0035D2D0[2] = p[12].v[2];
+    D_0035D2D0[3] = 0.0f;
+    sceVu0MulMatrix(D_0035C840, D_0035D310, D_0035C840);
+    sceVu0ApplyMatrix(D_0035D2D0, D_0035D310, D_0035D2D0);
+    bits = 0;
+    for (i = 0; i < 4; i++) {
+        bits *= 2;
+        if (sceVu0InnerProduct(D_0035C840[3 - i], D_0035C8C0) > 0.0f) {
+            bits++;
+        }
+    }
+    if (sceVu0InnerProduct(D_0035D2D0, D_0035C8C0) > 0.0f) {
+        list = D_00358D80[bits].lit;
+    } else {
+        list = D_00358D80[bits].unlit;
+    }
+    caps = D_00358D80[bits].caps;
+    n = D_00358D80[bits].count;
+    for (i = 0; i < n; i++) {
+        D_0035D2E0[0] = p[*list].v[0];
+        D_0035D2E0[1] = p[*list].v[1];
+        D_0035D2E0[2] = p[*list++].v[2];
+        D_0035D2E0[3] = 1.0f;
+        sceVu0ApplyMatrix(D_0035CB50[i], D_0035D310, D_0035D2E0);
+        sceVu0ApplyMatrix(D_0035C9D0[i], D_0035C880, D_0035CB50[i]);
+        sceVu0ApplyMatrix(((f32 (*)[4])D_0035D150)[i], (f32 (*)[4])D_0023BD10, D_0035CB50[i]);
+        sceVu0ApplyMatrix(D_0035CE50[i], (f32 (*)[4])D_0023BD10, D_0035C9D0[i]);
+        if (far < ((f32 (*)[4])D_0035D150)[i][2]) {
+            far = ((f32 (*)[4])D_0035D150)[i][2];
+        }
+        if (far < D_0035CE50[i][2]) {
+            far = D_0035CE50[i][2];
+        }
+    }
+    if (far > -2.0f) {
+        return 0;
+    }
+    for (i = 0; i < n; i++) {
+        sceVu0RotTransPers(D_0035CFD0[i], (f32 (*)[4])D_0023BD00, ((f32 (*)[4])D_0035D150)[i], 1);
+        sceVu0RotTransPers(D_0035CCD0[i], (f32 (*)[4])D_0023BD00, D_0035CE50[i], 1);
+        if (D_0035CFD0[i][0] < 0 || D_0035CFD0[i][0] >= 0x10000) {
+            return 0;
+        }
+        if (D_0035CFD0[i][1] < 0 || D_0035CFD0[i][1] >= 0x10000) {
+            return 0;
+        }
+        if (D_0035CCD0[i][0] < 0 || D_0035CCD0[i][0] >= 0x10000) {
+            return 0;
+        }
+        if (D_0035CCD0[i][1] < 0 || D_0035CCD0[i][1] >= 0x10000) {
+            return 0;
+        }
+    }
+    for (i = 0; i < n; i += 2) {
+        v[0][0] = D_0035CFD0[i][0];
+        v[0][1] = D_0035CFD0[i][1];
+        v[0][2] = D_0035CFD0[i][2];
+        v[0][3] = D_0035CFD0[i][3];
+        v[1][0] = D_0035CCD0[i][0];
+        v[1][1] = D_0035CCD0[i][1];
+        v[1][2] = D_0035CCD0[i][2];
+        v[1][3] = D_0035CCD0[i][3];
+        v[2][0] = D_0035CFD0[i + 1][0];
+        v[2][1] = D_0035CFD0[i + 1][1];
+        v[2][2] = D_0035CFD0[i + 1][2];
+        v[2][3] = D_0035CFD0[i + 1][3];
+        v[3][0] = D_0035CCD0[i + 1][0];
+        v[3][1] = D_0035CCD0[i + 1][1];
+        v[3][2] = D_0035CCD0[i + 1][2];
+        v[3][3] = D_0035CCD0[i + 1][3];
+        back = (v[0][0] - v[1][0]) * (v[0][1] - v[2][1]) - (v[0][1] - v[1][1]) * (v[0][0] - v[2][0]) < 0;
+        PutGsReg(0x44, 0);                  /* PRIM: triangle strip */
+        if (D_0023BCD8 != back) {
+            D_0023BCD8 = back;
+            if (D_0023BCD8 != 0) {
+                PutGsReg(0x68 | ((u64)0x80 << 32), 0x42);   /* ALPHA_1 */
+                PutGsReg(0x383838, 1);                      /* RGBAQ */
+            } else {
+                PutGsReg(0xA1 | ((u64)0x80 << 32), 0x42);
+                PutGsReg(0x383838, 1);
+            }
+        }
+        PutGsReg(v[0][0] | ((u64)v[0][1] << 16) | ((u64)v[0][2] << 32) | ((u64)0x80000000 << 32), 4); /* XYZF2 */
+        PutGsReg(v[1][0] | ((u64)v[1][1] << 16) | ((u64)v[1][2] << 32) | ((u64)0x80000000 << 32), 4);
+        PutGsReg(v[2][0] | ((u64)v[2][1] << 16) | ((u64)v[2][2] << 32) | ((u64)0x80000000 << 32), 4);
+        PutGsReg(v[3][0] | ((u64)v[3][1] << 16) | ((u64)v[3][2] << 32) | ((u64)0x80000000 << 32), 4);
+    }
+    PutGsReg(0x43, 0);                      /* PRIM: triangles */
+    n = *caps++;
+    for (i = 0; i < n; i++) {
+        for (k = 0; k < 3; k++) {
+            v[k][0] = D_0035CFD0[*caps][0];
+            v[k][1] = D_0035CFD0[*caps][1];
+            v[k][2] = D_0035CFD0[*caps++][2];
+        }
+        back = (v[0][0] - v[1][0]) * (v[0][1] - v[2][1]) - (v[0][1] - v[1][1]) * (v[0][0] - v[2][0]) < 0;
+        if (D_0023BCD8 != back) {
+            D_0023BCD8 = back;
+            if (D_0023BCD8 != 0) {
+                PutGsReg(0x68 | ((u64)0x80 << 32), 0x42);
+                PutGsReg(0x383838, 1);
+            } else {
+                PutGsReg(0xA1 | ((u64)0x80 << 32), 0x42);
+                PutGsReg(0x383838, 1);
+            }
+        }
+        for (k = 0; k < 3; k++) {
+            PutGsReg(v[k][0] | ((u64)v[k][1] << 16) | ((u64)v[k][2] << 32) | ((u64)0x80000000 << 32), 4);
+        }
+    }
+    return 1;
+}
+#pragma pop
+#endif
 
 /* The renderer's defaults for models.
    Both games. */

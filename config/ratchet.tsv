@@ -4,7 +4,7 @@ include	0	0	0	4	6	1	0	0	0	215	0	0	0	0	0	60	0	0	0	0
 include:f1	0	0	0	0	0	0	0	0	0	5	0	0	0	0	0	0	0	0	0	0
 include:f2	0	0	0	0	4	0	0	0	0	10	0	0	0	0	0	0	0	0	0	0
 src/engine/controllers_and_keyboard	0	0	0	0	9	58	0	0	0	8	0	1	0	0	30	2	0	0	0	0
-src/engine/drawing	0	0	0	12	122	164	0	0	0	19	0	0	0	0	93	0	0	1	0	0
+src/engine/drawing	0	0	0	12	122	245	0	0	0	19	0	0	0	0	92	0	0	1	0	0
 src/engine/drawing:f2	0	0	0	0	11	21	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 src/engine/files_and_disc	0	0	0	4	32	33	0	0	0	5	0	0	0	0	162	0	0	0	0	0
 src/engine/maths	0	0	0	0	4	12	0	0	0	1	0	0	0	0	7	0	0	0	0	0
@@ -12,7 +12,7 @@ src/engine/maths:f2	0	0	0	0	3	8	0	0	0	0	0	0	0	0	0	1	0	0	0	0
 src/engine/memory	0	0	0	0	0	1	0	0	0	0	0	0	0	0	2	0	0	0	0	0
 src/engine/memory_cards	0	0	0	4	2	3	0	0	0	8	0	0	0	0	0	0	0	0	0	0
 src/engine/memory_cards:f2	0	0	0	0	0	1	0	0	0	0	0	0	0	0	1	0	0	0	0	0
-src/engine/models_and_animation	0	0	0	38	108	219	0	7	0	22	0	0	0	0	108	11	0	2	0	0
+src/engine/models_and_animation	0	0	0	38	108	218	0	7	0	22	0	0	0	0	108	11	0	2	0	0
 src/engine/models_and_animation:f2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0
 src/engine/movies	0	0	0	2	12	123	0	0	0	1	0	0	0	0	49	1	0	2	0	0
 src/engine/movies:f2	0	0	0	0	3	18	0	0	0	0	0	0	0	0	1	0	0	0	0	0

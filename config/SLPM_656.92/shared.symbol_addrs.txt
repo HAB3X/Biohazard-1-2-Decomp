@@ -7364,6 +7364,12 @@ D_00238140 = 0x00247420;
 D_00238148 = 0x00247428;
 D_00238150 = 0x00247430;
 D_00238170 = 0x00247450;
+D_00238230 = 0x00247560;
+D_00238250 = 0x00247580;
+D_00238270 = 0x002475A0;
+D_00238290 = 0x002475C0;
+D_002382B0 = 0x002475E0;
+D_002382C0 = 0x002475F0;
 D_002382D0 = 0x00247600;
 D_002382E0 = 0x00247610;
 D_00238300 = 0x00247630;
@@ -9928,3 +9934,10 @@ Vec3_Add = 0x003434F0; // type:func
 Geom_HeadingTo = 0x00349ED0; // type:func
 // src: BEHAVIOUR the 64 NPC records (NpcRecord[0x40]): the NPC code reads and writes each record's model, state and flags by NPC index
 gNpcRecords = 0x00362C70;
+// src: BEHAVIOUR load_room_effects: the room effects' block, its folder name and its three tables (File 1's names)
+D_0023A0F8 = 0x00249644;
+D_0036397C = 0x003650FC;
+D_00363910 = 0x00365090;
+D_003632F0 = 0x00364A70;
+D_00363310 = 0x00364A90;
+D_0037B9B0 = 0x00380130;
