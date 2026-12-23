@@ -6318,8 +6318,6 @@ hive_play_height_sound = 0x006A3580; // type:func
 hive_play_ambient_sound = 0x006A3770; // type:func guess
 // src: BEHAVIOUR BEHAVIOUR: slides the door's model along x in two moves and tells its parent task after each (review-39)
 task_slide_door_slot_in_two_moves = 0x006A3850; // type:func
-// src: COMMUNITY unverified community label (probable)
-rebuild_target_distance_bearing_admission_caches_and_sorted_lists_candidate = 0x006A3B60; // type:func
 // src: BEHAVIOUR player_npc_pool.c sets n->update to it for NPC model 0x67; it switches on n->state
 Npc67_Update = 0x006A4700; // type:func
 // src: BEHAVIOUR state 0 of the NPC model 0x67 update (player_npc_pool.c assigns it to n->update for that model)
@@ -9426,3 +9424,21 @@ gItemActionLists = 0x006FE520;
 gItemsCombined = 0x0048C000;
 // src: BEHAVIOUR runs the step of the item box (gUiScreen->step): actions, combining, swapping, storing
 ItemMenu_RunBox = 0x006B0A40; // type:func
+// src: BEHAVIOUR fills gCharRelations, gPlayerRelations and gNpcRelations and the lists sorted by distance
+Rel_UpdateAll = 0x006A3B60; // type:func
+// src: BEHAVIOUR Rel_UpdateAll lists each player's enemies in it, nearest first
+gEnemiesNearPlayer = 0x003840E0;
+// src: BEHAVIOUR Rel_UpdateAll lists each enemy's players in it, nearest first
+gPlayersNearEnemy = 0x00383F50;
+// src: BEHAVIOUR Rel_UpdateAll lists each NPC's enemies in it, nearest first
+gEnemiesNearNpc = 0x00383D50;
+// src: BEHAVIOUR Rel_UpdateAll lists each enemy's NPCs in it, nearest first
+gNpcsNearEnemy = 0x00383B50;
+// src: BEHAVIOUR Rel_UpdateAll lists each player's NPCs in it, nearest first
+gNpcsNearPlayer = 0x00383B00;
+// src: BEHAVIOUR Rel_UpdateAll lists each NPC's players in it, nearest first
+gPlayersNearNpc = 0x00383AB0;
+// src: BEHAVIOUR Rel_UpdateAll fills it: how each player stands to each NPC
+gPlayerNpcRelations = 0x00384270;
+// src: BEHAVIOUR moves gRoomObjects[unkCB0] with its pushers, faster with more of them (count_helpers)
+Char_PushTogether = 0x005FD920; // type:func

@@ -212,7 +212,7 @@ u32 D_006DED10[228] = {
     (u32)service_partner_statesa3_throughac_with_link_phase_and_recovery_candidate,
     (u32)restore_pair_partner_class_then_play_descriptorbc_and_return_candidate, (u32)Char_HoldAtGrid,
     (u32)Char_PlayMotionAtGrid, (u32)Char_PushGridWithSound,
-    (u32)Char_SendGridRequest4AndPlay, (u32)func_005FD920, (u32)Char_StepStand,
+    (u32)Char_SendGridRequest4AndPlay, (u32)Char_PushTogether, (u32)Char_StepStand,
     (u32)Char_EndGridPush, (u32)Char_StepReleasePair,
     (u32)play_visual36_descriptors125_126, (u32)play_visual37_descriptorf6,
     (u32)play_visual3f_motion2034_and_emit_sound, (u32)Char_PlayMotion2AThenNext,

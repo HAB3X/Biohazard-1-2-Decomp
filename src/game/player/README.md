@@ -14,7 +14,7 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | [hurt/](hurt) | Falling, getting up, being shoved and dying | 37 |
 | [motion_events/](motion_events) | Sounds, attacks and effects that go with each character motion | 96 |
 | [movement/](movement) | Standing, walking, running, turning and aiming from the controls | 81 |
-| [push_and_scripted/](push_and_scripted) | Pushing objects, holding and releasing others, scripted walking | 100 |
+| [push_and_scripted/](push_and_scripted) | Pushing objects, holding and releasing others, scripted walking | 102 |
 | [struggle/](struggle) | Breaking free of a grab (button mashing) | 41 |
 
 ## Files here
@@ -125,6 +125,12 @@ Drafts that do not match the game yet: `lookup_first_nonzero_motion_entry`.
 | Function | What it does |
 |---|---|
 | `InteractionJob_QueueMarker` | Sets where the character stands and which way to face, then queues the reaction once |
+
+### [nearness_lists.c](nearness_lists.c)
+
+| Function | What it does |
+|---|---|
+| `Rel_UpdateAll` | Works out who is how far from whom, in which direction and out of whose sight: the players from each other (offline), from the enemies and from the NPCs, and ... |
 
 ### [npc_step_motion_eight_idle_f1.c](npc_step_motion_eight_idle_f1.c)
 
@@ -483,7 +489,7 @@ Drafts that do not match the game yet: `Claim_SendChanges`.
 | `ScriptTimers_Clear` | Clears the script timers (gScriptTimers) |
 | `Rel_SortByDistance` | Sorts n distances, and their ids alike, nearest first |
 
-Drafts that do not match the game yet: `admit_item_action_24_and_put_away_hand`, `rebuild_target_distance_bearing_admission_caches_and_sorted_lists_candidate`.
+Drafts that do not match the game yet: `admit_item_action_24_and_put_away_hand`.
 
 ### [player_15.c](player_15.c)
 

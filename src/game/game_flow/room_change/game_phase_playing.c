@@ -68,7 +68,7 @@ void Game_UpdateFrame(void) {
         func_0034B260();
         return;
     }
-    rebuild_target_distance_bearing_admission_caches_and_sorted_lists_candidate();
+    Rel_UpdateAll();
     Players_Update();
     Npcs_RunFrame();
     Enemy_UpdateAll();

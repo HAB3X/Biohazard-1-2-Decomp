@@ -87,10 +87,10 @@ Thing *Char_FindEnemyInView(DrawObjFull *o, s32 mode, s16 fov, u8 nth, f32 range
     i = 0;
     n = 0;
     if (o->type == ACTOR_TYPE_PLAYER) {
-        list = D_003840E0[o->kind];
+        list = gEnemiesNearPlayer[o->kind];
         rel = gPlayerRelations[o->kind];
     } else {
-        list = D_00383D50[o->kind];
+        list = gEnemiesNearNpc[o->kind];
         rel = gNpcRelations[o->kind];
     }
     for (half = fov / 2; list[i] != 0xFF && i < 50; i++) {

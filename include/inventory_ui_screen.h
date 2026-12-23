@@ -22,7 +22,7 @@ typedef struct InvCell {
 typedef struct UiScreen {
     u8 unk0;                /* 0x0000 */
     s8 unk1;                /* 0x0001 */
-    u8 caseRow;                    /* 0x02 the row of Cindy's herb case the cursor is on; 3 is its last cell */
+    u8 partStep;            /* 0x0002: (gMenu) the step of the part with the controls: 0, 2 its cursor, 1, 3 an item */
     u8 unk3;
     u8 open;                /* 0x0004 */
     u8 sel;                 /* 0x0005: the player whose items are shown */

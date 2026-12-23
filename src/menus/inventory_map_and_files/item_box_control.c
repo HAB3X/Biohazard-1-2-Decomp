@@ -33,7 +33,7 @@ enum {
 
 /* Whether the box's cursor is on nothing, in a bag that has rows. */
 #define IS_ON_EMPTY_ROW(c, menu) \
-    ((c)->character == CHARACTER_CINDY && (menu)->caseRow == 3 && gItemCellA[0]->present == 0)
+    ((c)->character == CHARACTER_CINDY && (menu)->partStep == 3 && gItemCellA[0]->present == 0)
 
 /* Leaves the choice of a carried item. */
 #define BACK_TO_ROWS(menu)                                                      \
@@ -236,7 +236,7 @@ s32 ItemMenu_RunBox(InvCell *cell) {
             if (gMenu.sel == 14) {
                 gBoxPickEnded[0] = 1;
             }
-            menu->caseRow--;
+            menu->partStep--;
             request_bank_zero_sound_event_one();
             return 0;
         }
@@ -385,7 +385,7 @@ s32 ItemMenu_RunBox(InvCell *cell) {
         done:
             clear_item_message();
             gUiScreen->unk3046 = 0;
-            menu->caseRow = 0;
+            menu->partStep = 0;
             menu->boxRow = 0;
             end_item_selection();
             gUiScreen->unk306E = 0;
@@ -397,7 +397,7 @@ s32 ItemMenu_RunBox(InvCell *cell) {
             start_item_selection();
             clear_item_message();
             gUiScreen->unk3046 = 0;
-            menu->caseRow--;
+            menu->partStep--;
             gItemCellA[0] = &gUiScreen->storage[menu->boxRow + 1];
             gItemCellB[0] = NULL;
             return 0;

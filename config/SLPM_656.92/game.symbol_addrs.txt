@@ -2160,3 +2160,35 @@ gItemActionLists = 0x0073F330;
 gItemsCombined = 0x00491340;
 // src: BEHAVIOUR runs the step of the item box (gUiScreen->step): actions, combining, swapping, storing
 ItemMenu_RunBox = 0x006C0520; // type:func
+// src: BEHAVIOUR fills gCharRelations, gPlayerRelations and gNpcRelations and the lists sorted by distance
+Rel_UpdateAll = 0x006B3800; // type:func
+// src: BEHAVIOUR Rel_UpdateAll lists each enemy's players in it, nearest first
+gPlayersNearEnemy = 0x003856D0;
+// src: BEHAVIOUR Rel_UpdateAll lists each NPC's enemies in it, nearest first
+gEnemiesNearNpc = 0x003854D0;
+// src: BEHAVIOUR Rel_UpdateAll lists each enemy's NPCs in it, nearest first
+gNpcsNearEnemy = 0x003852D0;
+// src: BEHAVIOUR Rel_UpdateAll lists each player's NPCs in it, nearest first
+gNpcsNearPlayer = 0x00385280;
+// src: BEHAVIOUR Rel_UpdateAll lists each NPC's players in it, nearest first
+gPlayersNearNpc = 0x00385230;
+// src: BEHAVIOUR Rel_UpdateAll fills it: how each player stands to each NPC
+gPlayerNpcRelations = 0x003859F0;
+// src: BEHAVIOUR Rel_UpdateAll lists each player's enemies in it, nearest first
+gEnemiesNearPlayer = 0x00385860;
+// src: BEHAVIOUR relation.h: Relation [8][8], how each character stands to each other one (distance, angle); beside gPlayerRelations for things (read-names)
+gCharRelations = 0x00387890;
+// src: BEHAVIOUR enemy type 22 comes in by its set's door: Char_StartDoorOrPose, Switch_GetStatus, then a step a frame through it
+AlphaHunter_ComeThroughDoor = 0x005EF370; // type:func
+// src: BEHAVIOUR enemy type 10 goes from route node to node (Nav_NeighbourToward), turning on the spot between them
+Caterpillar_CrawlFarAlongRoute = 0x0069BB50; // type:func
+// src: BEHAVIOUR enemy type 10: compares the floor at two points of its body and sets its pitch and bends
+Caterpillar_TiltToFloor = 0x0069FE70; // type:func
+// src: BEHAVIOUR AlphaHunter_ComeThroughDoor turns it to the door's heading and adds it to the spot before the door
+gHunterDoorWaitOffset = 0x0071CFA0;
+// src: BEHAVIOUR AlphaHunter_ComeThroughDoor turns it to the hunter's heading and moves it by it each frame
+gHunterDoorStep = 0x0071CFB0;
+// src: BEHAVIOUR Caterpillar_TiltToFloor turns a point with the caterpillar into it
+gCaterpillarTurnedPoint = 0x00766758;
+// src: BEHAVIOUR Caterpillar_CrawlFarAlongRoute compares the motion with it before it starts motion 2
+gCaterpillarCrawlMotion = 0x0073C530;

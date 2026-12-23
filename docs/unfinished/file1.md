@@ -1,6 +1,6 @@
 # File 1: functions that are left
 
-412 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+410 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -254,7 +254,7 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 
 | Function | Address | Instructions | Goes in | What it seems to do |
 |---|---|---|---|---|
-| `admit_item_action_24_and_put_away_hand` | `game` 00637740 | 52 | [draft](../../src/game/player/player_11.c#L126) | 4 words (2 with ItemSlot\_PutAway(s32 i), which clashes with the u8 prototype here): the masked slot and the loaded field swap v0/v1 in the compare |
+| `admit_item_action_24_and_put_away_hand` | `game` 00637740 | 52 | [draft](../../src/game/player/player_11.c#L124) | 4 words (2 with ItemSlot\_PutAway(s32 i), which clashes with the u8 prototype here): the masked slot and the loaded field swap v0/v1 in the compare |
 | `advance_motion_with_temp_track_ids` | `game` 005A1AD0 | 59 | [draft](../../src/game/player/player_25_f1.c#L161) | Advances the actor's motion tracks by one tick and returns the result for the first track; a one-track set that fits the layout is advanced with temporary track ids that are put back afterwards |
 | `Motion_IsLayoutCompatible` | `game` 005A1550 | 74 | [draft](../../src/game/player/player_25_f1.c#L125) | 1 word differs: after the first switch the original jumps to a shared return-0 with a nop, mine fills the delay slot with the return-0 load |
 | `lookup_first_nonzero_motion_entry` | `game` 0055CEF0 | 87 | [draft](../../src/game/player/effect_release_copies_f1.c#L34) | Returns the first nonzero entry of an actor's motion variant list, or the entry read last |
@@ -342,8 +342,6 @@ The players' characters: moving, getting hurt, struggling free, pushing things.
 | `Actor_StepFall` | `game` 00597DD0 | 455 | [draft](../../src/game/player/hurt/hurt_f1.c#L36) | Runs a character's drop onto a surface: it looks at the floor under it to choose a fall, a landing or a sinking motion, plays it, and ends with the character knocked down |
 | `update_paired_same_yaw_two62_stages_then63_release_candidate` | `game` 006142B0 | 461 | [held_by_neptune_f1.c](../../src/game/player/held_by_neptune_f1.c) | Its name says: update paired same yaw two62 stages then63 release |
 | `update_paired_opposite_yaw_joint_alignment_then_recoil_and_directional_release_candidate` | `game` 00615080 | 495 | [held_by_neptune_f1.c](../../src/game/player/held_by_neptune_f1.c) | Its name says: update paired opposite yaw joint alignment then recoil and directional release |
-| `func_005FD920` | `game` 005FD920 | 499 | [push_and_scripted.c](../../src/game/player/push_and_scripted/push_and_scripted.c) | Calls Char\_TakeMotionChange, Char\_SaveStart, Char\_StartMotion |
-| `rebuild_target_distance_bearing_admission_caches_and_sorted_lists_candidate` | `game` 006A3B60 | 711 | [draft](../../src/game/player/player_11.c#L491) | not matching: File 1: 510 instructions differ (original: 711), File 2: 539 instructions differ (original: 716) |
 | `select_actor_numeric_locomotion_substate_from_target_delta_candidate` | `game` 006321D0 | 746 | [player.c](../../src/game/player/player.c) | Its name says: select actor numeric locomotion substate from target delta |
 | `route_reciprocal_related_actor_control_states98_througha1_b5_dd_candidate` | `game` 005F61C0 | 762 | [commands.c](../../src/game/player/commands/commands.c) | Its name says: route reciprocal related actor control states98 througha1 b5 dd |
 | `actor_action_one_state40_explicit_resource_pair_transition_candidate` | `game` 00643B50 | 991 | [player_27_f1.c](../../src/game/player/player_27_f1.c) | Its name says: actor action one state40 explicit resource pair transition |

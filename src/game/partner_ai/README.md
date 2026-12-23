@@ -174,7 +174,7 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 | `single_task_step_route_kind_one_thunk` | eft01_set kind 1 |
 | `Partner_FightStepKind2` | eft01_set kind 2 |
 | `single_task_step_request_823040_and_wait` | Sub-step: Partner_StartWalkToLink, then wait for Partner_StepWalk |
-| `task_step_reference_target_action6` | Sub-step: watch the enemy that D_003840E0 lists for the lead player's kind and attack it (step 6) once, or five times when the weapon has flag 8 |
+| `task_step_reference_target_action6` | Sub-step: watch the enemy that gEnemiesNearPlayer lists for the lead player's kind and attack it (step 6) once, or five times when the weapon has flag 8 |
 | `task_step_action4_1_or_5_units_alt` | Sub-step: one attack (five with flag 8) through step 4 |
 | `task_step_active_target_action6` | The same on the thing already watched, while it is there |
 | `task_step_route_request_kind3` | single_task_step_route_request_kind_two with kind 3 |

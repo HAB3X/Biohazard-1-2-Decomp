@@ -25,7 +25,7 @@ EnemyStep jtbl_0073C600[9] = {
     func_0069B1C0,
     func_0069B530,
     (EnemyStep)Caterpillar_WaitThenRaise,
-    func_0069BB50,
+    Caterpillar_CrawlFarAlongRoute,
 };
 
 /* Attacks. */

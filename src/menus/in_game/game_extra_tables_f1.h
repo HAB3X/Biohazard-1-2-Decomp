@@ -144,7 +144,7 @@ extern u8 Msg_RunCameraCuts[];
 extern u8 Msg_CheckSkipRequest[];
 extern u8 func_005FABC0[];
 extern u8 Player_StepPairedAction[];
-extern u8 func_005FD920[];
+extern u8 Char_PushTogether[];
 extern u8 func_005FED60[];
 extern u8 func_0063F060[];
 extern u8 func_0063F5D0[];

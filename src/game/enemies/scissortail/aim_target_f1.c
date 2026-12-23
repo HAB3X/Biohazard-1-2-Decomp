@@ -33,10 +33,10 @@ s32 Char_FindAimTarget(DrawObjFull *o, f32 range) {
     }
     i = 0;
     if (o->type == ACTOR_TYPE_PLAYER) {
-        list = D_003840E0[o->kind];
+        list = gEnemiesNearPlayer[o->kind];
         rel = gPlayerRelations[o->kind];
     } else {
-        list = D_00383D50[o->kind];
+        list = gEnemiesNearNpc[o->kind];
         rel = gNpcRelations[o->kind];
     }
     for (; list[i] != 0xFF && i < 50; i++) {

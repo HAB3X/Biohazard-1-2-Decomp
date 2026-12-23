@@ -2822,7 +2822,6 @@ initialize_record_route_from_integer_xyz = 0x006B2920; // type:func guess
 // src: BEHAVIOUR BEHAVIOUR: steps the route cursor, picks the next route point and writes the set's wait and new room; sends the move to the other players
 advance_enemy_set_route = 0x006B2C70; // type:func guess
 build_previous_current_next_route_node = 0x006B2DC0; // type:func guess
-rebuild_target_distance_bearing_admission_caches_and_sorted_lists_candidate = 0x006B3800; // type:func
 Rel_SortByDistance = 0x006B4330; // type:func
 // src: BEHAVIOUR state 0 of the NPC model 0x67 update (player_npc_pool.c assigns it to n->update for that model)
 Npc67_Init = 0x006B44A0; // type:func guess

@@ -1837,7 +1837,6 @@ rebind_room_item_to_id
 rebuild_menu_player_list
 rebuild_movie_packets
 rebuild_pick_lists
-rebuild_target_distance_bearing_admission_caches_and_sorted_lists_candidate
 receive_lobby_packet
 receive_session_packets
 reconcile_enemy_asset_caches

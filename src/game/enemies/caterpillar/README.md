@@ -109,6 +109,10 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `Caterpillar_TakeHit` | Applies incoming hit damage when owned locally, records the hit quarter-turn side and enters action 4 |
 | `Caterpillar_WaitCrawlAndRest` | Action 1, step 3: idles for a random timer, crawls along its route until close to the target, then rests again |
 
+### [caterpillar_long_crawl_f2.c](caterpillar_long_crawl_f2.c)
+
+**File 2 only.**
+
 ### [caterpillar_saved_pose_f2.c](caterpillar_saved_pose_f2.c)
 
 **File 2 only.**
@@ -125,6 +129,14 @@ Built into GAME.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | Function | What it does |
 |---|---|
 | `Caterpillar_SetMotion` | Starts motion from frame start, with a blend of that many frames |
+
+### [caterpillar_tilt_f2.c](caterpillar_tilt_f2.c)
+
+**File 2 only.**
+
+| Function | What it does |
+|---|---|
+| `Caterpillar_TiltToFloor` | Bends the caterpillar to the floor: from the floor before and behind it, tells whether it is on a slope and which way, turns its pitch to it by at most `most`, ... |
 
 ### [caterpillar_wait_and_hurt_f2.c](caterpillar_wait_and_hurt_f2.c)
 

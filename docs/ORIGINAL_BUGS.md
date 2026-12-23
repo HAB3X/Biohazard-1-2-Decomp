@@ -2,7 +2,7 @@
 
 The C keeps these bugs, because it has to rebuild the original games byte for byte. Each is marked in the code with an `@bug:` comment, and this page lists them all. `python3 -I tools/bugs.py --write` makes it again; please don't edit it by hand.
 
-130 bugs are marked so far.
+131 bugs are marked so far.
 
 | Where | Function | Game | What goes wrong |
 |---|---|---|---|
@@ -31,6 +31,7 @@ The C keeps these bugs, because it has to rebuild the original games byte for by
 | [`game/effects/effect_texture_offsets_and_spinners.c:121`](../src/game/effects/effect_texture_offsets_and_spinners.c#L121) | `Effect_SpawnSurfaceEffectAtBone` | both | the spawn returns NULL when the effect pool is full; the write below has no test. |
 | [`game/effects/pool/pool_reset_free_and_queue.c:55`](../src/game/effects/pool/pool_reset_free_and_queue.c#L55) | `Effect_ResetPool` | both | 256 parts are counted as free, but the loop clears only as many as there are effects. |
 | [`game/enemies/caterpillar/caterpillar_f2.c:770`](../src/game/enemies/caterpillar/caterpillar_f2.c#L770) | `Caterpillar_ChooseMoveFromTable2` | File 2 | the flag comes from the other table instead of this move's row. |
+| [`game/enemies/caterpillar/caterpillar_tilt_f2.c:47`](../src/game/enemies/caterpillar/caterpillar_tilt_f2.c#L47) | `Caterpillar_TiltToFloor` | File 2 | the bend for a slope down is meant to go to -0x400, but is compared with and divided from 0xFC00, so it is set to -0x400 at once. File 2 only. |
 | [`game/enemies/common/common.c:218`](../src/game/enemies/common/common.c#L218) | `test_actor_target_floor_bit_clear` | both | reads t->target before t is checked for NULL (never NULL in practice) |
 | [`game/enemies/common_update/common_update.c:118`](../src/game/enemies/common_update/common_update.c#L118) | `Enemy_CopyPoseAndAdvanceStep` | both | the x coordinate is stored three times; y and z never reach the set. |
 | [`game/enemies/common_update/common_update_f2.c:164`](../src/game/enemies/common_update/common_update_f2.c#L164) | `Enemy_CopyPoseAndAdvanceStep` | File 2 | the x coordinate is stored three times; y and z never reach the set. |

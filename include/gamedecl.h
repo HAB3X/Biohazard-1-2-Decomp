@@ -186,7 +186,7 @@ void Enemy_EmptyPool(void);
 void Placement_LoadEnemyList(void);
 void Placement_CreateRoomEnemies(void);
 void Enemy_UpdateAll(void);
-void rebuild_target_distance_bearing_admission_caches_and_sorted_lists_candidate(void);
+void Rel_UpdateAll(void);
 void MenuPage_SetShown(s32 a);
 void load_door_records(void);
 void load_item_message_files(s32 a);
