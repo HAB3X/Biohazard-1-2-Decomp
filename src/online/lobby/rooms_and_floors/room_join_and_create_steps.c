@@ -14,7 +14,7 @@
 #ifdef VERSION_F2
 /* Goes to the front end's second screen and clears its steps, the chosen floor and the lobby selection.
    File 2 only. */
-void func_005AB530(void) {
+void FrontEnd_ResetToSecondScreen(void) {
     gNetFrontStep[0] = 0;
     gNetFrontStep2[0] = 0;
     gNetFront[0] = 2;
@@ -28,7 +28,7 @@ void func_005AB530(void) {
 #else
 /* Goes to the front end's second screen and clears its steps, the chosen floor and the lobby selection.
    File 1 JP/US only. */
-void func_005AB530(void) {
+void FrontEnd_ResetToSecondScreen(void) {
     gNetFrontStep2[0] = 0;
     gNetFrontStep3[0] = 0;
     gNetFront[0] = 2;
@@ -58,7 +58,7 @@ void FrontEnd_GoToScreen2(void) {
 /* Goes to the front end's second screen (File 1 uses another screen when a flag is clear) and clears its steps.
    File 1 JP/US only. */
 void FrontEnd_GoToScreen2(void) {
-    if (((s8 *)D_008B90A0)[3] == 0) {
+    if (((s8 *)gLobbyRecord)[3] == 0) {
         gNetFront[0] = 0xC;
     } else {
         gNetFront[0] = 2;
@@ -1384,7 +1384,7 @@ s32 guard_selected_room_status(void) {
 #endif
     clear_task_busy_flag((u8 *)gNetFront);
     D_0062E66E[0] = 0;
-    D_0062E66D[0] = 0x4C;
+    gModalCloseId[0] = 0x4C;
     SoftKeyboard_exit();
     request_modal_close_by_id_or_all_marker(0x4C);
     return 1;

@@ -96,7 +96,7 @@ s32 func_00633B30(ActorD *a);
 s16 Enemy_RandomWaitFrames(void);
 extern s8 D_0074ECE0[][3];
 s32 func_006F2740(void *room, void *mark, u8 a, s32 b);
-extern f32 D_00239CB0;
+extern f32 kGpTwoPi;
 void Actor_BuildRotationFromTurns();
 void Vec3_Add(f32 *out, const f32 *a, const f32 *b);
 extern s16 D_00249E28[];

@@ -939,3 +939,5 @@ gExtraSaveBlock = 0x003164D0;
 gMcsPeakQueueSize = 0x0024AE1C;
 // src: BEHAVIOUR four words: [0] scenario*1000+room where the largest send queue fill happened, [1] the most sent in one second, [2] where that happened; mcsls start clears them; BattleResult_RecordF2 sends the first three
 gMcsSendPeaks = 0x00325940;
+// src: BEHAVIOUR File 2's f32 2 pi (0x40C90FDB in the disc's data) the title's and lists' wheels use to turn a 16-bit phase into radians (read-names2)
+kWheelTwoPi = 0x002491B4;

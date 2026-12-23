@@ -24,7 +24,7 @@
 #include "menus_collection_decls.h"
 
 extern s32 gMapScreen[];
-extern s32 D_00720AB8[];
+extern s32 gImagePacketBase[];
 extern u8 gItemSelecting[];
 s32 find_floor_of_room(u8 room, s32 y);
 
@@ -51,7 +51,7 @@ typedef struct {
 extern s32 D_00281DBC[];    /* screen width */
 
 extern FilesBackground *gFilesBackground;
-extern u32 D_006FFC00[];    /* the tint colour per virus level */
+extern u32 gFilesBackgroundTints[];    /* the tint colour per virus level */
 
 
 /* The room's doors (door%03d.dat). */
@@ -93,11 +93,11 @@ void draw_file_reader_page(void);
 void draw_menu_border(void);
 
 /* Marks the menu page as shown (1, when its draw hook is registered) or gone (0, when the menu closes) in
-   gMapScreen[0]; it stays 0 when the item icon buffer (D_00720AB8) was never set up. While it is 1,
+   gMapScreen[0]; it stays 0 when the item icon buffer (gImagePacketBase) was never set up. While it is 1,
    queue_menu_background skips its spark-only pass.
    Both games. */
 void MenuPage_SetShown(s32 v) {
-    if (D_00720AB8[0] == 0) {
+    if (gImagePacketBase[0] == 0) {
         v = 0;
     }
     gMapScreen[0] = v;
@@ -268,7 +268,7 @@ void update_files_background_tint(void) {
         break;
     }
     bg->virusLevel = level;
-    tint = &D_006FFC00[level];
+    tint = &gFilesBackgroundTints[level];
     if (bg->tintSteps != before) {
         clut = bg->clut;
         clut += 0x21;
@@ -306,7 +306,7 @@ void reset_files_background_tint(void) {
         break;
     }
     bg->virusLevel = level;
-    tint = &D_006FFC00[level];
+    tint = &gFilesBackgroundTints[level];
     clut = bg->clut;
     clut += 0x21;
     for (i = 1; i < 16; i++) {

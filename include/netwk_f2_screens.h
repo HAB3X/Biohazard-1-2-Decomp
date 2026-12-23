@@ -9,7 +9,7 @@
 #include "netwk_widget.h"
 
 extern s8 gNetFront[];                         /* the front-end work: its first byte is the screen */
-extern s8 gNetFrontStep2[], gNetFrontStep3[], gNetFrontStep4[], D_0062E242[];
+extern s8 gNetFrontStep2[], gNetFrontStep3[], gNetFrontStep4[], gNetFrontSubStep[];
 extern u8 gNetFrontAwaitedRequest[];
 extern u8 gNetFrontServerMessage[];
 extern u8 D_0062EE34[], ClassInfo_by39[];

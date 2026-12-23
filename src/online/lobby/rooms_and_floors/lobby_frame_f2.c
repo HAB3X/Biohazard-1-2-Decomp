@@ -17,9 +17,9 @@
 s32 Lobby_RunFrame(void) {
     UsbKbd_Poll();
     f2_D_0062E23E[0] = 0;
-    D_0062DCD8[0] = gCtrl[0];
-    gNetPad[0] = D_003064D8[0];
-    D_0062DCE0[0] = D_003064E8[0];
+    gNetPadPressed[0] = gCtrl[0];
+    gNetPad[0] = gCtrlCur[0];
+    gNetPadRepeat[0] = gCtrlRepeat[0];
     switch (gLobbyScreen[0]) {
     case 6:
         AccountPage_Run();

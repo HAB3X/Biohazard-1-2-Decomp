@@ -28,7 +28,7 @@ s32 request_stream_or_prior_transition(s32 a, s32 b, s32 c);
 void configure_stream_channel_level_ramp(s32 a, s32 b, s32 frames);
 extern s32 gMenuPadHeld[];    /* menu controls: held */
 extern s32 gMenuPadRepeat[];    /* repeating */
-extern u8 D_002F88D1[];
+extern u8 gBootInfoTitleCursor[];
 extern u32 gOptionsWorkMemory[];
 extern u8 gSaveJustLoaded[];
 

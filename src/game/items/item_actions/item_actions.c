@@ -35,10 +35,10 @@ ItemInfo *ItemSlot_GetInfo(u8 i);
 s32 ItemSlot_GetClass(s32 i);       /* items.c takes a u8; the caller here passes the slot as it is */
 void remove_first_position_record_id(u8 slot);
 
-extern u32 D_003064E8[][12]; /* the pads: the first word holds the direction bits */
+extern u32 gCtrlRepeat[][12]; /* the pads: the first word holds the direction bits */
 extern u8 D_00389749[];      /* whether the action after each one exists */
 
-#define PadDir(p) ((D_003064E8[(u8)(p)][0] | ((D_003064E8[(u8)(p)][0] & 0xF0000) >> 16)) & 0xF)
+#define PadDir(p) ((gCtrlRepeat[(u8)(p)][0] | ((gCtrlRepeat[(u8)(p)][0] & 0xF0000) >> 16)) & 0xF)
 u8 *get_item_cell_text(void *s);
 void set_item_message(void *src, s32 v);
 s32 Char_ItemActionBlocked(DrawObjFull *o, u8 what);

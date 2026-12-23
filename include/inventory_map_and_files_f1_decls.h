@@ -9,7 +9,7 @@
 extern FlagsView D_00477974[];
 void set_active_font_palette_index(s32 n);
 extern s32 D_00306620[16];
-extern u16 D_003065E6[16];
+extern u16 gOptionsVramBlock[16];
 extern char D_0070D9E0[];
 extern char D_0070DA10[];
 s32 load_files_screen_data(void);

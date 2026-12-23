@@ -8,7 +8,8 @@
 #include "actor_steps_f2.h"
 #include "enums/actor_type.h"
 
-/* The word at 0x4912B8 (symbol D_0048BF78). It is read at its address: using the symbol changes the original's code. */
+/* The word at 0x4912B8 (symbol gGamePlayFrames). It is read at its address: using the symbol changes the original's
+   code. */
 #define gPartnerZoneLock (*(s32 *)0x4912B8)
 
 /* One step of a character's action that looks for zone actions. When a zone action fires it sends state message 3 and

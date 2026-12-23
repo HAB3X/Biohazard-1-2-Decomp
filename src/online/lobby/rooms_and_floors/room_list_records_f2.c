@@ -34,7 +34,7 @@ void PlazaList_ReadPlayerCounts(u8 room, u16 *score) {
    File 2 only. */
 void RoomScreen_NoteUpdate(void) {
     if (gNetFront[0] == 4 || gNetFront[0] == 0xE) {
-        D_0062E681[0] = 1;
+        gServerMessageBlocked[0] = 1;
     }
 }
 
@@ -44,7 +44,7 @@ void PlazaRecord_ReadPlayerCount(void) {
     u16 room;
 
     cnetGet_Room_LastRecvNumber(&room);
-    Lobby_ReadPlazaJoinedUsers(room, D_0062CAE0 + ((room - 1) * PLAZA_RECORD_SIZE) + 2);
+    Lobby_ReadPlazaJoinedUsers(room, gPlazaInfo + ((room - 1) * PLAZA_RECORD_SIZE) + 2);
 }
 
 /* Reads a lobby's player count.

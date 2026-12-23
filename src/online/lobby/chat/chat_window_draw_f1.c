@@ -36,7 +36,7 @@ void ChatWindow_DrawRows(s32 small) {
     width -= D_00239D7C;
     top = small ? 0x60 : 0x6D;
     rows = small ? 5 : 10;
-    if (D_0062E777[0] != 0) {
+    if (gChatFocus[0] != 0) {
         keys = List_ReadUpKey();
         if (keys) {
             for (n = 0; n < keys; n++) {

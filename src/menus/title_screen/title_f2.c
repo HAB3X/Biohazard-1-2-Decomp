@@ -112,7 +112,7 @@ void run_select_state_machineF2(TitleWork *w) {
         break;
     case 6:
         build_select_listsF2(w);
-        D_002F88D1[0] = s->unk8550;
+        gBootInfoTitleCursor[0] = s->unk8550;
         gBootInfo.flags = s->unk8554;
         load_event_list_to_addr(gOptionsWorkMemory[0] + 0x33F000);
         s->state++;
@@ -472,7 +472,7 @@ void ScenarioWheel_FadeArrowF2(UiElem *e, s32 n) {
             e->anim++;
             break;
         case 1:
-            e->alpha = 255.0f * flSin(D_002491B4 * (f32)(u16)e->phase / 65536.0f);
+            e->alpha = 255.0f * flSin(kWheelTwoPi * (f32)(u16)e->phase / 65536.0f);
             if (e->alpha >= 0xFF) {
                 e->alpha = 0xFF;
                 e->timer = 0x10;
@@ -488,7 +488,7 @@ void ScenarioWheel_FadeArrowF2(UiElem *e, s32 n) {
             }
             break;
         case 3:
-            e->alpha = 255.0f * flSin(D_002491B4 * (f32)(u16)e->phase / 65536.0f);
+            e->alpha = 255.0f * flSin(kWheelTwoPi * (f32)(u16)e->phase / 65536.0f);
             if (e->alpha <= 0) {
                 e->alpha = 0;
                 e->phase = 0;
@@ -546,7 +546,7 @@ void CharWheel_FadeArrowF2(UiElem *e, s32 n) {
             e->anim++;
             break;
         case 1:
-            e->alpha = 255.0f * flSin(D_002491B4 * (f32)(u16)e->phase / 65536.0f);
+            e->alpha = 255.0f * flSin(kWheelTwoPi * (f32)(u16)e->phase / 65536.0f);
             if (e->alpha >= 0xFF) {
                 e->alpha = 0xFF;
                 e->timer = 0x10;
@@ -562,7 +562,7 @@ void CharWheel_FadeArrowF2(UiElem *e, s32 n) {
             }
             break;
         case 3:
-            e->alpha = 255.0f * flSin(D_002491B4 * (f32)(u16)e->phase / 65536.0f);
+            e->alpha = 255.0f * flSin(kWheelTwoPi * (f32)(u16)e->phase / 65536.0f);
             if (e->alpha <= 0) {
                 e->alpha = 0;
                 e->phase = 0;

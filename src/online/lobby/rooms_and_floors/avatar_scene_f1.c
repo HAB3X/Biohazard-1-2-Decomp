@@ -175,7 +175,7 @@ void AvatarScene_LoadLights(void *pool, s32 scene) {
 
     memset(pool, 0, 0x1C0);
     head = (NetSceneLightHead *)gOptionsWorkMemory[0];
-    D_0023C044 = 0;
+    gNodePoolCount = 0;
     sprintf(name, D_005F2800, D_005F2808, scene);
     if (gfx_decode_image_dispatch(name, head, 0x10001, 0) != 0) {
         count = head->count;

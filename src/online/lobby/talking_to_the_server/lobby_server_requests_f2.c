@@ -36,15 +36,15 @@ void Download_TakeFiles(NetResult res) {
         if (res.val == 0) {
             cnLBS_Get_FileDownloadInfo(&count, &rows);
             for (i = 0; i < count; i++) {
-                f2_D_005FF660[i] = *rows;
+                gDownloadFiles[i] = *rows;
                 rows++;
             }
             memset((u8 *)gScreenWorkMem[0], 0, 0x2100);
             p = (u8 *)gScreenWorkMem[0];
             for (i = 0; i < count; i++) {
-                memcpy(p, *(void **)&f2_D_005FF660[i].f2, *(s32 *)&f2_D_005FF660[i].f0);
+                memcpy(p, *(void **)&gDownloadFiles[i].f2, *(s32 *)&gDownloadFiles[i].f0);
                 ((NetF2Work *)gNetFront)->file[i] = p;
-                p = (u8 *)(((s32)p + *(s32 *)&f2_D_005FF660[i].f0 + 0x3F) & -0x40);
+                p = (u8 *)(((s32)p + *(s32 *)&gDownloadFiles[i].f0 + 0x3F) & -0x40);
             }
             gNetFrontStep3[0] = 0;
             gNetFrontStep2[0]++;

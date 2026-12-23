@@ -10,7 +10,7 @@
 #include "collection_f2.h"
 #include "engine_starting_up_decls.h"
 extern u32 D_00306650[];    /* (Options) the event list */
-extern u32 D_00306654[];
+extern u32 gMessageTable[];
 /* Texture file names, by texture id range (see build_texture_file_name); kind 0 is a texture (DATA\ROM\TEX\
    ... .TEX), 1 a model (DATA\ROM\MODEL\...). */
 
@@ -45,6 +45,6 @@ s32 load_event_list_to_addr(u32 addr) {
 /* Loads the event list to addr.
    File 2 only. */
 s32 load_event_list(u32 addr) {
-    D_00306654[0] = addr;
+    gMessageTable[0] = addr;
     return gfx_decode_image_dispatch(D_002474A0, (void *)addr, 1, 0);
 }

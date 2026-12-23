@@ -27,6 +27,6 @@ u32 size;
 u32 unk4;
 u8 *data;
 } F2DownloadFile;
-extern F2DownloadFile f2_D_005FF660[];
+extern F2DownloadFile gDownloadFiles[];
 
 #endif

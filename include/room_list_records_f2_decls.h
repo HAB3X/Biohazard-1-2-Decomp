@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-extern u8 D_0062CAE0[];
+extern u8 gPlazaInfo[];
 int Lobby_ReadPlazaJoinedUsers();
 extern u8 gLobbyRecords[];
 int Lobby_ReadLobbyJoinedUsers();

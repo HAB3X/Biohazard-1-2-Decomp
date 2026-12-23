@@ -11,7 +11,7 @@ extern char *gLoginDialogTexts[];
 extern char *gConnectionErrorTexts[];
 extern char *gRegisterDialogTexts[];
 extern char *gStatusBarLabels[2];
-extern u8 *D_0023C098;
+extern u8 *gBrowserAccount;
 extern u8 gAccountTexts[];
 #ifdef VERSION_F2
 extern char *gNetErrorDialogTexts[];     /* File 2: too big for small data */

@@ -25,7 +25,7 @@ void To_NetErrorDialog(s32);
    File 1 JP/US + File 2 only. */
 void Browser_CheckConnection(void) {
     if (gBrowserSub->dlgMode != 4 && BY_GAME(1, gBrowserState->mode == BMODE_RUN)) {
-        if (D_0023C0BC != 0) {
+        if (gBrowserLeaving != 0) {
             Browser_StartLeaving();
             return;
         }

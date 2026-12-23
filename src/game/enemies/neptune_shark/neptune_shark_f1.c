@@ -190,7 +190,7 @@ void Neptune_SwimAndSpotTarget(Thing *t) {
         if (t->unkCE4 == 0 && Enemy_IsInView(&t->actor, t->goalPos, 0x6388) == 0) {
             t->act[2] = 2;
             t->unkCE4 = 240 / gFrameStep;
-            start_motion_and_activate_banks(0.0f, t, (D_0048BF78[0] & 1) + 2, 10, 0);
+            start_motion_and_activate_banks(0.0f, t, (gGamePlayFrames[0] & 1) + 2, 10, 0);
             Actor_ClearTrackRestartMarks(t);
             return;
         }
@@ -202,7 +202,7 @@ void Neptune_SwimAndSpotTarget(Thing *t) {
         if (t->unkCE4 == 0 && Enemy_IsInView(&t->actor, t->goalPos, 0x6388) == 0) {
             t->act[2] = 2;
             t->unkCE4 = 240 / gFrameStep;
-            start_motion_and_activate_banks(0.0f, t, (D_0048BF78[0] & 1) + 2, 10, 0);
+            start_motion_and_activate_banks(0.0f, t, (gGamePlayFrames[0] & 1) + 2, 10, 0);
             Actor_ClearTrackRestartMarks(t);
             return;
         }
@@ -269,7 +269,7 @@ void Neptune_SwimRoute(Thing *t) {
         if (t->unkCE4 == 0 && Enemy_IsInView(&t->actor, t->goalPos, 0x6388) == 0) {
             t->act[2] = 3;
             t->unkCE4 = 240 / gFrameStep;
-            start_motion_and_activate_banks(0.0f, t, (D_0048BF78[0] & 1) + 2, 10, 0);
+            start_motion_and_activate_banks(0.0f, t, (gGamePlayFrames[0] & 1) + 2, 10, 0);
             Actor_ClearTrackRestartMarks(t);
             break;
         }

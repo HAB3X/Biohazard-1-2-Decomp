@@ -82,18 +82,18 @@ s32 run_chat_line(void) {
         return 1;
     }
     if (input_pressed(0x100) != 0) {
-        D_0062E777[0] ^= 1;
-        if (D_0062E777[0] == 0) {
+        gChatFocus[0] ^= 1;
+        if (gChatFocus[0] == 0) {
             request_bank12_sound_by_event(2);
         } else {
             request_bank12_sound_by_event(1);
         }
-    } else if (D_0062E777[0] != 0 && input_pressed(0x10) != 0) {
-        D_0062E777[0] = 0;
+    } else if (gChatFocus[0] != 0 && input_pressed(0x10) != 0) {
+        gChatFocus[0] = 0;
         request_bank12_sound_by_event(2);
         return 1;
     }
-    return D_0062E777[0];
+    return gChatFocus[0];
 }
 
 /* Goes on to the next of the chat window's 50 lines, dropping the oldest when they are used up. A window that is
@@ -113,7 +113,7 @@ void advance_chat_window_line(void) {
         if (s->unkE7C >= 0x32) {
             s->unkE7C -= 0x32;
         }
-        if (D_0062E777[0] != 0 && old == s->unkE78) {
+        if (gChatFocus[0] != 0 && old == s->unkE78) {
             s->unkE78 = s->unkE7C;
         }
     }
@@ -339,7 +339,7 @@ void switch_front_subscreen(s8 *w, s32 how) {
 /* Shows a dialog (unk15) in step 4 of the room list.
    File 1 JP/US + File 2 only. */
 void show_lobby_message(s8 message) {
-    D_0062E245[0] = message;
+    gLobbyMessage[0] = message;
     gNetFrontStep3[0] = 0;
     gNetFrontStep[0] = 4;
     gNetFrontStep2[0] = 1;
@@ -645,7 +645,7 @@ void handle_leave_lobby_answer(NetResult r) {
     if (gNetFront[0] != 6 && (u8)gNetFrontAwaitedRequest[0] == BY_GAME(0x11, 0x12)) {
         gNetFrontAwaitedRequest[0] = 0;
         if (r.val == 0) {
-            func_005AB530();
+            FrontEnd_ResetToSecondScreen();
         } else {
             gNetFrontStep2[0] = 0;
             gNetFrontStep3[0] = 0;
@@ -708,7 +708,7 @@ void handle_room_enter_answer(NetResult res) {
    File 1 JP/US only. */
 void advance_screen_sub_step(void) {
     if (gNetFront[0] != 6) {
-        D_0062E242[0] += 1;
+        gNetFrontSubStep[0] += 1;
     }
 }
 
@@ -861,7 +861,8 @@ void Handoff_RunMemberScreen(NetFrontWork *w) {
                 (*(s8 *)&w->unk97B)--;
                 *(s8 *)&w->unk97B &= 3;
                 w->unk97E = 0;
-            } else if (D_0062EBAA[0] <= 9 || cursor_nav_byte((s8 *)&w->unk97E, (u8)(D_0062EBAA[0] - 9), 2) == 0) {
+            } else if (gMemberLineCount[0] <= 9
+                       || cursor_nav_byte((s8 *)&w->unk97E, (u8)(gMemberLineCount[0] - 9), 2) == 0) {
                 cursor_nav_byte(&l->choice, 2, 3);
                 if (input_pressed(0x20) != 0) {
                     switch (l->choice) {
@@ -1159,7 +1160,7 @@ void handle_timing_value_answer(NetResult res) {
             cnLBS_Get_ServerMessage(gNetFrontServerMessage);
             gNetFrontStep2[0] = 0;
             gNetFrontStep[0] = 4;
-            D_0062E245[0] = 0x14;
+            gLobbyMessage[0] = 0x14;
             gNetFrontStep3[0] = 0;
             gNetFrontStep4[0] = 0;
         }

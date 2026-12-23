@@ -8,7 +8,7 @@
 #include "online_lobby_friends_and_mail_decls.h"
 #include "msg_lines_f2_decls.h"
 
-void func_001B5F00(s32);
+void Font_SetHalfType(s32);
 s32 measure_text_width(char *);
 
 /* Draws a message line; a "%s" in it is replaced by the text "1" (passed through the text converter unless an
@@ -50,7 +50,7 @@ void MsgText_DrawCentred(char **lines, s32 y) {
     s32 x;
 
     Font_DoNothing();
-    func_001B5F00(1);
+    Font_SetHalfType(1);
     set_font_glyph_sizes(0x14, 0x14);
     set_second_font_clut(0);
     set_second_font_color(0x80808080);
@@ -61,5 +61,5 @@ void MsgText_DrawCentred(char **lines, s32 y) {
             MsgText_DrawLine(x, y, *lines);
         }
     }
-    func_001B5F20();
+    Font_EndText();
 }

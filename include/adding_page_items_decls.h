@@ -9,7 +9,7 @@ void BsUrlBaseSet(char *url);
 /* match: AppendWork was built against this declaration: with the definition's (s32, s32) its call loads the flag
    through a spare register */
 u8 Browser_ColorSlot(u32 color, u8 flag);
-extern char *D_0023C098; /* the MMBB data (MmbbData) */
+extern char *gBrowserAccount; /* the MMBB data (MmbbData) */
 extern u8 kEmptyString[]; /* "" */
 extern char D_005F3490[]; /* " " */
 extern char D_005F3498[]; /* a double-byte space */

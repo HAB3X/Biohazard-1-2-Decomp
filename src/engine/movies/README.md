@@ -35,7 +35,7 @@ Built into SUBMAIN.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 o
 | `update_movie` | Every frame while a movie plays: shows its next frame and runs the player's state (counts frames that fail, and destroys the player after 300 of them or when ... |
 | `Movie_GetState` | 2 when no movie is playing, else its Sofdec state |
 | `Movie_IsRunning` | A movie is loaded and running |
-| `Movie_PlayTitle` | The title movie (D_003065CD picks the language): part 1, then part 2 five times, without looping |
+| `Movie_PlayTitle` | The title movie (gOptionsLanguage picks the language): part 1, then part 2 five times, without looping |
 | `Movie_StartMenuLoop` | The menu background: part 2 of the title movie, looping |
 | `Movie_StopAndSilence` | Stops the movie, the streams and the DMA |
 | `Movie_CreateTexture` | Creates the movie frame texture, w by h (the first argument is not used), and returns its handle |

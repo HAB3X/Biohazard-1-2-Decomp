@@ -19,7 +19,7 @@ extern char D_0062ECA3[], D_0062ECAB[], D_005F1340[], D_005F1348[], f2_D_005F135
 extern char **D_005DCDC8[], **D_005DCDE8[], **D_005DCDEC[];
 extern s8 D_0062E2A0[];
 extern char D_0062ED40[], D_0062ED48[];
-extern volatile s8 D_0062E66D[], D_0062E66E[];
+extern volatile s8 gModalCloseId[], D_0062E66E[];
 /* match: the message box calls unused_return_zero with the chosen profile and prints what it returns, as File 1
    does with resolve_profile_label_record; the function itself takes nothing and returns 0 */
 char *unused_return_zero();

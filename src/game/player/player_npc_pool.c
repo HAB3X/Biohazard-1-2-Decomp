@@ -187,8 +187,8 @@ Npc *Npc_NewFromModel(u16 model) {
     n->flags |= 2;
     n->motions[0] = D_004BBA40;
     n->motions[1] = (u8)n->motionGroup != 0 ? D_004B7BA0 : D_004B9AF0;
-    n->motions[2] = D_004948D0;
-    n->motions2[0] = D_004948D0;
+    n->motions[2] = gMotionStores;
+    n->motions2[0] = gMotionStores;
     n->motions2[1] = (u8)n->motionGroup != 0 ? D_004B7BA0 : D_004B9AF0;
     n->motions2[2] = n->motions2[1];
     n->layerCount = 5;

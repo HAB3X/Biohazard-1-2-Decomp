@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-extern s32 D_003064D8[];
+extern s32 gCtrlCur[];
 extern s32 gNetPad[];
 
 #endif

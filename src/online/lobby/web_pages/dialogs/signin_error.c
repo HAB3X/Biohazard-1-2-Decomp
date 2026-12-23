@@ -21,8 +21,8 @@
 /* The sign-in error code the server sent ("102-0002" and so on). */
 #define ERROR_CODE_OFFSET 0x21E      /* in the account pages' texts: the code, such as "102-0002" */
 #define MESSAGE_OFFSET 0x2421        /* in the same block: where the chosen message is copied to */
-#define ERROR_CODE ((char *)(D_0023C098 + ERROR_CODE_OFFSET))
-#define MESSAGE ((char *)(D_0023C098 + MESSAGE_OFFSET))
+#define ERROR_CODE ((char *)(gBrowserAccount + ERROR_CODE_OFFSET))
+#define MESSAGE ((char *)(gBrowserAccount + MESSAGE_OFFSET))
 
 /* Turns the sign-in error code into an error page and makes it the next page: returns 1 when it did, 0 when the page is
    a session or account data page (it leaves those alone), -1 when there is no code (under 8 characters) or the page is

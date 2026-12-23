@@ -148,7 +148,7 @@ void MemberList_DrawWidgets(NetWidget *o) {
             draw_lobby_text(line[1].x, line[1].y, line[1].align, buf);
             ChatWindow_DrawRows(0);
         } else if ((u8)(s32)kind == 1) {
-            if (D_0062E777[0] != 0) {
+            if (gChatFocus[0] != 0) {
                 o->drawn = 0;
             } else {
                 o->drawn = 1;

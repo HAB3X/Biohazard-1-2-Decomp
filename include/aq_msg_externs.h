@@ -11,7 +11,7 @@ int get_session_mode_byte(void);
 void send_peer_action_result_message(); /* no prototype: its values pass unmasked */
 extern u8 D_0023C270;
 extern u8 D_0023C290;
-extern u8 D_003065CA[];
+extern u8 gOptionsSessionReady[];
 extern s8 D_0048C029[];
 extern u8 aqwork[][0x28];
 extern char *D_00824580[];

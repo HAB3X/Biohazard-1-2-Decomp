@@ -82,10 +82,10 @@ void draw_id_and_handle_windows(LobbyLayoutWork *w) {
             w->unk30 = 1;
         }
     case 1:
-        if (D_0062E66D[0] == 0x4C) {
+        if (gModalCloseId[0] == 0x4C) {
             w->step++;
             w->unk5 = 0;
-            if (D_0062E66D[0] != -1) {
+            if (gModalCloseId[0] != -1) {
                 D_0062E66E[0] = 0;
             }
             return;
@@ -344,7 +344,7 @@ void func_005511B0(NetWidget *w) {
         w->drawn = 1;
         D_0062EB78[0] = 0x3F;
         if (Widget_ChannelMatches((u8 *)w) != 0) {
-            if (D_0062E66D[0] != -1) {
+            if (gModalCloseId[0] != -1) {
                 D_0062E66E[0] = 0;
             }
             w->step = 2;
@@ -352,7 +352,7 @@ void func_005511B0(NetWidget *w) {
         break;
     case 1:
         if (Widget_ChannelMatches((u8 *)w) != 0) {
-            if (D_0062E66D[0] != -1) {
+            if (gModalCloseId[0] != -1) {
                 D_0062E66E[0] = 0;
             }
             w->step = 2;

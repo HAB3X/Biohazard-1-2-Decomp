@@ -158,7 +158,7 @@ typedef struct {
     s32 scroll;         /* 0x83A8: item list scroll (File 2: 0x8574) */
     s32 unk83AC[35];    /* 0x83AC: per file, the percentage of its items found */
     u8 unk8438[35][8];  /* 0x8438 */
-    s32 unk8550;        /* 0x8550: from D_002F88D1 */
+    s32 unk8550;        /* 0x8550: from gBootInfoTitleCursor */
     s32 unk8554;        /* 0x8554: copied from the byte at 0x2F88B1 */
     s32 movieTimer;     /* 0x8558 */
     s32 movieStep;      /* 0x855C */

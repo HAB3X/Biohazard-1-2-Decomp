@@ -199,7 +199,7 @@ void func_005511B0(NetWidget *w) {
         w->drawn = 1;
         D_0062E760[0] = 0x3F;
         if (Widget_ChannelMatches((u8 *)w) != 0) {
-            if (D_0062E66D[0] != -1) {
+            if (gModalCloseId[0] != -1) {
                 D_0062E66E[0] = 0;
             }
             w->step = 2;
@@ -207,7 +207,7 @@ void func_005511B0(NetWidget *w) {
         break;
     case 1:
         if (Widget_ChannelMatches((u8 *)w) != 0) {
-            if (D_0062E66D[0] != -1) {
+            if (gModalCloseId[0] != -1) {
                 D_0062E66E[0] = 0;
             }
             w->step = 2;

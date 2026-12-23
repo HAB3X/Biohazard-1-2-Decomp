@@ -582,7 +582,7 @@ void enter_screen_mode(int mode) {
     D_0062EB7B[0] = mode;
     D_0062E774[0] = -1;
     gNetFrontStep4[0] = 0;
-    D_0062E242[0] = 0;
+    gNetFrontSubStep[0] = 0;
     SoftKeyboard_exit();
     clear_task_busy_flag((u8 *)gNetFront);
     if ((u8)mode == 7) {

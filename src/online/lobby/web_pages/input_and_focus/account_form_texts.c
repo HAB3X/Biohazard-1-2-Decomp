@@ -5,7 +5,7 @@
 #include "collection_f2.h"
 #include "account_form_texts_decls.h"
 
-/* The texts the browser's account pages hand back, one field per kind (D_0023C098). */
+/* The texts the browser's account pages hand back, one field per kind (gBrowserAccount). */
 
 u32 strlen(const char *);
 
@@ -24,103 +24,103 @@ void AccountForm_SetText(s8 kind, u8 index, const char *text) {
         if (len > 14) {
             len = 14;
         }
-        memcpy(D_0023C098->unk0, text, len + 1);
+        memcpy(gBrowserAccount->unk0, text, len + 1);
         break;
     case 2:
         if (len > 10) {
             len = 10;
         }
-        memcpy(D_0023C098->unk11, text, len + 1);
+        memcpy(gBrowserAccount->unk11, text, len + 1);
         break;
     case 4:
         if (len > 0x100) {
             len = 0;
         }
-        memcpy(D_0023C098->unk1C, text, len + 1);
+        memcpy(gBrowserAccount->unk1C, text, len + 1);
         break;
     case 5:
         if (len > 0x100) {
             len = 0;
         }
-        memcpy(D_0023C098->unk11D, text, len + 1);
+        memcpy(gBrowserAccount->unk11D, text, len + 1);
         break;
     case 6:
         if (len > 16) {
             len = 16;
         }
-        memcpy(D_0023C098->unk21E, text, len + 1);
+        memcpy(gBrowserAccount->unk21E, text, len + 1);
         break;
     case 7:
         if (len > 97) {
             len = 97;
         }
-        memcpy(D_0023C098->unk22F[index], text, len + 1);
+        memcpy(gBrowserAccount->unk22F[index], text, len + 1);
         break;
     case 8:
         if (len > 0x100) {
             len = 0;
         }
-        memcpy(D_0023C098->unk603[index], text, len + 1);
+        memcpy(gBrowserAccount->unk603[index], text, len + 1);
         break;
     case 9:
         if (len > 0x100) {
             len = 0;
         }
-        memcpy(D_0023C098->unk100D[index], text, len + 1);
+        memcpy(gBrowserAccount->unk100D[index], text, len + 1);
         break;
     case 10:
         if (len > 0x100) {
             len = 0;
         }
-        memcpy(D_0023C098->unk1A17[index], text, len + 1);
+        memcpy(gBrowserAccount->unk1A17[index], text, len + 1);
         break;
     case 11:
         if (len > 0x100) {
             len = 0;
         }
-        memcpy(D_0023C098->unk2421, text, len + 1);
+        memcpy(gBrowserAccount->unk2421, text, len + 1);
         break;
     case 12:
         if (len > 32) {
             len = 32;
         }
-        memcpy(D_0023C098->unk2522[index], text, len + 1);
+        memcpy(gBrowserAccount->unk2522[index], text, len + 1);
         break;
     case 13:
         if (len > 32) {
             len = 32;
         }
-        memcpy(D_0023C098->unk266C[index], text, len + 1);
+        memcpy(gBrowserAccount->unk266C[index], text, len + 1);
         break;
     case 14:
         if (len > 14) {
             len = 14;
         }
-        memcpy(D_0023C098->unk27B6, text, len + 1);
+        memcpy(gBrowserAccount->unk27B6, text, len + 1);
         break;
     case 15:
         if (len > 0x100) {
             len = 0;
         }
-        memcpy(D_0023C098->unk27C7, text, len + 1);
+        memcpy(gBrowserAccount->unk27C7, text, len + 1);
         break;
     case 16:
         if (len > 2) {
             len = 2;
         }
-        memcpy(D_0023C098->unk28C8[index], text, len + 1);
+        memcpy(gBrowserAccount->unk28C8[index], text, len + 1);
         break;
     case 17:
         if (len > 4) {
             len = 4;
         }
-        memcpy(D_0023C098->unk28E6[index], text, len + 1);
+        memcpy(gBrowserAccount->unk28E6[index], text, len + 1);
         break;
     case 18:
         if (len > 0x100) {
             len = 0;
         }
-        memcpy(D_0023C098->unk2918[index], text, len + 1);
+        memcpy(gBrowserAccount->unk2918[index], text, len + 1);
         break;
     case 19:
         break;

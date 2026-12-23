@@ -34,7 +34,7 @@ extern char gSingleStarsMsg[];
 extern char D_0083B0C0[];       /* "RS %d" */
 extern s8 D_0084E045[];
 extern s32 D_0084E048[];
-extern u8 D_0023BB28;
+extern u8 gRandomByte;
 void Item_SetRequestReply(s32 to, s32 r, s32 req);
 void RoomMark_ReadMessage(u8 channel, void *data, s32 unused);
 void decode_inbound_actor_snapshot_events_and_apply_resolved_entity_updates_candidate(s32 n, u8 *m, s32 a);

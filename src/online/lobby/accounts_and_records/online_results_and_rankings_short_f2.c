@@ -41,7 +41,7 @@ void func_005AA7C0(void) {
    File 2 only. */
 void advance_lobby_sub_step(void) {
     if (gNetFront[0] != 6) {
-        D_0062E242[0] += 1;
+        gNetFrontSubStep[0] += 1;
     }
 }
 

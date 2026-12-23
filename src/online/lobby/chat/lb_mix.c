@@ -15,6 +15,6 @@
    File 1 JP/US + File 2 only. */
 // src: MH1 0x00535240
 void Lb_mix_init_member(void) {
-    D_0062E777[0] = 0;
+    gChatFocus[0] = 0;
     clear_chat_log();
 }

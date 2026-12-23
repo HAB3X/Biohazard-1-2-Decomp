@@ -1483,7 +1483,7 @@ void Shadow_DrawQueued(void) {
 }
 #endif
 
-extern u16 D_003065E6[];        /* a GS buffer's address (movie.c) */
+extern u16 gOptionsVramBlock[];        /* a GS buffer's address (movie.c) */
 
 /* Writes one GS register (A+D data, then its number) at the end of the packet.
    Both games. */
@@ -1494,7 +1494,7 @@ static inline void PutGsReg(u64 data, u64 reg) {
 }
 
 /* Opens the shadow packet (its two tags are filled by SEND_EFFECT_PACKET): draws into the buffer at
-   D_003065E6 and clears it with a full screen sprite.
+   gOptionsVramBlock and clears it with a full screen sprite.
    Both games. */
 void open_shadow_packet(void) {
     s32 w;
@@ -1502,7 +1502,7 @@ void open_shadow_packet(void) {
     s32 x1;
 
 #ifdef VERSION_F2
-    /* match: File 2 tests the buffer through gOptions (+0x66 is D_003065E6), so it is loaded again below. */
+    /* match: File 2 tests the buffer through gOptions (+0x66 is gOptionsVramBlock), so it is loaded again below. */
     if (((u16 *)&gOptions)[0x66 / 2] == 0) {
         return;
     }
@@ -1511,7 +1511,7 @@ void open_shadow_packet(void) {
     gShadowPacketPos += 0x20;
     PutGsReg(0, 0x45);                  /* DTHE */
     PutGsReg(1, 0x46);                  /* COLCLAMP */
-    PutGsReg((u64)((u32)D_003065E6[0] >> 5) | ((u64)(w / 64) << 16) | (0xA << 24), 0x4C);  /* FRAME_1 */
+    PutGsReg((u64)((u32)gOptionsVramBlock[0] >> 5) | ((u64)(w / 64) << 16) | (0xA << 24), 0x4C);  /* FRAME_1 */
     PutGsReg((u64)(flPs2State.zbp >> 5) | (0x30 << 24) | ((u64)1 << 32), 0x4E);            /* ZBUF_1 */
     PutGsReg(0x30000, 0x47);            /* TEST_1 */
     PutGsReg(6, 0);                     /* PRIM: a sprite */
@@ -1526,8 +1526,8 @@ void open_shadow_packet(void) {
 #ifdef NON_MATCHING /* func_00348880: first draft (ng-rest, from m2c; landed by big-noc): 325 of 326
    instructions, 289 aligned differences (registers and order throughout) at level 3 */
 /* Lays the frame's shadow buffer over the picture: draws two grey sprites over the shadow area (one blend each way),
-   then draws the shadow buffer (the texture at D_003065E6) as a sprite over the frame buffer on screen, blended by
-   alpha, with dithering in 16-bit modes; then puts the Z buffer and the depth test back.
+   then draws the shadow buffer (the texture at gOptionsVramBlock) as a sprite over the frame buffer on screen, blended
+   by alpha, with dithering in 16-bit modes; then puts the Z buffer and the depth test back.
    Both games. */
 void func_00348880(u16 alpha) {
     s32 w;
@@ -1570,7 +1570,8 @@ void func_00348880(u16 alpha) {
     PutGsReg((fbp >> 5) | ((u64)(w / 64) << 16) | ((u64)psm << 24), 0x4C);     /* FRAME_1 */
     PutGsReg(0x156, 0);                 /* PRIM: a textured, blended sprite */
     /* TEX0_1 */
-    PutGsReg(D_003065E6[0] | ((u64)(w / 64) << 14) | 0xA00000 | ((u64)tw << 26) | 0x40000000 | ((u64)0xE << 32), 6);
+    PutGsReg(gOptionsVramBlock[0] | ((u64)(w / 64) << 14) | 0xA00000 | ((u64)tw << 26) | 0x40000000
+             | ((u64)0xE << 32), 6);
     PutGsReg(0, 0x14);                  /* TEX1_1 */
     PutGsReg(0, 0x3F);                  /* TEXFLUSH */
     if (psm == 10) {

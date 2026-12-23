@@ -54,7 +54,7 @@ extern f32 D_007177D4[];                    /* per camera kind: the room's z */
 /* [0] set when the choice cursor wants drawing, [1] the task that holds it */
 extern s32 gJobHooks[];
 extern EnemySet gEnemySets[];
-extern u8 D_003065CD[];
+extern u8 gOptionsLanguage[];
 extern s8 D_00717E38[][2];
 extern u8 D_00750EE0[];
 extern u8 D_00750F10[];

@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-extern char D_0062E354[];
+extern char gChatText[];
 void update_chat_row_markers(s8*);
 
 #endif

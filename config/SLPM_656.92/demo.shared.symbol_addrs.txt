@@ -87,7 +87,8 @@ f2_D_00564580 = 0x00564580;
 f2_D_00564680 = 0x00564680;
 f2_D_00564780 = 0x00564780;
 f2_D_00564880 = 0x00564880;
-D_00558070 = 0x00568960;
+// src: BEHAVIOUR the title screen's texture indices: draw_title_logo, draw_main_menu_entries and draw_start_submenu pick w->tex by them (read-names2)
+gTitleTexIds = 0x00568960;
 D_00558071 = 0x00568961;
 D_00558072 = 0x00568962;
 D_00558073 = 0x00568963;
@@ -119,10 +120,12 @@ f2_D_00580148 = 0x00580148;
 Movie_Destroy = 0x0034D560; // type:func
 // src: BEHAVIOUR read in title.c: see the comment above each function and its callers
 run_entry_three_page = 0x00561080; // type:func
-D_00239CB0 = 0x002491B4;
+// src: BEHAVIOUR the f32 2 pi (0x40C90FDB in the disc's data) in the small-data area read through gp: the stick angle, the title's pulse and a floor test use it; a copy beside kTwoPi (read-names2)
+kGpTwoPi = 0x002491B4;
 // src: BEHAVIOUR read in title.c: see the comment above each function and its callers
 restart_intro_at_opening_movie = 0x0054F230; // type:func
-D_002F88D1 = 0x0030809A;
+// src: BEHAVIOUR gBootInfo + 0x21 (BootInfo.titleCursor) read as one byte: the title menu's cursor kept across the select screens (read-names2)
+gBootInfoTitleCursor = 0x0030809A;
 D_003065C2 = 0x003137D2;
 D_0023BB98 = 0x0024ADA8;
 Options_RunScreen = 0x0055C340; // type:func guess

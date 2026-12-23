@@ -31,7 +31,7 @@ extern f32 D_006E6C50[];
 s32 Char_PickPlayerToHelp(DrawObjFull *o);
 extern DrawObjFull *gNpcList;
 s32 Char_DropHeldItems(DrawObjFull *o, s32 a);
-extern u8 D_0048C007[];
+extern u8 gGameOwnCharOut[];
 s32 Char_ItemActionBlocked(DrawObjFull *o, u8 what);
 void get_angles_between_characters(DrawObjFull *o, DrawObjFull *p, s16 *ang);
 void Char_TidyItems(DrawObjFull *o);

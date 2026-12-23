@@ -36,7 +36,7 @@
 
 extern void (*normal_browser_jmp_383[4])();     /* the modes' frames */
 extern void (*gBrowserStartSteps[2])();            /* the start's steps */
-#define gMmbbData ((MmbbData *)D_0023C098)
+#define gMmbbData ((MmbbData *)gBrowserAccount)
 char *strcpy(char *, const char *);
 extern void (*gBrowserLobbySteps[8])(void);
 

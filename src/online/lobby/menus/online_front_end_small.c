@@ -141,7 +141,7 @@ typedef struct { u8 pad0; s8 unk1; s8 unk2; char name[0x41]; s32 key; } LbEntry;
 /* Clears the lobby's small record and its counter.
    File 1 JP/US + File 2 only. */
 void LobbyRecord_Clear(void) {
-    memset(D_008B90A0, 0, BY_GAME(0x9C, 0xA4));
+    memset(gLobbyRecord, 0, BY_GAME(0x9C, 0xA4));
     D_0023C290 = 0;
 }
 
@@ -528,7 +528,7 @@ void FrontEnd_TakeStartAnswer(NetResult res) {
             gNetFrontStep2[0] = 0;
             gNetFrontStep3[0] = 0;
             gNetFrontStep4[0] = 0;
-            D_0062E242[0] = 0;
+            gNetFrontSubStep[0] = 0;
         }
     }
 }
@@ -688,7 +688,7 @@ int LobbyPage_RunBrowserStep(u8 *o) {
 s32 LobbyPage_BrowserBegin(u8 *w) {
     ((s8 *)w)[BY_GAME(0x963, 0x98B)]++;
     w[BY_GAME(0x456, 0x45A)] = 0;
-    D_0023C0BC = 0;
+    gBrowserLeaving = 0;
     w[BY_GAME(0x449, 0x44D)] = 1;
     return 0;
 }
@@ -777,7 +777,7 @@ s32 advance_screen_step(u8 *w) {
 }
 
 /* Clears three lobby flags, loads the lobby dictionary into the workspace and hands it (or 0, 0 when it did not
-   load) to func_0059A740; returns 1.
+   load) to AskRom_SetDictionary; returns 1.
    File 1 JP/US + File 2 only. */
 s32 func_00541210(u8 *w) {
     s32 r;
@@ -787,9 +787,9 @@ s32 func_00541210(u8 *w) {
     w[BY_GAME(0x449, 0x44D)] = 0;
     r = load_lobby_dictionary_into_workspace();
     if (r != 0) {
-        func_0059A740(gScreenWorkMem[0] + BY_GAME(0x47640, 0x32100), r);
+        AskRom_SetDictionary(gScreenWorkMem[0] + BY_GAME(0x47640, 0x32100), r);
     } else {
-        func_0059A740(0, 0);
+        AskRom_SetDictionary(0, 0);
     }
     return 1;
 }
@@ -1720,8 +1720,8 @@ s32 FrontEnd_HandleRequests(u8 *w) {
 #endif
 
 /* Counts down the screen's two timers while it waits on the network: leaves for another screen mode (returning 1)
-   once one runs out, the connection drops or D_0023C0BC asks; before the request is sent (unk456), only flags
-   D_0023C0BC.
+   once one runs out, the connection drops or gBrowserLeaving asks; before the request is sent (unk456), only flags
+   gBrowserLeaving.
    File 1 JP/US + File 2 only. */
 s32 FrontEnd_WaitTimers(NetFrontWork *w) {
     w->unk53C--;
@@ -1734,7 +1734,7 @@ s32 FrontEnd_WaitTimers(NetFrontWork *w) {
                 enter_screen_mode(3);
                 return 1;
             }
-            if (CpInetGetStatus() != 0 || *(u8 *)&D_0023C0BC != 0) {
+            if (CpInetGetStatus() != 0 || *(u8 *)&gBrowserLeaving != 0) {
                 enter_screen_mode(6);
                 return 1;
             }
@@ -1751,23 +1751,23 @@ s32 FrontEnd_WaitTimers(NetFrontWork *w) {
                 return 1;
             }
         } else if (w->unk449 == 1) {
-            if (*(u8 *)&D_0023C0BC == 0) {
+            if (*(u8 *)&gBrowserLeaving == 0) {
                 if (gNetPad[0] != 0 || D_0062DCE8[0] != 0) {
                     Lobby_GetTimeLimit(&w->unk540);
                 }
                 if (w->unk53C < 0) {
-                    D_0023C0BC = 1;
+                    gBrowserLeaving = 1;
 #ifndef VERSION_F2
                 } else if (--w->unk540 < 0) {
-                    D_0023C0BC = 1;
+                    gBrowserLeaving = 1;
 #endif
                 } else if (w->unk546 == 1 || w->unk546 == 2) {
-                    D_0023C0BC = 1;
+                    gBrowserLeaving = 1;
                 } else if (CpInetGetStatus() != 0) {
-                    D_0023C0BC = 1;
+                    gBrowserLeaving = 1;
 #ifdef VERSION_F2
                 } else if (w->unk544 != 0 && --w->unk540 < 0) {
-                    D_0023C0BC = 1;
+                    gBrowserLeaving = 1;
 #endif
                 }
             }
@@ -2528,7 +2528,7 @@ down:
 /* 1 when the confirm button (pad 0x20) or the Enter key is pressed.
    File 1 JP/US + File 2 only. */
 s32 input_confirm_pressed(void) {
-    if ((D_0062DCE0[0] | D_0062DCD8[0]) & 0x20 || gNetUsbKey[0] == 0x28) {
+    if ((gNetPadRepeat[0] | gNetPadPressed[0]) & 0x20 || gNetUsbKey[0] == 0x28) {
         return 1;
     }
     return 0;
@@ -2537,7 +2537,7 @@ s32 input_confirm_pressed(void) {
 /* 1 when the cancel button (pad 0x10) or the Escape key is pressed.
    File 1 JP/US + File 2 only. */
 s32 input_cancel_pressed(void) {
-    if (((D_0062DCE0[0] & 0xF000F) | D_0062DCD8[0]) & 0x10 || gNetUsbKey[0] == 0x29) {
+    if (((gNetPadRepeat[0] & 0xF000F) | gNetPadPressed[0]) & 0x10 || gNetUsbKey[0] == 0x29) {
         return 1;
     }
     return 0;
@@ -2549,7 +2549,7 @@ s32 input_cancel_pressed(void) {
    counts, only Return.
    File 1 JP/US + File 2 only. */
 s32 input_pressed(s32 mask) {
-    if (((D_0062DCE0[0] & 0xF000F) | D_0062DCD8[0]) & mask) {
+    if (((gNetPadRepeat[0] & 0xF000F) | gNetPadPressed[0]) & mask) {
         return 1;
     }
     if (mask & 0x20) {
@@ -2617,7 +2617,7 @@ s32 test_requested_held_menu_input_mask(s32 arg0) {
 s32 is_typing_key_pressed(void) {
     u8 key;
 
-    if (D_0062DCD8[0] & 0x200) {
+    if (gNetPadPressed[0] & 0x200) {
         return 1;
     }
     key = gNetUsbKey[0];
@@ -3962,12 +3962,12 @@ void msgbox_task_yesno(NetFrontWork *w) {
 /* Clears the pool of overlay callback tasks and resets the counters that go with it.
    File 1 JP/US + File 2 only. */
 void clear_overlay_callback_pool(void) {
-    D_0062EBA8[0] = 0;
+    gNetBlackOverlay[0] = 0;
     D_0062E66E[0] = 0;
 #ifdef VERSION_F2
     D_0062E237[0] = 1;
 #endif
-    D_0062E66D[0] = -1;
+    gModalCloseId[0] = -1;
     memset(gOverlayCallbacks, 0, BY_GAME(0x1300, 0x1500));
 }
 
@@ -4066,7 +4066,7 @@ void draw_overlay_pool_and_avatars(void) {
             draw_overlay_rectangles(u);
         }
     }
-    if (D_0062EBA8[0] != 0) {
+    if (gNetBlackOverlay[0] != 0) {
         draw_black_overlay_chain();
     }
     for (v = gOverlayCallbacks, m = 0; m < 64; m++, v++) {
@@ -4112,7 +4112,7 @@ void draw_overlay_pool_and_avatars(void) {
     }
     flSetRenderState(0x63, 0);
     flSetRenderState(0x6C, 1);
-    if (D_0062EBA8[0] != 0) {
+    if (gNetBlackOverlay[0] != 0) {
         draw_black_overlay_chain();
     }
     if (SoftKeyboard_alive_check() != 0 && gNetFrontVars.hideKeyboard == 0) {
@@ -4552,14 +4552,14 @@ LobbyLight *NodePool_Take(LobbyLight *pool) {
     LobbyLight *n = NULL;
     s32 i;
 
-    if (D_0023C044 >= 8) {
+    if (gNodePoolCount >= 8) {
         return n;
     }
     for (i = 0; i < 8; i++) {
         if (pool[i].used == 0) {
             n = &pool[i];
             pool[i].used = 1;
-            D_0023C044++;
+            gNodePoolCount++;
             break;
         }
     }
@@ -4808,7 +4808,7 @@ s32 ConfigName_NameNew(u8 *, s8 *);
 
 char D_005F2860[] = "\215\305\220V\227\230\227p\213K\226\361\202\314\202\302\202\340\202\350";
 char D_005F2880[] = "\202\305\202\340DOD\202\252\202\310\202\242\202\314\202\305\202\310\202\265";
-char D_005F28A0[] = "\201\233\203{\203^\203\223\202\360\211\237\202\265\202\304\211\272\202\263\202\242";
+char gPressCircleText[] = "\201\233\203{\203^\203\223\202\360\211\237\202\265\202\304\211\272\202\263\202\242";
 
 /* Steps of a three-line notice: waits for the confirm button (0x20) while drawing the three lines at 0x104, 0x11B and
    0x132, then moves the start-up flow on to its step 2. */
@@ -4831,7 +4831,7 @@ void show_three_line_notice(u8 *obj) {
         ui_draw_set_color(0);
         draw_lobby_text(0xDC, 0x104, 2, D_005F2860);
         draw_lobby_text(0xD2, 0x11B, 2, D_005F2880);
-        draw_lobby_text(0xD2, 0x132, 2, D_005F28A0);
+        draw_lobby_text(0xD2, 0x132, 2, gPressCircleText);
         break;
     case 2:
         w->step++;
@@ -4952,7 +4952,7 @@ void LoginWarning_RunStep(NetSessionTextWork *w) {
 #ifdef VERSION_F2
             ui_draw_set_size(0x14);
 #endif
-            draw_lobby_text(0xD2, 0x160, 2, D_005F28A0);
+            draw_lobby_text(0xD2, 0x160, 2, gPressCircleText);
         }
         break;
     case 5:
@@ -5293,7 +5293,7 @@ void TopInfo_StepNotice(NetSessionTextWork *w) {
 #ifdef VERSION_F2
             ui_draw_set_size(0x14);
 #endif
-            draw_lobby_text(0xD2, 0x160, 2, D_005F28A0);
+            draw_lobby_text(0xD2, 0x160, 2, gPressCircleText);
         }
         break;
     case 6:
@@ -5640,13 +5640,13 @@ s32 run_confirm_choice_box(NetFrontWork *w, NetConfirm *c, u8 count, u8 kind) {
 }
 
 /* Creates the menu widgets of layout id from its two lists (D_005DE3F0 and D_005DE4C0), each placed by its position
-   entry in D_005DE4F0, and clears the dialog's answer (D_0062E66D to -1).
+   entry in D_005DE4F0, and clears the dialog's answer (gModalCloseId to -1).
    File 1 JP/US + File 2 only. */
 void create_overlay_layout_lists(s8 id) {
     WidgetDef *d;
     NetWidget *o;
 
-    D_0062E66D[0] = -1;
+    gModalCloseId[0] = -1;
     for (d = D_005DE3F0[id]; d->kind >= 0; d++) {
         o = (NetWidget *)alloc_menu_widget_obj(d);
         if (o == 0) {
@@ -5688,16 +5688,16 @@ void FrontEnd_OnAnswerSubStepOn(NetResult res) {
     }
 }
 
-/* Raises the server-message block flag (D_0062E681) on lobby screens 0xB and 0xD, or on screen 4 when byte 3 of
-   the server record is set.
+/* Raises the server-message block flag (gServerMessageBlocked) on lobby screens 0xB and 0xD, or on screen 4 when byte 3
+   of the server record is set.
    File 1 JP/US only. */
 void ServerMessage_BlockOnScreens(void) {
-    if (((s8 *)D_008B90A0)[3] == 0) {
+    if (((s8 *)gLobbyRecord)[3] == 0) {
         if (gNetFront[0] == 0xB || gNetFront[0] == 0xD) {
-            D_0062E681[0] = 1;
+            gServerMessageBlocked[0] = 1;
         }
     } else if (gNetFront[0] == 4) {
-        D_0062E681[0] = 1;
+        gServerMessageBlocked[0] = 1;
     }
 }
 
@@ -5812,7 +5812,7 @@ void latch_mode3_event(CNET_RES res) {
 void latch_mode_3_4_13_event(CNET_RES res) {
     if (gNetFront[0] != 6) {
         if ((u32)(gNetFront[0] - 3) <= 1 || gNetFront[0] == BY_GAME(0xD, 0xE)) {
-            if (D_0062E681[0] == 0 && D_0062E689[0] == 0) {
+            if (gServerMessageBlocked[0] == 0 && D_0062E689[0] == 0) {
                 D_0062E689[0] = 1;
                 cnLBS_Get_ServerMessage(gNetFrontServerMessage);
             }
@@ -6850,13 +6850,13 @@ void create_modal_with_choice_cursor(s32 a, void *b) {
 void draw_tagged_text_modal(NetWidget *w);
 
 /* Opens a two-choice dialog of the given kind: an overlay record that func_005511B0 runs, and its two choice cursors
-   (create_two_modal_choice_cursor_callbacks). Clears the dialog's answer (D_0062E66D to -1).
+   (create_two_modal_choice_cursor_callbacks). Clears the dialog's answer (gModalCloseId to -1).
    File 1 JP/US only. */
 void create_modal_with_payload(s32 kind, void *arg, void *obj) {
     u8 *t;
 
     D_0062E66F[0] = 0;
-    D_0062E66D[0] = -1;
+    gModalCloseId[0] = -1;
     D_0062E66E[0] = 1;
     t = allocate_first_free_overlay_callback();
     if (t != 0) {
@@ -6914,7 +6914,7 @@ void create_modal_for_tagged_text(u8 kind, void *arg) {
     u8 *t;
 
     D_0062E66F[0] = 0;
-    D_0062E66D[0] = -1;
+    gModalCloseId[0] = -1;
     D_0062E66E[0] = 1;
     t = allocate_first_free_overlay_callback();
     if (t != 0) {
@@ -6931,7 +6931,7 @@ void create_modal_for_tagged_text(u8 kind, void *arg) {
    active one is 0x4C.
    File 1 JP/US + File 2 only. */
 s32 Widget_ChannelMatches(u8 *o) {
-    s8 v = D_0062E66D[0];
+    s8 v = gModalCloseId[0];
     if (v == o[2]) {
         return 1;
     }
@@ -6953,7 +6953,7 @@ void draw_tagged_text_modal(NetWidget *w) {
             D_00639AC7[0] = 1;
         }
         if (Widget_ChannelMatches((u8 *)w) != 0) {
-            if (D_0062E66D[0] != -1) {
+            if (gModalCloseId[0] != -1) {
                 D_0062E66E[0] = 0;
             }
             w->step = 2;
@@ -6963,7 +6963,7 @@ void draw_tagged_text_modal(NetWidget *w) {
         if (w->unk10 == NULL) {
             w->step = 2;
         } else if (Widget_ChannelMatches((u8 *)w) != 0) {
-            if (D_0062E66D[0] != -1) {
+            if (gModalCloseId[0] != -1) {
                 D_0062E66E[0] = 0;
             }
             w->step = 2;
@@ -7014,11 +7014,11 @@ void draw_id_and_handle_windowsF2(NetWidget *w) {
             break;
         }
     case 1:
-        if (D_0062E66D[0] == 0x4C) {
+        if (gModalCloseId[0] == 0x4C) {
             w->step++;
             w->unk5[0] = 0;
             /* match: the answer is read again here because it is volatile (declared as File 1's file does) */
-            if (D_0062E66D[0] != -1) {
+            if (gModalCloseId[0] != -1) {
                 D_0062E66E[0] = 0;
             }
             return;
@@ -7176,7 +7176,7 @@ void draw_header_label(u8 *obj) {
 /* Turns on the special black overlay pass.
    File 1 JP/US + File 2 only. */
 void enable_special_black_overlay_pass(void) {
-    D_0062EBA8[0] = 1;
+    gNetBlackOverlay[0] = 1;
 }
 
 void ProgressBar_Draw(NetWidget *w);

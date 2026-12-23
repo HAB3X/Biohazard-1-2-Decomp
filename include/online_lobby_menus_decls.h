@@ -66,7 +66,7 @@ void func_00546CA0(NetWidget *w);
 void Backdrop_Scroll(NetWidget *w);
 void LobbyAvatars_ReleaseMotions(void);
 void func_00548CD0(void);   /* the same function as main calls it: main's symbol list cannot name a NETWK.BIN address */
-void func_005491C0(void);
+void Menu_SetUpBackdropWidgets(void);
 void LobbyCamera_LoadSpot(); /* match: no prototype: MatchStart_Run passes an argument it ignores */
 void Widget_ScrollTexture(NetWidget *w);
 void Lobby_PlayMusic(void);
@@ -141,7 +141,7 @@ s32 FriendList_MergeFound();
 void load_named_assets_pair(void);
 void clear_frame_callbacks(void);
 extern s8 gLobbyScreenStep[];
-extern s32 D_0062DCD8[];
+extern s32 gNetPadPressed[];
 s32 cnLBS_Get_FileDownloadInfo();
 void flSetRenderState(s32 cmd, u32 arg);
 void clear_overlay_callback_pool(void);

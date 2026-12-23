@@ -42,7 +42,7 @@ void FrontMenu_Setup(NetFrontWork *w) {
 }
 
 /* The running step of front-end screen 10: runs the menu's current step; when the player backs out (-2),
-   FrontEnd_GoToScreen2 leaves for front-end screen 2 (in File 1, screen 12 when byte 3 of D_008B90A0 is 0), with the
+   FrontEnd_GoToScreen2 leaves for front-end screen 2 (in File 1, screen 12 when byte 3 of gLobbyRecord is 0), with the
    screen's steps back at 0.
    File 1 JP/US + File 2 only. */
 void FrontMenu_RunStep(NetFrontWork *w) {

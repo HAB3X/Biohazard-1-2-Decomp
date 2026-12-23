@@ -18,7 +18,7 @@
 void Browser_SetWorkArea(NetBrowserWork *work) {
     gBrowserWork = work;
     memset(gBrowserWork, 0, sizeof(NetBrowserWork));
-    D_0023C098 = gAccountTexts;
+    gBrowserAccount = gAccountTexts;
     gBrowserState = (BrowserState *)(gBrowserWork->urlWork + 4);
     gBrowserSub = (BrowserSub *)&gBrowserWork->urlWork[0x5CC];
     gPersonalDataEdit = (RegRecord *)gBrowserWork->personalEdit;

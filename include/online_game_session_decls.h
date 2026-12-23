@@ -5,7 +5,7 @@
 #include "common.h"
 #include "control_message.h"
 
-extern u8 D_00825810[][4];
+extern u8 gRoomPlayers[][4];
 extern s8 D_00825CF4[];
 extern s8 D_00825CF5[];
 extern u8 D_00825D28[];
@@ -46,9 +46,9 @@ s32 MatchPlayer_Get(s8 id, s8 *a, s8 *b, void *name, void *second);
 void repeat_room_announcement(void);
 void reset_aq_session_state(void);
 extern u8 D_0023C278[8];
-extern u8 D_0023C280;
-extern u32 D_0023C284;
-extern u32 D_0023C288;
+extern u8 gNetAuxFlag;
+extern u32 gClampedTime;
+extern u32 gSessionTime;
 extern s32 gAqHandle;
 extern char D_00824BC8[];
 extern u8 gPeerCharacters[][3];
@@ -60,7 +60,7 @@ void func_0064D140(s32, u8 *, s32);
 extern u8 D_0023B9B0[8]; /* two IPv4 addresses */
 extern f32 D_0023C274;
 extern s8 D_0048C006[];
-extern s8 D_0048C007[];
+extern s8 gGameOwnCharOut[];
 extern s8 D_00824640[];
 extern char D_008247B8[];
 extern char D_008248C0[];

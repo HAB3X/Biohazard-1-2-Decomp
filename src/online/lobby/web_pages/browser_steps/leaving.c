@@ -67,8 +67,8 @@ void free_page_objects_on_quit(void) {
    File 1 JP/US only. */
 void release_page_for_quit(void) {
     release_page_textures();
-    if (D_0023C0BC != 0) {
-        D_0023C0BC = 3;
+    if (gBrowserLeaving != 0) {
+        gBrowserLeaving = 3;
     }
     BrowserWork_InitFreeList();
     switch (gBrowserState->page) {

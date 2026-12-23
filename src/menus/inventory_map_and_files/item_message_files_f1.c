@@ -129,7 +129,7 @@ void load_item_message_files(s32 which) {
             D_0023BFC0 = NULL;
             buf = D_00306610[0];
             D_0023BFC4 = NULL;
-            if (D_003065CD[0] == 0) {
+            if (gOptionsLanguage[0] == 0) {
                 sprintf(name, (char *)D_0070DAB8, D_0070D9B0);
             } else {
                 sprintf(name, (char *)D_0070DAC8, D_0070D9B0);
@@ -140,8 +140,8 @@ void load_item_message_files(s32 which) {
                 D_0023BFC0 = buf;
             }
             buf += n;
-            if (D_003065A7[0] == 0) {
-                if (D_003065CD[0] == 0) {
+            if (gOptionsUseArchives[0] == 0) {
+                if (gOptionsLanguage[0] == 0) {
                     sprintf(name, (char *)D_0070DAE0, D_0070D9B0, gOptionsScenario[0]);
                 } else {
                     sprintf(name, (char *)D_0070DAF0, D_0070D9B0, gOptionsScenario[0]);
@@ -151,7 +151,7 @@ void load_item_message_files(s32 which) {
                     D_0023BFC4 = buf;
                 }
             } else {
-                if (D_003065CD[0] == 0) {
+                if (gOptionsLanguage[0] == 0) {
                     sprintf(name, D_0070DB08, gOptionsScenario[0]);
                 } else {
                     sprintf(name, D_0070DB18, gOptionsScenario[0]);
@@ -176,7 +176,7 @@ void load_item_message_files(s32 which) {
         D_0023BFC0 = NULL;
         buf = D_00306610[0];
         D_0023BFC4 = NULL;
-        if (D_003065CD[0] == 0) {
+        if (gOptionsLanguage[0] == 0) {
             sprintf(name, (char *)D_0070DAB8, D_0070D9B0);
         } else {
             sprintf(name, (char *)D_0070DAC8, D_0070D9B0);
@@ -187,8 +187,8 @@ void load_item_message_files(s32 which) {
             D_0023BFC0 = buf;
         }
         buf += n;
-        if (D_003065A7[0] == 0) {
-            if (D_003065CD[0] == 0) {
+        if (gOptionsUseArchives[0] == 0) {
+            if (gOptionsLanguage[0] == 0) {
                 sprintf(name, (char *)D_0070DAE0, D_0070D9B0, gOptionsScenario[0]);
             } else {
                 sprintf(name, (char *)D_0070DAF0, D_0070D9B0, gOptionsScenario[0]);
@@ -198,7 +198,7 @@ void load_item_message_files(s32 which) {
                 D_0023BFC4 = buf;
             }
         } else {
-            if (D_003065CD[0] == 0) {
+            if (gOptionsLanguage[0] == 0) {
                 sprintf(name, D_0070DB08, gOptionsScenario[0]);
             } else {
                 sprintf(name, D_0070DB18, gOptionsScenario[0]);

@@ -24,7 +24,7 @@
 
 s32 register_unique_render_callback_up(s32 *);
 void LobbyRecord_Clear(void);
-void func_0059A740(s32, void *);
+void AskRom_SetDictionary(s32, void *);
 void Lobby_GetTimeLimit(u8 *);
 s32 FrontEnd_RunFrame();
 s32 get_boot_state(void);
@@ -88,7 +88,7 @@ void FrontEnd_Setup(void) {
     D_0062E237[0] = 1;
     init_lobby_avatar_workspace();
     clear_overlay_callback_pool();
-    func_005491C0();
+    Menu_SetUpBackdropWidgets();
     Loading_DrawPictureThrice();
     Lobby_LoadFontAndDictionary();
     reset_net_session_state();
@@ -114,7 +114,7 @@ void FrontEnd_Restart(void) {
     D_0062E237[0] = 1;
     init_lobby_avatar_workspace();
     clear_overlay_callback_pool();
-    func_005491C0();
+    Menu_SetUpBackdropWidgets();
     Loading_DrawPictureThrice();
     Lobby_LoadFontAndDictionary();
     reset_net_session_state();
@@ -142,9 +142,9 @@ void FrontEnd_LoadAssets(void) {
         Loading_DrawPictureThrice();
         assets = load_lobby_dictionary_into_workspace();
         if (assets != 0) {
-            func_0059A740(D_00313814[0] + 0x32100, (void *)assets);
+            AskRom_SetDictionary(D_00313814[0] + 0x32100, (void *)assets);
         } else {
-            func_0059A740(0, 0);
+            AskRom_SetDictionary(0, 0);
         }
         w[0x41A] = 1;
         w[0x41B] = 0;

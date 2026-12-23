@@ -964,7 +964,7 @@ u16 random_number(s32 which) {
         gRandomSeed2 = x;
         return x;
     case 2:
-        return D_0023BB28;
+        return gRandomByte;
     case 3:
         x = gRandomSeed;
         if (x == 0) {

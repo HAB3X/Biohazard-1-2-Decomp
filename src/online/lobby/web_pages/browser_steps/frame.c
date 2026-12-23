@@ -39,7 +39,7 @@ void close_browser_and_restore_font(void) {
    has loaded (asked for: 15; images: 12), or else quits straight away.
    File 1 JP/US + File 2 only. */
 void Browser_StartLeaving(void) {
-    switch (D_0023C0BC) {
+    switch (gBrowserLeaving) {
     case 0:
         break;
     case 1:
@@ -54,7 +54,7 @@ void Browser_StartLeaving(void) {
             To_QuitMain_Init(0);
             break;
         }
-        D_0023C0BC = 2;
+        gBrowserLeaving = 2;
         break;
     case 2:
     case 3:

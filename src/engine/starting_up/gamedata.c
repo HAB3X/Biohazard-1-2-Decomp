@@ -40,7 +40,7 @@ extern s32 gMemoryHandlesInUse[0x40];    /* memory handles in use (-1: free) */
 
 extern MotionSet D_004BBA40;
 extern MotionSet gCharacterMotionSets[8];     /* per character */
-extern MotionSet D_004948D0[10];
+extern MotionSet gMotionStores[10];
 extern u8 D_0048C030[VER(0x3E, 0x42)];
 
 
@@ -160,7 +160,7 @@ void zero_motion_stores_reset_id_map(void) {
         clear_motion_set(&gCharacterMotionSets[i]);
     }
     for (i = 0; i < 10; i++) {
-        clear_motion_set(&D_004948D0[i]);
+        clear_motion_set(&gMotionStores[i]);
     }
     for (i = 0; i < 6; i++) {
         clear_640_motion_store(&D_0048FDB0[i]);
@@ -828,7 +828,7 @@ void release_extra_motion_stores(void) {
     s32 i;
 
     for (i = 0; i < 10; i++) {
-        release_char_motion_record(&D_004948D0[i]);
+        release_char_motion_record(&gMotionStores[i]);
     }
 }
 

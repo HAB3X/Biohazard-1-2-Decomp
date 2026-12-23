@@ -89,7 +89,7 @@ char *get_plain_yes_no_label_unchecked(s32 n);
 void set_current_asset_registry_key(s32 id);
 extern u8 *D_0023BE34;
 extern f32 D_00249198;
-extern f32 D_002491B4;          /* a turn of 0x10000 in radians */
+extern f32 kWheelTwoPi;          /* a turn of 0x10000 in radians */
 extern f32 D_00249210;          /* the zoom's step */
 extern f32 D_00249224;
 extern s32 *D_002496A0[2];

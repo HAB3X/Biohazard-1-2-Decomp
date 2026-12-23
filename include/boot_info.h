@@ -36,7 +36,8 @@ typedef struct BootInfo {
 #else
     u8 resume;                  /* 0x20: go on with the suspended game (GamePhase_Start goes to the return-to-room
                                    phase) */
-    u8 titleCursor;             /* 0x21: the title menu's cursor, kept across the select screens (D_002F88D1) */
+    u8 titleCursor;             /* 0x21: the title menu's cursor, kept across the select screens
+                                   (gBootInfoTitleCursor) */
     u8 suspended;               /* 0x22: the save holds a suspended game: 1 asks whether to go on with it */
     u8 unk23[0x30 - 0x23];
 #endif

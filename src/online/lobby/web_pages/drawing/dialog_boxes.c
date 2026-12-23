@@ -176,13 +176,13 @@ void BrowserDlg_DrawMsgBox(BrowserObj *dlgObj) {
 #endif
     } else {
         Font_DoNothing();
-        func_001B5F00(1);
+        Font_SetHalfType(1);
 #ifdef VERSION_F2
         MsgPage_DrawShifted(msg, -20);
 #else
         draw_message_box_text(msg);
 #endif
-        func_001B5F20();
+        Font_EndText();
     }
 }
 

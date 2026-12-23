@@ -92,7 +92,7 @@ extern s32 gUpdatePatchWork[];
 void restore_saved_options_from_block(s32);
 void copy_game_state_from_block(s32);
 extern u8 sbuff[]; /* the sound driver's send buffer (ended by 0xFF) */
-extern u8 D_003065CD[]; /* (Options) the language */
+extern u8 gOptionsLanguage[]; /* (Options) the language */
 extern char ***D_0021EC60[]; /* per language: each text is a list of lines */
 extern char *D_0021F0A0[];
 void set_text_no_shadow(s32 a);

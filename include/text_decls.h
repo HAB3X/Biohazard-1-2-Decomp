@@ -5,8 +5,8 @@
 #include "common.h"
 #include "options.h"
 
-extern u8 *D_00306654[];
-extern char D_00308E30[];
+extern u8 *gMessageTable[];
+extern char gMessageText[];
 extern char *D_00217870[]; /* menu labels */
 extern char *D_002177F0[];
 extern char *D_00217830[];

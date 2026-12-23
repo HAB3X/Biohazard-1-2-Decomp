@@ -12,7 +12,7 @@ extern NetPlazaInfo gLobbyRecords[];
 void Lb_mix_init_member(void);
 void fade_screen_in(s32, s32);
 void Movie_PlaySmallLoop();
-extern NetPlazaInfo D_0062CAE0[];
+extern NetPlazaInfo gPlazaInfo[];
 void init_dir3_room_frontend(void);
 extern u16 gLobbyCount[];
 void NetFront_ResetBackground();

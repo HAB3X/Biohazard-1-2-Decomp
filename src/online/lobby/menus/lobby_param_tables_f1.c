@@ -159,7 +159,7 @@ u8 gPathKanjiDictionary[32] = {
     99, 0, 0, 0, 0, 0, 0, 0,
 };
 
-char D_005F2F70[16] = "connection-id";
+char gConnectionIdField[16] = "connection-id";
 
 char gSignInErr102_0002[16] = "102-0002";
 

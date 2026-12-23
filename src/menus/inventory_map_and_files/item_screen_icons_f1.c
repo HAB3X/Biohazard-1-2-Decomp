@@ -45,7 +45,7 @@ extern s32 D_00720AA4[];
 extern s32 D_00720AAC[];
 extern s32 D_00720AB0[];
 extern s32 D_00720AB4[];
-extern s32 D_00720AB8[];
+extern s32 gImagePacketBase[];
 extern s32 D_00720ABC[];
 extern s32 D_00720AE4[];
 extern s32 D_00720B34[];
@@ -159,7 +159,7 @@ s32 setup_image_packet_buffers(s32 unused0, s32 base, s32 unused2, s32 clutBase)
     u8 *end;
     s32 i;
 
-    D_00720AB8[0] = base;
+    gImagePacketBase[0] = base;
     D_00720AA4[0] = 0x30;
     D_00720AAC[0] = 0x75;
     D_00720AB0[0] = 0x900;

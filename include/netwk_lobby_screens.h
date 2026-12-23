@@ -22,7 +22,7 @@ void AccountPage_Start(void);
 extern s32 D_0023C1E4;
 extern s8 D_0062E6C8[], D_0062E6C9[], D_0062E6CA[], D_0062E6CB[];
 extern void *D_005DDD1C[];
-extern u8 D_0023C200[8], D_008B8F00[], D_008B90A0[];
+extern u8 D_0023C200[8], D_008B8F00[], gLobbyRecord[];
 extern s8 D_0023C1E0;
 #define NULL 0
 extern u8 D_006A7D50[], gAccountScreensState[];
@@ -86,14 +86,14 @@ extern u8 D_005E97D8[];
    (D_0062960E): 3 to room entry, 1 to the plaza, else the state's prompt (D_005E97D8); cross goes back. */
 extern NetListLine *D_005DDFC0[];
 extern u16 D_0062DB5E[];
-extern s8 D_0062E777[];
+extern s8 gChatFocus[];
 extern char D_005FA380[], D_005FA388[];
 s32 Chat_CanSend(char *);
 void spawn_room_entry_widgets();
 void CharChoice_Build(u8 *w);
 void alloc_room_browser_rows();
 extern NetRowFlag D_0062960E[];
-extern s8 D_0062E66D[], D_0062E66E[];
+extern s8 gModalCloseId[], D_0062E66E[];
 void clear_task_busy_flag(u8 *);
 void SoftKeyboard_exit(void);
 /* Waits out the chosen room: when its scenario (attribute bits 20-23) is not ours, says so and goes back to the
@@ -171,7 +171,7 @@ void draw_room_time_or_short_time_warning();
 void select_preview_icon();
 extern s8 D_006A72B0[];
 extern s16 D_005E9AD0[];
-extern s8 D_0062EBAA[];
+extern s8 gMemberLineCount[];
 /* a friend screen's menu state */
 typedef struct {
     s8 screen;                      /* 0x00 */
@@ -234,7 +234,7 @@ extern u8 D_005FFF42[];
 extern char **D_005DE1E4[], **D_005DE254[], **D_005DE264[], **D_005DE1E8[], **D_005DE250[], D_005FA848[];
 extern s16 gLobbyDialogGrow[];
 char *resolve_profile_record_name(s8);
-extern s16 D_0031E834[];
+extern s16 gLobbyTcpStatus[];
 extern u16 D_0031E83A[];
 extern s32 gLobbyRecvSize, gLobbyRecvGot;
 extern u8 gLobbyRecvHdrDone, gLobbyRecvPart;
@@ -309,7 +309,7 @@ void draw_lobby_text(s32, s32, s8, void *);
 extern u8 D_005FAB20[], D_005FAB50[], D_005FAB60[];
 extern s8 D_0062EB7B[];
 extern s16 D_0062E774[];
-extern s8 D_0062E242[];
+extern s8 gNetFrontSubStep[];
 void invoke_overlay_callbacks(void);
 extern s16 D_005E9C80[][2];
 extern s8 D_0062EBAE[];
@@ -325,10 +325,10 @@ extern char D_005FA5D0[];
 extern void **D_005DE2D4[], **D_005DE2D0[];
 extern s16 D_0023B7E8[2][2], D_0023B7F0, D_005E9760[];
 extern char D_005FA1B0[], D_005FA1D0[];
-extern u8 gNetCommonStep[], D_0068C600[], D_0068C618[];
+extern u8 gNetCommonStep[], D_0068C600[], gNetcnfSessionOpen[];
 extern s8 D_0062EB40[];
 extern s16 D_0062EB50[];
-extern s8 D_0068C601[];
+extern s8 gNetReadyFlag[];
 extern s32 gNetCommonFlags[];
 extern u8 gNetCommonSub[], D_0068C5F3[], D_0068C602[], D_0068C605[], D_0068C5FC[];
 extern s32 D_0023C0B0;

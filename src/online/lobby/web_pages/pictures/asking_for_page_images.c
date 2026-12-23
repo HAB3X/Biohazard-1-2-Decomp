@@ -84,8 +84,8 @@ s32 CheckHTMLSource(void) {
         if (return_to_start_address() != 0) {
             return 2;
         }
-        if (strcmp(BsRouteCurrent(), ((MmbbData *)D_0023C098)->sessionUrl) == 0 &&
-            strcmp(gBrowserWork->startUrl, ((MmbbData *)D_0023C098)->sessionUrl) != 0) {
+        if (strcmp(BsRouteCurrent(), ((MmbbData *)gBrowserAccount)->sessionUrl) == 0 &&
+            strcmp(gBrowserWork->startUrl, ((MmbbData *)gBrowserAccount)->sessionUrl) != 0) {
             gBrowserWork->tries = LAST_TRY;
             gBrowserState->pageMode = CSV_KIND_NONE;
             return -2;
@@ -112,8 +112,8 @@ s32 CheckHTMLSource(void) {
         if (gBrowserWork->firstPage != 0) {
             return -2;
         }
-        if (strcmp(BsRouteCurrent(), ((MmbbData *)D_0023C098)->sessionUrl) == 0 &&
-            strcmp(gBrowserWork->startUrl, ((MmbbData *)D_0023C098)->sessionUrl) != 0) {
+        if (strcmp(BsRouteCurrent(), ((MmbbData *)gBrowserAccount)->sessionUrl) == 0 &&
+            strcmp(gBrowserWork->startUrl, ((MmbbData *)gBrowserAccount)->sessionUrl) != 0) {
             gBrowserWork->tries = LAST_TRY;
             gBrowserState->pageMode = CSV_KIND_NONE;
             return -2;

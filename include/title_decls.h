@@ -15,8 +15,8 @@ extern u8 *gScreenWorkMem[]; /* (Options) work memory for the title */
    pressed, word 2 held, word 6 repeating. Sized: run_title_frame reads them again after each store into the title's
    work area, as the original does, only with their size known. */
 extern s32 gCtrl[4][12];      /* pressed */
-extern s32 D_003064D8[4][12]; /* held */
-extern s32 D_003064E8[4][12]; /* repeating */
+extern s32 gCtrlCur[4][12]; /* held */
+extern s32 gCtrlRepeat[4][12]; /* repeating */
 s32 Sprite2D_DrawTexRectScreen(Sprite2D *s);
 void unregister_render_callback(void (*fn)(void));
 void Frame_RunSystemFrames(s32 frames);

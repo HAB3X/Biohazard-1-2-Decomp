@@ -126,7 +126,7 @@ void Room_EnterScreen(void) {
 s32 MsgTarget_StepNameEntry(NetF2Work *w, s32 unused, NetF2Target *t) {
     s32 i;
 
-    switch ((s8)SoftKeyboard_move(t->id, gNetPad[0], D_0062DCD8[0] | D_0062DCE0[0])) {
+    switch ((s8)SoftKeyboard_move(t->id, gNetPad[0], gNetPadPressed[0] | gNetPadRepeat[0])) {
     case 0:
         break;
     case 1:
@@ -156,7 +156,7 @@ void LobbyList_StepChoose(NetF2Work *w) {
         Room_UiBuildTasks(&w->step3);
     case 1:
         if (input_pressed(0x10) != 0) {
-            func_005AB530();
+            FrontEnd_ResetToSecondScreen();
         } else if (input_pressed(0x20) != 0) {
             w->step++;
             w->step2 = 0;

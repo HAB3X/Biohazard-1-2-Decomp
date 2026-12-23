@@ -27,7 +27,7 @@
 /* page object number i (NetBrowserWork.pageObj holds them as words) */
 #define PAGE_OBJ(i) ((BrowserObj *)gBrowserWork->pageObj[i])
 /* the MMBB data: what the portal's pages hand the game */
-#define gMmbbData ((MmbbData *)D_0023C098)
+#define gMmbbData ((MmbbData *)gBrowserAccount)
 
 /* The two games' copies of Select_ListClick differ all through, so each has its own. */
 #ifdef VERSION_F2
@@ -517,11 +517,11 @@ next:
 #endif
             if ((u8)gBrowserState->formLoginId[0] != 0 &&
                 strcmp((char *)(u32)gBrowserState->formLoginId, gMmbbData->userId) != 0) {
-                BrowserForm_Add(D_005F2F68, gBrowserState->formLoginId);
+                BrowserForm_Add(gUserIdField, gBrowserState->formLoginId);
             } else {
-                BrowserForm_Add(D_005F2F68, gMmbbData->userId);
+                BrowserForm_Add(gUserIdField, gMmbbData->userId);
             }
-            BrowserForm_Add(D_005F2F70, gMmbbData->connectionId);
+            BrowserForm_Add(gConnectionIdField, gMmbbData->connectionId);
             gBrowserWork->loginPosted = 1;
             gBrowserWork->atMmbbUrl = 1;
             gBrowserState->plain = 1;
@@ -888,23 +888,23 @@ s8 Portal_HandleData(void) {
     case 1:
     case 2:
         clear_form_query();
-        if (BrowserForm_Add(D_005F2F70, gMmbbData->connectionId) < 0) {
+        if (BrowserForm_Add(gConnectionIdField, gMmbbData->connectionId) < 0) {
             return -2;
         }
         switch (gBrowserState->pageMode) {
         case 1:
             if ((u8)gBrowserState->formLoginId[0] != 0 &&
                 strcmp((char *)(u32)gBrowserState->formLoginId, gMmbbData->userId) != 0) {
-                added = BrowserForm_Add(D_005F2F68, gBrowserState->formLoginId);
+                added = BrowserForm_Add(gUserIdField, gBrowserState->formLoginId);
             } else {
-                added = BrowserForm_Add(D_005F2F68, gMmbbData->userId);
+                added = BrowserForm_Add(gUserIdField, gMmbbData->userId);
             }
             if (added < 0) {
                 return -2;
             }
             break;
         case 2:
-            if (BrowserForm_Add(D_005F2F68, gMmbbData->userId) < 0) {
+            if (BrowserForm_Add(gUserIdField, gMmbbData->userId) < 0) {
                 return -2;
             }
             break;

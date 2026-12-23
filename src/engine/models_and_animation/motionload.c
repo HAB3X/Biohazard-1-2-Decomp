@@ -51,7 +51,7 @@ extern MotionSet D_0048CD00;
 void decode_motion_file_8_groups(u16 *file, MotionSet *set, s32 size, s32 stride, s32 base);
 void load_common_player_motion_once(void);
 void load_scenario_motion_table(u8 room);
-extern MotionSet D_004948D0;
+extern MotionSet gMotionStores;
 extern Mat44 D_00470BB0[];
 s32 plCreateInitMotionSetFromAHI(void *hdr, void *out, void *motion, s32 root);
 void load_door_skeleton_matrices(Slot1468 *m, void *motion, Mat44 *world, Mat44 *pose);
@@ -275,7 +275,7 @@ void load_scenario_motion_table(u8 room) {
     u8 *buf = gOptionsWorkMemory[0];
 
     sprintf(name, D_002383E0, room);
-    decode_motion_file_20_groups((u16 *)buf, &D_004948D0, gfx_decode_image_dispatch(name, buf, 0x20001, 0), 2);
+    decode_motion_file_20_groups((u16 *)buf, &gMotionStores, gfx_decode_image_dispatch(name, buf, 0x20001, 0), 2);
 }
 
 /* Builds a motion set from a raw animation curve file.

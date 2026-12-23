@@ -5,7 +5,7 @@
 #include "common.h"
 
 void load_font_and_start_text_list(u32 mode);
-extern u8 D_0023C0BC;
+extern u8 gBrowserLeaving;
 #ifdef VERSION_F2
 extern u8 gBrowserAwaitingAnswer;      /* File 2 only: cleared when a browser request answers, set while idle */
 #endif

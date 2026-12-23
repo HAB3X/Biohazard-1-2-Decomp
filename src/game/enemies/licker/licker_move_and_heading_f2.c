@@ -342,7 +342,7 @@ s16 Licker_GetFacingAngle(Thing *t) {
 
     switch (t->posture) {
     case 2:
-        flvecRotY((f32 *)&dir, D_2491B4 * (s32)(u16)t->rot[1] / 65536.0f);
+        flvecRotY((f32 *)&dir, kWheelTwoPi * (s32)(u16)t->rot[1] / 65536.0f);
         flQuatCnv(((Licker *)t)->tilt, (f32 *)&mat);
         flvecApplyMat33_2((f32 *)&dir, (f32 *)&mat);
         return Geom_HeadingTo((f32 *)&target, (f32 *)&dir);

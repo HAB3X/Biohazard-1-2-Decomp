@@ -6,7 +6,7 @@
 
 extern s32 gScreenWorkMem[];
 extern s8 gNetFront[];
-extern s8 D_0062E777[];        /* not 0 while the chat window has the focus */
+extern s8 gChatFocus[];        /* not 0 while the chat window has the focus */
 extern f32 D_00239D7C;
 #ifdef VERSION_F2
 extern char f2_D_005F8C80[];   /* the bracket after the sender's mark */

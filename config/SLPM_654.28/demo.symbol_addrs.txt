@@ -372,3 +372,9 @@ gCollectionMenuState = 0x005A4420;
 Collection_FirstPlayPage = 0x0054D8D0; // type:func
 // src: BEHAVIOUR 12-byte records by NPC model id, ended by id 999: NpcRecord_FindIndex and find_npc_model_name_index search it, initialize_custom_actor reads it (read-names)
 gNpcIdRecords = 0x00358F00;
+// src: BEHAVIOUR the character wheel's places (x, y pairs): CharScreen_PlacePictures, reset_character_wheel and start_character_wheel_turn read them (read-names2)
+gCharWheelPlaces = 0x005594F0;
+// src: BEHAVIOUR per collection list its number of entries: the collection grid's steps and the purchased picture pages read it (read-names2)
+gCollectionListSizes = 0x0055B2F0;
+// src: BEHAVIOUR the title screen's texture indices: draw_title_logo, draw_main_menu_entries and draw_start_submenu pick w->tex by them (read-names2)
+gTitleTexIds = 0x00558070;

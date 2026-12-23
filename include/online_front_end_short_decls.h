@@ -5,16 +5,16 @@
 #include "common.h"
 
 extern s32 gScreenWorkMem[];
-int func_0059A740();
+int AskRom_SetDictionary();
 void load_font_and_start_text_list(u32 mode);
 void load_named_assets_pair(void);
 void clear_frame_callbacks(void);
 extern s8 gLobbyScreenStep[];
 extern s8 gNetFront[];
-extern u8 D_0023C0BC;
-extern s32 D_003064D8[];
+extern u8 gBrowserLeaving;
+extern s32 gCtrlCur[];
 extern s32 gNetPad[];
-extern s32 D_0062DCD8[];
+extern s32 gNetPadPressed[];
 s32 cnLBS_Get_FileDownloadInfo();
 extern s8 gLobbyScreenStep[], gNetFront[];
 extern s8 gNetFront[], gNetFrontStep2[], gNetFrontStep3[];

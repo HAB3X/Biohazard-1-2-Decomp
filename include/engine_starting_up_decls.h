@@ -242,7 +242,7 @@ extern char D_00238040[];   /* "PL\HIGH\HP" */
 extern char D_00238050[];   /* "PL\HP" */
 extern char D_00238058[];   /* "NPC\HIGH\HN" */
 extern char D_00238068[];   /* "NPC\HN" */
-extern char D_00238090[];
+extern char gTm2Suffix[];
 extern char D_00238190[];   /* "data\rom\scene\item_msg\evelist.dat" */
 extern char D_002381C0[];
 extern char D_002381F0[];
@@ -297,7 +297,7 @@ extern s8 D_00239F50[3]; /* channels per stream */
 extern u8 D_00239F58[8];        /* name slots, 0xFF terminated */
 extern u8 D_00239F68[2]; /* the debug text's font sizes (width, height) */
 extern u8 D_00239F69[2];
-extern s32 D_00239F98;          /* frames until the next clock read */
+extern s32 gCdClockCountdown;          /* frames until the next clock read */
 extern char *D_0023A080[1];
 extern char *D_0023A084[1];
 extern char *D_0023A088[1];

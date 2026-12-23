@@ -9,5 +9,5 @@
    File 1 JP/US + File 2 only. */
 // src: MH1 0x0022E010
 void request_modal_close_by_id_or_all_marker(s8 id) {
-    D_0062E66D[0] = id;
+    gModalCloseId[0] = id;
 }

@@ -5315,7 +5315,7 @@ FrontEnd_OnAnswerSubStepOr7 = 0x0054E750; // type:func
 FrontEnd_OnAnswerStep8 = 0x00540F30; // type:func
 // src: BEHAVIOUR answer callback: on success jumps the second step to 8, else on one and the server's message
 FrontEnd_OnAnswerSubStep8 = 0x0054EC70; // type:func
-// src: BEHAVIOUR raises the server-message block flag (D_0062E681) on lobby screens 0xB, 0xD and sometimes 4
+// src: BEHAVIOUR raises the server-message block flag (gServerMessageBlocked) on lobby screens 0xB, 0xD and sometimes 4
 ServerMessage_BlockOnScreens = 0x0054D940; // type:func
 // src: BEHAVIOUR reads a received chat binary: kind 0 into D_0062EBA9, kind 1 to Chat_AppendChunk
 ChatBinary_OnReceive = 0x0054E4C0; // type:func
@@ -5410,3 +5410,37 @@ gNetNamePercentSign = 0x005F4D20;
 gNetNameErrorFmt = 0x005F4D28;
 // src: BEHAVIOUR ".": Net_disp_net_name puts it between the postal code's parts (File 1)
 gNetNamePostDot = 0x005F4D38;
+// src: BEHAVIOUR the lobby screen's sub-step: advance_screen_sub_step adds one; FrontEnd_TakeStartAnswer, enter_screen_mode and PlazaList_TakeEntryAnswer set it back to 0 (read-names2)
+gNetFrontSubStep = 0x0062E242;
+// src: BEHAVIOUR Lobby_RunFrame copies gCtrl[0] (Ctrl.pressed) here each frame beside gNetPad; the soft keyboards take it ORed with gNetPadRepeat (read-names2)
+gNetPadPressed = 0x0062DCD8;
+// src: BEHAVIOUR Lobby_RunFrame copies gCtrlRepeat (Ctrl.repeat) here each frame; the soft keyboards take gNetPadPressed ORed with it (read-names2)
+gNetPadRepeat = 0x0062DCE0;
+// src: BEHAVIOUR enable_special_black_overlay_pass sets 1, clear_overlay_callback_pool 0; draw_overlay_pool_and_avatars runs its black pass while it is set (read-names2)
+gNetBlackOverlay = 0x0062EBA8;
+// src: BEHAVIOUR the Shift-JIS text "press the circle button" in the disc's data; the lobby notices draw it under their lines (read-names2)
+gPressCircleText = 0x005F28A0;
+// src: BEHAVIOUR show_lobby_message stores the message to show; handle_timing_value_answer sets message 0x14 (read-names2)
+gLobbyMessage = 0x0062E245;
+// src: BEHAVIOUR the server-message block flag: ServerMessage_BlockOnScreens and RoomScreen_NoteUpdate raise it; latch_mode_3_4_13_event waits while it is set (read-names2)
+gServerMessageBlocked = 0x0062E681;
+// src: BEHAVIOUR request_modal_close_by_id_or_all_marker stores the id of the modal box to close (-1 none, 0x4C all); the box widgets compare their channel with it (read-names2)
+gModalCloseId = 0x0062E66D;
+// src: BEHAVIOUR keeps the loaded dictionary's address and size for FAskRom_Open (0, 0 when it did not load); the lobby's font and dictionary loaders call it (read-names2)
+AskRom_SetDictionary = 0x0059A740; // type:func
+// src: BEHAVIOUR goes to the front end's second screen and clears its steps, the chosen floor and the lobby selection (read-names2)
+FrontEnd_ResetToSecondScreen = 0x005AB530; // type:func
+// src: BEHAVIOUR the lobby record (0x9C bytes, File 2 0xA4): LobbyRecord_Clear and NetMenu_EraseLogin clear it, the server id is at 6 (read-names2)
+gLobbyRecord = 0x008B90A0;
+// src: BEHAVIOUR Net_ReadyFlagGet answers 1 or 2 from its bit 0; ms_network_sub and ms_net_patch_set_init set and clear it, close_net_screens_when_ready waits on it (read-names2)
+gNetReadyFlag = 0x0068C601;
+// src: BEHAVIOUR emit_display_list_line counts the member lines in it; RoomMembers_RunScreen and Handoff_RunMemberScreen scroll when it is over 9 (read-names2)
+gMemberLineCount = 0x0062EBAA;
+// src: BEHAVIOUR not 0 while the chat window has the focus: run_chat_line toggles it, the chat log and line steps test it (read-names2)
+gChatFocus = 0x0062E777;
+// src: BEHAVIOUR the text "user-id" in the disc's data: the browser's login and poster add the account's user ID to the form under it (read-names2)
+gUserIdField = 0x005F2F68;
+// src: BEHAVIOUR the text "connection-id" in the disc's data: the browser's login and poster add the account's connection ID to the form under it (read-names2)
+gConnectionIdField = 0x005F2F70;
+// src: BEHAVIOUR NetSettings_RunSession sets 1, Netcnf_CloseScreens and run_network_start_steps 0; the start steps wait for it to be 0 (read-names2)
+gNetcnfSessionOpen = 0x0068C618;

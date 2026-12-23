@@ -142,7 +142,7 @@ void Neptune_LeapStep(Thing *t) {
         t->noHitTimer = 0xFF;
         if (Actor_AdvanceMotionTracks(t, 1.0f) > 0) {
             t->act[2]++;
-            start_motion_and_activate_banks(0.0f, t, (D_0048BF78[0] & 1) + 2, 0xA, 0);
+            start_motion_and_activate_banks(0.0f, t, (gGamePlayFrames[0] & 1) + 2, 0xA, 0);
             Actor_ClearTrackRestartMarks(t);
         }
         break;

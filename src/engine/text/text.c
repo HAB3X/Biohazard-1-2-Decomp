@@ -117,11 +117,11 @@ char *decode_event_list_text(s32 file, s32 item) {
    when that file is not loaded. The collection's record page lists the descriptions that were found.
    File 1 only. */
 char *decode_description_name(s32 n) {
-    if (D_00306654[0] == 0) {
+    if (gMessageTable[0] == 0) {
         return NULL;
     }
-    decode_ff_xor_message_string(D_00306654[0] + n * 0x108 + 4, D_00308E30);
-    return D_00308E30;
+    decode_ff_xor_message_string(gMessageTable[0] + n * 0x108 + 4, gMessageText);
+    return gMessageText;
 }
 
 /* Returns the alternate name of character n, or NULL when n is out of range (90 names, 93 in File 2).

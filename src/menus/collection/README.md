@@ -72,7 +72,7 @@ Built into DEMO.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or F
 | `handle_collection_grid_category` | The records list's controls: up and down move the entry (a page of 16 from unk10), left and right jump eight, L1 and R1 change the list; 0x20 opens the record ... |
 | `run_collection_purchased_soundtrack` | The record window: opens, picks a record (unk2D from unk2E) and turns its pages (D_005A4082), shows one (a movie or a picture) with 0x20, and closes |
 | `apply_purchased_collection_unlocks` | Leaving the records: marks what the records seen unlock (the second and fifth lists), then saves |
-| `test_collection_entry_purchased_bit` | The same in D_00305E54 (the records seen) |
+| `test_collection_entry_purchased_bit` | The same in gSystemSaveSeen (the records seen) |
 | `MenuText_DrawGradientBoxes` | Draws a coloured rectangle for each of n menu text boxes |
 | `draw_collection_return` | The yes/no window over the records (unk35 2: with the cursor and the question) |
 | `draw_collection_animated_modal_frame` | Draws the collection screen's popup frame, growing it from a thin line to its full size as it opens |

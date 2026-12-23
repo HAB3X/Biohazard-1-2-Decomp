@@ -26,7 +26,7 @@ void Page_DrawTextLine(u8 unused, u32 color, u8 bold, u8 size, f32 x, f32 y, cha
         return;
     }
     Font_DoNothing();
-    func_001B5F00(1);
+    Font_SetHalfType(1);
     set_font_glyph_sizes((u8)size, (u8)size);
     set_second_font_clut(0);
     g = (u8)((color & 0xFF00) >> 8);
@@ -45,7 +45,7 @@ void Page_DrawTextLine(u8 unused, u32 color, u8 bold, u8 size, f32 x, f32 y, cha
         }
         strlen(text);     /* the original calls strlen and drops the result */
         draw_formatted_default_font_text(text);
-        func_001B5F20();
+        Font_EndText();
     }
 }
 

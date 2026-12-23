@@ -13,7 +13,7 @@ extern s8 D_0062E243[];
 extern s8 D_0062E244[];
 extern s8 D_0062E659[];
 extern s8 gNetFrontStep[];
-extern s8 D_0062E245[];
+extern s8 gLobbyMessage[];
 int is_typing_key_pressed();
 void AccountPage_Start(void);
 extern char D_0062E778[];
@@ -47,7 +47,7 @@ extern s8 gNetFrontStep3[];
 extern s8 gNetFront[];
 extern u8 gBrowserKeepAccount;
 extern u32 gScreenWorkMem[];
-extern s8 D_0062E777[];
+extern s8 gChatFocus[];
 extern u8 D_00306645[];
 s8 SoftKeyboard_alive_check(void);
 void SoftKeyboard_pos_set(f32, s16);
@@ -79,7 +79,7 @@ s32 cnLbc_CheckInFloorOrder(s32);
 void cnLBS_Read_RoomRuleAllocation(u16, void (*)());
 void snapshot_area_data_block(u16, void *);
 void enter_screen_mode(s32);
-void func_005AB530(void);
+void FrontEnd_ResetToSecondScreen(void);
 s32 cnetGet_Room_LastRecvNumber(u16 *);
 extern NetPlazaMark D_006294A6[];
 void reset_screen_object_and_close_keyboard(u8 *);
@@ -87,7 +87,7 @@ void create_modal_for_tagged_text();
 int cnLBS_Read_RoomAllocation();
 s32 Cnet_GetPlazaCount(u16 *);
 s32 Room_GetRestTime(u16, u16 *);
-extern s8 D_0062E777[], D_0062E243[], D_0062E244[];
+extern s8 gChatFocus[], D_0062E243[], D_0062E244[];
 extern s8 gNetFront[], D_0062E231[], gNetFrontStep[], gNetFrontStep2[], gNetFrontStep3[], gNetFrontStep4[];
 extern u16 D_0062E682[], D_0062E684[];
 extern s8 gNetFront[], gNetFrontStep2[], gNetFrontStep3[];
@@ -118,6 +118,6 @@ void PlayRecord_FillPage();
 void func_005B00C0();    /* File 2: what its hand-over screen builds in place of MatchDetails_Build */
 extern s16 D_0023C1C4;              /* the lines of the shown member's record */
 extern s16 D_0023C1C8;              /* the first of them shown */
-extern s8 D_0062EBAA[];
+extern s8 gMemberLineCount[];
 
 #endif

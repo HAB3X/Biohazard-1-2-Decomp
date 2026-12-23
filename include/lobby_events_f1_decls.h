@@ -20,7 +20,7 @@ extern char D_0062EBB5[], D_0062EBBD[], D_0062EBD1[];
 extern s8 D_0062EBB1[], D_0062EBB2[], D_0062EBB3[], D_0062EBB4[];
 extern char **D_005DE1E0[], **D_005DE248[], **D_005DE24C[];
 extern char D_005F2A18[], D_005FFF42[];
-extern volatile s8 D_0062E66D[], D_0062E66E[];
+extern volatile s8 gModalCloseId[], D_0062E66E[];
 typedef struct {
 s8 kind;
 s8 size;

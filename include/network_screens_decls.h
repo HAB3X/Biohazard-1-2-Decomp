@@ -9,7 +9,7 @@
 int FullFade_IsRunning();
 void FullFade_Start(s32, u32, s32);
 s32 Render_ApplyState(u8 cmd, u32 arg);
-extern u8 D_0068C601[];
+extern u8 gNetReadyFlag[];
 void configure_stream_channel_level_ramp(s32, s32, s32);
 void stop_three_stream_channels(void);
 extern u8 CNFile[]; /* the settings block */
@@ -34,7 +34,7 @@ u8 kindB[8];
 } NetMsgQueues;
 extern NetMsgQueues gNetMsgQueues;
 extern s8 gBrowserKeepAccount;
-extern u8 D_008B90A0[];
+extern u8 gLobbyRecord[];
 extern u8 keep_mmbb_id[], keep_mmbb_password[]; /* copies of the saved login id and password while they are cleared */
 
 

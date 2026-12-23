@@ -211,7 +211,7 @@ s32 enqueue_sound_bank_load(char *name, s32 slot) {
     if (name == NULL) {
         return -1;
     }
-    if (D_003065D5[0] == 2) {
+    if (gOptionsVramKind[0] == 2) {
         return -1;
     }
     q = &gSoundBankQueue;

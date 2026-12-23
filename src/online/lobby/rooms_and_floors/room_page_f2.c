@@ -269,7 +269,7 @@ void RoomSlots_DrawMark(NetWidget *w) {
     if (w->channel != 0) {
         w->flags |= 0x200;
         w->unk3C = D_0024AA18;
-        count = D_0062EBAA[0];
+        count = gMemberLineCount[0];
         length = (s32)(160.0f * (count < 10 ? 1.0f : 9.0f / count));
         over = count - 9;
         if (over <= 0) {

@@ -76,7 +76,7 @@ void func_007D3170(int a, int row, int on) {
     }
 }
 
-/* The first player listed for the current room (gOptionsRoom) in the room table D_00825810. 0 when there is none,
+/* The first player listed for the current room (gOptionsRoom) in the room table gRoomPlayers. 0 when there is none,
    which is also what player 0 gives.
    File 2 only. */
 s32 get_room_first_player(void) {
@@ -86,7 +86,7 @@ s32 get_room_first_player(void) {
     if (id >= 0x80) {
         return 0;
     }
-    r = D_00825810[id][0];
+    r = gRoomPlayers[id][0];
     if (r == 0xFF) {
         return 0;
     }

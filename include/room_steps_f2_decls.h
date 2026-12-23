@@ -21,7 +21,7 @@ int LobbyReq_EnterLevels(u16 plaza, u16 lobby, u16 room, void (*done)());
 s32 cnLbc_CheckInFloorOrder(s32);
 s32 cnLBS_MatchStart(void);
 void init_dir3_room_frontend(void);
-void func_005AB530(void);
+void FrontEnd_ResetToSecondScreen(void);
 s32 input_pressed(s32);
 void *strncpy(void *dst, const void *src, u32 n);
 extern u16 D_005E81A0[][2], D_005E81A2[][2];
@@ -31,6 +31,6 @@ extern s8 gNetFront[], gNetFrontStep[], gNetFrontStep2[], gNetFrontStep3[], gNet
 extern u16 D_0062E682[], D_0062E684[];
 extern u8 D_0062E765[], D_0062E767[];
 extern s32 D_0062E76C[], D_0062E770[], gRoomRestTime[];
-extern s32 gNetPad[], D_0062DCD8[], D_0062DCE0[];
+extern s32 gNetPad[], gNetPadPressed[], gNetPadRepeat[];
 
 #endif

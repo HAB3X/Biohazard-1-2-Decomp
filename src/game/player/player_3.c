@@ -1293,7 +1293,7 @@ void Player_ForceDead(s32 restore) {
     } else {
         p = &gPlayers[gGamePlayerNo[0]];
     }
-    D_0048C007[0] = 1;
+    gGameOwnCharOut[0] = 1;
     ItemMenu_CloseStatus();
     Log_EventRecordWithValues(0x26, 0, 0);
     if (restore == 1) {

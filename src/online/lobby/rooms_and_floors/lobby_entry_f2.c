@@ -204,14 +204,14 @@ void Download_KeepFiles(NetF2Work *w) {
 
     cnLBS_Get_FileDownloadInfo(&n, &list);
     for (i = 0; i < n; i++) {
-        f2_D_005FF660[i] = *list;
+        gDownloadFiles[i] = *list;
         list++;
     }
     memset(gOptions.script, 0, 0x2100);
     p = gOptions.script;
     for (i = 0; i < n; i++) {
-        memcpy(p, f2_D_005FF660[i].data, f2_D_005FF660[i].size);
+        memcpy(p, gDownloadFiles[i].data, gDownloadFiles[i].size);
         gNetFront.file[i] = p;
-        p = (u8 *)(((s32)p + f2_D_005FF660[i].size + 0x3F) & ~0x3F);
+        p = (u8 *)(((s32)p + gDownloadFiles[i].size + 0x3F) & ~0x3F);
     }
 }

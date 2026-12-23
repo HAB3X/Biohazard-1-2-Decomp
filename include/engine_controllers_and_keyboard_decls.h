@@ -46,7 +46,7 @@ extern Input flpad_root[1];
 extern u8 gPadKnownInPort0; /* a controller of a known type is in */
 extern u32 gPadButtonBits[]; /* the game's button bits, in libpad2 order */
 extern f32 D_00239CAC; /* stick scale */
-extern f32 D_00239CB0; /* 2 pi */
+extern f32 kGpTwoPi; /* 2 pi */
 extern u8 gStickDirectionBits[]; /* direction bits for 16 angles */
 extern u8 gDpadCancelTable[]; /* d-pad: opposite directions cancel */
 s32 scePad2GetButtonProfile(s32 socket, u8 *profile);

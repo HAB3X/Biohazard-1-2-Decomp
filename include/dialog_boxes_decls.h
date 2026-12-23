@@ -6,9 +6,9 @@
 
 u32 strlen(const char *);
 s32 strcmp(const char *, const char *);
-void func_001B5F00();           /* an empty function (engine/text/font.c); this caller passes 1 */
+void Font_SetHalfType();           /* an empty function (engine/text/font.c); this caller passes 1 */
 void Font_DoNothing(void);       /* an empty function (engine/text/font.c) */
-void func_001B5F20(void);
+void Font_EndText(void);
 /* match: this caller passes the message number as it holds it (s8); the function itself takes a wider type */
 void draw_message_box_text(s8 msg);
 void MsgText_DrawCentred(char **lines, s32 y); /* File 2 only */

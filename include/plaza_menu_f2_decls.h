@@ -10,7 +10,7 @@ void Mailbox_Open(NetF2Work *);
 void FriendPage_Open(NetF2Work *);
 void PlayerList_Reset(NetF2Work *);
 void UserSearch_OpenFromMenu(NetF2Work *);
-extern s8 D_0062E777[];
+extern s8 gChatFocus[];
 extern u16 gLobbyCount[];
 extern u8 ClassInfo_by39[];
 extern NetListLine *D_005DC700[];

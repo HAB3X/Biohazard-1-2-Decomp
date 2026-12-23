@@ -172,7 +172,7 @@ s32 func_005A9A20(NetFrontWork *w, u8 *sub) {
             }
             break;
         case 2:
-            switch ((s8)SoftKeyboard_move(v->sent.text, D_0062DCD0[0], D_0062DCD8[0] | D_0062DCE0[0])) {
+            switch ((s8)SoftKeyboard_move(v->sent.text, D_0062DCD0[0], gNetPadPressed[0] | gNetPadRepeat[0])) {
             case 0:
                 break;
             case 1:
