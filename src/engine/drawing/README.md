@@ -152,6 +152,7 @@ Drafts that do not match the game yet: `Backdrop_UpdateColour`.
 | `Camera_SendToRenderer` | Hands the camera to the renderer |
 | `Ingame_StartDrawing` | Clears the effect work and starts the in-game screen's per-frame work: registers its render callbacks and resets the user interface |
 | `Ingame_RenderFrame` | Draws one in-game frame: the shadows of players, partners and enemies, the characters and what they hold, shots, effects, the draw callbacks, the brightness ... |
+| `RoomItem_Draw` | Draws an item thing: its bones (into world matrices from the room's object model's poses), then its model part |
 | `Model_GetSkinWorkArea` | The glow pass n's 8 KiB of the work area (0xFF: the current pass); 0 past 8 |
 | `Camera_SetFixedView` | A fixed camera (D_00358B90 looking at D_00358B9C) |
 | `Character_QueueHeldItemParts` | Queues what a character holds (held + 4) for sorted drawing: each part with a packet group, placed by the bone of the character that anim->alphaXf names for it |
@@ -192,7 +193,7 @@ Drafts that do not match the game yet: `Backdrop_UpdateColour`.
 | `draw_object_model` | Draws an object's own model with its skin matrices, the parts with a render block environment mapped |
 | `draw_object_model_cb` | A drawing callback's wrapper for draw_object_model |
 
-Drafts that do not match the game yet: `Camera_SetDefaults`, `RoomItem_Draw`, `Model_DrawParts`, `func_00348880`, `func_00347D60`, `Effect_Draw`.
+Drafts that do not match the game yet: `Camera_SetDefaults`, `Model_DrawParts`, `func_00348880`, `func_00347D60`, `Effect_Draw`.
 
 ### [ingame_f2.c](ingame_f2.c)
 
@@ -206,6 +207,7 @@ Drafts that do not match the game yet: `Camera_SetDefaults`, `RoomItem_Draw`, `M
 | `Mtx_RotAnglesZYX` | Rotates m by three 16-bit angles (File 2's copy of Mtx_RotAnglesZYX) |
 | `Mtx_SetAnglesF2` | A rotation matrix from three 16-bit angles (File 2's copy of Mtx_SetAngles) |
 | `Ingame_RenderFrameF2` | Draws one in-game frame, File 2's form of Ingame_RenderFrame: the shadows of players, partners and enemies (only of those more than 0x30 opaque), the ... |
+| `RoomItem_DrawF2` | Draws an item thing: its bones (into world matrices from the room's object model's poses), then its model part, with the materials of its picture set when the ... |
 | `Effect_DrawCallbackF2` | Render callback: runs Effect_Draw on the callback's argument |
 
 ### [logo.c](logo.c)

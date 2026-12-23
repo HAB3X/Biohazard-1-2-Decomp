@@ -91,12 +91,12 @@ void mcsls_app_push(u8 *data, int n) {
     CCnNetMsg_CnWrite(&app_send_que, data, n);
 #ifdef VERSION_F2
     {
-        s32 max = D_0024AE1C;
+        s32 max = gMcsPeakQueueSize;
         s32 size = CCnNetMsg_CnGetReadSize(&app_send_que);
 
         if (max < size) {
-            D_0024AE1C = size;
-            D_00325940[0] = (gOptionsRoom[0] | (D_003137BD[0] << 8)) + (gOptionsScenario[0]
+            gMcsPeakQueueSize = size;
+            gMcsSendPeaks[0] = (gOptionsRoom[0] | (D_003137BD[0] << 8)) + (gOptionsScenario[0]
                     | (D_003137BB[0] << 8)) * 1000;
         }
     }

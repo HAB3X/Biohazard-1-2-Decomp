@@ -28,6 +28,8 @@ How it decides, occurrence by occurrence (docs/CHECKS.md, "Renaming"):
 - Symbol lists: the src line replaces the `// src:` lines above every renamed entry (and drops `guess` unless the src
   word is COMMUNITY). A function's or data's address name with no entry gets `new = 0xADDR; // type:func` (data:
   `new = 0xADDR;`) in its own program's own list (never main's list for an overlay address, never a File 2 shared list).
+  Another program that names an overlay's data gets an entry in its own list too; for main, the list only main reads
+  (File 1: main-overlay-refs.symbol_addrs.txt). File 2's main has none of its own, so such a File 2 row is refused.
 """
 import argparse
 import bisect
@@ -58,6 +60,10 @@ GENERATED = re.compile(r"^(config/ratchet\.tsv|config/drafts_broken\.txt|config/
                        r"|config/donors(\.tsv|/.*)|docs/UNFINISHED\.md|docs/unfinished/.*|docs/ORIGINAL_BUGS\.md"
                        r"|docs/VERSIONS\.md|(src|libraries|include)/.+/README\.md)$")
 ANY = "*"                                                        # an occurrence with no program (a header, a doc)
+# The list only main reads, for an overlay's data that main's C names: main's own list is read by every overlay, so an
+# overlay address there would name another overlay's bytes at the same address. File 2's main-overlay-refs holds File
+# 1's names (list_kind), so a File 2 name has no such list.
+MAIN_OVERLAY_DATA = {"f1": f"config/{ELF['f1']}/main-overlay-refs.symbol_addrs.txt"}
 
 Row = namedtuple("Row", "old new game src program")
 Use = namedtuple("Use", "path line game program")               # game None: either; program ANY: none
@@ -392,9 +398,12 @@ def decide(tree, use, row, owner, uses):
         return "leave"                                           # that program's own function at the same address
     if row.old.startswith("D_") and list_kind(use.path):
         return "rename"                                          # another list's entry or note for the same data
-    if row.old.startswith("D_") and use.program != "main":
-        tree.data_users[row].add(use.program)                    # apply() gives that program's own list an entry
+    if row.old.startswith("D_") and (use.program != "main" or row.game in MAIN_OVERLAY_DATA):
+        tree.data_users[row].add(use.program)                    # apply() gives that program's list an entry
         return "rename"
+    if row.old.startswith("D_"):
+        return (f"{use.path}:{use.line}: main uses {row.old}, {owner}'s data, and File 2's main has no list of its own "
+                f"for overlay data (main-overlay-refs holds File 1's names): it keeps its address name")
     return (f"{use.path}:{use.line}: {use.program} uses {row.old}, {owner}'s function, by its address name: a function "
             f"another program calls by address keeps its address name")
 
@@ -488,13 +497,14 @@ def apply(tree, edits, rows_owned):
 
 
 def add_entry(tree, out, r, program):
-    """`new = 0xADDR;` in the program's own list, unless a list it reads (its own, its shared one, main's) has it."""
+    """`new = 0xADDR;` in the program's own list (main: MAIN_OVERLAY_DATA, for an overlay's data), unless a list it reads
+    (its own, its shared one, main's) has it."""
     base = f"config/{ELF[r.game]}/"
-    reads = [own_list(r.game, program), base + f"{program}.shared.symbol_addrs.txt", base + "symbol_addrs.txt",
+    lst = MAIN_OVERLAY_DATA[r.game] if program == "main" else own_list(r.game, program)
+    reads = [lst, own_list(r.game, program), base + f"{program}.shared.symbol_addrs.txt", base + "symbol_addrs.txt",
              base + "shared.symbol_addrs.txt"]
     if any(re.search(rf"(?m)^{re.escape(r.new)} = ", out.get(x, tree.texts.get(x, ""))) for x in reads):
         return
-    lst = own_list(r.game, program)
     text = out.get(lst, tree.texts.get(lst, ""))
     entry = ((f"// src: {r.src}\n" if r.src else "")
              + f"{r.new} = 0x{address_of(r.old):08X};{'' if r.src else ' // guess'}\n")

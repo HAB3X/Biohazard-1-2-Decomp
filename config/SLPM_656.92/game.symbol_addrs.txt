@@ -1919,3 +1919,5 @@ GamePhase_PlayMessage = 0x005CF640; // type:func
 Licker_PitchToSlopeF2 = 0x005FE700; // type:func
 D_249148 = 0x00249148;
 D_24923C = 0x0024923C;
+// src: TWIN SUBMAIN's RoomItem_DrawF2, which the item screen calls (as File 1's game list names RoomItem_Draw)
+RoomItem_DrawF2 = 0x00345770; // type:func

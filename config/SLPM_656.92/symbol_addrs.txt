@@ -935,3 +935,7 @@ gSceneMusicState = 0x0024B084;
 kAngleToRadians = 0x00249134;
 // src: BEHAVIOUR File 2: 0x140 bytes kept at 0x8390 of the save block (load_save_sections_from_block, store_save_sections_to_block); build_save_summary_text reads it (read-names)
 gExtraSaveBlock = 0x003164D0;
+// src: BEHAVIOUR mcsls_app_push keeps the largest fill of the app send queue seen this session; mcsls start clears it; BattleResult_RecordF2 sends it
+gMcsPeakQueueSize = 0x0024AE1C;
+// src: BEHAVIOUR four words: [0] scenario*1000+room where the largest send queue fill happened, [1] the most sent in one second, [2] where that happened; mcsls start clears them; BattleResult_RecordF2 sends the first three
+gMcsSendPeaks = 0x00325940;

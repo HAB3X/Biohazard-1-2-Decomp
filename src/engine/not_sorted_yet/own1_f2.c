@@ -28,7 +28,7 @@ extern s32 gCurrentUpdatePatch[];
 extern s32 gCurrentUpdatePatchWork[];
 extern s32 gCurrentUpdatePatchInfo[];
 extern s32 D_003160B0[];
-extern s32 D_0048A810[];
+extern s32 gRoomEnemyKinds[];
 extern s32 flFMS[];
 s32 fmsAllocMemory(s32 *, s32, s32);
 s32 find_archive_member_index_by_name(void *, s32);
@@ -151,7 +151,7 @@ void func_001B2A80(void) {
     *(s16 *)0x490C20 = 0;
     *(s16 *)0x490C22 = 0;
     memset(D_490C24, 0, 4);
-    memset(D_0048A810, 0xFF, 0x600);
+    memset(gRoomEnemyKinds, 0xFF, 0x600);
 }
 
 /* File 2's RoomEnemies_CollectKinds: the enemy kinds and models the room's enemy sets use, for each of the three

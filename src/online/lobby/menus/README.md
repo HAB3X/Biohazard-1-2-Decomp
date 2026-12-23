@@ -555,6 +555,7 @@ Drafts that do not match the game yet: `draw_menu_page_lines`.
 | `start_request_timeout` | Starts a wait of 0xE10 frames and clears its time-out flag |
 | `wait_request_or_leave` | Counts the wait down by one frame; when it runs out sets the flag, enters screen mode 4 and returns 1 |
 | `record_battle_result` | Fills in the record of the match just played (BattleResult) and hands it to the lobby client to send; also copies the stage numbers to the screen (w) and sets ... |
+| `BattleResult_RecordF2` | File 2's record_battle_result: fills in the record of the match just played and hands it to the lobby client to send |
 | `AccountList_GetKinds` | Which kinds the accounts (gAccountList, 0x104 bytes each, gAccountCount of them) have: 1 for state 1 or 3, 2 for state 2 or 3 |
 | `Caption_Spawn` | Allocates an overlay callback slot that runs Caption_DrawFromTable to draw a caption from a table, a code and a row pointer |
 | `Caption_DrawFromTable` | Draws the caption text for a table, a code and the row's index (0 when there is no row) |
@@ -661,7 +662,9 @@ Drafts that do not match the game yet: `Session_PickVariant`.
 
 ### [quit_input.c](quit_input.c)
 
-Drafts that do not match the game yet: `QuitMenu_ReadInput`.
+| Function | What it does |
+|---|---|
+| `QuitMenu_ReadInput` | Takes the confirm, cancel and direction input of the quit menu; a held direction repeats every 8th frame |
 
 ### [ranking_line_f1.c](ranking_line_f1.c)
 

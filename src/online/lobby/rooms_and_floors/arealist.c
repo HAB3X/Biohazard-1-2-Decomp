@@ -53,7 +53,8 @@ void RoomSearch_UpdateRanges(void) {
 
 #ifdef NON_MATCHING   /* 15 words: n and the offset take other registers, so the four addresses do too. The original
    masks n in a0 itself. Also tried: gNetAreaList[n] members (15), k assigned twice, every declaration order and
-   statement order (15 at best). */
+   statement order (15 at best). 2026-12-23: 536 more forms (the list's members or a pointer to it, the cursor as a
+   pointer or not, the enabled flag as a local, seven parameter forms, level 4): 15 every time. */
 /* Moves the cursor of list n one place left or right, keeping it between its range's ends.
    File 1 JP/US + File 2 only. */
 void RoomSearch_StepChoice(u8 n) {

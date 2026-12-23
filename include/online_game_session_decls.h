@@ -38,6 +38,8 @@ u8 get_network_auxiliary_flag_byte(void);
 u8 * get_next_received_command(void *sender, int mode, int now);
 s32 MatchPlayer_GetState(s8 id);
 void get_stored_times(s32 *a, u32 *b);
+s32 MatchPlayer_GetStateByCode(s32 id, s32 code);
+s32 NetAuxFlag_GetF2(void);
 void init_AQWork(int n);
 void leave_online_session(void);
 s32 MatchPlayer_Get(s8 id, s8 *a, s8 *b, void *name, void *second);

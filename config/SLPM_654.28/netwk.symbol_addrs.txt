@@ -3542,8 +3542,8 @@ switch_account_marker = 0x005BDA10; // type:func guess
 plPNGSetContextFromImage = 0x005C5180; // type:func
 // src: MH2 Png_ReadImage (mh2-decomp image_decode.c, CC0): the same body, reading a PNG's rows into a texture
 Png_ReadImage = 0x005C5810; // type:func guess
-// src: COMMUNITY unverified community label (confirmed/static)
-upload_png_palette_with_clut_swizzle_and_binary_transparency = 0x005C5CE0; // type:func guess
+// src: MH2 src/lobby/image_decode.c Png_CreatePalette (mh2-decomp, CC0): the same code
+Png_CreatePalette = 0x005C5CE0; // type:func
 // src: COMMUNITY unverified community label (confirmed/static)
 copy_bmp_rows_bottom_up = 0x005C6030; // type:func guess
 // src: COMMUNITY unverified community label (confirmed/static)
@@ -5391,3 +5391,22 @@ gAccountScreensState = 0x006A7D60;
 gPersonalData = 0x008B59E0;
 // src: BEHAVIOUR 12-byte records by NPC model id, ended by id 999: NpcRecord_FindIndex and find_npc_model_name_index search it, initialize_custom_actor reads it (read-names)
 gNpcIdRecords = 0x00358F00;
+// The table Net_disp_net_name draws its texts by (four 16-bit values a text) and its colours
+// src: BEHAVIOUR the colours Net_disp_net_name picks by the fourth value of a gNetNameDisp entry
+gNetNameColors = 0x005E4B10; // size:0x20
+// src: MH1 src/main/net/netname01.c name_disp_tbl: where and how Net_disp_net_name draws each text (x, y, size, colour)
+gNetNameDisp = 0x005E4B30; // size:0x60
+// src: BEHAVIOUR "%s": Net_disp_net_name prints the connection name and the proxy address by it
+gNetNameFmt = 0x005F4D00;
+// src: BEHAVIOUR "nashi" (none): Net_disp_net_name shows it when no proxy is set
+gNetNameTextNone = 0x005F4D08;
+// src: BEHAVIOUR "ari" (set): Net_disp_net_name shows it when a proxy is set
+gNetNameTextSet = 0x005F4D10;
+// src: BEHAVIOUR "%3d": Net_disp_net_name prints the progress by it
+gNetNamePercentFmt = 0x005F4D18;
+// src: BEHAVIOUR the full-width percent sign Net_disp_net_name puts after the progress
+gNetNamePercentSign = 0x005F4D20;
+// src: BEHAVIOUR "eraa: %d": Net_disp_net_name prints the error number by it
+gNetNameErrorFmt = 0x005F4D28;
+// src: BEHAVIOUR ".": Net_disp_net_name puts it between the postal code's parts (File 1)
+gNetNamePostDot = 0x005F4D38;

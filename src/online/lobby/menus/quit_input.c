@@ -23,13 +23,15 @@
 #define REPEAT_TIMER (gBrowserSub->stickRepeat)
 #define KEY (lpSKey->usbKey)
 
-#ifdef NON_MATCHING /* 228 of 230 instructions: the direction flags' register use differs */
 /* Takes the confirm, cancel and direction input of the quit menu; a held direction repeats every 8th frame.
    File 1 JP/US + File 2 only. */
+// src: MH2 src/lobby/dialog_steps.c Dialog_MenuStep (mh2-decomp, CC0): the shape of the direction tests
 void QuitMenu_ReadInput(void) {
     NetQuitSteps steps = D_005E1A30;
     s8 choice;
     u8 i;
+    s32 pad;
+    u8 k;
     u8 *sel;
 
     if ((PRESSED & 0x8000) || KEY == 0x29) {
@@ -76,38 +78,44 @@ void QuitMenu_ReadInput(void) {
         if (REPEAT_TIMER > 1000) {
             REPEAT_TIMER = 0;
         }
-        if (++REPEAT_TIMER % 8 != 0 && gBrowserWork->stickFirst == 0) {
+        if (++REPEAT_TIMER % 8 == 0 || gBrowserWork->stickFirst != 0) {
+            choice += steps.step[HELD_DIR];
+            REPEAT_TIMER = 0;
+            gBrowserSub->dlgCursor = choice;
+        } else {
             return;
         }
-        REPEAT_TIMER = 0;
-        choice += steps.step[HELD_DIR];
-        gBrowserSub->dlgCursor = choice;
-    } else if ((PRESSED & 1) || (PRESSED & 2)) {
-        if (PRESSED & 1) {
-            choice--;
-        }
-        if (PRESSED & 2) {
-            choice++;
-        }
-    } else if (KEY == 0x52 || KEY == 0x51) {
-        if (KEY == 0x52) {
-            choice--;
-        }
-        if (KEY == 0x51) {
-            choice++;
-        }
     } else {
-        gBrowserWork->stickReleased = 1;
-        REPEAT_TIMER = 0;
-        return;
+        pad = PRESSED;
+        if ((pad & 1) || (pad & 2)) {
+            if (pad & 1) {
+                choice--;
+            }
+            if (pad & 2) {
+                choice++;
+            }
+        } else {
+            k = KEY;
+            if (k == 0x52 || k == 0x51) {
+                if (k == 0x52) {
+                    choice--;
+                }
+                if (k == 0x51) {
+                    choice++;
+                }
+            } else {
+                gBrowserWork->stickReleased = 1;
+                REPEAT_TIMER = 0;
+                return;
+            }
+        }
     }
     if (choice <= 0) {
         choice = 3;
     }
-    if (choice >= 4) {
+    if (choice > 3) {
         choice = 1;
     }
     play_cursor_sound();
     gBrowserSub->dlgCursor = choice;
 }
-#endif

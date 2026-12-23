@@ -340,13 +340,14 @@ Built into SINGLE.BIN. A file whose name ends in `_f1` or `_f2` is for File 1 or
 | `find_group_zero_node_with_segment_filter` | Finds the nearest active room nodes of group 0 to a position, keeping only those with a segment (flag 1, plus flag 2 when how is 1) |
 | `find_nearest_group_zero_room_node` | Finds the nearest active room nodes of group 0 to a position (flag 2 added when how is 1) |
 | `test_nav_segment_collision` | Whether the way from `from` to `to` (10 up, `to` 20 up) is blocked by something other than the kinds a partner can pass (hit gets what it hit) |
+| `estimate_actor_travel_units` | How many frames motion takes the partner from `from` to `to`, by its speed for the motion's row (rows 0-6 also by unkB9B); half as many while gOptionsHalfRate |
 | `collect_actor_current_or_forward_regions` | collect_matching_region_objects at a point by the partner (by its action: where it stands, or ahead) |
 | `collect_matching_region_objects` | The zones (on, and not unk3D) at pos (kind 0x85: at the partner; 0x80/0x81 within r) whose top is near pos's height, into out by priority (unk32); how many |
 | `find_chained_action_twelve_neighbor` | The place after place's first way on, along its kind 12 way; -1 when there is none |
 | `get_actor_destination_node` | The place the partner heads for: its own in this room, else the link's (unk10AA) |
 | `copy_actor_destination_xyz` | That place's position |
 
-Drafts that do not match the game yet: `choose_weighted_admitted_room_node`, `estimate_actor_travel_units`, `select_position_node_query_mode`.
+Drafts that do not match the game yet: `choose_weighted_admitted_room_node`, `select_position_node_query_mode`.
 
 ### [talking_f1.c](talking_f1.c)
 

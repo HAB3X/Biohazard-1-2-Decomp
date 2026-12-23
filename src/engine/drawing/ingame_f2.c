@@ -1,8 +1,10 @@
+// cc: mwcps2-3.0b38-030307 -O3 -str readonly
 /* FILE 2 ONLY | engine > drawing > ingame_f2.c */
 /* SUBMAIN.BIN, File 2: angle and rotation helpers and a render callback, its own copies of File 1 functions in
    src/engine/drawing/ingame.c and src/engine/maths/geom.c. */
 #include "common.h"
 #include "model.h"
+#include "item.h"
 #include "drawcb.h"
 #include "vu0.h"
 #include "gamedecl.h"
@@ -215,11 +217,66 @@ void Actor_DrawByKindF2(void *obj) {
         break;
     case 8:
         select_top_two_eligible_lights((f32 *)o->unk200, o->unk241);
-        func_00345770(o);
+        RoomItem_DrawF2(o);
         break;
     default: return;
     }
 }
+
+#pragma push
+#pragma optimization_level 4
+/* Draws an item thing: its bones (into world matrices from the room's object model's poses), then its model part,
+   with the materials of its picture set when the room gives its root one (File 2's RoomItem_Draw).
+   match: built at optimization level 4, as File 1's RoomItem_Draw.
+   File 2 only. */
+void RoomItem_DrawF2(void *obj) {
+    ItemObj *o = obj;
+    Slot1468 *t;
+    s16 model = o->model;
+    s16 i;
+    s32 j;
+    s16 n;
+    s32 g;
+    s16 root;
+    f32 v[4];
+    f32 w[4];
+    Mat44 m;
+    Mat44 b;
+
+    if (model == -1) {
+        return;
+    }
+    t = (Slot1468 *)&D_39B740;
+    n = D_39B740.count[model];
+    root = RoomModel_FindRootF2((s16)o->id);
+    flmatInit(&m);
+    reset_texture_matrix();
+    for (i = 0; i < n; i++) {
+        flmatMul33((f32 *)&m, (f32 *)&o->parts[i], o->mat);
+        flmatGetTrans(v, &o->parts[i]);
+        v[0] -= o->unk218;
+        flvecApplyMat33(w, v, o->mat);
+        m.m[3][0] = o->pos[0] + w[0];
+        m.m[3][1] = o->pos[1] + w[1];
+        m.m[3][2] = o->pos[2] + w[2];
+        flmatMul(&b, &D_39B740.pose[model][i], &m);
+        flSetRenderState((u8)(i + 0x1A), (u32)&b);
+    }
+    g = ((ModelPart *)t->buf)[model].group;
+    if (g != -1 && g != 0) {
+        if (D_39B740.sets[root].n != 0) {
+            for (j = 0; j < D_39B740.sets[root].n; j++) {
+                flSetRenderState((u8)(j + 0x3A), (u32)gMaterials[D_39B740.mats[root][j]]);
+            }
+        } else {
+            for (j = 0; j < ((ModelPart *)t->buf)[model].nmats; j++) {
+                flSetRenderState((u8)(j + 0x3A), (u32)gMaterials[t->ids[((ModelPart *)t->buf)[model].mats[j]]]);
+            }
+        }
+        flExecuteClay(((ModelPart *)t->buf)[model].group, 0);
+    }
+}
+#pragma pop
 
 /* Render callback: runs Effect_Draw on the callback's argument.
    File 2 only. */

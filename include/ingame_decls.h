@@ -26,6 +26,7 @@ void draw_actor_node_axes(DrawObjFull *obj);
 extern RoomObjModel D_0039A3D0;
 extern u8 gMaterials[][0x4C];
 s32 flExecuteClay(u32 n, s32 unused);
+void reset_texture_matrix(void);
 void flSetMatrixList();
 s32 DrawCb_AddByCameraDistance(void *fn, void *arg, f32 *pos);
 s32 flExecuteClay(u32 n, s32 unused);

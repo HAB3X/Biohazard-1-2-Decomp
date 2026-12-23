@@ -3609,7 +3609,10 @@ void step_data_screen(void *unused, u16 pressed, u16 held) {
     }
 }
 
-#ifdef NON_MATCHING   /* 11 words, registers only: in the text loop size and the line's address swap s1/s3 */
+#ifdef NON_MATCHING   /* 11 words, registers only: in the text loop size and the line's address swap s1/s3 (the
+   original gives size the first loops' counter register and the line the box pointer's). Tried 2026-12-23: every
+   single move and swap of the declarations, block-scope locals in both orders, the line through p or msg[i] itself
+   (26 words: msg and the counter swap), where line is set, the ternary as if/else, level 4 */
 /* The sound screen: its boxes (the picked line's lit), the two volume bars (lit up to each volume), the last
    two boxes, then the lines (mono or stereo, as sound says).
    File 2 only. */

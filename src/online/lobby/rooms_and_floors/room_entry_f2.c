@@ -13,16 +13,6 @@
 #include "online_lobby_rooms_and_floors_decls.h"
 #include "room_entry_f2_decls.h"
 
-void PersonalData_RequestSendF2(NetMiniData *, s32, void *);
-void Room_RequestLeave(void *);
-
-/* The entries of the list the room is made from (NetListView's, whose kind and sub are read as s8 here). */
-typedef struct {
-    u8 unk0[2];
-    s8 kind;                    /* 0x2 */
-    s8 sub;                     /* 0x3 */
-} F2Pick;
-
 /* Closes the user search and restarts the page it was opened from: from its first step (how 0) or at its step 6
    (how 1). No call passes how 2, which sets unkE 3 and clears the row cursor (unk8FF).
    File 2 only. */
@@ -74,79 +64,6 @@ void RoomEntry_Restart(NetF2Work *work, s32 how) {
     work->unk13F7 = 0;
 }
 
-#ifdef NON_MATCHING /* Room_StepMakeAndEnter: 140 instructions for 144: the game reads the picked index D_0062E234 again
-   for the second member; that came only from declaring it volatile in room_entry_f2_decls.h, and the other files read
-   it plain. It matches when D_0062E234 is declared with a size over 8 bytes (s16[8]), but the next global starts 4
-   bytes on (D_0062E238), so nothing yet shows such an object. */
-/* File 2's steps for making and entering a room: sends the room's settings, enters it, waits for the answer, then
-   asks for the match entry and the room's place.
-   File 2 only. */
-void Room_StepMakeAndEnter(NetFrontWork *w) {
-    NetMiniData *room;
-    s32 n;
-
-    switch (w->step3) {
-    case 0:
-        start_request_timeout();
-        w->awaitedRequest = 0xD;
-        room = (NetMiniData *)((NetF2Work *)w)->mini;
-        memset(room, 0, sizeof(NetMiniData));
-        build_play_statistics(room);
-        room->id = D_0062E23C[0];
-        room->kind = ((F2Pick *)w->unk18)[D_0062E234[0]].kind;
-        room->sub = ((F2Pick *)w->unk18)[D_0062E234[0]].sub;
-        room->scenario = D_00306645[0];
-        PersonalData_RequestSendF2(room, sizeof(NetMiniData), on_user_mini_data_answer);
-        w->step3++;
-        w->unk456 = 0;
-        break;
-    case 1:
-    case 3:
-    case 6:
-    case 8:
-        wait_request_or_leave();
-        break;
-    case 2:
-        start_request_timeout();
-        w->awaitedRequest = 0x11;
-        w->unk979 = -1;
-        cnLBS_RoomEntry((u16)cnLbc_CheckInFloorOrder(2), D_005FFF42, on_room_entry_answer);
-        w->step3++;
-        w->unk974 = 0x708;
-        break;
-    case 4:
-        if (guard_selected_room_status() != 0) {
-            w->step3++;
-        } else {
-            w->unk974--;
-            n = w->unk979;
-            if (n == 0) {
-                Room_RequestLists();
-            } else if ((s8)n == 1 || (s8)n == 2) {
-                w->step3++;
-            } else if (w->unk974 <= 0) {
-                w->step3++;
-            }
-        }
-        break;
-    case 5:
-        w->step3++;
-        start_request_timeout();
-        w->awaitedRequest = 0x14;
-        n = cnLbc_CheckInFloorOrder(2);
-        n--;
-        w->unk97C[n] = 1;
-        Room_RequestLeave(RoomLeave_OnResult);
-        break;
-    case 7:
-        w->step3++;
-        start_request_timeout();
-        w->awaitedRequest = 9;
-        cnLBS_Read_RoomAllocation(0, 0xB7, PlazaListShort_OnResult);
-        break;
-    }
-}
-#endif
 
 /* Runs the step of the wait in a room: reading the members, the start choice, going back to the plaza, leaving.
    File 2 only. */

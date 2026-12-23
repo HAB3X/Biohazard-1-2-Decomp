@@ -392,10 +392,11 @@ s32 test_nav_segment_collision(f32 *from, f32 *to, u16 *hit) {
     return 0;
 }
 
-#ifdef NON_MATCHING   /* 6 instructions short: the original keeps a test for case 1 beside the same default */
 
 /* How many frames motion takes the partner from `from` to `to`, by its speed for the motion's row
    (rows 0-6 also by unkB9B); half as many while gOptionsHalfRate.
+   match: each condition switch names Fine and Caution beside its default; with that the compiler keeps the
+   test for Caution that the original has.
    Both games. */
 u32 estimate_actor_travel_units(DrawObjFull *obj, s32 motion, const f32 *from, const f32 *to) {
     f32 d;
@@ -407,6 +408,7 @@ u32 estimate_actor_travel_units(DrawObjFull *obj, s32 motion, const f32 *from, c
     switch (motion) {
     case 1:
         switch (obj->condition) {
+        case CONDITION_FINE:
         case CONDITION_CAUTION:
         default:
             row = 0;
@@ -421,6 +423,7 @@ u32 estimate_actor_travel_units(DrawObjFull *obj, s32 motion, const f32 *from, c
         break;
     case 2:
         switch (obj->condition) {
+        case CONDITION_FINE:
         case CONDITION_CAUTION:
         default:
             row = 3;
@@ -435,6 +438,7 @@ u32 estimate_actor_travel_units(DrawObjFull *obj, s32 motion, const f32 *from, c
         break;
     case 3:
         switch (obj->condition) {
+        case CONDITION_FINE:
         case CONDITION_CAUTION:
         default:
             row = 6;
@@ -483,7 +487,6 @@ u32 estimate_actor_travel_units(DrawObjFull *obj, s32 motion, const f32 *from, c
     }
     return t;
 }
-#endif
 
 /* collect_matching_region_objects at a point by the partner (by its action: where it stands, or ahead).
    Both games. */

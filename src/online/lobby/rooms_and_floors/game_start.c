@@ -70,7 +70,6 @@ s32 alloc_menu_widget_obj(ObWidgetDef *);
 
 /* One screen layout slot: the positions of a character's five texts (x, y pairs). */
 
-void PlayerSlot_DrawDetails(NetWidget *w);
 
 /* Opens the screen shown before the game starts: closes the keyboard and any message box, and clears the match
    buffer.
@@ -594,91 +593,6 @@ void spawn_screen_widgets(void) {
     enable_special_black_overlay_pass();
 }
 
-/* Draft: 3 words short, and the work area's address sits in s3 where the original keeps it in s0 from the start (frame
-   and flow match), so most words differ by register. */
-#ifdef NON_MATCHING
-void draw_big_text(char *s, s32 x, s32 y, s32 centred, s32 width);
-
-/* Draws the selected player's name, id, ranks and counts at the slot's positions.
-   File 1 JP/US + File 2 only. */
-void PlayerSlot_DrawDetails(NetWidget *w) {
-    NetListedView *v = (NetListedView *)gNetFront;
-    NetMiniData *m;
-    s32 centred;
-    NetCardPos *p;
-    char buf[64];
-
-    switch (w->step) {
-    case 0:
-        w->step++;
-        if (w->unk3 >= gNetFrontVars.playerCount) {
-            w->drawn = 0;
-            release_overlay_callback_record(w);
-            return;
-        }
-        w->x = D_005ECBE0[w->unk3 * 8 + (gNetFrontVars.playerCount - 1) * 2];
-        w->x = 1.25f * w->x;
-        w->y = D_005ECBE2[w->unk3 * 8 + (gNetFrontVars.playerCount - 1) * 2];
-    case 1:
-        switch (gNetFrontVars.playerCount) {
-        case 1:
-            centred = 0;
-            p = D_005ECC20;
-            break;
-        case 2:
-            p = D_005ECC40;
-            centred = w->unk3 == 0;
-            break;
-        case 3:
-            p = D_005ECC70;
-            centred = w->unk3 == 2;
-            break;
-        case 4:
-            p = D_005ECCB0;
-            centred = (w->unk3 & 1) == 0;
-            break;
-        default:
-            release_overlay_callback_record(w);
-            break;
-        }
-        p += w->unk3;
-        m = (NetMiniData *)v->match[w->unk3].info;
-        ui_draw_set_size(0x1C);
-        ui_draw_set_color(0);
-        if (m->kind == 0) {
-            sprintf(buf, D_005FE678, get_scenario_name(m->id), D_005DE358[m->sub]);
-        } else {
-            s32 i = lookup_id_to_index(m->id);
-
-            if (i < 0) {
-                sprintf(buf, D_005FE680);
-            } else {
-                char *n = get_alternate_character_name(i);
-
-                if (n != 0) {
-                    sprintf(buf, D_005FE688, n);
-                } else {
-                    sprintf(buf, D_005FE680);
-                }
-            }
-        }
-        draw_big_text(buf, p->pos[0], p->pos[1], centred, 0x1C);
-        ui_draw_set_size(0x10);
-        sprintf(buf, v->match[w->unk3].name);
-        draw_big_text(buf, p->pos[2], p->pos[3], centred, 0x10);
-        Text_WidenToDoubleByte(v->match[w->unk3].unk288, buf);
-        draw_big_text(buf, p->pos[4], p->pos[5], centred, 0x10);
-        sprintf(buf, D_005FE690);
-        draw_big_text(buf, p->pos[6], p->pos[7], centred, 0x10);
-        sprintf(buf, D_005FE6A0, m->unk4);
-        draw_big_text(buf, p->pos[8], p->pos[9], centred, 0x10);
-        break;
-    case 2:
-        release_overlay_callback_record(w);
-        break;
-    }
-}
-#endif
 
 /* Draws s at (x, y), scaled by 1.25; centred shifts it left by half its width of width per byte.
    File 1 JP/US + File 2 only. */

@@ -194,7 +194,7 @@ extern s8 D_00723F98[];
 
 #ifdef VERSION_F2
 void Camera_SetFixedView(void);
-void func_00345770(u8 *p);
+void RoomItem_DrawF2(void *obj);
 void func_00660390();
 void func_006BCD40(void *p, s32 a);
 void func_006C5F60(void);

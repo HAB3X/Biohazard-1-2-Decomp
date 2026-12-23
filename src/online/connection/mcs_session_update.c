@@ -86,9 +86,9 @@ int mcsls_move(void) {
         mcsls_w.nsent16 = 0;
         mcsls_w.nrecv16 = 0;
 #ifdef VERSION_F2
-        if (mcsls_w.nsent_prev > D_00325940[1]) {
-            D_00325940[1] = mcsls_w.nsent_prev;
-            D_00325940[2] = (gOptionsScenario[0] | (D_003137BB[0] << 8)) * 1000 + (gOptionsRoom[0]
+        if (mcsls_w.nsent_prev > gMcsSendPeaks[1]) {
+            gMcsSendPeaks[1] = mcsls_w.nsent_prev;
+            gMcsSendPeaks[2] = (gOptionsScenario[0] | (D_003137BB[0] << 8)) * 1000 + (gOptionsRoom[0]
                     | (D_003137BD[0] << 8));
         }
 #endif
@@ -173,14 +173,14 @@ void mcsls_init(int sock, s8 me, u8 num) {
     mcsls_w.num = num;
     send_health_ans = 0;
     mcsls_w.alive = num;
-    D_0024AE1C = 0;
+    gMcsPeakQueueSize = 0;
     D_0024AE18 = D_00249560;
     mcsls_w.starting = 1;
     mcsls_w.holdStart = 1;
-    D_00325940[0] = 0;
-    D_00325940[1] = 0;
-    D_00325940[2] = 0;
-    D_00325940[3] = 0;
+    gMcsSendPeaks[0] = 0;
+    gMcsSendPeaks[1] = 0;
+    gMcsSendPeaks[2] = 0;
+    gMcsSendPeaks[3] = 0;
 #else
     D_0023BBEC = 0;
     mcsls_w.num = num;

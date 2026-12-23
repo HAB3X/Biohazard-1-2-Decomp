@@ -675,7 +675,6 @@ void load_file_list_screen_model(void) {
 
 
 #ifdef VERSION_F2
-extern Slot1468 D_39B740;
 extern char D_00247528[];
 extern char D_00247540[];
 extern char D_00247550[];
@@ -698,9 +697,9 @@ void load_object_model_with_pictures(u8 n) {
     flSetRenderState(0x62, 1);
     flSetRenderState(0, 0x20);
     flSetRenderState(2, 0);
-    m = &D_39B740;
-    D_39B740.buf = record_pool_reserve(0x240, 8);
-    D_39B740.unk818 = NULL;
+    m = (Slot1468 *)&D_39B740;
+    ((Slot1468 *)&D_39B740)->buf = record_pool_reserve(0x240, 8);
+    ((Slot1468 *)&D_39B740)->unk818 = NULL;
     if (gOptions.useArchives == 0) {
         load_model_by_file_name(n << 16, -1, m, 2);
     } else {
