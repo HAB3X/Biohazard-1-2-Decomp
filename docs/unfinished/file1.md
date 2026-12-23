@@ -1,6 +1,6 @@
 # File 1: functions that are left
 
-414 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+412 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -509,7 +509,7 @@ The inventory screen, the item box, the map, the file reader and item messages.
 | `store_position_record` | `game` 006B9A20 | 76 | [draft](../../src/menus/inventory_map_and_files/item_message_files_f1.c#L342) | Puts a position record into the table of 64 position records: a type 5 record is stored as type 4, a used slot with the same id is replaced, and when the table is full the oldest record is dropped to ... |
 | `mark_room_seen` | `game` 006AB300 | 89 | [draft](../../src/menus/inventory_map_and_files/files_and_map_3.c#L202) | Marks a room as admitted on the map (reloading the map first if it is loaded) and marks every entry of the door record groups that belong to the room |
 | `load_files_screen_data` | `game` 006A5A30 | 92 | [draft](../../src/menus/inventory_map_and_files/files_and_map.c#L135) | Loads the files screen's background (once, into VRAM) and the room's file texts after it, past the map in the map buffer: where they are, or 0 |
-| `func_006AAE20` | `game` 006AAE20 | 103 | [draft](../../src/menus/inventory_map_and_files/files_and_map_f1.c#L294) | Queues the files screen's four background sprites (D\_006FFB70) after func\_006AAB60, unless D\_0048C00E is clear or this player's flag 0x1000 is set: the second with the picture for the virus level ... |
+| `func_006AAE20` | `game` 006AAE20 | 103 | [draft](../../src/menus/inventory_map_and_files/files_and_map_f1.c#L288) | Queues the files screen's four background sprites (D\_006FFB70) after func\_006AAB60, unless D\_0048C00E is clear or this player's flag 0x1000 is set: the second with the picture for the virus level ... |
 | `func_006AE0F0` | `game` 006AE0F0 | 159 | [item_notice_f1.c](../../src/menus/inventory_map_and_files/item_notice_f1.c) | Called by func\_006B1D00. Calls fill\_item\_cell\_text |
 | `func_006ABD70` | `game` 006ABD70 | 165 | [menu_setup_and_item_actions.c](../../src/menus/inventory_map_and_files/menu_setup_and_item_actions.c) | Called by Msg\_ShowNext, GamePhase\_ChangeRoom. Calls load\_loading\_message, set\_window\_text\_en, set\_window\_text\_jp |
 | `func_006AAB60` | `game` 006AAB60 | 175 | [files_and_map_f1.c](../../src/menus/inventory_map_and_files/files_and_map_f1.c) | Called by func\_006AAE20. Calls bounce\_spark\_in\_box |
@@ -526,8 +526,6 @@ The inventory screen, the item box, the map, the file reader and item messages.
 | `func_006B5B60` | `game` 006B5B60 | 349 | [files_and_map_3.c](../../src/menus/inventory_map_and_files/files_and_map_3.c) | Called by draw\_inventory\_screen. Calls draw\_ui\_sprites, func\_006B4470 |
 | `func_006AA210` | `game` 006AA210 | 417 | [files_and_map.c](../../src/menus/inventory_map_and_files/files_and_map.c) | Called by queue\_menu\_background. Calls append\_background\_sprite, write\_background\_scroll\_uv |
 | `func_006B4C70` | `game` 006B4C70 | 431 | [files_and_map_3.c](../../src/menus/inventory_map_and_files/files_and_map_3.c) | Called by draw\_inventory\_screen. Calls is\_item\_page\_ready, item\_shows\_count, is\_countable\_item |
-| `func_006AFBE0` | `game` 006AFBE0 | 873 | [menu_sprite_packets_f1.c](../../src/menus/inventory_map_and_files/menu_sprite_packets_f1.c) | Called by func\_006B1D00. Calls run\_item\_confirm\_screen\_a, run\_item\_confirm\_screen\_b, run\_room\_item\_take\_request |
-| `func_006B0A40` | `game` 006B0A40 | 1,157 | [file_list_page.c](../../src/menus/inventory_map_and_files/file_list_page.c) | Called by func\_006B1D00. Calls run\_item\_action\_handler, clear\_item\_message, move\_bounded\_byte\_cursor |
 | `func_006B1D00` | `game` 006B1D00 | 1,213 | [files_and_map.c](../../src/menus/inventory_map_and_files/files_and_map.c) | Called by update\_item\_page. Calls ItemSlot\_GetInfo, fill\_item\_cell\_text, end\_item\_selection |
 
 ## Menus: title screen

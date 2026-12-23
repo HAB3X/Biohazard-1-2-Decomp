@@ -2148,3 +2148,15 @@ Map_DrawDoors = 0x006B74F0; // type:func
 Map_RunScreen = 0x006C33A0; // type:func
 // src: TWIN built from the same source
 center_map_view_on_player = 0x006B6490; // type:func
+// src: BEHAVIOUR ItemMenu_RunScreen: the answer (0 or 1) of a question
+gItemChoice = 0x007671F2;
+// src: BEHAVIOUR moves gItemCursor and runs the step of the item screen (gUiScreen->step)
+ItemMenu_RunScreen = 0x006BF640; // type:func
+// src: BEHAVIOUR ItemMenu_RunBox keeps it in unk3071 before a swap, a store or a move
+gBoxShownRow = 0x0076A60C;
+// src: BEHAVIOUR per list of actions its actions, ended by 0xFF
+gItemActionLists = 0x0073F330;
+// src: BEHAVIOUR ItemMenu_RunBox sets it after combine_selected_items
+gItemsCombined = 0x00491340;
+// src: BEHAVIOUR runs the step of the item box (gUiScreen->step): actions, combining, swapping, storing
+ItemMenu_RunBox = 0x006C0520; // type:func

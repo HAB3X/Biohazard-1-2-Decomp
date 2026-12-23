@@ -8505,7 +8505,7 @@ reset_item_screen_marks = 0x006AE370; // type:func
 show_obtained_file = 0x006AE910; // type:func
 // src: BEHAVIOUR clears seven bytes of the item screen state and plays menu sound 2
 reset_item_screen_state = 0x006B1C60; // type:func
-// src: BEHAVIOUR compares byte 0, byte 1 and the halfword at 2 of the cell D_00720B84 points at with its arguments (used flag, item id, content id)
+// src: BEHAVIOUR compares byte 0, byte 1 and the halfword at 2 of the cell gItemCellA points at with its arguments (used flag, item id, content id)
 selected_cell_differs = 0x006B1CB0; // type:func
 // src: BEHAVIOUR draws sprite 0x12 (40 by 16) at the slot position of the item in hand; draw_item_counts calls it for the slot whose id is the hand item
 draw_held_item_marker = 0x006B5440; // type:func
@@ -9394,3 +9394,35 @@ Map_DrawDoors = 0x006A7D60; // type:func
 MapView_ProjectPlayer = 0x006A6F60; // type:func
 // src: BEHAVIOUR page 2 of the menu: changes the floor, size and place of gMapDefinition by gMenu's buttons and sticks
 Map_RunScreen = 0x006B38E0; // type:func
+// src: BEHAVIOUR ItemMenu_RunScreen: the item, action and other item the cursors are on, and how many lists are open
+gItemCursor = 0x00389740;
+// src: BEHAVIOUR ItemMenu_RunScreen: the answer (0 or 1) of a question
+gItemChoice = 0x00720B82;
+// src: BEHAVIOUR cleared by ItemMenu_RunScreen before each step
+gItemMessageShown = 0x00720BA3;
+// src: BEHAVIOUR draw_inventory_screen draws the item's model while it is set
+gItemModelShown = 0x00723F94;
+// src: BEHAVIOUR ItemMenu_RunScreen: the cell of the other item
+gItemCellB = 0x00720B88;
+// src: BEHAVIOUR moves gItemCursor and runs the step of the item screen (gUiScreen->step)
+ItemMenu_RunScreen = 0x006AFBE0; // type:func
+// src: BEHAVIOUR the cell of the item that is moved or combined; ItemMenu_RunBox
+gItemCellA = 0x00720B84;
+// src: BEHAVIOUR run_room_item_take_request keeps the row of its cursor here
+gItemRequestRow = 0x00720B8C;
+// src: BEHAVIOUR ItemMenu_RunBox and reset_item_screen_state clear it; the box's second cursor
+gBoxTargetRow = 0x00720B92;
+// src: BEHAVIOUR the list of actions is open (draw_item_action_buttons)
+gItemPopupOpen = 0x00720BA0;
+// src: BEHAVIOUR which list of actions: index to gItemActionLists
+gItemPopupKind = 0x00720BA1;
+// src: BEHAVIOUR 1 when picking an item in the box ends, 0 while its step 10 runs
+gBoxPickEnded = 0x00720BA2;
+// src: BEHAVIOUR ItemMenu_RunBox keeps it in unk3071 before a swap, a store or a move
+gBoxShownRow = 0x00723F9C;
+// src: BEHAVIOUR per list of actions its actions, ended by 0xFF
+gItemActionLists = 0x006FE520;
+// src: BEHAVIOUR ItemMenu_RunBox sets it after combine_selected_items
+gItemsCombined = 0x0048C000;
+// src: BEHAVIOUR runs the step of the item box (gUiScreen->step): actions, combining, swapping, storing
+ItemMenu_RunBox = 0x006B0A40; // type:func

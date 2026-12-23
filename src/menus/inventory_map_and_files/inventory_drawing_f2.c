@@ -37,7 +37,7 @@ extern UiSprite D_006FEAD0[];
 extern UiSprite D_006FEDE0[];
 extern AtlasEntry gMenuIcons[];
 extern u8 D_00720B80[];
-extern u8 D_00723F94[];
+extern u8 gItemModelShown[];
 extern s16 D_0023B208;
 s32 item_shows_count(s32 flags, u16 content);
 void draw_held_item_marker(s32 n);
@@ -222,7 +222,7 @@ void draw_inventory_screen(void) {
         func_006B4C70();
         draw_item_message();
         Inventory_DrawVirusPercent();
-        if (D_00723F94[0] != 0) {
+        if (gItemModelShown[0] != 0) {
             draw_item_screen_item_model();
         }
     }

@@ -945,3 +945,5 @@ gGammaHunterStepSounds = 0x00249B68;
 gGammaHunterStepSoundsB = 0x00249B70;
 // src: BEHAVIOUR sounds of GammaHunter_PlayMotionEvents in motion 0x9F: on the ground, in water
 gGammaHunterStepSoundsC = 0x00249B78;
+// src: TWIN File 1 0x001B6EE0
+request_bank_zero_sound_event_four = 0x001B7FF0; // type:func

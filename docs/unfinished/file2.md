@@ -1,6 +1,6 @@
 # File 2: functions that are left
 
-1,127 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
+1,125 functions, shortest first in each subject. [How to take one](../DECOMPILING.md). [Both games' subjects](../UNFINISHED.md).
 
 **Goes in** is the file that has the function before it in the game. A *draft* is C that does not give the
 game's bytes yet.
@@ -1257,8 +1257,6 @@ The inventory screen, the item box, the map, the file reader and item messages.
 | `func_006B5B60` | `game` 006C5750 | 347 | [files_and_map_3.c](../../src/menus/inventory_map_and_files/files_and_map_3.c) | Called by draw\_inventory\_screen. Calls draw\_ui\_sprites, func\_006C3FF0 |
 | `func_006AA210` | `game` 006B9B10 | 415 | [files_and_map.c](../../src/menus/inventory_map_and_files/files_and_map.c) | Called by queue\_menu\_background. Calls append\_background\_sprite, write\_background\_scroll\_uv |
 | `func_006B4C70` | `game` 006C47F0 | 431 | [files_and_map_3.c](../../src/menus/inventory_map_and_files/files_and_map_3.c) | Called by draw\_inventory\_screen. Calls is\_item\_page\_ready, item\_shows\_count, is\_countable\_item |
-| `update_item_screen` | `game` 006BF640 | 907 | [draft](../../src/menus/inventory_map_and_files/item_screen_control_f2.c#L99) | Per-frame control of the item screen over a character's own items |
-| `update_item_box_screen` | `game` 006C0520 | 1,155 | [draft](../../src/menus/inventory_map_and_files/item_screen_control_f2.c#L441) | Per-frame control of the item box screen (the item screen opened over a storage box or a partner's items): its steps choose an action, move items between the carried slots and the box, ask for ... |
 | `func_006B1D00` | `game` 006C17D0 | 1,209 | [files_and_map.c](../../src/menus/inventory_map_and_files/files_and_map.c) | Called by update\_item\_page. Calls ItemSlot\_GetInfo, fill\_item\_cell\_text, end\_item\_selection |
 
 ## Menus: title screen

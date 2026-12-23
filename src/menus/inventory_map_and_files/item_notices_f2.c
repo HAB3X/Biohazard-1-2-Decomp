@@ -54,7 +54,7 @@ typedef struct {
 } ItemCellText;
 
 extern ScreenState gMenu[];
-extern u8 D_00723F94[];
+extern u8 gItemModelShown[];
 
 /* Online session (mode 1) only: removes the two lines it showed before, then shows two new ones, one naming the
    player and one naming the item, centred by the item line's width. Nothing shows when the screen mode is 5 or 6.
@@ -289,7 +289,7 @@ void close_status_menu(void) {
             clear_answer_and_send_item_message(&gPlayers[k], 2,
                                                                                   gPlayers[k].pickUpItem);
         }
-        D_00723F94[0] = 0;
+        gItemModelShown[0] = 0;
         clear_item_message();
         request_bank_zero_sound_event_one();
         gGame.unkB0 = 0;

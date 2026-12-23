@@ -1,5 +1,5 @@
 /* BOTH GAMES | menus > inventory map and files > file_list_page.c */
-/* GAME.BIN: the file list page's update step and the extra item slot search. */
+/* GAME.BIN: the file list page's update step. */
 
 #include "common.h"
 #include "uiscreen.h"
@@ -25,42 +25,6 @@ typedef struct {
 
 extern FileListMenu gMenu;
 
-
-/* Returns the index of the first empty slot of one group in an actor's extra item bytes, or -1 when the group is
-   full: groups 0 to 2 have three slots each (from 1, 10 and 19), group 3 is the single slot 28.
-   Both games. */
-/* match: the group number arrives in the second parameter, which then walks the slots, as in the original; the
-   original's default path would read the number as an address. */
-s32 find_free_extra_item_slot(DrawObjFull *o, u8 *group) {
-    u8 *slots;
-    s32 i;
-    s32 first;
-
-    first = 0;
-    slots = o->extraItems;
-    switch ((s32)group) {
-    case 0:
-        group = slots + 1;
-        first = 1;
-        break;
-    case 1:
-        group = slots + 10;
-        first = 10;
-        break;
-    case 2:
-        group = slots + 0x13;
-        first = 0x13;
-        break;
-    case 3:
-        return slots[0x1C] == 0 ? 0x1C : -1;
-    }
-    for (i = 0; i < 3; group++, i++) {
-        if (*group == 0) {
-            return i + first;
-        }
-    }
-    return -1;
-}
 
 /* Runs one step of the file list page: sets the list up (step 0), waits for its entries (1), moves the selection
    and scrolls after row 5 (2), and goes back or on with the other buttons (3).

@@ -30,27 +30,21 @@ extern u8 D_003065D5[16];
 extern u8 gMapScreen[];
 
 
-extern u8 D_00720B8C[];
+extern u8 gItemRequestRow[];
 extern u16 D_00723EA0[];
 
-void place_inventory_cursor(s32 a, u8 *b, u8 c, s32 d, s32 e);
+void place_inventory_cursor(u8 a, u8 *b, s32 c, s32 d, s32 e);
 
 
 /* The records of a table with a 0x3C stride; the first byte tells whether one is in use. */
 
-extern s8 D_00723F94[];
+extern s8 gItemModelShown[];
 extern Slot3C gRoomItems[];
 extern u8 D_00389744[];
 extern void *gMapData[];
 extern u8 gPositionRecords[];
 void show_item_use_message(void *p, s32 a);
 void Char_PlayVoiceStream(void *p);
-
-/* Returns v.
-   File 1 only. */
-static inline u32 U8Val(u8 v) {
-    return v;
-}
 
 void MapData_SaveSnapshot(void *buf);
 
@@ -385,7 +379,7 @@ void set_window_text_en(TextWindow *window, char *id) {
    cancel and 1 otherwise.
    File 1 only. */
 s32 run_item_confirm_screen_a(UiScreen *scr, Choice *c) {
-    D_00723F94[0] = 1;
+    gItemModelShown[0] = 1;
     if (scr->pad & 0x20) {
         if (gRoomItems[c->item].used != 0) {
             route_item_notice_to_peers(gGamePlayerNo[0], gUiScreen->sel,
@@ -415,7 +409,7 @@ s32 run_item_confirm_screen_a(UiScreen *scr, Choice *c) {
    on cancel and 1 otherwise.
    File 1 only. */
 s32 run_item_confirm_screen_b(UiScreen *scr, Choice *c) {
-    D_00723F94[0] = 1;
+    gItemModelShown[0] = 1;
     if (scr->pad & 0x20) {
         if (gRoomItems[c->item].used != 0) {
             route_item_notice_to_peers(gGamePlayerNo[0], gUiScreen->sel,
@@ -479,12 +473,12 @@ s32 run_room_item_take_request(UiScreen *scr, Choice *c) {
             gUiScreen->unk310D = 0;
             return 0;
         }
-        D_00389743[0] = D_00389740[0];
+        D_00389743[0] = gItemCursor[0];
         if (D_00723EA0[0] & 0x20) {
             gUiScreen->sel = gGamePlayerNo[0];
             gUiScreen->cursor = 0;
-            D_00389740[0] = 0;
-            D_00720B8C[0] = 0;
+            gItemCursor[0] = 0;
+            gItemRequestRow[0] = 0;
             D_00389745[0]++;
         }
         break;
@@ -493,9 +487,9 @@ s32 run_room_item_take_request(UiScreen *scr, Choice *c) {
             request_bank_zero_sound_event_two();
         }
         /* match: the original reads the player number before the cursor; the inline makes the call load it first. */
-        place_inventory_cursor(gUiScreen->cursor, &gUiScreen->cursor, U8Val(gUiScreen->sel), 0, 0);
-        D_00720B8C[0] = gUiScreen->cursor;
-        D_00389740[0] = gUiScreen->cursor;
+        place_inventory_cursor(gUiScreen->cursor, &gUiScreen->cursor, gUiScreen->sel, 0, 0);
+        gItemRequestRow[0] = gUiScreen->cursor;
+        gItemCursor[0] = gUiScreen->cursor;
         if (D_00723EA0[0] & 0x20) {
             update_item_prompt(o, 1);
             gUiScreen->unk310D = 0;
@@ -557,7 +551,7 @@ s32 find_next_listed_player(u16 buttons) {
     return -1;
 }
 
-/* When byte 0 of the menu state is 0: picks the record at 0x1CA0 of the menu state (or D_00720B84 when the local
+/* When byte 0 of the menu state is 0: picks the record at 0x1CA0 of the menu state (or gItemCellA when the local
    player's byte 0x54F is not 9), and if its first byte is set draws it with the shared render states and packet
    helpers.
    File 1 only. */
@@ -570,7 +564,7 @@ void draw_item_screen_item_model(void) {
         if (D_0047731F[gGamePlayerNo[0]].v == 9) {
             sel = (u8 *)ui + 0x1CA0;
         } else {
-            sel = D_00720B84[0];
+            sel = gItemCellA[0];
         }
         if (sel[0] != 0) {
             flSetRenderState(0x6C, (void *)1);

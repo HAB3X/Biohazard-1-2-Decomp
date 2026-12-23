@@ -22,7 +22,8 @@ typedef struct InvCell {
 typedef struct UiScreen {
     u8 unk0;                /* 0x0000 */
     s8 unk1;                /* 0x0001 */
-    u8 unk2[2];
+    u8 caseRow;                    /* 0x02 the row of Cindy's herb case the cursor is on; 3 is its last cell */
+    u8 unk3;
     u8 open;                /* 0x0004 */
     u8 sel;                 /* 0x0005: the player whose items are shown */
     u16 unk6;               /* 0x0006: grows by 0x100 each time the player list is rebuilt */
@@ -76,6 +77,10 @@ typedef struct UiScreen {
     u16 pad;                /* 0x32C0: buttons pressed */
     u16 held;               /* 0x32C2 */
     u16 repeat;             /* 0x32C4 */
+    u8 unk32C6[0x33BC - 0x32C6];
+    u8 boxRow;              /* 0x33BC: (item box) the row the cursor is on */
+    u8 boxItem;             /* 0x33BD: (item box) the carried item it is on */
+    u8 unk33BE[2];
 } UiScreen;
 
 #endif

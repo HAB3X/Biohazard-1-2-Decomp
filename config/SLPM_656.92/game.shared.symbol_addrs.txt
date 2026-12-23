@@ -2964,7 +2964,7 @@ update_item_prompt = 0x006BF4F0; // type:func
 find_free_extra_item_slot = 0x006C0470; // type:func guess
 // src: BEHAVIOUR clears seven bytes of the item screen state and plays menu sound 2
 reset_item_screen_state = 0x006C1730; // type:func
-// src: BEHAVIOUR compares byte 0, byte 1 and the halfword at 2 of the cell D_00720B84 points at with its arguments (used flag, item id, content id)
+// src: BEHAVIOUR compares byte 0, byte 1 and the halfword at 2 of the cell gItemCellA points at with its arguments (used flag, item id, content id)
 selected_cell_differs = 0x006C1780; // type:func
 func_006B1D00 = 0x006C17D0; // type:func
 // src: BEHAVIOUR calls Item_Combine on the slot and the selected storage slot and reacts to its result
@@ -3873,15 +3873,15 @@ D_00720B44 = 0x007671B4;
 D_00720B80 = 0x007671F0;
 // src: BEHAVIOUR start_item_selection sets it and end_item_selection clears it; draw_item_counts tests it as selection mode on (read-names)
 gItemSelecting = 0x007671F1;
-D_00720B84 = 0x007671F4;
-D_00720B88 = 0x007671F8;
-D_00720B8C = 0x007671FC;
-D_00720B92 = 0x00767202;
+gItemCellA = 0x007671F4;
+gItemCellB = 0x007671F8;
+gItemRequestRow = 0x007671FC;
+gBoxTargetRow = 0x00767202;
 D_00720B98 = 0x00767208;
-D_00720BA0 = 0x00767210;
-D_00720BA1 = 0x00767211;
-D_00720BA2 = 0x00767212;
-D_00720BA3 = 0x00767213;
+gItemPopupOpen = 0x00767210;
+gItemPopupKind = 0x00767211;
+gBoxPickEnded = 0x00767212;
+gItemMessageShown = 0x00767213;
 D_00720BA4 = 0x00767214;
 gMenu = 0x00767250;
 D_00720BE1 = 0x00767251;
@@ -3900,7 +3900,7 @@ D_00723EC4 = 0x0076A534;
 D_00723EE0 = 0x0076A550;
 D_00723EE4 = 0x0076A554;
 D_00723F63 = 0x0076A5D3;
-D_00723F94 = 0x0076A604;
+gItemModelShown = 0x0076A604;
 // src: BEHAVIOUR register_menu_draw sets it to 1 when it registers draw_menu_page, unregister_menu_draw clears it (read-names)
 gMenuDrawRegistered = 0x0076A605;
 D_00723F96 = 0x0076A606;
@@ -4089,7 +4089,7 @@ D_00387672 = 0x00388DF2;
 D_0038768C = 0x00388E0C;
 D_00387770 = 0x00388EF0;
 D_00387890 = 0x00389120;
-D_00389740 = 0x0038AE30;
+gItemCursor = 0x0038AE30;
 D_00389748 = 0x0038AE38;
 D_00389749 = 0x0038AE39;
 D_00389750 = 0x0038AE40;
@@ -5713,10 +5713,6 @@ run_item_confirm_screen_b = 0x006BF0C0; // type:func
 run_room_item_take_request = 0x006BF200; // type:func
 // src: BEHAVIOUR returns two bytes of the file screen state while a file is open on page 2 of the item page, else -1; a script condition reads it
 get_open_file_page = 0x006BBD10; // type:func
-// src: BEHAVIOUR steps the item screen's menu stack; the callers are the item screen task
-update_item_screen = 0x006BF640; // type:func
-// src: BEHAVIOUR BOXSTEP_ steps over a storage box
-update_item_box_screen = 0x006C0520; // type:func
 // src: BEHAVIOUR EnemySet_RunScenarioOp (player_38_f2.c) calls it for scenario 10 (UNDERBELLY); same body as func_0070ADD0
 run_underbelly_enemy_set_operation = 0x0070AD40; // type:func
 // src: BEHAVIOUR EnemySet_RunScenarioOp (player_38_f2.c) calls it for scenario 15 (DESPERATE_TIMES); same body as func_0070AD40

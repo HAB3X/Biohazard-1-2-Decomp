@@ -156,17 +156,9 @@ Drafts that do not match the game yet: `sending_req`.
 | `load_shop_sound_bank` | Loads front-end sound bank 3 |
 | `service_room_sound_retrigger` | Runs one looping room sound: plays it, then replays it at fixed intervals until it is cleared |
 | `is_owner_active` | Returns 1 when the actor the reference names exists and is not hidden or disabled: 0 when it is missing, has status bit 8 set (types 0 and 1), or has ... |
+| `lookup_room_part_name` | Looks a file name up in the table of 1397 names at gRoomPartNames (the movie player's lookup) |
 
 Drafts that do not match the game yet: `pad_sound_data_to_16_bytes`, `offset_to_pointer`, `merge_sound_bank_metadata`.
-
-### [sebank_f2.c](sebank_f2.c)
-
-**File 2 only.**
-
-| Function | What it does |
-|---|---|
-| `lookup_room_part_name` | Looks a file name up in the table of 1397 names at gRoomPartNames (the movie player's lookup) |
-| `func_001B7FF0` | Plays sound 4 of bank 0 with default settings |
 
 ### [sebank_tables_f1.c](sebank_tables_f1.c)
 

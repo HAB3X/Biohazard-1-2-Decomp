@@ -5,4 +5,3 @@ src/engine/starting_up/gameinit.c init_new_game_state f2  # 229: gSystemSave.unk
 src/game/other_characters/npc_states_f2.c func_006A0AB0 f2  # 91: switch (a->unkFEE) {
 src/game/player/motion_events/motion_events_footsteps_and_sounds.c MotEvent_Effect f1  # 198: gRoomItems[o->handItem].obj + 0x1C0, o->weaponKind - 1);
 src/game/player/motion_events/motion_events_footsteps_and_sounds.c MotEvent_Effect f2  # 198: gRoomItems[o->handItem].obj + 0x1C0, o->weaponKind - 1);
-src/menus/inventory_map_and_files/item_screen_control_f2.c store_item_in_free_slot f2  # 43: s32 run_item_confirm_screen_a(UiScreen *input, Choice *actor);

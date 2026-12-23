@@ -1,7 +1,7 @@
 /* FILE 2 ONLY | menus > inventory map and files > item_screen_f2.c */
 /* Small pieces of the item and file screens (File 2): the text of a file's title and description, the name of an
    item, the file list's pad control (update_file_pages_menu), the item action buttons, the yes and no question and two
-   drafts (the cursor place and the tab strip). The item screen's per-frame control is in item_screen_control_f2.c and
+   drafts (the cursor place and the tab strip). The item screen's per-frame control is in item_screen_control.c and
    its drawing in inventory_drawing_f2.c. */
 
 #include "common.h"
@@ -256,7 +256,7 @@ extern u32 gCharacterCount;
    the other players in the room, then the cells laid two to a row (a full-width item takes a whole row). Stores the
    cell and the item count in the cursor record chosen by `which`, and returns the count through `out`.
    File 2 only. */
-void place_inventory_cursor(s8 count, s8 *out, s32 who, s32 mode, s32 which) {
+void place_inventory_cursor(u8 count, u8 *out, s32 who, s32 mode, s32 which) {
     InventoryCell *slots = (InventoryCell *)gUiScreen->items;
     InventoryCell *slot;
     s16 rank = 0;

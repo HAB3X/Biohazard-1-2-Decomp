@@ -32,7 +32,7 @@ extern u8 gPlayers[0x8700];
 extern u8 gMenu[0x3444];
 extern u8 *gMapDefinition;
 extern u8 gPositionRecords[0x200];
-extern u8 (*D_006FFEB0[])(DrawObjFull *o, s32 a);
+extern u8 (*D_006FFEB0[])(DrawObjFull *o, u8 *a);
 void draw_menu_page(void);
 void String_CopyInverted();
 
@@ -143,7 +143,7 @@ test:
 /* Runs handler i for o; an item event it left (unkD92) is passed on (Char_SendUpdate 7) and
    cleared. Returns the handler's result.
    Both games. */
-u8 run_item_action_handler(s32 i, DrawObjFull *o, s32 a) {
+u8 run_item_action_handler(s32 i, DrawObjFull *o, u8 *a) {
     u8 r = D_006FFEB0[i](o, a);
 
     if (o->itemEvents != 0) {
@@ -154,12 +154,12 @@ u8 run_item_action_handler(s32 i, DrawObjFull *o, s32 a) {
 }
 
 /* NOT USED BY FILE 2: its own is in menus/inventory_map_and_files/files_and_map_f2.c. */
-/* For our own player: item event 0x80 and D_0048C000 set.
+/* For our own player: item event 0x80 and gItemsCombined set.
    File 1 only. */
 void mark_own_items_changed(DrawObjFull *o) {
     if ((u8 *)o == &gPlayers[gGame.playerNo * 0x10E0]) {
         o->itemEvents |= 0x80;
-        D_0048C000[0] = 1;
+        gItemsCombined[0] = 1;
     }
 }
 

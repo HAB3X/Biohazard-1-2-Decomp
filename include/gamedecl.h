@@ -52,7 +52,7 @@ extern u16 gOptionsScenario[];   /* the scenario */
 extern u32 D_0048FFF4[];   /* the global event flags */
 extern u8 D_00341EB0[];   /* the things' draw function */
 extern u8 D_0036397C[];
-extern u8 D_00389740[0x10];
+extern u8 gItemCursor[0x10];
 extern s32 D_003AEF6C[];
 extern u8 D_00476DC5[];   /* per player */
 extern s32 gScriptGlobalMask[];

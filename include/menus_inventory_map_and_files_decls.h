@@ -16,7 +16,7 @@ extern s32 D_0023BFCC;
 extern u8 *D_0023BFD0;
 extern s32 D_00281DBC[];
 extern s32 D_00360010[];
-extern u8 D_00389740[];
+extern u8 gItemCursor[];
 extern u8 D_00389744[];
 extern u8 D_00389745[];
 extern u8 D_006FE508[];
@@ -29,7 +29,7 @@ extern u8 D_00720890[];
 extern s32 D_00720AB8[];
 extern s32 D_00720B44[];
 extern u8 gItemSelecting[];
-extern u8 *D_00720B84[];
+extern u8 *gItemCellA[];
 extern s32 D_00723EB4[];
 extern s32 D_00723EB8[];
 extern s32 D_00723EBC[];
@@ -119,7 +119,7 @@ void Map_RunScreen(void);
 void SuspendScreen_Run(void);
 void hide_virus_meter(void);
 extern s32 D_00281DB4[];    /* 0 when the display draws half the lines */
-extern u8 D_0048C000[];
+extern u8 gItemsCombined[];
 extern u8 D_0048C016[];
 extern UiSprite D_006FEAD0[];
 extern u32 D_006FF640[16]; /* the map's palette */
@@ -275,7 +275,7 @@ extern char D_0070DF40[]; /* screen Y offset up */
 #endif
 extern s8 D_00720BA4[];
 f32 Player_GetVirusPercent(void);
-extern s8 D_00723F94[];
+extern s8 gItemModelShown[];
 void Inventory_DrawVirusPercent(void);
 extern void reload_map_if_loaded(void);
 extern u32 flPs2VIF1Control[];

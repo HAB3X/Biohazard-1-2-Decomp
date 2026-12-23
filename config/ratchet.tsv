@@ -126,7 +126,7 @@ src/game/items	0	0	0	0	1	30	0	0	0	0	1	1	0	0	9	0	0	0	0	0
 src/game/items/inventory	0	0	0	9	35	14	0	0	0	14	0	0	0	0	76	0	0	0	0	0
 src/game/items/inventory:f1	0	0	0	0	0	1	0	0	0	6	0	0	0	0	12	0	0	0	0	0
 src/game/items/inventory:f2	0	0	0	1	14	31	0	0	0	20	3	1	0	0	58	0	0	0	0	0
-src/game/items/item_actions	0	0	0	1	3	79	0	0	0	18	1	0	0	0	61	0	0	0	0	0
+src/game/items/item_actions	0	0	0	1	3	53	0	0	0	18	1	0	0	0	61	0	0	0	0	0
 src/game/items/item_actions:f1	0	0	0	0	0	2	0	0	0	1	0	0	0	0	3	0	0	0	0	0
 src/game/items/item_actions:f2	0	0	0	0	11	5	0	0	0	5	0	0	0	0	5	0	0	0	0	0
 src/game/items/room_items	0	0	0	9	57	41	0	0	0	11	0	0	0	0	40	1	0	0	1	0
@@ -198,9 +198,9 @@ src/menus/collection:f2	0	0	0	32	360	631	0	0	0	47	0	0	0	0	96	0	0	0	0	0
 src/menus/in_game	0	0	0	0	0	7	0	0	0	0	0	0	0	0	1	0	0	0	0	0
 src/menus/in_game:f1	0	0	0	0	0	0	0	0	0	4	0	0	0	0	0	0	0	0	0	0
 src/menus/in_game:f2	0	0	0	0	0	8	0	0	0	9	0	0	0	0	0	0	0	0	0	0
-src/menus/inventory_map_and_files	0	0	0	2	99	231	0	0	0	10	2	0	0	0	89	2	0	0	2	0
-src/menus/inventory_map_and_files:f1	0	0	0	39	45	331	0	0	0	21	0	0	0	0	122	0	0	0	2	0
-src/menus/inventory_map_and_files:f2	0	0	0	42	203	450	0	0	0	21	0	0	0	0	179	0	0	0	1	0
+src/menus/inventory_map_and_files	0	0	0	2	161	217	0	0	0	10	2	0	0	0	89	2	0	0	2	0
+src/menus/inventory_map_and_files:f1	0	0	0	39	45	315	0	0	0	21	0	0	0	0	122	0	0	0	2	0
+src/menus/inventory_map_and_files:f2	0	0	0	41	68	313	0	0	0	21	0	0	0	0	145	0	0	0	1	0
 src/menus/results	0	0	0	1	3	38	0	0	0	2	0	0	0	0	3	0	0	0	0	0
 src/menus/results:f1	0	0	0	1	1	50	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 src/menus/results:f2	0	0	0	1	4	81	0	0	0	4	0	0	0	0	4	0	0	0	0	0

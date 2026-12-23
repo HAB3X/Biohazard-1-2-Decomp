@@ -860,16 +860,16 @@ void gameplay_ui_update_dispatch(void) {
         if (m->pad & 0x200) {
             gGame.unk38 = 0;
             gGame.unk1E[0] = p->kind + 1;
-            memset(D_00389740, 0, sizeof(D_00389740));
+            memset(gItemCursor, 0, sizeof(gItemCursor));
             func_006AE420(1, p->kind);
         } else if (m->pad & 0x8000) {
             m->pad &= 0x7FFF;
             gGame.unk38 = 0;
             gGame.unk1E[0] = p->kind + 1;
-            memset(D_00389740, 0, sizeof(D_00389740));
+            memset(gItemCursor, 0, sizeof(gItemCursor));
             Char_TidyItems(p);
             func_006AE420(0, p->kind);
-            D_00389740[0] = 0;
+            gItemCursor[0] = 0;
         }
         break;
     case 1:
@@ -1003,7 +1003,7 @@ void close_status_menu(void) {
             clear_answer_and_send_item_message((u8 *)&gPlayers[k], 2,
                     gPlayers[k].pickUpItem);
         }
-        D_00723F94[0] = 0;
+        gItemModelShown[0] = 0;
         clear_item_message();
         request_bank_zero_sound_event_one();
         gGame.unkB0 = 0;
@@ -1048,10 +1048,10 @@ void start_item_selection(void) {
     gItemSelecting[0] = 1;
 }
 
-/* Whether D_00720B84's record differs from (a, b, c): its bytes 0 and 1 and its word at 2.
+/* Whether gItemCellA's record differs from (a, b, c): its bytes 0 and 1 and its word at 2.
    Both games. */
 s32 selected_cell_differs(s32 a, s32 b, s32 c) {
-    u8 *p = D_00720B84[0];
+    u8 *p = gItemCellA[0];
 
     if (p[0] != a) {
         return 1;

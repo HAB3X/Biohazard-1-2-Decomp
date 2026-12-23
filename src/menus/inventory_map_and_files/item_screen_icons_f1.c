@@ -104,7 +104,7 @@ extern UiSprite D_006FEAD0[];
 extern UiSprite D_006FEDE0[];
 extern AtlasEntry gMenuIcons[];
 extern u8 D_00720B80[];
-extern u8 D_00723F94[];
+extern u8 gItemModelShown[];
 extern s16 D_0023B208;
 
 s32 item_shows_count(s32 flags, u16 content);
@@ -123,13 +123,13 @@ s32 strlen(u8 *s);
 void create_text_message_unless_suppressed(s32 a, s32 b, s32 c, s32 d, s32 e, u8 *f);
 void draw_ui_sprites(UiSprite *s, s32 n, u32 color);
 
-extern u8 *D_006FE520[];        /* per action menu: its action list, ended by 0xFF */
+extern u8 *gItemActionLists[];        /* per action menu: its action list, ended by 0xFF */
 extern s16 D_006FED50[][2];     /* the position of each action's row (x, y) */
 extern UiSprite D_006FED70;     /* the row's background */
 extern u8 D_006FED7C[];         /* a UiSprite: the highlight over the chosen row */
-extern u8 D_00720B82[];         /* the chosen row */
-extern u8 D_00720BA0[];         /* the popup is open */
-extern u8 D_00720BA1[];         /* which action menu */
+extern u8 gItemChoice[];         /* the chosen row */
+extern u8 gItemPopupOpen[];         /* the popup is open */
+extern u8 gItemPopupKind[];         /* which action menu */
 void set_active_font_cursor_xy(s32 x, s32 y);
 void set_font_square_size(s32 size);
 void set_active_font_packed_rgba(u32 rgba);
@@ -594,10 +594,10 @@ void draw_item_action_buttons(void) {
     s16 *highlightX;
     s16 *highlightY;
 
-    if (D_00720BA0[0] == 0) {
+    if (gItemPopupOpen[0] == 0) {
         return;
     }
-    action = D_006FE520[D_00720BA1[0]];
+    action = gItemActionLists[gItemPopupKind[0]];
     if (action == NULL) {
         return;
     }
@@ -618,13 +618,13 @@ void draw_item_action_buttons(void) {
             *rowX = x;
             *rowY = y;
             draw_ui_sprites(&row, 1, -1);
-            if (D_00720B82[0] == i) {
+            if (gItemChoice[0] == i) {
                 *highlightX = x;
                 *highlightY = y;
                 draw_ui_sprites(&highlight, 1, -1);
             }
             set_active_font_cursor_xy(x + 0x12, y + 4);
-            if (D_00720BA1[0] == 9 && *action == 4) {
+            if (gItemPopupKind[0] == 9 && *action == 4) {
                 draw_text_at_cursor(get_inventory_menu_label(0xB));
             } else {
                 draw_text_at_cursor(get_inventory_menu_label(*action - 1));
@@ -682,7 +682,7 @@ void draw_inventory_screen(void) {
         func_006B4C70();
         draw_item_message();
         Inventory_DrawVirusPercent();
-        if (D_00723F94[0] != 0) {
+        if (gItemModelShown[0] != 0) {
             draw_item_screen_item_model();
         }
     }

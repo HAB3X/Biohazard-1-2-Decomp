@@ -62,11 +62,11 @@ extern char D_0070DAA8[];   /* "door%03d.dat" */
 /* gMenu as the inventory sees it (other files have their own views of it): two small tables, then the
    transient message and the frames left to show it. */
 
-extern u8 D_00720B8C[];
-extern u8 D_00720B92[];
-extern u8 D_00720BA0[];
-extern u8 D_00720BA2[];
-extern u8 D_00720BA3[];
+extern u8 gItemRequestRow[];
+extern u8 gBoxTargetRow[];
+extern u8 gItemPopupOpen[];
+extern u8 gBoxPickEnded[];
+extern u8 gItemMessageShown[];
 extern u8 D_00720BE2[];
 extern u8 D_00723F9A[];
 extern InvScreen gMenu;
@@ -384,13 +384,13 @@ void end_item_selection(void) {
 /* Resets the inventory screen's state and plays a menu sound.
    Both games. */
 void reset_item_screen_state(void) {
-    D_00389740[0] = 0;
+    gItemCursor[0] = 0;
     D_00723F9A[0] = 0;
-    D_00720BA2[0] = 1;
-    D_00720BA3[0] = 0;
-    D_00720B8C[0] = 0;
-    D_00720B92[0] = 0;
-    D_00720BA0[0] = 0;
+    gBoxPickEnded[0] = 1;
+    gItemMessageShown[0] = 0;
+    gItemRequestRow[0] = 0;
+    gBoxTargetRow[0] = 0;
+    gItemPopupOpen[0] = 0;
     D_00720BE2[0] = 0;
     request_bank_zero_sound_event_two();
 }
